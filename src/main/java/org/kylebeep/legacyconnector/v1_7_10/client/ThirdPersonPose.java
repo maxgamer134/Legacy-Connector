@@ -15,7 +15,7 @@ import legacyconnector.v1_7_10.net.minecraft.item.ItemBlock;
  * modern item display transform a held gun floated beside the hand, turned and sized wrongly (#338). The modern pose is
  * walked back to the arm bone ({@code ItemInHandLayer} and the item model's display transform undone), then placed as
  * {@code RenderPlayer.renderEquippedItems} did; {@code ForgeHooksClient.renderEquippedItem} adds the rest on a matrix of its own.
- * 1.7.10 had the right hand alone; the left one holds the mirror image.
+ * 1.7.10 had the right hand alone; the left one holds the mirror image. {@code block3d} is what the renderer asked for ({@link #asBlock}).
  */
 final class ThirdPersonPose {
     private ThirdPersonPose() {}
@@ -24,6 +24,14 @@ final class ThirdPersonPose {
         var mc = net.minecraft.client.Minecraft.getInstance();
         apply(pose, item, block3d, left, applied -> mc.getItemRenderer().getModel(stack, mc.level, null, 0)
                 .applyTransform(left ? ItemDisplayContext.THIRD_PERSON_LEFT_HAND : ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, applied, left));
+    }
+
+    /**
+     * Whether an item whose renderer asks for {@code BLOCK_3D} is held like a block: {@code RenderPlayer} did so with any item, {@code RenderBiped}
+     * asked first whether it is a block's item, so a mob holds another one as a flat thing.
+     */
+    static boolean asBlock(Object holder, Item item, boolean block3d) {
+        return block3d && (item instanceof ItemBlock || !(holder instanceof net.minecraft.world.entity.LivingEntity) || holder instanceof net.minecraft.world.entity.player.Player);
     }
 
     /** {@code shown}: the display transform of the item's model. */

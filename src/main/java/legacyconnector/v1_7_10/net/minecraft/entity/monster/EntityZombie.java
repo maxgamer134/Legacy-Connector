@@ -525,6 +525,12 @@ public class EntityZombie extends EntityMob {
         tag.setBoolean("CanBreakDoors", func_146072_bX());
     }
 
+    /** A zombie villager is a mob of its own today. */
+    @Override
+    protected void mcc$becomeSaved(legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound tag) {
+        if (tag.getBoolean("IsVillager") && !isVillager()) setVillager(true);
+    }
+
     @Override
     public void readEntityFromNBT(legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound tag) {
         super.readEntityFromNBT(tag);

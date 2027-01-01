@@ -2,6 +2,7 @@ package org.kylebeep.legacyconnector.v1_12_2.adapter;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
 import java.util.Map;
@@ -73,6 +74,21 @@ class OwnTrace1122Test {
             assertEquals(4, hit.subHit);
             assertEquals(5.5, hit.hitVec.z, 1e-6);
         }
+    }
+
+    /** What the crosshair is on is the object the block made, for the highlight event and {@code getPickBlock}: mods cast it to a class of their own. */
+    @Test
+    void theCrosshairHasTheBlocksOwnObject() throws Exception {
+        var level = BlocksLevel.of(Map.of(new BlockPos(3, 70, 5), state(oneWay), new BlockPos(3, 70, 7), state(wall))).withWorldData().withServer();
+        var own = Legacy1122BlockHostBase.class.cast(oneWay.mcc$modern).mcc$core().ownHit(level, met(new BlockPos(3, 70, 5), 5.5), new Vec3(3.5, 70.5, 9));
+        assertSame(oneWay.last, own);
+        assertEquals(4, own.subHit);
+        assertEquals(5.5, own.hitVec.z, 1e-6);
+        assertNull(((Legacy1122BlockHostBase) wall.mcc$modern).mcc$core().ownHit(level, met(new BlockPos(3, 70, 7), 8), new Vec3(3.5, 70.5, 9)), "a plain one says it all");
+    }
+
+    private static net.minecraft.world.phys.BlockHitResult met(BlockPos pos, double z) {
+        return new net.minecraft.world.phys.BlockHitResult(new Vec3(3.5, 70.5, z), net.minecraft.core.Direction.SOUTH, pos, false);
     }
 
     /** The game's arrow asked the block along its step: it flies through from the north and sticks at the plate from the south. */

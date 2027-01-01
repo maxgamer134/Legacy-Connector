@@ -192,10 +192,19 @@ public class EntityHorse extends EntityAnimal implements legacyconnector.v1_7_10
         if (horseChest.getStackInSlot(0) != null) tag.setTag("SaddleItem", horseChest.getStackInSlot(0).writeToNBT(new legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound()));
     }
 
+    /** A donkey or mule is an animal of its own today, and only that one has a chest to read. */
+    @Override
+    protected void mcc$becomeSaved(legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound tag) {
+        if (tag.hasKey("Type", 99)) setHorseType(tag.getInteger("Type"));
+    }
+
     @Override
     public void readEntityFromNBT(legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound tag) {
         super.readEntityFromNBT(tag);
-        if (mcc$ownTag(tag) && !mcc$hosted()) return;
+        if (mcc$ownTag(tag) && !mcc$hosted()) {
+            if (!mcc$hasRead(tag, "OwnerUUID", "Owner")) func_152120_b(tag.getString("OwnerUUID")); // the rest has the same names today
+            return;
+        }
         setEatingHaystack(tag.getBoolean("EatingHaystack"));
         func_110242_l(tag.getBoolean("Bred"));
         setHasReproduced(tag.getBoolean("HasReproduced"));

@@ -534,7 +534,7 @@ public final class Assets1710 implements GeneratedPack.Contributor {
             boolean torch = b.getRenderType() == 2;
             // a mod slab's box depends on the metadata (upper half: bit 8), which the block's bounds alone do not show
             if (b instanceof legacyconnector.v1_7_10.net.minecraft.block.BlockSlab slab) slab.mcc$modelBounds(meta);
-            JsonObject model = stairs ? stairsModel(faces) : torch ? torchModel(faces[0], (meta & 7) >= 1 && (meta & 7) <= 4)
+            JsonObject model = stairs ? stairsModel(stairsSides(faces, meta), faces[2]) : torch ? torchModel(faces[0], (meta & 7) >= 1 && (meta & 7) <= 4)
                     : b.getRenderType() == 20 ? vineModel(b, faces[0], meta) : model(b, faces, false, stateBox(b, meta));
             String path = "block/" + id.getPath() + "_m" + meta;
             String same = written == null ? null : written.putIfAbsent(model.toString(), path);
@@ -649,16 +649,82 @@ public final class Assets1710 implements GeneratedPack.Contributor {
         return model;
     }
 
-    private static JsonObject stairsModel(String[] faces) {
+    private static final String[] SIDES = {"down", "up", "north", "south", "west", "east"};
+    /** The side clockwise of each, seen from above. */
+    private static final int[] CLOCKWISE = {0, 1, 5, 4, 2, 3};
+
+    /**
+     * The pictures of the model of stairs that faces east, each on the face that ends up where 1.7.10 drew it: {@code getIcon(side, meta)} names the
+     * sides of the world, whichever way the stairs face, and the variant turns the model (over x, then clockwise).
+     */
+    static String[] stairsSides(String[] faces, int meta) {
+        int quarters = new int[] {0, 2, 1, 3}[meta & 3];
+        String[] of = new String[6];
+        for (int side = 0; side < 6; side++) {
+            int at = (meta & 4) != 0 && side < 4 ? side ^ 1 : side;
+            for (int i = 0; i < quarters; i++) at = CLOCKWISE[at];
+            of[side] = faces[at];
+        }
+        return of;
+    }
+
+    /** The item's: {@code renderBlockAsItem} had the high half in the north, where the hands and slots turn the model's eastern one. */
+    static String[] stairsItemSides(String[] faces) {
+        String[] of = faces.clone();
+        for (int side = 2; side < 6; side++) of[CLOCKWISE[side]] = faces[side];
+        return of;
+    }
+
+    private static boolean sameSides(String[] faces) {
+        return faces[2].equals(faces[3]) && faces[2].equals(faces[4]) && faces[2].equals(faces[5]);
+    }
+
+    /** Stairs that face east, one picture a side; the game's model, which has one for all four, where they are alike. */
+    static JsonObject stairsModel(String[] faces, String particle) {
         JsonObject model = new JsonObject();
         model.addProperty("parent", "minecraft:block/stairs");
         JsonObject tex = new JsonObject();
         tex.addProperty("bottom", faces[0]);
         tex.addProperty("top", faces[1]);
         tex.addProperty("side", faces[2]);
-        tex.addProperty("particle", faces[2]);
+        tex.addProperty("particle", particle);
+        if (!sameSides(faces)) {
+            for (int side = 2; side < 6; side++) tex.addProperty(SIDES[side], faces[side]);
+            JsonArray elements = new JsonArray();
+            for (int[] b : new int[][] {{0, 0, 0, 16, 8, 16}, {8, 8, 0, 16, 16, 16}}) {
+                JsonObject faceOf = new JsonObject();
+                for (int side = 0; side < 6; side++) {
+                    if (side == 0 && b[1] > 0) continue; // the lower half hides it
+                    int[] uv = side < 2 ? new int[] {b[0], b[2], b[3], b[5]}
+                            : new int[] {side == 2 ? 16 - b[3] : side == 3 ? b[0] : side == 4 ? b[2] : 16 - b[5], 16 - b[4],
+                                    side == 2 ? 16 - b[0] : side == 3 ? b[3] : side == 4 ? b[5] : 16 - b[2], 16 - b[1]};
+                    JsonObject face = new JsonObject();
+                    JsonArray at = new JsonArray();
+                    for (int v : uv) at.add(v);
+                    face.add("uv", at);
+                    face.addProperty("texture", side == 0 ? "#bottom" : side == 1 ? "#top" : "#" + SIDES[side]);
+                    boolean edge = side != 1 && side != 4 || side == 1 && b[4] == 16 || side == 4 && b[0] == 0;
+                    if (edge) face.addProperty("cullface", SIDES[side]);
+                    faceOf.add(SIDES[side], face);
+                }
+                JsonObject element = new JsonObject();
+                element.add("from", plain(b[0], b[1], b[2]));
+                element.add("to", plain(b[3], b[4], b[5]));
+                element.add("faces", faceOf);
+                elements.add(element);
+            }
+            model.add("elements", elements);
+        }
         model.add("textures", tex);
         return model;
+    }
+
+    /** The own model of the item of stairs whose sides are not alike; null when the block's shows the same. */
+    private static JsonObject stairsItem(Block b, int meta) {
+        if (b.getRenderType() != 10) return null;
+        String[] faces = new String[6];
+        for (int side = 0; side < 6; side++) faces[side] = iconName(b, side, meta);
+        return sameSides(faces) ? null : stairsModel(stairsItemSides(faces), faces[2]);
     }
 
     private static boolean isbrhIn3d(Block b) {
@@ -687,7 +753,7 @@ public final class Assets1710 implements GeneratedPack.Contributor {
             if (for125) HeldDisplay1710.hands(display(model), false);
         }
         else if (legacyconnector.v1_7_10.net.minecraft.client.renderer.RenderBlocks.renderItemIn3d(type)) {
-            HeldDisplay1710.block(display(model), type == 10 || type == 21 || type == 32);
+            HeldDisplay1710.block(display(model), HeldDisplay1710.turned(type, for125));
         }
     }
 
@@ -1349,6 +1415,7 @@ public final class Assets1710 implements GeneratedPack.Contributor {
                 ResourceLocation bid = BuiltInRegistries.BLOCK.getKey(block.mcc$modern);
                 int blockMeta = legacyconnector.v1_7_10.net.minecraft.client.renderer.RenderBlocks.mcc$itemMeta(block.getRenderType(), item.getMetadata(meta) & 15);
                 JsonObject own = itemShape(block, blockMeta);
+                if (own == null) own = stairsItem(block, blockMeta);
                 if (own != null) model = own;
                 else model.addProperty("parent", blockModel(bid.getNamespace() + ":block/" + bid.getPath() + "_m" + blockMeta));
                 if (own != null || slotTurned(block.getRenderType()) || sidesDiffer(block, blockMeta)) model.add("display", slotDisplay());

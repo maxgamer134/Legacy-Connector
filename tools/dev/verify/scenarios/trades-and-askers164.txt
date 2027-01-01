@@ -1,0 +1,58 @@
+# ModLoader.addTrade, 1.6.4: a cleric villager offers what a ModLoader mod gave profession 2, the priest. The scene makes the call itself, before any of its
+# villagers has offers; the mod is there to host 1.6.4. Both entries have chance 1:
+# TradeEntry(399, 1, true, 3, 6): the villager buys 3 to 5 nether stars for 1 emerald (the original rolls min + nextInt(max - min): 6 is never drawn);
+# TradeEntry(369, 1, false, 5, 9): it sells 1 blaze rod for 5 to 8 emeralds. No villager of either game trades these two.
+# A game cleric has 2 trades of its own at level 1 and gets at most one of the mods' with n/(n+2), here n = 2: each entry one quarter. 96 villagers.
+# Without the repair: "buy 0, sell 0".
+# After it: what Forge renamed by 1.7.10 and the mod overrides under the old name is asked (isBlockSolidOnSide, getContainerItemStack, getStrVsBlock).
+# As the mod's bytecode answers: a tool station is solid on top only; a pattern stays in the crafting grid; a broken tool digs with 0.1.
+# judge: -buy and -sell: the cleric's trade window with a third trade, stars for an emerald in one, emeralds for a blaze rod in the other.
+mods: 1.6.4 TConstruct_mc1.6.4_1.5.5.7
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /fill -14 148 -4 14 148 26 minecraft:stone
+cmd /fill -14 149 -4 14 153 26 minecraft:air
+cmd /gamemode creative @s
+cmd /tp @s 0.5 149 0.5 0 10
+cmd /clear @s
+slot 0
+wait 40
+js lcT=Java.type; lcOn=function(f){var o="";server.executeBlocking(function(){try{o=String(f(server.getPlayerList().getPlayers().get(0)));}catch(x){o="failed "+x;}});return o;}; lcName=function(s){return String(lcT("net.minecraft.core.registries.BuiltInRegistries").ITEM.getKey(s.getItem()));}; "ready"
+# the mod's call, once, before there are villagers (a step of its own: an expect would repeat it)
+js lcML=lcT("legacyconnector.v1_6_4.net.minecraft.src.ModLoader"); lcTE=lcT("legacyconnector.v1_6_4.net.minecraft.src.TradeEntry"); lcML.addTrade(2, new lcTE(399, 1.0, true, 3, 6)); lcML.addTrade(2, new lcTE(369, 1.0, false, 5, 9)); lcAdded="added"
+expect ^added$ :: lcAdded
+# the chance above rests on this number
+expect ^cleric level 1: 2 of the game$ :: "cleric level 1: "+(lcT("net.minecraft.world.entity.npc.VillagerTrades").TRADES.get(lcT("net.minecraft.world.entity.npc.VillagerProfession").CLERIC)["get(int)"](1).length|0)+" of the game"
+js lcVs=[]; lcHome=function(v,i){v.moveTo(-11.5+2*(i%12), 149, 8.5+2*Math.floor(i/12), 180, 0);}; lcMade=lcOn(function(p){var L=p.serverLevel(),E=lcT("net.minecraft.world.entity.EntityType"),P=lcT("net.minecraft.world.entity.npc.VillagerProfession");for(var i=0;i<96;i++){var v=E.VILLAGER.create(L);lcHome(v,i);v.setNoAi(true);v.setPersistenceRequired();v.setVillagerData(v.getVillagerData().setProfession(P.CLERIC).setLevel(1));if(L.addFreshEntity(v))lcVs.push(v);}return "made "+lcVs.length;}); lcMade
+expect ^made 96$ :: lcMade
+wait 20
+js lcAsked=lcOn(function(p){var H=lcT("net.minecraft.world.InteractionHand"),n=0;for(var i=0;i<lcVs.length;i++){p.interactOn(lcVs[i],H.MAIN_HAND);if(!p.containerMenu.equals(p.inventoryMenu))n++;p.closeContainer();}return "opened "+n;}); lcAsked
+expect ^opened 96$ :: lcAsked
+wait 20
+close
+# the offers: each of ours with the original's items, counts and price range, at most one per villager beside the game's two
+expect ^buy [1-9]\d*, sell [1-9]\d*, stars [345](/[345])+, price [5-8](/[5-8])+, wrong 0 \[\], odd villagers 0$ :: lcOn(function(p){lcBuy=[];lcSell=[];var stars={},price={},bad=[],odd=0;for(var i=0;i<lcVs.length;i++){var o=lcVs[i].getOffers(),ours=0;for(var j=0;j<o.size();j++){var t=o.get(j),a=t.getBaseCostA(),r=t.getResult(),an=a.getCount()|0,rn=r.getCount()|0,ai=lcName(a),ri=lcName(r),one=t.getCostB().isEmpty(),s=an+" "+ai+" > "+rn+" "+ri;if(ai=="minecraft:nether_star"||ri=="minecraft:nether_star"){ours++;if(one&&ai=="minecraft:nether_star"&&an>=3&&an<=5&&ri=="minecraft:emerald"&&rn==1){lcBuy.push(i);stars[an]=1;}else bad.push(s);}else if(ai=="minecraft:blaze_rod"||ri=="minecraft:blaze_rod"){ours++;if(one&&ai=="minecraft:emerald"&&an>=5&&an<=8&&ri=="minecraft:blaze_rod"&&rn==1){lcSell.push(i);price[an]=1;}else bad.push(s);}}if(ours>1||o.size()!=2+ours)odd++;}return "buy "+lcBuy.length+", sell "+lcSell.length+", stars "+Object.keys(stars).sort().join("/")+", price "+Object.keys(price).sort().join("/")+", wrong "+bad.length+" ["+bad.slice(0,4).join("; ")+"], odd villagers "+odd;})
+# one villager of each kind is put in front of the player, who right clicks it
+js lcShow=function(n){return lcOn(function(p){for(var k=0;k<lcVs.length;k++)lcHome(lcVs[k],k);lcVs[n].moveTo(0.5,149,2.5,180,0);return "shown "+n;});}; lcClient=function(id){if(mc.screen==null)return "no screen";var o=mc.player.containerMenu.getOffers();for(var j=0;j<o.size();j++){var a=o.get(j).getBaseCostA(),r=o.get(j).getResult();if(lcName(a)==id||lcName(r)==id)return mc.screen.getClass().getSimpleName()+" "+(a.getCount()|0)+" "+lcName(a)+" > "+(r.getCount()|0)+" "+lcName(r);}return mc.screen.getClass().getSimpleName()+" without "+id;}; "ready"
+js lcShow(lcBuy[0])
+wait 40
+button 1 3
+wait 20
+expect ^MerchantScreen [345] minecraft:nether_star > 1 minecraft:emerald$ :: lcClient("minecraft:nether_star")
+shot mltrades164-buy
+close
+wait 10
+js lcShow(lcSell[0])
+wait 40
+button 1 3
+wait 20
+expect ^MerchantScreen [5-8] minecraft:emerald > 1 minecraft:blaze_rod$ :: lcClient("minecraft:blaze_rod")
+shot mltrades164-sell
+close
+js lcMod=function(reg,name){var it=reg.iterator();while(it.hasNext()){var o=it.next();for(var c=o.getClass();c!=null;c=c.getSuperclass())if(String(c.getName())==name)return o;}return null;}; lcB=lcT("legacyconnector.v1_7_10.net.minecraft.block.Block"); lcI=lcT("legacyconnector.v1_7_10.net.minecraft.item.Item"); lcS=lcT("legacyconnector.v1_7_10.net.minecraft.item.ItemStack"); lcF=lcT("legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection"); "ready"
+expect ^solid UP torch true$ :: lcOn(function(p){var b=lcMod(lcB.blockRegistry,"tconstruct.blocks.ToolStationBlock"),W=lcT("legacyconnector.v1_7_10.net.minecraft.world.World").mcc$wrap(p.serverLevel());if(b==null)return "no station";W.setBlock(6,149,1,b,0,3);var r=[];["DOWN","UP","NORTH","SOUTH","WEST","EAST"].forEach(function(d){if(b.isSideSolid(W,6,149,1,lcF.valueOf(d)))r.push(d);});return "solid "+r.join()+" torch "+b.canPlaceTorchOnTop(W,6,149,1);})
+expect ^pattern stays true$ :: lcOn(function(p){var i=lcMod(lcI.itemRegistry,"tconstruct.items.Pattern");if(i==null)return "no pattern";var s=new lcS(i,1,1),c=i.getContainerItem(s);return "pattern stays "+(c!=null&&c.getItem().equals(i)&&c.getItemDamage()==1);})
+expect ^dig whole 1 broken 0\.1$ :: lcOn(function(p){var i=lcMod(lcI.itemRegistry,"tconstruct.library.tools.HarvestTool");if(i==null)return "no tool";var N=lcT("legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound"),stone=lcB.getBlockFromName("minecraft:stone"),a=i.getDigSpeed(new lcS(i,1,0),stone,0),s=new lcS(i,1,0),t=new N(),u=new N();u.setBoolean("Broken",true);t.setTag("InfiTool",u);s.setTagCompound(t);return "dig whole "+a+" broken "+Number(i.getDigSpeed(s,stone,0)).toFixed(1);})
+logabsent Trade handler .* failed

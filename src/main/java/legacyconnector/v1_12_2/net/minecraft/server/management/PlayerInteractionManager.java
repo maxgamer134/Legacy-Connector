@@ -95,10 +95,10 @@ public class PlayerInteractionManager {
         else mcc$reach = distance;
     }
 
-    /** Breaks the block as the player would (events, tool damage, drops); false when it could not. */
+    /** Breaks the block as the player would (events, tool damage, drops); false when it stands. */
     public boolean tryHarvestBlock(BlockPos pos) {
         var sp = mcc$player();
-        return sp != null && pos != null && sp.gameMode.destroyBlock(pos.mcc$modern());
+        return sp != null && pos != null && org.kylebeep.legacyconnector.core.BlockBreaking.harvest(sp.gameMode, pos.mcc$modern());
     }
 
     /** Starts breaking the block (as a left click on it). */

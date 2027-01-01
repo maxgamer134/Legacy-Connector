@@ -1251,6 +1251,15 @@ the one a mod was seen reading):
 - **Resource packs:** a pack the player chose is a `FileResourcePack` when it came from a zip and a `FolderResourcePack` when
   it came from a folder (built-in and server packs are a plain `AbstractResourcePack`), all served from the modern pack with
   1.7.10 paths mapped; the same holds for 1.12.2's repository.
+- **Old-format user resource packs:** a pack in `resourcepacks/` whose `pack.mcmeta` says `pack_format` 1-3 (1.6-1.12, no
+  `supported_formats` or overlays) is served through `core/pack/LegacyFormatPacks` (hooked into the game's folder pack source,
+  `FolderPackDetectorLegacyFormatMixin`) instead of the game's own zip/folder reader. Its files under `assets/` are presented
+  under lower-cased, sanitized names (the loader's rule for mod jars), so 1.7-1.10 names with capitals are no longer skipped
+  ("Invalid path") and a sounds.json naming them no longer fails whole; its sounds.json is converted like a jar's (event and
+  sound names lower-cased, `category` kept as `legacy_category`, and for `pack_format` 1 a sound without a namespace is the
+  file's own namespace's, as before 1.9). The pack keeps its id and selection; packs of a newer format are untouched. Tested with
+  an unmodified 1.7.10 music pack (all its record events resolve to its files and decode, sound muted); textures in old folder
+  names (`textures/blocks/`) and `.lang` files of such packs are not converted yet. `-Dlegacyconnector.noLegacyPackAdapter=true` turns it off.
 - **Block queries:** a vanilla block whose shim class does not answer a query itself answers it from the modern block at the
   position, the way 1.7.10's own class did: collision boxes (every box of the shape: fences, stairs, the end portal frame;
   none for air, liquids, fire), outline and bounds (ray traces and selection of doors, cake, cocoa), passability
@@ -1573,6 +1582,15 @@ node. Nodes registered in mod init (all 1.12.2 `registerNode` calls, commands re
 `compat.betterCombatWeapons` (default on): one `data/<namespace>/weapon_attributes/<item>.json` per legacy weapon item, `{"parent": "bettercombat:sword"}` (or `axe`,
 `pickaxe`) by legacy class (`ItemSword`, `ItemAxe`, `ItemPickaxe`; subclasses inherit; an item that is a sword only by enchantability is not a weapon). Format, path and
 preset names are those of Better Combat's 1.21.1 branch (README "Weapon Attributes"; presets in `data/bettercombat/weapon_attributes`: no preset exists for hoes and shovels, so they get none). Reach comes from the preset. The files do nothing without Better Combat.
+
+## Enchantable items (1.13.2 to 1.20.1)
+
+Up to 1.20.1 an enchantment asked an item's class whether it goes on it; 1.21.1 reads the item tags `#minecraft:enchantable/*`, which those mods do not fill. `EnchantableItems1201`
+writes the items of hosted mods of these versions into the tags by the category that took them: armour by its slot, swords, axes, digging tools, bows, crossbows, tridents, rods,
+and everything that wears out (Unbreaking, Mending). The tags are in the lowest data pack, so a data pack can take an item out again with `remove`.
+
+An item with a `canApplyAtEnchantingTable` of its own is asked in the anvil as well, as Forge did; the damage enchantments on axes, Thorns on armour and Unbreaking on everything
+that wears out were never asked. `enchant_randomly` in loot tables reads the tags alone. Items of 1.7.10 and 1.12.2 have tags of their own (`Data1710`, `ToolTags1122`).
 
 ## Mining tags
 

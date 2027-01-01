@@ -174,7 +174,7 @@ public class EntityWolf extends EntityTameable {
     @Override
     public void readEntityFromNBT(legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound tag) {
         super.readEntityFromNBT(tag);
-        if (mcc$keepsOwn(tag, "Angry")) return;
+        if (mcc$hasRead(tag, "Angry", "AngerTime")) return;
         setAngry(tag.getBoolean("Angry"));
         if (tag.hasKey("CollarColor", 99)) setCollarColor(tag.getByte("CollarColor"));
     }

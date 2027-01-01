@@ -21,7 +21,21 @@ public final class Minecraft1122 {
 
     /** The one 1.12.2 object for a result of the game's. */
     static legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult hit(net.minecraft.world.phys.HitResult hit) {
-        return HIT.of(hit, legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult::mcc$of);
+        return HIT.of(hit, Minecraft1122::made);
+    }
+
+    private static legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult made(net.minecraft.world.phys.HitResult hit) {
+        var viewer = mc() == null ? null : mc().getCameraEntity();
+        var own = viewer == null ? null : own(mc().level, hit, viewer.getEyePosition(mc().getTimer().getGameTimeDeltaPartialTick(true)));
+        return own != null ? own : legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult.mcc$of(hit);
+    }
+
+    /** The object the mod's block made itself, when there is more in it than the game's result has. */
+    static legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult own(net.minecraft.world.level.Level level, net.minecraft.world.phys.HitResult hit,
+            net.minecraft.world.phys.Vec3 eye) {
+        return level != null && hit instanceof net.minecraft.world.phys.BlockHitResult at
+                && level.getBlockState(at.getBlockPos()).getBlock() instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockHostBase block && block.mcc$core() != null
+                ? block.mcc$core().ownHit(level, at, eye) : null;
     }
 
     public static void setObjectMouseOver(legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult result) {

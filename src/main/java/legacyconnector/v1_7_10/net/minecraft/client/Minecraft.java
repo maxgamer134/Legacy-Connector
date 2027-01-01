@@ -468,8 +468,9 @@ public class Minecraft {
         return mc().hasSingleplayerServer();
     }
 
+    /** The mods' reload listeners have run when this returns, as in 1.7.10; the packs themselves are read again at the end of the tick. */
     public void refreshResources() {
-        org.kylebeep.legacyconnector.core.client.LegacyResourceRefresh.request();
+        org.kylebeep.legacyconnector.core.client.LegacyResourceRefresh.request(org.kylebeep.legacyconnector.v1_7_10.client.LegacySprites.ModResources::mcc$asked);
     }
 
     /** Reloads the resource packs at the end of the tick (mods ask for it from anywhere; the reload itself runs on the render thread). */

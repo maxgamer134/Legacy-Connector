@@ -37,10 +37,7 @@ public abstract class GuestTilesState1122Mixin {
     @Inject(method = "useWithoutItem", at = @At("HEAD"), cancellable = true)
     private void legacyconnector$guestOpens(Level level, Player player, BlockHitResult hit, CallbackInfoReturnable<InteractionResult> cir) {
         if (level.isClientSide) return;
-        var tile = GuestTiles1122.in(asState(), level, hit.getBlockPos());
-        if (tile == null) return;
-        GuestTiles1122.opened(asState(), tile, player);
-        cir.setReturnValue(InteractionResult.CONSUME);
+        if (asState().hasBlockEntity() && GuestTiles1122.opened(asState(), level, hit.getBlockPos(), player)) cir.setReturnValue(InteractionResult.CONSUME);
     }
 
     @Inject(method = "onRemove", at = @At("HEAD"))
@@ -52,7 +49,7 @@ public abstract class GuestTilesState1122Mixin {
 
     @Inject(method = "getAnalogOutputSignal", at = @At("HEAD"), cancellable = true)
     private void legacyconnector$guestSignal(Level level, BlockPos pos, CallbackInfoReturnable<Integer> cir) {
-        var tile = GuestTiles1122.in(asState(), level, pos);
-        if (tile != null) cir.setReturnValue(GuestTiles1122.signal(tile));
+        int signal = GuestTiles1122.signal(asState(), level, pos);
+        if (signal >= 0) cir.setReturnValue(signal);
     }
 }

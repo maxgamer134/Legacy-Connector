@@ -68,6 +68,7 @@ public final class CuriosBaubles {
         }
         if (n == 0) return;
         LOG.info("Registered {} legacy bauble item(s) with Curios", n);
+        SavedPlaces.listen(stack -> ItemStack.mcc$wrap(stack).getItem() instanceof IBauble);
         if (!LegacyMods.isBridged("Baubles", "1.7.10")) return;
         DeathDrops.listen(WAITING, () -> {
             BaubleSlotLayout layout = BaubleSlotLayout.now();
@@ -223,6 +224,7 @@ public final class CuriosBaubles {
 
         @Override
         public boolean canEquip(SlotContext ctx, net.minecraft.world.item.ItemStack stack) {
+            if (SavedPlaces.reading(ctx)) return true;
             ItemStack legacyStack = ItemStack.mcc$wrap(stack);
             EntityLivingBase e = legacy(ctx.entity());
             return BaubleSlotLayout.now().slotsOf(bauble, legacyStack).contains(ctx.identifier()) && (e == null || bauble.canEquip(legacyStack, e));

@@ -27,6 +27,7 @@ import org.kylebeep.legacyconnector.core.LegacyMods;
 import org.kylebeep.legacyconnector.core.registry.LegacyRegistrar;
 
 /** 1.7.10 saved every entity whose class had a name in {@code EntityList}, whoever put it there and whenever. */
+@org.junit.jupiter.api.extension.ExtendWith(org.kylebeep.legacyconnector.HostTypesForTests.class)
 class NamedEntities1710Test {
     static class Thing extends Entity {
         public Thing(World world) { super(world); }

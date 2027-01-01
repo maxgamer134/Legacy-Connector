@@ -542,6 +542,12 @@ public class EntityVillager extends EntityAgeable implements legacyconnector.v1_
         if (offers != null) tag.setTag("Offers", offers.getRecipiesAsTags());
     }
 
+    /** Before its offers are read: another profession takes them away. */
+    @Override
+    protected void mcc$becomeSaved(legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound tag) {
+        if (tag.hasKey("Profession", 99) && !tag.hasKey("VillagerData")) setProfession(tag.getInteger("Profession"));
+    }
+
     @Override
     public void readEntityFromNBT(legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound tag) {
         super.readEntityFromNBT(tag);
