@@ -398,11 +398,19 @@ class ModsInSplitPackagesTest {
     void anEntityRegisteredWhileNoModIsActiveKeepsItsEarlierName() throws Exception {
         var registering = legacyconnector.v1_7_10.cpw.mods.fml.common.registry.EntityRegistry.class.getDeclaredMethod("registering", Class.class);
         registering.setAccessible(true);
+        with(three(), () -> {
+            assertNull(org.kylebeep.legacyconnector.v1_7_10.LegacyModContainer1710.active());
+            assertEquals("firstjar", ((LegacyModRecord) registering.invoke(null, secondCode)).modernId);
+        });
+    }
+
+    /** The same for an entity class a mod only puts into the game's list of names. */
+    @Test
+    void anEntityOnlyPutIntoTheGamesListKeepsItsEarlierName() throws Exception {
         var mapped = org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHosts.class.getDeclaredMethod("modOf", Class.class);
         mapped.setAccessible(true);
         with(three(), () -> {
             assertNull(org.kylebeep.legacyconnector.v1_7_10.LegacyModContainer1710.active());
-            assertEquals("firstjar", ((LegacyModRecord) registering.invoke(null, secondCode)).modernId);
             assertEquals("firstjar", mapped.invoke(null, secondCode));
         });
     }
