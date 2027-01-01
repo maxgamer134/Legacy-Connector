@@ -1,5 +1,6 @@
 # The radiation of a chunk far away (1.7.10, Nuclear Tech 3.3 X1000) is still there when the mod loads that chunk by itself, as its explosions do, after the
-# game was started again. The mod loads it with its saved data and tells its listeners, who take the radiation from that data.
+# game was started again. The mod loads it with its saved data and tells its listeners, who take the radiation from that data. Here it is asked for in the way a
+# command does, where a chunk nobody has loaded may be waited for.
 mods: 1.7.10 RX-RNTM-[3.3_X1000]
 world: minecraft:flat
 wait 40
@@ -15,4 +16,4 @@ restart
 wait 40
 js hT=Java.type;hW=function(){return hT('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(server.overworld());};hS=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f());}catch(e){o='threw '+e;}});return o;};hR=function(){return hT('com.hbm.handler.radiation.ChunkRadiationManager').proxy.getRadiation(hW(),1000,64,1000);};hThere=function(){return server.overworld().getChunkSource().getChunkNow(62,62)!=null;};'ready'
 expect ^there false, radiation 0$ :: hS(function(){return 'there '+hThere()+', radiation '+hR().toFixed(0);})
-expect ^loaded true, there true, radiation [1-9]\d*$ :: hS(function(){var c=hT('com.hbm.world.WorldUtil').loadExistingChunk(hW(),62,62);return 'loaded '+(c!=null)+', there '+hThere()+', radiation '+hR().toFixed(0);})
+expect ^loaded true, there true, radiation [1-9]\d*$ :: hS(function(){var c=null;hT('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$loadingReads(function(){c=hT('com.hbm.world.WorldUtil').loadExistingChunk(hW(),62,62);});return 'loaded '+(c!=null)+', there '+hThere()+', radiation '+hR().toFixed(0);})
