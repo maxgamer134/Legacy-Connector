@@ -3,7 +3,7 @@ package legacyconnector.v1_12_2.net.minecraft.util.registry;
 import java.util.IdentityHashMap;
 import java.util.Map;
 
-/** A registry that also numbers its entries: the lowest free id, or the id given to {@link #register}. */
+/** A registry that also numbers the entries that come through {@link #register}. */
 public class RegistryNamespaced<K, V> extends RegistrySimple<K, V> {
     protected final legacyconnector.v1_12_2.net.minecraft.util.IntIdentityHashBiMap<V> underlyingIntegerMap = new legacyconnector.v1_12_2.net.minecraft.util.IntIdentityHashBiMap<>(256);
     protected final Map<V, K> inverseObjectRegistry = new IdentityHashMap<>();
@@ -24,8 +24,7 @@ public class RegistryNamespaced<K, V> extends RegistrySimple<K, V> {
     public synchronized void register(int id, K key, V value) {
         if (id < 0) id = mcc$freeId();
         underlyingIntegerMap.put(value, id);
-        mcc$put(key, value);
-        inverseObjectRegistry.put(value, key);
+        putObject(key, value);
     }
 
     /** One value under two keys threw nowhere before the map became a BiMap: the newest key wins instead of failing. */
@@ -34,15 +33,9 @@ public class RegistryNamespaced<K, V> extends RegistrySimple<K, V> {
         else registryObjects.put(key, value);
     }
 
+    /** Only the name: the number is {@link #register}'s. A mod's own register calls this one and then looks whether the number it was given is free. */
     @Override
     public synchronized void putObject(K key, V value) {
-        if (!registryObjects.containsKey(key)) {
-            register(mcc$freeId(), key, value);
-            return;
-        }
-        // the new value takes the number of the one it replaces
-        int id = underlyingIntegerMap.getId(registryObjects.get(key));
-        if (id >= 0 && value != null) underlyingIntegerMap.put(value, id);
         mcc$put(key, value);
         inverseObjectRegistry.put(value, key);
     }
