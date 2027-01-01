@@ -120,6 +120,7 @@ org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyMapDecorationType	extColor:I
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyMapDecorationType	extFrame:Z
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyMapDecorationType	extTrack:Z
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyMapDecorationType	extension:Z
+org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyMapDecorationType	byIcon(B)Lorg/kylebeep/legacyconnector/v1_20_1/migrate/LegacyMapDecorationType;
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyMapDecorationType	extensionType(Lnet/minecraft/resources/ResourceLocation;)Lnet/minecraft/world/level/saveddata/maps/MapDecorationType;
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyMapDecorationType	extensions()Ljava/util/List;
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyMapDecorationType	field:Ljava/lang/String;
