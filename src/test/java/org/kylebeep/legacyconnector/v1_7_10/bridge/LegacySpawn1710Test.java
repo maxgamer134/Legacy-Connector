@@ -134,24 +134,56 @@ class LegacySpawn1710Test {
         assertArrayEquals(new int[] {120, -36}, xz);
     }
 
-    /** The first chunk of a new level waits for the places of all strongholds (42 s with an old biome map): the search ended there, in the sea. */
+    /**
+     * The spawn is chosen once and saved: the same seed gives the same one on a slow computer, so the search counts chunks and never asks for the time.
+     * (A limit of 20 seconds ended it in the sea where the level's first chunk waited 42 seconds for the places of all strongholds.)
+     */
     @Test
-    void theFirstChunksWaitIsNotTheSearchs() {
-        Terrain terrain = new Terrain(3);
-        int[] xz = LegacySpawn1710.Search.choose(SEED, (bx, bz, range, random) -> null, (cx, cz) -> false, new LegacySpawn1710.Search.Terrain() {
-            @Override
-            public void load(int chunkX, int chunkZ) {
-                if (terrain.loaded.isEmpty()) java.util.concurrent.locks.LockSupport.parkNanos(2_500_000_000L);
-                terrain.load(chunkX, chunkZ);
+    void theSearchDoesNotAskForTheTime() throws Exception {
+        try (var in = LegacySpawn1710.Search.class.getResourceAsStream("LegacySpawn1710$Search.class")) {
+            var node = new org.objectweb.asm.tree.ClassNode();
+            new org.objectweb.asm.ClassReader(in).accept(node, 0);
+            var clocks = new java.util.TreeSet<String>();
+            for (var method : node.methods) {
+                for (var insn : method.instructions) {
+                    if (insn instanceof org.objectweb.asm.tree.MethodInsnNode call && (call.name.equals("nanoTime") || call.name.equals("currentTimeMillis")
+                            || call.owner.startsWith("java/time/"))) clocks.add(method.name + " calls " + call.name);
+                }
             }
+            assertEquals(java.util.Set.of(), clocks);
+        }
+    }
 
-            @Override
-            public boolean dry(int x, int z) {
-                return terrain.dry(x, z);
+    /** The same walk, chunk for chunk, and the same spawn on a map that answers at once and on one where every chunk takes its time. */
+    @Test
+    void aSlowMapGivesTheSpawnOfAFastOne() {
+        for (int acceptedAt : new int[] {25, Integer.MAX_VALUE}) {
+            for (int dryAt : new int[] {30, -1}) {
+                assertEquals(search(acceptedAt, dryAt, 0), search(acceptedAt, dryAt, 20_000_000L), acceptedAt + " " + dryAt);
             }
-        }, 2_000);
-        assertEquals(LegacySpawn1710.Search.MAX_CHUNKS, terrain.loaded.size());
-        assertArrayEquals(terrain.third, xz);
+        }
+    }
+
+    /** The chunks a search loaded, in order, and then the spawn. */
+    private static java.util.List<String> search(int acceptedAt, int dryAt, long nanosPerChunk) {
+        java.util.List<String> seen = new java.util.ArrayList<>();
+        AtomicInteger asked = new AtomicInteger(), dry = new AtomicInteger();
+        int[] xz = LegacySpawn1710.Search.choose(SEED, (x, z, range, random) -> new int[] {40, 8}, (x, z) -> asked.incrementAndGet() == acceptedAt,
+                new LegacySpawn1710.Search.Terrain() {
+                    @Override
+                    public void load(int chunkX, int chunkZ) {
+                        if (nanosPerChunk > 0) java.util.concurrent.locks.LockSupport.parkNanos(nanosPerChunk);
+                        seen.add(chunkX + "," + chunkZ);
+                    }
+
+                    @Override
+                    public boolean dry(int x, int z) {
+                        return dry.incrementAndGet() == dryAt;
+                    }
+                });
+        assertTrue(seen.size() <= LegacySpawn1710.Search.MAX_CHUNKS);
+        seen.add("spawn " + xz[0] + " " + xz[1]);
+        return seen;
     }
 
     @Test
