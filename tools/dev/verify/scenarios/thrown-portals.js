@@ -27,9 +27,12 @@ var TP = {
         return "MOVED " + Math.sqrt(x * x + y * y + z * z).toFixed(1) + " as " + Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122").wrap(e).getClass().getName();
     },
     gateway: function (x, y, z) {
-        var b = server.overworld().getBlockEntity(new (Java.type("net.minecraft.core.BlockPos"))(x, y, z));
-        if (b === null) return "no gateway";
-        var at = b.saveWithoutMetadata(server.registryAccess()).getIntArray("exit_portal");
-        return "GATEWAY " + at[0] + " " + at[1] + " " + at[2];
+        // a block entity is there for the server's own thread only
+        return String(server.submit(new (Java.type("java.util.function.Supplier"))({get: function () {
+            var b = server.overworld().getBlockEntity(new (Java.type("net.minecraft.core.BlockPos"))(x, y, z));
+            if (b === null) return "no gateway";
+            var at = b.saveWithoutMetadata(server.registryAccess()).getIntArray("exit_portal");
+            return "GATEWAY " + at[0] + " " + at[1] + " " + at[2];
+        }})).get());
     }
 };

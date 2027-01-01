@@ -30,13 +30,16 @@ cmd /tick step 11
 expect within 60 ^BALL minecraft:the_nether :: TP.ball()
 cmd /execute as @e[type=botania:vine_ball] at @s run tp @a[gamemode=spectator] ~ ~-0.9 ~1.6 180 20
 wait 160
-js "AT " + TP.ball()
-shot thrown1122-portals-nether
 # it is still the mod's thrown thing there and flies on
 js TP.was = TP.place(); "noted"
 cmd /tick step 3
 wait 20
 expect ^MOVED 0\.[6-9] as vazkii\.botania\.common\.entity\.EntityVineBall$ :: TP.moved()
+# the picture once it is out of the portal
+cmd /execute as @e[type=botania:vine_ball] at @s run tp @a[gamemode=spectator] ~ ~-0.9 ~1.6 180 20
+wait 60
+js "AT " + TP.ball()
+shot thrown1122-portals-nether
 cmd /kill @e[type=botania:vine_ball]
 cmd /execute in minecraft:overworld run tp @s 22.5 -46 8 0 0
 cmd /tick step 2
