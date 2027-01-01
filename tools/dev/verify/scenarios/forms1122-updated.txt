@@ -32,7 +32,7 @@ js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenari
 open old
 wait 200
 expect ^still true, ticks since the start 0$ :: OW.still()
-expect ^POCKETS 3 of 3$ :: OW.pockets(["tconstruct:slime","immersiveengineering:stone_device","tconstruct:slime_2"])
+expect ^POCKETS 4 of 4$ :: OW.pockets(["tconstruct:slime","immersiveengineering:stone_device","tconstruct:slime_2","biomesoplenty:dirt"])
 expect ^TAKEN ([1-9]\d*) of \1$ :: OW.taken()
 expect ^COUNTED block 1806 of 1806 gone 0 other 0, item 5679 of 5679 gone 0 other 0, entity_type (\d+) of \1 gone 0 other 0, nameless 0, renamed ([1-9]\d*) of \2$ :: OW.count()
 expect ^USED right [1-9]\d* taken only \d+ wrong 0$ :: OW.use(6)
@@ -51,7 +51,7 @@ js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenari
 open old
 wait 200
 expect ^still true, ticks since the start 0$ :: OW.still()
-expect ^POCKETS 3 of 3$ :: OW.pockets(["tconstruct:slime","immersiveengineering:stone_device","tconstruct:slime_2"])
+expect ^POCKETS 4 of 4$ :: OW.pockets(["tconstruct:slime","immersiveengineering:stone_device","tconstruct:slime_2","biomesoplenty:dirt"])
 expect ^TAKEN ([1-9]\d*) of \1$ :: OW.taken()
 expect ^COUNTED block 1806 of 1806 gone 0 other 0, item 5679 of 5679 gone 0 other 0, entity_type (\d+) of \1 gone 0 other 0, nameless 0, renamed ([1-9]\d*) of \2$ :: OW.count()
 expect ^AGAIN same [1-9]\d* changed 0$ :: OW.again()
