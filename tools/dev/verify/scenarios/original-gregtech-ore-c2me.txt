@@ -1,0 +1,45 @@
+# GregTech CE's ore against the ORIGINAL 1.12.2 game: the same seed, the same 19x19 chunks, every ore block counted by kind, with C2ME.
+# The original server made and saved them (spec forge1122gregtech). The land itself is today's, so heights, caves and seas differ a little.
+mods: 1.12.2 gregtech-1.12.2
+mods: 1.12.2 CodeChickenLib-1.12.2
+mods: . c2me-neoforge
+original: forge1122gregtech
+failures: all
+world: minecraft:normal
+cmd /gamemode spectator @s
+js J=Java.type;oS=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(server.overworld()));}catch(e){o='error '+e;}});log.info('GTO '+o);return o;};gK=function(n){var m=/^gregtech:ore_(.+?)_\d+(_|$)/.exec(n);return m?m[1]:/^gregtech:surface_rock/.test(n)?'(surface rock)':null;};gO={};gN={};gG={};gH={};gC=[];'ready'
+js gR=function(a){var b=Math.floor(a/3);return b;};gAdd=function(t,g,x,z,k){t[k]=(t[k]||0)+1;var q=gR(x)+' '+gR(z);(g[q]=g[q]||{})[k]=(g[q][k]||0)+1;};'ready'
+# the seed is the same, and what the original saved
+expect ^SEED 20241022 :: oS(function(l){return 'SEED '+l.getSeed();})
+expect ^ORIGINAL 361 :: oS(function(l){var F=J('java.nio.file.Files'),p=mc.gameDirectory.toPath().resolve('saves').resolve('original-forge1122gregtech').resolve('expected.json'),c=JSON.parse(String(F.readString(p))).census,n=0;c.chunks.forEach(function(e){gC.push([e[0],e[1]]);e[2].forEach(function(v){var k=gK(c.names[v%1024]);if(k){n++;gAdd(gO,gG,e[0],e[1],k);}});});return 'ORIGINAL '+gC.length+' chunks '+n+' blocks '+Object.keys(gO).length+' kinds';})
+js gRow=function(i){return oS(function(l){var R=J('net.minecraft.core.registries.BuiltInRegistries').BLOCK,n=0,m=0;gC.slice(i*19,i*19+19).forEach(function(q){m++;var c=l.getChunk(q[0],q[1]),s=c.getSections();for(var i=0;i<s.length;i++){if(s[i].hasOnlyAir())continue;if(!s[i].getStates().maybeHas(function(t){return String(R.getKey(t.getBlock())).indexOf('gregtech:')==0;}))continue;for(var y=0;y<16;y++)for(var a=0;a<16;a++)for(var b=0;b<16;b++){var k=gK(String(R.getKey(s[i].getBlockState(a,y,b).getBlock())));if(k){n++;gAdd(gN,gH,q[0],q[1],k);}}}});return 'ROW '+i+' '+m+' chunks '+n;});}; 'ready'
+expect ^ROW :: gRow(0)
+expect ^ROW :: gRow(1)
+expect ^ROW :: gRow(2)
+expect ^ROW :: gRow(3)
+expect ^ROW :: gRow(4)
+expect ^ROW :: gRow(5)
+expect ^ROW :: gRow(6)
+expect ^ROW :: gRow(7)
+expect ^ROW :: gRow(8)
+expect ^ROW :: gRow(9)
+expect ^ROW :: gRow(10)
+expect ^ROW :: gRow(11)
+expect ^ROW :: gRow(12)
+expect ^ROW :: gRow(13)
+expect ^ROW :: gRow(14)
+expect ^ROW :: gRow(15)
+expect ^ROW :: gRow(16)
+expect ^ROW :: gRow(17)
+expect ^ROW :: gRow(18)
+js gSum=function(t){var n=0;for(var k in t)if(k[0]!='(')n+=t[k];return n;};gKinds=Object.keys(gO).concat(Object.keys(gN).filter(function(k){return !gO[k];})).sort(function(a,b){return (gO[b]||0)-(gO[a]||0);});gPart=function(i){return oS(function(l){return 'KINDS '+gKinds.slice(i*9,i*9+9).map(function(k){return k+' '+(gO[k]||0)+'/'+(gN[k]||0);}).join(', ');});}; 'ready'
+expect ^KINDS :: gPart(0)
+expect ^KINDS :: gPart(1)
+expect ^KINDS :: gPart(2)
+expect ^KINDS :: gPart(3)
+expect ^KINDS :: gPart(4)
+expect ^KINDS :: gPart(5)
+# per 3x3 chunks: the kinds that stand there in both, only in the original, only here (at least 20 blocks of a kind, so that a rim does not count)
+expect ^GRIDS :: oS(function(l){var b=0,o=0,n=0,e=0,a=0;for(var q in gG){a++;var h=gH[q]||{},x=0;for(var k in gG[q])if(gG[q][k]>=20){if(h[k])b++;else{o++;x=1;}}for(var k in h)if(h[k]>=20&&!gG[q][k]){n++;x=1;}if(!x)e++;}return 'GRIDS '+a+' equal kinds '+e+' | kinds in both '+b+' only original '+o+' only here '+n;})
+expect ^TOTAL (?:[89]\d|1[01]\d)% kinds missing 0 :: oS(function(l){var o=gSum(gO),n=gSum(gN),m=[];for(var k in gO)if(gO[k]>=200&&!gN[k])m.push(k);return 'TOTAL '+Math.round(100*n/o)+'% kinds missing '+m.length+' '+m.join(' ')+' | original '+o+' here '+n;})
+logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|Reported exception thrown)
