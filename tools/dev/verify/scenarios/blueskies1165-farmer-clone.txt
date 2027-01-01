@@ -21,6 +21,22 @@ cmd /setblock 9 -61 6 blue_skies:lunar_farmland
 cmd /summon minecraft:villager 8 -60 7 {NoAI:0b,Invulnerable:1b,VillagerData:{profession:"minecraft:farmer",level:2,type:"minecraft:plains"}}
 expect within 30 ^works at 7,6 8,6 9,6$ :: SEEN()
 shot farmer-at-the-farmlands
+# put on one of the mod's bosses, the player reads how to get off (the mod takes the key of the game's own text); on a pig the game's text stays
+js OVER=function(){var f=mc.gui.getClass().getDeclaredField('overlayMessageString');f.setAccessible(true);var c=f.get(mc.gui);return 'text '+(c===null?'none':c.getContents().getKey());}; 1
+cmd /difficulty easy
+cmd /summon blue_skies:arachnarch 20 -60 20 {NoAI:1b,PersistenceRequired:1b}
+cmd /summon minecraft:pig 14 -60 14 {NoAI:1b}
+wait 20
+cmd /ride @s mount @e[type=minecraft:pig,limit=1]
+expect within 10 ^text mount.onboard$ :: OVER()
+cmd /ride @s dismount
+wait 10
+cmd /ride @s mount @e[type=blue_skies:arachnarch,limit=1]
+expect within 10 ^text gui.blue_skies.tooltip.boss_grab$ :: OVER()
+shot text-on-the-boss
+cmd /ride @s dismount
+cmd /kill @e[type=blue_skies:arachnarch]
+cmd /kill @e[type=minecraft:pig]
 # 33 x 33 x 33 = 35937 blocks
 cmd /gamemode spectator @s
 cmd /tp @s 16 110 16

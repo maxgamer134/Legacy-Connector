@@ -14,7 +14,10 @@ import org.objectweb.asm.tree.InsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/** Two hooks of 1.16.5 mods as their jars have them: the limit of {@code /clone} (Structure Gel) and the blocks a villager's trade works at (Blue Skies). */
+/**
+ * Hooks of 1.16.5 mods as their jars have them: the limit of {@code /clone} (Structure Gel), the blocks a villager's trade works at and the text for a player
+ * who was put on an entity (Blue Skies).
+ */
 class EarlyAndCloneHooks1165Test implements Opcodes {
     private static final String SOURCE = "Lnet/minecraft/commands/CommandSourceStack;", SET = "Lcom/google/common/collect/ImmutableSet;";
     private static final String CLONE = "net/minecraft/server/commands/CloneCommands", TRADE = "net/minecraft/world/entity/npc/VillagerProfession";
@@ -70,6 +73,23 @@ class EarlyAndCloneHooks1165Test implements Opcodes {
         String place = "Lnet/minecraft/server/commands/CloneCommands$DimensionAndPosition;", rest = "Ljava/util/function/Predicate;Lnet/minecraft/server/commands/CloneCommands$Mode;)I";
         String old = "clone(" + SOURCE + "Lnet/minecraft/core/BlockPos;".repeat(3) + rest, now = "clone(" + SOURCE + place.repeat(3) + rest;
         assertEquals("dropped 0\n" + now + " by (I" + SOURCE + place.repeat(3) + rest, translated(hook(CLONE, "(I" + SOURCE + ")I", old, "STORE", 0, -1)));
+    }
+
+    @Test
+    void theKeyOfATextIsTakenWhereTheGameMakesIt() {
+        String text = "Lorg/kylebeep/legacyconnector/v1_18_2/migrate/LegacyTranslatableComponent1182;<init>(Ljava/lang/String;[Ljava/lang/Object;)V";
+        ClassNode n = hook("net/minecraft/client/multiplayer/ClientPacketListener", "(Ljava/lang/String;)Ljava/lang/String;",
+                "handleSetEntityPassengersPacket(Lnet/minecraft/network/protocol/game/ClientboundSetPassengersPacket;)V", "INVOKE", -1, -1);
+        MethodNode m = n.methods.get(0);
+        m.access = ACC_PRIVATE;
+        m.instructions.set(m.instructions.getFirst(), new VarInsnNode(ALOAD, 1));
+        m.maxLocals = 2;
+        AnnotationNode a = m.visibleAnnotations.get(0), at = (AnnotationNode) a.values.get(a.values.indexOf("at") + 1);
+        at.values.addAll(List.of("target", text));
+        a.desc = "Lorg/spongepowered/asm/mixin/injection/ModifyArg;";
+        assertEquals("dropped 0", translated(n));
+        assertEquals("Lnet/minecraft/network/chat/Component;translatable(Ljava/lang/String;[Ljava/lang/Object;)Lnet/minecraft/network/chat/MutableComponent;",
+                at.values.get(at.values.indexOf("target") + 1));
     }
 
     @Test
