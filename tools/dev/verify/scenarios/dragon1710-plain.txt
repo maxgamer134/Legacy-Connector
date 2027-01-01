@@ -10,6 +10,8 @@ cmd /gamerule doMobSpawning false
 cmd /gamerule doDaylightCycle false
 cmd /time set noon
 cmd /gamemode spectator @s
+# a dragon circles up to 60 blocks around 0, 0 and overshoots: out of the loaded chunks it would stand still, there as in 1.7.10
+cmd /forceload add -128 -128 127 127
 cmd /effect give @s minecraft:night_vision infinite 0 true
 cmd /tp @s 20 104 45 180 10
 js load(String((java.lang.System.getenv("LC_REPO_ROOT") ? java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")) : mc.gameDirectory.toPath().resolve("../..")).resolve("tools/dev/verify/scenarios/old-dragon.js").normalize().toAbsolutePath())); "loaded"
@@ -64,7 +66,7 @@ expect ^KEPT \d+ \d+$ :: OD.remember()
 restart
 js load(String((java.lang.System.getenv("LC_REPO_ROOT") ? java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")) : mc.gameDirectory.toPath().resolve("../..")).resolve("tools/dev/verify/scenarios/old-dragon.js").normalize().toAbsolutePath())); "loaded"
 js mc.options.hideGui = true; "no hud"
-expect within 60 ^BACK both, health as it was :: OD.back()
+expect within 60 ^BACK both, health kept :: OD.back()
 js OD.take('plain')
 wait 20
 js OD.look()
