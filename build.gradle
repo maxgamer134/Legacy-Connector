@@ -1561,12 +1561,6 @@ interface InjectedExecOps {
     org.gradle.process.ExecOperations getExecOps()
 }
 
-// The file operations build steps use (Gradle 9 removed Project.sync / Project.copy outside tasks' own APIs).
-interface InjectedFileOps {
-    @javax.inject.Inject
-    org.gradle.api.file.FileSystemOperations getFs()
-}
-
 // Legacy mods were compiled with FML access transformers applied to Minecraft; the shim mirrors that by making its
 // classes and members public and non-final after compilation (see ShimAccessWidener).
 // javac's own output (build/classes/java/main) stays as compiled, so compileJava is incremental: a change recompiles the changed
@@ -1582,7 +1576,6 @@ def widenShimClasses = tasks.register('widenShimClasses') {
     inputs.dir(compiled).withPropertyName('compiled')
     inputs.files(loaderClasspath).withPropertyName('widener')
     outputs.dir(widenedClasses)
-    def fileOps = project.objects.newInstance(InjectedFileOps).fs
     def execOps = project.objects.newInstance(InjectedExecOps).execOps // Gradle 9 removed project.javaexec
     def java21 = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
     def stateFile = layout.buildDirectory.file('widen-state.txt')
@@ -1713,9 +1706,39 @@ def widenShimClasses = tasks.register('widenShimClasses') {
             logger.lifecycle("widenShimClasses: ${toRead.size()} class file(s) read, ${changed.size()} changed and ${removed.size()} removed class file(s), ${shim.size()} shim name(s) passed to the widener")
         }
         def full = { ->
-            fileOps.sync {
-                from compiled
-                into out
+            // by hand and four at a time: over a folder that is already there a sync took longer (87 s against 42 to 55 s for the whole build step on Windows)
+            def source = javacOut.toPath(), target = out.toPath()
+            Set<String> folders = new TreeSet<>()
+            now.keySet().each { k -> for (int i = k.lastIndexOf('/'); i > 0 && folders.add(k.substring(0, i)); i = k.lastIndexOf('/', i - 1)) { } }
+            java.nio.file.Files.createDirectories(target)
+            // what javac does not have goes first, by its exact name: on Windows a class or package renamed only in case would else keep its old name
+            java.nio.file.Files.walkFileTree(target, new java.nio.file.SimpleFileVisitor<java.nio.file.Path>() {
+                @Override
+                java.nio.file.FileVisitResult visitFile(java.nio.file.Path f, java.nio.file.attribute.BasicFileAttributes a) {
+                    if (!now.containsKey(target.relativize(f).toString().replace('\\', '/'))) java.nio.file.Files.delete(f)
+                    java.nio.file.FileVisitResult.CONTINUE
+                }
+
+                @Override
+                java.nio.file.FileVisitResult postVisitDirectory(java.nio.file.Path d, IOException e) {
+                    if (e != null) throw e
+                    if (d != target && !folders.contains(target.relativize(d).toString().replace('\\', '/'))) java.nio.file.Files.delete(d)
+                    java.nio.file.FileVisitResult.CONTINUE
+                }
+            })
+            folders.each { java.nio.file.Files.createDirectories(target.resolve(it)) } // sorted: a folder before those in it
+            def names = new java.util.concurrent.ConcurrentLinkedQueue<String>(now.keySet())
+            def copiers = java.util.concurrent.Executors.newFixedThreadPool(4)
+            try {
+                (1..4).collect {
+                    copiers.submit({ ->
+                        for (String k; (k = names.poll()) != null; ) {
+                            java.nio.file.Files.copy(source.resolve(k), target.resolve(k), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+                        }
+                    } as java.util.concurrent.Callable)
+                }.each { it.get() }
+            } finally {
+                copiers.shutdownNow()
             }
             widen([])
         }

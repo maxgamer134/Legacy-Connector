@@ -107,7 +107,7 @@ python3 tools/extract_legacy_hierarchy.py 1.7.10
   The widening is incremental too (`build/widen-state.txt`): while the widener's own classes are unchanged, only the changed (by content: javac rewrites unchanged classes too) and added
   class files are copied (removed ones deleted), and `ShimAccessWidener --incremental` widens them plus every class they can affect: its
   subclasses (event constructors read the superclass chain) and the shim classes with a legacy field of their type. A changed widener or a
-  missing state widens everything again. "The widener's own classes" are the ones `ShimAccessWidener` reaches (class references followed
+  missing state copies (four files at a time) and widens everything again; so does a build that was ended in the middle, because the state is written last. "The widener's own classes" are the ones `ShimAccessWidener` reaches (class references followed
   through the loader jar and its libraries) plus the MCP tables it reads, hashed by content, so other loader changes (forward tables,
   passes) keep the incremental path.
   A test that needs the widened game cannot run against the plain merged jar: it fails with `IncompatibleClassChangeError: ... cannot inherit from final class` (run it through Gradle).
