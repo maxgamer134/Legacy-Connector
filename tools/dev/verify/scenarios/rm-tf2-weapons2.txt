@@ -1,0 +1,646 @@
+# TF2 Stuff Reloaded 1.12.2, every weapon of its weapons.json (part 2 of 3): given, fired at a still villager, pictured in the hand (reports 184 and 145)
+mods: 1.12.2 TF2-Stuff-Reloaded-1.12.2-1.7.3a
+failures: all
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/rm-tf2.js").normalize().toAbsolutePath())); "loaded"
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set noon
+expect ^true$ :: Java.type("net.neoforged.fml.ModList").get().isLoaded("rafradek_tf2_weapons")
+cmd /fill -8 148 -8 8 148 12 minecraft:smooth_stone
+cmd /gamemode creative @s
+cmd /tp @s 0.5 149 0.5 0 8
+slot 0
+wait 40
+js TFW.begin("scotsmansskullcutter")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-scotsmansskullcutter
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("halfzatoichi")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-halfzatoichi
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("headtaker")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-headtaker
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("mrsbomb")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-mrsbomb
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("forcenature")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-forcenature
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("directhit")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-directhit
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("rocketswarm")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-rocketswarm
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("rocketjumper")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-rocketjumper
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("stickyjumper")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-stickyjumper
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("phlog")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-phlog
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("tomislav")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-tomislav
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("heater")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-heater
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("scottishresistance")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-scottishresistance
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("rescueranger")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-rescueranger
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("ambassador")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-ambassador
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("machina")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-machina
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("crossbow")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-crossbow
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("disciplinary")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-disciplinary
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("loosecannon")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-loosecannon
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("eurekaeffect")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-eurekaeffect
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("widowmaker")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-widowmaker
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("deadringer")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-deadringer
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("cleaver")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-cleaver
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("startwrench")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-startwrench
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("grenadeshotgun")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-grenadeshotgun
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("autorifle")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-autorifle
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("rocketminigun")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-rocketminigun
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("laserminigun")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-laserminigun
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("bigone")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-bigone
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("airstrike")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-airstrike
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("fistofsteel")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-fistofsteel
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("basejumper")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-basejumper
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("huntsman")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-huntsman
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("thermalthruster")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-thermalthruster
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("trigger")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-trigger
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("gunslinger")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-gunslinger
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("pda")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-pda
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("righterousbison")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-righterousbison
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("onyxblaster")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-onyxblaster
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("sydneysleeper")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-sydneysleeper
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("dragonsfury")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-dragonsfury
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("razorback")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-razorback
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("dangershield")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-dangershield
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("shortstop")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-shortstop
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("supernailgun")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-supernailgun
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("panicattack")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-panicattack
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("detonator")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-detonator
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("bombinomiconbomb")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-bombinomiconbomb
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("eternalreward")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-eternalreward
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("mnclaser")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-mnclaser
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("hhhaxe")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-hhhaxe
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("atomizer")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-atomizer
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("cleanerscarbine")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-cleanerscarbine
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("capperr")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-capperr
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("monoculuseye")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-monoculuseye
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("monoculuslaser")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-monoculuslaser
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("rocketshotgun")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-rocketshotgun
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("lochnload")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-lochnload
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("vaccinator")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-vaccinator
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("beggarbazooka")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-beggarbazooka
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("libertylauncher")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-libertylauncher
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("pomson")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-pomson
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+js TFW.begin("blackbox")
+cmd /tp @s 0.5 149 0.5 0 8
+wait 30
+js TFW.start()
+js R.hold("key.attack", true)
+wait 24
+shot tfw-blackbox
+js R.hold("key.attack", false)
+wait 16
+js TFW.end()
+logabsent keeps failing
+logabsent is disabled after

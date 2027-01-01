@@ -1,0 +1,5 @@
+{"suite": "tf2-1122-rapid-fire",
+ "jars": [
+  {"line": ["1.12.2", "TF2-Stuff-Reloaded-1.12.2-1.7.3a"], "file": "TF2-Stuff-Reloaded-1.12.2-1.7.3a.jar", "project": "curseforge", "version": "4842921", "size": 23171129, "sha1": "53011100f2aa4abfdf2b8b097d61f868d244e11a", "sha512": "6ee082d5e262de9bf5931cf1de6633ec92cce606178734b7121c99fb3be6be474de171aaaf4c00f78bde1c1d402f3579e23939c92e5f37ae14e7a959e39117cf", "url": "https://mediafilez.forgecdn.net/files/4842/921/TF2-Stuff-Reloaded-1.12.2-1.7.3a.jar"}
+ ],
+ "missing": []}

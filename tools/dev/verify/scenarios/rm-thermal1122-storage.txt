@@ -1,0 +1,199 @@
+# #311 devices, cells, tanks, cache, strongbox, ducts with servo, and what a world reload leaves
+mods: 1.12.2 CoFHCore-1.12.2-4.6.6.1
+mods: 1.12.2 CoFHWorld-1.12.2-1.4.0.1
+mods: 1.12.2 RedstoneFlux-1.12-2.1.1.1
+mods: 1.12.2 CodeChickenLib-1.12.2-3.2.3.358
+mods: 1.12.2 ThermalFoundation-1.12.2-2.6.7.1
+mods: 1.12.2 ThermalExpansion-1.12.2-5.5.7.1
+mods: 1.12.2 ThermalDynamics-1.12.2-2.5.6.1
+mods: 1.12.2 ThermalCultivation-1.12.2-0.3.6.1
+mods: 1.12.2 ThermalInnovation-1.12.2-0.3.6.1
+mods: . jei-1.21.1-neoforge-19.76
+mods: . mezz_config-1.21.1-neoforge
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamemode creative
+cmd /fill -6 148 -6 60 148 24 minecraft:stone
+cmd /tp @s 0.5 149 -3
+wait 60
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/rm-thermal1122.js").normalize().toAbsolutePath())); "loaded"
+expect ^RMT.MODS.9$ :: say("MODS "+["cofhcore","cofhworld","redstoneflux","codechickenlib","thermalfoundation","thermalexpansion","thermaldynamics","thermalcultivation","thermalinnovation"].filter(function(m){return Java.type("net.neoforged.fml.ModList").get().isLoaded(m);}).length)
+js fluidIds()
+cmd /fill -1 149 2 -1 149 2 minecraft:water
+cmd /setblock 1 149 2 minecraft:water
+js put(0,149,2,"Aqueous Accumulator")
+js put(4,149,2,"Nullifier")
+js put(10,149,2,"Arboreal Extractor")
+js put(18,149,2,"Aquatic Entangler")
+js put(24,149,2,"Lexical Transmuter")
+js put(27,149,2,"Insightful Condenser")
+js put(30,149,2,"Acquisition Apparatus")
+js put(33,149,2,"Fluid Allocator")
+js put(36,149,2,"Item Allocator")
+js put(39,149,2,"Factorizer")
+js put(42,149,2,"Decoctive Diffuser")
+cmd /place feature minecraft:oak 12 149 2
+cmd /fill 17 149 1 19 149 3 minecraft:water
+js put(18,149,2,"Aquatic Entangler")
+wait 400
+js read("Aqueous Accumulator",0,149,2)
+wait 10
+shot rmt-dev-0
+js shut()
+js read("Nullifier",4,149,2)
+wait 10
+shot rmt-dev-4
+js shut()
+js read("Arboreal Extractor",10,149,2)
+wait 10
+shot rmt-dev-10
+js shut()
+js read("Aquatic Entangler",18,149,2)
+wait 10
+shot rmt-dev-18
+js shut()
+js read("Lexical Transmuter",24,149,2)
+wait 10
+shot rmt-dev-24
+js shut()
+js read("Insightful Condenser",27,149,2)
+wait 10
+shot rmt-dev-27
+js shut()
+js read("Acquisition Apparatus",30,149,2)
+wait 10
+shot rmt-dev-30
+js shut()
+js read("Fluid Allocator",33,149,2)
+wait 10
+shot rmt-dev-33
+js shut()
+js read("Item Allocator",36,149,2)
+wait 10
+shot rmt-dev-36
+js shut()
+js read("Factorizer",39,149,2)
+wait 10
+shot rmt-dev-39
+js shut()
+js read("Decoctive Diffuser",42,149,2)
+wait 10
+shot rmt-dev-42
+js shut()
+js put(0,149,8,"Energy Cell")
+js put(3,149,8,"Portable Tank")
+js put(6,149,8,"Cache")
+js put(9,149,8,"Strongbox")
+js charge(0,149,8)
+js fillFluid(3,149,8,"minecraft:water",3000)
+js onServer(function(){near(6,149,8);var p=sp();p.setItemInHand(Hand.MAIN_HAND,stack("minecraft:cobblestone",64));p.gameMode.useItemOn(p,lv(),p.getMainHandItem(),Hand.MAIN_HAND,hitOn(new BP(6,149,8),Dir.NORTH));var c=cap(Caps.ItemHandler.BLOCK,new BP(6,149,8));return say("CACHE left in hand "+p.getMainHandItem().getCount()+" holds "+(c===null?"-":c.getStackInSlot(c.getSlots()-1)+" / "+c.getStackInSlot(0)));})
+js open(9,149,8)
+wait 5
+js feed("minecraft:diamond",5)
+js shut()
+cmd /tp @s 4.5 150 4.5 0 25
+wait 40
+shot rmt-storage-placed
+cmd /gamemode survival
+js onServer(function(){near(0,149,8);var p=sp();p.getInventory().clearContent();var pos=new BP(0,149,8);var ok=p.gameMode.destroyBlock(pos);var a=lv().getEntitiesOfClass(Java.type("net.minecraft.world.entity.item.ItemEntity").class,new (Java.type("net.minecraft.world.phys.AABB"))(pos).inflate(2));var t=[];for(var i=0;i<a.size();i++){var s=a.get(i).getItem();t.push(s.getCount()+"x"+idOf(s)+" "+s.getComponentsPatch());a.get(i).discard();}if(a.size()>0){drop0=a.get(0).getItem().copy();}var inv=[];for(var i=0;i<p.getInventory().getContainerSize();i++){var s=p.getInventory().getItem(i);if(!s.isEmpty())inv.push(s.getCount()+"x"+idOf(s)+" "+s.getComponentsPatch());}return say("BROKE Energy Cell "+ok+" dropped "+t.join(" ; ")+" inv "+inv.join(" ; "));})
+js onServer(function(){near(3,149,8);var p=sp();p.getInventory().clearContent();var pos=new BP(3,149,8);var ok=p.gameMode.destroyBlock(pos);var a=lv().getEntitiesOfClass(Java.type("net.minecraft.world.entity.item.ItemEntity").class,new (Java.type("net.minecraft.world.phys.AABB"))(pos).inflate(2));var t=[];for(var i=0;i<a.size();i++){var s=a.get(i).getItem();t.push(s.getCount()+"x"+idOf(s)+" "+s.getComponentsPatch());a.get(i).discard();}if(a.size()>0){drop3=a.get(0).getItem().copy();}var inv=[];for(var i=0;i<p.getInventory().getContainerSize();i++){var s=p.getInventory().getItem(i);if(!s.isEmpty())inv.push(s.getCount()+"x"+idOf(s)+" "+s.getComponentsPatch());}return say("BROKE Portable Tank "+ok+" dropped "+t.join(" ; ")+" inv "+inv.join(" ; "));})
+js onServer(function(){near(6,149,8);var p=sp();p.getInventory().clearContent();var pos=new BP(6,149,8);var ok=p.gameMode.destroyBlock(pos);var a=lv().getEntitiesOfClass(Java.type("net.minecraft.world.entity.item.ItemEntity").class,new (Java.type("net.minecraft.world.phys.AABB"))(pos).inflate(2));var t=[];for(var i=0;i<a.size();i++){var s=a.get(i).getItem();t.push(s.getCount()+"x"+idOf(s)+" "+s.getComponentsPatch());a.get(i).discard();}if(a.size()>0){drop6=a.get(0).getItem().copy();}var inv=[];for(var i=0;i<p.getInventory().getContainerSize();i++){var s=p.getInventory().getItem(i);if(!s.isEmpty())inv.push(s.getCount()+"x"+idOf(s)+" "+s.getComponentsPatch());}return say("BROKE Cache "+ok+" dropped "+t.join(" ; ")+" inv "+inv.join(" ; "));})
+js onServer(function(){near(9,149,8);var p=sp();p.getInventory().clearContent();var pos=new BP(9,149,8);var ok=p.gameMode.destroyBlock(pos);var a=lv().getEntitiesOfClass(Java.type("net.minecraft.world.entity.item.ItemEntity").class,new (Java.type("net.minecraft.world.phys.AABB"))(pos).inflate(2));var t=[];for(var i=0;i<a.size();i++){var s=a.get(i).getItem();t.push(s.getCount()+"x"+idOf(s)+" "+s.getComponentsPatch());a.get(i).discard();}if(a.size()>0){drop9=a.get(0).getItem().copy();}var inv=[];for(var i=0;i<p.getInventory().getContainerSize();i++){var s=p.getInventory().getItem(i);if(!s.isEmpty())inv.push(s.getCount()+"x"+idOf(s)+" "+s.getComponentsPatch());}return say("BROKE Strongbox "+ok+" dropped "+t.join(" ; ")+" inv "+inv.join(" ; "));})
+cmd /gamemode creative
+wait 10
+js onServer(function(){if(typeof drop0==="undefined")return say("REPLACE Energy Cell nothing dropped");near(0,149,8);var p=sp(),pos=new BP(0,149,8);p.setItemInHand(Hand.MAIN_HAND,drop0.copy());p.gameMode.useItemOn(p,lv(),p.getMainHandItem(),Hand.MAIN_HAND,hitOn(pos.below(),Dir.UP));p.setItemInHand(Hand.MAIN_HAND,Stack.EMPTY);return say("REPLACE Energy Cell "+blockId(pos));})
+wait 10
+js read("re-Energy Cell",0,149,8)
+wait 10
+shot rmt-re-0
+js shut()
+js onServer(function(){if(typeof drop3==="undefined")return say("REPLACE Portable Tank nothing dropped");near(3,149,8);var p=sp(),pos=new BP(3,149,8);p.setItemInHand(Hand.MAIN_HAND,drop3.copy());p.gameMode.useItemOn(p,lv(),p.getMainHandItem(),Hand.MAIN_HAND,hitOn(pos.below(),Dir.UP));p.setItemInHand(Hand.MAIN_HAND,Stack.EMPTY);return say("REPLACE Portable Tank "+blockId(pos));})
+wait 10
+js read("re-Portable Tank",3,149,8)
+wait 10
+shot rmt-re-3
+js shut()
+js onServer(function(){if(typeof drop6==="undefined")return say("REPLACE Cache nothing dropped");near(6,149,8);var p=sp(),pos=new BP(6,149,8);p.setItemInHand(Hand.MAIN_HAND,drop6.copy());p.gameMode.useItemOn(p,lv(),p.getMainHandItem(),Hand.MAIN_HAND,hitOn(pos.below(),Dir.UP));p.setItemInHand(Hand.MAIN_HAND,Stack.EMPTY);return say("REPLACE Cache "+blockId(pos));})
+wait 10
+js read("re-Cache",6,149,8)
+wait 10
+shot rmt-re-6
+js shut()
+js onServer(function(){if(typeof drop9==="undefined")return say("REPLACE Strongbox nothing dropped");near(9,149,8);var p=sp(),pos=new BP(9,149,8);p.setItemInHand(Hand.MAIN_HAND,drop9.copy());p.gameMode.useItemOn(p,lv(),p.getMainHandItem(),Hand.MAIN_HAND,hitOn(pos.below(),Dir.UP));p.setItemInHand(Hand.MAIN_HAND,Stack.EMPTY);return say("REPLACE Strongbox "+blockId(pos));})
+wait 10
+js read("re-Strongbox",9,149,8)
+wait 10
+shot rmt-re-9
+js shut()
+js put(0,149,14,"Energy Cell")
+js charge(0,149,14)
+js put(1,149,14,"Leadstone Fluxduct")
+js put(2,149,14,"Leadstone Fluxduct")
+js put(3,149,14,"Leadstone Fluxduct")
+js put(4,149,14,"Leadstone Fluxduct")
+js put(5,149,14,"Pulverizer")
+js open(5,149,14)
+wait 5
+js feed("minecraft:iron_ore",8)
+js shut()
+js put(8,149,14,"Portable Tank")
+js fillFluid(8,149,14,"minecraft:water",8000)
+js put(9,149,14,"Fluiduct")
+js put(10,149,14,"Fluiduct")
+js put(11,149,14,"Fluiduct")
+js put(12,149,14,"Portable Tank")
+cmd /setblock 16 149 14 minecraft:chest{Items:[{Slot:0b,id:"minecraft:diamond",count:20}]}
+cmd /setblock 20 149 14 minecraft:chest
+js put(17,149,14,"Itemduct")
+js put(18,149,14,"Itemduct")
+js put(19,149,14,"Itemduct")
+js onServer(function(){near(9,149,14);var p=sp(),pos=new BP(9,149,14);p.setItemInHand(Hand.MAIN_HAND,stack("Servo",1));var at=Vec3.atCenterOf(pos).add(-1*0.3,0,0);var r=p.gameMode.useItemOn(p,lv(),p.getMainHandItem(),Hand.MAIN_HAND,new Hit(at,Dir.WEST,pos,false));var left=p.getMainHandItem().getCount();p.setItemInHand(Hand.MAIN_HAND,Stack.EMPTY);return say("SERVO @9 "+r+" left "+left);})
+js onServer(function(){near(17,149,14);var p=sp(),pos=new BP(17,149,14);p.setItemInHand(Hand.MAIN_HAND,stack("Servo",1));var at=Vec3.atCenterOf(pos).add(-1*0.3,0,0);var r=p.gameMode.useItemOn(p,lv(),p.getMainHandItem(),Hand.MAIN_HAND,new Hit(at,Dir.WEST,pos,false));var left=p.getMainHandItem().getCount();p.setItemInHand(Hand.MAIN_HAND,Stack.EMPTY);return say("SERVO @17 "+r+" left "+left);})
+wait 20
+wait 100
+js onServer(function(){var t=function(x){var c=cap(Caps.ItemHandler.BLOCK,new BP(x,149,14));var n=0;for(var i=0;i<c.getSlots();i++)n+=c.getStackInSlot(i).getCount();return n;};var e=cap(Caps.EnergyStorage.BLOCK,new BP(0,149,14)),m=cap(Caps.EnergyStorage.BLOCK,new BP(5,149,14));return say("DUCTS first cell="+e.getEnergyStored()+" pulv="+m.getEnergyStored()+" tankA="+fluidsText(new BP(8,149,14))+" tankB="+fluidsText(new BP(12,149,14))+" chestA="+t(16)+" chestB="+t(20));})
+cmd /tp @s 2.5 150.5 11.5 0 35
+wait 30
+shot rmt-ducts-flux-before
+cmd /tp @s 10.5 150.5 11.5 0 35
+wait 30
+shot rmt-ducts-fluid-before
+cmd /tp @s 18.5 150.5 11.5 0 35
+wait 30
+shot rmt-ducts-item-before
+js put(26,149,14,"Redstone Furnace")
+js open(26,149,14)
+wait 5
+js feed("minecraft:kelp",40)
+js shut()
+js charge(26,149,14)
+wait 60
+js read("furnace-before-reload",26,149,14)
+js shut()
+reload
+wait 100
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/rm-thermal1122.js").normalize().toAbsolutePath())); "loaded"
+js charge(26,149,14)
+wait 20
+js onServer(function(){var t=function(x){var c=cap(Caps.ItemHandler.BLOCK,new BP(x,149,14));var n=0;for(var i=0;i<c.getSlots();i++)n+=c.getStackInSlot(i).getCount();return n;};var e=cap(Caps.EnergyStorage.BLOCK,new BP(0,149,14)),m=cap(Caps.EnergyStorage.BLOCK,new BP(5,149,14));return say("DUCTS reloaded cell="+e.getEnergyStored()+" pulv="+m.getEnergyStored()+" tankA="+fluidsText(new BP(8,149,14))+" tankB="+fluidsText(new BP(12,149,14))+" chestA="+t(16)+" chestB="+t(20));})
+cmd /tp @s 2.5 150.5 11.5 0 35
+wait 30
+shot rmt-ducts-flux-after
+cmd /tp @s 10.5 150.5 11.5 0 35
+wait 30
+shot rmt-ducts-fluid-after
+cmd /tp @s 18.5 150.5 11.5 0 35
+wait 30
+shot rmt-ducts-item-after
+wait 300
+js charge(26,149,14)
+wait 100
+js read("furnace-after-reload",26,149,14)
+wait 10
+shot rmt-furnace-reload
+js shut()
+js open(0,149,14)
+wait 10
+shot rmt-cell-gui
+js shut()
+logabsent Unable to load model
