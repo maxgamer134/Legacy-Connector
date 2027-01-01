@@ -208,23 +208,26 @@ public final class WorldGenBridge1122 {
 
     private static void decorate(WorldGenLevel level, int chunkX, int chunkZ, boolean modDimension) {
         List<IWorldGenerator> gens = legacyconnector.v1_12_2.net.minecraftforge.fml.common.registry.GameRegistry.mcc$worldGenerators();
+        boolean generates = !gens.isEmpty();
         // in ordinary dimensions the generators with a placed feature of their own run from it (after this one, in legacy order)
         if (!modDimension) gens.removeIf(g -> org.kylebeep.legacyconnector.core.worldgen.LegacyGenerators.covered(level, g));
         // a mod dimension's own generator posts its events; posting the overworld's as well ran every handler twice there
         boolean events = !modDimension && TerrainEvents1122.wanted();
-        if (gens.isEmpty() && !events) return;
+        if (!generates && !events) return;
         try (var step = WorldBridge1122.generation(level)) {
+            try {
+                // also when all run from features of their own: what a mod keeps for the chunk there it drops at the unload event, which only a chunk it knows has
+                WorldEvents1122.earlyLoad(level, chunkX, chunkZ);
+            } catch (RuntimeException | LinkageError e) {
+                org.kylebeep.legacyconnector.core.worldgen.GenerationFailures.report(LOG, "1.12.2 chunk load events", null, "chunk " + chunkX + "," + chunkZ, e);
+            }
+            if (gens.isEmpty() && !events) return;
             World world = step.world();
             decorate(level, chunkX, chunkZ, org.kylebeep.legacyconnector.core.worldgen.DimensionSeed.of(level, world::getSeed), modDimension, gens, events, world);
         }
     }
 
     private static void decorate(WorldGenLevel level, int chunkX, int chunkZ, long worldSeed, boolean modDimension, List<IWorldGenerator> gens, boolean events, World world) {
-        try {
-            WorldEvents1122.earlyLoad(level, chunkX, chunkZ);
-        } catch (RuntimeException | LinkageError e) {
-            org.kylebeep.legacyconnector.core.worldgen.GenerationFailures.report(LOG, "1.12.2 chunk load events", null, "chunk " + chunkX + "," + chunkZ, e);
-        }
         if (!modDimension && org.kylebeep.legacyconnector.core.worldgen.RegionChunks.populatedBefore(level)) return; // the old game did all this
         legacyconnector.v1_12_2.net.minecraft.world.chunk.Chunk.mcc$beginPopulating(chunkX, chunkZ);
         try {
