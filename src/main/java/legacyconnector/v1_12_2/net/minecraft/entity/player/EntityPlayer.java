@@ -264,7 +264,9 @@ public abstract class EntityPlayer extends EntityLivingBase {
     }
 
     public static void mcc$set$inventory(EntityPlayer p, InventoryPlayer v) {
-        if (v != null) p.mcc$inventory = v;
+        if (v == null) return;
+        p.mcc$slotsFrom(null); // Forge made the handlers with the player: they stay on the first inventory
+        p.mcc$inventory = v;
     }
 
     public static PlayerCapabilities mcc$get$capabilities(EntityPlayer p) {
@@ -795,13 +797,30 @@ public abstract class EntityPlayer extends EntityLivingBase {
     @Override
     @SuppressWarnings("unchecked")
     public <T> T getCapability(legacyconnector.v1_12_2.net.minecraftforge.common.capabilities.Capability<T> capability, EnumFacing facing) {
+        if (capability != null && capability == legacyconnector.v1_12_2.net.minecraftforge.items.CapabilityItemHandler.ITEM_HANDLER_CAPABILITY) {
+            return (T) mcc$slotsFrom(facing);
+        }
         T fromMods = super.getCapability(capability, facing);
         if (fromMods != null) return fromMods;
-        if (capability != null && capability == legacyconnector.v1_12_2.net.minecraftforge.items.CapabilityItemHandler.ITEM_HANDLER_CAPABILITY) {
-            return (T) mcc$get$inventory(this).mcc$itemHandler(facing);
-        }
         if (capability != null && mcc$baubles(capability)) return (T) legacyconnector.v1_12_2.baubles.api.BaublesApi.getBaublesHandler(this);
         return null;
+    }
+
+    private legacyconnector.v1_12_2.net.minecraftforge.items.IItemHandler mcc$mainSlots;
+    private legacyconnector.v1_12_2.net.minecraftforge.items.IItemHandler mcc$wornSlots;
+    private legacyconnector.v1_12_2.net.minecraftforge.items.IItemHandler mcc$allSlots;
+
+    /** Forge's rule (EntityPlayer, 1.9 to 1.12.2): no side = all 41 slots, above and below = the 36 main ones, the four sides = armour (boots first), then the off hand. */
+    private legacyconnector.v1_12_2.net.minecraftforge.items.IItemHandler mcc$slotsFrom(EnumFacing facing) {
+        if (mcc$allSlots == null) {
+            var inventory = mcc$get$inventory(this);
+            mcc$mainSlots = new legacyconnector.v1_12_2.net.minecraftforge.items.wrapper.PlayerMainInvWrapper(inventory);
+            mcc$wornSlots = new legacyconnector.v1_12_2.net.minecraftforge.items.wrapper.CombinedInvWrapper(
+                    new legacyconnector.v1_12_2.net.minecraftforge.items.wrapper.PlayerArmorInvWrapper(inventory),
+                    new legacyconnector.v1_12_2.net.minecraftforge.items.wrapper.PlayerOffhandInvWrapper(inventory));
+            mcc$allSlots = new legacyconnector.v1_12_2.net.minecraftforge.items.wrapper.PlayerInvWrapper(inventory);
+        }
+        return facing == null ? mcc$allSlots : facing.getAxis().isVertical() ? mcc$mainSlots : mcc$wornSlots;
     }
 
     private Object mcc$baubleSlots;
