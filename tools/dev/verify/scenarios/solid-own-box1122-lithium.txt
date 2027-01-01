@@ -1,0 +1,31 @@
+# Lithium collects the solid entities of a movement itself and takes their whole modern box. Advanced Rocketry's elevator capsule (1.12.2) is 3 high and 3 wide, but its
+# class answers a flat floor while it stands still (EntityElevatorCapsule.getCollisionBoundingBox: the top less 3, read in the class): one walks in from every side and stands on it.
+mods: 1.12.2 LibVulpes
+mods: 1.12.2 AdvancedRocketry-1.12.2
+mods: . lithium-neoforge-0.15.4
+web: none
+player: real
+failures: all
+wait 60
+cmd /gamemode survival @s
+cmd /gamerule doMobSpawning false
+cmd /fill -12 148 -12 12 148 12 minecraft:smooth_stone
+cmd /fill -12 149 -12 12 160 12 minecraft:air
+cmd /tp @s 0.5 149 -5.5 0 0
+wait 20
+js capsules=function(){var l=server.overworld(),EB=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122'),r=[],it=l.getAllEntities().iterator();while(it.hasNext()){var m=it.next(),e=EB.existing(m);if(e!=null&&e.getClass().getSimpleName()=='EntityElevatorCapsule')r.push(m);}return r;}; 'helper'
+js (function(){var o='none';server.executeBlocking(function(){try{var l=server.overworld(),W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(l),C=Java.type('zmaster587.advancedRocketry.entity.EntityElevatorCapsule');[[0.5,149,0.5],[8.5,152,8.5]].forEach(function(a){var c=new C(W);c.setPosition(a[0],a[1],a[2]);W.spawnEntity(c);});o='made '+capsules().length;}catch(t){o='err '+t;}});return o;})()
+wait 5
+expect ^capsules 2$ :: (function(){var o;server.executeBlocking(function(){o='capsules '+capsules().length;});return o;})()
+expect ^side 5\.000 floor 0\.[01][0-9]*$ :: (function(){var o='none';server.executeBlocking(function(){try{var E=Java.type('net.minecraft.world.entity.Entity'),A=Java.type('net.minecraft.world.phys.AABB'),V=Java.type('net.minecraft.world.phys.Vec3'),L=Java.type('java.util.List'),l=server.overworld(),p=server.getPlayerList().getPlayers().get(0),m=capsules().filter(function(c){return c.getY()>151;})[0],x=m.getX(),y=m.getY(),z=m.getZ();var h=E.collideBoundingBox(p,new V(5,0,0),new A(x-3,y+1,z-0.1,x-2.5,y+1.5,z+0.1),l,L.of()),d=E.collideBoundingBox(p,new V(0,-3,0),new A(x-0.1,y+2,z-0.1,x+0.1,y+2.5,z+0.1),l,L.of());o='side '+h.x.toFixed(3)+' floor '+(2+d.y).toFixed(3);}catch(t){o='err '+t;}});return o;})()
+shot capsule-before
+walk forward 40
+wait 10
+expect ^(inside|aboard) :: (function(){var p=mc.player,z=p.getZ();return (p.isPassenger()?'aboard':z>-0.9?'inside':'stopped')+' z '+z.toFixed(2)+' y '+p.getY().toFixed(3);})()
+shot capsule-walked-in
+js stood=mc.player.position(); 'stood'
+wait 60
+expect ^kept (true|aboard) pose STANDING free true true server 0\.0[0-9]$ :: (function(){var p=mc.player,s;server.executeBlocking(function(){var q=server.getPlayerList().getPlayers().get(0);s=[q.level().noCollision(q,q.getBoundingBox().deflate(1.0E-7)),q.position()];});return 'kept '+(p.isPassenger()?'aboard':p.position().distanceTo(stood)<0.05)+' pose '+p.getPose()+' free '+p.level().noCollision(p,p.getBoundingBox().deflate(1.0E-7))+' '+s[0]+' server '+s[1].distanceTo(p.position()).toFixed(2);})()
+reload
+wait 60
+expect ^reopened true$ :: 'reopened '+(mc.player!=null)
