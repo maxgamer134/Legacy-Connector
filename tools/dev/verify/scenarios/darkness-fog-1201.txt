@@ -37,4 +37,10 @@ wait 100
 expect ^AFTER end 15$ :: 'AFTER '+fog()
 shot darkness-fog-on
 logabsent (?i)(mixin apply failed|InvalidInjectionException).{0,120}DarknessFogFunction
+# The world is left and opened again, and the same is asked once more.
+reload
+wait 80
+wait 60
+expect ^AFTER end 15$ :: 'AFTER '+fog()
+shot darkness-fog-on-reopened
 cmd /effect clear @s
