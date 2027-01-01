@@ -1,0 +1,20 @@
+# Krypton FNP on both sides of a dedicated server: its frame reader knows a length of three bytes only. A block entity's data of 3,000,000 bytes that do not shrink arrive whole
+# (frames of 2 MiB and more are what legacy content needs for its registries, tags and tile data), and the player stays in.
+#   SEARCH_EXTRA=<test jars>;<performance mods> MINECRAFT_EULA=true NOPERF=1 tools/dev/verify-client.sh perf-krypton-server
+mods: 1.12.2 ActuallyAdditions-1.12.2-r152
+mods: . krypton_fnp-neoforge-1.21.1
+world: minecraft:flat
+server:
+failures: all
+connect
+wait 100
+expect ^krypton true$ :: 'krypton '+(function(){var n=false;Java.type('net.neoforged.fml.ModList').get().getMods().forEach(function(m){if((''+m.getModId()).indexOf('krypton')==0)n=true;});return n;})()
+cmd /gamemode creative @s
+cmd /tp @s 0.5 -60 0.5 0 30
+cmd /setblock 0 -60 3 minecraft:chest
+wait 40
+serverexpect ^SENT 3000000 (-?\d+)$ :: (function(){try{var BP=Java.type('net.minecraft.core.BlockPos'),l=server.overworld(),be=l.getBlockEntity(new BP(0,-60,3)),b=java.lang.reflect.Array.newInstance(java.lang.Byte.TYPE,3000000);new java.util.Random(7).nextBytes(b);var t=new (Java.type('net.minecraft.nbt.CompoundTag'))(),d=new (Java.type('net.minecraft.nbt.CompoundTag'))();d.putByteArray('lctest',b);t.put('NeoForgeData',d);var K=Java.type('net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket');server.getPlayerList().getPlayers().get(0).connection.send(K.create(be,new (Java.type('java.util.function.BiFunction'))({apply:function(x,y){return t;}})));return 'SENT '+b.length+' '+java.util.Arrays.hashCode(b);}catch(e){return 'ERR '+e;}})()
+expect within 30 ^GOT 3000000 true$ :: (function(){if(mc.level==null)return 'GOT no level, screen '+(mc.screen==null?'none':mc.screen.getClass().getSimpleName());var be=mc.level.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(0,-60,3)),b=be==null?null:be.getPersistentData().getByteArray('lctest'),w=java.lang.reflect.Array.newInstance(java.lang.Byte.TYPE,3000000);new java.util.Random(7).nextBytes(w);return 'GOT '+(b==null?'none':b.length+' '+java.util.Arrays.equals(b,w));})()
+wait 40
+expect ^IN true$ :: 'IN '+(mc.player!=null&&mc.getConnection()!=null&&mc.getConnection().getConnection().isConnected())
+logabsent Badly compressed packet|larger than protocol maximum|length wider than

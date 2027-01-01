@@ -32,4 +32,15 @@ class SolidBoxesTest {
         AABB box = new AABB(0, 64, 0, 1, 65, 1);
         assertEquals(box, SolidBoxes.shape(box, box).bounds());
     }
+
+    /** What a mod that gathers the solid boxes itself is told: a plate gets the same thickness, everything else stays. */
+    @Test
+    void thePlateIsThickEnoughOutsideTheGamesOwnListToo() {
+        AABB thick = SolidBoxes.thick(PLATE);
+        assertEquals(64.0, thick.maxY);
+        assertEquals(SolidBoxes.PLATE, thick.getYsize(), 1.0E-9);
+        AABB box = new AABB(0, 64, 0, 1, 65, 1);
+        assertEquals(box, SolidBoxes.thick(box));
+        assertEquals(box, SolidBoxes.box(null, box));
+    }
 }

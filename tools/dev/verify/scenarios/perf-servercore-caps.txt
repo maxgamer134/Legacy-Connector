@@ -1,0 +1,12 @@
+# ServerCore answers a mob cap with a number of its own while its dynamic caps are in force. A cap a legacy mod wrote into its creature type (by reflection, as such mods do)
+# still counts, and without one ServerCore's number does.
+#   SEARCH_EXTRA=<test jars>;<performance mods> NOPERF=1 tools/dev/verify-client.sh perf-servercore-caps
+failures: all
+mods: 1.12.2 ActuallyAdditions-1.12.2-r152
+mods: . servercore-neoforge-1.5.19
+expect ^servercore true$ :: 'servercore '+Java.type('net.neoforged.fml.ModList').get().isLoaded('servercore')
+js var CAT=Java.type('net.minecraft.world.entity.MobCategory').MONSTER,LEG=Java.type('legacyconnector.v1_12_2.net.minecraft.entity.EnumCreatureType'),CAP=(function(){var c=LEG.class,f=null;['maxNumberOfCreature','field_75606_e'].forEach(function(n){try{f=c.getDeclaredField(n);}catch(e){}});f.setAccessible(true);return f;})(); 'cap '+CAP.get(LEG.MONSTER)
+expect ^ALONE 70$ :: 'ALONE '+CAT.getMaxInstancesPerChunk()
+expect ^DYNAMIC 35$ :: (function(){CAT.servercore$modifyCapacity(0.5);return 'DYNAMIC '+CAT.getMaxInstancesPerChunk();})()
+expect ^MOD 200$ :: (function(){CAP.set(LEG.MONSTER,java.lang.Integer.valueOf(200));return 'MOD '+CAT.getMaxInstancesPerChunk();})()
+expect ^BACK 35$ :: (function(){CAP.set(LEG.MONSTER,java.lang.Integer.valueOf(70));return 'BACK '+CAT.getMaxInstancesPerChunk();})()
