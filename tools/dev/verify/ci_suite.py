@@ -34,7 +34,7 @@ import suite_jars  # noqa: E402
 import verify  # noqa: E402
 import world_compare  # noqa: E402
 
-LINE_CHARS, FRAMES, SCRIPT_LINES, TEST_LINES, LOG_BYTES, AFTER, HITS = 300, 12, 200, 40, 2 << 20, 5, 40
+LINE_CHARS, FRAMES, SCRIPT_LINES, TEST_LINES, LOG_BYTES, AFTER, HITS = 300, 120, 200, 40, 2 << 20, 5, 40
 DUMP_FRAMES = 60  # of each thread of a hang report (StuckThreads): the frames that say why are below the JDK's waiting ones
 THREAD = re.compile(r"^  \S.* \[(?:NEW|RUNNABLE|BLOCKED|WAITING|TIMED_WAITING|TERMINATED)\]$")
 STAMPED = re.compile(r"^\[[^\]]{4,40}\] \[")
