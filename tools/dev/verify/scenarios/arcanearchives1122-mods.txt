@@ -5,6 +5,7 @@
 mods: 1.12.2 arcanearchives-0.2.0.25
 mods: 1.12.2 mysticallib-1.12.2-1.13
 mods: . jei-1.21.1-neoforge-19.76.1.484
+mods: . mezz_config-1.21.1-neoforge
 mods: . Jade-1.21.1-NeoForge-15.10.6
 mods: . curios-neoforge-9.5.1+1.21.1
 mods: . CraftTweaker-neoforge-1.21.1-21.0.41
