@@ -271,6 +271,30 @@ public class FontRenderer implements IResourceManagerReloadListener {
         return drawString(text, x, y, color, false);
     }
 
+    private int mcc$drawLine(String text, int x, int y, int color, boolean shadow) {
+        // Legacy colors had no alpha; 0 alpha meant opaque.
+        int argb = (color & 0xFC000000) == 0 ? color | 0xFF000000 : color;
+        int end = mcc$drawModern(text, x, y, RenderContext.mcc$textColor(argb), shadow);
+        RenderContext.mcc$leaveColor(org.kylebeep.legacyconnector.core.LegacyText.colorAfter(text, argb, colorCode));
+        return end;
+    }
+
+    /** The line goes into the display list being compiled, in the font of the moment; where it ends is known without drawing. */
+    private int mcc$listed(String raw, int x, int y, int color, boolean shadow) {
+        String text = org.kylebeep.legacyconnector.core.LegacyText.knownCodes(LegacyText.stripLine(raw));
+        boolean unicode = unicodeFlag;
+        org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.whole(() -> {
+            boolean now = unicodeFlag;
+            unicodeFlag = unicode;
+            try {
+                mcc$drawLine(text, x, y, color, shadow);
+            } finally {
+                unicodeFlag = now;
+            }
+        });
+        return x + getStringWidth(text) + (shadow ? 1 : 0);
+    }
+
     /** One line in the game's own font, colours and styles by its codes. */
     private int mcc$drawModern(String text, int x, int y, int argb, boolean shadow) {
         var gui = RenderContext.gui();
@@ -295,14 +319,10 @@ public class FontRenderer implements IResourceManagerReloadListener {
         enableAlpha(); // as 1.7.10 did first, whatever the text
         if (text == null) return 0;
         if (!mcc$bitmap) {
+            if (org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.recording()) return mcc$listed(text, x, y, color, shadow);
             // DragonAPI's font keys (the text of another font; DelegateFontRenderer hands keyed strings it has no font
             // for to this one) are not drawn: see LegacyText
-            text = org.kylebeep.legacyconnector.core.LegacyText.knownCodes(LegacyText.stripLine(text));
-            // Legacy colors had no alpha; 0 alpha meant opaque.
-            int argb = (color & 0xFC000000) == 0 ? color | 0xFF000000 : color;
-            int end = mcc$drawModern(text, x, y, RenderContext.mcc$textColor(argb), shadow);
-            RenderContext.mcc$leaveColor(org.kylebeep.legacyconnector.core.LegacyText.colorAfter(text, argb, colorCode));
-            return end;
+            return mcc$drawLine(org.kylebeep.legacyconnector.core.LegacyText.knownCodes(LegacyText.stripLine(text)), x, y, color, shadow);
         }
         resetStyles();
         int end;

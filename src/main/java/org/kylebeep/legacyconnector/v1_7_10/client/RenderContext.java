@@ -1590,6 +1590,7 @@ public final class RenderContext {
      * one in between (items, tooltips) had colours of its own.
      */
     public static void mcc$leaveColor(int argb) {
+        if (DisplayLists.recording() && DisplayLists.record(() -> mcc$leaveColor(argb))) return;
         State s = st();
         if (s.bakeColor == 1) s.bakeColor = 2;
         s.r = (argb >> 16 & 255) / 255.0F;

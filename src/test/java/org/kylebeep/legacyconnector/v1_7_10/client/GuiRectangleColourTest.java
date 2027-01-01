@@ -225,6 +225,48 @@ class GuiRectangleColourTest {
                 "alpha 128 red 255", "alpha 128 red 255"), gui.drawn);
     }
 
+    /** A list held the letters and corners themselves: it draws nothing while it is compiled and everything with each call, and leaves the text's colour. */
+    @Test
+    void aListKeepsTextRectanglesAndPictures() {
+        for (boolean newer : new boolean[] {false, true}) {
+            int list = GL11.glGenLists(1);
+            GL11.glNewList(list, GL11.GL_COMPILE);
+            if (newer) {
+                legacyconnector.v1_12_2.net.minecraft.client.gui.Gui.drawRect(0, 0, 10, 10, 0xFF102030);
+                new Font1122().line("a", 0xFF804020);
+                new Gui1122().drawTexturedModalRect(0, 0, 0, 0, 10, 10);
+            } else {
+                legacyconnector.v1_7_10.net.minecraft.client.gui.Gui.drawRect(0, 0, 10, 10, 0xFF102030);
+                line1710("a", 0xFF804020);
+                new Gui1710().drawTexturedModalRect(0, 0, 0, 0, 10, 10);
+            }
+            GL11.glEndList();
+            gui.flush();
+            assertEquals(List.of(), gui.drawn, "nothing while it is compiled");
+            GL11.glCallList(list);
+            GL11.glCallList(list);
+            gui.flush();
+            List<String> once = List.of("alpha 255 red 16", "alpha 255 red 128", "picture ff804020");
+            assertEquals(java.util.stream.Stream.concat(once.stream(), once.stream()).toList(), gui.drawn, newer ? "1.12.2" : "1.7.10");
+            gui.drawn.clear();
+            GL11.glDeleteLists(list, 1);
+        }
+    }
+
+    /** GL_COMPILE_AND_EXECUTE: drawn now and with each call, the colour it leaves kept once. */
+    @Test
+    void aListThatAlsoDrawsDrawsOnceEachTime() {
+        int list = GL11.glGenLists(1);
+        GL11.glNewList(list, GL11.GL_COMPILE_AND_EXECUTE);
+        line1710("a", 0xFF804020);
+        GL11.glEndList();
+        gui.flush();
+        assertEquals(List.of("alpha 255 red 128"), gui.drawn);
+        GL11.glCallList(list);
+        gui.flush();
+        assertEquals(List.of("alpha 255 red 128", "alpha 255 red 128"), gui.drawn);
+    }
+
     /** 1.7.10 and 1.12.2 took an unknown code for white and ended the styles with it. */
     @Test
     void anUnknownCodeIsWhite() {

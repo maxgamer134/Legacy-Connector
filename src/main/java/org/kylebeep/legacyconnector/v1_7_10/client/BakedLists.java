@@ -159,6 +159,9 @@ final class BakedLists {
         }
     }
 
+    /** Whether a list's actions run to be baked and not to be seen; render thread only. */
+    static boolean making;
+
     /**
      * Draws the list from its baked meshes, baking it first when it has none for the state of this call.
      *
@@ -327,7 +330,13 @@ final class BakedLists {
         RenderContext.BoundTexture setsTexture = null;
         Vector3f[] litFor = null;
         try {
-            DisplayLists.runActions(e);
+            boolean outer = making;
+            making = true;
+            try {
+                DisplayLists.runActions(e);
+            } finally {
+                making = outer;
+            }
             dep = RenderContext.bakeColorDependent(run);
             sets = RenderContext.bakeColorSet(run);
             depTexture = RenderContext.bakeTextureDependent(run);

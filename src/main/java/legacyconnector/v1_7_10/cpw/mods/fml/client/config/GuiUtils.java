@@ -79,6 +79,7 @@ public class GuiUtils {
 
     /** A region of the bound 256x256 texture. */
     public static void drawTexturedModalRect(int x, int y, int u, int v, int width, int height, float zLevel) {
+        if (org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.recording() && org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.whole(() -> drawTexturedModalRect(x, y, u, v, width, height, zLevel))) return;
         var gui = RenderContext.gui();
         if (gui == null || width <= 0 || height <= 0 || RenderContext.texture() == null) return;
         RenderContext.mcc$tint(gui);

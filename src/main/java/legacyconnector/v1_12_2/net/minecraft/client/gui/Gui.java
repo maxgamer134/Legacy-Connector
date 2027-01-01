@@ -42,6 +42,7 @@ public class Gui {
 
     /** The picture of drawRect alone: for the places the old games drew a box without drawRect, which left the blending as it was. */
     public static void mcc$box(int left, int top, int right, int bottom, int color) {
+        if (org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.recording() && org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.whole(() -> mcc$box(left, top, right, bottom, color))) return;
         var gui = RenderContext.gui();
         // over what was drawn before when the legacy code runs without depth testing (a tooltip box lies over the item icons)
         if (gui != null) RenderContext.mcc$fill(gui, left, top, right, bottom, color);
@@ -65,7 +66,26 @@ public class Gui {
         legacyconnector.v1_12_2.net.minecraft.client.renderer.GlStateManager.enableAlpha();
     }
 
+    /** A picture that goes into a display list: at the zLevel it was compiled with. */
+    private boolean mcc$listed(Runnable draw) {
+        float at = zLevel;
+        return org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.whole(() -> {
+            float now = zLevel;
+            zLevel = at;
+            try {
+                draw.run();
+            } finally {
+                zLevel = now;
+            }
+        });
+    }
+
     protected void drawGradientRect(int left, int top, int right, int bottom, int startColor, int endColor) {
+        if (org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.recording() && mcc$listed(() -> mcc$gradientHere(left, top, right, bottom, startColor, endColor))) return;
+        mcc$gradientHere(left, top, right, bottom, startColor, endColor);
+    }
+
+    private void mcc$gradientHere(int left, int top, int right, int bottom, int startColor, int endColor) {
         var gui = RenderContext.gui();
         if (gui == null) {
             mcc$gradientDone();
@@ -95,6 +115,11 @@ public class Gui {
 
     /** Blits a region of the bound texture, taken as 256x256 (the classic behaviour). */
     public void drawTexturedModalRect(int x, int y, int textureX, int textureY, int width, int height) {
+        if (org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.recording() && mcc$listed(() -> mcc$picture(x, y, textureX, textureY, width, height))) return;
+        mcc$picture(x, y, textureX, textureY, width, height);
+    }
+
+    private void mcc$picture(int x, int y, int textureX, int textureY, int width, int height) {
         var gui = RenderContext.gui();
         if (gui == null || RenderContext.mcc$flat(gui, x, y, zLevel, width, height)) return;
         RenderContext.mcc$tint(gui);
@@ -112,6 +137,11 @@ public class Gui {
     }
 
     public void drawTexturedModalRect(float xCoord, float yCoord, int minU, int minV, int maxU, int maxV) {
+        if (org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.recording() && mcc$listed(() -> mcc$pictureAt(xCoord, yCoord, minU, minV, maxU, maxV))) return;
+        mcc$pictureAt(xCoord, yCoord, minU, minV, maxU, maxV);
+    }
+
+    private void mcc$pictureAt(float xCoord, float yCoord, int minU, int minV, int maxU, int maxV) {
         var gui = RenderContext.gui();
         if (gui == null || RenderContext.mcc$flat(gui, xCoord, yCoord, zLevel, maxU, maxV)) return;
         RenderContext.mcc$tint(gui);
@@ -127,6 +157,11 @@ public class Gui {
      * blocks atlas has is drawn from there; any other is drawn with its own UVs from the bound texture.
      */
     public void drawTexturedModalRect(int xCoord, int yCoord, legacyconnector.v1_12_2.net.minecraft.client.renderer.texture.TextureAtlasSprite textureSprite, int widthIn, int heightIn) {
+        if (org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.recording() && mcc$listed(() -> mcc$sprite(xCoord, yCoord, textureSprite, widthIn, heightIn))) return;
+        mcc$sprite(xCoord, yCoord, textureSprite, widthIn, heightIn);
+    }
+
+    private void mcc$sprite(int xCoord, int yCoord, legacyconnector.v1_12_2.net.minecraft.client.renderer.texture.TextureAtlasSprite textureSprite, int widthIn, int heightIn) {
         var gui = RenderContext.gui();
         if (gui == null || textureSprite == null) return;
         // 1.12.2 always drew the bound texture with the sprite's uvs: a sprite the mod placed itself on a sheet of its own has none in the atlas
@@ -142,6 +177,7 @@ public class Gui {
 
     /** Blits the bound texture's UV rectangle (0..1 coordinates) to a screen rectangle. */
     public static void mcc$blitUV(int x, int y, int width, int height, float u0, float v0, float u1, float v1) {
+        if (org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.recording() && org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.whole(() -> mcc$blitUV(x, y, width, height, u0, v0, u1, v1))) return;
         var gui = RenderContext.gui();
         if (gui == null) return;
         RenderContext.mcc$tint(gui);
@@ -150,6 +186,7 @@ public class Gui {
     }
 
     public static void drawModalRectWithCustomSizedTexture(int x, int y, float u, float v, int width, int height, float textureWidth, float textureHeight) {
+        if ((RenderContext.gui() != null || RenderContext.pose() == null) && org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.recording() && org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.whole(() -> drawModalRectWithCustomSizedTexture(x, y, u, v, width, height, textureWidth, textureHeight))) return;
         var gui = RenderContext.gui();
         if (gui != null) {
             RenderContext.mcc$tint(gui);
@@ -171,6 +208,7 @@ public class Gui {
     }
 
     public static void drawScaledCustomSizeModalRect(int x, int y, float u, float v, int uWidth, int vHeight, int width, int height, float tileWidth, float tileHeight) {
+        if (org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.recording() && org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.whole(() -> drawScaledCustomSizeModalRect(x, y, u, v, uWidth, vHeight, width, height, tileWidth, tileHeight))) return;
         var gui = RenderContext.gui();
         if (gui == null) return;
         RenderContext.mcc$tint(gui);

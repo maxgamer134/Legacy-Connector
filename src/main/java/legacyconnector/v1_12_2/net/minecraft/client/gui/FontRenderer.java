@@ -152,8 +152,24 @@ public class FontRenderer implements legacyconnector.v1_12_2.net.minecraft.clien
         legacyconnector.v1_12_2.net.minecraft.client.renderer.GlStateManager.enableAlpha();
     }
 
+    /** The run goes into the display list being compiled, in the font of the moment; where it ends is known without drawing. */
+    private int mcc$listed(String text, float x, float y, int color, boolean dropShadow) {
+        boolean unicode = unicodeFlag;
+        org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.whole(() -> {
+            boolean now = unicodeFlag;
+            unicodeFlag = unicode;
+            try {
+                mcc$drawModern(text, x, y, color, dropShadow);
+            } finally {
+                unicodeFlag = now;
+            }
+        });
+        return (int) x + getStringWidth(text) + (dropShadow ? 1 : 0);
+    }
+
     /** One run of text drawn with the modern font (the whole string at once). */
     private int mcc$drawModern(String text, float x, float y, int color, boolean dropShadow) {
+        if (org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.recording()) return mcc$listed(text, x, y, color, dropShadow);
         if (bidiFlag) text = bidiReorder(text);
         text = org.kylebeep.legacyconnector.core.LegacyText.knownCodes(text);
         // legacy colours had no alpha; 0 alpha meant opaque

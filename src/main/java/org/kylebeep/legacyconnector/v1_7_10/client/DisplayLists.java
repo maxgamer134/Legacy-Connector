@@ -263,6 +263,33 @@ public final class DisplayLists {
     }
 
     /**
+     * Keeps something today's game draws for the old one (a text, a rectangle or a picture of a screen) in the list being compiled, whole: it is drawn with every call
+     * of the list, under the matrix and state of then. The GL calls it makes itself are its own business and are not kept a second time.
+     *
+     * @return false when nothing is compiling and the caller has to draw
+     */
+    public static boolean whole(Runnable draw) {
+        Recording r = RECORDING.get();
+        if (r == null) return false;
+        r.actions.add(() -> {
+            if (BakedLists.making) throw LIVE; // written by the game's own code, past the recorder: such a list is replayed
+            draw.run();
+        });
+        if (!r.execute) return true;
+        recordingIs(null);
+        COMPILING.decrementAndGet();
+        try {
+            draw.run();
+        } finally {
+            COMPILING.incrementAndGet();
+            recordingIs(r);
+        }
+        return true;
+    }
+
+    private static final RuntimeException LIVE = new RuntimeException("text or a picture of a screen in the list", null, false, false) {};
+
+    /**
      * Keeps a bind of a texture in the list being compiled, as the driver kept the {@code glBindTexture} both games' texture managers end in: a call
      * of the list draws with that texture whatever is bound then, and leaves it bound. 1.12.2 ({@code cached}) made the GL call only when its state
      * manager had another texture noted, so binding the texture that is already bound is not part of its list.

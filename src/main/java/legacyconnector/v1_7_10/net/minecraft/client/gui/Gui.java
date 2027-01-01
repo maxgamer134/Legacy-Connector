@@ -41,6 +41,7 @@ public class Gui {
 
     /** The picture of drawRect alone: for the places the old games drew a box without drawRect, which left the blending as it was. */
     public static void mcc$box(int x1, int y1, int x2, int y2, int color) {
+        if ((RenderContext.gui() != null || RenderContext.pose() == null) && org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.recording() && org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.whole(() -> mcc$box(x1, y1, x2, y2, color))) return;
         var gui = RenderContext.gui();
         if (gui != null) {
             RenderContext.mcc$fill(gui, x1, y1, x2, y2, color);
@@ -108,7 +109,26 @@ public class Gui {
         t.draw();
     }
 
+    /** A picture that goes into a display list: at the zLevel it was compiled with. */
+    private boolean mcc$listed(Runnable draw) {
+        float at = zLevel;
+        return org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.whole(() -> {
+            float now = zLevel;
+            zLevel = at;
+            try {
+                draw.run();
+            } finally {
+                zLevel = now;
+            }
+        });
+    }
+
     protected void drawGradientRect(int x1, int y1, int x2, int y2, int colorTop, int colorBottom) {
+        if (org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.recording() && mcc$listed(() -> Gui.this.mcc$gradientHere(x1, y1, x2, y2, colorTop, colorBottom))) return;
+        mcc$gradientHere(x1, y1, x2, y2, colorTop, colorBottom);
+    }
+
+    private void mcc$gradientHere(int x1, int y1, int x2, int y2, int colorTop, int colorBottom) {
         var gui = RenderContext.gui();
         if (gui == null) {
             mcc$gradientDone();
@@ -135,6 +155,11 @@ public class Gui {
 
     /** Blits a 256x256-texture region from the bound texture (the classic 1.7.10 behaviour). */
     public void drawTexturedModalRect(int x, int y, int u, int v, int width, int height) {
+        if ((RenderContext.gui() != null || RenderContext.pose() == null) && org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.recording() && mcc$listed(() -> mcc$picture(x, y, u, v, width, height))) return;
+        mcc$picture(x, y, u, v, width, height);
+    }
+
+    private void mcc$picture(int x, int y, int u, int v, int width, int height) {
         var gui = RenderContext.gui();
         if (gui == null) {
             if (RenderContext.pose() != null) mcc$quad(x, y, width, height, u / 256.0D, v / 256.0D, (u + width) / 256.0D, (v + height) / 256.0D);
@@ -213,6 +238,11 @@ public class Gui {
     }
 
     public void drawTexturedModelRectFromIcon(int x, int y, IIcon icon, int width, int height) {
+        if ((RenderContext.gui() != null || RenderContext.pose() == null) && org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.recording() && mcc$listed(() -> mcc$icon(x, y, icon, width, height))) return;
+        mcc$icon(x, y, icon, width, height);
+    }
+
+    private void mcc$icon(int x, int y, IIcon icon, int width, int height) {
         org.kylebeep.legacyconnector.v1_7_10.client.IconDrawLog.record(x, y, icon, width, height);
         var gui = RenderContext.gui();
         if (icon == null || (gui == null && RenderContext.pose() == null)) return;
@@ -241,6 +271,7 @@ public class Gui {
     }
 
     public static void drawModalRectWithCustomSizedTexture(int x, int y, float u, float v, int width, int height, float texW, float texH) {
+        if (org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.recording() && org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.whole(() -> drawModalRectWithCustomSizedTexture(x, y, u, v, width, height, texW, texH))) return;
         var gui = RenderContext.gui();
         if (gui == null) return;
         RenderContext.mcc$flushGui(gui);
@@ -264,6 +295,7 @@ public class Gui {
     }
 
     public static void drawScaledCustomSizeModalRect(int x, int y, float u, float v, int uW, int vH, int width, int height, float texW, float texH) {
+        if (org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.recording() && org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.whole(() -> drawScaledCustomSizeModalRect(x, y, u, v, uW, vH, width, height, texW, texH))) return;
         var gui = RenderContext.gui();
         if (gui == null) return;
         RenderContext.mcc$tint(gui);
