@@ -20,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class PlayerSwapPlayerMixin {
     @Inject(method = "tick", at = @At("HEAD"), cancellable = true, require = 0)
     private void legacyconnector$swapTick(CallbackInfo ci) {
-        if (ClassSwaps.ACTIVE && PlayerSwapRuntime.wantsPlayerTick(this)
+        if (ClassSwaps.ACTIVE && PlayerSwapRuntime.wants(this, SwapSlot.TICK)
                 && PlayerSwapRuntime.call(this, SwapSlot.TICK, null, null, null) != PlayerSwapRuntime.NOT_HANDLED) ci.cancel();
     }
 
