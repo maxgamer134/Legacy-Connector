@@ -35,7 +35,7 @@ shot tfc-land-far
 cmd /tp @s ~ ~ ~ 225 35
 wait 60
 shot tfc-land-far-other-way
-js tHome2=oS(function(l){var p=l.getSharedSpawnPos(),H=J('net.minecraft.world.level.levelgen.Heightmap').Types,y=l.getChunk(p.getX()>>4,p.getZ()>>4).getHeight(H.MOTION_BLOCKING,p.getX()&15,p.getZ()&15)+1;server.getPlayerList().getPlayers().get(0).teleportTo(l,p.getX()+0.5,y,p.getZ()+0.5,0,20);return 'HOME '+y;})
+js tHome2=oS(function(l){var p=l.getSharedSpawnPos().offset(3,0,3),H=J('net.minecraft.world.level.levelgen.Heightmap').Types,y=l.getChunk(p.getX()>>4,p.getZ()>>4).getHeight(H.MOTION_BLOCKING,p.getX()&15,p.getZ()&15)+1;server.getPlayerList().getPlayers().get(0).teleportTo(l,p.getX()+0.5,y,p.getZ()+0.5,0,20);return 'HOME '+y;})
 cmd /gamemode creative @s
 wait 60
 js tLeave()
@@ -56,5 +56,10 @@ js tStand=oS(function(l){var H=J('net.minecraft.world.level.levelgen.Heightmap')
 expect ^STAND y 1[0-9][0-9] on tfc:[a-z0-9_]+ sky 15 darken 0$ :: tStand
 cmd /time set 6000
 wait 60
+# the grass: a tinted layer over the soil, green by the mod's own colour (its file is blockstates/grass/<rock>.json)
+js tGrass=(function(){try{var D=J('net.minecraft.core.Direction'),R=J('net.minecraft.util.RandomSource'),E=J('net.neoforged.neoforge.client.model.data.ModelData').EMPTY,p=mc.player.blockPosition(),r,i,j,k;for(r=0;r<=24;r++)for(i=-r;i<=r;i++)for(j=-r;j<=r;j++)for(k=3;k>=-6;k--){if(Math.max(Math.abs(i),Math.abs(j))!=r)continue;var b=new BP(p.getX()+i,p.getY()+k,p.getZ()+j),s=mc.level.getBlockState(b);if(!/^tfc:(dry_|clay_)?grass_/.test(tName(s)))continue;var m=mc.getBlockRenderer().getBlockModel(s),q=m.getQuads(s,D.UP,R.create(1),m.getModelData(mc.level,b,s,E),null),n=0,x,o='';for(x=0;x<q.size();x++){if(q.get(x).isTinted())n++;o+=' '+q.get(x).getSprite().contents().name();}var c=mc.getBlockColors().getColor(s,mc.level,b,0);return 'GRASS '+tName(s)+' layers '+q.size()+' tinted '+n+' green '+(((c>>8)&255)>((c>>16)&255)&&((c>>8)&255)>(c&255))+' colour '+(c&0xFFFFFF).toString(16)+o;}return 'GRASS none';}catch(e){return 'GRASS error '+e;}})();log.info(tGrass);tGrass
+expect ^GRASS tfc:[a-z_]+ layers 2 tinted 1 green true :: tGrass
+js mc.player.setXRot(35);'down a little'
+wait 20
 shot tfc-land-ground
 logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|VerifyError|Reported exception thrown)
