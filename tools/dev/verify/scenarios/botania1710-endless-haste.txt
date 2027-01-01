@@ -9,7 +9,7 @@ cmd /gamemode survival @s
 cmd /clear @s
 cmd /effect clear @s
 slot 0
-expect ^GIVEN botania:miningring :: SRV(function (p) { p.getInventory().setItem(0, new MI(IDS.ITEM.get(RL.parse("botania:miningring")))); p.getInventory().setItem(9, (function () { var o = WO.mcc$wrap(new MI(IDS.ITEM.get(RL.parse("botania:manatablet")))); TABC.setMana(o, 500000); return o.mcc$toModern(); })()); return "GIVEN " + IDS.ITEM.getKey(p.getInventory().getItem(0).getItem()) + " " + p.getInventory().getItem(9); })
+expect ^GIVEN botania:miningring :: SRV(function (p) { p.getInventory().setItem(0, new MI(IDS.ITEM.get(RL.parse("botania:miningring")))); p.getInventory().setItem(9, (function () { var o = WO.mcc$wrap(new MI(IDS.ITEM.get(RL.parse("botania:manatablet")))); TABC.setMana(o, 500000); return WO.mcc$toModern(o); })()); return "GIVEN " + IDS.ITEM.getKey(p.getInventory().getItem(0).getItem()) + " " + p.getInventory().getItem(9); })
 wait 10
 expect ^bare none$ :: SRV(function (p) { return "bare " + HAS(p); })
 useitem
@@ -19,6 +19,9 @@ cmd /effect give @s minecraft:speed 480
 wait 20
 # the game's own endless effect; the mod reads the number its own game gave it, less the ticks since
 expect ^ENDLESS -1 the mod reads true$ :: SRV(function (p) { var it = EB.wrap(p).getActivePotionEffects().iterator(), n = 0; while (it.hasNext()) { var e = it.next(); if (e.getAmplifier() === 1) n = e.getDuration(); } return "ENDLESS " + p.getEffect(EFF).getDuration() + " the mod reads " + (n > 2147483000); })
+js var FIRST = SRV(function (p) { var it = EB.wrap(p).getActivePotionEffects().iterator(), n = 0; while (it.hasNext()) { var e = it.next(); if (e.getAmplifier() === 1) n = e.getDuration(); } return n; }); FIRST
+wait 40
+expect ^FELL by ([3-9]\d|1\d\d)$ :: "FELL by " + (FIRST - SRV(function (p) { var it = EB.wrap(p).getActivePotionEffects().iterator(), n = 0; while (it.hasNext()) { var e = it.next(); if (e.getAmplifier() === 1) n = e.getDuration(); } return n; }))
 js mc.execute(function () { mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.inventory.InventoryScreen"))(mc.player)); }); "open"
 wait 10
 shot endless
