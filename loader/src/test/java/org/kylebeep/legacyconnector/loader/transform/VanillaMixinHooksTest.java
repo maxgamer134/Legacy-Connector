@@ -209,6 +209,29 @@ class VanillaMixinHooksTest implements Opcodes {
         }
     }
 
+    /** What a call answered, changed before the method goes on with it: the modern place need not be in the layer's class. */
+    @Test
+    void theChangedAnswerOfACallIsAHook() throws Exception {
+        jar.version = LegacyVersion.V1_7_10;
+        String value = "Lcom/llamalad7/mixinextras/injector/ModifyExpressionValue;";
+        AnnotationNode call = annotation(M + "injection/At;", "value", "INVOKE", "target", "L" + BIOME + ";func_4_(I)F");
+        changing("softer", "(FI)F", annotation(value, "method", List.of("func_2_(I)V"), "at", List.of(call)), true);
+        var rows = extract();
+        String site = ER + ".func_2_(I)V#value:func_4_(I)F";
+        assertEquals(List.of("null " + site + " (FIL" + ER + ";)F softer"), rows.stream().map(r -> r.reason() + " " + r.site() + " " + r.desc() + " " + r.op()).toList());
+        Map<String, byte[]> out = new HashMap<>();
+        VanillaMixinHooks.finish(rows, out, Set.of(), UnaryOperator.identity(), new LinkReport(), Set.of(site), null, Map.of());
+        assertTrue(out.containsKey(VanillaMixinHooks.RESOURCE), "offered although the layer's class takes the mixin");
+    }
+
+    @Test
+    void aChangedFieldOrAnotherTypeIsReported() {
+        jar.version = LegacyVersion.V1_7_10;
+        String value = "Lcom/llamalad7/mixinextras/injector/ModifyExpressionValue;";
+        changing("field", "(F)F", annotation(value, "method", List.of("func_2_(I)V"), "at", List.of(annotation(M + "injection/At;", "value", "FIELD", "target", "L" + BIOME + ";f:F"))), false);
+        refused(extract(), "a value at FIELD");
+    }
+
     @Test
     void theOtherVersionsReportSuchAHandler() {
         changing("far", "(F)F", annotation(M + "injection/ModifyConstant;", "method", List.of("renderRainSnow(F)V")), false);

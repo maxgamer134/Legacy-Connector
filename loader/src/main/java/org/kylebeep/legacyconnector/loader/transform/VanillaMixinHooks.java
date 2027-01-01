@@ -50,7 +50,8 @@ import org.objectweb.asm.tree.VarInsnNode;
  * <li>{@code @Inject} at {@code TAIL} or {@code RETURN}: {@code tail};</li>
  * <li>{@code @Redirect} of a call: {@code replace:<name><desc>};</li>
  * <li>1.7.10: {@code @ModifyReturnValue}: {@code tail}; {@code @ModifyConstant}: {@code const:<value>}; {@code @ModifyVariable} of the method's only parameter of
- * its type, at {@code HEAD}: {@code head-variable}.</li>
+ * its type, at {@code HEAD}: {@code head-variable}; {@code @ModifyExpressionValue} of a call: {@code value:<name><desc>}, what the call answered and the
+ * method goes on with.</li>
  * </ul>
  *
  * <p>In 1.7.10 a handler at a place the run time does not have can still be applied to the layer's own class ({@link MixinsInPlace1710}); what neither
@@ -76,6 +77,7 @@ public final class VanillaMixinHooks {
     private static final String REDIRECT = "L" + SPONGE + "injection/Redirect;";
     private static final String CONSTANT = "L" + SPONGE + "injection/ModifyConstant;";
     private static final String VARIABLE = "L" + SPONGE + "injection/ModifyVariable;";
+    private static final String CALLED = "Lcom/llamalad7/mixinextras/injector/ModifyExpressionValue;";
     private static final String RETURNED = "Lcom/llamalad7/mixinextras/injector/ModifyReturnValue;";
     private static final String CI = SPONGE + "injection/callback/CallbackInfo";
     private static final String CIR = SPONGE + "injection/callback/CallbackInfoReturnable";
@@ -247,7 +249,7 @@ public final class VanillaMixinHooks {
         Set<String> carried = new LinkedHashSet<>(), asked = new LinkedHashSet<>(), lost = new LinkedHashSet<>();
         for (Row r : rows) {
             // a replaced call: the shim's method need not make it (RenderGlobal.renderSky does nothing there, the modern game draws the sky), so the place gets it too
-            boolean call = r.reason == null && r.site.contains("#replace:");
+            boolean call = r.reason == null && (r.site.contains("#replace:") || r.site.contains("#value:"));
             // (of the mixins a coremod lists in code only accessors and added interfaces are applied, LegacyMixinConfigs.addCodeListed)
             if (!call && r.listing.isEmpty() && !out.contains(r.mixin) && !out.contains(classMap.apply(r.mixin))) continue;
             String handler = r.mixin.substring(r.mixin.lastIndexOf('/') + 1) + "." + (r.name.startsWith("at$") ? r.name.substring(3) : r.name);
@@ -460,7 +462,7 @@ public final class VanillaMixinHooks {
         Type self = object && (m.access & Opcodes.ACC_STATIC) == 0 ? Type.getObjectType(target) : null;
         boolean inject = a.desc.equals(INJECT);
         // (1.7.10, whose places the loader knows: a hook of another version that no place takes would not be reported)
-        if (values && (a.desc.equals(RETURNED) || a.desc.equals(CONSTANT) || a.desc.equals(VARIABLE))) {
+        if (values && (a.desc.equals(RETURNED) || a.desc.equals(CALLED) || a.desc.equals(CONSTANT) || a.desc.equals(VARIABLE))) {
             changedValue(mixin, m, a, targets, refs, hooks, rows, classes, target, self, listing, fields);
             return;
         }
@@ -541,7 +543,7 @@ public final class VanillaMixinHooks {
         for (String t : targets) for (String method : methods) rows.add(new Row(mixin.name, t + "." + method + "#" + place, hooks.name, copied, desc, null, listing, object, MixinFields.usedBy(hooks)));
     }
 
-    /** A handler that takes a value of the method and answers the one to use: its result, a constant in it, or the parameter it starts with. */
+    /** A handler that takes a value of the method and answers the one to use: its result, a call's in it, a constant, or the parameter it starts with. */
     private static void changedValue(ClassNode mixin, MethodNode m, AnnotationNode a, List<String> targets, Map<String, String> refs, ClassNode hooks, List<Row> rows,
             Map<String, byte[]> classes, String target, Type self, String listing, MixinFields fields) throws Unsupported {
         if (value(a, "slice") != null) throw new Unsupported("a slice");
@@ -551,6 +553,7 @@ public final class VanillaMixinHooks {
         boolean constant = a.desc.equals(CONSTANT), variable = a.desc.equals(VARIABLE);
         if ((constant || variable) && args.length != 1) throw new Unsupported("captured values");
         Object number = null;
+        String called = null;
         if (constant) {
             List<?> of = list(value(a, "constant"));
             if (of.size() != 1 || !(of.get(0) instanceof AnnotationNode c) || c.values == null || c.values.size() != 2 || !String.valueOf(c.values.get(0)).endsWith("Value")) {
@@ -562,7 +565,13 @@ public final class VanillaMixinHooks {
             List<?> ats = list(value(a, "at"));
             if (ats.size() != 1 || !(ats.get(0) instanceof AnnotationNode at)) throw new Unsupported("several places");
             String point = String.valueOf(value(at, "value"));
-            if (variable ? !point.equals("HEAD") : !point.equals("RETURN") && !point.equals("TAIL")) throw new Unsupported("a place at " + point);
+            if (a.desc.equals(CALLED)) {
+                if (!point.equals("INVOKE")) throw new Unsupported("a value at " + point);
+                String call = String.valueOf(value(at, "target"));
+                called = strip(refs.getOrDefault(call, call));
+                if (called.indexOf('(') <= 0) throw new Unsupported("a call without its descriptor");
+                if (!Type.getReturnType(called.substring(called.indexOf('('))).equals(args[0])) throw new Unsupported("another type than the call's");
+            } else if (variable ? !point.equals("HEAD") : !point.equals("RETURN") && !point.equals("TAIL")) throw new Unsupported("a place at " + point);
             for (String key : List.of("ordinal", "shift", "by", "slice", "opcode", "args")) if (value(at, key) != null) throw new Unsupported("a place with " + key);
             if (variable && (!Boolean.TRUE.equals(value(a, "argsOnly")) || value(a, "name") != null || value(a, "index") != null)) throw new Unsupported("a local variable");
             if (variable && value(a, "ordinal") instanceof Integer n && n > 0) throw new Unsupported("one of several parameters");
@@ -587,7 +596,7 @@ public final class VanillaMixinHooks {
             desc = objectLast(hooks, copied, m.desc, self);
             copied = "at$" + copied;
         }
-        String place = constant ? "const:" + number : variable ? "head-variable" : "tail";
+        String place = constant ? "const:" + number : variable ? "head-variable" : called != null ? "value:" + called : "tail";
         for (String t : targets) for (String method : methods) rows.add(new Row(mixin.name, t + "." + method + "#" + place, hooks.name, copied, desc, null, listing, self != null, MixinFields.usedBy(hooks)));
     }
 

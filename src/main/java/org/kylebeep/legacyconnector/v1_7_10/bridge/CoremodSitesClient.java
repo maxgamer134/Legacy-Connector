@@ -117,6 +117,39 @@ public final class CoremodSitesClient {
     public static final Site SAME_BREAKING_TOOL = CoremodSites.site("same tool while breaking a block", new Class<?>[] {STACK, STACK},
             "net/minecraft/client/multiplayer/PlayerControllerMP.func_85182_a(III)Z#replace:func_77973_b()Lnet/minecraft/item/Item;").returns(boolean.class);
 
+    private static final Class<?> CONTROLLER = legacyconnector.v1_7_10.net.minecraft.client.multiplayer.PlayerControllerMP.class;
+    private static final String DIG = "net/minecraft/client/multiplayer/PlayerControllerMP.";
+    private static final String HARDNESS = "#value:func_149737_a(Lnet/minecraft/entity/player/EntityPlayer;Lnet/minecraft/world/World;III)F";
+
+    /** PlayerControllerMP.clickBlock, first thing: true ends the click there, in creative mode too. Values: the controller, x, y, z, side. */
+    public static final Site BLOCK_CLICK = CoremodSites.site("left click on a block (may it)",
+            new Class<?>[] {CONTROLLER, int.class, int.class, int.class, int.class}, DIG + "func_78743_b(IIII)V#head-cancel").returns(boolean.class);
+    /** PlayerControllerMP.resetBlockRemoving, first thing: the button is let go, or the player digs no more. Value: the controller. */
+    public static final Site BLOCK_LEFT = CoremodSites.site("digging ends", new Class<?>[] {CONTROLLER}, DIG + "func_78767_c()V#head-cancel").returns(boolean.class);
+    /**
+     * PlayerControllerMP.clickBlock and onPlayerDamageBlock: how far one tick gets with the block, as the block answered it. A hook that answers what is
+     * dug already, negative, keeps the block whole. Values: that, x, y, z, side, the controller.
+     */
+    public static final Site DIG_PROGRESS = CoremodSites.site("digging progress of a tick",
+            new Class<?>[] {float.class, int.class, int.class, int.class, int.class, CONTROLLER}, DIG + "func_78743_b(IIII)V" + HARDNESS,
+            DIG + "func_78759_c(IIII)V" + HARDNESS).returns(float.class);
+
+    private static Object controller() {
+        return legacyconnector.v1_7_10.net.minecraft.client.Minecraft.getMinecraft().playerController;
+    }
+
+    public static boolean clickEnds(BlockPos pos, net.minecraft.core.Direction side) {
+        return BLOCK_CLICK.active() && BLOCK_CLICK.cancels(controller(), pos.getX(), pos.getY(), pos.getZ(), side.get3DDataValue());
+    }
+
+    public static boolean diggingStays() {
+        return BLOCK_LEFT.active() && BLOCK_LEFT.cancels(controller());
+    }
+
+    public static float digProgress(float own, BlockPos pos, net.minecraft.core.Direction side) {
+        return DIG_PROGRESS.active() && DIG_PROGRESS.modify(0, own, pos.getX(), pos.getY(), pos.getZ(), side.get3DDataValue(), controller()) instanceof Float f ? f : own;
+    }
+
     /** WorldClient.invalidateRegionAndSetBlock (a block change the server sent), first thing. Values: x, y, z, the new block, its metadata. */
     public static final Site BLOCK_CHANGE_RECEIVED = CoremodSites.site("block change received from the server",
             new Class<?>[] {int.class, int.class, int.class, legacyconnector.v1_7_10.net.minecraft.block.Block.class, int.class},

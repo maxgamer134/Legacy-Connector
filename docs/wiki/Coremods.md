@@ -481,7 +481,8 @@ gets the result, the one it sets is returned), also on Forge's own classes. Afte
 block itself and gets the render type; at the start of `ForgeHooksClient.renderInventoryItem`, `renderEntityItem` and `renderEquippedItem` it may draw the item
 (asked for items an `IItemRenderer` draws; item frames, the left hand and the head keep their usual path). A handler that captures any other local variable is
 reported and not run. In 1.7.10 `@ModifyReturnValue`, a `@ModifyConstant` of one number and a `@ModifyVariable` of a method's only parameter of its type (at
-`HEAD`, `argsOnly`) are hooks too.
+`HEAD`, `argsOnly`) are hooks too, and so is a `@ModifyExpressionValue` of a call (`value:<name><desc>`: what the call answered), for instance how far a tick of
+digging gets with a block (`PlayerControllerMP.clickBlock`, `onPlayerDamageBlock`; not seen in a game yet).
 `VanillaMixinHooks` (loader) copies them into static methods of the jar and lists them under the same keys; a place that exists calls them.
 
 - **The patched object.** A handler that uses `this`, a shadowed or an inherited member gets the object as its first parameter (a replaced call: as its last), and

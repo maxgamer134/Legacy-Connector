@@ -153,6 +153,19 @@ class CoremodTickAndNamePlacesTest {
             TOLD.add("saved " + tag);
         }
 
+        public static boolean clicked(legacyconnector.v1_7_10.net.minecraft.client.multiplayer.PlayerControllerMP controller, int x, int y, int z, int side) {
+            TOLD.add(x + " " + y + " " + z + " " + side);
+            return answer;
+        }
+
+        public static boolean letGo(legacyconnector.v1_7_10.net.minecraft.client.multiplayer.PlayerControllerMP controller) {
+            return answer;
+        }
+
+        public static float kept(float own, int x, int y, int z, int side, legacyconnector.v1_7_10.net.minecraft.client.multiplayer.PlayerControllerMP controller) {
+            return -own * side;
+        }
+
         public static boolean climbs(boolean on, legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase entity) {
             return !on;
         }
@@ -344,6 +357,18 @@ class CoremodTickAndNamePlacesTest {
     }
 
     /** The ends of 1.7.10's methods: the player's data, the ladder, the searches, and a neighbour update left out. */
+    @Test
+    void aClickOnABlockAndWhatItDigsAreTheHandlers() throws Exception {
+        TOLD.clear();
+        for (boolean says : new boolean[] {true, false}) {
+            answer = says;
+            with(CoremodSitesClient.BLOCK_CLICK, "1.7.10", "clicked", () -> assertEquals(says, CoremodSitesClient.BLOCK_CLICK.cancels(null, 1, 2, 3, 4)));
+            with(CoremodSitesClient.BLOCK_LEFT, "1.7.10", "letGo", () -> assertEquals(says, CoremodSitesClient.BLOCK_LEFT.cancels((Object) null)));
+        }
+        assertEquals(List.of("1 2 3 4", "1 2 3 4"), TOLD);
+        with(CoremodSitesClient.DIG_PROGRESS, "1.7.10", "kept", () -> assertEquals(-1F, CoremodSitesClient.DIG_PROGRESS.modify(0, 0.25F, 1, 2, 3, 4, null)));
+    }
+
     @Test
     void theEndsOf1710TakeTheirHandlers() throws Exception {
         TOLD.clear();

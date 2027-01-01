@@ -1,0 +1,53 @@
+# Storage Drawers 2.3.0 (GTNH) takes items out on a left click through mixins on PlayerControllerMP alone: a changed answer of Block.getPlayerRelativeBlockHardness in
+# clickBlock and onPlayerDamageBlock (it sends its click and keeps the block whole), resetBlockRemoving, and clickBlock for creative mode. Read in the mod: a click takes
+# one item, a sneaking one a stack (getTakeAmount), and the drawer does not break while it holds something.
+# judge: a wooden drawer with its front to the camera showing cobblestone, with the same look and no cracks in both pictures; the second is taken with the button held.
+mods: 1.7.10 StorageDrawers-2.3.0-GTNH
+mods: 1.7.10 gtnhlib-0.11.60
+mods: 1.7.10 +unimixins-all-1.7.10-0.3.1
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /fill -6 149 -6 6 149 8 minecraft:stone
+cmd /fill -6 150 -6 6 156 6 minecraft:air
+cmd /tp @s 0.5 150 -1.5 0 40
+wait 40
+cmd /gamemode survival @s
+cmd /clear @s
+wait 10
+slot 0
+js lcT=Java.type; lcSY=lcT("java.lang.System"); lcQ=new (lcT("java.util.concurrent.ConcurrentLinkedQueue"))(); lcCancel=false; lcExp=-1; lcSide=function(){return String(lcT("java.lang.Thread").currentThread().getName()).indexOf("Server")===0?"S":"C";}; lcOn=function(f){var o="";server.executeBlocking(function(){try{o=String(f(server.getPlayerList().getPlayers().get(0)));}catch(x){o="failed "+x;}});return o;}; lcRead=function(){var m={};lcQ.forEach(function(s){m[s]=(m[s]||0)+1;});return "EV "+Object.keys(m).sort().map(function(k){return k+"="+m[k];}).join(" ");}; lcListen=function(root,bus,id,cls,what){var LL=lcT(root+".ListenerList"),I=lcT(root+".IEventListener"),P=lcT(root+".EventPriority"),c=LL.class.getDeclaredConstructor(lcT("java.lang.Class").class);c.setAccessible(true);c.newInstance(lcT(cls).class).register(id,P.NORMAL,new I({invoke:function(e){try{what(e);}catch(x){lcQ.add("error "+x);}}}));}; lcItem=function(re){var R=lcT("net.minecraft.core.registries.BuiltInRegistries"),f=null;R.ITEM.keySet().forEach(function(k){if(f==null&&new RegExp(re).test(String(k).replace(/_/g,"")))f=k;});return f==null?null:R.ITEM.get(f);}; lcGive=function(re,n){return lcOn(function(p){var i=lcItem(re);if(i==null)return "no item";p.getInventory().selected=0;p.getInventory().setItem(0,new (lcT("net.minecraft.world.item.ItemStack"))(i,n));p.connection.send(new (lcT("net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket"))(0));return "HAND";});}; "ready"
+expect ^HAND$ :: lcGive("storagedrawers:fulldrawers1$",1)
+wait 10
+button 1 2
+wait 20
+expect ^HAND$ :: lcGive("minecraft:cobblestone$",64)
+wait 10
+button 1 2
+wait 20
+expect ^HAND$ :: lcGive("minecraft:cobblestone$",64)
+wait 10
+button 1 2
+wait 20
+expect ^HAND$ :: lcGive("minecraft:stick$",1)
+wait 10
+expect ^drawer 128$ :: lcOn(function(p){var b=new (lcT("net.minecraft.core.BlockPos"))(0,150,0);if(server.overworld().getBlockState(b).isAir())return "no drawer";var t=lcT("org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge").viewOf(server.overworld().getBlockEntity(b));var n=t.getDrawer(0).getStoredItemCount();lcLast=n;return "drawer "+n;})
+shot drawer-clicks1710-full
+# a tap
+button 0 1
+wait 20
+expect ^tap took some true, and no stack true$ :: lcOn(function(p){var b=new (lcT("net.minecraft.core.BlockPos"))(0,150,0);if(server.overworld().getBlockState(b).isAir())return "no drawer";var t=lcT("org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge").viewOf(server.overworld().getBlockEntity(b));var n=t.getDrawer(0).getStoredItemCount();var d=lcLast-n;lcLast=n;return "tap took some "+(d>=1)+", and no stack "+(d<=2);})
+# held for two seconds: the drawer stands, more items come out
+button 0 40
+wait 10
+shot drawer-clicks1710-held
+wait 50
+expect ^held took more true$ :: lcOn(function(p){var b=new (lcT("net.minecraft.core.BlockPos"))(0,150,0);if(server.overworld().getBlockState(b).isAir())return "no drawer";var t=lcT("org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge").viewOf(server.overworld().getBlockEntity(b));var n=t.getDrawer(0).getStoredItemCount();var d=lcLast-n;lcLast=n;return "held took more "+(d>=1);})
+# creative mode: the click is the mod's too
+cmd /gamemode creative @s
+wait 10
+button 0 1
+wait 20
+expect ^creative took some true$ :: lcOn(function(p){var b=new (lcT("net.minecraft.core.BlockPos"))(0,150,0);if(server.overworld().getBlockState(b).isAir())return "no drawer";var t=lcT("org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge").viewOf(server.overworld().getBlockEntity(b));var n=t.getDrawer(0).getStoredItemCount();var d=lcLast-n;lcLast=n;return "creative took some "+(d>=1);})
+logabsent NullPointerException
