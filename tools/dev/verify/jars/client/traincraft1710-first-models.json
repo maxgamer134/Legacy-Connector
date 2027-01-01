@@ -1,0 +1,5 @@
+{"suite": "traincraft1710-first-models",
+ "jars": [
+  {"line": ["1.7.10", "Traincraft-4.4.1_020-CE_1.1"], "file": "Traincraft-4.4.1_020-CE_1.1.jar", "project": "curseforge", "version": "3367124", "size": 34466835, "sha1": "63eb93256eef3f098dfad9037719aef9e3f749c5", "sha512": "2264b1924f900898c8d87eeec41ce4632691fb8d267814265693e0746bed35dec7f9aeaf3de85e94d5b69f5db393070c8ebe835fd56914b65495d0b734bdd1cf", "url": "https://mediafilez.forgecdn.net/files/3367/124/Traincraft-4.4.1_020-CE_1.1.jar"}
+ ],
+ "missing": []}
