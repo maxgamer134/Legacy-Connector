@@ -48,12 +48,19 @@ public class PlayerChunkMapEntry {
 
     /** The value of {@link #getWatchingPlayers()}, for the phantom field accessor (mods override the getter to read the field). */
     private List<EntityPlayerMP> mcc$base$getWatchingPlayers() {
-        return playerChunkMap.mcc$players(pos.x, pos.z);
+        List<EntityPlayerMP> all = playerChunkMap.mcc$players(pos.x, pos.z);
+        if (mcc$takenOff.isEmpty()) return mcc$given = all;
+        List<EntityPlayerMP> left = new java.util.ArrayList<>();
+        for (EntityPlayerMP p : all) if (!mcc$takenOff.contains(p.mcc$serverPlayer())) left.add(p);
+        return mcc$given = left;
     }
 
+    /** The players a mod took off this entry, and the list it was given last. */
+    private final java.util.Set<net.minecraft.server.level.ServerPlayer> mcc$takenOff = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+    private List<EntityPlayerMP> mcc$given;
 
     public boolean containsPlayer(EntityPlayerMP player) {
-        return playerChunkMap.isPlayerWatchingChunk(player, pos.x, pos.z);
+        return (player == null || !mcc$takenOff.contains(player.mcc$serverPlayer())) && playerChunkMap.isPlayerWatchingChunk(player, pos.x, pos.z);
     }
 
     public boolean hasPlayerMatching(com.google.common.base.Predicate<EntityPlayerMP> predicate) {
@@ -116,12 +123,18 @@ public class PlayerChunkMapEntry {
 
     /** Sends the chunk to a player whose own view does not hold it and keeps it up to date there (a camera far away); the view's own chunks are the game's. */
     public void addPlayer(EntityPlayerMP player) {
+        if (player != null) mcc$takenOff.remove(player.mcc$serverPlayer());
         var sp = mcc$here(player);
         if (sp != null) org.kylebeep.legacyconnector.core.ExtraChunkTracking.watch(playerChunkMap.mcc$level().getChunkSource().chunkMap, sp, pos.mcc$modern());
     }
 
-    /** Takes a chunk of {@link #addPlayer} back; a chunk of the player's own view stays. */
+    /** Takes a chunk of {@link #addPlayer} back; a chunk of the player's own view stays with the game and its client. As in 1.12.2 the player is off this entry's list afterwards. */
     public void removePlayer(EntityPlayerMP player) {
+        if (player != null) {
+            var gone = player.mcc$serverPlayer();
+            if (gone != null) mcc$takenOff.add(gone);
+            if (mcc$given != null) mcc$given.remove(player);
+        }
         var sp = mcc$here(player);
         if (sp != null) org.kylebeep.legacyconnector.core.ExtraChunkTracking.unwatch(playerChunkMap.mcc$level().getChunkSource().chunkMap, sp, pos.mcc$modern());
     }
