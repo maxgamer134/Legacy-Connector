@@ -1,0 +1,6 @@
+{"suite": "leftovers1122-cage-and-maps",
+ "jars": [
+  {"line": ["1.12.2", "rats-3.2.14-1.12.2"], "file": "rats-3.2.14-1.12.2.jar", "project": "curseforge", "version": "3028671", "size": 4267490, "sha1": "f0e850ec2a003d5ac08d1611ce30486d34ac9b6a", "sha512": "981f6a7b8531df9be5c19e25567f375c3f052d6b2d8fcd70d8c2c979d33028b7241a36fdd05ecf604b2100efd138dfacf885bd748c19eb62040e1482c3e362d7", "url": "https://mediafilez.forgecdn.net/files/3028/671/rats-3.2.14-1.12.2.jar"},
+  {"line": ["1.12.2", "llibrary-1.7.20-1.12.2"], "file": "llibrary-1.7.20-1.12.2.jar", "project": "curseforge", "version": "3116493", "size": 884550, "sha1": "fba97f9dbe750f17904c00db8ff58291595106b8", "sha512": "cb7d572f0ad4b3140ca03c65b1d1d76e55c876d11bde1ffb1d278ecfbaa22d4dda96773f2810a9a2670304b98484346b291cb92bbb451ec0ee2595a1243ee6f7", "url": "https://mediafilez.forgecdn.net/files/3116/493/llibrary-1.7.20-1.12.2.jar"}
+ ],
+ "missing": []}
