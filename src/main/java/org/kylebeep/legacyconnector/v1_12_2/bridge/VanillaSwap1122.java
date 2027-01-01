@@ -232,7 +232,7 @@ public final class VanillaSwap1122 {
     /** The class of the tile entity the replacement makes for its default state, or null when it cannot make one without a world. */
     private static String tileClass(Block replacement) {
         try {
-            var tile = replacement.createTileEntity(null, replacement.getDefaultState());
+            var tile = replacement.mcc$ownTile(null, replacement.getDefaultState());
             return tile == null ? null : tile.getClass().getName();
         } catch (RuntimeException | LinkageError e) {
             return null;

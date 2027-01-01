@@ -165,4 +165,26 @@ class ChanceTicks1710Test {
         world.setBlockMetadataWithNotify(3, 75, 5, 4 | 8, 3);
         assertEquals(places(new BlockPos(3, 76, 5), new BlockPos(3, 75, 5)), ChanceTicks1710.of(level).chunks.get(0L));
     }
+
+    /** A mod that writes the chunk's storage itself: 1.7.10's section counted the block for the random ticks there too. */
+    @Test
+    void aWriteIntoTheStorageIsRememberedToo(@TempDir Path dir) throws Exception {
+        var level = level(dir);
+        var all = new ArrayList<net.minecraft.core.Registry<?>>();
+        BuiltInRegistries.REGISTRY.forEach(all::add);
+        var biomes = new net.minecraft.core.MappedRegistry<net.minecraft.world.level.biome.Biome>(net.minecraft.core.registries.Registries.BIOME, com.mojang.serialization.Lifecycle.stable());
+        biomes.register(net.minecraft.world.level.biome.Biomes.PLAINS, Allocated.of(net.minecraft.world.level.biome.Biome.class), net.minecraft.core.RegistrationInfo.BUILT_IN);
+        all.add(biomes.freeze());
+        Allocated.set(level, BlocksLevel.class, "registries", new RegistryAccess.ImmutableRegistryAccess(all));
+        var chunk = new net.minecraft.world.level.chunk.LevelChunk(level, new ChunkPos(0, 0));
+        chunk.setLoaded(true);
+        var air = Blocks.AIR.defaultBlockState();
+        chunk.getSection(chunk.getSectionIndex(64)).setBlockState(0, 0, 0, Blocks.STONE.defaultBlockState(), false); // no change of an empty section, which the light would hear of
+        var button = Blocks.STONE_BUTTON.defaultBlockState();
+        assertTrue(RawStorageWrites.write(level, chunk, AT, air, button));
+        assertTrue(ChanceTicks1710.of(level).chunks.isEmpty(), "a button that is out");
+        assertTrue(RawStorageWrites.write(level, chunk, AT, button, in(Blocks.STONE_BUTTON)));
+        assertEquals(in(Blocks.STONE_BUTTON), chunk.getBlockState(AT));
+        assertEquals(places(AT), ChanceTicks1710.of(level).chunks.get(0L));
+    }
 }

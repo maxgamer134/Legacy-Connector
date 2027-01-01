@@ -1,0 +1,111 @@
+package org.kylebeep.legacyconnector.v1_12_2.bridge;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+
+import java.util.Map;
+import legacyconnector.v1_12_2.net.minecraft.block.Block;
+import legacyconnector.v1_12_2.net.minecraft.block.material.Material;
+import legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound;
+import legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntity;
+import legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntityChest;
+import legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BarrelBlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.kylebeep.legacyconnector.BlocksLevel;
+import org.kylebeep.legacyconnector.GameForTests;
+import org.kylebeep.legacyconnector.core.data.TestComponents;
+import org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockEntity;
+
+/** Forge 1.12.2 answered {@code Block.createTileEntity} for every block that says it has a tile entity (read in its bytecode); a block 1.12.2 never had does too. */
+class AnsweredTile1122Test {
+    private static final net.minecraft.core.BlockPos AT = new net.minecraft.core.BlockPos(1, 64, 2);
+
+    private static java.lang.reflect.Field type;
+    private static Object before;
+
+    /** With the host a mod's own tile entity gets in a block of the game: the answer must not be taken for one. */
+    @BeforeAll
+    static void boot() throws Exception {
+        GameForTests.living();
+        TestComponents.bindLegacyMeta();
+        TestComponents.bindForgeCaps1122();
+        ((net.minecraft.core.MappedRegistry<?>) BuiltInRegistries.BLOCK_ENTITY_TYPE).unfreeze();
+        type = TileEntityBridge1122.class.getDeclaredField("type");
+        type.setAccessible(true);
+        before = type.get(null);
+        BlockEntityType<Legacy1122BlockEntity> host = BlockEntityType.Builder.of(Legacy1122BlockEntity::new).build(null);
+        GuestTiles1122.letIn(host);
+        type.set(null, host);
+    }
+
+    @AfterAll
+    static void putBack() throws Exception {
+        if (type != null) type.set(null, before);
+    }
+
+    private static Block legacy(net.minecraft.world.level.block.Block block) {
+        return StatesBridge1122.legacyBlock(block.defaultBlockState());
+    }
+
+    private static TileEntity answer(net.minecraft.world.level.block.Block block) {
+        return legacy(block).createTileEntity(null, legacy(block).getDefaultState());
+    }
+
+    @Test
+    void everyBlockThatHasOneAnswers() {
+        assertNotNull(answer(Blocks.BARREL));
+        assertNotSame(answer(Blocks.BARREL), answer(Blocks.BARREL), "a new one each time");
+        assertInstanceOf(TileEntityChest.class, answer(Blocks.CHEST));
+        assertNull(answer(Blocks.STONE));
+        assertNull(new Block(Material.ROCK).createTileEntity(null, null));
+    }
+
+    @Test
+    void theLayerIsToldThatItIsNotTheRealOne() {
+        assertNull(legacy(Blocks.BARREL).mcc$ownTile(null, legacy(Blocks.BARREL).getDefaultState()));
+        assertInstanceOf(TileEntityChest.class, legacy(Blocks.CHEST).mcc$ownTile(null, legacy(Blocks.CHEST).getDefaultState()));
+    }
+
+    private static BarrelBlockEntity barrel(BlocksLevel level) {
+        return assertInstanceOf(BarrelBlockEntity.class, level.getBlockEntity(AT));
+    }
+
+    /** A mod that puts the answer into the world takes nothing out of the block that stands there. */
+    @Test
+    void theAnswerNeverTakesThePlaceOfTheRealOne() throws Exception {
+        var level = BlocksLevel.withTiles(Map.of(AT, Blocks.BARREL.defaultBlockState()), false);
+        var barrel = barrel(level);
+        barrel.setItem(3, new ItemStack(Items.APPLE, 5));
+        WorldBridge1122.wrap((Level) level).setTileEntity(new BlockPos(1, 64, 2), answer(Blocks.BARREL));
+        assertSame(barrel, level.getBlockEntity(AT));
+        assertEquals(5, barrel.getItem(3).getCount());
+    }
+
+    /** A mod that carries blocks: it saves the tile entity, makes a new one of the block's at the other place and reads the tag into it. */
+    @Test
+    void whatAModReadIntoItReachesTheBlock() throws Exception {
+        var from = BlocksLevel.withTiles(Map.of(AT, Blocks.BARREL.defaultBlockState()), false);
+        barrel(from).setItem(3, new ItemStack(Items.APPLE, 5));
+        var at = new BlockPos(1, 64, 2);
+        NBTTagCompound tag = WorldBridge1122.wrap((Level) from).getTileEntity(at).writeToNBT(new NBTTagCompound());
+        var to = BlocksLevel.withTiles(Map.of(AT, Blocks.BARREL.defaultBlockState()), false);
+        var made = answer(Blocks.BARREL);
+        made.readFromNBT(tag);
+        WorldBridge1122.wrap((Level) to).setTileEntity(at, made);
+        assertSame(Items.APPLE, barrel(to).getItem(3).getItem());
+        assertEquals(5, barrel(to).getItem(3).getCount());
+    }
+}

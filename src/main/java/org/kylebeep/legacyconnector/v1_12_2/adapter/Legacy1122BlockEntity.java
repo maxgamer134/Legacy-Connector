@@ -162,7 +162,7 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
      */
     private static TileEntity tried(legacyconnector.v1_12_2.net.minecraft.block.Block block, legacyconnector.v1_12_2.net.minecraft.world.World world,
             legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, IBlockState state) {
-        TileEntity tile = block.createTileEntity(world, state);
+        TileEntity tile = block.mcc$ownTile(world, state);
         if (tile == null || world == null) return tile;
         tile.setWorld(world);
         tile.setPos(pos);
@@ -242,7 +242,7 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
                     // nothing made of the data (no tile for the state, no class for its id): it is kept and saved as it is
                     if (legacy != null) pending = null;
                 } else if (block != null && block.hasTileEntity(placedState != null ? placedState : state)) {
-                    legacy = block.createTileEntity(world, placedState != null ? placedState : state);
+                    legacy = block.mcc$ownTile(world, placedState != null ? placedState : state);
                 }
                 placedState = null;
                 if (legacy != null) {
