@@ -1,0 +1,46 @@
+# The server player has the whole of its turn with a coremod that overrides EntityPlayerMP.onUpdate: effects run out, the hunger effect costs food, a full
+# stomach heals, air is used up under water, fire goes out. The override ran the light turn (ServerPlayer.tick) a second time in place of the living one
+# (ServerPlayer.doTick calls Player.tick), so all of it stood still. On a dedicated server.
+mods: 1.7.10 PlayerAPI-1.7.10-1.4
+mods: 1.7.10 RenderPlayerAPI-1.7.10-1.4
+mods: 1.7.10 SmartRender-1.7.10-2.1
+mods: 1.7.10 SmartMoving-1.7.10-15.6
+world: minecraft:flat
+server:
+failures: all
+connect
+wait 100
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /difficulty normal
+cmd /fill 9 -60 -1 11 -56 1 minecraft:glass
+cmd /fill 10 -60 0 10 -57 0 minecraft:water
+wait 20
+serverexpect ^counting$ :: (function(){var r="";var p=server.getPlayerList().getPlayers().get(0),f=p.getFoodData();var S=Java.type("java.lang.System").getProperties(),n=S.get("lc.turns");if(!n){n=new (Java.type("java.util.concurrent.atomic.AtomicInteger"))(0);S.put("lc.turns",n);var P=Java.type("net.minecraft.server.level.ServerPlayer"),E=Java.type("net.neoforged.neoforge.event.tick.PlayerTickEvent$Pre");Java.type("net.neoforged.neoforge.common.NeoForge").EVENT_BUS.addListener(Java.type("net.neoforged.bus.api.EventPriority").NORMAL,false,E.class,function(e){if(e.getEntity() instanceof P)n.incrementAndGet();});}n.set(0);S.put("lc.ticks",server.getTickCount());r="counting";return r;})()
+cmd /gamemode survival @s
+cmd /effect clear @s
+cmd /tp @s 0.5 -60 0.5 0 20
+wait 20
+serverexpect ^ready$ :: (function(){var r="";var p=server.getPlayerList().getPlayers().get(0),f=p.getFoodData();p.setHealth(20);f.setFoodLevel(20);f.setSaturation(5);f.setExhaustion(0);p.setAirSupply(300);r="ready";return r;})()
+cmd /effect give @s minecraft:speed 30 0 true
+wait 60
+serverexpect ^EFFECT true  ?.* :: (function(){var r="";var p=server.getPlayerList().getPlayers().get(0),f=p.getFoodData();r="EFFECT "+(p.getEffect(Java.type("net.minecraft.world.effect.MobEffects").MOVEMENT_SPEED).getDuration()<560)+"  "+p.getEffect(Java.type("net.minecraft.world.effect.MobEffects").MOVEMENT_SPEED).getDuration()+" of 600 left";return r;})()
+serverexpect ^full$ :: (function(){var r="";var p=server.getPlayerList().getPlayers().get(0),f=p.getFoodData();f.setFoodLevel(20);f.setSaturation(5);f.setExhaustion(0);r="full";return r;})()
+cmd /effect give @s minecraft:hunger 10 60 true
+wait 60
+serverexpect ^HUNGER true  ?.* :: (function(){var r="";var p=server.getPlayerList().getPlayers().get(0),f=p.getFoodData();r="HUNGER "+(100-(4*f.getFoodLevel()+4*f.getSaturationLevel()-f.getExhaustionLevel())>3)+"  "+(100-(4*f.getFoodLevel()+4*f.getSaturationLevel()-f.getExhaustionLevel())).toFixed(2)+" spent";return r;})()
+cmd /effect clear @s
+serverexpect ^fed$ :: (function(){var r="";var p=server.getPlayerList().getPlayers().get(0),f=p.getFoodData();f.setFoodLevel(20);f.setSaturation(20);f.setExhaustion(0);p.setHealth(10);r="fed";return r;})()
+wait 100
+serverexpect ^HEALED true  ?.* :: (function(){var r="";var p=server.getPlayerList().getPlayers().get(0),f=p.getFoodData();r="HEALED "+(p.getHealth()>11)+"  "+p.getHealth()+" from 10";return r;})()
+serverexpect ^hungry$ :: (function(){var r="";var p=server.getPlayerList().getPlayers().get(0),f=p.getFoodData();f.setFoodLevel(10);f.setSaturation(0);f.setExhaustion(0);p.setHealth(20);p.setAirSupply(300);r="hungry";return r;})()
+cmd /tp @s 10.5 -60 0.5 0 0
+wait 80
+serverexpect ^AIR true  ?.* :: (function(){var r="";var p=server.getPlayerList().getPlayers().get(0),f=p.getFoodData();r="AIR "+(p.getAirSupply()<270)+"  "+p.getAirSupply()+" of 300";return r;})()
+cmd /tp @s 0.5 -60 0.5 0 20
+wait 20
+serverexpect ^burning$ :: (function(){var r="";var p=server.getPlayerList().getPlayers().get(0),f=p.getFoodData();p.setHealth(20);p.setRemainingFireTicks(70);r="burning";return r;})()
+wait 110
+serverexpect ^FIRE true  ?.* :: (function(){var r="";var p=server.getPlayerList().getPlayers().get(0),f=p.getFoodData();r="FIRE "+(p.getRemainingFireTicks()<=0&&p.getHealth()<20)+"  "+p.getRemainingFireTicks()+" ticks, health "+p.getHealth();return r;})()
+serverexpect ^TURNS true  ?.* :: (function(){var r="";var p=server.getPlayerList().getPlayers().get(0),f=p.getFoodData();r="TURNS "+((function(){var S=Java.type("java.lang.System").getProperties(),n=S.get("lc.turns"),t=server.getTickCount()-S.get("lc.ticks");return t>200&&Math.abs(n.get()-t)<=2;})())+"  "+(function(){var S=Java.type("java.lang.System").getProperties(),n=S.get("lc.turns");return n.get()+" turns in "+(server.getTickCount()-S.get("lc.ticks"))+" ticks";})();return r;})()
+logabsent A swapped player class's \S+ override failed|StackOverflowError|InvalidInjectionException
