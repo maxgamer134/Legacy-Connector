@@ -93,6 +93,55 @@ public final class PlacesChecks {
         return told;
     }
 
+    /** What the creative screen's init finds as the selected tab; there is no client, so it ends right after the mixin. */
+    private static String opened() throws Exception {
+        var unsafe = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
+        unsafe.setAccessible(true);
+        var type = net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen.class;
+        var init = type.getDeclaredMethod("init");
+        init.setAccessible(true);
+        try {
+            init.invoke(((sun.misc.Unsafe) unsafe.get(null)).allocateInstance(type));
+            return "init went on without a client";
+        } catch (java.lang.reflect.InvocationTargetException e) {
+            if (!(e.getCause() instanceof NullPointerException)) throw e;
+        }
+        return net.minecraft.core.registries.BuiltInRegistries.CREATIVE_MODE_TAB.getKey(
+                org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesClientGui.selectedCreativeTab()).getPath();
+    }
+
+    private static java.lang.reflect.Field field(Class<?> type, String name) throws Exception {
+        var f = type.getDeclaredField(name);
+        f.setAccessible(true);
+        return f;
+    }
+
+    private static void show(net.minecraft.resources.ResourceKey<net.minecraft.world.item.CreativeModeTab> key) throws Exception {
+        var tab = net.minecraft.core.registries.BuiltInRegistries.CREATIVE_MODE_TAB.get(key);
+        field(net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen.class, "selectedTab").set(null, tab);
+        org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesClientGui.syncShownTab(tab);
+        org.kylebeep.legacyconnector.v1_12_2.client.CreativeScreen1122.shown(tab);
+    }
+
+    public static Map<String, Object> creative() throws Exception {
+        GameForTests.entities();
+        field(Class.forName("org.kylebeep.legacyconnector.v1_12_2.client.Client1122"), "present").set(null, true);
+        var old12 = field(legacyconnector.v1_12_2.net.minecraft.client.gui.inventory.GuiContainerCreative.class, "selectedTabIndex");
+        var old7 = field(legacyconnector.v1_7_10.net.minecraft.client.gui.inventory.GuiContainerCreative.class, "selectedTabIndex");
+        Map<String, Object> said = new LinkedHashMap<>();
+        show(net.minecraft.world.item.CreativeModeTabs.COMBAT);
+        said.put("untouched", opened());
+        old12.setInt(null, legacyconnector.v1_12_2.net.minecraft.creativetab.CreativeTabs.SEARCH.getTabIndex());
+        said.put("1.12.2", opened());
+        show(net.minecraft.world.item.CreativeModeTabs.COMBAT);
+        old7.setInt(null, legacyconnector.v1_7_10.net.minecraft.creativetab.CreativeTabs.tabAllSearch.getTabIndex());
+        said.put("1.7.10", opened());
+        show(net.minecraft.world.item.CreativeModeTabs.FOOD_AND_DRINKS);
+        said.put("after", opened() + " " + old12.getInt(null) + " " + old7.getInt(null));
+        said.put("again", opened());
+        return said;
+    }
+
     public static Map<String, Object> sodium() throws Exception {
         GameForTests.entities();
         BlockState stone = net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), gold = net.minecraft.world.level.block.Blocks.GOLD_BLOCK.defaultBlockState();

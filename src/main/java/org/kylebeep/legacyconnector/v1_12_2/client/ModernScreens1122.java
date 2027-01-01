@@ -612,8 +612,8 @@ public final class ModernScreens1122 {
         /** The legacy index of the selected tab, or a distinct stand-in for a modern-only tab. */
         @Override
         public int getSelectedTabIndex() {
-            int index = legacyIndex(selectedTab());
-            return index >= 0 ? index : UnknownCreativeTab.INSTANCE.getTabIndex();
+            int chosen = mcc$chosen();
+            return chosen >= 0 ? chosen : shownIndex(selectedTab());
         }
 
         @Override
@@ -631,6 +631,12 @@ public final class ModernScreens1122 {
         public boolean doesGuiPauseGame() {
             return false;
         }
+    }
+
+    /** {@link #legacyIndex}, or the index of the stand-in for a tab 1.12.2 has none for. */
+    static int shownIndex(net.minecraft.world.item.CreativeModeTab tab) {
+        int index = legacyIndex(tab);
+        return index >= 0 ? index : UnknownCreativeTab.INSTANCE.getTabIndex();
     }
 
     /** A modern-only creative tab is distinct from every actual 1.12 tab. */
@@ -1070,6 +1076,8 @@ public final class ModernScreens1122 {
             case "minecraft:combat" -> "combat";
             case "minecraft:ingredients", "minecraft:spawn_eggs" -> "misc";
             case "minecraft:search" -> "search";
+            case "minecraft:inventory" -> "inventory";
+            case "minecraft:hotbar" -> "hotbar";
             default -> null;
         };
         java.util.List<CreativeTabs> tabs;

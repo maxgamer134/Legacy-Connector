@@ -160,7 +160,8 @@ replays what the patch did instead. State: experimental; it is keyed by Minecraf
      has a switch or a lambda, throws, or reads the method's own variables; the loader's debug log names them. Where the modern game does the work of such a
      method there are places too (`CoremodEnds1122`: `FunctionManager.update`, `KeyBinding.isKeyDown`, `Biome.canRain`; the ends of the profiler's section
      switch and the start of `EnchantmentHelper.getEnchantmentLevel`), with mixins applied only for such a hook. Of Forge's own classes only the ones
-     in `CoremodHookScan.FORGE_CLASSES` are shown to the coremods, under the names their jar has for Minecraft's, as Minecraft's own are: `TerrainGen` (code
+     in `CoremodHookScan.FORGE_CLASSES` are shown to the coremods, under the names their jar has for Minecraft's, as Minecraft's own are: `ModelLoader` (the baked models,
+     `ForgePlacesTest` keeps the list complete), `TerrainGen` (code
      at the start and the returns runs in the shim's method, and a sapling of the game asks `saplingGrowTree` when a coremod hooks it or a mod listens to its event)
      and the loading screen's colours.
    - What a transformer noted in static fields while it patched Minecraft (`coremod-state-<mc>.txt`, `CoremodStatics`): the original had one copy of a

@@ -47,6 +47,17 @@ class Hook1122PlacesMixinTest {
     }
 
     @Test
+    void theCreativeScreenOpensOnTheTabAModWrote(@TempDir Path dir) throws Exception {
+        var said = run(dir, "mixin", mixins("legacyconnector.mixins.json", "CreativeTabRelistMixin"), "creative",
+                "net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen");
+        assertEquals("combat", said.get("untouched"), "the tab shown last");
+        assertEquals("search", said.get("1.12.2"));
+        assertEquals("search", said.get("1.7.10"));
+        assertEquals("food_and_drinks 7 6", said.get("after"), "the old fields follow what is shown");
+        assertEquals("food_and_drinks", said.get("again"), "a choice counts once");
+    }
+
+    @Test
     void sodiumsMesherAsksWhatABlockIsDrawnAs(@TempDir Path dir) throws Exception {
         String sodium = "net/caffeinemc/mods/sodium/client/", own = SodiumStandIns.class.getName().replace('.', '/') + "$";
         Map<String, String> names = Map.of(own + "Context", sodium + "render/chunk/compile/ChunkBuildContext", own + "Token", sodium + "util/task/CancellationToken",
