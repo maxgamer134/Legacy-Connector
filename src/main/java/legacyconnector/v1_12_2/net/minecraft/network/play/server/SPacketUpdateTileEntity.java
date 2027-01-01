@@ -65,7 +65,7 @@ public class SPacketUpdateTileEntity implements Packet<INetHandlerPlayClient> {
      */
     public net.minecraft.network.protocol.Packet<?> mcc$modern(net.minecraft.world.level.Level level) {
         if (level == null || blockPos == null) return null;
-        var be = level.getBlockEntity(new net.minecraft.core.BlockPos(blockPos.getX(), blockPos.getY(), blockPos.getZ()));
+        var be = org.kylebeep.legacyconnector.core.LoadedChunks.blockEntity(level, new net.minecraft.core.BlockPos(blockPos.getX(), blockPos.getY(), blockPos.getZ()));
         // a block entity of the modern game (a sign, a spawner): its own packet of the same data
         if (!(be instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockEntity)) return be == null ? null : be.getUpdatePacket();
         net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();

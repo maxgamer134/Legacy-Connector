@@ -49,4 +49,12 @@ public final class LoadedChunks {
         var holder = level.getChunkSource().getVisibleChunkIfPresent(ChunkPos.asLong(x, z));
         return holder != null && ChunkLevel.isLoaded(holder.getTicketLevel());
     }
+
+    /**
+     * The block entity at the position when its chunk is there; the chunk is neither loaded nor waited for. The clients of 1.7.10 and 1.12.2 left a tile
+     * entity's packet alone when they did not have its chunk. The server asks for them here, for players in other dimensions too.
+     */
+    public static net.minecraft.world.level.block.entity.BlockEntity blockEntity(Level level, net.minecraft.core.BlockPos pos) {
+        return level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4) == null ? null : level.getBlockEntity(pos);
+    }
 }
