@@ -2955,16 +2955,16 @@ final class Mixin1201 {
             boolean setter = args.length == 1 && Type.getReturnType(m.desc).getSort() == Type.VOID;
             String desc = setter ? args[0].getDescriptor() : args.length == 0 ? Type.getReturnType(m.desc).getDescriptor() : null;
             if (desc == null || desc.equals("J") || desc.equals("D")) continue;
-            // only a field 1.21.1 still has under this name with another type (a field it lacks entirely is not a retyping), or one whose type is the same
-            // class with other type arguments that Forge had patched (REKEYED_FIELDS)
+            // a field 1.21.1 has under this name with another type or not at all (the row names it, so it is the field's own name; without the row nothing is
+            // done), or one whose type is the same class with other type arguments that Forge had patched (REKEYED_FIELDS)
             boolean rekeyed = REKEYED_FIELDS.contains(target + "." + field);
-            if (!rekeyed && (!Boolean.FALSE.equals(hasMember(target, field + ":" + desc, false, h, new java.util.HashSet<>()))
-                    || !Boolean.TRUE.equals(hasFieldNamed(target, field, h, new java.util.HashSet<>())))) continue;
+            // an accessor reaches the target's own fields only, so a class above it the index does not know (Brigadier's ArgumentType) changes nothing
+            if (!rekeyed && Boolean.TRUE.equals(hasMember(target, field + ":" + desc, false, h, new java.util.HashSet<>()))) continue;
             Mc1201Tables.Call row = t.calls.get(target + (setter ? ".$set$" + field + "(" + desc + ")V" : ".$get$" + field + "()" + desc));
             if (row == null || row.helper().startsWith("=")) continue;
             String hdesc = row.helperDesc() != null ? row.helperDesc() : setter ? "(L" + target + ";" + desc + ")V" : "(L" + target + ";)" + desc;
             st.retypedAccessors.put(node.name + "." + m.name + m.desc, new Retyped(target, row.helper(), row.helperName(), hdesc, setter));
-            st.repair.notes.add("Mixin " + node.name + ": accessor " + m.name + m.desc + " of " + target + "." + field + " (another type in 1.21.1) goes to "
+            st.repair.notes.add("Mixin " + node.name + ": accessor " + m.name + m.desc + " of " + target + "." + field + " (another type or gone in 1.21.1) goes to "
                     + row.helper().substring(row.helper().lastIndexOf('/') + 1) + "." + row.helperName());
             gone.add(m);
         }
