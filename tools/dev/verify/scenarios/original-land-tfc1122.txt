@@ -1,0 +1,34 @@
+# The land of TerraFirmaCraft's world type: the ORIGINAL 1.12.2 game against ours, same seed, the same 7x7 chunks (spec forge1122tfcland).
+# NEW: a new world of ours. SAVED: the world the original made and saved, opened in ours. HEIGHT: ground height per column; ROCK: the block at nine depths of each column.
+mods: 1.12.2 TerraFirmaCraft-MC1.12.2
+world: tfc:tfc_classic
+original: forge1122tfcland
+failures: all
+wait 60
+cmd /gamemode spectator @s
+js J=Java.type;oS=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(server.overworld()));}catch(e){o='error '+e;}});log.info(o);return o;};BP=J('net.minecraft.core.BlockPos');RG=J('net.minecraft.core.registries.BuiltInRegistries');tN=new (J('java.util.IdentityHashMap'))();tName=function(s){var k=tN.get(s);if(k===null||k===undefined){k=String(RG.BLOCK.getKey(s.getBlock()));tN.put(s,k);}return String(k);};'ready'
+expect ^SEED 20241022$ :: oS(function(l){return 'SEED '+l.getSeed();})
+js gN={};gS={};gTop=function(c,a,b){var sec=c.getSections(),lo=c.getMinBuildHeight(),i,y;for(i=sec.length-1;i>=0;i--){if(sec[i].hasOnlyAir())continue;for(y=15;y>=0;y--)if(/^tfc:(raw|dirt|grass|dry_grass|gravel|sand|clay|clay_grass|peat|peat_grass|cobble)(_|$)/.test(tName(sec[i].getBlockState(a,y,b))))return lo+i*16+y;}return -999;};gRow=function(say,T,i){return oS(function(l){var n=0,none=0;for(var j=-3;j<=3;j++){var c=l.getChunk(i,j);for(var a=0;a<16;a++)for(var b=0;b<16;b++){var h=gTop(c,a,b),r=[h];if(h<0)none++;for(var y=8;y<=136;y+=16)r.push(tName(c.getBlockState(new BP(i*16+a,y,j*16+b))));T[(i*16+a)+' '+(j*16+b)]=r;n++;}}return say+' ROW '+i+' columns '+n+' noground '+none;});};'ready'
+expect ^NEW ROW -3 columns 1792 noground 0$ :: gRow('NEW',gN,-3)
+expect ^NEW ROW -2 columns 1792 noground 0$ :: gRow('NEW',gN,-2)
+expect ^NEW ROW -1 columns 1792 noground 0$ :: gRow('NEW',gN,-1)
+expect ^NEW ROW 0 columns 1792 noground 0$ :: gRow('NEW',gN,0)
+expect ^NEW ROW 1 columns 1792 noground 0$ :: gRow('NEW',gN,1)
+expect ^NEW ROW 2 columns 1792 noground 0$ :: gRow('NEW',gN,2)
+expect ^NEW ROW 3 columns 1792 noground 0$ :: gRow('NEW',gN,3)
+title
+wait 60
+open original-forge1122tfcland
+wait 100
+cmd /gamemode spectator @s
+expect ^SAVED ROW -3 columns 1792 noground 0$ :: gRow('SAVED',gS,-3)
+expect ^SAVED ROW -2 columns 1792 noground 0$ :: gRow('SAVED',gS,-2)
+expect ^SAVED ROW -1 columns 1792 noground 0$ :: gRow('SAVED',gS,-1)
+expect ^SAVED ROW 0 columns 1792 noground 0$ :: gRow('SAVED',gS,0)
+expect ^SAVED ROW 1 columns 1792 noground 0$ :: gRow('SAVED',gS,1)
+expect ^SAVED ROW 2 columns 1792 noground 0$ :: gRow('SAVED',gS,2)
+expect ^SAVED ROW 3 columns 1792 noground 0$ :: gRow('SAVED',gS,3)
+js gSay=(function(){var n=0,eq=0,near=0,worst=0,q=0,same=0,first=[],k;for(k in gN){var u=gN[k],v=gS[k],d=Math.abs(u[0]-v[0]);n++;if(d==0)eq++;if(d<=1)near++;worst=Math.max(worst,d);for(var i=1;i<u.length;i++){q++;if(u[i]==v[i])same++;else if(first.length<4)first.push(k+' y'+(i*16-8)+' '+u[i]+' / '+v[i]);}}gH='HEIGHT columns '+n+' same '+eq+' within1 '+near+' worst '+worst+' percent '+Math.floor(100*eq/n);gR='ROCK places '+q+' same '+same+' percent '+Math.floor(100*same/q)+' first '+first.join('; ');log.info(gH);log.info(gR);return 'ready';})()
+expect ^HEIGHT columns 12544 .* percent (9\d|100)$ :: gH
+expect ^ROCK places 112896 .* percent (9\d|100) :: gR
+logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|VerifyError|Reported exception thrown)
