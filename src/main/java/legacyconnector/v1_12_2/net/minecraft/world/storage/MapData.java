@@ -9,7 +9,7 @@ import legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos;
 
 /**
  * 1.12.2 map data (a map item's centre, scale, dimension, colours and icons), saved like other world data. A view of a modern map
- * ({@link #mcc$of}) is that map: its place, scale and colours are the map's, read and written. Target icons added to a map stack ({@link #addTargetDecoration}) go into
+ * ({@link #mcc$of}) is that map: its place, scale, colours and icons are the map's, read and written. Target icons added to a map stack ({@link #addTargetDecoration}) go into
  * the stack's legacy NBT and its modern map decorations.
  */
 public class MapData extends WorldSavedData {
@@ -19,6 +19,8 @@ public class MapData extends WorldSavedData {
     /** The map's dimension id (Forge widened 1.12's byte to an int). */
     private int mcc$dimension;
     private boolean mcc$trackingPosition;
+    /** Shows a player's copy of a map: 1.12.2 sent whether the map follows its players with it, the game does not and has false there. */
+    private boolean mcc$client;
     private boolean mcc$unlimitedTracking;
     private byte mcc$scale;
     public byte[] colors = new byte[16384];
@@ -61,7 +63,7 @@ public class MapData extends WorldSavedData {
     }
 
     public static boolean mcc$get$trackingPosition(MapData d) {
-        return d.mcc$live == null ? d.mcc$trackingPosition : d.mcc$live.trackingPosition;
+        return d.mcc$live == null || d.mcc$client ? d.mcc$trackingPosition : d.mcc$live.trackingPosition;
     }
 
     public static void mcc$set$trackingPosition(MapData d, boolean v) {
@@ -91,15 +93,77 @@ public class MapData extends WorldSavedData {
     public static MapData mcc$of(String name, net.minecraft.world.level.saveddata.maps.MapItemSavedData modern) {
         MapData d = new MapData(name);
         if (modern == null) return d;
-        d.mcc$live = modern;
-        d.colors = modern.colors;
-        for (var dec : modern.getDecorations()) {
-            MapDecoration.Type type = MapDecoration.Type.PLAYER;
-            for (MapDecoration.Type t : MapDecoration.Type.values()) if (t.mcc$modern().equals(dec.type())) type = t;
-            d.mapDecorations.put(dec.name().map(c -> c.getString()).orElse(String.valueOf(d.mapDecorations.size())),
-                    new MapDecoration(type, dec.x(), dec.y(), dec.rot()));
-        }
+        d.mcc$bind(modern);
         return d;
+    }
+
+    /** The same for a map of that world's side. A player's copy is taken to follow its players, as every map of the game's item does. */
+    public static MapData mcc$of(String name, net.minecraft.world.level.saveddata.maps.MapItemSavedData modern, boolean client) {
+        MapData d = mcc$of(name, modern);
+        d.mcc$client = client;
+        if (client) d.mcc$trackingPosition = true;
+        return d;
+    }
+
+    /** The markers of a modern map. */
+    private static final class Markers extends org.kylebeep.legacyconnector.core.LiveMapMarkers<MapDecoration> {
+        Markers(net.minecraft.world.level.saveddata.maps.MapItemSavedData map) {
+            super(map);
+        }
+
+        @Override
+        protected MapDecoration old(net.minecraft.world.level.saveddata.maps.MapDecoration marker) {
+            MapDecoration.Type type = MapDecoration.Type.PLAYER;
+            for (MapDecoration.Type t : MapDecoration.Type.values()) if (t.mcc$modern().equals(marker.type())) type = t;
+            return new MapDecoration(type, marker.x(), marker.y(), marker.rot());
+        }
+
+        @Override
+        protected net.minecraft.world.level.saveddata.maps.MapDecoration today(MapDecoration marker, java.util.Optional<net.minecraft.network.chat.Component> name) {
+            return new net.minecraft.world.level.saveddata.maps.MapDecoration(marker.getType().mcc$modern(), marker.getX(), marker.getY(), marker.getRotation(), name);
+        }
+    }
+
+    /** Makes this show {@code modern}: the place, scale, colours and markers are that map's, read and written. What a mod's class adds stays as it is. */
+    public void mcc$bind(net.minecraft.world.level.saveddata.maps.MapItemSavedData modern) {
+        mcc$live = modern;
+        colors = modern.colors;
+        mapDecorations = new Markers(modern);
+        mcc$told = null;
+    }
+
+    /** A map of the game's with what this has, which this shows from then on. */
+    public net.minecraft.world.level.saveddata.maps.MapItemSavedData mcc$join() {
+        var made = new net.minecraft.world.level.saveddata.maps.MapItemSavedData(mcc$get$xCenter(this), mcc$get$zCenter(this), (byte) Math.max(0, Math.min(4, mcc$get$scale(this))),
+                mcc$get$trackingPosition(this), mcc$get$unlimitedTracking(this), false, org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.anyLevelKey(mcc$get$dimension(this)));
+        if (colors != null && colors.length == made.colors.length) made.colors = mcc$live == null ? colors : colors.clone();
+        Map<String, MapDecoration> marked = mapDecorations;
+        mcc$bind(made);
+        if (marked != null) marked.forEach(mapDecorations::put);
+        return made;
+    }
+
+    /** A map of the game's from saved data. */
+    public static net.minecraft.world.level.saveddata.maps.MapItemSavedData mcc$made(String name, net.minecraft.nbt.CompoundTag saved) {
+        MapData data = new MapData(name);
+        data.readFromNBT(new NBTTagCompound(saved.copy()));
+        return data.mcc$join();
+    }
+
+    /** What the players who hold the map have been told of its colours; null before the first time. */
+    private byte[] mcc$told;
+
+    private void mcc$paint(int x, int y) {
+        if (colors == null || colors.length != mcc$live.colors.length) return;
+        mcc$live.colors = colors;
+        mcc$live.setColor(x, y, colors[x + y * 128]);
+        if (mcc$told != null) mcc$told[x + y * 128] = colors[x + y * 128];
+    }
+
+    @Override
+    public void markDirty() {
+        super.markDirty();
+        if (mcc$live != null) mcc$told = org.kylebeep.legacyconnector.core.StoredMaps.tell(mcc$live, colors, mcc$told);
     }
 
     public void calculateMapCenter(double x, double z, int mapScale) {
@@ -136,16 +200,14 @@ public class MapData extends WorldSavedData {
         return compound;
     }
 
-    @Override
-    public void markDirty() {
-        super.markDirty();
-        if (mcc$live != null) mcc$live.setDirty();
-    }
-
     public void updateMapData(int x, int y) {
-        markDirty();
         // the players that hold the game's map are told by the game
-        if (mcc$live != null && x >= 0 && x < 128 && y >= 0 && y < 128) mcc$live.setColor(x, y, colors[x + y * 128]);
+        if (mcc$live != null && x >= 0 && x < 128 && y >= 0 && y < 128) {
+            super.markDirty();
+            mcc$paint(x, y);
+        } else {
+            markDirty();
+        }
         for (Object o : playersArrayList) if (o instanceof MapInfo info) info.update(x, y);
     }
 

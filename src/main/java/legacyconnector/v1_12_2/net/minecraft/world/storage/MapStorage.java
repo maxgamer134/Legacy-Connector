@@ -47,6 +47,11 @@ public class MapStorage {
         return org.kylebeep.legacyconnector.core.LevelReleases.view(STORAGES, level.getDataStorage(), MapStorage::new);
     }
 
+    /** The storage over one of the game's. */
+    public static MapStorage mcc$view(DimensionDataStorage storage) {
+        return org.kylebeep.legacyconnector.core.LevelReleases.view(STORAGES, storage, MapStorage::new);
+    }
+
     static {
         org.kylebeep.legacyconnector.core.WorldStateReset.onClientLogout(() -> {
             synchronized (CLIENT) {
@@ -74,7 +79,99 @@ public class MapStorage {
     /** The saved data, or null when none was saved yet (mods then create it and call {@link #setData}). The monitor is not held while the mod reads it. */
     public WorldSavedData getOrLoadData(Class<? extends WorldSavedData> clazz, String dataIdentifier) {
         WorldSavedData known = known(dataIdentifier);
-        return known != null || storage == null && files == null ? known : turns.one(dataIdentifier, () -> read(clazz, dataIdentifier));
+        return known != null || storage == null && files == null ? current(dataIdentifier, known) : turns.one(dataIdentifier, () -> read(clazz, dataIdentifier));
+    }
+
+    /** The number of a map's name, when this storage is a world's, else -1. */
+    private int mcc$map(String name) {
+        return storage == null ? -1 : org.kylebeep.legacyconnector.core.StoredMaps.number(name);
+    }
+
+    /** A view of a map goes with the game's map of its name, should the game have another one by now. */
+    private WorldSavedData current(String name, WorldSavedData known) {
+        if (known instanceof MapData map && map.mcc$live != null && mcc$map(name) >= 0) {
+            var now = org.kylebeep.legacyconnector.core.StoredMaps.game(storage, name);
+            if (now != null && now != map.mcc$live) map.mcc$bind(now);
+        }
+        return known;
+    }
+
+    /** Data of a map that was read from the mod's file: the picture, place and markers are the game's, if both are one map. What the mod adds is the file's. */
+    private void joinRead(String name, WorldSavedData read) {
+        int number = read instanceof MapData ? mcc$map(name) : -1;
+        if (number < 0 || !org.kylebeep.legacyconnector.core.StoredMaps.shared(storage, VERSION, number)) return;
+        var now = org.kylebeep.legacyconnector.core.StoredMaps.game(storage, name);
+        if (now != null) ((MapData) read).mcc$bind(now);
+    }
+
+    /** The mods stored nothing under that name: the game's own map of it, as its data was in the one store of the original; null for none. */
+    private WorldSavedData ofGame(Class<?> type, String name) {
+        int number = mcc$map(name);
+        var map = number < 0 ? null : org.kylebeep.legacyconnector.core.StoredMaps.game(storage, name);
+        if (map == null) return null;
+        MapData made;
+        boolean plain = type.isAssignableFrom(MapData.class);
+        if (plain) {
+            made = new MapData(name);
+        } else if (MapData.class.isAssignableFrom(type) && create(type, name) instanceof MapData own) {
+            // a class of the mod's: what it added is still in a file the original game wrote
+            CompoundTag saved = org.kylebeep.legacyconnector.core.SavedDataFiles.originalMap(storage, name);
+            NBTTagCompound tag = new NBTTagCompound();
+            if (saved != null) {
+                tag = new NBTTagCompound(saved);
+            } else {
+                MapData view = new MapData(name);
+                view.mcc$bind(map);
+                view.writeToNBT(tag);
+            }
+            own.readFromNBT(tag);
+            made = own;
+        } else {
+            return null;
+        }
+        made.mcc$bind(map);
+        synchronized (this) {
+            WorldSavedData meanwhile = loadedDataMap.putIfAbsent(name, made);
+            if (meanwhile != null) return meanwhile;
+        }
+        if (!plain) {
+            org.kylebeep.legacyconnector.core.LayerSavedData.set(storage, file(name), VERSION, new Adapter(made));
+            org.kylebeep.legacyconnector.core.StoredMaps.share(storage, VERSION, number);
+            made.markDirty();
+        }
+        return made;
+    }
+
+    /** The data a mod stored under that name as a map of the game's, which the mod's object shows from then on; null when it stored no map. */
+    public net.minecraft.world.level.saveddata.maps.MapItemSavedData mcc$gameMap(String name) {
+        WorldSavedData known = known(name);
+        if (known != null) return !(known instanceof MapData map) ? null : map.mcc$live != null ? map.mcc$live : map.mcc$join();
+        // not read into an object here: the mod may have a class of its own for it
+        CompoundTag tag = org.kylebeep.legacyconnector.core.LayerSavedData.peek(storage, file(name), VERSION);
+        return tag == null || !org.kylebeep.legacyconnector.core.StoredMaps.isMap(tag) ? null : MapData.mcc$made(name, tag);
+    }
+
+    /** What this version's mods show the map {@code game} with, or null; nothing is read or made. */
+    public MapData mcc$showing(String name, net.minecraft.world.level.saveddata.maps.MapItemSavedData game) {
+        return known(name) instanceof MapData map && map.mcc$live == game ? map : null;
+    }
+
+    /** A mod stores a map under a number the game has a map for: the mod's is the game's from now on, as the original had one store. */
+    private void place(String name, WorldSavedData data) {
+        int number = data instanceof MapData ? mcc$map(name) : -1;
+        if (number < 0) return;
+        MapData map = (MapData) data;
+        var game = org.kylebeep.legacyconnector.core.StoredMaps.game(storage, name);
+        if (game == null) return; // it is made the game's when the game asks
+        if (map.mcc$live != game) {
+            if (!org.kylebeep.legacyconnector.core.StoredMaps.shared(storage, VERSION, number)) {
+                // two maps with one number, in a world of an earlier build: the mod goes on with its own
+                if (org.kylebeep.legacyconnector.core.LayerSavedData.has(storage, file(name), VERSION)) return;
+                org.kylebeep.legacyconnector.core.StoredMaps.keepOther(storage, name, game);
+            }
+            org.kylebeep.legacyconnector.core.StoredMaps.set(storage, name, map.mcc$join());
+        }
+        org.kylebeep.legacyconnector.core.StoredMaps.share(storage, VERSION, number);
     }
 
     private WorldSavedData read(Class<? extends WorldSavedData> clazz, String dataIdentifier) {
@@ -83,7 +180,9 @@ public class MapStorage {
         if (files != null) return ofHandler(clazz, dataIdentifier);
         org.kylebeep.legacyconnector.core.SavedDataFiles.adoptOriginal(storage, dataIdentifier);
         Adapter adapter = (Adapter) org.kylebeep.legacyconnector.core.LayerSavedData.load(storage, file(dataIdentifier), VERSION, tag -> Adapter.load(create(clazz, dataIdentifier), tag));
-        if (adapter == null || adapter.legacy == null || !clazz.isInstance(adapter.legacy)) return null;
+        if (adapter == null || adapter.legacy == null) return ofGame(clazz, dataIdentifier);
+        if (!clazz.isInstance(adapter.legacy)) return null;
+        joinRead(dataIdentifier, adapter.legacy);
         synchronized (this) {
             WorldSavedData meanwhile = loadedDataMap.putIfAbsent(dataIdentifier, adapter.legacy);
             return meanwhile != null ? meanwhile : adapter.legacy;
@@ -152,8 +251,13 @@ public class MapStorage {
         };
     }
 
-    public synchronized void setData(String dataIdentifier, WorldSavedData data) {
+    public void setData(String dataIdentifier, WorldSavedData data) {
         if (data == null) return;
+        place(dataIdentifier, data);
+        put(dataIdentifier, data);
+    }
+
+    private synchronized void put(String dataIdentifier, WorldSavedData data) {
         data.mcc$unsaved = false;
         loadedDataMap.put(dataIdentifier, data);
         if (storage != null) org.kylebeep.legacyconnector.core.LayerSavedData.set(storage, file(dataIdentifier), VERSION, new Adapter(data));

@@ -123,6 +123,46 @@ public final class LayerSavedData extends SavedData {
         }
     }
 
+    /** What {@code version} has in {@code file}, as it is now, or null. Nobody's data becomes that layer's by asking, and no object of a mod is made. */
+    public static CompoundTag peek(DimensionDataStorage storage, String file, String version) {
+        LayerSavedData all;
+        try {
+            all = open(storage, file);
+        } catch (RuntimeException | LinkageError e) {
+            return null; // told where the mod asks for it
+        }
+        if (all == null) return null;
+        Part live;
+        synchronized (all) {
+            live = all.parts.get(version);
+            if (live == null) return all.readable(version);
+        }
+        boolean dirty = live.dirty();
+        CompoundTag written = NbtSaveGuard.attempt(live::write, live.source(), null, "saved data");
+        if (dirty) all.setDirty(); // writing took the mod's mark away
+        return written;
+    }
+
+    /** Whether {@code version} has data in {@code file}. */
+    public static boolean has(DimensionDataStorage storage, String file, String version) {
+        LayerSavedData all;
+        try {
+            all = open(storage, file);
+        } catch (RuntimeException | LinkageError e) {
+            return false;
+        }
+        if (all == null) return false;
+        synchronized (all) {
+            return all.parts.containsKey(version) || all.readable(version) != null;
+        }
+    }
+
+    private CompoundTag readable(String version) {
+        if (version.equals(owner)) return data;
+        if (others.contains(version, 10)) return others.getCompound(version);
+        return owner == null || !parts.containsKey(owner) && !installed.test(owner) ? data : null;
+    }
+
     /** Makes {@code part} the data of {@code version} in {@code file}. */
     public static void set(DimensionDataStorage storage, String file, String version, Part part) {
         if (refused(storage, file)) return;

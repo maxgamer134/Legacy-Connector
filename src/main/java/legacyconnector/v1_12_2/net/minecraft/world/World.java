@@ -4080,7 +4080,13 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
 
     public legacyconnector.v1_12_2.net.minecraft.world.storage.WorldSavedData loadData(Class<? extends legacyconnector.v1_12_2.net.minecraft.world.storage.WorldSavedData> clazz,
             String dataID) {
-        return getMapStorage().getOrLoadData(clazz, dataID);
+        var found = getMapStorage().getOrLoadData(clazz, dataID);
+        if (found != null) return found;
+        // on the client: the game's map of that name, which 1.12.2 kept in the same store
+        int number = clazz.isAssignableFrom(legacyconnector.v1_12_2.net.minecraft.world.storage.MapData.class) ? org.kylebeep.legacyconnector.core.StoredMaps.number(dataID) : -1;
+        var level = number < 0 ? null : mcc$full();
+        var map = level == null || !level.isClientSide() ? null : level.getMapData(new net.minecraft.world.level.saveddata.maps.MapId(number));
+        return map == null ? null : legacyconnector.v1_12_2.net.minecraft.world.storage.MapData.mcc$of(dataID, map, true);
     }
 
     public int getUniqueDataId(String key) {

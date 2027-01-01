@@ -67,6 +67,75 @@ public class MapData extends WorldSavedData {
         if (d.mcc$live != null) d.mcc$live.scale = v;
     }
 
+    /** The markers of a modern map. */
+    private static final class Markers extends org.kylebeep.legacyconnector.core.LiveMapMarkers<MapCoord> {
+        /** 1.7.10 named a marker by its place in the picture of markers; the game's types are in the same order. */
+        private static final List<net.minecraft.core.Holder<net.minecraft.world.level.saveddata.maps.MapDecorationType>> TYPES = List.of(
+                net.minecraft.world.level.saveddata.maps.MapDecorationTypes.PLAYER, net.minecraft.world.level.saveddata.maps.MapDecorationTypes.FRAME,
+                net.minecraft.world.level.saveddata.maps.MapDecorationTypes.RED_MARKER, net.minecraft.world.level.saveddata.maps.MapDecorationTypes.BLUE_MARKER,
+                net.minecraft.world.level.saveddata.maps.MapDecorationTypes.TARGET_X, net.minecraft.world.level.saveddata.maps.MapDecorationTypes.TARGET_POINT,
+                net.minecraft.world.level.saveddata.maps.MapDecorationTypes.PLAYER_OFF_MAP, net.minecraft.world.level.saveddata.maps.MapDecorationTypes.PLAYER_OFF_LIMITS);
+        private final MapData of;
+
+        Markers(MapData of, net.minecraft.world.level.saveddata.maps.MapItemSavedData map) {
+            super(map);
+            this.of = of;
+        }
+
+        @Override
+        protected MapCoord old(net.minecraft.world.level.saveddata.maps.MapDecoration marker) {
+            return of.new MapCoord((byte) Math.max(0, TYPES.indexOf(marker.type())), marker.x(), marker.y(), marker.rot());
+        }
+
+        @Override
+        protected net.minecraft.world.level.saveddata.maps.MapDecoration today(MapCoord marker, java.util.Optional<net.minecraft.network.chat.Component> name) {
+            int type = marker.iconSize & 255;
+            return new net.minecraft.world.level.saveddata.maps.MapDecoration(TYPES.get(type < TYPES.size() ? type : 0), marker.centerX, marker.centerZ, marker.iconRotation, name);
+        }
+    }
+
+    /** Makes this show {@code modern}: the place, scale, colours and markers are that map's, read and written. What a mod's class adds stays as it is. */
+    public void mcc$bind(net.minecraft.world.level.saveddata.maps.MapItemSavedData modern) {
+        mcc$live = modern;
+        colors = modern.colors;
+        playersVisibleOnMap = new Markers(this, modern);
+        mcc$told = null;
+    }
+
+    /** A map of the game's with what this has, which this shows from then on. */
+    public net.minecraft.world.level.saveddata.maps.MapItemSavedData mcc$join() {
+        var made = new net.minecraft.world.level.saveddata.maps.MapItemSavedData(mcc$get$xCenter(this), mcc$get$zCenter(this), (byte) Math.max(0, Math.min(4, mcc$get$scale(this))),
+                true, false, false, org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyDimensions.anyLevelKey(mcc$get$dimension(this)));
+        if (colors != null && colors.length == made.colors.length) made.colors = mcc$live == null ? colors : colors.clone();
+        Map<?, ?> marked = playersVisibleOnMap;
+        mcc$bind(made);
+        if (marked != null) marked.forEach((id, marker) -> playersVisibleOnMap.put(id, marker));
+        return made;
+    }
+
+    /** A map of the game's from saved data. */
+    public static net.minecraft.world.level.saveddata.maps.MapItemSavedData mcc$made(String name, net.minecraft.nbt.CompoundTag saved) {
+        MapData data = new MapData(name);
+        data.readFromNBT(new NBTTagCompound(saved.copy()));
+        return data.mcc$join();
+    }
+
+    /** What the players who hold the map have been told of its colours; null before the first time. */
+    private byte[] mcc$told;
+
+    private void mcc$paint(int x, int y) {
+        if (colors == null || colors.length != mcc$live.colors.length) return;
+        mcc$live.colors = colors;
+        mcc$live.setColor(x, y, colors[x + y * 128]);
+        if (mcc$told != null) mcc$told[x + y * 128] = colors[x + y * 128];
+    }
+
+    @Override
+    public void markDirty() {
+        super.markDirty();
+        if (mcc$live != null) mcc$told = org.kylebeep.legacyconnector.core.StoredMaps.tell(mcc$live, colors, mcc$told);
+    }
+
     @Override
     public void readFromNBT(NBTTagCompound tag) {
         // saved by vanilla as a byte, by Forge as an int
@@ -108,7 +177,17 @@ public class MapData extends WorldSavedData {
 
     /** A column of the map changed: saved with the map, and queued for every player's next update packet. */
     public void setColumnDirty(int x, int minZ, int maxZ) {
-        markDirty();
+        if (mcc$live != null && x >= 0 && x < 128) {
+            super.markDirty();
+            for (int z = Math.max(0, minZ); z <= maxZ && z < 128; z++) mcc$paint(x, z);
+        } else {
+            markDirty();
+        }
+        mcc$tellHolders(x, minZ, maxZ);
+    }
+
+    /** The holders this keeps itself, those of a mod's own map item, get the column with their next packets. */
+    public void mcc$tellHolders(int x, int minZ, int maxZ) {
         for (Object o : playersArrayList) {
             MapInfo info = (MapInfo) o;
             if (info.field_76209_b[x] < 0 || info.field_76209_b[x] > minZ) info.field_76209_b[x] = minZ;

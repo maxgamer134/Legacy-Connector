@@ -34,6 +34,18 @@ class SharedMapColours1122Test {
         assertTrue(map.isDirty(), "it is saved");
     }
 
+    /** 1.12.2 told a player's game whether a map follows its players; the game of today keeps false there. */
+    @Test
+    void aPlayersCopyFollowsThePlayers() {
+        var copy = MapItemSavedData.createForClient((byte) 1, false, Level.OVERWORLD);
+        assertFalse(copy.trackingPosition);
+        assertTrue(MapData.mcc$get$trackingPosition(MapData.mcc$of("map_4", copy, true)));
+        MapData held = MapData.mcc$of("map_4", copy, true);
+        MapData.mcc$set$trackingPosition(held, false);
+        assertFalse(MapData.mcc$get$trackingPosition(held));
+        assertFalse(MapData.mcc$get$trackingPosition(MapData.mcc$of("map_4", copy, false)), "the server's map says it itself");
+    }
+
     /** A mod that moves the map, or changes what it shows, changes the map itself, and sees what the game has now. */
     @Test
     void thePlaceIsTheMaps() {

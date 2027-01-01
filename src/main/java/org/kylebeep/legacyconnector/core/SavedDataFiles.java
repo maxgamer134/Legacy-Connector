@@ -284,16 +284,55 @@ public final class SavedDataFiles {
         }
     }
 
+    /** The data of one of the game's maps as the original game wrote it, or null. */
+    public static net.minecraft.nbt.CompoundTag originalMap(DimensionDataStorage storage, String name) {
+        net.minecraft.nbt.CompoundTag own = originalData(storage, name);
+        return own != null ? own : originalData(storage, ORIGINAL + name);
+    }
+
+    /** Before the names of files of the original game that are kept because the game writes its own under their names. */
+    private static final String ORIGINAL = "legacyconnector_original_";
+
+    /** Copies the original game's file of a map beside itself, once. */
+    static void keepOriginalMap(DimensionDataStorage storage, String name) throws java.io.IOException, IllegalAccessException {
+        Path folder = folder(storage), copy = folder.resolve(ORIGINAL + name + ".dat");
+        if (Files.exists(copy)) return;
+        Path part = folder.resolve(ORIGINAL + name + ".dat.part");
+        Files.copy(folder.resolve(name + ".dat"), part, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        Files.move(part, copy, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+    }
+
     /**
      * The counters of the original game's {@code idcounts.dat} (not compressed, one number per key): mods number their data files with them, and counting
      * from 0 again would give a new backpack or map the file of an old one. Empty when there is no such file.
      */
     public static java.util.Map<String, Integer> originalCounts(DimensionDataStorage storage) {
-        java.util.Map<String, Integer> out = new java.util.HashMap<>();
         try {
             Path folder = storage == null ? null : folder(storage);
-            Path file = folder == null ? null : folder.resolve("idcounts.dat");
-            if (file == null || !Files.isRegularFile(file)) return out;
+            if (folder == null) return new java.util.HashMap<>();
+            var counts = originalCounts(folder.resolve("idcounts.dat"));
+            return counts.isEmpty() ? originalCounts(folder.resolve(ORIGINAL_COUNTS)) : counts;
+        } catch (IllegalAccessException e) {
+            return new java.util.HashMap<>();
+        }
+    }
+
+    /** The original game's counters, kept: the game writes its own file under that name with the next map, and knows no other counter than the maps'. */
+    static final String ORIGINAL_COUNTS = ORIGINAL + "idcounts.dat";
+
+    /** Copies the original game's {@code idcounts.dat} beside itself, once. */
+    static void keepOriginalCounts(Path folder) throws java.io.IOException {
+        Path file = folder.resolve("idcounts.dat"), copy = folder.resolve(ORIGINAL_COUNTS);
+        if (Files.exists(copy) || originalCounts(file).isEmpty()) return;
+        Path part = folder.resolve(ORIGINAL_COUNTS + ".part");
+        Files.copy(file, part, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        Files.move(part, copy, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+    }
+
+    private static java.util.Map<String, Integer> originalCounts(Path file) {
+        java.util.Map<String, Integer> out = new java.util.HashMap<>();
+        try {
+            if (!Files.isRegularFile(file)) return out;
             net.minecraft.nbt.CompoundTag root;
             try (var in = new java.io.DataInputStream(new java.io.BufferedInputStream(Files.newInputStream(file)))) {
                 root = net.minecraft.nbt.NbtIo.read(in, net.minecraft.nbt.NbtAccounter.unlimitedHeap());

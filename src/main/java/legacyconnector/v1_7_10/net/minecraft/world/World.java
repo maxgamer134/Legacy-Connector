@@ -93,7 +93,10 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
 
     private static legacyconnector.v1_7_10.net.minecraft.world.storage.MapStorage storage(ServerLevel level) {
         if (level == null) return CLIENT_STORAGE;
-        var data = level.getDataStorage();
+        return mcc$storage(level.getDataStorage());
+    }
+
+    public static legacyconnector.v1_7_10.net.minecraft.world.storage.MapStorage mcc$storage(net.minecraft.world.level.storage.DimensionDataStorage data) {
         return org.kylebeep.legacyconnector.core.LevelReleases.view(STORAGES, (Object) data, d -> new legacyconnector.v1_7_10.net.minecraft.world.storage.MapStorage(data));
     }
 
@@ -106,7 +109,15 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     }
 
     public WorldSavedData loadItemData(Class<?> type, String name) {
-        return mcc$get$mapStorage(this).loadData(type, name);
+        WorldSavedData found = mcc$get$mapStorage(this).loadData(type, name);
+        return found != null ? found : mcc$clientMap(type, name);
+    }
+
+    /** On the client: the game's map of that name, which 1.7.10 kept in the same store; null when the server has not sent it. */
+    private WorldSavedData mcc$clientMap(Class<?> type, String name) {
+        int number = type.isAssignableFrom(legacyconnector.v1_7_10.net.minecraft.world.storage.MapData.class) ? org.kylebeep.legacyconnector.core.StoredMaps.number(name) : -1;
+        return number >= 0 && mcc$fullLevel() instanceof Level level && level.isClientSide()
+                ? legacyconnector.v1_7_10.net.minecraft.item.ItemMap.mcc$view(number, level.getMapData(new net.minecraft.world.level.saveddata.maps.MapId(number))) : null;
     }
 
     public void setItemData(String name, WorldSavedData data) {

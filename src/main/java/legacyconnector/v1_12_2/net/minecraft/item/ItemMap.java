@@ -46,7 +46,7 @@ public class ItemMap extends ItemMapBase {
         if (level == null) return null;
         var id = new net.minecraft.world.level.saveddata.maps.MapId(mapId);
         var data = net.minecraft.world.item.MapItem.getSavedData(id, level);
-        return data == null ? null : MapData.mcc$of(id.key(), data);
+        return data == null ? null : MapData.mcc$of(id.key(), data, level.isClientSide());
     }
 
     /** The data of the map a stack shows (null when the map has none yet). */
@@ -72,7 +72,11 @@ public class ItemMap extends ItemMapBase {
         }
         if (data == null) return mcc$own(stack.getMetadata(), worldIn);
         var id = m.get(net.minecraft.core.component.DataComponents.MAP_ID);
-        return MapData.mcc$of(id == null ? "map_" + stack.mcc$rawDamage() : id.key(), data);
+        String name = id == null ? "map_" + stack.mcc$rawDamage() : id.key();
+        // what the mods have the map with already, which may be a class of their own
+        MapData known = level instanceof net.minecraft.server.level.ServerLevel server
+                ? legacyconnector.v1_12_2.net.minecraft.world.storage.MapStorage.mcc$of(server.getServer().overworld()).mcc$showing(name, data) : null;
+        return known != null ? known : MapData.mcc$of(name, data, level.isClientSide());
     }
 
     /** Draws the biomes of the map's area into it (explorer maps): the modern map item's preview. */
