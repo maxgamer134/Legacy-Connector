@@ -1,0 +1,14 @@
+# Two channels of one name: GeckoLib 3 and the copy of it inside Ars Nouveau both use geckolib3:main. A packet goes to every channel of its name, and the
+# list of them is kept until another one is made. An animation sent by either copy arrives at that copy's own listener on the client.
+mods: 1.19.2 ars_nouveau-1.19.2
+mods: 1.19.2 curios-forge-1.19.2
+mods: 1.19.2 Patchouli-1.19.2
+mods: 1.19.2 geckolib-forge-1.19
+failures: all
+cmd /tp @s 0.5 150 0.5
+wait 40
+expect ^CHANNELS 2$ :: (function(){var C=Java.type('legacyconnector.v1_20_1.net.minecraftforge.network.simple.SimpleChannel');var f=C.class.getDeclaredField('CHANNELS');f.setAccessible(true);var n=0;for each (var c in f.get(null)) if ((''+c.getName()).indexOf('geckolib3:')==0) n++;return 'CHANNELS '+n;})()
+expect ^SENT :: (function(){var S=Java.type('java.lang.System'),r='SENT';function one(pack,key,id){var I=Java.type(pack+'.ISyncable'),N=Java.type(pack+'.GeckoLibNetwork'),X=Java.extend(I,{onAnimationSync:function(a,b){S.setProperty('lc.'+key,S.getProperty('lc.'+key,'')+a+':'+b+';');},getSyncKey:function(){return key;}});var o=new X();N.registerSyncable(o);server.executeBlocking(function(){N.syncAnimation(Java.type('legacyconnector.v1_20_1.net.minecraftforge.network.PacketDistributor').ALL.noArg(),o,id,id+1);});r+=' '+key;}one('software.bernie.geckolib3.network','lcown',3);one('software.bernie.ars_nouveau.geckolib3.network','lccopy',5);return r;})()
+wait 20
+expect ^OWN 3:4; COPY 5:6;$ :: (function(){var S=Java.type('java.lang.System');return 'OWN '+S.getProperty('lc.lcown','none')+' COPY '+S.getProperty('lc.lccopy','none');})()
+logabsent Exception in server tick loop
