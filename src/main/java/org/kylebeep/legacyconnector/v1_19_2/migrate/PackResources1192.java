@@ -47,14 +47,38 @@ public final class PackResources1192 {
 
     // ---- calls of the 1.19.2 members on any pack ----------------------------------------------------------------------------
 
+    /**
+     * A mod's pack answers with its own {@code hasResource}, as the call did in its version: it may take a null type (a pack of its own file kind).
+     * A file the loader moved to today's folder is found through the 1.21.1 question.
+     */
     public static boolean hasResource(PackResources pack, PackType type, ResourceLocation id) {
+        if (pack instanceof Has own && !superCall(pack, "hasResource", boolean.class)) {
+            if (own.hasResource(type, id)) return true;
+            if (type == null) return false;
+        }
         return pack.getResource(type, id) != null;
     }
 
+    /** As {@link #hasResource}: a mod's pack opens the file itself, {@code hasResource} is not asked first (the game's own base class says no for it). */
     public static InputStream getResource(PackResources pack, PackType type, ResourceLocation id) throws IOException {
+        if (pack instanceof Open own && !superCall(pack, "getResource", InputStream.class)) {
+            try {
+                return own.getResource(type, id);
+            } catch (FileNotFoundException | java.nio.file.NoSuchFileException e) {
+                IoSupplier<InputStream> moved = type == null ? null : pack.getResource(type, id);
+                if (moved == null) throw e;
+                return moved.get();
+            }
+        }
         IoSupplier<InputStream> supplier = pack.getResource(type, id);
         if (supplier == null) throw new FileNotFoundException(type.getDirectory() + "/" + id.getNamespace() + "/" + id.getPath() + " in " + pack.packId());
         return supplier.get();
+    }
+
+    /** Whether the question is a pack's {@code super.<name>(type, id)}: its own method is the one asking, so the class above it answers. */
+    private static boolean superCall(PackResources pack, String name, Class<?> returns) {
+        return org.kylebeep.legacyconnector.v1_20_1.migrate.SuperCalls.pending(pack,
+                name + java.lang.invoke.MethodType.methodType(returns, PackType.class, ResourceLocation.class).toMethodDescriptorString());
     }
 
     // ---- the 1.21.1 members of a mod's 1.19.2 pack class ----------------------------------------------------------------------

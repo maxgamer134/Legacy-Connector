@@ -29,11 +29,19 @@ public final class PackListing1182 {
                 || pack instanceof net.minecraft.server.packs.FilePackResources && org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyPackReads1201.hooked();
     }
 
+    private static boolean superCall(PackResources pack, MethodType type) {
+        return org.kylebeep.legacyconnector.v1_20_1.migrate.SuperCalls.pending(pack, "getResources" + type.toMethodDescriptorString());
+    }
+
     public static Collection<ResourceLocation> getResources(PackResources pack, PackType type, String namespace, String path, int maxDepth,
             Predicate<String> filter) {
         if (asksOldListing(pack)) {
             var old = org.kylebeep.legacyconnector.v1_20_1.migrate.SuperCalls.oldSuper(pack, "getResources", Old.BY_DEPTH);
             if (old != null) return org.kylebeep.legacyconnector.v1_20_1.migrate.SuperCalls.run(old, type, namespace, path, maxDepth, filter);
+        }
+        // a pack of a mod's own file kind, asked with no pack type: no folder of it has another name today, it lists itself
+        if (type == null && pack instanceof org.kylebeep.legacyconnector.v1_19_2.migrate.PackResources1192.Listing1182 own && !superCall(pack, Old.BY_DEPTH)) {
+            return own.getResources(null, namespace, path, maxDepth, filter);
         }
         List<ResourceLocation> out = new ArrayList<>();
         String base = path.endsWith("/") ? path : path + "/";
@@ -53,6 +61,9 @@ public final class PackListing1182 {
         if (asksOldListing(pack)) {
             var old = org.kylebeep.legacyconnector.v1_20_1.migrate.SuperCalls.oldSuper(pack, "getResources", Old.BY_LOCATION);
             if (old != null) return org.kylebeep.legacyconnector.v1_20_1.migrate.SuperCalls.run(old, type, namespace, path, filter);
+        }
+        if (type == null && pack instanceof org.kylebeep.legacyconnector.v1_19_2.migrate.PackResources1192.Listing own && !superCall(pack, Old.BY_LOCATION)) {
+            return own.getResources(null, namespace, path, filter);
         }
         List<ResourceLocation> out = new ArrayList<>();
         pack.listResources(type, namespace, path, (id, supplier) -> {
