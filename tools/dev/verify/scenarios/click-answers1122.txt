@@ -1,5 +1,6 @@
 # Two 1.12.2 mods that answer a click in the game's place, through mixins on PlayerControllerMP. Rechiseled: the button held with a chisel in the hand leaves
 # the block whole (onPlayerDamageBlock). Favorita: a click on a slot the player locked does nothing (windowClick). Each is followed by the same click without it.
+# Its recipes are there on both sides.
 # judge: chisel: a whole dirt block without cracks, the chisel in the hand; locked: the inventory with cobblestone in the first place of the hotbar and nothing at the pointer.
 mods: 1.12.2 rechiseled-1.3.0
 mods: 1.12.2 Favorita-0.5.1
@@ -26,6 +27,8 @@ wait 40
 shot click-answers1122-chisel
 wait 30
 expect ^chisel, dirt$ :: LCBLOCK()
+# Rechiseled reads its recipes at the end of Forge's fireRegistryEvents
+expect ^recipes true true$ :: (function(){var M=Java.type('com.supermartijn642.rechiseled.chiseling.ChiselingRecipeManagerImpl');return 'recipes '+(M.get(false).getAllRecipes().size()>20)+' '+(M.get(true).getAllRecipes().size()>20);})()
 cmd /item replace entity @s hotbar.0 with minecraft:stick 1
 wait 10
 button 0 60

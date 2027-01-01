@@ -23,6 +23,19 @@ public final class CoremodClientTicks1122 {
     /** The pick block key, first thing: true leaves the picking out. */
     public static final Site PICK = CoremodSites.site("pick block key (start)", GAMES, "net/minecraft/client/Minecraft.func_147112_ai()V#head-cancel").returns(boolean.class);
 
+    private static final String LOAD = "net/minecraft/client/Minecraft.func_71403_a(Lnet/minecraft/client/multiplayer/WorldClient;)V#tail",
+            LOAD_SAYING = "net/minecraft/client/Minecraft.func_71353_a(Lnet/minecraft/client/multiplayer/WorldClient;Ljava/lang/String;)V#tail";
+    /** Minecraft.loadWorld, last thing: on joining, on each dimension change and on leaving (no world). Values: the world, as 1.7.10 and as 1.12.2, the message. */
+    public static final Site WORLD_SET = CoremodSites.site("client world set", new Class<?>[] {legacyconnector.v1_7_10.net.minecraft.client.multiplayer.WorldClient.class,
+            legacyconnector.v1_12_2.net.minecraft.client.multiplayer.WorldClient.class, String.class}, LOAD, LOAD_SAYING).returns(void.class);
+
+    public static void worldSet(net.minecraft.world.level.Level level) {
+        if (!WORLD_SET.active()) return;
+        Object old = level == null ? null : legacyconnector.v1_7_10.net.minecraft.world.World.mcc$wrap(level);
+        Object view = level == null ? null : org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122.wrap(level);
+        WORLD_SET.fire(old, view, "");
+    }
+
     public static void touch() {}
 
     /** Whether a hook takes the pick block key over. */

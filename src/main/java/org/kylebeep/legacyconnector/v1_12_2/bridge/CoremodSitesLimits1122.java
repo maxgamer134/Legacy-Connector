@@ -32,6 +32,21 @@ public final class CoremodSitesLimits1122 {
         // loads the places (the start reports)
     }
 
+    /**
+     * Forge's GameData.fireRegistryEvents, last thing: the events of the registries its filter takes were posted. Forge called it twice, for every registry
+     * but the recipes (before the model event) and for the recipes alone. Value: the filter.
+     */
+    public static final Site REGISTRIES_POSTED = CoremodSites.site("registry events posted", new Class<?>[] {java.util.function.Predicate.class},
+            "net/minecraftforge/registries/GameData.fireRegistryEvents(Ljava/util/function/Predicate;)V#tail").returns(void.class);
+
+    /** The registry events of one of Forge's two calls were posted: the recipes', or those of every other registry. */
+    public static void registriesPosted(boolean recipes) {
+        if (!REGISTRIES_POSTED.active()) return;
+        java.util.function.Predicate<legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation> filter =
+                name -> recipes == legacyconnector.v1_12_2.net.minecraftforge.registries.GameData.RECIPES.equals(name);
+        REGISTRIES_POSTED.fire(filter);
+    }
+
     // ---- a block put into a chunk
 
     private static final String SET = MC + "world/chunk/Chunk.func_177436_a(Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/block/state/IBlockState;)Lnet/minecraft/block/state/IBlockState;";

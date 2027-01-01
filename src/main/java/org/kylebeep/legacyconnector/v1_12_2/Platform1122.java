@@ -706,6 +706,7 @@ public final class Platform1122 implements LegacyPlatform {
             }
             postRegister(registry);
         }
+        step("what mods do after the registry events", () -> org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesLimits1122.registriesPosted(false));
         if (FMLEnvironment.dist.isClient()) {
             post(new legacyconnector.v1_12_2.net.minecraftforge.client.event.ModelRegistryEvent());
             step("the game's font renderers", () -> legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft().mcc$makeFonts());
@@ -725,6 +726,7 @@ public final class Platform1122 implements LegacyPlatform {
         // block holders the item registry event saw empty although the name exists by now: item blocks made from them got a null block
         blocksMissingForItems.removeAll(MISSING_HOLDERS);
         if (!blocksMissingForItems.isEmpty()) LOG.warn("Block holders still empty when the items were registered (their names came later): {}", blocksMissingForItems);
+        step("what mods do after the recipe event", () -> org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesLimits1122.registriesPosted(true));
         injectItemStackHolders(); // Forge injects these after all registry events, before init
         // declared version bridges: another version's old names of a hosted 1.12.2 mod get its items
         org.kylebeep.legacyconnector.core.crossversion.VersionBridges.registerItems("1.12.2",

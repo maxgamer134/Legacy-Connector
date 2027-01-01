@@ -154,6 +154,15 @@ class CoremodTickAndNamePlacesTest {
             TOLD.add("saved " + tag);
         }
 
+        public static void posted(java.util.function.Predicate<legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation> filter) {
+            TOLD.add("recipes " + filter.test(legacyconnector.v1_12_2.net.minecraftforge.registries.GameData.RECIPES)
+                    + " blocks " + filter.test(legacyconnector.v1_12_2.net.minecraftforge.registries.GameData.BLOCKS));
+        }
+
+        public static void left(legacyconnector.v1_12_2.net.minecraft.client.multiplayer.WorldClient world, String message) {
+            TOLD.add("world " + world + message);
+        }
+
         public static void shrunk(legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase entity) {
             TOLD.add("placed " + entity);
         }
@@ -295,6 +304,24 @@ class CoremodTickAndNamePlacesTest {
     void theEndOfAChunkPacketTakesTheConnectionToo() throws Exception {
         with(CoremodSitesModern1122.Client.CHUNK_DATA, "1.12.2", "chunk1122", () -> {});
         with(CoremodSitesNet.Client.CHUNK_DATA, "1.7.10", "chunk1710", () -> {});
+    }
+
+    @Test
+    void theRegistryEventsAreToldInForgesTwoCalls() throws Exception {
+        TOLD.clear();
+        with(org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesLimits1122.REGISTRIES_POSTED, "1.12.2", "posted", () -> {
+            org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesLimits1122.registriesPosted(false);
+            org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesLimits1122.registriesPosted(true);
+        });
+        assertEquals(List.of("recipes false blocks true", "recipes true blocks false"), TOLD);
+    }
+
+    @Test
+    void leavingAWorldIsTold() throws Exception {
+        TOLD.clear();
+        with(org.kylebeep.legacyconnector.v1_12_2.client.CoremodClientTicks1122.WORLD_SET, "1.12.2", "left",
+                () -> org.kylebeep.legacyconnector.v1_12_2.client.CoremodClientTicks1122.worldSet(null));
+        assertEquals(List.of("world null"), TOLD);
     }
 
     @Test
