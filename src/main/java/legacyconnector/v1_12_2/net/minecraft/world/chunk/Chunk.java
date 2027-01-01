@@ -486,7 +486,6 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
             mcc$ownEntities()[Math.max(0, Math.min(15, net.minecraft.util.Mth.floor(Entity.mcc$get$posY(entity) / 16.0D)))].add(entity);
             return;
         }
-        if (entity != null && access != null) org.kylebeep.legacyconnector.core.TakenThisTick.putBack(access, entity.getEntityId());
         if (world != null) world.mcc$addWithoutEvent(entity);
     }
 
@@ -495,10 +494,7 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
     }
 
     public void removeEntityAtIndex(Entity entity, int index) {
-        int list = Math.max(0, Math.min(15, index));
-        if (mcc$ownEntities != null) mcc$ownEntities[list].remove(entity);
-        if (entity == null || access == null || mcc$isBuilt() || mcc$alone() || world == null || world.mcc$level() == null) return;
-        if (list == Math.max(0, Math.min(15, net.minecraft.util.Mth.floor(Entity.mcc$get$posY(entity)) >> 4))) org.kylebeep.legacyconnector.core.TakenThisTick.take(access, world.mcc$levelObject(), entity.getEntityId());
+        if (mcc$ownEntities != null) mcc$ownEntities[Math.max(0, Math.min(15, index))].remove(entity);
     }
 
     public boolean canSeeSky(BlockPos pos) {
@@ -1007,8 +1003,7 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
     public legacyconnector.v1_12_2.net.minecraft.util.ClassInheritanceMultiMap<Entity>[] getEntityLists() {
         if (mcc$isBuilt() || mcc$alone()) return mcc$ownEntities();
         var out = new legacyconnector.v1_12_2.net.minecraft.util.ClassInheritanceMultiMap[16];
-        var level = world == null ? null : world.mcc$levelObject();
-        for (int i = 0; i < 16; i++) out[i] = access == null || level == null ? new legacyconnector.v1_12_2.net.minecraft.util.ClassInheritanceMultiMap<>(Entity.class) : new SectionEntities(access, level);
+        for (int i = 0; i < 16; i++) out[i] = new legacyconnector.v1_12_2.net.minecraft.util.ClassInheritanceMultiMap<>(Entity.class);
         if (world != null && world.mcc$levelObject() != null) {
             // presence check only: the entity query itself is guarded (empty off the server thread)
             int bx = x << 4, bz = z << 4;
@@ -1018,35 +1013,10 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
                 int sx = net.minecraft.util.Mth.floor(Entity.mcc$get$posX(e)) >> 4, sz = net.minecraft.util.Mth.floor(Entity.mcc$get$posZ(e)) >> 4;
                 if (sx != x || sz != z) continue;
                 int section = Math.max(0, Math.min(15, net.minecraft.util.Mth.floor(Entity.mcc$get$posY(e)) >> 4));
-                if (access == null || level == null || !org.kylebeep.legacyconnector.core.TakenThisTick.isOut(access, level, e.getEntityId())) out[section].add(e);
+                out[section].add(e);
             }
         }
         return out;
-    }
-
-    /** One of the sixteen of a chunk of the world: what a mod takes out of it stays out for this tick. */
-    private static final class SectionEntities extends legacyconnector.v1_12_2.net.minecraft.util.ClassInheritanceMultiMap<Entity> {
-        private final net.minecraft.world.level.chunk.ChunkAccess chunk;
-        private final net.minecraft.world.level.Level level;
-
-        SectionEntities(net.minecraft.world.level.chunk.ChunkAccess chunk, net.minecraft.world.level.Level level) {
-            super(Entity.class);
-            this.chunk = chunk;
-            this.level = level;
-        }
-
-        @Override
-        public boolean add(Entity entity) {
-            org.kylebeep.legacyconnector.core.TakenThisTick.putBack(chunk, entity.getEntityId());
-            return super.add(entity);
-        }
-
-        @Override
-        public boolean remove(Object o) {
-            if (!super.remove(o)) return false;
-            org.kylebeep.legacyconnector.core.TakenThisTick.take(chunk, level, ((Entity) o).getEntityId());
-            return true;
-        }
     }
 
     public legacyconnector.v1_12_2.net.minecraft.world.biome.Biome getBiome(BlockPos pos, legacyconnector.v1_12_2.net.minecraft.world.biome.BiomeProvider provider) {

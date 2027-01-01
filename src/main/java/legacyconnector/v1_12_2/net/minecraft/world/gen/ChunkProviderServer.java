@@ -237,27 +237,19 @@ public class ChunkProviderServer implements IChunkProvider {
     /**
      * loadedChunks: the loaded chunks by packed position. A lookup (what mods do: {@code loadedChunks.get(ChunkPos.asLong(x, z))}, per rad
      * source per tick for NTM's radiation) asks the chunk map for that one chunk; only iterating the map takes a snapshot of all of them.
-     * Changes to it are not loads or unloads; a chunk taken out of it stays out for this tick.
+     * Changes to it are not loads or unloads.
      */
     public static it.unimi.dsi.fastutil.longs.Long2ObjectMap<Chunk> mcc$get$loadedChunks(ChunkProviderServer p) {
-        var level = p.mcc$world == null ? null : p.mcc$world.mcc$levelObject();
         return new it.unimi.dsi.fastutil.longs.AbstractLong2ObjectMap<Chunk>() {
-            private boolean out(long key) {
-                return level != null && org.kylebeep.legacyconnector.core.TakenThisTick.isOut(level, level, key);
-            }
-
             private it.unimi.dsi.fastutil.longs.Long2ObjectMap<Chunk> snapshot() {
                 it.unimi.dsi.fastutil.longs.Long2ObjectMap<Chunk> out = new it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<>();
-                for (Chunk c : p.getLoadedChunks()) {
-                    long key = legacyconnector.v1_12_2.net.minecraft.util.math.ChunkPos.asLong(c.x, c.z);
-                    if (!out(key)) out.put(key, c);
-                }
+                for (Chunk c : p.getLoadedChunks()) out.put(legacyconnector.v1_12_2.net.minecraft.util.math.ChunkPos.asLong(c.x, c.z), c);
                 return out;
             }
 
             @Override
             public Chunk get(long key) {
-                return out(key) ? null : p.getLoadedChunk((int) (key & 4294967295L), (int) (key >> 32 & 4294967295L));
+                return p.getLoadedChunk((int) (key & 4294967295L), (int) (key >> 32 & 4294967295L));
             }
 
             @Override
@@ -265,67 +257,14 @@ public class ChunkProviderServer implements IChunkProvider {
                 return get(key) != null;
             }
 
-            /** As many as a walk shows: the game's own count has the chunks at the border of the view as well. */
             @Override
             public int size() {
-                return snapshot().size();
-            }
-
-            @Override
-            public Chunk remove(long key) {
-                Chunk chunk = get(key);
-                if (chunk != null && level != null) org.kylebeep.legacyconnector.core.TakenThisTick.take(level, level, key);
-                return chunk;
-            }
-
-            @Override
-            public Chunk put(long key, Chunk chunk) {
-                Chunk before = get(key);
-                if (level != null) org.kylebeep.legacyconnector.core.TakenThisTick.putBack(level, key);
-                return before;
-            }
-
-            @Override
-            public void clear() {
-                for (long key : snapshot().keySet().toLongArray()) remove(key);
+                return p.getLoadedChunkCount();
             }
 
             @Override
             public it.unimi.dsi.fastutil.objects.ObjectSet<it.unimi.dsi.fastutil.longs.Long2ObjectMap.Entry<Chunk>> long2ObjectEntrySet() {
-                var all = snapshot();
-                var outer = this;
-                return new it.unimi.dsi.fastutil.objects.AbstractObjectSet<>() {
-                    @Override
-                    public it.unimi.dsi.fastutil.objects.ObjectIterator<it.unimi.dsi.fastutil.longs.Long2ObjectMap.Entry<Chunk>> iterator() {
-                        var walk = all.long2ObjectEntrySet().iterator();
-                        return new it.unimi.dsi.fastutil.objects.ObjectIterator<>() {
-                            private long last;
-
-                            @Override
-                            public boolean hasNext() {
-                                return walk.hasNext();
-                            }
-
-                            @Override
-                            public it.unimi.dsi.fastutil.longs.Long2ObjectMap.Entry<Chunk> next() {
-                                var e = walk.next();
-                                last = e.getLongKey();
-                                return e;
-                            }
-
-                            @Override
-                            public void remove() {
-                                walk.remove();
-                                outer.remove(last);
-                            }
-                        };
-                    }
-
-                    @Override
-                    public int size() {
-                        return all.size();
-                    }
-                };
+                return snapshot().long2ObjectEntrySet();
             }
         };
     }

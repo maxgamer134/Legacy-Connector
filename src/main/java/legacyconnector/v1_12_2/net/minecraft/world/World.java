@@ -756,13 +756,10 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         mcc$tileListKey = Long.MIN_VALUE;
     }
 
-    /** The chunks 1.8 ticked: those mods keep loaded, and those within the view distance of a player (loaded or not). Worked out once a tick, as then. */
+    /** The chunks 1.8 ticked: those mods keep loaded, and those within the view distance of a player (loaded or not). Worked out at each read. */
     public static java.util.Set<legacyconnector.v1_12_2.net.minecraft.util.math.ChunkPos> mcc$get$activeChunkSet(World w) {
-        return w.mcc$full() == null ? new java.util.HashSet<>(w.getPersistentChunks().keySet()) : org.kylebeep.legacyconnector.core.TakenThisTick.kept(w.mcc$full(), () -> mcc$activeChunks(w));
-    }
-
-    private static java.util.Set<legacyconnector.v1_12_2.net.minecraft.util.math.ChunkPos> mcc$activeChunks(World w) {
         java.util.Set<legacyconnector.v1_12_2.net.minecraft.util.math.ChunkPos> out = new java.util.HashSet<>(w.getPersistentChunks().keySet());
+        if (w.mcc$full() == null) return out;
         int radius = w.mcc$full() instanceof ServerLevel server ? server.getServer().getPlayerList().getViewDistance()
                 : org.kylebeep.legacyconnector.v1_12_2.bridge.WorldClient1122.viewDistance();
         for (var player : w.mcc$full().players()) {
@@ -924,27 +921,26 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     }
 
     public static List<TileEntity> mcc$get$tickableTileEntities(World w) {
-        List<TileEntity> out = new ArrayList<>();
+        List<TileEntity> out = new TickableList();
         for (TileEntity te : mcc$get$loadedTileEntityList(w)) {
             if (te instanceof legacyconnector.v1_12_2.net.minecraft.util.ITickable && !te.mcc$untickable) out.add(te);
         }
-        return new TickableList(out);
+        return out;
     }
 
     /**
      * The ticked tile entities as a list: the hosts tick them, so taking one out (or putting it back) is what stops (or restarts) its
      * ticking; a removal of one the list does not show counts too.
      */
-    private static final class TickableList extends org.kylebeep.legacyconnector.core.TakingList<TileEntity> {
-        TickableList(List<TileEntity> content) {
-            super(content, te -> {
-                if (te != null) te.mcc$untickable = true;
-            }, te -> {
-                if (te == null) return;
+    private static final class TickableList extends ArrayList<TileEntity> {
+        @Override
+        public boolean add(TileEntity te) {
+            if (te != null) {
                 // one of the game's own that was marked for removal has no ticker any more
                 if (te.mcc$untickable && te.mcc$unlisted) org.kylebeep.legacyconnector.v1_12_2.bridge.StoppedTiles1122.ticks(te);
                 te.mcc$untickable = false;
-            });
+            }
+            return super.add(te);
         }
 
         @Override

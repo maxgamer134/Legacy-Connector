@@ -1208,11 +1208,8 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
 
     /** The loaded chunks within 7 chunks of a player, as vanilla 1.7.10 ticked them (empty on the client and without players). */
     public static java.util.Set mcc$get$activeChunkSet(World w) {
-        return w.mcc$fullLevel() instanceof ServerLevel s ? org.kylebeep.legacyconnector.core.TakenThisTick.<ChunkCoordIntPair>kept(s, () -> mcc$activeChunks(s)) : new java.util.HashSet<ChunkCoordIntPair>();
-    }
-
-    private static java.util.Set<ChunkCoordIntPair> mcc$activeChunks(ServerLevel s) {
         java.util.Set<ChunkCoordIntPair> out = new java.util.HashSet<>();
+        if (!(w.mcc$fullLevel() instanceof ServerLevel s)) return out;
         for (var p : s.players()) {
             int cx = p.chunkPosition().x, cz = p.chunkPosition().z;
             for (int dx = -7; dx <= 7; dx++) {
