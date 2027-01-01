@@ -173,6 +173,21 @@ public class TextureMap extends AbstractTexture implements IIconRegister, ITicka
         return bar > 0 ? id + reported.substring(bar) : id;
     }
 
+    /** {@link #id} of a name being registered, whose file 1.7.10 read under exactly that name ({@code completeResourceLocation}). */
+    private String registeredId(String name) {
+        String id = id(name);
+        int colon = name.indexOf(':'), modern = id == null ? -1 : id.indexOf(':');
+        if (modern > 0 && basePath != null) {
+            String file = basePath + "/" + name.substring(colon + 1) + ".png", path = "textures/" + id.substring(modern + 1) + ".png";
+            // a name that became another file (a renamed one of the game's) is not the same file written differently
+            if (org.kylebeep.legacyconnector.core.Ids.normalizePath(file).equals(path)) {
+                org.kylebeep.legacyconnector.v1_7_10.PackNames.note(colon < 0 ? "minecraft" : name.substring(0, colon).toLowerCase(java.util.Locale.ROOT), file,
+                        id.substring(0, modern), path);
+            }
+        }
+        return id;
+    }
+
     private String id(String name) {
         if ((textureType == 0 || textureType == 1) && name != null) name = mcc$derivedName(name, textureType == 0 ? "blocks/" : "items/");
         String sub = basePath == null ? "" : basePath.startsWith("textures/") ? basePath.substring("textures/".length()) : basePath;
@@ -225,7 +240,7 @@ public class TextureMap extends AbstractTexture implements IIconRegister, ITicka
         if (name == null) throw new IllegalArgumentException("Name cannot be null!");
         TextureAtlasSprite sprite = (TextureAtlasSprite) mapRegisteredSprites.get(name);
         if (sprite == null) {
-            sprite = TextureAtlasSprite.makeAtlasSprite(id(name));
+            sprite = TextureAtlasSprite.makeAtlasSprite(registeredId(name));
             sprite.mcc$legacyName = name;
             mapRegisteredSprites.put(name, sprite);
             mcc$reported.put(name, sprite);
@@ -243,7 +258,7 @@ public class TextureMap extends AbstractTexture implements IIconRegister, ITicka
     public synchronized boolean setTextureEntry(String name, TextureAtlasSprite sprite) {
         if (mapRegisteredSprites.containsKey(name)) return false;
         if (sprite.mcc$legacyName == null) sprite.mcc$legacyName = sprite.iconName; // 1.7.10 left the name the sprite was made with
-        sprite.iconName = id(name);
+        sprite.iconName = registeredId(name);
         mapRegisteredSprites.put(name, sprite);
         String reported = sprite.getIconName();
         if (reported != null) mcc$reported.put(reported, sprite);

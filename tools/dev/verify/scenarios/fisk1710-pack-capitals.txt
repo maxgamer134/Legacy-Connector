@@ -1,0 +1,30 @@
+# Fisk's Superheroes 1.7.10 (#151): a HeroPack whose picture files have capitals in their names ("textures/icons/LC_Flame_0.png"). 1.7.10 asked a mod's own resource
+# pack for the very name the mod used; the modern name is in small letters, and the archive has no such file. The small test pack is written by the scenario from the
+# mod's own pictures. Checks: the two flame pictures are in the block atlas, animated. Judge the shots: the suit is orange and black, flames of fire below the boots,
+# neither the purple and black squares of a missing picture.
+mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
+failures: all
+wait 60
+cmd /gamerule sendCommandFeedback false
+cmd /time set noon
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /weather clear
+cmd /fill -8 148 -8 8 148 8 minecraft:smooth_stone
+cmd /fill -8 149 -8 8 156 8 minecraft:air
+cmd /fill -8 149 -8 8 156 -8 minecraft:light_gray_concrete
+cmd /fill -8 149 8 8 156 8 minecraft:light_gray_concrete
+cmd /tp @s 0.5 149 0.5 180 0
+cmd /clear @s
+expect ^pack written$ :: (function(){try{var cl=Java.type('com.fiskmods.heroes.common.hero.Hero').class.getClassLoader();var eng=Java.type('com.fiskmods.heroes.pack.HeroPackEngine').INSTANCE;var F=Java.type('java.nio.file.Files'),S=Java.type('java.lang.String'),U=Java.type('java.nio.charset.StandardCharsets').UTF_8,R=Java.type('java.nio.file.StandardCopyOption').REPLACE_EXISTING;var dir=eng.getPackDir().toPath().resolve('lctest');function w(p,t){var f=dir.resolve(p);F.createDirectories(f.getParent());F.write(f,new S(t).getBytes(U));}function c(from,to){var f=dir.resolve(to);F.createDirectories(f.getParent());var i=cl.getResourceAsStream(from);if(i==null)throw 'no '+from;F.copy(i,f,R);i.close();}w('heropack.json','{"domain":"lctest","name":"LC Test","version":1,"packFormat":1}');w('assets/lctest/data/heroes/lc_flame.js','function init(hero){hero.setName("LC Flame");hero.setTier(1);hero.setHelmet("item.superhero_armor.piece.helmet");hero.setChestplate("item.superhero_armor.piece.chestpiece");hero.setLeggings("item.superhero_armor.piece.pants");hero.setBoots("item.superhero_armor.piece.boots");}');w('assets/lctest/renderers/heroes/lc_flame.js','extend("fiskheroes:hero_basic");loadTextures({"layer1":"lctest:LC_Layer1","layer2":"lctest:LC_Layer2"});var b;function initEffects(renderer){var icon=renderer.createResource("ICON","lctest:LC_Flame_%s");b=renderer.createEffect("fiskheroes:booster").setIcon(icon);b.setOffset(0.0,12.0,0.0).setSize(2.5,3.0);b.anchor.set("rightLeg");b.mirror=true;}function render(entity,renderLayer,isFirstPersonArm){if(!isFirstPersonArm&&renderLayer=="BOOTS"){b.progress=1;b.render();}}');c('assets/fiskheroes/textures/heroes/deathstroke_dceu_layer1.png','assets/lctest/textures/heroes/LC_Layer1.png');c('assets/fiskheroes/textures/heroes/deathstroke_dceu_layer2.png','assets/lctest/textures/heroes/LC_Layer2.png');for(var n=0;n<4;n++)c('assets/fiskheroes/textures/items/heroes/deathstroke_dceu_'+n+'.png','assets/lctest/textures/items/heroes/lc_flame_'+n+'.png');for(var n=0;n<2;n++){c('assets/fiskheroes/textures/icons/repulsor_layer_'+n+'.png','assets/lctest/textures/icons/LC_Flame_'+n+'.png');c('assets/fiskheroes/textures/icons/repulsor_layer_'+n+'.png.mcmeta','assets/lctest/textures/icons/LC_Flame_'+n+'.png.mcmeta');}return 'pack written';}catch(e){return 'err '+e;}})()
+expect ^reloaded :: (function(){try{var eng=Java.type('com.fiskmods.heroes.pack.HeroPackEngine').INSTANCE;return 'reloaded '+eng.reloadClient(Java.type('com.fiskmods.heroes.pack.HeroPackEngine$ResourceReloadScope').ALL,false);}catch(e){return 'err '+e;}})()
+wait 40
+expect ^reloading$ :: (function(){mc.reloadResourcePacks();return 'reloading';})()
+expect within 25 ^icons lctest:icons/lc_flame_0 lctest:icons/lc_flame_1 animated true$ :: (function(){try{var m=mc.getModelManager().getAtlas(Java.type('net.minecraft.world.inventory.InventoryMenu').BLOCK_ATLAS).getTextures(),out=[],it=m.keySet().iterator(),a=false;while(it.hasNext()){var k=String(it.next());if(k.indexOf('lctest:icons/')==0)out.push(k);}out.sort();if(out.length>0){var t=m.get(Java.type('net.minecraft.resources.ResourceLocation').parse(out[0])).contents().createTicker();a=t!=null;if(t!=null)t.close();}return 'icons '+out.join(' ')+' animated '+a;}catch(x){return 'icons err '+x;}})()
+expect ^equipped 4$ :: (function(){var r='none';mc.executeBlocking(function(){try{var h=Java.type('com.fiskmods.heroes.common.hero.HeroIteration').get('lctest:lc_flame');var IA=Java.type('com.fiskmods.heroes.common.hero.ItemHeroArmor');var w=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(mc.player),k=0;for(var j=0;j<4;j++){w.setCurrentItemOrArmor(4-j,IA.create(h.hero.getItem(j),h,false));k++;}r='equipped '+k;}catch(e){r='err '+e;}});return r;})()
+expect ^camera$ :: (function(){mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_FRONT);mc.options.fov().set(40);return 'camera';})()
+wait 40
+shot pack-capitals-front
+expect ^camera$ :: (function(){mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_BACK);return 'camera';})()
+wait 10
+shot pack-capitals-back

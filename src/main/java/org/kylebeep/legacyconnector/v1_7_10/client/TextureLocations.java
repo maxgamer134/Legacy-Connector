@@ -146,6 +146,7 @@ public final class TextureLocations {
         // is dropped below (the mod's own assets)
         if (ns.equals("minecraft") && ClasspathTextures.isClasspath(path)) return ClasspathTextures.location(path);
         String p = Ids.normalizePath(path);
+        org.kylebeep.legacyconnector.v1_7_10.PackNames.note(domain, path, ns, p);
         while (p.startsWith("/")) p = p.substring(1);
         if (p.contains("//")) p = p.replaceAll("/{2,}", "/");
         if (ns.equals("minecraft")) {

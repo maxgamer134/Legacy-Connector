@@ -30,6 +30,27 @@ class LegacyModPacksTest {
         assertFalse(LegacyModPacks.serves(new IResourcePack[] {pack("heroes:a.json"), pack("heroes:a.json")}, file));
     }
 
+    /** The files of an archive a mod serves itself keep their capitals: 1.7.10 asked for the very name the mod used, "textures/icons/IS_boosters_0.png". */
+    @Test
+    void aPackIsAskedForTheNameTheModWrote() {
+        var atlas = new legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.TextureMap(4711, "textures/icons");
+        atlas.registerIcon("packnames:IS_boosters_0");
+        var png = PackNames.of("packnames", "textures/icons/is_boosters_0.png");
+        assertEquals("[packnames:textures/icons/IS_boosters_0.png, packnames:textures/icons/is_boosters_0.png]", png.toString());
+        var has = new IResourcePack[] {pack("packnames:textures/icons/IS_boosters_0.png"), pack()};
+        assertTrue(png.stream().anyMatch(name -> LegacyModPacks.serves(has, name)));
+        // the animation beside it
+        assertEquals("packnames:textures/icons/IS_boosters_0.png.mcmeta", PackNames.of("packnames", "textures/icons/is_boosters_0.png.mcmeta").get(0).toString());
+        // a texture bound by name, and a sound of a sounds.json
+        new ResourceLocation("packnames", "textures/heroes/Suit One.png").mcc$modern();
+        assertEquals("packnames:textures/heroes/Suit One.png", PackNames.of("packnames", "textures/heroes/suit_one.png").get(0).toString());
+        LegacyModPacks.convertSounds("{\"Fly\":{\"sounds\":[\"suits/Fly_Loop\"]}}".getBytes(java.nio.charset.StandardCharsets.UTF_8), "packnames");
+        assertEquals("packnames:sounds/suits/Fly_Loop.ogg", PackNames.of("packnames", "sounds/suits/fly_loop.ogg").get(0).toString());
+        // names in small letters are asked for once
+        atlas.registerIcon("packnames:plain");
+        assertEquals("[packnames:textures/icons/plain.png]", PackNames.of("packnames", "textures/icons/plain.png").toString());
+    }
+
     /** A content pack as it is shared: a zip with capitals in its file names, its own sounds.json and old language files. */
     @Test
     void aZipAModAddedIsServedByTheNamesTheGameAsksFor(@org.junit.jupiter.api.io.TempDir(cleanup = org.junit.jupiter.api.io.CleanupMode.NEVER) java.nio.file.Path dir) throws Exception {
@@ -46,6 +67,33 @@ class LegacyModPacksTest {
         packs.get(0).listResources(net.minecraft.server.packs.PackType.CLIENT_RESOURCES, "cars", "textures/items", (id, data) -> listed.add(id.toString()));
         assertEquals(Set.of("cars:textures/items/iconcar.png"), listed);
         assertNull(LegacyModPacks.files(zip(dir.resolve("three.zip"), "cars/car.txt", "x")));
+    }
+
+    /** 1.7.10 asked a pack for a sound by the name its sounds.json wrote, capitals included; a pack that looks files up by name has no other. */
+    @Test
+    void aSoundWrittenWithCapitalsIsFoundInThePackThatHasItSo() throws Exception {
+        var files = java.util.Map.of("caps:sounds.json", "{\"Suit.Step\":{\"category\":\"player\",\"sounds\":[\"Suit/HulkStep\",{\"name\":\"caps:suit/land\"},\"Suit/Gone\"]}}",
+                "caps:sounds/Suit/HulkStep.ogg", "step", "caps:sounds/suit/land.ogg", "land");
+        var pack = (IResourcePack) Proxy.newProxyInstance(LegacyModPacksTest.class.getClassLoader(), new Class<?>[] {IResourcePack.class}, (p, method, args) -> switch (method.getName()) {
+            case "resourceExists" -> files.containsKey(args[0].toString());
+            case "getInputStream" -> new java.io.ByteArrayInputStream(files.get(args[0].toString()).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            case "getResourceDomains" -> Set.of("caps");
+            case "equals" -> p == args[0];
+            case "hashCode" -> System.identityHashCode(p);
+            default -> null;
+        });
+        org.kylebeep.legacyconnector.v1_7_10.client.LegacyResourcePacks.add(pack);
+        var game = new LegacyModPacks(new net.minecraft.server.packs.PackLocationInfo("test", net.minecraft.network.chat.Component.literal("test"),
+                net.minecraft.server.packs.repository.PackSource.BUILT_IN, java.util.Optional.empty()), LegacyModPacks.Kind.ADDED);
+        var listed = new java.util.TreeMap<String, String>();
+        game.listResources(net.minecraft.server.packs.PackType.CLIENT_RESOURCES, "caps", "sounds", (id, data) -> {
+            try (var in = data.get()) {
+                listed.put(id.toString(), new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8));
+            } catch (java.io.IOException e) {
+                throw new java.io.UncheckedIOException(e);
+            }
+        });
+        assertEquals(java.util.Map.of("caps:sounds/suit/hulkstep.ogg", "step", "caps:sounds/suit/land.ogg", "land"), listed);
     }
 
     private static String read(java.util.List<net.minecraft.server.packs.PackResources> packs, String path) throws Exception {

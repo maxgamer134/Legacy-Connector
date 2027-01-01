@@ -58,6 +58,8 @@ public class ResourceLocation {
     }
 
     public net.minecraft.resources.ResourceLocation mcc$modern() {
-        return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Ids.normalizePath(resourceDomain), Ids.normalizePath(resourcePath));
+        String namespace = Ids.normalizePath(resourceDomain), path = Ids.normalizePath(resourcePath);
+        org.kylebeep.legacyconnector.v1_7_10.PackNames.note(resourceDomain, resourcePath, namespace, path);
+        return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(namespace, path);
     }
 }
