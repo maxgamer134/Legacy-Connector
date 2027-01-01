@@ -192,7 +192,7 @@ public final class VanillaSwap1710 {
         }
         String tile;
         try {
-            var made = replacement.createTileEntity(null, 0);
+            var made = replacement.mcc$ownTile(null, 0);
             tile = made == null ? null : made.getClass().getName();
         } catch (RuntimeException | LinkageError e) {
             tile = null;

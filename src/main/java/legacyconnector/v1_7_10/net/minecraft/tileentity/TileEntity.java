@@ -26,6 +26,8 @@ public class TileEntity implements org.kylebeep.legacyconnector.core.StoppedServ
 
     /** The modern host; set by the bridge. */
     public net.minecraft.world.level.block.entity.BlockEntity mcc$host;
+    /** Made only as the answer of a block of the game's or of a modern mod ({@code Block.createTileEntity}): its real block entity is another. */
+    public boolean mcc$answer;
 
     /**
      * A mod set this tile entity on a block of the game: from here on it shows that one's block entity, which has taken over what it held, and no longer

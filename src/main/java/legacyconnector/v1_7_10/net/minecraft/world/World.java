@@ -912,7 +912,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
                 BlockState state = (BlockState) entry[0];
                 Block block = BlockBridge.legacyBlock(state);
                 int meta = BlockBridge.legacyMeta(state);
-                TileEntity te = block != null && block.hasTileEntity(meta) ? block.createTileEntity(this, meta) : null;
+                TileEntity te = block != null && block.hasTileEntity(meta) ? block.mcc$ownTile(this, meta) : null;
                 if (te != null) {
                     te.worldObj = this;
                     te.xCoord = p.getX();
@@ -1898,6 +1898,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
             org.kylebeep.legacyconnector.v1_7_10.adapter.SetAgain1710.end(again);
         }
         if (placed) org.kylebeep.legacyconnector.core.ClickAim.wrote(genLevel, p, flags);
+        if (placed) org.kylebeep.legacyconnector.v1_7_10.bridge.ChanceTicks1710.wrote(genLevel, p, state);
         if (placed && genDeep && walls != null && before != null) walls.wrote(p, before);
         if (placed && asks && !walls.ask(p, new PlacedDeep(stood, state)) && DEEP_KEPT.get() == null) DEEP_KEPT.set(Boolean.FALSE);
         if (placed && genLevel instanceof net.minecraft.server.level.WorldGenRegion region) {
@@ -2278,6 +2279,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         // still the run's own block, now of another kind (each subtype is a block of its own)
         if (changed && WALLS.get() != null) WALLS.get().change(p, what -> what instanceof PlacedDeep d && current.is(d.written().getBlock()) ? new PlacedDeep(d.before(), written) : what);
         if (changed) org.kylebeep.legacyconnector.core.ClickAim.wrote(lvl(), p, flags);
+        if (changed) org.kylebeep.legacyconnector.v1_7_10.bridge.ChanceTicks1710.wrote(lvl(), p, next);
         return changed;
     }
 
@@ -3102,7 +3104,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
                 Block block = BlockBridge.legacyBlock(modernState);
                 int meta = BlockBridge.legacyMeta(modernState);
                 if (block == null || !block.hasTileEntity(meta)) return null;
-                TileEntity te = block.createTileEntity(this, meta);
+                TileEntity te = block.mcc$ownTile(this, meta);
                 // a vanilla block whose shim has no factory of its own (chests, dispensers, hoppers): the view of a detached modern
                 // block entity holds what the populator puts in until the block is placed, else far chests came out empty (#124)
                 if (te == null) te = TileEntityBridge.detached(modernState, p);
