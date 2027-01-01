@@ -88,6 +88,7 @@ B12 = (function () {
                 var q = builder(level, i);
                 q.modifyEnergyStored(java.lang.Long.valueOf('1000000'));
                 q.setRSModeInt(0);
+                member(q, 'restartScan', 1).invoke(q); // as its own button does: the mode alone starts nothing
             }
             return 'RUN with ' + builder(level, 0).getStoredPower();
         });
