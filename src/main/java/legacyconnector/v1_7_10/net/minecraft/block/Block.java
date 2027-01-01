@@ -2044,14 +2044,36 @@ public class Block {
 
     /**
      * What the block's own {@link #dropBlockAsItemWithChance} drops, as a list: 1.7.10 broke, blew up and lost every block through it, the game now asks
-     * for the stacks. What the block's code puts into the world some other way is there already.
+     * for the stacks. Item entities the block's code makes itself join the list; whatever else it puts into the world is there already.
      */
     public final java.util.List<ItemStack> mcc$listDrops(World world, int x, int y, int z, int meta, float chance, int fortune) {
+        return mcc$list(() -> dropBlockAsItemWithChance(world, x, y, z, meta, chance, fortune));
+    }
+
+    /** The same for one stack: what the block's own {@link #dropBlockAsItem(World, int, int, int, ItemStack)} makes of it. */
+    public final java.util.List<ItemStack> mcc$listDrop(World world, int x, int y, int z, ItemStack stack) {
+        return mcc$list(() -> dropBlockAsItem(world, x, y, z, stack));
+    }
+
+    /**
+     * Whether the item entity belongs to the drops being listed: a block that puts its drops into the world itself is asked for the list by every break,
+     * and by mods that only want to know, so its items join the list and the game drops them.
+     */
+    public static boolean mcc$listsEntity(EntityItem item) {
+        Listing asked = mcc$LISTING.get();
+        if (asked == null || item.getClass() != EntityItem.class) return false;
+        ItemStack stack = item.getEntityItem();
+        if (stack == null || stack.mcc$count() <= 0) return false;
+        asked.drops.add(stack);
+        return true;
+    }
+
+    private java.util.List<ItemStack> mcc$list(Runnable drop) {
         Listing outer = mcc$LISTING.get();
         java.util.List<ItemStack> out = new ArrayList<>();
         mcc$LISTING.set(new Listing(this, out));
         try {
-            dropBlockAsItemWithChance(world, x, y, z, meta, chance, fortune);
+            drop.run();
         } finally {
             if (outer == null) mcc$LISTING.remove();
             else mcc$LISTING.set(outer);
