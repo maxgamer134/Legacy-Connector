@@ -1,6 +1,7 @@
 # ForgeMultipart (1.6.4): a player lays microblocks of stone with the mouse: a face, a hollow face, a corner and an edge, each on a place of its own, and a second
-# one beside each. Nothing catches an error of the mod here but the game itself.
-# judge: four places with two pieces of stone each, and the same after the second start.
+# click on each. Nothing catches an error of the mod here but the game itself.
+# The edge is aimed at the side of a block: in its middle the mod lays posts, and those only in even sizes.
+# judge: a slab, a hollow frame, corners and an edge of stone, and the same after the second start.
 mods: 1.6.4 ForgeMultipart-universal-1.6.4-1.0.1.268.jar
 mods: 1.6.4 CodeChickenCore-1.6.4-0.9.0.9-universal.jar
 world: minecraft:flat
@@ -47,7 +48,7 @@ wait 20
 look 0 39
 use
 wait 20
-cmd /tp @s 15.5 150 0.5 0 50
+cmd /tp @s 15.9 150 0.5 0 50
 wait 10
 expect ^holds 4 \d+$ :: phHold(3)
 wait 20
