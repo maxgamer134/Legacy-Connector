@@ -9,7 +9,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.fml.ModLoadingContext;
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import org.kylebeep.legacyconnector.util.Declared;
 
 /**
@@ -160,9 +159,9 @@ public final class RegistryNames1182 {
             }
         }
         // data driven registries (biomes, enchantments): only while a world runs
-        var server = ServerLifecycleHooks.getCurrentServer();
-        if (server != null) {
-            for (var reg : server.registryAccess().registries().toList()) {
+        var world = org.kylebeep.legacyconnector.v1_19_2.migrate.BuiltinRegistries1192.worldAccess();
+        if (world != null) {
+            for (var reg : world.registries().toList()) {
                 Optional<ResourceKey> key = ((Registry) reg.value()).getResourceKey(entry);
                 if (key.isPresent()) return key.get().location();
             }

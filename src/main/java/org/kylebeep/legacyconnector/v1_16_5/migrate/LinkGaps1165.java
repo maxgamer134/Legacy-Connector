@@ -302,11 +302,11 @@ public final class LinkGaps1165 {
 
     private static volatile net.minecraft.core.HolderGetter<net.minecraft.world.level.block.entity.BannerPattern> vanillaPatterns;
 
-    /** {@code Raid.getLeaderBannerInstance()} (1.21 takes the banner patterns): the running server's, else the vanilla ones. */
+    /** {@code Raid.getLeaderBannerInstance()} (1.21 takes the banner patterns): the world's, else the vanilla ones. */
     public static ItemStack leaderBanner() {
-        net.minecraft.server.MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        var world = org.kylebeep.legacyconnector.v1_19_2.migrate.BuiltinRegistries1192.worldAccess();
         net.minecraft.core.HolderGetter<net.minecraft.world.level.block.entity.BannerPattern> patterns;
-        if (server != null) patterns = server.registryAccess().lookupOrThrow(Registries.BANNER_PATTERN);
+        if (world != null) patterns = world.lookupOrThrow(Registries.BANNER_PATTERN);
         else {
             if (vanillaPatterns == null) vanillaPatterns = net.minecraft.data.registries.VanillaRegistries.createLookup().lookupOrThrow(Registries.BANNER_PATTERN);
             patterns = vanillaPatterns;

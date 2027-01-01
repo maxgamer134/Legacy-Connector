@@ -5,11 +5,9 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 /**
  * 1.16's {@code MapData} as a base class. 1.17 made the map's constructor private and its centre, scale and flags final, so a mod's own map data
@@ -98,9 +96,10 @@ public final class MapData1165 {
         data.trackedDecorationCount = read.trackedDecorationCount;
     }
 
-    private static HolderLookup.Provider registries() {
-        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
-        return server != null ? server.registryAccess() : RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
+    /** The world's (on a server's player those the server sent), else the built-in ones. */
+    static HolderLookup.Provider registries() {
+        var world = org.kylebeep.legacyconnector.v1_19_2.migrate.BuiltinRegistries1192.worldAccess();
+        return world != null ? world : RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
     }
 
     /** {@code level.setMapData(data)}: under the name the data has. */

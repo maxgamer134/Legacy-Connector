@@ -72,8 +72,8 @@ public final class LegacyBiomeIds1165 {
     }
 
     private static Registry<Biome> currentRegistry() {
-        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
-        if (server != null) return server.registryAccess().registry(Registries.BIOME).orElse(null);
+        var world = org.kylebeep.legacyconnector.v1_19_2.migrate.BuiltinRegistries1192.worldAccess(); // on a server's player what the server sent
+        if (world != null) return world.registry(Registries.BIOME).orElse(null);
         return lastRegistry;
     }
 
