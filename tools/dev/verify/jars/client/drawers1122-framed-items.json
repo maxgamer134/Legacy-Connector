@@ -1,0 +1,7 @@
+{"suite": "drawers1122-framed-items",
+ "jars": [
+  {"line": ["1.12.2", "StorageDrawers-1.12.2-5.4.2"], "file": "StorageDrawers-1.12.2-5.4.2.jar", "project": "curseforge", "version": "2952606", "size": 605947, "sha1": "c3f370ed6c158726061211334cbb72fd53f30364", "sha512": "7da3ab4c1717308e6b75e09e489ec1afafb8a59b7bc5681f01cc48a10b1e05ae75213b0da7f57821ca276353a3d5a13bfed72757b001bde5b084fbdefaaf82a9", "url": "https://mediafilez.forgecdn.net/files/2952/606/StorageDrawers-1.12.2-5.4.2.jar"},
+  {"line": ["1.12.2", "Chameleon-1.12-4.1.3"], "file": "Chameleon-1.12-4.1.3.jar", "project": "curseforge", "version": "2450900", "size": 96859, "sha1": "5ed3dd5fd1ebded57bfe525b4ece11232bd14e5e", "sha512": "4711328d97ea49ae9090f145609c4ac2c69e6bc1bf4605f7df2ee50db4b01596fbcfba3b5b8ad6dc38bb56e240995afaf2f94ce2e7a9fb3bae66dde581520a12", "url": "https://mediafilez.forgecdn.net/files/2450/900/Chameleon-1.12-4.1.3.jar"},
+  {"line": ["1.12.2", "Botania+r1.10-364.4"], "file": "Botania+r1.10-364.4.jar", "project": "pfjLUfGv", "version": "QYXVsA5d", "size": 13817704, "sha1": "7ad38e809f785c18fbc17c5beac2650342ae4a96", "sha512": "700a966083210d9be7bd86a2f2abdcc11ba67d0031fa8423cdb9e6b6435b0961bbf380e12a6550d612688d592f40c15374ff80c115996a16030dacda820d1fe2", "url": "https://cdn.modrinth.com/data/pfjLUfGv/versions/1.10-364.4-forge/Botania%2Br1.10-364.4.jar"}
+ ],
+ "missing": []}
