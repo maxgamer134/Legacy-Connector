@@ -1,8 +1,12 @@
 package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.Holder;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Fox;
 import net.minecraft.world.entity.animal.IronGolem;
@@ -28,25 +32,39 @@ public final class OldAttributes1201 {
 
     private OldAttributes1201() {}
 
-    /** The end of {@code LivingEntity}'s constructor, before those of the mod's classes, which may set another step height. */
-    public static void inherit(LivingEntity entity) {
-        inherit(entity, OldBody1201.version(entity));
+    /** The defaults made for the mobs of a class, by those of their entity type. */
+    private static final Map<AttributeSupplier, Map<Class<?>, AttributeSupplier>> DEFAULTS = new com.google.common.collect.MapMaker().weakKeys().makeMap();
+
+    /**
+     * The defaults {@code LivingEntity}'s constructor makes the mob's attributes with. Not an instance changed afterwards: that would be saved with every mob, and
+     * Apothic Attributes of 1.20.1 refuses a change before the constructor's end. A mod's own constructor may still set another step height.
+     */
+    public static AttributeSupplier defaults(LivingEntity entity, AttributeSupplier type) {
+        return type == null ? null : defaults(entity, type, OldBody1201.version(entity));
     }
 
-    static void inherit(LivingEntity entity, String version) {
-        if (version == null) return;
-        base(entity, Attributes.STEP_HEIGHT, step(entity));
+    static AttributeSupplier defaults(LivingEntity entity, AttributeSupplier type, String version) {
+        if (type == null || version == null) return type;
+        return DEFAULTS.computeIfAbsent(type, t -> new ConcurrentHashMap<>()).computeIfAbsent(entity.getClass(), c -> made(entity, type));
+    }
+
+    private static AttributeSupplier made(LivingEntity entity, AttributeSupplier type) {
+        Map<Holder<Attribute>, Double> values = new LinkedHashMap<>();
+        base(values, type, Attributes.STEP_HEIGHT, step(entity));
         if (entity instanceof AbstractHorse) { // ceil((distance * 0.5 - 3) * multiplier)
-            base(entity, Attributes.SAFE_FALL_DISTANCE, 6.0D);
-            base(entity, Attributes.FALL_DAMAGE_MULTIPLIER, 0.5D);
+            base(values, type, Attributes.SAFE_FALL_DISTANCE, 6.0D);
+            base(values, type, Attributes.FALL_DAMAGE_MULTIPLIER, 0.5D);
         } else if (entity instanceof Fox) { // ceil((distance - 5) * multiplier)
-            base(entity, Attributes.SAFE_FALL_DISTANCE, 5.0D);
+            base(values, type, Attributes.SAFE_FALL_DISTANCE, 5.0D);
         }
+        if (values.isEmpty()) return type;
+        AttributeSupplier.Builder out = new AttributeSupplier.Builder(type);
+        values.forEach(out::add);
+        return out.build();
     }
 
-    private static void base(LivingEntity entity, Holder<Attribute> attribute, double value) {
-        // asked of the supplier first: an instance made here would be saved with every mob
-        if (entity.getAttributes().hasAttribute(attribute) && entity.getAttributeBaseValue(attribute) != value) entity.getAttribute(attribute).setBaseValue(value);
+    private static void base(Map<Holder<Attribute>, Double> values, AttributeSupplier type, Holder<Attribute> attribute, double value) {
+        if (type.hasAttribute(attribute) && type.getBaseValue(attribute) != value) values.put(attribute, value);
     }
 
     static double step(LivingEntity entity) {
@@ -54,7 +72,7 @@ public final class OldAttributes1201 {
         if (entity instanceof Camel) return 1.5D;
         if (entity instanceof AbstractHorse || entity instanceof IronGolem || entity instanceof Turtle || entity instanceof Drowned || entity instanceof EnderMan
                 || entity instanceof Ravager || entity instanceof Axolotl || entity instanceof Frog) return 1.0D;
-        return 0.6D; // the attribute's own default, to the digit: 0.6F is another number, and each mob would be given and save an instance for it
+        return 0.6D; // the attribute's own default, to the digit: 0.6F is another number, and each kind of mob would be given defaults of its own for it
     }
 
     /** Up to 1.19.2 a mount climbed no higher because a player rode it. */

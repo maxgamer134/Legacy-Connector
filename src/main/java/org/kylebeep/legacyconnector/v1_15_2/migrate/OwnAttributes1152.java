@@ -22,6 +22,7 @@ import net.neoforged.neoforge.registries.RegisterEvent;
 import org.kylebeep.legacyconnector.mixin.AttributeMapAccess;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.EarlyAttributes;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.HolderCompat;
+import org.kylebeep.legacyconnector.v1_20_1.migrate.OldAttributes1201;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.SoftLink1201Runtime;
 import org.slf4j.LoggerFactory;
 
@@ -87,7 +88,7 @@ public final class OwnAttributes1152 {
     /** {@code entity.getAttributes()}: also while the entity is being constructed; its constructor takes this map ({@link #take}). */
     public static AttributeMap attributes(LivingEntity entity) {
         AttributeMap map = entity.getAttributes();
-        return map != null ? map : EARLY.computeIfAbsent(entity, e -> new AttributeMap(DefaultAttributes.getSupplier(type(e))));
+        return map != null ? map : EARLY.computeIfAbsent(entity, e -> new AttributeMap(OldAttributes1201.defaults(e, DefaultAttributes.getSupplier(type(e)))));
     }
 
     @SuppressWarnings("unchecked")
