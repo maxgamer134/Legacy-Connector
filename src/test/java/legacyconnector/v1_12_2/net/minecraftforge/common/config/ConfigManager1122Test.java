@@ -98,7 +98,7 @@ class ConfigManager1122Test {
             Toggles.untouched = false;
             Toggles.edited = true;
             ConfigManager.sync(id, Config.Type.INSTANCE);
-            Object record = ((java.util.Map<?, ?>) held(org.kylebeep.legacyconnector.core.ConfigDefaults.class, "BY_FILE")).get(file.getAbsoluteFile().toPath().normalize().toString());
+            Object record = ((java.util.Map<?, ?>) held(org.kylebeep.legacyconnector.core.ConfigDefaults.class, "BY_FILE")).get("1.12.2 " + file.getAbsoluteFile().toPath().normalize().toString());
             if (record != null) {
                 var f = record.getClass().getDeclaredField("store");
                 f.setAccessible(true);

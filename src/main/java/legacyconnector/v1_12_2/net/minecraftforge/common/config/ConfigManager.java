@@ -61,7 +61,7 @@ public final class ConfigManager {
                 String name = c.name().isEmpty() ? modid : c.name();
                 Configuration cfg = FILES.computeIfAbsent(modid + "/" + name, k -> {
                     File file = new File(configDir, name + ".cfg");
-                    Configuration created = new Configuration(file);
+                    Configuration created = new Configuration(file, null, false, cls);
                     CONFIGS.put(file.getAbsolutePath(), created);
                     return created;
                 });
