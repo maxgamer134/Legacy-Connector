@@ -1,0 +1,55 @@
+# RedPower 2.0pr6 (1.4.7): a battery box with a charged battery fills the frame motor beside it. Both are put down by the player's own hand, as RedPower
+# turns the motor by the way the player looks. What each of them holds is written into the log while it fills.
+failures: all
+mods: 1.4.7 RedPowerCore-2.0pr6
+mods: 1.4.7 RedPowerMechanical-2.0pr6
+mods: 1.4.7 RedPowerDigital-2.0pr6
+mods: 1.4.7 RedPowerCompat-2.0pr6
+cmd /gamemode creative @s
+cmd /gamerule doDaylightCycle true
+cmd /gamerule doMobSpawning false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /time set 6000
+cmd /weather clear
+cmd /clear @s
+js dPos=Java.type('net.minecraft.core.BlockPos'); dTB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge'); 'ready'
+js dS=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p.serverLevel(),p));}catch(e){o='error '+e;}});log.info('FRAME '+o);return o;}; 'ready'
+js dField=function(t,n,v){var c=t.getClass();while(c!=null){try{var f=c.getDeclaredField(n);f.setAccessible(true);if(v!==undefined)f.set(t,v);return f.get(t);}catch(e){c=c.getSuperclass();}}return 'none';}; 'ready'
+js dT=function(w,x,y){var e=w.getBlockEntity(new dPos(x,y,6));return e==null?null:dTB.viewOf(e);}; 'ready'
+js dBattery=function(x){return dS(function(w,p){var t=dT(w,x,149);if(t==null)return 'NO BOX';var S=Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack'),M=t.getClass().getClassLoader().loadClass('com.eloraam.redpower.RedPowerMachine'),c=dField(t,'contents');c[1]=new S(M.getField('itemBatteryPowered').get(null),1,1);return 'BATTERY '+t.getClass().getSimpleName()+' '+(c[1]!=null);});}; 'ready'
+js dPower=function(){return dS(function(w,p){var a=dT(w,0,149),b=dT(w,-1,149);if(a==null||b==null)return 'NO MOTOR';return 'CHARGED '+dField(a,'Charged')+' '+dField(b,'Charged')+' time '+w.getDayTime();});}; 'ready'
+cmd /fill -8 148 -2 8 148 12 minecraft:stone
+cmd /fill -8 149 -2 8 156 12 minecraft:air
+cmd /tp @s 0.0 149 1.5 0 0
+js dWhat=function(){return dS(function(w,p){var C=function(t,x){var c=dField(t,'cond'),s=dField(t,'contents'),b='';if(s!=='none'){b=' slots '+[0,1].map(function(i){return s[i]==null?'-':s[i].getItem().getClass().getSimpleName()+' '+s[i].getItemDamage()+' of '+s[i].getMaxDamage();}).join(' / ')+' storage '+dField(t,'Storage')+' charge '+dField(t,'Charge');}else b=' charged '+dField(t,'Charged')+' powered '+dField(t,'Powered')+' rotation '+dField(t,'Rotation');var near=[-1,1].map(function(s){var n=dT(w,x+s,149);return n==null?'-':n.getClass().getSimpleName();}).join('|');return t.getClass().getSimpleName()+' mask '+dField(t,'ConMask')+' links '+dField(c,'imask')+' volt '+dField(c,'Vcap').toFixed(2)+' amp '+dField(c,'Icap').toFixed(2)+b+' beside '+near;};return 'WHAT time '+w.getDayTime()+' tick '+w.getGameTime()+' '+[-2,-1,0,1].map(function(x){var t=dT(w,x,149);return x+': '+(t==null?'nothing':C(t,x));}).join(' ## ');});}; 'ready'
+js dGive=function(meta){return dS(function(w,p){var S=Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack'),M=Java.type('net.minecraft.core.registries.BuiltInRegistries'),c=dTB.class.getClassLoader(),k=null;k=dClass().getField('blockMachine').get(null);var s=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge').toModern(new S(k,1,meta).getItem(),1,meta);p.getInventory().setItem(0,s);p.inventoryMenu.broadcastChanges();return 'GIVEN '+s.getHoverName().getString();});}; 'ready'
+js dClass=function(){return dSlot.getClass().getClassLoader().loadClass('com.eloraam.redpower.RedPowerMachine');}; dSlot=null; 'ready'
+js dPut=function(x){var o='';mc.executeBlocking(function(){var q=new dPos(x,148,6);o=String(mc.gameMode.useItemOn(mc.player,Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,new (Java.type('net.minecraft.world.phys.BlockHitResult'))(Java.type('net.minecraft.world.phys.Vec3').atCenterOf(q).add(0,0.5,0),Java.type('net.minecraft.core.Direction').UP,q,false)));});return 'PUT '+o;}; 'ready'
+# only to find the mod's classes
+cmd /setblock 4 149 6 redpowermachine:machine[meta=7]
+wait 5
+expect ^FOUND true$ :: dS(function(w,p){dSlot=dT(w,4,149);return 'FOUND '+(dSlot!=null);})
+slot 0
+expect ^GIVEN .+$ :: dGive(7)
+wait 10
+expect ^PUT (SUCCESS|CONSUME) :: dPut(0)
+wait 10
+expect ^GIVEN .+$ :: dGive(6)
+wait 10
+expect ^PUT (SUCCESS|CONSUME) :: dPut(1)
+wait 10
+expect ^WHAT .* 0: TileMotor .* 1: TileBatteryBox :: dWhat()
+expect ^BATTERY TileBatteryBox true$ :: dBattery(1)
+wait 1
+expect ^WHAT :: dWhat()
+wait 5
+expect ^WHAT :: dWhat()
+wait 20
+expect ^WHAT :: dWhat()
+wait 40
+expect ^WHAT :: dWhat()
+wait 60
+expect ^WHAT :: dWhat()
+expect within 30 ^WHAT .* 0: TileMotor .* charged true :: dWhat()
+shot redpower147-battery-box
