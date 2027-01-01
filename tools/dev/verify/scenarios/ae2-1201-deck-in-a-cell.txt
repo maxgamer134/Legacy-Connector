@@ -1,0 +1,39 @@
+# A tarot deck with a card in it, put into an ME storage cell (1.20.1, real mods), is the same deck when it comes out after the game was started again. The
+# deck keeps its cards in the capability data of the stack, and the cell keeps a stack as item, tag and capability data.
+# judge: the deck's window shows the card.
+mods: 1.20.1 appliedenergistics2-forge-15.4.9
+mods: 1.20.1 guideme-20.1.13
+mods: 1.20.1 tarotcards-1.20-1.7.0
+world: minecraft:flat
+wait 40
+cmd /gamemode survival @s
+cmd /clear @s
+cmd /item replace entity @s hotbar.0 with tarotcards:tarot_deck
+cmd /item replace entity @s hotbar.1 with ae2:item_storage_cell_1k
+cmd /item replace entity @s hotbar.4 with tarotcards:death
+wait 20
+expect ^tarot_deck,item_storage_cell_1k,death$ :: (function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,i=mc.player.getInventory();return [0,1,4].map(function(n){return R.getKey(i.getItem(n).getItem()).getPath();}).join(',');})()
+slot 0
+useitem
+wait 20
+js (function(){var out='none';mc.executeBlocking(function(){try{var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,m=mc.player.containerMenu;for(var i=0;i<m.slots.size();i++)if(R.getKey(m.slots.get(i).getItem().getItem()).getPath()=='death'){mc.gameMode.handleInventoryMouseClick(m.containerId,i,0,Java.type('net.minecraft.world.inventory.ClickType').QUICK_MOVE,mc.player);out='moved '+i;break;}}catch(e){out='threw '+e;}});return out;})()
+wait 20
+shot deck-before
+js (function(){mc.executeBlocking(function(){mc.player.closeContainer();});return 'closed';})()
+wait 20
+js kS=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(server.getPlayerList().getPlayers().get(0)));}catch(e){o='threw '+e;}});return o;};kCards=function(s){var h=s.getCapability(Java.type('net.neoforged.neoforge.capabilities.Capabilities$ItemHandler').ITEM),o=[];if(h==null)return 'no slots';for(var i=0;i<h.getSlots();i++)if(!h.getStackInSlot(i).isEmpty())o.push(''+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(h.getStackInSlot(i).getItem()).getPath());return '['+o.join(',')+']';};kCell=function(p){return Java.type('appeng.api.storage.StorageCells').getCellInventory(p.getInventory().getItem(1),null);};kDo=Java.type('appeng.api.config.Actionable').MODULATE;kWho=Java.type('appeng.api.networking.security.IActionSource').empty();'ready'
+expect ^\[death\]$ :: kS(function(p){return kCards(p.getInventory().getItem(0));})
+js kS(function(p){var c=kCell(p),n=c.insert(Java.type('appeng.api.stacks.AEItemKey').of(p.getInventory().getItem(0)),1,kDo,kWho);c.persist();p.getInventory().setItem(0,Java.type('net.minecraft.world.item.ItemStack').EMPTY);return 'put in '+n;})
+expect ^hand empty true, in the cell 1$ :: kS(function(p){return 'hand empty '+p.getInventory().getItem(0).isEmpty()+', in the cell '+(0+kCell(p).getStoredItemCount());})
+restart
+wait 40
+js kS=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(server.getPlayerList().getPlayers().get(0)));}catch(e){o='threw '+e;}});return o;};kCards=function(s){var h=s.getCapability(Java.type('net.neoforged.neoforge.capabilities.Capabilities$ItemHandler').ITEM),o=[];if(h==null)return 'no slots';for(var i=0;i<h.getSlots();i++)if(!h.getStackInSlot(i).isEmpty())o.push(''+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(h.getStackInSlot(i).getItem()).getPath());return '['+o.join(',')+']';};kCell=function(p){return Java.type('appeng.api.storage.StorageCells').getCellInventory(p.getInventory().getItem(1),null);};kDo=Java.type('appeng.api.config.Actionable').MODULATE;kWho=Java.type('appeng.api.networking.security.IActionSource').empty();'ready'
+js kS(function(p){var c=kCell(p),k=c.getAvailableStacks().getFirstKey(),n=c.extract(k,1,kDo,kWho);c.persist();p.getInventory().setItem(0,k.toStack(1));return 'taken out '+n;})
+expect ^tarot_deck, in the cell 0$ :: kS(function(p){return Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(p.getInventory().getItem(0).getItem()).getPath()+', in the cell '+(0+kCell(p).getStoredItemCount());})
+expect ^\[death\]$ :: kS(function(p){return kCards(p.getInventory().getItem(0));})
+slot 0
+wait 10
+useitem
+wait 20
+shot deck-after
+expect ^death$ :: (function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,m=mc.player.containerMenu,o=[];for(var i=0;i<m.slots.size()-36;i++)if(!m.slots.get(i).getItem().isEmpty())o.push(''+R.getKey(m.slots.get(i).getItem().getItem()).getPath());return o.join(',');})()

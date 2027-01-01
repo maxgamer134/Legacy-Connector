@@ -1,0 +1,18 @@
+# The radiation of a chunk far away (1.7.10, Nuclear Tech 3.3 X1000) is still there when the mod loads that chunk by itself, as its explosions do, after the
+# game was started again. The mod loads it with its saved data and tells its listeners, who take the radiation from that data.
+mods: 1.7.10 RX-RNTM-[3.3_X1000]
+world: minecraft:flat
+wait 40
+cmd /gamemode creative @s
+cmd /tp @s 1000.5 150 1000.5
+wait 60
+js hT=Java.type;hW=function(){return hT('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(server.overworld());};hS=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f());}catch(e){o='threw '+e;}});return o;};hR=function(){return hT('com.hbm.handler.radiation.ChunkRadiationManager').proxy.getRadiation(hW(),1000,64,1000);};hThere=function(){return server.overworld().getChunkSource().getChunkNow(62,62)!=null;};'ready'
+expect ^radiated true$ :: hS(function(){hT('com.hbm.handler.radiation.ChunkRadiationManager').proxy.setRadiation(hW(),1000,64,1000,100000);server.overworld().getChunkSource().getChunkNow(62,62).setUnsaved(true);return 'radiated '+(hR()>90000);})
+cmd /save-all flush
+wait 5
+cmd /tp @s 0.5 150 0.5
+restart
+wait 40
+js hT=Java.type;hW=function(){return hT('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(server.overworld());};hS=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f());}catch(e){o='threw '+e;}});return o;};hR=function(){return hT('com.hbm.handler.radiation.ChunkRadiationManager').proxy.getRadiation(hW(),1000,64,1000);};hThere=function(){return server.overworld().getChunkSource().getChunkNow(62,62)!=null;};'ready'
+expect ^there false, radiation 0$ :: hS(function(){return 'there '+hThere()+', radiation '+hR().toFixed(0);})
+expect ^loaded true, there true, radiation [1-9]\d*$ :: hS(function(){var c=hT('com.hbm.world.WorldUtil').loadExistingChunk(hW(),62,62);return 'loaded '+(c!=null)+', there '+hThere()+', radiation '+hR().toFixed(0);})

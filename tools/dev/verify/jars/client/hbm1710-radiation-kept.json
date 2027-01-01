@@ -1,0 +1,5 @@
+{"suite": "hbm1710-radiation-kept",
+ "jars": [
+  {"line": ["1.7.10", "RX-RNTM-[3.3_X1000]"], "file": "RX-RNTM-[3.3_X1000].jar", "project": "x1c5bvRY", "version": "Ywvbu2Ql", "size": 107003602, "sha1": "e38112b3b3ac09104d91bc4201ca068b4be1cf51", "sha512": "d7806f23e4ca39e5b84b4262045409b4eaabf544388924748e79e5e76be72293e8ecb4816bebebaa19313044ebbb0f152c19f80aafe1c17e797fece312ae7b81", "url": "https://cdn.modrinth.com/data/x1c5bvRY/versions/Ywvbu2Ql/RX-RNTM-%5B3.3_X1000%5D.jar"}
+ ],
+ "missing": []}

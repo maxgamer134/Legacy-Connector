@@ -1,0 +1,19 @@
+# The infusion claw (1.7.10, Gadomancy with Thaumcraft 4) works with the research of its owner, who may be away: it reads that player's file of Thaumcraft from the
+# folder of the players. The file is one the game has written for a player who researched something, under the name of one who is not there.
+mods: 1.7.10 Thaumcraft-1.7.10-4.2.3.5
+mods: 1.7.10 Baubles-1.7.10-1.0.1.10
+mods: 1.7.10 gadomancy-1.7.10-1.0.7.3
+world: minecraft:flat
+wait 40
+js gT=Java.type;gL='legacyconnector.v1_7_10.net.minecraft';gS=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f());}catch(e){o='threw '+e;}});return o;};gW=function(){return gT(gL+'.world.World').mcc$wrap(server.overworld());};gP=function(){return gT(gL+'.server.management.ServerConfigurationManager')['mcc$get$playerEntityList'](gT(gL+'.server.MinecraftServer').getServer().getConfigurationManager()).get(0);};gDir=function(){return server.getWorldPath(gT('net.minecraft.world.level.storage.LevelResource').PLAYER_DATA_DIR);};'ready'
+expect ^researched true$ :: gS(function(){var p=gP(),M=gT('thaumcraft.common.lib.research.ResearchManager');gT('thaumcraft.common.Thaumcraft').proxy.getResearchManager().completeResearch(p,'THAUMIUM');return 'researched '+M.isResearchComplete(p.getCommandSenderName(),'THAUMIUM');})
+js gS(function(){server.getPlayerList().saveAll();return 'saved';})
+wait 20
+expect ^file true$ :: gS(function(){var F=gT('java.nio.file.Files'),from=gDir().resolve(gP().getCommandSenderName()+'.thaum');if(!F.exists(from))return 'no file '+from.getFileName();F.copy(from,gDir().resolve('OwnerAway.thaum'),gT('java.nio.file.StandardCopyOption').REPLACE_EXISTING);return 'file '+F.exists(gDir().resolve('OwnerAway.thaum'));})
+restart
+wait 40
+js gT=Java.type;gL='legacyconnector.v1_7_10.net.minecraft';gS=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f());}catch(e){o='threw '+e;}});return o;};gW=function(){return gT(gL+'.world.World').mcc$wrap(server.overworld());};gHas=function(){return gT('thaumcraft.common.lib.research.ResearchManager').isResearchComplete('OwnerAway','THAUMIUM');};'ready'
+expect ^known false$ :: gS(function(){return 'known '+gHas();})
+js gS(function(){gT('thaumcraft.common.Thaumcraft').proxy.getCompletedResearch().remove('OwnerAway');return 'not asked yet';})
+js gS(function(){var c=gT('makeo.gadomancy.common.blocks.tiles.TileInfusionClaw'),t=new c(),p=gT(gL+'forge.common.util.FakePlayerFactory').get(gW(),new (gT('com.mojang.authlib.GameProfile'))(gT('java.util.UUID').nameUUIDFromBytes([1,2,3]),'OwnerAway'));var m=null,a=t.getClass().getDeclaredMethods();for(var i=0;i<a.length;i++)if(a[i].getName()=='loadResearch')m=a[i];m.setAccessible(true);m.invoke(t,p);return 'asked as the claw does';})
+expect ^known true$ :: gS(function(){return 'known '+gHas();})

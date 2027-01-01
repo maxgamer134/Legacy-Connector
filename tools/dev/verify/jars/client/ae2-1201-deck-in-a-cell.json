@@ -1,0 +1,7 @@
+{"suite": "ae2-1201-deck-in-a-cell",
+ "jars": [
+  {"line": ["1.20.1", "appliedenergistics2-forge-15.4.9"], "file": "appliedenergistics2-forge-15.4.9.jar", "project": "XxWD5pD3", "version": "8V4aHdXi", "size": 8423957, "sha1": "259748978663388d087ae59ce017f57bb9c611db", "sha512": "1b611afd74cfd0302142cdd365f1124b42a4e7891ec4026996f1b6169462f3937762de9a00095bc2feffe10d126dd51d83845d30cdbf3fbd743c78e7289bc902", "url": "https://cdn.modrinth.com/data/XxWD5pD3/versions/8V4aHdXi/appliedenergistics2-forge-15.4.9.jar"},
+  {"line": ["1.20.1", "guideme-20.1.13"], "file": "guideme-20.1.13.jar", "project": "Ck4E7v7R", "version": "SYp7t1xZ", "size": 9413127, "sha1": "fc66445539dbd7cd7d763297ea73af5e34c642db", "sha512": "1983c44e7ab1110096929eb49f3e1eeeced97719140ff1b732fce5646744c2b0a971060a3d4289b79ff339ffc9d582f8f2afff5bd88e7cd61e43fb5a1ccc760d", "url": "https://cdn.modrinth.com/data/Ck4E7v7R/versions/SYp7t1xZ/guideme-20.1.13.jar"},
+  {"line": ["1.20.1", "tarotcards-1.20-1.7.0"], "file": "tarotcards-1.20-1.7.0.jar", "project": "pI0D4Hrs", "version": "EINvQRkB", "size": 115132, "sha1": "00ee596546f6a975bde19976f5da58260e6ea95b", "sha512": "4066846da083e9b042b1bb4237d567c657154c0d3d1ee9a2ea6ebd590e81bfef13a0fe17e51657ae7c6577d8ff8bcb4b80bf5b1edc8638ac1d51ff13ba82d2d1", "url": "https://cdn.modrinth.com/data/pI0D4Hrs/versions/EINvQRkB/tarotcards-1.20-1.7.0.jar"}
+ ],
+ "missing": []}

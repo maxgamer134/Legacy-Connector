@@ -1,0 +1,19 @@
+# A client joins a dedicated server with Origins (1.20.1). The server sends the badges of the powers, each value in the form its codec writes, and the client has to
+# read them: without that the packet fails.
+# judge: the window to choose an origin with the badges beside the powers.
+mods: 1.20.1 origins-forge-1.20.1-1.10.0.9
+mods: 1.20.1 caelus-forge-3.2.0
+world: minecraft:flat
+server:
+failures: all
+connect
+wait 100
+expect ^in the world true$ :: 'in the world '+(mc.player!=null&&mc.level!=null&&mc.getConnection()!=null)
+serverexpect ^badges on the server [1-9]\d*$ :: (function(){var B=Java.type('io.github.apace100.origins.badge.BadgeManager'),R=Java.type('net.minecraft.resources.ResourceLocation'),n=0;['phantomize','launch_into_air','webbing','throw_ender_pearl','climbing','water_breathing'].forEach(function(p){n+=B.getPowerBadges(R.parse('origins:'+p)).size();});return 'badges on the server '+n.toFixed(0);})()
+expect within 30 ^badges here [1-9]\d* .*text.* :: (function(){var B=Java.type('io.github.apace100.origins.badge.BadgeManager'),R=Java.type('net.minecraft.resources.ResourceLocation'),n=0,t='';['phantomize','launch_into_air','webbing','throw_ender_pearl','climbing','water_breathing'].forEach(function(p){var l=B.getPowerBadges(R.parse('origins:'+p));n+=l.size();for(var i=0;i<l.size();i++)t+=' '+l.get(i);});return 'badges here '+n.toFixed(0)+t;})()
+shot origins-choose
+# and once more
+connect
+wait 100
+expect ^in the world true$ :: 'in the world '+(mc.player!=null&&mc.level!=null&&mc.getConnection()!=null)
+logabsent SoftLinkException|Internal Exception|Network Protocol Error
