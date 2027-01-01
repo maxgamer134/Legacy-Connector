@@ -3,28 +3,112 @@ package org.kylebeep.legacyconnector.compat.forestry;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
+import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.Map;
 import legacyconnector.v1_7_10.cpw.mods.fml.common.registry.GameRegistry;
 import legacyconnector.v1_7_10.net.minecraft.block.Block;
 import legacyconnector.v1_7_10.net.minecraft.item.Item;
 import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.kylebeep.legacyconnector.GameForTests;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge;
+import org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge;
+import org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaEquivalents;
 
 /** A mod asks for Forestry 4's blocks by name; blocks the old game did not have stand in for Forestry CE's here. */
 class LegacyBlockNamesTest {
+    private static final Map<String, net.minecraft.world.level.block.Block> MODERN = Map.of("forestry:bottler", Blocks.LODESTONE, "forestry:carpenter",
+            Blocks.RESPAWN_ANCHOR, "forestry:centrifuge", Blocks.CRYING_OBSIDIAN, "forestry:tin_ore", Blocks.ANCIENT_DEBRIS, "forestry:apatite_ore",
+            Blocks.GILDED_BLACKSTONE, "minecraft:copper_ore", Blocks.COPPER_ORE, "forestry:forest_hive", Blocks.SHROOMLIGHT, "forestry:apiary", Blocks.BEEHIVE,
+            "forestry:apiarists_chest", Blocks.BARREL);
+
+    /** What the game's blocks read as before the names, and the tables that answer it. */
+    private static final Map<net.minecraft.world.level.block.Block, Block> BLOCKS_BEFORE = new IdentityHashMap<>();
+    private static final Map<net.minecraft.world.level.block.Block, Item> ITEMS_BEFORE = new IdentityHashMap<>();
+    private static final Map<Field, Object> TABLES_BEFORE = new HashMap<>();
+
     @BeforeAll
-    static void boot() {
+    static void boot() throws ReflectiveOperationException {
         GameForTests.boot();
-        Map<String, net.minecraft.world.level.block.Block> modern = Map.of("forestry:bottler", Blocks.LODESTONE, "forestry:carpenter", Blocks.RESPAWN_ANCHOR,
-                "forestry:centrifuge", Blocks.CRYING_OBSIDIAN, "forestry:tin_ore", Blocks.ANCIENT_DEBRIS, "forestry:apatite_ore", Blocks.GILDED_BLACKSTONE,
-                "minecraft:copper_ore", Blocks.COPPER_ORE, "forestry:forest_hive", Blocks.SHROOMLIGHT);
-        assertEquals(3, LegacyBlockNames.install(id -> modern.get(id.toString())));
+        for (var block : MODERN.values()) {
+            BLOCKS_BEFORE.put(block, BlockBridge.legacyBlock(block.defaultBlockState()));
+            ITEMS_BEFORE.put(block, ItemStack.mcc$wrap(new net.minecraft.world.item.ItemStack(block)).getItem());
+        }
+        for (Field f : VanillaEquivalents.class.getDeclaredFields()) {
+            if (f.getType() != Map.class || !Modifier.isVolatile(f.getModifiers())) continue;
+            f.setAccessible(true);
+            TABLES_BEFORE.put(f, f.get(null));
+        }
+        install();
+    }
+
+    private static void install() {
+        assertEquals(5, LegacyBlockNames.install(id -> MODERN.get(id.toString())));
+    }
+
+    /** The other tests of this run share the game with this one: its blocks are themselves again. */
+    @AfterAll
+    static void putBack() throws ReflectiveOperationException {
+        for (var table : TABLES_BEFORE.entrySet()) table.getKey().set(null, table.getValue());
+        for (String name : LegacyBlockNames.NAMES.keySet()) {
+            Object block = table(BlockBridge.class, "BY_NAME").remove("Forestry:" + name);
+            if (block == null) continue;
+            table(BlockBridge.class, "NAMES").remove(block);
+            Object item = table(ItemBridge.class, "BLOCK_ITEMS").remove(block);
+            table(ItemBridge.class, "ITEM_BLOCKS").remove(item);
+            table(ItemBridge.class, "BY_NAME").remove("Forestry:" + name);
+            table(ItemBridge.class, "NAMES").remove(item);
+        }
+        ItemBridge.standInAdded();
+    }
+
+    private static Map<?, ?> table(Class<?> bridge, String name) throws ReflectiveOperationException {
+        Field f = bridge.getDeclaredField(name);
+        f.setAccessible(true);
+        return (Map<?, ?>) f.get(null);
+    }
+
+    @Test
+    void theNamesLeaveNothingBehind() throws ReflectiveOperationException {
+        assertEquals(7, TABLES_BEFORE.size());
+        assertNotSame(BLOCKS_BEFORE.get(Blocks.LODESTONE), BlockBridge.legacyBlock(Blocks.LODESTONE.defaultBlockState()));
+        putBack();
+        try {
+            for (var block : MODERN.values()) {
+                assertSame(BLOCKS_BEFORE.get(block), BlockBridge.legacyBlock(block.defaultBlockState()), block::toString);
+                assertSame(ITEMS_BEFORE.get(block), ItemStack.mcc$wrap(new net.minecraft.world.item.ItemStack(block)).getItem(), block::toString);
+            }
+            for (String name : LegacyBlockNames.NAMES.keySet()) {
+                assertNull(GameRegistry.findBlock("Forestry", name), name);
+                assertNull(GameRegistry.findItem("Forestry", name), name);
+            }
+        } finally {
+            install();
+        }
+    }
+
+    /** Two names place the apiarist's chest, and a placed one is the chest block, as it was in the old world. */
+    @Test
+    void theChestReadsAsTheChest() {
+        Block chest = GameRegistry.findBlock("Forestry", "apicultureChest"), bees = GameRegistry.findBlock("Forestry", "apiculture");
+        assertSame(Blocks.BARREL, BlockBridge.toModern(chest, 0).getBlock());
+        assertSame(Blocks.BARREL, BlockBridge.toModern(bees, 1).getBlock());
+        var placed = Blocks.BARREL.defaultBlockState();
+        assertSame(chest, BlockBridge.legacyBlock(placed));
+        assertEquals(0, BlockBridge.legacyMeta(placed));
+        ItemStack stack = ItemStack.mcc$wrap(new net.minecraft.world.item.ItemStack(Blocks.BARREL));
+        assertSame(GameRegistry.findItem("Forestry", "apicultureChest"), stack.getItem());
+        assertEquals(0, stack.getItemDamage());
+        assertSame(bees, BlockBridge.legacyBlock(Blocks.BEEHIVE.defaultBlockState()));
     }
 
     @Test
