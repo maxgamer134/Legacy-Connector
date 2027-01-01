@@ -1,0 +1,56 @@
+# Botania's livingwood bow (1.12.2) shoots with code of its own that applies Power, Punch, Flame and Infinity by hand and knows no other enchantment.
+#   Piercing, as an example of today's: the arrow passes the first golem and hurts the one behind it. Without it on the bow the second stays whole.
+#   Power V with a tipped arrow counts once: (2 + 3) * 3 blocks a tick, and up to 9 for a critical hit, so three full shots take 45 to 76 of 100.
+#   Counted twice they take 75 and more.
+mods: 1.12.2 Botania r1.10-364.4
+mods: . curios-neoforge-9.5.1
+failures: all
+js var IDS = Java.type("net.minecraft.core.registries.BuiltInRegistries"), BOX = Java.type("net.minecraft.world.phys.AABB"), GOLEM = Java.type("net.minecraft.world.entity.animal.IronGolem"); function SRV(f) { var out = "not run"; server.executeBlocking(function () { try { out = f(server.getPlayerList().getPlayers().get(0)); } catch (e) { out = "error " + e; } }); return out; } function LOST(tag) { return SRV(function (p) { var l = p.serverLevel().getEntitiesOfClass(GOLEM.class, new BOX(-20, 140, -20, 20, 170, 40)), o = []; for (var i = 0; i < l.size(); i++) if (l.get(i).getTags().contains(tag)) o.push(Math.round(100 - l.get(i).getHealth())); return tag + " lost " + (o.length ? o.join(",") : "gone"); }); } "ready"
+cmd /time set noon
+cmd /gamerule doMobSpawning false
+cmd /gamemode survival @s
+cmd /clear @s
+cmd /fill -9 149 -6 9 149 24 minecraft:stone
+cmd /fill -9 150 -6 9 156 24 minecraft:air
+cmd /fill -9 150 20 9 156 20 minecraft:stone
+cmd /tp @s 0.5 150 0.5 0 0
+slot 0
+wait 20
+expect ^bow (?!minecraft)\S+ItemLivingwoodBow$ :: (function () { var i = IDS.ITEM.get(Java.type("net.minecraft.resources.ResourceLocation").parse("botania:livingwoodbow")), o = null; try { o = i.legacyItem(); } catch (e) { o = i.legacy(); } return "bow " + o.getClass().getName(); })()
+expect ^frozen false$ :: "frozen " + server.tickRateManager().isFrozen()
+# no enchantment: only the first golem
+cmd /summon minecraft:iron_golem 0.5 150 4.5 {NoAI:1b,PersistenceRequired:1b,Tags:["first"]}
+cmd /summon minecraft:iron_golem 0.5 150 8.5 {NoAI:1b,PersistenceRequired:1b,Tags:["behind"]}
+cmd /item replace entity @s hotbar.0 with botania:livingwoodbow
+cmd /give @s minecraft:arrow 16
+wait 20
+holduse 25
+wait 40
+expect ^first lost [1-9]\d*$ :: LOST("first")
+expect ^behind lost 0$ :: LOST("behind")
+# Piercing: both
+cmd /item replace entity @s hotbar.0 with botania:livingwoodbow[minecraft:enchantments={levels:{"minecraft:piercing":1}}]
+wait 20
+holduse 25
+wait 40
+expect ^behind lost [1-9]\d*$ :: LOST("behind")
+shot pierced
+# Power with a tipped arrow
+cmd /kill @e[type=minecraft:iron_golem]
+cmd /clear @s
+wait 30
+cmd /summon minecraft:iron_golem 0.5 150 4.5 {NoAI:1b,PersistenceRequired:1b,Tags:["power"]}
+cmd /item replace entity @s hotbar.0 with botania:livingwoodbow[minecraft:enchantments={levels:{"minecraft:power":5}}]
+cmd /item replace entity @s inventory.0 with minecraft:tipped_arrow[minecraft:potion_contents={potion:"minecraft:swiftness"}] 16
+wait 20
+holduse 25
+wait 40
+js LOST("power")
+expect ^tipped true$ :: SRV(function (p) { var l = p.serverLevel().getEntitiesOfClass(GOLEM.class, new BOX(-20, 140, -20, 20, 170, 40)); return "tipped " + l.get(0).hasEffect(Java.type("net.minecraft.world.effect.MobEffects").MOVEMENT_SPEED); })
+holduse 25
+wait 40
+js LOST("power")
+holduse 25
+wait 40
+expect ^power lost (4[5-9]|[56]\d|7[0-6])$ :: LOST("power")
+expect ^frozen false$ :: "frozen " + server.tickRateManager().isFrozen()
