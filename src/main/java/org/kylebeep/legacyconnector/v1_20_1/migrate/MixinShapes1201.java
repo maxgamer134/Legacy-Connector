@@ -33,14 +33,33 @@ public final class MixinShapes1201 {
         return !(shot instanceof AbstractArrow);
     }
 
-    /** The bow in {@code releaseUsing}: the item its user is still using. */
+    /** What {@code BowItem.releaseUsing} running on this thread was called with. A mod may call it for a shooter that uses no item. */
+    private record Release(net.minecraft.world.item.ItemStack bow, net.minecraft.world.entity.LivingEntity shooter, int timeLeft) {}
+
+    private static final ThreadLocal<Release> RELEASE = new ThreadLocal<>();
+
+    /** Runs {@code releaseUsing(bow, level, shooter, timeLeft)} with its arguments kept for the hooks of the shot. */
+    public static void releasing(net.minecraft.world.item.ItemStack bow, net.minecraft.world.entity.LivingEntity shooter, int timeLeft, Runnable release) {
+        Release outer = RELEASE.get();
+        RELEASE.set(new Release(bow, shooter, timeLeft));
+        try {
+            release.run();
+        } finally {
+            if (outer == null) RELEASE.remove();
+            else RELEASE.set(outer);
+        }
+    }
+
+    /** The bow {@code releaseUsing} was called with; for a mod's bow that shoots from a method of its own, the item its user is still using. */
     public static net.minecraft.world.item.ItemStack weapon(net.minecraft.world.entity.LivingEntity shooter) {
-        return shooter.getUseItem();
+        Release now = RELEASE.get();
+        return now != null && now.shooter() == shooter ? now.bow() : shooter.getUseItem();
     }
 
     /** The {@code timeLeft} it was called with. */
     public static int timeLeft(net.minecraft.world.entity.LivingEntity shooter) {
-        return shooter.getUseItemRemainingTicks();
+        Release now = RELEASE.get();
+        return now != null && now.shooter() == shooter ? now.timeLeft() : shooter.getUseItemRemainingTicks();
     }
 
     public static boolean onServer(net.minecraft.world.level.Level level) {

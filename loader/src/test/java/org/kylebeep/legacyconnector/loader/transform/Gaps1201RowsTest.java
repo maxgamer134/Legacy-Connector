@@ -192,6 +192,23 @@ class Gaps1201RowsTest implements Opcodes {
         assertEquals("superThrowableGravity", superThroughUnknown("getGravity", "()F").name);
     }
 
+    /** The game's plants have Forge's {@code IPlantable} only at run time: a mod's {@code super.getPlantType} found nothing and threw. */
+    @Test
+    void aPlantsSuperCallsAsPlantableAreAnswered() {
+        String at = "(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)";
+        String type = at + "Llegacyconnector/v1_20_1/net/minecraftforge/common/PlantType;", state = at + "Lnet/minecraft/world/level/block/state/BlockState;";
+        for (String plant : new String[] {"BushBlock", "CropBlock", "StemBlock", "FlowerBlock", "CactusBlock", "SugarCaneBlock"}) {
+            String owner = "net/minecraft/world/level/block/" + plant;
+            goesTo("PlantTypes1201", "superType", owner, INVOKESPECIAL, "getPlantType", type);
+            goesTo("PlantTypes1201", "type", owner, INVOKEVIRTUAL, "getPlantType", type);
+            goesTo("PlantTypes1201", "superPlant", owner, INVOKESPECIAL, "getPlant", state);
+            goesTo("PlantTypes1201", "plant", owner, INVOKEVIRTUAL, "getPlant", state);
+        }
+        for (String source : new String[] {"1.13.2", "1.14.4", "1.15.2", "1.16.5", "1.17.1", "1.18.2", "1.19.2"}) {
+            assertTrue(Mc1201Tables.forSource(source).calls.containsKey("net/minecraft/world/level/block/BushBlock.getPlantType" + type + "@special"), source);
+        }
+    }
+
     @Test
     void anItemsOldGettersAskTheItemAndSuperCallsDoNot() {
         String material = "()L" + MIGRATE + "LegacyArmorMaterial;", items = "net/minecraft/world/item/";

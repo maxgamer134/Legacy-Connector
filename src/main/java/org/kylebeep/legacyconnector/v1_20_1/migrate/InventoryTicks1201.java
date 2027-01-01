@@ -17,8 +17,8 @@ import org.slf4j.LoggerFactory;
  * 1.21.1 has no such method: a hosted item's override is found by its signature and called where the game ticks the stack
  * ({@code InventoryOwnTick1201Mixin}).
  * <p>
- * So is {@code IForgeItem.onArmorTick(stack, level, player)}, which Forge asked each tick for the four worn pieces: up to 1.19.2 from the player's
- * inventory, in 1.20.1 from the default of {@code onInventoryTick}.
+ * So is {@code IForgeItem.onArmorTick(stack, level, player)}, which {@code Inventory.tick} asked for the four worn pieces: up to 1.19.2 after all stacks
+ * had ticked ({@link #afterTick}), in 1.20.1 from the default of {@code onInventoryTick}, just before the piece's own tick.
  */
 public final class InventoryTicks1201 {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/Items");
@@ -40,23 +40,38 @@ public final class InventoryTicks1201 {
 
     private InventoryTicks1201() {}
 
-    public static void tick(Player player) {
-        if (player.level().isClientSide && !player.isLocalPlayer()) return; // a client ticks only its own player's inventory
-        Inventory inventory = player.getInventory();
-        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
-            ItemStack stack = inventory.getItem(slot);
+    /** The version a class's mod was written for when it is not 1.20.1, else the empty string. Replaced by tests, whose classes are no mod's. */
+    static java.util.function.Function<Class<?>, String> writtenFor = org.kylebeep.legacyconnector.util.LegacyCallers::sourceVersion;
+
+    /** Whether the class's mod had its armour tick after the whole inventory (to 1.19.2), not at the piece's own slot (1.20.1). */
+    private static final ClassValue<Boolean> AFTER_ALL = new ClassValue<>() {
+        @Override
+        protected Boolean computeValue(Class<?> type) {
+            String version = writtenFor.apply(type);
+            return !version.isEmpty() && !version.startsWith("1.20");
+        }
+    };
+
+    /** The end of {@code Inventory.tick}: the worn pieces of mods for 1.16.5 to 1.19.2, whose Forge asked them there. */
+    public static void afterTick(Inventory inventory) {
+        for (ItemStack stack : inventory.armor) {
             if (stack.isEmpty()) continue;
-            // an own onInventoryTick had its turn in the inventory's tick (ownTick) and asks the armour tick by its super call
-            if (OVERRIDE.get(stack.getItem().getClass()).isEmpty()) wornTick(stack.getItem(), stack, player.level(), player, slot);
+            Class<?> type = stack.getItem().getClass();
+            if (ARMOR.get(type).isPresent() && AFTER_ALL.get(type)) onArmorTick(stack.getItem(), stack, inventory.player.level(), inventory.player);
         }
     }
 
     /**
      * Whether the item's own {@code onInventoryTick} stood for the game's tick of the stack in {@code slot}; it reaches {@code inventoryTick} and
-     * {@code onArmorTick} only by calling super ({@link #superOnInventoryTick}).
+     * {@code onArmorTick} only by calling super ({@link #superOnInventoryTick}). Any other worn piece gets its armour tick here.
      */
     public static boolean ownTick(Inventory inventory, ItemStack stack, Level level, int slot) {
-        if (OVERRIDE.get(stack.getItem().getClass()).isEmpty()) return false;
+        Class<?> type = stack.getItem().getClass();
+        if (OVERRIDE.get(type).isEmpty()) {
+            // Forge 1.20.1's default: the armour tick of a worn piece, then the stack's own
+            if (ARMOR.get(type).isPresent() && !AFTER_ALL.get(type)) wornTick(stack.getItem(), stack, level, inventory.player, slot);
+            return false;
+        }
         onInventoryTick(stack.getItem(), stack, level, inventory.player, slot, inventory.selected);
         return true;
     }

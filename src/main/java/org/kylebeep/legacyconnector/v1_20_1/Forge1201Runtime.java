@@ -466,7 +466,6 @@ public final class Forge1201Runtime {
     }
 
     private static void onPlayerTickPost(PlayerTickEvent.Post e) {
-        org.kylebeep.legacyconnector.v1_20_1.migrate.InventoryTicks1201.tick(e.getEntity());
         NeoForge.EVENT_BUS.post(new TickEvent.PlayerTickEvent(TickEvent.Phase.END, e.getEntity()));
     }
 

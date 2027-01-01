@@ -19,6 +19,8 @@ import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /** A translated mod's thrown item starts without a stack and asks for its default item when it is needed, as up to 1.20.1 ({@link ThrownItems1201}). */
 @Mixin(ThrowableItemProjectile.class)
@@ -38,6 +40,15 @@ public abstract class ThrownItemLegacyDefault1201Mixin implements ThrownItems120
     @Override
     public Item legacyconnector$defaultItem() {
         return getDefaultItem();
+    }
+
+    /** A plain stack of the default item is not stored, so a default that changes with the entity's data still shows. (1.20.1 left another stack stored before in place.) */
+    @Inject(method = "setItem", at = @At("HEAD"), cancellable = true)
+    private void legacyconnector$defaultIsNotStored(ItemStack stack, CallbackInfo ci) {
+        if (ThrownItems1201.legacy(this) && ThrownItems1201.isDefault(stack, getDefaultItem())) {
+            ((ThrowableItemProjectile) (Object) this).getEntityData().set(DATA_ITEM_STACK, ItemStack.EMPTY);
+            ci.cancel();
+        }
     }
 
     /** An empty stack in the data; also for a saved entity without one. */

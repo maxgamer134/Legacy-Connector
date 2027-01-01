@@ -1058,11 +1058,4 @@ public final class MiddleCompat {
         return new net.minecraft.world.phys.AABB(Double.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY,
                 Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY);
     }
-
-    /** Forge's {@code BushBlock.getPlant(level, pos)}: the block's own state at the position, else its default one. */
-    public static net.minecraft.world.level.block.state.BlockState getPlant(net.minecraft.world.level.block.BushBlock plant, net.minecraft.world.level.BlockGetter level,
-            net.minecraft.core.BlockPos pos) {
-        net.minecraft.world.level.block.state.BlockState state = level.getBlockState(pos);
-        return state.is(plant) ? state : plant.defaultBlockState();
-    }
 }
