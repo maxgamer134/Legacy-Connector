@@ -105,6 +105,14 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
 
     /** The legacy tile entity, created on first use (its creation may need the world). */
     public TileEntity legacy() {
+        if (arrivesWith != null && arrivesWith.loaded) {
+            arrivesWith = null;
+            try {
+                if (legacy != null) legacy.validate();
+            } catch (RuntimeException | LinkageError e) {
+                LOG.warn("Legacy tile entity {} failed in validate: {}", legacy.getClass().getName(), e.toString());
+            }
+        }
         if (legacy == null && !failed && !creating && level != null) {
             create(WorldBridge1122.wrap(level));
             tellLoaded(legacy);
@@ -299,7 +307,24 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
         te.mcc$host = this;
         if (world != null) te.setWorld(world);
         te.setPos(new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(worldPosition.getX(), worldPosition.getY(), worldPosition.getZ()));
-        te.validate();
+        // asked for while its chunk was read: many such chunks only border on the world for now, and a machine that is told it is in the world sets to work
+        arrivesWith = org.kylebeep.legacyconnector.core.ArrivingChunks.readAt(level, worldPosition);
+        if (arrivesWith == null) te.validate();
+    }
+
+    /** The chunk whose arrival the tile entity waits for to be told that it is in the world. */
+    private net.minecraft.world.level.chunk.LevelChunk arrivesWith;
+
+    /** What a mod put in the place of this tile entity into the table of a chunk that is being read: 1.12 kept the object and told neither of the two. */
+    public void mcc$arriveWith(TileEntity te) {
+        if (te == legacy) return;
+        org.kylebeep.legacyconnector.v1_12_2.bridge.DataFix1122.forget(this);
+        legacy = te;
+        failed = false;
+        pending = null;
+        bind(te, WorldBridge1122.wrap(level));
+        arrivesWith = null;
+        adoptHybrid();
     }
 
     /** This block entity is in the world and was told so; from then on every tile entity it takes over is told too. */
@@ -365,7 +390,7 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
         joined = false;
         CLIENT_HOSTS.remove(level, this);
         if (hosted != null) hosted.removed();
-        if (legacy != null && !chunkUnloading) {
+        if (legacy != null && !chunkUnloading && arrivesWith == null) {
             try {
                 legacy.invalidate();
             } catch (RuntimeException | LinkageError e) {
