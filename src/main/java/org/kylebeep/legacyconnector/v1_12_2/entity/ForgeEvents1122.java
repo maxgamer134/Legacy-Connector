@@ -35,6 +35,11 @@ import org.slf4j.LoggerFactory;
  * fishing and critical hits. What 1.12 handlers decide (cancel, results, changed values) is carried back to the modern event.
  */
 public final class ForgeEvents1122 {
+    /** 1.12.2's end portal asked for dimension 1 on both sides ({@code BlockEndPortal}: {@code changeDimension(1)}), for everything; from the End that meant the way out. */
+    static int dimensionAsked(boolean endPortal, java.util.function.IntSupplier destination) {
+        return endPortal ? 1 : destination.getAsInt();
+    }
+
     /** Set while a legacy mod's {@code Entity.changeDimension} runs: the travel then posts the legacy EntityTravelToDimensionEvent, as Forge 1.12 did. */
     public static final ThreadLocal<Boolean> LEGACY_TRAVEL = new ThreadLocal<>();
 
@@ -539,10 +544,11 @@ public final class ForgeEvents1122 {
             // Forge 1.12 posted it only for Entity.changeDimension (portals and mods that call it); commands, other mods' teleporters and
             // PlayerList.transferPlayerToDimension moved entities without it. The modern event fires for every dimension change: a mod that
             // gates portals (cancelling here) would otherwise block /tp, /execute in and every other teleport too.
-            if (!Boolean.TRUE.equals(LEGACY_TRAVEL.get()) && e.getEntity().portalProcess == null) return;
+            boolean endPortal = org.kylebeep.legacyconnector.core.entity.EndPortalAsks.throughEndPortal(e.getEntity(), e);
+            if (!Boolean.TRUE.equals(LEGACY_TRAVEL.get()) && e.getEntity().portalProcess == null && !endPortal) return;
             var view = entity(e.getEntity());
             if (view == null) return;
-            int id = org.kylebeep.legacyconnector.v1_12_2.bridge.EventBridge1122.dimensionId(e.getDimension());
+            int id = dimensionAsked(endPortal, () -> org.kylebeep.legacyconnector.v1_12_2.bridge.EventBridge1122.dimensionId(e.getDimension()));
             if (post(new legacyconnector.v1_12_2.net.minecraftforge.event.entity.EntityTravelToDimensionEvent(view, id))) {
                 e.setCanceled(true);
                 org.kylebeep.legacyconnector.core.entity.EndPortalAsks.oldModRefused(e.getEntity());
