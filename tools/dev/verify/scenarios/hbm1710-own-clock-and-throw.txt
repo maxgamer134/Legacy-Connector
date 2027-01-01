@@ -1,0 +1,98 @@
+# NTM 1.7.10 (dimensions with their own clock, its dispenser behaviours, its teleporter) with two KubeJS blocks and items that share names: four repairs of the
+# 1.7.10 layer, in a new world and after the game was started again. A failed expect does not end the run.
+failures: all
+mods: 1.7.10 HBM-NTM-.1.0.27_X5853
+mods: . kubejs-neoforge-2101.7.2-build.381
+mods: . rhino-2101.2.8-build.91
+kubejs: hbm1710-twins
+world: minecraft:flat
+wait 40
+js T=Java.type; RL=T('net.minecraft.resources.ResourceLocation'); BR=T('net.minecraft.core.registries.BuiltInRegistries'); BP=T('net.minecraft.core.BlockPos'); Sup=T('java.util.function.Supplier'); S=function(f){return server.submit(new Sup({get:function(){try{return f();}catch(e){return 'error '+e;}}})).get();}; P='legacyconnector.v1_7_10.net.minecraft.'; LS=T(P+'item.ItemStack'); LI=T(P+'item.Item'); IB=T(P+'item.ItemBlock'); NBT=T(P+'nbt.NBTTagCompound'); W=T(P+'world.World'); MS=T('net.minecraft.world.item.ItemStack'); ItemBridge=T('org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge'); BlockBridge=T('org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge'); wrap=function(n){return LS['mcc$wrap'](new MS(BR.ITEM.get(RL.parse(n)))).getItem();}; blk=function(n){return BlockBridge.legacyBlock(BR.BLOCK.get(RL.parse(n)).defaultBlockState());}; mid=function(i){return String(BR.ITEM.getKey(LS['mcc$toModern'](new LS(i)).getItem()));}; ply=function(){return server.getPlayerList().getPlayers().get(0);}; duna=function(){var D=T('legacyconnector.v1_7_10.net.minecraftforge.common.DimensionManager'); var id=T('com.hbm.config.SpaceConfig').dunaDimension; D.initDimension(id); return D.getWorld(id);}; prov=function(){return W['mcc$get$provider'](duna());}; clocks=function(){return S(function(){var w=duna(); return 'hbm '+Math.round(prov().getWorldTime())+' level '+Math.round(w['mcc$level']().getDayTime())+' over '+Math.round(server.overworld().getDayTime());});}; cli=function(){return 'client '+Math.round(mc.level.getDayTime())+' in '+mc.level.dimension().location();}; bonus=function(m){var it=m.getAttribute(T('net.minecraft.world.entity.ai.attributes.Attributes').FOLLOW_RANGE).getModifiers().iterator(); while(it.hasNext()){if(String(it.next().id())=='minecraft:random_spawn_bonus')return true;} return false;}; tagged=function(tag){var it=server.overworld().getAllEntities().iterator(); while(it.hasNext()){var e=it.next(); if(e.getTags().contains(tag))return e;} return null;}; zombie=function(tag,x){var w=W['mcc$wrap'](server.overworld()); var z=new (T(P+'entity.monster.EntityZombie'))(w); z.setPosition(x,149,8.5); z.onSpawnWithEgg(null); var m=z['mcc$entity']; m.setNoAi(true); m.setInvulnerable(true); m.setPersistenceRequired(); m.addTag(tag); w.spawnEntityInWorld(z); return 'made '+tag;}; throwRun=function(){var L=server.overworld(); var B=T('net.minecraft.world.level.block.Blocks'); var p=new BP(4,150,4); L.setBlockAndUpdate(p,B.AIR.defaultBlockState()); L.setBlockAndUpdate(p,B.DISPENSER.defaultBlockState().setValue(T('net.minecraft.world.level.block.DispenserBlock').FACING,T('net.minecraft.core.Direction').NORTH)); var be=L.getBlockEntity(p); var cart=LS['mcc$toModern'](new LS(T('com.hbm.items.ModItems').cart)); var A=T('net.minecraft.world.phys.AABB'), IE=T('net.minecraft.world.entity.item.ItemEntity').class; var box=new A(2,148,0,7,153,6); var old=L.getEntitiesOfClass(IE,box); for(var k=0;k<old.size();k++)old.get(k).discard(); var n=0, out=0, y=null, same=true; for(var i=0;i<300;i++){be.setItem(0,cart.copy()); L.getBlockState(p).tick(L,p,L.random); var es=L.getEntitiesOfClass(IE,box); if(es.size()!=1)return 'dispensed '+es.size()+' at throw '+i; var e=es.get(0), v=e.getDeltaMovement(); if(!e.getItem().is(cart.getItem()))same=false; if(y===null)y=e.getY(); else if(Math.abs(y-e.getY())>0.0001)same=false; if(Math.abs(v.x)>0.10337||Math.abs(v.y-0.2)>0.10337||v.z>-0.2+0.10337||v.z<-0.3-0.10337)out++; n++; e.discard();} return 'thrown '+n+' same '+same+' y '+y+' outside '+out;}; 'ready'
+expect ^loaded true true true$ :: 'loaded '+(T('com.hbm.items.ModItems').cart!=null)+' '+BR.ITEM.containsKey(RL.parse('lc:twin'))+' '+BR.BLOCK.containsKey(RL.parse('lc:other'))
+expect ^frozen false$ :: 'frozen '+server.tickRateManager().isFrozen()
+cmd /gamemode creative
+cmd /difficulty normal
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /forceload add 0 0 16 16
+cmd /fill 0 148 0 15 148 15 minecraft:stone
+cmd /fill 0 149 0 15 154 15 minecraft:air
+cmd /tp @s 0.5 150 0.5
+wait 40
+# repair 328a8fee8b: an item that has the name of a block without an item is that item, not a block item made for the block (called by the scene, not by a mod)
+expect ^no item of its own true true$ :: 'no item of its own '+(String(BR.ITEM.getKey(BR.BLOCK.get(RL.parse('lc:twin')).asItem()))=='minecraft:air')+' '+(String(BR.ITEM.getKey(BR.BLOCK.get(RL.parse('lc:other')).asItem()))=='minecraft:air')
+js R=S(function(){var b=ItemBridge.fromBlock(blk('lc:twin')); var f=ItemBridge.class.getDeclaredField('BY_NAME'); f.setAccessible(true); var held=T('java.util.Map').class.getMethod('get',T('java.lang.Object').class).invoke(f.get(null),'lc:twin'); return 'the block item holds the name '+(held===b);})
+expect ^the block item holds the name true$ :: R
+js R=S(function(){var i=wrap('lc:twin'); return 'block item '+(i instanceof IB)+' is '+mid(i);})
+expect ^block item false is lc:twin$ :: R
+js R=S(function(){var i=wrap('lc:twin'), b=ItemBridge.fromBlock(blk('lc:twin')), n=LI.getIdFromItem(i); return 'by name '+(ItemBridge.byName('lc:twin')===i)+' apart '+(i!==b&&n!=LI.getIdFromItem(b))+' by number '+(LI.getItemById(n)===i);})
+expect ^by name true apart true by number true$ :: R
+# repair 87cb7acfa3: an item of a block's name that places another block is not that block's item (called by the scene, not by a mod)
+js R=S(function(){var o=wrap('lc:other'), ob=ItemBridge.fromBlock(blk('lc:other')); return 'apart '+(ob!==o)+' own '+(ob.mcc$block()===blk('lc:other'))+' places '+(o.mcc$block()===blk('lc:other_placed'));})
+expect ^apart true own true places true$ :: R
+js R=S(function(){var d=ply().getPersistentData(); d.put('lc_twin',new LS(wrap('lc:twin'),3).writeToNBT(new NBT())['mcc$modern']()); d.put('lc_other',new LS(wrap('lc:other'),2).writeToNBT(new NBT())['mcc$modern']()); return 'saved';})
+expect ^saved$ :: R
+# repair 45c54cec42: what a mod's dispenser behaviour leaves to the game (NTM's minecart with no rail in front) is thrown from today's height, with today's bounded spread
+expect ^behaviour true$ :: S(function(){return 'behaviour '+(String(T(P+'block.BlockDispenser').dispenseBehaviorRegistry.getObject(T('com.hbm.items.ModItems').cart).getClass().getName()).indexOf('ItemModMinecart')>=0);})
+js R=S(throwRun)
+expect ^thrown 300 same true y 150\.34375 outside 0$ :: R
+# repair 73248dd191: a zombie of the game made and set up by old code has the game's spawn setup (called by the scene, not by a mod)
+js R=S(function(){return zombie('lcz',8.5);})
+expect ^made lcz$ :: R
+wait 10
+expect ^zombie true$ :: S(function(){var m=tagged('lcz'); return 'zombie '+(m!=null&&bonus(m));})
+shot hbm-zombie
+# repair 094f8eb72b: NTM's Duna keeps its own clock: it is what the level says, what the players there are sent, and what a command sets
+js R=S(function(){duna(); return 'loaded';})
+wait 40
+js R=S(function(){prov().setWorldTime(13000); return 'set';})
+wait 10
+expect ^hbm 13000 level 13000 over 6000$ :: clocks()
+js S(function(){ply().teleportTo(duna()['mcc$level'](),0.5,150,0.5,0,0); ply().getAbilities().flying=true; ply().onUpdateAbilities(); return 'there';})
+wait 80
+expect ^client 13000 in (?!minecraft:overworld).*$ :: cli()
+expect ^client provider 13000$ :: 'client provider '+Math.round(W['mcc$get$provider'](W['mcc$wrap'](mc.level)).getWorldTime())
+shot hbm-duna-13000
+cmd /gamerule doDaylightCycle true
+wait 100
+cmd /gamerule doDaylightCycle false
+wait 30
+expect ^counted true sent true$ :: (function(){var h=Number(S(function(){return ''+Math.round(prov().getWorldTime());})); var l=Number(S(function(){return ''+Math.round(duna()['mcc$level']().getDayTime());})); return 'counted '+(h>13050)+' sent '+(l==h&&Math.abs(mc.level.getDayTime()-h)<=1);})()
+cmd /time set 3000
+wait 40
+expect ^hbm 3000 level 3000 over 3000$ :: clocks()
+expect ^client 3000 in .*$ :: cli()
+js R=S(function(){prov().setWorldTime(15000); return 'set';})
+wait 40
+expect ^hbm 15000 level 15000 over 3000$ :: clocks()
+expect ^client 15000 in (?!minecraft:overworld).*$ :: cli()
+restart
+wait 60
+js T=Java.type; RL=T('net.minecraft.resources.ResourceLocation'); BR=T('net.minecraft.core.registries.BuiltInRegistries'); BP=T('net.minecraft.core.BlockPos'); Sup=T('java.util.function.Supplier'); S=function(f){return server.submit(new Sup({get:function(){try{return f();}catch(e){return 'error '+e;}}})).get();}; P='legacyconnector.v1_7_10.net.minecraft.'; LS=T(P+'item.ItemStack'); LI=T(P+'item.Item'); IB=T(P+'item.ItemBlock'); NBT=T(P+'nbt.NBTTagCompound'); W=T(P+'world.World'); MS=T('net.minecraft.world.item.ItemStack'); ItemBridge=T('org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge'); BlockBridge=T('org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge'); wrap=function(n){return LS['mcc$wrap'](new MS(BR.ITEM.get(RL.parse(n)))).getItem();}; blk=function(n){return BlockBridge.legacyBlock(BR.BLOCK.get(RL.parse(n)).defaultBlockState());}; mid=function(i){return String(BR.ITEM.getKey(LS['mcc$toModern'](new LS(i)).getItem()));}; ply=function(){return server.getPlayerList().getPlayers().get(0);}; duna=function(){var D=T('legacyconnector.v1_7_10.net.minecraftforge.common.DimensionManager'); var id=T('com.hbm.config.SpaceConfig').dunaDimension; D.initDimension(id); return D.getWorld(id);}; prov=function(){return W['mcc$get$provider'](duna());}; clocks=function(){return S(function(){var w=duna(); return 'hbm '+Math.round(prov().getWorldTime())+' level '+Math.round(w['mcc$level']().getDayTime())+' over '+Math.round(server.overworld().getDayTime());});}; cli=function(){return 'client '+Math.round(mc.level.getDayTime())+' in '+mc.level.dimension().location();}; bonus=function(m){var it=m.getAttribute(T('net.minecraft.world.entity.ai.attributes.Attributes').FOLLOW_RANGE).getModifiers().iterator(); while(it.hasNext()){if(String(it.next().id())=='minecraft:random_spawn_bonus')return true;} return false;}; tagged=function(tag){var it=server.overworld().getAllEntities().iterator(); while(it.hasNext()){var e=it.next(); if(e.getTags().contains(tag))return e;} return null;}; zombie=function(tag,x){var w=W['mcc$wrap'](server.overworld()); var z=new (T(P+'entity.monster.EntityZombie'))(w); z.setPosition(x,149,8.5); z.onSpawnWithEgg(null); var m=z['mcc$entity']; m.setNoAi(true); m.setInvulnerable(true); m.setPersistenceRequired(); m.addTag(tag); w.spawnEntityInWorld(z); return 'made '+tag;}; throwRun=function(){var L=server.overworld(); var B=T('net.minecraft.world.level.block.Blocks'); var p=new BP(4,150,4); L.setBlockAndUpdate(p,B.AIR.defaultBlockState()); L.setBlockAndUpdate(p,B.DISPENSER.defaultBlockState().setValue(T('net.minecraft.world.level.block.DispenserBlock').FACING,T('net.minecraft.core.Direction').NORTH)); var be=L.getBlockEntity(p); var cart=LS['mcc$toModern'](new LS(T('com.hbm.items.ModItems').cart)); var A=T('net.minecraft.world.phys.AABB'), IE=T('net.minecraft.world.entity.item.ItemEntity').class; var box=new A(2,148,0,7,153,6); var old=L.getEntitiesOfClass(IE,box); for(var k=0;k<old.size();k++)old.get(k).discard(); var n=0, out=0, y=null, same=true; for(var i=0;i<300;i++){be.setItem(0,cart.copy()); L.getBlockState(p).tick(L,p,L.random); var es=L.getEntitiesOfClass(IE,box); if(es.size()!=1)return 'dispensed '+es.size()+' at throw '+i; var e=es.get(0), v=e.getDeltaMovement(); if(!e.getItem().is(cart.getItem()))same=false; if(y===null)y=e.getY(); else if(Math.abs(y-e.getY())>0.0001)same=false; if(Math.abs(v.x)>0.10337||Math.abs(v.y-0.2)>0.10337||v.z>-0.2+0.10337||v.z<-0.3-0.10337)out++; n++; e.discard();} return 'thrown '+n+' same '+same+' y '+y+' outside '+out;}; 'ready'
+expect ^frozen false$ :: 'frozen '+server.tickRateManager().isFrozen()
+# repair 094f8eb72b after the restart
+expect within 30 ^hbm 15000 level 15000 over 3000$ :: clocks()
+expect within 30 ^client 15000 in (?!minecraft:overworld).*$ :: cli()
+shot hbm-duna-restart
+# repair 328a8fee8b after the restart: the block is asked for first again, then the saved stack is read
+js R=S(function(){ItemBridge.fromBlock(blk('lc:twin')); var s=LS.loadItemStackFromNBT(new NBT(ply().getPersistentData().getCompound('lc_twin'))); return 'read '+(s.getItem() instanceof IB)+' '+mid(s.getItem())+' '+s['mcc$count']();})
+expect ^read false lc:twin 3$ :: R
+# repair 87cb7acfa3 after the restart: the item is asked for first again
+js R=S(function(){var o=wrap('lc:other'), ob=ItemBridge.fromBlock(blk('lc:other')); var s=LS.loadItemStackFromNBT(new NBT(ply().getPersistentData().getCompound('lc_other'))); return 'apart '+(ob!==o)+' read '+(s.getItem()===o)+' '+mid(s.getItem())+' '+s['mcc$count']();})
+expect ^apart true read true lc:other 2$ :: R
+# repair 45c54cec42 after the restart
+js R=S(throwRun)
+expect ^thrown 300 same true y 150\.34375 outside 0$ :: R
+# repair 73248dd191 after the restart: the saved zombie, and one more
+expect within 30 ^zombie true$ :: S(function(){var m=tagged('lcz'); return 'zombie '+(m!=null&&bonus(m));})
+js R=S(function(){return zombie('lcz2',10.5);})
+wait 10
+expect ^zombie true$ :: S(function(){var m=tagged('lcz2'); return 'zombie '+(m!=null&&bonus(m));})
+# repair 73248dd191, by the mod's own code: NTM's teleporter makes a slime where bread arrives and sets it up (the scene hands it the bread). Last: nothing follows it
+js R=S(function(){var w=W['mcc$wrap'](server.overworld()); w.setBlock(12,149,12,T('com.hbm.blocks.ModBlocks').machine_teleporter); var t=w.getTileEntity(12,149,12); t.power=1000000; t.targetX=2; t.targetY=150; t.targetZ=12; t.targetDim=0; var item=new (T(P+'entity.item.EntityItem'))(w,12.5,150.5,12.5,new LS(T(P+'init.Items').bread)); w.spawnEntityInWorld(item); t.teleport(item); return 'teleported';})
+expect ^teleported$ :: R
+wait 10
+expect ^slimes [1-9]\d* set up true$ :: S(function(){var A=T('net.minecraft.world.phys.AABB'); var l=server.overworld().getEntitiesOfClass(T('net.minecraft.world.entity.monster.Slime').class,new A(0,148,8,6,156,16)); var all=l.size()>0; for(var i=0;i<l.size();i++)if(!bonus(l.get(i)))all=false; return 'slimes '+l.size()+' set up '+all;})
+logabsent NoSuchMethodError
+logabsent Exception ticking

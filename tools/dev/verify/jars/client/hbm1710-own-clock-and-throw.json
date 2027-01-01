@@ -1,0 +1,7 @@
+{"suite": "hbm1710-own-clock-and-throw",
+ "jars": [
+  {"line": ["1.7.10", "HBM-NTM-.1.0.27_X5853"], "file": "HBM-NTM-.1.0.27_X5853_H261.jar", "project": "LKOB3KzA", "version": "vy3YIHy2", "size": 105062095, "sha1": "0f9c376ae706777aa339f58aeab5cda94a90c109", "sha512": "6528f450b430aa08f9f1a489d1943a189fb97924e9592739ac9f7e9a2e915773663ea47efa1419134418bce48dad74bafdeb07e5e63e782288f8f787f2036438", "url": "https://cdn.modrinth.com/data/LKOB3KzA/versions/vy3YIHy2/HBM-NTM-.1.0.27_X5853_H261.jar"},
+  {"line": [".", "kubejs-neoforge-2101.7.2-build.381"], "file": "kubejs-neoforge-2101.7.2-build.381.jar", "project": "umyGl7zF", "version": "GDXCpKlp", "size": 2295092, "sha1": "b282ba250cdd247f319c016df02ff9e600caadb1", "sha512": "f8286f9f371d0c1fb2b37e56b1dbb359dcfc5a9064a7384cbf6722450f5b5a77f05f55688d7a338b500a6f49590d51e3d3541664dfc0296e50fe573a34e5a529", "url": "https://cdn.modrinth.com/data/umyGl7zF/versions/GDXCpKlp/kubejs-neoforge-2101.7.2-build.381.jar"},
+  {"line": [".", "rhino-2101.2.8-build.91"], "file": "rhino-2101.2.8-build.91.jar", "project": "sk9knFPE", "version": "SqkDvOLG", "size": 980936, "sha1": "56eab1d464ed0811c64040c64bd047df5cbc3aad", "sha512": "e3d92f663bc07872a83b0a6474b30a75230e9f92a2844fd98da1842ec9a79712bcb7d8e76574cc11ae3aeceb47f2933c60ddd6cf41f3ad7027bd573623730945", "url": "https://cdn.modrinth.com/data/sk9knFPE/versions/SqkDvOLG/rhino-2101.2.8-build.91.jar"}
+ ],
+ "missing": []}

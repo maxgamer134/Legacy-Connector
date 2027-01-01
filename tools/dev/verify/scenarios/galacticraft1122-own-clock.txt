@@ -1,0 +1,38 @@
+# Galacticraft 1.12.2's Moon keeps its time as an offset of its own (WorldProviderSpace): the level says it, the players there are sent it, /time reaches it.
+failures: all
+mods: 1.12.2 Galacticraft-1.12.2-4.0
+world: minecraft:flat
+wait 40
+js T=Java.type; Sup=T('java.util.function.Supplier'); S=function(f){return server.submit(new Sup({get:function(){try{return f();}catch(e){return 'error '+e;}}})).get();}; W=T('legacyconnector.v1_12_2.net.minecraft.world.World'); WB=T('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122'); BR=T('net.minecraft.core.registries.BuiltInRegistries'); moon=function(){var GR=T('micdoodle8.mods.galacticraft.api.galaxies.GalaxyRegistry'); var id=null; var it=GR.getRegisteredMoons().values().iterator(); while(it.hasNext()){var b=it.next(); if(String(b.getName()).toLowerCase()=='moon')id=b.getDimensionID();} T('legacyconnector.v1_12_2.net.minecraftforge.common.DimensionManager').initDimension(id); var ls=server.getAllLevels().iterator(); while(ls.hasNext()){var l=ls.next(); var p=W['mcc$get$provider'](WB.wrap(l)); if(p!=null&&String(p.getClass().getName()).indexOf('WorldProviderMoon')>=0)return l;} throw 'no moon level';}; prov=function(){return W['mcc$get$provider'](WB.wrap(moon()));}; clocks=function(){return S(function(){return 'moon '+Math.round(prov().getWorldTime())+' level '+Math.round(moon().getDayTime())+' over '+Math.round(server.overworld().getDayTime());});}; cli=function(){return 'client '+Math.round(mc.level.getDayTime())+' in '+mc.level.dimension().location();}; ply=function(){return server.getPlayerList().getPlayers().get(0);}; 'ready'
+expect ^loaded true$ :: 'loaded '+BR.ITEM.containsKey(T('net.minecraft.resources.ResourceLocation').parse('galacticraftcore:sensor_glasses'))
+expect ^frozen false$ :: 'frozen '+server.tickRateManager().isFrozen()
+cmd /gamemode creative
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+# repair 094f8eb72b: on the Moon it is the Moon's time, not the overworld's
+js R=S(function(){moon(); return 'loaded';})
+wait 40
+js R=S(function(){prov().setWorldTime(13000); return 'set';})
+wait 20
+expect ^moon 13000 level 13000 over 6000$ :: clocks()
+js S(function(){ply().teleportTo(moon(),0.5,150,0.5,0,0); ply().getAbilities().flying=true; ply().onUpdateAbilities(); return 'there';})
+wait 80
+expect ^client 13000 in (?!minecraft:overworld).*$ :: cli()
+shot gc-moon-13000
+cmd /time set 3000
+wait 40
+expect ^moon 3000 level 3000 over 3000$ :: clocks()
+expect ^client 3000 in (?!minecraft:overworld).*$ :: cli()
+js R=S(function(){prov().setWorldTime(15000); return 'set';})
+wait 40
+js log.info('before restart '+clocks())
+restart
+wait 60
+js T=Java.type; Sup=T('java.util.function.Supplier'); S=function(f){return server.submit(new Sup({get:function(){try{return f();}catch(e){return 'error '+e;}}})).get();}; W=T('legacyconnector.v1_12_2.net.minecraft.world.World'); WB=T('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122'); BR=T('net.minecraft.core.registries.BuiltInRegistries'); moon=function(){var GR=T('micdoodle8.mods.galacticraft.api.galaxies.GalaxyRegistry'); var id=null; var it=GR.getRegisteredMoons().values().iterator(); while(it.hasNext()){var b=it.next(); if(String(b.getName()).toLowerCase()=='moon')id=b.getDimensionID();} T('legacyconnector.v1_12_2.net.minecraftforge.common.DimensionManager').initDimension(id); var ls=server.getAllLevels().iterator(); while(ls.hasNext()){var l=ls.next(); var p=W['mcc$get$provider'](WB.wrap(l)); if(p!=null&&String(p.getClass().getName()).indexOf('WorldProviderMoon')>=0)return l;} throw 'no moon level';}; prov=function(){return W['mcc$get$provider'](WB.wrap(moon()));}; clocks=function(){return S(function(){return 'moon '+Math.round(prov().getWorldTime())+' level '+Math.round(moon().getDayTime())+' over '+Math.round(server.overworld().getDayTime());});}; cli=function(){return 'client '+Math.round(mc.level.getDayTime())+' in '+mc.level.dimension().location();}; ply=function(){return server.getPlayerList().getPlayers().get(0);}; 'ready'
+js log.info('after restart, as saved '+clocks())
+# repair 094f8eb72b after the restart: set again (whether the mod's offset is saved is only logged above)
+js R=S(function(){prov().setWorldTime(15000); return 'set';})
+wait 40
+expect ^moon 15000 level 15000 over 3000$ :: clocks()
+expect ^client 15000 in (?!minecraft:overworld).*$ :: cli()
+shot gc-moon-restart

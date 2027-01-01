@@ -1,0 +1,141 @@
+# Five repairs of 1.12.2, looked at in one world, then after a restart. Grimoire of Gaia gives the walking mob; every other
+# repaired call is made by the scene, not by a mod. A failed expect does not end the run, so each repair is judged by itself.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh grimoireofgaia1122-accepted-repairs
+mods: 1.12.2 GrimoireOfGaia3-1.12.2-1.7.2
+world: minecraft:flat
+failures: all
+wait 40
+expect ^LOADED true$ :: 'LOADED '+Java.type('net.neoforged.fml.ModList').get().isLoaded('grimoireofgaia')
+expect ^frozen false$ :: 'frozen '+server.tickRateManager().isFrozen()
+cmd /gamemode creative @s
+cmd /difficulty normal
+cmd /gamerule doMobSpawning false
+cmd /gamerule randomTickSpeed 0
+cmd /gamerule doFireTick false
+cmd /time set 6000
+cmd /forceload add -32 -32 96 64
+cmd /fill -14 148 -14 44 148 14 minecraft:stone
+cmd /tp @s 0.5 149 -0.5 0 20
+wait 40
+
+# repair d28b266ce7: a mod's own 1.12.2 inventory without a player takes, sorts and picks stacks (called by the scene, not by a mod)
+expect ^INV 40 3 true 64/64/62 8 0 true 1 20 0 true true$ :: (function(){var W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122');function T(n){return Java.type('java.lang.Class').forName(n,true,W.class.getClassLoader()).static;}var M='legacyconnector.v1_12_2.net.minecraft.';try{var IP=T(M+'entity.player.InventoryPlayer'),IS=T(M+'item.ItemStack'),I=T(M+'init.Items');var a=new IP(null);IP.mcc$set$currentItem(a,3);a.setInventorySlotContents(1,new IS(I.STICK,60));a.setInventorySlotContents(40,new IS(I.STICK,60));var r=[a.storeItemStack(new IS(I.STICK,1))];a.setInventorySlotContents(3,new IS(I.STICK,60));r.push(a.storeItemStack(new IS(I.STICK,1)));var more=new IS(I.STICK,10);a.addItemStackToInventory(more);r.push(more.isEmpty());r.push(a.getStackInSlot(3).getCount()+'/'+a.getStackInSlot(40).getCount()+'/'+a.getStackInSlot(1).getCount());var b=new IP(null);b.changeCurrentItem(1);r.push(IP.mcc$get$currentItem(b));b.changeCurrentItem(-5);r.push(IP.mcc$get$currentItem(b));var held=new IS(I.APPLE,1);b.setItemStack(held);r.push(b.getItemStack()===held);var n=b.getTimesChanged();b.markDirty();r.push(b.getTimesChanged()-n);var c=new IP(null),apple=new IS(I.APPLE,1);c.setInventorySlotContents(20,apple);r.push(c.getSlotFor(new IS(I.APPLE,1)));c.setPickedItemStack(new IS(I.APPLE,1));r.push(IP.mcc$get$currentItem(c));r.push(c.getStackInSlot(0)===apple);r.push(c.getStackInSlot(20).isEmpty());return 'INV '+r.join(' ');}catch(x){return 'error: '+x;}})()
+
+# repair 0d9e62cc1d: what is typed into the sign editor by GuiEditSign.keyTyped and its Done button is on the sign (called by the scene, not by a mod)
+cmd /setblock 0 149 1 minecraft:oak_sign[rotation=8]
+wait 10
+js (function(){var W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122');function T(n){return Java.type('java.lang.Class').forName(n,true,W.class.getClassLoader()).static;}var M='legacyconnector.v1_12_2.net.minecraft.';var out='none';server.executeBlocking(function(){try{var L=server.overworld(),BP=Java.type('net.minecraft.core.BlockPos'),K=Java.type('net.minecraft.core.registries.BuiltInRegistries');var p=server.getPlayerList().getPlayers().get(0),s=L.getBlockEntity(new BP(0,149,1));s.setAllowedPlayerEditor(p.getUUID());p.openTextEdit(s,true);out='opening';}catch(x){out='error: '+x;}});return out;})()
+wait 20
+expect ^VIEW .*EditSignView$ :: (function(){var W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122');function T(n){return Java.type('java.lang.Class').forName(n,true,W.class.getClassLoader()).static;}var M='legacyconnector.v1_12_2.net.minecraft.';var MC=T(M+'client.Minecraft'),w=MC.mcc$get$currentScreen(MC.getMinecraft());return 'VIEW '+(w==null?'none':w.getClass().getName());})()
+js (function(){var W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122');function T(n){return Java.type('java.lang.Class').forName(n,true,W.class.getClassLoader()).static;}var M='legacyconnector.v1_12_2.net.minecraft.';var MC=T(M+'client.Minecraft'),w=MC.mcc$get$currentScreen(MC.getMinecraft());w.keyTyped('a',30);w.keyTyped('b',48);w.keyTyped('z',44);w.keyTyped('\b',14);w.keyTyped('\r',28);w.keyTyped('c',46);w.keyTyped('d',32);return 'typed';})()
+wait 10
+shot gaia-repairs-sign-editor
+js (function(){var W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122');function T(n){return Java.type('java.lang.Class').forName(n,true,W.class.getClassLoader()).static;}var M='legacyconnector.v1_12_2.net.minecraft.';var MC=T(M+'client.Minecraft'),w=MC.mcc$get$currentScreen(MC.getMinecraft());w.actionPerformed(new (T(M+'client.gui.GuiButton'))(0,0,0,'Done'));return 'done';})()
+wait 20
+expect ^SCREEN none$ :: 'SCREEN '+(mc.screen==null?'none':mc.screen.getClass().getSimpleName())
+expect ^SIGN ab/cd//$ :: (function(){var W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122');function T(n){return Java.type('java.lang.Class').forName(n,true,W.class.getClassLoader()).static;}var M='legacyconnector.v1_12_2.net.minecraft.';var out='none';server.executeBlocking(function(){try{var L=server.overworld(),BP=Java.type('net.minecraft.core.BlockPos'),K=Java.type('net.minecraft.core.registries.BuiltInRegistries');var t=L.getBlockEntity(new BP(0,149,1)).getFrontText(),a=[],i;for(i=0;i<4;i++)a.push(t.getMessage(i,false).getString());out='SIGN '+a.join('/');}catch(x){out='error: '+x;}});return out;})()
+js mc.setScreen(null); 'closed'
+wait 10
+shot gaia-repairs-sign
+
+# repair 9dc8f5b832: a mod's mob goes over free ground in straight steps, with no corner cut
+cmd /summon grimoireofgaia:orc 32.5 149 0.5 {NoAI:1b,PersistenceRequired:1b,Invulnerable:1b,Tags:["lcorc"]}
+cmd /summon minecraft:zombie 32.5 149 11.5 {NoAI:1b,PersistenceRequired:1b,Invulnerable:1b,Silent:1b,Tags:["lczombie"]}
+wait 40
+expect ^NAV grimoireofgaia:orc .*HostNavigations1122 :: (function(){var W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122');function T(n){return Java.type('java.lang.Class').forName(n,true,W.class.getClassLoader()).static;}var M='legacyconnector.v1_12_2.net.minecraft.';var out='none';server.executeBlocking(function(){try{var L=server.overworld(),BP=Java.type('net.minecraft.core.BlockPos'),K=Java.type('net.minecraft.core.registries.BuiltInRegistries');var e=null;L.getAllEntities().forEach(function(o){if(o.getTags().contains('lcorc'))e=o;});out='NAV '+K.ENTITY_TYPE.getKey(e.getType())+' '+e.getNavigation().getClass().getName();}catch(x){out='error: '+x;}});return out;})()
+# today's search cuts corners on this very floor
+expect ^ZOMBIE reached 6 cornercuts [1-9][0-9]*$ :: (function(){var W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122');function T(n){return Java.type('java.lang.Class').forName(n,true,W.class.getClassLoader()).static;}var M='legacyconnector.v1_12_2.net.minecraft.';var out='none';server.executeBlocking(function(){try{var L=server.overworld(),BP=Java.type('net.minecraft.core.BlockPos'),K=Java.type('net.minecraft.core.registries.BuiltInRegistries');var e=null;L.getAllEntities().forEach(function(o){if(o.getTags().contains('lczombie'))e=o;});var d=[[1,1],[-1,-1],[6,5],[-7,4],[5,-6],[-5,-5]],ok=0,diag=0,i,j;e.moveTo(32.5,149,0.5);for(i=0;i<d.length;i++){e.setOnGround(true);var to=new BP(32+d[i][0],149,d[i][1]),p=e.getNavigation().createPath(to,0);if(p==null)continue;var end=p.getNode(p.getNodeCount()-1);if(end.x==to.getX()&&end.z==to.getZ())ok++;for(j=1;j<p.getNodeCount();j++){var a=p.getNode(j-1),b=p.getNode(j);if(a.x!=b.x&&a.z!=b.z)diag++;}}out='ZOMBIE reached '+ok+' cornercuts '+diag;}catch(x){out='error: '+x;}});return out;})()
+expect ^ORC reached 6 cornercuts 0$ :: (function(){var W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122');function T(n){return Java.type('java.lang.Class').forName(n,true,W.class.getClassLoader()).static;}var M='legacyconnector.v1_12_2.net.minecraft.';var out='none';server.executeBlocking(function(){try{var L=server.overworld(),BP=Java.type('net.minecraft.core.BlockPos'),K=Java.type('net.minecraft.core.registries.BuiltInRegistries');var e=null;L.getAllEntities().forEach(function(o){if(o.getTags().contains('lcorc'))e=o;});var d=[[1,1],[-1,-1],[6,5],[-7,4],[5,-6],[-5,-5]],ok=0,diag=0,i,j;e.moveTo(32.5,149,0.5);for(i=0;i<d.length;i++){e.setOnGround(true);var to=new BP(32+d[i][0],149,d[i][1]),p=e.getNavigation().createPath(to,0);if(p==null)continue;var end=p.getNode(p.getNodeCount()-1);if(end.x==to.getX()&&end.z==to.getZ())ok++;for(j=1;j<p.getNodeCount();j++){var a=p.getNode(j-1),b=p.getNode(j);if(a.x!=b.x&&a.z!=b.z)diag++;}}out='ORC reached '+ok+' cornercuts '+diag;}catch(x){out='error: '+x;}});return out;})()
+cmd /kill @e[tag=lczombie]
+js (function(){var W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122');function T(n){return Java.type('java.lang.Class').forName(n,true,W.class.getClassLoader()).static;}var M='legacyconnector.v1_12_2.net.minecraft.';var out='none';server.executeBlocking(function(){try{var L=server.overworld(),BP=Java.type('net.minecraft.core.BlockPos'),K=Java.type('net.minecraft.core.registries.BuiltInRegistries');var e=null;L.getAllEntities().forEach(function(o){if(o.getTags().contains('lcorc'))e=o;});e.moveTo(32.5,149,0.5);out='back';}catch(x){out='error: '+x;}});return out;})()
+cmd /tp @s 32.5 158 -11 0 40
+wait 40
+shot gaia-repairs-orc
+
+# repair 53190a77b5: water and lava beside a block a mod takes away without telling anyone stay where they are (called by the scene, not by a mod)
+cmd /tp @s -9.5 156 -14 0 50
+cmd /fill -11 149 -10 -8 149 -8 minecraft:stone
+cmd /setblock -10 149 -9 minecraft:water
+cmd /fill -11 149 -5 -8 149 -3 minecraft:stone
+cmd /setblock -10 149 -4 minecraft:water
+cmd /fill -11 149 2 -8 149 4 minecraft:stone
+cmd /setblock -10 149 3 minecraft:lava
+cmd /fill -11 149 7 -8 149 9 minecraft:stone
+cmd /setblock -10 149 8 minecraft:water
+wait 60
+expect ^BEFORE water/stone water/stone lava/stone water/stone$ :: (function(){var W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122');function T(n){return Java.type('java.lang.Class').forName(n,true,W.class.getClassLoader()).static;}var M='legacyconnector.v1_12_2.net.minecraft.';var out='none';server.executeBlocking(function(){try{var L=server.overworld(),BP=Java.type('net.minecraft.core.BlockPos'),K=Java.type('net.minecraft.core.registries.BuiltInRegistries');function at(x,z){return String(K.BLOCK.getKey(L.getBlockState(new BP(x,149,z)).getBlock()).getPath());}out='BEFORE'+' '+at(-10,-9)+'/'+at(-9,-9)+' '+at(-10,-4)+'/'+at(-9,-4)+' '+at(-10,3)+'/'+at(-9,3)+' '+at(-10,8)+'/'+at(-9,8);}catch(x){out='error: '+x;}});return out;})()
+js (function(){var W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122');function T(n){return Java.type('java.lang.Class').forName(n,true,W.class.getClassLoader()).static;}var M='legacyconnector.v1_12_2.net.minecraft.';var out='none';server.executeBlocking(function(){try{var L=server.overworld(),BP=Java.type('net.minecraft.core.BlockPos'),K=Java.type('net.minecraft.core.registries.BuiltInRegistries');var world=W.wrap(L),P=T(M+'util.math.BlockPos');world.setBlockState(new P(-9,149,-9),T(M+'init.Blocks').AIR.getDefaultState(),2);out='written';}catch(x){out='error: '+x;}});return out;})()
+js (function(){var W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122');function T(n){return Java.type('java.lang.Class').forName(n,true,W.class.getClassLoader()).static;}var M='legacyconnector.v1_12_2.net.minecraft.';var out='none';server.executeBlocking(function(){try{var L=server.overworld(),BP=Java.type('net.minecraft.core.BlockPos'),K=Java.type('net.minecraft.core.registries.BuiltInRegistries');var world=W.wrap(L),P=T(M+'util.math.BlockPos');world.setBlockState(new P(-9,149,-4),T(M+'init.Blocks').AIR.getDefaultState(),3);out='written';}catch(x){out='error: '+x;}});return out;})()
+js (function(){var W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122');function T(n){return Java.type('java.lang.Class').forName(n,true,W.class.getClassLoader()).static;}var M='legacyconnector.v1_12_2.net.minecraft.';var out='none';server.executeBlocking(function(){try{var L=server.overworld(),BP=Java.type('net.minecraft.core.BlockPos'),K=Java.type('net.minecraft.core.registries.BuiltInRegistries');var world=W.wrap(L),P=T(M+'util.math.BlockPos');world.setBlockState(new P(-9,149,3),T(M+'init.Blocks').AIR.getDefaultState(),2);out='written';}catch(x){out='error: '+x;}});return out;})()
+wait 100
+# the same write that does tell: this water has to flow, or the troughs prove nothing
+expect ^TOLD water/water$ :: (function(){var W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122');function T(n){return Java.type('java.lang.Class').forName(n,true,W.class.getClassLoader()).static;}var M='legacyconnector.v1_12_2.net.minecraft.';var out='none';server.executeBlocking(function(){try{var L=server.overworld(),BP=Java.type('net.minecraft.core.BlockPos'),K=Java.type('net.minecraft.core.registries.BuiltInRegistries');function at(x,z){return String(K.BLOCK.getKey(L.getBlockState(new BP(x,149,z)).getBlock()).getPath());}out='TOLD'+' '+at(-10,-4)+'/'+at(-9,-4);}catch(x){out='error: '+x;}});return out;})()
+expect ^QUIET water/air lava/air$ :: (function(){var W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122');function T(n){return Java.type('java.lang.Class').forName(n,true,W.class.getClassLoader()).static;}var M='legacyconnector.v1_12_2.net.minecraft.';var out='none';server.executeBlocking(function(){try{var L=server.overworld(),BP=Java.type('net.minecraft.core.BlockPos'),K=Java.type('net.minecraft.core.registries.BuiltInRegistries');function at(x,z){return String(K.BLOCK.getKey(L.getBlockState(new BP(x,149,z)).getBlock()).getPath());}out='QUIET'+' '+at(-10,-9)+'/'+at(-9,-9)+' '+at(-10,3)+'/'+at(-9,3);}catch(x){out='error: '+x;}});return out;})()
+cmd /tp @s -9.5 156 -14 0 50
+wait 40
+shot gaia-repairs-troughs
+
+# repair fffaa9c615: a lake in a mushroom island lays open mycelium, one in plains grass (called by the scene, not by a mod)
+cmd /tp @s 64.5 170 20 0 90
+wait 20
+cmd /fill 54 140 -10 73 144 9 minecraft:dirt
+cmd /setblock 56 145 -8 minecraft:dirt
+cmd /fill 54 140 30 73 144 49 minecraft:dirt
+cmd /setblock 56 145 32 minecraft:dirt
+cmd /fillbiome 48 136 24 80 156 56 minecraft:mushroom_fields
+wait 60
+expect ^MYCELIUMTOP false true$ :: (function(){var W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122');function T(n){return Java.type('java.lang.Class').forName(n,true,W.class.getClassLoader()).static;}var M='legacyconnector.v1_12_2.net.minecraft.';var out='none';server.executeBlocking(function(){try{var L=server.overworld(),BP=Java.type('net.minecraft.core.BlockPos'),K=Java.type('net.minecraft.core.registries.BuiltInRegistries');var world=W.wrap(L),P=T(M+'util.math.BlockPos'),B=T(M+'init.Blocks');function top(z){var s=world.getBiome(new P(64,144,z)).topBlock;return s!=null&&s.getBlock()===B.MYCELIUM;}out='MYCELIUMTOP '+top(0)+' '+top(40);}catch(x){out='error: '+x;}});return out;})()
+js (function(){var W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122');function T(n){return Java.type('java.lang.Class').forName(n,true,W.class.getClassLoader()).static;}var M='legacyconnector.v1_12_2.net.minecraft.';var out='none';server.executeBlocking(function(){try{var L=server.overworld(),BP=Java.type('net.minecraft.core.BlockPos'),K=Java.type('net.minecraft.core.registries.BuiltInRegistries');var world=W.wrap(L),P=T(M+'util.math.BlockPos'),Gen=T(M+'world.gen.feature.WorldGenLakes'),B=T(M+'init.Blocks'),R=Java.type('java.util.Random'),r=[];[0,40].forEach(function(z){r.push(new Gen(B.WATER).generate(world,new R(1),new P(64,150,z)));});Java.type('java.lang.System').setProperty('lclake',r.join(' '));out=r.join(' ');}catch(x){out='error: '+x;}});return out;})()
+wait 10
+expect ^true true$ :: Java.type('java.lang.System').getProperty('lclake')
+expect ^LAKES 0:([1-9][0-9]*) \1:0$ :: (function(){var W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122');function T(n){return Java.type('java.lang.Class').forName(n,true,W.class.getClassLoader()).static;}var M='legacyconnector.v1_12_2.net.minecraft.';var out='none';server.executeBlocking(function(){try{var L=server.overworld(),BP=Java.type('net.minecraft.core.BlockPos'),K=Java.type('net.minecraft.core.registries.BuiltInRegistries');var B=Java.type('net.minecraft.world.level.block.Blocks');function n(cz){var m=0,g=0,x,z;for(x=54;x<=73;x++)for(z=cz-10;z<=cz+9;z++){var s=L.getBlockState(new BP(x,144,z));if(s.is(B.MYCELIUM))m++;if(s.is(B.GRASS_BLOCK))g++;}return m+':'+g;}out='LAKES '+n(0)+' '+n(40);}catch(x){out='error: '+x;}});return out;})()
+cmd /tp @s 64.5 160 0.5 0 90
+wait 40
+shot gaia-repairs-lake-plains
+cmd /tp @s 64.5 160 40.5 0 90
+wait 40
+shot gaia-repairs-lake-mushroom
+
+# after a restart: what was saved is the same, what is not saved is done once more
+restart
+wait 100
+expect ^LOADED true$ :: 'LOADED '+Java.type('net.neoforged.fml.ModList').get().isLoaded('grimoireofgaia')
+expect ^frozen false$ :: 'frozen '+server.tickRateManager().isFrozen()
+
+# repair d28b266ce7, again
+expect ^INV 40 3 true 64/64/62 8 0 true 1 20 0 true true$ :: (function(){var W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122');function T(n){return Java.type('java.lang.Class').forName(n,true,W.class.getClassLoader()).static;}var M='legacyconnector.v1_12_2.net.minecraft.';try{var IP=T(M+'entity.player.InventoryPlayer'),IS=T(M+'item.ItemStack'),I=T(M+'init.Items');var a=new IP(null);IP.mcc$set$currentItem(a,3);a.setInventorySlotContents(1,new IS(I.STICK,60));a.setInventorySlotContents(40,new IS(I.STICK,60));var r=[a.storeItemStack(new IS(I.STICK,1))];a.setInventorySlotContents(3,new IS(I.STICK,60));r.push(a.storeItemStack(new IS(I.STICK,1)));var more=new IS(I.STICK,10);a.addItemStackToInventory(more);r.push(more.isEmpty());r.push(a.getStackInSlot(3).getCount()+'/'+a.getStackInSlot(40).getCount()+'/'+a.getStackInSlot(1).getCount());var b=new IP(null);b.changeCurrentItem(1);r.push(IP.mcc$get$currentItem(b));b.changeCurrentItem(-5);r.push(IP.mcc$get$currentItem(b));var held=new IS(I.APPLE,1);b.setItemStack(held);r.push(b.getItemStack()===held);var n=b.getTimesChanged();b.markDirty();r.push(b.getTimesChanged()-n);var c=new IP(null),apple=new IS(I.APPLE,1);c.setInventorySlotContents(20,apple);r.push(c.getSlotFor(new IS(I.APPLE,1)));c.setPickedItemStack(new IS(I.APPLE,1));r.push(IP.mcc$get$currentItem(c));r.push(c.getStackInSlot(0)===apple);r.push(c.getStackInSlot(20).isEmpty());return 'INV '+r.join(' ');}catch(x){return 'error: '+x;}})()
+
+# repair 0d9e62cc1d: the text is still there, and another key still arrives
+cmd /tp @s 0.5 149 -0.5 0 20
+wait 40
+expect ^SIGN ab/cd//$ :: (function(){var W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122');function T(n){return Java.type('java.lang.Class').forName(n,true,W.class.getClassLoader()).static;}var M='legacyconnector.v1_12_2.net.minecraft.';var out='none';server.executeBlocking(function(){try{var L=server.overworld(),BP=Java.type('net.minecraft.core.BlockPos'),K=Java.type('net.minecraft.core.registries.BuiltInRegistries');var t=L.getBlockEntity(new BP(0,149,1)).getFrontText(),a=[],i;for(i=0;i<4;i++)a.push(t.getMessage(i,false).getString());out='SIGN '+a.join('/');}catch(x){out='error: '+x;}});return out;})()
+js (function(){var W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122');function T(n){return Java.type('java.lang.Class').forName(n,true,W.class.getClassLoader()).static;}var M='legacyconnector.v1_12_2.net.minecraft.';var out='none';server.executeBlocking(function(){try{var L=server.overworld(),BP=Java.type('net.minecraft.core.BlockPos'),K=Java.type('net.minecraft.core.registries.BuiltInRegistries');var p=server.getPlayerList().getPlayers().get(0),s=L.getBlockEntity(new BP(0,149,1));s.setAllowedPlayerEditor(p.getUUID());p.openTextEdit(s,true);out='opening';}catch(x){out='error: '+x;}});return out;})()
+wait 20
+expect ^VIEW .*EditSignView$ :: (function(){var W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122');function T(n){return Java.type('java.lang.Class').forName(n,true,W.class.getClassLoader()).static;}var M='legacyconnector.v1_12_2.net.minecraft.';var MC=T(M+'client.Minecraft'),w=MC.mcc$get$currentScreen(MC.getMinecraft());return 'VIEW '+(w==null?'none':w.getClass().getName());})()
+js (function(){var W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122');function T(n){return Java.type('java.lang.Class').forName(n,true,W.class.getClassLoader()).static;}var M='legacyconnector.v1_12_2.net.minecraft.';var MC=T(M+'client.Minecraft'),w=MC.mcc$get$currentScreen(MC.getMinecraft());w.keyTyped('e',18);w.actionPerformed(new (T(M+'client.gui.GuiButton'))(0,0,0,'Done'));return 'done';})()
+wait 20
+expect ^SIGN abe/cd//$ :: (function(){var W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122');function T(n){return Java.type('java.lang.Class').forName(n,true,W.class.getClassLoader()).static;}var M='legacyconnector.v1_12_2.net.minecraft.';var out='none';server.executeBlocking(function(){try{var L=server.overworld(),BP=Java.type('net.minecraft.core.BlockPos'),K=Java.type('net.minecraft.core.registries.BuiltInRegistries');var t=L.getBlockEntity(new BP(0,149,1)).getFrontText(),a=[],i;for(i=0;i<4;i++)a.push(t.getMessage(i,false).getString());out='SIGN '+a.join('/');}catch(x){out='error: '+x;}});return out;})()
+js mc.setScreen(null); 'closed'
+wait 10
+shot gaia-repairs-sign-again
+
+# repair 9dc8f5b832: the saved orc still goes straight
+expect ^NAV grimoireofgaia:orc .*HostNavigations1122 :: (function(){var W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122');function T(n){return Java.type('java.lang.Class').forName(n,true,W.class.getClassLoader()).static;}var M='legacyconnector.v1_12_2.net.minecraft.';var out='none';server.executeBlocking(function(){try{var L=server.overworld(),BP=Java.type('net.minecraft.core.BlockPos'),K=Java.type('net.minecraft.core.registries.BuiltInRegistries');var e=null;L.getAllEntities().forEach(function(o){if(o.getTags().contains('lcorc'))e=o;});out='NAV '+K.ENTITY_TYPE.getKey(e.getType())+' '+e.getNavigation().getClass().getName();}catch(x){out='error: '+x;}});return out;})()
+expect ^ORC reached 6 cornercuts 0$ :: (function(){var W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122');function T(n){return Java.type('java.lang.Class').forName(n,true,W.class.getClassLoader()).static;}var M='legacyconnector.v1_12_2.net.minecraft.';var out='none';server.executeBlocking(function(){try{var L=server.overworld(),BP=Java.type('net.minecraft.core.BlockPos'),K=Java.type('net.minecraft.core.registries.BuiltInRegistries');var e=null;L.getAllEntities().forEach(function(o){if(o.getTags().contains('lcorc'))e=o;});var d=[[1,1],[-1,-1],[6,5],[-7,4],[5,-6],[-5,-5]],ok=0,diag=0,i,j;e.moveTo(32.5,149,0.5);for(i=0;i<d.length;i++){e.setOnGround(true);var to=new BP(32+d[i][0],149,d[i][1]),p=e.getNavigation().createPath(to,0);if(p==null)continue;var end=p.getNode(p.getNodeCount()-1);if(end.x==to.getX()&&end.z==to.getZ())ok++;for(j=1;j<p.getNodeCount();j++){var a=p.getNode(j-1),b=p.getNode(j);if(a.x!=b.x&&a.z!=b.z)diag++;}}out='ORC reached '+ok+' cornercuts '+diag;}catch(x){out='error: '+x;}});return out;})()
+
+# repair 53190a77b5: the saved troughs are as they were, and a fresh quiet write leaves the fourth water still
+cmd /tp @s -9.5 156 -14 0 50
+wait 40
+expect ^SAVED water/air water/water lava/air water/stone$ :: (function(){var W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122');function T(n){return Java.type('java.lang.Class').forName(n,true,W.class.getClassLoader()).static;}var M='legacyconnector.v1_12_2.net.minecraft.';var out='none';server.executeBlocking(function(){try{var L=server.overworld(),BP=Java.type('net.minecraft.core.BlockPos'),K=Java.type('net.minecraft.core.registries.BuiltInRegistries');function at(x,z){return String(K.BLOCK.getKey(L.getBlockState(new BP(x,149,z)).getBlock()).getPath());}out='SAVED'+' '+at(-10,-9)+'/'+at(-9,-9)+' '+at(-10,-4)+'/'+at(-9,-4)+' '+at(-10,3)+'/'+at(-9,3)+' '+at(-10,8)+'/'+at(-9,8);}catch(x){out='error: '+x;}});return out;})()
+js (function(){var W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122');function T(n){return Java.type('java.lang.Class').forName(n,true,W.class.getClassLoader()).static;}var M='legacyconnector.v1_12_2.net.minecraft.';var out='none';server.executeBlocking(function(){try{var L=server.overworld(),BP=Java.type('net.minecraft.core.BlockPos'),K=Java.type('net.minecraft.core.registries.BuiltInRegistries');var world=W.wrap(L),P=T(M+'util.math.BlockPos');world.setBlockState(new P(-9,149,8),T(M+'init.Blocks').AIR.getDefaultState(),2);out='written';}catch(x){out='error: '+x;}});return out;})()
+wait 100
+expect ^QUIET water/air$ :: (function(){var W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122');function T(n){return Java.type('java.lang.Class').forName(n,true,W.class.getClassLoader()).static;}var M='legacyconnector.v1_12_2.net.minecraft.';var out='none';server.executeBlocking(function(){try{var L=server.overworld(),BP=Java.type('net.minecraft.core.BlockPos'),K=Java.type('net.minecraft.core.registries.BuiltInRegistries');function at(x,z){return String(K.BLOCK.getKey(L.getBlockState(new BP(x,149,z)).getBlock()).getPath());}out='QUIET'+' '+at(-10,8)+'/'+at(-9,8);}catch(x){out='error: '+x;}});return out;})()
+shot gaia-repairs-troughs-again
+
+# repair fffaa9c615: the saved ground is as the lakes left it
+cmd /tp @s 64.5 160 40.5 0 90
+wait 60
+expect ^LAKES 0:([1-9][0-9]*) \1:0$ :: (function(){var W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122');function T(n){return Java.type('java.lang.Class').forName(n,true,W.class.getClassLoader()).static;}var M='legacyconnector.v1_12_2.net.minecraft.';var out='none';server.executeBlocking(function(){try{var L=server.overworld(),BP=Java.type('net.minecraft.core.BlockPos'),K=Java.type('net.minecraft.core.registries.BuiltInRegistries');var B=Java.type('net.minecraft.world.level.block.Blocks');function n(cz){var m=0,g=0,x,z;for(x=54;x<=73;x++)for(z=cz-10;z<=cz+9;z++){var s=L.getBlockState(new BP(x,144,z));if(s.is(B.MYCELIUM))m++;if(s.is(B.GRASS_BLOCK))g++;}return m+':'+g;}out='LAKES '+n(0)+' '+n(40);}catch(x){out='error: '+x;}});return out;})()
+shot gaia-repairs-lake-again
+
+logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError)

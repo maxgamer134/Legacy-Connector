@@ -1,0 +1,133 @@
+# 1.12.2 (Aether): five repairs in one world, then again after a restart. Each has its own steps (failures: all).
+# The sound library source and the recipe book click are called by the scene, not by a mod; Aether's disc and its own name method are the mod's.
+# The test game's master volume is zero and there is no sound device: checked is what the codec was asked and whether the source plays.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh aether1122-sound-screen
+mods: 1.12.2 aether-1.12.2
+world: minecraft:flat
+failures: all
+wait 40
+expect ^MODS true$ :: 'MODS '+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.containsKey(Java.type('net.minecraft.resources.ResourceLocation').parse('aether_legacy:aether_tune'))
+expect ^frozen false$ :: 'frozen '+server.tickRateManager().isFrozen()
+cmd /fill -4 148 -4 4 148 4 minecraft:stone
+cmd /fill -4 149 -4 4 153 4 minecraft:air
+cmd /gamerule doMobSpawning false
+cmd /setblock 0 149 2 minecraft:jukebox
+cmd /gamemode survival
+cmd /tp @s 0.5 149 0.5 0 29
+wait 40
+cmd /recipe give @s *
+wait 20
+# repair 4da2ab39ef: a file with a codec of its own is read by that codec and the source plays
+expect ^MUTED 0\.0$ :: 'MUTED '+mc.options.getSoundSourceVolume(Java.type('net.minecraft.sounds.SoundSource').MASTER)
+js (function(){var SY=Java.type('java.lang.System');SY.setProperty('lc.codec','');var F=new (Java.type('javax.sound.sampled.AudioFormat'))(8000,16,1,true,false);var B=Java.type('legacyconnector.v1_7_10.paulscode.sound.SoundBuffer');function note(t){SY.setProperty('lc.codec',SY.getProperty('lc.codec')+' '+t);}var C=Java.extend(Java.type('legacyconnector.v1_7_10.paulscode.sound.ICodec'),{reverseByteOrder:function(b){note('reverse='+b);},initialize:function(u){note('open='+(''+u).endsWith('beep.lctbeep'));return true;},initialized:function(){return true;},read:function(){return null;},readAll:function(){note('all');return new B(new (Java.type('byte[]'))(16000),F);},endOfStream:function(){return true;},cleanup:function(){},getAudioFormat:function(){return F;}});Java.type('legacyconnector.v1_12_2.paulscode.sound.SoundSystemConfig').setCodec('lctbeep',C.class);var S=new (Java.type('legacyconnector.v1_12_2.paulscode.sound.SoundSystem'))();SY.getProperties().put('lc.ss',S);S.newSource(false,'lcbeep',new (Java.type('java.io.File'))('beep.lctbeep').toURI().toURL(),'beep.lctbeep',true,0,0,0,0,16);S.play('lcbeep');return 'started';})()
+wait 40
+expect ^CODEC reverse=true open=true all playing=true$ :: (function(){var P=Java.type('java.lang.System').getProperties();var S=P.get('lc.ss');return 'CODEC'+Java.type('java.lang.System').getProperty('lc.codec')+' playing='+(S!=null&&S.playing('lcbeep'));})()
+js (function(){var S=Java.type('java.lang.System').getProperties().get('lc.ss');S.removeSource('lcbeep');return 'removed';})()
+# repair 10d5f7798d: a disc that calls itself something else by now says so when it begins to play
+cmd /kill @e[type=minecraft:item]
+cmd /clear @s
+cmd /give @s aether_legacy:aether_tune
+cmd /give @s aether_legacy:skyroot_plank 8
+wait 20
+slot 0
+look 0 29
+expect within 20 ^AIM minecraft:jukebox$ :: (function(){var h=mc.hitResult;return 'AIM '+Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(mc.level.getBlockState(h.getBlockPos()).getBlock());})()
+expect ^PACK Noisestorm - .+ :: (function(){var out='none';server.executeBlocking(function(){try{var s=server.getPlayerList().getPlayers().get(0).getInventory().getItem(0);out='PACK '+Java.type('net.minecraft.world.item.JukeboxSong').fromStack(server.registryAccess(),s).get().value().description().getString();}catch(e){out='err '+e;}});return out;})()
+expect ^OWN Noisestorm - .+ :: (function(){var A=Java.type('legacyconnector.v1_12_2.net.minecraft.item.ItemRecord').mcc$all(),d=null;for(var i=0;i<A.size();i++)if(''+A.get(i).getRegistryName()=='aether_legacy:aether_tune')d=A.get(i);return 'OWN '+d.getRecordNameLocal();})()
+js (function(){var A=Java.type('legacyconnector.v1_12_2.net.minecraft.item.ItemRecord').mcc$all(),d=null;for(var i=0;i<A.size();i++)if(''+A.get(i).getRegistryName()=='aether_legacy:aether_tune')d=A.get(i);d.artistName='Scene Artist';return 'renamed '+d.getRecordNameLocal();})()
+js (function(){mc.gui.setOverlayMessage(Java.type('net.minecraft.network.chat.Component').literal('none yet'),false);return 'cleared';})()
+use
+wait 5
+expect ^Now Playing: Scene Artist - .+ :: (function(){var f=Java.type('net.minecraft.client.gui.Gui').class.getDeclaredField('overlayMessageString');f.setAccessible(true);var m=f.get(mc.gui);return m==null?'none':''+m.getString();})()
+shot aether1122-sound-screen-playing
+expect ^BOX aether_legacy:aether_tune 1$ :: (function(){var out='none';server.executeBlocking(function(){try{var P=Java.type('net.minecraft.core.BlockPos');var e=server.overworld().getBlockEntity(new P(0,149,2));var s=e.getTheItem();out='BOX '+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(s.getItem())+' '+s.getCount();}catch(x){out='err '+x;}});return out;})()
+# repair 2dbfa345d0: the recipe book's click lays a recipe of the mod into the grid
+cmd /setblock 2 149 0 minecraft:crafting_table
+look -90 29
+slot 8
+expect within 20 ^AIM minecraft:crafting_table$ :: (function(){var h=mc.hitResult;return 'AIM '+Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(mc.level.getBlockState(h.getBlockPos()).getBlock());})()
+use
+wait 20
+expect ^GRID CraftingMenu slots=0 planks=0 other=0 inventory=8$ :: (function(){var out='none';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),m=p.containerMenu,R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM;var slots=0,n=0,other=0,inv=0;for(var i=1;i<=9;i++){var s=m.getSlot(i).getItem();if(s.isEmpty())continue;if(''+R.getKey(s.getItem())=='aether_legacy:skyroot_plank'){slots++;n+=s.getCount();}else other++;}var I=p.getInventory();for(var i=0;i<36;i++){var s=I.getItem(i);if(''+R.getKey(s.getItem())=='aether_legacy:skyroot_plank')inv+=s.getCount();}out='GRID '+(''+m.getClass().getSimpleName())+' slots='+slots+' planks='+n+' other='+other+' inventory='+inv;}catch(e){out='err '+e;}});return out;})()
+expect ^KNOWN true$ :: (function(){var out='none';var r=Java.type('legacyconnector.v1_12_2.net.minecraft.item.crafting.CraftingManager').getRecipe(new (Java.type('legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation'))('aether_legacy:skyroot_stick'));server.executeBlocking(function(){try{var h=server.getRecipeManager().byKey(Java.type('net.minecraft.resources.ResourceLocation').parse('aether_legacy:skyroot_stick'));out='KNOWN '+(r!=null&&h.isPresent()&&server.getPlayerList().getPlayers().get(0).getRecipeBook().contains(h.get()));}catch(e){out='err '+e;}});return out;})()
+js (function(){var C=Java.type('legacyconnector.v1_12_2.net.minecraft.client.multiplayer.PlayerControllerMP').mcc$INSTANCE;C.func_194338_a(mc.player.containerMenu.containerId,Java.type('legacyconnector.v1_12_2.net.minecraft.item.crafting.CraftingManager').getRecipe(new (Java.type('legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation'))('aether_legacy:skyroot_stick')),false,null);return 'clicked';})()
+wait 20
+expect ^GRID CraftingMenu slots=2 planks=2 other=0 inventory=6$ :: (function(){var out='none';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),m=p.containerMenu,R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM;var slots=0,n=0,other=0,inv=0;for(var i=1;i<=9;i++){var s=m.getSlot(i).getItem();if(s.isEmpty())continue;if(''+R.getKey(s.getItem())=='aether_legacy:skyroot_plank'){slots++;n+=s.getCount();}else other++;}var I=p.getInventory();for(var i=0;i<36;i++){var s=I.getItem(i);if(''+R.getKey(s.getItem())=='aether_legacy:skyroot_plank')inv+=s.getCount();}out='GRID '+(''+m.getClass().getSimpleName())+' slots='+slots+' planks='+n+' other='+other+' inventory='+inv;}catch(e){out='err '+e;}});return out;})()
+shot aether1122-sound-screen-grid
+close
+wait 20
+expect ^LEFT 8$ :: (function(){var out='none';server.executeBlocking(function(){try{var I=server.getPlayerList().getPlayers().get(0).getInventory(),n=0,R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM;for(var i=0;i<36;i++){var s=I.getItem(i);if(''+R.getKey(s.getItem())=='aether_legacy:skyroot_plank')n+=s.getCount();}out='LEFT '+n;}catch(e){out='err '+e;}});return out;})()
+# repair ec211da408: an ingredient forgets what it packed when the world's numbers are told again
+js (function(){var A=Java.type('legacyconnector.v1_12_2.net.minecraft.item.ItemRecord').mcc$all(),d=null;for(var i=0;i<A.size();i++)if(''+A.get(i).getRegistryName()=='aether_legacy:aether_tune')d=A.get(i);var g=Java.type('legacyconnector.v1_12_2.net.minecraft.item.crafting.Ingredient').fromItem(d),P=Java.type('java.lang.System').getProperties();P.put('lc.ing',g);P.put('lc.ingStacks',g.getMatchingStacks());return 'made';})()
+expect ^CACHED true 1$ :: (function(){var P=Java.type('java.lang.System').getProperties(),s=P.get('lc.ing').getMatchingStacks();return 'CACHED '+(s===P.get('lc.ingStacks'))+' '+s.length;})()
+reload
+wait 40
+expect ^FORGOT true 1$ :: (function(){var P=Java.type('java.lang.System').getProperties(),s=P.get('lc.ing').getMatchingStacks();return 'FORGOT '+(s!==P.get('lc.ingStacks'))+' '+s.length;})()
+restart
+wait 60
+expect ^frozen false$ :: 'frozen '+server.tickRateManager().isFrozen()
+cmd /tp @s 0.5 149 0.5 0 29
+wait 20
+# after the restart: repair 4da2ab39ef
+expect ^MUTED 0\.0$ :: 'MUTED '+mc.options.getSoundSourceVolume(Java.type('net.minecraft.sounds.SoundSource').MASTER)
+js (function(){var SY=Java.type('java.lang.System');SY.setProperty('lc.codec','');var F=new (Java.type('javax.sound.sampled.AudioFormat'))(8000,16,1,true,false);var B=Java.type('legacyconnector.v1_7_10.paulscode.sound.SoundBuffer');function note(t){SY.setProperty('lc.codec',SY.getProperty('lc.codec')+' '+t);}var C=Java.extend(Java.type('legacyconnector.v1_7_10.paulscode.sound.ICodec'),{reverseByteOrder:function(b){note('reverse='+b);},initialize:function(u){note('open='+(''+u).endsWith('beep.lctbeep'));return true;},initialized:function(){return true;},read:function(){return null;},readAll:function(){note('all');return new B(new (Java.type('byte[]'))(16000),F);},endOfStream:function(){return true;},cleanup:function(){},getAudioFormat:function(){return F;}});Java.type('legacyconnector.v1_12_2.paulscode.sound.SoundSystemConfig').setCodec('lctbeep',C.class);var S=new (Java.type('legacyconnector.v1_12_2.paulscode.sound.SoundSystem'))();SY.getProperties().put('lc.ss',S);S.newSource(false,'lcbeep',new (Java.type('java.io.File'))('beep.lctbeep').toURI().toURL(),'beep.lctbeep',true,0,0,0,0,16);S.play('lcbeep');return 'started';})()
+wait 40
+expect ^CODEC reverse=true open=true all playing=true$ :: (function(){var P=Java.type('java.lang.System').getProperties();var S=P.get('lc.ss');return 'CODEC'+Java.type('java.lang.System').getProperty('lc.codec')+' playing='+(S!=null&&S.playing('lcbeep'));})()
+js (function(){var S=Java.type('java.lang.System').getProperties().get('lc.ss');S.removeSource('lcbeep');return 'removed';})()
+# after the restart: repair 10d5f7798d (the disc stayed in the jukebox)
+expect ^BOX aether_legacy:aether_tune 1$ :: (function(){var out='none';server.executeBlocking(function(){try{var P=Java.type('net.minecraft.core.BlockPos');var e=server.overworld().getBlockEntity(new P(0,149,2));var s=e.getTheItem();out='BOX '+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(s.getItem())+' '+s.getCount();}catch(x){out='err '+x;}});return out;})()
+slot 8
+look 0 29
+expect within 20 ^AIM minecraft:jukebox$ :: (function(){var h=mc.hitResult;return 'AIM '+Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(mc.level.getBlockState(h.getBlockPos()).getBlock());})()
+use
+wait 20
+expect ^BOX minecraft:air 0$ :: (function(){var out='none';server.executeBlocking(function(){try{var P=Java.type('net.minecraft.core.BlockPos');var e=server.overworld().getBlockEntity(new P(0,149,2));var s=e.getTheItem();out='BOX '+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(s.getItem())+' '+s.getCount();}catch(x){out='err '+x;}});return out;})()
+cmd /kill @e[type=minecraft:item]
+cmd /clear @s
+cmd /give @s aether_legacy:aether_tune
+wait 20
+slot 0
+expect ^PACK Noisestorm - .+ :: (function(){var out='none';server.executeBlocking(function(){try{var s=server.getPlayerList().getPlayers().get(0).getInventory().getItem(0);out='PACK '+Java.type('net.minecraft.world.item.JukeboxSong').fromStack(server.registryAccess(),s).get().value().description().getString();}catch(e){out='err '+e;}});return out;})()
+expect ^OWN Noisestorm - .+ :: (function(){var A=Java.type('legacyconnector.v1_12_2.net.minecraft.item.ItemRecord').mcc$all(),d=null;for(var i=0;i<A.size();i++)if(''+A.get(i).getRegistryName()=='aether_legacy:aether_tune')d=A.get(i);return 'OWN '+d.getRecordNameLocal();})()
+js (function(){var A=Java.type('legacyconnector.v1_12_2.net.minecraft.item.ItemRecord').mcc$all(),d=null;for(var i=0;i<A.size();i++)if(''+A.get(i).getRegistryName()=='aether_legacy:aether_tune')d=A.get(i);d.artistName='Scene Artist';return 'renamed '+d.getRecordNameLocal();})()
+js (function(){mc.gui.setOverlayMessage(Java.type('net.minecraft.network.chat.Component').literal('none yet'),false);return 'cleared';})()
+use
+wait 5
+expect ^Now Playing: Scene Artist - .+ :: (function(){var f=Java.type('net.minecraft.client.gui.Gui').class.getDeclaredField('overlayMessageString');f.setAccessible(true);var m=f.get(mc.gui);return m==null?'none':''+m.getString();})()
+expect ^BOX aether_legacy:aether_tune 1$ :: (function(){var out='none';server.executeBlocking(function(){try{var P=Java.type('net.minecraft.core.BlockPos');var e=server.overworld().getBlockEntity(new P(0,149,2));var s=e.getTheItem();out='BOX '+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(s.getItem())+' '+s.getCount();}catch(x){out='err '+x;}});return out;})()
+# after the restart: repair 2dbfa345d0 (the recipe stays learned)
+cmd /clear @s
+cmd /give @s aether_legacy:skyroot_plank 8
+wait 20
+cmd /setblock 2 149 0 minecraft:crafting_table
+look -90 29
+slot 8
+expect within 20 ^AIM minecraft:crafting_table$ :: (function(){var h=mc.hitResult;return 'AIM '+Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(mc.level.getBlockState(h.getBlockPos()).getBlock());})()
+use
+wait 20
+expect ^GRID CraftingMenu slots=0 planks=0 other=0 inventory=8$ :: (function(){var out='none';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),m=p.containerMenu,R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM;var slots=0,n=0,other=0,inv=0;for(var i=1;i<=9;i++){var s=m.getSlot(i).getItem();if(s.isEmpty())continue;if(''+R.getKey(s.getItem())=='aether_legacy:skyroot_plank'){slots++;n+=s.getCount();}else other++;}var I=p.getInventory();for(var i=0;i<36;i++){var s=I.getItem(i);if(''+R.getKey(s.getItem())=='aether_legacy:skyroot_plank')inv+=s.getCount();}out='GRID '+(''+m.getClass().getSimpleName())+' slots='+slots+' planks='+n+' other='+other+' inventory='+inv;}catch(e){out='err '+e;}});return out;})()
+expect ^KNOWN true$ :: (function(){var out='none';var r=Java.type('legacyconnector.v1_12_2.net.minecraft.item.crafting.CraftingManager').getRecipe(new (Java.type('legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation'))('aether_legacy:skyroot_stick'));server.executeBlocking(function(){try{var h=server.getRecipeManager().byKey(Java.type('net.minecraft.resources.ResourceLocation').parse('aether_legacy:skyroot_stick'));out='KNOWN '+(r!=null&&h.isPresent()&&server.getPlayerList().getPlayers().get(0).getRecipeBook().contains(h.get()));}catch(e){out='err '+e;}});return out;})()
+js (function(){var C=Java.type('legacyconnector.v1_12_2.net.minecraft.client.multiplayer.PlayerControllerMP').mcc$INSTANCE;C.func_194338_a(mc.player.containerMenu.containerId,Java.type('legacyconnector.v1_12_2.net.minecraft.item.crafting.CraftingManager').getRecipe(new (Java.type('legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation'))('aether_legacy:skyroot_stick')),false,null);return 'clicked';})()
+wait 20
+expect ^GRID CraftingMenu slots=2 planks=2 other=0 inventory=6$ :: (function(){var out='none';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),m=p.containerMenu,R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM;var slots=0,n=0,other=0,inv=0;for(var i=1;i<=9;i++){var s=m.getSlot(i).getItem();if(s.isEmpty())continue;if(''+R.getKey(s.getItem())=='aether_legacy:skyroot_plank'){slots++;n+=s.getCount();}else other++;}var I=p.getInventory();for(var i=0;i<36;i++){var s=I.getItem(i);if(''+R.getKey(s.getItem())=='aether_legacy:skyroot_plank')inv+=s.getCount();}out='GRID '+(''+m.getClass().getSimpleName())+' slots='+slots+' planks='+n+' other='+other+' inventory='+inv;}catch(e){out='err '+e;}});return out;})()
+shot aether1122-sound-screen-grid
+close
+wait 20
+expect ^LEFT 8$ :: (function(){var out='none';server.executeBlocking(function(){try{var I=server.getPlayerList().getPlayers().get(0).getInventory(),n=0,R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM;for(var i=0;i<36;i++){var s=I.getItem(i);if(''+R.getKey(s.getItem())=='aether_legacy:skyroot_plank')n+=s.getCount();}out='LEFT '+n;}catch(e){out='err '+e;}});return out;})()
+# after the restart: repair ec211da408
+js (function(){var A=Java.type('legacyconnector.v1_12_2.net.minecraft.item.ItemRecord').mcc$all(),d=null;for(var i=0;i<A.size();i++)if(''+A.get(i).getRegistryName()=='aether_legacy:aether_tune')d=A.get(i);var g=Java.type('legacyconnector.v1_12_2.net.minecraft.item.crafting.Ingredient').fromItem(d),P=Java.type('java.lang.System').getProperties();P.put('lc.ing',g);P.put('lc.ingStacks',g.getMatchingStacks());return 'made';})()
+expect ^CACHED true 1$ :: (function(){var P=Java.type('java.lang.System').getProperties(),s=P.get('lc.ing').getMatchingStacks();return 'CACHED '+(s===P.get('lc.ingStacks'))+' '+s.length;})()
+reload
+wait 40
+expect ^FORGOT true 1$ :: (function(){var P=Java.type('java.lang.System').getProperties(),s=P.get('lc.ing').getMatchingStacks();return 'FORGOT '+(s!==P.get('lc.ingStacks'))+' '+s.length;})()
+# repair 48951337e3: what the crosshair was on is forgotten when the world is left (last: the scene ends on the title screen)
+cmd /tp @s 0.5 149 0.5 0 29
+slot 8
+wait 20
+look 0 29
+expect within 20 ^AIM minecraft:jukebox$ :: (function(){var h=mc.hitResult;return 'AIM '+Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(mc.level.getBlockState(h.getBlockPos()).getBlock());})()
+expect ^HIT true held=true$ :: (function(){var M=Java.type('legacyconnector.v1_12_2.net.minecraft.client.Minecraft');var x=M.mcc$get$objectMouseOver(M.getMinecraft());var C=Java.type('org.kylebeep.legacyconnector.v1_12_2.client.Minecraft1122');var f=C.class.getDeclaredField('HIT');f.setAccessible(true);var h=f.get(null);var g=h.getClass().getDeclaredField('old');g.setAccessible(true);var o=g.get(h).get();return 'HIT '+(x!=null)+' held='+(o!=null&&o===x);})()
+title
+wait 20
+expect ^CACHE empty$ :: (function(){var C=Java.type('org.kylebeep.legacyconnector.v1_12_2.client.Minecraft1122');var f=C.class.getDeclaredField('HIT');f.setAccessible(true);var h=f.get(null);var g=h.getClass().getDeclaredField('old');g.setAccessible(true);var o=g.get(h).get();return o==null?'CACHE empty':'CACHE holds '+o;})()
+logabsent Exception ticking world
