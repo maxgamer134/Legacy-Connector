@@ -91,4 +91,11 @@ class RegistryCodec1165PassTest {
         m.visitInsn(RETURN);
         assertEquals(0, RegistryCodec1165Pass.apply(c));
     }
+
+    /** Read in the clients: 1.17.1's Registry implements Codec, 1.18.1's does not. */
+    @Test
+    void theVersionsWhoseRegistryWasACodec() {
+        for (String version : List.of("1.16.5", "1.17.1")) assertTrue(RegistryCodec1165Pass.appliesTo(version), version);
+        for (String version : List.of("1.18.1", "1.18.2", "1.20.1")) org.junit.jupiter.api.Assertions.assertFalse(RegistryCodec1165Pass.appliesTo(version), version);
+    }
 }

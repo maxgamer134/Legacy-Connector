@@ -144,6 +144,29 @@ public final class Round13Compat {
         return new net.minecraft.commands.arguments.item.ItemInput((net.minecraft.core.Holder<Item>) item, stack.getComponentsPatch());
     }
 
+    /**
+     * {@code ItemInput.test(stack)}, which 1.13 to 1.20.1's input answered as a {@code Predicate<ItemStack>}: the same item, and everything the command
+     * wrote into the tag is in the stack's. The command of today writes components; they are compared as the tag they stand for, as {@link ItemStackNbt}
+     * shows a stack's. An input without any asks for the item alone: the {@code Damage:0} the layer shows on every tool counts only when it was written.
+     */
+    public static boolean testItemInput(net.minecraft.commands.arguments.item.ItemInput input, ItemStack stack) {
+        if (!stack.is(input.getItem())) return false;
+        net.minecraft.core.component.DataComponentPatch written = input.components;
+        if (written.isEmpty()) return true;
+        ItemStack asked = new ItemStack(input.getItem());
+        asked.applyComponents(written);
+        net.minecraft.nbt.CompoundTag shown = ItemStackNbt.getTag(asked), tag = shown == null ? null : shown.copy();
+        if (tag != null && written.get(DataComponents.DAMAGE) == null) tag.remove("Damage");
+        return ItemStackNbt.compareNbt(tag, ItemStackNbt.getTag(stack), true);
+    }
+
+    /** An {@code ItemInput} where old code holds the {@code Predicate} it was ({@code ValueAdapters1201}). A predicate stays itself; null stays null. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static java.util.function.Predicate itemInputPredicate(Object value) {
+        if (value instanceof net.minecraft.commands.arguments.item.ItemInput input) return stack -> testItemInput(input, (ItemStack) stack);
+        return (java.util.function.Predicate) value;
+    }
+
     static int rgbToInt(float[] rgb) {
         if (rgb == null || rgb.length < 3) return 0xFFFFFFFF;
         int r = (int) (Math.max(0.0F, Math.min(1.0F, rgb[0])) * 255.0F);
