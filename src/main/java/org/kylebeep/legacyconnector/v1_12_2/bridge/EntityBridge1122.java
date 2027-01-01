@@ -296,6 +296,7 @@ public final class EntityBridge1122 {
      */
     public static net.minecraft.world.entity.Entity host(World world, Entity entity) {
         if (entity == null) return null;
+        if (world != null && world.mcc$level() != null) hostWithItsOwn(world, entity);
         if (entity.mcc$entity == null && world != null && world.mcc$level() != null) {
             var host = org.kylebeep.legacyconnector.v1_12_2.entity.Hosts1122.adopt(entity, world);
             if (host == null) return null;
@@ -306,11 +307,19 @@ public final class EntityBridge1122 {
         return entity.mcc$entity;
     }
 
+    /** One made without a world gets its host with what it was told until now. */
+    private static void hostWithItsOwn(World world, Entity entity) {
+        if (entity.mcc$entity != null) return;
+        entity.mcc$hostIn(world);
+        if (entity.mcc$entity != null) entity.mcc$markHosted();
+    }
+
     /** {@code World.spawnEntity}: adds a legacy entity's modern entity to the level (hosting a mod entity that has none yet). */
     public static boolean spawn(World world, Entity entity) {
         if (world == null || entity == null) return false;
         Level level = world.mcc$level();
         if (level == null) return false;
+        hostWithItsOwn(world, entity);
         if (entity.mcc$entity == null) {
             var host = org.kylebeep.legacyconnector.v1_12_2.entity.Hosts1122.adopt(entity, world);
             if (host == null) {

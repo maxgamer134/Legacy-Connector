@@ -102,6 +102,14 @@ public abstract class AbstractAttributeMap {
         return out;
     }
 
+    /** The game's entity has come: the numbers a mod gave before go over to it, but for the modifiers in {@code not}. */
+    public final void mcc$carry(java.util.Set<java.util.UUID> not) {
+        for (IAttributeInstance local : attributesByName.values()) {
+            IAttributeInstance modern = mcc$modernInstance(local.getAttribute());
+            if (modern != null && local instanceof ModifiableAttributeInstance own) own.mcc$carryTo(modern, not);
+        }
+    }
+
     /** The instances only this map holds, by name: the modern entity has no such attribute and does not save it. */
     public Map<String, IAttributeInstance> mcc$held() {
         Map<String, IAttributeInstance> out = new LinkedHashMap<>();

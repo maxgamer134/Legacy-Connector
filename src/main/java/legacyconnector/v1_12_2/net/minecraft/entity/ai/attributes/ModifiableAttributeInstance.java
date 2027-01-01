@@ -14,6 +14,8 @@ public class ModifiableAttributeInstance implements IAttributeInstance {
     /** The sets {@link #getModifiersByOperation} hands out: mods write to them, and the value is made of what they hold. */
     private final java.util.List<java.util.Set<AttributeModifier>> byOperation = java.util.List.of(new LinkedHashSet<>(), new LinkedHashSet<>(), new LinkedHashSet<>());
     private double baseValue;
+    /** Whether anyone has said what the base is; otherwise it is the attribute's own. */
+    private boolean mcc$given;
     private boolean needsUpdate = true;
     private double cachedValue;
 
@@ -21,6 +23,13 @@ public class ModifiableAttributeInstance implements IAttributeInstance {
         this.attributeMap = map;
         this.genericAttribute = attribute;
         this.baseValue = attribute.getDefaultValue();
+    }
+
+    /** The game's entity has come: what was said of this attribute before goes over, but for the modifiers in {@code not}. */
+    void mcc$carryTo(IAttributeInstance modern, java.util.Set<UUID> not) {
+        if (mcc$given) modern.setBaseValue(baseValue);
+        for (AttributeModifier modifier : getModifiers())
+            if (!not.contains(modifier.getID()) && modern.getModifier(modifier.getID()) == null) modern.applyModifier(modifier);
     }
 
     @Override
@@ -35,6 +44,7 @@ public class ModifiableAttributeInstance implements IAttributeInstance {
 
     @Override
     public void setBaseValue(double value) {
+        mcc$given = true;
         if (value == baseValue) return;
         this.baseValue = value;
         flagForUpdate();

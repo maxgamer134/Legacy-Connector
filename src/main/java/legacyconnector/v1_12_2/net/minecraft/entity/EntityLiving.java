@@ -476,7 +476,7 @@ public abstract class EntityLiving extends EntityLivingBase {
         super.writeEntityToNBT(tag);
         Mob m = mcc$mob();
         tag.setBoolean("CanPickUpLoot", canPickUpLoot());
-        tag.setBoolean("PersistenceRequired", m != null && m.persistenceRequired);
+        tag.setBoolean("PersistenceRequired", m != null ? m.persistenceRequired : mcc$persistent);
         tag.setTag("ArmorItems", mcc$items(mcc$get$inventoryArmor(this)));
         tag.setTag("HandItems", mcc$items(java.util.List.of(getItemStackFromSlot(EntityEquipmentSlot.MAINHAND), getItemStackFromSlot(EntityEquipmentSlot.OFFHAND))));
         // a mod's mob keeps its chances in the arrays (mods write them), a vanilla mob in the modern ones
@@ -536,6 +536,7 @@ public abstract class EntityLiving extends EntityLivingBase {
         Mob m = mcc$mob();
         if (tag.hasKey("CanPickUpLoot", 1)) setCanPickUpLoot(tag.getBoolean("CanPickUpLoot"));
         if (m != null) m.persistenceRequired = tag.getBoolean("PersistenceRequired");
+        else mcc$persistent = tag.getBoolean("PersistenceRequired");
         mcc$readSlots(tag, "ArmorItems", "ArmorDropChances", MCC$ARMOR);
         mcc$readSlots(tag, "HandItems", "HandDropChances", MCC$HANDS);
         if (m != null && tag.mcc$modern().contains("leash")) {
@@ -578,6 +579,22 @@ public abstract class EntityLiving extends EntityLivingBase {
     public void enablePersistence() {
         Mob m = mcc$mob();
         if (m != null) m.setPersistenceRequired();
+        else mcc$persistent = true;
+    }
+
+    /** What one without an entity of the game was told. */
+    private boolean mcc$persistent, mcc$picksUp, mcc$leftHanded;
+
+    @Override
+    protected void mcc$carried() {
+        super.mcc$carried();
+        Mob m = mcc$mob();
+        if (m == null) return;
+        if (mcc$persistent) m.setPersistenceRequired();
+        if (mcc$picksUp) m.setCanPickUpLoot(true);
+        if (mcc$noAI) m.setNoAi(true);
+        if (mcc$leftHanded) m.setLeftHanded(true);
+        mcc$showDropChances(m);
     }
 
     public void setDropChance(EntityEquipmentSlot slot, float chance) {
@@ -605,12 +622,13 @@ public abstract class EntityLiving extends EntityLivingBase {
 
     public boolean canPickUpLoot() {
         Mob m = mcc$mob();
-        return m != null && m.canPickUpLoot();
+        return m != null ? m.canPickUpLoot() : mcc$picksUp;
     }
 
     public void setCanPickUpLoot(boolean canPickup) {
         Mob m = mcc$mob();
         if (m != null) m.setCanPickUpLoot(canPickup);
+        else mcc$picksUp = canPickup;
     }
 
     public boolean isNoDespawnRequired() {
@@ -620,7 +638,7 @@ public abstract class EntityLiving extends EntityLivingBase {
     /** The value of {@link #isNoDespawnRequired()}, for the phantom field accessor (mods override the getter to read the field). */
     private boolean mcc$base$isNoDespawnRequired() {
         Mob m = mcc$mob();
-        return m != null && m.isPersistenceRequired();
+        return m != null ? m.isPersistenceRequired() : mcc$persistent;
     }
 
 
@@ -791,11 +809,12 @@ public abstract class EntityLiving extends EntityLivingBase {
     public void setLeftHanded(boolean leftHanded) {
         Mob m = mcc$mob();
         if (m != null) m.setLeftHanded(leftHanded);
+        else mcc$leftHanded = leftHanded;
     }
 
     public boolean isLeftHanded() {
         Mob m = mcc$mob();
-        return m != null && m.isLeftHanded();
+        return m != null ? m.isLeftHanded() : mcc$leftHanded;
     }
 
     @Override

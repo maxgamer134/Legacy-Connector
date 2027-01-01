@@ -21,6 +21,8 @@ public final class VanillaDataKey1122<T> extends DataParameter<T> {
     /** The modern class that holds the value; a mod's subclass hosted by another entity keeps it as an ordinary synced entry. */
     private final Class<?> modern;
 
+    /** Whether {@link #getter} answers for one without an entity of the game too. */
+    private boolean withoutEntity;
     /** Whether only the game's own entities hold it: a mod's entity keeps it in its data manager. */
     private boolean gamesOnly;
     /** The game's value a change made in place is sent with, null when there is none. */
@@ -40,6 +42,14 @@ public final class VanillaDataKey1122<T> extends DataParameter<T> {
     public static <E extends Entity, T> DataParameter<T> of(int id, DataSerializer<T> serializer, Class<E> owner, T fallback, Function<E, T> getter,
             BiConsumer<E, T> setter) {
         return of(id, serializer, owner, net.minecraft.world.entity.Entity.class, fallback, getter, setter);
+    }
+
+    /** One the legacy class answers itself while no entity of the game stands behind it. */
+    public static <E extends Entity, T> DataParameter<T> always(int id, DataSerializer<T> serializer, Class<E> owner, T fallback, Function<E, T> getter,
+            BiConsumer<E, T> setter) {
+        var key = (VanillaDataKey1122<T>) of(id, serializer, owner, fallback, getter, setter);
+        key.withoutEntity = true;
+        return key;
     }
 
     /** A key whose value lives in modern entities of {@code modern} only. */
@@ -104,6 +114,7 @@ public final class VanillaDataKey1122<T> extends DataParameter<T> {
 
     /** Whether the entity's value comes from the modern state (an entity of the declaring class with a modern counterpart). */
     public boolean handles(Entity entity) {
+        if (withoutEntity && entity != null && entity.mcc$entity == null) return owner.isInstance(entity);
         return entity != null && modern.isInstance(entity.mcc$entity) && owner.isInstance(entity) && !(gamesOnly && entity.mcc$entity instanceof Host1122);
     }
 

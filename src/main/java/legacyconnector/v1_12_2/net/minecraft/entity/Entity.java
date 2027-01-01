@@ -455,10 +455,10 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
 
     /**
      * An entity made in a world of a mod's own has nothing of the game behind it; spawned into a level it gets its host, and keeps its place, speed and
-     * number. A living one does not: its health and attributes were never kept here.
+     * number; a living one its health, gear, effects and attributes too.
      */
     public final void mcc$hostIn(World world) {
-        if (mcc$entity != null || mcc$isView() || this instanceof EntityLivingBase) return;
+        if (mcc$entity != null || mcc$isView() || this instanceof legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer) return;
         var id = mcc$get$entityUniqueID(this); // before the host is there: from then on its own number is the answer
         var host = org.kylebeep.legacyconnector.v1_12_2.entity.Hosts1122.adopt(this, world);
         if (host == null) return;
@@ -476,7 +476,26 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
         modern.setOnGround(ground);
         modern.fallDistance = fallen;
         if (mcc$local_air != 300) setAir(mcc$local_air);
+        if (mcc$local_fire != 0) modern.setRemainingFireTicks(mcc$local_fire);
+        if (mcc$local_timeUntilPortal != 0) modern.setPortalCooldown(mcc$local_timeUntilPortal);
+        if (mcc$local_hurtResistantTime != 0) modern.invulnerableTime = mcc$local_hurtResistantTime;
+        if (mcc$local_noClip) modern.noPhysics = true;
+        if (mcc$local_invulnerable) modern.setInvulnerable(true);
+        if (mcc$local_glowing) modern.setGlowingTag(true);
+        if (mcc$local_silent) modern.setSilent(true);
+        if (mcc$local_noGravity) modern.setNoGravity(true);
+        if (!mcc$local_name.isEmpty()) modern.setCustomName(net.minecraft.network.chat.Component.literal(mcc$local_name));
+        if (mcc$local_nameShown) modern.setCustomNameVisible(true);
+        if (mcc$local_tags != null) for (String tag : mcc$local_tags) modern.addTag(tag);
+        mcc$carried();
     }
+
+    /** The game's entity has come, with what every entity has: a class that kept more itself until now hands it over. */
+    protected void mcc$carried() {}
+
+    /** What one without an entity of the game was told. */
+    private String mcc$local_name = "";
+    private boolean mcc$local_nameShown, mcc$local_silent, mcc$local_noGravity;
 
     public static void mcc$set$world(Entity e, World v) {
         e.mcc$local_world = v;
@@ -1266,9 +1285,12 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
     /** The tag of the layer's own save or load of this entity in progress: the modern entity writes and reads what the game's classes did. */
     private net.minecraft.nbt.CompoundTag mcc$ownTag;
 
-    /** Whether {@code tag} is that one; any other is a mod's (or {@link #mcc$addOldKeys}'s, for a mod), which called this entity's {@code writeEntityToNBT} or {@code readEntityFromNBT} itself. */
+    /**
+     * Whether {@code tag} is that one; any other is a mod's (or {@link #mcc$addOldKeys}'s, for a mod), which called this entity's {@code writeEntityToNBT} or {@code readEntityFromNBT} itself.
+     * Something without an entity of the game (in a world a mod made itself) has nobody else to write its keys.
+     */
     protected final boolean mcc$ownTag(NBTTagCompound tag) {
-        return mcc$ownTag != null && tag.mcc$modern() == mcc$ownTag;
+        return mcc$entity != null && mcc$ownTag != null && tag.mcc$modern() == mcc$ownTag;
     }
 
     /** The modern entity's save, for a mod's tag: many keys kept 1.12.2's name and meaning. */
@@ -1515,6 +1537,10 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
         tag.setBoolean("Invulnerable", mcc$local_invulnerable);
         tag.setInteger("PortalCooldown", mcc$local_timeUntilPortal);
         tag.setUniqueId("UUID", mcc$get$entityUniqueID(this));
+        if (hasCustomName()) tag.setString("CustomName", getCustomNameTag());
+        if (getAlwaysRenderNameTag()) tag.setBoolean("CustomNameVisible", true);
+        if (isSilent()) tag.setBoolean("Silent", true);
+        if (hasNoGravity()) tag.setBoolean("NoGravity", true);
         if (mcc$local_glowing) tag.setBoolean("Glowing", true);
         tag.setBoolean("UpdateBlocked", mcc$local_updateBlocked);
         if (mcc$local_tags == null || mcc$local_tags.isEmpty()) return;
@@ -1549,6 +1575,10 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
         mcc$local_timeUntilPortal = tag.getInteger("PortalCooldown");
         if (tag.hasUniqueId("UUID")) mcc$local_entityUniqueID = tag.getUniqueId("UUID");
         setPosition(x, y, z);
+        if (tag.hasKey("CustomName", 8)) setCustomNameTag(tag.getString("CustomName"));
+        setAlwaysRenderNameTag(tag.getBoolean("CustomNameVisible"));
+        setSilent(tag.getBoolean("Silent"));
+        setNoGravity(tag.getBoolean("NoGravity"));
         mcc$local_glowing = tag.getBoolean("Glowing");
         mcc$local_updateBlocked = tag.getBoolean("UpdateBlocked");
         if (!tag.hasKey("Tags", 9)) return;
@@ -2572,19 +2602,21 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
     }
 
     public boolean isSilent() {
-        return mcc$entity != null && mcc$entity.isSilent();
+        return mcc$entity != null ? mcc$entity.isSilent() : mcc$local_silent;
     }
 
     public void setSilent(boolean value) {
         if (mcc$entity != null) mcc$entity.setSilent(value);
+        else mcc$local_silent = value;
     }
 
     public boolean hasNoGravity() {
-        return mcc$entity != null && mcc$entity.isNoGravity();
+        return mcc$entity != null ? mcc$entity.isNoGravity() : mcc$local_noGravity;
     }
 
     public void setNoGravity(boolean value) {
         if (mcc$entity != null) mcc$entity.setNoGravity(value);
+        else mcc$local_noGravity = value;
     }
 
     /** Bit {@code flag} of the shared flags (0 burning, 1 sneaking, 3 sprinting, 5 invisible, 6 glowing, 7 elytra). */
@@ -3029,26 +3061,28 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
     }
 
     public boolean hasCustomName() {
-        return mcc$entity != null && mcc$entity.hasCustomName();
+        return mcc$entity != null ? mcc$entity.hasCustomName() : !mcc$local_name.isEmpty();
     }
 
     public String getCustomNameTag() {
         var m = mcc$entity;
-        return m == null || m.getCustomName() == null ? "" : m.getCustomName().getString();
+        return m == null ? mcc$local_name : m.getCustomName() == null ? "" : m.getCustomName().getString();
     }
 
     public void setCustomNameTag(String name) {
         // the text it has already, which a mod reads without its colours and its language
         if (mcc$entity != null && mcc$entity.hasCustomName() && getCustomNameTag().equals(name)) return;
         if (mcc$entity != null) mcc$entity.setCustomName(name == null || name.isEmpty() ? null : net.minecraft.network.chat.Component.literal(name));
+        else mcc$local_name = name == null ? "" : name;
     }
 
     public boolean getAlwaysRenderNameTag() {
-        return mcc$entity != null && mcc$entity.isCustomNameVisible();
+        return mcc$entity != null ? mcc$entity.isCustomNameVisible() : mcc$local_nameShown;
     }
 
     public void setAlwaysRenderNameTag(boolean value) {
         if (mcc$entity != null) mcc$entity.setCustomNameVisible(value);
+        else mcc$local_nameShown = value;
     }
 
     public boolean getAlwaysRenderNameTagForRender() {
