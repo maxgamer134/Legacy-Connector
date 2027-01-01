@@ -13,5 +13,6 @@ public final class LegacyConnectorClient {
     public static void register(ModContainer container) {
         container.registerExtensionPoint(IConfigScreenFactory.class, (IConfigScreenFactory) (c, parent) -> new LegacyConnectorConfigScreen(parent));
         org.kylebeep.legacyconnector.client.hud.HudLayout.register();
+        InPlaceOptionRows.register();
     }
 }

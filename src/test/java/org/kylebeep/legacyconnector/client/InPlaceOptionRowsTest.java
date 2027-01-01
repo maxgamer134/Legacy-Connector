@@ -1,6 +1,7 @@
 package org.kylebeep.legacyconnector.client;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -51,7 +52,7 @@ class InPlaceOptionRowsTest {
         final OptionsSubScreen screen;
         final OptionsList list;
         final List<GuiEventListener> standing = new ArrayList<>();
-        final ScreenEvent.Init post;
+        final ScreenEvent.Init.Post post;
 
         Opened(OptionsSubScreen screen) {
             this.screen = screen;
@@ -130,6 +131,28 @@ class InPlaceOptionRowsTest {
         own.list.addSmall(button("Subtitles", 0, 0, 150), null);
         InPlaceOptionRows.addUpTo1192(own.post, twelfth("A"));
         assertEquals("Music+Records Subtitles A", own.rows());
+    }
+
+    /** A mod that listens to the event of both halves adds its button before the list is there and after it. */
+    @Test
+    void aButtonAddedBeforeAndAfterIsOneRow() {
+        var skin = new Opened(new SkinCustomizationScreen(null, null));
+        var pre = new ScreenEvent.Init.Pre(skin.screen, skin.screen.children, skin.standing::add, skin.standing::remove);
+        var first = twelfth("Patreon");
+        InPlaceOptionRows.addUpTo1201(pre, first);
+        InPlaceOptionRows.addUpTo1201(pre, button("Beside done", 305, 273, 80));
+        assertEquals("Patreon Beside done", skin.standing());
+        InPlaceOptionRows.listMade(skin.post);
+        assertEquals("Music+Records Patreon", skin.rows());
+        assertEquals("Beside done", skin.standing());
+        first.setPosition(7, 9); // the list lays its rows out when it draws
+        InPlaceOptionRows.addUpTo1201(skin.post, twelfth("Patreon"));
+        assertEquals("Music+Records Patreon", skin.rows());
+        InPlaceOptionRows.addUpTo1201(skin.post, twelfth("Another"));
+        assertEquals("Music+Records Patreon+Another", skin.rows());
+        assertSame(first, skin.list.children().get(1).children().get(0), "the one a click reached");
+        InPlaceOptionRows.addUpTo1201(skin.post, button("Beside done", 305, 273, 80));
+        assertEquals("Beside done Beside done", skin.standing(), "what stays on the screen stays as the mod had it");
     }
 
     @Test
