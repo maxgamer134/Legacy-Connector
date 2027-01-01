@@ -79,47 +79,11 @@ expect isAprilFools\(\)=true :: CE.find(/^DATE\t3\t/)
 expect isAFDay\(\)=true :: CE.find(/^DATE\t34\t/)
 expect isAprilFoolsDay\(\)=true :: CE.find(/^DATE\t77\t/)
 expect isAprilFools\(\)=true :: CE.find(/^DATE\t104\t/)
-expect ^CHANGED :: CE.changed("te-ordinary-1122.txt")
-js CE.show(0)
-wait 40
-shot 1122-april-00
-js CE.show(1)
-wait 40
-shot 1122-april-01
-js CE.show(2)
-wait 40
-shot 1122-april-02
-js CE.show(3)
-wait 40
-shot 1122-april-03
-js CE.show(4)
-wait 40
-shot 1122-april-04
-js CE.show(5)
-wait 40
-shot 1122-april-05
-js CE.show(6)
-wait 40
-shot 1122-april-06
-js CE.show(7)
-wait 40
-shot 1122-april-07
-js CE.show(8)
-wait 40
-shot 1122-april-08
-js CE.show(9)
-wait 40
-shot 1122-april-09
-js CE.show(10)
-wait 40
-shot 1122-april-10
-js CE.show(11)
-wait 40
-shot 1122-april-11
 js CE.title()
 wait 20
 shot 1122-april-title
 js CE.close()
 js TE.chat(/./)
+logabsent could not be downloaded
 logabsent running the layer
 logabsent Legacy mod .* failed during

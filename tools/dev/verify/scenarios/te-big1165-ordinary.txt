@@ -62,5 +62,6 @@ wait 20
 shot 1165-ordinary-title
 js CE.close()
 js TE.chat(/./)
+logabsent could not be downloaded
 logabsent running the layer
 logabsent Legacy mod .* failed during

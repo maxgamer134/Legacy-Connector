@@ -98,6 +98,21 @@ jobs:
           off=$(( $(date -u -d "2026-12-31 23:55:00" +%s) - $(date +%s) ))
           timeout 60 env LC_FAKE_OFFSET="$off" LD_PRELOAD="$lib" java tools/dev/verify/FakeDateProbe.java 2026-12-31
 
+      # under the faked calendar no certificate is valid, so the layer cannot fetch the original game files itself: here with the real clock, checksums as in VanillaJar and ForgeJar
+      - name: Fetch the original game files before the calendar is faked
+        run: |
+          get() { mkdir -p "$(dirname "$2")"; curl -fsSL --retry 3 -o "$2" "$3"; echo "$1  $2" | sha1sum -c -; }
+          m="$HOME/.minecraft"; lib="$m/libraries/net/minecraftforge/forge"; maven=https://maven.minecraftforge.net/net/minecraftforge/forge
+          mc() { get "$2" "$m/versions/$1/$1.jar" "https://piston-data.mojang.com/v1/objects/$2/client.jar"; }
+          mc 1.12.2 0f275bc1547d01fa5f56ba34bdc87d981ee12daf
+          mc 1.7.10 e80d9b3bf5085002218d4be59e668bac718abbc6
+          mc 1.6.4 1703704407101cf72bd88e68579e3696ce733ecd
+          mc 1.5.2 465378c9dc2f779ae1d6e8046ebc46fb53a57968
+          mc 1.4.7 53ed4b9d5c358ecfff2d8b846b4427b888287028
+          mc b1.7.3 43db9b498cb67058d2e12d394e6507722e71bb45
+          v=1.7.10-10.13.4.1614-1.7.10; get 25fd97f72beca728112256938e03e8105b1b78cc "$lib/$v/forge-$v-universal.jar" "$maven/$v/forge-$v-universal.jar"
+          v=1.12.2-14.23.5.2860; get 029250575d3aa2cf80b56dffb66238a1eeaea2ac "$lib/$v/forge-$v-universal.jar" "$maven/$v/forge-$v-universal.jar"
+
       # the scripts use GNU sed (-i without a suffix) and the like
       - name: Install the GNU tools on a Mac
         if: ${{ inputs.macos }}

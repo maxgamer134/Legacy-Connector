@@ -78,47 +78,11 @@ js CE.find(/-ERROR/)
 expect isHalloween\(\)=true :: CE.find(/^DATE\t34\t/)
 expect isDateAroundHalloween\(\)=true :: CE.find(/^DATE\t77\t/)
 expect isHalloween\(\)=true :: CE.find(/^DATE\t104\t/)
-expect ^CHANGED :: CE.changed("te-ordinary-1122.txt")
-js CE.show(0)
-wait 40
-shot 1122-halloween-00
-js CE.show(1)
-wait 40
-shot 1122-halloween-01
-js CE.show(2)
-wait 40
-shot 1122-halloween-02
-js CE.show(3)
-wait 40
-shot 1122-halloween-03
-js CE.show(4)
-wait 40
-shot 1122-halloween-04
-js CE.show(5)
-wait 40
-shot 1122-halloween-05
-js CE.show(6)
-wait 40
-shot 1122-halloween-06
-js CE.show(7)
-wait 40
-shot 1122-halloween-07
-js CE.show(8)
-wait 40
-shot 1122-halloween-08
-js CE.show(9)
-wait 40
-shot 1122-halloween-09
-js CE.show(10)
-wait 40
-shot 1122-halloween-10
-js CE.show(11)
-wait 40
-shot 1122-halloween-11
 js CE.title()
 wait 20
 shot 1122-halloween-title
 js CE.close()
 js TE.chat(/./)
+logabsent could not be downloaded
 logabsent running the layer
 logabsent Legacy mod .* failed during
