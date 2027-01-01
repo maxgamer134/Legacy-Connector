@@ -48,6 +48,21 @@ class UsedUpHand1710Test {
         assertEquals(0, inventory.getFirstEmptyStack());
     }
 
+    /** Nothing took the used-up stack out of the slot, and the rest is full: an item picked up later finds the room. */
+    @Test
+    void aTickLaterTheSlotIsFree() {
+        var bus = net.neoforged.bus.api.BusBuilder.builder().build();
+        org.kylebeep.legacyconnector.core.UsedUpHand.register(bus);
+        for (int i = 1; i < 36; i++) inventory.setInventorySlotContents(i, new ItemStack(Items.paper, 64));
+        inventory.setInventorySlotContents(0, new ItemStack(Items.glass_bottle, 1));
+        ItemStack.mcc$set$stackSize(inventory.getStackInSlot(0), 0);
+        assertFalse(inventory.addItemStackToInventory(new ItemStack(Items.diamond, 3)));
+        bus.post(new net.neoforged.neoforge.event.tick.LevelTickEvent.Pre(() -> true, null));
+        assertEquals(0, inventory.getFirstEmptyStack());
+        assertTrue(inventory.addItemStackToInventory(new ItemStack(Items.diamond, 3)));
+        assertEquals(3, count(inventory, net.minecraft.world.item.Items.DIAMOND));
+    }
+
     @Test
     void whatTheGameUsedUpLeavesTheSlotFree() {
         inventory.setInventorySlotContents(0, new ItemStack(Items.glass_bottle, 1));

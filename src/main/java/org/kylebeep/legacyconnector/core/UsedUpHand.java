@@ -15,6 +15,11 @@ public final class UsedUpHand {
 
     private UsedUpHand() {}
 
+    /** A click or a bite ends with the tick it came in; the slot is free from then on. */
+    public static void register(net.neoforged.bus.api.IEventBus game) {
+        game.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, net.neoforged.neoforge.event.tick.LevelTickEvent.Pre.class, e -> LAST.remove());
+    }
+
     /** A mod, not the game, used {@code stack} up. */
     public static void usedUp(ItemStack stack) {
         LAST.set(new WeakReference<>(stack));
