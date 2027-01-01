@@ -1,0 +1,5 @@
+{"suite": "wizardry1122-wand-point",
+ "jars": [
+  {"line": ["1.12.2", "ElectroblobsWizardry-4.3.19"], "file": "ElectroblobsWizardry-4.3.19.jar", "project": "curseforge", "version": "8320066", "size": 11039596, "sha1": "21fe1357a056e468b01b420f37c1edeaa8c03ba6", "sha512": "ba5b7d91d9d4de9ba036fe72eeb54d8fd13d0a454c76486f9829819e0b002ee4d19b0bf92598e6b90b3ed5336286d01232dd5e34eaf2abf3517e799a6a4a050c", "url": "https://mediafilez.forgecdn.net/files/8320/66/ElectroblobsWizardry-4.3.19.jar"}
+ ],
+ "missing": []}

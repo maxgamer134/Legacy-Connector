@@ -40,3 +40,4 @@ fe0899048f1796df04e9727bbf1898df30492a00 2629023 Thaumcraft-1.12.2-6.1.BETA26.ja
 70330fd3d7efb14f87523c73e190cd70813dd010 3445172 CookingForBlockheads_1.16.5-9.3.4.jar
 21fe1357a056e468b01b420f37c1edeaa8c03ba6 8320066 ElectroblobsWizardry-4.3.19.jar
 e8343047858ffc6c466ed5cbf468d9eb4debdfa0 9803163 electroblobs-wizardry-redux-0.8.11-forge.jar
+54b0b10d5a01a17dba2b50d2104f2ff970c98f84 2846950 Botania r1.10-363.jar
