@@ -103,7 +103,7 @@ public final class LegacyFormatPacks {
         String rest = p.substring("assets/".length());
         int slash = rest.indexOf('/');
         if (slash <= 0 || slash == rest.length() - 1) return null;
-        String ns = Ids.normalizePath(rest.substring(0, slash)).replace('/', '_');
+        String ns = folder(rest.substring(0, slash));
         String path = Ids.normalizePath(rest.substring(slash + 1));
         if (ns.isEmpty() || path.isEmpty() || ResourceLocation.tryBuild(ns, path) == null) return null;
         return "assets/" + ns + "/" + path;
@@ -150,7 +150,12 @@ public final class LegacyFormatPacks {
     private static String soundRef(String ref, String bareNamespace) {
         int colon = ref.indexOf(':');
         if (colon < 0) return bareNamespace + ":" + Ids.normalizePath(ref);
-        return Ids.namespace(ref.substring(0, colon)) + ":" + Ids.normalizePath(ref.substring(colon + 1));
+        return folder(ref.substring(0, colon)) + ":" + Ids.normalizePath(ref.substring(colon + 1));
+    }
+
+    /** The folder under {@code assets/} of a legacy domain. A dot stays, as in the files the loader takes from a mod's jar, which a pack replaces. */
+    private static String folder(String domain) {
+        return Ids.normalizePath(domain).replace('/', '_');
     }
 
     /** The bytes of {@code name} at the root of the pack (zip or folder), or null. */
