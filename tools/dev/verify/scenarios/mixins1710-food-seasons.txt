@@ -32,12 +32,13 @@ expect ^WHEAT 0 to 7$ :: lcOn(function(w,p){var B=lcM('init.Blocks');w.setBlock(
 # the rule spreadVines: off nothing spreads, on it does
 expect ^VINES off 1 on ([2-9]|\d\d+)$ :: lcOn(function(w,p){var B=lcM('init.Blocks'),r=w.getGameRules();var count=function(){var n=0;for(var x=1;x<=11;x++)for(var y=149;y<=155;y++)for(var z=-5;z<=5;z++)if(w.getBlock(x,y,z)===B.vine)n++;return n;};w.setBlock(7,151,0,B.vine,2,3);r.setOrCreateGameRule('spreadVines','false');for(var i=0;i<4000;i++)B.vine.updateTick(w,7,151,0,lcRandom);var a=count();r.setOrCreateGameRule('spreadVines','true');for(var i=0;i<4000;i++)B.vine.updateTick(w,7,151,0,lcRandom);return 'VINES off '+a+' on '+count();})
 expect ^TEXT (\d+) \1 Hell$ :: (function(){var f=lcM('client.Minecraft').getMinecraft().fontRenderer;return 'TEXT '+f.getStringWidth('Hello World')+' '+mc.font.width('Hello World')+' '+f.trimStringToWidth('Hello World',mc.font.width('Hell'),false);})()
+# the mod answers whether anything falls from the sky (plain grassland: yes, the game's own answer is no), and colours plants by the season it was sent
 cmd /sereneseasons setseason mid_summer
 wait 60
-expect ^SUMMER snow=false leaves=\d+$ :: (function(){var M=lcM('client.Minecraft'),w=M.mcc$get$theWorld(M.getMinecraft()),b=w.getBiomeGenForCoords(0,0);lcSummer=lcM('init.Blocks').leaves.colorMultiplier(w,0,150,0);return 'SUMMER snow='+b.getEnableSnow()+' leaves='+lcSummer;})()
+expect ^SUMMER MID_SUMMER precipitation true flower 16777215$ :: (function(){var M=lcM('client.Minecraft'),w=M.mcc$get$theWorld(M.getMinecraft()),b=w.getBiomeGenForCoords(0,0);return 'SUMMER '+Java.type('sereneseasons.handler.season.SeasonHandler').getClientSeasonTime().getSubSeason()+' precipitation '+b.getEnableSnow()+' flower '+lcM('init.Blocks').yellow_flower.colorMultiplier(w,0,150,0);})()
 cmd /sereneseasons setseason late_autumn
 wait 60
-expect ^AUTUMN other leaves true$ :: (function(){var M=lcM('client.Minecraft'),w=M.mcc$get$theWorld(M.getMinecraft());return 'AUTUMN other leaves '+(lcM('init.Blocks').leaves.colorMultiplier(w,0,150,0)!=lcSummer);})()
+expect ^AUTUMN LATE_AUTUMN precipitation true flower (?!16777215)\d+$ :: (function(){var M=lcM('client.Minecraft'),w=M.mcc$get$theWorld(M.getMinecraft()),b=w.getBiomeGenForCoords(0,0);return 'AUTUMN '+Java.type('sereneseasons.handler.season.SeasonHandler').getClientSeasonTime().getSubSeason()+' precipitation '+b.getEnableSnow()+' flower '+lcM('init.Blocks').yellow_flower.colorMultiplier(w,0,150,0);})()
 cmd /fill -8 149 -4 -4 152 -2 minecraft:oak_leaves[persistent=true]
 wait 40
 shot autumn
