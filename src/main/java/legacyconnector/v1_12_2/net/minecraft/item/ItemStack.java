@@ -47,8 +47,7 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
     public static legacyconnector.v1_12_2.net.minecraftforge.common.capabilities.CapabilityDispatcher mcc$get$capabilities(ItemStack stack) {
         var provider = stack.mcc$capabilities();
         var made = provider == null ? null : provider instanceof legacyconnector.v1_12_2.net.minecraftforge.common.capabilities.CapabilityDispatcher d ? d : new legacyconnector.v1_12_2.net.minecraftforge.common.capabilities.CapabilityDispatcher(java.util.Map.of(), provider);
-        var unsaid = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.unsaid(stack);
-        return unsaid == null ? made : (made != null ? made : new legacyconnector.v1_12_2.net.minecraftforge.common.capabilities.CapabilityDispatcher(java.util.Map.of())).mcc$with(unsaid);
+        return made;
     }
     private boolean mcc$capabilitiesMade;
     /** Phantom: the item's registry delegate (1.12 kept it on the stack). */
@@ -1387,7 +1386,7 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
     /** Forge: a stack whose capabilities start with this data ({@code ForgeCaps}). */
     public ItemStack(Item item, int amount, int meta, NBTTagCompound capNBT) {
         this(item, amount, meta);
-        this.mcc$capNbt = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.takeUnsaid(this, capNBT);
+        this.mcc$capNbt = capNBT;
     }
 
     private int mcc$animationsToGo;

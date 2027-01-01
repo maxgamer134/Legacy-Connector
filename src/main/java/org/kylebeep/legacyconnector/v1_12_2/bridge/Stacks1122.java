@@ -591,40 +591,6 @@ public final class Stacks1122 {
         }
     }
 
-    private static final String DEEPSLATE = "mcc$deepslate", ORE = "mcc$ore", BOOK = "mcc$book";
-
-    /** What {@link ItemStack#copy()} carries beside item, damage, tag and capabilities, or null when there is nothing. */
-    public static net.minecraft.nbt.CompoundTag unsaid(ItemStack stack) {
-        if (stack.isEmpty()) return null;
-        ItemStack copy = stack.copy();
-        var out = new net.minecraft.nbt.CompoundTag();
-        if (copy.mcc$modernExtra != null && !copy.mcc$modernExtra.isEmpty()) {
-            var encoded = org.kylebeep.legacyconnector.core.data.PatchTags.write(copy.mcc$modernExtra);
-            if (encoded != null) out.put(COMPONENTS, encoded);
-        }
-        if (copy.mcc$deepslate) out.putBoolean(DEEPSLATE, true);
-        if (copy.mcc$shownAsOre) out.putBoolean(ORE, true);
-        if (copy.mcc$bookBaseline != null) out.put(BOOK, copy.mcc$bookBaseline);
-        return out.isEmpty() ? null : out;
-    }
-
-    /** Puts what {@link #unsaid} gave into {@code stack}; the capability data without it, {@code data} itself when it holds none. */
-    public static NBTTagCompound takeUnsaid(ItemStack stack, NBTTagCompound data) {
-        if (data == null) return null;
-        net.minecraft.nbt.CompoundTag all = data.mcc$modern();
-        if (!all.contains(COMPONENTS) && !all.contains(DEEPSLATE) && !all.contains(ORE) && !all.contains(BOOK)) return data;
-        stack.mcc$modernExtra = readExtra(data);
-        stack.mcc$deepslate = all.getBoolean(DEEPSLATE);
-        stack.mcc$shownAsOre = all.getBoolean(ORE);
-        stack.mcc$bookBaseline = all.contains(BOOK) ? all.getCompound(BOOK).copy() : null;
-        var rest = all.copy();
-        rest.remove(COMPONENTS);
-        rest.remove(DEEPSLATE);
-        rest.remove(ORE);
-        rest.remove(BOOK);
-        return rest.isEmpty() ? null : new NBTTagCompound(rest);
-    }
-
     /** Applies the component changes {@link #keepComponents} stored, and takes them out of the custom data. */
     private static void restoreComponents(net.minecraft.nbt.CompoundTag data, net.minecraft.world.item.ItemStack out) {
         var saved = data.get(COMPONENTS);
