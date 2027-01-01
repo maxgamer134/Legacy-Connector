@@ -9,7 +9,8 @@ A scenario file: header lines `mods: <version-folder> <jar fragment>` (folder `.
 scripts/, the original CraftTweaker's own folder) and `data: <zip fragment>` (a zip found
 like the jars, extracted into the game directory: the part of a mod's archive its readme puts in the minecraft folder) and `server: [port]` (a
 dedicated server with the same jars, started before the client in its own folder beside the game directory; default port VERIFY_SERVER_PORT or
-25760; a bare `connect` step joins it) and `steps: <scenario>` (the steps of another scenario file run at that point, with this file's jars
+25760; a bare `connect` step joins it) and `serverprop: <key>=<value>` (a line of that server's server.properties, there from its first tick and after
+every restart, e.g. spawn-monsters=false) and `steps: <scenario>` (the steps of another scenario file run at that point, with this file's jars
 and world: one check list for two jar sets, e.g. the same mod family on two Minecraft versions; only the steps are taken, a missing or circular
 reference fails the scenario) and `prop: legacyconnector.<name>=<value>` (a system property of the layer for the client and the scenario's server,
 e.g. an experimental lane that is off by default; such a scenario runs in a client of its own) and `heap: <class> ...` (ci_client.py: a failed heap count prints who holds the old instances, HeapPaths.java) and `failures: all` (a failed expect does not end
@@ -26,7 +27,7 @@ the scenario: the steps after it run too and every failure is reported), and `la
   serverexpect <regex> :: <JavaScript>   an expect evaluated on the dedicated server's thread (binding `server`; needs `server:`)
   serverlogabsent <regex>          the same for the scenario's dedicated server (needs `server:`)
   serverrestart                    the client leaves, the dedicated server saves and stops, a new java process opens the same world and the client
-                                   joins it again (needs `server:`; what earlier serverexpect lines defined is gone)
+                                   joins it again (needs `server:`; what earlier serverexpect lines defined is gone, the test player's mode stays)
   # comment
   player safe|mortal|falls|real    see `player:`; from this step on
 The test player takes no harm and hovers where there is no ground within four blocks below it (ServerPlayerScript), so a scenario can place it anywhere, in
@@ -124,6 +125,7 @@ class Scenario:
         self.name, self.mods, self.world, self.steps, self.scripts, self.data = name, mods, world, steps, list(scripts), list(data)
         self.server = server  # port of the dedicated server the scenario joins, or None
         self.kubejs = None  # folder under scenarios/kubejs that is the game's kubejs folder, as a player copies a pack's
+        self.server_props = []  # "<key>=<value>" lines of that server's server.properties
         self.original = None  # spec of a world the original game's server makes first, as saves/original-<spec> (original_world.py)
         self.server_only = []  # jar fragments of `mods:` that only that original server gets: the client opens the world without them
         self.player = None  # `player:` header: safe, mortal, falls or real; None: what its steps ask for (player_mode)
@@ -183,6 +185,7 @@ def included_steps(name, ref, no, scenario_dir, seen):
 def parse_scenario(name, text, scenario_dir=None, seen=None):
     """scenario_dir: where `steps:` references are looked up (default: the scenarios folder); seen: the chain of names being parsed."""
     mods, world, steps, scripts, data, server, props = [], "minecraft:flat", [], [], [], None, []
+    server_props = []
     seen = list(seen) if seen else [name]
     steps_from, all_failures, heap = [], False, []
     original = kubejs = player = None
@@ -212,6 +215,11 @@ def parse_scenario(name, text, scenario_dir=None, seen=None):
             if val and not val.isdigit():
                 raise ScenarioError("%s:%d: server takes an optional port number" % (name, no))
             server = int(val) if val else int(os.environ.get("VERIFY_SERVER_PORT", "25760"))
+        elif low.startswith("serverprop:"):
+            val = line[11:].strip()
+            if not re.match(r"[a-z][a-z0-9.-]*=\S.*$", val) or val.startswith(SERVER_OWN):
+                raise ScenarioError("%s:%d: serverprop needs '<key>=<value>' of server.properties, and not one the tool sets for the connection" % (name, no))
+            server_props.append(val)
         elif low.startswith("prop:"):
             val = line[5:].strip()
             if not PROP.match(val):
@@ -297,12 +305,15 @@ def parse_scenario(name, text, scenario_dir=None, seen=None):
     for kind in ("serverlogabsent", "serverexpect", "serverrestart"):
         if server is None and any(st.kind == kind for st in steps):
             raise ScenarioError("%s: '%s' needs a 'server:' header" % (name, kind))
+    if server is None and server_props:
+        raise ScenarioError("%s: 'serverprop' needs a 'server:' header" % name)
     if server is not None:
         for st in steps:
             if st.kind == "control" and st.text.strip() == "connect":
                 st.text = "connect 127.0.0.1:%d" % server  # not localhost: it may resolve to ::1 where the server is not bound
     scenario = Scenario(name, mods, world, steps, scripts, data, server, steps_from, props, all_failures, heap)
     scenario.original = original
+    scenario.server_props = server_props
     scenario.kubejs = kubejs
     scenario.server_only = server_only
     scenario.later = later
@@ -330,8 +341,15 @@ def set_player_mode(cl, sc, server):
     mode = player_mode(sc)
     answer = cl.send("player " + mode, 60)
     if server is not None:
-        server.eval('Java.type("org.kylebeep.legacyconnector.core.ServerPlayerScript").mode("%s")' % mode, 60)
+        server_player_mode(server, mode)
     print("test player: %s" % answer, file=sys.stderr, flush=True)
+
+
+def server_player_mode(server, mode):
+    """Tells the dedicated server how the test player behaves: a game of its own, which also forgets it with every restart. None, or why it failed."""
+    server.player = mode
+    answer = server.eval('Java.type("org.kylebeep.legacyconnector.core.ServerPlayerScript").mode("%s")' % mode, 60)
+    return answer[:300] if answer.startswith("error") else None
 
 
 def matches(pattern, answer):
@@ -768,14 +786,19 @@ def prepare(jars, game_dir, scripts=(), data=(), kubejs=None):
         print("data: %d file(s) from %s" % (extract_data(archive, game_dir), os.path.basename(archive)))
 
 
-def server_properties(port, world):
-    """server.properties of a scenario's dedicated server: offline (the test client has no account), its own port, the scenario's world type."""
+# what the client needs to reach the server and to join it: no scenario changes these
+SERVER_OWN = ("server-port=", "query.port=", "server-ip=", "online-mode=", "enforce-secure-profile=", "level-type=", "generator-settings=")
+
+
+def server_properties(port, world, more=()):
+    """server.properties of a scenario's dedicated server: offline (the test client has no account), its own port, the scenario's world type, then its
+    `serverprop:` lines (a later line of a key wins)."""
     props = ["server-port=%d" % port, "query.port=%d" % port, "online-mode=false", "enforce-secure-profile=false", "spawn-protection=0",
              "level-seed=1710", "max-tick-time=-1", "level-type=" + world.replace(":", "\\:"), "gamemode=survival"]
     if world == "minecraft:flat":  # a flat world needs its layers (an empty generator-settings logs "No key layers")
         props.append('generator-settings={"layers"\\:[{"block"\\:"minecraft\\:bedrock","height"\\:1},{"block"\\:"minecraft\\:dirt","height"\\:2},'
                      '{"block"\\:"minecraft\\:grass_block","height"\\:1}],"biome"\\:"minecraft\\:plains"}')
-    return "\n".join(props + [""])
+    return "\n".join(props + list(more) + [""])
 
 
 def offline_uuid(name):
@@ -818,6 +841,7 @@ class Server:
     def __init__(self, game_dir, port):
         self.dir, self.port, self.proc, self.log = game_dir + "-server", port, None, None
         self.scripts, self.asked, self.starts = os.path.join(self.dir, "dev-scripts"), 0, 0
+        self.player = None  # the test player's mode, once set (server_player_mode)
 
     def latest_log(self):
         """The server's logs/latest.log so far ("" before it exists)."""
@@ -855,7 +879,7 @@ class Server:
             time.sleep(0.2)
         return "error: no answer from the dedicated server after %ds" % timeout
 
-    def start(self, jars, world, out_dir, timeout, props=()):
+    def start(self, jars, world, out_dir, timeout, props=(), settings=()):
         for sub in ("mods", "world", "logs", "crash-reports", "dev-scripts", os.path.join(".legacyconnector", "cache")):
             shutil.rmtree(os.path.join(self.dir, sub), ignore_errors=True)
         os.makedirs(os.path.join(self.dir, "mods"), exist_ok=True)
@@ -867,7 +891,7 @@ class Server:
         with open(os.path.join(self.dir, "eula.txt"), "w") as f:
             f.write("eula=true\n")
         with open(os.path.join(self.dir, "server.properties"), "w") as f:
-            f.write(server_properties(self.port, world))
+            f.write(server_properties(self.port, world, settings))
         # VERIFY_SERVER_OPS: player names made operators (default Dev, the development client's name)
         with open(os.path.join(self.dir, "ops.json"), "w") as f:
             f.write(server_ops(os.environ.get("VERIFY_SERVER_OPS", "Dev").split()))
@@ -1177,7 +1201,7 @@ def run_scenarios(scs, out_root, without=()):
     if first.server is not None:
         server = Server(game_dir, first.server)
         try:
-            server.start(jars, first.world, shots, WORLD_TIMEOUT, first.props)
+            server.start(jars, first.world, shots, WORLD_TIMEOUT, first.props, first.server_props)
         except RuntimeError as e:
             server.stop()
             return [("FAIL", str(e))]
@@ -1363,6 +1387,8 @@ def restart_server(cl, server):
     if bad_control_answer(ans):
         return "answered: " + ans[:300]
     bad = server.restart(WORLD_TIMEOUT)
+    if not bad and server.player:
+        bad = server_player_mode(server, server.player)
     if bad:
         return bad
     ans = cl.send("connect 127.0.0.1:%d" % server.port, 120)
@@ -1400,6 +1426,10 @@ def run_step(cl, st, server=None):
         ans = cl.send("shot " + st.text + (" chat" if st.line.split()[2:] == ["chat"] else ""), 60)
         return None if ans.startswith("saved") else ans
     ans = cl.send(st.text or st.line, step_timeout(st))
+    if st.kind == "control" and st.text.startswith("player ") and server is not None:
+        bad = server_player_mode(server, st.text[7:])
+        if bad:
+            return bad
     if st.line.startswith(("js ", "survey ")):
         print("  js -> " + ans[:2000], file=sys.stderr, flush=True)   # a probe's answer, kept in the run's log
     return ("answered: " + ans[:300]) if bad_control_answer(ans) else None

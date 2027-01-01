@@ -413,13 +413,25 @@ class ServerTest(unittest.TestCase):
                 return "ok" if text == "title" else "connected 127.0.0.1:25760"
 
         class Srv:
-            port = 25760
+            port, player, answer = 25760, None, "mortal"
 
             def restart(self, timeout):
                 done.append("restart")
 
-        self.assertIsNone(client.run_step(Cl(), client.Step("serverrestart", "serverrestart", 1), Srv()))
+            def eval(self, js, timeout):
+                done.append(js[js.index("mode("):])
+                return self.answer
+
+        step, srv = client.Step("serverrestart", "serverrestart", 1), Srv()
+        self.assertIsNone(client.run_step(Cl(), step, srv))
         self.assertEqual(["title", "restart", "connect 127.0.0.1:25760"], done)
+        # the new process knows nothing of the test player's mode: it hears it again before the player joins
+        done.clear()
+        self.assertIsNone(client.run_step(Cl(), client.Step("control", "player mortal", 1, text="player mortal"), srv))
+        self.assertIsNone(client.run_step(Cl(), step, srv))
+        self.assertEqual(["player mortal", 'mode("mortal")', "title", "restart", 'mode("mortal")', "connect 127.0.0.1:25760"], done)
+        srv.answer = "error: no answer from the dedicated server after 60s"
+        self.assertIn("no answer", client.run_step(Cl(), step, srv))
 
     def test_server_properties(self):
         props = client.server_properties(25760, "minecraft:flat")
@@ -428,6 +440,14 @@ class ServerTest(unittest.TestCase):
         self.assertIn("level-type=minecraft\\:flat", props)
         self.assertIn("generator-settings=", props)
         self.assertNotIn("generator-settings=", client.server_properties(25760, "minecraft:normal"))
+
+    def test_a_scenario_sets_its_servers_properties(self):
+        sc = client.parse_scenario("x", "server:\nserverprop: spawn-monsters=false\nconnect\n")
+        self.assertEqual(["spawn-monsters=false"], sc.server_props)
+        self.assertTrue(client.server_properties(25760, "minecraft:flat", sc.server_props).endswith("\nspawn-monsters=false\n"))
+        for bad in ("serverprop: spawn-monsters=false\n", "server:\nserverprop: spawn-monsters\n", "server:\nserverprop: server-port=1\n"):
+            with self.assertRaises(client.ScenarioError):
+                client.parse_scenario("x", bad)
 
     def test_serverexpect_asks_the_dedicated_server(self):
         sc = client.parse_scenario("x", "server:\nserverexpect ^players 1$ :: 'players ' + server.getPlayerCount()\n")
