@@ -249,6 +249,22 @@ public final class RegionChunks {
         return finished(region, cx, cz) || orderedBefore(region, cx, cz);
     }
 
+    /**
+     * 1.12.2's {@code World.isChunkGeneratedAt} while a chunk is populated: whether the chunk was made before, in this session or in the save. A
+     * generation region has everything within eight chunks, also where nothing but the starts of structures is known. Where old chunk providers make no
+     * land that stays the answer to "is it loaded" (see {@link #hasTerrain}); this question is another one. A mod that keeps notes with its chunks asks it
+     * to find out whether there are notes to take over, and took the empty ones of a chunk without ground: GregTech's ore veins begin with the height of
+     * the land noted there, which was 0, and none was made.
+     *
+     * <p>A chunk 1.12 would have made earlier (see {@link #generatedBefore}) but nobody has made yet has no notes either, so it does not count. A preview's
+     * neighbours are copies without notes.
+     */
+    public static boolean madeEarlier(WorldGenRegion region, int cx, int cz) {
+        var center = region.getCenter();
+        if (populatedTogether(cx - center.x, cz - center.z)) return true;
+        return !preview(region) && (finished(region, cx, cz) || org.kylebeep.legacyconnector.core.SavedChunks.has(region.getLevel(), cx, cz));
+    }
+
     /** A chunk that is all done, not one another thread is at work on: the player came from there. */
     private static boolean finished(WorldGenRegion region, int cx, int cz) {
         try {
