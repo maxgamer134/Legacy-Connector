@@ -1,0 +1,6 @@
+# tfc1122-land with C2ME, which makes several chunks at once: the same land, whole, also after the world was opened again.
+mods: . c2me-neoforge
+mods: 1.12.2 TerraFirmaCraft-MC1.12.2
+world: tfc:tfc_classic
+failures: all
+steps: tfc1122-land

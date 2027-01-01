@@ -1,0 +1,39 @@
+# The land of TerraFirmaCraft's world type beside the ORIGINAL 1.12.2 game's, same seed (spec forge1122tfcland).
+# EVERY block of the 7x7 chunks (y 0..255) is compared. PAIRS: what is other, ours first, then the original's, with the first place. CHUNKS: how many per chunk.
+# PLACES: the nine depths of original-land-tfc1122. TOPS: columns whose highest ground is another block or at another height.
+mods: 1.12.2 TerraFirmaCraft-MC1.12.2
+world: tfc:tfc_classic
+original: forge1122tfcland
+failures: all
+wait 60
+cmd /gamemode spectator @s
+js J=Java.type;oS=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(server.overworld()));}catch(e){o='error '+e;}});log.info(o);return o;};BP=J('net.minecraft.core.BlockPos');RG=J('net.minecraft.core.registries.BuiltInRegistries');tN=new (J('java.util.IdentityHashMap'))();tName=function(s){var k=tN.get(s);if(k===null||k===undefined){k=String(RG.BLOCK.getKey(s.getBlock()));tN.put(s,k);}return String(k);};'ready'
+expect ^SEED 20241022$ :: oS(function(l){return 'SEED '+l.getSeed();})
+js fId=J('net.minecraft.world.level.block.Block');fA=J('int[]');fN={};fS={};fTake=function(say,T,i){return oS(function(l){var got=0;for(var j=-3;j<=3;j++){var c=l.getChunk(i,j),sec=c.getSections(),lo=c.getMinBuildHeight(),o=new fA(65536);for(var k=0;k<sec.length;k++){var b=lo+k*16;if(b<0||b>255||sec[k].hasOnlyAir())continue;for(var y=0;y<16;y++)for(var z=0;z<16;z++)for(var x=0;x<16;x++){var s=sec[k].getBlockState(x,y,z);if(!s.isAir()){o[(b+y)*256+z*16+x]=fId.getId(s);got++;}}}T[i+' '+j]=o;}return say+' FULL '+i+' blocks '+got;});};'ready'
+expect ^NEW FULL -3 blocks [1-9]\d{5,} :: fTake('NEW',fN,-3)
+expect ^NEW FULL -2 blocks [1-9]\d{5,} :: fTake('NEW',fN,-2)
+expect ^NEW FULL -1 blocks [1-9]\d{5,} :: fTake('NEW',fN,-1)
+expect ^NEW FULL 0 blocks [1-9]\d{5,} :: fTake('NEW',fN,0)
+expect ^NEW FULL 1 blocks [1-9]\d{5,} :: fTake('NEW',fN,1)
+expect ^NEW FULL 2 blocks [1-9]\d{5,} :: fTake('NEW',fN,2)
+expect ^NEW FULL 3 blocks [1-9]\d{5,} :: fTake('NEW',fN,3)
+title
+wait 60
+open original-forge1122tfcland
+wait 100
+cmd /gamemode spectator @s
+expect ^SAVED FULL -3 blocks [1-9]\d{5,} :: fTake('SAVED',fS,-3)
+expect ^SAVED FULL -2 blocks [1-9]\d{5,} :: fTake('SAVED',fS,-2)
+expect ^SAVED FULL -1 blocks [1-9]\d{5,} :: fTake('SAVED',fS,-1)
+expect ^SAVED FULL 0 blocks [1-9]\d{5,} :: fTake('SAVED',fS,0)
+expect ^SAVED FULL 1 blocks [1-9]\d{5,} :: fTake('SAVED',fS,1)
+expect ^SAVED FULL 2 blocks [1-9]\d{5,} :: fTake('SAVED',fS,2)
+expect ^SAVED FULL 3 blocks [1-9]\d{5,} :: fTake('SAVED',fS,3)
+js fOut=(function(){var n=0,bad=0,low=0,pairs={},first={},chunks=[],places=[],heights=[],key,k,nm=function(v){return v==0?'air':tName(fId.stateById(v)).replace('tfc:','').replace('minecraft:','');};for(key in fN){var u=fN[key],v=fS[key],at=key.split(' '),cb=0;for(k=0;k<65536;k++){if(u[k]==0&&v[k]==0)continue;n++;if(u[k]==v[k])continue;var a=nm(u[k]),b=nm(v[k]);if(a==b){low++;continue;}bad++;cb++;var y=k>>8,z=at[1]*16+(k>>4&15),x=at[0]*16+(k&15),p=a+' / '+b;pairs[p]=(pairs[p]||0)+1;if(!first[p])first[p]=x+' '+y+' '+z;if(y>=8&&y<=136&&(y-8)%16==0)places.push(x+' '+y+' '+z+' '+p);}if(cb)chunks.push(key+':'+cb);}var ps=[];for(key in pairs)ps.push(key);ps.sort(function(a,b){return pairs[b]-pairs[a];});fT='FULL places '+n+' other '+bad+' per10000 '+Math.floor(10000*bad/n)+' kinds '+ps.length+' onlystate '+low;fC='CHUNKS '+chunks.join(', ');var say=[];for(k=0;k<ps.length&&k<60;k++)say.push(pairs[ps[k]]+'x '+ps[k]+' @'+first[ps[k]]);fP='PAIRS '+say.join('; ');fL='PLACES '+places.length+' '+places.join('; ');log.info(fT);log.info(fC);log.info(fP);log.info(fL);return 'ready';})()
+expect ^FULL places [1-9]\d{6,} other \d+ per10000 \d{1,2} :: fT
+expect ^CHUNKS :: fC
+expect ^PAIRS :: fP
+expect ^PLACES :: fL
+js fH=(function(){var o=[],k;for(k in fN){var at=k.split(' '),u=fN[k],v=fS[k];for(var i=0;i<256;i++){var t=function(w){for(var y=255;y>=0;y--){var s=w[y*256+i];if(s!=0&&/^tfc:(raw|dirt|grass|dry_grass|gravel|sand|clay|clay_grass|peat|peat_grass|cobble)(_|$)/.test(tName(fId.stateById(s))))return y+' '+tName(fId.stateById(s)).replace('tfc:','');}return 'none';},a=t(u),b=t(v);if(a!=b)o.push((at[0]*16+(i&15))+' '+(at[1]*16+(i>>4))+': '+a+' / '+b);}}var s='TOPS '+o.length+' '+o.slice(0,80).join('; ');log.info(s);return s;})()
+expect ^TOPS :: fH
+logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|VerifyError|Reported exception thrown)

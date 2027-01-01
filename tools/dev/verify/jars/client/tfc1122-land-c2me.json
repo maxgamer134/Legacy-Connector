@@ -1,0 +1,6 @@
+{"suite": "tfc1122-land-c2me",
+ "jars": [
+  {"line": [".", "c2me-neoforge"], "file": "c2me-neoforge-mc1.21.1-0.3.0+alpha.0.93.jar", "project": "COlSi5iR", "version": "KmfiVd28", "size": 4510749, "sha1": "942a6d51d4c475117418a6a36b46833a8128fbc7", "sha512": "7dbb5cabc4669b900c570547fc636ce77b24e08451f4c699db76ec9ed3c805a256323862d7823e7d8c5acd10baa15e83c27dae3384ed5ea765f7e883a41f6045", "url": "https://cdn.modrinth.com/data/COlSi5iR/versions/KmfiVd28/c2me-neoforge-mc1.21.1-0.3.0%2Balpha.0.93.jar"},
+  {"line": ["1.12.2", "TerraFirmaCraft-MC1.12.2"], "file": "TerraFirmaCraft-MC1.12.2-1.7.23.181.jar", "project": "JaCEZUhg", "version": "k4rM7PTU", "size": 28094769, "sha1": "02572c98137f42c8e35bc5a74a7a78699bbad373", "sha512": "69ce7d6e7236769d8db6d48fbb0b9ccb4fc1afceb50bfb7bb3330251bf4817421239dc107a98547a378e0f526b79bd288086243a5b7d258bc139a28cc9754c0f", "url": "https://cdn.modrinth.com/data/JaCEZUhg/versions/k4rM7PTU/TerraFirmaCraft-MC1.12.2-1.7.23.181.jar"}
+ ],
+ "missing": []}
