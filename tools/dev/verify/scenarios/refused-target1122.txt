@@ -1,0 +1,59 @@
+# A refused target stays refused, through a public mod (1.12.2): Reliquary's mob charm. A player who carries the zombie charm is not to be
+# targeted by zombies; the mod says so in LivingSetAttackTargetEvent by setting the zombie's target to null.
+# judge: charm-ignored: the zombie stands near the player and the player has all hearts.
+mods: 1.12.2 Reliquary-1.12.2-1.3.4.796
+world: minecraft:flat
+player: mortal
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule naturalRegeneration false
+cmd /time set 18000
+cmd /difficulty normal
+cmd /tp @s 0.5 150 -0.5 0 10
+cmd /fill -8 149 -8 8 149 8 minecraft:stone
+cmd /fill -8 150 -8 8 154 8 minecraft:air
+cmd /gamemode survival
+cmd /clear @s
+wait 40
+js tT=Java.type;tR=tT('net.minecraft.core.registries.BuiltInRegistries');tPlayer=tT('net.minecraft.world.entity.player.Player');tOn=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p,p.serverLevel()));}catch(e){o='error '+e;}});return o;};tRun=function(c){server.executeBlocking(function(){server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),c);});return c;};tZ=function(l){var it=l.getAllEntities().iterator();while(it.hasNext()){var e=it.next();if(''+tR.ENTITY_TYPE.getKey(e.getType())=='minecraft:zombie'&&e.isAlive())return e;}return null;};sCharm='none';tR.ITEM.keySet().forEach(function(k){if(/^xreliquary:mob_?charm$/.test(''+k))sCharm=''+k;});'ready'
+# the mod is there
+expect ^CHARM xreliquary:mob_?charm$ :: 'CHARM '+sCharm
+expect ^frozen false$ :: 'frozen '+server.tickRateManager().isFrozen()
+# a count at the end of every server tick: did the zombie hold the player as its target then
+js tN=new (Java.type('java.util.concurrent.atomic.AtomicInteger'))();tH=new (Java.type('java.util.concurrent.atomic.AtomicInteger'))();var C=Java.type('java.util.function.Consumer');Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.bus.api.EventPriority').LOWEST,false,Java.type('net.neoforged.neoforge.event.tick.ServerTickEvent$Post').class,new C({accept:function(e){var s=e.getServer(),l=s.overworld(),z=tZ(l);if(z!=null){tN.incrementAndGet();if(z.getTarget() instanceof tPlayer)tH.incrementAndGet();}}}));'listening'
+js tCount=function(){return 'HELD '+tH.get()+' of '+tN.get();};tHealth=function(){return tOn(function(p,l){return 'HEALTH '+p.getHealth().toFixed(1);});};tSummon=function(){tRun('kill @e[type=minecraft:zombie]');tRun('summon minecraft:zombie 0.5 150 0.8 {IsBaby:0b,PersistenceRequired:1b}');tN.set(0);tH.set(0);return 'zombie';};'helpers'
+
+cmd /give @s xreliquary:mob_charm[minecraft:custom_data={type:0b}]
+wait 20
+js tSummon()
+# with the change: never a target, never a hit. Before it: the target stays in some ticks and the zombie strikes
+expect within 45 ^HELD 0 of ([3-9]\d\d|\d{4,})$ :: tCount()
+expect ^HEALTH 20\.0$ :: tHealth()
+shot charm-ignored
+
+# without the charm the same zombie does attack, so the quiet above was the charm
+cmd /clear @s
+js tSummon()
+expect within 40 ^HEALTH (\d|1\d)\.\d$ :: tHealth()
+expect ^HELD [1-9]\d* of \d+$ :: tCount()
+shot no-charm-hit
+
+# ---- save, quit, open again: the charm is still a zombie charm
+js tRun('kill @e[type=minecraft:zombie]')
+cmd /effect give @s minecraft:instant_health 1 4
+cmd /give @s xreliquary:mob_charm[minecraft:custom_data={type:0b}]
+wait 20
+reload
+wait 80
+# the script helpers again
+js tT=Java.type;tR=tT('net.minecraft.core.registries.BuiltInRegistries');tPlayer=tT('net.minecraft.world.entity.player.Player');tOn=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p,p.serverLevel()));}catch(e){o='error '+e;}});return o;};tRun=function(c){server.executeBlocking(function(){server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),c);});return c;};tZ=function(l){var it=l.getAllEntities().iterator();while(it.hasNext()){var e=it.next();if(''+tR.ENTITY_TYPE.getKey(e.getType())=='minecraft:zombie'&&e.isAlive())return e;}return null;};sCharm='none';tR.ITEM.keySet().forEach(function(k){if(/^xreliquary:mob_?charm$/.test(''+k))sCharm=''+k;});'ready'
+js if(typeof tN=='undefined'){tN=new (Java.type('java.util.concurrent.atomic.AtomicInteger'))();tH=new (Java.type('java.util.concurrent.atomic.AtomicInteger'))();var C=Java.type('java.util.function.Consumer');Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.bus.api.EventPriority').LOWEST,false,Java.type('net.neoforged.neoforge.event.tick.ServerTickEvent$Post').class,new C({accept:function(e){var s=e.getServer(),l=s.overworld(),z=tZ(l);if(z!=null){tN.incrementAndGet();if(z.getTarget() instanceof tPlayer)tH.incrementAndGet();}}}));}'listening'
+js tCount=function(){return 'HELD '+tH.get()+' of '+tN.get();};tHealth=function(){return tOn(function(p,l){return 'HEALTH '+p.getHealth().toFixed(1);});};tSummon=function(){tRun('kill @e[type=minecraft:zombie]');tRun('summon minecraft:zombie 0.5 150 0.8 {IsBaby:0b,PersistenceRequired:1b}');tN.set(0);tH.set(0);return 'zombie';};'helpers'
+expect ^frozen false$ :: 'frozen '+server.tickRateManager().isFrozen()
+expect ^CHARMS 1 type:0b$ :: tOn(function(p,l){var n=0,t='';for(var i=0;i<36;i++){var s=p.getInventory().getItem(i);if(''+tR.ITEM.getKey(s.getItem())==sCharm){n+=s.getCount();var d=s.get(Java.type('net.minecraft.core.component.DataComponents').CUSTOM_DATA);t=d==null?'none':String(d.copyTag().get('type'))}}return 'CHARMS '+n+' type:'+t;})
+js tSummon()
+expect within 45 ^HELD 0 of ([3-9]\d\d|\d{4,})$ :: tCount()
+expect ^HEALTH 20\.0$ :: tHealth()
+shot charm-reopened
