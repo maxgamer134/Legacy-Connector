@@ -1,0 +1,15 @@
+# IC2 Classic 2.1.3.5 (1.19.2) puts its button "IC2 Classic Audio" into the next free place of the sound settings (IC2EventHandler.onGuiInit), a grid then, a
+#   scrolling list today: it is a row of that list, below the game's own (#737).
+mods: 1.19.2 IC2Classic-1.19.2-2.1.3.5
+mods: 1.19.2 CarbonConfig-1.19.2-2.1.0
+failures: all
+world: minecraft:flat
+js ROW = function (word) { var s = mc.screen, o = [], list = null; if (s == null) return "no screen"; var all = s.children(); for (var i = 0; i < all.size(); i++) { var c = all.get(i); if (c instanceof Java.type("net.minecraft.client.gui.components.OptionsList")) list = c; } function look(c, where) { try { if (c instanceof Java.type("net.minecraft.client.gui.components.AbstractWidget") && c.getMessage().getString().indexOf(word) >= 0) o.push(where + " " + c.getX() + "," + c.getY() + " " + c.getWidth() + "x" + c.getHeight()); } catch (e) { o.push("error " + e); } } for (var i = 0; i < all.size(); i++) look(all.get(i), "on-the-screen"); if (list != null) { var r = list.children(); for (var i = 0; i < r.size(); i++) { var k = r.get(i).children(); for (var j = 0; j < k.size(); j++) look(k.get(j), "row " + (i + 1) + " of " + r.size()); } } return "ROW " + (o.join("; ") || "none") + (list == null ? " no list" : ""); }; "ready"
+wait 20
+js mc.execute(function () { mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.options.SoundOptionsScreen"))(null, mc.options)); }); "opened"
+wait 20
+shot sound-top
+expect ^ROW row (\d+) of \1 [^;]+$ :: ROW("IC2")
+js (function () { var all = mc.screen.children(); mc.executeBlocking(function () { for (var i = 0; i < all.size(); i++) if (all.get(i) instanceof Java.type("net.minecraft.client.gui.components.OptionsList")) all.get(i).setScrollAmount(10000); }); return "scrolled"; })()
+wait 10
+shot sound-end

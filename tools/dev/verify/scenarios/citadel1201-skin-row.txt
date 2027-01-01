@@ -1,0 +1,13 @@
+# Citadel 2.6.3 (1.20.1) adds a button to the skin settings for its patrons (ClientProxy.screenOpen), a grid then, a scrolling list today: it is a row of
+#   that list, below the game's own (#737). The test player is put on the mod's list of names first.
+mods: 1.20.1 citadel-2.6.3-1.20.1
+failures: all
+world: minecraft:flat
+js ROW = function (word) { var s = mc.screen, o = [], list = null; if (s == null) return "no screen"; var all = s.children(); for (var i = 0; i < all.size(); i++) { var c = all.get(i); if (c instanceof Java.type("net.minecraft.client.gui.components.OptionsList")) list = c; } function look(c, where) { try { if (c instanceof Java.type("net.minecraft.client.gui.components.AbstractWidget") && c.getMessage().getString().indexOf(word) >= 0) o.push(where + " " + c.getX() + "," + c.getY() + " " + c.getWidth() + "x" + c.getHeight()); } catch (e) { o.push("error " + e); } } for (var i = 0; i < all.size(); i++) look(all.get(i), "on-the-screen"); if (list != null) { var r = list.children(); for (var i = 0; i < r.size(); i++) { var k = r.get(i).children(); for (var j = 0; j < k.size(); j++) look(k.get(j), "row " + (i + 1) + " of " + r.size()); } } return "ROW " + (o.join("; ") || "none") + (list == null ? " no list" : ""); }; "ready"
+wait 20
+expect ^PATRON true$ :: (function () { var C = Java.type("com.github.alexthe666.citadel.Citadel"), n = mc.player.getName().getString(); try { if (!C.PATREONS.contains(n)) C.PATREONS.add(n); } catch (e) { var l = new (Java.type("java.util.ArrayList"))(C.PATREONS); l.add(n); C.PATREONS = l; } return "PATRON " + C.PATREONS.contains(n); })()
+js mc.execute(function () { mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.options.SkinCustomizationScreen"))(null, mc.options)); }); "opened"
+wait 20
+shot skin
+js (function () { var o = [], all = mc.screen.children(); for (var i = 0; i < all.size(); i++) o.push(all.get(i).getClass().getSimpleName()); return "CHILDREN " + o.join(" "); })()
+expect ^ROW row (\d+) of \1 [^;]+$ :: ROW("itadel")
