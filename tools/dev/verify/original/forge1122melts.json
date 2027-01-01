@@ -5,6 +5,7 @@
  "seed": 838,
  "starts": {
   "count": 5,
+  "live": "slimeknights\\.tconstruct\\.library\\.(smeltery\\.(MeltingRecipe|CastingRecipe)|MaterialIntegration)$",
   "line": "Added automatic melting recipe for (\\S+) \\(\\S+ (\\S+)\\)"
  },
  "commands": []

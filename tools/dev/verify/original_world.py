@@ -587,6 +587,9 @@ def starts(folder, jar, java, plan):
     seen = []
     for n in range(plan["count"]):
         server = start(folder, jar, None, java)
+        live = subprocess.run([os.path.join(os.path.dirname(java), "jcmd"), str(server.process.pid), "GC.class_histogram"], capture_output=True, text=True).stdout
+        print("original_world: start %d: %s" % (n + 1, ["%s %s" % (r.split()[3].rsplit(".", 1)[-1], r.split()[1]) for r in live.splitlines()
+                                                         if re.search(plan["live"], r)] or live[:300]), flush=True)
         stop(server)
         with open(os.path.join(folder, "logs", "debug.log"), encoding="utf-8", errors="replace") as f:
             found = [m for m in (re.search(plan["line"], line) for line in f) if m]

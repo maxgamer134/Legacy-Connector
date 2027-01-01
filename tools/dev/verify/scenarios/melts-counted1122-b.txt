@@ -1,0 +1,19 @@
+# How many melting recipes does each start make, and which are there twice? Only a count, for comparing starts.
+mods: 1.12.2 Mantle-1.12
+mods: 1.12.2 TConstruct-1.12.2-2.13
+mods: 1.12.2 EnderIO-1.12.2-5.3.72
+mods: 1.12.2 EnderCore-1.12.2-0.5.78
+mods: 1.12.2 Thaumcraft-1.12.2-6.1
+mods: 1.12.2 Baubles-1.12
+mods: . Mekanism-1.21.1-10.7
+failures: all
+wait 20
+js lcJ=Java.type;lcR=lcJ("net.minecraft.core.registries.BuiltInRegistries");lcRL=function(s){return lcJ("net.minecraft.resources.ResourceLocation").parse(s);};lcOn=function(f){var o="";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p,p.serverLevel()));}catch(x){o="failed "+x;}});return o;};lcS=lcJ("org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122");lcIS=function(id){return new (lcJ("net.minecraft.world.item.ItemStack"))(lcR.ITEM.get(lcRL(id)));};lcId=function(s){return lcR.ITEM.getKey(s.getItem())+"*"+s.getCount();};lcOld=function(s){return lcId(lcS.toModern(s));};lcEach=function(c,f){var o=[];for(var i=c.iterator();i.hasNext();)o.push(f(i.next()));return o;};lcTwice=function(keys){var seen={},two=[];keys.forEach(function(k){if(seen[k]===1)two.push(k);seen[k]=(seen[k]||0)+1;});return keys.length+" twice "+two.length+" "+two.sort().slice(0,12).join(" ; ");}; "x"
+js lcTwos=function(keys){var seen={},two={};keys.forEach(function(k){if(seen[k])two[k]=1;seen[k]=1;});return Object.keys(two).sort();}; "x"
+js lcMelts=function(){return lcEach(lcJ("slimeknights.tconstruct.library.TinkerRegistry").getAllMeltingRecipies(),function(r){return r.output.getFluid().getName()+" "+r.output.amount+" <- "+lcEach(r.input.getInputs(),lcOld).sort().join("/");});}; "x"
+js lcOf=function(m){return lcTwos(lcMelts()).filter(function(k){return k.indexOf(m+" ")==0;}).map(function(k){return k.substring(m.length+1).replace(" <- ","=");}).join(",");}; "x"
+expect ^twice cobalt .*$ :: lcOn(function(){return "twice cobalt "+lcOf("cobalt");})
+expect ^twice knightslime .*$ :: lcOn(function(){return "twice knightslime "+lcOf("knightslime");})
+expect ^twice obsidian .*$ :: lcOn(function(){return "twice obsidian "+lcOf("obsidian");})
+expect ^twice ardite .*$ :: lcOn(function(){return "twice ardite "+lcOf("ardite");})
+expect ^melts \d+ integrations .*$ :: lcOn(function(){var n={};lcEach(lcJ("slimeknights.tconstruct.library.TinkerRegistry").getMaterialIntegrations(),function(i){var k=(i.material==null?"-":i.material.identifier)+"/"+(i.fluid==null?"-":i.fluid.getName());n[k]=(n[k]||0)+1;return k;});return "melts "+lcMelts().length+" integrations "+Object.keys(n).map(function(k){return k+(n[k]>1?" x"+n[k]:"");}).join(", ");})
