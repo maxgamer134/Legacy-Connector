@@ -23,22 +23,28 @@ import suite_jars  # noqa: E402
 
 NOT_OLD = {"minecraft", "neoforge", "forge", "c", "curios", "legacyconnector", "terrablender"}
 KINDS = ("block", "item", "entity_type")
-SIDE = 84  # places in a row, three blocks apart: 252 blocks, inside the 256 by 256 that one /forceload takes
+SIDE = 64  # places in a row: four in a chunk, three blocks apart, over the 256 blocks that one /forceload takes
 NAME = re.compile(r"\b([a-z0-9_.-]+:[a-z0-9_./-]+)\b")
 
 
 def place(n, y):
-    return n % SIDE * 3 + 1, y + n // (SIDE * SIDE) * 5, n // SIDE % SIDE * 3 + 1
+    """Two blocks or more from every chunk border: releases up to 0.6.3 wait forever at a start for the chunk beside a tile that changes in its load event."""
+    row, col = n // SIDE % SIDE, n % SIDE
+    return col // 4 * 16 + col % 4 * 3 + 2, y + n // (SIDE * SIDE) * 5, row // 4 * 16 + row % 4 * 3 + 2
 
 
 class Server:
-    def __init__(self, folder, java, args, log):
+    def __init__(self, folder, java, args, log, seconds=900):
         self.folder, self.log, self.marks = folder, log, 0
         self.out = open(log, "wb")
         # a question about content that is gone is answered with yes, as a server's owner would after reading it
         self.p = subprocess.Popen([java, "-Xmx6G", "-Dfml.queryResult=confirm", "@" + args, "nogui"], cwd=folder, stdin=subprocess.PIPE,
                                   stdout=self.out, stderr=subprocess.STDOUT)
-        self.until(r"Done \([0-9.,]+s\)! For help", 900, "start")
+        try:
+            self.until(r"Done \([0-9.,]+s\)! For help", seconds, "start")
+        except RuntimeError:
+            self.kill()
+            raise
 
     def text(self, begin=0):
         with open(self.log, "rb") as f:
@@ -241,9 +247,14 @@ def main():
             f.writelines("%s\t%d\t%s\n" % (k, n, name) for k in KINDS for n, name in enumerate(made[k]) if n in first[k])
         shutil.make_archive(os.path.join(work, "world"), "zip", saved)
 
-        s = Server(server, java, args, log("2-opened-by-the-release"))
-        again = look(s, made)
-        s.stop()
+        try:
+            s = Server(server, java, args, log("2-opened-by-the-release"), 420)
+            again = look(s, made)
+            s.stop()
+        except RuntimeError as e:  # the newer jar must open it all the same; what was seen before the save is the measure then
+            say("THE RELEASE DOES NOT OPEN ITS OWN WORLD AGAIN: %s; measured by what it saw before the save" % e)
+            s.kill()
+            again = first
 
         shutil.rmtree(world)
         shutil.copytree(saved, world)

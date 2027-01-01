@@ -19,6 +19,7 @@ jobs:
       matrix:
         include:
           - { old: 0.6.3, suite: old-saves-1710 }
+          - { old: 0.6.3, suite: old-saves-1122 }
     steps:
       - uses: actions/checkout@v7
         with:
