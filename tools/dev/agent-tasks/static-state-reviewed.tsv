@@ -796,6 +796,7 @@ core.TileTickReads	ticking	ok	The server tick borrows the tile until leave resto
 core.TileTickReads	MISSED	ok	Chunks the running tick read as air; enter and leave of the outermost tick empty it.
 core.TileTickReads	WRITES	ok	Writes of the running tick; emptied with MISSED.
 core.TileTickReads	FAR	ok	Counts by block; a block lives as long as the game.
+core.TileTickReads	taken	ok	The last block the running tick took away; emptied with MISSED.
 core.TileTickReads	spentOn	ok	A weak reference to the server.
 v1_7_10.client.AtlasUV	CACHE	ok	Client resource state. Model or atlas rebuild replaces cached resource views; switching worlds does not unload the resource pack.
 v1_7_10.client.ClasspathTextures	QUEUED	ok	Client texture staging. The resource pipeline consumes pending names, listeners or upload data, not a level or entity lookup.

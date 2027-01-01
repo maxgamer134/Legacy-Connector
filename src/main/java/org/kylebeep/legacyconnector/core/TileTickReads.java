@@ -48,6 +48,14 @@ public final class TileTickReads {
     private static final java.util.Map<Place, Boolean> WRITES = new java.util.HashMap<>();
     private static boolean missed;
 
+    /** A block the running tick took away or changed after it read a chunk as missing: what a refused write was to put elsewhere. */
+    private record Taken(ServerLevel level, BlockPos at, net.minecraft.world.level.block.state.BlockState state, String data) {}
+
+    private static Taken taken;
+    /** Lines about refused writes in one tick of the server. */
+    private static final int LINES = 20;
+    private static int lines, linesTick;
+
     /** What one kind of tile entity read in chunks nobody had asked for: chunks that came, chunks that read as air, the most in one tick, and the time. */
     private static final class Far {
         int came, air, most, now;
@@ -78,6 +86,7 @@ public final class TileTickReads {
     private static void forget() {
         MISSED.clear();
         WRITES.clear();
+        taken = null;
         missed = false;
     }
 
@@ -92,16 +101,22 @@ public final class TileTickReads {
     /** The server is gone: says which machines read far land, and begins anew. */
     public static void stopped() {
         if (FAR.isEmpty()) return;
-        LOG.info("Land far away that tile entities read in their own ticks: {}", counts());
+        LOG.info("Far land read by machines: {}", counts(5));
         FAR.clear();
     }
 
     /** For a look at a running game: far land by kind of tile entity. Server thread only. */
     public static String counts() {
-        var out = new StringBuilder();
-        FAR.forEach((kind, far) -> out.append(out.isEmpty() ? "" : "; ").append(String.valueOf(kind)).append(": ").append(far.came).append(" came, ").append(far.air)
-                .append(" read as air, at most ").append(far.most).append(" in one tick, ").append(far.nanos / 1_000_000L).append(" ms"));
-        return out.isEmpty() ? "none" : out.toString();
+        return counts(Integer.MAX_VALUE);
+    }
+
+    private static String counts(int kinds) {
+        if (FAR.isEmpty()) return "none";
+        String said = FAR.entrySet().stream().sorted(java.util.Comparator.comparingInt(e -> -e.getValue().came - e.getValue().air)).limit(kinds).map(e -> {
+            Far far = e.getValue();
+            return e.getKey() + ": " + far.came + " chunks came, " + far.air + " read as air, at most " + far.most + " in one tick, " + far.nanos / 1_000_000L + " ms";
+        }).collect(java.util.stream.Collectors.joining("; "));
+        return FAR.size() > kinds ? said + "; and " + (FAR.size() - kinds) + " more kinds" : said;
     }
 
     private static boolean onServerThread(Level level) {
@@ -183,7 +198,10 @@ public final class TileTickReads {
     public static boolean refuses(net.minecraft.world.level.LevelAccessor land, BlockPos pos) {
         if (!missed || !(land instanceof ServerLevel level) || !level.getServer().isSameThread() || ticking == null || ArrivingChunks.telling()) return false;
         int cx = pos.getX() >> 4, cz = pos.getZ() >> 4;
-        if (!MISSED.contains(new Missed(level, ChunkPos.asLong(cx, cz)))) return false;
+        if (!MISSED.contains(new Missed(level, ChunkPos.asLong(cx, cz)))) {
+            remember(level, pos);
+            return false;
+        }
         Place place = new Place(level, pos.asLong());
         Boolean known = WRITES.get(place);
         if (known != null) return known;
@@ -195,11 +213,42 @@ public final class TileTickReads {
             empty[0] = chunk != null && chunk.getBlockState(pos).isAir();
         });
         WRITES.put(place, !empty[0]);
-        if (!empty[0] && REPORTED.add("write " + kind(host))) {
-            LOG.warn("{} at {} read chunk {}, {} as air and then wrote to {} in the same tick: refused, so that what stands there stays", kind(host), host.getBlockPos(), cx, cz,
-                    pos.toShortString());
-        }
+        if (!empty[0]) refused(host, level, pos);
         return !empty[0];
+    }
+
+    /** What stands at a place the tick is about to change, with its data: a machine that moves blocks takes them away first. */
+    private static void remember(ServerLevel level, BlockPos pos) {
+        if (taken != null && taken.level() == level && taken.at().equals(pos)) return; // its tile entity went first, then the block
+        var chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
+        if (chunk == null || level.isOutsideBuildHeight(pos)) return;
+        var state = chunk.getBlockState(pos);
+        if (state.isAir()) return;
+        String data = "";
+        try {
+            BlockEntity there = state.hasBlockEntity() ? chunk.getBlockEntity(pos) : null;
+            if (there != null) data = there.saveWithId(level.registryAccess()).toString();
+        } catch (RuntimeException | LinkageError e) {
+            data = "(its data cannot be saved: " + e + ")";
+        }
+        taken = new Taken(level, pos.immutable(), state, data);
+    }
+
+    /** Says what the machine was to put where, so that an owner can give it back. */
+    private static void refused(BlockEntity host, ServerLevel level, BlockPos pos) {
+        int tick = level.getServer().getTickCount();
+        if (linesTick != tick) {
+            linesTick = tick;
+            lines = 0;
+        }
+        if (++lines > LINES) {
+            if (lines == LINES + 1) LOG.warn("More writes of this tick are refused and not listed");
+            return;
+        }
+        Taken from = taken;
+        LOG.warn("{} at {} read {} in {} as air, and something stands there: its write is refused.{}", kind(host), host.getBlockPos().toShortString(), pos.toShortString(),
+                level.dimension().location(), from == null ? "" : " It took this away before, from " + from.at().toShortString() + " in " + from.level().dimension().location() + ": "
+                        + from.state() + (from.data().isEmpty() ? "" : " " + from.data()));
     }
 
     /** Whether the game or a legacy ticket has asked for the chunk, so that the old games had it. */
