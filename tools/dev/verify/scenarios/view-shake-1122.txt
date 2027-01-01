@@ -1,9 +1,9 @@
 # 1.12.2 posted CameraSetup in EntityRenderer.orientCamera after the pull back of the third person, but the three turns by its answer were the last calls and acted on the world first:
 # a shaken view swings round the player, and from the front it is turned round with the view. In bed the answer turned the view off the bed's angle.
-# CameraOverhaul Vintage 2.0.6.3 answers the event every frame and shakes the view. Every drawn frame compares the camera's place and turn with the old calls multiplied out in their order, from the entity's angles and the mod's answer.
+# CameraOverhaul Vintage 2.1.0 answers the event every frame and shakes the view (2.0.6.3 turned the view with GL calls of its own and answered nothing). Every drawn frame compares the camera's place and turn with the old calls multiplied out in their order, from the entity's angles and the mod's answer.
 # The last part writes EntityRenderer.thirdPersonDistancePrev each frame, as a mod does by reflection: distance = written + (4 - written) * partialTicks.
 failures: all
-mods: 1.12.2 cameraoverhaul-v2.0.6.3-vintage
+mods: 1.12.2 cameraoverhaul-v2.1.0-vintage
 world: minecraft:flat
 player: falls
 wait 80
