@@ -21,35 +21,14 @@ expect ^crucible copper true tin true lead true silver false$ :: lcOn(function()
 js lcAlloys=function(){return lcEach(lcJ("crazypants.enderio.base.recipe.alloysmelter.AlloyRecipeManager").getInstance().getRecipes(),function(r){return lcOld(r.getOutput())+" <- "+lcEach(r.getInputStackAlternatives(),function(l){return lcEach(l,lcOld).sort().join("/");}).sort().join(" + ");});}; "x"
 expect ^alloys bronze [1-9]\d* steel [1-9]\d* electrum 0$ :: lcOn(function(){var a=lcAlloys();return "alloys "+["bronze","steel","electrum"].map(function(m){return m+" "+a.filter(function(k){return k.indexOf("ingot_"+m+"*")>=0&&k.indexOf("ingot_"+m+"*")<k.indexOf(" <- ");}).length;}).join(" ");})
 js lcTwos=function(keys){var seen={},two={};keys.forEach(function(k){if(seen[k])two[k]=1;seen[k]=1;});return Object.keys(two).sort();}; "x"
-# what has an item to melt, and (none) what was made for a name that no item has
-js lcMelts=function(none){return lcEach(lcJ("slimeknights.tconstruct.library.TinkerRegistry").getAllMeltingRecipies(),function(r){return r.output.getFluid().getName()+" "+r.output.amount+" <- "+lcEach(r.input.getInputs(),function(s){var m=lcS.toModern(s),t=/Material:"?(\w+)/.exec(String(m.getComponentsPatch()));return lcId(m)+(t?"("+t[1]+")":"");}).sort().join("/");}).filter(function(k){return /<- $/.test(k)==!!none;});}; "x"
-# the same way twice, the liquid's name set apart: what one metal of Tinkers itself has twice, every metal has
-js lcKinds=function(none){var by={};lcTwos(lcMelts(none)).forEach(function(k){var n=k.split(" ")[0],w=k.substring(n.length+1);(by[w]=by[w]||[]).push(n);});return Object.keys(by).sort().map(function(w){return "{"+w+": "+by[w].join(" ")+"}";}).join(" ");}; "x"
-expect ^PART ALLOYS :: lcOn(function(){return "PART ALLOYS 0 "+lcTwos(lcAlloys()).join(" ; ").substring(0,240);})
-expect ^PART ALLOYS :: lcOn(function(){return "PART ALLOYS 1 "+lcTwos(lcAlloys()).join(" ; ").substring(240,480);})
-expect ^PART ALLOYS :: lcOn(function(){return "PART ALLOYS 2 "+lcTwos(lcAlloys()).join(" ; ").substring(480,720);})
-expect ^PART ALLOYS :: lcOn(function(){return "PART ALLOYS 3 "+lcTwos(lcAlloys()).join(" ; ").substring(720,960);})
-expect ^PART ALLOYS :: lcOn(function(){return "PART ALLOYS 4 "+lcTwos(lcAlloys()).join(" ; ").substring(960,1200);})
-expect ^PART ALLOYS :: lcOn(function(){return "PART ALLOYS 5 "+lcTwos(lcAlloys()).join(" ; ").substring(1200,1440);})
-expect ^PART ALLOYS :: lcOn(function(){return "PART ALLOYS 6 "+lcTwos(lcAlloys()).join(" ; ").substring(1440,1680);})
-expect ^PART ALLOYS :: lcOn(function(){return "PART ALLOYS 7 "+lcTwos(lcAlloys()).join(" ; ").substring(1680,1920);})
-expect ^PART MELTS :: lcOn(function(){return "PART MELTS 0 "+lcKinds().substring(0,240);})
-expect ^PART MELTS :: lcOn(function(){return "PART MELTS 1 "+lcKinds().substring(240,480);})
-expect ^PART MELTS :: lcOn(function(){return "PART MELTS 2 "+lcKinds().substring(480,720);})
-expect ^PART MELTS :: lcOn(function(){return "PART MELTS 3 "+lcKinds().substring(720,960);})
-expect ^PART MELTS :: lcOn(function(){return "PART MELTS 4 "+lcKinds().substring(960,1200);})
-expect ^PART MELTS :: lcOn(function(){return "PART MELTS 5 "+lcKinds().substring(1200,1440);})
-expect ^PART MELTS :: lcOn(function(){return "PART MELTS 6 "+lcKinds().substring(1440,1680);})
-expect ^PART MELTS :: lcOn(function(){return "PART MELTS 7 "+lcKinds().substring(1680,1920);})
-expect ^PART MELTS :: lcOn(function(){return "PART MELTS 8 "+lcKinds().substring(1920,2160);})
-expect ^PART MELTS :: lcOn(function(){return "PART MELTS 9 "+lcKinds().substring(2160,2400);})
-expect ^PART MELTS :: lcOn(function(){return "PART MELTS 10 "+lcKinds().substring(2400,2640);})
-expect ^PART MELTS :: lcOn(function(){return "PART MELTS 11 "+lcKinds().substring(2640,2880);})
-expect ^PART NONE :: lcOn(function(){return "PART NONE 0 "+lcKinds(true).substring(0,240);})
-expect ^PART NONE :: lcOn(function(){return "PART NONE 1 "+lcKinds(true).substring(240,480);})
-expect ^PART NONE :: lcOn(function(){return "PART NONE 2 "+lcKinds(true).substring(480,720);})
-expect ^PART NONE :: lcOn(function(){return "PART NONE 3 "+lcKinds(true).substring(720,960);})
-expect ^PART COUNT :: lcOn(function(){return "PART COUNT melting "+lcMelts().length+" twice "+lcTwos(lcMelts()).length+" none "+lcMelts(true).length+" twice "+lcTwos(lcMelts(true)).length;})
+js lcMelts=function(){return lcEach(lcJ("slimeknights.tconstruct.library.TinkerRegistry").getAllMeltingRecipies(),function(r){return r.output.getFluid().getName()+" "+r.output.amount+" <- "+lcEach(r.input.getInputs(),lcOld).sort().join("/");});}; "x"
+js lcOf=function(m){return lcTwos(lcMelts()).filter(function(k){return k.indexOf(m+" ")==0;}).map(function(k){return k.substring(m.length+1).replace(" <- ","=");}).join(",");}; "x"
+# Ender IO has six alloys twice by itself, with and without the repair
+expect ^alloys \d+ twice 6 ?$ :: lcOn(function(){var a=lcAlloys();return "alloys "+a.length+" twice "+lcTwos(a).length;})
+# Tinkers melts some things twice for every metal: the metals it now knows have that as well, and nothing else is there twice that was not before
+expect ^melts twice: copper 576=,72=tconstruct:shard\*1 brass 576=$ :: lcOn(function(){return "melts twice: "+["copper","brass"].map(function(m){return m+" "+lcOf(m);}).join(" ");})
+expect ^melts twice: bronze 576=,72=tconstruct:shard\*1 lead 576=,72=tconstruct:shard\*1 steel 576=,72=tconstruct:shard\*1 tin 576=$ :: lcOn(function(){return "melts twice: "+["bronze","lead","steel","tin"].map(function(m){return m+" "+lcOf(m);}).join(" ");})
+expect ^all others melt twice 84$ :: lcOn(function(){return "all others melt twice "+lcTwos(lcMelts()).filter(function(k){return !/^(bronze|lead|steel|tin) /.test(k);}).length;})
 # nothing twice
 expect ^recipes \d+ twice 0 ?$ :: lcOn(function(p,l){var n=0;return "recipes "+lcTwice(lcEach(server.getRecipeManager().getRecipes(),function(h){var r=h.value();if(!/^(minecraft|c|legacyconnector.*|tconstruct|enderio|endercore|thaumcraft)$/.test(h.id().getNamespace()))return "other "+n++;var g=r.getIngredients();if(g.isEmpty()||r.isSpecial())return "special "+n++;var w="";try{w=r.getWidth()+"x"+r.getHeight();}catch(x){}var s=r.getResultItem(l.registryAccess());return String(lcR.RECIPE_TYPE.getKey(r.getType()))+" "+lcId(s)+" "+s.getComponentsPatch()+" "+w+" <- "+lcEach(g,function(i){return Java.from(i.getItems()).map(function(x){return lcId(x)+x.getComponentsPatch();}).sort().join("/");}).join(" + ");}));})
 cmd /give @s enderio:block_alloy_smelter
