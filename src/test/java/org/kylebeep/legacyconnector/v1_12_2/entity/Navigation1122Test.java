@@ -235,6 +235,10 @@ class Navigation1122Test {
         var ground = host().createNavigation(null);
         assertInstanceOf(Navigation1122.Ground.class, ground);
         assertInstanceOf(Navigation1122.Search.class, search(ground));
+        var evaluator = PathNavigation.class.getDeclaredField("nodeEvaluator");
+        evaluator.setAccessible(true);
+        assertInstanceOf(Navigation1122.Walk.class, evaluator.get(ground));
+        org.junit.jupiter.api.Assertions.assertTrue(((NodeEvaluator) evaluator.get(ground)).canPassDoors());
 
         var sync = MobHost1122.class.getDeclaredMethod("syncNavigation");
         sync.setAccessible(true);
@@ -247,5 +251,33 @@ class Navigation1122Test {
             assertInstanceOf(kind.getValue(), host.getNavigation());
             assertInstanceOf(Navigation1122.Search.class, search(host.getNavigation()));
         }
+    }
+
+    private static Node node(int x, int z, PathType type, float malus) {
+        var node = new Node(x, 0, z);
+        node.type = type;
+        node.costMalus = malus;
+        return node;
+    }
+
+    /** {@code WalkNodeProcessor.findPathOptions}: a corner is offered only between two places that are open or worse than plain ground. */
+    @Test
+    void freeGroundHasNoCorners() {
+        var today = new Navigation1122.Walk() {
+            @Override
+            boolean straight() {
+                return false;
+            }
+        };
+        var walk = new Navigation1122.Walk();
+        var root = node(0, 0, PathType.WALKABLE, 0);
+        Node free = node(1, 0, PathType.WALKABLE, 0), free2 = node(0, 1, PathType.WALKABLE, 0), edge = node(1, 0, PathType.OPEN, 0),
+                edge2 = node(0, 1, PathType.OPEN, 0), worse = node(0, 1, PathType.DANGER_OTHER, 8), blocked = node(0, 1, PathType.BLOCKED, -1);
+        org.junit.jupiter.api.Assertions.assertTrue(today.isDiagonalValid(root, free, free2), "a 1.8.9 mob");
+        org.junit.jupiter.api.Assertions.assertFalse(walk.isDiagonalValid(root, free, free2));
+        org.junit.jupiter.api.Assertions.assertFalse(walk.isDiagonalValid(root, edge, free2));
+        org.junit.jupiter.api.Assertions.assertTrue(walk.isDiagonalValid(root, edge, edge2));
+        org.junit.jupiter.api.Assertions.assertTrue(walk.isDiagonalValid(root, edge, worse));
+        org.junit.jupiter.api.Assertions.assertFalse(walk.isDiagonalValid(root, edge, blocked), "nobody squeezes past a blocked place");
     }
 }
