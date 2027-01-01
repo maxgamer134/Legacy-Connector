@@ -181,6 +181,20 @@ class RecipeCompatTest {
         assertEquals("othermod:honey", modern.getAsJsonArray("results").get(0).getAsJsonObject().get("id").getAsString());
     }
 
+    /** An old {@code fromJson(id, json)} a mod's own 1.21.1 build still has does not make it a reader of 1.20.1's recipe files. */
+    @Test
+    void nativeSerializerWithAnOldMethodReadsTheReshapedFile() {
+        Object serializer = new OldMethodSerializer();
+        assertTrue(RecipeCompat.hostedSerializer(serializer, c -> false), "a translated mod's serializer");
+        assertFalse(RecipeCompat.hostedSerializer(serializer, c -> c == OldMethodSerializer.class), "an installed 1.21.1 mod's serializer");
+    }
+
+    public static final class OldMethodSerializer {
+        public Object fromJson(ResourceLocation id, com.google.gson.JsonObject json) {
+            return null;
+        }
+    }
+
     /**
      * ATM9 census: Theurgy's calcination recipes guarded by {@code not tag_empty} (even of {@code minecraft:dirt}) were missing in the pack. KubeJS reads
      * Forge's {@code RecipeManager.context} once, when the server's resources are created, and tests every recipe's conditions with it during the reload;

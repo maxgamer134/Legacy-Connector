@@ -38,6 +38,50 @@ class ServerStartClassesTest {
         assertTrue(clientClassNeeded(Passes.class.getName()) != null);
     }
 
+    /**
+     * Jade loads the plugin of the server half by its name on a dedicated server too. A level of the client handed on as a plain level in one of the classes
+     * it registers was enough to lose the whole plugin there ("Error loading plugin", and no legacy block or entity had its server data in the tooltip).
+     */
+    @Test
+    void jadesServerPluginVerifiesWithoutClientClasses() throws Exception {
+        Class.forName("snownee.jade.api.IWailaPlugin", false, ServerStartClassesTest.class.getClassLoader()); // else nothing below would be checked
+        Set<String> classes = new TreeSet<>();
+        java.util.ArrayDeque<String> open = new java.util.ArrayDeque<>(List.of("org.kylebeep.legacyconnector.compat.jade.LegacyConnectorJadeCommonPlugin"));
+        while (!open.isEmpty()) {
+            String name = open.pop();
+            if (classes.add(name)) open.addAll(madeOrCalled(name, classes.size() == 1 ? "register" : "registerCommon"));
+        }
+        assertTrue(classes.contains("org.kylebeep.legacyconnector.compat.jade.LegacyWailaData1710") && classes.contains("org.kylebeep.legacyconnector.compat.jade.LegacyJade1122"),
+                classes.toString());
+        List<String> failed = new ArrayList<>();
+        for (String name : classes) {
+            String client = clientClassNeeded(name);
+            if (client != null) failed.add(name + " needs " + client);
+        }
+        assertTrue(failed.isEmpty(), String.join("\n", failed));
+    }
+
+    /** The bridge's own classes that {@code method} of {@code owner} makes or calls statically. */
+    private static Set<String> madeOrCalled(String owner, String method) throws IOException {
+        Set<String> out = new TreeSet<>();
+        String pack = LAYER + "compat/jade/";
+        try (InputStream in = ServerStartClassesTest.class.getClassLoader().getResourceAsStream(owner.replace('.', '/') + ".class")) {
+            new ClassReader(in).accept(new ClassVisitor(Opcodes.ASM9) {
+                @Override
+                public MethodVisitor visitMethod(int access, String name, String desc, String signature, String[] exceptions) {
+                    if (!name.equals(method)) return null;
+                    return new MethodVisitor(Opcodes.ASM9) {
+                        @Override
+                        public void visitMethodInsn(int opcode, String callee, String calleeName, String calleeDesc, boolean itf) {
+                            if (callee.startsWith(pack) && (opcode == Opcodes.INVOKESTATIC || calleeName.equals("<init>"))) out.add(callee.replace('/', '.'));
+                        }
+                    };
+                }
+            }, ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
+        }
+        return out;
+    }
+
     /** What must not be in a common class. */
     static final class Passes {
         static void renderer(net.minecraft.client.renderer.entity.EntityRenderer<?> renderer) {}
