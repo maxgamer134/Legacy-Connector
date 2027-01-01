@@ -45,7 +45,7 @@ public class SurfaceBuilder1165 {
     public static final SurfaceBuilder1165 SWAMP = new SurfaceBuilder1165("swamp");
     /** 1.16's badlands bands (BadlandsSurfaceBuilder1165). */
     public static final SurfaceBuilder1165 BADLANDS = new BadlandsSurfaceBuilder1165("badlands");
-    public static final SurfaceBuilder1165 WOODED_BADLANDS = new SurfaceBuilder1165("wooded_badlands");
+    public static final SurfaceBuilder1165 WOODED_BADLANDS = new WoodedBadlandsSurfaceBuilder1165("wooded_badlands");
     public static final SurfaceBuilder1165 ERODED_BADLANDS = new SurfaceBuilder1165("eroded_badlands");
     public static final SurfaceBuilder1165 FROZEN_OCEAN = new SurfaceBuilder1165("frozen_ocean");
     public static final SurfaceBuilder1165 NETHER = new SurfaceBuilder1165("nether");
@@ -112,7 +112,7 @@ public class SurfaceBuilder1165 {
     /**
      * 1.16 {@code apply(random, chunk, biome, x, z, height, noise, defaultBlock, defaultFluid, seaLevel, seed, config)}: lays the surface of the
      * column (x, z) from {@code height} down. {@code noise} is 1.16's surface noise (about -8 to 8). The vanilla builders as 1.16 had them; the
-     * builders 1.21 surface rules already draw (badlands, nether, ...) lay the default pattern with their blocks.
+     * builders 1.21 surface rules already draw (eroded badlands, nether, ...) lay the default pattern with their blocks.
      */
     public void apply(Random random, ChunkAccess chunk, Biome biome, int x, int z, int height, double noise, BlockState defaultBlock,
             BlockState defaultFluid, int seaLevel, long seed, SurfaceBuilderConfiguration1165 config) {

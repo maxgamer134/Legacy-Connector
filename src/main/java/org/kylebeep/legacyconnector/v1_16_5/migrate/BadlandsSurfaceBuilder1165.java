@@ -19,6 +19,7 @@ import net.minecraft.world.level.levelgen.synth.PerlinSimplexNoise;
  * 1.16's {@code BadlandsSurfaceBuilder}: terracotta bands under the badlands' red sand, from a 64-band pattern seeded by the world seed. Mods extend
  * it for their own mesa-like biomes (and read its pillar noises); 1.21.1 draws vanilla badlands with its surface rules, so this keeps 1.16's code for
  * those builders and for {@code SurfaceBuilder.BADLANDS}. It runs through the layer's surface rule like every 1.16 builder ({@link SurfaceBuilder1165}).
+ * It lays 15 blocks of a column at most: in a dimension of several floors the lower ones stay the dimension's stone.
  */
 public class BadlandsSurfaceBuilder1165 extends SurfaceBuilder1165 {
     private static final BlockState WHITE_TERRACOTTA = Blocks.WHITE_TERRACOTTA.defaultBlockState();
@@ -87,7 +88,10 @@ public class BadlandsSurfaceBuilder1165 extends SurfaceBuilder1165 {
                     if (y < seaLevel && (top == null || top.isAir())) top = defaultFluid;
                     depth = thickness + Math.max(0, y - seaLevel);
                     if (y >= seaLevel - 1) {
-                        if (y > seaLevel + 3 + thickness) {
+                        BlockState high = highGround(y, thickness, plainBands);
+                        if (high != null) {
+                            chunk.setBlockState(pos, high, false);
+                        } else if (y > seaLevel + 3 + thickness) {
                             BlockState band;
                             if (y >= 64 && y <= 127) band = plainBands ? TERRACOTTA : getBand(x, y, z);
                             else band = ORANGE_TERRACOTTA;
@@ -98,7 +102,7 @@ public class BadlandsSurfaceBuilder1165 extends SurfaceBuilder1165 {
                         }
                     } else {
                         chunk.setBlockState(pos, under, false);
-                        if (COLOURED.contains(under.getBlock())) chunk.setBlockState(pos, ORANGE_TERRACOTTA, false);
+                        if (turnsOrange(under)) chunk.setBlockState(pos, ORANGE_TERRACOTTA, false);
                     }
                 } else if (depth > 0) {
                     --depth;
@@ -115,6 +119,16 @@ public class BadlandsSurfaceBuilder1165 extends SurfaceBuilder1165 {
         SurfaceBuilderConfig1165 base = config instanceof SurfaceBuilderConfig1165 b ? b
                 : config == null ? CONFIG_BADLANDS : new SurfaceBuilderConfig1165(config.getTopMaterial(), config.getUnderMaterial(), config.getUnderMaterial());
         apply(random, chunk, biome, x, z, height, noise, defaultBlock, defaultFluid, seaLevel, seed, base);
+    }
+
+    /** The top block of ground so high up that the bands end there, or null: the plain badlands have none ({@link WoodedBadlandsSurfaceBuilder1165} has). */
+    BlockState highGround(int y, int thickness, boolean plainBands) {
+        return null;
+    }
+
+    /** Whether the under block becomes orange where it is the top of ground below the sea level. */
+    boolean turnsOrange(BlockState under) {
+        return COLOURED.contains(under.getBlock());
     }
 
     private static SurfaceBuilderConfiguration1165 biomeConfig(Biome biome, SurfaceBuilderConfiguration1165 fallback) {
