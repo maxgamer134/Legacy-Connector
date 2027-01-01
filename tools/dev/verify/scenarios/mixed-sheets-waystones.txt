@@ -9,8 +9,14 @@ mods: . TerraBlender-neoforge-1.21.1-4.1.0.8
 mods: 1.7.10 waystones-1.0
 cmd /gamemode creative @s
 wait 60
+cmd /setblock ~2 ~ ~ redpowermachine:machine[meta=7]
+cmd /setblock ~2 ~1 ~ redpowermachine:frame[meta=0]
+wait 60
+creative
+wait 40
 js lcQ=function(f){var r='not run';mc.executeBlocking(function(){try{r=String(f());}catch(e){r='error '+e;}});log.info('SHEET '+r);return r;}; 'ready'
 expect ^MISSING 0 of [1-9] :: lcQ(function(){var B=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,it=B.keySet().iterator(),n=0,m=0,l=[];while(it.hasNext()){var k=it.next();if(String(k).indexOf('redpower')!=0)continue;n++;var md=mc.getItemRenderer().getModel(B.get(k).getDefaultInstance(),null,null,0);if(/missingno/.test(String(md.getParticleIcon().contents().name()))){m++;if(l.length<6)l.push(String(k));}}return 'MISSING '+m+' of '+n+' '+l;})
 expect ^TILE .* -> legacy147: :: lcQ(function(){var S=Java.type('org.kylebeep.legacyconnector.v1_6_4.bridge.SpriteSheets147'),RL=Java.type('net.minecraft.resources.ResourceLocation'),a=mc.getModelManager().getAtlas(Java.type('net.minecraft.world.inventory.InventoryMenu').BLOCK_ATLAS),o='TILE',R=mc.getResourceManager();[1,24,166].forEach(function(i){var id=S.spriteId('/eloraam/machine/machine1.png',i,true),rl=RL.parse(id),q=R.getResource(RL.fromNamespaceAndPath(rl.getNamespace(),'textures/'+rl.getPath()+'.png'));o+=' '+i+' '+id+' file '+(q.isPresent()?q.get().sourcePackId():'none')+' -> '+a.getSprite(rl).contents().name()+';';});return o;})
 expect ^BLOCK /eloraam :: lcQ(function(){var K=Java.type('legacyconnector.v1_7_10.net.minecraft.block.Block'),b=null;for(var i=1;i<4096&&b==null;i++){var x=K.getBlockById(i);if(x!=null&&/redpower.machine.BlockMachine$/.test(x.getClass().getName()))b=x;}if(b==null)return 'BLOCK none';var S=Java.type('org.kylebeep.legacyconnector.v1_6_4.bridge.SpriteSheets147'),c=b.getIcon(2,7);return 'BLOCK '+b.getTextureFile()+' icon '+(c==null?'null':c.getIconName()+' modern '+c.mcc$modernName())+' class '+b.getClass().getName()+' cut '+S.isCutSheet(b.getTextureFile());})
 js lcQ(function(){var RL=Java.type('net.minecraft.resources.ResourceLocation'),o='MODEL',R=mc.getResourceManager();['models/item/machine.json','blockstates/machine.json','models/item/frame.json'].forEach(function(p){var q=R.getResource(RL.fromNamespaceAndPath('redpowermachine',p));if(!q.isPresent()){o+=' '+p+' none;';return;}var s=new (Java.type('java.lang.String'))(q.get().open().readAllBytes());o+=' '+p+' from '+q.get().sourcePackId()+' '+s.substring(0,Math.min(400,s.length()))+';';});return o;})
+logabsent Bad Render at
