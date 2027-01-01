@@ -1,0 +1,27 @@
+# The Midnight 0.3.5 (1.12.2): its coremod puts a call in front of checkPitch() in the old sound library's SourceLWJGLOpenAL.play, which gives every sound the OpenAL
+# source's auxiliary effect slot: an EAX reverb (type 32768) in the Midnight, none (type 0) elsewhere. Read from the mod's SoundReverbHandler and from OpenAL itself.
+# Only on a separate test machine: it raises the master volume to 0.01 (the engine starts nothing at 0) and refuses without OpenAL's null backend.
+# judge: the overworld, then the Midnight: dark sky, purple ground.
+mods: 1.12.2 themidnight-0.3.5
+world: minecraft:normal
+cmd /gamerule doMobSpawning false
+cmd /difficulty peaceful
+wait 60
+expect ^volume set$ :: (function(){try{if(String(Java.type('java.lang.System').getenv('ALSOFT_DRIVERS'))!='null')return 'refused: not the silent sound backend';var S=Java.type('net.minecraft.sounds.SoundSource'),D=Java.type('java.lang.Double');mc.options.getSoundSourceOptionInstance(S.BLOCKS).set(D.valueOf(1.0));mc.options.getSoundSourceOptionInstance(S.MASTER).set(D.valueOf(0.01));mc.options.save();return 'volume set';}catch(e){return 'failed '+e;}})()
+expect ^played in minecraft:overworld$ :: (function(){var r='';mc.executeBlocking(function(){try{var I=Java.type('net.minecraft.client.resources.sounds.SimpleSoundInstance'),S=Java.type('net.minecraft.sounds.SoundEvents'),p=mc.player;var s=new I(S.ANVIL_LAND,Java.type('net.minecraft.sounds.SoundSource').BLOCKS,1.0,1.0,Java.type('net.minecraft.util.RandomSource').create(),p.getX(),p.getY(),p.getZ());mc.getSoundManager().play(s);r='played in '+mc.level.dimension().location();}catch(e){r='failed '+e;}});return r;})()
+expect within 40 ^OVERWORLD asked true effects true reverb false type 0 slot true$ :: (function(){try{var H=Java.type('com.mushroom.midnight.client.SoundReverbHandler').class;function g(n){var f=H.getDeclaredField(n);f.setAccessible(true);return f.get(null);}var t='OVERWORLD asked '+g('setup')+' effects '+g('available')+' reverb '+g('reverbApplied');if(g('setup')&&g('available')){var X=Java.type('org.lwjgl.openal.EXTEfx');t+=' type '+X.alGetEffecti(g('reverbEffectSlot'),32769)+' slot '+(g('auxEffectSlot')>0);}return t;}catch(e){return 'failed '+e;}})()
+shot midnight1122-sound-overworld
+cmd /gamemode spectator @s
+js server.execute(function(){var p=server.getPlayerList().getPlayers().get(0),it=server.getAllLevels().iterator();while(it.hasNext()){var l=it.next();if(String(l.dimension().location()).indexOf('midnight')>=0)p.teleportTo(l,0.5,120,0.5,0,35);}})
+expect within 1200 ^IN .*midnight.* :: (function(){return 'IN '+(mc.level==null?'none':mc.level.dimension().location());})()
+wait 200
+expect ^played in .*midnight :: (function(){var r='';mc.executeBlocking(function(){try{var I=Java.type('net.minecraft.client.resources.sounds.SimpleSoundInstance'),S=Java.type('net.minecraft.sounds.SoundEvents'),p=mc.player;var s=new I(S.ANVIL_LAND,Java.type('net.minecraft.sounds.SoundSource').BLOCKS,1.0,1.0,Java.type('net.minecraft.util.RandomSource').create(),p.getX(),p.getY(),p.getZ());mc.getSoundManager().play(s);r='played in '+mc.level.dimension().location();}catch(e){r='failed '+e;}});return r;})()
+expect within 40 ^MIDNIGHT asked true effects true reverb true type 32768 slot true$ :: (function(){try{var H=Java.type('com.mushroom.midnight.client.SoundReverbHandler').class;function g(n){var f=H.getDeclaredField(n);f.setAccessible(true);return f.get(null);}var t='MIDNIGHT asked '+g('setup')+' effects '+g('available')+' reverb '+g('reverbApplied');if(g('setup')&&g('available')){var X=Java.type('org.lwjgl.openal.EXTEfx');t+=' type '+X.alGetEffecti(g('reverbEffectSlot'),32769)+' slot '+(g('auxEffectSlot')>0);}return t;}catch(e){return 'failed '+e;}})()
+shot midnight1122-sound-midnight
+js server.execute(function(){var p=server.getPlayerList().getPlayers().get(0);p.teleportTo(server.overworld(),0.5,120,0.5,0,35);})
+expect within 400 ^IN minecraft:overworld$ :: (function(){return 'IN '+(mc.level==null?'none':mc.level.dimension().location());})()
+wait 60
+expect ^played in minecraft:overworld$ :: (function(){var r='';mc.executeBlocking(function(){try{var I=Java.type('net.minecraft.client.resources.sounds.SimpleSoundInstance'),S=Java.type('net.minecraft.sounds.SoundEvents'),p=mc.player;var s=new I(S.ANVIL_LAND,Java.type('net.minecraft.sounds.SoundSource').BLOCKS,1.0,1.0,Java.type('net.minecraft.util.RandomSource').create(),p.getX(),p.getY(),p.getZ());mc.getSoundManager().play(s);r='played in '+mc.level.dimension().location();}catch(e){r='failed '+e;}});return r;})()
+expect within 40 ^HOME asked true effects true reverb false type 0 slot true$ :: (function(){try{var H=Java.type('com.mushroom.midnight.client.SoundReverbHandler').class;function g(n){var f=H.getDeclaredField(n);f.setAccessible(true);return f.get(null);}var t='HOME asked '+g('setup')+' effects '+g('available')+' reverb '+g('reverbApplied');if(g('setup')&&g('available')){var X=Java.type('org.lwjgl.openal.EXTEfx');t+=' type '+X.alGetEffecti(g('reverbEffectSlot'),32769)+' slot '+(g('auxEffectSlot')>0);}return t;}catch(e){return 'failed '+e;}})()
+expect ^volume back at 0 :: (function(){try{var S=Java.type('net.minecraft.sounds.SoundSource');mc.options.getSoundSourceOptionInstance(S.MASTER).set(Java.type('java.lang.Double').valueOf(0.0));mc.options.save();return 'volume back at '+mc.options.getSoundSourceVolume(S.MASTER);}catch(e){return 'failed '+e;}})()
+logabsent What a coremod does to each sound failed
