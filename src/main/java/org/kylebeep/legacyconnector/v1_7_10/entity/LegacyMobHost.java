@@ -1453,8 +1453,12 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         readDropChances(tag);
-        if (legacy != null && !LegacyHosts.bareTag(tag)) {
-            unread.read(tag, saved -> {
+        CompoundTag own = legacy == null ? null : LegacyHosts.ownData(tag, full -> {
+            legacy.mcc$writeEntityToNBT(new NBTTagCompound(full));
+            legacy.mcc$saveExtended(new NBTTagCompound(full));
+        });
+        if (own != null) {
+            unread.read(own, saved -> {
                 legacy.mcc$readEntityFromNBT(new NBTTagCompound(saved));
                 legacy.mcc$loadExtended(new NBTTagCompound(saved));
             }, e -> LegacyHosts.nbtFailure(this, "reading", e));
