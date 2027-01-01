@@ -2516,20 +2516,62 @@ public final class RenderContext {
         Frame f = s.frames.peek();
         int kind = f == null ? KIND_WORLD : f.kind;
         if (kind == KIND_SKY) {
-            return buffers.getBuffer(s.texture2d ? packStated(s, LegacyRenderTypes.skyTextured(texture, s.blend)) : stated(s, LegacyRenderTypes.skyUntextured()));
+            RenderType sky = packSky(texture, s.texture2d, s.blend, s.additive, s.additiveAlpha);
+            return buffers.getBuffer(s.texture2d ? packStated(s, sky) : stated(s, sky));
         }
         if (s.additive && s.blend && packItem(s) && !IrisState.blockEntityPhase()) {
             s.whiteTextured = !s.texture2d;
             return itemGlow(s, buffers, statedState(s, LegacyRenderTypes.itemGlow(s.texture2d ? texture : WHITE_TEXTURE, s.additiveAlpha,
                     !s.additiveAlpha || s.depthTest), true));
         }
-        if (s.texture2d && s.additive && s.blend) {
-            boolean alphaWeighted = s.blend && s.additiveAlpha;
-            // as the normal choice: GL_SRC_ALPHA, GL_ONE keeps the legacy depth test, GL_ONE, GL_ONE (the eyes type) always tests
-            return buffers.getBuffer(packStated(s, LegacyRenderTypes.glow(texture, alphaWeighted, !alphaWeighted || s.depthTest)));
-        }
+        if (s.texture2d && s.additive && s.blend) return packGlow(s, buffers, texture, true);
         if (kind == KIND_PARTICLES && s.texture2d && s.depthTest) return buffers.getBuffer(packStated(s, LegacyRenderTypes.particle(texture, s.blend)));
         return null;
+    }
+
+    /** Sky geometry under a shader pack blends as without one: a sun on a black picture, added with GL_ONE, was a black square when blended by its alpha. */
+    static RenderType packSky(ResourceLocation texture, boolean textured, boolean blend, boolean additive, boolean alphaWeighted) {
+        if (blend && additive) return textured ? LegacyRenderTypes.skyTexturedAdditive(texture, alphaWeighted) : LegacyRenderTypes.skyUntexturedAdditive(alphaWeighted);
+        return textured ? LegacyRenderTypes.skyTextured(texture, blend) : LegacyRenderTypes.skyUntextured();
+    }
+
+    /**
+     * Textured additive light of mobs, block entities and particles under a shader pack: as an item's ({@link #packItem}), to the pack's program for
+     * glowing eyes, after its deferred passes. Complementary's beacon beam program turns all light fainter than half into a tenth and squares its
+     * colour away: a red halo at 0.2 alpha came out twenty times too faint. A mod's own program stays, and so does the beam's where the eyes' cannot
+     * be had: Iris gives the eyes shader the lit block program while it draws block entities, and light in a picture of its own cannot wait.
+     */
+    private static VertexConsumer packGlow(State s, MultiBufferSource buffers, ResourceLocation texture, boolean cullable) {
+        // as without a pack: GL_SRC_ALPHA, GL_ONE keeps the legacy depth test, GL_ONE, GL_ONE (the eyes type) always tests
+        boolean weighted = s.additiveAlpha, depthTest = !weighted || s.depthTest;
+        RenderType beam = statedState(s, LegacyRenderTypes.glow(texture, weighted, depthTest), cullable), own = programmed(s, beam);
+        if (own != beam) return buffers.getBuffer(own);
+        boolean late = LateItemGlow.waits();
+        if (!eyesProgram(late, IrisState.blockEntityPhase()))
+            return buffers.getBuffer(LegacyFixedFunction.packAlpha(beam, s.alphaTest, s.alphaFunc, s.alphaRef));
+        RenderType light = LegacyFixedFunction.packAlpha(statedState(s, LegacyRenderTypes.itemGlow(texture, weighted, depthTest), cullable), false,
+                s.alphaTest, s.alphaFunc, s.alphaRef);
+        return late ? LateItemGlow.buffer(buffers, light) : buffers.getBuffer(light);
+    }
+
+    /**
+     * A blended layer of a model that shines under a shader pack: the glow of a suit's eyes, the lit windows of a machine's model. The pack's entity
+     * program shades it as a surface however bright its light is; the one for glowing eyes does not, and the game's own see-through glowing layers
+     * (the warden's) go there too. Not while block entities are drawn, where Iris gives that shader the lit block program.
+     */
+    private static boolean packShining(State s) {
+        return s.texture2d && shines(s.blend, s.lighting, s.lightmap, s.forcedLight) && gui(s) == null && IrisState.overridingShaders()
+                && !IrisState.compatShadowPass() && !IrisState.blockEntityPhase();
+    }
+
+    /** GL lighting off, and the lightmap off or held at full block light by the mod. */
+    static boolean shines(boolean blend, boolean lighting, boolean lightmap, int forcedLight) {
+        return blend && !lighting && (!lightmap || forcedLight >= 0 && (forcedLight & 0xFFFF) >= 240);
+    }
+
+    /** Whether light drawn now reaches the pack's program for glowing eyes: what waits is drawn when no block entities are. */
+    static boolean eyesProgram(boolean late, boolean blockEntities) {
+        return late || !blockEntities;
     }
 
     /**
@@ -3770,9 +3812,9 @@ public final class RenderContext {
                 boolean depthTest = !s.additiveAlpha || s.depthTest;
                 if (packItem(s) && !IrisState.blockEntityPhase())
                     return itemGlow(s, buffers, statedState(s, LegacyRenderTypes.itemGlow(texture, s.additiveAlpha, depthTest), false));
-                RenderType glow = statedState(s, LegacyRenderTypes.glow(texture, s.additiveAlpha, depthTest), false), own = programmed(s, glow);
-                return buffers.getBuffer(own != glow ? own : LegacyFixedFunction.packAlpha(glow, s.alphaTest, s.alphaFunc, s.alphaRef));
+                return packGlow(s, buffers, texture, false);
             }
+            if (packShining(s)) return buffers.getBuffer(fixed(s, statedState(s, LegacyRenderTypes.shining(texture, false), cullable), LegacyFixedFunction.Kind.EYES));
             if (s.additiveAlpha) return buffers.getBuffer(fixed(s, statedState(s, LegacyRenderTypes.additiveAlpha(texture, s.depthTest), cullable), LegacyFixedFunction.Kind.EYES));
             if (s.additive) return buffers.getBuffer(fixed(s, statedState(s, LegacyRenderTypes.additiveCutout(texture), cullable), LegacyFixedFunction.Kind.LIT));
             if (IrisState.overridingShaders() && binaryAlphaOverlay(s)) {
@@ -3799,6 +3841,7 @@ public final class RenderContext {
     }
 
     private static RenderType armorType(State s, ResourceLocation texture) {
+        if (packShining(s)) return fixed(s, statedState(s, LegacyRenderTypes.shining(texture, true), s.cull), LegacyFixedFunction.Kind.EYES);
         if (s.blend && !binaryAlphaOverlay(s)) return fixed(s, statedState(s, LegacyRenderTypes.armorTranslucent(texture), s.cull), LegacyFixedFunction.Kind.LIT);
         return fixed(s, statedState(s, RenderType.armorCutoutNoCull(texture), s.cull), LegacyFixedFunction.Kind.ARMOR);
     }

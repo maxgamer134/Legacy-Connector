@@ -120,12 +120,27 @@ public final class WorldLastDepth {
 
     /** Runs legacy handlers against the depth before this frame's translucent layer, when there is one; it is put in place once one of them draws ({@link #using}). */
     public static void draw(Runnable handlers) {
-        STAND_IN.draw(handlers, () -> {});
+        draw(handlers, () -> {});
     }
 
     /** {@link #draw(Runnable)} for handlers that draw through the emulated GL state, which batches: {@code finish} draws what they left, with the same depth. */
     public static void draw(Runnable handlers, Runnable finish) {
-        STAND_IN.draw(handlers, finish);
+        writing(() -> GlStateManager.DEPTH.mask, RenderSystem::depthMask, () -> STAND_IN.draw(handlers, finish));
+    }
+
+    /**
+     * Depth writes are on at the end of the world, as the old game and today's leave them. A shader pack's last pass (Iris, {@code renderFinalPass}) switches them
+     * off and they stay so, while the game's render types only ever switch them off: the parts of a model a handler drew lay over each other in the order they
+     * were drawn, and one saw into it. What was set is set again after.
+     */
+    static void writing(BooleanSupplier on, java.util.function.Consumer<Boolean> set, Runnable draw) {
+        boolean was = on.getAsBoolean();
+        if (!was) set.accept(true);
+        try {
+            draw.run();
+        } finally {
+            if (!was) set.accept(false);
+        }
     }
 
     private static boolean wanted() {

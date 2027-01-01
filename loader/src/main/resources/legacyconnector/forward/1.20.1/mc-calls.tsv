@@ -2847,6 +2847,7 @@ com/mojang/blaze3d/vertex/MeshData	close	()V	MixinTargetCompat	meshClose	-
 com/mojang/blaze3d/vertex/VertexBuffer	upload	(Lcom/mojang/blaze3d/vertex/MeshData;)V	MixinTargetCompat	uploadMesh	-
 # a shader's blend mode (1.21.1 shaders hold none; the 1.20.1 entry is kept per shader by Blend1201) and the write that marks it as applied
 net/minecraft/client/renderer/ShaderInstance	$get$blend	()Lcom/mojang/blaze3d/shaders/BlendMode;	Blend1201	shaderBlend	-
+com/mojang/blaze3d/shaders/BlendMode	apply	()V	Blend1201	apply	-
 com/mojang/blaze3d/shaders/BlendMode	$put$lastApplied	(Lcom/mojang/blaze3d/shaders/BlendMode;)V	Blend1201	setLastApplied	-
 # mixin accessors and invokers of members 1.21.1 reshaped (probe of the top 1.20.1 mods, 2026-12-21; the helpers serve plain calls and accesses too)
 # EnchantmentMenu.getEnchantmentList gained the registries (1.20.5); a zip pack's FilePackResources.zipFile is opened through its shared zip access (1.20.2)

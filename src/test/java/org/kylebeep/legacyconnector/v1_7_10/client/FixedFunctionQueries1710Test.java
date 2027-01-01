@@ -109,4 +109,42 @@ class FixedFunctionQueries1710Test {
             RenderContext.end();
         }
     }
+
+    /** A renderer that keeps the matrix in a buffer of LWJGL 2's CacheUtil and asks for it as doubles got no buffer, and no matrix. */
+    @Test
+    void matricesAndColoursAnswerAsDoubles() {
+        var pose = new com.mojang.blaze3d.vertex.PoseStack();
+        pose.translate(3F, 4F, 5F);
+        pose.scale(2F, 2F, 2F);
+        RenderContext.beginWorld(pose, type -> null, 0, 0, RenderContext.KIND_WORLD);
+        try {
+            var doubles = legacyconnector.v1_7_10.org.lwjgl.util.mapped.CacheUtil.createDoubleBuffer(16);
+            var floats = java.nio.FloatBuffer.allocate(16);
+            GL11.glGetFloat(0x0BA6, floats);
+            GL11.glGetDouble(0x0BA6, doubles); // GL_MODELVIEW_MATRIX
+            for (int i = 0; i < 16; i++) assertEquals(floats.get(i), (float) doubles.get(i), "element " + i);
+            assertEquals(3D, doubles.get(12));
+            assertEquals(2D, doubles.get(5));
+            assertEquals(0, doubles.position());
+            GL11.glColor4f(0.25F, 0.5F, 0.75F, 1F);
+            var colour = java.nio.DoubleBuffer.allocate(16);
+            GL11.glGetDouble(0x0B00, colour); // GL_CURRENT_COLOR
+            assertEquals(0.75D, colour.get(2));
+        } finally {
+            RenderContext.end();
+        }
+    }
+
+    @Test
+    void cacheLineBuffersAreWholeAndInNativeOrder() {
+        for (int size : new int[] {1, 16, 1000}) {
+            var d = legacyconnector.v1_7_10.org.lwjgl.util.mapped.CacheUtil.createDoubleBuffer(size);
+            assertEquals(size, d.capacity());
+            assertEquals(java.nio.ByteOrder.nativeOrder(), d.order());
+            assertEquals(true, d.isDirect());
+            var f = legacyconnector.v1_12_2.org.lwjgl.util.mapped.CacheUtil.createFloatBuffer(size);
+            assertEquals(size, f.remaining());
+            assertEquals(0L, org.lwjgl.system.MemoryUtil.memAddress(f) % legacyconnector.v1_12_2.org.lwjgl.util.mapped.CacheUtil.getCacheLineSize());
+        }
+    }
 }

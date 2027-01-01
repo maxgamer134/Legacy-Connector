@@ -31,6 +31,25 @@ class LeafGraphicsTest {
         assertNull(VanillaBlockRenderers.forBlock(new GraphicsLeaves1710(false), 0));
     }
 
+    /** Biomes O' Plenty's leaves keep no flag: they take the icon that fits what the game's own leaves say. */
+    @Test
+    void leavesThatAskTheGamesLeavesAreDrawnPerPlace() {
+        var game = (legacyconnector.v1_7_10.net.minecraft.block.BlockLeaves) legacyconnector.v1_7_10.net.minecraft.init.Blocks.leaves;
+        Runnable before = LeafGraphics.flags(game);
+        try {
+            var leaves = new testmod1710.AskingLeaves1710();
+            for (boolean fancy : new boolean[] {true, false}) {
+                game.setGraphicsLevel(fancy);
+                var icon = leaves.getIcon(0, 0);
+                assertNotNull(VanillaBlockRenderers.forBlock(leaves, 0), "drawn from a model that keeps one level's icon");
+                assertEquals(!fancy, game.isOpaqueCube(), "the game's leaves were left on the other level");
+                assertEquals(icon, leaves.getIcon(0, 0));
+            }
+        } finally {
+            before.run();
+        }
+    }
+
     /** Leaves nobody told a level have cut out icons and are not opaque; asking them for the icons of both levels must not leave them on one. */
     @Test
     void leavesNobodyToldAreAsBeforeOnceTheyWereAsked() {

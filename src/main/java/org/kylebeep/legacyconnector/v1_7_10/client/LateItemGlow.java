@@ -20,7 +20,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import org.joml.Matrix4f;
 
 /**
- * The additive light of items in the world under a shader pack, drawn after the pack's deferred passes. Items are drawn before them, and light writes no
+ * The additive light of items, mobs and block entities in the world under a shader pack, drawn after the pack's deferred passes. Items are drawn before them, and light writes no
  * depth: where only sky is behind it, those passes take the pixel for sky and paint their own over it (Complementary blends its clouds over the
  * colour, which cut a gap into a held blade's glow, and replaces the whole sky in the Nether and the End). Iris runs them right before the level's
  * translucent terrain, so light in the world's projection is drawn there, under the water it may lie behind; light with a projection of its own (the
@@ -48,11 +48,14 @@ public final class LateItemGlow {
     private static final ArrayDeque<List<Group>> OUTER = new ArrayDeque<>();
     private static final ArrayDeque<ByteBufferBuilder> FREE = new ArrayDeque<>();
     private static boolean collecting, installed;
+    /** The projection the level being drawn has, and those of the levels it is drawn in the middle of. */
+    private static Matrix4f level;
+    private static final ArrayDeque<Matrix4f> OUTER_LEVELS = new ArrayDeque<>();
 
     private LateItemGlow() {}
 
     private static void onStage(RenderLevelStageEvent e) {
-        if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_SKY) start();
+        if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_SKY) start(RenderSystem.getProjectionMatrix());
         else if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_PARTICLES) finish();
     }
 
@@ -64,25 +67,46 @@ public final class LateItemGlow {
             if (!OUTER.isEmpty()) groups = OUTER.pop();
         } while (!groups.isEmpty() || !OUTER.isEmpty());
         collecting = false;
+        level = null;
+        OUTER_LEVELS.clear();
+    }
+
+    static void start() {
+        start(new Matrix4f());
     }
 
     /** A level is being drawn, in the middle of another when that one still collects. */
-    static void start() {
+    static void start(Matrix4f projection) {
         if (collecting) {
             OUTER.push(groups);
+            OUTER_LEVELS.push(level);
             groups = new ArrayList<>();
         }
         collecting = true;
+        level = new Matrix4f(projection);
+    }
+
+    /** Whether light of the world drawn now is kept until after the deferred passes. Not what has another projection: a mod draws a picture of its own. */
+    static boolean waits() {
+        install();
+        return RenderSystem.isOnRenderThread() && waits(RenderSystem.getProjectionMatrix());
+    }
+
+    static boolean waits(Matrix4f projection) {
+        return collecting && projection.equals(level);
+    }
+
+    private static void install() {
+        if (installed || !RenderSystem.isOnRenderThread()) return;
+        installed = true; // the first frame goes without
+        NeoForge.EVENT_BUS.addListener(LateItemGlow::onStage);
+        NeoForge.EVENT_BUS.addListener((RenderFrameEvent.Pre e) -> newFrame());
     }
 
     /** The buffer for item light of {@code type}: kept until later, or {@code now}'s where nothing would draw it later. */
     static VertexConsumer buffer(MultiBufferSource now, RenderType type) {
         if (!RenderSystem.isOnRenderThread()) return now.getBuffer(type);
-        if (!installed) {
-            installed = true; // the first frame goes without
-            NeoForge.EVENT_BUS.addListener(LateItemGlow::onStage);
-            NeoForge.EVENT_BUS.addListener((RenderFrameEvent.Pre e) -> newFrame());
-        }
+        install();
         if (!collecting) return now.getBuffer(type);
         return collect(RenderSystem.getProjectionMatrix(), RenderSystem.getModelViewMatrix(), RenderSystem.getVertexSorting(), type);
     }
@@ -119,7 +143,10 @@ public final class LateItemGlow {
     static List<Group> end() {
         List<Group> rest = take(null);
         collecting = !OUTER.isEmpty();
-        if (collecting) groups = OUTER.pop();
+        if (collecting) {
+            groups = OUTER.pop();
+            level = OUTER_LEVELS.pop();
+        }
         return rest;
     }
 

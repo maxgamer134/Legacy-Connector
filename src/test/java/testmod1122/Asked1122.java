@@ -22,6 +22,27 @@ import legacyconnector.v1_12_2.net.minecraft.world.World;
 public final class Asked1122 {
     private Asked1122() {}
 
+    /** Leaves that pass the question for their layer on to the game's own. */
+    public static class AskingLeaves extends OwnLeaves {
+        @Override
+        public BlockRenderLayer getRenderLayer() {
+            return legacyconnector.v1_12_2.net.minecraft.init.Blocks.LEAVES.getRenderLayer();
+        }
+    }
+
+    /** Leaves on the game's class, whose mod tells them the graphics level itself. */
+    public static class OwnLeaves extends legacyconnector.v1_12_2.net.minecraft.block.BlockLeaves {
+        @Override
+        public legacyconnector.v1_12_2.net.minecraft.block.BlockPlanks.EnumType getWoodType(int meta) {
+            return null;
+        }
+
+        @Override
+        public List<ItemStack> onSheared(ItemStack item, IBlockAccess world, BlockPos pos, int fortune) {
+            return List.of();
+        }
+    }
+
     /** Drops things its own way and gives experience. */
     public static class Payer extends Block {
         public final List<Integer> paid = new ArrayList<>();

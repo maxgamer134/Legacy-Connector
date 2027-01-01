@@ -225,6 +225,24 @@ public final class LegacyRenderTypes extends RenderType {
                     .setLayeringState(VIEW_OFFSET_Z_LAYERING)
                     .createCompositeState(true)));
 
+    /** {@code texture}, {@code worn}: in front of the body, as {@link #armorTranslucent}. */
+    private record ShiningKey(ResourceLocation texture, boolean worn) {}
+
+    private static final Function<ShiningKey, RenderType> SHINING = Util.memoize(key -> create(
+            "legacyconnector_shining_overlay", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536, true, false,
+            CompositeState.builder()
+                    .setShaderState(RENDERTYPE_EYES_SHADER)
+                    .setTextureState(textured(key.texture()))
+                    .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+                    .setCullState(NO_CULL)
+                    .setLayeringState(key.worn() ? VIEW_OFFSET_Z_LAYERING : NO_LAYERING)
+                    .createCompositeState(true)));
+
+    /** A blended part of a model that shines by itself, under a shader pack: blended by its alpha, drawn with the pack's program for glowing eyes. */
+    static RenderType shining(ResourceLocation texture, boolean worn) {
+        return SHINING.apply(new ShiningKey(texture, worn));
+    }
+
     /** What the game draws armour with, a little nearer to the viewer ({@link RenderContext#setOverSkin}). */
     static void nearer(boolean on) {
         if (on) VIEW_OFFSET_Z_LAYERING.setupRenderState();
