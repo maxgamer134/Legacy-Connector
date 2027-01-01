@@ -1,0 +1,80 @@
+# 1.7.10, BuildCraft and The Aether: three rules about chunks and comparators.
+# 1. A comparator at the game's half of a double chest reads both halves when a mod's tile entity stands in the other (BlockChest.func_149951_m): 27 of 54 slots
+#    full give 8, the empty half alone gives 0.
+# 2. A chest in the last loaded chunk is filled, a stone and a comparator behind it lie in the next chunk, which is not loaded. The comparator gives 15 once its
+#    chunk is there (World.func_147453_f told the block behind a solid one).
+# 3. A quarry keeps its own land loaded (ForgeChunkManager): it digs on with the player far away, and after the world was closed and opened with nobody near.
+# Controls: for 1 and 2 a build before the two comparator repairs.
+# judge: -chests: a double chest, a locked chest to its left or right, a comparator behind the double chest. -edge: chest, stone, lit comparator in a row.
+#        -quarry: a pit in the stone with a frame around it.
+mods: 1.7.10 buildcraft-7.1.23
+mods: 1.7.10 aether-1.7.10
+world: minecraft:flat
+failures: all
+wait 40
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/quarry-and-comparators-1710.js").normalize().toAbsolutePath())); "loaded"
+expect ^frozen false$ :: 'frozen '+server.tickRateManager().isFrozen()
+# the two halves
+cmd /tp @s 11.5 101 -4.5 180 30
+wait 20
+cmd /fill 4 100 -14 20 100 -2 minecraft:stone
+cmd /setblock 11 101 -8 minecraft:chest[facing=south,type=left]
+cmd /setblock 10 101 -8 minecraft:chest[facing=south,type=right]
+cmd /setblock 14 101 -8 aether_legacy:treasure_chest
+wait 10
+js D7.was=D7.guest()
+expect ^GUEST TileEntityTreasureChest in Block.minecraft:chest.$ :: D7.was
+cmd /setblock 11 101 -9 minecraft:comparator[facing=south]
+expect within 10 ^HALVES 8$ :: D7.both()
+shot quarry-and-comparators-1710-chests
+# the edge of the loaded land: a forced chunk (10) loads two more around it, 12 is the last
+cmd /tp @s 207.5 101 9.5 180 30
+wait 40
+cmd /fill 200 100 0 215 100 12 minecraft:stone
+cmd /setblock 207 101 5 aether_legacy:treasure_chest
+cmd /setblock 208 101 5 minecraft:stone
+cmd /setblock 209 101 5 minecraft:comparator[facing=west]
+wait 10
+expect ^BEHIND 0$ :: D7.behind()
+cmd /forceload add 160 0
+cmd /tp @s 3000.5 120 0.5 0 0
+wait 200
+js D7.was=D7.edge()
+expect ^EDGE filled, comparator not loaded$ :: D7.was
+wait 20
+cmd /tp @s 207.5 101 9.5 180 30
+expect within 30 ^BEHIND 15$ :: D7.behind()
+wait 40
+shot quarry-and-comparators-1710-edge
+cmd /forceload remove 160 0
+# the quarry
+cmd /tp @s 15.5 108 -4.5 0 40
+wait 60
+cmd /fill 0 94 0 30 99 30 minecraft:stone
+cmd /fill 0 100 0 30 107 30 minecraft:air
+wait 20
+js D7.was=D7.quarry()
+expect ^PLACED .*machineblock$ :: D7.was
+expect within 180 ^QUARRY (DIGGING|MOVING|IDLE), goes on, player near :: D7.ask()
+shot quarry-and-comparators-1710-quarry
+cmd /tp @s 3000.5 120 0.5 0 0
+wait 200
+expect within 20 ^QUARRY (DIGGING|MOVING|IDLE), .*, player far :: D7.ask()
+js D7.mark()
+expect within 60 ^QUARRY (DIGGING|MOVING|IDLE), goes on, player far :: D7.ask()
+js D7.mark()
+js java.lang.System.setProperty('d7.dug',String(D7.dug))
+reload
+wait 100
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/quarry-and-comparators-1710.js").normalize().toAbsolutePath())); "loaded"
+js D7.dug=Number(java.lang.System.getProperty('d7.dug'))
+expect within 90 ^QUARRY (DIGGING|MOVING|IDLE), goes on, player far :: D7.ask()
+cmd /tp @s 15.5 108 -4.5 0 40
+wait 100
+shot quarry-and-comparators-1710-quarry-after
+logabsent (?i)Legacy tile entity .* crashed while ticking
+logabsent NoSuchMethodError
+logabsent Exception ticking world
