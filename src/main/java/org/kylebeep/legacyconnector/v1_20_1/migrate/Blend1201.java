@@ -13,9 +13,8 @@ import net.minecraft.util.GsonHelper;
 /**
  * The blend state of a 1.20.1 mod's core shader. 1.20.1's {@code ShaderInstance} read the {@code "blend"} object of its definition and applied it
  * every time the shader was bound ({@code apply}); 1.21.1 reads no blend entry. The loader copies a 1.20.1 definition's entry to {@link #KEY}
- * ({@code Shaders1201}); the shader reads it when made and applies it on bind ({@code ShaderInstanceBlend1201Mixin}). A definition without an entry
- * meant "no blending" in 1.17 to 1.20.1 ({@code parseBlendNode(null)} is {@code new BlendMode()}) and gets an empty one there. Native shaders have no
- * such key and are untouched.
+ * ({@code Shaders1201}); the shader reads it when made and applies it on bind ({@code ShaderInstanceBlend1201Mixin}). Native shaders have no such
+ * key and are untouched.
  *
  * <p>1.20.1 (and 1.19.2) applied a shader's blend through {@code BlendMode.apply}, which does nothing when the mode equals the last one applied and
  * records a new last mode only when the opacity changes. Every vanilla core shader of those versions declared the same mode (add, srcalpha,
@@ -23,8 +22,7 @@ import net.minecraft.util.GsonHelper;
  * vignette's zero/one-minus-src-colour, for one). {@link #bind} keeps that cache: a native shader's bind counts as that vanilla mode.</p>
  *
  * <p>One deliberate difference from 1.20.1: there a vanilla shader's bind after a mod shader with another mode applied the vanilla mode (or
- * switched blending on after an opaque one). Here a native shader leaves blending to its render type and only updates the cache; blending a mod
- * shader switched off on bind is switched on again for it when it was on before and nobody has set it since ({@link #asked}).</p>
+ * switched blending off after an opaque one). Here a native shader leaves blending to its render type and only updates the cache.</p>
  */
 public final class Blend1201 {
     /** The definition key the loader copies a 1.20.1 core shader's blend object to (same as {@code Shaders1201.BLEND_KEY}). */
@@ -35,9 +33,6 @@ public final class Blend1201 {
 
     /** The blend entry of every 1.20.1 and 1.19.2 vanilla core shader: add, srcalpha, 1-srcalpha. */
     public static final Mode VANILLA = new Mode(false, false, 770, 771, ONE, ZERO, ADD);
-
-    /** {@code new BlendMode()}: no blending. What a core shader without a blend entry had. */
-    static final Mode OPAQUE = new Mode(true, false, ONE, ZERO, ONE, ZERO, ADD);
 
     /** 1.20.1's {@code BlendMode.lastApplied}. Render thread. */
     private static Mode lastApplied = VANILLA;
@@ -51,88 +46,16 @@ public final class Blend1201 {
         if (m.equals(lastApplied)) return;
         boolean opacityChanged = lastApplied == null || m.opaque() != lastApplied.opaque();
         if (opacityChanged) lastApplied = m;
-        if (mode == null) {
-            if (switchedOff) setBlend(true);
-            return;
-        }
+        if (mode == null) return;
         if (opacityChanged && m.opaque()) {
-            boolean wasOn = asked;
-            setBlend(false);
-            switchedOff = wasOn;
+            RenderSystem.disableBlend();
             return;
         }
-        if (opacityChanged) setBlend(true);
-        gl.equation(m.func());
-        if (m.separate()) gl.funcSeparate(m.srcColor(), m.dstColor(), m.srcAlpha(), m.dstAlpha());
-        else gl.func(m.srcColor(), m.dstColor());
+        if (opacityChanged) RenderSystem.enableBlend();
+        RenderSystem.blendEquation(m.func());
+        if (m.separate()) RenderSystem.blendFuncSeparate(m.srcColor(), m.dstColor(), m.srcAlpha(), m.dstAlpha());
+        else RenderSystem.blendFunc(m.srcColor(), m.dstColor());
     }
-
-    /**
-     * A 1.20.1 mod's own {@code BlendMode.apply()}: there it used the same last mode as the shaders' binds, and a mod resets that mode with it before
-     * and after its own draws. 1.21.1's {@code BlendMode} keeps a last mode of its own, which the binds here do not see. Render thread.
-     */
-    public static void apply(BlendMode mode) {
-        Mode m = of(mode);
-        if (m == null) mode.apply();
-        else bind(m);
-    }
-
-    /** Whether blending was last switched on by a caller (not by a bind here), and whether a bind here switched it off since. Render thread. */
-    private static boolean asked, switchedOff;
-    private static boolean own;
-
-    /** {@code RenderSystem.enableBlend} or {@code disableBlend} was called ({@code RenderSystemBlendAsked1201Mixin}). */
-    public static void asked(boolean on) {
-        if (own) return;
-        asked = on;
-        switchedOff = false;
-    }
-
-    private static void setBlend(boolean on) {
-        switchedOff = false;
-        own = true;
-        try {
-            gl.blend(on);
-        } finally {
-            own = false;
-        }
-    }
-
-    /** The GL calls of a bind (replaced in tests, which have no render thread). */
-    interface Gl {
-        void blend(boolean on);
-
-        void equation(int func);
-
-        void func(int src, int dst);
-
-        void funcSeparate(int srcColor, int dstColor, int srcAlpha, int dstAlpha);
-    }
-
-    private static final Gl GAME = new Gl() {
-        @Override
-        public void blend(boolean on) {
-            if (on) RenderSystem.enableBlend();
-            else RenderSystem.disableBlend();
-        }
-
-        @Override
-        public void equation(int func) {
-            RenderSystem.blendEquation(func);
-        }
-
-        @Override
-        public void func(int src, int dst) {
-            RenderSystem.blendFunc(src, dst);
-        }
-
-        @Override
-        public void funcSeparate(int srcColor, int dstColor, int srcAlpha, int dstAlpha) {
-            RenderSystem.blendFuncSeparate(srcColor, dstColor, srcAlpha, dstAlpha);
-        }
-    };
-
-    static Gl gl = GAME;
 
     /** One modern {@link BlendMode} per mode, and back: a mod reads a shader's mode and may hand the same object back as the last one applied. */
     private static final java.util.Map<Mode, BlendMode> AS_BLEND_MODE = new java.util.concurrent.ConcurrentHashMap<>();
@@ -157,19 +80,11 @@ public final class Blend1201 {
 
     /**
      * A write of 1.20.1's {@code BlendMode.lastApplied}: a mod that marks a shader's mode as applied (so the shader's next bind keeps the blend it set
-     * itself). Null leaves no known last mode, so the next bind applies its mode. Render thread.
+     * itself). A mode that came from {@link #shaderBlend} becomes the cache; any other leaves no known last mode, so the next bind applies its mode.
+     * Render thread.
      */
     public static void setLastApplied(BlendMode mode) {
-        lastApplied = of(mode);
-    }
-
-    /** What {@code BlendMode} holds as a {@link Mode}, or null when it cannot be told. */
-    private static Mode of(BlendMode mode) {
-        if (mode == null) return null;
-        Mode known = FROM_BLEND_MODE.get(mode);
-        if (known != null) return known;
-        if (mode.isOpaque()) return OPAQUE;
-        return (Object) mode instanceof Values v ? v.legacyconnector$mode1201() : null;
+        lastApplied = mode == null ? null : FROM_BLEND_MODE.get(mode);
     }
 
     /** The cached last mode, for tests. */
@@ -179,13 +94,6 @@ public final class Blend1201 {
 
     static void resetForTest() {
         lastApplied = VANILLA;
-        asked = switchedOff = false;
-        gl = GAME;
-    }
-
-    /** Implemented by {@code BlendMode} (mixin): its values. */
-    public interface Values {
-        Mode legacyconnector$mode1201();
     }
 
     /** Implemented by ShaderInstance (mixin): the 1.20.1 blend state of the shader, or null for one without. */
@@ -253,6 +161,6 @@ public final class Blend1201 {
             if (dstAlpha != ZERO) opaque = false;
             separate = true;
         }
-        return opaque ? OPAQUE : new Mode(false, separate, srcColor, dstColor, srcAlpha, dstAlpha, func);
+        return new Mode(opaque, separate, srcColor, dstColor, srcAlpha, dstAlpha, func);
     }
 }

@@ -28,19 +28,11 @@ class Shaders1201BlendTest {
         JsonObject o = JsonParser.parseString(new String(out, StandardCharsets.UTF_8)).getAsJsonObject();
         assertEquals(o.get("blend"), o.get(Shaders1201.BLEND_KEY));
         assertEquals("mod:glow", o.get("vertex").getAsString());
-        // already converted, or not an object: left alone
+        // already converted, no entry, or not an object: left alone
         assertNull(Shaders1201.keepBlend(out));
+        assertNull(Shaders1201.keepBlend(bytes(WITHOUT_BLEND)));
         assertNull(Shaders1201.keepBlend(bytes("[1,2]")));
         assertNull(Shaders1201.keepBlend(bytes("{not json")));
-    }
-
-    /** 1.20.1: ShaderInstance.parseBlendNode(null) is new BlendMode(), no blending; the runtime must be able to tell such a shader from a native one. */
-    @Test
-    void aDefinitionWithoutAnEntrySaysSo() {
-        JsonObject o = JsonParser.parseString(new String(Shaders1201.keepBlend(bytes(WITHOUT_BLEND)), StandardCharsets.UTF_8)).getAsJsonObject();
-        assertEquals(new JsonObject(), o.get(Shaders1201.BLEND_KEY));
-        assertEquals("mod:plain", o.get("vertex").getAsString());
-        assertEquals(false, o.has("blend"));
     }
 
     @Test
@@ -52,7 +44,8 @@ class Shaders1201BlendTest {
         resources.put("assets/mod/models/item/glow.json", bytes(WITH_BLEND));
         int[] changed = {0};
         Map<String, byte[]> out = Shaders1201.convertAll(resources, changed);
-        assertEquals(2, changed[0]);
+        assertEquals(1, changed[0]);
+        assertSame(resources.get("assets/mod/shaders/core/plain.json"), out.get("assets/mod/shaders/core/plain.json"));
         assertSame(resources.get("assets/mod/shaders/post/glow.json"), out.get("assets/mod/shaders/post/glow.json"));
         assertSame(resources.get("assets/mod/models/item/glow.json"), out.get("assets/mod/models/item/glow.json"));
         assertEquals(true, new String(out.get("assets/mod/shaders/core/glow.json"), StandardCharsets.UTF_8).contains(Shaders1201.BLEND_KEY));
