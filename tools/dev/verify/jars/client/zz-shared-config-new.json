@@ -1,0 +1,409 @@
+{
+ "suite": "zz-shared-config-new",
+ "jars": [
+  {
+   "line": [
+    "1.16.5",
+    "curios-forge-1.16.5-4.1.0.0"
+   ],
+   "file": "curios-forge-1.16.5-4.1.0.0.jar",
+   "project": "vvuO3ImH",
+   "version": "5qPuCFYD",
+   "size": 291897,
+   "sha1": "5e2259e45877f3102a581b4b97a65355a0f9b36c",
+   "sha512": "05adb1e0a1ae2a8b904577aa7432019c45a39aee0fc06a73eb091a6e852ec4a40d1416140344c9c106a1919d305d99f783296ccec2c20d8b7ccb5f020ad70d33",
+   "url": "https://cdn.modrinth.com/data/vvuO3ImH/versions/5qPuCFYD/curios-forge-1.16.5-4.1.0.0.jar"
+  },
+  {
+   "line": [
+    "1.16.5",
+    "ImmersiveEngineering-1.16.5-5.1.0-148"
+   ],
+   "file": "ImmersiveEngineering-1.16.5-5.1.0-148.jar",
+   "project": "tIm2nV03",
+   "version": "4e5ym3hC",
+   "size": 9414280,
+   "sha1": "3264b5e3047575faa32d9a32f70c0d0c8039ad37",
+   "sha512": "32ec77b58de89e0e572240672b1371b03ad3e906b9e2660dafc6fb92f3a7436c0e37f70fc36c1912377fb88b7df3f453dd95c4ea7ca2895f85ef45b20fa8b603",
+   "url": "https://cdn.modrinth.com/data/tIm2nV03/versions/5.1.0-148/ImmersiveEngineering-1.16.5-5.1.0-148.jar"
+  },
+  {
+   "line": [
+    "1.16.5",
+    "citadel-1.8.1-1.16.5"
+   ],
+   "file": "citadel-1.8.1-1.16.5.jar",
+   "project": "jJfV67b1",
+   "version": "AEa5lIzx",
+   "size": 482439,
+   "sha1": "cf60d0fc6b6d1357832c64d665870f555f23e19b",
+   "sha512": "6e158ecf8181c14de68df35aa81042f45b44c247316d71eb0bac66e0dfbda47f0d6c03286f1e4be63b5955c5430bc0daf9f6ab7d0d105cd9fd3c41315000a3e0",
+   "url": "https://cdn.modrinth.com/data/jJfV67b1/versions/AEa5lIzx/citadel-1.8.1-1.16.5.jar"
+  },
+  {
+   "line": [
+    "1.16.5",
+    "Mantle-1.16.5-1.6.157"
+   ],
+   "file": "Mantle-1.16.5-1.6.157.jar",
+   "project": "Cg6Uc79H",
+   "version": "OyiVX48M",
+   "size": 806737,
+   "sha1": "61cd1d256a29445d153bd076e090f6172eff2aff",
+   "sha512": "56f58179242e40a11ab993f41e830feb983162836bb04d4c15e507c5f056f00732e09a033a072f84703f856b6e1994c38bc40db13a9f90b30dd5dc4850b259b1",
+   "url": "https://cdn.modrinth.com/data/Cg6Uc79H/versions/OyiVX48M/Mantle-1.16.5-1.6.157.jar"
+  },
+  {
+   "line": [
+    "1.16.5",
+    "TConstruct-1.16.5-3.3.4.335"
+   ],
+   "file": "TConstruct-1.16.5-3.3.4.335.jar",
+   "project": "rxIIYO6c",
+   "version": "3KJI35bq",
+   "size": 10927812,
+   "sha1": "bfccf8cb255bc64101c0ae27cac7f3b386b88078",
+   "sha512": "e5687d747d5aad9e8f047608702130322a70603457aae2c2bed29f1422bc8650f7cc38e48a76e552f387194a91dedd59d8f3e2dcfa98083920e608716ef62add",
+   "url": "https://cdn.modrinth.com/data/rxIIYO6c/versions/3KJI35bq/TConstruct-1.16.5-3.3.4.335.jar"
+  },
+  {
+   "line": [
+    "1.16.5",
+    "Patchouli-1.16.4-53.3"
+   ],
+   "file": "Patchouli-1.16.4-53.3.jar",
+   "project": "nU0bVIaL",
+   "version": "swxCEODj",
+   "size": 593352,
+   "sha1": "cf7c2efc013a0247be4c2ce3f3d6a553643e00f7",
+   "sha512": "761c1db33d3d81b077c5db9fadda57d213bd4b43e8e0a2678b3a8294ba0fbe5f45cef507c7d4b79d2dd165253925abddf837e7df2ff553d05987b97c4014e7bf",
+   "url": "https://cdn.modrinth.com/data/nU0bVIaL/versions/1.16.4-53.3-forge/Patchouli-1.16.4-53.3.jar"
+  },
+  {
+   "line": [
+    "1.16.5",
+    "Botania-1.16.5-420.3"
+   ],
+   "file": "Botania-1.16.5-420.3.jar",
+   "project": "pfjLUfGv",
+   "version": "r2awMhqz",
+   "size": 15046675,
+   "sha1": "561b20994937a19e800a96ee0c5708eaa0e46e7c",
+   "sha512": "3a0f23b16e653f57266c397ce581e0e183ec7b4c3c2d62f7d4211cf1dc37403de2438dce92e1f465e3277d71f88558c32786943b98ea0e8682b5ce2b792707b1",
+   "url": "https://cdn.modrinth.com/data/pfjLUfGv/versions/r2awMhqz/Botania-1.16.5-420.3.jar"
+  },
+  {
+   "line": [
+    "1.16.5",
+    "constructionwand-1.16.5-2.6"
+   ],
+   "file": "constructionwand-1.16.5-2.6.jar",
+   "project": "bV2crgLh",
+   "version": "igLNVPcs",
+   "size": 198793,
+   "sha1": "5d3f50a097efacae47b74a0505ce3ea38f55daae",
+   "sha512": "fb755429ec4771aeb99dd782dc48157c9211b0109a6d92aecee47c01ae76c6aed112707219b01353e56175ff2c647f8efc835f3355b0a81c58a5dfa5bde53365",
+   "url": "https://cdn.modrinth.com/data/bV2crgLh/versions/igLNVPcs/constructionwand-1.16.5-2.6.jar"
+  },
+  {
+   "line": [
+    "1.16.5",
+    "appleskin-forge-mc1.16.x-2.5.1"
+   ],
+   "file": "appleskin-forge-mc1.16.x-2.5.1.jar",
+   "project": "EsAfCjCV",
+   "version": "633NTwhH",
+   "size": 47721,
+   "sha1": "eedbba977def58ce87d23e32391c01692121da86",
+   "sha512": "f7fec83bba6ae1ccb333a2da4f444fa2cb776e2771c43836b796b36f9b98632119e91241764f4cf9c0031d4d413004e2b2170a95e01d7123cf93ed51d9bab21f",
+   "url": "https://cdn.modrinth.com/data/EsAfCjCV/versions/633NTwhH/appleskin-forge-mc1.16.x-2.5.1.jar"
+  },
+  {
+   "line": [
+    "1.16.5",
+    "SpartanShields-1.16.5-2.1.2"
+   ],
+   "file": "SpartanShields-1.16.5-2.1.2.jar",
+   "project": "W5rjEyqs",
+   "version": "NxUo9uS1",
+   "size": 443517,
+   "sha1": "a4b20b04ea3cf377f27103e68a4fc26386da86a3",
+   "sha512": "98195c967ce92270dc320e6c0aec3b4032c3540e39294498c965a56925bfa7bfdd8dd41f5c6187aac213d97c79e381df556f34c5cdeec1221fad06678cfb4fd7",
+   "url": "https://cdn.modrinth.com/data/W5rjEyqs/versions/2.1.2/SpartanShields-1.16.5-2.1.2.jar"
+  },
+  {
+   "line": [
+    "1.16.5",
+    "structure_gel-1.16.5-1.7.8"
+   ],
+   "file": "structure_gel-1.16.5-1.7.8.jar",
+   "project": "T8TGycIQ",
+   "version": "rrIuQG5f",
+   "size": 261390,
+   "sha1": "ee06be23ae3184d2a89ea70c8ab0f5c95118f07f",
+   "sha512": "4d33b3f72eea75215acc01dd4e65648446cd5b056ca0471d1a37374136bf2fb2de08ced9cfc65c691c97dad4e7ca8bc979937fd695aa1426bf32ccef2db84414",
+   "url": "https://cdn.modrinth.com/data/T8TGycIQ/versions/rrIuQG5f/structure_gel-1.16.5-1.7.8.jar"
+  },
+  {
+   "line": [
+    "1.16.5",
+    "cofh_core-1.16.5-1.5.2.22"
+   ],
+   "file": "cofh_core-1.16.5-1.5.2.22.jar",
+   "project": "OWSRM4vD",
+   "version": "7z9UKZPN",
+   "size": 1443038,
+   "sha1": "908b2a7c1f3f151c1c03c664cfca5fd51bd108d8",
+   "sha512": "e40ec8bdf251affb129a79981b89c7acb4c5aaf6418c053873ed944a29964fead21a98b472b176e8f1e941fd8424017529793e38a2529de8378c8a1a76fc9aed",
+   "url": "https://cdn.modrinth.com/data/OWSRM4vD/versions/7z9UKZPN/cofh_core-1.16.5-1.5.2.22.jar"
+  },
+  {
+   "line": [
+    "1.20.1",
+    "curios-forge-5.14.1+1.20.1"
+   ],
+   "file": "curios-forge-5.14.1+1.20.1.jar",
+   "project": "vvuO3ImH",
+   "version": "IPQlZkz1",
+   "size": 398066,
+   "sha1": "452175b95ad3db6ff58bb8968f6bf7a9d1e0f480",
+   "sha512": "1373f95fd111c977db2f6adcef8e4eb486a2d926a3e17374692dee4ac3d65857de6446c16922b531aa5ace2c23c666a7fcc28c720b2917c1e04808d15648ba87",
+   "url": "https://cdn.modrinth.com/data/vvuO3ImH/versions/IPQlZkz1/curios-forge-5.14.1%2B1.20.1.jar"
+  },
+  {
+   "line": [
+    "1.20.1",
+    "ImmersiveEngineering-1.20.1-10.2.0-183"
+   ],
+   "file": "ImmersiveEngineering-1.20.1-10.2.0-183.jar",
+   "project": "tIm2nV03",
+   "version": "WUzj4tgJ",
+   "size": 12129396,
+   "sha1": "b6e403e0e5be1802268be366ad1a7791f07fb793",
+   "sha512": "fdb52fb1faf5522c97820480e436216114c931672d3b0ff1c26c64a5bfd350d3599df31dcb14a5dba49236d8fac3d99b4bb96b0a84d55443e282754d687536f7",
+   "url": "https://cdn.modrinth.com/data/tIm2nV03/versions/WUzj4tgJ/ImmersiveEngineering-1.20.1-10.2.0-183.jar"
+  },
+  {
+   "line": [
+    "1.20.1",
+    "citadel-2.6.3-1.20.1"
+   ],
+   "file": "citadel-2.6.3-1.20.1.jar",
+   "project": "jJfV67b1",
+   "version": "lTAAe4sZ",
+   "size": 3185275,
+   "sha1": "fb0b1fa96ce28e4be77b38ad95d83c3da7ec8316",
+   "sha512": "42e3fa0ddefb1ebdbba4242d81caede834cd0bbd96e4e90b12b2157a5b07c68b625f64046de1f9e1ad4d6056d3536e17207be5f4b24960582052d713b13f22c0",
+   "url": "https://cdn.modrinth.com/data/jJfV67b1/versions/lTAAe4sZ/citadel-2.6.3-1.20.1.jar"
+  },
+  {
+   "line": [
+    "1.20.1",
+    "Mantle-1.20.1-1.11.128"
+   ],
+   "file": "Mantle-1.20.1-1.11.128.jar",
+   "project": "Cg6Uc79H",
+   "version": "WWRIIbP8",
+   "size": 1668148,
+   "sha1": "602bcad5fcb9f7a49c57f897cf4abe28bc8261d7",
+   "sha512": "cf28e764f786b4ae5ad579e069848a5ef465f27d6bab013ea81cb663b18f2d8b6f7f80e5c663c3631b5513b81a4ad24e390aec8cb52eb89dfb2630f6259b0a6d",
+   "url": "https://cdn.modrinth.com/data/Cg6Uc79H/versions/WWRIIbP8/Mantle-1.20.1-1.11.128.jar"
+  },
+  {
+   "line": [
+    "1.20.1",
+    "TConstruct-1.20.1-3.10.2.92"
+   ],
+   "file": "TConstruct-1.20.1-3.10.2.92.jar",
+   "project": "rxIIYO6c",
+   "version": "FGU09YgL",
+   "size": 19792115,
+   "sha1": "74cc057cc01fdb0186504d71623b5811bbe705f9",
+   "sha512": "a2d2df3e886560f54ec26eb434362a03e5e14cdf50de32ad887d2a661e4ae1571f3a27b7808b5a6c76332a2fb7776040e3efaa8cc955815d68d56ac5ee619588",
+   "url": "https://cdn.modrinth.com/data/rxIIYO6c/versions/FGU09YgL/TConstruct-1.20.1-3.10.2.92.jar"
+  },
+  {
+   "line": [
+    "1.20.1",
+    "Patchouli-1.20.1-84.1-FORGE"
+   ],
+   "file": "Patchouli-1.20.1-84.1-FORGE.jar",
+   "project": "nU0bVIaL",
+   "version": "8Qyw08ld",
+   "size": 642711,
+   "sha1": "e91d2e2f251375d647d592b670ea6f310c2554eb",
+   "sha512": "d87143ae5dc979e8d65dd35ff0916077a355c503c4a906bed0d9dbe600ff0602e5296800cbdf2260d47033f664691b54e1b18a1b9835339c4e13d69fc4251f1b",
+   "url": "https://cdn.modrinth.com/data/nU0bVIaL/versions/8Qyw08ld/Patchouli-1.20.1-84.1-FORGE.jar"
+  },
+  {
+   "line": [
+    "1.20.1",
+    "Botania-1.20.1-450-FORGE"
+   ],
+   "file": "Botania-1.20.1-450-FORGE.jar",
+   "project": "pfjLUfGv",
+   "version": "cuN4HNDd",
+   "size": 12195508,
+   "sha1": "637e1d7ac69d89f17aea813e0b43f2ee806e3b14",
+   "sha512": "a19581dbab10c93266418c7a2713454f8d5266fec03316252804be8829180cac535cb8cceeb37febe7e28a57b3ada4aa261164b821d3e48f2669cf8ae73716db",
+   "url": "https://cdn.modrinth.com/data/pfjLUfGv/versions/cuN4HNDd/Botania-1.20.1-450-FORGE.jar"
+  },
+  {
+   "line": [
+    "1.20.1",
+    "constructionwand-1.20.1-2.11"
+   ],
+   "file": "constructionwand-1.20.1-2.11.jar",
+   "project": "bV2crgLh",
+   "version": "XCgKj8gL",
+   "size": 210312,
+   "sha1": "80bd5223cd8984dc1038cb9f2d1cb6b97f31998a",
+   "sha512": "a029f801dbcfacd230650fd018f7424535454fb2062d796cbe9cd622a9fe4ae80cb0d7883faa2775c27ed73a21dffbadb44ddc32ce1293ec098654393e7b1c95",
+   "url": "https://cdn.modrinth.com/data/bV2crgLh/versions/XCgKj8gL/constructionwand-1.20.1-2.11.jar"
+  },
+  {
+   "line": [
+    "1.20.1",
+    "appleskin-forge-mc1.20.1-2.5.1"
+   ],
+   "file": "appleskin-forge-mc1.20.1-2.5.1.jar",
+   "project": "EsAfCjCV",
+   "version": "XdXDExVF",
+   "size": 47428,
+   "sha1": "81919356f84eab14258db98924b66c3c38e372b1",
+   "sha512": "3176f928fb6c60d27f5edb610ca4ab0236175404eebf32797a1ec6cdd794bb294a260231579578536d03571377e43c6181adc75d8dd2c0733f17fce4f7e636b9",
+   "url": "https://cdn.modrinth.com/data/EsAfCjCV/versions/XdXDExVF/appleskin-forge-mc1.20.1-2.5.1.jar"
+  },
+  {
+   "line": [
+    "1.20.1",
+    "SpartanShields-1.20.1-forge-3.1.1"
+   ],
+   "file": "SpartanShields-1.20.1-forge-3.1.1.jar",
+   "project": "W5rjEyqs",
+   "version": "kDAJWHFl",
+   "size": 540665,
+   "sha1": "2d1c99c2a5c6116ed17be0ac3cb223a2f46636e8",
+   "sha512": "1876ea520c34ee79ef65c9dfdb79f9389da29391f35cc82a9d42cf6a76411bd21c6b992c18762c0957cf8ae71fd484f6d5b9d880c54bff2129253613a2ff95ec",
+   "url": "https://cdn.modrinth.com/data/W5rjEyqs/versions/kDAJWHFl/SpartanShields-1.20.1-forge-3.1.1.jar"
+  },
+  {
+   "line": [
+    "1.20.1",
+    "structure_gel-1.20.1-2.16.2"
+   ],
+   "file": "structure_gel-1.20.1-2.16.2.jar",
+   "project": "T8TGycIQ",
+   "version": "xavY0MZc",
+   "size": 966028,
+   "sha1": "ec8c59d2a69eca3249a8da673f572b40b6d59895",
+   "sha512": "643f7ae81418e2a473824f35dc06df357a16e17ae1dd0f4c6dd00958aebacc83fb15386240d4767b6ad41d6b89735778bb564080ce6174a0a374f9ac63f9ced8",
+   "url": "https://cdn.modrinth.com/data/T8TGycIQ/versions/xavY0MZc/structure_gel-1.20.1-2.16.2.jar"
+  },
+  {
+   "line": [
+    "1.20.1",
+    "cofh_core-1.20.1-11.0.2.56"
+   ],
+   "file": "cofh_core-1.20.1-11.0.2.56.jar",
+   "project": "OWSRM4vD",
+   "version": "kglS53Hd",
+   "size": 1509649,
+   "sha1": "6f7c0056fece31bf393df450d79482810ed444af",
+   "sha512": "5a62bc6dcaaf3cf77234f3e0559eb6d2ec7db05b39feeba56dbdd46f3378aec6d97bd2078e220fe33891384abc40e1a705affe9d77ae4e35cf60185e07c11a73",
+   "url": "https://cdn.modrinth.com/data/OWSRM4vD/versions/kglS53Hd/cofh_core-1.20.1-11.0.2.56.jar"
+  },
+  {
+   "line": [
+    "1.20.1",
+    "FarmersDelight-1.20.1-1.3.4"
+   ],
+   "file": "FarmersDelight-1.20.1-1.3.4.jar",
+   "project": "R2OftAxM",
+   "version": "SiIpcZzM",
+   "size": 3311051,
+   "sha1": "26f615fd35f652021f5b0f1cba68afa7d578fe15",
+   "sha512": "932ae0ab95fa0755bb5a79fbf1d1e31d0e86f3c0f5186796ed06973a3019a618ee8c66a4eae5b901909aed6232abb2bd3b1ff0e1905f74fc70644fada94a80b5",
+   "url": "https://cdn.modrinth.com/data/R2OftAxM/versions/SiIpcZzM/FarmersDelight-1.20.1-1.3.4.jar"
+  },
+  {
+   "line": [
+    ".",
+    "curios-neoforge-9.5.1+1.21.1"
+   ],
+   "file": "curios-neoforge-9.5.1+1.21.1.jar",
+   "project": "vvuO3ImH",
+   "version": "yohfFbgD",
+   "size": 410690,
+   "sha1": "418fcd42e3a7844c9bdc71c9b6401fdb3894e0c4",
+   "sha512": "5981a267686b744e7e3c227f78cbcd5267c14ac6979a28e814695f4589273998563147207fef4a5cdb7cdbdc39797cd95d9e4abadb55869f18e02a38d0654ae5",
+   "url": "https://cdn.modrinth.com/data/vvuO3ImH/versions/yohfFbgD/curios-neoforge-9.5.1%2B1.21.1.jar"
+  },
+  {
+   "line": [
+    ".",
+    "ImmersiveEngineering-1.21.1-12.4.2-194"
+   ],
+   "file": "ImmersiveEngineering-1.21.1-12.4.2-194.jar",
+   "project": "tIm2nV03",
+   "version": "uNRARSH2",
+   "size": 14232121,
+   "sha1": "a4e90c2df8009040f6d022433c5d76635944dd59",
+   "sha512": "862523e84747a8b7eaa65f9b3c337fa832ef9efd0545c27f68e350e01f482c7a1242d0e4bdc2caff3d7eb033508b43a353fcd7150c9b544d0c05765ca2a551b3",
+   "url": "https://cdn.modrinth.com/data/tIm2nV03/versions/uNRARSH2/ImmersiveEngineering-1.21.1-12.4.2-194.jar"
+  },
+  {
+   "line": [
+    ".",
+    "citadel-1.21.1-2.7.6"
+   ],
+   "file": "citadel-1.21.1-2.7.6.jar",
+   "project": "XjY0RcQj",
+   "version": "mIylVpkN",
+   "size": 3028943,
+   "sha1": "e0392370117ec16a721f8d65728944398de77607",
+   "sha512": "81fd425d8910da30d9ce130213e518ed3acf6d6b63c98396668126e17f99f4d8e17348de7f6147ed3639ca59a3d3d79e1f0d78937972732fda04b7ac8a886547",
+   "url": "https://cdn.modrinth.com/data/XjY0RcQj/versions/mIylVpkN/citadel-1.21.1-2.7.6.jar"
+  },
+  {
+   "line": [
+    ".",
+    "Mantle-1.21.1-1.12.35"
+   ],
+   "file": "Mantle-1.21.1-1.12.35.jar",
+   "project": "Cg6Uc79H",
+   "version": "KmCa1VWK",
+   "size": 1811498,
+   "sha1": "d68d258450e7cc77fd8a16ec50a8433006800e83",
+   "sha512": "c1f7410e5ad75ff215ca08dec7d623c028575bd93f469d25b2101c511382ed86792a2461cf60ada5c0b7f8376d452a409fdf9aca42faff5eb51ea97aa95ffc91",
+   "url": "https://cdn.modrinth.com/data/Cg6Uc79H/versions/KmCa1VWK/Mantle-1.21.1-1.12.35.jar"
+  },
+  {
+   "line": [
+    ".",
+    "Patchouli-1.21.1-93-NEOFORGE"
+   ],
+   "file": "Patchouli-1.21.1-93-NEOFORGE.jar",
+   "project": "nU0bVIaL",
+   "version": "BIogJv2D",
+   "size": 646777,
+   "sha1": "5413bb9b8fc35ebe46b06b48bf9afafbd8471140",
+   "sha512": "0b5c172db9a6eeecb5ca44b359a83548c3a60be7ff313959acdfc1e5b8039736c18e57e947d435b52d06da31159d2d02ea36e5742668dbc826308a4c99e4039f",
+   "url": "https://cdn.modrinth.com/data/nU0bVIaL/versions/BIogJv2D/Patchouli-1.21.1-93-NEOFORGE.jar"
+  },
+  {
+   "line": [
+    ".",
+    "FarmersDelight-1.21.1-1.3.4"
+   ],
+   "file": "FarmersDelight-1.21.1-1.3.4.jar",
+   "project": "R2OftAxM",
+   "version": "XTVZDOol",
+   "size": 3160490,
+   "sha1": "27675ddfcb8cc37e6ea1ab6c15051c7949d94657",
+   "sha512": "1f6f8796469f747cff36f477b4f589a3d69613882399f9ee7f86db36c7bca9aa4828731f43db15dc6c7f5a4c1bbe3d4092a232e8cef010b09cec0581848fda90",
+   "url": "https://cdn.modrinth.com/data/R2OftAxM/versions/XTVZDOol/FarmersDelight-1.21.1-1.3.4.jar"
+  }
+ ],
+ "missing": []
+}
