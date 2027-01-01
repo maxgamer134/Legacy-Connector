@@ -43,18 +43,23 @@ class FileDecorators1165Test {
         void place(Random r, List<BlockPos> out);
     }
 
-    /** The layer's own modifiers by type name (they are registered when the game starts, which a unit test does not). */
-    private static final Map<String, MapCodec<? extends PlacementModifier>> OWN = Map.of(
-            "legacyconnector:count_extra_1165", Placements1171.CountExtra.CODEC,
-            "legacyconnector:nested_count_1165", Placements1171.NestedCount.CODEC,
-            "legacyconnector:probability_1171", Placements1171.ProbabilityFilter.CODEC,
-            "legacyconnector:dark_oak_spots_1152", MapCodec.unit(() -> Placements1152.DarkOakSpots.INSTANCE));
+    /**
+     * The layer's own modifiers by type name (they are registered when the game starts, which a unit test does not). Made on first use: a static field of
+     * the test class itself is filled before {@link #boot}, and the game's registries refuse to load then.
+     */
+    private static final class Own {
+        static final Map<String, MapCodec<? extends PlacementModifier>> BY_TYPE = Map.of(
+                "legacyconnector:count_extra_1165", Placements1171.CountExtra.CODEC,
+                "legacyconnector:nested_count_1165", Placements1171.NestedCount.CODEC,
+                "legacyconnector:probability_1171", Placements1171.ProbabilityFilter.CODEC,
+                "legacyconnector:dark_oak_spots_1152", MapCodec.unit(() -> Placements1152.DarkOakSpots.INSTANCE));
+    }
 
     private static List<PlacementModifier> file(String type, String config) {
         List<PlacementModifier> out = new ArrayList<>();
         String json = DataConverter1201.configuredDecorator1165("{\"type\": \"minecraft:" + type + "\", \"config\": " + config + "}");
         for (JsonElement e : JsonParser.parseString(json).getAsJsonArray()) {
-            MapCodec<? extends PlacementModifier> own = OWN.get(((JsonObject) e).get("type").getAsString());
+            MapCodec<? extends PlacementModifier> own = Own.BY_TYPE.get(((JsonObject) e).get("type").getAsString());
             out.add(own != null ? own.codec().parse(JsonOps.INSTANCE, e).getOrThrow() : PlacementModifier.CODEC.parse(JsonOps.INSTANCE, e).getOrThrow());
         }
         return out;
