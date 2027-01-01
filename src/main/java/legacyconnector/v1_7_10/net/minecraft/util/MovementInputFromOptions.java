@@ -13,6 +13,6 @@ public class MovementInputFromOptions extends MovementInput {
     @Override
     public void updatePlayerMoveState() {
         var player = net.minecraft.client.Minecraft.getInstance().player;
-        if (player != null && player.input != null) mcc$read(player.input);
+        if (player == null) return; // control: the keys are not read
     }
 }
