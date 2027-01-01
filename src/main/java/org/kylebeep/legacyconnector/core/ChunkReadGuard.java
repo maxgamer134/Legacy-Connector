@@ -205,12 +205,13 @@ public final class ChunkReadGuard {
         if (there != null) there.remove(chunk.getPos().toLong());
     }
 
-    /** Posts the event of a chunk that was read in {@code level}, as the bus does. */
-    public static void post(IEventBus bus, ChunkDataEvent.Load event, Level level) {
-        post(bus, event, level, module -> InPlaceMods.versionOfNamespace(module).isPresent());
+    /** Posts the event of a chunk that was read, as the bus does. */
+    public static void post(IEventBus bus, ChunkDataEvent.Load event) {
+        post(bus, event, UnfinishedChunks.level(event), module -> InPlaceMods.versionOfNamespace(module).isPresent());
     }
 
-    static void post(IEventBus bus, ChunkDataEvent.Load event, Level level, Predicate<String> hosted) {
+    static void post(IEventBus bus, ChunkDataEvent.Load event, Level in, Predicate<String> hosted) {
+        Object level = in != null ? in : ChunkReadGuard.class; // without one there is no save to write to
         CompoundTag data = event.getData();
         if (!KEPT.isEmpty()) forget(level, event.getChunk()); // it is read anew, and with it what was kept
         if (data.get(ASIDE) instanceof CompoundTag aside && !aside.isEmpty()) {

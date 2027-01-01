@@ -24,7 +24,7 @@ public final class UnreadHosted1201Run {
     private UnreadHosted1201Run() {}
 
     public static void main(String[] args) throws Exception {
-        GameForTests.boot();
+        GameForTests.entities();
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.start();
         ((MappedRegistry<?>) BuiltInRegistries.STRUCTURE_PIECE).unfreeze();
         ((MappedRegistry<?>) BuiltInRegistries.ENTITY_TYPE).unfreeze();
