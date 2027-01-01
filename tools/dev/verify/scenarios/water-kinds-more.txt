@@ -1,0 +1,65 @@
+# Water let loose beside old mods' blocks: one of a kind today's game has does as today's does, every other goes by its material as in the original,
+# and what is washed away gives itself and what it held, once. Each block stands in a stall of its own, with a source of water put in front of it.
+# Also what a mob's path takes for solid and a teleport for ground, and (another repair's) a 1.12.2 mod's fluid that is lighter than water beside water. The other kinds: water-kinds.
+mods: 1.7.10 Thaumcraft-1.7.10-4.2.3.5
+mods: 1.7.10 Baubles-1.7.10-1.0.1.10
+mods: 1.7.10 OpenBlocks-1.7.10-1.6
+mods: 1.7.10 OpenModsLib-1.7.10-0.10.1
+mods: 1.12.2 rustic-1.1.6
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule randomTickSpeed 0
+cmd /gamerule sendCommandFeedback false
+cmd /weather clear
+cmd /time set 6000
+cmd /gamemode creative
+wait 60
+js lcP=Java.type("net.minecraft.core.BlockPos"); lcR=Java.type("net.minecraft.core.registries.BuiltInRegistries"); lcMB=Java.type("net.minecraft.world.level.block.Blocks"); lcOB=Java.type("legacyconnector.v1_7_10.net.minecraft.init.Blocks"); lcOI=Java.type("legacyconnector.v1_7_10.net.minecraft.init.Items"); lcOS=Java.type("legacyconnector.v1_7_10.net.minecraft.item.ItemStack"); lcOW=Java.type("legacyconnector.v1_7_10.net.minecraft.world.World"); lcOn=function(f){var out=[""];server.executeBlocking(function(){try{out[0]=""+f(server.overworld());}catch(x){out[0]="error "+x;}});log.info(out[0]);return out[0];}; lcArea=Java.type("net.minecraft.world.phys.AABB"); lcItem=Java.type("net.minecraft.world.entity.item.ItemEntity"); lcO=Java.type("openblocks.OpenBlocks$Blocks"); lcRu=Java.type("rustic.common.blocks.ModBlocks"); lcRf=Java.type("rustic.common.blocks.fluids.ModFluids"); "defined"
+# stall n stands at x=2n: floor at 100, the block at z=1, its water at z=0; walls of stone between them, behind and in front; the button hangs on the wall behind (metadata 2)
+js lcNames=["candle1710","candle1122","button"]; lcPut=[[Java.type("thaumcraft.common.config.ConfigBlocks").blockCandle,0],lcRu.CANDLE.mcc$modern,[lcO.bigButton,2]]; lcOn(function(l){var w=lcOW.mcc$wrap(l);for(var x=-1;x<8;x++)for(var z=-1;z<3;z++){w.setBlock(x,100,z,lcOB.stone,0,2);w.setBlock(x,101,z,((x&1)!=0||z==-1||z==2)?lcOB.stone:lcOB.air,0,2);}lcPut.forEach(function(b,n){if(b.length===2)w.setBlock(2*n,101,1,b[0],b[1],2);else l.setBlock(new lcP(2*n,101,1),b.defaultBlockState(),2);});return "built";})
+cmd /tp @s 2 104 -4 0 38
+wait 40
+js lcOn(function(l){lcOW.mcc$wrap(l).getTileEntity(4,101,1).getInventory().setInventorySlotContents(0,new lcOS(lcOI.diamond,3));lcNames.forEach(function(s,n){l.neighborChanged(new lcP(2*n,101,1),lcMB.STONE,new lcP(2*n,101,0));});return "filled";})
+wait 20
+js lcWas=[];lcOn(function(l){lcNames.forEach(function(s,n){lcWas.push(l.getBlockState(new lcP(2*n,101,1)).getBlock());});return lcWas.map(function(b){return ""+lcR.BLOCK.getKey(b);}).join(" ");})
+# all of them stand without water, whatever their neighbours tell them
+expect ^DRY candle1710 candle1122 button items=0$ :: lcOn(function(l){var there=lcNames.filter(function(s,n){return !l.getBlockState(new lcP(2*n,101,1)).isAir();});return "DRY "+there.join(" ")+" items="+l.getEntitiesOfClass(lcItem.class,new lcArea(-2,99,-2,20,104,4)).size();})
+shot wk-dry
+js lcOn(function(l){for(var n=0;n<lcNames.length;n++)l.setBlock(new lcP(2*n,101,0),lcMB.WATER.defaultBlockState(),3);return "water";})
+wait 100
+js lcSee=function(n){return lcOn(function(l){var st=l.getBlockState(new lcP(2*n,101,1));return "SEE "+lcNames[n]+" "+(st.getBlock()==lcWas[n]?"stays":st.getFluidState().isEmpty()?"is "+st:"water");});}; lcDrops=function(){return lcOn(function(l){var d={};l.getEntitiesOfClass(lcItem.class,new lcArea(-2,99,-2,20,104,4)).forEach(function(e){var k=(""+lcR.ITEM.getKey(e.getItem().getItem())).replace(/^.*:/,"");d[k]=(d[k]||0)+e.getItem().getCount();});return "DROPS "+(Object.keys(d).sort().map(function(k){return k+"*"+d[k];}).join(",")||"none");});}; "see"
+expect ^SEE candle1710 stays$ :: lcSee(0)
+expect ^SEE candle1122 stays$ :: lcSee(1)
+expect ^SEE button water$ :: lcSee(2)
+# everything that lies there, whichever stall it hopped out of: each block and its contents once
+expect ^DROPS bigbutton\*1,diamond\*3$ :: lcDrops()
+shot wk-wet
+cmd /tp @s 2 103 -2 0 40
+wait 20
+shot wk-wet-left
+cmd /tp @s 2 103 -2 0 40
+wait 20
+shot wk-wet-right
+# Rustic's olive oil (920) beside a source of water (1000): the water stays (Forge 1.12.2's BlockFluidBase.canDisplace)
+js lcOn(function(l){l.setBlock(new lcP(6,101,1),lcMB.WATER.defaultBlockState(),2);l.setBlock(new lcP(6,101,0),lcRf.BLOCK_OLIVE_OIL.mcc$modern.defaultBlockState(),3);return "oil";})
+wait 100
+expect ^OIL beside=minecraft:water source=true$ :: lcOn(function(l){var s=l.getBlockState(new lcP(6,101,1));return "OIL beside="+lcR.BLOCK.getKey(s.getBlock())+" source="+s.getFluidState().isSource();})
+cmd /tp @s 6 103 -2 0 40
+wait 20
+shot wk-oil
+# a rope ladder does not block movement, so no teleport lands on it
+js lcOn(function(l){var w=lcOW.mcc$wrap(l);w.setBlock(4,101,9,lcOB.stone,0,2);w.setBlock(4,101,8,lcO.ropeLadder,0,2);return "low";})
+expect ^LADDER ground=false$ :: lcOn(function(l){return "LADDER ground="+l.getBlockState(new lcP(4,101,8)).blocksMotion();})
+# what a mob's path takes for solid goes by the material: over a candle's cell a mob walks, under a chandelier (iron) it does not. The game's own rule goes by the
+# collision box without a place: it took the candle for a whole cube and the chandelier for open
+js lcOn(function(l){for(var x=0;x<3;x++)l.setBlock(new lcP(x,100,8),lcMB.STONE.defaultBlockState(),2);lcOW.mcc$wrap(l).setBlock(0,101,8,lcPut[0][0],0,2);l.setBlock(new lcP(2,101,8),lcR.BLOCK.get(Java.type("net.minecraft.resources.ResourceLocation").parse("rustic:chandelier")).defaultBlockState(),2);return "way";})
+js lcWay=function(x){return ""+Java.type("net.minecraft.world.level.pathfinder.WalkNodeEvaluator").getPathTypeFromState(server.overworld(),new lcP(x,101,8));}; "way"
+expect ^PATH candle=OPEN$ :: lcOn(function(l){return "PATH candle="+lcWay(0);})
+expect ^PATH chandelier=BLOCKED$ :: lcOn(function(l){return "PATH chandelier="+lcWay(2);})
+# what a search costs among old blocks (no expectation: read the number). 60 searches across 32x32 cells with a candle in every third, the kept cell types thrown away each time
+js lcOn(function(l){var w=lcOW.mcc$wrap(l);for(var x=0;x<32;x++)for(var z=16;z<48;z++){w.setBlock(x,100,z,lcOB.stone,0,2);if((x+2*z)%3==0)w.setBlock(x,101,z,lcPut[0][0],0,2);}return "field";})
+wait 20
+js lcCost=function(){return lcOn(function(l){var z=Java.type("net.minecraft.world.entity.EntityType").ZOMBIE.create(l),S=Java.type("java.lang.System"),c=l.getPathTypeCache(),sum=0,n=0,all=[];z.setPos(1.5,101,17.5);z.setOnGround(true);for(var i=0;i<60;i++){for(var x=-1;x<33;x++)for(var y=98;y<104;y++)for(var k=15;k<49;k++)c.invalidate(new lcP(x,y,k));var a=S.nanoTime(),p=z.getNavigation().createPath(new lcP(30,101,46),1);all.push((S.nanoTime()-a)/1000);if(p!=null)n=p.getNodeCount();}all.sort(function(a,b){return a-b;});return "COST median="+all[30].toFixed(0)+"us low="+all[5].toFixed(0)+"us nodes="+n;});}; lcCost()
+js lcCost()
+js lcCost()

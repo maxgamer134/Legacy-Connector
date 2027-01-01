@@ -1,0 +1,79 @@
+# Fabric 1.18.2 Beacon Overhaul (tiered beacon, two new effects) and Gear Core (a library: it loads, and crafting and hitting with a tool go on working).
+# Jars: tools/dev/verify/jars/client/fabric1182-use-d.json.
+mods: fabric-1.18.2 BeaconOverhaul-1.6.1+1.18.2.jar
+mods: fabric-1.18.2 gear_core-0.1.5+1.18.2.jar
+mods: fabric-1.18.2 fzzy_core-0.1.2+1.18.2.jar
+mods: . fabric-language-kotlin-1.13.14+kotlin.2.4.20.jar
+mods: . connector-2.0.0-beta.17+1.21.1-full.jar
+mods: . forgified-fabric-api-0.116.15+2.3.6+1.21.1.jar
+prop: legacyconnector.fabric1182=true
+failures: all
+wait 40
+expect ^loaded( true){2}$ :: (function(){var M=Java.type('net.neoforged.fml.ModList').get();return 'loaded '+['beaconoverhaul','gear_core'].map(function(i){return M.isLoaded(i);}).join(' ');})()
+cmd /gamerule doMobSpawning false
+cmd /gamemode creative @s
+cmd /clear @s
+cmd /time set noon
+cmd /fill -8 148 -8 8 148 8 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 20
+wait 20
+# Beacon Overhaul: the effects, hunger restored by Nutrition, the beacon screen
+cmd /difficulty normal
+cmd /gamemode survival @s
+cmd /effect give @s minecraft:hunger 8 255
+wait 200
+js (function(){var s=mc.getSingleplayerServer();var r='';s.executeBlocking(function(){var p=s.getPlayerList().getPlayers().get(0);r='food '+p.getFoodData().getFoodLevel();});return r;})()
+cmd /effect give @s beaconoverhaul:nutrition 30 2
+cmd /effect give @s beaconoverhaul:long_reach 60 1
+wait 200
+js (function(){var s=mc.getSingleplayerServer();var r='';s.executeBlocking(function(){var p=s.getPlayerList().getPlayers().get(0);r='food '+p.getFoodData().getFoodLevel();});return r;})()
+inv
+wait 20
+shot fabric1182-use-d-effects
+close
+cmd /gamemode creative @s
+cmd /fill -1 149 3 1 149 5 minecraft:iron_block
+cmd /setblock 0 150 4 minecraft:beacon
+cmd /tp @s 0.5 149 1.5 0 0
+wait 100
+slot 8
+use
+wait 30
+expect BeaconScreen :: mc.screen == null ? 'none' : ''+mc.screen.getClass().getName()
+expect night_vision :: (function(){return ""+Java.type("net.minecraft.world.level.block.entity.BeaconBlockEntity").BEACON_EFFECTS;})()
+shot fabric1182-use-d-beacon-screen
+close
+close
+cmd /kill @e[type=!player]
+cmd /clear @s
+cmd /fill -8 149 -8 8 156 8 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 20
+wait 10
+# Gear Core: a sword crafted at a table, then used on a pig
+cmd /setblock 0 149 2 minecraft:crafting_table
+cmd /tp @s 0.5 149 0.5 0 35
+wait 10
+slot 8
+use
+wait 20
+expect CraftingScreen :: mc.screen == null ? 'none' : ''+mc.screen.getClass().getName()
+js (function(){var s=mc.getSingleplayerServer();var r='';s.executeBlocking(function(){var p=s.getPlayerList().getPlayers().get(0);var m=p.containerMenu,B=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,RL=Java.type('net.minecraft.resources.ResourceLocation'),S=Java.type('net.minecraft.world.item.ItemStack');var put=function(i,id){m.getSlot(i).set(new S(B.get(RL.parse(id))));};put(2,'minecraft:iron_ingot');put(5,'minecraft:iron_ingot');put(8,'minecraft:stick');m.slotsChanged(m.getSlot(1).container);m.broadcastChanges();r='result '+m.getSlot(0).getItem();});return r;})()
+wait 20
+expect iron_sword :: (function(){return ''+mc.player.containerMenu.getSlot(0).getItem().getItem();})()
+shot fabric1182-use-d-craft
+close
+wait 10
+cmd /summon minecraft:pig 0.5 149 2.5 {NoAI:1b}
+cmd /setblock 0 149 2 minecraft:air
+cmd /item replace entity @s hotbar.0 with minecraft:iron_sword
+slot 0
+cmd /tp @s 0.5 149 0.5 0 30
+wait 20
+attack 5
+wait 20
+js (function(){var s=mc.getSingleplayerServer();var r='';s.executeBlocking(function(){var p=s.getPlayerList().getPlayers().get(0);var it=s.overworld().getAllEntities().iterator();while(it.hasNext()){var e=it.next();if((''+e.getType()).indexOf('pig')>=0)r='pig health '+e.getHealth();}});return r;})()
+logabsent NoSuchMethodError
+logabsent NoSuchFieldError
+logabsent AbstractMethodError
+logabsent could not be asked for
+logabsent cannot run here and is left out

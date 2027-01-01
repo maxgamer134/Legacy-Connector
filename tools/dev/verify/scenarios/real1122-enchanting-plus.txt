@@ -1,0 +1,48 @@
+# Enchanting Plus 1.12.2 (with Bookshelf): the advanced table lists the enchantments of the sword in it, the slider of Sharpness is dragged, the button enchants for levels.
+# judge: eplus-table shows a list of enchantment names with sliders and the sword in its slot, the box with experience and cost left of the window, not over the list; eplus-slider one slider moved to the right with a level; eplus-world the table with its floating book.
+failures: all
+mods: 1.12.2 EnchantingPlus-1.12.2-5.0.179
+mods: 1.12.2 Bookshelf-1.12.2-2.3.590
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+expect ^function$ :: typeof R.client
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -12 148 -12 12 148 12 minecraft:stone
+cmd /fill -12 149 -12 12 162 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /clear @s
+wait 20
+cmd /gamemode survival @s
+cmd /experience set @s 200 levels
+cmd /setblock 0 149 3 eplus:advanced_table
+cmd /fill -2 149 5 2 151 5 minecraft:bookshelf
+cmd /give @s minecraft:diamond_sword
+wait 30
+look 0 25
+wait 10
+shot eplus-world
+useat 0 149 3
+wait 15
+expect ^OPEN .*GuiAdvancedTable :: R.open()
+expect ^pressed :: R.client(function(){return R.pressSlot(R.slot(function(s){return R.id(s.getItem())==='minecraft:diamond_sword';}));})
+wait 3
+expect ^pressed :: R.client(function(){return R.pressSlot(0);})
+wait 15
+expect ^IN minecraft:diamond_sword$ :: 'IN '+R.id(R.slots().get(0).getItem())
+expect ^LABELS ([5-9]|1\d) .*Sharpness :: R.client(function(){var l=R.gui().enchantmentListAll,o=[];for(var i=0;i<l.size();i++)o.push(l.get(i).getDisplayName());return 'LABELS '+l.size()+' '+o.join(', ');})
+shot eplus-table
+js function LABEL(re){var l=R.gui().enchantmentList;for(var i=0;i<l.size();i++)if(re.test(l.get(i).getDisplayName()))return l.get(i);return null;} function LEVEL(){var m=R.gui().inventorySlots.logic.getCurrentEnchantments(),o='0';m.forEach(function(e,n){if(/sharp|damage\.all/i.test(e.getName()))o=''+n;});return o;} 'label'
+js R.client(function(){var n=0;for(;n<4;n++)mc.screen.mouseScrolled(mc.screen.getGuiLeft()+100,mc.screen.getGuiTop()+30,0,-1);return 'scrolled '+R.gui().listOffset;})
+wait 5
+expect ^OFFSET [1-4] true$ :: R.client(function(){var l=LABEL(/^Sharp/);return 'OFFSET '+R.gui().listOffset+' '+(l!=null&&l.getyPos()<R.gui().guiTop+87);})
+expect ^DRAGGED [1-5]$ :: R.client(function(){var s=mc.screen,l=LABEL(/^Sharp/),x=l.getxPos()+4,y=l.getyPos()+8;s.mouseMoved(x,y);s.mouseClicked(x,y,0);for(var i=1;i<=100;i+=3){s.mouseMoved(x+i,y);s.mouseDragged(x+i,y,0,3,0);}s.mouseReleased(x+100,y,0);return 'DRAGGED '+LEVEL();})
+wait 10
+shot eplus-slider
+expect ^pressed :: R.client(function(){var b=R.field(R.gui(),'enchantButton');return R.press(b.x+4,b.y+4);})
+wait 20
+expect ^SWORD .*sharpness.* levels true :: R.onServer(function(p){var s=p.containerMenu.slots.get(0).getItem();return 'SWORD '+s.getEnchantments()+' levels '+(p.experienceLevel<200)+' '+p.experienceLevel;})
+shot eplus-done
+close
+logabsent (?i)(exception|failed).{0,80}(darkhax|eplus)

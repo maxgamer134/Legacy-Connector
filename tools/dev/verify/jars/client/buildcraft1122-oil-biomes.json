@@ -1,0 +1,5 @@
+{"suite": "buildcraft1122-oil-biomes",
+ "jars": [
+  {"line": ["1.12.2", "buildcraft-all-7.99.24.8"], "file": "buildcraft-all-7.99.24.8.jar", "project": "6X5wjPTJ", "version": "XTvlyqvk", "size": 4879769, "sha1": "025940435952324abf05feaea14adf34c2a87f2e", "sha512": "cfb7ede0dcbbbcaba233d8f1e03f0bb6734394d68309437ddce56af79250f8add06e25a86025c5121725883d656dc1f001a6c3afd31dde17c83ac153b28a5ca3", "url": "https://cdn.modrinth.com/data/6X5wjPTJ/versions/XTvlyqvk/buildcraft-all-7.99.24.8.jar"}
+ ],
+ "missing": []}

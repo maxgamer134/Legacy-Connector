@@ -68,12 +68,12 @@ for v in ("1.2.5",):
 tpl = (ROOT / ".github" / "ISSUE_TEMPLATE" / "compatibility_report.yml").read_text(encoding="utf-8")
 options = re.findall(r'^\s*- "([^"]+)"', tpl, re.M)
 for v in sorted(mods_mc | probe_mc):
-    bare = v[1:] if v.startswith("b") else SHOWN_AS.get(v, v)
+    bare = v[1:] if v.startswith("b") else SHOWN_AS.get(v, v).replace(" Fabric", " (Fabric")   # the form says "1.20.1 (Fabric, via Sinytra Connector)"
     check(any(bare in o for o in options), f"issue template dropdown has no option for {v}")
 
 # the weekly probe workflow probes every version of the probe history that is fetched from Modrinth or MCArchive
 wf = (ROOT / ".github" / "workflows" / "probe.yml").read_text(encoding="utf-8")
-for v in ("1.7.10", "1.12.2", "1.6.4", "1.5.2", "1.4.7", "b1.7.3", "1.20.1", "1.2.5"):
+for v in ("1.7.10", "1.12.2", "1.6.4", "1.5.2", "1.4.7", "b1.7.3", "1.20.1", "1.2.5", "1.13.2", "1.20.1 Fabric", "1.19.2 Fabric"):
     check(v in wf, f"probe.yml does not mention {v}")
 
 # player reports: resolved names, normalised versions, only text fields (the site renders them as text)

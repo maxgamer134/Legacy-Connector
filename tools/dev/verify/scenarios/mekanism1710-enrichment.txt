@@ -1,0 +1,28 @@
+# Mekanism 9.1.1 (1.7.10) as it is played: the enrichment chamber is placed by hand, gets power and two iron ores, and makes four iron dusts of them, the mod's
+# main promise. Its window shows the ore on the way.
+# judge: chamber-works: the machine's window with ore at the left, an arrow partly filled, the energy bar at the right. chamber-done: the machine block with a front of its own, no missing texture.
+mods: 1.7.10 Mekanism-1.7.10-9.1.1.1031
+mods: 1.7.10 ForgeMultipart-1.7.10-1.2.0.345
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /time set noon
+cmd /fill -6 149 -6 8 149 8 minecraft:stone
+cmd /fill -6 150 -6 8 156 8 minecraft:air
+cmd /tp @s 0.5 150 -1.5 0 40
+cmd /gamemode survival
+cmd /clear @s
+wait 20
+expect ^HAND mekanism: :: (function(){var out='not run';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),L=server.overworld(),p=server.getPlayerList().getPlayers().get(0),IS=Java.type('net.minecraft.world.item.ItemStack'),W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World');function find(reg,re){var f=null;reg.keySet().forEach(function(k){if(f==null&&re.test((''+k).replace(/_/g,'')))f=k;});return f;}var T=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge');function te(x,y,z){return T.viewOf(L.getBlockEntity(new BP(x,y,z)));}var k=find(R.ITEM,/mekanism:machineblock$/);if(k==null)out='no item';else{p.getInventory().selected=0;p.getInventory().setItem(0,new IS(R.ITEM.get(k),1));p.connection.send(new (Java.type('net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket'))(0));out='HAND '+k;}}catch(e){out='error '+e;}});return out;})()
+wait 10
+use
+wait 10
+expect ^TileEntityEnrichmentChamber fed$ :: (function(){var out='not run';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),L=server.overworld(),p=server.getPlayerList().getPlayers().get(0),IS=Java.type('net.minecraft.world.item.ItemStack'),W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World');function find(reg,re){var f=null;reg.keySet().forEach(function(k){if(f==null&&re.test((''+k).replace(/_/g,'')))f=k;});return f;}var T=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge');function te(x,y,z){return T.viewOf(L.getBlockEntity(new BP(x,y,z)));}var t=te(0,150,0),M=Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack'),I=Java.type('net.minecraft.world.item.Items');if(t==null)out='none';else{t.setEnergy(t.getMaxEnergy());t.setInventorySlotContents(0,M.mcc$wrap(new IS(I.IRON_ORE,2)));out=t.getClass().getSimpleName()+' fed';}}catch(e){out='error '+e;}});return out;})()
+cmd /clear @s
+wait 40
+use
+wait 60
+shot chamber-works
+close
+expect within 60 ^IN none OUT .*Iron.* x4 ENERGY LEFT true$ :: (function(){var out='not run';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),L=server.overworld(),p=server.getPlayerList().getPlayers().get(0),IS=Java.type('net.minecraft.world.item.ItemStack'),W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World');function find(reg,re){var f=null;reg.keySet().forEach(function(k){if(f==null&&re.test((''+k).replace(/_/g,'')))f=k;});return f;}var T=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge');function te(x,y,z){return T.viewOf(L.getBlockEntity(new BP(x,y,z)));}var t=te(0,150,0),o=t.getStackInSlot(2),i=t.getStackInSlot(0),M=Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack');function s(x){if(x==null)return 'none';var m=M.mcc$toModern(x);return m.getHoverName().getString()+' x'+m.getCount();}out='IN '+s(i)+' OUT '+s(o)+' ENERGY LEFT '+(t.getEnergy()<t.getMaxEnergy());}catch(e){out='error '+e;}});return out;})()
+wait 10
+shot chamber-done

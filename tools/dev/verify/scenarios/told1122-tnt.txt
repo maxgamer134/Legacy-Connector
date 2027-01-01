@@ -1,0 +1,42 @@
+# A mod's TNT is lit by an explosion that takes its block: Mekanism's obsidian TNT does so in Block.onBlockDestroyedByExplosion (read in BlockObsidianTNT), which Forge 1.12.2's
+# Block.onBlockExploded calls for every block. A real primed TNT goes off beside it.
+# judge: -block: the purple-black TNT block on obsidian; -lit: the block is gone and its lit twin stands or hops there; -after: a stone wall with holes.
+mods: 1.12.2 Mekanism-1.12.2-9.8.3.390
+world: minecraft:flat
+failures: all
+cmd /gamemode creative @s
+cmd /gamerule fallDamage false
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule randomTickSpeed 0
+cmd /gamerule sendCommandFeedback false
+cmd /difficulty peaceful
+cmd /time set noon
+cmd /weather clear
+cmd /fill -20 147 -5 24 149 14 minecraft:smooth_stone
+cmd /tp @s 0.5 150 0.5 0 0
+wait 40
+js BP=Java.type('net.minecraft.core.BlockPos');REG=Java.type('net.minecraft.core.registries.BuiltInRegistries');HAND=Java.type('net.minecraft.world.InteractionHand');BLOCK=function(x,y,z){return ''+server.overworld().getBlockState(new BP(x,y,z));};P=function(){return server.getPlayerList().getPlayers().get(0);};IDS=function(r,re){var k=r.keySet().toArray(),o=[];for(var i=0;i<k.length;i++)if(re.test(''+k[i]))o.push(''+k[i]);return o.sort();};INV=function(n){return P().getInventory().getItem(n)+' / '+mc.player.getInventory().getItem(n);};'ready'
+js KIND=function(re){var n=0,it=server.overworld().getAllEntities().iterator();while(it.hasNext())if(re.test(''+it.next().getType()))n++;return n;};ON=function(f){return ''+server.submit(new (Java.type('java.util.function.Supplier'))({get:f})).get();};'ready'
+cmd /fill 0 147 2 8 149 8 minecraft:obsidian
+cmd /setblock 4 150 5 mekanism:obsidiantnt
+# a wall out of the first blast's reach (strength 4 from x 6: at most 6.9 blocks) and well within the twin's (12)
+cmd /fill -4 150 2 -4 153 8 minecraft:smooth_stone
+cmd /tp @s 4.5 150.3 2.2 0 25
+wait 20
+expect mekanism:obsidiantnt :: BLOCK(4,150,5)
+shot block
+cmd /gamemode spectator @s
+# the blast and the count in one server tick: the lit twin's fuse is short (an eighth to three eighths of 100 ticks) and a step of the scene takes about 25
+js LIST=function(re){var o=[],it=server.overworld().getAllEntities().iterator();while(it.hasNext()){var e=it.next();if(re.test(''+e.getType()))o.push(e.getType()+' at '+e.getX().toFixed(1)+' '+e.getY().toFixed(1)+' '+e.getZ().toFixed(1));}return o.join(', ');};'ready'
+js WALL=function(){var n=0;for(var y=150;y<154;y++)for(var z=2;z<9;z++)if(/smooth_stone/.test(BLOCK(-4,y,z)))n++;return n;};'wall '+WALL()
+js TOLD=ON(function(){try{var before=BLOCK(4,150,5);server.overworld().explode(null,6.0,150.5,5.5,4.0,Java.type('net.minecraft.world.level.Level$ExplosionInteraction').TNT);return before+' -> '+BLOCK(4,150,5)+' lit '+KIND(/mekanism.*tnt/i)+' wall '+WALL()+' '+LIST(/mekanism/);}catch(e){return 'ERR '+e;}});TOLD
+shot lit
+expect mekanism:obsidiantnt.*-> Block.minecraft:air. lit 1 wall 28 :: TOLD
+wait 100
+# it went off itself: the wall has holes
+cmd /tp @s 1.5 151.5 5.5 90 5
+wait 10
+shot after
+expect ^lit 0 wall broken true$ :: ON(function(){return 'lit '+KIND(/mekanism.*tnt/i)+' wall broken '+(WALL()<28);})

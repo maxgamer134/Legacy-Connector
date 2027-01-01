@@ -58,6 +58,24 @@ class Names(unittest.TestCase):
         self.assertEqual(rn.mc_in("Foo 1.1 (1.7.10)"), "1.7.10")   # a mod's own version
         self.assertEqual(rn.mc_in("Foo 1.0"), "")
 
+    def test_fabric_versions(self):
+        import re
+        form = (pathlib.Path(__file__).resolve().parents[2] / ".github" / "ISSUE_TEMPLATE" / "compatibility_report.yml").read_text(encoding="utf-8")
+        options = re.findall(r'- "([^"]*Fabric[^"]*)"', form)
+        fabric = [v for v in rn.MC_VERSIONS if v.endswith(" Fabric")]
+        self.assertEqual([rn.mc_in(o) for o in options], fabric)
+        self.assertEqual(rep(issue(12, mc=options[0]))["mc"], "1.20.1 Fabric")
+        for v in fabric:
+            self.assertEqual(rn.mc_in(v), v)
+        self.assertEqual(rn.mc_in("1.20.1 Forge/Fabric"), "1.20.1")
+        self.assertEqual(rn.mc_in("1.12.2 Fabric"), "1.12.2")   # no such lane
+        sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "dev"))
+        import issue_version_label as lab
+        body = "### Legacy Minecraft version of the mod\n\n%s\n"
+        self.assertEqual([lab.version_of("", body % o) for o in options], fabric)
+        self.assertEqual(lab.version_of("", body % "1.20.1 (Forge)"), "1.20.1")
+        self.assertEqual(lab.version_of("[Compat] Foo 2 (1.19.2 Fabric)", ""), "1.19.2 Fabric")
+
     def test_versions_match_site(self):
         js = (pathlib.Path(__file__).resolve().parents[2] / "docs" / "assets" / "site.js").read_text(encoding="utf-8")
         import re

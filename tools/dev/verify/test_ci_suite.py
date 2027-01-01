@@ -129,11 +129,31 @@ class Published(unittest.TestCase):
             self.assertIn("lines cut", text)
             self.assertLess(len(text.splitlines()), 210)
 
+    def test_trim_keeps_a_failing_mixin_plugin(self):
+        log = ("[LegacyConnector] mixin config plugin callback a.b.Plugin.onLoad threw java.lang.NoClassDefFoundError: x; skipped\n"
+               "java.lang.NoClassDefFoundError: x\n\tat a.b.Plugin.onLoad(Plugin.java:1)\nwhat a mod prints\n")
+        text = ci_suite.trim(log)
+        self.assertIn("Plugin.onLoad threw", text)
+        self.assertIn("at a.b.Plugin.onLoad(", text)
+        self.assertNotIn("what a mod prints", text)
+
+    def test_the_whole_logs_are_compressed(self):
+        with tempfile.TemporaryDirectory() as d:
+            ci_suite.keep_whole(d, {"latest.log": "a\nb\n", "game-output.log": ""})
+            self.assertEqual(["latest.log.gz"], os.listdir(os.path.join(d, "full")))
+            with ci_suite.gzip.open(os.path.join(d, "full", "latest.log.gz"), "rb") as f:
+                self.assertEqual(b"a\nb\n", f.read())
+
     def test_the_workflow_uploads_three_text_files_and_pastes_no_input(self):
         with open(os.path.join(ci_suite.ROOT, ".github", "workflows", "suites.yml"), encoding="utf-8") as f:
             text = f.read()
         self.assertEqual(3, len(re.findall(r"^ +build/ci/\$\{\{ matrix\.suite \}\}/(?:metrics\.json|report\.md|log\.txt)$", text, re.M)))
         self.assertNotIn("actions/cache", text)
+        # the whole log only of a failed suite, only compressed, only for a few days
+        whole = text[text.index("- name: Upload the whole log of a failed suite"):text.index("\n  left-out:\n")]
+        self.assertIn("if: failure()", whole)
+        self.assertIn("path: build/ci/${{ matrix.suite }}/full/*.gz\n", whole)
+        self.assertLessEqual(int(re.search(r"retention-days: (\d+)", whole).group(1)), 7)
         self.assertNotRegex(text, r"(?m)^\s*(?:schedule|push|pull_request\w*):")
         for run in re.findall(r"(?m)^ +run: (?:\|\n((?: {10}.*\n)+)|(.*))", text):
             self.assertNotIn("${{", "".join(run))
@@ -182,6 +202,44 @@ class Manifests(unittest.TestCase):
                 suite_jars.fetch("mc189", d)
             self.assertEqual([], [f for _, _, files in os.walk(d) for f in files])
 
+    def test_three_sources_and_no_other(self):
+        sha = "ab" * 32
+        old = {"line": ["1.3.1", "Timber"], "file": "[1.3.1] Timber.zip", "project": "mcarchive", "version": sha, "sha512": "0" * 128, "size": 1,
+               "url": "https://b2.mcarchive.net/file/mcarchive/" + sha + "/%5B1.3.1%5D%20Timber.zip"}
+        new = dict(old, project="p", version="v", url=suite_jars.CDN + "p/versions/v/t.zip")
+        self.assertEqual([], suite_jars.bad_entries("s", {"jars": [old]}))
+        self.assertEqual([], suite_jars.bad_entries("s", {"jars": [new]}))
+        third = dict(old, project="curseforge", version="3051450", file="A b-1.0.jar", url="https://mediafilez.forgecdn.net/files/3051/450/A%20b-1.0.jar")
+        self.assertEqual([], suite_jars.bad_entries("s", {"jars": [dict(third, line=["1.12.2", "A b"])]}))
+        self.assertEqual("https://mediafilez.forgecdn.net/files/2283/7/x.jar", suite_jars.curse_url("2283007", "x.jar"))
+        for entry, url in ((third, third["url"].replace("3051/450", "3051/451")), (third, third["url"].replace("mediafilez", "example")), (third, third["url"] + "?x"),
+                           (third, old["url"]), (dict(third, version="../1"), third["url"]), (old, old["url"].replace("https:", "http:")), (old, old["url"].replace("b2.mcarchive.net", "b2.mcarchive.net.example.org")),
+                           (old, old["url"].replace("b2.mcarchive.net", "example.org")), (old, old["url"].replace(sha, "cd" * 32)), (old, old["url"] + "?x"),
+                           (old, "https://b2.mcarchive.net/file/other/" + sha + "/%5B1.3.1%5D%20Timber.zip"), (new, old["url"]), (old, new["url"]),
+                           (new, "https://www.dropbox.com/s/x/Timber.zip?dl=1")):
+            self.assertEqual(1, len(suite_jars.bad_entries("s", {"jars": [dict(entry, url=url)]})), url)
+
+    def test_a_file_of_curseforge_counts_only_with_the_same_bytes(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "renamed.jar")
+            with open(path, "wb") as f:
+                f.write(b"the mod")
+            sha1 = suite_jars.digest(path, "sha1")
+            files = {sha1: ("3051450", "mod-1.0.jar")}
+            with mock.patch.object(suite_jars, "request", lambda url, data=None: io.BytesIO(b"the mod")):
+                entry = suite_jars.cursed(path, sha1, files)
+                self.assertEqual(("mod-1.0.jar", "3051450", 7), (entry["file"], entry["version"], entry["size"]))
+                self.assertTrue(suite_jars.known_source(entry))
+                self.assertIsNone(suite_jars.cursed(path, "0" * 40, files))
+            with mock.patch.object(suite_jars, "request", lambda url, data=None: io.BytesIO(b"another")):
+                self.assertIsNone(suite_jars.cursed(path, sha1, files))
+
+    def test_every_number_of_curseforge_can_be_an_address(self):
+        for sha1, (number, name) in suite_jars.curse_files().items():
+            self.assertRegex(sha1, r"^[0-9a-f]{40}$")
+            self.assertRegex(number, r"^[1-9][0-9]{3,9}$")
+            self.assertRegex(name, suite_jars.FILE)
+
     def test_a_name_inside_a_longer_word_is_another_mod(self):
         self.assertTrue(suite_jars.other_mod("Botania", "aiotbotania-1.14.4-1.1.1.jar"))
         for fragment, file in (("Botania", "Botania+r1.9-341.jar"), ("SecurityCraft", "[1.12.2] SecurityCraft v1.10.jar"), ("[1.12.2] SecurityCraft", "[1.12.2] SecurityCraft v1.jar"),
@@ -193,6 +251,14 @@ class Manifests(unittest.TestCase):
     def test_the_suite_copy_names_the_exact_files(self):
         doc = {"jars": [{"line": ["1.7.10", "Foo"], "file": "Foo-1.7.10-2.jar"}], "missing": [{"line": ["1.7.10", "Bar"]}]}
         self.assertEqual("# launches: 2\n1.7.10 Foo-1.7.10-2.jar\n", ci_suite.suite_copy("# launches: 2\n1.7.10 Foo\n1.7.10 Bar\n", doc))
+
+
+class LedgerTop(unittest.TestCase):
+    def test_the_report_names_what_was_swallowed(self):
+        log = "[x] LEDGER TOP swallowed 3x n: often|odd\r\n[x] LEDGER TOP swallowed 3x n: often|odd\n"
+        top = ci_suite.ledger_top(log)
+        self.assertEqual(["swallowed 3x n: often|odd"], top)
+        self.assertIn("- swallowed 3x n: often odd", ci_suite.report("s", "PASS", [], [], [], {}, top))
 
 
 if __name__ == "__main__":

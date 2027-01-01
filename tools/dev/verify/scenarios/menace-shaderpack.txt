@@ -1,0 +1,34 @@
+# Sludge Menaces of The Betweenlands (1.12.2) with a shader pack on: blended bodies drawn in the mod's own order (#316).
+#   data: a zip with shaderpacks/<pack>.zip and config/iris.properties (enableShaders=true, shaderPack=<pack>.zip), its name starting with
+#   lc-shaderpack, in a folder of SEARCH_EXTRA; run with Iris in PERFMODS and VERIFY_WORLD_TIMEOUT=900
+# judge: every body whole from the ground to the tip, lit like the grass around it, no missing or black parts; the gold block behind one and the one in front of the other are seen where they should be.
+data: lc-shaderpack
+failures: all
+mods: 1.12.2 TheBetweenlands-3.9.6
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /difficulty normal
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -10 144 -4 10 148 20 minecraft:stone
+cmd /fill -10 149 -4 10 165 20 minecraft:air
+cmd /fill -8 148 4 8 148 18 minecraft:grass_block
+cmd /setblock -3 149 14 minecraft:gold_block
+cmd /setblock 3 149 8 minecraft:gold_block
+cmd /summon thebetweenlands:sludge_menace -2.5 149 11.5
+cmd /summon thebetweenlands:sludge_menace 3.5 149 11.5
+wait 10
+cmd /execute as @e[type=thebetweenlands:sludge_menace] run data merge entity @s {NoAI:1b,Invulnerable:1b,PersistenceRequired:1b}
+cmd /gamemode spectator @s
+cmd /tp @s 0.5 150 0.5 0 5
+wait 200
+expect ^PACK in use true$ :: 'PACK in use '+Java.type('net.irisshaders.iris.api.v0.IrisApi').getInstance().isShaderPackInUse()
+cmd /tick freeze
+wait 20
+shot menace-shaderpack
+cmd /tp @s 0.5 150 22.5 180 5
+wait 20
+shot menace-shaderpack-behind
+cmd /tick unfreeze

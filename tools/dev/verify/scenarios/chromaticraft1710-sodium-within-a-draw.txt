@@ -1,0 +1,72 @@
+# What ends the threads that build chunks must not run while a legacy renderer has the turn of the legacy renderers: Sodium waits for those threads without
+# a limit, and one of them may be waiting for that same turn, so the game stood still. A mod's rebuild of all chunks, a step of the smooth lighting option
+# and leaving the world (loadWorld(null)) wait for the render thread's next task then. Needs Sodium. The scene fills 256 sections with an ore its own renderer
+# draws; the render thread takes the turn over some frames until a builder stands before it, and only then asks.
+mods: 1.7.10 ChromatiCraft
+mods: 1.7.10 DragonAPI
+mods: 1.12.2 Mantle-1.12
+world: minecraft:flat
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set noon
+cmd /tp @s 0.5 150 -4.5 0 25
+js mc.player.getAbilities().flying=true; mc.player.onUpdateAbilities(); "flying"
+wait 40
+js rfJ=Java.type; rfRC=rfJ("org.kylebeep.legacyconnector.v1_7_10.client.RenderContext"); rfFH=rfJ("legacyconnector.v1_12_2.net.minecraftforge.fml.client.FMLClientHandler").instance(); rfMC=rfJ("legacyconnector.v1_12_2.net.minecraft.client.Minecraft").getMinecraft(); rfGS=rfJ("legacyconnector.v1_12_2.net.minecraft.client.Minecraft").mcc$get$gameSettings(rfMC); rfAO=rfJ("legacyconnector.v1_12_2.net.minecraft.client.settings.GameSettings$Options").AMBIENT_OCCLUSION; rfSW=rfJ("net.caffeinemc.mods.sodium.client.render.SodiumWorldRenderer"); rfF=rfSW.class.getDeclaredField("renderSectionManager"); rfF.setAccessible(true); rfMan=function(){var i=rfSW.instanceNullable();return i==null?0:rfJ("java.lang.System").identityHashCode(rfF.get(i));}; rfL=rfRC.class.getDeclaredField("CAPTURE_LOCK"); rfL.setAccessible(true); rfL=rfL.get(null); rfN=rfL.getClass().getDeclaredMethod("waiting"); rfN.setAccessible(true); rfTake=function(){mc.executeBlocking(function(){rfFH.reloadRenderers();rfH=rfRC.holdItemLock();});}; rfDraw=function(what){mc.executeBlocking(function(){try{what();}finally{rfRC.releaseItemLock(rfH);}});}; "ready"
+expect ^SODIUM -?[1-9] :: "SODIUM "+rfMan()
+expect ^FILLED 65536 :: server.submit(new (Java.type("java.util.function.Supplier"))({get:function(){try{var J=Java.type,L="legacyconnector.v1_7_10.net.minecraft.",M=J(L+"client.Minecraft"),T=J("java.lang.Class").forName("Reika.ChromatiCraft.Registry.ChromaBlocks",true,M.class.getClassLoader()).static,l=server.overworld(),w=J(L+"world.World").mcc$wrap(l),BP=J("net.minecraft.core.BlockPos"),o=T.TIEREDORE.getBlockInstance(); w.setBlock(0,146,4,o,6,2);var s=l.getBlockState(new BP(0,146,4)),n=0;for(var y=100;y<148;y+=12)for(var x=-64;x<64;x++)for(var z=-64;z<64;z++){l.setBlock(new BP(x,y,z),s,18);n++;}var r="FILLED "+n+" "+s;log.info(r);return r;}catch(e){return "ERR "+e;}}})).get()
+wait 100
+# a rebuild asked for within a draw, while hundreds of sections are being built
+js rfTake(); "drawing"
+expect within 30 true :: String(rfN.invoke(rfL)[1]>0)
+js rfDraw(function(){rfFH.reloadRenderers();}); "reload 1"
+wait 5
+js rfTake(); "drawing"
+expect within 30 true :: String(rfN.invoke(rfL)[1]>0)
+js rfDraw(function(){rfFH.reloadRenderers();}); "reload 2"
+wait 5
+js rfTake(); "drawing"
+expect within 30 true :: String(rfN.invoke(rfL)[1]>0)
+js rfDraw(function(){rfFH.reloadRenderers();}); "reload 3"
+wait 5
+js rfTake(); "drawing"
+expect within 30 true :: String(rfN.invoke(rfL)[1]>0)
+js rfDraw(function(){rfFH.reloadRenderers();}); "reload 4"
+wait 5
+js rfTake(); "drawing"
+expect within 30 true :: String(rfN.invoke(rfL)[1]>0)
+js rfDraw(function(){rfFH.reloadRenderers();}); "reload 5"
+wait 5
+wait 100
+shot field-after-rebuilds
+# smooth lighting stepped as an options screen does; read back at once, the game's own option follows with the next task
+js rfWas=mc.options.ambientOcclusion().get(); "smooth "+rfWas
+js rfTake(); "drawing"
+expect within 30 true :: String(rfN.invoke(rfL)[1]>0)
+js rfDraw(function(){rfGS.setOptionValue(rfAO,1);}); "step 1"
+wait 5
+js rfTake(); "drawing"
+expect within 30 true :: String(rfN.invoke(rfL)[1]>0)
+js rfDraw(function(){rfGS.setOptionValue(rfAO,1);}); "step 2"
+wait 5
+js rfTake(); "drawing"
+expect within 30 true :: String(rfN.invoke(rfL)[1]>0)
+js rfDraw(function(){rfGS.setOptionValue(rfAO,1);}); "step 3"
+wait 5
+expect ^STEPPED true :: "STEPPED "+(mc.options.ambientOcclusion().get()!=rfWas)
+js rfTake(); "drawing"
+expect within 30 true :: String(rfN.invoke(rfL)[1]>0)
+js rfDraw(function(){var S=rfJ("legacyconnector.v1_12_2.net.minecraft.client.settings.GameSettings");rfGS.setOptionValue(rfAO,1);rfSeen=(S.mcc$get$ambientOcclusion(rfGS)!=0)==rfWas;}); "back"
+wait 5
+expect ^SEEN true :: "SEEN "+rfSeen
+expect ^BACK true :: "BACK "+(mc.options.ambientOcclusion().get()==rfWas)
+# the world left within a draw
+js rfTake(); "drawing"
+expect within 30 true :: String(rfN.invoke(rfL)[1]>0)
+js rfDraw(function(){rfMC.loadWorld(null);rfStill=mc.level!=null;}); "left"
+wait 5
+expect within 60 true :: String(mc.level == null && mc.getSingleplayerServer() == null)
+expect ^AFTER true :: "AFTER "+rfStill
+expect TitleScreen :: String(mc.screen)
+logabsent Reported exception thrown

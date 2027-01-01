@@ -1,0 +1,44 @@
+# Construction Wand: used on a wall it adds a layer, sneaking and used in the air it opens its settings.
+failures: all
+mods: 1.20.1 constructionwand-1.20.1-2.11
+world: minecraft:flat
+expect ^LOADED true$ :: 'LOADED'+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('constructionwand')
+cmd /gamemode creative @s
+cmd /fill -12 148 -12 12 148 12 minecraft:smooth_stone
+cmd /fill -12 149 -12 12 158 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 15
+cmd /clear @s
+wait 20
+expect ^RECIPE constructionwand:diamond_wand :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var o=server.getRecipeManager().byKey(Java.type('net.minecraft.resources.ResourceLocation').parse('constructionwand:diamond_wand'));return o.isPresent()?'RECIPE constructionwand:diamond_wand '+o.get().value().getClass().getSimpleName():'ABSENT';}catch(e){return 'ERR '+e;}}})).get()
+cmd /fill -1 149 5 1 150 5 minecraft:bricks
+cmd /give @s constructionwand:diamond_wand 1
+wait 10
+expect ^HAS constructionwand:diamond_wand :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var s=mc.player.getInventory(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');for(var i=0;i<s.getContainerSize();i++)if(''+BR.ITEM.getKey(s.getItem(i).getItem())=='constructionwand:diamond_wand')return 'HAS constructionwand:diamond_wand '+i;return 'MISSING';}catch(e){return 'ERR '+e;}}})).get()
+slot 0
+cmd /give @s minecraft:bricks 64
+wait 10
+expect ^HAS minecraft:bricks :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var s=mc.player.getInventory(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');for(var i=0;i<s.getContainerSize();i++)if(''+BR.ITEM.getKey(s.getItem(i).getItem())=='minecraft:bricks')return 'HAS minecraft:bricks '+i;return 'MISSING';}catch(e){return 'ERR '+e;}}})).get()
+look 0 10
+wait 20
+wait 10
+shot wand-preview
+use
+wait 10
+expect ^LAYER 6$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var n=0;for(var x=-1;x<2;x++)for(var y=149;y<151;y++)if(''+BR.BLOCK.getKey(p.serverLevel().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(x,y,4)).getBlock())=='minecraft:bricks')n++;return 'LAYER '+n;}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+shot wand-layer
+look 0 -60
+expect ^CONF$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{Java.type('thetadev.constructionwand.basics.ConfigClient').SHIFTOPT_GUI.set(false);return 'CONF';}catch(e){return 'ERR '+e;}}})).get()
+expect ^SNEAK$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{mc.options.keyShift.setDown(true);return 'SNEAK';}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+useitem
+expect ^ScreenWand$ :: mc.screen==null?'none':mc.screen.getClass().getSimpleName()
+wait 20
+wait 10
+shot wand-screen
+expect ^UP$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{mc.options.keyShift.setDown(false);return 'UP';}catch(e){return 'ERR '+e;}}})).get()
+expect ^closed$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{mc.player.closeContainer();mc.setScreen(null);return 'closed';}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+logabsent An exception was thrown in the code of legacy 1.20.1 mod
+logabsent NoSuchFieldError
+logabsent NoSuchMethodError

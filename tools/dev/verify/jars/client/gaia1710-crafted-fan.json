@@ -1,0 +1,5 @@
+{"suite": "gaia1710-crafted-fan",
+ "jars": [
+  {"line": ["1.7.10", "GrimoireOfGaia3"], "file": "GrimoireOfGaia3-1.7.10-1.2.7.jar", "project": "6mO8vMsw", "version": "AofmVk6j", "size": 1466105, "sha1": "0182b425cd6c52597d0966df70c274f6b3ceb69d", "sha512": "64a7c94dd1eda1f1212bf809e83ffe4d5dd9026a61e5a67d4d32fda304935c7a3762e6cde7a5036d23ff82d5bccff6980975b42c3b01011d22d204edadc2ee7f", "url": "https://cdn.modrinth.com/data/6mO8vMsw/versions/AofmVk6j/GrimoireOfGaia3-1.7.10-1.2.7.jar"}
+ ],
+ "missing": []}

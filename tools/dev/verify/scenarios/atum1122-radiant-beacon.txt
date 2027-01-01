@@ -1,0 +1,30 @@
+# Atum 2.0.20 (1.12.2): the Radiant Beacon, a mod's own beacon over 1.12.2's TileEntityBeacon (updateBeacon and the beam's parts are the mod's, read in the jar). It needs
+# no pyramid: the beam has the block's own colour, and stained glass used on the block changes it. Until the layer's TileEntityBeacon asked updateBeacon, there was no beam.
+# judge: a white beam from the left beacon and a red one from the right, up to the sky, the blocks drawn with their glass; none under the stone in the last picture.
+mods: 1.12.2 Atum-1.12.2-2.0.20
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /weather clear
+cmd /time set noon
+cmd /fill -12 148 -8 12 148 14 minecraft:stone
+cmd /tp @s 2.5 149 1.5 0 0
+wait 40
+cmd /setblock -2 149 4 atum:radiant_beacon
+cmd /setblock 2 149 4 atum:radiant_beacon
+cmd /item replace entity @s weapon.mainhand with minecraft:red_stained_glass
+wait 20
+useat 2 149 4
+js lcAtum=function(x){var w=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(mc.level),P=Java.type('legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos'),t=w.getTileEntity(new P(x,149,4));if(t==null)return 'no tile';var s=t.getBeamSegments(),r=t.getClass().getSimpleName()+' parts '+s.size();for(var i=0;i<s.size();i++){var c=s.get(i).getColors();r+=' '+Math.round(c[0]*255)+','+Math.round(c[1]*255)+','+Math.round(c[2]*255);}return r;}; 'ready'
+expect within 15 ^TileEntityRadiantBeacon parts 1 249,255,254$ :: lcAtum(-2)
+expect within 15 ^TileEntityRadiantBeacon parts 1 176,46,38$ :: lcAtum(2)
+cmd /clear @s
+cmd /tp @s 0.5 149 -4.5 0 -15
+wait 60
+shot atum-radiant-beacons
+cmd /setblock 2 152 4 minecraft:stone
+expect within 15 ^TileEntityRadiantBeacon parts 0$ :: lcAtum(2)
+wait 20
+shot atum-radiant-covered
+logabsent atum.*(Exception|Error)

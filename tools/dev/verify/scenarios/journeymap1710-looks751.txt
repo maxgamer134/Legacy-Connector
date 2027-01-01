@@ -1,0 +1,35 @@
+# #751: JourneyMap 5.1.4p2 (1.7.10): it maps the land around the player, on the small map and on the full one.
+# The ground is red wool in the west and blue wool in the east, so the map has to show red left of the player and blue right of it.
+# judge: -minimap: the small map in the corner shows the two colours with the player between them; -minimap-sky: only the small map is red and blue; -full: the full map, north up, with its buttons.
+mods: 1.7.10 journeymap-1.7.10-5.1.4p2
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/looks751.js").normalize().toAbsolutePath())); "loaded"
+expect ^LOADED 1 OF 1$ :: L751.loaded(["journeymap"])
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /weather clear
+cmd /gamemode creative @s
+cmd /fill -20 148 -20 20 148 20 minecraft:stone
+cmd /fill -20 149 -20 20 156 20 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+js mc.options.gamma().set(java.lang.Double.valueOf(0)); mc.options.hideGui = false; "ok"
+cmd /fill -40 148 -40 -1 148 40 minecraft:red_wool
+cmd /fill 0 148 -40 40 148 40 minecraft:blue_wool
+cmd /fill -40 149 -40 40 152 40 minecraft:air
+cmd /tp @s 0.5 149 0.5 180 10
+wait 600
+expect ^MAPPING true :: "MAPPING " + Java.type("journeymap.client.JourneymapClient").getInstance().isMapping()
+shot journeymap1710-looks751-minimap
+# looking at the sky, only the small map is red and blue
+cmd /tp @s 0.5 149 0.5 180 -80
+wait 60
+expect ^RED [1-9]\d{2,} BLUE [1-9]\d{2,} :: L751.strong()
+shot journeymap1710-looks751-minimap-sky
+cmd /tp @s 0.5 149 0.5 180 10
+wait 20
+js Java.type("journeymap.client.ui.UIManager").getInstance().openFullscreenMap(); "opened"
+wait 100
+shot journeymap1710-looks751-full
+expect ^WEST RED .* EAST BLUE :: (function(){var w=mc.getWindow().getWidth(),h=mc.getWindow().getHeight();return "WEST "+L751.hue(L751.pixels((w/2-44)|0,(h/2-6)|0,12,12))+" EAST "+L751.hue(L751.pixels((w/2+32)|0,(h/2-6)|0,12,12));})()
+close
+logabsent NoSuchMethodError|AbstractMethodError

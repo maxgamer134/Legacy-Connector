@@ -1,0 +1,30 @@
+# Particles weaker than a tenth, of 1.14.4 and 1.16.5: those games drew their translucent particle sheet at GL_GREATER 0.003921569 (read in the games), the game now
+# drops all below 0.1. Particles of the mods' own classes are put before a black wall, white and 6% strong; then the same view without them.
+# judge: particles-faint-1144-1165: a dim grey cloud on the left (1.14.4), a dim grey upright beam on the right (1.16.5); particles-faint-1144-1165-none: the black wall alone.
+# Run: SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh particles-faint-1144-1165
+mods: 1.14.4 The-Endergetic-Expansion-1.14.4
+mods: 1.16.5 Mekanism-1.16.5
+failures: all
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -8 149 -8 8 149 4 minecraft:black_concrete
+cmd /fill -8 150 -8 8 158 4 minecraft:air
+cmd /fill -8 150 -6 8 158 -6 minecraft:black_concrete
+cmd /tp @s 0.5 150 0.5 180 0
+wait 100
+js lcOn=function(f){var r="none";mc.executeBlocking(function(){try{r=String(f());}catch(e){r="error "+e;}});return r;}; lcMax=function(){var m=Java.type("net.minecraft.client.Screenshot").takeScreenshot(mc.getMainRenderTarget()),w=m.getWidth(),h=m.getHeight(),o=[0,0];for(var y=Math.floor(h*0.3);y<h*0.6;y+=2)for(var x=Math.floor(w*0.2);x<w*0.8;x+=2){var c=m.getPixelRGBA(x,y),g=(c>>8)&255,i=x<w*0.45?0:x>w*0.55?1:-1;if(i>=0&&g>o[i])o[i]=g;}m.close();return o;}; lcP=Java.type("net.minecraft.client.particle.Particle").class; lcMine=[]; lcSprite=function(){return mc.getTextureManager().getTexture(Java.type("net.minecraft.client.renderer.texture.TextureAtlas").LOCATION_PARTICLES).getSprite(Java.type("net.minecraft.resources.ResourceLocation").withDefaultNamespace("generic_7"));}; lcMake=function(name,args){var c=Java.type(name).class.getDeclaredConstructors(),i;for(i=0;i<c.length;i++)if(c[i].getParameterCount()==args.length){c[i].setAccessible(true);return c[i].newInstance(Java.to(args,"java.lang.Object[]"));}throw "no constructor of "+args.length;}; lcPut=function(p){var s=Java.type("net.minecraft.client.particle.TextureSheetParticle").class.getDeclaredMethod("setSprite",Java.type("net.minecraft.client.renderer.texture.TextureAtlasSprite").class);s.setAccessible(true);s.invoke(p,lcSprite());p.setLifetime(1000);p.setColor(1,1,1);mc.particleEngine.add(p);lcMine.push(p);return "put "+p.getRenderType();}; "defined"
+expect ^base \d+ \d+$ :: lcOn(function(){lcBase=lcMax();return "base "+lcBase[0]+" "+lcBase[1];})
+shot particles-faint-1144-1165-none
+expect ^put (PARTICLE_SHEET_TRANSLUCENT|MEK_LASER_PARTICLE_TYPE)$ :: lcOn(function(){var S=Java.extend(Java.type("net.minecraft.client.particle.SpriteSet"),{get:function(){return lcSprite();}}),D=Java.type("java.lang.Double");var p=lcMake("endergeticexpansion.client.particle.ParticlePoiseBubble",[new S(),mc.level,D.valueOf(-1.5),D.valueOf(151.6),D.valueOf(-3.5),D.valueOf(0),D.valueOf(0),D.valueOf(0),Java.type("java.lang.Boolean").FALSE]);p.scale(6);return lcPut(p);})
+expect ^put (PARTICLE_SHEET_TRANSLUCENT|MEK_LASER_PARTICLE_TYPE)$ :: lcOn(function(){var V=Java.type("net.minecraft.world.phys.Vec3");return lcPut(lcMake("mekanism.client.particle.LaserParticle",[mc.level,new V(2.5,150.9,-3.5),new V(2.5,152.3,-3.5),Java.type("net.minecraft.core.Direction").UP,Java.type("java.lang.Float").valueOf(0.4)]));})
+wait 3
+cmd /tick freeze
+wait 5
+expect ^set 2$ :: lcOn(function(){var a=lcP.getDeclaredField("alpha");a.setAccessible(true);lcMine.forEach(function(p){a.set(p,Java.type("java.lang.Float").valueOf(0.06));});return "set "+lcMine.length;})
+wait 10
+shot particles-faint-1144-1165
+expect ^brighter true true :: lcOn(function(){var n=lcMax();return "brighter "+(n[0]>=lcBase[0]+4)+" "+(n[1]>=lcBase[1]+4)+" ("+lcBase+" now "+n+")";})
+logabsent NoSuchMethodError|AbstractMethodError

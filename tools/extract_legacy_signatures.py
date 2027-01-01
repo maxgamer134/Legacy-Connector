@@ -131,6 +131,11 @@ else:
             if len(a) == 2: fmap[cur + "/" + a[0]] = a[1]
             else: mmap[cur + "/" + a[0] + a[1]] = a[2]
 
+# argo was obfuscated with the game up to 1.5.2: its methods have numbers there, and the library the layer brings has their names
+argo = {}
+if ver in ("1.4.7", "1.5.2"):
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "argo-2.25-names.tsv"), encoding="utf-8") as f:
+        argo = dict(line.rstrip("\n").split("\t") for line in f if not line.startswith("#"))
 remap = lambda d: re.sub(r"L([^;]+);", lambda m: "L" + cmap.get(m.group(1), m.group(1)) + ";", d)
 out = []
 notch = []  # the obfuscated jar's names: for mods that were never reobfuscated to SRG (1.4.7 to 1.6.4), and for showing Minecraft's own classes to
@@ -150,7 +155,7 @@ with zipfile.ZipFile(os.path.join(ROOT, "mojang", "client-%s.jar" % ver)) as jar
             out.append("F %s %s %d %s" % (names.get(srg, srg), remap(fd), fa, srg))
         for mn, md, ma in methods:
             srg = mmap.get(name + "/" + mn + md, mn)
-            if name in cmap and (name + "/" + mn + md) in mmap: notch.append("M %s %s %s %s" % (name, mn, md, srg))
+            if name in cmap and (name + "/" + mn + md) in mmap: notch.append("M %s %s %s %s" % (name, mn, md, argo.get(srg, srg)))
             out.append("M %s %s %d %s" % (names.get(srg, srg), remap(md), ma, srg))
 dst = os.path.join(ROOT, "legacy-%s.sig" % ver)
 open(dst, "w").write("\n".join(out) + "\n")

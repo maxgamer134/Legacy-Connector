@@ -133,10 +133,11 @@ def twin(cache, row, host):
     return max(same, key=lambda h: h["downloads"])["slug"] if same else ""
 
 
-def download(cache, rows, mc, dest):
+def download(cache, rows, mc, dest, skip=()):
+    """The newest file for the version of every row and of what it requires; skip: projects not to fetch (installed natively beside the set)."""
     dest = pathlib.Path(dest)
     dest.mkdir(parents=True, exist_ok=True)
-    done, count = set(), collections.Counter()
+    done, count = set(skip), collections.Counter()
 
     def fetch(project, depth):
         if project in done:
@@ -169,8 +170,13 @@ def download(cache, rows, mc, dest):
                         count["failed"] += 1
 
     for r in rows:
-        fetch(r["id"], 0)
+        try:
+            fetch(r["id"], 0)
+        except Exception as e:   # one project's answer must not cost the rest of the set
+            print(f"{r['slug']}: {e}", file=sys.stderr)
+            count["failed"] += 1
     print(dict(count))
+    return count
 
 
 def main():

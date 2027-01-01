@@ -1,0 +1,23 @@
+# Mining several blocks at once (1.12.2, #311): an area hammer takes each further block away before it asks for the drops, and the deepslate ores of a
+# block that holds several ores came out as the stone ores, all but the first one's. Nine of each: nine deepslate ores on the ground, no stone one.
+mods: 1.12.2 CoFHCore-1.12.2-4.6.6.1
+mods: 1.12.2 CoFHWorld-1.12.2-1.4.0.1
+mods: 1.12.2 CodeChickenLib-1.12.2-3.2.3.358
+mods: 1.12.2 RedstoneFlux-1.12-2.1.1.1
+mods: 1.12.2 ThermalFoundation-1.12.2-2.6.7.1
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /fill -6 148 -6 6 148 6 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /gamemode survival
+cmd /clear @s
+wait 20
+js lcJ=Java.type;lcR=lcJ("net.minecraft.core.registries.BuiltInRegistries");lcBP=lcJ("net.minecraft.core.BlockPos");lcOn=function(f){var o="";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p,p.serverLevel()));}catch(e){o="error "+e;}});return o;};"x"
+js lcMod=function(m){var B=lcJ("legacyconnector.v1_12_2.net.minecraft.block.Block").getBlockFromName("thermalfoundation:ore");return lcJ("org.kylebeep.legacyconnector.v1_12_2.bridge.TwinOres1122").inDeepslate(lcJ("org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122").toModern(B.getStateFromMeta(m)));};"x"
+js lcHam="";for(var i of lcR.ITEM){var k=String(lcR.ITEM.getKey(i));if(/^thermalfoundation:tool.hammer_(diamond|invar|platinum)$/.test(k))lcHam=k;} log.info("HAMMER "+lcHam);lcHam
+expect ^hammer in hand$ :: lcOn(function(p,l){var S=lcJ("net.minecraft.world.item.ItemStack"),k=lcJ("net.minecraft.resources.ResourceLocation").parse(lcHam);p.getInventory().setItem(0,new S(lcR.ITEM.get(k)));p.getInventory().selected=0;return p.getMainHandItem().isEmpty()?"none":"hammer in hand";})
+js lcItems=function(l){var a=[];for(var e of l.getAllEntities())if(e!=null&&/experience_orb|entity.minecraft.item/.test(String(e.getType())))a.push(e);return a;};lcDig=function(m){return lcOn(function(p,l){lcItems(l).forEach(function(e){e.discard();});var set=lcMod(m);for(var x=-1;x<=1;x++)for(var y=149;y<=151;y++)l.setBlock(new lcBP(x,y,3),set,2);p.gameMode.destroyBlock(new lcBP(0,150,3));var n={};lcItems(l).forEach(function(e){if(/entity.minecraft.item/.test(String(e.getType()))&&!e.isRemoved()){var k=String(lcR.ITEM.getKey(e.getItem().getItem()));n[k]=(n[k]||0)+e.getItem().getCount();}});return lcR.BLOCK.getKey(set.getBlock())+" "+JSON.stringify(n);});};"x"
+js lcAll=[];for(var m=0;m<9;m++)lcAll.push(m+" "+lcDig(m));for(var i=0;i<lcAll.length;i++)log.info("DUG "+lcAll[i]);""+lcAll.length
+wait 10
+shot hammer1122-deepslate-ores
+expect ^9 of 9, 9 kinds$ :: (function(){var k={},g=0;lcAll.forEach(function(a){var t=/{"([^"]*_deepslate)":9}$/.exec(a);if(t){g++;k[t[1]]=1;}});return g+" of "+lcAll.length+", "+Object.keys(k).length+" kinds";})()

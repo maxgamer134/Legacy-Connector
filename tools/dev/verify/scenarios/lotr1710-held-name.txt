@@ -1,0 +1,21 @@
+# The Lord of the Rings Mod (1.7.10) puts its modifiers in front of the name above the hotbar by renaming the held item while the HUD is drawn: the name is
+# straight, as in 1.7.10. An item with a name of its own is tilted, as the game does it.
+mods: 1.7.10 LOTRMod
+cmd /item replace entity @s hotbar.0 with minecraft:iron_sword
+cmd /item replace entity @s hotbar.1 with minecraft:iron_sword[minecraft:custom_name='"Renamed Sword"']
+slot 0
+wait 10
+expect ^HAD :: 'HAD '+mc.player.getMainHandItem().getComponents()
+cmd /lotrEnchant @p clear
+wait 10
+cmd /lotrEnchant @p add durable1
+wait 60
+slot 2
+wait 10
+slot 0
+wait 8
+expect ^MOD true :: 'MOD '+(String(mc.player.getMainHandItem().getComponents()).indexOf('durable1')>=0)
+shot held-modified
+slot 1
+wait 8
+shot held-renamed

@@ -17,7 +17,8 @@ HERE = pathlib.Path(__file__).resolve().parent
 DOCS_DATA = HERE.parents[1] / "docs" / "data"
 ALIASES = HERE / "report-aliases.tsv"
 # keep in step with SUPPORTED + PLANNED of docs/assets/site.js (test_site_data.py checks it)
-MC_VERSIONS = ["1.7.10", "1.12.2", "1.6.4", "1.5.2", "1.4.7", "1.2.5", "1.11.2", "1.10.2", "1.9.4", "1.8.9", "b1.7.3", "1.20.1", "1.19.2", "1.18.2", "1.17.1", "1.16.5", "1.15.2", "1.14.4", "1.13.2", "1.3.2", "1.1", "1.0"]
+MC_VERSIONS = ["1.7.10", "1.12.2", "1.6.4", "1.5.2", "1.4.7", "1.2.5", "1.11.2", "1.10.2", "1.9.4", "1.8.9", "b1.7.3", "1.20.1", "1.19.2", "1.18.2", "1.17.1", "1.16.5", "1.15.2", "1.14.4", "1.13.2", "1.3.2", "1.1", "1.0",
+               "1.20.1 Fabric", "1.19.2 Fabric", "1.18.2 Fabric", "1.16.5 Fabric"]   # Fabric mods, translated for Sinytra Connector
 # also common version numbers of mods ("Foo 1.1 (1.7.10)"): they name Minecraft only as the whole text or alone in brackets
 SHORT = ("1.1", "1.0")
 PLACEHOLDER = re.compile(r"mod name|mod version|legacy minecraft version", re.I)
@@ -44,7 +45,7 @@ def mc_in(text):
         return "1.7.10"
     hits = []
     for v in MC_VERSIONS:
-        if v.startswith("b"):
+        if v.startswith("b") or " " in v:
             continue
         rx = r"(?:^|\()\s*(?:minecraft\s*|mc\s*)?%s\s*(?:$|\)|\()" if v in SHORT else r"(?<![\d.])%s(?![\d]|\.\d)"
         m = re.search(rx % re.escape(v), t.replace(",", "."), re.I)
@@ -53,7 +54,10 @@ def mc_in(text):
     if not hits:
         return ""
     # "1.8 - 1.12.2": the newest named supported/planned version; otherwise the first one named
-    return min(hits)[1]
+    v = min(hits)[1]
+    if v + " Fabric" in MC_VERSIONS and re.search(r"\bfabric\b", t, re.I) and not re.search(r"\b(?:neo)?forge\b", t, re.I):
+        return v + " Fabric"
+    return v
 
 
 def _paren(m):

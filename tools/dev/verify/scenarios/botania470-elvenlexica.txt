@@ -15,5 +15,6 @@ cmd /tp @s 0.5 149 0.5 0 90
 wait 10
 inv
 wait 20
+expect ^CreativeModeInventoryScreen$ :: mc.screen == null ? 'none' : mc.screen.getClass().getSimpleName()
 shot botania470-elvenlexica-inventory
 logabsent resolving a legacy item mesh

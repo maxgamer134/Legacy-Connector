@@ -1,0 +1,32 @@
+# Fossils and Archeology 8.0.6 (1.12.2, #315): the mammoth's trunk hangs swaying, and swings up when it trumpets.
+# Read in the mod: ModelMammoth waves nose2..nose4 with the age of the animal; EntityPrehistoric.playLivingSound sets SPEAK_ANIMATION on the server
+# and LLibrary tells the clients, whose ModelAnimator turns head, jaw and trunk.
+# judge: a brown mammoth with tusks and a trunk stands on the stone, whole, not dark, not in pieces.
+mods: 1.12.2 fossilsarcheology-8.0.6
+mods: 1.12.2 llibrary-1.7.20-1.12.2
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /weather clear
+cmd /time set 6000
+cmd /fill -8 148 -4 8 148 14 minecraft:stone
+cmd /fill -8 149 -4 8 158 14 minecraft:air
+cmd /fill -4 149 4 4 150 12 minecraft:glass outline
+cmd /gamemode creative @s
+cmd /tp @s 0.5 149 -1.5 0 0
+wait 20
+js lcE=Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122"); lcSrv=function(f){var o="";server.executeBlocking(function(){try{o=String(f(server.overworld()));}catch(x){o="failed "+x;}});return o;}; lcIs=function(e){return String(Java.type("net.minecraft.core.registries.BuiltInRegistries").ENTITY_TYPE.getKey(e.getType())).indexOf("mammoth")>=0;}; lcC=function(){var l=[];mc.level.entitiesForRendering().forEach(function(e){l.push(e);});for(var e of l)if(lcIs(e))return e;return null;}; lcS=function(w){var l=[];w.getAllEntities().forEach(function(e){l.push(e);});for(var e of l)if(lcIs(e))return e;return null;}; "x"
+expect ^spawned .*mammoth :: lcSrv(function(w){var R=Java.type("net.minecraft.core.registries.BuiltInRegistries").ENTITY_TYPE;for(var t of Java.from(R.stream().toArray())){var id=String(R.getKey(t));if(id.indexOf("mammoth")<0)continue;var e=t.create(w);if(e==null)continue;e.moveTo(0.5,149,8.5,180,0);e.setPersistenceRequired();e.setInvulnerable(true);w.addFreshEntity(e);lcE.wrap(e).setAgeInDays(20);return "spawned "+id;}return "no mammoth type";})
+wait 60
+cmd /tick freeze
+wait 5
+shot fossils1122-mammoth
+cmd /tick unfreeze
+# the pose the last frame left in the model, and the animation the client's animal is in, noted for some seconds
+js lcRec=function(ms){var r={n:0,min:99,max:-99,speak:0,err:""};var T=Java.type("java.lang.Thread");new T(function(){try{var end=Java.type("java.lang.System").currentTimeMillis()+ms;var l=lcE.wrap(lcC());var m=Java.type("legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.RenderManager").mcc$instance().getEntityRenderObject(l).getMainModel();while(Java.type("java.lang.System").currentTimeMillis()<end){var a=m.nose3.rotateAngleX;r.n++;if(a<r.min)r.min=a;if(a>r.max)r.max=a;if(l.getAnimation()==l.SPEAK_ANIMATION)r.speak++;T.sleep(20);}}catch(x){r.err=" failed "+x;}}).start();return r;}; lcA=lcRec(3000); "x"
+wait 90
+expect ^idle samples=[1-9][0-9]+ sway=true$ :: "idle samples="+lcA.n+" sway="+((lcA.max-lcA.min)>0.005)+lcA.err
+js lcB=lcRec(4000); lcSrv(function(w){var l=lcE.wrap(lcS(w));l.setAnimation(Java.type("net.ilexiconn.llibrary.server.animation.IAnimatedEntity").NO_ANIMATION);l.playLivingSound();return "asked";});
+wait 110
+expect ^call samples=[1-9][0-9]+ speaks=true further=true$ :: "call samples="+lcB.n+" speaks="+(lcB.speak>3)+" further="+((lcB.max-lcB.min)>(lcA.max-lcA.min)+0.1)+lcB.err
+logabsent NETWORK_WRAPPER.*null|Could not.*render.*mammoth

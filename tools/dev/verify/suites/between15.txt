@@ -1,0 +1,9 @@
+# Builds made for 1.5 and 1.5.1, each in the folder of its release (docs/wiki/Legacy-1.5.2-Estimate.md)
+1.5 ComputerCraft1.51.zip
+1.5.1 Factorization-0.7.22.jar
+1.5.1 dragonmount_v0.99.2_mc1.5.1.jar
+1.5.1 immibis-core-54.0.2.jar
+1.5.1 immibis-microblocks-54.0.9.jar
+1.5.1 infinitubes-54.0.1.jar
+1.5.1 tubestuff-54.0.0.jar
+1.5.1 mystcraft-uni-1.5.1-0.10.3.00.zip

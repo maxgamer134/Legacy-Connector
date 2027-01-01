@@ -1,0 +1,41 @@
+# Joy of Painting 1.12.2: palette in the main hand, canvas in the other: its screen draws with Gui.drawRect and changes the mouse pointer. A colour is taken from the palette, a stroke
+# painted, the screen closed (the painting goes to the server in a packet), the canvas hung on a wall (EntityHanging with its own texture made from the pixels).
+# judge: painting-screen has the palette with 16 colours left, the canvas right with a square stroke in the taken colour; painting-wall has that stroke on the canvas on the wall.
+failures: all
+mods: 1.12.2 xercapaint-1.12.2-1.3
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+expect ^function$ :: typeof R.client
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -12 148 -12 12 148 12 minecraft:stone
+cmd /fill -12 149 -12 12 162 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /clear @s
+wait 20
+js R.client(function(){mc.options.guiScale().set(java.lang.Integer.valueOf(1));mc.resizeDisplay();return 'scale';})
+cmd /fill -3 149 3 3 153 3 minecraft:oak_planks
+cmd /item replace entity @s weapon.mainhand with xercapaint:item_palette
+cmd /item replace entity @s weapon.offhand with xercapaint:item_canvas
+wait 5
+useitem
+wait 10
+expect ^OPEN .*GuiCanvasEdit :: R.open()
+shot painting-empty
+expect ^TOOK :: R.client(function(){var g=R.gui(),P=R.type('xerca.xercapaint.client.BasePalette'),f=R.field(g,'basicColorFlags'),c=R.field(g,'basicColorCenters');for(var i=0;i<f.length;i++)f[i]=true;var at=c[1],x=R.field(g,'paletteX')+at.x,y=R.field(g,'paletteY')+at.y;R.press(x,y);return 'TOOK '+R.field(g,'currentColor');})
+expect ^DRAWN true$ :: R.client(function(){var g=R.gui(),x=R.field(g,'canvasX'),y=R.field(g,'canvasY'),s=R.field(g,'canvasPixelScale');g.brushSize=2;for(var i=5;i<11;i++)R.press(x+i*s+2,y+7*s+2);return 'DRAWN '+R.field(g,'dirty');})
+wait 5
+shot painting-screen
+close
+wait 15
+expect pixels :: R.onServer(function(p){return String(p.getOffhandItem().getComponents());})
+cmd /item replace entity @s weapon.mainhand from entity @s weapon.offhand
+cmd /item replace entity @s weapon.offhand with minecraft:air
+look 0 0
+wait 5
+use
+wait 20
+expect ^CANVAS 1$ :: R.onServer(function(p){var n=0,it=p.serverLevel().getAllEntities().iterator();while(it.hasNext()){if(/canvas/i.test(String(it.next().getType().getDescriptionId())))n++;}return 'CANVAS '+n;})
+shot painting-wall
+logabsent (?i)(exception|error).{0,80}xercapaint

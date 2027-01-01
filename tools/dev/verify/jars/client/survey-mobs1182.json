@@ -1,0 +1,6 @@
+{"suite": "survey-mobs1182",
+ "jars": [
+  {"line": ["1.18.2", "alexsmobs-1.18.6"], "file": "alexsmobs-1.18.6.jar", "project": "2cMuAZAp", "version": "yfnuSdf9", "size": 22436427, "sha1": "f279efff26754fbdf1d6400150f5126f5029e65f", "sha512": "1695fd872cbb0de06d3f19266fb1ac8910c5c787423e360e9c2ad5a468bb22e596740815ac81fa61dffb07716450d71afcf0b5279f2543a92fcd43dd7e61b732", "url": "https://cdn.modrinth.com/data/2cMuAZAp/versions/yfnuSdf9/alexsmobs-1.18.6.jar"},
+  {"line": ["1.18.2", "citadel-1.11.3-1.18.2"], "file": "citadel-1.11.3-1.18.2.jar", "project": "jJfV67b1", "version": "ge8ra0kG", "size": 503137, "sha1": "ca5d46c752f10dae0d77d41a52527f6eacd1895e", "sha512": "e68dc01266a887238e2f26fba9534d78be6d816b34985c3d84a924f8110c1cb88d59f943e9be60900323985d4bab13f8d73f23afea02cc8a0b1b3050448df1c6", "url": "https://cdn.modrinth.com/data/jJfV67b1/versions/ge8ra0kG/citadel-1.11.3-1.18.2.jar"}
+ ],
+ "missing": []}

@@ -1,0 +1,9 @@
+# Smaller versions (mip levels) of the block atlas: the game gives the whole atlas only as many as its worst sprite allows, and the tiles cut from ComputerCraft
+# 1.5's blink.png (16x32, so 1x2 a tile) took them from every block: distant terrain flickered. Such sprites are stitched larger; the atlas keeps its 4 levels, no
+# sprite is left with a size that is no multiple of 16, and growing them costs less than a second of the stitching.
+mods: 1.4.7 ComputerCraft1.5
+mods: 1.4.7 RedPowerCore-2.0pr6
+wait 40
+expect ^MIPS 4 OPTION 4 ODD 0 OLD true$ :: (function(){try{var L=Java.type('net.minecraft.client.renderer.texture.TextureAtlas').LOCATION_BLOCKS,A=mc.getModelManager().getAtlas(L),f=A.getClass().getDeclaredField('mipLevel');f.setAccessible(true);var odd=[],old=0;A.texturesByName.forEach(function(id,s){if(id.getNamespace()=='legacy147')old++;var c=s.contents();if(c.width()%16!=0||c.height()%16!=0)odd.push(id+' '+c.width()+'x'+c.height());});if(odd.length)log.info('ODD SPRITES '+odd.slice(0,20).join(', '));return 'MIPS '+f.get(A)+' OPTION '+mc.options.mipmapLevels().get()+' ODD '+odd.length+' OLD '+(old>0);}catch(e){return 'error '+e;}})()
+expect ^GROWN true UNDER A SECOND true$ :: (function(){try{var t=Java.type('java.nio.file.Files').readString(Java.type('java.nio.file.Path').of('logs/latest.log')),m=/(\d+) textures of old mods with a size .*?, in (\d+) ms/.exec(t);if(!m)return 'no line about grown textures';log.info('STITCH '+m[0]);return 'GROWN '+(Number(m[1])>0)+' UNDER A SECOND '+(Number(m[2])<1000);}catch(e){return 'error '+e;}})()
+shot mips147-terrain

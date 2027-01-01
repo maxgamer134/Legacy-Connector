@@ -1,0 +1,43 @@
+# Mythic Mounts on GeckoLib 3: dragon, griffon and nightmare are drawn with their models, the player rides the griffon.
+failures: all
+mods: 1.19.2 mythicmounts-19.2-7.2.1-forge
+mods: 1.19.2 geckolib-forge-1.19-3.1.40
+world: minecraft:flat
+expect ^LOADED true true$ :: 'LOADED'+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('mythicmounts')+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('geckolib3')
+cmd /gamemode creative @s
+cmd /fill -12 148 -12 12 148 12 minecraft:smooth_stone
+cmd /fill -12 149 -12 12 158 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 15
+cmd /clear @s
+wait 20
+cmd /summon mythicmounts:dragon -3.5 149 9.5 {NoAI:1b,Rotation:[180f,0f]}
+wait 30
+expect ^SEEN mythicmounts:dragon [1-9] :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,i=mc.level.entitiesForRendering().iterator(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');while(i.hasNext())if(''+BR.ENTITY_TYPE.getKey(i.next().getType())=='mythicmounts:dragon')n++;return 'SEEN mythicmounts:dragon '+n;}catch(e){return 'ERR '+e;}}})).get()
+cmd /summon mythicmounts:griffon 0.5 149 7.5 {NoAI:1b,Rotation:[180f,0f]}
+wait 30
+expect ^SEEN mythicmounts:griffon [1-9] :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,i=mc.level.entitiesForRendering().iterator(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');while(i.hasNext())if(''+BR.ENTITY_TYPE.getKey(i.next().getType())=='mythicmounts:griffon')n++;return 'SEEN mythicmounts:griffon '+n;}catch(e){return 'ERR '+e;}}})).get()
+cmd /summon mythicmounts:nightmare 4.5 149 8.5 {NoAI:1b,Rotation:[180f,0f]}
+wait 30
+expect ^SEEN mythicmounts:nightmare [1-9] :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,i=mc.level.entitiesForRendering().iterator(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');while(i.hasNext())if(''+BR.ENTITY_TYPE.getKey(i.next().getType())=='mythicmounts:nightmare')n++;return 'SEEN mythicmounts:nightmare '+n;}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+shot mounts
+cmd /kill @e[type=!player]
+wait 30
+cmd /kill @e[type=!player]
+wait 10
+cmd /summon mythicmounts:griffon 0.5 149 5.5 {PersistenceRequired:1b,Tame:1b}
+wait 30
+expect ^SEEN mythicmounts:griffon [1-9] :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,i=mc.level.entitiesForRendering().iterator(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');while(i.hasNext())if(''+BR.ENTITY_TYPE.getKey(i.next().getType())=='mythicmounts:griffon')n++;return 'SEEN mythicmounts:griffon '+n;}catch(e){return 'ERR '+e;}}})).get()
+cmd /ride @s mount @e[type=mythicmounts:griffon,limit=1]
+wait 20
+expect ^RIDES true :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');return 'RIDES '+p.isPassenger()+' '+p.getVehicle();}catch(e){return 'ERR '+e;}}})).get()
+walk forward 30
+wait 10
+shot riding
+cmd /ride @s dismount
+cmd /give @s mythicmounts:summoning_staff 1
+wait 10
+expect ^HAS mythicmounts:summoning_staff :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var s=mc.player.getInventory(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');for(var i=0;i<s.getContainerSize();i++)if(''+BR.ITEM.getKey(s.getItem(i).getItem())=='mythicmounts:summoning_staff')return 'HAS mythicmounts:summoning_staff '+i;return 'MISSING';}catch(e){return 'ERR '+e;}}})).get()
+logabsent An exception was thrown in the code of legacy 1.19.2 mod
+logabsent NoSuchFieldError
+logabsent NoSuchMethodError

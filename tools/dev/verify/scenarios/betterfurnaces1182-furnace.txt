@@ -1,0 +1,32 @@
+# Better Furnaces Reforged for 1.18.2: the iron furnace opens its machine screen and smelts raw iron into an ingot.
+failures: all
+mods: 1.18.2 BetterFurnaces-1.18.2-1.0-forge
+mods: 1.18.2 FactoryAPI-1.18.2-2.0-forge
+mods: 1.18.2 architectury-4.12.94-forge
+world: minecraft:flat
+expect ^LOADED true$ :: 'LOADED'+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('betterfurnacesreforged')
+cmd /gamemode creative @s
+cmd /fill -12 148 -12 12 148 12 minecraft:smooth_stone
+cmd /fill -12 149 -12 12 158 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 15
+cmd /clear @s
+wait 20
+expect ^RECIPE betterfurnacesreforged:iron_furnace :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var o=server.getRecipeManager().byKey(Java.type('net.minecraft.resources.ResourceLocation').parse('betterfurnacesreforged:iron_furnace'));return o.isPresent()?'RECIPE betterfurnacesreforged:iron_furnace '+o.get().value().getClass().getSimpleName():'ABSENT';}catch(e){return 'ERR '+e;}}})).get()
+cmd /setblock 0 149 3 betterfurnacesreforged:iron_furnace
+wait 10
+expect ^BLOCK betterfurnacesreforged:iron_furnace$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var a='0 149 3'.split(' ');return 'BLOCK '+BR.BLOCK.getKey(p.serverLevel().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(a[0]|0,a[1]|0,a[2]|0)).getBlock());}catch(e){return 'ERR '+e;}}})).get()
+expect ^used (SUCCESS|CONSUME) :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var a='0 149 3'.split(' '),pos=new (Java.type('net.minecraft.core.BlockPos'))(a[0]|0,a[1]|0,a[2]|0);var hit=new (Java.type('net.minecraft.world.phys.BlockHitResult'))(Java.type('net.minecraft.world.phys.Vec3').atCenterOf(pos),Java.type('net.minecraft.core.Direction').NORTH,pos,false);return 'used '+mc.gameMode.useItemOn(mc.player,Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,hit);}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+expect ^FurnaceScreen$ :: mc.screen==null?'none':mc.screen.getClass().getSimpleName()
+wait 10
+shot furnace-screen
+expect ^FILLED minecraft:raw_iron minecraft:coal$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var l=p.containerMenu.slots,I=Java.type('net.minecraft.world.item.ItemStack'),T=Java.type('net.minecraft.world.item.Items');l.get(0).set(new I(T.RAW_IRON,4));l.get(1).set(new I(T.COAL,4));return 'FILLED '+BR.ITEM.getKey(l.get(0).getItem().getItem())+' '+BR.ITEM.getKey(l.get(1).getItem().getItem());}catch(e){return 'ERR '+e;}}})).get()
+wait 300
+wait 10
+shot furnace-burning
+expect ^RESULT minecraft:iron_ingot [1-4]$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var s=p.containerMenu.slots.get(2).getItem();return 'RESULT '+BR.ITEM.getKey(s.getItem())+' '+s.getCount();}catch(e){return 'ERR '+e;}}})).get()
+expect ^closed$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{mc.player.closeContainer();mc.setScreen(null);return 'closed';}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+logabsent An exception was thrown in the code of legacy 1.18.2 mod
+logabsent NoSuchFieldError
+logabsent NoSuchMethodError

@@ -1,0 +1,16 @@
+# Two new worlds of one seed around the village nearest to 0,0 (1.7.10): the village's buildings, the mods' among them, stand in the same places both times.
+# A village of the old game cannot be laid beside it: the hosted overworld has other ground, so other villages.
+# launches: 2
+# fresh-world: yes
+# env: LC_FINGERPRINT_VILLAGE=1
+# script: world-fingerprint 24000 200
+# expect-log: WORLD FINGERPRINT DONE
+# reject-log: WORLD FINGERPRINT STUCK
+# reject-log: SERVERSCRIPT failed
+1.7.10 ImmersiveEngineering-0.7.7
+1.7.10 forestry_1.7.10-4.2.16.64
+1.7.10 Thaumcraft-1.7.10-4.2.3.5
+1.7.10 Baubles-1.7.10
+1.7.10 witchery-1.7.10-0.24.1
+1.7.10 TConstruct-1.7.10-1.8.8
+1.7.10 Mantle-1.7.10-0.3.2b

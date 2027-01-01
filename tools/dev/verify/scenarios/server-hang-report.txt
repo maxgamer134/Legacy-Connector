@@ -1,0 +1,10 @@
+# A server thread that hangs is reported with what it is busy with, while it hangs (#742: a player's worlds stood still and nine logs said nothing). Here it sleeps.
+# judge: server-hang-report: the measure is the step before it; the picture shows only sky.
+mods: 1.7.10 IronChest-6.2.0
+world: minecraft:flat
+failures: all
+wait 300
+js server.execute(function(){Java.type('java.lang.Thread').sleep(20000);}); 'asleep'
+wait 700
+expect ^TOLD true Thread.sleep true$ :: (function(){var t=String(Java.type('org.kylebeep.legacyconnector.core.ServerLagLog').reportLines());return 'TOLD '+(t.indexOf('has not begun a new tick for')>=0)+' Thread.sleep '+(t.indexOf('Thread.sleep')>=0);})()
+shot server-hang-report

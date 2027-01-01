@@ -1,0 +1,28 @@
+# HBM's Nuclear Tech Mod gives the Overworld's provider a sky renderer of its own (WorldProvider.setSkyRenderer): it draws the game's sky with RenderGlobal.renderSky
+# and its stars and satellites over it. The game's own dimensions never asked their provider, and renderSky was empty. SKY: the mod's renderer is set and the sky has the
+# game's moon and stars (many brighter pixels on a dark sky); LODESTAR: its star appears once the mod's switch is on.
+# judge: hbm-sky-night shows the night sky with stars once and the moon, hbm-sky-lodestar the same with one large star more, hbm-sky-noon a plain blue sky with the sun.
+failures: all
+mods: 1.7.10 HBM-NTM-[1.0.27_X5687]
+cmd /gamemode creative @s
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /weather clear
+cmd /time set 18000
+cmd /setblock 0 200 0 minecraft:glass
+cmd /tp @s 0.5 201 0.5 0 -60
+js mc.options.hideGui=true; 'hidden'
+wait 60
+expect ^ready$ :: lcSky=function(){var out='not run';mc.executeBlocking(function(){var im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=im.getWidth(),h=im.getHeight(),n=0,dark=0;for(var y=0;y<h;y++)for(var x=0;x<w;x++){var c=im.getPixelRGBA(x,y),s=(c&255)+((c>>8)&255)+((c>>16)&255);if(s>120)n++;if(s<60)dark++;}im.close();lcBright=n;out='bright '+n+' dark '+(dark/w/h).toFixed(2);});return out;};'ready'
+expect ^SKY com\.hbm\..*Skybox.* :: (function(){var w=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft'),l=w.mcc$get$theWorld(w.getMinecraft()),r=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$get$provider(l).getSkyRenderer();return 'SKY '+(r==null?'none':r.getClass().getName());})()
+shot hbm-sky-night
+expect ^bright [1-9]\d{2,} dark 0\.[6-9] :: lcSky()
+expect ^on$ :: (function(){lcSky();lcNight=lcBright;var C=Java.type('java.lang.Class').forName('com.hbm.main.ModEventHandlerClient',true,Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader());var a=C.getDeclaredField('lastStarCheck');a.setAccessible(true);a.setLong(null,java.lang.System.currentTimeMillis()+1000000);var b=C.getDeclaredField('renderLodeStar');b.setAccessible(true);b.setBoolean(null,true);return 'on';})()
+look 0 -45
+wait 10
+shot hbm-sky-lodestar
+cmd /time set 6000
+wait 30
+shot hbm-sky-noon
+js mc.options.hideGui=false; 'shown'
+logabsent The legacy (sky|clouds|weather) of dimension .* failed

@@ -1,0 +1,46 @@
+# KyleBeep/Legacy-Connector#310, RedPower 2.0pr6 (1.4.7): a redstone lamp beside Red Alloy Wire did not light, and one lit by a button stayed lit while a
+# wire was beside it. RedPower tells the blocks around a wire itself, not through the world. In a row along x: button -1, lamp 0, wires 1 and 2, lever 3.
+# The wire at 1 lies on the floor and on the lamp's side: only a wire on a block reads the power inside it (RedPowerLib.isPowered), one beside it does not.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh redpower147-lamp
+failures: all
+mods: 1.4.7 RedPowerCore-2.0pr6
+mods: 1.4.7 RedPowerDigital-2.0pr6
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule sendCommandFeedback false
+cmd /time set 6000
+cmd /fill -8 148 0 8 148 12 minecraft:stone
+cmd /fill -8 149 0 8 154 12 minecraft:air
+cmd /tp @s 0.5 150 1.5 0 20
+wait 60
+js dPos=Java.type('net.minecraft.core.BlockPos'); 'ready'
+js dS=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p.serverLevel()));}catch(e){o='error '+e;}});log.info('LAMPS '+o);return o;}; 'ready'
+js dTile=function(w,x){return Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge').viewOf(w.getBlockEntity(new dPos(x,149,6)));}; 'ready'
+js dField=function(t,n,v){var c=t.getClass();while(c!=null){try{var f=c.getDeclaredField(n);f.setAccessible(true);if(v!==undefined)f.set(t,v);return f.get(t);}catch(e){c=c.getSuperclass();}}return 'none';}; 'ready'
+js dLay=function(x,sides){return dS(function(w){var t=dTile(w,x);if(t==null)return 'NO WIRE';dField(t,'ConSides',Java.type('java.lang.Integer').valueOf(sides));t.uncache();t.onBlockNeighborChange(0);return 'LAID '+t.getClass().getSimpleName()+' '+dField(t,'ConSides');});}; 'ready'
+# (ConSides: the sides of the cell with a wire on them, bit 0 the floor, bit 4 the side at x-1; a wire keeps which sides can connect until uncache)
+js dSee=function(){return dS(function(w){var l=w.getBlockState(new dPos(0,149,6)),t=dTile(w,1);if(t==null)return 'NO WIRE';return 'LAMP '+(/lit=true/.test(String(l))?'on':/lit=false/.test(String(l))?'off':'gone')+' WIRE '+(Number(dField(t,'PowerState'))!=0?'on':'off');});}; 'ready'
+js dPress=function(){return dS(function(w){var p=new dPos(-1,149,6),s=w.getBlockState(p);s.getBlock().press(s,w,p,null);return 'PRESSED '+w.getBlockState(p);});}; 'ready'
+cmd /setblock 0 149 6 minecraft:redstone_lamp
+cmd /setblock 1 149 6 redpowerbase:micro[meta=1]
+expect ^LAID TileRedwire 17$ :: dLay(1,17)
+cmd /setblock 2 149 6 redpowerbase:micro[meta=1]
+expect ^LAID TileRedwire 1$ :: dLay(2,1)
+cmd /setblock 3 149 6 minecraft:lever[face=floor,powered=false]
+wait 20
+expect ^LAMP off WIRE off$ :: dSee()
+cmd /setblock 3 149 6 minecraft:lever[face=floor,powered=true]
+wait 20
+expect ^LAMP on WIRE on$ :: dSee()
+shot redpower147-lamp-on
+cmd /setblock 3 149 6 minecraft:lever[face=floor,powered=false]
+wait 20
+expect ^LAMP off WIRE off$ :: dSee()
+cmd /setblock -1 149 6 minecraft:stone_button[face=wall,facing=west]
+wait 10
+expect ^PRESSED .*powered=true :: dPress()
+wait 5
+expect ^LAMP on WIRE on$ :: dSee()
+wait 60
+expect ^LAMP off WIRE off$ :: dSee()
+shot redpower147-lamp-off

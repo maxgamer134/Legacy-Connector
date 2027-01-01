@@ -3,6 +3,7 @@
 # Run: SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh obj1165-models (with the performance mods; NOPERF=1 for the second run without them)
 mods: 1.16.5 BloodMagic-1.16.4
 mods: 1.16.5 ImmersiveEngineering-1.16.5
+mods: 1.16.5 Patchouli-1.16
 cmd /gamerule doMobSpawning false
 cmd /gamerule doDaylightCycle false
 cmd /time set 6000

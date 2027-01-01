@@ -1,0 +1,29 @@
+# 1.20.1 on a dedicated server: Forge's "a player is logging in" event (PlayerNegotiationEvent), whose work the login waits for. Three logins:
+#   work of three seconds     the player is in the world, and only once it is done
+#   work that never ends      the login ends after 600 ticks with the game's "Took too long to log in"
+#   a listener that throws    the connection ends with "Internal server error"
+# The mod listens to the event itself; a listener of the scenario beside it, on the server, enqueues the work and notes the ticks.
+#   events1201-login-slow, events1201-login-error   the screens with the two reasons
+# Run: SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh events1201-login-server
+mods: 1.20.1 xiaoxiang_cultivation-0.3.377
+world: minecraft:flat
+server:
+failures: all
+expect ^LOADED true$ :: 'LOADED '+Java.type('net.neoforged.fml.ModList').get().isLoaded('xiaoxiang_cultivation')
+serverexpect ^LISTENING true$ :: (function(){var CF=Java.type('java.util.concurrent.CompletableFuture'),P=Java.type('net.neoforged.bus.api.EventPriority').LOWEST,C=Java.type('java.util.function.Consumer'),B=Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS;NG={mode:'three seconds',asked:0,at:0,ended:-1,joined:-1,conn:null,work:null};B.addListener(P,false,Java.type('legacyconnector.v1_20_1.net.minecraftforge.event.entity.player.PlayerNegotiationEvent').class,new C({accept:function(e){NG.asked++;NG.at=server.getTickCount();NG.ended=-1;NG.conn=e.getConnection();if(NG.mode=='throws')throw new (Java.type('java.lang.IllegalStateException'))('test listener');NG.work=new CF();e.enqueueWork(NG.work);}}));B.addListener(P,false,Java.type('net.neoforged.neoforge.event.tick.ServerTickEvent.Post').class,new C({accept:function(e){var t=server.getTickCount();if(NG.conn!=null&&NG.ended<0&&!NG.conn.isConnected())NG.ended=t-NG.at;if(NG.mode=='three seconds'&&NG.work!=null&&t-NG.at==60)NG.work.complete(null);if(NG.joined<0&&NG.asked>0&&server.getPlayerList().getPlayerCount()>0)NG.joined=t-NG.at;}}));return 'LISTENING '+Java.type('net.neoforged.fml.ModList').get().isLoaded('xiaoxiang_cultivation');})()
+connect
+wait 40
+expect ^IN true$ :: 'IN '+(mc.getSingleplayerServer()==null&&mc.player!=null&&mc.getConnection()!=null)
+# the player came when the work was done, not before
+serverexpect ^ASKED 1 JOINED (6[0-9]|[789][0-9]|1[0-9][0-9])$ :: 'ASKED '+NG.asked+' JOINED '+NG.joined
+js var JOIN=function(){var W=Java.type('org.kylebeep.legacyconnector.v1_7_10.client.WorldScreenshotTest').class.getDeclaredField('switchingServer');W.setAccessible(true);W.set(null,true);var a=mc.getConnection()!=null?mc.getConnection().getServerData().ip:ADDR;ADDR=a;var T=new (Java.type('net.minecraft.client.gui.screens.TitleScreen'))();if(mc.level!=null){mc.level.disconnect();mc.disconnect(T);}mc.setScreen(T);var SD=Java.type('net.minecraft.client.multiplayer.ServerData');Java.type('net.minecraft.client.gui.screens.ConnectScreen').startConnecting(T,mc,Java.type('net.minecraft.client.multiplayer.resolver.ServerAddress').parseString(a),new SD('test server',a,Java.type('net.minecraft.client.multiplayer.ServerData.Type').OTHER),false,null);return 'joining';}, ADDR='', WHY=function(){var s=mc.screen;if(s==null||s.getClass().getSimpleName()!='DisconnectedScreen')return 'screen '+(s==null?'none':s.getClass().getSimpleName());var f=s.getClass().getDeclaredField('details');f.setAccessible(true);return 'REASON '+f.get(s).reason().getString();}; "defined"
+serverexpect ^MODE never$ :: (function(){NG.mode='never';return 'MODE '+NG.mode;})()
+expect ^joining$ :: mc.submit(new (Java.type('java.util.function.Supplier'))(function(){return JOIN();})).get()
+expect within 90 ^REASON Took too long to log in$ :: WHY()
+shot events1201-login-slow
+serverexpect ^ASKED 2 ENDED (599|60[0-5]) PLAYERS 0$ :: 'ASKED '+NG.asked+' ENDED '+NG.ended+' PLAYERS '+server.getPlayerList().getPlayerCount()
+serverexpect ^MODE throws$ :: (function(){NG.mode='throws';return 'MODE '+NG.mode;})()
+expect ^joining$ :: mc.submit(new (Java.type('java.util.function.Supplier'))(function(){return JOIN();})).get()
+expect within 60 ^REASON Internal server error$ :: WHY()
+shot events1201-login-error
+serverexpect ^ASKED 3 PLAYERS 0$ :: 'ASKED '+NG.asked+' PLAYERS '+server.getPlayerList().getPlayerCount()

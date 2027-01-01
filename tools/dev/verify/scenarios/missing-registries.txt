@@ -1,0 +1,55 @@
+# The second run of missing-registries-save (see there): the world without The Midnight and Corail Tombstone.
+mods: 1.12.2 StorageDrawers-1.12.2
+mods: 1.12.2 Chameleon-1.12
+failures: all
+world: minecraft:flat
+wait 20
+js var G = Java.type("net.minecraft.client.gui.screens.GenericMessageScreen"); var C = Java.type("net.minecraft.network.chat.Component"); var T = Java.type("net.minecraft.client.gui.screens.TitleScreen"); mc.level.disconnect(); mc.disconnect(new G(C.translatable("menu.savingLevel"))); mc.setScreen(new T()); "left"
+expect true :: String(mc.level == null && mc.getSingleplayerServer() == null)
+wait 40
+js java.lang.System.setProperty("lc.files", (function(){var F=Java.type("java.nio.file.Files"),A=Java.type("java.util.Arrays");var w=mc.getLevelSource().getBaseDir().resolve("lcgone");var s=F.walk(w),n=0,h=0;s.sorted().filter(function(p){return F.isRegularFile(p)&&!String(p.getFileName()).equals("session.lock");}).forEach(function(p){n++;h=(h*31+A.hashCode(F.readAllBytes(p))+p.toString().hashCode())%1000000007;});s.close();return n+"/"+h;})()); java.lang.System.setProperty("lc.zips", String((function(){var f=mc.getLevelSource().getBackupPath().toFile().list();var n=0;if(f!=null)for(var i=0;i<f.length;i++)if(String(f[i]).indexOf("lcgone")>=0)n++;return n;})()))
+# cancelled at the first question
+js mc.createWorldOpenFlows().openWorld("lcgone", function () { mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.TitleScreen"))()); })
+wait 10
+expect ^(?=.*cavernous_biomes)(?=.*perks)(?!.*\(biomes\))(?!.*backup).*$ :: (function(){if(String(mc.screen==null?"none":mc.screen.getClass().getSimpleName())!="WorldQuestionScreen")return "no question";var t="";mc.screen.children().forEach(function(c){if(!(c instanceof Java.type("net.minecraft.client.gui.components.Button")))t+=c.getMessage().getString()+" ";});t=t.split("\n").join(" | ");log.info("QUESTION "+t);return t;})()
+shot registries-first
+js (function(){var b=[];mc.screen.children().forEach(function(c){if(c instanceof Java.type("net.minecraft.client.gui.components.Button"))b.push(c);});b[1].onPress();return "pressed";})()
+wait 10
+expect ^TitleScreen$ :: String(mc.screen==null?"none":mc.screen.getClass().getSimpleName())
+expect ^same$ :: (function(){var F=Java.type("java.nio.file.Files"),A=Java.type("java.util.Arrays");var w=mc.getLevelSource().getBaseDir().resolve("lcgone");var s=F.walk(w),n=0,h=0;s.sorted().filter(function(p){return F.isRegularFile(p)&&!String(p.getFileName()).equals("session.lock");}).forEach(function(p){n++;h=(h*31+A.hashCode(F.readAllBytes(p))+p.toString().hashCode())%1000000007;});s.close();return n+"/"+h;})()==java.lang.System.getProperty("lc.files")?"same":"changed"
+expect ^true$ :: String((function(){var f=mc.getLevelSource().getBackupPath().toFile().list();var n=0;if(f!=null)for(var i=0;i<f.length;i++)if(String(f[i]).indexOf("lcgone")>=0)n++;return n;})()==Number(java.lang.System.getProperty("lc.zips")))
+# cancelled at the second
+js mc.createWorldOpenFlows().openWorld("lcgone", function () { mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.TitleScreen"))()); })
+wait 10
+expect ^(?=.*cavernous_biomes)(?=.*perks)(?!.*\(biomes\))(?!.*backup).*$ :: (function(){if(String(mc.screen==null?"none":mc.screen.getClass().getSimpleName())!="WorldQuestionScreen")return "no question";var t="";mc.screen.children().forEach(function(c){if(!(c instanceof Java.type("net.minecraft.client.gui.components.Button")))t+=c.getMessage().getString()+" ";});t=t.split("\n").join(" | ");log.info("QUESTION "+t);return t;})()
+js (function(){var b=[];mc.screen.children().forEach(function(c){if(c instanceof Java.type("net.minecraft.client.gui.components.Button"))b.push(c);});b[0].onPress();return "pressed";})()
+wait 10
+expect ^(?=.*midnight \(biomes\))(?=.*midnight \(soundevents\))(?=.*tombstone \(enchantments\))(?=.*soul)(?!.*cavernous_biomes)(?=.*backup).*$ :: (function(){if(String(mc.screen==null?"none":mc.screen.getClass().getSimpleName())!="WorldQuestionScreen")return "no question";var t="";mc.screen.children().forEach(function(c){if(!(c instanceof Java.type("net.minecraft.client.gui.components.Button")))t+=c.getMessage().getString()+" ";});t=t.split("\n").join(" | ");log.info("QUESTION "+t);return t;})()
+shot registries-second
+js (function(){var b=[];mc.screen.children().forEach(function(c){if(c instanceof Java.type("net.minecraft.client.gui.components.Button"))b.push(c);});b[1].onPress();return "pressed";})()
+wait 10
+expect ^TitleScreen$ :: String(mc.screen==null?"none":mc.screen.getClass().getSimpleName())
+shot registries-cancelled
+expect ^same$ :: (function(){var F=Java.type("java.nio.file.Files"),A=Java.type("java.util.Arrays");var w=mc.getLevelSource().getBaseDir().resolve("lcgone");var s=F.walk(w),n=0,h=0;s.sorted().filter(function(p){return F.isRegularFile(p)&&!String(p.getFileName()).equals("session.lock");}).forEach(function(p){n++;h=(h*31+A.hashCode(F.readAllBytes(p))+p.toString().hashCode())%1000000007;});s.close();return n+"/"+h;})()==java.lang.System.getProperty("lc.files")?"same":"changed"
+expect ^true$ :: String((function(){var f=mc.getLevelSource().getBackupPath().toFile().list();var n=0;if(f!=null)for(var i=0;i<f.length;i++)if(String(f[i]).indexOf("lcgone")>=0)n++;return n;})()==Number(java.lang.System.getProperty("lc.zips")))
+# yes to both: one backup
+js mc.createWorldOpenFlows().openWorld("lcgone", function () { mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.TitleScreen"))()); })
+wait 10
+expect ^(?=.*cavernous_biomes)(?=.*perks)(?!.*\(biomes\))(?!.*backup).*$ :: (function(){if(String(mc.screen==null?"none":mc.screen.getClass().getSimpleName())!="WorldQuestionScreen")return "no question";var t="";mc.screen.children().forEach(function(c){if(!(c instanceof Java.type("net.minecraft.client.gui.components.Button")))t+=c.getMessage().getString()+" ";});t=t.split("\n").join(" | ");log.info("QUESTION "+t);return t;})()
+js (function(){var b=[];mc.screen.children().forEach(function(c){if(c instanceof Java.type("net.minecraft.client.gui.components.Button"))b.push(c);});b[0].onPress();return "pressed";})()
+wait 10
+expect ^(?=.*midnight \(biomes\))(?=.*midnight \(soundevents\))(?=.*tombstone \(enchantments\))(?=.*soul)(?!.*cavernous_biomes)(?=.*backup).*$ :: (function(){if(String(mc.screen==null?"none":mc.screen.getClass().getSimpleName())!="WorldQuestionScreen")return "no question";var t="";mc.screen.children().forEach(function(c){if(!(c instanceof Java.type("net.minecraft.client.gui.components.Button")))t+=c.getMessage().getString()+" ";});t=t.split("\n").join(" | ");log.info("QUESTION "+t);return t;})()
+js (function(){var b=[];mc.screen.children().forEach(function(c){if(c instanceof Java.type("net.minecraft.client.gui.components.Button"))b.push(c);});b[0].onPress();return "pressed";})()
+expect Player :: mc.player == null ? "none" : "Player"
+wait 60
+shot registries-continued
+expect ^true$ :: String((function(){var f=mc.getLevelSource().getBackupPath().toFile().list();var n=0;if(f!=null)for(var i=0;i<f.length;i++)if(String(f[i]).indexOf("lcgone")>=0)n++;return n;})()==Number(java.lang.System.getProperty("lc.zips"))+1)
+# asked once
+expect ok :: (server.executeBlocking(function () { server.saveEverything(false, true, true); }), "ok")
+js var G = Java.type("net.minecraft.client.gui.screens.GenericMessageScreen"); var C = Java.type("net.minecraft.network.chat.Component"); var T = Java.type("net.minecraft.client.gui.screens.TitleScreen"); mc.level.disconnect(); mc.disconnect(new G(C.translatable("menu.savingLevel"))); mc.setScreen(new T()); "left"
+expect true :: String(mc.level == null && mc.getSingleplayerServer() == null)
+wait 40
+js mc.createWorldOpenFlows().openWorld("lcgone", function () { mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.TitleScreen"))()); })
+expect Player :: mc.player == null ? "none" : "Player"
+wait 20
+shot registries-again

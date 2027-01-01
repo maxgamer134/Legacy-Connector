@@ -1,0 +1,76 @@
+# The shadow of a 1.7.10 mod's creature and cart (Natura's nitro creeper, Botania's pool cart), with the game's own creeper and cart beside them. 1.7.10 measures a
+# shadow from half the creature's height, so it is fainter than today's, but there. Each one is drawn once into a buffer of its own: "drawn" is the strength that
+# arrives (0 to 255), "asked" the game's own formula, "grounded" whether every vertex lies on the floor or the cart's raised platform.
+#   PERFMODS=<Sodium> and without: Sodium draws the blocks of a shadow itself and fades them by the height once more.
+# All of it again after F3+T and after leaving and rejoining: the creepers are then the saved ones, the carts are placed anew (time runs until the freeze and they roll off).
+# judge: a round shadow lies on the stone under both creepers and both carts, with and without Sodium.
+mods: 1.7.10 natura-1.7.10-2.2.0.1
+mods: 1.7.10 Mantle-1.7.10-0.3.2b
+mods: 1.7.10 r1.8-249
+mods: 1.7.10 Baubles-1.7.10-1.0.1.10
+failures: all
+cmd /difficulty easy
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /weather clear
+cmd /time set noon
+cmd /gamemode spectator @s
+cmd /tp @s 5 149 2 0 0
+cmd /fill -6 148 -6 20 148 14 minecraft:stone
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/drawing1710-shadows.js").normalize().toAbsolutePath())); "loaded"
+js mc.options.hideGui = true; 'no hud'
+cmd /fill 10 149 6 14 149 6 minecraft:stone
+cmd /setblock 11 149 6 minecraft:rail[shape=ascending_east]
+cmd /setblock 12 149 6 minecraft:stone
+cmd /setblock 10 149 6 minecraft:rail[shape=east_west]
+cmd /setblock 12 150 6 minecraft:rail[shape=east_west]
+cmd /fill 13 149 6 14 150 6 minecraft:air
+cmd /setblock 15 149 6 minecraft:rail[shape=ascending_east]
+cmd /setblock 16 149 6 minecraft:stone
+cmd /setblock 14 149 6 minecraft:rail[shape=east_west]
+cmd /setblock 16 150 6 minecraft:rail[shape=east_west]
+cmd /tick freeze
+js var shadowSpawn = Shadows1710.start(); shadowSpawn
+expect ^ok ok ok ok$ :: shadowSpawn
+cmd /tp @s 0 149 2.6 0 20
+wait 40
+expect ^mod creeper right .*$ :: Shadows1710.modCreeper()
+expect ^game creeper right .*$ :: Shadows1710.gameCreeper()
+shot drawing1710-shadows-creepers
+cmd /tp @s 13.5 149 2.6 0 12
+wait 30
+expect ^mod cart right .*$ :: Shadows1710.modCart()
+expect ^game cart right .*$ :: Shadows1710.gameCart()
+shot drawing1710-shadows-carts
+js var shadowReload = mc.reloadResourcePacks(); "reloading"
+expect within 180 ^reloaded$ :: shadowReload.isCompletedExceptionally() ? "failed" : (shadowReload.isDone() && mc.getOverlay() == null ? "reloaded" : "loading")
+wait 20
+cmd /tp @s 0 149 2.6 0 20
+wait 40
+expect ^mod creeper right .*$ :: Shadows1710.modCreeper()
+expect ^game creeper right .*$ :: Shadows1710.gameCreeper()
+shot drawing1710-shadows-creepers-f3t
+cmd /tp @s 13.5 149 2.6 0 12
+wait 30
+expect ^mod cart right .*$ :: Shadows1710.modCart()
+expect ^game cart right .*$ :: Shadows1710.gameCart()
+shot drawing1710-shadows-carts-f3t
+reload
+wait 60
+cmd /tick freeze
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/drawing1710-shadows.js").normalize().toAbsolutePath())); "loaded"
+cmd /kill @e[type=!minecraft:player,x=13.5,y=149,z=6.5,distance=..9]
+wait 20
+js var shadowSpawn = Shadows1710.carts(); shadowSpawn
+expect ^ok ok$ :: shadowSpawn
+cmd /tp @s 0 149 2.6 0 20
+wait 40
+expect ^mod creeper right .*$ :: Shadows1710.modCreeper()
+expect ^game creeper right .*$ :: Shadows1710.gameCreeper()
+shot drawing1710-shadows-creepers-rejoined
+cmd /tp @s 13.5 149 2.6 0 12
+wait 30
+expect ^mod cart right .*$ :: Shadows1710.modCart()
+expect ^game cart right .*$ :: Shadows1710.gameCart()
+shot drawing1710-shadows-carts-rejoined
+logabsent NoSuchMethodError|NoSuchFieldError|AbstractMethodError

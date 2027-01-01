@@ -1,0 +1,93 @@
+# Fabric 1.18.2 mods in use (most downloaded ones without a 1.21.1 build): Forgotten Graves (the grave gives the items back), Iron Chests (a chest placed, filled, opened),
+# Mythic Mounts (two creatures seen, their items in the inventory), AutoTag (vanilla items are in common tags).
+# Jars: tools/dev/verify/jars/client/fabric1182-use-e.json.
+mods: fabric-1.18.2 forgottengraves-1.18.2-3.2.1.jar
+mods: fabric-1.18.2 ironchests-2.0.5-fabric.jar
+mods: fabric-1.18.2 mythic-mounts-1.18.2-7.1.jar
+mods: fabric-1.18.2 geckolib-fabric-1.18-3.0.80.jar
+mods: fabric-1.18.2 AutoTag-1.18.2-1.1.0.jar
+mods: . Patchouli-1.21.1-93-NEOFORGE.jar
+mods: . connector-2.0.0-beta.17+1.21.1-full.jar
+mods: . forgified-fabric-api-0.116.15+2.3.6+1.21.1.jar
+prop: legacyconnector.fabric1182=true
+failures: all
+wait 40
+expect ^loaded( true){3}$ :: (function(){var M=Java.type('net.neoforged.fml.ModList').get();return 'loaded '+['forgottengraves','ironchests','mythicmounts'].map(function(i){return M.isLoaded(i);}).join(' ');})()
+cmd /gamerule doMobSpawning false
+cmd /gamemode creative @s
+cmd /clear @s
+cmd /time set noon
+cmd /fill -8 148 -8 8 148 8 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 20
+wait 20
+# Forgotten Graves
+cmd /gamerule keepInventory false
+cmd /gamemode survival @s
+cmd /item replace entity @s hotbar.0 with minecraft:diamond 7
+wait 20
+cmd /kill @s
+wait 40
+js (function(){mc.executeBlocking(function(){mc.player.respawn();mc.setScreen(null);});return 'respawned';})()
+wait 60
+cmd /tp @s 0.5 149 -2.5 0 30
+wait 40
+expect forgottengraves:grave :: (function(){var r='no grave';var B=Java.type('net.minecraft.core.BlockPos');for(var x=-8;x<=8;x++)for(var y=147;y<=153;y++)for(var z=-8;z<=8;z++){var s=''+mc.level.getBlockState(new B(x,y,z));if(s.indexOf('forgottengraves:grave')>=0)r=x+' '+y+' '+z+' '+s;}return r;})()
+shot fabric1182-use-e-grave
+js (function(){var t=(function(){var r='no grave';var B=Java.type('net.minecraft.core.BlockPos');for(var x=-8;x<=8;x++)for(var y=147;y<=153;y++)for(var z=-8;z<=8;z++){var s=''+mc.level.getBlockState(new B(x,y,z));if(s.indexOf('forgottengraves:grave')>=0)r=x+' '+y+' '+z+' '+s;}return r;})();var p=t.split(' ');server.executeBlocking(function(){var pl=server.getPlayerList().getPlayers().get(0);server.getCommands().performPrefixedCommand(pl.createCommandSourceStack().withPermission(4),'tp @s '+(+p[0]+0.5)+' '+(+p[1]+1)+' '+(+p[2]+0.5)+' 0 90');});return 'at '+t;})()
+wait 30
+use
+wait 20
+attack 60
+wait 40
+expect ^count 7$ :: (function(){var n=0;var inv=mc.player.getInventory();for(var i=0;i<inv.getContainerSize();i++){var s=inv.getItem(i);if(!s.isEmpty()&&''+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(s.getItem())=='minecraft:diamond')n+=s.getCount();}return 'count '+n;})()
+cmd /gamemode creative @s
+close
+cmd /kill @e[type=!player]
+cmd /clear @s
+cmd /fill -8 149 -8 8 156 8 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 20
+wait 10
+# Iron Chests
+cmd /setblock 0 149 2 ironchests:iron_chest[facing=north]
+wait 10
+expect ironchests:iron_chest :: ''+mc.level.getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(0,149,2))
+js (function(){var out='none';server.executeBlocking(function(){var BP=Java.type('net.minecraft.core.BlockPos');var R=Java.type('net.minecraft.core.registries.BuiltInRegistries');var be=server.overworld().getBlockEntity(new BP(0,149,2));be.setItem(0,new (Java.type('net.minecraft.world.item.ItemStack'))(Java.type('net.minecraft.world.item.Items').DIAMOND,3));be.setChanged();out=''+be.getContainerSize();});return out;})()
+cmd /tp @s 0.5 149 0.5 0 40
+wait 20
+shot fabric1182-use-e-chest
+use
+wait 30
+expect ^slots ([6-9][0-9]) first 3 :: (function(){var m=mc.player.containerMenu;return 'slots '+m.slots.size()+' first '+m.slots.get(0).getItem().getCount()+' '+(mc.screen == null ? 'none' : ''+mc.screen.getClass().getName());})()
+shot fabric1182-use-e-chest-screen
+close
+close
+cmd /kill @e[type=!player]
+cmd /clear @s
+cmd /fill -8 149 -8 8 156 8 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 20
+wait 10
+# Mythic Mounts
+# no NBT in the summon: with any the game leaves out finalizeSpawn, which picks the texture variant
+cmd /summon mythicmounts:griffon -2.5 149 5.5
+cmd /summon mythicmounts:direwolf 2.5 149 4.5
+cmd /execute as @e[type=!player] run data merge entity @s {NoAI:1b,Rotation:[180f,0f]}
+cmd /tp @s 0.5 149 -0.5 0 10
+wait 60
+shot fabric1182-use-e-mounts
+expect ^mounts 2$ :: (function(){var n=0;var it=mc.level.entitiesForRendering().iterator();while(it.hasNext()){if((''+it.next().getType().toString()).indexOf('mythicmounts')>=0)n++;}return 'mounts '+n;})()
+cmd /item replace entity @s hotbar.0 with mythicmounts:summoning_staff
+cmd /item replace entity @s hotbar.1 with mythicmounts:griffon_spawn_egg
+cmd /item replace entity @s hotbar.2 with ironchests:iron_chest
+cmd /item replace entity @s hotbar.3 with forgottengraves:grave
+slot 0
+wait 10
+inv
+wait 20
+shot fabric1182-use-e-inventory
+close
+expect ^tagged true$ :: (function(){var I=Java.type('net.minecraft.world.item.Items');var h=I.IRON_INGOT.builtInRegistryHolder();var it=h.tags().iterator();var c=false;while(it.hasNext()){var t=''+it.next().location();if(t.indexOf('c:')==0)c=true;}return 'tagged '+c;})()
+logabsent NoSuchMethodError
+logabsent NoSuchFieldError
+logabsent AbstractMethodError
+logabsent could not be asked for
+logabsent cannot run here and is left out

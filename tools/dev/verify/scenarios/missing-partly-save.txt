@@ -1,0 +1,27 @@
+# A world with a 1.10.2 mod and a 1.15.2 mod, opened by missing-partly with the first one damaged (it stops in init and lacks the sounds and pipes it registers there)
+# and the second one gone. The damaged copy is not kept anywhere: the jar without techreborn/init/ModLoot.class, named TechReborn-damaged.jar. Two runs on one
+# kept world, as missing-registries-save and missing-registries (same steps, VERIFY_EXTRA=-PworldQuestion=ask).
+mods: 1.10.2 StorageDrawers-1.10.2
+mods: 1.10.2 Chameleon-1.10.2
+mods: 1.10.2 RebornCore-1.10.2
+mods: 1.15.2 Cucumber-1.15.2
+mods: 1.10.2 TechReborn-1.10.2
+mods: 1.15.2 MysticalAgriculture-1.15.2
+failures: all
+world: minecraft:flat
+wait 40
+expect ok :: (server.executeBlocking(function () { server.saveEverything(false, true, true); }), "ok")
+js var G = Java.type("net.minecraft.client.gui.screens.GenericMessageScreen"); var C = Java.type("net.minecraft.network.chat.Component"); var T = Java.type("net.minecraft.client.gui.screens.TitleScreen"); mc.level.disconnect(); mc.disconnect(new G(C.translatable("menu.savingLevel"))); mc.setScreen(new T()); "left"
+expect true :: String(mc.level == null && mc.getSingleplayerServer() == null)
+wait 40
+# opened again with all its mods: no question
+js (function(){var F=Java.type("java.nio.file.Files");var b=mc.getLevelSource().getBaseDir();var n=b.toFile().list();for(var i=0;i<n.length;i++)if(F.exists(b.resolve(n[i]).resolve("level.dat"))){F.move(b.resolve(n[i]),b.resolve("lcgone"));return "moved";}return "no world";})()
+js mc.createWorldOpenFlows().openWorld("lcgone", function () { mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.TitleScreen"))()); })
+expect Player :: mc.player == null ? "none" : "Player"
+wait 20
+shot partly-all-mods
+expect ok :: (server.executeBlocking(function () { server.saveEverything(false, true, true); }), "ok")
+js var G = Java.type("net.minecraft.client.gui.screens.GenericMessageScreen"); var C = Java.type("net.minecraft.network.chat.Component"); var T = Java.type("net.minecraft.client.gui.screens.TitleScreen"); mc.level.disconnect(); mc.disconnect(new G(C.translatable("menu.savingLevel"))); mc.setScreen(new T()); "left"
+expect true :: String(mc.level == null && mc.getSingleplayerServer() == null)
+wait 40
+expect ^there$ :: Java.type("java.nio.file.Files").exists(mc.getLevelSource().getBaseDir().resolve("lcgone").resolve("level.dat"))?"there":"gone"

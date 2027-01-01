@@ -1,0 +1,5 @@
+{"suite": "spartanshields1182-block",
+ "jars": [
+  {"line": ["1.18.2", "SpartanShields-1.18.2"], "file": "SpartanShields-1.18.2-3.0.1.jar", "project": "W5rjEyqs", "version": "LXKLEuM6", "size": 521368, "sha1": "6fc37ee2d0db36fa1565f64d6865a48666cd3f43", "sha512": "0f60c5a672bac06abd949d0adec7206cdaa525f7dbdda88d72e952685c828afb6c430db90c66b675be45a2fc0d471b3abde0c705e3ebb619a546addf96b37856", "url": "https://cdn.modrinth.com/data/W5rjEyqs/versions/LXKLEuM6/SpartanShields-1.18.2-3.0.1.jar"}
+ ],
+ "missing": []}

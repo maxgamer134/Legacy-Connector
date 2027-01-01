@@ -1,0 +1,9 @@
+# Fabric 1.16.5 mods in a client, the mods with blocks of the suite fabric1165-b.
+mods: fabric-1.16.5 stairdoors-1.0.0.jar
+mods: fabric-1.16.5 campanion-1.3.5.jar
+mods: fabric-1.16.5 teenycoal-1.1.3-1.16.x-1.17.x-1.18.x-1.19-snapshot.jar
+mods: . connector-2.0.0-beta.17+1.21.1-full.jar
+mods: . forgified-fabric-api-0.116.15+2.3.6+1.21.1.jar
+prop: legacyconnector.fabric1165=true
+failures: all
+steps: fabric1201-blocks-a

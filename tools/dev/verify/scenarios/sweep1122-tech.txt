@@ -1,0 +1,30 @@
+# Much downloaded 1.12.2 mods, everything once: Refined Storage, Extreme Reactors, XNet, RFTools, Simple Storage Network, Extended Crafting and PackagedAuto. The player places every block and opens it with an empty hand, uses every other item in the air
+# and on a block (sweep1122.js). Finds what throws, cannot be placed or opens an empty screen; the log names the block or item before each error.
+# judge: sweep1122-tech-screens: the screens that opened, each with its background, slots and texts.
+failures: all
+mods: 1.12.2 refinedstorage-1.6.16
+mods: 1.12.2 ExtremeReactors-1.12.2-0.4.5.68
+mods: 1.12.2 zerocore-1.12.2-0.1.2.9
+mods: 1.12.2 xnet-1.12-1.8.2
+mods: 1.12.2 rftools-1.12-7.73
+mods: 1.12.2 mcjtylib-1.12-3.5.4
+mods: 1.12.2 SimpleStorageNetwork-1.12.2-2.0.1
+mods: 1.12.2 ExtendedCrafting-1.12.2-1.5.6
+mods: 1.12.2 Cucumber-1.12.2-1.1.3
+mods: 1.12.2 PackagedAuto-1.12.2-1.0.24.74
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/sweep1122.js").normalize().toAbsolutePath())); "loaded"
+expect ^object$ :: typeof SW
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule mobGriefing false
+cmd /time set 6000
+cmd /gamemode creative @s
+cmd /fill -3 199 -3 3 199 5 minecraft:stone
+cmd /tp @s 0.5 200 0.5 0 35
+wait 40
+js SW.start('sweep1122-tech-screens', ["refinedstorage", "bigreactors", "xnet", "rftools", "storagenetwork", "extendedcrafting", "packagedauto"], null)
+expect within 1800 ^DONE :: SW.state()
+js SW.screens()
+expect ^MISSING \d+ :: SW.missing()
+expect ^FAILURES 0 :: SW.failures()
+expect ^ALIVE true true$ :: 'ALIVE '+mc.player.isAlive()+' '+(mc.getConnection()!=null)

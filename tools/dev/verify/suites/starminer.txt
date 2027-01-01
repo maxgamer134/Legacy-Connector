@@ -1,2 +1,5 @@
-# Starminer 0.9.9 alone (issue 106): coremod hook placement; jar in test-mods-sm (gitignored)
+# Starminer 0.9.7 alone (issue 106): coremod hook placement; jar in test-mods-sm (gitignored)
+# One of its three entities fails the entity test, by the mod's own code: EntityFallingBlockEx(World) sets no block, and onUpdate (func_70071_h_) begins
+# with `if (this.block.getMaterial() == Material.air)` (getfield block, invokevirtual Block.func_149688_o), so it throws a NullPointerException in 1.7.10
+# as well when something spawns it by that constructor. The mod makes one in ItemBlockGun only, with the constructor that takes the block.
 1.7.10 Starminer

@@ -1,0 +1,17 @@
+# Beta 1.7.3: Equivalent Exchange 3.55 replaces farmland (block 60) by a class of its own. The modern farmland takes the numbers the mod's block has
+# where they differ from Beta's: these do not (hardness 0.6, no light), so digging stays as it was. No Beta mod on Modrinth replaces a vanilla block with
+# other numbers, so the second half gives the mod's own block a hardness of 6 and hands it to the layer again, as a mod's constructor would have:
+# then ten times the time is needed.
+# judge (b173-ee-farmland): the farmland looks like vanilla's.
+mods: b1.7.3 EquivalentExchange_Forge_3.55
+js (function(){lcType=function(a){var R=Java.type("net.minecraft.core.registries.BuiltInRegistries").ENTITY_TYPE,r=null;R.keySet().forEach(function(k){var s=String(k).toLowerCase().replace(/[^a-z0-9:]/g,"");if(s.indexOf(a)>=0&&r==null)r=R.get(k);});return r;};lcOn=function(f){var r="none";server.executeBlocking(function(){try{r=f(server.overworld(),server.getPlayerList().getPlayers().get(0));}catch(x){r="failed "+x;}});log.info("LC "+r);return String(r);};lcMob=function(a,x,y,z){return function(l,p){var t=lcType(a);if(t==null)return "no type "+a;var e=t.create(l);e.setNoAi(a!="sentry");e.moveTo(x,y,z,180,0);l.addFreshEntity(e);e.addTag("lc_"+a);return "SPAWNED "+e.legacy().getClass().getSimpleName();};};lcFind=function(l,a){var r=null;l.getAllEntities().forEach(function(e){if(e.getTags().contains("lc_"+a))r=e;});return r;};lcBlock=function(n){var A=Java.type("legacyconnector.vb1_7_3.net.minecraft.block.Block").BLOCKS;for(var i=0;i<A.length;i++)if(A[i]!=null&&A[i].getClass().getSimpleName()==n)return A[i];return null;};lcState=function(n){return Java.type("org.kylebeep.legacyconnector.vb1_7_3.BlocksB173").modernBlock(lcBlock(n).id).defaultBlockState();};lcPos=function(x,y,z){return new (Java.type("net.minecraft.core.BlockPos"))(x,y,z);};lcWorld=function(l){return Java.type("legacyconnector.vb1_7_3.net.minecraft.world.World").mcc$wrap(l);};return "ready";})()
+cmd /fill -4 148 -4 4 148 8 minecraft:stone
+cmd /setblock 0 149 3 minecraft:farmland
+cmd /tp @s 0.5 149 0.5 0 40
+wait 20
+cmd /gamemode survival
+wait 20
+expect ^FARMLAND BlockHarvestland mine=0\.6 modern=0\.6 light=0$ :: lcOn(function(l,p){var b=lcPos(0,149,3),s=l.getBlockState(b),m=lcBlock("BlockHarvestland");lcDig=function(){return Math.round(1/s.getDestroyProgress(p,l,b));};lcTicks=lcDig();return "FARMLAND "+m.getClass().getSimpleName()+" mine="+m.getHardness().toFixed(1)+" modern="+s.getDestroySpeed(l,b).toFixed(1)+" light="+s.getLightEmission(l,b);})
+shot farmland
+expect ^HARDER now=6\.0 .*times=10$ :: lcOn(function(l,p){var m=lcBlock("BlockHarvestland"),c=m.getClass(),f=null;while(c!=null&&f==null){try{f=c.getDeclaredField("hardness");}catch(x){c=c.getSuperclass();}}f.setAccessible(true);f.setFloat(m,6.0);var b=lcPos(0,149,3),s=l.getBlockState(b),done="";var ms=Java.type("org.kylebeep.legacyconnector.vb1_7_3.VanillaSwapB173").class.getDeclaredMethods();for(var i=0;i<ms.length;i++)if(ms[i].getName()=="replaced"){ms[i].setAccessible(true);done=ms[i].invoke(null,s.getBlock(),m);}return "HARDER now="+s.getDestroySpeed(l,b).toFixed(1)+" said="+done+" times="+Math.round(lcDig()/lcTicks);})
+logabsent VanillaSwapB173 .*failed

@@ -14,7 +14,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import fabric_needs as needs  # noqa: E402
 
 API = "net/fabricmc/fabric/api/"
-CHAIN = ["1.18.2", "1.19.2", "1.20.1"]    # as loader ForwardStage: the Fabric rows of a version in front of its Minecraft rows
+CHAIN = ["1.16.5", "1.17.1", "1.18.2", "1.19.2", "1.20.1"]    # as loader ForwardStage: the Fabric rows of a version in front of its Minecraft rows (1.17.1: only those)
 
 
 def abstract_methods(z, cls, member, conv):
@@ -59,7 +59,7 @@ def method_flags(d):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--work", required=True)
-    ap.add_argument("--mc", default="1.20.1", choices=CHAIN)
+    ap.add_argument("--mc", default="1.20.1", choices=[v for v in CHAIN if v != "1.17.1"])
     ap.add_argument("--shapes", action="store_true")
     ap.add_argument("--open", action="store_true")
     a = ap.parse_args()

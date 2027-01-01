@@ -1,0 +1,9 @@
+# 1.15.2: mods made with MCreator (net.mcreator.*): its templates for dimensions, biomes, plants, tools, screens, procedures and entities
+# Jars from Modrinth (tools/dev/verify/jars/mcreator1152.json), never committed.
+1.15.2 Holy Mod.jar
+1.15.2 MinecraftEarthMod-1.0.1.2.jar
+1.15.2 Mole Mod V0.1.0 - 1.15.2.jar
+1.15.2 OreniumV5.jar
+1.15.2 fast-gamemode-switch-mod-v1.15.2-2.0.jar
+1.15.2 ground_elements_world_1.15.2_1.002.jar
+1.15.2 minecraft_expansion version 1.5.0.jar

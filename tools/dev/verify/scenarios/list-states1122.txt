@@ -1,0 +1,35 @@
+# One display list called under many states in a frame (a mod's sky dome, one texture or colour after the other) is drawn from the graphics card and looks as
+# when it is written out each time. A generated 1.12.2 mod (tools/dev/verify/gen_sun_mod.py) draws twelve stripes with one list (#316).
+# judge: -gpu and -replayed: twelve stripes in eight colours above the horizon, the same in both.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh list-states1122
+mods: 1.12.2 lctestsun1122-1.0
+world: minecraft:flat
+failures: all
+wait 40
+cmd /gamemode creative @s
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /weather clear
+js mc.options.hideGui=true; mc.options.cloudStatus().set(Java.type('net.minecraft.client.CloudStatus').OFF); 'plain'
+js lcGo=function(dims,mgr,id){var r='not run';server.executeBlocking(function(){try{var D=Java.type('org.kylebeep.legacyconnector.'+dims),k=D.levelKey(id);if(server.getLevel(k)==null)Java.type('legacyconnector.'+mgr+'.net.minecraftforge.common.DimensionManager').initDimension(id);var l=server.getLevel(k),p=server.getPlayerList().getPlayers().get(0);l.getChunk(0,0);var y=l.getHeight(Java.type('net.minecraft.world.level.levelgen.Heightmap$Types').MOTION_BLOCKING,8,8);p.getAbilities().flying=true;p.onUpdateAbilities();p.teleportTo(l,8.5,y+6.0,8.5,0.0,25.0);r='WENT '+l.dimension().location()+' '+y;}catch(e){r='error '+e;}});log.info('SUNLIGHT '+r);return r;}; 'ready'
+js lcDL=Java.type('org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists');lcGrab=function(){var r=null;mc.executeBlocking(function(){var i=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=i.getWidth(),h=i.getHeight(),a=[];for(var y=0;y<h*0.5;y+=3)for(var x=0;x<w;x+=3)a.push(i.getPixelRGBA(x,y));i.close();r=a;});return r;}; lcDraws=function(){return parseInt(/(\d+) draws/.exec(lcDL.bakeStats())[1]);}; lcDiff=function(a,b){var n=0;for(var k=0;k<a.length;k++){var p=a[k],q=b[k];if(Math.abs((p&255)-(q&255))+Math.abs((p>>8&255)-(q>>8&255))+Math.abs((p>>16&255)-(q>>16&255))>6)n++;}return n;}; 'ready'
+expect ^WENT \S+ \d+$ :: lcGo('v1_12_2.dimension.Dimensions1122','v1_12_2',3162)
+wait 200
+cmd /tp @s ~ ~ ~ 0 -15
+wait 40
+js lcPlain=lcGrab(); Java.type('lctest.sun1122.LcSunProvider').sky=true; 'stripes'
+wait 60
+expect ^GPU draws true :: (function(){var a=lcDraws();lcA=a;return 'GPU draws '+(a>200)+' '+lcDL.bakeStats();})()
+js lcGpu=lcGrab(); 'grabbed'
+shot list-states1122-gpu
+js lcDL.setBake(false); 'replayed'
+wait 20
+js lcReplay=lcGrab(); 'grabbed'
+shot list-states1122-replayed
+expect ^SAME true stripes true :: (function(){var n=lcDiff(lcGpu,lcReplay),m=lcDiff(lcPlain,lcGpu),r='SAME '+(n<=lcGpu.length/500)+' stripes '+(m>lcGpu.length/20)+' changed '+n+', from the plain sky '+m+' of '+lcGpu.length;log.info('LISTSTATES '+r);return r;})()
+js lcDL.setBake(true); 'on again'
+wait 40
+expect ^STILL DRAWN true :: (function(){return 'STILL DRAWN '+(lcDraws()>lcA+100)+' '+lcDL.bakeStats();})()
+logabsent NoSuchMethodError|AbstractMethodError

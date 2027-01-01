@@ -1,0 +1,59 @@
+# Land that Distant Horizons generates far away for its own picture, with a 1.7.10 mod that asks the biome of every block while a chunk is populated.
+mods: 1.7.10 AbyssalCraft-1.7.10
+mods: 1.7.10 Natura
+mods: 1.7.10 Mantle
+mods: . DistantHorizons
+mods: . c2me
+world: minecraft:normal
+cmd /gamemode creative @s
+cmd /gamerule doDaylightCycle false
+cmd /tp @s 0.5 150 0.5 0 35
+wait 400
+expect ^READY :: (function(){J=Java.type;Sys=J('java.lang.System');Th=J('java.lang.Thread');WATCH=function(ms){var r={threads:{},samples:0,biome:0,turn:0,mod:0,gap:0,ticks:0,over:false,stuck:{}};var t=new Th(new (J('java.lang.Runnable'))({run:function(){try{var end=Sys.nanoTime()+ms*1e6,last=server.getTickCount(),at=Sys.nanoTime(),first=last,next=0,dip=0;while(Sys.nanoTime()<end){var n=server.getTickCount(),now=Sys.nanoTime();if(n!=last){last=n;at=now;}r.gap=Math.max(r.gap,(now-at)/1e6);if((now-at)/1e6>300&&now>dip){dip=now+5e7;var ss=server.getRunningThread().getStackTrace(),kk=[];for(var j=0;j<ss.length&&kk.length<9;j++){var cn=ss[j].getClassName();if(/^(java|jdk)|BlockableEventLoop|ServerChunkCache|LegacyModLocks/.test(cn))continue;kk.push(cn.substring(cn.lastIndexOf('.')+1)+'.'+ss[j].getMethodName());}var os=Th.getAllStackTraces().entrySet().toArray(),who='';for(var i=0;i<os.length&&!who;i++){if(os[i].getKey()==server.getRunningThread())continue;var os2=os[i].getValue(),hit=-1;for(var j=0;j<os2.length;j++)if(/ServerChunkCache$/.test(os2[j].getClassName())&&/getChunk/.test(os2[j].getMethodName()))hit=j;if(hit<0)continue;var ks=[];for(var j=hit+1;j<os2.length&&ks.length<9;j++)ks.push(os2[j].getClassName().replace(/.*[.]/,'')+'.'+os2[j].getMethodName());who=' ASKED BY '+String(os[i].getKey().getName()).replace(/[0-9]+/g,'')+': '+ks.join(' < ');}kk=(ss.length?ss[0].getMethodName():'')+' < '+kk.slice(0,4).join(' < ')+who;r.stuck[kk]=(r.stuck[kk]||0)+1;}if(now>next){next=now+2e8;var all=Th.getAllStackTraces().entrySet().toArray();for(var i=0;i<all.length;i++){var name=String(all[i].getKey().getName());if(name.indexOf('DH-World Gen')<0)continue;r.threads[name]=1;var s=all[i].getValue(),k='';for(var j=0;j<s.length&&j<60;j++)k+=s[j].getClassName()+'.'+s[j].getMethodName()+' ';if(k.indexOf('net.minecraft')<0)continue;r.samples++;if(k.indexOf('currentBiomeIds')>=0)r.biome++;if(k.indexOf('GenerationTurns')>=0)r.turn++;if(k.indexOf('legacyconnector')>=0)r.mod++;}}Th.sleep(10);}r.ticks=last-first;}catch(e){r.error=String(e);}r.over=true;}}),'lc-watch');t.setDaemon(true);t.start();return r;};TELL=function(r){return 'over '+r.over+' '+(r.error||'')+' threads '+Object.keys(r.threads).length+' working '+r.samples+' in legacy code '+r.mod+' building biome arrays '+r.biome+' waiting for a turn '+r.turn+'; ticks '+r.ticks+' longest without a tick '+r.gap.toFixed(0)+' ms; '+J('org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites').stats();};return 'READY';})()
+expect ^start :: (function(){A=WATCH(45000);return 'start';})()
+wait 1000
+expect within 50 ^NEAR over true :: 'NEAR '+TELL(A)
+expect ^start :: (function(){B=WATCH(45000);return 'start';})()
+cmd /tp @s 3000.5 150 0.5 0 35
+wait 300
+cmd /tp @s 3000.5 150 3000.5 0 35
+wait 300
+cmd /tp @s 0.5 150 3000.5 0 35
+wait 400
+expect within 50 ^MOVED over true .*threads [1-9] :: 'MOVED '+TELL(B)
+shot dh-land
+# Distant Horizons starts its own generation when it likes: stay and keep looking, and count the run only when its threads really made land
+expect ^start :: (function(){C=WATCH(45000);return 'start';})()
+wait 880
+expect within 50 ^STAY over true :: 'STAY '+TELL(C)
+expect ^start :: (function(){D=WATCH(45000);return 'start';})()
+wait 880
+expect within 50 ^STAY over true :: 'STAY '+TELL(D)
+expect ^start :: (function(){E=WATCH(45000);return 'start';})()
+wait 880
+expect within 50 ^STAY over true :: 'STAY '+TELL(E)
+expect ^start :: (function(){F=WATCH(45000);return 'start';})()
+wait 880
+expect within 50 ^STAY over true :: 'STAY '+TELL(F)
+# it has sat idle for four minutes before it began (26 December)
+expect ^start :: (function(){G=WATCH(45000);return 'start';})()
+wait 880
+expect within 50 ^STAY over true :: 'STAY '+TELL(G)
+expect ^start :: (function(){H=WATCH(45000);return 'start';})()
+wait 880
+expect within 50 ^STAY over true :: 'STAY '+TELL(H)
+expect ^start :: (function(){I=WATCH(45000);return 'start';})()
+wait 880
+expect within 50 ^STAY over true :: 'STAY '+TELL(I)
+expect ^start :: (function(){K=WATCH(45000);return 'start';})()
+wait 880
+expect within 50 ^STAY over true :: 'STAY '+TELL(K)
+expect ^start :: (function(){M=WATCH(45000);return 'start';})()
+wait 880
+expect within 50 ^STAY over true :: 'STAY '+TELL(M)
+expect ^start :: (function(){N=WATCH(45000);return 'start';})()
+wait 880
+expect within 50 ^STAY over true :: 'STAY '+TELL(N)
+shot dh-land-later
+expect ^STUCK :: (function(){var o={};[A,B,C,D,E,F,G,H,I,K,M,N].forEach(function(r){for(var k in r.stuck)o[k]=(o[k]||0)+r.stuck[k];});var a=[];for(var k in o)a.push([o[k],k]);a.sort(function(x,y){return y[0]-x[0];});return 'STUCK '+a.slice(0,8).map(function(e){return e[0]+'x '+e[1];}).join(' || ');})()
+expect ^WORKED ([5-9]\d|\d{3,}) .*gap :: 'WORKED '+(A.samples+B.samples+C.samples+D.samples+E.samples+F.samples+G.samples+H.samples+I.samples+K.samples+M.samples+N.samples)+' gap '+[A,B,C,D,E,F,G,H,I,K,M,N].map(function(r){return r.gap.toFixed(0);}).join(' ')

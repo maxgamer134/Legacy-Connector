@@ -67,7 +67,8 @@ class Names:
                     n = stable.get(i)
                     if n in have and i not in self.methods:
                         self.methods[i] = self.plain[i] = n
-        self.hand = {k: v for k, v in jn.read_pairs(MEMBERS).items() if k not in self.methods and k not in self.fields}
+        # a "!" row: 1.14.4 gave the id to something else, so the row wins over its name (SrgJoin1132)
+        self.hand = {k: v.lstrip("!") for k, v in jn.read_pairs(MEMBERS).items() if v.startswith("!") or k not in self.methods and k not in self.fields}
         for i, n in self.hand.items():
             (self.fields if i.startswith("field_") else self.methods)[i] = n
 

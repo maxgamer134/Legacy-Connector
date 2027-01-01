@@ -60,6 +60,7 @@ expect ^reloaded in [0-9]+ ms$ :: (function(){ var v=Java.type('java.lang.System
 expect ^dynamic models [1-9][0-9]* unbaked [1-9][0-9]* missing 0$ :: (function(){ try { var m=mc.getModelManager(); var miss=m.getMissingModel(); var D=Java.type('java.lang.Class').forName('blusunrize.immersiveengineering.client.DynamicModelLoader', true, Java.type('java.lang.Thread').currentThread().getContextClassLoader()); var f=D.getDeclaredField('requestedModels'); f.setAccessible(true); var req=f.get(null).values(); var u=D.getDeclaredField('unbakedModels'); u.setAccessible(true); var bad=[]; var it=req.iterator(); while (it.hasNext()) { var k=it.next(); var b=Java.type('org.kylebeep.legacyconnector.v1_20_1.migrate.ModelLocationCompat').getModel(m, k); if (b == null || b === miss) bad.push(String(k)); } log.info('twilight1165-shaders dynamic models missing: ' + bad.join(' ')); return 'dynamic models ' + req.size() + ' unbaked ' + u.get(null).size() + ' missing ' + bad.length; } catch (e) { return 'error ' + e; } })()
 inv
 wait 20
+expect ^CreativeModeInventoryScreen$ :: mc.screen == null ? 'none' : mc.screen.getClass().getSimpleName()
 shot twilight1165-shaders-inventory
 logabsent Could not compile
 logabsent Could not link

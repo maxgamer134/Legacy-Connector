@@ -1,0 +1,102 @@
+# KyleBeep/Legacy-Connector#889, RedPower 2.0pr6 (1.4.7): blocks of a frame contraption below y=0 stayed behind (a flat world, the deepslate).
+# The reporter's setup: a frame motor at 8 -1 -7, three Support Frames in a row on top of it at y=0, two more hanging below the end of the row at y=-1
+# and y=-2, a lever on the motor. Old rule: a connected contraption moves as one. Then the same wholly below 0, and at a positive z.
+# The lever is pulled as a click pulls it and the motor starts by itself (onBlockNeighborChange -> pickFrame); only its charge is put in by hand (no battery box).
+#   MOVING n m: n moving tiles (the frames and the places they go to) right after the lever, m frames that still stand.   FRAMES: where frames stand, as x,y from the motor.
+# judge: -hanging-start, -hanging-moved (all five one block to the side), -hanging-back; the same for -deep and -positive.
+failures: all
+mods: 1.4.7 RedPowerCore-2.0pr6
+mods: 1.4.7 RedPowerMechanical-2.0pr6
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /time set 6000
+cmd /weather clear
+js dPos=Java.type('net.minecraft.core.BlockPos'); dTB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge'); 'ready'
+js dS=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p.serverLevel(),p));}catch(e){o='error '+e;}});log.info('FRAME '+o);return o;}; 'ready'
+js dField=function(t,n,v){var c=t.getClass();while(c!=null){try{var f=c.getDeclaredField(n);f.setAccessible(true);if(v!==undefined)f.set(t,v);return f.get(t);}catch(e){c=c.getSuperclass();}}return 'none';}; 'ready'
+# the places, as dx,dy from the motor, where a tile of that class stands
+js dAt=function(w,x,y,z,name){var o=[];for(var b=2;b>=-2;b--)for(var a=-3;a<=5;a++){var e=w.getBlockEntity(new dPos(x+a,y+b,z));if(e==null)continue;var t=dTB.viewOf(e);if(t!=null&&String(t.getClass().getSimpleName())==name)o.push(a+','+b);}return o;}; 'ready'
+js dSee=function(x,y,z){return dS(function(w,p){var m=dAt(w,x,y,z,'TileFrameMoving');return 'FRAMES '+dAt(w,x,y,z,'TileFrame').join(' ')+(m.length?' moving '+m.join(' '):'');});}; 'ready'
+# rotation 0 moves to -x, 2 to +x; both with the motor's frame side up
+js dOn=function(x,y,z,r){return dS(function(w,p){var t=dTB.viewOf(w.getBlockEntity(new dPos(x,y,z)));if(t==null)return 'NO MOTOR';dField(t,'Rotation',Java.type('java.lang.Integer').valueOf(r));dField(t,'Charged',Java.type('java.lang.Boolean').TRUE);var q=new dPos(x,y,z-1),s=w.getBlockState(q);if(!/lever.*powered=false/.test(String(s)))return 'LEVER '+s;s.getBlock().pull(s,w,q,p);return 'MOVING '+dAt(w,x,y,z,'TileFrameMoving').length+' '+dAt(w,x,y,z,'TileFrame').length;});}; 'ready'
+js dOff=function(x,y,z){return dS(function(w,p){var q=new dPos(x,y,z-1),s=w.getBlockState(q);if(!/lever.*powered=true/.test(String(s)))return 'LEVER '+s;s.getBlock().pull(s,w,q,p);return 'OFF '+dField(dTB.viewOf(w.getBlockEntity(new dPos(x,y,z))),'Powered');});}; 'ready'
+# ---- hanging: the reporter's place: the row at y=0, two frames below it
+cmd /tp @s 9.5 5 -12.5 0 0
+wait 40
+cmd /fill 3 -4 -14 15 4 -4 minecraft:air
+cmd /fill 8 -3 -14 10 -3 -12 minecraft:stone
+cmd /tp @s 9.5 -2 -12.5 0 0
+cmd /setblock 8 -1 -7 redpowermachine:machine[meta=7]
+cmd /setblock 8 -1 -8 minecraft:lever[face=wall,facing=north]
+cmd /setblock 8 0 -7 redpowermachine:frame[meta=0]
+cmd /setblock 9 0 -7 redpowermachine:frame[meta=0]
+cmd /setblock 10 0 -7 redpowermachine:frame[meta=0]
+cmd /setblock 10 -1 -7 redpowermachine:frame[meta=0]
+cmd /setblock 10 -2 -7 redpowermachine:frame[meta=0]
+wait 40
+expect ^FRAMES 0,1 1,1 2,1 2,0 2,-1$ :: dSee(8, -1, -7)
+shot redpower147-frame-below-zero-hanging-start
+expect ^MOVING \d+ 0$ :: dOn(8, -1, -7,0)
+expect within 15 ^FRAMES -1,1 0,1 1,1 1,0 1,-1$ :: dSee(8, -1, -7)
+wait 20
+shot redpower147-frame-below-zero-hanging-moved
+expect ^OFF false$ :: dOff(8, -1, -7)
+wait 10
+expect ^MOVING \d+ 0$ :: dOn(8, -1, -7,2)
+expect within 15 ^FRAMES 0,1 1,1 2,1 2,0 2,-1$ :: dSee(8, -1, -7)
+wait 20
+shot redpower147-frame-below-zero-hanging-back
+# ---- deep: the whole contraption below 0
+cmd /tp @s 9.5 -14 -12.5 0 0
+wait 40
+cmd /fill 3 -23 -14 15 -15 -4 minecraft:air
+cmd /fill 8 -22 -14 10 -22 -12 minecraft:stone
+cmd /tp @s 9.5 -21 -12.5 0 0
+cmd /setblock 8 -20 -7 redpowermachine:machine[meta=7]
+cmd /setblock 8 -20 -8 minecraft:lever[face=wall,facing=north]
+cmd /setblock 8 -19 -7 redpowermachine:frame[meta=0]
+cmd /setblock 9 -19 -7 redpowermachine:frame[meta=0]
+cmd /setblock 10 -19 -7 redpowermachine:frame[meta=0]
+cmd /setblock 10 -20 -7 redpowermachine:frame[meta=0]
+cmd /setblock 10 -21 -7 redpowermachine:frame[meta=0]
+wait 40
+expect ^FRAMES 0,1 1,1 2,1 2,0 2,-1$ :: dSee(8, -20, -7)
+shot redpower147-frame-below-zero-deep-start
+expect ^MOVING \d+ 0$ :: dOn(8, -20, -7,0)
+expect within 15 ^FRAMES -1,1 0,1 1,1 1,0 1,-1$ :: dSee(8, -20, -7)
+wait 20
+shot redpower147-frame-below-zero-deep-moved
+expect ^OFF false$ :: dOff(8, -20, -7)
+wait 10
+expect ^MOVING \d+ 0$ :: dOn(8, -20, -7,2)
+expect within 15 ^FRAMES 0,1 1,1 2,1 2,0 2,-1$ :: dSee(8, -20, -7)
+wait 20
+shot redpower147-frame-below-zero-deep-back
+# ---- positive: the first height again at a positive z: the sign of z makes no difference
+cmd /tp @s 9.5 5 19.5 0 0
+wait 40
+cmd /fill 3 -4 17 15 4 27 minecraft:air
+cmd /fill 8 -3 17 10 -3 19 minecraft:stone
+cmd /tp @s 9.5 -2 19.5 0 0
+cmd /setblock 8 -1 24 redpowermachine:machine[meta=7]
+cmd /setblock 8 -1 23 minecraft:lever[face=wall,facing=north]
+cmd /setblock 8 0 24 redpowermachine:frame[meta=0]
+cmd /setblock 9 0 24 redpowermachine:frame[meta=0]
+cmd /setblock 10 0 24 redpowermachine:frame[meta=0]
+cmd /setblock 10 -1 24 redpowermachine:frame[meta=0]
+cmd /setblock 10 -2 24 redpowermachine:frame[meta=0]
+wait 40
+expect ^FRAMES 0,1 1,1 2,1 2,0 2,-1$ :: dSee(8, -1, 24)
+shot redpower147-frame-below-zero-positive-start
+expect ^MOVING \d+ 0$ :: dOn(8, -1, 24,0)
+expect within 15 ^FRAMES -1,1 0,1 1,1 1,0 1,-1$ :: dSee(8, -1, 24)
+wait 20
+shot redpower147-frame-below-zero-positive-moved
+expect ^OFF false$ :: dOff(8, -1, 24)
+wait 10
+expect ^MOVING \d+ 0$ :: dOn(8, -1, 24,2)
+expect within 15 ^FRAMES 0,1 1,1 2,1 2,0 2,-1$ :: dSee(8, -1, 24)
+wait 20
+shot redpower147-frame-below-zero-positive-back

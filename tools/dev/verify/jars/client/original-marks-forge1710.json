@@ -1,0 +1,5 @@
+{"suite": "original-marks-forge1710",
+ "jars": [
+  {"line": ["1.7.10", "lctestmarks1710-1.0"], "file": "lctestmarks1710-1.0.jar", "generator": "gen_marks_mod.py", "sha512": "gen_marks_mod.py"}
+ ],
+ "missing": []}

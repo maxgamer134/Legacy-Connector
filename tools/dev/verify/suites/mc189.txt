@@ -1,3 +1,4 @@
+# entities_alive varies between identical runs, 13 to 16 (thirteen runs); the baseline is the lowest.
 # Minecraft 1.8.9 (alpha, hosted as 1.12.2 through the forward layer), see docs/wiki/Legacy-1.8.9.md. Test jars: test-mods-189/, never committed.
 # Not placed, by name (the log's "1.12.2 item placement: ... failing"): the test puts each on a bare stone, and the original refuses each there too (read in its
 # classes). Another name is a defect, also when the number fits.

@@ -1,0 +1,21 @@
+# Recurrent Complex 0.9.7.1.2 (1.7.10): every building throws before its first block, at the place where those of #770 did; the land goes on without them.
+# judge: recurrent-land, recurrent-far: land without holes or walls, seen from above.
+mods: 1.7.10 IvToolkit-1.2.1
+mods: 1.7.10 RecurrentComplex-0.9.7.1.2
+world: minecraft:normal
+expect within 400 ^GENERATED 81$ :: (function(){var n=0;server.executeBlocking(function(){var l=server.overworld(),o=server.getPlayerList().getPlayers().get(0).chunkPosition();for(var x=-4;x<=4;x++)for(var z=-4;z<=4;z++)if(l.getChunkSource().getChunkNow(o.x+x,o.z+z)!=null)n++;});return 'GENERATED '+n;})()
+cmd /gamemode spectator @s
+cmd /time set 6000
+js server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0),l=server.overworld();p.connection.teleport(p.getX(),l.getHeight(Java.type('net.minecraft.world.level.levelgen.Heightmap$Types').MOTION_BLOCKING,p.getBlockX(),p.getBlockZ())+25,p.getZ(),0,40);}); 'up'
+wait 200
+shot recurrent-land
+# its buildings are rare: from here on nearly every chunk tries one
+js Java.type('ivorius.reccomplex.RCConfig').structureSpawnChanceModifier=200; 'many'
+js (function(){var a=Java.type('ivorius.reccomplex.utils.RCAccessorWorldServer').class.getDeclaredField('blockEventListArrayField');a.setAccessible(true);a.set(null,Java.type('java.awt.Point').class.getField('x'));return 'broken';})()
+js server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0);p.teleportTo(p.getX()+1500,130,p.getZ()+900);}); 'far'
+expect within 400 ^GENERATED 81$ :: (function(){var n=0;server.executeBlocking(function(){var l=server.overworld(),o=server.getPlayerList().getPlayers().get(0).chunkPosition();for(var x=-4;x<=4;x++)for(var z=-4;z<=4;z++)if(l.getChunkSource().getChunkNow(o.x+x,o.z+z)!=null)n++;});return 'GENERATED '+n;})()
+js server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0),l=server.overworld();p.connection.teleport(p.getX(),l.getHeight(Java.type('net.minecraft.world.level.levelgen.Heightmap$Types').MOTION_BLOCKING,p.getBlockX(),p.getBlockZ())+25,p.getZ(),0,40);}); 'up'
+wait 200
+shot recurrent-far
+logabsent LegacyConnector/GenerationStall
+logabsent LegacyConnector/GenerationWait

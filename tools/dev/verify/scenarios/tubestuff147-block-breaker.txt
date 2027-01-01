@@ -1,0 +1,42 @@
+# TubeStuff 52.3.2 (1.4.7, #310): its Block Breaker mines with a stand-in player that holds the breaker's tool. It asks the block whether that player gets the
+# drops (Block.canHarvestBlock), which was no for stone whatever the tool. A diamond pickaxe has to turn the stone in front of it into cobblestone.
+# Then its Retrievulator's ore name (plankWood) is the tag of the planks.
+mods: 1.4.7 immibis-core-52.3.7
+mods: 1.4.7 tubestuff-52.3.2
+mods: 1.4.7 RedPowerCore-2.0pr6
+mods: 1.4.7 RedPowerMechanical-2.0pr6
+cmd /gamerule doMobSpawning false
+cmd /fill -4 149 -4 8 149 4 minecraft:stone
+cmd /fill -4 150 -4 8 154 4 minecraft:air
+cmd /tp @s 0.5 150 -3.5 0 30
+cmd /kill @e[type=item]
+wait 20
+expect ^BREAKER TileBlockBreaker$ :: (function(){var out='not run';server.executeBlocking(function(){try{var W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(server.overworld()),L=Java.type('java.lang.Thread').currentThread().getContextClassLoader(),C=Java.type('java.lang.Class'),I=Java.type('legacyconnector.v1_7_10.net.minecraft.init.Items'),S=Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack');var b=C.forName('immibis.tubestuff.TubeStuff',true,L).getField('block').get(null);W.setBlock(0,150,0,b,6,3);var t=W.getTileEntity(0,150,0);t.getClass().getField('facing').setByte(t,C.forName('immibis.core.api.util.Dir',true,L).getField('PX').getInt(null));t.setInventorySlotContents(0,new S(I.diamond_pickaxe,1,0));out='BREAKER '+t.getClass().getSimpleName();}catch(e){out='error '+e;}});return out;})()
+cmd /setblock 1 150 0 minecraft:stone
+wait 20
+shot tubestuff-breaker
+expect within 15 ^BROKEN minecraft:air DROPS minecraft:cobblestone$ :: (function(){var out='not run';server.executeBlocking(function(){try{var l=server.overworld(),B=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),d=[];l.getEntitiesOfClass(Java.type('net.minecraft.world.entity.item.ItemEntity').class,new (Java.type('net.minecraft.world.phys.AABB'))(-6,145,-6,10,156,6)).forEach(function(e){d.push(''+R.ITEM.getKey(e.getItem().getItem()));});out='BROKEN '+R.BLOCK.getKey(l.getBlockState(new B(1,150,0)).getBlock())+' DROPS '+d.join(',');}catch(e){out='error '+e;}});return out;})()
+expect ^PLANKS minecraft:planks true$ :: (function(){var t=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.OreDictBridge').tagFor('plankWood');return 'PLANKS '+t+' '+new (Java.type('net.minecraft.world.item.ItemStack'))(Java.type('net.minecraft.world.item.Items').OAK_PLANKS).is(Java.type('net.minecraft.tags.ItemTags').PLANKS);})()
+# The breaker draws its tool from the item's index on /gui/items.png. Items newer than that sheet have a virtual tile with their own picture (they drew the
+# leather helmet). The four breakers face east (left in the picture): netherite axe, trident, raw copper, iron axe; the axe heads point east.
+expect ^TILES minecraft:item/netherite_axe minecraft:item/trident minecraft:item/raw_copper minecraft:item/iron_axe$ :: (function(){try{var S=Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack'),M=Java.type('net.minecraft.world.item.ItemStack'),I=Java.type('net.minecraft.world.item.Items'),R=Java.type('org.kylebeep.legacyconnector.v1_6_4.bridge.Redirects147'),T=Java.type('org.kylebeep.legacyconnector.v1_6_4.bridge.SpriteSheets147'),d=[];[I.NETHERITE_AXE,I.TRIDENT,I.RAW_COPPER,I.IRON_AXE].forEach(function(i){d.push(T.spriteId(T.ITEMS,R.stackIconIndex(S.mcc$wrap(new M(i))),false));});return 'TILES '+d.join(' ');}catch(e){return 'error '+e;}})()
+expect ^TOOLS 4$ :: (function(){var out='not run';server.executeBlocking(function(){try{var W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(server.overworld()),L=Java.type('java.lang.Thread').currentThread().getContextClassLoader(),C=Java.type('java.lang.Class'),S=Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack'),M=Java.type('net.minecraft.world.item.ItemStack'),I=Java.type('net.minecraft.world.item.Items');var b=C.forName('immibis.tubestuff.TubeStuff',true,L).getField('block').get(null),n=0;[I.NETHERITE_AXE,I.TRIDENT,I.RAW_COPPER,I.IRON_AXE].forEach(function(i,k){var x=4-2*k;W.setBlock(x,150,0,b,6,3);var t=W.getTileEntity(x,150,0);t.getClass().getField('facing').setByte(t,C.forName('immibis.core.api.util.Dir',true,L).getField('PX').getInt(null));t.setInventorySlotContents(0,S.mcc$wrap(new M(i)));n++;});out='TOOLS '+n;}catch(e){out='error '+e;}});return out;})()
+cmd /tp @s 1.5 150 -3.5 0 20
+wait 20
+shot tubestuff-breaker-tools
+# The tool of a mod with its own item sheet (RedPower's Sapphire Axe, /eloraam/world/worlditems1.png, tile 82, blade up right as vanilla's axes). In the first shot the
+# breaker faces east (left in the picture), in the second west (right): the axe head is on the faced side, and only the log on that side is mined.
+cmd /fill -4 150 0 6 150 0 minecraft:air
+expect ^AXES 82 /eloraam/world/worlditems1.png$ :: (function(){var out='not run';server.executeBlocking(function(){try{var W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(server.overworld()),L=Java.type('java.lang.Thread').currentThread().getContextClassLoader(),C=Java.type('java.lang.Class'),S=Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack'),D=C.forName('immibis.core.api.util.Dir',true,L);var b=C.forName('immibis.tubestuff.TubeStuff',true,L).getField('block').get(null),a=C.forName('com.eloraam.redpower.RedPowerWorld',true,L).getField('itemAxeSapphire').get(null);[['PX',4],['NX',-2]].forEach(function(f){W.setBlock(f[1],150,0,b,6,3);var t=W.getTileEntity(f[1],150,0);t.getClass().getField('facing').setByte(t,D.getField(f[0]).getInt(null));t.setInventorySlotContents(0,new S(a,1,0));});var R=Java.type('org.kylebeep.legacyconnector.v1_6_4.bridge.Redirects147');out='AXES '+R.stackIconIndex(new S(a,1,0))+' '+a.getTextureFile();}catch(e){out='error '+e;}});return out;})()
+wait 20
+expect ^CLIENT 5 4$ :: (function(){try{var V=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge'),B=Java.type('net.minecraft.core.BlockPos'),d=[];[4,-2].forEach(function(x){var t=V.viewOf(mc.level.getBlockEntity(new B(x,150,0)));d.push(t.getClass().getField('facing').getByte(t));});return 'CLIENT '+d.join(' ');}catch(e){return 'error '+e;}})()
+cmd /tp @s 4.5 150 -1.3 0 30
+wait 20
+shot tubestuff-breaker-sapphire-east
+cmd /tp @s -1.5 150 -1.3 0 30
+wait 20
+shot tubestuff-breaker-sapphire-west
+cmd /setblock -3 150 0 minecraft:oak_log
+cmd /setblock -1 150 0 minecraft:oak_log
+expect within 15 ^WEST minecraft:air EAST minecraft:oak_log$ :: (function(){var out='not run';server.executeBlocking(function(){try{var l=server.overworld(),B=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),n=function(x){return R.BLOCK.getKey(l.getBlockState(new B(x,150,0)).getBlock());};out='WEST '+n(-3)+' EAST '+n(-1);}catch(e){out='error '+e;}});return out;})()
+logabsent TileBlockBreaker.*(Exception|Error)

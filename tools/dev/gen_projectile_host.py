@@ -27,11 +27,15 @@ REPLACEMENTS = [
     ("public LegacyEntityHost(EntityType<? extends LegacyEntityHost> type,",
      "public LegacyProjectileHost(EntityType<? extends LegacyProjectileHost> type,"),
     ("SynchedEntityData.defineId(LegacyEntityHost.class,", "SynchedEntityData.defineId(LegacyProjectileHost.class,"),
+    # a shot does not stand still for ever
+    ("        if (stopped) return;\n",
+     "        if (stopped) {\n            if (++stoodTicks >= org.kylebeep.legacyconnector.core.StoppedTicks.SHOT) discard();\n            return;\n        }\n"),
+    ("    private boolean stopped;\n", "    private boolean stopped;\n    private int stoodTicks;\n"),
 ]
 
 
 # Projectile-only members (a Projectile's methods LegacyEntityHost cannot have), inserted after ANCHOR. Edit them here, not in the copy.
-ANCHOR = "    private int failedTicks;\n\n"
+ANCHOR = "    private int stoodTicks;\n\n"
 PROJECTILE_ONLY = "    /**\n     * A modern caller reports a hit (vanilla's own tick never does: {@link #tick} runs the legacy update, which finds its own hits). Another\n     * mod's wall or shield (Thaumic Aeronautics' runic shield) stops projectiles this way, so the legacy projectile's own impact runs: an\n     * arrow hurts the target, or stops at a block hit; a throwable or fireball runs onImpact. One without impact code stops at the hit point\n     * of a block hit. The caller decides what follows (a shield sends a stopped projectile back out).\n     */\n    @Override\n    protected void onHit(net.minecraft.world.phys.HitResult result) {\n        if (legacy == null || level().isClientSide() || result.getType() == net.minecraft.world.phys.HitResult.Type.MISS) {\n            super.onHit(result);\n            return;\n        }\n        var at = result.getLocation();\n        var vec = legacyconnector.v1_7_10.net.minecraft.util.Vec3.createVectorHelper(at.x, at.y, at.z);\n        legacyconnector.v1_7_10.net.minecraft.util.MovingObjectPosition hit;\n        if (result instanceof net.minecraft.world.phys.EntityHitResult e) {\n            Entity target = EntityBridge.wrap(e.getEntity());\n            if (target == null) return;\n            hit = new legacyconnector.v1_7_10.net.minecraft.util.MovingObjectPosition(target, vec);\n        } else if (result instanceof net.minecraft.world.phys.BlockHitResult b) {\n            var pos = b.getBlockPos();\n            hit = new legacyconnector.v1_7_10.net.minecraft.util.MovingObjectPosition(pos.getX(), pos.getY(), pos.getZ(), b.getDirection().get3DDataValue(), vec);\n        } else {\n            return;\n        }\n        boolean handled;\n        try {\n            handled = legacy.mcc$impact(hit);\n        } catch (RuntimeException | LinkageError ex) {\n            handled = false;\n        }\n        if (!handled && result instanceof net.minecraft.world.phys.BlockHitResult) {\n            setPos(at.x, at.y, at.z);\n            setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);\n        }\n    }\n\n"
 
 

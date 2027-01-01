@@ -1,0 +1,5 @@
+{"suite": "hearthandhome1201-blocks",
+ "jars": [
+  {"line": ["1.20.1", "hearth_and_home-forge-1.20.1-2.0.3"], "file": "hearth_and_home-forge-1.20.1-2.0.3.jar", "project": "ePCzRQkj", "version": "tLGvZFeu", "size": 1181821, "sha1": "b6cc597248257d1814ebc120d806f9304c0781d2", "sha512": "931939d195e0691621a5dcd3b31101040839314a8ab8dc7a6beb4026bed9e221f9fd7686c151d5182e03ce4d911c92147016164f38a5869db116853c1485f96c", "url": "https://cdn.modrinth.com/data/ePCzRQkj/versions/tLGvZFeu/hearth_and_home-forge-1.20.1-2.0.3.jar"}
+ ],
+ "missing": []}

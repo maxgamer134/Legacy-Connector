@@ -1,0 +1,60 @@
+# the mods of the client scenario start-large-pack on a dedicated server: what an idle server with many old mods costs (GRADLE_EXTRA=-Pjfr=..., VERIFY_SPRINT=0)
+1.7.10 1.7.10-ASJCore-1.7.0.3
+1.7.10 AbyssalCraft-1.7.10-1.9.1.3-FINAL
+1.7.10 Alfheim-67
+1.7.10 Artifice-1.7.10-1.1.5R-399
+1.7.10 BetterStorage-1.7.10-0.13.1.128-api
+1.7.10 Botania-1.13.7-GTNH-pre.jar
+1.7.10 CandyCraft-1.3
+1.7.10 ChromatiCraft 1.7.10 V33a
+1.7.10 CodeChickenCore-1.5.2
+1.7.10 CoFHCore-[1.7.10]3.1.4-329
+1.7.10 DragonAPI 1.7.10 V33b
+1.7.10 DummyCore-2.0.1710.0A
+1.7.10 ElectriCraft 1.7.10 V33a
+1.7.10 Enchiridion 2-1.7.10-2.0.2a
+1.7.10 EnderCore-1.7.10-0.2.0.40_beta
+1.7.10 EnhancedPortals_1.7.10-universal-3.0.12
+1.7.10 Forbidden Magic-1.7.10-0.575
+1.7.10 Ganys End-1.11.3
+1.7.10 Ganys Nether-1.8.3
+1.7.10 Ganys Surface-1.12.8
+1.7.10 geochests-1.7.10-v1.2.3
+1.7.10 gtnhlib-0.12.16
+1.7.10 HardcoreEnderExpansion  MC-1.7.10  v1.8.6
+1.7.10 LOTRMod v36.15
+1.7.10 MagicCookies-1.0.7.1
+1.7.10 Mantle-1.7.10-0.3.2b
+1.7.10 Mariculture-Deluxe-1.7.10-1.3.0-6
+1.7.10 Minechem-1.7.10-5.0.5.394
+1.7.10 MineFactoryReloaded-[1.7.10]2.8.2B1-201
+1.7.10 natura-1.7.10-2.2.1a2
+1.7.10 OpenModularTurrets-1.7.10-2.2.11-245
+1.7.10 qCraft-1.7.10-1.2.2
+1.7.10 RArm
+1.7.10 ReactorCraft 1.7.10 V33a
+1.7.10 RedstoneArsenal-[1.7.10]1.1.2-92
+1.7.10 rivalrebels-yo-1.7.10Z1
+1.7.10 RotaryCraft 1.7.10 V33a
+1.7.10 shadowworld-1.3.3
+1.7.10 SimplyJetpacks-MC1.7.10-1.5.3
+1.7.10 solaris-4.0
+1.7.10 Tainted-Magic-1.7.10-8.1.1
+1.7.10 TConstruct-1.14.11-GTNH-pre.jar
+1.7.10 Thaumcraft-1.7.10-4.2.3.5
+1.7.10 thaumcraftneiplugin-1.7.10-1.7a
+1.7.10 ThaumicBasesReboot-1.7.10-2.4.8
+1.7.10 ThaumicExploration-1.7.10-1.1-53
+1.7.10 ThaumicHorizons-1.8.9
+1.7.10 ThaumicTinkerer-2.5-1.7.10-164
+1.7.10 ThermalDynamics-[1.7.10]1.2.1-172
+1.7.10 ThermalExpansion-[1.7.10]4.1.5-248
+1.7.10 ThermalFoundation-[1.7.10]1.2.6-118
+1.7.10 witchery-1.7.10-0.24.1
+1.7.10 WitcheryPatch-1.7.10-1.0.0
+1.12.2 ElectroblobsWizardry-4.3.19
+1.12.2 GravityGun-1.12.2-7.1.0
+1.12.2 iChunUtil-1.12.2-7.2.2
+1.12.2 PortalGun-1.12.2-7.1.0
+1.12.2 TFSpellPack-1.1.2
+1.12.2 twilightforest-1.12.2-3.11.1021-universal

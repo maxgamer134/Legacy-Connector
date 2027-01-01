@@ -1,0 +1,6 @@
+{"suite": "enderstorage1710-shared",
+ "jars": [
+  {"line": ["1.7.10", "CodeChickenCore-1.7.10-1.0.7.48"], "file": "CodeChickenCore-1.7.10-1.0.7.48-universal.jar", "project": "AtposSQj", "version": "8GyioK6H", "size": 143985, "sha1": "42340568aa6c7d6a9333e30540d4a9803d262f5d", "sha512": "33f8cf83be12c25612c3451bf6aafb0a078add54688cdd4f9c2df72de434ef27877ed363fa126454ddcce28e77ab26e8296eb7d5b85222ddbadad3c02760a2b5", "url": "https://cdn.modrinth.com/data/AtposSQj/versions/8GyioK6H/CodeChickenCore-1.7.10-1.0.7.48-universal.jar"},
+  {"line": ["1.7.10", "EnderStorage-1.7.10-1.4.7.37"], "file": "EnderStorage-1.7.10-1.4.7.37-universal.jar", "project": "BbrHg80P", "version": "sQ7RJ8lA", "size": 145063, "sha1": "709835e80edf45ba1e7e36fca090b176d7810630", "sha512": "f87c7c53ae20eb577807a5b45c1145f44a789b04f9cd1ec18d09bb80379bf72212b272724cc2518a973800af5a478c245f257e8bf66a94bda3715462ba0f9bb3", "url": "https://cdn.modrinth.com/data/BbrHg80P/versions/sQ7RJ8lA/EnderStorage-1.7.10-1.4.7.37-universal.jar"}
+ ],
+ "missing": []}

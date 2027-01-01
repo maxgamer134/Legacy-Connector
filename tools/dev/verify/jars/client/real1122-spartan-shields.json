@@ -1,0 +1,5 @@
+{"suite": "real1122-spartan-shields",
+ "jars": [
+  {"line": ["1.12.2", "SpartanShields-1.12.2-1.5.5"], "file": "SpartanShields-1.12.2-1.5.5.jar", "project": "W5rjEyqs", "version": "PpoSqemC", "size": 430876, "sha1": "89faa64364dfaa6799392e8f71da95e7b5af1144", "sha512": "19d381281f5d6b09037f224cb9bb7021ab45859087f313c511be6c56cfcd69fcfb9a59a502b0e7f7f8b5972bc5c910e136f69420f16c3c64044e718e42a3eb96", "url": "https://cdn.modrinth.com/data/W5rjEyqs/versions/1.5.5/SpartanShields-1.12.2-1.5.5.jar"}
+ ],
+ "missing": []}

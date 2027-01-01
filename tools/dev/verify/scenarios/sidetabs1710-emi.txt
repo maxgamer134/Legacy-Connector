@@ -1,0 +1,48 @@
+# A side tab a 1.7.10 machine GUI opens to the right (CoFH's, asked for by its NEI handler, hideItemPanelSlot) pushes the item list of EMI away, as it did NEI's.
+# Then items that list other kinds for each of their creative tabs (Mariculture's materials and machines): every kind has a modern item, picture, name and ore
+# names of its own.
+mods: 1.7.10 CoFHCore-[1.7.10]3.1.4
+mods: 1.7.10 ThermalFoundation-[1.7.10]1.2.6
+mods: 1.7.10 ThermalExpansion-[1.7.10]4.1.5
+mods: 1.7.10 Mariculture
+mods: 1.7.10 Enchiridion
+mods: . emi-1.1.24+1.21.1+neoforge
+world: minecraft:flat
+cmd /difficulty peaceful
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /gamemode creative
+cmd /fill -6 148 -4 6 148 8 minecraft:stone
+cmd /fill -6 149 -4 6 158 8 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 30
+cmd /clear @s
+expect ^GIVEN .*transposer :: (function(){var r="GIVEN none";server.executeBlocking(function(){var R=Java.type("net.minecraft.core.registries.BuiltInRegistries"),IS=Java.type("net.minecraft.world.item.ItemStack"),LS=Java.type("legacyconnector.v1_7_10.net.minecraft.item.ItemStack"),p=server.getPlayerList().getPlayers().get(0),f=null;R.ITEM.keySet().forEach(function(k){if(f!=null||!/^thermalexpansion:/.test(String(k)))return;var st=new IS(R.ITEM.get(k)),l=LS.mcc$wrap(st),n=l==null?"":String(l.getUnlocalizedName()).toLowerCase();if(/transposer/.test(n)&&!/augment|item/.test(n))f=[String(k),st,n];});if(f!=null){p.getInventory().setItem(0,f[1]);r="GIVEN "+f[0]+" "+f[2];}});log.info(r);return r;})()
+slot 0
+useat 0 148 3
+wait 10
+cmd /clear @s
+wait 5
+useat 0 149 3
+wait 30
+js T=function(n){return Java.type(n);};fld=function(o,n){for(var c=(o instanceof T("java.lang.Class")?o:o.getClass());c!=null;c=c.getSuperclass()){try{var f=c.getDeclaredField(n);f.setAccessible(true);return f.get(o instanceof T("java.lang.Class")?null:o);}catch(e){}}return null;};tabs=function(){var l=mc.screen.legacy(),o=[];var it=fld(l,"tabs").iterator();while(it.hasNext()){var t=it.next();if(t.side==1&&t.isVisible())o.push(t);}return o;};box=function(t){var b=t.getBounds();return [b.x,b.y,b.w,b.h];};"defs"
+js listed=function(b){var n=0,ps=fld(T("dev.emi.emi.screen.EmiScreenManager").class,"panels").iterator();while(ps.hasNext()){var p=ps.next();if(!p.isVisible())continue;var s=p.getSpaces().iterator();while(s.hasNext()){var q=s.next();for(var r=0;r<q.th;r++)for(var i=0;i<q.getWidth(r);i++){var x=q.getX(i,r),y=q.getY(i,r);if(x+16>b[0]&&x<b[0]+b[2]&&y+16>b[1]&&y<b[1]+b[3])n++;}}}return n;};"emi"
+shot sidetabs-emi-closed
+expect ^BEFORE LIST [1-9] :: (function(){var t=tabs(),b=box(t[t.length-1]),r="BEFORE LIST "+Math.min(9,listed([b[0]+30,b[1],70,60]));log.info(r);return r;})()
+expect ^OPENED [1-9] :: (function(){try{var t=tabs(),big=null;for(var i=0;i<t.length;i++)if(/Config/.test(t[i].getClass().getName()))big=t[i];if(big==null)big=t[t.length-1];var b=box(big);BEFORE=null;big.toggleOpen();TAB=big;var r="OPENED "+t.length+" "+big.getClass().getName()+" closed="+b;log.info(r);return r;}catch(e){return "ERR "+e;}})()
+wait 30
+expect ^OVER 0 of tab \d+,\d+,([5-9]\d|\d{3}),([5-9]\d|\d{3})$ :: (function(){var b=box(TAB),r="OVER "+listed(b)+" of tab "+b;log.info(r);return r;})()
+shot sidetabs-emi-open
+js TAB.toggleOpen();"closing"
+wait 30
+expect ^LISTAGAIN true :: (function(){var b=box(TAB),r="LISTAGAIN "+(listed([b[0]+30,b[1],70,60])>0);log.info(r);return r;})()
+js mc.setScreen(null)
+cmd /gamemode survival
+js mq=function(st){try{var m=mc.getItemRenderer().getModel(st,mc.level,mc.player,0),D=T("net.minecraft.core.Direction"),R=T("net.minecraft.util.RandomSource"),s={},o=[];[null,D.UP,D.NORTH,D.WEST,D.SOUTH,D.EAST,D.DOWN].forEach(function(d){var q=m.getQuads(null,d,R.create(1));for(var i=0;i<q.size();i++){var n=(d===null?"-":(""+d).charAt(0))+"="+q.get(i).getSprite().contents().name();if(!s[n]){s[n]=1;o.push(n);}}});return (m.isCustomRenderer()?"[custom] ":"")+o.join(" ");}catch(e){return "ERR "+e;}};kinds=function(re){var R=T("net.minecraft.core.registries.BuiltInRegistries").ITEM,L=T("legacyconnector.v1_7_10.net.minecraft.item.ItemStack"),O=T("legacyconnector.v1_7_10.net.minecraftforge.oredict.OreDictionary"),S=T("net.minecraft.world.item.ItemStack"),out=[];R.keySet().forEach(function(k){if(!/^maricult/.test(""+k))return;var st=new S(R.get(k)),l=L.mcc$wrap(st);if(l==null||l.getItem()==null)return;var n=""+T("org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge").nameOf(l.getItem());if(!re.test(n))return;var ids=O.getOreIDs(l),names=[];for(var i=0;i<ids.length;i++)names.push(O.getOreName(ids[i]));out.push({id:""+k,name:n,meta:l.getItemDamage(),label:""+st.getHoverName().getString(),ores:names,pics:mq(st),st:st});});return out;};"ready"
+js (function(){var a=kinds(/./);for(var i=0;i<a.length;i++)log.info("KIND "+a[i].name+" "+a[i].meta+" "+a[i].id+" | "+a[i].label+" | "+a[i].ores.join(",")+" | "+a[i].pics);return a.length;})()
+expect ^MACHINES (8|9|1\d) names \1 pictures \1$ :: (function(){var a=kinds(/machines\.single$|machines_single$|machinesSingle$/),n={},p={},c=0,d=0;for(var i=0;i<a.length;i++){if(!n[a[i].label]){n[a[i].label]=1;c++;}if(!p[a[i].pics]){p[a[i].pics]=1;d++;}}var r="MACHINES "+a.length+" names "+c+" pictures "+d;log.info(r);return r;})()
+expect ^MATERIALS ([2-9]\d) most ore names [0-3]$ :: (function(){var a=kinds(/:materials$/),m=0;for(var i=0;i<a.length;i++)m=Math.max(m,a[i].ores.length);var r="MATERIALS "+a.length+" most ore names "+m;log.info(r);return r;})()
+js GIVE=kinds(/machines/).concat(kinds(/:materials$/)).slice(0,36);server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0);for(var i=0;i<GIVE.length;i++)p.getInventory().setItem(i,GIVE[i].st.copy());});"given "+GIVE.length
+wait 20
+inv
+wait 20
+shot mariculture-kinds-emi

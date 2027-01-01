@@ -1,0 +1,229 @@
+# Findings of shim_answers.py that are no gaps: version, Class.method, why. A line hides every finding of that method; take it out when the reason ends.
+1.7.10	WorldChunkManager.getBiomeGenAt	a cache hint
+1.7.10	NetworkRegistry.hasChannel	a channel is known to both sides
+1.7.10	ChunkProviderServer.makeString	a line of the debug screen
+1.7.10	FMLCommonHandler.exitJava	a mod must not end the game either way
+1.7.10	FMLCommonHandler.getModName	a name in the crash report and nothing else
+1.7.10	Minecraft.launchIntegratedServer	a world of that folder name is opened, or the game's own screen makes one
+1.7.10	MinecraftForgeClient.getStencilBits	always there on a modern graphics card
+1.7.10	OpenGlHelper.isFramebufferEnabled	always there on a modern graphics card
+1.7.10	RenderItem.renderItemIntoGUI	fonts and textures are the game's; the stack draws itself
+1.7.10	World.func_147473_B	humidity and difficulty do not depend on the height
+1.7.10	World.isBlockHighHumidity	humidity and difficulty do not depend on the height
+1.7.10	EntityLiving.getDropItem	item 0 is no item: null in the original too
+1.7.10	WorldInfo.getVanillaDimension	kept for the single player's saved tag, which is the player file now
+1.7.10	InventoryPlayer.getSizeInventory	main inventory and armour are 40 slots in both
+1.7.10	Item.getChestGenBase	mods override it; the default answers the given one
+1.7.10	FMLClientHandler.hasOptifine	no OptiFine on NeoForge
+1.7.10	IntCache.resetIntCache	no int arrays are pooled
+1.7.10	Profiler.endSection	nothing to measure: the game has its own profiler
+1.7.10	Profiler.endStartSection	nothing to measure: the game has its own profiler
+1.7.10	Profiler.startSection	nothing to measure: the game has its own profiler
+1.7.10	CommandBase.getItemByText	only for the error message
+1.7.10	ModAPIManager.injectAPIModContainers	the API annotations are read by the loader
+1.7.10	EntityRenderer.setupOverlayRendering	the GUI projection is set already when a mod draws its overlay
+1.7.10	World.markAndNotifyBlock	the block is updated whether or not the chunk is populated
+1.7.10	ServerConfigurationManager.transferEntityToWorld	the entity knows the world it leaves
+1.7.10	EntityRegistry.lookupModSpawn	the flag was overwritten before it was read
+1.7.10	RenderItem.renderItemOverlayIntoGUI	the font manager is the game's; only the font is needed
+1.7.10	LanguageManager.isCurrentLanguageBidirectional	the game's font handles both scripts and directions
+1.7.10	LanguageManager.isCurrentLocaleUnicode	the game's font handles both scripts and directions
+1.7.10	TextureAtlasSprite.generateMipmaps	the game's sprite loader uploads the texture and its mipmaps
+1.7.10	TextureAtlasSprite.loadSprite	the game's sprite loader uploads the texture and its mipmaps
+1.7.10	RenderItem.renderEffect	the glint texture is the render type's
+1.7.10	EntityLivingBase.handleHealthUpdate	the host entity passes entity events on
+1.7.10	GuiContainer.mouseClickMove	the host screen does it: closing with the player dead, dragging over slots, the menu closing
+1.7.10	GuiContainer.onGuiClosed	the host screen does it: closing with the player dead, dragging over slots, the menu closing
+1.7.10	GuiContainer.updateScreen	the host screen does it: closing with the player dead, dragging over slots, the menu closing
+1.7.10	AccessTransformer.transform	the loader renames the jars, so a name is already the shim's
+1.7.10	FMLDeobfuscatingRemapper.mapFieldName	the loader renames the jars, so a name is already the shim's
+1.7.10	FMLDeobfuscatingRemapper.mapMethodName	the loader renames the jars, so a name is already the shim's
+1.7.10	ObfuscationReflectionHelper.remapFieldNames	the loader renames the jars, so a name is already the shim's
+1.7.10	Chunk.onChunkUnload	the modern chunk map loads, saves and unloads chunks
+1.7.10	Chunk.removeEntity	the modern chunk map loads, saves and unloads chunks
+1.7.10	ChunkProviderServer.unloadChunksIfNotNearSpawn	the modern chunk map loads, saves and unloads chunks
+1.7.10	PlayerManager.removePlayer	the modern chunk map loads, saves and unloads chunks
+1.7.10	CombatTracker.func_94547_a	the modern combat tracker does not keep the health
+1.7.10	World.tick	the modern level ticks its entities, weather and chunks itself
+1.7.10	World.updateEntities	the modern level ticks its entities, weather and chunks itself
+1.7.10	World.updateWeatherBody	the modern level ticks its entities, weather and chunks itself
+1.7.10	Chunk.generateSkylightMap	the modern light engine lights chunks and blocks by itself
+1.7.10	Chunk.resetRelightChecks	the modern light engine lights chunks and blocks by itself
+1.7.10	ExtendedBlockStorage.setExtBlocklightValue	the modern light engine lights chunks and blocks by itself
+1.7.10	World.calculateInitialSkylight	the modern light engine lights chunks and blocks by itself
+1.7.10	World.getBlockLightValue_do	the modern light engine lights chunks and blocks by itself
+1.7.10	World.updateLightByType	the modern light engine lights chunks and blocks by itself
+1.7.10	Render.doRenderShadowAndFire	the modern particle, sky, shadow and fire passes draw it
+1.7.10	RenderGlobal.renderSky	the modern particle, sky, shadow and fire passes draw it
+1.7.10	WorldRenderer.updateRenderer	the modern renderer decides by its own camera
+1.7.10	World.checkSessionLock	the modern save has its own lock, spawn point and version
+1.7.10	RenderBiped.renderEquippedItems	the partial tick is only handed on
+1.7.10	ItemPotion.getSubItems	the potions are the same on every tab
+1.7.10	RecipeSorter.register	the recipe manager has no order between recipe classes
+1.7.10	FMLClientHandler.setupServerList	the server list screen needs no preparation
+1.7.10	ByteBufUtils.writeVarInt	the size limit is for a reader
+1.7.10	MetadataCollection.from	the text only names the section in an error message
+1.7.10	EntityPlayer.setItemInUse	the use time is asked from the item again by the host
+1.7.10	Block.recolourBlock	wool does it in BlockColored
+1.12.2	ForgeVersion.getResult	Forge's update check is off
+1.12.2	FMLCommonHandler.getModName	a name in the crash report and nothing else
+1.12.2	AdvancementList.loadAdvancements	advancements are data the game loads
+1.12.2	AdvancementManager.reload	advancements are data the game loads
+1.12.2	FMLLaunchHandler.isDeobfuscatedEnvironment	always a player's game, never a workspace
+1.12.2	OpenGlHelper.useVbo	always there on a modern graphics card
+1.12.2	TileEntityBanner.setItemValues	both colours are in the stack
+1.12.2	PlayerList.sendMessage	chat has no system flag of its own any more
+1.12.2	TileEntitySkullRenderer.renderSkull	cracks are drawn over the model by the game
+1.12.2	World.handleMaterialAcceleration	decided: the box alone counts
+1.12.2	FMLClientHandler.refreshResources	everything is reloaded
+1.12.2	RenderManager.renderEntity	hitboxes are drawn by the game's debug renderer
+1.12.2	OreDictionary.rebakeMap	ids are looked up from the live lists
+1.12.2	WorldClient.sendQuittingDisconnectingPacket	loadWorld(null) leaves the server
+1.12.2	Bootstrap.isRegistered	mods load after the bootstrap
+1.12.2	Block.isStickyBlock	mods override it; the stack only carries what they put there
+1.12.2	Item.getCreatorModId	mods override it; the stack only carries what they put there
+1.12.2	Item.getHorseArmorType	mods override it; the stack only carries what they put there
+1.12.2	ObfuscationReflectionHelper.findMethod	name and parameters find one method
+1.12.2	FMLClientHandler.hasOptifine	no OptiFine on NeoForge
+1.12.2	Minecraft.updateDisplay	no loading screen bar
+1.12.2	ProgressManager.pop	no loading screen bar
+1.12.2	ProgressManager.push	no loading screen bar
+1.12.2	SplashProgress.pause	no loading screen bar
+1.12.2	Minecraft.isSnooperEnabled	no snooper any more
+1.12.2	MinecraftServer.isSnooperEnabled	no snooper any more
+1.12.2	NetworkManager.processReceivedPackets	packets are handled by the modern connection
+1.12.2	MetadataSerializer.registerMetadataSectionType	sections are found by their name
+1.12.2	EntityLivingBase.knockBack	the attacker reaches the event through the entity's last attacker
+1.12.2	OpenGlHelper.renderDirections	the axes of the debug screen are the game's
+1.12.2	CraftingHelper.findFiles	the class loader sees every jar
+1.12.2	Minecraft.populateSearchTreeManager	the creative screen has its own search tree
+1.12.2	VertexBuffer.bindBuffer	the data stays on the heap and is drawn from there
+1.12.2	VertexBuffer.unbindBuffer	the data stays on the heap and is drawn from there
+1.12.2	RenderItem.onResourceManagerReload	the game reloads its renderers and textures
+1.12.2	TextureManager.onResourceManagerReload	the game reloads its renderers and textures
+1.12.2	Block.breakBlock	the game removes the block entity with the block
+1.12.2	WorldEntitySpawner.performWorldGenSpawning	the game spawns by chunk
+1.12.2	LanguageManager.onResourceManagerReload	the game's font handles both scripts and directions
+1.12.2	GuiConnecting.updateScreen	the game's own screen is shown instead
+1.12.2	GuiOptions.actionPerformed	the game's own screen is shown instead
+1.12.2	GuiOptions.initGui	the game's own screen is shown instead
+1.12.2	SimpleTexture.loadTexture	the game's sprite loader uploads the texture and its mipmaps
+1.12.2	TextureMap.loadTextureAtlas	the game's sprite loader uploads the texture and its mipmaps
+1.12.2	TextureUtil.readImageData	the game's sprite loader uploads the texture and its mipmaps
+1.12.2	ItemDye.applyBonemeal	the hand only matters for the modern event, which takes the main one
+1.12.2	Entity.onRemovedFromWorld	the host entity keeps and syncs this data
+1.12.2	EntityArrow.entityInit	the host entity keeps and syncs this data
+1.12.2	EntityFallingBlock.entityInit	the host entity keeps and syncs this data
+1.12.2	EntityFireworkRocket.entityInit	the host entity keeps and syncs this data
+1.12.2	EntityLiving.entityInit	the host entity keeps and syncs this data
+1.12.2	EntityLivingBase.entityInit	the host entity keeps and syncs this data
+1.12.2	EntityLivingBase.notifyDataManagerChange	the host entity keeps and syncs this data
+1.12.2	GuiContainer.mouseClickMove	the host screen does it: closing with the player dead, dragging over slots, the menu closing
+1.12.2	GuiContainer.onGuiClosed	the host screen does it: closing with the player dead, dragging over slots, the menu closing
+1.12.2	Chunk.getTileEntity	the level answers without making a tile entity later
+1.12.2	ChunkCache.getTileEntity	the level answers without making a tile entity later
+1.12.2	AccessTransformer.transform	the loader renames the jars, so a name is already the shim's
+1.12.2	DeobfuscationTransformer.transform	the loader renames the jars, so a name is already the shim's
+1.12.2	FMLDeobfuscatingRemapper.mapFieldName	the loader renames the jars, so a name is already the shim's
+1.12.2	FMLDeobfuscatingRemapper.mapMethodName	the loader renames the jars, so a name is already the shim's
+1.12.2	ObfuscationReflectionHelper.remapFieldNames	the loader renames the jars, so a name is already the shim's
+1.12.2	Container.onContainerClosed	the menu drops or returns the carried stack when it is removed
+1.12.2	EntityPlayerMP.sendAllContents	the menu holds the same items
+1.12.2	ClientBrandRetriever.getClientModName	the modern brand is the game's to tell
+1.12.2	Minecraft.getVersion	the modern brand is the game's to tell
+1.12.2	Chunk.needsSaving	the modern chunk map loads, saves and unloads chunks
+1.12.2	Chunk.removeEntity	the modern chunk map loads, saves and unloads chunks
+1.12.2	Chunk.setLastSaveTime	the modern chunk map loads, saves and unloads chunks
+1.12.2	ChunkProviderServer.queueUnload	the modern chunk map loads, saves and unloads chunks
+1.12.2	ChunkProviderServer.queueUnloadAll	the modern chunk map loads, saves and unloads chunks
+1.12.2	WorldServer.flush	the modern chunk map loads, saves and unloads chunks
+1.12.2	WorldServer.saveAllChunks	the modern chunk map loads, saves and unloads chunks
+1.12.2	CombatTracker.trackDamage	the modern combat tracker does not keep the health
+1.12.2	BlockMushroom.generateBigMushroom	the modern feature brings its own random
+1.12.2	BlockSapling.generateTree	the modern feature brings its own random
+1.12.2	ItemRenderer.updateEquippedItem	the modern hand renderer follows the held stack
+1.12.2	Chunk.onTick	the modern level ticks its entities, weather and chunks itself
+1.12.2	ChunkProviderServer.tick	the modern level ticks its entities, weather and chunks itself
+1.12.2	World.calculateInitialWeatherBody	the modern level ticks its entities, weather and chunks itself
+1.12.2	World.immediateBlockTick	the modern level ticks its entities, weather and chunks itself
+1.12.2	World.tick	the modern level ticks its entities, weather and chunks itself
+1.12.2	World.updateEntities	the modern level ticks its entities, weather and chunks itself
+1.12.2	World.updateWeatherBody	the modern level ticks its entities, weather and chunks itself
+1.12.2	WorldProvider.updateWeather	the modern level ticks its entities, weather and chunks itself
+1.12.2	Chunk.generateSkylightMap	the modern light engine lights chunks and blocks by itself
+1.12.2	Chunk.resetRelightChecks	the modern light engine lights chunks and blocks by itself
+1.12.2	Chunk.setLightPopulated	the modern light engine lights chunks and blocks by itself
+1.12.2	World.calculateInitialSkylight	the modern light engine lights chunks and blocks by itself
+1.12.2	World.checkLightFor	the modern light engine lights chunks and blocks by itself
+1.12.2	GuiRecipeBook.func_194303_a	the modern recipe book lays itself out
+1.12.2	GuiRecipeBook.initVisuals	the modern recipe book lays itself out
+1.12.2	GuiRecipeBook.removed	the modern recipe book lays itself out
+1.12.2	GuiRecipeBook.updateScreenPosition	the modern recipe book lays itself out
+1.12.2	RegistryBuilder.add	the modern registries number their entries
+1.12.2	RegistryBuilder.setIDRange	the modern registries number their entries
+1.12.2	RegistryBuilder.setMaxID	the modern registries number their entries
+1.12.2	World.checkSessionLock	the modern save has its own lock, spawn point and version
+1.12.2	World.initialize	the modern save has its own lock, spawn point and version
+1.12.2	World.setInitialSpawnLocation	the modern save has its own lock, spawn point and version
+1.12.2	WorldInfo.getVersionId	the modern save has its own lock, spawn point and version
+1.12.2	WorldInfo.getVersionName	the modern save has its own lock, spawn point and version
+1.12.2	WorldInfo.isVersionSnapshot	the modern save has its own lock, spawn point and version
+1.12.2	Block.getMetaFromState	the original only throws for a block that forgot it
+1.12.2	Container.transferStackInSlot	the original returns an empty stack or the slot's; mods override it
+1.12.2	World.sendPacketToServer	the original throws: only a client world sends
+1.12.2	ItemStack.attemptDamageItem	the player only matters for the durability advancement
+1.12.2	RecipeSorter.register	the recipe manager has no order between recipe classes
+1.12.2	FMLClientHandler.setupServerList	the server list screen needs no preparation
+1.12.2	WorldInfo.getPlayerNBTTagCompound	the single player's data is in the player file
+1.12.2	BlockSkull.checkWitherSpawn	the skull is found at the position
+1.12.2	World.calculateSkylightSubtracted	the sky darkness of this tick
+1.12.2	Block.getBedDirection	the state in the world is the one asked about
+1.12.2	Block.getPlayerRelativeBlockHardness	the state in the world is the one asked about
+1.12.2	MetadataCollection.from	the text only names the section in an error message
+1.12.2	TileEntityItemStackRenderer.renderByItem	the tile entities drawn for items stand still
+1.12.2	TileEntityRendererDispatcher.drawBatch	the tile entities drawn for items stand still
+1.12.2	ActiveRenderInfo.updateRenderInfo	there is one player, level, server or mode to ask here
+1.12.2	BlockColors.getColor	there is one player, level, server or mode to ask here
+1.12.2	CommandBase.getPlayer	there is one player, level, server or mode to ask here
+1.12.2	Container.slotClick	there is one player, level, server or mode to ask here
+1.12.2	Entity.canTrample	there is one player, level, server or mode to ask here
+1.12.2	Entity.getExplosionResistance	there is one player, level, server or mode to ask here
+1.12.2	FunctionObject.create	there is one player, level, server or mode to ask here
+1.12.2	GuiButton.playPressSound	there is one player, level, server or mode to ask here
+1.12.2	GuiButtonImage.drawButton	there is one player, level, server or mode to ask here
+1.12.2	GuiSlot.drawContainerBackground	there is one player, level, server or mode to ask here
+1.12.2	InventoryPlayer.placeItemBackInInventory	there is one player, level, server or mode to ask here
+1.12.2	ItemRenderer.renderItemInFirstPerson	there is one player, level, server or mode to ask here
+1.12.2	Minecraft.resize	there is one player, level, server or mode to ask here
+1.12.2	PlayerControllerMP.processRightClickBlock	there is one player, level, server or mode to ask here
+1.12.2	PlayerInteractionManager.processRightClickBlock	there is one player, level, server or mode to ask here
+1.12.2	RenderItem.getItemModelWithOverrides	there is one player, level, server or mode to ask here
+1.12.2	RenderItem.renderItemAndEffectIntoGUI	there is one player, level, server or mode to ask here
+1.12.2	ScreenShotHelper.createScreenshot	there is one player, level, server or mode to ask here
+1.12.2	TemplateManager.get	there is one player, level, server or mode to ask here
+1.7.10	EntityTracker.updateTrackedEntities	the game tracks its entities itself
+1.7.10	EntityTrackerEntry.tryStartWachingThis	the game tracks its entities itself
+1.7.10	PlayerControllerMP.attackEntity	there is one player, level, server or mode to ask here
+1.7.10	PlayerControllerMP.sendUseItem	there is one player, level, server or mode to ask here
+1.7.10	PlayerControllerMP.windowClick	there is one player, level, server or mode to ask here
+1.7.10	SoundHandler.onResourceManagerReload	there is one player, level, server or mode to ask here
+1.7.10	TextureMap.loadTexture	there is one player, level, server or mode to ask here
+1.7.10	Minecraft.isDemo	no demo here
+1.7.10	ExtendedBlockStorage.removeInvalidBlocks	a section of today counts its blocks itself
+1.7.10	ProgressManager.push	the bar's times were only written to the log
+1.12.2	PlayerControllerMP.attackEntity	there is one player, level, server or mode to ask here
+1.12.2	PlayerControllerMP.interactWithEntity	there is one player, level, server or mode to ask here
+1.12.2	PlayerControllerMP.windowClick	there is one player, level, server or mode to ask here
+1.12.2	Container.clearContainer	there is one player, level, server or mode to ask here
+1.12.2	PreYggdrasilConverter.convertMobOwnerIfNeeded	there is one player, level, server or mode to ask here
+1.12.2	RenderGlobal.setupTerrain	the game draws and updates its own land; a mod's call for a second view has nothing to do
+1.12.2	RenderGlobal.updateChunks	the game draws and updates its own land; a mod's call for a second view has nothing to do
+1.12.2	RenderGlobal.updateTileEntities	the game draws and updates its own land; a mod's call for a second view has nothing to do
+1.12.2	ViewFrustum.deleteGlResources	the game draws and updates its own land; a mod's call for a second view has nothing to do
+1.12.2	ViewFrustum.updateChunkPositions	the game draws and updates its own land; a mod's call for a second view has nothing to do
+1.12.2	ViewFrustum.markBlocksForUpdate	the game draws and updates its own land; a mod's call for a second view has nothing to do
+1.12.2	RenderGlobal.notifyBlockUpdate	the game draws and updates its own land; a mod's call for a second view has nothing to do
+1.12.2	FunctionManager.reload	functions are data of the game and are read again with /reload
+1.12.2	Bootstrap.register	the game has registered its content before any mod is loaded
+1.12.2	Chunk.checkLight	the game's light engine works the light out
+1.12.2	AnvilChunkLoader.getPendingSaveCount	the chunks are saved by the game, none waits in this loader

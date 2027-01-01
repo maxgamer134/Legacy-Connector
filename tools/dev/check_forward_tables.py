@@ -22,6 +22,14 @@ Reports two kinds of problems:
   unproven also a name-only 'virtual' or 'special' row of call-redirects.tsv (no "=owner") without its line in tools/dev/forward-rule-owners.tsv: such a row
            holds for every class of the game with a method of that name and descriptor. Name the class ("=net/minecraft/item/ItemStack", one row per
            class javac may write as the owner), or run tools/dev/forward_rule_owners.py, which lists the classes. Never baselined.
+  receiver a 'virtual' or 'special' row of call-redirects.tsv whose helper does not take the receiver as Object: every call of it is a NoSuchMethodError.
+  hook     the helper after a constructor (";Class.method@1+2" of an "=args" row) without the signature the loader calls: void, the made object as Object, then
+           each old argument as Object when it is a reference and as it is when it is a primitive. Any other signature is a NoSuchMethodError.
+  halfway  an "=", "=args" or "=args:name" row of a method whose answer is itself the key of a row, in this or a later stage, that changes it. The loader
+           rewrites a method call once (only constructors and bridges go on from row to row), so the call stays in the form of that version: name the
+           final form or the final helper.
+Also listed, never a failure: rows that rename a method a mod can override without a bridge that carries the override over, when they are not in the
+reviewed list of tools/compat/renamed_overrides.py (see there).
 Existing problems are frozen in tools/dev/forward-tables-baseline.txt: the check fails only on a problem that is not listed there, and
 reports listed problems that are gone (run with --update to drop them from the baseline; the list is meant to shrink, not grow).
 """
@@ -36,7 +44,7 @@ SRC = ROOT / "src/main/java"
 BASELINE = ROOT / "tools/dev/forward-tables-baseline.txt"
 STAGE_PACKAGES = {"1.13.2": "v1_13_2", "1.14.4": "v1_14_4", "1.15.2": "v1_15_2", "1.16.5": "v1_16_5", "1.17.1": "v1_17_1", "1.18.2": "v1_18_2", "1.19.2": "v1_19_2", "1.20.1": "v1_20_1"}
 # stages whose helpers are not in <package>/migrate/ (ForwardStage.helperPackage)
-OWN_PACKAGES = {"fabric-1.18.2": "org/kylebeep/legacyconnector/fabric/v1_18_2/", "fabric-1.19.2": "org/kylebeep/legacyconnector/fabric/v1_19_2/", "fabric-1.20.1": "org/kylebeep/legacyconnector/fabric/v1_20_1/"}
+OWN_PACKAGES = {"fabric-1.16.5": "org/kylebeep/legacyconnector/fabric/v1_16_5/", "fabric-1.18.2": "org/kylebeep/legacyconnector/fabric/v1_18_2/", "fabric-1.19.2": "org/kylebeep/legacyconnector/fabric/v1_19_2/", "fabric-1.20.1": "org/kylebeep/legacyconnector/fabric/v1_20_1/"}
 D_PACKAGE = "org/kylebeep/legacyconnector/v1_20_1/migrate/"
 HIERARCHY = "loader/src/main/java/org/kylebeep/legacyconnector/loader/transform/Mc1201Hierarchy.java"
 FORGE_API = "legacyconnector/v1_20_1/"
@@ -117,6 +125,49 @@ def stand_in_rows(report):
                 if tested or cls in known or cls not in in_code and expected not in ("java/lang/Object", "java/lang/Enum"):
                     report(f"standin\t{cls}", f"{d}/{name}:{line}, add to {d if d in STAGE_PACKAGES else '1.20.1'}/stand-in-supers.tsv: "
                                               f"{cls}<tab>{expected or 'its super class (no public declaration found)'}")
+
+
+PRIMITIVES = {"I": "int", "F": "float", "D": "double", "Z": "boolean", "J": "long", "B": "byte", "S": "short", "C": "char"}
+
+
+def hook_wrong(f):
+    """The hook of a constructor row whose helper has not the signature the loader calls, or None."""
+    if len(f) < 5 or f[1] != "<init>" or not f[3].startswith("=args") or ";" not in f[4]:
+        return None
+    helper, _, args = f[4].split(";", 1)[1].partition("@")
+    cls, method = helper.rsplit(".", 1)
+    text = source(cls if "/" in cls else D_PACKAGE + cls)
+    if text is None or not re.search(r"\b" + re.escape(method) + r"\s*\(", text):
+        return None   # reported as missing
+    old = re.findall(r"\[*(?:L[^;]+;|[BCDFIJSZ])", f[2][1:f[2].index(")")])
+    wanted = ["Object"] + [PRIMITIVES.get(old[int(a)], "Object") for a in re.findall(r"\d+", args)]
+    for params in re.findall(r"static\s+(?:<[^>]+>\s+)?void\s+" + re.escape(method) + r"\s*\(([^)]*)\)", text):
+        if [re.sub(r"<.*?>", "", p).split()[-2].split(".")[-1] for p in params.split(",") if p.strip()] == wanted:
+            return None
+    return f"{helper}({', '.join(wanted)})"
+
+
+def in_place(f):
+    """(name, descriptor) a call has after an in-place row, or None for a row that calls a helper."""
+    if len(f) < 6 or not (f[3] in ("=", "=args") or f[3].startswith("=args:")):
+        return None
+    name = f[3][len("=args:"):] if f[3].startswith("=args:") else f[1] if f[3] == "=args" else f[4]
+    return name, f[2].split("@")[0] if f[5] == "-" else f[5]
+
+
+def halfway(tables):
+    """(version, line, row, later version, later row) of the method rows that end in a form another row changes; tables: [(version, [(line, row)])], oldest first."""
+    found = []
+    for i, (version, table) in enumerate(tables):
+        for line, f in table:
+            to = in_place(f)
+            if to is None or f[1] == "<init>" or to == (f[1], f[2].split("@")[0]):
+                continue
+            for later, others in tables[i:]:
+                for _, x in others:
+                    if len(x) > 4 and x[0] == f[0] and (x[1], x[2]) == to and in_place(x) != to:
+                        found.append((version, line, f, later, x))
+    return found
 
 
 def scan():
@@ -248,8 +299,21 @@ def scan():
                 if helper.startswith(prefix):
                     cls, helper = owner, helper[len(prefix):]
             check_helper(f"{version}/forge-call-rewrites.tsv", line, FORGE_API + cls, helper)
+    tables = [(v, rows(FWD / v / "mc-calls.tsv")) for v in STAGE_PACKAGES]
+    for version, table in tables:
+        for line, f in table:
+            wrong = hook_wrong(f)
+            if wrong:
+                report(f"hook\t{version}/mc-calls.tsv\t{wrong}", f"{version}/mc-calls.tsv:{line}")
+    for version, line, f, later, x in halfway(tables):
+        report(f"halfway\t{version}/mc-calls.tsv\t{f[0]}.{f[1]}{f[2]}", f"{version}/mc-calls.tsv:{line}; {later} changes {x[1]}{x[2]} again")
     proof = read_proof()
     for table in sorted(FWD.glob("*/call-redirects.tsv")):
+        for line, f in rows(table):   # ForwardRedirects hands the receiver on as Object, whatever class the row names
+            text = source(f[4]) if len(f) >= 6 and f[0] in ("virtual", "special") else None
+            if text is not None and re.search(r"static [^;={]*\b" + re.escape(f[5]) + r"\s*\(", text) \
+                    and not re.search(r"static [^;={]*\b" + re.escape(f[5]) + r"\s*\(\s*(?:java\.lang\.)?Object\b", text):
+                report(f"receiver\t{table.parent.name}/call-redirects.tsv\t{f[4]}.{f[5]}", f"{table.parent.name}/call-redirects.tsv:{line}; its first parameter must be Object")
         lines = rows(table)
         for (name, desc), why in unproven([f for _, f in lines], proof).items():
             where = next(f"{table.parent.name}/call-redirects.tsv:{line}" for line, f in lines if f[2] == name and f[0] != "static")
@@ -267,7 +331,22 @@ def scan():
     return problems
 
 
+def renamed_without_bridge():
+    """Prints the renames of the tables that lose a mod's override and are not reviewed yet (a listing, not a problem of this check)."""
+    sys.path.insert(0, str(ROOT / "tools/compat"))
+    import renamed_overrides as ro
+    game = ro.Game.load()
+    if not game.methods:
+        return
+    seen = ro.known()
+    for c in ro.candidates(*ro.tables(), game):
+        if ro.key(c) not in seen:
+            print(f"note: {c[4]}: {c[0]}.{c[1]}{c[2]} is renamed to {c[3]} without an mc-bridges.tsv row, so a mod's override is never called "
+                  "(add the bridge, or tools/compat/renamed_overrides.py --update when the game does not call it)")
+
+
 def main(argv):
+    renamed_without_bridge()
     problems = scan()
     if "--list" in argv:
         for pid, where in sorted(problems.items()):

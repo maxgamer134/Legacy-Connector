@@ -1,0 +1,65 @@
+# KyleBeep/Legacy-Connector#816: with a 1.12.2 mod that listens for InitGuiEvent, world creation showed its own buttons a second time, over the first and in the
+# way of clicks: when the empty world list opened it (the list ends its init last), and after More > Game Rules > Cancel (no new init).
+# judge: every button once, with one text: -empty Hardcore and Hard; -back and -rules Creative; -mod one more button "Mod" at the left edge.
+mods: 1.12.2 carryon-1.12.2-1.12.7.23
+title
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/create-world1122-buttons.js").normalize().toAbsolutePath())); "loaded"
+expect ^listens true$ :: "listens "+Java.type("legacyconnector.v1_12_2.net.minecraftforge.common.MinecraftForge").EVENT_BUS.mcc$hasListeners(Java.type("legacyconnector.v1_12_2.net.minecraftforge.client.event.GuiScreenEvent$InitGuiEvent$Pre").class)
+js CW.aside()
+js CW.list()
+wait 40
+expect ^CreateWorldScreen renderables 8 added 0 mode SURVIVAL$ :: CW.state()
+js CW.click("selectWorld.gameMode")
+wait 5
+expect ^CreateWorldScreen renderables 8 added 0 mode HARDCORE$ :: CW.state()
+mouse 2 2
+shot create-world1122-buttons-empty
+js CW.click("createWorld.tab.world.title")
+wait 5
+expect ^CreateWorldScreen renderables \d+ added 0 mode HARDCORE$ :: CW.state()
+shot create-world1122-buttons-worldtab
+js CW.click("createWorld.tab.game.title")
+wait 5
+js CW.click("selectWorld.gameMode")
+wait 5
+expect ^CreateWorldScreen renderables 8 added 0 mode CREATIVE$ :: CW.state()
+mouse 2 2
+shot create-world1122-buttons-back
+js CW.click("createWorld.tab.more.title")
+wait 5
+js CW.click("selectWorld.gameRules")
+wait 10
+expect ^EditGameRulesScreen .* added 0$ :: CW.state()
+js CW.click("gui.cancel")
+wait 10
+js CW.click("createWorld.tab.game.title")
+wait 5
+expect ^CreateWorldScreen renderables 8 added 0 mode CREATIVE$ :: CW.state()
+js CW.click("selectWorld.gameMode")
+wait 5
+expect ^CreateWorldScreen renderables 8 added 0 mode SURVIVAL$ :: CW.state()
+js CW.click("selectWorld.gameMode")
+js CW.click("selectWorld.gameMode")
+wait 5
+mouse 2 2
+shot create-world1122-buttons-rules
+# a mod's own button comes and goes
+js CW.modAdds()
+wait 5
+expect ^CreateWorldScreen renderables 9 added 1 mode CREATIVE$ :: CW.state()
+shot create-world1122-buttons-mod
+js CW.modRemoves()
+wait 5
+expect ^CreateWorldScreen renderables 8 added 0 mode CREATIVE$ :: CW.state()
+# the same from a list with a world in it
+js CW.back()
+js CW.list()
+wait 40
+expect ^SelectWorldScreen .* added 0$ :: CW.state()
+js CW.click("selectWorld.create")
+wait 40
+expect ^CreateWorldScreen renderables 8 added 0 mode SURVIVAL$ :: CW.state()
+js CW.click("selectWorld.gameMode")
+wait 5
+expect ^CreateWorldScreen renderables 8 added 0 mode HARDCORE$ :: CW.state()
+logabsent NoSuchMethodError|AbstractMethodError

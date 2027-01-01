@@ -1,0 +1,78 @@
+# Legacy events: who posted them and what the layer does (tools/dev/event_audit.py). Events without a row were not checked.
+# how: bytecode = original method read; sites = original posting methods listed, not read; code = layer read, original not re-read.
+version	event	jars	how	original	ours	verdict
+1.12.2	PlayerInteractEvent$LeftClickBlock	105	sites	client and server, once when the click starts (PlayerControllerMP.clickBlock, PlayerInteractionManager.onBlockClicked)	NeoForge LeftClickBlock, START only	fixed: also came for abort, block done and every tick held
+1.7.10	PlayerInteractEvent	149	sites	once per click: left on the server (ItemInWorldManager.onBlockClicked), right in Minecraft.rightClickMouse and on the server	NeoForge RightClickBlock/Item/Empty, LeftClickBlock	fixed: left came for every NeoForge action, right once per hand
+1.12.2	BlockEvent$BreakEvent	155	bytecode	server, before the block goes, carries the experience (ForgeHooks.onBlockBreakEvent)	NeoForge BreakEvent	fixed: experience was 0 and a change ignored. ForgeHooks.onBlockBreakEvent answers the experience of every block, and harvestBlock and World.destroyBlock drop none, as in 1.12.2 (not run in a game)
+1.7.10	BlockEvent$BreakEvent	78	sites	as 1.12.2	NeoForge BreakEvent	fixed as 1.12.2. A mod calling onBlockBreakEvent gets the experience of every block (not run in a game)
+1.7.10	EnderTeleportEvent	34	bytecode	server: enderman, and EntityEnderPearl.onImpact with damage 5	EnderEntity, EnderPearl	fixed: the game's pearls were missing
+1.12.2	EnderTeleportEvent	66	bytecode	enderman, shulker, ender pearl; ItemChorusFruit posts nothing	EnderEntity, EnderPearl	fixed: chorus fruit posted it
+1.12.2	BlockEvent$PlaceEvent	71	bytecode	server, after the item placed, with the hand (ForgeHooks.onPlaceItemIntoWorld)	NeoForge EntityPlaceEvent	fixed: the hand is that of the click that placed
+1.12.2	BlockEvent$HarvestDropsEvent	128	code	every dropBlockAsItemWithChance, explosions included	BlockDropsEvent	fixed: explosion drops did not come (ExplosionHarvestMixin, drop chance 1)
+1.7.10	BlockEvent$HarvestDropsEvent	54	code	as 1.12.2	BlockDropsEvent	fixed: explosion drops did not come. Open: rebuilt drops spawn at the block centre
+1.12.2	ChunkEvent$Load	66	code	once per chunk load	early post for generating chunks, else NeoForge; not both	ok
+1.12.2	EntityItemPickupEvent	107	code	before the stack is taken	Pickups1122; hosted items post their own	ok, not twice
+1.7.10	LivingEvent$LivingUpdateEvent	95	code	first thing in onUpdate, cancel skips the update	EntityTickEvent.Pre, players by mixin	ok
+1.13.2	PlayerInteractEvent$LeftClickBlock	?	source patches	where a click starts, both sides	NeoForge's event	fixed: handlers return for any action but START
+1.14.4-1.20.1	PlayerInteractEvent$LeftClickBlock	?	source patches	start, abort, stop on the server; every held tick on the client	NeoForge's event	ok
+1.7.10	PlayerInteractEvent (drawer)	?	game	a block's own onBlockClicked may post it again (Storage Drawers: two per left click)	the same two	ok (clicks1710-counting)
+1.7.10	LivingAttackEvent	81	bytecode	first in attackEntityFrom, both sides, before the invulnerability checks	LivingIncomingDamageEvent: server only, after them	ok on the server; a creative or invulnerable target and the client post none (open)
+1.7.10	LivingHurtEvent	83	bytecode	in damageEntity: after the hurt cooldown (only the excess of a stronger hit), before armour	incoming event, before the cooldown, whole amount	fixed: nothing for a hit the cooldown refuses, the excess for a stronger one
+1.7.10	LivingDeathEvent	125	bytecode	first in onDeath, cancel keeps it alive; client too	LivingDeathEvent, both sides	ok
+1.7.10	LivingDropsEvent	117	bytecode	captured list, live, cancel drops nothing; posted also with doMobLoot off	LivingDropsEvent	ok
+1.7.10	PlayerDropsEvent	38	bytecode	only when the inventory is not kept (and not a spectator)	also with keepInventory	fixed: none posted then, LivingDropsEvent neither
+1.7.10	EntityJoinWorldEvent	147	bytecode	spawn and load, both sides; a cancel does not keep a player out; 1.7.10 lightning posts none	EntityJoinLevelEvent; a cancel kept players out	fixed
+1.7.10	TickEvent$PlayerTickEvent	170	bytecode	start and end of EntityPlayer.onUpdate, both sides	PlayerTickEvent Pre/Post	ok
+1.7.10	TickEvent$WorldTickEvent	118	bytecode	server worlds, start and end	LevelTickEvent Pre/Post, server only	ok
+1.7.10	TickEvent$ServerTickEvent	153	bytecode	start and end of the server tick	ServerTickEvent Pre/Post	ok
+1.7.10	PlayerEvent$ItemPickupEvent	44	bytecode	server, once per entity taken (also in part), after it is in the inventory	ItemEntityPickupEvent.Post and the partial case	ok
+1.7.10	PlayerEvent$ItemCraftedEvent	114	code	once per take, once per craft of a shift click	ResultSlot.checkTakeAchievements	a shift click's later crafts are posted on the server only (a 1.21 client does not compute them)
+1.7.10	PlayerEvent$ItemSmeltedEvent	22	code	once per take	FurnaceResultSlot	ok
+1.7.10	PlayerEvent$Clone	25	code	death and the return from the End (wasDeath false)	PlayerEvent.Clone	ok
+1.12.2	LivingAttackEvent	100	bytecode	first in attackEntityFrom, both sides, before the invulnerability checks	LivingIncomingDamageEvent: server only, after them	ok on the server; a creative or invulnerable target and the client post none (open)
+1.12.2	LivingHurtEvent	103	bytecode	in damageEntity: after the hurt cooldown (only the excess of a stronger hit), before armour	armour reduction step, after the cooldown	ok
+1.12.2	LivingDeathEvent	146	bytecode	first in onDeath, cancel keeps it alive; client too	LivingDeathEvent, both sides	ok
+1.12.2	LivingDropsEvent	143	bytecode	captured list, live, cancel drops nothing; posted also with doMobLoot off	LivingDropsEvent	ok
+1.12.2	PlayerDropsEvent	61	bytecode	only when the inventory is not kept (and not a spectator)	also with keepInventory	fixed: none posted then, LivingDropsEvent neither
+1.12.2	EntityJoinWorldEvent	230	bytecode	spawn and load, both sides; a cancel does not keep a player out; 1.7.10 lightning posts none	EntityJoinLevelEvent; a cancel kept players out	fixed
+1.12.2	TickEvent$PlayerTickEvent	228	bytecode	start and end of EntityPlayer.onUpdate, both sides	PlayerTickEvent Pre/Post	ok
+1.12.2	TickEvent$WorldTickEvent	227	bytecode	server worlds, start and end	LevelTickEvent Pre/Post, server only	ok
+1.12.2	TickEvent$ServerTickEvent	202	bytecode	start and end of the server tick	ServerTickEvent Pre/Post	ok
+1.12.2	PlayerEvent$ItemPickupEvent	23	bytecode	server, once per entity taken (also in part), after it is in the inventory	ItemEntityPickupEvent.Post and the partial case	ok
+1.12.2	PlayerEvent$ItemCraftedEvent	106	code	once per take, once per craft of a shift click	ResultSlot.checkTakeAchievements	ok
+1.12.2	PlayerEvent$ItemSmeltedEvent	36	code	once per take	FurnaceResultSlot	ok
+1.12.2	PlayerEvent$Clone	127	code	death and the return from the End (wasDeath false)	PlayerEvent.Clone	ok
+1.7.10	BonemealEvent	42	code	ALLOW uses one; a dispenser posts it with the fake player	null player from a dispenser	fixed
+1.12.2	BonemealEvent	30	bytecode	ALLOW uses one on the server; a dispenser posts it with the fake player	ALLOW used none, a dispenser posted none	fixed
+1.7.10	UseHoeEvent	12	bytecode	ALLOW wears the hoe and counts as used	ALLOW ignored	fixed
+1.12.2	UseHoeEvent	31	bytecode	ALLOW wears the hoe	same	ok
+1.7.10	FillBucketEvent	86	bytecode	every bucket use with a hit, cancel and ALLOW	RightClickItem on a BucketItem	ok
+1.12.2	FillBucketEvent	44	bytecode	every bucket use, cancel and ALLOW	RightClickItem on a BucketItem	ok
+1.7.10	AnvilUpdateEvent	23	bytecode	cancel refuses, an output replaces the game's	AnvilUpdateEvent	ok
+1.12.2	AnvilUpdateEvent	60	bytecode	cancel refuses, an output replaces the game's	AnvilUpdateEvent	ok
+1.20.1	LivingEvent$LivingTickEvent	63	code	in LivingEntity.tick, riders too	EntityTickEvent.Pre, which riders do not get	fixed; not run
+1.20.1	BlockEvent$BreakEvent	32	code	experience of the block for this player, a set one dropped	getExpToDrop 0, setExpToDrop ignored	fixed; not run
+1.12.2	LivingEvent$LivingUpdateEvent	-	code	riders too	a mob that rode got none	fixed; not run
+1.7.10	LivingEvent$LivingUpdateEvent (riders)	95	code	riders too	a mob that rode got none	fixed; not run
+1.20.1	LivingAttackEvent/LivingHurtEvent/LivingDamageEvent	55	code	before the shield; after the cooldown and before armor; after absorption	DamageHooks1201 at the same places	ok
+1.20.1	BonemealEvent	-	code	ALLOW uses one, dispenser by the fake player	same	ok
+1.20.1	TickEvent$ServerTickEvent/PlayerTickEvent/LevelTickEvent/ClientTickEvent/RenderTickEvent	124	code	START and END	Pre and Post	ok
+1.20.1	ProjectileImpactEvent	28	code	ImpactResult	LegacyImpactResult	ok
+1.13.2-1.15.2	FMLServerStartingEvent	187	source patches	one command dispatcher for the life of the server	a reload built a new one without the commands of the mods	fixed; unit test
+1.14.4-1.20.1	RegisterCommandsEvent	232	code	server, on every data load	NeoForge's event	ok
+1.14.4-1.20.1	PlayerEvent$BreakSpeed	71	bytecode	both sides, new speed used, cancel stops digging	NeoForge's event	ok
+1.14.4-1.20.1	PlayerEvent$HarvestCheck	9	bytecode	both sides, canHarvest used	NeoForge's event	ok
+1.14.4-1.20.1	BlockEvent$EntityPlaceEvent	52	bytecode	server, cancel restores block and stack	NeoForge's event	ok
+1.14.4-1.20.1	FurnaceFuelBurnTimeEvent	37	bytecode	the time of the event is used	NeoForge's event	ok
+1.14.4-1.20.1	LootTableLoadEvent	74	bytecode	server on data load; game tables name their pools main, pool1, pool2	the first of several pools was pool0	fixed; unit test
+1.13.2-1.18.2	GuiOpenEvent	41	source patches	also with no screen when one closes; cancel keeps it	NeoForge posts only for an opening screen	fixed
+1.19.2-1.20.1	RenderGuiOverlayEvent	48	code	every overlay every frame; the experience overlay had the level number	a cancelled experience overlay left the number	fixed
+1.14.4-1.20.1	InputEvent$Key/MouseButton	128	code	client, press and release	NeoForge's events	ok; counted in game 1.16.5 and 1.20.1
+1.14.4-1.20.1	ScreenEvent$Init/Render	79	code	client, per screen and per frame	NeoForge's events	ok; counted in game 1.16.5 and 1.20.1
+1.16.5-1.20.1	RenderWorldLastEvent/RenderLevelStageEvent	130	code	client, once per frame and stage	NeoForge's RenderLevelStageEvent	ok; counted in game 1.16.5 and 1.20.1
+1.7.10	PlayerWakeUpEvent	5	bytecode	first in EntityPlayer.wakeUpPlayer, with its three answers, on both sides	NeoForge PlayerWakeUpEvent	fixed: never posted
+1.8.9-1.12.2	PlayerEvent$HarvestCheck	13	bytecode	EntityPlayer.canHarvestBlock, for a block that needs a tool	NeoForge HarvestCheck	fixed: never posted, a mod's own rule for its drops had no effect
+1.7.10	PlayerEvent$HarvestCheck	12	bytecode	EntityPlayer.canHarvestBlock	NeoForge HarvestCheck	fixed: not posted when a mod asked the player itself
+1.7.10, 1.12.2	FluidEvent$FluidFillingEvent/FluidDrainingEvent	0	bytecode	a FluidTank with a tile entity, after the change	the shim's tank	fixed: never posted (named by 19 jars, no listener found)
+1.7.10, 1.12.2	FluidEvent$FluidMotionEvent/FluidSpilledEvent	1	bytecode	Forge posts neither, mods do	the mods' own posts	ok
+1.7.10-1.12.2	EntityEvent$CanUpdate	12	bytecode	an entity with an unloaded chunk within 32 blocks, every tick; the answer lets it go on	never posted	open: today an entity outside the ticking chunks is not in the tick list at all; the meteors, bullets and airships of the 4 mods read wait there until a player comes near

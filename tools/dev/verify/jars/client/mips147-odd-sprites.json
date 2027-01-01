@@ -1,0 +1,6 @@
+{"suite": "mips147-odd-sprites",
+ "jars": [
+  {"line": ["1.4.7", "ComputerCraft1.5"], "file": "ComputerCraft1.5.zip", "project": "r7tyeVvQ", "version": "Ho18G0WO", "size": 850623, "sha1": "d9a6cf13e287e1ffaab422d3fa7350f722f45096", "sha512": "c5a9837650a2dcc1c2ee05ea5384da00a05723356491ba8b631b0b2b6597ac21f1fbd02320e0a107eb863c39f395f5be0289cb75197e9a37dcb521805b9bf6bc", "url": "https://cdn.modrinth.com/data/r7tyeVvQ/versions/Ho18G0WO/ComputerCraft1.5.zip"},
+  {"line": ["1.4.7", "RedPowerCore-2.0pr6"], "file": "RedPowerCore-2.0pr6.zip", "project": "MOPtsKHD", "version": "bixwcHlj", "size": 337974, "sha1": "7a047afc4e19148b0cb327f04c0397241a051734", "sha512": "026d3d6842add1b25135e65755f576b779bb95f2e09a2e06eb8347f7fbef627f8381e6ba93235b4a301afa132da56f42a3cd63fc77a128f8ccf8b378e7395559", "url": "https://cdn.modrinth.com/data/MOPtsKHD/versions/2.0pr6/RedPowerCore-2.0pr6.zip"}
+ ],
+ "missing": []}

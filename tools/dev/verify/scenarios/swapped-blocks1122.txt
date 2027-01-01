@@ -1,0 +1,49 @@
+# Vanilla blocks a 1.12.2 mod replaced in the registry (VanillaSwap1122, SwappedNumbers): 1.13 Water Mechanics Backport registers its own minecraft:magma and minecraft:soul_sand.
+# Its hooks run in the world's blocks (a column of the mod's bubble blocks over soul sand under water), its light 15 is the block's, and a second replacement made here
+# (bricks that drop three diamonds and resist explosions, glowstone that keeps the vanilla numbers but drops a stick) answers for drops and explosions.
+# judge (swapped-blocks1122): two intact brick blocks beside a crater where the stone was; the magma block glows.
+mods: 1.12.2 1.13WaterMechanicsBackport
+failures: all
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule sendCommandFeedback false
+cmd /time set 18000
+cmd /fill -12 144 -12 24 148 12 minecraft:stone
+cmd /fill -12 149 -12 24 156 12 minecraft:air
+cmd /tp @s 0.5 152 -8.5 0 25
+wait 40
+js bPos=Java.type('net.minecraft.core.BlockPos');bB=Java.type('net.minecraft.world.level.block.Blocks');bV='legacyconnector.v1_12_2.net.minecraft.';bS=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.VanillaSwap1122');onServer=function(f){var o='not run';server.executeBlocking(function(){try{o=f(server.overworld());}catch(e){o='error '+e;}});log.info(o);return o;}; 'ready'
+# the mod's own replacements are what the world's blocks run
+expect ^SWAPS BlockNewMagma BlockNewSoulSand light=15$ :: onServer(function(l){return 'SWAPS '+bS.swapOf(bB.MAGMA_BLOCK).replacement().getClass().getSimpleName()+' '+bS.swapOf(bB.SOUL_SAND).replacement().getClass().getSimpleName()+' light='+bB.MAGMA_BLOCK.defaultBlockState().getLightEmission(l,bPos.ZERO);})
+# soul sand under water: the mod's hook puts its bubble column there
+cmd /fill 13 149 -1 15 153 1 minecraft:glass
+cmd /fill 14 150 0 14 153 0 minecraft:water
+cmd /setblock 14 149 0 minecraft:soul_sand
+wait 40
+expect ^COLUMN .*bubble_column :: onServer(function(l){return 'COLUMN '+Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(l.getBlockState(new bPos(14,150,0)).getBlock());})
+# replacements of this test, adopted the way the registry does it
+expect ^ADOPTED true true$ :: onServer(function(l){var Block=Java.type(bV+'block.Block'),M=Java.type(bV+'block.material.Material'),I=Java.type(bV+'init.Items'),LB=Java.type(bV+'init.Blocks'),RL=Java.type(bV+'util.ResourceLocation');var make=function(name,item,n){var T=Java.extend(Block,{getItemDropped:function(s,r,f){return item;},quantityDropped:function(){return n;}});var b=new T(M.ROCK);b.setRegistryName(new RL('minecraft',name));return b;};var bricks=make('brick_block',I.DIAMOND,3);bricks.setHardness(2.0);bricks.setResistance(6000.0);var glow=make('glowstone',I.STICK,1);glow.setHardness(0.3);glow.setLightLevel(1.0);return 'ADOPTED '+bS.adoptBlock(LB.BRICK_BLOCK,bricks)+' '+bS.adoptBlock(LB.GLOWSTONE,glow);})
+js bDrops=function(l,x,y,z){var it=l.getEntitiesOfClass(Java.type('net.minecraft.world.entity.item.ItemEntity').class,new (Java.type('net.minecraft.world.phys.AABB'))(x-2,y-2,z-2,x+3,y+3,z+3)).iterator(),n={},r='';while(it.hasNext()){var e=it.next(),k=String(e.getItem().getItem());n[k]=(n[k]||0)+e.getItem().getCount();e.discard();}Object.keys(n).sort().forEach(function(k){r+=' '+k+'='+n[k];});return r;}; 'ready'
+# a player's break, and the drop without one
+cmd /setblock 0 149 0 minecraft:bricks
+cmd /setblock 0 149 6 minecraft:glowstone
+cmd /gamemode survival @s
+cmd /give @s minecraft:diamond_pickaxe
+wait 20
+expect ^BROKEN true minecraft:diamond=3$ :: onServer(function(l){var p=server.getPlayerList().getPlayers().get(0);p.getInventory().selected=0;p.getInventory().setItem(0,new (Java.type('net.minecraft.world.item.ItemStack'))(Java.type('net.minecraft.world.item.Items').DIAMOND_PICKAXE));var done=p.gameMode.destroyBlock(new bPos(0,149,0));return 'BROKEN '+(done&&l.isEmptyBlock(new bPos(0,149,0)))+bDrops(l,0,149,0);})
+expect ^DESTROYED true minecraft:stick=1$ :: onServer(function(l){var done=l.destroyBlock(new bPos(0,149,6),true);return 'DESTROYED '+done+bDrops(l,0,149,6);})
+cmd /gamemode creative @s
+# an explosion between the replaced bricks and stone, with the glowstone near: the bricks stay, stone and glowstone go
+cmd /setblock -1 149 2 minecraft:bricks
+cmd /setblock 1 149 2 minecraft:bricks
+cmd /setblock 0 149 3 minecraft:stone
+cmd /setblock 0 149 1 minecraft:glowstone
+wait 10
+expect ^BLAST bricks true true stone false glowstone false resistance 3600$ :: onServer(function(l){l.explode(null,0.5,149.5,2.5,4.0,Java.type('net.minecraft.world.level.Level').ExplosionInteraction.TNT);var is=function(x,z,b){return l.getBlockState(new bPos(x,149,z)).is(b);};return 'BLAST bricks '+is(-1,2,bB.BRICKS)+' '+is(1,2,bB.BRICKS)+' stone '+is(0,3,bB.STONE)+' glowstone '+is(0,1,bB.GLOWSTONE)+' resistance '+bB.BRICKS.getExplosionResistance();})
+cmd /setblock 3 149 2 minecraft:magma_block
+wait 40
+key 290
+wait 5
+shot swapped-blocks1122
+key 290
+logabsent (getDrops|harvestBlock|getExplosionResistance|removedByPlayer|onBlockAdded|neighborChanged) .*failed|Its constructor's values .* error

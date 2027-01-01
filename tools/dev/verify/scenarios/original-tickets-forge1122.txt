@@ -1,0 +1,19 @@
+# A chunk loader a player placed on an original 1.12.2 Forge server, far from the spawn chunks (spec forge1122tickets): after the conversion its chunk is loaded with
+# nobody near, because the ticket of the original forcedchunks.dat reaches the mod's callback; once, and again after a reload.
+#   SEARCH_EXTRA=<test jars> JAVA8_HOME=<Java 8> MINECRAFT_EULA=true tools/dev/verify-client.sh original-tickets-forge1122
+mods: 1.12.2 CodeChickenLib-1.12.2-3.2.3.358-universal
+mods: 1.12.2 ChickenChunks-1.12.2-2.4.2.74-universal
+world: minecraft:flat
+original: forge1122tickets
+failures: all
+wait 40
+open original-forge1122tickets
+wait 300
+expect ^BLOCK .*chunk_loader :: (function(){var out='none';server.executeBlocking(function(){try{out='BLOCK '+String(server.overworld().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(1008,4,1009)));}catch(e){out='err '+e;}});return out;})()
+expect ^CHUNK true false$ :: (function(){var out='none';server.executeBlocking(function(){try{var s=server.overworld().getChunkSource();out='CHUNK '+(s.getChunkNow(63,63)!=null)+' '+(s.getChunkNow(83,63)!=null);}catch(e){out='err '+e;}});return out;})()
+expect ^TICKETS true 0$ :: (function(){var out='none';try{var w=mc.gameDirectory.toPath().resolve('saves').resolve('original-forge1122tickets');var t=Java.type('net.minecraft.nbt.NbtIo').read(w.resolve('forcedchunks.dat'));if(t==null||!t.contains('TicketList'))t=Java.type('net.minecraft.nbt.NbtIo').readCompressed(w.resolve('forcedchunks.dat'),Java.type('net.minecraft.nbt.NbtAccounter').unlimitedHeap());out='TICKETS '+Java.type('java.nio.file.Files').exists(w.resolve('forcedchunks.dat.original'))+' '+t.getList('TicketList',10).size();}catch(e){out='err '+e;}return out;})()
+reload
+wait 400
+expect ^CHUNK true false$ :: (function(){var out='none';server.executeBlocking(function(){try{var s=server.overworld().getChunkSource();out='CHUNK '+(s.getChunkNow(63,63)!=null)+' '+(s.getChunkNow(83,63)!=null);}catch(e){out='err '+e;}});return out;})()
+expect ^TICKETS true 0$ :: (function(){var out='none';try{var w=mc.gameDirectory.toPath().resolve('saves').resolve('original-forge1122tickets');var t=Java.type('net.minecraft.nbt.NbtIo').read(w.resolve('forcedchunks.dat'));if(t==null||!t.contains('TicketList'))t=Java.type('net.minecraft.nbt.NbtIo').readCompressed(w.resolve('forcedchunks.dat'),Java.type('net.minecraft.nbt.NbtAccounter').unlimitedHeap());out='TICKETS '+Java.type('java.nio.file.Files').exists(w.resolve('forcedchunks.dat.original'))+' '+t.getList('TicketList',10).size();}catch(e){out='err '+e;}return out;})()
+shot original-tickets-forge1122

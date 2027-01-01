@@ -1,0 +1,6 @@
+{"suite": "colytra1132-chestplate",
+ "jars": [
+  {"line": ["1.13.2", "colytra-1.13.2-2.0-beta2"], "file": "colytra-1.13.2-2.0-beta2.jar", "project": "ulY7WPQy", "version": "ludsVmEw", "size": 57964, "sha1": "f434f601d7ae1a3e2554d58dec5b0c471c654e0f", "sha512": "5a98dcfd1de8ad808dea5ec295f1ccde9b517b6d3633eb678f41b330bf5546fd0bd21354ac7625ce8e5c2315ca48176f4f834cd6daed20ada87306d24bae5abe", "url": "https://cdn.modrinth.com/data/ulY7WPQy/versions/ludsVmEw/colytra-1.13.2-2.0-beta2.jar"},
+  {"line": ["1.13.2", "caelus-1.13.2-0.5"], "file": "caelus-1.13.2-0.5.jar", "project": "40FYwb4z", "version": "HAlPbMjx", "size": 42161, "sha1": "abaaef6d3bdbe32809c2da0a1fe0d8ab275dcb11", "sha512": "fa753ab86d75cedeba248803fea623e2012749676b249e3ae29aaf37aad6225cc66e834dbb9dff045002ff71f201a3317ee2906b6ca0dc72abd300856ee4253a", "url": "https://cdn.modrinth.com/data/40FYwb4z/versions/HAlPbMjx/caelus-1.13.2-0.5.jar"}
+ ],
+ "missing": []}

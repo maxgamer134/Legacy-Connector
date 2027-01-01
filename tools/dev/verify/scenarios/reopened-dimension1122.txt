@@ -1,0 +1,43 @@
+# #744: a level of a 1.12.2 mod's dimension is left, unloaded (DimensionManager.unloadWorld) and entered again. Its generator let the closed level go
+# (core/worldgen/LevelBoundGenerator): the new level gets land as before, its generator is bound to it, and its chunks are its own.
+# judge: -first, -again: floating islands under the player without missing chunks, the second picture as full as the first.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh reopened-dimension1122
+mods: 1.12.2 aether-1.12.2
+world: minecraft:flat
+failures: all
+wait 40
+cmd /gamemode creative @s
+cmd /difficulty peaceful
+js tDM=Java.type('legacyconnector.v1_12_2.net.minecraftforge.common.DimensionManager');tKey=Java.type('org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122').levelKey(4721);tOn=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f());}catch(e){o='error '+e;}});log.info('REOPEN '+o);return o;}; 'ready'
+js tField=function(o,n){var c=o.getClass();while(c!=null){try{var f=c.getDeclaredField(n);f.setAccessible(true);return f.get(o);}catch(e){c=c.getSuperclass();}}throw 'no field '+n+' in '+o.getClass();}; 'ready'
+# the level a generator is bound to
+js tBound=function(g){if(/Switch/.test(g.getClass().getSimpleName()))g=tField(g,'legacy');return tField(g,'attached');}; 'ready'
+# counts the columns with land in 5 x 5 chunks (tCols; tAt: over the one nearest the middle), all made now, and the chunks that say they are of this level (tMine)
+js tLand=function(l,cx,cz){var T=Java.type('net.minecraft.world.level.levelgen.Heightmap.Types').MOTION_BLOCKING;tCols=0;tMine=0;var near=1e9;for(var x=cx-2;x<=cx+2;x++)for(var z=cz-2;z<=cz+2;z++){var c=l.getChunk(x,z);if(c.getLevel()==l)tMine++;for(var i=0;i<16;i++)for(var j=0;j<16;j++){var h=c.getHeight(T,i,j),d=(x*16+i-cx*16-8)*(x*16+i-cx*16-8)+(z*16+j-cz*16-8)*(z*16+j-cz*16-8);if(h>l.getMinBuildHeight()){tCols++;if(d<near){near=d;tAt=[x*16+i+0.5,h+22,z*16+j+0.5];}}}}return tCols;}; 'ready'
+# the first of sixteen such squares (one a call) mostly full of an island (the islands are far apart, clouds between them are thrown anew); then the same square in the mod's own dimension: one seed, one land
+js tStep={};tFind=function(l,from){var a=tStep[from]||0,x=from+a*8;if(a>=16||tLand(l,x,from)>=2500)return x;tStep[from]=a+1;return 'searching';};tNear=function(a,b){return Math.abs(a-b)<=b/20;};tSay=function(w,l,cx,cz,n){tLand(l,cx,cz);return w+' like '+tNear(tCols,n)+' own '+tMine+' ('+tCols+' columns, '+n+' before)';}; 'ready'
+expect ^MADE \S+4721$ :: tOn(function(){var ids=tDM.getStaticDimensionIDs();tId=null;for(var i=0;i<ids.length;i++)if(Math.abs(ids[i])>1&&tId==null&&ids[i]!=4721)tId=ids[i];if(!tDM.isDimensionRegistered(4721))tDM.registerDimension(4721,tDM.getProviderType(tId));tDM.initDimension(4721);return 'MADE '+server.getLevel(tKey).dimension().location();})
+expect within 180 ^FIRST at \d+ own 25 :: tOn(function(){tFirst=server.getLevel(tKey);tGen=tFirst.getChunkSource().getGenerator();tX=tFind(tFirst,20);tN=tCols;tP=tAt;return 'FIRST at '+tX+' own '+tMine+' ('+tN+' columns)';})
+expect within 60 ^THE MODS OWN like true own 25 :: tOn(function(){var k=Java.type('org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122').levelKey(tId);if(server.getLevel(k)==null)tDM.initDimension(tId);return tSay('THE MODS OWN',server.getLevel(k),tX,20,tN);})
+expect ^BOUND true$ :: tOn(function(){return 'BOUND '+(tBound(tGen)==tFirst);})
+expect ^FLYING$ :: tOn(function(){var p=server.getPlayerList().getPlayers().get(0);p.getAbilities().flying=true;p.onUpdateAbilities();p.teleportTo(tFirst,tP[0],tP[1],tP[2],-45.0,40.0);return 'FLYING';})
+wait 300
+shot reopened-dimension1122-first
+cmd /execute in minecraft:overworld run tp @s 0.5 150 0.5
+wait 60
+expect ^ASKED$ :: tOn(function(){tDM.unloadWorld(4721);return 'ASKED';})
+expect within 60 ^CLOSED true$ :: tOn(function(){return 'CLOSED '+!server.forgeGetWorldMap().containsKey(tKey);})
+expect ^LET GO true$ :: tOn(function(){return 'LET GO '+(tBound(tGen)==null);})
+# entered again, first where it was seen, then far off in land nobody made yet
+expect ^AGAIN new level true bound true$ :: tOn(function(){tDM.initDimension(4721);tAgain=server.getLevel(tKey);tAgain.getChunk(21,21);return 'AGAIN new level '+(tAgain!=tFirst)+' bound '+(tBound(tAgain.getChunkSource().getGenerator())==tAgain);})
+expect within 180 ^NEW LAND at \d+ own 25 :: tOn(function(){tY=tFind(tAgain,140);tM=tCols;tQ=tAt;return 'NEW LAND at '+tY+' own '+tMine+' ('+tM+' columns)';})
+expect within 60 ^THE MODS OWN like true own 25 :: tOn(function(){var k=Java.type('org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122').levelKey(tId);if(server.getLevel(k)==null)tDM.initDimension(tId);return tSay('THE MODS OWN',server.getLevel(k),tY,140,tM);})
+expect ^OLD LAND like true own 25 :: tOn(function(){return tSay('OLD LAND',tAgain,tX,20,tN);})
+expect ^FLYING$ :: tOn(function(){var p=server.getPlayerList().getPlayers().get(0);p.teleportTo(tAgain,tQ[0],tQ[1],tQ[2],-45.0,40.0);p.getAbilities().flying=true;p.onUpdateAbilities();return 'FLYING';})
+wait 300
+expect ^INSIDE true$ :: tOn(function(){return 'INSIDE '+(server.getPlayerList().getPlayers().get(0).serverLevel()==tAgain);})
+shot reopened-dimension1122-again
+expect ^STILL LET GO true$ :: tOn(function(){return 'STILL LET GO '+(tBound(tGen)==null);})
+cmd /execute in minecraft:overworld run tp @s 0.5 150 0.5
+wait 40
+logabsent Caught an exception while saving all chunks|could not be saved|Could not load dimension|Exception generating new chunk

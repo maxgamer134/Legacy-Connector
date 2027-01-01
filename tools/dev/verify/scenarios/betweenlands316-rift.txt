@@ -15,7 +15,7 @@ cmd /weather clear
 wait 40
 # the hole's sky is drawn 55 blocks away with fog from a quarter to half of the view distance (RiftMaskRenderer): with 4 chunks it is all fog, in the
 # original too. 12 chunks is what the game itself starts with.
-js mc.options.renderDistance().set(12); 'far'
+js mc.options.renderDistance().set(12); mc.options.broadcastOptions(); 'far'
 js mc.options.hideGui=true; mc.options.cloudStatus().set(Java.type('net.minecraft.client.CloudStatus').FANCY); mc.options.fov().set(30); mc.getWindow().setWindowed(1280,720); 'zoom'
 expect ^moved to .*betweenlands :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var it=server.getAllLevels().iterator(),l=null;while(it.hasNext()){var k=it.next();if((''+k.dimension().location()).indexOf('betweenlands')>=0)l=k;}if(l==null)return 'no level';var p=server.getPlayerList().getPlayers().get(0);p.getAbilities().flying=true;p.onUpdateAbilities();p.teleportTo(l,0.5,150.0,0.5,0.0,30.0);return 'moved to '+l.dimension().location();}catch(e){return 'error '+e;}}})).get();})()
 expect within 180 ^client full .*betweenlands :: (function(){var p=mc.player,l=mc.level,n=0,all=0;for(var x=-2;x<=2;x++)for(var z=-2;z<=2;z++){all++;if(l.getChunkSource().hasChunk(p.chunkPosition().x+x,p.chunkPosition().z+z))n++;}return (n==all?'client full ':'client missing ')+n+' of '+all+' in '+l.dimension().location();})()

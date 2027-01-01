@@ -1,0 +1,11 @@
+# Cavern II (1.12.2): rain is switched on in every dimension. WorldProviderVoid.updateWeather is empty and WorldProviderSkyland's sets the strengths to 0: no rain in either, as in 1.12.2.
+# The overworld and a dimension without a method of its own rain.
+mods: 1.12.2 Cavern_1.12.2
+world: minecraft:flat
+cmd /gamemode creative @s
+js (function(){wx={set:function(on){var n=0;mc.getSingleplayerServer().executeBlocking(function(){mc.getSingleplayerServer().getAllLevels().forEach(function(l){l.setWeatherParameters(on?0:6000,on?6000:0,on,false);n++;});});return 'set '+n;},all:function(){var out=[];mc.getSingleplayerServer().executeBlocking(function(){mc.getSingleplayerServer().getAllLevels().forEach(function(l){var p='';try{p=Java.type('legacyconnector.v1_12_2.net.minecraft.world.World').mcc$get$provider(Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(l)).getClass().getSimpleName();}catch(e){p='none';}out.push(p+'='+l.getRainLevel(1).toFixed(2)+(l.getLevelData().isRaining()?'r':'c'));});});var r=out.join(' ');log.info('WEATHER '+r);return r;}};return 'ready';})()
+js wx.set(true)
+wait 140
+js wx.all()
+expect ^(?=.*WorldProviderVoid=0\.00r)(?=.*WorldProviderSkyland=0\.00r)(?=.*WorldProviderSurface=1\.00r) :: wx.all()
+logabsent The weather of .* failed

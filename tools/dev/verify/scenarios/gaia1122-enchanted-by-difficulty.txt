@@ -1,0 +1,32 @@
+# Grimoire of Gaia 3 (1.12.2): its Bone Knight gets a sword and has the game enchant it by difficulty (EntityLiving.setEnchantmentBasedOnDifficulty). Read in 1.12.2's
+# bytecode, f = the difficulty between 0 and 1: the main hand's stack with a chance of 0.25 f, each armour piece with 0.5 f, at level 5 + f * (0 to 17), never a treasure
+# enchantment (the last argument is false); the off hand's stack is not looked at.
+# judge: the sword in the main hand shimmers, the one in the off hand does not.
+#   NOPERF=1 SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh gaia1122-enchanted-by-difficulty
+mods: 1.12.2 GrimoireOfGaia3-1.12.2
+world: minecraft:flat
+failures: all
+js T=Java.type;BR=T("net.minecraft.core.registries.BuiltInRegistries");ES=T("net.minecraft.world.entity.EquipmentSlot");IS=T("net.minecraft.world.item.ItemStack");IT=T("net.minecraft.world.item.Items");BP=T("net.minecraft.core.BlockPos");MS=T("net.minecraft.world.entity.MobSpawnType");SY=function(f){var o=["none"];server.executeBlocking(function(){try{o[0]=""+f(server.overworld());}catch(e){o[0]="failed "+e;log.warn("SY",e);}});return o[0];};TY=function(){for(var k of BR.ENTITY_TYPE.keySet())if(/bone_?knight/i.test(""+k))return BR.ENTITY_TYPE.get(k);return null;};NAMES=function(s,into){for(var h of s.getEnchantments().keySet()){var n=""+h.unwrapKey().get().location().getPath();into[n]=(into[n]||0)+1;}};TREASURE=["mending","frost_walker","binding_curse","vanishing_curse","soul_speed","swift_sneak","wind_burst"];BAD=function(m){return TREASURE.filter(function(t){return m[t]>0;}).join(",")||"none";};NEAR=function(n,of,p){var sd=Math.sqrt(of*p*(1-p));return Math.abs(n-of*p)<=5*sd+1;};"ready"
+js SWORD=function(){return new IS(IT.IRON_SWORD);};FRESH=function(m){m.setItemSlot(ES.MAINHAND,SWORD());m.setItemSlot(ES.OFFHAND,SWORD());m.setItemSlot(ES.HEAD,new IS(IT.IRON_HELMET));m.setItemSlot(ES.CHEST,new IS(IT.IRON_CHESTPLATE));m.setItemSlot(ES.LEGS,new IS(IT.IRON_LEGGINGS));m.setItemSlot(ES.FEET,new IS(IT.IRON_BOOTS));};ROLL=function(m,inst){var L=T("legacyconnector.v1_12_2.net.minecraft.entity.EntityLiving").class,f=null;for(var x of L.getDeclaredMethods())if(x.getName()=="setEnchantmentBasedOnDifficulty")f=x;f.setAccessible(true);f.invoke(T("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122").wrap(m),inst);};"ready"
+cmd /gamerule doMobSpawning false
+cmd /difficulty hard
+cmd /time set 1512000
+cmd /gamemode creative @s
+wait 20
+# by hand, both hands and the four pieces filled, 2000 times at the highest difficulty and 2000 times at a middle one
+expect ^KNIGHT true$ :: SY(function(l){K=TY().spawn(l,new BP(3,-60,3),MS.COMMAND);K.setNoAi(true);K.setInvulnerable(true);K.setPersistenceRequired();return "KNIGHT "+(K!=null);})
+js RUN=function(time,inh){return SY(function(l){var D=T("legacyconnector.v1_12_2.net.minecraft.world.DifficultyInstance"),E=T("legacyconnector.v1_12_2.net.minecraft.world.EnumDifficulty"),d=new D(E.HARD,time,inh,1.0),f=d.getClampedAdditionalDifficulty(),N=2000,c={},names={};for(var i=0;i<N;i++){FRESH(K);ROLL(K,d);for(var s of ES.values()){var t=K.getItemBySlot(s);if(t.isEnchanted()){var n=s.getName();c[n]=(c[n]||0)+1;NAMES(t,names);}}}log.info("ROLLS f="+f+" "+JSON.stringify(c)+" "+JSON.stringify(names));return "f "+(Math.round(f*100)/100)+" main "+NEAR(c.mainhand||0,N,0.25*f)+" armour "+["head","chest","legs","feet"].map(function(x){return NEAR(c[x]||0,N,0.5*f);}).join("")+" off "+(c.offhand||0)+" treasure "+BAD(names);});};"ready"
+expect ^f 1 main true armour truetruetruetrue off 0 treasure none$ :: RUN(1512000,3600000)
+expect ^f 0\.[2-8]\d* main true armour truetruetruetrue off 0 treasure none$ :: RUN(400000,1000000)
+# as they come into the world: the mod's own sword, enchanted at the place's difficulty
+expect ^spawned 400 armed 400 share true treasure none$ :: SY(function(l){var p=new BP(0,-60,6);l.getChunkAt(p).setInhabitedTime(3600000);var f=l.getCurrentDifficultyAt(p).getSpecialMultiplier(),n=0,a=0,e=0,names={};for(var i=0;i<400;i++){var m=TY().spawn(l,p,MS.NATURAL);if(m==null)continue;n++;var s=m.getMainHandItem();if(!s.isEmpty())a++;if(s.isEnchanted()){e++;NAMES(s,names);}m.discard();}log.info("SPAWNED f="+f+" n="+n+" armed="+a+" enchanted="+e+" "+JSON.stringify(names));return "spawned "+n+" armed "+a+" share "+(f>0.5&&NEAR(e,n,0.25*f))+" treasure "+BAD(names);})
+# the picture: rolled until the main hand's sword is enchanted
+expect ^main true$ :: SY(function(l){var D=T("legacyconnector.v1_12_2.net.minecraft.world.DifficultyInstance"),E=T("legacyconnector.v1_12_2.net.minecraft.world.EnumDifficulty"),d=new D(E.HARD,1512000,3600000,1.0);for(var i=0;i<200;i++){FRESH(K);for(var s of [ES.HEAD,ES.CHEST,ES.LEGS,ES.FEET])K.setItemSlot(s,IS.EMPTY);ROLL(K,d);if(K.getMainHandItem().isEnchanted())break;}K.moveTo(0.5,-60,3.5,180,0);K.setYHeadRot(180);K.setYBodyRot(180);log.info("SHOWN main "+K.getMainHandItem().getEnchantments()+" off "+K.getOffhandItem().getEnchantments());return "main "+K.getMainHandItem().isEnchanted();})
+cmd /time set 6000
+cmd /tp @s 0.5 -60 0.5 0 5
+wait 20
+cmd /tick freeze
+wait 10
+shot gaia1122-enchanted
+cmd /tick unfreeze
+logabsent NoSuchMethodError|NoSuchFieldError|AbstractMethodError

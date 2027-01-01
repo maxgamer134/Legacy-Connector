@@ -1,0 +1,13 @@
+# Recipes translated from 1.7.10 mods: each still counts as unchanged when compared with the text generated for it, and one whose text differs is noticed (RecipeBridge.replacementOf).
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh lotr1710-recipes-unchanged
+mods: 1.7.10 LOTRMod v36.15
+mods: 1.7.10 Thaumcraft-1.7.10-4.2.3.5
+mods: 1.7.10 Botania-1.13.7-GTNH-pre
+mods: 1.7.10 DragonAPI 1.7.10 V33b
+mods: 1.7.10 RotaryCraft 1.7.10 V33a
+failures: all
+world: minecraft:flat
+js function F751(c, n) { var f = Java.type('java.lang.Class').forName(c).getDeclaredField(n); f.setAccessible(true); return f; }
+wait 100
+expect ^RECIPES [1-9]\d{2,} changed 0  :: (function(){var R=[];server.executeBlocking(function(){var B=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.RecipeBridge'),l=Java.type('legacyconnector.v1_7_10.net.minecraft.item.crafting.CraftingManager').getInstance().getRecipeList(),n=0,c=[],id=F751('org.kylebeep.legacyconnector.v1_7_10.bridge.RecipeBridge','idOf').get(null);for(var i=0;i<l.size();i++){var r=l.get(i);if(id.get(r)==null)continue;n++;if(B.replacementOf(r)!=null)c.push(''+id.get(r));}c.sort();R.push('RECIPES '+n+' changed '+c.length+' hash '+Java.type('java.lang.String').join(',',c).hashCode()+' '+c.slice(0,6).join(' '));});return R[0];})()
+expect ^SWAPPED noticed true back true :: (function(){var R=[];server.executeBlocking(function(){var N='org.kylebeep.legacyconnector.v1_7_10.bridge.RecipeBridge',B=Java.type(N),l=Java.type('legacyconnector.v1_7_10.net.minecraft.item.crafting.CraftingManager').getInstance().getRecipeList(),id=F751(N,'idOf').get(null),j=F751(N,'jsonOf').get(null),a=null,b=null;for(var i=0;i<l.size()&&b==null;i++){var r=l.get(i),k=id.get(r);if(k==null||j.get(k)==null||B.replacementOf(r)!=null)continue;if(a==null)a=r;else b=r;}var old=j.get(id.get(a));j.put(id.get(a),j.get(id.get(b)));F751(N,'REPLACEMENTS').get(null).clear();var seen=B.replacementOf(a)!=null;j.put(id.get(a),old);F751(N,'REPLACEMENTS').get(null).clear();R.push('SWAPPED noticed '+seen+' back '+(B.replacementOf(a)==null)+' '+id.get(a));});return R[0];})()

@@ -2,12 +2,15 @@
 # hook-point: the method the mixin adds and mods' translated mixins hook; Mixin lets a mod's hook into it only from a higher priority.
 # order: why the hook has to apply before the mods' ones.
 # mixin class	kind	method or reason
+BookPagesLegacy1201Mixin	hook-point	lc$signBook
 BubbleColumnDragLegacy1165Mixin	hook-point	getDrag
 CatTypesLegacy1182Mixin	hook-point	setCatType
 ChatListenerStandardLegacy1182Mixin	order	innermost: applied first, so another mod's wrap of the same call stays around the layer's, which gets the text the layer passes on
 ChorusFlowerGroundLegacy1165Mixin	hook-point	lc$legacyGround
 ChunkMapPlayerSectionLegacy1201Mixin	hook-point	lc$playerSection
+ChunkReadListenersMixin	order	innermost: C2ME wraps the same call and makes it later, so a wrap around C2ME's sees nothing of what a listener throws
 ClientPacketListenerBlockEntityDataLegacy1165Mixin	hook-point	lc$blockEntityData
+CrossbowLoadLegacy1201Mixin	hook-point	loadProjectile
 EnchantingTableEmptyLegacy1192Mixin	hook-point	lc$emptyBetween
 EnchantmentHelperLegacyCallbacksMixin	order	below the coremod sites on the same methods: their hooks get the total with these points; the hook in a body only leaves out the hurt side's own call (require = 0)
 EndPortalBlockEndPlatformLegacy1201Mixin	order	innermost: applied first, so another mod's wrap of the same call stays around the layer's, which also covers the platform the old method makes
@@ -42,3 +45,7 @@ VideoSettingsLegacy1182Mixin	hook-point	mouseReleased
 WalkNodeCacheLegacy1201Mixin	hook-point	getBlockPathType
 WorldListEntryLoadWorldLegacy1201Mixin	hook-point	loadWorld
 WorldOpenFlowsLoadLegacy1201Mixin	hook-point	doLoadLevel
+ContainerOpenCountLegacy1201Mixin	hook-point	getOpenCount
+FenceAsksOldBlockMixin	order	innermost: applied first, so what a core mod adds at the same questions still counts after the old answer
+PaneAsksOldBlockMixin	order	innermost: applied first, so what a core mod adds at the same questions still counts after the old answer
+WallAsksOldBlockMixin	order	innermost: applied first, so what a core mod adds at the same questions still counts after the old answer

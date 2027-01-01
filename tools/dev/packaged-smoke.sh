@@ -49,6 +49,10 @@ bash ./gradlew "${tasks[@]}" "-Pmod_version=$version" --console=plain > "$report
 jar=${SMOKE_JAR:-build/dist/legacyconnector-$version.jar}
 fixture=testmods/build/libs/LegacyTest-1.0-1.7.10.jar
 [[ -f $jar ]] || fail "$jar was not built"
+# the name tables of the releases next to 1.4.7, 1.5.2 and 1.6.4: a build that lost one reads those jars with the wrong letters
+for v in 1.4.5 1.5.1 1.6.1 1.6.2; do
+  unzip -l "$jar" "legacyconnector/mappings/$v/neighbour.tsv" > /dev/null || fail "$jar has no Minecraft $v name table"
+done
 [[ -f $fixture ]] || fail "$fixture was not built"
 terrablender=$(find build/optional-mods -name 'TerraBlender-*.jar' -print -quit)
 [[ -n $terrablender ]] || fail 'the build provided no TerraBlender jar'
@@ -163,8 +167,12 @@ start() {
   summary=$(sed -n 's/.*LegacyTest SUMMARY: //p' "$kept" | head -n 1)
   result="start $n: $(((done_at - begun) / 1000)).$(printf %03d $(((done_at - begun) % 1000))) s until \"Done\"; runtime ${unpacked:+unpacked in }${unpacked:-kept}; fixture self test: ${summary:-no summary}"
   echo "$result"
-  # for information: the test checks that the mod runs, not each of its checks
-  grep -o 'LegacyTest FAIL .*' "$kept" | sed 's/^/  /' || true
+  if grep -o 'LegacyTest FAIL .*' "$kept" | sed 's/^/  /' >&2 || [[ ! $summary =~ ^[1-9][0-9]*\ passed,\ 0\ failed ]]; then
+    fail "start $n: the fixture's self test did not pass (${summary:-no summary})"
+  fi
+  # the fixture writes a block into land nobody has loaded in both start events, and looks for those of the earlier starts
+  [[ $(grep -c "LegacyTest PASS far land in the [a-z]* event ($((n - 1)) written by earlier starts)" "$kept") == 2 ]] \
+    || fail "start $n: the fixture did not find what it wrote into far land at the $((n - 1)) earlier starts"
 }
 
 prepare "$server"

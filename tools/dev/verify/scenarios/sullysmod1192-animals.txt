@@ -1,0 +1,44 @@
+# Sully's Mod with Blueprint 1.19.2 and GeckoLib 3: tortoise, copper golem and lanternfish are drawn, a tortoise lives with its AI, the jade blocks are drawn.
+failures: all
+mods: 1.19.2 sullysmod-2.4.2-beta
+mods: 1.19.2 blueprint-1.19.2-6.2.0
+mods: 1.19.2 geckolib-forge-1.19-3.1.40
+world: minecraft:flat
+expect ^LOADED true true true$ :: 'LOADED'+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('sullysmod')+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('blueprint')+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('geckolib3')
+cmd /gamemode creative @s
+cmd /fill -12 148 -12 12 148 12 minecraft:smooth_stone
+cmd /fill -12 149 -12 12 158 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 15
+cmd /clear @s
+wait 20
+cmd /setblock -3 149 6 sullysmod:polished_jade_block
+wait 10
+expect ^BLOCK sullysmod:polished_jade_block$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var a='-3 149 6'.split(' ');return 'BLOCK '+BR.BLOCK.getKey(p.serverLevel().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(a[0]|0,a[1]|0,a[2]|0)).getBlock());}catch(e){return 'ERR '+e;}}})).get()
+cmd /setblock 3 149 6 sullysmod:jade_totem
+wait 10
+expect ^BLOCK sullysmod:jade_totem$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var a='3 149 6'.split(' ');return 'BLOCK '+BR.BLOCK.getKey(p.serverLevel().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(a[0]|0,a[1]|0,a[2]|0)).getBlock());}catch(e){return 'ERR '+e;}}})).get()
+cmd /summon sullysmod:tortoise -1.5 149 4.5 {NoAI:1b}
+wait 30
+expect ^SEEN sullysmod:tortoise [1-9] :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,i=mc.level.entitiesForRendering().iterator(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');while(i.hasNext())if(''+BR.ENTITY_TYPE.getKey(i.next().getType())=='sullysmod:tortoise')n++;return 'SEEN sullysmod:tortoise '+n;}catch(e){return 'ERR '+e;}}})).get()
+cmd /summon sullysmod:copper_golem 0.5 149 4.5 {NoAI:1b}
+wait 30
+expect ^SEEN sullysmod:copper_golem [1-9] :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,i=mc.level.entitiesForRendering().iterator(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');while(i.hasNext())if(''+BR.ENTITY_TYPE.getKey(i.next().getType())=='sullysmod:copper_golem')n++;return 'SEEN sullysmod:copper_golem '+n;}catch(e){return 'ERR '+e;}}})).get()
+cmd /summon sullysmod:lanternfish 2 149.5 4.5 {NoAI:1b,NoGravity:1b}
+wait 30
+expect ^SEEN sullysmod:lanternfish [1-9] :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,i=mc.level.entitiesForRendering().iterator(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');while(i.hasNext())if(''+BR.ENTITY_TYPE.getKey(i.next().getType())=='sullysmod:lanternfish')n++;return 'SEEN sullysmod:lanternfish '+n;}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+shot animals
+cmd /kill @e[type=!player]
+wait 30
+cmd /kill @e[type=!player]
+wait 10
+cmd /summon sullysmod:tortoise 0.5 149 5.5 {NoAI:1b,Rotation:[180f,0f]}
+wait 30
+expect ^SEEN sullysmod:tortoise [1-9] :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,i=mc.level.entitiesForRendering().iterator(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');while(i.hasNext())if(''+BR.ENTITY_TYPE.getKey(i.next().getType())=='sullysmod:tortoise')n++;return 'SEEN sullysmod:tortoise '+n;}catch(e){return 'ERR '+e;}}})).get()
+wait 100
+expect ^ALIVE sullysmod:tortoise :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var i=p.serverLevel().getAllEntities().iterator();while(i.hasNext()){var e=i.next();if(''+BR.ENTITY_TYPE.getKey(e.getType())=='sullysmod:tortoise')return 'ALIVE sullysmod:tortoise '+e.getHealth()+' '+e.tickCount;}return 'GONE';}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+shot tortoise
+logabsent An exception was thrown in the code of legacy 1.19.2 mod
+logabsent NoSuchFieldError
+logabsent NoSuchMethodError

@@ -1,0 +1,6 @@
+{"suite": "ic2classic1192-world",
+ "jars": [
+  {"line": ["1.19.2", "IC2Classic-1.19.2-2.1.3.5"], "file": "IC2Classic-1.19.2-2.1.3.5.jar", "project": "nIaMQHTd", "version": "MFybTPGu", "size": 16454072, "sha1": "add252dafa21d6851de07013982b219ef43685ad", "sha512": "9ec336f6841f47dff555e6fd02cf418e4d4723056ace968aa7f7eae998b0d23c9f91c7305d083e40d0789513b9a948b80c5e04d5f5af697272e0a74320b08781", "url": "https://cdn.modrinth.com/data/nIaMQHTd/versions/MFybTPGu/IC2Classic-1.19.2-2.1.3.5.jar"},
+  {"line": ["1.19.2", "CarbonConfig-1.19.2-2.1.0"], "file": "CarbonConfig-1.19.2-2.1.0.jar", "project": "1jDdpgcc", "version": "n3nykUha", "size": 1280026, "sha1": "48a1c6688526080c041ad12c3668ce9c6cd5a2be", "sha512": "14321fa4de033de36d5d5fed150b1c1ffe4dec4052b9e00f97ec7aee8e44694e6e06aa8b7b2ff228b539130ded4aa60a9db566d63e6391a5bc6754d02c4330d0", "url": "https://cdn.modrinth.com/data/1jDdpgcc/versions/n3nykUha/CarbonConfig-1.19.2-2.1.0.jar"}
+ ],
+ "missing": []}

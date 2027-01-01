@@ -42,6 +42,7 @@ cmd /give @s thermalinnovation:drill_2
 wait 20
 inv
 wait 20
+expect ^CreativeModeInventoryScreen$ :: mc.screen == null ? 'none' : mc.screen.getClass().getSimpleName()
 shot thermal1122-fam-items
 # the 1.12.2 CodeChickenLib runs beside the native one: its blockstate loader and sprite lists draw the tank, the frames and the reservoir
 logabsent ignoredParticleSprites

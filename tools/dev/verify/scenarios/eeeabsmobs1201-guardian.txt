@@ -1,0 +1,50 @@
+# EEEAB's Mobs: the Nameless Guardian and an immortal are drawn, act with their AI against a player, and the katana and the gauntlet are held.
+failures: all
+mods: 1.20.1 eeeabsmobs-1.20.1-0.98.1
+world: minecraft:flat
+expect ^LOADED true$ :: 'LOADED'+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('eeeabsmobs')
+cmd /gamemode creative @s
+cmd /fill -12 148 -12 12 148 12 minecraft:smooth_stone
+cmd /fill -12 149 -12 12 158 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 15
+cmd /clear @s
+wait 20
+cmd /difficulty easy
+cmd /time set midnight
+cmd /summon eeeabsmobs:nameless_guardian 0.5 149 8.5 {NoAI:1b,Rotation:[180f,0f]}
+wait 30
+expect ^SEEN eeeabsmobs:nameless_guardian [1-9] :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,i=mc.level.entitiesForRendering().iterator(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');while(i.hasNext())if(''+BR.ENTITY_TYPE.getKey(i.next().getType())=='eeeabsmobs:nameless_guardian')n++;return 'SEEN eeeabsmobs:nameless_guardian '+n;}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+shot guardian-still
+cmd /kill @e[type=!player]
+wait 40
+cmd /summon eeeabsmobs:immortal_executioner 0.5 149 8.5 {PersistenceRequired:1b}
+wait 30
+expect ^SEEN eeeabsmobs:immortal_executioner [1-9] :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,i=mc.level.entitiesForRendering().iterator(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');while(i.hasNext())if(''+BR.ENTITY_TYPE.getKey(i.next().getType())=='eeeabsmobs:immortal_executioner')n++;return 'SEEN eeeabsmobs:immortal_executioner '+n;}catch(e){return 'ERR '+e;}}})).get()
+cmd /effect give @s minecraft:resistance 60 4
+cmd /gamemode survival @s
+wait 100
+expect ^ALIVE eeeabsmobs:immortal_executioner :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var i=p.serverLevel().getAllEntities().iterator();while(i.hasNext()){var e=i.next();if(''+BR.ENTITY_TYPE.getKey(e.getType())=='eeeabsmobs:immortal_executioner')return 'ALIVE eeeabsmobs:immortal_executioner '+e.getHealth()+' '+e.tickCount;}return 'GONE';}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+shot executioner-fights
+cmd /gamemode creative @s
+cmd /kill @e[type=!player]
+cmd /tp @s 0.5 149 0.5 0 15
+expect ^RECIPE eeeabsmobs:chainsword :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var o=server.getRecipeManager().byKey(Java.type('net.minecraft.resources.ResourceLocation').parse('eeeabsmobs:chainsword'));return o.isPresent()?'RECIPE eeeabsmobs:chainsword '+o.get().value().getClass().getSimpleName():'ABSENT';}catch(e){return 'ERR '+e;}}})).get()
+cmd /give @s eeeabsmobs:netherworld_katana 1
+wait 10
+expect ^HAS eeeabsmobs:netherworld_katana :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var s=mc.player.getInventory(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');for(var i=0;i<s.getContainerSize();i++)if(''+BR.ITEM.getKey(s.getItem(i).getItem())=='eeeabsmobs:netherworld_katana')return 'HAS eeeabsmobs:netherworld_katana '+i;return 'MISSING';}catch(e){return 'ERR '+e;}}})).get()
+slot 0
+wait 10
+shot katana
+useitem
+wait 20
+cmd /give @s eeeabsmobs:buster_gauntlet 1
+wait 10
+expect ^HAS eeeabsmobs:buster_gauntlet :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var s=mc.player.getInventory(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');for(var i=0;i<s.getContainerSize();i++)if(''+BR.ITEM.getKey(s.getItem(i).getItem())=='eeeabsmobs:buster_gauntlet')return 'HAS eeeabsmobs:buster_gauntlet '+i;return 'MISSING';}catch(e){return 'ERR '+e;}}})).get()
+slot 1
+wait 10
+shot gauntlet
+logabsent An exception was thrown in the code of legacy 1.20.1 mod
+logabsent NoSuchFieldError
+logabsent NoSuchMethodError

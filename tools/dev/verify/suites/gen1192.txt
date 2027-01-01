@@ -1,0 +1,7 @@
+# 1.19.2: brain behaviors a mod extends (Friends and Foes, MCA) and the 1.19.2 jukebox (Create: Connected)
+# Jars from Modrinth (tools/dev/verify/jars/gen1192.json), never committed.
+1.19.2 friendsandfoes-forge-mc1.19.2-3.0.9.jar
+1.19.2 minecraft-comes-alive-7.5.20+1.19.2-universal.jar
+1.19.2 architectury-6.6.92-forge.jar
+1.19.2 create_connected-0.9.4-mc1.19.2-all.jar
+1.19.2 create-1.19.2-0.5.1.i.jar

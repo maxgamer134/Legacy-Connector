@@ -1,0 +1,5 @@
+{"suite": "bop1122-joins-and-holds",
+ "jars": [
+  {"line": ["1.12.2", "BiomesOPlenty-1.12.2-7.0.1.2445"], "file": "BiomesOPlenty-1.12.2-7.0.1.2445-universal.jar", "project": "HXF82T3G", "version": "e5wgKLKS", "size": 4746208, "sha1": "13c1e58ffec2a550b9698e25cda93b8d155007b0", "sha512": "c85959d17da1fd4b3dad3bca55d3baa603c58f795ebfc57e093ddc942ca6b57eee6ea7acede3873598131917999a1cec173cc37092e8180eee473714880f48f2", "url": "https://cdn.modrinth.com/data/HXF82T3G/versions/e5wgKLKS/BiomesOPlenty-1.12.2-7.0.1.2445-universal.jar"}
+ ],
+ "missing": []}

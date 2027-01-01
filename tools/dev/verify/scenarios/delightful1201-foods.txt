@@ -1,0 +1,36 @@
+# Delightful on Farmer's Delight 1.20.1: pies, cabinet and crate are drawn, a dish feeds the player by its nutrition.
+failures: all
+mods: 1.20.1 Delightful-1.20.1-3.8.1
+mods: 1.20.1 FarmersDelight-1.20.1-1.3.4
+world: minecraft:flat
+expect ^LOADED true true$ :: 'LOADED'+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('delightful')+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('farmersdelight')
+cmd /gamemode creative @s
+cmd /fill -12 148 -12 12 148 12 minecraft:smooth_stone
+cmd /fill -12 149 -12 12 158 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 15
+cmd /clear @s
+wait 20
+cmd /setblock 0 149 3 delightful:blueberry_pie
+wait 10
+expect ^BLOCK delightful:blueberry_pie$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var a='0 149 3'.split(' ');return 'BLOCK '+BR.BLOCK.getKey(p.serverLevel().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(a[0]|0,a[1]|0,a[2]|0)).getBlock());}catch(e){return 'ERR '+e;}}})).get()
+cmd /setblock -2 149 4 delightful:basalt_cabinet
+wait 10
+expect ^BLOCK delightful:basalt_cabinet$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var a='-2 149 4'.split(' ');return 'BLOCK '+BR.BLOCK.getKey(p.serverLevel().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(a[0]|0,a[1]|0,a[2]|0)).getBlock());}catch(e){return 'ERR '+e;}}})).get()
+cmd /setblock 2 149 3 delightful:chorus_pie
+wait 10
+expect ^BLOCK delightful:chorus_pie$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var a='2 149 3'.split(' ');return 'BLOCK '+BR.BLOCK.getKey(p.serverLevel().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(a[0]|0,a[1]|0,a[2]|0)).getBlock());}catch(e){return 'ERR '+e;}}})).get()
+cmd /setblock 4 149 5 delightful:acorn_sack
+wait 10
+expect ^BLOCK delightful:acorn_sack$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var a='4 149 5'.split(' ');return 'BLOCK '+BR.BLOCK.getKey(p.serverLevel().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(a[0]|0,a[1]|0,a[2]|0)).getBlock());}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+shot blocks
+expect ^FOOD [0-9]+ true$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var i=BR.ITEM.get(RL.parse('delightful:cactus_chili')),s=new (Java.type('net.minecraft.world.item.ItemStack'))(i),f=s.getFoodProperties(p);if(f==null)return 'FOOD none';p.setGameMode(Java.type('net.minecraft.world.level.GameType').SURVIVAL);p.getFoodData().setFoodLevel(5);i.finishUsingItem(s,p.serverLevel(),p);var ok=p.getFoodData().getFoodLevel()==5+f.nutrition();p.setGameMode(Java.type('net.minecraft.world.level.GameType').CREATIVE);return 'FOOD '+f.nutrition()+' '+ok;}catch(e){return 'ERR '+e;}}})).get()
+cmd /give @s delightful:cactus_chili 1
+wait 10
+expect ^HAS delightful:cactus_chili :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var s=mc.player.getInventory(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');for(var i=0;i<s.getContainerSize();i++)if(''+BR.ITEM.getKey(s.getItem(i).getItem())=='delightful:cactus_chili')return 'HAS delightful:cactus_chili '+i;return 'MISSING';}catch(e){return 'ERR '+e;}}})).get()
+slot 0
+wait 10
+shot chili
+logabsent An exception was thrown in the code of legacy 1.20.1 mod
+logabsent NoSuchFieldError
+logabsent NoSuchMethodError

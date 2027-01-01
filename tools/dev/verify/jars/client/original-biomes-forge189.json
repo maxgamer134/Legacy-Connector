@@ -1,0 +1,6 @@
+{"suite": "original-biomes-forge189",
+ "jars": [
+  {"line": ["1.8.9", "StorageDrawers-1.8.9"], "file": "StorageDrawers-1.8.9-2.7.0.jar", "project": "guitPqEi", "version": "x8IjhUYB", "size": 537253, "sha1": "6b7e21cc8fff2bf2fb92e9febf0492c0eb6d62ce", "sha512": "d604982f00338510747333359b076bb9d63bcf1f85a7ab5b7de0b7f142b39ea3216d4ea94fdd16bf4a6b27b65408e418adb095c0760aa75cdb7940faaa164ada", "url": "https://cdn.modrinth.com/data/guitPqEi/versions/x8IjhUYB/StorageDrawers-1.8.9-2.7.0.jar"},
+  {"line": ["1.8.9", "Chameleon-1.8.9"], "file": "Chameleon-1.8.9-1.1.5.jar", "project": "rZrAKGe1", "version": "6cgggR6B", "size": 80330, "sha1": "bb88c8b3556d2c0de7f2534552fb2044959feba9", "sha512": "741584b7a96c7fea153b78239d2b43dc5df833c864e542cd1ff884379a39f0c8d88ba467a066c6c8e11e9f37c206b5209c80ff3db699b52cbb0847f43d2884b9", "url": "https://cdn.modrinth.com/data/rZrAKGe1/versions/6cgggR6B/Chameleon-1.8.9-1.1.5.jar"}
+ ],
+ "missing": []}

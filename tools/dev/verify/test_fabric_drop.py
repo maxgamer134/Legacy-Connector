@@ -108,6 +108,12 @@ class Drop(unittest.TestCase):
         found = fabric_drop.culprits([SURVIVED, crash], fabric_drop.mods(self.mods))
         self.assertEqual(["first-1.0.jar"], list(found))
 
+    def test_the_sheets_warning_alone_blames_nobody(self):
+        only = ("[13:00:01] [Render thread/ERROR] [minecraft/Sheets]: net.minecraft.client.renderer.Sheets loaded too early, modded registry-based materials may not work correctly\n"
+                "java.lang.IllegalStateException\n"
+                "\tat TRANSFORMER/first@1.0/a.Client.init(Client.java:9) ~[?:?] {}\n")
+        self.assertEqual({}, fabric_drop.culprits([only], {"first.jar": ["first"]}))
+
     def test_a_mixin_that_ends_the_game(self):
         self.assertEqual({"second-2.0.jar": "java.lang.ClassNotFoundException: net.minecraft.client.Minecraft"}, self.blamed(ATTACH))
         self.assertEqual(["third-3.0.jar"], list(self.blamed(MERGED)))

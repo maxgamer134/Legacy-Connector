@@ -1,0 +1,5 @@
+{"suite": "bulktrade1201-refill",
+ "jars": [
+  {"line": ["1.20.1", "bulktrade-1.0.0"], "file": "bulktrade-1.0.0.jar", "project": "gM34U4xh", "version": "E2HiAXZr", "size": 10780, "sha1": "d2c9a35695e778916be32c3c69c24def5d21117c", "sha512": "c67ccbceaf97f386cbd3b915eb983e15ce56e23886bf930ba036093585162553ac567601fb6cf00acf083860f56272e10514dc2e1b4567a00f948598bcefc60a", "url": "https://cdn.modrinth.com/data/gM34U4xh/versions/E2HiAXZr/bulktrade-1.0.0.jar"}
+ ],
+ "missing": []}

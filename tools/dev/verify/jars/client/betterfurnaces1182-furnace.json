@@ -1,0 +1,7 @@
+{"suite": "betterfurnaces1182-furnace",
+ "jars": [
+  {"line": ["1.18.2", "BetterFurnaces-1.18.2-1.0-forge"], "file": "BetterFurnaces-1.18.2-1.0-forge.jar", "project": "ZXOYCX2A", "version": "ZYGdY2vh", "size": 487748, "sha1": "5c9592170e9fe018714b6860d8484327806ee12d", "sha512": "fff1336691be4c1635b5a565ab73c0c5b63503f6611228d4e32c9c698b6a2383d2f029eda2edfaf804916dad63722640f96f3b7fda1b759dc92ee81f0597b4e4", "url": "https://cdn.modrinth.com/data/ZXOYCX2A/versions/ZYGdY2vh/BetterFurnaces-1.18.2-1.0-forge.jar"},
+  {"line": ["1.18.2", "FactoryAPI-1.18.2-2.0-forge"], "file": "FactoryAPI-1.18.2-2.0-forge.jar", "project": "nkTZHOLD", "version": "Tln7LprK", "size": 163840, "sha1": "5352e4322a037c5cdaa055953c74ea557c24fbef", "sha512": "1bceee67ef262652d491d2dcc5790bcd6142190815752e39f8b2f4aad83b4b37fba301933273a9b0c8b5fe8b9843a0db47c7b99063caba3c1b1b582d0bae6d4b", "url": "https://cdn.modrinth.com/data/nkTZHOLD/versions/Tln7LprK/FactoryAPI-1.18.2-2.0-forge.jar"},
+  {"line": ["1.18.2", "architectury-4.12.94-forge"], "file": "architectury-4.12.94-forge.jar", "project": "lhGA9TYQ", "version": "3ChyUkZQ", "size": 552356, "sha1": "a6705e4ae7acb91870cdb63bc86dadf3dd97ec08", "sha512": "c6e57cb00b5a05fec9ac621a2da49ae755586e48b3ad4d20538b247f843c3accf52adf8f9cf4b66b330c8170c8b1d1b31f949157952da86c12289263ae71d099", "url": "https://cdn.modrinth.com/data/lhGA9TYQ/versions/3ChyUkZQ/architectury-4.12.94-forge.jar"}
+ ],
+ "missing": []}

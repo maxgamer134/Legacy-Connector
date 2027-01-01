@@ -1,0 +1,5 @@
+{"suite": "b173-btw-mill",
+ "jars": [
+  {"line": ["b1.7.3", "BTWMod"], "file": "BTWMod2-94.zip", "project": "gnwDU966", "version": "m8nrqEYe", "size": 383835, "sha1": "1cdae45e2c689bd50fb0a1b9be58f3004d86d706", "sha512": "239704632ac072936a913163b012f20398d6b6c189f2158f59ebb33bed6897cef365758319094aadfdf4ed3a884141cf090aa7dec45bc6cef2b2e8f385e64372", "url": "https://cdn.modrinth.com/data/gnwDU966/versions/m8nrqEYe/BTWMod2-94.zip"}
+ ],
+ "missing": []}

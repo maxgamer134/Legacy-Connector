@@ -1,0 +1,31 @@
+# Conditions of a data file are tested in order (legacyconnector:in_order): Spartan Weaponry's recipes for Apotheosis ask mod_loaded first and then
+# Apotheosis' own condition type, which nobody registered here; its smelting recipes of absent metals answer null. Both were "Parsing error loading recipe".
+# A normal recipe with the mod's own condition (iron dagger) is there and makes its item, and the ones for absent mods are not.
+failures: all
+mods: 1.20.1 SpartanWeaponry-1.20.1-forge-3.2.1-all
+world: minecraft:flat
+expect ^LOADED true$ :: 'LOADED'+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('spartanweaponry')
+cmd /gamemode creative @s
+cmd /fill -12 148 -12 12 148 12 minecraft:smooth_stone
+cmd /fill -12 149 -12 12 158 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 15
+cmd /clear @s
+wait 20
+expect ^RECIPE spartanweaponry:iron_dagger :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var o=server.getRecipeManager().byKey(Java.type('net.minecraft.resources.ResourceLocation').parse('spartanweaponry:iron_dagger'));return o.isPresent()?'RECIPE spartanweaponry:iron_dagger '+o.get().value().getClass().getSimpleName():'ABSENT';}catch(e){return 'ERR '+e;}}})).get()
+expect ^RECIPE spartanweaponry:iron_arrow :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var o=server.getRecipeManager().byKey(Java.type('net.minecraft.resources.ResourceLocation').parse('spartanweaponry:iron_arrow'));return o.isPresent()?'RECIPE spartanweaponry:iron_arrow '+o.get().value().getClass().getSimpleName():'ABSENT';}catch(e){return 'ERR '+e;}}})).get()
+expect ^ABSENT true true$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var R=Java.type('net.minecraft.resources.ResourceLocation'),m=server.getRecipeManager();return 'ABSENT '+m.byKey(R.parse('spartanweaponry:compat/apotheosis/fletching/iron_arrow')).isEmpty()+' '+m.byKey(R.parse('spartanweaponry:electrum_nugget_from_blasting_electrum_weapons')).isEmpty();}catch(e){return 'ERR '+e;}}})).get()
+expect ^CRAFTS spartanweaponry:iron_dagger$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var IS=Java.type('net.minecraft.world.item.ItemStack'),I=Java.type('net.minecraft.world.item.Items'),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),R=Java.type('net.minecraft.resources.ResourceLocation');var L=Java.type('java.util.List').of(new IS(I.IRON_INGOT),new IS(BR.ITEM.get(R.parse('spartanweaponry:simple_handle'))));var r=server.getRecipeManager().getRecipeFor(Java.type('net.minecraft.world.item.crafting.RecipeType').CRAFTING,Java.type('net.minecraft.world.item.crafting.CraftingInput').of(1,2,L),server.overworld());return r.isEmpty()?'none':'CRAFTS '+BR.ITEM.getKey(r.get().value().getResultItem(server.registryAccess()).getItem());}catch(e){return 'ERR '+e;}}})).get()
+cmd /give @s spartanweaponry:iron_dagger 1
+wait 10
+expect ^HAS spartanweaponry:iron_dagger :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var s=mc.player.getInventory(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');for(var i=0;i<s.getContainerSize();i++)if(''+BR.ITEM.getKey(s.getItem(i).getItem())=='spartanweaponry:iron_dagger')return 'HAS spartanweaponry:iron_dagger '+i;return 'MISSING';}catch(e){return 'ERR '+e;}}})).get()
+cmd /give @s spartanweaponry:iron_katana 1
+wait 10
+expect ^HAS spartanweaponry:iron_katana :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var s=mc.player.getInventory(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');for(var i=0;i<s.getContainerSize();i++)if(''+BR.ITEM.getKey(s.getItem(i).getItem())=='spartanweaponry:iron_katana')return 'HAS spartanweaponry:iron_katana '+i;return 'MISSING';}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+shot spartan-weapons
+cmd /summon minecraft:item_display -0.8 150.2 3.0 {item:{id:"spartanweaponry:iron_dagger",count:1},item_display:"none",Rotation:[25f,0f]}
+cmd /summon minecraft:item_display 1.2 150.2 3.0 {item:{id:"minecraft:iron_sword",count:1},item_display:"none",Rotation:[25f,0f]}
+wait 20
+wait 10
+shot dagger-model
+logabsent Parsing error loading recipe spartanweaponry

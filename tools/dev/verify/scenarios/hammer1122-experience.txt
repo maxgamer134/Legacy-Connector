@@ -1,0 +1,35 @@
+# Tools that break more than one block (1.12.2). Tinkers' hammer (ToolHelper.breakExtraBlock) asks ForgeHooks.onBlockBreakEvent for each further block, harvests it and drops
+# the experience that call returned; it always returned 0 here, so only the middle ore gave any. A gem ore of Biomes O' Plenty gives 3 to 7 (BlockBOPGemOre.getExpDrop), as the
+# game's diamond ore does: nine of either give 27 to 63, and not twice that.
+# Botania's manasteel shears cut a leaf block in their own onBlockStartBreak and take mana for it when the player has some: they stay unworn.
+# judge: a hole of three by three in the wall of gem ores with coloured gems on the ground, the hammer in the hand.
+mods: 1.12.2 Mantle-1.12
+mods: 1.12.2 TConstruct-1.12.2-2.13
+mods: 1.12.2 BiomesOPlenty-1.12.2-7.0.1.2445
+mods: 1.12.2 Botania
+mods: 1.12.2 Baubles-1.12
+cmd /gamerule doMobSpawning false
+cmd /fill -6 148 -6 6 148 6 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /gamemode survival
+cmd /clear @s
+wait 20
+js lcJ=Java.type;lcR=lcJ("net.minecraft.core.registries.BuiltInRegistries");lcBP=lcJ("net.minecraft.core.BlockPos");lcRL=function(s){return lcJ("net.minecraft.resources.ResourceLocation").parse(s);};lcOn=function(f){var o="";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p,p.serverLevel()));}catch(x){o="failed "+x;}});return o;}; "x"
+expect ^cobalt hammer in hand$ :: lcOn(function(p,l){var TR=lcJ("slimeknights.tconstruct.library.TinkerRegistry"),S=lcJ("org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122"),m=new (lcJ("java.util.ArrayList"))();["wood","cobalt","cobalt","cobalt"].forEach(function(n){m.add(TR.getMaterial(n));});var t=S.fromModern(new (lcJ("net.minecraft.world.item.ItemStack"))(lcR.ITEM.get(lcRL("tconstruct:hammer")))).getItem();p.setItemInHand(lcJ("net.minecraft.world.InteractionHand").MAIN_HAND,S.toModern(t.buildItem(m)));return "cobalt hammer in hand";})
+js lcWall=function(id,p,l){var b=lcR.BLOCK.get(lcRL(id)).defaultBlockState();for(var x=-2;x<=2;x++)for(var y=149;y<=152;y++)l.setBlock(new lcBP(x,y,3),b,2);}; "x"
+js lcDig=function(id){return lcOn(function(p,l){for(var e of l.getAllEntities())if(/experience_orb|entity.minecraft.item/.test(String(e.getType())))e.discard();lcWall(id,p,l);p.gameMode.destroyBlock(new lcBP(0,150,3));var gone=0,xp=0;for(var x=-1;x<=1;x++)for(var y=149;y<=151;y++)if(l.getBlockState(new lcBP(x,y,3)).isAir())gone++;for(var e of l.getAllEntities())if(String(e.getType()).indexOf("experience_orb")>=0){var t=e.saveWithoutId(new (lcJ("net.minecraft.nbt.CompoundTag"))());xp+=t.getShort("Value")*Math.max(1,t.getInt("Count"));}return "gone "+gone+" "+(xp>=27&&xp<=63?"right":"wrong")+", "+xp;});}; "x"
+wait 10
+js lcOre=(function(){for(var b of lcR.BLOCK){var k=String(lcR.BLOCK.getKey(b));if(/^biomesoplenty:gem_ore/.test(k))return k;}return "none";})(); lcOre
+expect ^gone 9 right :: lcDig(lcOre)
+wait 5
+shot hammer1122-experience
+expect ^gone 9 right :: lcDig("minecraft:diamond_ore")
+# shears with mana at hand
+cmd /clear @s
+cmd /item replace entity @s hotbar.0 with botania:manasteelshears
+cmd /item replace entity @s hotbar.1 with botania:manatablet[custom_data={mana:500000}]
+slot 0
+wait 20
+js lcLeaf=(function(){for(var b of lcR.BLOCK){var k=String(lcR.BLOCK.getKey(b));if(/^biomesoplenty:leaves_0/.test(k))return k;}return "none";})(); lcLeaf
+expect ^gone true, worn 0, mana taken true, dropped biomesoplenty:leaves :: lcOn(function(p,l){for(var e of l.getAllEntities())if(/entity.minecraft.item/.test(String(e.getType())))e.discard();var a=new lcBP(0,150,3),D=lcJ("net.minecraft.core.component.DataComponents");l.setBlock(a,lcR.BLOCK.get(lcRL(lcLeaf)).defaultBlockState(),2);p.gameMode.destroyBlock(a);var d="nothing";for(var e of l.getAllEntities())if(/entity.minecraft.item/.test(String(e.getType())))d=String(lcR.ITEM.getKey(e.getItem().getItem()));return "gone "+l.getBlockState(a).isAir()+", worn "+p.getInventory().getItem(0).getDamageValue()+", mana taken "+(p.getInventory().getItem(1).get(D.CUSTOM_DATA).copyTag().getInt("mana")<500000)+", dropped "+d;})
+logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError)

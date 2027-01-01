@@ -1,0 +1,108 @@
+# Fabric 1.18.2 mods in use: Pockets (an item put into the pocket of leather leggings by a right click in the inventory), No Tree Punching (a log does not break by hand,
+# it does with the flint axe), EnchantedShulkers (its enchantment goes on a shulker box).
+# Jars: tools/dev/verify/jars/client/fabric1182-use-b.json.
+mods: fabric-1.18.2 Pockets-1.18.2-0.9.0.jar
+mods: fabric-1.18.2 notreepunching-fabric-1.18.2-5.1.0.jar
+mods: fabric-1.18.2 enchantedshulkers-1.0.4+1.18.2.jar
+mods: . connector-2.0.0-beta.17+1.21.1-full.jar
+mods: . forgified-fabric-api-0.116.15+2.3.6+1.21.1.jar
+prop: legacyconnector.fabric1182=true
+failures: all
+wait 40
+expect ^loaded( true){3}$ :: (function(){var M=Java.type('net.neoforged.fml.ModList').get();return 'loaded '+['pockets','notreepunching','enchantedshulkers'].map(function(i){return M.isLoaded(i);}).join(' ');})()
+cmd /gamerule doMobSpawning false
+cmd /gamemode creative @s
+cmd /clear @s
+cmd /time set noon
+cmd /fill -8 148 -8 8 148 8 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 20
+wait 20
+# Pockets
+cmd /gamemode survival @s
+cmd /item replace entity @s armor.legs with minecraft:leather_leggings
+cmd /item replace entity @s hotbar.0 with minecraft:diamond 5
+wait 20
+js (function(){mc.executeBlocking(function(){mc.gameMode.handleInventoryMouseClick(mc.player.inventoryMenu.containerId,36,0,Java.type('net.minecraft.world.inventory.ClickType').PICKUP,mc.player);mc.gameMode.handleInventoryMouseClick(mc.player.inventoryMenu.containerId,7,1,Java.type('net.minecraft.world.inventory.ClickType').PICKUP,mc.player);});return 'clicked';})()
+wait 20
+expect ^cursor true slot true$ :: 'cursor '+mc.player.inventoryMenu.getCarried().isEmpty()+' slot '+mc.player.getInventory().getItem(0).isEmpty()
+expect diamond :: ''+mc.player.getInventory().getArmor(1).getComponents()
+inv
+wait 20
+shot fabric1182-use-b-pockets
+close
+close
+cmd /kill @e[type=!player]
+cmd /clear @s
+cmd /fill -8 149 -8 8 156 8 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 20
+wait 10
+# No Tree Punching
+cmd /gamemode survival @s
+cmd /setblock 0 150 2 minecraft:oak_log
+cmd /tp @s 0.5 149 0.5 0 5
+wait 20
+attack 120
+wait 10
+expect oak_log :: ''+mc.level.getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(0,150,2))
+cmd /item replace entity @s hotbar.0 with notreepunching:flint_axe
+slot 0
+wait 10
+attack 160
+wait 10
+expect air :: ''+mc.level.getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(0,150,2))
+cmd /setblock 1 149 2 notreepunching:stone_loose_rock
+cmd /setblock -1 149 2 notreepunching:ceramic_large_vessel
+cmd /tp @s -0.5 149 0.5 0 35
+wait 20
+use
+wait 20
+expect (?i)vessel :: mc.screen == null ? 'none' : ''+mc.screen.getClass().getName()
+shot fabric1182-use-b-vessel
+close
+close
+cmd /kill @e[type=!player]
+cmd /clear @s
+cmd /fill -8 149 -8 8 156 8 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 20
+wait 10
+# EnchantedShulkers: its category asks an item tag; /enchant puts it on
+cmd /gamemode survival @s
+cmd /item replace entity @s hotbar.1 with minecraft:shulker_box[container=[{slot:0,item:{id:"minecraft:cobblestone",count:1}}]]
+slot 1
+wait 5
+cmd /enchant @s enchantedshulkers:siphon
+wait 5
+expect siphon :: ''+mc.player.getInventory().getItem(1).get(Java.type('net.minecraft.core.component.DataComponents').ENCHANTMENTS)
+slot 0
+wait 10
+cmd /summon item ~ ~ ~ {Item:{id:"minecraft:cobblestone",count:5},PickupDelay:0s}
+wait 60
+expect 6 minecraft:cobblestone|[Cc]ount:6 :: (function(){var DC=Java.type('net.minecraft.core.component.DataComponents');var r=[];var a=mc.player.getInventory().items;for(var i=0;i<a.size();i++){var x=a.get(i);if(x.isEmpty())continue;var c=x.get(DC.CONTAINER);r.push(''+x+' container='+(c==null?'none':c.nonEmptyStream().toList())+' be='+x.get(DC.BLOCK_ENTITY_DATA)+' custom='+x.get(DC.CUSTOM_DATA));}return r.join('; ');})()
+inv
+wait 20
+shot fabric1182-use-b-shulker
+close
+close
+# the anvil takes the Siphon book on a shulker box (survival: creative takes anything)
+cmd /clear @s
+cmd /setblock 0 149 2 minecraft:anvil
+cmd /tp @s 0.5 149 0.5 0 35
+cmd /xp set @s 30 levels
+cmd /item replace entity @s hotbar.0 with minecraft:shulker_box
+cmd /item replace entity @s hotbar.1 with minecraft:enchanted_book[stored_enchantments={levels:{"enchantedshulkers:siphon":1}}]
+slot 8
+wait 20
+holduse 2
+wait 20
+expect AnvilScreen :: mc.screen == null ? 'none' : ''+mc.screen.getClass().getName()
+js (function(){mc.executeBlocking(function(){var C=Java.type('net.minecraft.world.inventory.ClickType'),m=mc.player.containerMenu;mc.gameMode.handleInventoryMouseClick(m.containerId,30,0,C.QUICK_MOVE,mc.player);mc.gameMode.handleInventoryMouseClick(m.containerId,31,0,C.QUICK_MOVE,mc.player);});return 'moved';})()
+wait 20
+expect shulker_box.*siphon :: (function(){var x=mc.player.containerMenu.getSlot(2).getItem();return 'result '+x.getItem()+' '+x.get(Java.type('net.minecraft.core.component.DataComponents').ENCHANTMENTS);})()
+wait 10
+shot fabric1182-use-b-anvil
+close
+logabsent NoSuchMethodError
+logabsent NoSuchFieldError
+logabsent AbstractMethodError
+logabsent could not be asked for
+logabsent cannot run here and is left out

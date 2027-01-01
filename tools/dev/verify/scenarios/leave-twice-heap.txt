@@ -1,0 +1,35 @@
+# Leaving a world twice in one session keeps nothing of it: after the second time the heap (counted after a full collection) holds no client level, server
+# level, integrated server, chunk or player any more, and none of the old mods' world wrappers and entities. Before each leaving, entities and block
+# entities of the mods stand in the world. The numbers are logged as HEAP lines also when they are right.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh leave-twice-heap
+failures: all
+mods: 1.7.10 Thaumcraft-1.7.10-4.2.3.5
+mods: 1.7.10 Baubles
+mods: 1.12.2 Botania r1.10
+mods: 1.12.2 Baubles
+world: minecraft:flat
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+js lcfill=function(){var r='';server.executeBlocking(function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),B=Java.type('net.minecraft.core.BlockPos'),L=server.overworld(),E=0,T=0,i=0,k=0;R.ENTITY_TYPE.forEach(function(t){var n=R.ENTITY_TYPE.getKey(t).getNamespace();if(n!='thaumcraft'&&n!='botania')return;if(i++>40)return;try{var e=t.create(L);if(e==null)return;e.setInvulnerable(true);e.moveTo(-10+(i%7)*3,-58,6+Math.floor(i/7)*3,0,0);try{e.setNoAi(true);e.setPersistenceRequired();}catch(x){}if(L.addFreshEntity(e))E++;}catch(x){}});R.BLOCK.forEach(function(b){var n=R.BLOCK.getKey(b).getNamespace();if((n!='thaumcraft'&&n!='botania')||k>80)return;try{var s=b.defaultBlockState();if(!s.hasBlockEntity())return;var p=new B(-10+(k%9)*2,-59,-6-Math.floor(k/9)*2);k++;L.setBlock(p,s,3);if(L.getBlockEntity(p)!=null)T++;}catch(x){}});r='FILLED entities '+E+' block entities '+T;});log.info(r);return r;}; "ready"
+js lccount=function(when){var M=Java.type('java.lang.management.ManagementFactory').getPlatformMBeanServer(),N=Java.type('javax.management.ObjectName'),h=String(M.invoke(new N('com.sun.management:type=DiagnosticCommand'),'gcClassHistogram',Java.to([Java.to([],'java.lang.String[]')],'java.lang.Object[]'),Java.to(['[Ljava.lang.String;'],'java.lang.String[]')));var held=[],n=0;h.split('\n').forEach(function(l){var m=/^\s*\d+:\s+(\d+)\s+(\d+)\s+(\S+)/.exec(l);if(!m)return;var c=m[3];if(/^\[|\$\$?Lambda|\$[0-9]+$/.test(c))return;if(/^net\.minecraft\.(client\.multiplayer\.ClientLevel|server\.level\.(ServerLevel|ServerPlayer|ServerChunkCache)|client\.server\.IntegratedServer|client\.player\.LocalPlayer|world\.level\.chunk\.LevelChunk)$/.test(c)||/^legacyconnector\.v1_(7_10|12_2)\.net\.minecraft\.(world\.World(Server|Client)?|world\.chunk\.Chunk|entity\.player\.EntityPlayer(MP|SP)?)$/.test(c)||/^(thaumcraft\.common\.(entities|tiles)|vazkii\.botania\.common\.(entity|block\.tile))\.(.*\.)?(Entity|Tile)[A-Za-z]+$/.test(c)||/\.v1_(7_10|12_2)\.entity\.Legacy[A-Za-z]*Host$/.test(c)){held.push(c.replace(/^.*\./,'')+'='+m[1]);n+=Number(m[1]);}});var rt=Java.type('java.lang.Runtime').getRuntime(),r='HEAP '+when+' held '+n+' used '+Math.round((rt.totalMemory()-rt.freeMemory())/1048576)+' MB '+held.join(' ');log.info(r);return r;}; "ready"
+wait 40
+expect ^HEAP empty-world held [1-9] :: lccount("empty-world")
+expect ^FILLED entities [1-9][0-9]* block entities [1-9] :: lcfill()
+wait 60
+shot leave-twice-heap-world
+expect ^HEAP first-world held [1-9] :: lccount("first-world")
+js java.lang.System.setProperty("lc.level", String(mc.getLevelSource().getBaseDir().toFile().list()[0]))
+js var G = Java.type("net.minecraft.client.gui.screens.GenericMessageScreen"); var C = Java.type("net.minecraft.network.chat.Component"); var T = Java.type("net.minecraft.client.gui.screens.TitleScreen"); mc.level.disconnect(); mc.disconnect(new G(C.translatable("menu.savingLevel"))); mc.setScreen(new T()); "left"
+expect within 60 true :: String(mc.level == null && mc.getSingleplayerServer() == null)
+wait 100
+expect ^HEAP left-once :: lccount("left-once")
+js mc.createWorldOpenFlows().openWorld(String(java.lang.System.getProperty("lc.level")), function () {})
+expect within 120 ^Player$ :: mc.player == null ? "none" : "Player"
+wait 100
+expect ^HEAP second-world held [1-9] :: lccount("second-world")
+js var G = Java.type("net.minecraft.client.gui.screens.GenericMessageScreen"); var C = Java.type("net.minecraft.network.chat.Component"); var T = Java.type("net.minecraft.client.gui.screens.TitleScreen"); mc.level.disconnect(); mc.disconnect(new G(C.translatable("menu.savingLevel"))); mc.setScreen(new T()); "left"
+expect within 60 true :: String(mc.level == null && mc.getSingleplayerServer() == null)
+wait 100
+expect ^HEAP left-twice held 0 :: lccount("left-twice")
+shot leave-twice-heap-title

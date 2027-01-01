@@ -1,0 +1,19 @@
+# A brush of 5x5 columns that changes the biome, dragged over 60 columns twice (desert, then jungle), one step a tick: what a held mouse button in
+# ChromatiCraft's biome painter (1.7.10) does on the server through DragonAPI's setBiomeForXZ. The answer has the server's time per step, the processor time
+# of the render thread meanwhile (each biome packet has the client build 3x3 chunks again) and whether both sides ended with the same biome.
+# judge: compare two builds; first without performance mods (NOPERF=1), then with them.
+#   SEARCH_EXTRA=<folder with the two jars> tools/dev/verify-client.sh biome-brush-1710
+failures: all
+mods: 1.7.10 ChromatiCraft
+mods: 1.7.10 DragonAPI
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule randomTickSpeed 0
+cmd /time set 6000
+cmd /tp @s 0.5 100 -8.5 0 45
+wait 200
+expect ^PAINTING$ :: (function(){var S=Java.type('java.lang.System'),T=Java.type('java.lang.management.ManagementFactory').getThreadMXBean();function cls(n){try{return Java.type(n);}catch(e){return Java.type('java.lang.Class').forName(n,true,Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader()).static;}}var H=cls('Reika.DragonAPI.Libraries.World.ReikaWorldHelper'),B=Java.type('legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenBase'),W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World');st={n:0,ns:0,cpu0:T.getCurrentThreadCpuTime(),t0:S.nanoTime(),end:0,err:''};Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.bus.api.EventPriority').NORMAL,false,Java.type('net.neoforged.neoforge.event.tick.ServerTickEvent$Pre').class,new (Java.type('java.util.function.Consumer'))({accept:function(e){if(st.n>=120)return;var a=S.nanoTime();try{var w=W.mcc$wrap(server.overworld()),s=st.n%60,b=B.getBiome(st.n<60?2:21);for(var i=0;i<5;i++)for(var k=0;k<5;k++)H.setBiomeForXZ(w,-30+s+i,10+k,b,true);}catch(x){st.err=String(x);}st.ns+=S.nanoTime()-a;if(++st.n>=120)st.end=S.nanoTime();}}));return 'PAINTING';})()
+wait 220
+expect ^PAINTED 120 ticks.*both sides 15 of 15 :: (function(){var S=Java.type('java.lang.System'),T=Java.type('java.lang.management.ManagementFactory').getThreadMXBean();if(st.err)return 'PAINTED '+st.err;var P=Java.type('net.minecraft.core.BlockPos'),same=0,all=0;for(var x=-28;x<=30;x+=4){all++;var p=new P(x,60,12),c=String(mc.level.getBiome(p).unwrapKey()),s=String(server.overworld().getBiome(p).unwrapKey());if(c==s&&c.indexOf('jungle')>=0)same++;}return 'PAINTED '+st.n+' ticks, server ms per tick '+(st.ns/st.n/1e6).toFixed(2)+', render thread cpu s '+((T.getCurrentThreadCpuTime()-st.cpu0)/1e9).toFixed(2)+' in '+((S.nanoTime()-st.t0)/1e9).toFixed(1)+' s, jungle on both sides '+same+' of '+all+', '+mc.getFps()+' fps';})()
+shot biome-brush-1710

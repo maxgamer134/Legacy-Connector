@@ -16,6 +16,7 @@ cmd /give @s enderio:blockpaintedstair
 wait 20
 inv
 wait 20
+expect ^CreativeModeInventoryScreen$ :: mc.screen == null ? 'none' : mc.screen.getClass().getSimpleName()
 shot enderio-painted-items
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/enderio-painted-items.js").normalize().toAbsolutePath())); "loaded"
 expect six original item renderers verified :: paintCheck()

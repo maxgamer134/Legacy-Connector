@@ -24,6 +24,9 @@ SOURCES = {
     "1.16.5": dict(mcp="https://maven.minecraftforge.net/de/oceanlabs/mcp/mcp_config/1.16.5-20210115.111550/mcp_config-1.16.5-20210115.111550.zip",
                    forge="https://maven.minecraftforge.net/net/minecraftforge/forge/1.16.5-36.2.39/forge-1.16.5-36.2.39-universal.jar",
                    meta="https://piston-meta.mojang.com/v1/packages/fba9f7833e858a1257d810d21a3a9e3c967f9077/1.16.5.json"),
+    "1.16.1": dict(mcp="https://maven.minecraftforge.net/de/oceanlabs/mcp/mcp_config/1.16.1-20200625.160719/mcp_config-1.16.1-20200625.160719.zip",
+                   forge="https://maven.minecraftforge.net/net/minecraftforge/forge/1.16.1-32.0.108/forge-1.16.1-32.0.108-universal.jar",
+                   meta="https://piston-meta.mojang.com/v1/packages/54fa3af57d041d2771e66d390197b2c0288e697c/1.16.1.json"),
     "1.14.4": dict(mcp="https://maven.minecraftforge.net/de/oceanlabs/mcp/mcp_config/1.14.4-20201018.162339/mcp_config-1.14.4-20201018.162339.zip",
                    forge="https://maven.minecraftforge.net/net/minecraftforge/forge/1.14.4-28.2.26/forge-1.14.4-28.2.26-universal.jar",
                    meta="https://piston-meta.mojang.com/v1/packages/be146d5f66a3627ed0a87c234c4d8dde8ab35098/1.14.4.json"),
@@ -242,7 +245,21 @@ def load_api(work, ver):
                 methods[c].add((nm2, map_desc(d, mcp2moj)))
             for nm, d, a in fs:
                 fields[c].add(srg_field.get(nm, nm) if nm.startswith("field_") else nm)
-    return dict(classes=classes, methods=methods, fields=fields, mcp2moj=mcp2moj, srg_field=srg_field, srg_method=srg_method)
+    ftypes = {(mc, nm): desc for mc, items in moj.members.items() for kind, nm, desc, on in items if kind == "F"}
+    return dict(classes=classes, methods=methods, fields=fields, mcp2moj=mcp2moj, srg_field=srg_field, srg_method=srg_method, ftypes=ftypes)
+
+
+def interfaces(work, ver):
+    """The vanilla interfaces of one version, in Mojang names (call after load_api, which fetched the files)."""
+    moj = Mojang((work / ver / "client.txt").read_text(encoding="utf-8"))
+    out = set()
+    with zipfile.ZipFile(work / ver / "client.jar") as z:
+        for n in z.namelist():
+            if n.endswith(".class"):
+                c, _, _, _, _, _, acc = parse_class(z.read(n))
+                if acc & 0x0200 and c in moj.obf2moj:
+                    out.add(moj.obf2moj[c])
+    return out
 
 
 def hierarchy(api, owner):

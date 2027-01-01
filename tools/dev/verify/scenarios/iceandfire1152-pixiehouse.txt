@@ -1,0 +1,36 @@
+# 1.15.2 in a real client: Ice and Fire's pixie house and death worm gauntlet. The block iceandfire:pixie_house_oak (its model is empty, only the mod's tile entity renderer draws it) is placed, and iceandfire:deathworm_gauntlet_white (builtin/entity, drawn by the mod's
+# item renderer) is held in the off hand, which draws nothing while empty. Each must change the picture.
+# Run: SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh iceandfire1152-pixiehouse
+mods: 1.15.2 iceandfire-2.1.0-1.15.2
+mods: 1.15.2 citadel-1.1.11-1.15.2
+failures: all
+cmd /gamerule fallDamage false
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doImmediateRespawn true
+cmd /gamerule sendCommandFeedback false
+cmd /time set 6000
+cmd /weather clear
+wait 40
+expect ^LOADED all$ :: (function(){var L=Java.type('net.neoforged.fml.ModList').get();return 'LOADED '+(L.isLoaded('iceandfire')?'all':'without iceandfire');})()
+cmd /fill -12 149 -12 12 149 12 minecraft:smooth_stone
+cmd /fill -12 150 -12 12 160 12 minecraft:air
+cmd /gamemode creative @s
+cmd /tp @s 0.5 150 -2.5 0 20
+js mc.execute(function(){mc.options.hideGui=true;mc.options.entityShadows().set(false);mc.options.bobView().set(false);mc.options.cloudStatus().set(Java.type('net.minecraft.client.CloudStatus').OFF);}); 'plain'
+js var SHOT=function(x0,x1,y0,y1){var out=null;mc.gui.getChat().clearMessages(false);mc.executeBlocking(function(){var im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=im.getWidth(),h=im.getHeight(),a=[];for(var y=Math.floor(h*y0);y<h*y1;y+=2)for(var x=Math.floor(w*x0);x<w*x1;x+=2)a.push(im.getPixelRGBA(x,y));im.close();out=a;});return out;}; var DIFF=function(a,b){var n=0;for(var i=0;i<a.length;i++){var p=a[i],q=b[i];if(Math.abs((p&255)-(q&255))+Math.abs(((p>>8)&255)-((q>>8)&255))+Math.abs(((p>>16)&255)-((q>>16)&255))>40)n++;}return n;}; 'defined'
+wait 40
+js var EMPTY=SHOT(0.2,0.8,0.25,0.85); 'taken'
+cmd /setblock 0 150 0 iceandfire:pixie_house_oak
+wait 60
+expect ^BLOCK drawn$ :: (function(){var n=DIFF(SHOT(0.2,0.8,0.25,0.85),EMPTY);return n>300?'BLOCK drawn':'BLOCK '+n+' of '+EMPTY.length+' samples';})()
+shot iceandfire1152-pixiehouse-block
+cmd /setblock 0 150 0 minecraft:air
+js mc.execute(function(){mc.options.hideGui=false;}); 'gui'
+wait 60
+js var HAND=SHOT(0.0,0.3,0.6,1.0); 'taken'
+cmd /item replace entity @s weapon.offhand with iceandfire:deathworm_gauntlet_white
+wait 60
+expect ^HELD drawn$ :: (function(){var n=DIFF(SHOT(0.0,0.3,0.6,1.0),HAND);return n>100?'HELD drawn':'HELD '+n+' of '+HAND.length+' samples';})()
+shot iceandfire1152-pixiehouse-held
+logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|ClassCastException|Reported exception thrown|failed \(logged once\)|An exception was thrown in the code of legacy)

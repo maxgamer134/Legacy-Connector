@@ -1,0 +1,53 @@
+# A world of Blood Magic 1.12.2 alone, opened with its 1.20.1 version beside it, once more with both, and without the 1.20.1 one: the 1.12.2 mod's blocks,
+# all its items in chests, the inventory, a chest cart, an altar with blood and a slate, and the soul network stay its own (core/UnitWorlds, SavedDataFiles).
+mods: 1.12.2 BloodMagic-1.12.2
+mods: 1.12.2 Guide-API-1.12
+mods: 1.20.1 BloodMagic-1.18-1.20.1
+mods: . curios-neoforge
+mods: . Patchouli-1.21.1
+later: BloodMagic-1.18-1.20.1
+failures: all
+cmd /gamemode creative @s
+cmd /tp @s 11 -46 32 180 50
+wait 60
+expect ^made \d+ blocks \d+ items, altar took 4000 left \[\]$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/two-versions-world.js").normalize().toAbsolutePath())).make(server)
+wait 1300
+# the altar has put 1000 LP in its outlet by then and rests
+expect ^kept 3\d blocks, bloodmagic:altar 3000 LP holds bloodmagic:slate\S* x1, network 12345 LP, cart with bloodmagic:altar x3$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/two-versions-world.js").normalize().toAbsolutePath())).save(server)
+expect ^altar 0\.00 0\.00 \S+, demon_pylon 0\.00 0\.00 ModernView$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/two-versions-world.js").normalize().toAbsolutePath())).icons(mc,'bloodmagic')
+shot start1-alone
+js load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/two-versions-world.js").normalize().toAbsolutePath())).show(mc)
+wait 8
+shot start1-inventory
+close
+# second start: the 1.20.1 version beside it
+restart +BloodMagic-1.18-1.20.1
+wait 60
+expect ^same \d{3} wrong 0 \[\] altar bloodmagic_l1122:altar 3000 LP holds bloodmagic_l1122:slate\S* x1 network 12345 LP$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/two-versions-world.js").normalize().toAbsolutePath())).check(server,'bloodmagic_l1122')
+# a dated copy of what was changed: the player, who is in level.dat too
+expect ^\d+ \S+/level\.dat .*playerdata/player\.dat :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/two-versions-world.js").normalize().toAbsolutePath())).backups(server)
+expect legacy_BloodMagic-SoulNetworks\.dat.*legacyconnector_units\.dat :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/two-versions-world.js").normalize().toAbsolutePath())).data(server)
+expect ^altar 0\.00 0\.00 \S+, demon_pylon 0\.00 0\.00 ModernView$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/two-versions-world.js").normalize().toAbsolutePath())).icons(mc,'bloodmagic_l1122')
+shot start2-both
+js load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/two-versions-world.js").normalize().toAbsolutePath())).show(mc)
+wait 8
+shot start2-inventory
+close
+expect ^added$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/two-versions-world.js").normalize().toAbsolutePath())).addNewer(server)
+wait 40
+# third start, the same mods: each version's things in one chunk stay its own
+restart
+wait 60
+expect ^same \d{3} wrong 0 \[\] altar bloodmagic_l1122:altar 3000 LP holds bloodmagic_l1122:slate\S* x1 network 12345 LP$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/two-versions-world.js").normalize().toAbsolutePath())).check(server,'bloodmagic_l1122')
+expect ^Block\{bloodmagic:altar\}\S* bloodmagic:altar x5 bloodmagic:altar x7 network 777$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/two-versions-world.js").normalize().toAbsolutePath())).newer(server)
+shot start3-both
+# fourth start: the 1.20.1 version is gone again
+restart -BloodMagic-1.18-1.20.1
+wait 60
+expect ^same \d{3} wrong 0 \[\] altar bloodmagic:altar 3000 LP holds bloodmagic:slate\S* x1 network 12345 LP$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/two-versions-world.js").normalize().toAbsolutePath())).check(server,'bloodmagic')
+shot start4-alone
+js load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/two-versions-world.js").normalize().toAbsolutePath())).show(mc)
+wait 8
+shot start4-inventory
+close
+logabsent could not be changed|Cannot tell which|Cannot write

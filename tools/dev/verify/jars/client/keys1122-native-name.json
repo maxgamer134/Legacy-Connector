@@ -1,0 +1,6 @@
+{"suite": "keys1122-native-name",
+ "jars": [
+  {"line": ["1.12.2", "CarbonConfig-1.12.2-2.0.3"], "file": "CarbonConfig-1.12.2-2.0.3.jar", "project": "1jDdpgcc", "version": "eOt6wKvw", "size": 1377762, "sha1": "d8642c7e1341e80e17c5d3d7402095fdab5f2b89", "sha512": "a1f31c4ce9a58e3b4c6e2beaac6ce71cc58f59594698ec5aac21f97ddf641ca0deed9531fba23c8a995640309c2d5f1e459c84335a083334addbe4a2ffe1341d", "url": "https://cdn.modrinth.com/data/1jDdpgcc/versions/eOt6wKvw/CarbonConfig-1.12.2-2.0.3.jar"},
+  {"line": [".", "CarbonConfig-Neoforge-1.21.1"], "file": "CarbonConfig-Neoforge-1.21.1-2.1.0.jar", "project": "1jDdpgcc", "version": "cnCG5wio", "size": 1306831, "sha1": "a3a8c42d82665c77cff091c5867b5efa5e0e9419", "sha512": "353389a3e1aacead6c1301445281c5dc06f449bffa45b27eac98753eba88df3743a2dc42f4d92a39bbef9ccb462294c3c76a51f655310ba5fca2bce3b3a8ecb3", "url": "https://cdn.modrinth.com/data/1jDdpgcc/versions/cnCG5wio/CarbonConfig-Neoforge-1.21.1-2.1.0.jar"}
+ ],
+ "missing": []}

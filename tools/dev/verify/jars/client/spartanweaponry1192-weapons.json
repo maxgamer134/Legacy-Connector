@@ -1,0 +1,5 @@
+{"suite": "spartanweaponry1192-weapons",
+ "jars": [
+  {"line": ["1.19.2", "SpartanWeaponry-1.19.2-3.0.7-all"], "file": "SpartanWeaponry-1.19.2-3.0.7-all.jar", "project": "icU5P2Mk", "version": "iYojX60j", "size": 2721103, "sha1": "0692e522d8abf4f79062c990bd71eef0208703f1", "sha512": "e2c1adeb958d92a9c93e847209285ae94f55347da8e17daa1173581e77e33908b0907e387b21c104755133c4d8b6fe54e78c8387d65dcb52907ec37371d0cf85", "url": "https://cdn.modrinth.com/data/icU5P2Mk/versions/iYojX60j/SpartanWeaponry-1.19.2-3.0.7-all.jar"}
+ ],
+ "missing": []}

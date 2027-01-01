@@ -1,0 +1,5 @@
+{"suite": "b173-better-coal",
+ "jars": [
+  {"line": ["b1.7.3", "Better Coal"], "file": "Better Coal Client+Patch+SRC.zip", "project": "qLOC3dJx", "version": "am1POhOK", "size": 73673, "sha1": "e7ba308da270e373d83a62785e1f93f9c2deab46", "sha512": "abce67e902237ec1681d5706d6c72c5b8ad41bbf22ac028178b4a7e19bb1487636b5b91ac0bab5bea89f55b6e92f5f2d6fbaac930ec3c526533d4aa2418df463", "url": "https://cdn.modrinth.com/data/qLOC3dJx/versions/am1POhOK/Better%20Coal%20Client%2BPatch%2BSRC.zip"}
+ ],
+ "missing": []}

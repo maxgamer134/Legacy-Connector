@@ -20,3 +20,4 @@ lib cloth-config-15.0.166-neoforge.jar
 lib geckolib-neoforge-1.21.1-4.9.6.jar
 lib mavapi-fabric-1.3.0-mc1.21.1.jar
 lib satin-2.0.0.jar
+lib architectury-13.0.12-neoforge.jar

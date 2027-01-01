@@ -1,0 +1,46 @@
+# The Betweenlands 3.9.6 (1.12.2): its own rain and snow renderers subtract the view entity's place itself (BLRainRenderer, BLSnowRenderer: lastTickPos + (pos - lastTickPos) * partial, read in the jar)
+# and draw each column down to the block the rain lands on. In 1.12.2 the weather was drawn from the view entity's feet; drawn from the camera the rain ended an eye
+# height (1.62) above the ground. The player stands under a high roof (no rain near) and looks level at a grey ledge in the open, 0.6 below the eyes, a grey wall behind.
+# RAIN, SNOW: points that stand out from their own row of the picture, in percent: on the wall over the middle, and on the ledge's top (0 in dry weather; what ends an eye
+# height above the ledge never comes before its top).
+# judge: rain and snow come down to the ledge's top, there is no dry strip above it.
+mods: 1.12.2 TheBetweenlands-3.9.6
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /time set 6000
+cmd /weather clear
+js mc.options.particles().set(Java.type('net.minecraft.client.ParticleStatus').MINIMAL); mc.options.hideGui=true; 'ready'
+wait 40
+expect ^moved to .*betweenlands :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var it=server.getAllLevels().iterator(),l=null;while(it.hasNext()){var k=it.next();if((''+k.dimension().location()).indexOf('betweenlands')>=0)l=k;}if(l==null)return 'no level';var p=server.getPlayerList().getPlayers().get(0);p.getAbilities().flying=true;p.onUpdateAbilities();p.teleportTo(l,0.5,200.0,0.5,0.0,0.0);return 'moved to '+l.dimension().location();}catch(e){return 'error '+e;}}})).get();})()
+expect within 180 ^client full .*betweenlands :: (function(){var p=mc.player,l=mc.level,n=0,all=0;for(var x=-2;x<=2;x++)for(var z=-2;z<=2;z++){all++;if(l.getChunkSource().hasChunk(p.chunkPosition().x+x,p.chunkPosition().z+z))n++;}return (n==all?'client full ':'client missing ')+n+' of '+all+' in '+l.dimension().location();})()
+cmd /fill -12 199 -4 12 199 12 minecraft:gray_concrete
+cmd /fill -12 200 4 12 200 12 minecraft:gray_concrete
+cmd /fill -12 201 12 12 215 12 minecraft:gray_concrete
+cmd /fill -12 206 -6 12 206 3 minecraft:gray_concrete
+cmd /tp @s 0.5 200 0.5 0 0
+wait 40
+# rows: 0 the wall, 0.05 to 0.23 of the height over the middle; 1 the ledge's top, 0.045 to 0.1 under it
+js lcB=function(){var r=[0,0];mc.executeBlocking(function(){var i=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget());try{var w=i.getWidth(),h=i.getHeight();for(var b=0;b<2;b++){for(var k=0;k<10;k++){var y=Math.floor(h/2+h*(b==0?-0.05-0.02*k:0.045+0.006*k)),v=[];for(var x=0;x<160;x++){var c=i.getPixelRGBA(Math.floor(w*(0.15+0.7*x/160)),y);v.push((c&255)+((c>>8)&255)+((c>>16)&255));}var m=v.slice().sort(function(p,q){return p-q;})[80];for(var x=0;x<160;x++)if(Math.abs(v[x]-m)>10)r[b]++;}r[b]=Math.round(r[b]/1.6)/10;}}finally{i.close();}});return r;}; 'ready'
+expect ^dry 0(\.\d)? 0(\.\d)?$ :: (function(){var p=lcB();return 'dry '+p[0]+' '+p[1];})()
+shot betweenlands1122-rain-dry
+# the mod's own heavy rain event is refused while its winter event is on (December); the renderer asks the client world's rain strength only
+js mc.level.setRainLevel(1.0); 'rain'
+expect ^raining :: (function(){var r=mc.level.getRainLevel(1.0);return (r>0.9?'raining ':'rain level ')+r;})()
+wait 20
+js lcFall=function(what){var p=lcB(),r=what+(p[0]>=3&&p[1]>=1?' reaches the ledge: ':' dry strip: ')+'wall '+p[0]+' ledge '+p[1];log.info(r);return r;}; 'ready'
+expect ^RAIN reaches :: lcFall('RAIN')
+shot betweenlands1122-rain-ledge
+# the mod lets it snow only while its winter event is on
+cmd /blevent on thebetweenlands:winter
+wait 20
+cmd /blevent on thebetweenlands:snowfall
+expect within 60 ^snowing :: (function(){var w=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(mc.level),f=Java.type('thebetweenlands.common.world.event.EventSnowfall').getSnowingStrength(w);return (f>0.4?'snowing ':'snow strength ')+f;})()
+wait 40
+shot betweenlands1122-snow-ledge
+# the layers of snow that lie there already would count too
+cmd /fill -12 201 4 12 201 11 minecraft:air
+wait 3
+expect ^SNOW reaches :: lcFall('SNOW')
+logabsent The legacy weather of dimension

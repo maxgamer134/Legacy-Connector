@@ -1,0 +1,43 @@
+# KyleBeep/Legacy-Connector#721, Thaumcraft 3.0.3 (1.4.7): warded glass has one frame around a whole field; every block showed its own. The mod draws an edge on each side of
+# a face no warded glass follows on, and the faces between two blocks too: 1.6.4 and older showed only the nearest see-through face (core/client/FrontmostLayer).
+# judge: one frame around the floor (on top and on the sides) and one around the wall, also round its corner; nothing drawn between two blocks. The stone shows through.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh thaumcraft147-warded-glass
+mods: 1.4.7 Thaumcraft
+world: minecraft:flat
+failures: all
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule sendCommandFeedback false
+cmd /time set 6000
+cmd /fill -10 148 -6 18 148 18 minecraft:stone
+cmd /fill -10 149 -6 18 156 18 minecraft:air
+cmd /tp @s 2.0 153 0.0 0 50
+wait 40
+js gPos=Java.type('net.minecraft.core.BlockPos');gReg=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK;gDir=Java.type('net.minecraft.core.Direction').values(); 'ready'
+js gState=null;gFind=function(){var it=gReg.iterator();while(it.hasNext()){var b=it.next();if(!/^thaumcraft:.*cosmeticopaque/i.test(String(gReg.getKey(b))))continue;var st=b.getStateDefinition().getPossibleStates();for(var i=0;i<st.size();i++)if(/meta=2[\],]/.test(String(st.get(i))))gState=st.get(i);}return 'STATE '+gState;}; 'ready'
+expect ^STATE Block.*meta=2 :: gFind()
+js gLay=function(x0,y0,z0,x1,y1,z1){var o='not run';server.executeBlocking(function(){try{var l=server.overworld(),n=0;for(var x=x0;x<=x1;x++)for(var y=y0;y<=y1;y++)for(var z=z0;z<=z1;z++){l.setBlock(new gPos(x,y,z),gState,3);n++;}o='LAID '+n;}catch(e){o='error '+e;}});return o;}; 'ready'
+# a floor of 4 x 4 on the ground, and a wall 4 high round a corner
+expect ^LAID 16$ :: gLay(0,149,3,3,149,6)
+expect ^LAID 16$ :: gLay(6,149,9,9,152,9)
+expect ^LAID 12$ :: gLay(9,149,6,9,152,8)
+wait 60
+# what the meshes of these blocks hold: all quads, and those that lie between two of the blocks (none may)
+js gQuads=function(x0,y0,z0,x1,y1,z1){var B=Java.type('net.minecraft.world.level.block.Block'),E=Java.type('net.neoforged.neoforge.client.model.data.ModelData').EMPTY,F=Java.type('java.lang.Float'),R=Java.type('net.minecraft.util.RandomSource').create(42),l=mc.level,all=0,between=0;for(var x=x0;x<=x1;x++)for(var y=y0;y<=y1;y++)for(var z=z0;z<=z1;z++){var p=new gPos(x,y,z),s=l.getBlockState(p);if(s!=gState)return 'other block '+s;var m=mc.getBlockRenderer().getBlockModel(s),d=m.getModelData(l,p,s,E),q=[],qs=m.getQuads(s,null,R,d,null);for(var i=0;i<qs.size();i++)q.push(qs.get(i));for(var k=0;k<6;k++){var n=p.relative(gDir[k]);if(!B.shouldRenderFace(s,l,p,gDir[k],n))continue;qs=m.getQuads(s,gDir[k],R,d,null);for(var i=0;i<qs.size();i++)q.push(qs.get(i));}all+=q.length;for(var i=0;i<q.length;i++){var v=q[i].getVertices(),w=v.length/4;for(var k=0;k<6;k++){if(l.getBlockState(p.relative(gDir[k]))!=gState)continue;var a=gDir[k].getAxis().ordinal(),at=k%2==1?1:0,on=true;for(var c=0;c<4;c++)if(Math.abs(F.intBitsToFloat(v[c*w+a])-at)>0.02)on=false;if(on)between++;}}}return 'QUADS '+all+' between '+between;}; 'ready'
+# floor: 16 tops and 16 sides, 16 edges on the tops, 32 above and below and 8 at the corners on the sides; the ground hides the undersides
+expect ^QUADS 88 between 0$ :: gQuads(0,149,3,3,149,6)
+expect ^QUADS \d+ between 0$ :: gQuads(6,149,9,9,152,9)
+expect ^QUADS \d+ between 0$ :: gQuads(9,149,6,9,152,8)
+key 290
+wait 10
+shot thaumcraft147-warded-glass-floor
+cmd /tp @s -2.5 149 0.5 -50 12
+wait 30
+shot thaumcraft147-warded-glass-floor-and-wall
+cmd /tp @s 14.5 149 14.5 135 -8
+wait 30
+shot thaumcraft147-warded-glass-corner
+cmd /tp @s 5.5 149 5.5 -45 -8
+wait 30
+shot thaumcraft147-warded-glass-corner-inside
+key 290
