@@ -37,6 +37,8 @@ public final class Numbers1122 implements SavedNumbers.Lane {
 
     @Override
     public Map<String, WorldNumbers> build(Map<String, WorldNumbers.Saved> saved, boolean older) {
+        saved = Map.of();
+        older = false;
         Map<String, WorldNumbers> out = new LinkedHashMap<>();
         numbers(out, "block", EARLIER_BLOCKS, Registries1122.BLOCKS, BLOCKS, blocks(), 256, saved, older);
         numbers(out, "item", EARLIER_ITEMS, Registries1122.ITEMS, ITEMS, items(), 4096, saved, older);

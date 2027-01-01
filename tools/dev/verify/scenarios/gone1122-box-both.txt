@@ -1,0 +1,61 @@
+# Two blocks of Mekanism (1.12.2) are packed into cardboard boxes, which save the bare number of the block; then Actually Additions is added, which loads
+# before Mekanism. The boxes give back the blocks that were packed. Made of gone1122-box-1 and -2, in one go.
+mods: 1.12.2 Mekanism-1.12.2
+mods: 1.12.2 ActuallyAdditions-1.12.2-r152
+later: ActuallyAdditions-1.12.2-r152
+world: minecraft:flat
+failures: all
+wait 40
+cmd /gamerule doMobSpawning false
+cmd /gamemode survival @s
+cmd /clear @s
+cmd /setblock 0 -60 2 mekanism:oreblock[meta=1]
+cmd /setblock 2 -60 2 mekanism:machineblock[meta=8]
+cmd /item replace entity @s hotbar.0 with mekanism:cardboardbox 4
+slot 0
+wait 20
+expect ^stands .*oreblock.*meta=1.*machineblock.*meta=8 :: (function(){var BP=Java.type('net.minecraft.core.BlockPos');return 'stands '+mc.level.getBlockState(new BP(0,-60,2))+' '+mc.level.getBlockState(new BP(2,-60,2));})()
+js server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var T=Java.type,L=server.overworld(),BP=T('net.minecraft.core.BlockPos'),R=T('net.minecraft.core.registries.BuiltInRegistries').BLOCK,RL=T('net.minecraft.resources.ResourceLocation'),B=T('legacyconnector.v1_12_2.net.minecraft.block.Block');var n=function(s){return B.getIdFromBlock(R.get(RL.parse(s))['mcc$core']().legacy());};return 'numbers '+n('mekanism:oreblock')+' '+n('mekanism:machineblock');}catch(e){return 'error '+e;}}})).get()
+cmd /tp @s 0.5 -60 0.5 0 30
+wait 20
+use
+wait 10
+cmd /tp @s 2.5 -60 0.5 0 30
+wait 20
+use
+wait 20
+expect ^stands .*cardboardbox.*cardboardbox :: (function(){var BP=Java.type('net.minecraft.core.BlockPos');return 'stands '+mc.level.getBlockState(new BP(0,-60,2))+' '+mc.level.getBlockState(new BP(2,-60,2));})()
+cmd /clear @s
+cmd /tp @s 1.5 -60 -0.5 0 30
+wait 20
+shot box1122-packed
+reload
+wait 60
+expect ^stands .*cardboardbox.*cardboardbox :: (function(){var BP=Java.type('net.minecraft.core.BlockPos');return 'stands '+mc.level.getBlockState(new BP(0,-60,2))+' '+mc.level.getBlockState(new BP(2,-60,2));})()
+js server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var T=Java.type,L=server.overworld(),BP=T('net.minecraft.core.BlockPos'),R=T('net.minecraft.core.registries.BuiltInRegistries').BLOCK,RL=T('net.minecraft.resources.ResourceLocation'),B=T('legacyconnector.v1_12_2.net.minecraft.block.Block');var n=function(s){return B.getIdFromBlock(R.get(RL.parse(s))['mcc$core']().legacy());};return 'numbers '+n('mekanism:oreblock')+' '+n('mekanism:machineblock');}catch(e){return 'error '+e;}}})).get()
+restart +ActuallyAdditions-1.12.2-r152
+wait 100
+expect ^loaded true$ :: 'loaded '+Java.type('net.neoforged.fml.ModList').get().isLoaded('actuallyadditions')
+expect ^stands .*cardboardbox.*cardboardbox :: (function(){var BP=Java.type('net.minecraft.core.BlockPos');return 'stands '+mc.level.getBlockState(new BP(0,-60,2))+' '+mc.level.getBlockState(new BP(2,-60,2));})()
+js server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var T=Java.type,L=server.overworld(),BP=T('net.minecraft.core.BlockPos'),R=T('net.minecraft.core.registries.BuiltInRegistries').BLOCK,RL=T('net.minecraft.resources.ResourceLocation'),B=T('legacyconnector.v1_12_2.net.minecraft.block.Block');var n=function(s){return B.getIdFromBlock(R.get(RL.parse(s))['mcc$core']().legacy());};return 'numbers '+n('mekanism:oreblock')+' '+n('mekanism:machineblock');}catch(e){return 'error '+e;}}})).get()
+cmd /clear @s
+cmd /tp @s 0.5 -60 0.5 0 30
+wait 20
+js mc.options.keyShift.setDown(true); 'crouching'
+wait 10
+expect ^crouches true$ :: 'crouches '+mc.player.isShiftKeyDown()
+use
+js mc.options.keyShift.setDown(false); 'up'
+wait 30
+cmd /tp @s 2.5 -60 0.5 0 30
+wait 20
+js mc.options.keyShift.setDown(true); 'crouching'
+wait 10
+expect ^crouches true$ :: 'crouches '+mc.player.isShiftKeyDown()
+use
+js mc.options.keyShift.setDown(false); 'up'
+wait 30
+expect ^stands .*oreblock(_1)?}.*meta=1.*machineblock.*meta=8 :: (function(){var BP=Java.type('net.minecraft.core.BlockPos');return 'stands '+mc.level.getBlockState(new BP(0,-60,2))+' '+mc.level.getBlockState(new BP(2,-60,2));})()
+cmd /tp @s 1.5 -60 -0.5 0 30
+wait 20
+shot box1122-unpacked
