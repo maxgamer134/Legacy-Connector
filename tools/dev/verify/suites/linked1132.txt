@@ -1,0 +1,33 @@
+# Minecraft 1.13.2 (Forge 25) mods of the most downloaded sample that link (measured 2026-12-27), pinned to be run: loot made in code, old constructors, events. docs/wiki/In-Between-Versions.md.
+# Left out by the layer on purpose, each for a mod that is not in the set: industrial-foregoing (titanium), CraftPresence (unilib), curiouselytra (Caelus),
+# curioofundying (Curios).
+# expected-failure: easylan /Attempted to load class net\/minecraft\/client\// - a client mod: it does not load on a Forge 25 dedicated server either
+1.13.2 AdditionalBanners-1.13.2-3.0.5.jar
+1.13.2 BadMobs-1.13.2-2.0.19.jar
+1.13.2 BetterTitleScreen-1.13.2-1.5.jar
+1.13.2 Controlling-4.0.1.jar
+1.13.2 CraftPresence-2.7.1+1.13.2-forge.jar
+1.13.2 EasyLAN-forge-1.13.2-v1.6.jar
+1.13.2 EnchantmentDescriptions-1.13.2-1.2.7.jar
+1.13.2 FriendlyFire-1.13.2-2.0.2.jar
+1.13.2 LightOverlay-3.6.2.jar
+1.13.2 NekosEnchantedBooks-1.13.2-2.0.3.jar
+1.13.2 NoAiSpawnEggs-1.13.2-2.01.jar
+1.13.2 SilentLib-1.13.2-4.0.10+27.jar
+1.13.2 SecurityCraft v1.8.13
+1.13.2 cakechomps-1.13.2-2.0-pre1.jar
+1.13.2 calcmod-forge-1.13.2-1.3.0.jar
+1.13.2 cherishedworlds-1.13.2-2.0-beta1.jar
+1.13.2 comforts-1.13.2-2.0-beta2.jar
+1.13.2 cosmeticbeds-1.13.2-2.0-beta2.jar
+1.13.2 curioofundying-1.13.2-1.1.jar
+1.13.2 curiouselytra-1.13.2-0.4.jar
+1.13.2 customfov-1.13.2-2.0-beta2.jar
+1.13.2 flower-tweaks-1.jar
+1.13.2 industrial-foregoing-2.0.2.jar
+1.13.2 nyctophobia-dread-1.jar
+1.13.2 sit-1.13.2-v1.1.2.jar
+1.13.2 weaponmaster_ydm-forge-1.13.2-4.2.3.jar
+1.13.2 weaponmod-forge-1.13.2-1.26.0.jar
+1.13.2 xercamusic-1.13.2-1.3.jar
+1.13.2 zz-Universal_Mod_Localizer_2.0.3.jar

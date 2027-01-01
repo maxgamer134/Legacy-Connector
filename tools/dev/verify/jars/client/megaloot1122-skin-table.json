@@ -1,0 +1,6 @@
+{"suite": "megaloot1122-skin-table",
+ "jars": [
+  {"line": ["1.12.2", "megaloot-1.12.2-0.2.40"], "file": "megaloot-1.12.2-0.2.40.jar", "project": "nfjEJNut", "version": "RqpIuR4j", "size": 1249728, "sha1": "afda0b100c77308e1c2fb9559873b4cf4ecaaab1", "sha512": "15c24aa8ee2499f670559f27c69b98da90d1acc75aa5db86c88f4986b5b801618805f9dd91bc4c854f3c1211ca6c239e003397087a7d5cafa04e4ef179b17eee", "url": "https://cdn.modrinth.com/data/nfjEJNut/versions/RqpIuR4j/megaloot-1.12.2-0.2.40.jar"},
+  {"line": [".", "curios-neoforge-9.5.1"], "file": "curios-neoforge-9.5.1+1.21.1.jar", "project": "vvuO3ImH", "version": "yohfFbgD", "size": 410690, "sha1": "418fcd42e3a7844c9bdc71c9b6401fdb3894e0c4", "sha512": "5981a267686b744e7e3c227f78cbcd5267c14ac6979a28e814695f4589273998563147207fef4a5cdb7cdbdc39797cd95d9e4abadb55869f18e02a38d0654ae5", "url": "https://cdn.modrinth.com/data/vvuO3ImH/versions/yohfFbgD/curios-neoforge-9.5.1%2B1.21.1.jar"}
+ ],
+ "missing": []}

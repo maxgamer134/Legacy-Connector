@@ -1,0 +1,43 @@
+# #553 Lucraft Core, Heroes Expansion (1.12.2): infinity stones fell out of the gauntlet. As reported: two stones in, close, change the slot, open again;
+# then the gauntlet is moved in the inventory and opened once more. Both stones must be in it each time and none may lie on the ground.
+mods: 1.12.2 LucraftCore-1.12.2
+mods: 1.12.2 SpeedsterHeroes-1.12.2
+mods: 1.12.2 HeroesExpansion-1.12.2
+world: minecraft:flat
+cmd /difficulty peaceful
+cmd /time set 6000
+cmd /fill -8 148 -8 8 148 8 minecraft:stone
+cmd /tp @s 0.5 149 0.5 -90 0
+wait 20
+cmd /gamemode survival
+cmd /clear @s
+# not /give: it drops a copy to show, which Forge 1.12.2 turned into the mod's own item entity, so the copy stayed on the ground
+cmd /item replace entity @s hotbar.0 with lucraftcore:infinity_gauntlet
+cmd /item replace entity @s hotbar.1 with heroesexpansion:space_stone
+cmd /item replace entity @s hotbar.2 with speedsterheroes:reality_stone
+slot 0
+wait 20
+useitem
+wait 20
+expect ^IN .*space_stone.*$ :: (function(){var m=mc.player.containerMenu,T=Java.type("net.minecraft.world.inventory.ClickType");function c(i){mc.gameMode.handleInventoryMouseClick(m.containerId,i,0,T.PICKUP,mc.player);}c(34);c(2);c(35);c(1);var s="IN ";for(var i=0;i<6;i++)s+=i+"="+m.getSlot(i).getItem()+" ";return s;})()
+wait 20
+close
+wait 20
+slot 4
+wait 20
+slot 0
+wait 20
+useitem
+wait 20
+expect ^BOTH 1=1 speedsterheroes:reality_stone 2=1 heroesexpansion:space_stone ground 0$ :: (function(){var r="";server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0),m=p.containerMenu,n=0;var it=p.serverLevel().getAllEntities().iterator();while(it.hasNext())if(it.next().getClass().getSimpleName()=="ItemEntity")n++;r=(m==p.inventoryMenu?"NOT OPEN ":"BOTH ")+"1="+m.getSlot(1).getItem()+" 2="+m.getSlot(2).getItem()+" ground "+n;});return r;})()
+shot stones-slot-changed
+close
+wait 20
+expect ^moved$ :: (function(){var m=mc.player.inventoryMenu,T=Java.type("net.minecraft.world.inventory.ClickType");mc.gameMode.handleInventoryMouseClick(m.containerId,36,0,T.PICKUP,mc.player);mc.gameMode.handleInventoryMouseClick(m.containerId,39,0,T.PICKUP,mc.player);return "moved";})()
+wait 20
+slot 3
+wait 20
+useitem
+wait 20
+expect ^BOTH 1=1 speedsterheroes:reality_stone 2=1 heroesexpansion:space_stone ground 0$ :: (function(){var r="";server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0),m=p.containerMenu,n=0;var it=p.serverLevel().getAllEntities().iterator();while(it.hasNext())if(it.next().getClass().getSimpleName()=="ItemEntity")n++;r=(m==p.inventoryMenu?"NOT OPEN ":"BOTH ")+"1="+m.getSlot(1).getItem()+" 2="+m.getSlot(2).getItem()+" ground "+n;});return r;})()
+shot stones-gauntlet-moved

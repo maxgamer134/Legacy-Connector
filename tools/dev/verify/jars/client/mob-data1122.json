@@ -1,0 +1,6 @@
+{"suite": "mob-data1122",
+ "jars": [
+  {"line": ["1.12.2", "OceanicExpanse"], "file": "OceanicExpanse-1.2.2.jar", "project": "W81ZzfUo", "version": "JnAUI2fI", "size": 6364001, "sha1": "86b6cd29e92179711dbe7931c0c3503f3dd949d3", "sha512": "33b6749bca94fdf299591f25af4cc7fd158a3fd9c6b7a35002f21d4f53ea59685bb5b75cd0415fb202ebc450bcfd595e65dbb1a2a405050d67c8e92ac7b47ad5", "url": "https://cdn.modrinth.com/data/W81ZzfUo/versions/JnAUI2fI/OceanicExpanse-1.2.2.jar"},
+  {"line": ["1.12.2", "inventorypets"], "file": "inventorypets-1.12-2.0.15.jar", "project": "hrbIt8wl", "version": "mkiG9hAE", "size": 7305866, "sha1": "ae26500f8ca04cf1a5218654dad2a59ad0161b43", "sha512": "cf77a55beec621d7180588c0f8215c1cbd3297432fb7bc749bfe0c2e0a5c0c7cdb2fdeb1b607fe1ae830d8a380d5481a069345234e6f6b9b7c71b347c9633550", "url": "https://cdn.modrinth.com/data/hrbIt8wl/versions/mkiG9hAE/inventorypets-1.12-2.0.15.jar"}
+ ],
+ "missing": []}

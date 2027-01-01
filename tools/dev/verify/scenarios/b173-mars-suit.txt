@@ -1,0 +1,31 @@
+# Mars Mod 1.2 (Beta 1.7.3): its four pieces of space suit name render index 5 (mod_Mars.<clinit>: new ItemArmor(2001.., 3, 5, slot)), and no ModLoader.AddArmor call gives that index out.
+# The mod brings its own copy of the player renderer instead (class ds: cloth, chain, iron, diamond, gold, spc), so a worn piece is drawn with its /armor/spc_1.png and spc_2.png.
+# The pieces have the icons /mars/armor/s*.png; they must be there, be worn, protect, and look like those two files when worn.
+# judge: -stand: an armour stand in all four pieces: a pale suit, a grey visor, a small panel with four colours on the back, a red and a blue lamp on the front; -icons: the four icons of the mod in the hotbar.
+#   NOPERF=1 SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh b173-mars-suit
+mods: b1.7.3 marsmod
+mods: b1.7.3 ShockAhPI
+world: minecraft:flat
+failures: all
+js T=Java.type;CL=function(f){var o=['none'];mc.executeBlocking(function(){try{o[0]=''+f();}catch(e){o[0]='failed '+e;log.warn('CL',e);}});return o[0];};BR=T("net.minecraft.core.registries.BuiltInRegistries");ST=T("net.minecraft.world.item.ItemStack");SL=T("net.minecraft.world.entity.EquipmentSlot");AR=T("net.minecraft.world.item.ArmorItem");SUIT=function(){var r=[];for(var k of BR.ITEM.keySet())if((""+k.getNamespace()).indexOf("mars")>=0){var i=BR.ITEM.get(k);if(i instanceof AR)r.push([""+k,i]);}return r;};SY=function(f){var o=["none"];server.executeBlocking(function(){try{o[0]=""+f(server.getPlayerList().getPlayers().get(0),server.overworld());}catch(e){o[0]="failed "+e;log.warn("SY",e);}});return o[0];};"ready"
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /tp @s 0.5 -60 0.5 0 8
+cmd /clear @s
+expect ^4 HEAD,CHEST,LEGS,FEET .*space ::  (function(){var s=SUIT();log.info("SUIT "+s.map(function(a){return a[0]+" "+a[1].getDefense();}));return s.length+" "+["HEAD","CHEST","LEGS","FEET"].filter(function(n){return s.some(function(a){return ""+a[1].getEquipmentSlot().name()==n;});}).join(",")+" "+s.map(function(a){return a[0].toLowerCase();}).join(" ");})()
+# the helmet (id 2001) and the teleporter (id 2000) have the numbers of Beta's two records; the later item got the number (new Item: "CONFLICT @ 2001")
+expect ^teleporter ItemPortal discs true$ :: (function(){var I=T("legacyconnector.vb1_7_3.net.minecraft.item.Item"),S=T("org.kylebeep.legacyconnector.vb1_7_3.StacksB173"),R=T("net.minecraft.world.item.Items");return "teleporter "+I.ITEMS[2256].getClass().getSimpleName()+" discs "+(S.modernItem(2256,0)!==R.MUSIC_DISC_13&&S.toModern(S.toLegacy(new ST(R.MUSIC_DISC_CAT))).getItem()===R.MUSIC_DISC_CAT);})()
+cmd /summon armor_stand 0.5 -60 3.2 {Rotation:[180f,0f],ShowArms:1b,Tags:["suit"]}
+wait 10
+expect ^worn 4$ :: SY(function(p,l){var n=0;for(var e of l.getAllEntities())if(e.getTags().contains("suit"))for(var a of SUIT()){e.setItemSlot(a[1].getEquipmentSlot(),new ST(a[1]));if(e.getItemBySlot(a[1].getEquipmentSlot()).getItem()===a[1])n++;}return "worn "+n;})
+expect ^points \d+ of (\d+) same true$ :: SY(function(p,l){var s=0,i=0;for(var a of SUIT()){p.setItemSlot(a[1].getEquipmentSlot(),new ST(a[1]));p.getInventory().items.set(i++,new ST(a[1]));s+=a[1].getDefense();}p.tick();return "points "+p.getArmorValue()+" of "+s+" same "+(p.getArmorValue()==s&&s>0);})
+expect ^own 4 there 2$ :: CL(function(){var n=0,f={};for(var a of SUIT()){var i=a[1].getMaterial().value().layers().get(0);for each(var inner in [false,true]){var t=i.texture(inner);if((""+t).indexOf("/737063_layer_")>0){if(!inner)n++;if(mc.getResourceManager().getResource(t).isPresent())f[""+t]=1;}}}return "own "+n+" there "+Object.keys(f).length;})
+wait 20
+shot mars-suit-stand
+key inventory
+wait 15
+shot mars-suit-icons
+close
+logabsent Could not register b1.7.3 item
+logabsent NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|ClassCastException|VerifyError

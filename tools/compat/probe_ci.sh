@@ -42,7 +42,7 @@ if [ "$MC" = "b1.7.3" ] && [ "$(ls "$JARS" | wc -l)" -lt 20 ]; then skip "Modrin
 
 # the versions translated in place are checked against the game's jars, which probe.py looks for before it starts Gradle
 ./gradlew -q createMinecraftArtifacts compileJava || { echo "::warning::$MC: the build failed"; exit 1; }
-python3 tools/compat/probe.py "$JARS" --mc "$MC" --version "${PROBE_VERSION:-}" --source "$SOURCE" --resolve-deps "$ROUNDS" \
+python3 tools/compat/probe.py "$JARS" --mc "$MC" --version "${PROBE_VERSION:-}" --source "$SOURCE" --audit-worklist --resolve-deps "$ROUNDS" \
   || { echo "::warning::$MC probe failed"; exit 1; }
 bash tools/compat/site_data.sh push "Automated compatibility results: $MC" || echo "::warning::$MC: the results could not be published"
 rm -rf "$JARS"

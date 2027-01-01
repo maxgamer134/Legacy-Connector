@@ -1,0 +1,5 @@
+{"suite": "real1122-epic-knights",
+ "jars": [
+  {"line": ["1.12.2", "Epic-Knights-Armor-and-Weapons-6.2v(uncomplete)"], "file": "[1.12.2]-Epic-Knights-Armor-and-Weapons-6.2v(uncomplete).jar", "project": "L6jvzao4", "version": "s7HoL42h", "size": 1592689, "sha1": "2e7b2d9fa1c072fce4b595a5b4d1e93c03a852e6", "sha512": "a731e4a624a61217466eb957371c8a49c37b2580b6aa963c8f1b2673359e3e2d87a2cdce390f60de0f41e814a5b5d7f1ef0bec0923c68a399a7bf65fa1eada5d", "url": "https://cdn.modrinth.com/data/L6jvzao4/versions/s7HoL42h/%5B1.12.2%5D-Epic-Knights-Armor-and-Weapons-6.2v%28uncomplete%29.jar"}
+ ],
+ "missing": []}

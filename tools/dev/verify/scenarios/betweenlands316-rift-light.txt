@@ -1,0 +1,30 @@
+# #316 The Betweenlands 3.9.6 (1.12.2): while the Rift is closed no light comes from the sky and the ground goes dark; the reporter measured 59, 29, 58 in 1.12.2 and 69, 69, 69 here.
+# The mod's provider answers getSunBrightness with the Rift's visibility, and fills its own light table. sky15: the light map's brightness of full sky light without a lamp (0-255).
+# judge: -open and -again: ground in daylight; -closed: the same view, the ground nearly black, the sky and fog still grey.
+mods: 1.12.2 TheBetweenlands-3.9.6
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /time set 6000
+cmd /weather clear
+wait 40
+js mc.options.hideGui=true; mc.options.gamma().set(0.0); 'moody'
+expect ^moved to .*betweenlands :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var it=server.getAllLevels().iterator(),l=null;while(it.hasNext()){var k=it.next();if((''+k.dimension().location()).indexOf('betweenlands')>=0)l=k;}if(l==null)return 'no level';var p=server.getPlayerList().getPlayers().get(0);p.getAbilities().flying=true;p.onUpdateAbilities();p.teleportTo(l,0.5,150.0,0.5,0.0,30.0);return 'moved to '+l.dimension().location();}catch(e){return 'error '+e;}}})).get();})()
+expect within 180 ^client full .*betweenlands :: (function(){var p=mc.player,l=mc.level,n=0,all=0;for(var x=-2;x<=2;x++)for(var z=-2;z<=2;z++){all++;if(l.getChunkSource().hasChunk(p.chunkPosition().x+x,p.chunkPosition().z+z))n++;}return (n==all?'client full ':'client missing ')+n+' of '+all+' in '+l.dimension().location();})()
+js lcLight=function(w){var r=null;mc.executeBlocking(function(){try{var L=mc.gameRenderer.lightTexture(),f=Java.type('net.minecraft.client.renderer.LightTexture').class.getDeclaredField('lightPixels');f.setAccessible(true);var px=f.get(L),lum=function(b,s){var p=px.getPixelRGBA(b,s);return Math.round(0.2126*(p&255)+0.7152*(p>>8&255)+0.0722*(p>>16&255));};var W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(mc.level),e=Java.type('thebetweenlands.common.world.storage.BetweenlandsWorldStorage').forWorld(W).getEnvironmentEventRegistry().rift;var i=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w2=i.getWidth(),h=i.getHeight(),n=0,t=0;for(var y=Math.floor(h*0.6);y<h*0.8;y+=2)for(var x=Math.floor(w2*0.4);x<w2*0.6;x+=2){var p=i.getPixelRGBA(x,y);t+=0.2126*(p&255)+0.7152*(p>>8&255)+0.0722*(p>>16&255);n++;}i.close();r=w+' visible '+e.getVisibility(1)+' sky15 '+lum(0,15)+' sky7 '+lum(0,7)+' block14 '+lum(14,0)+' table '+[0,4,8,12,15].map(function(k){return Number(W.provider.getLightBrightnessTable()[k]).toFixed(3);}).join(' ')+' sun '+Number(W.provider.getSunBrightness(1)).toFixed(3)+' ground '+Math.round(t/n);}catch(x){r='error '+x;}});log.info('RIFTLIGHT '+r);return r;}; 'ready'
+expect ^GROUND :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),H=Java.type('net.minecraft.world.level.levelgen.Heightmap$Types').MOTION_BLOCKING;var y=l.getHeight(H,p.blockPosition().getX(),p.blockPosition().getZ());p.connection.teleport(p.getX(),y+8,p.getZ(),0,50);r='GROUND '+y;}catch(e){r='error '+e;}});return r;})()
+cmd /blevent on thebetweenlands:rift
+wait 460
+expect ^OPEN visible 1\S* sky15 (9\d|1\d\d|2\d\d) :: lcLight("OPEN")
+shot betweenlands316-rift-light-open
+cmd /blevent off thebetweenlands:rift
+wait 460
+expect ^CLOSED visible 0\S* sky15 ([0-9]|[1-4]\d) :: lcLight("CLOSED")
+shot betweenlands316-rift-light-closed
+cmd /blevent on thebetweenlands:rift
+wait 460
+expect ^AGAIN visible 1\S* sky15 (9\d|1\d\d|2\d\d) :: lcLight("AGAIN")
+shot betweenlands316-rift-light-again
+logabsent NoSuchMethodError
+logabsent AbstractMethodError

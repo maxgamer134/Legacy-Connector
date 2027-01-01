@@ -251,7 +251,10 @@ class Repo:
         if not path: return None
         simple = name.split("/")[-1].split("$")
         ty = self.source(path).types.get(simple[0])
-        for s in simple[1:]: ty = ty and ty.inner.get(s)
+        rest = simple[1:]
+        while ty and rest:  # a class's own name may hold a $ (mcc$Recorder)
+            k = next((k for k in range(1, len(rest) + 1) if "$".join(rest[:k]) in ty.inner), None)
+            ty = ty.inner["$".join(rest[:k])] if k else None; rest = rest[k or 0:]
         return ty
 
     def chain(self, name):
@@ -310,8 +313,9 @@ class Walker:
     def walk(self, start, end, params=()):
         t, src = self.src.tok, self.src
         self.scopes.append({n: self.named(p) for p, n in params})
-        i, closes = start, {}
+        i, closes, further = start, {}, {}
         while i < end:
+            if i in further: self.scopes[-1][t[i]] = further[i]; i += 1; continue
             x, prev = t[i], t[i - 1]
             if x == "{":
                 self.scopes.append({})
@@ -347,7 +351,14 @@ class Walker:
                     if x == "var": 
                         kind, e = self.expression(j + 2) if t[j + 1] == "=" else (None, 0)
                         self.scopes[-1][t[j]] = kind if t[e] in (";", ")") else None  # "a ? b : c", "a + b": not typed
-                    else: self.scopes[-1][t[j]] = self.named((n[0], n[1] + (t[j + 1] == "[")))
+                    else:
+                        self.scopes[-1][t[j]] = self.named((n[0], n[1] + (t[j + 1] == "[")))
+                        k = j + 1  # "float a = x(), b = y();": b is declared where it stands, a's value does not see it
+                        while True:
+                            while t[k] == "[": k = src.match[k] + 1
+                            if t[k] == "=": k = src.initialiser_end_or_close(k + 1)
+                            if t[k] != "," or not IDENT.match(t[k + 1]) or t[k + 1] in KEYWORDS or t[k + 2] not in ("=", ",", ";", "["): break
+                            k += 1; further[k] = self.named((n[0], n[1] + (t[k + 1] == "["))); k += 1
                     i = j + 1; continue
                 self.expression(i)
             i += 1

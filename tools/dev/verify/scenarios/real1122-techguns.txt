@@ -1,0 +1,40 @@
+# Techguns 1.12.2 (Community Edition): an AK47 in the hand (the mod's own item renderer), fired with the left button: rounds leave the magazine and the zombie in front is hurt.
+# judge: techguns-hand shows a rifle with a wooden stock held in first person and three different concrete blocks in the hotbar; techguns-fire the same while firing (flash or tracer); techguns-third the player aiming it with both arms.
+failures: all
+mods: 1.12.2 techguns-2.2.0.1
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+expect ^function$ :: typeof R.client
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -12 148 -12 12 148 12 minecraft:stone
+cmd /fill -12 149 -12 12 162 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /clear @s
+wait 20
+cmd /gamemode survival @s
+cmd /difficulty normal
+cmd /fill -4 149 9 4 154 9 minecraft:stone
+expect ^GUN techguns:ak47 (\d+) :: R.onServer(function(p){var g=R.type('techguns.TGuns').ak47,S=Java.type('legacyconnector.v1_12_2.net.minecraft.item.ItemStack'),w=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122').wrap(p),s=new S(g);g.onCreated(s,w.world,w);p.getInventory().selected=0;w.setHeldItem(Java.type('legacyconnector.v1_12_2.net.minecraft.util.EnumHand').MAIN_HAND,s);var m=p.getInventory().getItem(0);return 'GUN '+R.id(m)+' '+g.getCurrentAmmo(s);})
+slot 0
+cmd /summon minecraft:zombie 0.5 149 6.5 {NoAI:1b,PersistenceRequired:1b,Tags:["target"],ArmorItems:[{},{},{},{id:"minecraft:iron_helmet",count:1}]}
+look 0 4
+cmd /item replace entity @s hotbar.2 with techguns:concrete
+cmd /item replace entity @s hotbar.3 with techguns:concrete_2
+cmd /item replace entity @s hotbar.4 with techguns:concrete_4
+wait 40
+shot techguns-hand
+js function AMMO(p){var w=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122').wrap(p);return R.type('techguns.TGuns').ak47.getCurrentAmmo(w.getHeldItemMainhand());} 'ammo'
+js java.lang.System.setProperty("lc.ammo", String(R.onServer(AMMO))); "kept"
+button 0 12
+shot techguns-fire
+wait 20
+expect ^FIRED true :: R.onServer(function(p){var a=AMMO(p);return 'FIRED '+(a<Number(java.lang.System.getProperty('lc.ammo')))+' '+java.lang.System.getProperty('lc.ammo')+' to '+a;})
+expect ^TARGET (dead|\d+(\.\d+)? hurt) :: R.onServer(function(p){var o='dead',it=p.serverLevel().getAllEntities().iterator();while(it.hasNext()){var e=it.next();if(e.getTags().contains('target')&&e.isAlive())o=e.getHealth()+(e.getHealth()<20?' hurt':' unhurt');}return 'TARGET '+o;})
+js R.camera('THIRD_PERSON_FRONT')
+wait 10
+shot techguns-third
+js R.camera('FIRST_PERSON')
+# the recipe of techguns:shishkebap fails as on 1.12.2: the mod registers that item in its debug mode only; its item/concrete model names override models the jar does not have
+logabsent (?i)(exception|failed).{0,80}techguns(?!:(shishkebap|(models/)?item/concrete))

@@ -1,0 +1,20 @@
+# Biomes O' Plenty (1.7.10): a biome that chooses its ground in genTerrainBlocks only (the Moor sets its grass and dirt there) has that ground in the
+# mod's own world type, the only one its biomes are in. Before, its columns stayed the game's grass. Build 2308: the Moor of build 1067 has no such
+# pass, its ground is the game's grass by right (1889 and later have it).
+# judge: the moor's own dark grass everywhere up to the biome's edge, trees and plants on it, no holes.
+mods: 1.7.10 BiomesOPlenty-1.7.10-2.1.0.2308
+world: biomesoplenty:biomesop
+wait 60
+cmd /gamemode creative @s
+js moorAt=null;moorGo=function(){server.executeBlocking(function(){var l=server.overworld(),BP=Java.type("net.minecraft.core.BlockPos");var r=l.findClosestBiome3d(function(h){return /[:_]moor$/.test(String(h.unwrapKey().get().location()));},new BP(0,64,0),12800,64,64);moorAt=r==null?null:r.getFirst();if(r!=null){var p=server.getPlayerList().getPlayers().get(0);p.teleportTo(l,moorAt.getX(),130,moorAt.getZ(),0,60);}});return moorAt==null?"no moor":"moor found";}; "ready"
+expect within 50 ^moor found$ :: moorGo()
+wait 300
+js moorGround=function(){var o="none";server.executeBlocking(function(){try{var l=server.overworld(),BP=Java.type("net.minecraft.core.BlockPos"),H=Java.type("net.minecraft.world.level.levelgen.Heightmap$Types"),R=Java.type("net.minecraft.core.registries.BuiltInRegistries");var own=0,game=0,ids={};for(var x=-32;x<32;x++)for(var z=-32;z<32;z++){var X=moorAt.getX()+x,Z=moorAt.getZ()+z,y=l.getHeight(H.OCEAN_FLOOR,X,Z)-1,b=new BP(X,y,Z);if(!/[:_]moor$/.test(String(l.getBiome(b).unwrapKey().get().location())))continue;var k=String(R.BLOCK.getKey(l.getBlockState(b).getBlock()));if(k=="minecraft:grass_block")game++;else if(k.indexOf("minecraft:")!=0)own++;ids[k]=(ids[k]||0)+1;}o="own "+(own>200&&own>game*9)+" ("+own+" own, "+game+" grass) "+JSON.stringify(ids);}catch(e){o="error "+e;}});return o;}; "ready"
+expect within 25 ^own true :: moorGround()
+cmd /gamemode spectator @s
+js server.executeBlocking(function(){var l=server.overworld(),BP=Java.type("net.minecraft.core.BlockPos"),H=Java.type("net.minecraft.world.level.levelgen.Heightmap$Types"),best=null;for(var x=-96;x<=96;x+=4)for(var z=-96;z<=96;z+=4){var X=moorAt.getX()+x,Z=moorAt.getZ()+z,y=l.getHeight(H.OCEAN_FLOOR,X,Z);if(/[:_]moor$/.test(String(l.getBiome(new BP(X,y-1,Z)).unwrapKey().get().location()))&&(best==null||y>best.getY()))best=new BP(X,y,Z);}if(best!=null)server.getPlayerList().getPlayers().get(0).teleportTo(l,best.getX(),best.getY()+10,best.getZ(),0,40);}); "x"
+wait 40
+cmd /execute at @s positioned over motion_blocking run tp @s ~ ~10 ~ 0 40
+wait 60
+shot bop1710-moor
+logabsent The surface pass of biome

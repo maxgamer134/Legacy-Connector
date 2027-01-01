@@ -1,0 +1,30 @@
+# Vein Mining: a pickaxe with its enchantment, the activation key held, one block broken: the whole row of ore goes.
+# Run: SEARCH_EXTRA=<folder with the jars> tools/dev/verify-client.sh veinmining1165-ore
+mods: 1.16.5 veinmining-forge-1.16.5
+world: minecraft:flat
+failures: all
+wait 40
+cmd /difficulty normal
+cmd /gamerule doMobSpawning false
+cmd /time set day
+cmd /clear @a
+cmd /tp @a 0.5 -60 0.5
+look 0 0
+wait 40
+cmd /gamemode survival @a
+wait 20
+expect ^ALIVE true$ :: 'ALIVE '+mc.player.isAlive()
+cmd /fill 0 -59 2 0 -59 6 minecraft:coal_ore
+cmd /item replace entity @a weapon.mainhand with minecraft:diamond_pickaxe
+cmd /enchant @a veinmining:vein_mining
+wait 10
+expect ^ENCHANTED true$ :: 'ENCHANTED '+mc.player.getMainHandItem().isEnchanted()
+expect ^KEY key.veinmining.activate.desc$ :: (function(){var k=mc.options.keyMappings;for(var i=0;i<k.length;i++)if(k[i].getName().indexOf('veinmining')>=0){k[i].setDown(true);return 'KEY '+k[i].getName();}return 'KEY none';})()
+wait 20
+shot veinmining-before
+attack 30
+wait 20
+expect ^ORE 0$ :: (function(){var P=Java.type('net.minecraft.core.BlockPos'),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var n=0;for(var z=2;z<=6;z++)if(!mc.level.getBlockState(new P(0,-59,z)).isAir())n++;return 'ORE '+n;})()
+shot veinmining-after
+logabsent (?i)NoSuchMethodError
+logabsent (?i)AbstractMethodError

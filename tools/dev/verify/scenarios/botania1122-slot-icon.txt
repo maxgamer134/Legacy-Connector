@@ -1,0 +1,55 @@
+# Botania (1.12.2) with Sodium: Shimmerrock's icon is animated by its file. As a block in a slot it is drawn with the old light, into a buffer Sodium can't write to; Sodium marks no
+# icon then and its animation stopped. The atlas is read back: the icon stands still there while nothing draws it, and moves in a slot. A flat icon has the game's own buffer:
+# forestry1122-own-sprite. Run it with Sodium.
+mods: 1.12.2 Botania r1.10-363
+mods: 1.12.2 Baubles-1.12-1.5
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /time set 6000
+cmd /fill -8 100 -8 8 100 8 minecraft:stone
+cmd /tp @s 0.5 101 -4.5 0 10
+cmd /clear @s
+wait 60
+js lcT=Java.type; lcGL=lcT("org.lwjgl.opengl.GL45C"); lcB=lcT("org.lwjgl.BufferUtils"); lcAt=lcT("net.minecraft.client.renderer.texture.TextureAtlas"); lcHash=function(){var a=mc.getTextureManager().getTexture(lcAt.LOCATION_BLOCKS),o={};a.getTextures().forEach(function(k,m){if(!/^botania:.*shimmerrock$/.test(String(k)))return;var w=m.contents().width(),h=m.contents().height(),b=lcB.createByteBuffer(w*h*4);lcGL.glGetTextureSubImage(a.getId(),0,m.getX(),m.getY(),0,w,h,1,0x1908,0x1401,b);var x=7;for(var i=0;i<w*h*4;i++)x=(x*31+b.get(i))|0;o[String(k)]=x;});return o;}; lcMoved=function(){var n=lcHash(),r=[];for(var k in n)if(n[k]!==lcOld[k])r.push(k);return r;}; lcSet=function(v){lcT("net.caffeinemc.mods.sodium.client.SodiumClientMod").options().performance.animateOnlyVisibleTextures=v;return "only visible "+v;}; "ready"
+expect ^own: botania:[a-z0-9_/]*shimmerrock$ :: "own: "+Object.keys(lcHash()).join(" ")
+expect ^only visible true$ :: lcSet(true)
+wait 40
+js lcOld=lcHash(); "read"
+wait 37
+expect ^0 move$ :: lcMoved().length+" move"
+cmd /item replace entity @s hotbar.4 with botania:shimmerrock
+wait 60
+js lcOld=lcHash(); "read"
+wait 37
+expect ^the slot moves: botania:[a-z0-9_/]*shimmerrock$ :: "the slot moves: "+lcMoved().join(" ")
+shot slot-icon1122-1
+wait 15
+shot slot-icon1122-2
+cmd /clear @s
+wait 60
+js lcOld=lcHash(); "read"
+wait 37
+expect ^0 move$ :: lcMoved().length+" move"
+expect ^reloading$ :: (function(){ mc.tell(function(){ mc.reloadResourcePacks(); }); return 'reloading'; })()
+wait 200
+expect within 120 ^OVERLAY none :: 'OVERLAY '+(mc.getOverlay()==null?'none':'there')
+wait 60
+js lcOld=lcHash(); "read"
+wait 37
+expect ^0 move$ :: lcMoved().length+" move"
+cmd /item replace entity @s hotbar.4 with botania:shimmerrock
+wait 60
+js lcOld=lcHash(); "read"
+wait 37
+expect ^the slot moves: botania:[a-z0-9_/]*shimmerrock$ :: "the slot moves: "+lcMoved().join(" ")
+shot slot-icon1122-f3t
+reload
+wait 100
+js lcT=Java.type; lcGL=lcT("org.lwjgl.opengl.GL45C"); lcB=lcT("org.lwjgl.BufferUtils"); lcAt=lcT("net.minecraft.client.renderer.texture.TextureAtlas"); lcHash=function(){var a=mc.getTextureManager().getTexture(lcAt.LOCATION_BLOCKS),o={};a.getTextures().forEach(function(k,m){if(!/^botania:.*shimmerrock$/.test(String(k)))return;var w=m.contents().width(),h=m.contents().height(),b=lcB.createByteBuffer(w*h*4);lcGL.glGetTextureSubImage(a.getId(),0,m.getX(),m.getY(),0,w,h,1,0x1908,0x1401,b);var x=7;for(var i=0;i<w*h*4;i++)x=(x*31+b.get(i))|0;o[String(k)]=x;});return o;}; lcMoved=function(){var n=lcHash(),r=[];for(var k in n)if(n[k]!==lcOld[k])r.push(k);return r;}; lcSet=function(v){lcT("net.caffeinemc.mods.sodium.client.SodiumClientMod").options().performance.animateOnlyVisibleTextures=v;return "only visible "+v;}; "ready"
+expect ^only visible true$ :: lcSet(true)
+js lcOld=lcHash(); "read"
+wait 37
+expect ^the slot moves: botania:[a-z0-9_/]*shimmerrock$ :: "the slot moves: "+lcMoved().join(" ")
+shot slot-icon1122-rejoin

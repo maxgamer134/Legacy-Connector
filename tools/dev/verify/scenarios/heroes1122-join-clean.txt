@@ -1,0 +1,36 @@
+# The maintainer's set (nightly 791) with JEI: joins and opens the inventory in both game modes; the log holds none of the layer's own faults found there.
+# Not listed because the mods have them in their own version too: SpeedsterHeroes' JEI plugin asks for an item its mod does not have, IronMan names the
+# texture lucraftcore:blocks/machines/machine_side, which LucraftCore does not have, JEI reports LucraftCore's empty tab for addon packs.
+mods: 1.16.5 portalmod-1.3.2-forge-1.16.5
+mods: 1.12.2 LucraftCore-1.12.2-2.4.17
+mods: 1.12.2 HeroesExpansion-1.12.2-1.3.5
+mods: 1.12.2 SpeedsterHeroes-1.12.2-2.2.1
+mods: 1.12.2 PymTech-1.12.2-1.0.2
+mods: 1.12.2 IronMan-1.12.2-Beta-1.12.2-1.2.6
+mods: . Pehkui-3.8.3+1.21-neoforge
+mods: . jei-1.21.1-neoforge-19.76
+mods: . mezz_config-1.21.1-neoforge
+world: minecraft:flat
+failures: all
+cmd /gamerule fallDamage false
+cmd /tp @s 0.5 -60 0.5 0 0
+wait 60
+inv
+wait 20
+expect ^inventory CreativeModeInventoryScreen$ :: 'inventory '+(mc.screen?mc.screen.getClass().getSimpleName():'none')
+close
+wait 10
+cmd /gamemode survival
+wait 20
+inv
+wait 20
+expect ^inventory InventoryScreen$ :: 'inventory '+(mc.screen?mc.screen.getClass().getSimpleName():'none')
+shot heroes1122-join-clean
+close
+logabsent NoSuchFileException: minecraftforge-universal
+logabsent MessageSyncIronManSuit\) arrived at the client on channel ironman, which has no handler
+logabsent Unable to load model: 'lucraftcore:block/infinity_gauntlet_model'
+logabsent no blockstate file \(portal_device
+logabsent Unknown 1\.12\.2 loot function minecraft:set_attributes
+logabsent Cannot read advancement JSON
+logabsent Received invalid gui properties for screen

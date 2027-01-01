@@ -1,0 +1,6 @@
+# Vein Mining: a pickaxe with its enchantment, the activation key held, one block broken: the whole row of ore goes.
+# Run: SEARCH_EXTRA=<folder with the jars> tools/dev/verify-client.sh veinmining1182-ore
+mods: 1.18.2 veinmining-forge-1.18.2
+world: minecraft:flat
+failures: all
+steps: veinmining1165-ore

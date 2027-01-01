@@ -1,0 +1,32 @@
+# 1.13.2 in a real client: a mod's effects draw their own icons (Forge 25's renderHUDEffect and renderInventoryEffect, a Gui and no matrix). 1.13.2 had no sprite
+# per effect, so none may show the missing texture. Corail Tombstone draws the pictures of its textures/potion folder.
+#   effect1132-icons-hud        five of the mod's icons and vanilla's speed at the top right, beneficial ones in the upper row
+#   effect1132-icons-inventory  the same with their names beside the inventory
+#   effect1132-icons-narrow     the narrow list (NeoForge's event asks for it), the mod's icons in line with speed's
+# Run: SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh effect1132-icons
+mods: 1.13.2 tombstone-1.13.2-3.5.2
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /weather clear
+wait 40
+expect ^LOADED true$ :: 'LOADED '+Java.type('net.neoforged.fml.ModList').get().isLoaded('tombstone')
+cmd /gamemode survival
+cmd /effect clear @s
+cmd /effect give @s tombstone:feather_fall 600
+cmd /effect give @s tombstone:purification 600
+cmd /effect give @s tombstone:true_sight 600
+cmd /effect give @s tombstone:preservation 600
+cmd /effect give @s tombstone:diversion 600
+cmd /effect give @s minecraft:speed 600
+wait 40
+expect ^EFFECTS 6 beneficial 6$ :: (function(){var n=0,b=0;mc.player.getActiveEffects().forEach(function(i){n++;if(i.getEffect().value().isBeneficial())b++;});return 'EFFECTS '+n+' beneficial '+b;})()
+expect ^OWN ICONS 5 OF 5$ :: (function(){var X=Java.type('net.neoforged.neoforge.client.extensions.common.IClientMobEffectExtensions'),B=Java.type('org.kylebeep.legacyconnector.v1_16_5.client.BlockItemClient1165'),n=0,o=0;mc.player.getActiveEffects().forEach(function(i){var e=i.getEffect().value();if(e.getClass().getName().indexOf('tombstone')<0)return;n++;if(B.drawsHud(e)&&B.drawsInventory(e)&&X.of(e)!=X.DEFAULT)o++;});return 'OWN ICONS '+o+' OF '+n;})()
+shot effect1132-icons-hud
+inv
+wait 20
+shot effect1132-icons-inventory
+js (function(){var E=Java.type('net.neoforged.neoforge.client.event.ScreenEvent.RenderInventoryMobEffects');Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.bus.api.EventPriority').NORMAL,false,E.class,new (Java.type('java.util.function.Consumer'))(function(e){e.setCompact(true);}));return 'narrow';})()
+wait 20
+shot effect1132-icons-narrow

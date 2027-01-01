@@ -1,0 +1,28 @@
+# 1.15.2 in a real client: Ice and Fire's fire dragon, its main creature, is summoned, stays alive and is drawn by the mod's own renderer and model.
+# Run: SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh iceandfire1152-dragon
+mods: 1.15.2 iceandfire-2.1.0-1.15.2
+mods: 1.15.2 citadel-1.1.11-1.15.2
+failures: all
+cmd /gamerule fallDamage false
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doImmediateRespawn true
+cmd /time set 6000
+cmd /weather clear
+wait 40
+expect ^LOADED all$ :: (function(){var L=Java.type('net.neoforged.fml.ModList').get(),m=['iceandfire','citadel'].filter(function(i){return !L.isLoaded(i);});return 'LOADED '+(m.length?'without '+m.join(' '):'all');})()
+cmd /fill -12 149 -12 12 149 12 minecraft:smooth_stone
+cmd /fill -12 150 -12 12 160 12 minecraft:air
+cmd /gamemode creative @s
+cmd /tp @s 0.5 153 -10.5 0 10
+js mc.execute(function(){mc.options.hideGui=true;mc.options.entityShadows().set(false);mc.options.cloudStatus().set(Java.type('net.minecraft.client.CloudStatus').OFF);}); 'plain'
+js var SHOT=function(){var out=null;mc.executeBlocking(function(){var im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),a=[];for(var y=Math.floor(im.getHeight()*0.2);y<im.getHeight()*0.75;y+=2)for(var x=Math.floor(im.getWidth()*0.2);x<im.getWidth()*0.8;x+=2)a.push(im.getPixelRGBA(x,y));im.close();out=a;});return out;}; 'defined'
+wait 40
+js var EMPTY=SHOT(); 'taken'
+cmd /summon iceandfire:fire_dragon 0.5 150 4.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Rotation:[150f,0f],AgeTicks:1200000}
+wait 120
+expect ^RENDERER Render\w*Dragon\w*$ :: (function(){var it=mc.level.entitiesForRendering().iterator();while(it.hasNext()){var e=it.next();if(String(Java.type('net.minecraft.world.entity.EntityType').getKey(e.getType()))=='iceandfire:fire_dragon')return 'RENDERER '+String(mc.getEntityRenderDispatcher().getRenderer(e).getClass().getName()).split('.').pop();}return 'not on client';})()
+expect ^ALIVE 1$ :: (function(){var n=0;server.executeBlocking(function(){server.overworld().getAllEntities().forEach(function(e){if(String(e.getEncodeId())=='iceandfire:fire_dragon'&&e.isAlive())n++;});});return 'ALIVE '+n;})()
+expect ^CREATURE drawn$ :: (function(){var now=SHOT(),n=0;for(var i=0;i<now.length;i++){var p=now[i],q=EMPTY[i];if(Math.abs((p&255)-(q&255))+Math.abs(((p>>8)&255)-((q>>8)&255))+Math.abs(((p>>16)&255)-((q>>16)&255))>40)n++;}return n>400?'CREATURE drawn':'CREATURE '+n+' of '+now.length+' samples';})()
+shot iceandfire1152-dragon
+logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|ClassCastException|Reported exception thrown|failed \(logged once\)|An exception was thrown in the code of legacy)

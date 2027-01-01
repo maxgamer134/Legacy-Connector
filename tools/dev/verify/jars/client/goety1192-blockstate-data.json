@@ -1,0 +1,6 @@
+{"suite": "goety1192-blockstate-data",
+ "jars": [
+  {"line": ["1.19.2", "Goety-2.43.1"], "file": "Goety-2.43.1.jar", "project": "4ZVIxU8x", "version": "P53aA5BL", "size": 45841559, "sha1": "38ab7fd999683e8ecb8ccd1f8ed9288cabad919c", "sha512": "fff82bb1e1345d594988e866ee4a503982c461a79afbd5e89b55ea36fea2d8442e9eae7865bd446c7d436a384eb296537a20deec7acd56a037b195394f31ac1e", "url": "https://cdn.modrinth.com/data/4ZVIxU8x/versions/P53aA5BL/Goety-2.43.1.jar"},
+  {"line": [".", "curios-neoforge-9.5.1"], "file": "curios-neoforge-9.5.1+1.21.1.jar", "project": "vvuO3ImH", "version": "yohfFbgD", "size": 410690, "sha1": "418fcd42e3a7844c9bdc71c9b6401fdb3894e0c4", "sha512": "5981a267686b744e7e3c227f78cbcd5267c14ac6979a28e814695f4589273998563147207fef4a5cdb7cdbdc39797cd95d9e4abadb55869f18e02a38d0654ae5", "url": "https://cdn.modrinth.com/data/vvuO3ImH/versions/yohfFbgD/curios-neoforge-9.5.1%2B1.21.1.jar"}
+ ],
+ "missing": []}

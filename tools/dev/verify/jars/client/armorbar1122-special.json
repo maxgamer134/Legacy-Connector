@@ -1,0 +1,5 @@
+{"suite": "armorbar1122-special",
+ "jars": [
+  {"line": ["1.12.2", "Mekanism-1.12.2-9.8.3.390"], "file": "Mekanism-1.12.2-9.8.3.390.jar", "project": "Ce6I4WUE", "version": "KIzASRO5", "size": 7863657, "sha1": "1d5b531b7c107d6946b3e957f4554e2cb7686320", "sha512": "24eeeb284334e4dc98a971a22e7d3267fda843fe17deecbca4715164f39017051ce3ca7e65a49fbd9a6c4e738d808457577e0b8a8e75477bdf897891389dd9af", "url": "https://cdn.modrinth.com/data/Ce6I4WUE/versions/9.8.3/Mekanism-1.12.2-9.8.3.390.jar"}
+ ],
+ "missing": []}

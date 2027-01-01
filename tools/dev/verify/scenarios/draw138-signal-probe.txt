@@ -34,5 +34,6 @@ shot draw138-third
 js dCam("FIRST_PERSON")
 inv
 wait 10
+expect ^CreativeModeInventoryScreen$ :: mc.screen == null ? 'none' : mc.screen.getClass().getSimpleName()
 shot draw138-slot
 js mc.setScreen(null); 'closed'

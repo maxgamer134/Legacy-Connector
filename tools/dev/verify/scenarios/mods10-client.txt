@@ -1,0 +1,74 @@
+# Minecraft 1.0, 35 archives in one game: the client builds, as a player of that release had them (docs/wiki/Legacy-1.1.md). Every mod with content brings its blocks and
+# items, a block of each stands in the world, and IndustrialCraft 2's generator feeds its macerator.
+# judge: the rows of blocks with the mods' own pictures, none purple and black; the macerator's screen.
+# Not here: Railcraft 2.0.0 needs the Minecart Compatibility Layer (a jar mod that replaces three game classes) and Portal Gun 1.0.0 the library with ACPage, which the archive does not have.
+mods: 1.0 industrialcraft-2-client_1.43
+mods: 1.0 buildcraft-client-A-core-3.1.1
+mods: 1.0 buildcraft-client-B-factory-3.1.1
+mods: 1.0 buildcraft-client-B-transport-3.1.1
+mods: 1.0 buildcraft-client-B-builders-3.1.1
+mods: 1.0 buildcraft-client-B-energy-3.1.1
+mods: 1.0 buildcraft-client-C-silicon-3.1.1
+mods: 1.0 RedPowerCore-2.0pr4c
+mods: 1.0 RedPowerWorld-2.0pr4
+mods: 1.0 RedPowerWiring-2.0pr4
+mods: 1.0 RedPowerLogic-2.0pr4
+mods: 1.0 RedPowerMachine-2.0pr4
+mods: 1.0 RedPowerLighting-2.0pr4
+mods: 1.0 RedPowerArray-2.0pr4
+mods: 1.0 ee-v5.7.3LATEST
+mods: 1.0 forestry-client-A-1.2.6.3
+mods: 1.0 ComputerCraft-1.11_1.0
+mods: 1.0 mod_advancedmachines-client-3.1.1
+mods: 1.0 MinefactoryReloaded_v1.40
+mods: 1.0 dragonmount_v0.6_mc1.0.0_ml
+mods: 1.0 BTWMod3-49
+mods: 1.0 ThaumCraft-1.0.1
+mods: 1.0 1-2_1-0-0_WolfGuardianBlock
+mods: 1.0 Backpack_CLIENT_1-0-0_v2-1
+mods: 1.0 CraftSpawners_1-7_1-0-0_into_mods
+mods: 1.0 CustomRecipes_v3-0_mc1-0-0
+mods: 1.0 MagicDust_1-0-0
+mods: 1.0 MagicWands_3-3_1-0-0
+mods: 1.0 POWERFUL_AXES-1-0-0
+mods: 1.0 TaleOfKingdoms 1.3.0 Pre2
+mods: 1.0 Timber_1.0.0
+mods: 1.0 chimney_1-0-0
+mods: 1.0 gol_1-0-0_v1
+mods: 1.0 Essence of Life-1.0.0-1.0
+mods: 1.0 TooManyItems2011_11_29
+world: minecraft:flat
+wait 60
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /gamemode creative @s
+cmd /fill -20 148 -6 20 148 30 minecraft:stone
+cmd /tp @s 0.5 157 -4.5 0 45
+cmd /clear @s
+wait 40
+js lcT=Java.type; lcBP=lcT("net.minecraft.core.BlockPos"); lcBR=lcT("net.minecraft.core.registries.BuiltInRegistries"); lcOn=function(f){var o="";server.executeBlocking(function(){try{o=String(f(server.getPlayerList().getPlayers().get(0)));}catch(x){o="failed "+x;}});return o;}; lcOwn=function(k){return !/^(minecraft|legacyconnector|neoforge|c)$/.test(String(k.getNamespace()));}; lcCount=function(R){var m={};R.keySet().forEach(function(k){if(lcOwn(k)){var n=String(k.getNamespace());m[n]=(m[n]||0)+1;}});return m;}; "ready"
+js (function(){var b=lcCount(lcBR.BLOCK),i=lcCount(lcBR.ITEM),e=lcCount(lcBR.ENTITY_TYPE),all={};[b,i,e].forEach(function(m){for(var n in m)all[n]=1;});for(var n in all)log.info("CONTENT "+n+" blocks "+(b[n]||0)+" items "+(i[n]||0)+" entities "+(e[n]||0));return "listed";})()
+js lcPlaced=lcOn(function(p){var L=server.overworld(),per={},n=0,bad=[];lcBR.BLOCK.keySet().forEach(function(k){if(!lcOwn(k))return;var m=String(k.getNamespace());per[m]=(per[m]||0)+1;if(per[m]>8||n>=160)return;var at=new lcBP(-19+(n%20)*2,149,Math.floor(n/20)*3);try{L.setBlock(at,lcBR.BLOCK.get(k).defaultBlockState(),2);if(L.getBlockState(at).isAir())bad.push(String(k));}catch(x){bad.push(k+" "+x);}n++;});log.info("PLACED "+n+" gone "+bad.length+" "+bad.join(" | "));return "PLACED "+n+" gone "+bad.length;})
+wait 60
+shot mods10-client-blocks
+# IndustrialCraft 2: generator, cable and macerator placed by hand, coal and an iron ore put in
+cmd /fill -20 149 -6 20 156 30 minecraft:air
+cmd /tp @s 1.5 149 -2.5 0 30
+cmd /gamemode survival @s
+cmd /clear @s
+wait 20
+slot 0
+js lcLS=lcT("legacyconnector.v1_7_10.net.minecraft.item.ItemStack"); lcW=lcT("legacyconnector.v1_7_10.net.minecraft.world.World"); lcTile=function(x,y,z){return lcW.mcc$wrap(server.overworld()).getTileEntity(x,y,z);}; lcPut=function(p,s,x,y,z){var l=server.overworld(),H=lcT("net.minecraft.world.InteractionHand").MAIN_HAND,m=lcLS.mcc$toModern(s);p.setItemInHand(H,m);p.gameMode.useItemOn(p,l,m,H,new (lcT("net.minecraft.world.phys.BlockHitResult"))(new (lcT("net.minecraft.world.phys.Vec3"))(x+0.5,y,z+0.5),lcT("net.minecraft.core.Direction").UP,new lcBP(x,y-1,z),false));p.setItemInHand(H,lcT("net.minecraft.world.item.ItemStack").EMPTY);return !l.getBlockState(new lcBP(x,y,z)).isAir();}; lcSt=function(o,m){return new lcLS(o,1,m);}; "ready"
+expect ^placed true true true$ :: lcOn(function(p){var X=lcT("legacyconnector_extra.mod_ic2.root.mod_IC2"),g=lcSt(X.blockGenerator,0),c=lcSt(X.itemCable,0),m=lcSt(X.blockMachine,3);return "placed "+lcPut(p,g,0,149,0)+" "+lcPut(p,c,1,149,0)+" "+lcPut(p,m,2,149,0);})
+js lcOn(function(p){var I=lcT("net.minecraft.world.item.Items"),S=lcT("net.minecraft.world.item.ItemStack");lcTile(0,149,0).inventory[1]=lcLS.mcc$wrap(new S(I.COAL,4));lcTile(2,149,0).inventory[0]=lcLS.mcc$wrap(new S(I.IRON_ORE,1));return "filled";})
+wait 100
+useat 2 149 0
+wait 20
+shot mods10-client-macerator
+close
+expect within 120 ^dust 2$ :: lcOn(function(p){var n=0,a=lcTile(2,149,0).inventory;for(var i=1;i<a.length;i++)if(a[i]!=null)n+=lcLS.mcc$get$stackSize(a[i]);return "dust "+n;})
+# IndustrialCraft 2 counts the sound card's sources while mods load, before the game's sound engine starts; below seven it switches its sounds off
+expect ^audio true ([7-9]|[1-9]\d+)$ :: (function(){var R=lcT("org.kylebeep.legacyconnector.compat.jdk.ReflectionCompat"),C=lcT("ic2.platform.AudioManager").class,g=function(n){var f=C.getDeclaredField(n);R.setAccessible(f,true);return R.get(f,null);};return "audio "+g("enabled")+" "+g("maxSourceCount");})()
+logabsent legacy mod\(s\) (failed to load|partly loaded)
+logabsent Could not initialize class org.lwjgl.openal

@@ -1,0 +1,12 @@
+# 1.18.2 creature mods, surveyed: every living entity type and every block with a renderer is put in front of the camera; the ones that change nothing,
+# throw or log errors are listed (RemoteControlSurvey), with a contact sheet. docs/wiki/Development.md, "Drawing survey".
+# Run: SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh survey-mobs1182
+mods: 1.18.2 alexsmobs-1.18.6
+mods: 1.18.2 citadel-1.11.3-1.18.2
+failures: all
+wait 100
+expect ^LOADED all$ :: (function(){var L=Java.type('net.neoforged.fml.ModList').get(),m=['alexsmobs','citadel'].filter(function(i){return !L.isLoaded(i);});return 'LOADED '+(m.length?'without '+m.join(' '):'all');})()
+survey entities known=GONE@alexsmobs:anaconda_part
+shot survey-mobs1182-end
+survey blocks
+logabsent (Reported exception thrown|Rendering entity in world|Rendering Block Entity)

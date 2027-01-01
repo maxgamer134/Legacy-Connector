@@ -1,0 +1,82 @@
+# A mod's own enchantment at /enchant, the anvil and the enchanting table, Forge 1.20.1: Farmer's Delight's Backstabbing, whose category (KNIFE) is one the mod created.
+# Jars: tools/dev/verify/jars/client/forge1201-enchanting.json.
+mods: 1.20.1 FarmersDelight-1.20.1
+failures: all
+wait 40
+expect ^loaded true$ :: 'loaded '+Java.type('net.neoforged.fml.ModList').get().isLoaded('farmersdelight')
+cmd /gamerule doMobSpawning false
+cmd /time set noon
+cmd /fill -8 148 -8 8 148 8 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 35
+cmd /gamemode survival @s
+wait 20
+# /enchant
+cmd /clear @s
+cmd /item replace entity @s hotbar.0 with farmersdelight:iron_knife
+slot 0
+wait 5
+cmd /enchant @s farmersdelight:backstabbing
+wait 10
+expect backstabbing :: ''+mc.player.getMainHandItem().get(Java.type('net.minecraft.core.component.DataComponents').ENCHANTMENTS)
+# the anvil takes the book on a knife, and not on a sword
+close
+cmd /clear @s
+cmd /setblock 0 149 2 minecraft:anvil
+cmd /tp @s 0.5 149 0.5 0 35
+cmd /xp set @s 30 levels
+cmd /item replace entity @s hotbar.0 with farmersdelight:iron_knife
+cmd /item replace entity @s hotbar.1 with minecraft:enchanted_book[stored_enchantments={levels:{"farmersdelight:backstabbing":1}}]
+slot 8
+wait 20
+holduse 2
+wait 20
+expect AnvilScreen :: mc.screen == null ? 'none' : ''+mc.screen.getClass().getName()
+js (function(){mc.executeBlocking(function(){var C=Java.type('net.minecraft.world.inventory.ClickType'),m=mc.player.containerMenu;mc.gameMode.handleInventoryMouseClick(m.containerId,30,0,C.QUICK_MOVE,mc.player);mc.gameMode.handleInventoryMouseClick(m.containerId,31,0,C.QUICK_MOVE,mc.player);});return 'moved';})()
+wait 20
+expect iron_knife.*backstabbing :: (function(){var x=mc.player.containerMenu.getSlot(2).getItem();return 'result '+x.getItem()+' '+x.get(Java.type('net.minecraft.core.component.DataComponents').ENCHANTMENTS);})()
+wait 10
+shot forge1201-enchanting-anvil-knife
+close
+cmd /clear @s
+cmd /setblock 0 149 2 minecraft:anvil
+cmd /tp @s 0.5 149 0.5 0 35
+cmd /xp set @s 30 levels
+cmd /item replace entity @s hotbar.0 with minecraft:iron_sword
+cmd /item replace entity @s hotbar.1 with minecraft:enchanted_book[stored_enchantments={levels:{"farmersdelight:backstabbing":1}}]
+slot 8
+wait 20
+holduse 2
+wait 20
+expect AnvilScreen :: mc.screen == null ? 'none' : ''+mc.screen.getClass().getName()
+js (function(){mc.executeBlocking(function(){var C=Java.type('net.minecraft.world.inventory.ClickType'),m=mc.player.containerMenu;mc.gameMode.handleInventoryMouseClick(m.containerId,30,0,C.QUICK_MOVE,mc.player);mc.gameMode.handleInventoryMouseClick(m.containerId,31,0,C.QUICK_MOVE,mc.player);});return 'moved';})()
+wait 20
+expect ^result\sminecraft:air :: (function(){var x=mc.player.containerMenu.getSlot(2).getItem();return 'result '+x.getItem()+' '+x.get(Java.type('net.minecraft.core.component.DataComponents').ENCHANTMENTS);})()
+wait 10
+shot forge1201-enchanting-anvil-sword
+close
+# the enchanting table: its candidates for a knife and for a sword, then the table with fifteen bookshelves
+cmd /clear @s
+cmd /setblock 0 149 2 minecraft:air
+js var lcOffers=function(id){var r='';var s=mc.getSingleplayerServer();s.executeBlocking(function(){var RL=Java.type('net.minecraft.resources.ResourceLocation');var E=Java.type('net.minecraft.world.item.enchantment.EnchantmentHelper'),R=Java.type('net.minecraft.core.registries.Registries'),T=Java.type('net.minecraft.tags.EnchantmentTags'),B=Java.type('net.minecraft.core.registries.BuiltInRegistries'),S=Java.type('net.minecraft.world.item.ItemStack');var reg=s.registryAccess().registryOrThrow(R.ENCHANTMENT);var got=E.getAvailableEnchantmentResults(20,new S(B.ITEM.get(RL.parse(id))),reg.getTag(T.IN_ENCHANTING_TABLE).get().stream());var a=[];for(var i=0;i<got.size();i++)a.push(''+got.get(i).enchantment.unwrapKey().get().location());r=id+' '+a.sort().join(' ');});return r;}; 'defined'
+expect farmersdelight:backstabbing :: lcOffers('farmersdelight:iron_knife')
+expect ^minecraft:iron_sword(?!.*backstabbing).*sharpness :: lcOffers('minecraft:iron_sword')
+cmd /fill -2 149 0 2 150 4 minecraft:bookshelf
+cmd /fill -1 149 1 1 150 3 minecraft:air
+cmd /fill 0 149 0 0 150 1 minecraft:air
+cmd /setblock 0 149 2 minecraft:enchanting_table
+cmd /tp @s 0.5 149 0.5 0 35
+cmd /xp set @s 30 levels
+cmd /item replace entity @s hotbar.0 with farmersdelight:iron_knife
+cmd /item replace entity @s hotbar.1 with minecraft:lapis_lazuli 64
+slot 8
+wait 20
+holduse 2
+wait 20
+expect EnchantmentScreen :: mc.screen == null ? 'none' : ''+mc.screen.getClass().getName()
+js (function(){mc.executeBlocking(function(){var C=Java.type('net.minecraft.world.inventory.ClickType'),m=mc.player.containerMenu;mc.gameMode.handleInventoryMouseClick(m.containerId,29,0,C.QUICK_MOVE,mc.player);mc.gameMode.handleInventoryMouseClick(m.containerId,30,0,C.QUICK_MOVE,mc.player);});return 'moved';})()
+wait 20
+expect ^offers\s[1-3]$ :: (function(){var m=mc.player.containerMenu,n=0;for(var i=0;i<3;i++)if(m.costs[i]>0&&m.enchantClue[i]>=0)n++;return 'offers '+n;})()
+shot forge1201-enchanting-table
+close
+logabsent NoSuchMethodError
+logabsent InvalidInjectionException

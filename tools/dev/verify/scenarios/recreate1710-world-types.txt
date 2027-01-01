@@ -1,0 +1,64 @@
+# Re-Create of the world list with the world types of two 1.7.10 mods: Biomes O' Plenty (its type has biome layers, WorldTypeBOP.getBiomeLayer) and ATG (its type has a
+# terrain generator, ATGWorldType.getChunkGenerator). 1.7.10's GuiCreateWorld.func_146318_a copies the type of the old world, so the new screen shows it and the new world has it.
+# judge: the button of the world type names the mod's type, not "Custom".
+#   NOPERF=1 SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh recreate1710-world-types
+mods: 1.7.10 BiomesOPlenty-1.7.10-2.1.0.1889
+mods: 1.7.10 ATG-1.7.10
+failures: all
+js T=Java.type;SY=function(f){var o=['none'];server.executeBlocking(function(){try{o[0]=''+f(server.getPlayerList().getPlayers().get(0),server.overworld());}catch(e){o[0]='failed '+e;log.warn('SY',e);}});return o[0];};CL=function(f){var o=['none'];mc.executeBlocking(function(){try{o[0]=''+f();}catch(e){o[0]='failed '+e;log.warn('CL',e);}});return o[0];};CW=T("net.minecraft.client.gui.screens.worldselection.CreateWorldScreen");I18=T("net.minecraft.client.resources.language.I18n");CUR=function(v){var M=T("legacyconnector."+v+".net.minecraft.client.Minecraft");return M["mcc$get$currentScreen"](M.getMinecraft());};KIDS=function(){var o=[],go=function(l){for(var c of l){o.push(c);if(c.children&&!(c.getMessage))go(c.children());}};go(mc.screen.children());return o;};CLICKON=function(text){return CL(function(){for(var c of KIDS())if(c.getMessage&&c.getMessage().getString()==text){if(!c.active)return "grey "+text;mc.screen.mouseClicked(c.getX()+3,c.getY()+3,0);if(mc.screen!=null)mc.screen.mouseReleased(c.getX()+3,c.getY()+3,0);return "clicked "+text;}return "no "+text;});};TAB=function(n){return CL(function(){var f=CW.class.getDeclaredField("tabNavigationBar");f.setAccessible(true);f.get(mc.screen).selectTab(n,false);return "tab";});};TYPE=function(re){return CL(function(){var s=mc.screen.getUiState();for(var e of s.getNormalPresetList()){var k=""+e.preset().unwrapKey().get().location();if(re.test(k)){s.setWorldType(e);return "type "+k;}}return "no type";});};OPEN=function(){mc.execute(function(){CW.openFresh(mc,null);});return "opened";};LEAVE=function(){mc.execute(function(){var G=T("net.minecraft.client.gui.screens.GenericMessageScreen"),C=T("net.minecraft.network.chat.Component"),S=T("net.minecraft.client.gui.screens.TitleScreen");mc.level.disconnect();mc.disconnect(new G(C.translatable("menu.savingLevel")));mc.setScreen(new S());});return "left";};NAME=function(n){return CL(function(){mc.screen.getUiState().setName(n);return "named";});};OBTN=function(v,re){return CL(function(){for(var b of CUR(v)["mcc$buttons"]()){if(!re.test(b.displayString))continue;var x=v=="v1_7_10"?b.xPosition:b.x,y=v=="v1_7_10"?b.yPosition:b.y;mc.screen.mouseClicked(x+3,y+3,0);if(mc.screen!=null)mc.screen.mouseReleased(x+3,y+3,0);return "pressed "+b.displayString;}return "no button";});};WHAT=function(){return SY(function(p,l){var t=T("legacyconnector.v1_7_10.net.minecraft.world.World")["mcc$wrap"](l).getWorldInfo().getTerrainType();return "world "+t.getWorldTypeName();});};SHOWN=function(){return CL(function(){var e=mc.screen.getUiState().getWorldType();return "shown "+(e.preset()==null?"none":e.preset().unwrapKey().get().location())+" "+e.describePreset().getString();});};AGAIN=function(name){return CL(function(){var F=T("net.minecraft.client.gui.screens.worldselection.SelectWorldScreen").class.getDeclaredField("list");F.setAccessible(true);var l=F.get(mc.screen);for(var e of l.children()){if(e.getClass().getSimpleName()!="WorldListEntry")continue;var s=e.getClass().getDeclaredField("summary");s.setAccessible(true);if(s.get(e).getLevelName()!=name)continue;l.setSelected(e);return "recreating "+name;}return "not in the list";});};"ready"
+wait 20
+js LEAVE()
+wait 80
+js OPEN()
+wait 40
+js NAME("Many biomes")
+expect ^type \S*biomesop$ :: TYPE(/biomesop$/)
+expect ^clicked :: CLICKON(I18.get("selectWorld.create"))
+expect within 180 ^in$ :: mc.player==null||mc.level==null||mc.screen!=null?"no":"in"
+wait 60
+expect ^world BIOMESOP$ :: WHAT()
+js LEAVE()
+wait 80
+js mc.execute(function(){mc.setScreen(new (T("net.minecraft.client.gui.screens.worldselection.SelectWorldScreen"))(mc.screen));});"list"
+wait 60
+expect ^recreating Many biomes$ :: AGAIN("Many biomes")
+expect ^clicked :: CLICKON(I18.get("selectWorld.recreate"))
+expect within 30 ^true$ :: ""+(mc.screen instanceof CW)
+wait 20
+expect ^shown \S*biomesop  *\S :: SHOWN()
+js TAB(1)
+wait 10
+shot recreate-many
+js NAME("Many biomes again")
+expect ^clicked :: CLICKON(I18.get("selectWorld.create"))
+expect within 180 ^in$ :: mc.player==null||mc.level==null||mc.screen!=null?"no":"in"
+wait 60
+expect ^world BIOMESOP$ :: WHAT()
+js LEAVE()
+wait 80
+js OPEN()
+wait 40
+js NAME("Hills")
+expect ^type \S*atg$ :: TYPE(/atg$/)
+expect ^clicked :: CLICKON(I18.get("selectWorld.create"))
+expect within 180 ^in$ :: mc.player==null||mc.level==null||mc.screen!=null?"no":"in"
+wait 60
+expect ^world ATG$ :: WHAT()
+js LEAVE()
+wait 80
+js mc.execute(function(){mc.setScreen(new (T("net.minecraft.client.gui.screens.worldselection.SelectWorldScreen"))(mc.screen));});"list"
+wait 60
+expect ^recreating Hills$ :: AGAIN("Hills")
+expect ^clicked :: CLICKON(I18.get("selectWorld.recreate"))
+expect within 30 ^true$ :: ""+(mc.screen instanceof CW)
+wait 20
+expect ^shown \S*atg  *\S :: SHOWN()
+js TAB(1)
+wait 10
+shot recreate-hills
+js NAME("Hills again")
+expect ^clicked :: CLICKON(I18.get("selectWorld.create"))
+expect within 180 ^in$ :: mc.player==null||mc.level==null||mc.screen!=null?"no":"in"
+wait 60
+expect ^world ATG$ :: WHAT()
+logabsent NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|ClassCastException|VerifyError

@@ -1,0 +1,48 @@
+# Let's Do NetherVinery on Vinery: the fermentation barrel opens its screen, takes warped grape juice, and ferments a Ghastly Grenache.
+failures: all
+mods: 1.20.1 letsdo-nethervinery-forge-1.2.19
+mods: 1.20.1 letsdo-vinery-forge-1.4.41
+mods: 1.20.1 architectury-9.2.14-forge
+world: minecraft:flat
+expect ^LOADED true true$ :: 'LOADED'+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('nethervinery')+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('vinery')
+cmd /gamemode creative @s
+cmd /fill -12 148 -12 12 148 12 minecraft:smooth_stone
+cmd /fill -12 149 -12 12 158 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 15
+cmd /clear @s
+wait 20
+cmd /setblock 0 149 3 vinery:fermentation_barrel
+wait 10
+expect ^BLOCK vinery:fermentation_barrel$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var a='0 149 3'.split(' ');return 'BLOCK '+BR.BLOCK.getKey(p.serverLevel().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(a[0]|0,a[1]|0,a[2]|0)).getBlock());}catch(e){return 'ERR '+e;}}})).get()
+cmd /setblock 4 149 5 nethervinery:crimson_fermentation_barrel
+wait 10
+expect ^BLOCK nethervinery:crimson_fermentation_barrel$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var a='4 149 5'.split(' ');return 'BLOCK '+BR.BLOCK.getKey(p.serverLevel().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(a[0]|0,a[1]|0,a[2]|0)).getBlock());}catch(e){return 'ERR '+e;}}})).get()
+cmd /setblock 2 149 4 nethervinery:crimson_wine_rack_big
+wait 10
+expect ^BLOCK nethervinery:crimson_wine_rack_big$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var a='2 149 4'.split(' ');return 'BLOCK '+BR.BLOCK.getKey(p.serverLevel().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(a[0]|0,a[1]|0,a[2]|0)).getBlock());}catch(e){return 'ERR '+e;}}})).get()
+cmd /setblock -2 149 4 nethervinery:warped_apple_press
+wait 10
+expect ^BLOCK nethervinery:warped_apple_press$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var a='-2 149 4'.split(' ');return 'BLOCK '+BR.BLOCK.getKey(p.serverLevel().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(a[0]|0,a[1]|0,a[2]|0)).getBlock());}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+shot barrel
+cmd /item replace block 0 149 3 container.0 with nethervinery:warped_grapejuice 16
+wait 100
+cmd /item replace block 0 149 3 container.1 with minecraft:ghast_tear 2
+cmd /item replace block 0 149 3 container.4 with vinery:wine_bottle 2
+wait 20
+expect ^JUICE white_warped [1-9] :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');function k(o,n,a){for(var t=o.getClass();t!=null;t=t.getSuperclass()){var ms=t.getDeclaredMethods();for(var q=0;q<ms.length;q++)if(ms[q].getName()==n&&ms[q].getParameterCount()==a.length){ms[q].setAccessible(true);return ms[q].invoke(o,Java.to(a,'java.lang.Object[]'));}}throw 'no '+n;}var b=p.serverLevel().getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(0,149,3));return 'JUICE '+k(b,'getJuiceType',[])+' '+k(b,'getFluidLevel',[]);}catch(e){return 'ERR '+e;}}})).get()
+expect ^used (SUCCESS|CONSUME) :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var a='0 149 3'.split(' '),pos=new (Java.type('net.minecraft.core.BlockPos'))(a[0]|0,a[1]|0,a[2]|0);var hit=new (Java.type('net.minecraft.world.phys.BlockHitResult'))(Java.type('net.minecraft.world.phys.Vec3').atCenterOf(pos),Java.type('net.minecraft.core.Direction').NORTH,pos,false);return 'used '+mc.gameMode.useItemOn(mc.player,Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,hit);}catch(e){return 'ERR '+e;}}})).get()
+expect ^FermentationBarrelGui$ :: mc.screen==null?'none':mc.screen.getClass().getSimpleName()
+wait 20
+wait 10
+shot barrel-screen
+cmd /data merge block 0 149 3 {FermentationTime:1000000}
+wait 20
+expect ^SLOTS .*nethervinery:ghastly_grenache :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var r='SLOTS',l=mc.player.containerMenu.slots,BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');for(var i=0;i<6;i++)r+=' '+BR.ITEM.getKey(l.get(i).getItem().getItem());return r+' ';}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+shot barrel-done
+expect ^closed$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{mc.player.closeContainer();mc.setScreen(null);return 'closed';}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+logabsent An exception was thrown in the code of legacy 1.20.1 mod
+logabsent NoSuchFieldError
+logabsent NoSuchMethodError

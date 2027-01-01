@@ -1,0 +1,6 @@
+{"suite": "dawnera1201-radialmenu",
+ "jars": [
+  {"line": ["1.20.1", "thedawnera-1.20.1-0.642"], "file": "thedawnera-1.20.1-0.642.jar", "project": "XaPEV3Jl", "version": "8RTEnc9g", "size": 6302911, "sha1": "27b7df1ffe9135916f287a7437a7247255211bfc", "sha512": "d21c5bb439cb1e97508b1979703d00527bc0d29e3bef662d82d9eddd1c17e3684c341a3e7bc78b4105ac3a87ade28b7bc77afdbb0c5e29f7d99e2e0e95de82bf", "url": "https://cdn.modrinth.com/data/XaPEV3Jl/versions/8RTEnc9g/thedawnera-1.20.1-0.642.jar"},
+  {"line": ["1.20.1", "astemirlib-1.20.1-1.25"], "file": "astemirlib-1.20.1-1.25.jar", "project": "1VvXq34m", "version": "FCAHw031", "size": 370350, "sha1": "176cedc3f1661fae4dbe14056f7fdfb1e970d1bc", "sha512": "25c298b0738dde22e84046eb716cea99468ea49ff4da06b9ab7ee9967b8e2371049467f266f031e7e64b688309bcaab6c744fc1fb283c1610ae7b538dcb57728", "url": "https://cdn.modrinth.com/data/1VvXq34m/versions/FCAHw031/astemirlib-1.20.1-1.25.jar"}
+ ],
+ "missing": []}

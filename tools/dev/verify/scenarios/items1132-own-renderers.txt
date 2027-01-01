@@ -1,0 +1,37 @@
+# 1.13.2 items drawn by a renderer of the mod's own (a bed with a pattern, a keypad chest) in item frames: what the game drew before them stays in its place.
+# Run: tools/dev/verify-client.sh items1132-own-renderers with SEARCH_EXTRA=<test jars> (Cosmetic Beds and SecurityCraft for 1.13.2)
+# Judged by the pictures. -frames: a cow, a chest, an armor stand and a sheep before a wall, on it three item frames; -close: the frames, each with its wooden
+#   rim and its item; -again: the same as -frames after the resources were read again.
+failures: all
+mods: 1.13.2 cosmeticbeds-1.13.2
+mods: 1.13.2 SecurityCraft-1.13.2
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /time set 6000
+cmd /gamemode spectator @s
+cmd /fill -4 199 -8 10 199 6 minecraft:smooth_stone
+cmd /fill -4 200 -5 10 203 -5 minecraft:stone_bricks
+cmd /tp @s 3.5 200.5 3 180 5
+wait 40
+cmd /summon minecraft:cow -1.5 200 -2.5 {NoAI:1b,Invulnerable:1b,PersistenceRequired:1b,Silent:1b}
+cmd /summon minecraft:sheep 8.5 200 -2.5 {NoAI:1b,Invulnerable:1b,PersistenceRequired:1b,Silent:1b}
+cmd /summon minecraft:armor_stand 1.5 200 -2.5 {Invulnerable:1b,NoGravity:1b}
+cmd /summon minecraft:item_frame 2 202 -4 {Facing:3b,Item:{id:"cosmeticbeds:cosmetic_bed",count:1}}
+cmd /summon minecraft:item_frame 3 202 -4 {Facing:3b,Item:{id:"securitycraft:keypad_chest",count:1}}
+cmd /summon minecraft:item_frame 5 202 -4 {Facing:3b,Item:{id:"minecraft:diamond_sword",count:1}}
+cmd /setblock 0 200 -3 minecraft:chest
+wait 60
+js var o=[];mc.level.entitiesForRendering().forEach(function(e){if(e!==mc.player&&e.getY()>150)o.push(e.getType().toShortString()+(e.getItem?' '+e.getItem():''));}); 'ENT '+o.sort().join(', ')
+shot frames
+cmd /tp @s 3.5 202 -2.2 180 0
+wait 40
+shot close
+cmd /tp @s 3.5 200.5 3 180 5
+js mc.reloadResourcePacks(); 'reloading'
+wait 200
+expect within 60 ^null$ :: String(mc.getOverlay())
+wait 40
+shot again
+logabsent left out from now on

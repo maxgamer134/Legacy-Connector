@@ -1,0 +1,25 @@
+# Additions to the Outer Rim 1.3.6 beta (1.7.10): a mod's leaves of any kind have the colour of the biome. Read in 1.7.10: BlockLeaves.colorMultiplier averages the biome's
+# foliage colour; the fixed spruce and birch greens are BlockOldLeaf's own. Read in the mod: BlockCustomLeaves extends BlockLeaves and names no colour.
+# Read in the mod too: getIcon gives the texture with holes while field_150121_P is false, and 1.7.10's BlockLeaves() leaves it false (only the game's own two are told).
+# judge: in the badlands, from left to right as one looks: oak leaves of the game, then the mod's leaves of kind 0, 1 and 2, all four with the same brownish tint, the mod's with holes one sees the sky or the stone through; the last
+# two, spruce and birch of the game, stay green.
+mods: 1.7.10 outerrim-1.3.6
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /gamerule commandModificationBlockLimit 100000
+cmd /fillbiome -16 144 -16 16 160 16 minecraft:badlands
+cmd /fill -8 148 -6 8 148 8 minecraft:stone
+cmd /fill -8 149 -6 8 154 8 minecraft:air
+cmd /tp @s 0.5 149 -2.5 0 5
+wait 40
+js lcT=Java.type; lcS=lcT("net.minecraft.world.item.ItemStack"); lcI=lcT("net.minecraft.world.item.Items"); lcBP=lcT("net.minecraft.core.BlockPos"); lcBR=lcT("net.minecraft.core.registries.BuiltInRegistries"); lcLS=lcT("legacyconnector.v1_7_10.net.minecraft.item.ItemStack"); lcW=lcT("legacyconnector.v1_7_10.net.minecraft.world.World"); lcDir=lcT("legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection"); lcOn=function(f){var o="";server.executeBlocking(function(){try{o=String(f(server.getPlayerList().getPlayers().get(0)));}catch(x){o="failed "+x;}});return o;}; lcGive=function(p,i,s){p.getInventory().setItem(i,s);p.inventoryMenu.broadcastChanges();return "given "+!s.isEmpty();}; lcId=function(l,x,y,z){return String(lcBR.BLOCK.getKey(l.getBlockState(new lcBP(x,y,z)).getBlock()));}; lcLeaf=function(){for(var b of lcBR.BLOCK){var k=lcBR.BLOCK.getKey(b);if(k.getNamespace()=="outerrim"&&/leaves/i.test(k.getPath()))return lcT("legacyconnector.v1_7_10.net.minecraft.block.Block").getBlockFromName(String(k));}return null;}; "ready"
+cmd /setblock 5 150 2 minecraft:oak_leaves[persistent=true]
+cmd /setblock -3 150 2 minecraft:spruce_leaves[persistent=true]
+cmd /setblock -5 150 2 minecraft:birch_leaves[persistent=true]
+expect ^set true true true$ :: lcOn(function(p){var w=lcW.mcc$wrap(server.overworld()),b=lcLeaf();return "set "+[0,1,2].map(function(m){return w.setBlock(3-2*m,150,2,b,m,2);}).join(" ");})
+wait 20
+expect ^(\w+) \1 \1 like the biome true$ :: (function(){var o="";mc.executeBlocking(function(){var w=lcW.mcc$wrap(mc.level),b=lcLeaf(),c=[3,1,-1].map(function(x){return (b.colorMultiplier(w,x,150,2)&0xFFFFFF).toString(16);});o=c.join(" ")+" like the biome "+(c[0]==(mc.level.getBiome(new lcBP(3,150,2)).value().getFoliageColor()&0xFFFFFF).toString(16));});return o;})()
+expect ^outerrim:(blocks/)?darktreeleaves$ :: (function(){var o="";mc.executeBlocking(function(){o=(""+lcLeaf().getIcon(2,0).getIconName()).toLowerCase();});return o;})()
+shot outerrim-leaves

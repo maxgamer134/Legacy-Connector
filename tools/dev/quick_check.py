@@ -37,7 +37,7 @@ LAYER = "org/kylebeep/legacyconnector/"
 MIGRATE = LAYER + "v1_20_1/migrate/"
 FLAGS = ["src/main/java/" + LAYER + "core/flags/Flags.java", "src/main/java/" + LAYER + "compat/CompatFlags.java", "loader/src/main/java/" + LAYER + "loader/LoaderFlags.java"]
 SWITCH_PAGE = "docs/wiki/Diagnostic-Switches.md"
-SCRIPTS = ["check_forward_tables.py", "check_mod_specific.py", "check_mixin_wrap_types.py", "check_exclusive_injectors.py", "check_layer_priority.py", "check_name_lists.py",
+SCRIPTS = ["check_forward_tables.py", "check_mod_specific.py", "check_mixin_wrap_types.py", "check_exclusive_injectors.py", "check_layer_priority.py", "check_name_lists.py", "check_former_enums.py",
            "check_runtime_resources.py --before-build", "gen_block_hosts.py --check", "gen_projectile_host.py --check", "check_mixin_targets.py --any"]
 ALWAYS_EARLY = {"net/minecraft/resources/ResourceLocation", "net/minecraft/resources/ResourceKey", "net/minecraft/core/registries/Registries"}
 repo = Repo()
@@ -52,10 +52,26 @@ def read(path):
 
 
 @functools.lru_cache(None)
+def base_reader(): return subprocess.Popen(["git", "-C", ROOT, "cat-file", "--batch"], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+
+
+def base_text(name):
+    """The text of <commit>:<path>, or None; one git process answers for all files (one per changed file was hundreds of program starts)."""
+    p = base_reader()
+    p.stdin.write((name + "\n").encode("utf-8"))
+    p.stdin.flush()
+    head = p.stdout.readline().split()
+    if len(head) != 3 or not head[2].isdigit(): return None  # "<name> missing"
+    data = p.stdout.read(int(head[2]))
+    p.stdout.read(1)  # the line end behind it
+    return data.decode("utf-8").replace("\r\n", "\n")
+
+
+@functools.lru_cache(None)
 def at_base(path, base):
     """The source file as it was in the base commit, or None."""
-    old = subprocess.run(["git", "-C", ROOT, "show", f"{base}:{path}"], capture_output=True, text=True, encoding="utf-8")
-    return None if old.returncode else Source(path, repo, old.stdout)
+    old = base_text(f"{base}:{path}")
+    return None if old is None else Source(path, repo, old)
 
 
 def report(check, path, line, text): problems.append(f"{check}: {path}{':%d' % line if line else ''}: {text}")
@@ -120,7 +136,11 @@ def static_touch(ty):
     for f in ty.fields.values():
         if f.init and "static" in f.mods and not constant(f):
             if ty.src.tok[f.init[0]] == "{" and f.type[1]: on("array", ty.src.resolve(f.type, ty) or "", None, f.init[0])
-            Walker(ty, on, False).walk(*f.init)
+            a, b = f.init; tok = ty.src.tok
+            if ty.kind == "enum" and f.type == ([simple(ty.name)], 0):  # a constant's own class body runs later
+                k = ty.src.match[a] + 1 if tok[a] == "(" else a
+                if tok[k] == "{": b = k
+            Walker(ty, on, False).walk(a, b)
     for static, a, b in ty.blocks:
         if static: Walker(ty, on, False).walk(a, b)
     return min(hits) if hits else None
@@ -192,6 +212,8 @@ def mixin_targets():
         if line.strip() and not line.startswith("#"): c = line.split("\t"); rows[c[0]][c[1]] = i
     for name, listed in rows.items():
         ty, left = repo.load(name), dict(listed)
+        outer = None if ty else repo.load(re.sub(r"\$\d+$", "", name))
+        if outer and outer.kind == "enum": continue  # the body of an enum constant: only the compiled class has the name, the test reads that
         if not ty: report("targets", path, min(listed.values()), f"no class {name}"); continue
         for text, key, types, generic in compiled_members(ty):
             hit = next((r for r in left if r.startswith(key) and len(types_of(r[len(key) - 1:])) == len(types)

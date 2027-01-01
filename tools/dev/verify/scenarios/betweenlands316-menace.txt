@@ -1,0 +1,25 @@
+# The Sludge Menace of The Betweenlands 3.9.6 (1.12.2): a closed tube drawn with blending on and a texture of nine tenths opacity (#316).
+# 1.12.2 drew its faces in the order the mod gave them: where the near side came first the sky shows through and the far side is hidden behind it.
+# judge: the body has lighter and darker bands between its segments and a faint blue tone against the sky, as in the original's picture; not one even brown.
+failures: all
+mods: 1.12.2 TheBetweenlands-3.9.6
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /difficulty normal
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -10 144 -4 10 148 20 minecraft:stone
+cmd /fill -10 149 -4 10 165 20 minecraft:air
+cmd /fill -6 148 4 6 148 16 minecraft:grass_block
+cmd /summon thebetweenlands:sludge_menace 0.5 149 10.5
+wait 10
+cmd /data merge entity @e[type=thebetweenlands:sludge_menace,limit=1] {PersistenceRequired:1b}
+cmd /tp @s 0.5 149 0.5 0 5
+js mc.player.getAbilities().flying=false; mc.player.onUpdateAbilities(); 'on foot'
+wait 100
+wait 40
+cmd /tick freeze
+shot betweenlands316-menace
+cmd /tick unfreeze

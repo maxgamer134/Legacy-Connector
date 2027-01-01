@@ -1,0 +1,37 @@
+# Alternate Terrain Generation 0.12.0 (1.7.10, #344): a world of the mod's own type runs the mod's chunk provider and biome manager (ATGWorldType.getChunkGenerator, getChunkManager).
+# Nobody had looked at its terrain.
+# judge: from above, ground without holes, walls or floating slices between chunks, water at the level of the sea, trees and plants on it.
+mods: 1.7.10 ATG-1.7.10-0.12.0
+world: atg:atg
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamemode spectator @s
+cmd /time set 6000
+js lcT=Java.type; lcR=lcT("net.minecraft.core.registries.BuiltInRegistries"); lcBP=lcT("net.minecraft.core.BlockPos"); lcH=lcT("net.minecraft.world.level.levelgen.Heightmap$Types"); lcOn=function(f){var o="";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p,server.overworld()));}catch(x){o="failed "+x;}});return o;}; lcUp=function(){return lcOn(function(p,l){l.getChunk(p.blockPosition());var y=l.getHeight(lcH.MOTION_BLOCKING,p.getBlockX(),p.getBlockZ());p.teleportTo(p.getX(),y+35,p.getZ());return "up";});}; "ready"
+expect ^ATG$ :: lcOn(function(p,l){return lcT("legacyconnector.v1_7_10.net.minecraft.world.World").mcc$wrap(l).getWorldInfo().getTerrainType().getWorldTypeName();})
+expect ^the mod's$ :: lcOn(function(p,l){var g=l.getChunkSource().getGenerator();return /legacyconnector/.test(g.getClass().getName())?"the mod's":g.getClass().getName();})
+wait 100
+# a hundred chunks: hills and hollows, no column without ground, ores in the old world's stone, a floor at the very bottom
+expect within 58 ^columns whole, hills, ores, floor$ :: lcOn(function(p,l){var o=p.chunkPosition(),lo=999,hi=-999,holes=0,ores=0,floor=0,n=0;for(var cx=-3;cx<3;cx++)for(var cz=-3;cz<3;cz++){var c=l.getChunk(o.x+cx,o.z+cz);for(var x=0;x<16;x+=5)for(var z=0;z<16;z+=5){n++;var y=c.getHeight(lcH.OCEAN_FLOOR,x,z);lo=Math.min(lo,y);hi=Math.max(hi,y);if(y<5)holes++;var X=c.getPos().getMinBlockX()+x,Z=c.getPos().getMinBlockZ()+z;if(!c.getBlockState(new lcBP(X,l.getMinBuildHeight(),Z)).isAir())floor++;for(var h=2;h<60;h++){if(/_ore$/.test(String(lcR.BLOCK.getKey(c.getBlockState(new lcBP(X,h,Z)).getBlock()))))ores++;}}}return "columns "+(holes==0?"whole":"with "+holes+" holes")+", "+(hi-lo>4?"hills":"flat "+lo+" to "+hi)+", "+(ores>20?"ores":ores+" ores")+", "+(floor==n?"floor":"floor "+floor+" of "+n);})
+# the old decorator puts mushrooms where the light is below 13, so on the floors of caves as well; a chunk being generated answered daylight there
+expect within 58 ^cave mushrooms [1-9] :: lcOn(function(p,l){var o=p.chunkPosition(),n=0,m=0;for(var cx=-7;cx<=7;cx++)for(var cz=-7;cz<=7;cz++){var c=l.getChunkSource().getChunkNow(o.x+cx,o.z+cz);if(c==null)continue;m++;for(var x=0;x<16;x++)for(var z=0;z<16;z++){var h=c.getHeight(lcH.OCEAN_FLOOR,x,z)-6,X=c.getPos().getMinBlockX()+x,Z=c.getPos().getMinBlockZ()+z;for(var y=1;y<h;y++)if(/_mushroom$/.test(String(lcR.BLOCK.getKey(c.getBlockState(new lcBP(X,y,Z)).getBlock()))))n++;}}return "cave mushrooms "+n+" in "+m+" chunks";})
+js lcUp()
+look 0 35
+wait 200
+shot atg1710-start
+js lcOn(function(p,l){p.teleportTo(p.getX()+700,p.getY(),p.getZ()+300);return "far";})
+wait 60
+js lcUp()
+look 90 35
+wait 240
+# a wall along a chunk border is a fault of ours, a cliff inside a chunk is the mod's: the borders of the ground around the player may not have clearly more steep places than the rest
+js lcSeam=lcOn(function(p,l){var o=p.chunkPosition(),B=0,b=0,I=0,i=0,top=0,at="";for(var cx=-8;cx<=8;cx++)for(var cz=-8;cz<=8;cz++)l.getChunk(o.x+cx,o.z+cz);var X0=(o.x-8)*16,Z0=(o.z-8)*16,N=17*16,H=function(x,z){return l.getHeight(lcH.OCEAN_FLOOR,x,z);};for(var z=Z0+3;z<Z0+N;z+=5){var q=H(X0,z);for(var x=X0+1;x<X0+N;x++){var h=H(x,z),d=Math.abs(h-q);q=h;if((x&15)==0){B++;if(d>5)b++;if(d>top){top=d;at=x+" "+h+" "+z;}}else{I++;if(d>5)i++;}}}for(var x=X0+3;x<X0+N;x+=5){var q=H(x,Z0);for(var z=Z0+1;z<Z0+N;z++){var h=H(x,z),d=Math.abs(h-q);q=h;if((z&15)==0){B++;if(d>5)b++;if(d>top){top=d;at=x+" "+h+" "+z;}}else{I++;if(d>5)i++;}}}return (b/B<=2*i/I+0.005?"no seams":"seams")+": steep at borders "+b+" of "+B+", inside "+i+" of "+I+", highest at a border "+top+" at "+at;}); lcSeam
+expect ^no seams :: lcSeam
+wait 200
+shot atg1710-far
+look 180 35
+wait 100
+shot atg1710-side
+expect within 58 ^biomes [2-9]|^biomes [1-9][0-9] :: lcOn(function(p,l){var s={},n=0,src=l.getChunkSource().getGenerator().getBiomeSource(),sm=l.getChunkSource().randomState().sampler();for(var x=-20;x<=20;x++)for(var z=-20;z<=20;z++){var k=String(src.getNoiseBiome(x*32,16,z*32,sm).unwrapKey().get().location());if(!s[k]){s[k]=1;n++;}}return "biomes "+n+" "+Object.keys(s).slice(0,12).join(" ");})
+logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|Reported exception thrown)

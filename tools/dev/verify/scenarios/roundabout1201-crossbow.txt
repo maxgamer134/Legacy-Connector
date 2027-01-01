@@ -1,0 +1,121 @@
+# Roundabout: a crossbow loads one arrow, three with Multishot for the price of one, the last one, none without ammunition and for free in creative, and shoots them; an arrow imbued by Gold Experience marks the crossbow while it loads (a hook of CrossbowItem.loadProjectile, which 1.21.1 no longer has), a plain one does not.
+failures: all
+mods: 1.20.1 Roundabout-forge-1.20.1-3.8.1
+world: minecraft:flat
+expect ^LOADED true$ :: 'LOADED'+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('roundabout')
+cmd /gamemode creative @s
+cmd /fill -12 148 -12 12 148 12 minecraft:smooth_stone
+cmd /fill -12 149 -12 12 158 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 15
+cmd /clear @s
+wait 20
+cmd /clear @s
+cmd /gamemode survival @s
+cmd /tp @s 0.5 149 -0.5 180 -20
+slot 0
+cmd /item replace entity @s weapon.mainhand with minecraft:crossbow
+cmd /item replace entity @s inventory.0 with minecraft:arrow 5
+wait 5
+holduse 45
+wait 10
+expect ^ONE loaded=1 left=4 damage=0$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),DC=Java.type('net.minecraft.core.component.DataComponents'),c=p.getMainHandItem(),l=c.get(DC.CHARGED_PROJECTILES),I=Java.type('net.minecraft.world.item.Items');return 'ONE loaded='+(l==null?0:l.getItems().size())+' left='+p.getInventory().countItem(I.ARROW)+' damage='+c.getDamageValue();}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+shot crossbow
+useitem
+wait 4
+expect ^SHOT flying=1 charged=false$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),DC=Java.type('net.minecraft.core.component.DataComponents'),c=p.getMainHandItem(),l=c.get(DC.CHARGED_PROJECTILES),I=Java.type('net.minecraft.world.item.Items');var n=0,i=p.serverLevel().getAllEntities().iterator();while(i.hasNext())if((''+i.next().getType()).indexOf('arrow')>=0)n++;return 'SHOT flying='+n+' charged='+Java.type('net.minecraft.world.item.CrossbowItem').isCharged(c);}catch(e){return 'ERR '+e;}}})).get()
+cmd /kill @e[type=minecraft:arrow]
+wait 10
+cmd /item replace entity @s weapon.mainhand with minecraft:crossbow[enchantments={levels:{'minecraft:multishot':1}}]
+wait 5
+holduse 45
+wait 10
+expect ^MULTI loaded=3 left=3 damage=0$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),DC=Java.type('net.minecraft.core.component.DataComponents'),c=p.getMainHandItem(),l=c.get(DC.CHARGED_PROJECTILES),I=Java.type('net.minecraft.world.item.Items');return 'MULTI loaded='+(l==null?0:l.getItems().size())+' left='+p.getInventory().countItem(I.ARROW)+' damage='+c.getDamageValue();}catch(e){return 'ERR '+e;}}})).get()
+useitem
+wait 4
+expect ^THREE flying=3 charged=false$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),DC=Java.type('net.minecraft.core.component.DataComponents'),c=p.getMainHandItem(),l=c.get(DC.CHARGED_PROJECTILES),I=Java.type('net.minecraft.world.item.Items');var n=0,i=p.serverLevel().getAllEntities().iterator();while(i.hasNext())if((''+i.next().getType()).indexOf('arrow')>=0)n++;return 'THREE flying='+n+' charged='+Java.type('net.minecraft.world.item.CrossbowItem').isCharged(c);}catch(e){return 'ERR '+e;}}})).get()
+cmd /kill @e[type=minecraft:arrow]
+wait 10
+cmd /item replace entity @s weapon.mainhand with minecraft:crossbow
+cmd /item replace entity @s inventory.0 with minecraft:arrow 1
+wait 5
+holduse 45
+wait 10
+expect ^LAST loaded=1 left=0 damage=0$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),DC=Java.type('net.minecraft.core.component.DataComponents'),c=p.getMainHandItem(),l=c.get(DC.CHARGED_PROJECTILES),I=Java.type('net.minecraft.world.item.Items');return 'LAST loaded='+(l==null?0:l.getItems().size())+' left='+p.getInventory().countItem(I.ARROW)+' damage='+c.getDamageValue();}catch(e){return 'ERR '+e;}}})).get()
+useitem
+wait 4
+expect ^LASTSHOT flying=1 charged=false$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),DC=Java.type('net.minecraft.core.component.DataComponents'),c=p.getMainHandItem(),l=c.get(DC.CHARGED_PROJECTILES),I=Java.type('net.minecraft.world.item.Items');var n=0,i=p.serverLevel().getAllEntities().iterator();while(i.hasNext())if((''+i.next().getType()).indexOf('arrow')>=0)n++;return 'LASTSHOT flying='+n+' charged='+Java.type('net.minecraft.world.item.CrossbowItem').isCharged(c);}catch(e){return 'ERR '+e;}}})).get()
+cmd /kill @e[type=minecraft:arrow]
+wait 10
+cmd /item replace entity @s weapon.mainhand with minecraft:crossbow
+wait 5
+holduse 45
+wait 10
+expect ^EMPTY loaded=0 left=0 damage=0$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),DC=Java.type('net.minecraft.core.component.DataComponents'),c=p.getMainHandItem(),l=c.get(DC.CHARGED_PROJECTILES),I=Java.type('net.minecraft.world.item.Items');return 'EMPTY loaded='+(l==null?0:l.getItems().size())+' left='+p.getInventory().countItem(I.ARROW)+' damage='+c.getDamageValue();}catch(e){return 'ERR '+e;}}})).get()
+cmd /gamemode creative @s
+cmd /item replace entity @s inventory.0 with minecraft:arrow 2
+cmd /item replace entity @s weapon.mainhand with minecraft:crossbow
+wait 5
+holduse 45
+wait 10
+expect ^CREATIVE loaded=1 left=2 damage=0$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),DC=Java.type('net.minecraft.core.component.DataComponents'),c=p.getMainHandItem(),l=c.get(DC.CHARGED_PROJECTILES),I=Java.type('net.minecraft.world.item.Items');return 'CREATIVE loaded='+(l==null?0:l.getItems().size())+' left='+p.getInventory().countItem(I.ARROW)+' damage='+c.getDamageValue();}catch(e){return 'ERR '+e;}}})).get()
+useitem
+wait 4
+expect ^CREATIVESHOT flying=1 charged=false$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),DC=Java.type('net.minecraft.core.component.DataComponents'),c=p.getMainHandItem(),l=c.get(DC.CHARGED_PROJECTILES),I=Java.type('net.minecraft.world.item.Items');var n=0,i=p.serverLevel().getAllEntities().iterator();while(i.hasNext())if((''+i.next().getType()).indexOf('arrow')>=0)n++;return 'CREATIVESHOT flying='+n+' charged='+Java.type('net.minecraft.world.item.CrossbowItem').isCharged(c);}catch(e){return 'ERR '+e;}}})).get()
+cmd /kill @e[type=minecraft:arrow]
+wait 10
+cmd /gamemode survival @s
+cmd /clear @s
+cmd /item replace entity @s weapon.mainhand with minecraft:crossbow
+cmd /item replace entity @s inventory.0 with minecraft:arrow 2
+wait 5
+holduse 45
+wait 10
+expect ^PLAIN loaded=1 left=1 damage=0$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),DC=Java.type('net.minecraft.core.component.DataComponents'),c=p.getMainHandItem(),l=c.get(DC.CHARGED_PROJECTILES),I=Java.type('net.minecraft.world.item.Items');return 'PLAIN loaded='+(l==null?0:l.getItems().size())+' left='+p.getInventory().countItem(I.ARROW)+' damage='+c.getDamageValue();}catch(e){return 'ERR '+e;}}})).get()
+expect ^PLAIN marked=false$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),DC=Java.type('net.minecraft.core.component.DataComponents'),c=p.getMainHandItem(),l=c.get(DC.CHARGED_PROJECTILES),I=Java.type('net.minecraft.world.item.Items');var d=c.get(DC.CUSTOM_DATA);return 'PLAIN marked='+(d!=null&&(''+d.copyTag()).indexOf('GETreeImbuedLoaded')>=0);}catch(e){return 'ERR '+e;}}})).get()
+useitem
+wait 4
+expect ^PLAINSHOT flying=1 charged=false$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),DC=Java.type('net.minecraft.core.component.DataComponents'),c=p.getMainHandItem(),l=c.get(DC.CHARGED_PROJECTILES),I=Java.type('net.minecraft.world.item.Items');var n=0,i=p.serverLevel().getAllEntities().iterator();while(i.hasNext())if((''+i.next().getType()).indexOf('arrow')>=0)n++;return 'PLAINSHOT flying='+n+' charged='+Java.type('net.minecraft.world.item.CrossbowItem').isCharged(c);}catch(e){return 'ERR '+e;}}})).get()
+cmd /kill @e[type=minecraft:arrow]
+wait 10
+cmd /item replace entity @s weapon.mainhand with minecraft:crossbow
+cmd /item replace entity @s inventory.0 with minecraft:arrow[custom_data={GEImbue:{Type:2b}}] 2
+wait 5
+holduse 45
+wait 10
+expect ^IMBUED loaded=1 left=1 damage=0$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),DC=Java.type('net.minecraft.core.component.DataComponents'),c=p.getMainHandItem(),l=c.get(DC.CHARGED_PROJECTILES),I=Java.type('net.minecraft.world.item.Items');return 'IMBUED loaded='+(l==null?0:l.getItems().size())+' left='+p.getInventory().countItem(I.ARROW)+' damage='+c.getDamageValue();}catch(e){return 'ERR '+e;}}})).get()
+expect ^IMBUED marked=true$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),DC=Java.type('net.minecraft.core.component.DataComponents'),c=p.getMainHandItem(),l=c.get(DC.CHARGED_PROJECTILES),I=Java.type('net.minecraft.world.item.Items');var d=c.get(DC.CUSTOM_DATA);return 'IMBUED marked='+(d!=null&&(''+d.copyTag()).indexOf('GETreeImbuedLoaded')>=0);}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+shot imbued
+useitem
+wait 4
+expect ^IMBUEDSHOT flying=1 charged=false$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),DC=Java.type('net.minecraft.core.component.DataComponents'),c=p.getMainHandItem(),l=c.get(DC.CHARGED_PROJECTILES),I=Java.type('net.minecraft.world.item.Items');var n=0,i=p.serverLevel().getAllEntities().iterator();while(i.hasNext())if((''+i.next().getType()).indexOf('arrow')>=0)n++;return 'IMBUEDSHOT flying='+n+' charged='+Java.type('net.minecraft.world.item.CrossbowItem').isCharged(c);}catch(e){return 'ERR '+e;}}})).get()
+cmd /kill @e[type=minecraft:arrow]
+wait 10
+expect ^AFTER marked=false$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),DC=Java.type('net.minecraft.core.component.DataComponents'),c=p.getMainHandItem(),l=c.get(DC.CHARGED_PROJECTILES),I=Java.type('net.minecraft.world.item.Items');var d=c.get(DC.CUSTOM_DATA);return 'AFTER marked='+(d!=null&&(''+d.copyTag()).indexOf('GETreeImbuedLoaded')>=0);}catch(e){return 'ERR '+e;}}})).get()
+cmd /setblock -2 149 3 minecraft:anvil
+cmd /setblock 2 149 3 minecraft:enchanting_table
+cmd /fill 0 149 5 4 150 5 minecraft:bookshelf
+cmd /fill 0 149 1 0 150 5 minecraft:bookshelf
+cmd /fill 4 149 1 4 150 5 minecraft:bookshelf
+cmd /fill 0 149 0 1 150 0 minecraft:air
+cmd /tp @s 0.5 149 -0.5 0 15
+wait 20
+expect ^HELMET minecraft:iron_helmet 1 paid=true$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),R=Java.type('net.minecraft.core.registries.Registries'),B=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation'),IS=Java.type('net.minecraft.world.item.ItemStack'),BP=Java.type('net.minecraft.core.BlockPos'),EH=Java.type('net.minecraft.world.item.enchantment.EnchantmentHelper'),CT=Java.type('net.minecraft.world.inventory.ClickType');function it(i){return new IS(B.ITEM.get(RL.parse(i)));}function en(s){return ''+EH.getEnchantmentsForCrafting(s).size();}function open(z){var b=new BP(z,149,3);p.openMenu(p.serverLevel().getBlockState(b).getMenuProvider(p.serverLevel(),b));return p.containerMenu;}p.setExperienceLevels(30);var m=open(-2),EI=Java.type('net.minecraft.world.item.enchantment.EnchantmentInstance'),h=p.registryAccess().registryOrThrow(R.ENCHANTMENT).getHolderOrThrow(Java.type('net.minecraft.resources.ResourceKey').create(R.ENCHANTMENT,RL.parse('minecraft:protection')));m.getSlot(0).set(it('minecraft:iron_helmet'));m.getSlot(1).set(Java.type('net.minecraft.world.item.EnchantedBookItem').createForEnchantment(new EI(h,1)));m.createResult();var c=m.getCost();m.clicked(2,0,CT.PICKUP,p);var t=m.getCarried();var r=t.isEmpty()?'none':B.ITEM.getKey(t.getItem())+' '+EH.getEnchantmentsForCrafting(t).getLevel(h)+' paid='+(c>0&&p.experienceLevel==30-c);m.setCarried(IS.EMPTY);m.getSlot(0).set(IS.EMPTY);m.getSlot(1).set(IS.EMPTY);p.closeContainer();return 'HELMET '+r;}catch(e){return 'ERR '+e;}}})).get()
+expect ^WRONG none$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),R=Java.type('net.minecraft.core.registries.Registries'),B=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation'),IS=Java.type('net.minecraft.world.item.ItemStack'),BP=Java.type('net.minecraft.core.BlockPos'),EH=Java.type('net.minecraft.world.item.enchantment.EnchantmentHelper'),CT=Java.type('net.minecraft.world.inventory.ClickType');function it(i){return new IS(B.ITEM.get(RL.parse(i)));}function en(s){return ''+EH.getEnchantmentsForCrafting(s).size();}function open(z){var b=new BP(z,149,3);p.openMenu(p.serverLevel().getBlockState(b).getMenuProvider(p.serverLevel(),b));return p.containerMenu;}p.setExperienceLevels(30);var m=open(-2),EI=Java.type('net.minecraft.world.item.enchantment.EnchantmentInstance'),h=p.registryAccess().registryOrThrow(R.ENCHANTMENT).getHolderOrThrow(Java.type('net.minecraft.resources.ResourceKey').create(R.ENCHANTMENT,RL.parse('minecraft:sharpness')));m.getSlot(0).set(it('minecraft:iron_helmet'));m.getSlot(1).set(Java.type('net.minecraft.world.item.EnchantedBookItem').createForEnchantment(new EI(h,1)));m.createResult();var c=m.getCost();m.clicked(2,0,CT.PICKUP,p);var t=m.getCarried();var r=t.isEmpty()?'none':B.ITEM.getKey(t.getItem())+' '+EH.getEnchantmentsForCrafting(t).getLevel(h)+' paid='+(c>0&&p.experienceLevel==30-c);m.setCarried(IS.EMPTY);m.getSlot(0).set(IS.EMPTY);m.getSlot(1).set(IS.EMPTY);p.closeContainer();return 'WRONG '+r;}catch(e){return 'ERR '+e;}}})).get()
+expect ^AXE minecraft:iron_axe 1 paid=true$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),R=Java.type('net.minecraft.core.registries.Registries'),B=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation'),IS=Java.type('net.minecraft.world.item.ItemStack'),BP=Java.type('net.minecraft.core.BlockPos'),EH=Java.type('net.minecraft.world.item.enchantment.EnchantmentHelper'),CT=Java.type('net.minecraft.world.inventory.ClickType');function it(i){return new IS(B.ITEM.get(RL.parse(i)));}function en(s){return ''+EH.getEnchantmentsForCrafting(s).size();}function open(z){var b=new BP(z,149,3);p.openMenu(p.serverLevel().getBlockState(b).getMenuProvider(p.serverLevel(),b));return p.containerMenu;}p.setExperienceLevels(30);var m=open(-2),EI=Java.type('net.minecraft.world.item.enchantment.EnchantmentInstance'),h=p.registryAccess().registryOrThrow(R.ENCHANTMENT).getHolderOrThrow(Java.type('net.minecraft.resources.ResourceKey').create(R.ENCHANTMENT,RL.parse('minecraft:sharpness')));m.getSlot(0).set(it('minecraft:iron_axe'));m.getSlot(1).set(Java.type('net.minecraft.world.item.EnchantedBookItem').createForEnchantment(new EI(h,1)));m.createResult();var c=m.getCost();m.clicked(2,0,CT.PICKUP,p);var t=m.getCarried();var r=t.isEmpty()?'none':B.ITEM.getKey(t.getItem())+' '+EH.getEnchantmentsForCrafting(t).getLevel(h)+' paid='+(c>0&&p.experienceLevel==30-c);m.setCarried(IS.EMPTY);m.getSlot(0).set(IS.EMPTY);m.getSlot(1).set(IS.EMPTY);p.closeContainer();return 'AXE '+r;}catch(e){return 'ERR '+e;}}})).get()
+js server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),R=Java.type('net.minecraft.core.registries.Registries'),B=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation'),IS=Java.type('net.minecraft.world.item.ItemStack'),BP=Java.type('net.minecraft.core.BlockPos'),EH=Java.type('net.minecraft.world.item.enchantment.EnchantmentHelper'),CT=Java.type('net.minecraft.world.inventory.ClickType');function it(i){return new IS(B.ITEM.get(RL.parse(i)));}function en(s){return ''+EH.getEnchantmentsForCrafting(s).size();}function open(z){var b=new BP(z,149,3);p.openMenu(p.serverLevel().getBlockState(b).getMenuProvider(p.serverLevel(),b));return p.containerMenu;}p.setExperienceLevels(30);var m=open(2);m.getSlot(0).set(it('minecraft:iron_sword'));m.getSlot(1).set(new IS(B.ITEM.get(RL.parse('minecraft:lapis_lazuli')),10));m.broadcastChanges();return 'costs '+m.costs[0]+' '+m.costs[1]+' '+m.costs[2];}catch(e){return 'ERR '+e;}}})).get()
+wait 20
+shot table-sword
+expect ^SWORD true enchanted lapis=7 levels=27$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),R=Java.type('net.minecraft.core.registries.Registries'),B=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation'),IS=Java.type('net.minecraft.world.item.ItemStack'),BP=Java.type('net.minecraft.core.BlockPos'),EH=Java.type('net.minecraft.world.item.enchantment.EnchantmentHelper'),CT=Java.type('net.minecraft.world.inventory.ClickType');function it(i){return new IS(B.ITEM.get(RL.parse(i)));}function en(s){return ''+EH.getEnchantmentsForCrafting(s).size();}function open(z){var b=new BP(z,149,3);p.openMenu(p.serverLevel().getBlockState(b).getMenuProvider(p.serverLevel(),b));return p.containerMenu;}var m=p.containerMenu,ok=m.clickMenuButton(p,2),s=m.getSlot(0).getItem(),r=ok+' '+(en(s)>0?'enchanted':'plain')+' lapis='+m.getSlot(1).getItem().getCount()+' levels='+p.experienceLevel;m.getSlot(0).set(IS.EMPTY);m.getSlot(1).set(IS.EMPTY);p.closeContainer();return 'SWORD '+r;}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+js server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),R=Java.type('net.minecraft.core.registries.Registries'),B=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation'),IS=Java.type('net.minecraft.world.item.ItemStack'),BP=Java.type('net.minecraft.core.BlockPos'),EH=Java.type('net.minecraft.world.item.enchantment.EnchantmentHelper'),CT=Java.type('net.minecraft.world.inventory.ClickType');function it(i){return new IS(B.ITEM.get(RL.parse(i)));}function en(s){return ''+EH.getEnchantmentsForCrafting(s).size();}function open(z){var b=new BP(z,149,3);p.openMenu(p.serverLevel().getBlockState(b).getMenuProvider(p.serverLevel(),b));return p.containerMenu;}p.setExperienceLevels(30);var m=open(2);m.getSlot(0).set(it('minecraft:stick'));m.getSlot(1).set(new IS(B.ITEM.get(RL.parse('minecraft:lapis_lazuli')),10));m.broadcastChanges();return 'costs '+m.costs[0]+' '+m.costs[1]+' '+m.costs[2];}catch(e){return 'ERR '+e;}}})).get()
+wait 20
+shot table-stick
+expect ^STICK false plain lapis=10 levels=30$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),R=Java.type('net.minecraft.core.registries.Registries'),B=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation'),IS=Java.type('net.minecraft.world.item.ItemStack'),BP=Java.type('net.minecraft.core.BlockPos'),EH=Java.type('net.minecraft.world.item.enchantment.EnchantmentHelper'),CT=Java.type('net.minecraft.world.inventory.ClickType');function it(i){return new IS(B.ITEM.get(RL.parse(i)));}function en(s){return ''+EH.getEnchantmentsForCrafting(s).size();}function open(z){var b=new BP(z,149,3);p.openMenu(p.serverLevel().getBlockState(b).getMenuProvider(p.serverLevel(),b));return p.containerMenu;}var m=p.containerMenu,ok=m.clickMenuButton(p,2),s=m.getSlot(0).getItem(),r=ok+' '+(en(s)>0?'enchanted':'plain')+' lapis='+m.getSlot(1).getItem().getCount()+' levels='+p.experienceLevel;m.getSlot(0).set(IS.EMPTY);m.getSlot(1).set(IS.EMPTY);p.closeContainer();return 'STICK '+r;}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+# a dazed pillager's crossbow goal stands still (the mod's hook reads the goal's mob, a wider type in 1.21.1), and goes on afterwards
+expect ^SEE 1 1 2$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var L=server.overworld(),ET=Java.type('net.minecraft.world.entity.EntityType'),IS=Java.type('net.minecraft.world.item.ItemStack'),I=Java.type('net.minecraft.world.item.Items'),G=Java.type('net.minecraft.world.entity.ai.goal.RangedCrossbowAttackGoal');var a=ET.PILLAGER.create(L),b=ET.COW.create(L);a.setPos(0.5,149,8.5);b.setPos(0.5,149,12.5);a.setItemInHand(Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,new IS(I.CROSSBOW));a.setTarget(b);var g=new G(a,1.0,8.0),f=G.class.getDeclaredField('seeTime');f.setAccessible(true);g.tick();var o='SEE '+f.get(g);a.roundabout$setDazed(20);g.tick();o+=' '+f.get(g);a.roundabout$setDazed(0);g.tick();return o+' '+f.get(g);}catch(e){return 'ERR '+e;}}})).join()
+logabsent An exception was thrown in the code of legacy 1.20.1 mod
+logabsent NoSuchFieldError
+logabsent NoSuchMethodError

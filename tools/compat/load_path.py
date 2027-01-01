@@ -343,7 +343,7 @@ ACC_STATIC = 0x0008
 def dead_symbols(jar_path, symbols, cl=None):
     """The symbols that sit only in dead code: every method of the jar holding one is a static method (not a class initializer) that no method of the jar
     calls or references (invoke, method handle). Nothing in the jar can run it; another jar or reflection still could, so this is a structural verdict
-    like the rest of the rating. A symbol no method holds is not in the result."""
+    like the rest of the rating. A method that takes the data generator's event is dead too. A symbol no method holds is not in the result."""
     cl = cl if cl is not None else load_jar(jar_path)
     subs = collections.defaultdict(set)
     for c, d in cl.items():
@@ -370,6 +370,8 @@ def dead_symbols(jar_path, symbols, cl=None):
 
     def dead(c, nm, ds):
         m = cl[c]["methods"].get((nm, ds))
+        if m is not None and "GatherDataEvent;" in ds:   # a handler of the data generator's event, which no game posts
+            return True
         return m is not None and m["access"] & ACC_STATIC and nm != "<clinit>" and nm not in cl[c].get("starts", ()) and not referenced(c, nm, ds)
     out = set()
     for kind, sym in symbols:

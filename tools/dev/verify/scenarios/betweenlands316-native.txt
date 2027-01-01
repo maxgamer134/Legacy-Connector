@@ -9,7 +9,7 @@
 #   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh betweenlands316-native
 failures: all
 mods: 1.12.2 TheBetweenlands-3.9.6
-js mc.options.renderDistance().set(8); 'as far as the native pictures'
+js mc.options.renderDistance().set(8); mc.options.broadcastOptions(); 'as far as the native pictures'
 cmd /gamemode creative @s
 cmd /difficulty easy
 cmd /gamerule doMobSpawning false

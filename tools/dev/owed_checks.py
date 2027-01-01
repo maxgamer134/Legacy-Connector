@@ -205,7 +205,6 @@ REMARK = re.compile(r"(?m)^\s*note: (?:"
                     r"\d+ method\(s\) use mods that are not installed; they throw NoClassDefFoundError if called"
                     r"|\d+ client class probe\(s\) \(catch NoClassDefFoundError\) now see the class as absent on this dedicated server"
                     r"|Mixin \S+ calls a mixin class of another mod that is not installed \([^\n]*\): \d+ call\(s\) throw NoClassDefFoundError when run"
-                    r"|Mixin \S+: accessor/invoker [^\n]* has no target in 1\.21\.1 and was removed \(a caller gets NoSuchMethodError, the rest of the mixin applies\)"
                     r")[ \t\r]*$")
 
 

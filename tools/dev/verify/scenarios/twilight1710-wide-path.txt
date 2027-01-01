@@ -1,0 +1,8 @@
+# 1.7.10's path finder takes half the mob's width off the target: the path of a mob wider than a block ends in the block before, and its middle on the place.
+mods: 1.7.10 twilightforest
+cmd /gamerule doMobSpawning false
+cmd /forceload add 0 0 31 31
+wait 40
+cmd /fill 0 200 0 25 200 25 minecraft:stone
+wait 20
+expect ^ON THE TARGET :: (function(){var out="";server.executeBlocking(function(){try{var l=server.overworld(),J=Java.type,BR=J("net.minecraft.core.registries.BuiltInRegistries"),P=J("legacyconnector.v1_7_10.net.minecraft.pathfinding.PathFinder"),said=[],ok=0,bad=0,wide=0; BR.ENTITY_TYPE.forEach(function(t){if(ok+bad>=4||String(BR.ENTITY_TYPE.getKey(t).getNamespace())=="minecraft")return;var m=t.create(l);if(m==null||!m.mcc$legacy||!m.getNavigation||!(m.getNavigation() instanceof J("net.minecraft.world.entity.ai.navigation.GroundPathNavigation")))return; var g=m.mcc$legacy();m.refreshDimensions();var w=m.getBbWidth();if(w<1.2||w>2.5)return;wide++;m.setPos(5.5,201,5.5);m.setOnGround(true);var path=g.getNavigator().getPathToXYZ(15,201,15);if(path==null){said.push(BR.ENTITY_TYPE.getKey(t)+" "+w.toFixed(2)+" no path");return;}var end=path.getFinalPathPoint().xCoord,want=Math.floor(15.5-w/2);if(end==want)ok++;else bad++;said.push(BR.ENTITY_TYPE.getKey(t)+" "+w.toFixed(2)+" ends "+end+" want "+want);}); out=(ok>0&&bad==0?"ON THE TARGET ":"BESIDE IT ")+wide+" wide mobs: "+said.join("; ");}catch(e){out="ERROR "+e;}});return out;})()

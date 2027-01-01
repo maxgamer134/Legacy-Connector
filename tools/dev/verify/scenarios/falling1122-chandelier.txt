@@ -1,0 +1,39 @@
+# A mod's falling block (1.12.2, BlockFalling.onEndFalling and onBroken): Rustic's chandelier hangs from a block, falls when that is taken away, hurts what it falls on (its onStartFalling)
+# and sounds like an anvil when it lands. A falling chandelier that may not be placed (the entity's dontSetBlock, set here by its tag) breaks with the anvil's breaking sound.
+# judge: chandelier-hangs shows a chandelier under a stone block above the player's view, chandelier-landed the same chandelier standing on the ground.
+failures: all
+mods: 1.12.2 rustic-1.2.0
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+expect ^function$ :: typeof R.client
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -12 148 -12 12 148 12 minecraft:stone
+cmd /fill -12 149 -12 12 162 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /clear @s
+wait 20
+expect ^listening$ :: (function(){lcHeard=new (Java.type("java.util.concurrent.CopyOnWriteArrayList"))();var PS=Java.type("net.neoforged.neoforge.client.event.sound.PlaySoundEvent");var P=Java.type("net.neoforged.bus.api.EventPriority");var C=Java.type("java.util.function.Consumer");Java.type("net.neoforged.neoforge.common.NeoForge").EVENT_BUS.addListener(P.NORMAL,false,PS.class,new C({accept:function(e){var s=e.getOriginalSound();if(s==null)return;var id=String(s.getLocation());if(id.indexOf("anvil")>=0)lcHeard.add(id);}}));return "listening";})()
+cmd /setblock 0 155 4 minecraft:stone
+cmd /setblock 0 154 4 rustic:chandelier
+cmd /summon minecraft:pig 0.5 149 4.5 {NoAI:1b,Tags:["under"]}
+wait 30
+expect chandelier :: R.block(0, 154, 4)
+look 0 -25
+wait 5
+shot chandelier-hangs
+look 0 10
+cmd /setblock 0 155 4 minecraft:air
+wait 40
+expect chandelier :: R.block(0, 149, 4)
+expect ^LANDED minecraft:block.anvil.land$ :: "LANDED "+Java.type("java.lang.String").join(" ",lcHeard)
+expect ^PIG hurt :: R.onServer(function(p){var o='dead',it=p.serverLevel().getAllEntities().iterator();while(it.hasNext()){var e=it.next();if(e.getTags().contains('under'))o=e.getHealth()+' of '+e.getMaxHealth();}return 'PIG '+(o==='10 of 10'?'unhurt ':'hurt ')+o;})
+shot chandelier-landed
+js lcHeard.clear(); 'cleared'
+cmd /summon minecraft:falling_block 3.5 153 4.5 {BlockState:{Name:"rustic:chandelier"},Time:1,CancelDrop:1b}
+wait 40
+expect ^minecraft:air|^Block.minecraft:air :: R.block(3, 149, 4)
+expect ^BROKE minecraft:block.anvil.destroy$ :: "BROKE "+Java.type("java.lang.String").join(" ",lcHeard)
+logabsent onEndFalling
+logabsent onBroken

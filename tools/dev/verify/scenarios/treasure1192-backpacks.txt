@@ -1,0 +1,17 @@
+# Sophisticated Backpacks (1.19.2) gives a monster with a backpack armour enchanted with treasure allowed (EntityBackpackAdditionHandler.equipArmorPiece, called by addBackpack). The scene has it dress a zombie many times.
+# 1.16 to 1.20.1 rolled treasure enchantments with that flag, but only discoverable ones (EnchantmentHelper's candidate list asks isDiscoverable; soul speed and swift sneak answer no);
+# before 1.16 those did not exist at all. Counted over many pieces: mending, frost walker and the curse of vanishing come, soul speed, swift sneak and wind burst never.
+# judge: nothing to look at (numbers only; the counts are in the log, line ENCHANTED).
+#   NOPERF=1 SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh treasure1192-backpacks
+mods: 1.19.2 sophisticatedbackpacks-1.19.2-3.19.4.977
+mods: 1.19.2 sophisticatedcore-1.19.2
+world: minecraft:flat
+failures: all
+js T=Java.type;BR=T("net.minecraft.core.registries.BuiltInRegistries");ST=T("net.minecraft.world.item.ItemStack");RL=T("net.minecraft.resources.ResourceLocation");EH=T("net.minecraft.world.item.enchantment.EnchantmentHelper");SY=function(f){var o=["none"];server.executeBlocking(function(){try{o[0]=""+f(server.getPlayerList().getPlayers().get(0),server.overworld());}catch(e){o[0]="failed "+e;log.warn("SY",e);}});return o[0];};C={};N=0;COUNT=function(s){var k=EH.getEnchantmentsForCrafting(s).keySet();if(k.size()>0)N++;for(var h of k){var n=(""+h.getRegisteredName()).replace("minecraft:","");C[n]=(C[n]||0)+1;}};SAY=function(){var bad=["soul_speed","swift_sneak","wind_burst"].filter(function(n){return C[n];}).map(function(n){return n+"="+C[n];});log.info("ENCHANTED "+N+" "+JSON.stringify(C));return "enchanted "+(N>300)+" mending "+(C.mending>0)+" vanishing "+(C.vanishing_curse>0)+" frost "+(C.frost_walker>0)+" never "+(bad.length?bad.join(","):"none");};"ready"
+cmd /gamerule doMobSpawning false
+cmd /difficulty hard
+cmd /tp @s 0.5 -60 0.5 0 0
+cmd /summon zombie 0.5 -60 4.5 {NoAI:1b,Invulnerable:1b,PersistenceRequired:1b,Tags:["worn"]}
+wait 10
+expect ^enchanted true mending true vanishing true frost true never none$ :: SY(function(p,l){var K=T("net.p3pp3rf1y.sophisticatedbackpacks.common.EntityBackpackAdditionHandler").class,m=null,z=null,SL=T("net.minecraft.world.entity.EquipmentSlot");for(var x of K.getDeclaredMethods())if(x.getName()=="equipArmorPiece")m=x;m.setAccessible(true);for(var e of l.getAllEntities())if(e.getTags().contains("worn"))z=e;var names=["BOOTS_CHANCES","LEGGINGS_CHANCES"],slots=[SL.FEET,SL.LEGS];log.info("SHAPE "+m);for(var q=0;q<2;q++){var f=K.getDeclaredField(names[q]);f.setAccessible(true);var list=f.get(null);for(var i=0;i<6000;i++){var pt=m.getParameterTypes(),a=Java.to([z,pt[1].isInstance(l.getRandom())?l.getRandom():new (T("java.util.Random"))(),T("java.lang.Integer").valueOf(5),list,slots[q],l].slice(0,pt.length),"java.lang.Object[]");m.invoke(null,a);COUNT(z.getItemBySlot(slots[q]));}}return SAY();})
+logabsent NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|ClassCastException|VerifyError

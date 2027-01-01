@@ -1,0 +1,41 @@
+# #704: like handsize1122-old-keys, with Biomes O' Plenty of Minecraft 1.11.2, where the game ignored 1.8's display keys too.
+# judge: hand-flat, hand-planks: the item in the right hand (the mod's) is as large as the one in the left hand (the game's) and held the same way.
+#        third-flat, third-planks: the same on the player seen from the front. inventory: every item fills its slot as usual, none is purple and black.
+mods: 1.11.2 BiomesOPlenty-1.11.2-6.2.0.2319
+failures: all
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/handsize.js").normalize().toAbsolutePath())); "loaded"
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /weather clear
+cmd /gamemode creative @s
+cmd /fill -8 148 -8 8 148 8 minecraft:stone
+cmd /fill -8 149 -8 8 156 8 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 10
+cmd /clear @s
+expect ^HOLDS biomesoplenty:terrestrial_artifact$ :: H.hold(/^biomesoplenty:terrestrial_artifact$/,"minecraft:pumpkin_pie")
+wait 40
+expect ^SAME SIZE$ :: H.same()
+shot hand-flat
+js mc.execute(function(){mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").THIRD_PERSON_FRONT);}); "front"
+wait 20
+shot third-flat
+js mc.execute(function(){mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").FIRST_PERSON);}); "first"
+expect ^HOLDS biomesoplenty: :: H.hold(/^biomesoplenty:planks/,"minecraft:oak_planks")
+wait 40
+expect ^SAME SIZE$ :: H.same()
+shot hand-planks
+js mc.execute(function(){mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").THIRD_PERSON_FRONT);}); "front"
+wait 20
+shot third-planks
+js mc.execute(function(){mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").FIRST_PERSON);}); "first"
+cmd /give @s biomesoplenty:terrestrial_artifact
+cmd /give @s minecraft:pumpkin_pie
+cmd /gamemode survival @s
+wait 20
+inv
+mouse 2 2
+wait 20
+shot inventory
+close
+logabsent NoSuchMethodError|AbstractMethodError

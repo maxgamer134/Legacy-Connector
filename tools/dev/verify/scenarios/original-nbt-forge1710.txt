@@ -1,0 +1,25 @@
+# The WHOLE NBT of the tile entities and chest stacks of an original 1.7.10 Forge world (spec forge1710nbt) against what stands here after the
+# conversion, key by key (original/nbtdiff.js).
+#   SEARCH_EXTRA=<test jars> JAVA8_HOME=<Java 8> MINECRAFT_EULA=true tools/dev/verify-client.sh original-nbt-forge1710
+mods: 1.7.10 TConstruct-1.7.10-1.8.8
+mods: 1.7.10 Mantle-1.7.10-0.3.2b
+mods: 1.7.10 Mekanism-1.7.10-9.1.1.1031
+mods: 1.7.10 buildcraft-7.1.27
+mods: 1.7.10 ForgeMultipart-1.7.10-1.2.0.345-universal
+mods: 1.7.10 CodeChickenCore-1.7.10-1.0.7.48-universal
+mods: 1.7.10 EnderStorage-1.7.10-1.4.7.37-universal
+mods: 1.7.10 ActuallyAdditions-1.7.10-r21
+world: minecraft:flat
+original: forge1710nbt
+failures: all
+wait 40
+open original-forge1710nbt
+wait 100
+expect ^LOADED :: (function(){var Files=Java.type('java.nio.file.Files');var save=mc.gameDirectory.toPath().resolve('saves').resolve('original-forge1710nbt');var c=JSON.parse(String(Files.readString(save.resolve('expected.json'))));var BP=Java.type('net.minecraft.core.BlockPos');var out=[];server.executeBlocking(function(){var O=server.overworld();c.nbt.forEach(function(p){var at=new BP(p[0],p[1],p[2]);out.push(String(O.getBlockState(at)).replace('Block',''));});});return 'LOADED '+out.join(' ');})()
+wait 300
+expect ^NBT tiles=[1-9] :: (function(){var Files=Java.type('java.nio.file.Files');var save=mc.gameDirectory.toPath().resolve('saves').resolve('original-forge1710nbt');return String(eval(String(Files.readString(save.resolve('nbtdiff.js'))))(server,mc,save,'1710'));})()
+# once more after the world was saved and read again: what the first save wrote must read back
+reload
+wait 400
+expect ^NBT tiles=[1-9] :: (function(){var Files=Java.type('java.nio.file.Files');var save=mc.gameDirectory.toPath().resolve('saves').resolve('original-forge1710nbt');return String(eval(String(Files.readString(save.resolve('nbtdiff.js'))))(server,mc,save,'1710'));})()
+shot original-nbt-forge1710

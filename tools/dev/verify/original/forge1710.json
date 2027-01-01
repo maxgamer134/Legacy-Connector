@@ -1,0 +1,43 @@
+{
+ "mc": "1.7.10",
+ "forge": "1.7.10-10.13.4.1614-1.7.10",
+ "level-type": "FLAT",
+ "seed": 1234,
+ "spawn": [
+  8,
+  4,
+  8
+ ],
+ "commands": [
+  "setblock 1 4 1 ActuallyAdditions:blockMisc 0",
+  "setblock 13 4 1 ActuallyAdditions:blockFurnaceDouble 0",
+  "setblock 3 4 3 minecraft:chest 0 replace {Items:[{Slot:0,id:1,Count:7,Damage:0},{Slot:1,id:<ActuallyAdditions:itemDust>,Count:3,Damage:1,tag:{display:{Name:\"Marked\"}}}]}",
+  "setblock 5 4 3 IronChest:BlockIronChest 1 replace {Items:[{Slot:0,id:1,Count:7,Damage:0},{Slot:1,id:<IronChest:BlockIronChest>,Count:3,Damage:1}]}",
+  "setblock 7 4 3 ActuallyAdditions:blockGrinder 0 replace {Items:[{Slot:0,id:15,Count:5,Damage:0}]}",
+  "setblock 9 4 3 ActuallyAdditions:blockCoalGenerator 0 replace {Energy:1000}",
+  "setblock 11 4 3 stone",
+  "summon ItemFrame 11 4 4 {Direction:0,TileX:11,TileY:4,TileZ:3,Item:{id:<ActuallyAdditions:itemDust>,Count:1,Damage:1}}"
+ ],
+ "tiles": [
+  [
+   3,
+   4,
+   3
+  ],
+  [
+   5,
+   4,
+   3
+  ],
+  [
+   7,
+   4,
+   3
+  ],
+  [
+   9,
+   4,
+   3
+  ]
+ ]
+}

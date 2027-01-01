@@ -1,6 +1,7 @@
 """python -m unittest test_ci_client (in tools/dev/verify): the client pilot's verdict and pins, without a download, Gradle or a game."""
 import contextlib
 import io
+import json
 import os
 import re
 import sys
@@ -63,6 +64,57 @@ class Plan(unittest.TestCase):
             self.assertEqual(1, len({(ci_client.load(n).world, str(ci_client.manifest(n)["jars"])) for n in names}), names)
             self.assertEqual([names], client.plan_units(names))   # client.py makes the same group of it
 
+    def test_a_job_plays_a_few_clients_of_one_kind(self):
+        plan = ci_client.jobs(ci_client.known())
+        packed = ci_client.pack(plan)
+        self.assertEqual(sorted(plan), sorted(names for job in packed for names in job))
+        for job in packed:
+            self.assertLessEqual(len(job), ci_client.PER_JOB)
+            flat = [n for names in job for n in names]
+            self.assertEqual(job, ci_client.jobs(flat))              # the job makes the same clients of its names
+            self.assertEqual([job], ci_client.pack(ci_client.jobs(flat)))
+            if len(job) > 1:
+                self.assertEqual(1, len({ci_client.job_kind(names) for names in job}), job)
+                self.assertFalse([n for n in flat if ci_client.load(n).original or ci_client.load(n).server is not None])
+        with mock.patch.object(ci_client, "job_kind", lambda names: None if names[0] == "alone" else "a"):
+            for count, sizes in ((1, [1]), (3, [3]), (4, [2, 2]), (7, [2, 2, 3])):
+                self.assertEqual(sizes, [len(job) for job in ci_client.pack([[str(i)] for i in range(count)])])
+            self.assertEqual([[["alone"]], [["b"], ["c"]]], ci_client.pack([["b"], ["alone"], ["c"]]))
+        self.assertEqual([{"first": "a", "name": "a and 2 more", "scenarios": "a b c"}, {"first": "d", "name": "d", "scenarios": "d"}],
+                         ci_client.matrix([[["a", "b"], ["c"]], [["d"]]])["include"])
+
+    def play(self, plan, *answers, times=(0,) * 9):
+        """(exit code, result.json, the time limits given) of run_all over clients that answer like this."""
+        limits, left, clock = [], list(answers), iter(times)
+
+        def one(names, scs, limit):
+            limits.append(limit)
+            answer = left.pop(0)
+            if isinstance(answer, BaseException):
+                raise answer
+            return answer[0], [{"scenario": n, "status": "FAIL" if answer[1] else "PASS", "problems": answer[1], "expects": []} for n in names]
+        with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()), mock.patch.dict(os.environ, GITHUB_STEP_SUMMARY=""), \
+                mock.patch.multiple(ci_client, ROOT=d, OUT=os.path.join(d, "out")):
+            code = ci_client.run_all(plan, dict.fromkeys(n for names in plan for n in names), one, lambda: next(clock))
+            with open(os.path.join(d, "out", "result.json"), encoding="utf-8") as f:
+                return code, json.load(f), limits
+
+    def test_clients_follow_each_other_and_every_scenario_has_a_result(self):
+        good, plan = ([], []), [["a", "b"], ["c"], ["d"]]
+        code, result, limits = self.play(plan, good, good, good)
+        self.assertEqual((0, "PASS", ["a", "b", "c", "d"], [ci_client.RUN_TIMEOUT] * 3), (code, result["status"], [r["scenario"] for r in result["scenarios"]], limits))
+        for answers in ((([], ["x"]), good, good), (good, SystemExit("no jar"), good), (good, good, (["crash report"], []))):
+            code, result, limits = self.play(plan, *answers)
+            self.assertEqual((1, "FAIL", 3, 4), (code, result["status"], len(limits), len(result["scenarios"])))
+        self.assertEqual(["d: crash report"], result["client"])
+
+    def test_a_client_there_was_no_time_for_is_a_failure(self):
+        good = ([], [])
+        code, result, limits = self.play([["a"], ["b"], ["c"]], good, good, times=(0, 0, 3700, ci_client.JOB_TIMEOUT))
+        self.assertEqual((1, [3600, 500]), (code, limits))
+        self.assertEqual(["PASS", "PASS", "FAIL"], [r["status"] for r in result["scenarios"]])
+        self.assertIn("not played", result["scenarios"][2]["problems"][0])
+
     def test_only_pictures_are_published(self):
         with tempfile.TemporaryDirectory() as d:
             for name, data in (("a b.png", b"\x89PNG\r\n\x1a\nx"), ("jar.png", b"PK\3\4"), ("latest.log", b"\x89PNG\r\n\x1a\n")):
@@ -70,6 +122,40 @@ class Plan(unittest.TestCase):
                     f.write(data)
             self.assertEqual(1, ci_client.publish_shots("s", d, os.path.join(d, "out")))
             self.assertEqual(["s-a_b.png"], os.listdir(os.path.join(d, "out")))
+
+
+class Heap(unittest.TestCase):
+    def test_a_dump_becomes_text_and_is_deleted(self):
+        sc = client.parse_scenario("a", "heap: x.Server x.Level\nexpect ^HELD 1$ :: gcClassHistogram")
+        self.assertEqual(["x.Server", "x.Level"], sc.heap)
+        with tempfile.TemporaryDirectory() as folder, tempfile.TemporaryDirectory() as dest:
+            self.assertIsNone(ci_client.heap_paths("a", sc, folder, dest))
+            dump = os.path.join(folder, client.HEAP_DUMP)
+            with open(dump, "wb") as f:
+                f.write(b"secret")
+            with mock.patch.object(ci_client.subprocess, "run", return_value=mock.Mock(stdout=b"5 objects\nmore", returncode=0)) as ran:
+                self.assertIn("5 objects", ci_client.heap_paths("a", sc, folder, dest))
+            self.assertEqual(["x.Server", "x.Level"], ran.call_args[0][0][-2:])
+            self.assertFalse(os.path.exists(dump))
+            with open(os.path.join(dest, "heap-a.txt"), encoding="utf-8") as f:
+                self.assertEqual("5 objects\nmore", f.read())
+
+    def test_only_a_failed_count_is_dumped_and_only_for_ci(self):
+        sc = client.parse_scenario("a", "heap: x.Server\nexpect ^1$ :: gcClassHistogram\nexpect ^1$ :: other")
+        cl = mock.Mock()
+        cl.send.return_value = "dumped"
+        with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stderr(io.StringIO()):
+            with mock.patch.dict(os.environ, VERIFY_HEAP_DUMP=""):
+                client.dump_heap(cl, sc, sc.steps[0], folder)
+            with mock.patch.dict(os.environ, VERIFY_HEAP_DUMP="1"):
+                client.dump_heap(cl, sc, sc.steps[1], folder)
+                cl.send.assert_not_called()
+                client.dump_heap(cl, sc, sc.steps[0], folder)
+        cl.send.assert_called_once()
+
+    def test_a_heap_header_takes_class_names_only(self):
+        with self.assertRaises(client.ScenarioError):
+            client.parse_scenario("a", "heap: x.Server; rm\ncmd /x")
 
 
 class Pins(unittest.TestCase):
@@ -109,6 +195,10 @@ class Pins(unittest.TestCase):
             with self.assertRaises(client.ScenarioError):
                 client.parse_scenario("s", "prop: " + bad + "\nwait 1\n")
 
+    def test_mods_of_the_oldest_versions_get_their_name_tables(self):
+        self.assertEqual({"VERIFY_EXTRA": "-Pmappings125"}, ci_client.name_tables(ci_client.manifest("rp125-covers")))
+        self.assertEqual({}, ci_client.name_tables(ci_client.manifest("redpower147-frame-chest")))
+
     def test_unknown_names_are_refused(self):
         for name in ("nosuch", "../thermal1201", "thermal1201;id", "$(id)", ""):
             err, sys.stderr = sys.stderr, open(os.devnull, "w")
@@ -121,9 +211,12 @@ class Pins(unittest.TestCase):
     def test_the_workflow_uploads_text_and_pictures_only_and_pastes_no_input(self):
         with open(os.path.join(ci_client.ROOT, ".github", "workflows", "client-scenario.yml"), encoding="utf-8") as f:
             text = f.read()
-        self.assertEqual(["result.json", "report.md", "log.txt", "shots/*.png"], re.findall(r"^ +(?:path: )?build/ci-client/(\S+)$", text, re.M))
+        self.assertEqual(["result.json", "report.md", "log.txt", "heap-*.txt", "shots/*.png"], re.findall(r"^ +(?:path: )?build/ci-client/(\S+)$", text, re.M))
         self.assertRegex(text, r"shots/\*\.png\n.*\n +retention-days: 3\n")
-        self.assertNotIn("actions/cache", text)
+        # the one cache: the original servers as installed, saved before any mod jar is downloaded into the job
+        self.assertEqual(["/restore@v4", "/save@v4"], re.findall(r"actions/cache(\S*)", text))
+        self.assertEqual(["test-mods-ci/original-server"] * 2, re.findall(r"(?m)^ +path: (test-mods\S*)$", text))
+        self.assertLess(text.index("actions/cache/save"), text.index("name: Make the original worlds"))
         self.assertNotRegex(text, r"(?m)^\s*(?:schedule|push|pull_request\w*):")
         # the one free text goes through the environment; the yes/no inputs only choose the machine and the steps, never part of a command
         uses = [line.strip() for line in text.splitlines() if "${{" in line and "inputs." in line]

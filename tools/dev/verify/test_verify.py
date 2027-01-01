@@ -1,7 +1,12 @@
+import contextlib
+import glob
+import io
+import json
 import os
+import shutil
+import subprocess
 import sys
 import tempfile
-import os
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -160,6 +165,9 @@ class FailureTest(unittest.TestCase):
             ok = {"server_done": 1, "reached_selftest": 1}
             m = verify.launch_metrics([(ok, "Loading 1 legacy mod(s): [a [1.12.2]]", "")], jars, d, "root")
             self.assertEqual(m["launch_problems"], ["not sorted into mods/1.15.2/: b.jar"])
+            # a build for a neighbour of a supported release goes into the folder of that release
+            m = verify.launch_metrics([(ok, "Loading 1 legacy mod(s): [a [1.12.2]]", "")], "  jar [ok] 1.12.1 a.jar -> C:/m/a.jar\n", d, "root")
+            self.assertEqual(m["launch_problems"], [])
 
     def test_new_names_the_failures(self):
         m = verify.parse_log(self.DISABLED + "Legacy mods loaded in 5 ms (4 failed)\nSILENT FAILURE CHECKS: 1 passed, 0 failed\n" + self.STAND % "a", None)
@@ -230,6 +238,10 @@ class CompareTest(unittest.TestCase):
             for body, failed in (("crow=construction: NoSuchMethodError: x", 1), ("other=construction: X: net/minecraft/client/Foo", 1)):
                 m, status = run(body, failed)
                 self.assertEqual((status, m["expected_failures_absent"]), ("FAIL", ["crow"]))
+
+            # a Fabric mod the server cannot have (client only)
+            m = verify.without_expected_failures({"mods_failed_fabric": 2, "failed_mods_fabric": {"crow": "class net/minecraft/client/Foo", "other": "x"}}, "s", d)
+            self.assertEqual((m["mods_failed_fabric"], list(m["failed_mods_fabric"])), (1, ["other"]))
             # not failing at all passes and is named, so the line gets removed
             m = verify.without_expected_failures(dict(base), "s", d)
             self.assertEqual((verify.compare(base, m)[0], m["expected_failures_absent"]), ("PASS", ["crow"]))
@@ -410,6 +422,26 @@ class ResumeTest(unittest.TestCase):
                 self.assertEqual(verify.main(["verify.py", "report", base, "--run", "nope", "--dir", d]), 2)
 
 
+class SkippedTest(unittest.TestCase):
+    def report(self, *results):
+        with tempfile.TemporaryDirectory() as d:
+            for name, value in (("base.json", {"a": {"reached_selftest": 1}}), ("results.json", results)):
+                with open(os.path.join(d, name), "w", encoding="utf-8") as f:
+                    json.dump(value, f)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = verify.main(["verify.py", "report", os.path.join(d, "base.json"), os.path.join(d, "results.json")])
+            return code, out.getvalue().splitlines()[-1]
+
+    def test_a_suite_without_its_jar_is_no_pass(self):
+        good, new, bad = ({"suite": n, "metrics": {"reached_selftest": r}} for n, r in (("a", 1), ("n", 1), ("f", 0)))
+        skip = {"suite": "s", "skipped": "Foo"}
+        self.assertEqual((0, "1 suite(s): 1 passed, 0 failed"), self.report(good))
+        self.assertEqual((3, "2 suite(s): 1 passed, 0 failed, 1 SKIPPED, NOT TESTED: s"), self.report(good, skip))
+        self.assertEqual((1, "2 suite(s): 0 passed, 1 failed, 1 SKIPPED, NOT TESTED: s"), self.report(skip, bad))
+        self.assertEqual((0, "2 suite(s): 1 passed, 0 failed, 1 without a baseline (nothing compared)"), self.report(good, new))
+
+
 class OwnChecksTest(unittest.TestCase):
     SUITE = "# expect: content_items == 21\n# expect-log: handler (?=.*ready)\n# reject-log: [1-9] error\n1.6.4 A\n"
 
@@ -420,7 +452,46 @@ class OwnChecksTest(unittest.TestCase):
         self.assertIn("no log line matches handler", verify.own_checks(self.SUITE, good, "nothing")[0])
         self.assertIn("log has [1-9] error", verify.own_checks(self.SUITE, good, "handler ready 3 error")[0])
         self.assertEqual([], verify.own_checks("1.6.4 A\n", {}, ""), "a suite without checks")
-        self.assertEqual([], verify.own_checks("# script: a 200 20\n# expect-log: said\n", {}, ""), "what a script prints is not judged here")
+
+    def test_a_suite_with_a_script(self):
+        suite = "# script: a 200 20\n# expect-log: DONE\n# reject-log: STUCK\n"
+        self.assertEqual([], verify.own_checks(suite, {}, "x"), "the script did not run: what it should print is not judged")
+        self.assertIn("(a 200 20)", verify.script_note(suite, "x"))
+        self.assertIn("log has STUCK", verify.own_checks(suite, {}, "world STUCK at 1 of 289")[0], "a refused line counts whoever printed it")
+        ran = "[Server thread/INFO] SERVERSCRIPT: "
+        self.assertIn("no log line matches DONE", verify.own_checks(suite, {}, ran + "started")[0])
+        self.assertEqual(([], ""), (verify.own_checks(suite, {}, ran + "DONE"), verify.script_note(suite, ran + "DONE")))
+        self.assertEqual("", verify.script_note("# reject-log: STUCK\n", "x"), "no script")
+        own = "[14:00:44] [Server thread/INFO] [LegacyConnector/ServerTickScript/]: WORLD "  # a script that prints through `log` itself
+        self.assertEqual(([], ""), (verify.own_checks(suite, {}, own + "DONE"), verify.script_note(suite, own + "DONE")))
+        self.assertIn("no log line matches DONE", verify.own_checks(suite, {}, own + "of overworld")[0])
+
+    def test_verify_sh_fails_a_run_with_a_refused_line(self):
+        """Through verify.sh itself, in a copy of its files: it writes its results into the checkout it lies in."""
+        import ci_suite
+        with tempfile.TemporaryDirectory() as d:
+            here = os.path.dirname(os.path.abspath(__file__))
+            dev, logs, suites = (os.path.join(d, *n) for n in (("tools", "dev"), ("logs",), ("suites",)))
+            shutil.copytree(here, os.path.join(dev, "verify"), ignore=shutil.ignore_patterns("scenarios", "suites", "jars", "shaderpacks", "__pycache__", "test_*"))
+            for path in glob.glob(os.path.join(os.path.dirname(here), "*.py")) + [os.path.join(os.path.dirname(here), "verify.sh")]:
+                shutil.copy(path, dev)
+            os.makedirs(logs)
+            os.makedirs(suites)
+            for name, said in (("stuck", "WORLD FINGERPRINT STUCK"), ("notrun", "nothing"), ("ran", "[LegacyConnector/ServerTickScript/]: DONE")):
+                with open(os.path.join(suites, name + ".txt"), "w", encoding="utf-8") as f:
+                    f.write("# script: world 200 20\n# expect-log: DONE\n# reject-log: FINGERPRINT STUCK\n1.7.10 A\n")
+                with open(os.path.join(logs, name + ".log"), "w", encoding="utf-8") as f:
+                    f.write(LOG.replace("java.lang.VerifyError: bad\n", "") + "[13Nov2026 13:25:56.000] [Server thread/INFO] [x]: " + said + "\n")
+            env = dict(os.environ, VERIFY_FAKE=logs.replace("\\", "/"), VERIFY_SUITES_DIR=suites.replace("\\", "/"), JAR_ROOT=d.replace("\\", "/"),
+                       PYTHON=sys.executable.replace("\\", "/"), VERIFY_OWN_CHECKS="1")
+            for name, code, update in (("stuck", 1, []), ("notrun", 3, []), ("notrun", 3, ["--update"]), ("ran", 0, [])):
+                run = subprocess.run([ci_suite.owed_checks.bash(), os.path.join(dev, "verify.sh").replace("\\", "/"), *update, name], env=env, capture_output=True, text=True,
+                                     encoding="utf-8", errors="replace", timeout=120)
+                self.assertEqual(code, run.returncode, run.stdout + run.stderr)
+                self.assertEqual(name == "stuck", "log has FINGERPRINT STUCK" in run.stdout, run.stdout)
+                self.assertEqual(name != "ran", "its script did not run (world 200 20)" in run.stdout, run.stdout)
+                self.assertEqual(name == "notrun", "SKIPPED, NOT TESTED: notrun" in run.stdout, run.stdout)
+                self.assertNotIn("notrun", verify.load(os.path.join(dev, "verify", "baseline.json"), {}))
 
     def test_a_failed_check_fails_a_suite_without_a_baseline(self):
         with tempfile.TemporaryDirectory() as d:

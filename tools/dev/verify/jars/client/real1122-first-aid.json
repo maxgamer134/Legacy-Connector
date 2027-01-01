@@ -1,0 +1,5 @@
+{"suite": "real1122-first-aid",
+ "jars": [
+  {"line": ["1.12.2", "firstaid-1.6.22"], "file": "firstaid-1.6.22.jar", "project": "eTiYU57B", "version": "mcwDfpit", "size": 493904, "sha1": "d9927b8c24def4b32e1ca81f3b8caf379391e34e", "sha512": "55853228a88ac5965e08fbd467eeb114979308f77db470c76f0190e473f48c4601f5ff67fa6f8b52f32792b3481246171b24250c8519bb42167e3004b9cd73f4", "url": "https://cdn.modrinth.com/data/eTiYU57B/versions/mcwDfpit/firstaid-1.6.22.jar"}
+ ],
+ "missing": []}

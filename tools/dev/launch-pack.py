@@ -6,10 +6,11 @@ own patches/<uid>.json), resolves the library jars in Prism's maven-layout libra
 COPY of the pack (--game-dir), never from the original instance. No account data is read.
 
   python tools/dev/launch-pack.py --dry-run                      # print the command, check the classpath
-  python tools/dev/launch-pack.py --mods-extra build/dist/legacyconnector-0.3.13.jar --control
+  python tools/dev/launch-pack.py --mods-extra build/dist/legacyconnector-<version>.jar --control \
+      --extra-jvm "-Dlegacyconnector.shotScenario=commands '-Dlegacyconnector.shotCommands=time set noon;shot:noon'"
 """
 import sys as _sys; [_s.reconfigure(encoding="utf-8", errors="replace") for _s in (_sys.stdout, _sys.stderr) if hasattr(_s, "reconfigure")]  # Windows cp1252 consoles
-import argparse, hashlib, json, os, platform, shlex, shutil, subprocess, sys, uuid
+import argparse, hashlib, json, os, platform, shlex, shutil, subprocess, sys, uuid, zipfile
 from pathlib import Path
 
 PRISM = Path(os.environ.get("PRISM_DIR", "C:/Users/Kyleb/AppData/Roaming/PrismLauncher"))
@@ -120,6 +121,33 @@ def find_java(cfg, override):
     sys.exit("no java found; pass --java")
 
 
+SCENARIO = "-Dlegacyconnector.shotScenario="
+CLIENT = "org/kylebeep/legacyconnector/v1_7_10/client/"
+
+
+def control_problem(jvm_args, jars):
+    """Why the scenario "control" (ctl.sh, js.sh) cannot run with these mod jars, or None. Jars made by bundleJar leave RemoteControl out on purpose."""
+    chosen = [x[len(SCENARIO):] for x in jvm_args if x.startswith(SCENARIO)]
+    if not chosen or chosen[-1] != "control":  # Java takes the last one
+        return None
+    layer = without = 0
+    for jar in jars:
+        try:
+            with zipfile.ZipFile(jar) as z:
+                names = z.namelist()
+        except (OSError, zipfile.BadZipFile):
+            continue
+        if any(n.endswith(CLIENT + "WorldScreenshotTest.class") for n in names):
+            layer += 1
+            without += not any(n.endswith(CLIENT + "RemoteControl.class") for n in names)
+    if not layer:
+        return "--control: no Legacy Connector jar among the mods, so nothing would take the commands"
+    if without:
+        return ("--control: this Legacy Connector jar has no RemoteControl (release jars leave it out), so ctl.sh and js.sh would get no answer.\n"
+                "Use the scenario \"commands\" instead: see tools/dev/README-launch-pack.md")
+    return None
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--instance", default=DEFAULT_INSTANCE, help="Prism instance dir (read only)")
@@ -132,7 +160,8 @@ def main():
     ap.add_argument("--username", default="Player")
     ap.add_argument("--extra-jvm", action="append", default=[], help="extra JVM argument(s), e.g. \"-Dfoo=1 -Dbar=2\"")
     ap.add_argument("--control", action="store_true",
-                    help="remote-control session (tools/dev/ctl.sh, js.sh) with CONTROL=<game-dir>/control")
+                    help="unattended test world; choose what runs in it with --extra-jvm (README-launch-pack.md). Without a choice it waits for "
+                         "tools/dev/ctl.sh and js.sh, which needs a jar with RemoteControl: release jars have none")
     ap.add_argument("--world-type", default="minecraft:normal", help="with --control: world type of the test world")
     ap.add_argument("--render-distance", type=int, default=8, help="with --control")
     ap.add_argument("--dry-run", action="store_true", help="print the command and check the classpath, do not start")
@@ -207,10 +236,17 @@ def main():
     print("game dir  :", game_dir)
     print()
     print(subprocess.list2cmdline(cmd))
+    mods = {j.name: j for j in sorted((game_dir / "mods").glob("*.jar"))}
+    mods.update((Path(j).name, Path(j)) for j in a.mods_extra)
+    problem = control_problem(cmd, mods.values())
     if a.dry_run:
+        if problem:
+            print("would not start:", problem)
         return 1 if missing else 0
     if missing:
         sys.exit("refusing to start: missing libraries (open the instance once in Prism so it downloads them)")
+    if problem:
+        sys.exit(problem)
 
     # ---- prepare the game dir (never the original instance)
     if game_dir.resolve() == (instance / "minecraft").resolve() or instance.resolve() in game_dir.resolve().parents:
@@ -219,7 +255,7 @@ def main():
     for j in a.mods_extra:
         shutil.copy2(j, game_dir / "mods" / Path(j).name)
         print("copied", j, "->", game_dir / "mods")
-    if a.control:
+    if SCENARIO + "control" in cmd and [x for x in cmd if x.startswith(SCENARIO)][-1] == SCENARIO + "control":
         print("control dir:", game_dir / "control", "(CONTROL=%s tools/dev/ctl.sh ...)" % (game_dir / "control").relative_to(REPO)
               if REPO in game_dir.parents else "")
     return subprocess.call(cmd, cwd=game_dir)

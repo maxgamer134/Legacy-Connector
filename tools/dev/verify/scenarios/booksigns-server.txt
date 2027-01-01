@@ -1,0 +1,78 @@
+# The game's own messages for books, as a mod's screen sends them (MC|BEdit, MC|BSign), to a dedicated server, 1.7.10 and 1.12.2. Read in both versions'
+# NetHandlerPlayServer: signing turns the book and quill in the hand into the written book with the message's title and pages and the PLAYER's name as the author, whatever
+# the message says; a title over 16 (1.7.10) or 32 letters, or a hand without a book and quill, changes nothing.
+# judge: -signed: the book opened in the game, title page "page one".
+#   NOPERF=1 SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh booksigns-server
+mods: 1.7.10 HardcoreEnderExpansion
+mods: 1.12.2 FTBLib
+world: minecraft:flat
+server:
+failures: all
+connect
+wait 80
+cmd /difficulty peaceful
+js T=Java.type;B7=function(o){var S=T("legacyconnector.v1_7_10.net.minecraft.item.ItemStack"),I=T("legacyconnector.v1_7_10.net.minecraft.init.Items"),L=T("legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagList"),N=T("legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagString"),s=new S(o.sign?I.written_book:I.writable_book),l=new L();for(var x of o.pages)l.appendTag(new N(x));s.setTagInfo("pages",l);if(o.sign){s.setTagInfo("title",new N(o.title));s.setTagInfo("author",new N("Someone Else"));}var b=new (T("legacyconnector.v1_7_10.net.minecraft.network.PacketBuffer"))(T("io.netty.buffer.Unpooled").buffer());b.writeItemStackToBuffer(s);T("legacyconnector.v1_7_10.net.minecraft.client.Minecraft").getMinecraft().getNetHandler().addToSendQueue(new (T("legacyconnector.v1_7_10.net.minecraft.network.play.client.C17PacketCustomPayload"))(o.sign?"MC|BSign":"MC|BEdit",b));};B12=function(o){var S=T("legacyconnector.v1_12_2.net.minecraft.item.ItemStack"),I=T("legacyconnector.v1_12_2.net.minecraft.init.Items"),L=T("legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagList"),N=T("legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagString"),s=new S(I.WRITABLE_BOOK),l=new L();for(var x of o.pages)l.appendTag(new N(x));s.setTagInfo("pages",l);if(o.sign){s.setTagInfo("title",new N(o.title));s.setTagInfo("author",new N("Someone Else"));}var b=new (T("legacyconnector.v1_12_2.net.minecraft.network.PacketBuffer"))(T("io.netty.buffer.Unpooled").buffer());b.writeItemStack(s);T("legacyconnector.v1_12_2.net.minecraft.client.Minecraft").getMinecraft().getConnection().sendPacket(new (T("legacyconnector.v1_12_2.net.minecraft.network.play.client.CPacketCustomPayload"))(o.sign?"MC|BSign":"MC|BEdit",b));};GO=function(f,o){mc.execute(function(){f(o);});return "sent";};LONG=function(n){var s="";while(s.length<n)s+="a";return s;};"ready"
+# B7
+cmd /item replace entity @s hotbar.0 with minecraft:writable_book
+slot 0
+wait 20
+js GO(B7,{sign:false,pages:["draft","second"]})
+wait 20
+serverexpect ^minecraft:writable_book \[draft, second\]$ :: (function(){var C=Java.type("net.minecraft.core.component.DataComponents"),s=server.getPlayerList().getPlayers().get(0).getMainHandItem(),w=s.get(C.WRITTEN_BOOK_CONTENT),q=s.get(C.WRITABLE_BOOK_CONTENT);if(w!=null)return "signed '"+w.title().raw()+"' by "+w.author()+": "+w.pages().stream().map(function(x){return x.raw().getString();}).toList();return (""+s.getItem())+(q==null?"":" "+q.pages().stream().map(function(x){return x.raw();}).toList());})()
+js GO(B7,{sign:true,title:LONG(17),pages:["no"]})
+wait 20
+serverexpect ^minecraft:writable_book \[draft, second\]$ :: (function(){var C=Java.type("net.minecraft.core.component.DataComponents"),s=server.getPlayerList().getPlayers().get(0).getMainHandItem(),w=s.get(C.WRITTEN_BOOK_CONTENT),q=s.get(C.WRITABLE_BOOK_CONTENT);if(w!=null)return "signed '"+w.title().raw()+"' by "+w.author()+": "+w.pages().stream().map(function(x){return x.raw().getString();}).toList();return (""+s.getItem())+(q==null?"":" "+q.pages().stream().map(function(x){return x.raw();}).toList());})()
+js GO(B7,{sign:true,title:"My Title",pages:["page one","page two"]})
+wait 20
+serverexpect ^signed 'My Title' by Dev: \[page one, page two\]$ :: (function(){var C=Java.type("net.minecraft.core.component.DataComponents"),s=server.getPlayerList().getPlayers().get(0).getMainHandItem(),w=s.get(C.WRITTEN_BOOK_CONTENT),q=s.get(C.WRITABLE_BOOK_CONTENT);if(w!=null)return "signed '"+w.title().raw()+"' by "+w.author()+": "+w.pages().stream().map(function(x){return x.raw().getString();}).toList();return (""+s.getItem())+(q==null?"":" "+q.pages().stream().map(function(x){return x.raw();}).toList());})()
+js mc.execute(function(){mc.gameMode.useItem(mc.player,Java.type("net.minecraft.world.InteractionHand").MAIN_HAND);});"used"
+wait 20
+shot booksigns-b7
+close
+js GO(B7,{sign:true,title:"Again",pages:["other"]})
+wait 20
+serverexpect ^signed 'My Title' by Dev: \[page one, page two\]$ :: (function(){var C=Java.type("net.minecraft.core.component.DataComponents"),s=server.getPlayerList().getPlayers().get(0).getMainHandItem(),w=s.get(C.WRITTEN_BOOK_CONTENT),q=s.get(C.WRITABLE_BOOK_CONTENT);if(w!=null)return "signed '"+w.title().raw()+"' by "+w.author()+": "+w.pages().stream().map(function(x){return x.raw().getString();}).toList();return (""+s.getItem())+(q==null?"":" "+q.pages().stream().map(function(x){return x.raw();}).toList());})()
+cmd /item replace entity @s hotbar.0 with minecraft:stick
+wait 10
+js GO(B7,{sign:true,title:"Again",pages:["other"]})
+wait 20
+serverexpect ^minecraft:stick$ :: (function(){var C=Java.type("net.minecraft.core.component.DataComponents"),s=server.getPlayerList().getPlayers().get(0).getMainHandItem(),w=s.get(C.WRITTEN_BOOK_CONTENT),q=s.get(C.WRITABLE_BOOK_CONTENT);if(w!=null)return "signed '"+w.title().raw()+"' by "+w.author()+": "+w.pages().stream().map(function(x){return x.raw().getString();}).toList();return (""+s.getItem())+(q==null?"":" "+q.pages().stream().map(function(x){return x.raw();}).toList());})()
+# B12
+cmd /item replace entity @s hotbar.0 with minecraft:writable_book
+slot 0
+wait 20
+js GO(B12,{sign:false,pages:["draft","second"]})
+wait 20
+serverexpect ^minecraft:writable_book \[draft, second\]$ :: (function(){var C=Java.type("net.minecraft.core.component.DataComponents"),s=server.getPlayerList().getPlayers().get(0).getMainHandItem(),w=s.get(C.WRITTEN_BOOK_CONTENT),q=s.get(C.WRITABLE_BOOK_CONTENT);if(w!=null)return "signed '"+w.title().raw()+"' by "+w.author()+": "+w.pages().stream().map(function(x){return x.raw().getString();}).toList();return (""+s.getItem())+(q==null?"":" "+q.pages().stream().map(function(x){return x.raw();}).toList());})()
+js GO(B12,{sign:true,title:LONG(33),pages:["no"]})
+wait 20
+serverexpect ^minecraft:writable_book \[draft, second\]$ :: (function(){var C=Java.type("net.minecraft.core.component.DataComponents"),s=server.getPlayerList().getPlayers().get(0).getMainHandItem(),w=s.get(C.WRITTEN_BOOK_CONTENT),q=s.get(C.WRITABLE_BOOK_CONTENT);if(w!=null)return "signed '"+w.title().raw()+"' by "+w.author()+": "+w.pages().stream().map(function(x){return x.raw().getString();}).toList();return (""+s.getItem())+(q==null?"":" "+q.pages().stream().map(function(x){return x.raw();}).toList());})()
+js GO(B12,{sign:true,title:"My Title",pages:["page one","page two"]})
+wait 20
+serverexpect ^signed 'My Title' by Dev: \[page one, page two\]$ :: (function(){var C=Java.type("net.minecraft.core.component.DataComponents"),s=server.getPlayerList().getPlayers().get(0).getMainHandItem(),w=s.get(C.WRITTEN_BOOK_CONTENT),q=s.get(C.WRITABLE_BOOK_CONTENT);if(w!=null)return "signed '"+w.title().raw()+"' by "+w.author()+": "+w.pages().stream().map(function(x){return x.raw().getString();}).toList();return (""+s.getItem())+(q==null?"":" "+q.pages().stream().map(function(x){return x.raw();}).toList());})()
+js mc.execute(function(){mc.gameMode.useItem(mc.player,Java.type("net.minecraft.world.InteractionHand").MAIN_HAND);});"used"
+wait 20
+shot booksigns-b12
+close
+js GO(B12,{sign:true,title:"Again",pages:["other"]})
+wait 20
+serverexpect ^signed 'My Title' by Dev: \[page one, page two\]$ :: (function(){var C=Java.type("net.minecraft.core.component.DataComponents"),s=server.getPlayerList().getPlayers().get(0).getMainHandItem(),w=s.get(C.WRITTEN_BOOK_CONTENT),q=s.get(C.WRITABLE_BOOK_CONTENT);if(w!=null)return "signed '"+w.title().raw()+"' by "+w.author()+": "+w.pages().stream().map(function(x){return x.raw().getString();}).toList();return (""+s.getItem())+(q==null?"":" "+q.pages().stream().map(function(x){return x.raw();}).toList());})()
+cmd /item replace entity @s hotbar.0 with minecraft:stick
+wait 10
+js GO(B12,{sign:true,title:"Again",pages:["other"]})
+wait 20
+serverexpect ^minecraft:stick$ :: (function(){var C=Java.type("net.minecraft.core.component.DataComponents"),s=server.getPlayerList().getPlayers().get(0).getMainHandItem(),w=s.get(C.WRITTEN_BOOK_CONTENT),q=s.get(C.WRITABLE_BOOK_CONTENT);if(w!=null)return "signed '"+w.title().raw()+"' by "+w.author()+": "+w.pages().stream().map(function(x){return x.raw().getString();}).toList();return (""+s.getItem())+(q==null?"":" "+q.pages().stream().map(function(x){return x.raw();}).toList());})()
+# a signed book is kept by the server
+cmd /item replace entity @s hotbar.0 with minecraft:writable_book
+wait 20
+js GO(B12,{sign:true,title:"My Title",pages:["page one","page two"]})
+wait 20
+serverexpect ^signed 'My Title' by Dev: \[page one, page two\]$ :: (function(){var C=Java.type("net.minecraft.core.component.DataComponents"),s=server.getPlayerList().getPlayers().get(0).getMainHandItem(),w=s.get(C.WRITTEN_BOOK_CONTENT),q=s.get(C.WRITABLE_BOOK_CONTENT);if(w!=null)return "signed '"+w.title().raw()+"' by "+w.author()+": "+w.pages().stream().map(function(x){return x.raw().getString();}).toList();return (""+s.getItem())+(q==null?"":" "+q.pages().stream().map(function(x){return x.raw();}).toList());})()
+# left with the signed book in hand
+title
+wait 60
+connect
+wait 80
+serverexpect ^signed 'My Title' by Dev: \[page one, page two\]$ :: (function(){var C=Java.type("net.minecraft.core.component.DataComponents"),s=server.getPlayerList().getPlayers().get(0).getMainHandItem(),w=s.get(C.WRITTEN_BOOK_CONTENT),q=s.get(C.WRITABLE_BOOK_CONTENT);if(w!=null)return "signed '"+w.title().raw()+"' by "+w.author()+": "+w.pages().stream().map(function(x){return x.raw().getString();}).toList();return (""+s.getItem())+(q==null?"":" "+q.pages().stream().map(function(x){return x.raw();}).toList());})()
+logabsent NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|ClassCastException|VerifyError
+serverlogabsent NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|ClassCastException|VerifyError

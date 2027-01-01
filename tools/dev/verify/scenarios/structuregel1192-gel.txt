@@ -1,0 +1,47 @@
+# Structure Gel API 1.19.2: a red gel placed while sneaking fills the closed room, gunpowder takes all of it away, the building tool opens its screen.
+failures: all
+mods: 1.19.2 structure_gel-1.19.2-2.7.3
+world: minecraft:flat
+expect ^LOADED true$ :: 'LOADED'+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('structure_gel')
+cmd /gamemode creative @s
+cmd /fill -12 148 -12 12 148 12 minecraft:smooth_stone
+cmd /fill -12 149 -12 12 158 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 15
+cmd /clear @s
+wait 20
+cmd /fill -3 149 -3 3 152 3 minecraft:glass
+cmd /fill -2 149 -2 2 151 2 minecraft:air
+cmd /tp @s 0.5 149 -1.5 0 50
+wait 20
+cmd /give @s structure_gel:red_gel 1
+wait 10
+expect ^HAS structure_gel:red_gel :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var s=mc.player.getInventory(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');for(var i=0;i<s.getContainerSize();i++)if(''+BR.ITEM.getKey(s.getItem(i).getItem())=='structure_gel:red_gel')return 'HAS structure_gel:red_gel '+i;return 'MISSING';}catch(e){return 'ERR '+e;}}})).get()
+slot 0
+js mc.options.keyShift.setDown(true); "sneaking"
+wait 5
+useat 0 148 1
+js mc.options.keyShift.setDown(false); "up"
+wait 80
+expect ^GEL [3-7][0-9]$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,L=server.overworld(),BP=Java.type('net.minecraft.core.BlockPos'),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');for(var x=-3;x<=3;x++)for(var y=149;y<=152;y++)for(var z=-3;z<=3;z++)if((''+BR.BLOCK.getKey(L.getBlockState(new BP(x,y,z)).getBlock()))=='structure_gel:red_gel')n++;return 'GEL '+n;}catch(e){return 'ERR '+e;}}})).get()
+cmd /tp @s 0.5 149 -6.5 0 0
+wait 10
+shot gel
+cmd /item replace entity @s weapon.mainhand with minecraft:gunpowder
+cmd /setblock 0 150 -3 minecraft:air
+wait 10
+useat 0 150 -2
+wait 60
+expect ^GEL 0$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,L=server.overworld(),BP=Java.type('net.minecraft.core.BlockPos'),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');for(var x=-3;x<=3;x++)for(var y=149;y<=152;y++)for(var z=-3;z<=3;z++)if((''+BR.BLOCK.getKey(L.getBlockState(new BP(x,y,z)).getBlock()))=='structure_gel:red_gel')n++;return 'GEL '+n;}catch(e){return 'ERR '+e;}}})).get()
+cmd /item replace entity @s weapon.mainhand with structure_gel:building_tool
+look 0 -60
+wait 5
+useitem
+expect ^BuildingToolScreen$ :: mc.screen==null?'none':mc.screen.getClass().getSimpleName()
+wait 20
+wait 10
+shot tool
+expect ^closed$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{mc.player.closeContainer();mc.setScreen(null);return 'closed';}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+logabsent An exception was thrown in the code of legacy 1.19.2 mod
+logabsent NoSuchFieldError
+logabsent NoSuchMethodError

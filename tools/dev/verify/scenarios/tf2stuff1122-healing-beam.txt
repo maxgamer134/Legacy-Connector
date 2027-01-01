@@ -1,0 +1,30 @@
+# TF2 Stuff Reloaded 1.12.2: the medic's healing beam. Its renderer places it by the viewer's own position, not by the x, y, z it is handed. 1.12.2 drew the world from the view
+# entity's feet (read in the original), so both are the same place; with the camera as origin the beam floated an eye height above medic and patient.
+# judge: first picture (first person) and second (third person, from behind the player): a beam from just below the medic's eyes to the middle of the heavy's
+#   body (read in the mod: eye height - 0.1, half the height + 0.1), not over their heads.
+mods: 1.12.2 TF2-Stuff-Reloaded-1.12.2-1.7.3a
+world: minecraft:flat
+cmd /time set noon
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /gamemode creative @s
+cmd /difficulty normal
+cmd /fill -12 148 -12 12 148 12 minecraft:stone
+cmd /fill -12 149 -12 12 158 12 minecraft:air
+cmd /tp @s 0.5 149 -2.5 0 5
+cmd /summon rafradek_tf2_weapons:heavy -1.5 149 3.5
+cmd /summon rafradek_tf2_weapons:medic 1.5 149 3.5
+# only the medic may think and turn: it is what draws the beam
+js MED=function(f){var o="";server.executeBlocking(function(){try{server.overworld().getAllEntities().forEach(function(e){var k=String(Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE.getKey(e.getType()));if(/rafradek_tf2_weapons:(heavy|medic)$/.test(k))o+=f(k.split(':')[1],e)+" ";});}catch(x){o="failed "+x;}});return o;}; MED(function(k,e){e.setPersistenceRequired();if(k=="heavy"){e.setNoAi(true);e.setYRot(-90);e.setYBodyRot(-90);e.setYHeadRot(-90);e.setHealth(e.getMaxHealth()/3);}e.setInvulnerable(true);return k;})
+wait 60
+expect within 30 ^heals$ :: (function(){var h=0;MED(function(k,e){if(k=="heavy")h=e.getHealth()/e.getMaxHealth();return k;});return h>0.36?"heals":"health "+h;})()
+cmd /tick freeze
+wait 5
+shot tf2stuff1122-beam-first
+cmd /tp @s 0.5 149 0.0 0 0
+js (function(){mc.executeBlocking(function(){mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_BACK);});return 'behind';})()
+wait 20
+shot tf2stuff1122-beam-third
+js (function(){mc.executeBlocking(function(){mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON);});return 'first';})()
+cmd /tick unfreeze
+logabsent Legacy renderer .* failed

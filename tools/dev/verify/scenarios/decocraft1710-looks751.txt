@@ -1,0 +1,57 @@
+# #751: Decocraft 2.4.2 (1.7.10): its models (CraftStudio files, drawn by the mod) as items and placed.
+# judge: -items-N: every item has its own shape, none missing; -placed: a clock, a spinning wheel, a stuffed creeper, a bottle, a chair, wood blocks: whole,
+#        textured, standing on the ground; -placed-side: the same from the side, no part see-through from behind.
+mods: 1.7.10 Decocraft-2.4.2
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/looks751.js").normalize().toAbsolutePath())); "loaded"
+expect ^LOADED 1 OF 1$ :: L751.loaded(["props"])
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /weather clear
+cmd /gamemode creative @s
+cmd /fill -20 148 -20 20 148 20 minecraft:stone
+cmd /fill -20 149 -20 20 156 20 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+js mc.options.gamma().set(java.lang.Double.valueOf(0)); mc.options.hideGui = false; "ok"
+expect ^PAGE 0 HAS [1-9] :: L751.fill(L751.stacks("props"), 0)
+cmd /gamemode survival @s
+wait 20
+inv
+mouse 2 2
+wait 40
+shot decocraft1710-looks751-items-0
+expect ^DRAWN .* ALL$ :: L751.drawn()
+# twice the size: a pipe a sixteenth of a block thick is less than a pixel otherwise
+js mc.execute(function(){mc.getWindow().setWindowed(1280,720);}); "asked"
+wait 40
+js (function(){mc.executeBlocking(function(){mc.options.guiScale().set(java.lang.Integer.valueOf(2));mc.resizeDisplay();});return "asked";})()
+expect ^2$ :: String(Math.round(mc.getWindow().getGuiScale()))
+close
+cmd /gamemode creative @s
+expect ^PAGE 1 HAS [1-9] :: L751.fill(L751.stacks("props"), 1)
+cmd /gamemode survival @s
+wait 20
+inv
+mouse 2 2
+wait 40
+shot decocraft1710-looks751-items-1
+expect ^DRAWN .* ALL$ :: L751.drawn()
+close
+cmd /gamemode creative @s
+cmd /clear @s
+expect ^PLACED 6 OF 6 :: L751.row("props", [/Grandfather Clock/, /Spinning Wheel/, /Stuffed Creeper/, /Wine Bottle/, /Chair/, /Wood Blocks/], -5, 149, 4, 2, 0)
+cmd /tp @s 0.5 150 -0.5 0 15
+wait 80
+shot decocraft1710-looks751-placed
+expect ^PURPLE \d{1,2}$ :: L751.pink()
+cmd /tp @s 8.5 150 4.5 90 10
+wait 40
+shot decocraft1710-looks751-placed-side
+# one of the mod's own wood blocks is magenta: about 290 pixels of it from here
+expect ^PURPLE [1-3]?\d{1,2}$ :: L751.pink()
+cmd /fill -7 149 0 7 152 8 minecraft:air
+expect ^PLACED 1 OF 1 :: L751.row("props", [/Toilet Pipe/], 0, 149, 2, 2, 0)
+cmd /tp @s 0.5 149 0 0 25
+wait 60
+shot decocraft1710-looks751-pipe
+logabsent NoSuchMethodError|AbstractMethodError

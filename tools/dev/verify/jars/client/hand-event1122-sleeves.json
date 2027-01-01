@@ -1,0 +1,5 @@
+{"suite": "hand-event1122-sleeves",
+ "jars": [
+  {"line": ["1.12.2", "ArmoredArms-v1.5.3-1.12.2-release"], "file": "ArmoredArms-v1.5.3-1.12.2-release.jar", "project": "utfvkRlv", "version": "3udK1vPb", "size": 357406, "sha1": "7e6b16e73ed970ca55fc52a03a7b567f96ac70eb", "sha512": "439615fdbfde4de8210b58a5230d8b9ed4d84bf167264f15734c18afd7a75b16f42277eec987b4127aad829c0a336235b11fdc17026de43edba989091e0a165e", "url": "https://cdn.modrinth.com/data/utfvkRlv/versions/3udK1vPb/ArmoredArms-v1.5.3-1.12.2-release.jar"}
+ ],
+ "missing": []}

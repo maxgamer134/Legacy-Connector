@@ -1,0 +1,5 @@
+{"suite": "clicks1710-counting",
+ "jars": [
+  {"line": ["1.7.10", "StorageDrawers"], "file": "StorageDrawers-1.7.10-1.10.9.jar", "project": "guitPqEi", "version": "zpJRdLGW", "size": 589456, "sha1": "5bdf2f085625ed799789a89e163297444f014940", "sha512": "12e236c0c6bbc9e2866405a412789068abea2ca07e0c1b5d277d8079f17c3cd56e2fe36575b0e0e6d11cae1c5b2bd64a3bd22f72194d15f46f572bc820c821ad", "url": "https://cdn.modrinth.com/data/guitPqEi/versions/zpJRdLGW/StorageDrawers-1.7.10-1.10.9.jar"}
+ ],
+ "missing": []}

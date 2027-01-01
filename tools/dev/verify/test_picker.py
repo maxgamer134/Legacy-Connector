@@ -182,6 +182,12 @@ class PickerTest(unittest.TestCase):
         self.assertIsNone(picker.infer("mowziesmobs-1.7.3.jar"))
         self.assertEqual(picker.infer("Y:/r/test-mods-b173/Aether_1.7.3_v1.01.zip"), "b1.7.3")
 
+    def test_a_full_file_name_beats_a_mod_version_that_reads_as_a_minecraft_one(self):
+        with tempfile.TemporaryDirectory() as t:
+            roots = roots_for(t, [("pack", ["Botania-1.13.7-GTNH-pre.jar"])])
+            self.assertEqual(picker.pick("1.7.10", "Botania-1.13.7-GTNH-pre.jar", roots)[0], "ok")
+            self.assertEqual(picker.pick("1.7.10", "Botania", roots)[0], "missing")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,21 @@
+# Where ChromatiCraft's Luminous Cliffs meet the sea: its own shore biome lies between them, and the cliffs keep their height up to it (y 5, 50, 95 %)
+mods: 1.7.10 DragonAPI
+mods: 1.7.10 ChromatiCraft
+failures: all
+world: minecraft:normal
+cmd /gamemode spectator @s
+cmd /time set noon
+cmd /gamerule doDaylightCycle false
+cmd /weather clear
+expect ^VIEW 12 :: (function(){mc.getWindow().setWindowed(1280,720);mc.options.renderDistance().set(Java.type('java.lang.Integer').valueOf(12));mc.options.broadcastOptions();mc.options.hideGui=true;return 'VIEW '+mc.options.renderDistance().get();})()
+expect ^PLACE -?\d :: (function(){var out='PLACE none';server.executeBlocking(function(){var J=Java.type,l=server.overworld(),s=l.getChunkSource(),src=s.getGenerator().getBiomeSource(),smp=s.randomState().sampler(),best=null,is=function(x,z){return /^chromaticraft:.*cliffs?.*shore/.test(String(src.getNoiseBiome(x,16,z,smp).unwrapKey().get().location()));};for(var r=0;r<=90&&best==null;r++)for(var x=-r;x<=r&&best==null;x++)for(var z=-r;z<=r;z+=(Math.abs(x)==r?1:Math.max(1,2*r))){var a=x*16,b=z*16;if(is(a,b)&&(is(a+6,b)||is(a-6,b))&&(is(a,b+6)||is(a,b-6))){best=[a*4,b*4];break;}}if(best==null)return;J('java.lang.System').setProperty('lc.coast',best[0]+','+best[1]);out='PLACE '+best[0]+' '+best[1];});return out;})()
+expect ^THERE :: (function(){var a=String(Java.type('java.lang.System').getProperty('lc.coast')).split(',');server.executeBlocking(function(){server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(),+a[0]+(0)+0.5,190,+a[1]+(0)+0.5,0,90);});return 'THERE '+a;})()
+wait 600
+expect within 55 ^COAST cliffs beside the shore [1-9]\d* :: (function(){var r='';server.executeBlocking(function(){var J=Java.type,P=J('net.minecraft.core.BlockPos'),H=J('net.minecraft.world.level.levelgen.Heightmap').Types.OCEAN_FLOOR,l=server.overworld(),a=String(J('java.lang.System').getProperty('lc.coast')).split(','),cx=+a[0],cz=+a[1],N=65,S=4,k=[],h=[],b={};for(var i=0;i<N*N;i++){var x=cx+(i%N-32)*S,z=cz+((i/N|0)-32)*S,y=l.getHeight(H,x,z),n=String(l.getBiome(new P(x,y,z)).unwrapKey().get().location());h.push(y);k.push(/^chromaticraft:.*cliffs?.*shore/.test(n)?'s':n=='chromaticraft:luminous_cliffs'?'c':/ocean/.test(n)?'o':'l');b[n]=(b[n]||0)+1;}var g={shore:[],besideShore:[],besideLand:[],inside:[]},step={};for(var i=0;i<N*N;i++){var x=i%N,z=i/N|0;if(k[i]=='s')g.shore.push(h[i]);if(x<N-1&&(k[i]=='s'&&k[i+1]=='c'||k[i]=='c'&&k[i+1]=='s'))step.shore=(step.shore||[]).concat(Math.abs(h[i]-h[i+1]));if(k[i]!='c')continue;var s=99,o=99;for(var p=-6;p<=6;p++)for(var q=-6;q<=6;q++){var u=x+p,v=z+q;if(u<0||v<0||u>=N||v>=N)continue;var w=k[v*N+u],d=Math.max(Math.abs(p),Math.abs(q));if(w=='s')s=Math.min(s,d);else if(w!='c')o=Math.min(o,d);}if(s<=3&&o>3)g.besideShore.push(h[i]);else if(o<=3&&s>3)g.besideLand.push(h[i]);else if(s==99&&o==99)g.inside.push(h[i]);}var f=function(c){c=c.sort(function(p,q){return p-q;});var n=c.length;return n+(n?' (y '+c[n/20|0]+' '+c[n/2|0]+' '+c[n*19/20|0]+')':'');};r='COAST cliffs beside the shore '+f(g.besideShore)+', beside other land or sea '+f(g.besideLand)+', inside '+f(g.inside)+', the shore itself '+f(g.shore)+', step cliffs to shore '+f(step.shore||[])+' '+JSON.stringify(b);});return r;})()
+shot from-above
+expect ^THERE :: (function(){var a=String(Java.type('java.lang.System').getProperty('lc.coast')).split(',');server.executeBlocking(function(){server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(),+a[0]+(-70)+0.5,130,+a[1]+(-70)+0.5,-45,25);});return 'THERE '+a;})()
+wait 200
+shot side-a
+expect ^THERE :: (function(){var a=String(Java.type('java.lang.System').getProperty('lc.coast')).split(',');server.executeBlocking(function(){server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(),+a[0]+(70)+0.5,130,+a[1]+(70)+0.5,135,25);});return 'THERE '+a;})()
+wait 200
+shot side-b

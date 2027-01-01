@@ -1,0 +1,44 @@
+# How a mob of an old mod looks for players when a modern mod hides them: who sneaks in Create's whole cardboard suit is not noticed (Create answers the game's visibility event
+# with 0), here by a fire creeper of Elemental Creepers 1.4 (Beta 1.7.3: MonsterEntity's search, the closest player within 16 blocks that it sees). The same player sneaking without the suit is noticed at that place, and again once the sneaking ends.
+# Create also makes a mob forget its target now and then, so every tick of five seconds is looked at, not one moment.
+# judge: -hidden: the mob stands before the player and has no target; -seen: the same place, sneaking without the suit, and it has one.
+#   NOPERF=1 SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh creepersb173-hidden-by-create
+mods: b1.7.3 ElementalCreepers_v1.3_client
+mods: b1.7.3 ElementalCreepers_v1.4
+mods: . create-1.21.1
+failures: all
+world: minecraft:flat
+js T=Java.type;SY=function(f){var o=['none'];server.executeBlocking(function(){try{o[0]=''+f(server.getPlayerList().getPlayers().get(0),server.overworld());}catch(e){o[0]='failed '+e;log.warn('SY',e);}});return o[0];};COUNT=function(){N=0;for(var i=0;i<100;i++){N+=SY(function(p,l){return NE.getTarget()!=null;})==="true"?1:0;T("java.lang.Thread").sleep(50);}return N;};SNEAK=function(on){return SY(function(p,l){return p.getPose()+" sneaking "+p.isShiftKeyDown()+" away "+Math.round(p.distanceTo(NM));});};"ready"
+cmd /difficulty normal
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 18000
+cmd /fill -6 149 -4 24 149 4 minecraft:smooth_stone
+cmd /fill -6 150 -4 24 154 4 minecraft:air
+cmd /gamemode survival @s
+cmd /tp @s 0.5 150 0.5 -90 10
+cmd /effect give @s minecraft:night_vision infinite 0 true
+cmd /effect give @s minecraft:resistance infinite 4 true
+cmd /item replace entity @s armor.head with create:cardboard_helmet
+cmd /item replace entity @s armor.chest with create:cardboard_chestplate
+cmd /item replace entity @s armor.legs with create:cardboard_leggings
+cmd /item replace entity @s armor.feet with create:cardboard_boots
+wait 20
+js mc.executeBlocking(function(){mc.options.keyShift.setDown(true);});"sneaking"
+wait 20
+expect ^PUT EntityFireCreeper$ :: SY(function(p,l){var R=T("net.minecraft.core.registries.BuiltInRegistries").ENTITY_TYPE,t=null;for(var k of R.keySet())if((""+k).toLowerCase().replace(/[^a-z]/g,"").indexOf("firecreeper")>=0)t=R.get(k);if(t==null)return "no type";var m=t.create(l);m.moveTo(7.5,150,0.5,90,0);m.setYHeadRot(90);m.setPersistenceRequired();m.setInvulnerable(true);var a=m.getAttribute(T("net.minecraft.world.entity.ai.attributes.Attributes").MOVEMENT_SPEED);if(a!=null)a.setBaseValue(0);l.addFreshEntity(m);NE=m.legacy();NM=m;return "PUT "+NE.getClass().getSimpleName();})
+wait 20
+expect ^CROUCHING sneaking true away [67]$ :: SNEAK()
+expect ^noticed in 0 of 100$ :: "noticed in "+COUNT()+" of 100"
+shot creepersb173-hidden-by-create-hidden
+cmd /clear @s
+wait 20
+expect ^CROUCHING sneaking true away [67]$ :: SNEAK()
+expect ^noticed in ([5-9]\d|100) of 100$ :: "noticed in "+COUNT()+" of 100"
+shot creepersb173-hidden-by-create-seen
+js mc.executeBlocking(function(){mc.options.keyShift.setDown(false);});"standing"
+wait 20
+expect ^STANDING sneaking false :: SNEAK()
+expect ^noticed in ([5-9]\d|100) of 100$ :: "noticed in "+COUNT()+" of 100"
+cmd /kill @e[type=!player]
+logabsent NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|VerifyError

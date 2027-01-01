@@ -1,0 +1,33 @@
+# Witchery 0.24.1 and Twilight Forest 2.3.7 (1.7.10): blocks that extend the game's chest and leaves and leave everything to them. 1.7.10 (BlockChest, BlockLeaves, read in the
+# original): a chest opens its window, tells a comparator how full it is, and spills its contents when it breaks; one leaf in twenty gives a sapling.
+# Before the fix (read in our classes, not run) Witchery's refilling chest did not open and its contents were gone when it broke, and every one of Twilight Forest's magic leaves dropped something.
+# judge: first picture: a chest that looks like the game's; second: its window with a diamond, sticks and coal in it; third: the same things on the ground and no chest.
+mods: 1.7.10 witchery-1.7.10-0.24.1
+mods: 1.7.10 twilightforest-1.7.10-2.3.7
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /time set 6000
+cmd /fill -8 148 -6 8 148 8 minecraft:obsidian
+cmd /fill -8 149 -6 8 158 8 minecraft:air
+cmd /tp @s 0.5 149 0.0 0 24
+wait 40
+js lcT=Java.type; lcL="legacyconnector.v1_7_10.net.minecraft."; lcR=lcT("net.minecraft.core.registries.BuiltInRegistries"); lcW=lcT(lcL+"world.World"); lcBP=lcT("net.minecraft.core.BlockPos"); lcBB=lcT("org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge"); lcOn=function(f){var o="";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p,p.serverLevel(),lcW.mcc$wrap(p.serverLevel())));}catch(x){o="failed "+x;}});return o;}; lcFind=function(ns,cls){for(var k of lcR.BLOCK.keySet())if(ns.test(k.getNamespace())){var s=lcR.BLOCK.get(k).defaultBlockState(),b=lcBB.legacyBlock(s);if(b!=null&&cls.test(b.getClass().getName()))return s;}return null;}; "ready"
+expect ^placed$ :: lcOn(function(p,l,w){var s=lcFind(/witchery/i,/BlockRefillingChest$/);if(s==null)return "no chest block";l.setBlock(new lcBP(0,149,2),s,3);var t=w.getTileEntity(0,149,2);if(t==null)return "no tile entity";var I=lcT(lcL+"init.Items"),S=lcT(lcL+"item.ItemStack");t.setInventorySlotContents(0,new S(I.diamond,64));t.setInventorySlotContents(4,new S(I.stick,40));t.setInventorySlotContents(9,new S(I.coal,5));return "placed";})
+wait 20
+shot witchery1710-chest
+expect ^comparator 1$ :: lcOn(function(p,l,w){return "comparator "+l.getBlockState(new lcBP(0,149,2)).getAnalogOutputSignal(l,new lcBP(0,149,2));})
+use
+expect within 10 ^open$ :: (function(){var o="";mc.executeBlocking(function(){o=mc.screen==null?"no window":mc.player.containerMenu.slots.size()>=63?"open":"slots "+mc.player.containerMenu.slots.size();});return o;})()
+wait 10
+shot witchery1710-chest-open
+js (function(){mc.executeBlocking(function(){mc.player.closeContainer();});return "closed";})()
+wait 10
+cmd /gamemode spectator @s
+expect ^broken true$ :: lcOn(function(p,l,w){return "broken "+l.destroyBlock(new lcBP(0,149,2),false);})
+wait 20
+expect ^diamond 64, stick 40, coal 5$ :: lcOn(function(p,l,w){var n={diamond:0,stick:0,coal:0};for(var e of l.getAllEntities())if(e instanceof lcT("net.minecraft.world.entity.item.ItemEntity")){var k=String(lcR.ITEM.getKey(e.getItem().getItem()).getPath());n[k]=(n[k]||0)+e.getItem().getCount();}return "diamond "+n.diamond+", stick "+n.stick+", coal "+n.coal;})
+shot witchery1710-chest-spilled
+expect ^about one in twenty$ :: lcOn(function(p,l,w){var s=lcFind(/twilight/i,/BlockTFMagicLeaves$/);if(s==null)return "no leaves block";var b=lcBB.legacyBlock(s),n=0;for(var i=0;i<4000;i++)n+=b.getDrops(w,0,155,0,0,0).size();return n>=130&&n<=280?"about one in twenty":n+" of 4000";})
+logabsent NullPointerException

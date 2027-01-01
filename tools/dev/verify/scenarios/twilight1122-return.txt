@@ -17,7 +17,7 @@ wait 600
 js (function(){var out="not run";server.executeBlocking(function(){try{out=(function(){NOW=HASH(TF(),-4,-4,4,4);return 'taken '+NOW.n;})();}catch(e){out="failed "+e;}});return out;})()
 wait 100
 js (function(){var out="not run";server.executeBlocking(function(){try{out=(function(){FIRST=NOW;NOW=HASH(TF(),-4,-4,4,4);return 'taken '+NOW.n;})();}catch(e){out="failed "+e;}});return out;})()
-expect ^SETTLED 81 other 0 $ :: 'SETTLED '+NOW.n+' other '+DIFF(FIRST,NOW).length+' '+DIFF(FIRST,NOW).slice(0,6).join(' ')
+expect ^SETTLED 81 other 0 ?$ :: 'SETTLED '+NOW.n+' other '+DIFF(FIRST,NOW).length+' '+DIFF(FIRST,NOW).slice(0,6).join(' ')
 shot return-before
 cmd /execute in minecraft:overworld run tp @s 0.5 200 0.5 0 0
 expect within 120 ^LEFT 0$ :: (function(){var out="not run";server.executeBlocking(function(){try{out=(function(){return 'LEFT '+HASH(TF(),-4,-4,4,4).n;})();}catch(e){out="failed "+e;}});return out;})()
@@ -25,6 +25,6 @@ wait 100
 cmd /execute in twilightforest:twilight_forest run tp @s 8.5 70 8.5 30 20
 expect within 120 ^LOADED 81$ :: (function(){var out="not run";server.executeBlocking(function(){try{out=(function(){return 'LOADED '+HASH(TF(),-4,-4,4,4).n;})();}catch(e){out="failed "+e;}});return out;})()
 wait 200
-expect ^BACK 81 other 0 $ :: (function(){var out="not run";server.executeBlocking(function(){try{out=(function(){var b=HASH(TF(),-4,-4,4,4),d=DIFF(FIRST,b);return 'BACK '+b.n+' other '+d.length+' '+d.slice(0,6).join(' ');})();}catch(e){out="failed "+e;}});return out;})()
+expect ^BACK 81 other 0 ?$ :: (function(){var out="not run";server.executeBlocking(function(){try{out=(function(){var b=HASH(TF(),-4,-4,4,4),d=DIFF(FIRST,b);return 'BACK '+b.n+' other '+d.length+' '+d.slice(0,6).join(' ');})();}catch(e){out="failed "+e;}});return out;})()
 shot return-after
 logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|ClassCastException|Reported exception thrown)

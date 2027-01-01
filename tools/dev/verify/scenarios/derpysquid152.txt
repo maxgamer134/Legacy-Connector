@@ -26,8 +26,12 @@ cmd /item replace entity @s armor.chest with derpysquid:derpychest
 cmd /item replace entity @s armor.legs with derpysquid:derpylegs
 cmd /item replace entity @s armor.feet with derpysquid:derpyboots
 wait 10
+cmd /gamemode survival @s
+wait 10
 inv
 wait 10
+mouse 2 2
+expect ^InventoryScreen$ :: mc.screen == null ? 'none' : mc.screen.getClass().getSimpleName()
 shot derpysquid152-armor
 logabsent names the class path file /resinresin/
 cmd /gamemode spectator

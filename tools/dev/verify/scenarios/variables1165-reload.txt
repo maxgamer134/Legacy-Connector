@@ -1,0 +1,10 @@
+# 1.16.5 in a real client: the world variables of a mod made with MCreator (a SavedData of the generated WorldVariables template, which most such
+# mods carry; a value the mod's own ticking does not touch) keep their value when the world is closed and opened again. The game lost the mod's own load method in 1.21.1; the layer calls it.
+# Run: SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh variables1165-reload
+mods: 1.16.5 LuckyTNTMod-1.16.5-1.3.3
+failures: all
+wait 40
+expect ^set 4242$ :: (function(){var out='not run';server.executeBlocking(function(){try{var v=Java.type('net.mcreator.luckytntmod.LuckytntmodModVariables$WorldVariables').get(server.overworld());v.SmokeRed=4242;v.setDirty();out='set '+Math.round(Java.type('net.mcreator.luckytntmod.LuckytntmodModVariables$WorldVariables').get(server.overworld()).SmokeRed);}catch(x){out='failed '+x;}});log.info(out);return out;})()
+reload
+wait 60
+expect ^kept 4[2-9][0-9][0-9]$ :: (function(){var out='not run';server.executeBlocking(function(){try{out='kept '+Math.round(Java.type('net.mcreator.luckytntmod.LuckytntmodModVariables$WorldVariables').get(server.overworld()).SmokeRed);}catch(x){out='failed '+x;}});log.info(out);return out;})()

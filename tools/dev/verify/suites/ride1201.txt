@@ -1,0 +1,13 @@
+# A 1.20.1 mod whose tick handler asks for the player's keys on both sides (#724): riding its mob ended a dedicated server. The handler's failure is contained
+# and said once, and the mob can be ridden, hit and ridden again.
+# script: lib+ride-and-hit 700 200
+# expect: crash_reports == 0
+# expect-log: SERVERSCRIPT: RIDE sonicraft:wingtail mounted \d of 2, ridden (?:1[5-9]\d|2\d\d), hits 3, hurt (?:true|false), still ticking true
+# expect-log: mod sonicraft threw in its LivingEvent\$LivingTickEvent handler \(it uses a class of the client
+# reject-log: (LoadGuard/\]: Legacy 1\.20\.1 mod sonicraft threw in its LivingEvent\$LivingTickEvent handler)[\s\S]*\1
+# reject-log: (?:DISTXFORM\]: Attempted to load class net/minecraft/client/Minecraft for invalid dist DEDICATED_SERVER[\s\S]*?){5}
+# reject-log: SERVERSCRIPT failed|Ticking entity|Exception ticking
+# control-log: Legacy 1\.20\.1 mods: \d+ loaded, \d+ failed
+lib geckolib-neoforge-1.21.1-4.9.6.jar
+lib curios-neoforge-9.6.1+1.21.1.jar
+1.20.1 sonicraft-1.10.1-forge-1.20.1.jar

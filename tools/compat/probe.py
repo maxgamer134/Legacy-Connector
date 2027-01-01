@@ -2,7 +2,7 @@
 """Link probe: translates a directory of legacy mod jars offline (no game) and adds the result to docs/data/mods.json,
 like the Sinytra Connector compatibility checker does for Fabric.
 
-usage: probe.py <jar-dir> [--mc b1.7.3|1.0|1.1|1.2.5|1.3.2|1.4.7|1.5.2|1.6.4|1.7.2|1.7.10|1.8.9|1.9.4|1.10.2|1.11.2|1.12.2|1.13.2|1.14.4|1.15.2|1.16.5|1.17.1|1.18.2|1.19.2|1.20.1|"1.16.5 Fabric"|"1.18.2 Fabric"|"1.19.2 Fabric"|"1.20.1 Fabric"] [--date YYYY-MM-DD] [--version <layer version>] [--json out.json] [--dry-run] [--no-history] [--fail-on-regression]
+usage: probe.py <jar-dir> [--mc b1.7.3|1.0|1.1|1.2.1|1.2.2|1.2.3|1.2.4|1.2.5|1.3.1|1.3.2|1.4|1.4.1|1.4.2|1.4.3|1.4.4|1.4.5|1.4.6|1.4.7|1.5|1.5.1|1.5.2|1.6.1|1.6.2|1.6.3|1.6.4|1.7.2|1.7.10|1.8.9|1.9.4|1.10.2|1.11.2|1.12.2|1.13.2|1.14.4|1.15.2|1.16.5|1.17.1|1.18.2|1.19.2|1.20.1|"1.16.5 Fabric"|"1.18.2 Fabric"|"1.19.2 Fabric"|"1.20.1 Fabric"] [--date YYYY-MM-DD] [--version <layer version>] [--json out.json] [--dry-run] [--no-history] [--fail-on-regression]
        probe.py --from-json probe.json [...]     (convert an earlier run without translating again)
 
 The jars are only read (test-mods/ stays gitignored, never commit or redistribute them); only results are written.
@@ -213,7 +213,8 @@ def link_check(jars, out, mc="", rate=()):
         listing = safe / "rate.txt"
         listing.write_text(chr(10).join(sorted(map(str, rate))), encoding="utf-8")
         cmd.append(f"-PcheckRate={listing}")
-    if mc in ("1.2.5", "1.3.2", "1.1", "1.0"):   # 1.2.5, 1.3.2, 1.1 and 1.0 jars are hosted through the 1.4.7 chain after the Calamus/Feather join (docs/wiki/Legacy-1.2.5.md)
+    # a shipped build reads the jars of the releases next to 1.4.7, 1.5.2 and 1.6.4 by their own names (loader NeighbourNames)
+    if mc in PLACEHOLDER_HEAVY or re.match(r"1\.[456](\.\d)?$", mc or ""):   # 1.2.5, 1.3.2, 1.1 and 1.0 jars are hosted through the 1.4.7 chain after the Calamus/Feather join (docs/wiki/Legacy-1.2.5.md)
         cmd.append("-Pmappings125")
     print(f"probing {len(jars)} jar(s) as one mod set" + (f", rating {len(rate)}" if rate else "") + " ...", flush=True)
     r = subprocess.run(cmd, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
@@ -303,9 +304,13 @@ def not_translated(jar):
     try:
         with zipfile.ZipFile(jar) as z:
             names = set(z.namelist())
+            # a mods.toml that only asks for Sinytra Connector is no Forge part (loader ConnectorPlaceholder)
+            placeholder = "fabric.mod.json" in names and any(
+                re.search(r"""(?m)^[^#\r\n]*["']connector:placeholder["']\s*=\s*true\b""", z.read(n).decode("utf-8", "replace"))
+                for n in ("META-INF/mods.toml", "META-INF/neoforge.mods.toml") if n in names)
     except Exception:
         return ""
-    if ("fabric.mod.json" in names or "quilt.mod.json" in names) and "META-INF/mods.toml" not in names and "META-INF/neoforge.mods.toml" not in names:
+    if placeholder or ("fabric.mod.json" in names or "quilt.mod.json" in names) and "META-INF/mods.toml" not in names and "META-INF/neoforge.mods.toml" not in names:
         return "Fabric/Quilt jar: loaded by Sinytra Connector, never translated by the layer"
     return ""
 
@@ -460,6 +465,20 @@ def run_gap_fabric(jar_dir, out, keep_detail=None, mc="1.20.1 Fabric"):
         shutil.copyfile(detail, keep_detail)
         shutil.copyfile(status_file(detail), status_file(keep_detail))
     records_1201(jars, detail, out, keep_detail, translated, mc=mc)
+    if os.environ.get("FABRIC_PROBE_CONNECTOR_CHECK", "0") != "0":
+        connector_summary(translated, mc)
+
+
+def connector_summary(translated, mc):
+    """Connector's own transformer and Mixin over the translated jars (tools/dev/connector_check.py): printed only, no rating depends on it yet."""
+    sys.path.insert(0, str(ROOT / "tools/dev"))
+    import connector_check
+    try:
+        findings, summary, _ = connector_check.check([translated], heap=os.environ.get("FABRIC_CHECK_HEAP", "4g"), timeout=1800)
+    except (SystemExit, Exception) as e:   # an optional step: the probe's results stand without it
+        print(f"Connector check of {mc} did not run: {e}", flush=True)
+        return
+    print(f"Connector check of {mc} (does not change the ratings)\n{summary}\n{connector_check.table(findings)}", flush=True)
 
 
 def status_file(detail):
@@ -513,6 +532,11 @@ def records_1201(jars, detail, out, keep_detail=None, translated=None, mc="1.20.
         with zipfile.ZipFile(j) as z:
             classes = sum(1 for n in z.namelist() if n.endswith(".class"))
         miss = sorted(set(missing.get(j.name, [])))
+        if not fabric:   # a jar that carries its Fabric build too: Forge loads none of it, and never had Fabric's names
+            found = len(miss)
+            miss = [m for m in miss if not fabric_side(m)]
+            if found > len(miss):
+                symbols[j.name] = [(k, s) for k, s in symbols.get(j.name, []) if not fabric_side(s)]
         # the telling ones first: Forge and Minecraft symbols before the other mods' (cause() looks at all of them)
         miss.sort(key=lambda m: (not m.startswith(("net.minecraftforge.", "net.neoforged.", "net.minecraft.", "com.mojang.")), m))
         info = fabric_probe.info(j) if fabric else mod_info(j)
@@ -594,12 +618,22 @@ SHIM_PREFIXES = ("legacyconnector.v1_", "net.minecraft.", "net.minecraftforge.",
                  "codechicken.nei.", "codechicken.lib.", "baubles.", "mcp.mobius.waila.")
 
 
+INTERMEDIARY = re.compile(r"net\.minecraft\.(.*\.)?class_\d+")
+
+
+def fabric_side(symbol):
+    """A reference only Fabric code can hold: an intermediary class name or Fabric's own API (dotted or internal form)."""
+    dotted_name = symbol.replace("/", ".")
+    return bool(INTERMEDIARY.match(dotted_name)) or dotted_name.startswith("net.fabricmc.")
+
+
 def cause(missing, fabric=False):
     """gap_shim (needs old Minecraft/Forge functionality), gap_mod (another mod's API) or gap_lib (removed Java/library code).
     A class the game cannot define (it overrides a final method or extends a final class, whoever owns that) is the layer's to look at, not missing code."""
     if any("<final" in m for m in missing):
         return "gap_shim"
-    if any(m.startswith(SHIM_PREFIXES + (("net.fabricmc.",) if fabric else ())) for m in missing):   # an old Fabric API member is the lane's to translate
+    ours = missing if fabric else [m for m in missing if not INTERMEDIARY.match(m)]   # a Forge jar naming Fabric's intermediary classes: no Forge had them either
+    if any(m.startswith(SHIM_PREFIXES + (("net.fabricmc.",) if fabric else ())) for m in ours):   # an old Fabric API member is the lane's to translate
         return "gap_shim"
     if any(not m.startswith(LIB_PREFIXES) for m in missing):
         return "gap_mod"
@@ -679,7 +713,7 @@ def asset_note(rec):
     return f" Resource check: {a['layer']} model/texture reference(s) are missing after translation (rendering may show missing textures or models), e.g. " + "; ".join(ex) + "."
 
 
-PLACEHOLDER_HEAVY = ("1.2.5", "1.3.2", "1.1", "1.0")   # versions whose "links" is only a weak signal: the join to 1.4.7 leaves many game members as empty synthesized stubs
+PLACEHOLDER_HEAVY = ("1.2.5", "1.2.4", "1.2.3", "1.2.2", "1.2.1", "1.3.2", "1.3.1", "1.1", "1.0")   # versions whose "links" is only a weak signal: the join to 1.4.7 leaves many game members as empty synthesized stubs
 
 
 def stub_note(rec):
@@ -1050,6 +1084,7 @@ def main():
     ap.add_argument("--all-builds", action="store_true", help="probe every archive, also several builds of one mod (their classes then answer for each other)")
     ap.add_argument("--resolve-deps", type=int, default=0, metavar="ROUNDS", help="after the probe, download the mods it found missing (declared mod ids, other mods' API packages; "
                     "tools/compat/resolve_probe_deps.py, Modrinth) and probe again, up to ROUNDS times, so no mod is rated by another mod's absence")
+    ap.add_argument("--audit-worklist", action="store_true", help="write docs/data/audit-worklist-<mc>.tsv also for a run with --source (CI)")
     a = ap.parse_args()
     NATIVE["lookup"] = native_lookup.Lookup(online=not a.no_native, refresh=a.refresh_native) if a.mc in native_lookup.NATIVE_MC else None
     if a.from_json:
@@ -1080,9 +1115,14 @@ def main():
     else:
         ap.error("jar directory or --from-json required")
     records = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
-    if a.mc in ("1.2.5", "1.3.2", "1.1", "1.0"):   # 1.2.5, 1.3.2, 1.1 and 1.0 jars are hosted through the 1.4.7 chain, so checkLegacyMod labels them 1.4.7: they are results of the probed version
+    if a.mc in PLACEHOLDER_HEAVY:   # 1.2.5, 1.3.2, 1.1 and 1.0 jars are hosted through the 1.4.7 chain, so checkLegacyMod labels them 1.4.7: they are results of the probed version
         for r in records:
             if r.get("mc") == "1.4.7":
+                r["mc"] = a.mc
+    line = {"1.4": "1.4.7", "1.5": "1.5.2", "1.6": "1.6.4"}.get((a.mc or "")[:3])
+    if line and a.mc != line:   # a jar of 1.6.2 is read as 1.6.4 after a name rewrite: it is a result of the probed release
+        for r in records:
+            if r.get("mc") == line:
                 r["mc"] = a.mc
     if a.mc in ("1.11.2", "1.10.2", "1.9.4"):   # 1.9.4, 1.10.2 and 1.11.2 jars are hosted as 1.12.2 (docs/wiki/Legacy-1.11.2.md): the link check labels them 1.12.2, they are 1.11.2 results
         for r in records:
@@ -1097,12 +1137,12 @@ def main():
             if r.get("mc") == "1.7.10":
                 r["mc"] = "1.7.2"
     annotate_engine(records)
-    if any("audit" in r for r in records) and not a.dry_run and not a.source:   # the translation-time audit's ranked worklist (docs/wiki/Diagnostics.md)
+    # the translation-time audit's ranked worklist (docs/wiki/Diagnostics.md): from the maintainer's corpus, or a labelled run that asks for it
+    if not a.dry_run and (not a.source or a.audit_worklist):
         import audit_report
-        mods = audit_report.load([path], a.mc)
-        if mods:
-            audit_report.write_tsv(audit_report.rank(mods), ROOT / "docs" / "data" / f"audit-worklist-{a.mc}.tsv", 150)
-            print(f"audit worklist: {len(mods)} mods -> docs/data/audit-worklist-{a.mc}.tsv")
+        written = audit_report.write_worklist(records, a.mc, ROOT / "docs" / "data")   # the records as relabelled above, not the file
+        if written:
+            print(f"audit worklist: {written[1]} mods -> docs/data/{written[0].name}")
     if NATIVE["lookup"]:
         NATIVE["lookup"].save()
     counts = result_counts(records)

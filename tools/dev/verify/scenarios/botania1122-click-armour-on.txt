@@ -1,0 +1,38 @@
+# A right click with a 1.12.2 mod's armour puts it on (ItemArmor.onItemRightClick, which mods' armour inherits: Botania r1.10-363's manasteel pieces have
+# none of their own). With something worn in that slot the click does nothing: 1.12.2 did not swap.
+# judge: the player from the front in a manasteel helmet and chestplate; a second helmet is still in the first slot of the hotbar.
+mods: 1.12.2 Baubles-1.12-1.5
+mods: 1.12.2 Botania r1.10-363
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule fallDamage false
+cmd /time set 6000
+cmd /fill -4 148 -4 4 148 6 minecraft:stone
+cmd /fill -4 149 -4 4 154 6 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 -30
+wait 20
+cmd /gamemode survival @s
+cmd /clear @s
+cmd /item replace entity @s hotbar.0 with botania:manasteelhelm
+cmd /item replace entity @s hotbar.1 with botania:manasteelchest
+slot 0
+wait 20
+useitem
+wait 20
+expect ^botania:manasteelhelm worn, 0 held$ :: (function(){var S=Java.type("net.minecraft.world.entity.EquipmentSlot"),R=Java.type("net.minecraft.core.registries.BuiltInRegistries");var p=server.getPlayerList().getPlayers().get(0);return R.ITEM.getKey(p.getItemBySlot(S.HEAD).getItem())+" worn, "+p.getMainHandItem().getCount()+" held";})()
+slot 1
+wait 10
+useitem
+wait 20
+expect ^botania:manasteelchest worn, 0 held$ :: (function(){var S=Java.type("net.minecraft.world.entity.EquipmentSlot"),R=Java.type("net.minecraft.core.registries.BuiltInRegistries");var p=server.getPlayerList().getPlayers().get(0);return R.ITEM.getKey(p.getItemBySlot(S.CHEST).getItem())+" worn, "+p.getMainHandItem().getCount()+" held";})()
+cmd /item replace entity @s hotbar.0 with botania:manasteelhelm
+slot 0
+wait 10
+useitem
+wait 20
+expect ^1 worn, 1 held$ :: (function(){var S=Java.type("net.minecraft.world.entity.EquipmentSlot");var p=server.getPlayerList().getPlayers().get(0);return p.getItemBySlot(S.HEAD).getCount()+" worn, "+p.getMainHandItem().getCount()+" held";})()
+expect ^cam$ :: (function(){mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_FRONT);return 'cam';})()
+cmd /tp @s 0.5 149 0.5 0 0
+wait 20
+shot botania1122-click-armour-on

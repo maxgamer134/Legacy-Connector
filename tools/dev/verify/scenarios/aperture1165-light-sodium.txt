@@ -1,0 +1,7 @@
+# aperture1165-light with Sodium: the mod hooks the game's block renderer only; the layer asks that hook for Sodium's chunks too (SodiumHookedQuadsMixin).
+mods: 1.16.5 apertureprops-1.2.1.1
+mods: 1.16.5 portalmod-1.3.2
+mods: . sodium-neoforge-0.8.15
+world: minecraft:flat
+failures: all
+steps: aperture1165-light

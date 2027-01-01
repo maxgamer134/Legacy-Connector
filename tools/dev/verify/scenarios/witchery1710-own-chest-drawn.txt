@@ -1,0 +1,47 @@
+# Witchery 0.24.1 (1.7.10): a chest whose tile entity extends the game's and that binds no renderer of its own. 1.7.10's TileEntityRendererDispatcher (read in the original)
+# drew it with the renderer of its parent: turned by its metadata, two side by side as one large chest, the lid going up while someone looks into it.
+# Before the fix nothing was drawn there: only the floor showed. On 24 to 26 December the chests wear the game's Christmas look, as in 1.7.10.
+# judge: first four pictures: one chest each: its latch facing the viewer; no latch, it is on the far side; then two seen over a corner, the latch on the left one of the two
+# visible sides (east), then on the right one (west); fifth: one large chest with a single latch, no gap or
+# doubled middle; sixth: the large chest with its lid up.
+mods: 1.7.10 witchery-1.7.10-0.24.1
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /time set 6000
+cmd /fill -20 148 -6 20 148 8 minecraft:obsidian
+cmd /fill -20 149 -6 20 158 8 minecraft:air
+cmd /gamemode creative @s
+cmd /tp @s 0.5 149 0.0 0 24
+wait 40
+js lcT=Java.type; lcL="legacyconnector.v1_7_10.net.minecraft."; lcR=lcT("net.minecraft.core.registries.BuiltInRegistries"); lcW=lcT(lcL+"world.World"); lcBB=lcT("org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge"); lcOn=function(f){var o="";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p,p.serverLevel(),lcW.mcc$wrap(p.serverLevel())));}catch(x){o="failed "+x;}});return o;}; lcFind=function(ns,cls){for(var k of lcR.BLOCK.keySet())if(ns.test(k.getNamespace())){var b=lcBB.legacyBlock(lcR.BLOCK.get(k).defaultBlockState());if(b!=null&&cls.test(b.getClass().getName()))return b;}return null;}; "ready"
+# lcSeen: the share, in percent, of the points around the picture's middle that are redder or greener than blue, unlike the purple obsidian floor (a chest is brown, at Christmas red,
+# or green when it is a large one; the white ribbon does not count)
+js lcSeen=function(){var o=-1;mc.executeBlocking(function(){var i=lcT("net.minecraft.client.Screenshot").takeScreenshot(mc.getMainRenderTarget());try{var w=i.getWidth(),h=i.getHeight(),n=0,s=0;for(var x=-6;x<=6;x++)for(var y=-6;y<=6;y++){if(x==0||y==0)continue;var c=i.getPixelRGBA(Math.floor(w/2+x*h/80),Math.floor(h/2+y*h/80));n++;if(Math.max(c&255,(c>>8)&255)>((c>>16)&255)+15)s++;}o=Math.round(100*s/n);}finally{i.close();}});return o;}; "ready"
+expect ^floor$ :: lcSeen()<10?"floor":"seen "+lcSeen()
+expect ^placed$ :: lcOn(function(p,l,w){var b=lcFind(/witchery/i,/BlockRefillingChest$/);if(b==null)return "no chest block";var at=[[0,2],[5,3],[10,5],[15,4],[-10,2],[-9,2]];for(var a of at)w.setBlock(a[0],149,2,b,a[1],3);for(var a of at)w.setBlockMetadataWithNotify(a[0],149,2,a[1],3);for(var a of at)if(w.getTileEntity(a[0],149,2)==null)return "no tile entity";return "placed";})
+wait 30
+expect ^chest$ :: lcSeen()>=60?"chest":"seen "+lcSeen()
+shot witchery1710-own-chest-north
+cmd /tp @s 5.5 149 0.0 0 24
+wait 20
+expect ^chest$ :: lcSeen()>=60?"chest":"seen "+lcSeen()
+shot witchery1710-own-chest-south
+cmd /tp @s 12.5 149 0.0 38.7 20
+wait 20
+expect ^chest$ :: lcSeen()>=60?"chest":"seen "+lcSeen()
+shot witchery1710-own-chest-east
+cmd /tp @s 13.5 149 0.0 -38.7 20
+wait 20
+expect ^chest$ :: lcSeen()>=60?"chest":"seen "+lcSeen()
+shot witchery1710-own-chest-west
+cmd /tp @s -9.0 149 -0.5 0 24
+wait 20
+expect ^chest$ :: lcSeen()>=60?"chest":"seen "+lcSeen()
+shot witchery1710-own-chest-double
+js lcOn(function(p,l,w){w.getTileEntity(-10,149,2).openInventory();return "opened";})
+expect within 10 ^up$ :: (function(){var a=-1;mc.executeBlocking(function(){a=lcW.mcc$wrap(mc.level).getTileEntity(-10,149,2).lidAngle;});return a>=1?"up":"lid "+a;})()
+wait 5
+shot witchery1710-own-chest-open
+logabsent Legacy renderer .* failed

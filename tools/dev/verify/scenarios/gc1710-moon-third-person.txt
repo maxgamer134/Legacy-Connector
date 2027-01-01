@@ -1,0 +1,49 @@
+# Galacticraft 3.0.12 (1.7.10) on its moon, in first and third person: the mod's own sky (SkyProviderMoon), its treasure chest (a tile entity renderer) and its rocket (an entity
+# renderer). 1.7.10 drew all of it from the viewing player's eye, also with the camera behind the player. The chest must stand where the game's trapped chest (the same shape, and no light of its own) stands:
+# BOX prints both boxes of changed points (left, right, bottom in thousandths of the picture's height) in the right lower part of the picture.
+# judge: chest and rocket stand on the white floor, the player before the camera in the third person pictures; -sky: the mod's black sky with its stars in both (the camera is
+# not in the same place, so the stars differ a little).
+mods: 1.7.10 Galacticraft-1.7-3.0.12
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamemode creative @s
+wait 40
+expect ^moon \S+moon :: (function(){var k="none";server.levelKeys().forEach(function(x){var s=String(x.location());if(s.indexOf("moon")>=0&&k=="none")k=s;});if(k!="none")server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0);var R=Java.type("net.minecraft.resources.ResourceLocation"),RK=Java.type("net.minecraft.resources.ResourceKey"),RG=Java.type("net.minecraft.core.registries.Registries");var lv=server.getLevel(RK.create(RG.DIMENSION,R.parse(k)));p.getAbilities().flying=true;p.onUpdateAbilities();p.teleportTo(lv,3.5,200,0.5,java.util.Set.of(),0,0);});return "moon "+k;})()
+wait 100
+cmd /fill -8 199 -8 12 199 14 minecraft:white_concrete
+cmd /fill -8 200 -8 12 208 14 minecraft:air
+cmd /tp @s 3.5 200 0.5 0 0
+js mc.options.hideGui=true; mc.options.bobView().set(false); 'ready'
+wait 40
+js lcC=Java.type("net.minecraft.client.CameraType"); lcView=function(t){mc.executeBlocking(function(){mc.options.setCameraType(t?lcC.THIRD_PERSON_BACK:lcC.FIRST_PERSON);});return t?"third":"first";}; "ready"
+js lcGrab=function(){var r=null;mc.executeBlocking(function(){var i=Java.type("net.minecraft.client.Screenshot").takeScreenshot(mc.getMainRenderTarget());try{var w=i.getWidth(),h=i.getHeight(),a={w:w,h:h,p:[]};for(var y=Math.floor(h*0.45);y<h*0.9;y++)for(var x=Math.floor(w*0.55);x<w;x++)a.p.push(i.getPixelRGBA(x,y));r=a;}finally{i.close();}});return r;}; "ready"
+js lcBox=function(a,b){var x0=Math.floor(a.w*0.55),n=a.w-x0,y0=Math.floor(a.h*0.45),l=9999,r=-1,m=-1;for(var i=0;i<a.p.length;i++){var p=a.p[i],q=b.p[i];if(Math.abs((p&255)-(q&255))+Math.abs(((p>>8)&255)-((q>>8)&255))+Math.abs(((p>>16)&255)-((q>>16)&255))>90){var x=x0+i%n,y=y0+Math.floor(i/n);if(x<l)l=x;if(x>r)r=x;if(y>m)m=y;}}return r<0?null:[l,r,m].map(function(v){return Math.round(1000*v/a.h);});}; "ready"
+js lcSame=function(e,g,c){var a=lcBox(e,g),b=lcBox(e,c),s="BOX game's chest "+a+" mod's chest "+b;log.info(s);if(a==null||b==null)return "nothing drawn: "+s;for(var i=0;i<3;i++)if(Math.abs(a[i]-b[i])>14)return "elsewhere: "+s;return "same place: "+s;}; "ready"
+js lcEmpty=[lcGrab()]; lcView(true)
+wait 20
+js lcEmpty.push(lcGrab()); "empty"
+cmd /setblock 0 200 4 minecraft:trapped_chest[facing=north]
+wait 20
+js lcGame=[null,lcGrab()]; lcView(false)
+wait 20
+js lcGame[0]=lcGrab(); "game's"
+cmd /setblock 0 200 4 minecraft:air
+expect ^placed$ :: (function(){var o="";server.executeBlocking(function(){try{var R=Java.type("net.minecraft.core.registries.BuiltInRegistries"),B=Java.type("org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge"),W=Java.type("legacyconnector.v1_7_10.net.minecraft.world.World"),b=null;for(var k of R.BLOCK.keySet())if(/galacticraft/i.test(k.getNamespace())&&b==null){var c=B.legacyBlock(R.BLOCK.get(k).defaultBlockState());if(c!=null&&/BlockT1TreasureChest$/.test(c.getClass().getName()))b=c;}if(b==null){o="no chest";return;}var w=W.mcc$wrap(server.getPlayerList().getPlayers().get(0).serverLevel());w.setBlock(0,200,4,b,2,3);w.setBlockMetadataWithNotify(0,200,4,2,3);o=w.getTileEntity(0,200,4)==null?"no tile entity":"placed";}catch(e){o="failed "+e;}});return o;})()
+wait 20
+expect ^same place :: lcSame(lcEmpty[0],lcGame[0],lcGrab())
+cmd /summon galacticraftcore:spaceship 7.5 200 6.5
+wait 20
+shot gc1710-moon-first
+js lcView(true)
+wait 20
+shot gc1710-moon-third
+cmd /kill @e[type=!player]
+wait 40
+expect ^same place :: lcSame(lcEmpty[1],lcGame[1],lcGrab())
+cmd /tp @s 3.5 200 0.5 0 -20
+wait 20
+shot gc1710-moon-third-sky
+js lcView(false)
+wait 20
+shot gc1710-moon-first-sky
+logabsent The legacy sky of dimension

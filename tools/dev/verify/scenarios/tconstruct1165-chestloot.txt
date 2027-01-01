@@ -1,0 +1,18 @@
+# TConstruct adds slimy saplings to the pool "main" of the dungeon chest table in LootTableLoadEvent. The game's table has three pools and
+# NeoForge names the first pool0, not main: a sapling in a dungeon chest shows that the mod's getPool("main") found the first pool.
+# judge: the open chest holds a slimy sapling.
+mods: 1.16.5 TConstruct-1.16.5-3.3
+mods: 1.16.5 Mantle-1.16.5
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /fill -6 148 -6 6 148 6 minecraft:stone
+cmd /fill -6 149 -6 6 153 6 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 40
+cmd /gamemode creative @s
+wait 40
+expect ^sapling found$ :: (function(){var out="no sapling";server.executeBlocking(function(){try{var T=Java.type,P=new (T("net.minecraft.core.BlockPos"))(0,149,2),l=server.overworld(),p=server.getPlayerList().getPlayers().get(0),c=server.getCommands(),s=server.createCommandSourceStack().withSuppressedOutput(),R=T("net.minecraft.core.registries.BuiltInRegistries");for(var i=1;i<=400;i++){c.performPrefixedCommand(s,"setblock 0 149 2 minecraft:air");c.performPrefixedCommand(s,"setblock 0 149 2 minecraft:chest[facing=north]{LootTable:\"minecraft:chests/simple_dungeon\",LootTableSeed:"+i+"L}");var b=l.getBlockEntity(P);b.unpackLootTable(p);for(var k=0;k<27;k++){var id=String(R.ITEM.getKey(b.getItem(k).getItem()));if(id.indexOf("tconstruct:")==0&&id.indexOf("sapling")>0){log.info("chest "+i+" holds "+id);out="sapling found";return;}}}}catch(e){out="failed "+e;}});return out;})()
+wait 10
+useat 0 149 2
+wait 20
+shot tconstruct1165-chestloot
+logabsent LootTableLoadEvent.*Exception

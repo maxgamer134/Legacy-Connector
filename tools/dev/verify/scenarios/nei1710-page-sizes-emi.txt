@@ -1,0 +1,53 @@
+# Every page of the 1.7.10 NEI handlers is as large as what its handler draws, in EMI: nothing lies outside, under the item list.
+# A page with a torn edge (Avaritia's crack) goes past the window's side, as in NEI; its slots there take the mouse and the item list keeps clear.
+# judge: the background and the result slot are inside the page; the crack leaves the window at its right side, and nothing cuts it.
+mods: 1.7.10 ChromatiCraft 1.7.10
+mods: 1.7.10 DragonAPI 1.7.10
+mods: 1.7.10 CoFHCore-[1.7.10]3.1.4
+mods: 1.7.10 ThermalFoundation-[1.7.10]1.2.6
+mods: 1.7.10 ThermalExpansion-[1.7.10]4.1.5
+mods: 1.7.10 CodeChickenLib-1.7.10-1.1.3.1
+mods: 1.7.10 TConstruct-1.7.10-1.8.8.jar
+mods: 1.7.10 Mantle-1.7.10-0.3.2b.jar
+mods: 1.7.10 ImmersiveEngineering-0.7.7
+mods: 1.7.10 appliedenergistics2-rv3-beta-6
+mods: 1.7.10 industrialcraft-2-2.2.827
+mods: 1.7.10 forestry_1.7.10-4.2.16.64
+mods: 1.7.10 Avaritia-1.13
+mods: 1.7.10 AgriCraft-1.7.10-1.5.0
+mods: 1.7.10 witchery-1.7.10-0.24.1
+mods: 1.7.10 Thaumcraft-1.7.10-4.2.3.5
+mods: 1.7.10 Baubles-1.7.10-1.0.1.10
+mods: 1.7.10 thaumcraftneiplugin-1.7.10-1.7a
+mods: . emi-1.1.24
+world: minecraft:flat
+cmd /gamemode creative
+cmd /time set 6000
+cmd /gamerule doDaylightCycle false
+expect within 240 ^LOADED true$ :: "LOADED "+Java.type("dev.emi.emi.runtime.EmiReloadManager").isLoaded()
+js pgP=Java.type("org.kylebeep.legacyconnector.compat.nei.PageSize");pgB=Java.type("org.kylebeep.legacyconnector.compat.nei.NeiBridge");pgF=function(o,n){var c=o.getClass();while(c!=null){try{var f=c.getDeclaredField(n);f.setAccessible(true);return f.get(o);}catch(e){c=c.getSuperclass();}}return null;};pgO=function(d,w,h){var o=[0,0,0,0];for(var i=0;i<d.length;i++){var b=d[i];if(b==null)continue;o[0]=Math.max(o[0],-5-b[0]);o[1]=Math.max(o[1],-5-b[1]);o[2]=Math.max(o[2],b[2]-w);o[3]=Math.max(o[3],b[3]-h);}return o;};pgN=function(rec,w,h){var H=rec.handler();if(H==null)return null;if(pgP.torn(rec)){pgTorn[String(H.getClass().getName())]=1;return null;}var d=pgP.drawn(rec),s=pgP.y(rec),X=pgP.x(rec),k=[];for(var i=0;i<2;i++){var b=d[i];if(b==null)continue;k.push([b[0]-X,b[1]-s,b[2]-X,i==0&&H.recipiesPerPage()>1?0:b[3]-s]);}return pgO(k,w,h);};pgT={};pgTorn={};pgPut=function(name,o,w,h){var t=pgT[name];if(!t)t=pgT[name]={n:0,out:0,w:0,h:0,o:[0,0,0,0]};t.n++;t.w=Math.max(t.w,w);t.h=Math.max(t.h,h);if(o!=null&&(o[0]>0.01||o[1]>0.01||o[2]>0.01||o[3]>0.01)){t.out++;for(var i=0;i<4;i++)t.o[i]=Math.max(t.o[i],o[i]);}};pgEnd=function(){var n=0,b=[],c=0;for(var k in pgT){var t=pgT[k];n+=t.n;c++;log.info("PAGES "+k+" "+t.n+" recipes, "+t.w+"x"+t.h+", outside "+t.out+" by "+t.o.join(","));if(t.out>0)b.push(k+" "+t.out+"/"+t.n+" by "+t.o.join(","));}return "PAGES "+n+" in "+c+" categories, torn "+Object.keys(pgTorn).length+", outside "+b.length+(b.length?": "+b.join("; "):"");};"ready"
+expect within 600 ^PAGES [1-9]\d* in [1-9]\d* categories, torn [12], outside 0$ :: (function(){var r="";mc.executeBlocking(function(){try{var P=Java.type("dev.emi.emi.api.EmiApi").getRecipeManager(),l=P.getCategories();pgT={};pgTorn={};pgOpen=0;for(var i=0;i<l.size();i++){var c=l.get(i),q=P.getRecipes(c);for(var j=0;j<q.size();j++){var e=q.get(j);if(String(e.getClass().getName()).indexOf("LegacyConnectorEmiPlugin")<0)continue;var w=e.getDisplayWidth(),h=e.getDisplayHeight();var m=e.getClass().getDeclaredMethod("expected");m.setAccessible(true);var s=m.invoke(e).scale(),R=pgF(e,"recipe"),o=pgN(R,w/s,h/s);if(o!=null&&(o[0]>0.01||o[1]>0.01||o[2]>0.01||o[3]>0.01)){pgOpen++;var G=Java.type("dev.emi.emi.screen.WidgetGroup"),g=new G(e,0,0,w,h);e.addWidgets(g);var f=pgF(e,"fit").scale();o=pgN(R,w/f,h/f);}pgPut(String(c.getId()),o,w,h);}}r=pgEnd();}catch(x){r="error "+x;}});log.info("EM "+r+" opened "+pgOpen);pgScan=r;return r;})()
+js (function(){var r="";mc.executeBlocking(function(){try{var P=Java.type("dev.emi.emi.api.EmiApi"),l=P.getRecipeManager().getCategories(),b=null;for(var i=0;i<l.size();i++){var c=l.get(i);if(String(c.getId()).toLowerCase().indexOf("fabricatorhandler")>=0&&P.getRecipeManager().getRecipes(c).size()>0)b=c;}if(b!=null)P.displayRecipeCategory(b);r=""+(b==null?null:b.getId());}catch(x){r="error "+x;}});return r;})()
+wait 20
+shot ps-emi-fabricator
+js (function(){var r="";mc.executeBlocking(function(){try{var P=Java.type("dev.emi.emi.api.EmiApi"),l=P.getRecipeManager().getCategories(),b=null;for(var i=0;i<l.size();i++){var c=l.get(i);if(String(c.getId()).toLowerCase().indexOf("extremeshapedrecipe")>=0&&P.getRecipeManager().getRecipes(c).size()>0)b=c;}if(b!=null)P.displayRecipeCategory(b);r=""+(b==null?null:b.getId());}catch(x){r="error "+x;}});return r;})()
+wait 20
+shot ps-emi-extreme
+expect ^SLOTS [3-9]\d, outside 0, tooltips yes, past the side [1-9]\d*, click opens$ :: (function(){var r="";mc.executeBlocking(function(){try{var s=mc.screen,p=pgF(s,"currentPage"),n=0,b=0,k=0,e=0,t=null,bottom=pgF(s,"y")+pgF(s,"backgroundHeight"),side=pgF(s,"x")+pgF(s,"backgroundWidth");for(var i=0;i<p.size();i++){var g=p.get(i);if(g.recipe==null)continue;for(var j=0;j<g.widgets.size();j++){var w=g.widgets.get(j);if(!(w instanceof Java.type("dev.emi.emi.api.widget.SlotWidget")))continue;n++;var o=w.getBounds();if(g.y+o.bottom()>bottom||o.bottom()>g.height)b++;if(g.x+o.right()>side){e++;if(!w.getStack().isEmpty())t=[g.x+o.x()+o.width()/2,g.y+o.y()+o.height()/2];}if(!w.getStack().isEmpty()&&w.getTooltip(o.x()+2,o.y()+2).size()>0)k++;}}r="SLOTS "+n+", outside "+b+", tooltips "+(k>30?"yes":k)+", past the side "+e+", click "+(t==null?"none":(s.mouseClicked(t[0],t[1],0),s.mouseReleased(t[0],t[1],0),mc.screen!==s?"opens":"does nothing"));}catch(x){r="error "+x;}});return r;})()
+js (function(){var r="";mc.executeBlocking(function(){try{var P=Java.type("dev.emi.emi.api.EmiApi"),l=P.getRecipeManager().getCategories(),b=null;for(var i=0;i<l.size();i++){var c=l.get(i);if(String(c.getId()).toLowerCase().indexOf("transposer")>=0&&P.getRecipeManager().getRecipes(c).size()>0)b=c;}if(b!=null)P.displayRecipeCategory(b);r=""+(b==null?null:b.getId());}catch(x){r="error "+x;}});return r;})()
+wait 20
+shot ps-emi-transposer
+js (function(){var r="";mc.executeBlocking(function(){try{var P=Java.type("dev.emi.emi.api.EmiApi"),l=P.getRecipeManager().getCategories(),b=null;for(var i=0;i<l.size();i++){var c=l.get(i);if(String(c.getId()).toLowerCase().indexOf("crusher")>=0&&P.getRecipeManager().getRecipes(c).size()>0)b=c;}if(b!=null)P.displayRecipeCategory(b);r=""+(b==null?null:b.getId());}catch(x){r="error "+x;}});return r;})()
+wait 20
+shot ps-emi-crusher
+js (function(){var r="";mc.executeBlocking(function(){try{var P=Java.type("dev.emi.emi.api.EmiApi"),l=P.getRecipeManager().getCategories(),b=null;for(var i=0;i<l.size();i++){var c=l.get(i);if(String(c.getId()).toLowerCase().indexOf("crucible")>=0&&P.getRecipeManager().getRecipes(c).size()>0)b=c;}if(b!=null)P.displayRecipeCategory(b);r=""+(b==null?null:b.getId());}catch(x){r="error "+x;}});return r;})()
+wait 20
+shot ps-emi-crucible
+js (function(){var r="";mc.executeBlocking(function(){try{var P=Java.type("dev.emi.emi.api.EmiApi"),l=P.getRecipeManager().getCategories(),b=null;for(var i=0;i<l.size();i++){var c=l.get(i);if(String(c.getId()).toLowerCase().indexOf("brew")>=0&&P.getRecipeManager().getRecipes(c).size()>0)b=c;}if(b!=null)P.displayRecipeCategory(b);r=""+(b==null?null:b.getId());}catch(x){r="error "+x;}});return r;})()
+wait 20
+shot ps-emi-brew
+# judge: the dark glow of Avaritia's ingots goes over the edge of their places in the list, and nothing cuts it.
+js (function(){var r="";mc.executeBlocking(function(){try{Java.type("dev.emi.emi.api.EmiApi").setSearchText("Infinity");r="searched";}catch(x){r="error "+x;}});return r;})()
+wait 60
+shot ps-emi-halo
+js (function(){mc.executeBlocking(function(){Java.type("dev.emi.emi.api.EmiApi").setSearchText("");});return "";})()

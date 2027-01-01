@@ -1,0 +1,16 @@
+# The Lord of the Rings Mod (1.7.10): three of its buildings built with /place on flat land, by their own names, for a look at them.
+mods: 1.7.10 LOTRMod
+cmd /gamemode creative @s
+cmd /time set 6000
+cmd /gamerule doMobSpawning false
+cmd /fill ~-55 ~-3 ~5 ~55 ~-1 ~75 minecraft:grass_block
+wait 20
+cmd /place structure lotr:hobbit_windmill ~-30 ~ ~40
+cmd /place structure lotr:gondor_ruins ~ ~ ~40
+cmd /place structure lotr:angmar_tower ~30 ~ ~40
+wait 200
+js (function(){var l=server.overworld(),p=mc.player,H=Java.type('net.minecraft.world.level.levelgen.Heightmap$Types').WORLD_SURFACE,g=l.getHeight(H,Math.floor(p.getX()),Math.floor(p.getZ())-20),o=[];[-30,0,30].forEach(function(d){var n=0,t=g;for(var a=-16;a<=16;a++)for(var b=-16;b<=16;b++){var h=l.getHeight(H,Math.floor(p.getX())+d+a,Math.floor(p.getZ())+40+b);if(h>g){n++;t=Math.max(t,h);}}o.push(n+' columns up to '+(t-g));});return 'BUILT '+o.join(', ');})()
+js server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0);p.getAbilities().flying=true;p.onUpdateAbilities();p.teleportTo(p.serverLevel(),p.getX(),p.getY()+22,p.getZ()-12,0,20);}); 'up'
+key 290
+wait 80
+shot lotr-buildings

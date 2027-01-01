@@ -1,0 +1,7 @@
+{"suite": "survey-mobs1132",
+ "jars": [
+  {"line": ["1.13.2", "Waddles-1.13.2-0.7.0"], "file": "Waddles-1.13.2-0.7.0.jar", "project": "LlRoNRWC", "version": "WtPvbHnB", "size": 241133, "sha1": "03c7e8de888b4ccdc0fd6ec06057ba00e309f394", "sha512": "206f432371afcc057efed45cccec5ba6de2d54d583ff0151f1a89d03052b1267e1ba5230bf3124be339692d04fca67cd40fa8e52d024c5f0cba7839cc0900e8b", "url": "https://cdn.modrinth.com/data/LlRoNRWC/versions/WtPvbHnB/Waddles-1.13.2-0.7.0.jar"},
+  {"line": ["1.13.2", "snowmancy-1.13.2-v1.0.1"], "file": "snowmancy-1.13.2-v1.0.1.jar", "project": "sf0cGh0X", "version": "siU2jHYp", "size": 62276, "sha1": "262d0949a8f999b4198eed15602f65462e9889ac", "sha512": "840774b18300e6b456a74a1911c2c50b28390d5eae4af1233e1370e2112a6c7f9b59ffea26f894cb0e61d244b12a87f6d1863500ebc4b438a50e584854869eec", "url": "https://cdn.modrinth.com/data/sf0cGh0X/versions/siU2jHYp/snowmancy-1.13.2-v1.0.1.jar"},
+  {"line": ["1.13.2", "horse_colors-1.13.2-1.0.3"], "file": "horse_colors-1.13.2-1.0.3.jar", "project": "PCskOqPY", "version": "hpMHA9vT", "size": 957445, "sha1": "54ec0f4a182c4c02df7792645c44b2ebae103db8", "sha512": "c675b72b9e886389ab713004ba124123eea166d8706a2e15d155555f2e6da8db667d172c70672eafcaba4c28f6092e6a837245a52046f2e1a76d197327e8c37a", "url": "https://cdn.modrinth.com/data/PCskOqPY/versions/1.13.2-1.0.3/horse_colors-1.13.2-1.0.3.jar"}
+ ],
+ "missing": []}

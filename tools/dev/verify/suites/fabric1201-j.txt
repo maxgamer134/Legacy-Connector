@@ -1,5 +1,6 @@
 # Fabric 1.20.1 mods without an official NeoForge 1.21.1 build, set j: mods that bring many mixins or a library of their own, apart so that they do not stop the others: Zenith Renewed with its attributes and library, Real Pain, Modern Key Binding, Gotta Go Fast, with Cardinal Components, Trinkets, Patchouli, Fzzy Config and owo-lib.
 # verify.sh turns the lane on and builds with -PvanillaClean; mods_loaded_fabric / mods_failed_fabric say what Sinytra Connector loaded (docs/wiki/Fabric-1.20.1.md)
+# expected-failure: mkb /not handed to Sinytra Connector|did not load it/ - Modern Key Binding's fabric.mod.json says environment client: a dedicated server leaves it out
 fabric-1.20.1 fakerlib-0.1.5.jar
 fabric-1.20.1 zenith_attributes_renewed-1.1.0.jar
 fabric-1.20.1 zenith_renewed-2.0.2.jar

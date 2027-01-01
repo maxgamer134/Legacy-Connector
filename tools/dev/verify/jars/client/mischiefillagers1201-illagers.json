@@ -1,0 +1,6 @@
+{"suite": "mischiefillagers1201-illagers",
+ "jars": [
+  {"line": ["1.20.1", "mischief_illagers-1.2-forge-1.20.1"], "file": "mischief_illagers-1.2-forge-1.20.1.jar", "project": "BiEgQKpJ", "version": "HJATBmva", "size": 1757691, "sha1": "80ffbacb343161273e7021180e490ae557fa9930", "sha512": "bc032a99c2c63ccbf51e90f7b31d3b093c8011a546d0d97c2f53689a39e038b1bcaf3d3507d5c121017be7299f1e90e2548e275954de150704da9a8b03d6bcac", "url": "https://cdn.modrinth.com/data/BiEgQKpJ/versions/HJATBmva/mischief_illagers-1.2-forge-1.20.1.jar"},
+  {"line": [".", "geckolib-neoforge-1.21.1-4.9.6.jar"], "file": "geckolib-neoforge-1.21.1-4.9.6.jar", "project": "8BmcQJ2H", "version": "k7D9pAsm", "size": 639024, "sha1": "56a92ca535021e7ebcc55c51617500d708416ca0", "sha512": "71c0a40068fcaeae30d22aae098de107a50d3584aac38f38e0479bd299e7bc1529c8bbdcf1176a7b92ed95fb841e636f07afeb41ab205a5e9ee857231409cf33", "url": "https://cdn.modrinth.com/data/8BmcQJ2H/versions/k7D9pAsm/geckolib-neoforge-1.21.1-4.9.6.jar"}
+ ],
+ "missing": []}

@@ -1,0 +1,8 @@
+# rftools1122-ores-let-go with C2ME, whose chunk system lets go of chunks by itself.
+# Control: without C2meLateWritesMixin (the chunks that were only read have no note on the disk).
+#   NOPERF=1 tools/dev/verify-client.sh rftools1122-ores-let-go-c2me
+mods: . c2me-neoforge
+mods: 1.12.2 rftools mcjtylib
+failures: all
+world: minecraft:normal
+steps: rftools1122-ores-let-go

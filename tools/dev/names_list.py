@@ -5,7 +5,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 NAMES = ROOT / "loader" / "src" / "main" / "resources" / "legacyconnector" / "names"
 COMPAT = NAMES / "compat"
-KINDS = ("dimension", "biome", "block-item", "effect")
+KINDS = ("dimension", "biome", "block-item", "effect", "enchantment")
 NAME_RE = re.compile(r"[a-z0-9/._-]+")
 
 

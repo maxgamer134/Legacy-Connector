@@ -1,0 +1,17 @@
+# A 1.12.2 recipe page taller than EMI's window is shown smaller, all of it, with its slots.
+# judge: the whole page is inside the frame, the items are on its slots.
+mods: 1.12.2 gregtech_tj_fork
+mods: 1.12.2 CodeChickenLib-1.12.2
+mods: 1.12.2 appliedenergistics2-rv6
+mods: . emi-1.1.24
+world: minecraft:flat
+cmd /gamemode creative
+cmd /time set 6000
+cmd /gamerule doDaylightCycle false
+cmd /clear @s
+expect within 240 ^LOADED true$ :: (function(){var r="";mc.executeBlocking(function(){try{r="LOADED "+Java.type("dev.emi.emi.runtime.EmiReloadManager").isLoaded();}catch(x){r="error "+x;}});log.info("EM "+r);return r;})()
+js pgF=function(o,n){var c=o.getClass();while(c!=null){try{var f=c.getDeclaredField(n);f.setAccessible(true);return f.get(o);}catch(e){c=c.getSuperclass();}}return null;};"ready"
+expect within 120 ^TALL .* needs .* gets .*, smaller$ :: (function(){var r="";mc.executeBlocking(function(){try{var P=Java.type("dev.emi.emi.api.EmiApi"),l=P.getRecipeManager().getCategories(),b=null,h=0,g=0;for(var i=0;i<l.size();i++){var q=P.getRecipeManager().getRecipes(l.get(i));if(q.size()==0||String(q.get(0).getClass().getName()).indexOf("Emi1122Recipe")<0)continue;var k=pgF(q.get(0),"recipe").category().getHeight();if(k>h){h=k;b=l.get(i);g=q.get(0).getDisplayHeight();}}P.displayRecipeCategory(b);r="TALL "+b.getId()+" needs "+h+" gets "+g+(g<h?", smaller":", full");}catch(x){r="error "+x;}});log.info("EM "+r);return r;})()
+wait 40
+shot pt-emi-tall
+expect ^SLOTS [1-9]\d*, outside 0$ :: (function(){var r="";mc.executeBlocking(function(){try{var s=mc.screen,p=pgF(s,"currentPage"),n=0,b=0,bottom=pgF(s,"y")+pgF(s,"backgroundHeight");for(var i=0;i<p.size();i++){var g=p.get(i);if(g.recipe==null)continue;for(var j=0;j<g.widgets.size();j++){var w=g.widgets.get(j);if(!(w instanceof Java.type("dev.emi.emi.api.widget.SlotWidget")))continue;n++;var o=w.getBounds();if(g.y+o.bottom()>bottom||o.bottom()>g.height+1||o.right()>g.width+1)b++;}}r="SLOTS "+n+", outside "+b;}catch(x){r="error "+x;}});log.info("EM "+r);return r;})()

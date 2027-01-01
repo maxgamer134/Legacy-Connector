@@ -1,0 +1,14 @@
+# Jade over a ChromatiCraft machine (1.7.10) whose block has an internal name in the mod's lang file: it is called as its item is.
+# judge: the tooltip says Avolite Defence Beam.
+mods: 1.7.10 ChromatiCraft
+mods: 1.7.10 DragonAPI
+mods: . Jade-1.21.1-NeoForge-15.10.6
+cmd /gamemode creative @s
+cmd /time set noon
+cmd /fill -9 149 -6 9 149 24 minecraft:stone
+cmd /fill -9 150 -6 9 156 24 minecraft:air
+expect ^PLACED 8$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var J=Java.type,L='legacyconnector.v1_7_10.net.minecraft.',M=J(L+'client.Minecraft'),T=function(n){return J('java.lang.Class').forName(n,true,M.class.getClassLoader()).static;},BP=J('net.minecraft.core.BlockPos'),l=server.overworld(),IS=J(L+'item.ItemStack'),R=J('net.minecraft.core.registries.BuiltInRegistries').ITEM;var B=T('Reika.ChromatiCraft.Registry.ChromaBlocks'),C=T('Reika.ChromatiCraft.Registry.ChromaTiles'),w=J(L+'world.World').mcc$wrap(l),n=0,p=function(b,x,y,z,m){if(w.setBlock(x,y,z,b,m,3))n++;};p(B.TIEREDORE.getBlockInstance(),-5,150,5,5);p(B.TIEREDORE.getBlockInstance(),-3,150,5,6);p(B.TIEREDORE.getBlockInstance(),-1,150,5,14);p(B.GLOWLOG.getBlockInstance(),1,150,5,0);p(B.GLOWLOG.getBlockInstance(),1,151,5,0);p(B.AVOLAMP.getBlockInstance(),3,150,5,0);p(B.AVOLAMP.getBlockInstance(),5,150,5,1);var a=C.AVOLASER;p(a.getBlock(),0,150,20,a.getBlockMetadata());return 'PLACED '+n;}catch(e){return 'error: '+e;}}})).get()
+cmd /tp @s 0.5 150 18 0 45
+wait 60
+expect within 10 Avolite Defence Beam :: (function(){try{var t=Java.type('snownee.jade.overlay.WailaTickHandler').instance().rootElement;return 'JADE '+t.getTooltip().getMessage();}catch(e){return 'error: '+e;}})()
+shot chromaticraft1710-jade-name

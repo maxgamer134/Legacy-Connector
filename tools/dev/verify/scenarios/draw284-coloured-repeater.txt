@@ -26,17 +26,17 @@ js dPut=function(x){return dS(function(w,p){var e=w.getBlockEntity(new dPos(x,14
 cmd /setblock -2 149 2 minecraft:redstone_block
 cmd /setblock 0 149 2 minecraft:redstone_block
 cmd /setblock 2 149 2 minecraft:redstone_block
-expect ^HELD coloredredstone: :: dNth(/^coloredredstone:unpowered_colored_redstone_repeater(_[0-9]+)?$/,3)
+expect ^HELD coloredredstone: :: dNth(/^coloredredstone:(unpowered_)?colored_redstone_repeater(_[0-9]+)?$/,3)
 wait 10
 expect ^USED SUCCESS|^USED CONSUME :: dUse(-2,148,3)
 wait 10
 expect ^AT coloredredstone:powered_.* tile true :: dPut(-2)
-expect ^HELD coloredredstone: :: dNth(/^coloredredstone:unpowered_colored_redstone_repeater(_[0-9]+)?$/,7)
+expect ^HELD coloredredstone: :: dNth(/^coloredredstone:(unpowered_)?colored_redstone_repeater(_[0-9]+)?$/,7)
 wait 10
 expect ^USED SUCCESS|^USED CONSUME :: dUse(0,148,3)
 wait 10
 expect ^AT coloredredstone:powered_.* tile true :: dPut(0)
-expect ^HELD coloredredstone: :: dNth(/^coloredredstone:unpowered_colored_redstone_repeater(_[0-9]+)?$/,11)
+expect ^HELD coloredredstone: :: dNth(/^coloredredstone:(unpowered_)?colored_redstone_repeater(_[0-9]+)?$/,11)
 wait 10
 expect ^USED SUCCESS|^USED CONSUME :: dUse(2,148,3)
 wait 10

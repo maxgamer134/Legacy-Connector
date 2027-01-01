@@ -1,0 +1,6 @@
+{"suite": "iceandfire1192-dragon",
+ "jars": [
+  {"line": ["1.19.2", "iceandfire-1.19.2-2.1.13-beta-2"], "file": "iceandfire-1.19.2-2.1.13-beta-2.jar", "project": "LVnvHVBp", "version": "mClFdBsp", "size": 21620315, "sha1": "1c963f80c64dee192fe3ef1b2494ca113c80d7e1", "sha512": "3870817b65ccf99b976c8bf1c03170e9340d06ec8d60049a5c7f16d6696acc1e15909d831e809bae5f60b9c171623bbb76e2e1bfa695c47ddd19dfe3f6527899", "url": "https://cdn.modrinth.com/data/LVnvHVBp/versions/mClFdBsp/iceandfire-1.19.2-2.1.13-beta-2.jar"},
+  {"line": [".", "citadel-2.7.1-1.21.1"], "file": "citadel-2.7.1-1.21.1.jar", "project": "jJfV67b1", "version": "ZkgKf4xj", "size": 3033076, "sha1": "9d7873f74b418f4f83adf2ae41af75d2e8217cd6", "sha512": "e0d1988b9274a43fae5b5c77d022213143d2cb22a8e22caa8e38d13da35d5914cae3c97eefcc1f029afd9481f8db3362bb19ea8bd9ef18b809df15dc37570227", "url": "https://cdn.modrinth.com/data/jJfV67b1/versions/ZkgKf4xj/citadel-2.7.1-1.21.1.jar"}
+ ],
+ "missing": []}

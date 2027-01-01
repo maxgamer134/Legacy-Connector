@@ -1,0 +1,81 @@
+# A 1.14.4 mod whose block entity renderers share a base class of the mod's own (Vampirism): the pedestal shows its item, the village totem its beam.
+# Run: tools/dev/verify-client.sh vampirism1144-renderer-base with SEARCH_EXTRA=<test jars>
+# Pictures: -pedestals: a diamond block, a sword and a golden apple float over three pedestals; -pedestals-again: the same after the resources were read
+#   again; -totem: the light beam over the totem of a village, the four beds and the
+#   four villagers beside it, vampires by then, in their places.
+failures: all
+mods: 1.14.4 Vampirism-1.14.4
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /time set 6000
+cmd /weather clear
+cmd /gamemode creative @s
+cmd /fill -2 199 -4 8 199 6 minecraft:smooth_stone
+cmd /tp @s 3.5 200 3.5 180 35
+wait 40
+cmd /setblock 1 200 1 vampirism:blood_pedestal
+cmd /setblock 3 200 1 vampirism:blood_pedestal
+cmd /setblock 5 200 1 vampirism:blood_pedestal
+slot 0
+cmd /item replace entity @s weapon.mainhand with minecraft:diamond_block
+wait 10
+useat 1 200 1
+wait 10
+cmd /item replace entity @s weapon.mainhand with minecraft:diamond_sword
+wait 10
+useat 3 200 1
+wait 10
+cmd /item replace entity @s weapon.mainhand with minecraft:golden_apple
+wait 10
+useat 5 200 1
+wait 10
+cmd /clear @s
+js pos=Java.type("net.minecraft.core.BlockPos"); held=function(x){var b=mc.level.getBlockEntity(new pos(x,200,1));if(b==null)return "none";var t=b.saveWithoutMetadata(mc.level.registryAccess());return String(t).replace(/.*id:"minecraft:([a-z_]+)".*/,"$1");}; 'ready'
+expect within 10 ^diamond_block diamond_sword golden_apple$ :: held(1)+" "+held(3)+" "+held(5)
+cmd /tp @s 3.5 200.2 3.9 180 22
+wait 40
+js mc.options.hideGui=true; 'hud'
+wait 10
+shot pedestals
+js mc.reloadResourcePacks(); 'reloading'
+wait 200
+expect within 60 ^null$ :: String(mc.getOverlay())
+wait 40
+shot pedestals-again
+# a village as the mod counts one: four beds, two places to work, four villagers, and the totem among them. shouldRenderBeam climbs to 1 only while the
+# totem's renderer asks for it every frame. The totem turns the villagers into vampires, which the mod removes on Peaceful
+cmd /difficulty normal
+cmd /gamemode spectator @s
+cmd /tp @s 3.5 206 2.5 180 5
+wait 40
+cmd /fill -8 199 -24 14 199 -10 minecraft:smooth_stone
+cmd /setblock -6 200 -17 minecraft:red_bed[part=foot,facing=north]
+cmd /setblock -6 200 -18 minecraft:red_bed[part=head,facing=north]
+cmd /setblock -4 200 -17 minecraft:red_bed[part=foot,facing=north]
+cmd /setblock -4 200 -18 minecraft:red_bed[part=head,facing=north]
+cmd /setblock -2 200 -17 minecraft:red_bed[part=foot,facing=north]
+cmd /setblock -2 200 -18 minecraft:red_bed[part=head,facing=north]
+cmd /setblock 0 200 -17 minecraft:red_bed[part=foot,facing=north]
+cmd /setblock 0 200 -18 minecraft:red_bed[part=head,facing=north]
+cmd /setblock 6 200 -18 minecraft:composter
+cmd /setblock 8 200 -18 minecraft:composter
+cmd /summon minecraft:villager 6.5 200 -14.5 {NoAI:1b,Invulnerable:1b,PersistenceRequired:1b,Silent:1b}
+cmd /summon minecraft:villager 8.5 200 -14.5 {NoAI:1b,Invulnerable:1b,PersistenceRequired:1b,Silent:1b}
+cmd /summon minecraft:villager 10.5 200 -14.5 {NoAI:1b,Invulnerable:1b,PersistenceRequired:1b,Silent:1b}
+cmd /summon minecraft:villager 12.5 200 -14.5 {NoAI:1b,Invulnerable:1b,PersistenceRequired:1b,Silent:1b}
+cmd /setblock 3 200 -16 vampirism:totem_base
+cmd /setblock 3 201 -16 vampirism:totem_top_vampirism_vampire
+wait 200
+js beam=function(){var w='none';var b=mc.level.getBlockEntity(new pos(3,201,-16));w=b.getClass().getMethod("shouldRenderBeam").invoke(b);return "beam "+Number(w).toFixed(2);}; 'ready'
+expect within 30 ^beam 1.00$ :: beam()
+js var o=[];mc.level.entitiesForRendering().forEach(function(e){if(e!==mc.player)o.push(e.getType().toShortString()+' '+e.getX().toFixed(1)+' '+e.getY().toFixed(1)+' '+e.getZ().toFixed(1));}); 'mobs '+o.sort().join(', ')
+expect ^vampires 4$ :: (function(){var n=0;mc.level.entitiesForRendering().forEach(function(e){if(/villager_converted/.test(e.getType().toString()))n++;});return 'vampires '+n;})()
+cmd /tp @s 3.5 204 -5.5 180 18
+wait 40
+shot totem
+cmd /difficulty peaceful
+js mc.options.hideGui=false; 'hud'
+logabsent left out from now on
+logabsent AbstractMethodError

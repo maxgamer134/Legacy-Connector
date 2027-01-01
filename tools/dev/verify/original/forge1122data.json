@@ -1,0 +1,93 @@
+{
+ "mc": "1.12.2",
+ "forge": "1.12.2-14.23.5.2860",
+ "level-type": "FLAT",
+ "seed": 1234,
+ "spawn": [
+  8,
+  4,
+  8
+ ],
+ "commands": [
+  "gamerule doDaylightCycle false",
+  "gamerule doMobSpawning false",
+  "time set 18000",
+  "setblock <x+1> 150 <z+1> enderstorage:ender_storage 0 replace {Frequency:{left:1,middle:2,right:3}}",
+  "setblock <x+1> 151 <z+1> minecraft:hopper 0 replace {Items:[{Slot:0b,id:\"minecraft:diamond\",Count:3b,Damage:0s},{Slot:1b,id:\"minecraft:diamond_sword\",Count:1b,Damage:7s,tag:{ench:[{id:16s,lvl:3s}],RepairCost:2,display:{Name:\"Old friend\",Lore:[\"one\",\"two\"]}}},{Slot:2b,id:\"immersiveengineering:metal\",Count:9b,Damage:1s,tag:{lcList:[1,2,3],lcByte:3b,lcLong:123456789012L,lcDouble:1.5d,lcInts:[I;1,2,3],display:{Name:\"Kept\"}}},{Slot:3b,id:\"xreliquary:void_tear\",Count:1b,Damage:0s,ForgeCaps:{Parent:{Size:3,Items:[{Slot:0,id:\"minecraft:wheat_seeds\",Count:7b,Damage:0s}]}}}]}",
+  "ie mineral set Gold",
+  "ie mineral setDepletion 77",
+  "setblock <x+1> 149 <z+7> minecraft:stone",
+  "setblock <x+1> 149 <z+8> minecraft:stone",
+  "setblock <x+1> 149 <z+9> minecraft:stone",
+  "setblock <x+2> 149 <z+7> minecraft:stone",
+  "setblock <x+2> 149 <z+8> minecraft:stone",
+  "setblock <x+2> 149 <z+9> minecraft:stone",
+  "setblock <x+3> 149 <z+7> minecraft:stone",
+  "setblock <x+3> 149 <z+8> minecraft:stone",
+  "setblock <x+3> 149 <z+9> minecraft:stone",
+  "setblock <x+4> 149 <z+7> minecraft:stone",
+  "setblock <x+4> 149 <z+8> minecraft:stone",
+  "setblock <x+4> 149 <z+9> minecraft:stone",
+  "setblock <x+5> 149 <z+7> minecraft:stone",
+  "setblock <x+5> 149 <z+8> minecraft:stone",
+  "setblock <x+5> 149 <z+9> minecraft:stone",
+  "setblock <x+6> 149 <z+7> minecraft:stone",
+  "setblock <x+6> 149 <z+8> minecraft:stone",
+  "setblock <x+6> 149 <z+9> minecraft:stone",
+  "setblock <x+7> 149 <z+7> minecraft:stone",
+  "setblock <x+7> 149 <z+8> minecraft:stone",
+  "setblock <x+7> 149 <z+9> minecraft:stone",
+  "setblock <x+8> 149 <z+7> minecraft:stone",
+  "setblock <x+8> 149 <z+8> minecraft:stone",
+  "setblock <x+8> 149 <z+9> minecraft:stone",
+  "setblock <x+9> 149 <z+7> minecraft:stone",
+  "setblock <x+9> 149 <z+8> minecraft:stone",
+  "setblock <x+9> 149 <z+9> minecraft:stone",
+  "setblock <x+10> 149 <z+7> minecraft:stone",
+  "setblock <x+10> 149 <z+8> minecraft:stone",
+  "setblock <x+10> 149 <z+9> minecraft:stone",
+  "setblock <x+11> 149 <z+7> minecraft:stone",
+  "setblock <x+11> 149 <z+8> minecraft:stone",
+  "setblock <x+11> 149 <z+9> minecraft:stone",
+  "setblock <x+12> 149 <z+7> minecraft:stone",
+  "setblock <x+12> 149 <z+8> minecraft:stone",
+  "setblock <x+12> 149 <z+9> minecraft:stone",
+  "setblock <x+13> 149 <z+7> minecraft:stone",
+  "setblock <x+13> 149 <z+8> minecraft:stone",
+  "setblock <x+13> 149 <z+9> minecraft:stone",
+  "setblock <x+14> 149 <z+7> minecraft:stone",
+  "setblock <x+14> 149 <z+8> minecraft:stone",
+  "setblock <x+14> 149 <z+9> minecraft:stone",
+  "summon minecraft:chest_minecart <x+2> 150 <z+8> {Items:[{Slot:0b,id:\"minecraft:diamond\",Count:3b,Damage:0s},{Slot:1b,id:\"minecraft:diamond_sword\",Count:1b,Damage:7s,tag:{ench:[{id:16s,lvl:3s}],RepairCost:2,display:{Name:\"Old friend\",Lore:[\"one\",\"two\"]}}},{Slot:2b,id:\"immersiveengineering:metal\",Count:9b,Damage:1s,tag:{lcList:[1,2,3],lcByte:3b,lcLong:123456789012L,lcDouble:1.5d,lcInts:[I;1,2,3],display:{Name:\"Kept\"}}},{Slot:3b,id:\"xreliquary:void_tear\",Count:1b,Damage:0s,ForgeCaps:{Parent:{Size:3,Items:[{Slot:0,id:\"minecraft:wheat_seeds\",Count:7b,Damage:0s}]}}}],ForgeData:{lcMark:\"abc\",lcNumber:5,lcList:[1,2,3]}}",
+  "summon minecraft:hopper_minecart <x+4> 150 <z+8> {Enabled:0b,Items:[{Slot:0b,id:\"minecraft:diamond\",Count:3b,Damage:0s},{Slot:1b,id:\"minecraft:diamond_sword\",Count:1b,Damage:7s,tag:{ench:[{id:16s,lvl:3s}],RepairCost:2,display:{Name:\"Old friend\",Lore:[\"one\",\"two\"]}}},{Slot:2b,id:\"immersiveengineering:metal\",Count:9b,Damage:1s,tag:{lcList:[1,2,3],lcByte:3b,lcLong:123456789012L,lcDouble:1.5d,lcInts:[I;1,2,3],display:{Name:\"Kept\"}}},{Slot:3b,id:\"xreliquary:void_tear\",Count:1b,Damage:0s,ForgeCaps:{Parent:{Size:3,Items:[{Slot:0,id:\"minecraft:wheat_seeds\",Count:7b,Damage:0s}]}}}]}",
+  "summon minecraft:donkey <x+6> 150 <z+8> {Tame:1b,ChestedHorse:1b,NoAI:1b,Items:[{Slot:2b,id:\"minecraft:diamond\",Count:3b,Damage:0s},{Slot:3b,id:\"minecraft:diamond_sword\",Count:1b,Damage:7s,tag:{ench:[{id:16s,lvl:3s}],RepairCost:2,display:{Name:\"Old friend\",Lore:[\"one\",\"two\"]}}},{Slot:4b,id:\"immersiveengineering:metal\",Count:9b,Damage:1s,tag:{lcList:[1,2,3],lcByte:3b,lcLong:123456789012L,lcDouble:1.5d,lcInts:[I;1,2,3],display:{Name:\"Kept\"}}},{Slot:5b,id:\"xreliquary:void_tear\",Count:1b,Damage:0s,ForgeCaps:{Parent:{Size:3,Items:[{Slot:0,id:\"minecraft:wheat_seeds\",Count:7b,Damage:0s}]}}}],ForgeData:{lcMark:\"abc\",lcNumber:5,lcList:[1,2,3]}}",
+  "summon minecraft:armor_stand <x+8> 150 <z+8> {NoGravity:1b,HandItems:[{id:\"minecraft:diamond_sword\",Count:1b,Damage:7s,tag:{ench:[{id:16s,lvl:3s}],RepairCost:2,display:{Name:\"Old friend\",Lore:[\"one\",\"two\"]}}},{id:\"immersiveengineering:metal\",Count:2b,Damage:1s,tag:{lcList:[1,2,3],lcByte:3b,lcLong:123456789012L,lcDouble:1.5d,lcInts:[I;1,2,3],display:{Name:\"Kept\"}}}],ForgeData:{lcMark:\"abc\",lcNumber:5,lcList:[1,2,3]}}",
+  "summon minecraft:item <x+10> 150 <z+8> {Item:{id:\"immersiveengineering:metal\",Count:4b,Damage:1s,tag:{lcList:[1,2,3],lcByte:3b,lcLong:123456789012L,lcDouble:1.5d,lcInts:[I;1,2,3],display:{Name:\"Kept\"}}},Age:-32768s,PickupDelay:32767s}",
+  "summon minecraft:zombie <x+12> 150 <z+8> {NoAI:1b,PersistenceRequired:1b,HandItems:[{id:\"minecraft:diamond_sword\",Count:1b,Damage:7s,tag:{ench:[{id:16s,lvl:3s}],RepairCost:2,display:{Name:\"Old friend\",Lore:[\"one\",\"two\"]}}},{id:\"immersiveengineering:metal\",Count:2b,Damage:1s,tag:{lcList:[1,2,3],lcByte:3b,lcLong:123456789012L,lcDouble:1.5d,lcInts:[I;1,2,3],display:{Name:\"Kept\"}}}],ForgeData:{lcMark:\"abc\",lcNumber:5,lcList:[1,2,3]}}",
+  "wait 30"
+ ],
+ "nbt": [
+  [
+   1,
+   150,
+   1
+  ],
+  [
+   2,
+   150,
+   8
+  ]
+ ],
+ "tiles": [
+  [
+   1,
+   150,
+   1
+  ],
+  [
+   1,
+   151,
+   1
+  ]
+ ]
+}

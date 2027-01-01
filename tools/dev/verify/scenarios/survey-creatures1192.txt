@@ -1,0 +1,41 @@
+# The Midnight Lurker, End of Herobrine, The One Who Watches, The Man From The Fog, Duckling, Dragon Mounts, Enlightend and More Mob Variants for 1.19.2, surveyed.
+# Every living entity type and every block with a renderer is put in front of the camera; the ones that change nothing, throw, log errors or draw the missing
+# texture are listed (docs/wiki/Development.md, "Drawing survey"). A menu of the mods is opened as well.
+failures: all
+mods: 1.19.2 the_midnight_lurker_3.3.5
+mods: 1.19.2 endofherobrine-1.19.2-1.0.8.2
+mods: 1.19.2 TheOneWhoWatches-V1.4.4-1.19.2
+mods: 1.19.2 The-Man-From-The-Fog-1.3-1.19.2
+mods: 1.19.2 duckling-2.0.8-forge
+mods: 1.19.2 dragonmounts-1.19.2-1.2.3-beta
+mods: 1.19.2 enlightend-5.0.12-1.19.2
+mods: 1.19.2 moremobvariants-forge+1.19.2-1.3.0.1
+mods: 1.19.2 geckolib-forge-1.19-3.1.40
+mods: . geckolib-neoforge-1.21.1-4.9.6.jar
+world: minecraft:flat
+wait 100
+expect ^LOADED true true true true true true true true$ :: 'LOADED'+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('midnightlurker')+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('endofherobrine')+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('the_one_who_watches')+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('man')+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('duckling')+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('dragonmounts')+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('enlightened_end')+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('moremobvariants')
+cmd /gamemode creative @s
+cmd /fill -12 148 -12 12 148 12 minecraft:smooth_stone
+cmd /fill -12 149 -12 12 158 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 15
+cmd /clear @s
+wait 20
+cmd /setblock 0 149 3 enlightened_end:nuclear_furnace
+wait 10
+expect ^BLOCK enlightened_end:nuclear_furnace$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var a='0 149 3'.split(' ');return 'BLOCK '+BR.BLOCK.getKey(p.serverLevel().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(a[0]|0,a[1]|0,a[2]|0)).getBlock());}catch(e){return 'ERR '+e;}}})).get()
+expect ^used (SUCCESS|CONSUME) :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var a='0 149 3'.split(' '),pos=new (Java.type('net.minecraft.core.BlockPos'))(a[0]|0,a[1]|0,a[2]|0);var hit=new (Java.type('net.minecraft.world.phys.BlockHitResult'))(Java.type('net.minecraft.world.phys.Vec3').atCenterOf(pos),Java.type('net.minecraft.core.Direction').NORTH,pos,false);return 'used '+mc.gameMode.useItemOn(mc.player,Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,hit);}catch(e){return 'ERR '+e;}}})).get()
+expect ^NuclearFurnaceScreenScreen$ :: mc.screen==null?'none':mc.screen.getClass().getSimpleName()
+wait 20
+wait 10
+shot nuclear
+expect ^closed$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{mc.player.closeContainer();mc.setScreen(null);return 'closed';}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+# the xenon gas sinks and becomes a gas block over a solid block (the mod's XenonBubbleEntityTickProcedure), so it is gone before its picture
+# these four of The One Who Watches vanish near or in the view of a player (their tick procedures, OnPlayerTickProcedure for looked_at)
+# so do the Midnight Lurkers, their sound markers and the false man (discard in their tick and spawn procedures); the footsteps and static markers wear a texture of
+# one visible pixel, and the builder's renderer answers false to shouldRender
+survey entities known=GONE@enlightened_end:disturbed_xenon_gas,GONE@the_one_who_watches:toww_hallucination,GONE@the_one_who_watches:toww_hanging,GONE@the_one_who_watches:toww_looked_at,GONE@the_one_who_watches:toww_stalking,GONE@midnightlurker:invisible_animal_killer,GONE@midnightlurker:invisible_cave_sounds,GONE@midnightlurker:invisible_lurker_footsteps,GONE@midnightlurker:invisible_shadow,GONE@midnightlurker:midnight_lurker_faker_watcher,GONE@midnightlurker:midnight_lurker_invisible,GONE@midnightlurker:midnight_lurker_seen_angressive,GONE@midnightlurker:midnight_lurker_stalking,GONE@midnightlurker:midnight_lurker_watcher,GONE@midnightlurker:midnight_lurkertpose,GONE@midnightlurker:spookyambienceentity,GONE@midnightlurker:void_gateway,GONE@man:fakemanback,INVISIBLE@midnightlurker:invisible_footsteps,INVISIBLE@midnightlurker:invisible_static,INVISIBLE@endofherobrine:builder
+shot survey-creatures1192-end
+survey blocks
+logabsent (Reported exception thrown|Rendering entity in world|Rendering Block Entity)

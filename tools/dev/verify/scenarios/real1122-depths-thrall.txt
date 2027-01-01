@@ -1,0 +1,140 @@
+# The Depths of Madness (1.12.2, with GeckoLib 3), #741: the thrall is a swimmer with a move helper and a travel of its own. In a deep pool it must dive to a player at the
+# bottom and come up again to one ten blocks higher.
+# judge: thrall-dive: under water, the thrall (a pale, human-like figure) close to the player at the bottom; thrall-rise: it close to the player again, away from the bottom.
+failures: all
+mods: 1.12.2 The Depths of Madness - 0.1
+mods: 1.12.2 geckolib-forge-1.12.2-3.0.31
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+expect ^function$ :: typeof R.client
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /gamerule naturalRegeneration true
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -9 148 -9 9 172 9 minecraft:glass
+cmd /fill -8 149 -8 8 172 8 minecraft:water
+cmd /tp @s 0.5 149 -5.5 0 -30
+cmd /clear @s
+wait 20
+cmd /difficulty normal
+cmd /effect give @s minecraft:water_breathing infinite 0 true
+cmd /effect give @s minecraft:night_vision infinite 0 true
+cmd /effect give @s minecraft:resistance infinite 4 true
+cmd /gamemode survival @s
+js function FOE(p){var it=p.serverLevel().getAllEntities().iterator();while(it.hasNext()){var e=it.next();if(e.getTags().contains('thrall'))return e;}return null;} 'find'
+js var TRACE=[]; function SAMPLE(){return R.onServer(function(p){var e=FOE(p);if(!e)return 'no thrall';var n=e.getNavigation(),q=n.getPath(),l=e.mcc$legacy(),s='t'+e.tickCount+' y'+e.getY().toFixed(2)+' dy'+e.getDeltaMovement().y.toFixed(3)+' away'+e.distanceTo(p).toFixed(1)+' target '+(e.getTarget()!=null)+' summon '+l.isSummon()+' water '+e.isInWater()+' path '+(n.isDone()?'none':q.getNextNodeIndex()+'/'+q.getNodeCount()+' node y'+q.getNextNode().y)+' speed'+e.getSpeed().toFixed(2);TRACE.push(s);return s;});} 'trace'
+js function LOOK(){return R.client(function(){var it=mc.level.entitiesForRendering().iterator();while(it.hasNext()){var e=it.next();if(String(e.getType()).indexOf('thrall')>=0){mc.player.lookAt(Java.type('net.minecraft.commands.arguments.EntityAnchorArgument$Anchor').EYES,e.getEyePosition());return 'looking at y'+e.getY().toFixed(1);}}return 'none seen';});} function AIR(){return R.onServer(function(p){return 'AIR '+p.getAirSupply()+' of '+p.getMaxAirSupply()+' effects '+p.getActiveEffects();});} 'look'
+cmd /summon db:thrall 0.5 166 3.5 {PersistenceRequired:1b,Tags:["thrall"]}
+wait 45
+wait 5
+js SAMPLE()
+wait 5
+js SAMPLE()
+wait 5
+js SAMPLE()
+wait 5
+js SAMPLE()
+wait 5
+js SAMPLE()
+wait 5
+js SAMPLE()
+wait 5
+js SAMPLE()
+wait 5
+js SAMPLE()
+wait 5
+js SAMPLE()
+wait 5
+js SAMPLE()
+wait 5
+js SAMPLE()
+wait 5
+js SAMPLE()
+wait 5
+js SAMPLE()
+wait 5
+js SAMPLE()
+wait 5
+js SAMPLE()
+wait 5
+js SAMPLE()
+wait 5
+js SAMPLE()
+wait 5
+js SAMPLE()
+wait 5
+js SAMPLE()
+wait 5
+js SAMPLE()
+wait 5
+js SAMPLE()
+wait 5
+js SAMPLE()
+wait 5
+js SAMPLE()
+wait 5
+js SAMPLE()
+js AIR()
+js LOOK()
+wait 3
+shot thrall-dive
+expect ^DIVE y1(49|50|51)\. :: R.onServer(function(p){return 'DIVE y'+FOE(p).getY().toFixed(2)+' || '+TRACE.join(' | ');})
+js TRACE=[]; 'again'
+# within the range it finds players in, and not hidden by the block the player stands on
+cmd /setblock 0 159 5 minecraft:glass
+cmd /tp @s 0.5 160 5.5 180 30
+wait 5
+js SAMPLE()
+wait 5
+js SAMPLE()
+wait 5
+js SAMPLE()
+wait 5
+js SAMPLE()
+wait 5
+js SAMPLE()
+wait 5
+js SAMPLE()
+wait 5
+js SAMPLE()
+wait 5
+js SAMPLE()
+wait 5
+js SAMPLE()
+wait 5
+js SAMPLE()
+wait 5
+js SAMPLE()
+wait 5
+js SAMPLE()
+wait 5
+js SAMPLE()
+wait 5
+js SAMPLE()
+wait 5
+js SAMPLE()
+wait 5
+js SAMPLE()
+wait 5
+js SAMPLE()
+wait 5
+js SAMPLE()
+wait 5
+js SAMPLE()
+wait 5
+js SAMPLE()
+wait 5
+js SAMPLE()
+wait 5
+js SAMPLE()
+wait 5
+js SAMPLE()
+wait 5
+js SAMPLE()
+expect ^AIR (2[5-9]\d|300) :: AIR()
+js LOOK()
+wait 3
+shot thrall-rise
+# its blows push the player about, so not a fixed height: near the player and well above the bottom
+expect ^RISE true :: R.onServer(function(p){var e=FOE(p);return 'RISE '+(e.getY()>155&&e.distanceTo(p)<6)+' y'+e.getY().toFixed(2)+' away '+e.distanceTo(p).toFixed(1)+' || '+TRACE.join(' | ');})
+logabsent (?i)(exception|failed).{0,80}com\.unseen

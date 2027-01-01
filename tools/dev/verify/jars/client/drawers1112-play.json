@@ -1,0 +1,6 @@
+{"suite": "drawers1112-play",
+ "jars": [
+  {"line": ["1.11.2", "StorageDrawers-1.11.2"], "file": "StorageDrawers-1.11.2-4.2.10.jar", "project": "guitPqEi", "version": "qvYg0XZY", "size": 560529, "sha1": "f457b680e834b482bb0978bc0440bad584b8f713", "sha512": "cae86ea17b51eb75be8db8f9901c23ed11d0006059ff923fa8fdde7a99d51054d166947f01b0030219e24b28dd8c38809dfcc83ac3f387dfaca15299cc8954e1", "url": "https://cdn.modrinth.com/data/guitPqEi/versions/qvYg0XZY/StorageDrawers-1.11.2-4.2.10.jar"},
+  {"line": ["1.11.2", "Chameleon-1.11.2"], "file": "Chameleon-1.11.2-3.1.0.jar", "project": "rZrAKGe1", "version": "62iDtMiV", "size": 96196, "sha1": "514152ce2c20b285753f73e7aa46002c8d925ab3", "sha512": "1bf1b0ab16c9e1991e57fb23686f9aa775eb93e29035800ea8d1ac23cda5e6055f8f6c112f892b3d91fbc250ac163ad25f06ce1aa50b7e500f118af332005380", "url": "https://cdn.modrinth.com/data/rZrAKGe1/versions/62iDtMiV/Chameleon-1.11.2-3.1.0.jar"}
+ ],
+ "missing": []}

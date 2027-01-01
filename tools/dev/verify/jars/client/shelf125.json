@@ -1,0 +1,5 @@
+{"suite": "shelf125",
+ "jars": [
+  {"line": ["1.2.5", "lctestshelf-1.0"], "file": "lctestshelf-1.0.jar", "generator": "gen_shelf_mod.py", "sha512": "gen_shelf_mod.py"}
+ ],
+ "missing": []}

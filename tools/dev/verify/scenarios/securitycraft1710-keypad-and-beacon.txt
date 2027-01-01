@@ -1,0 +1,45 @@
+# SecurityCraft 1.8.13 (1.7.10) as it is played: a keypad gets its code in the set-up screen, a wrong code does nothing, the right one powers the lamp behind it.
+# Then a pyramid of its reinforced iron, whose block says it is part of a beacon (Block.isBeaconBase), under the game's beacon.
+# judge: sc-setup: the keypad's set-up screen with a text field and a button. sc-lamp: a keypad with a lit lamp above it. sc-beacon: a beacon with its beam on a 3x3 base.
+mods: 1.7.10 SecurityCraft
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /fill -6 149 -6 8 149 8 minecraft:stone
+cmd /fill -6 150 -6 8 156 8 minecraft:air
+cmd /tp @s 0.5 150 -1.5 0 37
+cmd /setblock 0 151 0 minecraft:redstone_lamp
+wait 20
+js (function(){var out='not run';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),L=server.overworld(),p=server.getPlayerList().getPlayers().get(0),IS=Java.type('net.minecraft.world.item.ItemStack'),W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World');function find(reg,re){var f=null;reg.keySet().forEach(function(k){if(f==null&&re.test((''+k).replace(/_/g,'')))f=k;});return f;}var k=find(R.ITEM,/securitycraft:keypad$/);if(k==null)out='no item';else{p.getInventory().selected=0;p.getInventory().setItem(0,new IS(R.ITEM.get(k),1));p.connection.send(new (Java.type('net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket'))(0));out='HAND '+k;}}catch(e){out='error '+e;}});return out;})()
+wait 10
+use
+expect ^PLACED TileEntityKeypad$ :: (function(){var out='not run';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),L=server.overworld(),p=server.getPlayerList().getPlayers().get(0),IS=Java.type('net.minecraft.world.item.ItemStack'),W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World');function find(reg,re){var f=null;reg.keySet().forEach(function(k){if(f==null&&re.test((''+k).replace(/_/g,'')))f=k;});return f;}var T=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge');function te(x,y,z){return T.viewOf(L.getBlockEntity(new BP(x,y,z)));}var t=te(0,150,0);out='PLACED '+(t==null?'none':t.getClass().getSimpleName());}catch(e){out='error '+e;}});return out;})()
+cmd /clear @s
+wait 20
+use
+expect ^SCREEN GuiSetPassword$ :: (function(){var s=mc.screen;if(s==null)return 'SCREEN none';try{var l=s.legacy?s.legacy():s;return 'SCREEN '+l.getClass().getSimpleName();}catch(e){return 'SCREEN '+s.getClass().getSimpleName();}})()
+js (function(){try{var s=mc.screen;if(s==null)return 'none';var x=Math.floor(s.width/2)+(0),y=Math.floor(s.height/2)+(-41);s.mouseClicked(x,y,0);s.mouseReleased(x,y,0);return 'clicked';}catch(e){return 'error '+e;}})()
+shot sc-setup
+type 1234
+wait 5
+js (function(){try{var s=mc.screen;if(s==null)return 'none';var x=Math.floor(s.width/2)+(0),y=Math.floor(s.height/2)+(50);s.mouseClicked(x,y,0);s.mouseReleased(x,y,0);return 'clicked';}catch(e){return 'error '+e;}})()
+wait 10
+expect ^CODE 1234$ :: (function(){var out='not run';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),L=server.overworld(),p=server.getPlayerList().getPlayers().get(0),IS=Java.type('net.minecraft.world.item.ItemStack'),W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World');function find(reg,re){var f=null;reg.keySet().forEach(function(k){if(f==null&&re.test((''+k).replace(/_/g,'')))f=k;});return f;}var T=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge');function te(x,y,z){return T.viewOf(L.getBlockEntity(new BP(x,y,z)));}out='CODE '+te(0,150,0).getPassword();}catch(e){out='error '+e;}});return out;})()
+key 256
+wait 10
+use
+expect ^SCREEN GuiCheckPassword$ :: (function(){var s=mc.screen;if(s==null)return 'SCREEN none';try{var l=s.legacy?s.legacy():s;return 'SCREEN '+l.getClass().getSimpleName();}catch(e){return 'SCREEN '+s.getClass().getSimpleName();}})()
+type 9999
+wait 20
+expect ^LAMP false$ :: (function(){var out='not run';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),L=server.overworld(),p=server.getPlayerList().getPlayers().get(0),IS=Java.type('net.minecraft.world.item.ItemStack'),W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World');function find(reg,re){var f=null;reg.keySet().forEach(function(k){if(f==null&&re.test((''+k).replace(/_/g,'')))f=k;});return f;}out='LAMP '+L.getBlockState(new BP(0,151,0)).getValue(Java.type('net.minecraft.world.level.block.RedstoneLampBlock').LIT);}catch(e){out='error '+e;}});return out;})()
+key 256
+wait 10
+use
+expect ^SCREEN GuiCheckPassword$ :: (function(){var s=mc.screen;if(s==null)return 'SCREEN none';try{var l=s.legacy?s.legacy():s;return 'SCREEN '+l.getClass().getSimpleName();}catch(e){return 'SCREEN '+s.getClass().getSimpleName();}})()
+type 1234
+expect within 3 ^LAMP true$ :: (function(){var out='not run';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),L=server.overworld(),p=server.getPlayerList().getPlayers().get(0),IS=Java.type('net.minecraft.world.item.ItemStack'),W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World');function find(reg,re){var f=null;reg.keySet().forEach(function(k){if(f==null&&re.test((''+k).replace(/_/g,'')))f=k;});return f;}out='LAMP '+L.getBlockState(new BP(0,151,0)).getValue(Java.type('net.minecraft.world.level.block.RedstoneLampBlock').LIT);}catch(e){out='error '+e;}});return out;})()
+shot sc-lamp
+expect ^BASE 9$ :: (function(){var out='not run';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),L=server.overworld(),p=server.getPlayerList().getPlayers().get(0),IS=Java.type('net.minecraft.world.item.ItemStack'),W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World');function find(reg,re){var f=null;reg.keySet().forEach(function(k){if(f==null&&re.test((''+k).replace(/_/g,'')))f=k;});return f;}var b=R.BLOCK.get(find(R.BLOCK,/reinforcedmetals$/)),n=0;for(var x=3;x<=5;x++)for(var z=3;z<=5;z++){L.setBlockAndUpdate(new BP(x,150,z),b.defaultBlockState());n++;}L.setBlockAndUpdate(new BP(4,151,4),Java.type('net.minecraft.world.level.block.Blocks').BEACON.defaultBlockState());out='BASE '+n;}catch(e){out='error '+e;}});return out;})()
+expect within 15 ^LEVELS 1$ :: (function(){var out='not run';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),L=server.overworld(),p=server.getPlayerList().getPlayers().get(0),IS=Java.type('net.minecraft.world.item.ItemStack'),W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World');function find(reg,re){var f=null;reg.keySet().forEach(function(k){if(f==null&&re.test((''+k).replace(/_/g,'')))f=k;});return f;}var t=L.getBlockEntity(new BP(4,151,4)),f=t.getClass().getDeclaredField('levels');f.setAccessible(true);out='LEVELS '+f.get(t);}catch(e){out='error '+e;}});return out;})()
+cmd /tp @s 1.5 151 -1.5 -25 10
+wait 40
+shot sc-beacon
