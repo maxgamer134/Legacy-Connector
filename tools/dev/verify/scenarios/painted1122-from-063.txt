@@ -1,0 +1,41 @@
+# Ender IO's painted blocks keep the variant of their paint when an earlier build saved it under the block's metadata.
+# judge: three blocks from left to right: a hay bale lying to the side, black glazed terracotta, a hay bale lying towards the viewer; the same in both pictures.
+mods: 1.12.2 EnderIO-1.12.2-5.0.46
+mods: 1.12.2 EnderCore-1.12.2-0.5.76
+world: minecraft:flat
+failures: all
+cmd /difficulty peaceful
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set noon
+cmd /fill -3 149 -6 12 149 6 minecraft:smooth_stone
+cmd /fill -3 150 -6 12 155 6 minecraft:air
+cmd /gamemode creative @s
+cmd /clear @s
+slot 0
+wait 20
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/painted-saved.js").normalize().toAbsolutePath())); "loaded"
+cmd /fill 0 150 0 2 150 0 enderio:block_painted_stone
+wait 20
+expect ^painted minecraft:hay_block\[axis=x\]$ :: psPaint(0,"minecraft:hay_block",4)
+expect ^painted minecraft:black_glazed_terracotta\[facing=west\]$ :: psPaint(1,"minecraft:black_glazed_terracotta",1)
+expect ^painted minecraft:hay_block\[axis=z\]$ :: psPaint(2,"minecraft:hay_block",8)
+expect ^rewritten 1  :: psEarlier(0,4)
+expect ^rewritten 1  :: psEarlier(1,1)
+expect ^rewritten 1  :: psEarlier(2,8)
+restart
+wait 100
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/painted-saved.js").normalize().toAbsolutePath())); "loaded"
+expect ^paint minecraft:hay_block\[axis=x\] minecraft:black_glazed_terracotta\[facing=west\] minecraft:hay_block\[axis=z\]$ :: psPaints()
+expect ^client minecraft:hay_block\[axis=x\] minecraft:black_glazed_terracotta\[facing=west\] minecraft:hay_block\[axis=z\]$ :: psClient()
+cmd /tp @s 1.5 151 -2.5 0 25
+wait 40
+shot painted1122-from-063
+restart
+wait 100
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/painted-saved.js").normalize().toAbsolutePath())); "loaded"
+expect ^paint minecraft:hay_block\[axis=x\] minecraft:black_glazed_terracotta\[facing=west\] minecraft:hay_block\[axis=z\]$ :: psPaints()
+expect ^client minecraft:hay_block\[axis=x\] minecraft:black_glazed_terracotta\[facing=west\] minecraft:hay_block\[axis=z\]$ :: psClient()
+cmd /tp @s 1.5 151 -2.5 0 25
+wait 40
+shot painted1122-from-063-again

@@ -1,0 +1,38 @@
+# A world the released 0.6.3 saved with covers of seven materials (covers1122-names-063), opened by this build, which has other names for most of them.
+# judge: the same seven covers on the floor in every picture, from left to right gold, glass, iron ore, obsidian, purpur pillar, oak planks, cobblestone.
+mods: 1.12.2 ForgeMultipart-1.12.2-2.6.2.83-universal
+mods: 1.12.2 CodeChickenLib-1.12.2-3.2.3.358-universal
+world: minecraft:flat
+failures: all
+wait 100
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/covers-saved.js").normalize().toAbsolutePath())); msOld=false; "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/covers-names.js").normalize().toAbsolutePath())); msOld=false; "loaded"
+expect ^shown minecraft:gold_block minecraft:glass minecraft:iron_ore minecraft:obsidian minecraft:purpur_pillar\[axis=y\] minecraft:planks\[variant=oak\] minecraft:cobblestone$ :: mnShown([0,1,2,3,4,5,6])
+expect ^client minecraft:gold_block minecraft:glass minecraft:iron_ore minecraft:obsidian minecraft:purpur_pillar\[axis=y\] minecraft:planks\[variant=oak\] minecraft:cobblestone$ :: mnClient([0,1,2,3,4,5,6])
+expect ^saved minecraft:gold_block minecraft:glass minecraft:iron_ore minecraft:obsidian minecraft:purpur_pillar\[axis=y\] minecraft:planks\[variant=oak\] minecraft:cobblestone$ :: mnSaved([0,1,2,3,4,5,6])
+cmd /clear @s
+cmd /tp @s 3.5 153 -2.5 0 50
+wait 40
+shot covers1122-from-063-names
+restart
+wait 100
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/covers-saved.js").normalize().toAbsolutePath())); msOld=false; "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/covers-names.js").normalize().toAbsolutePath())); msOld=false; "loaded"
+expect ^shown minecraft:gold_block minecraft:glass minecraft:iron_ore minecraft:obsidian minecraft:purpur_pillar\[axis=y\] minecraft:planks\[variant=oak\] minecraft:cobblestone$ :: mnShown([0,1,2,3,4,5,6])
+expect ^client minecraft:gold_block minecraft:glass minecraft:iron_ore minecraft:obsidian minecraft:purpur_pillar\[axis=y\] minecraft:planks\[variant=oak\] minecraft:cobblestone$ :: mnClient([0,1,2,3,4,5,6])
+expect ^saved minecraft:gold_block minecraft:glass minecraft:iron_ore minecraft:obsidian minecraft:purpur_pillar\[axis=y\] minecraft:planks\[variant=oak\] minecraft:cobblestone$ :: mnSaved([0,1,2,3,4,5,6])
+cmd /clear @s
+cmd /tp @s 3.5 153 -2.5 0 50
+wait 40
+shot covers1122-from-063-names-again
+restart
+wait 100
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/covers-saved.js").normalize().toAbsolutePath())); msOld=false; "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/covers-names.js").normalize().toAbsolutePath())); msOld=false; "loaded"
+expect ^shown minecraft:gold_block minecraft:glass minecraft:iron_ore minecraft:obsidian minecraft:purpur_pillar\[axis=y\] minecraft:planks\[variant=oak\] minecraft:cobblestone$ :: mnShown([0,1,2,3,4,5,6])
+expect ^client minecraft:gold_block minecraft:glass minecraft:iron_ore minecraft:obsidian minecraft:purpur_pillar\[axis=y\] minecraft:planks\[variant=oak\] minecraft:cobblestone$ :: mnClient([0,1,2,3,4,5,6])
+expect ^saved minecraft:gold_block minecraft:glass minecraft:iron_ore minecraft:obsidian minecraft:purpur_pillar\[axis=y\] minecraft:planks\[variant=oak\] minecraft:cobblestone$ :: mnSaved([0,1,2,3,4,5,6])
+cmd /clear @s
+cmd /tp @s 3.5 153 -2.5 0 50
+wait 40
+shot covers1122-from-063-names-third

@@ -1,0 +1,48 @@
+# 1.7.10: a cover of a mod that is not there looks like stone, as in 1.7.10, and keeps its name when it is saved.
+# judge: an oak plank cover and a stone one beside it, the same in both pictures.
+mods: 1.7.10 ForgeMultipart-1.7.10-1.2.0.345-universal.jar
+mods: 1.7.10 CodeChickenCore-1.7.10-1.0.7.48-universal.jar
+world: minecraft:flat
+failures: all
+cmd /difficulty peaceful
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set noon
+cmd /fill -3 149 -6 12 149 6 minecraft:smooth_stone
+cmd /fill -3 150 -6 12 155 6 minecraft:air
+cmd /gamemode creative @s
+cmd /clear @s
+slot 0
+wait 20
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/covers-saved.js").normalize().toAbsolutePath())); msOld=true; "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/covers-names.js").normalize().toAbsolutePath())); msOld=true; "loaded"
+cmd /tp @s 0.5 151 0.5 0 90
+wait 10
+expect ^given true$ :: msCover(1,"tile.wood")
+wait 5
+use
+wait 10
+expect ^1 parts mcr_face :: msServer(0)
+expect ^planted tile\.gonemod_marble_3$ :: mnPlant(0,1,"tile.gonemod_marble_3")
+restart
+wait 100
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/covers-saved.js").normalize().toAbsolutePath())); msOld=true; "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/covers-names.js").normalize().toAbsolutePath())); msOld=true; "loaded"
+expect ^shown tile\.stone$ :: mnShown([1])
+expect ^client tile\.stone$ :: mnClient([1])
+expect ^saved tile\.gonemod_marble_3$ :: mnSaved([1])
+cmd /clear @s
+cmd /tp @s 3.5 153 -2.5 0 50
+wait 40
+shot covers1710-unknown-name
+restart
+wait 100
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/covers-saved.js").normalize().toAbsolutePath())); msOld=true; "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/covers-names.js").normalize().toAbsolutePath())); msOld=true; "loaded"
+expect ^shown tile\.stone$ :: mnShown([1])
+expect ^client tile\.stone$ :: mnClient([1])
+expect ^saved tile\.gonemod_marble_3$ :: mnSaved([1])
+cmd /clear @s
+cmd /tp @s 3.5 153 -2.5 0 50
+wait 40
+shot covers1710-unknown-name-again

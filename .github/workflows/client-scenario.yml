@@ -21,6 +21,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: client-scenario-${{ github.ref }}
@@ -146,6 +147,14 @@ jobs:
           chmod +x gradlew
           python3 tools/dev/verify/ci_build.py writeScreenshotTestLaunch
 
+      - name: Fetch the worlds of another run
+        if: ${{ startsWith(matrix.first, 'covers') }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cut -f2 tools/dev/verify/handed-worlds.tsv | sort -u | while read -r id; do gh run download "$id" -R "$GITHUB_REPOSITORY" -p 'worlds-*' -D "build/came/$id"; done
+          find build/came -maxdepth 4 -type d | head -40
+
       - name: Run the scenarios
         env:
           SCENARIOS: ${{ matrix.scenarios }}
@@ -179,6 +188,15 @@ jobs:
             build/ci-client/heap-*.txt
           if-no-files-found: ignore
           retention-days: 30
+
+      - name: Upload the worlds
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: worlds-${{ matrix.first }}
+          path: build/ci-worlds
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Upload the screenshots
         if: always() && inputs.screenshots
