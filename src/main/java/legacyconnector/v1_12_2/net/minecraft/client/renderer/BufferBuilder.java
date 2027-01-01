@@ -32,6 +32,8 @@ public class BufferBuilder {
     public double zOffset;
     private VertexFormat vertexFormat;
     public boolean isDrawing;
+    /** Open for the quads of an item's model ({@link #mcc$open}), not begun by who draws. */
+    private boolean opened;
 
     public BufferBuilder(int bufferSizeIn) {
         byteBuffer = GLAllocation.createDirectByteBuffer(bufferSizeIn * 4);
@@ -156,8 +158,9 @@ public class BufferBuilder {
     }
 
     public void begin(int glMode, VertexFormat format) {
-        if (isDrawing) throw new IllegalStateException("Already building!");
+        if (isDrawing && !(opened && vertexCount == 0)) throw new IllegalStateException("Already building!");
         isDrawing = true;
+        opened = false;
         reset();
         drawMode = glMode;
         vertexFormat = format;
@@ -166,9 +169,20 @@ public class BufferBuilder {
         byteBuffer.limit(byteBuffer.capacity());
     }
 
+    /**
+     * As RenderItem.renderModel left the shared buffer when it asked an item's model for its quads: begun, in the item format. Forge's second way
+     * ({@code allowEmissiveItems}) asked with the buffer closed, so a model that begins a draw of its own without ending this one may do that too,
+     * as long as nothing was added.
+     */
+    public void mcc$open() {
+        begin(7, legacyconnector.v1_12_2.net.minecraft.client.renderer.vertex.DefaultVertexFormats.ITEM);
+        opened = true;
+    }
+
     /** Leaves a draw a failed legacy renderer began and never finished, so the next renderer does not hit "Already building!". */
     public void mcc$abort() {
         isDrawing = false;
+        opened = false;
         reset();
     }
 
@@ -442,6 +456,7 @@ public class BufferBuilder {
     public void finishDrawing() {
         if (!isDrawing) throw new IllegalStateException("Not building!");
         isDrawing = false;
+        opened = false;
         byteBuffer.position(0);
         // Counted in bytes: a mod's own format need not be a multiple of 4 (Botania's position/uv/lightmap/normal has 27 bytes), and a limit
         // in whole ints cut the last vertex off, so no quad was complete. GL read through pointers and never saw the limit.
