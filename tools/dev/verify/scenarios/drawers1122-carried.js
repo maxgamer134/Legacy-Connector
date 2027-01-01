@@ -27,8 +27,24 @@ var CP = (function () {
   }
   function tile(level, i) { return W.wrap(level).getTileEntity(new OP((i - 4) | 0, 150, 3)); }
   function put(level, slot, s) { return tile(level, slot).putItemsIntoSlot(0, OLD.fromModern(s.copy()), s.getCount()); }
-  function compare(what, level, given) {
-    var want = stacks(level), wrong = [], same = 0;
+  // what version 0.6.3 saved for the same ten drawers (run of this scene on its commit): it had put both compasses, and the plain chestplate to the trimmed one, together
+  var SAVED = [
+    '{id:"legacyconnector:legacy_tile_1_12_2",legacy:{Cap:32,Dir:2b,Drawers:[{Count:2,Item:{Count:1b,Damage:0s,id:"minecraft:goat_horn",tag:{"mcc$components":{"minecraft:instrument":"minecraft:sing_goat_horn"}}}}],Upgrades:[],id:"storagedrawers:basicdrawers.1",x:-4,y:150,z:3},x:-4,y:150,z:3}',
+    '{id:"legacyconnector:legacy_tile_1_12_2",legacy:{Cap:32,Dir:2b,Drawers:[{Count:1,Item:{Count:1b,Damage:0s,id:"minecraft:bee_nest",tag:{"mcc$components":{"minecraft:bees":[{entity_data:{id:"minecraft:bee"},min_ticks_in_hive:600,ticks_in_hive:40}]}}}}],Upgrades:[],id:"storagedrawers:basicdrawers.1",x:-3,y:150,z:3},x:-3,y:150,z:3}',
+    '{id:"legacyconnector:legacy_tile_1_12_2",legacy:{Cap:32,Dir:2b,Drawers:[{Count:3,Item:{Count:1b,Damage:0s,id:"minecraft:compass"}}],Upgrades:[],id:"storagedrawers:basicdrawers.1",x:-2,y:150,z:3},x:-2,y:150,z:3}',
+    '{id:"legacyconnector:legacy_tile_1_12_2",legacy:{Cap:32,Dir:2b,Drawers:[{Count:32,Item:{Count:1b,Damage:0s,id:"minecraft:paper"}}],Upgrades:[],id:"storagedrawers:basicdrawers.1",x:-1,y:150,z:3},x:-1,y:150,z:3}',
+    '{id:"legacyconnector:legacy_tile_1_12_2",legacy:{Cap:32,Dir:2b,Drawers:[{Count:1,Item:{Count:1b,Damage:0s,id:"minecraft:shulker_box",tag:{BlockEntityTag:{Items:[{Count:1b,Damage:0s,Slot:0b,id:"minecraft:goat_horn","mcc$item":"minecraft:goat_horn",tag:{"mcc$components":{"minecraft:instrument":"minecraft:admire_goat_horn"}}},{Count:5b,Damage:0s,Slot:1b,id:"minecraft:diamond"}]}}}}],Upgrades:[],id:"storagedrawers:basicdrawers.1",x:0,y:150,z:3},x:0,y:150,z:3}',
+    '{id:"legacyconnector:legacy_tile_1_12_2",legacy:{Cap:32,Dir:2b,Drawers:[{Count:2,Item:{Count:1b,Damage:37s,id:"minecraft:diamond_sword",tag:{display:{Name:"Old Friend"},ench:[{id:16s,lvl:3s}]}}}],Upgrades:[],id:"storagedrawers:basicdrawers.1",x:1,y:150,z:3},x:1,y:150,z:3}',
+    '{id:"legacyconnector:legacy_tile_1_12_2",legacy:{Cap:32,Dir:2b,Drawers:[{Count:128,Item:{Count:1b,Damage:0s,id:"minecraft:cobblestone"}}],Upgrades:[],id:"storagedrawers:basicdrawers.1",x:2,y:150,z:3},x:2,y:150,z:3}',
+    '{id:"legacyconnector:legacy_tile_1_12_2",legacy:{Cap:32,Dir:2b,Drawers:[{Count:1,Item:{Count:1b,Damage:0s,id:"minecraft:goat_horn",tag:{"mcc$components":{"minecraft:instrument":"minecraft:dream_goat_horn"}}}}],Upgrades:[],id:"storagedrawers:basicdrawers.1",x:3,y:150,z:3},x:3,y:150,z:3}',
+    '{id:"legacyconnector:legacy_tile_1_12_2",legacy:{Cap:32,Dir:2b,Drawers:[{Count:3,Item:{Count:1b,Damage:0s,id:"minecraft:diamond_chestplate"}}],Upgrades:[],id:"storagedrawers:basicdrawers.1",x:4,y:150,z:3},x:4,y:150,z:3}',
+    '{id:"legacyconnector:legacy_tile_1_12_2",legacy:{Cap:32,Dir:2b,Drawers:[{Count:2,Item:{Count:1b,Damage:0s,id:"minecraft:compass"}}],Upgrades:[],id:"storagedrawers:basicdrawers.1",x:5,y:150,z:3},x:5,y:150,z:3}'
+  ];
+  var OLD_COUNTS = [2, 1, 3, 32, 1, 2, 128, 1, 3, 2];
+  function oldStacks(level) { var l = stacks(level); l[2] = l[9] = new S(I.COMPASS); l[3] = new S(I.PAPER); l[8] = new S(I.DIAMOND_CHESTPLATE); return l; }
+  function oldTile(level, i) { return W.wrap(level).getTileEntity(new OP((i - 4) | 0, 150, 5)); }
+  function compare(what, level, given, wanted) {
+    var want = wanted || stacks(level), wrong = [], same = 0;
     for (var i = 0; i < N; i++) { var a = text(want[i], level), b = text(given(i), level); if (a === b) same++; else wrong.push(i + ': ' + b); }
     return what + ' ' + same + ' of ' + N + (wrong.length ? ' WRONG ' + wrong.join(' | ') : ' same');
   }
@@ -54,6 +70,28 @@ var CP = (function () {
     counts: function () { return on(function (level) { var o = []; for (var i = 0; i < N; i++) o.push(tile(level, i).getDrawer(0).getStoredItemCount()); return 'counts ' + o.join(' '); }); },
     held: function () { return on(function (level) { return compare('held', level, function (i) { var s = tile(level, i).getDrawer(0).getStoredItemPrototype(); return s == null ? null : OLD.toModern(s); }); }); },
     take: function () { taken = on(function (level) { return compare('taken', level, function (i) { var s = tile(level, i).takeItemsFromSlot(0, 1); return s == null ? null : OLD.toModern(s); }); }); return taken; },
-    taken: function () { return taken; }
+    taken: function () { return taken; },
+    // the drawers of a world of version 0.6.3, as a loaded chunk reads them
+    load063: function () {
+      return on(function (level) {
+        var key = null; BR.BLOCK.keySet().forEach(function (k) { if (key == null && /storagedrawers:basicdrawers$/.test(('' + k).replace(/_/g, ''))) key = k; });
+        for (var x = 0; x < N; x++) {
+          var at = new P(x - 4, 150, 5), state = BR.BLOCK.get(key).defaultBlockState(), tag = T('net.minecraft.nbt.TagParser').parseTag(SAVED[x].split('z:3').join('z:5'));
+          level.setBlockAndUpdate(at, state);
+          level.setBlockEntity(T('net.minecraft.world.level.block.entity.BlockEntity').loadStatic(at, state, tag, level.registryAccess()));
+        }
+        return 'loaded';
+      });
+    },
+    counts063: function () { return on(function (level) { var o = []; for (var i = 0; i < N; i++) o.push(oldTile(level, i).getDrawer(0).getStoredItemCount()); return 'counts ' + o.join(' ') + (o.join(' ') == OLD_COUNTS.join(' ') ? ' as saved' : ' WRONG'); }); },
+    held063: function () { return on(function (level) { return compare('held', level, function (i) { var s = oldTile(level, i).getDrawer(0).getStoredItemPrototype(); return s == null ? null : OLD.toModern(s); }, oldStacks(level)); }); },
+    // a horn with the same tune still goes to the old one, another does not; the same for the sword and a plain compass
+    joins063: function () {
+      return on(function (level) {
+        var l = stacks(level), p = function (i, s) { return oldTile(level, i).putItemsIntoSlot(0, OLD.fromModern(s.copy()), s.getCount()); };
+        return 'same ' + [p(0, l[0]), p(7, l[7]), p(5, l[5]), p(4, l[4]), p(2, new S(I.COMPASS))].join(' ') + ', others ' + [p(0, l[7]), p(7, l[0]), p(2, l[2]), p(8, l[8])].join(' ');
+      });
+    },
+    take063: function () { return on(function (level) { return compare('taken', level, function (i) { var s = oldTile(level, i).takeItemsFromSlot(0, 1); return s == null ? null : OLD.toModern(s); }, oldStacks(level)); }); }
   };
 })();
