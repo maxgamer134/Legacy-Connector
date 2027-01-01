@@ -133,7 +133,7 @@ public abstract class Jei1122Host {
 
         /** The stack's tag as text with its keys in order: a recipe's result was read back from the data pack, so its equal tag can list them in another one. */
         static String tagText(legacyconnector.v1_12_2.net.minecraft.item.ItemStack stack) {
-            var tag = Stacks1122.withoutParts(stack.getTagCompound());
+            var tag = stack.getTagCompound();
             return tag == null || tag.mcc$modern().isEmpty() ? ISubtypeInterpreter.NONE : tag.mcc$modern().toString();
         }
 
@@ -162,16 +162,13 @@ public abstract class Jei1122Host {
             return own != null ? own : legacyconnector.v1_12_2.mezz.jei.plugins.vanilla.VanillaSubtypes.of(stack.getItem());
         }
 
-        /**
-         * What names the stack's subtype ("" for a plain one), or null when nothing interprets the item. Today's parts in the tag (an armor trim, a lodestone's
-         * place) make no subtype: no recipe of the mod has them, and the item would show none.
-         */
+        /** What names the stack's subtype ("" for a plain one), or null when nothing interprets the item. */
         @Override
         public String getSubtypeInfo(legacyconnector.v1_12_2.net.minecraft.item.ItemStack stack) {
             var interpreter = getSubtypeInterpreter(stack);
             if (interpreter == null) return null;
             try {
-                String info = interpreter.apply(Stacks1122.withoutParts(stack));
+                String info = interpreter.apply(stack);
                 return info == null ? ISubtypeInterpreter.NONE : info;
             } catch (RuntimeException | LinkageError e) {
                 return ISubtypeInterpreter.NONE;
