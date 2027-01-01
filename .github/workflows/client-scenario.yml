@@ -148,7 +148,7 @@ jobs:
           python3 tools/dev/verify/ci_build.py writeScreenshotTestLaunch
 
       - name: Fetch the worlds of another run
-        if: ${{ startsWith(matrix.first, 'counts') }}
+        if: ${{ startsWith(matrix.first, 'counts') || startsWith(matrix.first, 'moved') }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
