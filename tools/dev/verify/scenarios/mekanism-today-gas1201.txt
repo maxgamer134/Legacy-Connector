@@ -1,25 +1,25 @@
-# An add-on of Mekanism made for 1.20.1 (Hyperlink) that puts gas into every tank of a chest at once, with today's Mekanism: it calls ChemicalUtils.insert, which
+# An add-on of Mekanism made for 1.20.1 (Hyperlink) that puts gas into every tank a player carries at once, with today's Mekanism: it calls ChemicalUtils.insert, which
 # today's build has with other arguments. Mekanism 10.4 filled the tanks that hold the gas already first, then the empty ones, and left other gases alone.
-# The chest holds four tanks: empty, 100 hydrogen, 100 oxygen, empty. The add-on's own code does the filling, called by the script.
-# judge: tanks: a chest window with four chemical tanks, hydrogen in the first and second, oxygen in the third, the fourth empty.
+# The player carries four tanks: empty, 100 hydrogen, 100 oxygen, empty. The add-on's own code does the filling, called by the script; it looks for tanks among
+# the items of a living being only, not in a chest's.
+# judge: tanks: the player's inventory with four chemical tanks in the hotbar, hydrogen in the first and second, oxygen in the third, the fourth empty.
 # Control: the tanks filled one after another as they lie: the first tank takes the gas.
 mods: . Mekanism-1.21.1-10.7.20.86
 mods: 1.20.1 Hyperlink-1201.2.4
 world: minecraft:flat
 failures: all
-cmd /gamemode creative @s
+cmd /gamemode survival @s
 cmd /difficulty peaceful
 cmd /gamerule doMobSpawning false
 cmd /time set 6000
-cmd /setblock 0 -60 3 minecraft:chest
 cmd /tp @s 0.5 -60 0.5 0 35
 wait 40
-js GT=function(f){var r='not run';server.executeBlocking(function(){try{var P=Java.type('net.minecraft.core.BlockPos');r=f(server.overworld().getBlockEntity(new P(0,-60,3)));}catch(t){for(var c=t;c.getCause&&c.getCause()!=null;)c=c.getCause();r='error '+c;}});return r;}; 'ready'
-js GC=function(b,i){return b.getItem(i).getCapability(Java.type('mekanism.common.capabilities.Capabilities').CHEMICAL.item());}; 'ready'
-js GS=function(){return GT(function(b){var I=Java.type('net.minecraft.world.item.ItemStack'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,L=Java.type('net.minecraft.resources.ResourceLocation'),C=Java.type('mekanism.api.chemical.ChemicalStack'),G=Java.type('mekanism.api.MekanismAPI').CHEMICAL_REGISTRY;for(var i=0;i<4;i++){b.setItem(i,new I(R.get(L.parse('mekanism:basic_chemical_tank'))));var gas=['','hydrogen','oxygen',''][i];if(gas)GC(b,i).setChemicalInTank(0,new C(G.getHolder(L.parse('mekanism:'+gas)).get(),100));}b.setChanged();return 'set';});}; 'ready'
+js GT=function(f){var r='not run';server.executeBlocking(function(){try{r=f(server.getPlayerList().getPlayers().get(0));}catch(t){for(var c=t;c.getCause&&c.getCause()!=null;)c=c.getCause();r='error '+c;}});return r;}; 'ready'
+js GC=function(b,i){return b.getInventory().getItem(i).getCapability(Java.type('mekanism.common.capabilities.Capabilities').CHEMICAL.item());}; 'ready'
+js GS=function(){return GT(function(b){var I=Java.type('net.minecraft.world.item.ItemStack'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,L=Java.type('net.minecraft.resources.ResourceLocation'),C=Java.type('mekanism.api.chemical.ChemicalStack'),G=Java.type('mekanism.api.MekanismAPI').CHEMICAL_REGISTRY;for(var i=0;i<4;i++){b.getInventory().setItem(i,new I(R.get(L.parse('mekanism:basic_chemical_tank'))));var gas=['','hydrogen','oxygen',''][i];if(gas)GC(b,i).setChemicalInTank(0,new C(G.getHolder(L.parse('mekanism:'+gas)).get(),100));}b.getInventory().setChanged();return 'set';});}; 'ready'
 js GA=function(){return GT(function(b){var o=[];for(var i=0;i<4;i++){var s=GC(b,i).getChemicalInTank(0);o.push(s.isEmpty()?'-':(''+s.getTypeRegistryName()).replace('mekanism:','')+' '+s.getAmount());}return o.join(', ');});}; 'ready'
-# the add-on's own filling: its stack of hydrogen, told that the chest holds none of it yet
-js GF=function(n){return GT(function(b){var K=Java.type('java.lang.Class').forName('com.sakurafuld.hyperdaimc.compat.mekanism.VRXOneGas',true,mc.getClass().getClassLoader()),o=K.getConstructor().newInstance(),t=new (Java.type('net.minecraft.nbt.CompoundTag'))();t.putString('gasName','mekanism:hydrogen');t.putLong('amount',n);var call=function(name,args){var m=K.getMethods();for(var i=0;i<m.length;i++)if(m[i].getName()==name&&m[i].getParameterCount()==args.length&&!m[i].isBridge())return m[i].invoke(o,Java.to(args,'java.lang.Object[]'));throw 'no '+name;};call('load',[t]);if(''+call('getQuantity',[])!=''+n)return 'the add-on has '+call('getQuantity',[]);call('insert',[b,null,Java.type('java.lang.Long').valueOf(0)]);b.setChanged();return 'filled';});}; 'ready'
+# the add-on's own filling: its stack of hydrogen, told that the player has none of it yet
+js GF=function(n){return GT(function(b){var K=Java.type('java.lang.Class').forName('com.sakurafuld.hyperdaimc.compat.mekanism.VRXOneGas',true,mc.getClass().getClassLoader()),o=K.getConstructor().newInstance(),t=new (Java.type('net.minecraft.nbt.CompoundTag'))();t.putString('gasName','mekanism:hydrogen');t.putLong('amount',n);var call=function(name,args){var m=K.getMethods();for(var i=0;i<m.length;i++)if(m[i].getName()==name&&m[i].getParameterCount()==args.length&&!m[i].isBridge())return m[i].invoke(o,Java.to(args,'java.lang.Object[]'));throw 'no '+name;};call('load',[t]);if(''+call('getQuantity',[])!=''+n)return 'the add-on has '+call('getQuantity',[]);call('insert',[b,null,Java.type('java.lang.Long').valueOf(0)]);b.getInventory().setChanged();return 'filled';});}; 'ready'
 expect ^set$ :: GS()
 expect ^-, hydrogen 100, oxygen 100, -$ :: GA()
 # a little: all of it into the tank that has hydrogen
@@ -34,7 +34,7 @@ js GMAX=Number(GA().split(', ')[1].split(' ')[1])-100
 expect ^set$ :: GS()
 expect ^filled$ :: GF(GMAX+7)
 expect ^hydrogen 7, second true, oxygen 100, -$ :: GA().replace('hydrogen '+(GMAX+100)+',','second true,')
-useat 0 -60 3
+inv
 wait 20
 shot tanks
 js mc.executeBlocking(function(){mc.player.closeContainer();})
