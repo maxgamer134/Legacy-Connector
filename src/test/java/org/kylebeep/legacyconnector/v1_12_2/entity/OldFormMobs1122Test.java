@@ -105,7 +105,7 @@ class OldFormMobs1122Test {
 
     @Test
     void whatIsCarriedAndWhatFalls() throws Exception {
-        for (Entity e : both("{id:\"minecraft:enderman\",carried:\"minecraft:grass\",carriedData:0s}")) assertTrue(((EnderMan) e.mcc$entity).getCarriedBlock().is(Blocks.GRASS_BLOCK));
+        for (Entity e : both("{id:\"minecraft:enderman\",carried:\"minecraft:grass\",carriedData:0s}")) assertEquals("Block{minecraft:grass_block}", ((EnderMan) e.mcc$entity).getCarriedBlock() instanceof net.minecraft.world.level.block.state.BlockState held ? held.getBlock().toString() : "nothing");
         for (Entity e : both("{id:\"minecraft:enderman\"}")) assertNull(((EnderMan) e.mcc$entity).getCarriedBlock());
         for (Entity e : both("{id:\"minecraft:falling_block\",Block:\"minecraft:anvil\",Data:4b,Time:3,DropItem:1b}")) {
             var falling = assertInstanceOf(FallingBlockEntity.class, e.mcc$entity);
