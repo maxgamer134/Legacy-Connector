@@ -1,0 +1,18 @@
+{
+ "main": [
+  "DrawOrderTest",
+  "BlendedTypeOrderTest",
+  "LegacyBlendOrderTest"
+ ],
+ "loader": [],
+ "controls": [
+  {
+   "name": "order as before",
+   "patch": "tools/dev/gh-tests/control1.patch",
+   "main": [
+    "DrawOrderTest"
+   ],
+   "loader": []
+  }
+ ]
+}

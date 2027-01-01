@@ -1,0 +1,13 @@
+diff --git a/src/main/java/org/kylebeep/legacyconnector/v1_7_10/client/DrawOrder.java b/src/main/java/org/kylebeep/legacyconnector/v1_7_10/client/DrawOrder.java
+index bbd5c98470..9a4b473521 100644
+--- a/src/main/java/org/kylebeep/legacyconnector/v1_7_10/client/DrawOrder.java
++++ b/src/main/java/org/kylebeep/legacyconnector/v1_7_10/client/DrawOrder.java
+@@ -78,7 +78,7 @@ final class DrawOrder {
+         given = type;
+         if (source == null || !mixed && !blend && IrisState.group() == 0) return type;
+         if (!batched) {
+-            boolean sorts = blend && source.getClass() != MultiBufferSource.BufferSource.class;
++            boolean sorts = false;
+             if (mixed || sorts) flush.accept(source);
+             owed = sorts ? () -> flush.accept(source) : null;
+             return type;
