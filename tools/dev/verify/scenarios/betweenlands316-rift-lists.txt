@@ -6,7 +6,7 @@
 # sky is bright, the second as it is dark, at dusk both are there; each picture once from the copies and once written out. Last what a frame draws and where the render
 # thread's time goes, with the Beam Origin and without it (RIFTCOST lines: shares of samples, no frame rates).
 # judge: -day, -dusk, -night: the crack large, its edge and glow the same as in the picture ending in -replayed.
-# judge: -open, -again: the crack in the sky over the Beam Origin, its edge glowing, the same as -open-replayed and -again-replayed; -closed: no crack.
+# judge: -open, -again, -reopened: the crack in the sky, its edge glowing, the same as in the picture ending in -replayed; -closed: no crack.
 #   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> NOPERF=1 tools/dev/verify-client.sh betweenlands316-rift-lists
 failures: all
 mods: 1.12.2 TheBetweenlands-3.9.6
@@ -30,6 +30,7 @@ cmd /blevent off thebetweenlands:rift
 cmd /execute in thebetweenlands:betweenlands run fill -4 200 -2 5 200 9 minecraft:stone
 cmd /execute in thebetweenlands:betweenlands run setblock 0 202 5 thebetweenlands:mud_tower_beam_origin
 expect within 60 ^ORIGIN true$ :: 'ORIGIN '+(String(mc.level.getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(0,202,5))).indexOf('beam_origin')>=0)
+look 180 -45
 # open
 cmd /blevent on thebetweenlands:rift
 wait 20
@@ -78,8 +79,8 @@ shot betweenlands316-rift-lists-again-replayed
 js DL316.setBake(true); 'copies again'
 expect ^SAME again true :: (function(){var n=count316(againA,againB),m=count316(againA,againN),r='SAME again '+(n<=m+againA.length/500)+' changed '+n+' noise '+m+' of '+againA.length;log.info('RIFTLISTS '+r);return r;})()
 cmd /tick unfreeze
-# into the crack: by day, at dusk, at night
-js sky316=function(){var w=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(mc.level),b=Math.cos(w.getCelestialAngle(1)*Math.PI*2)*2+0.5;b=Math.max(0,Math.min(1,b));return 'SKY '+(b>=1?'bright':b<=0?'dark':b>0.2&&b<0.8?'between':'nearly '+b);}; mc.options.fov().set(40); 'ready'
+# into the crack: by day, at dusk, at night (the rift takes its brightness from the overworld's sun, OverworldRiftSkyRenderer.getSkyBrightness; the dimension's own stands still)
+js sky316=function(){var w=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(mc.level),b=Math.cos(Java.type('thebetweenlands.common.world.WorldProviderBetweenlands').getProvider(w).getOverworldCelestialAngle(1)*Math.PI*2)*2+0.5;b=Math.max(0,Math.min(1,b));return 'SKY '+(b>=1?'bright':b<=0?'dark':b>0.2&&b<0.8?'between':'nearly '+b);}; mc.options.fov().set(40); 'ready'
 look 180 -62
 wait 20
 expect within 60 ^SKY bright$ :: sky316()
@@ -150,6 +151,7 @@ js mark316=null; rate316=function(w,least){least=least||10;var r=null;mc.execute
 expect ^moved to .*betweenlands :: BL.on(function(p,l){return BL.fly(p,BL.dimension(),0.5,201.0,0.5,-25.0);})
 expect within 180 ^client full .*betweenlands :: (function(){var p=mc.player,l=mc.level,n=0,all=0;for(var x=-2;x<=2;x++)for(var z=-2;z<=2;z++){all++;if(l.getChunkSource().hasChunk(p.chunkPosition().x+x,p.chunkPosition().z+z))n++;}return (n==all?'client full ':'client missing ')+n+' of '+all+' in '+l.dimension().location();})()
 expect within 60 ^ORIGIN true$ :: 'ORIGIN '+(String(mc.level.getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(0,202,5))).indexOf('beam_origin')>=0)
+look 180 -45
 cmd /blevent on thebetweenlands:rift
 wait 20
 expect ^BIG set :: (function(){var r='BIG no answer';server.executeBlocking(function(){try{var it=server.getAllLevels().iterator(),l=null;while(it.hasNext()){var k=it.next();if((''+k.dimension().location()).indexOf('betweenlands')>=0)l=k;}var w=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(l),e=Java.type('thebetweenlands.common.world.storage.BetweenlandsWorldStorage').forWorld(w).getEnvironmentEventRegistry().rift,E=Java.type('thebetweenlands.common.world.event.EventRift'),C=Java.type('thebetweenlands.common.world.event.EventRift$RiftConfiguration'),v=Java.type('thebetweenlands.common.TheBetweenlands').proxy.getRiftVariants(),n=-1;for(var i=0;i<v.size();i++)if((''+v.get(i).getMaskTexture()).indexOf('mask_3')>=0)n=i;var f=E.class.getDeclaredField('RIFT_CONFIGURATION');f.setAccessible(true);e.getDataManager().set(f.get(null),new C(n,0.5,0.5,0.0,1.0,false,false)).syncImmediately();r='BIG '+(n>=0?'set':'missing')+' shape '+n+' of '+v.size();}catch(x){r='BIG error '+x;}});log.info(r);return r;})()
