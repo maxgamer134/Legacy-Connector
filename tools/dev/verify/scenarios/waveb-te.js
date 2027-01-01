@@ -17,6 +17,7 @@ var WB = (function () {
     function cmd(c) { server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), c); }
     function one(ns, name) {
         var f = L751.find(ns, new RegExp("\\|" + name + "$"));
+        if (!f.length) f = L751.find(ns, new RegExp("\\|([A-Za-z]+ )?" + name + "( \\([^|]*\\))?$"));
         return f.length ? f[0] : null;
     }
     function mc_(id, n) { return new IS(BIR.ITEM.get(Java.type("net.minecraft.resources.ResourceLocation").parse(id)), n | 0); }
@@ -69,7 +70,6 @@ var WB = (function () {
     ];
     var at = [];
     function machinesBuild() {
-        return srv(function () {
             var ok = 0;
             MACHINES.forEach(function (m, i) {
                 var x = -14 + 2 * i, z = 4;
@@ -77,7 +77,6 @@ var WB = (function () {
                 if (put("thermalexpansion", m[0], x, 149, z, 0)) ok++;
             });
             return "BUILT " + ok + " OF " + MACHINES.length;
-        });
     }
     function machinesFeed() {
         return srv(function () {
@@ -131,12 +130,9 @@ var WB = (function () {
     var DYN = [["Steam Dynamo", [["minecraft:coal", 16]], [["water", 4000]]], ["Magmatic Dynamo", [], [["lava", 4000]]], ["Compression Dynamo", [], [["coal", 4000]]],
         ["Reactant Dynamo", [["minecraft:sugar", 16]], [["redstone", 4000]]], ["Enervation Dynamo", [["minecraft:redstone", 16]]]];
     function dynamosBuild() {
-        return srv(function () {
             var n = 0;
             DYN.forEach(function (d, i) { if (put("thermalexpansion", d[0], -12 + 3 * i, 149, -4, 0)) n++; });
-            DYN.forEach(function (d, i) { cmd("execute positioned " + (-12 + 3 * i) + " 149 -4 run say built"); });
             return "DYNAMOS " + n + " OF " + DYN.length;
-        });
     }
     function dynamosFeed() {
         return srv(function () {
@@ -165,7 +161,6 @@ var WB = (function () {
     }
     var TIERS = ["Leadstone", "Hardened", "Redstone", "Resonant"];
     function storageBuild() {
-        return srv(function () {
             var n = 0;
             TIERS.forEach(function (tr, i) { if (put("thermalexpansion", tr + " Energy Cell", -8 + 2 * i, 149, -8, 0)) n++; });
             if (put("thermalexpansion", "Portable Tank", 1, 149, -8, 0)) n++;
@@ -177,7 +172,6 @@ var WB = (function () {
             if (put("thermalexpansion", "Leadstone Energy Cell", 11, 149, -12, 0)) n++;
             if (put("thermalexpansion", "Redstone Furnace", -6, 149, -12, 90)) n++;
             return "STORAGE " + n;
-        });
     }
     function storageFill() {
         return srv(function () {
@@ -314,7 +308,8 @@ var WB = (function () {
             return "TAGGED " + list.length;
         });
     }
-    return { say: say, srv: srv, te: te, put: put, one: one, mc: mc_, inv: inv, legacy: legacy, energy: energy, stored: stored, fluid: fluid, tanks: tanks, insert: insert, shot: shot,
+    function names() { L751.stacks("thermalexpansion").forEach(function (s, i) { if (i < 120) say("NAME " + L751.label(s)); }); return "NAMES"; }
+    return { names: names, say: say, srv: srv, te: te, put: put, one: one, mc: mc_, inv: inv, legacy: legacy, energy: energy, stored: stored, fluid: fluid, tanks: tanks, insert: insert, shot: shot,
         machinesBuild: machinesBuild, machinesFeed: machinesFeed, machinesCheck: machinesCheck, smelts: smelts, dynamosBuild: dynamosBuild, dynamosFeed: dynamosFeed,
         dynamosCheck: dynamosCheck, storageBuild: storageBuild, storageFill: storageFill, remember: remember, compare: compare, open: open, tab: tab, legacyScreen: legacyScreen,
         recipesFor: recipesFor, emptyRecipes: emptyRecipes, jeiCategories: jeiCategories, jeiShow: jeiShow, jeiFor: jeiFor, tags: tags };
