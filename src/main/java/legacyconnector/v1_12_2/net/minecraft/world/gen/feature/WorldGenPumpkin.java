@@ -12,6 +12,9 @@ public class WorldGenPumpkin extends WorldGenerator {
 
     @Override
     public boolean generate(World worldIn, Random rand, BlockPos position) {
+        Boolean answered = org.kylebeep.legacyconnector.api.internal.GeneratorAnswers.ask1122(org.kylebeep.legacyconnector.api.LegacyGenerators.Kind.PUMPKINS, this, worldIn, rand, position, null, net.minecraft.world.level.block.Blocks.PUMPKIN, 0,
+                pos -> worldIn.mcc$stateAtLegacy(pos).isAir() && worldIn.mcc$stateAtLegacy(pos.down()).is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK));
+        if (answered != null) return answered;
         var access = worldIn == null ? null : worldIn.mcc$access();
         if (access == null || position == null) return false;
         var center = position.mcc$modern();

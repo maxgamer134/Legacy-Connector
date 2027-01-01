@@ -510,6 +510,13 @@ public class Template {
         List<IBlockState> legacyStates = new ArrayList<>();
         for (int i = 0; i < palette.tagCount(); i++) legacyStates.add(mcc$state(palette.getCompoundTagAt(i)));
         List<net.minecraft.world.level.block.state.BlockState> modernStates = modernPalette(compound, palette.tagCount());
+        for (int i = 0; modernStates != null && i < palette.tagCount(); i++) {
+            // an entry an earlier build of the layer wrote names our metadata, which the game's upgrade does not know
+            NBTTagCompound entry = palette.getCompoundTagAt(i);
+            if (legacyStates.get(i) == null || !entry.hasKey("Properties", 10)) continue;
+            IBlockState saved = org.kylebeep.legacyconnector.v1_12_2.bridge.EarlierMeta1122.read(legacyStates.get(i).getBlock(), entry.getCompoundTag("Properties"));
+            if (saved != null) modernStates.set(i, org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.toModern(saved));
+        }
         NBTTagList blockList = compound.getTagList("blocks", 10);
         for (int i = 0; i < blockList.tagCount(); i++) {
             NBTTagCompound b = blockList.getCompoundTagAt(i);
@@ -609,6 +616,8 @@ public class Template {
         IBlockState state = block.getDefaultState();
         if (state == null || !entry.hasKey("Properties")) return state;
         NBTTagCompound props = entry.getCompoundTag("Properties");
+        IBlockState saved = org.kylebeep.legacyconnector.v1_12_2.bridge.EarlierMeta1122.read(block, props);
+        if (saved != null) return saved;
         var container = block.getBlockState();
         for (String key : props.getKeySet()) {
             IProperty property = container == null ? null : container.getProperty(key);
@@ -630,7 +639,10 @@ public class Template {
         return name.toLowerCase(java.util.Locale.ROOT);
     }
 
-    /** The palette upgraded by the modern data fixer (1.12.2 is data version 1343), or null when that fails; a name that cannot be one is air. */
+    /**
+     * The palette upgraded by the modern data fixer (1.12.2 is data version 1343), or null when that fails; a name that cannot be one is air. Null in it: the
+     * fixer knows a block only with its properties ({@code minecraft:planks} alone, which the old game read as the block's default state) and left the old name.
+     */
     private static List<net.minecraft.world.level.block.state.BlockState> modernPalette(NBTTagCompound compound, int count) {
         try {
             // the palette alone: the blocks of a big structure need no upgrade here
@@ -652,8 +664,9 @@ public class Template {
             var blocks = net.minecraft.core.registries.BuiltInRegistries.BLOCK.asLookup();
             for (int i = 0; i < list.size(); i++) {
                 var entry = list.getCompound(i);
-                boolean name = net.minecraft.resources.ResourceLocation.tryParse(entry.getString("Name")) != null;
-                out.add(name ? leaves(net.minecraft.nbt.NbtUtils.readBlockState(blocks, entry), entry) : net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+                var id = net.minecraft.resources.ResourceLocation.tryParse(entry.getString("Name"));
+                boolean name = id != null;
+                out.add(name && !net.minecraft.core.registries.BuiltInRegistries.BLOCK.containsKey(id) ? null : name ? leaves(net.minecraft.nbt.NbtUtils.readBlockState(blocks, entry), entry) : net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
             }
             return out;
         } catch (RuntimeException e) {

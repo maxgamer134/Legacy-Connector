@@ -13,6 +13,7 @@
     "EmbeddiumOcclusionSideMixin",
     "EmbeddiumSectionDirtyMixin",
     "EmbeddiumExpFogMixin",
+    "EmbeddiumDrawnAsMixin",
     "EmbeddiumDrawnBlockMixin",
     "EmbeddiumHookedQuadsMixin",
     "EmbeddiumQuadTintMixin",

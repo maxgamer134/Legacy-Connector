@@ -7,6 +7,11 @@ import org.junit.jupiter.api.Test;
 
 /** 1.13.2's client levels had a save handler that kept nothing ({@code SaveHandlerMP}); Futurepack asks it for the folder of the dimension. */
 class ClientLevelStorage1152Test {
+    @org.junit.jupiter.api.BeforeAll
+    static void boot() {
+        org.kylebeep.legacyconnector.GameForTests.boot();
+    }
+
     @Test
     void aClientsStorageAnswersNothingInsteadOfFailing() {
         var storage = new LegacyLevelStorage1152(null);

@@ -19,6 +19,11 @@ public final class RayContext1122 extends TraceContext<RayTraceResult> {
 
     @Override
     protected void moved(RayTraceResult hit, Level level) {
+        toWorld(hit, level);
+    }
+
+    /** Moves the point of a hit that was found in a ship's frame to where it shows in the world. */
+    static void toWorld(RayTraceResult hit, Level level) {
         if (hit.hitVec == null) return;
         Vec3 at = WorldPositions.project(level, hit.hitVec.mcc$modern());
         hit.hitVec = new Vec3d(at.x, at.y, at.z);

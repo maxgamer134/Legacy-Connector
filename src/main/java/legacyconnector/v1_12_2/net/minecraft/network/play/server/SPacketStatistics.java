@@ -56,8 +56,8 @@ public class SPacketStatistics implements Packet<INetHandlerPlayClient> {
         return new net.minecraft.network.protocol.game.ClientboundAwardStatsPacket(stats);
     }
 
-    /** Handled by the modern client as the modern packet. */
     @Override
     public void processPacket(INetHandlerPlayClient handler) {
+        handler.handleStatistics(this);
     }
 }

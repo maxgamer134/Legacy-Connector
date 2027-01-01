@@ -38,6 +38,31 @@ class CompatMixinGateTest {
         assertFalse(LegacyMixinPlugin.anyModPresent(new String[] {"1.20.1:astralsorcery"}, "", id -> true));
     }
 
+    /**
+     * Mekanism's registry objects: the mixins give today's class, a holder, the method of the older one. An original Mekanism (1.15.2 to 1.20.1) has classes of
+     * the same name with the method in them, and lost every block entity when the mixin's body, which casts to a holder, took its place.
+     */
+    @Test
+    void aClassThatHasTheMethodItselfKeepsIt() throws Exception {
+        String block = "()Lnet/minecraft/world/level/block/Block;", module = "()Lmekanism/api/gear/ModuleData;";
+        for (String[] m : new String[][] {{"MekanismBlockObjectMixin", "getBlock", block}, {"MekanismModuleObjectMixin", "getModuleData", module}}) {
+            org.objectweb.asm.tree.ClassNode mixin = node("org/kylebeep/legacyconnector/mixin/compat/" + m[0]);
+            assertTrue(LegacyMixinPlugin.addsWhatTargetHas(mixin, target(m[1], m[2])), m[0] + " on the original class");
+            assertFalse(LegacyMixinPlugin.addsWhatTargetHas(mixin, target("asItem", "()Lnet/minecraft/world/item/Item;")), m[0] + " on today's class");
+            assertFalse(LegacyMixinPlugin.addsWhatTargetHas(mixin, target(m[1], "(I)V")), "another method of that name");
+        }
+        // a handler in a compat mixin is not a method it adds
+        org.objectweb.asm.tree.ClassNode sodium = node("org/kylebeep/legacyconnector/mixin/compat/SodiumExpFogMixin");
+        for (var handler : sodium.methods) assertFalse(LegacyMixinPlugin.addsWhatTargetHas(sodium, target(handler.name, handler.desc)), handler.name);
+    }
+
+    private static org.objectweb.asm.tree.ClassNode target(String method, String desc) {
+        var node = new org.objectweb.asm.tree.ClassNode();
+        node.name = "example/RegistryObject";
+        node.methods.add(new org.objectweb.asm.tree.MethodNode(org.objectweb.asm.Opcodes.ACC_PUBLIC, method, desc, null, null));
+        return node;
+    }
+
     @Test
     void aNativeModCountsForAPlainId() {
         assertTrue(LegacyMixinPlugin.anyModPresent(new String[] {"galacticraft"}, "", "galacticraft"::equals));

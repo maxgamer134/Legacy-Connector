@@ -30,12 +30,15 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.kylebeep.legacyconnector.Allocated;
 import org.kylebeep.legacyconnector.BlocksLevel;
 import org.kylebeep.legacyconnector.GameForTests;
+import org.kylebeep.legacyconnector.NumberTablesReset;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites;
 
 /** A machine that swaps its own block while its chunk goes (a furnace that goes out) and puts its tile entity back keeps what it holds. */
+@ExtendWith(NumberTablesReset.class)
 class TilesSwappedAtUnloadTest {
     private static final BlockPos IN = new BlockPos(3, 70, 5);
     private static BlockState LIT, OUT;
@@ -164,6 +167,128 @@ class TilesSwappedAtUnloadTest {
         load(level);
         assertSame(Blocks.STONE.defaultBlockState(), level.getBlockState(IN));
         assertEquals(List.of(false), quiet);
+    }
+
+    private static BlockState out(net.minecraft.core.Direction front) {
+        return OUT.setValue(net.minecraft.world.level.block.ChestBlock.FACING, front);
+    }
+
+    /** The block at {@link #IN} turns south as soon as it stands there, as {@code onBlockAdded} of an old furnace does. */
+    private void turnsWhenAdded() throws ReflectiveOperationException {
+        var turned = new boolean[1];
+        var before = level.whenSet;
+        level.whenSet = (pos, state) -> {
+            before.accept(pos, state);
+            if (pos.equals(IN)) turned[0] = !turned[0] && state.is(OUT.getBlock());
+        };
+        level.afterSet = (pos, state) -> {
+            if (pos.equals(IN) && turned[0]) level.put(IN, out(net.minecraft.core.Direction.SOUTH));
+        };
+    }
+
+    private legacyconnector.v1_7_10.net.minecraft.world.World world1710() {
+        return legacyconnector.v1_7_10.net.minecraft.world.World.mcc$wrap(level);
+    }
+
+    /** The mod's {@code setBlock}; what it reads there next is the chunk that goes, as in the game. */
+    private void swapsToNorth() {
+        NeighbourUpdates.setBlock(level, IN, out(net.minecraft.core.Direction.NORTH), 3);
+        assertSame(out(net.minecraft.core.Direction.NORTH), going.getBlockState(IN));
+        level.put(IN, going.getBlockState(IN));
+    }
+
+    /** The chunk comes back as it was saved, with the block from before the swap. */
+    private void loadAsSaved(BlockState block) throws ReflectiveOperationException {
+        level.put(IN, block);
+        load(level);
+    }
+
+    /** 1.7.10: {@code setBlock}, whose {@code onBlockAdded} picks a direction, then {@code setBlockMetadataWithNotify}, then the tile entity. */
+    @Test
+    void theMetadataWrittenAfterTheBlockCounts() throws Exception {
+        turnsWhenAdded();
+        leaving(() -> {
+            swapsToNorth();
+            world1710().setBlockMetadataWithNotify(3, 70, 5, 4, 2);
+            UnloadingChunk.tileSet(level, IN);
+            tile.setLootTable(table("held"));
+        });
+        loadAsSaved(LIT);
+        assertSame(out(net.minecraft.core.Direction.WEST), level.getBlockState(IN));
+        assertEquals(table("held"), ((ChestBlockEntity) level.getBlockEntity(IN)).getLootTable());
+    }
+
+    /** The metadata is the one the block was written with already: the old game wrote it all the same, because {@code onBlockAdded} had turned the block. */
+    @Test
+    void theSameMetadataWrittenAgainCounts() throws Exception {
+        turnsWhenAdded();
+        leaving(() -> {
+            swapsToNorth();
+            world1710().setBlockMetadataWithNotify(3, 70, 5, 2, 2);
+        });
+        loadAsSaved(LIT);
+        assertSame(out(net.minecraft.core.Direction.NORTH), level.getBlockState(IN));
+    }
+
+    @Test
+    void aTileEntityPutBackBeforeTheMetadataStays() throws Exception {
+        turnsWhenAdded();
+        leaving(() -> {
+            tile.setLootTable(table("held"));
+            swapsToNorth();
+            UnloadingChunk.tileSet(level, IN);
+            world1710().setBlockMetadataWithNotify(3, 70, 5, 4, 2);
+        });
+        loadAsSaved(LIT);
+        assertSame(out(net.minecraft.core.Direction.WEST), level.getBlockState(IN));
+        assertEquals(table("held"), ((ChestBlockEntity) level.getBlockEntity(IN)).getLootTable());
+    }
+
+    /** Without a swap the block that stands there is only turned. */
+    @Test
+    void theMetadataOfABlockThatStaysIsKept() throws Exception {
+        leaving(() -> world1710().setBlockMetadataWithNotify(3, 70, 5, 4, 2));
+        load(level);
+        assertSame(LIT.setValue(net.minecraft.world.level.block.ChestBlock.FACING, net.minecraft.core.Direction.WEST), level.getBlockState(IN));
+    }
+
+    /** What the block alone is written with gives way to its {@code onBlockAdded}, as ever. */
+    @Test
+    void withoutAMetadataWriteTheBlockTurnsItself() throws Exception {
+        turnsWhenAdded();
+        leaving(() -> NeighbourUpdates.setBlock(level, IN, out(net.minecraft.core.Direction.NORTH), 3));
+        load(level);
+        assertSame(out(net.minecraft.core.Direction.SOUTH), level.getBlockState(IN));
+    }
+
+    /** 1.12.2's {@code BlockFurnace.setState}: the same state twice, the second time over what {@code onBlockAdded} made of it. */
+    @Test
+    void a1122StateWrittenTwiceCounts() throws Exception {
+        var block = new legacyconnector.v1_12_2.net.minecraft.block.Block(legacyconnector.v1_12_2.net.minecraft.block.material.Material.ROCK) {};
+        block.setRegistryName(new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation("swapped", "turning"));
+        var modern = new org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122PlainBlock(block, BlockBehaviour.Properties.of());
+        block.mcc$modern = modern;
+        var meta = org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122Block.META;
+        for (BlockState state : modern.getStateDefinition().getPossibleStates()) if (Block.getId(state) <= 0) Block.BLOCK_STATE_REGISTRY.add(state);
+        BlockState written = modern.defaultBlockState().setValue(meta, 2), turned = modern.defaultBlockState().setValue(meta, 3);
+        for (int times = 1; times <= 2; times++) {
+            level = newLevel();
+            going.getSection(going.getSectionIndex(70)).setBlockState(3, 70 & 15, 5, LIT);
+            Allocated.set(going, LevelChunk.class, "level", level);
+            level.madeTiles.put(IN, tile);
+            var first = new boolean[] {true};
+            level.afterSet = (pos, state) -> {
+                if (pos.equals(IN) && first[0]) level.put(IN, turned);
+                first[0] = false;
+            };
+            int writes = times;
+            leaving(() -> {
+                for (int i = 0; i < writes; i++) NeighbourUpdates.setBlock(level, IN, written, 3);
+            });
+            first[0] = true;
+            loadAsSaved(LIT);
+            assertSame(times == 1 ? turned : written, level.getBlockState(IN));
+        }
     }
 
     @Test

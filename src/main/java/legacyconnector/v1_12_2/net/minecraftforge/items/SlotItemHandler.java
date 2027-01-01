@@ -20,7 +20,7 @@ public class SlotItemHandler extends Slot {
 
     @Override
     public boolean isItemValid(ItemStack stack) {
-        if (stack.isEmpty()) return false;
+        if (stack.isEmpty() || !itemHandler.isItemValid(index, stack)) return false;
         IItemHandler handler = getItemHandler();
         ItemStack remainder;
         if (handler instanceof IItemHandlerModifiable handlerModifiable) {

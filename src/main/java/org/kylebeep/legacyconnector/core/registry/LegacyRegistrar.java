@@ -136,6 +136,25 @@ public final class LegacyRegistrar {
         return value;
     }
 
+    /** Whether {@link #register} would leave an entry for this registry out or refuse it: legacy loading is over and the registry is closed. */
+    public static boolean refuses(Registry<?> registry) {
+        return !LegacyLifecycle.isRegistrationOpen() && isClosed(registry);
+    }
+
+    private static final java.util.Set<Class<?>> LATE_ENTITIES = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /**
+     * An entity class a legacy mod registered when the game took no more types. It can still be spawned, on a type that is never saved; said once per
+     * class, as its entities are gone when their chunk is unloaded.
+     */
+    public static void lateEntity(Class<?> cls, String modId, String name) {
+        if (!LATE_ENTITIES.add(cls)) return;
+        org.slf4j.LoggerFactory.getLogger("Legacy Connector").warn("Entity {} ({}) of {} was registered after the game closed its registries: it can be spawned, but it is not saved with the world",
+                name, cls.getName(), modId);
+        org.kylebeep.legacyconnector.core.problems.LegacyProblems.record(org.kylebeep.legacyconnector.core.problems.LegacyProblems.Kind.LATE_REGISTRATION,
+                modId, cls.getName() + " in " + net.minecraft.core.registries.Registries.ENTITY_TYPE.location(), "entity registered after the registries closed: spawned, but not saved");
+    }
+
     /** Whether the game takes no more entries for this registry. */
     public static boolean isClosed(Registry<?> registry) {
         return registry instanceof MappedRegistry<?> mapped && isFrozen(mapped);

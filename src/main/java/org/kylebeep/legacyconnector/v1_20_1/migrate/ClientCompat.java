@@ -715,15 +715,15 @@ public final class ClientCompat {
         org.kylebeep.legacyconnector.core.client.DebugScreen.show(show);
     }
 
-    // ---- AbstractSelectionList: the x0/x1/y0/y1 bounds are the widget's position and size now
+    // ---- AbstractSelectionList: the x0/x1/y0/y1 bounds are the widget's position and size now (ListEdges1201)
 
-    public static int listX0(net.minecraft.client.gui.components.AbstractSelectionList<?> list) { return list.getX(); }
+    public static int listX0(net.minecraft.client.gui.components.AbstractSelectionList<?> list) { return ListEdges1201.left((org.kylebeep.legacyconnector.mixin.WidgetPlaceAccess) list); }
 
-    public static int listX1(net.minecraft.client.gui.components.AbstractSelectionList<?> list) { return list.getRight(); }
+    public static int listX1(net.minecraft.client.gui.components.AbstractSelectionList<?> list) { return ListEdges1201.right((org.kylebeep.legacyconnector.mixin.WidgetPlaceAccess) list); }
 
-    public static int listY0(net.minecraft.client.gui.components.AbstractSelectionList<?> list) { return list.getY(); }
+    public static int listY0(net.minecraft.client.gui.components.AbstractSelectionList<?> list) { return ListEdges1201.top((org.kylebeep.legacyconnector.mixin.WidgetPlaceAccess) list); }
 
-    public static int listY1(net.minecraft.client.gui.components.AbstractSelectionList<?> list) { return list.getBottom(); }
+    public static int listY1(net.minecraft.client.gui.components.AbstractSelectionList<?> list) { return ListEdges1201.bottom((org.kylebeep.legacyconnector.mixin.WidgetPlaceAccess) list); }
 
     /**
      * {@code AbstractSelectionList.width} and {@code height} (1.14.4 to 1.20.1): what the constructor or {@code updateSize} was given, the screen's height
@@ -737,30 +737,22 @@ public final class ClientCompat {
     public static void setListWidth(net.minecraft.client.gui.components.AbstractSelectionList<?> list, int width) {
         LegacyListLook look = (LegacyListLook) list;
         if (look.legacyconnector$hasOldSize()) look.legacyconnector$size(width, look.legacyconnector$oldHeight());
-        else list.setWidth(width);
+        else ((org.kylebeep.legacyconnector.mixin.WidgetPlaceAccess) list).legacyconnector$placeWidth(width);
     }
 
     public static void setListScreenHeight(net.minecraft.client.gui.components.AbstractSelectionList<?> list, int height) {
         LegacyListLook look = (LegacyListLook) list;
         if (look.legacyconnector$hasOldSize()) look.legacyconnector$size(look.legacyconnector$oldWidth(), height);
-        else list.setHeight(height);
+        else ((org.kylebeep.legacyconnector.mixin.WidgetPlaceAccess) list).legacyconnector$placeHeight(height);
     }
 
-    public static void setListX0(net.minecraft.client.gui.components.AbstractSelectionList<?> list, int x0) {
-        int right = list.getRight();
-        list.setX(x0);
-        list.setWidth(right - x0);
-    }
+    public static void setListX0(net.minecraft.client.gui.components.AbstractSelectionList<?> list, int x0) { ListEdges1201.left((org.kylebeep.legacyconnector.mixin.WidgetPlaceAccess) list, x0); }
 
-    public static void setListX1(net.minecraft.client.gui.components.AbstractSelectionList<?> list, int x1) { list.setWidth(x1 - list.getX()); }
+    public static void setListX1(net.minecraft.client.gui.components.AbstractSelectionList<?> list, int x1) { ListEdges1201.right((org.kylebeep.legacyconnector.mixin.WidgetPlaceAccess) list, x1); }
 
-    public static void setListY0(net.minecraft.client.gui.components.AbstractSelectionList<?> list, int y0) {
-        int bottom = list.getBottom();
-        list.setY(y0);
-        list.setHeight(bottom - y0);
-    }
+    public static void setListY0(net.minecraft.client.gui.components.AbstractSelectionList<?> list, int y0) { ListEdges1201.top((org.kylebeep.legacyconnector.mixin.WidgetPlaceAccess) list, y0); }
 
-    public static void setListY1(net.minecraft.client.gui.components.AbstractSelectionList<?> list, int y1) { list.setHeight(y1 - list.getY()); }
+    public static void setListY1(net.minecraft.client.gui.components.AbstractSelectionList<?> list, int y1) { ListEdges1201.bottom((org.kylebeep.legacyconnector.mixin.WidgetPlaceAccess) list, y1); }
 
     /** {@code SpriteSources.register(String, Codec)} accepted namespaced IDs in 1.20.1. */
     public static <S extends net.minecraft.client.renderer.texture.atlas.SpriteSource>

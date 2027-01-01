@@ -100,6 +100,53 @@ class CoremodMethodEndsJarTest {
         assertEquals(List.of("mcc$head$0$saplingGrowTree"), mixin.methods.stream().map(m -> m.name).toList());
     }
 
+    /** A class of the sound library was shown as the run time has it: a method changed inside is taken whole, one changed at its start as before. */
+    @Test
+    void aMethodOfTheSoundLibraryChangedInside() throws Exception {
+        assertEquals(List.of("mcc$head$0$stop", "mcc$api$play", "mcc$swap$play"), changedInside("paulscode/sound/libraries/SourceLWJGLOpenAL"));
+        assertEquals(List.of("mcc$head$0$stop"), changedInside("net/minecraftforge/common/ForgeHooks"), "Forge's own class is not the run time's");
+    }
+
+    private List<String> changedInside(String type) throws Exception {
+        LegacyVersion version = LegacyVersion.V1_12_2;
+        ClassNode[] made = new ClassNode[2];
+        for (int i = 0; i < 2; i++) {
+            ClassNode c = made[i] = new ClassNode();
+            c.name = type;
+            c.superName = "java/lang/Object";
+            c.version = Opcodes.V1_6;
+            for (String name : new String[] {"play", "stop"}) {
+                MethodNode m = new MethodNode(Opcodes.ACC_PUBLIC, name, "()V", null, null);
+                if (i == 1 && name.equals("stop")) m.visitMethodInsn(Opcodes.INVOKESTATIC, "my/Hooks", "stops", "()V", false);
+                m.visitVarInsn(Opcodes.ALOAD, 0);
+                m.visitMethodInsn(Opcodes.INVOKEVIRTUAL, type, "first", "()V", false);
+                if (i == 1 && name.equals("play")) m.visitMethodInsn(Opcodes.INVOKESTATIC, "my/Hooks", "plays", "()V", false);
+                m.visitVarInsn(Opcodes.ALOAD, 0);
+                m.visitMethodInsn(Opcodes.INVOKEVIRTUAL, type, "last", "()V", false);
+                m.visitInsn(Opcodes.RETURN);
+                m.visitMaxs(1, 1);
+                c.methods.add(m);
+            }
+        }
+        CoremodAdditionMixins.recordForge(version.id(), List.of(new CoremodHookScan.Change("my.Transformer", type, false, made[0], made[1])));
+        ClassInfo info = new ClassInfo(version.shimPrefix() + type, "java/lang/Object", List.of(), Opcodes.ACC_PUBLIC);
+        info.methods.put("play()V", Opcodes.ACC_PUBLIC);
+        info.methods.put("stop()V", Opcodes.ACC_PUBLIC);
+        LegacyJar jar = new LegacyJar(Files.write(temp.resolve("sound.jar"), new byte[0]));
+        jar.version = version;
+        jar.mods.add(null);
+        Map<String, byte[]> in = new java.util.TreeMap<>(Map.of("my/Transformer", new byte[0]));
+        CoremodAdditionMixins.addTo(jar, in, new ShimIndex(Map.of(info.name, info)));
+        in.remove("my/Transformer");
+        List<String> methods = new java.util.ArrayList<>();
+        for (byte[] bytes : in.values()) {
+            ClassNode mixin = new ClassNode();
+            new ClassReader(bytes).accept(mixin, 0);
+            for (MethodNode m : mixin.methods) methods.add(m.name);
+        }
+        return methods;
+    }
+
     @Test
     void theJarWithTheTransformerGetsTheMixin() throws Exception {
         for (LegacyVersion version : new LegacyVersion[] {LegacyVersion.V1_12_2, LegacyVersion.V1_7_10}) {

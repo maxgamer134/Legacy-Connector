@@ -60,6 +60,8 @@ public final class LegacyHosts {
     private static final Map<Class<?>, Info> BY_CLASS = new ConcurrentHashMap<>();
     private static final Map<EntityType<?>, Info> BY_TYPE = new ConcurrentHashMap<>();
     private static final Map<Kind, EntityType<?>> FALLBACK = new ConcurrentHashMap<>();
+    /** Classes of 1.7.10 itself whose own mobs are hosted (none of today's does the same), each with a type they are saved with. Not among {@link #all()}: no mod's. */
+    private static final Map<Class<?>, Info> GAMES_OWN = new ConcurrentHashMap<>();
     private static final ThreadLocal<LegacyHost> BINDING = new ThreadLocal<>();
     private static final Set<Class<?>> FAILED = ConcurrentHashMap.newKeySet();
 
@@ -90,11 +92,14 @@ public final class LegacyHosts {
     static boolean legacyKeeps(LegacyHost host) {
         var legacy = host.mcc$legacy();
         if (legacy == null || !SAVE_OVERRIDE.get(legacy.getClass())) return true;
+        legacy.mcc$asksToSave = true;
         try {
             return legacy.writeToNBTOptional(new legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound());
         } catch (RuntimeException | LinkageError e) {
             nbtFailure((net.minecraft.world.entity.Entity) host, "asking whether to save", e);
             return true;
+        } finally {
+            legacy.mcc$asksToSave = false;
         }
     }
 
@@ -156,6 +161,10 @@ public final class LegacyHosts {
             LOG.warn("Not registering {} ({}): not a legacy entity class", name, cls.getName());
             return null;
         }
+        if (LegacyRegistrar.refuses(BuiltInRegistries.ENTITY_TYPE)) { // 1.7.10 took entities at any time
+            LegacyRegistrar.lateEntity(cls, modId, name);
+            return null;
+        }
         registerFallbacks();
         Kind kind = kindOf(cls);
         ResourceLocation id = ResourceLocation.fromNamespaceAndPath(modId, Ids.normalizePath(name).replace('/', '_'));
@@ -176,7 +185,20 @@ public final class LegacyHosts {
         // Indexed before the registry callbacks so the type's factory can already resolve its class.
         BY_CLASS.put(cls, info);
         BY_TYPE.put(type, info);
-        LegacyRegistrar.register(BuiltInRegistries.ENTITY_TYPE, id, type);
+        boolean taken = false;
+        try {
+            LegacyRegistrar.register(BuiltInRegistries.ENTITY_TYPE, id, type);
+            taken = BuiltInRegistries.ENTITY_TYPE.getResourceKey(type).isPresent();
+        } finally {
+            if (!taken) { // a type the game does not know is saved under the registry's default name: minecraft:pig
+                BY_CLASS.remove(cls, info);
+                BY_TYPE.remove(type, info);
+            }
+        }
+        if (!taken) {
+            LegacyRegistrar.lateEntity(cls, modId, name);
+            return null;
+        }
         return info;
     }
 
@@ -193,20 +215,42 @@ public final class LegacyHosts {
      * 1.7.10 saved and synced such an entity like any registered one.
      */
     public static void mapped(Class<?> cls, String name) {
-        var mod = org.kylebeep.legacyconnector.v1_7_10.LegacyModContainer1710.active();
-        if (mod == null || cls == null || cls.getName().startsWith("legacyconnector.") || !Entity.class.isAssignableFrom(cls)) return;
-        MAPPED.putIfAbsent(cls, new String[] {name, mod.record().modernId});
+        if (!hostable(cls)) return;
+        String mod = modOf(cls);
+        if (LegacyRegistrar.refuses(BuiltInRegistries.ENTITY_TYPE)) { // nothing reads the list any more
+            if (info(cls) == null) LegacyRegistrar.lateEntity(cls, mod, name);
+            return;
+        }
+        MAPPED.putIfAbsent(cls, new String[] {name, mod});
     }
 
-    /** Registers the types of {@link #mapped} classes nothing else registered; runs at the end of loading, registries still open. */
+    private static boolean hostable(Class<?> cls) {
+        return cls != null && !cls.getName().startsWith("legacyconnector.") && Entity.class.isAssignableFrom(cls) && !EntityPlayer.class.isAssignableFrom(cls)
+                && !java.lang.reflect.Modifier.isAbstract(cls.getModifiers());
+    }
+
+    /** The mod at work, else the one whose jar has the class (a thread of the mod's own, or a call from outside the mod's events). */
+    private static String modOf(Class<?> cls) {
+        var active = org.kylebeep.legacyconnector.v1_7_10.LegacyModContainer1710.active();
+        var record = active != null ? active.record() : ownerOf(cls);
+        return record != null ? record.modernId : "legacyconnector";
+    }
+
+    /**
+     * Registers the types of {@link #mapped} classes nothing else registered, and of those a mod named in {@code classToStringMapping} itself: that map
+     * alone said what 1.7.10 saved, and under which name. Runs at the end of loading, registries still open.
+     */
     public static void registerMapped() {
         Map<Class<?>, String[]> pending;
         synchronized (MAPPED) {
             pending = new java.util.LinkedHashMap<>(MAPPED);
             MAPPED.clear();
         }
+        legacyconnector.v1_7_10.net.minecraft.entity.EntityList.classToStringMapping.forEach((cls, name) -> {
+            if (name != null && hostable(cls) && info(cls) == null) pending.computeIfAbsent(cls, c -> new String[] {name, modOf(c)});
+        });
         org.kylebeep.legacyconnector.core.LoadSteps.each(pending.keySet(), "the entity", cls -> cls, cls -> {
-            if (info(cls) != null || java.lang.reflect.Modifier.isAbstract(cls.getModifiers())) return;
+            if (info(cls) != null) return;
             String[] names = pending.get(cls);
             if (register(cls, names[0], names[1], 80, 3, true) != null) {
                 legacyconnector.v1_7_10.net.minecraft.entity.EntityList.mcc$registered(cls);
@@ -276,6 +320,20 @@ public final class LegacyHosts {
             FALLBACK.put(kind, type);
             LegacyRegistrar.register(BuiltInRegistries.ENTITY_TYPE, id, type);
         }
+        gamesOwn(legacyconnector.v1_7_10.net.minecraft.entity.boss.EntityDragon.class, "EnderDragon", "Ender Dragon", 160, 3); // EntityTracker's numbers
+    }
+
+    private static void gamesOwn(Class<?> cls, String legacyName, String shown, int trackingRange, int updateFrequency) {
+        Kind kind = kindOf(cls);
+        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_" + Ids.normalizePath(shown).replace(' ', '_'));
+        EntityType<?> type = builder(kind, categoryOf(cls)).clientTrackingRange(org.kylebeep.legacyconnector.core.host.TrackingRange.chunks(trackingRange))
+                .updateInterval(updateFrequency).setShouldReceiveVelocityUpdates(true).build(id.toString());
+        Info info = new Info(cls, id, type, kind, "entity." + legacyName + ".name", shown);
+        org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyLang.entityType(net.minecraft.Util.makeDescriptionId("entity", id), "legacyconnector", kind.living(),
+                () -> java.util.List.of(info.translationKey()), shown);
+        GAMES_OWN.put(cls, info);
+        BY_TYPE.put(type, info);
+        LegacyRegistrar.register(BuiltInRegistries.ENTITY_TYPE, id, type);
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
@@ -385,6 +443,7 @@ public final class LegacyHosts {
     public static Collection<EntityType<?>> allTypes() {
         java.util.List<EntityType<?>> out = new java.util.ArrayList<>(FALLBACK.values());
         for (Info i : BY_CLASS.values()) out.add(i.type());
+        for (Info i : GAMES_OWN.values()) out.add(i.type());
         return out;
     }
 
@@ -436,6 +495,7 @@ public final class LegacyHosts {
         Level level = world == null ? null : world.mcc$homeLevel();
         if (level == null || isParticle(legacy.getClass())) return null;
         Info info = info(legacy.getClass());
+        if (info == null) info = GAMES_OWN.get(legacy.getClass());
         Kind kind = info != null ? info.kind() : kindOf(legacy.getClass());
         EntityType<?> type = info != null ? info.type() : FALLBACK.get(kind);
         if (type == null) return null;

@@ -228,7 +228,7 @@ public class BlockStateContainer {
 
     public IProperty<?> getProperty(String name) {
         for (IProperty<?> p : properties) if (p.getName().equals(name)) return p;
-        return null;
+        return org.kylebeep.legacyconnector.v1_12_2.bridge.EarlierMeta1122.asked(block, name);
     }
 
     public static class StateImplementation extends BlockStateBase {
@@ -345,6 +345,7 @@ public class BlockStateContainer {
         @Override
         public <T extends Comparable<T>, V extends T> IBlockState withProperty(IProperty<T> property, V value) {
             Comparable<?> current = property == null ? null : values.get(property);
+            if (current == null && property instanceof org.kylebeep.legacyconnector.v1_12_2.bridge.EarlierMeta1122 earlier) return earlier.state(block, value);
             if (current == null && property instanceof org.kylebeep.legacyconnector.v1_12_2.bridge.MetaProperty1122 p && mcc$standIn()) {
                 return getBlock().getStateFromMeta(p.mcc$metaOf(value));
             }
@@ -370,7 +371,7 @@ public class BlockStateContainer {
         }
 
         private boolean mcc$standIn() {
-            return getBlock() instanceof org.kylebeep.legacyconnector.v1_12_2.bridge.Vanilla1122.VanillaBlock;
+            return getBlock() instanceof org.kylebeep.legacyconnector.v1_12_2.bridge.Vanilla1122.StandIn;
         }
 
         @SuppressWarnings({"unchecked", "rawtypes"})

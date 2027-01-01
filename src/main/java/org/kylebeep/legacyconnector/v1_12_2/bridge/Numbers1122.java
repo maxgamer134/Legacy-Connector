@@ -63,7 +63,7 @@ public final class Numbers1122 implements SavedNumbers.Lane {
             if (modern instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122Block) continue;
             var id = BuiltInRegistries.BLOCK.getKey(modern);
             int place = BuiltInRegistries.BLOCK.getId(modern);
-            // what 1.12.2 had has its number through its old name and comes last (the ores in deepslate read as blocks of their own, so they do not)
+            // what 1.12.2 had has its number through its old name and comes last
             boolean had = StatesBridge1122.vanillaToLegacy(modern.defaultBlockState()) != null;
             boolean low = !had && id.getNamespace().equals("minecraft");
             (had ? known : out).add(new WorldNumbers.Entry(id.toString(), true, place, MODERN + place, low ? WorldNumbers.Place.LOW : WorldNumbers.Place.PLAIN));

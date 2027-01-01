@@ -36,7 +36,7 @@ public final class OwnWorlds1710 {
         if (chunk instanceof legacyconnector.v1_7_10.net.minecraft.world.chunk.EmptyChunk) return false;
         Block before = (flags & 1) != 0 ? chunk.getBlock(x & 15, y, z & 15) : null;
         if (!chunk.func_150807_a(x & 15, y, z & 15, block, meta)) return false;
-        tell(world, chunk, x, y, z, before, block, flags);
+        world.markAndNotifyBlock(x, y, z, chunk, before, block, flags);
         return true;
     }
 
@@ -50,7 +50,7 @@ public final class OwnWorlds1710 {
         return true;
     }
 
-    /** 1.7.10's markAndNotifyBlock: the world's own methods, which a mod's class may answer. */
+    /** What 1.7.10's setBlockMetadataWithNotify did after it: the world's own methods, which a mod's class may answer. */
     private static void tell(World world, Chunk chunk, int x, int y, int z, Block before, Block now, int flags) {
         if ((flags & 2) != 0 && (!world.isRemote || (flags & 4) == 0) && chunk.func_150802_k()) world.markBlockForUpdate(x, y, z);
         if (world.isRemote || (flags & 1) == 0) return;

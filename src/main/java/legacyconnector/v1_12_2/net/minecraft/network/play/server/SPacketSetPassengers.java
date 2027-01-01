@@ -35,9 +35,9 @@ public class SPacketSetPassengers implements Packet<INetHandlerPlayClient> {
         buf.writeVarIntArray(new int[0]);
     }
 
-    /** Handled by the modern client as the modern packet. */
     @Override
     public void processPacket(INetHandlerPlayClient handler) {
+        handler.handleSetPassengers(this);
     }
 
     @Override

@@ -26,6 +26,14 @@ public final class RenderBox1201 {
         return of(be);
     }
 
+    /**
+     * The box NeoForge looks for in the view: a mod's block entity with a box of its own is asked whatever draws it, as Forge did. The game's renderers
+     * (a mod's chest under {@code ChestRenderer}) have boxes for the game's blocks.
+     */
+    public static AABB seen(BlockEntity be, java.util.function.Supplier<AABB> renderers) {
+        return be instanceof Own own ? own.getRenderBoundingBox() : renderers.get();
+    }
+
     /** {@code blockEntity.getRenderBoundingBox()}. */
     public static AABB of(BlockEntity be) {
         if (be instanceof Own own) return own.getRenderBoundingBox();

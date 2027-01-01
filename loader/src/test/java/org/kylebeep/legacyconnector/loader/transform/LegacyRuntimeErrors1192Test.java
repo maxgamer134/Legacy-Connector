@@ -130,10 +130,32 @@ class LegacyRuntimeErrors1192Test implements Opcodes {
         m.instructions.add(new MethodInsnNode(INVOKEVIRTUAL, "java/lang/String", "equals", "(Ljava/lang/Object;)Z", false));
         m.instructions.add(new InsnNode(IRETURN));
         n.methods.add(m);
-        assertEquals(1, ShadowFieldValues1201.apply(n));
+        assertEquals(1, ShadowFieldValues1201.apply(n, "1.19.2"));
         MethodInsnNode helper = (MethodInsnNode) m.instructions.get(2);
         assertEquals("org/kylebeep/legacyconnector/v1_20_1/migrate/PackPaths1201.legacyTagDirectory(Ljava/lang/String;)Ljava/lang/String;",
                 helper.owner + "." + helper.name + helper.desc);
-        assertEquals(0, ShadowFieldValues1201.apply(modClass("test/NotAMixin")));
+        assertEquals(0, ShadowFieldValues1201.apply(modClass("test/NotAMixin"), "1.19.2"));
+    }
+
+    /** Pets Mod 1.13.2 puts its renderers into the dispatcher's map at the end of the constructor, where 1.21.1 has an immutable map. */
+    @Test
+    void aHookOfTheRenderDispatcherWritesToTheOldMap() {
+        for (String source : List.of("1.13.2", "1.16.5", "1.17.1", "1.20.1")) {
+            ClassNode n = modClass("test/mixin/DispatcherMixin");
+            n.invisibleAnnotations = new java.util.ArrayList<>();
+            AnnotationNode mixin = new AnnotationNode("Lorg/spongepowered/asm/mixin/Mixin;");
+            mixin.values = new java.util.ArrayList<>(List.of("value", List.of(Type.getObjectType("net/minecraft/client/renderer/entity/EntityRenderDispatcher"))));
+            n.invisibleAnnotations.add(mixin);
+            MethodNode m = new MethodNode(ACC_PRIVATE, "onInit", "()Ljava/util/Map;", null, null);
+            m.instructions.add(new VarInsnNode(ALOAD, 0));
+            m.instructions.add(new FieldInsnNode(GETFIELD, n.name, "renderers", "Ljava/util/Map;"));
+            m.instructions.add(new InsnNode(ARETURN));
+            n.methods.add(m);
+            boolean old = source.compareTo("1.17") < 0;
+            assertEquals(old ? 1 : 0, ShadowFieldValues1201.apply(n, source), source);
+            assertEquals(3, m.instructions.size());
+            assertEquals(old ? INVOKESTATIC : GETFIELD, m.instructions.get(1).getOpcode(), source);
+            if (old) assertEquals("(Ljava/lang/Object;)Ljava/util/Map;", ((MethodInsnNode) m.instructions.get(1)).desc);
+        }
     }
 }

@@ -22,16 +22,13 @@ import legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntity;
 import legacyconnector.v1_7_10.net.minecraft.util.RegistryNamespaced;
 import legacyconnector.v1_7_10.net.minecraft.world.World;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.storage.PrimaryLevelData;
-import net.neoforged.neoforge.common.util.BlockSnapshot;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import org.kylebeep.legacyconnector.Allocated;
 import org.kylebeep.legacyconnector.BlocksLevel;
 import org.kylebeep.legacyconnector.GameForTests;
+import org.kylebeep.legacyconnector.core.PlacedAdds;
 
 /** A mod's block written over a vanilla one in the 1.7.10 block registry runs in the world's vanilla block. */
 class VanillaSwap1710Test {
@@ -261,26 +258,12 @@ class VanillaSwap1710Test {
         var state = modern.defaultBlockState();
         var swap = VanillaSwap1710.swapOf(modern, state);
         assertTrue(swap.added && swap.placedBy);
-        var pos = new BlockPos(3, 64, 5);
-        var air = Blocks.AIR.defaultBlockState();
-        var level = BlocksLevel.of(Map.of(pos, state)).withServer();
-        Allocated.set(level, Level.class, "levelData", Allocated.of(PrimaryLevelData.class));
-        var before = Allocated.of(BlockSnapshot.class);
-        Allocated.set(before, BlockSnapshot.class, "pos", pos);
-        Allocated.set(before, BlockSnapshot.class, "state", air);
-        level.capturedBlockSnapshots = new ArrayList<>(List.of(before));
-        for (boolean tile : new boolean[] {true, false}) {
-            mine.tile = tile;
-            mine.added = 0;
-            level.captureBlockSnapshots = true;
-            VanillaSwap1710.addedFirst(swap, level, pos, state); // the world's own onPlace is not mixed in here: only the replay is counted
-            level.captureBlockSnapshots = false;
-            assertTrue(VanillaSwap1710.onPlace(swap, level, pos, air, () -> {}));
-            assertEquals(tile ? 0 : 1, mine.added, "tile entity: " + tile);
-        }
         mine.tile = true;
-        assertTrue(VanillaSwap1710.onPlace(swap, level, pos, air, () -> {}));
-        assertEquals(2, mine.added, "a placement of its own is heard");
+        assertTrue(PlacedAdds.inWrite(state));
+        assertFalse(PlacedAdds.afterUse(state));
+        mine.tile = false;
+        assertTrue(PlacedAdds.inWrite(state), "1.7.10's chunk asked nothing before it called onBlockAdded");
+        assertTrue(PlacedAdds.afterUse(state));
     }
 
     static class OwnTile extends TileEntity {

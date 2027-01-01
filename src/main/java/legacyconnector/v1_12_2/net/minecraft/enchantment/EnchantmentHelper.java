@@ -46,13 +46,13 @@ public class EnchantmentHelper {
     }
 
     private static int mcc$ownLevel(Enchantment enchantment, ItemStack stack) {
-        NBTTagCompound tag = isBook(stack) ? stack.getTagCompound() : null;
-        boolean storedList = tag != null && tag.hasKey("StoredEnchantments", 9);
-        if (!storedList) {
+        boolean book = isBook(stack); // what a book stores is not on it: 1.12.2 read only the list of the enchantments that work
+        if (!book) {
             int modern = mcc$modernLevel(enchantment, stack);
             if (modern > 0) return modern;
         }
-        NBTTagList list = list(stack);
+        NBTTagList list = stack.getEnchantmentTagList();
+        if (list == null) return 0;
         int id = Enchantment.getEnchantmentID(enchantment);
         for (int i = 0; i < list.tagCount(); i++) {
             NBTTagCompound e = list.getCompoundTagAt(i);

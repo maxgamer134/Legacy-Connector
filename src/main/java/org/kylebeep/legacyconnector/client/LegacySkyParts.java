@@ -4,7 +4,7 @@ import java.util.Random;
 
 /**
  * The three meshes {@code RenderGlobal} built when it was made and drew its sky with, which mods' own sky renderers draw too: the plane above, the plane
- * below and the stars. 1.7.10 and 1.12.2 have the same vertices in the same order (read from both versions' {@code RenderGlobal}); all are quads.
+ * below and the stars. 1.7.10 and 1.12.2 have the same vertices in the same order (read from both versions' {@code RenderGlobal}); all are quads. The planes are cut finer here.
  */
 public final class LegacySkyParts {
     private LegacySkyParts() {}
@@ -13,15 +13,21 @@ public final class LegacySkyParts {
         void add(double x, double y, double z);
     }
 
-    /** The plane at {@code y}: 13 by 13 quads of 64 blocks, seen from below, or from above when {@code reverse}. */
+    /** The width of a quad of the planes. The original's was 64, with fog worked out per pixel; this game's sky shader works it out at the corners. */
+    static final int STEP = 16;
+
+    /**
+     * The plane at {@code y}, seen from below, or from above when {@code reverse}: -384 to 448 both ways, as the original's 13 by 13 quads of 64 blocks, but
+     * in quads of {@link #STEP}. With the original's, the fog of a sky above the player showed the tiles: a dark star with four points.
+     */
     public static void plane(float y, boolean reverse, Vertices out) {
-        for (int x = -384; x <= 384; x += 64) {
-            for (int z = -384; z <= 384; z += 64) {
-                int first = reverse ? x + 64 : x, second = reverse ? x : x + 64;
+        for (int x = -384; x < 448; x += STEP) {
+            for (int z = -384; z < 448; z += STEP) {
+                int first = reverse ? x + STEP : x, second = reverse ? x : x + STEP;
                 out.add(first, y, z);
                 out.add(second, y, z);
-                out.add(second, y, z + 64);
-                out.add(first, y, z + 64);
+                out.add(second, y, z + STEP);
+                out.add(first, y, z + STEP);
             }
         }
     }

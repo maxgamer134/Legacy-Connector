@@ -144,6 +144,12 @@ public class Minecraft {
         mcc$invokeInput("startUseItem");
     }
 
+    /** 1.6.4 and older had one method for both buttons (0 left, 1 right); mods call it by reflection to click as long as a button is held. */
+    public void clickMouse(int button) {
+        if (button == 0) clickMouse();
+        else if (button == 1) rightClickMouse();
+    }
+
     /** 1.7.10 {@code func_147112_ai}: middle click picks the block. */
     public void middleClickMouse() {
         mcc$invokeInput("pickBlock");
@@ -462,8 +468,9 @@ public class Minecraft {
         return mc().hasSingleplayerServer();
     }
 
+    /** The mods' reload listeners have run when this returns, as in 1.7.10; the packs themselves are read again at the end of the tick. */
     public void refreshResources() {
-        org.kylebeep.legacyconnector.core.client.LegacyResourceRefresh.request();
+        org.kylebeep.legacyconnector.core.client.LegacyResourceRefresh.request(org.kylebeep.legacyconnector.v1_7_10.client.LegacySprites.ModResources::mcc$asked);
     }
 
     /** Reloads the resource packs at the end of the tick (mods ask for it from anywhere; the reload itself runs on the render thread). */
@@ -743,6 +750,14 @@ public class Minecraft {
     }
 
     /** Phantom: the ticks a click into the air blocks the next one. */
+    /** Phantom field of 1.2.5 and older: the client's ticks since the game started. */
+    @Deprecated
+    public int ticksRan;
+
+    public static int mcc$get$ticksRan(Minecraft m) {
+        return mc() == null ? 0 : mc().gui.getGuiTicks();
+    }
+
     @Deprecated
     public int leftClickCounter;
 

@@ -223,9 +223,28 @@ public final class GameClassNames {
         return false;
     }
 
+    /** A name or descriptor with a type of a byte code library in it. */
     private static boolean byteCode(String name) {
         return name != null && (name.contains("/objectweb/asm/") || name.contains("javassist/") || name.contains("/spongepowered/asm/lib/")
-                || name.contains("/spongepowered/asm/mixin/transformer/"));
+                || name.contains("/spongepowered/asm/mixin/transformer/") || shadedAsm(name));
+    }
+
+    /** The classes every copy of ASM has, whatever package a library moved it to. */
+    private static final String[] ASM_CLASSES = {"Type", "ClassVisitor", "ClassWriter", "ClassReader", "ClassAdapter", "MethodVisitor", "FieldVisitor"};
+
+    /**
+     * ASM inside another library ({@code net/sf/cglib/asm/Type}, {@code org/mvel2/asm/ClassWriter}): CGLIB writes the classes it makes with the names its
+     * own {@code Type} asks for, and a class made with the old game's names finds none of them. Newer copies put a dollar sign before the name ({@code $Type}).
+     */
+    private static boolean shadedAsm(String name) {
+        for (int at = name.indexOf("/asm/"); at >= 0; at = name.indexOf("/asm/", at + 1)) {
+            int start = name.startsWith("$", at + 5) ? at + 6 : at + 5;
+            for (String type : ASM_CLASSES) {
+                int end = start + type.length();
+                if (name.startsWith(type, start) && (end == name.length() || !Character.isJavaIdentifierPart(name.charAt(end)))) return true;
+            }
+        }
+        return false;
     }
 
     /** What the constant was before {@link LegacyRemapper#mapString}, or null when it does not name a class or package this version of the game had. */

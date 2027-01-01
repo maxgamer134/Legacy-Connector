@@ -43,6 +43,7 @@ HEAP_TIMEOUT = 600
 STALL_DUMPS = (900, 1200)  # seconds after which a run still going has its threads written out (the upload takes heap-*.txt)
 PER_CLIENT, MAX_JOBS = 6, 200  # GitHub takes at most 256 jobs in one matrix
 PER_JOB = 3  # clients one job plays one after the other: a job's setup and build (about 2.7 minutes) took longer than a client (about 2)
+LOG_LIMIT = 200 << 20  # bytes of one game log: a game that only writes its log is ended there, before the disk is full
 RUN_TIMEOUT = 3600  # seconds for the scenarios of one client, its start included
 JOB_TIMEOUT = 4200  # seconds for all clients of the call; the workflow's own limit lies above it
 SEEN = re.compile(r"^  (?:server)?expect line (\d+) -> (.*)$", re.M)
@@ -413,6 +414,18 @@ def name_tables(doc):
     return {"VERIFY_EXTRA": "-Pmappings125"} if {e["line"][0] for e in doc["jars"]} & ({"1.0", "1.1", "1.2.5", "1.3.2"} | set(suite_jars.picker.NEIGHBOURS)) else {}
 
 
+def end_endless_logs(games, stop, every=10):
+    """Ends the client of a game folder whose log passes LOG_LIMIT, until {@code stop} is set; the judge then finds its steps unanswered."""
+    while not stop.wait(every):
+        for g in games:
+            for log in glob.glob(os.path.join(g, "logs", "*.log")):
+                if os.path.getsize(log) > LOG_LIMIT:
+                    print("ended: %s has %d MB" % (os.path.relpath(log, ROOT), os.path.getsize(log) >> 20), flush=True)
+                    dump_threads(os.path.join(OUT, "heap-threads.txt"), 0)
+                    client.kill_client(g)
+                    return
+
+
 def run(names, scs, limit=RUN_TIMEOUT):
     """(what went wrong with the client itself, one row of result.json per scenario) of the scenarios that share a client."""
     jars = jar_folder(names)
@@ -453,6 +466,8 @@ def run(names, scs, limit=RUN_TIMEOUT):
     for t in dumps:
         t.daemon = True
         t.start()
+    watched = threading.Event()
+    threading.Thread(target=end_endless_logs, args=(games, watched), daemon=True).start()
     with open(printed, "w", encoding="utf-8") as f:
         try:
             code = subprocess.run([sys.executable, os.path.join(HERE, "client.py"), "run"] + names, cwd=ROOT, env=env, stdout=f, stderr=subprocess.STDOUT,
@@ -461,6 +476,7 @@ def run(names, scs, limit=RUN_TIMEOUT):
             code = None
             for g in games:
                 client.kill_client(g)
+    watched.set()
     for t in dumps:
         t.cancel()
     read = ci_suite.read

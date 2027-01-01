@@ -25,3 +25,5 @@ net/minecraftforge/fml/client/config/GuiCheckBox	org/kylebeep/legacyconnector/v1
 # the log of startup messages was one package up until Forge 32
 net/minecraftforge/fml/StartupMessageManager	org/kylebeep/legacyconnector/v1_16_5/migrate/StartupMessageManager1165	hand
 net/minecraftforge/common/extensions/IForgeDimension	org/kylebeep/legacyconnector/v1_15_2/migrate/ForgeDimension1152	hand
+# Forge up to 1.16.1 wrote exceptions in its texts in another form ({0,exc,msg}, {0,exc,cls})
+net/minecraftforge/fml/ForgeI18n	org/kylebeep/legacyconnector/v1_15_2/migrate/ForgeI18n1152	hand

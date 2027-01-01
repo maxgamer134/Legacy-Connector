@@ -27,7 +27,7 @@ public final class LivingSteps1122 {
     private static final String ARMOR_PROPERTIES = "legacyconnector/v1_12_2/net/minecraftforge/common/ISpecialArmor$ArmorProperties";
     private static final String SOURCE = "Llegacyconnector/v1_12_2/net/minecraft/util/DamageSource;";
     /** The methods of the living entity class that run through this class. */
-    private static final Set<String> STEPS = Set.of("frostWalk", "checkTotemDeathProtection", "damageEntity");
+    private static final Set<String> STEPS = Set.of("frostWalk", "checkTotemDeathProtection", "damageEntity", "applyArmorCalculations");
 
     private LivingSteps1122() {}
 
@@ -40,7 +40,7 @@ public final class LivingSteps1122 {
 
         static final boolean WALK = LegacyHookTargets.hooked(LIVING, "frostWalk", "(Llegacyconnector/v1_12_2/net/minecraft/util/math/BlockPos;)V");
         static final boolean TOTEM = LegacyHookTargets.hooked(LIVING, "checkTotemDeathProtection", "(" + SOURCE + ")Z");
-        static final boolean ARMOUR = LegacyHookTargets.hooked(LIVING, "damageEntity", "(" + SOURCE + "F)V");
+        static final boolean ARMOUR = armourChanged((name, desc) -> LegacyHookTargets.hooked(LIVING, name, desc));
         static final boolean PLAYER_ARMOUR = LegacyHookTargets.hooked(ARMOR_PROPERTIES, "applyArmor",
                 "(L" + LIVING + ";Llegacyconnector/v1_12_2/net/minecraft/util/NonNullList;" + SOURCE + "D)F");
 
@@ -51,6 +51,11 @@ public final class LivingSteps1122 {
                 throw new IllegalStateException(e);
             }
         }
+    }
+
+    /** Whether the armour step or the calculation it asks (1.12.2's {@code damageEntity} calls it for every living thing but the player) is a mod's as well. */
+    static boolean armourChanged(java.util.function.BiPredicate<String, String> hooked) {
+        return hooked.test("damageEntity", "(" + SOURCE + "F)V") || hooked.test("applyArmorCalculations", "(" + SOURCE + "F)F");
     }
 
     /** Whether everything the mixin hooks in the living entity class runs through here, so that its views need no ticks, clicks or NBT of their own. */

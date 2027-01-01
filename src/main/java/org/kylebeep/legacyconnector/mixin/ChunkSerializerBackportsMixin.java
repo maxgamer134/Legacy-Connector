@@ -25,5 +25,6 @@ public abstract class ChunkSerializerBackportsMixin {
     @Inject(method = "read", at = @At("HEAD"))
     private static void legacyconnector$backports(ServerLevel level, PoiManager poi, RegionStorageInfo info, ChunkPos pos, CompoundTag tag, CallbackInfoReturnable<ProtoChunk> cir) {
         org.kylebeep.legacyconnector.compat.backport.BackportWorlds.chunk(tag, level.registryAccess());
+        org.kylebeep.legacyconnector.core.SwappedNames.chunk(tag);
     }
 }

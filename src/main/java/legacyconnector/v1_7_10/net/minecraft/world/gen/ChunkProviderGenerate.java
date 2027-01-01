@@ -65,6 +65,8 @@ public class ChunkProviderGenerate implements IChunkProvider {
 
     public ChunkProviderGenerate(World world, long seed, boolean mapFeaturesEnabled) {
         this.worldObj = world;
+        legacyconnector.v1_7_10.net.minecraft.world.gen.structure.MapGenStructure.mcc$of(world, strongholdGenerator, villageGenerator, mineshaftGenerator,
+                scatteredFeatureGenerator);
         this.mapFeaturesEnabled = mapFeaturesEnabled;
         this.rand = new Random(seed);
         this.field_147431_j = new NoiseGeneratorOctaves(rand, 16);

@@ -81,4 +81,27 @@ class AccessWorldTest {
         assertSame(world, AccessWorld.of(world));
         assertNull(AccessWorld.of(null));
     }
+
+    /** Light and heights come from the view, not from the open sky of a world a mod made. */
+    @Test
+    void aDarkViewIsDark() {
+        var dark = (legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess) java.lang.reflect.Proxy.newProxyInstance(getClass().getClassLoader(),
+                new Class<?>[] {legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess.class}, (proxy, method, args) -> switch (method.getName()) {
+                    case "getLightBrightnessForSkyBlocks" -> 2 << 20 | 5 << 4;
+                    case "getBlock" -> (int) args[1] == 64 ? legacyconnector.v1_7_10.net.minecraft.init.Blocks.stone : legacyconnector.v1_7_10.net.minecraft.init.Blocks.air;
+                    case "isAirBlock" -> (int) args[1] != 64;
+                    case "getHeight" -> 256;
+                    default -> throw new AssertionError(method.getName());
+                });
+        World world = (World) AccessWorld.of(dark);
+        assertEquals(5, world.getBlockLightValue(0, 70, 0));
+        assertEquals(5, world.getBlockLightValue_do(0, 70, 0, true));
+        assertEquals(5, world.getBlockLightValue_do(0, 70, 0, false));
+        assertEquals(5, world.getBlockLightValue_do(0, -3, 0, true));
+        assertEquals(2, world.getSkyBlockTypeBrightness(legacyconnector.v1_7_10.net.minecraft.world.EnumSkyBlock.Sky, 0, 70, 0));
+        assertEquals(5, world.getSkyBlockTypeBrightness(legacyconnector.v1_7_10.net.minecraft.world.EnumSkyBlock.Block, 0, 70, 0));
+        assertEquals(65, world.getHeightValue(0, 0));
+        assertEquals(65, world.getTopSolidOrLiquidBlock(0, 0));
+        assertEquals(65, world.getPrecipitationHeight(0, 0));
+    }
 }

@@ -30,5 +30,8 @@ class PlayingSounds1710Test {
         assertEquals("creeper.primed", view.getPositionedSoundLocation().getResourcePath());
         // asked again it is the same one, known by now
         assertSame(view, SoundHandler.INSTANCE.mcc$playingSounds(List.of(fuse), s -> s == view).values().iterator().next());
+        // a mod takes it out of the map: it plays on, but the sound manager no longer has it
+        SoundHandler.INSTANCE.mcc$takeOut(view);
+        assertEquals(java.util.Map.of(), SoundHandler.INSTANCE.mcc$playingSounds(List.of(fuse), s -> s == view));
     }
 }

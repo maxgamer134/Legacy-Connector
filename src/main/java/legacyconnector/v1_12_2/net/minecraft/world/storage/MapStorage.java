@@ -72,6 +72,16 @@ public class MapStorage {
         return turns.one(name, read);
     }
 
+    /** Shows the capabilities of the world this storage is of where Forge kept them; {@code WorldCapabilities1122} saves them, not this storage. */
+    public static void mcc$capabilities(DimensionDataStorage of, legacyconnector.v1_12_2.net.minecraftforge.common.capabilities.CapabilityDispatcher capabilities) {
+        var data = new legacyconnector.v1_12_2.net.minecraftforge.common.util.WorldCapabilityData(capabilities);
+        ((WorldSavedData) data).mcc$unsaved = true;
+        MapStorage shown = org.kylebeep.legacyconnector.core.LevelReleases.view(STORAGES, of, MapStorage::new);
+        synchronized (shown) {
+            shown.loadedDataMap.put(legacyconnector.v1_12_2.net.minecraftforge.common.util.WorldCapabilityData.ID, data);
+        }
+    }
+
     private synchronized WorldSavedData known(String name) {
         return loadedDataMap.get(name);
     }

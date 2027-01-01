@@ -232,6 +232,8 @@ public final class LegacyConnector {
         org.kylebeep.legacyconnector.mixinplugin.LegacyMixinPlugin.recordDroppedInjections();
         modBus.addListener(net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent.class,
                 e -> org.kylebeep.legacyconnector.mixinplugin.LegacyMixinPlugin.recordDroppedInjections());
+        // the types converted 1.20.1 data names: a copied kubejs folder has such data without any old mod
+        modBus.addListener(org.kylebeep.legacyconnector.v1_20_1.ForgeIds1201::onRegisterTypes);
         if (org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime.needed()) {
             org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime.init(modBus);
             // translated 1.20.1 jars are plain NeoForge mods or Connector's: the problems collector knows them by id
@@ -247,6 +249,9 @@ public final class LegacyConnector {
         org.kylebeep.legacyconnector.v1_7_10.bridge.BreakingTool.register(); // LegacyItems.breakingTool for every block break
         org.kylebeep.legacyconnector.core.ExitWatchdog.install();
         org.kylebeep.legacyconnector.core.worldgen.GenerationStallLog.register();
+        org.kylebeep.legacyconnector.core.worldgen.LateVeins.reader("1.12.2", legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenMinable::mcc$late);
+        org.kylebeep.legacyconnector.core.worldgen.LateVeins.reader("1.7.10", legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenMinable::mcc$late);
+        org.kylebeep.legacyconnector.core.worldgen.LateVeins.register();
         org.kylebeep.legacyconnector.core.degraded.LedgerStage.register(modBus, net.neoforged.neoforge.common.NeoForge.EVENT_BUS, net.neoforged.fml.loading.FMLEnvironment.dist);
         org.kylebeep.legacyconnector.core.problems.LegacyProblems.register(modBus);
         org.kylebeep.legacyconnector.core.LegacyCrashInfo.register();
@@ -404,6 +409,7 @@ public final class LegacyConnector {
             org.kylebeep.legacyconnector.core.client.LegacyGuiIcons.register();
             org.kylebeep.legacyconnector.core.client.LegacySplitSheets.register();
             org.kylebeep.legacyconnector.core.client.LegacySoundFileNames.register();
+            org.kylebeep.legacyconnector.core.client.ForgeOwnTextures.register();
         }
         // LOWEST: legacy loading runs after every modern mod registered its own entries for that registry.
         modBus.addListener(EventPriority.LOWEST, LegacyLifecycle::onRegister);
@@ -412,6 +418,7 @@ public final class LegacyConnector {
         modBus.addListener(LegacyLifecycle::onInterModEnqueue);
         modBus.addListener(GeneratedPack::onAddPackFinders);
         modBus.addListener(org.kylebeep.legacyconnector.core.pack.GameResourcesFolderPack::onAddPackFinders);
+        modBus.addListener(org.kylebeep.legacyconnector.core.pack.ItemGroupFiles::onAddPackFinders);
         modBus.addListener(org.kylebeep.legacyconnector.v1_7_10.LegacyModPacks::onAddPackFinders);
         modBus.addListener(LegacyNetwork::onRegisterPayloads);
         modBus.addListener(org.kylebeep.legacyconnector.core.numbers.NumbersSync::onRegisterPayloads);
@@ -472,6 +479,7 @@ public final class LegacyConnector {
         org.kylebeep.legacyconnector.compat.LibraryCompat.init(modBus);
         org.kylebeep.legacyconnector.v1_7_10.bridge.Achievements1710.register();
         org.kylebeep.legacyconnector.core.worldgen.LegacyStructureIndex.register();
+        org.kylebeep.legacyconnector.core.worldgen.KnownStarts.register();
         GeneratedPack.addRecipeContributor((type, out) -> {
             if (type == net.minecraft.server.packs.PackType.SERVER_DATA) org.kylebeep.legacyconnector.v1_12_2.bridge.RecipeBridge1122.generate(out);
         });
@@ -506,6 +514,7 @@ public final class LegacyConnector {
         org.kylebeep.legacyconnector.core.save.SaveVersion.check();
         org.kylebeep.legacyconnector.core.LevelUnloads.register(game);
         org.kylebeep.legacyconnector.core.DimensionWeather.register(game);
+        org.kylebeep.legacyconnector.core.SeenEffects.register(game);
         org.kylebeep.legacyconnector.core.pack.LegacyRecipeSync.register(game);
         org.kylebeep.legacyconnector.core.recipe.SameGridRecipes.register(game);
         EventBridge1710.register(game);

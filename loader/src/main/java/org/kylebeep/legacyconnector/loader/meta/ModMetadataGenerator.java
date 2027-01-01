@@ -147,6 +147,10 @@ public final class ModMetadataGenerator {
             o.addProperty("inCoreModJar", jar.coreModClass != null && !jar.coreModClass.isBlank());
             // Minecraft 1.2.5 jars are hosted as 1.4.7; the API reports the version the mod was written for
             if (jar.sourceVersion != null) o.addProperty("sourceVersion", jar.sourceVersion.id());
+            String letters = letters(jar);
+            if (letters != null) o.addProperty("letters", letters);
+            if (jar.version == org.kylebeep.legacyconnector.loader.LegacyVersion.VB1_7_3
+                    && org.kylebeep.legacyconnector.loader.BetaJars.side(jar) == org.kylebeep.legacyconnector.loader.mapping.BetaMappings.Side.SERVER) o.addProperty("serverNames", true);
             mods.add(o);
         }
         root.add("mods", mods);
@@ -229,5 +233,15 @@ public final class ModMetadataGenerator {
             }
         }
         return sb.append('"').toString();
+    }
+
+    /**
+     * The release whose obfuscated names the jar was compiled with, when its code was renamed to those of the version it is hosted as; {@code /server}
+     * after it for a build against the dedicated server's jar, which had names of its own before 1.3. The strings of the mod still have them.
+     */
+    static String letters(LegacyJar jar) {
+        if (jar.neighbour == null && (jar.sourceVersion == null || !jar.sourceVersion.isNotchSource())) return null;
+        String release = jar.neighbour != null ? jar.neighbour : jar.sourceVersion.id();
+        return jar.sourceVersion != null && jar.sourceVersion.isPre13() && jar.notchSide == 's' ? release + "/server" : release;
     }
 }

@@ -15,6 +15,7 @@ import org.spongepowered.asm.mixin.throwables.MixinError;
  * mixin of another mod targets: Mixin gives up on it with a {@link MixinError}, which extends {@link Error} directly, so it passed every such handler and
  * stopped the server; or a class of the client, which the loader refuses there with a {@link RuntimeException}. These methods answer the same as those of
  * {@link Class}, but throw a {@link NoClassDefFoundError} (cause: the other error) for both.
+ * Minecraft's own client classes are not even asked for there ({@link ClientSignatures}).
  * Every other error (out of memory, stack overflow, thread death) comes through as it is.
  *
  * <p>A public member of a class that is not public itself (package-private, or a private nested class) is handed out opened. The game and its libraries
@@ -25,13 +26,23 @@ public final class Declared {
     private Declared() {
     }
 
+    /** Whether this is a dedicated server. */
+    static java.util.function.BooleanSupplier server = ClientSignatures::onServer;
+
+    /** The methods of {@code owner} name a client class: what {@link #refused} says, without asking the loader, which logs an error line each time. */
+    private static void known(Class<?> owner, String client) {
+        if (client != null) throw new NoClassDefFoundError("a type " + owner.getName() + " names is a client class: " + client);
+    }
+
     /** {@link Class#getDeclaredMethods()}. */
     public static Method[] methods(Class<?> owner) {
+        if (server.getAsBoolean()) known(owner, ClientSignatures.declared(owner));
         return opened(ask(owner, owner::getDeclaredMethods));
     }
 
     /** {@link Class#getDeclaredMethod}. */
     public static Method method(Class<?> owner, String name, Class<?>... params) throws NoSuchMethodException {
+        if (server.getAsBoolean()) known(owner, ClientSignatures.declared(owner));
         try {
             return opened(owner.getDeclaredMethod(name, params));
         } catch (MixinError e) {
@@ -43,11 +54,13 @@ public final class Declared {
 
     /** {@link Class#getMethods()}. */
     public static Method[] publicMethods(Class<?> owner) {
+        if (server.getAsBoolean()) known(owner, ClientSignatures.publicMethods(owner));
         return opened(ask(owner, owner::getMethods));
     }
 
     /** {@link Class#getMethod}. */
     public static Method publicMethod(Class<?> owner, String name, Class<?>... params) throws NoSuchMethodException {
+        if (server.getAsBoolean()) known(owner, ClientSignatures.publicMethod(owner, name, params));
         try {
             return opened(owner.getMethod(name, params));
         } catch (MixinError e) {

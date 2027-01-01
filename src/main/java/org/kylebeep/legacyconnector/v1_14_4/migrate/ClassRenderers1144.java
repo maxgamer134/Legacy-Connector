@@ -33,6 +33,27 @@ public final class ClassRenderers1144 {
         listen();
     }
 
+    /** A renderer a mod put into the dispatcher's own map under the entity's class, without a factory. */
+    private record Given(net.minecraft.client.renderer.entity.EntityRenderer<?> renderer) implements IRenderFactory1165<Entity> {
+        @Override
+        @SuppressWarnings("unchecked")
+        public net.minecraft.client.renderer.entity.EntityRenderer<? super Entity> createRenderFor(net.minecraft.client.renderer.entity.EntityRenderDispatcher manager) {
+            return (net.minecraft.client.renderer.entity.EntityRenderer<? super Entity>) renderer;
+        }
+    }
+
+    /** {@code renderers.put(entityClass, renderer)}; the renderer a mod had put there before, or null. */
+    public static net.minecraft.client.renderer.entity.EntityRenderer<?> give(Class<?> entityClass, net.minecraft.client.renderer.entity.EntityRenderer<?> renderer) {
+        var before = given(entityClass);
+        register(entityClass, new Given(renderer));
+        return before;
+    }
+
+    /** The renderer {@link #give} was called with for exactly that class, or null. */
+    public static net.minecraft.client.renderer.entity.EntityRenderer<?> given(Class<?> entityClass) {
+        return BY_CLASS.get(entityClass) instanceof Given g ? g.renderer() : null;
+    }
+
     /** Whether a mod of that version found the renderer of an entity by its class: 1.15 keeps them by type and had none for a type without one. */
     static boolean byClass(String version) {
         return version.startsWith("1.14") || version.startsWith("1.13");

@@ -39,9 +39,9 @@ public class SPacketRemoveEntityEffect implements Packet<INetHandlerPlayClient> 
         buf.writeByte(legacyconnector.v1_12_2.net.minecraft.potion.Potion.getIdFromPotion(effectId));
     }
 
-    /** Handled by the modern client as the modern packet. */
     @Override
     public void processPacket(INetHandlerPlayClient handler) {
+        handler.handleRemoveEntityEffect(this);
     }
 
     @Override

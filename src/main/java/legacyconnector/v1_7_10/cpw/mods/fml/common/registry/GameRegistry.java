@@ -34,12 +34,14 @@ public class GameRegistry {
     }
 
     private static final java.util.Set<IWorldGenerator> worldGenerators = new java.util.LinkedHashSet<>();
+    private static final java.util.Map<IWorldGenerator, Integer> worldGeneratorIndex = new java.util.HashMap<>();
     /** Forge's generator list sorted by weight (read reflectively like {@code worldGenerators}). */
     private static final java.util.List<IWorldGenerator> sortedGeneratorList = new java.util.ArrayList<>();
 
     /** Forge recomputes {@code sortedGeneratorList} from the registered generators; callers invoke it reflectively. */
     private static void computeSortedGeneratorList() {
         java.util.List<IWorldGenerator> sorted = new java.util.ArrayList<>(worldGenerators);
+        sorted.sort(java.util.Comparator.comparingInt(g -> worldGeneratorIndex.getOrDefault(g, 0)));
         sortedGeneratorList.clear();
         sortedGeneratorList.addAll(sorted);
     }
@@ -47,7 +49,9 @@ public class GameRegistry {
     public static void registerWorldGenerator(IWorldGenerator generator, int modGenerationWeight) {
         synchronized (worldGenerators) {
             // a set in FML: a second registration of the same generator only changes its weight (WorldGenBridge)
-            if (worldGenerators.add(generator)) sortedGeneratorList.add(generator);
+            worldGenerators.add(generator);
+            worldGeneratorIndex.put(generator, modGenerationWeight);
+            computeSortedGeneratorList();
         }
         WorldGenBridge.register(generator, modGenerationWeight);
         org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge.generatorRegistered();
@@ -215,9 +219,10 @@ public class GameRegistry {
 
     public static ItemStack findItemStack(String modId, String name, int stackSize) {
         ItemStack custom = ItemBridge.customStack(modId, name, stackSize);
-        if (custom != null) return custom;
-        Item item = findItem(modId, name);
-        return item == null ? null : new ItemStack(item, stackSize, 0);
+        Item item = custom != null ? null : findItem(modId, name);
+        ItemStack found = custom != null ? custom : item == null ? null : new ItemStack(item, stackSize, 0);
+        if (found != null) ItemStack.mcc$set$stackSize(found, Math.min(stackSize, found.getMaxStackSize()));
+        return found;
     }
 
     /**

@@ -44,6 +44,39 @@ class LegacyFont1122Test {
         assertEquals(10 + 5 * 6, end);
     }
 
+    /** Every character 6 wide. */
+    static class Wide extends FontRenderer {
+        @Override
+        public int getCharWidth(char c) {
+            return 6;
+        }
+    }
+
+    @Test
+    void aTextIsBrokenIntoOneTextWithLineBreaks() {
+        var font = new Wide();
+        assertEquals("§cDraw it\n§con", font.wrapFormattedStringToWidth("§cDraw it on", 45), "at the last blank, the colour goes on");
+        assertEquals("abcd", font.wrapFormattedStringToWidth("abcd", 24), "fits");
+        assertEquals("ab\ncd", font.wrapFormattedStringToWidth("abcd", 12), "no blank");
+        assertEquals(List.of("§cDraw it", "§con"), font.listFormattedStringToWidth("§cDraw it on", 45));
+        assertEquals(List.of("a", "", "b"), font.listFormattedStringToWidth("a\n\nb", 45));
+        assertEquals(List.of("a"), font.listFormattedStringToWidth("a\n", 45), "no line after the last break");
+        assertEquals(List.of("", "a"), font.listFormattedStringToWidth("a", 3), "narrower than a character");
+    }
+
+    /** The drawing of split text asks for the lines here: a mod's own way to break text is used. */
+    @Test
+    void aRendererThatBreaksTextItself() {
+        var font = new Wide() {
+            @Override
+            public String wrapFormattedStringToWidth(String text, int width) {
+                return text.replace('|', '\n');
+            }
+        };
+        assertEquals(List.of("ab", "cd"), font.listFormattedStringToWidth("ab|cd", 500));
+        assertEquals(2 * font.FONT_HEIGHT, font.getWordWrappedHeight("ab|cd", 500));
+    }
+
     @Test
     void theShadowPassIsDarkerAndDrawnFirst() {
         RecordingRenderer font = new RecordingRenderer();

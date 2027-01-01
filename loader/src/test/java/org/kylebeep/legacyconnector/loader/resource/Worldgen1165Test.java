@@ -230,7 +230,7 @@ class Worldgen1165Test {
 
     /** Pixelmon 9's shrine pools: an element of weight 0 (never picked in 1.16) made 1.21.1 reject the pool and with it every new world. */
     @Test
-    void poolElementsOfWeightZeroAreLeftOutAndHugeWeightsCapped() {
+    void poolElementsOfWeightZeroAreLeftOutAndHugeWeightsSplit() {
         Map<String, byte[]> m = new LinkedHashMap<>();
         m.put("pack.mcmeta", "{\"pack\":{\"pack_format\":6,\"description\":\"x\"}}".getBytes(StandardCharsets.UTF_8));
         m.put("data/m/worldgen/template_pool/shrine.json", """
@@ -242,11 +242,32 @@ class Worldgen1165Test {
         DataConverter1201.Stats stats = new DataConverter1201.Stats();
         Map<String, byte[]> out = Worldgen1165.applyAll(m, stats);
         var elements = json(out.get("data/m/worldgen/template_pool/shrine.json")).getAsJsonArray("elements");
-        assertEquals(2, elements.size());
+        assertEquals(4, elements.size());
         assertEquals("m:a", elements.get(0).getAsJsonObject().getAsJsonObject("element").get("location").getAsString());
         assertEquals(2, elements.get(0).getAsJsonObject().get("weight").getAsInt());
-        assertEquals("m:b", elements.get(1).getAsJsonObject().getAsJsonObject("element").get("location").getAsString());
-        assertEquals(150, elements.get(1).getAsJsonObject().get("weight").getAsInt());
+        int b = 0;
+        for (int i = 1; i < 4; i++) {
+            assertEquals("m:b", elements.get(i).getAsJsonObject().getAsJsonObject("element").get("location").getAsString());
+            int weight = elements.get(i).getAsJsonObject().get("weight").getAsInt();
+            assertTrue(weight >= 1 && weight <= 150, "weight " + weight);
+            b += weight;
+        }
+        assertEquals(400, b);
+    }
+
+    /** A selector without a decorator in an old pack, naming features the mod registers in code. */
+    @Test
+    void anOldPacksSelectorNamesPlacedFeatures() {
+        Map<String, byte[]> m = new LinkedHashMap<>();
+        m.put("pack.mcmeta", "{\"pack\":{\"pack_format\":6,\"description\":\"x\"}}".getBytes(StandardCharsets.UTF_8));
+        m.put("data/m/worldgen/configured_feature/figure.json",
+                "{\"type\":\"minecraft:simple_random_selector\",\"config\":{\"features\":[\"m:figure_oak\",\"m:figure_birch\"]}}".getBytes(StandardCharsets.UTF_8));
+        Map<String, byte[]> out = Worldgen1165.applyAll(m, new DataConverter1201.Stats());
+        var features = json(out.get("data/m/worldgen/configured_feature/figure.json")).getAsJsonObject("config").getAsJsonArray("features");
+        assertEquals("[{\"feature\":\"m:figure_oak\",\"placement\":[]},{\"feature\":\"m:figure_birch\",\"placement\":[]}]", features.toString());
+        assertEquals("m:figure", json(out.get("data/m/worldgen/placed_feature/figure.json")).get("feature").getAsString());
+        m.put("pack.mcmeta", "{\"pack\":{\"pack_format\":15,\"description\":\"x\"}}".getBytes(StandardCharsets.UTF_8));
+        assertTrue(Worldgen1165.applyAll(m, new DataConverter1201.Stats()) == m, "a pack of today's form is left alone");
     }
 
     @Test
@@ -406,6 +427,22 @@ class Worldgen1165Test {
         assertEquals("mymod:poisson", m.get("decorator").getAsString());
         assertEquals(6, m.getAsJsonObject("config").get("radius").getAsInt());
         assertNull(Worldgen1165.configuredDecorator("[]"));
+    }
+
+    /** A biome names a feature no file of the jar makes: the running game is asked, in the place the file gives it. */
+    @Test
+    void aFeatureRegisteredInCodeIsLeftToTheRunningGame() {
+        Map<String, byte[]> m = new LinkedHashMap<>();
+        m.put("data/m/worldgen/configured_feature/rock.json", "{\"type\":\"m:rock\",\"config\":{}}".getBytes(StandardCharsets.UTF_8));
+        m.put("data/m/worldgen/biome/meadow.json", "{\"depth\":0.1,\"features\":[[],[],[],[],[],[],[\"m:vein\",\"m:rock\",\"other:seam\"],[],[],[]],\"carvers\":{}}"
+                .getBytes(StandardCharsets.UTF_8));
+        Map<String, byte[]> out = Worldgen1165.applyAll(m, new DataConverter1201.Stats());
+        assertEquals("[\"m:rock\"]", json(out.get("data/m/worldgen/biome/meadow.json")).getAsJsonArray("features").get(6).toString());
+        JsonObject modifier = null;
+        for (var e : out.entrySet()) if (e.getKey().startsWith("data/legacyconnector/forge/biome_modifier/")) modifier = json(e.getValue());
+        assertEquals(JsonParser.parseString("""
+                {"type": "legacyconnector:named_features_1165", "biome": "m:meadow",
+                 "named": [{"step": 6, "at": 0, "feature": "m:vein"}, {"step": 6, "at": 2, "feature": "other:seam"}]}"""), modifier);
     }
 
     /** 1.17's growing plant is the layer's feature; its vegetation patch names a tag by the plain id and its plants as a configured feature. */

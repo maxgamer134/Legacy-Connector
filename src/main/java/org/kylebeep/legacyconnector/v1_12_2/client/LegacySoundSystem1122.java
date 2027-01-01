@@ -162,6 +162,11 @@ public final class LegacySoundSystem1122 implements Library.Backend {
         }
     }
 
+    /** The source {@code sound} plays, or null for a sound of the game. */
+    static Source sourceOf(SoundInstance sound) {
+        return sound instanceof Instance i ? i.src : null;
+    }
+
     /** What is left of a source at x, y, z, heard from the camera. */
     private static float falloff(int model, float distOrRoll, double x, double y, double z, boolean mono) {
         var camera = Minecraft.getInstance().gameRenderer.getMainCamera();

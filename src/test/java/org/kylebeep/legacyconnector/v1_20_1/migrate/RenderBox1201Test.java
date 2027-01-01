@@ -45,6 +45,23 @@ class RenderBox1201Test {
         assertEquals(new AABB(POS), RenderBox1201.standard(new Machine()), "super.getRenderBoundingBox() is the default, not the override");
     }
 
+    /** A mod's chest under the game's chest renderer: LevelRenderer asked the block entity, never the renderer. */
+    @Test
+    void theTilesOwnBoxCountsWhateverRendererDrawsIt() throws java.io.IOException {
+        AABB games = new AABB(POS);
+        assertSame(Machine.BOX, RenderBox1201.seen(new Machine(), () -> games));
+        assertSame(games, RenderBox1201.seen(new BarrelBlockEntity(POS, Blocks.BARREL.defaultBlockState()), () -> games));
+        // the one place NeoForge asks, which the mixin wraps
+        var hooks = new org.objectweb.asm.tree.ClassNode();
+        try (var in = RenderBox1201Test.class.getClassLoader().getResourceAsStream("net/neoforged/neoforge/client/ClientHooks.class")) {
+            new org.objectweb.asm.ClassReader(in).accept(hooks, 0);
+        }
+        long asked = hooks.methods.stream().filter(m -> m.name.equals("isBlockEntityRendererVisible")).flatMap(m -> java.util.stream.StreamSupport.stream(m.instructions.spliterator(), false))
+                .filter(i -> i instanceof org.objectweb.asm.tree.MethodInsnNode c && c.owner.equals("net/minecraft/client/renderer/blockentity/BlockEntityRenderer")
+                        && c.name.equals("getRenderBoundingBox") && c.desc.equals("(Lnet/minecraft/world/level/block/entity/BlockEntity;)Lnet/minecraft/world/phys/AABB;")).count();
+        assertEquals(1, asked);
+    }
+
     @Test
     void theDefaultFollowsTheBlock() {
         assertEquals(new AABB(POS), RenderBox1201.of(new BarrelBlockEntity(POS, Blocks.BARREL.defaultBlockState())));

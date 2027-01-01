@@ -108,6 +108,6 @@ public class BlockOre extends Block {
     /** The ore itself, without a subtype. */
     @Override
     public ItemStack getItem(World worldIn, BlockPos pos, IBlockState state) {
-        return new ItemStack(this);
+        return mcc$picked(new ItemStack(this), worldIn, pos);
     }
 }

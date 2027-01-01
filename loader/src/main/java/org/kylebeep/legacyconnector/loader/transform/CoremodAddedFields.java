@@ -11,6 +11,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import org.kylebeep.legacyconnector.loader.LegacyJar;
 import org.kylebeep.legacyconnector.loader.LegacyVersion;
+import org.kylebeep.legacyconnector.loader.mapping.NotchNames;
 import org.kylebeep.legacyconnector.loader.shim.ClassInfo;
 import org.kylebeep.legacyconnector.loader.shim.ShimIndex;
 import org.kylebeep.legacyconnector.loader.shim.ShimIndexGenerator;
@@ -213,6 +214,11 @@ public final class CoremodAddedFields {
      * stack is the same before and after (no branch is added, so the class's stack map frames stay valid). Two more stack slots are needed at most.
      */
     static InsnList access(FieldInsnNode f, String keyOwner) {
+        return access(f, keyOwner, Type.getType(f.desc).getInternalName());
+    }
+
+    /** {@code typeName}: the field's type by the name the run time knows it by (the access itself may name it by its obfuscated one). */
+    private static InsnList access(FieldInsnNode f, String keyOwner, String typeName) {
         boolean get = f.getOpcode() == Opcodes.GETFIELD;
         Type type = Type.getType(f.desc);
         String kind;
@@ -228,7 +234,7 @@ public final class CoremodAddedFields {
         call.add(new LdcInsnNode(key(keyOwner, f.name)));
         if (get && kind.isEmpty() && type.getSort() == Type.OBJECT) {
             // with the field's legacy type: a back reference nothing wrote reads as the owner of the object (CoremodState.get)
-            call.add(new LdcInsnNode(type.getInternalName()));
+            call.add(new LdcInsnNode(typeName));
             call.add(new MethodInsnNode(Opcodes.INVOKESTATIC, FIELDS, "get", "(Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/Object;", false));
             call.add(new TypeInsnNode(Opcodes.CHECKCAST, type.getInternalName()));
         } else if (get) {
@@ -286,9 +292,9 @@ public final class CoremodAddedFields {
                     boolean touched = false;
                     for (AbstractInsnNode insn : m.instructions.toArray()) {
                         if (!(insn instanceof FieldInsnNode f) || (f.getOpcode() != Opcodes.GETFIELD && f.getOpcode() != Opcodes.PUTFIELD)) continue;
-                        String owner = declaring(f.owner, f.name, f.desc, applied, supers);
+                        String owner = declaring(f.owner, f.name, supers.named(f.desc), applied, supers);
                         if (owner == null) continue;
-                        m.instructions.insert(f, access(f, owner));
+                        m.instructions.insert(f, access(f, owner, supers.game(Type.getType(f.desc).getInternalName())));
                         m.instructions.remove(f);
                         touched = true;
                         n++;
@@ -344,13 +350,15 @@ public final class CoremodAddedFields {
      * chain that got it, when no class on the way declares a field of that name and type. A transformer that patches every subclass of a game class names
      * the subclass, and its chain often leaves the jar: through a library mod's base class, or through a game class between it and the patched one
      * (a block class over {@code BlockContainer}, the field on {@code Block}). Null when it is no added field.
+     * <p>In the jars of the id-based versions the game's classes still have their obfuscated names here, the added fields are listed by the readable ones. Such a
+     * jar may also carry its own copy of the patched class with the field in it (Crafting Dead's {@code bbj}): the copy is dropped, so the added field counts.
      */
     private static String declaring(String owner, String name, String desc, Map<String, Map<String, Added>> applied, Supers supers) {
         String id = name + ":" + desc;
         String c = owner;
         for (int depth = 0; c != null && depth < 64; depth++) {
-            Map<String, Added> added = applied.get(c);
-            if (added != null && added.containsKey(id)) return c;
+            Map<String, Added> added = applied.get(supers.game(c));
+            if (added != null && added.containsKey(id)) return supers.game(c); // the name its value is kept under
             if (supers.declares(c, name, desc)) return null; // the mod's class declares the field itself
             c = supers.of(c);
         }
@@ -363,12 +371,27 @@ public final class CoremodAddedFields {
         private final Map<String, byte[]> classes;
         private final Map<String, ClassInfo> peers;
         private final Map<String, ClassInfo> own = new HashMap<>();
+        /** The obfuscated names of the game's classes in a jar of an id-based version, else null. */
+        private final NotchNames notch;
         /** The other jars' classes by the names they have in their jars; built when a chain first leaves this jar. */
 
         Supers(LegacyVersion version, Map<String, byte[]> classes, Map<String, ClassInfo> peers) {
             this.version = version;
             this.classes = classes;
             this.peers = peers;
+            this.notch = version.numericIds() ? NotchNames.get(version.id()) : null;
+        }
+
+        /** The readable name of a class of the game that is named by its obfuscated one; any other name as it is. */
+        String game(String c) {
+            String mcp = notch == null || c.indexOf('/') >= 0 ? null : notch.mcpClass(c);
+            return mcp == null ? c : mcp;
+        }
+
+        /** A field descriptor with the readable name of its class. */
+        String named(String desc) {
+            int l = desc.indexOf('L');
+            return notch == null || l < 0 ? desc : desc.substring(0, l + 1) + game(desc.substring(l + 1, desc.length() - 1)) + ";";
         }
 
         String of(String c) {
@@ -376,7 +399,7 @@ public final class CoremodAddedFields {
             if (info != null) return info.superName;
             ClassInfo peer = peer(c);
             if (peer != null) return peer.originalSupers == null ? null : peer.originalSupers[0];
-            LegacyHierarchyData.Entry game = LegacyHierarchyData.forVersion(version).get(c);
+            LegacyHierarchyData.Entry game = LegacyHierarchyData.forVersion(version).get(game(c));
             return game == null ? null : game.superName();
         }
 

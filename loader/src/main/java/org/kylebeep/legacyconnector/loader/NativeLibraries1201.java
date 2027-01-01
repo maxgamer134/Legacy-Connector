@@ -176,21 +176,21 @@ public final class NativeLibraries1201 {
         return out;
     }
 
-    /** Dependency mod id (lower case, without forge/minecraft/neoforge) to mandatory?, from the jar's mods.toml. */
+    /** Dependency mod id (lower case, without forge/minecraft/neoforge) to mandatory on this side?, from the jar's mods.toml. */
     static Map<String, Boolean> dependencies(LegacyJar jar) {
         Map<String, Boolean> out = new java.util.LinkedHashMap<>();
         try (ZipFile zip = new ZipFile(jar.existing().toFile())) {
             ZipEntry e = zip.getEntry("META-INF/mods.toml");
             if (e == null) return out;
-            parseDependencies(new String(zip.getInputStream(e).readAllBytes(), StandardCharsets.UTF_8), out);
+            parseDependencies(new String(zip.getInputStream(e).readAllBytes(), StandardCharsets.UTF_8), "CLIENT".equals(LegacyModLocator.side()), out);
         } catch (IOException | RuntimeException ignored) {
             // unreadable: the translator reports it
         }
         return out;
     }
 
-    static void parseDependencies(String toml, Map<String, Boolean> out) {
-        ModsToml.dependencies(toml).forEach((id, mandatory) -> {
+    static void parseDependencies(String toml, Boolean client, Map<String, Boolean> out) {
+        ModsToml.dependencies(toml, client).forEach((id, mandatory) -> {
             if (!id.equals("forge") && !id.equals("minecraft") && !id.equals("neoforge")) out.merge(id, mandatory, (x, y) -> x || y);
         });
     }
@@ -272,10 +272,12 @@ public final class NativeLibraries1201 {
         return roots;
     }
 
+    /** A class in a package of fewer segments ({@code library/api/Point}) is a root of its own: the package's name would take in packages that are not the library's. */
     private static void addRoot(Set<String> roots, String name) {
         if (!name.endsWith(".class") || name.startsWith("META-INF/")) return;
         String[] parts = name.split("/");
         if (parts.length >= 4) roots.add(parts[0] + "/" + parts[1] + "/" + parts[2] + "/");
+        else if (parts.length > 1 && name.indexOf('$') < 0) roots.add(name.substring(0, name.length() - ".class".length()));
     }
 
     private static volatile Set<LegacyJar> replacedByNative = Set.of();

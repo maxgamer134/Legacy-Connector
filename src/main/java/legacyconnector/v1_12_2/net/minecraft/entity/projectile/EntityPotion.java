@@ -108,8 +108,9 @@ public class EntityPotion extends EntityThrowable {
                     if (m.getEffect().value().isInstantenous()) {
                         m.getEffect().value().applyInstantenousEffect(mcc$entity, getThrower() == null ? null : getThrower().mcc$entity, living, m.getAmplifier(), scale);
                     } else {
-                        int duration = (int) (scale * m.getDuration() + 0.5D);
-                        if (duration > 20) living.addEffect(new net.minecraft.world.effect.MobEffectInstance(m.getEffect(), duration, m.getAmplifier(),
+                        int duration = (int) (scale * org.kylebeep.legacyconnector.core.EndlessEffects.toOld(m) + 0.5D);
+                        if (duration > 20) living.addEffect(new net.minecraft.world.effect.MobEffectInstance(m.getEffect(),
+                                org.kylebeep.legacyconnector.core.EndlessEffects.toModern(duration), m.getAmplifier(),
                                 m.isAmbient(), m.isVisible()), mcc$entity);
                     }
                 }

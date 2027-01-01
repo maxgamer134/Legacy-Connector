@@ -196,6 +196,7 @@ public class LegacyMenu1122 extends AbstractContainerMenu {
         EntityPlayer p = legacyPlayer(player);
         if (p == null) return net.minecraft.world.item.ItemStack.EMPTY;
         var result = legacy.transferStackInSlot(p, index);
+        legacy.mcc$transferred(index, result);
         return result == null ? net.minecraft.world.item.ItemStack.EMPTY : Stacks1122.toModern(result);
     }
 

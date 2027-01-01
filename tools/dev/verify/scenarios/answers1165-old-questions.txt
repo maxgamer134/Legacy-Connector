@@ -1,0 +1,47 @@
+# Old answers asked inside the game's own classes, with 1.16.5 mods in a real client: a mod's own damage source against a fire test, a click on a menu that is not open, the stack
+# on the cursor when Quark's backpack page is changed for the inventory's, and the names of the loot modifier files.
+mods: 1.16.5 Quark-r2.4-322
+mods: 1.16.5 AutoRegLib-1.6-49
+mods: 1.16.5 repurposed_structures_forge-3.4.7+1.16.5
+world: minecraft:flat
+failures: all
+cmd /gamemode survival @s
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /tp @s 0.5 201 -1.5 0 20
+cmd /fill -6 200 -6 6 200 6 minecraft:stone
+js T=Java.type;N=function(n){return T('net.minecraft.'+n);};BR=N('core.registries.BuiltInRegistries');IT=N('world.item.Items');IS=N('world.item.ItemStack'); SV=function(f){return server.submit(new (T('java.util.function.Supplier'))({get:function(){try{return ''+f(server.overworld(),server.getPlayerList().getPlayers().get(0));}catch(e){return 'threw '+e;}}})).join();}; HAS=function(c,n){var m=T(c).class.getDeclaredMethods(),k=0;for(var i=0;i<m.length;i++)if((''+m[i].getName()).indexOf('legacyconnector$'+n)>=0)k++;return n+' '+k;}; ST=function(s){return BR.ITEM.getKey(s.getItem()).getPath()+' '+s.getCount();}; PACK=T('vazkii.quark.addons.oddities.container.BackpackContainer');
+wait 20
+# the questions are in the classes of the running game
+expect ^ownFlags [1-9], oldPouring [2-9], cursorOfThePlayer [1-9], fileName [1-9], oldRemove [1-9]$ :: [HAS('net.minecraft.advancements.critereon.DamageSourcePredicate','ownFlags'),HAS('net.minecraft.world.item.BucketItem','oldPouring'),HAS('net.minecraft.world.inventory.AbstractContainerMenu','cursorOfThePlayer'), HAS('net.neoforged.neoforge.common.loot.LootModifierManager','fileName'),HAS('net.minecraft.client.multiplayer.ClientLevel','oldRemove')].join(', ')
+expect ^plain false fire true$ :: SV(function(lv,p){var S=T('org.kylebeep.legacyconnector.v1_19_2.migrate.LegacyDamageSource1192'),P=N('advancements.critereon.DamageSourcePredicate$Builder').damageType().tag(N('advancements.critereon.TagPredicate').is(N('tags.DamageTypeTags').IS_FIRE)).build(), a=new S('a_mods_own'),b=new S('a_mods_own');b.setIsFire();return 'plain '+P.matches(lv,p.position(),a)+' fire '+P.matches(lv,p.position(),b);})
+# the backpack is worn: its menu is Quark's own
+cmd /item replace entity @s armor.chest with quark:backpack
+wait 10
+expect ^open true slot dirt 5 cursor air 0$ :: SV(function(lv,p){p.getInventory().setItem(8,IS.EMPTY);p.inventoryMenu.setCarried(new IS(IT.DIRT,5));var m=new PACK(99,p),at=-1;for(var i=0;i<m.slots.size();i++){var s=m.slots.get(i);if(s.container==p.getInventory()&&s.getContainerSlot()==8)at=i;} m.clicked(at|0,0,N('world.inventory.ClickType').PICKUP,p);return 'open '+(p.containerMenu==p.inventoryMenu)+' slot '+ST(p.getInventory().getItem(8))+' cursor '+ST(p.inventoryMenu.getCarried());})
+js SV(function(lv,p){p.inventoryMenu.setCarried(new IS(IT.PAPER,3));return 'held';})
+js T('vazkii.quark.base.network.QuarkNetwork').sendToServer(new (T('vazkii.quark.base.network.message.HandleBackpackMessage'))(true))
+wait 20
+expect ^backpack cursor paper 3$ :: SV(function(lv,p){return (PACK.class.isInstance(p.containerMenu)?'backpack':p.containerMenu==p.inventoryMenu?'inventory':'other')+' cursor '+ST(p.containerMenu.getCarried());})
+shot backpack-page
+js T('vazkii.quark.base.network.QuarkNetwork').sendToServer(new (T('vazkii.quark.base.network.message.HandleBackpackMessage'))(false))
+wait 20
+expect ^inventory cursor paper 3$ :: SV(function(lv,p){return (PACK.class.isInstance(p.containerMenu)?'backpack':p.containerMenu==p.inventoryMenu?'inventory':'other')+' cursor '+ST(p.containerMenu.getCarried());})
+# a stack that lies on the inventory's menu while the backpack is open is not lost when the paper comes back to it
+js T('vazkii.quark.base.network.QuarkNetwork').sendToServer(new (T('vazkii.quark.base.network.message.HandleBackpackMessage'))(true))
+wait 20
+js SV(function(lv,p){p.inventoryMenu.setCarried(new IS(IT.GOLD_INGOT,7));return 'left behind';})
+js T('vazkii.quark.base.network.QuarkNetwork').sendToServer(new (T('vazkii.quark.base.network.message.HandleBackpackMessage'))(false))
+wait 20
+expect ^cursor paper 3 bag paper 0 gold 7$ :: SV(function(lv,p){return 'cursor '+ST(p.containerMenu.getCarried())+' bag paper '+p.getInventory().countItem(IT.PAPER)+' gold '+p.getInventory().countItem(IT.GOLD_INGOT);})
+# opened with a stack on the cursor and closed by the player: the paper is in the bag
+js T('vazkii.quark.base.network.QuarkNetwork').sendToServer(new (T('vazkii.quark.base.network.message.HandleBackpackMessage'))(true))
+wait 20
+expect ^backpack cursor paper 3$ :: SV(function(lv,p){return (PACK.class.isInstance(p.containerMenu)?'backpack':p.containerMenu==p.inventoryMenu?'inventory':'other')+' cursor '+ST(p.containerMenu.getCarried());})
+js mc.player.closeContainer()
+wait 20
+expect ^cursor air 0 bag paper 3 gold 7$ :: SV(function(lv,p){return 'cursor '+ST(p.containerMenu.getCarried())+' bag paper '+p.getInventory().countItem(IT.PAPER)+' gold '+p.getInventory().countItem(IT.GOLD_INGOT);})
+logabsent InvalidInjectionException
+logabsent MixinApplyError
+logabsent Error loading class: .*legacyconnector
+logabsent NoSuchFieldError

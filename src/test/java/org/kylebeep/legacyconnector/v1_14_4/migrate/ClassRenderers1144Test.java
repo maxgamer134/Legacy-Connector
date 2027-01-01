@@ -48,6 +48,21 @@ class ClassRenderers1144Test {
         assertNull(ClassRenderers1144.nearestOfTheGame(Mob.class, Map.of(Entity.class, "box")::get));
     }
 
+    /** Pets Mod 1.13.2 puts renderers into the dispatcher's map by class, with no dispatcher state needed. */
+    @Test
+    void aRendererPutIntoTheOldMapIsKeptByItsClass() throws ReflectiveOperationException {
+        org.kylebeep.legacyconnector.GameForTests.boot();
+        var dispatcher = org.kylebeep.legacyconnector.Allocated.of(net.minecraft.client.renderer.entity.EntityRenderDispatcher.class);
+        var first = org.kylebeep.legacyconnector.Allocated.of(net.minecraft.client.renderer.entity.NoopRenderer.class);
+        var second = org.kylebeep.legacyconnector.Allocated.of(net.minecraft.client.renderer.entity.NoopRenderer.class);
+        var map = org.kylebeep.legacyconnector.v1_16_5.client.EntityRenderers1165.ofDispatcher(dispatcher);
+        assertNull(map.put(GhoulKing.class, first));
+        assertSame(first, map.get(GhoulKing.class));
+        assertSame(first, map.put(GhoulKing.class, second));
+        assertSame(second, org.kylebeep.legacyconnector.v1_16_5.client.EntityRenderers1165.ofDispatcher(dispatcher).get(GhoulKing.class));
+        assertNull(ClassRenderers1144.given(Ghoul.class));
+    }
+
     @Test
     void onlyTheVersionsThatLookedByClass() {
         assertTrue(ClassRenderers1144.byClass("1.13.2"));

@@ -98,6 +98,8 @@ public final class Carvers1182 {
 
     /** {@code carver.canReplaceBlock(state)} (1.18.2): the carver's own set, else the overworld's carvable blocks; a game carver's set adds to those. */
     public static boolean canReplaceBlock(WorldCarver<?> carver, BlockState state) {
+        // a 1.16 mod's carver keeps its blocks itself
+        if (carver instanceof org.kylebeep.legacyconnector.v1_16_5.world.WorldCarver1165 own) return own.replaces(state);
         Set<Block> blocks = replaceableOf(carver);
         if (blocks == null || isGameCarver(carver) && state.is(BlockTags.OVERWORLD_CARVER_REPLACEABLES)) {
             return state.is(BlockTags.OVERWORLD_CARVER_REPLACEABLES);

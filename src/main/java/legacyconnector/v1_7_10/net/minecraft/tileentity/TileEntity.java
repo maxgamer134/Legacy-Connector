@@ -56,9 +56,9 @@ public class TileEntity implements org.kylebeep.legacyconnector.core.StoppedServ
     /** A mod took this tile entity out of that list: the world no longer ticks it, until it is added or set into the world again. */
     public boolean mcc$unlisted;
 
-    /** Legacy id <-> class registry (mods read these maps by reflection). */
-    private static java.util.Map<String, Class<?>> nameToClassMap = new java.util.HashMap<>();
-    private static java.util.Map<Class<?>, String> classToNameMap = new java.util.HashMap<>();
+    /** Legacy id <-> class registry (mods read these maps by reflection, and some write into them). */
+    private static java.util.Map<String, Class<?>> nameToClassMap = TileEntityBridge.nameToClassMap();
+    private static java.util.Map<Class<?>, String> classToNameMap = TileEntityBridge.classToNameMap();
 
     static {
         // a spawner a mod's own block hosts (Aether's dungeon spawners) saves under the vanilla id
@@ -86,10 +86,7 @@ public class TileEntity implements org.kylebeep.legacyconnector.core.StoppedServ
     }
 
     public static void addMapping(Class<?> cls, String id) {
-        // the bridge answers the id the class is saved under (the given one unless another class holds it)
-        String used = TileEntityBridge.addMapping(cls, id);
-        nameToClassMap.putIfAbsent(used, cls);
-        classToNameMap.put(cls, used);
+        TileEntityBridge.addMapping(cls, id);
     }
 
     public static TileEntity createAndLoadEntity(NBTTagCompound tag) {

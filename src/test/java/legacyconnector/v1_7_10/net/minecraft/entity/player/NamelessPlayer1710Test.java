@@ -48,6 +48,14 @@ class NamelessPlayer1710Test {
         assertEquals("", Allocated.of(EntityOtherPlayerMP.class).getCommandSenderName());
     }
 
+    /** EntityPlayer has sounds of its own, not those of any living thing. */
+    @Test
+    void aPlayerSoundsLikeAPlayer() throws ReflectiveOperationException {
+        var player = viewOf(null);
+        assertEquals("game.player.hurt", player.mcc$hurtSound());
+        assertEquals("game.player.die", player.mcc$deathSound());
+    }
+
     @Test
     void aNamedPlayerKeepsItsName() throws ReflectiveOperationException {
         assertEquals("Alex", viewOf(new GameProfile(new UUID(1, 2), "Alex")).getCommandSenderName());

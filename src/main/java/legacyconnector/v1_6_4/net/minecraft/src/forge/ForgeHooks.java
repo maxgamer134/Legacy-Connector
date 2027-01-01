@@ -3,6 +3,7 @@ package legacyconnector.v1_6_4.net.minecraft.src.forge;
 import legacyconnector.v1_7_10.net.minecraft.block.Block;
 import legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer;
 import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
+import org.kylebeep.legacyconnector.v1_6_4.bridge.OldToolTables;
 
 /** The parts of Forge 3.x's hook class that mods call themselves (the game's own hook points are the shim's events). */
 public class ForgeHooks {
@@ -11,14 +12,43 @@ public class ForgeHooks {
     public static final int revisionVersion = 7;
     public static final int buildVersion = 135;
 
+    /** The tool tables, read by name by mods ({@link OldToolTables}). */
+    @SuppressWarnings("rawtypes")
+    static java.util.HashMap toolClasses = OldToolTables.FLAT.toolClasses;
+    @SuppressWarnings("rawtypes")
+    static java.util.HashMap toolHarvestLevels = OldToolTables.FLAT.toolHarvestLevels;
+    @SuppressWarnings("rawtypes")
+    static java.util.HashSet toolEffectiveness = OldToolTables.FLAT.toolEffectiveness;
+
+    @SuppressWarnings("rawtypes")
+    public static java.util.HashMap mcc$get$toolClasses() {
+        return OldToolTables.FLAT.filled().toolClasses;
+    }
+
+    @SuppressWarnings("rawtypes")
+    public static java.util.HashMap mcc$get$toolHarvestLevels() {
+        return OldToolTables.FLAT.filled().toolHarvestLevels;
+    }
+
+    @SuppressWarnings("rawtypes")
+    public static java.util.HashSet mcc$get$toolEffectiveness() {
+        return OldToolTables.FLAT.filled().toolEffectiveness;
+    }
+
     public ForgeHooks() {}
 
+    /** As Forge: with a registered tool on a block registered for its class the levels decide, else the game's own rule. */
     public static boolean canHarvestBlock(Block block, EntityPlayer player, int metadata) {
-        return player.canHarvestBlock(block);
+        if (block.getMaterial().isToolNotRequired()) return true;
+        ItemStack stack = player.inventory.getCurrentItem();
+        java.util.List<?> tool = stack == null || stack.getItem() == null ? null : OldToolTables.FLAT.tool(stack.getItem());
+        Integer level = tool == null ? null : OldToolTables.FLAT.level(block, metadata, (String) tool.get(0));
+        return level == null ? player.canHarvestBlock(block) : level <= (Integer) tool.get(1);
     }
 
     public static boolean isToolEffective(ItemStack stack, Block block, int metadata) {
-        return stack != null && stack.getItem() != null && stack.getItem().getDigSpeed(stack, block, metadata) > 1.0F;
+        java.util.List<?> tool = stack == null || stack.getItem() == null ? null : OldToolTables.FLAT.tool(stack.getItem());
+        return tool != null && OldToolTables.FLAT.effective(block, metadata, (String) tool.get(0));
     }
 
     public static float blockStrength(Block block, EntityPlayer player, int metadata) {

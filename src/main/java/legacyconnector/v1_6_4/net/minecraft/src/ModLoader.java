@@ -467,7 +467,14 @@ public class ModLoader {
         return LOG;
     }
 
+    /**
+     * Up to 1.2.5 a mod came into the list after its constructor: Railcraft asks there for its own name, and a yes means to it that it is installed twice.
+     * From 1.3 on the list is complete before the first constructor.
+     */
     public static boolean isModLoaded(String modname) {
+        var running = org.kylebeep.legacyconnector.core.LegacyLifecycle.running();
+        if (running != null && running.legacyId.equals(modname) && org.kylebeep.legacyconnector.core.LegacyMods.isPre13(running)
+                && legacyconnector.v1_7_10.cpw.mods.fml.common.Loader.instance().isInState(legacyconnector.v1_7_10.cpw.mods.fml.common.LoaderState.CONSTRUCTING)) return false;
         return legacyconnector.v1_7_10.cpw.mods.fml.common.Loader.isModLoaded(modname);
     }
 
@@ -500,7 +507,12 @@ public class ModLoader {
     }
 
     public static <T, E> T getPrivateValue(Class<? super E> instanceclass, E instance, int fieldindex) {
-        T value = ObfuscationReflectionHelper.getPrivateValue(instanceclass, instance, fieldindex);
+        T value;
+        try {
+            value = ObfuscationReflectionHelper.getPrivateValue(instanceclass, instance, fieldindex);
+        } catch (RuntimeException e) {
+            throw mcc$asModLoader(e);
+        }
         // 1.4.7 / 1.5.2 mods (NEI furnace handlers) read FurnaceRecipes' smelting list by field index as a HashMap keyed by item id
         // (the shim's is keyed by input stack): hand them a snapshot in the legacy shape.
         if (instance instanceof legacyconnector.v1_7_10.net.minecraft.item.crafting.FurnaceRecipes fr && value instanceof java.util.Map<?, ?> m
@@ -514,15 +526,48 @@ public class ModLoader {
     }
 
     public static <T, E> T getPrivateValue(Class<? super E> instanceclass, E instance, String field) {
-        return ObfuscationReflectionHelper.getPrivateValue(instanceclass, instance, field);
+        try {
+            return ObfuscationReflectionHelper.getPrivateValue(instanceclass, instance, field);
+        } catch (RuntimeException e) {
+            throw mcc$asModLoader(e);
+        }
     }
 
     public static <T, E> void setPrivateValue(Class<? super T> instanceclass, T instance, int fieldindex, E value) {
-        ObfuscationReflectionHelper.setPrivateValue(instanceclass, instance, value, fieldindex);
+        try {
+            ObfuscationReflectionHelper.setPrivateValue(instanceclass, instance, value, fieldindex);
+        } catch (RuntimeException e) {
+            throw mcc$asModLoader(e);
+        }
     }
 
     public static <T, E> void setPrivateValue(Class<? super T> instanceclass, T instance, String field, E value) {
-        ObfuscationReflectionHelper.setPrivateValue(instanceclass, instance, value, field);
+        try {
+            ObfuscationReflectionHelper.setPrivateValue(instanceclass, instance, value, field);
+        } catch (RuntimeException e) {
+            throw mcc$asModLoader(e);
+        }
+    }
+
+    /**
+     * What a failed field access throws. ModLoader 1.0 to 1.2.5 let the plain exception of the lookup out ({@code NoSuchFieldException}, declared by the
+     * method), and mods catch it to try the field's next name; FML's helper, which the ModLoader of Forge 1.3.2 and later calls, wraps it in one of its own.
+     */
+    private static RuntimeException mcc$asModLoader(RuntimeException e) {
+        String version = legacyconnector.v1_6_4.net.minecraft.util.Ids.sourceVersionOnStack();
+        return mcc$asModLoader(e, version);
+    }
+
+    static RuntimeException mcc$asModLoader(RuntimeException e, String version) {
+        Throwable cause = e.getCause();
+        if (cause instanceof legacyconnector.v1_7_10.cpw.mods.fml.relauncher.ReflectionHelper.UnableToFindFieldException && cause.getCause() != null) cause = cause.getCause();
+        if (version == null || !java.util.Set.of("1.0", "1.1", "1.2.5").contains(version) || cause == null || cause instanceof IllegalAccessException) return e;
+        return ModLoader.<RuntimeException>mcc$sneak(cause);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <X extends Throwable> RuntimeException mcc$sneak(Throwable e) throws X {
+        throw (X) e;
     }
 
     public static void throwException(String message, Throwable e) {

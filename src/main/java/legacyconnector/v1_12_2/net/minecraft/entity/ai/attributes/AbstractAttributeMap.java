@@ -102,6 +102,15 @@ public abstract class AbstractAttributeMap {
         return out;
     }
 
+    /** The instances only this map holds, by name: the modern entity has no such attribute and does not save it. */
+    public Map<String, IAttributeInstance> mcc$held() {
+        Map<String, IAttributeInstance> out = new LinkedHashMap<>();
+        attributesByName.forEach((name, i) -> {
+            if (mcc$modernInstance(i.getAttribute()) == null) out.put(name, i);
+        });
+        return out;
+    }
+
     public void onAttributeModified(IAttributeInstance instance) {
     }
 

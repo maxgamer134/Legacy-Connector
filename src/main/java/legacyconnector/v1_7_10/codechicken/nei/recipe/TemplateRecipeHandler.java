@@ -32,8 +32,8 @@ import legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound;
  * its {@link PositionedStack}s are placed), so the machine picture, gauges and text a handler draws appear as in NEI.
  */
 public abstract class TemplateRecipeHandler implements ICraftingHandler, IUsageHandler {
-    /** From 0; NEI began at the clock's time, so there the first item of a cycle was another one each time. */
-    public int cycleticks;
+    /** From the clock's time, so that the first item of a cycle is another one each time. */
+    public int cycleticks = Math.abs((int) System.currentTimeMillis());
     public ArrayList<CachedRecipe> arecipes = new ArrayList<>();
     public LinkedList<RecipeTransferRect> transferRects = new LinkedList<>();
 

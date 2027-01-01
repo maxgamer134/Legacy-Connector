@@ -80,6 +80,18 @@ final class LegacyMixinConfigs {
     /** As above; {@code own}: what the mod's own code answered about its configs and mixins ({@link MixinQueue}), null when it was not asked. */
     static List<String> apply(LegacyJar jar, Map<String, byte[]> other, Map<String, ClassNode> nodes, Hierarchy hierarchy, java.util.Set<String> droppedOut,
             java.util.function.UnaryOperator<String> classMap, LegacyModSet mods, MixinQueue.Decisions own, java.util.Set<String> reducedOut) {
+        return apply(jar, other, nodes, hierarchy, droppedOut, classMap, mods, own, reducedOut, new MixinsInPlace1710.Result());
+    }
+
+    /** As above; {@code inPlace}: takes what of the mixins on 1.7.10's own classes is applied to the layer's classes, and what is not. */
+    static List<String> apply(LegacyJar jar, Map<String, byte[]> other, Map<String, ClassNode> nodes, Hierarchy hierarchy, java.util.Set<String> droppedOut,
+            java.util.function.UnaryOperator<String> classMap, LegacyModSet mods, MixinQueue.Decisions own, java.util.Set<String> reducedOut, MixinsInPlace1710.Result inPlace) {
+        inPlace.state.classes(nodes);
+        // 1.7.10 itself, not the versions hosted on it: their mixins name other methods
+        boolean gameClasses = jar.version == org.kylebeep.legacyconnector.loader.LegacyVersion.V1_7_10 && (jar.sourceVersion == null || jar.sourceVersion == jar.version);
+        java.util.Set<String> placed = gameClasses ? VanillaMixinHooks.placed(jar.mixinHooks, hierarchy.shim().places(), classMap) : java.util.Set.of();
+        java.util.Set<String> reportedMixins = new java.util.HashSet<>();
+        for (var row : jar.mixinHooks) reportedMixins.add(classMap.apply(row.mixin()));
         List<String> notes = new ArrayList<>();
         List<MixinToggleConfigs.Group> toggleGroups = MixinToggleConfigs.scan(nodes.values());
         Map<String, Boolean> toggled = toggleGroups.isEmpty() ? Map.of() : MixinToggleConfigs.decide(toggleGroups, mods);
@@ -99,6 +111,9 @@ final class LegacyMixinConfigs {
         }
         String jarKey = jar.fileName().replaceAll("(?i)\\.jar$", "").replaceAll("[^A-Za-z0-9_-]", "_");
         for (String name : candidates) listedAnywhere.addAll(listedMixins(other.get(name), classMap));
+        // what the mod's own mixin loaders (early and late) add to a config of their own
+        Map<String, java.util.Set<String>> late = own == null ? Map.of() : own.listed();
+        for (String name : candidates) if (late.containsKey(name)) listedAnywhere.addAll(inPackage(other.get(name), late.get(name), classMap));
         for (String name : candidates) {
             try {
                 JsonElement parsed = GSON.fromJson(new String(other.get(name), StandardCharsets.UTF_8), JsonElement.class);
@@ -131,9 +146,8 @@ final class LegacyMixinConfigs {
                     String moved = classMap.apply(plugin);
                     if (moved != null && !moved.equals(plugin)) cfg.addProperty("plugin", moved.replace('/', '.'));
                 }
-                // 1.7.10: only mixins on mod classes, and the interfaces mixins add to engine classes. The 1.7.10 engine classes are the layer's own translation of the API (their
-                // bodies are not the game's), and the engine patches of 1.7.10 mixin mods (spawning, respawn, chunk loading) are
-                // what 1.21 does natively.
+                // 1.7.10: mixins on mod classes; of those on engine classes, the interfaces they add and the changes that hold whatever the method's code is
+                // (MixinsInPlace1710). The 1.7.10 engine classes are the layer's own translation of the API: their bodies are not the game's.
                 boolean shimTargets = jar.version != org.kylebeep.legacyconnector.loader.LegacyVersion.V1_7_10;
                 int total = 0, kept = 0, refused = 0;
                 java.util.Set<String> refusedNames = own == null ? java.util.Set.of() : own.refused().getOrDefault(name, java.util.Set.of());
@@ -144,6 +158,10 @@ final class LegacyMixinConfigs {
                 java.util.Set<String> mixinClasses = new java.util.HashSet<>(), ok = new java.util.HashSet<>(), reduced = new java.util.TreeSet<>();
                 if (cfg.has("plugin") && namesMixins(cfg, nodes)) addPluginMixins(cfg, pkg, nodes, listedAnywhere);
                 else if (!listsMixins(cfg)) addCodeListed(cfg, pkg, nodes, hierarchy, listedAnywhere);
+                if (late.containsKey(name)) {
+                    int added = addNamed(cfg, pkg, nodes, late.get(name));
+                    notes.add("Mixin config " + name + ": the mod's own mixin loader names " + added + " mixin(s) for this mod set and its settings");
+                }
                 for (String section : new String[] {"mixins", "client", "server"}) {
                     if (!cfg.has(section) || !cfg.get(section).isJsonArray()) continue;
                     for (JsonElement m : cfg.getAsJsonArray(section)) {
@@ -157,10 +175,26 @@ final class LegacyMixinConfigs {
                         if (node == null || missingSpongeListenerType(node, hierarchy) || namesAbsentClass(node, hierarchy)) continue;
                         if (targetsLegacy(node, nodes, hierarchy, shimTargets)) {
                             ok.add(cls);
-                        } else if (MixinInterfaceParts.reduce(node, hierarchy)) {
+                            continue;
+                        }
+                        java.util.Set<org.objectweb.asm.tree.MethodNode> changes = java.util.Set.of();
+                        boolean reported = reportedMixins.contains(cls);
+                        if (gameClasses) {
+                            java.util.Set<String> chosen = late.get(name);
+                            // a mixin the mod's own list leaves out changes nothing (what it adds is kept for the casts)
+                            if (chosen == null || chosen.contains(m.getAsString())) {
+                                String unknown = chosen != null || jar.mixinConfigsAlways.contains(name) ? null : cfg.has("plugin") ? "its config has a plugin that decides"
+                                        : "it is not known whether the mod registers its config";
+                                changes = MixinsInPlace1710.changes(node, hierarchy, n -> placed.contains(cls + "." + n), unknown, reported, inPlace);
+                            }
+                        }
+                        boolean fits = MixinInterfaceParts.reduce(node, hierarchy, changes);
+                        MixinsInPlace1710.applied(node, changes, fits, reported, inPlace);
+                        inPlace.state.kept(cls, fits);
+                        if (fits) {
                             // the mod casts the API class to the interfaces the mixin adds, whatever becomes of its changes to the game's code
                             ok.add(cls);
-                            reduced.add(m.getAsString());
+                            if (changes.stream().noneMatch(node.methods::contains)) reduced.add(m.getAsString());
                             reducedOut.add(cls);
                         }
                     }
@@ -195,6 +229,8 @@ final class LegacyMixinConfigs {
                             out.add(m);
                             kept++;
                         } else {
+                            inPlace.dropped(pkg + m.getAsString().replace('.', '/'));
+                            inPlace.state.kept(pkg + m.getAsString().replace('.', '/'), false);
                             dropped.add(m.getAsString());
                             if (droppedOut != null) droppedOut.add((pkg + m.getAsString().replace('.', '/')).replace('/', '.'));
                         }
@@ -233,9 +269,11 @@ final class LegacyMixinConfigs {
                             + " (their changes to the game's code are not)");
                 }
             } catch (RuntimeException ex) {
+                inPlace.applied.clear();
                 notes.add("Mixin config " + name + " could not be read: " + ex);
             }
         }
+        inPlace.state.settle(inPlace);
         if (conditionsOff > 0) notes.add(conditionsOff + " mixin config(s) left out: the conditions the mod queues them with do not hold");
         if (toggledOff > 0) {
             int on = 0;
@@ -321,16 +359,16 @@ final class LegacyMixinConfigs {
     }
 
     private static boolean listsMixins(JsonObject cfg) {
-        for (String section : new String[] {"mixins", "client", "server"}) if (cfg.has(section) && cfg.get(section).isJsonArray()) return true;
+        for (String section : new String[] {"mixins", "client", "server"}) if (cfg.has(section) && cfg.get(section).isJsonArray() && !cfg.getAsJsonArray(section).isEmpty()) return true;
         return false;
     }
 
     /**
      * A config with neither a mixin list nor a plugin gets its list from the mod's code at launch (GTNH's early and late mixin loaders build
-     * it from an enum of mixins, each with the mods it needs). That code is not run here, so only what needs none of the mod's choices joins the
-     * lists: the package's pure accessor and invoker interfaces, and its mixins on legacy API classes, of which the target check below keeps no more than
+     * it from an enum of mixins, each with the mods it needs). What a late loader answers is added by {@link #addNamed}; here only what needs none of
+     * the mod's choices joins the lists: the package's pure accessor and invoker interfaces, and its mixins on legacy API classes, of which the target check below keeps no more than
      * the interfaces they add ({@link MixinInterfaceParts}). Neither changes a behaviour, and the mod casts the classes to both (GTNHLib FML's
-     * {@code ModAnnotation.EnumHolder}, the {@code Tessellator} and the {@code FontRenderer}). A mixin that changes another mod's class is not listed.
+     * {@code ModAnnotation.EnumHolder}, the {@code Tessellator} and the {@code FontRenderer}). A mixin that changes another mod's class is left to the mod's own answer.
      */
     private static void addCodeListed(JsonObject cfg, String pkg, Map<String, ClassNode> nodes, Hierarchy hierarchy, java.util.Set<String> listedAnywhere) {
         Map<String, java.util.TreeSet<String>> added = new java.util.LinkedHashMap<>();
@@ -348,6 +386,40 @@ final class LegacyMixinConfigs {
             for (String rel : names) mixins.add(rel);
             cfg.add(section, mixins);
         });
+    }
+
+    /** The names (in the config's package) as translated internal names. */
+    private static java.util.Set<String> inPackage(byte[] json, java.util.Set<String> names, java.util.function.UnaryOperator<String> classMap) {
+        java.util.Set<String> out = new java.util.HashSet<>();
+        try {
+            JsonObject cfg = GSON.fromJson(new String(json, StandardCharsets.UTF_8), JsonObject.class);
+            if (cfg == null || !cfg.has("package") || !cfg.get("package").isJsonPrimitive()) return out;
+            String pkg = cfg.get("package").getAsString().replace('.', '/') + "/";
+            for (String n : names) {
+                String mapped = classMap.apply(pkg + n.replace('.', '/'));
+                out.add(mapped != null ? mapped : pkg + n.replace('.', '/'));
+            }
+        } catch (RuntimeException e) {
+            // an unreadable config is reported where it is rewritten
+        }
+        return out;
+    }
+
+    /** Adds the mixins the mod's own loader named to the config's list, which that loader's library did when the game started; returns how many are new. */
+    private static int addNamed(JsonObject cfg, String pkg, Map<String, ClassNode> nodes, java.util.Set<String> names) {
+        java.util.Set<String> listed = new java.util.HashSet<>();
+        for (String section : new String[] {"mixins", "client", "server"}) {
+            if (cfg.has(section) && cfg.get(section).isJsonArray()) for (JsonElement m : cfg.getAsJsonArray(section)) listed.add(m.getAsString());
+        }
+        JsonArray mixins = cfg.has("mixins") && cfg.get("mixins").isJsonArray() ? cfg.getAsJsonArray("mixins") : new JsonArray();
+        int added = 0;
+        for (String rel : new java.util.TreeSet<>(names)) {
+            if (!nodes.containsKey(pkg + rel.replace('.', '/')) || !listed.add(rel)) continue;
+            mixins.add(rel);
+            added++;
+        }
+        cfg.add("mixins", mixins);
+        return added;
     }
 
     private static void addPluginMixins(JsonObject cfg, String pkg, Map<String, ClassNode> nodes, java.util.Set<String> listedAnywhere) {

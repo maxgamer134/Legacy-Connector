@@ -112,4 +112,20 @@ class DamageRules1201Test {
         assertNull(DamageRules1201.panics(mob, DamageTypeTags.PANIC_CAUSES, "1.12.2"));
         assertNull(DamageRules1201.panics(mob, DamageTypeTags.IS_FIRE, "1.20.1"));
     }
+
+    /** Fire, blast and projectile protection test the tag of the damage's type; a mod's damage had flags. */
+    @Test
+    void aDamagePredicateAsksTheModsFlags() {
+        var fire = net.minecraft.advancements.critereon.TagPredicate.is(DamageTypeTags.IS_FIRE);
+        var noFire = net.minecraft.advancements.critereon.TagPredicate.isNot(DamageTypeTags.IS_FIRE);
+        var burning = new LegacyDamageSource1192("plasma").setIsFire();
+        var claw = new LegacyDamageSource1192("claw");
+        assertTrue(DamageRules1201.matches(fire, (DamageSource) burning, false));
+        assertFalse(DamageRules1201.matches(noFire, (DamageSource) burning, true));
+        assertFalse(DamageRules1201.matches(fire, claw, false));
+        assertTrue(DamageRules1201.matches(net.minecraft.advancements.critereon.TagPredicate.is(DamageTypeTags.IS_EXPLOSION), (DamageSource) new LegacyDamageSource1192("boom").setExplosion(), false));
+        assertTrue(DamageRules1201.matches(net.minecraft.advancements.critereon.TagPredicate.is(DamageTypeTags.IS_PROJECTILE), (DamageSource) new LegacyDamageSource1192("dart").setProjectile(), false));
+        assertTrue(DamageRules1201.matches(fire, modern("lava", null, null), true), "the game's damage goes by its type");
+        assertFalse(DamageRules1201.matches(fire, modern("lava", null, null), false));
+    }
 }

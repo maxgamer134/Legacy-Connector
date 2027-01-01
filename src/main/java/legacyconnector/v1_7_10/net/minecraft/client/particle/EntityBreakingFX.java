@@ -12,11 +12,13 @@ public class EntityBreakingFX extends EntityFX {
 
     public EntityBreakingFX(World world, double x, double y, double z, Item item, int damage) {
         super(world, x, y, z, 0.0D, 0.0D, 0.0D);
+        legacyconnector.v1_7_10.net.minecraft.util.IIcon icon;
         try {
-            this.particleIcon = item == null ? null : item.getIconFromDamage(damage);
+            icon = item == null ? null : item.getIconFromDamage(damage);
         } catch (RuntimeException | LinkageError e) {
-            this.particleIcon = null;
+            icon = null;
         }
+        setParticleIcon(icon); // as 1.7.10: a particle of a mod's own is asked for its layer there
         this.particleRed = this.particleGreen = this.particleBlue = 1.0F;
         this.particleGravity = 1.0F;
         this.particleScale /= 2.0F;

@@ -85,9 +85,10 @@ public final class NamedTag1171<T> implements Tag1171.Named<T> {
         return pending == null ? List.of() : pending.stream().filter(Holder::isBound).map(Holder::value).toList();
     }
 
-    /** No data pack defined the tag: the registry has no bound tag of that name (the defaults Forge 36 would add are not kept, see ForgeTagHandler1165). */
+    /** No data pack defined the tag: it holds its mod's defaults, or the registry has no bound tag of that name. */
     @Override
     public boolean isDefaulted() {
+        if (org.kylebeep.legacyconnector.v1_16_5.migrate.OptionalTagDefaults1165.filled(key.registry(), key.location())) return true;
         Registry<T> r = registry();
         return r == null || r.getTag(key).isEmpty() && !PendingTags1171.of(key.registry()).containsKey(key.location());
     }

@@ -35,6 +35,11 @@ import org.slf4j.LoggerFactory;
  * fishing and critical hits. What 1.12 handlers decide (cancel, results, changed values) is carried back to the modern event.
  */
 public final class ForgeEvents1122 {
+    /** 1.12.2's end portal asked for dimension 1 on both sides ({@code BlockEndPortal}: {@code changeDimension(1)}), for everything; from the End that meant the way out. */
+    static int dimensionAsked(boolean endPortal, java.util.function.IntSupplier destination) {
+        return endPortal ? 1 : destination.getAsInt();
+    }
+
     /** Set while a legacy mod's {@code Entity.changeDimension} runs: the travel then posts the legacy EntityTravelToDimensionEvent, as Forge 1.12 did. */
     public static final ThreadLocal<Boolean> LEGACY_TRAVEL = new ThreadLocal<>();
 
@@ -137,6 +142,20 @@ public final class ForgeEvents1122 {
                 : legacyconnector.v1_12_2.net.minecraft.util.EnumHand.MAIN_HAND;
     }
 
+    /** A mod's own harvest check of a player is running on this thread. */
+    private static final ThreadLocal<Boolean> HARVEST_ASKED = ThreadLocal.withInitial(() -> Boolean.FALSE);
+
+    /** Posts the harvest check a mod asked for itself ({@code EntityPlayer.canHarvestBlock}, {@code ForgeEventFactory.doPlayerHarvestCheck}). */
+    public static boolean mcc$harvestAsked(net.neoforged.neoforge.event.entity.player.PlayerEvent.HarvestCheck event) {
+        boolean before = HARVEST_ASKED.get();
+        HARVEST_ASKED.set(Boolean.TRUE);
+        try {
+            return net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(event).canHarvest();
+        } finally {
+            HARVEST_ASKED.set(before);
+        }
+    }
+
     public static void register(net.neoforged.bus.api.IEventBus game) {
         Looting1122.register(game);
         org.kylebeep.legacyconnector.core.HostedBeds.install(game);
@@ -177,8 +196,10 @@ public final class ForgeEvents1122 {
             if (!wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.PlayerEvent.HarvestCheck.class)) return;
             EntityPlayer p = player(e.getEntity());
             if (p == null) return;
-            var event = new legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.PlayerEvent.HarvestCheck(p,
-                    org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.toLegacy(e.getTargetBlock()), e.canHarvest());
+            var state = org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.toLegacy(e.getTargetBlock());
+            // ForgeHooks.canHarvestBlock asked nobody about a block any hand harvests; a mod that asks the player itself is always answered
+            if (!HARVEST_ASKED.get() && state != null && state.getMaterial().isToolNotRequired()) return;
+            var event = new legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.PlayerEvent.HarvestCheck(p, state, e.canHarvest());
             post(event);
             e.setCanHarvest(event.canHarvest());
         });
@@ -199,8 +220,9 @@ public final class ForgeEvents1122 {
             EntityPlayer p = player(e.getPlayer() == null && level instanceof net.minecraft.server.level.ServerLevel server
                     ? net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(server) : e.getPlayer());
             if (p == null) return;
+            var given = legacyconnector.v1_12_2.net.minecraft.item.ItemDye.mcc$given(e.getStack());
             var event = new BonemealEvent(p, WorldBridge1122.wrap(level), BlockPos.mcc$of(e.getPos()), StatesBridge1122.toLegacy(e.getState()),
-                    legacyconnector.v1_12_2.net.minecraft.util.EnumHand.MAIN_HAND, Stacks1122.view(e.getStack()));
+                    given != null ? given.hand() : legacyconnector.v1_12_2.net.minecraft.util.EnumHand.MAIN_HAND, given != null ? given.stack() : Stacks1122.view(e.getStack()));
             boolean canceled = post(event);
             if (canceled) e.setCanceled(true);
             else if (event.getResult() == Event.Result.ALLOW) {
@@ -522,10 +544,11 @@ public final class ForgeEvents1122 {
             // Forge 1.12 posted it only for Entity.changeDimension (portals and mods that call it); commands, other mods' teleporters and
             // PlayerList.transferPlayerToDimension moved entities without it. The modern event fires for every dimension change: a mod that
             // gates portals (cancelling here) would otherwise block /tp, /execute in and every other teleport too.
-            if (!Boolean.TRUE.equals(LEGACY_TRAVEL.get()) && e.getEntity().portalProcess == null) return;
+            boolean endPortal = org.kylebeep.legacyconnector.core.entity.EndPortalAsks.throughEndPortal(e.getEntity(), e);
+            if (!Boolean.TRUE.equals(LEGACY_TRAVEL.get()) && e.getEntity().portalProcess == null && !endPortal) return;
             var view = entity(e.getEntity());
             if (view == null) return;
-            int id = org.kylebeep.legacyconnector.v1_12_2.bridge.EventBridge1122.dimensionId(e.getDimension());
+            int id = dimensionAsked(endPortal, () -> org.kylebeep.legacyconnector.v1_12_2.bridge.EventBridge1122.dimensionId(e.getDimension()));
             if (post(new legacyconnector.v1_12_2.net.minecraftforge.event.entity.EntityTravelToDimensionEvent(view, id))) {
                 e.setCanceled(true);
                 org.kylebeep.legacyconnector.core.entity.EndPortalAsks.oldModRefused(e.getEntity());

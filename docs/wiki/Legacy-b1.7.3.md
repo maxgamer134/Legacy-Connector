@@ -18,6 +18,9 @@ Put b1.7.3 mods in `mods/b1.7.3/`. Jars and zips are both read there (most ModLo
 game resolve in the b1.7.3 names (ModLoader mods for 1.0 to 1.2.5 look the same but name other members). Library jars without a
 `mod_*` class (OverrideAPI) are only recognised in `mods/b1.7.3/`. Many mods came as a client build and a ModLoaderMP server build
 with the same `mod_X` class; when both are present, the build for the running side loads and the other is skipped (logged).
+An archive that holds both builds, each in a folder of its own (IndustrialCraft 8.55: `minecraft/` and `server/`) or one of them as an archive inside
+(Portal Gun 5: `Client/place in mods/`), is split into them first, so it can be dropped in as downloaded (loader `TwoBuildArchive`; 1.0 to 1.2.5 too).
+A folder of classes without a `mod_*` class (an optional edit of the game) is left out. Sounds that belong into `.minecraft/resources` still have to be copied there.
 
 ## How a jar is translated
 

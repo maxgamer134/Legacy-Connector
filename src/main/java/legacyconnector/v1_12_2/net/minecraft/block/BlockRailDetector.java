@@ -103,6 +103,7 @@ public class BlockRailDetector extends BlockRailBase {
         List<EntityMinecart> carts = findMinecarts(worldIn, pos, EntityMinecart.class);
         if (!carts.isEmpty() && carts.get(0).getComparatorLevel() > -1) return carts.get(0).getComparatorLevel();
         for (EntityMinecart cart : carts) {
+            if (cart instanceof legacyconnector.v1_12_2.net.minecraft.entity.item.EntityMinecartCommandBlock own) return own.getCommandBlockLogic().getSuccessCount();
             if (cart.mcc$entity instanceof net.minecraft.world.entity.vehicle.MinecartCommandBlock command) return command.getCommandBlock().getSuccessCount();
         }
         for (EntityMinecart cart : findMinecarts(worldIn, pos, EntityMinecart.class, legacyconnector.v1_12_2.net.minecraft.util.EntitySelectors.HAS_INVENTORY)) {

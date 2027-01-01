@@ -202,7 +202,7 @@ public class ReflectionHelper {
         try {
             Field f = findField(classToAccess, fieldNames);
             return (T) read(f, instance);
-        } catch (IllegalAccessException e) {
+        } catch (Exception e) { // a field that is not there too, which mods catch as this
             throw new UnableToAccessFieldException(fieldNames, e);
         }
     }
