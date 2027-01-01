@@ -139,3 +139,4 @@ unreadchunk1122-seals
 tinkers1122-classic
 jojo1165-playeranim
 rei1182-tags
+blueskies1165-farmer-clone

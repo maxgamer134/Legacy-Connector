@@ -714,6 +714,15 @@ Suite `mc1161` (server: 8 mods load, blocks placed), client scenario `mc1161-con
   ids (`func_`/`field_`, already Mojang names after A1) and many-to-one guesses (removed `ElementType` constants paired with `LAYER`) are dropped.
   109 Forge 36 classes have no Forge 37 counterpart (the script's "gone" list); the ones mods use are hand rows or stand-ins.
 
+### Small answers of old classes (2027-01-01)
+
+- **Blocks made while the game starts** (to 1.18.1): a mod's hook of a class the game loads for its own registries may make the mod's blocks there. The registry closes
+  without them, as before, and has them waiting when it opens for the mods, so they can be registered (`MappedRegistryUnregisteredReportMixin`, `IntrusiveHolders.putBack`).
+- **What a villager's trade works at** (to 1.18.2): a hook of `VillagerProfession.register` runs in the one method all of 1.21.1's trades go through. Blue Skies adds its
+  two farmlands to the farmer's. A hook that also takes the trade's job site type is reported and left out: the type does not exist yet at that moment.
+- **The limit of `/clone`** (to 1.19.3): a hook of the number of blocks runs where 1.21.1 counts them. Structure Gel lifts the limit of `/fill` and `/clone`.
+  Not carried over: Structure Gel's own lines in a crash report (a hook that counts reads of a variable in `CrashReport.getFriendlyReport`).
+
 ## Link numbers (ATM 6, 350 jars with code)
 
 Offline link check: `./gradlew gap1165 -Pgap.translate=true -PgapJars=<ATM 6 jars> -PtargetJars=@<list> -PgapReport=<report>`. "Link" = no
