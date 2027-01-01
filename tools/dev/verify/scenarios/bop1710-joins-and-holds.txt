@@ -1,0 +1,54 @@
+# What the game's fences, torches, rails and redstone ask a block of a 1.7.10 mod, and what it answers. Expected as 1.7.10 had it, read in bytecode: BlockFence.canConnectFenceTo,
+# BlockWall, BlockPane, BlockTorch, BlockButton, BlockLadder, BlockTripWireHook, BlockRedstoneWire, BlockRedstoneDiode, BlockRailBase, BlockBasePressurePlate, BlockDoor, Forge's
+# Block.isSideSolid, and which methods the mod's block classes override.
+# Without the repair (control): today's game goes by the shape of the box.
+mods: 1.7.10 BiomesOPlenty-1.7.10-2.1.0.1889
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule randomTickSpeed 0
+cmd /weather clear
+cmd /time set noon
+cmd /gamemode spectator @s
+cmd /fill -4 148 -6 40 148 8 minecraft:stone
+cmd /fill -4 149 -6 40 154 8 minecraft:air
+wait 20
+js lcOn=function(where,f){var r='not run';where.executeBlocking(function(){try{r=f();}catch(e){r='error '+e;}});return r;}; 'ready'
+js lcPut=function(x,y,z,name,meta){var W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(server.overworld()),b=Java.type('legacyconnector.v1_7_10.net.minecraft.block.Block').getBlockFromName(name);return b!=null&&W.setBlock(x,y,z,b,meta,3);}; 'ready'
+js lcAsk=function(x,name,meta){return lcOn(server,function(){var B=Java.type('net.minecraft.world.level.block.Blocks'),S=Java.type('net.minecraft.world.level.block.state.properties.BlockStateProperties'),D=Java.type('net.minecraft.core.Direction'),L=server.overworld(),P=Java.type('net.minecraft.core.BlockPos'),at=new P(x,149,0),r=[];if(!lcPut(x,149,0,name,meta))return 'no '+name;lcPut(x+1,149,0,'minecraft:fence',0);lcPut(x-1,149,0,'minecraft:cobblestone_wall',0);lcPut(x,149,-1,'minecraft:glass_pane',0);if(L.getBlockState(at.east()).getValue(S.WEST))r.push('fence');if(String(L.getBlockState(at.west()).getValue(S.EAST_WALL))!='none')r.push('wall');if(L.getBlockState(at.north()).getValue(S.SOUTH))r.push('pane');[['torch','TORCH'],['walltorch','WALL_TORCH'],['button','STONE_BUTTON'],['ladder','LADDER'],['hook','TRIPWIRE_HOOK'],['wire','REDSTONE_WIRE'],['repeater','REPEATER'],['rail','RAIL'],['plate','STONE_PRESSURE_PLATE'],['door','OAK_DOOR']].forEach(function(o,i){var s=B[o[1]].defaultBlockState(),side=i>0&&i<5;if(side)s=s.setValue(S.HORIZONTAL_FACING,D.EAST);if(s.canSurvive(L,side?at.east():at.above()))r.push(o[0]);});return name+':'+meta+' = '+(r.join(' ')||'nothing');});}; 'ready'
+# an expect asks again until the answer fits; a block that stands already is not written twice, so the first answer counts
+js lcSeen={};lcFirst=lcAsk;lcAsk=function(x,name,meta){var k=x+name+meta;return lcSeen[k]||(lcSeen[k]=lcFirst(x,name,meta));}; 'ready'
+js lcWire=function(x,z){return lcOn(server,function(){var S=Java.type('net.minecraft.world.level.block.state.properties.BlockStateProperties'),P=Java.type('net.minecraft.core.BlockPos');lcPut(x,149,z,'minecraft:redstone_block',0);lcPut(x+1,149,z,'minecraft:redstone_wire',0);var s=server.overworld().getBlockState(new P(x+1,149,z));return ''+s.getValue(S.WEST_REDSTONE)+' '+s.getValue(S.EAST_REDSTONE)+' '+s.getValue(S.NORTH_REDSTONE)+' '+s.getValue(S.SOUTH_REDSTONE);});}; 'ready'
+# a whole block
+expect ^BiomesOPlenty:planks:0 = fence wall pane torch walltorch button ladder hook wire repeater rail plate door$ :: lcAsk(0,'BiomesOPlenty:planks',0)
+# leaves: not opaque, so no fence and no solid side
+expect ^BiomesOPlenty:colorizedLeaves1:0 = nothing$ :: lcAsk(4,'BiomesOPlenty:colorizedLeaves1',0)
+# a lower slab
+expect ^BiomesOPlenty:woodenSingleSlab1:0 = nothing$ :: lcAsk(8,'BiomesOPlenty:woodenSingleSlab1',0)
+# an upper slab
+expect ^BiomesOPlenty:woodenSingleSlab1:8 = torch wire repeater rail plate door$ :: lcAsk(12,'BiomesOPlenty:woodenSingleSlab1',8)
+# stairs rising to the east: a fence asked how the block is drawn, not for its side
+expect ^BiomesOPlenty:willowStairs:0 = walltorch button ladder hook$ :: lcAsk(16,'BiomesOPlenty:willowStairs',0)
+# bones, no cube and not drawn as one
+expect ^BiomesOPlenty:bones:0 = nothing$ :: lcAsk(20,'BiomesOPlenty:bones',0)
+# redstone that a mod writes beside a source has its line at once
+expect ^side side none none$ :: lcWire(0,5)
+js lcTntAt=function(x,z,flags){return lcOn(server,function(){var B=Java.type('net.minecraft.world.level.block.Blocks'),P=Java.type('net.minecraft.core.BlockPos'),L=server.overworld(),W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(L);L.setBlock(new P(x+1,149,z),B.TNT.defaultBlockState(),18);L.setBlock(new P(x,149,z),B.REDSTONE_BLOCK.defaultBlockState(),18);if(!L.getBlockState(new P(x+1,149,z)).is(B.TNT))return 'no TNT';W.setBlock(x+2,149,z,Java.type('legacyconnector.v1_7_10.net.minecraft.block.Block').getBlockFromName('minecraft:fence'),0,flags);var left=L.getBlockState(new P(x+1,149,z)).is(B.TNT);L.setBlock(new P(x,149,z),B.AIR.defaultBlockState(),18);L.setBlock(new P(x+1,149,z),B.AIR.defaultBlockState(),18);L.getEntitiesOfClass(Java.type('net.minecraft.world.entity.item.PrimedTnt').class,new (Java.type('net.minecraft.world.phys.AABB'))(new P(x+1,149,z)).inflate(6)).forEach(function(e){e.discard();});return left?'left':'set off';});}; 'ready'
+js lcGone=function(x,z,now){return lcOn(server,function(){var L=server.overworld(),W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(L);L.setBlock(new (Java.type('net.minecraft.core.BlockPos'))(x,149,z),Java.type('net.minecraft.world.level.block.Blocks')[now].defaultBlockState(),3);var b=W.getBlock(x,149,z),m=W.getBlockMetadata(x,149,z),r=[];W.setBlockToAir(x,149,z);b.getDrops(W,x,149,z,m,0).forEach(function(d){r.push(''+d.mcc$modern().getItem());});return Java.type('legacyconnector.v1_7_10.net.minecraft.block.Block').blockRegistry.getNameForObject(b)+' '+r.join();});}; 'ready'
+# a write that tells no neighbour (flag 2) leaves the TNT beside it alone though that one has power, a telling one (flag 3) sets it off
+expect ^left, set off$ :: lcTntAt(8,5,2)+', '+lcTntAt(12,5,3)
+# what is taken away drops what it was: old code knows one pumpkin
+expect ^minecraft:pumpkin minecraft:pumpkin$ :: lcGone(20,5,'PUMPKIN')
+expect ^minecraft:pumpkin minecraft:carved_pumpkin$ :: lcGone(20,5,'CARVED_PUMPKIN')
+wait 20
+cmd /tp @s 2.5 151.6 4.2 180 32
+wait 20
+shot joins-1
+cmd /tp @s 10.5 151.6 4.2 180 32
+wait 20
+shot joins-2
+cmd /tp @s 18.5 151.6 4.2 180 32
+wait 20
+shot joins-3
