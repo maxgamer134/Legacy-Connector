@@ -57,6 +57,8 @@ public final class ChunkReadGuard {
 
     private static final class OfChunk {
         private final Set<String> failed = new HashSet<>();
+        /** Mods through whose listener the failed one was asked, a library's event: what is written through them may be its, or another mod's. */
+        private final Set<String> between = new HashSet<>();
         private final Map<String, Kept> kept = new HashMap<>();
         private CompoundTag aside;
     }
@@ -122,11 +124,24 @@ public final class ChunkReadGuard {
                         LOG.error("{} threw while a chunk was read", name, t);
                     }
                     if (mod == null || !mod.isEmpty()) throw t;
+                    between(event.getChunk(), mod, t);
                 }
             });
         } finally {
             if (before == null) READING.remove();
             else READING.set(before);
+        }
+    }
+
+    private static void between(ChunkAccess of, String mod, Throwable e) {
+        OfChunk chunk = KEPT.get(of);
+        if (chunk == null) return;
+        synchronized (chunk) {
+            for (StackTraceElement frame : e.getStackTrace()) {
+                if (frame.getClassName().equals(ChunkReadGuard.class.getName())) break;
+                String module = module(frame);
+                if (!module.equals(mod)) chunk.between.add(module);
+            }
         }
     }
 
@@ -258,7 +273,10 @@ public final class ChunkReadGuard {
         Kept kept = chunk.kept.get(key);
         if (kept == null) return;
         saving.written.add(key);
-        if (saving.mod == null || !chunk.failed.contains(saving.mod)) chunk.kept.remove(key);
+        if (saving.mod == null || !chunk.failed.contains(saving.mod)) {
+            if (chunk.between.contains(saving.mod) && !value.equals(kept.saved)) aside(saving, chunk.failed.iterator().next(), key, kept.saved);
+            chunk.kept.remove(key);
+        }
         else if (!kept.asked) {
             kept.asked = true;
             kept.now = value.copy();

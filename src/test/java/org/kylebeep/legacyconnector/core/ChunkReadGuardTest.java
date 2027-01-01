@@ -140,6 +140,27 @@ class ChunkReadGuardTest {
         assertEquals(tag(5, null), saved(0, null));
     }
 
+    /** A library's event: its listener asks the mods, and takes the tag for them when the chunk is saved. New and old both stay. */
+    @Test
+    void aModAskedThroughALibrary() {
+        listen(tag -> {
+            var thrown = new IllegalStateException("cannot read");
+            thrown.setStackTrace(new StackTraceElement[] {new StackTraceElement("TRANSFORMER", "oldmod", "1", "mod.Reader", "read", "Reader.java", 1),
+                    new StackTraceElement("TRANSFORMER", "library", "1", "lib.Listener", "onLoad", "Listener.java", 1),
+                    new StackTraceElement("TRANSFORMER", "legacyconnector", "1", ChunkReadGuard.class.getName(), "post", "ChunkReadGuard.java", 1)});
+            throw thrown;
+        });
+        read(tag(5, 7));
+        CompoundTag data = tag(null, null);
+        var event = new ChunkDataEvent.Save(chunk, null, data);
+        ChunkReadGuard.begin(event);
+        ChunkReadGuard.turn("library");
+        data.putInt("pipes", 0);
+        data.putInt("mana", 7);
+        ChunkReadGuard.end(event);
+        assertEquals(withAside(tag(0, 7), 5), data);
+    }
+
     @Test
     void twoThatFailInARow() {
         fails();
