@@ -73,6 +73,26 @@ public final class OwnWorld1122 {
         }
     }
 
+    /** Lets no light spread. */
+    public static final class Unlit extends World {
+        public int asked;
+
+        public Unlit() {
+            super(null, null, new WorldProviderSurface(), null, false);
+            World.mcc$set$chunkProvider(this, createChunkProvider());
+        }
+
+        public IChunkProvider createChunkProvider() {
+            return new Chunks(this);
+        }
+
+        @Override
+        public boolean checkLightFor(legacyconnector.v1_12_2.net.minecraft.world.EnumSkyBlock type, BlockPos pos) {
+            asked++;
+            return false;
+        }
+    }
+
     /** Has no chunks; answers one block itself. */
     public static final class Fake extends World {
         public final BlockPos at = new BlockPos(1, 2, 3);
