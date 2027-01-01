@@ -432,6 +432,7 @@ public final class BuildHeightRewriter {
             }
         }
         if (m.tryCatchBlocks != null) m.tryCatchBlocks.forEach(t -> out.add(t.handler));
+        out.clear();
         return out;
     }
 
