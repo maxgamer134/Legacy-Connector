@@ -19,8 +19,8 @@ import org.objectweb.asm.Type;
 
 /** A mod's piece whose {@code getMaterial()} names another material than it was made with: the game draws and sounds what it names. */
 class ArmorAsked1201Test {
-    /** What the piece below answers. */
-    public static LegacyArmorMaterial answer = LegacyArmorMaterials.GOLD;
+    /** What the piece below answers; set by each test, since naming a material here would load the game before it is started. */
+    public static LegacyArmorMaterial answer;
 
     private static ArmorItem own;
 
