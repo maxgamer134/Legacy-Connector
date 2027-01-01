@@ -1,0 +1,42 @@
+# 1.7.10 (CustomNPC+, CatFrame): the mixins of both are listed by the plugin of their mixin config and by nothing else. CustomNPC+ adds a line to ItemStack.getTooltip of an item that
+#   carries its "RPGCore" tag ("hold this key ...", yellow and slanted); CatFrame makes Block.getRenderBlockPass answer 1 for a block that was marked. Read from the mods' bytecode.
+#   Both in a new world, in the same world opened again, and in a second start that finds the translated files.
+# Control: the build before: no more lines (more 0), marked 0.
+mods: 1.7.10 CustomNPC-Plus-1.11.1
+mods: 1.7.10 CatFrame-0.11.1
+failures: all
+world: minecraft:flat
+wait 40
+js mS=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(server.overworld(),server.getPlayerList().getPlayers().get(0)));}catch(e){o='error '+e;}});log.info('PLUGIN '+o);return o;}; mK={}; 'ready'
+js mBlock=function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,it=R.keySet().iterator(),n=[];while(it.hasNext()){var k=it.next();if(k.getNamespace()=='customnpcs'&&/crate|npcmailbox|barrel/i.test(k.getPath()))n.push(''+k);}n.sort();return n[0];}; 'ready'
+js mAt=new (Java.type('net.minecraft.core.BlockPos'))(0,-60,3); 'ready'
+js mTip=function(tagged){var L='legacyconnector.v1_7_10.net.minecraft.',s=new (Java.type(L+'item.ItemStack'))(Java.type(L+'init.Items').iron_sword),T=Java.type(L+'nbt.NBTTagCompound');if(tagged){var t=new T();t.setTag('RPGCore',new T());s.setTagCompound(t);}return s.getTooltip(Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(mc.player),false);}; 'ready'
+js mTips=function(){try{var a=mTip(false),b=mTip(true),l=''+b.get(b.size()-1);log.info('PLUGIN tooltip '+a+' | '+b);return 'plain '+(a.size()>=1)+' more '+(b.size()-a.size())+' hint '+(l.indexOf('\u00a7e')==0&&l.indexOf('\u00a7o')>0);}catch(e){log.info('PLUGIN error '+e);return 'error '+e;}}; 'ready'
+js mPass=function(){var B=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.get(Java.type('net.minecraft.resources.ResourceLocation').parse(mBlock())).mcc$core().legacy(),W=Java.type('decok.dfcdvadstf.catframe.model.render.pipeline.WorldTranslucentPasses'),a=B.getRenderBlockPass();W.mark(B);var b=B.getRenderBlockPass();W.clear();var r='pass '+a+' marked '+b+' after '+B.getRenderBlockPass();log.info('PLUGIN '+r);return r;}; 'ready'
+js mK.put=mS(function(l,p){l.setBlockAndUpdate(mAt,Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.get(Java.type('net.minecraft.resources.ResourceLocation').parse(mBlock())).defaultBlockState());return 'put '+mBlock();})
+expect ^put customnpcs:\S+$ :: mK.put
+js mK.tips=mTips()
+expect ^plain true more 1 hint true$ :: mK.tips
+js mK.pass=mPass()
+expect ^pass 0 marked 1 after 0$ :: mK.pass
+cmd /time set noon
+cmd /tp @s 0.5 -60 0.5 0 25
+wait 40
+shot mixin-plugins1710
+reload
+js mK.there=mS(function(l,p){return 'put '+Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(l.getBlockState(mAt).getBlock());})
+expect ^true$ :: mK.there==mK.put
+js mK.again=mTips()+' '+mPass()
+expect ^plain true more 1 hint true pass 0 marked 1 after 0$ :: mK.again
+restart
+js mS=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(server.overworld(),server.getPlayerList().getPlayers().get(0)));}catch(e){o='error '+e;}});log.info('PLUGIN '+o);return o;}; mK={}; 'ready'
+js mBlock=function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,it=R.keySet().iterator(),n=[];while(it.hasNext()){var k=it.next();if(k.getNamespace()=='customnpcs'&&/crate|npcmailbox|barrel/i.test(k.getPath()))n.push(''+k);}n.sort();return n[0];}; 'ready'
+js mAt=new (Java.type('net.minecraft.core.BlockPos'))(0,-60,3); 'ready'
+js mTip=function(tagged){var L='legacyconnector.v1_7_10.net.minecraft.',s=new (Java.type(L+'item.ItemStack'))(Java.type(L+'init.Items').iron_sword),T=Java.type(L+'nbt.NBTTagCompound');if(tagged){var t=new T();t.setTag('RPGCore',new T());s.setTagCompound(t);}return s.getTooltip(Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(mc.player),false);}; 'ready'
+js mTips=function(){try{var a=mTip(false),b=mTip(true),l=''+b.get(b.size()-1);log.info('PLUGIN tooltip '+a+' | '+b);return 'plain '+(a.size()>=1)+' more '+(b.size()-a.size())+' hint '+(l.indexOf('\u00a7e')==0&&l.indexOf('\u00a7o')>0);}catch(e){log.info('PLUGIN error '+e);return 'error '+e;}}; 'ready'
+js mPass=function(){var B=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.get(Java.type('net.minecraft.resources.ResourceLocation').parse(mBlock())).mcc$core().legacy(),W=Java.type('decok.dfcdvadstf.catframe.model.render.pipeline.WorldTranslucentPasses'),a=B.getRenderBlockPass();W.mark(B);var b=B.getRenderBlockPass();W.clear();var r='pass '+a+' marked '+b+' after '+B.getRenderBlockPass();log.info('PLUGIN '+r);return r;}; 'ready'
+js mK.there=mS(function(l,p){return 'there '+Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(l.getBlockState(mAt).getBlock());})
+expect ^there customnpcs:\S+$ :: mK.there
+js mK.second=mTips()+' '+mPass()
+expect ^plain true more 1 hint true pass 0 marked 1 after 0$ :: mK.second
+shot mixin-plugins1710-second-start

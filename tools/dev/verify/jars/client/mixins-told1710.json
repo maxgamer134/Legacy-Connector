@@ -1,0 +1,6 @@
+{"suite": "mixins-told1710",
+ "jars": [
+  {"line": ["1.7.10", "campfirebackport-1.7.10-1.11.3"], "file": "campfirebackport-1.7.10-1.11.3.jar", "project": "yRcrQfWl", "version": "faPjmd7J", "size": 4125926, "sha1": "532946afac8863c5d3d3161a80ede9214decbdac", "sha512": "adb0a9982a8d18486e035859dc9f0c653798663a27ada481febeb565952baf6db53b5a879dfb424176b3e46e5664860a1205767be013368dc98ea94180cb9dc9", "url": "https://cdn.modrinth.com/data/yRcrQfWl/versions/faPjmd7J/campfirebackport-1.7.10-1.11.3.jar"},
+  {"line": ["1.7.10", "waystones-1.0.18"], "file": "waystones-1.0.18.jar", "project": "wRpyARgi", "version": "Ic1fDvLl", "size": 1806269, "sha1": "feab94cb2891195bb61ffb0ea690472898ccb7dd", "sha512": "fc0128a7f9762a89e0a9c405a46980eed163c3eddcf868a974509d41d321157418f595c10c7859628db0170d65647edc2755154f6763b2e91e3b0c6a6b680575", "url": "https://cdn.modrinth.com/data/wRpyARgi/versions/Ic1fDvLl/waystones-1.0.18.jar"}
+ ],
+ "missing": []}

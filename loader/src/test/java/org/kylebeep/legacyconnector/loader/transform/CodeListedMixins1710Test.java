@@ -119,7 +119,7 @@ class CodeListedMixins1710Test implements Opcodes {
         mixin("lib/mixins/MixinMachine", "other/Machine", null);
         mixin("lib/mixins/MixinOff", "other/Machine", null);
         mixin("lib/mixins/MixinSkull", SKULL, "lib/Rotating");
-        own = new MixinQueue.Decisions(Set.of(), Map.of(), List.of(), Map.of("mixins.lib.late.json", Set.of("MixinMachine")));
+        own = new MixinQueue.Decisions(Set.of(), Map.of(), List.of(), Map.of("mixins.lib.late.json", Set.of("MixinMachine")), Set.of());
         for (String empty : List.of("", ", \"mixins\": [], \"client\": [], \"server\": []")) {
             lists = empty;
             var config = applied(new HashSet<>(), "mixins.lib.late.json").values().iterator().next();
