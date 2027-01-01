@@ -78,7 +78,7 @@ class MobAnswers1710Test {
             return 10;
         }
 
-        @Override protected void damageArmor(float damage) {
+        @Override public void damageArmor(float damage) {
             wear.add(damage);
         }
     }

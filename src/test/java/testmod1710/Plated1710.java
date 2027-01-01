@@ -14,7 +14,7 @@ public class Plated1710 extends EntityCreature {
     }
 
     @Override
-    protected void damageArmor(float damage) {
+    public void damageArmor(float damage) {
         worn.add(damage);
     }
 
