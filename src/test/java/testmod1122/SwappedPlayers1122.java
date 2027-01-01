@@ -16,6 +16,12 @@ public final class SwappedPlayers1122 {
         }
 
         @Override
+        public void onUpdate() {
+            log.add("mod tick");
+            super.onUpdate();
+        }
+
+        @Override
         public void travel(float strafe, float vertical, float forward) {
             log.add("mod travel");
             super.travel(strafe, vertical, forward);
