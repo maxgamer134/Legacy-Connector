@@ -1,5 +1,7 @@
 package org.kylebeep.legacyconnector.v1_7_10.client;
 
+import org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesInput;
+import org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites;
 import legacyconnector.v1_7_10.net.minecraft.client.gui.GuiScreen;
 import legacyconnector.v1_7_10.net.minecraftforge.client.event.GuiOpenEvent;
 import legacyconnector.v1_7_10.net.minecraftforge.client.event.GuiScreenEvent;
@@ -49,6 +51,27 @@ public final class ScreenEvents1710 {
             org.kylebeep.legacyconnector.v1_6_4.bridge.SharedStacks125.closed(legacy);
         });
         NeoForge.EVENT_BUS.addListener((ScreenEvent.MouseScrolled.Pre e) -> legacyconnector.v1_7_10.org.lwjgl.input.Mouse.mcc$scrolled(e.getScrollDeltaY()));
+        // a mod's hook around the input of every screen (1.7.10 had no event there) sees the game's own screens too
+        NeoForge.EVENT_BUS.addListener((ScreenEvent.MouseButtonPressed.Pre e) -> {
+            if (offerMouse(e.getScreen(), e.getMouseX(), e.getMouseY(), e.getButton(), true, 0)) e.setCanceled(true);
+        });
+        NeoForge.EVENT_BUS.addListener((ScreenEvent.MouseButtonReleased.Pre e) -> {
+            if (offerMouse(e.getScreen(), e.getMouseX(), e.getMouseY(), e.getButton(), false, 0)) e.setCanceled(true);
+        });
+        NeoForge.EVENT_BUS.addListener((ScreenEvent.MouseScrolled.Pre e) -> {
+            int wheel = (int) Math.round(e.getScrollDeltaY() * 120.0D);
+            if (wheel != 0 && offerMouse(e.getScreen(), e.getMouseX(), e.getMouseY(), -1, false, wheel)) e.setCanceled(true);
+        });
+        NeoForge.EVENT_BUS.addListener((ScreenEvent.KeyPressed.Pre e) -> {
+            takenKey = offerKey(e.getScreen(), e.getKeyCode(), e.getScanCode(), e.getModifiers(), true);
+            if (takenKey) e.setCanceled(true);
+        });
+        NeoForge.EVENT_BUS.addListener((ScreenEvent.KeyReleased.Pre e) -> {
+            if (offerKey(e.getScreen(), e.getKeyCode(), e.getScanCode(), e.getModifiers(), false)) e.setCanceled(true);
+        });
+        NeoForge.EVENT_BUS.addListener((ScreenEvent.CharacterTyped.Pre e) -> {
+            if (takenKey && standIn(e.getScreen(), CoremodSitesInput.KEY) != null) e.setCanceled(true); // the character came with its key
+        });
         NeoForge.EVENT_BUS.addListener((ScreenEvent.Init.Post e) -> {
             GuiScreen legacy = hosted(e.getScreen());
             if (legacy == null || !wants(GuiScreenEvent.InitGuiEvent.Post.class)) return;
@@ -66,6 +89,37 @@ public final class ScreenEvents1710 {
                 legacyconnector.v1_7_10.org.lwjgl.input.Mouse.mcc$frameDrawn(); // a held mouse event lasts one draw
             }
         });
+    }
+
+    /** A hook took the last key pressed on a screen of the game. */
+    private static boolean takenKey;
+
+    /** The stand-in of a screen of the game, while a hook asks for this kind of input; null for hosted screens, which ask themselves. */
+    private static GuiScreen standIn(net.minecraft.client.gui.screens.Screen screen, CoremodSites.Site place) {
+        return screen == null || !place.active() || hosted(screen) != null || screen instanceof LegacyHostedScreen ? null : ModernViews1710.of(screen);
+    }
+
+    private static boolean offerMouse(net.minecraft.client.gui.screens.Screen screen, double x, double y, int button, boolean pressed, int wheel) {
+        GuiScreen view = standIn(screen, CoremodSitesInput.MOUSE);
+        return view != null && offer(view, () -> view.mcc$offerMouse((int) x - offsetOf(view), (int) y, button, pressed, wheel));
+    }
+
+    private static boolean offerKey(net.minecraft.client.gui.screens.Screen screen, int key, int scanCode, int modifiers, boolean pressed) {
+        GuiScreen view = standIn(screen, CoremodSitesInput.KEY);
+        int legacyKey = view == null ? 0 : LegacyKeys.toLegacy(key);
+        if (legacyKey == 0) return false;
+        char c = pressed ? org.kylebeep.legacyconnector.core.input.KeyCharacters.of(key, scanCode, org.lwjgl.glfw.GLFW.GLFW_PRESS, modifiers) : '\0';
+        return offer(view, () -> view.mcc$offerKey(c, legacyKey, pressed));
+    }
+
+    /** A hook that fails on a screen of the game leaves it its input (a hosted screen closes instead, see ScreenGuard). */
+    private static boolean offer(GuiScreen view, java.util.function.BooleanSupplier hook) {
+        try {
+            return hook.getAsBoolean();
+        } catch (RuntimeException | LinkageError e) {
+            org.kylebeep.legacyconnector.core.degraded.FailedCalls.report(view.getClass(), "a mod's hook around the input of screens failed on a screen of the game, which has the input", e);
+            return false;
+        }
     }
 
     /** Forge's event before or after a screen is drawn; whether a handler cancelled it. */

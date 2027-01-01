@@ -15,7 +15,7 @@ import org.kylebeep.legacyconnector.core.data.PatchTags;
  */
 public final class SentStacks1122 {
     static final String KEY = "mcc:stack";
-    private static final String NO_TAG = "none", COMPONENTS = "components", DEEPSLATE = "mcc$deepslate";
+    private static final String NO_TAG = "none", COMPONENTS = "components", COUNT = "count", DEEPSLATE = "mcc$deepslate";
 
     private SentStacks1122() {}
 
@@ -43,6 +43,7 @@ public final class SentStacks1122 {
             var encoded = PatchTags.write(components);
             if (encoded != null) more.mcc$modern().put(COMPONENTS, encoded);
         }
+        if (stack.getCount() != (byte) stack.getCount()) more.setInteger(COUNT, stack.getCount()); // the one byte of 1.12.2's form does not hold it
         if (more.isEmpty()) return tag;
         if (tag == null) more.setBoolean(NO_TAG, true);
         NBTTagCompound out = tag == null ? new NBTTagCompound() : (NBTTagCompound) tag.copy();
@@ -88,6 +89,7 @@ public final class SentStacks1122 {
     /** The stack of what was sent; the item reads its share tag itself. */
     public static ItemStack read(int id, int count, int meta, NBTTagCompound tag) {
         NBTTagCompound more = tag != null && tag.hasKey(KEY, 10) ? tag.getCompoundTag(KEY) : null;
+        if (more != null && more.hasKey(COUNT, 3)) count = more.getInteger(COUNT);
         Item item = more != null && more.hasKey("id", 8) ? SavedItems1122.read(more, Item.getByNameOrId(more.getString("id"))) : null;
         ItemStack stack = new ItemStack(item != null ? item : Item.getItemById(id), count, meta);
         if (more != null) {

@@ -12,7 +12,7 @@ import legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound;
  */
 public final class SentStacks1710 {
     static final String KEY = "mcc:stack";
-    private static final String NO_TAG = "none", COMPONENTS = "components";
+    private static final String NO_TAG = "none", COMPONENTS = "components", COUNT = "count";
 
     private SentStacks1710() {}
 
@@ -41,6 +41,11 @@ public final class SentStacks1710 {
                 more.mcc$modern().put(COMPONENTS, encoded);
             }
         }
+        int count = stack.mcc$count();
+        if (count != (byte) count) { // the one byte of 1.7.10's form does not hold it
+            if (more == null) more = new NBTTagCompound();
+            more.setInteger(COUNT, count);
+        }
         if (more == null) return tag;
         if (tag == null) more.setBoolean(NO_TAG, true);
         NBTTagCompound out = tag == null ? new NBTTagCompound() : (NBTTagCompound) tag.copy();
@@ -55,12 +60,36 @@ public final class SentStacks1710 {
         return again.mcc$displayStack().getItem() == stack.mcc$displayStack().getItem();
     }
 
+    /** For a form of its own that has one byte for the count and the tag beside it: the tag to send, with the count where the byte does not hold it. */
+    public static NBTTagCompound withCount(NBTTagCompound tag, int count) {
+        if (count == (byte) count) return tag;
+        NBTTagCompound more = new NBTTagCompound();
+        more.setInteger(COUNT, count);
+        if (tag == null) more.setBoolean(NO_TAG, true);
+        NBTTagCompound out = tag == null ? new NBTTagCompound() : (NBTTagCompound) tag.copy();
+        out.setTag(KEY, more);
+        return out;
+    }
+
+    /** The other side of {@link #withCount}: gives the stack its count and its own tag. */
+    public static void readCounted(ItemStack stack, NBTTagCompound tag) {
+        if (tag != null && tag.hasKey(KEY, 10)) {
+            NBTTagCompound more = tag.getCompoundTag(KEY);
+            tag.removeTag(KEY);
+            if (more.hasKey(COUNT, 3)) stack.mcc$setCount(more.getInteger(COUNT));
+            if (more.getBoolean(NO_TAG)) tag = null;
+        }
+        stack.setTagCompound(tag);
+    }
+
     /** The stack of what was sent. */
     public static ItemStack read(int id, int count, int damage, NBTTagCompound tag) {
         NBTTagCompound more = tag != null && tag.hasKey(KEY, 10) ? tag.getCompoundTag(KEY) : null;
+        if (more != null && more.hasKey(COUNT, 3)) count = more.getInteger(COUNT);
         ItemStack stack = more != null && more.hasKey("mcc:item", 8) ? ItemBridge.readLegacyNBT(more) : null;
         if (stack == null) stack = new ItemStack(Item.getItemById(id), count, damage);
         if (more != null) {
+            if (more.hasKey(COUNT, 3)) stack.mcc$setCount(count); // one read from its own tag has a byte there too
             tag.removeTag(KEY);
             if (more.getBoolean(NO_TAG)) tag = null;
         }

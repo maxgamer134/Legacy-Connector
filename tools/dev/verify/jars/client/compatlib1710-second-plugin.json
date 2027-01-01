@@ -1,0 +1,5 @@
+{"suite": "compatlib1710-second-plugin",
+ "jars": [
+  {"line": ["1.7.10", "compatlib-1.7.10"], "file": "compatlib-1.7.10.jar", "project": "4l0D7F0y", "version": "kZj1UUdO", "size": 1754819, "sha1": "4a7f68e2c96fbe549c9276efc004c193b09aa507", "sha512": "ea1ccc50b45a841e91abd6f954cf0dc4758fa300b3c3608f692e09eb5e950e65b6c77f212ccdead2a6e7e0929373b5fbeb2269360e0cb73848cd255c80fe8c3a", "url": "https://cdn.modrinth.com/data/4l0D7F0y/versions/kZj1UUdO/compatlib-1.7.10.jar"}
+ ],
+ "missing": []}

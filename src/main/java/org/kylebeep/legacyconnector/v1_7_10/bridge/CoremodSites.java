@@ -1854,6 +1854,18 @@ public final class CoremodSites {
          * is for another subclass) does not count, the game's call then still happens.
          */
         public boolean stands(Object... values) {
+            return stands(false, values);
+        }
+
+        /**
+         * {@link #stands} for a call whose own failures a caller looks after: what a hook throws goes on to it, as in the patched method. The hook may have made
+         * the game's call already, so leaving the failure out and making it again would do everything twice.
+         */
+        public boolean standsOrThrows(Object... values) {
+            return stands(true, values);
+        }
+
+        private boolean stands(boolean through, Object... values) {
             boolean ran = false;
             for (Bound b : bound()) {
                 if (b.apart()) continue;
@@ -1869,6 +1881,7 @@ public final class CoremodSites {
                     b.handle.invoke(args);
                     ran = true;
                 } catch (Throwable t) {
+                    if (through) throw CoremodSites.<RuntimeException>unchecked(t);
                     if (failures++ < 3) LOG.warn("A coremod hook failed ({}, {})", label, b.name, t);
                 }
             }
@@ -2252,6 +2265,11 @@ public final class CoremodSites {
         gameBus.addListener((net.neoforged.neoforge.event.server.ServerStartingEvent e) -> report());
     }
 
+    @SuppressWarnings("unchecked")
+    private static <T extends Throwable> T unchecked(Throwable t) throws T {
+        throw (T) t;
+    }
+
     /** Makes every place there is (their classes make them when they are first used). */
     private static void makeAll() {
         if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
@@ -2259,6 +2277,7 @@ public final class CoremodSites {
             CoremodSitesClient.touch();
             CoremodSitesRender.touch();
             CoremodSitesClientGui.touch();
+            CoremodSitesInput.touch();
             CoremodSitesShader.touch();
             CoremodSitesSprite.touch();
             CoremodSitesHeads.Client.touch();

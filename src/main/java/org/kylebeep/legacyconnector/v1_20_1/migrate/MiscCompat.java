@@ -670,6 +670,8 @@ public final class MiscCompat {
         return out;
     }
 
+    private static final String SENT_COUNT = "mcc:count";
+
     /** The 1.20.1 wire form of a stack: present flag, item registry id, count, NBT. Independent of the registry access, so it works on any buffer. */
     public static FriendlyByteBuf writeItem(FriendlyByteBuf buf, ItemStack stack) {
         return writeItem(buf, stack, true);
@@ -690,6 +692,7 @@ public final class MiscCompat {
             whole.remove("Count");
             whole.remove("count");
             whole.remove(ItemStackNbt.WRITTEN);
+            if (stack.getCount() != (byte) stack.getCount()) whole.putInt(SENT_COUNT, stack.getCount()); // the one byte of 1.20.1's form does not hold it
             buf.writeNbt(whole.isEmpty() ? null : whole);
         }
         return buf;
@@ -702,9 +705,15 @@ public final class MiscCompat {
         CompoundTag extra = buf.readNbt();
         CompoundTag whole = extra == null ? new CompoundTag() : extra;
         whole.putString("id", BuiltInRegistries.ITEM.getKey(item).toString());
-        whole.putByte("Count", (byte) count);
-        whole.putInt("count", count);
+        if (whole.contains(SENT_COUNT, Tag.TAG_INT)) {
+            count = whole.getInt(SENT_COUNT);
+            whole.remove(SENT_COUNT);
+        }
+        int read = count > 0 && count <= Item.ABSOLUTE_MAX_STACK_SIZE ? count : 1; // a saved stack holds no more
+        whole.putByte("Count", (byte) read);
+        whole.putInt("count", read);
         ItemStack stack = ItemStackNbt.of(whole);
+        if (read != count && !stack.isEmpty()) stack.setCount(count);
         return stack.isEmpty() ? stack : ShareTags1201.read(stack);
     }
 

@@ -1,0 +1,7 @@
+{"suite": "counts1122-over-a-byte",
+ "jars": [
+  {"line": ["1.12.2", "!mixinbooter-12.8"], "file": "!mixinbooter-12.8.jar", "project": "G1ckZuWK", "version": "Sxi2Z9wV", "size": 2619342, "sha1": "7dd7fb8881ae585e384faa795e7b3aaf0dc8739f", "sha512": "fc45d9d1725a801ce0365664e28bab284ca6777d989ad6baa99be2938ec44363b180e4e1c45cfd18e8f6bef9a9ccfaff90cdbaa23d17ce705e77ab3f772607a1", "url": "https://cdn.modrinth.com/data/G1ckZuWK/versions/Sxi2Z9wV/%21mixinbooter-12.8.jar"},
+  {"line": ["1.12.2", "modularui-3.1.6"], "file": "modularui-3.1.6.jar", "project": "Ecvd12QC", "version": "1twp2z8Y", "size": 2338491, "sha1": "be2d067fe4e8815c5c025416019f9a8037d26be0", "sha512": "3c5a9c6b9930e18513be800507573aa4a219bb8a9ee6dbb5b541a945a96931ae6e71c63693947e8db8d8bd58484b8a9189b6affc85900dc2d7238fc8a27c4862", "url": "https://cdn.modrinth.com/data/Ecvd12QC/versions/1twp2z8Y/modularui-3.1.6.jar"},
+  {"line": ["1.12.2", "dankstorage-1.12.2-1.4-pre11"], "file": "dankstorage-1.12.2-1.4-pre11.jar", "project": "curseforge", "version": "2787318", "size": 136189, "sha1": "db1a6463c37e0d4fd70272f423a80eaf00bce102", "sha512": "7788e3b8ab211ac39ae1753f1024d7292f9b504e1786648a9f99d34d2c0e0cdc4993d86c093f359f5af107690ea6a90a0fe56ecf9f74d79bcd7367c8dfb8da43", "url": "https://mediafilez.forgecdn.net/files/2787/318/dankstorage-1.12.2-1.4-pre11.jar"}
+ ],
+ "missing": []}

@@ -121,7 +121,7 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
         super(modern);
         this.inventory = new InventoryPlayer(this);
         this.capabilities = new PlayerCapabilities(modern);
-        this.mcc$food = new FoodStats(modern.getFoodData());
+        this.mcc$food = new FoodStats(modern.getFoodData(), this);
     }
 
     /**

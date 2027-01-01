@@ -6,6 +6,7 @@ import legacyconnector.v1_7_10.net.minecraft.client.Minecraft;
 import legacyconnector.v1_7_10.net.minecraft.client.audio.SoundHandler;
 import legacyconnector.v1_7_10.net.minecraft.client.renderer.entity.RenderItem;
 import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
+import org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesInput;
 import org.kylebeep.legacyconnector.v1_7_10.client.RenderContext;
 
 /**
@@ -223,7 +224,12 @@ public class GuiScreen extends Gui implements GuiYesNoCallback {
         } finally {
             org.kylebeep.legacyconnector.core.client.MouseQueue.GAME.endHandling();
         }
-        mcc$input.take(); // an override that does not call this class
+        mcc$besideInput = true; // an override that does not call this class: what mods changed in this class's method is not part of it
+        try {
+            mcc$input.take();
+        } finally {
+            mcc$besideInput = false;
+        }
         if (current.get() == before) updateScreen();
     }
 
@@ -235,6 +241,10 @@ public class GuiScreen extends Gui implements GuiYesNoCallback {
     public void handleMouseInput() {
         int x;
         int y;
+        if (mcc$offering) {
+            mcc$passed = true;
+            return;
+        }
         if (!mcc$dispatching && org.kylebeep.legacyconnector.core.client.MouseQueue.GAME.taken() != null) {
             // a mod passes on an event it took from the queue: the screen has it once, a screen of the game in the game's own way
             if (org.kylebeep.legacyconnector.core.client.MouseQueue.GAME.taken().seen()) return;
@@ -265,6 +275,10 @@ public class GuiScreen extends Gui implements GuiYesNoCallback {
 
     /** A key press becomes {@link #keyTyped}; releases are only seen by overrides (1.7.10's handleKeyboardInput). */
     public void handleKeyboardInput() {
+        if (mcc$offering) {
+            mcc$passed = true;
+            return;
+        }
         if (legacyconnector.v1_7_10.org.lwjgl.input.Keyboard.getEventKeyState()) {
             keyTyped(legacyconnector.v1_7_10.org.lwjgl.input.Keyboard.getEventCharacter(), legacyconnector.v1_7_10.org.lwjgl.input.Keyboard.getEventKey());
         }
@@ -327,6 +341,31 @@ public class GuiScreen extends Gui implements GuiYesNoCallback {
 
     // ------------------------------------------------------------------ bridge entry points used by the hosting modern screen
 
+    private boolean mcc$besideInput;
+    /** A hook is asked about an event of a game screen this one stands for: letting it through means the game's screen has it. */
+    private boolean mcc$offering, mcc$passed;
+
+    /** Whether a mod's hook in {@code handleInput} takes this mouse event from the game's own screen (this is its stand-in). */
+    public final boolean mcc$offerMouse(int x, int y, int button, boolean pressed, int wheel) {
+        return CoremodSitesInput.MOUSE.active() && mcc$offer(() -> mcc$dispatchMouse(x, y, button, pressed, wheel));
+    }
+
+    /** As {@link #mcc$offerMouse}, for a key. */
+    public final boolean mcc$offerKey(char c, int legacyKeyCode, boolean pressed) {
+        return CoremodSitesInput.KEY.active() && mcc$offer(() -> mcc$dispatchKey(c, legacyKeyCode, pressed));
+    }
+
+    private boolean mcc$offer(Runnable event) {
+        mcc$offering = true;
+        mcc$passed = false;
+        try {
+            event.run();
+            return !mcc$passed;
+        } finally {
+            mcc$offering = false;
+        }
+    }
+
     private boolean mcc$dispatching;
     private int mcc$eventX;
     private int mcc$eventY;
@@ -345,7 +384,7 @@ public class GuiScreen extends Gui implements GuiYesNoCallback {
         legacyconnector.v1_7_10.org.lwjgl.input.Mouse.mcc$setEventWheel(wheel, true);
         legacyconnector.v1_7_10.org.lwjgl.input.Mouse.mcc$beginMotion();
         try {
-            handleMouseInput();
+            if (mcc$besideInput || !CoremodSitesInput.takes(CoremodSitesInput.MOUSE, this)) handleMouseInput();
         } finally {
             if (!outer && (button >= 0 || wheel != 0)) legacyconnector.v1_7_10.org.lwjgl.input.Mouse.mcc$holdEvent(button, pressed, wheel);
             mcc$dispatching = outer;
@@ -404,7 +443,7 @@ public class GuiScreen extends Gui implements GuiYesNoCallback {
     private boolean mcc$dispatchKey(char c, int legacyKeyCode, boolean pressed) {
         legacyconnector.v1_7_10.org.lwjgl.input.Keyboard.mcc$setEvent(legacyKeyCode, pressed, c);
         try {
-            handleKeyboardInput();
+            if (mcc$besideInput || !CoremodSitesInput.takes(CoremodSitesInput.KEY, this)) handleKeyboardInput();
             return legacyconnector.v1_7_10.org.lwjgl.input.Keyboard.mcc$isTextInput();
         } finally {
             legacyconnector.v1_7_10.org.lwjgl.input.Keyboard.mcc$setEvent(0, false, '\0');
