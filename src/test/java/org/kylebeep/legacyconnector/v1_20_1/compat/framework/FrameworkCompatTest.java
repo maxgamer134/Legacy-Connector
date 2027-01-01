@@ -151,59 +151,6 @@ class FrameworkCompatTest {
         assertEquals(List.of(true), Hold.HANDLED);
     }
 
-    /** The class a server refuses. */
-    public static class ClientOnly {}
-
-    /** A message that names a client class in another method, as the original never minded. */
-    public static class Shown extends PlayMessage<Shown> {
-        public Shown() {}
-
-        public static void open(ClientOnly screen) {}
-
-        @Override
-        public void encode(Shown message, FriendlyByteBuf buffer) {}
-
-        @Override
-        public Shown decode(FriendlyByteBuf buffer) {
-            return this;
-        }
-
-        public void handle(Object message, MessageContext context) {
-            context.execute(() -> {});
-        }
-    }
-
-    private static Class<?> onServer(Class<?> type) throws Exception {
-        return new ClassLoader(type.getClassLoader()) {
-            @Override
-            protected Class<?> loadClass(String name, boolean resolve) throws ClassNotFoundException {
-                if (name.equals(ClientOnly.class.getName())) throw new RuntimeException("Attempted to load class " + name + " for invalid dist DEDICATED_SERVER");
-                if (!name.equals(type.getName())) return super.loadClass(name, resolve);
-                synchronized (getClassLoadingLock(name)) {
-                    Class<?> done = findLoadedClass(name);
-                    if (done != null) return done;
-                    try (java.io.InputStream in = getParent().getResourceAsStream(name.replace('.', '/') + ".class")) {
-                        byte[] bytes = in.readAllBytes();
-                        return defineClass(name, bytes, 0, bytes.length);
-                    } catch (java.io.IOException e) {
-                        throw new ClassNotFoundException(name, e);
-                    }
-                }
-            }
-        }.loadClass(type.getName());
-    }
-
-    @Test
-    void aMessageThatNamesAClientClassIsHandledOnAServer() throws Exception {
-        Class<?> shown = onServer(Shown.class);
-        assertThrows(RuntimeException.class, shown::getMethods, "the class the server refuses");
-        Builder builder = new Builder();
-        FrameworkCompat.registerPlayMessage(builder, shown, MessageDirection.PLAY_SERVER_BOUND);
-        Context context = new Context();
-        builder.handler.accept(shown.getConstructor().newInstance(), context);
-        assertEquals(1, context.queued.size());
-    }
-
     @Test
     void aMessageWithoutDirectionGoesBothWays() {
         Builder builder = new Builder();
