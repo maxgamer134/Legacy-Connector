@@ -70,13 +70,8 @@ public final class Models1165 {
      * it on as one (a model's constructor taking a {@code ModelBakery}), so stage A1 renames the class to the host {@link ModelBakery} and its
      * Forge members to the helpers below.
      */
-    public static ModelBakery getModelLoader(ModelEvent.ModifyBakingResult event) {
+    public static ModelBakery getModelLoader(ModelEvent.BakingCompleted event) {
         return event.getModelBakery();
-    }
-
-    /** Forge 36 {@code ModelBakeEvent.getModelManager()} (the event is NeoForge's {@code ModifyBakingResult}, which has none): the game's model manager. */
-    public static net.minecraft.client.resources.model.ModelManager getModelManager(ModelEvent.ModifyBakingResult event) {
-        return net.minecraft.client.Minecraft.getInstance().getModelManager();
     }
 
     /** Forge 36 {@code ModelLoader.instance()}: the bakery of the last model load (null before the first). */

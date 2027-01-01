@@ -22,8 +22,10 @@ public final class BakeTextures {
     public static void during(Object event, Runnable handler) {
         Function<Material, TextureAtlasSprite> previous = CURRENT.get();
         net.minecraft.client.resources.model.ModelBakery outer = BAKERY.get();
-        CURRENT.set(((ModelEvent.ModifyBakingResult) event).getTextureGetter());
-        BAKERY.set(((ModelEvent.ModifyBakingResult) event).getModelBakery());
+        if (event instanceof ModelEvent.ModifyBakingResult bake) {
+            CURRENT.set(bake.getTextureGetter());
+            BAKERY.set(bake.getModelBakery());
+        } else BAKERY.set(((ModelEvent.BakingCompleted) event).getModelBakery());   // the atlases are installed by then
         try {
             handler.run();
         } finally {

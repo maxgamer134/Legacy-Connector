@@ -75,4 +75,18 @@ class BakeTexturesDefaultGetter1201Test {
         BakeTextures.during(event, () -> BakeTextures.atlasSprite(atlasId, null, n -> null));
         assertSame(net.minecraft.client.renderer.texture.MissingTextureAtlasSprite.getLocation(), asked.get().texture());
     }
+
+    /** Up to 1.18.2 the event comes when the atlases are installed: a handler bakes with the event's bakery and the installed sprites. */
+    @Test
+    void afterTheUploadOnlyTheBakeryIsTheBakes() throws Exception {
+        var bakery = org.kylebeep.legacyconnector.Allocated.of(net.minecraft.client.resources.model.ModelBakery.class);
+        var event = new ModelEvent.BakingCompleted(null, new HashMap<>(), bakery);
+        AtomicReference<Object> seen = new AtomicReference<>();
+        BakeTextures.during(event, () -> {
+            seen.set(BakeTextures.bakery());
+            assertNull(BakeTextures.current());
+        });
+        assertSame(bakery, seen.get());
+        assertNull(BakeTextures.bakery());
+    }
 }

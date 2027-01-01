@@ -186,8 +186,8 @@ net/minecraftforge/event/entity/ProjectileImpactEvent$Fireball	org/kylebeep/lega
 net/minecraftforge/event/entity/ProjectileImpactEvent$Throwable	org/kylebeep/legacyconnector/v1_16_5/migrate/ProjectileImpact1165$Throwable	hand
 net/minecraftforge/event/entity/EntityEvent$EnteringChunk	org/kylebeep/legacyconnector/v1_16_5/migrate/EnteringChunk1165	hand
 net/minecraftforge/fml/common/ICrashCallable	org/kylebeep/legacyconnector/v1_16_5/migrate/ICrashCallable1165	hand
-# Forge 36 ModelBakeEvent handed out the baked models to change (stage B's BakingCompleted is read-only in 1.21.1): ModifyBakingResult
-net/minecraftforge/client/event/ModelBakeEvent	net/minecraftforge/client/event/ModelEvent$ModifyBakingResult	hand
+# Forge 36's ModelBakeEvent came on the game's thread after the atlases were stitched and uploaded (TextureStitchEvent.Post), as Forge 40's: stage B's row,
+# BakingCompleted, whose map takes what a mod puts there (BakedStateModels1201)
 # batch wide-rows: Forge 38 renamed BasicTrade (villager trades) to BasicItemListing (same constructors)
 # mixin round 3 (2026-12-17): Forge 36 animation clock (the animation state machine API went with Forge 37); only the clock is hosted
 # Forge 36's OBJ loader (session mc1165-forge-client, round 4): read by NeoForge's ObjLoader, kept in Forge 36's shape (mods reflect into it); materials are NeoForge's
