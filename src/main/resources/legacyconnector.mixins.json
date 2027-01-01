@@ -414,6 +414,7 @@
     "TextColorSerializedRgbMixin",
     "HoverItemOldTagMixin",
     "OversizedCraftingMenuMixin",
+    "ResultSlotLeftovers1710Mixin",
     "SlotSyncListsMixin",
     "PlayerStepSoundMixin",
     "PlayerWaterPredicateB173Mixin",
