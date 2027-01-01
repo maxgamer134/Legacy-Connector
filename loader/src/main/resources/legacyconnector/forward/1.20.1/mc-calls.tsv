@@ -1390,6 +1390,8 @@ net/minecraft/core/MappedRegistry	registerMapping	(ILnet/minecraft/resources/Res
 net/minecraft/Util$OS	openUrl	(Ljava/net/URL;)V	Round11Compat	openUrl	-
 # TagLoader.directory up to 1.20.6 ("tags/items"; 1.21 made the folders singular), read by accessor mixins that name script events after it
 net/minecraft/tags/TagLoader	$get$directory	()Ljava/lang/String;	Round11Compat	tagLoaderDirectory	-
+# SlotArgument.SLOTS up to 1.20.1 (slot name to number; 1.21.1 keeps lists of numbers in SlotRanges); a static read of it is in mc-fields.tsv
+net/minecraft/commands/arguments/SlotArgument	$get$SLOTS	()Ljava/util/Map;	SlotNames1201	slots	(Lnet/minecraft/commands/arguments/SlotArgument;)Ljava/util/Map;
 net/minecraft/tags/TagManager	getTagDir	(Lnet/minecraft/resources/ResourceKey;)Ljava/lang/String;	Round11Compat	tagDir	-
 net/minecraft/world/item/BlockItem	updateState	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/state/properties/Property;Ljava/lang/String;)Lnet/minecraft/world/level/block/state/BlockState;	Round11Compat	blockItemUpdateState	-
 net/minecraft/world/level/portal/PortalForcer	findPortalAround	(Lnet/minecraft/core/BlockPos;ZLnet/minecraft/world/level/border/WorldBorder;)Ljava/util/Optional;	Round11Compat	findPortalAround	-
