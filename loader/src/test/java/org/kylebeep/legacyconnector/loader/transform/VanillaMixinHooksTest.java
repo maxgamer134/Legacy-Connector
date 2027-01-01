@@ -225,11 +225,58 @@ class VanillaMixinHooksTest implements Opcodes {
     }
 
     @Test
-    void aChangedFieldOrAnotherTypeIsReported() {
+    void aChangedFieldIsAHook() {
         jar.version = LegacyVersion.V1_7_10;
         String value = "Lcom/llamalad7/mixinextras/injector/ModifyExpressionValue;";
         changing("field", "(F)F", annotation(value, "method", List.of("func_2_(I)V"), "at", List.of(annotation(M + "injection/At;", "value", "FIELD", "target", "L" + BIOME + ";f:F"))), false);
-        refused(extract(), "a value at FIELD");
+        assertEquals(List.of(ER + ".func_2_(I)V#after:getfield " + BIOME + ".f F (F)F"), rows());
+    }
+
+    @Test
+    void aChangedFieldOfAnotherTypeIsReported() {
+        jar.version = LegacyVersion.V1_7_10;
+        changing("field", "(F)F", annotation("Lcom/llamalad7/mixinextras/injector/ModifyExpressionValue;", "method", List.of("func_2_(I)V"), "at",
+                List.of(annotation(M + "injection/At;", "value", "FIELD", "target", "L" + BIOME + ";f:I"))), false);
+        refused(extract(), "another type than the field's");
+    }
+
+    private List<String> rows() {
+        return extract().stream().map(r -> r.reason() == null ? r.site() + " " + r.desc() : r.reason()).toList();
+    }
+
+    /** One handler for several constants, each wherever the method uses it. */
+    @Test
+    void aHandlerOfSeveralConstantsIsAHookAtEach() {
+        jar.version = LegacyVersion.V1_7_10;
+        changing("dark", "(F)F", annotation("Lcom/llamalad7/mixinextras/injector/ModifyExpressionValue;", "method", List.of("func_2_(I)V"), "at",
+                List.of(annotation(M + "injection/At;", "value", "CONSTANT", "args", List.of("floatValue=0.03")),
+                        annotation(M + "injection/At;", "value", "CONSTANT", "args", List.of("floatValue=0.05")))), false);
+        assertEquals(List.of(ER + ".func_2_(I)V#const:0.03 (F)F", ER + ".func_2_(I)V#const:0.05 (F)F"), rows());
+    }
+
+    /** Variables of the light map: by their number, or by their order among those of the type. */
+    @Test
+    void aKnownLocalVariableIsAHook() {
+        jar.version = LegacyVersion.V1_7_10;
+        on(ER);
+        changing("red", "(F)F", annotation(M + "injection/ModifyVariable;", "method", List.of("func_78472_g(F)V"), "ordinal", 8, "at",
+                annotation(M + "injection/At;", "value", "CONSTANT", "args", List.of("intValue=255"), "shift", new String[] {"Lorg/spongepowered/asm/mixin/injection/At$Shift;", "BEFORE"})), false);
+        changing("green", "(I)I", annotation(M + "injection/ModifyVariable;", "method", List.of("func_78472_g(F)V"), "ordinal", 2, "index", 20, "at",
+                annotation(M + "injection/At;", "value", "STORE")), false);
+        changing("other", "(I)I", annotation(M + "injection/ModifyVariable;", "method", List.of("func_78472_g(F)V"), "index", 7, "at",
+                annotation(M + "injection/At;", "value", "STORE")), false);
+        assertEquals(List.of(ER + ".func_78472_g(F)V#local:11 (F)F", ER + ".func_78472_g(F)V#local:20 (I)I", "a place at STORE"), rows());
+    }
+
+    /** The second of two equal calls has the number a coremod's hook there has. */
+    @Test
+    void aChosenCallIsCounted() {
+        jar.version = LegacyVersion.V1_7_10;
+        for (int n = 0; n < 2; n++) {
+            changing("call" + n, "(F)F", annotation("Lcom/llamalad7/mixinextras/injector/ModifyExpressionValue;", "method", List.of("func_2_(I)V"), "at",
+                    List.of(annotation(M + "injection/At;", "value", "INVOKE", "target", "L" + BIOME + ";func_4_(I)F", "ordinal", n))), false);
+        }
+        assertEquals(List.of(ER + ".func_2_(I)V#value:func_4_(I)F (F)F", ER + ".func_2_(I)V#value:func_4_(I)F@2 (F)F"), rows());
     }
 
     @Test

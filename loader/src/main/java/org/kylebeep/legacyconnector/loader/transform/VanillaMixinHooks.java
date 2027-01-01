@@ -123,9 +123,21 @@ public final class VanillaMixinHooks {
             "net/minecraft/client/Minecraft.func_184117_aA()V#const:2",
             "net/minecraft/client/renderer/EntityRenderer.func_78477_e()V#const:1.0");
 
+    private static final String LIGHTMAP = "net/minecraft/client/renderer/EntityRenderer.func_78472_g(F)V#";
+
     /** Places right before a field is read, with the local variables the method has there, in order: a handler may take the first of them or none. */
     private static final Map<String, String> BEFORE_FIELDS = Map.of(
-            "net/minecraft/client/renderer/EntityRenderer.func_181560_a(FJ)V#before:field_74319_N:Z", "ZLnet/minecraft/client/gui/ScaledResolution;IIIIIIJJ");
+            "net/minecraft/client/renderer/EntityRenderer.func_181560_a(FJ)V#before:field_74319_N:Z", "ZLnet/minecraft/client/gui/ScaledResolution;IIIIIIJJ",
+            LIGHTMAP + "before:field_78513_d:Lnet/minecraft/client/renderer/texture/DynamicTexture;", "");
+
+    /**
+     * Local variables of a method the run time lets a handler change, by where the handler takes them: {@code <point>[<args>]|<index or ordinal>}. The light map's:
+     * the finished red, green and blue, and the bytes made of them.
+     */
+    private static final Map<String, String> LOCALS = Map.of(
+            LIGHTMAP + "CONSTANT[intValue=255]|ordinal=8", "local:11 F", LIGHTMAP + "CONSTANT[intValue=255]|ordinal=9", "local:12 F",
+            LIGHTMAP + "CONSTANT[intValue=255]|ordinal=10", "local:13 F", LIGHTMAP + "STORE|index=19", "local:19 I", LIGHTMAP + "STORE|index=20", "local:20 I",
+            LIGHTMAP + "STORE|index=21", "local:21 I");
 
     /** What is known about the config of a mixin: why its choice is not known (or ""), and its {@link Row#listing} (or ""). */
     private record Listed(String reason, String listing) {}
@@ -492,7 +504,7 @@ public final class VanillaMixinHooks {
         boolean before = inject && point.equals("INVOKE") && !after && (!(value(at, "shift") instanceof String[] s) || s[1].equals("BEFORE"));
         boolean reads = inject && point.equals("FIELD") && Integer.valueOf(Opcodes.GETFIELD).equals(value(at, "opcode"));
         for (String key : List.of("ordinal", "shift", "by", "slice", "opcode", "args")) {
-            if (value(at, key) != null && !((after || before) && key.equals("shift") || reads && key.equals("opcode"))) throw new Unsupported("a place with " + key);
+            if (value(at, key) != null && !((after || before) && key.equals("shift") || reads && key.equals("opcode") || !inject && key.equals("ordinal"))) throw new Unsupported("a place with " + key);
         }
         Type[] args = Type.getArgumentTypes(m.desc);
         int info = -1;
@@ -573,7 +585,7 @@ public final class VanillaMixinHooks {
             String call = String.valueOf(value(at, "target"));
             call = strip(refs.getOrDefault(call, call));
             if (call.indexOf('(') <= 0) throw new Unsupported("a call without its descriptor");
-            place = "replace:" + call;
+            place = "replace:" + call + repeat(at);
             copied = copy(mixin, m, hooks, classes, target, fields);
             desc = m.desc;
             if (self != null) {
@@ -594,6 +606,39 @@ public final class VanillaMixinHooks {
         return !targets.isEmpty() && !methods.isEmpty();
     }
 
+    /** Which of several equal calls a handler names, as the places of coremods count them: the second is {@code @2}. */
+    private static String repeat(AnnotationNode at) {
+        return value(at, "ordinal") instanceof Integer n && n > 0 ? "@" + (n + 1) : "";
+    }
+
+    /** A handler of a local variable at a place the run time has ({@link #LOCALS}): the place, or null. */
+    private static String local(AnnotationNode a, AnnotationNode at, String method, Type type) {
+        if (value(at, "ordinal") != null || value(at, "by") != null || value(at, "slice") != null || value(at, "opcode") != null || Boolean.TRUE.equals(value(a, "argsOnly"))) return null;
+        if (value(at, "shift") instanceof String[] s && !s[1].equals("BEFORE")) return null;
+        Object index = value(a, "index"), args = value(at, "args");
+        String known = LOCALS.get(method + "#" + value(at, "value") + (args == null ? "" : String.valueOf(list(args)))
+                + (index != null ? "|index=" + index : "|ordinal=" + value(a, "ordinal")));
+        return known != null && known.endsWith(" " + type.getDescriptor()) ? known.substring(0, known.indexOf(' ')) : null;
+    }
+
+    /** The places of a handler that changes a constant wherever the method uses it: {@code floatValue=0.03} is {@code const:0.03}. */
+    private static List<String> constants(List<?> ats, Type type) throws Unsupported {
+        List<String> out = new ArrayList<>();
+        for (Object o : ats) {
+            if (!(o instanceof AnnotationNode at) || !"CONSTANT".equals(value(at, "value"))) throw new Unsupported("several places");
+            for (String key : List.of("ordinal", "shift", "by", "slice", "opcode")) if (value(at, key) != null) throw new Unsupported("a place with " + key);
+            List<?> args = list(value(at, "args"));
+            String one = args.size() == 1 ? String.valueOf(args.get(0)) : "";
+            if (!type.equals(Type.FLOAT_TYPE) || !one.startsWith("floatValue=")) throw new Unsupported("a choice of constants");
+            try {
+                out.add("const:" + Float.parseFloat(one.substring(11)));
+            } catch (NumberFormatException e) {
+                throw new Unsupported("a choice of constants");
+            }
+        }
+        return out;
+    }
+
     /** The types without the one at {@code index}. */
     private static Type[] without(Type[] all, int index) {
         List<Type> out = new ArrayList<>(List.of(all));
@@ -612,6 +657,8 @@ public final class VanillaMixinHooks {
         if ((constant || variable) && args.length != 1) throw new Unsupported("captured values");
         Object number = null;
         String called = null;
+        List<String> several = null;
+        AnnotationNode variableAt = null;
         if (constant) {
             List<?> of = list(value(a, "constant"));
             if (of.size() != 1 || !(of.get(0) instanceof AnnotationNode c) || c.values == null || c.values.size() != 2 || !String.valueOf(c.values.get(0)).endsWith("Value")) {
@@ -621,25 +668,44 @@ public final class VanillaMixinHooks {
             if (!(number instanceof Number)) throw new Unsupported("a constant that is no number");
         } else {
             List<?> ats = list(value(a, "at"));
-            if (ats.size() != 1 || !(ats.get(0) instanceof AnnotationNode at)) throw new Unsupported("several places");
+            if (a.desc.equals(CALLED) && !ats.isEmpty() && ats.get(0) instanceof AnnotationNode first && "CONSTANT".equals(value(first, "value"))) several = constants(ats, args[0]);
+            else if (ats.size() != 1) throw new Unsupported("several places");
+            if (!(ats.get(0) instanceof AnnotationNode at)) throw new Unsupported("several places");
             String point = String.valueOf(value(at, "value"));
-            if (a.desc.equals(CALLED)) {
+            if (several != null) {
+                // (read above)
+            } else if (a.desc.equals(CALLED) && point.equals("FIELD") && (value(at, "opcode") == null || Integer.valueOf(Opcodes.GETFIELD).equals(value(at, "opcode")))) {
+                String field = String.valueOf(value(at, "target"));
+                field = refs.getOrDefault(field, field);
+                int owner = field.indexOf(';'), type = field.indexOf(':', owner);
+                if (!field.startsWith("L") || owner < 0 || type < 0) throw new Unsupported("a field without its class");
+                if (!field.substring(type + 1).equals(args[0].getDescriptor())) throw new Unsupported("another type than the field's");
+                several = List.of("after:getfield " + field.substring(1, owner) + "." + field.substring(owner + 1, type) + " " + field.substring(type + 1));
+            } else if (a.desc.equals(CALLED)) {
                 if (!point.equals("INVOKE")) throw new Unsupported("a value at " + point);
                 String call = String.valueOf(value(at, "target"));
                 called = strip(refs.getOrDefault(call, call));
                 if (called.indexOf('(') <= 0) throw new Unsupported("a call without its descriptor");
                 if (!Type.getReturnType(called.substring(called.indexOf('('))).equals(args[0])) throw new Unsupported("another type than the call's");
+            } else if (variable && !point.equals("HEAD") && (point.equals("STORE") || point.equals("CONSTANT"))) {
+                variableAt = at;
             } else if (variable ? !point.equals("HEAD") : !point.equals("RETURN") && !point.equals("TAIL")) throw new Unsupported("a place at " + point);
-            for (String key : List.of("ordinal", "shift", "by", "slice", "opcode", "args")) if (value(at, key) != null) throw new Unsupported("a place with " + key);
-            if (variable && (!Boolean.TRUE.equals(value(a, "argsOnly")) || value(a, "name") != null || value(a, "index") != null)) throw new Unsupported("a local variable");
-            if (variable && value(a, "ordinal") instanceof Integer n && n > 0) throw new Unsupported("one of several parameters");
+            for (String key : List.of("ordinal", "shift", "by", "slice", "opcode", "args")) if (several == null && variableAt == null && value(at, key) != null && !(called != null && key.equals("ordinal"))) throw new Unsupported("a place with " + key);
+            if (variable && variableAt == null && (!Boolean.TRUE.equals(value(a, "argsOnly")) || value(a, "name") != null || value(a, "index") != null)) throw new Unsupported("a local variable");
+            if (variable && variableAt == null && value(a, "ordinal") instanceof Integer n && n > 0) throw new Unsupported("one of several parameters");
         }
         List<String> methods = new ArrayList<>();
         for (Object s : list(value(a, "method"))) {
             String ref = strip(refs.getOrDefault(String.valueOf(s), String.valueOf(s)));
             boolean bare = ref.matches("[\\w$]+"); // see place
             if (!bare && ref.indexOf('(') <= 0 || ref.indexOf('*') >= 0) throw new Unsupported("a method without its descriptor");
-            if (variable && !bare && java.util.Arrays.stream(Type.getArgumentTypes(ref.substring(ref.indexOf('(')))).filter(args[0]::equals).count() != 1) {
+            if (variableAt != null) {
+                for (String t : targets) {
+                    String known = local(a, variableAt, t + "." + ref, args[0]);
+                    if (known == null) throw new Unsupported("a place at " + value(variableAt, "value"));
+                    several = List.of(known);
+                }
+            } else if (variable && !bare && java.util.Arrays.stream(Type.getArgumentTypes(ref.substring(ref.indexOf('(')))).filter(args[0]::equals).count() != 1) {
                 throw new Unsupported("one of several parameters");
             }
             methods.add(ref);
@@ -654,8 +720,9 @@ public final class VanillaMixinHooks {
             desc = objectLast(hooks, copied, m.desc, self);
             copied = "at$" + copied;
         }
-        String place = constant ? "const:" + number : variable ? "head-variable" : called != null ? "value:" + called : "tail";
-        for (String t : targets) for (String method : methods) rows.add(new Row(mixin.name, t + "." + method + "#" + place, hooks.name, copied, desc, null, listing, self != null, MixinFields.usedBy(hooks)));
+        if (called != null && value((AnnotationNode) list(value(a, "at")).get(0), "ordinal") instanceof Integer n && n > 0) called += "@" + (n + 1);
+        if (several == null) several = List.of(constant ? "const:" + number : variable ? "head-variable" : called != null ? "value:" + called : "tail");
+        for (String t : targets) for (String method : methods) for (String place : several) rows.add(new Row(mixin.name, t + "." + method + "#" + place, hooks.name, copied, desc, null, listing, self != null, MixinFields.usedBy(hooks)));
     }
 
     /** The static method a place of a constant calls: the handler gets the constant the mixin names; it answers the one to use. */

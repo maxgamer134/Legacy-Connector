@@ -185,6 +185,23 @@ class CoremodTickAndNamePlacesTest {
             return button == 2;
         }
 
+        public static int lessGreen(int green) {
+            return green / 2;
+        }
+
+        public static float gamma(float setting) {
+            return setting + 100.0F;
+        }
+
+        public static int notTheEnd(int dimension) {
+            TOLD.add("dimension " + dimension);
+            return 0;
+        }
+
+        public static float sun(legacyconnector.v1_7_10.net.minecraft.client.multiplayer.WorldClient world, float partialTick) {
+            return partialTick / 4.0F;
+        }
+
         public static boolean stays() {
             return answer;
         }
@@ -419,6 +436,22 @@ class CoremodTickAndNamePlacesTest {
             model.setRotationAngles(0.0F, 0.0F, 0.0F, 90.0F, 0.0F, 0.0625F, null);
             assertEquals(1.5707964F, model.bipedHead.rotateAngleY, 0.001F);
         });
+    }
+
+    @Test
+    void theLightMapOf1710TakesItsHandlers() throws Exception {
+        with(org.kylebeep.legacyconnector.v1_12_2.client.CoremodLightmap1122.GAMMA, "1.7.10", "gamma", () -> assertEquals(101.0F, org.kylebeep.legacyconnector.v1_12_2.client.CoremodLightmap1122.gamma(1.0F)));
+        with(org.kylebeep.legacyconnector.v1_12_2.client.CoremodLightmap1122.DIMENSION_1710, "1.7.10", "notTheEnd", () -> assertEquals(0, org.kylebeep.legacyconnector.v1_12_2.client.CoremodLightmap1122.DIMENSION_1710.modify(0, 1)));
+        assertEquals(List.of("dimension 1"), TOLD);
+        with(org.kylebeep.legacyconnector.v1_12_2.client.CoremodLightmap1122.GREEN_BYTE_1710, "1.7.10", "lessGreen", () -> assertEquals(100, org.kylebeep.legacyconnector.v1_12_2.client.CoremodLightmap1122.GREEN_BYTE_1710.modify(0, 200, null)));
+        with(org.kylebeep.legacyconnector.v1_12_2.client.CoremodLightmap1122.WORLD_BRIGHTNESS_1710, "1.7.10", "sun", () -> assertEquals(0.25F, org.kylebeep.legacyconnector.v1_12_2.client.CoremodLightmap1122.brightness1710(null, 0.5F)));
+        try (var pixels = new com.mojang.blaze3d.platform.NativeImage(16, 16, false)) {
+            pixels.fillRect(0, 0, 16, 16, 0xFF30C8F0); // blue 48, green 200, red 240
+            with(org.kylebeep.legacyconnector.v1_12_2.client.CoremodLightmap1122.GREEN_BYTE_1710, "1.7.10", "lessGreen",
+                    () -> org.kylebeep.legacyconnector.v1_12_2.client.CoremodLightmap1122.channels1710(pixels));
+            assertEquals(0xFF3064F0, pixels.getPixelRGBA(15, 15), "green alone is halved");
+        }
+        assertEquals(1, uses("LightTexture", "../client/renderer/", "updateLightTexture", 0.35F));
     }
 
     private static final class Window extends legacyconnector.v1_7_10.net.minecraft.client.gui.inventory.GuiContainer {

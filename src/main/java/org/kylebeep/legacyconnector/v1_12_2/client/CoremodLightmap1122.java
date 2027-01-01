@@ -29,6 +29,8 @@ public final class CoremodLightmap1122 {
     public static final Site SKY_BASE = constant("lightmap sky base (0.05)", "0.05", 1);
     public static final Site COLOUR_FACTOR = constant("lightmap colour factor (0.96)", "0.96", 6);
     public static final Site COLOUR_BASE = constant("lightmap colour base (0.03)", "0.03", 6);
+    /** The red and green of the sky's light, 1.7.10 to 1.12.2: {@code sky * 0.65 + 0.35}; 1.21 mixes the same share of white in. */
+    public static final Site SKY_COLOUR_BASE = constant("lightmap sky colour base (0.35)", "0.35", 4);
     /** The gamma setting as the lightmap reads it. Value: the setting. */
     public static final Site GAMMA = CoremodSites.site("lightmap gamma", new Class<?>[] {float.class},
             LM + "after:getfield net/minecraft/client/settings/GameSettings.field_74333_Y F").returns(float.class).plain();
@@ -77,7 +79,26 @@ public final class CoremodLightmap1122 {
      * {@code CoremodSites1122.WORLD_BRIGHTNESS}; this place binds the hooks that take 1.7.10's world). Value: the world.
      */
     public static final Site WORLD_BRIGHTNESS_1710 = CoremodSites.site("sun brightness of the lightmap (1.7.10)",
-            new Class<?>[] {legacyconnector.v1_7_10.net.minecraft.world.World.class}, LM + "replace:func_72971_b(F)F").returns(float.class);
+            new Class<?>[] {legacyconnector.v1_7_10.net.minecraft.world.World.class, float.class}, LM + "replace:func_72971_b(F)F").returns(float.class);
+
+    private static final Class<?> RENDERER_1710 = legacyconnector.v1_7_10.net.minecraft.client.renderer.EntityRenderer.class;
+
+    /** 1.7.10's finished red, green and blue of a texel (0 to 1), before they became bytes: the hook answers the one to use. Values: the colour, the renderer. */
+    public static final Site RED_1710 = local1710("red", 11, float.class), GREEN_1710 = local1710("green", 12, float.class), BLUE_1710 = local1710("blue", 13, float.class);
+    /** The bytes (0 to 255), after them. */
+    public static final Site RED_BYTE_1710 = local1710("red byte", 19, int.class), GREEN_BYTE_1710 = local1710("green byte", 20, int.class),
+            BLUE_BYTE_1710 = local1710("blue byte", 21, int.class);
+
+    private static Site local1710(String label, int variable, Class<?> type) {
+        return CoremodSites.site("lightmap " + label + " (1.7.10)", new Class<?>[] {type, RENDERER_1710}, LM + "local:" + variable).returns(type).plain();
+    }
+
+    /** WorldProvider.dimensionId as 1.7.10's method reads it: 1 (the End) has a light of its own. Value: the number. */
+    public static final Site DIMENSION_1710 = CoremodSites.site("lightmap's dimension (1.7.10)", new Class<?>[] {int.class},
+            LM + "after:getfield net/minecraft/world/WorldProvider.field_76574_g I").returns(int.class).plain();
+    /** The finished colours are in the renderer's {@code lightmapColors}, which the hook may write. Values: the renderer, the partial tick. */
+    public static final Site COLOURS_1710 = CoremodSites.site("lightmap colours (1.7.10)", new Class<?>[] {RENDERER_1710, float.class},
+            LM + "before:field_78513_d:Lnet/minecraft/client/renderer/texture/DynamicTexture;").returns(boolean.class);
 
     private static final ThreadLocal<Boolean> IN_HOOK = new ThreadLocal<>();
 
@@ -86,7 +107,7 @@ public final class CoremodLightmap1122 {
         if (!WORLD_BRIGHTNESS_1710.listed() || !WORLD_BRIGHTNESS_1710.active() || IN_HOOK.get() != null) return brightness;
         IN_HOOK.set(Boolean.TRUE);
         try {
-            return WORLD_BRIGHTNESS_1710.replace(brightness, legacyconnector.v1_7_10.net.minecraft.world.World.mcc$wrap(level)) instanceof Number n
+            return WORLD_BRIGHTNESS_1710.replace(brightness, legacyconnector.v1_7_10.net.minecraft.world.World.mcc$wrap(level), 1.0F) instanceof Number n
                     ? n.floatValue() : brightness;
         } catch (RuntimeException | LinkageError e) {
             RenderErrors1122.report("running a coremod hook on the lightmap", e);
@@ -98,7 +119,10 @@ public final class CoremodLightmap1122 {
 
     private static final boolean TINT_1710 = TINT_RED_1710.listed() || TINT_GREEN_1710.listed() || TINT_BLUE_1710.listed();
 
-    private static final boolean ANY = TINT_1710 || TINT_RED.listed() || TINT_GREEN.listed() || TINT_BLUE.listed() || SKY_FACTOR.listed() || SKY_BASE.listed() || COLOUR_FACTOR.listed() || COLOUR_BASE.listed() || GAMMA.listed()
+    private static final Site[] CHANNELS_1710 = {RED_1710, GREEN_1710, BLUE_1710, RED_BYTE_1710, GREEN_BYTE_1710, BLUE_BYTE_1710};
+    private static final boolean LOCAL_1710 = java.util.Arrays.stream(CHANNELS_1710).anyMatch(Site::listed);
+
+    private static final boolean ANY = LOCAL_1710 || DIMENSION_1710.listed() || COLOURS_1710.listed() || SKY_COLOUR_BASE.listed() || TINT_1710 || TINT_RED.listed() || TINT_GREEN.listed() || TINT_BLUE.listed() || SKY_FACTOR.listed() || SKY_BASE.listed() || COLOUR_FACTOR.listed() || COLOUR_BASE.listed() || GAMMA.listed()
             || NO_END_LIGHT.listed() || NO_NETHER_LIGHT.listed() || LIGHTMAP.listed() || LIGHTMAP_DONE.listed();
 
     /** Initialises the sites (so the start report sees their keys). */
@@ -135,6 +159,7 @@ public final class CoremodLightmap1122 {
     }
 
     public static boolean endLight(boolean forced) {
+        if (forced && DIMENSION_1710.listed() && DIMENSION_1710.active() && DIMENSION_1710.modify(0, 1) instanceof Integer n && n != 1) return false;
         if (!forced || !NO_END_LIGHT.listed() || !NO_END_LIGHT.active()) return forced;
         Object[] a = NO_END_LIGHT.answer();
         return a == null || !Boolean.TRUE.equals(a[0]);
@@ -154,6 +179,8 @@ public final class CoremodLightmap1122 {
     /** Before the lightmap is uploaded: the hooks see (and may answer) the 256 colours. */
     public static void finished(NativeImage pixels, float flicker) {
         tint(pixels);
+        if (LOCAL_1710) channels1710(pixels);
+        if (COLOURS_1710.listed() && COLOURS_1710.active()) colours1710(pixels);
         if (!LIGHTMAP.listed() && !LIGHTMAP_DONE.listed()) return;
         if (!LIGHTMAP.active() && !LIGHTMAP_DONE.active()) return;
         try {
@@ -198,6 +225,44 @@ public final class CoremodLightmap1122 {
                     pixels.setPixelRGBA(block, sky, abgr & 0xFF000000 | blue << 16 | green << 8 | red);
                 }
             }
+        } catch (RuntimeException | LinkageError e) {
+            RenderErrors1122.report("running a coremod hook on the lightmap", e);
+        }
+    }
+
+    private static legacyconnector.v1_7_10.net.minecraft.client.renderer.EntityRenderer renderer1710() {
+        return legacyconnector.v1_7_10.net.minecraft.client.Minecraft.getMinecraft().entityRenderer;
+    }
+
+    /** {@link #RED_1710} and the others, for each texel, as 1.7.10 did them. */
+    public static void channels1710(NativeImage pixels) {
+        try {
+            var renderer = renderer1710();
+            boolean[] on = new boolean[CHANNELS_1710.length];
+            for (int i = 0; i < on.length; i++) on[i] = CHANNELS_1710[i].listed() && CHANNELS_1710[i].active();
+            for (int i = 0; i < 256; i++) {
+                int abgr = pixels.getPixelRGBA(i & 15, i >> 4), out = abgr & 0xFF000000;
+                for (int c = 0; c < 3; c++) {
+                    int value = abgr >> c * 8 & 0xFF;
+                    if (on[c] && CHANNELS_1710[c].modify(0, value / 255.0F, renderer) instanceof Number n && !Float.isNaN(n.floatValue())) value = (int) (n.floatValue() * 255.0F + 0.001F);
+                    if (on[c + 3] && CHANNELS_1710[c + 3].modify(0, value, renderer) instanceof Number n) value = n.intValue();
+                    out |= Math.max(0, Math.min(255, value)) << c * 8;
+                }
+                if (out != abgr) pixels.setPixelRGBA(i & 15, i >> 4, out);
+            }
+        } catch (RuntimeException | LinkageError e) {
+            RenderErrors1122.report("running a coremod hook on the lightmap", e);
+        }
+    }
+
+    /** {@link #COLOURS_1710}: what the hook left in the renderer's colours is the lightmap. */
+    private static void colours1710(NativeImage pixels) {
+        try {
+            var renderer = renderer1710();
+            int[] colours = legacyconnector.v1_7_10.net.minecraft.client.renderer.EntityRenderer.mcc$get$lightmapColors(renderer), before = new int[256];
+            for (int i = 0; i < 256; i++) colours[i] = before[i] = argb(pixels.getPixelRGBA(i & 15, i >> 4));
+            COLOURS_1710.cancels(renderer, 1.0F); // (1.7.10 uploaded the picture after it in any case)
+            for (int i = 0; i < 256; i++) if (colours[i] != before[i]) pixels.setPixelRGBA(i & 15, i >> 4, abgr(colours[i]));
         } catch (RuntimeException | LinkageError e) {
             RenderErrors1122.report("running a coremod hook on the lightmap", e);
         }

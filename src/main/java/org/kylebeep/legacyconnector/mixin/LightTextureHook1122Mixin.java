@@ -56,6 +56,11 @@ public abstract class LightTextureHook1122Mixin {
         return legacyconnector$colourLerp != null ? legacyconnector$colourLerp[1] : value;
     }
 
+    @ModifyExpressionValue(method = "updateLightTexture", at = @At(value = "CONSTANT", args = "floatValue=0.35"), require = 0)
+    private float legacyconnector$coremodLightmapSkyColour(float value) {
+        return CoremodLightmap1122.any() ? CoremodLightmap1122.constant(CoremodLightmap1122.SKY_COLOUR_BASE, value) : value;
+    }
+
     @WrapOperation(method = "updateLightTexture", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/OptionInstance;get()Ljava/lang/Object;"), require = 0)
     private Object legacyconnector$coremodLightmapGamma(OptionInstance<?> option, Operation<Object> original) {
         Object value = original.call(option);
@@ -67,7 +72,7 @@ public abstract class LightTextureHook1122Mixin {
             require = 0)
     private boolean legacyconnector$coremodLightmapEnd(DimensionSpecialEffects effects, Operation<Boolean> original) {
         boolean forced = original.call(effects);
-        return CoremodLightmap1122.NO_END_LIGHT.listed() ? CoremodLightmap1122.endLight(forced) : forced;
+        return CoremodLightmap1122.NO_END_LIGHT.listed() || CoremodLightmap1122.DIMENSION_1710.listed() ? CoremodLightmap1122.endLight(forced) : forced;
     }
 
     @WrapOperation(method = "updateLightTexture", at = @At(value = "INVOKE",
