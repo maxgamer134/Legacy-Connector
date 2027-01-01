@@ -220,8 +220,16 @@ class LivingWithoutHost1710Test {
     /** Out of the real world, into a mod's own and back, as portal code does it. */
     @Test
     void itMovesIntoAModsWorldAndBack() throws Exception {
+        try (var events = new org.kylebeep.legacyconnector.GameEvents()) {
+            itMoves(events);
+        }
+    }
+
+    private static void itMoves(org.kylebeep.legacyconnector.GameEvents events) throws Exception {
         var ogre = equipped();
-        var world = real();
+        var level = BlocksLevel.of(Map.of()).withWorldData().withServer();
+        events.running(level.getServer()); // what the gear adds is asked of the running game
+        var world = World.mcc$wrap(level);
         ogre.setWorld(world);
         assertTrue(world.spawnEntityInWorld(ogre));
         var first = ogre.mcc$entity;
