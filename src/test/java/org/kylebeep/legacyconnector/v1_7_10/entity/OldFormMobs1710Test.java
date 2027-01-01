@@ -354,7 +354,7 @@ class OldFormMobs1710Test {
         assertEquals(net.minecraft.world.entity.npc.VillagerProfession.CLERIC, villager.getVillagerData().getProfession());
     }
 
-    /** Every kind 1.7.10 had: the game's own one answers by the old name, and a mod's own world has it too. */
+    /** Every kind 1.7.10 had: the game's own one answers by the old name, and a mod's own world has it too. A dropped item is one of today's everywhere. */
     @Test
     void everyKindHasItsNameAndIsInAModsOwnWorld() {
         var wrong = new java.util.ArrayList<String>();
@@ -368,7 +368,7 @@ class OldFormMobs1710Test {
             else if (!name.equals(EntityList.getEntityString(game))) wrong.add(name + ": called " + EntityList.getEntityString(game));
             var own = EntityList.createEntityByName(name, new OwnWorld1710.Building());
             if (own == null) wrong.add(name + ": none in a mod's own world");
-            else if (own.mcc$entity != null) wrong.add(name + ": one of the game's in a mod's own world");
+            else if (own.mcc$entity != null && !name.equals("Item")) wrong.add(name + ": one of the game's in a mod's own world");
         }
         assertTrue(seen > 40, "kinds: " + seen);
         assertEquals(java.util.List.of(), wrong);
