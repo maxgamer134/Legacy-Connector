@@ -1,0 +1,32 @@
+{
+ "suite": "littletiles1122-light-in-own-world",
+ "jars": [
+  {
+   "line": [
+    "1.12.2",
+    "CreativeCore_v1.10.71_mc1.12.2"
+   ],
+   "file": "CreativeCore_v1.10.71_mc1.12.2.jar",
+   "project": "curseforge",
+   "version": "4722163",
+   "size": 1321137,
+   "sha1": "2c60a20ae9c9431a3b215a331c2b2af7fa3a060c",
+   "sha512": "a2e063f4b66a7f2e9bb3d09bdc62224e828d022737a6bbbd32b0d6329cbe6b72a5057761a1dca41db9dc2c1d7f1bb34324f94977810ba405a5947b083ff038a2",
+   "url": "https://mediafilez.forgecdn.net/files/4722/163/CreativeCore_v1.10.71_mc1.12.2.jar"
+  },
+  {
+   "line": [
+    "1.12.2",
+    "LittleTiles_v1.5.87_mc1.12.2"
+   ],
+   "file": "LittleTiles_v1.5.87_mc1.12.2.jar",
+   "project": "curseforge",
+   "version": "5180387",
+   "size": 1994663,
+   "sha1": "f77d34ddd13caeb4781908443f73e51b9118fe60",
+   "sha512": "9d3c1d8488ad81997ac744aca267b1378df0bd65767cc8aa3750ffa1e9e34517eaa1cf504ffd7c99a52bcf89f09ed8bc32d42faee05a2921d24c0d81090f23b6",
+   "url": "https://mediafilez.forgecdn.net/files/5180/387/LittleTiles_v1.5.87_mc1.12.2.jar"
+  }
+ ],
+ "missing": []
+}

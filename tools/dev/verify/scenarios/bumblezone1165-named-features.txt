@@ -1,0 +1,14 @@
+# The biome files of The Bumblezone (1.16.5) name features that only its code registers: each biome has as many in every step as its file names, and new land of its dimension
+# holds what they place (honey crystals come from a feature only).
+mods: 1.16.5 the_bumblezone_forge-3.2.1
+world: minecraft:normal
+failures: all
+cmd /gamemode spectator @s
+wait 40
+js J=Java.type;zL=function(){var K=J('net.minecraft.resources.ResourceKey'),R=J('net.minecraft.core.registries.Registries'),L=J('net.minecraft.resources.ResourceLocation');return server.getLevel(K.create(R.DIMENSION,L.parse('the_bumblezone:the_bumblezone')));};zW={"hive_pillar":[2,0,0,2,0,0,1,0,3,0],"hive_wall":[2,0,0,2,0,0,1,0,3,0],"pollinated_fields":[1,0,0,2,0,0,1,0,3,0],"pollinated_pillar":[1,0,0,2,0,0,1,0,3,0],"sugar_water_floor":[2,0,0,2,0,0,1,0,3,0]};zC={};'ready'
+expect ^NAMED 5 biomes short: none$ :: (function(){var r='';server.executeBlocking(function(){try{var g=server.registryAccess().registryOrThrow(J('net.minecraft.core.registries.Registries').BIOME),bad=[],n=0;for(var k in zW){n++;var f=g.get(J('net.minecraft.resources.ResourceLocation').parse('the_bumblezone:'+k)).getGenerationSettings().features();for(var s=0;s<zW[k].length;s++){var h=s<f.size()?f.get(s).size():0;if(h<zW[k][s])bad.push(k+' step '+s+' '+h+' of '+zW[k][s]);}}r='NAMED '+n+' biomes short: '+(bad.length?bad.join(', '):'none');}catch(e){r='FAILED '+e;}});return r;})()
+js zN=0;zR=function(){return oneRow();};oneRow=function(){return (function(){var r='';server.executeBlocking(function(){try{if(zN<9){var l=zL();for(var x=0;x<9;x++){var c=l.getChunk(x,zN);var ss=c.getSections();for(var i=0;i<ss.length;i++){if(ss[i].hasOnlyAir())continue;for(var a=0;a<4096;a++){var id=String(J('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(ss[i].getBlockState(a&15,(a>>8)&15,(a>>4)&15).getBlock()));if(/crystal/.test(id)){zC[id]=(zC[id]||0)+1;if(typeof zAt=='undefined')zAt=[(c.getPos().x<<4)+(a&15),l.getMinBuildHeight()+i*16+((a>>8)&15),(c.getPos().z<<4)+((a>>4)&15)];}}}}zN++;}r='ROWS '+zN+' of 9 '+JSON.stringify(zC);}catch(e){r='FAILED '+e;}});return r;})();};'ready'
+expect within 600 ^ROWS 9 of 9 .*honey_crystal"?:[1-9] :: zR()
+js server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0);p.teleportTo(zL(),zAt[0]+3.5,zAt[1]+1,zAt[2]+0.5,90,20);});'gone to '+zAt
+wait 200
+shot honey-crystals-in-the-bumblezone
