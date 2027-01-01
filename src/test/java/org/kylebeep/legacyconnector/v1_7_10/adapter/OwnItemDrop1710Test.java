@@ -45,7 +45,7 @@ class OwnItemDrop1710Test {
     @BeforeAll
     static void boot() throws Exception {
         GameForTests.boot();
-        GameForTests.entities();
+        GameForTests.living();
         org.kylebeep.legacyconnector.core.data.TestComponents.bindLegacyMeta();
         blocks = RegistryAsItWas.open(BuiltInRegistries.BLOCK);
     }

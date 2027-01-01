@@ -31,6 +31,7 @@ import org.junit.jupiter.api.Test;
 import org.kylebeep.legacyconnector.AServerPlayer;
 import org.kylebeep.legacyconnector.Allocated;
 import org.kylebeep.legacyconnector.BlocksLevel;
+import org.kylebeep.legacyconnector.GameEvents;
 import org.kylebeep.legacyconnector.GameForTests;
 import org.kylebeep.legacyconnector.core.BreakExperience;
 import org.kylebeep.legacyconnector.core.SilkExperience;
@@ -47,7 +48,7 @@ class RefusedSilkTouch1710Test {
     @BeforeAll
     static void boot() throws Exception {
         GameForTests.boot();
-        GameForTests.entities();
+        GameForTests.living();
         org.kylebeep.legacyconnector.core.data.TestComponents.bindLegacyMeta();
         blocks = RegistryAsItWas.open(BuiltInRegistries.BLOCK);
     }
@@ -116,13 +117,16 @@ class RefusedSilkTouch1710Test {
 
     /** What the game gives for the break, with the layer's listeners; {@code set}: what a handler of the break event asked for before, if anything. */
     private static int given(BlockState state, Class<? extends SilkExperience> kind, boolean silk, Integer set) throws Exception {
-        var level = enchanted(BlocksLevel.of(Map.of(AT, state)).withWorldData().withServer());
+        var level = enchanted(BlocksLevel.of(Map.of(AT, state)).withWorldData().withDrops(net.minecraft.world.level.block.Blocks.STONE, Items.STONE));
         var player = AServerPlayer.of(level, GameType.SURVIVAL);
         var bus = BusBuilder.builder().build();
         SilkExperience.register(bus, kind);
         if (set != null) BreakExperience.set(level, AT, set, player);
-        var event = new BlockDropsEvent(level, AT, state, null, new ArrayList<>(), player, silk ? silk(level) : new ItemStack(Items.DIAMOND_PICKAXE));
-        return bus.post(event).getDroppedExperience();
+        // the event asks the running server for the enchantments of the tool
+        try (var game = new GameEvents().running(level.getServer())) {
+            var event = new BlockDropsEvent(level, AT, state, null, new ArrayList<>(), player, silk ? silk(level) : new ItemStack(Items.DIAMOND_PICKAXE));
+            return bus.post(event).getDroppedExperience();
+        }
     }
 
     private static BlockState host(Crystal1122 legacy) {

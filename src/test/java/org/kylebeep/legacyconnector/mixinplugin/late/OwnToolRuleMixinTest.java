@@ -32,7 +32,7 @@ class OwnToolRuleMixinTest {
     }
 
     private static void has(String line) {
-        assertTrue(out.contains(line), () -> line + " expected in " + String.join(" | ", out));
+        assertTrue(out.contains(line), () -> line + " expected in " + String.join(" | ", out.stream().filter(l -> l.contains("axe=")).toList()));
     }
 
     @Test
