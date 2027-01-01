@@ -21,6 +21,6 @@ public abstract class MinecraftServerSpinMixin {
 
     @WrapOperation(method = "spin", at = @At(value = "NEW", target = "(Ljava/lang/ThreadGroup;Ljava/lang/Runnable;Ljava/lang/String;)Ljava/lang/Thread;"), require = 0)
     private static Thread legacyconnector$deepStack(ThreadGroup group, Runnable run, String name, Operation<Thread> original) {
-        return ServerStack.thread(group, run, name);
+        return original.call(group, run, name);
     }
 }
