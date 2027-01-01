@@ -1,0 +1,18 @@
+# Ores of four 1.7.10 mods (GregTech 4, IndustrialCraft 2, Thermal Foundation, Mekanism) per height, 289 chunks: as the original game makes them (spec forge1710ores) and as they are made here, so that builds can be compared.
+mods: 1.7.10 gregtechmod-v417.56
+mods: 1.7.10 industrialcraft-2-2.2.828-experimental
+mods: 1.7.10 CoFHCore-[1.7.10]3.1.4-329
+mods: 1.7.10 ThermalFoundation-[1.7.10]1.2.6-118
+mods: 1.7.10 Mekanism-1.7.10-9.1.1.1031
+mods: 1.7.10 ForgeMultipart-1.7.10-1.2.0.345-universal
+mods: 1.7.10 CodeChickenCore-1.7.10-1.0.7.48-universal
+world: minecraft:normal
+original: forge1710ores
+failures: all
+cmd /gamerule doMobSpawning false
+js gT=Java.type; gR=gT("net.minecraft.core.registries.BuiltInRegistries"); gBB=gT("org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge"); gLB=gT("legacyconnector.v1_7_10.net.minecraft.block.Block"); gN=0; gC={}; gH={stone:{},deepslate:{}}; gK=new (gT("java.util.HashMap"))(); gOf=function(s){var k=gK.get(s);if(k==null){var i=gR.BLOCK.getKey(s.getBlock()),n=String(i.getNamespace()),p=String(i.getPath());if(n=="minecraft")k=p=="stone"||p=="deepslate"?"="+p:"";else{try{k=String(gLB.blockRegistry.getNameForObject(gBB.rawLegacyBlock(s)))+"/"+gBB.legacyMeta(s);}catch(e){k=n+":"+p+"/?";}if(k.indexOf("minecraft:")==0||k.indexOf("null")==0)k=n+":"+p+"/?";}gK.put(s,k);}return k;}; gAdd=function(t,k,y){var b=Math.floor(y/8)*8;if(!t[k])t[k]={};t[k][b]=(t[k][b]||0)+1;}; gSay=function(w,t){Object.keys(t).sort().forEach(function(k){var n=0,o=t[k];Object.keys(o).forEach(function(b){n+=o[b];});log.info("ORES "+w+" "+k+" "+n+" "+JSON.stringify(o));});return Object.keys(t).length;}; "ready"
+js gTheirs=(function(){var c=JSON.parse(String(gT("java.nio.file.Files").readString(mc.gameDirectory.toPath().resolve("saves").resolve("original-forge1710ores").resolve("expected.json")))).census,t={};c.chunks.forEach(function(h){h[2].forEach(function(p,i){var at=Math.floor(p/1024);gAdd(t,c.names[p%1024]+"/"+h[3][i],at>>8);});});log.info("ORES original chunks "+c.chunks.length);gSay("original",t);return t;})(); "read"
+js gMore=function(){var o="";server.executeBlocking(function(){try{var l=server.overworld(),t=Date.now();while(gN<289&&Date.now()-t<4000){var c=l.getChunk((200+gN%17)|0,(200+Math.floor(gN/17))|0),q=c.getSections();for(var s=0;s<q.length;s++){if(q[s].hasOnlyAir())continue;for(var y=0;y<16;y++)for(var z=0;z<16;z++)for(var x=0;x<16;x++){var k=gOf(q[s].getBlockState(x|0,y|0,z|0));if(k=="")continue;if(k.charAt(0)=="=")gAdd(gH,k.substring(1),s*16+y-64);else gAdd(gC,k,s*16+y-64);}}gN++;}o="chunks "+gN;}catch(e){o="failed "+e;}});return o;}; "ready"
+expect within 900 ^chunks 289$ :: gMore()
+js gSay("ours",gC)+" "+gSay("rock",gH)
+expect ^gregtech ours original thermalfoundation ours original mekanism ours original ic2 ours original$ :: ["gregtech","thermalfoundation","mekanism","ic2"].map(function(m){var h=function(t){return Object.keys(t).some(function(k){return k.toLowerCase().indexOf(m)==0;});};return m+(h(gC)?" ours":" -")+(h(gTheirs)?" original":" -");}).join(" ")
