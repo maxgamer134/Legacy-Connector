@@ -441,6 +441,29 @@ class OldMekanismCalls1201Test implements Opcodes {
         assertThrows(IllegalArgumentException.class, () -> ChemicalTankBuilder.GAS.create(-1, null));
     }
 
+    // ---- registry objects
+
+    /** An add-on's list of machines: {@code MekanismBlocks.X.getBlock()} and {@code getItemStack()}. */
+    @Test
+    void registeredBlocksAndItemsGiveTheirBlockAndStack() throws Exception {
+        String impl = "mekanism/common/registration/impl/";
+        Class<?> use = uses("addon/RegisteredUses", new Use("block", INVOKEVIRTUAL, impl + "BlockRegistryObject", "getBlock", "()Lnet/minecraft/world/level/block/Block;"),
+                new Use("stack", INVOKEVIRTUAL, impl + "BlockRegistryObject", "getItemStack", "()" + STACK),
+                new Use("itemStack", INVOKEVIRTUAL, impl + "ItemRegistryObject", "getItemStack", "()" + STACK));
+        ResourceLocation stone = ResourceLocation.withDefaultNamespace("stone"), stick = ResourceLocation.withDefaultNamespace("stick");
+        var block = new mekanism.common.registration.impl.BlockRegistryObject<>(
+                net.neoforged.neoforge.registries.DeferredHolder.<net.minecraft.world.level.block.Block, net.minecraft.world.level.block.Block>create(net.minecraft.core.registries.Registries.BLOCK, stone),
+                net.neoforged.neoforge.registries.DeferredHolder.<net.minecraft.world.item.Item, net.minecraft.world.item.Item>create(net.minecraft.core.registries.Registries.ITEM, stone));
+        assertSame(net.minecraft.world.level.block.Blocks.STONE, OldMod.run(use, "block", block));
+        ItemStack stack = OldMod.run(use, "stack", block);
+        assertSame(Items.STONE, stack.getItem());
+        assertEquals(1, stack.getCount());
+        ItemStack item = OldMod.run(use, "itemStack", new mekanism.common.registration.impl.ItemRegistryObject<>(
+                net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ITEM, stick)));
+        assertSame(Items.STICK, item.getItem());
+        assertEquals(1, item.getCount());
+    }
+
     // ---- places and radiation
 
     @Test
