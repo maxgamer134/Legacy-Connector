@@ -1,0 +1,23 @@
+# Ars Magica 2 1.7.10's shrink effect: its coremod scales a living entity in RendererLivingEntity.doRender, right after it was moved to its place (place
+# CoremodSites.Client.LIVING_PLACED), down to half. The player is seen from the front before the effect and when it has come to its end (10 seconds).
+# judge: am2-shrink-after: the player about half as high as in am2-shrink-before beside the same fence post, feet on the floor.
+mods: 1.7.10 1.7.10_AM2-1.4.0.009
+mods: 1.7.10 AnimationAPI-1.7.10
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /fill -6 148 -6 6 148 6 minecraft:stone
+cmd /setblock 1 149 0 minecraft:oak_fence
+cmd /setblock 1 150 0 minecraft:oak_fence
+cmd /tp @s 0.5 149 0.5 0 10
+wait 40
+expect ^place true$ :: (function(){var C=Java.type("org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites$Client");return "place "+(C.LIVING_PLACED.listed()&&C.LIVING_PLACED.active());})()
+js (function(){LCPCT=function(){var r="";mc.executeBlocking(function(){r="shrunk "+Java.type("am2.playerextensions.ExtendedProperties").For(Java.type("org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge").wrap(mc.player)).getShrinkPct().toFixed(2);});return r;};mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").THIRD_PERSON_FRONT);return "front";})()
+expect ^shrunk 0.00$ :: LCPCT()
+wait 10
+shot am2-shrink-before
+expect ^given$ :: (function(){var r="";server.executeBlocking(function(){try{var B=Java.type("org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge"),E=Java.type("am2.buffs.BuffEffectShrink");B.wrap(server.getPlayerList().getPlayers().get(0)).addPotionEffect(new E(2000,0));r="given";}catch(x){r="error "+x;}});return r;})()
+wait 260
+expect ^shrunk (0\.9[0-9]|1\.00)$ :: LCPCT()
+shot am2-shrink-after
+js mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").FIRST_PERSON)
+logabsent A coremod hook failed
