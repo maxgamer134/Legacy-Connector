@@ -18,7 +18,7 @@ js (function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries'
 js held=function(){return String(Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(server.getPlayerList().getPlayers().get(0).getMainHandItem().getItem()));}
 js useAt=function(x){var S=Java.type('java.lang.System');S.setProperty('lc.heard','');server.submit(new (Java.type('java.lang.Runnable'))(function(){var p=server.getPlayerList().getPlayers().get(0),H=Java.type('net.minecraft.world.InteractionHand').MAIN_HAND;p.gameMode.useItemOn(p,p.serverLevel(),p.getMainHandItem(),H,new (Java.type('net.minecraft.world.phys.BlockHitResult'))(new (Java.type('net.minecraft.world.phys.Vec3'))(x+0.5,149.5,3.0),Java.type('net.minecraft.core.Direction').NORTH,new (Java.type('net.minecraft.core.BlockPos'))(x,149,3),false));})).get();return 'used';}
 js useAir=function(){var S=Java.type('java.lang.System');S.setProperty('lc.heard','');server.submit(new (Java.type('java.lang.Runnable'))(function(){var p=server.getPlayerList().getPlayers().get(0),H=Java.type('net.minecraft.world.InteractionHand').MAIN_HAND;p.gameMode.useItem(p,p.serverLevel(),p.getMainHandItem(),H);})).get();return 'used';}
-js say=function(x){var f=tk(x).getFluidInTank(0);var r='heard'+Java.type('java.lang.System').getProperty('lc.heard')+' | holds '+f.getAmount()+' '+String(Java.type('net.minecraft.core.registries.BuiltInRegistries').FLUID.getKey(f.getFluid()))+' | hand '+held();log.info('BUCKET '+r);return r;}
+js say=function(x){var r='not run';server.submit(new (Java.type('java.lang.Runnable'))(function(){var t=tk(x);if(t==null){r='no tank';return;}var f=t.getFluidInTank(0);r='heard'+Java.type('java.lang.System').getProperty('lc.heard')+' | holds '+f.getAmount()+' '+String(Java.type('net.minecraft.core.registries.BuiltInRegistries').FLUID.getKey(f.getFluid()))+' | hand '+held();})).get();log.info('BUCKET '+r);return r;}
 expect holds 3000 .*iron :: say(1)
 expect holds 3000 minecraft:water :: say(-1)
 # water from the tank and back
@@ -39,10 +39,23 @@ js useAt(1)
 wait 5
 expect ^heard minecraft:item\.bucket\.empty_lava \| holds 3000 \S*iron\S* \| hand minecraft:bucket$ :: say(1)
 # molten iron from the world
-cmd /tp @s 2.5 149 -0.5 0 50
+# looking over the edge of the stone into the pool
+cmd /tp @s 2.5 149 -0.5 0 42
 wait 10
 js useAir()
 wait 5
 expect ^heard minecraft:item\.bucket\.fill_lava \| holds 3000 \S*iron\S* \| hand (?!minecraft:bucket$) :: say(1)
 shot tconstruct1122-bucket-sounds-world
+# the pool is empty now
+expect ^minecraft:air$ :: (function(){var r='not run';server.submit(new (Java.type('java.lang.Runnable'))(function(){r=String(Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(server.overworld().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(2,148,1)).getBlock()));})).get();return r;})()
+# the same in the world entered again: the tanks kept what they held
+reload
+wait 60
+expect within 30 holds 3000 .*iron :: say(1)
+expect holds 3000 minecraft:water :: say(-1)
+cmd /item replace entity @s weapon.mainhand with minecraft:bucket
+wait 10
+js useAt(1)
+wait 5
+expect ^heard minecraft:item\.bucket\.fill_lava \| holds 2000 \S*iron\S* \| hand (?!minecraft:bucket$) :: say(1)
 logabsent Exception caught during firing event
