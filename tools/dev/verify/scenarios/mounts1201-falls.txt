@@ -1,0 +1,35 @@
+# Mobs of 1.20.1 mods made from the game's horse and iron golem: up to 1.20.1 the horse took a fall as ceil((distance * 0.5 - 3) * multiplier) and both climbed a whole
+# block, by the code of their classes. 1.21.1 reads attributes the mods' own lists do not name.
+# The mount (Mythic Mounts' nightmare) falls 13.5 blocks: 4 of its 40 health. By the rule of the other mobs it would be 11.
+# judge: -mount shows the nightmare standing on the stone step, -golem the clay golem on it.
+failures: all
+mods: 1.20.1 mythicmounts-20.1-7.4.2-forge
+mods: 1.20.1 geckolib-forge-1.20.1-4.8.6
+mods: 1.20.1 takesapillage-1.1.0-1.20.1-forge
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule naturalRegeneration false
+cmd /time set noon
+cmd /gamemode creative @s
+cmd /tp @s 0.5 -59 3.5 0 12
+wait 40
+js J=Java.type;A=J('net.minecraft.world.entity.ai.attributes.Attributes');lcOn=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(server.overworld()));}catch(e){o='error '+e;}});return o;};E=null;BORN=0;lcPut=function(id,x,y,z){return lcOn(function(l){var t=J('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE.get(J('net.minecraft.resources.ResourceLocation').parse(id));E=t.create(l);E.getAttribute(A.MAX_HEALTH).setBaseValue(40);E.setHealth(40);E.moveTo(x,y,z,-90,0);E.setPersistenceRequired();l.addFreshEntity(E);return 'put '+J('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE.getKey(E.getType());});};lcValues=function(){return lcOn(function(l){return 'step '+E.getAttributeValue(A.STEP_HEIGHT)+' safe '+E.getAttributeValue(A.SAFE_FALL_DISTANCE)+' times '+E.getAttributeValue(A.FALL_DAMAGE_MULTIPLIER);});};lcLanded=function(){return lcOn(function(l){return E.onGround()?'landed, lost '+(40-E.getHealth()):'falling at '+E.getY();});};CLIMB='none';lcClimb=function(){CLIMB=lcOn(function(l){var V=J('net.minecraft.world.phys.Vec3'),S=J('net.minecraft.world.entity.MoverType').SELF,B=J('net.minecraft.world.level.block.Blocks').SMOOTH_STONE.defaultBlockState();E.setNoAi(true);E.moveTo(-5.5,-60,9.5,-90,0);E.setYBodyRot(-90);E.setYHeadRot(-90);for(var x=-2;x<5;x++)for(var z=6;z<13;z++)l.setBlockAndUpdate(new (J('net.minecraft.core.BlockPos'))(x,-60,z),B);for(var i=0;i<24;i++)E.move(S,new V(0.25,-0.08,0));return 'climbed '+(E.getY()+60)+' blocks';});return CLIMB;};'ready'
+expect ^put mythicmounts:nightmare$ :: lcPut('mythicmounts:nightmare',-5.5,-46.5,9.5)
+expect ^step 1 safe 6 times 0.5$ :: lcValues()
+expect within 20 ^landed, lost :: lcLanded()
+expect ^landed, lost 4$ :: lcLanded()
+js lcClimb()
+expect ^climbed 1 blocks$ :: CLIMB
+wait 20
+shot mount
+js lcOn(function(l){E.discard();return 'gone';})
+expect ^put takesapillage:clay_golem$ :: lcPut('takesapillage:clay_golem',-5.5,-60,9.5)
+expect ^step 1 safe 3 times 1$ :: lcValues()
+wait 5
+js lcClimb()
+expect ^climbed 1 blocks$ :: CLIMB
+wait 20
+shot golem
+logabsent An exception was thrown in the code of legacy 1.20.1 mod
+logabsent NoSuchFieldError
+logabsent NoSuchMethodError
