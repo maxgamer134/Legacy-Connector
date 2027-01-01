@@ -73,9 +73,9 @@ expect ^SAME ASKED (?=.*_deepslate=1)\S+ \S+ \S+$ :: mBox()
 expect within 30 ^DUG mining_pipe\S*$ :: "DUG "+mK.BLOCK.getKey(server.overworld().getBlockState(new mP(0,145,0)).getBlock()).getPath()
 shot ic2-1122-miner
 expect ^SAME CHEST \S.*$ :: mSame()
-expect ^GROUND $ :: mGround()
+expect ^GROUND$ :: mGround()
 reload
 wait 40
 expect ^SAME CHEST \S.*$ :: mSame()
-expect ^GROUND $ :: mGround()
+expect ^GROUND$ :: mGround()
 expect ^SAME ASKED \S+ \S+ \S+$ :: mBox()
