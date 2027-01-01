@@ -24,6 +24,11 @@ expect within 120 ^RELOADED$ :: mc.getOverlay()==null?'RELOADED':'still'
 wait 60
 shot perf-lightspeed-reloaded
 expect ^BLOCKS actuallyadditions:block_giant_chest ironchest:\S+ minecraft:chest$ :: (function(){var P=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK;return 'BLOCKS '+[-2,0,2].map(function(x){return ''+R.getKey(mc.level.getBlockState(new P(x,150,3)).getBlock());}).join(' ');})()
+# the same world, saved and opened again
+restart
+wait 60
+expect ^BLOCKS actuallyadditions:block_giant_chest ironchest:\S+ minecraft:chest$ :: (function(){var P=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK;return 'BLOCKS '+[-2,0,2].map(function(x){return ''+R.getKey(mc.level.getBlockState(new P(x,150,3)).getBlock());}).join(' ');})()
+shot perf-lightspeed-reopened
 logabsent Missing textures in model (actuallyadditions|ironchest):
 logabsent File (actuallyadditions|ironchest):sounds/
 logabsent Failed to load shader|Shaders could not be loaded

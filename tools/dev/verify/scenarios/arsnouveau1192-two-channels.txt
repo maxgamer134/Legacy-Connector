@@ -11,4 +11,11 @@ expect ^CHANNELS 2$ :: (function(){var C=Java.type('legacyconnector.v1_20_1.net.
 expect ^SENT :: (function(){var S=Java.type('java.lang.System'),r='SENT';function one(pack,key,id){var I=Java.type(pack+'.ISyncable'),N=Java.type(pack+'.GeckoLibNetwork'),X=Java.extend(I,{onAnimationSync:function(a,b){S.setProperty('lc.'+key,S.getProperty('lc.'+key,'')+a+':'+b+';');},getSyncKey:function(){return key;}});var o=new X();N.registerSyncable(o);server.executeBlocking(function(){N.syncAnimation(Java.type('legacyconnector.v1_20_1.net.minecraftforge.network.PacketDistributor').ALL.noArg(),o,id,id+1);});r+=' '+key;}one('software.bernie.geckolib3.network','lcown',3);one('software.bernie.ars_nouveau.geckolib3.network','lccopy',5);return r;})()
 wait 20
 expect ^OWN 3:4; COPY 5:6;$ :: (function(){var S=Java.type('java.lang.System');return 'OWN '+S.getProperty('lc.lcown','none')+' COPY '+S.getProperty('lc.lccopy','none');})()
+# the same world, saved and opened again
+restart
+wait 40
+expect ^CHANNELS 2$ :: (function(){var C=Java.type('legacyconnector.v1_20_1.net.minecraftforge.network.simple.SimpleChannel');var f=C.class.getDeclaredField('CHANNELS');f.setAccessible(true);var n=0;for each (var c in f.get(null)) if ((''+c.getName()).indexOf('geckolib3:')==0) n++;return 'CHANNELS '+n;})()
+expect ^SENT :: (function(){var S=Java.type('java.lang.System'),r='SENT';function one(pack,key,id){var I=Java.type(pack+'.ISyncable'),N=Java.type(pack+'.GeckoLibNetwork'),X=Java.extend(I,{onAnimationSync:function(a,b){S.setProperty('lc.'+key,S.getProperty('lc.'+key,'')+a+':'+b+';');},getSyncKey:function(){return key;}});var o=new X();N.registerSyncable(o);server.executeBlocking(function(){N.syncAnimation(Java.type('legacyconnector.v1_20_1.net.minecraftforge.network.PacketDistributor').ALL.noArg(),o,id,id+1);});r+=' '+key;}one('software.bernie.geckolib3.network','lcown',3);one('software.bernie.ars_nouveau.geckolib3.network','lccopy',5);return r;})()
+wait 20
+expect ^OWN 3:4; COPY 5:6;$ :: (function(){var S=Java.type('java.lang.System');return 'OWN '+S.getProperty('lc.lcown','none')+' COPY '+S.getProperty('lc.lccopy','none');})()
 logabsent Exception in server tick loop

@@ -27,3 +27,9 @@ wait 30
 expect ^SUIT closed false pig through$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var V=Java.type('com.fiskmods.heroes.common.data.var.Vars'),v=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(SUIT);return 'SUIT closed '+V.SUIT_OPEN.get(v)+' pig '+GO('minecraft:pig',11);}catch(e){return 'ERR '+e;}}})).get()
 expect ^SUIT open true pig through$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var V=Java.type('com.fiskmods.heroes.common.data.var.Vars'),v=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(SUIT);var m=null,c=V.SUIT_OPEN.getClass();while(c!=null&&m==null){try{m=c.getDeclaredMethod('setWithBypass',Java.type('legacyconnector.v1_7_10.net.minecraft.entity.Entity').class,java.lang.Object.class);}catch(x){c=c.getSuperclass();}}m.setAccessible(true);m.invoke(V.SUIT_OPEN,v,java.lang.Boolean.TRUE);return 'SUIT open '+V.SUIT_OPEN.get(v)+' pig '+GO('minecraft:pig',11);}catch(e){return 'ERR '+e;}}})).get()
 shot perf-lithium-boxes
+# the same world, saved and opened again
+restart
+wait 60
+expect ^lithium true$ :: 'lithium '+Java.type('net.neoforged.fml.ModList').get().isLoaded('lithium')
+js var T=function(n){return Java.type('net.minecraft.'+n);},GO=function(id,x){var l=server.overworld(),e=T('core.registries.BuiltInRegistries').ENTITY_TYPE.get(T('resources.ResourceLocation').parse(id)).create(l);if(e==null)return 'none';e.moveTo(x+0.5,150,0.5,0,0);e.move(T('world.entity.MoverType').SELF,new (T('world.phys.Vec3'))(0,0,3));return e.getZ()>3.49?'through':e.getZ()<2?'stopped':'at '+e.getZ();}; 'ready'
+expect ^RAT fence through stone stopped PIG fence stopped$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{return 'RAT fence '+GO('rats:rat',2)+' stone '+GO('rats:rat',5)+' PIG fence '+GO('minecraft:pig',8);}catch(e){return 'ERR '+e;}}})).get()

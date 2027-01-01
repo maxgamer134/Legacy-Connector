@@ -22,4 +22,12 @@ cmd /setblock 54 -50 6 minecraft:sand
 wait 47
 expect ^furnace here stands true, there goes on true$ :: 'furnace here stands '+(cook(IN)==a0)+', there goes on '+(cook(OUT)!=b0)
 expect ^sand here minecraft:sand, there minecraft:air$ :: (function(){var N=function(x){return Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(P.serverLevel().getBlockState(new BP(x,-50,6)).getBlock());};return 'sand here '+N(6)+', there '+N(54);})()
+# the same world, saved and opened again
+restart
+wait 40
+expect ^lithium true$ :: 'lithium '+Java.type('net.neoforged.fml.ModList').get().isLoaded('lithium')
+js var P=server.getPlayerList().getPlayers().get(0),BP=Java.type('net.minecraft.core.BlockPos'),IN=new BP(8,-60,6),OUT=new BP(56,-60,6),cook=function(p){var r=-2;server.executeBlocking(function(){var b=P.serverLevel().getBlockEntity(p);r=b==null?-1:b.saveWithFullMetadata(P.serverLevel().registryAccess()).getInt('CookTime');});return r;}; 'ready'
+js var c0=cook(OUT); 'cook '+c0
+wait 47
+expect ^goes on again true$ :: 'goes on again '+(cook(OUT)!=c0)
 logabsent Exception in server tick loop

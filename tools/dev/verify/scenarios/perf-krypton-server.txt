@@ -23,4 +23,9 @@ serverexpect ^SENTEVEN 3000000 (-?\d+)$ :: (function(){try{var BP=Java.type('net
 expect within 30 ^GOTEVEN 3000000 true$ :: (function(){if(mc.level==null)return 'GOTEVEN no level, screen '+(mc.screen==null?'none':mc.screen.getClass().getSimpleName());var be=mc.level.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(0,-60,3)),b=be==null?null:be.getPersistentData().getByteArray('lctest'),same=b!=null;for(var i=0;same&&i<b.length;i++)same=b[i]==5;return 'GOTEVEN '+(b==null?'none':b.length+' '+same);})()
 wait 40
 expect ^STILLIN true$ :: 'STILLIN '+(mc.player!=null&&mc.getConnection()!=null&&mc.getConnection().getConnection().isConnected())
+# the same world, saved and opened again
+serverrestart
+wait 60
+expect within 60 ^GOTEVEN 3000000 true$ :: (function(){if(mc.level==null)return 'GOTEVEN no level, screen '+(mc.screen==null?'none':mc.screen.getClass().getSimpleName());var be=mc.level.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(0,-60,3)),b=be==null?null:be.getPersistentData().getByteArray('lctest'),same=b!=null;for(var i=0;same&&i<b.length;i++)same=b[i]==5;return 'GOTEVEN '+(b==null?'none':b.length+' '+same);})()
+expect ^STILLIN true$ :: 'STILLIN '+(mc.player!=null&&mc.getConnection()!=null&&mc.getConnection().getConnection().isConnected())
 logabsent Badly compressed packet|larger than protocol maximum|length wider than

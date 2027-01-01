@@ -7,3 +7,10 @@ expect ^clumps true$ :: 'clumps '+Java.type('net.neoforged.fml.ModList').get().i
 js var P=server.getPlayerList().getPlayers().get(0),Orb=Java.type('net.minecraft.world.entity.ExperienceOrb'),touch=function(delay){var o=new Orb(P.serverLevel(),P.getX(),P.getY(),P.getZ(),5);o.legacyconnector$setPickupDelay(delay);P.takeXpDelay=0;var xp=P.totalExperience;o.playerTouch(P);return (o.isAlive()?'stays':'taken')+' '+(P.totalExperience-xp);}; 'ready'
 expect ^DELAYED stays 0$ :: 'DELAYED '+touch(40)
 expect ^FREE taken 5$ :: 'FREE '+touch(0)
+# the same world, saved and opened again
+restart
+wait 40
+expect ^clumps true$ :: 'clumps '+Java.type('net.neoforged.fml.ModList').get().isLoaded('clumps')
+js var P=server.getPlayerList().getPlayers().get(0),Orb=Java.type('net.minecraft.world.entity.ExperienceOrb'),touch=function(delay){var o=new Orb(P.serverLevel(),P.getX(),P.getY(),P.getZ(),5);o.legacyconnector$setPickupDelay(delay);P.takeXpDelay=0;var xp=P.totalExperience;o.playerTouch(P);return (o.isAlive()?'stays':'taken')+' '+(P.totalExperience-xp);}; 'ready'
+expect ^DELAYED stays 0$ :: 'DELAYED '+touch(40)
+expect ^FREE taken 5$ :: 'FREE '+touch(0)

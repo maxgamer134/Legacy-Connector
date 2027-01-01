@@ -18,3 +18,12 @@ wait 5
 js mc.setScreen(new (Java.type('net.minecraft.client.gui.screens.inventory.InventoryScreen'))(mc.player));'open'
 wait 20
 shot modernfix1710-items
+# the same world, saved and opened again
+restart
+wait 40
+js lcItems=(function(){var r=[],it=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.iterator(),B=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM;while(it.hasNext()){var i=it.next();if(String(B.getKey(i).getNamespace()).toLowerCase().indexOf('buildcraft')==0)r.push(i);}return r;})();'items '+lcItems.length
+expect ^ITEMS [1-9][0-9]+ without a model 0$ :: var n=0,mm=mc.getModelManager(),sh=mc.getItemRenderer().getItemModelShaper(),S=Java.type('net.minecraft.world.item.ItemStack');lcItems.forEach(function(i){if(sh.getItemModel(new S(i))==mm.getMissingModel())n++;});'ITEMS '+lcItems.length+' without a model '+n
+expect ^SHARED [1-9][0-9]*$ :: var t=Java.type('java.nio.file.Files').readString(mc.gameDirectory.toPath().resolve('logs/latest.log')),m=/(\d+) legacy item models are identical/.exec(t);'SHARED '+(m?m[1]:0)
+js mc.setScreen(new (Java.type('net.minecraft.client.gui.screens.inventory.InventoryScreen'))(mc.player));'open'
+wait 20
+shot modernfix1710-items-reopened

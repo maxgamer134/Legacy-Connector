@@ -19,6 +19,10 @@ inv
 wait 20
 shot apotheosis1201-item-attributes
 js mc.setScreen(null)
+# the same world, saved and opened again: the sword in the hand still hits harder
+restart
+wait 40
+expect ^VIOLENT true :: (function(){var p=server.getPlayerList().getPlayers().get(0);var v=p.getAttributeValue(Java.type('net.minecraft.world.entity.ai.attributes.Attributes').ATTACK_DAMAGE);return 'VIOLENT '+(v>=11)+' '+v+' '+p.getMainHandItem();})()
 cmd /item replace entity @s weapon.mainhand with minecraft:diamond_sword
 wait 30
 expect ^PLAIN AGAIN 7$ :: 'PLAIN AGAIN '+server.getPlayerList().getPlayers().get(0).getAttributeValue(Java.type('net.minecraft.world.entity.ai.attributes.Attributes').ATTACK_DAMAGE)
