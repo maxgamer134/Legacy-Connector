@@ -1224,13 +1224,14 @@ public final class Misc1165 {
     }
 
     /**
-     * A dimension registered under a key that a registry still being put together holds: up to 1.17.1 the new one took its place (a world type
-     * registers its own nether over the one of {@code DimensionType.defaultDimensions}). False when there is nothing to replace.
+     * A dimension or dimension type registered under a key that a registry still being put together holds: up to 1.17.1 the new one took its place (a
+     * world type registers its own nether over the one of {@code DimensionType.defaultDimensions}). False when there is nothing to replace.
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static boolean replacedStem(net.minecraft.core.Registry registry, ResourceKey key, Object value) {
-        if (!(registry instanceof net.minecraft.core.MappedRegistry mapped) || mapped.frozen
-                || !registry.key().equals(net.minecraft.core.registries.Registries.LEVEL_STEM) || !registry.containsKey(key)) return false;
+        if (!(registry instanceof net.minecraft.core.MappedRegistry mapped) || mapped.frozen || !registry.containsKey(key)
+                || !registry.key().equals(net.minecraft.core.registries.Registries.LEVEL_STEM)
+                        && !registry.key().equals(net.minecraft.core.registries.Registries.DIMENSION_TYPE)) return false;
         org.kylebeep.legacyconnector.v1_20_1.migrate.RegistryOverrides1201.replace(mapped, key, value);
         return true;
     }

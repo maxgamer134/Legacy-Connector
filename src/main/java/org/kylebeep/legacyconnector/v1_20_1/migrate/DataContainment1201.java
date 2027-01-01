@@ -46,7 +46,8 @@ public final class DataContainment1201 {
     private static final Map<String, String> REPLACED = new ConcurrentHashMap<>();
     private static volatile Set<String> legacyPacks;
     /** The data packs {@code GeneratedPack} adds (legacy mod content only). */
-    private static final Set<String> GENERATED_PACKS = Set.of("legacyconnector_legacy_data", "legacyconnector_legacy_recipes");
+    private static final Set<String> GENERATED_PACKS = Set.of("legacyconnector_legacy_data", "legacyconnector_legacy_recipes",
+            org.kylebeep.legacyconnector.core.pack.GeneratedPack.DIMENSIONS);
     /** Packs translated mods added themselves ({@link #ownPack}). */
     private static final Set<String> OWN_PACKS = ConcurrentHashMap.newKeySet();
     /** The error map of the last failed registry load, as logged by {@code RegistryDataLoader.logErrors}. */

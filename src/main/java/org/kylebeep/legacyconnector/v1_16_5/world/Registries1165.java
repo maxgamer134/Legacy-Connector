@@ -32,6 +32,7 @@ public final class Registries1165 {
         TreeGround1165.register(modBus);
         // dimension types and dimensions 1.16 mods add in code, written as data (a mod's mixins of the 1.16 methods run there)
         ModDimensions1165.install();
+        ServerStartDimensions1165.install();
     }
 
     /** Forge 36's {@code ForgeRegistries.WORLD_TYPES}. */

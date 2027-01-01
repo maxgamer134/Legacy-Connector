@@ -700,3 +700,5 @@ net/minecraft/core/MappedRegistry	containsKey	(Lnet/minecraft/resources/Resource
 net/minecraft/core/WritableRegistry	getOptional	(Lnet/minecraft/resources/ResourceLocation;)Ljava/util/Optional;	org/kylebeep/legacyconnector/v1_16_5/world/BiomeNames1165	getOptional	(Lnet/minecraft/core/Registry;Lnet/minecraft/resources/ResourceLocation;)Ljava/util/Optional;
 net/minecraft/core/WritableRegistry	get	(Lnet/minecraft/resources/ResourceLocation;)Ljava/lang/Object;	org/kylebeep/legacyconnector/v1_16_5/world/BiomeNames1165	get	(Lnet/minecraft/core/Registry;Lnet/minecraft/resources/ResourceLocation;)Ljava/lang/Object;
 net/minecraft/core/WritableRegistry	containsKey	(Lnet/minecraft/resources/ResourceLocation;)Z	org/kylebeep/legacyconnector/v1_16_5/world/BiomeNames1165	containsKey	(Lnet/minecraft/core/Registry;Lnet/minecraft/resources/ResourceLocation;)Z
+# 1.16 and 1.17's biome.toString() is the biome's id (1.18 dropped the method)
+net/minecraft/world/level/biome/Biome	toString	()Ljava/lang/String;@virtual	org/kylebeep/legacyconnector/v1_17_1/migrate/Misc1171	biomeName	-

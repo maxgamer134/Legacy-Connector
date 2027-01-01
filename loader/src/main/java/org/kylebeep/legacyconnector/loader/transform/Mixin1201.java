@@ -455,6 +455,7 @@ final class Mixin1201 {
         }
         movedNamesThroughRefmap(node, st, srg);
         moveWhole(node, st, srg);
+        ServerStartMixins.move(node, st, srg);
         moveWithin(node, st, srg);
         ClassNode moved = splitMoved(node, st, srg, h::supers);
         int changed = resolveShadowAliases(node, targetsOf(node), h, st.repair.notes);

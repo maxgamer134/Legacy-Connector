@@ -133,6 +133,10 @@ net/minecraft/commands/arguments/blocks/BlockStateArgument	block	()Lnet/minecraf
 net/minecraft/commands/arguments/blocks/BlockPredicateArgument	blockPredicate	()Lnet/minecraft/commands/arguments/blocks/BlockPredicateArgument;	org/kylebeep/legacyconnector/v1_19_2/migrate/ContextArguments1182	blockPredicate	-
 net/minecraft/world/entity/ai/village/poi/PoiType	<init>	(Ljava/lang/String;Ljava/util/Set;ILjava/util/function/Predicate;I)V	org/kylebeep/legacyconnector/v1_18_2/migrate/Villagers1182	newPoiType	-
 net/minecraft/world/entity/ai/village/poi/PoiType	<init>	(Ljava/lang/String;Ljava/util/Set;II)V	org/kylebeep/legacyconnector/v1_18_2/migrate/Villagers1182	newPoiType	-
+# 1.14 to 1.18.2's type.toString() is the type's name, under which mods register it; the record's text names its states
+net/minecraft/world/entity/ai/village/poi/PoiType	toString	()Ljava/lang/String;@virtual	org/kylebeep/legacyconnector/v1_18_2/migrate/Villagers1182	name	-
+# until 1.18.2 a hand's toString() is its name in the player's language
+net/minecraft/world/entity/HumanoidArm	toString	()Ljava/lang/String;@virtual	org/kylebeep/legacyconnector/v1_18_2/migrate/Misc1182	armName	-
 # 1.18.2's private static PoiType.getBlockStates(block) (a mod's @Invoker builds its job site types with it) moved to PoiTypes in 1.19
 net/minecraft/world/entity/ai/village/poi/PoiType	getBlockStates	(Lnet/minecraft/world/level/block/Block;)Ljava/util/Set;	org/kylebeep/legacyconnector/v1_18_2/migrate/Villagers1182	blockStates	-
 # a profession named its one job site type in 1.18.2 (1.19: predicates over holders)
@@ -598,8 +602,6 @@ net/minecraft/world/entity/decoration/Painting	$set$motive	(Lnet/minecraft/world
 net/minecraft/world/entity/decoration/Painting	<init>	(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;)V	org/kylebeep/legacyconnector/v1_18_2/migrate/Members1182	newPainting	(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;)Lnet/minecraft/world/entity/decoration/Painting;
 # point of interest types (a record since 1.19: no name, states and predicate under other names, lookups by key)
 net/minecraft/world/entity/ai/village/poi/PoiType	getName	()Ljava/lang/String;	org/kylebeep/legacyconnector/v1_18_2/migrate/Members1182	poiName	(Lnet/minecraft/world/entity/ai/village/poi/PoiType;)Ljava/lang/String;
-# the type's toString() was its name too, and mods register their types by it
-net/minecraft/world/entity/ai/village/poi/PoiType	toString	()Ljava/lang/String;@virtual	org/kylebeep/legacyconnector/v1_18_2/migrate/Members1182	poiName	(Lnet/minecraft/world/entity/ai/village/poi/PoiType;)Ljava/lang/String;
 net/minecraft/world/entity/ai/village/poi/PoiType	getPredicate	()Ljava/util/function/Predicate;	org/kylebeep/legacyconnector/v1_18_2/migrate/Villagers1182	predicate	-
 net/minecraft/world/entity/ai/village/poi/PoiType	getPredicate	()Ljava/util/function/Predicate;@special	org/kylebeep/legacyconnector/v1_18_2/migrate/Villagers1182	predicateDefault	-
 # advancements (1.20.2: children live in the advancement tree's nodes, requirements are their own type)

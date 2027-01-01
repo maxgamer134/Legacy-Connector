@@ -4794,7 +4794,7 @@ class Mc1201MigrationTest implements Opcodes {
         assertTrue(node.interfaces.contains("org/kylebeep/legacyconnector/v1_18_2/migrate/LegacyPoiPredicate"), node.interfaces.toString());
         assertNotNull(find(pred, villagers, "predicateDefault"));
         assertNotNull(find(make, villagers, "newPoiType"));
-        assertNotNull(find(name, "org/kylebeep/legacyconnector/v1_18_2/migrate/Members1182", "poiName"), "the type's toString()");
+        assertNotNull(find(name, "org/kylebeep/legacyconnector/v1_18_2/migrate/Villagers1182", "name"), "the type's toString()");
         // the subclass's own super call: the record's constructor, then the predicate it passed is kept against the new object
         MethodInsnNode sup = find(init, type, "<init>");
         assertNotNull(sup);

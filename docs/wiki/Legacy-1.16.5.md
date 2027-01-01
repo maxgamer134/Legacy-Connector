@@ -295,6 +295,22 @@ Suite `mc1161` (server: 8 mods load, blocks placed), client scenario `mc1161-con
 - A mixin of `DimensionOptions` checking 1.16's experimental-settings warning (`LevelStem.stable`, AE2's `DimensionOptionMixin`) and one of
   `readWorldGenSettings` fixing an old `level.dat` (AE2's `FixupDimensionsMixin`) are dropped: 1.21.1 has neither step. Opening a 1.16 save in place
   is not a supported path; a mod's dimensions reach a new world as data (below).
+- **Dimensions a mod registers while the server starts** (a mixin at the head of `MinecraftServer.loadLevel` that writes a dimension type and a
+  dimension into the registries of the running game, Structure Gel's for Blue Skies) are known before the world is made. 1.21.1's registries are
+  frozen by then, which stopped every world from opening. The loader moves such a mixin onto a stand-in (`ServerStartMixins`, `ServerStart1165`), and the layer
+  runs the mod's own code when the world's data is read: what it registers becomes data files under the mod's own names
+  (`ServerStartDimensions1165`), and the generator is made again with each world's seed. The save folder is `dimensions/<mod>/<name>`, as in 1.16.5.
+  1.16.5 had read all dimension files by then, and the mod's registration took the place of the one that held the name: the mod's dimension and its type
+  are used instead of a file of the same name in a mod's jar or a data pack (they lie in a pack of their own, `legacyconnector_late_dimensions`, which stays above every other one, also above a data pack added to the world later). Dimensions made before
+  the files were read (a mixin of `DimensionType.registerBuiltin` or `defaultDimensions`, and those of 1.14.4, 1.15.2 and 1.18.2 mods) are the other way
+  round: a file of the same dimension is used instead, so they lie in a pack below all others (`legacyconnector_legacy_dimensions`), except one that
+  replaces a dimension of the game itself. Up to 0.6.3 these won over every file too. Counted over 2099 jars of 1.14.4 to 1.18.2 (2027-01-01): none that
+  makes a dimension in code brings a file of it, nor does any other jar, so no dimension changes with these mods; a world or modpack whose own data pack
+  holds such a file gets that file's dimension from now on, in newly made land. Limits: a mixin that needs more of the server than its world data and registries stays where it was; the mod's code is asked before a
+  world exists, so a question to the world's own data other than its generator settings fails there (logged, the other dimensions are still made).
+  Seen in a game with Blue Skies 1.1.3 and
+  Structure Gel 1.7.8: the world opens, both dimensions have their land, a saved world opens again twice, and the portals, lit with the mod's Zeal Lighter,
+  lead there and back (scenario `blueskies1165-dimensions`).
 - The barrier particle (1.16 `ParticleTypes.BARRIER`) is 1.18's `BLOCK_MARKER` with the barrier block state (the barrier icon is no longer a simple particle type).
 - Renderers bound in `FMLClientSetupEvent` are registered in vanilla's provider maps directly; one bound after the game built its renderers also goes
   into the live dispatcher (built on the render thread with the dispatcher's own context, `LateRenderers1165`), and other mods' `AddLayers`
@@ -489,6 +505,11 @@ Suite `mc1161` (server: 8 mods load, blocks placed), client scenario `mc1161-con
   1.16 predicate (which point types a villager working at it takes as its job site) is kept beside the record and answers the job site predicates
   of a profession working at it; a subclass's `getPredicate` override is asked, and the predicate its own super call passes is kept against
   the new object (a hook after the call). Not checked in a game client.
+- The text of some game classes was a name that mods use as one: a point of interest type's `toString()` (until 1.18.2; mods register the type under it),
+  a biome's (its id, 1.16 and 1.17) and a hand's (its name in the player's language, until 1.18.2). 1.21.1 answers something else for all three; old mods
+  get the old answer. `toString` of every game class of 1.14.4 to 1.20.1 was compared with 1.21.1's; the other differences are texts for logs. Calls through
+  a plain `Object` answer the old name only for point types made by old mods. Of 2085 jars, Blue Skies, Structure Gel and TellMe ask a point type and six
+  others a biome. The record's text is no valid id, so no saved world holds a point type under it.
 - `RegistryBuilder.tagFolder`: a mod registry's tags are read from NeoForge's folder for its name, not the mod's old folder.
 - AE2 8: its mixin accessor of 1.16's `Features` (gone) stops its feature registration; the failure is contained and AE2 is left out.
 - Banner patterns a 1.16 mod names (`BannerPattern.RHOMBUS_MIDDLE` and the like) are the vanilla patterns; a mod's own pattern made with
