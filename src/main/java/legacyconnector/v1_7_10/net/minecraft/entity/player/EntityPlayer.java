@@ -399,16 +399,24 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
     }
 
     public void destroyCurrentEquippedItem() {
-        mcc$destroyCurrentEquippedItem(getCurrentEquippedItem());
+        var hand = org.kylebeep.legacyconnector.core.ActingHand.of(mcc$player(), null);
+        mcc$emptyHand(hand, hand == net.minecraft.world.InteractionHand.MAIN_HAND ? getCurrentEquippedItem() : ItemStack.mcc$wrap(mcc$player().getOffhandItem()));
     }
 
     /** {@link #destroyCurrentEquippedItem} of a stack that is known: once used up, the slot reads as empty and cannot name it any more. */
     public void mcc$destroyCurrentEquippedItem(ItemStack destroyed) {
+        mcc$emptyHand(org.kylebeep.legacyconnector.core.ActingHand.of(mcc$player(), destroyed.mcc$modern()), destroyed);
+    }
+
+    /** 1.7.10 had one hand, the selected slot. An item used from the off hand leaves what the main hand holds alone. */
+    private void mcc$emptyHand(net.minecraft.world.InteractionHand hand, ItemStack destroyed) {
         var modern = mcc$player();
         var original = destroyed == null ? net.minecraft.world.item.ItemStack.EMPTY : destroyed.mcc$asOne();
-        modern.getInventory().setItem(modern.getInventory().selected, net.minecraft.world.item.ItemStack.EMPTY);
+        var inventory = modern.getInventory();
+        inventory.setItem(hand == net.minecraft.world.InteractionHand.OFF_HAND ? net.minecraft.world.entity.player.Inventory.SLOT_OFFHAND : inventory.selected,
+                net.minecraft.world.item.ItemStack.EMPTY);
         // the game's own event: EventBridge1710 hands it to 1.7.10 mods, and the mods of the other versions hear it too
-        if (!original.isEmpty()) net.neoforged.neoforge.event.EventHooks.onPlayerDestroyItem(modern, original, net.minecraft.world.InteractionHand.MAIN_HAND);
+        if (!original.isEmpty()) net.neoforged.neoforge.event.EventHooks.onPlayerDestroyItem(modern, original, hand);
     }
 
     public ItemStack getCurrentArmor(int slot) {

@@ -32,7 +32,7 @@ public final class UsedUpHand {
     }
 
     /** Whether {@code stack} is used up and still has its slot. */
-    private static boolean keeps(ItemStack stack) {
+    static boolean keeps(ItemStack stack) {
         if (stack == ItemStack.EMPTY || !stack.isEmpty()) return false;
         for (var used : LAST.get()) if (used.get() == stack) return true;
         return false;
