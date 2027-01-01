@@ -1,9 +1,13 @@
-# As fisk1710-item-sheets, with Sodium and ImmediatelyFast.
+# As fisk1710-item-sheets, with Sodium, ImmediatelyFast, Lithium, EntityCulling and Pehkui.
 # Fisk's Superheroes 1.7.10 (#151): everything the mod puts into the creative tabs in filled double chests, every item once in the hand (first person, from the front,
 # from behind) and every entity of the mod, just made and three ticks later, as sheets; the log names each place.
 mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
 mods: . sodium-neoforge-0.8.15
-mods: . ImmediatelyFast-NeoForge-1.6.15
+mods: . ImmediatelyFast-NeoForge-1.6.16
+mods: . lithium-neoforge-0.15.4
+mods: . entityculling-neoforge-1.12.3
+mods: . pehkui-3.8.3
+web: raw.githubusercontent.com
 failures: all
 wait 60
 cmd /gamerule sendCommandFeedback false

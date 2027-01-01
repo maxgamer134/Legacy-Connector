@@ -1,10 +1,14 @@
-# As fisk1710-suit-sheets, with Sodium and ImmediatelyFast.
+# As fisk1710-suit-sheets, with Sodium, ImmediatelyFast, Lithium, EntityCulling and Pehkui.
 # Fisk's Superheroes 1.7.10 (#151): every suit the mod has, worn by the player. For each one in the sheets suits-NN.png: in the world
 # from the front and from behind, the left part of the inventory with the figure and the four icons, and the figure alone. The log names them (sheet, column, suit).
 # Judge the sheets: the figure wears the same suit as the player in the world.
 mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
 mods: . sodium-neoforge-0.8.15
-mods: . ImmediatelyFast-NeoForge-1.6.15
+mods: . ImmediatelyFast-NeoForge-1.6.16
+mods: . lithium-neoforge-0.15.4
+mods: . entityculling-neoforge-1.12.3
+mods: . pehkui-3.8.3
+web: raw.githubusercontent.com
 failures: all
 wait 60
 cmd /gamerule sendCommandFeedback false
@@ -18,5 +22,7 @@ cmd /fill -8 149 -8 8 156 -8 minecraft:light_gray_concrete
 cmd /fill -8 149 8 8 156 8 minecraft:light_gray_concrete
 cmd /tp @s 0.5 149 0.5 180 0
 cmd /clear @s
+# The player gets a skin whose body is tan and whose outer layer (hat, jacket, sleeves, trousers) is bright green: 1.7.10 had no outer layer but the hat, so green on a suit is a fault.
+js (function(){var NI=Java.type('com.mojang.blaze3d.platform.NativeImage'),t=mc.player.getSkin().texture(),im=new NI(64,64,false);im.fillRect(0,0,64,64,0xFF6090C0|0);[[32,0,32,16],[16,32,24,16],[0,32,16,16],[40,32,16,16],[0,48,16,16],[48,48,16,16]].forEach(function(r){im.fillRect(r[0],r[1],r[2],r[3],0xFF00FF00|0);});mc.getTextureManager().register(t,new (Java.type('net.minecraft.client.renderer.texture.DynamicTexture'))(im));return 'skin '+t;})()
 expect ^suits \d+$ :: (function(){ var H=Java.type('com.fiskmods.heroes.common.hero.HeroIteration'),IA=Java.type('com.fiskmods.heroes.common.hero.ItemHeroArmor'); var EB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge'),NI=Java.type('com.mojang.blaze3d.platform.NativeImage'); var CT=Java.type('net.minecraft.client.CameraType'),F=Java.type('java.nio.file.Files'),IS=Java.type('net.minecraft.client.gui.screens.inventory.InventoryScreen'); var SS=Java.type('net.minecraft.client.Screenshot'); var all=[],it=H.getValues().iterator();while(it.hasNext())all.push(it.next()); var dir=mc.gameDirectory.toPath().resolve('control').resolve('out');F.createDirectories(dir); var names=new java.lang.StringBuilder(),per=4,sheet=null,i=0,step=0,n=0,box=[0,0,0]; fiskSuits={done:false,count:all.length,errors:''}; mc.options.hideGui=false;mc.options.fov().set(40); var wear=function(k){var w=EB.wrap(mc.player),it2=all[k];for(var j=0;j<4;j++){var x=it2.hero.getItem(j);w.setCurrentItemOrArmor(4-j,x==null?null:IA.create(x,it2,false));}}; var grab=function(x,y,w,h,tx,ty,tw,th){var im=SS.takeScreenshot(mc.getMainRenderTarget());var t=new NI(tw,th,false);im.resizeSubRectTo(x,y,w,h,t);t.copyRect(sheet,0,0,tx,ty,tw,th,false,false);t.close();im.close();}; var fin=function(){if(sheet!=null){sheet.writeToFile(dir.resolve('suits-'+(n<10?'0':'')+n+'.png'));sheet.close();sheet=null;n++;}}; var L=Java.type('java.util.function.Consumer'); var handler=new L(function(e){if(fiskSuits.done)return;try{ var W=mc.getWindow().getWidth(),HH=mc.getWindow().getHeight(),c=(i%per); if(step==0){if(i>=all.length){fin();log.info('sheet names suits\n'+names);wearNone();fiskSuits.done=true;return;} if(c==0){fin();sheet=new NI(per*800,1120,false);sheet.fillRect(0,0,per*800,1120,-1);} names.append(n+' '+c+' '+H.getName(all[i])+'\n');wear(i);mc.options.setCameraType(CT.THIRD_PERSON_FRONT);mc.player.setYRot(180);mc.player.setXRot(0);mc.player.yBodyRot=180;mc.player.yHeadRot=180;} if(step==12){var h=Math.floor(HH*0.76),w=h/2;grab(Math.floor(W/2-w/2),Math.floor(HH*0.18),w,h,c*800,0,400,800);mc.options.setCameraType(CT.THIRD_PERSON_BACK);} if(step==18){var h=Math.floor(HH*0.76),w=h/2;grab(Math.floor(W/2-w/2),Math.floor(HH*0.18),w,h,c*800+400,0,400,800);mc.setScreen(new IS(mc.player));} if(step==24){var g=mc.getWindow().getGuiScale(),x=mc.screen.getGuiLeft(),y=mc.screen.getGuiTop();grab(Math.floor(x*g),Math.floor(y*g),Math.floor(100*g),Math.floor(80*g),c*800,800,400,320);grab(Math.floor((x+26)*g),Math.floor((y+8)*g),Math.floor(50*g),Math.floor(70*g),c*800+480,800,228,320);mc.setScreen(null);} step++;if(step>26){step=0;i++;} }catch(x){fiskSuits.errors+=i+':'+step+' '+x+'; ';mc.setScreen(null);step=0;i++;if(fiskSuits.errors.length>1500)fiskSuits.done=true;}}); var wearNone=function(){var w=EB.wrap(mc.player);for(var j=0;j<4;j++)w.setCurrentItemOrArmor(4-j,null);}; var P=Java.type('net.neoforged.bus.api.EventPriority'); Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(P.NORMAL,false,Java.type('net.neoforged.neoforge.client.event.RenderFrameEvent$Post').class,handler); return 'suits '+all.length; })()
 expect within 400 ^done true errors $ :: (function(){return 'done '+fiskSuits.done+' errors '+fiskSuits.errors;})()
