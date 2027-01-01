@@ -46,7 +46,8 @@ import org.slf4j.LoggerFactory;
  * per state, like a vertex buffer ({@link KeptDraw}).</p>
  *
  * <p>Lit render types take their normals in the space the caller's pose leaves them (the CPU applied the normal matrix), the shaders'
- * light directions are fixed: the directions are moved into the list's space for the draw, which gives the same lighting.</p>
+ * light directions are fixed: the directions are moved into the list's space for the draw, which gives the same lighting. What the list draws with
+ * GL_LIGHTING off is no matter of directions: it gets a mesh of its own and lights that reach its normal fully however the call is turned.</p>
  */
 final class BakedLists {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/DisplayLists");
@@ -64,7 +65,10 @@ final class BakedLists {
     private BakedLists() {}
 
     /** One render type's geometry of a list. */
-    private record Seg(RenderType type, VertexBuffer buffer, boolean lit) {}
+    private record Seg(RenderType type, VertexBuffer buffer, boolean lit, boolean unlit) {}
+
+    /** A render type's geometry, apart for what was drawn with GL_LIGHTING off: those normals say "full light", not a direction. */
+    private record Kind(RenderType type, boolean unlit) {}
 
     /** The baked meshes of a list, valid for the state they were made under. */
     static final class Baked {
@@ -128,7 +132,7 @@ final class BakedLists {
 
     /** Takes the geometry of a list the way a buffer source does, a buffer per render type, and keeps it. */
     private static final class Recorder implements MultiBufferSource {
-        final Map<RenderType, Part> parts = new LinkedHashMap<>();
+        final Map<Kind, Part> parts = new LinkedHashMap<>();
         /** A render type whose draws must be sorted by distance on every upload, which a fixed mesh cannot do. */
         RenderType sorted;
         /**
@@ -145,10 +149,11 @@ final class BakedLists {
         @Override
         public VertexConsumer getBuffer(RenderType type) {
             RenderContext.bakeDraws();
-            Part p = parts.get(type);
+            Kind kind = new Kind(type, lights(type) && RenderContext.bakesUnlit());
+            Part p = parts.get(kind);
             if (p == null) {
                 if (type.sortOnUpload() && sorted == null && !unsortedOk.test(RenderContext.texture())) sorted = type;
-                parts.put(type, p = new Part(type));
+                parts.put(kind, p = new Part(type));
             }
             return p.builder;
         }
@@ -357,7 +362,8 @@ final class BakedLists {
         long bytes = 0;
         float[] bounds = {Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE};
         try {
-            for (Part p : rec.parts.values()) {
+            for (Map.Entry<Kind, Part> part : rec.parts.entrySet()) {
+                Part p = part.getValue();
                 MeshData mesh = p.builder.build();
                 if (mesh == null) continue;
                 grow(bounds, mesh, p.type);
@@ -366,8 +372,7 @@ final class BakedLists {
                 vb.bind();
                 vb.upload(mesh);
                 VertexBuffer.unbind();
-                boolean lit = p.type.format().contains(VertexFormatElement.NORMAL) && p.type.format().contains(VertexFormatElement.UV2);
-                segs.add(new Seg(p.type, vb, lit));
+                segs.add(new Seg(p.type, vb, lights(p.type), part.getKey().unlit));
                 bytes += size;
             }
         } catch (Throwable t) {
@@ -474,8 +479,8 @@ final class BakedLists {
                     if (shader == null) continue;
                     if (anyLit && s.lit) {
                         // the buffer's normals are in list space; vanilla's are rotated by the pose's normal matrix, against light directions fixed in the world
-                        RenderSystem.setShaderLights(caller.normal().transformTranspose(new Vector3f(saved[0])),
-                                caller.normal().transformTranspose(new Vector3f(saved[1])));
+                        Vector3f[] here = lights(s.unlit, saved, caller.normal());
+                        RenderSystem.setShaderLights(here[0], here[1]);
                     }
                     s.buffer.bind();
                     s.buffer.drawWithShader(modelView, projection, shader);
@@ -490,6 +495,17 @@ final class BakedLists {
         }
         DRAWS.incrementAndGet();
         return true;
+    }
+
+    /** Whether the shaders of a type light it by its normals. */
+    private static boolean lights(RenderType type) {
+        return type.format().contains(VertexFormatElement.NORMAL) && type.format().contains(VertexFormatElement.UV2);
+    }
+
+    /** The light directions for a mesh of a list: as its normals, turned by the caller's pose, would meet them, or full for what was drawn without lighting. */
+    static Vector3f[] lights(boolean unlit, Vector3f[] lights, org.joml.Matrix3f callerNormal) {
+        if (unlit) return UnlitNormal.lights();
+        return new Vector3f[] {callerNormal.transformTranspose(new Vector3f(lights[0])), callerNormal.transformTranspose(new Vector3f(lights[1]))};
     }
 
     /** The light directions the lit shaders use now, or null when they cannot be read. */
