@@ -40,6 +40,23 @@ class OldViewTest {
     }
 
     @Test
+    void aWrittenTiltIsTheViewsUntilItIsWrittenBack() {
+        var written = new OldView.Written();
+        assertEquals(0.0F, written.write(0.0F, 4.5F, 4.5F), "nothing changed");
+        assertEquals(20.0F, written.write(0.0F, 4.5F, 20.0F));
+        assertEquals(0.0F, written.write(20.0F, 20.0F, 4.5F), "a fall's tilt written back is not the view's");
+        assertEquals(0.0F, written.write(3.0F, 3.0F, 0.0F), "a flight that keeps the view level");
+        written.nextTick();
+        assertEquals(3.0F, written.write(0.0F, 0.0F, 3.0F), "a new tick begins anew");
+    }
+
+    @Test
+    void aRidersViewTurnsWithThePlayerOnAnOldVehicle() {
+        assertEquals(0.0F, OldView.riderYaw(true, 350.0F, 370.0F, 42.0F, 0.5F) % 360.0F, 1e-4);
+        assertEquals(42.0F, OldView.riderYaw(false, 350.0F, 370.0F, 42.0F, 0.5F));
+    }
+
+    @Test
     void whenTheGameTakesOverItGoesBackSoftly() {
         OldView.step(true, false, -2.0D);
         float held = OldView.tilt(1.0F);
