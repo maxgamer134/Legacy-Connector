@@ -84,6 +84,11 @@ public final class PackPaths1201 {
         return path;
     }
 
+    /** The folder a mod gives its own {@code TagLoader} ({@code tags/items}), where the game's files are now. */
+    public static String modernFolder(String folder) {
+        return folder == null ? null : toModern(folder);
+    }
+
     /**
      * A mixin's shadow of {@code TagLoader.directory} (loader {@code ShadowFieldValues1201}): the 1.20.1 spelling ({@code "tags/items"}), which the
      * mixin compares against; other directories (a mod's own registry, {@code "tags/my_registry"}) are unchanged.
