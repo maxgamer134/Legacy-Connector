@@ -1,0 +1,40 @@
+# The last soul vial (Ender IO 1.7.10) in the hand, used on a cow as a player's click does it. The mod uses the vial up, gives the full one and puts the
+# used-up one back into the hand; the full one went into that same slot and was gone, with the cow. Full elsewhere, the vial drops; in creative nothing is used up.
+# judge: soul-vial-caught: a filled vial in the second slot, no cow. soul-vial-released: the cow "Bess" stands there again.
+mods: 1.7.10 EnderCore-1.7.10-0.2.0.39
+mods: 1.7.10 EnderIO-1.7.10-2.3.0.429
+world: minecraft:flat
+failures: all
+cmd /gamemode survival @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set noon
+cmd /fill -2 120 -6 10 120 8 minecraft:stone
+cmd /tp @s 1.5 121 3.5 180 20
+cmd /summon minecraft:cow 1.5 121 0.5 {NoAI:1b,CustomName:'"Bess"'}
+wait 40
+js lcN='legacyconnector.v1_7_10.net.minecraft.';lcSt=Java.type(lcN+'item.ItemStack');lcI=Java.type('crazypants.enderio.EnderIO').itemSoulVessel;lcHand=Java.type('net.minecraft.world.InteractionHand').MAIN_HAND;lcA=Java.type('net.minecraft.world.phys.AABB');lcCow=Java.type('net.minecraft.world.entity.animal.Cow');lcDrop=Java.type('net.minecraft.world.entity.item.ItemEntity');lcS=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(server.overworld(),server.getPlayerList().getPlayers().get(0)));}catch(e){o='error '+e;}});log.info('VIAL '+o);return o;};lcAll=function(l,c){var r=[];l.getEntities(null,new lcA(-3,118,-7,11,126,9)).forEach(function(e){if(e instanceof c)r.push(e);});return r;};'ready'
+js lcKind=function(s){if(s.isEmpty())return '';var v=lcSt.mcc$wrap(s);if(v.getItem()!=lcI)return '';return (v.hasTagCompound()&&v.getTagCompound().hasKey('id')?'full':'empty')+' x'+s.getCount();};lcSee=function(k){return lcS(function(l,p){var r=[];for(var i=0;i<36;i++){var t=lcKind(p.getInventory().getItem(i));if(t!='')r.push(i+' '+t);}var d=[];lcAll(l,lcDrop).forEach(function(e){var t=lcKind(e.getItem());if(t!='')d.push(t);});return k+' cows '+lcAll(l,lcCow).length+' has ['+r.join(', ')+'] ground ['+d.join(', ')+']';});};lcClick=function(k,full){return lcS(function(l,p){var v=p.getInventory();v.clearContent();v.selected=0;if(full)for(var i=1;i<36;i++)v.setItem(i,new (Java.type('net.minecraft.world.item.ItemStack'))(Java.type('net.minecraft.world.item.Items').STONE,64));v.setItem(0,new lcSt(lcI,1,0).mcc$modern());return k+' '+p.interactOn(lcAll(l,lcCow)[0],lcHand);});};'ready'
+# creative first: the cow stays
+cmd /gamemode creative @s
+wait 5
+js lcR1=lcClick('CREATIVE CLICK',false)
+wait 10
+expect ^CREATIVE cows 1 has \[0 empty x1, 1 full x1\] ground \[\]$ :: lcSee('CREATIVE')
+cmd /gamemode survival @s
+wait 5
+js lcR2=lcClick('SURVIVAL CLICK',false)
+wait 10
+expect ^SURVIVAL cows 0 has \[1 full x1\] ground \[\]$ :: lcSee('SURVIVAL')
+shot soul-vial-caught
+# let go by the click on the ground
+js lcR3=lcS(function(l,p){var v=p.getInventory(),B=Java.type('net.minecraft.core.BlockPos');v.selected=1;return 'RELEASE '+p.gameMode.useItemOn(p,l,v.getItem(1),lcHand,new (Java.type('net.minecraft.world.phys.BlockHitResult'))(new (Java.type('net.minecraft.world.phys.Vec3'))(1.5,121,0.5),Java.type('net.minecraft.core.Direction').UP,new B(1,120,0),false));})
+wait 10
+js lcS(function(l,p){lcAll(l,lcCow).forEach(function(e){e.setNoAi(true);});return 'still';})
+expect ^COW 1 Bess$ :: lcS(function(l,p){var c=lcAll(l,lcCow);return 'COW '+c.length+' '+(c.length==0||c[0].getCustomName()==null?'-':c[0].getCustomName().getString());})
+shot soul-vial-released
+# no other slot free: the full one drops
+js lcR4=lcClick('FULL CLICK',true)
+expect ^FULL cows 0 has \[(0 full x1)?\] ground \[(full x1)?\]$ :: lcSee('FULL')
+expect ^ONE full$ :: lcS(function(l,p){var n=0;for(var i=0;i<36;i++)if(lcKind(p.getInventory().getItem(i))=='full x1')n++;lcAll(l,lcDrop).forEach(function(e){if(lcKind(e.getItem())=='full x1')n++;});return n==1?'ONE full':'vials '+n;})
+logabsent NoSuchMethodError

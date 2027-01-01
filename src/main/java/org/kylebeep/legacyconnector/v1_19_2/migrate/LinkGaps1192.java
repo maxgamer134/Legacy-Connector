@@ -827,12 +827,13 @@ public final class LinkGaps1192 {
         }
     }
 
-    /** The holder the manager keeps for {@code recipe}, else a holder under a placeholder id (the callers only read the recipe from it). */
+    /** The holder the manager keeps for {@code recipe}, else one under the recipe's own id, by which a recipe book knows it. */
     @SuppressWarnings({"rawtypes", "unchecked"})
     static net.minecraft.world.item.crafting.RecipeHolder<?> holderOf(net.minecraft.world.item.crafting.Recipe<?> recipe,
             net.minecraft.world.item.crafting.RecipeManager manager) {
         if (manager != null) for (var h : manager.getRecipes()) if (h.value() == recipe) return h;
-        return new net.minecraft.world.item.crafting.RecipeHolder(ResourceLocation.fromNamespaceAndPath("legacyconnector", "unlisted_recipe"), recipe);
+        ResourceLocation id = org.kylebeep.legacyconnector.v1_20_1.migrate.RecipeCompat.getId(recipe);
+        return new net.minecraft.world.item.crafting.RecipeHolder(id != null ? id : ResourceLocation.fromNamespaceAndPath("legacyconnector", "unlisted_recipe"), recipe);
     }
 
     /** Per class: a mod block's own {@code getFallDamageSource()}. */

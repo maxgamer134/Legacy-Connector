@@ -221,6 +221,58 @@ class StandIns1192Test {
 
     @Test
     void itemWithoutTabHasNoCategory() {
-        assertNull(Tabs1192.getItemCategory(net.minecraft.world.item.Items.STICK));
+        assertNull(Tabs1192.getItemCategory(net.minecraft.world.item.Items.DRAGON_EGG));
+    }
+
+    /** The game's items name the tab they had; 1.21.1's tabs have them already, so the old tabs are not filled with them a second time. */
+    @Test
+    void theGamesItemsNameTheirOldTab() {
+        assertSame(LegacyCreativeModeTab1192.TAB_MATERIALS, Tabs1192.getItemCategory(net.minecraft.world.item.Items.STICK));
+        assertSame(LegacyCreativeModeTab1192.TAB_FOOD, Tabs1192.getItemCategory1165(net.minecraft.world.item.Items.APPLE));
+        assertSame(LegacyCreativeModeTab1192.TAB_REDSTONE, Tabs1192.getItemCategory(net.minecraft.world.item.Items.SLIME_BLOCK));
+        assertSame(LegacyCreativeModeTab1192.TAB_DECORATIONS, Tabs1192.getItemCategory1165(net.minecraft.world.item.Items.SLIME_BLOCK));
+        assertSame(LegacyCreativeModeTab1192.TAB_DECORATIONS, Tabs1192.getItemCategory1165(net.minecraft.world.item.Items.COMPOSTER));
+        assertSame(LegacyCreativeModeTab1192.TAB_MISC, Tabs1192.getItemCategory1152(net.minecraft.world.item.Items.COMPOSTER));
+        assertEquals(false, Tabs1192.allowedIn(net.minecraft.world.item.Items.STICK, LegacyCreativeModeTab1192.TAB_MATERIALS));
+        for (String name : OldTabs1192.items()) {
+            assertTrue(net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(net.minecraft.resources.ResourceLocation.withDefaultNamespace(name)), name);
+        }
+    }
+
+    /** A mod's question about an item of the game, through the rows of its version, agrees with the tab {@code getItemCategory} names. */
+    @Test
+    void theOtherTabQuestionsAgree() {
+        var stick = net.minecraft.world.item.Items.STICK;
+        var materials = LegacyCreativeModeTab1192.TAB_MATERIALS;
+        String item = "net/minecraft/world/item/Item", tab = "Lorg/kylebeep/legacyconnector/v1_19_2/migrate/LegacyCreativeModeTab1192;";
+        for (String version : new String[] {"1.19.2", "1.18.2", "1.16.5", "1.15.2"}) {
+            java.util.function.BiFunction<net.minecraft.world.item.Item, LegacyCreativeModeTab1192, Integer> listed = (i, t) -> {
+                var out = net.minecraft.core.NonNullList.<net.minecraft.world.item.ItemStack>create();
+                org.kylebeep.legacyconnector.loader.transform.OneCall1201.virtual(version, item, "fillItemCategory", "(" + tab + "Lnet/minecraft/core/NonNullList;)V", i, t, out);
+                return out.size();
+            };
+            assertEquals(java.util.List.of(materials), org.kylebeep.legacyconnector.loader.transform.OneCall1201.virtual(version, item, "getCreativeTabs", "()Ljava/util/Collection;", stick), version);
+            assertEquals(1, listed.apply(stick, materials), version);
+            assertEquals(1, listed.apply(stick, LegacyCreativeModeTab1192.TAB_SEARCH), version);
+            assertEquals(0, listed.apply(stick, LegacyCreativeModeTab1192.TAB_FOOD), version);
+            assertEquals(0, listed.apply(net.minecraft.world.item.Items.DRAGON_EGG, materials), version);
+        }
+        var composter = net.minecraft.world.item.Items.COMPOSTER;
+        assertEquals(true, Tabs1192.allowedInAsked1165(composter, LegacyCreativeModeTab1192.TAB_DECORATIONS));
+        assertEquals(true, Tabs1192.allowedInAsked1152(composter, LegacyCreativeModeTab1192.TAB_MISC));
+        assertEquals(java.util.List.of(), Tabs1192.getCreativeTabs(stick), "the layer, which fills the tabs, sees none");
+    }
+
+    @Test
+    void aModMayMoveAGamesItem() {
+        var hide = net.minecraft.world.item.Items.RABBIT_HIDE;
+        try {
+            Tabs1192.setItemCategory(hide, LegacyCreativeModeTab1192.TAB_COMBAT);
+            assertSame(LegacyCreativeModeTab1192.TAB_COMBAT, Tabs1192.getItemCategory1165(hide));
+            Tabs1192.setItemCategory(hide, null);
+            assertNull(Tabs1192.getItemCategory1165(hide));
+        } finally {
+            Tabs1192.setItemCategory(hide, null);
+        }
     }
 }

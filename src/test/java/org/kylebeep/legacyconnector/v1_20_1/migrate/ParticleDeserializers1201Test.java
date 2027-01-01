@@ -136,4 +136,36 @@ class ParticleDeserializers1201Test {
             assertEquals(0, buf.readableBytes());
         }
     }
+
+    /** {@code /particle mod:spark 7 ~ ~ ~}: the mod's deserializer reads its part and leaves the rest. */
+    @Test
+    void theModReadsItsParticleInACommand() throws Exception {
+        record Spark(net.minecraft.core.particles.ParticleType<?> type, int size) implements net.minecraft.core.particles.ParticleOptions {
+            @Override
+            public net.minecraft.core.particles.ParticleType<?> getType() {
+                return type;
+            }
+        }
+        var type = new net.minecraft.core.particles.SimpleParticleType(false);
+        var reader = new com.mojang.brigadier.StringReader(" 7 ~ ~ ~");
+        org.junit.jupiter.api.Assertions.assertNull(ApiCompat.particleFromCommand(type, reader));
+        ApiCompat.rememberParticleDeserializer(type, new LegacyParticleDeserializer<Spark>() {
+            @Override
+            public Spark fromCommand(net.minecraft.core.particles.ParticleType<Spark> of, com.mojang.brigadier.StringReader text)
+                    throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+                text.expect(' ');
+                return new Spark(of, text.readInt());
+            }
+
+            @Override
+            public Spark fromNetwork(net.minecraft.core.particles.ParticleType<Spark> of, net.minecraft.network.FriendlyByteBuf buffer) {
+                throw new AssertionError();
+            }
+        });
+        org.junit.jupiter.api.Assertions.assertEquals(new Spark(type, 7), ApiCompat.particleFromCommand(type, reader));
+        org.junit.jupiter.api.Assertions.assertEquals(" ~ ~ ~", reader.getRemaining());
+        org.junit.jupiter.api.Assertions.assertNull(ApiCompat.particleFromCommand(type, new com.mojang.brigadier.StringReader("{size:7} ~ ~ ~")));
+        org.junit.jupiter.api.Assertions.assertThrows(com.mojang.brigadier.exceptions.CommandSyntaxException.class,
+                () -> ApiCompat.particleFromCommand(type, new com.mojang.brigadier.StringReader(" big")));
+    }
 }

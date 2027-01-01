@@ -27,15 +27,8 @@ public class RecipeBookServer extends RecipeBook {
     }
 
     private static java.util.List<net.minecraft.world.item.crafting.RecipeHolder<?>> holders(List<IRecipe> recipes, EntityPlayerMP player) {
-        var out = new java.util.ArrayList<net.minecraft.world.item.crafting.RecipeHolder<?>>();
         var sp = player == null ? null : player.mcc$serverPlayer();
-        if (recipes == null || sp == null) return out;
-        var manager = sp.server.getRecipeManager();
-        for (IRecipe r : recipes) {
-            if (r == null || r.getRegistryName() == null) continue;
-            manager.byKey(r.getRegistryName().mcc$modern()).ifPresent(out::add);
-        }
-        return out;
+        return sp == null ? List.of() : org.kylebeep.legacyconnector.v1_12_2.bridge.RecipeViews1122.holders(sp.server.getRecipeManager(), recipes);
     }
 
     /** Unlocks the recipes for the player (marked new and sent to its client). */
