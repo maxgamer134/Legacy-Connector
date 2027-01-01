@@ -2,6 +2,7 @@ var OD = (function () {
     var J = Java.type, V = 'legacyconnector.v1_7_10.';
     var Old = J(V + 'net.minecraft.entity.Entity'), OldDragon = J(V + 'net.minecraft.entity.boss.EntityDragon'), OldWorld = J(V + 'net.minecraft.world.World');
     var Bridge = J('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge'), Blocks = J('net.minecraft.world.level.block.Blocks'), Pos = J('net.minecraft.core.BlockPos');
+    var kinds = {plain: V + 'net.minecraft.entity.boss.EntityDragon', own: 'com.brandon3055.draconicevolution.common.entity.EntityCustomDragon'}, all = {};
     var dragon = null, path = 0, last = null, farthest = 0, apart = 0, box = null, mixed = 0, stone = 0, grave = null;
 
     function onServer(work) {
@@ -14,13 +15,53 @@ var OD = (function () {
         return new (Pos['(int,int,int)'])(Math.floor(x), Math.floor(y), Math.floor(z));
     }
 
-    /** What a mod does that wants the game's dragon: new EntityDragon(world). */
-    function make() {
+    /** What a mod does that wants the game's dragon, new EntityDragon(world), or one of its own class. The steps after it are about this one. */
+    function make(which, x) {
         return onServer(function (player) {
             var world = OldWorld.mcc$wrap(player.serverLevel());
-            dragon = new (OldDragon['(legacyconnector.v1_7_10.net.minecraft.world.World)'])(world);
-            dragon.setPosition(20.5, 100.0, 20.5);
+            dragon = all[which] = new (J(kinds[which])['(legacyconnector.v1_7_10.net.minecraft.world.World)'])(world);
+            path = farthest = 0;
+            last = null;
+            dragon.setPosition(x, 100.0, 20.5);
             return 'ADDED ' + world.spawnEntityInWorld(dragon);
+        });
+    }
+
+    function take(which) {
+        dragon = all[which];
+        return 'ok';
+    }
+
+    function file() {
+        return server.getWorldPath(J('net.minecraft.world.level.storage.LevelResource').ROOT).resolve('dragons.txt');
+    }
+
+    function health() {
+        return Math.round(all.plain.getHealth()) + ' ' + Math.round(all.own.getHealth());
+    }
+
+    /** Before the game ends: their health, written beside the world. */
+    function remember() {
+        return onServer(function () {
+            J('java.nio.file.Files').writeString(file(), health());
+            return 'KEPT ' + health();
+        });
+    }
+
+    /** After the restart: the same two classes, one of each, as healthy as they were. */
+    function back() {
+        return onServer(function (player) {
+            var count = {plain: 0, own: 0}, it = player.serverLevel().getAllEntities().iterator();
+            while (it.hasNext()) {
+                var old = Bridge.wrap(it.next());
+                for (var which in kinds) if (old !== null && String(old.getClass().getName()) === kinds[which]) {
+                    all[which] = old;
+                    count[which]++;
+                }
+            }
+            if (count.plain !== 1 || count.own !== 1) return 'BACK plain ' + count.plain + ' own ' + count.own;
+            var was = String(J('java.nio.file.Files').readString(file()));
+            return 'BACK both, health ' + (was === health() ? 'as it was' : 'was ' + was + ' is') + ' ' + health();
         });
     }
 
@@ -98,13 +139,17 @@ var OD = (function () {
         });
     }
 
+    /** One blast at the dragon itself, one at its head, one at its body: nothing, all of it, a quarter and one more. */
     function strike() {
         return onServer(function () {
-            var blast = J(V + 'net.minecraft.util.DamageSource').setExplosionSource(null), before = dragon.getHealth();
-            dragon.attackEntityFrom(blast, 20.0);
-            var body = before - dragon.getHealth();
-            dragon.dragonPartHead.attackEntityFrom(blast, 20.0);
-            return 'STRUCK itself ' + body.toFixed(0) + ' head ' + (before - dragon.getHealth()).toFixed(0);
+            var blast = J(V + 'net.minecraft.util.DamageSource').setExplosionSource(null), out = 'STRUCK', on = {itself: dragon, head: dragon.dragonPartHead, body: dragon.dragonPartBody};
+            for (var name in on) {
+                var before = dragon.getHealth();
+                dragon.mcc$entity.invulnerableTime = 0;
+                on[name].attackEntityFrom(blast, 20.0);
+                out += ' ' + name + ' ' + (before - dragon.getHealth()).toFixed(0);
+            }
+            return out;
         });
     }
 
@@ -137,5 +182,5 @@ var OD = (function () {
         });
     }
 
-    return {make: make, kind: kind, watch: watch, flew: flew, wall: wall, broke: broke, look: look, strike: strike, slay: slay, dying: dying, gone: gone};
+    return {make: make, take: take, remember: remember, back: back, kind: kind, watch: watch, flew: flew, wall: wall, broke: broke, look: look, strike: strike, slay: slay, dying: dying, gone: gone};
 })();
