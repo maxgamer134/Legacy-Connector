@@ -279,6 +279,11 @@ public final class Registries1122 {
         }
     }
 
+    /** Forge's {@code freezeData}, after the last loading phase: a mod that registers in a mod's own registry from now on is told that it is too late. */
+    public static void freezeCustom() {
+        for (Reg<?> reg : customRegistries()) reg.freeze();
+    }
+
     private static final ResourceLocation AIR = new ResourceLocation("air"), EMPTY = new ResourceLocation("empty");
 
     /**
@@ -1000,21 +1005,48 @@ public final class Registries1122 {
 
         @Override
         public boolean isLocked() {
-            return false;
+            return locked;
+        }
+
+        /** Only a mod's own registry is ever locked: the game's take what a mod registers late, as the bridges do with it what still can be done. */
+        private volatile boolean locked;
+
+        @Override
+        public void freeze() {
+            locked = CUSTOM.contains(this);
         }
 
         @Override
         public void unfreeze() {
+            locked = false;
+        }
+
+        @Override
+        public synchronized void mcc$unasked(Runnable write) {
+            boolean was = locked;
+            locked = false;
+            try {
+                write.run();
+            } finally {
+                locked = was;
+            }
         }
 
         @Override
         public V remove(ResourceLocation key) {
+            if (locked) throw new IllegalStateException("Attempted to remove from the registry to late.");
             V v = take(key);
             if (v != null && mcc$numberStore()) {
                 Integer id = legacyconnector.v1_12_2.net.minecraft.world.biome.Biome.mcc$knownId((legacyconnector.v1_12_2.net.minecraft.world.biome.Biome) (Object) v);
                 if (id != null) mcc$dropNumber(id);
             }
             return v;
+        }
+
+        @Override
+        public void clear() {
+            if (locked) throw new IllegalStateException("Attempted to clear the registry to late.");
+            super.clear();
         }
 
         private synchronized V take(ResourceLocation key) {
@@ -1040,6 +1072,13 @@ public final class Registries1122 {
             if (name == null) {
                 LOG.warn("Ignoring an unnamed {} registration: {}", type.getSimpleName(), value);
                 return;
+            }
+            if (locked) {
+                V there = byName.get(name);
+                // the same object again, or another under a name that may not change hands, had their own answers before the lock was asked
+                if (there != value && (there == null || allowOverrides)) {
+                    throw new IllegalStateException(String.format("The object %s (name %s) is being added too late.", value, name));
+                }
             }
             // Another version's hybrid block or its plain item block (an add-on's block extending a 1.7.10 mod's): registered through that version,
             // under this name; the registry keeps the view, so the add-on's lookups find it (Hybrid)

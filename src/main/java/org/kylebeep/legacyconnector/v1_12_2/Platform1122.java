@@ -117,6 +117,7 @@ public final class Platform1122 implements LegacyPlatform {
 
     @Override
     public void loaded() {
+        org.kylebeep.legacyconnector.v1_12_2.bridge.Registries1122.freezeCustom(); // before the numbers are told, as GameData.freezeData
         savedNumbers().getFirst().loaded();
         org.kylebeep.legacyconnector.v1_12_2.bridge.LegacyBiomeClimate1122.readAhead();
     }

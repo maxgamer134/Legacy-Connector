@@ -86,6 +86,12 @@ public abstract class ForgeRegistry<V extends IForgeRegistryEntry<V>> implements
 
     protected void mcc$register(V value) {}
 
+    /** The registry takes nothing more: Forge froze all of them when the mods were loaded. */
+    public void freeze() {}
+
+    /** Runs a write to one of the tables, which was no registration in Forge and asked for no lock. */
+    protected void mcc$unasked(Runnable write) { write.run(); }
+
     public abstract int getID(V value);
 
     public abstract int getID(ResourceLocation name);
@@ -165,14 +171,14 @@ public abstract class ForgeRegistry<V extends IForgeRegistryEntry<V>> implements
     protected void mcc$nameOnly(V value) {}
 
     /** Takes the entry out of the names alone. */
-    protected void mcc$dropName(ResourceLocation name) { remove(name); }
+    protected void mcc$dropName(ResourceLocation name) { mcc$unasked(() -> remove(name)); }
 
     /** A write to one of the tables: registers the entry under the name (it keeps a name it already has). */
     private static <V extends IForgeRegistryEntry<V>> void mcc$put(ForgeRegistry<V> r, ResourceLocation name, V value) {
         if (value == null) return;
         try {
             if (value.getRegistryName() == null && name != null) value.setRegistryName(name);
-            if (!r.containsValue(value)) r.register(value);
+            if (!r.containsValue(value)) r.mcc$unasked(() -> r.register(value));
         } catch (RuntimeException e) {
             org.slf4j.LoggerFactory.getLogger("LegacyConnector/Registries").warn("A mod's write to a registry table was refused: {}", e.toString());
         }
@@ -181,7 +187,7 @@ public abstract class ForgeRegistry<V extends IForgeRegistryEntry<V>> implements
     private static <V extends IForgeRegistryEntry<V>> void mcc$remove(ForgeRegistry<V> r, ResourceLocation name) {
         if (name == null) return;
         try {
-            r.remove(name);
+            r.mcc$unasked(() -> r.remove(name));
         } catch (RuntimeException e) {
             org.slf4j.LoggerFactory.getLogger("LegacyConnector/Registries").warn("A mod's removal from a registry table was refused: {}", e.toString());
         }
