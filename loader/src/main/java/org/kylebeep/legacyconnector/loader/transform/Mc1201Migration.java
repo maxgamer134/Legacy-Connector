@@ -642,10 +642,7 @@ public final class Mc1201Migration {
         String standIn = (slash < 0 ? "" : node.name.substring(0, slash + 1)) + "$LegacyItemPredicate";
         for (MethodNode m : node.methods) {
             for (AbstractInsnNode in : m.instructions.toArray()) {
-                if (in instanceof MethodInsnNode call && call.getOpcode() == Opcodes.INVOKESPECIAL && call.owner.equals(pred)
-                        && (call.name.equals("<init>") && m.name.equals("<init>") || ItemPredicateStandIn1201.keepsSuperCall(pred, call))) {
-                    call.owner = standIn;
-                }
+                if (in instanceof MethodInsnNode call && (m.name.equals("<init>") || !call.name.equals("<init>"))) ItemPredicateStandIn1201.retarget(call, standIn);
             }
         }
         node.superName = standIn;

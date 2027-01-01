@@ -33,6 +33,17 @@ final class ItemPredicateStandIn1201 {
         return call.getOpcode() == Opcodes.INVOKESPECIAL && ancestor.equals(PRED) && call.name.equals("matches") && call.desc.equals("(L" + STACK + ";)Z");
     }
 
+    /**
+     * Hands a call of a direct subclass's super class to the stand-in: the constructor, and {@code super.matches(stack)}, which the renaming of the names before
+     * this step has turned into {@code test} already where the call names {@code ItemPredicate} itself (1.20.1's had no {@code test}, so it is no other call).
+     */
+    static void retarget(MethodInsnNode call, String standIn) {
+        if (call.getOpcode() != Opcodes.INVOKESPECIAL || !call.owner.equals(PRED)) return;
+        if (call.desc.equals("(L" + STACK + ";)Z") && (call.name.equals("test") || call.name.equals("matches"))) call.name = "matches";
+        else if (!call.name.equals("<init>")) return;
+        call.owner = standIn;
+    }
+
     static byte[] generate(String name) {
         ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_FRAMES | ClassWriter.COMPUTE_MAXS);
         cw.visit(Opcodes.V21, Opcodes.ACC_PUBLIC | Opcodes.ACC_SUPER, name, null, PRED, null);
