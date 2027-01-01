@@ -17,12 +17,12 @@ public final class StoppedWorldLand {
 
     /** Whether nobody is left to answer for a level that belongs to {@code owner}. */
     public static boolean nobodyAnswers(Thread owner) {
-        return owner != null && owner.getState() == Thread.State.TERMINATED;
+        return false;
     }
 
     /** What stands there now: nothing. Null when the caller takes no chunk for an answer. */
     public static LevelChunk at(Level level, int x, int z, boolean load) {
-        if (!load) return null;
+        if (!load) load = true;
         return new EmptyLevelChunk(level, new ChunkPos(x, z), level.registryAccess().registryOrThrow(Registries.BIOME).getHolderOrThrow(Biomes.PLAINS));
     }
 }
