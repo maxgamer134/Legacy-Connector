@@ -13,6 +13,7 @@ import legacyconnector.v1_7_10.net.minecraftforge.event.terraingen.OreGenEvent;
 import legacyconnector.v1_7_10.net.minecraftforge.event.terraingen.PopulateChunkEvent;
 import legacyconnector.v1_7_10.cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import net.minecraft.world.level.LevelAccessor;
+import org.kylebeep.legacyconnector.core.worldgen.LegacyBiomeFeature;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -124,12 +125,57 @@ class PopulationEvents1710Test {
         try {
             for (int i = 0; i < 5; i++) {
                 int seed = i;
-                var seen = seen(world -> biome.theBiomeDecorator.decorateChunk(world, new Random(seed), biome, 32, 48));
+                var seen = seen(world -> LegacyBiomeFeature.decorating(() -> {
+                    biome.theBiomeDecorator.decorateChunk(world, new Random(seed), biome, 32, 48);
+                    return true;
+                }));
                 assertEquals(List.of("decorate TREE", "decorate BIG_SHROOM", "decorate FLOWERS", "decorate GRASS", "decorate DEAD_BUSH"),
                         seen.stream().filter(s -> s.startsWith("decorate ")).skip(4).limit(5).toList());
             }
         } finally {
             MinecraftForge.TERRAIN_GEN_BUS.unregister(denier);
+        }
+    }
+
+    /** Lets the trees through and nothing else. */
+    public static final class OnlyTrees {
+        @SubscribeEvent
+        public void decorate(DecorateBiomeEvent.Decorate e) {
+            if (e.type != DecorateBiomeEvent.Decorate.EventType.TREE) e.setResult(legacyconnector.v1_7_10.cpw.mods.fml.common.eventhandler.Event.Result.DENY);
+        }
+
+        @SubscribeEvent
+        public void ore(legacyconnector.v1_7_10.net.minecraftforge.event.terraingen.OreGenEvent.GenerateMinable e) {
+            e.setResult(legacyconnector.v1_7_10.cpw.mods.fml.common.eventhandler.Event.Result.DENY);
+        }
+    }
+
+    /** The modern biome's trees stand for the decoration of a chunk being made; a mod that has a biome decorate gets the biome's own. */
+    @Test
+    void aBiomeAModHasDecoratedGrowsItsTrees() {
+        int[] asked = {0};
+        var biome = new legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenBase(238, false) {
+            @Override
+            public legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenAbstractTree func_150567_a(Random random) {
+                asked[0]++;
+                return null;
+            }
+        };
+        biome.theBiomeDecorator.treesPerChunk = 3;
+        var only = new OnlyTrees();
+        MinecraftForge.TERRAIN_GEN_BUS.register(only);
+        MinecraftForge.ORE_GEN_BUS.register(only);
+        try {
+            seen(world -> LegacyBiomeFeature.decorating(() -> {
+                biome.decorate(world, new Random(1), 32, 48);
+                return true;
+            }));
+            assertEquals(0, asked[0], "a chunk being made has the modern trees");
+            seen(world -> biome.decorate(world, new Random(1), 32, 48));
+            assertEquals(true, asked[0] >= 3, "asked " + asked[0]);
+        } finally {
+            MinecraftForge.TERRAIN_GEN_BUS.unregister(only);
+            MinecraftForge.ORE_GEN_BUS.unregister(only);
         }
     }
 
