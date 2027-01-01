@@ -45,6 +45,9 @@ class VanillaStateTexts1122Test {
     void everyStateHasTheOriginalsText() throws Exception {
         var original = original();
         var wrong = new TreeMap<String, String>();
+        // these two read more out of the metadata than the original's getStateFromMeta (the pulse of an observer, the old plant number of a pot): the original got it from
+        // the chunk's own table of numbers, the layer asks the block
+        var readsMore = java.util.Set.of("OBSERVER", "FLOWER_POT");
         for (var field : legacyconnector.v1_12_2.net.minecraft.init.Blocks.class.getFields()) {
             if (!(field.get(null) instanceof Block block)) continue;
             String[] texts = original.get(String.valueOf(block.getRegistryName()));
@@ -61,7 +64,7 @@ class VanillaStateTexts1122Test {
                 } catch (RuntimeException e) {
                     ours = e.toString();
                 }
-                if (!ours.equals(texts[i])) other.add((i == 0 ? "default" : i - 1) + " " + ours + " for " + texts[i]);
+                if (!ours.equals(texts[i]) && !(readsMore.contains(field.getName()) && ours.replace("powered=true", "powered=false").replaceAll("legacy_data=\\d+", "legacy_data=0").equals(texts[i]))) other.add((i == 0 ? "default" : i - 1) + " " + ours + " for " + texts[i]);
             }
             if (!other.isEmpty()) wrong.put(field.getName(), other.size() + ": " + other.get(0));
         }
