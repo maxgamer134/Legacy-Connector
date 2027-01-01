@@ -1,0 +1,71 @@
+# 1.20.1 storages that keep an item as its id and tag, as a player uses them: an Applied Energistics 2 cell and a Refined Storage disk take eleven stacks, give them back,
+# and have them after the world was closed. A lodestone, a trim, a horn's tune and a name had their keys in that tag. An ominous bottle's level, a stack size of the stack's
+# own and the mark of a mod of today (Patchouli's book of any item) had none: such items came back without it, and two that differ only there became one stack.
+# First half of tagstorages1201-again when played with VERIFY_EXTRA=-PshotLoadWorld=lctags.
+# judge: the first eleven places of the inventory are what was put in, the eleven from the fifteenth on what the cell gave back: the same, each chestplate with its red trim.
+failures: all
+mods: 1.20.1 appliedenergistics2-forge-15.4.9
+mods: 1.20.1 guideme-20.1.13
+mods: 1.20.1 refinedstorage-1.12.4
+mods: . Patchouli-1.21.1-93-NEOFORGE.jar
+world: minecraft:flat
+cmd /gamemode creative @s
+cmd /clear @s
+cmd /time set noon
+cmd /item replace entity @s hotbar.0 with ae2:item_storage_cell_1k
+cmd /item replace entity @s inventory.0 with minecraft:compass[minecraft:lodestone_tracker={target:{dimension:"minecraft:overworld",pos:[I;111,64,5]},tracked:false}]
+cmd /item replace entity @s inventory.1 with minecraft:iron_chestplate[minecraft:trim={material:"minecraft:redstone",pattern:"minecraft:sentry"}]
+cmd /item replace entity @s inventory.2 with minecraft:goat_horn[minecraft:instrument="minecraft:sing_goat_horn"]
+cmd /item replace entity @s inventory.3 with minecraft:stick[minecraft:custom_name='"Edge"']
+cmd /item replace entity @s inventory.4 with minecraft:ominous_bottle[minecraft:ominous_bottle_amplifier=3]
+cmd /item replace entity @s inventory.5 with minecraft:ominous_bottle[minecraft:ominous_bottle_amplifier=4]
+cmd /item replace entity @s inventory.6 with minecraft:paper[minecraft:max_stack_size=16]
+cmd /item replace entity @s inventory.7 with minecraft:paper 5
+cmd /item replace entity @s inventory.8 with minecraft:stick[patchouli:book="patchouli:a"]
+cmd /item replace entity @s inventory.9 with minecraft:stick[patchouli:book="patchouli:b"]
+cmd /item replace entity @s inventory.10 with minecraft:stone 5
+wait 20
+js W=function(n){return Java.type(n);}; ON=function(f){var o='not run';server.executeBlocking(function(){try{o=f(server.getPlayerList().getPlayers().get(0));}catch(e){o='error '+e;}});log.info('TAGSTORAGE '+o);return o;}; LAB=['compass','chestplate','horn','stick','bottle 3','bottle 4','paper of 16','paper','marked a','marked b','stone']; 'ready'
+js TELL=function(p,l){var S=W('net.minecraft.world.item.ItemStack'),o=[],seen=[];for(var i=0;i<LAB.length;i++){var n=0;for(var j=0;j<l.length;j++)if(S.isSameItemSameComponents(l[j],p.getInventory().getItem(9+i))){n+=l[j].getCount();seen.push(j);}o.push(LAB[i]+' x'+n);}for(var j=0;j<l.length;j++)if(seen.indexOf(j)<0)o.push('CHANGED '+l[j].getCount()+' '+l[j].getItem()+' '+l[j].getComponentsPatch());return o.join(', ');}; 'ready'
+js CELLOF=function(p){return W('appeng.api.storage.StorageCells').getCellInventory(p.getInventory().getItem(0),null);}; SRC=function(){return new (W('appeng.me.helpers.BaseActionSource'))();}; 'ready'
+js CELL=function(){return 'cell: '+ON(function(p){var l=[],it=CELLOF(p).getAvailableStacks().iterator();while(it.hasNext()){var e=it.next();l.push(e.getKey().toStack(e.getLongValue()));}return TELL(p,l);});}; 'ready'
+js DISKOF=function(make){var A=W('com.refinedmods.refinedstorage.apiimpl.API').instance(),w=server.overworld(),m=A.getStorageDiskManager(w),u=W('java.util.UUID').fromString('5f0c5a2e-6b7e-4d61-9a50-0f7f6a3d1201'),d=m.get(u);if(d==null&&make){d=A.createDefaultItemDisk(w,1000,null);m.set(u,d);}m.markForSaving();return d;}; 'ready'
+js DISK=function(){return 'disk: '+ON(function(p){var l=[],it=DISKOF(false).getStacks().iterator();while(it.hasNext())l.push(it.next().copy());return TELL(p,l);});}; 'ready'
+js KEEPS=function(){return 'kept: '+ON(function(p){var l=[];for(var i=0;i<LAB.length;i++)l.push(p.getInventory().getItem(9+i).copy());return TELL(p,l);});}; 'ready'
+js FILLCELL=function(){return 'cell left '+ON(function(p){var c=CELLOF(p),n=0;for(var i=0;i<LAB.length;i++){var s=p.getInventory().getItem(9+i);n+=s.getCount()-c.insert(W('appeng.api.stacks.AEItemKey').of(s),s.getCount(),W('appeng.api.config.Actionable').MODULATE,SRC());}c.persist();return n;});}; 'ready'
+js FILLDISK=function(){return 'disk left '+ON(function(p){var d=DISKOF(true),n=0;for(var i=0;i<LAB.length;i++){var s=p.getInventory().getItem(9+i);n+=d.insert(s.copy(),s.getCount(),W('com.refinedmods.refinedstorage.api.util.Action').PERFORM).getCount();}return n;});}; 'ready'
+js TAKECELL=function(){return 'taken from the cell: '+ON(function(p){var c=CELLOF(p),l=[];for(var i=0;i<LAB.length;i++){var k=W('appeng.api.stacks.AEItemKey').of(p.getInventory().getItem(9+i)),n=c.extract(k,64,W('appeng.api.config.Actionable').MODULATE,SRC());if(n>0){var t=k.toStack(n);l.push(t);p.getInventory().setItem(23+i,t.copy());}}c.persist();return TELL(p,l);});}; 'ready'
+js TAKEDISK=function(){return 'taken from the disk: '+ON(function(p){var d=DISKOF(false),l=[];for(var i=0;i<LAB.length;i++){var t=d.extract(p.getInventory().getItem(9+i),64,1,W('com.refinedmods.refinedstorage.api.util.Action').PERFORM);if(!t.isEmpty())l.push(t);}return TELL(p,l);});}; 'ready'
+expect ^kept: compass x1, chestplate x1, horn x1, stick x1, bottle 3 x1, bottle 4 x1, paper of 16 x1, paper x5, marked a x1, marked b x1, stone x5$ :: KEEPS()
+js OUT=FILLCELL(); OUT
+expect ^cell left 0$ :: OUT
+js OUT=FILLDISK(); OUT
+expect ^disk left 0$ :: OUT
+expect ^cell: compass x1, chestplate x1, horn x1, stick x1, bottle 3 x1, bottle 4 x1, paper of 16 x1, paper x5, marked a x1, marked b x1, stone x5$ :: CELL()
+expect ^disk: compass x1, chestplate x1, horn x1, stick x1, bottle 3 x1, bottle 4 x1, paper of 16 x1, paper x5, marked a x1, marked b x1, stone x5$ :: DISK()
+js OUT=TAKECELL(); OUT
+expect ^taken from the cell: compass x1, chestplate x1, horn x1, stick x1, bottle 3 x1, bottle 4 x1, paper of 16 x1, paper x5, marked a x1, marked b x1, stone x5$ :: OUT
+wait 10
+inv
+wait 20
+shot tagstorages-kept
+close
+js OUT=FILLCELL(); OUT
+expect ^cell left 0$ :: OUT
+reload
+wait 60
+expect ^kept: compass x1, chestplate x1, horn x1, stick x1, bottle 3 x1, bottle 4 x1, paper of 16 x1, paper x5, marked a x1, marked b x1, stone x5$ :: KEEPS()
+expect ^cell: compass x1, chestplate x1, horn x1, stick x1, bottle 3 x1, bottle 4 x1, paper of 16 x1, paper x5, marked a x1, marked b x1, stone x5$ :: CELL()
+expect ^disk: compass x1, chestplate x1, horn x1, stick x1, bottle 3 x1, bottle 4 x1, paper of 16 x1, paper x5, marked a x1, marked b x1, stone x5$ :: DISK()
+js OUT=TAKECELL(); OUT
+expect ^taken from the cell: compass x1, chestplate x1, horn x1, stick x1, bottle 3 x1, bottle 4 x1, paper of 16 x1, paper x5, marked a x1, marked b x1, stone x5$ :: OUT
+js OUT=TAKEDISK(); OUT
+expect ^taken from the disk: compass x1, chestplate x1, horn x1, stick x1, bottle 3 x1, bottle 4 x1, paper of 16 x1, paper x5, marked a x1, marked b x1, stone x5$ :: OUT
+wait 10
+inv
+wait 20
+shot tagstorages-kept-after-reload
+close
+js OUT=FILLCELL()+', '+FILLDISK(); OUT
+expect ^cell left 0, disk left 0$ :: OUT
+logabsent NoSuchMethodError
