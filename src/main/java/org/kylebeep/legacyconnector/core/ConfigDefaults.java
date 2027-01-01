@@ -11,7 +11,8 @@ package org.kylebeep.legacyconnector.core;
  * would renumber ids that saved items and worlds hold.
  *
  * <p>Each Minecraft version the mods were written for has a record of its own ({@link #reader}): the 1.7.10 and the 1.12.2 jar of a mod may read the same file
- * with different defaults, and with one record a value the player chose was taken for untouched as soon as it was the other jar's default. The records of
+ * with different defaults, and with one record a value the player chose was taken for untouched as soon as it was the other jar's default. A value that
+ * differs from what the other version's jar has as its default does not follow either: it may be the player's. The records of
  * before (without a version in their name) do not say whose defaults they hold: they are left where they are and never read, so the first start with
  * records of their own changes no value and notes the defaults anew.
  */
@@ -60,6 +61,21 @@ public final class ConfigDefaults {
                     + ".properties";
             return new ConfigDefaults(java.nio.file.Path.of(System.getProperty("user.dir"), ".legacyconnector", "config-defaults", name));
         });
+    }
+
+    /**
+     * Whether the jar of another Minecraft version has read this value of the file with a default that differs from it: then the player (or that jar)
+     * may have chosen it, though it is the default of this version's jar.
+     */
+    private boolean otherDefault(java.io.File file, String category, String key, String current) {
+        String own = store.getFileName().toString(), name = own.substring(0, own.lastIndexOf('-') + 1), end = ".properties";
+        java.io.File[] records = store.getParent().toFile().listFiles((dir, n) -> n.startsWith(name) && n.endsWith(end) && !n.equals(own));
+        if (records == null) return false;
+        for (java.io.File r : records) {
+            String other = of(file, r.getName().substring(name.length(), r.getName().length() - end.length())).get(category, key);
+            if (other != null && !other.equals(current)) return true;
+        }
+        return false;
     }
 
     private synchronized String get(String category, String key) {
@@ -112,7 +128,7 @@ public final class ConfigDefaults {
         if (!d.seen.add(category.toLowerCase(java.util.Locale.ROOT) + "/" + key)) return null;
         String written = d.get(category, key);
         d.put(category, key, defaultValue);
-        if (written == null || !written.equals(current) || written.equals(defaultValue)) return null;
+        if (written == null || !written.equals(current) || written.equals(defaultValue) || d.otherDefault(file, category, key, current)) return null;
         org.slf4j.LoggerFactory.getLogger("LegacyConnector/Config").info("{}: {}.{} was never changed from its old default {}: now the mod's current default {}",
                 file.getName(), category, key, written, defaultValue);
         return defaultValue;

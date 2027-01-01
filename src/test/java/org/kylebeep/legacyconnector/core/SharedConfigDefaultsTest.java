@@ -71,6 +71,23 @@ class SharedConfigDefaultsTest {
         Files.writeString(file.toPath(), text.replace("=" + !value, "=" + value));
     }
 
+    /** The player's value is the default of the 1.12.2 jar; a later release of that jar has the opposite one. */
+    @Test
+    void aValueTheOtherVersionsJarDidNotWriteDoesNotFollow(@TempDir Path dir) throws Exception {
+        File file = dir.resolve("newrelease.cfg").toFile();
+        assertFalse(start1710(file, false));
+        choose(file, true);
+        assertTrue(start1710(file, false));
+        assertTrue(start1122(file, true));
+        assertTrue(start1122(file, false), "the player's choice");
+        assertTrue(start1710(file, false));
+
+        file = dir.resolve("onedefault.cfg").toFile(); // both jars wrote the same default: nobody chose it, so it still follows
+        assertFalse(start1710(file, false));
+        assertFalse(start1122(file, false));
+        assertTrue(start1122(file, true));
+    }
+
     @Test
     void aValueThatIsTheOtherJarsDefaultStays(@TempDir Path dir) throws Exception {
         File file = dir.resolve("first1710.cfg").toFile();
