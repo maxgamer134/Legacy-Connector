@@ -165,6 +165,37 @@ class ScreenButtons1122Test {
         assertEquals(List.of("Late"), create.modButtons());
     }
 
+    /** A modern screen may take what it draws for a Button (#817); ours is still none of the screen's own. */
+    @Test
+    void whatTheModAddsIsAButtonAndNotMirrored() {
+        mod.init = e -> e.getButtonList().add(new GuiButton(77, 0, 0, 50, 20, "Mod"));
+        Shown map = new Shown("Zoom");
+        map.initEvents();
+        Button added = (Button) map.children().get(1);
+        assertFalse(added.keyPressed(257, 0, 0), "1.12.2 pressed no button by key");
+        map.initEvents(); // the buttons are placed anew with ours still there
+        assertEquals(List.of("Zoom", "Mod"), map.list().stream().map(b -> b.displayString).toList());
+    }
+
+    /** A screen that empties its lists makes its widgets anew when it is drawn without any (JourneyMap's map). */
+    @Test
+    void aScreenThatEmptiedItsListsFillsThemFirst() {
+        mod.init = e -> e.getButtonList().add(new GuiButton(77, 0, 0, 50, 20, "Mod"));
+        Shown map = new Shown("Zoom");
+        AbstractWidget zoom = (AbstractWidget) map.children().get(0);
+        map.initEvents();
+        for (var w : List.copyOf(map.children())) map.remove((AbstractWidget) w);
+        map.frame();
+        assertEquals(List.of(), map.children(), "it would keep what it finds");
+        map.add(zoom);
+        map.frame();
+        assertEquals(List.of("Mod"), map.modButtons());
+        for (var w : List.copyOf(map.children())) map.remove((AbstractWidget) w);
+        map.frame();
+        map.frame();
+        assertEquals(List.of("Mod"), map.modButtons(), "one that stays empty shows the mod's alone");
+    }
+
     @Test
     void aGameButtonTheModReplacesStaysAway() {
         mod.init = e -> {
