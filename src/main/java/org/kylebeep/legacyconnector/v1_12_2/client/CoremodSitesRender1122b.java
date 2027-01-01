@@ -293,6 +293,37 @@ public final class CoremodSitesRender1122b {
         }
     }
 
+    /**
+     * {@link #BOAT_PASS} for a boat the game draws: 1.21's renderer does both of 1.12.2's passes in one go, and its matrix after the water patch is the one
+     * 1.12.2's second pass had there. The hook draws on a copy of it.
+     */
+    public static void boatDrawn(net.minecraft.world.entity.vehicle.Boat boat, float partialTick, com.mojang.blaze3d.vertex.PoseStack pose,
+            net.minecraft.client.renderer.MultiBufferSource buffers, int light) {
+        if (!BOAT_PASS.active()) return;
+        pose.pushPose();
+        org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.beginWorld(pose, buffers, light, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
+        try {
+            var legacy = org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122.wrap(boat);
+            var tiles = legacyconnector.v1_12_2.net.minecraft.client.renderer.tileentity.TileEntityRendererDispatcher.instance;
+            if (tiles.world == null) {
+                // no old renderer prepared the dispatcher yet: a hook that draws a tile on the boat reads the world and the viewer from it
+                var mc = legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft();
+                tiles.prepare(legacy.getEntityWorld(), legacyconnector.v1_12_2.net.minecraft.client.renderer.texture.TextureManager.mcc$instance(), null,
+                        mc == null ? null : mc.getRenderViewEntity(), null, partialTick);
+            }
+            legacyconnector.v1_12_2.net.minecraft.client.renderer.Tessellator.mcc$reset();
+            legacyconnector.v1_12_2.net.minecraft.client.renderer.OpenGlHelper.setLightmapTextureCoords(
+                    legacyconnector.v1_12_2.net.minecraft.client.renderer.OpenGlHelper.lightmapTexUnit, light & 0xFFFF, light >>> 16);
+            fire(BOAT_PASS, legacy, partialTick);
+        } catch (RuntimeException | LinkageError e) {
+            failed("boat", e);
+        } finally {
+            legacyconnector.v1_12_2.net.minecraft.client.renderer.Tessellator.mcc$reset();
+            org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.end();
+            pose.popPose();
+        }
+    }
+
     // GL state: the shim's GlStateManager and 1.21's GlStateManager/RenderSystem (both reach here once per call)
 
     public static float colorAlpha(float alpha) {
