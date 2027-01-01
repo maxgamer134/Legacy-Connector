@@ -1,0 +1,7 @@
+# A server that stops while an unload order of a chunk that is wanted again is still queued (server-scripts/scenarios/stale-unload-stop.js): without
+# ChunkMapStaleUnloadMixin it never gets past "Saving worlds" and the launch runs into its time limit.
+# script: stale-unload-stop 200 100
+# no-mods: yes
+# expect-log: STALE UNLOAD order set
+# expect-log: STALE UNLOAD claim given back
+# expect-log: All dimensions are saved

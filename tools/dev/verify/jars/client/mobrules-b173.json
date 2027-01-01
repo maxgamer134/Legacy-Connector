@@ -1,0 +1,5 @@
+{"suite": "mobrules-b173",
+ "jars": [
+  {"line": ["b1.7.3", "Aether 1.7.3 v1.02"], "file": "Aether 1.7.3 v1.02.zip", "project": "YhmgMVyu", "version": "4xnRiSYg", "size": 24033960, "sha1": "8d4702e8eedd3c5c422ff74e82d6b064cc61de78", "sha512": "8e8ff7f486cb5e0c75fa70799079392692632f78a82034e56ab5c444ae98592450e37cb7b7fda9f4d18afced8be0204c3844f295e835e5c5a224230079e95ac6", "url": "https://cdn.modrinth.com/data/YhmgMVyu/versions/4xnRiSYg/Aether%201.7.3%20v1.02.zip"}
+ ],
+ "missing": []}

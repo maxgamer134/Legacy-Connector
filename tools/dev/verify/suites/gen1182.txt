@@ -1,0 +1,9 @@
+# 1.18.2: brain behaviors a mod extends (stand-ins), a mod boat's overrides: MCA, The Wild Backport, Biomes O' Plenty, Vampirism
+# property: legacyconnector.loadBackports=wildbackport
+# Jars from Modrinth (tools/dev/verify/jars/gen1182.json), never committed.
+1.18.2 minecraft-comes-alive-7.4.11+1.18.2-universal.jar
+1.18.2 architectury-4.12.94-forge.jar
+1.18.2 wildbackport-1.2.3.jar
+1.18.2 BiomesOPlenty-1.18.2-16.0.0.134.jar
+1.18.2 TerraBlender-forge-1.18.2-1.2.0.126.jar
+1.18.2 Vampirism-1.18.2-1.8.8.jar

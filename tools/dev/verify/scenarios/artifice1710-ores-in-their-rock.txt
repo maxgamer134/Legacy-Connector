@@ -1,0 +1,15 @@
+# Artifice's uranium ore (1.7.10): one block, a subtype per rock (basalt, marble, eight limestones). None of them sits in stone, so none has a deepslate form.
+# judge: each ore in the row shows the rock of its own: dark basalt, white marble, limestones in several colours; none in deepslate.
+#   SEARCH_EXTRA=<folder with the jars> tools/dev/verify-client.sh artifice1710-ores-in-their-rock
+mods: 1.7.10 Artifice
+mods: 1.7.10 CoFHCore
+cmd /gamemode creative @s
+cmd /time set noon
+cmd /fill -9 149 -6 9 149 12 minecraft:stone
+cmd /fill -9 150 -6 9 156 12 minecraft:air
+cmd /tp @s 0.5 150 0.5 0 5
+wait 40
+expect ^ORES [1-9][0-9]* deepslate=0 :: (function(){try{var J=Java.type,L='legacyconnector.v1_7_10.net.minecraft.',M=J(L+'client.Minecraft'),T=function(n){return J('java.lang.Class').forName(n,true,M.class.getClassLoader()).static;},BP=J('net.minecraft.core.BlockPos'),l=server.overworld(),IS=J(L+'item.ItemStack'),R=J('net.minecraft.core.registries.BuiltInRegistries').ITEM;var k=R.iterator(),a=0,d=[];while(k.hasNext()){var id=String(R.getKey(k.next()));if(id.indexOf('artifice:')!=0||!/uranium_ore/.test(id))continue;a++;if(/_deepslate/.test(id))d.push(id);}return 'ORES '+a+' deepslate='+d.length+' '+d.join(', ');}catch(e){return 'error: '+e;}})()
+expect ^ROW ([5-9]|1[0-9]) :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var J=Java.type,L='legacyconnector.v1_7_10.net.minecraft.',M=J(L+'client.Minecraft'),T=function(n){return J('java.lang.Class').forName(n,true,M.class.getClassLoader()).static;},BP=J('net.minecraft.core.BlockPos'),l=server.overworld(),IS=J(L+'item.ItemStack'),R=J('net.minecraft.core.registries.BuiltInRegistries').ITEM;var k=R.iterator(),w=J(L+'world.World').mcc$wrap(l),n=0,out=[];while(k.hasNext()){var i=k.next(),id=String(R.getKey(i));if(id.indexOf('artifice:uranium_ore')!=0)continue;var s=IS.mcc$wrap(new (J('net.minecraft.world.item.ItemStack'))(i)),b=J(L+'block.Block').getBlockFromItem(s.getItem()),m=s.getItem().getMetadata(s.getItemDamage());w.setBlock(-4+n%9,150+(n/9|0),5,b,m,3);w.setBlock(-4+n%9,-20,5,b,m,3);out.push(String(l.getBlockState(new BP(-4+n%9,-20,5)).getBlock().getDescriptionId()));n++;}return 'ROW '+n+' '+out.join(', ');}catch(e){return 'error: '+e;}}})).get()
+wait 60
+shot artifice1710-ores-in-their-rock

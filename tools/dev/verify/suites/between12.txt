@@ -1,0 +1,9 @@
+# Builds made for 1.2.3 and 1.2.4 only, each in the folder of its release (docs/wiki/Legacy-1.2.5.md)
+1.2.3 buildcraft-server-A-core-2.2.13.zip
+1.2.3 buildcraft-server-B-factory-2.2.13.zip
+1.2.3 buildcraft-server-B-transport-2.2.13.zip
+1.2.3 immibis-core_48.2.1_for_1.2.3-server.jar
+1.2.3 tubestuff_48.2.1_for_1.2.3-server.jar
+1.2.3 EE2ServerV1.4.1.5.zip
+1.2.3 RedPowerCore-Server-2.0pr4e.zip
+1.2.4 ComputerCraftServer1.32.zip

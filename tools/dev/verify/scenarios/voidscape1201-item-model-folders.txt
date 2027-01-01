@@ -17,5 +17,6 @@ cmd /give @s voidscape:ichor_boots
 wait 20
 inv
 wait 20
+expect ^CreativeModeInventoryScreen$ :: mc.screen == null ? 'none' : mc.screen.getClass().getSimpleName()
 shot voidscape1201-items
 logabsent member missing in 1.21.1, no-op .*ModelBakery.loadTopLevel

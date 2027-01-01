@@ -1,0 +1,59 @@
+# Carry On 1.12.2: a full chest and a pig lifted with the key held and an empty hand, carried in front of the player (drawn in RenderHandEvent / RenderPlayerEvent), set down again
+# with the chest's content.
+# judge: carryon-chest shows a chest held in front in first person, carryon-third the same in the player's arms seen from the front; carryon-pig a pig held in front.
+failures: all
+mods: 1.12.2 carryon-1.12.2-1.12.7.23
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+expect ^function$ :: typeof R.client
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -12 148 -12 12 148 12 minecraft:stone
+cmd /fill -12 149 -12 12 162 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /clear @s
+wait 20
+js function KEY(p){return R.type('tschipp.carryon.client.keybinds.CarryOnKeybinds').isKeyPressed(Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122').wrap(p));} 'key'
+cmd /setblock 0 149 2 minecraft:chest[facing=north]{Items:[{Slot:4b,id:"minecraft:diamond",count:7}]}
+cmd /gamemode survival @s
+slot 0
+look 0 38
+wait 10
+expect ^held :: R.hold('key.carry.desc', true)
+wait 8
+expect ^KEY true true$ :: 'KEY '+R.client(function(){return KEY(mc.player);})+' '+R.onServer(function(p){return KEY(p);})
+button 1 3
+wait 10
+expect ^held :: R.hold('key.carry.desc', false)
+wait 10
+expect ^minecraft:air|^Block.minecraft:air :: R.block(0, 149, 2)
+expect ^carryon: :: R.id(mc.player.getMainHandItem())
+shot carryon-chest
+js R.camera('THIRD_PERSON_FRONT')
+wait 10
+shot carryon-third
+js R.camera('FIRST_PERSON')
+cmd /tp @s 4.5 149 0.5 0 40
+wait 10
+button 1 3
+wait 10
+expect chest.* own$ :: R.block(4, 149, 2)
+expect ^minecraft:air$ :: R.id(mc.player.getMainHandItem())
+expect ^HOLDS 7$ :: R.onServer(function(p){var n=0,b=p.serverLevel().getBlockEntity(new R.BP(4,149,2));for(var i=0;b&&i<b.getContainerSize();i++)n+=b.getItem(i).getCount();return 'HOLDS '+n;})
+cmd /tp @s -4.5 149 0.5 0 30
+cmd /summon minecraft:pig -4.5 149 2.2 {NoAI:1b,Tags:["lift"]}
+wait 20
+expect pig :: String(mc.hitResult.getEntity ? mc.hitResult.getEntity().getType() : mc.hitResult)
+expect ^held :: R.hold('key.carry.desc', true)
+wait 8
+button 1 3
+wait 10
+expect ^held :: R.hold('key.carry.desc', false)
+wait 10
+expect ^PIGS 0$ :: R.onServer(function(p){var n=0,it=p.serverLevel().getAllEntities().iterator();while(it.hasNext())if(it.next().getTags().contains('lift'))n++;return 'PIGS '+n;})
+shot carryon-pig
+button 1 3
+wait 10
+expect ^PIGS 1$ :: R.onServer(function(p){var n=0,it=p.serverLevel().getAllEntities().iterator();while(it.hasNext())if(/minecraft.pig/.test(String(it.next().getType())))n++;return 'PIGS '+n;})
+logabsent (?i)(exception|error).{0,80}carryon

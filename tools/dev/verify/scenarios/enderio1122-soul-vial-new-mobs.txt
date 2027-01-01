@@ -1,0 +1,28 @@
+# Ender IO's Soul Vial catches mobs 1.12.2 never had: the vial names them and gives the same mob back.
+mods: 1.12.2 EnderCore-1.12.2
+mods: 1.12.2 EnderIO-1.12.2
+failures: all
+cmd /gamerule fallDamage false
+cmd /gamemode survival @s
+cmd /difficulty normal
+cmd /gamerule doMobSpawning false
+cmd /time set noon
+cmd /fill -6 148 -6 8 148 6 minecraft:smooth_stone
+cmd /tp @s 0.5 149 0.5 0 20
+cmd /effect give @s minecraft:resistance 600 4 true
+wait 40
+js mc.execute(function(){Java.type('java.lang.System').setProperty('lcvial.click','no');}); server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0),J=Java.type;p.getInventory().clearContent();p.getInventory().selected=0;p.getInventory().setItem(0,new (J('net.minecraft.world.item.ItemStack'))(J('net.minecraft.core.registries.BuiltInRegistries').ITEM.get(J('net.minecraft.resources.ResourceLocation').parse('enderio:item_soul_vial')),2));}); 'vials'
+cmd /summon minecraft:zoglin 0.5 149 2.7 {NoAI:1b,Silent:1b,PersistenceRequired:1b}
+wait 30
+js mc.execute(function(){var J=Java.type;mc.level.entitiesForRendering().forEach(function(e){if(e.getType()==J('net.minecraft.world.entity.EntityType').ZOGLIN)mc.gameMode.interact(mc.player,e,J('net.minecraft.world.InteractionHand').MAIN_HAND);});}); 'click'
+wait 20
+expect within 20 ^VIAL .*Zoglin :: (function(){var J=Java.type,o='',i=mc.player.getInventory();for(var k=0;k<i.getContainerSize();k++){var s=i.getItem(k);if(!s.isEmpty())s.getTooltipLines(J('net.minecraft.world.item.Item$TooltipContext').of(mc.level),mc.player,J('net.minecraft.world.item.TooltipFlag').NORMAL).forEach(function(l){o+=l.getString()+' | ';});}return 'VIAL '+o;})()
+expect ^LEFT 0$ :: (function(){var n=0;server.overworld().getAllEntities().forEach(function(e){if(e.getType()==Java.type('net.minecraft.world.entity.EntityType').ZOGLIN)n++;});return 'LEFT '+n;})()
+expect ^NULLNAME false$ :: (function(){var J=Java.type,o='',i=mc.player.getInventory();for(var k=0;k<i.getContainerSize();k++){var s=i.getItem(k);if(!s.isEmpty())s.getTooltipLines(J('net.minecraft.world.item.Item$TooltipContext').of(mc.level),mc.player,J('net.minecraft.world.item.TooltipFlag').NORMAL).forEach(function(l){o+=l.getString()+' | ';});}return 'NULLNAME '+(o.indexOf('entity.')>=0);})()
+js server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0),i=p.getInventory(),J=Java.type,B=J('net.minecraft.core.registries.BuiltInRegistries').ITEM;for(var k=0;k<i.getContainerSize();k++){var s=i.getItem(k);if(!s.isEmpty()&&s.getCount()==1&&k!=0&&/filled|soul_vial/.test(B.getKey(s.getItem()).toString())){var t=s.copy();i.setItem(k,J('net.minecraft.world.item.ItemStack').EMPTY);i.setItem(0,t);break;}}}); 'in hand'
+wait 20
+shot soul-vial-hand
+js mc.execute(function(){var J=Java.type,P=J('net.minecraft.core.BlockPos');mc.gameMode.useItemOn(mc.player,J('net.minecraft.world.InteractionHand').MAIN_HAND,new (J('net.minecraft.world.phys.BlockHitResult'))(new (J('net.minecraft.world.phys.Vec3'))(0.5,149,2.5),J('net.minecraft.core.Direction').UP,new P(0,148,2),false));}); 'release'
+wait 20
+expect within 20 ^BACK 1$ :: (function(){var n=0;server.overworld().getAllEntities().forEach(function(e){if(e.getType()==Java.type('net.minecraft.world.entity.EntityType').ZOGLIN)n++;});return 'BACK '+n;})()
+shot soul-vial-released

@@ -1,0 +1,41 @@
+# ChromatiCraft V33a (1.7.10) with Distant Horizons making far land for its picture: the mod keeps a list of the pylons it built (its finder shows them). Land that
+# only the far picture has is not in the world, so nothing built there may be in the list. Counts only when Distant Horizons' threads really made land.
+mods: 1.7.10 ChromatiCraft
+mods: 1.7.10 DragonAPI
+mods: . DistantHorizons
+mods: . c2me
+world: minecraft:normal
+cmd /gamemode creative @s
+cmd /gamerule doDaylightCycle false
+cmd /tp @s 0.5 150 0.5 0 35
+wait 400
+expect ^READY :: (function(){J=Java.type;Sys=J('java.lang.System');Th=J('java.lang.Thread');WATCH=function(ms){var r={threads:{},samples:0,biome:0,turn:0,mod:0,gap:0,ticks:0,over:false};var t=new Th(new (J('java.lang.Runnable'))({run:function(){try{var end=Sys.nanoTime()+ms*1e6,last=server.getTickCount(),at=Sys.nanoTime(),first=last,next=0;while(Sys.nanoTime()<end){var n=server.getTickCount(),now=Sys.nanoTime();if(n!=last){last=n;at=now;}r.gap=Math.max(r.gap,(now-at)/1e6);if(now>next){next=now+2e8;var all=Th.getAllStackTraces().entrySet().toArray();for(var i=0;i<all.length;i++){var name=String(all[i].getKey().getName());if(name.indexOf('DH-World Gen')<0)continue;r.threads[name]=1;var s=all[i].getValue(),k='';for(var j=0;j<s.length&&j<60;j++)k+=s[j].getClassName()+'.'+s[j].getMethodName()+' ';if(k.indexOf('net.minecraft')<0)continue;r.samples++;if(k.indexOf('currentBiomeIds')>=0)r.biome++;if(k.indexOf('GenerationTurns')>=0)r.turn++;if(k.indexOf('legacyconnector')>=0)r.mod++;}}Th.sleep(10);}r.ticks=last-first;}catch(e){r.error=String(e);}r.over=true;}}),'lc-watch');t.setDaemon(true);t.start();return r;};TELL=function(r){return 'over '+r.over+' '+(r.error||'')+' threads '+Object.keys(r.threads).length+' working '+r.samples+' in legacy code '+r.mod+' building biome arrays '+r.biome+' waiting for a turn '+r.turn+'; ticks '+r.ticks+' longest without a tick '+r.gap.toFixed(0)+' ms; '+J('org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites').stats();};return 'READY';})()
+expect ^start :: (function(){A=WATCH(45000);return 'start';})()
+wait 900
+expect within 50 ^STAY over true :: 'STAY '+TELL(A)
+expect ^start :: (function(){B=WATCH(45000);return 'start';})()
+wait 900
+expect within 50 ^STAY over true :: 'STAY '+TELL(B)
+expect ^start :: (function(){C=WATCH(45000);return 'start';})()
+wait 900
+expect within 50 ^STAY over true :: 'STAY '+TELL(C)
+cmd /tp @s 3000.5 150 3000.5 0 35
+wait 200
+expect ^start :: (function(){D=WATCH(45000);return 'start';})()
+wait 900
+expect within 50 ^STAY over true :: 'STAY '+TELL(D)
+expect ^start :: (function(){E=WATCH(45000);return 'start';})()
+wait 900
+expect within 50 ^STAY over true :: 'STAY '+TELL(E)
+expect ^start :: (function(){F=WATCH(45000);return 'start';})()
+wait 900
+expect within 50 ^STAY over true :: 'STAY '+TELL(F)
+shot dh-pylons
+expect ^WORKED ([5-9]\d|\d{3,}) :: 'WORKED '+(A.samples+B.samples+C.samples+D.samples+E.samples+F.samples)
+expect ^LISTED [1-9]\d* twice 0 not in the world 0\b :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var L=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader(),PG=Java.type('java.lang.Class').forName('Reika.ChromatiCraft.World.IWG.PylonGenerator',true,L),l=server.overworld(),f=PG.getDeclaredField('colorCache');f.setAccessible(true);var all={},n=0,twice=0,off=0,never=0;TODO=[];f.get(PG.static.instance).values().forEach(function(c){c.forEach(function(e){var p=e.location;if(p.dimensionID!=0)return;n++;var k=p.xCoord+' '+p.yCoord+' '+p.zCoord;if(all[k])twice++;all[k]=1;if(l.getChunkSource().getChunkNow(p.xCoord>>4,p.zCoord>>4)==null){off++;TODO.push([p.xCoord>>4,p.zCoord>>4]);if(!l.getChunkSource().chunkMap.read(new (Java.type('net.minecraft.world.level.ChunkPos'))(p.xCoord>>4,p.zCoord>>4)).join().isPresent())never++;}});});return 'LISTED '+n+' twice '+twice+' not in the world '+never+' unloaded '+off;}catch(e){return 'FAILED '+e;}}})).get();})()
+expect ^LOADED :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var t=TODO.splice(0,6);t.forEach(function(c){server.overworld().getChunk(c[0]|0,c[1]|0);});return 'LOADED '+t.length+' left '+TODO.length;}})).get();})()
+expect ^LOADED :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var t=TODO.splice(0,6);t.forEach(function(c){server.overworld().getChunk(c[0]|0,c[1]|0);});return 'LOADED '+t.length+' left '+TODO.length;}})).get();})()
+expect ^LOADED :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var t=TODO.splice(0,6);t.forEach(function(c){server.overworld().getChunk(c[0]|0,c[1]|0);});return 'LOADED '+t.length+' left '+TODO.length;}})).get();})()
+expect ^LOADED :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var t=TODO.splice(0,6);t.forEach(function(c){server.overworld().getChunk(c[0]|0,c[1]|0);});return 'LOADED '+t.length+' left '+TODO.length;}})).get();})()
+wait 100
+expect ^PYLONS [1-9]\d* twice 0 ghosts 0 :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var L=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader(),PG=Java.type('java.lang.Class').forName('Reika.ChromatiCraft.World.IWG.PylonGenerator',true,L),l=server.overworld(),f=PG.getDeclaredField('colorCache');f.setAccessible(true);var w=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(l),all={},n=0,twice=0,bad=[];f.get(PG.static.instance).values().forEach(function(c){c.forEach(function(e){var p=e.location;if(p.dimensionID!=0)return;n++;var k=p.xCoord+' '+p.yCoord+' '+p.zCoord;if(all[k])twice++;all[k]=1;l.getChunk(p.xCoord>>4,p.zCoord>>4);var t=w.getTileEntity(p.xCoord,p.yCoord,p.zCoord);if(t==null||String(t.getClass().getName()).indexOf('CrystalPylon')<0)bad.push(k);});});return 'PYLONS '+n+' twice '+twice+' ghosts '+bad.length+' '+bad.join(' / ');}catch(e){return 'FAILED '+e;}}})).get();})()

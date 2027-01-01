@@ -1,0 +1,6 @@
+{"suite": "chromaticraft1710-start",
+ "jars": [
+  {"line": ["1.7.10", "DragonAPI-1.7.10-V34a.jar"], "file": "DragonAPI-1.7.10-V34a.jar", "project": "curseforge", "version": "10396931", "size": 4439872, "sha1": "cb36036e2f1db9d5fac418451ee7e52c0928b094", "sha512": "26a04cb9fab4d59c65c63790157a8154db5a123ca5286877cefdd445272ed814e746f163417f272a5fa07781797676ee7aaa2301de380511d791d37033944bc1", "url": "https://mediafilez.forgecdn.net/files/10396/931/DragonAPI-1.7.10-V34a.jar"},
+  {"line": ["1.7.10", "ChromatiCraft-1.7.10-V34a.jar"], "file": "ChromatiCraft-1.7.10-V34a.jar", "project": "curseforge", "version": "10397167", "size": 205573178, "sha1": "ff0a6b1dc96dc30ab45c4fadd2400ea6fc0bd766", "sha512": "95ad18cf4cdb4e55cf8f64e455b9a59aa197b0592c903747583b8315a5eb9e77f88318eb0039f18bfb252a39774adff0ea8528a72432bf633ce757711aa458b0", "url": "https://mediafilez.forgecdn.net/files/10397/167/ChromatiCraft-1.7.10-V34a.jar"}
+ ],
+ "missing": []}

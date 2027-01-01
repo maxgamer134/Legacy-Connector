@@ -1,0 +1,11 @@
+# Builds made for Minecraft 1.12 / 1.12.1 only (no 1.12.2 in their file): the line 1.12.x, and the folder mods/1.12/. Jars from Modrinth (jars/mc112.json).
+1.12.2 BiomesOPlenty-1.12-7.0.0.2291-universal.jar
+1.12.2 ToughAsNails-1.12-3.0.0.72-universal.jar
+1.12.2 Cucumber-1.12-1.1.0.jar
+1.12.2 MysticalAgriculture-1.12-1.6.13.jar
+1.12.2 MysticalAgradditions-1.12-1.2.8.jar
+1.12.2 IronJetpacks-1.12-1.0.5.jar
+1.12.2 ExtendedCrafting-1.12-1.3.7.jar
+1.12.2 Bookshelf-1.12.1-2.1.441.jar
+1.12.2 DarkUtils-1.12.1-1.7.171.jar
+1.12 AdditionalBanners-1.12-1.5.39.jar

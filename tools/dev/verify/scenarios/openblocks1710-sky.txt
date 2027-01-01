@@ -16,3 +16,5 @@ expect ^blocks sky sky sky$ :: (function(){var P=Java.type("net.minecraft.core.B
 shot sky-blocks
 expect ^stencil true pool forge$ :: (function(){var r="";mc.executeBlocking(function(){try{var p=Java.type("openmods.stencil.StencilPoolManager").pool();r="stencil "+mc.getMainRenderTarget().isStencilEnabled()+" pool "+p.getType();}catch(e){r="error "+e;}});return r;})()
 logabsent Could not give the main render target a stencil buffer
+# the powered one's side face shows the sky as its front does: the original draws nothing of the block itself there (its dark side flickered through)
+expect ^SIDE dark 0 of [1-9] :: (function(){var r="";mc.executeBlocking(function(){try{var m=Java.type("net.minecraft.client.Screenshot").takeScreenshot(mc.getMainRenderTarget()),s=m.getWidth()/640,d=0,n=0;for(var y=130;y<165;y++)for(var x=246;x<256;x++){var c=m.getPixelRGBA(Math.floor(x*s),Math.floor(y*s));n++;if(((c>>16)&255)<200)d++;}m.close();r="SIDE dark "+d+" of "+n;}catch(e){r="error "+e;}});return r;})()

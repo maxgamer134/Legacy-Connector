@@ -1,0 +1,43 @@
+# What a 1.12.2 mod draws in RenderWorldLastEvent stands at its place in the world: Nature's Aura's range visualizer draws a see-through box (GL11 quads,
+# colour 21,112,45 at half alpha, no texture, blending on, no culling) 2.05 blocks around the block it was used on. The box is at blocks -2.05..3.05,
+# 148.95..154.05, 5.95..11.05; from the first place its front has to span 0.31..0.69 of the picture's width and 0.05..0.71 of its height. A white pillar in front of
+# it hides it. The view is kept at 70 degrees (a flying player's is 77, which makes everything 12% smaller). Read from NaturesAura-18.1's bytecode (ClientEvents, Helper.renderWeirdBox, BlockMossGenerator).
+#   NOPERF=1 SEARCH_EXTRA=<folder with the 1.12.2 mod> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh naturesaura1122-world-last
+# judge: aura-box-ahead a dark green see-through box around the generator, the floor cuts it off and the white pillar stands in front of it untinted;
+#        aura-box-turned and aura-box-side the same box on the same blocks after turning and after walking to its side; aura-box-off no box.
+failures: all
+mods: 1.12.2 NaturesAura-18.1
+mods: . Patchouli-1.21.1
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /fill -14 148 -10 14 160 14 minecraft:black_concrete hollow
+cmd /setblock 0 156 2 minecraft:light[level=15]
+cmd /setblock 0 151 8 naturesaura:moss_generator
+cmd /fill 1 149 4 1 154 4 minecraft:white_concrete
+cmd /item replace entity @s weapon.mainhand with naturesaura:range_visualizer
+cmd /tp @s 0.5 149 5.5 0 -19
+js mc.options.hideGui = true; mc.options.fovEffectScale().set(java.lang.Double.valueOf(0)); 'hidden, 70 degrees'
+wait 60
+expect ^GREEN 0$ :: (function(){var out='not run';mc.executeBlocking(function(){var im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=im.getWidth(),h=im.getHeight(),n=0,x0=w,x1=0,y0=h,y1=0;for(var y=0;y<h;y++)for(var x=0;x<w;x++){var c=im.getPixelRGBA(x,y),r=c&255,g=(c>>8)&255,b=(c>>16)&255;if(g-r>25&&g-b>15){n++;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}}im.close();out='GREEN '+n;});return out;})()
+use
+wait 10
+expect ^VISUALIZED 1$ :: 'VISUALIZED ' + Java.type('java.lang.Class').forName('de.ellpeck.naturesaura.items.ItemRangeVisualizer',true,Java.type('java.lang.Thread').currentThread().getContextClassLoader()).getField('VISUALIZED_BLOCKS').get(null).size()
+cmd /tp @s 0.5 149 0.5 0 0
+wait 40
+shot aura-box-ahead
+expect ^BOX x 0\.3[0-2] 0\.(6[89]|70) y 0\.0[4-6] 0\.7[0-2]$ :: (function(){var out='not run';mc.executeBlocking(function(){var im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=im.getWidth(),h=im.getHeight(),n=0,x0=w,x1=0,y0=h,y1=0;for(var y=0;y<h;y++)for(var x=0;x<w;x++){var c=im.getPixelRGBA(x,y),r=c&255,g=(c>>8)&255,b=(c>>16)&255;if(g-r>25&&g-b>15){n++;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}}im.close();out='BOX x '+(x0/w).toFixed(2)+' '+(x1/w).toFixed(2)+' y '+(y0/h).toFixed(2)+' '+(y1/h).toFixed(2);});return out;})()
+expect ^PILLAR untinted$ :: (function(){var out='not run';mc.executeBlocking(function(){var im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=im.getWidth(),h=im.getHeight(),n=0,x0=w,x1=0,y0=h,y1=0;for(var y=0;y<h;y++)for(var x=0;x<w;x++){var c=im.getPixelRGBA(x,y),r=c&255,g=(c>>8)&255,b=(c>>16)&255;if(g-r>25&&g-b>15){n++;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}}var c=im.getPixelRGBA(Math.floor(w*0.39),Math.floor(h*0.4)),pr=c&255,pg=(c>>8)&255;im.close();out='PILLAR '+(pr>60&&pg-pr<10?'untinted':pr+','+pg);});return out;})()
+cmd /tp @s 0.5 149 0.5 25 0
+wait 20
+shot aura-box-turned
+cmd /tp @s -7.5 149 8.5 -90 0
+wait 20
+shot aura-box-side
+cmd /tp @s 0.5 149 5.5 0 -19
+wait 20
+use
+wait 10
+cmd /tp @s 0.5 149 0.5 0 0
+wait 20
+shot aura-box-off
+expect ^GREEN 0$ :: (function(){var out='not run';mc.executeBlocking(function(){var im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=im.getWidth(),h=im.getHeight(),n=0,x0=w,x1=0,y0=h,y1=0;for(var y=0;y<h;y++)for(var x=0;x<w;x++){var c=im.getPixelRGBA(x,y),r=c&255,g=(c>>8)&255,b=(c>>16)&255;if(g-r>25&&g-b>15){n++;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}}im.close();out='GREEN '+n;});return out;})()

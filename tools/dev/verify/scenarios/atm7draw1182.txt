@@ -44,10 +44,15 @@ shot stand-back
 cmd /tp @s 0.5 200 0.5 0 15
 wait 10
 # --- DarkModeEverywhere: a container screen's background (vanilla light grey 198,198,198; darkened with the mod)
+cmd /gamemode survival @s
+wait 10
 inv
 wait 20
+mouse 2 2
+expect ^InventoryScreen$ :: mc.screen == null ? 'none' : mc.screen.getClass().getSimpleName()
 shot darkmode-inventory
 close
+cmd /gamemode creative @s
 wait 5
 # --- Blue Skies: a shoveler next to its job site keeps no walk target (the mod cancels 1.18.2's start); a farmer, and a far shoveler, get one
 expect ^walk .*shoveler-near=none .*farmer-near=set .*shoveler-far=set :: (function(){ var out=['walk']; var R=Java.type('java.lang.Runnable'); server.executeBlocking(new R(function(){ try { var level=server.overworld(); var V=Java.type('net.minecraft.world.entity.npc.Villager'); var ET=Java.type('net.minecraft.world.entity.EntityType'); var M=Java.type('net.minecraft.world.entity.ai.memory.MemoryModuleType'); var GP=Java.type('net.minecraft.core.GlobalPos'); var BP=Java.type('net.minecraft.core.BlockPos'); var VP=Java.type('net.minecraft.world.entity.npc.VillagerProfession'); var SV=Java.type('com.legacy.blue_skies.registries.SkiesVillagers'); var H=Java.type('com.legacy.blue_skies.asm_hooks.SetWalkTargetFromBlockMemoryHooks'); var W=Java.type('net.minecraft.world.entity.ai.behavior.SetWalkTargetFromBlockMemory'); var mems=['JOB_SITE','HOME','MEETING_POINT','POTENTIAL_JOB_SITE']; function make(prof) { var v=new V(ET.VILLAGER, level); v.setPos(0.5, 200.0, 8.5); v.setVillagerData(v.getVillagerData().setProfession(prof)); level.addFreshEntity(v); return v; } var probe=make(SV.SHOVELER); var mem=null; for (var i=0;i<mems.length;i++) { var mm=M[mems[i]]; probe.getBrain().setMemory(mm, GP.of(level.dimension(), new BP(4, 200, 8))); var r=H.canContinueToWander(probe, mm); out.push(mems[i] + '=' + r); if (r && mem == null) mem=mems[i]; probe.getBrain().eraseMemory(mm); } probe.discard(); if (mem == null) { out.push('no memory the hook cancels'); return; } out.push('memory=' + mem); function run(name, prof, dz) { var v=make(prof); v.getBrain().eraseMemory(M.WALK_TARGET); v.getBrain().setMemory(M[mem], GP.of(level.dimension(), new BP(0, 200, 8 + dz))); var b=W.create(M[mem], 0.5, 1, 150, 1200); b.tryStart(level, v, level.getGameTime()); out.push(name + '=' + (v.getBrain().hasMemoryValue(M.WALK_TARGET) ? 'set' : 'none')); v.discard(); } run('shoveler-near', SV.SHOVELER, 6); run('farmer-near', VP.FARMER, 6); run('shoveler-far', SV.SHOVELER, 60); } catch (e) { out.push('failed: ' + e); } })); var s=out.join(' '); log.info('PROBE ' + s); return s; })()

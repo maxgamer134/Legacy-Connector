@@ -1,0 +1,38 @@
+# Saint's Dragons on the native GeckoLib: a raevyx and a stegonaut are drawn, a leashed cow is pulled to the player from eight blocks away, a raevyx is not (the mod hooks PathfinderMob.tickLeash).
+failures: all
+mods: 1.20.1 saintsdragons-0.9.88+forge-1.20.1
+mods: . geckolib-neoforge-1.21.1-4.9.6.jar
+world: minecraft:flat
+expect ^LOADED true true$ :: 'LOADED'+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('saintsdragons')+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('geckolib')
+cmd /gamemode creative @s
+cmd /fill -12 148 -12 12 148 12 minecraft:smooth_stone
+cmd /fill -12 149 -12 12 158 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 15
+cmd /clear @s
+wait 20
+cmd /difficulty easy
+cmd /summon saintsdragons:raevyx -3 149 11 {NoAI:1b}
+wait 30
+expect ^SEEN saintsdragons:raevyx [1-9] :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,i=mc.level.entitiesForRendering().iterator(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');while(i.hasNext())if(''+BR.ENTITY_TYPE.getKey(i.next().getType())=='saintsdragons:raevyx')n++;return 'SEEN saintsdragons:raevyx '+n;}catch(e){return 'ERR '+e;}}})).get()
+cmd /summon saintsdragons:stegonaut 4 149 9 {NoAI:1b}
+wait 30
+expect ^SEEN saintsdragons:stegonaut [1-9] :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,i=mc.level.entitiesForRendering().iterator(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');while(i.hasNext())if(''+BR.ENTITY_TYPE.getKey(i.next().getType())=='saintsdragons:stegonaut')n++;return 'SEEN saintsdragons:stegonaut '+n;}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+shot dragons
+cmd /kill @e[type=!player]
+wait 30
+cmd /kill @e[type=!player]
+wait 10
+cmd /summon minecraft:cow 0.5 149 8 {NoAI:1b}
+wait 30
+expect ^SEEN minecraft:cow [1-9] :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,i=mc.level.entitiesForRendering().iterator(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');while(i.hasNext())if(''+BR.ENTITY_TYPE.getKey(i.next().getType())=='minecraft:cow')n++;return 'SEEN minecraft:cow '+n;}catch(e){return 'ERR '+e;}}})).get()
+expect ^LEASH cow leashed=true pulled=true$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var i=p.serverLevel().getAllEntities().iterator();while(i.hasNext()){var e=i.next();if(''+BR.ENTITY_TYPE.getKey(e.getType())=='minecraft:cow'){e.setPos(p.getX(),p.getY(),p.getZ()+8);e.setLeashedTo(p,true);e.setDeltaMovement(0,0,0);e.baseTick();var d=e.getDeltaMovement();return 'LEASH cow leashed='+e.isLeashed()+' pulled='+(Math.abs(d.x)+Math.abs(d.z)>0.001);}}return 'GONE';}catch(e){return 'ERR '+e;}}})).get()
+cmd /kill @e[type=minecraft:cow]
+cmd /summon saintsdragons:raevyx 0.5 149 8 {NoAI:1b}
+wait 30
+expect ^SEEN saintsdragons:raevyx [1-9] :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,i=mc.level.entitiesForRendering().iterator(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');while(i.hasNext())if(''+BR.ENTITY_TYPE.getKey(i.next().getType())=='saintsdragons:raevyx')n++;return 'SEEN saintsdragons:raevyx '+n;}catch(e){return 'ERR '+e;}}})).get()
+expect ^LEASH raevyx leashed=true pulled=false$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var i=p.serverLevel().getAllEntities().iterator();while(i.hasNext()){var e=i.next();if(''+BR.ENTITY_TYPE.getKey(e.getType())=='saintsdragons:raevyx'){e.setPos(p.getX(),p.getY(),p.getZ()+8);e.setLeashedTo(p,true);e.setDeltaMovement(0,0,0);e.baseTick();var d=e.getDeltaMovement();return 'LEASH raevyx leashed='+e.isLeashed()+' pulled='+(Math.abs(d.x)+Math.abs(d.z)>0.001);}}return 'GONE';}catch(e){return 'ERR '+e;}}})).get()
+expect ^ALIVE saintsdragons:raevyx :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var i=p.serverLevel().getAllEntities().iterator();while(i.hasNext()){var e=i.next();if(''+BR.ENTITY_TYPE.getKey(e.getType())=='saintsdragons:raevyx')return 'ALIVE saintsdragons:raevyx '+e.getHealth()+' '+e.tickCount;}return 'GONE';}catch(e){return 'ERR '+e;}}})).get()
+logabsent An exception was thrown in the code of legacy 1.20.1 mod
+logabsent NoSuchFieldError
+logabsent NoSuchMethodError

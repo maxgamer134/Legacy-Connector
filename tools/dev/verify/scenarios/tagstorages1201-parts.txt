@@ -1,0 +1,25 @@
+# 1.20.1 storages that keep an item's tag and build the item from it: Applied Energistics 2's key and Refined Storage's saved disk entry. A lodestone, a trim, a horn's tune
+# and a name had their keys in that tag. The level of an ominous bottle and everything mods of today keep in a component of their own had none.
+failures: all
+mods: 1.20.1 appliedenergistics2-forge-15.4.9
+mods: 1.20.1 guideme-20.1.13
+mods: 1.20.1 refinedstorage-1.12.4
+world: minecraft:flat
+cmd /gamemode creative @s
+cmd /clear @s
+cmd /item replace entity @s hotbar.0 with minecraft:compass[minecraft:lodestone_tracker={target:{dimension:"minecraft:overworld",pos:[I;111,64,5]},tracked:false}]
+cmd /item replace entity @s hotbar.1 with minecraft:iron_chestplate[minecraft:trim={material:"minecraft:redstone",pattern:"minecraft:sentry"}]
+cmd /item replace entity @s hotbar.2 with minecraft:goat_horn[minecraft:instrument="minecraft:sing_goat_horn"]
+cmd /item replace entity @s hotbar.3 with minecraft:stick[minecraft:custom_name='"Edge"']
+cmd /item replace entity @s hotbar.4 with minecraft:ominous_bottle[minecraft:ominous_bottle_amplifier=3]
+cmd /item replace entity @s hotbar.5 with minecraft:paper[minecraft:max_stack_size=16]
+cmd /item replace entity @s hotbar.6 with minecraft:stone 5
+wait 20
+js EACH=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),S=Java.type('net.minecraft.world.item.ItemStack'),B=Java.type('net.minecraft.core.registries.BuiltInRegistries'),l=[];for(var i=0;i<7;i++){var s=p.getInventory().getItem(i),t=f(s.copy());l.push(B.ITEM.getKey(s.getItem()).getPath()+(S.isSameItemSameComponents(s,t)?' whole':' LOST: '+s.getComponentsPatch()+' came back as '+t.getComponentsPatch()));}o=l.join(', ');}catch(e){o='error '+e;}});log.info('TAGSTORAGE '+o);return o;}; 'ready'
+js ME=function(){return 'cell: '+EACH(function(s){return Java.type('appeng.api.stacks.AEItemKey').of(s).toStack(1);});}; 'ready'
+js MESAVED=function(){return 'saved cell: '+EACH(function(s){var K=Java.type('appeng.api.stacks.AEItemKey');return K.fromTag(K.of(s).toTag()).toStack(1);});}; 'ready'
+js RS=function(){return 'saved disk: '+EACH(function(s){var U=Java.type('com.refinedmods.refinedstorage.util.StackUtils');return U.deserializeStackFromNbt(U.serializeStackToNbt(s));});}; 'ready'
+expect ^cell: compass whole, iron_chestplate whole, goat_horn whole, stick whole, ominous_bottle whole, paper whole, stone whole$ :: ME()
+expect ^saved cell: compass whole, iron_chestplate whole, goat_horn whole, stick whole, ominous_bottle whole, paper whole, stone whole$ :: MESAVED()
+expect ^saved disk: compass whole, iron_chestplate whole, goat_horn whole, stick whole, ominous_bottle whole, paper whole, stone whole$ :: RS()
+logabsent NoSuchMethodError

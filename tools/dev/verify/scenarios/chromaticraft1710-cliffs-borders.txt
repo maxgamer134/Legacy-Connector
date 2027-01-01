@@ -1,0 +1,33 @@
+# Where ChromatiCraft's Luminous Cliffs meet other land: pictures of the border beside water, hills and forest or plains
+mods: 1.7.10 DragonAPI
+mods: 1.7.10 ChromatiCraft
+failures: all
+world: minecraft:normal
+cmd /gamemode spectator @s
+cmd /time set noon
+cmd /gamerule doDaylightCycle false
+cmd /weather clear
+expect ^VIEW 14 :: (function(){mc.getWindow().setWindowed(1280,720);mc.options.renderDistance().set(Java.type('java.lang.Integer').valueOf(14));mc.options.broadcastOptions();mc.options.hideGui=true;return 'VIEW '+mc.options.renderDistance().get();})()
+js FIND=function(kind,test){var out='BORDER '+kind+' none';server.executeBlocking(function(){var J=Java.type,l=server.overworld(),s=l.getChunkSource(),src=s.getGenerator().getBiomeSource(),smp=s.randomState().sampler(),at=function(x,z){return String(src.getNoiseBiome(x>>2,16,z>>2,smp).unwrapKey().get().location());},D=[[1,0],[-1,0],[0,1],[0,-1]];if(!J('java.lang.System').getProperty('lc.cells')){var c=[];for(var x=-9216;x<=9216;x+=48)for(var z=-9216;z<=9216;z+=48)if(at(x,z)=='chromaticraft:luminous_cliffs')c.push(x+':'+z);J('java.lang.System').setProperty('lc.cells',c.join(';')||'-');}var cells=String(J('java.lang.System').getProperty('lc.cells')).split(';');for(var i=0;i<cells.length;i++){var p=cells[i].split(':'),x=+p[0],z=+p[1];if(isNaN(z))break;for(var d=0;d<4;d++){var n=at(x+D[d][0]*48,z+D[d][1]*48);if(test.test(n)&&test.test(at(x+D[d][0]*80,z+D[d][1]*80))){J('java.lang.System').setProperty('lc.border',[x+D[d][0]*24,z+D[d][1]*24,D[d][0],D[d][1]].join(','));out='BORDER '+kind+' at '+(x+D[d][0]*24)+' '+(z+D[d][1]*24)+' beside '+n+' of '+cells.length+' cells';return;}}}});log.info(out);return out;}
+js GO=function(back,side,up,pitch){var a=String(Java.type('java.lang.System').getProperty('lc.border')).split(',').map(Number),r='';server.executeBlocking(function(){var x=a[0]+a[2]*back-a[3]*side,z=a[1]+a[3]*back+a[2]*side,yaw=Math.atan2(-(a[0]-x),a[1]-z)*180/Math.PI;var p=server.getPlayerList().getPlayers().get(0);var l=server.overworld(),T=Java.type('net.minecraft.world.level.levelgen.Heightmap$Types').WORLD_SURFACE,top=0;for(var i=-16;i<=16;i+=4)for(var j=-16;j<=16;j+=4){var bx=Math.floor(x)+i,bz=Math.floor(z)+j;l.getChunk(bx>>4,bz>>4);top=Math.max(top,l.getHeight(T,bx,bz));}var y=Math.max(up,top+12);p.teleportTo(l,x+0.5,y,z+0.5,yaw,pitch);r='THERE '+Math.round(x)+' '+Math.round(z)+' at '+y+' over land up to '+top;});return r;}
+expect within 58 ^BORDER water at :: FIND('water',/ocean|river/)
+expect ^THERE :: GO(70,0,125,22)
+wait 700
+shot water-outside
+expect ^THERE :: GO(45,75,135,28)
+wait 300
+shot water-along
+expect within 58 ^BORDER hills at :: FIND('hills',/windswept|meadow|slope|grove|peak/)
+expect ^THERE :: GO(70,0,125,22)
+wait 700
+shot hills-outside
+expect ^THERE :: GO(45,75,135,28)
+wait 300
+shot hills-along
+expect within 58 ^BORDER wood at :: FIND('wood',/forest|taiga|plains|savanna/)
+expect ^THERE :: GO(70,0,125,22)
+wait 700
+shot wood-outside
+expect ^THERE :: GO(45,75,135,28)
+wait 300
+shot wood-along

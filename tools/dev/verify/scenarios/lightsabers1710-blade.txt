@@ -12,6 +12,8 @@
 # program reads neither (Complementary Reimagined r5.10.1) is only checked for no crash ("pack-own").
 #   NOPERF=1 SEARCH_EXTRA=<folder with the 1.7.10 coremod jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh lightsabers1710-blade
 #   JAR_ROOT=<root with run-perfmods> SEARCH_EXTRA=<...> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh lightsabers1710-blade
+# Under a shader pack the blade must look as without one, in first and third person: a white core and an even glow in the crystal's colour. A beige blade,
+# white patches on it, a dotted glow or none are faults (1.7.10 with a shader mod and Complementary drew it beige without a glow: not followed).
 mods: 1.7.10 AdvancedLightsabers-1.7.10
 cmd /fill -6 148 -12 6 148 6 minecraft:stone
 cmd /gamerule doMobSpawning false
@@ -26,6 +28,11 @@ shot lightsaber-red
 expect ^green held true$ :: var out='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);p.setItemInHand(Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,Java.type('java.lang.System').getProperties().get('lc.test.saber.green'));out='green held '+!p.getMainHandItem().isEmpty();}catch(e){out='error '+e;}});out
 wait 40
 shot lightsaber-green
+expect ^front THIRD_PERSON_FRONT$ :: mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_FRONT); 'front ' + mc.options.getCameraType()
+wait 40
+shot lightsaber-third
+expect ^back FIRST_PERSON$ :: mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON); 'back ' + mc.options.getCameraType()
+wait 5
 logabsent A coremod hook failed
 cmd /fill -8 148 -8 8 148 8 minecraft:stone
 cmd /time set 6000
@@ -35,3 +42,14 @@ expect ^drawing$ :: (function(){ var RC=Java.type('org.kylebeep.legacyconnector.
 wait 20
 shot fixed1710-pack
 expect ^(exact alpha top [0-9]{1,2} bottom [1-9][0-9]{3,} fog yellow [0-9]{1,2} blue [1-9][0-9]{3,}|pack-own alpha top [0-9]+ bottom [0-9]+ fog yellow [0-9]+ blue [0-9]+) reads (-1|[0-9]+)$ :: (function(){ var img=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()); try { var w=img.getWidth(), h=img.getHeight(), top=0, bottom=0, yellow=0, blue=0; for (var y=0; y<h; y++) for (var x=0; x<w; x++) { var c=img.getPixelRGBA(x,y); var R=c&255, G=(c>>8)&255, B=(c>>16)&255; if (R > 60 && R > 2*G && R > 2*B) { if (y < h/2 - 2) top++; else if (y > h/2 + 2) bottom++; } else if (R > 80 && G > 80 && B < R/2 && B < G/2) yellow++; else if (B > 60 && B > 2*R && B > 2*G) blue++; } var pack=Java.type('org.kylebeep.legacyconnector.compat.IrisState').compatPack(); var mask=pack ? Java.type('org.kylebeep.legacyconnector.compat.IrisFixedState').readMask() : -1; return (mask == -1 || (mask & 5) == 5 ? 'exact' : 'pack-own') + ' alpha top ' + top + ' bottom ' + bottom + ' fog yellow ' + yellow + ' blue ' + blue + ' reads ' + mask; } finally { img.close(); } })()
+# the End: a pack may replace the whole sky after the item is drawn. Its shaders for the End compile on arrival, which can freeze the game for a
+# minute: the way there is not waited for, and a wait has the longer limit
+js server.execute(function(){ server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), 'execute in minecraft:the_end run tp @a 0.5 149 100.5 180 0'); }); 'sent'
+wait 600
+cmd /fill -3 148 97 3 148 103 minecraft:stone
+cmd /tp @s 0.5 149 100.5 180 0
+wait 60
+js mc.options.hideGui=false; 'hand shown'
+wait 20
+expect ^minecraft:the_end holding lightsabers:\S+ hand shown true$ :: mc.level.dimension().location() + ' holding ' + Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(mc.player.getMainHandItem().getItem()) + ' hand shown ' + !mc.options.hideGui
+shot lightsaber-end

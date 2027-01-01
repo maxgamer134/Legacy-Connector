@@ -1,0 +1,45 @@
+# Spartan Weaponry 1.19.2: recipes are there, weapons of three kinds are drawn beside a vanilla sword, a longbow is drawn back and shoots an arrow.
+failures: all
+mods: 1.19.2 SpartanWeaponry-1.19.2-3.0.7-all
+world: minecraft:flat
+expect ^LOADED true$ :: 'LOADED'+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('spartanweaponry')
+cmd /gamemode creative @s
+cmd /fill -12 148 -12 12 148 12 minecraft:smooth_stone
+cmd /fill -12 149 -12 12 158 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 15
+cmd /clear @s
+wait 20
+expect ^RECIPE spartanweaponry:iron_dagger :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var o=server.getRecipeManager().byKey(Java.type('net.minecraft.resources.ResourceLocation').parse('spartanweaponry:iron_dagger'));return o.isPresent()?'RECIPE spartanweaponry:iron_dagger '+o.get().value().getClass().getSimpleName():'ABSENT';}catch(e){return 'ERR '+e;}}})).get()
+cmd /give @s spartanweaponry:iron_greatsword 1
+wait 10
+expect ^HAS spartanweaponry:iron_greatsword :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var s=mc.player.getInventory(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');for(var i=0;i<s.getContainerSize();i++)if(''+BR.ITEM.getKey(s.getItem(i).getItem())=='spartanweaponry:iron_greatsword')return 'HAS spartanweaponry:iron_greatsword '+i;return 'MISSING';}catch(e){return 'ERR '+e;}}})).get()
+slot 0
+wait 10
+shot greatsword
+cmd /summon minecraft:armor_stand -1.5 149 4.5 {ShowArms:1b,NoGravity:1b,Rotation:[180f,0f],HandItems:[{id:"spartanweaponry:iron_dagger",count:1},{}]}
+cmd /summon minecraft:armor_stand 0.5 149 4.5 {ShowArms:1b,NoGravity:1b,Rotation:[180f,0f],HandItems:[{id:"minecraft:iron_sword",count:1},{}]}
+cmd /summon minecraft:armor_stand 2.5 149 4.5 {ShowArms:1b,NoGravity:1b,Rotation:[180f,0f],HandItems:[{id:"spartanweaponry:iron_halberd",count:1},{}]}
+wait 20
+wait 10
+shot stands
+cmd /kill @e[type=!player]
+wait 30
+cmd /kill @e[type=!player]
+wait 10
+cmd /clear @s
+cmd /give @s spartanweaponry:iron_longbow 1
+wait 10
+expect ^HAS spartanweaponry:iron_longbow :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var s=mc.player.getInventory(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');for(var i=0;i<s.getContainerSize();i++)if(''+BR.ITEM.getKey(s.getItem(i).getItem())=='spartanweaponry:iron_longbow')return 'HAS spartanweaponry:iron_longbow '+i;return 'MISSING';}catch(e){return 'ERR '+e;}}})).get()
+cmd /give @s minecraft:arrow 8
+wait 10
+expect ^HAS minecraft:arrow :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var s=mc.player.getInventory(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');for(var i=0;i<s.getContainerSize();i++)if(''+BR.ITEM.getKey(s.getItem(i).getItem())=='minecraft:arrow')return 'HAS minecraft:arrow '+i;return 'MISSING';}catch(e){return 'ERR '+e;}}})).get()
+slot 0
+look 0 -10
+holduse 40
+wait 5
+expect ^ARROWS [1-9] :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var n=0,i=p.serverLevel().getAllEntities().iterator();while(i.hasNext())if((''+BR.ENTITY_TYPE.getKey(i.next().getType())).indexOf('arrow')>=0)n++;return 'ARROWS '+n;}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+shot longbow
+logabsent An exception was thrown in the code of legacy 1.19.2 mod
+logabsent NoSuchFieldError
+logabsent NoSuchMethodError

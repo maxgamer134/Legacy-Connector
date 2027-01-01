@@ -1,0 +1,2 @@
+# Release assets on github.com for the jars that no other source has (suite_jars.py): <sha1> <owner>/<repo>/<tag> <asset name>
+da52a4fa47185895d0ee301d98e89e9803111248 Coldobird/swiftboot/0.5.42 swiftboot-0.5.42+neoforge.1.21.1.jar

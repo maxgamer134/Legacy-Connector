@@ -1,0 +1,6 @@
+{"suite": "original-player-forge1122",
+ "jars": [
+  {"line": ["1.12.2", "Mekanism-1.12.2"], "file": "Mekanism-1.12.2-9.8.3.390.jar", "project": "Ce6I4WUE", "version": "KIzASRO5", "size": 7863657, "sha1": "1d5b531b7c107d6946b3e957f4554e2cb7686320", "sha512": "24eeeb284334e4dc98a971a22e7d3267fda843fe17deecbca4715164f39017051ce3ca7e65a49fbd9a6c4e738d808457577e0b8a8e75477bdf897891389dd9af", "url": "https://cdn.modrinth.com/data/Ce6I4WUE/versions/9.8.3/Mekanism-1.12.2-9.8.3.390.jar"},
+  {"line": ["1.12.2", "aether-1.12.2-v1.5.4.1"], "file": "aether-1.12.2-v1.5.4.1.jar", "project": "YhmgMVyu", "version": "y1tzlBx9", "size": 14740706, "sha1": "22509d36e97a0d5c180fa7481609dce600068283", "sha512": "7ed32d92b0959cbfaf4d088c736591b14a1facfef78b7f553a7426a9103a4820a49776e97e67b3a13431928a97f0b6d20f842b9890726e24d5603ee73084cd19", "url": "https://cdn.modrinth.com/data/YhmgMVyu/versions/y1tzlBx9/aether-1.12.2-v1.5.4.1.jar"}
+ ],
+ "missing": []}

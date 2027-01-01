@@ -1,0 +1,23 @@
+# KyleBeep/Legacy-Connector#310: a bag's screen closed after less than a second (RedPower's Canvas Bag): its container stays only while the held stack
+# is the very ItemStack it was opened from, and another stack being looked at could throw that object out of the layer's small table. The test mod
+# (gen_heldbag_mod.py) has such a bag. Here hundreds of other stacks are looked at while it is open, as a full inventory does over time.
+#   SEARCH_EXTRA=<test jars dir> tools/dev/verify-client.sh heldbag1710
+mods: 1.7.10 lctestbag-1.0
+world: minecraft:flat
+failures: all
+wait 100
+cmd /gamerule doMobSpawning false
+cmd /gamemode creative @s
+cmd /fill -2 149 -2 2 149 2 minecraft:smooth_stone
+cmd /tp @s 0.5 150 0.5 0 0
+slot 0
+expect ^GIVEN true$ :: (function(){var out=false;server.executeBlocking(function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),k=R.ITEM.keySet().stream().filter(function(i){return String(i).indexOf('lctestbag')>=0;}).findFirst().orElse(null);if(k==null)return;var p=server.getPlayerList().getPlayers().get(0);p.getInventory().setItem(Java.type('net.minecraft.world.entity.player.Inventory').class.getField('selected').getInt(p.getInventory()),new (Java.type('net.minecraft.world.item.ItemStack'))(R.ITEM.get(k)));out=true;});return 'GIVEN '+out;})()
+wait 20
+useitem
+wait 30
+expect ^OPEN true true$ :: (function(){var o=false;server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0);o=p.containerMenu!==p.inventoryMenu&&!p.containerMenu.equals(p.inventoryMenu);});return 'OPEN '+o+' '+(mc.screen!=null);})()
+shot heldbag1710-open
+expect ^LOOKED$ :: (function(){server.executeBlocking(function(){var L=Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack'),S=Java.type('net.minecraft.world.item.ItemStack'),I=Java.type('net.minecraft.world.item.Items'),keep=new (Java.type('java.util.ArrayList'))();for(var i=0;i<2000;i++){var s=new S(I.COBBLESTONE);keep.add(s);L['mcc$wrap'](s);}});return 'LOOKED';})()
+wait 30
+expect ^STILL true true$ :: (function(){var o=false;server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0);o=!p.containerMenu.equals(p.inventoryMenu);});return 'STILL '+o+' '+(mc.screen!=null);})()
+logabsent (Exception in legacy|lctestbag.*(Exception|Error))

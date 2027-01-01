@@ -1,0 +1,6 @@
+{"suite": "redpower147-lamp",
+ "jars": [
+  {"line": ["1.4.7", "RedPowerCore-2.0pr6"], "file": "RedPowerCore-2.0pr6.zip", "project": "MOPtsKHD", "version": "bixwcHlj", "size": 337974, "sha1": "7a047afc4e19148b0cb327f04c0397241a051734", "sha512": "026d3d6842add1b25135e65755f576b779bb95f2e09a2e06eb8347f7fbef627f8381e6ba93235b4a301afa132da56f42a3cd63fc77a128f8ccf8b378e7395559", "url": "https://cdn.modrinth.com/data/MOPtsKHD/versions/2.0pr6/RedPowerCore-2.0pr6.zip"},
+  {"line": ["1.4.7", "RedPowerDigital-2.0pr6"], "file": "RedPowerDigital-2.0pr6.zip", "project": "IxpvJgdQ", "version": "QtfVbXnA", "size": 200964, "sha1": "72170a09e7e9459d648bc47304ec0de73d7a3adb", "sha512": "5077d6e60e108584ebf572024b4685f907375d8e08af8803937b21d6a03677848cf90e54541bf3f53dbd2ca065b9c5e17c1eabf5a2f03193801bb1772fae25bf", "url": "https://cdn.modrinth.com/data/IxpvJgdQ/versions/2.0pr6/RedPowerDigital-2.0pr6.zip"}
+ ],
+ "missing": []}

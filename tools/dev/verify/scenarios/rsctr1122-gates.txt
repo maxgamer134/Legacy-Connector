@@ -1,0 +1,641 @@
+# #138, Redstone Control 2: XOR gates placed by the player on all six faces of a stone block at four yaws each (24 gates), then the four sockets on four faces.
+# judge (the numbers are in the log, tag RSC): every gate reports the same block state and orientation on server and client (mismatch=0) and the mod's ports lie
+#   on the model the client draws (portsOutsideModel=0, the box of its quads in block units is printed), before and after the world is left and loaded again; for each of its ports the line says what the click from 1.8 blocks in front of it hit and whether the wire took hold;
+#   `skins` names the sprites of the sockets' block and item models (missing=0, empty=0). Pictures: rsctr-<face> (that face's four gates, yaw 0, 90, 180, -90
+#   left to right or near to far), rsctr-<face>-reload, rsctr-sockets.
+#   SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh rsctr1122-gates
+mods: 1.12.2 RedstoneControl-1.12.2-0.3.1.3
+mods: 1.12.2 CD4017BE_lib-1.12.2-6.5.1
+world: minecraft:flat
+failures: all
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /gamerule randomTickSpeed 0
+js rsc={};rsc.J=Java.type;rsc.BP=rsc.J('net.minecraft.core.BlockPos');rsc.D=rsc.J('net.minecraft.core.Direction');rsc.V=rsc.J('net.minecraft.world.phys.Vec3');rsc.HIT=rsc.J('net.minecraft.world.phys.BlockHitResult');rsc.MAIN=rsc.J('net.minecraft.world.InteractionHand').MAIN_HAND;rsc.ST=rsc.J('org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122');rsc.RL=rsc.J('net.minecraft.resources.ResourceLocation');rsc.REG=rsc.J('net.minecraft.core.registries.BuiltInRegistries');rsc.STACK=rsc.J('net.minecraft.world.item.ItemStack');rsc.at=[];rsc.out={}; 'ready'
+js rsc.srv=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p.serverLevel(),p));}catch(e){o='error '+e;}});return o;}; 'ready'
+js rsc.pos=function(q){return q.getClass().getField('pos').get(q);}; 'ready'
+js rsc.look=function(l,p){var s=l.getBlockState(p),be=l.getBlockEntity(p),r='state='+rsc.ST.toLegacy(s);if(be==null||be.legacy===undefined)return r+' no legacy tile';var t=be.legacy();if(t==null)return r+' tile=null';r+=' tile='+t.getClass().getSimpleName();if(t.getOrientation!==undefined){r+=' orient='+t.getOrientation()+' ports=';var ps=t.availablePorts();for(var i=0;i<ps.length;i++){var q=ps[i],v=rsc.pos(q);r+='['+q.pin+' '+q.face+' '+v.x.toFixed(2)+','+v.y.toFixed(2)+','+v.z.toFixed(2)+']';}}return r;}; 'ready'
+js rsc.gate=function(i){var g=rsc.at[i];return new rsc.BP(g[0],g[1],g[2]).relative(rsc.D.byName(g[3]));}; 'ready'
+js rsc.put=function(i){var g=rsc.at[i],d=rsc.D.byName(g[3]),s=new rsc.BP(g[0],g[1],g[2]);var v=new rsc.V(g[0]+0.5+0.5*d.getStepX(),g[1]+0.5+0.5*d.getStepY(),g[2]+0.5+0.5*d.getStepZ());return String(mc.gameMode.useItemOn(mc.player,rsc.MAIN,new rsc.HIT(v,d,s,false)));}; 'ready'
+js rsc.box=function(p){var s=mc.level.getBlockState(p),m=mc.getBlockRenderer().getBlockModel(s),data=m.getModelData(mc.level,p,s,mc.level.getModelData(p)),R=Java.type('net.minecraft.util.RandomSource'),F=Java.type('java.lang.Float'),dirs=[null],all=rsc.D.values();for(var i=0;i<all.length;i++)dirs.push(all[i]);var lo=[9,9,9],hi=[-9,-9,-9],it=m.getRenderTypes(s,R.create(42),data).iterator();while(it.hasNext()){var t=it.next();for(var d=0;d<dirs.length;d++){var qs=m.getQuads(s,dirs[d],R.create(42),data,t);for(var k=0;k<qs.size();k++){var v=qs.get(k).getVertices();for(var c=0;c<4;c++)for(var a=0;a<3;a++){var f=F.intBitsToFloat(v[c*8+a]);if(f<lo[a])lo[a]=f;if(f>hi[a])hi[a]=f;}}}}return {lo:lo,hi:hi,text:'x'+lo[0].toFixed(2)+'..'+hi[0].toFixed(2)+' y'+lo[1].toFixed(2)+'..'+hi[1].toFixed(2)+' z'+lo[2].toFixed(2)+'..'+hi[2].toFixed(2)};}; 'ready'
+js rsc.off=function(p,line){var b=rsc.box(p),re=/\[\d+ \w+ (-?[\d.]+),(-?[\d.]+),(-?[\d.]+)\]/g,m,n=0;while((m=re.exec(line))!=null){for(var a=0;a<3;a++){var v=parseFloat(m[a+1]);if(v<b.lo[a]-0.1||v>b.hi[a]+0.1){n++;break;}}}return {n:n,text:b.text};}; 'ready'
+js rsc.dump=function(tag,n){var placed=0,bad=0,off=0;for(var i=0;i<n;i++){var p=rsc.gate(i),s=rsc.srv(function(l){return rsc.look(l,p);}),c='error';try{c=rsc.look(mc.level,p);}catch(e){c='error '+e;}var g=rsc.at[i];if(s.indexOf('air')<0&&s.indexOf(' tile=')>0)placed++;if(s!==c)bad++;log.info('RSC '+tag+' #'+i+' on '+g[3]+' yaw '+g[4]+' server '+s);if(s!==c)log.info('RSC '+tag+' #'+i+' CLIENT DIFFERS '+c);var o;try{o=rsc.off(p,c);}catch(e){o={n:0,text:'error '+e};}off+=o.n;log.info('RSC '+tag+' #'+i+' drawn model '+o.text+', ports outside it: '+o.n);}var r=tag+' placed='+placed+' of '+n+' mismatch='+bad+' portsOutsideModel='+off;log.info('RSC '+r);return r;}; 'ready'
+js rsc.at.push([0,157,0,'up',0]);rsc.at.push([3,157,0,'up',90]);rsc.at.push([6,157,0,'up',180]);rsc.at.push([9,157,0,'up',-90]);rsc.at.push([0,157,12,'down',0]);rsc.at.push([3,157,12,'down',90]);rsc.at.push([6,157,12,'down',180]);rsc.at.push([9,157,12,'down',-90]);rsc.at.push([0,157,24,'north',0]);rsc.at.push([3,157,24,'north',90]);rsc.at.push([6,157,24,'north',180]);rsc.at.push([9,157,24,'north',-90]);rsc.at.push([0,157,36,'south',0]);rsc.at.push([3,157,36,'south',90]);rsc.at.push([6,157,36,'south',180]);rsc.at.push([9,157,36,'south',-90]);rsc.at.push([0,157,48,'west',0]);rsc.at.push([0,157,51,'west',90]);rsc.at.push([0,157,54,'west',180]);rsc.at.push([0,157,57,'west',-90]);rsc.at.push([0,157,60,'east',0]);rsc.at.push([0,157,63,'east',90]);rsc.at.push([0,157,66,'east',180]);rsc.at.push([0,157,69,'east',-90]); 'gates '+rsc.at.length
+js mc.player.getAbilities().flying=true; mc.player.onUpdateAbilities(); 'flying'
+cmd /tp @s 0.5 157 -4 0 0
+wait 40
+cmd /setblock 0 157 0 minecraft:stone
+cmd /setblock 3 157 0 minecraft:stone
+cmd /setblock 6 157 0 minecraft:stone
+cmd /setblock 9 157 0 minecraft:stone
+cmd /setblock 0 157 12 minecraft:stone
+cmd /setblock 3 157 12 minecraft:stone
+cmd /setblock 6 157 12 minecraft:stone
+cmd /setblock 9 157 12 minecraft:stone
+cmd /setblock 0 157 24 minecraft:stone
+cmd /setblock 3 157 24 minecraft:stone
+cmd /setblock 6 157 24 minecraft:stone
+cmd /setblock 9 157 24 minecraft:stone
+cmd /setblock 0 157 36 minecraft:stone
+cmd /setblock 3 157 36 minecraft:stone
+cmd /setblock 6 157 36 minecraft:stone
+cmd /setblock 9 157 36 minecraft:stone
+cmd /setblock 0 157 48 minecraft:stone
+cmd /setblock 0 157 51 minecraft:stone
+cmd /setblock 0 157 54 minecraft:stone
+cmd /setblock 0 157 57 minecraft:stone
+cmd /setblock 0 157 60 minecraft:stone
+cmd /setblock 0 157 63 minecraft:stone
+cmd /setblock 0 157 66 minecraft:stone
+cmd /setblock 0 157 69 minecraft:stone
+cmd /item replace entity @s weapon.mainhand with rs_ctr:xor_gate 64
+slot 0
+wait 10
+cmd /tp @s 0.5 157.0 -2.0 0 0
+wait 10
+cmd /tp @s 0.5 157.0 -2.0 0 0
+wait 4
+js rsc.put(0)
+cmd /tp @s 3.5 157.0 -2.0 90 0
+wait 4
+js rsc.put(1)
+cmd /tp @s 6.5 157.0 -2.0 180 0
+wait 4
+js rsc.put(2)
+cmd /tp @s 9.5 157.0 -2.0 -90 0
+wait 4
+js rsc.put(3)
+cmd /tp @s 0.5 154.5 10.0 0 0
+wait 10
+cmd /tp @s 0.5 154.5 10.0 0 0
+wait 4
+js rsc.put(4)
+cmd /tp @s 3.5 154.5 10.0 90 0
+wait 4
+js rsc.put(5)
+cmd /tp @s 6.5 154.5 10.0 180 0
+wait 4
+js rsc.put(6)
+cmd /tp @s 9.5 154.5 10.0 -90 0
+wait 4
+js rsc.put(7)
+cmd /tp @s 0.5 156.0 21.7 0 0
+wait 10
+cmd /tp @s 0.5 156.0 21.7 0 0
+wait 4
+js rsc.put(8)
+cmd /tp @s 3.5 156.0 21.7 90 0
+wait 4
+js rsc.put(9)
+cmd /tp @s 6.5 156.0 21.7 180 0
+wait 4
+js rsc.put(10)
+cmd /tp @s 9.5 156.0 21.7 -90 0
+wait 4
+js rsc.put(11)
+cmd /tp @s 0.5 156.0 39.3 0 0
+wait 10
+cmd /tp @s 0.5 156.0 39.3 0 0
+wait 4
+js rsc.put(12)
+cmd /tp @s 3.5 156.0 39.3 90 0
+wait 4
+js rsc.put(13)
+cmd /tp @s 6.5 156.0 39.3 180 0
+wait 4
+js rsc.put(14)
+cmd /tp @s 9.5 156.0 39.3 -90 0
+wait 4
+js rsc.put(15)
+cmd /tp @s -2.3 156.0 48.5 0 0
+wait 10
+cmd /tp @s -2.3 156.0 48.5 0 0
+wait 4
+js rsc.put(16)
+cmd /tp @s -2.3 156.0 51.5 90 0
+wait 4
+js rsc.put(17)
+cmd /tp @s -2.3 156.0 54.5 180 0
+wait 4
+js rsc.put(18)
+cmd /tp @s -2.3 156.0 57.5 -90 0
+wait 4
+js rsc.put(19)
+cmd /tp @s 3.3 156.0 60.5 0 0
+wait 10
+cmd /tp @s 3.3 156.0 60.5 0 0
+wait 4
+js rsc.put(20)
+cmd /tp @s 3.3 156.0 63.5 90 0
+wait 4
+js rsc.put(21)
+cmd /tp @s 3.3 156.0 66.5 180 0
+wait 4
+js rsc.put(22)
+cmd /tp @s 3.3 156.0 69.5 -90 0
+wait 4
+js rsc.put(23)
+wait 30
+expect ^placed placed=24 of 24 mismatch=0 portsOutsideModel=0$ :: rsc.dump('placed',24)
+cmd /tp @s 5.00 162.38 0.50 0 90
+wait 20
+shot rsctr-up
+cmd /tp @s 5.00 149.38 12.50 0 -90
+wait 20
+shot rsctr-down
+cmd /tp @s 5.00 155.88 18.00 0 0
+wait 20
+shot rsctr-north
+cmd /tp @s 5.00 155.88 43.00 180 0
+wait 20
+shot rsctr-south
+cmd /tp @s -6.00 155.88 53.00 -90 0
+wait 20
+shot rsctr-west
+cmd /tp @s 7.00 155.88 65.00 90 0
+wait 20
+shot rsctr-east
+cmd /item replace entity @s weapon.mainhand with rs_ctr:wire 64
+js rsc.aim=function(i,j){var p=rsc.gate(i),d=rsc.D.byName(rsc.at[i][3]);rsc.port=null;return rsc.srv(function(l,pl){var be=l.getBlockEntity(p);if(be==null||be.legacy===undefined)return 'no tile';var ps=be.legacy().availablePorts();if(j>=ps.length)return 'no port '+j;var q=ps[j],v=rsc.pos(q);rsc.port=[i,j];var x=p.getX()+v.x,y=p.getY()+v.y,z=p.getZ()+v.z,ex=x+1.8*d.getStepX(),ey=y+1.8*d.getStepY(),ez=z+1.8*d.getStepZ();var dx=x-ex,dy=y-ey,dz=z-ez,yaw=d.getStepY()!=0?0:Math.atan2(-dx,dz)*180/Math.PI,pitch=-Math.atan2(dy,Math.sqrt(dx*dx+dz*dz))*180/Math.PI;pl.setItemInHand(rsc.MAIN,new rsc.STACK(rsc.REG.ITEM.get(rsc.RL.parse('rs_ctr:wire')),64));pl.inventoryMenu.broadcastChanges();pl.connection.teleport(ex,ey-1.62,ez,yaw,pitch);return 'aimed '+q.pin;});}; 'ready'
+js rsc.click=function(){if(rsc.port==null){rsc.hit='no port';return rsc.hit;}var h=mc.player.pick(5.0,0,false),g=rsc.gate(rsc.port[0]);if(String(h.getType())!=='BLOCK'){rsc.hit='hit nothing';return rsc.hit;}var q=h.getBlockPos();rsc.hit=q.equals(g)?'hit the gate on its '+h.getDirection():'hit '+mc.level.getBlockState(q).getBlock().getDescriptionId()+' at '+q.getX()+','+q.getY()+','+q.getZ()+' not the gate';mc.gameMode.useItemOn(mc.player,rsc.MAIN,h);return rsc.hit;}; 'ready'
+js rsc.after=function(){if(rsc.port==null)return 'no port';var i=rsc.port[0],j=rsc.port[1],g=rsc.at[i],p=rsc.gate(i);var r=rsc.srv(function(l,pl){var q=l.getBlockEntity(p).legacy().availablePorts()[j],st=pl.getMainHandItem();return 'connector='+(q.getConnector()!=null)+' wire='+st.getCount()+' '+st.getComponentsPatch();});var took=/connector=true/.test(r)||!/wire=64 \{\}$/.test(r);rsc.out[i+'/'+j]=took;var line='port '+j+' of #'+i+' on '+g[3]+' yaw '+g[4]+': '+rsc.hit+', took='+took+' '+r;log.info('RSC '+line);return line;}; 'ready'
+js rsc.aim(0,0)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(0,2)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(0,4)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(1,0)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(1,2)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(1,4)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(2,0)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(2,2)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(2,4)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(3,0)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(3,2)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(3,4)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(4,0)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(4,2)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(4,4)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(5,0)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(5,2)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(5,4)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(6,0)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(6,2)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(6,4)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(7,0)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(7,2)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(7,4)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(8,0)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(8,2)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(8,4)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(9,0)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(9,2)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(9,4)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(10,0)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(10,2)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(10,4)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(11,0)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(11,2)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(11,4)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(12,0)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(12,2)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(12,4)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(13,0)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(13,2)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(13,4)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(14,0)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(14,2)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(14,4)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(15,0)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(15,2)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(15,4)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(16,0)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(16,2)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(16,4)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(17,0)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(17,2)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(17,4)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(18,0)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(18,2)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(18,4)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(19,0)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(19,2)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(19,4)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(20,0)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(20,2)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(20,4)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(21,0)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(21,2)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(21,4)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(22,0)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(22,2)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(22,4)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(23,0)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(23,2)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+js rsc.aim(23,4)
+wait 5
+js rsc.click()
+wait 4
+js rsc.after()
+expect ^PORTS ([0-9]+) of \1 :: (function(){var n=0,t=0,no=[];for(var k in rsc.out){n++;if(rsc.out[k])t++;else no.push(k);}var r='PORTS '+t+' of '+n+' took the wire'+(no.length?', not (gate/port): '+no.join(' '):'');log.info('RSC '+r);return r;})()
+cmd /tp @s 0.5 157 -4 0 0
+wait 20
+reload
+expect Player :: mc.player == null ? 'none' : 'Player'
+js mc.player.getAbilities().flying=true; mc.player.onUpdateAbilities(); 'flying'
+wait 60
+expect ^reloaded placed=24 of 24 mismatch=0 portsOutsideModel=0$ :: rsc.dump('reloaded',24)
+cmd /tp @s 5.00 162.38 0.50 0 90
+wait 20
+shot rsctr-up-reload
+cmd /tp @s 5.00 149.38 12.50 0 -90
+wait 20
+shot rsctr-down-reload
+cmd /tp @s 5.00 155.88 18.00 0 0
+wait 20
+shot rsctr-north-reload
+cmd /tp @s 5.00 155.88 43.00 180 0
+wait 20
+shot rsctr-south-reload
+cmd /tp @s -6.00 155.88 53.00 -90 0
+wait 20
+shot rsctr-west-reload
+cmd /tp @s 7.00 155.88 65.00 90 0
+wait 20
+shot rsctr-east-reload
+cmd /tp @s 5 160 80 0 30
+wait 40
+cmd /setblock 0 157 80 minecraft:stone
+cmd /setblock 3 157 80 minecraft:stone
+cmd /setblock 6 157 80 minecraft:stone
+cmd /setblock 9 157 80 minecraft:stone
+cmd /setblock 0 157 85 minecraft:stone
+cmd /setblock 3 157 85 minecraft:stone
+cmd /setblock 6 157 85 minecraft:stone
+cmd /setblock 9 157 85 minecraft:stone
+cmd /setblock 0 157 90 minecraft:stone
+cmd /setblock 3 157 90 minecraft:stone
+cmd /setblock 6 157 90 minecraft:stone
+cmd /setblock 9 157 90 minecraft:stone
+cmd /setblock 0 157 95 minecraft:stone
+cmd /setblock 3 157 95 minecraft:stone
+cmd /setblock 6 157 95 minecraft:stone
+cmd /setblock 9 157 95 minecraft:stone
+js rsc.at=[];rsc.at.push([0,157,80,'up',0]);rsc.at.push([3,157,80,'up',0]);rsc.at.push([6,157,80,'up',0]);rsc.at.push([9,157,80,'up',0]);rsc.at.push([0,157,85,'north',0]);rsc.at.push([3,157,85,'north',0]);rsc.at.push([6,157,85,'north',0]);rsc.at.push([9,157,85,'north',0]);rsc.at.push([0,157,90,'east',0]);rsc.at.push([3,157,90,'east',0]);rsc.at.push([6,157,90,'east',0]);rsc.at.push([9,157,90,'east',0]);rsc.at.push([0,157,95,'down',0]);rsc.at.push([3,157,95,'down',0]);rsc.at.push([6,157,95,'down',0]);rsc.at.push([9,157,95,'down',0]); 'sockets '+rsc.at.length
+cmd /item replace entity @s weapon.mainhand with rs_ctr:rs_port 64
+cmd /tp @s 0.5 156.5 78.0 0 0
+wait 5
+js rsc.put(0)
+cmd /item replace entity @s weapon.mainhand with rs_ctr:rs_port_1 64
+cmd /tp @s 3.5 156.5 78.0 0 0
+wait 5
+js rsc.put(1)
+cmd /item replace entity @s weapon.mainhand with rs_ctr:rs_port_2 64
+cmd /tp @s 6.5 156.5 78.0 0 0
+wait 5
+js rsc.put(2)
+cmd /item replace entity @s weapon.mainhand with rs_ctr:rs_port_3 64
+cmd /tp @s 9.5 156.5 78.0 0 0
+wait 5
+js rsc.put(3)
+cmd /item replace entity @s weapon.mainhand with rs_ctr:rs_port 64
+cmd /tp @s 0.5 156.5 83.0 0 0
+wait 5
+js rsc.put(4)
+cmd /item replace entity @s weapon.mainhand with rs_ctr:rs_port_1 64
+cmd /tp @s 3.5 156.5 83.0 0 0
+wait 5
+js rsc.put(5)
+cmd /item replace entity @s weapon.mainhand with rs_ctr:rs_port_2 64
+cmd /tp @s 6.5 156.5 83.0 0 0
+wait 5
+js rsc.put(6)
+cmd /item replace entity @s weapon.mainhand with rs_ctr:rs_port_3 64
+cmd /tp @s 9.5 156.5 83.0 0 0
+wait 5
+js rsc.put(7)
+cmd /item replace entity @s weapon.mainhand with rs_ctr:rs_port 64
+cmd /tp @s 3.0 156.5 90.5 0 0
+wait 5
+js rsc.put(8)
+cmd /item replace entity @s weapon.mainhand with rs_ctr:rs_port_1 64
+cmd /tp @s 6.0 156.5 90.5 0 0
+wait 5
+js rsc.put(9)
+cmd /item replace entity @s weapon.mainhand with rs_ctr:rs_port_2 64
+cmd /tp @s 9.0 156.5 90.5 0 0
+wait 5
+js rsc.put(10)
+cmd /item replace entity @s weapon.mainhand with rs_ctr:rs_port_3 64
+cmd /tp @s 12.0 156.5 90.5 0 0
+wait 5
+js rsc.put(11)
+cmd /item replace entity @s weapon.mainhand with rs_ctr:rs_port 64
+cmd /tp @s 0.5 154.5 93.0 0 0
+wait 5
+js rsc.put(12)
+cmd /item replace entity @s weapon.mainhand with rs_ctr:rs_port_1 64
+cmd /tp @s 3.5 154.5 93.0 0 0
+wait 5
+js rsc.put(13)
+cmd /item replace entity @s weapon.mainhand with rs_ctr:rs_port_2 64
+cmd /tp @s 6.5 154.5 93.0 0 0
+wait 5
+js rsc.put(14)
+cmd /item replace entity @s weapon.mainhand with rs_ctr:rs_port_3 64
+cmd /tp @s 9.5 154.5 93.0 0 0
+wait 5
+js rsc.put(15)
+wait 30
+expect ^sockets placed=16 of 16 mismatch=0 .*$ :: rsc.dump('sockets',16)
+js rsc.sprites=function(model,state,data){var R=Java.type('net.minecraft.util.RandomSource'),dirs=[null],all=Java.type('net.minecraft.core.Direction').values(),n=0,miss=0,names={};for(var i=0;i<all.length;i++)dirs.push(all[i]);var add=function(q){for(var i=0;i<q.size();i++){var s=String(q.get(i).getSprite().contents().name());n++;if(s.indexOf('missingno')>=0)miss++;names[s]=1;}};if(state==null){for(var d=0;d<dirs.length;d++)add(model.getQuads(null,dirs[d],R.create(42)));}else{var it=model.getRenderTypes(state,R.create(42),data).iterator();while(it.hasNext()){var t=it.next();for(var d=0;d<dirs.length;d++)add(model.getQuads(state,dirs[d],R.create(42),data,t));}}return {n:n,miss:miss,names:Object.keys(names).join(',')};}; 'ready'
+expect ^skins .*missing=0 empty=0$ :: (function(){var miss=0,empty=0;for(var i=0;i<16;i+=4){var p=rsc.gate(i),s=mc.level.getBlockState(p),m=mc.getBlockRenderer().getBlockModel(s),be=mc.level.getBlockEntity(p),r;try{r=rsc.sprites(m,s,m.getModelData(mc.level,p,s,mc.level.getModelData(p)));}catch(e){r={n:0,miss:0,names:'error '+e};}miss+=r.miss;if(r.n==0&&(be==null||mc.getBlockEntityRenderDispatcher().getRenderer(be)==null))empty++;log.info('RSC socket '+(i/4)+' block '+rsc.ST.toLegacy(s)+' shape='+s.getRenderShape()+' model='+m.getClass().getSimpleName()+' quads='+r.n+' missing='+r.miss+' sprites='+r.names+' tileRenderer='+(be==null?'no tile':String(mc.getBlockEntityRenderDispatcher().getRenderer(be))));}['rs_port','rs_port_1','rs_port_2','rs_port_3','wire'].forEach(function(id){var it=rsc.REG.ITEM.get(rsc.RL.parse('rs_ctr:'+id)),st=new rsc.STACK(it),m=mc.getItemRenderer().getModel(st,mc.level,mc.player,0),r;try{r=rsc.sprites(m,null,null);}catch(e){r={n:0,miss:0,names:'error '+e};}miss+=r.miss;log.info('RSC item '+id+' = '+rsc.REG.ITEM.getKey(it)+' quads='+r.n+' custom='+m.isCustomRenderer()+' missing='+r.miss+' sprites='+r.names);});['blocks/rs_port0','blocks/rs_port1','blocks/sockets','blocks/ports'].forEach(function(t){var a=mc.getModelManager().getAtlas(Java.type('net.minecraft.world.inventory.InventoryMenu').BLOCK_ATLAS);log.info('RSC atlas rs_ctr:'+t+' -> '+a.getSprite(rsc.RL.parse('rs_ctr:'+t)).contents().name());});return 'skins missing='+miss+' empty='+empty;})()
+cmd /clear @s
+cmd /tp @s 5.0 162 76.5 0 45
+wait 30
+shot rsctr-sockets
+logabsent the renderer \S+ failed

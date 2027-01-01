@@ -1,0 +1,17 @@
+# Scape and Run: Parasites 1.10.9 (1.12.2, #97): the first hit on a fresh mob, before its adaptation to a weapon counts. A netherite sword at full strength
+# must take clearly more than the 1 point the report names; the printed number is to be compared with the original's.
+mods: 1.12.2 SRParasites-1.10.9
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /difficulty normal
+cmd /fill -4 148 -4 4 148 6 minecraft:stone
+cmd /fill -4 149 -4 4 153 6 minecraft:air
+cmd /gamemode creative @s
+cmd /tp @s 0.5 149 -1.5 0 10
+wait 40
+cmd /summon srparasites:pri_longarms 0.5 149 1.0 {NoAI:1b,Tags:["fresh"]}
+cmd /item replace entity @s weapon.mainhand with minecraft:netherite_sword
+wait 40
+expect ^took ([3-9]|1[0-9])(\.[0-9]+)? of :: (function(){var o="no mob";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);server.overworld().getAllEntities().forEach(function(e){if(!e.getTags().contains("fresh"))return;var h=e.getHealth();p.attack(e);o="took "+(h-e.getHealth())+" of "+h+", armour "+e.getArmorValue();});}catch(x){o="error "+x;}});return o;})()

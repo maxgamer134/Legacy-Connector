@@ -1,0 +1,27 @@
+# #337 (Firerik 12-14: "marines got sound_hit of aliens"), the client's half; avp1122-sounds asks the server's sound names only. A marine that
+# stands still is hurt and then killed, a drone after it. The client's own PlaySoundEvent says what it is told to play, and its sound manager which file
+# that is. EntityMarine of AVP 7.0.0.81 answers AVPSounds.MARINE_HURT and MARINE_DEATH, files mobs/marine/hurt and mobs/marine/death.
+mods: 1.12.2 aliensvspredator-7.0.0.81
+mods: 1.12.2 mdxlib-4.0.0.35
+cmd /fill -6 148 -6 6 148 12 minecraft:grass_block
+cmd /tp @s 0.5 149 0.5 0 10
+cmd /difficulty normal
+cmd /gamerule doMobSpawning false
+wait 40
+expect ^listening$ :: (function(){lcHeard=new (Java.type("java.util.concurrent.CopyOnWriteArrayList"))();var PS=Java.type("net.neoforged.neoforge.client.event.sound.PlaySoundEvent");var P=Java.type("net.neoforged.bus.api.EventPriority");var C=Java.type("java.util.function.Consumer");Java.type("net.neoforged.neoforge.common.NeoForge").EVENT_BUS.addListener(P.NORMAL,false,PS.class,new C({accept:function(e){var s=e.getOriginalSound();if(s==null)return;var id=String(s.getLocation());if(id.indexOf("avp:")!=0)return;var w=mc.getSoundManager().getSoundEvent(s.getLocation());lcHeard.add(id+">"+(w==null?"none":String(w.getSound(Java.type("net.minecraft.util.RandomSource").create()).getLocation())));}}));return "listening";})()
+cmd /summon avp:marine 0.5 149 5.5 {NoAI:1b,PersistenceRequired:1b}
+wait 40
+shot marine
+js (function(){lcHeard.clear();server.execute(function(){var l=server.overworld();l.getAllEntities().forEach(function(e){if(String(e.getType()).indexOf("marine")>=0)e.hurt(l.damageSources().generic(),1.0);});});return "hurt";})()
+wait 30
+expect ^HURT avp:marine\.hurt>avp:mobs/marine/hurt$ :: "HURT "+Java.type("java.lang.String").join(" ",lcHeard)
+js (function(){lcHeard.clear();server.execute(function(){var l=server.overworld();l.getAllEntities().forEach(function(e){if(String(e.getType()).indexOf("marine")>=0)e.hurt(l.damageSources().generic(),1000.0);});});return "killed";})()
+wait 30
+expect ^DEATH avp:marine\.death>avp:mobs/marine/death$ :: "DEATH "+Java.type("java.lang.String").join(" ",lcHeard)
+cmd /summon avp:drone 0.5 149 6.5 {NoAI:1b,PersistenceRequired:1b}
+wait 40
+shot drone
+js (function(){lcHeard.clear();server.execute(function(){var l=server.overworld();l.getAllEntities().forEach(function(e){if(String(e.getType()).indexOf("drone")>=0)e.hurt(l.damageSources().generic(),1.0);});});return "hurt";})()
+wait 30
+expect ^DRONE (avp:xeno\.\S+>avp:mobs/alien/\S+ ?)+$ :: "DRONE "+Java.type("java.lang.String").join(" ",lcHeard)
+logabsent Unable to play unknown soundEvent: avp

@@ -1,0 +1,10 @@
+# 1.16.5: mods made with MCreator (net.mcreator.*): its templates for dimensions, biomes, plants, tools, screens, procedures and entities
+# Jars from Modrinth (tools/dev/verify/jars/mcreator1165.json), never committed.
+1.16.5 Diamond Dimension BETA CZ 1.1 4.6.2022.jar
+1.16.5 Infinite Abyss 1.16.5 version 1.7.1.jar
+1.16.5 Kenui's Extra Dimensions v8.3.0 [1.16.5].jar
+1.16.5 LuckyTNTMod-1.16.5-1.3.3.jar
+1.16.5 MMWTBCE-9_0_0.jar
+1.16.5 NourishedEndV9-1.16.5Backport.jar
+1.16.5 OPite 2.0 BETA (1.16.5).jar
+1.16.5 Stupid Meme Mod Extreme.jar

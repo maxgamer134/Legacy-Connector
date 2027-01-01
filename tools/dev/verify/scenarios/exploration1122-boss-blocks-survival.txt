@@ -1,0 +1,253 @@
+# #788 Exploration Expansion 0.2.0 (1.12.2): each of its boss blocks set by a player in survival on normal difficulty, with a click on the ground.
+# In the mod's classes five of them bring their boss from a scheduled tick after they are set (ten ticks), with no condition on player, light, redstone or an item: The Shroom
+# Menace, Mutant Husk, Frosted Alien Skeleton, Mutant Flower, Kumbamba. A sixth, the statue of Kumbamba, answers a right click. The blocks for the ender boss, the ender
+# ghoul, the end giant, the nether boss and the hell guard hold a constructor and a render layer and nothing else, and no other class of the mod asks for them:
+# they stay blocks here as in 1.12.2, whatever is done to them.
+# The bar over the fight shows the name of the mod's lang file (entity.theshroommenace.name=The Shroom Menace).
+#   NOPERF=1 SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh exploration1122-boss-blocks-survival
+mods: 1.12.2 Exploration Expansion
+failures: all
+js BAR=function(){var f=Java.type('net.minecraft.client.gui.components.BossHealthOverlay').class.getDeclaredField('events');f.setAccessible(true);var o=[];for(var b of f.get(mc.gui.getBossOverlay()).values())o.push(b.getName().getString());return 'bar '+o.join(',');};'ready'
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/exploration1122-boss-blocks.js").normalize().toAbsolutePath())); "loaded"
+cmd /gamerule doMobSpawning false
+cmd /gamerule doMobLoot false
+cmd /time set day
+cmd /difficulty normal
+cmd /tp @s 0.5 -60 0.5 0 35
+cmd /effect give @s minecraft:resistance infinite 255 true
+cmd /effect give @s minecraft:fire_resistance infinite 0 true
+cmd /gamemode survival @s
+wait 40
+# mushroomkingspawner
+cmd /item replace entity @s weapon.mainhand with exploration_expantion:mushroomkingspawner
+cmd /tp @s 0.5 -60 0.5 0 35
+wait 10
+useat 0 -61 3
+expect within 20 ^mode survival difficulty normal block air mobs (?=.*theshroommenace=1) :: EE.at(0, -60, 3)
+cmd /tick freeze
+cmd /tp @s 0.5 -60 -6.5 0 0
+wait 20
+shot exploration1122-survival-theshroommenace
+expect ^bar The Shroom Menace$ :: BAR()
+cmd /tick unfreeze
+cmd /kill @e[type=!player]
+wait 10
+cmd /kill @e[type=!player]
+wait 5
+# sandzombiespawner
+cmd /item replace entity @s weapon.mainhand with exploration_expantion:sandzombiespawner
+cmd /tp @s 0.5 -60 0.5 0 35
+wait 10
+useat 0 -61 3
+expect within 20 ^mode survival difficulty normal block air mobs (?=.*mutanthusk=1) :: EE.at(0, -60, 3)
+cmd /tick freeze
+cmd /tp @s 0.5 -60 -6.5 0 0
+wait 20
+shot exploration1122-survival-mutanthusk
+expect ^bar Mutant Husk$ :: BAR()
+cmd /tick unfreeze
+cmd /kill @e[type=!player]
+wait 10
+cmd /kill @e[type=!player]
+wait 5
+# gianticecreeperspawner
+cmd /item replace entity @s weapon.mainhand with exploration_expantion:gianticecreeperspawner
+cmd /tp @s 0.5 -60 0.5 0 35
+wait 10
+useat 0 -61 3
+expect within 20 ^mode survival difficulty normal block air mobs (?=.*bigiceskeleton=1) :: EE.at(0, -60, 3)
+cmd /tick freeze
+cmd /tp @s 0.5 -60 -6.5 0 0
+wait 20
+shot exploration1122-survival-bigiceskeleton
+expect ^bar Frosted Alien Skeleton$ :: BAR()
+cmd /tick unfreeze
+cmd /kill @e[type=!player]
+wait 10
+cmd /kill @e[type=!player]
+wait 5
+# overgrownmutant
+cmd /item replace entity @s weapon.mainhand with exploration_expantion:overgrownmutant
+cmd /tp @s 0.5 -60 0.5 0 35
+wait 10
+useat 0 -61 3
+expect within 20 ^mode survival difficulty normal block air mobs (?=.*mutantflower=1) :: EE.at(0, -60, 3)
+cmd /tick freeze
+cmd /tp @s 0.5 -60 -6.5 0 0
+wait 20
+shot exploration1122-survival-mutantflower
+expect ^bar Mutant Flower$ :: BAR()
+cmd /tick unfreeze
+cmd /kill @e[type=!player]
+wait 10
+cmd /kill @e[type=!player]
+wait 5
+# aztecsgiantspawnblock
+cmd /item replace entity @s weapon.mainhand with exploration_expantion:aztecsgiantspawnblock
+cmd /tp @s 0.5 -60 0.5 0 35
+wait 10
+useat 0 -61 3
+expect within 20 ^mode survival difficulty normal block air mobs (?=.*aztecstatue=1) :: EE.at(0, -60, 3)
+cmd /tick freeze
+cmd /tp @s 0.5 -60 -6.5 0 0
+wait 20
+shot exploration1122-survival-aztecstatue
+expect ^bar Kumbamba The Ancient Guardian$ :: BAR()
+cmd /tick unfreeze
+cmd /kill @e[type=!player]
+wait 10
+cmd /kill @e[type=!player]
+wait 5
+# enderbossspawner, away from the gold that Kumbamba leaves: set, clicked with an empty hand, an eye of ender and a nether star, powered, hit, stood on
+cmd /tp @s 300.5 -60 0.5 0 22
+cmd /item replace entity @s weapon.mainhand with exploration_expantion:enderbossspawner
+wait 10
+useat 300 -61 3
+wait 20
+expect ^mode survival difficulty normal block enderbossspawner mobs none$ :: EE.at(300, -60, 3)
+cmd /item replace entity @s weapon.mainhand with minecraft:air
+wait 5
+useat 300 -60 3
+cmd /item replace entity @s weapon.mainhand with minecraft:ender_eye
+wait 5
+useat 300 -60 3
+cmd /item replace entity @s weapon.mainhand with minecraft:nether_star
+wait 5
+useat 300 -60 3
+cmd /setblock 301 -60 3 minecraft:redstone_block
+cmd /item replace entity @s weapon.mainhand with minecraft:air
+wait 10
+button 0 5
+cmd /tp @s 300.5 -59 3.5 0 35
+wait 200
+expect ^mode survival difficulty normal block enderbossspawner mobs none$ :: EE.at(300, -60, 3)
+cmd /tp @s 300.5 -60 0.5 0 22
+cmd /setblock 301 -60 3 minecraft:air
+cmd /setblock 300 -60 3 minecraft:air
+wait 5
+# endergoulspawner, away from the gold that Kumbamba leaves: set, clicked with an empty hand, an eye of ender and a nether star, powered, hit, stood on
+cmd /tp @s 300.5 -60 0.5 0 22
+cmd /item replace entity @s weapon.mainhand with exploration_expantion:endergoulspawner
+wait 10
+useat 300 -61 3
+wait 20
+expect ^mode survival difficulty normal block endergoulspawner mobs none$ :: EE.at(300, -60, 3)
+cmd /item replace entity @s weapon.mainhand with minecraft:air
+wait 5
+useat 300 -60 3
+cmd /item replace entity @s weapon.mainhand with minecraft:ender_eye
+wait 5
+useat 300 -60 3
+cmd /item replace entity @s weapon.mainhand with minecraft:nether_star
+wait 5
+useat 300 -60 3
+cmd /setblock 301 -60 3 minecraft:redstone_block
+cmd /item replace entity @s weapon.mainhand with minecraft:air
+wait 10
+button 0 5
+cmd /tp @s 300.5 -59 3.5 0 35
+wait 200
+expect ^mode survival difficulty normal block endergoulspawner mobs none$ :: EE.at(300, -60, 3)
+cmd /tp @s 300.5 -60 0.5 0 22
+cmd /setblock 301 -60 3 minecraft:air
+cmd /setblock 300 -60 3 minecraft:air
+wait 5
+# endgiantspawner, away from the gold that Kumbamba leaves: set, clicked with an empty hand, an eye of ender and a nether star, powered, hit, stood on
+cmd /tp @s 300.5 -60 0.5 0 22
+cmd /item replace entity @s weapon.mainhand with exploration_expantion:endgiantspawner
+wait 10
+useat 300 -61 3
+wait 20
+expect ^mode survival difficulty normal block endgiantspawner mobs none$ :: EE.at(300, -60, 3)
+cmd /item replace entity @s weapon.mainhand with minecraft:air
+wait 5
+useat 300 -60 3
+cmd /item replace entity @s weapon.mainhand with minecraft:ender_eye
+wait 5
+useat 300 -60 3
+cmd /item replace entity @s weapon.mainhand with minecraft:nether_star
+wait 5
+useat 300 -60 3
+cmd /setblock 301 -60 3 minecraft:redstone_block
+cmd /item replace entity @s weapon.mainhand with minecraft:air
+wait 10
+button 0 5
+cmd /tp @s 300.5 -59 3.5 0 35
+wait 200
+expect ^mode survival difficulty normal block endgiantspawner mobs none$ :: EE.at(300, -60, 3)
+cmd /tp @s 300.5 -60 0.5 0 22
+cmd /setblock 301 -60 3 minecraft:air
+cmd /setblock 300 -60 3 minecraft:air
+wait 5
+# netherbossspawner, away from the gold that Kumbamba leaves: set, clicked with an empty hand, an eye of ender and a nether star, powered, hit, stood on
+cmd /tp @s 300.5 -60 0.5 0 22
+cmd /item replace entity @s weapon.mainhand with exploration_expantion:netherbossspawner
+wait 10
+useat 300 -61 3
+wait 20
+expect ^mode survival difficulty normal block netherbossspawner mobs none$ :: EE.at(300, -60, 3)
+cmd /item replace entity @s weapon.mainhand with minecraft:air
+wait 5
+useat 300 -60 3
+cmd /item replace entity @s weapon.mainhand with minecraft:ender_eye
+wait 5
+useat 300 -60 3
+cmd /item replace entity @s weapon.mainhand with minecraft:nether_star
+wait 5
+useat 300 -60 3
+cmd /setblock 301 -60 3 minecraft:redstone_block
+cmd /item replace entity @s weapon.mainhand with minecraft:air
+wait 10
+button 0 5
+cmd /tp @s 300.5 -59 3.5 0 35
+wait 200
+expect ^mode survival difficulty normal block netherbossspawner mobs none$ :: EE.at(300, -60, 3)
+cmd /tp @s 300.5 -60 0.5 0 22
+cmd /setblock 301 -60 3 minecraft:air
+cmd /setblock 300 -60 3 minecraft:air
+wait 5
+# hellguard, away from the gold that Kumbamba leaves: set, clicked with an empty hand, an eye of ender and a nether star, powered, hit, stood on
+cmd /tp @s 300.5 -60 0.5 0 22
+cmd /item replace entity @s weapon.mainhand with exploration_expantion:hellguard
+wait 10
+useat 300 -61 3
+wait 20
+expect ^mode survival difficulty normal block hellguard mobs none$ :: EE.at(300, -60, 3)
+cmd /item replace entity @s weapon.mainhand with minecraft:air
+wait 5
+useat 300 -60 3
+cmd /item replace entity @s weapon.mainhand with minecraft:ender_eye
+wait 5
+useat 300 -60 3
+cmd /item replace entity @s weapon.mainhand with minecraft:nether_star
+wait 5
+useat 300 -60 3
+cmd /setblock 301 -60 3 minecraft:redstone_block
+cmd /item replace entity @s weapon.mainhand with minecraft:air
+wait 10
+button 0 5
+cmd /tp @s 300.5 -59 3.5 0 35
+wait 200
+expect ^mode survival difficulty normal block hellguard mobs none$ :: EE.at(300, -60, 3)
+cmd /tp @s 300.5 -60 0.5 0 22
+cmd /setblock 301 -60 3 minecraft:air
+cmd /setblock 300 -60 3 minecraft:air
+wait 5
+# the statue of Kumbamba, clicked in survival: the block sends the player 100 blocks west, builds the temple and the pyramid around them, puts the statue at 16, 8, 16 and
+# roars (the sound "Aztec roar"). It builds below the clicked block too, so this step has forty layers of stone: in the flat world's four the player falls out of the world.
+cmd /gamerule commandModificationBlockLimit 2000000
+cmd /forceload add 470 -45 670 70
+cmd /tp @s 600.5 -20 0.5 0 35
+cmd /fill 470 -60 -45 650 -20 65 minecraft:stone
+cmd /tp @s 600.5 -19 0.5 0 35
+cmd /setblock 600 -19 3 exploration_expantion:giantplantsummonblock
+wait 40
+useat 600 -19 3
+expect within 20 ^mode survival .*aztecstatue=1 :: EE.at(600, -19, 3)
+wait 60
+expect ^in the temple alive$ :: (Math.abs(mc.player.getX()-500)<3?"in the temple":"at "+mc.player.position())+(mc.player.isAlive()?" alive":" dead")
+shot exploration1122-survival-temple
+logabsent useItemOn threw
+logabsent Exception ticking world
+logabsent NoSuchMethodError
+logabsent AbstractMethodError

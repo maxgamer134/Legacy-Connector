@@ -1,0 +1,5 @@
+{"suite": "buildcraft1710-tank-fluid",
+ "jars": [
+  {"line": ["1.7.10", "buildcraft-7.1.23"], "file": "buildcraft-7.1.23.jar", "project": "6X5wjPTJ", "version": "8fK9j0oy", "size": 2705733, "sha1": "a7b0d9768a679f6098c002dfb212abe7450609f5", "sha512": "ce3065ef1fa9132348db78c54975660b5d72566f949cd505c9a24d830b733c1c558c0dd98da4d63d9005eb45f92bce0c859ad1ed5d6ff0bea811610f7f415772", "url": "https://cdn.modrinth.com/data/6X5wjPTJ/versions/8fK9j0oy/buildcraft-7.1.23.jar"}
+ ],
+ "missing": []}

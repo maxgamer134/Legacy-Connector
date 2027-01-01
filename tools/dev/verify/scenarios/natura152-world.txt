@@ -1,0 +1,29 @@
+# Natura 2.1.5.1 (1.5.2, #751 item 20): the mod's world generators (BaseTreeWorldgen, BaseCropWorldgen, BaseCloudWorldgen) put its trees, berry bushes and clouds into the
+# game's own biomes.
+# judge: a forest from above with the mod's trees or bushes and, if one is in view, a cloud; leaves with their colour, no cut trees at chunk borders.
+mods: 1.5.2 Natura_1.5.2_2.1.5.1
+world: minecraft:normal
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /time set 6000
+cmd /gamemode spectator @s
+js lcT=Java.type; lcBP=lcT("net.minecraft.core.BlockPos"); lcBR=lcT("net.minecraft.core.registries.BuiltInRegistries"); lcOn=function(f){var o="";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p,server.overworld()));}catch(x){o="failed "+x;}});return o;}; lcCount=function(){return lcOn(function(p,l){var H=lcT("net.minecraft.world.level.levelgen.Heightmap$Types").WORLD_SURFACE,o=p.chunkPosition(),n=0,s={};for(var cx=-5;cx<=5;cx++)for(var cz=-5;cz<=5;cz++){var c=l.getChunk(o.x+cx,o.z+cz),X=c.getPos().getMinBlockX(),Z=c.getPos().getMinBlockZ();for(var x=0;x<16;x++)for(var z=0;z<16;z++){var y=c.getHeight(H,x,z);for(var d=-8;d<2;d++){var k=lcBR.BLOCK.getKey(c.getBlockState(new lcBP(X+x,y+d,Z+z)).getBlock());if(k.getNamespace()=="natura"){n++;s[k.getPath()]=(s[k.getPath()]||0)+1;}}}}return "blocks "+n+" kinds "+Object.keys(s).length+" "+JSON.stringify(s);});}; lcUp=function(){return lcOn(function(p,l){l.getChunk(p.blockPosition());var y=l.getHeight(lcT("net.minecraft.world.level.levelgen.Heightmap$Types").MOTION_BLOCKING,p.getBlockX(),p.getBlockZ());p.teleportTo(p.getX(),y+22,p.getZ());return "up";});}; lcGo=function(n){return lcOn(function(p,l){var r=l.findClosestBiome3d(function(b){return b.is(lcT("net.minecraft.tags.BiomeTags").IS_FOREST);},new lcBP(p.getBlockX()+n*600,64,p.getBlockZ()),6400,32,64);if(r==null)return "none";p.teleportTo(r.getFirst().getX()+0.5,120,r.getFirst().getZ()+0.5);return "at "+r.getSecond().unwrapKey().get().location();});}; "ready"
+wait 60
+js lcAt=lcGo(0); lcAt
+expect ^at :: lcAt
+wait 60
+js lcUp()
+look 0 35
+wait 240
+shot natura152-world-1
+expect within 58 ^blocks [1-9] :: lcCount()
+js lcAt=lcGo(1); lcAt
+expect ^at :: lcAt
+wait 60
+js lcUp()
+look 0 35
+wait 240
+shot natura152-world-2
+expect within 58 ^blocks [1-9] :: lcCount()
+logabsent (Exception generating new chunk|Already decorating|NoSuchMethodError|NoSuchFieldError|AbstractMethodError)

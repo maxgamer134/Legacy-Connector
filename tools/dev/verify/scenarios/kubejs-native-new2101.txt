@@ -1,0 +1,26 @@
+# Scripts written for KubeJS 2101 (tools/dev/verify/scenarios/kubejs/new2101) with the layer's old-script support on: nothing about them changes. -plain and -all ask the same with it off and with every file in the old scope.
+failures: all
+kubejs: new2101
+mods: . kubejs-neoforge-2101.7.2-build.381
+mods: . rhino-2101.2.8-build.91
+mods: . better-advanced-tooltips-2101.1.0-build.5
+mods: . jei-1.21.1-neoforge-19.76.1.484
+mods: . mezz_config-1.21.1-neoforge
+world: minecraft:flat
+js T=Java.type; RL=T('net.minecraft.resources.ResourceLocation'); BR=T('net.minecraft.core.registries.BuiltInRegistries'); IS=T('net.minecraft.world.item.ItemStack'); id=function(s){return String(BR.ITEM.getKey(s.getItem()));}; rec=function(n){var r=server.getRecipeManager().byKey(RL.parse(n));return r.isPresent()?r.get().value():null;}; out=function(n){var r=rec(n);if(r===null)return n+' missing';var s=r.getResultItem(server.registryAccess());return s.getCount()+'x '+id(s);}; ins=function(n){var r=rec(n);if(r===null)return n+' missing';var o=[],l=r.getIngredients();for(var i=0;i<l.size();i++){var it=l.get(i).getItems(),p=[];for(var j=0;j<it.length;j++)p.push(id(it[j]).replace('minecraft:',''));p.sort();o.push(p.slice(0,3).join('/'));}return o.join(',');}; comp=function(n,c){var s=rec(n).getResultItem(server.registryAccess());return String(s.getComponentsPatch());}; 'ready'
+expect ^2x kubejs:lc_new iron_ingot,iron_ingot,iron_ingot,iron_ingot$ :: out('kubejs:lc_new/shaped')+' '+ins('kubejs:lc_new/shaped')
+expect ^3x minecraft:stick dirt/sand,stone$ :: out('kubejs:lc_new/shapeless')+' '+ins('kubejs:lc_new/shapeless')
+expect ^1x minecraft:diamond 50$ :: out('kubejs:lc_new/melt')+' '+rec('kubejs:lc_new/melt').getCookingTime()
+expect ^4x minecraft:emerald$ :: out('kubejs:lc_new/custom')
+expect ^2x minecraft:stone_slab$ :: out('kubejs:lc_new/cut')
+expect sharpness.*2 :: comp('kubejs:lc_new/sword')
+expect ^2x minecraft:charcoal$ :: out('kubejs:lc_file')
+expect ^minecraft:stick missing$ :: out('minecraft:stick')
+expect obsidian :: ins('minecraft:piston')
+expect ^true false$ :: (function(){var K=T('net.minecraft.tags.TagKey'),G=T('net.minecraft.core.registries.Registries').ITEM;var h=function(t,i){return BR.ITEM.get(RL.parse(i)).builtInRegistryHolder().is(K.create(G,RL.parse(t)));};return h('c:gems/new','kubejs:lc_new')+' '+h('minecraft:planks','minecraft:oak_planks');})()
+expect ^8$ :: String(new IS(BR.ITEM.get(RL.parse('kubejs:lc_new'))).getMaxStackSize())
+expect ^true$ :: String(server.getPlayerList().getPlayers().get(0).getTags().contains('lc_new_3_apple_x'))
+expect new line :: (function(){var l=new IS(BR.ITEM.get(RL.parse('minecraft:dirt'))).getTooltipLines(T('net.minecraft.world.item.Item$TooltipContext').of(mc.level),mc.player,T('net.minecraft.world.item.TooltipFlag').NORMAL),o=[];for(var k=0;k<l.size();k++)o.push(l.get(k).getString());return o.join('|');})()
+expect ^recipes \d+ sum -?\d+$ :: (function(){var l=[],i=server.getRecipeManager().getRecipes().iterator();while(i.hasNext())l.push(String(i.next().id()));l.sort();return 'recipes '+l.length+' sum '+T('java.util.Objects').hash(T('java.lang.String').join(',',l));})()
+logabsent InvalidInjectionException.*KubeJSOldScripts
+logabsent The old KubeJS calls could not be set up

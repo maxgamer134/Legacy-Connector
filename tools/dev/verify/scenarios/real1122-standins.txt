@@ -1,0 +1,48 @@
+# Answers of the game that were stand-ins before, asked by real mods (1.12.2).
+# Rustic gives its planks and ropes fire odds: the game's fire has to know them, and planks burn (fire1122-early-odds: odds before the registration).
+# Mods take effects off a mob through the collection it hands out (tried on Quark's wraith), and read a language into a Locale of their own (JourneyMap).
+# judge: real1122-standins-wraith: right the pale wraith without the outline of the glowing effect it had, left a zombie in flames
+#   NOPERF=1 SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh real1122-standins
+failures: all
+mods: 1.12.2 rustic-1.1.6
+mods: 1.12.2 Quark-r1.6-179
+mods: 1.12.2 AutoRegLib-1.3-32
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /weather clear
+cmd /difficulty normal
+cmd /gamemode creative @s
+cmd /clear @s
+cmd /fill -12 148 -12 12 148 12 minecraft:stone
+cmd /fill -12 149 -12 12 160 12 minecraft:air
+cmd /fill -12 149 9 12 158 9 minecraft:light_gray_concrete
+cmd /tp @s 0.5 149 0.5 0 5
+wait 40
+js odds=function(id){return R.onServer(function(){var B=Java.type("net.minecraft.core.registries.BuiltInRegistries").BLOCK,L=Java.type("net.minecraft.resources.ResourceLocation"),P=Java.type("net.minecraft.core.BlockPos").ZERO,U=Java.type("net.minecraft.core.Direction").UP,s=B.get(L.parse(id)).defaultBlockState(),w=server.overworld();return id+" "+s.getFireSpreadSpeed(w,P,U)+" "+s.getFlammability(w,P,U);});}; "ready"
+expect ^rustic:planks 5 20$ :: odds("rustic:planks")
+expect ^rustic:rope 20 60$ :: odds("rustic:rope")
+expect ^minecraft:oak_planks 5 20$ :: odds("minecraft:oak_planks")
+# the wraith beside a zombie, both shown burning
+cmd /summon minecraft:zombie 2.5 149 5.5 {NoAI:1b,Invulnerable:1b,Silent:1b,PersistenceRequired:1b,HasVisualFire:1b,Rotation:[180f,0f]}
+cmd /summon quark:wraith -1.5 149 5.5 {NoAI:1b,Invulnerable:1b,Silent:1b,PersistenceRequired:1b,HasVisualFire:1b,Rotation:[180f,0f]}
+wait 40
+js WRAITH=function(){var o=null;server.overworld().getAllEntities().forEach(function(e){if(String(e.getEncodeId())=="quark:wraith")o=e;});return o;}; "ready"
+expect ^wraith true$ :: R.onServer(function(){return "wraith "+(WRAITH()!=null);})
+expect ^effects 2 then 0$ :: R.onServer(function(){var w=WRAITH(),I=Java.type("net.minecraft.world.effect.MobEffectInstance"),E=Java.type("net.minecraft.world.effect.MobEffects");w.addEffect(new I(E.MOVEMENT_SPEED,2000,1));w.addEffect(new I(E.GLOWING,2000,0));var n=w.getActiveEffects().size();R.field(w,"legacy").getActivePotionEffects().clear();return "effects "+n+" then "+w.getActiveEffects().size();})
+expect ^speed as before$ :: R.onServer(function(){var w=WRAITH(),A=Java.type("net.minecraft.world.entity.ai.attributes.Attributes").MOVEMENT_SPEED;return "speed "+(w.getAttribute(A).getModifiers().isEmpty()?"as before":"changed");})
+cmd /tick freeze
+wait 20
+shot real1122-standins-wraith
+cmd /tick unfreeze
+cmd /kill @e[type=!player]
+# a language read into a table of the mod's own
+expect ^own words Stone, Rustic Decorations, nothing.at.all$ :: R.client(function(){var L=Java.type("legacyconnector.v1_12_2.net.minecraft.client.resources.Locale"),M=Java.type("legacyconnector.v1_12_2.net.minecraft.client.Minecraft"),l=new L();l.loadLocaleDataFiles(M.getMinecraft().getResourceManager(),Java.type("java.util.List").of("en_us"));var n=Java.to([],"java.lang.Object[]");return "own words "+l.formatMessage("block.minecraft.stone",n)+", "+l.formatMessage("itemGroup.rustic.decor",n)+", "+l.formatMessage("nothing.at.all",n);})
+expect ^the game still says Stone$ :: R.client(function(){return "the game still says "+Java.type("net.minecraft.locale.Language").getInstance().getOrDefault("block.minecraft.stone");})
+# planks beside a fire that never goes out burn away
+cmd /fill -3 149 3 3 151 3 rustic:planks
+cmd /fill -3 148 4 3 148 4 minecraft:netherrack
+cmd /fill -3 149 4 3 149 4 minecraft:fire
+expect within 120 ^planks burnt$ :: R.onServer(function(){var n=0,P=Java.type("net.minecraft.core.BlockPos"),w=server.overworld();for(var x=-3;x<=3;x++)for(var y=149;y<=151;y++)if(String(w.getBlockState(new P(x,y,3)).getBlock().getDescriptionId()).indexOf("fire")<0&&!w.getBlockState(new P(x,y,3)).isAir())n++;return "planks "+(n<=14?"burnt":n+" of 21 left");})
+logabsent NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|ClassCastException|VerifyError

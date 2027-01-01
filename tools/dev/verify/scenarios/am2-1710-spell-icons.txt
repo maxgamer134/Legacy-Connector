@@ -1,0 +1,76 @@
+# Ars Magica 2 (1.7.10): its spell icons are found (they are unchanged files, which only the user's jar holds with the class-only cache), and the
+# player, the hand and held items draw in first and third person, still and walking. Hooks of the mod run around every player draw.
+mods: 1.7.10 1.7.10_AM2-1.4.0.009
+mods: 1.7.10 AnimationAPI-1.7.10
+failures: all
+world: minecraft:flat
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /fill -6 148 -6 6 148 6 minecraft:stone
+cmd /fill -6 149 6 6 154 6 minecraft:oak_planks
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /clear @s
+slot 0
+wait 40
+expect ^icons 405$ :: (function(){T=function(n){try{return Java.type(n);}catch(e){return Java.type('java.lang.Class').forName(n,true,Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader()).static;}};var f=T("am2.spell.SpellTextureHelper").class.getDeclaredField("icons");f.setAccessible(true);return "icons "+f.get(T("am2.spell.SpellTextureHelper").instance).length;})()
+js mc.gui.getChat().clearMessages(true); "clear"
+cmd /item replace entity @s weapon.mainhand with minecraft:air
+wait 15
+js mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").FIRST_PERSON); "FIRST_PERSON"
+wait 10
+shot am2-empty-first
+js mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").THIRD_PERSON_BACK); "THIRD_PERSON_BACK"
+wait 10
+shot am2-empty-back
+js mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").THIRD_PERSON_FRONT); "THIRD_PERSON_FRONT"
+wait 10
+shot am2-empty-front
+cmd /item replace entity @s weapon.mainhand with minecraft:diamond_sword
+wait 15
+js mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").FIRST_PERSON); "FIRST_PERSON"
+wait 10
+shot am2-sword-first
+js mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").THIRD_PERSON_BACK); "THIRD_PERSON_BACK"
+wait 10
+shot am2-sword-back
+js mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").THIRD_PERSON_FRONT); "THIRD_PERSON_FRONT"
+wait 10
+shot am2-sword-front
+cmd /item replace entity @s weapon.mainhand with minecraft:grass_block
+wait 15
+js mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").FIRST_PERSON); "FIRST_PERSON"
+wait 10
+shot am2-block-first
+js mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").THIRD_PERSON_BACK); "THIRD_PERSON_BACK"
+wait 10
+shot am2-block-back
+js mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").THIRD_PERSON_FRONT); "THIRD_PERSON_FRONT"
+wait 10
+shot am2-block-front
+expect ^spell arsmagica2:.+ :: (function(){var r="none";server.executeBlocking(function(){var B=Java.type("net.minecraft.core.registries.BuiltInRegistries"),it=B.ITEM.keySet().iterator(),all=[];while(it.hasNext()){var k=it.next();if(k.getNamespace()=="arsmagica2"&&k.getPath().indexOf("spell")>=0)all.push(k);}var p=server.getPlayerList().getPlayers().get(0);all.sort();for(var i=0;i<all.length&&i<9;i++)p.getInventory().setItem(i,new (Java.type("net.minecraft.world.item.ItemStack"))(B.ITEM.get(all[i])));r="spell "+all.join(" ");});return r;})()
+wait 10
+js mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").FIRST_PERSON); "FIRST_PERSON"
+wait 10
+shot am2-essence-first
+js mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").THIRD_PERSON_BACK); "THIRD_PERSON_BACK"
+wait 10
+shot am2-essence-back
+js mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").THIRD_PERSON_FRONT); "THIRD_PERSON_FRONT"
+wait 10
+shot am2-essence-front
+cmd /clear @s
+js mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").FIRST_PERSON); "FIRST_PERSON"
+wait 10
+walk forward 20
+shot am2-walked-first
+attack
+wait 2
+shot am2-swing-first
+js mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").THIRD_PERSON_BACK); "THIRD_PERSON_BACK"
+wait 10
+attack
+wait 2
+shot am2-swing-back
+expect ^broken 0 :: "broken "+Java.type("org.kylebeep.legacyconnector.client.ViewGuard").broken()
+logabsent No spell IIcons found

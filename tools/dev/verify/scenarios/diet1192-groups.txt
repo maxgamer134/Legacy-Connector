@@ -1,0 +1,41 @@
+# Diet: the five food groups are loaded from data, an eaten apple raises the fruits of the player, the diet screen opens.
+failures: all
+mods: 1.19.2 diet-forge-2.0.1+1.19.2
+world: minecraft:flat
+expect ^LOADED true$ :: 'LOADED'+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('diet')
+cmd /gamemode creative @s
+cmd /fill -12 148 -12 12 148 12 minecraft:smooth_stone
+cmd /fill -12 149 -12 12 158 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 15
+cmd /clear @s
+wait 20
+expect ^GROUPS 5 .*fruits :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var t=Java.type('com.illusivesoulworks.diet.platform.Services').CAPABILITY.get(p).orElse(null);if(t==null)return 'NO TRACKER';var k=t.getValues().keySet();return 'GROUPS '+k.size()+' '+k;}catch(e){return 'ERR '+e;}}})).get()
+cmd /gamemode survival @s
+wait 5
+expect ^HUNGRY 5$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');p.getFoodData().setFoodLevel(5);return 'HUNGRY '+p.getFoodData().getFoodLevel();}catch(e){return 'ERR '+e;}}})).get()
+wait 20
+js server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var t=Java.type('com.illusivesoulworks.diet.platform.Services').CAPABILITY.get(p).orElse(null);t.setActive(true);t.setValue('fruits',0);return 'reset';}catch(e){return 'ERR '+e;}}})).get()
+cmd /item replace entity @s weapon.mainhand with minecraft:apple 2
+slot 0
+look 0 -30
+wait 5
+holduse 45
+wait 50
+expect ^ATE true$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');return 'ATE '+(p.getFoodData().getFoodLevel()>5);}catch(e){return 'ERR '+e;}}})).get()
+expect ^FRUITS 0[.][0-9]*[1-9] :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');return 'FRUITS '+Java.type('com.illusivesoulworks.diet.platform.Services').CAPABILITY.get(p).orElse(null).getValue('fruits');}catch(e){return 'ERR '+e;}}})).get()
+cmd /gamemode creative @s
+cmd /gamemode survival @s
+cmd /setblock 0 149 3 minecraft:cake
+wait 5
+expect ^CAKE true sugars 0[.][0-9]*[1-9] bites 1$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var t=Java.type('com.illusivesoulworks.diet.platform.Services').CAPABILITY.get(p).orElse(null);t.setActive(true);t.setValue('sugars',0);p.getFoodData().setFoodLevel(5);var BP=Java.type('net.minecraft.core.BlockPos'),V=Java.type('net.minecraft.world.phys.Vec3'),b=new BP(0,149,3),D=Java.type('net.minecraft.core.Direction'),h=new (Java.type('net.minecraft.world.phys.BlockHitResult'))(new V(0.5,149.5,3),D.NORTH,b,false);p.gameMode.useItemOn(p,p.serverLevel(),p.getMainHandItem(),Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,h);return 'CAKE '+(p.getFoodData().getFoodLevel()>5)+' sugars '+t.getValue('sugars')+' bites '+p.serverLevel().getBlockState(b).getValue(Java.type('net.minecraft.world.level.block.CakeBlock').BITES);}catch(e){return 'ERR '+e;}}})).get()
+cmd /gamemode creative @s
+js mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{mc.setScreen(new (Java.type('com.illusivesoulworks.diet.client.screen.DietScreen'))(false));return 'asked';}catch(e){return 'ERR '+e;}}})).get()
+expect ^DietScreen$ :: mc.screen==null?'none':mc.screen.getClass().getSimpleName()
+wait 20
+wait 10
+shot diet-screen
+expect ^closed$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{mc.player.closeContainer();mc.setScreen(null);return 'closed';}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+logabsent An exception was thrown in the code of legacy 1.19.2 mod
+logabsent NoSuchFieldError
+logabsent NoSuchMethodError

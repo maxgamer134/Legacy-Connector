@@ -1,0 +1,18 @@
+# Ripples of the Past (1.16.5) with its PlayerAnimator 0.4.0 beside the 1.21.1 build of the library (#659): the game starts with both and a player is drawn in
+# third person. The 0.4.0 copy runs as playeranimator_l1201 without its mixins (the native build patches the game), so the mod must be told the library is
+# missing and take its stand-in handler; told "present" it throws "is not a player or library mixins failed" at the first rendered player.
+mods: 1.16.5 JJBA-RipplesOfThePast-1.16.5-0.2.2.3b.jar
+mods: 1.16.5 player-animation-lib-forge-0.4.0+1.16.5.jar
+mods: . player-animation-lib-forge-2.0.4+1.21.1.jar
+world: minecraft:flat
+cmd /time set noon
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_FRONT);"camera"
+wait 60
+expect ^handler (?!\S*KosmXPlayerAnimatorInstalled$)\S+$ :: 'handler '+Java.type('com.github.standobyte.jojo.client.playeranim.PlayerAnimationHandler').getPlayerAnimator().getClass().getName()
+expect ^both true true$ :: (function(){var l=Java.type('net.neoforged.fml.ModList').get();return 'both '+l.isLoaded('playeranimator')+' '+l.isLoaded('playeranimator_l1201');})()
+shot jojo1165-playeranim
+logabsent VerifyError
+logabsent library mixins failed
+logabsent cannot be cast to class legacyconnector_relocated
+logabsent Mixin apply failed
+logabsent NoClassDefFoundError: \S*(kosmx|playeranim)

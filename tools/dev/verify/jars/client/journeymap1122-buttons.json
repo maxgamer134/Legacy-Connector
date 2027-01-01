@@ -1,0 +1,6 @@
+{"suite": "journeymap1122-buttons",
+ "jars": [
+  {"line": ["1.12.2", "lctestbuttons1122-1.0"], "file": "lctestbuttons1122-1.0.jar", "generator": "gen_button_mod.py", "sha512": "gen_button_mod.py"},
+  {"line": [".", "journeymap-neoforge-1.21.1-6.0.11"], "file": "journeymap-neoforge-1.21.1-6.0.11.jar", "project": "lfHFW1mp", "version": "qolm27Hq", "size": 4343288, "sha1": "aadce29735396d33d7efdf8713d5d740f8aa48cf", "sha512": "0e8b530c9b3f9ef0bceb1b2fe2aff00c3d52b8bc1834e697f3bea926fc9d76463ed11f1ab15c6fc2ddcdb7e0010a3e9b7cb858bf56d811db768d318ff63ae7b5", "url": "https://cdn.modrinth.com/data/lfHFW1mp/versions/qolm27Hq/journeymap-neoforge-1.21.1-6.0.11.jar"}
+ ],
+ "missing": []}

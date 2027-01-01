@@ -1,0 +1,22 @@
+{
+ "mc": "1.7.10",
+ "forge": "1.7.10-10.13.4.1614-1.7.10",
+ "level-type": "FLAT",
+ "seed": 1234,
+ "spawn": [
+  8,
+  4,
+  8
+ ],
+ "commands": [],
+ "player": {
+  "name": "Alex",
+  "commands": [
+   "gamemode 0 Alex",
+      "give Alex <Botania:waterRing>",
+   "use",
+   "give Alex <Botania:miningRing>",
+   "use"
+  ]
+ }
+}

@@ -1,0 +1,7 @@
+{"suite": "original-baubles-forge1710",
+ "jars": [
+  {"line": ["1.7.10", "BaublesExpanded-2.2.1"], "file": "BaublesExpanded-2.2.1.jar", "project": "pAqS7wsC", "version": "vX4kVuYP", "size": 95027, "sha1": "2e95411d74debb90f1d41a462f9ea850f7b0a0c5", "sha512": "104b7a8674261a70eccace8eb12d2a199ec3615a65f66a1ed801ea7f8a565ced80b224cbaf9b79a5d747a85dcde6a0783acf9a7301f28844d1cfd7831443c2c7", "url": "https://cdn.modrinth.com/data/pAqS7wsC/versions/vX4kVuYP/BaublesExpanded-2.2.1.jar"},
+  {"line": ["1.7.10", "Botania+r1.8-249"], "file": "Botania+r1.8-249.jar", "project": "pfjLUfGv", "version": "Vez9CKSz", "size": 15977344, "sha1": "eee543e33c0f57c93d3d83815576cc96236f56f4", "sha512": "6ef7e504051323a7099482b7584279b0d2534a110cf629c4b78d40bfc8aaa0d7037f517f787d2bb1e7c761ceb0509b3e528bddc229faa50e48362c5e1d6b0e3c", "url": "https://cdn.modrinth.com/data/pfjLUfGv/versions/1.8-249-forge/Botania%2Br1.8-249.jar"},
+  {"line": [".", "curios-neoforge-9.6.1+1.21.1"], "file": "curios-neoforge-9.6.1+1.21.1.jar", "project": "vvuO3ImH", "version": "8lywiRts", "size": 411934, "sha1": "0655348ff267e114dff016332ea7ed4527b43284", "sha512": "da2b98fac6c9c01cddbc37e35392f9ba4ef430b580549297bfbff2f04632d31b63da66f5db281e28bc7828f7a0f31672c0a71008ac8f2f530fe43e78ae0c4bc0", "url": "https://cdn.modrinth.com/data/vvuO3ImH/versions/8lywiRts/curios-neoforge-9.6.1%2B1.21.1.jar"}
+ ],
+ "missing": []}

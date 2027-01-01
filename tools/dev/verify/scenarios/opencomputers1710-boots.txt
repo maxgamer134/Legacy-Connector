@@ -1,0 +1,28 @@
+# OpenComputers 1.8.10 (1.7.10) as it is played: a creative case with parts and the OpenOS floppy, a screen with a keyboard. The machine boots, the screen shows the
+# prompt, and a command typed on the screen answers.
+# judge: oc-world: a screen with text beside a computer case. oc-screen: the screen's window with the OpenOS greeting and the line lcworks twice.
+mods: 1.7.10 OpenComputers-MC1.7.10-1.8.10
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /fill -6 149 -6 8 149 8 minecraft:stone
+cmd /fill -6 150 -6 8 156 8 minecraft:air
+cmd /tp @s 0.5 150 -1.5 0 40
+cmd /clear @s
+wait 20
+js (function(){var out='not run';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),L=server.overworld(),p=server.getPlayerList().getPlayers().get(0),IS=Java.type('net.minecraft.world.item.ItemStack'),W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World');function find(reg,re){var f=null;reg.keySet().forEach(function(k){if(f==null&&re.test((''+k).replace(/_/g,'')))f=k;});return f;}var k=find(R.ITEM,/opencomputers:screen2$/);if(k==null)out='no item';else{p.getInventory().selected=0;p.getInventory().setItem(0,new IS(R.ITEM.get(k),1));p.connection.send(new (Java.type('net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket'))(0));out='HAND '+k;}}catch(e){out='error '+e;}});return out;})()
+wait 10
+use
+wait 5
+expect ^PLACED Screen PARTS ([6-9]|1[0-9]) :: (function(){var out='not run';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),L=server.overworld(),p=server.getPlayerList().getPlayers().get(0),IS=Java.type('net.minecraft.world.item.ItemStack'),W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World');function find(reg,re){var f=null;reg.keySet().forEach(function(k){if(f==null&&re.test((''+k).replace(/_/g,'')))f=k;});return f;}var T=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge');function te(x,y,z){return T.viewOf(L.getBlockEntity(new BP(x,y,z)));}var CX=Java.type('java.lang.Thread').currentThread().getContextClassLoader(),C=Java.type('java.lang.Class');function cl(n){return C.forName(n,true,CX);}var w=W.mcc$wrap(L),IT=cl('li.cil.oc.api.Items'),g=IT.getMethod('get',Java.type('java.lang.String').class);function item(n){var i=g.invoke(null,n);if(i==null)throw 'no '+n;return i;}w.setBlock(1,150,0,item('caseCreative').block(),2,3);w.setBlock(0,151,0,item('keyboard').block(),1,3);var c=te(1,150,0),put=[],not=[];['cpu3','ram5','ram5','graphicsCard2','hdd1','openos','luaBios'].forEach(function(n){var s=item(n).createItemStack(1);for(var i=0;i<c.getSizeInventory();i++)if(c.getStackInSlot(i)==null&&c.isItemValidForSlot(i,s)){c.setInventorySlotContents(i,s);put.push(n+'@'+i);return;}not.push(n);});out='PLACED '+te(0,150,0).getClass().getSimpleName()+' PARTS '+put.length+' '+put+' NOT '+not;}catch(e){out='error '+e;}});return out;})()
+cmd /clear @s
+wait 20
+expect ^STARTED true :: (function(){var out='not run';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),L=server.overworld(),p=server.getPlayerList().getPlayers().get(0),IS=Java.type('net.minecraft.world.item.ItemStack'),W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World');function find(reg,re){var f=null;reg.keySet().forEach(function(k){if(f==null&&re.test((''+k).replace(/_/g,'')))f=k;});return f;}var T=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge');function te(x,y,z){return T.viewOf(L.getBlockEntity(new BP(x,y,z)));}var m=te(1,150,0).machine();out='STARTED '+m.start()+' '+m.lastError();}catch(e){out='error '+e;}});return out;})()
+expect within 60 OpenOS.*# :: (function(){var out='not run';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),L=server.overworld(),p=server.getPlayerList().getPlayers().get(0),IS=Java.type('net.minecraft.world.item.ItemStack'),W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World');function find(reg,re){var f=null;reg.keySet().forEach(function(k){if(f==null&&re.test((''+k).replace(/_/g,'')))f=k;});return f;}var T=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge');function te(x,y,z){return T.viewOf(L.getBlockEntity(new BP(x,y,z)));}var b=te(0,150,0).buffer(),t=[];for(var y=0;y<b.getHeight();y++){var l='';for(var x=0;x<b.getWidth();x++)l+=b.get(x,y);l=l.trim();if(l)t.push(l);}var m=te(1,150,0).machine();out=t.join(' | ')+' RUNNING '+m.isRunning()+' '+m.lastError();}catch(e){out='error '+e;}});return out;})()
+wait 20
+shot oc-world
+use
+wait 10
+type echo lcworks
+key 257
+expect within 10 echo lcworks \\| lcworks :: (function(){var out='not run';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),L=server.overworld(),p=server.getPlayerList().getPlayers().get(0),IS=Java.type('net.minecraft.world.item.ItemStack'),W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World');function find(reg,re){var f=null;reg.keySet().forEach(function(k){if(f==null&&re.test((''+k).replace(/_/g,'')))f=k;});return f;}var T=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge');function te(x,y,z){return T.viewOf(L.getBlockEntity(new BP(x,y,z)));}var b=te(0,150,0).buffer(),t=[];for(var y=0;y<b.getHeight();y++){var l='';for(var x=0;x<b.getWidth();x++)l+=b.get(x,y);l=l.trim();if(l)t.push(l);}out=t.join(' | ');}catch(e){out='error '+e;}});return out;})()
+shot oc-screen

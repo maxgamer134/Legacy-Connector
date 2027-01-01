@@ -52,6 +52,37 @@ class Judge(unittest.TestCase):
         self.assertEqual("NOT RUN", verdict(doc=PART, checks=[check])[3][0][2])
 
 
+class Hang(unittest.TestCase):
+    """A fake verify.sh and clock: the process ends after {@code polls} looks, {@code grow} is the number of looks that add output."""
+
+    def run_watch(self, polls, grow, write=True):
+        with tempfile.TemporaryDirectory() as d:
+            log, now, looks, calls = os.path.join(d, "gradle.log"), [0], [0], []
+            proc = mock.Mock()
+            proc.poll.side_effect = lambda: None if looks[0] < polls else 0
+
+            def sleep(seconds):
+                now[0] += seconds
+                looks[0] += 1
+                if write and looks[0] <= grow:
+                    with open(log, "a") as f:
+                        f.write("x")
+
+            hangs = ci_suite.watch(proc, lambda: [log] if os.path.exists(log) else [], lambda after: calls.append("dump"), lambda: calls.append("stop"),
+                                   quiet=60, clock=lambda: now[0], sleep=sleep)
+        return hangs, calls
+
+    def test_a_silent_server_is_dumped_and_stopped_once(self):
+        hangs, calls = self.run_watch(polls=20, grow=3)
+        self.assertEqual(1, len(hangs))
+        self.assertGreaterEqual(hangs[0], 60)
+        self.assertEqual(["dump"] * ci_suite.DUMPS + ["stop"], calls)
+
+    def test_a_writing_server_and_a_build_without_a_game_are_left_alone(self):
+        self.assertEqual(([], []), self.run_watch(polls=100, grow=100))
+        self.assertEqual(([], []), self.run_watch(polls=100, grow=0, write=False))
+
+
 class Headers(unittest.TestCase):
     def test_a_check_answered_with_other_jars_and_the_suites_own(self):
         with tempfile.TemporaryDirectory() as d:
@@ -129,11 +160,31 @@ class Published(unittest.TestCase):
             self.assertIn("lines cut", text)
             self.assertLess(len(text.splitlines()), 210)
 
+    def test_trim_keeps_a_failing_mixin_plugin(self):
+        log = ("[LegacyConnector] mixin config plugin callback a.b.Plugin.onLoad threw java.lang.NoClassDefFoundError: x; skipped\n"
+               "java.lang.NoClassDefFoundError: x\n\tat a.b.Plugin.onLoad(Plugin.java:1)\nwhat a mod prints\n")
+        text = ci_suite.trim(log)
+        self.assertIn("Plugin.onLoad threw", text)
+        self.assertIn("at a.b.Plugin.onLoad(", text)
+        self.assertNotIn("what a mod prints", text)
+
+    def test_the_whole_logs_are_compressed(self):
+        with tempfile.TemporaryDirectory() as d:
+            ci_suite.keep_whole(d, {"latest.log": "a\nb\n", "game-output.log": ""})
+            self.assertEqual(["latest.log.gz"], os.listdir(os.path.join(d, "full")))
+            with ci_suite.gzip.open(os.path.join(d, "full", "latest.log.gz"), "rb") as f:
+                self.assertEqual(b"a\nb\n", f.read())
+
     def test_the_workflow_uploads_three_text_files_and_pastes_no_input(self):
         with open(os.path.join(ci_suite.ROOT, ".github", "workflows", "suites.yml"), encoding="utf-8") as f:
             text = f.read()
         self.assertEqual(3, len(re.findall(r"^ +build/ci/\$\{\{ matrix\.suite \}\}/(?:metrics\.json|report\.md|log\.txt)$", text, re.M)))
         self.assertNotIn("actions/cache", text)
+        # the whole log only of a failed suite, only compressed, only for a few days
+        whole = text[text.index("- name: Upload the whole log of a failed suite"):text.index("\n  left-out:\n")]
+        self.assertIn("if: failure()", whole)
+        self.assertIn("path: build/ci/${{ matrix.suite }}/full/*.gz\n", whole)
+        self.assertLessEqual(int(re.search(r"retention-days: (\d+)", whole).group(1)), 7)
         self.assertNotRegex(text, r"(?m)^\s*(?:schedule|push|pull_request\w*):")
         for run in re.findall(r"(?m)^ +run: (?:\|\n((?: {10}.*\n)+)|(.*))", text):
             self.assertNotIn("${{", "".join(run))
@@ -176,11 +227,74 @@ class Manifests(unittest.TestCase):
             self.assertIn("    needs: [plan, %s]\n    if: always() && needs.plan.outputs.left_out != ''\n" % job, last)
             self.assertTrue(last.rstrip().endswith("exit 1"))
 
+    def test_a_github_release_asset_is_a_source(self):
+        name = "a mod-1+2.jar"
+        url = "https://github.com/o/r/releases/download/0.1/a%20mod-1%2B2.jar"
+        self.assertEqual(url, suite_jars.github_url("o/r/0.1", name))
+        entry = {"project": "github", "version": "o/r/0.1", "file": name, "url": url}
+        self.assertTrue(suite_jars.known_source(entry))
+        for field, bad in (("url", url.replace("github.com", "github.com.example.org")), ("url", url.replace("/o/", "/other/")),
+                           ("url", url + "?x"), ("version", "o/r"), ("version", "o/r/a/b"), ("version", "../r/0.1")):
+            self.assertFalse(suite_jars.known_source(dict(entry, **{field: bad})), bad)
+
+    def test_a_github_asset_is_pinned_only_with_the_same_bytes(self):
+        with tempfile.TemporaryDirectory() as d:
+            jar, table = os.path.join(d, "x.jar"), os.path.join(d, "github.txt")
+            with open(jar, "wb") as f:
+                f.write(b"jar bytes")
+            with open(table, "w", encoding="utf-8") as f:
+                f.write("# comment\n%s o/r/0.1 x.jar\n" % suite_jars.digest(jar, "sha1"))
+            files, sha1 = suite_jars.github_files(table), suite_jars.digest(jar, "sha1")
+            with mock.patch.object(suite_jars, "request", lambda url, data=None: io.BytesIO(b"jar bytes")):
+                entry = suite_jars.githubbed(jar, sha1, files)
+            self.assertEqual(("github", "o/r/0.1", 9), (entry["project"], entry["version"], entry["size"]))
+            self.assertTrue(suite_jars.known_source(entry))
+            with mock.patch.object(suite_jars, "request", lambda url, data=None: io.BytesIO(b"other bytes")):
+                self.assertIsNone(suite_jars.githubbed(jar, sha1, files))
+
     def test_another_file_is_refused(self):
         with tempfile.TemporaryDirectory() as d, mock.patch.object(suite_jars, "request", lambda url, data=None: io.BytesIO(b"other bytes")):
             with self.assertRaises(ValueError):
                 suite_jars.fetch("mc189", d)
             self.assertEqual([], [f for _, _, files in os.walk(d) for f in files])
+
+    def test_three_sources_and_no_other(self):
+        sha = "ab" * 32
+        old = {"line": ["1.3.1", "Timber"], "file": "[1.3.1] Timber.zip", "project": "mcarchive", "version": sha, "sha512": "0" * 128, "size": 1,
+               "url": "https://b2.mcarchive.net/file/mcarchive/" + sha + "/%5B1.3.1%5D%20Timber.zip"}
+        new = dict(old, project="p", version="v", url=suite_jars.CDN + "p/versions/v/t.zip")
+        self.assertEqual([], suite_jars.bad_entries("s", {"jars": [old]}))
+        self.assertEqual([], suite_jars.bad_entries("s", {"jars": [new]}))
+        third = dict(old, project="curseforge", version="3051450", file="A b-1.0.jar", url="https://mediafilez.forgecdn.net/files/3051/450/A%20b-1.0.jar")
+        self.assertEqual([], suite_jars.bad_entries("s", {"jars": [dict(third, line=["1.12.2", "A b"])]}))
+        self.assertEqual("https://mediafilez.forgecdn.net/files/2283/7/x.jar", suite_jars.curse_url("2283007", "x.jar"))
+        for entry, url in ((third, third["url"].replace("3051/450", "3051/451")), (third, third["url"].replace("mediafilez", "example")), (third, third["url"] + "?x"),
+                           (third, old["url"]), (dict(third, version="../1"), third["url"]), (old, old["url"].replace("https:", "http:")), (old, old["url"].replace("b2.mcarchive.net", "b2.mcarchive.net.example.org")),
+                           (old, old["url"].replace("b2.mcarchive.net", "example.org")), (old, old["url"].replace(sha, "cd" * 32)), (old, old["url"] + "?x"),
+                           (old, "https://b2.mcarchive.net/file/other/" + sha + "/%5B1.3.1%5D%20Timber.zip"), (new, old["url"]), (old, new["url"]),
+                           (new, "https://www.dropbox.com/s/x/Timber.zip?dl=1")):
+            self.assertEqual(1, len(suite_jars.bad_entries("s", {"jars": [dict(entry, url=url)]})), url)
+
+    def test_a_file_of_curseforge_counts_only_with_the_same_bytes(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "renamed.jar")
+            with open(path, "wb") as f:
+                f.write(b"the mod")
+            sha1 = suite_jars.digest(path, "sha1")
+            files = {sha1: ("3051450", "mod-1.0.jar")}
+            with mock.patch.object(suite_jars, "request", lambda url, data=None: io.BytesIO(b"the mod")):
+                entry = suite_jars.cursed(path, sha1, files)
+                self.assertEqual(("mod-1.0.jar", "3051450", 7), (entry["file"], entry["version"], entry["size"]))
+                self.assertTrue(suite_jars.known_source(entry))
+                self.assertIsNone(suite_jars.cursed(path, "0" * 40, files))
+            with mock.patch.object(suite_jars, "request", lambda url, data=None: io.BytesIO(b"another")):
+                self.assertIsNone(suite_jars.cursed(path, sha1, files))
+
+    def test_every_number_of_curseforge_can_be_an_address(self):
+        for sha1, (number, name) in suite_jars.curse_files().items():
+            self.assertRegex(sha1, r"^[0-9a-f]{40}$")
+            self.assertRegex(number, r"^[1-9][0-9]{3,9}$")
+            self.assertRegex(name, suite_jars.FILE)
 
     def test_a_name_inside_a_longer_word_is_another_mod(self):
         self.assertTrue(suite_jars.other_mod("Botania", "aiotbotania-1.14.4-1.1.1.jar"))
@@ -193,6 +307,14 @@ class Manifests(unittest.TestCase):
     def test_the_suite_copy_names_the_exact_files(self):
         doc = {"jars": [{"line": ["1.7.10", "Foo"], "file": "Foo-1.7.10-2.jar"}], "missing": [{"line": ["1.7.10", "Bar"]}]}
         self.assertEqual("# launches: 2\n1.7.10 Foo-1.7.10-2.jar\n", ci_suite.suite_copy("# launches: 2\n1.7.10 Foo\n1.7.10 Bar\n", doc))
+
+
+class LedgerTop(unittest.TestCase):
+    def test_the_report_names_what_was_swallowed(self):
+        log = "[x] LEDGER TOP swallowed 3x n: often|odd\r\n[x] LEDGER TOP swallowed 3x n: often|odd\n"
+        top = ci_suite.ledger_top(log)
+        self.assertEqual(["swallowed 3x n: often|odd"], top)
+        self.assertIn("- swallowed 3x n: often odd", ci_suite.report("s", "PASS", [], [], [], {}, top))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,57 @@
+# Parts of models a tile entity renderer asks for while models are baked (oven and fridge doors), blockstates with several properties in one key (Totemic), and two
+# mods' villager professions of the same short name (engineer).
+# judge: every oven and fridge has its door, no magenta anywhere; the two villagers wear different clothes.
+mods: 1.12.2 CookingForBlockheads_1.12.2
+mods: 1.12.2 Totemic-1.12.2
+mods: 1.12.2 ActuallyAdditions-1.12.2
+mods: 1.12.2 ImmersiveEngineering-0.12-98
+mods: 1.12.2 Baubles-1.12
+failures: all
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /weather clear
+cmd /time set noon
+cmd /fill -12 148 -4 12 148 14 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 20
+wait 40
+cmd /setblock -4 149 4 cookingforblockheads:oven[meta=2]
+cmd /setblock -3 149 4 cookingforblockheads:oven[meta=3]
+cmd /setblock -2 149 4 cookingforblockheads:oven[meta=4]
+cmd /setblock -1 149 4 cookingforblockheads:oven[meta=5]
+cmd /setblock 0 149 4 cookingforblockheads:fridge[meta=2]
+cmd /setblock 1 149 4 cookingforblockheads:fridge[meta=3]
+cmd /setblock 2 149 4 cookingforblockheads:fridge[meta=4]
+cmd /setblock 3 149 4 cookingforblockheads:fridge[meta=5]
+wait 80
+shot kitchen
+cmd /tp @s -2.5 149 1.5 0 15
+wait 20
+shot ovens
+cmd /tp @s 1.5 149 1.5 0 15
+wait 20
+shot fridges
+cmd /fill -6 149 4 6 150 4 minecraft:air
+cmd /setblock -6 149 5 totemic:wooden_pillar[meta=0]
+cmd /setblock -5 149 5 totemic:wooden_pillar[meta=1]
+cmd /setblock -4 149 5 totemic:wooden_pillar[meta=2]
+cmd /setblock -3 149 5 totemic:wooden_pillar[meta=3]
+cmd /setblock -2 149 5 totemic:wooden_pillar_base[meta=0]
+cmd /setblock -1 149 5 totemic:wooden_pillar_base[meta=1]
+cmd /setblock 0 149 5 totemic:wooden_pillar_base[meta=2]
+cmd /setblock 1 149 5 totemic:wooden_pillar_base[meta=3]
+cmd /setblock 2 149 5 totemic:totem_base[meta=0]
+cmd /setblock 3 149 5 totemic:totem_base[meta=1]
+cmd /setblock 4 149 5 totemic:totem_base[meta=2]
+cmd /setblock 5 149 5 totemic:totem_base[meta=3]
+cmd /tp @s -0.5 150 0.5 0 20
+wait 60
+shot pillars
+cmd /fill -6 149 5 6 150 5 minecraft:air
+expect ^2 engineers 2 skins$ :: (function(){var C=Java.type('org.kylebeep.legacyconnector.core.entity.LegacyProfessions'),f=C.class.getDeclaredField('ALL');f.setAccessible(true);var it=f.get(null).values().iterator(),n=0,s={},c=0;while(it.hasNext()){var e=it.next(),k='',t='',m=e.getClass().getDeclaredMethods();for(var j=0;j<m.length;j++){if(m[j].getParameterCount()==0){m[j].setAccessible(true);if(m[j].getName()=='key')k=''+m[j].invoke(e);if(m[j].getName()=='skin')t=''+m[j].invoke(e).get();}}if(k.indexOf('engineer')>=0){n++;if(!s[t]){s[t]=1;c++;}}}return n+' engineers '+c+' skins';})()
+cmd /summon minecraft:villager -1.5 149 3.5 {NoAI:1b,Invulnerable:1b,PersistenceRequired:1b,Rotation:[180f,0f],VillagerData:{profession:"actuallyadditions:engineer",level:2,type:"minecraft:plains"}}
+cmd /summon minecraft:villager 1.5 149 3.5 {NoAI:1b,Invulnerable:1b,PersistenceRequired:1b,Rotation:[180f,0f],VillagerData:{profession:"immersiveengineering:engineer",level:2,type:"minecraft:plains"}}
+cmd /tp @s 0.5 149 0.8 0 10
+wait 60
+shot engineers

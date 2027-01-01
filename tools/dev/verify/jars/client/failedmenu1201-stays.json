@@ -1,0 +1,5 @@
+{"suite": "failedmenu1201-stays",
+ "jars": [
+  {"line": ["1.20.1", "ironfurnaces-1.20.1-4.1.6"], "file": "ironfurnaces-1.20.1-4.1.6.jar", "project": "yPlaLxD1", "version": "fGEswUMR", "size": 609038, "sha1": "ce28ca1679c9c353b8e4391b45499f16b19b6648", "sha512": "1ccccbc2b81f6580424e63e910df53c68bd5ef1fa952a57536b73b88a45466e5105585e0db1e1fa9ad2e764da092341bad1deb474d781edcff83f54e3c432402", "url": "https://cdn.modrinth.com/data/yPlaLxD1/versions/fGEswUMR/ironfurnaces-1.20.1-4.1.6.jar"}
+ ],
+ "missing": []}

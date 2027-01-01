@@ -1,0 +1,45 @@
+# The far land Distant Horizons makes has the heights the world will have there, where an old mod's biome brings its own ground (worldgen.oldBiomeGround):
+# at places of the Darklands, what Distant Horizons keeps is compared with the generator's height with that ground and with the game's own
+mods: 1.7.10 AbyssalCraft-1.7.10
+mods: 1.7.10 Mantle
+mods: . DistantHorizons
+mods: . c2me
+world: minecraft:normal
+cmd /gamemode creative @s
+cmd /tp @s 0.5 150 3000.5 0 35
+wait 400
+expect ^READY :: (function(){J=Java.type;Sys=J('java.lang.System');Th=J('java.lang.Thread');LANDOF=function(x0,x1,z0,z1,step){var r={text:'',over:false};var t=new Th(new (J('java.lang.Runnable'))({run:function(){try{var l=server.overworld(),cs=l.getChunkSource(),g=cs.getGenerator(),src=g.getBiomeSource(),rs=cs.randomState(),smp=rs.sampler(),R=J('net.minecraft.core.registries.Registries'),plain=J('net.minecraft.world.level.levelgen.RandomState').create(g.generatorSettings().value(),server.registryAccess().lookupOrThrow(R.NOISE),l.getSeed()),D=J('com.seibel.distanthorizons.api.DhApi$Delayed'),w=null,c=D.terrainRepo.createSoftCache(),H=J('net.minecraft.world.level.levelgen.Heightmap').Types.OCEAN_FLOOR_WG,far=[],withG=[],without=[],dw=[],dp=[],none=0,why='',t0=Sys.nanoTime();for(var it=D.worldProxy.getAllLoadedLevelWrappers().iterator();it.hasNext();){var q0=it.next(),raw=q0.getWrappedMcObject();if(raw==l)w=q0;}for(var x=x0;x<=x1;x+=step)for(var z=z0;z<=z1;z+=step){if((Sys.nanoTime()-t0)/1e9>40)break;if(!/^abyssalcraft:darklands/.test(String(src.getNoiseBiome(x>>2,20,z>>2,smp).unwrapKey().get().location())))continue;var q=D.terrainRepo.getColumnDataAtBlockPos(w,x,z,c),top=-999;if(q.payload!=null)for(var i=0;i<q.payload.length;i++){var d=q.payload[i];if(d==null||d.blockStateWrapper==null||d.blockStateWrapper.isAir()||!d.blockStateWrapper.isSolid()||/leaves|log|wood/i.test(d.blockStateWrapper.getSerialString()))continue;top=Math.max(top,d.topYBlockPos);}if(top==-999){none++;why=String(q.message);continue;}var a=g.getBaseHeight(x,z,H,l,rs),b=g.getBaseHeight(x,z,H,l,plain);far.push(top);withG.push(a);without.push(b);dw.push(Math.abs(top-a));dp.push(Math.abs(top-b));}var m=function(a){a=a.slice().sort(function(p,q){return p-q;});var n=a.length;return n?a[n>>1]+' p90 '+a[n*9/10|0]+' max '+a[n-1]:'none';};r.text='places '+far.length+' not made '+none+' '+why+' | far land from old ground '+m(dw)+' | from the game\'s '+m(dp)+' | heights far '+m(far)+', old ground '+m(withG)+', game '+m(without);}catch(e){r.text='ERR '+e;}r.over=true;}}),'lc-heights');t.setDaemon(true);t.start();return r;};return 'READY';})()
+wait 900
+expect ^start :: (function(){L1=LANDOF(-800,800,3100,4300,32);return 'start';})()
+wait 200
+expect within 45 ^HILLS over true :: 'HILLS over '+L1.over+' '+L1.text
+wait 900
+expect ^start :: (function(){L2=LANDOF(-800,800,3100,4300,32);return 'start';})()
+wait 200
+expect within 45 ^HILLS over true :: 'HILLS over '+L2.over+' '+L2.text
+wait 900
+expect ^start :: (function(){L3=LANDOF(-800,800,3100,4300,32);return 'start';})()
+wait 200
+expect within 45 ^HILLS over true :: 'HILLS over '+L3.over+' '+L3.text
+wait 900
+expect ^start :: (function(){L4=LANDOF(-800,800,3100,4300,32);return 'start';})()
+wait 200
+expect within 45 ^HILLS over true :: 'HILLS over '+L4.over+' '+L4.text
+wait 900
+expect ^start :: (function(){L5=LANDOF(-800,800,3100,4300,32);return 'start';})()
+wait 200
+expect within 45 ^HILLS over true :: 'HILLS over '+L5.over+' '+L5.text
+wait 900
+expect ^start :: (function(){L6=LANDOF(-800,800,3100,4300,32);return 'start';})()
+wait 200
+expect within 45 ^HILLS over true :: 'HILLS over '+L6.over+' '+L6.text
+wait 900
+expect ^start :: (function(){L7=LANDOF(-800,800,3100,4300,32);return 'start';})()
+wait 200
+expect within 45 ^HILLS over true :: 'HILLS over '+L7.over+' '+L7.text
+wait 900
+expect ^start :: (function(){L8=LANDOF(-800,800,3100,4300,32);return 'start';})()
+wait 200
+expect within 45 ^HILLS over true :: 'HILLS over '+L8.over+' '+L8.text
+shot dh-old-ground
+expect ^FAR LAND ok :: (function(){var m=/places (\d+) .*far land from old ground (\d+) .*from the game's (\d+)/.exec(L8.text);return m&&+m[1]>=40&&+m[2]<=3?'FAR LAND ok':'FAR LAND wrong '+L8.text;})()

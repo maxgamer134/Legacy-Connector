@@ -6,6 +6,7 @@ world: minecraft:flat
 wait 40
 inv
 wait 20
+expect ^CreativeModeInventoryScreen$ :: mc.screen == null ? 'none' : mc.screen.getClass().getSimpleName()
 expect ^added :: (function(){var W=Java.type('wile.engineersdecor.libmc.Guis$UiWidget'),T=Java.type('net.minecraft.network.chat.Component');mc.screen.renderables.add(new W(10,10,120,20,T.literal('old widget')));return 'added '+mc.screen.renderables.size();})()
 wait 20
 shot widget

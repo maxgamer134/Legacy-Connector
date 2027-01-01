@@ -1,0 +1,5 @@
+{"suite": "coremod1122-hooks",
+ "jars": [
+  {"line": ["1.12.2", "lctestcore1122-1.0"], "file": "lctestcore1122-1.0.jar", "generator": "gen_coremod1122_mod.py", "sha512": "gen_coremod1122_mod.py"}
+ ],
+ "missing": []}

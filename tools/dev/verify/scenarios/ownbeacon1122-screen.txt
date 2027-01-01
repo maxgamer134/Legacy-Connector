@@ -1,0 +1,64 @@
+# A 1.12.2 mod's own beacon that keeps all of the original's class: pyramid, beam, colours by glass, screen, payment, effect. Beside it a beacon of the game, built
+# the same, for comparison. The mod is a test jar made by tools/dev/verify/gen_own_beacon_mod.py (no mod at hand keeps all of it).
+# Left: the mod's beacon at -4 150 6, right: the game's at 4 150 6, each on one layer of iron.
+# judge: both beams look alike in every picture (white, then red above the glass; none on the left under the stone); the screen has its buttons and the ingot's slot, with an ingot in it in the last one.
+mods: 1.12.2 lctestbeacon-1.0
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /weather clear
+cmd /time set noon
+cmd /fill -12 148 -8 12 148 14 minecraft:stone
+cmd /tp @s 0.5 149 -4.5 0 -15
+wait 40
+cmd /fill -5 149 5 -3 149 7 minecraft:iron_block
+cmd /fill 3 149 5 5 149 7 minecraft:iron_block
+cmd /setblock -4 150 6 lctestbeacon:beacon
+cmd /setblock 4 150 6 minecraft:beacon
+js lcOwn=function(){var w=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(mc.level),P=Java.type('legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos'),t=w.getTileEntity(new P(-4,150,6));if(t==null)return 'no tile';var s=t.getBeamSegments(),r='level '+t.getLevels()+' parts '+s.size();for(var i=0;i<s.size();i++){var c=s.get(i).getColors();r+=' '+Math.round(c[0]*255)+','+Math.round(c[1]*255)+','+Math.round(c[2]*255);}return r;}; 'ready'
+# white: 249,255,254 is 1.12.2's EnumDyeColor.WHITE
+expect within 10 ^level 1 parts 1 249,255,254$ :: lcOwn()
+wait 60
+shot ownbeacon-white
+cmd /setblock -4 152 6 minecraft:red_stained_glass
+cmd /setblock 4 152 6 minecraft:red_stained_glass
+# the first glass gives its own colour, not a mix: 176,46,38 is 1.12.2's red
+expect within 10 ^level 1 parts 2 249,255,254 176,46,38$ :: lcOwn()
+wait 60
+shot ownbeacon-red
+# the screen: the first layer offers speed and haste; the ingot pays, the button confirms
+cmd /tp @s -3.5 149 2.5 0 -10
+cmd /clear @s
+cmd /item replace entity @s hotbar.4 with minecraft:iron_ingot 2
+wait 20
+useat -4 150 6
+wait 20
+expect ^screen BeaconScreen level 1$ :: (function(){var s=mc.screen;return 'screen '+(s==null?'none':s.getClass().getSimpleName()+' level '+mc.player.containerMenu.getLevels());})()
+js (function(){mc.executeBlocking(function(){var m=mc.player.containerMenu,n=-1;for(var i=1;i<m.slots.size();i++)if(m.slots.get(i).hasItem())n=i;mc.gameMode.handleInventoryMouseClick(m.containerId,n,0,Java.type('net.minecraft.world.inventory.ClickType').QUICK_MOVE,mc.player);});return 'paid in';})()
+wait 10
+expect ^payment true$ :: 'payment '+mc.player.containerMenu.hasPayment()
+js lcPress=function(kind,nth){var r='none';mc.executeBlocking(function(){var s=mc.screen,l=s.children(),k=0;for(var i=0;i<l.size();i++){var b=l.get(i);if(b.getClass().getSimpleName()!=kind||k++!=nth)continue;r=(b.active?'pressed ':'grey ')+kind+' '+nth;s.mouseClicked(b.getX()+b.getWidth()/2,b.getY()+b.getHeight()/2,0);return;}});return r;}; 'ready'
+expect ^pressed BeaconPowerButton 1$ :: lcPress('BeaconPowerButton',1)
+wait 5
+shot ownbeacon-screen
+expect ^pressed BeaconConfirmButton 0$ :: lcPress('BeaconConfirmButton',0)
+# 3 is haste in 1.12.2's Potion ids; it is given for 11 seconds, again every 4. No second power is -1, as ForgeRegistry.getID answers for null
+expect within 15 ^own beacon 1 3 -1, haste true, speed false, ingots 1$ :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),E=Java.type('net.minecraft.world.effect.MobEffects'),w=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(p.level()),P=Java.type('legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos'),t=w.getTileEntity(new P(-4,150,6));return 'own beacon '+t.getField(0)+' '+t.getField(1)+' '+t.getField(2)+', haste '+p.hasEffect(E.DIG_SPEED)+', speed '+p.hasEffect(E.MOVEMENT_SPEED)+', ingots '+p.getInventory().countItem(Java.type('net.minecraft.world.item.Items').IRON_INGOT);}catch(e){return 'ERR '+e;}}})).get();})()
+# an ingot a pipe put into the beacon lies in the screen's slot; it comes out when the screen closes, as in 1.12.2 (one ingot is in the inventory already)
+expect ^piped iron_ingot$ :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),w=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(p.level()),P=Java.type('legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos'),t=w.getTileEntity(new P(-4,150,6)),N=Java.type('net.minecraft.world.item.Items');t.setInventorySlotContents(0,new (Java.type('legacyconnector.v1_12_2.net.minecraft.item.ItemStack'))(Java.type('legacyconnector.v1_12_2.net.minecraft.init.Items').IRON_INGOT));return 'piped '+t.getStackInSlot(0).getItem().getRegistryName().getPath();}catch(e){return 'ERR '+e;}}})).get();})()
+useat -4 150 6
+wait 20
+expect ^payment true .*iron_ingot$ :: 'payment '+mc.player.containerMenu.hasPayment()+' '+mc.player.containerMenu.getSlot(0).getItem()
+shot ownbeacon-screen-haste
+js mc.executeBlocking(function(){mc.player.closeContainer();}); 'closed'
+expect within 10 ^left empty, ingots 2$ :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),w=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(p.level()),P=Java.type('legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos'),t=w.getTileEntity(new P(-4,150,6)),N=Java.type('net.minecraft.world.item.Items');var n=p.getInventory().countItem(N.IRON_INGOT),l=p.level().getEntitiesOfClass(Java.type('net.minecraft.world.entity.item.ItemEntity').class,p.getBoundingBox().inflate(16));for(var i=0;i<l.size();i++)if(l.get(i).getItem().is(N.IRON_INGOT))n+=l.get(i).getItem().getCount();return 'left '+(t.getStackInSlot(0).isEmpty()?'empty':'full')+', ingots '+n;}catch(e){return 'ERR '+e;}}})).get();})()
+# a block that stops the light ends the beam, as with the game's
+cmd /tp @s 0.5 149 -4.5 0 -15
+cmd /setblock -4 154 6 minecraft:stone
+expect within 10 ^level 0 parts 0$ :: lcOwn()
+wait 20
+shot ownbeacon-covered
+cmd /setblock -4 154 6 minecraft:air
+expect within 10 ^level 1 parts 2 :: lcOwn()
+logabsent lctestbeacon.*(Exception|Error)

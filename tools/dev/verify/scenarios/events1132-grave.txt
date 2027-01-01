@@ -1,0 +1,39 @@
+# 1.13.2 in a real client: Corail Tombstone fills its grave in Forge 25's own event for a dead player's drops (PlayerDropsEvent). Without the event the
+# things lie on the ground and there is no grave.
+#   events1132-grave   one grave holding all the player had (next to the death point), nothing on the ground
+# Run: SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh events1132-grave
+mods: 1.13.2 tombstone-1.13.2-3.5.2
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule keepInventory false
+cmd /gamerule doImmediateRespawn true
+cmd /time set 6000
+cmd /weather clear
+wait 40
+expect ^LOADED all$ :: (function(){var L=Java.type('net.neoforged.fml.ModList').get(),m=['tombstone'].filter(function(i){return !L.isLoaded(i);});return 'LOADED '+(m.length?'without '+m.join(' '):'all');})()
+cmd /fill -12 149 -10 12 149 10 minecraft:smooth_stone
+cmd /fill -12 150 -10 12 157 10 minecraft:air
+cmd /tp @s 0 150 0 180 20
+wait 20
+cmd /gamemode survival
+cmd /clear @s
+cmd /give @s minecraft:diamond 5
+cmd /give @s minecraft:oak_log 7
+wait 20
+js var DIAG=function(){var P=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),l=server.overworld(),key=function(s){return ''+R.BLOCK.getKey(s.getBlock());},is=new (Java.type('java.util.function.Predicate'))(function(s){return key(s).indexOf('tombstone:')==0;}),o=[],items=0,at=[];for(var cx=-4;cx<=4;cx++)for(var cz=-4;cz<=4;cz++){var S=l.getChunk(cx,cz).getSections();for(var i=0;i<S.length;i++){if(!S[i].maybeHas(is))continue;var by=l.getSectionYFromSectionIndex(i)*16;for(var x=0;x<16;x++)for(var y=0;y<16;y++)for(var z=0;z<16;z++){var s=S[i].getBlockState(x,y,z);if(!is.test(s))continue;var p=new P(cx*16+x,by+y,cz*16+z),be=l.getBlockEntity(p),n='no-tile';if(be!=null){n=''+be.getClass().getSimpleName();try{var h=be.getInventory(),c=0;for(var k=0;k<h.getSlots();k++)c+=h.getStackInSlot(k).getCount();n+=' holds='+c;}catch(e){n+=' inventory?'+e;}}o.push(key(s)+'@'+p.getX()+','+p.getY()+','+p.getZ()+' '+n);}}}l.getAllEntities().forEach(function(e){if(String(e.getEncodeId())=='minecraft:item'){items++;at.push(e.getItem().getCount()+'x'+R.ITEM.getKey(e.getItem().getItem())+'@'+e.blockPosition().toShortString());}});var pl=server.getPlayerList().getPlayers().get(0),d=pl.getLastDeathLocation(),inv=0;for(var k=0;k<pl.getInventory().getContainerSize();k++)inv+=pl.getInventory().getItem(k).getCount();return 'DIAG blocks=['+o.join('; ')+'] atDeath='+key(l.getBlockState(new P(0,150,0)))+' below='+key(l.getBlockState(new P(0,149,0)))+' items='+items+' ['+at.join('; ')+'] playerHolds='+inv+' died='+(d.isPresent()?d.get().pos().toShortString():'never');}; "defined"
+js var GR=function(){var P=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),l=server.overworld(),g=[],n=0;for(var x=-6;x<=6;x++)for(var y=149;y<=154;y++)for(var z=-6;z<=6;z++){var i=''+R.BLOCK.getKey(l.getBlockState(new P(x,y,z)).getBlock());if(i.indexOf('tombstone:')==0)g.push(i);}l.getAllEntities().forEach(function(e){if(String(e.getEncodeId())=='minecraft:item')n++;});return 'GRAVE '+g.length+' '+g.join(',')+' ITEMS '+n;}; "defined"
+expect ^GRAVE 0  ITEMS 0$ :: server.submit(new (Java.type('java.util.function.Supplier'))(function(){return GR();})).get()
+expect ^DIAG :: server.submit(new (Java.type('java.util.function.Supplier'))(function(){return DIAG();})).get()
+cmd /kill @s
+wait 1
+expect ^DIAG :: server.submit(new (Java.type('java.util.function.Supplier'))(function(){return DIAG();})).get()
+wait 20
+expect ^DIAG :: server.submit(new (Java.type('java.util.function.Supplier'))(function(){return DIAG();})).get()
+wait 60
+expect ^DIAG :: server.submit(new (Java.type('java.util.function.Supplier'))(function(){return DIAG();})).get()
+expect ^DIAG blocks=\[tombstone:grave_\S+ TileEntityGrave holds=12\] atDeath=\S+ below=\S+ items=0 :: server.submit(new (Java.type('java.util.function.Supplier'))(function(){return DIAG();})).get()
+cmd /gamemode creative
+cmd /tp @s 0 151 4 180 25
+wait 40
+shot events1132-grave

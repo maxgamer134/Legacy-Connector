@@ -1,0 +1,23 @@
+# Particles weaker than a tenth, of 1.7.10 and 1.12.2: both versions' particle engines drew at GL_GREATER 0.003921569 (read in the games), the game now drops all below 0.1. A white
+# particle of 6% strength of each version stands before a black wall, on the left 1.7.10's, on the right 1.12.2's; then the same view without them.
+# judge: particles-faint: two dim grey puffs of the same strength, left and right of the middle; particles-faint-none: the black wall alone.
+# Run: SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh particles-faint
+mods: 1.7.10 InventoryTweaks-1.59-dev-152
+mods: 1.12.2 InventoryTweaks-1.63
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /fill -8 149 -8 8 149 4 minecraft:black_concrete
+cmd /fill -8 150 -8 8 158 4 minecraft:air
+cmd /fill -8 150 -6 8 158 -6 minecraft:black_concrete
+cmd /tp @s 0.5 150 0.5 180 0
+wait 60
+js lcOn=function(f){var r="none";mc.executeBlocking(function(){try{r=String(f());}catch(e){r="error "+e;}});return r;}; lc7="legacyconnector.v1_7_10.net.minecraft."; lc12="legacyconnector.v1_12_2.net.minecraft."; lcMax=function(){var m=Java.type("net.minecraft.client.Screenshot").takeScreenshot(mc.getMainRenderTarget()),w=m.getWidth(),h=m.getHeight(),o=[0,0];for(var y=Math.floor(h*0.3);y<h*0.6;y+=2)for(var x=Math.floor(w*0.2);x<w*0.8;x+=2){var c=m.getPixelRGBA(x,y),g=(c>>8)&255,i=x<w*0.45?0:x>w*0.55?1:-1;if(i>=0&&g>o[i])o[i]=g;}m.close();return o;}; "defined"
+expect ^base \d+ \d+$ :: lcOn(function(){lcBase=lcMax();return "base "+lcBase[0]+" "+lcBase[1];})
+shot particles-faint-none
+expect ^put$ :: lcOn(function(){var F=Java.extend(Java.type(lc7+"client.particle.EntityFX"),{onUpdate:function(){}}),M=Java.type(lc7+"client.Minecraft"),f=new F(Java.type(lc7+"world.World").mcc$wrap(mc.level),-1.5,151.6,-3.5,0,0,0);f.setRBGColorF(1,1,1);f.setAlphaF(0.06);f.setParticleTextureIndex(7);f.multipleParticleScaleBy(6);M.getMinecraft().effectRenderer.addEffect(f);return "put";})
+expect ^put$ :: lcOn(function(){var F=Java.extend(Java.type(lc12+"client.particle.Particle"),{onUpdate:function(){}}),M=Java.type(lc12+"client.Minecraft"),f=new F(Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122").wrap(mc.level),2.5,151.6,-3.5,0,0,0);f.setRBGColorF(1,1,1);f.setAlphaF(0.06);f.setParticleTextureIndex(7);f.multipleParticleScaleBy(6);M.getMinecraft().effectRenderer.addEffect(f);return "put";})
+wait 10
+shot particles-faint
+expect ^brighter true true :: lcOn(function(){var n=lcMax();return "brighter "+(n[0]>=lcBase[0]+6)+" "+(n[1]>=lcBase[1]+6)+" ("+lcBase+" now "+n+")";})

@@ -17,22 +17,25 @@ B = "org.kylebeep.legacyconnector."
 
 LANES = {
     "1710": ("var W=J('%sv1_7_10.bridge.EntityBridge'),EP=J('legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer'),"
-             "LS=J('legacyconnector.v1_7_10.net.minecraft.item.ItemStack');function mod(k){return LS.mcc$toModern(k);}function mode(n){return n;}") % B,
+             "V='v1_7_10',LS=J('legacyconnector.v1_7_10.net.minecraft.item.ItemStack');function mod(k){return LS.mcc$toModern(k);}function mode(n){return n;}") % B,
     "1122": ("var W=J('%sv1_12_2.bridge.EntityBridge1122'),EP=J('legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer'),"
-             "LS=J('%sv1_12_2.bridge.Stacks1122');function mod(k){return LS.toModern(k);}"
+             "V='v1_12_2',LS=J('%sv1_12_2.bridge.Stacks1122');function mod(k){return LS.toModern(k);}"
              "function mode(n){return J('legacyconnector.v1_12_2.net.minecraft.inventory.ClickType').values()[n];}") % (B, B),
 }
+# fl: a public field by the class that declares it; the script engine shows no field of an object whose own class is not public (the layer's views)
 COMMON = (
+    "function fl(o,t,n){return J('legacyconnector.'+V+'.net.minecraft.inventory.'+t).class.getField(n).get(o);}"
+    "function sl(c){return fl(c,'Container','inventorySlots');}"
     "function id(s){return s.isEmpty()?'-':String(R.getKey(s.getItem()).getPath())+'*'+s.getCount();}"
     "function oc(p){return EP.mcc$get$openContainer(W.wrap(p));}"
     "function it(s){var k=s.getStack();return k==null?'-':id(mod(k));}"
-    "function mine(s){return s.inventory!=null&&String(s.inventory.getClass().getName()).indexOf('InventoryPlayer')>=0;}")
+    "function mine(s){var v=fl(s,'Slot','inventory');return v!=null&&String(v.getClass().getName()).indexOf('InventoryPlayer')>=0;}")
 SIDE = (
     "function side(p){var c=oc(p),m=p.containerMenu,k=c.getClass(),own=[],bad=0,inv={},l=p.getInventory(),i;"
     "while(String(k.getName()).indexOf('org.kylebeep.')==0)k=k.getSuperclass();"
-    "for(i=0;i<c.inventorySlots.size();i++){var s=c.inventorySlots.get(i),a=it(s);if(a!=id(m.getSlot(i).getItem()))bad++;if(!mine(s)&&a!='-')own.push(i+':'+a);}"
+    "for(i=0;i<sl(c).size();i++){var s=sl(c).get(i),a=it(s);if(a!=id(m.getSlot(i).getItem()))bad++;if(!mine(s)&&a!='-')own.push(i+':'+a);}"
     "for(i=0;i<l.getContainerSize();i++){var t=l.getItem(i);if(!t.isEmpty()){var n=String(R.getKey(t.getItem()).getPath());inv[n]=(inv[n]||0)+t.getCount();}}"
-    "return k.getSimpleName()+' '+c.inventorySlots.size()+'/'+m.slots.size()+' window='+(c.windowId==m.containerId)+' wrong='+bad+' ['+own.join(',')+'] cursor='"
+    "return k.getSimpleName()+' '+sl(c).size()+'/'+m.slots.size()+' window='+(fl(c,'Container','windowId')==m.containerId)+' wrong='+bad+' ['+own.join(',')+'] cursor='"
     "+id(m.getCarried())+' has '+Object.keys(inv).sort().map(function(n){return n+'*'+inv[n];}).join(',')+';';}")
 HEAD = "var J=Java.type,R=J('net.minecraft.core.registries.BuiltInRegistries').ITEM,P=function(){return server.getPlayerList().getPlayers().get(0);};"
 
@@ -51,7 +54,7 @@ def state(lane):
 def clicks(lane, specs, server_side=False, hosted=False):
     """specs: (slot, button, mode); slot a number, 'mine:<item>' the player's slot with it, 'free' an empty one of the player's."""
     player = "P()" if server_side else "mc.player"
-    js = ("var p=%s,c=oc(p);function f(w){var i,s;for(i=0;i<c.inventorySlots.size();i++){s=c.inventorySlots.get(i);"
+    js = ("var p=%s,c=oc(p);function f(w){var i,s;for(i=0;i<sl(c).size();i++){s=sl(c).get(i);"
           "if(mine(s)&&(w==''?it(s)=='-':it(s).indexOf(w+'*')==0))return i;}throw 'no slot with '+w;}" % player)
     for slot, button, mode in specs:
         where = slot if isinstance(slot, int) else "f('%s')" % ("" if slot == "free" else slot.split(":")[1])
@@ -137,7 +140,7 @@ def windows(lane, mods, station, station_kind):
     out += crafting(lane, "ContainerWorkbench", "46/46", False)
     out += [clicks(lane, [("mine:oak_planks", 0, 0), (5, 0, 0)]), sees(lane, "ContainerWorkbench", "46/46", r"0:\w+*\d+,5:oak_planks*2", "-", "stick*4"),
             "shot windows%s-crafting" % lane, "close", inventory(lane, "oak_planks*2,stick*4"), "cmd /clear @s"]
-    out += ["# a trader: an emerald for two apples (the one summoned here, not one of a village nearby)", "cmd /setblock 0 149 2 minecraft:air",
+    out += ["# a trader: an emerald for two apples (the one summoned here; a flat world has villages with their own)", "cmd /setblock 0 149 2 minecraft:air",
             'cmd /summon minecraft:villager 0.5 149 2.5 {NoAI:1b,Silent:1b,VillagerData:{profession:"minecraft:farmer",level:1,type:"minecraft:plains"},'
             'Offers:{Recipes:[{buy:{id:"minecraft:emerald",count:1},sell:{id:"minecraft:apple",count:2},maxUses:99}]}}',
             "cmd /give @s minecraft:emerald 3",
@@ -206,7 +209,7 @@ def carry():
                     what, own.replace("*", r"\*").replace("[", r"\[").replace("]", r"\]"), "true" if what == "furnace" else "false", on_server(unpacked())),
                 "shot carry1710-" + what, "cmd /kill @e[type=minecraft:item]", "cmd /fill -4 149 1 4 151 6 minecraft:air", "cmd /kill @e[type=minecraft:item]",
                 "cmd /clear @s", "slot 8", "look 0 30", "wait 5"]
-    return [("1.7.10", "Mekanism-1.7.10-9.1.1.1031.jar")], out
+    return [("1.7.10", "Mekanism-1.7.10-9.1.1.1031.jar"), ("1.7.10", "ForgeMultipart-1.7.10-1.2.0.345-universal.jar")], out  # required: MekanismItems makes one of its items
 
 
 FIND = ("var J=Java.type,BP=J('net.minecraft.core.BlockPos'),l=server.overworld(),b=null,z;for(z=1;z<=6;z++){var s=l.getBlockState(new BP(0,149,z));"

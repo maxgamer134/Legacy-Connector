@@ -1,0 +1,21 @@
+# A QuarryPlus marker placed on an original 1.12.2 Forge server, far from the spawn chunks (spec forge1122quarry). The mod saves nothing of its own about the
+# chunk: only the ticket in forcedchunks.dat holds it, and its callback reads the marker's tile entity to force the chunk again. After the conversion the
+# chunk is loaded with nobody near, once, and again after a reload.
+#   SEARCH_EXTRA=<test jars> JAVA8_HOME=<Java 8> MINECRAFT_EULA=true tools/dev/verify-client.sh original-tickets-quarry-forge1122
+mods: 1.12.2 AdditionalEnchantedMiner-1.12.2-12.5.7
+world: minecraft:flat
+original: forge1122quarry
+failures: all
+wait 40
+open original-forge1122quarry
+wait 300
+expect ^BLOCK .*markerplus :: (function(){var out='none';server.executeBlocking(function(){try{out='BLOCK '+String(server.overworld().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(1008,4,1009)));}catch(e){out='err '+e;}});return out;})()
+expect ^CHUNK true false$ :: (function(){var out='none';server.executeBlocking(function(){try{var s=server.overworld().getChunkSource();out='CHUNK '+(s.getChunkNow(63,63)!=null)+' '+(s.getChunkNow(83,63)!=null);}catch(e){out='err '+e;}});return out;})()
+expect ^TICKETS true 0$ :: (function(){var out='none';try{var w=mc.gameDirectory.toPath().resolve('saves').resolve('original-forge1122quarry');var t=Java.type('net.minecraft.nbt.NbtIo').read(w.resolve('forcedchunks.dat'));if(t==null||!t.contains('TicketList'))t=Java.type('net.minecraft.nbt.NbtIo').readCompressed(w.resolve('forcedchunks.dat'),Java.type('net.minecraft.nbt.NbtAccounter').unlimitedHeap());out='TICKETS '+Java.type('java.nio.file.Files').exists(w.resolve('forcedchunks.dat.original'))+' '+t.getList('TicketList',10).size();}catch(e){out='err '+e;}return out;})()
+reload
+wait 400
+expect ^CHUNK true false$ :: (function(){var out='none';server.executeBlocking(function(){try{var s=server.overworld().getChunkSource();out='CHUNK '+(s.getChunkNow(63,63)!=null)+' '+(s.getChunkNow(83,63)!=null);}catch(e){out='err '+e;}});return out;})()
+expect ^TICKETS true 0$ :: (function(){var out='none';try{var w=mc.gameDirectory.toPath().resolve('saves').resolve('original-forge1122quarry');var t=Java.type('net.minecraft.nbt.NbtIo').read(w.resolve('forcedchunks.dat'));if(t==null||!t.contains('TicketList'))t=Java.type('net.minecraft.nbt.NbtIo').readCompressed(w.resolve('forcedchunks.dat'),Java.type('net.minecraft.nbt.NbtAccounter').unlimitedHeap());out='TICKETS '+Java.type('java.nio.file.Files').exists(w.resolve('forcedchunks.dat.original'))+' '+t.getList('TicketList',10).size();}catch(e){out='err '+e;}return out;})()
+shot original-tickets-quarry-forge1122
+# damage asked about outside a hit: the protection step alone, on a mob with Resistance II (10 damage, 6 left); it threw EmptyStackException
+expect ^DMG 6.0$ :: (function(){var out='none';server.executeBlocking(function(){try{var L=server.overworld();var z=new (Java.type('net.minecraft.world.entity.monster.Zombie'))(L);z.addEffect(new (Java.type('net.minecraft.world.effect.MobEffectInstance'))(Java.type('net.minecraft.world.effect.MobEffects').DAMAGE_RESISTANCE,1000,1));out='DMG '+Java.type('org.kylebeep.legacyconnector.v1_7_10.entity.ModernAccess').damageAfterMagicAbsorb(z,L.damageSources().generic(),10.0).toFixed(1);}catch(e){out='err '+e;}});return out;})()

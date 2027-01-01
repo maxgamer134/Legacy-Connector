@@ -1,0 +1,14 @@
+# An item with a renderer of its own for the hand only (its IItemRenderer declines INVENTORY) is drawn as its icon in a slot, and an enchanted one shimmers there
+# (RenderItem.renderItemAndEffectIntoGUI). The game adds no shimmer to an item that draws itself: the enchanted one looked like the plain one.
+# Slot 1 holds the plain item, slot 2 the enchanted one, slot 3 a vanilla sword enchanted. SHIMMER: the pixels of slot 2 that differ from slot 1.
+# judge: icon-shimmer: the second item has the moving violet shimmer on its pixels only (no square around it), as the sword beside it.
+failures: all
+mods: 1.7.10 HBM-NTM-[1.0.27_X5687]
+cmd /gamemode creative @s
+cmd /fill -6 148 -6 6 156 6 minecraft:black_concrete hollow
+cmd /tp @s 0.5 149 0.5 0 0
+expect ^ITEM hbm:.+ :: (function(){var J=Java.type,F=J('legacyconnector.v1_7_10.net.minecraftforge.client.MinecraftForgeClient'),R=J('legacyconnector.v1_7_10.net.minecraftforge.client.IItemRenderer$ItemRenderType'),S=J('net.minecraft.world.item.ItemStack'),L=J('legacyconnector.v1_7_10.net.minecraft.item.ItemStack'),B=J('legacyconnector.v1_7_10.net.minecraft.item.ItemBlock'),G=J('net.minecraft.core.registries.BuiltInRegistries').ITEM,found='none';mc.executeBlocking(function(){G.keySet().forEach(function(k){if(found!='none'||k.getNamespace()!='hbm')return;try{var v=L['mcc$wrap'](new S(G.get(k)));if(v==null||v.getItem() instanceof B||v.getItem().getItemStackLimit()!=1)return;if(F.getItemRenderer(v,R.EQUIPPED)!=null&&F.getItemRenderer(v,R.INVENTORY)==null&&v.getIconIndex()!=null)found=String(k);}catch(e){}});});if(found!='none'){var s=server.createCommandSourceStack().withSuppressedOutput();server.executeBlocking(function(){var c=server.getCommands();c.performPrefixedCommand(s,'item replace entity @a hotbar.0 with '+found);c.performPrefixedCommand(s,'item replace entity @a hotbar.1 with '+found+'[enchantments={levels:{"minecraft:unbreaking":1}}]');c.performPrefixedCommand(s,'item replace entity @a hotbar.2 with minecraft:iron_sword[enchantments={levels:{"minecraft:unbreaking":1}}]');});}return 'ITEM '+found;})()
+slot 7
+wait 60
+shot icon-shimmer
+expect ^SHIMMER [1-9]\d+ of 256$ :: (function(){var out='not run';mc.executeBlocking(function(){var im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=mc.getWindow(),s=w.getGuiScale(),x0=Math.floor(w.getGuiScaledWidth()/2)-88,y0=w.getGuiScaledHeight()-19,n=0;for(var j=0;j<16;j++)for(var i=0;i<16;i++){var a=im.getPixelRGBA(Math.floor((x0+i+0.5)*s),Math.floor((y0+j+0.5)*s)),b=im.getPixelRGBA(Math.floor((x0+20+i+0.5)*s),Math.floor((y0+j+0.5)*s));if(Math.abs((a&255)-(b&255))+Math.abs(((a>>8)&255)-((b>>8)&255))+Math.abs(((a>>16)&255)-((b>>16)&255))>12)n++;}im.close();out='SHIMMER '+n+' of 256';});return out;})()

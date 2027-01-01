@@ -1,0 +1,15 @@
+# OpenBlocks 1.6 (1.7.10): the Last Stand enchantment takes experience instead of a deadly hit. OpenMods Lib's coremod puts its PlayerDamageEvent behind the
+# absorption step of EntityPlayer.damageEntity (CoremodSites.PLAYER_DAMAGE_LEFT) and the hang glider's pose at the end of RenderPlayer.rotateCorpse
+# (CoremodSites.Client.ROTATE_CORPSE); both went missing while FML's stand-in remapper had no SRG names for the classes shown to coremods.
+# Checks: both places hold a hook; 10 magic damage at 3 health leaves the wearer alive at 1 health and with less experience; without the enchantment the same
+# hit is not softened (the health would fall to 0, so 2 damage: 3 -> 1 with no experience taken).
+mods: 1.7.10 OpenModsLib-1.7.10-0.10.1
+mods: 1.7.10 OpenBlocks-1.7.10-1.6
+cmd /gamemode survival
+cmd /gamerule naturalRegeneration false
+wait 20
+expect ^places true true$ :: (function(){var C=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites');var K=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites$Client');return 'places '+C.PLAYER_DAMAGE_LEFT.active()+' '+K.ROTATE_CORPSE.active();})()
+js lsHit=function(levels,damage){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);var I=Java.type('net.minecraft.world.item.Items'),S=Java.type('net.minecraft.world.item.ItemStack'),R=Java.type('net.minecraft.core.registries.Registries'),E=Java.type('net.minecraft.world.entity.EquipmentSlot');var s=new S(I.LEATHER_CHESTPLATE);if(levels>0){var it=server.registryAccess().registryOrThrow(R.ENCHANTMENT).holders().iterator(),h=null;while(it.hasNext()){var x=it.next();if(/^openblocks:.*last_?stand/.test(String(x.key().location())))h=x;}if(h==null){r='no enchantment';return;}s.enchant(h,levels);}p.setItemSlot(E.CHEST,s);p.setExperienceLevels(30);p.setExperiencePoints(0);p.setHealth(3);p.invulnerableTime=0;p.hurt(p.damageSources().magic(),damage);r='health '+p.getHealth().toFixed(1)+' paid '+(p.experienceLevel<30);}catch(e){r='err '+e;}});return r;};'ready'
+expect ^health 1\.0 paid true$ :: lsHit(2,10)
+expect ^health 1\.0 paid false$ :: lsHit(0,2)
+logabsent A coremod hook failed

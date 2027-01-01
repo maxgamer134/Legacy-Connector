@@ -1,0 +1,27 @@
+# A land mob of a 1.12.2 mod (Techguns' zombie soldier) in deep water: its swimming task keeps it at the surface although it sinks at 1.12.2's speed again (0.02 a tick).
+# judge: swim-surface: the soldier with its head out of the water in a glass basin.
+failures: all
+mods: 1.12.2 techguns-2.2.0.1
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+expect ^function$ :: typeof R.client
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /time set 18000
+cmd /weather clear
+cmd /difficulty normal
+cmd /fill -3 148 3 3 156 9 minecraft:glass
+cmd /fill -2 149 4 2 156 8 minecraft:water
+cmd /tp @s 0.5 157 -2.5 0 15
+cmd /setblock 0 156 -3 minecraft:glass
+cmd /clear @s
+cmd /effect give @s minecraft:night_vision infinite 0 true
+wait 20
+js function MOB(p){var it=p.serverLevel().getAllEntities().iterator();while(it.hasNext()){var e=it.next();if(e.getTags().contains('swimmer'))return e;}return null;} 'find'
+cmd /summon techguns:zombiesoldier 0.5 150 6.5 {PersistenceRequired:1b,Tags:["swimmer"]}
+wait 5
+expect ^SINK -0\.100 :: R.onServer(function(p){var e=MOB(p),V=Java.type('net.minecraft.world.phys.Vec3');return 'SINK '+e.getFluidFallingAdjustedMovement(0.08,true,new V(0,-0.08,0)).y.toFixed(3)+' in water '+e.isInWater()+' y'+e.getY().toFixed(2);})
+wait 200
+expect ^SWIMS y15[5-7]\. :: R.onServer(function(p){return 'SWIMS y'+MOB(p).getY().toFixed(2)+' alive '+MOB(p).isAlive();})
+wait 60
+expect ^SWIMS y15[5-7]\. :: R.onServer(function(p){return 'SWIMS y'+MOB(p).getY().toFixed(2)+' alive '+MOB(p).isAlive();})
+shot swim-surface

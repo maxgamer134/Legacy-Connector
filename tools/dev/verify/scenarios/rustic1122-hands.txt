@@ -1,0 +1,29 @@
+# Rustic 1.12.2's Fullmetal effect cancels RenderHandEvent, draws the hands itself with ItemRenderer.renderItemInFirstPerson(partialTicks) and lays a metal
+# picture over the screen. That method was empty: no hand and no item in first person while the effect lasts. The room is black, so the lit pixels in the lower right part are
+# the hand and its sword. HANDS counts RenderSpecificHandEvent, which 1.12 posts once for each hand and frame, over the frames drawn.
+# judge: rustic-hand-effect shows one sword in the hand where rustic-hand-plain has it (not two), and rustic-arm-effect one arm.
+failures: all
+mods: 1.12.2 rustic-1.2.0
+cmd /gamemode creative @s
+cmd /fill -6 148 -6 6 156 6 minecraft:black_concrete hollow
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /effect give @s minecraft:night_vision 600 0 true
+cmd /item replace entity @s weapon.mainhand with minecraft:diamond_sword
+slot 0
+js mc.options.hideGui=false; 'shown'
+wait 60
+expect ^ready$ :: lcHand=function(){var out='not run';mc.executeBlocking(function(){var im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=im.getWidth(),h=im.getHeight(),n=0,sx=0,sy=0;for(var y=Math.floor(h/3);y<h;y++)for(var x=Math.floor(w/2);x<w;x++){var c=im.getPixelRGBA(x,y);if((c&255)+((c>>8)&255)+((c>>16)&255)>150){n++;sx+=x;sy+=y;}}im.close();lcLit=n;out='LIT '+(n/w/h*100).toFixed(1)+' at '+(n?(sx/n/w).toFixed(2)+' '+(sy/n/h).toFixed(2):'-');});return out;};'ready'
+expect ^LIT (?!0\.0) :: lcHand()
+shot rustic-hand-plain
+expect ^kept$ :: (function(){lcHand();lcPlain=lcLit;return 'kept';})()
+cmd /effect give @s rustic:fullmetal 600 0 true
+wait 60
+expect ^effect true$ :: 'effect '+mc.player.getActiveEffects().stream().anyMatch(function(e){return String(e).indexOf('fullmetal')>=0;})
+shot rustic-hand-effect
+expect ^HAND as before :: (function(){var a=lcHand();return 'HAND '+(lcLit>lcPlain*0.4&&lcLit<lcPlain*2.5?'as before':'changed')+' '+a+' plain '+lcPlain+' now '+lcLit;})()
+cmd /item replace entity @s weapon.mainhand with minecraft:air
+wait 30
+shot rustic-arm-effect
+expect ^LIT (?!0\.0) :: lcHand()
+cmd /effect clear @s
+logabsent drawing the first-person hand

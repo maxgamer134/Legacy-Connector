@@ -29,9 +29,10 @@ useitem
 wait 40
 expect ^BOOK .*GuiResearchBrowser :: 'BOOK '+(mc.screen!=null&&mc.screen.legacy?mc.screen.legacy().getClass().getName():mc.screen)
 shot draw348-book-new
-expect ^TABS [2-9] :: mc.executeBlocking(function(){var g=mc.screen.legacy(),f=null,c=g.getClass();while(c!=null&&f==null){try{f=c.getDeclaredField('buttonList');}catch(e){c=c.getSuperclass();}}f.setAccessible(true);var l=f.get(g),n=0,last=null;for(var i=0;i<l.size();i++)if(/CategoryButton/.test(l.get(i).getClass().getName())){n++;last=l.get(i);}dN=n;dB=last;});'TABS '+dN
-js dCat=function(){var f=Java.type('thaumcraft.client.gui.GuiResearchBrowser').class.getDeclaredField('selectedCategory');f.setAccessible(true);return ''+f.get(null);}; dOld=dCat(); 'open '+dOld+' click at '+dB.x+' '+dB.y
-js mc.executeBlocking(function(){mc.screen.mouseClicked(dB.x+6,dB.y+6,0);mc.screen.mouseReleased(dB.x+6,dB.y+6,0);}); 'clicked'
+# the button's class is not public: its place is read through the game's class, else it is undefined and the click goes nowhere
+expect ^TABS [2-9] :: mc.executeBlocking(function(){var g=mc.screen.legacy(),f=null,c=g.getClass();while(c!=null&&f==null){try{f=c.getDeclaredField('buttonList');}catch(e){c=c.getSuperclass();}}f.setAccessible(true);var l=f.get(g),n=0,last=null;for(var i=0;i<l.size();i++)if(/CategoryButton/.test(l.get(i).getClass().getName())){n++;last=l.get(i);}var B=Java.type('legacyconnector.v1_12_2.net.minecraft.client.gui.GuiButton').class;dN=n;dX=B.getField('x').getInt(last)+6;dY=B.getField('y').getInt(last)+6;});'TABS '+dN
+js dCat=function(){var f=Java.type('thaumcraft.client.gui.GuiResearchBrowser').class.getDeclaredField('selectedCategory');f.setAccessible(true);return ''+f.get(null);}; dOld=dCat(); 'open '+dOld+' click at '+dX+' '+dY
+js mc.executeBlocking(function(){mc.screen.mouseClicked(dX,dY,0);mc.screen.mouseReleased(dX,dY,0);}); 'clicked'
 wait 30
 # the picture of the other category is worth something only when another one is open
 expect ^CATEGORY true :: 'CATEGORY '+(dCat()!=dOld)+' '+dOld+' -> '+dCat()

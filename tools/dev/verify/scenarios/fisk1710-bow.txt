@@ -4,6 +4,7 @@
 # BOW_HALF_DRAW on the bow's pull item property (bowPull moves the pull into the model bracket 1.7.10 showed). Checks: the places hold the hooks and
 # answer 22 and 30; the bow pull property is the wrapper; 20 ticks stays below the half drawn bracket (0.65), 22 ticks reaches the full one (0.9), a
 # pull already past it is kept.
+# Each of Minecraft's classes is shown once to a transformer that patched it: shown again, the mod logged "Patching Class ItemBow FAILED!" for all of them.
 mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
 wait 40
 expect ^places true true$ :: (function(){var C=Java.type("org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites$Client");return "places "+C.BOW_FULL_DRAW.active()+" "+C.BOW_HALF_DRAW.active();})()
@@ -11,3 +12,4 @@ expect ^times 22 30$ :: (function(){var r="";mc.executeBlocking(function(){try{v
 expect ^pull 0\.43 0\.90 1\.10$ :: (function(){var r="";mc.executeBlocking(function(){try{var C=Java.type("org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites$Client");r="pull "+C.bowPull(1.0,20,mc.player).toFixed(2)+" "+C.bowPull(0.5,22,mc.player).toFixed(2)+" "+C.bowPull(1.1,22,mc.player).toFixed(2);}catch(e){r="pull error "+e;}});return r;})()
 expect ^wrapped true$ :: (function(){var P=Java.type("net.minecraft.client.renderer.item.ItemProperties"),S=Java.type("net.minecraft.world.item.ItemStack"),I=Java.type("net.minecraft.world.item.Items"),R=Java.type("net.minecraft.resources.ResourceLocation");var f=P.getProperty(new S(I.BOW),R.withDefaultNamespace("pull"));return "wrapped "+(f!=null&&String(f.getClass().getName()).indexOf("CoremodClientSites")>=0);})()
 logabsent A coremod hook failed \(bow
+logabsent Patching Class \S+ FAILED

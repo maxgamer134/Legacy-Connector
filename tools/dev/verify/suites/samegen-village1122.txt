@@ -1,5 +1,6 @@
 # Two new worlds of one seed around the village nearest to 0,0 (1.12.2): the village's buildings, the mods' among them, stand in the same places both times.
 # A village of the old game cannot be laid beside it: the hosted overworld has other ground, so other villages.
+# CI requires a legacy building in both launches and matching layouts; after a local run use world_compare.py --require-villages on the fingerprint folder.
 # launches: 2
 # fresh-world: yes
 # env: LC_FINGERPRINT_VILLAGE=1

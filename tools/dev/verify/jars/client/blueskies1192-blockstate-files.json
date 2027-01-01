@@ -1,0 +1,6 @@
+{"suite": "blueskies1192-blockstate-files",
+ "jars": [
+  {"line": ["1.19.2", "blue_skies-1.19.2-1.3.20"], "file": "blue_skies-1.19.2-1.3.20.jar", "project": "DOSy3C4M", "version": "xwuzuWll", "size": 82865712, "sha1": "021d984448afab3d062c62bc09f94b766f51c3a7", "sha512": "6a6b134d4792cb5ab240be074eaff08be9aeb58c54f691cc412db150ac2ce3152a5aef7eae7d80b38729ab768dfc277140dbb7fa44f15c841e1fabee7997a05e", "url": "https://cdn.modrinth.com/data/DOSy3C4M/versions/xwuzuWll/blue_skies-1.19.2-1.3.20.jar"},
+  {"line": ["1.19.2", "structure_gel-1.19.2-2.7.3"], "file": "structure_gel-1.19.2-2.7.3.jar", "project": "T8TGycIQ", "version": "bsBVjIWk", "size": 706623, "sha1": "bb51b7f6c13ece3dd15f417b2442a9b435841b88", "sha512": "3d5a2dcef1f41ad5ae814b9a8bfa692c98814eed0adcb5e030c42437edc3b101052401f511c0f2418877abadebe9640c359735955787db511b1ac84587e45407", "url": "https://cdn.modrinth.com/data/T8TGycIQ/versions/bsBVjIWk/structure_gel-1.19.2-2.7.3.jar"}
+ ],
+ "missing": []}

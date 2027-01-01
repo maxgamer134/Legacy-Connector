@@ -1,0 +1,83 @@
+# The Midnight 0.3.5 (1.12.2, #134): what the report left untested. Read from the mod: five tiers of tools (59, 150, 350, 850, 1561, and one use more: 1.12.2 broke a tool when its damage went over that); a thrown geode breaks on
+# stone and leaves a dark pearl; miasma turns the water it runs into to nightstone, and lava to miasma surface; a Rifter without a rift near loses 2 health a second in the
+# overworld, with one it hunts; the Nova flies at the player and hits; a rift under light or by day grows unstable and pulls what is within 8 blocks, one that is open takes the
+# player to the Midnight.
+# judge: nightstone in the channel, glowing miasma beside it; the Rifter and the Nova with their models; the rift, purple and torn; then the Midnight: dark sky, purple ground, plants.
+mods: 1.12.2 themidnight-0.3.5
+world: minecraft:normal
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule fallDamage false
+cmd /difficulty normal
+cmd /time set 18000
+cmd /fill -14 198 -14 14 198 14 minecraft:stone
+cmd /fill -14 199 -14 14 210 14 minecraft:air
+cmd /tp @s 0.5 199 -8.5 0 15
+wait 60
+js lcT=Java.type; lcR=lcT("net.minecraft.core.registries.BuiltInRegistries"); lcS=lcT("net.minecraft.world.item.ItemStack"); lcBP=lcT("net.minecraft.core.BlockPos"); lcRL=lcT("net.minecraft.resources.ResourceLocation"); lcM="com.mushroom.midnight.common."; lcOn=function(f){var o="";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p,p.serverLevel()));}catch(x){o="failed "+x;}});return o;}; lcId=function(l,x,y,z){return String(lcR.BLOCK.getKey(l.getBlockState(new lcBP(x,y,z)).getBlock()));}; lcMid=function(l,path){for(var e of l.getAllEntities())if(String(lcR.ENTITY_TYPE.getKey(e.getType()))=="midnight:"+path)return e;return null;}; lcMake=function(l,path,x,y,z){return lcR.ENTITY_TYPE.get(lcRL.parse("midnight:"+path)).spawn(l,new lcBP(x,y,z),lcT("net.minecraft.world.entity.MobSpawnType").COMMAND);}; "ready"
+expect ^uses 60 151 351 851 1562$ :: lcOn(function(p,l){var o="uses";for(var n of ["shadowroot","nightstone","ebonys","nagrilite","tenebrum"])o+=" "+new lcS(lcR.ITEM.get(lcRL.parse("midnight:"+n+"_pickaxe"))).getMaxDamage();return o;})
+# the geode, thrown at the stone in front of the feet
+expect ^geode true$ :: lcOn(function(p,l){p.getInventory().clearContent();p.getInventory().setItem(0,new lcS(lcR.ITEM.get(lcRL.parse("midnight:geode")),4));p.inventoryMenu.broadcastChanges();return "geode "+!p.getInventory().getItem(0).isEmpty();})
+slot 0
+look 0 60
+wait 10
+useitem
+expect within 10 ^pearl$ :: lcOn(function(p,l){for(var e of l.getAllEntities())if(e instanceof lcT("net.minecraft.world.entity.item.ItemEntity")&&String(lcR.ITEM.getKey(e.getItem().getItem()))=="midnight:dark_pearl")return "pearl";for(var i=0;i<36;i++)if(String(lcR.ITEM.getKey(p.getInventory().getItem(i).getItem()))=="midnight:dark_pearl")return "pearl";return "none";})
+# two channels, one with water, one with lava, the miasma set last
+cmd /fill -4 199 -4 4 199 0 minecraft:stone
+cmd /setblock -2 199 -1 minecraft:water
+cmd /setblock 2 199 -1 minecraft:lava
+wait 10
+cmd /setblock -2 199 -2 midnight:miasma
+cmd /setblock 2 199 -2 midnight:miasma
+expect within 20 ^midnight:nightstone midnight:miasma_surface$ :: lcOn(function(p,l){return lcId(l,-2,199,-1)+" "+lcId(l,2,199,-1);})
+cmd /tp @s 0.5 202 -7.5 0 35
+wait 20
+shot midnight1122-miasma
+cmd /fill -4 199 -4 4 199 0 minecraft:air
+cmd /tp @s 0.5 199 -8.5 0 5
+# the Rifter alone wastes away
+expect ^rifter 20$ :: lcOn(function(p,l){var e=lcMake(l,"rifter",0,199,-2);return "rifter "+Math.round(e.getHealth());})
+wait 12
+shot midnight1122-rifter
+expect within 15 ^wasting$ :: lcOn(function(p,l){var e=lcMid(l,"rifter");return e==null||e.getHealth()<=16?"wasting":"health "+e.getHealth();})
+expect within 30 ^gone$ :: lcOn(function(p,l){return lcMid(l,"rifter")==null?"gone":"there";})
+# the Nova
+cmd /gamemode survival @s
+wait 5
+expect ^nova 16$ :: lcOn(function(p,l){return "nova "+Math.round(lcMake(l,"nova",0,200,-1).getHealth());})
+wait 8
+shot midnight1122-nova
+expect within 30 ^hit$ :: lcOn(function(p,l){var e=lcMid(l,"nova");return p.getHealth()<p.getMaxHealth()?"hit":"health "+p.getHealth()+" nova "+(e==null?"gone":e.position());})
+expect ^cleared$ :: lcOn(function(p,l){var e=lcMid(l,"nova");if(e!=null)e.discard();p.setHealth(p.getMaxHealth());return "cleared";})
+# a rift, made as the mod's own spawner makes one
+js lcRift=function(l,x,y,z){var W=lcT("org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122").wrap(l),P=lcT("legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos"),A=lcT(lcM+"entity.RiftAttachment"),m=lcT(lcM+"world.GlobalBridgeManager").getServer(),b=m.createBridge(new A(new P(x,y,z),0.0)),r=new (lcT(lcM+"entity.EntityRift"))(W);r.acceptBridge(b);b.getAttachment().apply(r);m.addBridge(b);return W.spawnEntity(r);}; "ready"
+expect ^rift true$ :: lcOn(function(p,l){return "rift "+lcRift(l,0,199,0);})
+wait 40
+shot midnight1122-rift
+expect ^stable$ :: lcOn(function(p,l){var r=lcMid(l,"rift");return r==null?"no rift":lcT("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122").wrap(r).isUnstable()?"unstable":"stable";})
+# daylight makes it unstable: it pulls the cow in
+cmd /summon minecraft:cow 0.5 199 6.5 {Tags:["lccow"],attributes:[{id:"minecraft:generic.movement_speed",base:0.0d}]}
+cmd /gamemode creative @s
+cmd /time set 6000
+expect within 20 ^pulled$ :: lcOn(function(p,l){for(var e of l.getAllEntities())if(e.getTags().contains("lccow"))return e.getZ()<5?"pulled":"at "+e.getZ();return "pulled";})
+expect within 30 ^closed$ :: lcOn(function(p,l){return lcMid(l,"rift")==null?"closed":"there";})
+# through an open one
+cmd /time set 18000
+cmd /kill @e[type=minecraft:cow]
+cmd /tp @s 0.5 199 -8.5 0 5
+wait 20
+expect ^rift true$ :: lcOn(function(p,l){return "rift "+lcRift(l,0,199,0);})
+wait 40
+cmd /tp @s 0.5 199 0.5 0 5
+expect within 120 ^there, standing$ :: lcOn(function(p,l){var d=String(l.dimension().location());return d.indexOf("midnight")<0?d:p.getY()<1?"fell to "+p.getY():"there, standing";})
+wait 200
+shot midnight1122-arrival
+expect within 60 ^own ground, plants, biomes$ :: lcOn(function(p,l){var g=0,q=0,b=false,o=p.blockPosition();for(var x=-24;x<=24;x+=2)for(var z=-24;z<=24;z+=2)for(var y=Math.max(1,o.getY()-14);y<o.getY()+10;y++){var i=lcId(l,o.getX()+x,y,o.getZ()+z);if(/^midnight:(nightstone|.*(dirt|grass|mycelium|mud|peat).*)$/.test(i))g++;else if(/^midnight:/.test(i))q++;}b=/^midnight:/.test(String(l.getBiome(o).unwrapKey().get().location()));return (g>100?"own ground":"ground "+g)+", "+(q>0?"plants":"no plants")+", "+(b?"biomes":l.getBiome(o).unwrapKey().get().location());})
+cmd /gamemode spectator @s
+js lcOn(function(p,l){p.teleportTo(p.getX(),p.getY()+25,p.getZ());return "up";})
+look 45 35
+wait 200
+shot midnight1122-land
+logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|Reported exception thrown)

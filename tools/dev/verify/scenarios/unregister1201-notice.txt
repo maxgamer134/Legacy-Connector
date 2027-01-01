@@ -1,0 +1,19 @@
+# 1.20.1 in a real client: a mod takes its own handlers off the event bus (MinecraftForge.EVENT_BUS.unregister(this)). Iron Furnaces tells the player once about
+# a new version from a client tick handler, which then unregisters itself; while unregister did nothing it said so every tick, 3929 times in one session.
+#   the start   what its own check at the game's start said: one notice at most (three lines; none when it is up to date, one when it could not ask)
+#   again       the same check registered a second time with a notice to give, whatever the network says: three lines, and still three a hundred ticks later
+# Look at the shot: the notice is in the chat once.
+# Run: SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh unregister1201-notice
+mods: 1.20.1 ironfurnaces-1.20.1-4.1.6
+failures: all
+wait 60
+js var lcChat=function(){var f=Java.type('net.minecraft.client.gui.components.ChatComponent').class.getDeclaredField('allMessages');f.setAccessible(true);var o=[];f.get(mc.gui.getChat()).forEach(function(m){o.push(String(m.content().getString()));});return o;}; "ready"
+expect ^LOADED true$ :: 'LOADED '+Java.type('net.neoforged.fml.ModList').get().isLoaded('ironfurnaces')
+expect ^START [01]$ :: 'START '+lcChat().filter(function(t){return t.indexOf('Iron Furnaces')>=0;}).length
+js mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var U=Java.type('ironfurnaces.update.UpdateChecker');mc.gui.getChat().clearMessages(true);U.checkFailed=false;U.needsUpdateNotify=true;U.updateVersionString='test-notice';U.threadFinished=true;new U();return 'registered';}catch(x){return 'js error '+x;}}})).get()
+wait 20
+expect ^AGAIN 3 :: 'AGAIN '+lcChat().length+' '+lcChat().join(' | ')
+wait 100
+expect ^AGAIN 3 :: 'AGAIN '+lcChat().length+' '+lcChat().join(' | ')
+# "chat": a picture empties the chat otherwise
+shot unregister1201-notice chat

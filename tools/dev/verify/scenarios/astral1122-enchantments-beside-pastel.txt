@@ -1,0 +1,18 @@
+# Astral Sorcery 1.12.2 hooks the enchantments of a stack, and Pastel (1.21.1) looks them up to say whether a stack can be damaged. The layer asks that while
+# it converts the stack for the hook, so the two asked each other without end (StackOverflowError on the server thread).
+# Checks: the hook is bound; Pastel's own look-up is in the way (its method is on ItemStack); a plain and an enchanted sword answer on the server and the client.
+mods: 1.12.2 astralsorcery-1.12.2-1.10.27
+mods: 1.12.2 Baubles-1.12
+mods: . pastel-1.2.0
+mods: . modonomicon-1.21.1-neoforge
+mods: . cloth-config-15.0.140-neoforge
+mods: . curios-neoforge-9.6.1
+mods: . databank-1.3.2.1
+mods: . ExclusionsLib-1.1.0
+mods: . biolith-neoforge-3.0.14
+wait 40
+expect ^hooks true pastel true$ :: (function(){var C=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesResults1122'),p=false,ms=Java.type('net.minecraft.world.item.ItemStack').class.getDeclaredMethods();for(var i=0;i<ms.length;i++)if((''+ms[i].getName()).indexOf('applyIndestructibleEnchantment')>=0)p=true;return 'hooks '+C.ENCHANTMENT_MAP.active()+' pastel '+p})()
+expect ^server true 0 true 5$ :: (function(){var r='';server.executeBlocking(function(){try{var S=Java.type('net.minecraft.world.item.ItemStack'),I=Java.type('net.minecraft.world.item.Items'),R=Java.type('net.minecraft.core.registries.Registries'),E=Java.type('net.minecraft.world.item.enchantment.Enchantments'),l=server.registryAccess().lookupOrThrow(R.ENCHANTMENT),h=l.getOrThrow(E.SHARPNESS),a=new S(I.IRON_SWORD),b=new S(I.IRON_SWORD);b.enchant(h,5);r='server '+a.isDamageableItem()+' '+a.getAllEnchantments(l).size()+' '+b.isDamageableItem()+' '+b.getEnchantmentLevel(h)}catch(e){r='server failed '+e}});return r})()
+expect ^client true 0$ :: (function(){try{var S=Java.type('net.minecraft.world.item.ItemStack'),I=Java.type('net.minecraft.world.item.Items'),R=Java.type('net.minecraft.core.registries.Registries'),l=mc.level.registryAccess().lookupOrThrow(R.ENCHANTMENT),a=new S(I.IRON_SWORD);return 'client '+a.isDamageableItem()+' '+a.getAllEnchantments(l).size()}catch(e){return 'client failed '+e}})()
+logabsent StackOverflowError
+logabsent A coremod hook failed

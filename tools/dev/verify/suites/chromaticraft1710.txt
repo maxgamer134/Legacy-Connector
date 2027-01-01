@@ -1,0 +1,7 @@
+# ChromatiCraft V34a (1.7.10) on DragonAPI V34a, alone: see reika1710 for the machine mods.
+# expect: mods_failed == 0
+# reject-log: failed during (preInit|init|postInit|construction)
+# reject-log: APIMismatchException
+# reject-log: (VerifyError|NoClassDefFoundError): \S*Reika
+1.7.10 DragonAPI-1.7.10-V34a.jar
+1.7.10 ChromatiCraft-1.7.10-V34a.jar

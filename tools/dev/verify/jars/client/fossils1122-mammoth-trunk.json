@@ -1,0 +1,6 @@
+{"suite": "fossils1122-mammoth-trunk",
+ "jars": [
+  {"line": ["1.12.2", "fossilsarcheology-8.0.6"], "file": "fossilsarcheology-8.0.6.jar", "project": "IJY7IqPP", "version": "2Wi50MGh", "size": 47388909, "sha1": "456575303523b6c60ba9f1af0de4b5fc95646170", "sha512": "bcfa51f25de9380d5f09ba3799e17a5290bef946a4e6092a971043ae2ef741c2cc23137456e0a423e04af575e2250117caa900c7887e97d486641bd2ce1597d3", "url": "https://cdn.modrinth.com/data/IJY7IqPP/versions/2Wi50MGh/fossilsarcheology-8.0.6.jar"},
+  {"line": ["1.12.2", "llibrary-1.7.20-1.12.2"], "file": "llibrary-1.7.20-1.12.2.jar", "project": "curseforge", "version": "3116493", "size": 884550, "sha1": "fba97f9dbe750f17904c00db8ff58291595106b8", "sha512": "cb7d572f0ad4b3140ca03c65b1d1d76e55c876d11bde1ffb1d278ecfbaa22d4dda96773f2810a9a2670304b98484346b291cb92bbb451ec0ee2595a1243ee6f7", "url": "https://mediafilez.forgecdn.net/files/3116/493/llibrary-1.7.20-1.12.2.jar"}
+ ],
+ "missing": []}

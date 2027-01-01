@@ -1,0 +1,16 @@
+# Minecraft 1.3.2: the machines of 1.3.2 together, as a pack had them: IndustrialCraft 2, BuildCraft and what builds on them (docs/wiki/Legacy-1.3.2.md); -Pmappings125 is added by verify.sh
+1.3.2 industrialcraft-2_1.106.jar
+1.3.2 buildcraft-A-3.2.0pre9.jar
+1.3.2 ThermalExpansion-1.0.7.zip
+1.3.2 MineFactoryReloaded v1.5.4.zip
+1.3.2 LogisticsPipes-0.5.1.pre12.jar
+1.3.2 forestry-A-1.5.0.2.jar
+1.3.2 AdvancedMachines v1.6b Universal.zip
+1.3.2 mod_AdvancedSolarPanels_3_1_0.zip
+1.3.2 ComputerCraft1.45.zip
+1.3.2 miscperipherals-1.2.zip
+1.3.2 immibis-core_50.2.4_for_1.3.2-joined.jar
+1.3.2 immibis-peripherals_50.2.0_for_1.3.2-joined.jar
+1.3.2 tubestuff_50.1.4_for_1.3.2-joined.jar
+1.3.2 zdimensional-anchor_50.2.1_for_1.3.2-joined.jar
+1.3.2 adv-repulsion-systems_50.2.5_for_1.3.2-joined.jar

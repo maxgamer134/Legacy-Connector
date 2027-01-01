@@ -1,0 +1,36 @@
+# Biomes O' Plenty for 1.4.7 (#751 item 20): its biomes come into the normal world (read in the mod: GameRegistry.addBiome for each), with the mod's plants and trees.
+# judge: three different biomes of the mod from above: ground, plants and trees with their textures, no bare or cut chunks, no walls between chunks.
+mods: 1.4.7 Biomes-O-Plenty
+world: minecraft:normal
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /time set 6000
+cmd /gamemode spectator @s
+js lcT=Java.type; lcBP=lcT("net.minecraft.core.BlockPos"); lcBR=lcT("net.minecraft.core.registries.BuiltInRegistries"); lcOn=function(f){var o="";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p,server.overworld()));}catch(x){o="failed "+x;}});return o;}; lcCount=function(){return lcOn(function(p,l){var H=lcT("net.minecraft.world.level.levelgen.Heightmap$Types").WORLD_SURFACE,o=p.chunkPosition(),n=0,s={};for(var cx=-5;cx<=5;cx++)for(var cz=-5;cz<=5;cz++){var c=l.getChunk(o.x+cx,o.z+cz),X=c.getPos().getMinBlockX(),Z=c.getPos().getMinBlockZ();for(var x=0;x<16;x++)for(var z=0;z<16;z++){var y=c.getHeight(H,x,z);for(var d=-8;d<2;d++){var k=lcBR.BLOCK.getKey(c.getBlockState(new lcBP(X+x,y+d,Z+z)).getBlock());if(k.getNamespace()=="biomesoplenty"){n++;s[k.getPath()]=(s[k.getPath()]||0)+1;}}}}return "blocks "+n+" kinds "+Object.keys(s).length+" "+JSON.stringify(s);});}; lcUp=function(){return lcOn(function(p,l){l.getChunk(p.blockPosition());var y=l.getHeight(lcT("net.minecraft.world.level.levelgen.Heightmap$Types").MOTION_BLOCKING,p.getBlockX(),p.getBlockZ());p.teleportTo(p.getX(),y+22,p.getZ());return "up";});}; lcGo=function(n){return lcOn(function(p,l){var r=l.findClosestBiome3d(function(b){return b.unwrapKey().get().location().getNamespace()=="biomesoplenty"&&!lcSeen[b.unwrapKey().get().location()];},p.blockPosition(),6400,32,64);if(r==null)return "none";var k=String(r.getSecond().unwrapKey().get().location());lcSeen[k]=1;p.teleportTo(r.getFirst().getX()+0.5,120,r.getFirst().getZ()+0.5);return "at "+k;});}; lcSeen={}; "ready"
+wait 60
+js lcAt=lcGo(0); lcAt
+expect ^at :: lcAt
+wait 60
+js lcUp()
+look 0 35
+wait 240
+shot biomesop147-world-1
+expect within 58 ^blocks [1-9]\d+ kinds [1-9] :: lcCount()
+js lcAt=lcGo(1); lcAt
+expect ^at :: lcAt
+wait 60
+js lcUp()
+look 0 35
+wait 240
+shot biomesop147-world-2
+expect within 58 ^blocks [1-9]\d+ kinds [1-9] :: lcCount()
+js lcAt=lcGo(2); lcAt
+expect ^at :: lcAt
+wait 60
+js lcUp()
+look 0 35
+wait 240
+shot biomesop147-world-3
+expect within 58 ^blocks [1-9]\d+ kinds [1-9] :: lcCount()
+logabsent (Exception generating new chunk|Already decorating|NoSuchMethodError|NoSuchFieldError|AbstractMethodError)

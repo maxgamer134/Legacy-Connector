@@ -4,7 +4,7 @@ tools/dev/verify.sh for it, judges the run and the notes' owed checks on it, and
 
 usage: MINECRAFT_EULA=true python3 tools/dev/verify/ci_suite.py <suite>        exit 0 only for a run that started, tested, saved and lost nothing
 
-Header lines of a suite file this script reads (verify.sh judges the last kind too, unless the suite has a script; it takes the others for comments):
+Header lines of a suite file this script reads (verify.sh judges the last kind too, of a suite whose script did not run only reject-log; it takes the others for comments):
   # script: [lib+]<name> <autostop ticks> <first tick>    a file of tools/dev/server-scripts (or its scenarios/), run on every server tick
   # answers: <note file> / <check>                        that owed check is judged on this run although the note names other jars (the header says which differ)
   # expect: | expect-log: | reject-log: | control-log:    a check of the suite itself, as in the notes' check blocks
@@ -13,15 +13,19 @@ world_compare.py; a game without mods on purpose)
 
 A jar without a public source is named, the suite then runs without it and is NOT compared with its baseline (it was recorded with that jar).
 Always a failure, whatever the baseline says: no result, a timeout, an exit code other than 0, a crash report, a server that did not finish its self
-tests. Published: metrics, this report and a log of the layer's own lines, errors and stack frames; never a jar, a translated class or a full log.
+tests. Published: metrics, this report and a log of the layer's own lines, errors and stack frames; never a jar or a translated class. A FAILED run
+also leaves the game's whole output, compressed (full/, uploaded with a short life): the trimmed log drops what a cause often needs.
+A server that writes nothing for QUIET seconds is stuck: the threads of the Java processes are taken (log.txt), the server is stopped and the run fails.
 """
 import glob
+import gzip
 import json
 import os
 import re
 import shutil
 import subprocess
 import sys
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
@@ -35,11 +39,66 @@ import world_compare  # noqa: E402
 LINE_CHARS, FRAMES, SCRIPT_LINES, TEST_LINES, LOG_BYTES, AFTER, HITS = 300, 12, 200, 40, 2 << 20, 5, 40
 DUMP_FRAMES = 60  # of each thread of a hang report (StuckThreads): the frames that say why are below the JDK's waiting ones
 THREAD = re.compile(r"^  \S.* \[(?:NEW|RUNNABLE|BLOCKED|WAITING|TIMED_WAITING|TERMINATED)\]$")
+QUIET, POLL, DUMPS, DUMP_GAP = 300, 5, 2, 15  # seconds of silence that mean a hang; two dumps tell a loop from a wait
 STAMPED = re.compile(r"^\[[^\]]{4,40}\] \[")
 WANTED = re.compile(r"/(?:ERROR|FATAL)\]|Legacy ?Connector|Legacy mods|Legacy content|Legacy \d|\d content registered|SELF TEST|SUMMARY|SILENT FAILURE|"
-                    r"SERVERSCRIPT|SOLIDITY|BEHAVIOUR TEST|REAL LEVEL GUARD|item placement|Loading \d+ legacy|\bDone \(|Test autostop|All dimensions are saved")
+                    r"SERVERSCRIPT|SOLIDITY|BEHAVIOUR TEST|REAL LEVEL GUARD|item placement|Loading \d+ legacy|\bDone \(|Test autostop|All dimensions are saved|"
+                    r"marked as removed already|UUID of added entity already exists")
 SCRIPT_LOG = re.compile(r"^\[\d\d:\d\d:\d\d\] \[[A-Z]+ *\]")
 TRACE = re.compile(r"^(?:Caused by: |\s*Suppressed: |Exception in thread |[\w.$]+(?:Exception|Error)\b)")
+
+
+def dump_threads(path, after):
+    """The threads of every Java process, appended to {@code path}: a run that stalls says where. Never raises."""
+    try:
+        home = os.environ.get("JAVA_HOME", "")
+        jcmd = os.path.join(home, "bin", "jcmd") if home else "jcmd"
+        listed = subprocess.run([jcmd, "-l"], capture_output=True, text=True, timeout=60).stdout.splitlines()
+        with open(path, "a", encoding="utf-8") as out:
+            for line in listed:
+                pid = line.split()[0]
+                if "jdk.jcmd" in line:
+                    continue
+                out.write("=== after %d s: %s\n" % (after, line[:300]))
+                out.write(subprocess.run([jcmd, pid, "Thread.print"], capture_output=True, text=True, timeout=60).stdout)
+    except (OSError, subprocess.SubprocessError, IndexError) as e:
+        print("no thread dump: %s" % e)
+
+
+def stop_server():
+    """Kills the test server of this checkout and no other, as verify.sh does at a timeout."""
+    here = os.path.join(ROOT, "tools", "dev", "verify")
+    if os.name == "nt":
+        subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", os.path.join(here, "kill-server.ps1"), "-Root", ROOT])
+    else:
+        subprocess.run([sys.executable, os.path.join(here, "kill_java.py"), "server", ROOT])
+
+
+def watch(proc, logs, dump, stop, quiet=QUIET, clock=time.monotonic, sleep=time.sleep):
+    """Waits for {@code proc} (verify.sh). When the files {@code logs()} names exist and none has grown for {@code quiet} seconds, {@code dump(seconds)}
+    is called DUMPS times and then {@code stop()}. Returns the silence of each hang, in seconds."""
+    hangs, seen, since = [], None, clock()
+    while proc.poll() is None:
+        sleep(POLL)
+        sizes = []
+        for path in logs():
+            try:
+                sizes.append((path, os.path.getsize(path)))
+            except OSError:
+                pass
+        if sizes != seen or not sizes:  # before the game there is nothing to be silent
+            seen, since = sizes, clock()
+        elif clock() - since >= quiet:
+            silent = int(clock() - since)
+            print("ci_suite: nothing written for %d s: thread dump, then the server is stopped" % silent, flush=True)
+            for n in range(DUMPS):
+                if n:
+                    sleep(DUMP_GAP)
+                dump(silent + n * DUMP_GAP)
+            stop()
+            hangs.append(silent)
+            since = clock()
+    return hangs
 
 
 def suite_copy(text, doc):
@@ -75,9 +134,11 @@ def trim(text):
             limit = FRAMES
             frames, script = 0, SCRIPT_LINES if "SERVERSCRIPT" in line else 40 if "incompatible Fabric mod" in line else 0
             # (the report of a slow server is a tree of methods and what the levels hold)
-            test = TEST_LINES if "LegacyConnector/" in line and "SELF TEST" in line else 70 if "LegacyConnector/Stall" in line else 0
+            test = TEST_LINES if "LegacyConnector/" in line and "SELF TEST" in line else 70 if "LegacyConnector/Stall" in line else 700 if "LegacyConnector/GenerationStall" in line else 0
             if not WANTED.search(line):
                 continue
+        elif line.startswith("[LegacyConnector]"):  # what the layer prints to stderr before there is a logger: a mixin plugin that failed
+            frames, limit = 0, FRAMES
         elif THREAD.match(line):
             frames, limit = 0, DUMP_FRAMES
         elif script:  # a server script's result goes on over several lines; the scripts are ours
@@ -99,6 +160,16 @@ def trim(text):
             break
         out.append(line)
     return "\n".join(out) + "\n"
+
+
+def keep_whole(out, logs):
+    """The whole logs of a failed run as <out>/full/<name>.gz; an empty one leaves no file."""
+    for name, text in logs.items():
+        if not text:
+            continue
+        os.makedirs(os.path.join(out, "full"), exist_ok=True)
+        with gzip.open(os.path.join(out, "full", name + ".gz"), "wb") as f:
+            f.write(text.encode("utf-8", "replace"))
 
 
 def script_logs(run):
@@ -244,7 +315,12 @@ def cell(text):
     return re.sub(r"[|`<>\r\n]", " ", str(text))[:LINE_CHARS]
 
 
-def report(suite, status, problems, notes, rows, metrics):
+def ledger_top(log):
+    """The swallowed exceptions and stubs that ran, as the self test names them (LedgerSummary.top); every launch's, each once."""
+    return list(dict.fromkeys(re.findall(r"(?m)LEDGER TOP (.+?)\r?$", log)))
+
+
+def report(suite, status, problems, notes, rows, metrics, top=()):
     lines = ["## %s: %s" % (suite, status), ""]
     lines += ["- FAILED: " + cell(p) for p in problems] + ["- " + cell(n) for n in notes]
     if rows:
@@ -253,6 +329,8 @@ def report(suite, status, problems, notes, rows, metrics):
     if metrics:
         names = [k for k in verify.COLUMNS if k in metrics]
         lines += ["", "Measured: " + ", ".join("%s %s" % (k, metrics[k]) for k in names)]
+    if top:
+        lines += ["", "Swallowed exceptions and stubs that ran:"] + ["- " + cell(t) for t in top]
     return "\n".join(lines) + "\n"
 
 
@@ -294,29 +372,36 @@ def main(argv):
         with open(js, "w", encoding="utf-8", newline="\n") as f:
             f.write(script[0])
         env.update(AUTOSTOP=str(script[1]), VERIFY_SPRINT="0", GRADLE_EXTRA="-PserverTickScript=%s -PserverTickScriptFrom=%d" % (js, script[2]))
-    subprocess.run([owed_checks.bash(), "tools/dev/verify.sh", suite], cwd=ROOT, env=env)  # its own verdict knows neither exit codes nor missing jars
+    run = os.path.join(ROOT, "run-verify", suite)
+    threads = os.path.join(out, "hang-threads.txt")
+    proc = subprocess.Popen([owed_checks.bash(), "tools/dev/verify.sh", suite], cwd=ROOT, env=env)  # its own verdict knows neither exit codes nor missing jars
+    # each launch's console goes to its own verify-<suite>-gradle*.log: those are what a silent server stops writing
+    hangs = watch(proc, lambda: sorted(glob.glob(os.path.join(work, "verify-%s-gradle*.log" % suite))), lambda after: dump_threads(threads, after), stop_server)
     result = verify.read_result(work, suite)
     entry = result["result"] if result else None
     game = "".join(read(p) for p in sorted(glob.glob(os.path.join(work, "verify-%s-gradle*.log" % suite))))
-    run = os.path.join(ROOT, "run-verify", suite)
     log = game + read(os.path.join(run, "logs", "legacyconnector-report.txt"))
     checks = owed(suite, doc, sorted(glob.glob(os.path.join(ROOT, "docs", "agent-notes", "worker-*.md"))), text)
     status, problems, notes, rows = judge(suite, doc, entry, read(os.path.join(work, "verify-%s-exit.txt" % suite)).split(),
                                           verify.load(os.path.join(HERE, "baseline.json"), {}), checks, log, suites)
     metrics = (entry or {}).get("metrics") or {}
+    if hangs:
+        status = "FAIL"
+        problems = problems + ["the server wrote nothing for %d s and was stopped: its threads are at the end of log.txt" % s for s in hangs]
     worlds = []
     if headers(text, "fresh-world") == ["yes"]:
         launches = int((headers(text, "launches") or ["1"])[0])
         logs = [read(os.path.join(work, "verify-%s-gradle%s.log" % (suite, "" if n == 1 else "-launch%d" % n))) for n in range(1, launches + 1)]
         # the suite without mods is what the others are measured against: it is reported whole
         control = None if headers(text, "no-mods") == ["yes"] else world_compare.control()
-        bad, worlds = world_compare.compare(os.path.join(run, "fingerprint"), launches, logs, control)
+        bad, worlds = world_compare.compare(os.path.join(run, "fingerprint"), launches, logs, control,
+                                            require_villages="LC_FINGERPRINT_VILLAGE=1" in headers(text, "env"))
         if not bad:
             metrics = dict(metrics, world=world_compare.measure(os.path.join(run, "fingerprint")))
         problems, status = problems + bad, "FAIL" if bad else status
         notes = notes + worlds + (["without a recorded control run (verify/world-control.json): what the game itself does differently is in these numbers"]
                                   if control is None and headers(text, "no-mods") != ["yes"] else [])
-    summary = report(suite, status, problems, notes, rows, metrics)
+    summary = report(suite, status, problems, notes, rows, metrics, ledger_top(log))
     with open(os.path.join(out, "metrics.json"), "w", encoding="utf-8") as f:
         json.dump(metrics, f, indent=1, sort_keys=True)
     with open(os.path.join(out, "report.md"), "w", encoding="utf-8") as f:
@@ -325,8 +410,12 @@ def main(argv):
     left_out = "".join("start that ended early, %s:\n%s\n" % (os.path.basename(p), "\n".join(read(p).splitlines()[:400])[:LOG_BYTES // 8])
                        for p in sorted(glob.glob(os.path.join(work, "verify-%s-taken-out-*.txt" % suite))))
     build = "" if game else read(os.path.join(work, "verify-launch-gradle.log"))[-20000:]
+    stuck = read(threads)[:LOG_BYTES]
     with open(os.path.join(out, "log.txt"), "w", encoding="utf-8") as f:
-        f.write(left_out + "".join("two worlds, one seed: %s\n" % w for w in worlds) + complaints(log, checks) + trim(game) + script_logs(run) + ("\ncrash reports:\n" + crashes if crashes else "") + build)
+        f.write(left_out + "".join("two worlds, one seed: %s\n" % w for w in worlds) + complaints(log, checks) + trim(game) + script_logs(run) + ("\ncrash reports:\n" + crashes if crashes else "") + build
+                + ("\nthread dumps of the stuck server:\n" + stuck if stuck else ""))
+    if status == "FAIL":
+        keep_whole(out, {"latest.log": read(os.path.join(run, "logs", "latest.log")), "game-output.log": game})
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
             f.write(summary)

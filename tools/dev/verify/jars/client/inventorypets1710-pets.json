@@ -1,0 +1,5 @@
+{"suite": "inventorypets1710-pets",
+ "jars": [
+  {"line": ["1.7.10", "inventorypets-1.7.10-1.5.2"], "file": "inventorypets-1.7.10-1.5.2.jar", "project": "hrbIt8wl", "version": "OSOGZBSb", "size": 6048433, "sha1": "b6a72ff066354c36f6d409576ae955b410d62ebc", "sha512": "206c4d11d4fc307e30bff32f2901645bd9c36b851fee7b4f53f203b05d0ff11eba78e7ec226a33aaa10d0306d70d3b1d9766d3af949e6c76d5232a53973f7044", "url": "https://cdn.modrinth.com/data/hrbIt8wl/versions/OSOGZBSb/inventorypets-1.7.10-1.5.2.jar"}
+ ],
+ "missing": []}

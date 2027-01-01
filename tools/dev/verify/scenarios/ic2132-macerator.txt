@@ -1,0 +1,73 @@
+# IndustrialCraft 2 1.106 and BuildCraft 3.2.0pre9 (1.3.2), the two mods every pack of that release had. IC2: a generator burns coal and feeds the macerator through an
+# insulated copper cable, an iron ore becomes two iron dust (slots as in 1.2.5: generator charge 0, fuel 1; macerator input 0, battery 1, output 2, four upgrades), also
+# after saving and opening again. BuildCraft Energy: its oil has the pair of numbers the mod insists on (still = moving + 1) and flows over the floor.
+# judge: the macerator (left) has its crusher on the top and a panel in front, its screen a red bolt and a white arrow; generator, cable and macerator with the mod's textures, the cable joined on both ends; black oil behind the machines, not a purple or a full block.
+# Needs the join table (-Pmappings125).
+mods: 1.3.2 industrialcraft-2_1.106
+mods: 1.3.2 buildcraft-A-3.2.0pre9
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /fill -5 148 -6 6 148 14 minecraft:stone
+cmd /fill -5 149 -6 6 154 14 minecraft:air
+cmd /tp @s 0.5 149 -2.5 0 30
+wait 40
+cmd /gamemode survival @s
+cmd /clear @s
+wait 10
+slot 0
+js lcT=Java.type; lcS=lcT("net.minecraft.world.item.ItemStack"); lcI=lcT("net.minecraft.world.item.Items"); lcBP=lcT("net.minecraft.core.BlockPos"); lcBR=lcT("net.minecraft.core.registries.BuiltInRegistries"); lcLS=lcT("legacyconnector.v1_7_10.net.minecraft.item.ItemStack"); lcW=lcT("legacyconnector.v1_7_10.net.minecraft.world.World"); lcDir=lcT("legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection"); lcOn=function(f){var o="";server.executeBlocking(function(){try{o=String(f(server.getPlayerList().getPlayers().get(0)));}catch(x){o="failed "+x;}});return o;}; lcGive=function(p,i,s){p.getInventory().setItem(i,s);p.inventoryMenu.broadcastChanges();return "given "+!s.isEmpty();}; lcTile=function(x,y,z){return lcW.mcc$wrap(server.overworld()).getTileEntity(x,y,z);}; lcId=function(l,x,y,z){return String(lcBR.BLOCK.getKey(l.getBlockState(new lcBP(x,y,z)).getBlock()));}; lcHand=function(p){var s=p.getMainHandItem();return s.isEmpty()?"empty":s.getCount()+" "+lcBR.ITEM.getKey(s.getItem());}; lcTake=function(i){mc.executeBlocking(function(){var m=mc.player.containerMenu;mc.gameMode.handleInventoryMouseClick(m.containerId,i,0,lcT("net.minecraft.world.inventory.ClickType").PICKUP,mc.player);});return "clicked";}; lcPut=function(p,s,x,y,z){var l=server.overworld(),H=lcT("net.minecraft.world.InteractionHand").MAIN_HAND,m=lcLS.mcc$toModern(s);p.setItemInHand(H,m);p.gameMode.useItemOn(p,l,m,H,new (lcT("net.minecraft.world.phys.BlockHitResult"))(new (lcT("net.minecraft.world.phys.Vec3"))(x+0.5,y,z+0.5),lcT("net.minecraft.core.Direction").UP,new lcBP(x,y-1,z),false));p.setItemInHand(H,lcS.EMPTY);return !l.getBlockState(new lcBP(x,y,z)).isAir();}; "ready"
+expect ^placed true true true$ :: lcOn(function(p){return "placed "+lcPut(p,lcT("ic2.common.Ic2Items").generator.copy(),0,149,0)+" "+lcPut(p,lcT("ic2.common.Ic2Items").insulatedCopperCableItem.copy(),1,149,0)+" "+lcPut(p,lcT("ic2.common.Ic2Items").macerator.copy(),2,149,0);})
+cmd /clear @s
+cmd /item replace entity @s hotbar.0 with minecraft:coal 4
+cmd /tp @s 1.5 149 -2.5 0 30
+wait 20
+# the facing reaches the client's tile: the crusher belongs on the top and the panel in front
+expect ^facing ([2-5]) \1 of ([2-5]) \2$ :: "facing "+[0,2].map(function(x){return lcOn(function(p){return lcTile(x,149,0).getFacing();})+" "+lcW.mcc$wrap(mc.level).getTileEntity(x,149,0).getFacing();}).join(" of ")
+shot ic2132-machines
+# the source stands more than four blocks from every edge: a liquid with a drop that near runs only there
+# the oil: its numbers (for the log; the mod stops the game itself when they are no pair), and what a source does on a floor
+js (function(){var E=lcT("buildcraft.BuildCraftEnergy"),F=lcT("legacyconnector.v1_6_4.facade.net.minecraft.block.Block"),a=F.mcc$get$blockID(E.oilMoving),b=F.mcc$get$blockID(E.oilStill);return "OIL pair "+(b==a+1&&a>0)+" "+a+" "+b;})()
+js lcOn(function(p){lcOil=lcT("buildcraft.BuildCraftEnergy").oilMoving.mcc$modern;server.overworld().setBlockAndUpdate(new lcBP(1,149,8),lcOil.defaultBlockState());return "set";})
+wait 200
+expect ^OIL flows \d+$ :: lcOn(function(p){var n=0,l=server.overworld();for(var x=-5;x<7;x++)for(var z=1;z<15;z++)if(/oil/i.test(lcId(l,x,149,z)))n++;return "OIL "+(n>8?"flows ":"stays ")+n;})
+shot ic2132-oil
+useat 0 149 0
+wait 20
+expect ^slots 38$ :: lcOn(function(p){return "slots "+p.containerMenu.slots.size();})
+js lcTake(29)
+wait 5
+js lcTake(1)
+wait 40
+shot ic2132-generator
+close
+cmd /item replace entity @s hotbar.0 with minecraft:iron_ore
+wait 10
+useat 2 149 0
+wait 20
+expect ^slots 43$ :: lcOn(function(p){return "slots "+p.containerMenu.slots.size();})
+js lcTake(34)
+wait 5
+js lcTake(0)
+wait 5
+expect ^hotbar minecraft:air of 0$ :: "hotbar "+mc.player.getInventory().getItem(0).getItem()+" of "+mc.player.getInventory().getItem(0).getCount()
+wait 100
+shot ic2132-macerator
+close
+expect within 90 ^dust 2$ :: lcOn(function(p){var o=lcTile(2,149,0).inventory[2];return "dust "+(o==null?0:lcLS.mcc$get$stackSize(o));})
+expect ^dust 2, ore 0, coal [0-3], fuel or store true$ :: lcOn(function(p){var g=lcTile(0,149,0),m=lcTile(2,149,0),o=m.inventory[2],c=g.inventory[1];return "dust "+(o==null?0:lcLS.mcc$get$stackSize(o))+", ore "+(m.inventory[0]==null?0:lcLS.mcc$get$stackSize(m.inventory[0]))+", coal "+(c==null?0:lcLS.mcc$get$stackSize(c))+", fuel or store "+(g.fuel>0||g.storage>0);})
+reload
+wait 200
+expect ^dust 2, ore 0, coal [0-3], fuel or store true$ :: lcOn(function(p){var g=lcTile(0,149,0),m=lcTile(2,149,0),o=m.inventory[2],c=g.inventory[1];return "dust "+(o==null?0:lcLS.mcc$get$stackSize(o))+", ore "+(m.inventory[0]==null?0:lcLS.mcc$get$stackSize(m.inventory[0]))+", coal "+(c==null?0:lcLS.mcc$get$stackSize(c))+", fuel or store "+(g.fuel>0||g.storage>0);})
+shot ic2132-reopened
+useat 2 149 0
+wait 20
+js lcTake(2)
+wait 5
+js lcTake(34)
+wait 10
+expect ^in hand 2, own dust true$ :: lcOn(function(p){var s=p.getInventory().getItem(0),d=lcLS.mcc$toModern(lcT("ic2.common.Ic2Items").ironDust.copy());return "in hand "+s.getCount()+", own dust "+(s.getItem()==d.getItem());})
+shot ic2132-dust
+close
+logabsent NullPointerException

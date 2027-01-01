@@ -1,0 +1,63 @@
+# A copied kubejs folder of a 1.20.1 pack (tools/dev/verify/scenarios/kubejs/old1201, unedited KubeJS 6 scripts) on the native KubeJS for 1.21.1: what the scripts make is there, with the right contents.
+failures: all
+kubejs: old1201
+mods: . kubejs-neoforge-2101.7.2-build.381
+mods: . rhino-2101.2.8-build.91
+mods: . better-advanced-tooltips-2101.1.0-build.5
+mods: . jei-1.21.1-neoforge-19.76.1.484
+mods: . mezz_config-1.21.1-neoforge
+world: minecraft:flat
+js T=Java.type; RL=T('net.minecraft.resources.ResourceLocation'); BR=T('net.minecraft.core.registries.BuiltInRegistries'); IS=T('net.minecraft.world.item.ItemStack'); id=function(s){return String(BR.ITEM.getKey(s.getItem()));}; rec=function(n){var r=server.getRecipeManager().byKey(RL.parse(n));return r.isPresent()?r.get().value():null;}; out=function(n){var r=rec(n);if(r===null)return n+' missing';var s=r.getResultItem(server.registryAccess());return s.getCount()+'x '+id(s);}; ins=function(n){var r=rec(n);if(r===null)return n+' missing';var o=[],l=r.getIngredients();for(var i=0;i<l.size();i++){var it=l.get(i).getItems(),p=[];for(var j=0;j<it.length;j++)p.push(id(it[j]).replace('minecraft:',''));p.sort();o.push(p.slice(0,3).join('/'));}return o.join(',');}; comp=function(n,c){var s=rec(n).getResultItem(server.registryAccess());return String(s.getComponentsPatch());}; 'ready'
+expect ^2x kubejs:lc_gear$ :: out('kubejs:lc/gear')
+expect iron_ingot.*gold_ingot :: ins('kubejs:lc/gear')
+expect ^4x minecraft:stick$ :: out('kubejs:lc/sticks')
+expect redstone :: ins('kubejs:lc/sticks')
+expect ^minecraft:stick missing minecraft:ladder missing$ :: out('minecraft:stick')+' '+out('minecraft:ladder')
+expect obsidian :: ins('minecraft:piston')
+expect sharpness.*3 :: comp('kubejs:lc/book')
+expect Old Sword :: comp('kubejs:lc/sword')
+expect unbreaking.*2 :: comp('kubejs:lc/sword')
+expect ^1x minecraft:diamond 100 2$ :: out('kubejs:lc/melt')+' '+rec('kubejs:lc/melt').getCookingTime()+' '+Math.round(rec('kubejs:lc/melt').getExperience())
+expect ^3x minecraft:stone_slab$ :: out('kubejs:lc/cut')
+expect ^1x minecraft:netherite_ingot$ :: out('kubejs:lc/smith')
+expect ^1x minecraft:gravel 1x minecraft:gravel$ :: out('kubejs:lc/gravel_cobblestone')+' '+out('kubejs:lc/gravel_andesite')
+expect ^5x minecraft:emerald short_grass,diamond$ :: out('kubejs:lc/custom')+' '+ins('kubejs:lc/custom')
+expect ^1x minecraft:clay$ :: out('kubejs:lc/typed')
+expect ^1x minecraft:sand$ :: out('kubejs:lc/after_absent')
+expect ^1x minecraft:flint$ :: out('kubejs:lc/before_error')
+expect ^2x minecraft:charcoal amethyst_shard/kubejs:lc_gear$ :: out('kubejs:lc_file')+' '+ins('kubejs:lc_file')
+js tag=function(t,i){return BR.ITEM.get(RL.parse(i)).builtInRegistryHolder().is(T('net.minecraft.tags.TagKey').create(T('net.minecraft.core.registries.Registries').ITEM,RL.parse(t)));}; 'ready'
+expect ^true true true false true$ :: tag('c:gems/check','kubejs:lc_gear')+' '+tag('kubejs:lc_mixed','kubejs:lc_gear')+' '+tag('kubejs:lc_mixed','minecraft:apple')+' '+tag('minecraft:planks','minecraft:oak_planks')+' '+tag('minecraft:planks','minecraft:birch_planks')
+js st=function(i){return new IS(BR.ITEM.get(RL.parse(i)));}; DC=T('net.minecraft.core.component.DataComponents'); 'ready'
+expect ^16 64 4 true Check Gear$ :: st('kubejs:lc_gear').getMaxStackSize()+' '+st('minecraft:ender_pearl').getMaxStackSize()+' '+st('kubejs:lc_snack').get(DC.FOOD).nutrition()+' '+st('kubejs:lc_gear').hasFoil()+' '+st('kubejs:lc_gear').getHoverName().getString()
+expect ^1561$ :: String(st('kubejs:lc_blade').getMaxDamage())
+expect ^3 true$ :: (function(){var b=BR.BLOCK.get(RL.parse('kubejs:lc_casing')).defaultBlockState();return Math.round(b.getDestroySpeed(server.overworld(),T('net.minecraft.core.BlockPos').ZERO))+' '+b.requiresCorrectToolForDrops();})()
+js tip=function(i){var l=st(i).getTooltipLines(T('net.minecraft.world.item.Item$TooltipContext').of(mc.level),mc.player,T('net.minecraft.world.item.TooltipFlag').NORMAL),o=[];for(var k=0;k<l.size();k++)o.push(l.get(k).getString());return o.join('|');}; 'ready'
+expect lc plain line :: tip('minecraft:dirt')
+expect ^Stone\|lc hold Shift :: tip('minecraft:stone')
+expect A gear :: tip('kubejs:lc_gear')
+expect ^true$ :: String(server.getPlayerList().getPlayers().get(0).getTags().contains('lc_logged_in'))
+cmd /fill -3 148 -3 3 148 3 minecraft:smooth_stone
+cmd /tp @s 0.5 149 0.5 0 30
+cmd /setblock 0 149 2 minecraft:gold_block
+wait 20
+cmd /gamemode survival @s
+wait 10
+look 0 40
+use
+wait 20
+expect ^true$ :: String(server.getPlayerList().getPlayers().get(0).getTags().contains('lc_clicked'))
+js drops=function(b){var o={};var bs=BR.BLOCK.get(RL.parse(b)).defaultBlockState();var l=T('net.minecraft.world.level.block.Block').getDrops(bs,server.overworld(),new (T('net.minecraft.core.BlockPos'))(0,149,0),null,null,st('minecraft:diamond_pickaxe'));var r=[];for(var i=0;i<l.size();i++)r.push(l.get(i).getCount()+'x '+id(l.get(i)));return r.join(',');}; 'ready'
+expect ^3x minecraft:diamond$ :: drops('minecraft:hay_block')
+expect melon_slice.*lc_gear :: drops('minecraft:melon')
+expect ^1x minecraft:glass$ :: drops('minecraft:glass')
+expect ^1x kubejs:lc_casing$ :: drops('kubejs:lc_casing')
+js jei=function(i){var F=T('mezz.jei.common.Internal');var s=F.getJeiRuntime().getIngredientManager().getAllItemStacks().iterator();while(s.hasNext())if(id(s.next())===i)return true;return false;}; 'ready'
+expect ^false false false true$ :: jei('minecraft:barrier')+' '+jei('minecraft:bedrock')+' '+jei('minecraft:pig_spawn_egg')+' '+jei('kubejs:lc_gear')
+cmd /reload
+wait 100
+expect ^2x kubejs:lc_gear 4x minecraft:stick$ :: out('kubejs:lc/gear')+' '+out('kubejs:lc/sticks')
+expect ^3x minecraft:diamond$ :: drops('minecraft:hay_block')
+shot after
+logabsent InvalidInjectionException.*KubeJSOldScripts
+logabsent The old KubeJS calls could not be set up

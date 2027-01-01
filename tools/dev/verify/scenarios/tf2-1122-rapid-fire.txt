@@ -1,0 +1,24 @@
+# #184: a rapid-fire weapon of TF2 Stuff with the attack key held down. Every change of the gun on the client is in the log (lines RAPID): put away (active 2 to less), a reload,
+# the use state. Run it where the jar is (it is not on Modrinth, so GitHub cannot).
+# judge: rapid-fire shows the gun raised in the hand while it shoots.
+failures: all
+mods: 1.12.2 TF2-Stuff-Reloaded-1.12.2-1.7.3a
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+expect ^function$ :: typeof R.client
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/tf2-1122-rapid-fire.js").normalize().toAbsolutePath())); "loaded"
+cmd /gamerule doMobSpawning false
+cmd /fill -6 148 -6 6 148 6 minecraft:stone
+cmd /fill -6 149 -6 6 156 6 minecraft:air
+cmd /gamemode creative @s
+cmd /tp @s 0.5 149 0.5 0 0
+slot 0
+expect ^gave overdose$ :: RAPID.give("overdose")
+wait 40
+expect ^recording$ :: RAPID.start()
+expect ^held \S+ true$ :: R.hold("key.attack", true)
+wait 60
+shot rapid-fire
+# 40 shots at 2 ticks each empty the clip, then the mod reloads by itself: a pause of 32 ticks that belongs to it
+wait 140
+expect ^held \S+ false$ :: R.hold("key.attack", false)
+expect ^RAPID undrawn 0 errors 0 shots [4-9]\d :: RAPID.stop()

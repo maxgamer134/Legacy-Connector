@@ -29,6 +29,8 @@ prints TSV lines `suite<TAB>status<TAB>ver<TAB>fragment<TAB>path<TAB>note`.
 import os, re, sys, zipfile
 
 VERSIONS = ["1.12.2", "1.11.2", "1.10.2", "1.9.4", "1.7.10", "1.7.2", "1.6.4", "1.5.2", "1.4.7", "1.3.2", "1.2.5", "1.1", "1.0", "1.20.1", "1.19.2", "1.18.2", "1.16.5", "1.15.2", "1.14.4", "1.13.2", "b1.7.3"]
+# the releases read as 1.2.5, 1.3.2, 1.4.7, 1.5.2 or 1.6.4 (loader NeighbourNames): only their folder names them, as "1.5.1" is a common version of a mod
+NEIGHBOURS = ("1.2.1", "1.2.2", "1.2.3", "1.2.4", "1.3.1", "1.4", "1.4.1", "1.4.2", "1.4.3", "1.4.4", "1.4.5", "1.4.6", "1.5", "1.5.1", "1.6.1", "1.6.2", "1.6.3")
 NAME_TOKEN = re.compile(r"(?<![\d.])(1\.(?:12\.2|11\.2|7\.10|6\.4|5\.2|4\.7|2\.5|20\.1|19\.2|18\.2|16\.5|15\.2|14\.4)|b1\.7\.3)(?![\d])")
 # a Minecraft version the layer does not host (1.21.1 native libraries, 1.17.1 jars, ...) in the name of a jar of an unlabelled folder:
 # the jar is labelled with it, so a loose fragment of a legacy line never picks it (three-part versions 1.13.x to 1.29.x, or mc1.21 / mc.1.21.1)
@@ -91,6 +93,8 @@ def infer(path, atm9=None):
     name = os.path.basename(path)
     folder = None
     for comp in reversed(re.split(r"[\\/]", path)[:-1]):
+        if comp in NEIGHBOURS:
+            return comp
         if comp.lower() in FOLDER:
             folder = FOLDER[comp.lower()]
             break
@@ -183,7 +187,7 @@ def pick(ver, frag, roots, lib_root=None):
                 if base.lower() == frag.lower():
                     cands.append((p, infer(p)))
                 elif stem(base) and stem(base) == stem(frag) and base.lower().endswith(os.path.splitext(frag)[1].lower()) \
-                        and infer(p) in (None, ver if ver in VERSIONS else infer(p)):
+                        and infer(p) in (None, ver if ver in VERSIONS or ver in NEIGHBOURS else infer(p)):
                     near.append(p)
             elif rx.search(base):
                 cands.append((p, infer(p)))
@@ -192,7 +196,7 @@ def pick(ver, frag, roots, lib_root=None):
             return "setup", near[0], "pinned %s is absent; other builds of it are there (put the pinned file in a search folder, or re-pin and re-record): %s" % (
                 frag, "; ".join(os.path.basename(p) for p in near[:4]))
         return "missing", "", ""
-    real = ver in VERSIONS
+    real = ver in VERSIONS or ver in NEIGHBOURS
 
     def notes(*parts):
         return "; ".join(x for x in parts if x)
@@ -223,6 +227,9 @@ def pick(ver, frag, roots, lib_root=None):
         if other:
             note = "unlabelled pick; jars of other versions also match and were ignored: " + "; ".join(p for p, _ in other[:3])
         return "ok", unknown[0][0], notes(note, inside_note(passed))
+    if pinned and other:
+        # the full file name is the jar the author means; its own version can read as a Minecraft one (Botania-1.13.7-GTNH-pre.jar for 1.7.10)
+        return "ok", other[0][0], "taken by its full file name; the version in it reads as Minecraft %s" % other[0][1]
     return "missing", "", "only jars of other Minecraft versions match: " + "; ".join("%s (%s)" % (p, v) for p, v in other[:4])
 
 

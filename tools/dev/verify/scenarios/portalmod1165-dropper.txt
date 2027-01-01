@@ -1,0 +1,25 @@
+# PortalMod (issue 727): a cube dropper loaded with a cube drops it when it gets redstone power.
+# Run: SEARCH_EXTRA=<folder with the jars> tools/dev/verify-client.sh portalmod1165-dropper
+mods: 1.16.5 portalmod-1.3.2
+world: minecraft:flat
+failures: all
+wait 40
+cmd /gamemode creative @a
+cmd /difficulty normal
+cmd /gamerule doMobSpawning false
+cmd /time set day
+cmd /clear @a
+cmd /gamemode survival @a
+cmd /tp @a 0.5 -60 -2.5
+look 0 -12
+wait 40
+expect ^DROPPER [1-9] :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var P=Java.type('net.minecraft.core.BlockPos'),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var p=server.getPlayerList().getPlayers().get(0),lv=p.serverLevel();var H=Java.type('net.minecraft.world.phys.BlockHitResult'),V=Java.type('net.minecraft.world.phys.Vec3'),D=Java.type('net.minecraft.core.Direction'),IH=Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,IS=Java.type('net.minecraft.world.item.ItemStack');for(var i=-2;i<=3;i++)for(var k=1;k<=6;k++)lv.setBlockAndUpdate(new P(i,-57,k),BR.BLOCK.get(RL.parse('stone')).defaultBlockState());var s=new IS(BR.ITEM.get(RL.parse('portalmod:cube_dropper')));p.setItemInHand(IH,s);var r=p.gameMode.useItemOn(p,lv,s,IH,new H(new V(0.75,-57,3.75),D.DOWN,new P(0,-57,3),false));var n=0,at=[];for(var x=-3;x<=3;x++)for(var y=-60;y<=-57;y++)for(var z=1;z<=6;z++)if(BR.BLOCK.getKey(lv.getBlockState(new P(x,y,z)).getBlock()).toString()=='portalmod:cube_dropper'){n++;at.push(x+','+y+','+z);}return 'DROPPER '+n+' '+r+' '+at.join(' ');}})).get()
+shot portalmod-dropper-placed
+expect ^EGG :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var P=Java.type('net.minecraft.core.BlockPos'),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var p=server.getPlayerList().getPlayers().get(0),lv=p.serverLevel();var H=Java.type('net.minecraft.world.phys.BlockHitResult'),V=Java.type('net.minecraft.world.phys.Vec3'),D=Java.type('net.minecraft.core.Direction'),IH=Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,IS=Java.type('net.minecraft.world.item.ItemStack');var i=BR.ITEM.get(RL.parse('portalmod:storage_cube')),s=new IS(i);p.setItemInHand(IH,s);for(var x=-3;x<=3;x++)for(var z=1;z<=6;z++){for(var y=-60;y<=-58;y++){var q=new P(x,y,z);var st=lv.getBlockState(q);if(BR.BLOCK.getKey(st.getBlock()).toString()=='portalmod:cube_dropper'){var r=p.gameMode.useItemOn(p,lv,s,IH,new H(V.atCenterOf(q),D.NORTH,q,false));return 'EGG '+i.getClass().getName()+' '+(i instanceof Java.type('net.minecraft.world.item.SpawnEggItem'))+' '+r;}}}return 'NONE';}})).get()
+wait 10
+expect ^POWER :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var P=Java.type('net.minecraft.core.BlockPos'),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var p=server.getPlayerList().getPlayers().get(0),lv=p.serverLevel();for(var x=-3;x<=3;x++)for(var z=1;z<=6;z++)for(var y=-59;y<=-58;y++){var q=new P(x,y,z);if(BR.BLOCK.getKey(lv.getBlockState(q).getBlock()).toString()=='portalmod:cube_dropper'){var d=[[1,0],[-1,0],[0,1],[0,-1]];for(var k=0;k<4;k++){var o=new P(x+d[k][0],y,z+d[k][1]);if(lv.getBlockState(o).isAir()){lv.setBlockAndUpdate(o,BR.BLOCK.get(RL.parse('redstone_block')).defaultBlockState());return 'POWER '+o.toShortString();}}}}return 'NONE';}})).get()
+wait 60
+shot portalmod-dropper-powered
+expect ^CUBES [1-9] :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var P=Java.type('net.minecraft.core.BlockPos'),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var p=server.getPlayerList().getPlayers().get(0),lv=p.serverLevel();var it=lv.getAllEntities().iterator(),n=0;while(it.hasNext()){if(BR.ENTITY_TYPE.getKey(it.next().getType()).toString()=='portalmod:storage_cube')n++;}var te='';for(var x=-3;x<=3;x++)for(var y=-60;y<=-57;y++)for(var z=1;z<=6;z++){var b=lv.getBlockEntity(new P(x,y,z));if(b!=null){var c=b.getClass();try{te+=' open='+lv.getBlockState(new P(x,y,z))+' nbt='+b.saveWithoutMetadata(server.registryAccess());}catch(e){te+=' '+e;}}}return 'CUBES '+n+te;}})).get()
+logabsent (?i)NoSuchMethodError
+logabsent (?i)AbstractMethodError

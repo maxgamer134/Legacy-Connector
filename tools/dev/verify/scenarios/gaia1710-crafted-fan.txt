@@ -1,0 +1,16 @@
+# Grimoire of Gaia 1.2.7 (1.7.10): its fire fan writes its enchantments in Item.onCreated. The game asked only the shim's own result slots, so a fan from the
+# modern crafting table or a shift-click out of the player's own 2x2 grid came out blank. The result is put into the result slot and taken as a player takes it.
+# judge: gaia-fan: the hotbar holds two glinting fans, the first one is in the hand.
+mods: 1.7.10 GrimoireOfGaia3
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /fill -6 149 -6 8 149 8 minecraft:stone
+cmd /fill -6 150 -6 8 156 8 minecraft:air
+cmd /tp @s 0.5 150 -3.5 0 20
+cmd /gamemode survival
+cmd /clear @s
+wait 20
+expect ^GRID [1-9] TABLE [1-9] CARRIED 0$ :: (function(){var out='not run';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),L=server.overworld(),p=server.getPlayerList().getPlayers().get(0),IS=Java.type('net.minecraft.world.item.ItemStack'),W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World');function find(reg,re){var f=null;reg.keySet().forEach(function(k){if(f==null&&re.test((''+k).replace(/_/g,'')))f=k;});return f;}var k=find(R.ITEM,/fanfire$/),i=R.ITEM.get(k),C=Java.type('net.minecraft.world.inventory.ClickType'),D=Java.type('net.minecraft.core.component.DataComponents');function ench(s){return s.isEmpty()?-1:s.getEnchantments().size();}var m=p.inventoryMenu;m.getSlot(0).set(new IS(i));m.clicked(0,0,C.QUICK_MOVE,p);var inv=p.getInventory(),a=-1;for(var n=0;n<36;n++)if(a<0&&inv.getItem(n).is(i)){a=ench(inv.getItem(n));inv.setItem(0,inv.removeItemNoUpdate(n));}var CM=Java.type('net.minecraft.world.inventory.CraftingMenu'),AC=Java.type('net.minecraft.world.inventory.ContainerLevelAccess');var t=new CM(77,inv,AC.create(L,p.blockPosition()));t.getSlot(0).set(new IS(i));t.clicked(0,0,C.PICKUP,p);var b=ench(t.getCarried());inv.setItem(1,t.getCarried());t.setCarried(IS.EMPTY);inv.selected=0;out='GRID '+a+' TABLE '+b+' CARRIED '+t.getCarried().getCount();}catch(e){out='error '+e;}});return out;})()
+slot 0
+wait 20
+shot gaia-fan

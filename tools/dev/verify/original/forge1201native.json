@@ -1,0 +1,10 @@
+{
+ "mc": "1.20.1",
+ "forge": "1.20.1-47.4.0",
+ "level-type": "minecraft:flat",
+ "seed": 1234,
+ "commands": [
+  "forceload add 0 0 31 31",
+  "setblock 1 100 1 ironchest:iron_chest{Items:[{Slot:0b,id:\"minecraft:diamond_sword\",Count:1b,tag:{lc_mark:2,display:{Name:'{\"text\":\"Old friend\"}'},Enchantments:[{id:\"minecraft:sharpness\",lvl:3s}]}},{Slot:5b,id:\"minecraft:stick\",Count:40b}]}"
+ ]
+}

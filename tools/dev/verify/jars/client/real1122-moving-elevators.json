@@ -1,0 +1,7 @@
+{"suite": "real1122-moving-elevators",
+ "jars": [
+  {"line": ["1.12.2", "supermartijn642corelib-1.1.27"], "file": "supermartijn642corelib-1.1.27-forge-mc1.12.jar", "project": "rOUBggPv", "version": "OOPrk2Pi", "size": 690636, "sha1": "91e7e079a5306c86c2d08a5f10ab3e6f8d107503", "sha512": "10fd1862d2175775dcceb651eaa70cdd0785eeaaffd2a36cf24927858ae8e114c3b654ffa0cc95e7bec62bb1f235c5cbef7e9232f9716a8e6ea99ae6089b43d0", "url": "https://cdn.modrinth.com/data/rOUBggPv/versions/OOPrk2Pi/supermartijn642corelib-1.1.27-forge-mc1.12.jar"},
+  {"line": ["1.12.2", "supermartijn642configlib-1.1.8"], "file": "supermartijn642configlib-1.1.8-forge-mc1.12.jar", "project": "LN9BxssP", "version": "IJL4TGRd", "size": 204829, "sha1": "49f6b461ff22ad8e23bb99679c1f64eee85ee958", "sha512": "2d495cc90642860af0263899645910c75c42bac5fb9631689f3212c47d30669bd90238ebcd6079afd2d935825b7a63b2f45e1678fc40f35e323e396658e67c28", "url": "https://cdn.modrinth.com/data/LN9BxssP/versions/IJL4TGRd/supermartijn642configlib-1.1.8-forge-mc1.12.jar"},
+  {"line": ["1.12.2", "movingelevators-1.4.14"], "file": "movingelevators-1.4.14-forge-mc1.12.jar", "project": "9KZOe6HD", "version": "OgqusJaO", "size": 335021, "sha1": "4abcd887c675478f2a46e2f5d6fcab89e4fb03b5", "sha512": "6a2b8d37f15388ab5fa025c3cbbb44a52bd4dac083864eea641359559da4dff408500cca61fb51bfc684a85fa6a728e30624641cc98cad4bb37bff3a6a229225", "url": "https://cdn.modrinth.com/data/9KZOe6HD/versions/OgqusJaO/movingelevators-1.4.14-forge-mc1.12.jar"}
+ ],
+ "missing": []}

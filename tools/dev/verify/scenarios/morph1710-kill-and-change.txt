@@ -1,0 +1,92 @@
+# Morph 0.9.3 (1.7.10, #153, #751 item 3): a killed pig is taken in, the player turns into it and back, with the reporter's steps: kill a mob, open the menu, choose.
+# Read in the mod: the kill sends PacketMorphAcquisition, EntityMorphAcquisition flies to the player for 40 ticks; "]" opens the selector on the present form and moves
+# down, Return chooses; a change takes 80 ticks, in which ModelMorph is drawn; the last entry after the list's end is the first again.
+# judge: 1-3 the dead pig, in Morph's dark skin, goes from its place to the player and shrinks away; menu: player and pig are listed; change 1-3: one body between
+# player and pig that stands on the floor; pig: a whole pig standing on the floor, not in it or above it; pig-eye: the floor seen from a pig's height, with the pig's own leg as the hand (EventHandler.onRenderHand draws it through RenderPlayerHand); back 1-3 the same in reverse; player: the player again.
+mods: 1.7.10 Morph-Beta-0.9.3
+mods: 1.7.10 iChunUtil-4.2.3
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /fill -5 148 -6 5 148 6 minecraft:stone
+cmd /fill -5 149 -6 5 154 6 minecraft:air
+cmd /tp @s 0.5 149 -1.5 0 35
+wait 40
+cmd /gamemode survival @s
+cmd /clear @s
+cmd /give @s minecraft:netherite_sword[enchantments={levels:{"minecraft:sharpness":5}}]
+cmd /summon minecraft:pig 0.5 149 1.0 {NoAI:1b,Rotation:[90f,0f]}
+wait 30
+slot 0
+js lcT=Java.type; lcCam=function(n){mc.options.setCameraType(lcT("net.minecraft.client.CameraType").valueOf(n));return n;}; lcM=function(){return lcT("morph.common.Morph").proxy;}; lcMe=function(){return String(mc.player.getName().getString());}; lcOn=function(f){var o="";server.executeBlocking(function(){try{o=String(f(server.getPlayerList().getPlayers().get(0)));}catch(x){o="failed "+x;}});return o;}; lcState=function(){return lcOn(function(p){var i=lcM().tickHandlerServer.playerMorphInfo.get(lcMe());return i==null?"never changed":"changing "+i.getMorphing()+" into "+(String(i.nextState.playerMorph)==""?"a mob":"a player");});}; "ready"
+attack 2
+wait 4
+shot morph-kill-1
+wait 6
+shot morph-kill-2
+wait 8
+shot morph-kill-3
+expect within 10 ^2 kinds, never changed$ :: lcM().tickHandlerClient.playerMorphCatMap.size()+" kinds, "+lcState()
+cmd /clear @s
+js lcCam("THIRD_PERSON_FRONT")
+# from in front and a little above
+look 0 -20
+wait 40
+forcekey 27 on
+wait 4
+forcekey 27 off
+wait 10
+forcekey 27 on
+wait 4
+forcekey 27 off
+wait 10
+shot morph-menu
+forcekey 28 on
+wait 4
+forcekey 28 off
+expect ^changing true into a mob$ :: lcState()
+wait 10
+shot morph-change-1
+wait 15
+shot morph-change-2
+wait 15
+shot morph-change-3
+wait 80
+expect ^changing false into a mob$ :: lcState()
+expect ^height 0\.[89] :: "height "+mc.player.getBbHeight().toFixed(2)
+# the camera stands at the pig's eye and moves away from there, over the floor
+expect ^camera over the floor true$ :: "camera over the floor "+(mc.gameRenderer.getMainCamera().getPosition().y>149.5)
+shot morph-pig
+js lcCam("FIRST_PERSON")
+look 0 0
+wait 10
+expect ^eye 0\.[678] :: "eye "+(mc.gameRenderer.getMainCamera().getPosition().y-149).toFixed(2)
+shot morph-pig-eye
+js lcCam("THIRD_PERSON_FRONT")
+look 0 -20
+wait 10
+forcekey 27 on
+wait 4
+forcekey 27 off
+wait 10
+forcekey 27 on
+wait 4
+forcekey 27 off
+wait 10
+forcekey 28 on
+wait 4
+forcekey 28 off
+expect ^changing true into a player$ :: lcState()
+wait 10
+shot morph-back-1
+wait 15
+shot morph-back-2
+wait 15
+shot morph-back-3
+wait 80
+expect ^height 1\.80$ :: "height "+mc.player.getBbHeight().toFixed(2)
+shot morph-player
+js lcCam("FIRST_PERSON")
+logabsent NullPointerException
+logabsent EntityRenderer.renderHand

@@ -3,8 +3,8 @@
 # mimic egg) had no entity type and spawned nothing. A bridge row (B3 G-129) calls the override with the stack's tag view. The egg's type is the
 # mimic, and spawning that type as a spawn egg does gives one.
 mods: 1.20.1 artifacts-forge-9.5.16
-mods: 1.20.1 architectury-9.2.14
 mods: 1.20.1 curios-forge-5.14.1
-mods: 1.20.1 cloth-config-11.1.136
+mods: 1.20.1 cloth-config-11.1.136-forge
+mods: 1.20.1 architectury-9.2.14-forge
 wait 40
 expect ^EGG type=artifacts:mimic spawned=1$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var lv=server.overworld();var BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');var RL=Java.type('net.minecraft.resources.ResourceLocation');var IS=Java.type('net.minecraft.world.item.ItemStack');var BP=Java.type('net.minecraft.core.BlockPos');var egg=BR.ITEM.get(RL.parse('artifacts:mimic_spawn_egg'));var st=new IS(egg);var t=egg.getType(st);var p=new BP(8,lv.getMaxBuildHeight()-30,8);lv.getChunk(p);var e=t==null?null:egg.spawnOffspringFromSpawnEgg?null:null;var made=t==null?null:t.spawn(lv,st,null,p,Java.type('net.minecraft.world.entity.MobSpawnType').SPAWN_EGG,true,false);var n=made==null?0:1;if(made!=null)made.discard();return 'EGG type='+(t==null?'null':BR.ENTITY_TYPE.getKey(t))+' spawned='+n;}catch(e){return 'ERR '+e;}}})).get()

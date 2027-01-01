@@ -1,0 +1,42 @@
+# Mischief Illagers on the native GeckoLib: withermancer, magnetizer, sparkologer and doodler are drawn, a mischiever lives with its AI, a recipe is there.
+failures: all
+mods: 1.20.1 mischief_illagers-1.2-forge-1.20.1
+mods: . geckolib-neoforge-1.21.1-4.9.6.jar
+world: minecraft:flat
+expect ^LOADED true true$ :: 'LOADED'+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('mischief_illagers')+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('geckolib')
+cmd /gamemode creative @s
+cmd /fill -12 148 -12 12 148 12 minecraft:smooth_stone
+cmd /fill -12 149 -12 12 158 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 15
+cmd /clear @s
+wait 20
+cmd /difficulty easy
+expect ^RECIPE mischief_illagers:imprecation_dust_recipe :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var o=server.getRecipeManager().byKey(Java.type('net.minecraft.resources.ResourceLocation').parse('mischief_illagers:imprecation_dust_recipe'));return o.isPresent()?'RECIPE mischief_illagers:imprecation_dust_recipe '+o.get().value().getClass().getSimpleName():'ABSENT';}catch(e){return 'ERR '+e;}}})).get()
+cmd /summon mischief_illagers:withermancer -3.5 149 6.5 {NoAI:1b,Rotation:[180f,0f]}
+wait 30
+expect ^SEEN mischief_illagers:withermancer [1-9] :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,i=mc.level.entitiesForRendering().iterator(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');while(i.hasNext())if(''+BR.ENTITY_TYPE.getKey(i.next().getType())=='mischief_illagers:withermancer')n++;return 'SEEN mischief_illagers:withermancer '+n;}catch(e){return 'ERR '+e;}}})).get()
+cmd /summon mischief_illagers:magnetizer -1 149 6.5 {NoAI:1b,Rotation:[180f,0f]}
+wait 30
+expect ^SEEN mischief_illagers:magnetizer [1-9] :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,i=mc.level.entitiesForRendering().iterator(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');while(i.hasNext())if(''+BR.ENTITY_TYPE.getKey(i.next().getType())=='mischief_illagers:magnetizer')n++;return 'SEEN mischief_illagers:magnetizer '+n;}catch(e){return 'ERR '+e;}}})).get()
+cmd /summon mischief_illagers:sparkologer 1.5 149 6.5 {NoAI:1b,Rotation:[180f,0f]}
+wait 30
+expect ^SEEN mischief_illagers:sparkologer [1-9] :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,i=mc.level.entitiesForRendering().iterator(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');while(i.hasNext())if(''+BR.ENTITY_TYPE.getKey(i.next().getType())=='mischief_illagers:sparkologer')n++;return 'SEEN mischief_illagers:sparkologer '+n;}catch(e){return 'ERR '+e;}}})).get()
+cmd /summon mischief_illagers:doodler 4 149 6.5 {NoAI:1b,Rotation:[180f,0f]}
+wait 30
+expect ^SEEN mischief_illagers:doodler [1-9] :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,i=mc.level.entitiesForRendering().iterator(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');while(i.hasNext())if(''+BR.ENTITY_TYPE.getKey(i.next().getType())=='mischief_illagers:doodler')n++;return 'SEEN mischief_illagers:doodler '+n;}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+shot illagers
+cmd /kill @e[type=!player]
+wait 30
+cmd /kill @e[type=!player]
+wait 10
+cmd /summon mischief_illagers:mischiever 0.5 149 7.5 {PersistenceRequired:1b}
+wait 30
+expect ^SEEN mischief_illagers:mischiever [1-9] :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,i=mc.level.entitiesForRendering().iterator(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');while(i.hasNext())if(''+BR.ENTITY_TYPE.getKey(i.next().getType())=='mischief_illagers:mischiever')n++;return 'SEEN mischief_illagers:mischiever '+n;}catch(e){return 'ERR '+e;}}})).get()
+wait 100
+expect ^ALIVE mischief_illagers:mischiever :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var i=p.serverLevel().getAllEntities().iterator();while(i.hasNext()){var e=i.next();if(''+BR.ENTITY_TYPE.getKey(e.getType())=='mischief_illagers:mischiever')return 'ALIVE mischief_illagers:mischiever '+e.getHealth()+' '+e.tickCount;}return 'GONE';}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+shot mischiever
+logabsent An exception was thrown in the code of legacy 1.20.1 mod
+logabsent NoSuchFieldError
+logabsent NoSuchMethodError

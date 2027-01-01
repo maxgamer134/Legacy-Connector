@@ -28,6 +28,7 @@ js dPages=function(){var c=Java.type('net.minecraft.client.gui.screens.inventory
 js dClick=function(t){var r='no button '+t;mc.executeBlocking(function(){var l=mc.screen.children(),b=null;for(var i=0;i<l.size();i++){var c=l.get(i);if(c instanceof Java.type('net.minecraft.client.gui.components.Button')&&String(c.getMessage().getString())==t)b=c;}if(b==null)return;var x=b.getX()+b.getWidth()/2,y=b.getY()+b.getHeight()/2,h=Java.type('net.neoforged.neoforge.client.ClientHooks');var from=dPages().indexOf(mc.screen.getCurrentPage()),s=mc.screen,took=h.onScreenMouseClickedPre(s,x,y,0);if(!took)took=s.mouseClicked(x,y,0);if(!h.onScreenMouseReleasedPre(s,x,y,0))s.mouseReleased(x,y,0);var to=dPages().indexOf(mc.screen.getCurrentPage());r='PAGE '+(from+1)+' to '+(to+1)+' of '+dPages().size()+(to-from==(t=='>'?1:-1)?' turned':' STUCK');});return r;}; 'ready'
 inv
 wait 20
+expect ^CreativeModeInventoryScreen$ :: mc.screen == null ? 'none' : mc.screen.getClass().getSimpleName()
 shot draw87-page1
 expect ^PAGE 1 to 2 of [3-9] turned$ :: dClick('>')
 wait 5

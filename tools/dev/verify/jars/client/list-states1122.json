@@ -1,0 +1,5 @@
+{"suite": "list-states1122",
+ "jars": [
+  {"line": ["1.12.2", "lctestsun1122-1.0"], "file": "lctestsun1122-1.0.jar", "generator": "gen_sun_mod.py", "sha512": "gen_sun_mod.py"}
+ ],
+ "missing": []}

@@ -1,0 +1,57 @@
+# #788 Exploration Expansion 0.2.0 (1.12.2): the blocks that bring its bosses, and the marker its big structures start from.
+# Five blocks make their boss by themselves, the statue in the jungle temple when it is clicked. The blocks for the ender boss, ender ghoul, end giant and
+# nether boss have no code at all in the mod: they stay blocks, as in 1.12.2. The marker is a falling block that writes itself one higher until there is air
+# above it; it must not also fall and start a second structure on the ground.
+#   SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh exploration1122-bosses
+mods: 1.12.2 Exploration Expansion
+cmd /gamemode creative @s
+cmd /difficulty easy
+cmd /time set day
+cmd /gamerule doMobSpawning false
+cmd /tp @s 0 -58 0 0 10
+wait 20
+cmd /setblock -16 -60 24 exploration_expantion:mushroomkingspawner
+cmd /setblock -12 -60 24 exploration_expantion:sandzombiespawner
+cmd /setblock -8 -60 24 exploration_expantion:gianticecreeperspawner
+cmd /setblock -4 -60 24 exploration_expantion:overgrownmutant
+cmd /setblock 0 -60 34 exploration_expantion:aztecsgiantspawnblock
+cmd /setblock 4 -60 24 exploration_expantion:enderbossspawner
+cmd /setblock 8 -60 24 exploration_expantion:endergoulspawner
+cmd /setblock 12 -60 24 exploration_expantion:endgiantspawner
+cmd /setblock 16 -60 24 exploration_expantion:netherbossspawner
+expect within 20 ^bosses (?=.*aztecstatue=1)(?=.*bigiceskeleton=1)(?=.*mutantflower=1)(?=.*mutanthusk=1)(?=.*theshroommenace=1) :: (function(){var R=Java.type("net.minecraft.core.registries.BuiltInRegistries"),c={},it=server.overworld().getAllEntities().iterator();while(it.hasNext()){var e=it.next(),n=""+R.ENTITY_TYPE.getKey(e.getType());if(n.indexOf("exploration_expantion:")==0){n=n.substring(22);c[n]=(c[n]||0)+1;}}return "bosses "+Object.keys(c).sort().map(function(k){return k+"="+c[k];}).join(" ");})()
+shot exploration1122-bosses-spawned
+wait 40
+expect ^left enderbossspawner endergoulspawner endgiantspawner netherbossspawner$ :: (function(){var R=Java.type("net.minecraft.core.registries.BuiltInRegistries"),B=Java.type("net.minecraft.core.BlockPos"),o="left";for(var i=0;i<9;i++){var k=R.BLOCK.getKey(server.overworld().getBlockState(new B(-16+i*4,-60,i==4?34:24)).getBlock());if((""+k).indexOf("exploration")==0)o+=" "+k.getPath();}return o;})()
+cmd /kill @e[type=!player]
+wait 30
+cmd /kill @e[type=!player]
+wait 5
+# the statue: a click takes the block, brings the player away and builds the arena around the giant
+cmd /tp @s 600 -60 0 0 45
+cmd /setblock 600 -60 1 exploration_expantion:giantplantsummonblock
+wait 40
+use
+expect within 20 ^bosses .*aztecstatue=1 :: (function(){var R=Java.type("net.minecraft.core.registries.BuiltInRegistries"),c={},it=server.overworld().getAllEntities().iterator();while(it.hasNext()){var e=it.next(),n=""+R.ENTITY_TYPE.getKey(e.getType());if(n.indexOf("exploration_expantion:")==0){n=n.substring(22);c[n]=(c[n]||0)+1;}}return "bosses "+Object.keys(c).sort().map(function(k){return k+"="+c[k];}).join(" ");})()
+wait 60
+cmd /tp @s 560 0 -60 -40 25
+cmd /effect give @s minecraft:night_vision 600 0 true
+wait 100
+shot exploration1122-statue-arena
+cmd /kill @e[type=!player]
+wait 5
+# a pillar in the air with the marker at its foot: the structure stands on the pillar, none on the ground
+# within 32 blocks of the marker everything has to be loaded (the view distance here is 4 chunks): a falling block with less than that around it drops
+# at once, in 1.12.2 as here, and the marker then builds a second structure where it lands
+cmd /tp @s 1000 -60 -12 0 -45
+wait 60
+expect within 60 ^area loaded :: server.submit(new (Java.type("java.util.function.Supplier"))({get:function(){var s=server.overworld().getChunkSource(),n=0;for(var x=60;x<=64;x++)for(var z=-2;z<=2;z++)if(s.getChunkNow(x,z)!=null)n++;return n==25?"area loaded":"area "+n+" of 25";}})).get()
+cmd /fill 1000 -30 0 1000 -20 0 minecraft:stone
+cmd /setblock 1000 -30 0 exploration_expantion:bigstructuresgen
+wait 200
+expect within 20 ^solid [1-9][0-9]* markers 0 trail [1-9][0-9]*$ :: (function(){var R=Java.type("net.minecraft.core.registries.BuiltInRegistries"),B=Java.type("net.minecraft.core.BlockPos"),l=server.overworld(),n=0,m=0,c=0;for(var x=1000;x<=1000;x++)for(var y=-30;y<=-20;y++)for(var z=0;z<=0;z++){var s=l.getBlockState(new B(x,y,z));if(s.isAir())continue;n++;var k=""+R.BLOCK.getKey(s.getBlock());if(k.indexOf("bigstructuresgen")>=0)m++;if(k.indexOf("myceliumblock")>=0)c++;}return "solid "+n+" markers "+m+" trail "+c;})()
+expect within 20 ^solid 0 markers 0 trail 0$ :: (function(){var R=Java.type("net.minecraft.core.registries.BuiltInRegistries"),B=Java.type("net.minecraft.core.BlockPos"),l=server.overworld(),n=0,m=0,c=0;for(var x=980;x<=1020;x++)for(var y=-60;y<=-35;y++)for(var z=-20;z<=20;z++){var s=l.getBlockState(new B(x,y,z));if(s.isAir())continue;n++;var k=""+R.BLOCK.getKey(s.getBlock());if(k.indexOf("bigstructuresgen")>=0)m++;if(k.indexOf("myceliumblock")>=0)c++;}return "solid "+n+" markers "+m+" trail "+c;})()
+shot exploration1122-marker
+logabsent Exception ticking world
+logabsent NoSuchMethodError
+logabsent AbstractMethodError
