@@ -155,6 +155,8 @@ class ModPotionTypes1122Test {
         assertTrue(answers.hasInstantEffects());
         assertEquals(net.minecraft.world.item.alchemy.Potions.STRONG_LEAPING, type.mcc$modern(), "the bottle is the game's");
         assertSame(type, PotionType.mcc$fromModern(type.mcc$modern()));
+        assertSame(type, PotionType.getPotionTypeForName("strong_leaping"));
+        assertSame(type, PotionTypes.STRONG_LEAPING, "Forge refreshed the game's constants");
         assertNull(org.kylebeep.legacyconnector.v1_12_2.entity.PotionTypes1122.taken(net.minecraft.world.item.alchemy.Potions.LEAPING.value()), "the others stay");
     }
 

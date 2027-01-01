@@ -1055,8 +1055,8 @@ public final class Registries1122 {
             }
             // the game's sounds were registered before any mod was made: a sound registered in a mod's constructor comes after them
             if (type == legacyconnector.v1_12_2.net.minecraft.util.SoundEvent.class) ensureVanilla();
-            // as its recipes: a mod's recipe under one of their names takes its place
-            if (this == RECIPES && "minecraft".equals(name.getNamespace())) ensureVanilla();
+            // as its recipes and potion types: a mod's under one of their names takes its place
+            if ((this == RECIPES || this == POTION_TYPES) && "minecraft".equals(name.getNamespace())) ensureVanilla();
             // A lookup may have exposed a native block before the legacy registration event arrived.
             // Keep the original registration callback and its position in the legacy registry.
             if ("minecraft".equals(name.getNamespace())) vanillaFirst();
@@ -1188,6 +1188,10 @@ public final class Registries1122 {
             }
             if (first instanceof legacyconnector.v1_12_2.net.minecraft.potion.Potion o && value instanceof legacyconnector.v1_12_2.net.minecraft.potion.Potion r) {
                 return VanillaSwap1122.adoptPotion(o, r);
+            }
+            if (first instanceof legacyconnector.v1_12_2.net.minecraft.potion.PotionType o && value instanceof legacyconnector.v1_12_2.net.minecraft.potion.PotionType r) {
+                VanillaSwap1122.adoptPotionType(o, r);
+                return true;
             }
             if (first instanceof Item o && value instanceof Item r && o.mcc$vanillaModern != null) {
                 VanillaSwap1122.adoptItem(o, r);
