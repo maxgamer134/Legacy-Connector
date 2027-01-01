@@ -1,0 +1,37 @@
+# probe: which recipes the merges add, and what each recipe's input makes
+mods: 1.7.10 EnderCore-1.7.10-0.2.0.39_beta.jar
+mods: 1.7.10 EnderIO-1.7.10-2.3.0.429_beta.jar
+mods: 1.12.2 EnderCore-1.12.2-0.5.78.jar
+mods: 1.12.2 EnderIO-1.12.2-5.3.72.jar
+mods: 1.7.10 Mantle-1.7.10-0.3.2b.jar
+mods: 1.7.10 TConstruct-1.7.10-1.8.8.jar
+mods: 1.12.2 Mantle-1.12-1.3.3.55.jar
+mods: 1.12.2 TConstruct-1.12.2-2.13.0.183.jar
+extras: 24954904d21bf9c26ee2bb8c5132981cbd572956 -enderio_merge -tinkers_smeltery_merge
+world: minecraft:flat
+failures: all
+js xS=Java.type('org.kylebeep.legacyconnector.extras.legacy.SideBySide');xM=Java.type('org.kylebeep.legacyconnector.extras.legacy.Mc');xL=Java.type('org.kylebeep.legacyconnector.api.LegacyAccess');xN='crazypants.enderio.base.recipe.';xOn=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f());}catch(e){o='error '+e+' '+(e.stack||'');}});log.info('XP '+o);return o;};xR=Java.type('net.minecraft.core.registries.BuiltInRegistries');xI=function(s){if(s==null)return 'null';var m=xM.modern(s);return m.isEmpty()?'empty':m.getCount()+' '+xR.ITEM.getKey(m.getItem())+(m.getComponentsPatch().isEmpty()?'':String(m.getComponentsPatch()));};xF=function(s){return s==null?'null':xS.amount(s)+' ~'+xS.fluidName(s);};xArr=function(a){var o=[];if(a==null)return o;if(a.iterator){var i=a.iterator();while(i.hasNext())o.push(i.next());}else for(var k=0;k<a.length;k++)o.push(a[k]);return o;}; 'ready'
+js xOut=function(r){if(r==null)return 'nothing';return xArr(xL.invoke(r,'getOutputs')).map(function(o){return xL.invoke(o,'isFluid')?xF(xL.invoke(o,'getFluidOutput')):xI(xL.invoke(o,'getOutput'))+' @'+xL.invoke(o,'getChance');}).join(' + ')+' rf '+xL.invoke(r,'getEnergyRequired');};xIg=xArr(xS.newer(xN+'RecipeLevel').getEnumConstants()).filter(function(c){return String(c.name())=='IGNORE';})[0];xMan=function(n){return xL.invokeStatic(xS.newer(xN+n),'getInstance');}; 'ready'
+js xOn(function(){var m=xMan('sagmill.SagMillRecipeManager'),rs=xArr(xL.invoke(m,'getRecipes')),n=0;rs.forEach(function(r,i){xArr(xArr(xL.invoke(r,'getInputStackAlternatives'))[0]).forEach(function(s){n++;log.info('XSAG '+i+' '+xI(s)+' => '+xOut(xL.invoke(m,'getRecipeForInput',xIg,s)));});});return 'sag recipes '+rs.length+' inputs '+n;})
+js xMany=function(n,tag){return xOn(function(){var m=xMan(n),rs=xArr(xL.invoke(m,'getRecipes')),L=xS.newer('com.enderio.core.common.util.NNList'),I=xS.newer(xN+'MachineRecipeInput');rs.forEach(function(r,i){var p=xL.newInstance(L),k=[];xArr(xL.invoke(r,'getInputStackAlternatives')).forEach(function(a,j){var s=xArr(a)[0];k.push(xI(s));p.add(xL.newInstance(I,java.lang.Integer.valueOf(j),s));});log.info(tag+' '+i+' '+k.join(' + ')+' => '+xOut(xL.invoke(m,'getRecipeForInputs',xIg,p)));});return tag+' recipes '+rs.length;});}; 'ready'
+js xMany('alloysmelter.AlloyRecipeManager','XALLOY')
+js xMany('slicensplice.SliceAndSpliceRecipeManager','XSPLICE')
+js xOn(function(){var rs=xArr(xL.invoke(xMan('vat.VatRecipeManager'),'getRecipes'));rs.forEach(function(r,i){log.info('XVAT '+i+' '+xArr(xL.invoke(r,'getInputFluidStacks')).map(xF).join(' + ')+' => '+xOut(r));});return 'vat '+rs.length;})
+js xT=xS.newer('slimeknights.tconstruct.library.TinkerRegistry');xG=function(n){return xArr(xL.invokeStatic(xT,n));}; 'ready'
+js xOn(function(){var rs=xG('getAllMeltingRecipies'),n=0;rs.forEach(function(r,i){xArr(xL.invoke(xM.get(r,'input'),'getInputs')).forEach(function(s){n++;var g=xL.invokeStatic(xT,'getMelting',s);log.info('XMELT '+i+' '+xI(s)+' => '+(g==null?'nothing':xF(xL.invoke(g,'getResult'))+' at '+xL.invoke(g,'getTemperature')));});});return 'melting '+rs.length+' inputs '+n;})
+js xCast=function(a,g,tag){return xOn(function(){var rs=xG(a),E=xM.V1_12_2.stat('net.minecraft.item.ItemStack','EMPTY');rs.forEach(function(r,i){try{var c=xM.get(r,'cast'),s=c==null?E:xArr(xL.invoke(c,'getInputs'))[0],f=xL.invoke(r,'getFluid');if(s==null)s=E;var h=xL.invokeStatic(xT,g,s,xL.invoke(f,'getFluid'));log.info(tag+' '+i+' '+xI(s)+' + '+xF(f)+' => '+(h==null?'nothing':xI(xL.invoke(h,'getResult'))+' time '+xL.invoke(h,'getTime')));}catch(e){log.info(tag+' '+i+' '+r.getClass().getSimpleName()+' not read '+e);}});return tag+' '+rs.length;});}; 'ready'
+js xCast('getAllTableCastingRecipes','getTableCasting','XTABLE')
+js xCast('getAllBasinCastingRecipes','getBasinCasting','XBASIN')
+js xOn(function(){var rs=xG('getAlloys');rs.forEach(function(r,i){log.info('XTALLOY '+i+' '+xArr(xL.invoke(r,'getFluids')).map(xF).join(' + ')+' => '+xF(xL.invoke(r,'getResult')));});return 'alloys '+rs.length;})
+js xOn(function(){var rs=xG('getSmelteryFuels');rs.forEach(function(r,i){log.info('XFUEL '+i+' '+xF(r));});return 'fuels '+rs.length;})
+js xOn(function(){var o=[],i=xR.BLOCK.keySet().iterator();while(i.hasNext()){var k=String(i.next());if(/sag|alloy_sm|smeltery|faucet|casting|seared|drain|tank/i.test(k))o.push(k);}return o.join(' ');})
+wait 20
+wait 20
+cmd /fill -6 148 -6 8 148 8 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 20
+cmd /setblock 0 149 3 enderio:block_simple_sag_mill
+cmd /setblock 2 149 3 enderio:block_simple_alloy_smelter
+wait 40
+js xB=Java.type('org.kylebeep.legacyconnector.api.LegacyBlocks');xP=Java.type('net.minecraft.core.BlockPos');xTile=function(x,y,z){return xB.legacyTile(server.overworld(),new xP(x,y,z)).orElse(null);}; 'ready'
+js xOn(function(){return [0,2].map(function(x){var t=xTile(x,149,3);return t==null?'none':t.getClass().getName()+' energy '+xL.invoke(t,'getEnergyStored')+' of '+xL.invoke(t,'getMaxEnergyStored')+' slots '+xL.invoke(t,'getSizeInventory');}).join(' | ');})
+shot xmachines
