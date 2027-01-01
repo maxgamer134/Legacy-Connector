@@ -2273,6 +2273,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         BlockState next = BlockBridge.withMeta(current, meta);
         next = mcc$keepChestPair(p, current, next, flags);
         next = org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyWaterlogging.inWater(mcc$pairDoorHalves(p, next), lvl(), p);
+        if (org.kylebeep.legacyconnector.core.UnloadingChunk.writing() && org.kylebeep.legacyconnector.core.UnloadingChunk.keepsMetadata(lvl(), p, next, flags)) return next != current;
         if (next == current) {
             if (org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesWorld.SET_BLOCK_PRE.listed()) org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesWorld.sameAgain(lvl(), p, next);
             return false;

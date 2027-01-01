@@ -72,4 +72,13 @@ class PlainSkull1710Test {
         assertTrue(skull.isInvulnerable());
         assertTrue(((EntityWitherSkull) again(skull, "minecraft:wither_skull")).isInvulnerable());
     }
+
+    /** One a 1.7.10 mod saved by its old name. */
+    @Test
+    void itComesBackByItsOldName() {
+        var tag = new legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound();
+        tag.setString("id", "WitherSkull");
+        var skull = legacyconnector.v1_7_10.net.minecraft.entity.EntityList.createEntityFromNBT(tag, world);
+        assertSame(WitherSkull.class, ((EntityWitherSkull) skull).mcc$entity.getClass());
+    }
 }

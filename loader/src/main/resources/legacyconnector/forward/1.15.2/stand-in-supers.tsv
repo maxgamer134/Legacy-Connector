@@ -1,5 +1,6 @@
 # Super class of each top-level stand-in class of org/kylebeep/legacyconnector/v1_15_2 that mc-classes.tsv or forge-classes.tsv renames a
 # 1.15.2 class to, as its source declares it (forward stage A0). Columns: stand-in, super class.
+org/kylebeep/legacyconnector/v1_15_2/migrate/ForgeI18n1152	java/lang/Object
 org/kylebeep/legacyconnector/v1_15_2/migrate/LegacyDimension1152	java/lang/Object
 org/kylebeep/legacyconnector/v1_15_2/migrate/LegacyDimensionType1152	java/lang/Object
 org/kylebeep/legacyconnector/v1_15_2/migrate/LegacyPooledBlockPos1152	net/minecraft/core/BlockPos$MutableBlockPos

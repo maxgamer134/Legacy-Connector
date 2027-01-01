@@ -225,7 +225,33 @@ class OwnWorlds1710Test {
         assertEquals(0, world.getBlockLightValue(5, -1, 5));
         World.mcc$get$provider(world).hasNoSky = true;
         assertEquals(0, world.getSkyBlockTypeBrightness(SKY, 5, 66, 5));
-        assertEquals(15, new OwnWorld1710.Fake().getBlockLightValue(5, 66, 5));
+        assertEquals(0, new OwnWorld1710.Fake().getBlockLightValue(5, 66, 5), "an empty chunk has no light");
+    }
+
+    /** Each way to ask for the light where a provider hands out an empty chunk, whether it calls that a chunk or not. */
+    @Test
+    void anEmptyChunkIsDark() {
+        for (boolean exists : new boolean[] {false, true}) {
+            var world = new World(null, "Empty", new legacyconnector.v1_7_10.net.minecraft.world.WorldSettings(), new legacyconnector.v1_7_10.net.minecraft.world.WorldProviderSurface(), null) {
+                @Override
+                public boolean chunkExists(int x, int z) {
+                    return exists;
+                }
+            };
+            int sky = exists ? 0 : 15;
+            String where = exists ? "an empty chunk" : "no chunk";
+            assertEquals(0, world.getBlockLightValue(5, 66, 5), where);
+            assertEquals(0, world.getBlockLightValue_do(5, 66, 5, false), where);
+            assertEquals(0, world.getFullBlockLightValue(5, 300, 5), where);
+            assertEquals(World.mcc$get$provider(world).lightBrightnessTable[0], world.getLightBrightness(5, 66, 5), where);
+            assertEquals(sky, world.getSavedLightValue(SKY, 5, 66, 5), where);
+            assertEquals(0, world.getSavedLightValue(LAMP, 5, 66, 5), where);
+            assertEquals(sky, world.getSkyBlockTypeBrightness(SKY, 5, 66, 5), where);
+            assertEquals(0, world.getSkyBlockTypeBrightness(LAMP, 5, 66, 5), where);
+            assertEquals(sky << 20 | 7 << 4, world.getLightBrightnessForSkyBlocks(5, 66, 5, 7), where);
+            assertFalse(world.canBlockSeeTheSky(5, 66, 5), where);
+        }
+        assertEquals(15, new OwnWorld1710.Fake().getBlockLightValue(30000000, 66, 5), "past the edge of the world");
     }
 
     /** A slab has the light of the places above and beside it. */

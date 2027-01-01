@@ -498,6 +498,11 @@ public class NetHandlerPlayClient implements legacyconnector.v1_12_2.net.minecra
     }
 
     @Override
+    public void handleServerDifficulty(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketServerDifficulty packet) {
+        mcc$handle(packet);
+    }
+
+    @Override
     public void handleStatistics(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketStatistics packet) {
         mcc$handle(packet);
     }

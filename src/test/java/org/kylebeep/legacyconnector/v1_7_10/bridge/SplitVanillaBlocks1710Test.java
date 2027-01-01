@@ -42,7 +42,9 @@ class SplitVanillaBlocks1710Test {
         }
         System.out.println("SPLIT\t" + split + " blocks");
         assertTrue(split > 20, "only " + split);
-        // the stems of both giant mushrooms are one block today, read as the brown one's; which plant is in a pot was in its tile entity and is a block today
-        assertEquals(List.of("minecraft:flower_pot stays the game's", "minecraft:red_mushroom_block is not read in mushroom_stem"), wrong.stream().sorted().toList());
+        // the stems of both giant mushrooms are one block today, read as the brown one's; which plant is in a pot was in its tile entity and is a block today;
+        // the dead bush of the desert and the one of tall grass are one block today, read as the desert's
+        assertEquals(List.of("minecraft:flower_pot stays the game's", "minecraft:red_mushroom_block is not read in mushroom_stem",
+                "minecraft:tallgrass is not read in dead_bush"), wrong.stream().sorted().toList());
     }
 }

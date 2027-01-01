@@ -349,6 +349,14 @@ public class NBTTagCompound extends NBTBase {
         return new NBTTagCompound(mcc$tag.copy());
     }
 
+    /** Private in the game, mods open it: one entry of a compound: the tag's type, then, but for an end tag, its name and its data. */
+    public static void writeEntry(String name, NBTBase data, java.io.DataOutput output) throws java.io.IOException {
+        output.writeByte(data.getId());
+        if (data.getId() == 0) return;
+        output.writeUTF(name);
+        data.write(output);
+    }
+
     // Members125 batch 3
 
     /** 1.2.5 {@code NBTBase.write(output)}: the payload of the compound (its entries and the end marker, without the tag id and name). */

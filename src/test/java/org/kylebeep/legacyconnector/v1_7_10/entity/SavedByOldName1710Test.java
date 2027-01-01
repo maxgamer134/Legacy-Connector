@@ -23,7 +23,7 @@ import org.kylebeep.legacyconnector.GameForTests;
 class SavedByOldName1710Test {
     private static Map<String, EntityType<?>> old() {
         return Map.of("Boat", EntityType.BOAT, "EnderDragon", EntityType.ENDER_DRAGON, "PrimedTnt", EntityType.TNT,
-            "ThrownPotion", EntityType.POTION, "WitherSkull", EntityType.WITHER_SKULL, "SmallFireball", EntityType.SMALL_FIREBALL);
+            "ThrownPotion", EntityType.POTION, "SmallFireball", EntityType.SMALL_FIREBALL);
     }
 
     @BeforeAll

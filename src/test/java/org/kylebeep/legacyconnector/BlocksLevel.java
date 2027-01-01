@@ -83,6 +83,9 @@ public final class BlocksLevel extends ServerLevel implements org.kylebeep.legac
     /** Every block it was asked to set, once a test puts a list here. */
     public java.util.List<String> asked;
 
+    /** Told of each block that {@link #writable} took, once it stands there. */
+    public java.util.function.BiConsumer<BlockPos, BlockState> afterSet;
+
     /** Also takes the blocks that code puts into it, telling nothing about them. */
     public BlocksLevel writable() {
         writable = true;
@@ -100,6 +103,7 @@ public final class BlocksLevel extends ServerLevel implements org.kylebeep.legac
         if (changed && whenSet != null) whenSet.accept(pos, state);
         if (changed) org.kylebeep.legacyconnector.core.TakenAway.before(this, pos, getBlockState(pos), state); // as its chunk does
         put(pos, state);
+        if (changed && afterSet != null) afterSet.accept(pos, state);
         return changed;
     }
 

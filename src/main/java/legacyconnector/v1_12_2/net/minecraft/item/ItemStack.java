@@ -1283,7 +1283,7 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
         if (a.isEmpty() || b.isEmpty()) return false;
         if (!mcc$sameVariant(a, b)) return false;
         if (!(a.stackTagCompound == null ? b.stackTagCompound == null : a.stackTagCompound.equals(b.stackTagCompound))) return false;
-        return mcc$sameCaps(a, b);
+        return mcc$sameCaps(a, b) && org.kylebeep.legacyconnector.v1_12_2.bridge.SentStacks1122.sameUnsaid(a, b);
     }
 
     /**
@@ -1365,6 +1365,7 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
         ItemStack parsed = new ItemStack(tag);
         this.mcc$capNbt = parsed.mcc$capNbt; // for providers not made yet, as in Forge
         setTagCompound(parsed.stackTagCompound);
+        if (mcc$backing == null && parsed.mcc$modernExtra != null) mcc$modernExtra = parsed.mcc$modernExtra;
     }
 
     /** Takes over all of the saved stack: a stack changed in place into another one, as up to 1.10.2. */
