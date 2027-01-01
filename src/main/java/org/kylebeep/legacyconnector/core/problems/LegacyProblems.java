@@ -199,6 +199,12 @@ public final class LegacyProblems {
         return b == null ? 0 : b.count(kind);
     }
 
+    /** Whether a legacy mod's loading failed or its code threw, as far as recorded. */
+    public static boolean anyFailure() {
+        for (Bucket b : BUCKETS.values()) if (b.count(Kind.LOAD_FAILURE) + b.count(Kind.RUNTIME_ERROR) > 0) return true;
+        return false;
+    }
+
     public static long total() {
         long t = 0;
         for (Bucket b : BUCKETS.values()) for (Kind k : Kind.values()) t += b.count(k);

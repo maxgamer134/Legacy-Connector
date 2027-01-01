@@ -106,6 +106,30 @@ class LegacyEntitySizesSidesTest {
         assertEquals(1.62F * scale, body.getEyeHeight(), 1e-3, when + ": eye");
     }
 
+    /** Ice and Fire's stone statue answers its size from a field its constructor sets after the game's, which asks for the size too. */
+    private static final class Unready extends net.minecraft.world.entity.decoration.ArmorStand {
+        private Unready(EntityType<? extends net.minecraft.world.entity.decoration.ArmorStand> type, Level level) {
+            super(type, level);
+        }
+
+        @Override
+        public EntityDimensions getDefaultDimensions(Pose pose) {
+            return null;
+        }
+    }
+
+    @Test
+    void anEntityUnderConstructionIsNotAskedForItsSize() throws Exception {
+        var field = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
+        field.setAccessible(true);
+        var statue = (Unready) ((sun.misc.Unsafe) field.get(null)).allocateInstance(Unready.class);
+        statue.setId(7102);
+        EntityDimensions given = EntityType.ARMOR_STAND.getDimensions();
+        var event = new EntityEvent.Size(statue, Pose.STANDING, given, given);
+        LegacyEntitySizes.onEntitySize(event);
+        assertEquals(given, event.getNewSize());
+    }
+
     @Test
     void bothSidesGrowAndShrinkWhicheverIsFirst() throws Exception {
         for (boolean clientFirst : new boolean[] {true, false}) {

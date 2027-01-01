@@ -44,15 +44,15 @@ tasks=(:testmods:legacy1710Jar syncOptionalMods)
 if [[ -z ${SMOKE_JAR:-} ]]; then tasks=(bundleJar "${tasks[@]}"); fi
 bash ./gradlew "${tasks[@]}" "-Pmod_version=$version" --console=plain > "$reports/gradle.log" 2>&1 || {
   tail -n 60 "$reports/gradle.log" >&2
+  # a file that could not be downloaded, by name, right above the last line
+  grep -A 80 'could not be downloaded:$' "$reports/gradle.log" | sed '/^Run the build again/q' | awk '!seen[$0]++' >&2 || true
   fail 'the build failed'
 }
 jar=${SMOKE_JAR:-build/dist/legacyconnector-$version.jar}
 fixture=testmods/build/libs/LegacyTest-1.0-1.7.10.jar
 [[ -f $jar ]] || fail "$jar was not built"
-# the name tables of the releases next to 1.4.7, 1.5.2 and 1.6.4: a build that lost one reads those jars with the wrong letters
-for v in 1.4.5 1.5.1 1.6.1 1.6.2; do
-  unzip -l "$jar" "legacyconnector/mappings/$v/neighbour.tsv" > /dev/null || fail "$jar has no Minecraft $v name table"
-done
+# every name table: a build that lost one reads the jars of that version with the wrong names
+python3 tools/release/check_tables.py "$jar" "$reports/gradle.log" || fail "$jar lacks name tables (listed above)"
 [[ -f $fixture ]] || fail "$fixture was not built"
 terrablender=$(find build/optional-mods -name 'TerraBlender-*.jar' -print -quit)
 [[ -n $terrablender ]] || fail 'the build provided no TerraBlender jar'

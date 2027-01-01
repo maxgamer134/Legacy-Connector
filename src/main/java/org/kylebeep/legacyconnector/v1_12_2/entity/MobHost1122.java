@@ -44,6 +44,16 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, org.ky
     /** The legacy entity gave a size of its own, 0 x 0 too. No start value: the game asks for the dimensions before this class is constructed. */
     private boolean ownSize;
     private int failedTicks;
+    /** Every tick failed: no more in this session ({@link org.kylebeep.legacyconnector.core.StoppedTicks}). */
+    private boolean stopped;
+
+    /** What is left of a mob that stands still ({@link #stopped}): it can be hit, dies and goes, and despawns by the game's rules. No code of the mod runs. */
+    private void stand() {
+        if (invulnerableTime > 0) invulnerableTime--;
+        if (hurtTime > 0) hurtTime--;
+        noActionTime++;
+        if (isDeadOrDying()) gameTickDeath();
+    }
     private final HookState1122 hooks = new HookState1122();
     private ServerLevel dropLevel;
     private DamageSource dropSource;
@@ -286,6 +296,10 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, org.ky
             if (!level().isClientSide()) discard();
             return;
         }
+        if (stopped) {
+            stand();
+            return;
+        }
         if (BlockedUpdates1122.blocks(this, legacy)) return;
         var ticking = legacy;
         ticking.mcc$beginTick();
@@ -298,8 +312,9 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, org.ky
             }
             mcc$followEyes();
             failedTicks = 0;
+            unread.works();
         } catch (RuntimeException | LinkageError e) {
-            if (Hosts1122.tickFailed(this, legacy.getClass(), e, ++failedTicks)) discard();
+            if (Hosts1122.tickFailed(this, legacy.getClass(), e, ++failedTicks)) stopped = true;
         } finally {
             ticking.mcc$endTick();
         }
@@ -1868,7 +1883,7 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, org.ky
         super.readAdditionalSaveData(tag);
         readDropChances(tag);
         if (legacy == null) return;
-        unread.read(tag, saved -> {
+        unread.read(tag, legacy.mcc$halfMade, saved -> {
             CompoundTag data = org.kylebeep.legacyconnector.v1_12_2.bridge.DataFix1122.entity(saved, legacy);
             legacy.mcc$loadExtended(new NBTTagCompound(data));
             legacy.mcc$readEntityFromNBT(new NBTTagCompound(data));

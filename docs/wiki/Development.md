@@ -56,6 +56,21 @@ tools/dev/survey.sh <namespace> <name>         # places every block of a mod on 
 Local builds use `<base>-snapshot.<UTC timestamp>` for the distributable JAR and the NeoForge mod version, for example
 `legacyconnector-0.5.2-snapshot.20261126T061500Z.jar`. Pass `-Pmod_version=0.5.2` to `bundleJar` to use that exact version.
 
+### Downloads the build reads
+
+The old Forge and MCP archives, Mojang's published names and the Ornithe, Babric and Fabric name tables are listed in `gradle/pinned-downloads.tsv`, each
+with its SHA-256 and the servers that have those very bytes. `gradle/pinned-downloads.gradle` fetches a file when a task first needs it (four rounds over its
+servers, with pauses), checks it and keeps it in `<Gradle user home>/legacyconnector-downloads`, shared by all checkouts; `-PdownloadsDir=<dir>` or
+`LEGACYCONNECTOR_DOWNLOADS` names another folder. One file that cannot be had does not keep the others from being fetched, and the error names each one and
+what its servers answered. They are not Gradle dependencies because Gradle keeps a "not found" for a file of a module it knows for 24 hours
+(`DEFAULT_MISSING_ARTIFACT_RULE` in `DefaultCachePolicy`, Gradle 9.9.0), also in a cache saved by a CI job.
+`./gradlew :loader:fetchPinnedDownloads` fetches all of them. On GitHub the action `.github/actions/pinned-downloads` keeps them in a cache of their own,
+whose key is the list. They are never committed or published.
+
+`bundleJar` fails when it cannot make a name table of `tools/release/name-tables.txt`. For a local jar while a server is down, `-PallowMissingTables` goes on
+without the tables of Minecraft 1.0 to 1.3.2, 1.4 to 1.4.6, 1.5, 1.5.1 and 1.6.1 to 1.6.3 and warns about each. `python3 tools/release/check_tables.py <jar>`
+checks any jar; the nightly, release and store workflows run it before they publish.
+
 Normal `test`, `check` and `build` exclude JUnit tests tagged `actual-mod`. These checks run only through
 `actualModTest`; unavailable local fixtures are reported as skipped. This task deliberately does not cache results because
 it discovers developer-supplied archives and translated jars dynamically.
@@ -455,8 +470,8 @@ job **Packaged Jar Smoke Test** of the `Check` workflow) tests the jar players g
 empty `.legacyconnector` folder, again with what the first start kept, and with the jar in a game folder named with a space, a `#` and an accented letter.
 The repository's own 1.7.10 fixture mod (`testmods`) is in `mods`, so a legacy jar is translated by the packaged loader too.
 It fails when the server does not come up or save, on a crash report, when the unpacked runtime is missing, not loaded or unpacked again on
-the second start, when the fixture mod does not load or a check of its self test fails, and on errors of the loader. It prints the start times and the unpacking time. `SMOKE_JAR=<jar>` tests a jar built before.
-TerraBlender, which players are advised to install, is next to it, from the jar Gradle resolves for the build (task `syncOptionalMods`).
+the second start, when the jar lacks a name table of `tools/release/name-tables.txt`, when the fixture mod does not load or a check of its self test fails, and on errors of the loader. It prints the start times and the unpacking time. `SMOKE_JAR=<jar>` tests a jar built before.
+TerraBlender, which players are advised to install, is next to it, the jar the build compiles against (task `syncOptionalMods`).
 
 ## Dimension tour (would the watchdog have fired?)
 
@@ -605,7 +620,7 @@ This workflow and the client one build through `tools/dev/verify/ci_build.py`: a
 after a pause (at most 4 tries); a compile error, a missing artifact and everything the suite or scenario itself finds are never retried.
 
 - **Jars** come from Modrinth at run time, and from MCArchive (`b2.mcarchive.net`, its address names the SHA-256) when Modrinth does not have the file, else from CurseForge's
-  download server for the files that `tools/dev/verify/jars/curseforge.txt` names by number; no other host is accepted. Each is the exact file pinned in `tools/dev/verify/jars/<suite>.json` (project, version id, size, SHA-512). They are
+  download server for the files that `tools/dev/verify/jars/curseforge.txt` names by number, and from a GitHub release (`jars/github.txt`: repository, tag, asset) for a mod published nowhere else; no other host is accepted. Each is the exact file pinned in `tools/dev/verify/jars/<suite>.json` (project, version id, size, SHA-512). They are
   never cached, uploaded or committed. Jars without that source are listed under `missing`: the suite then runs without them, the report names them, and
   neither the baseline nor an owed check is applied (`NOT COMPARED`). A suite with less than half of its jars there has no manifest and cannot be named.
 - **A wrong name** (unknown, without a manifest, or with one that no longer fits) is left out, here and in the client workflow: the others run, and the job

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The mod jars of the regression suites from their public source (Modrinth, else MCArchive, else CurseForge), for a machine without our gitignored jar folders (GitHub's runners).
+"""The mod jars of the regression suites from their public source (Modrinth, else MCArchive, else CurseForge, else a GitHub release), for a machine without our gitignored jar folders (GitHub's runners).
 
   suite_jars.py pin <resolved.txt>   writes jars/<suite>.json from `tools/dev/verify.sh --list` output of a machine that has the jars
   suite_jars.py pin-client <list.txt>                the same for client scenarios (jars/client/<scenario>.json, ci_client.py), from lines
@@ -10,10 +10,11 @@
                                                      and left_out=<each other word or suite, and why>: the workflow runs the first and then fails for the last
   suite_jars.py fetch <suite> <dir>                  downloads the suite's jars to <dir>/<version>/, every one checked against size and SHA-512
 
-A manifest names a file by project, version id and hashes and holds nothing of the mod itself. Three sources, no other: Modrinth; for files it
+A manifest names a file by project, version id and hashes and holds nothing of the mod itself. Four sources, no other: Modrinth; for files it
 does not have MCArchive (mods of Beta to 1.6, which probe.yml reads as well), whose address holds the file's SHA-256; then CurseForge's download server, whose
 address holds the file's number there. CurseForge cannot be asked for a file by its hash without a key, so jars/curseforge.txt names the number of each such
-file (tools/compat/fetch_curseforge.py <slug> --mc <version> --list finds it) and `pin` compares the bytes. A jar whose exact bytes are on none is listed
+file (tools/compat/fetch_curseforge.py <slug> --mc <version> --list finds it) and `pin` compares the bytes. Last, a release asset on github.com, for a mod
+published nowhere else: jars/github.txt names repository and tag, `pin` compares the bytes. A jar whose exact bytes are on none is listed
 under "missing" and never fetched from elsewhere. Look into a jar before you pin it: classes and resources only, no installer, no script. A suite with less than half of its jars there gets no manifest: such a game says nothing about the suite. Pinned files only: nothing here asks for "the newest". Standard library only.
 """
 import hashlib
@@ -38,6 +39,10 @@ CDN = "https://cdn.modrinth.com/data/"
 ARCHIVE = "https://b2.mcarchive.net/file/mcarchive/"
 CURSE = "https://mediafilez.forgecdn.net/files/"
 CURSE_FILES = os.path.join(JARS, "curseforge.txt")
+GITHUB = "https://github.com/"
+GITHUB_FILES = os.path.join(JARS, "github.txt")
+# <owner>/<repo>/<tag> of a release, as a manifest's version names it
+RELEASE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})/[A-Za-z0-9_][A-Za-z0-9_.-]{0,99}/[A-Za-z0-9_][A-Za-z0-9_.+-]{0,99}$")
 AGENT = {"User-Agent": "mod-suite-fetch/1.0"}
 # the folder under mods/: "." is mods/ itself (native 1.21.1 jars), "1.12.2/api" the libraries of a version, "fabric-1.20.1", "fabric-1.19.2", "fabric-1.18.2", "fabric-1.16.5" the Fabric lane
 VERSION = re.compile(r"^(?:lib|\.|b1\.7\.3|fabric-1\.(?:16\.5|18\.2|19\.2|20\.1)|1\.\d{1,2}(?:\.\d{1,2})?(?:/api)?)$")
@@ -151,10 +156,47 @@ def cursed(path, sha1, files):
     return {"file": name, "project": "curseforge", "version": number, "size": os.path.getsize(path), "sha1": sha1, "sha512": h.hexdigest(), "url": url}
 
 
+def github_url(release, name):
+    owner, repo, tag = release.split("/")
+    return "%s%s/%s/releases/download/%s/%s" % (GITHUB, owner, repo, urllib.parse.quote(tag, safe=""), urllib.parse.quote(name, safe=""))
+
+
+def github_files(path=None):
+    """{SHA-1: (owner/repo/tag, asset name)} of jars/github.txt."""
+    out = {}
+    path = path or GITHUB_FILES
+    if os.path.isfile(path):
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                words = line.split("#")[0].split(None, 2)
+                if words:
+                    out[words[0]] = (words[1], words[2].strip())
+    return out
+
+
+def githubbed(path, sha1, files):
+    """The GitHub release asset of exactly these bytes, or None: the asset its table names is downloaded once and compared."""
+    if sha1 not in files:
+        return None
+    release, name = files[sha1]
+    url, h = github_url(release, name), hashlib.sha512()
+    try:
+        with request(url) as r:
+            for block in iter(lambda: r.read(1 << 20), b""):
+                h.update(block)
+    except OSError:
+        return None
+    if h.hexdigest() != digest(path, "sha512"):
+        return None
+    return {"file": name, "project": "github", "version": release, "size": os.path.getsize(path), "sha1": sha1, "sha512": h.hexdigest(), "url": url}
+
+
 def known_source(entry):
-    """Whether the address is a file of one of the three sources, and of the project and version the entry names."""
+    """Whether the address is a file of one of the four sources, and of the project and version the entry names."""
     if entry["project"] == "mcarchive":
         return bool(re.match(r"^[0-9a-f]{64}$", entry["version"])) and entry["url"] == ARCHIVE + entry["version"] + "/" + urllib.parse.quote(entry["file"])
+    if entry["project"] == "github":
+        return bool(RELEASE.match(entry["version"])) and entry["url"] == github_url(entry["version"], entry["file"])
     if entry["project"] == "curseforge":
         return bool(re.match(r"^[1-9][0-9]{3,9}$", entry["version"])) and entry["url"] == curse_url(entry["version"], entry["file"])
     return entry["url"].startswith(CDN + entry["project"] + "/versions/")
@@ -168,19 +210,19 @@ def pin(listing, folder=JARS):
                 hashes[path] = digest(path, "sha1")
     found = lookup(sorted(set(hashes.values())))
     os.makedirs(folder, exist_ok=True)
-    written, numbers = [], curse_files()
+    written, numbers, releases = [], curse_files(), github_files()
     for suite, lines in sorted(rows.items()):
         jars, missing = [], []
         for status, ver, frag, path in lines:
             sha1 = hashes.get(path) if status == "ok" else None
             version = found.get(sha1)
             entry = next((f for f in version["files"] if f["hashes"]["sha1"] == sha1), None) if version else None
-            other = (archived(path) or cursed(path, sha1, numbers)) if sha1 and not entry else None
+            other = (archived(path) or cursed(path, sha1, numbers) or githubbed(path, sha1, releases)) if sha1 and not entry else None
             if other:
                 jars.append({"line": [ver, frag], **other})
                 continue
             if not entry:
-                why = "not on Modrinth or MCArchive, and jars/curseforge.txt does not name it" if sha1 else "not on the machine that wrote this"
+                why = "not on Modrinth or MCArchive, and neither jars/curseforge.txt nor jars/github.txt names it" if sha1 else "not on the machine that wrote this"
                 missing.append({"line": [ver, frag], "file": os.path.basename(path) if sha1 else "", "why": why})
                 continue
             # some files are listed with two slashes in front of data/

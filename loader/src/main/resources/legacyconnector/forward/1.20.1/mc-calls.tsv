@@ -305,6 +305,7 @@ net/neoforged/neoforge/fluids/FluidStack	<init>	(Lnet/minecraft/world/level/mate
 net/neoforged/neoforge/fluids/FluidStack	<init>	(Lnet/minecraft/world/level/material/Fluid;ILnet/minecraft/nbt/CompoundTag;)V	ApiCompat	fluidWithTag	-
 net/minecraft/world/level/block/Block	getLootTable	()Lnet/minecraft/resources/ResourceLocation;	ApiCompat	blockLootTable	-
 net/minecraft/network/protocol/game/ClientboundBlockEntityDataPacket	create	(Lnet/minecraft/world/level/block/entity/BlockEntity;Ljava/util/function/Function;)Lnet/minecraft/network/protocol/game/ClientboundBlockEntityDataPacket;	ApiCompat	blockEntityPacket	-
+net/minecraft/network/protocol/game/ClientboundBlockEntityDataPacket	getTag	()Lnet/minecraft/nbt/CompoundTag;	ApiCompat	blockEntityTag	-
 net/minecraft/world/level/block/entity/BlockEntity	invalidateCaps	()V	ApiCompat	invalidateCaps	-
 net/minecraft/world/level/block/entity/BlockEntity	reviveCaps	()V	ApiCompat	noCapsLifecycle	(Ljava/lang/Object;)V
 net/minecraft/world/entity/Entity	invalidateCaps	()V	ApiCompat	invalidateEntityCaps	(Ljava/lang/Object;)V
@@ -2754,6 +2755,9 @@ net/minecraft/client/gui/Gui	$set$screenWidth	(I)V	org/kylebeep/legacyconnector/
 net/minecraft/client/gui/Gui	$set$screenHeight	(I)V	org/kylebeep/legacyconnector/v1_20_1/migrate/ShadowFields1201	setGuiScreenSize	(Ljava/lang/Object;I)V
 # LevelRenderer.playingRecords (1.20.1) is playingJukeboxSongs since 1.21 (Quark's ambient discs read it)
 net/minecraft/client/renderer/LevelRenderer	$get$playingRecords	()Ljava/util/Map;	org/kylebeep/legacyconnector/v1_20_1/migrate/ShadowFields1201	playingRecords	(Ljava/lang/Object;)Ljava/util/Map;
+# LevelRenderer.needsFullRenderChunkUpdate (gone: the occlusion graph is told instead) for mixin shadows and widened accesses
+net/minecraft/client/renderer/LevelRenderer	$get$needsFullRenderChunkUpdate	()Z	org/kylebeep/legacyconnector/v1_20_1/migrate/ShadowFields1201	needsTerrainUpdate	(Ljava/lang/Object;)Z
+net/minecraft/client/renderer/LevelRenderer	$set$needsFullRenderChunkUpdate	(Z)V	org/kylebeep/legacyconnector/v1_20_1/migrate/ShadowFields1201	setNeedsTerrainUpdate	(Ljava/lang/Object;Z)V
 # ItemFrameRenderer's own renderNameTag(ItemFrame, ...) (a frame renderer subclass calling it: Tinkers' fancy item frames); 1.21 added the partial tick
 net/minecraft/client/renderer/entity/ItemFrameRenderer	renderNameTag	(Lnet/minecraft/world/entity/decoration/ItemFrame;Lnet/minecraft/network/chat/Component;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V	=args	0,1,2,3,4,Round12ClientCompat.partialTick@0	(Lnet/minecraft/world/entity/decoration/ItemFrame;Lnet/minecraft/network/chat/Component;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;IF)V
 # the same for PlayerRenderer's (a player renderer subclass drawing the name itself)

@@ -195,4 +195,12 @@ class CodeNamesTest {
         assertEquals(net.minecraft.world.level.block.Blocks.DEEPSLATE.getName(), CodeNames.deepslate(Component.literal(net.minecraft.world.level.block.Blocks.STONE.getName().getString())));
         assertEquals(Component.translatable("block.legacyconnector.deepslate_ore", Component.literal("Tin Ore")), CodeNames.deepslate(Component.literal("Tin Ore")));
     }
+
+    @Test
+    void aRawKeyWithSpacesIsNoName() {
+        org.junit.jupiter.api.Assertions.assertTrue(CodeNames.rawKey("tile.Cherries Bush.name"));
+        org.junit.jupiter.api.Assertions.assertTrue(CodeNames.rawKey("tile.null.name"));
+        org.junit.jupiter.api.Assertions.assertFalse(CodeNames.rawKey("The mod's own .name"));
+        org.junit.jupiter.api.Assertions.assertEquals("Cherries Bush", CodeNames.words("tile.Cherries Bush.name"));
+    }
 }

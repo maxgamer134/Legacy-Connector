@@ -5,7 +5,8 @@ import legacyconnector.v1_7_10.net.minecraft.util.IChatComponent;
 import legacyconnector.v1_7_10.net.minecraft.world.WorldServer;
 import net.minecraft.server.level.ServerPlayer;
 
-public class EntityPlayerMP extends EntityPlayer implements legacyconnector.v1_7_10.net.minecraft.inventory.ICrafting {
+public class EntityPlayerMP extends EntityPlayer implements legacyconnector.v1_7_10.net.minecraft.inventory.ICrafting,
+        legacyconnector.v1_7_10.api.player.server.IServerPlayerAPI {
     /** The chat setting the player's client reported (full, commands only, hidden). */
     public EntityPlayer.EnumChatVisibility func_147096_v() {
         var info = mcc$serverPlayer().clientInformation();

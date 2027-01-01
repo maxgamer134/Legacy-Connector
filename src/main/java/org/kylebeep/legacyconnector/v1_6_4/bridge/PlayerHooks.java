@@ -20,6 +20,8 @@ import legacyconnector.v1_6_4.net.minecraft.src.PlayerAPI;
 import legacyconnector.v1_6_4.net.minecraft.src.PlayerBase;
 import legacyconnector.v1_6_4.net.minecraft.src.ServerPlayerAPI;
 import legacyconnector.v1_6_4.net.minecraft.src.ServerPlayerBase;
+import legacyconnector.v1_7_10.api.player.client.ClientPlayerAPI;
+import legacyconnector.v1_7_10.api.player.client.ClientPlayerBase;
 import legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -42,6 +44,9 @@ import org.slf4j.LoggerFactory;
  * a replaced player class (1.6.4 and later: a coremod, {@code CoremodInPlaceSwaps}); here its classes are the layer's and the modern player's swap handlers
  * ({@link PlayerSwapRuntime}) dispatch to the registered bases, in the API's order: the {@code before} callbacks from the last registered to the first, the override
  * registered last, the {@code after} callbacks from the first to the last. An override's {@code super} call reaches the override registered before it, then the game.
+ *
+ * <p>Player API of 1.7.10 ({@code api.player}) is the same API under other names: its bases run here too. Their differences: the damage is a float, and they are told
+ * of a death and of a kill.
  *
  * <p>A callback that throws loses only itself: it is logged once, the others and the game's code still run.
  */
@@ -71,9 +76,13 @@ public final class PlayerHooks implements SwapAdapter {
 
     /** Methods with a place outside the player's swap slots, with one argument: the saved data ({@link #save}, {@link #load}) and the mining speed ({@link #speed}). */
     private static final String WRITE = "writeEntityToNBT", READ = "readEntityFromNBT", SPEED = "getCurrentPlayerStrVsBlock";
+    /** Of 1.7.10's API only: told from the game's events ({@link PlayerHookData}). */
+    static final String DEATH = "onDeath", KILL = "onKillEntity";
 
     /** The callbacks of one add-on class: per slot the before, override and after methods (null where it has none). */
     static final class Callbacks {
+        /** Whether the class is one of Player API 1.7.10 ({@code api.player}). */
+        boolean forge;
         final Map<SwapSlot, MethodHandle[]> bySlot = new EnumMap<>(SwapSlot.class);
         /** The same for {@link #WRITE}, {@link #READ} and {@link #SPEED}. */
         final Map<String, MethodHandle[]> byName = new LinkedHashMap<>();
@@ -98,7 +107,7 @@ public final class PlayerHooks implements SwapAdapter {
     public static final class Bases {
         private final Side side;
         private final EntityPlayer player;
-        private final Object api;
+        private Object api, forgeApi;
         private final Map<String, Object> byId = new LinkedHashMap<>();
         private final Set<String> tried = new HashSet<>();
         private boolean creating;
@@ -106,8 +115,22 @@ public final class PlayerHooks implements SwapAdapter {
         private Bases(Side side, EntityPlayer player) {
             this.side = side;
             this.player = player;
-            this.api = side == Side.CLIENT ? new PlayerAPI((legacyconnector.v1_7_10.net.minecraft.client.entity.EntityPlayerSP) player)
-                    : new ServerPlayerAPI((legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayerMP) player);
+        }
+
+        /** The API object for a base of {@code type}; one per player and API. */
+        private Object api(Class<?> type) {
+            boolean forge = forge(type);
+            Object made = forge ? forgeApi : api;
+            if (made != null) return made;
+            if (side == Side.CLIENT) {
+                var sp = (legacyconnector.v1_7_10.net.minecraft.client.entity.EntityPlayerSP) player;
+                made = forge ? new ClientPlayerAPI(sp) : new PlayerAPI(sp);
+            } else {
+                var mp = (legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayerMP) player;
+                made = forge ? new legacyconnector.v1_7_10.api.player.server.ServerPlayerAPI(mp) : new ServerPlayerAPI(mp);
+            }
+            if (forge) forgeApi = made; else api = made;
+            return made;
         }
     }
 
@@ -146,7 +169,8 @@ public final class PlayerHooks implements SwapAdapter {
         // a dedicated server has no client player, and an add-on's signatures may name client classes it cannot load
         if (side == Side.CLIENT && !net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return;
         Class<?> base = side == Side.CLIENT ? PlayerBase.class : ServerPlayerBase.class;
-        if (!base.isAssignableFrom(type)) throw new IllegalArgumentException(type.getName() + " is no " + base.getSimpleName());
+        Class<?> forge = side == Side.CLIENT ? ClientPlayerBase.class : legacyconnector.v1_7_10.api.player.server.ServerPlayerBase.class;
+        if (!base.isAssignableFrom(type) && !forge.isAssignableFrom(type)) throw new IllegalArgumentException(type.getName() + " is no " + base.getSimpleName());
         Registry r = REGISTRIES.get(side);
         synchronized (r) {
             Class<?> before = r.types.get(id);
@@ -156,7 +180,7 @@ public final class PlayerHooks implements SwapAdapter {
                 LOG.warn("Player hook API: the id {} is taken by {}; {} is not registered", id, before.getName(), type.getName());
                 return;
             }
-            constructor(type, side == Side.CLIENT ? PlayerAPI.class : ServerPlayerAPI.class);
+            constructor(type, apiType(side, type));
             Callbacks callbacks = callbacks(type);
             r.types.put(id, type);
             boolean[] slots = r.slots.clone();
@@ -191,6 +215,16 @@ public final class PlayerHooks implements SwapAdapter {
         }
     }
 
+    private static boolean forge(Class<?> type) {
+        return ClientPlayerBase.class.isAssignableFrom(type) || legacyconnector.v1_7_10.api.player.server.ServerPlayerBase.class.isAssignableFrom(type);
+    }
+
+    /** The class of the API object a base's constructor takes. */
+    private static Class<?> apiType(Side side, Class<?> type) {
+        if (forge(type)) return side == Side.CLIENT ? ClientPlayerAPI.class : legacyconnector.v1_7_10.api.player.server.ServerPlayerAPI.class;
+        return side == Side.CLIENT ? PlayerAPI.class : ServerPlayerAPI.class;
+    }
+
     private static Constructor<?> constructor(Class<?> type, Class<?> api) {
         for (Class<?>[] shape : new Class<?>[][] {{api, String.class}, {api}}) {
             try {
@@ -211,7 +245,10 @@ public final class PlayerHooks implements SwapAdapter {
     private static Callbacks scan(Class<?> type) {
         Callbacks out = new Callbacks();
         Set<String> placed = new HashSet<>();
-        for (Class<?> c = type; c != null && c != PlayerBase.class && c != ServerPlayerBase.class && c != Object.class; c = c.getSuperclass()) {
+        out.forge = forge(type);
+        List<String> named = out.forge ? List.of(WRITE, READ, SPEED, DEATH, KILL) : List.of(WRITE, READ, SPEED);
+        for (Class<?> c = type; c != null && c != PlayerBase.class && c != ServerPlayerBase.class && c != ClientPlayerBase.class
+                && c != legacyconnector.v1_7_10.api.player.server.ServerPlayerBase.class && c != Object.class; c = c.getSuperclass()) {
             for (OwnMethods.Sig m : OwnMethods.of(c)) {
                 if (m.isStatic() || Modifier.isPrivate(m.access()) || m.isSynthetic()) continue;
                 for (Spec spec : SPECS) {
@@ -224,7 +261,7 @@ public final class PlayerHooks implements SwapAdapter {
                         if (at[kind] == null) at[kind] = handle(c, m); // the most derived class first
                     }
                 }
-                for (String name : new String[] {WRITE, READ, SPEED}) {
+                for (String name : named) {
                     int kind = m.count() == 1 ? kind(m, name) : -1;
                     if (kind < 0) continue;
                     placed.add(m.name());
@@ -271,14 +308,15 @@ public final class PlayerHooks implements SwapAdapter {
             for (var e : types) {
                 if (!bases.tried.add(e.getKey())) continue;
                 Object old = carried.get(e.getKey());
-                if (old != null && old.getClass() == e.getValue()) {
+                if (old instanceof PlayerBase && old.getClass() == e.getValue()) {
                     ((PlayerBase) old).mcc$setPlayer((legacyconnector.v1_7_10.net.minecraft.client.entity.EntityPlayerSP) player);
                     bases.byId.put(e.getKey(), old);
                     continue;
                 }
                 try {
-                    Constructor<?> c = constructor(e.getValue(), bases.api.getClass());
-                    bases.byId.put(e.getKey(), c.getParameterCount() == 2 ? c.newInstance(bases.api, e.getKey()) : c.newInstance(bases.api));
+                    Constructor<?> c = constructor(e.getValue(), apiType(side, e.getValue()));
+                    Object api = bases.api(e.getValue());
+                    bases.byId.put(e.getKey(), c.getParameterCount() == 2 ? c.newInstance(api, e.getKey()) : c.newInstance(api));
                 } catch (InvocationTargetException ex) {
                     report(e.getValue(), "constructor", ex.getCause());
                 } catch (ReflectiveOperationException | RuntimeException | LinkageError ex) {
@@ -451,7 +489,18 @@ public final class PlayerHooks implements SwapAdapter {
 
     /** Runs one callback; its result in an array, or null when the base has none or it failed. */
     private static Object[] callback(Object base, SwapSlot slot, int kind, Object[] args, Frame frame) {
-        return callback(base, callbacks(base.getClass()).bySlot.get(slot), slot.legacy, kind, args, frame);
+        Callbacks callbacks = callbacks(base.getClass());
+        if (slot == SwapSlot.HURT) args = damage(callbacks.forge, args, frame);
+        return callback(base, callbacks.bySlot.get(slot), slot.legacy, kind, args, frame);
+    }
+
+    /** The damage as the base's API takes it: a float in 1.7.10 (the game's exact amount while it is unchanged), whole half hearts before. */
+    static Object[] damage(boolean forge, Object[] args, Frame frame) {
+        if (forge && args[1] instanceof Integer whole) {
+            float amount = frame != null && frame.b instanceof Float exact && wholeDamage(exact) == whole.intValue() ? exact : whole.floatValue();
+            return new Object[] {args[0], amount};
+        }
+        return !forge && args[1] instanceof Float exact ? new Object[] {args[0], wholeDamage(exact)} : args;
     }
 
     private static Object[] callback(Object base, MethodHandle[] at, String name, int kind, Object[] args, Frame frame) {
@@ -533,7 +582,7 @@ public final class PlayerHooks implements SwapAdapter {
             case HURT -> {
                 var source = ((legacyconnector.v1_7_10.net.minecraft.util.DamageSource) args[0]).mcc$modern(entity.level());
                 float amount = ((Number) args[1]).floatValue();
-                if (frame != null && frame.b instanceof Float exact && wholeDamage(exact) == ((Number) args[1]).intValue()) amount = exact; // an unchanged whole number keeps the half hearts
+                if (args[1] instanceof Integer && frame != null && frame.b instanceof Float exact && wholeDamage(exact) == ((Number) args[1]).intValue()) amount = exact; // an unchanged whole number keeps the half hearts
                 return coremod ? PlayerSwaps1710.callView(entity, slot, source, amount, null) : (Object) entity.hurt(source, amount);
             }
             default -> {

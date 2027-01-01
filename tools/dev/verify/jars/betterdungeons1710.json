@@ -1,0 +1,5 @@
+{"suite": "betterdungeons1710",
+ "jars": [
+  {"line": ["1.7.10", "chocolateQuest-1.7.10-1.1d.jar"], "file": "chocolateQuest-1.7.10-1.1d.jar", "project": "curseforge", "version": "2254978", "size": 3279175, "sha1": "454e57dda7da2204bc243df016d03944419ffbe0", "sha512": "7b97752f8b9ef425063280587ca0e3d33a212380d44529e19995703e33a965d6b88596a018a6119311dc8dbec5ed30398baca6b560c52a19f0b3b5e49284b984", "url": "https://mediafilez.forgecdn.net/files/2254/978/chocolateQuest-1.7.10-1.1d.jar"}
+ ],
+ "missing": []}

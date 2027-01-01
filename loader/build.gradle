@@ -31,18 +31,12 @@ if (lcTmp) {
     }
 }
 
+// the old Forge and MCP archives and the name tables: pinned by SHA-256, fetched once (rootProject.ext.pinned)
+apply from: rootProject.file('gradle/pinned-downloads.gradle')
+def pinned = { String id, String pathHolds = null -> project.files({ rootProject.ext.pinned.file(id, pathHolds) }) }
+
 repositories {
-    // these are only on servers of their own: Maven Central answers 429 to such requests at times, which failed the build of the name tables
-    mavenCentral {
-        content {
-            excludeGroup 'net.ornithemc'
-            excludeGroup 'de.oceanlabs.mcp'
-            excludeModule 'net.minecraftforge', 'forge'
-            excludeModule 'net.fabricmc', 'intermediary'
-            excludeModule 'babric', 'intermediary'
-            excludeModule 'net.glasslauncher', 'biny'
-        }
-    }
+    mavenCentral()
     maven { url = 'https://maven.neoforged.net/releases' }
 }
 
@@ -143,92 +137,92 @@ dependencies {
 
     // 1.7.10: the names Forge itself shipped (setBlockName, registerBlockIcons, ...) are what mod authors
     // actually wrote against; MCP stable_12 fills ids Forge's table lacks.
-    forge1710 "net.minecraftforge:forge:${forge_1_7_10}:userdev@jar"
+    forge1710 pinned('forge1710', forge_1_7_10)
     // 1.6.4: the MCP names of Forge 9.11.1.1345 (fml/conf of the source zip); there is no separate MCP export
-    forge164 "net.minecraftforge:forge:${forge_1_6_4}:src@zip"
+    forge164 pinned('forge164', forge_1_6_4)
     // 1.5.2: the MCP 7.51 names of Forge 7.8.1.738 (fml/conf of the source zip)
-    forge152 "net.minecraftforge:forge:${forge_1_5_2}:src@zip"
+    forge152 pinned('forge152', forge_1_5_2)
     // 1.4.7: the MCP 6.x names of Forge 6.6.2.534 (fml/conf of the source zip)
-    forge147 "net.minecraftforge:forge:${forge_1_4_7}:src@zip"
+    forge147 pinned('forge147', forge_1_4_7)
     // releases next to 1.4.7 and 1.5.2: only fml/conf/joined.srg is read
-    forge140 "net.minecraftforge:forge:1.4.0-5.0.0.326:src@zip"
-    forge141 "net.minecraftforge:forge:1.4.1-6.0.0.329:src@zip"
-    forge142 "net.minecraftforge:forge:1.4.2-6.0.1.355:src@zip"
-    forge143 "net.minecraftforge:forge:1.4.3-6.2.1.358:src@zip"
-    forge144 "net.minecraftforge:forge:1.4.4-6.3.0.378:src@zip"
-    forge145 "net.minecraftforge:forge:1.4.5-6.4.2.448:src@zip"
-    forge146 "net.minecraftforge:forge:1.4.6-6.5.0.489:src@zip"
-    forge150 "net.minecraftforge:forge:1.5-7.7.0.598:src@zip"
-    forge151 "net.minecraftforge:forge:1.5.1-7.7.2.682:src@zip"
+    forge140 pinned('forge140')
+    forge141 pinned('forge141')
+    forge142 pinned('forge142')
+    forge143 pinned('forge143')
+    forge144 pinned('forge144')
+    forge145 pinned('forge145')
+    forge146 pinned('forge146')
+    forge150 pinned('forge150')
+    forge151 pinned('forge151')
     // 1.6.1 and 1.6.2, the releases before 1.6.4: joined.srg only, as for 1.4.5 and 1.5.1
-    forge161 "net.minecraftforge:forge:1.6.1-8.9.0.775:src@zip"
-    forge162 "net.minecraftforge:forge:1.6.2-9.10.1.871:src@zip"
-    forge163 "net.minecraftforge:forge:1.6.3-9.11.0.878:src@zip"
-    mcp1710 "de.oceanlabs.mcp:mcp_stable:${mcp_1_7_10}@zip"
-    mcp1122 "de.oceanlabs.mcp:mcp_stable:${mcp_1_12_2}@zip"
-    mcp1112 "de.oceanlabs.mcp:mcp_stable:${mcp_1_11_2}@zip"
-    mcp1102 "de.oceanlabs.mcp:mcp_stable:${mcp_1_10_2}@zip"
-    mcp194 "de.oceanlabs.mcp:mcp_stable:${mcp_1_9_4}@zip"
+    forge161 pinned('forge161')
+    forge162 pinned('forge162')
+    forge163 pinned('forge163')
+    mcp1710 pinned('mcp1710', mcp_1_7_10)
+    mcp1122 pinned('mcp1122', mcp_1_12_2)
+    mcp1112 pinned('mcp1112', mcp_1_11_2)
+    mcp1102 pinned('mcp1102', mcp_1_10_2)
+    mcp194 pinned('mcp194', mcp_1_9_4)
     // 1.8.9 (and 1.8, 1.8.8): the names of the SRG ids no newer version has; never committed
-    mcp189 "de.oceanlabs.mcp:mcp_stable:${mcp_1_8_9}@zip"
+    mcp189 pinned('mcp189', mcp_1_8_9)
     // Forge 1.20.1 mods are SRG-named; the SRG -> Mojang table is chained from MCPConfig and Mojang's mappings at build time (never committed)
-    mcpconfig1201 "de.oceanlabs.mcp:mcp_config:1.20.1-20230612.114412@zip"
+    mcpconfig1201 pinned('mcpconfig1201')
     // Forge 1.19.2 mods (forward stage C, docs/wiki/Legacy-1.19.2.md): their SRG ids that 1.20.1 no longer has are named from the 1.19.2 table, built the same way
-    mcpconfig1192 "de.oceanlabs.mcp:mcp_config:1.19.2-20220805.130853@zip"
+    mcpconfig1192 pinned('mcpconfig1192')
     // Forge 1.19.3 and 1.19.4 mods (forward stages in front of 1.20.1, docs/wiki/In-Between-Versions.md)
-    mcpconfig1193 "de.oceanlabs.mcp:mcp_config:1.19.3-20221207.122022@zip"
-    mcpconfig1194 "de.oceanlabs.mcp:mcp_config:1.19.4-20230314.122934@zip"
+    mcpconfig1193 pinned('mcpconfig1193')
+    mcpconfig1194 pinned('mcpconfig1194')
     // Forge 1.18.2 mods (forward stage B, docs/wiki/Legacy-1.18.2.md): the 1.18.2 table goes under the 1.19.2 and 1.20.1 ones, built the same way
-    mcpconfig1182 "de.oceanlabs.mcp:mcp_config:1.18.2-20220404.173914@zip"
+    mcpconfig1182 pinned('mcpconfig1182')
     // Forge 1.18 and 1.18.1 mods (forward stage B0, docs/wiki/Legacy-1.18.2.md): the ids 1.18.2 dropped keep their 1.18.1 names
-    mcpconfig1181 "de.oceanlabs.mcp:mcp_config:1.18.1-20211210.034407@zip"
+    mcpconfig1181 pinned('mcpconfig1181')
     // Forge 1.17.1 mods (forward stage A2, docs/wiki/Legacy-1.17.1.md): the 1.17.1 table goes under the 1.18.2, 1.19.2 and 1.20.1 ones
-    mcpconfig1171 "de.oceanlabs.mcp:mcp_config:1.17.1-20210706.113038@zip"
+    mcpconfig1171 pinned('mcpconfig1171')
     // Forge 1.16.5 mods (forward stage A1, docs/wiki/Legacy-1.16.5.md): tsrg1 with MCP class names and func_/field_ ids; its table goes under the newer ones
-    mcpconfig1165 "de.oceanlabs.mcp:mcp_config:1.16.5-20210115.111550@zip"
+    mcpconfig1165 pinned('mcpconfig1165')
     // Forge 1.16.1 mods (forward stage A01): tsrg1 as 1.16.5's; the ids of the jar with the names Mojang had then
-    mcpconfig1161 "de.oceanlabs.mcp:mcp_config:1.16.1-20200625.160719@zip"
+    mcpconfig1161 pinned('mcpconfig1161')
     // Forge 1.15.2 mods (forward stage A0, docs/wiki/Legacy-1.15.2.md): tsrg1 as 1.16.5's; names the jar to Mojang's 1.15.2 names before stage A0
-    mcpconfig1152 "de.oceanlabs.mcp:mcp_config:1.15.2-20200515.085601@zip"
+    mcpconfig1152 pinned('mcpconfig1152')
     // Forge 1.14.4 mods (forward stage Z0, docs/wiki/Legacy-1.14.4.md): tsrg1 as 1.15.2's; names the jar to Mojang's 1.14.4 names before stage Z0
-    mcpconfig1144 "de.oceanlabs.mcp:mcp_config:1.14.4-20201018.162339@zip"
+    mcpconfig1144 pinned('mcpconfig1144')
     // Forge 1.13.2 mods (forward stage Y0, docs/wiki/Legacy-1.13.2.md): tsrg1 as 1.14.4's. Mojang has no 1.13.2 names; genSrgMojang1132 joins it with 1.14.4's table
-    mcpconfig1132 "de.oceanlabs.mcp:mcp_config:1.13.2-20190213.203750@zip"
+    mcpconfig1132 pinned('mcpconfig1132')
     // Versioned Fabric Intermediary maps provide stable candidate class/member IDs across Minecraft releases.
     // The bridge audit consumes only the Tiny mappings locally; it does not emit or package runtime mappings.
-    intermediary1201("net.fabricmc:intermediary:1.20.1") { transitive = false }
+    intermediary1201 pinned('intermediary1201')
     // Fabric 1.19.2 mods (docs/wiki/Fabric-1.19.2-Estimate.md): their names, joined with Mojang's by genFabricNames1192
-    intermediary1192("net.fabricmc:intermediary:1.19.2") { transitive = false }
-    intermediary1182("net.fabricmc:intermediary:1.18.2") { transitive = false }
-    intermediary1165("net.fabricmc:intermediary:1.16.5") { transitive = false }
-    intermediary1211("net.fabricmc:intermediary:1.21.1") { transitive = false }
+    intermediary1192 pinned('intermediary1192')
+    intermediary1182 pinned('intermediary1182')
+    intermediary1165 pinned('intermediary1165')
+    intermediary1211 pinned('intermediary1211')
     // Beta 1.7.3 mods use the obfuscated names: Babric intermediary (official client/server -> intermediary) chained with
     // biny (intermediary -> named), both CC0, into one table at build time (BetaMappings; never committed)
-    betaIntermediary "babric:intermediary:${beta_intermediary}:v2@jar"
-    betaBiny "net.glasslauncher:biny:${beta_biny}:v2@jar"
-    mc125CalamusClient 'net.ornithemc:calamus-intermediary:1.2.5-client:v2@jar'
-    mc125FeatherClient 'net.ornithemc:feather:1.2.5-client+build.26:v2@jar'
-    mc125CalamusServer 'net.ornithemc:calamus-intermediary:1.2.5-server:v2@jar'
-    mc125FeatherServer 'net.ornithemc:feather:1.2.5-server+build.26:v2@jar'
-    mc147Calamus 'net.ornithemc:calamus-intermediary:1.4.7:v2@jar'
-    mc147Feather 'net.ornithemc:feather:1.4.7+build.31:v2@jar'
-    mc132Calamus 'net.ornithemc:calamus-intermediary:1.3.2:v2@jar'
-    mc132Feather 'net.ornithemc:feather:1.3.2+build.31:v2@jar'
+    betaIntermediary pinned('betaIntermediary', beta_intermediary)
+    betaBiny pinned('betaBiny', beta_biny)
+    mc125CalamusClient pinned('mc125CalamusClient')
+    mc125FeatherClient pinned('mc125FeatherClient')
+    mc125CalamusServer pinned('mc125CalamusServer')
+    mc125FeatherServer pinned('mc125FeatherServer')
+    mc147Calamus pinned('mc147Calamus')
+    mc147Feather pinned('mc147Feather')
+    mc132Calamus pinned('mc132Calamus')
+    mc132Feather pinned('mc132Feather')
     // Minecraft 1.2.3 (the letters of 1.2.1 and 1.2.2 are the same) and 1.3.1 (one merged jar), resolved only by genMappings123 / genMappings131
-    mc123CalamusClient 'net.ornithemc:calamus-intermediary:1.2.3-client:v2@jar'
-    mc123FeatherClient 'net.ornithemc:feather:1.2.3-client+build.26:v2@jar'
-    mc123CalamusServer 'net.ornithemc:calamus-intermediary:1.2.3-server:v2@jar'
-    mc123FeatherServer 'net.ornithemc:feather:1.2.3-server+build.26:v2@jar'
-    mc131Calamus 'net.ornithemc:calamus-intermediary:1.3.1:v2@jar'
-    mc131Feather 'net.ornithemc:feather:1.3.1+build.31:v2@jar'
-    mc11CalamusClient 'net.ornithemc:calamus-intermediary:1.1-client:v2@jar'
-    mc11FeatherClient 'net.ornithemc:feather:1.1-client+build.26:v2@jar'
-    mc11CalamusServer 'net.ornithemc:calamus-intermediary:1.1-server:v2@jar'
-    mc11FeatherServer 'net.ornithemc:feather:1.1-server+build.25:v2@jar'
-    mc10CalamusClient 'net.ornithemc:calamus-intermediary:1.0.0-client:v2@jar'
-    mc10FeatherClient 'net.ornithemc:feather:1.0.0-client+build.26:v2@jar'
-    mc10CalamusServer 'net.ornithemc:calamus-intermediary:1.0.1-server:v2@jar'
-    mc10FeatherServer 'net.ornithemc:feather:1.0.1-server+build.26:v2@jar'
+    mc123CalamusClient pinned('mc123CalamusClient')
+    mc123FeatherClient pinned('mc123FeatherClient')
+    mc123CalamusServer pinned('mc123CalamusServer')
+    mc123FeatherServer pinned('mc123FeatherServer')
+    mc131Calamus pinned('mc131Calamus')
+    mc131Feather pinned('mc131Feather')
+    mc11CalamusClient pinned('mc11CalamusClient')
+    mc11FeatherClient pinned('mc11FeatherClient')
+    mc11CalamusServer pinned('mc11CalamusServer')
+    mc11FeatherServer pinned('mc11FeatherServer')
+    mc10CalamusClient pinned('mc10CalamusClient')
+    mc10FeatherClient pinned('mc10FeatherClient')
+    mc10CalamusServer pinned('mc10CalamusServer')
+    mc10FeatherServer pinned('mc10FeatherServer')
 
     testImplementation platform('org.junit:junit-bom:5.10.2')
     testImplementation 'org.junit.jupiter:junit-jupiter'
@@ -254,37 +248,6 @@ dependencies {
 // same compile-time APIs available both to javac and to the test JVM.
 sourceSets.test.compileClasspath += sourceSets.main.compileClasspath
 sourceSets.test.runtimeClasspath += sourceSets.main.compileClasspath
-
-repositories {
-    maven {
-        url = 'https://maven.fabricmc.net/'
-        metadataSources { mavenPom(); artifact() }
-        content { includeModule 'net.fabricmc', 'intermediary' }
-    }
-    maven {
-        url = 'https://maven.glass-launcher.net/babric'
-        metadataSources { mavenPom(); artifact() }
-        content { includeModule 'babric', 'intermediary' }
-    }
-    maven {
-        url = 'https://maven.glass-launcher.net/releases'
-        metadataSources { mavenPom(); artifact() }
-        content { includeModule 'net.glasslauncher', 'biny' }
-    }
-    maven {
-        url = 'https://maven.ornithemc.net/releases'
-        metadataSources { mavenPom(); artifact() }
-        content { includeGroup 'net.ornithemc' }
-    }
-    maven {
-        url = 'https://maven.minecraftforge.net'
-        metadataSources { mavenPom(); artifact() } // ancient Forge artifacts have no POM
-        content {
-            includeGroup 'de.oceanlabs.mcp'
-            includeModule 'net.minecraftforge', 'forge'
-        }
-    }
-}
 
 // SRG -> MCP name tables. Legacy mod jars are reobfuscated to SRG names (func_1234_a / field_1234_a);
 // the shim API is written with readable MCP names, so the transformer renames members on the fly.
@@ -349,9 +312,7 @@ def fetchMojang1201 = tasks.register('fetchMojangMappings1201') {
     doLast {
         def out = mojang1201.get().asFile
         out.parentFile.mkdirs()
-        new URL(mojang1201Url).withInputStream { input ->
-            out.withOutputStream { output -> output << input }
-        }
+        out.bytes = rootProject.ext.pinned.file('mojang1201', mojang1201ExpectedSha1).bytes
     }
 }
 
@@ -587,7 +548,7 @@ def srgMojangTables = { String ver, String shortVer, org.gradle.api.artifacts.Co
         doLast {
             def out = mojangFile.get().asFile
             out.parentFile.mkdirs()
-            new URL(mojangUrl).withInputStream { input -> out.withOutputStream { output -> output << input } }
+            out.bytes = rootProject.ext.pinned.file("mojang${shortVer}", mojangSha1).bytes
         }
     }
     def extract = tasks.register("extractMcpConfigJoinedTsrg${shortVer}") {
@@ -781,8 +742,6 @@ def extractMcpConfigJoinedTsrg1132 = tasks.register('extractMcpConfigJoinedTsrg1
     outputs.file(joined1132)
     doLast {
         def zip = configurations.mcpconfig1132.singleFile
-        def sha = mappingFileSha(zip, 'SHA-256')
-        if (!sha.equalsIgnoreCase('6cce7b121f7e30c8bec08c5c5ed10e887fc5720a08fd6d698ea1f37ab127df8d')) throw new GradleException("MCPConfig 1.13.2 SHA-256 mismatch: got ${sha}")
         def f = joined1132.get().asFile
         f.parentFile.mkdirs()
         new java.util.zip.ZipFile(zip).withCloseable { archive ->
@@ -1283,29 +1242,22 @@ def genBetaMappings = tasks.register('genBetaMappings', JavaExec) {
 }
 // Opt-in (nothing of it runs or is fetched in the default build): the 1.2.5 to 1.4.7 notch table and the list of what does not join
 // (docs/wiki/Legacy-1.2.5.md). Inputs are pinned by SHA-256; the output is build-local and never committed.
-def mc125Inputs = [
-        mc125CalamusClient: '90ac3f52c97085a9a8191106fe6c7f781fd92e5e35e3fe96cdd0cd03d4b67f23',
-        mc125FeatherClient: 'e50ddbefa0538fd629835b7935b5856fb2a9ca6004e063405e523f7d6a1deb7b',
-        mc125CalamusServer: '76bfdb88b289a9ed9a3796f683a856aabb9c71971c31cb62c5db89537a27cfcd',
-        mc125FeatherServer: '12d18726cbe65d5ca81e341aaa5458d2beb461fb44ee9dedca329ab17999960b',
-        mc147Calamus      : 'ea236e1a1f6f6bf005a7bbe165c7c16c1f04eec6590b868d5a4879ce71271c37',
-        mc147Feather      : '6353f8c8d066999cba4c5abc6585bee7fcaccb007d5197f05c77e50b12c2c092',
-        // Minecraft 1.3.2 (docs/wiki/Legacy-1.3.2.md): appended to the arguments after the output folder
-        mc132Calamus      : 'b5675fa91a48a6b32bbba161377bc5f99573030c99fae1e57d2c5e749a212e52',
-        mc132Feather      : '94dad7d578e9430a1c6605f54afef2bef19ae9cb578407cffaede11e33398245']
-// Shipped builds: bundleJar / installBundle (what nightly.yml, release.yml and publish.yml run) carry the table unless -PnoMappings125 is given,
-// LENIENTLY: when maven.ornithemc.net or the pinned inputs are unavailable the build goes on without the table and prints one warning
-// (versions.minecraft125 then reports "no 1.2.5 name table"). -Pmappings125 stays the strict developer flag (failure fails the build).
+def mc125Inputs = ['mc125CalamusClient', 'mc125FeatherClient', 'mc125CalamusServer', 'mc125FeatherServer', 'mc147Calamus', 'mc147Feather',
+                   // Minecraft 1.3.2 (docs/wiki/Legacy-1.3.2.md): appended to the arguments after the output folder
+                   'mc132Calamus', 'mc132Feather']
+// Shipped builds: bundleJar / installBundle (what nightly.yml, release.yml and publish.yml run) carry every table of tools/release/name-tables.txt, or fail and
+// name the files they could not get. Only -PallowMissingTables (a local jar while a server is down) goes on without them, with a warning for each.
+// -PnoMappings125 leaves them out on purpose; -Pmappings125 puts them into any other build.
 def mc125Strict = project.hasProperty('mappings125')
-def mc125Lenient = !mc125Strict && !project.hasProperty('noMappings125') && gradle.startParameter.taskNames.any { it.endsWith('bundleJar') || it.endsWith('installBundle') }
-rootProject.ext.mc125Warned = false
-def mc125Warn = { String why ->
-    rootProject.ext.mc125Warned = true
-    logger.warn("WARNING: the Minecraft 1.2.5 name table is NOT in this build (${why}); 1.2.5 jars will be reported as 'no 1.2.5 name table'. Build with network access to maven.ornithemc.net to include it, or pass -PnoMappings125 to silence this.")
+def mc125Shipped = !mc125Strict && !project.hasProperty('noMappings125') && gradle.startParameter.taskNames.any { it.endsWith('bundleJar') || it.endsWith('installBundle') }
+def mc125Lenient = mc125Shipped && project.hasProperty('allowMissingTables')
+def tableMissing = { String version, Throwable t ->
+    if (!mc125Lenient) throw t
+    logger.warn("WARNING: the Minecraft ${version} name table is NOT in this build (${t.message ?: t.class.simpleName})")
 }
 tasks.register('genMappings125', JavaExec) {
     group = 'legacy'
-    description = 'Joins Ornithe Calamus+Feather 1.2.5 (client, server) with 1.4.7 into build/generated/mappings125 (notch-to-147.tsv, join-report.txt); dependency of the jar with -Pmappings125 (strict) or of bundleJar (lenient).'
+    description = 'Joins Ornithe Calamus+Feather 1.2.5 (client, server) with 1.4.7 into build/generated/mappings125 (notch-to-147.tsv, join-report.txt); dependency of the jar with -Pmappings125 or bundleJar.'
     dependsOn tasks.named('classes')
     classpath = sourceSets.main.output + configurations.runtimeClasspath
     mainClass = 'org.kylebeep.legacyconnector.loader.mapping.Mc125Mappings'
@@ -1315,49 +1267,25 @@ tasks.register('genMappings125', JavaExec) {
     if (mc125Lenient) doFirst { outDir.get().file('legacyconnector/mappings/1.2.5/notch-to-147.tsv').asFile.delete(); outDir.get().file('legacyconnector/mappings/1.3.2/notch-to-147.tsv').asFile.delete() }
     argumentProviders.add({
         try {
-            def files = mc125Inputs.collect { name, sha ->
-                def f = configurations.getByName(name).singleFile
-                def actual = java.security.MessageDigest.getInstance('SHA-256').digest(f.bytes).encodeHex().toString()
-                if (actual != sha) throw new GradleException("${name}: ${f.name} has SHA-256 ${actual}, expected ${sha}")
-                println "${name}: ${f.name} SHA-256 ${actual}"
-                f.absolutePath
-            }
+            def files = mc125Inputs.collect { configurations.getByName(it).singleFile.absolutePath }
             return files.take(6) + [outDir.get().asFile.absolutePath] + files.drop(6)
         } catch (Throwable t) {
-            if (!mc125Lenient) throw t
-            mc125Warn("inputs not available: ${t.message ?: t.class.simpleName}")
+            tableMissing('1.2.5', t)
+            tableMissing('1.3.2', t)
             return ['--skip', outDir.get().asFile.absolutePath]
         }
     } as CommandLineArgumentProvider)
-    doLast {
-        def table = outDir.get().file('legacyconnector/mappings/1.2.5/notch-to-147.tsv').asFile
-        if (mc125Lenient && !table.isFile() && !rootProject.ext.mc125Warned) mc125Warn('the join did not produce a table')
-    }
 }
 
 // Minecraft 1.1 and 1.0.0 (docs/wiki/Legacy-1.0-1.1-Estimate.md): the same join as genMappings125 with another first input, one table each
-// (legacyconnector/mappings/<version>/notch-to-147.tsv). Same flags as 1.2.5: -Pmappings125 (strict) or bundleJar (lenient) puts them into the jar.
+// (legacyconnector/mappings/<version>/notch-to-147.tsv). Same flags as 1.2.5: -Pmappings125 or bundleJar puts them into the jar.
 // 1.0's server side is 1.0.1: the server was re-released as 1.0.1 with another obfuscation right after 1.0.0 (the client stayed 1.0.0), and server builds of 1.0 mods use its names.
 // 1.2.3 (1.2.1 and 1.2.2 have the same letters) and 1.3.1 stand next to 1.2.5 and 1.3.2 (Notch125To147.NEIGHBOURS); 1.3.1 is one merged jar, so two inputs.
 def mcEarly = [
-        '123': [version: '1.2.3', inputs: [
-                mc123CalamusClient: '2be75f33b5523218c88aa592a5fbbbfeb48491f2064424f989deaeea6afdb741',
-                mc123FeatherClient: '0ff67dbb69af9642ca8989607518d2164b68c2b5b68db8596321c60d1cec8494',
-                mc123CalamusServer: 'd6f02f6dd61d53e0f561bb4d66e10dec090199b6a6b57e35bec1fbbca1635da4',
-                mc123FeatherServer: '50c648a65a645b0c5abd05ca840a8f205fbd5376d23a1fcc5a2a0761895f9666']],
-        '131': [version: '1.3.1', inputs: [
-                mc131Calamus: 'bc9838f15560b463f946a5b946c3d0d6b03b128579c23b6f4a4815aa0a6336f3',
-                mc131Feather: '3766aa15698c02a87c7446211e2814d859983d5ab1d92e343d3a254d795cbbc4']],
-        '11': [version: '1.1', inputs: [
-                mc11CalamusClient: '7ec45487e881d4a97997e1bef51ac75184136a679c01a046a61999066226379c',
-                mc11FeatherClient: '2c9131b7e7e8574d982d0c583c586bf4c9ab3f919371e86e2aaab2408f7431e7',
-                mc11CalamusServer: 'a7429b786d5eab90b9e8ccb2424e1384843c7300203a8888c4eca55ffa26ad6c',
-                mc11FeatherServer: 'c198b13a5818d2f81e5697f501f5882fc36af23386d299e4d56f385b2ce1761c']],
-        '10': [version: '1.0', inputs: [
-                mc10CalamusClient: 'ae711db352cb1447c675ba361a6bc31eea7fed937a6996b7ca2ef9e9c453d77b',
-                mc10FeatherClient: '0deb9bbc8927bc2dc621a995837cc6c7adabfd28a8d5736ba554cf0bd6a05301',
-                mc10CalamusServer: 'e0699cd83d7e7406be0d998be5f914cb406154b41f4e2cf97f783a36711b75c6',
-                mc10FeatherServer: '018e33b8d4ffcee1ec0085d2239bc53d60458e7a38f5a61a733f55d56179572e']]]
+        '123': [version: '1.2.3', inputs: ['mc123CalamusClient', 'mc123FeatherClient', 'mc123CalamusServer', 'mc123FeatherServer']],
+        '131': [version: '1.3.1', inputs: ['mc131Calamus', 'mc131Feather']],
+        '11': [version: '1.1', inputs: ['mc11CalamusClient', 'mc11FeatherClient', 'mc11CalamusServer', 'mc11FeatherServer']],
+        '10': [version: '1.0', inputs: ['mc10CalamusClient', 'mc10FeatherClient', 'mc10CalamusServer', 'mc10FeatherServer']]]
 mcEarly.each { key, cfg ->
     def taskName = "genMappings${key}"
     def outDir = layout.buildDirectory.dir("generated/mappings${key}")
@@ -1373,16 +1301,10 @@ mcEarly.each { key, cfg ->
         if (mc125Lenient) doFirst { table.delete() }
         argumentProviders.add({
             try {
-                def files = (cfg.inputs + [mc147Calamus: mc125Inputs.mc147Calamus, mc147Feather: mc125Inputs.mc147Feather]).collect { name, sha ->
-                    def f = configurations.getByName(name).singleFile
-                    def actual = java.security.MessageDigest.getInstance('SHA-256').digest(f.bytes).encodeHex().toString()
-                    if (actual != sha) throw new GradleException("${name}: ${f.name} has SHA-256 ${actual}, expected ${sha}")
-                    f.absolutePath
-                }
+                def files = (cfg.inputs + ['mc147Calamus', 'mc147Feather']).collect { configurations.getByName(it).singleFile.absolutePath }
                 return ['--source', cfg.version] + files + [outDir.get().asFile.absolutePath]
             } catch (Throwable t) {
-                if (!mc125Lenient) throw t
-                logger.warn("WARNING: the Minecraft ${cfg.version} name table is NOT in this build (${t.message ?: t.class.simpleName})")
+                tableMissing(cfg.version, t)
                 return ['--source', cfg.version, '--skip', outDir.get().asFile.absolutePath]
             }
         } as CommandLineArgumentProvider)
@@ -1391,18 +1313,18 @@ mcEarly.each { key, cfg ->
 // Minecraft 1.4 to 1.4.6, 1.5, 1.5.1 and 1.6.1 to 1.6.3, the releases next to 1.4.7, 1.5.2 and 1.6.4: their obfuscated names to the supported release's, joined by SRG id (NeighbourMappings).
 // Same flags as 1.2.5; without the table such a jar is read with the supported release's names, as before.
 def neighbours = [
-        '140': [version: '1.4', base: '1.4.7', sha: 'dca2d5f2bf52e3228bbfc01508beec2854858d27728d5ed5e305769a53fd7d0e'],
-        '141': [version: '1.4.1', base: '1.4.7', sha: 'c8a6aed565563dd1d83b9c7fec786a76b5631d7904a33a0cbba5a215ff9ead3c'],
-        '142': [version: '1.4.2', base: '1.4.7', sha: 'a94107dc7fbbb84ac50cf6abc5c63ed8fb9c37e664f9e59b6585df8e7318dfc7'],
-        '143': [version: '1.4.3', base: '1.4.7', sha: '5497619d7141a61adfc7dad8ad1c1137627b2f02c1bba4db7b46e52eae5f97aa'],
-        '144': [version: '1.4.4', base: '1.4.7', sha: '5b4341d53adbdf51c3c0e9ecbe3ef6c2f9969c070177bb3910c639cd02b02ae6'],
-        '146': [version: '1.4.6', base: '1.4.7', sha: '1a94df0890e0d40317ea37fc95def8495dbf01351c5aa8b749c1d81cd146b11c'],
-        '150': [version: '1.5', base: '1.5.2', sha: '5c00e2f05e0bbde8ba1112bb9b9771f36c9e7b2f97d9cd844f2a4c5fc62aed69'],
-        '163': [version: '1.6.3', base: '1.6.4', sha: '601f4eba90d2e7021f6e979494af6d99b1eda3cbfbe1add1c0a6a6ad084a2715'],
-        '145': [version: '1.4.5', base: '1.4.7', sha: '4c2b4c9d882c9bccc209ab0c0d17ade2a27ac7cecbbf8cd1580c9e6b98a079ad'],
-        '151': [version: '1.5.1', base: '1.5.2', sha: '1bab1051c21c0ec8bd937b072071beae42a2e7ba2252fd9a526ec8ff003832bc'],
-        '161': [version: '1.6.1', base: '1.6.4', sha: 'c77532bc56ef46b2e214b90ba0b2e765f94aca17caef1e685eb580eb04e1da45'],
-        '162': [version: '1.6.2', base: '1.6.4', sha: 'e2c1c00ff411f7c144f636f3593bb630d4c538d80d7a2a38fb137c7dda62a2ff']]
+        '140': [version: '1.4', base: '1.4.7'],
+        '141': [version: '1.4.1', base: '1.4.7'],
+        '142': [version: '1.4.2', base: '1.4.7'],
+        '143': [version: '1.4.3', base: '1.4.7'],
+        '144': [version: '1.4.4', base: '1.4.7'],
+        '146': [version: '1.4.6', base: '1.4.7'],
+        '150': [version: '1.5', base: '1.5.2'],
+        '163': [version: '1.6.3', base: '1.6.4'],
+        '145': [version: '1.4.5', base: '1.4.7'],
+        '151': [version: '1.5.1', base: '1.5.2'],
+        '161': [version: '1.6.1', base: '1.6.4'],
+        '162': [version: '1.6.2', base: '1.6.4']]
 neighbours.each { key, cfg ->
     def outDir = layout.buildDirectory.dir("generated/mappings${key}")
     tasks.register("genNeighbourMappings${key}", JavaExec) {
@@ -1411,20 +1333,16 @@ neighbours.each { key, cfg ->
         dependsOn tasks.named('classes')
         classpath = sourceSets.main.output + configurations.runtimeClasspath
         mainClass = 'org.kylebeep.legacyconnector.loader.mapping.NeighbourMappings'
-        inputs.property('sha', cfg.sha)
+        inputs.property('sha', rootProject.ext.pinned.entries["forge${key}".toString()].sha)
         outputs.dir(outDir)
         def input = null
         onlyIf {
             try {
-                def f = configurations.getByName("forge${key}").singleFile
-                def actual = java.security.MessageDigest.getInstance('SHA-256').digest(f.bytes).encodeHex().toString()
-                if (actual != cfg.sha) throw new GradleException("${f.name} has SHA-256 ${actual}, expected ${cfg.sha}")
-                input = f
+                input = configurations.getByName("forge${key}").singleFile
                 return true
             } catch (Throwable t) {
-                if (!mc125Lenient) throw t
+                tableMissing(cfg.version, t)
                 delete outDir
-                logger.warn("WARNING: the Minecraft ${cfg.version} name table is NOT in this build (${t.message ?: t.class.simpleName})")
                 return false
             }
         }
@@ -1433,7 +1351,7 @@ neighbours.each { key, cfg ->
 }
 tasks.named('jar') { dependsOn genBetaMappings; from(betaMappingsDir) }
 // -Pmappings125 puts the 1.2.5 to 1.4.7 table into the loader jar (needed to host 1.2.5 jars at run time); a default build has none (1.2.5 jars are then reported as unsupported in that build)
-if (mc125Strict || mc125Lenient) {
+if (mc125Strict || mc125Shipped) {
     tasks.named('jar') {
         dependsOn tasks.named('genMappings125')
         from(layout.buildDirectory.dir('generated/mappings125')) { include 'legacyconnector/**' }

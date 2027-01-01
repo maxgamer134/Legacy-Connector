@@ -1,0 +1,5 @@
+# mystcraft1710-look-down with Sodium in the mods folder (#308; the reporter's freezes and lag were with and without performance mods).
+failures: all
+mods: 1.7.10 mystcraft-1.7.10-0.12.3.04
+mods: . sodium-neoforge-0.8.15
+steps: mystcraft1710-look-down

@@ -1,0 +1,25 @@
+# KyleBeep/Legacy-Connector#908, Danny's Expansion 1.0.9.1: "using the test dummy item gives an error". The item used on the floor; the entity that came and the
+# log lines of any error.
+# judge: -placed: the dummy on the floor.
+mods: 1.16.5 dannys_expansion1.16.5-1.0.9.1
+failures: all
+wait 40
+cmd /fill -4 148 -4 4 148 4 minecraft:smooth_stone
+cmd /fill -4 149 -4 4 153 4 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 50
+cmd /gamemode survival @s
+cmd /clear @s
+cmd /item replace entity @s hotbar.0 with dannys_expansion:test_dummy
+slot 0
+wait 20
+use
+wait 40
+expect ^DUMMY entities=1  :: (function(){var o='';server.executeBlocking(function(){var n=0,s='',it=server.overworld().getAllEntities().iterator();while(it.hasNext()){var e=it.next();if(/dummy/.test(String(Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE.getKey(e.getType())))){n++;s+=' health='+e.getHealth()+' at='+e.blockPosition().toShortString();}}o='DUMMY entities='+n+' held='+server.getPlayerList().getPlayers().get(0).getMainHandItem().getCount()+s;});return o;})()
+look 0 20
+wait 10
+# NeoForge checks for attributes before common setup, where this mod puts them, so the log names every living entity of the mod once; what counts is whether they are there later.
+expect ^ATTR missing=0 of [1-9] :: (function(){var F=Java.type('java.nio.file.Files'),P=Java.type('java.nio.file.Paths'),D=Java.type('net.minecraft.world.entity.ai.attributes.DefaultAttributes'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),L=Java.type('net.minecraft.resources.ResourceLocation'),it=F.readAllLines(P.get(mc.gameDirectory.getPath(),'logs','latest.log'),Java.type('java.nio.charset.StandardCharsets').ISO_8859_1),n=0,m=[];for(var i=0;i<it.size();i++){var r=/Entity (dannys_expansion:\S+) has no attributes/.exec(String(it.get(i)));if(r){n++;if(!D.hasSupplier(R.ENTITY_TYPE.get(L.parse(r[1]))))m.push(r[1]);}}return 'ATTR missing='+m.length+' of '+n+' '+m.join(' ');})()
+shot dannys1165-dummy-placed
+attack
+wait 20
+expect ^LOG 0  :: (function(){var F=Java.type('java.nio.file.Files'),P=Java.type('java.nio.file.Paths'),it=F.readAllLines(P.get(mc.gameDirectory.getPath(),'logs','latest.log'),Java.type('java.nio.charset.StandardCharsets').ISO_8859_1),r=[],take=0;for(var i=0;i<it.size();i++){var s=String(it.get(i));if(/has no attributes/.test(s))continue;if(/(ERROR|FATAL|Exception)/.test(s)&&/danny|dummy|bottomtext/i.test(s+String(it.get(Math.min(i+1,it.size()-1)))+String(it.get(Math.min(i+4,it.size()-1))))){take=9;}if(take>0){take--;if(r.length<40)r.push(s.substring(0,220));}}return 'LOG '+r.length+' '+r.join(' || ');})()

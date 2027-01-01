@@ -2,7 +2,7 @@
 
 Working notes kept by the AI agent across sessions; refreshed on 2026-12-12 for a handoff to another computer. They are snapshots and may be out of date; `CLAUDE.md` and the code win. "User" means the maintainer.
 
-**Start with [unfinished-2026-12-13.md](unfinished-2026-12-13.md).**
+**Start with [HANDOFF.md](HANDOFF.md).** Everything below is older background.
 
 To give a new Claude Code session this memory: copy every file here except `README.md` and `worker-*.md` into the project's memory directory (`~/.claude/projects/<project path with dashes>/memory/`; `MEMORY.md` is its index).
 
@@ -15,7 +15,7 @@ To give a new Claude Code session this memory: copy every file here except `READ
 - [Shim completeness goal](shim-completeness-goal.md) — make as many legacy shims fully work as possible (no missing classes, no empty stubs); the probe measures it
 - [Shim gaps from the probe](shim-gaps-from-probe.md) — ranked missing/stubbed shim classes for 1.7.10 and 1.12.2 (2026-11-03 snapshot) = the worklist
 - [1.12.2 side-stripping gap](1122-side-stripping-gap.md) — solved: SideOnlyStripper handles the 1.12.2 annotation (kept for its history)
-- [Unfinished 2026-12-13](unfinished-2026-12-13.md) — START HERE when resuming: handoff to a new computer, merge state, each worker's stop point, Extras, what a fresh clone lacks
+- [Unfinished 2026-12-13](unfinished-2026-12-13.md) — older: handoff to a new computer, merge state, each worker's stop point, Extras, what a fresh clone lacks
 - [Unfinished 2026-12-18: 1.16.5](unfinished-2026-12-18-mc1165.md) — what is left of 1.16.5 hosting after three fix rounds: client, mixins, Forge client API, members, world generation, tooling
 - [Unfinished 2026-12-12](unfinished-2026-12-12.md) — superseded by 2026-12-13 (night pause state)
 - [Unfinished 2026-12-10](unfinished-2026-12-10.md) — older leftovers

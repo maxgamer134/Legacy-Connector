@@ -10,6 +10,7 @@ public final class Compat1122 {
 
     public static void register() {
         FoundryTinkers1122.register();
+        org.kylebeep.legacyconnector.compat.tinkers.ClassicTinkers1122.contributeClientNames();
         org.kylebeep.legacyconnector.compat.invtweaks.InvTweaksContainers.register(); // members its coremod adds to vanilla containers
         org.kylebeep.legacyconnector.compat.endercore.EnderCoreElytra1122.register();
         org.kylebeep.legacyconnector.v1_12_2.client.RenderShift1122.generationSpaceDrawing =
@@ -36,6 +37,10 @@ public final class Compat1122 {
     /** After the mod's postInit ran through; not when it failed. */
     public static void afterPostInit(String modId) {
         if (modId.equals("avp")) org.kylebeep.legacyconnector.compat.mods.avp.SavedHosts.saved(net.neoforged.fml.loading.FMLPaths.CONFIGDIR.get());
+        if (modId.equals("microblockcbe")) {
+            var mod = org.kylebeep.legacyconnector.core.LegacyMods.byLegacyId(modId);
+            if (mod != null && mod.mainClass != null) org.kylebeep.legacyconnector.compat.multipart.MultipartSaves1122.afterPostInit(mod.mainClass);
+        }
     }
 
     public static void beforePreInit() {
@@ -68,5 +73,6 @@ public final class Compat1122 {
     /** After the 1.12.2 fluids got modern fluids (the end of the 1.12.2 afterPostInit). */
     public static void afterFluids() {
         org.kylebeep.legacyconnector.compat.tinkers.Tinkers1122On1710.copyRegistrations();
+        org.kylebeep.legacyconnector.compat.tinkers.ClassicTinkers1122.register();
     }
 }

@@ -41,8 +41,11 @@ shot exploration1122-statue-arena
 cmd /kill @e[type=!player]
 wait 5
 # a pillar in the air with the marker at its foot: the structure stands on the pillar, none on the ground
-cmd /tp @s 1000 0 -60 0 20
+# within 32 blocks of the marker everything has to be loaded (the view distance here is 4 chunks): a falling block with less than that around it drops
+# at once, in 1.12.2 as here, and the marker then builds a second structure where it lands
+cmd /tp @s 1000 -60 -12 0 -45
 wait 60
+expect within 60 ^area loaded :: server.submit(new (Java.type("java.util.function.Supplier"))({get:function(){var s=server.overworld().getChunkSource(),n=0;for(var x=60;x<=64;x++)for(var z=-2;z<=2;z++)if(s.getChunkNow(x,z)!=null)n++;return n==25?"area loaded":"area "+n+" of 25";}})).get()
 cmd /fill 1000 -30 0 1000 -20 0 minecraft:stone
 cmd /setblock 1000 -30 0 exploration_expantion:bigstructuresgen
 wait 200

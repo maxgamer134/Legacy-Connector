@@ -1928,6 +1928,7 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
     private java.util.List<legacyconnector.v1_12_2.net.minecraft.item.ItemStack> mcc$ofToday(java.util.List<legacyconnector.v1_12_2.net.minecraft.item.ItemStack> drops,
             legacyconnector.v1_12_2.net.minecraft.world.IBlockAccess world, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos) {
         if (mcc$modern instanceof net.minecraft.world.level.block.Block ore) mcc$ofDeepslate(drops, ore, mcc$there(world, pos));
+        mcc$ofOwnDeepslate(drops, world, pos);
         var item = mcc$itemThere(world, pos);
         if (item == null) return drops;
         var self = legacyconnector.v1_12_2.net.minecraft.item.Item.getItemFromBlock(this);
@@ -1956,6 +1957,16 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
         var item = there.getBlock().asItem();
         return item == net.minecraft.world.item.Items.AIR || org.kylebeep.legacyconnector.core.flatten.VanillaFlattening.stoneOreItem(item) != null ? null
                 : org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.fromModern(new net.minecraft.world.item.ItemStack(item)).getItem();
+    }
+
+    /** The same for a mod's own ore: where its deepslate variant stands, the ore among the drops is the variant's item (#328). */
+    private void mcc$ofOwnDeepslate(java.util.List<legacyconnector.v1_12_2.net.minecraft.item.ItemStack> drops,
+            legacyconnector.v1_12_2.net.minecraft.world.IBlockAccess world, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos) {
+        if (pos == null || !(world instanceof legacyconnector.v1_12_2.net.minecraft.world.World w)) return;
+        var there = w.mcc$stateAtLegacy(pos);
+        if (there == null || !(there.getBlock() instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.TwinOreBlock1122 twin) || twin.legacy() != this) return;
+        var self = legacyconnector.v1_12_2.net.minecraft.item.Item.getItemFromBlock(this);
+        for (var drop : drops) if (self != null && drop.getItem() == self) drop.mcc$deepslate = true;
     }
 
     /** An ore that drops itself, asked at a position where its deepslate form stands: the drop is that form, which legacy code reads as the ore. */

@@ -305,13 +305,16 @@ public final class LegacyEntitySizes {
             }
         }
         boolean standing = pose == net.minecraft.world.entity.Pose.STANDING, absolute;
-        EntityDimensions base = natural(entity), size;
+        // the entity's own size is asked only where something was written: its constructor asks here too, before a mod's own answer is ready
+        EntityDimensions base, size;
         if (ov == null) {
             SizeAttributes.Size server = entity instanceof LivingEntity living ? SizeAttributes.read(living) : null;
             if (server == null) return null;
+            base = natural(entity);
             absolute = server.absolute();
             size = answer(server.width(), server.height(), server.eyeHeight(), absolute, current, base, standing);
         } else {
+            base = natural(entity);
             EntityDimensions then = ov.of == null ? base : ov.of;
             absolute = ov.absolute;
             size = answer(ov.now(ov.width, then.width(), base.width()), ov.now(ov.height, then.height(), base.height()),

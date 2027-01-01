@@ -108,6 +108,42 @@ public final class ModernScreens1122 {
 
         private final Screen modern;
 
+        /**
+         * 1.12.2's "More World Options..." button (id 3, at its old place), for mods that put a button of their own beside it; the modern screen has
+         * tabs in its place, so it is only in the list, never drawn or pressed.
+         */
+        private legacyconnector.v1_12_2.net.minecraft.client.gui.GuiButton moreOptions;
+
+        /** The stand-in for "More World Options..." at this size of the screen. */
+        legacyconnector.v1_12_2.net.minecraft.client.gui.GuiButton mcc$moreOptions(int screenWidth) {
+            moreOptions = new legacyconnector.v1_12_2.net.minecraft.client.gui.GuiButton(3, screenWidth / 2 - 75, 187, 150, 20,
+                    legacyconnector.v1_12_2.net.minecraft.client.resources.I18n.format("selectWorld.moreWorldOptions"));
+            return moreOptions;
+        }
+
+        boolean mcc$isStandIn(Object button) {
+            return button != null && button == moreOptions;
+        }
+
+        /**
+         * Buttons mods added were placed on the first tab, the counterpart of 1.12.2's first page (where such mods hid them on the second): they are
+         * shown there only.
+         */
+        void mcc$showOnGameTab() {
+            if (!(modern instanceof net.minecraft.client.gui.screens.worldselection.CreateWorldScreen create)) return;
+            var tabs = Fields1122.get(net.minecraft.client.gui.screens.worldselection.CreateWorldScreen.class, create, "tabManager");
+            if (!(tabs instanceof net.minecraft.client.gui.components.tabs.TabManager manager) || manager.getCurrentTab() == null) return;
+            boolean game = onGameTab(manager.getCurrentTab().getTabTitle());
+            for (var child : create.children()) {
+                if (child instanceof org.kylebeep.legacyconnector.client.LegacyWidgets.Added added && added.mcc$view() == this
+                        && child instanceof net.minecraft.client.gui.components.AbstractWidget widget) widget.visible = game;
+            }
+        }
+
+        static boolean onGameTab(net.minecraft.network.chat.Component title) {
+            return "createWorld.tab.game.title".equals(ScreenEvents1122.textKey(title));
+        }
+
         /** The world type index the modern screen shows; a handler that sets {@link #selectedIndex} to another one picks that type. */
         private int shownIndex;
 

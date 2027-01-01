@@ -145,7 +145,7 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
         mcc$fireConstructing();
     }
 
-    /** The client player made for the object under construction, from {@link #mcc$fakeFor} to {@link #mcc$madeByMod}. */
+    /** The player without a world made for the object under construction, from {@link #mcc$fakeFor} to {@link #mcc$madeByMod}. */
     private static final ThreadLocal<Player> MCC_STAND_IN = new ThreadLocal<>();
 
     private static Player mcc$fakeFor(World world, GameProfile profile) {
@@ -157,12 +157,13 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
         // A client level has no fake players: use the integrated server's overworld when there is one.
         net.minecraft.server.MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server != null) return org.kylebeep.legacyconnector.core.LegacyFakePlayers.get(server.overworld(), profile);
-        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
-            Player standIn = legacyconnector.v1_7_10.net.minecraft.client.entity.AbstractClientPlayer.mcc$standIn(profile);
-            MCC_STAND_IN.set(standIn);
-            return standIn;
-        }
-        throw new IllegalStateException("Cannot create a stand-in player without a server");
+        // a dedicated server that is still loading its mods has no world either: a mod that goes on until its player could be made (GregTech 4 tries bone meal
+        // in a world of its own) went on for ever
+        Player standIn = net.neoforged.fml.loading.FMLEnvironment.dist.isClient()
+                ? legacyconnector.v1_7_10.net.minecraft.client.entity.AbstractClientPlayer.mcc$standIn(profile)
+                : org.kylebeep.legacyconnector.core.PlacelessPlayer.of(profile);
+        MCC_STAND_IN.set(standIn);
+        return standIn;
     }
 
     /** A player's active items are the four armour pieces (boots first), without the held item a mob's have. */

@@ -1,0 +1,64 @@
+# KyleBeep/Legacy-Connector#905, Doctor Who: Regeneration 42.1.1: "chalices trigger regeneration, however they do not give the desired effect". A Time Lord drinks a
+# chalice of speed, then one of jump boost; the regeneration is hurried with the mod's own skip(). REGEN lines: state, current and next trait, whether it works, the
+# effects, the movement speed and its modifiers.
+# judge: -after: the player alive after the regeneration.
+mods: 1.20.1 Regeneration-v1.20.1-42.1.1-forge-42.1.1
+failures: all
+wait 60
+cmd /fill -3 148 -3 3 148 3 minecraft:smooth_stone
+cmd /tp @s 0.5 149 0.5 0 -30
+cmd /gamemode survival @s
+cmd /gamerule fallDamage false
+cmd /clear @s
+js lcOne=function(f){var o='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),d=Java.type('mc.craig.software.regen.common.regen.RegenerationData').get(p);o=d.isPresent()?String(f(p,d.get())):'no regeneration data';}catch(e){o='error '+e;}});return o;}; lcName=function(t){if(t===null)return 'null';var R=Java.type('mc.craig.software.regen.common.traits.TraitRegistry');return String(R.TRAITS_REGISTRY.getKey(t));}; lcRegen=function(l){return 'REGEN '+l+' '+lcOne(function(p,d){var f=d.getClass().getDeclaredField('traitActive');f.setAccessible(true);var n=d.getClass().getDeclaredField('nextTrait');n.setAccessible(true);var c=d.getClass().getDeclaredField('currentTrait');c.setAccessible(true);var a=p.getAttribute(Java.type('net.minecraft.world.entity.ai.attributes.Attributes').MOVEMENT_SPEED),m=[];a.getModifiers().forEach(function(x){m.push(x.id()+':'+x.amount());});var e=[];p.getActiveEffects().forEach(function(x){e.push(x.getDescriptionId()+':'+x.getAmplifier());});return 'state='+d.regenState()+' regens='+d.regens()+' current='+lcName(c.get(d))+' next='+lcName(n.get(d))+' active='+f.getBoolean(d)+' effects=['+e.join(',')+'] speed='+a.getValue()+' modifiers=['+m.join(',')+']';});}; "ok"
+js lcOne(function(p,d){d.setRegens(6);d.syncToClients(p);return 'six regenerations';})
+cmd /item replace entity @s hotbar.0 with regen:chalice[custom_data={trait:"regen:speed"}]
+slot 0
+wait 20
+expect ^REGEN before  :: lcRegen('before')
+holduse 45
+wait 20
+expect ^REGEN drunk (?!.*state=ALIVE) :: lcRegen('drunk')
+js lcOne(function(p,d){if(String(d.regenState())!=='ALIVE'){d.stateManager().skip();}return String(d.regenState());})
+wait 30
+js lcOne(function(p,d){if(String(d.regenState())!=='ALIVE'){d.stateManager().skip();}return String(d.regenState());})
+wait 30
+js lcOne(function(p,d){if(String(d.regenState())!=='ALIVE'){d.stateManager().skip();}return String(d.regenState());})
+wait 30
+js lcOne(function(p,d){if(String(d.regenState())!=='ALIVE'){d.stateManager().skip();}return String(d.regenState());})
+wait 30
+js lcOne(function(p,d){if(String(d.regenState())!=='ALIVE'){d.stateManager().skip();}return String(d.regenState());})
+wait 30
+js lcOne(function(p,d){if(String(d.regenState())!=='ALIVE'){d.stateManager().skip();}return String(d.regenState());})
+wait 30
+js lcOne(function(p,d){if(String(d.regenState())!=='ALIVE'){d.stateManager().skip();}return String(d.regenState());})
+wait 30
+js lcOne(function(p,d){if(String(d.regenState())!=='ALIVE'){d.stateManager().skip();}return String(d.regenState());})
+wait 30
+wait 40
+expect ^REGEN speed .*state=ALIVE.*current=regen:speed .*active=true :: lcRegen('speed')
+shot regeneration1201-chalice-after
+cmd /effect give @s minecraft:instant_health 1 4
+cmd /item replace entity @s hotbar.0 with regen:chalice[custom_data={trait:"regen:jump_boost"}]
+wait 20
+holduse 45
+wait 20
+js lcOne(function(p,d){if(String(d.regenState())!=='ALIVE'){d.stateManager().skip();}return String(d.regenState());})
+wait 30
+js lcOne(function(p,d){if(String(d.regenState())!=='ALIVE'){d.stateManager().skip();}return String(d.regenState());})
+wait 30
+js lcOne(function(p,d){if(String(d.regenState())!=='ALIVE'){d.stateManager().skip();}return String(d.regenState());})
+wait 30
+js lcOne(function(p,d){if(String(d.regenState())!=='ALIVE'){d.stateManager().skip();}return String(d.regenState());})
+wait 30
+js lcOne(function(p,d){if(String(d.regenState())!=='ALIVE'){d.stateManager().skip();}return String(d.regenState());})
+wait 30
+js lcOne(function(p,d){if(String(d.regenState())!=='ALIVE'){d.stateManager().skip();}return String(d.regenState());})
+wait 30
+js lcOne(function(p,d){if(String(d.regenState())!=='ALIVE'){d.stateManager().skip();}return String(d.regenState());})
+wait 30
+js lcOne(function(p,d){if(String(d.regenState())!=='ALIVE'){d.stateManager().skip();}return String(d.regenState());})
+wait 30
+wait 40
+expect ^REGEN jump .*state=ALIVE.*current=regen:jump_boost .*effect\.minecraft\.jump_boost :: lcRegen('jump')
+expect ^LOG  :: (function(){var F=Java.type('java.nio.file.Files'),P=Java.type('java.nio.file.Paths'),it=F.readAllLines(P.get(mc.gameDirectory.getPath(),'logs','latest.log'),Java.type('java.nio.charset.StandardCharsets').ISO_8859_1),r=[],take=0;for(var i=0;i<it.size();i++){var s=String(it.get(i));if(/(ERROR|FATAL|Exception)/.test(s)&&/regen/i.test(s+String(it.get(Math.min(i+1,it.size()-1)))+String(it.get(Math.min(i+4,it.size()-1))))){take=9;}if(take>0){take--;if(r.length<40)r.push(s.substring(0,220));}}return 'LOG '+r.length+' '+r.join(' || ');})()

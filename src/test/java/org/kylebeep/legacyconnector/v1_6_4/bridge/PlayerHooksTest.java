@@ -139,4 +139,30 @@ class PlayerHooksTest {
         assertEquals(7F, PlayerHooks.speed(List.of(new Saver(), new Faster()), "stone", 3F), "the last registered first, its super call reaches the one before");
         assertEquals(java.util.Set.of(), PlayerHooks.callbacks(Saver.class).noPlace);
     }
+
+    /** A base of Player API 1.7.10 ({@code api.player}): the damage is a float. */
+    public static class Forge extends legacyconnector.v1_7_10.api.player.server.ServerPlayerBase {
+        public Forge(legacyconnector.v1_7_10.api.player.server.ServerPlayerAPI api) {
+            super(api);
+        }
+
+        @Override
+        public boolean attackEntityFrom(legacyconnector.v1_7_10.net.minecraft.util.DamageSource source, float amount) {
+            LOG.add("forge " + amount);
+            return true;
+        }
+
+        @Override
+        public void onDeath(legacyconnector.v1_7_10.net.minecraft.util.DamageSource source) {}
+    }
+
+    @Test
+    void aBaseOfPlayerApi1710TakesTheDamageAsAFloatAndIsToldOfADeath() {
+        LOG.clear();
+        List<Object> all = List.of(new Forge(new legacyconnector.v1_7_10.api.player.server.ServerPlayerAPI(null)));
+        assertEquals(true, PlayerHooks.runForTest(all, SwapSlot.HURT, new Object[] {null, 3}, () -> game(false)));
+        assertEquals(List.of("forge 3.0"), LOG);
+        assertTrue(PlayerHooks.callbacks(Forge.class).byName.containsKey(PlayerHooks.DEATH));
+        assertTrue(!PlayerHooks.callbacks(First.class).byName.containsKey(PlayerHooks.DEATH));
+    }
 }

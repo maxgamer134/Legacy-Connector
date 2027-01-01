@@ -70,6 +70,14 @@ public final class CapabilityDispatcher implements ICapabilityProvider, ICapabil
     /** What was read for a mod that is missing, written again as it was. */
     private CompoundTag absent;
 
+    private boolean incomplete;
+
+    /** A listener of the attach event threw: whose providers are missing here is not known, so the data of every missing one is kept. */
+    public CapabilityDispatcher mcc$incomplete(boolean incomplete) {
+        this.incomplete = incomplete;
+        return this;
+    }
+
     private void keepAbsent(CompoundTag into) {
         if (absent != null) for (String name : absent.getAllKeys()) into.put(name, absent.get(name).copy());
     }
@@ -87,7 +95,8 @@ public final class CapabilityDispatcher implements ICapabilityProvider, ICapabil
      */
     public Throwable mcc$load(CompoundTag nbt) {
         Throwable first = null;
-        CompoundTag others = org.kylebeep.legacyconnector.core.AbsentModData.unattached(nbt, names);
+        CompoundTag others = org.kylebeep.legacyconnector.core.AbsentModData.unattached(nbt, names,
+                incomplete ? id -> false : org.kylebeep.legacyconnector.core.AbsentModData::installed);
         absent = others.isEmpty() ? null : others;
         for (int x = 0; x < writers.size(); x++) {
             Tag saved = nbt.get(names.get(x));

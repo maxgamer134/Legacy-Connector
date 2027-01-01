@@ -2198,6 +2198,8 @@ public final class Forge1201Transformer {
                 }
             }
         }
+        Set<String> translated = nodes.stream().map(n -> n.name).collect(java.util.stream.Collectors.toSet());
+        for (ClassNode node : nodes) ConstructionRegisters1201.apply(node, translated);
         int attachedAtConstruction = attachCapabilitiesAtConstruction(nodes, hierarchy);
         if (attachedAtConstruction > 0) result.notes.add("Block entities: " + attachedAtConstruction + " constructor(s) attach Forge capabilities right after the superclass constructor, as Forge's BlockEntity constructor did");
         int legacySerializable = addLegacySerializable(nodes, hierarchy);
@@ -2289,7 +2291,10 @@ public final class Forge1201Transformer {
                 result.notes.add("Mixin " + node.name.replace('/', '.') + " calls a mixin class of another mod that is not installed (Mixin 0.8.7 of NeoForge fails on that, Forge's 0.8.5 did not): " + foreign + " call(s) throw NoClassDefFoundError when run");
             }
         }
-        if (!plan.isEmpty()) for (ClassNode node : nodes) isolate(node);
+        if (!plan.isEmpty()) for (ClassNode node : nodes) {
+            isolate(node);
+            askAboutOlderCopy(node, sbsVersion());
+        }
         int crafttweakerNativeMethods = 0;
         if (ownUnit) for (ClassNode node : nodes) renameInjectorHandlers(node, VER.id().replaceAll("[^a-z0-9]", ""));
         // last: every pass that finds the main class by its @Mod annotation has run (the annotation moves to the entry class, with its final id)
@@ -2350,7 +2355,7 @@ public final class Forge1201Transformer {
             // other kind, the call is corrected (the opcode only: the stack, and so the frames, stay the same)
             // (a native class of the other kind that the soft link stands in for, kindChanged, is left to it)
             // a method reference rewritten to a helper captures the helper's parameter type, not the mod's subclass (the stack is the same)
-            boolean captured = CapturedArguments.apply(node) > 0;
+            CapturedArguments.apply(node);
             interfaceFlagsFixed += InterfaceFlags.apply(node, n -> kindChanged.contains(n) ? null : hierarchy.exactInterface(n));
             byte[] bytes;
             if (migrated.get(node) > 0 || softened == 2 || datagen.reframed.contains(node.name)) {
@@ -2371,7 +2376,9 @@ public final class Forge1201Transformer {
             } else {
                 ClassWriter writer = MethodMaximums.writer(node);
                 node.accept(soft == null ? writer : soft.writeView(node, writer));
-                bytes = captured ? ClientClassLinks1201.free(writer.toByteArray(), clientLinks, result.notes::add) : writer.toByteArray();
+                // an untouched class too: a check the mod's own code asks for ({@code Minecraft.level} passed as a Level in a tooltip) fails the whole class
+                // on a dedicated server, and with it the item or entity it is
+                bytes = ClientClassLinks1201.free(writer.toByteArray(), clientLinks, result.notes::add);
             }
             // a class of the jar that a table renames onto a class of the layer (Architectury's EventBuses): the layer's own copy is used, and a second one in this
             // jar would put the same package in two modules
@@ -2939,6 +2946,34 @@ public final class Forge1201Transformer {
         }
         annotations(node.visibleAnnotations);
         annotations(node.invisibleAnnotations);
+    }
+
+    private static final String OPTIONAL_API = "org/kylebeep/legacyconnector/compat/optionalapi/OptionalApiProbe";
+
+    /**
+     * A mod of an older version ({@code version}: 1.17.1 to 1.19.2) is linked to its version's library copy when one runs side by side, but its
+     * {@code ModList.isLoaded} (rewritten to Early1201 by then) is answered by the installed native build: the question goes to OptionalApiProbe with the
+     * version, which says no when the copy lost the mixins its API needs (#659). 1.16.5 has its own helper (EarlyMods1165), 1.20.1 links to the native build.
+     * Returns the number of calls changed.
+     */
+    static int askAboutOlderCopy(ClassNode node, LegacyVersion version) {
+        if (version == LegacyVersion.V1_20_1 || version == LegacyVersion.V1_16_5) return 0;
+        int changed = 0;
+        for (MethodNode m : node.methods) {
+            if (m.instructions == null) continue;
+            for (AbstractInsnNode in : m.instructions.toArray()) {
+                if (in instanceof org.objectweb.asm.tree.MethodInsnNode mi && mi.getOpcode() == org.objectweb.asm.Opcodes.INVOKESTATIC
+                        && mi.owner.equals("legacyconnector/v1_20_1/Early1201") && mi.name.equals("modListIsLoaded")) {
+                    m.instructions.insertBefore(mi, new LdcInsnNode(version.id()));
+                    mi.owner = OPTIONAL_API;
+                    mi.name = "olderModListIsLoaded";
+                    mi.desc = "(Lnet/neoforged/fml/ModList;Ljava/lang/String;Ljava/lang/String;)Z";
+                    m.maxStack++;
+                    changed++;
+                }
+            }
+        }
+        return changed;
     }
 
     private void annotations(List<org.objectweb.asm.tree.AnnotationNode> list) {

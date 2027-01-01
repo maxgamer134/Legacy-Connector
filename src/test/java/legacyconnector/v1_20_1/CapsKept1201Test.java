@@ -100,6 +100,53 @@ class CapsKept1201Test {
         assertEquals(saved(5, 7), file);
     }
 
+    private static CapabilityDispatcher onlyFirst(Value first) {
+        var list = new java.util.LinkedHashMap<ResourceLocation, ICapabilityProvider>();
+        list.put(ResourceLocation.fromNamespaceAndPath("test", "first"), first);
+        return new CapabilityDispatcher(list, java.util.List.of());
+    }
+
+    /** The bus stops at the listener that throws: the mods after it have no provider then, though they are installed. */
+    @Test
+    void afterAListenerThatThrewTheOthersDataStays() {
+        var caps = onlyFirst(new Value());
+        assertNull(caps.mcc$load(saved(5, 6)));
+        assertFalse(caps.serializeNBT().contains("test:second"), "a provider its mod no longer attaches: gone, as in Forge");
+        caps = onlyFirst(new Value()).mcc$incomplete(true);
+        assertNull(caps.mcc$load(saved(5, 6)));
+        assertEquals(saved(5, 6), caps.serializeNBT());
+    }
+
+    /** The same through the event, for an entity: a player's data of a mod whose listener threw at one start. */
+    @Test
+    void anEntityKeepsWhatNobodyAttachedForAfterAFailure() throws Exception {
+        try (var events = new org.kylebeep.legacyconnector.GameEvents()) {
+            boolean[] broken = {true};
+            var kept = new Value();
+            events.on(legacyconnector.v1_20_1.net.minecraftforge.event.AttachCapabilitiesEvent.class, e -> {
+                if (broken[0]) throw new IllegalStateException("cannot attach");
+                e.addCapability(ResourceLocation.fromNamespaceAndPath("test", "first"), kept);
+            });
+            var file = new CompoundTag();
+            file.putInt("value", 5);
+            var caps = new CompoundTag();
+            caps.put("test:first", file);
+            var entity = entity(new CompoundTag());
+            CapsSave1201.restore(entity, caps);
+            var persistent = entity.getPersistentData();
+            assertTrue(org.kylebeep.legacyconnector.core.AbsentModData.any(persistent));
+            broken[0] = false;
+            CapsSave1201.restore(entity(persistent), new CompoundTag());
+            assertEquals(5, kept.value);
+        }
+    }
+
+    private static net.minecraft.world.entity.Entity entity(CompoundTag persistent) throws Exception {
+        var entity = org.kylebeep.legacyconnector.Allocated.of(net.minecraft.world.entity.Marker.class);
+        org.kylebeep.legacyconnector.Allocated.set(entity, net.minecraft.world.entity.Entity.class, "persistentData", persistent);
+        return entity;
+    }
+
     /** 1.12.2's Forge used the same file name in every dimension; the first save of 1.20.1's mods would have replaced it. */
     @Test
     void theFileOf1122sForgeIsPutAsideFirst(@TempDir Path dir) throws Exception {

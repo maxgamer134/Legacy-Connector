@@ -1,0 +1,7 @@
+{"suite": "betweenlands732-mummybait",
+ "jars": [
+  {"line": ["1.12.2", "TheBetweenlands-3.9.6"], "file": "TheBetweenlands-3.9.6-universal.jar", "project": "curseforge", "version": "4479688", "size": 142231400, "sha1": "5ebc8805b1152fdb1220f4fe8b38741d4723cfba", "sha512": "a53f5f3d28e46b81a352419d05120bf01113d3ec57b6334cac72833a412c538415e278d1b6779619fa946b7adc1cd8a2f8de6a12edc3e53248353d251280b02c", "url": "https://mediafilez.forgecdn.net/files/4479/688/TheBetweenlands-3.9.6-universal.jar"},
+  {"line": [".", "jei-1.21.1-neoforge-19.76"], "file": "jei-1.21.1-neoforge-19.76.1.484.jar", "project": "u6dRKJwZ", "version": "Eynzc0hl", "size": 7104181, "sha1": "fddcd847175d82282d6f406c9efa3ff1a95b71de", "sha512": "ba1534370217b888f4cec4381139029745ff99339fe8b0a787c10d9aa1544d178fa621766a26b01a4ea6503a249e1a3ae20275de5787aa107dff4ac007d9a9e8", "url": "https://cdn.modrinth.com/data/u6dRKJwZ/versions/Eynzc0hl/jei-1.21.1-neoforge-19.76.1.484.jar"},
+  {"line": [".", "mezz_config-1.21.1-neoforge"], "file": "mezz_config-1.21.1-neoforge-0.7.6-standalone.jar", "project": "7tEfOcA7", "version": "SRjy4ICI", "size": 347841, "sha1": "1253984011719f6b2f34836b68c0fd0bfbba96dd", "sha512": "66c19ab4325f1e1291ec9e1c8b3c8b66c6f8deac45084eba4d2b8a4b9d1e22e4365da68963e489cf66a6fc9a8c8858b2eb09ef0ab8c18bd9ccd5d507dbd10396", "url": "https://cdn.modrinth.com/data/7tEfOcA7/versions/SRjy4ICI/mezz_config-1.21.1-neoforge-0.7.6-standalone.jar"}
+ ],
+ "missing": []}

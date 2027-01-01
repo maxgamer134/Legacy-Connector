@@ -71,6 +71,11 @@ public class PlayerChunkMap {
         return level != null && org.kylebeep.legacyconnector.core.ReadyChunks.holder(level, chunkX, chunkZ) != null;
     }
 
+    /** Whether the chunk is loaded to the end, so that it can be sent. */
+    public boolean mcc$loaded(int x, int z) {
+        return level != null && org.kylebeep.legacyconnector.core.ReadyChunks.ready(level, x, z);
+    }
+
     /** The chunk's watcher entry, or null when the chunk is not loaded for players. */
     public PlayerChunkMapEntry getEntry(int x, int z) {
         return contains(x, z) ? new PlayerChunkMapEntry(this, x, z) : null;

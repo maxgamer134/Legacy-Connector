@@ -528,13 +528,15 @@ public final class ScreenEvents1122 {
         synchronized (ADOPTED) {
             if (ADOPTED.containsKey(screen)) return; // its buttons are pressed through it (addAdoptedButtons)
         }
+        var createWorld = view instanceof ModernScreens1122.CreateWorldView create ? create : null;
         org.kylebeep.legacyconnector.client.LegacyWidgets.follow(screen, view, view.mcc$buttons(), o -> {
-            if (!(o instanceof GuiButton b)) return null;
+            if (!(o instanceof GuiButton b) || createWorld != null && createWorld.mcc$isStandIn(b)) return null;
             for (Object own : view.mcc$gameButtons) {
                 if (own instanceof Mirror m && m.button == b) return null;
             }
             return new ButtonWidget(view, b);
         });
+        if (createWorld != null) createWorld.mcc$showOnGameTab();
     }
 
     private record Placed(GuiScreen view, List<GuiButton> added) {}
@@ -564,6 +566,8 @@ public final class ScreenEvents1122 {
             }
         }
         nameButtons(view, mirrors);
+        GuiButton standIn = view instanceof ModernScreens1122.CreateWorldView create ? create.mcc$moreOptions(screen.width) : null;
+        if (standIn != null) buttons.add(standIn);
         org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodAsked1122.Client.end(hooked, self);
         post(new GuiScreenEvent.InitGuiEvent.Post(view, buttons));
         List<int[]> taken = new ArrayList<>();
@@ -575,7 +579,7 @@ public final class ScreenEvents1122 {
         view.mcc$gameButtons = mirrors;
         List<GuiButton> added = new ArrayList<>();
         for (GuiButton b : new ArrayList<>(buttons)) {
-            if (mirrors.stream().anyMatch(m -> m.button == b)) continue;
+            if (b == standIn || mirrors.stream().anyMatch(m -> m.button == b)) continue;
             if (b.visible) {
                 // mods placed their buttons for the old layout: one on top of a vanilla button moves to the nearest free spot
                 int[] spot = org.kylebeep.legacyconnector.client.ButtonPlacement.freeSpot(new int[] {b.x, b.y, b.width, b.height}, taken, screen.width, screen.height);

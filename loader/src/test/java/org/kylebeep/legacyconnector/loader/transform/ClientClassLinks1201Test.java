@@ -538,6 +538,43 @@ class ClientClassLinks1201Test {
         }
     }
 
+    /** A class no table touches, whose own code passes {@code mc.level} as a Level (the tooltip of an item of both sides). */
+    @ParameterizedTest
+    @EnumSource(value = LegacyVersion.class, names = {"V1_20_1", "V1_19_2", "V1_18_2", "V1_16_5"})
+    void aCheckOfTheModsOwnCodeIsFreedToo(LegacyVersion source, @TempDir Path dir) throws Exception {
+        String minecraft = "net/minecraft/client/Minecraft";
+        ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        cw.visit(Opcodes.V17, Opcodes.ACC_PUBLIC, MOD, null, "java/lang/Object", null);
+        MethodVisitor mv = cw.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "docked", "(L" + LEVEL + ";)L" + LEVEL + ";", null, null);
+        mv.visitCode();
+        mv.visitVarInsn(Opcodes.ALOAD, 0);
+        end(mv);
+        mv = cw.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "tooltip", "()L" + LEVEL + ";", null, null);
+        mv.visitCode();
+        mv.visitMethodInsn(Opcodes.INVOKESTATIC, minecraft, "getInstance", "()L" + minecraft + ";", false);
+        mv.visitFieldInsn(Opcodes.GETFIELD, minecraft, "level", "L" + CLIENT + ";");
+        mv.visitMethodInsn(Opcodes.INVOKESTATIC, MOD, "docked", "(L" + LEVEL + ";)L" + LEVEL + ";", false);
+        end(mv);
+        cw.visitEnd();
+        byte[] original = cw.toByteArray();
+        assertThrows(LinkageError.class, () -> link(original, true, Set.of(READER)), "precondition: the verifier asks for the client class");
+
+        Path input = dir.resolve("in.jar"), output = dir.resolve("out.jar");
+        try (var out = new JarOutputStream(Files.newOutputStream(input))) {
+            out.putNextEntry(new JarEntry(MOD + ".class"));
+            out.write(original);
+        }
+        LegacyJar legacy = new LegacyJar(input);
+        legacy.version = LegacyVersion.V1_20_1;
+        legacy.sourceVersion = source;
+        Forge1201Transformer t = new Forge1201Transformer(ShimIndex.empty());
+        t.useSourceOf(legacy);
+        t.transform(legacy, output, Map.of());
+        try (var jar = new JarFile(output.toFile()); var in = jar.getInputStream(jar.getJarEntry(MOD + ".class"))) {
+            assertTrue(link(in.readAllBytes(), true, Set.of(READER)).getName().endsWith("Common"));
+        }
+    }
+
     private static Object run(byte[] mod, boolean server, boolean client) throws Exception {
         Class<?> c = link(mod, server, Set.of(READER));
         Class<?> level = c.getClassLoader().loadClass(LEVEL.replace('/', '.'));

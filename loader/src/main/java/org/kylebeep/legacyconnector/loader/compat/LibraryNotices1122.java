@@ -29,6 +29,9 @@ public final class LibraryNotices1122 {
     public static Map<String, List<String>> find(Path modsDir, Set<String> modern, List<LegacyJar> jars) {
         Map<String, List<String>> out = new LinkedHashMap<>();
         if (!TinkersApiRelocation1122.lacksLibrary(modsDir, modern)) return out;
+        // with only Tinkers' Classic beside a Tinkers' Construct 1.7.10, the old mod takes the add-ons' registrations
+        if (modern.contains("tinkersclassic") && !modern.contains("modernfoundry") && !modern.contains("tconstruct")
+                && !TinkersApiRelocation1122.classic(jars, modern)) return out;
         for (LegacyJar jar : jars) {
             if (jar.version != LegacyVersion.V1_12_2 || jar.mods.isEmpty() || !names(jar.path, REGISTRY)) continue;
             var mod = jar.mods.get(0);

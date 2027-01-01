@@ -37,6 +37,10 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
 
+      - name: Pinned downloads
+        if: ${{ hashFiles('.github/actions/pinned-downloads/action.yml') != '' }} # a tag from before it has none
+        uses: ./.github/actions/pinned-downloads
+
       - name: Work out version from tag
         id: ver
         run: |
@@ -47,6 +51,22 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew bundleJar -Pmod_version=${{ steps.ver.outputs.version }}
+
+      # with the tag's own list; a tag from before there was one (v0.6.3 and older) must carry every table of the jar released under it
+      - name: Check the name tables
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: |
+          if [ -f tools/release/check_tables.py ]; then
+            python3 tools/release/check_tables.py build/dist/legacyconnector-*.jar
+          else
+            git fetch -q --depth=1 origin "$GITHUB_WORKFLOW_SHA"
+            mkdir -p "$RUNNER_TEMP/check"
+            for f in check_tables.py name-tables.txt; do git show "FETCH_HEAD:tools/release/$f" > "$RUNNER_TEMP/check/$f"; done
+            gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p "legacyconnector-${TAG#v}.jar" -O "$RUNNER_TEMP/check/released.jar"
+            python3 "$RUNNER_TEMP/check/check_tables.py" build/dist/legacyconnector-*.jar --released "$RUNNER_TEMP/check/released.jar"
+          fi
 
       # The upload action only finds the notes by itself on a "release published" event. release.yml starts this workflow by dispatch,
       # so without this the store pages get an empty changelog.
