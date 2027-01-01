@@ -69,6 +69,13 @@ js cTake('before')
 open crashed
 wait 100
 cmd /gamemode spectator @s
+# the finished neighbour as the save has it, before the crashed chunk goes on: does it already hold what that chunk wrote into it?
+expect ^FORCED :: cForce(cC+3,true)
+expect within 600 ^FULL 11$ :: cFull(cC+1)
+wait 40
+js cShare=function(w){return cS(function(l){var r=cRead(l,cC+1),k=cKeep['plain'+(cC+1)];if(r==null||k==null)return 'SHARE none';var near=0,have=0,far=0,farHave=0,more=0;for(var p in k[1]){var e=parseInt(p.split(' ')[3])<8;if(e)near++;else far++;if(r[1][p]==k[1][p]){if(e)have++;else farHave++;}}for(var p in r[1])if(k[1][p]!=r[1][p])more++;return 'SHARE '+w+' near '+have+' of '+near+' far '+farHave+' of '+far+' more '+more;});}; 'ready'
+expect ^SHARE saved near [1-9] :: cShare('saved')
+js cLeft()
 expect ^FORCED :: cForce(cC,true)
 expect within 600 ^FULL 11$ :: cFull(cC)
 expect within 600 ^FULL 11$ :: cFull(cC+1)
@@ -77,6 +84,7 @@ js cLeft()
 expect ^NOTED crashed 63 :: cNote('crashed',cC)
 expect ^NOTED crashed 64 :: cNote('crashed',cC+1)
 expect ^VEINS crashed [1-9] :: cTake('crashed')
+js cShare('after')
 js cGround()
 js cWhere(cC)
 js cWhere(cC+1)
