@@ -51,9 +51,10 @@ public final class Shears1122 {
         return true;
     }
 
-    /** The block goes, the water it stood in stays (later plants and leaves can stand in water). */
+    /** Air where a mod's block stood, as in 1.12.2; the game's later plants and leaves can stand in water, which stays. */
     private static void takeAway(ServerLevel level, net.minecraft.core.BlockPos at) {
-        level.setBlock(at, level.getBlockState(at).getFluidState().createLegacyBlock(), 11);
+        var there = level.getBlockState(at);
+        level.setBlock(at, there.getBlock() instanceof Legacy1122Block ? net.minecraft.world.level.block.Blocks.AIR.defaultBlockState() : there.getFluidState().createLegacyBlock(), 11);
     }
 
     private static void drop(ServerLevel level, net.minecraft.core.BlockPos at, java.util.List<ItemStack> drops) {
@@ -89,7 +90,7 @@ public final class Shears1122 {
             drop(level, e.getPos(), shearable.onSheared(view, world, pos, fortune));
             held.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
             player.awardStat(net.minecraft.stats.Stats.BLOCK_MINED.get(e.getState().getBlock()));
-            takeAway(level, e.getPos());
+            level.setBlock(e.getPos(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 11);
             e.setCanceled(true);
         } catch (RuntimeException | LinkageError ex) {
             // the block breaks the ordinary way
