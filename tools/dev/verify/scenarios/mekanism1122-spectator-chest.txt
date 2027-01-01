@@ -18,8 +18,8 @@ slot 8
 wait 20
 useat 0 -60 2
 wait 30
-js lcIn=function(){var r='not run';mc.executeBlocking(function(){try{var m=mc.player.containerMenu,inv=mc.player.getInventory(),R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),n=0,a=[];for(var i=0;i<m.slots.size();i++){var s=m.slots.get(i);if(s.container==inv)continue;n++;var t=s.getItem();if(!t.isEmpty())a.push(R.ITEM.getKey(t.getItem()).getPath()+' x'+t.getCount()+(t.get(Java.type('net.minecraft.core.component.DataComponents').CUSTOM_NAME)?' '+t.getHoverName().getString():''));}r=m==mc.player.inventoryMenu?'NOWINDOW':'CHEST '+n+' '+a.join('; ');}catch(e){r='ERR '+e;}});return r;}; 'ready'
-js lcFill=function(){var r='not run';mc.executeBlocking(function(){var m=mc.player.containerMenu,inv=mc.player.getInventory(),Q=Java.type('net.minecraft.world.inventory.ClickType').QUICK_MOVE;for(var i=0;i<m.slots.size();i++){var s=m.slots.get(i);if(s.container==inv&&!s.getItem().isEmpty())mc.gameMode.handleInventoryMouseClick(m.containerId,i,0,Q,mc.player);}r='moved';});return r;}; 'ready'
+js lcIn=function(){var r='not run';mc.executeBlocking(function(){try{var m=mc.player.containerMenu,R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),n=0,a=[];for(var i=0;i<m.slots.size()-36;i++){var s=m.slots.get(i);n++;var t=s.getItem();if(!t.isEmpty())a.push(R.ITEM.getKey(t.getItem()).getPath()+' x'+t.getCount()+(t.get(Java.type('net.minecraft.core.component.DataComponents').CUSTOM_NAME)?' '+t.getHoverName().getString():''));}r=m==mc.player.inventoryMenu?'NOWINDOW':'CHEST '+n+' '+a.join('; ');}catch(e){r='ERR '+e;}});return r;}; 'ready'
+js lcFill=function(){var r='not run';mc.executeBlocking(function(){var m=mc.player.containerMenu,Q=Java.type('net.minecraft.world.inventory.ClickType').QUICK_MOVE;for(var i=m.slots.size()-36;i<m.slots.size();i++){var s=m.slots.get(i);if(!s.getItem().isEmpty())mc.gameMode.handleInventoryMouseClick(m.containerId,i,0,Q,mc.player);}r='moved';});return r;}; 'ready'
 js lcShut=function(){mc.executeBlocking(function(){mc.player.closeContainer();});return 'shut';}; 'ready'
 expect ^moved$ :: lcFill()
 wait 20
