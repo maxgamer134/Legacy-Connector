@@ -74,6 +74,10 @@ public final class LegacyDisplaySize {
 
     /** {@link SecondWorldView#renderWorld} into the lower left corner of {@code target}, as large as the written size, or into all of it without one. */
     public static boolean renderWorld(Entity camera, float partialTick, RenderTarget target, SecondWorldView.ModView modView) {
+        return org.kylebeep.legacyconnector.v1_7_10.client.TickDrawing.outside(() -> draw(camera, partialTick, target, modView));
+    }
+
+    private static boolean draw(Entity camera, float partialTick, RenderTarget target, SecondWorldView.ModView modView) {
         if (target == null || !written()) return SecondWorldView.renderWorld(camera, partialTick, target, modView);
         int w = width(), h = height();
         if (scratch == null) scratch = new TextureTarget(w, h, true, Minecraft.ON_OSX);
