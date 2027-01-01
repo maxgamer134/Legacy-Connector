@@ -1,0 +1,5 @@
+{"suite": "nocubes1122-looks",
+ "jars": [
+  {"line": ["1.12.2", "NoCubes-1.12.2-0.4.0-pre-2dca66a0"], "file": "NoCubes-1.12.2-0.4.0-pre-2dca66a0.jar", "project": "w3bbwFYU", "version": "g3blbTrm", "size": 588285, "sha1": "e7e6ab467ea69aad540458578fca4701229560c1", "sha512": "a76411e74623a81d3a728349f60e932203a7da92e9d12a9459bf4515b4691bf3dccfa193f304badf7f9ba96db3a819b2e88478cb014c239b5b6f65ef69da3965", "url": "https://cdn.modrinth.com/data/w3bbwFYU/versions/g3blbTrm/NoCubes-1.12.2-0.4.0-pre-2dca66a0.jar"}
+ ],
+ "missing": []}

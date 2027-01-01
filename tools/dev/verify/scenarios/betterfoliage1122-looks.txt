@@ -1,0 +1,35 @@
+# A coremod that hooks the block loop of RenderChunk.rebuildChunk (canRenderInLayer, renderBlock) draws a cactus with arms and a crown of its own. Read in bytecode:
+# canRenderBlockInLayer says yes to CUTOUT_MIPPED for every block, renderWorldBlock draws there or calls the dispatcher. Its leaves, round logs and short grass are
+# not judged: they also wait for a hook inside ModelLoader.setupModelRegistry, which has no place yet.
+# Without the repair (control): the cactus keeps the faces of its own model.
+# judge: -cactus: the cactus has arms or a crown beside its plain block, no hole in it; -all: leaves, log and grass look like vanilla.
+mods: 1.12.2 BetterFoliage-MC1.12-2.3.1
+mods: 1.12.2 Forgelin-1.8.2
+world: minecraft:flat
+failures: all
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/chunk-hooks.js").normalize().toAbsolutePath())); "loaded"
+expect ^betterfoliage true$ :: HOOKS.loaded(['betterfoliage'])
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /weather clear
+cmd /time set noon
+cmd /gamemode spectator @s
+cmd /fill -12 148 -4 12 148 16 minecraft:stone
+cmd /fill -12 149 16 12 158 16 minecraft:gold_block
+cmd /fill -8 149 6 -5 152 9 minecraft:oak_leaves[persistent=true]
+cmd /fill 0 149 7 0 152 7 minecraft:oak_log[axis=y]
+cmd /fill 4 148 4 9 148 10 minecraft:grass_block
+cmd /setblock 2 148 7 minecraft:sand
+cmd /setblock 2 149 7 minecraft:cactus
+cmd /tp @s 0.5 149 1 0 5
+wait 60
+expect ^more: :: HOOKS.more(2,149,7)
+# a block no hook draws is as it was
+expect ^drawn 6 own 6$ :: HOOKS.quads(-10,148,0)
+shot hooked-all
+cmd /tp @s 2.5 148.4 4.6 0 10
+wait 20
+shot hooked-cactus
+logabsent drawing a block with the renderer
+logabsent running the chunk compile hooks
