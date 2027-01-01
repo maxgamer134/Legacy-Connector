@@ -29,7 +29,7 @@ class ScoreBelowName1710Test {
         boolean sleeps;
 
         public Somebody() {
-            super(null, null); // never called: made by Allocated
+            super(null, (String) null); // never called: made by Allocated
         }
 
         @Override
