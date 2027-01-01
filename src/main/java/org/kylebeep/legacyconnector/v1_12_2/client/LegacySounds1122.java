@@ -107,7 +107,7 @@ public final class LegacySounds1122 {
     }
 
     /** A plain legacy sound: it picks its file itself, and answers its volume and pitch with that file's in them. */
-    private static final class Simple extends SimpleSoundInstance {
+    private static final class Simple extends SimpleSoundInstance implements org.kylebeep.legacyconnector.core.client.EarlyStops.OldSound {
         private final ISound legacy;
 
         Simple(ISound legacy, net.minecraft.resources.ResourceLocation id, SoundSource source, boolean looping, int delay, SoundInstance.Attenuation attenuation,
@@ -295,7 +295,7 @@ public final class LegacySounds1122 {
     }
 
     /** A tickable legacy sound: each tick runs its update and copies its position, volume and pitch. */
-    private static final class Tickable extends AbstractTickableSoundInstance {
+    private static final class Tickable extends AbstractTickableSoundInstance implements org.kylebeep.legacyconnector.core.client.EarlyStops.OldSound {
         private final ITickableSound legacy;
 
         Tickable(ITickableSound legacy, net.minecraft.resources.ResourceLocation id, SoundSource source) {

@@ -419,7 +419,7 @@ public class SoundHandler implements legacyconnector.v1_7_10.net.minecraft.clien
     }
 
     /** A legacy sound played once (or repeating); a sound file plays as the one-sound event built for it. */
-    private static final class Simple extends SimpleSoundInstance {
+    private static final class Simple extends SimpleSoundInstance implements org.kylebeep.legacyconnector.core.client.EarlyStops.OldSound {
         private final LegacySoundFiles.LegacyFile file;
 
         Simple(net.minecraft.resources.ResourceLocation location, SoundSource source, float volume, float pitch, boolean looping, int delay,
@@ -438,7 +438,7 @@ public class SoundHandler implements legacyconnector.v1_7_10.net.minecraft.clien
     }
 
     /** A legacy sound updated every tick: its position, volume and pitch are copied each time, and it ends when the legacy sound says so. */
-    private static final class Tickable extends net.minecraft.client.resources.sounds.AbstractTickableSoundInstance {
+    private static final class Tickable extends net.minecraft.client.resources.sounds.AbstractTickableSoundInstance implements org.kylebeep.legacyconnector.core.client.EarlyStops.OldSound {
         private final ITickableSound legacy;
         private final LegacySoundFiles.LegacyFile file;
         private final float loud, high;

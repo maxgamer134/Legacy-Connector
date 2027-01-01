@@ -81,7 +81,7 @@ public final class LegacySoundSystem1122 implements Library.Backend {
      * The gain is computed here the same way, and the engine's attenuation is off. Roll-off it left to OpenAL, so to mono files
      * ({@link org.kylebeep.legacyconnector.core.client.SourceFalloff}).</p>
      */
-    private static final class Instance extends AbstractTickableSoundInstance {
+    private static final class Instance extends AbstractTickableSoundInstance implements org.kylebeep.legacyconnector.core.client.EarlyStops.OldSound {
         private final Source src;
         private final URL url;
         private boolean askedChannel;

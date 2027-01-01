@@ -1,0 +1,5 @@
+{"suite": "furniture189-tv-channels",
+ "jars": [
+  {"line": ["1.8.9", "MrCrayfishFurntiureModv3.6.1"], "file": "MrCrayfishFurntiureModv3.6.1(1.8.9).jar", "project": "curseforge", "version": "2281940", "size": 8871331, "sha1": "3c09e8a8251089205dbb85f22ed6d45408276f12", "sha512": "100958c005bc3fe6e2202d40aae6b9a7bef8db3cc10373fe401c689e0995f9a8ff160e4f396a70d5f9acdb0ea1bed138f1ec712ce4e708fb240aa900dfe080b5", "url": "https://mediafilez.forgecdn.net/files/2281/940/MrCrayfishFurntiureModv3.6.1%281.8.9%29.jar"}
+ ],
+ "missing": []}

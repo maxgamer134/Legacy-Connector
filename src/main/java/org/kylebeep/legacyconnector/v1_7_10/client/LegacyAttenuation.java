@@ -32,7 +32,7 @@ import org.kylebeep.legacyconnector.core.LegacyMods;
  * <p>Applies to sounds a legacy mod plays through {@code SoundHandler} and to world sounds whose event belongs to a legacy
  * mod's namespace (played through the level, they reach the client as ordinary sound packets).</p>
  */
-public final class LegacyAttenuation implements TickableSoundInstance {
+public final class LegacyAttenuation implements TickableSoundInstance, org.kylebeep.legacyconnector.core.client.EarlyStops.OldSound {
     private final SoundInstance inner;
     private boolean stopped;
     /** A dimension's sound reduction (Galacticraft's vacuum, see DimensionSounds1710); 1 normally. */

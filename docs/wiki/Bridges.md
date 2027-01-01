@@ -1653,6 +1653,9 @@ layer serves each source:
   `PositionedSoundRecord`s or a mod's own `ISound`/`ITickableSound`) become sound instances that keep the legacy object's volume, pitch,
   position, repeat and attenuation, and stop when the mod stops them. Sounds naming a file instead of an event (DragonAPI's
   `custom_path:Reika/.../x.ogg`) are played from that file (`LegacySoundFiles`).
+- **Stopped before it is read:** up to 1.13.2 the sound library did play and stop in the order they were given. Today's engine reads a sound file on another
+  thread and forgets a stop that comes meanwhile, so the sound played to its end (a television's channels on top of each other, #705). A source an old
+  mod's sound was stopped on does not start any more (`EarlyStops`, `ChannelStoppedEarlyMixin`); the game's own and today's mods' sounds are not touched.
 - **Volume sliders:** 1.7.10 took a sound's category from its sounds.json event (`"category": "block"`); the loader keeps it as
   `legacy_category` (the modern format has none) and the sound plays under the matching `SoundSource` (block, hostile, neutral,
   player, ambient, weather, record, music, master). Events without one play under the entity's own slider (`Entity.playSound`,

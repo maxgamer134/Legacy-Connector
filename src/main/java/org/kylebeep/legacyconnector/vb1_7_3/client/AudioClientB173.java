@@ -72,7 +72,7 @@ public final class AudioClientB173 implements AudioB173.Client {
         musicDelay=6000+random.nextInt(6000);event.setMusic(null);
     }
     /** File chosen once, so event variants and WAV decoding use the same source. */
-    public static final class Instance extends SimpleSoundInstance {
+    public static final class Instance extends SimpleSoundInstance implements org.kylebeep.legacyconnector.core.client.EarlyStops.OldSound {
         private final Source file;
         private final boolean stream;
         public Instance(Request request,Source file,boolean stream){

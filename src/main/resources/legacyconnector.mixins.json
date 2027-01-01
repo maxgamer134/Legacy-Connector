@@ -1159,7 +1159,7 @@
     "SkullRenderLegacy1165Mixin",
     "BlockExpressionModelMixin",
     "LegacyGameTestGeneratorGuardMixin",
-    "SoundEngineWrappedSoundMixin", "SoundEngineWalksMixin",
+    "SoundEngineWrappedSoundMixin", "ChannelStoppedEarlyMixin", "SoundEngineWalksMixin",
     "SoundLibraryStartMixin",
     "RenderChunkRegionHeldFluidHook1122r9DMixin",
     "SectionCompilerHeldFluidHook1122r9DMixin",
