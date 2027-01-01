@@ -104,6 +104,12 @@ public final class RecipeBridge {
         return spec == null ? null : source(spec);
     }
 
+    /** Whether the furnace entry this recipe was made from takes the stack; null for a recipe of another origin or one a data pack changed. */
+    public static Boolean oldSmelts(ResourceLocation id, net.minecraft.world.item.ItemStack stack) {
+        if (!(specOf.get(id) instanceof Smelting s) || replacementOf(s.source) != null) return null;
+        return FurnaceRecipes.smelting().func_151397_a(ItemStack.mcc$wrap(stack), s.input);
+    }
+
     /** Whether the id is the copy of a smelting entry that is no longer in the legacy list. */
     public static boolean smeltingGone(ResourceLocation id, Map<?, ?> list) {
         return specOf.get(id) instanceof Smelting s && !list.containsKey(s.source) && !smeltingEntries(list).contains(entry(s.input, s.output));

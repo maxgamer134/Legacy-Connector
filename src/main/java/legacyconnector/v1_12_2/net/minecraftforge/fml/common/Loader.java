@@ -249,12 +249,16 @@ public class Loader {
     private static final Map<String, ModContainer> PSEUDO = new java.util.concurrent.ConcurrentHashMap<>();
 
     private static ModContainer pseudo(String id) {
+        return pseudo(id, org.kylebeep.legacyconnector.core.ForgeContainers.name(id));
+    }
+
+    private static ModContainer pseudo(String id, String name) {
         return PSEUDO.computeIfAbsent(id, k -> {
             // as in the game: id "minecraft" with a file (mods walk the list, pass "minecraft" over by its id and open every other entry's file)
             if (k.equals("Minecraft")) return MCC$MINECRAFT;
             ModMetadata md = new ModMetadata();
             md.modId = k;
-            md.name = org.kylebeep.legacyconnector.core.ForgeContainers.name(k);
+            md.name = name;
             md.version = switch (k) {
                 case "forge" -> "14.23.5.2860";
                 case "FML" -> "8.0.99.99";
@@ -357,7 +361,8 @@ public class Loader {
         }
         // the libraries bridged to modern mods are "mods" too (mods read their versions)
         for (String bridged : LegacyMods.bridgedIds("1.12.2")) {
-            if (!bridged.isEmpty()) out.computeIfAbsent(bridged, Loader::pseudo);
+            // under the id its 1.12.2 release had: Forge takes lower-case ids only since 1.11, and mods walk the list and compare the id as it is written
+            if (!bridged.isEmpty()) out.computeIfAbsent(bridged.toLowerCase(Locale.ROOT), id -> pseudo(id, bridged));
         }
         // mods the pack declares present (isModLoaded says yes, so the indexed list must hold them too)
         // Building the map is frequent during coremod transformation. Avoid a full

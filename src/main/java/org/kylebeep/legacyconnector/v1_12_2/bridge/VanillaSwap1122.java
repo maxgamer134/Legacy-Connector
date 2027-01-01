@@ -171,6 +171,7 @@ public final class VanillaSwap1122 {
         String why = misfit(replacement, modern, moderns);
         if (why != null && modern == net.minecraft.world.level.block.Blocks.FLOWER_POT && replacement instanceof legacyconnector.v1_12_2.net.minecraft.block.BlockFlowerPot) {
             org.kylebeep.legacyconnector.core.HandedPot.set(() -> StatesBridge1122.toModern(replacement.getDefaultState()));
+            if (ownSignal(replacement)) org.kylebeep.legacyconnector.core.SwappedSignals.setPots(new Signals(state -> replacement, true));
             LOG.info("Registry override of {} by {}: a plant the game's pot does not take goes into the mod's, a block of its own", replacement.getRegistryName(),
                     replacement.getClass().getName());
             return false;
@@ -181,7 +182,13 @@ public final class VanillaSwap1122 {
             return false;
         }
         var swap = new BlockSwap(original, replacement, ownTile(replacement), states(replacement, moderns));
-        for (var each : moderns) add(each, swap);
+        for (var each : moderns) {
+            add(each, swap);
+            if (!swap.tiles && ownSignal(replacement)) org.kylebeep.legacyconnector.core.SwappedSignals.set(each, new Signals(state -> {
+                BlockSwap runs = swapOf(each, state);
+                return runs == null ? null : runs.replacement;
+            }, false));
+        }
         if (swap.tiles) org.kylebeep.legacyconnector.core.SwappedTiles.set(modern, new Tiles(modern));
         replacement.mcc$modern = modern;
         String numbers = "";
@@ -193,6 +200,46 @@ public final class VanillaSwap1122 {
                 net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(modern), replacement.getClass().getName(), mod, statics);
         formerly(mod, replacement.getRegistryName().getPath(), modern);
         return true;
+    }
+
+    private static final Class<?>[] HAS_SIGNAL = {IBlockState.class},
+            SIGNAL = {IBlockState.class, World.class, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.class};
+
+    /** Whether the mod's own code says what a comparator reads from the block. */
+    private static boolean ownSignal(Block block) {
+        return declared(block.getClass(), "hasComparatorInputOverride", HAS_SIGNAL) || declared(block.getClass(), "getComparatorInputOverride", SIGNAL);
+    }
+
+    /**
+     * What a comparator reads from a vanilla block that runs a mod's without a tile entity of its own; what the mod's class does not say stays vanilla's.
+     * {@code pot}: the game's pots, which only answer like the mod's pot with the same plant (it reads the plant from the tile entity the world shows there).
+     */
+    private record Signals(java.util.function.Function<BlockState, Block> mods, boolean pot) implements org.kylebeep.legacyconnector.core.SwappedSignals.Signal {
+        private IBlockState state(Block block, BlockState state) {
+            return pot ? block.getDefaultState() : StatesBridge1122.toLegacy(state);
+        }
+
+        @Override
+        public boolean has(BlockState state, boolean game) {
+            Block block = mods.apply(state);
+            if (block == null || !declared(block.getClass(), "hasComparatorInputOverride", HAS_SIGNAL)) return game;
+            try {
+                return block.hasComparatorInputOverride(state(block, state));
+            } catch (RuntimeException | LinkageError e) {
+                return LegacyCall.failed("hasComparatorInputOverride", block, e, game);
+            }
+        }
+
+        @Override
+        public int value(BlockState state, Level level, BlockPos pos, int game) {
+            Block block = mods.apply(state);
+            if (block == null || !declared(block.getClass(), "getComparatorInputOverride", SIGNAL)) return game;
+            try {
+                return block.getComparatorInputOverride(state(block, state), world(level), pos(pos));
+            } catch (RuntimeException | LinkageError e) {
+                return LegacyCall.failed("getComparatorInputOverride", block, e, game);
+            }
+        }
     }
 
     private record Former(net.minecraft.resources.ResourceLocation name, net.minecraft.world.level.block.Block modern) {}
@@ -474,6 +521,7 @@ public final class VanillaSwap1122 {
         if (target instanceof net.minecraft.world.level.block.Block b) {
             TILE_BLOCKS.remove(b);
             org.kylebeep.legacyconnector.core.SwappedTiles.set(b, null);
+            org.kylebeep.legacyconnector.core.SwappedSignals.set(b, null);
         }
     }
 

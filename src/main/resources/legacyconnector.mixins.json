@@ -179,6 +179,8 @@
     "ExplosionHarvestMixin", "ItemStackStateSpeed1165Mixin", "LootModifierOldOreDropsMixin",
     "LootParamsLegacyCreateHooks1192Mixin",
     "LegacyRecipeIdBindMixin",
+    "UnlistedKindsCraftingMixin",
+    "UnlistedKindsSmeltingMixin",
     "ModLoadedConditionLegacyMixin",
     "MinecraftServerLevelAliasMixin",
     "MinecraftServerReopenLevelMixin",

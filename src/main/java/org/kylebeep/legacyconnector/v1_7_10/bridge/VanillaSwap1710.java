@@ -162,6 +162,9 @@ public final class VanillaSwap1710 {
             }
             all.add(swap);
             store(modern, all.toArray(new BlockSwap[0]));
+            if (!swap.tiles && (declared(replacement.getClass(), "hasComparatorInputOverride") || declared(replacement.getClass(), "getComparatorInputOverride", SIGNAL))) {
+                org.kylebeep.legacyconnector.core.SwappedSignals.set(modern, new Signals(modern));
+            }
         }
         var row = VanillaObjects1710.block(replacement.mcc$vanilla.legacyName());
         String numbers = "";
@@ -227,6 +230,33 @@ public final class VanillaSwap1710 {
             }
         }
         return out;
+    }
+
+    private static final Class<?>[] SIGNAL = {World.class, int.class, int.class, int.class, int.class};
+
+    /** What a comparator reads from a vanilla block that runs a mod's without a tile entity of its own; what the mod's class does not say stays vanilla's. */
+    private record Signals(net.minecraft.world.level.block.Block modern) implements org.kylebeep.legacyconnector.core.SwappedSignals.Signal {
+        @Override
+        public boolean has(BlockState state, boolean game) {
+            BlockSwap swap = swapOf(modern, state);
+            if (swap == null || !declared(swap.replacement.getClass(), "hasComparatorInputOverride")) return game;
+            try {
+                return swap.replacement.hasComparatorInputOverride();
+            } catch (RuntimeException | LinkageError e) {
+                return LegacyCall.failed("hasComparatorInputOverride", swap.replacement, e, game);
+            }
+        }
+
+        @Override
+        public int value(BlockState state, Level level, BlockPos pos, int game) {
+            BlockSwap swap = swapOf(modern, state);
+            if (swap == null || !declared(swap.replacement.getClass(), "getComparatorInputOverride", SIGNAL)) return game;
+            try {
+                return swap.replacement.getComparatorInputOverride(world(level), pos.getX(), pos.getY(), pos.getZ(), 0);
+            } catch (RuntimeException | LinkageError e) {
+                return LegacyCall.failed("getComparatorInputOverride", swap.replacement, e, game);
+            }
+        }
     }
 
     /** What a vanilla block holds for the replacements in it that have tile entities of their own. */
@@ -331,6 +361,7 @@ public final class VanillaSwap1710 {
     static void forget(net.minecraft.world.level.block.Block modern) {
         if (TILE_BLOCKS.remove(modern)) org.kylebeep.legacyconnector.core.SwappedTiles.set(modern, null);
         store(modern, null);
+        org.kylebeep.legacyconnector.core.SwappedSignals.set(modern, null);
     }
 
     /** The swap a state runs, or null (one field read for nearly every block). */

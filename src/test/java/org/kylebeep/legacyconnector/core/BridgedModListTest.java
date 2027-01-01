@@ -123,4 +123,23 @@ class BridgedModListTest {
         assertTrue(VersionBridges.active("1.7.10").isEmpty());
         assertTrue(Loader.instance().getModList().stream().noneMatch(c -> "1.7.10-2.3".equals(c.getVersion())));
     }
+
+    /** Mods walk the list and compare the id with equals: a library a modern mod stands for has the id of its release for that Minecraft. */
+    @Test
+    void aBridgedLibraryHasTheIdOfItsOwnRelease() {
+        String property = "legacyconnector.bridgedMods", before = System.getProperty(property);
+        System.setProperty(property, "Baubles");
+        try {
+            List<String> old = Loader.instance().getModList().stream().map(ModContainer::getModId).filter("baubles"::equalsIgnoreCase).toList();
+            assertEquals(List.of("Baubles"), old);
+            var list = legacyconnector.v1_12_2.net.minecraftforge.fml.common.Loader.instance().getModList().stream().filter(c -> "baubles".equalsIgnoreCase(c.getModId())).toList();
+            assertEquals(List.of("baubles"), list.stream().map(c -> c.getModId()).toList());
+            assertEquals("Baubles", list.getFirst().getName());
+            var index = legacyconnector.v1_12_2.net.minecraftforge.fml.common.Loader.instance().getIndexedModList();
+            assertTrue(index.containsKey("baubles") && index.containsKey("Baubles"), "any case, as isModLoaded");
+        } finally {
+            if (before == null) System.clearProperty(property);
+            else System.setProperty(property, before);
+        }
+    }
 }

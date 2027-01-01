@@ -103,6 +103,30 @@ public final class LegacyCraftingRecipe implements CraftingRecipe {
         return new InventoryCrafting(new TransientCraftingContainer(menu, GridPlace.width(input), GridPlace.height(input), items));
     }
 
+    /**
+     * Whether the recipe of the old list that the recipe {@code id} was made from takes the grid: with the input where it lies, or, when nobody knows where that
+     * is, at any place it can have had in a table. Null when there is none to ask: of another origin, or changed by a data pack.
+     */
+    public static Boolean oldTakes(net.minecraft.resources.ResourceLocation id, CraftingInput input, Level level) {
+        if (!(RecipeBridge.sourceOf(id) instanceof IRecipe r) || RecipeBridge.replacementOf(r) != null) return null;
+        try {
+            World world = World.mcc$wrap(level);
+            if (GridPlace.known(input)) return r.matches(view(input), world);
+            int width = GridPlace.width(input), height = GridPlace.height(input);
+            for (int top = 0; top <= height - input.height(); top++) {
+                for (int left = 0; left <= width - input.width(); left++) {
+                    NonNullList<ItemStack> items = NonNullList.withSize(width * height, ItemStack.EMPTY);
+                    for (int i = 0; i < input.size(); i++) items.set(left + i % input.width() + (top + i / input.width()) * width, input.getItem(i));
+                    if (r.matches(newView(input, items), world)) return true;
+                }
+            }
+            return false;
+        } catch (RuntimeException | LinkageError e) {
+            failed(e);
+            return null;
+        }
+    }
+
     static void failed(Throwable e) {
         if (FAILURES.incrementAndGet() <= 5) org.slf4j.LoggerFactory.getLogger("LegacyConnector/Recipes").warn("A custom legacy recipe failed: {}", e.toString());
     }

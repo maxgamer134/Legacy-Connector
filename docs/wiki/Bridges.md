@@ -553,6 +553,7 @@ parameter passes the list as it is).
 
 The bridged package roots are the same on every version (`mcp/mobius/waila/`, `codechicken/nei/`, `codechicken/lib/`, `baubles/`); a bridge
 is on for a pack when Jade/JEI/Curios is installed and `bridges.<waila|nei|baubles>.enabled` is not `false` in `config/legacyconnector.properties`.
+Such a library stands in the mod list as well; for 1.12.2's mods under the lower-case id of its release there (`baubles`), because mods walk the list and compare ids.
 
 | Legacy version | Waila -> Jade | NEI -> JEI | Baubles -> Curios |
 |---|---|---|---|
@@ -1437,7 +1438,7 @@ entity (open it, drop what is in it, name it) then run too, and a furnace of a w
 replacement that draws itself (render type -1 or a block handler: a door mod's doors) also has the outline, collision boxes and look of the mod's; doors saved
 without a tile entity get one when their chunk loads. Limits: such a block blocks light as the game's does, and when the mod or the layer is
 taken out of a pack, what its tile entities held is gone, as in the old game. In 1.12.2 a mod's flower pot keeps a block of its own, since a filled pot is a block for each plant today; a plant
-the game's empty pot does not take is offered to the mod's, which then stands there (`core/HandedPot`). The comparator value such a mod gives to the game's own plants is missing. A substituted item answers lookups; its code does not run in the vanilla
+the game's empty pot does not take is offered to the mod's, which then stands there (`core/HandedPot`). A comparator reads the mod's number for each plant from the game's pots as well (`core/SwappedSignals`), and the same way from a vanilla block that runs a mod's block without a tile entity of its own (1.7.10 and 1.12.2). A substituted item answers lookups; its code does not run in the vanilla
 item (`VanillaSwap1710Test`). When a second mod replaces the same block, its object takes the first one's place. Placed by a player, a replacement
 hears `onBlockAdded` before `onBlockPlacedBy` (and, without a tile entity, once more after it, as Forge replayed it; `core/PlacedAdds` holds the rule for all blocks of 1.7.10 to 1.12.2 mods: 1.8.9 to 1.12.2 add a block with a tile entity in the write and any other one after the use); in an explosion one that says its own drops is asked with the chance 1 / size, both as in 1.7.10. Two
 small differences stay: `setBlock` with the same block and another metadata does not call the breaking and adding hooks (it looks like
@@ -1911,11 +1912,15 @@ the Twitch screens are left out.
 - **Own content on a copy's switch:** with Biomes O' Plenty or Witchery the switches of stripped logs, fences, doors, signs, boats and so on also add the
   mod's forms of those woods, and the barrel's adds the cooper's mallet and, with Iron Chest, metal barrels. There the loader leaves the switch on
   (`backport-own.tsv`) and the mod's copies stand for the game's blocks. Mallet and barrel upgrade work on the game's barrel (`BackportBarrels`).
+- Forge Multipart's microblocks: a pack lists the materials by block name in `config/microblocks.cfg`, and a saved cover or slab holds that name (`etfuturum:concrete_5`). The
+  game's block takes the line of a copy that is not registered, under the copy's name (`BackportMicroblocks`); a name without a material became another block when the world loaded.
 - The thirteen blocks 1.12.2 made of its class `Block` itself (gold block, cobblestone, end stone...) have one state without a property (`Vanilla1122.PLAIN`), so a state's text is the
   bare name (`minecraft:gold_block`), as mods save it and packs write it. Forge Multipart's parts saved with an
   earlier text (`minecraft:glass[meta=0]`, up to 0.6.3 that of most vanilla blocks) are read on as the state of that metadata (`MultipartSaves1122`). The same holds for
   states mods keep through `NBTUtil` (painted blocks, facades), in structure templates, and for mods that ask the block's container for each saved property by its name (Chisels & Bits): `EarlierMeta1122`.
   A part whose material no mod knows looks like the first material, as in the old mod, but keeps its name through saves (1.7.10 and 1.12.2, `MultipartUnknownMaterials`).
+- A metadata value an old item does not list has no modern item: its stack is the first kind's with the number beside it. A translated recipe asks the old one about such stacks
+  (`UnlistedKinds`, 1.7.10 and 1.12.2, crafting and furnaces), so a wood without a recipe no longer makes the first wood's things.
 - **Server and client** compare the key while connecting; when it differs the player reads which key it is and the server's value.
 
 Limits:
