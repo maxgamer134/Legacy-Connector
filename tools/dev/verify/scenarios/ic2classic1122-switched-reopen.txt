@@ -1,0 +1,28 @@
+# IC2 Classic (1.12.2): its mowing tool is switched on by a right click, by setting the stack's metadata. The mod then reads the held stack again and finds it on,
+# as the real stack says, and both stay so when the world is left and opened again.
+mods: 1.12.2 IC2Classic-1.12.2
+world: minecraft:flat
+failures: all
+expect ^ic2 true$ :: 'ic2 '+Java.type('legacyconnector.v1_12_2.net.minecraftforge.fml.common.Loader').isModLoaded('ic2')
+expect ^frozen false$ :: 'frozen '+server.tickRateManager().isFrozen()
+cmd /gamemode survival @s
+cmd /difficulty peaceful
+cmd /gamerule doMobSpawning false
+cmd /clear @s
+slot 0
+cmd /tp @s 0.5 -60 0.5 0 45
+wait 20
+expect ^TOOL charged true off true$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var K=Java.type('net.minecraft.core.registries.BuiltInRegistries'),BP=Java.type('net.minecraft.core.BlockPos'),H=Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,S=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122'),sp=server.getPlayerList().getPlayers().get(0),l=sp.serverLevel(),N=['poppy','short_grass','cornflower','crimson_roots','pink_petals','torchflower'],P=[[-1,2],[1,3],[-1,3],[0,2],[1,2],[0,3]];function left(){var r=[];for(var i=0;i<6;i++){if(K.BLOCK.getKey(l.getBlockState(new BP(P[i][0],-60,P[i][1])).getBlock()).getPath()==N[i])r.push(N[i])}return r.length?r.join(','):'none'};function got(){var r=[],v=sp.getInventory();for(var i=0;i<6;i++){var n=0;for(var j=0;j<v.getContainerSize();j++){var s=v.getItem(j);if(!s.isEmpty()&&K.ITEM.getKey(s.getItem()).getPath()==N[i])n+=s.getCount()}if(n)r.push(N[i]+'='+n)}return r.join(',')};var t=Java.type('ic2.core.platform.registry.Ic2Items').mowingTool.copy(),M=Java.type('ic2.api.item.ElectricItem').manager;M.charge(t,1.0E9,2147483647,true,false);sp.setItemInHand(H,S.toModern(t));return 'TOOL charged '+(M.getCharge(S.view(sp.getMainHandItem()))>100)+' off '+(S.view(sp.getMainHandItem()).getMetadata()==0)}catch(e){return 'ERR '+e}}})).get()
+wait 10
+js lcHeld=function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var h=server.getPlayerList().getPlayers().get(0).getMainHandItem(),v=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122').view(h);return 'HELD '+h.getCount()+' '+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(h.getItem())+' damage '+h.getDamageValue()+' meta '+v.getMetadata()+' data '+h.getComponentsPatch();}catch(e){return 'ERR '+e;}}})).get();}; 'ready'
+useitem
+wait 30
+expect ^ON true$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var K=Java.type('net.minecraft.core.registries.BuiltInRegistries'),BP=Java.type('net.minecraft.core.BlockPos'),H=Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,S=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122'),sp=server.getPlayerList().getPlayers().get(0),l=sp.serverLevel(),N=['poppy','short_grass','cornflower','crimson_roots','pink_petals','torchflower'],P=[[-1,2],[1,3],[-1,3],[0,2],[1,2],[0,3]];function left(){var r=[];for(var i=0;i<6;i++){if(K.BLOCK.getKey(l.getBlockState(new BP(P[i][0],-60,P[i][1])).getBlock()).getPath()==N[i])r.push(N[i])}return r.length?r.join(','):'none'};function got(){var r=[],v=sp.getInventory();for(var i=0;i<6;i++){var n=0;for(var j=0;j<v.getContainerSize();j++){var s=v.getItem(j);if(!s.isEmpty()&&K.ITEM.getKey(s.getItem()).getPath()==N[i])n+=s.getCount()}if(n)r.push(N[i]+'='+n)}return r.join(',')};return 'ON '+(S.view(sp.getMainHandItem()).getMetadata()==1)}catch(e){return 'ERR '+e}}})).get()
+shot ic2classic1122-switched
+js KEPT=lcHeld()
+reload
+wait 60
+expect ^ON true$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var K=Java.type('net.minecraft.core.registries.BuiltInRegistries'),BP=Java.type('net.minecraft.core.BlockPos'),H=Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,S=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122'),sp=server.getPlayerList().getPlayers().get(0),l=sp.serverLevel(),N=['poppy','short_grass','cornflower','crimson_roots','pink_petals','torchflower'],P=[[-1,2],[1,3],[-1,3],[0,2],[1,2],[0,3]];function left(){var r=[];for(var i=0;i<6;i++){if(K.BLOCK.getKey(l.getBlockState(new BP(P[i][0],-60,P[i][1])).getBlock()).getPath()==N[i])r.push(N[i])}return r.length?r.join(','):'none'};function got(){var r=[],v=sp.getInventory();for(var i=0;i<6;i++){var n=0;for(var j=0;j<v.getContainerSize();j++){var s=v.getItem(j);if(!s.isEmpty()&&K.ITEM.getKey(s.getItem()).getPath()==N[i])n+=s.getCount()}if(n)r.push(N[i]+'='+n)}return r.join(',')};return 'ON '+(S.view(sp.getMainHandItem()).getMetadata()==1)}catch(e){return 'ERR '+e}}})).get()
+expect ^same true HELD 1 .* meta 1 data .*$ :: (function(){var n=lcHeld();return 'same '+(n==KEPT)+' '+n;})()
+shot ic2classic1122-switched-again
+logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|ClassCastException|Reported exception thrown)
