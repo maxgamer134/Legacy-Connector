@@ -29,6 +29,27 @@ public final class CoremodClientTicks1122 {
     public static final Site WORLD_SET = CoremodSites.site("client world set", new Class<?>[] {legacyconnector.v1_7_10.net.minecraft.client.multiplayer.WorldClient.class,
             legacyconnector.v1_12_2.net.minecraft.client.multiplayer.WorldClient.class, String.class}, LOAD, LOAD_SAYING).returns(void.class);
 
+    private static final String LEAVING = "net/minecraft/client/Minecraft.func_71353_a(Lnet/minecraft/client/multiplayer/WorldClient;Ljava/lang/String;)V#after:";
+    /**
+     * Minecraft.loadWorld without a world, while the game still has its own server. Values: that server as 1.7.10 and as 1.12.2, none after a game on
+     * another's server.
+     */
+    public static final Site LEAVES_SERVER = CoremodSites.site("client leaves (server)", new Class<?>[] {legacyconnector.v1_7_10.net.minecraft.server.integrated.IntegratedServer.class,
+            legacyconnector.v1_12_2.net.minecraft.server.integrated.IntegratedServer.class},
+            LEAVING + "getfield net/minecraft/client/Minecraft.field_71437_Z Lnet/minecraft/server/integrated/IntegratedServer;").returns(void.class);
+    /** 1.12.2's loadWorld without a world, after the renderer's data were reset. */
+    public static final Site LEFT = CoremodSites.site("client left", new Class<?>[0],
+            LEAVING + "invokevirtual net/minecraft/client/renderer/EntityRenderer.func_190564_k()V").returns(void.class);
+
+    public static void leavesServer(boolean own) {
+        if (LEAVES_SERVER.active()) LEAVES_SERVER.fire(own ? legacyconnector.v1_7_10.net.minecraft.client.Minecraft.getMinecraft().getIntegratedServer() : null,
+                own ? legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft().getIntegratedServer() : null);
+    }
+
+    public static void left() {
+        if (LEFT.active()) LEFT.fire();
+    }
+
     public static void worldSet(net.minecraft.world.level.Level level) {
         if (!WORLD_SET.active()) return;
         Object old = level == null ? null : legacyconnector.v1_7_10.net.minecraft.world.World.mcc$wrap(level);

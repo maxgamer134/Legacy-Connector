@@ -762,6 +762,7 @@ public final class CoremodSitesMore1122 {
             CoremodSitesWhole1122.Client.touch();
             CoremodAsked1122.Client.touch();
             CoremodEnds1122.Client.touch();
+            CoremodPackets1122.Client.touch();
             // the other client site classes of 1.12.2 (initialised here so the start report sees their keys)
             org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122.touch();
             org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesBodies1122.touch();
@@ -782,6 +783,7 @@ public final class CoremodSitesMore1122 {
         CoremodAsked1122.touch();
         CoremodSitesClicks.touch();
         CoremodEnds1122.touch();
+        CoremodPackets1122.touch();
         CoremodSitesLimits1122.touch();
         CoremodSitesWhole1122.touch();
         CoremodSitesWhole1122.Saved.touch();

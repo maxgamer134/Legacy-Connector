@@ -209,6 +209,7 @@ public final class FmlChannelBridge1122 {
         }
         EnumMap<Side, FMLEmbeddedChannel> channels = CHANNELS.get(channelName);
         FMLEmbeddedChannel channel = channels == null ? null : channels.get(side);
+        if (channels == null && CoremodPackets1122.takes(channelName, data, side, netHandler)) return;
         if (channel == null && channels == null && VanillaPayloads1122.handle(channelName, data, side, netHandler)) return;
         if (channel == null) {
             LOG.debug("Message for unknown legacy channel {}", org.kylebeep.legacyconnector.core.network.PeerNames.shown(channelName));

@@ -154,6 +154,26 @@ class CoremodTickAndNamePlacesTest {
             TOLD.add("saved " + tag);
         }
 
+        public static boolean takesAtServer(legacyconnector.v1_12_2.net.minecraft.network.play.client.CPacketCustomPayload packet,
+                legacyconnector.v1_12_2.net.minecraft.network.NetHandlerPlayServer handler) {
+            TOLD.add("server " + packet.getChannelName() + " " + packet.getBufferData().readableBytes());
+            return packet.getChannelName().startsWith("test:");
+        }
+
+        public static boolean takesAtClient(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketCustomPayload packet,
+                legacyconnector.v1_12_2.net.minecraft.client.network.NetHandlerPlayClient handler) {
+            TOLD.add("client " + packet.getChannelName() + " " + packet.getBufferData().readableBytes());
+            return packet.getChannelName().startsWith("test:");
+        }
+
+        public static void leaves(legacyconnector.v1_12_2.net.minecraft.server.integrated.IntegratedServer server) {
+            TOLD.add("leaves " + server);
+        }
+
+        public static void hasLeft() {
+            TOLD.add("left");
+        }
+
         public static void posted(java.util.function.Predicate<legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation> filter) {
             TOLD.add("recipes " + filter.test(legacyconnector.v1_12_2.net.minecraftforge.registries.GameData.RECIPES)
                     + " blocks " + filter.test(legacyconnector.v1_12_2.net.minecraftforge.registries.GameData.BLOCKS));
@@ -320,6 +340,38 @@ class CoremodTickAndNamePlacesTest {
             org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesLimits1122.registriesPosted(true);
         });
         assertEquals(List.of("recipes false blocks true", "recipes true blocks false"), TOLD);
+    }
+
+    @Test
+    void aPacketOfNoChannelIsOfferedToTheHooks() throws Exception {
+        TOLD.clear();
+        var unsafe = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
+        unsafe.setAccessible(true);
+        var made = (sun.misc.Unsafe) unsafe.get(null);
+        Object server = made.allocateInstance(legacyconnector.v1_12_2.net.minecraft.network.NetHandlerPlayServer.class);
+        Object client = made.allocateInstance(legacyconnector.v1_12_2.net.minecraft.client.network.NetHandlerPlayClient.class);
+        var atServer = legacyconnector.v1_12_2.net.minecraftforge.fml.relauncher.Side.SERVER;
+        var atClient = legacyconnector.v1_12_2.net.minecraftforge.fml.relauncher.Side.CLIENT;
+        with(org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodPackets1122.SERVER, "1.12.2", "takesAtServer", () -> {
+            assertTrue(org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodPackets1122.takes("test:hello", new byte[3], atServer, server));
+            assertFalse(org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodPackets1122.takes("MC|Brand", new byte[1], atServer, server));
+            org.kylebeep.legacyconnector.v1_12_2.bridge.FmlChannelBridge1122.deliver("test:delivered", new byte[2], atServer, server);
+        });
+        with(org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodPackets1122.Client.CLIENT, "1.12.2", "takesAtClient", () -> {
+            assertTrue(org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodPackets1122.takes("test:hello", new byte[4], atClient, client));
+            assertFalse(org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodPackets1122.takes("test:hello", new byte[4], atClient, null));
+        });
+        assertEquals(List.of("server test:hello 3", "server MC|Brand 1", "server test:delivered 2", "client test:hello 4"), TOLD);
+    }
+
+    @Test
+    void leavingIsToldWithAndWithoutTheServer() throws Exception {
+        TOLD.clear();
+        with(org.kylebeep.legacyconnector.v1_12_2.client.CoremodClientTicks1122.LEAVES_SERVER, "1.12.2", "leaves",
+                () -> org.kylebeep.legacyconnector.v1_12_2.client.CoremodClientTicks1122.leavesServer(false));
+        with(org.kylebeep.legacyconnector.v1_12_2.client.CoremodClientTicks1122.LEFT, "1.12.2", "hasLeft",
+                org.kylebeep.legacyconnector.v1_12_2.client.CoremodClientTicks1122::left);
+        assertEquals(List.of("leaves null", "left"), TOLD);
     }
 
     @Test
