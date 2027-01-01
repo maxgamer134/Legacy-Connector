@@ -29,6 +29,8 @@ class OwnSpriteTicks1122Test {
 
     @AfterEach
     void forget() {
+        TextureMap.mcc$blocks().mcc$stitchPre(() -> { }); // the sprites of a test are not the next one's
+        TextureMap.mcc$blocks().mcc$listOwnAnimations();
         OwnSpriteTicks1122.clear();
     }
 
@@ -90,7 +92,8 @@ class OwnSpriteTicks1122Test {
                 RenderContext.mcc$boundById(5); // it binds something else
             }
         }
-        TextureMap map = new TextureMap("textures");
+        TextureMap map = TextureMap.mcc$blocks();
+        map.mcc$stitchPre(() -> { });
         map.setTextureEntry(new Own("lctest:first"));
         map.setTextureEntry(new Own("lctest:second"));
         map.mcc$listOwnAnimations();
@@ -119,7 +122,8 @@ class OwnSpriteTicks1122Test {
 
     @Test
     void onlyASpriteWhoseClassRedrawsItIsTakenFromTheGame() {
-        TextureMap map = new TextureMap("textures");
+        TextureMap map = TextureMap.mcc$blocks();
+        map.mcc$stitchPre(() -> { });
         TurningSprite1122 own = new TurningSprite1122("lctest:own", false, 1, 1, 2);
         map.setTextureEntry(own);
         map.setTextureEntry(new Plain("lctest:plain"));

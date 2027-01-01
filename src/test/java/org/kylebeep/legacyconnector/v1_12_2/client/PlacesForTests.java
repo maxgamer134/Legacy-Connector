@@ -52,7 +52,7 @@ final class PlacesForTests implements AutoCloseable {
         Object listed = made.newInstance("test#head", hooks.getName().replace('.', '/'), name, org.objectweb.asm.Type.getMethodDescriptor(hook), "", "");
         Method bind = CoremodSites.class.getDeclaredMethod("bind", listedType, Class[].class, boolean.class, Class.class, String.class);
         bind.setAccessible(true);
-        Object bound = bind.invoke(null, listed, field("offered").get(site), field("plain").getBoolean(site), field("result").get(site), null);
+        Object bound = bind.invoke(null, listed, field("offered").get(site), false, field("result").get(site), null);
         assertNotNull(bound, "the place offers what the hook takes and keeps its answer: " + name);
         before.put(site, new Object[] {field("hooks").get(site), field("any").get(site)});
         ((List<Object>) field("listed").get(site)).add(listed);
