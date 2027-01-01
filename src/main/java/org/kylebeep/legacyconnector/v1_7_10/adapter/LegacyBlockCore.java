@@ -2769,6 +2769,19 @@ public final class LegacyBlockCore {
         player.causeFoodExhaustion(HARVEST_EXHAUSTION - 0.005F); // the game's own playerDestroy took 0.005
     }
 
+    /** See {@link org.kylebeep.legacyconnector.core.SilkExperience}. */
+    Integer refusedSilkExperience(ServerLevel level, Player player, BlockPos pos, BlockState state, net.minecraft.world.level.block.entity.BlockEntity be,
+            net.minecraft.world.item.ItemStack tool) {
+        if (!bound.expDrop) return null;
+        try {
+            if (legacy.canSilkHarvest(World.mcc$wrap(level), player(player), pos.getX(), pos.getY(), pos.getZ(), meta(state))) return null;
+            return getExpDrop(state, level, pos, be, player, tool);
+        } catch (RuntimeException | LinkageError e) {
+            LegacyCall.failed("canSilkHarvest", legacy, e, null);
+            return null;
+        }
+    }
+
     /** 1.7.10 dropped the experience after harvestBlock, whoever dropped the items: what the break event answered, by default the block's getExpDrop without silk touch. */
     private void ownExperience(ServerLevel level, Player player, BlockPos pos, BlockState state, net.minecraft.world.level.block.entity.BlockEntity be,
             net.minecraft.world.item.ItemStack tool) {

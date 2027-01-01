@@ -2546,6 +2546,18 @@ public final class Legacy1122BlockCore {
         }
     }
 
+    /** See {@link org.kylebeep.legacyconnector.core.SilkExperience}. */
+    Integer refusedSilkExperience(ServerLevel level, Player player, BlockPos pos, BlockState state, BlockEntity blockEntity, net.minecraft.world.item.ItemStack tool) {
+        if (!expDrop) return null;
+        try {
+            if (legacy.canSilkHarvest(world(level), pos(pos), state(state), player(player))) return null;
+            return getExpDrop(state, level, pos, blockEntity, player, tool);
+        } catch (RuntimeException | LinkageError e) {
+            LegacyCall.failed("canSilkHarvest", legacy, e, null);
+            return null;
+        }
+    }
+
     /** 1.12.2 dropped the experience after harvestBlock, whoever dropped the items: what the break event answered, by default the block's getExpDrop without silk touch. */
     private void ownExperience(ServerLevel level, Player player, BlockPos pos, BlockState state, BlockEntity blockEntity, net.minecraft.world.item.ItemStack tool) {
         World world = world(level);
