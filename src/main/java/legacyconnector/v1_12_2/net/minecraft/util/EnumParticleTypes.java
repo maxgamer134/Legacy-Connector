@@ -122,9 +122,11 @@ public enum EnumParticleTypes {
     /**
      * The modern particle for this kind. {@code speedX..Z} are the legacy spawn's speeds, which coloured kinds (reddust, mob
      * spells) read as red, green and blue; {@code args} are the legacy arguments (item id and damage for iconcrack, a block
-     * state id for blockcrack/blockdust/fallingdust). Null when the modern game has no such particle (footstep, take).
+     * state id for blockcrack/blockdust/fallingdust). Null when the modern game has no such particle (footstep, take). A kind a mod added is
+     * the layer's own particle type, which the client makes with the factory the mod registered for its number.
      */
     public ParticleOptions mcc$modern(double speedX, double speedY, double speedZ, int... args) {
+        if (mcc$added()) return org.kylebeep.legacyconnector.v1_12_2.bridge.AddedParticle1122.of(particleID, args); // no switch over this enum knows it
         return switch (this) {
             case EXPLOSION_NORMAL -> ParticleTypes.POOF;
             case EXPLOSION_LARGE -> ParticleTypes.EXPLOSION;
@@ -194,6 +196,11 @@ public enum EnumParticleTypes {
             case SPIT -> ParticleTypes.SPIT;
             case FOOTSTEP, ITEM_TAKE -> null;
         };
+    }
+
+    /** Whether a mod added this kind (EnumHelper): the game's own end with the llama's spit. */
+    public boolean mcc$added() {
+        return ordinal() > SPIT.ordinal();
     }
 
     /** Whether the legacy speeds of this kind are a colour, not a motion (the modern particle then gets no speed). */

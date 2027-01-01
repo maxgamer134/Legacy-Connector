@@ -63,6 +63,33 @@ public final class OwnRandoms {
         }
     }
 
+    /** Whether the object has a plain random in one of its fields. */
+    static boolean hasPlain(Object owner) {
+        for (Field f : FIELDS.get(owner.getClass())) {
+            Object random = get(f, owner);
+            if (random != null && random.getClass() == Random.class) return true;
+        }
+        return false;
+    }
+
+    /** Runs {@code map} with other randoms, each with a seed of its own drawn from {@code seed}, in the place of all plain ones of the owners. The caller holds their lock. */
+    static <T> T runPlain(List<Object> owners, long seed, Supplier<T> map) {
+        List<Runnable> back = new ArrayList<>();
+        try {
+            for (Object owner : owners) {
+                for (Field f : FIELDS.get(owner.getClass())) {
+                    Object random = get(f, owner);
+                    if (random == null || random.getClass() != Random.class) continue;
+                    seed = LayerRandoms.mix(seed);
+                    if (set(f, owner, new Random(seed))) back.add(() -> set(f, owner, random));
+                }
+            }
+            return map.get();
+        } finally {
+            back.forEach(Runnable::run);
+        }
+    }
+
     /** Whether the generator has randoms in its fields and all of them are plain ones (a subclass may give other numbers for a seed). */
     static boolean plain(Object generator) {
         boolean any = false;
@@ -82,7 +109,7 @@ public final class OwnRandoms {
         }
     }
 
-    private static Object get(Field field, Object target) {
+    static Object get(Field field, Object target) {
         try {
             return field.get(target);
         } catch (IllegalAccessException e) {

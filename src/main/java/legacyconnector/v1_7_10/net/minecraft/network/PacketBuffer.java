@@ -61,17 +61,21 @@ public class PacketBuffer extends FriendlyByteBuf {
         if (length < 0) return null;
         byte[] data = new byte[length];
         readBytes(data);
-        return CompressedStreamTools.decompress(data, new legacyconnector.v1_7_10.net.minecraft.nbt.NBTSizeTracker(2097152L));
+        var limit = new legacyconnector.v1_7_10.net.minecraft.nbt.NBTSizeTracker(2097152L);
+        // our own ByteBufUtils used to send it unpacked: a gzip stream begins with 1f 8b, an unpacked compound with 0a
+        if (length > 0 && data[0] == 10) return CompressedStreamTools.func_152456_a(new java.io.DataInputStream(new java.io.ByteArrayInputStream(data)), limit);
+        return CompressedStreamTools.decompress(data, limit);
     }
 
     public void writeItemStackToBuffer(ItemStack stack) throws IOException {
-        if (stack == null) {
+        int id = stack == null ? -1 : Item.getIdFromItem(stack.getItem());
+        if (id < 0) { // also an item never registered: the reader takes nothing after a number below 0
             writeShort(-1);
         } else {
-            writeShort(Item.getIdFromItem(stack.getItem()));
+            writeShort(org.kylebeep.legacyconnector.v1_7_10.bridge.SentStacks1710.number(stack));
             writeByte(stack.mcc$count());
             writeShort(stack.getItemDamage());
-            writeNBTTagCompoundToBuffer(org.kylebeep.legacyconnector.v1_7_10.bridge.ShareTags1710.sentTag(stack));
+            writeNBTTagCompoundToBuffer(org.kylebeep.legacyconnector.v1_7_10.bridge.SentStacks1710.tag(stack));
         }
     }
 
@@ -80,8 +84,6 @@ public class PacketBuffer extends FriendlyByteBuf {
         if (id < 0) return null;
         int count = readByte();
         int damage = readShort();
-        ItemStack stack = new ItemStack(Item.getItemById(id), count, damage);
-        stack.setTagCompound(readNBTTagCompoundFromBuffer());
-        return stack;
+        return org.kylebeep.legacyconnector.v1_7_10.bridge.SentStacks1710.read(id, count, damage, readNBTTagCompoundFromBuffer());
     }
 }

@@ -58,6 +58,7 @@ public final class LegacyBlockGetter1122 implements net.minecraft.world.level.Bl
 
     @Override
     public float getShade(net.minecraft.core.Direction direction, boolean shade) {
+        if (!shade) return 1.0F; // in every dimension: 1.12.2 had no darker light of the Nether's own here
         var level = level();
         if (level != null) return level.getShade(direction, shade);
         if (!shade) return 1.0F;

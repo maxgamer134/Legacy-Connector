@@ -15,7 +15,7 @@ import legacyconnector.v1_7_10.net.minecraft.world.World;
  * clicked); both side metadata drop the pillar (2).
  */
 public class BlockQuartz extends Block {
-    public static final String[] field_150191_a = {"default", "chiseled", "lines", null, null};
+    public static final String[] field_150191_a = {"default", "chiseled", "lines"};
     public static final String[] field_150189_b = {"side", "chiseled", "lines", null, null};
 
     private IIcon[] field_150192_M;

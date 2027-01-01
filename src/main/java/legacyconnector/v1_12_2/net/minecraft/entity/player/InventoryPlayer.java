@@ -59,6 +59,16 @@ public class InventoryPlayer implements IInventory {
 
     private boolean mcc$ownOfPlayer;
 
+    /** The player's world was left: the slots stay as they are, without the game's player. */
+    void mcc$left() {
+        if (own() != null) return;
+        ItemStack[] own = new ItemStack[41];
+        for (int i = 0; i < own.length; i++) own[i] = view(i);
+        mcc$ownSelected = inv().selected;
+        mcc$slots = null;
+        mcc$own = own;
+    }
+
     private Inventory inv() {
         if (own() != null) throw new IllegalStateException("A detached InventoryPlayer (created without a player) has no player inventory behind it");
         return player.mcc$player().getInventory();

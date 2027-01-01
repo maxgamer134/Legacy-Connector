@@ -2,6 +2,8 @@ package org.kylebeep.legacyconnector.v1_19_2.migrate;
 
 import java.lang.invoke.MethodHandle;
 import java.util.Optional;
+import net.minecraft.world.level.LevelReader;
+import org.kylebeep.legacyconnector.util.LegacyCallers;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.OwnMethods1201;
 
 /**
@@ -20,10 +22,19 @@ public final class ButtonPress1192 {
         }
     };
 
-    /** The ticks a button stays pressed: its own {@code getPressDuration()}, else {@code ticks}. */
-    public static int ticks(Object button, int ticks) {
+    /** The ticks a button stays pressed: its own {@code getPressDuration()} or, until 1.15.2, {@code getTickDelay(level)}, else {@code ticks}. */
+    public static int ticks(Object button, LevelReader level, int ticks) {
+        return ticks(button, level, ticks, LegacyCallers.sourceVersion(button.getClass()));
+    }
+
+    /** @param source the Minecraft version the button's mod was written for */
+    static int ticks(Object button, LevelReader level, int ticks, String source) {
         MethodHandle own = OWN.get(button.getClass()).orElse(null);
-        if (own == null) return ticks;
+        if (own == null) {
+            // until 1.15.2 the button's tick delay was that time; 1.16 no longer asked it
+            boolean asked = source.startsWith("1.13") || source.startsWith("1.14") || source.startsWith("1.15");
+            return asked ? org.kylebeep.legacyconnector.v1_15_2.migrate.Misc1152.ownTickDelay(button, level, () -> ticks) : ticks;
+        }
         try {
             return (int) own.invoke(button);
         } catch (RuntimeException | Error e) {

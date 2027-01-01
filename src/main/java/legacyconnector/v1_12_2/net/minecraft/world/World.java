@@ -193,6 +193,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     public void mcc$letGo() {
         if (mcc$accessRef != null) mcc$accessRef.letGo();
         level = null;
+        if (mcc$border != null) mcc$border.mcc$left();
         mcc$chunkProvider = null;
         mcc$villages = null;
         mcc$removals = null;
@@ -1348,7 +1349,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         modernState = joinChest(p, modernState, flags);
         modernState = joinDoor(p, modernState, flags);
         modernState = joinPlant(p, modernState);
-        if (modernState.hasBlockEntity() || org.kylebeep.legacyconnector.core.flatten.ToldByTile.alone(modernState)) {
+        if (org.kylebeep.legacyconnector.core.flatten.ToldByTile.several(modernState)) {
             modernState = org.kylebeep.legacyconnector.core.flatten.ToldByTile.stays(acc().getBlockState(p), modernState);
         }
         if (!org.kylebeep.legacyconnector.core.worldgen.InPlaceStructureGuard.allowWrite(acc(), p, modernState)) {
@@ -2815,7 +2816,8 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
             if (chunk == null) return null;
             var be = chunk.getBlockEntities().get(p); // what is there: getBlockEntity also finishes waiting ones
             if (be == null) return org.kylebeep.legacyconnector.v1_12_2.bridge.TileViews1122.blockView(this, sl, p);
-            return be instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockEntity l ? l.legacy() : org.kylebeep.legacyconnector.v1_12_2.bridge.TileViews1122.view(this, be);
+            return be instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockEntity
+                    ? org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockEntity.mcc$seenFromElsewhere(chunk, p) : org.kylebeep.legacyconnector.v1_12_2.bridge.TileViews1122.view(this, be);
         }
         var be = acc().getBlockEntity(p);
         if (be instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockEntity l) {
@@ -2990,8 +2992,10 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
             tileEntity.setPos(pos);
             mcc$listed(tileEntity); // also the one that stands there already
             host.mcc$setLegacy(tileEntity);
+            if (org.kylebeep.legacyconnector.core.UnloadingChunk.writing()) org.kylebeep.legacyconnector.core.UnloadingChunk.tileSet(acc(), p);
             org.kylebeep.legacyconnector.core.worldgen.GenAudit.write(org.kylebeep.legacyconnector.core.worldgen.GenAudit.Outcome.TILE_ATTACHED);
         } else if (be != null && org.kylebeep.legacyconnector.v1_12_2.bridge.TileViews1122.fill(this, be, tileEntity, acc().registryAccess())) {
+            if (org.kylebeep.legacyconnector.core.UnloadingChunk.writing()) org.kylebeep.legacyconnector.core.UnloadingChunk.tileSet(acc(), p);
             org.kylebeep.legacyconnector.core.worldgen.GenAudit.write(org.kylebeep.legacyconnector.core.worldgen.GenAudit.Outcome.TILE_ATTACHED);
         } else {
             org.kylebeep.legacyconnector.core.worldgen.GenAudit.write(org.kylebeep.legacyconnector.core.worldgen.GenAudit.Outcome.TILE_LOST);
@@ -3917,7 +3921,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     public legacyconnector.v1_12_2.net.minecraft.world.border.WorldBorder getWorldBorder() {
         var modern = mcc$full() == null ? null : mcc$full().getWorldBorder();
         var known = mcc$border;
-        if (modern != null && known != null && known.mcc$modern() == modern) return known;
+        if (known != null && (modern == null || known.mcc$modern() == modern)) return known;
         return mcc$border = legacyconnector.v1_12_2.net.minecraft.world.border.WorldBorder.mcc$of(modern);
     }
 

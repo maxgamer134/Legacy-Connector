@@ -59,7 +59,8 @@ public final class WorldEntitySpawner {
         try {
             var pos = new net.minecraft.core.BlockPos(centerX + 8, worldIn.getSeaLevel(), centerZ + 8);
             var chunk = new net.minecraft.world.level.ChunkPos(pos);
-            net.minecraft.world.level.NaturalSpawner.spawnMobsForChunkGeneration(server, mcc$biome(worldIn, server, biomeIn, pos), chunk,
+            net.minecraft.world.level.NaturalSpawner.spawnMobsForChunkGeneration(server,
+                    org.kylebeep.legacyconnector.core.worldgen.NetherAdditions.asOldCallsKnowIt(server, mcc$biome(worldIn, server, biomeIn, pos)), chunk,
                     org.kylebeep.legacyconnector.core.worldgen.DrawnRandom.of(randomIn == null ? new Random(0L) : randomIn));
         } catch (RuntimeException e) {
             // generation must not fail for its creatures

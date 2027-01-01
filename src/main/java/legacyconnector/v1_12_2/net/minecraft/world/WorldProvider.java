@@ -508,4 +508,9 @@ public abstract class WorldProvider {
     /** Adjusts the lightmap colours of the dimension (client; vanilla leaves them). */
     public void getLightmapColors(float partialTicks, float sunBrightness, float skyLight, float blockLight, float[] colors) {
     }
+
+    /** Whether a client works out light of its own around it now and then: everywhere but in the overworld. */
+    public boolean shouldClientCheckLighting() {
+        return !(this instanceof WorldProviderSurface);
+    }
 }

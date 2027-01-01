@@ -1,7 +1,6 @@
 package legacyconnector.v1_12_2.net.minecraftforge.fml.common;
 
 import java.io.File;
-import java.util.HashMap;
 import java.util.Map;
 
 /** A mod container without a mod class (coremods register these to appear as mods). */
@@ -61,7 +60,7 @@ public class DummyModContainer implements ModContainer {
 
     @Override
     public Map<String, String> getCustomModProperties() {
-        return new HashMap<>();
+        return EMPTY_PROPERTIES;
     }
 
     @Override

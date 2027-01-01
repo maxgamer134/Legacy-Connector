@@ -24,6 +24,10 @@ public class BlockDirt extends Block {
 
     @Override
     public void getSubBlocks(legacyconnector.v1_7_10.net.minecraft.item.Item item, legacyconnector.v1_7_10.net.minecraft.creativetab.CreativeTabs tab, List list) {
+        if (mcc$before17()) { // podzol came with 1.7
+            super.getSubBlocks(item, tab, list);
+            return;
+        }
         list.add(new ItemStack(this, 1, 0));
         list.add(new ItemStack(this, 1, 2));
     }
@@ -31,6 +35,7 @@ public class BlockDirt extends Block {
     /** {@code func_149643_k}: the pick-block damage (coarse dirt picks as plain dirt). */
     @Override
     public int getDamageValue(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z) {
+        if (mcc$before17()) return super.getDamageValue(world, x, y, z);
         int meta = world.getBlockMetadata(x, y, z);
         return meta == 1 ? 0 : meta;
     }
@@ -43,7 +48,7 @@ public class BlockDirt extends Block {
     @Override
     public void registerBlockIcons(legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.IIconRegister register) {
         super.registerBlockIcons(register);
-        if (mcc$vanilla != null) return;
+        if (mcc$vanilla != null || mcc$before17()) return; // without podzol's icons both getIcon answer the block's own
         field_150008_b = register.registerIcon(getTextureName() + "_podzol_top");
         field_150010_M = register.registerIcon(getTextureName() + "_podzol_side");
     }
@@ -72,6 +77,6 @@ public class BlockDirt extends Block {
     /** Coarse dirt taken with Silk Touch is plain dirt. */
     @Override
     protected legacyconnector.v1_7_10.net.minecraft.item.ItemStack createStackedBlock(int meta) {
-        return super.createStackedBlock(mcc$vanilla == null && meta == 1 ? 0 : meta);
+        return super.createStackedBlock(mcc$vanilla == null && meta == 1 && !mcc$before17() ? 0 : meta);
     }
 }

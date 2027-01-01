@@ -319,6 +319,13 @@ level render). The adaptations below apply only while a shader pack is in use an
 model. The vanilla section renderer draws it; Sodium leaves every air state out, so for hosted mods' blocks the meshing task is told to keep it
 (`SodiumMeshingDrawnAirMixin`, scenarios `fizzler1165-gaps` and `fizzler1165-sodium`).
 
+**Embeddium in Sodium's place.** Embeddium 1.0 (NeoForge 1.21.1) keeps Sodium's older code under its own names, so the hooks above have thin
+counterparts for it in a mixin set of their own (`legacyconnector.embeddium.mixins.json`, applied only when Embeddium is there); the rules sit in classes
+both use (`compat/ChunkMeshRules`, `compat/SectionSearch`, `compat/DistanceSliders`). `EmbeddiumCounterpartTest` fails when a Sodium mixin has neither a counterpart nor
+a written reason. 1.20.1 mods that use Sodium's old settings classes are led to Embeddium's (`EmbeddiumNames1201`). Embeddium's own look, not
+changed by the layer: a block that gives light casts no soft shadow on its neighbours, and a bright seam one pixel wide can show across a wall. Iris does not
+run beside Embeddium, so there are no shader packs with it.
+
 **Alpha test and fog per draw (`compat/IrisFixedState`).** A legacy render state's own alpha test and fog (1.16.5 render types' alpha and fog
 shards; the 1.7.10 path's `glAlphaFunc` and the fog legacy code set for its world geometry) reach the pack program that draws it through the
 uniforms OptiFine packs read: after the program's `apply()` the layer reads back what the program uploaded, writes the legacy values over it and

@@ -113,7 +113,7 @@ public class Fluid {
         if (s == null) return "";
         String text = StatCollector.translateToLocal(s);
         if (!text.equals(s)) return text;
-        // a key no language has (Forge's own lang named vanilla water and lava; a mod's lang file names its fluids): the bridged modern fluid's
+        // a key no language has (a mod's lang file names its fluids, water and lava say their blocks' names): the bridged modern fluid's
         // name, the key itself only when there is none ("fluid.water" in Thermal's Fluid Transposer, #293)
         try {
             var modern = org.kylebeep.legacyconnector.v1_7_10.bridge.FluidBridge.modernOf(this);

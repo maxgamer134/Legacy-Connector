@@ -35,4 +35,12 @@ public class ParticleBubble extends Particle {
         if (world == null || world.getBlockState(new BlockPos(posX, posY, posZ)).getMaterial() != Material.WATER) setExpired();
         if (particleMaxAge-- <= 0) setExpired();
     }
+
+    public static class Factory implements IParticleFactory {
+        @Override
+        public Particle createParticle(int particleID, World worldIn, double xCoordIn, double yCoordIn, double zCoordIn, double xSpeedIn, double ySpeedIn,
+                double zSpeedIn, int... p_178902_15_) {
+            return new ParticleBubble(worldIn, xCoordIn, yCoordIn, zCoordIn, xSpeedIn, ySpeedIn, zSpeedIn);
+        }
+    }
 }

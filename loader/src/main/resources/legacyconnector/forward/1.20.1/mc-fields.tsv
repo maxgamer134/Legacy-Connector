@@ -685,3 +685,8 @@ net/minecraft/network/protocol/common/ClientboundCustomPayloadPacket	DEBUG_GAME_
 net/minecraft/network/protocol/common/ClientboundCustomPayloadPacket	DEBUG_GAME_EVENT_LISTENER	Lnet/minecraft/resources/ResourceLocation;	-	none	DebugChannels1201.debugGameEventListeners
 net/minecraft/advancements/critereon/EntityTypePredicate	ANY	Lnet/minecraft/advancements/critereon/EntityTypePredicate;	-	none	LootFields1201.anyType
 net/minecraft/advancements/critereon/EntitySubPredicate	ANY	Lnet/minecraft/advancements/critereon/EntitySubPredicate;	-	none	LootFields1201.anySub
+# the tool conditions of block loot ask the registries for silk touch
+net/minecraft/data/loot/BlockLootSubProvider	HAS_SILK_TOUCH	Lnet/minecraft/world/level/storage/loot/predicates/LootItemCondition$Builder;	-	none	BlockLoot1201.hasSilkTouch
+net/minecraft/data/loot/BlockLootSubProvider	HAS_NO_SILK_TOUCH	Lnet/minecraft/world/level/storage/loot/predicates/LootItemCondition$Builder;	-	none	BlockLoot1201.hasNoSilkTouch
+net/minecraft/data/loot/BlockLootSubProvider	HAS_SHEARS_OR_SILK_TOUCH	Lnet/minecraft/world/level/storage/loot/predicates/LootItemCondition$Builder;	-	none	BlockLoot1201.hasShearsOrSilkTouch
+net/minecraft/data/loot/BlockLootSubProvider	HAS_NO_SHEARS_OR_SILK_TOUCH	Lnet/minecraft/world/level/storage/loot/predicates/LootItemCondition$Builder;	-	none	BlockLoot1201.hasNoShearsOrSilkTouch

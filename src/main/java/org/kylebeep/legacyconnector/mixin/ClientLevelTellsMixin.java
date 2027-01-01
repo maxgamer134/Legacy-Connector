@@ -25,14 +25,16 @@ public abstract class ClientLevelTellsMixin {
             target = "Lnet/neoforged/neoforge/event/EventHooks;onPlaySoundAtPosition(Lnet/minecraft/world/level/Level;DDDLnet/minecraft/core/Holder;Lnet/minecraft/sounds/SoundSource;FF)Lnet/neoforged/neoforge/event/PlayLevelSoundEvent$AtPosition;"))
     private PlayLevelSoundEvent.AtPosition legacyconnector$tellsSoundAtPlace(Level level, double x, double y, double z, Holder<SoundEvent> sound, SoundSource source,
             float volume, float pitch, Operation<PlayLevelSoundEvent.AtPosition> asked, @Local(argsOnly = true) Player except) {
-        return LevelTells.place(level, except, x, y, z, asked.call(level, x, y, z, sound, source, volume, pitch));
+        boolean sent = LevelTells.takeSent();
+        return LevelTells.place(level, except, x, y, z, asked.call(level, x, y, z, sound, source, volume, pitch), sent);
     }
 
     @WrapOperation(method = "playSeededSound(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/entity/Entity;Lnet/minecraft/core/Holder;Lnet/minecraft/sounds/SoundSource;FFJ)V", at = @At(value = "INVOKE",
             target = "Lnet/neoforged/neoforge/event/EventHooks;onPlaySoundAtEntity(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/core/Holder;Lnet/minecraft/sounds/SoundSource;FF)Lnet/neoforged/neoforge/event/PlayLevelSoundEvent$AtEntity;"))
     private PlayLevelSoundEvent.AtEntity legacyconnector$tellsSoundOfEntity(Entity entity, Holder<SoundEvent> sound, SoundSource source, float volume, float pitch,
             Operation<PlayLevelSoundEvent.AtEntity> asked, @Local(argsOnly = true) Player except) {
-        return LevelTells.entity((Level) (Object) this, except, entity, asked.call(entity, sound, source, volume, pitch));
+        boolean sent = LevelTells.takeSent();
+        return LevelTells.entity((Level) (Object) this, except, entity, asked.call(entity, sound, source, volume, pitch), sent);
     }
 
     @Inject(method = "levelEvent", at = @At("HEAD"))

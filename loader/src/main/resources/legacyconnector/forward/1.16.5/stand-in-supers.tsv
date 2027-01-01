@@ -243,7 +243,6 @@ org/kylebeep/legacyconnector/v1_16_5/client/DownloadingPackFinder1165	net/minecr
 org/kylebeep/legacyconnector/v1_16_5/migrate/AnnotationData1165	java/lang/Object
 org/kylebeep/legacyconnector/v1_16_5/migrate/Cauldron1165	net/minecraft/world/level/block/CauldronBlock
 org/kylebeep/legacyconnector/v1_16_5/client/WorldPreset1165	java/lang/Object
-org/kylebeep/legacyconnector/v1_16_5/client/WorldGenSettingsComponent1165	java/lang/Object
 org/kylebeep/legacyconnector/v1_16_5/client/gui/HoverChecker1165	java/lang/Object
 # the player visibility event
 org/kylebeep/legacyconnector/v1_16_5/migrate/PlayerVisibility1165	net/neoforged/neoforge/event/entity/player/PlayerEvent

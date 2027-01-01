@@ -15,7 +15,12 @@ public final class LegacyGuiSheets {
 
     /** Called for every texture lookup on the render thread: cheap for any other location. */
     public static void ensure(ResourceLocation location) {
-        if (location == null || !"minecraft".equals(location.getNamespace()) || !location.getPath().startsWith(PREFIX)) return;
+        if (location == null) return;
+        if (!"minecraft".equals(location.getNamespace())) {
+            org.kylebeep.legacyconnector.v1_20_1.compat.MovedTextures1201.ensure(location);
+            return;
+        }
+        if (!location.getPath().startsWith(PREFIX)) return;
         if (location.equals(LegacyCreativeTabs.LOCATION)) LegacyCreativeTabs.ensure();
         else if (location.equals(LegacyIcons.LOCATION)) LegacyIcons.ensure();
         else if (location.equals(LegacyWidgets.LOCATION)) LegacyWidgets.ensure();

@@ -21,7 +21,8 @@ import org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122;
  * of that type.</p>
  */
 public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.command.ICommandSender,
-        legacyconnector.v1_12_2.net.minecraftforge.common.capabilities.ICapabilitySerializable<NBTTagCompound> {
+        legacyconnector.v1_12_2.net.minecraftforge.common.capabilities.ICapabilitySerializable<NBTTagCompound>,
+        org.kylebeep.legacyconnector.core.StoppedServerViews.Kept {
     /** Vanilla's shared data keys (ids 0-5); their values are the modern entity's, see {@link org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122}. */
     public static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Byte> FLAGS = org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.of(0,
             legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.BYTE, Entity.class, (byte) 0, e -> {
@@ -308,6 +309,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
 
     public Entity(World world) {
         this.mcc$local_world = world;
+        org.kylebeep.legacyconnector.core.StoppedServerViews.keep(this);
         // made by a world generator (1.12's world-gen mob spawning): blocks are read through the generation region, never the level,
         // which would wait for the chunk being generated
         if (world != null && world.mcc$access() != null && !(world.mcc$access() instanceof net.minecraft.world.level.Level)) {
@@ -354,6 +356,48 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
         this.mcc$entity = modern != null ? modern : viewed;
         this.mcc$existingNativeView = this.mcc$entity != null;
         this.dataManager = new legacyconnector.v1_12_2.net.minecraft.network.datasync.EntityDataManager(this);
+        org.kylebeep.legacyconnector.core.StoppedServerViews.keep(this);
+    }
+
+    /** The level the game's entity behind this object is in (StoppedServerViews). */
+    @Override
+    public final net.minecraft.world.level.LevelAccessor mcc$keptOn() {
+        return mcc$entity == null ? null : mcc$entity.level();
+    }
+
+    /** The world was left: the object goes on without the game's entity, like one that was never spawned, where it was last. */
+    @Override
+    public void mcc$left() {
+        World in = org.kylebeep.legacyconnector.core.StoppedServerViews.lastView(() -> org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122.wrap(mcc$entity.level()));
+        int age = mcc$get$ticksExisted(this);
+        boolean dead = mcc$get$isDead(this), ground = mcc$get$onGround(this);
+        double[] places = {mcc$get$posX(this), mcc$get$posY(this), mcc$get$posZ(this), mcc$get$prevPosX(this), mcc$get$prevPosY(this), mcc$get$prevPosZ(this), mcc$get$lastTickPosX(this), mcc$get$lastTickPosY(this), mcc$get$lastTickPosZ(this), mcc$get$motionX(this), mcc$get$motionY(this), mcc$get$motionZ(this)};
+        float[] shape = {mcc$get$rotationYaw(this), mcc$get$rotationPitch(this), mcc$get$prevRotationYaw(this), mcc$get$prevRotationPitch(this), mcc$get$width(this), mcc$get$height(this)};
+        mcc$entity = null;
+        mcc$worldOverride = null;
+        mcc$madeIn = null;
+        mcc$local_world = in;
+        mcc$set$ticksExisted(this, age);
+        mcc$set$onGround(this, ground);
+        mcc$set$posX(this, places[0]);
+        mcc$set$posY(this, places[1]);
+        mcc$set$posZ(this, places[2]);
+        mcc$set$prevPosX(this, places[3]);
+        mcc$set$prevPosY(this, places[4]);
+        mcc$set$prevPosZ(this, places[5]);
+        mcc$set$lastTickPosX(this, places[6]);
+        mcc$set$lastTickPosY(this, places[7]);
+        mcc$set$lastTickPosZ(this, places[8]);
+        mcc$set$motionX(this, places[9]);
+        mcc$set$motionY(this, places[10]);
+        mcc$set$motionZ(this, places[11]);
+        mcc$set$rotationYaw(this, shape[0]);
+        mcc$set$rotationPitch(this, shape[1]);
+        mcc$set$prevRotationYaw(this, shape[2]);
+        mcc$set$prevRotationPitch(this, shape[3]);
+        mcc$set$width(this, shape[4]);
+        mcc$set$height(this, shape[5]);
+        mcc$local_isDead = dead;
     }
 
     /** Views of vanilla classes made through their World constructor bind to a vanilla entity, never to a host. */
@@ -1049,8 +1093,8 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
     public static boolean mcc$get$inWater(Entity e) {
         if (e.mcc$waterCall != null) return e.mcc$waterCall.inWater;
         var m = e.mcc$entity;
-        // a mod's own water fluid counts, as 1.12 went by the material (see FluidBridge1122.inWater)
-        return m != null ? org.kylebeep.legacyconnector.v1_12_2.bridge.FluidBridge1122.inWater(m) : e.mcc$local_inWater;
+        // a mod's own water fluid counts, as 1.12 went by the material (see FluidBridge1122.takeOut)
+        return m != null ? m.isInWater() : e.mcc$local_inWater;
     }
 
     public static void mcc$set$inWater(Entity e, boolean v) {
@@ -2561,10 +2605,9 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
     public boolean handleWaterMovement() {
         if (mcc$entity == null) return false;
         var call = mcc$waterCall;
-        // 1.12 went by the water material: a mod's own water fluid counts (its pushing is the fluid type's, done by the game); nobody in a boat is in water
+        // 1.12 went by the water material: a mod's own water fluid counts (FluidBridge1122.takeOut); nobody in a boat is in water
         if (mcc$entity.getVehicle() instanceof net.minecraft.world.entity.vehicle.Boat
-                || !mcc$entity.updateFluidHeightAndDoFluidPushing(net.minecraft.tags.FluidTags.WATER, 0.014D)
-                && !org.kylebeep.legacyconnector.v1_12_2.bridge.FluidBridge1122.inWater(mcc$entity)) {
+                || !mcc$entity.updateFluidHeightAndDoFluidPushing(net.minecraft.tags.FluidTags.WATER, 0.014D)) {
             if (call != null) call.inWater = false;
             return false;
         }
@@ -2585,7 +2628,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
             Boolean own = state.getBlock().isEntityInsideMaterial(world, new BlockPos(mcc$get$posX(this), eyes, mcc$get$posZ(this)), state, this, eyes, material, true);
             if (own != null) return own;
         }
-        if (material == legacyconnector.v1_12_2.net.minecraft.block.material.Material.WATER) return org.kylebeep.legacyconnector.v1_12_2.bridge.FluidBridge1122.eyeInWater(mcc$entity);
+        if (material == legacyconnector.v1_12_2.net.minecraft.block.material.Material.WATER) return mcc$entity.isEyeInFluid(net.minecraft.tags.FluidTags.WATER);
         if (material == legacyconnector.v1_12_2.net.minecraft.block.material.Material.LAVA) return mcc$entity.isEyeInFluid(net.minecraft.tags.FluidTags.LAVA);
         return state != null && state.getMaterial() == material;
     }
@@ -3797,5 +3840,12 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
     public static void mcc$set$serverPosZ(Entity e, long v) {
         if (e.mcc$entity == null) e.mcc$local_serverPosZ = v;
         else org.kylebeep.legacyconnector.core.SentPosition.set(e.mcc$entity, 2, 4096, v);
+    }
+
+    /** Gives the entity a new number of its own. */
+    public final void resetEntityId() {
+        int id = org.kylebeep.legacyconnector.core.EntityNumbers.next();
+        if (mcc$entity == null) mcc$localId = id;
+        else mcc$entity.setId(id);
     }
 }

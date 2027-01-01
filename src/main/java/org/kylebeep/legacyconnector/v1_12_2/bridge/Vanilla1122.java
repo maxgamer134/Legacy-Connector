@@ -185,7 +185,13 @@ public final class Vanilla1122 {
         if (others) {
             Registries1122.ITEMS.mcc$registerAs(old, i);
             Registries1122.ITEMS.mcc$shared(i.getRegistryName());
-        } else Registries1122.ITEMS.registerVanilla(i);
+        } else {
+            // today's stone stairs have the name the cobblestone stairs had: the old name is the old item's, whichever of the two is asked for first. A saved
+            // stack of today's says which one it is only while the name is not its own (SavedItems1122).
+            if (old == null && "minecraft".equals(id.getNamespace()) && VanillaNumbers1122.ITEMS.containsKey(id.getPath())
+                    && Registries1122.ITEMS.mcc$has(i.getRegistryName()) == null) Registries1122.ITEMS.getValue(i.getRegistryName());
+            Registries1122.ITEMS.registerVanilla(i);
+        }
         return i;
     }
 

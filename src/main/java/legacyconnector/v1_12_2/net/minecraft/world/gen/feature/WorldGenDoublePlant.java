@@ -64,17 +64,12 @@ public class WorldGenDoublePlant extends WorldGenerator {
         boolean placed = false;
         var state = plant.defaultBlockState();
         for (int i = 0; i < 64; ++i) {
-            var p = new net.minecraft.core.BlockPos(position.getX() + rand.nextInt(8) - rand.nextInt(8), position.getY() + rand.nextInt(4) - rand.nextInt(4),
-                    position.getZ() + rand.nextInt(8) - rand.nextInt(8));
-            if (org.kylebeep.legacyconnector.core.worldgen.RegionChunks.outOfReach(access, p.getX(), p.getZ())) continue;
-            try {
-                if (access.isEmptyBlock(p) && access.isEmptyBlock(p.above()) && p.getY() < access.getMaxBuildHeight() - 2 && state.canSurvive(access, p)) {
-                    net.minecraft.world.level.block.DoublePlantBlock.placeAt(access, state, p, 2);
-                    placed = true;
-                }
-            } catch (RuntimeException e) {
-                // a position outside the generation region
-            }
+            BlockPos p = position.add(rand.nextInt(8) - rand.nextInt(8), rand.nextInt(4) - rand.nextInt(4), rand.nextInt(8) - rand.nextInt(8));
+            if (!worldIn.isAirBlock(p) || World.mcc$get$provider(worldIn).isNether() && p.getY() >= 254
+                    || !legacyconnector.v1_12_2.net.minecraft.init.Blocks.DOUBLE_PLANT.canPlaceBlockAt(worldIn, p)) continue;
+            worldIn.mcc$setModernState(p, state, 2);
+            worldIn.mcc$setModernState(p.up(), state.setValue(net.minecraft.world.level.block.DoublePlantBlock.HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER), 2);
+            placed = true;
         }
         return placed;
     }

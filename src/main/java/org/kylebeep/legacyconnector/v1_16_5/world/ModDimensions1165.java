@@ -68,7 +68,8 @@ public final class ModDimensions1165 {
      * game's own entries too, as 1.16's built-in registry had them: the generators name the game's biomes and settings.
      */
     static <T> Registry<T> withGames(Registry<T> registry, ResourceKey<T> known) {
-        if (registry.containsKey(known)) return registry;
+        // its holder, not containsKey: the stand-in before a world knows the game's names without holding their entries
+        if (registry.getHolder(known).isPresent()) return registry;
         HolderLookup.RegistryLookup<T> games = VanillaRegistries.createLookup().lookupOrThrow(registry.key());
         MappedRegistry<T> all = new MappedRegistry<>(registry.key(), Lifecycle.stable());
         for (var e : registry.entrySet()) all.register(e.getKey(), e.getValue(), RegistrationInfo.BUILT_IN);

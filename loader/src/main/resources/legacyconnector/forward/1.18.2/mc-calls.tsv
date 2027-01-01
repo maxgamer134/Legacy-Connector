@@ -1034,3 +1034,12 @@ net/minecraft/client/searchtree/SearchTree	clear	()V	org/kylebeep/legacyconnecto
 
 # the protected chat part of Forge's GUI, called by reflection on the game's GUI (no longer a subclass of it, so the helper takes any object)
 org/kylebeep/legacyconnector/v1_18_2/client/gui/ForgeIngameGui1182	renderChat	(IILcom/mojang/blaze3d/vertex/PoseStack;)V	org/kylebeep/legacyconnector/v1_18_2/client/gui/GuiChat1182	renderChat	(Ljava/lang/Object;IILcom/mojang/blaze3d/vertex/PoseStack;)V
+# the screen a new world's screen is opened from: 1.19 put its "Preparing" message in between (ScreenBefore1182)
+net/minecraft/client/Minecraft	$get$screen	()Lnet/minecraft/client/gui/screens/Screen;	org/kylebeep/legacyconnector/v1_18_2/client/ScreenBefore1182	screen	-
+# 1.16 create-world screen: the world type part (WorldGenSettingsComponent1165, WorldPreset1165) reads and writes the screen's 1.21.1 state
+net/minecraft/client/gui/screens/worldselection/CreateWorldScreen	$get$worldGenSettingsComponent	()Lorg/kylebeep/legacyconnector/v1_16_5/client/WorldGenSettingsComponent1165;	org/kylebeep/legacyconnector/v1_16_5/client/WorldGenSettingsComponent1165	of	-
+org/kylebeep/legacyconnector/v1_16_5/client/WorldGenSettingsComponent1165	$get$preset	()Ljava/util/Optional;	org/kylebeep/legacyconnector/v1_16_5/client/WorldGenSettingsComponent1165	preset	-
+org/kylebeep/legacyconnector/v1_16_5/client/WorldGenSettingsComponent1165	$set$preset	(Ljava/util/Optional;)V	org/kylebeep/legacyconnector/v1_16_5/client/WorldGenSettingsComponent1165	setPreset	-
+org/kylebeep/legacyconnector/v1_16_5/client/WorldGenSettingsComponent1165	$get$settings	()Lnet/minecraft/world/level/levelgen/WorldGenSettings;	org/kylebeep/legacyconnector/v1_16_5/client/WorldGenSettingsComponent1165	settings	-
+org/kylebeep/legacyconnector/v1_16_5/client/WorldGenSettingsComponent1165	$set$settings	(Lnet/minecraft/world/level/levelgen/WorldGenSettings;)V	org/kylebeep/legacyconnector/v1_16_5/client/WorldGenSettingsComponent1165	setSettings	-
+org/kylebeep/legacyconnector/v1_16_5/client/WorldGenSettingsComponent1165	$get$registryHolder	()Lnet/minecraft/core/RegistryAccess$Frozen;	org/kylebeep/legacyconnector/v1_16_5/client/WorldGenSettingsComponent1165	registryHolder	-

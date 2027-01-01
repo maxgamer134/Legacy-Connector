@@ -31,13 +31,13 @@ public final class OptionalStripper {
         String base = "L" + shimPrefix + ("legacyconnector/v1_12_2/".equals(shimPrefix) ? "net/minecraftforge/fml/common/Optional$" : "cpw/mods/fml/common/Optional$");
         int stripped = 0;
         List<AnnotationNode> annotations = all(node.visibleAnnotations, node.invisibleAnnotations);
-        List<String> removeIfaces = new ArrayList<>();
+        List<String> removeIfaces = new ArrayList<>(), withReferences = new ArrayList<>();
         for (AnnotationNode a : annotations) {
             if (a.desc.equals(base + "Interface;")) {
-                check(a, present, hierarchy, removeIfaces, elsewhere);
+                check(a, present, hierarchy, removeIfaces, withReferences, elsewhere);
             } else if (a.desc.equals(base + "InterfaceList;")) {
                 Object v = value(a, "value");
-                if (v instanceof List<?> list) for (Object o : list) if (o instanceof AnnotationNode inner) check(inner, present, hierarchy, removeIfaces, elsewhere);
+                if (v instanceof List<?> list) for (Object o : list) if (o instanceof AnnotationNode inner) check(inner, present, hierarchy, removeIfaces, withReferences, elsewhere);
             }
         }
         // Interfaces that exist nowhere (an absent mod's API, implemented without @Optional because the mod relied on
@@ -50,6 +50,16 @@ public final class OptionalStripper {
                 stripped++;
                 // members of the removed interface now look missing on this class; the callers guard them
                 if (removedMethods != null) removedMethods.add(node.name + ".<interface>");
+                // striprefs: FML took every method out whose signature has the interface's name in it
+                if (withReferences.contains(iface)) {
+                    for (var it = node.methods.iterator(); it.hasNext(); ) {
+                        MethodNode m = it.next();
+                        if (!m.desc.contains(iface)) continue;
+                        it.remove();
+                        if (removedMethods != null) removedMethods.add(node.name + "." + m.name + m.desc);
+                        stripped++;
+                    }
+                }
             }
         }
         for (var it = node.methods.iterator(); it.hasNext(); ) {
@@ -124,12 +134,16 @@ public final class OptionalStripper {
         return t.getSort() == org.objectweb.asm.Type.OBJECT && absent.test(t.getInternalName());
     }
 
-    private static void check(AnnotationNode a, Set<String> present, Hierarchy hierarchy, List<String> remove, java.util.function.Predicate<String> elsewhere) {
+    private static void check(AnnotationNode a, Set<String> present, Hierarchy hierarchy, List<String> remove, List<String> withReferences,
+            java.util.function.Predicate<String> elsewhere) {
         Object iface = value(a, "iface");
         if (!(iface instanceof String name)) return;
         // The iface string was already relocated if it named a Minecraft/Forge class.
         String internal = name.replace('.', '/');
-        if (!isPresent(value(a, "modid"), present) || hierarchy.find(internal) == null && !elsewhere.test(internal)) remove.add(internal);
+        if (!isPresent(value(a, "modid"), present) || hierarchy.find(internal) == null && !elsewhere.test(internal)) {
+            remove.add(internal);
+            if (Boolean.TRUE.equals(value(a, "striprefs"))) withReferences.add(internal);
+        }
     }
 
     private static boolean isPresent(Object modid, Set<String> present) {

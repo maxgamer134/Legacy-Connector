@@ -223,4 +223,14 @@ public final class CallGaps1201 {
     private static void moveToSpawn(net.minecraft.server.level.ServerPlayer player, net.minecraft.server.level.ServerLevel level) {
         player.moveTo(player.adjustSpawnLocation(level, level.getSharedSpawnPos()).getBottomCenter(), 0.0F, 0.0F);
     }
+
+    /** Whether a trim pattern of 1.20.1 is a decal: the flag came later, and every pattern was drawn without it. */
+    public static boolean noDecal(net.minecraft.network.chat.Component description) {
+        return false;
+    }
+
+    /** What {@code PlayerList.placeNewPlayer(connection, player)} needs since 1.20.2: a player who just joined, by their profile. */
+    public static net.minecraft.server.network.CommonListenerCookie joinCookie(net.minecraft.server.level.ServerPlayer player) {
+        return net.minecraft.server.network.CommonListenerCookie.createInitial(player.getGameProfile(), false);
+    }
 }

@@ -107,7 +107,7 @@ public final class Forward152Calls {
 
     /** {@code BlockFlower.checkFlowerChange(world, x, y, z)}: a plant that can no longer stand drops itself and goes away. */
     public static void checkFlowerChange(Block block, World world, int x, int y, int z) {
-        if (!block.canBlockStay(world, x, y, z)) {
+        if (!block.canBlockStay(world, x, y, z) && !block.mcc$standsToday(world, x, y, z)) {
             block.dropBlockAsItem(world, x, y, z, world.getBlockMetadata(x, y, z), 0);
             world.setBlockToAir(x, y, z);
         }

@@ -141,7 +141,11 @@ class TranslationDepsTest {
         }
         assertTrue(kinds.contains("native-modid") && kinds.size() > 10, kinds.toString());
         for (String kind : kinds) {
-            String question = kind.equals("native-calls") ? "no/such/Name m()V Lx/Y;n()V" : "no/such/Name";
+            String question = switch (kind) {
+                case "native-calls" -> "no/such/Name m()V Lx/Y;n()V";
+                case "native-callers" -> "no/such/Name Lx/Y;n()V";
+                default -> "no/such/Name";
+            };
             assertDoesNotThrow(() -> org.kylebeep.legacyconnector.loader.SetAnswers1201.launch(kind, question), kind);
         }
         assertThrows(IllegalArgumentException.class, () -> org.kylebeep.legacyconnector.loader.SetAnswers1201.launch("future-kind", "x"));

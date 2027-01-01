@@ -10,7 +10,8 @@ import legacyconnector.v1_12_2.net.minecraftforge.common.capabilities.ICapabilit
 import org.kylebeep.legacyconnector.util.Declared;
 
 /** A 1.12.2 tile entity, hosted by a modern block entity once it is placed. */
-public abstract class TileEntity implements legacyconnector.v1_12_2.net.minecraftforge.common.capabilities.ICapabilitySerializable<NBTTagCompound> {
+public abstract class TileEntity implements legacyconnector.v1_12_2.net.minecraftforge.common.capabilities.ICapabilitySerializable<NBTTagCompound>,
+        org.kylebeep.legacyconnector.core.StoppedServerViews.Kept {
     protected World world;
     protected BlockPos pos = BlockPos.ORIGIN;
     protected boolean tileEntityInvalid;
@@ -26,6 +27,19 @@ public abstract class TileEntity implements legacyconnector.v1_12_2.net.minecraf
     public boolean mcc$unlisted;
 
     public TileEntity() {
+        org.kylebeep.legacyconnector.core.StoppedServerViews.keep(this);
+    }
+
+    /** The level its block entity is in (StoppedServerViews). */
+    @Override
+    public final net.minecraft.world.level.LevelAccessor mcc$keptOn() {
+        return mcc$host == null ? null : mcc$host.getLevel();
+    }
+
+    /** The world was left: the block entity stays behind this object with what it holds, and its level is let go. */
+    @Override
+    public void mcc$left() {
+        if (mcc$host != null) mcc$host.level = null;
     }
 
     public World getWorld() {

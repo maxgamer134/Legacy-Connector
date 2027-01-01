@@ -57,6 +57,24 @@ class RegistryBiomeIds1165Test {
         assertEquals(mod, LegacyBiomeIds1165.id(modKey.location()), "the numbering the layer's 1.16 layers read");
     }
 
+    /** 1.17.1's biome layers read the biome of a number from {@code Biomes.TO_NAME}, where a mod puts its own (Biomes O' Plenty's biome source). */
+    @Test
+    void aModPutsItsBiomesIntoTheNumberTable() {
+        var table = org.kylebeep.legacyconnector.v1_16_5.world.DataBiomes1165.TO_NAME;
+        ResourceKey<Biome> own = ResourceKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath("lc_test", "own_number"));
+        int free = 4711;
+        assertEquals(null, LegacyBiomeIds1165.key(free));
+        table.put(free, own);
+        try {
+            assertSame(own, LegacyBiomeIds1165.key(free));
+            assertEquals(Biomes.DESERT, LegacyBiomeIds1165.key(2));
+            int numbered = LegacyBiomeIds1165.id(ResourceLocation.fromNamespaceAndPath("lc_test", "numbered"));
+            assertEquals("numbered", LegacyBiomeIds1165.key(numbered).location().getPath());
+        } finally {
+            table.remove(free);
+        }
+    }
+
     @Test
     void otherMapsAnswerAsTheyDo() {
         net.minecraft.core.IdMapper<String> mapper = new net.minecraft.core.IdMapper<>();

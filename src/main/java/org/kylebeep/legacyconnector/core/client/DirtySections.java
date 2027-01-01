@@ -49,6 +49,7 @@ public final class DirtySections {
         var level = Minecraft.getInstance().level;
         if (!wide(minX, minY, minZ, maxX, maxY, maxZ) || area == null || area.getViewDistance() <= 0 || level == null) {
             renderer.setBlocksDirty(minX, minY, minZ, maxX, maxY, maxZ);
+            beside(minX, minY, minZ, maxX, maxY, maxZ, renderer::setSectionDirty);
             return;
         }
         // setBlocksDirty takes one block more on every side, and a coremod's hook on the marked range is called from there
@@ -153,6 +154,16 @@ public final class DirtySections {
                 for (int z = z1 >> 4; z <= z2 >> 4; z++) out.at(x, y, z);
             }
         }
+    }
+
+    /**
+     * The sections only the one block more on every side reaches. The game's setBlocksDirty marks them itself; Sodium's does not, and a face at a section's
+     * edge that a mod uncovered beside it stayed away.
+     */
+    static void beside(int minX, int minY, int minZ, int maxX, int maxY, int maxZ, Section out) {
+        forEach(minX - 1, minY - 1, minZ - 1, maxX + 1, maxY + 1, maxZ + 1, (x, y, z) -> {
+            if (x < minX >> 4 || x > maxX >> 4 || y < minY >> 4 || y > maxY >> 4 || z < minZ >> 4 || z > maxZ >> 4) out.at(x, y, z);
+        });
     }
 
     /** Whether {@link #mark} spreads the range over frames. */

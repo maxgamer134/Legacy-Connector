@@ -10,6 +10,9 @@ public interface ModContainer {
         return false;
     }
 
+    /** What FML's containers answer for a mod that wrote no custom properties. */
+    Map<String, String> EMPTY_PROPERTIES = com.google.common.collect.ImmutableMap.of();
+
     String getModId();
 
     /**
@@ -33,6 +36,11 @@ public interface ModContainer {
     String getDisplayVersion();
 
     Map<String, String> getCustomModProperties();
+
+    /** The mod as FML described it to other mod systems; null for a container without a mod. */
+    default Map<String, String> getSharedModDescriptor() {
+        return null;
+    }
 
     default legacyconnector.v1_7_10.cpw.mods.fml.common.versioning.ArtifactVersion getProcessedVersion() {
         return new legacyconnector.v1_7_10.cpw.mods.fml.common.versioning.DefaultArtifactVersion(getModId(), getVersion());
@@ -72,7 +80,7 @@ public interface ModContainer {
 
     /** What the mods menu may do with the mod. */
     default Disableable canBeDisabled() {
-        return Disableable.RELOAD;
+        return Disableable.NEVER;
     }
 
     /** FML's answer to whether a mod can be switched off. */

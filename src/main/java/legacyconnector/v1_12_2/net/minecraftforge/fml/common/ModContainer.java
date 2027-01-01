@@ -10,6 +10,9 @@ public interface ModContainer {
         return false;
     }
 
+    /** What FML's containers answer for a mod that wrote no custom properties. */
+    Map<String, String> EMPTY_PROPERTIES = com.google.common.collect.ImmutableMap.of();
+
     String getModId();
 
     String getName();
@@ -25,6 +28,11 @@ public interface ModContainer {
     String getDisplayVersion();
 
     Map<String, String> getCustomModProperties();
+
+    /** The mod as FML described it to other mod systems; null for a container without a mod. */
+    default Map<String, String> getSharedModDescriptor() {
+        return null;
+    }
 
     default legacyconnector.v1_12_2.net.minecraftforge.fml.common.versioning.ArtifactVersion getProcessedVersion() {
         return new legacyconnector.v1_12_2.net.minecraftforge.fml.common.versioning.DefaultArtifactVersion(getModId(), getVersion());
@@ -88,6 +96,11 @@ public interface ModContainer {
     /** Whether the mod can be turned off in the mod list: never (mods are not disabled at runtime). */
     default Disableable canBeDisabled() {
         return Disableable.NEVER;
+    }
+
+    /** Where the mod's update file is; null without one. */
+    default java.net.URL getUpdateUrl() {
+        return null;
     }
 
     enum Disableable {

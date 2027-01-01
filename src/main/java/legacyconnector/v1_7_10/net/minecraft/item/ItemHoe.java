@@ -54,8 +54,18 @@ public class ItemHoe extends Item {
     // A hoe mined nothing faster in this version; on 1.21.1 it is the tool of leaves, hay, moss, sculk and the like (mineable/hoe), at its material's
     // speed and wearing as it breaks them. A mod's own answer (an overridden method) stays.
 
+    /** 0 not asked yet, 1 no, 2 yes. */
+    private byte mcc$era;
+
+    /** A mod for 1.6.4 or older made it: its hoe was a plain item there, which digs like a hand and does not wear by it. */
+    private boolean mcc$plain() {
+        byte era = mcc$era;
+        if (era == 0) mcc$era = era = (byte) (legacyconnector.v1_6_4.net.minecraft.util.Ids.madeBefore17(this) ? 2 : 1);
+        return era == 2;
+    }
+
     private boolean mcc$mines(Block block, int meta) {
-        return theToolMaterial != null && ItemTool.effectiveFor("hoe", block, meta);
+        return !mcc$plain() && theToolMaterial != null && ItemTool.effectiveFor("hoe", block, meta);
     }
 
     @Override

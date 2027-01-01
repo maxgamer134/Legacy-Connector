@@ -499,9 +499,9 @@ public final class ForgeApi1201 {
         return false;
     }
 
-    /** {@code BusBuilder.setTrackPhases(boolean)}: NeoForge's bus always tracks phases; the builder is unchanged. */
+    /** {@code BusBuilder.setTrackPhases(boolean)}: NeoForge's bus always tracks phases; the builder remembers the setting. */
     public static net.neoforged.bus.api.BusBuilder busBuilderTrackPhases(net.neoforged.bus.api.BusBuilder builder, boolean track) {
-        return builder;
+        return org.kylebeep.legacyconnector.v1_20_1.migrate.EventBuses1201.setTrackPhases(builder, track);
     }
 
     /** {@code BusBuilder.useModLauncher()}: NeoForge's bus has no separate mod-launcher mode; the builder is unchanged. */

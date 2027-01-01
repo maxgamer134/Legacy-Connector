@@ -42,6 +42,8 @@ public final class ToolViews {
         try {
             var legacy = m.getRepairItemStack();
             if (legacy == null || legacy.getItem() == null) return ItemStack.EMPTY;
+            // "any damage" is no kind of the item: the plain one stands for it
+            if (legacy.getItemDamage() == 32767) legacy = new legacyconnector.v1_7_10.net.minecraft.item.ItemStack(legacy.getItem(), 1, 0);
             ItemStack modern = legacyconnector.v1_7_10.net.minecraft.item.ItemStack.mcc$toModern(legacy);
             return modern == null ? ItemStack.EMPTY : modern;
         } catch (RuntimeException | LinkageError e) {

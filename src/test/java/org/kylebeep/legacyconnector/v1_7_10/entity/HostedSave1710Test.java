@@ -67,6 +67,33 @@ class HostedSave1710Test {
         return tag;
     }
 
+    /** /summon and a spawner give a mob keys of its own; 1.7.10's CommandSummon and MobSpawnerBaseLogic had the mob read them. */
+    @Test
+    void aSummonedMobReadsTheDataItWasGiven() throws ReflectiveOperationException {
+        var tag = new CompoundTag();
+        tag.putString("id", "testmod:sheep");
+        tag.putByte("Color", (byte) 11);
+        var sheep = load(Saved1710.Sheep.class, tag);
+        assertEquals(11, sheep.getFleeceColor());
+        assertFalse(sheep.getSheared(), "what it was not given stays");
+        tag.putBoolean("Sheared", true);
+        assertTrue(load(Saved1710.Sheep.class, tag).getSheared());
+    }
+
+    @Test
+    void aTagThatOnlyNamesTheMobIsNotRead() {
+        var tag = new CompoundTag();
+        tag.putString("id", "testmod:sheep");
+        assertNull(LegacyHosts.ownData(tag, full -> fail("nothing to write over")));
+        tag.putInt("Home", 3);
+        var own = LegacyHosts.ownData(tag, full -> { full.putInt("Home", 1); full.putInt("Kept", 2); });
+        assertEquals(3, own.getInt("Home"));
+        assertEquals(2, own.getInt("Kept"));
+        assertEquals(tag, LegacyHosts.ownData(tag, full -> { full.putInt("Half", 1); throw new IllegalStateException(); }));
+        tag.putShort("Air", (short) 300);
+        assertSame(tag, LegacyHosts.ownData(tag, full -> fail("a saved mob's tag is complete")));
+    }
+
     private static <T extends Entity> T load(Class<T> type, CompoundTag tag) throws ReflectiveOperationException {
         T mob = mob(type);
         ((LegacyMobHost) mob.mcc$entity).readAdditionalSaveData(tag);

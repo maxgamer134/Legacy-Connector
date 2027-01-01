@@ -180,6 +180,7 @@ public final class NativeClasses1201 {
             case "native-info" -> infoAnswer(info0(internalName));
             case "native-declared" -> infoAnswer(declared0(internalName));
             case "native-calls" -> String.valueOf(calls0(internalName));
+            case "native-callers" -> callersOf(internalName).toString();
             case "native-presence" -> String.valueOf(presence0(internalName));
             case "native-libpkg" -> String.valueOf(inLibraryPackage0(internalName));
             case "native-moved" -> String.valueOf(moved0(internalName));
@@ -267,23 +268,43 @@ public final class NativeClasses1201 {
 
     private static boolean calls0(String question) {
         String[] q = question.split(" ", 3);
-        java.util.regex.Matcher member = MEMBER.matcher(q[2]);
-        if (!member.matches() || jars.isEmpty()) return true;
+        Set<String> declared = new HashSet<>();
+        Set<String> callers = callers0(q[0], q[2], declared);
+        return callers == null || !declared.contains(q[1]) || callers.contains(q[1]);
+    }
+
+    /** The methods ({@code name + desc}) of a library class that call or access {@code member} (as in {@link #calls}); empty when it cannot be told. */
+    public static Set<String> callers(String internalName, String member) {
+        String question = internalName + " " + member;
+        Set<String> answer = callersOf(question);
+        if (TranslationDeps.active()) TranslationDeps.record("native-callers", question, () -> answer.toString());
+        return answer;
+    }
+
+    private static Set<String> callersOf(String question) {
+        String[] q = question.split(" ", 2);
+        Set<String> callers = callers0(q[0], q[1], new HashSet<>());
+        return callers == null ? Set.of() : callers;
+    }
+
+    /** The callers in order of their names, {@code declared} filled with every method of the class; null when the class or the member's form is not known. */
+    private static Set<String> callers0(String internalName, String called, Set<String> declared) {
+        java.util.regex.Matcher member = MEMBER.matcher(called);
+        if (!member.matches() || jars.isEmpty()) return null;
         String owner = member.group(1), name = member.group(2), desc = member.group(3) != null ? member.group(3) : member.group(4);
-        boolean[] seen = {false, false}; // the method, the member
+        Set<String> callers = new java.util.TreeSet<>();
         try {
-            Path jar = index().get(q[0]);
+            Path jar = index().get(internalName);
             byte[] b;
-            if (jar == null) b = nestedBytes(q[0]);
-            else try (ZipFile zip = new ZipFile(jar.toFile()); InputStream in = zip.getInputStream(zip.getEntry(q[0] + ".class"))) {
+            if (jar == null) b = nestedBytes(internalName);
+            else try (ZipFile zip = new ZipFile(jar.toFile()); InputStream in = zip.getInputStream(zip.getEntry(internalName + ".class"))) {
                 b = in.readAllBytes();
             }
-            if (b == null) return true;
+            if (b == null) return null;
             new ClassReader(named(b)).accept(new ClassVisitor(Opcodes.ASM9) {
                 @Override
-                public MethodVisitor visitMethod(int access, String n, String d, String signature, String[] exceptions) {
-                    if (!q[1].equals(n + d)) return null;
-                    seen[0] = true;
+                public MethodVisitor visitMethod(int access, String method, String descriptor, String signature, String[] exceptions) {
+                    declared.add(method + descriptor);
                     return new MethodVisitor(Opcodes.ASM9) {
                         @Override
                         public void visitMethodInsn(int opcode, String o, String n, String d, boolean isInterface) {
@@ -296,15 +317,15 @@ public final class NativeClasses1201 {
                         }
 
                         private void note(String o, String n, String d) {
-                            if (n.equals(name) && (owner == null || owner.equals(o)) && (desc == null || desc.equals(d))) seen[1] = true;
+                            if (n.equals(name) && (owner == null || owner.equals(o)) && (desc == null || desc.equals(d))) callers.add(method + descriptor);
                         }
                     };
                 }
             }, ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
         } catch (IOException | RuntimeException ignored) {
-            return true;
+            return null;
         }
-        return !seen[0] || seen[1];
+        return callers;
     }
 
     private static Info read(InputStream in) throws IOException {

@@ -120,7 +120,7 @@ public class BlockSilverfish extends Block {
 
     @Override
     public void getSubBlocks(Item item, CreativeTabs tab, List list) {
-        for (int i = 0; i < 6; ++i) list.add(new ItemStack(item, 1, i));
+        for (int i = 0, n = mcc$before17() ? 3 : 6; i < n; ++i) list.add(new ItemStack(item, 1, i));
     }
 
     /** Broken by anything but a player it lets the silverfish out as well. */

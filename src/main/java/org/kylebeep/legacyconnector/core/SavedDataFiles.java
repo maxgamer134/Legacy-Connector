@@ -338,6 +338,28 @@ public final class SavedDataFiles {
     }
 
     /**
+     * A mod that names its data after a class of the game asked for it under the relocated name until mods were told the original ones
+     * ({@code SavedNameKeys}): that file gets the name asked for now, if there is none of it yet.
+     */
+    public static void adoptOlder(DimensionDataStorage storage, String name, String[] roots) {
+        if (storage == null) return;
+        for (String older : org.kylebeep.legacyconnector.compat.jdk.SavedNameKeys.older(name, roots)) {
+            try {
+                Path folder = folder(storage);
+                if (folder == null) return;
+                Path source = folder.resolve(file(storage, older) + ".dat"), target = folder.resolve(file(storage, name) + ".dat");
+                if (Files.exists(target)) return;
+                if (!Files.isRegularFile(source)) continue;
+                Files.move(source, target);
+                LOG.info("Legacy saved data {} is {} now", source.getFileName(), target.getFileName());
+                return;
+            } catch (Exception e) {
+                LOG.error("Could not look for the saved data {} under its older name", name, e);
+            }
+        }
+    }
+
+    /**
      * Renames {@code legacy_<name>.dat} to {@code <name>.dat} in the data folder of {@code storage} (once per folder), for every
      * name {@link #file} would not prefix. A file that exists under the new name wins and the old one is left alone; a file that
      * cannot be renamed is skipped (logged once), and never fails the world load.

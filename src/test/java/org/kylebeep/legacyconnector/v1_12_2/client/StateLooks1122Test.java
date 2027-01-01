@@ -632,6 +632,21 @@ class StateLooks1122Test {
         assertFalse(StateLooks1122.of(block).mayShow(Set.of(sprite(sprites, NS + ":blocks/none"), sprite(sprites, "minecraft:block/stone"))));
     }
 
+    /** A model names the game's textures with and without "minecraft:", and in capitals: a connected texture for one is found either way. */
+    @Test
+    void aTextureWithoutADomainIsTheGames() throws Exception {
+        Fixture block = pump("game_textured_pump");
+        file("models/block/named", "{'parent':'block/cube_all','textures':{'all':'blocks/Glass'}}");
+        file("blockstates/game_textured_pump", pump(3).replace("@core", "@named"));
+        translate();
+        var looks = Assets1122.stateLooks().get(block);
+        assertFalse(looks.gameModels(), "else every texture of the game would do");
+        StateLooks1122.begin(Map.of(block, looks), atlas(), f -> null);
+        var sprites = atlas();
+        assertTrue(StateLooks1122.of(block).mayShow(Set.of(sprite(sprites, "minecraft:block/glass"))), looks.textures().toString());
+        assertFalse(StateLooks1122.of(block).mayShow(Set.of(sprite(sprites, "minecraft:block/dirt"), sprite(sprites, NS + ":block/glass"))));
+    }
+
     private static TextureAtlasSprite sprite(Function<net.minecraft.client.resources.model.Material, TextureAtlasSprite> atlas, String name) {
         return atlas.apply(new net.minecraft.client.resources.model.Material(TextureAtlas.LOCATION_BLOCKS, net.minecraft.resources.ResourceLocation.parse(name)));
     }

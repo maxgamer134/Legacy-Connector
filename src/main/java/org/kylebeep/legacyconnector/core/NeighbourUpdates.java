@@ -53,8 +53,17 @@ public final class NeighbourUpdates {
     }
 
     private static boolean write(LevelAccessor level, BlockPos pos, BlockState state, int flags) {
-        if (UnloadingChunk.writing()) UnloadingChunk.wrote(level, pos);
         int how = level instanceof ServerLevel ? quiet(flags) : flags;
+        if (UnloadingChunk.writing()) {
+            if (UnloadingChunk.keeps(level, pos, state, flags)) return true;
+            if (UnloadingChunk.leavingTile() && level instanceof ServerLevel server) {
+                // the blocks around may stand in the chunk that goes: they hear of it when that is done
+                boolean changed = level.setBlock(pos, state, how & ~Block.UPDATE_NEIGHBORS | Block.UPDATE_KNOWN_SHAPE);
+                if (changed && (flags & Block.UPDATE_NEIGHBORS) != 0) UnloadingChunk.tellLater(server, pos, state);
+                return changed;
+            }
+            UnloadingChunk.wrote(level, pos);
+        }
         if (!enter(level, pos)) return level.setBlock(pos, state, how);
         try {
             return level.setBlock(pos, state, how);
@@ -267,7 +276,7 @@ public final class NeighbourUpdates {
         }
         atEdge++;
         try {
-            handlers.run();
+            ArrivingChunks.telling(level, handlers);
         } finally {
             atEdge--;
         }

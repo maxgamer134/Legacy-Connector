@@ -26,6 +26,17 @@ public class TileEntityFlowerPot extends TileEntity implements org.kylebeep.lega
         this.flowerPotData = data;
     }
 
+    /** There is no block entity behind it: it has the level itself. */
+    @Override
+    public net.minecraft.world.level.LevelAccessor mcc$keptOn() {
+        return mcc$level == null ? null : mcc$level.isRegion() ? mcc$level.fullLevel() : mcc$level.get();
+    }
+
+    @Override
+    public void mcc$left() {
+        mcc$level = null;
+    }
+
     /** View of the vanilla flower pot at a position. */
     public TileEntityFlowerPot(net.minecraft.world.level.LevelAccessor level, net.minecraft.core.BlockPos pos) {
         this.mcc$level = new org.kylebeep.legacyconnector.core.worldgen.RegionRef(level);

@@ -380,6 +380,7 @@ public class RenderChunk {
         }
         VisGraph graph = new VisGraph();
         java.util.Set<legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntity> global = new java.util.HashSet<>();
+        java.util.List<Object> found = new java.util.ArrayList<>(0); // what the hooks of TILE_FOUND collect for those of BLOCKS_DONE
         if (!cache.isEmpty()) {
             renderChunksUpdated++;
             BlockRenderLayer[] layers = BlockRenderLayer.values();
@@ -394,6 +395,7 @@ public class RenderChunk {
                     if (block.hasTileEntity(state)) {
                         var tile = cache.getTileEntity(new BlockPos(pos), legacyconnector.v1_12_2.net.minecraft.world.chunk.Chunk.EnumCreateEntityType.CHECK);
                         if (tile != null) {
+                            if (CoremodSitesR8B1122.TILE_FOUND.listed() && CoremodSitesR8B1122.TILE_FOUND.active()) CoremodSitesR8B1122.TILE_FOUND.fire(found, tile);
                             var renderer = legacyconnector.v1_12_2.net.minecraft.client.renderer.tileentity.TileEntityRendererDispatcher.instance.getRenderer(tile);
                             if (renderer != null) {
                                 // one that is drawn from anywhere is the renderer's alone since 1.9; 1.8.9 kept it in the chunk's list as well
@@ -424,6 +426,7 @@ public class RenderChunk {
                 if (compiled.isLayerStarted(layer)) postRenderBlocks(layer, x, y, z, generator.getRegionRenderCacheBuilder().getWorldRendererByLayer(layer), compiled);
             }
         }
+        if (CoremodSitesR8B1122.BLOCKS_DONE.listed() && CoremodSitesR8B1122.BLOCKS_DONE.active()) CoremodSitesR8B1122.BLOCKS_DONE.fire(this, found);
         compiled.setVisibility(graph.computeVisibility());
         mcc$lockCompileTask.lock();
         try {

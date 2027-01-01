@@ -125,7 +125,7 @@ public final class CoremodMixinCheck1122 {
         "net.minecraft.client.renderer.chunk.SectionRenderDispatcher$RenderSection$RebuildTask=legacyconnector$coremodR8CompileSection,legacyconnector$coremodR8Compile",
         "net.minecraft.client.renderer.chunk.SectionRenderDispatcher$RenderSection=legacyconnector$coremodR8SectionMoved",
         "net.minecraft.client.renderer.chunk.SectionRenderDispatcher$RenderSection$ResortTransparencyTask=legacyconnector$coremodR8Resort",
-        "net.minecraft.client.renderer.chunk.SectionCompiler=legacyconnector$coremodR8LayerType,legacyconnector$coremodR8LayerBuilt",
+        "net.minecraft.client.renderer.chunk.SectionCompiler=legacyconnector$coremodR8BlockEntity,legacyconnector$coremodR8LayersFilled",
     };
 
     private CoremodMixinCheck1122() {}

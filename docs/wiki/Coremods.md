@@ -71,6 +71,11 @@ replays what the patch did instead. State: experimental; it is keyed by Minecraf
    - 1.7.10 lightmap places, shared with 1.12.2's (`CoremodLightmap1122`, the `_1710` sites): the sun brightness call of `updateLightmap` (same
      key, hooks that take 1.7.10's world) and the factors on the finished red, green and blue (keyed by the `fconst_0` before each), both in
      `LightTexture.updateLightTexture`. Galacticraft's space light; client scenario `gc1710-lightmap`.
+   - 1.12.2 chunk compile places (`CoremodSitesR8B1122`), for coremods that put their own geometry into the terrain: each tile entity `rebuildChunk` finds
+     (`TILE_FOUND`), every started layer's `postRenderBlocks`, the end of the blocks (`BLOCKS_DONE`), every started layer's `uploadChunk`, in that order and
+     with the layers in 1.12.2's order. They run in `SectionCompiler.compile`; what a hook puts in the layer's legacy buffer is appended to the 1.21 mesh. The
+     layers a block with a tile entity says it renders in are started also when its model is empty. With Sodium the vanilla compile does not run and neither
+     do these places.
    - Forge's `BlockPane.canPaneConnectTo` replaced whole (CoFH Core) -> `CoremodSitesMobs.PANE_CONNECTS_AT`, at every `attachsTo` call of
      `IronBarsBlock` (placement, by side; neighbour updates), adding connections only. Client scenario `cofh1710-pane`.
    - `ChunkProviderServer.populate`'s check before the mods' world generators (Galacticraft keeps other mods' ores out of its worlds) ->

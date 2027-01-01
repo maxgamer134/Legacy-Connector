@@ -894,3 +894,19 @@ net/minecraft/data/worldgen/Features$States	CALCITE	Lnet/minecraft/world/level/b
 net/minecraft/data/worldgen/Features$States	SMOOTH_BASALT	Lnet/minecraft/world/level/block/state/BlockState;	-	none	org/kylebeep/legacyconnector/v1_20_1/migrate/LateGaps1201.smoothBasalt
 # vanilla's own block placer registry (1.18 dropped placers): the layer's
 net/minecraft/core/Registry	BLOCK_PLACER_TYPES	Lnet/minecraft/core/Registry;	-	none	org/kylebeep/legacyconnector/v1_17_1/world/BlockPlacerType1171.vanillaRegistry
+net/minecraft/world/level/levelgen/feature/Feature	GROWING_PLANT	Lnet/minecraft/world/level/levelgen/feature/Feature;	-	none	org/kylebeep/legacyconnector/v1_17_1/world/GrowingPlantFeature1171.growingPlant
+net/minecraft/data/worldgen/Carvers	PROTOTYPE_CAVE	Lnet/minecraft/world/level/levelgen/carver/ConfiguredWorldCarver;	-	none-name	org/kylebeep/legacyconnector/v1_16_5/world/VanillaCarvers1165.field
+net/minecraft/data/worldgen/Carvers	PROTOTYPE_CANYON	Lnet/minecraft/world/level/levelgen/carver/ConfiguredWorldCarver;	-	none-name	org/kylebeep/legacyconnector/v1_16_5/world/VanillaCarvers1165.field
+net/minecraft/data/worldgen/Carvers	PROTOTYPE_CREVICE	Lnet/minecraft/world/level/levelgen/carver/ConfiguredWorldCarver;	-	none-name	org/kylebeep/legacyconnector/v1_16_5/world/VanillaCarvers1165.field
+# 1.17 Features' lists of ore targets and its two ore configurations made of them (1.18 rebuilt them inside OreFeatures)
+net/minecraft/data/worldgen/Features	ORE_IRON_TARGET_LIST	Lcom/google/common/collect/ImmutableList;	-	none-name	org/kylebeep/legacyconnector/v1_17_1/world/OreTargets1171.list
+net/minecraft/data/worldgen/Features	ORE_REDSTONE_TARGET_LIST	Lcom/google/common/collect/ImmutableList;	-	none-name	org/kylebeep/legacyconnector/v1_17_1/world/OreTargets1171.list
+net/minecraft/data/worldgen/Features	ORE_GOLD_TARGET_LIST	Lcom/google/common/collect/ImmutableList;	-	none-name	org/kylebeep/legacyconnector/v1_17_1/world/OreTargets1171.list
+net/minecraft/data/worldgen/Features	ORE_DIAMOND_TARGET_LIST	Lcom/google/common/collect/ImmutableList;	-	none-name	org/kylebeep/legacyconnector/v1_17_1/world/OreTargets1171.list
+net/minecraft/data/worldgen/Features	ORE_LAPIS_TARGET_LIST	Lcom/google/common/collect/ImmutableList;	-	none-name	org/kylebeep/legacyconnector/v1_17_1/world/OreTargets1171.list
+net/minecraft/data/worldgen/Features	ORE_EMERALD_TARGET_LIST	Lcom/google/common/collect/ImmutableList;	-	none-name	org/kylebeep/legacyconnector/v1_17_1/world/OreTargets1171.list
+net/minecraft/data/worldgen/Features	ORE_COPPER_TARGET_LIST	Lcom/google/common/collect/ImmutableList;	-	none-name	org/kylebeep/legacyconnector/v1_17_1/world/OreTargets1171.list
+net/minecraft/data/worldgen/Features	ORE_COAL_TARGET_LIST	Lcom/google/common/collect/ImmutableList;	-	none-name	org/kylebeep/legacyconnector/v1_17_1/world/OreTargets1171.list
+net/minecraft/data/worldgen/Features	ORE_INFESTED_TARGET_LIST	Lcom/google/common/collect/ImmutableList;	-	none-name	org/kylebeep/legacyconnector/v1_17_1/world/OreTargets1171.list
+net/minecraft/data/worldgen/Features	ORE_IRON_CONFIG	Lnet/minecraft/world/level/levelgen/feature/configurations/OreConfiguration;	-	none-name	org/kylebeep/legacyconnector/v1_17_1/world/OreTargets1171.config
+net/minecraft/data/worldgen/Features	ORE_REDSTONE_CONFIG	Lnet/minecraft/world/level/levelgen/feature/configurations/OreConfiguration;	-	none-name	org/kylebeep/legacyconnector/v1_17_1/world/OreTargets1171.config

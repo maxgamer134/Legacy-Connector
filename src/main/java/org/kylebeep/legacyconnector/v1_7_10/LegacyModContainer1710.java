@@ -6,6 +6,7 @@ import java.util.Map;
 import legacyconnector.v1_7_10.cpw.mods.fml.common.ModContainer;
 import legacyconnector.v1_7_10.cpw.mods.fml.common.ModMetadata;
 import org.kylebeep.legacyconnector.core.LegacyModRecord;
+import org.kylebeep.legacyconnector.core.ModValues;
 
 /** The legacy-facing ModContainer of a 1.7.10 mod, plus the "currently active mod" used to attribute registrations. */
 public final class LegacyModContainer1710 extends legacyconnector.v1_7_10.cpw.mods.fml.common.FMLModContainer implements ModContainer {
@@ -86,6 +87,16 @@ public final class LegacyModContainer1710 extends legacyconnector.v1_7_10.cpw.mo
         return metadata;
     }
 
+    private Map<String, String> customProperties = EMPTY_PROPERTIES;
+    private Disableable disableability = Disableable.RESTART;
+
+    /** FML read these two of the annotation's values when it constructed the mod. */
+    void constructed() {
+        Map<String, Object> values = ModValues.of(record);
+        customProperties = ModValues.customProperties(values, EMPTY_PROPERTIES);
+        disableability = Disableable.valueOf(ModValues.disableable(values, ModValues.required(record)));
+    }
+
     /** Whether the jar's {@code mcmod.info} was read into {@link #metadata} (when a mod or the mod list asks first). */
     private boolean described;
 
@@ -122,7 +133,12 @@ public final class LegacyModContainer1710 extends legacyconnector.v1_7_10.cpw.mo
 
     @Override
     public Map<String, String> getCustomModProperties() {
-        return new HashMap<>();
+        return customProperties;
+    }
+
+    @Override
+    public Disableable canBeDisabled() {
+        return disableability;
     }
 
     /** Hands a lifecycle event to the mod's handlers with the mod active (as FML did), e.g. a missing-mappings event a mod builds. */

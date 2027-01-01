@@ -504,15 +504,12 @@ public final class EnumExtensions1201 {
         return "[" + String.join(", ", params) + "]";
     }
 
-    private static final Pattern MODS_BLOCK = Pattern.compile("(?m)^\\s*\\[\\[mods\\]\\]\\s*(?:#.*)?$");   // "[[mods]] #mandatory": the template's trailing comment
-    private static final Pattern MOD_ID = Pattern.compile("(?m)^\\s*modId\\s*=\\s*[\"']([^\"']+)[\"']");
+    private static final Pattern MODS_BLOCK = Pattern.compile("(?m)^\\s*\\[\\[\\h*mods\\h*\\]\\]\\s*(?:#.*)?$");   // "[[mods]] #mandatory": the template's trailing comment
 
     /** The first mod id the toml declares (the mod the declaration belongs to), or null. */
     public static String firstModId(String toml) {
-        Matcher block = MODS_BLOCK.matcher(toml);
-        if (!block.find()) return null;
-        Matcher id = MOD_ID.matcher(toml);
-        return id.find(block.end()) ? id.group(1) : null;
+        List<String> ids = org.kylebeep.legacyconnector.loader.ModsToml.modIds(toml);
+        return ids.isEmpty() ? null : ids.get(0);
     }
 
     /** Adds {@code enumExtensions} to the first {@code [[mods]]} block (replacing one the jar had: a 1.20.1 jar had none). */

@@ -34,7 +34,6 @@ public class BlockDeadBush extends legacyconnector.v1_7_10.net.minecraft.block.B
 
     @Override
     protected boolean canPlaceBlockOn(legacyconnector.v1_7_10.net.minecraft.block.Block block) {
-        if (mcc$vanilla != null) return super.canPlaceBlockOn(block);
         return block == legacyconnector.v1_7_10.net.minecraft.init.Blocks.sand || block == legacyconnector.v1_7_10.net.minecraft.init.Blocks.hardened_clay || block == legacyconnector.v1_7_10.net.minecraft.init.Blocks.stained_hardened_clay || block == legacyconnector.v1_7_10.net.minecraft.init.Blocks.dirt;
     }
 

@@ -1,0 +1,113 @@
+endcity/base_floor 10x4x10 8a892871e810dc9d air:0=250 end_bricks:0=54 purpur_block:0=68 purpur_pillar:0=12 purpur_stairs:3=2 stained_glass:2=12 structure_block:0=2
+endcity/base_roof 12x2x12 4eb18df5109c814f air:0=140 end_rod:1=4 purpur_block:0=100 purpur_stairs:0=6 purpur_stairs:1=6 purpur_stairs:2=6 purpur_stairs:3=6 purpur_stairs:4=5 purpur_stairs:5=5 purpur_stairs:6=5 purpur_stairs:7=5
+endcity/bridge_end 5x6x2 8f230ca7d6cea3b2 air:0=29 end_rod:1=2 purpur_block:0=21 purpur_pillar:8=1 purpur_slab:0=2 purpur_slab:8=2 purpur_stairs:2=3
+endcity/bridge_gentle_stairs 5x7x8 e61c58432c5bd97d air:0=202 purpur_block:0=42 purpur_pillar:8=2 purpur_slab:0=12 purpur_stairs:0=7 purpur_stairs:1=7 purpur_stairs:4=4 purpur_stairs:5=4
+endcity/bridge_piece 5x6x4 50613d7701fe8ca9 air:0=86 purpur_block:0=20 purpur_pillar:8=4 purpur_stairs:0=3 purpur_stairs:1=3 purpur_stairs:4=2 purpur_stairs:5=2
+endcity/bridge_steep_stairs 5x7x4 00b5b9cfb414f6a0 air:0=99 purpur_block:0=15 purpur_pillar:8=2 purpur_stairs:0=3 purpur_stairs:1=3 purpur_stairs:3=12 purpur_stairs:4=3 purpur_stairs:5=3
+endcity/fat_tower_base 13x4x13 945b4b555642bc90 air:0=501 end_rod:2=1 end_rod:3=1 end_rod:4=1 end_rod:5=1 purpur_block:0=80 purpur_pillar:0=80 purpur_pillar:4=2 purpur_pillar:8=2 purpur_slab:0=3 purpur_stairs:4=1 purpur_stairs:5=1 purpur_stairs:6=1 purpur_stairs:7=1
+endcity/fat_tower_middle 13x8x13 f1b747fc4532621e air:0=1098 end_rod:2=2 end_rod:3=2 end_rod:4=2 end_rod:5=2 purpur_block:0=62 purpur_pillar:0=154 purpur_pillar:4=5 purpur_pillar:8=5 purpur_slab:0=8 purpur_stairs:4=2 purpur_stairs:5=2 purpur_stairs:6=2 purpur_stairs:7=2 structure_block:0=4
+endcity/fat_tower_top 17x6x17 b50e0d564db913fc air:0=1084 chest:2=1 chest:5=1 end_bricks:0=106 end_rod:1=4 purpur_block:0=352 purpur_pillar:0=18 purpur_slab:0=6 purpur_slab:8=3 purpur_stairs:0=18 purpur_stairs:1=15 purpur_stairs:2=19 purpur_stairs:3=19 purpur_stairs:4=15 purpur_stairs:5=15 purpur_stairs:6=15 purpur_stairs:7=15 stained_glass:2=26 structure_block:0=2
+endcity/second_floor 12x8x12 de9ed5382254c789 air:0=890 end_bricks:0=84 end_rod:1=4 purpur_block:0=95 purpur_pillar:0=12 purpur_slab:0=4 purpur_slab:8=3 purpur_stairs:0=4 purpur_stairs:1=4 purpur_stairs:2=4 purpur_stairs:3=4 purpur_stairs:4=7 purpur_stairs:5=7 purpur_stairs:6=7 purpur_stairs:7=7 stained_glass:2=16
+endcity/second_floor_2 12x8x12 d68e4cd009cfadff air:0=906 end_bricks:0=82 end_rod:1=4 purpur_block:0=70 purpur_pillar:0=12 purpur_slab:0=3 purpur_slab:8=6 purpur_stairs:0=7 purpur_stairs:1=5 purpur_stairs:2=5 purpur_stairs:3=5 purpur_stairs:4=11 purpur_stairs:5=7 purpur_stairs:6=7 purpur_stairs:7=7 stained_glass:2=14 structure_block:0=1
+endcity/second_roof 14x2x14 d7539877058292d6 air:0=192 end_rod:1=4 purpur_block:0=144 purpur_stairs:0=6 purpur_stairs:1=6 purpur_stairs:2=6 purpur_stairs:3=6 purpur_stairs:4=7 purpur_stairs:5=7 purpur_stairs:6=7 purpur_stairs:7=7
+endcity/ship 13x24x29 c8b01eda6faf0dcb air:0=8113 brewing_stand:5=1 chest:3=2 end_bricks:0=36 end_rod:1=5 end_rod:3=1 ladder:3=14 obsidian:0=26 purpur_block:0=557 purpur_pillar:0=38 purpur_pillar:8=59 purpur_slab:8=7 purpur_stairs:0=22 purpur_stairs:1=22 purpur_stairs:2=19 purpur_stairs:3=24 purpur_stairs:4=27 purpur_stairs:5=26 purpur_stairs:6=11 purpur_stairs:7=24 skull:2=1 stained_glass:2=7 structure_block:0=6
+endcity/third_floor 14x8x14 be0242a954661b0a air:0=1213 end_bricks:0=90 end_rod:1=4 purpur_block:0=140 purpur_pillar:0=18 purpur_slab:0=4 purpur_slab:8=3 purpur_stairs:0=11 purpur_stairs:1=11 purpur_stairs:2=6 purpur_stairs:3=8 purpur_stairs:4=7 purpur_stairs:5=7 purpur_stairs:6=7 purpur_stairs:7=7 stained_glass:2=32
+endcity/third_floor_b 14x8x14 b51f49649ba580cc air:0=1226 end_bricks:0=90 end_rod:0=4 end_rod:1=4 ladder:4=4 purpur_block:0=102 purpur_pillar:0=12 purpur_slab:8=26 purpur_stairs:0=7 purpur_stairs:1=8 purpur_stairs:2=7 purpur_stairs:3=8 purpur_stairs:4=8 purpur_stairs:5=9 purpur_stairs:6=8 purpur_stairs:7=9 stained_glass:2=32 structure_block:0=4
+endcity/third_floor_c 14x8x14 6ba68f9f194c8c12 air:0=1235 chest:3=1 end_bricks:0=98 end_rod:1=4 end_rod:3=2 ender_chest:3=1 purpur_block:0=132 purpur_pillar:0=12 purpur_stairs:0=10 purpur_stairs:1=6 purpur_stairs:2=6 purpur_stairs:3=6 purpur_stairs:4=7 purpur_stairs:5=7 purpur_stairs:6=7 purpur_stairs:7=7 stained_glass:2=24 structure_block:0=3
+endcity/third_roof 16x2x16 1184eb4bb006ca11 air:0=252 end_rod:1=4 purpur_block:0=196 purpur_stairs:0=6 purpur_stairs:1=6 purpur_stairs:2=6 purpur_stairs:3=6 purpur_stairs:4=10 purpur_stairs:5=9 purpur_stairs:6=8 purpur_stairs:7=9
+endcity/tower_base 7x7x7 013544b65b0b080f air:0=253 ladder:2=3 purpur_block:0=40 purpur_pillar:0=35 purpur_pillar:4=2 purpur_pillar:8=2 purpur_slab:0=4 purpur_stairs:4=1 purpur_stairs:5=1 purpur_stairs:6=1 purpur_stairs:7=1
+endcity/tower_floor 7x4x7 ca100094798a5a02 air:0=108 purpur_block:0=21 purpur_pillar:0=36 purpur_slab:0=3 purpur_stairs:4=7 purpur_stairs:5=7 purpur_stairs:6=7 purpur_stairs:7=7
+endcity/tower_piece 7x4x7 b9f029c91c145f3f air:0=140 purpur_block:0=12 purpur_pillar:0=32 purpur_pillar:4=2 purpur_pillar:8=2 purpur_slab:0=4 purpur_stairs:4=1 purpur_stairs:5=1 purpur_stairs:6=1 purpur_stairs:7=1
+endcity/tower_top 9x5x9 cdc4b03b9790a656 air:0=224 end_bricks:0=26 end_rod:1=4 purpur_block:0=66 purpur_pillar:0=12 purpur_slab:0=2 purpur_stairs:0=6 purpur_stairs:1=6 purpur_stairs:2=6 purpur_stairs:3=6 purpur_stairs:4=9 purpur_stairs:5=8 purpur_stairs:6=7 purpur_stairs:7=8 stained_glass:2=6 structure_block:0=1 wall_banner:2=2 wall_banner:3=2 wall_banner:4=2 wall_banner:5=2
+fossils/fossil_skull_01 6x5x7 3dca1babfe056178 bone_block:0=24 bone_block:4=44 bone_block:8=18
+fossils/fossil_skull_01_coal 6x5x7 178a247b5aff22de coal_ore:0=86
+fossils/fossil_skull_02 7x5x5 e957714c74a27bbb bone_block:0=25 bone_block:4=44 bone_block:8=6
+fossils/fossil_skull_02_coal 7x5x5 1bbb2f76cb7d686d coal_ore:0=75
+fossils/fossil_skull_03 5x4x5 3f3152223ab094f1 bone_block:0=11 bone_block:4=35 bone_block:8=12
+fossils/fossil_skull_03_coal 5x4x5 84c3cca51f01e5c1 coal_ore:0=58
+fossils/fossil_skull_04 4x4x4 d18803c6ce8dcb4e bone_block:0=18 bone_block:4=14
+fossils/fossil_skull_04_coal 4x4x4 91195fe504274e80 coal_ore:0=32
+fossils/fossil_spine_01 3x3x13 d21e7947492ebb3c bone_block:0=24 bone_block:8=13
+fossils/fossil_spine_01_coal 3x3x13 e71a9d45ac3de2f6 coal_ore:0=37
+fossils/fossil_spine_02 5x4x13 c2635377e9f74d16 bone_block:0=24 bone_block:4=24 bone_block:8=13
+fossils/fossil_spine_02_coal 5x4x13 c831edaea9af9e43 coal_ore:0=61
+fossils/fossil_spine_03 7x4x13 00d76e7d48a050eb bone_block:0=36 bone_block:4=48 bone_block:8=13
+fossils/fossil_spine_03_coal 7x4x13 abd6971318c108ea coal_ore:0=104
+fossils/fossil_spine_04 9x5x13 f7880cfb394dc8b8 bone_block:0=36 bone_block:4=72 bone_block:8=13
+fossils/fossil_spine_04_coal 9x5x13 d5c6c80e85ab2ef0 coal_ore:0=121
+igloo/igloo_bottom 7x6x9 41a5ceaf0384e582 air:0=64 brewing_stand:2=1 carpet:14=2 cauldron:2=1 chest:5=1 flower_pot:0=1 iron_bars:0=4 ladder:2=4 monster_egg:2=6 monster_egg:3=1 monster_egg:5=2 spruce_stairs:6=1 spruce_stairs:7=1 stone:0=11 stone:6=1 stonebrick:0=104 stonebrick:1=17 stonebrick:2=8 stonebrick:3=7 structure_block:0=1 torch:3=1 torch:4=2 wall_sign:3=1 web:0=1 wooden_slab:9=1
+igloo/igloo_middle 3x3x3 3f0261535ed4f56d ladder:2=3 stonebrick:0=12
+igloo/igloo_top 7x5x8 6d05127f6e701204 air:0=38 bed:0=1 bed:8=1 carpet:0=9 carpet:8=3 crafting_table:0=1 furnace:5=1 ice:0=2 redstone_torch:5=1 snow:0=94 trapdoor:8=1
+mansion/1x1_a1 7x8x7 f7534600eef9bb0e air:0=281 cobblestone:0=40 cobblestone_wall:0=10 flower_pot:0=5 planks:2=49 stone_stairs:1=5 stone_stairs:2=1 stone_stairs:3=1
+mansion/1x1_a2 7x8x7 fd4d640301c9598d air:0=248 cobblestone:0=12 dark_oak_stairs:5=7 dark_oak_stairs:6=6 dark_oak_stairs:7=6 ladder:2=5 ladder:3=5 ladder:5=5 planks:2=49 pumpkin:3=1 rail:0=4 rail:1=12 rail:6=1 rail:9=1 stone_stairs:1=5 stone_stairs:2=5 stone_stairs:3=5 stone_stairs:5=5 stone_stairs:6=5 stone_stairs:7=5
+mansion/1x1_a3 7x8x7 816f3d6c29cdef11 air:0=315 carpet:8=3 cobblestone:0=8 flower_pot:0=3 oak_stairs:0=2 oak_stairs:3=1 planks:0=1 planks:2=49 stone_stairs:5=3 stone_stairs:6=5 stone_stairs:7=2
+mansion/1x1_a4 7x8x7 107be18908a26b0e air:0=206 carpet:7=15 carpet:8=13 fence:0=68 log2:1=16 log2:5=10 log2:9=14 planks:2=49 structure_block:0=1
+mansion/1x1_a5 7x8x7 8e23012cf1985182 air:0=252 cobblestone:0=46 dark_oak_stairs:4=6 dark_oak_stairs:5=6 dark_oak_stairs:6=5 dark_oak_stairs:7=5 flower_pot:0=1 planks:2=49 planks:5=7 stone_slab:3=6 stone_stairs:0=4 stone_stairs:2=2 stone_stairs:3=2 stone_stairs:5=1
+mansion/1x1_as1 7x8x7 273d5cea3cfa47fe air:0=222 cobblestone:0=120 planks:2=49 structure_block:0=1
+mansion/1x1_as2 7x8x7 1a80c29eaec1b254 air:0=247 mob_spawner:0=1 planks:2=49 web:0=95
+mansion/1x1_as3 7x8x7 c4a1b016328e2454 air:0=323 diamond_block:0=1 obsidian:0=19 planks:2=49
+mansion/1x1_as4 7x8x7 cce082336d79eab5 air:0=307 planks:2=85
+mansion/1x1_b1 7x11x7 0492c5c323deddb1 air:0=403 birch_fence:0=6 birch_stairs:1=4 birch_stairs:2=2 birch_stairs:3=3 birch_stairs:4=8 birch_stairs:5=7 birch_stairs:6=8 birch_stairs:7=7 carpet:6=1 flower_pot:0=1 planks:2=80 wooden_slab:10=7 wooden_slab:2=2
+mansion/1x1_b2 7x11x7 122c32c3c9676469 air:0=446 carpet:15=2 carpet:8=10 dark_oak_fence:0=2 dark_oak_stairs:0=2 dark_oak_stairs:1=2 oak_stairs:0=1 oak_stairs:2=2 oak_stairs:3=1 oak_stairs:4=1 oak_stairs:5=2 oak_stairs:6=4 oak_stairs:7=3 planks:0=2 planks:2=49 planks:5=10
+mansion/1x1_b3 7x11x7 ae222af40c4cd029 air:0=452 cobblestone:0=13 dark_oak_fence:0=1 leaves2:5=1 planks:0=1 planks:2=49 stone_slab:3=7 stone_stairs:5=2 stone_stairs:6=1 wooden_slab:0=6 wool:0=2 wool:14=4
+mansion/1x1_b4 7x11x7 f58bfa694c722583 air:0=417 bookshelf:0=12 dark_oak_stairs:4=5 dark_oak_stairs:5=6 dark_oak_stairs:6=6 dark_oak_stairs:7=7 flower_pot:0=1 oak_stairs:1=3 oak_stairs:2=3 oak_stairs:3=3 planks:0=20 planks:2=49 wooden_slab:0=7
+mansion/1x1_b5 7x11x7 f24cb85374547d66 air:0=406 cauldron:3=1 chest:2=1 fence:0=55 flower_pot:0=5 planks:0=16 planks:2=49 vine:2=3 vine:4=3
+mansion/1x2_a1 7x8x15 1e64c9b4492818ca air:0=627 cobblestone:0=82 planks:2=105 stone_slab:3=12 stone_stairs:2=11 structure_block:0=2 wall_banner:2=1
+mansion/1x2_a2 7x8x15 591b848bc910b21c air:0=601 carpet:0=1 dark_oak_fence:0=6 dark_oak_stairs:2=3 farmland:0=1 farmland:7=31 log2:1=30 oak_stairs:0=1 oak_stairs:5=2 oak_stairs:7=1 planks:2=105 planks:5=4 torch:1=2 torch:2=2 torch:3=1 torch:4=1 water:0=8 waterlily:0=8 wheat:0=26 wheat:1=6
+mansion/1x2_a3 7x8x15 e14aa0e693753752 air:0=515 anvil:9=1 double_stone_slab:0=15 lava:0=2 planks:2=105 stone:6=146 stone_slab:0=52 stone_slab:8=3 structure_block:0=1
+mansion/1x2_a4 7x8x15 228bed8e1d49f5be air:0=408 carpet:13=39 chest:4=1 dirt:0=58 ladder:3=7 ladder:4=14 ladder:5=21 planks:0=129 planks:2=105 sapling:5=58
+mansion/1x2_a5 7x8x15 d198e52ce0c131f4 air:0=614 planks:2=105 wool:11=46 wool:3=56 wool:9=19
+mansion/1x2_a6 7x8x15 b88533720bc8a9e1 air:0=606 chest:2=1 dirt:0=9 leaves2:5=79 log2:1=20 planks:2=105 planks:5=20
+mansion/1x2_a7 7x8x15 a77aaeb848c0e79c air:0=557 brown_mushroom:0=10 chest:3=1 dirt:1=21 fence:0=20 log2:1=20 oak_stairs:0=10 oak_stairs:1=10 oak_stairs:2=2 oak_stairs:7=2 planks:0=71 planks:2=105 red_mushroom:0=11
+mansion/1x2_a8 7x8x15 f95a8b09c735aac3 air:0=481 dirt:0=32 farmland:7=32 fence:0=1 log2:1=28 log2:5=5 log2:9=9 melon_block:0=16 melon_stem:7=16 planks:0=20 planks:2=105 planks:5=40 pumpkin:2=16 pumpkin_stem:7=16 structure_block:0=1 torch:5=1 water:0=16 wooden_slab:0=5
+mansion/1x2_a9 7x8x15 e5c1af28fb51f312 air:0=509 chest:4=12 chest:5=30 planks:0=66 planks:2=105 structure_block:0=1 wooden_slab:0=30 wooden_slab:8=87
+mansion/1x2_b1 7x8x15 5de585fdbe8b6288 air:0=488 carpet:12=4 cauldron:0=1 cobblestone:0=211 cobblestone_wall:0=71 iron_door:3=2 iron_door:8=1 iron_door:9=1 lever:3=1 planks:2=42 redstone_wire:0=5 stone_slab:3=6 stone_stairs:4=3 stone_stairs:5=3 structure_block:0=1
+mansion/1x2_b2 7x8x15 36020306df2e4e46 air:0=489 carpet:12=2 cauldron:0=1 cobblestone:0=213 cobblestone_wall:0=8 iron_door:3=1 iron_door:9=1 lever:3=1 oak_stairs:3=1 oak_stairs:5=3 oak_stairs:6=1 oak_stairs:7=2 planks:0=2 planks:2=105 stone_slab:3=6 stone_stairs:5=3 structure_block:0=1
+mansion/1x2_b3 7x8x15 6444ef2c426fb405 air:0=668 log2:1=30 log2:5=35 planks:2=105 structure_block:0=2
+mansion/1x2_b4 7x8x15 fc48ddeef00f2e83 air:0=394 planks:0=1 planks:2=105 planks:5=289 structure_block:0=1 wooden_slab:0=26 wooden_slab:8=24
+mansion/1x2_b5 7x8x15 99f7af1e903e8808 air:0=684 planks:2=105 planks:5=14 wool:0=2 wool:13=2 wool:15=2 wool:7=5 wool:8=26
+mansion/1x2_c1 7x11x15 46acd0f68bc8f673 air:0=974 carpet:0=19 carpet:7=5 dark_oak_fence:0=13 flower_pot:0=1 oak_stairs:0=2 oak_stairs:1=2 oak_stairs:4=5 oak_stairs:5=7 oak_stairs:7=5 planks:0=8 planks:2=105 torch:5=4 wooden_slab:8=5
+mansion/1x2_c2 7x11x15 2c14b46be26c7c7d air:0=1019 carpet:0=1 carpet:10=8 carpet:6=4 flower_pot:0=1 oak_stairs:0=1 oak_stairs:5=3 planks:2=105 wooden_slab:8=1 wool:0=12
+mansion/1x2_c3 7x11x15 3464346716975954 air:0=1003 carpet:11=12 carpet:3=6 flower_pot:0=1 oak_stairs:0=1 oak_stairs:4=4 planks:0=2 planks:2=105 structure_block:0=3 wool:0=18
+mansion/1x2_c4 7x11x15 d3fa12da37b94696 air:0=938 bookshelf:0=24 fence:0=16 flower_pot:0=4 oak_stairs:1=3 oak_stairs:2=3 oak_stairs:4=18 oak_stairs:5=16 oak_stairs:6=6 oak_stairs:7=8 planks:0=14 planks:2=105
+mansion/1x2_c_stairs 7x22x15 69839fbd44130c80 air:0=1874 birch_stairs:0=9 birch_stairs:1=7 birch_stairs:2=10 carpet:14=24 cobblestone:0=135 cobblestone_wall:0=3 dark_oak_stairs:3=7 dark_oak_stairs:7=7 planks:2=123 planks:5=14 stone_stairs:0=8 stone_stairs:1=8 stone_stairs:2=24 stone_stairs:3=4 stone_stairs:4=11 stone_stairs:5=5 wool:0=2 wool:13=2 wool:15=2 wool:7=5 wool:8=26
+mansion/1x2_d1 7x11x15 34438ab57fb51025 air:0=939 birch_stairs:2=3 birch_stairs:6=1 bookshelf:0=1 carpet:14=9 carpet:8=1 fence:0=16 flower_pot:0=2 oak_stairs:0=4 oak_stairs:1=5 oak_stairs:3=3 oak_stairs:4=2 oak_stairs:6=1 oak_stairs:7=2 planks:0=13 planks:2=112 wall_banner:2=3 wooden_slab:8=26 wool:0=12
+mansion/1x2_d2 7x11x15 65cb95225fc0dd67 air:0=902 carpet:14=9 carpet:3=2 carpet:9=4 dark_oak_door:3=2 dark_oak_door:9=2 fence:0=7 flower_pot:0=1 ladder:2=6 oak_stairs:1=3 oak_stairs:2=4 oak_stairs:3=11 planks:0=78 planks:2=105 structure_block:0=1 wool:0=18
+mansion/1x2_d3 7x11x15 4f5905acacf7bef5 air:0=901 carpet:0=6 carpet:15=1 cobblestone:0=101 planks:2=105 stone_slab:3=9 stone_stairs:0=5 stone_stairs:1=5 stone_stairs:2=3 stone_stairs:3=6 stone_stairs:4=3 stone_stairs:5=3 stone_stairs:7=2 structure_block:0=3 wall_banner:3=2
+mansion/1x2_d4 7x11x15 8cce1b6367aa864d air:0=886 planks:2=105 wool:0=12 wool:15=150 wool:5=2
+mansion/1x2_d5 7x11x15 07dd6d789600f237 air:0=939 planks:2=105 wool:0=98 wool:1=11 wool:7=2
+mansion/1x2_d_stairs 7x22x15 9b9d1495210f14c0 air:0=1906 birch_stairs:0=8 birch_stairs:1=7 birch_stairs:3=11 birch_stairs:4=5 birch_stairs:5=4 carpet:0=2 carpet:14=12 cobblestone:0=117 dark_oak_stairs:2=7 dark_oak_stairs:6=7 planks:2=112 planks:5=14 stone_stairs:0=8 stone_stairs:1=8 stone_stairs:3=29 stone_stairs:4=8 stone_stairs:5=8 wool:0=2 wool:13=2 wool:15=2 wool:7=5 wool:8=26
+mansion/1x2_s1 7x8x15 c784673f8447e74d air:0=726 dark_oak_fence:0=4 planks:2=105 structure_block:0=1 torch:5=4
+mansion/1x2_s2 7x8x15 987beaf285595900 air:0=678 monster_egg:1=24 planks:2=105 stone_stairs:3=9 tnt:0=2 trapped_chest:3=1 wool:1=9 wool:13=12
+mansion/1x2_se1 7x11x15 5b8884aebe8d4f25 air:0=772 dark_oak_stairs:0=15 dark_oak_stairs:1=15 log2:1=72 log2:9=30 planks:2=105 planks:5=144 structure_block:0=2
+mansion/2x2_a1 15x8x15 b28fd479a9a78053 air:0=881 carpet:12=12 cauldron:0=4 cobblestone:0=597 cobblestone_wall:0=39 iron_bars:0=3 iron_door:1=2 iron_door:2=2 iron_door:8=1 iron_door:9=3 lever:1=2 lever:4=2 planks:2=225 stone:6=4 stone_slab:3=20 stone_stairs:4=1 stone_stairs:5=1 structure_block:0=1
+mansion/2x2_a2 15x8x15 5d5193fe605ed010 air:0=1325 carpet:14=32 chest:4=12 chest:5=14 flower_pot:0=2 planks:0=111 planks:2=225 structure_block:0=1 wooden_slab:0=26 wooden_slab:8=52
+mansion/2x2_a3 15x8x15 e04a9bc603426e7a air:0=1352 lapis_block:0=1 planks:2=225 wool:0=4 wool:12=18 wool:13=2 wool:15=7 wool:4=4 wool:7=5 wool:8=182
+mansion/2x2_a4 15x8x15 099f0a57e887364e air:0=1313 dirt:0=9 leaves2:5=62 log2:1=4 planks:2=225 stone:6=124 stone_slab:0=48 water:0=2 water:1=2 water:2=2 water:3=2 water:4=2 water:5=2 water:6=2 water:7=1
+mansion/2x2_b1 15x11x15 4ac9db307e7e24c3 air:0=2150 carpet:0=14 carpet:2=4 fence:0=12 flower_pot:0=3 oak_stairs:0=1 oak_stairs:1=2 oak_stairs:2=3 oak_stairs:3=3 oak_stairs:4=6 oak_stairs:5=6 oak_stairs:6=6 oak_stairs:7=6 planks:0=14 planks:2=225 structure_block:0=3 torch:5=8 wooden_slab:0=1 wooden_slab:8=8
+mansion/2x2_b2 15x11x15 c77ae6e96eff576b air:0=2129 carpet:0=10 fence:0=16 flower_pot:0=5 oak_stairs:1=4 oak_stairs:2=3 oak_stairs:3=3 oak_stairs:4=10 oak_stairs:5=9 oak_stairs:6=15 oak_stairs:7=14 planks:0=21 planks:2=225 structure_block:0=3 torch:5=8
+mansion/2x2_b3 15x11x15 f6990f4d1aeb2b12 air:0=1952 bookshelf:0=180 oak_stairs:1=7 oak_stairs:2=12 oak_stairs:3=13 planks:0=82 planks:2=225 wooden_slab:8=4
+mansion/2x2_b4 15x11x15 ed39f895ad8fa3ea air:0=2136 bookshelf:0=9 carpet:11=8 carpet:4=3 carpet:5=14 fence:0=9 oak_stairs:0=2 oak_stairs:1=2 oak_stairs:2=2 oak_stairs:3=2 oak_stairs:4=5 oak_stairs:5=5 oak_stairs:6=5 oak_stairs:7=5 planks:0=36 planks:2=225 structure_block:0=3 torch:5=4
+mansion/2x2_b5 15x11x15 e666d3d8befdfd43 air:0=1930 dark_oak_fence:0=46 dark_oak_fence_gate:3=2 double_stone_slab:0=49 fence:0=52 ladder:4=10 oak_stairs:4=2 oak_stairs:5=1 oak_stairs:6=1 oak_stairs:7=1 planks:0=152 planks:2=225 stone_slab:0=3 structure_block:0=1
+mansion/2x2_s1 15x11x15 8a957fc664816a47 air:0=2015 diamond_block:0=1 glass:0=99 lava:0=25 obsidian:0=110 planks:2=225
+mansion/carpet_east 2x1x5 8c7644bf43e08600 carpet:0=2 carpet:14=6
+mansion/carpet_north 5x1x2 94fec6a865c28137 carpet:0=2 carpet:14=6
+mansion/carpet_south 8x8x3 ca92295568a160a4 air:0=110 carpet:0=4 carpet:14=9 dark_oak_fence:0=2 planks:2=24 planks:5=21 torch:5=2
+mansion/carpet_south_2 8x11x3 87e26ae144f7fa1f air:0=166 carpet:0=4 carpet:14=9 dark_oak_fence:0=2 dark_oak_stairs:4=1 dark_oak_stairs:5=1 planks:2=24 planks:5=30 torch:5=2
+mansion/carpet_west 3x8x8 10600db100703d8e air:0=110 carpet:0=4 carpet:14=9 dark_oak_fence:0=2 planks:2=24 planks:5=21 torch:5=2
+mansion/carpet_west_2 3x11x8 63107d626cf4fe07 air:0=165 carpet:0=4 carpet:14=9 dark_oak_fence:0=2 dark_oak_stairs:6=1 dark_oak_stairs:7=1 planks:2=24 planks:5=30 torch:5=2
+mansion/corridor_floor 7x8x7 02fdc831a9366a67 air:0=318 carpet:0=16 carpet:14=9 planks:2=49
+mansion/entrance 21x19x16 0f075708dcf252de air:0=4550 birch_fence:0=17 carpet:0=40 carpet:14=191 cobblestone:0=222 cobblestone_wall:0=19 dark_oak_fence:0=18 dark_oak_stairs:4=1 dark_oak_stairs:5=17 dark_oak_stairs:6=9 dark_oak_stairs:7=8 glass_pane:0=40 log2:1=1 log2:5=94 log2:9=51 planks:2=355 planks:5=498 stone_slab:3=25 stone_stairs:0=20 stone_stairs:1=29 stone_stairs:2=18 stone_stairs:3=17 stone_stairs:4=7 stone_stairs:5=18 stone_stairs:6=9 stone_stairs:7=10 torch:5=4
+mansion/indoors_door 1x8x8 5b35b10483ce0e4a air:0=10 dark_oak_stairs:6=1 dark_oak_stairs:7=1 planks:2=8 planks:5=44
+mansion/indoors_door_2 1x11x8 857f0418865df43d air:0=10 dark_oak_stairs:6=1 dark_oak_stairs:7=1 log2:5=8 planks:2=8 planks:5=60
+mansion/indoors_wall 1x8x8 432d547241c0f5b6 log2:5=8 planks:2=8 planks:5=48
+mansion/indoors_wall_2 1x11x8 e6adbc4abb6e5935 log2:5=16 planks:2=8 planks:5=64
+mansion/roof 8x1x8 1f47a17c8edc316d planks:5=64
+mansion/roof_corner 4x4x4 46ec8077e51c9c3f air:0=20 cobblestone:0=8 dark_oak_stairs:1=6 dark_oak_stairs:3=9 dark_oak_stairs:6=1 planks:5=12
+mansion/roof_front 4x4x8 ea1c77c90bdb8da0 air:0=46 cobblestone:0=16 dark_oak_stairs:1=24 dark_oak_stairs:4=8 planks:5=32
+mansion/roof_inner_corner 4x4x4 b5619452ddfd768a air:0=6 cobblestone:0=8 dark_oak_stairs:1=3 dark_oak_stairs:2=6 dark_oak_stairs:4=3 dark_oak_stairs:7=4 planks:5=20
+mansion/small_wall 2x4x8 667631a0742e121e air:0=20 cobblestone:0=8 log2:5=3 planks:5=21 stone_stairs:1=3 stone_stairs:2=1 stone_stairs:3=1 stone_stairs:5=3 stone_stairs:6=1 stone_stairs:7=1
+mansion/small_wall_corner 2x4x2 61920470b9283efc cobblestone:0=13 cobblestone_wall:0=3
+mansion/wall_corner 9x8x2 560433c203e91f8c cobblestone:0=25 cobblestone_wall:0=7
+mansion/wall_flat 2x8x8 ec7d52963c57b98f air:0=47 cobblestone:0=16 cobblestone_wall:0=3 log2:5=4 planks:5=52 stone_stairs:5=3 stone_stairs:6=1 stone_stairs:7=1
+mansion/wall_window 2x8x8 186aba90700c7cc0 air:0=34 cobblestone:0=15 cobblestone_wall:0=6 dark_oak_fence:0=4 glass_pane:0=12 log2:5=13 log2:9=6 planks:5=31 stone_stairs:1=2 stone_stairs:5=3 stone_stairs:6=1 stone_stairs:7=1

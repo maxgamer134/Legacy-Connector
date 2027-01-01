@@ -12,6 +12,5 @@ public abstract class IBeeModifierBase implements legacyconnector.v1_7_10.forest
     @Override public boolean isHellish() { return false; }
     @Override public boolean isSealed() { return false; }
     @Override public boolean isSelfLighted() { return false; }
-    @Override public boolean isSelfUnlighted() { return false; }
     @Override public boolean isSunlightSimulated() { return false; }
 }

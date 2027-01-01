@@ -47,16 +47,26 @@ public final class RegistrySuppliers1165 {
      * type of that kind (1.18 made them data; the values are the game's built-in ones).
      */
     public static DimensionType dimensionType(String field) {
-        return DIMENSION_TYPES.computeIfAbsent(field, f -> {
-            net.minecraft.resources.ResourceKey<DimensionType> key = switch (f) {
-                case "DEFAULT_NETHER" -> net.minecraft.world.level.dimension.BuiltinDimensionTypes.NETHER;
-                case "DEFAULT_END" -> net.minecraft.world.level.dimension.BuiltinDimensionTypes.END;
-                case "DEFAULT_OVERWORLD_CAVES" -> net.minecraft.world.level.dimension.BuiltinDimensionTypes.OVERWORLD_CAVES;
-                default -> net.minecraft.world.level.dimension.BuiltinDimensionTypes.OVERWORLD;
-            };
-            return net.minecraft.data.registries.VanillaRegistries.createLookup().lookupOrThrow(net.minecraft.core.registries.Registries.DIMENSION_TYPE)
-                    .getOrThrow(key).value();
-        });
+        return DIMENSION_TYPES.computeIfAbsent(field, f -> net.minecraft.data.registries.VanillaRegistries.createLookup()
+                .lookupOrThrow(net.minecraft.core.registries.Registries.DIMENSION_TYPE).getOrThrow(constantKey(f)).value());
+    }
+
+    private static net.minecraft.resources.ResourceKey<DimensionType> constantKey(String field) {
+        return switch (field) {
+            case "DEFAULT_NETHER" -> net.minecraft.world.level.dimension.BuiltinDimensionTypes.NETHER;
+            case "DEFAULT_END" -> net.minecraft.world.level.dimension.BuiltinDimensionTypes.END;
+            case "DEFAULT_OVERWORLD_CAVES" -> net.minecraft.world.level.dimension.BuiltinDimensionTypes.OVERWORLD_CAVES;
+            default -> net.minecraft.world.level.dimension.BuiltinDimensionTypes.OVERWORLD;
+        };
+    }
+
+    /**
+     * The name of the game's dimension type {@code type} stands for when it is one of the constants above ({@link #dimensionType}), else null. By
+     * identity: a type read from a world's data never equals its built-in copy (the light level providers inside have no equality).
+     */
+    static net.minecraft.resources.ResourceKey<DimensionType> constantName(DimensionType type) {
+        for (var e : DIMENSION_TYPES.entrySet()) if (e.getValue() == type) return constantKey(e.getKey());
+        return null;
     }
 
     public static Codec<Supplier<Biome>> biomeCodec() {

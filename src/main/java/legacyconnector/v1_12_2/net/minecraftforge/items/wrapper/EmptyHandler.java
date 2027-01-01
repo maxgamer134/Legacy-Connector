@@ -36,4 +36,9 @@ public class EmptyHandler implements IItemHandlerModifiable {
     public int getSlotLimit(int slot) {
         return 0;
     }
+
+    @Override
+    public boolean isItemValid(int slot, ItemStack stack) {
+        return false;
+    }
 }

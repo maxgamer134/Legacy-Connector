@@ -243,6 +243,11 @@ class DeniedKindsTest {
         assertEquals(Kind.ICE, DeniedKinds.kindOf(ResourceLocation.parse("minecraft:freeze_top_layer")));
         assertEquals(Kind.FLOWERS, DeniedKinds.kindOf(ResourceLocation.parse("minecraft:flower_default")));
         assertEquals(Kind.SPRING_LAVA, DeniedKinds.kindOf(ResourceLocation.parse("minecraft:spring_lava_frozen")));
+        assertEquals(Kind.NETHER_LAVA, DeniedKinds.kindOf(ResourceLocation.parse("minecraft:spring_open")));
+        assertEquals(Kind.FIRE, DeniedKinds.kindOf(ResourceLocation.parse("minecraft:patch_soul_fire")));
+        assertEquals(Kind.GLOWSTONE, DeniedKinds.kindOf(ResourceLocation.parse("minecraft:glowstone_extra")));
+        assertEquals(Kind.NETHER_MAGMA, DeniedKinds.kindOf(ResourceLocation.parse("minecraft:ore_magma")));
+        assertEquals(Kind.NETHER_LAVA2, DeniedKinds.kindOf(ResourceLocation.parse("minecraft:spring_closed_double")));
         assertNull(DeniedKinds.kindOf(ResourceLocation.parse("minecraft:ore_diamond")));
         assertNull(DeniedKinds.kindOf(ResourceLocation.parse("othermod:monster_room")));
     }

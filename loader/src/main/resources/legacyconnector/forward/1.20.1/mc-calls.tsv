@@ -647,6 +647,22 @@ com/google/gson/JsonSerializationContext	serialize	(Ljava/lang/Object;Ljava/lang
 com/google/gson/Gson	toJsonTree	(Ljava/lang/Object;)Lcom/google/gson/JsonElement;@virtual	GsonTags1201	toJsonTree	-
 com/google/gson/Gson	toJson	(Ljava/lang/Object;)Ljava/lang/String;@virtual	GsonTags1201	toJson	-
 java/lang/Object	toString	()Ljava/lang/String;@virtual	ObjectNames1201	objectName	-
+# java.util's own text of a list, set, map or Optional asks its items and stacks where no row reaches
+java/util/AbstractCollection	toString	()Ljava/lang/String;@virtual	ObjectNames1201	objectName	(Ljava/lang/Object;)Ljava/lang/String;
+java/util/AbstractList	toString	()Ljava/lang/String;@virtual	ObjectNames1201	objectName	(Ljava/lang/Object;)Ljava/lang/String;
+java/util/AbstractMap	toString	()Ljava/lang/String;@virtual	ObjectNames1201	objectName	(Ljava/lang/Object;)Ljava/lang/String;
+java/util/AbstractSet	toString	()Ljava/lang/String;@virtual	ObjectNames1201	objectName	(Ljava/lang/Object;)Ljava/lang/String;
+java/util/ArrayDeque	toString	()Ljava/lang/String;@virtual	ObjectNames1201	objectName	(Ljava/lang/Object;)Ljava/lang/String;
+java/util/ArrayList	toString	()Ljava/lang/String;@virtual	ObjectNames1201	objectName	(Ljava/lang/Object;)Ljava/lang/String;
+java/util/HashMap	toString	()Ljava/lang/String;@virtual	ObjectNames1201	objectName	(Ljava/lang/Object;)Ljava/lang/String;
+java/util/HashSet	toString	()Ljava/lang/String;@virtual	ObjectNames1201	objectName	(Ljava/lang/Object;)Ljava/lang/String;
+java/util/LinkedHashMap	toString	()Ljava/lang/String;@virtual	ObjectNames1201	objectName	(Ljava/lang/Object;)Ljava/lang/String;
+java/util/LinkedHashSet	toString	()Ljava/lang/String;@virtual	ObjectNames1201	objectName	(Ljava/lang/Object;)Ljava/lang/String;
+java/util/LinkedList	toString	()Ljava/lang/String;@virtual	ObjectNames1201	objectName	(Ljava/lang/Object;)Ljava/lang/String;
+java/util/Optional	toString	()Ljava/lang/String;@virtual	ObjectNames1201	objectName	(Ljava/lang/Object;)Ljava/lang/String;
+java/util/TreeMap	toString	()Ljava/lang/String;@virtual	ObjectNames1201	objectName	(Ljava/lang/Object;)Ljava/lang/String;
+java/util/TreeSet	toString	()Ljava/lang/String;@virtual	ObjectNames1201	objectName	(Ljava/lang/Object;)Ljava/lang/String;
+net/minecraft/core/NonNullList	toString	()Ljava/lang/String;@virtual	ObjectNames1201	objectName	(Ljava/lang/Object;)Ljava/lang/String;
 java/lang/String	valueOf	(Ljava/lang/Object;)Ljava/lang/String;	ObjectNames1201	stringOf	-
 # the same text through Java 8's string concatenation (jars up to 1.16.5) and through the other ways of making text of an object
 java/lang/StringBuilder	append	(Ljava/lang/Object;)Ljava/lang/StringBuilder;@virtual	ObjectNames1201	append	-
@@ -1943,6 +1959,9 @@ javax/script/ScriptEngineManager	getEngineByName	(Ljava/lang/String;)Ljavax/scri
 javax/script/ScriptEngineManager	getEngineByExtension	(Ljava/lang/String;)Ljavax/script/ScriptEngine;	org/kylebeep/legacyconnector/compat/jdk/ScriptEngineCompat	getEngineByExtension	(Ljavax/script/ScriptEngineManager;Ljava/lang/String;)Ljavax/script/ScriptEngine;
 javax/script/ScriptEngineManager	getEngineByMimeType	(Ljava/lang/String;)Ljavax/script/ScriptEngine;	org/kylebeep/legacyconnector/compat/jdk/ScriptEngineCompat	getEngineByMimeType	(Ljavax/script/ScriptEngineManager;Ljava/lang/String;)Ljavax/script/ScriptEngine;
 javax/script/ScriptEngineManager	getEngineFactories	()Ljava/util/List;	org/kylebeep/legacyconnector/compat/jdk/ScriptEngineCompat	getEngineFactories	(Ljavax/script/ScriptEngineManager;)Ljava/util/List;
+# The size of the drawing area set with OpenGL's own call: the game is told as well (DrawTargets)
+org/lwjgl/opengl/GL11	glViewport	(IIII)V	org/kylebeep/legacyconnector/core/client/DrawTargets	glViewport	-
+org/lwjgl/opengl/GL11C	glViewport	(IIII)V	org/kylebeep/legacyconnector/core/client/DrawTargets	glViewport	-
 # Direct LWJGL3 / GlStateManager shader uploads from 1.16.5-1.20.1 mods: translate legacy GLSL 1.10/1.20/1.30 to GLSL 1.50 for Core Profile drivers
 org/lwjgl/opengl/GL20	glShaderSource	(ILjava/lang/CharSequence;)V	ShaderCompat1201	glShaderSource	-
 org/lwjgl/opengl/GL20	glShaderSource	(I[Ljava/lang/CharSequence;)V	ShaderCompat1201	glShaderSource	-
@@ -2316,6 +2335,24 @@ net/minecraft/data/recipes/SimpleCookingRecipeBuilder	<init>	(Lnet/minecraft/dat
 net/minecraft/data/recipes/SimpleCookingRecipeBuilder	generic	(Lnet/minecraft/world/item/crafting/Ingredient;Lnet/minecraft/data/recipes/RecipeCategory;Lnet/minecraft/world/level/ItemLike;FILnet/minecraft/world/item/crafting/RecipeSerializer;)Lnet/minecraft/data/recipes/SimpleCookingRecipeBuilder;	RecipeBuilders1201	generic
 net/minecraft/data/recipes/SingleItemRecipeBuilder	<init>	(Lnet/minecraft/data/recipes/RecipeCategory;Lnet/minecraft/world/item/crafting/RecipeSerializer;Lnet/minecraft/world/item/crafting/Ingredient;Lnet/minecraft/world/level/ItemLike;I)V	RecipeBuilders1201	newSingleItem
 net/minecraft/data/recipes/CraftingRecipeBuilder	determineBookCategory	(Lnet/minecraft/data/recipes/RecipeCategory;)Lnet/minecraft/world/item/crafting/CraftingBookCategory;	RecipeBuilders1201	determineBookCategory
+# block loot in a running game (a mod building the drops of its own blocks at each loot load): what 1.21.1 made instance methods, and the builder without
+# registries. The instance helpers kept their shape.
+net/minecraft/data/loot/BlockLootSubProvider	createSelfDropDispatchTable	(Lnet/minecraft/world/level/block/Block;Lnet/minecraft/world/level/storage/loot/predicates/LootItemCondition$Builder;Lnet/minecraft/world/level/storage/loot/entries/LootPoolEntryContainer$Builder;)Lnet/minecraft/world/level/storage/loot/LootTable$Builder;	org/kylebeep/legacyconnector/v1_19_2/migrate/BlockLoot1192	createSelfDropDispatchTable	-
+net/minecraft/data/loot/BlockLootSubProvider	createSilkTouchDispatchTable	(Lnet/minecraft/world/level/block/Block;Lnet/minecraft/world/level/storage/loot/entries/LootPoolEntryContainer$Builder;)Lnet/minecraft/world/level/storage/loot/LootTable$Builder;	org/kylebeep/legacyconnector/v1_19_2/migrate/BlockLoot1192	createSilkTouchDispatchTable	-
+net/minecraft/data/loot/BlockLootSubProvider	createShearsDispatchTable	(Lnet/minecraft/world/level/block/Block;Lnet/minecraft/world/level/storage/loot/entries/LootPoolEntryContainer$Builder;)Lnet/minecraft/world/level/storage/loot/LootTable$Builder;	org/kylebeep/legacyconnector/v1_19_2/migrate/BlockLoot1192	createShearsDispatchTable	-
+net/minecraft/data/loot/BlockLootSubProvider	createSilkTouchOrShearsDispatchTable	(Lnet/minecraft/world/level/block/Block;Lnet/minecraft/world/level/storage/loot/entries/LootPoolEntryContainer$Builder;)Lnet/minecraft/world/level/storage/loot/LootTable$Builder;	org/kylebeep/legacyconnector/v1_19_2/migrate/BlockLoot1192	createSilkTouchOrShearsDispatchTable	-
+net/minecraft/data/loot/BlockLootSubProvider	createSilkTouchOnlyTable	(Lnet/minecraft/world/level/ItemLike;)Lnet/minecraft/world/level/storage/loot/LootTable$Builder;	org/kylebeep/legacyconnector/v1_19_2/migrate/BlockLoot1192	createSilkTouchOnlyTable	-
+net/minecraft/data/loot/BlockLootSubProvider	createShearsOnlyDrop	(Lnet/minecraft/world/level/ItemLike;)Lnet/minecraft/world/level/storage/loot/LootTable$Builder;	org/kylebeep/legacyconnector/v1_19_2/migrate/BlockLoot1192	createShearsOnlyDrop	-
+net/minecraft/data/loot/BlockLootSubProvider	createDoublePlantShearsDrop	(Lnet/minecraft/world/level/block/Block;)Lnet/minecraft/world/level/storage/loot/LootTable$Builder;	org/kylebeep/legacyconnector/v1_19_2/migrate/BlockLoot1192	createDoublePlantShearsDrop	-
+net/minecraft/data/loot/BlockLootSubProvider	createCandleCakeDrops	(Lnet/minecraft/world/level/block/Block;)Lnet/minecraft/world/level/storage/loot/LootTable$Builder;	org/kylebeep/legacyconnector/v1_19_2/migrate/BlockLoot1192	createCandleCakeDrops	-
+net/minecraft/data/loot/BlockLootSubProvider	createBeeNestDrop	(Lnet/minecraft/world/level/block/Block;)Lnet/minecraft/world/level/storage/loot/LootTable$Builder;	org/kylebeep/legacyconnector/v1_19_2/migrate/BlockLoot1192	createBeeNestDrop	-
+net/minecraft/data/loot/BlockLootSubProvider	createBeeHiveDrop	(Lnet/minecraft/world/level/block/Block;)Lnet/minecraft/world/level/storage/loot/LootTable$Builder;	org/kylebeep/legacyconnector/v1_19_2/migrate/BlockLoot1192	createBeeHiveDrop	-
+net/minecraft/data/loot/BlockLootSubProvider	createCaveVinesDrop	(Lnet/minecraft/world/level/block/Block;)Lnet/minecraft/world/level/storage/loot/LootTable$Builder;	org/kylebeep/legacyconnector/v1_19_2/migrate/BlockLoot1192	createCaveVinesDrop	-
+net/minecraft/data/loot/packs/VanillaBlockLoot	<init>	()V	BlockLoot1201	newVanilla	-
+# a recipe with a serializer of its own and no JSON (a tool that copies its tag); 1.21.1 takes the recipe
+net/minecraft/data/recipes/SpecialRecipeBuilder	special	(Lnet/minecraft/world/item/crafting/RecipeSerializer;)Lnet/minecraft/data/recipes/SpecialRecipeBuilder;	RecipeBuilders1201	special	-
+net/minecraft/data/recipes/SpecialRecipeBuilder	<init>	(Lnet/minecraft/world/item/crafting/RecipeSerializer;)V	RecipeBuilders1201	special	-
+net/minecraft/data/recipes/SpecialRecipeBuilder	save	(Ljava/util/function/Consumer;Ljava/lang/String;)V	RecipeBuilders1201	save	-
 # 1.20.1 loot and advancement members a loot viewer, a script mod's data export and recipe libraries use (LootDataId is LegacyLootDataId)
 net/minecraft/world/level/storage/loot/ValidationContext	enterElement	(Ljava/lang/String;Lorg/kylebeep/legacyconnector/v1_20_1/migrate/LegacyLootDataId;)Lnet/minecraft/world/level/storage/loot/ValidationContext;	LegacyLootData	enterElement
 net/minecraft/world/level/storage/loot/LootDataType	parser	()Lcom/google/gson/Gson;	LegacyLootData	parser
@@ -2561,6 +2598,7 @@ net/minecraft/world/level/gameevent/GameEvent	is	(Lnet/minecraft/tags/TagKey;)Z	
 net/minecraft/world/level/block/PressurePlateBlock	$get$sensitivity	()Lorg/kylebeep/legacyconnector/v1_20_1/migrate/LegacySensitivity;	org/kylebeep/legacyconnector/v1_19_2/migrate/LinkGaps1192	plateSensitivity	(Lnet/minecraft/world/level/block/PressurePlateBlock;)Lorg/kylebeep/legacyconnector/v1_20_1/migrate/LegacySensitivity;
 net/minecraft/world/level/block/SaplingBlock	$get$treeGrower	()Lorg/kylebeep/legacyconnector/v1_20_1/migrate/LegacyTreeGrower;	org/kylebeep/legacyconnector/v1_16_5/migrate/BlockItem1165	saplingGrower	-
 net/minecraft/world/level/block/entity/BeehiveBlockEntity	addOccupantWithPresetTicks	(Lnet/minecraft/world/entity/Entity;ZI)V	org/kylebeep/legacyconnector/v1_16_5/migrate/EntityAi1165	addOccupantWithPresetTicks	-
+net/minecraft/world/level/block/entity/BeehiveBlockEntity	addOccupant	(Lnet/minecraft/world/entity/Entity;Z)V	org/kylebeep/legacyconnector/v1_16_5/migrate/EntityAi1165	addOccupant	-
 net/minecraft/world/entity/raid/Raid	getLeaderBannerInstance	()Lnet/minecraft/world/item/ItemStack;	org/kylebeep/legacyconnector/v1_16_5/migrate/LinkGaps1165	leaderBanner	-
 net/minecraft/world/item/trading/MerchantOffer	$set$baseCostA	(Lnet/minecraft/world/item/ItemStack;)V	org/kylebeep/legacyconnector/v1_16_5/migrate/BlockItem1165	setOfferCostA	-
 net/minecraft/world/entity/ai/goal/TemptGoal	$set$items	(Lnet/minecraft/world/item/crafting/Ingredient;)V	MiscCompat	setTemptItems	-
@@ -2608,6 +2646,7 @@ net/minecraft/client/gui/components/ImageWidget	<init>	(IILnet/minecraft/resourc
 net/minecraft/client/gui/components/ImageWidget	<init>	(IIIILnet/minecraft/resources/ResourceLocation;)V	CallGapsClient1201	imageWidget	-
 # super.tickLeash() of a mod mob (the mark row above in mc-bridges): 1.21.1's leash tick
 net/minecraft/world/entity/Mob	tickLeash	()V@special	CallGaps1201	superTickLeash	(Lnet/minecraft/world/entity/Mob;)V
+net/minecraft/world/entity/Mob	tickLeash	()V	org/kylebeep/legacyconnector/v1_16_5/migrate/EntityAi1165	tickLeash	-
 net/minecraft/world/entity/Mob	$get$leashHolder	()Lnet/minecraft/world/entity/Entity;	CallGaps1201	leashHolder	-
 net/minecraft/world/entity/Mob	$get$leashInfoTag	()Lnet/minecraft/nbt/CompoundTag;	CallGaps1201	leashInfoTag	-
 net/minecraft/world/entity/Mob	restoreLeashFromSave	()V	CallGaps1201	restoreLeashFromSave	(Lnet/minecraft/world/entity/Mob;)V
@@ -2863,6 +2902,7 @@ net/minecraft/resources/ResourceLocation	<init>	([Ljava/lang/String;)V@special	=
 net/minecraft/world/level/storage/loot/entries/EntryGroup	<init>	([Lnet/minecraft/world/level/storage/loot/entries/LootPoolEntryContainer;[Lnet/minecraft/world/level/storage/loot/predicates/LootItemCondition;)V	org/kylebeep/legacyconnector/v1_16_5/migrate/Loot1165	entryGroup	-
 net/minecraft/world/level/storage/loot/entries/SequentialEntry	<init>	([Lnet/minecraft/world/level/storage/loot/entries/LootPoolEntryContainer;[Lnet/minecraft/world/level/storage/loot/predicates/LootItemCondition;)V	org/kylebeep/legacyconnector/v1_16_5/migrate/Loot1165	sequentialEntry	-
 net/minecraft/world/entity/Mob	getMeleeAttackRangeSqr	(Lnet/minecraft/world/entity/LivingEntity;)D	org/kylebeep/legacyconnector/v1_18_2/migrate/WorldMembers1182	meleeAttackRangeSqr	-
+net/minecraft/world/entity/Mob	getMeleeAttackRangeSqr	(Lnet/minecraft/world/entity/LivingEntity;)D@special	org/kylebeep/legacyconnector/v1_18_2/migrate/WorldMembers1182	meleeAttackRangeSqrSuper	-
 net/minecraft/client/renderer/blockentity/BeaconRenderer	renderPart	(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;FFFFIIFFFFFFFFFFFF)V	org/kylebeep/legacyconnector/v1_18_2/client/ClientMembers1182	beaconPart	-
 com/mojang/blaze3d/systems/RenderSystem	isInInitPhase	()Z	org/kylebeep/legacyconnector/v1_16_5/client/GlState1165	isInInitPhase	-
 com/mojang/blaze3d/systems/RenderSystem	isOnGameThread	()Z	org/kylebeep/legacyconnector/v1_16_5/client/GlState1165	isOnGameThread	-
@@ -3329,6 +3369,7 @@ net/minecraft/world/level/block/state/BlockState	getExplosionResistance	(Lnet/mi
 net/minecraft/world/level/chunk/ChunkGenerator	<init>	(Lnet/minecraft/world/level/LevelAccessor;Lnet/minecraft/world/level/biome/BiomeSource;)V	=args	1	(Lnet/minecraft/world/level/biome/BiomeSource;)V
 net/minecraft/world/level/chunk/LevelChunkSection	<init>	(ILnet/minecraft/core/Registry;)V	=args	1	(Lnet/minecraft/core/Registry;)V
 net/minecraft/world/level/lighting/LevelLightEngine	queueSectionData	(Lnet/minecraft/world/level/LightLayer;Lnet/minecraft/core/SectionPos;Lnet/minecraft/world/level/chunk/DataLayer;Z)V	=args	0,1,2	(Lnet/minecraft/world/level/LightLayer;Lnet/minecraft/core/SectionPos;Lnet/minecraft/world/level/chunk/DataLayer;)V
+net/neoforged/neoforge/event/level/block/CreateFluidSourceEvent	getLevel	()Lnet/minecraft/world/level/LevelReader;	=	getLevel	()Lnet/minecraft/world/level/Level;
 net/neoforged/neoforge/event/EventHooks	canCreateFluidSource	(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Z)Z	=args	0,1,2	(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Z
 net/neoforged/neoforge/event/EventHooks	getEntitySizeForge	(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/entity/Pose;Lnet/minecraft/world/entity/EntityDimensions;Lnet/minecraft/world/entity/EntityDimensions;F)Lnet/neoforged/neoforge/event/entity/EntityEvent$Size;	=args	0,1,2,3	(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/entity/Pose;Lnet/minecraft/world/entity/EntityDimensions;Lnet/minecraft/world/entity/EntityDimensions;)Lnet/neoforged/neoforge/event/entity/EntityEvent$Size;
 net/minecraft/world/entity/ai/goal/target/HurtByTargetGoal	<init>	(Lnet/minecraft/world/entity/PathfinderMob;Z[Ljava/lang/Class;)V	MiscCompat	hurtByTarget	(Lnet/minecraft/world/entity/PathfinderMob;Z[Ljava/lang/Class;)Lnet/minecraft/world/entity/ai/goal/target/HurtByTargetGoal;
@@ -3509,3 +3550,16 @@ net/minecraft/world/level/block/entity/BaseContainerBlockEntity	$get$itemHandler
 net/minecraft/world/level/block/entity/BaseContainerBlockEntity	$set$itemHandler	(Llegacyconnector/v1_20_1/net/minecraftforge/common/util/LazyOptional;)V	ContainerHandlers1201	setItemHandler	-
 net/minecraft/world/level/block/entity/ChestBlockEntity	$get$chestHandler	()Llegacyconnector/v1_20_1/net/minecraftforge/common/util/LazyOptional;	ContainerHandlers1201	chestHandler	-
 net/minecraft/world/level/block/entity/ChestBlockEntity	$set$chestHandler	(Llegacyconnector/v1_20_1/net/minecraftforge/common/util/LazyOptional;)V	ContainerHandlers1201	setChestHandler	-
+net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity	$get$handlers	()[Llegacyconnector/v1_20_1/net/minecraftforge/common/util/LazyOptional;	ContainerHandlers1201	sidedHandlers	(Lnet/minecraft/world/level/block/entity/BaseContainerBlockEntity;)[Llegacyconnector/v1_20_1/net/minecraftforge/common/util/LazyOptional;
+net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity	$set$handlers	([Llegacyconnector/v1_20_1/net/minecraftforge/common/util/LazyOptional;)V	ContainerHandlers1201	setSidedHandlers	(Lnet/minecraft/world/level/block/entity/BaseContainerBlockEntity;[Llegacyconnector/v1_20_1/net/minecraftforge/common/util/LazyOptional;)V
+net/minecraft/world/level/block/entity/BrewingStandBlockEntity	$get$handlers	()[Llegacyconnector/v1_20_1/net/minecraftforge/common/util/LazyOptional;	ContainerHandlers1201	sidedHandlers	(Lnet/minecraft/world/level/block/entity/BaseContainerBlockEntity;)[Llegacyconnector/v1_20_1/net/minecraftforge/common/util/LazyOptional;
+net/minecraft/world/level/block/entity/BrewingStandBlockEntity	$set$handlers	([Llegacyconnector/v1_20_1/net/minecraftforge/common/util/LazyOptional;)V	ContainerHandlers1201	setSidedHandlers	(Lnet/minecraft/world/level/block/entity/BaseContainerBlockEntity;[Llegacyconnector/v1_20_1/net/minecraftforge/common/util/LazyOptional;)V
+# the skin settings and the first page of the controls were grids of buttons up to 1.20.1: a button a mod puts there becomes a row of the list
+net/neoforged/neoforge/client/event/ScreenEvent$Init	addListener	(Lnet/minecraft/client/gui/components/events/GuiEventListener;)V	org/kylebeep/legacyconnector/client/InPlaceOptionRows	addUpTo1201	(Lnet/neoforged/neoforge/client/event/ScreenEvent$Init;Lnet/minecraft/client/gui/components/events/GuiEventListener;)V
+# a trim pattern had no decal flag before 1.20.2; a player who joins by a mod's hand has no cookie of the configuration phase
+net/minecraft/world/item/armortrim/TrimPattern	<init>	(Lnet/minecraft/resources/ResourceLocation;Lnet/minecraft/core/Holder;Lnet/minecraft/network/chat/Component;)V	=args	0,1,2,CallGaps1201.noDecal@2	(Lnet/minecraft/resources/ResourceLocation;Lnet/minecraft/core/Holder;Lnet/minecraft/network/chat/Component;Z)V
+net/minecraft/server/players/PlayerList	placeNewPlayer	(Lnet/minecraft/network/Connection;Lnet/minecraft/server/level/ServerPlayer;)V	=args	0,1,CallGaps1201.joinCookie@1	(Lnet/minecraft/network/Connection;Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/server/network/CommonListenerCookie;)V
+net/neoforged/neoforge/event/LootTableLoadEvent	<init>	(Lnet/minecraft/resources/ResourceLocation;Lnet/minecraft/world/level/storage/loot/LootTable;)V	=args	org/kylebeep/legacyconnector/v1_20_1/migrate/MigrateContext.provider@,0,1	(Lnet/minecraft/core/HolderLookup$Provider;Lnet/minecraft/resources/ResourceLocation;Lnet/minecraft/world/level/storage/loot/LootTable;)V
+# Forge's two questions of the dropped item renderer (NeoForge asks the item's client extensions; an override of shouldBob: DroppedItemLook1201)
+net/minecraft/client/renderer/entity/ItemEntityRenderer	shouldBob	()Z	org/kylebeep/legacyconnector/v1_20_1/migrate/DroppedItemLook1201	shouldBob	-
+net/minecraft/client/renderer/entity/ItemEntityRenderer	shouldSpreadItems	()Z	org/kylebeep/legacyconnector/v1_20_1/migrate/DroppedItemLook1201	shouldSpreadItems	-

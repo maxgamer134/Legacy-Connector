@@ -35,6 +35,22 @@ public final class LegacyTextureFilters {
         else SET.put(texture, filters.clone());
     }
 
+    /**
+     * A dynamic texture was uploaded and is bound: TextureUtil.uploadTexture set it to nearest and to repeat each time (func_147954_b(false, false) and
+     * setTextureClamped(false); setTextureBlurMipmap in 1.12.2), so what the code had set before is gone. Takes an
+     * Object: a dedicated server refuses the game's texture classes, and would load them to check a call from the old class.
+     */
+    public static void uploaded(Object texture) {
+        forget((AbstractTexture) texture);
+        com.mojang.blaze3d.platform.GlStateManager._texParameter(0x0DE1, 0x2802, 0x2901);
+        com.mojang.blaze3d.platform.GlStateManager._texParameter(0x0DE1, 0x2803, 0x2901);
+    }
+
+    static void forget(AbstractTexture texture) {
+        SET.remove(texture);
+        if (texture instanceof legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.DynamicTexture.Modern modern) modern.mcc$linear = false;
+    }
+
     /** The bound texture, when it is one of the game's atlases, has no filter of a mod any more. */
     public static void forgetBoundAtlas() {
         if (SET.isEmpty() || !com.mojang.blaze3d.systems.RenderSystem.isOnRenderThread()) return;

@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Proxy;
@@ -61,6 +62,18 @@ class TextsAndKills1122Test {
         assertEquals("Alex", score.getName());
         assertEquals("kills", score.getObjective());
         assertThrows(CommandException.class, () -> TextComponentUtils.processComponent(nobody(), new TextComponentScore("@e[r=1]", "kills"), null));
+    }
+
+    /** 1.12.2 sent the value with the text (ITextComponent.Serializer writes and reads "value"); a client has no scores to look one up in. */
+    @Test
+    void aResolvedScoreIsShownWithItsNumber() {
+        var score = new TextComponentScore("Alex", "kills");
+        assertTrue(score.mcc$modern().getContents() instanceof net.minecraft.network.chat.contents.ScoreContents, "not resolved yet: the game looks it up");
+        score.setValue("3");
+        score.getStyle().setColor(TextFormatting.RED);
+        var text = new TextComponentString("Points: ").appendSibling(score.appendText(" by Alex")).mcc$modern();
+        assertEquals("Points: 3 by Alex", text.getString());
+        assertEquals(net.minecraft.network.chat.TextColor.fromLegacyFormat(net.minecraft.ChatFormatting.RED), text.getSiblings().get(0).getStyle().getColor());
     }
 
     @Test

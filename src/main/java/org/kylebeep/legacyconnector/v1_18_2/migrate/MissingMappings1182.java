@@ -76,10 +76,20 @@ public class MissingMappings1182<T> extends GenericEvent<T> implements net.neofo
         return registry;
     }
 
-    /** Forge 1.16.5: the mappings of the mod whose listener runs. */
+    private net.neoforged.fml.ModContainer activeMod;
+
+    /** Forge 36: names the mod {@link #getMappings()} answers for. */
+    public void setModContainer(net.neoforged.fml.ModContainer mod) {
+        this.activeMod = mod;
+    }
+
+    /** Forge 36: the mappings of the mod named by {@link #setModContainer}, else of the mod whose listener runs; all of them when there is neither. */
     public ImmutableList<Mapping<T>> getMappings() {
-        net.neoforged.fml.ModContainer active = net.neoforged.fml.ModLoadingContext.get().getActiveContainer();
-        return active == null ? ImmutableList.of() : getMappings(active.getModId());
+        if (activeMod != null) return getMappings(activeMod.getModId());
+        // NeoForge answers the game's own container when no mod is active
+        if (net.neoforged.fml.ModList.get() == null) return getAllMappings();
+        String active = net.neoforged.fml.ModLoadingContext.get().getActiveContainer().getModId();
+        return active.equals("minecraft") ? getAllMappings() : getMappings(active);
     }
 
     @Override

@@ -29,8 +29,9 @@ public final class CrossOreDict {
         int stamp = -1;
         long builtAt;
         boolean incomplete;
-        Map<String, List<Entry>> byName = Map.of();
-        Map<net.minecraft.world.item.Item, Set<String>> byItem = Map.of();
+        // read outside the snapshot's lock while another thread may put newer ones in their place
+        volatile Map<String, List<Entry>> byName = Map.of();
+        volatile Map<net.minecraft.world.item.Item, Set<String>> byItem = Map.of();
         int entryCount = -1;
     }
 

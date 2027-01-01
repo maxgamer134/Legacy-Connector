@@ -44,6 +44,9 @@ public final class ExpFogSource {
         }
     }
 
+    /** The fog function of the terrain shaders of Sodium and of Embeddium, which took it over. */
+    public static final java.util.List<FogFunction> SODIUM_TERRAIN = java.util.List.of(new FogFunction("_linearFog", 0, 1, 2, 3, 4));
+
     /** The game's own: {@code fog.glsl}'s {@code linear_fog(inColor, vertexDistance, fogStart, fogEnd, fogColor)} and {@code linear_fog_fade(...)}. */
     public static final List<FogFunction> GAME = List.of(new FogFunction("linear_fog", 0, 1, 4, 2, 3), new FogFunction("linear_fog_fade", -1, 0, -1, 1, 2));
 

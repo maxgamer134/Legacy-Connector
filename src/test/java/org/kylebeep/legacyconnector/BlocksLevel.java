@@ -77,6 +77,11 @@ public final class BlocksLevel extends ServerLevel implements org.kylebeep.legac
     }
 
     private boolean writable;
+    /** Told of each block that {@link #writable} takes, before it stands there. */
+    public java.util.function.BiConsumer<BlockPos, BlockState> whenSet;
+
+    /** Told of each block that {@link #writable} took, once it stands there. */
+    public java.util.function.BiConsumer<BlockPos, BlockState> afterSet;
 
     /** Also takes the blocks that code puts into it, telling nothing about them. */
     public BlocksLevel writable() {
@@ -91,7 +96,9 @@ public final class BlocksLevel extends ServerLevel implements org.kylebeep.legac
         boolean changed = getBlockState(pos) != state;
         // as the game does while an item's use is recorded
         if (changed && captureBlockSnapshots) capturedBlockSnapshots.add(net.neoforged.neoforge.common.util.BlockSnapshot.create(dimension(), this, pos, flags));
+        if (changed && whenSet != null) whenSet.accept(pos, state);
         put(pos, state);
+        if (changed && afterSet != null) afterSet.accept(pos, state);
         return changed;
     }
 
@@ -627,10 +634,19 @@ public final class BlocksLevel extends ServerLevel implements org.kylebeep.legac
         return true;
     }
 
-    /** Nothing keeps the light out. */
+    /** The light everywhere, where a test says it; null: what the light engine has. */
+    public Integer light;
+    /** Whether the sky is seen; null: nothing keeps the light out. */
+    public Boolean sky;
+
     @Override
     public boolean canSeeSky(BlockPos pos) {
-        return true;
+        return sky == null || sky;
+    }
+
+    @Override
+    public int getRawBrightness(BlockPos pos, int darker) {
+        return light != null ? Math.max(0, light - darker) : super.getRawBrightness(pos, darker);
     }
 
     /** Nobody listens. */

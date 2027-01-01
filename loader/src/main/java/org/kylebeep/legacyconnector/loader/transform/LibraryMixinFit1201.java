@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.kylebeep.legacyconnector.loader.transform.compat.EmbeddiumNames1201;
 import org.kylebeep.legacyconnector.loader.transform.mixin1201.InjectionRepair;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
@@ -48,6 +49,9 @@ final class LibraryMixinFit1201 {
     /** Injectors whose handler takes one value of its own, then (optionally) the target method's first parameters. */
     private static final Set<String> VALUE_THEN_TARGET = Set.of(MIXIN + "injection/ModifyVariable;", MIXIN + "injection/ModifyConstant;", MIXIN + "injection/ModifyArgs;",
             MODIFY_RETURN, EXTRAS + "injector/ModifyExpressionValue;");
+    /** Injectors that act on one call (its arguments, its result, whether it is made), not on the method around it. */
+    private static final Set<String> OF_THE_CALL = Set.of(EXTRAS + "injector/wrapoperation/WrapOperation;", EXTRAS + "injector/ModifyExpressionValue;",
+            MIXIN + "injection/Redirect;", MIXIN + "injection/ModifyArg;", MIXIN + "injection/ModifyArgs;");
     private static final Pattern SELECTOR = Pattern.compile("^(?:L([^;]+);)?([A-Za-z0-9_$<>]+)(\\(.*)?$");
 
     /** Why the mixin class cannot go into its library targets as it stands ({@code target.member: reason}), or null when nothing speaks against it. */
@@ -126,6 +130,9 @@ final class LibraryMixinFit1201 {
         for (String target : targets) {
             String pkg = NativeClasses1201.packagePrefix(target, 4);
             String sibling = pkg == null ? null : MOVED.get(pkg);
+            if (sibling != null && Mc1201Tables.besideEmbeddium() && target.startsWith("me/jellysquid/mods/sodium/client/")) {
+                sibling = EmbeddiumNames1201.target("me/jellysquid/mods/sodium/client/render/chunk/RenderSection", sibling);
+            }
             if (sibling == null || Mc1201Tables.ofFallbackLibrary(target) || h.knows(target)) return null;
             if (Boolean.TRUE.equals(NativeClasses1201.presence(target)) || !NativeClasses1201.inLibraryPackage(sibling)) return null;
         }
@@ -241,6 +248,42 @@ final class LibraryMixinFit1201 {
             }
         }
         return changed;
+    }
+
+    /**
+     * A hook on a call that its method makes no longer, while exactly one other method of the class does: it follows the call there (a settings screen that
+     * made its pages in the constructor gets them from a static method now). Only injectors of the call itself, and only when the handler takes the new
+     * method; for a static one it is made static, if it never reads the instance. Returns one line per hook that moved.
+     */
+    static List<String> followCalls(ClassNode node, List<String> targets) {
+        List<String> moved = new ArrayList<>();
+        NativeClasses1201.Info info = targets.size() == 1 && (node.access & Opcodes.ACC_INTERFACE) == 0 ? info(targets.get(0)) : null;
+        if (info == null) return moved;
+        String target = targets.get(0);
+        for (MethodNode m : node.methods) {
+            for (AnnotationNode a : annotations(m)) {
+                if (!OF_THE_CALL.contains(a.desc) || selectors(a).size() != 1 || value(a, "slice") != null) continue;
+                Map<String, String> chosen = chosen(a, target, info);
+                String call = onlyCall(a);
+                if (chosen.size() != 1 || call == null) continue;
+                Set<String> now = NativeClasses1201.callers(target, call);
+                if (now.size() != 1 || chosen.containsKey(now.iterator().next())) continue;
+                String key = now.iterator().next(), name = key.substring(0, key.indexOf('('));
+                boolean toStatic = info.statics().contains(key) && (m.access & Opcodes.ACC_STATIC) == 0;
+                if (name.startsWith("<") || !fits(m, a.desc, key.substring(name.length())) || toStatic && InjectionRepair.readsThis(m)) continue;
+                if (toStatic) InjectionRepair.makeStatic(m);
+                a.values.set(a.values.indexOf("method") + 1, new ArrayList<Object>(List.of(key)));
+                moved.add("the hook " + m.name + " follows its call from " + chosen.values().iterator().next() + " to " + key + INSTALLED);
+            }
+        }
+        return moved;
+    }
+
+    /** The call the injector names as its only place; null when it has another kind of place, or more of them. */
+    private static String onlyCall(AnnotationNode a) {
+        Object at = value(a, "at");
+        List<?> all = at instanceof List<?> l ? l : at == null ? List.of() : List.of(at);
+        return all.size() == 1 && all.get(0) instanceof AnnotationNode n && "INVOKE".equals(value(n, "value")) && value(n, "target") instanceof String s ? s : null;
     }
 
     private static boolean takes(MethodNode handler, AnnotationNode a, String name, String desc, NativeClasses1201.Info info) {

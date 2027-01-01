@@ -70,6 +70,7 @@ public class LegacyBlockEntityRenderer implements BlockEntityRenderer<LegacyBloc
         RenderContext.beginWorld(pose, buffers, light, overlay);
         RenderContext.startCulled();
         boolean pushed = false, later = false;
+        double[] shift = legacyconnector.v1_7_10.net.minecraft.client.renderer.Tessellator.mcc$shift();
         try {
             pose.pushPose();
             pushed = true;
@@ -77,6 +78,7 @@ public class LegacyBlockEntityRenderer implements BlockEntityRenderer<LegacyBloc
             later = renderPasses(te, renderer, x, y, z, partialTick, LatePasses.defers(buffers));
             if (FAILURES.containsKey(renderer.getClass())) FAILURES.remove(renderer.getClass());
         } catch (RuntimeException | LinkageError e) {
+            legacyconnector.v1_7_10.net.minecraft.client.renderer.Tessellator.mcc$takeBack(shift);
             int n = FAILURES.merge(renderer.getClass(), 1, Integer::sum);
             RETRY_AT.put(be, System.nanoTime() + RETRY_NANOS);
             int total = TOTAL.merge(renderer.getClass(), 1, Integer::sum);

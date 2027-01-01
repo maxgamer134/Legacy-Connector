@@ -29,15 +29,20 @@ public class WorldGenFlowers extends WorldGenerator {
         }
     }
 
+    /** Air where the flower can stay; the top of the world counts in the Nether alone. */
+    private boolean mcc$takes(World world, BlockPos pos) {
+        return world.isAirBlock(pos) && (pos.getY() < 255 || !World.mcc$get$provider(world).isNether()) && flower.canBlockStay(world, pos, state);
+    }
+
     @Override
     public boolean generate(World worldIn, Random rand, BlockPos position) {
         Boolean answered = org.kylebeep.legacyconnector.api.internal.GeneratorAnswers.ask1122(org.kylebeep.legacyconnector.api.LegacyGenerators.Kind.FLOWERS, this, worldIn, rand, position, flower == null ? null : state, null, 0,
-                pos -> worldIn.isAirBlock(pos) && pos.getY() < 255 && flower.canBlockStay(worldIn, pos, state));
+                pos -> mcc$takes(worldIn, pos));
         if (answered != null) return answered;
         if (flower == null || state == null) return false;
         for (int i = 0; i < 64; ++i) {
             BlockPos p = position.add(rand.nextInt(8) - rand.nextInt(8), rand.nextInt(4) - rand.nextInt(4), rand.nextInt(8) - rand.nextInt(8));
-            if (worldIn.isAirBlock(p) && p.getY() < 255 && flower.canBlockStay(worldIn, p, state)) {
+            if (mcc$takes(worldIn, p)) {
                 worldIn.setBlockState(p, state, 2);
             }
         }

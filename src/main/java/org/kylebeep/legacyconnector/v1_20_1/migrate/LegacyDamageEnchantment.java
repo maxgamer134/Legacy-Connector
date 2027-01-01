@@ -49,7 +49,7 @@ public class LegacyDamageEnchantment extends LegacyEnchantment {
 
     @Override
     protected boolean checkCompatibility(LegacyEnchantment other) {
-        if (mcc$isView()) return super.checkCompatibility(other);
+        if (mcc$isView() && !mcc$ofAMod(other)) return super.checkCompatibility(other);
         return !(other instanceof LegacyDamageEnchantment) && super.checkCompatibility(other);
     }
 }

@@ -15,7 +15,7 @@ import org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge;
  * {@link #canUpdate()} is true, and serializes through {@link #writeToNBT}/{@link #readFromNBT} using the
  * legacy NBT layout (including the legacy {@code "id"} string).
  */
-public class TileEntity {
+public class TileEntity implements org.kylebeep.legacyconnector.core.StoppedServerViews.Kept {
     public World worldObj;
     public int xCoord;
     public int yCoord;
@@ -35,14 +35,30 @@ public class TileEntity {
         mcc$host = be;
     }
 
+    public TileEntity() {
+        org.kylebeep.legacyconnector.core.StoppedServerViews.keep(this);
+    }
+
+    /** The level its block entity is in (StoppedServerViews). */
+    @Override
+    public net.minecraft.world.level.LevelAccessor mcc$keptOn() {
+        return mcc$host == null ? null : mcc$host.getLevel();
+    }
+
+    /** The world was left: the block entity stays behind this object with what it holds, and its level is let go. */
+    @Override
+    public void mcc$left() {
+        if (mcc$host != null) mcc$host.level = null;
+    }
+
     /** A mod put this tile entity into {@code World.loadedTileEntityList} (the world ticks it whatever {@code canUpdate()} says). */
     public boolean mcc$modTicked;
     /** A mod took this tile entity out of that list: the world no longer ticks it, until it is added or set into the world again. */
     public boolean mcc$unlisted;
 
-    /** Legacy id <-> class registry (mods read these maps by reflection). */
-    private static java.util.Map<String, Class<?>> nameToClassMap = new java.util.HashMap<>();
-    private static java.util.Map<Class<?>, String> classToNameMap = new java.util.HashMap<>();
+    /** Legacy id <-> class registry (mods read these maps by reflection, and some write into them). */
+    private static java.util.Map<String, Class<?>> nameToClassMap = TileEntityBridge.nameToClassMap();
+    private static java.util.Map<Class<?>, String> classToNameMap = TileEntityBridge.classToNameMap();
 
     static {
         // a spawner a mod's own block hosts (Aether's dungeon spawners) saves under the vanilla id
@@ -70,10 +86,7 @@ public class TileEntity {
     }
 
     public static void addMapping(Class<?> cls, String id) {
-        // the bridge answers the id the class is saved under (the given one unless another class holds it)
-        String used = TileEntityBridge.addMapping(cls, id);
-        nameToClassMap.putIfAbsent(used, cls);
-        classToNameMap.put(cls, used);
+        TileEntityBridge.addMapping(cls, id);
     }
 
     public static TileEntity createAndLoadEntity(NBTTagCompound tag) {

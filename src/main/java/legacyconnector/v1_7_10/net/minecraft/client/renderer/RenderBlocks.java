@@ -372,28 +372,35 @@ public class RenderBlocks {
         boolean standard = t.mcc$standardFaces(true);
         try {
             if (renderAllFaces || block.shouldSideBeRendered(blockAccess, x, y - 1, z, 0)) {
-                faceColor(t, tinted, r, g, b, 0.5F);
+                mcc$faceLight(t, block, renderMinY > 0.0D, x, y, z, x, y - 1, z);
+                // 1.7.10 tinted only the top (and the side overlay) of its grass block
+                faceColor(t, tinted && block != legacyconnector.v1_7_10.net.minecraft.init.Blocks.grass, r, g, b, 0.5F);
                 renderFaceYNeg(block, x, y, z, getBlockIcon(block, blockAccess, x, y, z, 0));
                 any = true;
             }
             if (renderAllFaces || block.shouldSideBeRendered(blockAccess, x, y + 1, z, 1)) {
+                mcc$faceLight(t, block, renderMaxY < 1.0D, x, y, z, x, y + 1, z);
                 faceColor(t, tinted, r, g, b, 1.0F);
                 renderFaceYPos(block, x, y, z, getBlockIcon(block, blockAccess, x, y, z, 1));
                 any = true;
             }
             if (renderAllFaces || block.shouldSideBeRendered(blockAccess, x, y, z - 1, 2)) {
+                mcc$faceLight(t, block, renderMinZ > 0.0D, x, y, z, x, y, z - 1);
                 mcc$grassSide(t, block, x, y, z, 2, tinted, r, g, b, 0.8F);
                 any = true;
             }
             if (renderAllFaces || block.shouldSideBeRendered(blockAccess, x, y, z + 1, 3)) {
+                mcc$faceLight(t, block, renderMaxZ < 1.0D, x, y, z, x, y, z + 1);
                 mcc$grassSide(t, block, x, y, z, 3, tinted, r, g, b, 0.8F);
                 any = true;
             }
             if (renderAllFaces || block.shouldSideBeRendered(blockAccess, x - 1, y, z, 4)) {
+                mcc$faceLight(t, block, renderMinX > 0.0D, x, y, z, x - 1, y, z);
                 mcc$grassSide(t, block, x, y, z, 4, tinted, r, g, b, 0.6F);
                 any = true;
             }
             if (renderAllFaces || block.shouldSideBeRendered(blockAccess, x + 1, y, z, 5)) {
+                mcc$faceLight(t, block, renderMaxX < 1.0D, x, y, z, x + 1, y, z);
                 mcc$grassSide(t, block, x, y, z, 5, tinted, r, g, b, 0.6F);
                 any = true;
             }
@@ -402,6 +409,23 @@ public class RenderBlocks {
             t.mcc$standardFaces(standard);
         }
         return any;
+    }
+
+    /**
+     * 1.7.10 gave each face of a standard block the world's light of the place it looks at (of the block's own place for a face inside the
+     * block), over whatever brightness the renderer had set: a glow set for an overlay must not stay on the block drawn after it.
+     */
+    private void mcc$faceLight(Tessellator t, Block block, boolean inside, int x, int y, int z, int atX, int atY, int atZ) {
+        if (blockAccess == null) return;
+        if (inside) {
+            atX = x;
+            atY = y;
+            atZ = z;
+        }
+        int light = block.getMixedBrightnessForBlock(blockAccess, atX, atY, atZ);
+        // beside a torch or lava that is as bright as a glow; only what the block's own method raises above the place's light is one
+        t.mcc$faceBrightness(light, (light & 0xFFFF) >= 0xA0
+                && org.kylebeep.legacyconnector.v1_7_10.bridge.BlockAccessView.mcc$isLightOf(blockAccess, atX, atY, atZ, light));
     }
 
     /**

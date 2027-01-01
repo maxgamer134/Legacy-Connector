@@ -44,6 +44,8 @@ public final class VanillaFlattening {
     private static Map<String, Integer> blockIds;
     private static String[] blockNames;
     private static Map<BlockState, Integer> nearest;
+    private static Map<Block, Block> standIns;
+    private static java.util.Set<Block> standing;
     /** Modern item per {@code <legacy name>|<canonical damage>} (see {@link #canonicalDamage}). */
     private static final Map<String, Item> ITEMS = new HashMap<>();
     private static Map<String, Integer> itemIds;
@@ -52,6 +54,7 @@ public final class VanillaFlattening {
     private static final int DEAD_BUSH_ID = 32;
     private static final int SKULL_ID = 144;
     private static final int FLOWER_POT_ID = 140;
+    private static final int PUMPKIN_ID = 86;
     private static final Block[] POT_PLANTS = {Blocks.POTTED_POPPY, Blocks.POTTED_DANDELION, Blocks.POTTED_OAK_SAPLING, Blocks.POTTED_SPRUCE_SAPLING,
             Blocks.POTTED_BIRCH_SAPLING, Blocks.POTTED_JUNGLE_SAPLING, Blocks.POTTED_RED_MUSHROOM, Blocks.POTTED_BROWN_MUSHROOM, Blocks.POTTED_CACTUS,
             Blocks.POTTED_DEAD_BUSH, Blocks.POTTED_FERN, Blocks.POTTED_ACACIA_SAPLING, Blocks.POTTED_DARK_OAK_SAPLING};
@@ -65,6 +68,7 @@ public final class VanillaFlattening {
         int id = key >> 4, meta = key & 15;
         for (int torch : TORCH_IDS) if (id == torch) return meta >= 1 && meta <= 5;
         for (int two : FROM_TWO_IDS) if (id == two) return meta >= 2 && meta <= 5;
+        if (id == FLOWER_POT_ID) return meta == 0; // 1 to 13 only ever made a pot with its plant; the pot that stands there says less (pottedKey)
         return true;
     }
 
@@ -78,6 +82,15 @@ public final class VanillaFlattening {
             case 4 -> net.minecraft.core.Direction.WEST;
             default -> net.minecraft.core.Direction.EAST;
         };
+    }
+
+    /**
+     * A pot with a plant: 1.7.10 wrote the plant's damage into the metadata of the pot (BlockFlowerPot.onBlockActivated), 1.12.2 nothing. The plant itself is
+     * in the tile entity, as it is for one the old game did not know.
+     */
+    private static int pottedKey(net.minecraft.world.level.block.FlowerPotBlock pot, Map<BlockState, Integer> keys) {
+        Integer plant = keys.get(pot.getPotted().defaultBlockState());
+        return FLOWER_POT_ID << 4 | (plant == null ? 0 : plant & 15);
     }
 
     /** {@code 144 << 4 | meta} of any modern head (every type, floor or wall), or -1 when the state is no head. */
@@ -158,11 +171,15 @@ public final class VanillaFlattening {
                     keysByBlock.computeIfAbsent(s.getBlock(), block -> new java.util.ArrayList<>()).add(key);
                 }
             }
+            Map<Block, Block> oneWay = new IdentityHashMap<>();
             // Every potted plant reads as the flower pot (its plant through TileEntityFlowerPot), as a pot was one block in 1.7.10: LOTR
             // compares world.getBlock(...) with Blocks.flower_pot to put its plants in a pot; as modern-only blocks nothing matched.
             for (Block block : BuiltInRegistries.BLOCK) {
-                if (block instanceof net.minecraft.world.level.block.FlowerPotBlock pot && pot.getEmptyPot() == Blocks.FLOWER_POT) {
-                    builtReverseBlocks.putIfAbsent(block, FLOWER_POT_ID << 4);
+                if (block != Blocks.FLOWER_POT && block instanceof net.minecraft.world.level.block.FlowerPotBlock pot && pot.getEmptyPot() == Blocks.FLOWER_POT) {
+                    int key = pottedKey(pot, builtReverseStates);
+                    builtReverseStates.put(block.defaultBlockState(), key);
+                    builtReverseBlocks.put(block, key);
+                    oneWay.put(block, Blocks.FLOWER_POT);
                 }
             }
             // two old blocks are the dead bush of today: the one a desert grows (32), and tall grass without its metadata (31), whose lower id took it
@@ -177,12 +194,39 @@ public final class VanillaFlattening {
                     {Blocks.DEEPSLATE_GOLD_ORE, Blocks.GOLD_ORE}, {Blocks.DEEPSLATE_REDSTONE_ORE, Blocks.REDSTONE_ORE},
                     {Blocks.DEEPSLATE_LAPIS_ORE, Blocks.LAPIS_ORE}, {Blocks.DEEPSLATE_DIAMOND_ORE, Blocks.DIAMOND_ORE},
                     {Blocks.DEEPSLATE_EMERALD_ORE, Blocks.EMERALD_ORE}}) {
+                oneWay.put(pair[0], pair[1]);
                 for (BlockState deep : pair[0].getStateDefinition().getPossibleStates()) {
                     Integer key = builtReverseStates.get(pair[1].withPropertiesOf(deep));
                     if (key == null) continue;
                     builtReverseStates.put(deep, key);
                     if (deep == pair[0].defaultBlockState()) builtReverseBlocks.put(pair[0], key);
                 }
+            }
+            // One old pumpkin is two blocks today. When the game opens an old world it makes the one on grass or dirt the pumpkin without a face
+            // (ChunkPalettedStorageFix), the way it grows on farms and in the land; every old mod that harvests, farms or compares named the one block.
+            builtReverseStates.put(Blocks.PUMPKIN.defaultBlockState(), PUMPKIN_ID << 4);
+            builtReverseBlocks.put(Blocks.PUMPKIN, PUMPKIN_ID << 4);
+            oneWay.put(Blocks.PUMPKIN, Blocks.CARVED_PUMPKIN);
+            // a stem beside its fruit was the full-grown stem; which way it leans was looked up beside it (UpgradeData turns it into today's)
+            for (Block[] pair : new Block[][] {{Blocks.ATTACHED_PUMPKIN_STEM, Blocks.PUMPKIN_STEM}, {Blocks.ATTACHED_MELON_STEM, Blocks.MELON_STEM}}) {
+                Integer key = builtReverseStates.get(pair[1].defaultBlockState().setValue(net.minecraft.world.level.block.StemBlock.AGE, 7));
+                if (key == null) continue;
+                for (BlockState leaning : pair[0].getStateDefinition().getPossibleStates()) builtReverseStates.put(leaning, key);
+                builtReverseBlocks.put(pair[0], key);
+                oneWay.put(pair[0], pair[1]);
+            }
+            // a banner's colour was in its tile entity: the upgrade table knows the white one
+            for (Block block : BuiltInRegistries.BLOCK) {
+                Block white = block instanceof net.minecraft.world.level.block.WallBannerBlock ? Blocks.WHITE_WALL_BANNER
+                        : block instanceof net.minecraft.world.level.block.BannerBlock ? Blocks.WHITE_BANNER : null;
+                if (white == null || block == white || !BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals("minecraft")) continue;
+                for (BlockState coloured : block.getStateDefinition().getPossibleStates()) {
+                    Integer key = builtReverseStates.get(white.withPropertiesOf(coloured));
+                    if (key == null) continue;
+                    builtReverseStates.put(coloured, key);
+                    if (coloured == block.defaultBlockState()) builtReverseBlocks.put(block, key);
+                }
+                oneWay.put(block, white);
             }
             LOG.info("[LegacyConnector/Perf] legacy block flattening table {} in {} ms",fromFile ? "read from the cache" : fixed ? "built with the data fixers" : "built without the data fixers", (System.nanoTime() - t0) / 1_000_000);
             Map<String, Integer> builtBlockIds = new HashMap<>();
@@ -198,6 +242,9 @@ public final class VanillaFlattening {
             blockIds = builtBlockIds;
             blockNames = builtBlockNames;
             nearest = new java.util.concurrent.ConcurrentHashMap<>();
+            standIns = oneWay;
+            standing = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
+            standing.addAll(oneWay.values());
             LOG.debug("Built legacy block flattening table: {} states", builtReverseStates.size());
             states = built;
         }
@@ -381,6 +428,21 @@ public final class VanillaFlattening {
         }
         nearest.put(state, best);
         return best;
+    }
+
+    /**
+     * The block of today that old code's own block is, for a block that only reads as it (a deepslate ore: the ore; the pumpkin without a face: the carved
+     * one; a pot with a plant: the empty pot; a coloured banner: the white one); null for any other block.
+     */
+    public static Block standIn(Block block) {
+        initBlocks();
+        return standIns.get(block);
+    }
+
+    /** Whether other blocks of today read as this one ({@link #standIn}). */
+    public static boolean standsForOthers(Block block) {
+        initBlocks();
+        return standing.contains(block);
     }
 
     /**

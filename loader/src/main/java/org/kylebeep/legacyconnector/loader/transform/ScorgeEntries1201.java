@@ -3,8 +3,8 @@ package org.kylebeep.legacyconnector.loader.transform;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.kylebeep.legacyconnector.loader.ModsToml;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.AnnotationNode;
 import org.objectweb.asm.tree.ClassNode;
@@ -22,13 +22,10 @@ final class ScorgeEntries1201 {
     static final String LANGUAGE = "scorge";
     private static final String MOD = "Lnet/neoforged/fml/common/Mod;";
     private static final Pattern MOD_LOADER = Pattern.compile("(?m)^(\\s*modLoader\\s*=\\s*)[\"']scorge[\"']");
-    private static final Pattern MODS_TABLE = Pattern.compile("(?m)^\\s*\\[\\[mods]]\\s*$");
-    private static final Pattern KEY = Pattern.compile("^\\s*(modId|entryClass)\\s*=\\s*[\"']([^\"']*)[\"']");
-
     private ScorgeEntries1201() {}
 
     static boolean isScorge(String toml) {
-        return toml != null && MOD_LOADER.matcher(toml).find();
+        return toml != null && LANGUAGE.equals(ModsToml.value(toml, "modLoader"));
     }
 
     /** The mods.toml with {@code modLoader="javafml"} in place of Scorge's loader; any other text unchanged. */
@@ -39,17 +36,9 @@ final class ScorgeEntries1201 {
     /** entry class (internal name) -> mod id, from the {@code [[mods]]} tables of a Scorge mods.toml. */
     static Map<String, String> entries(String toml) {
         Map<String, String> out = new LinkedHashMap<>();
-        String[] parts = MODS_TABLE.split(toml);
-        for (int i = 1; i < parts.length; i++) {
-            String id = null, entry = null;
-            for (String line : parts[i].split("\\R")) {
-                if (line.strip().startsWith("[")) break;
-                Matcher m = KEY.matcher(line);
-                if (!m.find()) continue;
-                if (m.group(1).equals("modId")) id = m.group(2);
-                else entry = m.group(2);
-            }
-            if (id != null && entry != null && !entry.isBlank()) out.put(entry.strip().replace('.', '/'), id.strip());
+        for (ModsToml.Table t : ModsToml.parse(toml)) {
+            String id = t.values().get("modId"), entry = t.values().get("entryClass");
+            if (t.name().equals("mods") && id != null && entry != null && !entry.isBlank()) out.put(entry.strip().replace('.', '/'), id.strip());
         }
         return out;
     }

@@ -16,3 +16,8 @@ net/neoforged/neoforge/client/ForgeWorldTypeScreens.registerFactory(Lorg/kylebee
 net/neoforged/neoforge/event/level/ChunkDataEvent.getData()Lnet/minecraft/nbt/CompoundTag;	org/kylebeep/legacyconnector/core/ChunkLevelTag.data
 net/neoforged/neoforge/event/level/ChunkDataEvent$Load.getData()Lnet/minecraft/nbt/CompoundTag;	org/kylebeep/legacyconnector/core/ChunkLevelTag.data
 net/neoforged/neoforge/event/level/ChunkDataEvent$Save.getData()Lnet/minecraft/nbt/CompoundTag;	org/kylebeep/legacyconnector/core/ChunkLevelTag.data
+# world generation round 5 (2026-12-18): Forge 36's and 37's numeric biome ids (the game's biomes keep their 1.16 numbers, which 1.16 biome layers hard-code)
+legacyconnector/v1_20_1/net/minecraftforge/registries/ForgeRegistry.getID(Ljava/lang/Object;)I	org/kylebeep/legacyconnector/v1_16_5/newbiome/LegacyBiomeIds1165.forgeGetID
+legacyconnector/v1_20_1/net/minecraftforge/registries/ForgeRegistry.getID(Lnet/minecraft/resources/ResourceLocation;)I	org/kylebeep/legacyconnector/v1_16_5/newbiome/LegacyBiomeIds1165.forgeGetID
+legacyconnector/v1_20_1/net/minecraftforge/registries/ForgeRegistry.getValue(I)Ljava/lang/Object;	org/kylebeep/legacyconnector/v1_16_5/newbiome/LegacyBiomeIds1165.forgeGetValue
+legacyconnector/v1_20_1/net/minecraftforge/registries/ForgeRegistry.getKey(I)Lnet/minecraft/resources/ResourceLocation;	org/kylebeep/legacyconnector/v1_16_5/newbiome/LegacyBiomeIds1165.forgeGetKey

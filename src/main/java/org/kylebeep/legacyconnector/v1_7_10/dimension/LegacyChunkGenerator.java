@@ -816,6 +816,9 @@ public class LegacyChunkGenerator extends ChunkGenerator
 
     @Override
     public void spawnOriginalMobs(WorldGenRegion region) {
+        // the old generators put their animals there while they populate
+        var added = additions;
+        if (added != null) added.newChunksCreatures(region);
     }
 
     @Override

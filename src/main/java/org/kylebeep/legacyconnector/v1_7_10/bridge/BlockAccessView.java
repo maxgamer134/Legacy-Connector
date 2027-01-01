@@ -131,6 +131,10 @@ public final class BlockAccessView implements IBlockAccess {
 
     static {
         org.kylebeep.legacyconnector.core.WorldStateReset.onWorldLeft(DETACHED::clear);
+        // and a change of dimension, which is no logout: the tile entities hold the client world they were made in
+        org.kylebeep.legacyconnector.core.LevelReleases.onLevelUnload(level -> {
+            if (level.isClientSide()) DETACHED.clear();
+        });
     }
 
     /**
@@ -191,6 +195,28 @@ public final class BlockAccessView implements IBlockAccess {
         if (block > min) noteWorldLight(packed);
         // the view stands for 1.7.10's render cache (ChunkCache) here: the last thing of its method is a coremod place; light a hook raises is a glow
         return CoremodSitesBlockRender.LIGHT_MIXED.listed() ? CoremodSitesBlockRender.light(this, x, y, z, packed) : packed;
+    }
+
+    /**
+     * Whether {@code light} is no more than the world gives at that place: its sky and block light, or what the block there gives off itself. A
+     * block that answers a brighter one, or a coremod hook that raised it, glows.
+     */
+    public static boolean mcc$isLightOf(legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess world, int x, int y, int z, int light) {
+        Block there = world.getBlock(x, y, z);
+        int own = there.getLightValue(world, x, y, z), packed;
+        if (world instanceof BlockAccessView view && view.getter instanceof net.minecraft.world.level.BlockAndTintGetter lit) {
+            BlockPos p = view.at(x, y, z);
+            try {
+                packed = lit.getBrightness(net.minecraft.world.level.LightLayer.SKY, p) << 20 | Math.max(own, lit.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, p)) << 4;
+            } catch (RuntimeException e) {
+                return true; // no light to be had there: getLightBrightnessForSkyBlocks made one up
+            }
+        } else {
+            packed = world.getLightBrightnessForSkyBlocks(x, y, z, own);
+        }
+        // a slab in the dark has the light of what is below it (Block.getMixedBrightnessForBlock)
+        if (packed == 0 && there instanceof legacyconnector.v1_7_10.net.minecraft.block.BlockSlab) return light == 0 || mcc$isLightOf(world, x, y - 1, z, light);
+        return light == packed;
     }
 
     /**

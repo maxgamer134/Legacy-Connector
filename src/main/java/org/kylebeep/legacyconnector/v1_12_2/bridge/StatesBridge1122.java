@@ -172,7 +172,9 @@ public final class StatesBridge1122 {
                 Block block = Registries1122.BLOCKS.find(new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(name));
                 // only a block of its own class has the properties of the metadata (a plain wrapper keeps the old answer)
                 if (block != null && (!block.getBlockState().getProperties().isEmpty() || block.mcc$modern == state.getBlock())) {
-                    out = block.getStateFromMeta(savedMeta(name, key, state));
+                    // a block of today that only reads as the old one and says nothing of its state (a pumpkin has no face): as the old game first placed it
+                    out = state.getValues().isEmpty() && VanillaFlattening.standIn(state.getBlock()) != null ? block.getDefaultState()
+                            : block.getStateFromMeta(savedMeta(name, key, state));
                 }
             }
         } catch (RuntimeException | LinkageError e) {

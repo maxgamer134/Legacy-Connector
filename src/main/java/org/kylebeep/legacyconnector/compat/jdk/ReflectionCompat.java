@@ -341,7 +341,7 @@ public final class ReflectionCompat {
     }
 
     private static final String[] LEGACY_ROOTS = {"net.minecraft.", "net.minecraftforge.", "cpw.mods.fml."};
-    private static final String[] API_1122 = {"legacyconnector.v1_12_2.", "legacyconnector_synth.v1_12_2."};
+    private static final String[] API_1122 = LegacyPrefixes.API_1122;
 
     /**
      * {@code Class.forName} of a legacy mod. Class names in string constants were relocated by the loader; a name put together at run time (read from the
@@ -380,6 +380,12 @@ public final class ReflectionCompat {
             }
         }
         return null;
+    }
+
+    /** The name the layer's class has for a class of the old game, by the API roots of {@link #legacyApiOf}; null when that version had none of that name. */
+    static String gameClassName(String name, String[] prefixes) {
+        Class<?> found = isLegacyRoot(name) ? ofGame(name, false, prefixes) : null;
+        return found == null || found.isAnnotationPresent(org.kylebeep.legacyconnector.core.synth.NeverInGame.class) ? null : found.getName();
     }
 
     /** For the 1.7.10 API's own lookups ({@code ReflectionHelper.getClass}, the class loaders): null when the name is not one of that game's classes. */

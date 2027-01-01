@@ -416,7 +416,10 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
         return isEmpty() ? legacyconnector.v1_12_2.net.minecraft.init.Items.AIR : item;
     }
 
-    /** The item the stack's own methods ask, also of a used-up stack: a mod of 1.8 to 1.10 keeps such stacks as templates. */
+    /**
+     * The item also of a used-up stack, for the few places where 1.12.2 read the field and not {@code getItem}. Everything else answers as air once the
+     * stack is used up; what a mod of 1.8 to 1.10 asks of such a stack goes through {@code Redirects1102}.
+     */
     private Item mcc$used() {
         return item != null ? item : legacyconnector.v1_12_2.net.minecraft.init.Items.AIR;
     }
@@ -474,7 +477,8 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
      * where a mod's class declares the method; conversions, saves and the layer's own comparisons read {@link #mcc$rawDamage}.
      */
     public int getMetadata() {
-        if (item == null || !org.kylebeep.legacyconnector.v1_12_2.entity.Hosts1122.overrides(item.getClass(), "getMetadata", ItemStack.class)) {
+        Item item = getItem();
+        if (!org.kylebeep.legacyconnector.v1_12_2.entity.Hosts1122.overrides(item.getClass(), "getMetadata", ItemStack.class)) {
             return mcc$rawDamage();
         }
         ItemStack outer = mcc$askingMetadata.get();
@@ -489,12 +493,11 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
 
     /** Forge: the item decides where a stack's damage lives ({@code Item.getDamage}). */
     public int getItemDamage() {
-        return item == null ? mcc$rawDamage() : item.getDamage(this);
+        return getItem().getDamage(this);
     }
 
     public void setItemDamage(int damage) {
-        if (item == null) mcc$setRawDamage(damage);
-        else item.setDamage(this, damage);
+        getItem().setDamage(this, damage);
     }
 
     /** The stored damage/metadata value (read through to a view's modern stack for damageable items). */
@@ -532,7 +535,7 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
     }
 
     public int getMaxStackSize() {
-        return item == null ? 64 : item.getItemStackLimit(this);
+        return getItem().getItemStackLimit(this);
     }
 
     public int getMaxDamage() {
@@ -555,7 +558,7 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
 
     public boolean hasTagCompound() {
         mcc$refreshTag();
-        return stackTagCompound != null;
+        return !isEmpty() && stackTagCompound != null;
     }
 
     public NBTTagCompound getTagCompound() {
@@ -650,58 +653,58 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
     }
 
     public EnumRarity getRarity() {
-        return mcc$used().getRarity(this);
+        return getItem().getRarity(this);
     }
 
     public boolean hasEffect() {
-        return mcc$used().hasEffect(this);
+        return getItem().hasEffect(this);
     }
 
     public boolean isItemEnchantable() {
-        return mcc$used().isEnchantable(this) && !isItemEnchanted();
+        return getItem().isEnchantable(this) && !isItemEnchanted();
     }
 
     public int getMaxItemUseDuration() {
-        return mcc$used().getMaxItemUseDuration(this);
+        return getItem().getMaxItemUseDuration(this);
     }
 
     public EnumAction getItemUseAction() {
-        return mcc$used().getItemUseAction(this);
+        return getItem().getItemUseAction(this);
     }
 
     public float getDestroySpeed(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state) {
-        return mcc$used().getDestroySpeed(this, state);
+        return getItem().getDestroySpeed(this, state);
     }
 
     public boolean canHarvestBlock(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state) {
-        return mcc$used().canHarvestBlock(state, this);
+        return getItem().canHarvestBlock(state, this);
     }
 
     public legacyconnector.v1_12_2.net.minecraft.util.EnumActionResult onItemUse(legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer player,
             legacyconnector.v1_12_2.net.minecraft.world.World world, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos,
             legacyconnector.v1_12_2.net.minecraft.util.EnumHand hand, legacyconnector.v1_12_2.net.minecraft.util.EnumFacing side, float hitX, float hitY,
             float hitZ) {
-        return org.kylebeep.legacyconnector.v1_12_2.bridge.ItemUse1122.onBlock(this, mcc$used(), player, world, pos, hand, side, hitX, hitY, hitZ);
+        return org.kylebeep.legacyconnector.v1_12_2.bridge.ItemUse1122.onBlock(this, getItem(), player, world, pos, hand, side, hitX, hitY, hitZ);
     }
 
     public legacyconnector.v1_12_2.net.minecraft.util.ActionResult<ItemStack> useItemRightClick(legacyconnector.v1_12_2.net.minecraft.world.World world,
             legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer player, legacyconnector.v1_12_2.net.minecraft.util.EnumHand hand) {
-        return mcc$used().onItemRightClick(world, player, hand);
+        return getItem().onItemRightClick(world, player, hand);
     }
 
     /** The player let go of the use key (bow release): the item's own handler runs. */
     public void onPlayerStoppedUsing(legacyconnector.v1_12_2.net.minecraft.world.World world, legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase entity,
             int timeLeft) {
-        mcc$used().onPlayerStoppedUsing(this, world, entity, timeLeft);
+        getItem().onPlayerStoppedUsing(this, world, entity, timeLeft);
     }
 
     public ItemStack onItemUseFinish(legacyconnector.v1_12_2.net.minecraft.world.World world, legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase entity) {
-        return mcc$used().onItemUseFinish(this, world, entity);
+        return getItem().onItemUseFinish(this, world, entity);
     }
 
     public void onBlockDestroyed(legacyconnector.v1_12_2.net.minecraft.world.World world, legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state,
             legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer player) {
-        mcc$used().onBlockDestroyed(this, world, state, pos, player);
+        getItem().onBlockDestroyed(this, world, state, pos, player);
     }
 
     public void hitEntity(legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase target, legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer player) {
@@ -710,14 +713,14 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
 
     public boolean interactWithEntity(legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer player,
             legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase target, legacyconnector.v1_12_2.net.minecraft.util.EnumHand hand) {
-        return mcc$used().itemInteractionForEntity(this, player, target, hand);
+        return getItem().itemInteractionForEntity(this, player, target, hand);
     }
 
     public void onCrafting(legacyconnector.v1_12_2.net.minecraft.world.World world, legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer player, int amount) {
         if (amount > 0 && player != null && !isEmpty() && player.mcc$player() instanceof net.minecraft.server.level.ServerPlayer) {
-            player.addStat(legacyconnector.v1_12_2.net.minecraft.stats.StatList.getCraftStats(mcc$used()), amount);
+            player.addStat(legacyconnector.v1_12_2.net.minecraft.stats.StatList.getCraftStats(getItem()), amount);
         }
-        mcc$used().onCreated(this, world, player);
+        getItem().onCreated(this, world, player);
     }
 
     public void updateAnimation(legacyconnector.v1_12_2.net.minecraft.world.World world, legacyconnector.v1_12_2.net.minecraft.entity.Entity entity, int slot,
@@ -742,7 +745,7 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
                         e.getString("Name"), e.getDouble("Amount"), e.getInteger("Operation")));
             }
         } else {
-            map = mcc$used().getAttributeModifiers(slot, this);
+            map = getItem().getAttributeModifiers(slot, this);
         }
         // Legacy return injectors capture this result local on both paths.
         return map;
@@ -1229,7 +1232,7 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
     }
 
     public static boolean areItemsEqual(ItemStack a, ItemStack b) {
-        return a.isEmpty() ? b.isEmpty() : !b.isEmpty() && a.isItemEqual(b);
+        return a == b || !a.isEmpty() && !b.isEmpty() && a.isItemEqual(b);
     }
 
     public static boolean areItemStackTagsEqual(ItemStack a, ItemStack b) {
@@ -1237,7 +1240,7 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
         if (a.isEmpty() || b.isEmpty()) return false;
         if (!mcc$sameVariant(a, b)) return false;
         if (!(a.stackTagCompound == null ? b.stackTagCompound == null : a.stackTagCompound.equals(b.stackTagCompound))) return false;
-        return mcc$sameCaps(a, b);
+        return mcc$sameCaps(a, b) && org.kylebeep.legacyconnector.v1_12_2.bridge.SentStacks1122.sameUnsaid(a, b);
     }
 
     /**
@@ -1271,7 +1274,7 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
     }
 
     public boolean getHasSubtypes() {
-        return mcc$used().getHasSubtypes();
+        return getItem().getHasSubtypes();
     }
 
     /** Whether the stack carries a non-empty {@code ench} list. */
@@ -1284,8 +1287,8 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
         if (display != null && display.hasKey("Name", 8)) return display.getString("Name");
         String renamed = mcc$modernName();
         if (renamed != null) return renamed;
-        if (item == null) return "";
-        String n = item.getItemStackDisplayName(this);
+        if (display != null && display.hasKey("LocName", 8)) return mcc$text(display.getString("LocName")); // setTranslatableName
+        String n = getItem().getItemStackDisplayName(this);
         return n != null ? n : getUnlocalizedName();
     }
 
@@ -1293,7 +1296,7 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
         var name = item == null ? null : item.getRegistryName();
         tag.setString("id", name == null ? "minecraft:air" : name.toString());
         org.kylebeep.legacyconnector.v1_12_2.bridge.SavedItems1122.write(tag, item);
-        tag.setByte("Count", (byte) stackSize);
+        tag.setByte("Count", (byte) (this == EMPTY ? 1 : stackSize)); // the original's was made with 1
         tag.setShort("Damage", (short) itemDamage);
         if (stackTagCompound != null) tag.setTag("tag", stackTagCompound);
         NBTTagCompound caps = mcc$capsToNbt();
@@ -1313,8 +1316,17 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
         return writeToNBT(new NBTTagCompound());
     }
 
+    /** Forge 1.12.2 took the tag and the capability data of the saved stack only: item, count and damage stay. */
     @Override
     public void deserializeNBT(NBTTagCompound tag) {
+        ItemStack parsed = new ItemStack(tag);
+        this.mcc$capNbt = parsed.mcc$capNbt; // for providers not made yet, as in Forge
+        setTagCompound(parsed.stackTagCompound);
+        if (mcc$backing == null && parsed.mcc$modernExtra != null) mcc$modernExtra = parsed.mcc$modernExtra;
+    }
+
+    /** Takes over all of the saved stack: a stack changed in place into another one, as up to 1.10.2. */
+    public void mcc$become(NBTTagCompound tag) {
         ItemStack parsed = new ItemStack(tag);
         this.item = parsed.item;
         this.stackSize = parsed.stackSize;
@@ -1346,6 +1358,7 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
         mcc$resetCaps(nbt.hasKey("ForgeCaps", 10) ? nbt.getCompoundTag("ForgeCaps") : null);
         this.mcc$deepslate = nbt.getBoolean("mcc$deepslate");
         this.mcc$modernExtra = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.readExtra(nbt);
+        if (mcc$modernExtra != null && mcc$backing != null && !mcc$backing.isEmpty()) mcc$backing.applyComponents(mcc$modernExtra);
         if (nbt.hasKey("tag", 10)) {
             NBTTagCompound tag = nbt.getCompoundTag("tag");
             setTagCompound(tag);
@@ -1448,13 +1461,13 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
     /** Forge: whether a sneaking player still activates the clicked block with this stack. */
     public boolean doesSneakBypassUse(legacyconnector.v1_12_2.net.minecraft.world.IBlockAccess world, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos,
             legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer player) {
-        return isEmpty() || mcc$used().doesSneakBypassUse(this, world, pos, player);
+        return isEmpty() || getItem().doesSneakBypassUse(this, world, pos, player);
     }
 
     public legacyconnector.v1_12_2.net.minecraft.util.EnumActionResult onItemUseFirst(legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer playerIn,
             legacyconnector.v1_12_2.net.minecraft.world.World worldIn, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos,
             legacyconnector.v1_12_2.net.minecraft.util.EnumHand hand, legacyconnector.v1_12_2.net.minecraft.util.EnumFacing side, float hitX, float hitY, float hitZ) {
-        return mcc$used().onItemUseFirst(playerIn, worldIn, pos, side, hitX, hitY, hitZ, hand);
+        return getItem().onItemUseFirst(playerIn, worldIn, pos, side, hitX, hitY, hitZ, hand);
     }
 
     /**
@@ -1474,9 +1487,9 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
                 s += " (";
                 close = ")";
             }
-            int id = Item.getIdFromItem(mcc$used());
+            int id = Item.getIdFromItem(getItem());
             s += getHasSubtypes() ? String.format("#%04d/%d%s", id, getItemDamage(), close) : String.format("#%04d%s", id, close);
-        } else if (!hasDisplayName() && item != null && item == legacyconnector.v1_12_2.net.minecraft.init.Items.FILLED_MAP) {
+        } else if (!hasDisplayName() && getItem() == legacyconnector.v1_12_2.net.minecraft.init.Items.FILLED_MAP) {
             s += " #" + getItemDamage();
         }
         list.add(s);
@@ -1484,7 +1497,7 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
         int hidden = tag != null && tag.hasKey("HideFlags", 99) ? tag.getInteger("HideFlags") : 0;
         if ((hidden & 32) == 0) {
             try {
-                mcc$used().addInformation(this, playerIn == null ? null : playerIn.getEntityWorld(), list, advanced);
+                getItem().addInformation(this, playerIn == null ? null : playerIn.getEntityWorld(), list, advanced);
             } catch (RuntimeException | LinkageError e) {
                 // a tooltip that needs the client shows without the item's lines
             }
@@ -1498,7 +1511,7 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
         }
         if (details) {
             if (isItemDamaged()) list.add(mcc$text("item.durability", getMaxDamage() - getItemDamage(), getMaxDamage()));
-            var name = mcc$used().getRegistryName();
+            var name = getItem().getRegistryName();
             if (name != null) list.add("\u00a78" + name);
             if (tag != null) list.add("\u00a78" + mcc$text("item.nbt_tags", tag.getKeySet().size()));
         }

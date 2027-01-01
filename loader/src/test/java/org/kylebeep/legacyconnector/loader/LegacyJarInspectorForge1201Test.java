@@ -137,6 +137,41 @@ class LegacyJarInspectorForge1201Test {
                 "An ambiguous placeholder owner must not assign the dependency to either mod");
     }
 
+    /** The one-line form of the tables: only the entries of {@code mods} are mods of the jar, those of {@code dependencies.x} are what they need. */
+    @Test
+    void inlineTablesKeepModsAndDependenciesApart(@TempDir Path tempDir) throws Exception {
+        Path jarPath = tempDir.resolve("inline.jar");
+        String modsToml = """
+                modLoader = 'javafml'
+                loaderVersion = '[47,)'
+                license = 'LGPL-3'
+                mods = [{modId = 'first', version = '1.0', displayName = 'First', description = "One, {two} [three] \\"four\\".\\n"}, {modId = 'second', version = '2.0', displayName = 'Second'}]
+                dependencies.first = [{modId = 'second', mandatory = true, versionRange = '*', ordering = 'AFTER', side = 'CLIENT'}, {modId = 'library', mandatory = true, versionRange = '[1.2,2)', ordering = 'AFTER', side = 'CLIENT'}, {modId = 'minecraft', mandatory = true, versionRange = '[1.20.1]', ordering = 'NONE', side = 'CLIENT'}]
+                dependencies.second = [ # it doesn't need ] more
+                    {modId = 'minecraft', mandatory = true, versionRange = '[1.20.1]', ordering = 'NONE', side = 'BOTH'}
+                ]
+                mixins = [{config = 'inline.mixins.json'}]
+                """;
+
+        try (ZipOutputStream output = new ZipOutputStream(Files.newOutputStream(jarPath))) {
+            output.putNextEntry(new ZipEntry("META-INF/mods.toml"));
+            output.write(modsToml.getBytes(StandardCharsets.UTF_8));
+            output.closeEntry();
+        }
+
+        LegacyJar inspected;
+        try (ZipFile zip = new ZipFile(jarPath.toFile())) {
+            inspected = LegacyJarInspector.inspectForge1201(zip, jarPath);
+        }
+
+        assertNotNull(inspected);
+        assertEquals(java.util.List.of("first", "second"), inspected.mods.stream().map(mod -> mod.legacyId).toList());
+        assertEquals("1.0", inspected.mods.get(0).version);
+        assertEquals("Second", inspected.mods.get(1).name);
+        assertEquals("required-after:second;required-after:library@[1.2,2);required-none:minecraft@[1.20.1]", inspected.mods.get(0).dependencies);
+        assertEquals("required-none:minecraft@[1.20.1]", inspected.mods.get(1).dependencies);
+    }
+
     /** A malformed Minecraft range without brackets that names 1.20.1 ("1.19,1.20.1,"): Forge accepted it, the jar is a 1.20.1 mod. */
     @Test
     void bareCommaListNaming1201IsA1201Jar() {

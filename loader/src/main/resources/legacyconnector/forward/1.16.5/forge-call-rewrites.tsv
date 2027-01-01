@@ -23,11 +23,6 @@ net/neoforged/fml/event/lifecycle/FMLClientSetupEvent.getMinecraftSupplier()Ljav
 net/neoforged/neoforge/event/level/BlockEvent$BlockToolModificationEvent.getToolType()Lorg/kylebeep/legacyconnector/v1_16_5/migrate/ToolType1165;	org/kylebeep/legacyconnector/v1_16_5/migrate/Harvest1165.toolType
 net/neoforged/neoforge/common/ModConfigSpec$Builder.comment(Ljava/lang/String;)Lnet/neoforged/neoforge/common/ModConfigSpec$Builder;	org/kylebeep/legacyconnector/v1_16_5/migrate/ConfigSpecs1165.configComment
 net/neoforged/neoforge/common/ModConfigSpec$Builder.comment([Ljava/lang/String;)Lnet/neoforged/neoforge/common/ModConfigSpec$Builder;	org/kylebeep/legacyconnector/v1_16_5/migrate/ConfigSpecs1165.configComment
-# world generation round 5 (2026-12-18): Forge 36's numeric biome ids (the game's biomes keep their 1.16 numbers, which 1.16 biome layers hard-code)
-legacyconnector/v1_20_1/net/minecraftforge/registries/ForgeRegistry.getID(Ljava/lang/Object;)I	org/kylebeep/legacyconnector/v1_16_5/newbiome/LegacyBiomeIds1165.forgeGetID
-legacyconnector/v1_20_1/net/minecraftforge/registries/ForgeRegistry.getID(Lnet/minecraft/resources/ResourceLocation;)I	org/kylebeep/legacyconnector/v1_16_5/newbiome/LegacyBiomeIds1165.forgeGetID
-legacyconnector/v1_20_1/net/minecraftforge/registries/ForgeRegistry.getValue(I)Ljava/lang/Object;	org/kylebeep/legacyconnector/v1_16_5/newbiome/LegacyBiomeIds1165.forgeGetValue
-legacyconnector/v1_20_1/net/minecraftforge/registries/ForgeRegistry.getKey(I)Lnet/minecraft/resources/ResourceLocation;	org/kylebeep/legacyconnector/v1_16_5/newbiome/LegacyBiomeIds1165.forgeGetKey
 # batch 4 (mc1165-tooling): ModLoadingContext's language extension (NeoForge keeps only the active container)
 net/neoforged/fml/ModLoadingContext.setActiveContainer(Lnet/neoforged/fml/ModContainer;Ljava/lang/Object;)V	org/kylebeep/legacyconnector/v1_16_5/migrate/LinkGaps1165.setActiveContainer
 # ForgeHooksClient.bossBarRenderPre/Post (a mod drawing its own boss bars): Forge 43 left only CustomizeGuiOverlayEvent.BossEventProgress; post Forge 36's events

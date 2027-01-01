@@ -72,11 +72,13 @@ public class LegacyMobLayer1122<T extends LivingEntity, M extends EntityModel<T>
             for (Object o : layers) {
                 LayerRenderer layer = (LayerRenderer) o;
                 boolean bright = false;
+                double[] shift = legacyconnector.v1_12_2.net.minecraft.client.renderer.Tessellator.mcc$shift();
                 try {
                     legacyconnector.v1_12_2.net.minecraft.client.renderer.Tessellator.mcc$reset();
                     bright = host.mcc$beginLayer(view, partialTicks, layer);
                     layer.doRenderLayer(view, limbSwing, limbSwingAmount, partialTicks, ageInTicks, netHeadYaw, headPitch, 0.0625F);
                 } catch (RuntimeException | LinkageError e) {
+                    legacyconnector.v1_12_2.net.minecraft.client.renderer.Tessellator.mcc$takeBack(shift);
                     RenderErrors1122.report("running the layer " + layer.getClass().getName() + " on " + legacyName, e);
                 } finally {
                     if (bright) host.mcc$endLayer();

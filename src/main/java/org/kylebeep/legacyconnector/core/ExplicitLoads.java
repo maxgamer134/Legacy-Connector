@@ -70,7 +70,8 @@ public final class ExplicitLoads {
             return true;
         }
         var server = level.getServer();
-        if (inEvent || !server.isSameThread() || !server.isRunning() || !LegacySearches.unbounded() || UnloadingChunk.inEvent() || GenerationMonitors.heldHere()) return false;
+        if (inEvent || !server.isSameThread() || !server.isRunning() || !LegacySearches.unbounded() || UnloadingChunk.inEvent() || UnloadingChunk.leavingTile()
+                || GenerationMonitors.heldHere()) return false;
         var holder = ReadyChunks.holder(level, x, z);
         if (holder != null && holder.task.get() != null || !SavedChunks.whole(level, x, z)) return false;
         for (int i = 0; i < 9; i++) if (i != 4 && !lit(level, x + i / 3 - 1, z + i % 3 - 1)) return false; // the game would make it first

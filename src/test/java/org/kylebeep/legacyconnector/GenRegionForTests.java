@@ -124,6 +124,18 @@ public class GenRegionForTests extends WorldGenRegion {
         return this;
     }
 
+    /** Its dimension has no sky, so nothing is lit but by lamps. */
+    public GenRegionForTests unlit() {
+        var d = dimensionType();
+        try {
+            Allocated.set(this, WorldGenRegion.class, "dimensionType", new net.minecraft.world.level.dimension.DimensionType(d.fixedTime(), false, d.hasCeiling(), d.ultraWarm(), d.natural(),
+                    d.coordinateScale(), d.bedWorks(), d.respawnAnchorWorks(), d.minY(), d.height(), d.logicalHeight(), d.infiniburn(), d.effectsLocation(), d.ambientLight(), d.monsterSettings()));
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+        return this;
+    }
+
     /** Puts {@code chunk} in its place in the region. */
     public GenRegionForTests with(ChunkAccess chunk) {
         chunks.put(chunk.getPos(), chunk);
@@ -133,6 +145,9 @@ public class GenRegionForTests extends WorldGenRegion {
     @Override public net.minecraft.world.level.lighting.LevelLightEngine getLightEngine() { return level.getLightEngine(); }
 
     private boolean over;
+
+    /** Whether a read past the chunks around its middle is refused, as in the game. */
+    public boolean ends;
 
     /** From here on its middle chunk holds block entities, and as in the game a block without one takes away what stood in its place. */
     public GenRegionForTests withTiles() {
@@ -194,6 +209,7 @@ public class GenRegionForTests extends WorldGenRegion {
     }
     @Override public BlockState getBlockState(BlockPos pos) {
         if (over) throw new AssertionError("a whole crash report for " + pos);
+        if (ends && (Math.abs(pos.getX() >> 4) > 1 || Math.abs(pos.getZ() >> 4) > 1)) throw new IllegalStateException("Requested chunk unavailable during world generation: " + pos);
         return blocks.getOrDefault(pos, Blocks.AIR.defaultBlockState());
     }
     @Override public FluidState getFluidState(BlockPos pos) { return getBlockState(pos).getFluidState(); }

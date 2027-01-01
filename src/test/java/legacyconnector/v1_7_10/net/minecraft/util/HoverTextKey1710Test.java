@@ -56,6 +56,18 @@ class HoverTextKey1710Test {
         org.junit.jupiter.api.Assertions.assertTrue(net.minecraft.world.item.ItemStack.matches(stack, back), String.valueOf(back));
     }
 
+    /** 1.7.10 drew the item whatever the count was; the present game has no stack of none. */
+    @Test
+    void anItemWithoutACountIsRead() {
+        for (String count : new String[] {"", ",Count:0b", ",Count:127b"}) {
+            var read = IChatComponent.Serializer.jsonToComponent("{\"text\":\"x\",\"hoverEvent\":{\"action\":\"show_item\",\"value\":\"{id:280" + count + "}\"}}").mcc$toModern();
+            var shown = read.getStyle().getHoverEvent().getValue(HoverEvent.Action.SHOW_ITEM);
+            org.junit.jupiter.api.Assertions.assertNotNull(shown, count);
+            assertEquals(net.minecraft.world.item.Items.STICK, shown.getItemStack().getItem());
+            assertEquals(count.contains("127") ? 99 : 1, shown.getItemStack().getCount());
+        }
+    }
+
     @Test
     void anItemByItsNumberIsRead() {
         for (String value : new String[] {"\"{id:280s,Count:2b,Damage:0s}\"", "{\"text\":\"{id:280,Count:2,Damage:0}\"}"}) {

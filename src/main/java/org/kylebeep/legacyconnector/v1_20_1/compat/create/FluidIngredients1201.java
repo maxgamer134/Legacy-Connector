@@ -31,6 +31,7 @@ import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.ApiCompat;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.ItemStackNbt;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.MigrateContext;
+import org.kylebeep.legacyconnector.v1_20_1.migrate.OldFluidData1201;
 
 /**
  * Create 0.5's {@code FluidIngredient} for addons built against it: Create 6 has none and takes NeoForge's {@code SizedFluidIngredient}, which an
@@ -94,7 +95,7 @@ public final class FluidIngredients1201 {
 
     /**
      * Reads Create 0.5's {@code {"fluid"|"fluidTag", "amount"}}, which it wrote without a type, and the typed form the data converter writes. A fluid with
-     * {@code nbt} is only met by one that has this data. (1.20.1 also took a fluid whose tag held more keys beside; custom data is compared as a whole.)
+     * {@code nbt} is only met by one that has this data; it may have more beside it ({@link OldFluidData1201}).
      */
     public static SizedFluidIngredient deserialize(JsonElement json) {
         JsonObject o = json.getAsJsonObject();
@@ -108,7 +109,7 @@ public final class FluidIngredients1201 {
                 int amount = GsonHelper.getAsInt(o, "amount", 1000);
                 FluidStack stack = stack(fluid, amount, tag);
                 if (stack.isEmpty()) throw new JsonSyntaxException("Invalid empty fluid '" + name + "'");
-                return new SizedFluidIngredient(DataComponentFluidIngredient.of(false, stack), amount);
+                return new SizedFluidIngredient(OldFluidData1201.of(stack), amount);
             }
             typed.addProperty("type", single ? "neoforge:single" : "neoforge:tag");
             typed.addProperty("amount", o.has("amount") ? o.get("amount").getAsInt() : 1000);

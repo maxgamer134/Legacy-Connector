@@ -73,7 +73,6 @@ public class Property {
         this.langKey = langKey;
         this.minValue = String.valueOf(Integer.MIN_VALUE);
         this.maxValue = String.valueOf(Integer.MAX_VALUE);
-        this.comment = "";
     }
 
     public Property(String name, String[] values, Type type) {
@@ -91,13 +90,17 @@ public class Property {
         this.values = Arrays.copyOf(values, values.length);
         this.wasRead = read;
         this.isList = true;
-        this.defaultValue = "";
+        this.defaultValue = listed(values);
         this.defaultValues = Arrays.copyOf(values, values.length);
         this.validValues = validValues;
         this.langKey = langKey;
         this.minValue = String.valueOf(Integer.MIN_VALUE);
         this.maxValue = String.valueOf(Integer.MAX_VALUE);
-        this.comment = "";
+    }
+
+    /** What {@code getDefault} says of a list. */
+    private static String listed(String[] values) {
+        return Arrays.stream(values).map(v -> "[" + v + "]").collect(java.util.stream.Collectors.joining(", "));
     }
 
     public boolean isDefault() {
@@ -179,7 +182,7 @@ public class Property {
     }
 
     public Property setDefaultValues(String[] v) {
-        defaultValue = "";
+        defaultValue = listed(v);
         defaultValues = Arrays.copyOf(v, v.length);
         return this;
     }
@@ -263,12 +266,13 @@ public class Property {
         return value;
     }
 
+    /** The value, else the default, which has to be a number in any case. */
     public int getInt() {
-        return getInt(parseInt(defaultValue, 0));
+        return getInt(Integer.parseInt(defaultValue));
     }
 
     public int getInt(int fallback) {
-        return parseInt(value, fallback);
+        return isIntValue() ? Integer.parseInt(value) : fallback;
     }
 
     public boolean isIntValue() {
@@ -280,22 +284,13 @@ public class Property {
         }
     }
 
+    /** As {@link #getInt()}. */
     public long getLong() {
-        long fallback;
-        try {
-            fallback = Long.parseLong(defaultValue.trim());
-        } catch (NumberFormatException | NullPointerException e) {
-            fallback = 0L;
-        }
-        return getLong(fallback);
+        return getLong(Long.parseLong(defaultValue));
     }
 
     public long getLong(long fallback) {
-        try {
-            return Long.parseLong(value.trim());
-        } catch (NumberFormatException | NullPointerException e) {
-            return fallback;
-        }
+        return isLongValue() ? Long.parseLong(value) : fallback;
     }
 
     public boolean isLongValue() {
@@ -336,8 +331,9 @@ public class Property {
         }
     }
 
+    /** The value, else the default; an exception when neither is a number. */
     public double getDouble() {
-        return getDouble(defaultValue.isEmpty() ? 0 : Double.parseDouble(defaultValue));
+        return isDoubleValue() ? Double.parseDouble(value) : Double.parseDouble(defaultValue);
     }
 
     public String[] getStringList() {
@@ -348,7 +344,7 @@ public class Property {
         List<Integer> out = new ArrayList<>();
         for (String s : values) {
             try {
-                out.add(Integer.parseInt(s.trim()));
+                out.add(Integer.parseInt(s));
             } catch (NumberFormatException ignored) {
             }
         }
@@ -368,7 +364,7 @@ public class Property {
 
     public boolean[] getBooleanList() {
         boolean[] out = new boolean[values.length];
-        for (int i = 0; i < values.length; i++) out[i] = Boolean.parseBoolean(values[i].trim());
+        for (int i = 0; i < values.length; i++) out[i] = Boolean.parseBoolean(values[i]);
         return out;
     }
 
@@ -381,7 +377,7 @@ public class Property {
         List<Double> out = new ArrayList<>();
         for (String s : values) {
             try {
-                out.add(Double.parseDouble(s.trim()));
+                out.add(Double.parseDouble(s));
             } catch (NumberFormatException ignored) {
             }
         }
@@ -516,16 +512,8 @@ public class Property {
         values = v;
     }
 
-    private static int parseInt(String s, int fallback) {
-        try {
-            return Integer.parseInt(s.trim());
-        } catch (NumberFormatException | NullPointerException e) {
-            return fallback;
-        }
-    }
-
     public String getComment() {
-        return comment == null ? "" : comment;
+        return comment; // null when none was given
     }
 
     /** Forge 1.12 declares it void (mods link against {@code (Ljava/lang/String;)V}). */

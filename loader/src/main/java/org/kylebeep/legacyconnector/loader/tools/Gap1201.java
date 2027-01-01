@@ -1336,6 +1336,8 @@ public final class Gap1201 {
         // library's own names, so a Create addon's screen found no Minecraft class above it and every inherited call row was missed (a false gap)
         Set<String> roots = fallbackRoots(mods);
         org.kylebeep.legacyconnector.loader.transform.Mc1201Tables.setFallbackRoots(roots);
+        Set<String> natives = nativeModIds();
+        org.kylebeep.legacyconnector.loader.transform.Mc1201Tables.setInstalled(natives == null ? Set.of() : natives);
         if (!roots.isEmpty()) System.out.println("fallback libraries (callers link their own API): " + roots);
         // the classes of all the jars: a mod class that extends a library class of another jar is judged with that class's supertypes and methods
         var peerSet = new org.kylebeep.legacyconnector.loader.transform.PeerClasses();

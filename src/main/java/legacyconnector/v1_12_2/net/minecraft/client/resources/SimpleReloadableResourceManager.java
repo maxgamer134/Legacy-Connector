@@ -207,15 +207,17 @@ public class SimpleReloadableResourceManager implements IReloadableResourceManag
         boolean converted = Mcc.CONVERTED.get() != null, fromGame = false;
         for (var file : archivesForNamespace(ns)) {
             java.util.Set<String> names = namesOf(file, ns);
-            Path p = findModResource(names == null ? file.getFile()::findResource
-                    : parts -> names.contains(String.join("/", parts)) ? file.getFile().findResource(parts) : null, ns, raw, lower, converted);
+            java.util.function.Function<String[], Path> resolve = names == null ? file.getFile()::findResource
+                    : parts -> names.contains(String.join("/", parts)) ? file.getFile().findResource(parts) : null;
+            Path p = findModResource(resolve, ns, raw, lower, converted);
             if (p != null) {
-                Path meta = p.resolveSibling(p.getFileName() + ".mcmeta");
+                byte[] meta = org.kylebeep.legacyconnector.core.pack.ModAssetIndex.sections(converted ? null
+                        : regular(resolve.apply(new String[] {"legacyconnector_written", "assets", ns, lower + ".mcmeta"})), p.resolveSibling(p.getFileName() + ".mcmeta"));
                 byte[] stored = Files.readAllBytes(p);
                 boolean game = ns.equals("minecraft") && org.kylebeep.legacyconnector.core.pack.ModAssetIndex.isGame(file);
                 fromGame |= game;
                 if (game) stored = org.kylebeep.legacyconnector.core.pack.GreyPng.coloured(stored);
-                out.add(new Resource(location, org.kylebeep.legacyconnector.v1_12_2.Assets1122.ownModelRead(ns, lower, stored), Files.isRegularFile(meta) ? Files.readAllBytes(meta) : null, file.getFile().getFileName()));
+                out.add(new Resource(location, org.kylebeep.legacyconnector.v1_12_2.Assets1122.ownModelRead(ns, lower, stored), meta, file.getFile().getFileName()));
                 if (first) return out;
             }
         }
@@ -302,11 +304,11 @@ public class SimpleReloadableResourceManager implements IReloadableResourceManag
     }
 
     /**
-     * The original of a model or blockstate file that is kept beside the converted one comes first (a text the mod fills in itself), then the mod file.
+     * The original of a model, blockstate or .mcmeta file that is kept beside the converted one comes first (a text the mod fills in itself), then the mod file.
      * A path that is normalized already is not probed twice. {@code converted}: the file made for the game where the mod's own text is kept only for the mod.
      */
     static Path findModResource(java.util.function.Function<String[], Path> resolve, String ns, String raw, String lower, boolean converted) {
-        if (raw.startsWith("models/") || raw.startsWith("blockstates/")) {
+        if (raw.startsWith("models/") || raw.startsWith("blockstates/") || raw.endsWith(".mcmeta")) {
             for (String kept : converted ? new String[] {"legacyconnector_raw"} : new String[] {"legacyconnector_raw", "legacyconnector_written"}) {
                 Path p = regular(resolve.apply(new String[] {kept, "assets", ns, raw}));
                 if (p != null) return p;
