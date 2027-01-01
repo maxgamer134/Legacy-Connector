@@ -1,0 +1,18 @@
+# ModernFix beside a 1.7.10 mod: items with the same look share one model as they do without it. Its option that makes models on demand is off, as it ships.
+# judge: modernfix1710-items: every item of BuildCraft in the inventory has its own picture, none purple and black.
+failures: all
+mods: 1.7.10 buildcraft-7.1.27
+mods: . modernfix-neoforge-5.28.0
+world: minecraft:flat
+expect ^modernfix true$ :: 'modernfix '+Java.type('net.neoforged.fml.ModList').get().isLoaded('modernfix')
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /time set noon
+js lcItems=(function(){var r=[],it=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.iterator(),B=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM;while(it.hasNext()){var i=it.next();if(String(B.getKey(i).getNamespace()).toLowerCase().indexOf('buildcraft')==0)r.push(i);}return r;})();'items '+lcItems.length
+expect ^ITEMS [1-9][0-9]+ without a model 0$ :: var n=0,mm=mc.getModelManager(),sh=mc.getItemRenderer().getItemModelShaper(),S=Java.type('net.minecraft.world.item.ItemStack');lcItems.forEach(function(i){if(sh.getItemModel(new S(i))==mm.getMissingModel())n++;});'ITEMS '+lcItems.length+' without a model '+n
+expect ^SHARED [1-9][0-9]*$ :: var t=Java.type('java.nio.file.Files').readString(mc.gameDirectory.toPath().resolve('logs/latest.log')),m=/(\d+) legacy item models are identical/.exec(t);'SHARED '+(m?m[1]:0)
+js server.executeBlocking(function(){var inv=server.getPlayerList().getPlayers().get(0).getInventory(),S=Java.type('net.minecraft.world.item.ItemStack');for(var k=0;k<36&&k<lcItems.length;k++)inv.setItem(k,new S(lcItems[k]));});'given'
+wait 20
+js mc.setScreen(new (Java.type('net.minecraft.client.gui.screens.inventory.InventoryScreen'))(mc.player));'open'
+wait 20
+shot modernfix1710-items

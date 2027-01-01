@@ -1,0 +1,6 @@
+{"suite": "modernfix1710-shared-models",
+ "jars": [
+  {"line": ["1.7.10", "buildcraft-7.1.27"], "file": "buildcraft-7.1.27.jar", "project": "6X5wjPTJ", "version": "piN3RkPa", "size": 2561047, "sha1": "2519edb9bbee1ea841829057265d683764f13c79", "sha512": "cad6df9c899fc2d401fed888d386a140fa30367b92782c0b01d4a0485e10cb8affff8e951fe2aebd8ee70269660b60cd42546c0aa1178e69cc371a4c92256e84", "url": "https://cdn.modrinth.com/data/6X5wjPTJ/versions/piN3RkPa/buildcraft-7.1.27.jar"},
+  {"line": [".", "modernfix-neoforge-5.28.0"], "file": "modernfix-neoforge-5.28.0+mc1.21.1.jar", "project": "nmDcB62a", "version": "bxqTIGhS", "size": 643128, "sha1": "394ceee6751bb4139972337828d6b2fb61272a85", "sha512": "360e6f10ca3c88c65d3a579a17990bb9a385221376948e69b07856f71400b283815b746b7e8c844a1cb53830a2bf34fb7d4f2f060fda46a8355f45b3a2b88d90", "url": "https://cdn.modrinth.com/data/nmDcB62a/versions/bxqTIGhS/modernfix-neoforge-5.28.0%2Bmc1.21.1.jar"}
+ ],
+ "missing": []}
