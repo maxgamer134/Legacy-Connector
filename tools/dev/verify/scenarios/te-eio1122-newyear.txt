@@ -11,6 +11,7 @@ expect ^false$ :: server.tickRateManager().isFrozen()
 expect ^false$ :: R.type("com.enderio.core.common.config.ConfigHandler").newYearsFireworks=false; R.type("com.enderio.core.common.config.ConfigHandler").newYearsFireworks
 js TE.thread()
 js TE.config(/celebrate/)
+cmd /difficulty easy
 cmd /gamerule doMobSpawning false
 cmd /gamerule doDaylightCycle false
 cmd /weather clear
@@ -56,6 +57,6 @@ js TE.thread()
 expect ^FIREWORKS .* now 0 :: TE.fireworks()
 js TE.marked=Number(/FIREWORKS (\d+)/.exec(TE.fireworks())[1])
 expect ^true$ :: R.type("com.enderio.core.common.config.ConfigHandler").newYearsFireworks=true; R.type("com.enderio.core.common.config.ConfigHandler").newYearsFireworks
-expect within 30 ^CHAT 1 Happy New Year!$ :: TE.chat(/^.{0,2}Happy New Year!$/)
+expect within 30 ^CHAT 1 .{0,2}Happy New Year!$ :: TE.chat(/^.{0,2}Happy New Year!$/)
 shot endercore-newyear-chat chat
 expect within 60 ^([5-9]|1[0-5])$ :: Number(/FIREWORKS (\d+)/.exec(TE.fireworks())[1])-TE.marked

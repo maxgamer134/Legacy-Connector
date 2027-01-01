@@ -9,6 +9,7 @@ expect ^TODAY .*Mar 15.*Mar 15.*2026-03-15 :: TE.today()
 expect ^false$ :: server.tickRateManager().isFrozen()
 js TE.thread()
 js TE.config(/celebrate/)
+cmd /difficulty easy
 cmd /gamerule doMobSpawning false
 cmd /gamerule doDaylightCycle false
 cmd /weather clear
@@ -19,7 +20,8 @@ cmd /tp @s 0.5 149 0.5 0 10
 wait 20
 cmd /setblock 0 149 2 enderio:block_alloy_smelter
 cmd /clear @s
-cmd /item replace entity @s hotbar.0 with enderio:item_basic_capacitor
+cmd /item replace entity @s hotbar.5 with enderio:item_basic_capacitor
+slot 0
 wait 20
 useat 0 149 2
 wait 20
@@ -34,7 +36,7 @@ mouse 2 2
 wait 10
 shot ordinary-window
 js "GUI "+R.field(mc.screen,"leftPos")+" "+R.field(mc.screen,"topPos")
-mouse 92 40
+mouse 252 130
 wait 20
 expect ^BAR words changed false .*stars false$ :: TE.bar()
 shot ordinary-tooltip

@@ -18,6 +18,7 @@ js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenari
 expect ^TODAY .*Jan 01.*Jan 01.*2027-01-01 :: TE.today()
 expect ^false$ :: server.tickRateManager().isFrozen()
 js TE.chat(/./)
+cmd /difficulty easy
 cmd /gamerule doMobSpawning false
 cmd /gamerule doDaylightCycle false
 cmd /weather clear
@@ -26,7 +27,9 @@ cmd /fill -12 147 -12 12 148 12 minecraft:stone
 cmd /fill -12 149 -12 12 162 12 minecraft:air
 cmd /tp @s 0.5 149 0.5 0 15
 wait 20
-expect within 60 ^CHAT [1-9].*Happy New Year, :: TE.chat(/New Year/)
+expect ^SAID [1-9].*Happy New Year, :: TE.said(/New Year/)
+js TE.greetAgain()
+expect ^CHAT [1-9].*Happy New Year, :: TE.chat(/New Year/)
 shot newyear-chat-1710 chat
 js TE.chat(/./)
 logabsent running the layer

@@ -1,0 +1,25 @@
+# 8 January: Mekanism 9.1.1 for 1.7.10 has its Christmas on this day (its getDate says 1, 8): greeting and nutcracker sounds.
+failures: all
+date: 2027-01-08 12:00:00
+mods: 1.7.10 Mekanism-1.7.10-9.1.1.1031
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/te-dates.js").normalize().toAbsolutePath())); "loaded"
+expect ^TODAY .*Jan 08.*Jan 08.*2027-01-08 :: TE.today()
+expect ^false$ :: server.tickRateManager().isFrozen()
+js TE.chat(/./)
+cmd /difficulty easy
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /weather clear
+cmd /time set 6000
+cmd /fill -12 147 -12 12 148 12 minecraft:stone
+cmd /fill -12 149 -12 12 162 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 15
+wait 20
+expect ^SAID [1-9].*Merry Christmas, :: TE.said(/Christmas/)
+js TE.greetAgain()
+expect ^CHAT [1-9].*Merry Christmas, :: TE.chat(/Christmas/)
+shot mek-christmas-chat-1710 chat
+expect ^SOUND mekanism:tile.christmas.1 known true$ :: R.client(function(){var RL=R.type("legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation"),f=String(R.type("mekanism.client.HolidayManager").filterSound(new RL("mekanism:tile.machine.enrichment")));return "SOUND "+f+" known "+(mc.getSoundManager().getSoundEvent(Java.type("net.minecraft.resources.ResourceLocation").parse(f))!=null);})
+js TE.chat(/./)
+logabsent running the layer

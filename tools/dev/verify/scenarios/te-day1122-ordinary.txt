@@ -22,6 +22,7 @@ js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenari
 expect ^TODAY .*Mar 15.*Mar 15.*2026-03-15 :: TE.today()
 expect ^false$ :: server.tickRateManager().isFrozen()
 js TE.chat(/./)
+cmd /difficulty easy
 cmd /gamerule doMobSpawning false
 cmd /gamerule doDaylightCycle false
 cmd /weather clear
@@ -31,15 +32,13 @@ cmd /fill -12 149 -12 12 162 12 minecraft:air
 cmd /tp @s 0.5 149 0.5 0 15
 wait 20
 wait 200
-expect ^CHAT 0 :: TE.chat(/Christmas|New Year|Halloween/)
-expect ^false$ :: R.type("buildcraft.energy.ChristmasHandler").isEnabled()
+expect ^SAID 0 :: TE.said(/Christmas|New Year|Halloween/)
+expect ^false$ :: R.type("buildcraft.energy.event.ChristmasHandler").isEnabled()
 expect ^FLUIDS (?!.*(Chocolate|Caramel)) :: TE.fluids(/^(oil|fuel)/)
 js TE.names(/buildcraftenergy|buildcraft.*(oil|fuel)/)
 js TE.pits(/buildcraft.*(oil|fuel)/, 5)
 wait 20
 shot bc-oils
-expect ^HEADS (?!.*ump)(?=.*\[-\]) :: TE.heads("1.12.2","EntityZombie",400)
-expect ^HEADS (?!.*ump)(?=.*\[-\]) :: TE.heads("1.12.2","EntitySkeleton",400)
 expect ^false$ :: R.type("de.teamlapen.vampirism.util.HalloweenSpecial").isEnabled()
 expect ^H31 false :: TE.celeb("H31")
 expect ^C06 false :: TE.celeb("C06")

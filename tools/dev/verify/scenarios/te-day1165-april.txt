@@ -5,11 +5,16 @@ mods: 1.16.5 Mekanism-1.16.5
 mods: 1.16.5 cc-tweaked-1.16.5
 mods: 1.16.5 inventorypets-1.16.5
 mods: 1.16.5 firstaid-1.9.8
+mods: 1.16.5 [1.16.5] SecurityCraft v1.10.1
+mods: 1.16.5 Botania-1.16.5-420.3
+mods: 1.16.5 Patchouli-1.16.4-53.3
+mods: 1.16.5 curios-forge-1.16.5-4.1.0.0
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/te-dates.js").normalize().toAbsolutePath())); "loaded"
 expect ^TODAY .*Apr 01.*Apr 01.*2026-04-01 :: TE.today()
 expect ^false$ :: server.tickRateManager().isFrozen()
 js TE.chat(/./)
+cmd /difficulty easy
 cmd /gamerule doMobSpawning false
 cmd /gamerule doDaylightCycle false
 cmd /weather clear
@@ -18,8 +23,7 @@ cmd /fill -12 147 -12 12 148 12 minecraft:stone
 cmd /fill -12 149 -12 12 162 12 minecraft:air
 cmd /tp @s 0.5 149 0.5 0 15
 wait 20
-expect within 60 ^CHAT [1-9].*April :: TE.chat(/April/i)
-shot pets-april-1165 chat
+expect ^SAID [1-9].*April :: TE.said(/April/i)
 expect ^APRIL_FOOLS_DAY$ :: String(R.type("dan200.computercraft.shared.util.HolidayUtil").getCurrentHoliday())
 expect ^false$ :: R.type("ichttt.mods.firstaid.client.util.EventCalendar").isNewYear()
 expect ^true$ :: R.type("ichttt.mods.firstaid.client.util.EventCalendar").isAFDay()

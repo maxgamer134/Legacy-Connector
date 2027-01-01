@@ -82,7 +82,8 @@ var TE = (function () {
     function fog(n) {
         return R.onServer(function (p) {
             var l = p.serverLevel(), w = Bridge.wrap(l), B = Java.type(Mc + "core.registries.BuiltInRegistries"), all = {}, have = {};
-            var reg = Java.type(Mc + "resources.ResourceLocation"), b = R.type(EIO + "base.init.ModObject").blockInfinityFog.getBlockNN();
+            var reg = Java.type(Mc + "resources.ResourceLocation"), b = null;
+            Java.type(Mc + "core.registries.BuiltInRegistries").BLOCK.forEach(function (x) { if (/infinity_fog$/.test(String(Java.type(Mc + "core.registries.BuiltInRegistries").BLOCK.getKey(x)))) b = x.legacy(); });
             l.getAllEntities().forEach(function (e) { have[e.getId()] = 1; });
             var m = null;
             for (var c = b.getClass(); c != null && m === null; c = c.getSuperclass()) { var ms = c.getDeclaredMethods(); for (var i = 0; i < ms.length; i++) if (String(ms[i].getName()) === "spawnResult") m = ms[i]; }
@@ -155,7 +156,7 @@ var TE = (function () {
     function types(re) {
         var out = [], it = Java.type(Mc + "core.registries.BuiltInRegistries").ENTITY_TYPE.iterator();
         while (it.hasNext()) { var t = it.next(); if (re.test(String(Java.type(Mc + "core.registries.BuiltInRegistries").ENTITY_TYPE.getKey(t)))) out.push(t); }
-        return out;
+        return out.filter(function (t) { var e = t.create(server.overworld()); return e !== null && e instanceof Java.type(Mc + "world.entity.Mob"); });
     }
     function born(t, l, x, z) {
         var e = t.create(l), BP = Java.type(Mc + "core.BlockPos");
@@ -192,9 +193,22 @@ var TE = (function () {
             return "STAND " + Object.keys(done).length + " " + Object.keys(done).map(function (k) { return done[k]; }).join(", ");
         });
     }
+    /** What the chat was sent since the game started, from its log: the harness clears the chat itself after the login. */
+    function said(re) {
+        var F = Java.type("java.nio.file.Files"), out = [];
+        new (Java.type("java.lang.String"))(F.readAllBytes(mc.gameDirectory.toPath().resolve("logs/latest.log")), "UTF-8").split("\n").forEach(function (l) { var i = String(l).indexOf("[CHAT] "); if (i >= 0 && re.test(String(l).substring(i + 7))) out.push(String(l).substring(i + 7).trim()); });
+        return "SAID " + out.length + " " + out.join(" / ");
+    }
+    /** Lets a mod's own once-per-start greeting come again, for the picture: its list of done days is emptied. */
+    function greetAgain() {
+        return R.client(function () {
+            var H = R.type("mekanism.client.HolidayManager").class.getDeclaredField("holidaysNotified"); H.setAccessible(true); H.get(null).clear();
+            R.type("mekanism.client.HolidayManager").check(); return "AGAIN";
+        });
+    }
     /** The Betweenlands' winter in its own dimension. */
     function winter() {
         return R.onServer(function (p) { return "WINTER " + R.type("thebetweenlands.common.world.event.EventWinter").isFroooosty(Bridge.wrap(p.serverLevel())) + " in " + p.serverLevel().dimension().location(); });
     }
-    return { today: today, spawned: spawned, stand: stand, show: row2, winter: winter, heads: heads, skeletons1710: skeletons1710, fluids: fluids, names: names, pits: pits, celeb: celeb, thread: thread, fireworks: fireworks, stars: stars, chat: chat, skeletons: skeletons, row: row, fog: fog, bar: bar, config: config };
+    return { today: today, spawned: spawned, stand: stand, show: row2, winter: winter, said: said, greetAgain: greetAgain, heads: heads, skeletons1710: skeletons1710, fluids: fluids, names: names, pits: pits, celeb: celeb, thread: thread, fireworks: fireworks, stars: stars, chat: chat, skeletons: skeletons, row: row, fog: fog, bar: bar, config: config };
 })();

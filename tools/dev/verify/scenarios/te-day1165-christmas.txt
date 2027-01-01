@@ -5,11 +5,16 @@ mods: 1.16.5 Mekanism-1.16.5
 mods: 1.16.5 cc-tweaked-1.16.5
 mods: 1.16.5 inventorypets-1.16.5
 mods: 1.16.5 firstaid-1.9.8
+mods: 1.16.5 [1.16.5] SecurityCraft v1.10.1
+mods: 1.16.5 Botania-1.16.5-420.3
+mods: 1.16.5 Patchouli-1.16.4-53.3
+mods: 1.16.5 curios-forge-1.16.5-4.1.0.0
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/te-dates.js").normalize().toAbsolutePath())); "loaded"
 expect ^TODAY .*Dec 25.*Dec 25.*2026-12-25 :: TE.today()
 expect ^false$ :: server.tickRateManager().isFrozen()
 js TE.chat(/./)
+cmd /difficulty easy
 cmd /gamerule doMobSpawning false
 cmd /gamerule doDaylightCycle false
 cmd /weather clear
@@ -18,10 +23,8 @@ cmd /fill -12 147 -12 12 148 12 minecraft:stone
 cmd /fill -12 149 -12 12 162 12 minecraft:air
 cmd /tp @s 0.5 149 0.5 0 15
 wait 20
-expect within 60 ^CHAT [1-9].*Christmas :: TE.chat(/Christmas/i)
-shot mek-christmas-1165 chat
-expect within 60 ^CHAT [1-9].*Petmas :: TE.chat(/Petmas/i)
-shot pets-christmas-1165 chat
+expect ^SAID [1-9].*Christmas :: TE.said(/Christmas/i)
+expect ^SAID [1-9].*Petmas :: TE.said(/Petmas/i)
 expect ^CHRISTMAS$ :: String(R.type("dan200.computercraft.shared.util.HolidayUtil").getCurrentHoliday())
 expect ^false$ :: R.type("ichttt.mods.firstaid.client.util.EventCalendar").isNewYear()
 expect ^false$ :: R.type("ichttt.mods.firstaid.client.util.EventCalendar").isAFDay()
@@ -33,5 +36,17 @@ cmd /fill -12 148 -12 12 148 12 minecraft:stone replace minecraft:air
 cmd /tp @s 0.5 150 0.5 0 45
 wait 20
 shot christmas-turtles-1165
+expect ^true$ :: R.type("vazkii.botania.client.core.proxy.ClientProxy").jingleTheBells
+cmd /kill @e[type=!player]
+cmd /fill -12 149 -12 12 162 12 minecraft:air
+cmd /fill -12 148 -12 12 148 12 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 15
+expect ^STAND [1-4] :: TE.stand(/botania:.*manaweave/i, -1.5, 3.5)
+js TE.pits(/securitycraft:keypad_chest$/, 1)
+wait 40
+shot christmas1165-manaweave
+cmd /tp @s -3.5 149 1 0 25
+wait 30
+shot christmas1165-keypad-chest
 js TE.chat(/./)
 logabsent running the layer

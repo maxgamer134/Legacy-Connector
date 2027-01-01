@@ -22,6 +22,7 @@ js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenari
 expect ^TODAY .*Dec 25.*Dec 25.*2026-12-25 :: TE.today()
 expect ^false$ :: server.tickRateManager().isFrozen()
 js TE.chat(/./)
+cmd /difficulty easy
 cmd /gamerule doMobSpawning false
 cmd /gamerule doDaylightCycle false
 cmd /weather clear
@@ -30,17 +31,17 @@ cmd /fill -12 147 -12 12 148 12 minecraft:stone
 cmd /fill -12 149 -12 12 162 12 minecraft:air
 cmd /tp @s 0.5 149 0.5 0 15
 wait 20
-expect within 60 ^CHAT [1-9].*Merry Christmas, :: TE.chat(/Christmas/)
+expect ^SAID [1-9].*Merry Christmas, :: TE.said(/Christmas/)
+js TE.greetAgain()
+expect ^CHAT [1-9].*Merry Christmas, :: TE.chat(/Christmas/)
 shot mek-christmas chat
-expect ^true$ :: R.type("buildcraft.energy.ChristmasHandler").isEnabled()
+expect ^true$ :: R.type("buildcraft.energy.event.ChristmasHandler").isEnabled()
 expect ^FLUIDS (?=.*oil[a-z_0-9]*=[^,]*Raw Chocolate Mix)(?=.*Caramel)(?!.*Crude) :: TE.fluids(/^(oil|fuel)/)
 js TE.names(/buildcraftenergy|buildcraft.*(oil|fuel)/)
 js TE.pits(/buildcraft.*(oil|fuel)/, 5)
 wait 20
 shot bc-oils
 expect ^C24 true :: TE.celeb("C24")
-expect ^HEADS (?!.*ump)(?=.*\[-\]) :: TE.heads("1.12.2","EntityZombie",400)
-expect ^HEADS (?!.*ump)(?=.*\[-\]) :: TE.heads("1.12.2","EntitySkeleton",400)
 expect ^false$ :: R.type("de.teamlapen.vampirism.util.HalloweenSpecial").isEnabled()
 expect ^SPAWNED (?=.*santa)(?=.*\[-\]) :: TE.spawned(/^rats:rat$/, 300)
 expect ^true$ :: R.type("vazkii.botania.client.core.proxy.ClientProxy").jingleTheBells

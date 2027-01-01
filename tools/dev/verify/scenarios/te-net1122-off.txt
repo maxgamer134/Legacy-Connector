@@ -11,6 +11,7 @@ js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenari
 expect ^TODAY .*Apr 02.*Apr 02.*2026-04-02 :: TE.today()
 expect ^false$ :: server.tickRateManager().isFrozen()
 js TE.chat(/./)
+cmd /difficulty easy
 cmd /gamerule doMobSpawning false
 cmd /gamerule doDaylightCycle false
 cmd /weather clear
@@ -21,6 +22,7 @@ cmd /tp @s 0.5 149 0.5 0 15
 wait 20
 expect ^CALLS(?!.*Ya82J5k) :: (function(){var F=Java.type("java.nio.file.Files"),f=mc.gameDirectory.toPath().resolve("played/calls.txt");return "CALLS "+(F.exists(f)?String(F.readAllLines(f)):"none");})()
 expect ^DOWNLOADED false$ :: (function(){var f=R.type("lucraft.mods.lucraftcore.util.render.LayerRendererAprilFools").class.getDeclaredField("downloaded");f.setAccessible(true);return "DOWNLOADED "+f.get(null);})()
+js R.onServer(function(){R.type("thebetweenlands.common.config.BetweenlandsConfig").EVENT_OVERRIDES.onlineEnvironmentEventOverrides=true;return "the mod has its online list off by default; switched on as a player would"})
 expect within 60 ^CALLS.*GET raw.githubusercontent.com /Angry-Pixel/The-Betweenlands/environment_event_overrides/overrides.json :: (function(){var F=Java.type("java.nio.file.Files"),f=mc.gameDirectory.toPath().resolve("played/calls.txt");return "CALLS "+(F.exists(f)?String(F.readAllLines(f)):"none");})()
 cmd /effect give @s minecraft:night_vision infinite 0 true
 cmd /gamemode spectator

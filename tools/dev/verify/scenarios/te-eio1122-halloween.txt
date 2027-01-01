@@ -9,6 +9,7 @@ expect ^TODAY .*Oct 30.*Oct 30.*2026-10-30 :: TE.today()
 expect ^false$ :: server.tickRateManager().isFrozen()
 js TE.thread()
 js TE.config(/celebrate/)
+cmd /difficulty easy
 cmd /gamerule doMobSpawning false
 cmd /gamerule doDaylightCycle false
 cmd /weather clear
@@ -19,7 +20,8 @@ cmd /tp @s 0.5 149 0.5 0 10
 wait 20
 cmd /setblock 0 149 2 enderio:block_alloy_smelter
 cmd /clear @s
-cmd /item replace entity @s hotbar.0 with enderio:item_basic_capacitor
+cmd /item replace entity @s hotbar.5 with enderio:item_basic_capacitor
+slot 0
 wait 20
 useat 0 149 2
 wait 20
@@ -35,7 +37,7 @@ mouse 2 2
 wait 10
 shot hw-before-window
 js "GUI "+R.field(mc.screen,"leftPos")+" "+R.field(mc.screen,"topPos")
-mouse 92 40
+mouse 252 130
 wait 20
 expect ^BAR words changed false .*stars false$ :: TE.bar()
 shot hw-before-tooltip
@@ -46,7 +48,7 @@ expect ^SKELETONS 400 EntityWitherSkeleton (?!.*(pumpkin|stick|leather)).*head=-
 js TE.today()
 expect within 900 ^H31 true :: TE.celeb("H31")
 js TE.today()
-expect ^SKELETONS 400 EntityWitherSkeleton (?=.*head=pumpkin )(?=.*head=lit_pumpkin )(?!.*stick) :: TE.skeletons(400)
+expect ^SKELETONS 400 EntityWitherSkeleton (?=.*head=pumpkin )(?=.*head=jack_o_lantern )(?!.*stick) :: TE.skeletons(400)
 expect ^ROW made \d+ kept 3$ :: TE.row(/pumpkin/, 3)
 cmd /tp @s 0.5 149 0.5 0 5
 wait 30

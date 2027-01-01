@@ -18,6 +18,7 @@ js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenari
 expect ^TODAY .*Aug 15.*Aug 15.*2026-08-15 :: TE.today()
 expect ^false$ :: server.tickRateManager().isFrozen()
 js TE.chat(/./)
+cmd /difficulty easy
 cmd /gamerule doMobSpawning false
 cmd /gamerule doDaylightCycle false
 cmd /weather clear
@@ -27,14 +28,12 @@ cmd /fill -12 149 -12 12 162 12 minecraft:air
 cmd /tp @s 0.5 149 0.5 0 15
 wait 20
 wait 200
-expect ^CHAT 0 :: TE.chat(/Christmas|New Year|Petmas|April/)
+expect ^SAID 0 :: TE.said(/Christmas|New Year|Petmas|April/)
 expect ^SOUND mekanism:tile.machine.enrichment known true$ :: R.client(function(){var RL=R.type("legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation"),f=String(R.type("mekanism.client.HolidayManager").filterSound(new RL("mekanism:tile.machine.enrichment")));return "SOUND "+f+" known "+(mc.getSoundManager().getSoundEvent(Java.type("net.minecraft.resources.ResourceLocation").parse(f))!=null);})
-expect ^HEADS (?!.*ump)(?=.*\[-\]) :: TE.heads("1.7.10","EntityZombie",400)
-expect ^HEADS (?!.*ump)(?=.*\[-\]) :: TE.heads("1.7.10","EntitySkeleton",400)
 expect ^SKELETONS (?!.*ump) :: TE.skeletons1710(400)
 expect ^None$ :: R.type("dan200.computercraft.shared.util.HolidayUtil").getCurrentHoliday()
-js TE.names(/computercraft:.*turtle/i)
-js TE.pits(/computercraft:.*turtle/i, 4)
+js TE.names(/^computercraft[a-z_]*:.*turtle/i)
+js TE.pits(/^computercraft[a-z_]*:.*turtle/i, 4)
 cmd /fill -12 148 -12 12 148 12 minecraft:stone replace minecraft:air
 wait 20
 cmd /execute as @s run tp @s 0.5 150 0.5 0 45

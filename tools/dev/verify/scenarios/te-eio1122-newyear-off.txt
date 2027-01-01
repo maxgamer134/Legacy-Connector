@@ -1,7 +1,7 @@
 # The same minute with celebrateNewYear=false in the mod's own settings: no rocket, no line.
 failures: all
 date: 2026-12-31 23:53:30
-write: config/enderio/EnderIO.cfg | personal {\n    B:celebrateNewYear=false\n}
+write: config/enderio/enderio.cfg | personal {\n    B:celebrateNewYear=false\n}
 mods: 1.12.2 EnderCore-1.12.2-0.5.78
 mods: 1.12.2 EnderIO-1.12.2-5.3.72
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
@@ -12,6 +12,7 @@ expect ^false$ :: server.tickRateManager().isFrozen()
 expect ^false$ :: R.type("com.enderio.core.common.config.ConfigHandler").newYearsFireworks=false; R.type("com.enderio.core.common.config.ConfigHandler").newYearsFireworks
 js TE.thread()
 js TE.config(/celebrate/)
+cmd /difficulty easy
 cmd /gamerule doMobSpawning false
 cmd /gamerule doDaylightCycle false
 cmd /weather clear
@@ -25,7 +26,52 @@ wait 40
 expect ^FIREWORKS 0 :: TE.fireworks()
 expect ^CHAT 0 :: TE.chat(/Happy New Year/)
 expect ^CONFIG .*celebrateNewYear=false :: TE.config(/celebrateNewYear/)
-wait 9600
+expect within 600 2027-01-01T00:00 :: TE.today()
+wait 60
+js TE.fireworks()
+wait 60
+js TE.fireworks()
+wait 60
+js TE.fireworks()
+wait 60
+js TE.fireworks()
+wait 60
+js TE.fireworks()
+wait 60
+js TE.fireworks()
+wait 60
+js TE.fireworks()
+wait 60
+js TE.fireworks()
+wait 60
+js TE.fireworks()
+wait 60
+js TE.fireworks()
+wait 60
+js TE.fireworks()
+wait 60
+js TE.fireworks()
+wait 60
+js TE.fireworks()
+wait 60
+js TE.fireworks()
+wait 60
+js TE.fireworks()
+wait 60
+js TE.fireworks()
+wait 60
+js TE.fireworks()
+wait 60
+js TE.fireworks()
+wait 60
+js TE.fireworks()
+wait 60
+js TE.fireworks()
+wait 60
+js TE.fireworks()
+wait 60
+js TE.fireworks()
+expect within 60 2027-01-01T00:0[1-9] :: TE.today()
 js TE.today()
 js TE.stars()
 expect ^FIREWORKS 0 :: TE.fireworks()
