@@ -8,6 +8,7 @@ player: falls
 failures: all
 cmd /gamemode creative @s
 cmd /gamerule doMobSpawning false
+cmd /difficulty normal
 cmd /gamerule doDaylightCycle false
 cmd /time set midnight
 cmd /fill 0 120 -3 10 120 8 minecraft:stone
