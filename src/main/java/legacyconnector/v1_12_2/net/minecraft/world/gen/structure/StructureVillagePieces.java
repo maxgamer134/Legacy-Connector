@@ -296,7 +296,7 @@ public class StructureVillagePieces {
                     zombie.setVillagerData(zombie.getVillagerData().setProfession(forge.mcc$modern()));
                 }
                 if (access instanceof net.minecraft.world.level.ServerLevelAccessor server && entity instanceof net.minecraft.world.entity.Mob mob) {
-                    mob.finalizeSpawn(server, server.getCurrentDifficultyAt(entity.blockPosition()), net.minecraft.world.entity.MobSpawnType.STRUCTURE, null);
+                    mob.finalizeSpawn(server, org.kylebeep.legacyconnector.core.LocalDifficulty.at(server, entity.blockPosition()), net.minecraft.world.entity.MobSpawnType.STRUCTURE, null);
                 }
                 access.addFreshEntity(entity);
             }
