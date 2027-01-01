@@ -20,6 +20,7 @@ import org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesMore1122;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesWeather1122;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesWhole1122;
 import org.kylebeep.legacyconnector.v1_12_2.client.CoremodClientTicks1122;
+import org.kylebeep.legacyconnector.v1_12_2.client.CoremodClicks1122;
 import org.kylebeep.legacyconnector.v1_12_2.client.CoremodNameTags1122;
 import org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesBodies1122;
 import org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesPictures1122;
@@ -153,6 +154,17 @@ class CoremodTickAndNamePlacesTest {
             TOLD.add("saved " + tag);
         }
 
+        public static Object[] whole(legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, legacyconnector.v1_12_2.net.minecraft.util.EnumFacing side) {
+            TOLD.add(pos.getX() + " " + pos.getY() + " " + pos.getZ() + " " + side);
+            return answer ? new Object[] {false} : null;
+        }
+
+        public static Object[] locked(int window, int slot, int button, legacyconnector.v1_12_2.net.minecraft.inventory.ClickType type,
+                legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer player) {
+            TOLD.add(window + " " + slot + " " + button + " " + type);
+            return slot == 36 ? new Object[1] : null;
+        }
+
         public static boolean clicked(legacyconnector.v1_7_10.net.minecraft.client.multiplayer.PlayerControllerMP controller, int x, int y, int z, int side) {
             TOLD.add(x + " " + y + " " + z + " " + side);
             return answer;
@@ -274,6 +286,28 @@ class CoremodTickAndNamePlacesTest {
     void theEndOfAChunkPacketTakesTheConnectionToo() throws Exception {
         with(CoremodSitesModern1122.Client.CHUNK_DATA, "1.12.2", "chunk1122", () -> {});
         with(CoremodSitesNet.Client.CHUNK_DATA, "1.7.10", "chunk1710", () -> {});
+    }
+
+    @Test
+    void clicksOf1122TakeAnAnswerOrGoOn() throws Exception {
+        TOLD.clear();
+        var at = new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(1, 2, 3);
+        var up = legacyconnector.v1_12_2.net.minecraft.util.EnumFacing.UP;
+        for (var site : List.of(CoremodClicks1122.CLICK, CoremodClicks1122.DIG)) {
+            for (boolean says : new boolean[] {true, false}) {
+                answer = says;
+                with(site, "1.12.2", "whole", () -> {
+                    Object[] own = site.result(null, at, up);
+                    assertEquals(says ? List.of(false) : null, own == null ? null : List.of(own));
+                });
+            }
+        }
+        var pickup = legacyconnector.v1_12_2.net.minecraft.inventory.ClickType.PICKUP;
+        with(CoremodClicks1122.SLOT, "1.12.2", "locked", () -> {
+            assertEquals(1, CoremodClicks1122.SLOT.result(null, 0, 36, 1, pickup, null).length, "the slot is locked");
+            assertEquals(null, CoremodClicks1122.SLOT.result(null, 0, 37, 1, pickup, null));
+        });
+        assertEquals(List.of("1 2 3 up", "1 2 3 up", "1 2 3 up", "1 2 3 up", "0 36 1 PICKUP", "0 37 1 PICKUP"), TOLD);
     }
 
     @Test

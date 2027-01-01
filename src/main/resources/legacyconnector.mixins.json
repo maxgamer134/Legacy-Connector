@@ -767,7 +767,7 @@
     "ClipContextRayPassedMixin", "ServerSneakBypass1122Mixin"
   ],
   "client": [
-    "BlockDigHook1710Mixin",
+    "BlockDigHook1710Mixin", "BlockDigHook1122Mixin", "SlotClickHook1122Mixin",
     "ClientLevelTellsMixin",
     "ClientItemMinedMixin", "BlockFaceAsked1122Mixin",
     "LegacySlotHover1122Mixin",
