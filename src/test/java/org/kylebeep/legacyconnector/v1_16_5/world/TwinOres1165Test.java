@@ -62,6 +62,31 @@ class TwinOres1165Test {
         assertEquals(java.util.Set.of("somemod:tin_ore"), items.get("data/c/tags/item/ores_in_ground/stone.json"));
     }
 
+    /** An earlier build gave any block that is called an ore a variant: saved ones are the block. */
+    @Test
+    void aVariantThatIsNotMadeAnyMoreIsItsBlock() throws Exception {
+        var blocks = org.kylebeep.legacyconnector.util.RegistryAsItWas.open(net.minecraft.core.registries.BuiltInRegistries.BLOCK);
+        var items = org.kylebeep.legacyconnector.util.RegistryAsItWas.open(net.minecraft.core.registries.BuiltInRegistries.ITEM);
+        try {
+            var sample = net.minecraft.resources.ResourceLocation.parse("formertwins1165:tin_ore_sample");
+            var bricks = net.minecraft.resources.ResourceLocation.parse("formertwins1165:bricks");
+            for (var id : java.util.List.of(sample, bricks)) {
+                var block = net.minecraft.core.Registry.register(net.minecraft.core.registries.BuiltInRegistries.BLOCK, id,
+                        new net.minecraft.world.level.block.Block(net.minecraft.world.level.block.state.BlockBehaviour.Properties.of()));
+                net.minecraft.core.Registry.register(net.minecraft.core.registries.BuiltInRegistries.ITEM, id,
+                        new net.minecraft.world.item.BlockItem(block, new net.minecraft.world.item.Item.Properties()));
+                TwinOres1165.former(id);
+            }
+            for (net.minecraft.core.Registry<?> r : java.util.List.of(net.minecraft.core.registries.BuiltInRegistries.BLOCK, net.minecraft.core.registries.BuiltInRegistries.ITEM)) {
+                org.junit.jupiter.api.Assertions.assertEquals(sample, r.resolve(sample.withSuffix("_deepslate")));
+                org.junit.jupiter.api.Assertions.assertEquals(bricks.withSuffix("_deepslate"), r.resolve(bricks.withSuffix("_deepslate")), "no ore");
+            }
+        } finally {
+            items.restore();
+            blocks.restore();
+        }
+    }
+
     @Test
     void onlyACubeCanBeAnOreInTheGround() {
         assertTrue(TwinOres1165.isCube(net.minecraft.world.level.block.Blocks.IRON_ORE));

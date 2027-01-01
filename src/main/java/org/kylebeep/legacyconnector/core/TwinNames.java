@@ -48,6 +48,22 @@ public final class TwinNames {
         if (all.stream().noneMatch(t -> t.id.equals(id))) all.add(new Twin(version, id, base, stem));
     }
 
+    /**
+     * The name of a form an earlier build may have made and this one does not, asked when everything is registered: what a world holds under it, standing
+     * or in a chest, is what the form was made from. Whether it got one was decided by rules that changed since, so the name is known either way.
+     */
+    public static synchronized boolean dropped(String version, Registry<?> registry, ResourceLocation id, ResourceLocation base, ResourceLocation stem) {
+        if (registry.containsKey(id) || !registry.containsKey(registry.resolve(base)) || !registry.resolve(id).equals(id)) return false;
+        try {
+            registry.addAlias(id, base);
+        } catch (RuntimeException e) {
+            LOG.debug("Alias {} -> {} not added: {}", id, base, e.getMessage());
+            return false;
+        }
+        note(version, registry, id, base, stem);
+        return true;
+    }
+
     private static List<Twin> of(Registry<?> registry) {
         return TWINS.getOrDefault(registry, List.of());
     }
@@ -102,7 +118,7 @@ public final class TwinNames {
     }
 
     /** A world saved without a list of the forms: whether it may hold one of this. */
-    static boolean soundsLikeOre(ResourceLocation id) {
+    public static boolean soundsLikeOre(ResourceLocation id) {
         return ORE.matcher(id.getPath()).find();
     }
 
