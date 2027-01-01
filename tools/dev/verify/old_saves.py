@@ -346,6 +346,7 @@ def main():
         say("names beside the configs: " + a.names)
         then = own_names(release_names)
         s = Server(server, java, args, log("3-opened-by-the-new-jar"))
+        s.ready()  # its names.txt is written while it starts
         called = expected(made, then, own_names(names_of))
         for k in ("block", "item"):
             moved = [(n, c) for n, c in zip(made[k], called[k]) if n != c]
@@ -391,6 +392,7 @@ def main():
         say("said about names: " + (" | ".join(said) or "nothing"))
         first_time = s
         s = Server(server, java, args, log("4-opened-again-by-the-new-jar"))
+        s.ready()  # its names.txt is written while it starts
         once_more = look(s, expected(made, then, own_names(names_of)))
         for k in KINDS:
             less = sorted(now[k] - once_more[k])
