@@ -97,7 +97,7 @@ public final class StructureWalls {
 
     /** Whether {@code state}, written over {@code before}, may be a vein or a wall: the partition's ore without the ore tag. A tagged ore is always a vein. */
     public static boolean veinOrWall(BlockState state, BlockState before) {
-        return !state.isAir() && !InPlaceStructureGuard.holdsBlockEntity(state) && !state.is(Tags.Blocks.ORES) && before.is(BlockTags.BASE_STONE_OVERWORLD) && !state.is(BlockTags.BASE_STONE_OVERWORLD);
+        return !state.isAir() && !state.hasBlockEntity() && !state.is(Tags.Blocks.ORES) && before.is(BlockTags.BASE_STONE_OVERWORLD) && !state.is(BlockTags.BASE_STONE_OVERWORLD);
     }
 
     /** The run writes air over {@code before}: it makes room only where something solid was. A cave that was there already says nothing about a block beside it. */
