@@ -44,7 +44,7 @@ import org.spongepowered.asm.mixin.MixinEnvironment;
 import org.spongepowered.asm.mixin.Mixins;
 
 /**
- * Sends a raw payload of 5 MiB of noise through NeoForge's packet splitter, the game's encoder, compression and frame length, and reads it back the same way.
+ * Sends a raw payload of 5 MiB, once of noise and once of bytes that shrink well ("even"), through NeoForge's packet splitter, the game's encoder, compression and frame length, and reads it back the same way.
  * With an argument the splitter has the layer's mixin of that config, else it is NeoForge's own. The game's other classes are untouched: a frame longer than
  * vanilla's is refused as vanilla refuses it. Prints a line per direction, without compression (single player) and with it.
  */
@@ -72,8 +72,14 @@ public final class SplitPacketRun {
         loadConfig();
         byte[] data = new byte[5 * 1024 * 1024];
         new Random(1).nextBytes(data);
+        byte[] even = new byte[data.length];
+        for (int i = 0; i < even.length; i++) even[i] = (byte) (i % 15);
         for (PacketFlow flow : PacketFlow.values()) {
-            for (boolean compressed : new boolean[] {false, true}) System.out.println(flow + (compressed ? " compressed: " : " plain: ") + trip(splitter, flow, compressed, data));
+            for (boolean compressed : new boolean[] {false, true}) {
+                String way = flow + (compressed ? " compressed" : " plain");
+                System.out.println(way + ": " + trip(splitter, flow, compressed, data));
+                System.out.println(way + " even: " + trip(splitter, flow, compressed, even));
+            }
         }
     }
 
@@ -117,7 +123,11 @@ public final class SplitPacketRun {
                 });
         int frames = 0;
         for (ByteBuf frame; (frame = in.readInbound()) != null; frames++) {
-            if (!(payload(CODEC.decode(frame)) instanceof SplitPacketPayload split)) return "a frame that is no part";
+            Packet<?> packet = CODEC.decode(frame);
+            if (!(payload(packet) instanceof SplitPacketPayload split)) {
+                whole.add(packet); // sent in one piece
+                continue;
+            }
             if (!(boolean) received.invoke(receiver, split, context)) return "refused by the receiver";
         }
         if (whole.size() != 1) return whole.size() + " packets arrived of " + frames + " frames";

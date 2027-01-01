@@ -12,7 +12,7 @@ import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/** A packet of 5 MiB that does not shrink, over a connection whose frames are vanilla's ({@link SplitPacketRun}). */
+/** A packet of 5 MiB that does not shrink, and one that does, over a connection whose frames are vanilla's ({@link SplitPacketRun}). */
 class SplitPacketMixinTest {
     private static final String[] TRIPS = {"SERVERBOUND plain: ", "SERVERBOUND compressed: ", "CLIENTBOUND plain: ", "CLIENTBOUND compressed: "};
 
@@ -20,6 +20,16 @@ class SplitPacketMixinTest {
     void arrivesWholeOnBothSides(@TempDir Path dir) throws Exception {
         String out = run(dir, "split.json");
         for (String trip : TRIPS) assertTrue(out.contains(trip + "3 frames, whole"), out);
+    }
+
+    /** One that fits a frame after compression goes as the game sends it, in one piece: a split one can be passed by a later packet. */
+    @Test
+    void whatShrinksIsNotSplit(@TempDir Path dir) throws Exception {
+        String out = run(dir, "split.json");
+        for (String way : new String[] {"SERVERBOUND", "CLIENTBOUND"}) {
+            assertTrue(out.contains(way + " compressed even: 1 frames, whole"), out);
+            assertTrue(out.contains(way + " plain even: 3 frames, whole"), out);
+        }
     }
 
     /** What NeoForge does alone, why the mixin is there: too long a frame with compression, empty bytes behind the content without. */
