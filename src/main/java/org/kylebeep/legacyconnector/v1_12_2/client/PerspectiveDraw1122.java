@@ -18,7 +18,9 @@ import legacyconnector.v1_12_2.net.minecraft.util.EnumFacing;
  *
  * <p>The same holds for a model's {@code getQuads}: 1.12 asked it for an item's quads in the middle of {@code RenderItem},
  * and some models draw the item right there and return no quads (iChunUtil's {@code ModelBaseWrapper}: PortalGun's guns
- * were invisible, #397). The quad queries of a mod's own item model therefore run inside a render frame too.
+ * were invisible, #397). The quad queries of a mod's own item model therefore run inside a render frame too, and with the shared
+ * Tessellator begun, as RenderItem.renderModel had it: a model that draws ends that draw first and begins it again afterwards
+ * (guns threw "Not building!" and were not drawn).
  */
 public final class PerspectiveDraw1122 {
     private record Draw(MultiBufferSource buffers, int light, int overlay) {}
@@ -54,17 +56,39 @@ public final class PerspectiveDraw1122 {
     public static void quads(Models1122.ModernView view, PoseStack pose, Runnable loop) {
         Draw draw = current;
         if (draw == null || !com.mojang.blaze3d.systems.RenderSystem.isOnRenderThread() || !OWN_QUADS.get(view.mcc$legacy().getClass())) {
-            loop.run();
+            asked(view.mcc$legacy(), loop); // asked by a mod that draws the model itself
             return;
         }
         RenderContext.beginItem(pose, draw.buffers, draw.light, draw.overlay);
         try {
             RenderContext.bindTexture(TextureAtlas.LOCATION_BLOCKS);
+            asked(view.mcc$legacy(), loop);
+        } finally {
+            RenderContext.endItem();
+        }
+    }
+
+    /**
+     * Runs a loop over an item model's quads as RenderItem.renderModel did: between the begin and the draw of the shared Tessellator, so what the
+     * model adds to it is drawn too. One that is open already stays as it is.
+     */
+    public static void asked(IBakedModel legacy, Runnable loop) {
+        if (legacy == null || !com.mojang.blaze3d.systems.RenderSystem.isOnRenderThread() || !OWN_QUADS.get(legacy.getClass())) {
             loop.run();
+            return;
+        }
+        var tessellator = legacyconnector.v1_12_2.net.minecraft.client.renderer.Tessellator.getInstance();
+        if (tessellator.getBuffer().isDrawing) {
+            loop.run();
+            return;
+        }
+        tessellator.getBuffer().mcc$open();
+        try {
+            loop.run();
+            if (tessellator.getBuffer().isDrawing) tessellator.draw();
         } finally {
             // a draw the model began and never finished must not make the next one fail with "Already building!"
             legacyconnector.v1_12_2.net.minecraft.client.renderer.Tessellator.mcc$reset();
-            RenderContext.endItem();
         }
     }
 
