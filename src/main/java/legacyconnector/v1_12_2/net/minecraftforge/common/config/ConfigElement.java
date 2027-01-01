@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
 import legacyconnector.v1_12_2.net.minecraftforge.fml.client.config.ConfigGuiType;
-import legacyconnector.v1_12_2.net.minecraftforge.fml.client.config.DummyConfigElement;
 import legacyconnector.v1_12_2.net.minecraftforge.fml.client.config.GuiConfigEntries;
 import legacyconnector.v1_12_2.net.minecraftforge.fml.client.config.GuiEditArrayEntries;
 import legacyconnector.v1_12_2.net.minecraftforge.fml.client.config.IConfigElement;
@@ -37,38 +36,30 @@ public class ConfigElement<T> implements IConfigElement<T> {
     }
 
     /**
-     * The config screen element of a {@link Config} class (EpicFight reads its custom weapon list through it), named after its file (or its
-     * {@code LangKey}): in it the entries of the class's category, or for an empty category the file's top-level categories. A class the mod has not synced
-     * yet is synced first, where Forge ended the game.
+     * The config screen element of a {@link Config} class (EpicFight reads its custom weapon list through it): the class's category, or for an
+     * empty category the file's top-level categories under one element. The class is synced first if the mod has not done it yet.
      */
     public static IConfigElement from(Class<?> configClass) {
         Config annot = configClass.getAnnotation(Config.class);
         if (annot == null) throw new RuntimeException(configClass + " is missing the @Config annotation");
         String name = annot.name().isEmpty() ? annot.modid() : annot.name();
-        if (!java.util.Arrays.asList(ConfigManager.getModConfigClasses(annot.modid())).contains(configClass)) {
+        Configuration config = ConfigManager.getConfiguration(annot.modid(), name);
+        if (config == null) {
             ConfigManager.mcc$register(configClass);
             ConfigManager.sync(annot.modid(), annot.type());
+            config = ConfigManager.getConfiguration(annot.modid(), name);
         }
-        Configuration config = ConfigManager.getConfiguration(annot.modid(), name);
-        Config.LangKey named = configClass.getAnnotation(Config.LangKey.class);
-        String langKey = named == null ? name : named.value();
+        if (config == null) return new legacyconnector.v1_12_2.net.minecraftforge.fml.client.config.DummyConfigElement.DummyCategoryElement<>(name, name, new ArrayList<>());
         if (annot.category().isEmpty()) {
             List<IConfigElement> elements = new ArrayList<>();
             for (String cat : config.getCategoryNames()) {
-                if (cat.isEmpty()) continue;
                 ConfigCategory category = config.getCategory(cat);
-                if (!category.isChild()) elements.add(element(category.getName(), category.getLanguagekey(), category));
+                if (category.isChild()) continue;
+                elements.add(new ConfigElement<>(category));
             }
-            return new DummyConfigElement.DummyCategoryElement<>(name, langKey, elements);
+            return new legacyconnector.v1_12_2.net.minecraftforge.fml.client.config.DummyConfigElement.DummyCategoryElement<>(name, name, elements);
         }
-        return element(name, langKey, config.getCategory(annot.category()));
-    }
-
-    private static IConfigElement element(String name, String langKey, ConfigCategory category) {
-        var out = new DummyConfigElement.DummyCategoryElement<>(name, langKey, new ConfigElement<>(category).getChildElements());
-        out.setRequiresMcRestart(category.requiresMcRestart());
-        out.setRequiresWorldRestart(category.requiresWorldRestart());
-        return out;
+        return new ConfigElement<>(config.getCategory(annot.category()));
     }
 
     /** The element of a property, typed by its value type (Boolean, Double, Integer, else String: one class after erasure). */

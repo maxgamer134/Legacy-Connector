@@ -24,8 +24,9 @@ class ConfigManager1122Test {
             ConfigManager.mcc$register(OverLastStyleConfig.class);
             ConfigManager.sync(MOD_ID, Config.Type.INSTANCE);
 
-            java.util.List<legacyconnector.v1_12_2.net.minecraftforge.fml.client.config.IConfigElement> elements = ConfigElement.from(OverLastStyleConfig.class).getChildElements();
-            Set<String> categories = elements.stream().map(e -> e.getName()).collect(Collectors.toSet());
+            Set<String> categories = ConfigManager.mcc$categories(MOD_ID).stream()
+                    .map(ConfigCategory::getName)
+                    .collect(Collectors.toSet());
             assertEquals(Set.of("client", "mechanics"), categories);
 
             Configuration config = ConfigManager.getConfiguration(MOD_ID, "config-manager-test");
@@ -97,7 +98,7 @@ class ConfigManager1122Test {
             Toggles.untouched = false;
             Toggles.edited = true;
             ConfigManager.sync(id, Config.Type.INSTANCE);
-            Object record = ((java.util.Map<?, ?>) held(org.kylebeep.legacyconnector.core.ConfigDefaults.class, "BY_FILE")).get("1.12.2 " + file.getAbsoluteFile().toPath().normalize().toString());
+            Object record = ((java.util.Map<?, ?>) held(org.kylebeep.legacyconnector.core.ConfigDefaults.class, "BY_FILE")).get(file.getAbsoluteFile().toPath().normalize().toString());
             if (record != null) {
                 var f = record.getClass().getDeclaredField("store");
                 f.setAccessible(true);

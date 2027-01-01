@@ -61,7 +61,7 @@ public final class ConfigManager {
                 String name = c.name().isEmpty() ? modid : c.name();
                 Configuration cfg = FILES.computeIfAbsent(modid + "/" + name, k -> {
                     File file = new File(configDir, name + ".cfg");
-                    Configuration created = new Configuration(file, null, false, cls);
+                    Configuration created = new Configuration(file);
                     CONFIGS.put(file.getAbsolutePath(), created);
                     return created;
                 });
@@ -87,6 +87,28 @@ public final class ConfigManager {
             cfg = FILES.computeIfAbsent(modid + "/" + file, k -> new Configuration(new File(configDir, file + ".cfg")));
         }
         return cfg;
+    }
+
+    /** The categories of a mod's {@link Config} classes in their config files (what Forge's config GUI lists for the mod). */
+    public static List<ConfigCategory> mcc$categories(String modid) {
+        List<ConfigCategory> out = new ArrayList<>();
+        for (Class<?> cls : classesOf(modid)) {
+            Config c = cls.getAnnotation(Config.class);
+            if (c == null) continue;
+            String name = c.name().isEmpty() ? modid : c.name();
+            Configuration cfg = FILES.get(modid + "/" + name);
+            if (cfg == null) continue;
+            if (c.category().isEmpty()) {
+                for (String categoryName : cfg.getCategoryNames()) {
+                    ConfigCategory category = cfg.getCategory(categoryName);
+                    if (!category.isChild() && !out.contains(category)) out.add(category);
+                }
+            } else if (cfg.hasCategory(c.category())) {
+                ConfigCategory category = cfg.getCategory(c.category());
+                if (!out.contains(category)) out.add(category);
+            }
+        }
+        return out;
     }
 
     public static Class<?>[] getModConfigClasses(String modid) {

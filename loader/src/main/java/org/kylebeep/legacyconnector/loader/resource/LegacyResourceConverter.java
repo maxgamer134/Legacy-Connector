@@ -744,23 +744,13 @@ public final class LegacyResourceConverter {
     }
 
     static void parseLang(String text, Map<String, String> out) {
-        if (text.startsWith("﻿")) text = text.substring(1);
-        boolean escapes = text.lines().anyMatch(l -> !l.isEmpty() && l.charAt(0) == '#' && l.substring(1).trim().equals("PARSE_ESCAPES"));
-        if (escapes) {
-            // Forge 1.12.2's FMLCommonHandler.loadLanguage read all of such a file as Java properties: "=", ":" or a space ends the key, a backslash at the end of a
-            // line goes on in the next
-            java.util.Properties read = new java.util.Properties();
-            try {
-                read.load(new java.io.StringReader(text));
-                for (String key : new java.util.TreeSet<>(read.stringPropertyNames())) if (!key.isEmpty()) out.put(key, modernFormat(read.getProperty(key)));
-                addEntityTypeKeys(out);
-                return;
-            } catch (java.io.IOException | IllegalArgumentException e) {
-                // an unfinished unicode escape ended the whole file there: what can be read is kept
-            }
-        }
+        boolean escapes = false;
         for (String line : text.split("\\r?\\n")) {
             if (line.startsWith("﻿")) line = line.substring(1);
+            if (line.replace(" ", "").equals("#PARSE_ESCAPES")) { // "#PARSE_ESCAPES" and "# PARSE_ESCAPES" both occur
+                escapes = true;
+                continue;
+            }
             if (line.isBlank() || line.startsWith("#") || line.startsWith("//")) continue;
             int eq = line.indexOf('=');
             if (eq <= 0) continue;
@@ -771,17 +761,12 @@ public final class LegacyResourceConverter {
                 value = unescapeLang(value);
                 key = unescapeLang(key);
             }
-            out.put(key, modernFormat(value));
+            // 1.7.10 used Java format specifiers verbatim (%s, %d); modern Component formatting accepts %s and
+            // positional %1$s only. Numeric conversions are rewritten so translations do not render raw.
+            value = value.replaceAll("%(\\d+\\$)?[dfx]", "%$1s").replaceAll("%(\\d+\\$)?\\.\\d+f", "%$1s");
+            out.put(key, value);
         }
         addEntityTypeKeys(out);
-    }
-
-    /**
-     * 1.7.10 used Java format specifiers verbatim (%s, %d); modern Component formatting accepts %s and positional %1$s only. Numeric conversions are
-     * rewritten so translations do not render raw.
-     */
-    private static String modernFormat(String value) {
-        return value.replaceAll("%(\\d+\\$)?[dfx]", "%$1s").replaceAll("%(\\d+\\$)?\\.\\d+f", "%$1s");
     }
 
     /**

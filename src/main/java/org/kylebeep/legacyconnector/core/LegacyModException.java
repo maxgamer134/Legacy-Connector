@@ -31,8 +31,7 @@ public final class LegacyModException extends RuntimeException {
 
     LegacyModException(LegacyModRecord mod, String phase, Throwable cause, ModApiMismatch.Clash clash, String library) {
         super(missing(mod) + "Legacy mod " + mod.legacyId + " (" + mod.displayVersion() + ", from " + safeFile(mod) + ") failed during " + phase
-                + ": " + (library != null ? library + " (missing class " + ModApiMismatch.missingClassOf(cause) + ")" : rootMessage(cause, clash))
-                + (clash == null && library == null ? EarlierBuild.hint(mod, phase, cause) : ""), cause);
+                + ": " + (library != null ? library + " (missing class " + ModApiMismatch.missingClassOf(cause) + ")" : rootMessage(cause, clash)), cause);
         this.phase = phase;
         this.clash = clash;
         this.library = library;
