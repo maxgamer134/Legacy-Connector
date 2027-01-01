@@ -62,6 +62,30 @@ class InteractWithStack1102Test {
         }
     }
 
+    /** What a mod gives for the last one in the hand goes beside it: the mod hands the used-up stack back, and the game clears the hand. */
+    @Test
+    void whatAModGivesForTheLastOneGoesBesideIt() {
+        var inventory = legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer.mcc$get$inventory(player);
+        ItemStack hand = player.getHeldItem(EnumHand.MAIN_HAND);
+        Redirects1102.setStackSize(hand, 3);
+        assertEquals(3, inHand().getCount());
+        Redirects1102.setStackSize(hand, 0);
+        assertEquals(1, inventory.getFirstEmptyStack());
+        assertTrue(inventory.addItemStackToInventory(apples(2)));
+        game.setItemInHand(InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+        assertSame(Items.APPLE, game.getInventory().items.get(1).getItem());
+        assertEquals(2, game.getInventory().items.get(1).getCount());
+        assertEquals(0, inventory.getFirstEmptyStack());
+    }
+
+    /** A 1.12.2 mod counts the stack down with {@code shrink}: there the slot is free at once, as it was. */
+    @Test
+    void aStackThatShrankToNothingFreesItsSlot() {
+        var inventory = legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer.mcc$get$inventory(player);
+        player.getHeldItem(EnumHand.MAIN_HAND).shrink(4);
+        assertEquals(0, inventory.getFirstEmptyStack());
+    }
+
     private static ItemStack apples(int count) {
         return new ItemStack(Item.getByNameOrId("minecraft:apple"), count);
     }

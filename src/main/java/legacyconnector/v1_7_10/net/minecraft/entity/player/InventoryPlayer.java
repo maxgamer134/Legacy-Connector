@@ -120,7 +120,7 @@ public class InventoryPlayer implements IInventory {
     }
 
     public int getFirstEmptyStack() {
-        return mcc$inv.getFreeSlot();
+        return org.kylebeep.legacyconnector.core.UsedUpHand.keeping(mcc$inv, mcc$inv::getFreeSlot);
     }
 
     public int getInventorySlotContainItem(Item item) {
@@ -163,7 +163,7 @@ public class InventoryPlayer implements IInventory {
 
     public boolean addItemStackToInventory(ItemStack stack) {
         if (stack == null) return false;
-        return mcc$inv.add(stack.mcc$modern());
+        return org.kylebeep.legacyconnector.core.UsedUpHand.keeping(mcc$inv, () -> mcc$inv.add(stack.mcc$modern()));
     }
 
     /** {@code canHarvestBlock}: a block that needs no tool, else what the held stack says (nothing with an empty hand). */

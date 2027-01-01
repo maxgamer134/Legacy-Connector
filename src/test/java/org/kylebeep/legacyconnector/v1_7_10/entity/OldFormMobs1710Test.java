@@ -340,6 +340,18 @@ class OldFormMobs1710Test {
             assertEquals(kind, mob.getType());
             assertEquals(7.0F, mob.getHealth());
         }
+        var guard = assertInstanceOf(net.minecraft.world.entity.monster.Zombie.class, copied("{id:\"minecraft:zombie\",Health:25f,attributes:[{id:\"minecraft:generic.max_health\",base:30.0d}],"
+                + "ArmorItems:[{},{},{},{id:\"minecraft:iron_helmet\",count:1}],HandItems:[{id:\"minecraft:iron_sword\",count:1},{}],ArmorDropChances:[0.085f,0.085f,0.085f,0.5f],"
+                + "PersistenceRequired:1b,active_effects:[{id:\"minecraft:speed\",amplifier:1b,duration:600}]}"));
+        assertSame(net.minecraft.world.item.Items.IRON_HELMET, guard.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).getItem());
+        assertSame(net.minecraft.world.item.Items.IRON_SWORD, guard.getMainHandItem().getItem());
+        assertEquals(1, guard.getEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED).getAmplifier());
+        assertEquals(30.0F, guard.getMaxHealth());
+        assertEquals(25.0F, guard.getHealth());
+        assertTrue(guard.isPersistenceRequired());
+        var again = new net.minecraft.nbt.CompoundTag();
+        guard.saveWithoutId(again);
+        assertEquals(0.5F, again.getList("ArmorDropChances", 5).getFloat(3));
         assertEquals(EntityType.WITHER_SKELETON, copied("{id:\"minecraft:wither_skeleton\"}").getType());
         var wolf = assertInstanceOf(net.minecraft.world.entity.animal.Wolf.class, copied("{id:\"minecraft:wolf\",Owner:[I;1,2,3,4],CollarColor:11b,Sitting:1b}"));
         assertEquals("00000001-0000-0002-0000-000300000004", String.valueOf(wolf.getOwnerUUID()));
