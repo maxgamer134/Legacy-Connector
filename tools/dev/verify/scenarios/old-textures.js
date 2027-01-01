@@ -57,6 +57,8 @@ var OT = (function () {
                     G.glColor4f(t[2][0], t[2][1], t[2][2], 1);
                     quad(G, 8 + i * 40, 8, 32, 32);
                 });
+                // reading a pixel, as a mod does it, draws what is still collected; the picture is taken past the old calls
+                G.glReadPixels(0, 0, 1, 1, RGBA, BYTES, Buffers.allocateDirect(4).order(Order.nativeOrder()));
                 G.glMatrixMode(0x1701); G.glPopMatrix();
                 G.glMatrixMode(0x1700); G.glPopMatrix();
                 G.glPopAttrib();
