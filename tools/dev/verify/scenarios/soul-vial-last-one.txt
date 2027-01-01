@@ -130,14 +130,14 @@ look 180 50
 expect ^listening$ :: (function(){try{var T=Java.type,B='legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.',R='legacyconnector.v1_7_10.cpw.mods.fml.common.eventhandler',id=T('legacyconnector.v1_7_10.net.minecraftforge.common.MinecraftForge').EVENT_BUS.mcc$busId(),LL=T(R+'.ListenerList'),I=T(R+'.IEventListener'),V=T(lcN+'entity.player.InventoryPlayer');lcHeld=new (T('java.util.concurrent.ConcurrentLinkedQueue'))();lcTold=function(k,take){var c=LL.class.getDeclaredConstructor(T('java.lang.Class').class);c.setAccessible(true);c.newInstance(T(B+k).class).register(id,T(R+'.EventPriority').NORMAL,new I({invoke:function(e){try{var h=e.entityPlayer.getHeldItem(),v=e.entityPlayer.inventory,n=h==null?'-':lcN2(h.mcc$modern());take(v,V.mcc$get$currentItem(v));if(String(T('java.lang.Thread').currentThread().getName()).indexOf('Server')==0)lcHeld.add(k+' '+n);}catch(x){lcHeld.add(k+' error '+x);}}}));};lcTold('UseHoeEvent',function(v,i){v.setInventorySlotContents(i,null);});lcTold('BonemealEvent',function(v,i){v.decrStackSize(i,1);});return 'listening';}catch(e){return 'error '+e;}})()
 js lcPut=function(k,it,n){return lcS(function(l,p){p.getInventory().setItem(40,new (Java.type('net.minecraft.world.item.ItemStack'))(Java.type('net.minecraft.world.item.Items')[it],n));return k;});};lcPut('BONEMEAL','BONE_MEAL',3)
 wait 10
-use
+holduse 2
 wait 15
-expect ^BONEMEAL BonemealEvent minecraft:bone_meal x3 \[0 minecraft:diamond x3, 1 minecraft:glass_bottle x1, 5 minecraft:arrow x3\] off minecraft:bone_meal x2 worn 0$ :: lcS(function(l,p){return lcHands('BONEMEAL '+lcHeld.toArray().join(', '),p.getInventory());})
+expect ^BONEMEAL BonemealEvent minecraft:bone_meal x3 \[0 minecraft:diamond x3, 1 minecraft:glass_bottle x1, 5 minecraft:arrow x3\] off minecraft:bone_meal x2 worn 0$ :: lcS(function(l,p){return lcHands('BONEMEAL '+Java.from(lcHeld.toArray()).join(', '),p.getInventory());})
 js lcHeld.clear();lcPut('HOE','IRON_HOE',1)
 wait 10
-use
+holduse 2
 wait 15
-expect ^HOE UseHoeEvent minecraft:iron_hoe x1 \[0 minecraft:diamond x3, 1 minecraft:glass_bottle x1, 5 minecraft:arrow x3\] off - worn 0$ :: lcS(function(l,p){return lcHands('HOE '+lcHeld.toArray().join(', '),p.getInventory());})
+expect ^HOE UseHoeEvent minecraft:iron_hoe x1 \[0 minecraft:diamond x3, 1 minecraft:glass_bottle x1, 5 minecraft:arrow x3\] off - worn 0$ :: lcS(function(l,p){return lcHands('HOE '+Java.from(lcHeld.toArray()).join(', '),p.getInventory());})
 expect ^FIELD .*farmland :: lcS(function(l,p){return 'FIELD '+l.getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(1,120,2));})
 shot off-hand-hoe
 # Chunks: a mod takes the player off a chunk's watchers and looks the chunk up anew each time. It comes to an end, and who walks away and back watches it again
