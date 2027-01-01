@@ -307,6 +307,7 @@ public class EntityOcelot extends EntityTameable {
 
     @Override
     public void initCreature() {
+        if (!mcc$hosted()) super.initCreature();
         if (mcc$hosted() && legacyconnector.v1_6_4.net.minecraft.util.Ids.before16(getClass())) mcc$bringKittens();
     }
 

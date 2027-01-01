@@ -58,6 +58,7 @@ public class EntitySkeleton extends EntityMob implements legacyconnector.v1_7_10
     public IEntityLivingData onSpawnWithEgg(IEntityLivingData data) {
         data = super.onSpawnWithEgg(data);
         if (!mcc$hosted()) {
+            if (getHeldItem() != null) return data; // armed by the game's own setup (initCreature)
             addRandomArmor();
             enchantEquipment();
             setCombatTask();
@@ -70,6 +71,7 @@ public class EntitySkeleton extends EntityMob implements legacyconnector.v1_7_10
     /** 1.5.2 and older set a spawned mob up here, and a mod's own method took the place of this one. */
     @Override
     public void initCreature() {
+        if (!mcc$hosted()) super.initCreature();
         if (mcc$hosted() && !mcc$world().isRemote && Ids.before16(getClass())) mcc$equip(mcc$oldPickUpChance());
     }
 
