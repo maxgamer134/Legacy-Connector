@@ -31,10 +31,10 @@ class OneWayRecipesTest {
                 'I', legacyconnector.v1_12_2.net.minecraft.init.Items.IRON_INGOT, 'B', legacyconnector.v1_12_2.net.minecraft.init.Items.BONE);
         r.setRegistryName(new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation("onewaytest", "r"));
         if (mirrored != null) r.setMirrored(mirrored);
-        return of1122(r);
+        return written(r);
     }
 
-    private static JsonObject of1122(legacyconnector.v1_12_2.net.minecraft.item.crafting.IRecipe r) throws ReflectiveOperationException {
+    private static JsonObject written(legacyconnector.v1_12_2.net.minecraft.item.crafting.IRecipe r) throws ReflectiveOperationException {
         var m = Class.forName("org.kylebeep.legacyconnector.v1_12_2.bridge.RecipeBridge1122").getDeclaredMethod("inPlace", legacyconnector.v1_12_2.net.minecraft.item.crafting.IRecipe.class);
         m.setAccessible(true);
         byte[] json = (byte[]) m.invoke(null, r);
@@ -78,7 +78,7 @@ class OneWayRecipesTest {
                         + "\"result\": {\"item\": \"minecraft:diamond\"}}").getAsJsonObject(), mod);
                 r.setRegistryName(new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation("onewaytest", "f"));
                 // the game's own type never read the word
-                made(of1122(r), !mirrored.contains("false") || type.startsWith("minecraft:"));
+                made(written(r), !mirrored.contains("false") || type.startsWith("minecraft:"));
             }
         }
     }
