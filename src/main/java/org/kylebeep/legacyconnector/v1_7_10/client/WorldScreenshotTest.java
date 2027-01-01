@@ -555,7 +555,7 @@ public final class WorldScreenshotTest {
         if ("control".equals(Flags.SHOT_SCENARIO.get())) {
             // an interactive session: RemoteControl executes command files until it is told to quit
             var control = remoteControl();
-            add(command("gamemode creative"), command("time set noon"), command("weather clear"), command("gamerule doDaylightCycle false"),
+            add(command("gamemode creative"), command("time set 6100"), command("weather clear"), command("gamerule doDaylightCycle false"),
                     command("gamerule doMobSpawning false"), command("tp @s 0 150 0"), waitForTerrain(100));
             add(mc -> {
                 control.accept(mc);

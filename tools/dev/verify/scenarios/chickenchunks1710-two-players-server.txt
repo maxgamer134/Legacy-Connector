@@ -1,0 +1,93 @@
+# KyleBeep/Legacy-Connector#889: Chicken Chunks 1.3.4.19 (1.7.10) tidies up on a DEDICATED server with two players, and the server goes on; so it does when it was stopped and started again.
+# One stays near a chunk loader, the other goes far away and comes back. The chunk at the border of their view loses its watchers at each clean-up; both are still told of a block that changes there.
+# The second player joins without a client (a player object of the game): what the server sends it is read from its connection.
+mods: 1.7.10 CodeChickenCore-1.7.10-1.0.7.48
+mods: 1.7.10 ChickenChunks-1.7.10-1.3.4.19
+world: minecraft:flat
+server:
+failures: all
+js dEach=function(f){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,i=R.iterator(),S=Java.type('net.minecraft.world.item.ItemStack');while(i.hasNext()){var s=new S(i.next());if(f(s,String(R.getKey(s.getItem())),String(s.getHoverName().getString())))return;}}; 'ready'
+js dTake=function(slot,re){var o='NONE';dEach(function(s,id,n){if(!re.test(id+'='+n))return false;s.setCount(s.getMaxStackSize());mc.player.getInventory().setItem(slot,s);mc.gameMode.handleCreativeModeItemAdd(s,36+slot);o='TOOK '+id+' '+n;return true;});return o;}; 'ready'
+connect
+wait 60
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6100
+cmd /fill -8 148 -8 20 148 20 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 0
+wait 40
+js mc.options.renderDistance().set(8); mc.options.broadcastOptions(); 'asks for 8'
+serverexpect ^VIEW 4$ :: (function(){var T=Java.type,P=T('net.minecraft.core.BlockPos'),ps=server.getPlayerList(),w=server.overworld(),q=ps.getPlayerByName('SecondPlayer');try{ps.setViewDistance(4);return 'VIEW '+ps.getViewDistance();}catch(e){return 'error '+e;}})()
+serverexpect ^JOINED 2$ :: (function(){var T=Java.type,P=T('net.minecraft.core.BlockPos'),ps=server.getPlayerList(),w=server.overworld(),q=ps.getPlayerByName('SecondPlayer');try{var I=T('net.minecraft.server.level.ClientInformation'),g=new (T('com.mojang.authlib.GameProfile'))(T('java.util.UUID').nameUUIDFromBytes(T('java.lang.String').valueOf('SecondPlayer').getBytes()),'SecondPlayer'),ci=new I('en_us',8,T('net.minecraft.world.entity.player.ChatVisiblity').FULL,true,0,T('net.minecraft.world.entity.HumanoidArm').RIGHT,false,false),s=new (T('net.minecraft.server.level.ServerPlayer'))(server,w,g,ci),c=new (T('net.minecraft.network.Connection'))(T('net.minecraft.network.protocol.PacketFlow').SERVERBOUND);new (T('io.netty.channel.embedded.EmbeddedChannel'))(c);ps.placeNewPlayer(c,s,new (T('net.minecraft.server.network.CommonListenerCookie'))(g,0,ci,false));s.setGameMode(T('net.minecraft.world.level.GameType').CREATIVE);s.teleportTo(w,8.5,149,8.5,0,0);w.getChunkSource().move(s);return 'JOINED '+ps.getPlayerCount();}catch(e){return 'error '+e;}})()
+wait 60
+serverexpect ^CHUNKS READ$ :: (function(){var T=Java.type,P=T('net.minecraft.core.BlockPos'),ps=server.getPlayerList(),w=server.overworld(),q=ps.getPlayerByName('SecondPlayer');try{q.connection.chunkSender.onChunkBatchReceivedByClient(64);return 'CHUNKS READ';}catch(e){return 'error '+e;}})()
+js dTake(0,/^chickenchunks.*=Chunk Loader$/)
+wait 10
+slot 0
+cmd /tp @s 4.5 149 2.5 0 40
+wait 20
+useat 4 148 4
+wait 20
+serverexpect within 30 ^LOADER true chunks 9 LOADED 9$ :: (function(){var T=Java.type,P=T('net.minecraft.core.BlockPos'),ps=server.getPlayerList(),w=server.overworld(),q=ps.getPlayerByName('SecondPlayer');try{var t=T('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge').viewOf(w.getBlockEntity(new P(4,149,4))),n=0;for(var x=-1;x<=1;x++)for(var z=-1;z<=1;z++)if(w.getChunkSource().getChunkNow(x,z)!=null)n++;return 'LOADER '+t.active+' chunks '+t.getChunks().size()+' LOADED '+n;}catch(e){return 'error '+e;}})()
+cmd /tp @s 0.5 149 0.5 0 0
+wait 20
+# the first clean-up, with both there
+cmd /time set 6100
+cmd /gamerule doDaylightCycle true
+wait 10
+serverexpect within 20 ^WATCH 2$ :: (function(){var T=Java.type,P=T('net.minecraft.core.BlockPos'),ps=server.getPlayerList(),w=server.overworld(),q=ps.getPlayerByName('SecondPlayer');try{var i=new (T('legacyconnector.v1_7_10.net.minecraft.server.management.PlayerManager'))(w).getOrCreateChunkWatcher(5,0,false);return 'WATCH '+(i==null?0:T('legacyconnector.v1_7_10.net.minecraft.server.management.PlayerManager$PlayerInstance').mcc$get$playersWatchingChunk(i).size());}catch(e){return 'error '+e;}})()
+serverexpect ^FROM  :: (function(){var T=Java.type,P=T('net.minecraft.core.BlockPos'),ps=server.getPlayerList(),w=server.overworld(),q=ps.getPlayerByName('SecondPlayer');try{T('java.lang.System').setProperty('lc889',String(T('java.lang.System').currentTimeMillis()));return 'FROM '+w.getDayTime();}catch(e){return 'error '+e;}})()
+serverexpect within 110 ^PAST  :: (function(){var T=Java.type,P=T('net.minecraft.core.BlockPos'),ps=server.getPlayerList(),w=server.overworld(),q=ps.getPlayerByName('SecondPlayer');try{return (w.getDayTime()>7240?'PAST ':'NOT YET ')+w.getDayTime()+' of 7200';}catch(e){return 'error '+e;}})()
+cmd /gamerule doDaylightCycle false
+serverexpect ^TIDIED  :: (function(){var T=Java.type,P=T('net.minecraft.core.BlockPos'),ps=server.getPlayerList(),w=server.overworld(),q=ps.getPlayerByName('SecondPlayer');try{var f=T('codechicken.chunkloader.ChunkLoaderManager').class.getDeclaredField('loginTimes');f.setAccessible(true);var m=0,i=f.get(null).values().iterator();while(i.hasNext())m=Math.max(m,Number(i.next()));var t=m-Number(T('java.lang.System').getProperty('lc889'));return (t>30000?'TIDIED ':'NOT TIDIED ')+t+' ms after the day went on, tick '+server.getTickCount();}catch(e){return 'error '+e;}})()
+serverexpect ^PUT true$ :: (function(){var T=Java.type,P=T('net.minecraft.core.BlockPos'),ps=server.getPlayerList(),w=server.overworld(),q=ps.getPlayerByName('SecondPlayer');try{q.connection.getConnection().channel().outboundMessages().clear();return 'PUT '+w.setBlockAndUpdate(new P(88,150,8),T('net.minecraft.world.level.block.Blocks').GOLD_BLOCK.defaultBlockState());}catch(e){return 'error '+e;}})()
+expect within 20 ^FIRST SEES .*gold_block :: 'FIRST SEES '+mc.level.getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(88,150,8))
+serverexpect within 20 ^SECOND TOLD [1-9] :: (function(){var T=Java.type,P=T('net.minecraft.core.BlockPos'),ps=server.getPlayerList(),w=server.overworld(),q=ps.getPlayerByName('SecondPlayer');try{var n=0,a=[];Java.from(q.connection.getConnection().channel().outboundMessages().toArray()).forEach(function(k){if(k.getClass().getSimpleName()=='ClientboundBundlePacket')k.subPackets().forEach(function(x){a.push(x);});else a.push(k);});a.forEach(function(k){if(k.getClass().getSimpleName()=='ClientboundBlockUpdatePacket'&&k.getPos().equals(new P(88,150,8)))n++;});return 'SECOND TOLD '+n;}catch(e){return 'error '+e;}})()
+# the second one while the first player is far away
+cmd /tp @s 3000.5 149 3000.5 0 0
+wait 100
+cmd /time set 6100
+cmd /gamerule doDaylightCycle true
+wait 10
+serverexpect within 20 ^WATCH 1$ :: (function(){var T=Java.type,P=T('net.minecraft.core.BlockPos'),ps=server.getPlayerList(),w=server.overworld(),q=ps.getPlayerByName('SecondPlayer');try{var i=new (T('legacyconnector.v1_7_10.net.minecraft.server.management.PlayerManager'))(w).getOrCreateChunkWatcher(5,0,false);return 'WATCH '+(i==null?0:T('legacyconnector.v1_7_10.net.minecraft.server.management.PlayerManager$PlayerInstance').mcc$get$playersWatchingChunk(i).size());}catch(e){return 'error '+e;}})()
+serverexpect ^FROM  :: (function(){var T=Java.type,P=T('net.minecraft.core.BlockPos'),ps=server.getPlayerList(),w=server.overworld(),q=ps.getPlayerByName('SecondPlayer');try{T('java.lang.System').setProperty('lc889',String(T('java.lang.System').currentTimeMillis()));return 'FROM '+w.getDayTime();}catch(e){return 'error '+e;}})()
+serverexpect within 110 ^PAST  :: (function(){var T=Java.type,P=T('net.minecraft.core.BlockPos'),ps=server.getPlayerList(),w=server.overworld(),q=ps.getPlayerByName('SecondPlayer');try{return (w.getDayTime()>7240?'PAST ':'NOT YET ')+w.getDayTime()+' of 7200';}catch(e){return 'error '+e;}})()
+cmd /gamerule doDaylightCycle false
+serverexpect ^TIDIED  :: (function(){var T=Java.type,P=T('net.minecraft.core.BlockPos'),ps=server.getPlayerList(),w=server.overworld(),q=ps.getPlayerByName('SecondPlayer');try{var f=T('codechicken.chunkloader.ChunkLoaderManager').class.getDeclaredField('loginTimes');f.setAccessible(true);var m=0,i=f.get(null).values().iterator();while(i.hasNext())m=Math.max(m,Number(i.next()));var t=m-Number(T('java.lang.System').getProperty('lc889'));return (t>30000?'TIDIED ':'NOT TIDIED ')+t+' ms after the day went on, tick '+server.getTickCount();}catch(e){return 'error '+e;}})()
+serverexpect ^PUT true$ :: (function(){var T=Java.type,P=T('net.minecraft.core.BlockPos'),ps=server.getPlayerList(),w=server.overworld(),q=ps.getPlayerByName('SecondPlayer');try{q.connection.getConnection().channel().outboundMessages().clear();return 'PUT '+w.setBlockAndUpdate(new P(88,150,8),T('net.minecraft.world.level.block.Blocks').DIAMOND_BLOCK.defaultBlockState());}catch(e){return 'error '+e;}})()
+serverexpect within 20 ^SECOND TOLD [1-9] :: (function(){var T=Java.type,P=T('net.minecraft.core.BlockPos'),ps=server.getPlayerList(),w=server.overworld(),q=ps.getPlayerByName('SecondPlayer');try{var n=0,a=[];Java.from(q.connection.getConnection().channel().outboundMessages().toArray()).forEach(function(k){if(k.getClass().getSimpleName()=='ClientboundBundlePacket')k.subPackets().forEach(function(x){a.push(x);});else a.push(k);});a.forEach(function(k){if(k.getClass().getSimpleName()=='ClientboundBlockUpdatePacket'&&k.getPos().equals(new P(88,150,8)))n++;});return 'SECOND TOLD '+n;}catch(e){return 'error '+e;}})()
+serverexpect within 30 ^LOADER true chunks 9 LOADED 9$ :: (function(){var T=Java.type,P=T('net.minecraft.core.BlockPos'),ps=server.getPlayerList(),w=server.overworld(),q=ps.getPlayerByName('SecondPlayer');try{var t=T('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge').viewOf(w.getBlockEntity(new P(4,149,4))),n=0;for(var x=-1;x<=1;x++)for(var z=-1;z<=1;z++)if(w.getChunkSource().getChunkNow(x,z)!=null)n++;return 'LOADER '+t.active+' chunks '+t.getChunks().size()+' LOADED '+n;}catch(e){return 'error '+e;}})()
+cmd /tp @s 0.5 149 0.5 0 0
+wait 60
+expect within 20 ^FIRST SEES .*diamond_block :: 'FIRST SEES '+mc.level.getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(88,150,8))
+serverexpect within 20 ^WATCH 2$ :: (function(){var T=Java.type,P=T('net.minecraft.core.BlockPos'),ps=server.getPlayerList(),w=server.overworld(),q=ps.getPlayerByName('SecondPlayer');try{var i=new (T('legacyconnector.v1_7_10.net.minecraft.server.management.PlayerManager'))(w).getOrCreateChunkWatcher(5,0,false);return 'WATCH '+(i==null?0:T('legacyconnector.v1_7_10.net.minecraft.server.management.PlayerManager$PlayerInstance').mcc$get$playersWatchingChunk(i).size());}catch(e){return 'error '+e;}})()
+serverexpect ^PUT true$ :: (function(){var T=Java.type,P=T('net.minecraft.core.BlockPos'),ps=server.getPlayerList(),w=server.overworld(),q=ps.getPlayerByName('SecondPlayer');try{q.connection.getConnection().channel().outboundMessages().clear();return 'PUT '+w.setBlockAndUpdate(new P(88,150,8),T('net.minecraft.world.level.block.Blocks').EMERALD_BLOCK.defaultBlockState());}catch(e){return 'error '+e;}})()
+expect within 20 ^FIRST SEES .*emerald_block :: 'FIRST SEES '+mc.level.getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(88,150,8))
+serverexpect within 20 ^SECOND TOLD [1-9] :: (function(){var T=Java.type,P=T('net.minecraft.core.BlockPos'),ps=server.getPlayerList(),w=server.overworld(),q=ps.getPlayerByName('SecondPlayer');try{var n=0,a=[];Java.from(q.connection.getConnection().channel().outboundMessages().toArray()).forEach(function(k){if(k.getClass().getSimpleName()=='ClientboundBundlePacket')k.subPackets().forEach(function(x){a.push(x);});else a.push(k);});a.forEach(function(k){if(k.getClass().getSimpleName()=='ClientboundBlockUpdatePacket'&&k.getPos().equals(new P(88,150,8)))n++;});return 'SECOND TOLD '+n;}catch(e){return 'error '+e;}})()
+# stopped and started again
+serverexpect ^LEFT 1$ :: (function(){var T=Java.type,P=T('net.minecraft.core.BlockPos'),ps=server.getPlayerList(),w=server.overworld(),q=ps.getPlayerByName('SecondPlayer');try{ps.remove(q);return 'LEFT '+ps.getPlayerCount();}catch(e){return 'error '+e;}})()
+title
+serverrestart
+connect
+wait 60
+js mc.options.renderDistance().set(8); mc.options.broadcastOptions(); 'asks for 8'
+serverexpect ^VIEW 4$ :: (function(){var T=Java.type,P=T('net.minecraft.core.BlockPos'),ps=server.getPlayerList(),w=server.overworld(),q=ps.getPlayerByName('SecondPlayer');try{ps.setViewDistance(4);return 'VIEW '+ps.getViewDistance();}catch(e){return 'error '+e;}})()
+serverexpect ^JOINED 2$ :: (function(){var T=Java.type,P=T('net.minecraft.core.BlockPos'),ps=server.getPlayerList(),w=server.overworld(),q=ps.getPlayerByName('SecondPlayer');try{var I=T('net.minecraft.server.level.ClientInformation'),g=new (T('com.mojang.authlib.GameProfile'))(T('java.util.UUID').nameUUIDFromBytes(T('java.lang.String').valueOf('SecondPlayer').getBytes()),'SecondPlayer'),ci=new I('en_us',8,T('net.minecraft.world.entity.player.ChatVisiblity').FULL,true,0,T('net.minecraft.world.entity.HumanoidArm').RIGHT,false,false),s=new (T('net.minecraft.server.level.ServerPlayer'))(server,w,g,ci),c=new (T('net.minecraft.network.Connection'))(T('net.minecraft.network.protocol.PacketFlow').SERVERBOUND);new (T('io.netty.channel.embedded.EmbeddedChannel'))(c);ps.placeNewPlayer(c,s,new (T('net.minecraft.server.network.CommonListenerCookie'))(g,0,ci,false));s.setGameMode(T('net.minecraft.world.level.GameType').CREATIVE);s.teleportTo(w,8.5,149,8.5,0,0);w.getChunkSource().move(s);return 'JOINED '+ps.getPlayerCount();}catch(e){return 'error '+e;}})()
+wait 60
+serverexpect ^CHUNKS READ$ :: (function(){var T=Java.type,P=T('net.minecraft.core.BlockPos'),ps=server.getPlayerList(),w=server.overworld(),q=ps.getPlayerByName('SecondPlayer');try{q.connection.chunkSender.onChunkBatchReceivedByClient(64);return 'CHUNKS READ';}catch(e){return 'error '+e;}})()
+expect within 20 ^FIRST SEES .*emerald_block :: 'FIRST SEES '+mc.level.getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(88,150,8))
+serverexpect within 30 ^LOADER true chunks 9 LOADED 9$ :: (function(){var T=Java.type,P=T('net.minecraft.core.BlockPos'),ps=server.getPlayerList(),w=server.overworld(),q=ps.getPlayerByName('SecondPlayer');try{var t=T('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge').viewOf(w.getBlockEntity(new P(4,149,4))),n=0;for(var x=-1;x<=1;x++)for(var z=-1;z<=1;z++)if(w.getChunkSource().getChunkNow(x,z)!=null)n++;return 'LOADER '+t.active+' chunks '+t.getChunks().size()+' LOADED '+n;}catch(e){return 'error '+e;}})()
+cmd /time set 6100
+cmd /gamerule doDaylightCycle true
+wait 10
+serverexpect within 20 ^WATCH 2$ :: (function(){var T=Java.type,P=T('net.minecraft.core.BlockPos'),ps=server.getPlayerList(),w=server.overworld(),q=ps.getPlayerByName('SecondPlayer');try{var i=new (T('legacyconnector.v1_7_10.net.minecraft.server.management.PlayerManager'))(w).getOrCreateChunkWatcher(5,0,false);return 'WATCH '+(i==null?0:T('legacyconnector.v1_7_10.net.minecraft.server.management.PlayerManager$PlayerInstance').mcc$get$playersWatchingChunk(i).size());}catch(e){return 'error '+e;}})()
+serverexpect ^FROM  :: (function(){var T=Java.type,P=T('net.minecraft.core.BlockPos'),ps=server.getPlayerList(),w=server.overworld(),q=ps.getPlayerByName('SecondPlayer');try{T('java.lang.System').setProperty('lc889',String(T('java.lang.System').currentTimeMillis()));return 'FROM '+w.getDayTime();}catch(e){return 'error '+e;}})()
+serverexpect within 110 ^PAST  :: (function(){var T=Java.type,P=T('net.minecraft.core.BlockPos'),ps=server.getPlayerList(),w=server.overworld(),q=ps.getPlayerByName('SecondPlayer');try{return (w.getDayTime()>7240?'PAST ':'NOT YET ')+w.getDayTime()+' of 7200';}catch(e){return 'error '+e;}})()
+cmd /gamerule doDaylightCycle false
+serverexpect ^TIDIED  :: (function(){var T=Java.type,P=T('net.minecraft.core.BlockPos'),ps=server.getPlayerList(),w=server.overworld(),q=ps.getPlayerByName('SecondPlayer');try{var f=T('codechicken.chunkloader.ChunkLoaderManager').class.getDeclaredField('loginTimes');f.setAccessible(true);var m=0,i=f.get(null).values().iterator();while(i.hasNext())m=Math.max(m,Number(i.next()));var t=m-Number(T('java.lang.System').getProperty('lc889'));return (t>30000?'TIDIED ':'NOT TIDIED ')+t+' ms after the day went on, tick '+server.getTickCount();}catch(e){return 'error '+e;}})()
+serverexpect ^PUT true$ :: (function(){var T=Java.type,P=T('net.minecraft.core.BlockPos'),ps=server.getPlayerList(),w=server.overworld(),q=ps.getPlayerByName('SecondPlayer');try{q.connection.getConnection().channel().outboundMessages().clear();return 'PUT '+w.setBlockAndUpdate(new P(88,150,8),T('net.minecraft.world.level.block.Blocks').GOLD_BLOCK.defaultBlockState());}catch(e){return 'error '+e;}})()
+expect within 20 ^FIRST SEES .*gold_block :: 'FIRST SEES '+mc.level.getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(88,150,8))
+serverexpect within 20 ^SECOND TOLD [1-9] :: (function(){var T=Java.type,P=T('net.minecraft.core.BlockPos'),ps=server.getPlayerList(),w=server.overworld(),q=ps.getPlayerByName('SecondPlayer');try{var n=0,a=[];Java.from(q.connection.getConnection().channel().outboundMessages().toArray()).forEach(function(k){if(k.getClass().getSimpleName()=='ClientboundBundlePacket')k.subPackets().forEach(function(x){a.push(x);});else a.push(k);});a.forEach(function(k){if(k.getClass().getSimpleName()=='ClientboundBlockUpdatePacket'&&k.getPos().equals(new P(88,150,8)))n++;});return 'SECOND TOLD '+n;}catch(e){return 'error '+e;}})()
+serverexpect within 30 ^LOADER true chunks 9 LOADED 9$ :: (function(){var T=Java.type,P=T('net.minecraft.core.BlockPos'),ps=server.getPlayerList(),w=server.overworld(),q=ps.getPlayerByName('SecondPlayer');try{var t=T('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge').viewOf(w.getBlockEntity(new P(4,149,4))),n=0;for(var x=-1;x<=1;x++)for(var z=-1;z<=1;z++)if(w.getChunkSource().getChunkNow(x,z)!=null)n++;return 'LOADER '+t.active+' chunks '+t.getChunks().size()+' LOADED '+n;}catch(e){return 'error '+e;}})()
+serverlogabsent has not begun a new tick|has not finished a tick

@@ -23,6 +23,8 @@ the scenario: the steps after it run too and every failure is reported), and `la
                                    the game again and opens the same world, the player where it was (a scenario with it has a client of its own)
   shot <name> chat                 the same with the chat left in the picture (it is cleared before the others)
   logabsent <regex>                fails when logs/latest.log of the game contains the pattern
+  serverrestart   stops the dedicated server as its owner would, and starts it again with the same world; it fails when the server did not end by itself
+                  or did not write that the land is saved. Leave the server with `title` before it, and `connect` after it
   serverexpect <regex> :: <JavaScript>   an expect evaluated on the dedicated server's thread (binding `server`; needs `server:`)
   serverlogabsent <regex>          the same for the scenario's dedicated server (needs `server:`)
   # comment
@@ -203,6 +205,8 @@ def parse_scenario(name, text, scenario_dir=None, seen=None):
             if any(a[0] not in "+-" or len(a) < 2 for a in line.split()[1:]):
                 raise ScenarioError("%s:%d: restart takes +<jar fragment> and -<jar fragment>" % (name, no))
             steps.append(Step("restart", line, no, text=line))
+        elif low == "serverrestart":
+            steps.append(Step("serverrestart", line, no, text=line))
         elif low.startswith("server:"):
             val = line[7:].strip()
             if val and not val.isdigit():
@@ -290,7 +294,7 @@ def parse_scenario(name, text, scenario_dir=None, seen=None):
         raise ScenarioError("%s: restart is for a singleplayer world, not with a 'server:' header" % name)
     if server is None and any(st.kind == "control" and st.text.split()[0] == "connect" and len(st.text.split()) == 1 for st in steps):
         raise ScenarioError("%s: a bare 'connect' needs a 'server:' header" % name)
-    for kind in ("serverlogabsent", "serverexpect"):
+    for kind in ("serverlogabsent", "serverexpect", "serverrestart"):
         if server is None and any(st.kind == kind for st in steps):
             raise ScenarioError("%s: '%s' needs a 'server:' header" % (name, kind))
     if server is not None:
@@ -840,11 +844,33 @@ class Server:
             time.sleep(0.2)
         return "error: no answer from the dedicated server after %ds" % timeout
 
-    def start(self, jars, world, out_dir, timeout, props=()):
-        for sub in ("mods", "world", "logs", "crash-reports", "dev-scripts", os.path.join(".legacyconnector", "cache")):
+    def again(self):
+        """Stops the server and starts it with the world it has; returns what was wrong with the way it ended (None: nothing)."""
+        jars, world, out_dir, timeout, props = self.started
+        bad = []
+        try:
+            self.proc.stdin.write("stop\n")
+            self.proc.stdin.flush()
+            if self.proc.wait(120) != 0:
+                bad.append("the dedicated server ended with exit code %s" % self.proc.returncode)
+        except (OSError, subprocess.TimeoutExpired):
+            bad.append("the dedicated server did not end by itself")
+            if self.proc.poll() is None:
+                self.proc.kill()
+                self.proc.wait(30)
+        self.out.close()
+        if "All dimensions are saved" not in self.latest_log():
+            bad.append("the dedicated server did not write that the land is saved")
+        self.start(jars, world, out_dir, timeout, props, keep=True)
+        return "; ".join(bad) or None
+
+    def start(self, jars, world, out_dir, timeout, props=(), keep=False):
+        """keep: a second start, with the world and the files of the first."""
+        self.started = (jars, world, out_dir, timeout, props)
+        for sub in () if keep else ("mods", "world", "logs", "crash-reports", "dev-scripts", os.path.join(".legacyconnector", "cache")):
             shutil.rmtree(os.path.join(self.dir, sub), ignore_errors=True)
         os.makedirs(os.path.join(self.dir, "mods"), exist_ok=True)
-        for ver, jar in jars:
+        for ver, jar in () if keep else jars:
             d = os.path.join(self.dir, "mods", ver)
             os.makedirs(d, exist_ok=True)
             shutil.copy2(jar, d)
@@ -882,7 +908,7 @@ class Server:
                     k, v = kv.split("=", 1)
                     env[k] = v
         env = with_props(env, props)
-        self.log = os.path.join(out_dir, "server.log")
+        self.log = os.path.join(out_dir, "server-again.log" if keep else "server.log")
         self.out = open(self.log, "w")
         self.proc = subprocess.Popen(cmd, cwd=self.dir, env=env, stdin=subprocess.PIPE, stdout=self.out, stderr=subprocess.STDOUT, text=True)
         end = time.time() + timeout
@@ -967,7 +993,7 @@ def solo_reason(sc):
 # cycles stop BEFORE the time is set, so the clock stands at exactly 6000 as in the first world: legacy code that acts on time % n (BuildCraft
 # 1.4.7's redstone engine adds energy only when the day time is a multiple of 20) sees the same frozen clock (a clock stopped at 6051 never fed it)
 WORLD_SETUP = ("cmd /gamerule doDaylightCycle false", "cmd /gamerule doMobSpawning false", "cmd /gamerule doWeatherCycle false",
-               "cmd /gamemode creative", "cmd /weather clear", "cmd /time set noon", "cmd /tp @s 0 150 0")
+               "cmd /gamemode creative", "cmd /weather clear", "cmd /time set 6100", "cmd /tp @s 0 150 0")
 
 
 def copy_shots(game_dir, dest, since):
@@ -1292,7 +1318,7 @@ def fatal_fall(sc):
 def goes_on(sc, st):
     """Whether the steps after this failed one still run: only with `failures: all`, and only after a check (a verb that failed leaves no known state;
     a survey's findings are its answer, and the game goes on)."""
-    return sc.all_failures and (st.kind in ("expect", "serverexpect", "logabsent", "serverlogabsent") or st.line.startswith("survey "))
+    return sc.all_failures and (st.kind in ("expect", "serverexpect", "logabsent", "serverlogabsent", "serverrestart") or st.line.startswith("survey "))
 
 
 HEAP_DUMP = "held.hprof"
@@ -1324,6 +1350,8 @@ def run_step(cl, st, server=None):
     if st.kind == "serverlogabsent":
         hit = log_hit(st.pattern, server.latest_log() if server is not None else "")
         return "server log contains: " + hit[:200] if hit else None
+    if st.kind == "serverrestart":
+        return server.again()
     if st.kind in ("expect", "serverexpect"):
         end = time.time() + (st.within if st.within is not None else EXPECT_RETRY)
         while True:
