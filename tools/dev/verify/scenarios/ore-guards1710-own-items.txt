@@ -1,0 +1,30 @@
+# Mods that bring an item of their own for a metal nobody else has it for, beside a modern mod that has the metal (#838). Another One Bites The Dust
+# (OreFinder.registerOre) and AgriCraft (OreDictHelper.getNugget) register a dust or nugget when OreDictionary.getOres(name) is empty. Forestry brings copper and tin
+# ore and ingots without a dust or nugget, Applied Energistics is what asks for dusts, Mekanism for 1.21.1 has both dusts and nuggets in tag files: the two mods must
+# still register what they registered without it, or a world that holds it loses it.
+mods: 1.7.10 AOBD-2.9.2
+mods: 1.7.10 AgriCraft-1.7.10-1.5.0
+mods: 1.7.10 forestry_1.7.10-4.2.16.64
+mods: 1.7.10 appliedenergistics2-rv3-beta-6
+mods: . Mekanism-1.21.1-10.7
+world: minecraft:flat
+js lcN=function(){var I=Java.type("net.minecraft.core.registries.BuiltInRegistries"),a=[];[["b",I.BLOCK],["i",I.ITEM]].forEach(function(r){var it=r[1].keySet().iterator();while(it.hasNext()){var k=it.next();if(/^(aobd|agricraft)$/.test(k.getNamespace()))a.push(r[0]+" "+k.getNamespace().slice(0,2)+":"+k.getPath());}});a.sort();return a;}; "x"
+expect ^NAMES [1-9] :: "NAMES "+lcN().length
+expect ^PART :: "PART "+lcN().join(",").substring(0,270)
+expect ^PART :: "PART "+lcN().join(",").substring(270,540)
+expect ^PART :: "PART "+lcN().join(",").substring(540,810)
+expect ^PART :: "PART "+lcN().join(",").substring(810,1080)
+expect ^PART :: "PART "+lcN().join(",").substring(1080,1350)
+expect ^PART :: "PART "+lcN().join(",").substring(1350,1620)
+expect ^PART :: "PART "+lcN().join(",").substring(1620,1890)
+expect ^PART :: "PART "+lcN().join(",").substring(1890,2160)
+expect ^PART :: "PART "+lcN().join(",").substring(2160,2430)
+expect ^PART :: "PART "+lcN().join(",").substring(2430,2700)
+expect ^PART :: "PART "+lcN().join(",").substring(2700,2970)
+expect ^PART :: "PART "+lcN().join(",").substring(2970,3240)
+expect ^PART :: "PART "+lcN().join(",").substring(3240,3510)
+expect ^PART :: "PART "+lcN().join(",").substring(3510,3780)
+expect ^PART :: "PART "+lcN().join(",").substring(3780,4050)
+expect ^PART :: "PART "+lcN().join(",").substring(4050,4320)
+expect ^PART :: "PART "+lcN().join(",").substring(4320,4590)
+expect ^PART :: "PART "+lcN().join(",").substring(4590,4860)

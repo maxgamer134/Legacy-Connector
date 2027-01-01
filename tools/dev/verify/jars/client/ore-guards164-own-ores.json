@@ -1,0 +1,6 @@
+{"suite": "ore-guards164-own-ores",
+ "jars": [
+  {"line": ["1.6.4", "Resonant-Engine-1.2.0.349"], "file": "Resonant-Engine-1.2.0.349-universal.jar", "project": "curseforge", "version": "2251709", "size": 795784, "sha1": "ed02644c3ca497371db18c2d00cfa31350ba34f1", "sha512": "4d7b6b1daf6b514bdf845ce549dd403ad97f10b7016c8509e3c1a4e5bf252011ecb8b5386d4ef3ec8518e88c05e28a7842dfc5806a69458512702a0f4ee82962", "url": "https://mediafilez.forgecdn.net/files/2251/709/Resonant-Engine-1.2.0.349-universal.jar"},
+  {"line": [".", "Mekanism-1.21.1-10.7"], "file": "Mekanism-1.21.1-10.7.20.86.jar", "project": "Ce6I4WUE", "version": "FySlQ9qE", "size": 12206554, "sha1": "31b576663b23fd42173eae2bb1a934d928d8adac", "sha512": "713b88099d6bf6cf2c0c6d49a13583b0cb4519b43ccb2d7df448e14029ea3e1e06731402e3e3cc7b383c8566fbee8b4bfaae2b8cb0c59c458f414f191a8cb143", "url": "https://cdn.modrinth.com/data/Ce6I4WUE/versions/FySlQ9qE/Mekanism-1.21.1-10.7.20.86.jar"}
+ ],
+ "missing": []}
