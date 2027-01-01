@@ -306,7 +306,12 @@ public class Chunk implements legacyconnector.v1_7_10.com.falsepattern.endlessid
     /** Mods edit {@code getBiomeArray()} in place and then set {@code isModified} (Biome Wand): the edits reach the world here. */
     public static void mcc$set$isModified(Chunk c, boolean modified) {
         c.mcc$modified = modified;
-        if (modified) c.mcc$flushBiomes();
+        if (!modified) return;
+        // one that is only read yet is marked when the mod's callback is over
+        if (c.worldObj == null || !org.kylebeep.legacyconnector.core.LateWrites.marked(c.worldObj.mcc$levelObject(), c.xPosition, c.zPosition)) {
+            if (c.modern != null) c.modern.setUnsaved(true);
+        }
+        c.mcc$flushBiomes();
     }
 
     /** While set on a thread, {@code new Chunk(world, x, z)} builds a detached array chunk (a generator's new chunk). */
@@ -1074,9 +1079,7 @@ public class Chunk implements legacyconnector.v1_7_10.com.falsepattern.endlessid
     }
 
     public void setChunkModified() {
-        mcc$modified = true;
-        if (modern != null) modern.setUnsaved(true);
-        mcc$flushBiomes();
+        mcc$set$isModified(this, true);
     }
 
     public boolean needsSaving(boolean all) {

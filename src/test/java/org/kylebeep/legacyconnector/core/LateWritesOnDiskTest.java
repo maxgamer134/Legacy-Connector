@@ -173,6 +173,29 @@ class LateWritesOnDiskTest {
         assertEquals(before, blocks(whole(saved)));
     }
 
+    /** A late generator that found no place for its ore marks the chunk all the same: it is saved, with the note, and is otherwise as it was. */
+    @Test
+    void aChunkThatIsOnlyMarkedIsSavedToo() {
+        var marks = new java.util.LinkedHashMap<String, Runnable>();
+        marks.put("1.7.10 setChunkModified", () -> world.getChunkFromChunkCoords(ReadChunk.X, ReadChunk.Z).setChunkModified());
+        marks.put("1.7.10 isModified", () -> legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk.mcc$set$isModified(world.getChunkFromChunkCoords(ReadChunk.X, ReadChunk.Z), true));
+        marks.put("markChunkDirty", () -> ChunkSaveMarks.markIfLoaded(level, ORE));
+        marks.forEach((name, mark) -> {
+            LevelChunk chunk = chunks.isReadFrom(disk.copy());
+            chunk.setUnsaved(false);
+            tick(() -> {
+                mark.run();
+                assertFalse(chunk.isUnsaved(), name + ": the mod is not done yet");
+            });
+            assertTrue(LateWrites.unsaved(chunk), name);
+            ChunkAccess saved = LateWrites.toSave(chunks.seen());
+            assertSame(chunk, saved, name);
+            assertTrue(saved.isUnsaved(), name);
+            assertEquals(rest(disk), rest(written(saved)), name);
+            assertEquals(blocks(whole(disk)), blocks(chunk), name);
+        });
+    }
+
     /** With a chest of the mod's own: it and the one of the disk are there, filled as they were. */
     @Test
     void theModsChestIsReadAgain() {
