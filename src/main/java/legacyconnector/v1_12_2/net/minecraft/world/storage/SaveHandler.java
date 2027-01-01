@@ -9,6 +9,8 @@ import java.io.File;
 public class SaveHandler implements ISaveHandler, IPlayerFileData {
     private static final org.apache.logging.log4j.Logger LOGGER = org.apache.logging.log4j.LogManager.getLogger();
     private final File worldDirectory;
+    /** Mods read this private field to put files of their own beside the players' ({@code <uuid>.<name>}). */
+    private final File playersDirectory;
     private final File mapDataDir;
     private final String saveDirectoryName;
     private final net.minecraft.world.level.Level level;
@@ -16,12 +18,13 @@ public class SaveHandler implements ISaveHandler, IPlayerFileData {
     public SaveHandler(File savesDirectory, String directoryName, boolean playersDirectoryIn, legacyconnector.v1_12_2.net.minecraft.util.datafix.DataFixer dataFixer) {
         this(new File(savesDirectory, directoryName), directoryName, null);
         mapDataDir.mkdirs(); // and the world's folder with it
-        if (playersDirectoryIn) new File(worldDirectory, "playerdata").mkdirs();
+        if (playersDirectoryIn) playersDirectory.mkdirs();
         // the original's session.lock is not written: the game holds that file for the world that is open
     }
 
     private SaveHandler(File worldDirectory, String name, net.minecraft.world.level.Level level) {
         this.worldDirectory = worldDirectory;
+        this.playersDirectory = new File(worldDirectory, "playerdata");
         this.saveDirectoryName = name;
         this.mapDataDir = new File(worldDirectory, "data");
         this.level = level;
@@ -134,7 +137,7 @@ public class SaveHandler implements ISaveHandler, IPlayerFileData {
     @Override
     public String[] getAvailablePlayerDat() {
         var storage = mcc$playerStorage();
-        File dir = storage == null ? new File(worldDirectory, "playerdata") : storage.getPlayerDir();
+        File dir = storage == null ? playersDirectory : storage.getPlayerDir();
         String[] files = dir.list((d, n) -> n.endsWith(".dat"));
         if (files == null) return new String[0];
         for (int i = 0; i < files.length; i++) files[i] = files[i].substring(0, files[i].length() - 4);
