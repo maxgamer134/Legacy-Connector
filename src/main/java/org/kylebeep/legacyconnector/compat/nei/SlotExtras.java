@@ -133,6 +133,7 @@ public final class SlotExtras {
         try {
             for (Badge badge : badges) badge.draw(new Rectangle4i(x, y, found.stack.width, found.stack.height));
         } catch (RuntimeException | LinkageError e) {
+            RenderContext.failed();
             failed(recipe, e);
         } finally {
             RenderContext.end();

@@ -246,6 +246,7 @@ public final class CoremodSitesClientGui {
         var mc = net.minecraft.client.Minecraft.getInstance();
         if (tab == null || mc.player == null || mc.level == null) return;
         syncShownTab(tab);
+        org.kylebeep.legacyconnector.v1_12_2.client.CreativeScreen1122.shown(tab);
         var id = BuiltInRegistries.CREATIVE_MODE_TAB.getKey(tab);
         if (!CreativeTabBridge.isLegacyTab(id) && !org.kylebeep.legacyconnector.v1_12_2.bridge.CreativeTabBridge1122.isLegacyTab(id)) return;
         try {
@@ -254,6 +255,26 @@ public final class CoremodSitesClientGui {
         } catch (RuntimeException | LinkageError ex) {
             org.slf4j.LoggerFactory.getLogger("LegacyConnector/Gui").debug("Listing the creative tab again failed: {}", ex.toString());
         }
+    }
+
+    /**
+     * The tab the creative screen is to open on because a mod wrote {@code selectedTabIndex} (a private field, by reflection or an access transformer) since
+     * a tab was shown last, or null: the old {@code initGui} showed the tab that field named.
+     */
+    public static CreativeModeTab chosenCreativeTab() {
+        int index = legacyconnector.v1_7_10.net.minecraft.client.gui.inventory.GuiContainerCreative.mcc$chosen();
+        var all = legacyconnector.v1_7_10.net.minecraft.creativetab.CreativeTabs.creativeTabArray;
+        if (index >= 0 && index < all.length && all[index] != null) {
+            CreativeModeTab modern = modernTab(all[index]);
+            if (modern != null) return modern;
+        }
+        return org.kylebeep.legacyconnector.v1_12_2.client.CreativeScreen1122.chosen();
+    }
+
+    private static CreativeModeTab modernTab(legacyconnector.v1_7_10.net.minecraft.creativetab.CreativeTabs tab) {
+        ResourceLocation id = CreativeTabBridge.modernTabId(tab);
+        if (id == null && tab.mcc$vanillaTab() != null) id = ResourceLocation.tryParse(tab.mcc$vanillaTab());
+        return id == null ? null : BuiltInRegistries.CREATIVE_MODE_TAB.get(id);
     }
 
     private static java.lang.reflect.Field scrollField;
@@ -279,10 +300,12 @@ public final class CoremodSitesClientGui {
 
     /** Shows a legacy tab on the modern creative screen, listed again; the tab already shown stays at its scroll position. */
     public static void selectCreativeTab(CreativeModeInventoryScreen screen, legacyconnector.v1_7_10.net.minecraft.creativetab.CreativeTabs tab) {
-        ResourceLocation id = CreativeTabBridge.modernTabId(tab);
-        if (id == null && tab.mcc$vanillaTab() != null) id = ResourceLocation.tryParse(tab.mcc$vanillaTab());
-        CreativeModeTab modern = id == null ? null : BuiltInRegistries.CREATIVE_MODE_TAB.get(id);
-        if (modern == null) return;
+        CreativeModeTab modern = modernTab(tab);
+        if (modern != null) selectCreativeTab(screen, modern);
+    }
+
+    /** {@link #selectCreativeTab(CreativeModeInventoryScreen, legacyconnector.v1_7_10.net.minecraft.creativetab.CreativeTabs)} by the modern tab. */
+    public static void selectCreativeTab(CreativeModeInventoryScreen screen, CreativeModeTab modern) {
         boolean shown = modern == selectedCreativeTab();
         float scroll = creativeScrollPosition(screen);
         try {

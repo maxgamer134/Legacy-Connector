@@ -68,6 +68,9 @@ public final class OldGenerators {
             var live = org.kylebeep.legacyconnector.BlocksLevel.of(Map.of()).withServer().dark(mild);
             // a worker's thread, not the server's: on that one a region counts as over, and its view writes into the live level
             Allocated.set(live.getServer(), net.minecraft.server.MinecraftServer.class, "serverThread", new Thread("a server that is not this thread"));
+            // for the biome beside the chunk in the making
+            live.generator = new net.minecraft.world.level.levelgen.FlatLevelSource(new net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings(
+                    java.util.Optional.empty(), mild, java.util.List.of()));
             var region = GenRegionForTests.modernHeights().in(live);
             region.biome = mild;
             Allocated.set(region, net.minecraft.server.level.WorldGenRegion.class, "dimensionType", live.dimensionType());
@@ -120,6 +123,7 @@ public final class OldGenerators {
             lilacs.func_150548_a(1);
             all.put("1.7.10 double plants", old1710(lilacs));
             all.put("1.7.10 pumpkins", old1710(new legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenPumpkin()));
+            all.put("1.7.10 well", old1710(new legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenDesertWells()));
             all.put("1.7.10 big oak", old1710(new legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenBigTree(false)));
         }
         all.put("1.12.2 ore 9", old1122(new legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenMinable(
@@ -144,6 +148,7 @@ public final class OldGenerators {
         lilacs.setPlantType(legacyconnector.v1_12_2.net.minecraft.block.BlockDoublePlant.EnumPlantType.SYRINGA);
         all.put("1.12.2 double plants", old1122(lilacs));
         all.put("1.12.2 pumpkins", old1122(new legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenPumpkin()));
+        all.put("1.12.2 well", old1122(new legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenDesertWells()));
         all.put("1.12.2 big oak", old1122(new legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenBigTree(false)));
         return all;
     }

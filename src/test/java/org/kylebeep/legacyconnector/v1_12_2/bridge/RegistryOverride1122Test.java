@@ -30,6 +30,7 @@ import org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122Item;
  * id and made the first one's delegate answer the replacement. The modern block or item made for the first object then runs the
  * replacement; no second modern entry is registered.
  */
+@org.junit.jupiter.api.extension.ExtendWith(org.kylebeep.legacyconnector.HostTypesForTests.class)
 class RegistryOverride1122Test {
     @BeforeAll
     static void bootstrap() throws Exception {

@@ -305,6 +305,7 @@ public final class LegacyDimensionEffects1122 extends DimensionSpecialEffects {
                     legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft());
             return true;
         } catch (RuntimeException | LinkageError e) {
+            RenderContext.failed();
             fail(p, what, e);
             return false;
         } finally {

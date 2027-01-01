@@ -42,8 +42,9 @@ public final class WorldEvents1122 {
         EARLY.forget(l, e.getChunk().getPos().toLong());
         if (!listens(ChunkDataEvent.Load.class)) return;
         EARLY.know(l, e.getChunk().getPos().toLong());
-        org.kylebeep.legacyconnector.core.ChunkLevelTag.during(e.getData(), data -> ChunkCapabilities1122.during(data, () -> post(new ChunkDataEvent.Load(
-                legacyconnector.v1_12_2.net.minecraft.world.chunk.Chunk.mcc$of(world(l), e.getChunk()), new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound(data)))));
+        org.kylebeep.legacyconnector.core.ArrivingChunks.reading(l, e.getChunk(), () -> org.kylebeep.legacyconnector.core.ChunkLevelTag.during(e.getData(),
+                data -> ChunkCapabilities1122.during(data, () -> post(new ChunkDataEvent.Load(legacyconnector.v1_12_2.net.minecraft.world.chunk.Chunk.mcc$of(world(l), e.getChunk()),
+                        new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound(data))))));
     }
 
     /**

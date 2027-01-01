@@ -199,7 +199,6 @@ public class LegacyEntityRenderer1122 extends EntityRenderer<Entity> implements 
                 var outerNames = asked.open();
                 boolean outerAsks = managerAsks(false);
                 pose.pushPose();
-                double[] shift = legacyconnector.v1_12_2.net.minecraft.client.renderer.Tessellator.mcc$shift();
                 try {
                     legacyconnector.v1_12_2.net.minecraft.client.renderer.Tessellator.mcc$reset();
                     pose.translate(-x, -y, -z);
@@ -214,7 +213,7 @@ public class LegacyEntityRenderer1122 extends EntityRenderer<Entity> implements 
                     FAILURES.remove(renderer.getClass());
                     drawn = true;
                 } catch (RuntimeException | LinkageError e) {
-                    legacyconnector.v1_12_2.net.minecraft.client.renderer.Tessellator.mcc$takeBack(shift);
+                    RenderContext.failed();
                     int n = FAILURES.merge(renderer.getClass(), 1, Integer::sum);
                     RenderErrors1122.report("running the entity renderer " + renderer.getClass().getName(), e);
                     if (n == MAX_FAILURES) LoggerFactory.getLogger("LegacyConnector/Render1122").error("Legacy entity renderer {} keeps failing and is disabled", renderer.getClass().getName());
@@ -258,6 +257,7 @@ public class LegacyEntityRenderer1122 extends EntityRenderer<Entity> implements 
             pose.translate(-x, -y, -z);
             return Render.mcc$shadowAndFire(renderer, legacy, x, y, z, Mth.lerp(partialTicks, entity.yRotO, entity.getYRot()), partialTicks);
         } catch (RuntimeException | LinkageError e) {
+            RenderContext.failed();
             RenderErrors1122.report("drawing the shadow and flames of the entity renderer " + renderer.getClass().getName(), e);
             return true;
         } finally {
@@ -278,13 +278,12 @@ public class LegacyEntityRenderer1122 extends EntityRenderer<Entity> implements 
         RenderContext.beginWorld(pose, buffers, light, overlay, RenderContext.KIND_WORLD, true);
         RenderContext.startCulled();
         pose.pushPose();
-        double[] shift = legacyconnector.v1_12_2.net.minecraft.client.renderer.Tessellator.mcc$shift();
         try {
             legacyconnector.v1_12_2.net.minecraft.client.renderer.Tessellator.mcc$reset();
             pose.translate(-x, -y, -z);
             multipass(renderer, legacy, defer, x, y, z, Mth.lerp(partialTicks, entity.yRotO, entity.getYRot()), partialTicks);
         } catch (RuntimeException | LinkageError e) {
-            legacyconnector.v1_12_2.net.minecraft.client.renderer.Tessellator.mcc$takeBack(shift);
+            RenderContext.failed();
             RenderErrors1122.report("running the second pass of the entity renderer " + renderer.getClass().getName(), e);
         } finally {
             legacyconnector.v1_12_2.net.minecraft.client.renderer.Tessellator.mcc$reset();

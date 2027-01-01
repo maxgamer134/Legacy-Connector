@@ -101,6 +101,7 @@ public final class Client1710 {
         org.kylebeep.legacyconnector.compat.gtnhlib.RenderTooltipEvents.register();
         org.kylebeep.legacyconnector.compat.gtnhlib.MeshTessellator.register();
         RenderEvents1710.register();
+        RenderContext.guardListeners();
         FirstPersonPose.register();
         LegacyKeyConflicts.register();
         LegacyArmorLayer.registerOverlayHiding();

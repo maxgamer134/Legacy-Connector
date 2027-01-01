@@ -29,8 +29,11 @@ public final class OwnWorlds1122 {
         if (outside(pos) || state == null) return false;
         Chunk chunk = world.getChunk(pos);
         BlockPos at = pos.toImmutable();
+        IBlockState there = world.getBlockState(at);
+        int shone = there.getLightValue(world, at), dimmed = there.getLightOpacity(world, at);
         IBlockState before = chunk.setBlockState(at, state);
         if (before == null) return false;
+        if (state.getLightOpacity(world, at) != dimmed || state.getLightValue(world, at) != shone) world.checkLight(at);
         world.markAndNotifyBlock(at, chunk, before, state, flags);
         return true;
     }

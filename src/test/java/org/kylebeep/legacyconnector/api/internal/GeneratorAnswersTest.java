@@ -52,6 +52,7 @@ class GeneratorAnswersTest {
         BEFORE.put("1.7.10 spring of lava", "94cb06d9447ae79a 6ad55b69cf13fb7c 66463b6f");
         BEFORE.put("1.7.10 double plants", "92d24b376fe00d8 c9f1439dca1e3bad 1");
         BEFORE.put("1.7.10 pumpkins", "d6dd2fac862d918 62d00733ada53a77 1");
+        BEFORE.put("1.7.10 well", "5bec82d1569b06dd e7979e9c1ff59db8 1");
         BEFORE.put("1.7.10 big oak", "2a9b8f440f91f4b5 2d1a30dbf6cb943 1");
         BEFORE.put("1.12.2 ore 9", "13222029abc64989 c5230d5f0d2250c9 1");
         BEFORE.put("1.12.2 ore 33", "cbb6be9265e4fe65 b2db4457720af6dd 1");
@@ -67,6 +68,7 @@ class GeneratorAnswersTest {
         BEFORE.put("1.12.2 spring of lava", "cf72049f06ab61b9 6ad55b69cf13fb7c d8b8ea1");
         BEFORE.put("1.12.2 double plants", "92d24b376fe00d8 c9f1439dca1e3bad 1");
         BEFORE.put("1.12.2 pumpkins", "d6dd2fac862d918 ae9f0e0235178827 1");
+        BEFORE.put("1.12.2 well", "5bec82d1569b06dd e7979e9c1ff59db8 de225ee6");
         BEFORE.put("1.12.2 big oak", "7d6b61a3dc843f3d a40cf6711f2bac12 1");
     }
 
@@ -197,6 +199,30 @@ class GeneratorAnswersTest {
         assertEquals(List.of(), said);
     }
 
+    /** A well's ground: 1.7.10 asked for the block sand, red or not, 1.12.2 for the yellow one. Today's suspicious sand gets a place for its loot. */
+    @Test
+    void aDesertWell() {
+        var said = new ArrayList<Object>();
+        LegacyGenerators.answerWith((generator, land, random, x, y, z) -> {
+            said.add(land.kind());
+            assertSame(Blocks.SANDSTONE.defaultBlockState(), land.block());
+            for (int i = 0; i < 4; i++) said.add(land.takes(x + i, y, z));
+            assertTrue(land.put(x, y, z, Blocks.SUSPICIOUS_SAND.defaultBlockState()));
+            return Result.YES;
+        });
+        for (String version : List.of("1.7.10 ", "1.12.2 ")) {
+            var region = OldGenerators.region();
+            region.withTiles(0, 0);
+            var ground = List.of(Blocks.SAND, Blocks.RED_SAND, Blocks.SANDSTONE, Blocks.AIR);
+            for (int i = 0; i < 4; i++) region.setBlock(new BlockPos(4 + i, 90, 4), ground.get(i).defaultBlockState(), 2);
+            said.clear();
+            assertTrue(OldGenerators.all().get(version + "well").apply(region).generate(new Random(1), 4, 90, 4));
+            assertEquals(List.of(Kind.DESERT_WELL, true, version.startsWith("1.7"), false, false), said, version);
+            assertSame(Blocks.SUSPICIOUS_SAND.defaultBlockState(), region.getBlockState(new BlockPos(4, 90, 4)), version);
+            assertTrue(region.getBlockEntity(new BlockPos(4, 90, 4)) instanceof net.minecraft.world.level.block.entity.BrushableBlockEntity, version);
+        }
+    }
+
     /** A tall plant is placed whole. */
     @Test
     void bothHalvesOfADoublePlant() {
@@ -226,6 +252,7 @@ class GeneratorAnswersTest {
             expected.put(version + "dead bushes", Blocks.DEAD_BUSH.defaultBlockState());
             expected.put(version + "lake of lava", Blocks.LAVA.defaultBlockState());
             expected.put(version + "spring of water", Blocks.WATER.defaultBlockState());
+            expected.put(version + "well", Blocks.SANDSTONE.defaultBlockState());
         }
         expected.put("1.7.10 ore 33 with metadata", Blocks.LIME_WOOL.defaultBlockState());
         var sizes = new HashMap<String, Integer>();

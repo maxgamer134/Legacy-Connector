@@ -141,6 +141,7 @@ public class EntitySpider extends EntityMob {
     /** 1.5.2 and older set a spawned mob up here, and a mod's own method took the place of this one. */
     @Override
     public void initCreature() {
+        if (!mcc$hosted()) super.initCreature();
         if (mcc$hosted() && !mcc$world().isRemote && Ids.before16(getClass())) mcc$bringSkeleton(mcc$world());
     }
 

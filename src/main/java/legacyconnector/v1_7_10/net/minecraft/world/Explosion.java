@@ -36,12 +36,16 @@ public class Explosion {
     /** The one legacy object of an explosion of the modern level: the mod's own, or a view of it. */
     public static Explosion mcc$of(World world, net.minecraft.world.level.Explosion modern) {
         Explosion known = VIEWS.get(modern);
-        if (known != null) return known;
+        if (known != null) {
+            if (known.affectedBlockPositions.isEmpty()) known.mcc$hit(modern); // made for its start, before it had found any
+            return known;
+        }
         var source = modern.getDirectSourceEntity();
         var center = modern.center();
         Explosion made = new Explosion(world, source == null ? null : org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge.wrap(source), center.x, center.y, center.z,
                 modern.radius());
         made.isSmoking = modern.interactsWithBlocks();
+        made.mcc$hit(modern);
         VIEWS.put(modern, made);
         return made;
     }

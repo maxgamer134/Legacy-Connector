@@ -37,10 +37,14 @@ class GlslDriverTest {
     @Test
     void whatOnlyLaterVersionsAllowIsAskedForOrGone() {
         String v = GlslTranslator.link("#version 330 compatibility\nlayout(location = 0) in vec3 pos;\nvoid main() { gl_Position = vec4(pos, 1.0); }\n", null).vertex();
+        assertTrue(v.startsWith("#version 330\n// legacyconnector:translated\n"), v); // allowed there by the version the mod named
+        v = GlslTranslator.link("#version 140\nlayout(location = 0) in vec3 pos;\nvoid main() { gl_Position = vec4(pos, 1.0) * gl_ProjectionMatrix; }\n", null).vertex();
         assertTrue(v.startsWith("#version 150\n#extension GL_ARB_explicit_attrib_location : enable\n"), v);
         String f = GlslTranslator.link(null, "#version 330 compatibility\nin vec4 c;\nout vec4 gl_FragColor;\nlayout(location = 1) out vec4 second;\nvoid main() { gl_FragColor = c; }\n").fragment();
         assertEquals(f.indexOf("out vec4 lc_FragColor;"), f.lastIndexOf("out vec4 lc_FragColor;"), f);
-        assertTrue(GlslTranslator.withAlphaTest(f).startsWith("#version 150\n#extension GL_ARB_explicit_attrib_location : enable\nuniform float lc_AlphaRef;\n"), f);
+        assertTrue(GlslTranslator.withAlphaTest(f).startsWith("#version 330\nuniform float lc_AlphaRef;\n"), f);
+        f = GlslTranslator.withAlphaTest(GlslTranslator.link(null, "#version 130\nlayout(location = 1) out vec4 second;\nvoid main() { gl_FragColor = vec4(1.0); }\n").fragment());
+        assertTrue(f.startsWith("#version 150\n#extension GL_ARB_explicit_attrib_location : enable\nuniform float lc_AlphaRef;\n"), f);
         assertTrue(!GlslTranslator.link(null, "void main() { gl_FragColor = vec4(1.0); }").fragment().contains("#extension"));
     }
 

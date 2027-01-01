@@ -52,7 +52,21 @@ public final class LenientJson {
         JsonElement list = root;
         if (root instanceof JsonObject o) list = o.has("modList") ? o.get("modList") : o.get("modlist");
         List<JsonObject> out = new ArrayList<>();
-        if (list instanceof JsonArray a) for (JsonElement e : a) if (e instanceof JsonObject mod && mod.has("modid")) out.add(mod);
+        if (list instanceof JsonArray a) for (JsonElement e : a) if (e instanceof JsonObject mod) {
+            dropNulls(mod);
+            if (mod.has("modid")) out.add(mod);
+        }
         return out;
+    }
+
+    /** What an extra comma leaves behind ({@code "authors": ["a",]} reads as "a" and null), and a field written as null, which says nothing either. */
+    private static void dropNulls(JsonElement e) {
+        if (e instanceof JsonObject o) {
+            o.entrySet().removeIf(field -> field.getValue().isJsonNull());
+            for (var field : o.entrySet()) dropNulls(field.getValue());
+        } else if (e instanceof JsonArray a) {
+            for (int i = a.size() - 1; i >= 0; i--) if (a.get(i).isJsonNull()) a.remove(i);
+            for (JsonElement item : a) dropNulls(item);
+        }
     }
 }

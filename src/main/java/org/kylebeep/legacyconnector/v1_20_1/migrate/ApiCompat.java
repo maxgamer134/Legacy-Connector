@@ -314,6 +314,34 @@ public final class ApiCompat {
         return player.hasCorrectToolForDrops(state);
     }
 
+    /** {@code ForgeEventFactory.canCreateFluidSource(level, pos, state, otherwise)}: what a listener says, also where that is the game's own answer, else {@code otherwise}. */
+    public static boolean canCreateFluidSource(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state, boolean otherwise) {
+        return fluidSource(net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new FluidSource(level, pos, state)), otherwise);
+    }
+
+    static boolean fluidSource(FluidSource event, boolean otherwise) {
+        return switch (legacyconnector.v1_20_1.ForgeApi1201.eventGetResult(event)) {
+            case ALLOW -> true;
+            case DENY -> false;
+            default -> event.said ? event.canConvert() : otherwise;
+        };
+    }
+
+    /** NeoForge's event keeps only the answer, not whether anybody gave it. */
+    static final class FluidSource extends net.neoforged.neoforge.event.level.block.CreateFluidSourceEvent {
+        private boolean said;
+
+        FluidSource(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
+            super(level, pos, state);
+        }
+
+        @Override
+        public void setCanConvert(boolean convert) {
+            super.setCanConvert(convert);
+            said = true;
+        }
+    }
+
     /** {@code ForgeHooks.getCriticalHit}: the event of a critical hit, null when the hit is none (NeoForge returns the event in any case). */
     public static net.neoforged.neoforge.event.entity.player.CriticalHitEvent getCriticalHit(Player player, Entity target, boolean vanillaCritical, float damageModifier) {
         var event = CommonHooks.fireCriticalHit(player, target, vanillaCritical, damageModifier);
@@ -420,6 +448,18 @@ public final class ApiCompat {
     /** After {@code new ParticleType(flag, deserializer)} (a mod's subclass): the deserializer is kept for the type's stream codec and getDeserializer. */
     public static void rememberParticleDeserializer(Object type, Object deserializer) {
         if (type != null && deserializer instanceof LegacyParticleDeserializer<?> d) PARTICLE_DESERIALIZERS.put(type, d);
+    }
+
+    /**
+     * The options of a particle whose type was made with a mod's deserializer, as the command text after the particle's name has them: up to 1.20.1 the
+     * deserializer read that text. Null for every other type, and for 1.21.1's form of the options (<code>{...}</code>), which the codec reads.
+     */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static net.minecraft.core.particles.ParticleOptions particleFromCommand(net.minecraft.core.particles.ParticleType<?> type, com.mojang.brigadier.StringReader reader)
+            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        LegacyParticleDeserializer own = PARTICLE_DESERIALIZERS.get(type);
+        if (own == null || reader.canRead() && reader.peek() == '{') return null;
+        return own.fromCommand(type, reader);
     }
 
     /** One map codec per legacy particle type built from its reader and writer (the type answers the same codec each time). */

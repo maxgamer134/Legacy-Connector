@@ -98,6 +98,7 @@ public final class ClasspathTextures {
             return;
         }
         NativeImage image = opener == null ? read(path) : read(path, opener);
+        if (opener != null) TextureAlpha.served(rl, image);
         if (image == null) {
             LOG.warn(opener == null ? "A legacy texture names the class path file {}, which no mod contains" : "The mod-served legacy texture {} was not found", path);
             manager.register(rl, MissingTextureAtlasSprite.getTexture());

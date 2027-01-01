@@ -184,6 +184,7 @@ public class ItemRenderer {
             RenderContext.push();
             // 1.7.10 switched blending on for a see-through block before its renderer ran, and off again after it
             boolean seeThrough = mcc$seeThroughBlock(stack);
+            var before = RenderContext.mark();
             try {
                 if (seeThrough) {
                     RenderContext.setBlend(true);
@@ -202,6 +203,7 @@ public class ItemRenderer {
                     RenderContext.releaseItemLock(itemLock);
                 }
             } catch (RuntimeException | LinkageError e) {
+                RenderContext.back(before);
                 org.kylebeep.legacyconnector.core.degraded.LegacyCall.failed("IItemRenderer.renderItem", custom, e, null);
             } finally {
                 if (seeThrough) RenderContext.setBlend(false);
@@ -216,16 +218,20 @@ public class ItemRenderer {
         var mc = Minecraft.getInstance();
         LivingEntity living = entity != null && entity.mcc$entity instanceof LivingEntity l ? l : null;
         boolean block3d = false;
+        float turn = 0.0F;
         if (stack.getItem() instanceof legacyconnector.v1_7_10.net.minecraft.item.ItemBlock) {
             try {
                 var block = legacyconnector.v1_7_10.net.minecraft.block.Block.getBlockFromItem(stack.getItem());
                 block3d = block != null && RenderBlocks.renderItemIn3d(block.getRenderType());
+                // what has a renderer calls renderBlockAsItem, which turns by itself
+                if (block3d && !mc.getItemRenderer().getModel(modern, (net.minecraft.world.level.Level) (Object) mc.level, living, 0).isCustomRenderer()) turn = org.kylebeep.legacyconnector.v1_7_10.HeldDisplay1710.turn(block);
             } catch (RuntimeException | LinkageError ignored) {
                 // a block that cannot answer its render type is drawn flat
             }
         }
         RenderContext.push();
         try {
+            if (turn != 0.0F) RenderContext.rotate(turn, 0.0F, 1.0F, 0.0F);
             if (!block3d) {
                 // 1.7.10's held icon: renderItemIn2D (0..1, 1/16 deep behind z = 0, the icon's u mirrored) after these turns
                 RenderContext.translate(0.0F, -0.3F, 0.0F);

@@ -1158,6 +1158,7 @@ public final class ModernViews1710 {
             try {
                 button.drawButton(Minecraft.getMinecraft(), mouseX, mouseY);
             } catch (RuntimeException | LinkageError ex) {
+                RenderContext.failed();
                 button.visible = false;
                 LoggerFactory.getLogger("LegacyConnector/Gui").warn("A legacy button {} failed to draw: {}", button.getClass().getName(), ex.toString());
             } finally {

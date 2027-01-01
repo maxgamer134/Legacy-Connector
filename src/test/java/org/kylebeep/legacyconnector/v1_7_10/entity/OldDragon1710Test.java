@@ -339,6 +339,7 @@ class OldDragon1710Test {
     }
 
     /** What a mod makes with {@code new EntityDragon(world)} is saved and comes back as the same class; a class nothing registered is still not saved. */
+    @org.junit.jupiter.api.extension.ExtendWith(org.kylebeep.legacyconnector.HostTypesForTests.class)
     @Test
     @SuppressWarnings("unchecked")
     void aPlainDragonIsSavedAndComesBack() throws ReflectiveOperationException {
@@ -350,8 +351,17 @@ class OldDragon1710Test {
         for (EntityType<?> type : LegacyHosts.allTypes()) given.putIfAbsent((EntityType<? extends net.minecraft.world.entity.LivingEntity>) type, any);
         var field = net.neoforged.neoforge.common.CommonHooks.class.getDeclaredField("FORGE_ATTRIBUTES");
         field.setAccessible(true);
-        ((Map<Object, Object>) field.get(null)).putAll(given);
+        var attributes = (Map<Object, Object>) field.get(null);
+        var before = Map.copyOf(attributes);
+        attributes.putAll(given);
+        try {
+            comesBack();
+        } finally {
+            attributes.keySet().retainAll(before.keySet());
+        }
+    }
 
+    private static void comesBack() throws ReflectiveOperationException {
         var level = BlocksLevel.of(Map.of()).withWorldData().withServer();
         var plain = (net.minecraft.world.entity.Entity) LegacyHosts.adopt(new EntityDragon((World) null), World.mcc$wrap(level));
         var tag = new CompoundTag();

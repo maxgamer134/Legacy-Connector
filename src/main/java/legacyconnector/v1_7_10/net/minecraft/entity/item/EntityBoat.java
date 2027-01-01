@@ -63,6 +63,11 @@ public class EntityBoat extends Entity {
         mcc$yawShift = MCC$BOW;
     }
 
+    @Override
+    protected void readEntityFromNBT(legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound tag) {
+        if (mcc$keepsOwn(tag) && !tag.hasKey("Type")) mcc$readOldPlace(); // today's save names the wood
+    }
+
     /** One made without a world has the old bow too, when a boat of the game is drawn for it. */
     @Override
     public float mcc$gamesYaw(float old) {

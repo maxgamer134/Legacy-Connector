@@ -174,7 +174,7 @@ public final class Effects1122 {
     }
 
     /** A modern effect that runs a legacy potion. */
-    public static final class LegacyEffect extends MobEffect {
+    public static final class LegacyEffect extends MobEffect implements org.kylebeep.legacyconnector.core.EndlessEffects.OldPotion {
         /** Volatile: a registry override rebinds it ({@link #rebind}). */
         volatile Potion potion;
 
