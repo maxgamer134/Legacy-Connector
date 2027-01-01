@@ -3,6 +3,7 @@ package org.kylebeep.legacyconnector.loader.transform;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.tree.MethodInsnNode;
 
 /**
  * The base class of a 1.20.1 mod's subclasses of {@code ItemPredicate}, written into the translated jar. In 1.21.1 {@code ItemPredicate} is a record: javac refuses
@@ -23,6 +24,14 @@ final class ItemPredicateStandIn1201 {
     private static final String STACK = "net/minecraft/world/item/ItemStack";
 
     private ItemPredicateStandIn1201() {}
+
+    /**
+     * Whether a super call found at {@code ancestor} is {@code super.matches(stack)}. It keeps that name: the stand-in has the method, and its {@code test}, the
+     * name any other call gets, asks the mod's {@code matches} again and never returns.
+     */
+    static boolean keepsSuperCall(String ancestor, MethodInsnNode call) {
+        return call.getOpcode() == Opcodes.INVOKESPECIAL && ancestor.equals(PRED) && call.name.equals("matches") && call.desc.equals("(L" + STACK + ";)Z");
+    }
 
     static byte[] generate(String name) {
         ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_FRAMES | ClassWriter.COMPUTE_MAXS);
