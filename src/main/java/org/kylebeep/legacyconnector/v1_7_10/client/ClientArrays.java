@@ -257,7 +257,18 @@ public final class ClientArrays {
         return org.lwjgl.system.MemoryUtil.memByteBuffer(org.lwjgl.system.MemoryUtil.memAddress(data), data.remaining() * width);
     }
 
+    /** Measuring only: the copy at each pointer call of earlier versions, and {copies, bytes copied, nanoseconds in the pointer calls, pointer calls}. */
+    public static boolean measureCopying;
+    public static final long[] measured = new long[4];
+
     private static ByteBuffer copy(Buffer data) {
+        ByteBuffer made = copied(data);
+        measured[0]++;
+        measured[1] += made.remaining();
+        return made;
+    }
+
+    private static ByteBuffer copied(Buffer data) {
         ByteBuffer out;
         if (data instanceof FloatBuffer f) {
             out = ByteBuffer.allocate(f.remaining() * 4).order(ByteOrder.nativeOrder());
@@ -345,7 +356,10 @@ public final class ClientArrays {
         p.type = type;
         p.stride = stride;
         p.offset = 0;
-        p.client = memory(data);
+        long from = System.nanoTime();
+        p.client = measureCopying ? copy(data) : memory(data);
+        measured[2] += System.nanoTime() - from;
+        measured[3]++;
         p.owner = data;
         p.buffer = 0;
     }
