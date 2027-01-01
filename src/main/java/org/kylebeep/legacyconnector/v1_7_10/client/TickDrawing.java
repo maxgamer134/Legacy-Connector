@@ -1,13 +1,10 @@
 package org.kylebeep.legacyconnector.v1_7_10.client;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexSorting;
 import java.util.function.BooleanSupplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import org.joml.Matrix4f;
 
 /**
@@ -28,6 +25,12 @@ public final class TickDrawing {
 
         /** The loading picture lies over the frame. 1.7.10 and 1.12.2 drew no frame while they loaded their resources: nothing is to appear on it. */
         boolean covered();
+
+        /** The switches as the original had them when a tick event came, or after a world drawn inside one. */
+        void tickState(boolean afterWorld);
+
+        /** The switches as the layer's other drawing expects them. */
+        void usualState();
 
         /** Begins a context for a framebuffer of the mod's. */
         void beginOwn();
@@ -82,12 +85,18 @@ public final class TickDrawing {
             event.run();
             return;
         }
+        boolean alone = !place.active(); // inside another context the switches are that one's
         posting = true;
         try {
+            if (alone) place.tickState(false); // now, not when a context begins: what the legacy code switches before that stays
             event.run();
         } finally {
             posting = false;
-            close();
+            try {
+                close();
+            } finally {
+                if (alone) place.usualState();
+            }
         }
     }
 
@@ -128,12 +137,14 @@ public final class TickDrawing {
     }
 
     boolean aside(BooleanSupplier drawing) {
-        if (!open) return drawing.getAsBoolean();
+        if (!posting || !open && place.active()) return drawing.getAsBoolean();
+        boolean reopen = open;
         close();
         try {
             return drawing.getAsBoolean();
         } finally {
-            own(); // the mod's framebuffer is still bound: it may draw over the view
+            place.tickState(true);
+            if (reopen) own(); // the mod's framebuffer is still bound: it may draw over the view
         }
     }
 
@@ -168,8 +179,17 @@ public final class TickDrawing {
 
         @Override
         public void beginOwn() {
-            RenderContext.beginWorld(new PoseStack(), Minecraft.getInstance().renderBuffers().bufferSource(), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
-                    RenderContext.KIND_WORLD, true);
+            RenderContext.beginTick();
+        }
+
+        @Override
+        public void tickState(boolean afterWorld) {
+            RenderContext.tickState(afterWorld);
+        }
+
+        @Override
+        public void usualState() {
+            RenderContext.resetState();
         }
 
         /** The matrices of {@code GameRenderer.render} for the HUD and the screens; it has put its own back when the frame ends. */
