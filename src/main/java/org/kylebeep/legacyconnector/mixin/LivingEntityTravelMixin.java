@@ -22,10 +22,7 @@ public abstract class LivingEntityTravelMixin {
         // 1.7.10 had no spectator mode: legacy movement hooks must not hijack spectator flight
         if (self.isSpectator()) return;
         if (org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites.TRAVEL.listed() ? org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites.travel(self, travel)
-                : org.kylebeep.legacyconnector.v1_7_10.compat.fiskheroes.FiskHeroesHooks.moveEntityWithHeading(self, travel)) {
-            if (self.level().isClientSide) org.kylebeep.legacyconnector.core.client.OldView.moved(self);
-            ci.cancel();
-        }
+                : org.kylebeep.legacyconnector.v1_7_10.compat.fiskheroes.FiskHeroesHooks.moveEntityWithHeading(self, travel)) ci.cancel();
     }
 
     /**

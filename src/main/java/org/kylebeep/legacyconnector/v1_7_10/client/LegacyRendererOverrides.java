@@ -232,21 +232,6 @@ public final class LegacyRendererOverrides {
         return er == null ? normal : resolveThirdPersonDistance(normal, er.thirdPersonDistance, false);
     }
 
-    /**
-     * {@link #thirdPersonDistance(float)} in a frame: on the way from the distance of the last tick ({@code thirdPersonDistanceTemp}) to the one set since, as
-     * {@code orientCamera} had it. A mod that moved the distance a step a tick otherwise moved the view in jerks.
-     */
-    public static float thirdPersonDistance(float normal, float partialTick) {
-        float now = thirdPersonDistance(normal);
-        var mc = present() ? legacyMc() : null;
-        var renderer = mc == null ? null : mc.entityRenderer;
-        return renderer == null ? now : betweenTicks(resolveThirdPersonDistance(normal, renderer.thirdPersonDistanceTemp, overriddenRenderer() != null), now, partialTick);
-    }
-
-    static float betweenTicks(float before, float now, float partialTick) {
-        return Float.isFinite(before) ? before + (now - before) * partialTick : now;
-    }
-
     static float resolveThirdPersonDistance(float normal, float configured, boolean overridden) {
         if (overridden) return configured > 0.0F ? configured : normal;
         return configured > 0.0F && Math.abs(configured - 4.0F) > 1e-4F ? configured : normal;

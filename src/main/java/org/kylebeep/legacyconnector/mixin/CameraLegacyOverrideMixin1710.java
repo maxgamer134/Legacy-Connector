@@ -26,9 +26,6 @@ public abstract class CameraLegacyOverrideMixin1710 implements EasedEye.Holder {
     @Shadow
     private Entity entity;
 
-    @Shadow
-    private float partialTickTime;
-
     @Override
     public EasedEye legacyconnector$easedEye() {
         return legacyconnector$eased;
@@ -48,7 +45,7 @@ public abstract class CameraLegacyOverrideMixin1710 implements EasedEye.Holder {
 
     @ModifyArg(method = "setup", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;getMaxZoom(F)F"), require = 0)
     private float legacyconnector$thirdPersonDistance(float normal) {
-        return LegacyRendererOverrides.thirdPersonDistance(normal, partialTickTime);
+        return LegacyRendererOverrides.thirdPersonDistance(normal);
     }
 
     /**

@@ -1590,10 +1590,7 @@ public abstract class EntityLivingBase extends Entity {
     }
 
     public static void mcc$set$cameraPitch(EntityLivingBase e, float v) {
-        var pitch = e.mcc$cameraPitch();
-        float old = pitch.now();
-        pitch.now(v);
-        if (mcc$drawn(e)) org.kylebeep.legacyconnector.core.client.OldView.wroteTilt(e.mcc$entity, old, v);
+        e.mcc$cameraPitch().now(v);
     }
 
     /** Phantom: the same, a tick ago. */
@@ -1605,14 +1602,7 @@ public abstract class EntityLivingBase extends Entity {
     }
 
     public static void mcc$set$prevCameraPitch(EntityLivingBase e, float v) {
-        var pitch = e.mcc$cameraPitch();
-        float old = pitch.before();
-        pitch.before(v);
-        if (mcc$drawn(e)) org.kylebeep.legacyconnector.core.client.OldView.wroteTiltBefore(e.mcc$entity, old, v);
-    }
-
-    private static boolean mcc$drawn(EntityLivingBase e) {
-        return e.mcc$entity != null && e.mcc$entity.level() != null && e.mcc$entity.level().isClientSide;
+        e.mcc$cameraPitch().before(v);
     }
 
     /** Phantom: {@link #getAttributeMap}. */

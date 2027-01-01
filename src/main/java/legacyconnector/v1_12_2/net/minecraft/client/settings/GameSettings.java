@@ -527,11 +527,21 @@ public class GameSettings {
     }
 
     public static float mcc$get$fovSetting(GameSettings s) {
-        return (float) org.kylebeep.legacyconnector.core.client.OldOptions.fov(0.0D);
+        try {
+            var o = mc().options;
+            return (float) (int) o.fov().get();
+        } catch (RuntimeException | LinkageError e) {
+            return 0.0F;
+        }
     }
 
     public static void mcc$set$fovSetting(GameSettings s, float v) {
-        org.kylebeep.legacyconnector.core.client.OldOptions.writeFov(v);
+        try {
+            var o = mc().options;
+            o.fov().set(org.kylebeep.legacyconnector.v1_12_2.client.LegacyOptionValues.fov(v)); // out of range: the option logs and resets to 70
+        } catch (RuntimeException | LinkageError e) {
+            // options not available (dedicated server)
+        }
     }
 
     /** The brightness, 0 to 1 for the player and anything for a mod: 100 sees in the dark, see OldOptions. */
@@ -676,12 +686,21 @@ public class GameSettings {
     }
 
     public static float mcc$get$mouseSensitivity(GameSettings s) {
-        return (float) org.kylebeep.legacyconnector.core.client.OldOptions.sensitivity(0.0D);
+        try {
+            var o = mc().options;
+            return o.sensitivity().get().floatValue();
+        } catch (RuntimeException | LinkageError e) {
+            return 0.0F;
+        }
     }
 
-    /** 0 to 1 for the player, anything for a mod. */
+    /** Same range in both versions (0 to 1, 0.5 by default). */
     public static void mcc$set$mouseSensitivity(GameSettings s, float v) {
-        org.kylebeep.legacyconnector.core.client.OldOptions.writeSensitivity(v);
+        try {
+            mc().options.sensitivity().set((double) Math.max(0.0F, Math.min(1.0F, v)));
+        } catch (RuntimeException | LinkageError e) {
+            // no client options (a server)
+        }
     }
 
     public static boolean mcc$get$smoothCamera(GameSettings s) {

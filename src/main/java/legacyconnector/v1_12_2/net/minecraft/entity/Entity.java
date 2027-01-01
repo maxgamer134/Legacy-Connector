@@ -710,10 +710,8 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
 
     public static void mcc$set$rotationYaw(Entity e, float v) {
         var m = e.mcc$entity;
-        if (m != null) {
-            m.setYRot(v);
-            if (m.level() != null && m.level().isClientSide) org.kylebeep.legacyconnector.core.client.OldView.turned(m);
-        } else e.mcc$local_rotationYaw = v;
+        if (m != null) m.setYRot(v);
+        else e.mcc$local_rotationYaw = v;
     }
 
     public static float mcc$get$rotationPitch(Entity e) {
@@ -723,10 +721,8 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
 
     public static void mcc$set$rotationPitch(Entity e, float v) {
         var m = e.mcc$entity;
-        if (m != null) {
-            m.setXRot(v);
-            if (m.level() != null && m.level().isClientSide) org.kylebeep.legacyconnector.core.client.OldView.turned(m);
-        } else e.mcc$local_rotationPitch = v;
+        if (m != null) m.setXRot(v);
+        else e.mcc$local_rotationPitch = v;
     }
 
     public static float mcc$get$prevRotationYaw(Entity e) {
@@ -2108,7 +2104,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
     /** Turns the entity by mouse movement (0.15 degrees per unit; the pitch is clamped to +-90). */
     public void turn(float yaw, float pitch) {
         if (mcc$entity != null) {
-            mcc$entity.turn(yaw, -pitch); // upwards was positive then
+            mcc$entity.turn(yaw, pitch);
             return;
         }
         mcc$local_rotationYaw = (float) (mcc$local_rotationYaw + yaw * 0.15D);

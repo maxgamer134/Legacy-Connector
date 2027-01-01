@@ -84,12 +84,4 @@ class ClientCameraZoomTest {
         assertEquals(8.0F, LegacyRendererOverrides.resolveThirdPersonDistance(4.0F, 8.0F, true), 1e-6F);
         assertEquals(4.0F, LegacyRendererOverrides.resolveThirdPersonDistance(4.0F, 0.0F, true), 1e-6F);
     }
-
-    /** {@code orientCamera}: {@code thirdPersonDistanceTemp + (thirdPersonDistance - thirdPersonDistanceTemp) * partial}. */
-    @Test
-    void thirdPersonDistanceMovesBetweenTicks() {
-        assertEquals(4.0F, LegacyRendererOverrides.betweenTicks(4.0F, 8.0F, 0.0F), 1e-6F);
-        assertEquals(5.0F, LegacyRendererOverrides.betweenTicks(4.0F, 8.0F, 0.25F), 1e-6F);
-        assertEquals(8.0F, LegacyRendererOverrides.betweenTicks(4.0F, 8.0F, 1.0F), 1e-6F);
-    }
 }

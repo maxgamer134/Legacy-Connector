@@ -9,23 +9,16 @@ import net.minecraft.client.Options;
 import net.minecraft.client.ParticleStatus;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.ChatVisiblity;
-import org.kylebeep.legacyconnector.core.client.OldOptions;
 
 /**
  * Forward stage A1, the 1.16 {@code GameSettings} fields mods read and write directly ({@code options.renderDistance}, {@code guiScale}, {@code fov},
  * ...). 1.19 turned them into {@link OptionInstance}s behind getters of the same name; the {@code $get$}/{@code $set$} rows of
  * {@code forward/1.16.5/mc-calls.tsv} send each field access here. 1.16 kept a few as other types than 1.21.1 does: {@code fov} was a double (an
  * integer since 1.19), {@code fovEffectScale}, {@code screenEffectScale} and {@code entityDistanceScaling} were floats. A written value outside the
- * option's range is refused by the option as it is in 1.21.1; the field of view, sensitivity and brightness were used as written ({@link OldOptions}).
+ * option's range is refused by the option as it is in 1.21.1.
  */
 public final class Options1165 {
     private Options1165() {
-    }
-
-    /** The game's own options, whose written values the view and the light map use. */
-    private static boolean old(Options o) {
-        var mc = net.minecraft.client.Minecraft.getInstance();
-        return mc != null && mc.options == o;
     }
 
     private static <T> void put(OptionInstance<T> option, T value) {
@@ -45,13 +38,13 @@ public final class Options1165 {
     public static void setBiomeBlendRadius(Options o, int v) { put(o.biomeBlendRadius(), v); }
 
     /** 1.16's field of view was a double (70.0); 1.19 made it an integer. */
-    public static double fov(Options o) { return old(o) ? OldOptions.fov(70.0D) : o.fov().get(); }
-    public static void setFov(Options o, double v) { if (old(o)) OldOptions.writeFov(v); else put(o.fov(), (int) Math.round(v)); }
+    public static double fov(Options o) { return o.fov().get(); }
+    public static void setFov(Options o, double v) { put(o.fov(), (int) Math.round(v)); }
 
-    public static double gamma(Options o) { return old(o) ? OldOptions.gamma() : o.gamma().get(); }
-    public static void setGamma(Options o, double v) { if (old(o)) OldOptions.gamma((float) v); else put(o.gamma(), v); }
-    public static double sensitivity(Options o) { return old(o) ? OldOptions.sensitivity(0.5D) : o.sensitivity().get(); }
-    public static void setSensitivity(Options o, double v) { if (old(o)) OldOptions.writeSensitivity(v); else put(o.sensitivity(), v); }
+    public static double gamma(Options o) { return o.gamma().get(); }
+    public static void setGamma(Options o, double v) { put(o.gamma(), v); }
+    public static double sensitivity(Options o) { return o.sensitivity().get(); }
+    public static void setSensitivity(Options o, double v) { put(o.sensitivity(), v); }
     public static double chatOpacity(Options o) { return o.chatOpacity().get(); }
     public static void setChatOpacity(Options o, double v) { put(o.chatOpacity(), v); }
     public static double chatLineSpacing(Options o) { return o.chatLineSpacing().get(); }

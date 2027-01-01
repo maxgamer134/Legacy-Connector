@@ -217,38 +217,6 @@ public final class OldOptions {
         });
     }
 
-    /** {@code mouseSensitivity}: what a mod wrote, also outside today's range ({@link WrittenView}), else the option. */
-    public static double sensitivity(double without) {
-        try {
-            Options o = options();
-            return o == null ? without : WrittenView.sensitivity(o.sensitivity().get());
-        } catch (RuntimeException | LinkageError e) {
-            return without;
-        }
-    }
-
-    public static void writeSensitivity(double value) {
-        write(o -> {
-            if (WrittenView.sensitivity(value, o.sensitivity().get())) o.sensitivity().set(value);
-        });
-    }
-
-    /** {@code fovSetting}, in degrees and not only whole ones: as {@link #sensitivity}. */
-    public static double fov(double without) {
-        try {
-            Options o = options();
-            return o == null ? without : WrittenView.fov(o.fov().get());
-        } catch (RuntimeException | LinkageError e) {
-            return without;
-        }
-    }
-
-    public static void writeFov(double value) {
-        write(o -> {
-            if (WrittenView.fov(value, o.fov().get())) o.fov().set((int) value);
-        });
-    }
-
     /** The brightness the light map is made with: 1.7.10 and 1.12.2 put {@code gammaSetting} into the same formula as it was, above 1 too. */
     public static float lightMap(float option) {
         return GAMMA.read(option);

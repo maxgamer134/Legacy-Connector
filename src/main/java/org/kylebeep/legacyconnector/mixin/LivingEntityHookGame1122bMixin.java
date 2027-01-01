@@ -31,7 +31,6 @@ public abstract class LivingEntityHookGame1122bMixin {
         }
         Vec3 moved = CoremodSitesGame1122b.travel((LivingEntity) (Object) this, input);
         if (moved != null) original.call(moved);
-        else if (((LivingEntity) (Object) this).level().isClientSide) org.kylebeep.legacyconnector.core.client.OldView.moved((LivingEntity) (Object) this);
     }
 
     @Inject(method = "tickHeadTurn", at = @At("HEAD"), cancellable = true, require = 0)
