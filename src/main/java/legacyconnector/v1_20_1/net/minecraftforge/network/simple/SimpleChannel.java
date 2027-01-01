@@ -228,7 +228,7 @@ public class SimpleChannel {
 
         /** The registries of the packet buffer a message was left undecoded from ({@link #decode}), or null. */
         net.minecraft.core.RegistryAccess registries;
-        /** Came as bytes over a network connection and is not decoded yet ({@link #arrive}). */
+        /** Came as bytes over a network connection and is not decoded yet: each channel that knows it reads it where its mod's version did ({@link #arrive}). */
         boolean unread;
 
         /** The packet buffer kept alive for the handler, or null. */
@@ -252,6 +252,10 @@ public class SimpleChannel {
             this.raw = raw;
             this.rawIndex = index;
             this.sent = null;
+        }
+
+        SimpleChannel channelOf() {
+            return SimpleChannel.this;
         }
 
         @Override
@@ -322,7 +326,7 @@ public class SimpleChannel {
         // A channel with login messages (markAsLoginPacket / buildLoginPacketList, on it or a sibling; added by then: NeoForge fires this event after the
         // setup events) is also registered for the configuration phase, where its login exchange happens (LoginExchange), as Forge sent them during login.
         // Every other channel stays play-only, so a join through a proxy or from a client without the mod sees no extra configuration-phase channel.
-        // on the network thread, where Forge read a message; the handling goes to the game's thread from there (arrive)
+        // on the network thread, where Forge 1.19.2 and 1.20.1 read a message; the rest goes to the game's thread from there (arrive)
         var registrar = event.registrar(ChannelIds.version(version)).optional().executesOn(net.neoforged.neoforge.network.registration.HandlerThread.NETWORK);
         if (siblings.stream().allMatch(c -> c.loginMessages.isEmpty())) registrar.playBidirectional(type, codec, this::arrive);
         else registrar.commonBidirectional(type, codec, this::arrive);
@@ -349,8 +353,9 @@ public class SimpleChannel {
         }
         IndexedMessageCodec.MessageHandler<?> h = byIndex.get(index);
         if (h == null) throw unknown(index);
-        // a message with a direction stays bytes until the direction it came in is known (handle): Forge checked it before the mod's decoder ran
-        if (h.direction != null) {
+        // a message with a direction stays bytes until the direction it came in is known (arrive): Forge checked it before the mod's decoder ran.
+        // One of a mod whose Forge read it on the game's thread stays bytes until then.
+        if (h.direction != null || !readOnArrival(h)) {
             byte[] bytes = new byte[buf.readableBytes()];
             buf.readBytes(bytes);
             return unread(new Payload(h, null, bytes), buf);
@@ -380,60 +385,79 @@ public class SimpleChannel {
     }
 
     /**
-     * A packet on the network thread. Forge 1.20.1 checked the direction and ran the mod's decoder there ({@code NetworkHooks.onCustomPayload}, ahead of
-     * {@code ensureRunningOnSameThread}): the messages that follow the login packet were read while the client had no player yet, and a series of messages was
-     * read without waiting for the work of the first one. A decoder that looks things up in a table which such messages fill depends on it. So what came as
-     * bytes is read here; the mod's handler runs on the game's thread, in the order the packets came, and a failure to read is thrown there. A message
-     * over the memory connection of single player is read on the game's thread, just before its handler.
+     * A packet on the network thread. Forge 1.19.2 and 1.20.1 checked the direction and ran the mod's decoder there, on both sides ({@code
+     * NetworkHooks.onCustomPayload} ahead of {@code ensureRunningOnSameThread}): the messages that follow the login packet were read while the client had
+     * no player yet, and a series of messages was read without waiting for the work of the first one. A decoder that looks things up in a table which
+     * such messages fill depends on it. A failure to read ended the connection, as it does when thrown here. Forge 1.16.5 to 1.18.2 went to the game's
+     * thread first, so their mods' decoders run there, just before the handler. The handler runs on the game's thread for all of them, in the order the
+     * packets came; so does the decoder of a message over the memory connection of single player.
      */
     void arrive(Payload payload, IPayloadContext ctx) {
         if (!payload.unread) {
             ctx.enqueueWork(() -> handle(payload, ctx));
             return;
         }
-        // what a decoder looks up without the buffer (a stack from NBT) finds this connection's registries
-        if (payload.registries != null) org.kylebeep.legacyconnector.v1_20_1.migrate.MigrateContext.remember(payload.registries);
-        for (Runnable handling : read(payload, ctx)) ctx.enqueueWork(() -> org.kylebeep.legacyconnector.core.network.ReceiverTasks.run(handling));
+        for (Payload own : perChannel(payload)) {
+            if (!readOnArrival(own.handler)) {
+                ctx.enqueueWork(() -> handle(own, ctx));
+                continue;
+            }
+            // what a decoder looks up without the buffer (a stack from NBT) finds this connection's registries
+            if (own.registries != null) org.kylebeep.legacyconnector.v1_20_1.migrate.MigrateContext.remember(own.registries);
+            Runnable handling = own.channelOf().read(own, ctx);
+            ctx.enqueueWork(() -> org.kylebeep.legacyconnector.core.network.ReceiverTasks.run(handling));
+        }
     }
 
     /** A packet on the game's thread: read, when it still has to be, and handled. */
     void handle(Payload payload, IPayloadContext ctx) {
-        org.kylebeep.legacyconnector.core.network.ReceiverTasks.run(() -> read(payload, ctx).forEach(Runnable::run));
+        org.kylebeep.legacyconnector.core.network.ReceiverTasks.run(() -> {
+            for (Payload own : perChannel(payload)) own.channelOf().read(own, ctx).run();
+        });
     }
 
-    /**
-     * Checks the direction, decodes what is not decoded yet and returns the handling, one for each channel that knows the message: a packet of a name several
-     * channels share is decoded by each of them from its own copy, as Forge's listeners did.
-     */
-    private List<Runnable> read(Payload payload, IPayloadContext ctx) {
-        if (payload.handler != null) return List.of(readOne(payload, ctx));
-        List<Runnable> out = new ArrayList<>();
+    /** The message for each channel that knows it: a packet of a name several channels share goes to all of them, each with its own copy, as to Forge's listeners. */
+    private List<Payload> perChannel(Payload payload) {
+        if (payload.handler != null) return List.of(payload);
+        List<Payload> out = new ArrayList<>();
         for (SimpleChannel c : siblings()) {
             IndexedMessageCodec.MessageHandler<?> h = c.byIndex.get(payload.rawIndex);
             if (h == null) continue;
             Payload own = c.new Payload(h, null, payload.raw);
             own.registries = payload.registries;
-            out.add(c.readOne(own, ctx));
+            out.add(own);
         }
-        if (out.isEmpty()) {
-            IllegalStateException e = unknown(payload.rawIndex);
-            out.add(() -> { throw e; });
-        }
+        if (out.isEmpty()) throw unknown(payload.rawIndex);
         return out;
     }
 
-    private Runnable readOne(Payload payload, IPayloadContext ctx) {
-        try {
-            NetworkEvent.Context context = new NetworkEvent.Context(ctx);
-            payload.handler.checkDirection(context);
-            // not decoded yet: the sender's own payload (a memory connection), or a message whose direction had to be known first
-            Payload message = payload.sent != null ? received(payload) : payload;
-            return () -> handleMessage(message, context);
-        } catch (RuntimeException e) {
-            return () -> { throw e; };
-        } catch (Error e) {
-            return () -> { throw e; };
+    /** Checks the direction, decodes what is not decoded yet and returns the handling. */
+    private Runnable read(Payload payload, IPayloadContext ctx) {
+        NetworkEvent.Context context = new NetworkEvent.Context(ctx);
+        payload.handler.checkDirection(context);
+        // not decoded yet: the sender's own payload (a memory connection), or a message that came as bytes
+        Payload message = payload.sent != null ? received(payload) : payload;
+        return () -> handleMessage(message, context);
+    }
+
+    private boolean readOnArrival(IndexedMessageCodec.MessageHandler<?> h) {
+        Boolean known = h.readOnArrival;
+        if (known != null) return known;
+        // the jar the message class is in, else the mod that made the channel
+        String version = org.kylebeep.legacyconnector.util.LegacyCallers.sourceVersion(h.type);
+        if (version.isEmpty()) {
+            String mod = ChannelIds.mod(name);
+            version = org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime.sourceVersion(mod == null ? name.getNamespace() : mod);
         }
+        return h.readOnArrival = readOnArrival(version);
+    }
+
+    /**
+     * Whether the Forge of a Minecraft version ran a mod's decoder on the network thread: 1.19.2 and 1.20.1 did, 1.16.5, 1.18.1 and 1.18.2 did not (read in
+     * the patched packet listeners of both sides; 1.17.1 stands between two that did not, 1.13.2 to 1.15.2 are taken to be like 1.16.5).
+     */
+    static boolean readOnArrival(String version) {
+        return !version.matches("1\\.1[3-8](\\..*)?");
     }
 
     private void handleMessage(Payload payload, NetworkEvent.Context context) {

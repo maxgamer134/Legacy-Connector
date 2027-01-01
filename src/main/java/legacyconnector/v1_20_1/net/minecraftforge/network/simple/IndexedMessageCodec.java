@@ -26,6 +26,8 @@ public final class IndexedMessageCodec {
         private final BiConsumer<MSG, Supplier<NetworkEvent.Context>> consumer;
         /** The only direction the message may arrive in, or null when the mod named none (any direction: Forge 1.14.4 had no way to name one). */
         final NetworkDirection direction;
+        /** Whether the message is read when it arrives, on the network thread, as the Forge of its mod did; null until asked ({@link SimpleChannel#arrive}). */
+        volatile Boolean readOnArrival;
 
         MessageHandler(int index, Class<MSG> type, BiConsumer<MSG, FriendlyByteBuf> encoder, Function<FriendlyByteBuf, MSG> decoder,
                 BiConsumer<MSG, Supplier<NetworkEvent.Context>> consumer) {
