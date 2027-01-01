@@ -23,6 +23,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.kylebeep.legacyconnector.Allocated;
 import org.kylebeep.legacyconnector.GameForTests;
 import org.kylebeep.legacyconnector.client.ButtonPlacement;
 import org.kylebeep.legacyconnector.client.LegacyWidgets;
@@ -222,6 +223,166 @@ class CreateWorldButtons1122Test {
         Shown screen = opened();
         assertEquals(1, screen.children().stream().filter(c -> c instanceof LegacyWidgets.Added).count());
         assertEquals(6, screen.children().size());
+    }
+
+    /** Switches buttons off or on in the events, as told. */
+    public static final class Switches {
+        final java.util.Set<Integer> off = new java.util.HashSet<>();
+        boolean each;
+
+        @SubscribeEvent
+        public void init(GuiScreenEvent.InitGuiEvent.Post e) {
+            set(e.getButtonList());
+        }
+
+        @SubscribeEvent
+        public void pressed(GuiScreenEvent.ActionPerformedEvent.Post e) {
+            if (each) set(e.getButtonList());
+        }
+
+        @SuppressWarnings("rawtypes")
+        void set(List buttons) {
+            for (Object o : buttons) if (off.contains(((GuiButton) o).id)) ((GuiButton) o).enabled = false;
+        }
+    }
+
+    private interface Told {
+        void run(Switches mod) throws Exception;
+    }
+
+    private static void switched(Told told, Integer... off) throws Exception {
+        Switches mod = new Switches();
+        mod.off.addAll(List.of(off));
+        MinecraftForge.EVENT_BUS.register(mod);
+        try {
+            told.run(mod);
+        } finally {
+            MinecraftForge.EVENT_BUS.unregister(mod);
+        }
+    }
+
+    private static GuiButton button(Shown screen, int id) {
+        for (Object o : screen.list()) if (((GuiButton) o).id == id) return (GuiButton) o;
+        throw new AssertionError("no button " + id);
+    }
+
+    /** The old page change wrote nothing for these: switched off while the first page is shown, they are off on the second, and after every change of a setting there. */
+    @Test
+    void whatAModSwitchedOffStaysOffOnTheOtherPage() throws Exception {
+        switched(mod -> {
+            Shown screen = opened();
+            screen.tab(screen.game, screen.world);
+            screen.frame();
+            assertFalse(screen.structures.active, "structures");
+            assertFalse(screen.type.active, "world type");
+            assertFalse(screen.customize.active, "customize");
+            assertFalse(button(screen, 4).enabled);
+            // today's screen writes its controls anew at every change
+            screen.structures.active = screen.type.active = screen.customize.active = true;
+            screen.frame();
+            assertFalse(screen.structures.active || screen.type.active || screen.customize.active);
+            screen.tab(screen.world, screen.game);
+            screen.frame();
+            assertTrue(screen.mode.active && screen.commands.active, "the others are not touched");
+            screen.tab(screen.game, screen.world);
+            screen.frame();
+            assertFalse(screen.structures.active, "the second time too");
+        }, 4, 5, 8);
+    }
+
+    @Test
+    void whatAModSwitchesOnAgainIsOnAgain() throws Exception {
+        switched(mod -> {
+            Shown screen = opened();
+            screen.tab(screen.game, screen.world);
+            screen.frame();
+            assertFalse(screen.structures.active || screen.type.active);
+            button(screen, 4).enabled = true; // in view
+            screen.frame();
+            assertTrue(screen.structures.active);
+            screen.tab(screen.world, screen.game);
+            screen.frame();
+            button(screen, 5).enabled = true; // out of view
+            screen.tab(screen.game, screen.world);
+            screen.frame();
+            assertTrue(screen.type.active && button(screen, 5).enabled);
+        }, 4, 5);
+    }
+
+    /** What today's screen itself does not allow stays so, and comes back with it. */
+    @Test
+    void withoutAModTheButtonSaysWhatTodaysScreenSays() throws Exception {
+        Shown screen = opened();
+        screen.customize.active = false;
+        screen.tab(screen.game, screen.world);
+        screen.frame();
+        assertFalse(button(screen, 8).enabled || screen.customize.active);
+        screen.customize.active = true;
+        screen.frame();
+        assertTrue(button(screen, 8).enabled && screen.customize.active);
+    }
+
+    /** The old screen made new buttons with each size: one a mod leaves alone then is as the screen has it. */
+    @Test
+    void aNewListStartsWithoutWhatWasSwitchedOff() throws Exception {
+        switched(mod -> {
+            Shown screen = opened();
+            assertFalse(screen.commands.active);
+            mod.off.clear();
+            screen.initEvents();
+            screen.frame();
+            assertTrue(screen.commands.active && button(screen, 6).enabled);
+        }, 6);
+    }
+
+    /** A press of the game mode wrote Allow Cheats and Bonus Chest anew, before the mods heard of it. */
+    @Test
+    void theGameModesPressWritesItsTwo() throws Exception {
+        switched(mod -> {
+            Shown screen = opened();
+            assertFalse(screen.commands.active);
+            press(screen);
+            assertTrue(screen.commands.active && button(screen, 6).enabled && button(screen, 7).enabled);
+            assertFalse(button(screen, 4).enabled, "not this one");
+            mod.each = true;
+            press(screen);
+            screen.frame();
+            assertFalse(screen.commands.active || button(screen, 7).enabled, "what a mod does after the press counts");
+        }, 4, 6, 7);
+    }
+
+    /** The press as the game does it: today's screen writes Allow Commands itself. */
+    private static void press(Shown screen) throws Exception {
+        double x = screen.mode.getX() + 5, y = screen.mode.getY() + 5;
+        ScreenEvents1122.onMousePressed(new ScreenEvent.MouseButtonPressed.Pre(screen, x, y, 0));
+        screen.commands.active = true;
+        var held = net.minecraft.client.Minecraft.class.getDeclaredField("instance");
+        held.setAccessible(true);
+        var before = held.get(null);
+        var game = Allocated.of(net.minecraft.client.Minecraft.class);
+        game.screen = screen;
+        held.set(null, game);
+        try {
+            var after = ScreenEvents1122.class.getDeclaredMethod("onMousePressedPost", ScreenEvent.MouseButtonPressed.Post.class);
+            after.setAccessible(true);
+            after.invoke(null, new ScreenEvent.MouseButtonPressed.Post(screen, x, y, 0, true));
+        } finally {
+            held.set(null, before);
+        }
+    }
+
+    /** 1.12.2 switched it on again at every page change. */
+    @Test
+    void theGameModesOwnButtonAtAPageChange() throws Exception {
+        switched(mod -> {
+            Shown screen = opened();
+            assertFalse(screen.mode.active);
+            screen.tab(screen.game, screen.world);
+            screen.frame();
+            screen.tab(screen.world, screen.game);
+            screen.frame();
+            assertTrue(screen.mode.active);
+        }, 2);
     }
 
     /** Keeps the game mode's button from doing anything, and listens to nothing else. */

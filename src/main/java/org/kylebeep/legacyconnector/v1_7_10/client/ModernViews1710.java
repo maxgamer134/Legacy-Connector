@@ -219,6 +219,7 @@ public final class ModernViews1710 {
          * GuiCreateWorld's nine buttons in its order, each standing for today's control where the tab in view has it, then that tab's other controls.
          */
         private List<Mirror> buttons(List<Mirror> tab) {
+            for (Mirror m : own) if (m.state != null) m.state.giveBack();
             var controls = CreateWorldButtons.controls(modern.children());
             boolean more = CreateWorldButtons.more(controls);
             List<Mirror> out = new ArrayList<>();
@@ -239,6 +240,7 @@ public final class ModernViews1710 {
          */
         private void followTab() {
             if (own.isEmpty()) return;
+            for (Mirror m : own) if (m.state != null && mcc$buttons().contains(m)) m.enabled = m.state.follow(m.enabled);
             List<AbstractButton> shown = new ArrayList<>();
             for (GuiEventListener child : modern.children()) if (child instanceof AbstractButton w && !(w instanceof LegacyWidgets.Added)) shown.add(w);
             List<AbstractButton> known = new ArrayList<>();
@@ -279,6 +281,13 @@ public final class ModernViews1710 {
                 }
             }
             for (Mirror m : now) m.syncBack(buttons.contains(m));
+        }
+
+        /** A press of the game mode's button wrote whether the two that hardcore does without can be pressed. */
+        private void gameModePressed() {
+            boolean on = true;
+            for (Mirror m : own) if (m.id == 6 && m.widget != null) on = m.widget.active;
+            for (Mirror m : own) if (m.state != null && (m.id == 6 || m.id == 7)) m.enabled = m.state.written(on);
         }
 
         /** The added buttons off everything the screen shows now: a mod places them by the old buttons again at each press. */
@@ -903,7 +912,7 @@ public final class ModernViews1710 {
             else if (s instanceof net.minecraft.client.gui.screens.PauseScreen) named = new GuiIngameMenu();
             else if (s instanceof net.minecraft.client.gui.screens.options.OptionsScreen) named = new GuiOptions(null, settings);
             else if (s instanceof net.minecraft.client.gui.screens.options.VideoSettingsScreen) named = new GuiVideoSettings(null, settings);
-            else if (s instanceof net.minecraft.client.gui.screens.options.controls.ControlsScreen) named = new GuiControls(null, settings);
+            else if (s instanceof net.minecraft.client.gui.screens.options.controls.ControlsScreen || s instanceof net.minecraft.client.gui.screens.options.controls.KeyBindsScreen) named = new GuiControls(null, settings);
             // IC2 puts a chooser for its own volume sliders in front of it and goes on to it from there
             else if (s instanceof net.minecraft.client.gui.screens.options.SoundOptionsScreen) named = new GuiScreenOptionsSounds(null, settings);
             else if (s instanceof net.minecraft.client.gui.screens.worldselection.SelectWorldScreen) named = new legacyconnector.v1_7_10.net.minecraft.client.gui.GuiSelectWorld(null);
@@ -1139,7 +1148,8 @@ public final class ModernViews1710 {
             if (s instanceof net.minecraft.client.gui.screens.options.OptionsScreen) return new Options(s);
             if (s instanceof net.minecraft.client.gui.screens.PauseScreen) return new Pause(s);
             if (s instanceof net.minecraft.client.gui.screens.options.VideoSettingsScreen) return new Video(s);
-            if (s instanceof net.minecraft.client.gui.screens.options.controls.ControlsScreen) return new Controls(s);
+            // the old screen's key list, Reset All and Done are a screen of their own today
+            if (s instanceof net.minecraft.client.gui.screens.options.controls.ControlsScreen || s instanceof net.minecraft.client.gui.screens.options.controls.KeyBindsScreen) return new Controls(s);
             if (s instanceof net.minecraft.client.gui.screens.options.SoundOptionsScreen) return new Sounds(s);
             if (s instanceof net.minecraft.client.gui.screens.DeathScreen) return new GameOver(s);
             if (s instanceof net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen) return new Multiplayer(s);
@@ -1279,7 +1289,9 @@ public final class ModernViews1710 {
         Mirror m = pressed;
         pressed = null;
         if (m == null || e.getButton() != 0 || net.minecraft.client.Minecraft.getInstance().screen != e.getScreen()) return;
-        press(of(e.getScreen()), m, false);
+        GuiScreen view = of(e.getScreen());
+        if (view instanceof CreateWorld create && m.id == 2) create.gameModePressed();
+        press(view, m, false);
     }
 
     private static boolean press(GuiScreen view, Mirror button, boolean before) {
@@ -1397,6 +1409,8 @@ public final class ModernViews1710 {
         private int x0;
         private int y0;
         private String text0;
+        /** Only for the create-world screen's nine. */
+        private CreateWorldButtons.Enabled state;
 
         /** One of the create-world screen's nine. */
         Mirror(AbstractButton widget, int id, int[] at, String text) {
@@ -1405,6 +1419,7 @@ public final class ModernViews1710 {
             this.x0 = xPosition;
             this.y0 = yPosition;
             this.text0 = displayString;
+            this.state = new CreateWorldButtons.Enabled(widget);
             this.enabled = widget == null || widget.active;
             this.visible = widget != null ? widget.visible : id == CreateWorldButtons.MORE;
         }
@@ -1425,7 +1440,7 @@ public final class ModernViews1710 {
             if (!named) displayString = text0;
             width = at[2];
             height = at[3];
-            enabled = control == null || control.active;
+            enabled = state.standFor(control, enabled);
             visible = control != null ? control.visible : id == CreateWorldButtons.MORE; // a control a mod hid is hidden itself
         }
 
@@ -1448,14 +1463,16 @@ public final class ModernViews1710 {
             if (widget == null) return;
             if (!kept) {
                 widget.visible = false;
-                widget.active = false;
+                if (state != null) state.removed();
+                else widget.active = false;
                 return;
             }
             if (xPosition != x0 || yPosition != y0) widget.setPosition(xPosition, yPosition);
             if (width != widget.getWidth()) widget.setWidth(width);
             if (height != widget.getHeight()) widget.setHeight(height);
             widget.visible = visible;
-            widget.active = enabled;
+            if (state != null) enabled = state.follow(enabled);
+            else widget.active = enabled;
             if (displayString != null && !displayString.equals(text0)) widget.setMessage(Component.literal(displayString));
         }
     }

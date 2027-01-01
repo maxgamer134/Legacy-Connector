@@ -42,7 +42,8 @@ public final class ModernScreens1122 {
             if (screen instanceof net.minecraft.client.gui.screens.DeathScreen) return new GameOverView(screen);
             if (screen instanceof net.minecraft.client.gui.screens.DisconnectedScreen ds) return new DisconnectedView(ds);
             if (screen instanceof net.neoforged.neoforge.client.gui.ModListScreen list) return new ModListView(list);
-            if (screen instanceof net.minecraft.client.gui.screens.options.controls.ControlsScreen cs) return new ControlsView(cs);
+            // the old screen's key list, Reset All and Done are a screen of their own today
+            if (screen instanceof net.minecraft.client.gui.screens.options.controls.ControlsScreen || screen instanceof net.minecraft.client.gui.screens.options.controls.KeyBindsScreen) return new ControlsView(screen);
             if (screen instanceof net.minecraft.client.gui.screens.worldselection.SelectWorldScreen ws) return new WorldSelectionView(ws);
             if (screen instanceof net.minecraft.client.gui.screens.worldselection.CreateWorldScreen create) return createWorld(create);
             if (screen instanceof net.minecraft.client.gui.screens.options.SoundOptionsScreen) return new SoundOptionsView(screen);

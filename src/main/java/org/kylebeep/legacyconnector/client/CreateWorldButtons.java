@@ -112,6 +112,82 @@ public final class CreateWorldButtons {
         return out;
     }
 
+    /**
+     * Whether one of the old nine can be pressed. The old screen wrote that for hardly any button, so what a mod switched off stayed off from page to page;
+     * today's screen writes it for its controls at every change of a setting. A control can be pressed when today's screen and the mods allow it.
+     */
+    public static final class Enabled {
+        /** The control of today's that stands for the button, also while its tab is out of view; null until one was seen. */
+        private AbstractButton control;
+        private boolean inView;
+        /** What today's screen says of the control, and what was last written to it here. */
+        private boolean own = true;
+        private boolean put;
+        /** What the old button said when it was last looked at, and whether a mod switched it off. */
+        private boolean shown;
+        private boolean off;
+
+        public Enabled(AbstractButton control) {
+            shown = true;
+            standFor(control, true);
+        }
+
+        /** Another tab: {@code control} is null when the one in view has none. What the old button says now. */
+        public boolean standFor(AbstractButton now, boolean enabled) {
+            look(enabled);
+            inView = now != null;
+            if (inView && now != control) {
+                control = now;
+                own = put = now.active;
+            }
+            return shown = !off && (!inView || own);
+        }
+
+        /** The control follows the old button, and the old button today's screen. */
+        public boolean follow(boolean enabled) {
+            look(enabled);
+            shown = !off && (!inView || own);
+            if (inView) control.active = put = shown;
+            return shown;
+        }
+
+        /** The old screen wrote this button's state itself: a mod's word before that is over. */
+        public boolean written(boolean now) {
+            off = false;
+            own = now;
+            return shown = now;
+        }
+
+        /** What today's screen says of the control (true as long as none was seen). */
+        public boolean own() {
+            read();
+            return own;
+        }
+
+        /** A mod took the button out of the list. */
+        public void removed() {
+            read();
+            if (inView) control.active = put = false;
+        }
+
+        /** Before the list is made anew, as the old screen made new buttons then: the control is as today's screen has it. */
+        public void giveBack() {
+            read();
+            if (control != null) control.active = put = own;
+        }
+
+        private void read() {
+            if (control != null && control.active != put) own = put = control.active;
+        }
+
+        private void look(boolean enabled) {
+            read();
+            if (enabled == shown) return;
+            off = !enabled;
+            if (enabled && inView) own = true; // until today's screen writes it again
+        }
+    }
+
     /** The translation key of a text, or of the name in "name: value". */
     static String key(Component text) {
         if (!(text.getContents() instanceof TranslatableContents t)) return "";

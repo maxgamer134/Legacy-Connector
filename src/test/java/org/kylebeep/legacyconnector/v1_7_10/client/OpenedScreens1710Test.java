@@ -85,6 +85,17 @@ class OpenedScreens1710Test {
         assertSame(back, ModernViews1710.modernOf(shown.mcc$parent()));
     }
 
+    /** The one old screen with the key list, Reset All and Done is two screens today. */
+    @Test
+    void bothControlsScreensAreTheOldOne() {
+        for (Screen screen : new Screen[] {new net.minecraft.client.gui.screens.options.controls.KeyBindsScreen(null, null),
+                new net.minecraft.client.gui.screens.options.controls.ControlsScreen(null, null)}) {
+            GuiScreen named = ModernViews1710.opening(screen);
+            assertSame(legacyconnector.v1_7_10.net.minecraft.client.gui.GuiControls.class, named.getClass());
+            assertSame(screen, ModernViews1710.modernOf(named));
+        }
+    }
+
     @Test
     void aHandlerCanKeepItClosed() {
         assertTrue(open(new ChatScreen(""), o -> o.setCanceled(true)).isCanceled());

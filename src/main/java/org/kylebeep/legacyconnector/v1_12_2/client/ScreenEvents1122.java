@@ -192,12 +192,22 @@ public final class ScreenEvents1122 {
         }
     }
 
+    /** A press of the game mode's button wrote whether the two that hardcore does without can be pressed. */
+    private static void gameModePressed(GuiScreen view) {
+        boolean on = true;
+        for (Object o : view.mcc$gameButtons) if (o instanceof Mirror m && m.button.id == 6 && m.widget != null) on = m.widget.active;
+        for (Object o : view.mcc$gameButtons) {
+            if (o instanceof Mirror m && m.enabled != null && (m.button.id == 6 || m.button.id == 7)) m.button.enabled = m.enabled.written(on);
+        }
+    }
+
     private static void onMousePressedPost(ScreenEvent.MouseButtonPressed.Post e) {
         Mirror m = pressed;
         pressed = null;
         if (m != null && e.getButton() == 0 && net.minecraft.client.Minecraft.getInstance().screen == e.getScreen()) {
             m.readPosition();
             GuiScreen view = legacyOf(e.getScreen());
+            if (view instanceof ModernScreens1122.CreateWorldView && m.button.id == 2) gameModePressed(view);
             post(new GuiScreenEvent.ActionPerformedEvent.Post(view, m.button, view.mcc$buttons()));
         }
         mouseInput(e.getScreen(), e.getMouseX(), e.getMouseY(), e.getButton(), true, 0, false);
@@ -608,6 +618,7 @@ public final class ScreenEvents1122 {
      * keeps its object from tab to tab, and with it what a mod did to it.
      */
     private static List<Mirror> createWorld(ModernScreens1122.CreateWorldView view, Screen screen, List<Mirror> tab, List<GuiButton> buttons) {
+        for (Object o : view.mcc$gameButtons) if (o instanceof Mirror m && m.enabled != null) m.enabled.giveBack();
         var controls = CreateWorldButtons.controls(screen.children());
         boolean more = CreateWorldButtons.more(controls);
         List<Mirror> out = new ArrayList<>();
@@ -632,6 +643,9 @@ public final class ScreenEvents1122 {
     private static void followTab(ModernScreens1122.CreateWorldView view, Screen screen) {
         boolean same = true;
         int shown = 0;
+        for (Object o : view.mcc$gameButtons) {
+            if (o instanceof Mirror m && m.enabled != null && view.mcc$buttons().contains(m.button)) m.button.enabled = m.enabled.follow(m.button.enabled);
+        }
         for (var child : screen.children()) {
             if (!(child instanceof net.minecraft.client.gui.components.AbstractButton w) || w instanceof org.kylebeep.legacyconnector.client.LegacyWidgets.Added) continue;
             shown++;
@@ -654,6 +668,7 @@ public final class ScreenEvents1122 {
             if (!(o instanceof Mirror m)) continue;
             if (CreateWorldButtons.OLD.containsKey(m.button.id)) {
                 m.standFor(controls.get(m.button.id), screen, more);
+                if (turned && m.button.id == 2) m.button.enabled = m.enabled.written(m.enabled.own()); // showMoreWorldOptions wrote this one's only
                 now.add(m);
             } else gone.add(m.button);
         }
@@ -786,6 +801,8 @@ public final class ScreenEvents1122 {
         private int x0;
         private int y0;
         private String text0;
+        /** Only for the create-world screen's nine. */
+        private CreateWorldButtons.Enabled enabled;
 
         /** One of the create-world screen's nine. */
         Mirror(net.minecraft.client.gui.components.AbstractButton widget, int id, int[] at, String text) {
@@ -794,6 +811,7 @@ public final class ScreenEvents1122 {
             this.x0 = button.x;
             this.y0 = button.y;
             this.text0 = button.displayString;
+            enabled = new CreateWorldButtons.Enabled(widget);
             button.enabled = widget == null || widget.active;
             button.visible = widget != null ? widget.visible : id == CreateWorldButtons.MORE;
         }
@@ -814,7 +832,7 @@ public final class ScreenEvents1122 {
             if (!named) button.displayString = text0;
             button.width = at[2];
             button.height = at[3];
-            button.enabled = control == null || control.active;
+            button.enabled = enabled.standFor(control, button.enabled);
             button.visible = control != null ? control.visible : button.id == CreateWorldButtons.MORE;
         }
 
@@ -842,7 +860,8 @@ public final class ScreenEvents1122 {
             if (widget == null) return;
             if (!kept) {
                 widget.visible = false;
-                widget.active = false;
+                if (enabled != null) enabled.removed();
+                else widget.active = false;
                 return;
             }
             GuiButton b = button;
@@ -850,7 +869,8 @@ public final class ScreenEvents1122 {
             if (b.width != widget.getWidth()) widget.setWidth(b.width);
             if (b.height != widget.getHeight()) widget.setHeight(b.height);
             widget.visible = b.visible;
-            widget.active = b.enabled;
+            if (enabled != null) b.enabled = enabled.follow(b.enabled);
+            else widget.active = b.enabled;
             if (b.displayString != null && !b.displayString.equals(text0)) widget.setMessage(Component.literal(b.displayString));
         }
     }

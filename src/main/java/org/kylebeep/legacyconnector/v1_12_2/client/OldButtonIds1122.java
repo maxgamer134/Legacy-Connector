@@ -12,6 +12,7 @@ final class OldButtonIds1122 {
             Map.entry(net.minecraft.client.gui.screens.options.OptionsScreen.class, Map.of("options.skinCustomisation", 110, "options.sounds", 106, "options.video", 101, "options.controls", 100, "options.language", 102, "options.chat", 103, "options.resourcepack", 105, "options.difficulty", 108, "gui.done", 200)),
             Map.entry(net.minecraft.client.gui.screens.options.VideoSettingsScreen.class, Map.of("gui.done", 200)),
             Map.entry(net.minecraft.client.gui.screens.options.controls.ControlsScreen.class, Map.of("gui.done", 200)),
+            Map.entry(net.minecraft.client.gui.screens.options.controls.KeyBindsScreen.class, Map.of("controls.resetAll", 201, "gui.done", 200)),
             Map.entry(net.minecraft.client.gui.screens.options.SoundOptionsScreen.class, Map.of("gui.done", 200)),
             Map.entry(net.minecraft.client.gui.screens.options.ChatOptionsScreen.class, Map.of("gui.done", 200)),
             Map.entry(net.minecraft.client.gui.screens.options.SkinCustomizationScreen.class, Map.of("gui.done", 200)),
