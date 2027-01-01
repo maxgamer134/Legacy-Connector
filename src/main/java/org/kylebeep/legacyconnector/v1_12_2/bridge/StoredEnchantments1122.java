@@ -93,6 +93,18 @@ public final class StoredEnchantments1122 {
         else if (tag != null) out.setTagCompound(null);
     }
 
+    /** Whether the tag's own list names every enchantment of the stack. */
+    static boolean shown(net.minecraft.world.item.ItemStack stack, CompoundTag tag) {
+        ItemEnchantments held = stack.get(typeFor(stack));
+        if (held == null || held.isEmpty()) return true;
+        if (tag == null || tag.getList(keyFor(stack), 10).size() < held.size()) return false;
+        for (var e : held.entrySet()) {
+            var id = e.getKey().unwrapKey();
+            if (id.isEmpty() || !EnchantmentLists.named(id.get().location(), NAMES)) return false;
+        }
+        return true;
+    }
+
     /** Builds a view of native enchantments without modifying the backing stack. */
     public static CompoundTag mergeFromModern(net.minecraft.world.item.ItemStack stack, CompoundTag existing) {
         return stack.is(net.minecraft.world.item.Items.ENCHANTED_BOOK) ? merge(stack, existing, KEY, DataComponents.STORED_ENCHANTMENTS)

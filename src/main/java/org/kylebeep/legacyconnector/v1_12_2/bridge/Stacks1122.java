@@ -47,8 +47,7 @@ public final class Stacks1122 {
         NBTTagCompound tag = stack.getTagCompound();
         if (tag != null) {
             var data = tag.mcc$modern().copy();
-            if (item.mcc$vanillaModern != null) restoreComponents(data, out);
-            else if (data.contains(COMPONENTS)) data.remove(COMPONENTS);
+            restoreComponents(item, data, out);
             data = ItemTags1122.PARTS.strip(out, data);
             if (!data.isEmpty()) out.set(DataComponents.CUSTOM_DATA, CustomData.of(data));
         }
@@ -103,6 +102,10 @@ public final class Stacks1122 {
     private static final java.util.Set<net.minecraft.core.component.DataComponentType<?>> CONVERTED =
             java.util.Set.of(DataComponents.CUSTOM_DATA, DataComponents.DAMAGE, DataComponents.MAP_ID);
 
+    private static boolean converted(net.minecraft.core.component.DataComponentType<?> type) {
+        return CONVERTED.contains(type) || type == legacyMetaType() || type == org.kylebeep.legacyconnector.core.LegacyStackData.capsType();
+    }
+
     /**
      * The changed components of a modern stack that its legacy form has no place for. Without carrying them every round trip through legacy
      * code dropped them: right-clicking an enchanted mod bow, which hands the held stack back as the result, removed its enchantments.
@@ -116,8 +119,7 @@ public final class Stacks1122 {
         boolean any = false;
         for (var e : patch.entrySet()) {
             var type = e.getKey();
-            if (e.getValue().isEmpty() || CONVERTED.contains(type) || type == legacyMetaType()
-                    || type == org.kylebeep.legacyconnector.core.LegacyStackData.capsType()) continue;
+            if (e.getValue().isEmpty() || converted(type)) continue;
             out.set((net.minecraft.core.component.DataComponentType<Object>) type, (Object) e.getValue().get());
             any = true;
         }
@@ -557,6 +559,8 @@ public final class Stacks1122 {
         out.mcc$capKey(stack);
         out.mcc$deepslate = oreView != null || stack.getItem() instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.TwinOreItem1122;
         for (Hook hook : HOOKS) hook.fromModern(stack, out);
+        // last: what neither the old keys nor a hook shows
+        if (!standIn && out.mcc$modernExtra != null) out.mcc$putParts(partsTag(stack, legacy, out.mcc$rawDamage(), out.getTagCompound()));
         return out;
     }
 
@@ -578,25 +582,121 @@ public final class Stacks1122 {
         return net.minecraft.core.RegistryAccess.fromRegistryOfRegistries(net.minecraft.core.registries.BuiltInRegistries.REGISTRY);
     }
 
-    /** The key a stand-in's components travel under in a legacy tag; never part of the modern stack's data. */
+    /**
+     * The key under which a legacy tag carries the components neither damage nor the old keys say; never part of the modern stack's data. A legacy stack
+     * was its item, damage and tag, and a mod's storage may keep just those and build the stack from them again. An item of the old game or of a mod has
+     * the key only when something would be missing without it; a stand-in's holds all its changed components. Saves of earlier builds have the key beside
+     * the tag ({@link ItemStack#mcc$takeParts}).
+     */
     public static final String COMPONENTS = "mcc$components";
 
     /** A stand-in's stack keeps the modern stack's component changes (enchantments, contents, names...) in its tag, so they come back unchanged. */
     private static void keepComponents(net.minecraft.world.item.ItemStack stack, ItemStack out) {
+        out.mcc$putParts(standInParts(stack, out.mcc$rawDamage()));
+    }
+
+    /** Null when there is nothing, or nothing that can be written: the stack still travels with its item and count. */
+    private static net.minecraft.nbt.Tag standInParts(net.minecraft.world.item.ItemStack stack, int damage) {
         var patch = org.kylebeep.legacyconnector.core.LegacyStackData.withoutCaps(stack.getComponentsPatch());
         // the wear is the legacy stack's metadata, which legacy code changes: a second copy of it here put the old wear back
-        if (stack.getItem().components().has(DataComponents.MAX_DAMAGE) && out.mcc$rawDamage() == stack.getDamageValue()) patch = patch.forget(t -> t == DataComponents.DAMAGE);
-        if (patch.isEmpty()) return;
-        var encoded = org.kylebeep.legacyconnector.core.data.PatchTags.write(patch);
-        if (encoded == null) return; // the stack still travels with its item and count
-        NBTTagCompound tag = out.hasTagCompound() ? out.getTagCompound() : new NBTTagCompound();
-        tag.mcc$modern().put(COMPONENTS, encoded);
-        out.setTagCompound(tag);
+        if (stack.getItem().components().has(DataComponents.MAX_DAMAGE) && damage == stack.getDamageValue()) patch = patch.forget(t -> t == DataComponents.DAMAGE);
+        return org.kylebeep.legacyconnector.core.data.PatchTags.write(patch);
+    }
+
+    /** Whether a legacy item stands for one the old game never had and no mod asked the number of yet: {@link #fromModern} makes its stacks with {@link #keepComponents}. */
+    private static boolean standsIn(Item item) {
+        return item != null && item.mcc$vanillaModern instanceof net.minecraft.world.item.Item modern && legacyOf(modern) == null;
     }
 
     /**
-     * Beside a saved stack: the components {@link #modernOnly} carries. In a saved form they were gone. What the written tag says itself is left out: a mod
-     * that takes a name or an enchantment out of the saved tag means it.
+     * What a legacy stack of {@code item} that stands for {@code stack} carries under {@link #COMPONENTS}, or null for nothing.
+     *
+     * @param tag the legacy tag as it is otherwise; a {@link #COMPONENTS} in it does not count
+     */
+    public static net.minecraft.nbt.Tag partsTag(net.minecraft.world.item.ItemStack stack, Item item, int damage, NBTTagCompound tag) {
+        if (stack.getComponentsPatch().isEmpty()) return null;
+        if (standsIn(item)) return standInParts(stack, damage);
+        var extra = modernOnly(stack);
+        if (extra == null) return null;
+        var shown = withoutParts(tag == null ? null : tag.mcc$modern());
+        extra = extra.forget(t -> shown(stack, t, shown));
+        if (extra.isEmpty()) return null;
+        if (asked(extra)) {
+            try {
+                ItemStack old = new ItemStack(item, 1, damage);
+                if (shown != null) old.setTagCompound(new NBTTagCompound(shown.copy()));
+                var said = toModern(old);
+                extra = extra.forget(t -> java.util.Objects.equals(said.get(t), stack.get(t)));
+            } catch (RuntimeException | LinkageError e) {
+                // nothing is known of what the tag says: said twice is better than lost
+            }
+        }
+        return org.kylebeep.legacyconnector.core.data.PatchTags.write(extra);
+    }
+
+    /** Whether an old key of the tag says the whole component; the question for most changed stacks (a name, enchantments), so it makes no stack. */
+    private static boolean shown(net.minecraft.world.item.ItemStack stack, net.minecraft.core.component.DataComponentType<?> type, net.minecraft.nbt.CompoundTag tag) {
+        if (type == StoredEnchantments1122.typeFor(stack)) return StoredEnchantments1122.shown(stack, tag);
+        var part = ItemTags1122.PARTS.of(stack, type);
+        return part != null && part.saysAll(stack);
+    }
+
+    /** Whether the tag, or a mod's hook, may say one of these in a way only the conversion knows. Of the game's other components nothing does. */
+    private static boolean asked(net.minecraft.core.component.DataComponentPatch parts) {
+        for (var e : parts.entrySet()) {
+            var type = e.getKey();
+            var id = net.minecraft.core.registries.BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(type);
+            if (id == null || !id.getNamespace().equals("minecraft") || ItemTags1122.PARTS.knows(type) || type == DataComponents.WRITTEN_BOOK_CONTENT
+                    || type == DataComponents.ENCHANTMENTS || type == DataComponents.STORED_ENCHANTMENTS) return true;
+        }
+        return false;
+    }
+
+    public static boolean hasParts(NBTTagCompound tag) {
+        return tag != null && tag.mcc$modern().contains(COMPONENTS);
+    }
+
+    /** The tag without {@link #COMPONENTS}: the same object when it has none, null when it is there for that alone. */
+    public static net.minecraft.nbt.CompoundTag withoutParts(net.minecraft.nbt.CompoundTag tag) {
+        if (tag == null || !tag.contains(COMPONENTS)) return tag;
+        if (tag.size() == 1) return null;
+        var out = tag.copy();
+        out.remove(COMPONENTS);
+        return out;
+    }
+
+    /** {@link #withoutParts(net.minecraft.nbt.CompoundTag)} of a legacy tag. */
+    public static NBTTagCompound withoutParts(NBTTagCompound tag) {
+        if (!hasParts(tag)) return tag;
+        var out = withoutParts(tag.mcc$modern());
+        return out == null ? null : new NBTTagCompound(out);
+    }
+
+    /** A copy of the tag with these parts beside the ones it has; those win. */
+    public static NBTTagCompound withParts(NBTTagCompound tag, net.minecraft.nbt.CompoundTag parts) {
+        var out = tag == null ? new net.minecraft.nbt.CompoundTag() : tag.mcc$modern().copy();
+        var all = parts.copy();
+        if (out.get(COMPONENTS) instanceof net.minecraft.nbt.CompoundTag own) for (String key : own.getAllKeys()) all.put(key, own.get(key));
+        out.put(COMPONENTS, all);
+        return new NBTTagCompound(out);
+    }
+
+    /** What a tag's {@link #COMPONENTS} say that an item of the old game or of a mod keeps beside its tag too; null for none, and for a stand-in. */
+    public static net.minecraft.core.component.DataComponentPatch partsOf(Item item, NBTTagCompound tag) {
+        if (!hasParts(tag) || standsIn(item)) return null;
+        var parts = readExtra(tag);
+        parts = parts == null ? null : parts.forget(Stacks1122::converted);
+        return parts == null || parts.isEmpty() ? null : parts;
+    }
+
+    /** Puts the parts of a tag on the modern stack a view stands for. */
+    public static void applyParts(net.minecraft.nbt.Tag parts, net.minecraft.world.item.ItemStack stack) {
+        stack.applyComponents(org.kylebeep.legacyconnector.core.data.PatchTags.read(parts).forget(Stacks1122::converted));
+    }
+
+    /**
+     * Beside a saved stack: the components {@link #modernOnly} carries that its tag does not (a mod gave the stack a tag of its own). What the written tag
+     * says itself is left out: a mod that takes a name or an enchantment out of the saved tag means it.
      */
     public static void writeExtra(ItemStack stack, NBTTagCompound tag) {
         net.minecraft.nbt.CompoundTag modern = tag.mcc$modern();
@@ -618,17 +718,18 @@ public final class Stacks1122 {
         }
     }
 
-    /** What {@link #writeExtra} wrote, or null. */
+    /** What is under {@link #COMPONENTS} in a saved stack (beside its tag) or in a tag; null for nothing. */
     public static net.minecraft.core.component.DataComponentPatch readExtra(NBTTagCompound tag) {
         var saved = org.kylebeep.legacyconnector.core.data.PatchTags.read(tag.mcc$modern().get(COMPONENTS));
         return saved.isEmpty() ? null : saved;
     }
 
-    /** Applies the component changes {@link #keepComponents} stored, and takes them out of the custom data. */
-    private static void restoreComponents(net.minecraft.nbt.CompoundTag data, net.minecraft.world.item.ItemStack out) {
+    /** Applies the components the tag carries, and takes them out of the custom data. */
+    private static void restoreComponents(Item item, net.minecraft.nbt.CompoundTag data, net.minecraft.world.item.ItemStack out) {
         var saved = data.get(COMPONENTS);
         if (saved == null) return;
         data.remove(COMPONENTS);
-        out.applyComponents(org.kylebeep.legacyconnector.core.data.PatchTags.read(saved));
+        if (standsIn(item)) out.applyComponents(org.kylebeep.legacyconnector.core.data.PatchTags.read(saved));
+        else applyParts(saved, out);
     }
 }
