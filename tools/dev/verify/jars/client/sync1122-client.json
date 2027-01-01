@@ -1,0 +1,6 @@
+{"suite": "sync1122-client",
+ "jars": [
+  {"line": ["1.12.2", "Sync-1.12.2-7.1.0"], "file": "Sync-1.12.2-7.1.0.jar", "project": "curseforge", "version": "2682824", "size": 255432, "sha1": "325ccca4a1f2b52161acfcd31224aab3e8e6cf5a", "sha512": "b17f8d59b2f41210cbcfb8a28d9ccdefc0e29da82d5c6350a5daf5dd34be3a37df438829e3e638a37782225c436e183b99b9bfbbf709c7e433f7c6aa111239f7", "url": "https://mediafilez.forgecdn.net/files/2682/824/Sync-1.12.2-7.1.0.jar"},
+  {"line": ["1.12.2", "iChunUtil-1.12.2-7.2.2"], "file": "iChunUtil-1.12.2-7.2.2.jar", "project": "curseforge", "version": "2801262", "size": 581963, "sha1": "2b53b0f9543c98adb0b89caa4da954a477259367", "sha512": "b15eddff4bb559977d240deca0049f9fe3fab0fb0fe68705d4fb7cae1c15d61df7172374f18b56074443d37e4fdffca9ff1ad8dbec0d6be075136eb43beefc31", "url": "https://mediafilez.forgecdn.net/files/2801/262/iChunUtil-1.12.2-7.2.2.jar"}
+ ],
+ "missing": []}

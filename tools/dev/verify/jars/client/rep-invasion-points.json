@@ -1,0 +1,5 @@
+{"suite": "rep-invasion-points",
+ "jars": [
+  {"line": ["1.7.10", "Invasion_1.1.2"], "file": "Invasion_1.1.2_1.7.10.jar", "project": "curseforge", "version": "2758834", "size": 1189673, "sha1": "be07920e0e793d331f5eb934c884448363a4cf52", "sha512": "e1ddcd877236b8acce3129159e3e2f1d07807aab0f9287749430bba95036d712518b2769351669db5e48a6a5f00e7e4f903e556ed66a55484782e33bad78f391", "url": "https://mediafilez.forgecdn.net/files/2758/834/Invasion_1.1.2_1.7.10.jar"}
+ ],
+ "missing": []}

@@ -1,0 +1,249 @@
+# rep: #542 Invasion 1.1.2 (1.7.10): the reported points (leg swing, skeleton arms, held sword, engineer ladders and climbing) and the mod's own things:
+# nexus, catalyst, waves, every mob, traps, strange bone, probe.
+mods: 1.7.10 Invasion_1.1.2
+world: minecraft:flat
+failures: all
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 14000
+cmd /effect give @s minecraft:night_vision 999999 0 true
+cmd /fill -20 148 -20 20 148 20 minecraft:stone
+cmd /tp @s 0.5 149 -12.5 0 5
+wait 40
+js lcT=Java.type;lcBR=lcT('net.minecraft.core.registries.BuiltInRegistries');lcBP=lcT('net.minecraft.core.BlockPos');lcSK=lcT('net.minecraft.world.item.ItemStack');lcHand=lcT('net.minecraft.world.InteractionHand');lcDir=lcT('net.minecraft.core.Direction');lcHit=lcT('net.minecraft.world.phys.BlockHitResult');lcV=lcT('net.minecraft.world.phys.Vec3');lcAABB=lcT('net.minecraft.world.phys.AABB');lcChat=[];lcItem=function(n){for(var i of lcBR.ITEM){if(String(lcBR.ITEM.getKey(i).getNamespace()).indexOf('invasion')<0&&String(lcBR.ITEM.getKey(i).getNamespace()).indexOf('invmod')<0)continue;if(String(new lcSK(i).getHoverName().getString())==n)return new lcSK(i);}throw 'no item '+n;};lcMobs=function(l){var o=[];for(var e of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(e.getType()));if(t.indexOf('minecraft:')!=0)o.push(e);}return o;};lcCount=function(l){var m={};var a=lcMobs(l);for(var i=0;i<a.length;i++){var t=String(lcBR.ENTITY_TYPE.getKey(a[i].getType())).split(':')[1];m[t]=(m[t]||0)+1;}var s=[];for(var k in m)s.push(k+'='+m[k]);return s.sort().join(' ')||'none';};lcVel={n:0};lcT('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(lcT('net.neoforged.bus.api.EventPriority').NORMAL,false,lcT('net.neoforged.neoforge.client.event.ClientChatReceivedEvent').class,new (lcT('java.util.function.Consumer'))({accept:function(ev){lcChat.push(String(ev.getMessage().getString()));}}));'ready'
+expect ^SUM\s\S+\s1 :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var t=null;for(var k of lcBR.ENTITY_TYPE.keySet())if(String(k).split(':')[1]=='imzombie')t=lcBR.ENTITY_TYPE.get(k);var e=t.create(l);e.moveTo(0.5,149,-8.5,180,0);e.setYHeadRot(180);e.yBodyRot=180;if(e.setNoAi)e.setNoAi(true);if(e.setPersistenceRequired)e.setPersistenceRequired();lcE=e;var ok=l.addFreshEntity(e);r='SUM imzombie '+(ok?1:0);}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 30
+expect ^ALIVE\strue :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();r='ALIVE '+lcE.isAlive()+' hand '+(lcE.getMainHandItem?String(lcBR.ITEM.getKey(lcE.getMainHandItem().getItem())):'-')+' health '+(lcE.getHealth?lcE.getHealth()+'/'+lcE.getMaxHealth():'-')+' name '+String(lcE.getName().getString())+' box '+lcE.getBbWidth()+'x'+lcE.getBbHeight();}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+cmd /tp @s 0.5 149 -11.5 0 10
+wait 10
+shot inv-imzombie-front
+cmd /tp @s 3.5 149 -8.5 90 10
+wait 10
+shot inv-imzombie-side
+expect ^ok :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();lcE.discard();r='ok';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^SUM\s\S+\s1 :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var t=null;for(var k of lcBR.ENTITY_TYPE.keySet())if(String(k).split(':')[1]=='imskeleton')t=lcBR.ENTITY_TYPE.get(k);var e=t.create(l);e.moveTo(0.5,149,-8.5,180,0);e.setYHeadRot(180);e.yBodyRot=180;if(e.setNoAi)e.setNoAi(true);if(e.setPersistenceRequired)e.setPersistenceRequired();lcE=e;var ok=l.addFreshEntity(e);r='SUM imskeleton '+(ok?1:0);}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 30
+expect ^ALIVE\strue :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();r='ALIVE '+lcE.isAlive()+' hand '+(lcE.getMainHandItem?String(lcBR.ITEM.getKey(lcE.getMainHandItem().getItem())):'-')+' health '+(lcE.getHealth?lcE.getHealth()+'/'+lcE.getMaxHealth():'-')+' name '+String(lcE.getName().getString())+' box '+lcE.getBbWidth()+'x'+lcE.getBbHeight();}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+cmd /tp @s 0.5 149 -11.5 0 10
+wait 10
+shot inv-imskeleton-front
+cmd /tp @s 3.5 149 -8.5 90 10
+wait 10
+shot inv-imskeleton-side
+expect ^ok :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();lcE.discard();r='ok';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^SUM\s\S+\s1 :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var t=null;for(var k of lcBR.ENTITY_TYPE.keySet())if(String(k).split(':')[1]=='imspider')t=lcBR.ENTITY_TYPE.get(k);var e=t.create(l);e.moveTo(0.5,149,-8.5,180,0);e.setYHeadRot(180);e.yBodyRot=180;if(e.setNoAi)e.setNoAi(true);if(e.setPersistenceRequired)e.setPersistenceRequired();lcE=e;var ok=l.addFreshEntity(e);r='SUM imspider '+(ok?1:0);}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 30
+expect ^ALIVE\strue :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();r='ALIVE '+lcE.isAlive()+' hand '+(lcE.getMainHandItem?String(lcBR.ITEM.getKey(lcE.getMainHandItem().getItem())):'-')+' health '+(lcE.getHealth?lcE.getHealth()+'/'+lcE.getMaxHealth():'-')+' name '+String(lcE.getName().getString())+' box '+lcE.getBbWidth()+'x'+lcE.getBbHeight();}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+cmd /tp @s 0.5 149 -11.5 0 10
+wait 10
+shot inv-imspider-front
+cmd /tp @s 3.5 149 -8.5 90 10
+wait 10
+shot inv-imspider-side
+expect ^ok :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();lcE.discard();r='ok';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^SUM\s\S+\s1 :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var t=null;for(var k of lcBR.ENTITY_TYPE.keySet())if(String(k).split(':')[1]=='impigengy')t=lcBR.ENTITY_TYPE.get(k);var e=t.create(l);e.moveTo(0.5,149,-8.5,180,0);e.setYHeadRot(180);e.yBodyRot=180;if(e.setNoAi)e.setNoAi(true);if(e.setPersistenceRequired)e.setPersistenceRequired();lcE=e;var ok=l.addFreshEntity(e);r='SUM impigengy '+(ok?1:0);}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 30
+expect ^ALIVE\strue :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();r='ALIVE '+lcE.isAlive()+' hand '+(lcE.getMainHandItem?String(lcBR.ITEM.getKey(lcE.getMainHandItem().getItem())):'-')+' health '+(lcE.getHealth?lcE.getHealth()+'/'+lcE.getMaxHealth():'-')+' name '+String(lcE.getName().getString())+' box '+lcE.getBbWidth()+'x'+lcE.getBbHeight();}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+cmd /tp @s 0.5 149 -11.5 0 10
+wait 10
+shot inv-impigengy-front
+cmd /tp @s 3.5 149 -8.5 90 10
+wait 10
+shot inv-impigengy-side
+expect ^ok :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();lcE.discard();r='ok';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^SUM\s\S+\s1 :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var t=null;for(var k of lcBR.ENTITY_TYPE.keySet())if(String(k).split(':')[1]=='imzombiepigman')t=lcBR.ENTITY_TYPE.get(k);var e=t.create(l);e.moveTo(0.5,149,-8.5,180,0);e.setYHeadRot(180);e.yBodyRot=180;if(e.setNoAi)e.setNoAi(true);if(e.setPersistenceRequired)e.setPersistenceRequired();lcE=e;var ok=l.addFreshEntity(e);r='SUM imzombiepigman '+(ok?1:0);}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 30
+expect ^ALIVE\strue :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();r='ALIVE '+lcE.isAlive()+' hand '+(lcE.getMainHandItem?String(lcBR.ITEM.getKey(lcE.getMainHandItem().getItem())):'-')+' health '+(lcE.getHealth?lcE.getHealth()+'/'+lcE.getMaxHealth():'-')+' name '+String(lcE.getName().getString())+' box '+lcE.getBbWidth()+'x'+lcE.getBbHeight();}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+cmd /tp @s 0.5 149 -11.5 0 10
+wait 10
+shot inv-imzombiepigman-front
+cmd /tp @s 3.5 149 -8.5 90 10
+wait 10
+shot inv-imzombiepigman-side
+expect ^ok :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();lcE.discard();r='ok';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^SUM\s\S+\s1 :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var t=null;for(var k of lcBR.ENTITY_TYPE.keySet())if(String(k).split(':')[1]=='imthrower')t=lcBR.ENTITY_TYPE.get(k);var e=t.create(l);e.moveTo(0.5,149,-8.5,180,0);e.setYHeadRot(180);e.yBodyRot=180;if(e.setNoAi)e.setNoAi(true);if(e.setPersistenceRequired)e.setPersistenceRequired();lcE=e;var ok=l.addFreshEntity(e);r='SUM imthrower '+(ok?1:0);}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 30
+expect ^ALIVE\strue :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();r='ALIVE '+lcE.isAlive()+' hand '+(lcE.getMainHandItem?String(lcBR.ITEM.getKey(lcE.getMainHandItem().getItem())):'-')+' health '+(lcE.getHealth?lcE.getHealth()+'/'+lcE.getMaxHealth():'-')+' name '+String(lcE.getName().getString())+' box '+lcE.getBbWidth()+'x'+lcE.getBbHeight();}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+cmd /tp @s 0.5 149 -11.5 0 10
+wait 10
+shot inv-imthrower-front
+cmd /tp @s 3.5 149 -8.5 90 10
+wait 10
+shot inv-imthrower-side
+expect ^ok :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();lcE.discard();r='ok';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^SUM\s\S+\s1 :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var t=null;for(var k of lcBR.ENTITY_TYPE.keySet())if(String(k).split(':')[1]=='imcreeper')t=lcBR.ENTITY_TYPE.get(k);var e=t.create(l);e.moveTo(0.5,149,-8.5,180,0);e.setYHeadRot(180);e.yBodyRot=180;if(e.setNoAi)e.setNoAi(true);if(e.setPersistenceRequired)e.setPersistenceRequired();lcE=e;var ok=l.addFreshEntity(e);r='SUM imcreeper '+(ok?1:0);}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 30
+expect ^ALIVE\strue :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();r='ALIVE '+lcE.isAlive()+' hand '+(lcE.getMainHandItem?String(lcBR.ITEM.getKey(lcE.getMainHandItem().getItem())):'-')+' health '+(lcE.getHealth?lcE.getHealth()+'/'+lcE.getMaxHealth():'-')+' name '+String(lcE.getName().getString())+' box '+lcE.getBbWidth()+'x'+lcE.getBbHeight();}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+cmd /tp @s 0.5 149 -11.5 0 10
+wait 10
+shot inv-imcreeper-front
+cmd /tp @s 3.5 149 -8.5 90 10
+wait 10
+shot inv-imcreeper-side
+expect ^ok :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();lcE.discard();r='ok';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^SUM\s\S+\s1 :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var t=null;for(var k of lcBR.ENTITY_TYPE.keySet())if(String(k).split(':')[1]=='imwolf')t=lcBR.ENTITY_TYPE.get(k);var e=t.create(l);e.moveTo(0.5,149,-8.5,180,0);e.setYHeadRot(180);e.yBodyRot=180;if(e.setNoAi)e.setNoAi(true);if(e.setPersistenceRequired)e.setPersistenceRequired();lcE=e;var ok=l.addFreshEntity(e);r='SUM imwolf '+(ok?1:0);}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 30
+expect ^ALIVE\strue :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();r='ALIVE '+lcE.isAlive()+' hand '+(lcE.getMainHandItem?String(lcBR.ITEM.getKey(lcE.getMainHandItem().getItem())):'-')+' health '+(lcE.getHealth?lcE.getHealth()+'/'+lcE.getMaxHealth():'-')+' name '+String(lcE.getName().getString())+' box '+lcE.getBbWidth()+'x'+lcE.getBbHeight();}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+cmd /tp @s 0.5 149 -11.5 0 10
+wait 10
+shot inv-imwolf-front
+cmd /tp @s 3.5 149 -8.5 90 10
+wait 10
+shot inv-imwolf-side
+expect ^ok :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();lcE.discard();r='ok';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^SUM\s\S+\s1 :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var t=null;for(var k of lcBR.ENTITY_TYPE.keySet())if(String(k).split(':')[1]=='imimp')t=lcBR.ENTITY_TYPE.get(k);var e=t.create(l);e.moveTo(0.5,149,-8.5,180,0);e.setYHeadRot(180);e.yBodyRot=180;if(e.setNoAi)e.setNoAi(true);if(e.setPersistenceRequired)e.setPersistenceRequired();lcE=e;var ok=l.addFreshEntity(e);r='SUM imimp '+(ok?1:0);}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 30
+expect ^ALIVE\strue :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();r='ALIVE '+lcE.isAlive()+' hand '+(lcE.getMainHandItem?String(lcBR.ITEM.getKey(lcE.getMainHandItem().getItem())):'-')+' health '+(lcE.getHealth?lcE.getHealth()+'/'+lcE.getMaxHealth():'-')+' name '+String(lcE.getName().getString())+' box '+lcE.getBbWidth()+'x'+lcE.getBbHeight();}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+cmd /tp @s 0.5 149 -11.5 0 10
+wait 10
+shot inv-imimp-front
+cmd /tp @s 3.5 149 -8.5 90 10
+wait 10
+shot inv-imimp-side
+expect ^ok :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();lcE.discard();r='ok';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^SUM\s\S+\s1 :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var t=null;for(var k of lcBR.ENTITY_TYPE.keySet())if(String(k).split(':')[1]=='imbird')t=lcBR.ENTITY_TYPE.get(k);var e=t.create(l);e.moveTo(0.5,149,-8.5,180,0);e.setYHeadRot(180);e.yBodyRot=180;if(e.setNoAi)e.setNoAi(true);if(e.setPersistenceRequired)e.setPersistenceRequired();lcE=e;var ok=l.addFreshEntity(e);r='SUM imbird '+(ok?1:0);}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 30
+expect ^ALIVE\strue :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();r='ALIVE '+lcE.isAlive()+' hand '+(lcE.getMainHandItem?String(lcBR.ITEM.getKey(lcE.getMainHandItem().getItem())):'-')+' health '+(lcE.getHealth?lcE.getHealth()+'/'+lcE.getMaxHealth():'-')+' name '+String(lcE.getName().getString())+' box '+lcE.getBbWidth()+'x'+lcE.getBbHeight();}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+cmd /tp @s 0.5 149 -11.5 0 10
+wait 10
+shot inv-imbird-front
+cmd /tp @s 3.5 149 -8.5 90 10
+wait 10
+shot inv-imbird-side
+expect ^ok :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();lcE.discard();r='ok';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^SUM\s\S+\s1 :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var t=null;for(var k of lcBR.ENTITY_TYPE.keySet())if(String(k).split(':')[1]=='imgiantbird')t=lcBR.ENTITY_TYPE.get(k);var e=t.create(l);e.moveTo(0.5,149,-8.5,180,0);e.setYHeadRot(180);e.yBodyRot=180;if(e.setNoAi)e.setNoAi(true);if(e.setPersistenceRequired)e.setPersistenceRequired();lcE=e;var ok=l.addFreshEntity(e);r='SUM imgiantbird '+(ok?1:0);}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 30
+expect ^ALIVE\strue :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();r='ALIVE '+lcE.isAlive()+' hand '+(lcE.getMainHandItem?String(lcBR.ITEM.getKey(lcE.getMainHandItem().getItem())):'-')+' health '+(lcE.getHealth?lcE.getHealth()+'/'+lcE.getMaxHealth():'-')+' name '+String(lcE.getName().getString())+' box '+lcE.getBbWidth()+'x'+lcE.getBbHeight();}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+cmd /tp @s 0.5 149 -11.5 0 10
+wait 10
+shot inv-imgiantbird-front
+cmd /tp @s 3.5 149 -8.5 90 10
+wait 10
+shot inv-imgiantbird-side
+expect ^ok :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();lcE.discard();r='ok';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^SUM\s\S+\s1 :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var t=null;for(var k of lcBR.ENTITY_TYPE.keySet())if(String(k).split(':')[1]=='imboulder')t=lcBR.ENTITY_TYPE.get(k);var e=t.create(l);e.moveTo(0.5,149,-8.5,180,0);e.setYHeadRot(180);e.yBodyRot=180;if(e.setNoAi)e.setNoAi(true);if(e.setPersistenceRequired)e.setPersistenceRequired();lcE=e;var ok=l.addFreshEntity(e);r='SUM imboulder '+(ok?1:0);}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 30
+expect ^ALIVE\strue :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();r='ALIVE '+lcE.isAlive()+' hand '+(lcE.getMainHandItem?String(lcBR.ITEM.getKey(lcE.getMainHandItem().getItem())):'-')+' health '+(lcE.getHealth?lcE.getHealth()+'/'+lcE.getMaxHealth():'-')+' name '+String(lcE.getName().getString())+' box '+lcE.getBbWidth()+'x'+lcE.getBbHeight();}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+cmd /tp @s 0.5 149 -11.5 0 10
+wait 10
+shot inv-imboulder-front
+cmd /tp @s 3.5 149 -8.5 90 10
+wait 10
+shot inv-imboulder-side
+expect ^ok :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();lcE.discard();r='ok';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^SUM\s\S+\s1 :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var t=null;for(var k of lcBR.ENTITY_TYPE.keySet())if(String(k).split(':')[1]=='imegg')t=lcBR.ENTITY_TYPE.get(k);var e=t.create(l);e.moveTo(0.5,149,-8.5,180,0);e.setYHeadRot(180);e.yBodyRot=180;if(e.setNoAi)e.setNoAi(true);if(e.setPersistenceRequired)e.setPersistenceRequired();lcE=e;var ok=l.addFreshEntity(e);r='SUM imegg '+(ok?1:0);}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 30
+expect ^ALIVE\strue :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();r='ALIVE '+lcE.isAlive()+' hand '+(lcE.getMainHandItem?String(lcBR.ITEM.getKey(lcE.getMainHandItem().getItem())):'-')+' health '+(lcE.getHealth?lcE.getHealth()+'/'+lcE.getMaxHealth():'-')+' name '+String(lcE.getName().getString())+' box '+lcE.getBbWidth()+'x'+lcE.getBbHeight();}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+cmd /tp @s 0.5 149 -11.5 0 10
+wait 10
+shot inv-imegg-front
+cmd /tp @s 3.5 149 -8.5 90 10
+wait 10
+shot inv-imegg-side
+expect ^ok :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();lcE.discard();r='ok';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+cmd /tp @s 0.5 149 -12.5 0 10
+cmd /gamemode survival @s
+cmd /effect give @s minecraft:resistance 999999 255 true
+expect ^SUM :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var t=null;for(var k of lcBR.ENTITY_TYPE.keySet())if(String(k).split(':')[1]=='imzombie')t=lcBR.ENTITY_TYPE.get(k);var e=t.create(l);e.moveTo(8.5,149,4.5,0,0);if(e.setPersistenceRequired)e.setPersistenceRequired();l.addFreshEntity(e);lcE=e;p.getAbilities().invulnerable=false;p.onUpdateAbilities();r='SUM';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 30
+expect ^SWING\simzombie\s0\.[0-9]*[1-9] :: (function(){var r="";mc.executeBlocking(function(){var best=0,mv=0;for(var e of mc.level.entitiesForRendering()){if(String(e.getType()).indexOf("imzombie")>=0){best=Math.max(best,e.walkAnimation.speed());mv=e.getDeltaMovement().horizontalDistance();}}r="SWING imzombie "+best.toFixed(3)+" v "+mv.toFixed(3);});log.info("[REP] "+r);return r;})()
+shot inv-walk-imzombie
+wait 60
+shot inv-attack-imzombie
+expect ^ok :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();lcE.discard();r='ok';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^SUM :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var t=null;for(var k of lcBR.ENTITY_TYPE.keySet())if(String(k).split(':')[1]=='imspider')t=lcBR.ENTITY_TYPE.get(k);var e=t.create(l);e.moveTo(8.5,149,4.5,0,0);if(e.setPersistenceRequired)e.setPersistenceRequired();l.addFreshEntity(e);lcE=e;p.getAbilities().invulnerable=false;p.onUpdateAbilities();r='SUM';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 30
+expect ^SWING\simspider\s0\.[0-9]*[1-9] :: (function(){var r="";mc.executeBlocking(function(){var best=0,mv=0;for(var e of mc.level.entitiesForRendering()){if(String(e.getType()).indexOf("imspider")>=0){best=Math.max(best,e.walkAnimation.speed());mv=e.getDeltaMovement().horizontalDistance();}}r="SWING imspider "+best.toFixed(3)+" v "+mv.toFixed(3);});log.info("[REP] "+r);return r;})()
+shot inv-walk-imspider
+wait 60
+shot inv-attack-imspider
+expect ^ok :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();lcE.discard();r='ok';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^SUM :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var t=null;for(var k of lcBR.ENTITY_TYPE.keySet())if(String(k).split(':')[1]=='impigengy')t=lcBR.ENTITY_TYPE.get(k);var e=t.create(l);e.moveTo(8.5,149,4.5,0,0);if(e.setPersistenceRequired)e.setPersistenceRequired();l.addFreshEntity(e);lcE=e;p.getAbilities().invulnerable=false;p.onUpdateAbilities();r='SUM';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 30
+expect ^SWING\simpigengy\s0\.[0-9]*[1-9] :: (function(){var r="";mc.executeBlocking(function(){var best=0,mv=0;for(var e of mc.level.entitiesForRendering()){if(String(e.getType()).indexOf("impigengy")>=0){best=Math.max(best,e.walkAnimation.speed());mv=e.getDeltaMovement().horizontalDistance();}}r="SWING impigengy "+best.toFixed(3)+" v "+mv.toFixed(3);});log.info("[REP] "+r);return r;})()
+shot inv-walk-impigengy
+wait 60
+shot inv-attack-impigengy
+expect ^ok :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();lcE.discard();r='ok';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^SUM :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var t=null;for(var k of lcBR.ENTITY_TYPE.keySet())if(String(k).split(':')[1]=='imskeleton')t=lcBR.ENTITY_TYPE.get(k);var e=t.create(l);e.moveTo(8.5,149,4.5,0,0);if(e.setPersistenceRequired)e.setPersistenceRequired();l.addFreshEntity(e);lcE=e;p.getAbilities().invulnerable=false;p.onUpdateAbilities();r='SUM';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 30
+expect ^SWING\simskeleton\s0\.[0-9]*[1-9] :: (function(){var r="";mc.executeBlocking(function(){var best=0,mv=0;for(var e of mc.level.entitiesForRendering()){if(String(e.getType()).indexOf("imskeleton")>=0){best=Math.max(best,e.walkAnimation.speed());mv=e.getDeltaMovement().horizontalDistance();}}r="SWING imskeleton "+best.toFixed(3)+" v "+mv.toFixed(3);});log.info("[REP] "+r);return r;})()
+shot inv-walk-imskeleton
+wait 60
+shot inv-attack-imskeleton
+expect ^ok :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();lcE.discard();r='ok';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+cmd /gamemode creative @s
+cmd /fill -4 149 -4 4 151 4 minecraft:bedrock
+cmd /fill -3 149 -3 3 151 3 minecraft:air
+expect ^NEXUS\sNexus :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();p.teleportTo(0.5,149,-1.5);p.setYRot(0);var under=new lcBP(0,148,0);p.setItemInHand(lcHand.MAIN_HAND,lcItem('Nexus'));p.gameMode.useItemOn(p,l,p.getMainHandItem(),lcHand.MAIN_HAND,new lcHit(new lcV(0.5,149,0.5),lcDir.UP,under,false));p.setItemInHand(lcHand.MAIN_HAND,lcSK.EMPTY);r='NEXUS '+String(l.getBlockState(new lcBP(0,149,0)).getBlock().getName().getString());}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+look 0 40
+wait 10
+useat 0 149 0
+wait 20
+shot inv-nexus-gui
+expect ^CAT :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var m=p.containerMenu;var n=m.slots.size();m.getSlot(0).set(lcItem('Nexus Catalyst'));m.broadcastChanges();r='CAT slots '+n+' '+String(m.getClass().getSimpleName());}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 100
+shot inv-nexus-catalyst
+close
+cmd /tp @s 0.5 156 -10.5 0 40
+cmd /gamemode spectator @s
+wait 200
+expect ^WAVE\s(?!none) :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();r='WAVE '+lcCount(l)+' nexus '+String(l.getBlockEntity(new lcBP(0,149,0)).saveWithoutMetadata(server.registryAccess())).substring(0,400);}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+shot inv-wave1
+wait 600
+expect ^WAVE :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();r='WAVE '+lcCount(l);}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+shot inv-wave2
+expect ^LADDERS :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var o=[];for(var x=-8;x<=8;x++)for(var y=149;y<=155;y++)for(var z=-8;z<=8;z++){var s=l.getBlockState(new lcBP(x,y,z));var k=String(lcBR.BLOCK.getKey(s.getBlock()));if(k=='minecraft:ladder'||k=='minecraft:oak_planks')o.push(k.split(':')[1]+'['+x+' '+y+' '+z+(k=='minecraft:ladder'?' '+String(s).replace(/.*facing=([a-z]+).*/,'$1'):'')+']');}r='LADDERS '+o.length+' '+o.join(' ');}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 600
+expect ^WAVE :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var a=lcMobs(l),o=[];for(var i=0;i<a.length;i++)o.push(String(lcBR.ENTITY_TYPE.getKey(a[i].getType())).split(':')[1]+'@'+a[i].getX().toFixed(0)+','+a[i].getY().toFixed(0)+','+a[i].getZ().toFixed(0));var be=l.getBlockEntity(new lcBP(0,149,0));r='WAVE '+o.join(' ')+' | nexus '+(be==null?'GONE':String(be.saveWithoutMetadata(server.registryAccess())).substring(0,400));}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+shot inv-wave3
+cmd /tp @s 10 152 0 90 20
+wait 10
+shot inv-wave3-side
+expect ^CHAT :: (function(){var r="CHAT "+lcChat.join(" / ");log.info("[REP] "+r);return r;})()
+cmd /invasion end
+wait 20
+cmd /kill @e[type=!minecraft:player]
+wait 20
+cmd /setblock 0 149 0 minecraft:air
+cmd /fill -20 149 -20 20 155 20 minecraft:air
+cmd /gamemode survival @s
+cmd /tp @s 0.5 149 -6.5 0 30
+wait 10
+expect ^TRAP\srift\s1 :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of lcMobs(l))e.discard();p.teleportTo(0.5,149,-2.5);var under=new lcBP(0,148,0);p.setItemInHand(lcHand.MAIN_HAND,lcItem('Rift Trap (Folded)'));p.gameMode.useItemOn(p,l,p.getMainHandItem(),lcHand.MAIN_HAND,new lcHit(new lcV(0.5,149,0.5),lcDir.UP,under,false));p.setItemInHand(lcHand.MAIN_HAND,lcSK.EMPTY);p.teleportTo(0.5,149,-6.5);r='TRAP rift '+lcMobs(l).length;}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 100
+shot inv-trap-rift
+expect ^SPRUNG :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var c=lcT('net.minecraft.world.entity.EntityType').PIG.create(l);c.moveTo(0.5,149,0.5,0,0);c.setNoAi(false);l.addFreshEntity(c);lcPig=c;r='SPRUNG';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 60
+expect ^PIG :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();r='PIG health '+lcPig.getHealth()+' fire '+lcPig.getRemainingFireTicks()+' alive '+lcPig.isAlive()+' traps '+lcCount(l);lcPig.discard();}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^TRAP\sflame\s1 :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of lcMobs(l))e.discard();p.teleportTo(0.5,149,-2.5);var under=new lcBP(0,148,0);p.setItemInHand(lcHand.MAIN_HAND,lcItem('Flame Trap (Folded)'));p.gameMode.useItemOn(p,l,p.getMainHandItem(),lcHand.MAIN_HAND,new lcHit(new lcV(0.5,149,0.5),lcDir.UP,under,false));p.setItemInHand(lcHand.MAIN_HAND,lcSK.EMPTY);p.teleportTo(0.5,149,-6.5);r='TRAP flame '+lcMobs(l).length;}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 100
+shot inv-trap-flame
+expect ^SPRUNG :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var c=lcT('net.minecraft.world.entity.EntityType').PIG.create(l);c.moveTo(0.5,149,0.5,0,0);c.setNoAi(false);l.addFreshEntity(c);lcPig=c;r='SPRUNG';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 60
+expect ^PIG :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();r='PIG health '+lcPig.getHealth()+' fire '+lcPig.getRemainingFireTicks()+' alive '+lcPig.isAlive()+' traps '+lcCount(l);lcPig.discard();}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^TRAP\sempty\s1 :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of lcMobs(l))e.discard();p.teleportTo(0.5,149,-2.5);var under=new lcBP(0,148,0);p.setItemInHand(lcHand.MAIN_HAND,lcItem('Empty Trap'));p.gameMode.useItemOn(p,l,p.getMainHandItem(),lcHand.MAIN_HAND,new lcHit(new lcV(0.5,149,0.5),lcDir.UP,under,false));p.setItemInHand(lcHand.MAIN_HAND,lcSK.EMPTY);p.teleportTo(0.5,149,-6.5);r='TRAP empty '+lcMobs(l).length;}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 100
+shot inv-trap-empty
+expect ^SPRUNG :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var c=lcT('net.minecraft.world.entity.EntityType').PIG.create(l);c.moveTo(0.5,149,0.5,0,0);c.setNoAi(false);l.addFreshEntity(c);lcPig=c;r='SPRUNG';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 60
+expect ^PIG :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();r='PIG health '+lcPig.getHealth()+' fire '+lcPig.getRemainingFireTicks()+' alive '+lcPig.isAlive()+' traps '+lcCount(l);lcPig.discard();}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+expect ^BONE\s.*imwolf :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();for(var e of lcMobs(l))e.discard();var w=lcT('net.minecraft.world.entity.EntityType').WOLF.create(l);w.moveTo(0.5,149,-4.5,0,0);w.setNoAi(true);w.tame(p);l.addFreshEntity(w);p.setItemInHand(lcHand.MAIN_HAND,lcItem('Strange Bone'));p.interactOn(w,lcHand.MAIN_HAND);r='BONE '+lcCount(l);}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 20
+shot inv-bone
+expect ^ok :: (function(){lcChat=[];return "ok";})()
+expect ^PROBE :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();p.setItemInHand(lcHand.MAIN_HAND,lcItem('Material Probe'));p.gameMode.useItemOn(p,l,p.getMainHandItem(),lcHand.MAIN_HAND,new lcHit(new lcV(2.5,149,-3.5),lcDir.UP,new lcBP(2,148,-4),false));r='PROBE';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 20
+expect ^CHAT\s.+ :: (function(){var r="CHAT "+lcChat.join(" / ");log.info("[REP] "+r);return r;})()
+expect ^HOLD :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();p.setItemInHand(lcHand.MAIN_HAND,lcItem('Searing Bow'));p.getInventory().add(new lcSK(lcT('net.minecraft.world.item.Items').ARROW,64));p.inventoryMenu.broadcastChanges();r='HOLD';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+look 0 10
+wait 10
+holduse 40
+wait 5
+expect ^ARROWS\s[1-9] :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var n=0,o=[];for(var e of l.getAllEntities()){var t=String(lcBR.ENTITY_TYPE.getKey(e.getType()));if(/arrow/.test(t)){n++;o.push(t+' fire '+e.getRemainingFireTicks());}}r='ARROWS '+n+' '+o.join(',');}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+shot inv-searing-bow
+expect ^HOLD :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();p.setItemInHand(lcHand.MAIN_HAND,lcItem('Infused Sword'));p.inventoryMenu.broadcastChanges();r='HOLD';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 10
+shot inv-infused-sword
+logabsent Exception in rendering|failed to draw|stops ticking
