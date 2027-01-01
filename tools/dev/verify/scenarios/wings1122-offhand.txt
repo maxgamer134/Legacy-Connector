@@ -1,0 +1,14 @@
+# 1.12.2: two bare arms in first person with Wings installed (KyleBeep/Legacy-Connector#928). Wings patches the empty-hand test so the empty off hand is
+# drawn, and ForgeHooksClient.shouldCauseReequipAnimation so that hand stays lowered, out of the view, while the wings are not spread. Only the first
+# patch had a place, so the second arm stood in the view. Checks: the re-equip place is bound, and the empty off hand is all the way down.
+# judge: exactly one bare arm, the right one; no second arm at the bottom left.
+# Lead only (jars not on Modrinth): wings-1.1.6-1.12.2 (CurseForge file 2829351) and llibrary-1.7.20-1.12.2 (file 3116493).
+mods: 1.12.2 wings-1.1.6
+mods: 1.12.2 llibrary-1.7.20
+cmd /gamemode survival @s
+cmd /clear @s
+wait 40
+expect ^bound true true$ :: (function(){var C=Java.type('org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesR8A1122');return 'bound '+C.EMPTY_HAND.active()+' '+C.HAND_REEQUIP.active();})()
+expect ^offhand 0$ :: 'offhand ' + Math.round(mc.gameRenderer.itemInHandRenderer.offHandHeight * 100)
+shot wings1122-offhand
+logabsent A coremod hook site failed

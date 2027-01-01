@@ -73,7 +73,7 @@ public final class MeltingTable1122 {
     private static void run() {
         done = true;
         if (ModList.get() == null) return;
-        boolean onNative = NativeTinkers.id() != null;
+        boolean onNative = NativeTinkers.target() != null;
         if (onNative ? !LegacyConfig.bridgeEnabled("tconstruct1122") : !Tinkers1122On1710.active()) return;
         try {
             Api api = Api.find(Thread.currentThread().getContextClassLoader());
@@ -108,7 +108,8 @@ public final class MeltingTable1122 {
                 LOG.warn("A material integration of a Tinkers' Construct 1.12.2 add-on failed: its metal does not melt", e);
             }
         }
-        own("crafted items", () -> api.smeltery().getMethod("registerRecipeOredictMelting").invoke(null));
+        // it may be the first use of the original's main class, whose module manager asks which mod is starting
+        own("crafted items", () -> Tinkers1122On1710.asOriginal(() -> api.smeltery().getMethod("registerRecipeOredictMelting").invoke(null)));
     }
 
     /** The melting recipes of {@code TinkerSmeltery.registerMeltingCasting}, in its order. */

@@ -54,7 +54,7 @@ import org.slf4j.LoggerFactory;
  */
 public final class FoundryTinkers1122 {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/FoundryTinkers");
-    private static final String API = "legacyconnector_relocated.sbs_1_12_2.slimeknights.tconstruct.library.";
+    static final String API = "legacyconnector_relocated.sbs_1_12_2.slimeknights.tconstruct.library.";
     /** Namespace of the generated client lang file (material and stand-in modifier names). */
     private static final String LANG = "assets/legacyconnector_tinkers/lang/en_us.json";
 
@@ -71,7 +71,7 @@ public final class FoundryTinkers1122 {
     }
 
     /** One 1.12.2 material read from the registry. */
-    private record Mat(Object material, String identifier, String id, boolean nativeOne) {}
+    record Mat(Object material, String identifier, String id, boolean nativeOne) {}
 
     static void contribute(PackType type, Map<String, Supplier<byte[]>> out) {
         if (!LegacyConfig.bridgeEnabled("tconstruct1122")) return;
@@ -96,7 +96,7 @@ public final class FoundryTinkers1122 {
     // ---- reading -----------------------------------------------------------------------------------------------------------------
 
     /** Every add-on material: the registry's, and those of material integrations whose registration step never ran. */
-    private static List<Mat> materials(Class<?> registry, Set<String> nativeMaterials) throws ReflectiveOperationException {
+    static List<Mat> materials(Class<?> registry, Set<String> nativeMaterials) throws ReflectiveOperationException {
         Map<Object, Boolean> seen = new IdentityHashMap<>();
         List<Object> all = new ArrayList<>();
         for (Object m : new LinkedHashSet<>(declaredMap(registry, "materials").values())) {
@@ -136,7 +136,7 @@ public final class FoundryTinkers1122 {
         return ns.isEmpty() || ns.equals("tconstruct") ? FoundryData1710.MATERIAL_NS : ns;
     }
 
-    private static List<?> integrations(Class<?> registry) {
+    static List<?> integrations(Class<?> registry) {
         try {
             return new ArrayList<>((Collection<?>) registry.getMethod("getMaterialIntegrations").invoke(null));
         } catch (ReflectiveOperationException | RuntimeException e) {
@@ -145,7 +145,7 @@ public final class FoundryTinkers1122 {
     }
 
     /** The trait objects by identifier, from the trait and modifier registries. */
-    private static Map<String, Object> traitObjects(Class<?> registry) throws ReflectiveOperationException {
+    static Map<String, Object> traitObjects(Class<?> registry) throws ReflectiveOperationException {
         Map<String, Object> out = new LinkedHashMap<>();
         for (String name : new String[] {"traits", "modifiers"}) {
             for (var e : declaredMap(registry, name).entrySet()) {
@@ -248,7 +248,7 @@ public final class FoundryTinkers1122 {
     }
 
     /** A trait's base name and level: {@code AbstractTraitLeveled} says them, other traits by their identifier. */
-    private static FoundryData1122.Trait trait(Object trait) {
+    static FoundryData1122.Trait trait(Object trait) {
         if (trait == null) return null;
         Object name = field(trait, "name");
         Object levels = field(trait, "levels");
@@ -299,7 +299,7 @@ public final class FoundryTinkers1122 {
      * already has these recipes there.
      */
     /** The registered material whose fluid is {@code fluid}, or null. */
-    private static Object materialOf(Class<?> registry, Fluid fluid) throws ReflectiveOperationException {
+    static Object materialOf(Class<?> registry, Fluid fluid) throws ReflectiveOperationException {
         for (Object m : declaredMap(registry, "materials").values()) {
             if (m != null && field(m, "fluid") == fluid) return m;
         }
@@ -395,7 +395,7 @@ public final class FoundryTinkers1122 {
     }
 
     /** Whether a melting input (a {@code RecipeMatch}) matches tool parts: the 1.12.2 smeltery melts every part of every castable material. */
-    private static boolean toolPartInput(Object match) {
+    static boolean toolPartInput(Object match) {
         try {
             if (Declared.publicMethod(match.getClass(), "getInputs").invoke(match) instanceof List<?> inputs) {
                 for (Object stack : inputs) if (stack instanceof ItemStack s && toolPart(s)) return true;
@@ -407,7 +407,7 @@ public final class FoundryTinkers1122 {
     }
 
     /** Whether the stack is a 1.12.2 tool part ({@code IToolPart}): the native mod casts its parts from every material's fluid itself. */
-    private static boolean toolPart(ItemStack stack) {
+    static boolean toolPart(ItemStack stack) {
         if (stack == null || stack.isEmpty()) return false;
         try {
             Class<?> part = Class.forName(API + "tools.IToolPart", false, Thread.currentThread().getContextClassLoader());
@@ -462,7 +462,7 @@ public final class FoundryTinkers1122 {
     }
 
     /** The shape of a casting recipe's cast when it is one of the original's ({@code TinkerSmeltery.castIngot}...), or null. */
-    private static String castShape(Object match) throws ReflectiveOperationException {
+    static String castShape(Object match) throws ReflectiveOperationException {
         List<?> inputs = (List<?>) Declared.publicMethod(match.getClass(), "getInputs").invoke(match);
         return inputs == null || inputs.isEmpty() ? null : Tinkers1122On1710.castShape(inputs.get(0));
     }
@@ -621,7 +621,7 @@ public final class FoundryTinkers1122 {
         }
     }
 
-    private static String localized(Object owner, String fallback) {
+    static String localized(Object owner, String fallback) {
         try {
             Object n = Declared.publicMethod(owner.getClass(), "getLocalizedName").invoke(owner);
             if (n instanceof String s && !s.isBlank() && !s.contains(".name")) return s;
@@ -640,7 +640,7 @@ public final class FoundryTinkers1122 {
     // ---- conversion --------------------------------------------------------------------------------------------------------------
 
     /** The ingredient of a {@code RecipeMatch}: an item, or the common tag of its ore name; null when this game has no such item. */
-    private static JsonObject ingredient(Object match, OreNames ores) {
+    static JsonObject ingredient(Object match, OreNames ores) {
         String kind = match.getClass().getSimpleName();
         if (kind.endsWith("Oredict")) {
             Object entry = field(match, "oredictEntry");
@@ -653,11 +653,12 @@ public final class FoundryTinkers1122 {
         return id == null ? null : FoundryData1122.item(id);
     }
 
-    private static String itemId(ItemStack legacy) {
+    static String itemId(ItemStack legacy) {
         if (legacy == null || legacy.isEmpty()) return null;
         String shape = Tinkers1122On1710.castShape(legacy);
         if (shape != null) { // a recipe that makes one of the original's casts: the native gold cast of the shape
-            var id = ResourceLocation.fromNamespaceAndPath(NativeTinkers.id(), shape + "_cast");
+            String nativeId = NativeTinkers.id();
+            var id = nativeId == null ? ResourceLocation.parse(ClassicData1122.castItem(shape)) : ResourceLocation.fromNamespaceAndPath(nativeId, shape + "_cast");
             return BuiltInRegistries.ITEM.containsKey(id) ? id.toString() : null;
         }
         try {
@@ -681,7 +682,7 @@ public final class FoundryTinkers1122 {
     }
 
     /** Ore names by their stacks, built on first use: {@code RecipeMatch.Oredict} keeps a copy of the list, not the name. */
-    private static final class OreNames {
+    static final class OreNames {
         private Map<String, List<String>> index;
 
         String nameOf(List<?> stacks) {
@@ -707,7 +708,7 @@ public final class FoundryTinkers1122 {
 
     // ---- reflection --------------------------------------------------------------------------------------------------------------
 
-    private static Object traceOf(Class<?> registry, Object material) {
+    static Object traceOf(Class<?> registry, Object material) {
         try {
             return registry.getMethod("getTrace", Class.forName(API + "materials.Material", false, registry.getClassLoader())).invoke(null, material);
         } catch (ReflectiveOperationException | RuntimeException e) {
@@ -715,7 +716,7 @@ public final class FoundryTinkers1122 {
         }
     }
 
-    private static Object field(Object owner, String name) {
+    static Object field(Object owner, String name) {
         for (Class<?> c = owner.getClass(); c != null; c = c.getSuperclass()) {
             try {
                 Field f = c.getDeclaredField(name);
@@ -730,21 +731,21 @@ public final class FoundryTinkers1122 {
         return null;
     }
 
-    private static int intField(Object owner, String name) {
+    static int intField(Object owner, String name) {
         return field(owner, name) instanceof Number n ? n.intValue() : 0;
     }
 
-    private static float floatField(Object owner, String name) {
+    static float floatField(Object owner, String name) {
         return field(owner, name) instanceof Number n ? n.floatValue() : 0f;
     }
 
-    private static Map<?, ?> declaredMap(Class<?> owner, String name) throws ReflectiveOperationException {
+    static Map<?, ?> declaredMap(Class<?> owner, String name) throws ReflectiveOperationException {
         Field f = owner.getDeclaredField(name);
         f.setAccessible(true);
         return f.get(null) instanceof Map<?, ?> m ? m : Map.of();
     }
 
-    private static Collection<?> declaredCollection(Class<?> owner, String name) throws ReflectiveOperationException {
+    static Collection<?> declaredCollection(Class<?> owner, String name) throws ReflectiveOperationException {
         Field f = owner.getDeclaredField(name);
         f.setAccessible(true);
         return f.get(null) instanceof Collection<?> c ? c : List.of();

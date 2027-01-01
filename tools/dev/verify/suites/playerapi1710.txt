@@ -1,0 +1,7 @@
+# 1.7.10 mods that need Player API (#848, Magic Crusade: the add-on API is the layer's own) or unpack their dungeons from their jar (#891, Better Dungeons).
+# expect: mods_failed == 0
+# expect-log: Player hook API: .*magiccrusade
+# reject-log: NoClassDefFoundError: \S*api/player
+# reject-log: dungeonList
+1.7.10 magiccrusade-1.0.jar
+1.7.10 chocolateQuest-1.7.10-1.1d.jar

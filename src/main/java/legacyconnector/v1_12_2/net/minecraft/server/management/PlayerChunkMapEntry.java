@@ -99,14 +99,17 @@ public class PlayerChunkMapEntry {
         e.mcc$sent = value;
     }
 
-    /** The chunk was sent to its watchers (here: it is loaded and someone watches it). */
+    /**
+     * The chunk was sent to its watchers (here: it is loaded and someone watches it). A chunk in a player's view that is still being made was not: 1.12.2's
+     * spawners ask this before they read a chunk, and a read of an unmade one makes it while the server waits (#749).
+     */
     public boolean isSentToPlayers() {
         return mcc$base$sent();
     }
 
     private boolean mcc$base$sent() {
         if (mcc$sent != null) return mcc$sent;
-        if (!playerChunkMap.contains(pos.x, pos.z)) return false;
+        if (!playerChunkMap.contains(pos.x, pos.z) || !playerChunkMap.mcc$loaded(pos.x, pos.z)) return false;
         // every watcher has a player view: whether there is one needs no list of views (a mod's own entry may answer the list itself)
         if (getClass() == PlayerChunkMapEntry.class) return !playerChunkMap.mcc$watchers(pos.x, pos.z).isEmpty();
         return !getWatchingPlayers().isEmpty();

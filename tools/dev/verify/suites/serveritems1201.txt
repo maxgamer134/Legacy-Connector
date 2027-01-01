@@ -1,0 +1,7 @@
+# A 1.20.1 item whose tooltip passes the client's level as a Level, on a dedicated server (#888): the item is the mod's own, not a plain stand-in.
+# expect: mods_failed == 0
+# reject-log: librabeyblade:\w+ (?:is only a plain stand-in|could not be created)
+# reject-log: Attempted to load class net/minecraft/client/multiplayer/ClientLevel
+# control-log: Legacy 1\.20\.1 mods: \d+ loaded, \d+ failed
+lib geckolib-neoforge-1.21.1-4.9.6.jar
+1.20.1 beyblade_mod-1.20.1-forge-2.14.0-R24.jar

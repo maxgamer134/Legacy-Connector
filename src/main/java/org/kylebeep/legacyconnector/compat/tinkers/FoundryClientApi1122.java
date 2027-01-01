@@ -16,6 +16,7 @@ public final class FoundryClientApi1122 {
         String nativeId = NativeTinkers.id();
         // Tinkers' Construct 1.7.10 standing in for 1.12.2 (Tinkers1122On1710): the same API-only client setup
         if (nativeId == null && net.neoforged.fml.ModList.get().isLoaded("tconstruct")) nativeId = "tconstruct";
+        if (nativeId == null && NativeTinkers.classic()) nativeId = ClassicData1122.ID;
         if (nativeId == null) return;
         initialize(nativeId, true, Thread.currentThread().getContextClassLoader(), CLIENT_PROXY);
     }
@@ -31,7 +32,7 @@ public final class FoundryClientApi1122 {
     }
 
     static boolean initialize(String nativeId, boolean client, ClassLoader loader, String proxyName) {
-        if (!client || !"modernfoundry".equals(nativeId) && !"tconstruct".equals(nativeId)) return false;
+        if (!client || !"modernfoundry".equals(nativeId) && !"tconstruct".equals(nativeId) && !ClassicData1122.ID.equals(nativeId)) return false;
         try {
             Class<?> proxy = Class.forName(proxyName, true, loader);
             // The upstream preInit path calls initClient first, but that also registers legacy model loaders.

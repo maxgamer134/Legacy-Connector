@@ -11,7 +11,7 @@ public final class TinkersApiBootstrap1122 {
     private TinkersApiBootstrap1122() {}
 
     public static void isolate(String nativeId, ClassNode node) {
-        if (!nativeId.equals("modernfoundry") && !nativeId.equals("tconstruct")) return;
+        if (!nativeId.equals("modernfoundry") && !nativeId.equals("tconstruct") && !nativeId.equals("tinkersclassic")) return;
         if (node.name.equals("slimeknights/tconstruct/library/MaterialIntegration")) {
             for (MethodNode method : node.methods) {
                 if (!method.name.equals("preInit") || !method.desc.equals("()V")) continue;
