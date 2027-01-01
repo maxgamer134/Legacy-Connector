@@ -2,23 +2,25 @@ package org.kylebeep.legacyconnector.v1_7_10.bridge;
 
 import java.lang.reflect.Method;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
-import org.kylebeep.legacyconnector.core.DimensionGravity;
+import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
 import org.kylebeep.legacyconnector.util.Declared;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Gravity of a legacy dimension whose provider names a reduction ({@code getGravity()}, the {@code IGalacticraftWorldProvider} method). The mod's coremod put
- * hooks in place of the gravity numbers, and those hooks are replayed ({@code CoremodSites.GRAVITY_LIVING}, {@code GRAVITY_ITEM}): then nothing is done here, or the
- * reduction would count twice. Only where no such hook could be bound is the provider asked. Fall damage and the sounds of a vacuum are the mod's own event
- * handlers' work and are not touched.
+ * Per-dimension physics that legacy mods applied by patching the engine (Galacticraft's coremod rewrote entity movement and the
+ * sound manager). The modern engine cannot be patched that way, so the dimension provider is asked directly, through the
+ * {@code IGalacticraftWorldProvider} methods: gravity (the modern gravity attribute), fall damage and, on the client, how much
+ * world sound is attenuated (vacuum). Providers without these methods change nothing.
  */
 public final class DimensionPhysics1710 {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/Physics");
-    private static final net.minecraft.resources.ResourceLocation MODIFIER = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector", "dimension_gravity_1710");
+    /** 1.7.10 gravity in blocks per tick squared; the modern default of the gravity attribute is the same 0.08. */
+    private static final double NORMAL_GRAVITY = 0.08D;
     private static final ClassValue<Methods> METHODS = new ClassValue<>() {
         @Override
         protected Methods computeValue(Class<?> type) {
@@ -34,29 +36,35 @@ public final class DimensionPhysics1710 {
 
     public static void register(IEventBus gameBus) {
         gameBus.addListener((EntityJoinLevelEvent e) -> joined(e.getEntity(), e.getLevel()));
-        // a player changing dimension keeps the entity
-        gameBus.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerChangedDimensionEvent e) -> joined(e.getEntity(), e.getEntity().level()));
-        gameBus.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerRespawnEvent e) -> joined(e.getEntity(), e.getEntity().level()));
+        gameBus.addListener((LivingFallEvent e) -> {
+            Float modifier = number(e.getEntity().level(), Methods::fall);
+            if (modifier != null && modifier >= 0) e.setDamageMultiplier(e.getDamageMultiplier() * modifier);
+        });
     }
 
     static void joined(net.minecraft.world.entity.Entity entity, Level level) {
-        if (!(entity instanceof LivingEntity living) || level.isClientSide) return; // the client gets the attribute from the server
-        DimensionGravity.restoreBase(living, l -> number(l, Methods::gravity));
-        Float reduction = CoremodSites.GRAVITY_LIVING.active() || !coremods() ? null : number(level, Methods::gravity);
-        DimensionGravity.apply(living, MODIFIER, reduction);
-        if (reduction != null && LOGGED.add(level.dimension().location().toString())) {
-            LOG.info("Gravity in {} is {} (provider reduction {})", level.dimension().location(), DimensionGravity.living(reduction), reduction);
-        }
+        if (entity instanceof LivingEntity living) applyGravity(living, level);
     }
 
-    /** Without any coremod nothing changed gravity in the original either, whatever a provider says. */
-    private static boolean coremods() {
-        return org.kylebeep.legacyconnector.core.flags.Flags.COREMOD_HOOKS.get() != null;
+    private static void applyGravity(LivingEntity living, Level level) {
+        var attribute = living.getAttribute(Attributes.GRAVITY);
+        if (attribute == null) return;
+        Float reduction = number(level, Methods::gravity);
+        // 1.7.10 providers (Galacticraft) return how much weaker gravity is than the normal 0.08.
+        double wanted = reduction == null ? NORMAL_GRAVITY : Math.max(0.002D, Math.min(0.2D, NORMAL_GRAVITY - reduction));
+        if (Math.abs(attribute.getBaseValue() - wanted) > 1.0E-6) attribute.setBaseValue(wanted);
+        if (reduction != null && LOGGED.add(level.dimension().location().toString())) LOG.info("Gravity in {} is {} (provider reduction {})", level.dimension().location(), wanted, reduction);
     }
 
     /** One line for logs: what the dimension's provider says about gravity, fall damage and sound. */
     public static String describe(Level level) {
         return "gravity reduction " + number(level, Methods::gravity) + ", fall " + number(level, Methods::fall) + ", sound " + number(level, Methods::sound);
+    }
+
+    /** The factor world sounds are divided by in this level (1 = unchanged); client side. */
+    public static float soundAttenuation(Level level) {
+        Float amount = number(level, Methods::sound);
+        return amount == null || amount < 1.0F ? 1.0F : amount;
     }
 
     private static Float number(Level level, java.util.function.Function<Methods, Method> pick) {
