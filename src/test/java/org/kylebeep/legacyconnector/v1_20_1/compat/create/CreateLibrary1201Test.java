@@ -65,6 +65,44 @@ class CreateLibrary1201Test {
         assertNull(tank.get(DataComponents.CUSTOM_DATA));
     }
 
+    /** The tag key 1.20.1 add-ons fill a tank with, and take air from. */
+    @Test
+    void airWrittenIntoTheTagIsTheTanksAir() {
+        var items = net.minecraft.core.registries.BuiltInRegistries.ITEM;
+        var before = items.getTags().collect(java.util.stream.Collectors.toMap(com.mojang.datafixers.util.Pair::getFirst, p -> p.getSecond().stream().toList()));
+        var with = new java.util.HashMap<net.minecraft.tags.TagKey<net.minecraft.world.item.Item>, List<net.minecraft.core.Holder<net.minecraft.world.item.Item>>>(before);
+        with.put(com.simibubi.create.AllTags.AllItemTags.PRESSURIZED_AIR_SOURCES.tag, List.of(Items.IRON_CHESTPLATE.builtInRegistryHolder()));
+        items.bindTags(with);
+        try {
+            BacktankAir1201.install();
+            var air = com.simibubi.create.AllDataComponents.BACKTANK_AIR;
+            ItemStack tank = new ItemStack(Items.IRON_CHESTPLATE);
+            var tag = org.kylebeep.legacyconnector.v1_20_1.migrate.ItemStackNbt.getOrCreateTag(tank);
+            assertEquals(false, tag.contains("Air"));
+            tag.putInt("Air", 900);
+            assertEquals(900, tank.get(air));
+            // whole units are the component alone (asking for the tag to write leaves an empty one, as in 1.20.1)
+            assertEquals(false, tank.get(DataComponents.CUSTOM_DATA).copyTag().contains("Air"));
+            tag.putFloat("Air", 899.25F);
+            assertEquals(900, tank.get(air));
+            assertEquals(899.25F, tag.getFloat("Air"));
+            assertEquals(899.25F, org.kylebeep.legacyconnector.v1_20_1.migrate.ItemStackNbt.getOrCreateTag(tank.copy()).getFloat("Air"));
+            assertEquals(0.75F, BacktankAir1201.used(tank, 900));
+            // the library fills or empties it: the part is of that unit no more once there is more air
+            tank.set(air, 901);
+            assertEquals(901, org.kylebeep.legacyconnector.v1_20_1.migrate.ItemStackNbt.getOrCreateTag(tank).getFloat("Air"));
+            org.kylebeep.legacyconnector.v1_20_1.migrate.ItemStackNbt.getOrCreateTag(tank).remove("Air");
+            assertNull(tank.get(air));
+            // on any other item the name is a mod's own
+            ItemStack other = new ItemStack(Items.STICK);
+            org.kylebeep.legacyconnector.v1_20_1.migrate.ItemStackNbt.getOrCreateTag(other).putInt("Air", 7);
+            assertNull(other.get(air));
+            assertEquals(7, other.get(DataComponents.CUSTOM_DATA).copyTag().getInt("Air"));
+        } finally {
+            items.bindTags(before);
+        }
+    }
+
     /** What 1.20.1's potion fluid had in its tag, in the components Create 6 reads. */
     @Test
     void aPotionFluidsTagBecomesItsComponents() {

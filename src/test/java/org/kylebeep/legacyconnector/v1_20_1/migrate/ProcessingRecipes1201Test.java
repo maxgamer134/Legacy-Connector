@@ -60,11 +60,7 @@ class ProcessingRecipes1201Test {
             net.minecraft.core.Registry.register(types, single,
                     new net.neoforged.neoforge.fluids.crafting.FluidIngredientType<>(net.neoforged.neoforge.fluids.crafting.SingleFluidIngredient.CODEC));
         }
-        ResourceLocation components = ResourceLocation.fromNamespaceAndPath("neoforge", "components");
-        if (!types.containsKey(components)) {
-            net.minecraft.core.Registry.register(types, components,
-                    new net.neoforged.neoforge.fluids.crafting.FluidIngredientType<>(net.neoforged.neoforge.fluids.crafting.DataComponentFluidIngredient.CODEC));
-        }
+        if (!types.containsKey(OldFluidData1201.ID)) net.minecraft.core.Registry.register(types, OldFluidData1201.ID, OldFluidData1201.Type.TYPE);
     }
 
     private static final IRecipeTypeInfo TYPE = new IRecipeTypeInfo() {
@@ -206,9 +202,40 @@ class ProcessingRecipes1201Test {
             tag.putInt("level", 3);
             assertTrue(wanted.test(ApiCompat.fluidWithTag(Fluids.WATER, 250, tag)));
             assertEquals(false, wanted.test(ApiCompat.newFluidStack(Fluids.WATER, 250)));
+            tag.putString("maker", "me");
+            assertTrue(wanted.test(ApiCompat.fluidWithTag(Fluids.WATER, 250, tag)), "1.20.1 took a fluid with more in its tag");
+            assertEquals(false, wanted.test(ApiCompat.fluidWithTag(Fluids.LAVA, 250, tag)));
             tag.putInt("level", 4);
             assertEquals(false, wanted.test(ApiCompat.fluidWithTag(Fluids.WATER, 250, tag)));
         }
+    }
+
+    /** The merge of 1.20.1 went into compounds and compared everything else as a whole. */
+    @Test
+    void theAskedDataIsLookedForAtEveryDepth() throws Exception {
+        var wanted = OldFluidData1201.of(ApiCompat.fluidWithTag(Fluids.WATER, 1, net.minecraft.nbt.TagParser.parseTag("{a:{b:1},l:[1,2]}")));
+        for (String same : List.of("{a:{b:1},l:[1,2]}", "{a:{b:1,c:2},l:[1,2],d:3}")) {
+            assertTrue(wanted.test(ApiCompat.fluidWithTag(Fluids.WATER, 9, net.minecraft.nbt.TagParser.parseTag(same))), same);
+        }
+        for (String other : List.of("{a:{b:1}}", "{a:{b:2},l:[1,2]}", "{a:{b:1},l:[1,2,3]}", "{a:{b:1b},l:[1,2]}")) {
+            assertEquals(false, wanted.test(ApiCompat.fluidWithTag(Fluids.WATER, 9, net.minecraft.nbt.TagParser.parseTag(other))), other);
+        }
+    }
+
+    @Test
+    void onePotionIsNotAnother() {
+        java.util.function.Function<net.minecraft.world.item.alchemy.PotionContents, net.neoforged.neoforge.fluids.FluidStack> fluid = potion -> {
+            var stack = ApiCompat.newFluidStack(Fluids.WATER, 250);
+            stack.set(net.minecraft.core.component.DataComponents.POTION_CONTENTS, potion);
+            return stack;
+        };
+        var swift = new net.minecraft.world.item.alchemy.PotionContents(net.minecraft.world.item.alchemy.Potions.SWIFTNESS);
+        var wanted = OldFluidData1201.of(fluid.apply(swift));
+        assertTrue(wanted.test(fluid.apply(swift)));
+        assertEquals(false, wanted.test(fluid.apply(new net.minecraft.world.item.alchemy.PotionContents(net.minecraft.world.item.alchemy.Potions.HEALING))));
+        assertEquals(false, wanted.test(ApiCompat.newFluidStack(Fluids.WATER, 250)));
+        // CustomPotionEffects beside Potion was one more key
+        assertTrue(wanted.test(fluid.apply(swift.withEffectAdded(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.LUCK, 20)))));
     }
 
     @Test

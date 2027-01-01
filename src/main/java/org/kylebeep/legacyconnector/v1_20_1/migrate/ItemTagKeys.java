@@ -208,6 +208,33 @@ final class ItemTagKeys {
         ALL = keys.values().toArray(new Key[0]);
     }
 
+    /** A key like that whose component holds a part of the value only: {@code form} splits it, and what it leaves stays in the custom data under the key. */
+    static synchronized <T> void addSplit(String name, DataComponentType<T> type, Predicate<ItemStack> on, ModTagKeys.Split<T> form) {
+        Map<String, Key> keys = new LinkedHashMap<>(KEYS);
+        keys.remove(HIDE_FLAGS.name); // stays the last one
+        keys.put(name, new Key(name, type) {
+            @Override
+            boolean on(ItemStack stack) {
+                return on.test(stack);
+            }
+
+            @Override
+            Tag read(ItemStack stack, Tag rest, HolderLookup.Provider provider) {
+                return form.old(own(stack, type), rest);
+            }
+
+            @Override
+            Tag convert(ItemStack stack, Tag rest, Tag now, HolderLookup.Provider provider) {
+                T value = now == null ? null : form.component(now);
+                set(stack, type, value);
+                return now == null ? null : value == null ? now.copy() : form.rest(now);
+            }
+        });
+        keys.put(HIDE_FLAGS.name, HIDE_FLAGS);
+        KEYS = keys;
+        ALL = keys.values().toArray(new Key[0]);
+    }
+
     // ------------------------------------------------------------------ helpers
 
     static DynamicOps<Tag> ops(HolderLookup.Provider provider) {

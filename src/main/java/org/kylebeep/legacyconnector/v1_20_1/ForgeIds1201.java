@@ -70,6 +70,9 @@ public final class ForgeIds1201 {
             event.register(NeoForgeRegistries.Keys.INGREDIENT_TYPES, STRICT_NBT, () -> STRICT_TYPE);
             event.register(NeoForgeRegistries.Keys.INGREDIENT_TYPES, PARTIAL_NBT, () -> PARTIAL_TYPE);
             for (var e : INGREDIENTS.entrySet()) alias(NeoForgeRegistries.INGREDIENT_TYPES, ResourceLocation.parse(e.getKey()), e.getValue());
+        } else if (event.getRegistryKey().equals(NeoForgeRegistries.Keys.FLUID_INGREDIENT_TYPES)) {
+            event.register(NeoForgeRegistries.Keys.FLUID_INGREDIENT_TYPES, org.kylebeep.legacyconnector.v1_20_1.migrate.OldFluidData1201.ID,
+                    () -> org.kylebeep.legacyconnector.v1_20_1.migrate.OldFluidData1201.Type.TYPE);
         } else if (event.getRegistryKey().equals(NeoForgeRegistries.Keys.CONDITION_CODECS)) {
             event.register(NeoForgeRegistries.Keys.CONDITION_CODECS, ResourceLocation.parse(org.kylebeep.legacyconnector.v1_20_1.migrate.ConditionsInOrder1201.ID),
                     () -> org.kylebeep.legacyconnector.v1_20_1.migrate.ConditionsInOrder1201.CODEC);
