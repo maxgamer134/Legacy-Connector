@@ -1237,6 +1237,10 @@ public final class LegacyJarTransformer {
             for (ClassNode node : nodes.values()) if (org.kylebeep.legacyconnector.loader.transform.compat.ArchitectureChunkUpdate1122.apply(node))
                 result.notes.add("ArchitectureCraft updates use native chunk packets without the unavailable legacy section filter");
         }
+        if (version == LegacyVersion.V1_7_10) {
+            for (ClassNode node : nodes.values()) if (org.kylebeep.legacyconnector.loader.transform.compat.GtnhLibCommands1710.apply(node))
+                result.notes.add("The commands of its own command tree are registered as ordinary commands");
+        }
         if (org.kylebeep.legacyconnector.loader.transform.compat.DimDoorsSchematicSections1122.eligible(jar)) {
             for (ClassNode node : nodes.values()) {
                 if (org.kylebeep.legacyconnector.loader.transform.compat.DimDoorsSchematicSections1122.apply(node))
