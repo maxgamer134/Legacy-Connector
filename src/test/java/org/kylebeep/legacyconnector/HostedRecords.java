@@ -21,6 +21,10 @@ public final class HostedRecords {
     }
 
     public static LegacyModRecord of(String version, String id, Path translated, Path source) {
+        return of(version, id, "example.Main", translated, source);
+    }
+
+    public static LegacyModRecord of(String version, String id, String mainClass, Path translated, Path source) {
         IModFile file = answers(IModFile.class, Map.of("getFilePath", translated));
         IModInfo info = answers(IModInfo.class, Map.of("getModId", id, "getNamespace", id, "getVersion", new org.apache.maven.artifact.versioning.DefaultArtifactVersion("1"),
                 "getOwningFile", answers(IModFileInfo.class, Map.of("getFile", file))));
@@ -33,6 +37,6 @@ public final class HostedRecords {
         var meta = new JsonObject();
         meta.addProperty("modernId", id);
         meta.addProperty("sourcePath", source.toString());
-        return new LegacyModRecord(version, id, "example.Main", container, null, meta);
+        return new LegacyModRecord(version, id, mainClass, container, null, meta);
     }
 }

@@ -188,6 +188,7 @@ public final class Platform1122 implements LegacyPlatform {
         // the active container is set before the mod class loads: static initializers ask FML which mod they belong to
         LegacyModContainer1122.setActive(container);
         org.kylebeep.legacyconnector.compat.Compat1122.beforeConstruct(mod.legacyId);
+        legacyconnector.v1_12_2.net.minecraftforge.fml.common.event.FMLFingerprintViolationEvent violation;
         try {
             // FML's Scala adapter (OpenComputers): an `object` mod is the singleton Foo$.MODULE$, and its handlers live on Foo$
             Class<?> scalaModule;
@@ -210,8 +211,7 @@ public final class Platform1122 implements LegacyPlatform {
                 mod.mainClass = Class.forName(mod.mainClassName, true, loader);
                 mod.instance = LegacyModInstances1122.create(mod.mainClass);
             }
-            checkFingerprint(mod, loader); // as FML: the mod is made, its proxies are not
-            LegacyModContainer1122.setActive(container);
+            violation = checkFingerprint(mod, loader);
             injectInstanceAndMetadata(mod, container);
             injectProxies(mod, loader, adapter);
             if (adapter != null) adapter.setInternalProxies(container, FMLEnvironment.dist.isClient()
@@ -223,21 +223,24 @@ public final class Platform1122 implements LegacyPlatform {
             LegacyModContainer1122.setActive(null);
         }
         dispatch(mod, new FMLConstructionEvent());
+        // FML posts it before it sets the proxies, but from inside a subscriber of the mod's own bus (FMLModContainer.constructMod): Guava keeps such an event
+        // back until every subscriber had the construction event, so the mod hears it with its proxies set and after its own construction handlers
+        if (violation != null) dispatch(mod, violation);
         if (FMLEnvironment.dist.isClient()) org.kylebeep.legacyconnector.v1_12_2.client.ConfigScreens1122.register(mod);
     }
 
-    /** Only a mod that asks for a fingerprint or listens has its jar read. */
-    private static void checkFingerprint(LegacyModRecord mod, ClassLoader loader) throws Exception {
+    /** The event for a mod that listens to it and whose jar lacks the signature, or null. Only a mod that asks for a fingerprint or listens has its jar read. */
+    private static legacyconnector.v1_12_2.net.minecraftforge.fml.common.event.FMLFingerprintViolationEvent checkFingerprint(LegacyModRecord mod, ClassLoader loader) throws Exception {
         Mod annotation = mod.mainClass.getAnnotation(Mod.class);
         if (annotation == null) annotation = Class.forName(mod.mainClassName, false, loader).getAnnotation(Mod.class);
-        if (annotation == null) return;
+        if (annotation == null) return null;
         boolean listens = false;
         for (Method m : LifecycleHandlers1122.of(mod.mainClass, FMLEnvironment.dist.isClient())) {
             listens |= m.getParameterTypes()[0].isAssignableFrom(legacyconnector.v1_12_2.net.minecraftforge.fml.common.event.FMLFingerprintViolationEvent.class);
         }
-        if (!listens && annotation.certificateFingerprint().isEmpty()) return;
+        if (!listens && annotation.certificateFingerprint().isEmpty()) return null;
         var event = Fingerprints1122.violation(mod.legacyId, annotation.certificateFingerprint(), mod.installedFile(), mod.mainClassName);
-        if (event != null && listens) dispatch(mod, event);
+        return listens ? event : null;
     }
 
     /** Forge's construction payload indexes required dependencies by dependency id. */
