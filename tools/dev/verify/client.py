@@ -909,6 +909,9 @@ class Server:
                     env[k] = v
         env = with_props(env, props)
         self.log = os.path.join(out_dir, "server-again.log" if keep else "server.log")
+        self.thrown = os.path.join(out_dir, "thrown.log") if keep else None  # run only: who loads a class of the client
+        if self.thrown:
+            cmd.insert(1, "-Xlog:exceptions=info:file=" + os.path.abspath(self.thrown) + "::filesize=0")
         self.out = open(self.log, "w")
         self.proc = subprocess.Popen(cmd, cwd=self.dir, env=env, stdin=subprocess.PIPE, stdout=self.out, stderr=subprocess.STDOUT, text=True)
         end = time.time() + timeout
@@ -934,6 +937,12 @@ class Server:
         if self.proc.poll() is None:
             self.proc.kill()
         self.out.close()
+        if getattr(self, "thrown", None) and os.path.isfile(self.thrown):
+            with open(self.thrown, encoding="utf-8", errors="replace") as f:
+                hits = [l.rstrip()[:600] for l in f if "PoseStack" in l]
+            print("THROWN %d" % len(hits), flush=True)
+            for l in hits[:80]:
+                print("THROWN " + l, flush=True)
         sl = os.path.join(self.dir, "logs", "latest.log")
         if os.path.isfile(sl):
             shutil.copy2(sl, os.path.join(os.path.dirname(self.log), "server-latest.log"))
