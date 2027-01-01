@@ -1333,6 +1333,7 @@ public final class LegacyJarTransformer {
                 // an ASM4 method visitor may have gained methods (its super helper and the 5-argument override): the link check must see them
                 hierarchy.addLocal(ClassInfo.of(node));
             }
+            if (version.numericIds()) result.compatRedirects += OldCallOpcodes.apply(node);
             result.compatRedirects += JavaCompatRedirects.apply(node);
             result.compatRedirects += FastutilConsumers.apply(node);
             if (ModsFolderListing.handles(version)) result.compatRedirects += ModsFolderListing.apply(node, (jar.sourceVersion != null ? jar.sourceVersion : version).id());

@@ -336,7 +336,8 @@ public final class LegacyCoreModTransformers {
             }
             Class<?> lclClass = apiLoader.loadClass("net.minecraft.launchwrapper.LaunchClassLoader");
             LegacyVersion renameVersion = api == LegacyVersion.V1_6_4 ? lead : null;
-            lclClass.getField("mcc$definer").set(null, (UnaryOperator<byte[]>) b -> {
+            lclClass.getField("mcc$definer").set(null, (UnaryOperator<byte[]>) read -> {
+                byte[] b = api == LegacyVersion.V1_6_4 ? OldCallOpcodes.apply(read) : read;
                 byte[] transformed = HookReplacerChecks.lenient(
                         CoremodPresenceProbe.rewrite(forwardRenames(modernizeApi(DependencyLoaderStubs.applyToBytes(b)), renameVersion)));
                 if (captureMixinRequests && captureClass.test(new ClassReader(transformed).getClassName())) transformed = StagedMixinRegistrations.redirect(transformed);
