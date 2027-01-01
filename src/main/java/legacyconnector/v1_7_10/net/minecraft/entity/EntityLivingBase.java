@@ -653,9 +653,9 @@ public abstract class EntityLivingBase extends Entity {
         if (mcc$entity instanceof org.kylebeep.legacyconnector.v1_7_10.entity.LegacyLivingHost h) h.mcc$superHeal(amount);
         else if (mcc$entity != null) mcc$living().heal(amount);
         else {
-            amount = legacyconnector.v1_7_10.net.minecraftforge.event.ForgeEventFactory.onLivingHeal(this, amount);
+            float healed = legacyconnector.v1_7_10.net.minecraftforge.event.ForgeEventFactory.onLivingHeal(this, amount);
             float health = getHealth();
-            if (amount > 0.0F && health > 0.0F) setHealth(health + amount);
+            if (healed > 0.0F && health > 0.0F) setHealth(health + healed);
         }
     }
 
