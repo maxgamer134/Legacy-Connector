@@ -144,7 +144,7 @@ class GlslTranslatorTest {
         assertEquals(List.of("tangent"), l.userAttributes());
         assertTrue(l.fragment().contains("in vec2 uv;") && l.fragment().contains("in float lc_FogFragCoord;"), l.fragment());
         // the fragment input no vertex stage writes is an ordinary variable
-        assertTrue(l.fragment().contains("float neverWritten;") && !l.fragment().contains("in float neverWritten"), l.fragment());
+        assertTrue(l.fragment().contains("float neverWritten = float(0);") && !l.fragment().contains("in float neverWritten"), l.fragment());
         assertTrue(l.fragment().contains("out vec4 lc_FragData[2];"));
         assertTrue(l.fragment().contains("textureLod(diffuse, uv, 0.0)"));
         assertTrue(l.fragment().contains("vec4(texture(diffuse, vec3(uv, 0.5)))"), l.fragment());

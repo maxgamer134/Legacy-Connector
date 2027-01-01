@@ -29,6 +29,12 @@ public final class Client1710 {
             LegacyFog.WorldFog own = LegacyFog.worldFog();
             return own == null ? null : new org.kylebeep.legacyconnector.core.glsl.LegacyGlFog.Params(own.start(), own.end(), own.density());
         });
+        org.kylebeep.legacyconnector.core.glsl.LegacyGlCoordinates.source(false, () -> {
+            LegacyVertices last = RenderContext.immediate();
+            return new org.kylebeep.legacyconnector.core.glsl.LegacyGlCoordinates.Current((float) last.lastU(), (float) last.lastV(),
+                    legacyconnector.v1_7_10.net.minecraft.client.renderer.OpenGlHelper.lastBrightnessX,
+                    legacyconnector.v1_7_10.net.minecraft.client.renderer.OpenGlHelper.lastBrightnessY);
+        });
         modBus.addListener((net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent e) -> {
             for (var key : legacyconnector.v1_7_10.net.minecraft.client.settings.KeyBinding.mcc$registered()) {
                 try {
