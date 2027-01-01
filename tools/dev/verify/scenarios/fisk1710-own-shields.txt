@@ -1,0 +1,139 @@
+# The folding shields of Fisk's Superheroes' own suits (#151, Iron Man's shields), opened with the player's keys: Iron Man Mk 50 and Mk 85, Guardian; then blocking, and Mk 50's blade.
+# For the eye: each shield over the right arm in the colours of its picture, Mk 85's half see-through and bright; before a white wall (front view) and a black one (back view).
+mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
+failures: all
+wait 60
+cmd /time set noon
+cmd /weather clear
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /fill -8 148 -8 8 148 8 minecraft:smooth_stone
+cmd /fill -8 149 -8 8 158 8 minecraft:air
+cmd /fill -8 149 7 8 158 7 minecraft:white_concrete
+cmd /fill -8 149 -7 8 158 -7 minecraft:black_concrete
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /gamemode survival
+wait 20
+expect ^ready$ :: (function(){hCl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader();hEB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge');hV=hCl.loadClass('com.fiskmods.heroes.common.data.var.Vars');hEng=hCl.loadClass('com.fiskmods.heroes.pack.HeroPackEngine').getField('INSTANCE').get(null);hE=function(w){return ['SHIELD','SHIELD_TIMER','SHIELD_BLOCKING','SHIELD_BLOCKING_TIMER','BLADE','BLADE_TIMER'].map(function(n){return n.toLowerCase()+' '+hV.getField(n).get(null).get(w);}).join(' ');};hState=function(){var s='';server.executeBlocking(function(){s=hE(hEB.wrap(server.getPlayerList().getPlayers().get(0)));});return 'C '+hE(hEB.wrap(mc.player))+' | S '+s;};hWear=function(name){var r='none';server.executeBlocking(function(){try{var H=hCl.loadClass('com.fiskmods.heroes.common.hero.Hero'),Str=Java.type('java.lang.String'),IA=hCl.loadClass('com.fiskmods.heroes.common.hero.ItemHeroArmor'),It=hCl.loadClass('legacyconnector.v1_7_10.net.minecraft.item.Item');var h=H.getMethod('getHeroFromName',Str.class).invoke(null,name);if(h==null){r='no hero '+name;return;}var make=IA.getMethod('create',It,H,Java.type('boolean').class),p=hEB.wrap(server.getPlayerList().getPlayers().get(0)),k=0;for(var i=0;i<4;i++){var it=h.getItem(i);p.setCurrentItemOrArmor(4-i,it==null?null:make.invoke(null,it,h,false));if(it!=null)k++;}r='wears '+k;}catch(e){r='err '+e;}});return r;};hCam=function(n){mc.options.setCameraType(Java.type('net.minecraft.client.CameraType')[n]);return n;};hKey=function(down){mc.options.keyShift.setDown(down);return 'sneak '+down;};return 'ready';})()
+expect ^wears [1-4]$ :: hWear('fiskheroes:iron_man_mk50')
+wait 50
+holdkey suitAbility5 1
+wait 80
+shot mk50-closed
+js hKey(true)
+wait 6
+holdkey suitAbility2 1
+wait 4
+js hKey(false)
+wait 30
+expect ^C shield true shield_timer 1(\.0)? .*\| S shield true shield_timer 1(\.0)? :: hState()
+js hCam('THIRD_PERSON_FRONT')
+wait 6
+shot mk50-open-front
+js hCam('THIRD_PERSON_BACK')
+wait 6
+shot mk50-open-back
+js hCam('FIRST_PERSON')
+wait 6
+shot mk50-open-first
+holduse 50
+wait 20
+js hState()
+js hCam('THIRD_PERSON_FRONT')
+wait 4
+shot mk50-blocking-front
+js hCam('FIRST_PERSON')
+wait 4
+shot mk50-blocking-first
+wait 40
+js hKey(true)
+wait 6
+holdkey suitAbility2 1
+wait 4
+js hKey(false)
+wait 40
+js hState()
+holdkey suitAbility2 1
+wait 30
+js hState()
+js hCam('THIRD_PERSON_FRONT')
+wait 6
+shot mk50-blade-front
+js hCam('THIRD_PERSON_BACK')
+wait 6
+shot mk50-blade-back
+js hCam('FIRST_PERSON')
+wait 6
+shot mk50-blade-first
+holdkey suitAbility2 1
+wait 30
+expect ^wears [1-4]$ :: hWear('fiskheroes:iron_man_mk85')
+wait 50
+holdkey suitAbility5 1
+wait 80
+shot mk85-closed
+holdkey suitAbility2 1
+wait 4
+wait 30
+expect ^C shield true shield_timer 1(\.0)? .*\| S shield true shield_timer 1(\.0)? :: hState()
+js hCam('THIRD_PERSON_FRONT')
+wait 6
+shot mk85-open-front
+js hCam('THIRD_PERSON_BACK')
+wait 6
+shot mk85-open-back
+js hCam('FIRST_PERSON')
+wait 6
+shot mk85-open-first
+holduse 50
+wait 20
+js hState()
+js hCam('THIRD_PERSON_FRONT')
+wait 4
+shot mk85-blocking-front
+js hCam('FIRST_PERSON')
+wait 4
+shot mk85-blocking-first
+wait 40
+holdkey suitAbility2 1
+wait 4
+wait 40
+js hState()
+expect ^wears [1-4]$ :: hWear('fiskheroes:guardian')
+wait 50
+shot guardian-closed
+holdkey suitAbility1 1
+wait 4
+wait 30
+expect ^C shield true shield_timer 1(\.0)? .*\| S shield true shield_timer 1(\.0)? :: hState()
+js hCam('THIRD_PERSON_FRONT')
+wait 6
+shot guardian-open-front
+js hCam('THIRD_PERSON_BACK')
+wait 6
+shot guardian-open-back
+js hCam('FIRST_PERSON')
+wait 6
+shot guardian-open-first
+holduse 50
+wait 20
+js hState()
+js hCam('THIRD_PERSON_FRONT')
+wait 4
+shot guardian-blocking-front
+js hCam('FIRST_PERSON')
+wait 4
+shot guardian-blocking-first
+wait 40
+holdkey suitAbility1 1
+wait 4
+wait 40
+js hState()
+# saved, left and opened again
+reload
+wait 60
+expect ^worn [1-4]$ :: 'worn '+mc.player.getInventory().armor.stream().filter(function(s){return !s.isEmpty();}).count()
+js hCam('THIRD_PERSON_FRONT')
+wait 10
+shot after-reopening
+logabsent Error rendering entity|Rendering entity in world
