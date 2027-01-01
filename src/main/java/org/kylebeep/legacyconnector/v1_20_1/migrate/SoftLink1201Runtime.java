@@ -132,7 +132,17 @@ public final class SoftLink1201Runtime {
         degrade(site, "default");
     }
 
+    /** A read of a field that 1.21.1 lacks and the mod never writes: the loader leaves the type's default (counted per mod and field, never thrown). */
+    public static void fieldDefaulted(String site) {
+        count(site, "default");
+    }
+
     private static void degrade(String site, String kind) {
+        Site s = count(site, kind);
+        if (strict()) throw new SoftLinkException(s.owner, s.symbol.replace('/', '.'), message(s.owner, s.symbol) + " (strict soft-link mode)");
+    }
+
+    private static Site count(String site, String kind) {
         Site found = SITES.get(site);
         if (found == null) {
             int at = site.indexOf(SEP);
@@ -148,7 +158,7 @@ public final class SoftLink1201Runtime {
         } catch (RuntimeException ignored) {
             // counting must never break the mod
         }
-        if (strict()) throw new SoftLinkException(s.owner, s.symbol.replace('/', '.'), message(s.owner, s.symbol) + " (strict soft-link mode)");
+        return s;
     }
 
     /** The mod whose translated code called the runtime (first mod frame, a mixin handler merged into a game class included), else "?". */

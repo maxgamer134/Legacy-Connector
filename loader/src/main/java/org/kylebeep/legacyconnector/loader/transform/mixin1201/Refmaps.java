@@ -137,7 +137,7 @@ public final class Refmaps {
         for (var e : resources.entrySet()) {
             if (!e.getKey().endsWith(".json")) continue;
             String text = new String(e.getValue(), StandardCharsets.UTF_8);
-            if (!text.contains("\"refmap\"")) continue;
+            if (!text.contains("refmap")) continue;
             try {
                 JsonElement root = JsonParser.parseString(text);
                 if (!root.isJsonObject()) continue;

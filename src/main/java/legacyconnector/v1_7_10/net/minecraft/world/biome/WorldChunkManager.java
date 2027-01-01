@@ -84,12 +84,22 @@ public class WorldChunkManager {
 
     /**
      * A layer's ids, one caller at a time: layers may keep their arrays in fields, 1.7.10 asked them on the server thread only. The lock is the innermost
-     * one (a layer asks other layers, never the world), so no order with the generator's locks matters. A copy, since a layer may hand out its own array.
+     * one: a layer asks other layers, never the world or the manager, so no order with the generator's locks matters. The one place that runs a manager's
+     * method under it ({@link #mcc$cacheArea}) has the manager's own lock by then. A copy, since a layer may hand out its own array.
      */
     private int[] mcc$ids(GenLayer layer, int x, int z, int w, int h) {
         synchronized (mcc$columnCache) {
-            return layer.getInts(x, z, w, h).clone();
+            return GenLayer.mcc$randoms.area(layer, mcc$columnCache, x, z, w, h, () -> layer.getInts(x, z, w, h).clone());
         }
+    }
+
+    /**
+     * The biomes of a 16x16 area for a biome cache, the same whatever was asked before (a mod's manager asks its layers itself). While randoms are exchanged
+     * nobody else may ask the layers: the manager's lock, then that of {@link #mcc$ids}, as a manager with synchronized methods takes them. Without randoms
+     * no lock is held around the mod's method.
+     */
+    final BiomeGenBase[] mcc$cacheArea(int x, int z) {
+        return GenLayer.mcc$randoms.area(this, this, mcc$columnCache, x, z, 16, 16, () -> getBiomeGenAt(null, x, z, 16, 16, false));
     }
 
     public BiomeGenBase getBiomeGenAt(int x, int z) {

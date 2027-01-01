@@ -152,6 +152,25 @@ public final class CoremodSitesGen {
         return SKIP_GENERATORS.cancels(chunkX, chunkZ, world, generator, provider);
     }
 
+    private static final String FIRE_BLOCK_ADDED = "net/minecraft/block/BlockFire.func_149726_b(Lnet/minecraft/world/World;III)V#";
+    static final String FIRE_PATCH = "net/minecraft/world/gen/feature/WorldGenFire.func_76484_a(Lnet/minecraft/world/World;Ljava/util/Random;III)Z#";
+    static final String[] FIRE_ADDED_KEYS = {FIRE_BLOCK_ADDED + "after:aload 1", FIRE_BLOCK_ADDED + "head-cancel", FIRE_BLOCK_ADDED + "head"};
+    private static final Class<?>[] FIRE_PATCH_VALUES = {legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenFire.class, WORLD, java.util.Random.class,
+            int.class, int.class, int.class};
+
+    /**
+     * BlockFire.onBlockAdded, first thing: true skips the method (no portal is lit, the fire is not scheduled). Asked for fire set in play and for fire that
+     * world generation writes, as 1.7.10's chunk did. Values: block, world, x, y, z.
+     */
+    public static final Site FIRE_ADDED = CoremodSites.site("fire block added", new Class<?>[] {BLOCK, WORLD, int.class, int.class, int.class},
+            FIRE_ADDED_KEYS);
+
+    /** WorldGenFire.generate, first thing: the patches of fire on the Nether's rock. Values: generator, world, random, x, y, z. */
+    public static final Site FIRE_PATCH_START = CoremodSites.site("fire patch generation (start)", FIRE_PATCH_VALUES, FIRE_PATCH + "head");
+
+    /** The same, last thing. */
+    public static final Site FIRE_PATCH_END = CoremodSites.site("fire patch generation (end)", FIRE_PATCH_VALUES, FIRE_PATCH + "tail");
+
     /** Initialises the class (the start report counts these places). */
     public static void touch() {}
 
@@ -179,6 +198,12 @@ public final class CoremodSitesGen {
             if (held != null) held.unlock();
         }
     }
+
+    /**
+     * Held for a whole patch of fire in a generation region: the end of one must not tell the mod "no fire is being generated" while another still sets its
+     * fire. Such a patch only touches its own region and waits for no chunk, so the others wait for it as long as it takes.
+     */
+    private static final ReentrantLock PATCH_LOCK = new ReentrantLock();
 
     private static Boolean bool(Object[] answer) {
         return answer != null && answer[0] instanceof Boolean b ? b : null;
@@ -240,6 +265,80 @@ public final class CoremodSitesGen {
                     org.kylebeep.legacyconnector.core.ServerWork.exit();
                 }
             });
+        } finally {
+            legacyconnector.v1_7_10.net.minecraft.world.World.mcc$leaveRegion(previous);
+        }
+    }
+
+    /** Whether the game's own fire now stands where there was none: the hook is told of {@code Blocks.fire}, so not for a fire block of another mod. */
+    public static boolean fireSet(net.minecraft.world.level.block.state.BlockState now, net.minecraft.world.level.block.state.BlockState before) {
+        return now.is(net.minecraft.world.level.block.Blocks.FIRE) && !before.is(net.minecraft.world.level.block.Blocks.FIRE);
+    }
+
+    /**
+     * {@link #FIRE_ADDED}: whether a hook ends the fire's own start-up. In world generation the hook reads and writes the generation region and the answer
+     * changes nothing more: the region calls nothing on the block anyway.
+     */
+    public static boolean fireAdded(net.minecraft.world.level.LevelAccessor level, BlockPos pos) {
+        if (!FIRE_ADDED.active()) return false;
+        Object fire = BlockBridge.legacyBlock(net.minecraft.world.level.block.Blocks.FIRE.defaultBlockState());
+        int x = pos.getX(), z = pos.getZ();
+        if (level instanceof net.minecraft.world.level.Level) {
+            return FIRE_ADDED.cancels(fire, legacyconnector.v1_7_10.net.minecraft.world.World.mcc$wrap(level), x, pos.getY(), z);
+        }
+        int y = legacyconnector.v1_7_10.net.minecraft.world.World.mcc$legacyY(pos.getY());
+        return inRegion(level, world -> locked(() -> FIRE_ADDED.cancels(fire, world, x, y, z)));
+    }
+
+    /** Whether a hook stands at {@link #FIRE_PATCH_START} or {@link #FIRE_PATCH_END}. */
+    public static boolean firePatchListed() {
+        return FIRE_PATCH_START.listed() || FIRE_PATCH_END.listed();
+    }
+
+    /** Whether a random patch places the game's fire (what 1.7.10's WorldGenFire did). */
+    public static boolean isFirePatch(net.minecraft.world.level.levelgen.feature.configurations.RandomPatchConfiguration patch) {
+        return patch.feature().value().feature().value().config() instanceof net.minecraft.world.level.levelgen.feature.configurations.SimpleBlockConfiguration block
+                && block.toPlace() instanceof net.minecraft.world.level.levelgen.feature.stateproviders.SimpleStateProvider one
+                && one.getState(RandomSource.create(0L), BlockPos.ZERO).is(net.minecraft.world.level.block.Blocks.FIRE);
+    }
+
+    /**
+     * {@link #FIRE_PATCH_START} and {@link #FIRE_PATCH_END} around the modern game's patch, under the lock: a hook that notes "fire is being generated" for
+     * the time between them would otherwise be told so by two workers at once. The hooks' random is their own, so the terrain does not change with them.
+     */
+    public static boolean firePatch(WorldGenLevel region, BlockPos origin, Supplier<Boolean> patch) {
+        int x = origin.getX(), y = legacyconnector.v1_7_10.net.minecraft.world.World.mcc$legacyY(origin.getY()), z = origin.getZ();
+        return inRegion(region, world -> firePatch(new legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenFire(), world,
+                new java.util.Random(Mth.getSeed(origin)), x, y, z, patch));
+    }
+
+    /** The same around the shim's own WorldGenFire, which a mod runs. */
+    public static boolean firePatch(legacyconnector.v1_7_10.net.minecraft.world.gen.feature.WorldGenFire generator,
+            legacyconnector.v1_7_10.net.minecraft.world.World world, java.util.Random random, int x, int y, int z, Supplier<Boolean> patch) {
+        // in the live world (a mod's generator on the server thread) a patch may wait for a chunk a worker generates: that one takes the short lock
+        boolean region = legacyconnector.v1_7_10.net.minecraft.world.World.mcc$inRegion();
+        Supplier<Boolean> hooked = () -> {
+            if (FIRE_PATCH_START.active()) FIRE_PATCH_START.fire(generator, world, random, x, y, z);
+            try {
+                return patch.get();
+            } finally {
+                if (FIRE_PATCH_END.active()) FIRE_PATCH_END.fire(generator, world, random, x, y, z);
+            }
+        };
+        if (!region) return locked(hooked);
+        PATCH_LOCK.lock();
+        try {
+            return hooked.get();
+        } finally {
+            PATCH_LOCK.unlock();
+        }
+    }
+
+    /** Runs legacy code against a generation region, never the live level. */
+    private static <T> T inRegion(net.minecraft.world.level.LevelAccessor region, java.util.function.Function<legacyconnector.v1_7_10.net.minecraft.world.World, T> body) {
+        net.minecraft.world.level.LevelAccessor previous = legacyconnector.v1_7_10.net.minecraft.world.World.mcc$enterRegion(region);
+        try {
+            return body.apply(legacyconnector.v1_7_10.net.minecraft.world.World.mcc$wrap(region));
         } finally {
             legacyconnector.v1_7_10.net.minecraft.world.World.mcc$leaveRegion(previous);
         }

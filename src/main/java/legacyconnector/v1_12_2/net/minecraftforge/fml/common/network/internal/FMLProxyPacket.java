@@ -112,4 +112,37 @@ public class FMLProxyPacket implements Packet<INetHandler> {
         return target == Side.SERVER ? new net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket(p)
                 : new net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket(p);
     }
+
+    /** The packet a client sends it in. */
+    public Packet<legacyconnector.v1_12_2.net.minecraft.network.play.INetHandlerPlayServer> toC17Packet() {
+        return new legacyconnector.v1_12_2.net.minecraft.network.play.client.CPacketCustomPayload(channel, payload);
+    }
+
+    private static final int PART_SIZE = 0x100000 - 0x50;
+
+    /** The packets a server sends it in: one, or for a large one the "FML|MP" head (channel, parts, bytes) and its numbered parts. */
+    public java.util.List<Packet<legacyconnector.v1_12_2.net.minecraft.network.play.INetHandlerPlayClient>> toS3FPackets() throws java.io.IOException {
+        java.util.List<Packet<legacyconnector.v1_12_2.net.minecraft.network.play.INetHandlerPlayClient>> out = new java.util.ArrayList<>();
+        byte[] data = payload.array();
+        if (data.length < PART_SIZE) {
+            out.add(new legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketCustomPayload(channel, new PacketBuffer(payload.duplicate())));
+            return out;
+        }
+        int parts = (int) Math.ceil(data.length / (double) (PART_SIZE - 1));
+        if (parts > 255) throw new IllegalArgumentException("Payload may not be larger than 267366480 bytes");
+        PacketBuffer head = new PacketBuffer(Unpooled.buffer());
+        head.writeString(channel);
+        head.writeByte(parts);
+        head.writeInt(data.length);
+        out.add(new legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketCustomPayload("FML|MP", head));
+        int offset = 0;
+        for (int x = 0; x < parts; x++) {
+            byte[] part = new byte[Math.min(PART_SIZE, data.length - offset + 1)];
+            part[0] = (byte) (x & 0xFF);
+            System.arraycopy(data, offset, part, 1, part.length - 1);
+            offset += part.length - 1;
+            out.add(new legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketCustomPayload("FML|MP", new PacketBuffer(Unpooled.wrappedBuffer(part))));
+        }
+        return out;
+    }
 }

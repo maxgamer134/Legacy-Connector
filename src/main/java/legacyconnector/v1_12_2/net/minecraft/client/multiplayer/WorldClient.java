@@ -80,19 +80,6 @@ public class WorldClient extends World {
         playSound(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, sound, category, volume, pitch, distanceDelay);
     }
 
-    /** Spawns a vanilla particle on this client. */
-    public void spawnParticle(legacyconnector.v1_12_2.net.minecraft.util.EnumParticleTypes type, double x, double y, double z, double xSpeed, double ySpeed,
-            double zSpeed, int... parameters) {
-        spawnParticle(type, type.getShouldIgnoreRange(), x, y, z, xSpeed, ySpeed, zSpeed, parameters);
-    }
-
-    public void spawnParticle(legacyconnector.v1_12_2.net.minecraft.util.EnumParticleTypes type, boolean ignoreRange, double x, double y, double z,
-            double xSpeed, double ySpeed, double zSpeed, int... parameters) {
-        if (type == null) return;
-        var options = type.mcc$modern(xSpeed, ySpeed, zSpeed, parameters);
-        if (options != null) mcc$level().addParticle(options, ignoreRange, x, y, z, xSpeed, ySpeed, zSpeed);
-    }
-
     /** 1.8: gives a thousand random blocks within 16 of the place a chance to show their particles, and barriers theirs to who builds with them. */
     public void doVoidFogParticles(int posX, int posY, int posZ) {
         java.util.Random random = new java.util.Random();

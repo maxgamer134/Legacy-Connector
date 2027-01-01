@@ -3,8 +3,6 @@ package org.kylebeep.legacyconnector.compat.forestry.base;
 
 @SuppressWarnings({"rawtypes", "unchecked"})
 public abstract class ITreeBase implements legacyconnector.v1_7_10.forestry.api.arboriculture.ITree {
-    @Override public void addDiscoveredBy(java.util.List p0) { }
-    @Override public void addLore(java.util.List p0) { }
     @Override public void addTooltip(java.util.List p0) { }
     @Override public boolean allowsFruitBlocks() { return false; }
     @Override public boolean analyze() { return false; }

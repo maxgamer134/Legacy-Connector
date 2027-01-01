@@ -268,6 +268,19 @@ public final class Worldgen1192 {
                 BuiltinRegistries1192.tag(net.minecraft.core.registries.Registries.BIOME, biomes), spawns, step, terrain);
     }
 
+    /** 1.19.2's {@code Structures.structure(biomes, step, terrain)}: without spawns of its own. */
+    public static net.minecraft.world.level.levelgen.structure.Structure.StructureSettings structureSettings(
+            net.minecraft.tags.TagKey<net.minecraft.world.level.biome.Biome> biomes, net.minecraft.world.level.levelgen.GenerationStep.Decoration step,
+            net.minecraft.world.level.levelgen.structure.TerrainAdjustment terrain) {
+        return structureSettings(biomes, java.util.Map.of(), step, terrain);
+    }
+
+    /** 1.19.2's {@code Structures.structure(biomes, terrain)}: without spawns of its own, among the surface structures. */
+    public static net.minecraft.world.level.levelgen.structure.Structure.StructureSettings structureSettings(
+            net.minecraft.tags.TagKey<net.minecraft.world.level.biome.Biome> biomes, net.minecraft.world.level.levelgen.structure.TerrainAdjustment terrain) {
+        return structureSettings(biomes, java.util.Map.of(), net.minecraft.world.level.levelgen.GenerationStep.Decoration.SURFACE_STRUCTURES, terrain);
+    }
+
     /** {@code Biome.ClimateSettings.precipitation} (1.19.3 and older): none, or rain/snow as the temperature decides (snow below 0.15, vanilla's freezing line). */
     public static Biome.Precipitation climatePrecipitation(Biome.ClimateSettings climate) {
         if (!climate.hasPrecipitation()) return Biome.Precipitation.NONE;

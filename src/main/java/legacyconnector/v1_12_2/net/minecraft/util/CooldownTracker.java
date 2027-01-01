@@ -7,7 +7,7 @@ import legacyconnector.v1_12_2.net.minecraft.item.Item;
  * became), or a standalone table for players without one.
  */
 public class CooldownTracker {
-    private final net.minecraft.world.item.ItemCooldowns modern;
+    private net.minecraft.world.item.ItemCooldowns modern;
     private final java.util.Map<Item, int[]> cooldowns = new java.util.HashMap<>();
     private int ticks;
 
@@ -22,6 +22,16 @@ public class CooldownTracker {
     /** The legacy view of a modern player's cooldowns. */
     public static CooldownTracker mcc$of(net.minecraft.world.item.ItemCooldowns modern) {
         return new CooldownTracker(modern);
+    }
+
+    /** The player's world was left: what cools down stays as it is, the player's own table (which knows the player) goes. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public final void mcc$left() {
+        if (modern == null) return;
+        var last = new net.minecraft.world.item.ItemCooldowns();
+        ((java.util.Map) last.cooldowns).putAll(modern.cooldowns);
+        last.tickCount = modern.tickCount;
+        modern = last;
     }
 
     private static net.minecraft.world.item.Item modernItem(Item item) {

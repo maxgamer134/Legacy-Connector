@@ -146,7 +146,7 @@ public class BlockDoublePlant extends legacyconnector.v1_7_10.net.minecraft.bloc
     /** The upper half stands on the lower one, the lower one on its ground and under the upper one. */
     @Override
     public boolean canBlockStay(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z) {
-        if (mcc$vanilla != null || world.getBlock(x, y, z) != this) return super.canBlockStay(world, x, y, z);
+        if (world.getBlock(x, y, z) != this) return super.canBlockStay(world, x, y, z);
         if (func_149887_c(world.getBlockMetadata(x, y, z))) return world.getBlock(x, y - 1, z) == this;
         return world.getBlock(x, y + 1, z) == this && super.canBlockStay(world, x, y, z);
     }

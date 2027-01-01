@@ -13,7 +13,7 @@ add-on needs others:
 
 | Legacy library | Modern replacement | Status |
 |---|---|---|
-| Baubles 1.0 (`baubles.api`) | [Curios](https://www.curseforge.com/minecraft/mc-mods/curios) | Baubles is skipped; `IBauble` items become curios in the ring/necklace/belt slots; `BaublesApi.getBaubles` reads the Curios slots. Slots that mods add through Baubles Expanded (`BaubleExpandedSlots`) become Curios slots. The four of Baubles are there from the start (amulet, two rings, belt), those mods ask for follow in their order: `cape` is `back`, `gauntlet` is `hands`, any other kind gets a slot of its own name. When bauble mods of 1.7.10 and 1.12.2 want a different number of places in a slot, the larger one counts. A pack that switches on `manualSlotSelection` in `config/Baubles.cfg` has exactly the slots of its list; the stack limits per slot and the kinds allowed in the universal slot are read from there as well. Baubles with an enchantment of its `soulBoundEnchantments` list stay on a player who dies. An item in a slot that is no longer there comes back to the player's inventory. The file is never written, and the settings of Baubles' own screen do nothing. A bauble is called when it is put on or taken off, on the server and on the clients (1.12.2: the wearer's); a player who comes in wearing it does not put it on again, it hears Baubles Expanded's `onPlayerLoad` (1.12.2: nothing, as in Baubles). |
+| Baubles 1.0 (`baubles.api`) | [Curios](https://www.curseforge.com/minecraft/mc-mods/curios) | Baubles is skipped; `IBauble` items become curios in the ring/necklace/belt slots; `BaublesApi.getBaubles` reads the Curios slots. Slots that mods add through Baubles Expanded (`BaubleExpandedSlots`) become Curios slots. The four of Baubles are there from the start (amulet, two rings, belt), those mods ask for follow in their order: `cape` is `back`, `gauntlet` is `hands`, any other kind gets a slot of its own name. When bauble mods of 1.7.10 and 1.12.2 want a different number of places in a slot, the larger one counts. A pack that switches on `manualSlotSelection` in `config/Baubles.cfg` has exactly the slots of its list; the stack limits per slot and the kinds allowed in the universal slot are read from there as well. Baubles with an enchantment of its `soulBoundEnchantments` list stay on a player who dies. The others drop in Baubles' turn of the old death event (1.7.10 and 1.12.2): a mod that is asked before Baubles finds them worn, one that is asked after it finds them among the drops. An item in a slot that is no longer there comes back to the player's inventory. The file is never written, and the settings of Baubles' own screen do nothing. A bauble is called when it is put on or taken off, on the server and on the clients (1.12.2: the wearer's); a player who comes in wearing it does not put it on again, it hears Baubles Expanded's `onPlayerLoad` (1.12.2: nothing, as in Baubles). |
 | NotEnoughItems (`codechicken.nei`) | [JEI](https://www.curseforge.com/minecraft/mc-mods/jei) | NEI is skipped; mods' `NEI*Config` plugins run; the input and tooltip handlers they register run in every window with slots; each legacy recipe handler becomes a JEI category drawn by the handler itself ([details](#nei--jei-recipe-categories)); NEI-hidden items are hidden in JEI. NEI always came with CodeChickenLib, so without a 1.7.10 CodeChickenLib jar its API (`codechicken.lib`: `GuiDraw`, `Rectangle4i`, ...) is bridged too (a modern CodeChickenLib in the pack does not count); the transfer areas handlers put on machine GUIs (`getRecipeTransferRectGuis`, `API.setGuiOffset`) work on the machine's screen: left click or the recipe key opens the recipes, right click or the usage key the uses, and a lookup by recipe id opens the viewer at that category. Slot click handlers (`GuiContainerManager.addSlotClickHandler`) run around the screen's own click. NEI's search field and item list (`LayoutManager.searchField`, `ItemPanel`, `ItemInfo.hiddenItems`) are the viewer's: text is read and set there, and `hiddenItems` hides in JEI and EMI as soon as it changes. NEI's options have no screen, but `API.addOption`, `Option`, `DataDumper` and `NEIClientConfig` work on NEI's own `config/NEI/client.cfg`. NEI's panel hooks (`INEIGuiHandler`, `INEIGuiAdapter`, `API.registerNEIGuiHandler`, layout styles, search providers, item subsets) are accepted and ignored, as JEI lays out its own panel. The 1.12.2 build of NEI (mod id `nei`) is skipped beside JEI too. Subtypes an item listed when it registered but no longer lists once the world loaded (its variants were rebuilt from config or another mod's state) are hidden from the recipe viewers too, unless the item still names that subtype. |
 | CodeChickenLib (`codechicken.lib`, 1.7.10) | none (built in) | Without a legacy CodeChickenLib jar the 1.7.10 shim's own implementation answers: `lib.asm`, the render pipeline with its models and light matrix, `lib.vec`, world and chunk extensions, packets and handshakes (ForgeMultipart and the mods on it use all of them). A real jar in the pack is loaded instead. 1.6.4 mods get that version's render types (`IUVTransformation`, `IVertexModifier`), handler signatures and `LangUtil` on top of it. Pictures computed each tick (`TextureFX`) show their first state only. CodeChickenCore is not covered: mods that need it declare it and are reported. For 1.12.2 there is no such implementation: a mod built on the library is told to add its jar. |
 | JEI 4 (`mezz.jei.api`, 1.12.2 only) | [JEI](https://www.curseforge.com/minecraft/mc-mods/jei) | A JEI 1.12.2 jar is skipped; `@JEIPlugin` plugins run on the modern JEI and each legacy category becomes a modern one drawn by the category itself ([details](#jei-112--jei-recipe-categories)). |
@@ -807,18 +807,29 @@ do not see it. 1.7.10 went by the material: a block of the water material was wa
 that now (`MaterialWater1710`, called where the game looks for fluids: `Entity.updateFluidHeightAndDoFluidPushing` and `updateFluidOnEyes`), by the old rules:
 the box without its lowest and highest 0.4 for being in water (`handleWaterMovement`), the share of the block that is filled for the eyes
 (`isInsideOfMaterial`). So `isInWater` and the eyes are true there for everyone who asks: mobs swim up, air runs out, fire goes out, a fall ends softly, the
-splash is heard, digging is slow, water hurts whom it hurts, and a path starts at the surface. Oil of the water material counts, as it did; lava and
-other liquid materials do not. Primed TNT, falling blocks and carts never looked for water and still do not. Items and orbs are in no water by their own word:
+splash is heard, digging is slow, water hurts whom it hurts, and a path starts at the surface. Oil of the water material counts, as it did;
+other liquid materials do not, and lava has its own answer (below). Primed TNT, falling blocks and carts never looked for water and still do not. Items and orbs are in no water by their own word:
 its flow takes them along, and that is all: their fire burns on. The boat of a 1.12.2 mod floats on it by 1.12.2's own rules (`EntityBoat.getBoatStatus`).
 
 What moves an entity in it stays the old motion, once: the block's own flow (`velocityToAddToEntity`, 0.014 a tick); for a living thing
 `MaterialWater1710.travel` in place of the game's water (a push of 0.02, for mobs 0.04, 0.8 of the motion, a fall of 0.02, 0.3 up at a free edge; no lying
 down to swim, no diving by sneaking); 0.8 for arrows, thrown things and fireballs; items and orbs sink as in air; boats and fishing hooks are lifted by
 `LegacyBlockCore.thingInWater` and the game's own lift is left out (`BoatWater1710.moves`, `FishingHookModsWater1710Mixin`). Fish bite on it, in the water of
-1.12.2 mods too. In lava `LegacyBlockCore.entityInside` gives the drag of 0.5, the fall of 0.02, a lift of 0.04 while jumping, fire and damage, and throws up
-items and orbs. What a liquid does to a boat, a hook and to living things in lava comes after all blocks they are in have acted on them, as in `moveEntity`
+1.12.2 mods too. What a liquid does to a boat and a hook comes after all blocks they are in have acted on them, as in `moveEntity`
 (`LiquidLast`), so a thick oil that pulls things down does so at the old pace. A mod's own entity that is not alive looks for a mod's water itself at the start
 of its tick (`ModWater1710`). Not water to: mobs that choose where to spawn or swim to by the block, sponges, and the modern game's fish looking for a way.
+
+**Lava of 1.7.10 and 1.12.2 mods** (`core/MaterialLava`, told to the game in the same place). A block of the lava material is lava to everyone who asks
+`isInLava`: the box without 0.1 at its sides and 0.4 at its ends in any such block, surface or not. Whoever is in it burns, falls half as far, swims up, and
+moves by the old motion (`MaterialWater1710.travel`: a push of 0.02, 0.5 of the motion, a fall of 0.02, 0.3 up at a free edge); its flow carries nobody.
+A dropped item is not carried but thrown up when it comes into another cell and at every 25th tick (`LavaHop`), an orb every tick. No path leads through it
+(`PathType.LAVA`), and nothing spawns in a 1.7.10 mod's liquid. Primed TNT, falling blocks and carts never asked. A block that holds the game's own fluid or a
+modern mod's is left to the game.
+
+**Water of 1.12.2 mods** holds a fluid of the modern game, with a fluid type of its own. `FluidBridge1122.takeOut` takes these out of what the game found
+around an entity: of the water material they are the game's water (`isInWater`: arrows and thrown things slow down, water animals breathe, fire goes out, the
+splash is heard), of any other they push, float, slow and drown nobody, as the material said. The push is 0.014 whatever the viscosity. The eyes keep the
+fluid's own type, which the fog goes by, and count as in water. Items fall in it; orbs and carts are pushed and no more.
 
 With the eyes in a mod's own fluid the fog is the old game's: exponential, thick in the water material (thinner with Respiration or water breathing) and
 nearly opaque in the lava material, in the colour of `updateFogColor` (1.7.10: the material's, 1.12.2: the block's `getFogColor`), darkened by the light at
@@ -1237,6 +1248,10 @@ the one a mod was seen reading):
   answer vanilla's values too. `tools/dev/scan_vanilla_overrides.py .` lists the queries 1.7.10's vanilla classes override
   that neither the shim class nor this rule answers. Left: redstone ore's and tripwire's entity callbacks (the modern blocks run
   them natively for every entity) and the cake's item-render bounds (the cake item is a flat icon).
+- **Where plants may stand (1.7.10, 1.12.2):** the game's own bushes, crops, reeds, cactus, cocoa, vines, snow, fire and torches answer a mod that asks (`canPlaceBlockAt`,
+  `canBlockStay`, `canPlaceBlockOn` or `canSustainBush`) by the old game's rule, not by today's soils (a 1.7.10 dead bush: sand and clay, not grass; test `GroundRulesTest`,
+  answers of the original classes). One difference to the original: a plant of the game that a mod ticks itself falls only where today's game would not let it stand either,
+  so a growth accelerator does not break a flower on moss.
 - **What 1.7.10's registration gave each object:** a vanilla block shell takes 1.7.10's own values: hardness, resistance, light, opacity,
   slipperiness, step sound, material, creative tab, neighbour brightness, random ticks, and per metadata the map colour, dropped item
   and damage, and the usual quantity. A vanilla item takes its creative tab, 3D rendering, enchantability and rarity per metadata.
@@ -1264,6 +1279,14 @@ the one a mod was seen reading):
   `displayGui`, `displayGUIChest`, `openEditSign` and their kin. The game's blocks and entities ask that object, not only the modern player behind it.
 - **Locked slots:** a coremod's question at the start of `Container.slotClick` or `EntityPlayer.dropItem(boolean)` is asked for every window, the
   player's inventory included, and for the drop key (`CoremodSitesClicks`).
+
+- **A used-up stack** answers as air for 1.11.2 and 1.12.2 mods (`getItem`, `getRarity`, `hasTagCompound` and more), as Minecraft did from 1.11 on. Older mods get
+  the item it was ([1.10.2](Legacy-1.10.2.md)).
+- **`splitStack` of more than there is (1.7.10), a deliberate difference:** the original answers a stack of the asked size and leaves a negative one, so items
+  come from nothing. Here it gives what there is.
+- **Statistics per block and item (1.7.10):** `StatList.mineBlockStatArray`, `objectUseStats`, `objectCraftStats` and `objectBreakStats` are filled by number
+  after the mods have loaded, and again when a world changes the numbers. They count in the modern statistics of the same block or item. Every item has a
+  "crafted" figure (the original made one for what a recipe makes), because recipes are read later here.
 
 ## Enchantments in a stack's NBT
 
@@ -1833,6 +1856,9 @@ Forge let an item decide what of a stack's data a client gets. 1.21.1 sends the 
 item's own override where the network form of a stack is written (`ItemStack.OPTIONAL_STREAM_CODEC`, which every packet with a stack uses: slots,
 containers, entity data, equipment, recipes). The vanilla codec has no hook, so it is a mixin (`ItemStackShareTag1122Mixin`). Only items whose class
 declares the method are asked; every other stack costs one class lookup.
+
+A stack a mod writes into a message of its own (`PacketBuffer`, 1.7.10's `ByteBufUtils`) has the original's bytes first, so a mod that reads them by hand
+finds what it expects. What the old form cannot hold follows in our form, and both readers understand both (`SentStacks1710`, `SentStacks1122`).
 
 | Mods | Asked | Where |
 | --- | --- | --- |

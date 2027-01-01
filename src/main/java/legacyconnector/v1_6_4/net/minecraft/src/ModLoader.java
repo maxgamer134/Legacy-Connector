@@ -258,10 +258,13 @@ public class ModLoader {
 
     /** {@code ModLoader.addBiome(biome)}: the biome joins the default world type's list (same as Forge's {@code GameRegistry.addBiome}). */
     public static void addBiome(BiomeGenBase biome) {
-        if (biome != null) legacyconnector.v1_7_10.net.minecraft.world.WorldType.DEFAULT.addNewBiome(biome);
+        if (biome != null) org.kylebeep.legacyconnector.v1_6_4.bridge.TypeBiomes.addNewBiome(legacyconnector.v1_7_10.net.minecraft.world.WorldType.DEFAULT, biome);
     }
 
-    public static void addTrade(int profession, TradeEntry entry) {}
+    /** {@code ModLoader.addTrade(profession, entry)}, 1.3.2 to 1.6.4: villagers of the profession (0 to 5) may offer it. */
+    public static void addTrade(int profession, TradeEntry entry) {
+        org.kylebeep.legacyconnector.v1_6_4.bridge.ModLoaderTrades164.add(profession, entry);
+    }
 
     /** The containers {@link #serverOpenWindow} opens, until the player's menu takes them. */
     private static final java.util.Map<EntityPlayer, legacyconnector.v1_7_10.net.minecraft.inventory.Container> OPENING = new java.util.concurrent.ConcurrentHashMap<>();
@@ -698,7 +701,7 @@ public class ModLoader {
     }
 
     public static void removeBiome(BiomeGenBase biome) {
-        if (biome != null) legacyconnector.v1_7_10.net.minecraft.world.WorldType.DEFAULT.removeBiome(biome);
+        if (biome != null) org.kylebeep.legacyconnector.v1_6_4.bridge.TypeBiomes.removeBiome(legacyconnector.v1_7_10.net.minecraft.world.WorldType.DEFAULT, biome);
     }
 
     /**

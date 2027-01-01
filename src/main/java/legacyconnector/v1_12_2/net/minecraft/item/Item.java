@@ -527,9 +527,9 @@ public class Item extends IForgeRegistryEntry.Impl<Item> {
     public EnumRarity getRarity(ItemStack stack) {
         if (mcc$vanilla != null) {
             var v = mcc$vanilla.constant(stack == null ? 0 : stack.mcc$rawDamage(), "rarity", EnumRarity.class);
-            if (v != null) return v;
+            if (v != null && v != EnumRarity.COMMON) return v;
         }
-        return EnumRarity.COMMON;
+        return stack != null && stack.isItemEnchanted() ? EnumRarity.RARE : EnumRarity.COMMON;
     }
 
     public int getItemEnchantability() {

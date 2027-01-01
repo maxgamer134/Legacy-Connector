@@ -198,6 +198,7 @@ public class GlStateManager {
     public static void glBlendEquation(int blendEquation) {
         if (org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.on) org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.op("GSM.glBlendEquation", blendEquation);
         if (!RenderSystem.isOnRenderThread()) return;
+        if (org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.recording() && org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists.record(() -> glBlendEquation(blendEquation))) return;
         org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$beforeGlChange(0x8009); // GL_BLEND_EQUATION
         RenderSystem.blendEquation(blendEquation);
     }

@@ -395,6 +395,8 @@ public final class LegacyConfig {
             perf.releaseLoaderData = true
             # One loading warning listing translated mods with unresolved references or heavy stub use, shown once per set of mods.
             warnings.riskyMods = true
+            # One loading warning naming the files of the mods folders that were not loaded, each with the reason.
+            warnings.refusedFiles = true
             # A message to the operator (console, and chat on joining) when a mod needs a library whose installed 1.21.1 build lacks much of what the mod
             # uses: which mod, which library and which version to install. Shown once per change of the mods concerned.
             warnings.nativeLibraries = true

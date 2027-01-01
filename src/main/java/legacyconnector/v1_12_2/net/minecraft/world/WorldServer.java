@@ -127,7 +127,7 @@ public class WorldServer extends World implements legacyconnector.v1_12_2.net.mi
         Runnable run = () -> {
             try {
                 org.kylebeep.legacyconnector.v1_12_2.bridge.ChunkSections1122.settleAll();
-                task.run();
+                org.kylebeep.legacyconnector.v1_12_2.bridge.PacketThread1122.scheduled(task);
                 future.set(null);
             } catch (Throwable t) {
                 future.setException(t);
@@ -142,7 +142,7 @@ public class WorldServer extends World implements legacyconnector.v1_12_2.net.mi
     @Override
     public boolean isCallingFromMinecraftThread() {
         ServerLevel s = server();
-        return s == null || s.getServer().isSameThread();
+        return !org.kylebeep.legacyconnector.v1_12_2.bridge.PacketThread1122.handling() && (s == null || s.getServer().isSameThread());
     }
 
     public Entity getEntityFromUuid(java.util.UUID uuid) {
@@ -261,6 +261,12 @@ public class WorldServer extends World implements legacyconnector.v1_12_2.net.mi
     // ------------------------------------------------------------------ area W: particles to players, chunk map
 
     private legacyconnector.v1_12_2.net.minecraft.server.management.PlayerChunkMap mcc$playerChunkMap;
+
+    @Override
+    public void mcc$letGo() {
+        super.mcc$letGo();
+        mcc$playerChunkMap = null;
+    }
 
     public legacyconnector.v1_12_2.net.minecraft.server.management.PlayerChunkMap getPlayerChunkMap() {
         // the chunk map only lists the watchers of chunks (no block access), so a mod asking while its chunk generates (Actually Additions' tiles

@@ -41,6 +41,7 @@ public final class Features1171 {
         DeferredRegister<Feature<?>> features = DeferredRegister.create(Registries.FEATURE, "legacyconnector");
         features.register("decorated_1171", () -> DecoratedFeature1171.INSTANCE);
         features.register("random_patch_1171", () -> RandomPatchFeature1171.INSTANCE);
+        features.register("growing_plant_1171", () -> GrowingPlantFeature1171.INSTANCE);
         features.register("ice_patch_1171", () -> IcePatchFeature1171.INSTANCE);
         features.register("disk_1182", () -> DiskReplaceFeature1182.INSTANCE);
         features.register(modBus);

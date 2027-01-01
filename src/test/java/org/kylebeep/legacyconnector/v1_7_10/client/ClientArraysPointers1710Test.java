@@ -157,4 +157,87 @@ class ClientArraysPointers1710Test {
         assertEquals(-1.0F, ClientArrays.arrayValue(ClientArrays.NORMAL_ARRAY, 0, 2));
         assertEquals(1.0F, ClientArrays.arrayValue(ClientArrays.NORMAL_ARRAY, 1, 1));
     }
+
+    private static ByteBuffer direct(int bytes) {
+        return ByteBuffer.allocateDirect(bytes).order(ByteOrder.nativeOrder());
+    }
+
+    /** A mod's own tessellator points into its whole buffer for every polygon it draws. */
+    @Test
+    void aPointerIntoALargeBufferCopiesNothing() {
+        var data = direct(8 << 20).asFloatBuffer();
+        data.position(3);
+        ClientArrays.setPointer(ClientArrays.VERTEX_ARRAY, 3, GL11.GL_FLOAT, 40, data);
+        var threads = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
+        long before = threads.getCurrentThreadAllocatedBytes();
+        for (int i = 0; i < 20; i++) ClientArrays.setPointer(ClientArrays.VERTEX_ARRAY, 3, GL11.GL_FLOAT, 40, data);
+        long made = threads.getCurrentThreadAllocatedBytes() - before;
+        org.junit.jupiter.api.Assertions.assertTrue(made < 1 << 20, made + " bytes");
+        assertEquals(3, data.position());
+    }
+
+    /** GL reads the memory when it draws. */
+    @Test
+    void whatIsWrittenAfterThePointerCallIsRead() {
+        var bytes = direct(256);
+        var floats = bytes.asFloatBuffer();
+        floats.position(3);
+        ClientArrays.setPointer(ClientArrays.VERTEX_ARRAY, 3, GL11.GL_FLOAT, 0, floats);
+        floats.put(3, 7.5F).put(3 + 4, -2F);
+        assertEquals(7.5F, ClientArrays.arrayValue(ClientArrays.VERTEX_ARRAY, 0, 0));
+        assertEquals(-2F, ClientArrays.arrayValue(ClientArrays.VERTEX_ARRAY, 1, 1));
+        var doubles = bytes.asDoubleBuffer();
+        doubles.position(2);
+        ClientArrays.setPointer(ClientArrays.VERTEX_ARRAY, 3, DOUBLE, 0, doubles);
+        doubles.put(3, 1.25);
+        assertEquals(1.25F, ClientArrays.arrayValue(ClientArrays.VERTEX_ARRAY, 0, 1));
+        var shorts = bytes.asShortBuffer();
+        shorts.position(5);
+        ClientArrays.setPointer(ClientArrays.TEXTURE_COORD_ARRAY, 2, SHORT, 0, shorts);
+        shorts.put(6, (short) 9);
+        assertEquals(9F, ClientArrays.arrayValue(ClientArrays.TEXTURE_COORD_ARRAY, 0, 1));
+        bytes.position(8);
+        ClientArrays.setPointer(ClientArrays.VERTEX_ARRAY, 3, GL11.GL_FLOAT, 0, bytes);
+        bytes.putFloat(12, 3.5F);
+        assertEquals(3.5F, ClientArrays.arrayValue(ClientArrays.VERTEX_ARRAY, 0, 1));
+        bytes.position(16);
+        ClientArrays.interleaved(GL11.GL_T2F_V3F, 0, bytes);
+        bytes.putFloat(16, 0.5F).putFloat(24, 4F);
+        assertEquals(0.5F, ClientArrays.arrayValue(ClientArrays.TEXTURE_COORD_ARRAY, 0, 0));
+        assertEquals(4F, ClientArrays.arrayValue(ClientArrays.VERTEX_ARRAY, 0, 0));
+    }
+
+    /** Numbers of the other byte order cannot be read where they lie. */
+    @Test
+    void theOtherByteOrderIsTurnedRound() {
+        var other = ByteBuffer.allocateDirect(64).order(ByteOrder.nativeOrder() == ByteOrder.LITTLE_ENDIAN ? ByteOrder.BIG_ENDIAN : ByteOrder.LITTLE_ENDIAN).asFloatBuffer();
+        other.put(1, 6.5F);
+        ClientArrays.setPointer(ClientArrays.VERTEX_ARRAY, 3, GL11.GL_FLOAT, 0, other);
+        assertEquals(6.5F, ClientArrays.arrayValue(ClientArrays.VERTEX_ARRAY, 0, 1));
+    }
+
+    /** The arrays keep the memory they point into. */
+    @Test
+    void theMemoryStaysWhileAnArrayPointsThere() throws Exception {
+        var seen = pointIntoNewMemory();
+        for (int i = 0; i < 5; i++) {
+            System.gc();
+            Thread.sleep(20);
+        }
+        org.junit.jupiter.api.Assertions.assertNotNull(seen.get());
+        assertEquals(8.5F, ClientArrays.arrayValue(ClientArrays.VERTEX_ARRAY, 0, 0));
+        ClientArrays.setPointer(ClientArrays.VERTEX_ARRAY, 3, GL11.GL_FLOAT, 0, 0L);
+        for (int i = 0; i < 50 && seen.get() != null; i++) {
+            System.gc();
+            Thread.sleep(20);
+        }
+        org.junit.jupiter.api.Assertions.assertNull(seen.get(), "and no longer");
+    }
+
+    private static java.lang.ref.WeakReference<?> pointIntoNewMemory() {
+        var data = direct(64).asFloatBuffer();
+        data.put(0, 8.5F);
+        ClientArrays.setPointer(ClientArrays.VERTEX_ARRAY, 3, GL11.GL_FLOAT, 0, data);
+        return new java.lang.ref.WeakReference<>(data);
+    }
 }

@@ -82,6 +82,7 @@ public class MapStorage {
         if (known != null) return known;
         if (files != null) return ofHandler(clazz, dataIdentifier);
         org.kylebeep.legacyconnector.core.SavedDataFiles.adoptOriginal(storage, dataIdentifier);
+        org.kylebeep.legacyconnector.core.SavedDataFiles.adoptOlder(storage, dataIdentifier, org.kylebeep.legacyconnector.compat.jdk.LegacyPrefixes.API_1122);
         Adapter adapter = (Adapter) org.kylebeep.legacyconnector.core.LayerSavedData.load(storage, file(dataIdentifier), VERSION, tag -> Adapter.load(create(clazz, dataIdentifier), tag));
         if (adapter == null || adapter.legacy == null || !clazz.isInstance(adapter.legacy)) return null;
         synchronized (this) {
@@ -263,6 +264,7 @@ public class MapStorage {
         }
 
         synchronized int next(String key) {
+            org.kylebeep.legacyconnector.compat.jdk.SavedNameKeys.adopt(counts, key, org.kylebeep.legacyconnector.compat.jdk.LegacyPrefixes.API_1122);
             short id = (short) (counts.getOrDefault(key, (short) -1) + 1);
             counts.put(key, id);
             markDirty();
@@ -280,7 +282,7 @@ public class MapStorage {
 
         @Override
         public synchronized void readFromNBT(NBTTagCompound tag) {
-            for (String k : tag.getKeySet()) counts.put(k, tag.getShort(k));
+            for (String k : tag.mcc$modern().getAllKeys()) counts.put(k, tag.mcc$modern().getShort(k));
         }
 
         @Override

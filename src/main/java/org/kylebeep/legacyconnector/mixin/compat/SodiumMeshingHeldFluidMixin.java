@@ -6,6 +6,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
+import org.kylebeep.legacyconnector.compat.ChunkMeshRules;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.HeldFluids1122;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
@@ -26,9 +27,6 @@ public abstract class SodiumMeshingHeldFluidMixin {
             at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;getFluidState()Lnet/minecraft/world/level/material/FluidState;", remap = false),
             remap = false, require = 0)
     private FluidState legacyconnector$heldFluidMeshing(BlockState state, Operation<FluidState> original, @Local(ordinal = 0) BlockPos.MutableBlockPos pos) {
-        FluidState own = original.call(state);
-        if (!own.isEmpty() || !HeldFluids1122.any() || pos == null) return own;
-        FluidState held = HeldFluids1122.at(net.minecraft.client.Minecraft.getInstance().level, pos);
-        return held == null ? own : held;
+        return ChunkMeshRules.fluid(original.call(state), net.minecraft.client.Minecraft.getInstance().level, pos);
     }
 }

@@ -72,9 +72,9 @@ public class ForgeVersion {
         return Status.UP_TO_DATE;
     }
 
-    /** The newest Forge version known (the one presented). */
-    public static ComparableVersion getTarget() {
-        return new ComparableVersion(getVersion());
+    /** The newer Forge the update check found, or null: the layer runs no online check. */
+    public static String getTarget() {
+        return null;
     }
 
     public static int getMajorVersion() {

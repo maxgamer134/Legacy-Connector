@@ -1,11 +1,13 @@
 package org.kylebeep.legacyconnector.v1_7_10.client;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReferenceArray;
+import net.minecraft.resources.ResourceLocation;
 import org.kylebeep.legacyconnector.core.flags.Flags;
 
 /**
@@ -72,7 +74,20 @@ public final class DisplayLists {
     private static final ThreadLocal<Recording> RECORDING = new ThreadLocal<>();
     private static final ThreadLocal<int[]> DEPTH = ThreadLocal.withInitial(() -> new int[1]);
 
-    private record Recording(int id, List<Runnable> actions, boolean execute, List<String> sprites) {}
+    private static final class Recording {
+        final int id;
+        final List<Runnable> actions = new ArrayList<>();
+        final boolean execute;
+        /** The animated icons the list draws, see {@link #drawsSprite}. */
+        final List<String> sprites = new ArrayList<>(0);
+        /** The texture the list's code believes bound (1.12.2's state cache, see {@link #recordBind}); null when that is not known. */
+        ResourceLocation bound = RenderContext.texture();
+
+        Recording(int id, boolean execute) {
+            this.id = id;
+            this.execute = execute;
+        }
+    }
 
     /** The list being called from outside any list; render thread only. */
     private static Entry calling;
@@ -107,7 +122,7 @@ public final class DisplayLists {
         return id >= 0 && id < PAGES * PAGE;
     }
 
-    private static Entry get(int id) {
+    static Entry get(int id) {
         if (!inTable(id)) return OTHER.get(id);
         AtomicReferenceArray<Entry> page = TABLE.get(id >>> PAGE_BITS);
         return page == null ? null : page.get(id & (PAGE - 1));
@@ -149,16 +164,25 @@ public final class DisplayLists {
      * GL calls check it before building the action they would record (a lambda per call otherwise).
      */
     private static final AtomicInteger COMPILING = new AtomicInteger();
+    /** Whether the render thread compiles one: a list another thread began and never ended would cost each of its calls the lookup. */
+    private static boolean renderThreadRecords;
+
+    /** Sets the list this thread compiles; null: none. */
+    private static void recordingIs(Recording r) {
+        if (r == null) RECORDING.remove();
+        else RECORDING.set(r);
+        if (RenderSystem.isOnRenderThread()) renderThreadRecords = r != null;
+    }
 
     public static void begin(int list, int mode) {
         if (RECORDING.get() == null) COMPILING.incrementAndGet();
-        RECORDING.set(new Recording(list, new ArrayList<>(), mode == GL_COMPILE_AND_EXECUTE, new ArrayList<>(0)));
+        recordingIs(new Recording(list, mode == GL_COMPILE_AND_EXECUTE));
     }
 
     public static void end() {
         Recording r = RECORDING.get();
         if (r == null) return;
-        RECORDING.remove();
+        recordingIs(null);
         COMPILING.decrementAndGet();
         Entry made = new Entry(r.actions.toArray(EMPTY));
         if (!r.sprites.isEmpty()) made.sprites = r.sprites.toArray(new String[0]);
@@ -169,7 +193,7 @@ public final class DisplayLists {
     public static void compile(int id, Runnable body) {
         Recording outer = RECORDING.get();
         if (outer != null) {
-            RECORDING.remove();
+            recordingIs(null);
             COMPILING.decrementAndGet();
         }
         try {
@@ -182,7 +206,7 @@ public final class DisplayLists {
         } finally {
             if (outer != null) {
                 COMPILING.incrementAndGet();
-                RECORDING.set(outer);
+                recordingIs(outer);
             }
         }
     }
@@ -207,7 +231,7 @@ public final class DisplayLists {
     }
 
     public static boolean recording() {
-        return COMPILING.get() != 0 && RECORDING.get() != null;
+        return COMPILING.get() != 0 && (RenderSystem.isOnRenderThread() ? renderThreadRecords : RECORDING.get() != null);
     }
 
     /**
@@ -219,6 +243,22 @@ public final class DisplayLists {
         Recording r = RECORDING.get();
         if (r == null) return false;
         r.actions.add(action);
+        return !r.execute;
+    }
+
+    /**
+     * Keeps a bind of a texture in the list being compiled, as the driver kept the {@code glBindTexture} both games' texture managers end in: a call
+     * of the list draws with that texture whatever is bound then, and leaves it bound. 1.12.2 ({@code cached}) made the GL call only when its state
+     * manager had another texture noted, so binding the texture that is already bound is not part of its list.
+     *
+     * @return as {@link #record}
+     */
+    public static boolean recordBind(ResourceLocation texture, boolean cached, Runnable bind) {
+        Recording r = RECORDING.get();
+        if (r == null) return false;
+        if (cached && texture != null && texture.equals(r.bound)) return !r.execute;
+        r.bound = texture;
+        r.actions.add(bind);
         return !r.execute;
     }
 
@@ -264,7 +304,7 @@ public final class DisplayLists {
 
     /** Baked list counts for logs and probes. */
     public static String bakeStats() {
-        return BakedLists.stats() + ", " + KeptDraw.Layers.writtenOut + " written out for another pass";
+        return BakedLists.stats() + ", " + COMPILING.get() + " being compiled, " + KeptArrays.stats() + ", " + KeptDraw.Layers.writtenOut + " written out for another pass";
     }
 
     /** Drops every baked mesh (the atlas was stitched again: the baked texture coordinates are stale). */

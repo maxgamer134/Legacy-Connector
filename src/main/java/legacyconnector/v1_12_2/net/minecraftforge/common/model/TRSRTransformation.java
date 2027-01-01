@@ -40,6 +40,7 @@ public final class TRSRTransformation implements IModelState, ITransformation {
 
     public TRSRTransformation(ItemTransformVec3f transform) {
         this(toVecmath(transform.translation), quatFromXYZDegrees(toVecmath(transform.rotation)), toVecmath(transform.scale), null);
+        mcc$ofGame = transform.mcc$ofGame;
     }
 
     public TRSRTransformation(ModelRotation rotation) {
@@ -63,7 +64,7 @@ public final class TRSRTransformation implements IModelState, ITransformation {
         this(getMatrix(facing));
     }
 
-    private static Vector3f toVecmath(legacyconnector.v1_12_2.org.lwjgl.util.vector.Vector3f v) {
+    public static Vector3f toVecmath(legacyconnector.v1_12_2.org.lwjgl.util.vector.Vector3f v) {
         return new Vector3f(v.x, v.y, v.z);
     }
 
@@ -130,7 +131,7 @@ public final class TRSRTransformation implements IModelState, ITransformation {
         if (b.isIdentity()) return this;
         Matrix4f m = getMatrix();
         m.mul(b.getMatrix());
-        return new TRSRTransformation(m);
+        return new TRSRTransformation(m).mcc$from(mcc$ofGame || b.mcc$ofGame);
     }
 
     public TRSRTransformation inverse() {
@@ -144,8 +145,17 @@ public final class TRSRTransformation implements IModelState, ITransformation {
         return this == IDENTITY || matrix.equals(IDENTITY.matrix);
     }
 
+    /** Made of an item transform that has the newer game's form already ({@code ItemTransformVec3f.mcc$ofGame}); kept through moves and joins. */
+    private boolean mcc$ofGame;
+
+    private TRSRTransformation mcc$from(boolean ofGame) {
+        mcc$ofGame = ofGame;
+        return this;
+    }
+
     @Override
     public Matrix4f getMatrix() {
+        if (mcc$ofGame) org.kylebeep.legacyconnector.v1_12_2.client.CodeModels18.gave();
         return (Matrix4f) matrix.clone();
     }
 
@@ -291,12 +301,13 @@ public final class TRSRTransformation implements IModelState, ITransformation {
         return ret;
     }
 
+    /** Forge 1.8.9: the vector holds the turns about x, y and z; they are made in the order y, x, z. */
     public static Quat4f quatFromYXZDegrees(Vector3f yxz) {
-        return quatFromYXZ((float) Math.toRadians(yxz.x), (float) Math.toRadians(yxz.y), (float) Math.toRadians(yxz.z));
+        return quatFromYXZ((float) Math.toRadians(yxz.y), (float) Math.toRadians(yxz.x), (float) Math.toRadians(yxz.z));
     }
 
     public static Quat4f quatFromYXZ(Vector3f yxz) {
-        return quatFromYXZ(yxz.x, yxz.y, yxz.z);
+        return quatFromYXZ(yxz.y, yxz.x, yxz.z);
     }
 
     public static Quat4f quatFromYXZ(float y, float x, float z) {
@@ -358,7 +369,7 @@ public final class TRSRTransformation implements IModelState, ITransformation {
         ret.mul(tmp, ret);
         tmp.m03 = tmp.m13 = tmp.m23 = -.5f;
         ret.mul(tmp);
-        return new TRSRTransformation(ret);
+        return new TRSRTransformation(ret).mcc$from(transform.mcc$ofGame);
     }
 
     public static TRSRTransformation blockCornerToCenter(TRSRTransformation transform) {
@@ -369,7 +380,7 @@ public final class TRSRTransformation implements IModelState, ITransformation {
         ret.mul(tmp, ret);
         tmp.m03 = tmp.m13 = tmp.m23 = .5f;
         ret.mul(tmp);
-        return new TRSRTransformation(ret);
+        return new TRSRTransformation(ret).mcc$from(transform.mcc$ofGame);
     }
 
     public static Matrix4f toVecmath(legacyconnector.v1_12_2.org.lwjgl.util.vector.Matrix4f m) {

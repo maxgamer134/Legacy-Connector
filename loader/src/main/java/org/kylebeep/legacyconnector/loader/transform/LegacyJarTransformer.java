@@ -200,6 +200,23 @@ public final class LegacyJarTransformer {
         return this;
     }
 
+    private List<LegacyJar> annotationMixinSet;
+    private org.kylebeep.legacyconnector.loader.transform.compat.AnnotationMixins1122 annotationMixins;
+
+    /** The set whose annotation mixins ({@link org.kylebeep.legacyconnector.loader.transform.compat.AnnotationMixins1122}) are applied to its 1.12.2 jars. */
+    public LegacyJarTransformer annotationMixins(List<LegacyJar> set) {
+        this.annotationMixinSet = List.copyOf(set);
+        this.annotationMixins = null;
+        return this;
+    }
+
+    /** Read from the jars when the first 1.12.2 jar is: a launch that translates nothing reads none. */
+    private synchronized org.kylebeep.legacyconnector.loader.transform.compat.AnnotationMixins1122 annotationMixins() {
+        if (annotationMixins == null) annotationMixins = org.kylebeep.legacyconnector.loader.transform.compat.AnnotationMixins1122.of(annotationMixinSet,
+                id -> presentMods.getOrDefault(LegacyVersion.V1_12_2, java.util.Set.of()).contains(id));
+        return annotationMixins;
+    }
+
     /** {@code others}: original class names of the other jars of the set; {@code peers}: their classes (empty while the jars are only scanned). */
     private Contents readPatched(LegacyJar jar, java.util.Set<String> others, Map<String, ClassInfo> peers) throws IOException {
         Contents c = readBeforeCoremods(jar, others);
@@ -239,6 +256,16 @@ public final class LegacyJarTransformer {
     }
 
     private Contents afterCoremods(LegacyJar jar, Contents c, Map<String, ClassInfo> peers) throws IOException {
+        if (annotationMixinSet != null && jar.version == LegacyVersion.V1_12_2) {
+            var mixins = annotationMixins();
+            int[] changed = {0};
+            if (!mixins.isEmpty()) c.classes.replaceAll((name, bytes) -> {
+                byte[] result = name.startsWith("META-INF/") ? bytes : mixins.apply(bytes);
+                if (result != bytes) changed[0]++;
+                return result;
+            });
+            if (changed[0] > 0) c.notes.add("Annotation mixins of the set add members to " + changed[0] + " class(es) of this jar");
+        }
         if (patcher != null) {
             // what coremods added to Minecraft's classes (interfaces and their accessors) becomes mixins on the shim classes, translated with the jar
             CoremodAdditionMixins.addTo(jar, c.classes, shim);

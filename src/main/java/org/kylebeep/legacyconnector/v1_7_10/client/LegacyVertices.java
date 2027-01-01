@@ -15,16 +15,29 @@ import java.util.List;
 public final class LegacyVertices {
     public static final int GL_POINTS = 0, GL_LINES = 1, GL_LINE_LOOP = 2, GL_LINE_STRIP = 3, GL_TRIANGLES = 4,
             GL_TRIANGLE_STRIP = 5, GL_TRIANGLE_FAN = 6, GL_QUADS = 7, GL_QUAD_STRIP = 8, GL_POLYGON = 9;
-    /** Doubles per vertex: x, y, z, u, v, argb, light, own colour, own light (set by setBrightness, not the context's), normal
+    /** Doubles per vertex: x, y, z, u, v, argb, light, own colour, own light (set by setBrightness, not the context's;
+     * {@link #LIGHT_OF_PLACE} when that is the world's light in front of a standard block's face), normal
      * current when the vertex was added (three signed bytes like 1.7.10's Tessellator, bit 24 set; 0 = none), atlas UV (1 when its UVs came
      * from an atlas icon while a block was captured, see {@link RenderContext#takeAtlasUv}). */
     public static final int STRIDE = 14;
-    /** A vertex's normal slot after the mod wrote the normal into the raw buffer itself. */
+    /** Set in a vertex's normal slot when the mod wrote the normal into the raw buffer itself; the three bytes it wrote are below it. */
     public static final int RAW_NORMAL = 0x2000000;
+
+    /** The normal slot of a vertex whose normal the mod wrote into the raw buffer. */
+    public static int rawNormal(int written) {
+        return RAW_NORMAL | written & 0xFFFFFF;
+    }
+
+    private static boolean hasRawNormal(double[] v) {
+        return v.length > 9 && ((int) v[9] & RAW_NORMAL) != 0;
+    }
+
     /** Index of the atlas-UV tag in a vertex array. */
     public static final int ATLAS_UV = 10;
     /** Index of the mark of a standard block's face (see {@link #standardFaces}) in a vertex array. */
     public static final int STANDARD = 11;
+    /** The own-light mark of a brightness that is the world's light in front of the face (see {@link #lightOfPlace}). */
+    static final double LIGHT_OF_PLACE = 2.0D;
     /** The q its texture coordinates (slots 3 and 4) were divided by, see RenderContext.quad. */
     public static final int Q = 12;
     /** 1 on a corner whose edge to the next is not drawn when the face is drawn as lines ({@code glEdgeFlag}). */
@@ -41,6 +54,7 @@ public final class LegacyVertices {
     private int argb = 0xFFFFFFFF;
     private boolean hasColor;
     private int light = -1;
+    private boolean lightOfPlace;
     private float nx, ny = 1, nz;
     private boolean hasNormal;
     /** Packed normal of the next vertex (see STRIDE), and whether the draw set different normals (one per face or vertex). */
@@ -127,6 +141,19 @@ public final class LegacyVertices {
         for (int i = 0; i < vertices.size(); i++) vertices.get(i)[7] = 1.0D;
     }
 
+    /** The current texture coordinates, which every vertex takes that brings none; they outlive a draw. */
+    double currentU() {
+        return u;
+    }
+
+    double currentV() {
+        return v;
+    }
+
+    double currentQ() {
+        return q;
+    }
+
     public void color(float r, float g, float b, float a) {
         if (colorDisabled) return;
         argb = clamp(a) << 24 | clamp(r) << 16 | clamp(g) << 8 | clamp(b);
@@ -157,8 +184,14 @@ public final class LegacyVertices {
         return Math.max(0, Math.min(255, (int) (f * 255.0F)));
     }
 
+    /** The light just set is the world's own in front of a standard block's face: a bright one is no glow of the block. Until the next {@link #light}. */
+    public void lightOfPlace() {
+        lightOfPlace = true;
+    }
+
     public void light(int packed) {
         this.light = packed;
+        this.lightOfPlace = false;
     }
 
     public void normal(float x, float y, float z) {
@@ -265,12 +298,38 @@ public final class LegacyVertices {
         a[6] = light >= 0 ? light : RenderContext.vertexLight(s);
         // [7]: the vertex carries its own colour; otherwise it takes the colour current when the geometry is emitted (display lists replay later)
         a[7] = hasColor ? 1.0D : 0.0D;
-        a[8] = light >= 0 ? 1.0D : 0.0D;
+        a[8] = light < 0 ? 0.0D : lightOfPlace ? LIGHT_OF_PLACE : 1.0D;
         a[9] = hasNormal ? packedNormal : 0;
         a[ATLAS_UV] = RenderContext.takeAtlasUv() ? 1.0D : 0.0D;
         a[STANDARD] = standardFaces ? 1.0D : 0.0D;
         a[Q] = q;
         a[NO_EDGE] = noEdge ? 1.0D : 0.0D;
+        vertices.add(a);
+    }
+
+    /**
+     * A vertex a mod wrote into 1.7.10's raw buffer itself: its place as it is (the mod added the translation), {@code light} and {@code normal} (three signed
+     * bytes) -1 when the draw has none.
+     */
+    public void rawVertex(float x, float y, float z, float u, float v, boolean ownColor, int color, int light, int normal) {
+        RenderContext.State s = ownColor && light >= 0 ? null : RenderContext.state();
+        int n = spare.size();
+        double[] a = n > 0 ? spare.remove(n - 1) : new double[STRIDE];
+        if (normal >= 0) normal((byte) normal / 127.0F, (byte) (normal >> 8) / 127.0F, (byte) (normal >> 16) / 127.0F);
+        a[0] = x;
+        a[1] = y;
+        a[2] = z;
+        a[3] = u;
+        a[4] = v;
+        a[5] = (ownColor ? color : RenderContext.argb(s)) & 0xFFFFFFFFL;
+        a[6] = light >= 0 ? light : RenderContext.vertexLight(s);
+        a[7] = ownColor ? 1.0D : 0.0D;
+        a[8] = light >= 0 ? 1.0D : 0.0D;
+        a[9] = normal >= 0 ? packedNormal : 0;
+        a[ATLAS_UV] = RenderContext.takeAtlasUv() ? 1.0D : 0.0D;
+        a[STANDARD] = 0.0D;
+        a[Q] = 1.0D;
+        a[NO_EDGE] = 0.0D;
         vertices.add(a);
     }
 
@@ -437,6 +496,14 @@ public final class LegacyVertices {
         st.ownNormal = s.hasNormal;
         try {
             for (int q = 0, n = corners.length / 4; q < n; q++) {
+                if (hasRawNormal(corners[q * 4]) && !st.itemBrightness.isEmpty()) {
+                    // lit by what the mod wrote, as at the first emit
+                    emitFilled(st, s, corners[q * 4], corners[q * 4 + 1], corners[q * 4 + 2], corners[q * 4 + 3]);
+                    st.flatGuiQuad = !s.hasNormal && gui;
+                    st.noOwnNormal = !s.hasNormal;
+                    st.ownNormal = s.hasNormal;
+                    continue;
+                }
                 float fx, fy, fz;
                 if (!s.hasNormal && gui) {
                     // see emitFilled: GL's default current normal, facing the viewer
@@ -762,7 +829,16 @@ public final class LegacyVertices {
         float fx = s.nx(), fy = s.ny(), fz = s.nz();
         boolean gui = RenderContext.gui(st) != null;
         float[] own = variedNormal(s, a, b, c);
-        if (!st.itemBrightness.isEmpty() && a.length > 9 && a[9] == RAW_NORMAL) {
+        if (!st.itemBrightness.isEmpty() && hasRawNormal(a) && RenderContext.followsOwnLights(st)) {
+            // the item set its lights itself, and they are followed: what it wrote is lit by them as GL did it. Its lights are turned with it,
+            // so straight up, which stands for the full light below, is the side they leave dark (#293)
+            int p = (int) a[9];
+            fx = (byte) p / 127.0F;
+            fy = (byte) (p >> 8) / 127.0F;
+            fz = (byte) (p >> 16) / 127.0F;
+            // the slot's GL_RESCALE_NORMAL only undoes the matrix: a normal written half as long is lit half as much
+            if (!st.normalizeNormals) st.normalLength = (float) Math.sqrt(fx * fx + fy * fy + fz * fz);
+        } else if (!st.itemBrightness.isEmpty() && hasRawNormal(a)) {
             // Such an item is lit evenly and fully (1.7.10 had its lights relative to the item there): as a block's top face here,
             // not each face by its own direction, which left the cover darker than its block (#293)
             fx = 0.0F;
@@ -797,7 +873,7 @@ public final class LegacyVertices {
         }
         st.flatGuiQuad = !s.hasNormal() && gui;
         // not the items lit as a block's top face above: they keep that normal
-        st.noOwnNormal = !s.hasNormal() && own == null && !(a.length > 9 && a[9] == RAW_NORMAL);
+        st.noOwnNormal = !s.hasNormal() && own == null && !hasRawNormal(a);
         st.ownNormal = s.hasNormal();
         try {
             RenderContext.quad(st, a, b, c, d, fx, fy, fz);
@@ -805,6 +881,7 @@ public final class LegacyVertices {
             st.flatGuiQuad = false;
             st.noOwnNormal = false;
             st.ownNormal = false;
+            st.normalLength = 1.0F;
         }
     }
 }

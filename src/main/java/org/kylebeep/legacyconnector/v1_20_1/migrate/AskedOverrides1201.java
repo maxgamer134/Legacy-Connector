@@ -61,6 +61,16 @@ public final class AskedOverrides1201 {
         double getMeleeAttackRangeSqr(LivingEntity target);
     }
 
+    /** {@code BeehiveBlockEntity.addOccupant(bee, hasNectar)}. */
+    public interface BeeEnters {
+        void addOccupant(net.minecraft.world.entity.Entity bee, boolean hasNectar);
+    }
+
+    /** {@code BeehiveBlockEntity.addOccupantWithPresetTicks(bee, hasNectar, ticksInHive)}. */
+    public interface BeeEntersAfter {
+        void addOccupantWithPresetTicks(net.minecraft.world.entity.Entity bee, boolean hasNectar, int ticksInHive);
+    }
+
     /** {@code Entity.getNameTagOffsetY()}. */
     public interface NameTagHeight {
         float getNameTagOffsetY();

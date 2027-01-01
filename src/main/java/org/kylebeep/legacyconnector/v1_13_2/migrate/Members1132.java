@@ -219,7 +219,8 @@ public final class Members1132 {
     /** The client parts, loaded only there. */
     private static final class Client {
         static void renderUpdate(BlockPos from, BlockPos to) {
-            net.minecraft.client.Minecraft.getInstance().levelRenderer.setBlocksDirty(from.getX(), from.getY(), from.getZ(), to.getX(), to.getY(), to.getZ());
+            org.kylebeep.legacyconnector.core.client.DirtySections.mark(net.minecraft.client.Minecraft.getInstance().levelRenderer,
+                    from.getX(), from.getY(), from.getZ(), to.getX(), to.getY(), to.getZ());
         }
     }
 

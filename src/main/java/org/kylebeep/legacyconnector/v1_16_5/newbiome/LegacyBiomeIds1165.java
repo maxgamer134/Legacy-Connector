@@ -27,7 +27,7 @@ public final class LegacyBiomeIds1165 {
     static {
         IDS.defaultReturnValue(-1);
         for (int i = 0; i < 256; i++) {
-            ResourceKey<Biome> key = DataBiomes1165.byId(i);
+            ResourceKey<Biome> key = DataBiomes1165.vanilla(i);
             if (key == null) continue;
             KEYS.put(i, key.location());
             if (!IDS.containsKey(key.location())) IDS.put(key.location(), i);
@@ -62,8 +62,10 @@ public final class LegacyBiomeIds1165 {
         return n >= 0 ? n : assign(id);
     }
 
-    /** The biome of a 1.16 number, or null. */
+    /** The biome of a 1.16 number, or null: what a mod put under it in {@code Biomes.TO_NAME}, else the numbering's own. */
     public static synchronized ResourceKey<Biome> key(int id) {
+        ResourceKey<Biome> named = DataBiomes1165.byId(id);
+        if (named != null) return named;
         if (!seeded) seed(currentRegistry());
         ResourceLocation location = KEYS.get(id);
         return location == null ? null : ResourceKey.create(Registries.BIOME, location);

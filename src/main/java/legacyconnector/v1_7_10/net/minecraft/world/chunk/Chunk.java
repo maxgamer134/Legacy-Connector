@@ -56,14 +56,20 @@ public class Chunk implements legacyconnector.v1_7_10.com.falsepattern.endlessid
 
     private void mcc$putTile(Object at, TileEntity te) {
         if (te == null) mcc$dropTile(at);
-        else if (at instanceof legacyconnector.v1_7_10.net.minecraft.world.ChunkPosition p) setBlockTileEntityInChunk(p.chunkPosX, p.chunkPosY, p.chunkPosZ, te);
+        else if (org.kylebeep.legacyconnector.core.ArrivingChunks.isRead(mcc$source())) {
+            if (at instanceof legacyconnector.v1_7_10.net.minecraft.world.ChunkPosition p && org.kylebeep.legacyconnector.core.ArrivingChunks.tile(mcc$source(), mcc$at(p))
+                    instanceof org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockEntity host) host.arriveWith(te);
+        } else if (at instanceof legacyconnector.v1_7_10.net.minecraft.world.ChunkPosition p) setBlockTileEntityInChunk(p.chunkPosX, p.chunkPosY, p.chunkPosZ, te);
     }
 
     /** From the chunk itself, not through the world: that asks the chunk source, which blocks for a chunk on its way out. */
     private void mcc$dropTile(Object at) {
-        if (at instanceof legacyconnector.v1_7_10.net.minecraft.world.ChunkPosition p) {
-            mcc$source().removeBlockEntity(new net.minecraft.core.BlockPos(wx(p.chunkPosX), p.chunkPosY, wz(p.chunkPosZ)));
-        }
+        if (at instanceof legacyconnector.v1_7_10.net.minecraft.world.ChunkPosition p
+                && !org.kylebeep.legacyconnector.core.ArrivingChunks.takeTile(mcc$source(), mcc$at(p))) mcc$source().removeBlockEntity(mcc$at(p));
+    }
+
+    private net.minecraft.core.BlockPos mcc$at(legacyconnector.v1_7_10.net.minecraft.world.ChunkPosition p) {
+        return new net.minecraft.core.BlockPos(wx(p.chunkPosX), p.chunkPosY, wz(p.chunkPosZ));
     }
 
     /** A chunk fetched through the chunk source is an ImposterProtoChunk around the loaded chunk, which lists no block entities itself. */
@@ -74,7 +80,7 @@ public class Chunk implements legacyconnector.v1_7_10.com.falsepattern.endlessid
     private Map<Object, TileEntity> mcc$tileSnapshot() {
         Chunk c = this;
         Map<Object, TileEntity> out = new HashMap<>();
-        net.minecraft.world.level.chunk.ChunkAccess source = mcc$source();
+        net.minecraft.world.level.chunk.ChunkAccess source = org.kylebeep.legacyconnector.core.ArrivingChunks.withTiles(mcc$source());
         for (var pos : source.getBlockEntitiesPos()) {
             // read from the chunk itself: World.getTileEntity asks the chunk source, which blocks the server thread for good when this runs in
             // ChunkEvent.Unload (ComputerCraft's handler walks the map) and the chunk is on its way out
@@ -82,6 +88,10 @@ public class Chunk implements legacyconnector.v1_7_10.com.falsepattern.endlessid
             TileEntity te;
             if (blockEntity instanceof org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockEntity legacy) {
                 te = legacy.legacy(c.worldObj);
+            } else if (blockEntity != null && org.kylebeep.legacyconnector.core.ArrivingChunks.isRead(source)) {
+                // the world would be asked for this very chunk
+                te = org.kylebeep.legacyconnector.core.ArrivingChunks.shows(source, blockEntity) ? org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge.viewOf(blockEntity) : null;
+                if (te != null && te.worldObj == null) te.setWorldObj(c.worldObj);
             } else if (c.worldObj.mcc$level() instanceof net.minecraft.world.level.Level live
                     && live.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4) != null) {
                 te = c.worldObj.getTileEntity(pos.getX(), pos.getY(), pos.getZ());
@@ -897,6 +907,9 @@ public class Chunk implements legacyconnector.v1_7_10.com.falsepattern.endlessid
     }
 
     public TileEntity func_150806_e(int x, int y, int z) {
+        if (modern != null && org.kylebeep.legacyconnector.core.ArrivingChunks.isRead(mcc$source())) {
+            return mcc$get$chunkTileEntityMap(this).get(new legacyconnector.v1_7_10.net.minecraft.world.ChunkPosition(x & 15, y, z & 15));
+        }
         if (mcc$keepsTiles()) {
             mcc$mergeStorage();
             var key = new legacyconnector.v1_7_10.net.minecraft.world.ChunkPosition(x & 15, y, z & 15);

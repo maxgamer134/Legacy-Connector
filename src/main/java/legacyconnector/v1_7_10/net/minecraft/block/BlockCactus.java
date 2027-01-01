@@ -96,8 +96,7 @@ public class BlockCactus extends Block implements legacyconnector.v1_7_10.net.mi
 
     @Override
     public boolean canPlaceBlockAt(World world, int x, int y, int z) {
-        if (mcc$vanilla != null) return super.canPlaceBlockAt(world, x, y, z);
-        return super.canPlaceBlockAt(world, x, y, z) && canBlockStay(world, x, y, z);
+        return mcc$spotFree(world, x, y, z) && canBlockStay(world, x, y, z);
     }
 
     @Override

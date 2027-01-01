@@ -46,7 +46,7 @@ public final class TimeValues {
     }
 
     /** A parameter of the animation file or of the mod, looked up when it is first asked. */
-    public static final class ParameterValue implements ITimeValue {
+    public static final class ParameterValue implements ITimeValue, legacyconnector.v1_12_2.net.minecraft.util.IStringSerializable {
         private final String parameterName;
         private final java.util.function.Function<String, ITimeValue> valueResolver;
         private ITimeValue parameter;

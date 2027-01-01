@@ -149,4 +149,9 @@ public class WorldClient extends World {
 
     /** Entities 1.7.10 could not spawn yet because their chunk had not arrived; the modern level takes them at once, so none wait here. */
     private java.util.Set entitySpawnQueue = new java.util.HashSet();
+
+    /** Takes over a block the server sent: with neighbour updates and a redraw (flag 3). */
+    public boolean func_147492_c(int x, int y, int z, legacyconnector.v1_7_10.net.minecraft.block.Block block, int meta) {
+        return super.setBlock(x, y, z, block, meta, 3);
+    }
 }

@@ -140,7 +140,7 @@ class FacadeLeftovers1201Test {
     void searchRegistryKeysOfModsBuildTheirTrees() {
         LegacySearchRegistry registry = new LegacySearchRegistry();
         LegacySearchRegistry.Key<String> key = new LegacySearchRegistry.Key<>();
-        registry.register(key, list -> SearchTree.plainText(list, s -> java.util.stream.Stream.of(s)));
+        registry.register(key, (LegacySearchRegistry.TreeBuilderSupplier<String>) list -> SearchTree.plainText(list, s -> java.util.stream.Stream.of(s)));
         assertTrue(registry.getTree(key).search("app").isEmpty());
         registry.populate(key, List.of("apple", "banana"));
         assertEquals(List.of("apple"), registry.getTree(key).search("app"));

@@ -58,6 +58,7 @@ class Endings1710Test {
     void aModsBoltStrikesBurnsAndEnds() throws ReflectiveOperationException {
         var spider = HostedMob1710.of(Endings1710.Spider.class);
         land.near.add(spider);
+        land.setBlock(0, 64, 0, Blocks.stone); // fire needs ground that is solid on top, or something that burns
         var cold = new Endings1710.Bolt(land, 0.5, 65, 0.5);
         assertSame(Blocks.air, land.getBlock(0, 65, 0), "the rule keeps fires out");
         land.fires = true;

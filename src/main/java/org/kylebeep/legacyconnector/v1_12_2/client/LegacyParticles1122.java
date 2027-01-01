@@ -162,6 +162,19 @@ public final class LegacyParticles1122 {
         RenderContext.color(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
+    static void onRegisterProviders(net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent event) {
+        event.registerSpecial(org.kylebeep.legacyconnector.v1_12_2.bridge.AddedParticle1122.TYPE, (added, level, x, y, z, vx, vy, vz) -> {
+            spawnAdded(effects(), added, x, y, z, vx, vy, vz);
+            return null; // the legacy manager ticks and draws it
+        });
+    }
+
+    /** What 1.12.2's RenderGlobal did with a particle in range: the manager makes it with the factory of its number. */
+    static void spawnAdded(ParticleManager manager, org.kylebeep.legacyconnector.v1_12_2.bridge.AddedParticle1122 added, double x, double y, double z,
+            double vx, double vy, double vz) {
+        manager.spawnEffectParticle(added.id(), x, y, z, vx, vy, vz, added.argumentArray());
+    }
+
     /** A vanilla particle by its 1.12 {@code EnumParticleTypes} id, as the modern particle with the same look. */
     public static void spawnVanilla(int id, double x, double y, double z, double vx, double vy, double vz, int... params) {
         var level = Minecraft.getInstance().level;

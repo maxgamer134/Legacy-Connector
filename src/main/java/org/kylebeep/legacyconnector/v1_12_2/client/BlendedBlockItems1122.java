@@ -6,15 +6,19 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.IntBinaryOperator;
+import legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ItemOverrideList;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -62,7 +66,7 @@ public final class BlendedBlockItems1122 {
         return sourceVersion.startsWith("1.13") || sourceVersion.startsWith("1.14");
     }
 
-    private static void wrap(Map<ModelResourceLocation, BakedModel> models, List<Item> items) {
+    static void wrap(Map<ModelResourceLocation, BakedModel> models, List<Item> items) {
         Map<TextureAtlasSprite, Boolean> sprites = new IdentityHashMap<>();
         for (Item modern : items) {
             if (!(modern instanceof BlockItem)) continue;
@@ -70,13 +74,39 @@ public final class BlendedBlockItems1122 {
             BakedModel model = models.get(key);
             if (model == null || model instanceof Blended || model.isCustomRenderer()) continue;
             try {
-                if (cutOut(model, new ItemStack(modern)) && showsBlendedTexel(model, sprites)) models.put(key, new Blended(model));
+                ItemStack stack = new ItemStack(modern);
+                BakedModel drawn = picked(model.getOverrides(), model, stack);
+                if (!drawn.isCustomRenderer() && cutOut(drawn, stack) && showsBlendedTexel(drawn, sprites)) models.put(key, new Blended(model));
+                else if (picksItself(model)) models.put(key, new Picks(model, drawn));
             } catch (UnsupportedOperationException e) {
-                // a model that only picks another one for the stack (its overrides) and says that it has no faces: as it is
+                // a model that says it has no faces of its own: as it is
             } catch (RuntimeException | LinkageError e) {
                 RenderErrors1122.report("looking for see-through texels in the item model of " + key.id(), e);
             }
         }
+    }
+
+    /**
+     * The model that is drawn for the stack: 1.12's RenderItem asked the overrides first and only then for faces, so a model whose overrides always
+     * pick another one (a block model that needs a state) was never asked itself.
+     */
+    private static BakedModel picked(ItemOverrides overrides, BakedModel model, ItemStack stack) {
+        BakedModel picked = overrides.resolve(model, stack, null, null, 0);
+        return picked == null ? model : picked;
+    }
+
+    /** Whether code of the mod picks a model for each stack (from its tag, as a framed block's material), so that a plain stack says little about the others. */
+    private static boolean picksItself(BakedModel model) {
+        if (model instanceof Models1122.ModernView view) {
+            var overrides = view.legacy.getOverrides();
+            return overrides != null && overrides.getClass() != ItemOverrideList.class;
+        }
+        return model.getOverrides().getClass() != ItemOverrides.class;
+    }
+
+    /** What the overrides picked, blended when the game would cut it out. */
+    private static BakedModel blended(BakedModel picked, ItemStack stack) {
+        return !(picked instanceof Blended) && !picked.isCustomRenderer() && cutOut(picked, stack) ? new Blended(picked) : picked;
     }
 
     /** Whether the game draws the whole model cut out (a model of several passes, or with a render type of its own, says itself what blends). */
@@ -110,10 +140,57 @@ public final class BlendedBlockItems1122 {
         return false;
     }
 
+    /**
+     * A model whose plain stack shows no see-through texel, while its overrides pick others for other stacks. Those are blended without a look at their
+     * texels: 1.12 blended every one, and overrides may make a new model each time they are asked.
+     */
+    static final class Picks extends BakedModelWrapper<BakedModel> {
+        private final ItemOverrides overrides;
+
+        Picks(BakedModel model, BakedModel plain) {
+            super(model);
+            ItemOverrides own = model.getOverrides();
+            this.overrides = new ItemOverrides() {
+                @Override
+                public BakedModel resolve(BakedModel asked, ItemStack stack, ClientLevel level, LivingEntity entity, int seed) {
+                    BakedModel picked = own.resolve(originalModel, stack, level, entity, seed);
+                    return picked == null || picked == originalModel || picked == plain ? picked : blended(picked, stack);
+                }
+            };
+        }
+
+        BakedModel original() {
+            return originalModel;
+        }
+
+        @Override
+        public ItemOverrides getOverrides() {
+            return overrides;
+        }
+    }
+
     /** The model, drawn in the blending item render types. */
     static final class Blended extends BakedModelWrapper<BakedModel> {
+        private ItemOverrides overrides;
+
         Blended(BakedModel model) {
             super(model);
+        }
+
+        /** What the overrides pick is blended as well, when the game would cut it out. */
+        @Override
+        public ItemOverrides getOverrides() {
+            ItemOverrides own = super.getOverrides();
+            if (own == null || own == ItemOverrides.EMPTY) return own;
+            if (overrides == null) overrides = new ItemOverrides() {
+                @Override
+                public BakedModel resolve(BakedModel model, ItemStack stack, ClientLevel level, LivingEntity entity, int seed) {
+                    BakedModel picked = own.resolve(originalModel, stack, level, entity, seed);
+                    if (picked == null || picked == originalModel) return Blended.this;
+                    return blended(picked, stack);
+                }
+            };
+            return overrides;
         }
 
         @Override

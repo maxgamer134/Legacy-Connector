@@ -102,7 +102,7 @@ public class FMLModContainer implements ModContainer {
 
     @Override
     public Map<String, String> getCustomModProperties() {
-        return new java.util.HashMap<>();
+        return EMPTY_PROPERTIES;
     }
 
     /** Takes the file's {@code mcmod.info} entry and works out the version and dependencies from it and the descriptor. */
@@ -199,6 +199,20 @@ public class FMLModContainer implements ModContainer {
         return Strings.nullToEmpty(annotationDependencies);
     }
 
+    @Override
+    public Map<String, String> getSharedModDescriptor() {
+        Map<String, String> out = new java.util.HashMap<>();
+        out.put("modsystem", "FML");
+        out.put("id", getModId());
+        out.put("version", getDisplayVersion());
+        out.put("name", getName());
+        ModMetadata metadata = getMetadata();
+        out.put("url", metadata == null ? "" : metadata.url);
+        out.put("authors", metadata == null ? "" : metadata.getAuthorList());
+        out.put("description", metadata == null ? "" : metadata.description);
+        return out;
+    }
+
     /** The Minecraft versions the descriptor accepts. */
     public VersionRange acceptableMinecraftVersionRange() {
         return minecraftAccepted;
@@ -223,6 +237,7 @@ public class FMLModContainer implements ModContainer {
         return !(client && side != Side.CLIENT || server && side != Side.SERVER);
     }
 
+    @Override
     public java.net.URL getUpdateUrl() {
         return updateJSONUrl;
     }

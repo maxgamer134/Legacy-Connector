@@ -335,6 +335,12 @@ public class LegacyItemHost extends net.minecraft.world.entity.item.ItemEntity i
     }
 
     @Override
+    public void checkBelowWorld() {
+        if (legacy == null) super.checkBelowWorld();
+        else if (org.kylebeep.legacyconnector.core.OldVoid.below(getY(), level().getMinBuildHeight())) onBelowWorld();
+    }
+
+    @Override
     protected void onBelowWorld() {
         if (legacy == null) super.onBelowWorld();
         else legacy.mcc$kill();
@@ -440,8 +446,12 @@ public class LegacyItemHost extends net.minecraft.world.entity.item.ItemEntity i
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
-        if (legacy != null && !LegacyHosts.bareTag(tag)) {
-            unread.read(tag, saved -> {
+        CompoundTag own = legacy == null ? null : LegacyHosts.ownData(tag, full -> {
+            legacy.mcc$writeEntityToNBT(new NBTTagCompound(full));
+            legacy.mcc$saveExtended(new NBTTagCompound(full));
+        });
+        if (own != null) {
+            unread.read(own, saved -> {
                 legacy.mcc$readEntityFromNBT(new NBTTagCompound(saved));
                 legacy.mcc$loadExtended(new NBTTagCompound(saved));
             }, e -> LegacyHosts.nbtFailure(this, "reading", e));
@@ -648,7 +658,7 @@ public class LegacyItemHost extends net.minecraft.world.entity.item.ItemEntity i
 
     @Override
     public boolean isPushedByFluid(net.neoforged.neoforge.fluids.FluidType type) {
-        boolean water = type == net.neoforged.neoforge.common.NeoForgeMod.WATER_TYPE.value();
+        boolean water = org.kylebeep.legacyconnector.v1_12_2.bridge.FluidBridge1122.isWaterType(type);
         return !(water ? waterAnswered : waterAsked) && super.isPushedByFluid(type);
     }
 

@@ -195,7 +195,8 @@ public final class SideBySide {
             Pattern id = Pattern.compile("(modId\\s*=\\s*)([\"'])" + Pattern.quote(u.modId()) + "\\2", Pattern.CASE_INSENSITIVE);
             toml = id.matcher(toml).replaceAll("$1$2" + Matcher.quoteReplacement(u.newId()) + "$2");
             if (ownIds.contains(u.modId())) {
-                toml = toml.replace("[[dependencies." + u.modId() + "]]", "[[dependencies." + u.newId() + "]]");
+                toml = Pattern.compile("(?m)^(\\h*\\[\\[\\h*dependencies\\.)([\"']?)" + Pattern.quote(u.modId()) + "\\2(\\h*]])").matcher(toml)
+                        .replaceAll("$1" + Matcher.quoteReplacement(u.newId()) + "$3");
             }
         }
         return toml;

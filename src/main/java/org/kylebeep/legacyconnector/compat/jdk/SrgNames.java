@@ -68,13 +68,39 @@ public final class SrgNames {
     /** An SRG member id standing by itself in a text: {@code func_82737_E}, {@code field_70170_p}, {@code func_70071_h_}. */
     private static final java.util.regex.Pattern ID = java.util.regex.Pattern.compile("\\b(?:func|field)_\\d+_\\w+");
 
-    /** A script of {@code caller}'s mod with the SRG member ids of its game version replaced by the names the layer's game classes have. */
+    /** A name of the old game or its loader in a text ({@code Java.type('net.minecraft.item.ItemStack')}, {@code Packages.net.minecraft.init.Items.apple}). */
+    private static final java.util.regex.Pattern CLASS =
+            java.util.regex.Pattern.compile("(?<![\\w$.])(Packages\\.)?((?:net\\.minecraft|net\\.minecraftforge|cpw\\.mods\\.fml)(?:\\.[\\w$]+)+)");
+
+    /**
+     * A script of {@code caller}'s mod with the SRG member ids and the class names of its game version replaced by the names the layer's game classes have.
+     * The engine looks a class up by the name in the text, and the lookup's own loader cannot answer with a class of another name. A name the script puts
+     * together itself is not seen.
+     */
     static String inScript(String script, Class<?> caller) {
-        if (script == null || !script.contains("func_") && !script.contains("field_")) return script;
+        if (script == null) return null;
+        boolean ids = script.contains("func_") || script.contains("field_"), classes = script.contains("net.minecraft") || script.contains("cpw.mods.fml");
+        if (!ids && !classes) return script;
         String[] api = ReflectionCompat.legacyApiOf(caller);
         if (api.length == 0) return script;
+        if (classes) script = renameClasses(script, name -> ReflectionCompat.gameClassName(name, api));
+        if (!ids) return script;
         Tables t = tables(java.util.Arrays.asList(api).contains("legacyconnector.v1_12_2.") ? V1122 : V1710);
         return rename(script, id -> id.startsWith("func_") ? t.methods.get(id) : t.fields.get(id));
+    }
+
+    /** The text with each name that starts with a class's replaced by that class's; what follows it (a member) stays, and so does a name of no class. */
+    static String renameClasses(String text, java.util.function.UnaryOperator<String> names) {
+        return CLASS.matcher(text).replaceAll(m -> {
+            String whole = m.group(2), out = m.group();
+            for (int end = whole.length(); end > 0; end = whole.lastIndexOf('.', end - 1)) {
+                String name = names.apply(whole.substring(0, end));
+                if (name == null) continue;
+                out = (m.group(1) == null ? "" : m.group(1)) + name + whole.substring(end);
+                break;
+            }
+            return java.util.regex.Matcher.quoteReplacement(out);
+        });
     }
 
     /** The text with each SRG id replaced by its name; one without a name stays. */

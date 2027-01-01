@@ -75,7 +75,7 @@ public enum DimensionType {
 
     /** Forge's way to add a dimension type: a new constant named after {@code name}. */
     public static DimensionType register(String name, String suffix, int id, Class<?> provider, boolean keepLoaded) {
-        String constant = name.replace(' ', '_').toUpperCase(java.util.Locale.ROOT);
+        String constant = name.replace(' ', '_').toLowerCase(java.util.Locale.ROOT);
         return org.kylebeep.legacyconnector.core.LegacyEnums.add(DimensionType.class, constant, new Class<?>[] {int.class, String.class, String.class, Class.class},
                 new Object[] {id, name, suffix, provider}).setLoadSpawn(keepLoaded);
     }

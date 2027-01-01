@@ -38,7 +38,8 @@ public class BlockStoneSlab extends BlockSlab {
             case 5 -> Blocks.stonebrick.getIcon(side, 0);
             case 6 -> Blocks.nether_brick.getIcon(1, 0);
             case 7 -> Blocks.quartz_block.getIcon(side, 0);
-            default -> side == 0 || side == 1 ? blockIcon : field_150007_M;
+            // a 1.4.7 mod's registers no icons: its class drew the game's own tiles
+            default -> blockIcon == null ? mcc$vanillaIcon(side == 0 || side == 1 ? "stone_slab_top" : "stone_slab_side") : side == 0 || side == 1 ? blockIcon : field_150007_M;
         };
     }
 

@@ -28,6 +28,11 @@ public final class LevelTells {
         void broadcast(Level level, int type, BlockPos pos, int data);
 
         void cracks(Level level, int breaker, BlockPos pos, int progress);
+
+        /** Whether the listeners of a client's level are told of a sound the server sent; 1.7.10 played it past them. */
+        default boolean hearsServersSounds() {
+            return true;
+        }
     }
 
     /** Empty until a mod adds its first listener. */
@@ -36,6 +41,8 @@ public final class LevelTells {
     /** The versions whose listeners were told already of what this thread does. */
     private static final ThreadLocal<ArrayList<Teller>> TOLD = ThreadLocal.withInitial(ArrayList::new);
     private static final ThreadLocal<Call> CALL = new ThreadLocal<>();
+    /** Set while the client plays a sound the server sent, until its level begins with it. */
+    private static final ThreadLocal<Boolean> SENT = new ThreadLocal<>();
 
     /** Somebody plays one sound: what the level is not told about it. */
     private static final class Call {
@@ -77,20 +84,51 @@ public final class LevelTells {
         return call.reached;
     }
 
+    /** The client plays a sound because the server sent it. */
+    public static void sent(Runnable play) {
+        if (!heard()) {
+            play.run();
+            return;
+        }
+        SENT.set(Boolean.TRUE);
+        try {
+            play.run();
+        } finally {
+            SENT.remove();
+        }
+    }
+
+    /** Whether the sound a client's level begins with is the one the server sent. Asked once, before any mod is: what a mod plays meanwhile is its own. */
+    public static boolean takeSent() {
+        if (!heard() || SENT.get() == null) return false;
+        SENT.remove();
+        return true;
+    }
+
     /** A level is about to play a sound at a place and has asked today's event: the old mods are asked and then told. */
     public static PlayLevelSoundEvent.AtPosition place(Level level, Player except, double x, double y, double z, PlayLevelSoundEvent.AtPosition sound) {
+        return place(level, except, x, y, z, sound, false);
+    }
+
+    /** {@code sent}: what {@link #takeSent} said of it. */
+    public static PlayLevelSoundEvent.AtPosition place(Level level, Player except, double x, double y, double z, PlayLevelSoundEvent.AtPosition sound, boolean sent) {
         var before = sound.getSound();
         EntitySounds.ask(sound, except);
-        return sound(level, except, x, y, z, sound, sound.getSound() == before);
+        return sound(level, except, x, y, z, sound, sound.getSound() == before, sent);
     }
 
     /** As {@link #place} for a sound that follows an entity; its event has asked the old mods already. */
     public static PlayLevelSoundEvent.AtEntity entity(Level level, Player except, Entity at, PlayLevelSoundEvent.AtEntity sound) {
-        return sound(level, except, at.getX(), at.getY(), at.getZ(), sound, true);
+        return entity(level, except, at, sound, false);
+    }
+
+    /** {@code sent}: what {@link #takeSent} said of it. */
+    public static PlayLevelSoundEvent.AtEntity entity(Level level, Player except, Entity at, PlayLevelSoundEvent.AtEntity sound, boolean sent) {
+        return sound(level, except, at.getX(), at.getY(), at.getZ(), sound, true, sent);
     }
 
     /** {@code same}: no old mod replaced the sound, so the name the caller gave it still holds. */
-    private static <E extends PlayLevelSoundEvent> E sound(Level level, Player except, double x, double y, double z, E sound, boolean same) {
+    private static <E extends PlayLevelSoundEvent> E sound(Level level, Player except, double x, double y, double z, E sound, boolean same, boolean sent) {
         if (!heard() || !onItsThread(level)) return sound;
         String name = null;
         Call call = CALL.get();
@@ -101,7 +139,9 @@ public final class LevelTells {
         if (sound.isCanceled() || sound.getSound() == null) return sound;
         String called = name;
         EntitySounds.aside(() -> { // what a listener plays is not the entity's
-            for (Teller teller : tellers) if (!TOLD.get().contains(teller)) teller.sound(level, except, x, y, z, sound, called);
+            for (Teller teller : tellers) {
+                if (!TOLD.get().contains(teller) && (!sent || teller.hearsServersSounds())) teller.sound(level, except, x, y, z, sound, called);
+            }
         });
         return sound;
     }

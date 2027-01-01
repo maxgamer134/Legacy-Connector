@@ -15,7 +15,7 @@ public interface IThreadListener {
             public ListenableFuture<Object> addScheduledTask(Runnable task) {
                 if (loop.isSameThread()) {
                     try {
-                        task.run();
+                        org.kylebeep.legacyconnector.v1_12_2.bridge.PacketThread1122.scheduled(task);
                         return com.google.common.util.concurrent.Futures.immediateFuture(null);
                     } catch (Throwable t) {
                         return com.google.common.util.concurrent.Futures.immediateFailedFuture(t);
@@ -25,7 +25,7 @@ public interface IThreadListener {
                 loop.execute(() -> {
                     try {
                         org.kylebeep.legacyconnector.v1_12_2.bridge.ChunkSections1122.settleAll();
-                        task.run();
+                        org.kylebeep.legacyconnector.v1_12_2.bridge.PacketThread1122.scheduled(task);
                         f.set(null);
                     } catch (Throwable t) {
                         f.setException(t);
@@ -36,7 +36,7 @@ public interface IThreadListener {
 
             @Override
             public boolean isCallingFromMinecraftThread() {
-                return loop.isSameThread();
+                return !org.kylebeep.legacyconnector.v1_12_2.bridge.PacketThread1122.handling() && loop.isSameThread();
             }
         };
     }

@@ -17,7 +17,7 @@ import java.util.Map;
  * class initializer. Rows taken:
  * <ul>
  *   <li>{@code mc-calls.tsv} {@code owner $get$name ()T helper method [desc]} and {@code $set$name (T)V}: a static helper that takes the object the
- *   field was read of first (an instance field) or nothing (a static field);</li>
+ *   field was read of first (an instance field) or nothing (a static field); {@code $put$name (T)V}, the row of a static field's writes, likewise;</li>
  *   <li>{@code mc-fields.tsv} {@code owner name desc - none Helper.method}: a static field whose value a helper without arguments produces.</li>
  * </ul>
  * A row names its owner as its stage's source version named the class (1.21.1 keeps most of these names); a lookup matches the class asked for or one
@@ -117,7 +117,8 @@ public final class FieldAccessRows1201 {
             "net/minecraft/client/resources/model/ModelBakery.topLevelModels",
             "net/minecraft/world/entity/LivingEntity.activeEffects",
             "net/minecraft/world/entity/ai/attributes/AttributeSupplier.instances",
-            "net/minecraft/world/level/biome/BiomeGenerationSettings.features");
+            "net/minecraft/world/level/biome/BiomeGenerationSettings.features",
+            "net/minecraft/world/item/HoeItem.TILLABLES"); // block to state up to 1.16.5; its accessors go by the mc-fields and $put$ rows
 
     private static volatile Map<String, Row[]> rows;
     private static final Map<String, java.util.Optional<Accessor>> ACCESSORS = new java.util.concurrent.ConcurrentHashMap<>();
@@ -324,7 +325,7 @@ public final class FieldAccessRows1201 {
             String[] stage = STAGES.get(i);
             for (String[] p : table(stage[0], "mc-calls.tsv")) {
                 if (p.length < 5) continue;
-                boolean get = p[1].startsWith("$get$"), set = p[1].startsWith("$set$");
+                boolean get = p[1].startsWith("$get$"), set = p[1].startsWith("$set$") || p[1].startsWith("$put$");
                 if (!get && !set) continue;
                 String key = p[0] + "." + p[1].substring(5);
                 String cls = helperClass(p[3], stage[1]);
@@ -340,7 +341,8 @@ public final class FieldAccessRows1201 {
                 Row[] staged = map.computeIfAbsent(key, k -> new Row[STAGES.size()]);
                 Row row = staged[i] != null ? staged[i] : new Row(p[0], null, null, null, null, null, null);
                 // the loader calls these as {@code ()old type} in the last stage's helper package, whichever stage's table has the row (Mc1201ApiMappings)
-                staged[i] = row.withGetter(helperClass(p[5].substring(0, dot), FIELD_HELPERS), p[5].substring(dot + 1), "()" + p[2], null);
+                staged[i] = row.withGetter(helperClass(p[5].substring(0, dot), FIELD_HELPERS), p[5].substring(dot + 1), "()" + p[2],
+                        REKEYED.contains(key) ? p[2] : null);
             }
         }
         if (unread == unread()) rows = map;

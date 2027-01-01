@@ -132,6 +132,9 @@ class SodiumCornerLightTest {
             assertArrayEquals(game.brightness, got.br, 0.0F);
             assertArrayEquals(game.lightmap, got.lm);
             assertTrue(got.lm[0] > 0 && got.br[0] < 1, "there is light, and shade");
+            LightData embeddium = embeddium(front(0.1F), true, view);
+            assertArrayEquals(game.brightness, embeddium.br, 0.0F);
+            assertArrayEquals(game.lightmap, embeddium.lm);
         }
     }
 
@@ -140,5 +143,22 @@ class SodiumCornerLightTest {
         View view = new View(Map.of(AT.north(), 15));
         assertEquals(9, light(front(0), true, view).br[0]);
         assertEquals(9, light(front(0.1F), false, view).br[0], "no smooth lighting: the game's way is the same");
+        assertEquals(9, embeddium(front(0), true, view).br[0]);
+        assertEquals(9, embeddium(front(0.1F), false, view).br[0]);
+    }
+
+    private static LightData embeddium(BakedQuad face, boolean smooth, View view) throws Throwable {
+        LightData data = new LightData();
+        EmbeddiumCornerLight.nextBlock(cube);
+        EmbeddiumCornerLight.light(new EmbeddiumCornerLight.Access(LightData.class), face, data, smooth, view, cube, AT);
+        return data;
+    }
+
+    /** Embeddium's lighters by name; with NeoForge's own lighting in their place the light is Forge's already. */
+    @Test
+    void onlyEmbeddiumsOwnTwoLightersAreCorrected() {
+        assertEquals(Boolean.TRUE, EmbeddiumCornerLight.smooth("org.embeddedt.embeddium.impl.model.light.smooth.SmoothLightPipeline"));
+        assertEquals(Boolean.FALSE, EmbeddiumCornerLight.smooth("org.embeddedt.embeddium.impl.model.light.flat.FlatLightPipeline"));
+        assertEquals(null, EmbeddiumCornerLight.smooth("org.embeddedt.embeddium.impl.render.chunk.light.ForgeLightPipeline"));
     }
 }

@@ -3,11 +3,17 @@ package legacyconnector.v1_7_10.net.minecraft.world.gen.feature;
 import java.util.Random;
 import legacyconnector.v1_7_10.net.minecraft.init.Blocks;
 import legacyconnector.v1_7_10.net.minecraft.world.World;
+import org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesGen;
 
 /** Patches of fire on netherrack (64 attempts around the origin). */
 public class WorldGenFire extends WorldGenerator {
     @Override
     public boolean generate(World world, Random random, int x, int y, int z) {
+        if (!CoremodSitesGen.firePatchListed()) return mcc$patch(world, random, x, y, z);
+        return CoremodSitesGen.firePatch(this, world, random, x, y, z, () -> mcc$patch(world, random, x, y, z));
+    }
+
+    private static boolean mcc$patch(World world, Random random, int x, int y, int z) {
         for (int i = 0; i < 64; i++) {
             int fx = x + random.nextInt(8) - random.nextInt(8);
             int fy = y + random.nextInt(4) - random.nextInt(4);

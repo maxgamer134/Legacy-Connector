@@ -496,4 +496,9 @@ public class RenderManager {
         double dx = x - viewerPosX, dy = y - viewerPosY, dz = z - viewerPosZ;
         return dx * dx + dy * dy + dz * dz;
     }
+
+    /** The world whose entities are drawn from now on. */
+    public void set(World world) {
+        this.worldObj = world;
+    }
 }

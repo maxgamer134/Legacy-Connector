@@ -96,9 +96,9 @@ public class LegacyChestItemRenderer extends BlockEntityWithoutLevelRenderer {
     private static void renderVanillaChest(Block block, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         var pos = net.minecraft.core.BlockPos.ZERO;
         net.minecraft.world.level.block.entity.BlockEntity be;
-        if (block.mcc$vanilla != null && "ender_chest".equals(block.mcc$vanilla.legacyName())) {
+        if (block.mcc$vanilla != null && "minecraft:ender_chest".equals(block.mcc$vanilla.legacyName())) {
             be = new net.minecraft.world.level.block.entity.EnderChestBlockEntity(pos, net.minecraft.world.level.block.Blocks.ENDER_CHEST.defaultBlockState());
-        } else if (block.mcc$vanilla != null && "trapped_chest".equals(block.mcc$vanilla.legacyName())) {
+        } else if (block.mcc$vanilla != null && "minecraft:trapped_chest".equals(block.mcc$vanilla.legacyName())) {
             be = new net.minecraft.world.level.block.entity.TrappedChestBlockEntity(pos, net.minecraft.world.level.block.Blocks.TRAPPED_CHEST.defaultBlockState());
         } else {
             be = new net.minecraft.world.level.block.entity.ChestBlockEntity(pos, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState());

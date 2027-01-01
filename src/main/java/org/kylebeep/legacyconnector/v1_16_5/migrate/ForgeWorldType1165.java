@@ -75,6 +75,18 @@ public class ForgeWorldType1165 {
         return org.kylebeep.legacyconnector.v1_16_5.world.Generators1165.worldGenSettings(seed, generateStructures, generateLoot, dimensions);
     }
 
+    /**
+     * Whether the mod's class makes the world settings itself ({@link #createSettings}): its dimensions may then differ from the game's nether and end.
+     * A type that leaves the method alone gives the game's own.
+     */
+    public boolean ownSettings() {
+        for (Class<?> c = getClass(); c != null && c != ForgeWorldType1165.class; c = c.getSuperclass()) {
+            if (org.kylebeep.legacyconnector.util.OwnMethods.declares(c, "createSettings", net.minecraft.core.RegistryAccess.class, long.class, boolean.class,
+                    boolean.class, String.class)) return true;
+        }
+        return false;
+    }
+
     public String getTranslationKey() {
         return "generator.legacyconnector.forge_world_type";
     }

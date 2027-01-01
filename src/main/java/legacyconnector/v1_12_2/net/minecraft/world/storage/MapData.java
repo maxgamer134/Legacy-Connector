@@ -9,7 +9,7 @@ import legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos;
 
 /**
  * 1.12.2 map data (a map item's centre, scale, dimension, colours and icons), saved like other world data. A view of a modern map
- * ({@link #mcc$of}) starts with the modern map's values. Target icons added to a map stack ({@link #addTargetDecoration}) go into
+ * ({@link #mcc$of}) starts with the modern map's values and shares its colours: what the game draws later is seen through it, what a mod paints is shown. Target icons added to a map stack ({@link #addTargetDecoration}) go into
  * the stack's legacy NBT and its modern map decorations.
  */
 public class MapData extends WorldSavedData {
@@ -32,7 +32,7 @@ public class MapData extends WorldSavedData {
         super(mapName);
     }
 
-    /** A legacy view of a modern map's state (copied when made). */
+    /** A legacy view of a modern map: its place, scale and icons as they are now, its colours shared. */
     public static MapData mcc$of(String name, net.minecraft.world.level.saveddata.maps.MapItemSavedData modern) {
         MapData d = new MapData(name);
         if (modern == null) return d;
@@ -42,7 +42,7 @@ public class MapData extends WorldSavedData {
         d.scale = modern.scale;
         d.trackingPosition = true;
         d.unlimitedTracking = false;
-        System.arraycopy(modern.colors, 0, d.colors, 0, Math.min(d.colors.length, modern.colors.length));
+        d.colors = modern.colors;
         d.dimension = legacyconnector.v1_12_2.net.minecraftforge.common.DimensionManager.mcc$idOf(modern.dimension);
         for (var dec : modern.getDecorations()) {
             MapDecoration.Type type = MapDecoration.Type.PLAYER;
@@ -87,8 +87,16 @@ public class MapData extends WorldSavedData {
         return compound;
     }
 
+    @Override
+    public void markDirty() {
+        super.markDirty();
+        if (mcc$live != null) mcc$live.setDirty();
+    }
+
     public void updateMapData(int x, int y) {
         markDirty();
+        // the players that hold the game's map are told by the game
+        if (mcc$live != null && x >= 0 && x < 128 && y >= 0 && y < 128) mcc$live.setColor(x, y, colors[x + y * 128]);
         for (Object o : playersArrayList) if (o instanceof MapInfo info) info.update(x, y);
     }
 

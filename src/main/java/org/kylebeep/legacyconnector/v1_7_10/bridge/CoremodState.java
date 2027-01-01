@@ -88,6 +88,11 @@ public final class CoremodState {
         STATE.computeIfAbsent(key, k -> new ConcurrentHashMap<>(4)).put(field, value);
     }
 
+    /** Everything kept for {@code view} goes: it is used anew, where the game had a method that set the added fields back (a buffer's reset). */
+    public static void forget(Object view) {
+        STATE.remove(key(view));
+    }
+
     public static int getInt(Object view, String field) {
         return get(view, field) instanceof Integer v ? v : 0;
     }

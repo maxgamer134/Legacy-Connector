@@ -86,6 +86,7 @@ public final class ChunkInTheMaking extends ServerChunkCache {
         chunks.level = level;
         Allocated.set(chunks, ChunkInTheMaking.class, "ready", java.util.concurrent.ConcurrentHashMap.newKeySet());
         chunks.partly = java.util.concurrent.ConcurrentHashMap.newKeySet();
+        Allocated.set(chunks, ChunkInTheMaking.class, "unfinished", new java.util.concurrent.ConcurrentHashMap<>());
         chunks.finished = Allocated.of(Finished.class);
         Allocated.set(chunks, ChunkInTheMaking.class, "tiles", new java.util.concurrent.ConcurrentHashMap<>());
         chunks.finished.tiles = chunks.tiles;
@@ -138,6 +139,9 @@ public final class ChunkInTheMaking extends ServerChunkCache {
     @Override
     public ChunkAccess getChunk(int x, int z, ChunkStatus status, boolean load) {
         if (getChunkNow(x, z) != null) return finished;
+        // as ServerChunkCacheReadyOffThreadMixin
+        var land = load && status == ChunkStatus.FULL ? org.kylebeep.legacyconnector.core.ArrivingChunks.instead(level, x, z) : null;
+        if (land != null) return land;
         if (nobody && !load) return partly.contains(net.minecraft.world.level.ChunkPos.asLong(x, z)) ? finished : null;
         waits++;
         var made = new CountDownLatch(1);
@@ -173,6 +177,9 @@ public final class ChunkInTheMaking extends ServerChunkCache {
         partly.add(net.minecraft.world.level.ChunkPos.asLong(x, z));
     }
 
+    /** What the game has of a chunk that is not ready; the holder answers {@code getLatestChunk} and has no finished chunk. */
+    public final java.util.Map<Long, ChunkHolder> unfinished = null;
+
     /** This chunk is ready. */
     public void done(int x, int z) {
         ready.add(net.minecraft.world.level.ChunkPos.asLong(x, z));
@@ -190,7 +197,7 @@ public final class ChunkInTheMaking extends ServerChunkCache {
 
     @Override
     public ChunkHolder getVisibleChunkIfPresent(long pos) {
-        return null;
+        return unfinished.get(pos);
     }
 
     @Override

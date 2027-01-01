@@ -10,7 +10,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
@@ -143,24 +142,13 @@ public final class EngineSignature {
         return false;
     }
 
-    private static final Pattern PACKAGE = Pattern.compile("\"package\"\\s*:\\s*\"([^\"]+)\"");
-    private static final Pattern LIST = Pattern.compile("\"(mixins|client|server)\"\\s*:\\s*\\[([^\\]]*)\\]");
-    private static final Pattern NAME = Pattern.compile("\"([^\"]+)\"");
-
     /** The class files the jar's mixin configs (any JSON with a package and mixin lists) name. */
     static Set<String> mixinClasses(Map<String, byte[]> entries) {
         Set<String> out = new HashSet<>();
         for (Map.Entry<String, byte[]> e : entries.entrySet()) {
             if (!e.getKey().endsWith(".json") || e.getKey().startsWith("data/") || e.getKey().startsWith("assets/")) continue;
-            String json = new String(e.getValue(), StandardCharsets.UTF_8);
-            Matcher p = PACKAGE.matcher(json);
-            if (!p.find()) continue;
-            String pkg = p.group(1).replace('.', '/');
-            Matcher l = LIST.matcher(json);
-            while (l.find()) {
-                Matcher n = NAME.matcher(l.group(2));
-                while (n.find()) out.add(pkg + "/" + n.group(1).replace('.', '/') + ".class");
-            }
+            LenientJson.MixinConfig config = LenientJson.mixinConfig(e.getValue());
+            if (config != null) for (String c : config.classes()) out.add(c + ".class");
         }
         return out;
     }

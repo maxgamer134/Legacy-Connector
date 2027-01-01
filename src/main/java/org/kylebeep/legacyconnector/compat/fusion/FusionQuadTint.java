@@ -4,8 +4,11 @@ import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
+import java.util.Arrays;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.util.FastColor;
 import org.kylebeep.legacyconnector.api.internal.InPlaceMods;
+import org.kylebeep.legacyconnector.compat.DrawnBlock;
 import org.slf4j.LoggerFactory;
 
 /**
@@ -19,6 +22,8 @@ import org.slf4j.LoggerFactory;
  * mod's own {@code QuadTintingHelper}, for every block, also one without a block colour. The colour is multiplied with the quad's own vertex
  * colours as 0.8 does with every tint; the old hook's array was used alone by Rubidium and multiplied by Embeddium (the same for the white
  * vertex colours of a block model).
+ *
+ * <p>Embeddium for 1.21.1 still has {@code getVertexColors}, in a package of its own; {@link #colors} answers there ({@code EmbeddiumQuadTintMixin}).
  *
  * <p>Read in Fusion 1.2.11a (1.20.1), 1.3.18 (1.19.2) and 1.3.17 (1.16.5, 1.17.1), Sodium 0.8.15. Both mods are reached reflectively. A native
  * build of Fusion brings its own hooks and is left alone.
@@ -49,22 +54,52 @@ public final class FusionQuadTint {
     public static boolean tint(Object renderer, Object quad) {
         if (failed) return false;
         try {
-            if (!resolved) {
-                tinting = InPlaceMods.isInPlaceNamespace("fusion") ? Tinting.of(FusionQuadTint::find) : null;
-                resolved = true;
-            }
-            Tinting mod = tinting;
+            Tinting mod = tinting();
             if (mod == null) return false;
             Quads access = quads;
             if (access == null) quads = access = new Quads(renderer.getClass(), quad.getClass(), FusionQuadTint::find);
             return tint(mod, access, renderer, quad);
         } catch (ReflectiveOperationException | RuntimeException e) {
-            failed = true;
-            Throwable cause = e instanceof InvocationTargetException && e.getCause() != null ? e.getCause() : e;
-            LoggerFactory.getLogger("LegacyConnector/Render").warn("Fusion's tinted textures keep their own colours: this build of Fusion or Sodium"
-                    + " has other members", cause);
-            return false;
+            return failed(e);
         }
+    }
+
+    /**
+     * Embeddium's side: the four colours it multiplies with a quad's own ({@code BlockRenderer.getVertexColors}), as the old hook answered them.
+     *
+     * @return whether they were filled in; false leaves the quad to Embeddium
+     */
+    public static boolean colors(DrawnBlock block, Object sprite, int[] colors) {
+        if (failed) return false;
+        try {
+            Tinting mod = tinting();
+            return mod != null && colors(mod, sprite, block.state(), block.localSlice(), block.pos(), colors);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return failed(e);
+        }
+    }
+
+    static boolean colors(Tinting mod, Object sprite, Object state, Object level, Object pos, int[] colors) throws ReflectiveOperationException {
+        Object kind = mod.of(sprite);
+        if (kind == null) return false;
+        Arrays.fill(colors, FastColor.ABGR32.fromArgb32(mod.color(kind, state, level, pos) | 0xFF000000));
+        return true;
+    }
+
+    private static Tinting tinting() throws ReflectiveOperationException {
+        if (!resolved) {
+            tinting = InPlaceMods.isInPlaceNamespace("fusion") ? Tinting.of(FusionQuadTint::find) : null;
+            resolved = true;
+        }
+        return tinting;
+    }
+
+    private static boolean failed(Exception e) {
+        failed = true;
+        Throwable cause = e instanceof InvocationTargetException && e.getCause() != null ? e.getCause() : e;
+        LoggerFactory.getLogger("LegacyConnector/Render").warn("Fusion's tinted textures keep their own colours: this build of Fusion or of the chunk"
+                + " renderer has other members", cause);
+        return false;
     }
 
     static boolean tint(Tinting mod, Quads access, Object renderer, Object quad) throws ReflectiveOperationException {

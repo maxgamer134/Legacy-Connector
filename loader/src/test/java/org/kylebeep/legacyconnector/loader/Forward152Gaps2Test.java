@@ -57,6 +57,7 @@ class Forward152Gaps2Test {
     void blockHooksAreBridged() throws Exception {
         String rows = resource("legacyconnector/forward/1.5.2/bridge-methods.tsv");
         assertTrue(rows.contains("isLadder\t(Lnet/minecraft/world/World;III)Z\tisLadder\t(Lnet/minecraft/world/IBlockAccess;IIILnet/minecraft/entity/EntityLivingBase;)Z\t0,1,2,3"));
+        rows = resource("legacyconnector/forward/1.6.4/bridge-methods.tsv"); // 1.6.4 had these too, and its folder holds for 1.5.2 and 1.4.7
         assertTrue(rows.contains("isBlockSolidOnSide\t(Lnet/minecraft/world/World;IIILnet/minecraftforge/common/ForgeDirection;)Z\tisSideSolid"));
         assertTrue(rows.contains("canCreatureSpawn\t(Lnet/minecraft/entity/EnumCreatureType;Lnet/minecraft/world/World;III)Z\tcanCreatureSpawn"));
     }

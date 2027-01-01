@@ -243,6 +243,24 @@ class TileTickReads1710Test {
         assertEquals(0, chunks.waits);
     }
 
+    /** Its own chunk is found, as it is, instead of read from the file again. */
+    @Test
+    void aTileEntityThatGoesFindsItsChunk() throws Exception {
+        LevelChunk going = Allocated.of(Stone.class);
+        Allocated.set(going, ChunkAccess.class, "chunkPos", new ChunkPos(0, 0));
+        var found = new Object[2];
+        Allocated.set(host, LegacyBlockEntity.class, "legacy", new legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntity() {
+            @Override
+            public void onChunkUnload() {
+                found[0] = org.kylebeep.legacyconnector.core.UnloadingChunk.at(level, ChunkPos.asLong(0, 0));
+                found[1] = org.kylebeep.legacyconnector.core.UnloadingChunk.at(level, ChunkPos.asLong(1, 0));
+            }
+        });
+        org.kylebeep.legacyconnector.core.UnloadingChunk.tiles(level, going, host::onChunkUnloaded);
+        assertSame(going, found[0]);
+        assertNull(found[1], "only the chunk that goes");
+    }
+
     /** The save and exit hang of October: the neighbours of a tile entity that goes were waited for while the server stopped. */
     @Test
     void aTileTakenAwayInATickDoesNotWaitButTheTickStillDoes() throws Exception {

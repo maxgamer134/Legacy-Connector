@@ -14,7 +14,6 @@ import net.minecraft.world.entity.HumanoidArm;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.client.event.RenderArmEvent;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
-import org.kylebeep.legacyconnector.core.LegacyModLocks;
 import org.kylebeep.legacyconnector.v1_7_10.client.RenderContext;
 import org.kylebeep.legacyconnector.vb1_7_3.*;
 
@@ -47,8 +46,9 @@ public final class PlayerRendererClientB173 {
         var cachedLocal=PlayerRenderingB173.cachedClientView(nativeLocal);
         var local=nativeLocal==player?view:nativeLocal==null?null:cachedLocal!=null?cachedLocal:PlayerViewB173.of(nativeLocal);
         PlayerRenderPhasesB173.Plan[] result={null};
-        LegacyModLocks.serverSide(LegacyModLocks.of(info.mod().instance),()->{
-          try(var readOnly=EntityViewsB173.readOnly()){
+        // Not under the mod's generator lock: Beta made land and drew on one thread, here a worker holds that lock for a whole chunk and each frame
+        // stood behind it. Client events take no lock either; the draws of one renderer stay apart in PlayerRenderingB173.capture.
+        try(var readOnly=EntityViewsB173.readOnly()){
             PlayerRenderingB173.withClientIdentity(view,local,()->{
             result[0]=PlayerRenderingB173.capture(
                     (PlayerEntityRenderer)info.renderer(),view,partial,hand,
@@ -60,8 +60,7 @@ public final class PlayerRendererClientB173 {
                         RenderContext.bindTexture(texture);ModelPartsB173.draw(part,texture.equals(player.getSkin().texture())?0.5F:1F);
                     },NativeRendererExtrasB173.create(player,pose,buffers));
             });
-          }
-        });
+        }
         return result[0];
     }
     private static void replay(Runnable commands,PoseStack pose,MultiBufferSource buffers,int light){

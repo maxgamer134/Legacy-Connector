@@ -189,7 +189,8 @@ public final class LivingSteps1122 {
     }
 
     public static float toughness(EntityLivingBase view) {
-        return (float) view.getEntityAttribute(legacyconnector.v1_12_2.net.minecraft.entity.SharedMonsterAttributes.ARMOR_TOUGHNESS).getAttributeValue();
+        var toughness = view.getEntityAttribute(legacyconnector.v1_12_2.net.minecraft.entity.SharedMonsterAttributes.ARMOR_TOUGHNESS);
+        return toughness == null ? 0.0F : (float) toughness.getAttributeValue();
     }
 
     private static final Set<String> FAILED = ConcurrentHashMap.newKeySet();

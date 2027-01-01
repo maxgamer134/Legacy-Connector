@@ -11,8 +11,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 /**
  * The fixed-function vertex arrays and buffer objects of LWJGL 2 ({@code glVertexPointer}, {@code glDrawArrays} on
  * a bound VBO), which 1.21's core profile no longer has. Buffer objects are kept in memory under ids of their own,
- * and draw calls feed the immediate-mode emulation (so mods' VBO model loaders keep rendering). Only the legacy
- * calls ever see these ids; nothing here touches the GPU.
+ * and draw calls feed the immediate-mode emulation (so mods' VBO model loaders keep rendering), or come from a copy
+ * on the GPU when the same draw is repeated ({@link KeptArrays}). Only the legacy calls ever see these ids.
  */
 public final class ClientArrays {
     public static final int GL_ARRAY_BUFFER = 0x8892, GL_ELEMENT_ARRAY_BUFFER = 0x8893;
@@ -40,6 +40,7 @@ public final class ClientArrays {
         int size, type, stride;
         long offset;
         ByteBuffer client; // pointer into client memory (a Buffer passed in directly) instead of a VBO
+        Buffer owner; // what holds that memory
         int buffer; // the VBO it was set against
 
         void set(Pointer from) {
@@ -49,6 +50,7 @@ public final class ClientArrays {
             stride = from.stride;
             offset = from.offset;
             client = from.client;
+            owner = from.owner;
             buffer = from.buffer;
         }
     }
@@ -153,6 +155,7 @@ public final class ClientArrays {
         Integer real = REAL.remove(id);
         if (real != null && com.mojang.blaze3d.systems.RenderSystem.isOnRenderThread()) org.lwjgl.opengl.GL15.glDeleteBuffers(real);
         BUFFERS.remove(id);
+        KeptArrays.changed(id);
         if (boundArray == id) boundArray = 0;
         if (boundElements == id) boundElements = 0;
     }
@@ -172,6 +175,7 @@ public final class ClientArrays {
         int buffer = isEmulated(bound(target)) ? bound(target) : id;
         if (!isEmulated(buffer)) return false;
         BUFFERS.put(buffer, copy(data));
+        KeptArrays.changed(buffer);
         return true;
     }
 
@@ -184,11 +188,20 @@ public final class ClientArrays {
         int buffer = bound(target);
         if (!isEmulated(buffer)) return false;
         BUFFERS.put(buffer, ByteBuffer.allocate((int) size).order(ByteOrder.nativeOrder()));
+        KeptArrays.changed(buffer);
         return true;
     }
 
-    /** The contents of the emulated buffer bound to {@code target}, or null when a real (or no) buffer is bound. */
+    /** The contents of the emulated buffer bound to {@code target}, or null when a real (or no) buffer is bound. The caller may write to them. */
     public static ByteBuffer boundData(int target) {
+        int buffer = bound(target);
+        if (!isEmulated(buffer)) return null;
+        KeptArrays.changed(buffer); // mapped, changed in part, or unmapped after the mod wrote to it
+        return BUFFERS.get(buffer);
+    }
+
+    /** {@link #boundData} for one who only reads: copies made of the buffer stay. */
+    public static ByteBuffer dataToRead(int target) {
         int buffer = bound(target);
         return isEmulated(buffer) ? BUFFERS.get(buffer) : null;
     }
@@ -207,7 +220,7 @@ public final class ClientArrays {
 
     /** {@code glGetBufferSubData}: fills {@code out} from the emulated buffer bound to {@code target}, without moving it; false when there is none. */
     public static boolean read(int target, long offset, Buffer out) {
-        ByteBuffer data = boundData(target);
+        ByteBuffer data = dataToRead(target);
         if (data == null) return false;
         if (offset < 0 || offset >= data.capacity()) return true;
         ByteBuffer from = data.duplicate().clear().position((int) offset).slice().order(ByteOrder.nativeOrder());
@@ -225,6 +238,23 @@ public final class ClientArrays {
     /** Whether {@code id} names a live emulated buffer. */
     public static boolean exists(int id) {
         return BUFFERS.containsKey(id);
+    }
+
+    /**
+     * The memory of a client array, from the buffer's position on. GL keeps its address and reads at the draw: what a mod writes in between is drawn, and a
+     * pointer into a buffer of many megabytes costs nothing. Only a buffer without memory of its own, or with the other byte order, is copied.
+     */
+    private static ByteBuffer memory(Buffer data) {
+        int width = !data.isDirect() ? 0 : switch (data) {
+            case ByteBuffer b -> 1;
+            case java.nio.ShortBuffer s -> s.order() == ByteOrder.nativeOrder() ? 2 : 0;
+            case IntBuffer i -> i.order() == ByteOrder.nativeOrder() ? 4 : 0;
+            case FloatBuffer f -> f.order() == ByteOrder.nativeOrder() ? 4 : 0;
+            case java.nio.DoubleBuffer d -> d.order() == ByteOrder.nativeOrder() ? 8 : 0;
+            default -> 0;
+        };
+        if (width == 0 || !data.hasRemaining()) return copy(data);
+        return org.lwjgl.system.MemoryUtil.memByteBuffer(org.lwjgl.system.MemoryUtil.memAddress(data), data.remaining() * width);
     }
 
     private static ByteBuffer copy(Buffer data) {
@@ -304,6 +334,7 @@ public final class ClientArrays {
         p.stride = stride;
         p.offset = offset;
         p.client = null;
+        p.owner = null;
         p.buffer = boundArray;
     }
 
@@ -314,7 +345,8 @@ public final class ClientArrays {
         p.type = type;
         p.stride = stride;
         p.offset = 0;
-        p.client = copy(data);
+        p.client = memory(data);
+        p.owner = data;
         p.buffer = 0;
     }
 
@@ -323,14 +355,14 @@ public final class ClientArrays {
      * lie one after another. The texture's coordinates belong to the unit {@link #clientUnit} selects.
      */
     public static void interleaved(int format, int stride, long offset) {
-        interleaved(format, stride, offset, null);
+        interleaved(format, stride, offset, null, null);
     }
 
     public static void interleaved(int format, int stride, Buffer data) {
-        interleaved(format, stride, 0, copy(data));
+        interleaved(format, stride, 0, memory(data), data);
     }
 
-    private static void interleaved(int format, int stride, long offset, ByteBuffer client) {
+    private static void interleaved(int format, int stride, long offset, ByteBuffer client, Buffer owner) {
         // floats of the texture coordinates, the colour (-4: four bytes), the normal and the position, in this order; the format's name says them
         int[] layout = switch (format) {
             case org.lwjgl.opengl.GL11.GL_V2F -> new int[] {0, 0, 0, 2};
@@ -362,6 +394,7 @@ public final class ClientArrays {
             Pointer p = selected(arrays[i]);
             if (p != null && client != null) {
                 p.client = client;
+                p.owner = owner;
                 p.buffer = 0;
             }
             at += n < 0 ? -n : n * 4;
@@ -427,6 +460,21 @@ public final class ClientArrays {
         };
     }
 
+    /** The box of the corners a call draws (min x, y, z, max x, y, z), read through the arrays as they are set now; null when there are none. */
+    static float[] box(KeptArrays.Call call) {
+        ByteBuffer src = source(VERTEX);
+        if (src == null || call.count() <= 0) return null;
+        int[] indices = call.elements() == 0 ? null : indicesOf(call.count(), call.type(), call.offset());
+        int n = indices == null ? call.count() : indices.length;
+        if (n == 0) return null;
+        float[] box = RenderContext.emptyBox();
+        for (int i = 0; i < n; i++) {
+            int at = indices == null ? call.first() + i : indices[i];
+            RenderContext.grow(box, read(VERTEX, src, at, 0), read(VERTEX, src, at, 1), VERTEX.size > 2 ? read(VERTEX, src, at, 2) : 0);
+        }
+        return box;
+    }
+
     private static ByteBuffer source(Pointer p) {
         return p.client != null ? p.client : BUFFERS.get(p.buffer);
     }
@@ -440,10 +488,25 @@ public final class ClientArrays {
         }
         if (!VERTEX.enabled) return true;
         if (source(VERTEX) == null) return false;
-        out.begin(mode);
-        for (int i = first; i < first + count; i++) emit(i, out);
-        out.end();
+        Runnable writeOut = () -> {
+            out.begin(mode);
+            for (int i = first; i < first + count; i++) emit(i, out);
+            out.end();
+        };
+        if (!KeptArrays.draw(call(mode, first, count, 0, 0, 0), writeOut)) writeOut.run();
         return true;
+    }
+
+    /** What a draw reads now, or null when it is not kept: too small, no filled shape, or a part of it is no buffer object. */
+    static KeptArrays.Call call(int mode, int first, int count, int elements, int type, long offset) {
+        if (!KeptArrays.worth(mode, count)) return null;
+        if (EDGE.enabled || FOG.enabled || SECONDARY.enabled) return null; // read too, but no part of a call
+        for (Pointer p : ALL) if (p.enabled && p.client != null) return null;
+        return new KeptArrays.Call(mode, first, count, elements, type, offset, array(VERTEX), array(NORMAL), array(TEXCOORD), array(COLOR), array(LIGHT));
+    }
+
+    private static KeptArrays.Array array(Pointer p) {
+        return p.enabled && BUFFERS.containsKey(p.buffer) ? new KeptArrays.Array(p.buffer, p.size, p.type, p.stride, p.offset) : null;
     }
 
     /** {@code glDrawElements} with client-side indices: {@code type} is GL_UNSIGNED_INT, _SHORT or _BYTE. */
@@ -476,7 +539,8 @@ public final class ClientArrays {
         int start = (int) offset;
         if (start < 0 || start > view.limit()) return;
         view.position(start).limit(Math.min(view.limit(), start + count * width));
-        drawElements(mode, view, type, out);
+        Runnable writeOut = () -> drawElements(mode, view, type, out);
+        if (!VERTEX.enabled || !KeptArrays.draw(call(mode, 0, count, boundElements, type, offset), writeOut)) writeOut.run();
     }
 
     /** {@code glArrayElement}: one vertex of the arrays, between glBegin and glEnd. */

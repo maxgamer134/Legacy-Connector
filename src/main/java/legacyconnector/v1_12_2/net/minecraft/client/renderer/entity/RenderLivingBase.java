@@ -301,9 +301,11 @@ public abstract class RenderLivingBase<T extends EntityLivingBase> extends Rende
     protected void renderLayers(T entitylivingbaseIn, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitchIn, float scaleIn) {
         for (LayerRenderer<T> layer : layerRenderers) {
             boolean bright = setBrightness(entitylivingbaseIn, partialTicks, layer.shouldCombineTextures());
+            double[] shift = legacyconnector.v1_12_2.net.minecraft.client.renderer.Tessellator.mcc$shift();
             try {
                 layer.doRenderLayer(entitylivingbaseIn, limbSwing, limbSwingAmount, partialTicks, ageInTicks, netHeadYaw, headPitchIn, scaleIn);
             } catch (RuntimeException | LinkageError e) {
+                legacyconnector.v1_12_2.net.minecraft.client.renderer.Tessellator.mcc$takeBack(shift);
                 RenderErrors1122.report("rendering the layer " + layer.getClass().getName(), e);
             }
             if (bright) unsetBrightness();

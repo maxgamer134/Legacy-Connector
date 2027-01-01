@@ -134,7 +134,12 @@ public class ForgeHooks {
     static {
         // Forge 1.12 started the list with wheat seeds at weight 10 (mods that read it list them, Just Enough Resources' plant drops)
         try {
-            seedList.add(new SeedEntry(new ItemStack(legacyconnector.v1_12_2.net.minecraft.init.Items.WHEAT_SEEDS), 10));
+            seedList.add(new SeedEntry(new ItemStack(legacyconnector.v1_12_2.net.minecraft.init.Items.WHEAT_SEEDS), 10) {
+                @Override
+                public ItemStack getStack(Random rand, int fortune) {
+                    return new ItemStack(legacyconnector.v1_12_2.net.minecraft.init.Items.WHEAT_SEEDS, 1 + rand.nextInt(fortune * 2 + 1));
+                }
+            });
         } catch (RuntimeException | LinkageError e) {
             // no items yet: the list stays as mods fill it
         }

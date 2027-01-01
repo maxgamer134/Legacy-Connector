@@ -63,6 +63,22 @@ class ModAssetIndexTest {
         assertEquals("c:mod/x.png.mcmeta", Files.readString(ModAssetIndex.first(index("c"), "mod", "x.png", "x.png").meta()));
     }
 
+    /** A mod's code reads the animation as the mod wrote it; one that cannot be read as it is gives way to the game's mended copy. */
+    @Test
+    void theSectionsAreTheModsOwnText() throws IOException {
+        file("a", "mod/x.png");
+        file("a", "mod/x.png.mcmeta");
+        var held = ModAssetIndex.first(index("a"), "mod", "x.png", "x.png");
+        assertEquals("a:mod/x.png.mcmeta", new String(ModAssetIndex.sections(held, "mod", "x.png"), java.nio.charset.StandardCharsets.UTF_8));
+        Path written = dir.resolve("a/legacyconnector_written/assets/mod/x.png.mcmeta");
+        Files.createDirectories(written.getParent());
+        Files.writeString(written, "{\"animation\": {\"width\": 1}}");
+        assertEquals("{\"animation\": {\"width\": 1}}", new String(ModAssetIndex.sections(held, "mod", "x.png"), java.nio.charset.StandardCharsets.UTF_8));
+        Files.writeString(written, "{\"animation\": {}}\n}");
+        assertEquals("a:mod/x.png.mcmeta", new String(ModAssetIndex.sections(held, "mod", "x.png"), java.nio.charset.StandardCharsets.UTF_8));
+        assertNull(ModAssetIndex.sections(null, dir.resolve("none")));
+    }
+
     @Test
     void aPathOfTwoFilesIsSharedForTheClassLoader() throws IOException {
         for (String jar : List.of("a", "b", "c")) file(jar, "mod/x.png");

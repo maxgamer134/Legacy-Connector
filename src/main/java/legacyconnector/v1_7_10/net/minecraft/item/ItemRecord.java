@@ -14,6 +14,8 @@ import legacyconnector.v1_7_10.net.minecraft.world.World;
  */
 public class ItemRecord extends Item {
     private static final Map<String, ItemRecord> records = new HashMap<>();
+    /** The same map under its name in the game's files. */
+    private static final Map field_150928_b = records;
     public final String recordName;
 
     public ItemRecord(org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaInfo info) {

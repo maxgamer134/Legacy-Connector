@@ -23,6 +23,7 @@ import org.objectweb.asm.tree.ClassNode;
 class ShimInterfacesTest {
     /** Forge's additions to Minecraft's interfaces, which the tables (Minecraft's own methods) do not have; read in the patched 1.12.2 game. */
     private static final Set<String> FORGE = Set.of("net/minecraft/block/state/IBlockProperties.isSideSolid", "net/minecraft/block/state/IBlockProperties.doesSideBlockRendering",
+            "net/minecraft/block/state/IBlockProperties.doesSideBlockChestOpening",
             "net/minecraft/world/IBlockAccess.isSideSolid");
 
     private int interfaces;

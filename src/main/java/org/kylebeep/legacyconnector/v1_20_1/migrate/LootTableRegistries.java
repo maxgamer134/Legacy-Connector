@@ -21,6 +21,7 @@ public final class LootTableRegistries {
     private static volatile RegistryAccess loading;
     static {
         org.kylebeep.legacyconnector.core.WorldStateReset.onServerStopped(LootTableRegistries::parsed);
+        org.kylebeep.legacyconnector.core.WorldStateReset.onServerStopped(LootTableRegistries::loadEnds);
     }
 
     private LootTableRegistries() {}
@@ -56,8 +57,29 @@ public final class LootTableRegistries {
         };
     }
 
+    /** The registries of the loot load that is running, to its very end (tables built in code join it after the parsing), or null. */
+    private static volatile RegistryAccess building;
+
+    static RegistryAccess building() {
+        return building;
+    }
+
     public static void loadBegins(LayeredRegistryAccess<RegistryLayer> access) {
-        if (!IN_EVENT) loading = access.getAccessForLoading(RegistryLayer.RELOADABLE);
+        building = access.getAccessForLoading(RegistryLayer.RELOADABLE);
+        if (!IN_EVENT) loading = building;
+    }
+
+    public static void loadEnds() {
+        building = null;
+    }
+
+    /** A load that failed never comes to its end: when it completes, however it does, nothing of it is kept. A later load keeps its own. */
+    public static void endsWith(java.util.concurrent.CompletableFuture<?> load) {
+        RegistryAccess mine = building;
+        load.whenComplete((done, failure) -> {
+            if (building == mine) building = null;
+            if (loading == mine) loading = null;
+        });
     }
 
     /** Every table is parsed: the registries are not held on to. */

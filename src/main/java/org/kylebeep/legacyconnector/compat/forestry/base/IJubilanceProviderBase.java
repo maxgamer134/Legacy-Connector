@@ -3,6 +3,5 @@ package org.kylebeep.legacyconnector.compat.forestry.base;
 
 @SuppressWarnings({"rawtypes", "unchecked"})
 public abstract class IJubilanceProviderBase implements legacyconnector.v1_7_10.forestry.api.apiculture.IJubilanceProvider {
-    @Override public java.lang.String getDescription() { return null; }
     @Override public boolean isJubilant(legacyconnector.v1_7_10.forestry.api.apiculture.IAlleleBeeSpecies p0, legacyconnector.v1_7_10.forestry.api.apiculture.IBeeGenome p1, legacyconnector.v1_7_10.forestry.api.apiculture.IBeeHousing p2) { return false; }
 }

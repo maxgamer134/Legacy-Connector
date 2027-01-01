@@ -45,12 +45,15 @@ public final class LatePopulation {
         static final Codec<Waiting> CODEC = RecordCodecBuilder.create(i -> i.group(
                 ResourceLocation.CODEC.listOf().fieldOf("features").forGetter(w -> w.features),
                 Codec.STRING.listOf().optionalFieldOf("asked", List.of()).forGetter(w -> w.asked().stream().map(Enum::name).toList()),
-                Codec.INT.optionalFieldOf("stood", 0).forGetter(w -> w.stood))
+                Codec.INT.optionalFieldOf("stood", 0).forGetter(w -> w.stood),
+                Codec.STRING.listOf().optionalFieldOf("sent", List.of()).forGetter(Waiting::sent))
                 .apply(i, Waiting::new));
 
         final List<ResourceLocation> features;
         private final Set<DeniedKinds.Kind> asked = EnumSet.noneOf(DeniedKinds.Kind.class);
-        /** The chunk's answers while it is the game that made them; null after a restart, {@link #asked} tells then. */
+        /** All events that went out, by version and name. */
+        private final List<String> sent;
+        /** The chunk's answers while it is the game that made them; null after a restart, {@link #asked} and {@link #sent} tell then. */
         DeniedKinds.Answers answers;
         /**
          * The chunks beside this one that were finished before it had its features ({@link #beside}): land that stood already. A block for them was lost while the
@@ -59,11 +62,12 @@ public final class LatePopulation {
         int stood;
 
         Waiting() {
-            this(List.of(), List.of(), 0);
+            this(List.of(), List.of(), 0, List.of());
         }
 
-        private Waiting(List<ResourceLocation> features, List<String> asked, int stood) {
+        private Waiting(List<ResourceLocation> features, List<String> asked, int stood, List<String> sent) {
             this.stood = stood;
+            this.sent = sent;
             this.features = new ArrayList<>(features);
             for (String name : asked) {
                 for (DeniedKinds.Kind k : DeniedKinds.Kind.values()) if (k.name().equals(name)) this.asked.add(k);
@@ -72,6 +76,10 @@ public final class LatePopulation {
 
         Set<DeniedKinds.Kind> asked() {
             return answers == null ? asked : answers.kinds;
+        }
+
+        List<String> sent() {
+            return answers == null ? sent : answers.sent();
         }
     }
 
@@ -134,7 +142,7 @@ public final class LatePopulation {
     }
 
     private static void populate(WorldGenRegion region, ChunkPos at, Waiting waiting) {
-        DeniedKinds.answered(region, at.x, at.z, waiting.answers, waiting.asked(), () -> {
+        DeniedKinds.answered(region, at.x, at.z, waiting.answers, waiting.asked(), waiting.sent(), () -> {
             for (ResourceLocation feature : waiting.features) {
                 if (feature.equals(LegacyWorldGenFeature.ID)) LegacyWorldGenFeature.decorate(region, at.x, at.z);
                 else LegacyGeneratorFeature.generate(region, at.x, at.z, feature);

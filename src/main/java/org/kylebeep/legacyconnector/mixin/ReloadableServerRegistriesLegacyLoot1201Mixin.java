@@ -28,6 +28,12 @@ public abstract class ReloadableServerRegistriesLegacyLoot1201Mixin {
         LootTableRegistries.loadBegins(access);
     }
 
+    @Inject(method = "reload", at = @At("RETURN"), require = 0)
+    private static void legacyconnector$lootLoadEnds(LayeredRegistryAccess<RegistryLayer> access, ResourceManager resources, Executor executor,
+            CallbackInfoReturnable<CompletableFuture<LayeredRegistryAccess<RegistryLayer>>> cir) {
+        LootTableRegistries.endsWith(cir.getReturnValue());
+    }
+
     @Inject(method = "apply", at = @At("HEAD"), require = 0)
     private static void legacyconnector$legacyLootHooks(LayeredRegistryAccess<RegistryLayer> access, List<WritableRegistry<?>> registries,
             CallbackInfoReturnable<LayeredRegistryAccess<RegistryLayer>> cir) {
@@ -36,6 +42,8 @@ public abstract class ReloadableServerRegistriesLegacyLoot1201Mixin {
             LegacyLootData.reloaded(registries);
         } catch (RuntimeException | LinkageError e) {
             org.slf4j.LoggerFactory.getLogger("LegacyConnector/Loot").warn("Legacy loot hooks failed; the loot data packs load without them", e);
+        } finally {
+            LootTableRegistries.loadEnds();
         }
     }
 }

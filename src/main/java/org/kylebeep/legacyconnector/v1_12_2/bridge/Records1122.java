@@ -14,14 +14,40 @@ import net.minecraft.world.item.JukeboxSong;
 public final class Records1122 {
     private Records1122() {}
 
+    /** The songs by disc: a disc keeps the one its item was registered with, whatever its sound answers later. */
+    private static final Map<ItemRecord, ResourceLocation> KEYS = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+
+    /** 1.12.2's jukebox took every {@code ItemRecord}. Null for the game's own discs, which have their songs. */
     private static ResourceLocation key(ItemRecord disc) {
+        if (disc.mcc$vanillaModern != null) return null;
+        ResourceLocation key = KEYS.get(disc);
+        if (key == null && (key = find(disc)) != null) KEYS.put(disc, key);
+        return key;
+    }
+
+    private static net.minecraft.sounds.SoundEvent event(ItemRecord disc) {
         var sound = disc.getSound();
-        if (sound == null) return null;
-        var event = sound.mcc$event();
-        if (event == null) return null;
-        var loc = event.getLocation();
-        if (loc.getNamespace().equals("minecraft")) return null; // a vanilla disc has its song
+        return sound == null ? null : sound.mcc$event();
+    }
+
+    private static ResourceLocation find(ItemRecord disc) {
+        var event = event(disc);
+        var loc = event == null ? null : event.getLocation();
+        if (loc == null || loc.getNamespace().equals("minecraft")) {
+            // a mod's disc with a sound of the game (any sound, not only another disc's) or with none, which was silent: a song of its own by the item's name.
+            // One that has code of its own for the click may start its music itself; the modern jukebox would take it before that runs.
+            var name = disc.getRegistryName();
+            return name == null || usesOwnPlayback(disc) ? null : ResourceLocation.fromNamespaceAndPath("legacyconnector",
+                    "records1122/item/" + org.kylebeep.legacyconnector.core.Ids.normalizePath(name.getNamespace() + "/" + name.getPath()));
+        }
         return ResourceLocation.fromNamespaceAndPath("legacyconnector", "records1122/" + loc.getNamespace() + "/" + loc.getPath());
+    }
+
+    private static boolean usesOwnPlayback(ItemRecord disc) {
+        for (Class<?> c = disc.getClass(); c != null && c != ItemRecord.class; c = c.getSuperclass()) {
+            if (org.kylebeep.legacyconnector.util.OwnMethods.declaresAny(c, m -> m.name().equals("onItemUse") && m.count() == 8)) return true;
+        }
+        return false;
     }
 
     public static ResourceKey<JukeboxSong> songKey(Object item) {
@@ -83,7 +109,8 @@ public final class Records1122 {
                 if (id == null) continue;
                 JsonObject json = new JsonObject();
                 JsonObject event = new JsonObject();
-                event.addProperty("sound_id", disc.getSound().mcc$event().getLocation().toString());
+                var sound = event(disc);
+                event.addProperty("sound_id", (sound == null ? net.minecraft.sounds.SoundEvents.EMPTY : sound).getLocation().toString());
                 json.add("sound_event", event);
                 json.add("description", description(disc));
                 json.addProperty("length_in_seconds", 100000000F);

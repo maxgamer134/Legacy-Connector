@@ -314,8 +314,7 @@ public final class OreDictBridge {
     }
 
     private static boolean registered(String name, ItemStack stack) {
-        List<ItemStack> list = OreDictionary.mcc$registrations().get(name);
-        if (list != null) for (ItemStack s : list) if (OreDictionary.itemMatches(s, stack, false)) return true;
+        for (ItemStack s : OreDictionary.mcc$registrations(name)) if (OreDictionary.itemMatches(s, stack, false)) return true;
         return false;
     }
 

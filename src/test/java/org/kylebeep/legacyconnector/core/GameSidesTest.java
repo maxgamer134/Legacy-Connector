@@ -147,7 +147,7 @@ class GameSidesTest {
             assertTrue(old.mcc$modernOnly(), block.toString());
             if (org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaObjects1710.block(old.mcc$vanilla.legacyName()) != null) reused.add(BuiltInRegistries.BLOCK.getKey(block).getPath());
         }
-        assertEquals("[pumpkin, stone_slab, stone_stairs]", reused.toString());
+        assertEquals("[stone_slab, stone_stairs]", reused.toString());
     }
 
     /** The world and the block at the position say the same, for every state of every block of the game that the version had. */

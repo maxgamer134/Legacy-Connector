@@ -301,4 +301,15 @@ public class RenderItem extends Render {
             if (own) this.renderEffect(tm, x, y);
         });
     }
+
+    /** A plain quad in the given colour (the bar of a damaged item). */
+    private void renderQuad(legacyconnector.v1_7_10.net.minecraft.client.renderer.Tessellator tessellator, int x, int y, int width, int height, int color) {
+        tessellator.startDrawingQuads();
+        tessellator.setColorOpaque_I(color);
+        tessellator.addVertex(x, y, 0.0D);
+        tessellator.addVertex(x, y + height, 0.0D);
+        tessellator.addVertex(x + width, y + height, 0.0D);
+        tessellator.addVertex(x + width, y, 0.0D);
+        tessellator.draw();
+    }
 }

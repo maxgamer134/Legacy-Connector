@@ -98,11 +98,21 @@ public class FMLModContainer implements ModContainer {
 
     @Override
     public Map<String, String> getCustomModProperties() {
-        return new HashMap<>();
+        return EMPTY_PROPERTIES;
     }
 
-    public Map<String, Object> getSharedModDescriptor() {
-        return descriptor;
+    @Override
+    public Map<String, String> getSharedModDescriptor() {
+        Map<String, String> out = new java.util.HashMap<>();
+        out.put("modsystem", "FML");
+        out.put("id", getModId());
+        out.put("version", getDisplayVersion());
+        out.put("name", getName());
+        ModMetadata metadata = getMetadata();
+        out.put("url", metadata == null ? "" : metadata.url);
+        out.put("authors", metadata == null ? "" : metadata.getAuthorList());
+        out.put("description", metadata == null ? "" : metadata.description);
+        return out;
     }
 
     /** The mod's {@code @Mod} class name. */

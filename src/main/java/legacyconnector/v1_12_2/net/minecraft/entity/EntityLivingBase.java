@@ -1741,6 +1741,12 @@ public abstract class EntityLivingBase extends Entity {
     /** One slot object per equipment slot: they are read hundreds of times per frame. */
     private LiveStacks1122.Equipment[] mcc$equipment;
 
+    @Override
+    public void mcc$left() {
+        super.mcc$left();
+        mcc$equipment = null;
+    }
+
     private LiveStacks1122.Equipment mcc$equipment(LivingEntity l, net.minecraft.world.entity.EquipmentSlot slot) {
         if (mcc$equipment == null) mcc$equipment = new LiveStacks1122.Equipment[net.minecraft.world.entity.EquipmentSlot.values().length];
         var known = mcc$equipment[slot.ordinal()];

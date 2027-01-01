@@ -64,6 +64,7 @@ public final class CacheCheck1201 {
         }
         SideBySide.setCurrent(SideBySidePlanner.plan(jars, installed, new Properties(), List.of()).plan());
         Mc1201Tables.setFallbackRoots(NativeLibraries1201.fallbackRoots(jars, installed));
+        Mc1201Tables.setInstalled(installed);
         ModMetadataGenerator.setLoadedMods(jars.stream().flatMap(j -> j.mods.stream()).map(LegacyModDecl::fmlId).toList());
         Map<String, String> hosted = new HashMap<>();
         for (LegacyJar j : jars) for (LegacyModDecl d : j.mods) hosted.putIfAbsent(d.modernId(), (j.sourceVersion != null ? j.sourceVersion : j.version).id());

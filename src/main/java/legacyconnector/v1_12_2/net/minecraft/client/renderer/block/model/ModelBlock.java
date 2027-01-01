@@ -194,7 +194,9 @@ public class ModelBlock {
             r[2] = -r[2];
             tr[0] = -tr[0];
         }
-        return new ItemTransformVec3f(new Vector3f(r[0], r[1], r[2]), new Vector3f(tr[0], tr[1], tr[2]), new Vector3f(s[0], s[1], s[2]));
+        var out = new ItemTransformVec3f(new Vector3f(r[0], r[1], r[2]), new Vector3f(tr[0], tr[1], tr[2]), new Vector3f(s[0], s[1], s[2]));
+        out.mcc$ofGame = true; // a 1.8 file was rewritten before it got here (Assets1122.ownModelRead, ownText)
+        return out;
     }
 
     private static float[] vec(JsonObject o, String key, float def) {

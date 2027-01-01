@@ -7,9 +7,11 @@ import com.mojang.serialization.Decoder;
 import com.mojang.serialization.DynamicOps;
 import java.util.regex.Pattern;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.world.item.ItemStack;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.ItemStackNbt;
 
@@ -71,13 +73,23 @@ public final class OldHoverItems {
         }
     }
 
+    /** Whether the game can write the stack: a text with one it cannot would cost every player it is sent to the connection. */
+    public static boolean sendable(ItemStack stack, DynamicOps<?> ops) {
+        DynamicOps<Tag> nbt = ops instanceof RegistryOps<?> registries ? registries.withParent(NbtOps.INSTANCE) : NbtOps.INSTANCE;
+        try {
+            return !ItemStack.CODEC.encodeStart(nbt, stack).isError();
+        } catch (RuntimeException | LinkageError e) {
+            return false;
+        }
+    }
+
     /** {@code codec}, which also reads {@link #ofContents}; it writes as before. */
     public static Codec<HoverEvent.ItemStackInfo> alsoOld(Codec<HoverEvent.ItemStackInfo> codec) {
         return Codec.of(codec, new Decoder<>() {
             @Override
             public <T> DataResult<Pair<HoverEvent.ItemStackInfo, T>> decode(DynamicOps<T> ops, T input) {
                 ItemStack old = ofContents(ops, input);
-                return old != null ? DataResult.success(Pair.of(new HoverEvent.ItemStackInfo(old), input)) : codec.decode(ops, input);
+                return old != null && sendable(old, ops) ? DataResult.success(Pair.of(new HoverEvent.ItemStackInfo(old), input)) : codec.decode(ops, input);
             }
         });
     }

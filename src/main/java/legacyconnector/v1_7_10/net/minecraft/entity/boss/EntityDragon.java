@@ -348,4 +348,26 @@ public class EntityDragon extends EntityLiving implements IBossDisplayData, IEnt
     public int mcc125$getDisplayHealth() {
         return (int) getHealth();
     }
+
+    private legacyconnector.v1_7_10.net.minecraft.entity.Entity target;
+
+    /** Where it flies next: half of the time at a player, else at a place of the island more than ten blocks away. */
+    private void setNewTarget() {
+        forceNewTarget = false;
+        java.util.List<?> players = World.mcc$get$playerEntities(mcc$world());
+        if (rand.nextInt(2) == 0 && !players.isEmpty()) {
+            target = (legacyconnector.v1_7_10.net.minecraft.entity.Entity) players.get(rand.nextInt(players.size()));
+            return;
+        }
+        double dx, dy, dz;
+        do {
+            targetX = rand.nextFloat() * 120.0F - 60.0F;
+            targetY = 70.0F + rand.nextFloat() * 50.0F;
+            targetZ = rand.nextFloat() * 120.0F - 60.0F;
+            dx = mcc$get$posX(this) - targetX;
+            dy = mcc$get$posY(this) - targetY;
+            dz = mcc$get$posZ(this) - targetZ;
+        } while (!(dx * dx + dy * dy + dz * dz > 100.0D));
+        target = null;
+    }
 }

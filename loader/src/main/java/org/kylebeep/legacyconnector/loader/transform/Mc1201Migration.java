@@ -1865,13 +1865,14 @@ public final class Mc1201Migration {
     /**
      * {@code "" + item} in Java 9+ code is an {@code invokedynamic} of {@code StringConcatFactory.makeConcatWithConstants}, which turns an object into text
      * with {@code String.valueOf}: an item gave its path up to 1.20.1 and its whole id in 1.21.1. A site with an argument that may hold an item (Object,
-     * a game or mod class) gets the layer's bootstrap, which builds the same concatenation and filters only the arguments whose type can hold an item
+     * a container of java.util, a game or mod class) gets the layer's bootstrap, which builds the same concatenation and filters only the arguments whose type can hold an item
      * through {@code ObjectNames1201.stringOf}; the stack is untouched. Sites of strings, primitives and boxes stay as they are.
      */
     static boolean concatOfItems(org.objectweb.asm.tree.InvokeDynamicInsnNode d) {
         if (!d.bsm.getOwner().equals("java/lang/invoke/StringConcatFactory") || !d.bsm.getName().equals("makeConcatWithConstants")) return false;
         for (Type a : Type.getArgumentTypes(d.desc)) {
-            if (a.getSort() == Type.OBJECT && (a.getInternalName().equals("java/lang/Object") || !a.getInternalName().startsWith("java/"))) {
+            if (a.getSort() == Type.OBJECT && (a.getInternalName().equals("java/lang/Object") || a.getInternalName().equals("java/lang/Iterable")
+                    || a.getInternalName().startsWith("java/util/") || !a.getInternalName().startsWith("java/"))) {
                 d.bsm = ITEM_CONCAT;
                 return true;
             }
@@ -2102,6 +2103,7 @@ public final class Mc1201Migration {
                 c.calls++;
             }
             Call rule = null;
+            boolean nativeRow = false;
             boolean shapeRow = false;   // found as an @virtual or @special row, which says what the receiver becomes
             // constructors are not inherited: MaterialStatsId::new (a ResourceLocation subclass) is not ResourceLocation::new
             for (String owner : ctor ? List.of(hd.getOwner()) : h.minecraftAncestors(hd.getOwner())) {
@@ -2112,6 +2114,11 @@ public final class Mc1201Migration {
                 }
                 shapeRow = rule != null;
                 if (rule == null) rule = t.calls.get(owner + "." + hd.getName() + hd.getDesc());
+                if (rule == null && !special) {
+                    // as for a direct call: a native library's own method that a row replaces all the same
+                    rule = t.calls.get(owner + "." + hd.getName() + hd.getDesc() + "@native");
+                    nativeRow = rule != null && NativeClasses1201.info(hd.getOwner()) != null;
+                }
                 if (rule != null) break;
             }
             if (rule == null) continue;
@@ -2145,7 +2152,7 @@ public final class Mc1201Migration {
                 }
                 continue;
             }
-            if (!ctor && tag != Opcodes.H_INVOKESTATIC && h.declaredIn(hd.getOwner(), hd.getName(), hd.getDesc()) == Origin.MOD) {
+            if (!ctor && !nativeRow && tag != Opcodes.H_INVOKESTATIC && h.declaredIn(hd.getOwner(), hd.getName(), hd.getDesc()) == Origin.MOD) {
                 if (!special && c.current != null && t.calls.containsKey(rule.owner() + "." + hd.getName() + hd.getDesc() + "@own")) {
                     // tank::save: the generated method makes the call, which the row then completes
                     d.bsmArgs[i] = trampoline(c, hd, tag, trampolineReceiver(d, i, hd, tag, c.current, h));

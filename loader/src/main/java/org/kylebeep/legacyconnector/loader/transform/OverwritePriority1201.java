@@ -87,7 +87,7 @@ final class OverwritePriority1201 {
         for (var e : resources.entrySet()) {
             if (!e.getKey().endsWith(".json") || e.getValue().length > 200_000) continue;
             String json = new String(e.getValue(), StandardCharsets.UTF_8);
-            if (!json.contains("\"mixinPriority\"") || !json.contains("\"package\"")) continue;
+            if (!json.contains("mixinPriority") || !json.contains("package")) continue;
             try {
                 JsonObject o = JsonParser.parseString(json).getAsJsonObject();
                 String pkg = o.get("package").getAsString().replace('.', '/') + "/";

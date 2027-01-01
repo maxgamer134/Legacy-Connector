@@ -31,7 +31,8 @@ public final class VanillaOverrideRenderer1122 extends LegacyEntityRenderer1122 
     private VanillaOverrideRenderer1122(EntityRendererProvider.Context context, EntityRenderer<Entity> vanilla) {
         super(context);
         this.vanilla = vanilla;
-        this.shadowRadius = shadowOf(vanilla);
+        this.shadowRadius = shadowOf(vanilla, "shadowRadius", 0.5F);
+        this.shadowStrength = shadowOf(vanilla, "shadowStrength", 1.0F);
     }
 
     @Override
@@ -133,13 +134,13 @@ public final class VanillaOverrideRenderer1122 extends LegacyEntityRenderer1122 
         }
     }
 
-    private static float shadowOf(EntityRenderer<?> renderer) {
+    private static float shadowOf(EntityRenderer<?> renderer, String field, float otherwise) {
         try {
-            Field f = EntityRenderer.class.getDeclaredField("shadowRadius");
+            Field f = EntityRenderer.class.getDeclaredField(field);
             f.setAccessible(true);
             return f.getFloat(renderer);
         } catch (ReflectiveOperationException | RuntimeException e) {
-            return 0.5F;
+            return otherwise;
         }
     }
 }

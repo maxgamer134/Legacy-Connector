@@ -92,8 +92,7 @@ public class Configuration {
     }
 
     public String getLoadedConfigVersion() {
-        // a file without a version line (new, or written by a mod that defines none) counts as the defined version: callers compare the two
-        return loadedConfigVersion != null ? loadedConfigVersion : definedConfigVersion;
+        return loadedConfigVersion; // null for a file without a version line, the defined version for a new one
     }
 
     // ------------------------------------------------------------------ typed getters (legacy signatures)
@@ -556,6 +555,7 @@ public class Configuration {
         String listName = null;
         List<String> list = null;
         int lineNum = 0;
+        loadedConfigVersion = lines.isEmpty() ? definedConfigVersion : null;
         for (String raw : lines) {
             lineNum++;
             String line = org.kylebeep.legacyconnector.compat.jdk.LegacyClassNames.savedLine(raw);

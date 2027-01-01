@@ -606,11 +606,44 @@ public class Minecraft {
 
     private legacyconnector.v1_7_10.net.minecraft.client.multiplayer.ServerData serverData;
     private net.minecraft.client.multiplayer.ServerData serverDataSource;
+    /** The server a mod named before it connects itself; once the game is on a server, that one counts. */
+    private legacyconnector.v1_7_10.net.minecraft.client.multiplayer.ServerData serverChosen;
+
+    public void setServerData(legacyconnector.v1_7_10.net.minecraft.client.multiplayer.ServerData data) {
+        serverChosen = data;
+    }
+
+    private String serverName;
+    private int serverPort;
+
+    /** The server to join when the game starts (its start is over when mods run: kept, as it was then). */
+    public void setServer(String name, int port) {
+        serverName = name;
+        serverPort = port;
+    }
+
+    /** Ends the world this game hosts, if there is one. */
+    public static void stopIntegratedServer() {
+        var server = getMinecraft().getIntegratedServer();
+        if (server != null) server.initiateShutdown();
+    }
+
+    /** A piece of a 256x256 texture, one pixel for one. */
+    public void scaledTessellator(int x, int y, int u, int v, int width, int height) {
+        float f = 0.00390625F;
+        var tessellator = legacyconnector.v1_7_10.net.minecraft.client.renderer.Tessellator.mcc$get$instance();
+        tessellator.startDrawingQuads();
+        tessellator.addVertexWithUV(x, y + height, 0.0D, u * f, (v + height) * f);
+        tessellator.addVertexWithUV(x + width, y + height, 0.0D, (u + width) * f, (v + height) * f);
+        tessellator.addVertexWithUV(x + width, y, 0.0D, (u + width) * f, v * f);
+        tessellator.addVertexWithUV(x, y, 0.0D, u * f, v * f);
+        tessellator.draw();
+    }
 
     /** The multiplayer server the client is connected to (null in single player), as a legacy server entry. */
     public legacyconnector.v1_7_10.net.minecraft.client.multiplayer.ServerData getCurrentServerData() {
         var modern = mc().getCurrentServer();
-        if (modern == null) return null;
+        if (modern == null) return mc().level == null ? serverChosen : null;
         if (modern != serverDataSource || serverData == null) {
             serverDataSource = modern;
             serverData = new legacyconnector.v1_7_10.net.minecraft.client.multiplayer.ServerData(modern.name, modern.ip);

@@ -151,10 +151,17 @@ public final class LegacyDependencies {
             for (LegacyModDecl m : j.mods) families.computeIfAbsent(m.legacyId.toLowerCase(Locale.ROOT), k -> new java.util.TreeSet<>()).add(j.version.family().id());
             for (String id : j.containerModIds) families.computeIfAbsent(id.toLowerCase(Locale.ROOT), k -> new java.util.TreeSet<>()).add(j.version.family().id());
         }
+        Map<String, java.util.TreeSet<String>> copies = new LinkedHashMap<>(); // the versions the copies were made for, as the player knows them
+        for (LegacyJar j : jars) {
+            if (j.version == null) continue;
+            for (LegacyModDecl m : j.mods) copies.computeIfAbsent(m.legacyId.toLowerCase(Locale.ROOT), k -> new java.util.TreeSet<>()).add(madeFor(j).id());
+            for (String id : j.containerModIds) copies.computeIfAbsent(id.toLowerCase(Locale.ROOT), k -> new java.util.TreeSet<>()).add(madeFor(j).id());
+        }
         List<Problem> out = new ArrayList<>();
         for (LegacyJar jar : jars) {
             if (jar.version == null) continue;
             String family = jar.version.family().id();
+            String made = madeFor(jar).id(); // what the player knows the mod by, not the version that hosts it
             for (LegacyModDecl mod : jar.mods) {
                 for (Dep dep : parse(mod.dependencies)) {
                     if (!dep.required()) continue;
@@ -162,14 +169,19 @@ public final class LegacyDependencies {
                     String id = dep.id().toLowerCase(Locale.ROOT);
                     java.util.TreeSet<String> held = families.get(id);
                     if (BUILTIN.contains(id) || held == null || held.contains(family) || provided.contains(id) || !unfit.contains(family + ":" + id)) continue;
-                    String others = String.join(", ", held);
+                    String others = String.join(", ", copies.get(id));
                     out.add(new Problem(mod, dep, displayName(mod) + " requires " + dep.id() + (dep.range().isEmpty() ? "" : " (" + dep.range() + ")")
-                            + " for Minecraft " + family + ", which is not installed: only its copy for " + others + " is, and that copy has a different API"
-                            + " (calls into it fail); put " + dep.id() + " for Minecraft " + family + " into mods/" + family + "/", true));
+                            + " for Minecraft " + made + ", which is not installed: only its copy for " + others + " is, and that copy has a different API"
+                            + " (calls into it fail); put " + dep.id() + " for Minecraft " + made + " into mods/" + made + "/", true));
                 }
             }
         }
         return out;
+    }
+
+    /** The Minecraft version the jar's mod was made for: its source version where another version hosts it (a 1.2.5 mod runs as 1.4.7). */
+    static LegacyVersion madeFor(LegacyJar jar) {
+        return jar.sourceVersion != null ? jar.sourceVersion : jar.version;
     }
 
     /** The legacy version family of a jar, or "?" for a jar whose version is not known (it then shares one table with other such jars). */
@@ -220,7 +232,7 @@ public final class LegacyDependencies {
      * the same Forge missing-dependency screen as any modern mod.
      */
     public static ModLoadingIssue missingDependencyIssue(Problem p, LegacyJar owner) {
-        String mc = owner != null && owner.version != null ? owner.version.id() : "";
+        String mc = owner != null && owner.version != null ? madeFor(owner).id() : "";
         String hint;
         if (p.modernMod() != null) {
             hint = "Provided on 1.21.1 by " + p.modernMod() + " (install " + p.modernMod() + ")";

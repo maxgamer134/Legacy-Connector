@@ -51,7 +51,7 @@ public class BlockMushroom extends BlockBush implements IGrowable {
 
     @Override
     public boolean canBlockStay(World worldIn, BlockPos pos, IBlockState state) {
-        if (pos.getY() < 0 || pos.getY() >= 256) return false;
+        if (pos.getY() < worldIn.mcc$buildBottom() || pos.getY() >= worldIn.mcc$buildTop()) return false;
         IBlockState below = worldIn.getBlockState(pos.down());
         if (Block.mcc$named(below.getBlock(), "mycelium")) return true;
         if (below.getBlock() == legacyconnector.v1_12_2.net.minecraft.init.Blocks.DIRT && below.getValue(BlockDirt.VARIANT) == BlockDirt.DirtType.PODZOL) return true;

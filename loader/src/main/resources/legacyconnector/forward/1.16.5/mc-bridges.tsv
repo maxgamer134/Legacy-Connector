@@ -4,7 +4,8 @@
 net/minecraft/world/level/block/entity/BlockEntity	load	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/nbt/CompoundTag;)V	loadAdditional	(Lnet/minecraft/nbt/CompoundTag;Lnet/minecraft/core/HolderLookup$Provider;)V	org/kylebeep/legacyconnector/v1_16_5/migrate/BlockEntity1165.blockState@this,0	-	1
 # Slot.onTake returned the stack until 1.17: a legacy override answers the new void method (its result is dropped)
 net/minecraft/world/inventory/Slot	onTake	(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/item/ItemStack;	onTake	(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;)V	-	-	-
-net/minecraft/world/inventory/AbstractContainerMenu	clicked	(IILnet/minecraft/world/inventory/ClickType;Lnet/minecraft/world/entity/player/Player;)Lnet/minecraft/world/item/ItemStack;	clicked	(IILnet/minecraft/world/inventory/ClickType;Lnet/minecraft/world/entity/player/Player;)V	-	-	-
+# clicked: 1.21.1 has no use for the override's answer; a mod that made the click gets it
+net/minecraft/world/inventory/AbstractContainerMenu	clicked	(IILnet/minecraft/world/inventory/ClickType;Lnet/minecraft/world/entity/player/Player;)Lnet/minecraft/world/item/ItemStack;	clicked	(IILnet/minecraft/world/inventory/ClickType;Lnet/minecraft/world/entity/player/Player;)V	-	this:org/kylebeep/legacyconnector/v1_16_5/migrate/ClickResult1165.answered	-
 # Forge 36's stack-aware IForgeItem.canHarvestBlock(stack, state): the mc-members row renames the calls, a mod's own override is reached through this
 # (before the 1.20.1 row of the stackless isCorrectToolForDrops(state), which Forge 36 only asked from the default of this one)
 net/minecraft/world/item/Item	canHarvestBlock	(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/block/state/BlockState;)Z	isCorrectToolForDrops	(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/block/state/BlockState;)Z	-	-	-
@@ -37,6 +38,8 @@ net/minecraft/world/level/block/Block	spawnAfterBreak	(Lnet/minecraft/world/leve
 # batch other-mc-members (2026-12-17, round 3): overrides of methods 1.17 gave a player, a state id or an effect source, and Forge 36's outOfWorld
 net/minecraft/world/item/BucketItem	checkExtraContent	(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/core/BlockPos;)V	checkExtraContent	(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/core/BlockPos;)V	1,2,3	-	-
 net/minecraft/world/inventory/AbstractContainerMenu	setItem	(ILnet/minecraft/world/item/ItemStack;)V	setItem	(IILnet/minecraft/world/item/ItemStack;)V	org/kylebeep/legacyconnector/v1_16_5/migrate/Menus1165.slotWithState@this+0+1,2	-	-
+# Animal.usePlayerItem(player, stack) got the hand in 1.17: feeding asks a mod animal's own
+net/minecraft/world/entity/animal/Animal	usePlayerItem	(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;)V	usePlayerItem	(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/item/ItemStack;)V	0,2	-	-
 net/minecraft/world/entity/Entity	outOfWorld	()V	onBelowWorld	()V	-	-	-
 # loss row 2: Forge 36's remove() and remove(keepData) overrides answer 1.17's remove(reason), which kill() and discard() call (the game calls neither for a
 # dimension change or an unload in either version); Entities1165.remove runs remove(), whose default is remove(false)

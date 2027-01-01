@@ -302,6 +302,12 @@ net/neoforged/neoforge/client/event/RegisterParticleProvidersEvent.registerSprit
 net/neoforged/neoforge/client/event/RegisterParticleProvidersEvent.registerSpecial(Lnet/minecraft/core/particles/ParticleType;Lnet/minecraft/client/particle/ParticleProvider;)V	TailClient.registerSpecial
 # event bus builder: Forge's phase tracking switch and mod-launcher class loading are gone from NeoForge's bus (phases are always tracked)
 net/neoforged/bus/api/BusBuilder.setTrackPhases(Z)Lnet/neoforged/bus/api/BusBuilder;	busBuilderTrackPhases
+net/neoforged/bus/api/BusBuilder.getTrackPhases()Z	org/kylebeep/legacyconnector/v1_20_1/migrate/EventBuses1201.getTrackPhases
+net/neoforged/bus/api/BusBuilder.setExceptionHandler(Llegacyconnector/v1_20_1/net/minecraftforge/eventbus/api/IEventExceptionHandler;)Lnet/neoforged/bus/api/BusBuilder;	org/kylebeep/legacyconnector/v1_20_1/migrate/EventBuses1201.setExceptionHandler
+net/neoforged/bus/api/BusBuilder.getExceptionHandler()Llegacyconnector/v1_20_1/net/minecraftforge/eventbus/api/IEventExceptionHandler;	org/kylebeep/legacyconnector/v1_20_1/migrate/EventBuses1201.getExceptionHandler
+net/neoforged/bus/api/BusBuilder.isStartingShutdown()Z	org/kylebeep/legacyconnector/v1_20_1/migrate/EventBuses1201.isStartingShutdown
+net/neoforged/bus/api/IEventBus.shutdown()V	org/kylebeep/legacyconnector/v1_20_1/migrate/EventBuses1201.shutdown
+net/neoforged/bus/api/IEventBus.post(Lnet/neoforged/bus/api/Event;Llegacyconnector/v1_20_1/net/minecraftforge/eventbus/api/IEventBusInvokeDispatcher;)Z	org/kylebeep/legacyconnector/v1_20_1/migrate/EventBuses1201.post
 net/neoforged/bus/api/BusBuilder.useModLauncher()Lnet/neoforged/bus/api/BusBuilder;	busBuilderUseModLauncher
 # Forge 1.20.1 loaded every jar from mods/, 1.20.1 jars sit in mods/1.20.1/ here: a listing of the mods folder includes them (mods finding their own jar)
 java/io/File.listFiles()[Ljava/io/File;	Early.fileListFiles

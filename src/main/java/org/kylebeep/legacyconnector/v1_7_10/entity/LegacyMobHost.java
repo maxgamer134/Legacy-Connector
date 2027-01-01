@@ -165,7 +165,7 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
         }
         float health, max;
         if (legacy instanceof legacyconnector.v1_7_10.net.minecraft.entity.boss.IBossDisplayData boss) {
-            health = boss.getHealth();
+            health = boss.mcc$bossHealth();
             max = boss.getMaxHealth();
         } else {
             return;
@@ -762,6 +762,12 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
     @Override
     public void mcc$superFall(float distance) {
         hooks.superFall(distance, (d, m, s) -> super.causeFallDamage(d, m, s), damageSources().fall());
+    }
+
+    @Override
+    public void checkBelowWorld() {
+        if (legacy == null) super.checkBelowWorld();
+        else if (org.kylebeep.legacyconnector.core.OldVoid.below(getY(), level().getMinBuildHeight())) onBelowWorld();
     }
 
     @Override
@@ -1453,8 +1459,12 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         readDropChances(tag);
-        if (legacy != null && !LegacyHosts.bareTag(tag)) {
-            unread.read(tag, saved -> {
+        CompoundTag own = legacy == null ? null : LegacyHosts.ownData(tag, full -> {
+            legacy.mcc$writeEntityToNBT(new NBTTagCompound(full));
+            legacy.mcc$saveExtended(new NBTTagCompound(full));
+        });
+        if (own != null) {
+            unread.read(own, saved -> {
                 legacy.mcc$readEntityFromNBT(new NBTTagCompound(saved));
                 legacy.mcc$loadExtended(new NBTTagCompound(saved));
             }, e -> LegacyHosts.nbtFailure(this, "reading", e));
@@ -1739,7 +1749,7 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
     @Override
     public boolean isPushedByFluid(net.neoforged.neoforge.fluids.FluidType type) {
         if (living() != null && type == net.neoforged.neoforge.common.NeoForgeMod.LAVA_TYPE.value()) return false;
-        boolean water = type == net.neoforged.neoforge.common.NeoForgeMod.WATER_TYPE.value();
+        boolean water = org.kylebeep.legacyconnector.v1_12_2.bridge.FluidBridge1122.isWaterType(type);
         return !(water ? waterAnswered : waterAsked) && super.isPushedByFluid(type);
     }
 

@@ -1424,3 +1424,6 @@ net/minecraft/world/level/block/state/BlockState	tick	(Lnet/minecraft/server/lev
 net/minecraft/network/chat/Component$Serializer	toJson	(Lnet/minecraft/network/chat/Component;)Ljava/lang/String;	Text1152	toJson	(Lnet/minecraft/network/chat/Component;)Ljava/lang/String;
 net/minecraft/network/chat/Component$Serializer	toJsonTree	(Lnet/minecraft/network/chat/Component;)Lcom/google/gson/JsonElement;	Text1152	toJsonTree	(Lnet/minecraft/network/chat/Component;)Lcom/google/gson/JsonElement;
 net/minecraft/network/chat/Component$Serializer	<init>	()V	Text1152	serializer	()Lorg/kylebeep/legacyconnector/v1_20_1/migrate/LegacyComponentSerializer;
+# a block's tick delay: every kind of block had its own until 1.15.2 (1.16.5 kept Block's only)
+net/minecraft/world/level/block/Block	getTickDelay	(Lnet/minecraft/world/level/LevelReader;)I	org/kylebeep/legacyconnector/v1_15_2/migrate/Misc1152	tickDelay	-
+net/minecraft/world/level/block/Block	getTickDelay	(Lnet/minecraft/world/level/LevelReader;)I@special	org/kylebeep/legacyconnector/v1_15_2/migrate/Misc1152	tickDelaySuper	-
