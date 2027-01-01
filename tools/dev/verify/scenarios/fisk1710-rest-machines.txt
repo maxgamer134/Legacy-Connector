@@ -1,0 +1,147 @@
+# The machines of Fisk's Superheroes (1.7.10) used to the finished product, through their own screens: alloy smeltery, bullet press, masonry oven, suit fabricator.
+# Judge the shots: smeltery with flame and fuel bar, lit block; press with its three materials and 8 bullets; pizza in the oven; fabricator with a turning suit, the progress bar and the print button.
+mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
+failures: all
+js LM=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft');cl=LM.class.getClassLoader(); T=function(n){return cl.loadClass('com.fiskmods.'+n).static;}; IS=Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack');LI=Java.type('legacyconnector.v1_7_10.net.minecraft.item.Item'); EB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge');BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'); BP=Java.type('net.minecraft.core.BlockPos');RL=Java.type('net.minecraft.resources.ResourceLocation');CT=Java.type('net.minecraft.world.inventory.ClickType'); MS=Java.type('net.minecraft.world.item.ItemStack'); out='none'; why=function(e){var c=e;while(c!=null&&c.getCause&&c.getCause()!=null)c=c.getCause();var s='err '+c;try{var t=c.getStackTrace();for(var i=0;i<4&&i<t.length;i++)s+=' @ '+t[i];}catch(x){}return s;}; srv=function(f){var r='none';server.executeBlocking(function(){try{r=f(server.getPlayerList().getPlayers().get(0));}catch(e){r=why(e);}});out=''+r;return out;}; cli=function(f){var r='none';mc.executeBlocking(function(){try{r=f();}catch(e){r=why(e);}});out=''+r;return out;}; name=function(s){if(s==null)return 'nothing';var m=(s instanceof MS)?s:s.mcc$modern();return m.isEmpty()?'nothing':BR.ITEM.getKey(m.getItem())+' x'+m.getCount();}; give=function(p,slot,s){p.getInventory().setItem(slot,s.mcc$modern());p.inventoryMenu.broadcastChanges();}; fld=function(o,n){var c=o.getClass();while(c!=null){try{var f=c.getDeclaredField(n);f.setAccessible(true);return f.get(o);}catch(e){c=c.getSuperclass();}}throw 'no field '+n;}; menu=function(){var m=mc.player.containerMenu,a=[];for(var i=0;i<m.slots.size();i++){var s=m.slots.get(i).getItem();if(!s.isEmpty())a.push(i+'='+name(s));}return a.join(' ');}; shift=function(i){return cli(function(){var m=mc.player.containerMenu;mc.gameMode.handleInventoryMouseClick(m.containerId,i,0,CT.QUICK_MOVE,mc.player);return 'shift '+i;});}; at=function(x,y,b){return cli(function(){var s=mc.screen;if(s==null)return 'no screen';s.mouseMoved(x,y);var r=s.mouseClicked(x,y,b||0);if(mc.screen===s)s.mouseReleased(x,y,b||0);return 'clicked '+r;});}; slotAt=function(i,b){var s=mc.screen,q=mc.player.containerMenu.slots.get(i);return at(s.getGuiLeft()+q.x+8,s.getGuiTop()+q.y+8,b||0);}; legacyGui=function(){var s=mc.screen;if(s==null)return null;var c=s.getClass();while(c!=null){var fs=c.getDeclaredFields();for(var i=0;i<fs.length;i++){fs[i].setAccessible(true);if(java.lang.reflect.Modifier.isStatic(fs[i].getModifiers()))continue;var v=fs[i].get(s);if(v!=null&&v.getClass().getName().indexOf('com.fiskmods')==0)return v;}c=c.getSuperclass();}return null;}; gui=function(){var g=legacyGui();return g==null?(mc.screen==null?'none':mc.screen.getClass().getSimpleName()):g.getClass().getSimpleName();}; open=function(id,x,y,z){return srv(function(p){var l=EB.wrap(p);l.openGui('fiskheroes',id,l.worldObj,x,y,z);return 'asked '+id;});}; shut=function(){return cli(function(){if(mc.player!=null&&mc.screen!=null)mc.player.closeContainer();mc.setScreen(null);return 'shut';});}; put=function(n,x,y,z){return srv(function(p){var b=BR.BLOCK.get(RL.parse('fiskheroes:'+n));var l=EB.wrap(p).worldObj;var k=Java.type('legacyconnector.v1_7_10.net.minecraft.block.Block');var o=k.blockRegistry.getObject('fiskheroes:'+n);l.setBlock(x,y,z,o,2,3);return 'put '+BR.BLOCK.getKey(p.serverLevel().getBlockState(new BP(x,y,z)).getBlock());});}; tile=function(x,y,z){return EB.wrap(server.getPlayerList().getPlayers().get(0)).worldObj.getTileEntity(x,y,z);}; 'library'
+cmd /time set noon
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /fill -12 148 -12 12 148 12 minecraft:stone
+cmd /fill -12 149 -12 12 156 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 30
+wait 40
+expect ^loaded true running true$ :: 'loaded '+(Java.type('net.neoforged.fml.ModList').get().isLoaded('fiskheroes'))+' running '+!server.tickRateManager().isFrozen()
+cmd /gamemode survival
+js put('alloy_smeltery',0,149,3)
+expect ^put fiskheroes:alloy_smeltery$ :: out
+js srv(function(p){var MI=T('heroes.common.item.ModItems'),J=Java.type('legacyconnector.v1_7_10.net.minecraft.init.Items');give(p,0,new IS(MI.titaniumIngot,3));give(p,1,new IS(J.gold_ingot,3));give(p,2,new IS(J.blaze_powder,2));return 'given';})
+expect ^given$ :: out
+look 0 25
+wait 10
+use
+wait 20
+expect ^screen GuiAlloySmeltery 31=\S+ x3 32=\S+ x3 33=\S+ x2$ :: 'screen '+gui()+' '+menu()
+js shift(31);shift(32);shift(33)
+expect ^shift 33$ :: out
+wait 20
+expect ^in 0=\S+ x3 1=minecraft:gold_ingot x3 3=minecraft:blaze_powder x1$ :: 'in '+menu()
+wait 80
+shot smeltery-burning
+expect ^burning true fuel 8 of client 8 lit true$ :: (function(){var t=tile(0,149,3);var c=legacyGui();var k=fld(c,'tileentity');return 'burning '+(t.burnTime>0)+' fuel '+t.fuelAmount+' of client '+k.fuelAmount+' lit '+(''+mc.level.getBlockState(new BP(0,149,3))).contains('alloy_smeltery_lit');})()
+expect within 60 ^done fiskheroes:gold_titanium\S* x3 left $ :: (function(){var m=mc.player.containerMenu;return 'done '+name(m.slots.get(2).getItem())+' left '+(m.slots.get(0).hasItem()?'some':'');})()
+js shift(2)
+expect ^shift 2$ :: out
+wait 10
+expect ^taken fiskheroes:gold_titanium\S* x3 slot empty false$ :: (function(){var m=mc.player.containerMenu,a='nothing';for(var i=4;i<m.slots.size();i++){var s=m.slots.get(i).getItem();if((''+name(s)).indexOf('gold_titanium')>0)a=name(s);}return 'taken '+a+' slot empty '+m.slots.get(2).hasItem();})()
+shot smeltery-done
+js shut()
+expect ^shut$ :: out
+wait 20
+expect ^unlit fiskheroes:alloy_smeltery$ :: 'unlit '+BR.BLOCK.getKey(mc.level.getBlockState(new BP(0,149,3)).getBlock())
+cmd /fill -3 149 2 3 151 4 minecraft:air
+cmd /clear @s
+js srv(function(p){var B=Java.type('legacyconnector.v1_7_10.net.minecraft.block.Block');give(p,0,new IS(B.blockRegistry.getObject('fiskheroes:bullet_press')));return 'given';})
+expect ^given$ :: out
+slot 0
+look 0 40
+wait 10
+use
+wait 20
+shot press-placed
+expect ^press [1-9]$ :: (function(){var n=0,f=null;for(var z=1;z<5;z++)for(var y=149;y<152;y++)if((''+BR.BLOCK.getKey(mc.level.getBlockState(new BP(0,y,z)).getBlock()))=='fiskheroes:bullet_press'){n++;if(f==null)f=[0,y,z];}prs=f;return 'press '+n;})()
+js open(11,prs[0],prs[1],prs[2])
+expect ^asked 11$ :: out
+js srv(function(p){var J=Java.type('legacyconnector.v1_7_10.net.minecraft.init.Items');give(p,0,new IS(J.iron_ingot,4));give(p,1,new IS(J.gunpowder,2));return 'given';})
+expect ^given$ :: out
+wait 20
+expect ^screen GuiBulletPress :: 'screen '+gui()+' '+menu()
+js shift(31);shift(32)
+expect ^shift 32$ :: out
+wait 20
+shot press-open
+expect ^matrix 0=\S+ x8 1=minecraft:iron_ingot x4 3=minecraft:gunpowder x2 |^matrix 1=minecraft:iron_ingot x4 3=minecraft:gunpowder x2$ :: 'matrix '+menu()
+js slotAt(1,1);slotAt(2,0)
+expect ^clicked true$ :: out
+wait 20
+shot press-ready
+expect ^matrix 0=fiskheroes:\S+ x8 1=minecraft:iron_ingot x2 2=minecraft:iron_ingot x2 3=minecraft:gunpowder x2$ :: 'matrix '+menu()
+js slotAt(0,0)
+expect ^clicked true$ :: out
+wait 5
+shot press-pressing
+wait 40
+expect ^carried fiskheroes:\S+ x8 left 1=minecraft:iron_ingot x1 2=minecraft:iron_ingot x1 3=minecraft:gunpowder x1 |^carried fiskheroes:\S+ x8 left 0=fiskheroes:\S+ x8 1=minecraft:iron_ingot x1 2=minecraft:iron_ingot x1 3=minecraft:gunpowder x1 :: 'carried '+name(mc.player.containerMenu.getCarried())+' left '+menu()+' '
+js shut()
+expect ^shut$ :: out
+wait 20
+expect ^given back \d+ iron 2 gunpowder 1 bullets 8$ :: (function(){var i=mc.player.getInventory(),a=0,b=0,c=0;for(var k=0;k<36;k++){var s=i.getItem(k),n=''+name(s);if(n.indexOf('iron_ingot')>0)a+=s.getCount();else if(n.indexOf('gunpowder')>0)b+=s.getCount();else if(n.indexOf('fiskheroes:')==0)c+=s.getCount();}var it=mc.level.entitiesForRendering().iterator();while(it.hasNext()){var e=it.next();if(e.getItem&&(''+e.getType()).indexOf('item')>=0){var s=e.getItem(),n=''+name(s);if(n.indexOf('iron_ingot')>0)a+=s.getCount();else if(n.indexOf('gunpowder')>0)b+=s.getCount();else if(n.indexOf('fiskheroes:')==0)c+=s.getCount();}}return 'given back 0 iron '+a+' gunpowder '+b+' bullets '+c;})()
+cmd /fill -3 149 1 3 152 5 minecraft:air
+cmd /kill @e[type=item]
+cmd /clear @s
+js put('masonry_oven',0,149,3)
+expect ^put fiskheroes:masonry_oven$ :: out
+js srv(function(p){var MI=T('heroes.common.item.ModItems'),J=Java.type('legacyconnector.v1_7_10.net.minecraft.init.Items');give(p,0,new IS(MI.pizzaBottom,1));give(p,1,new IS(J.cooked_beef,1));give(p,2,new IS(J.sugar,1));give(p,3,new IS(J.coal,1));return 'given';})
+expect ^given$ :: out
+look 0 15
+slot 0
+wait 5
+use
+wait 5
+slot 1
+wait 5
+use
+wait 5
+slot 2
+wait 5
+use
+wait 5
+slot 3
+wait 5
+use
+wait 30
+shot oven-baking
+expect ^oven bottom true toppings 2 burning true hand empty true$ :: (function(){var t=tile(0,149,3),n=0;for(var i=2;i<6;i++)if(t.getStackInSlot(i)!=null)n++;return 'oven bottom '+((''+name(t.getStackInSlot(0))).indexOf('pizza')>0)+' toppings '+n+' burning '+(t.burnTime>0)+' hand empty '+mc.player.getInventory().isEmpty();})()
+expect within 40 ^baked true$ :: 'baked '+(tile(0,149,3).cookTime>=400)
+shot oven-baked
+slot 5
+look 0 15
+wait 5
+use
+wait 10
+expect ^pizza fiskheroes:pizza x1 flavour true$ :: (function(){var i=mc.player.getInventory();for(var k=0;k<36;k++)if((''+name(i.getItem(k))).indexOf(':pizza')>0){var z=null;srv(function(p){z=T('heroes.common.item.ItemPizza').get(EB.wrap(p).inventory.getStackInSlot(k));return z;});return 'pizza '+name(i.getItem(k))+' flavour '+(z!=null&&z.flavor!=0);}return 'no pizza, oven has '+name(tile(0,149,3).getStackInSlot(0));})()
+cmd /fill -3 149 1 3 152 5 minecraft:air
+cmd /clear @s
+js srv(function(p){var B=Java.type('legacyconnector.v1_7_10.net.minecraft.block.Block');give(p,0,new IS(B.blockRegistry.getObject('fiskheroes:suit_fabricator')));return 'given';})
+expect ^given$ :: out
+slot 0
+look 0 40
+wait 10
+use
+wait 20
+shot fabricator-placed
+js srv(function(p){var H=T('heroes.common.hero.Hero'),MI=T('heroes.common.item.ModItems'),D=T('heroes.common.item.ItemSuitDrive'),it=H.REGISTRY.iterator(),h=null; while(it.hasNext()){var x=it.next();if(x.getRecipe()!=null&&!x.isCosmic()&&x.getRecipe().items.size()<=6&&(h==null||(''+x.getName())<(''+h.getName())))h=x;} var i=9,e=h.getRecipe().items.entrySet().iterator(),w=[];while(e.hasNext()){var k=e.next(),n=k.getValue();while(n>0&&i<36){var s=k.getKey().createStack(Math.min(n,64));if(n>s.getMaxStackSize())s.stackSize=s.getMaxStackSize();n-=s.stackSize;w.push(name(s));give(p,i++,s);}} var l=new (Java.type('java.util.ArrayList'))();l.add(h.getName());give(p,0,D.set(new IS(MI.suitDrive),l));give(p,1,new IS(MI.suitCore,1));fabHero=''+h.getName();fabN=w.length;return 'hero '+h.getName()+' '+w.join(' ');})
+expect ^hero \S+ \S+ x\d+ :: out
+expect ^fabricator at :: (function(){for(var x=-2;x<3;x++)for(var y=149;y<152;y++)for(var z=1;z<5;z++){var t=mc.level.getBlockEntity(new BP(x,y,z));if(t!=null){fab=[x,y,z];return 'fabricator at '+fab;}}return 'none';})()
+js open(3,fab[0],fab[1],fab[2])
+expect ^asked 3$ :: out
+wait 20
+expect ^screen GuiSuitFabricator :: 'screen '+gui()+' '+menu()
+js (function(){for(var i=12;i<39;i++)if(mc.player.containerMenu.slots.get(i).hasItem())shift(i);shift(39);shift(40);out="moved";})()
+expect ^moved$ :: out
+wait 20
+shot fabricator-ready
+expect ^ready true printing false :: (function(){var t=fld(legacyGui(),'tile');return 'ready '+t.canPrint()+' printing '+t.isPrinting+' '+menu();})()
+js at(mc.screen.getGuiLeft()+128,mc.screen.getGuiTop()+80,0)
+expect ^clicked true$ :: out
+wait 60
+shot fabricator-printing
+expect ^printing true client true time true$ :: (function(){var t=tile(fab[0],fab[1],fab[2]),c=fld(legacyGui(),'tile');return 'printing '+t.isPrinting+' client '+c.isPrinting+' time '+(t.printTime>20&&Math.abs(t.printTime-c.printTime)<10);})()
+expect within 120 ^finished true materials gone true$ :: (function(){var t=tile(fab[0],fab[1],fab[2]),e=true;for(var i=0;i<12;i++)if(i!=10&&t.getStackInSlot(i)!=null)e=false;return 'finished '+t.hasFinishedOutput()+' materials gone '+e;})()
+wait 20
+shot fabricator-finished
+js shut()
+expect ^shut$ :: out
+wait 20
+shot fabricator-suit
+logabsent Exception in server tick loop
+logabsent com\.fiskmods.*NullPointerException
