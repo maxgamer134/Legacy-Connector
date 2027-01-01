@@ -165,6 +165,8 @@ public class EntityItemFrame extends EntityHanging {
     public void readEntityFromNBT(NBTTagCompound tag) {
         if (mcc$keepsOwn(tag)) { // the game's own read the rest with its load
             if (tag.hasKey("Item") && tag.hasKey("ItemDropChance", 99)) itemDropChance = tag.getFloat("ItemDropChance");
+            // without a side nothing told the game's own that these are quarters
+            if (tag.hasKey("Item") && !tag.hasKey("Facing") && org.kylebeep.legacyconnector.core.OldHangings.eighths(tag.mcc$modern()) < 0) setItemRotation(tag.getByte("ItemRotation"));
             return;
         }
         int eighths = org.kylebeep.legacyconnector.core.OldHangings.eighths(tag.mcc$modern());
