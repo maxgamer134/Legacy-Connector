@@ -35,12 +35,14 @@ var SEE = (function () {
             return place + ' half ' + say(k('half')) + ' wanted ' + say(half) + ' hole ' + say(hole) + ' both ' + say(k('both')) + ' wanted ' + say(both)
                 + ' apart ' + off(half, hole) + ' off ' + off(k('half'), half) + ' ' + off(k('both'), both);
         },
-        // beside the body and inside the field (a ball, 0.2 of the picture's height in radius around 0.6 of it), the mean of many pictures: what it adds to a black wall
+        // beside the body and inside the field (a ball, 0.2 of the picture's height in radius around 0.6 of it), the mean of many pictures: what it adds to a black wall.
+        // One picture in five ticks: the mod moves its pattern by ticks, and only over 300 of them is the mean steady (38.0 within 0.3; over 140 ticks it scatters by 3).
         gather: function (what, pictures) {
-            var all = [0, 0, 0], n = 0, frame = 0, E = Java.type('net.neoforged.neoforge.client.event.RenderFrameEvent$Post'), B = Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS;
+            var all = [0, 0, 0], n = 0, last = -5, E = Java.type('net.neoforged.neoforge.client.event.RenderFrameEvent$Post'), B = Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS;
             kept[what] = null;
             B.addListener(Java.type('net.neoforged.bus.api.EventPriority').LOWEST, false, E.class, function (e) {
-                if (n >= pictures || ++frame % 7) return;
+                if (n >= pictures || mc.player == null || Math.abs(mc.player.tickCount - last) < 5) return;
+                last = mc.player.tickCount;
                 var t = mc.getMainRenderTarget(), image = Java.type('net.minecraft.client.Screenshot').takeScreenshot(t);
                 try { for (var i = -2; i <= 2; i++) { var c = mean(image, t.width / 2 + t.height * 0.12 | 0, t.height * (0.53 + i * 0.03) | 0); for (var k = 0; k < 3; k++) all[k] += c[k] / 5; } }
                 finally { image.close(); }
