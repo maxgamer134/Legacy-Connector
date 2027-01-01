@@ -45,7 +45,14 @@ public final class BackportMicroblocks {
             for (int meta = 0; meta < 16; meta++) {
                 if (!listed.test(name, meta)) continue;
                 BlockState state = e.states[meta];
-                to.add(name, meta, BlockBridge.legacyBlock(state), BlockBridge.legacyMeta(state));
+                Block block = BlockBridge.legacyBlock(state);
+                int blockMeta = BlockBridge.legacyMeta(state);
+                if (BlockBridge.toModern(block, blockMeta).getBlock() != state.getBlock()) { // read as an older block on purpose (a deepslate ore as the ore)
+                    block = BackportStandIns1710.block(name);
+                    blockMeta = meta;
+                    if (block == null) continue;
+                }
+                to.add(name, meta, block, blockMeta);
                 added++;
             }
         }
