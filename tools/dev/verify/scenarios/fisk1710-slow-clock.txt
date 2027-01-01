@@ -1,0 +1,24 @@
+# The superhero mod's slow motion: its handler sets Minecraft.timer.timerSpeed on the client and the length of MinecraftServer.run's 50 ms on the server, each to
+# the same rate (TickrateHandler.tick: /forceslow 1 is 4 ticks a second, 0.5 is 12). The server's length must not reach the client a second time: both run 4, then
+# 12, then 20 ticks a second by the clock.
+mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /fill -12 148 -12 12 148 12 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 0
+wait 60
+js (function(){java.lang.System.getProperties().put('lc.clock',[java.lang.System.nanoTime(),mc.player.tickCount,server.getTickCount()]);return 'from here';})()
+expect within 40 ^client 20 server 20$ :: (function(){var a=java.lang.System.getProperties().get('lc.clock'),s=(java.lang.System.nanoTime()-a[0])/1e9;if(s<8)return 'waiting';return 'client '+Math.round((mc.player.tickCount-a[1])/s)+' server '+Math.round((server.getTickCount()-a[2])/s);})()
+cmd /forceslow 1
+wait 8
+js (function(){java.lang.System.getProperties().put('lc.clock',[java.lang.System.nanoTime(),mc.player.tickCount,server.getTickCount()]);return 'from here';})()
+expect within 40 ^client 4 server 4$ :: (function(){var a=java.lang.System.getProperties().get('lc.clock'),s=(java.lang.System.nanoTime()-a[0])/1e9;if(s<8)return 'waiting';return 'client '+Math.round((mc.player.tickCount-a[1])/s)+' server '+Math.round((server.getTickCount()-a[2])/s);})()
+cmd /forceslow 0.5
+wait 8
+js (function(){java.lang.System.getProperties().put('lc.clock',[java.lang.System.nanoTime(),mc.player.tickCount,server.getTickCount()]);return 'from here';})()
+expect within 40 ^client 12 server 12$ :: (function(){var a=java.lang.System.getProperties().get('lc.clock'),s=(java.lang.System.nanoTime()-a[0])/1e9;if(s<8)return 'waiting';return 'client '+Math.round((mc.player.tickCount-a[1])/s)+' server '+Math.round((server.getTickCount()-a[2])/s);})()
+cmd /forceslow 0
+wait 20
+js (function(){java.lang.System.getProperties().put('lc.clock',[java.lang.System.nanoTime(),mc.player.tickCount,server.getTickCount()]);return 'from here';})()
+expect within 40 ^client 20 server 20$ :: (function(){var a=java.lang.System.getProperties().get('lc.clock'),s=(java.lang.System.nanoTime()-a[0])/1e9;if(s<8)return 'waiting';return 'client '+Math.round((mc.player.tickCount-a[1])/s)+' server '+Math.round((server.getTickCount()-a[2])/s);})()
+logabsent A coremod hook failed \(server tick length
