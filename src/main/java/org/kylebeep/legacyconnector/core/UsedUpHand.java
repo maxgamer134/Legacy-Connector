@@ -32,7 +32,7 @@ public final class UsedUpHand {
     }
 
     /** Whether {@code stack} is used up and still has its slot. */
-    private static boolean keeps(ItemStack stack) {
+    static boolean keeps(ItemStack stack) {
         if (stack == ItemStack.EMPTY || !stack.isEmpty()) return false;
         for (var used : LAST.get()) if (used.get() == stack) return true;
         return false;
@@ -80,7 +80,7 @@ public final class UsedUpHand {
 
     /** Whether a used-up stack has {@code slot}. */
     public static boolean holds(Inventory inventory, int slot) {
-        return slot >= 0 && slot < inventory.items.size() && keeps(inventory.items.get(slot));
+        return slot >= 0 && (slot < inventory.items.size() || slot == Inventory.SLOT_OFFHAND) && keeps(inventory.getItem(slot));
     }
 
     /** Fills the stacks like {@code given} in the order of the old game, where a used-up one is among them; does nothing otherwise. */

@@ -22,6 +22,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import org.kylebeep.legacyconnector.core.ActingHand;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.FuelBridge;
@@ -51,7 +52,7 @@ public final class ItemCallbacks {
             return InteractionResultHolder.pass(modern);
         }
         int before = modern.getCount();
-        ItemStack result = World.mcc$click(player, () -> legacy.onItemRightClick(view, World.mcc$wrap(level), player(player)));
+        ItemStack result = ActingHand.with(player, hand, () -> World.mcc$click(player, () -> legacy.onItemRightClick(view, World.mcc$wrap(level), player(player))));
         net.minecraft.world.item.ItemStack out = result == null ? net.minecraft.world.item.ItemStack.EMPTY : result.mcc$modern();
         if (player.isUsingItem()) return InteractionResultHolder.consume(out);
         if (out != modern || out.getCount() != before) return InteractionResultHolder.sidedSuccess(out, level.isClientSide);
@@ -99,9 +100,9 @@ public final class ItemCallbacks {
         int recorded = org.kylebeep.legacyconnector.core.CapturedUse.mark(ctx.getLevel());
         AutoCloseable aim = org.kylebeep.legacyconnector.core.ClickAim.begin(ctx.getPlayer(), h);
         try {
-            done = World.mcc$click(ctx.getPlayer(), () -> first
+            done = ActingHand.with(ctx.getPlayer(), ctx.getHand(), () -> World.mcc$click(ctx.getPlayer(), () -> first
                     ? legacy.onItemUseFirst(view, player(ctx.getPlayer()), world, pos.getX(), pos.getY(), pos.getZ(), side, hx, hy, hz)
-                    : legacy.onItemUse(view, player(ctx.getPlayer()), world, pos.getX(), pos.getY(), pos.getZ(), side, hx, hy, hz));
+                    : legacy.onItemUse(view, player(ctx.getPlayer()), world, pos.getX(), pos.getY(), pos.getZ(), side, hx, hy, hz)));
         } finally {
             org.kylebeep.legacyconnector.core.ClickAim.end(aim);
         }
@@ -132,7 +133,8 @@ public final class ItemCallbacks {
 
     static net.minecraft.world.item.ItemStack finishUsing(Item legacy, net.minecraft.world.item.ItemStack stack, Level level, LivingEntity entity) {
         if (!(entity instanceof Player p)) return stack;
-        ItemStack result = World.mcc$click(p, () -> legacy.onEaten(ItemStack.mcc$wrap(stack), World.mcc$wrap(level), player(p)));
+        ItemStack result = ActingHand.with(p, ActingHand.holding(p, stack),
+                () -> World.mcc$click(p, () -> legacy.onEaten(ItemStack.mcc$wrap(stack), World.mcc$wrap(level), player(p))));
         return result == null ? net.minecraft.world.item.ItemStack.EMPTY : result.mcc$modern();
     }
 
@@ -240,12 +242,20 @@ public final class ItemCallbacks {
     }
 
     static void releaseUsing(Item legacy, net.minecraft.world.item.ItemStack stack, Level level, LivingEntity entity, int timeLeft) {
-        if (entity instanceof Player p) legacy.onPlayerStoppedUsing(ItemStack.mcc$wrap(stack), World.mcc$wrap(level), player(p), timeLeft);
+        if (!(entity instanceof Player p)) return;
+        ActingHand.with(p, ActingHand.holding(p, stack), () -> {
+            legacy.onPlayerStoppedUsing(ItemStack.mcc$wrap(stack), World.mcc$wrap(level), player(p), timeLeft);
+            return null;
+        });
     }
 
     /** Every tick the item is held in use (wands charging, bows drawing): the legacy {@code onUsingTick} with the remaining duration. */
     static void useTick(Item legacy, net.minecraft.world.item.ItemStack stack, Level level, LivingEntity entity, int remaining) {
-        if (entity instanceof Player p) legacy.onUsingTick(ItemStack.mcc$wrap(stack), player(p), remaining);
+        if (!(entity instanceof Player p)) return;
+        ActingHand.with(p, ActingHand.holding(p, stack), () -> {
+            legacy.onUsingTick(ItemStack.mcc$wrap(stack), player(p), remaining);
+            return null;
+        });
     }
 
     /**
@@ -388,8 +398,9 @@ public final class ItemCallbacks {
         }
     }
 
-    static InteractionResult interactLiving(Item legacy, net.minecraft.world.item.ItemStack stack, Player player, LivingEntity target) {
-        return legacy.itemInteractionForEntity(ItemStack.mcc$wrap(stack), player(player), (EntityLivingBase) EntityBridge.wrap(target))
+    static InteractionResult interactLiving(Item legacy, net.minecraft.world.item.ItemStack stack, Player player, LivingEntity target, InteractionHand hand) {
+        return ActingHand.with(player, hand,
+                () -> legacy.itemInteractionForEntity(ItemStack.mcc$wrap(stack), player(player), (EntityLivingBase) EntityBridge.wrap(target)))
                 ? InteractionResult.sidedSuccess(player.level().isClientSide) : InteractionResult.PASS;
     }
 
