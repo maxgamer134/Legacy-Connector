@@ -1,0 +1,5 @@
+{"suite": "mekanism-cable1182",
+ "jars": [
+  {"line": ["1.18.2", "Mekanism-1.18.2-10.2.5.465"], "file": "Mekanism-1.18.2-10.2.5.465.jar", "project": "Ce6I4WUE", "version": "zWt8Aemn", "size": 11619466, "sha1": "86248728732c1877cdc281695f67cbd7d6727e28", "sha512": "c9067e5829ff950d7b7ebd0cc7a24b161a3d1b29cc0b008d8744adbec05d890c152dca0884c13675a868bde09971b58c8e1410590d12d02d257600f2b9aaa1a4", "url": "https://cdn.modrinth.com/data/Ce6I4WUE/versions/10.2.5.465/Mekanism-1.18.2-10.2.5.465.jar"}
+ ],
+ "missing": []}

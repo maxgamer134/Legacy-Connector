@@ -135,3 +135,7 @@ legends1710-thrusters
 lucraft635-accelerator
 lucraft635-blade-jei
 mekanism-today-turrets1201
+mekanism-cable1152
+mekanism-cable1182
+mekanism-cable1192
+mekanism-cable1201

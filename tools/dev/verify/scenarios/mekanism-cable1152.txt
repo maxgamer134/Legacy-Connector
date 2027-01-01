@@ -1,0 +1,32 @@
+# The original Mekanism of 1.15.2: the world opens, two cables and an energy cube are placed and charged, and both are there with their energy after the world was
+# closed and opened again. Its classes have the names of today's build, whose additions and stand-ins must leave them alone.
+# judge: blocks and after-reload: two joined cables and an energy cube on the stone, nothing black and pink.
+mods: 1.15.2 Mekanism-1.15.2-9.10.9.422
+world: minecraft:flat
+failures: all
+cmd /gamemode creative @s
+cmd /difficulty peaceful
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /fill -4 -60 2 4 -60 6 minecraft:stone
+cmd /setblock -1 -59 4 mekanism:basic_universal_cable
+cmd /setblock 0 -59 4 mekanism:basic_universal_cable
+cmd /setblock 3 -59 4 mekanism:basic_energy_cube
+cmd /tp @s 0.5 -59 1.0 0 20
+wait 60
+js (function(){LCMEK=function(fill){var r='not run';server.executeBlocking(function(){try{var P=Java.type('net.minecraft.core.BlockPos'),l=server.overworld(),a=l.getBlockEntity(new P(-1,-59,4)),b=l.getBlockEntity(new P(0,-59,4)),c=l.getBlockEntity(new P(3,-59,4));var n=a.getTransmitter().getTransmitterNetwork().energyContainer,m=b.getTransmitter().getTransmitterNetwork().energyContainer,e=c.getEnergyContainer();if(fill){n.setEnergy(n.getMaxEnergy());e.setEnergy(e.getMaxEnergy());}r='cables '+n.getEnergy().doubleValue()+' of '+n.getMaxEnergy().doubleValue()+(n.equals(m)?' together':' apart')+', cube '+e.getEnergy().doubleValue()+' of '+e.getMaxEnergy().doubleValue();}catch(t){r='error '+t;}});return r;};return 'ready';})()
+expect ^cables ([1-9][\d.E]*) of \1 together, cube ([1-9][\d.E]*) of \2$ :: LCMEK(true)
+wait 20
+shot mekanism-cable1152-blocks
+reload
+wait 60
+expect ^cables ([1-9][\d.E]*) of \1 together, cube ([1-9][\d.E]*) of \2$ :: LCMEK(false)
+cmd /tp @s 0.5 -59 1.0 0 20
+wait 20
+shot mekanism-cable1152-after-reload
+logabsent ClassCastException
+logabsent VerifyError
+logabsent NoSuchMethodError
+logabsent NoSuchFieldError
+logabsent AbstractMethodError
+logabsent Legacy 1.15.2 mod 'mekanism' cannot run here
