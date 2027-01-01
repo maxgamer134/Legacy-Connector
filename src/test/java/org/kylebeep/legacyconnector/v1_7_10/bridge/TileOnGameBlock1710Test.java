@@ -304,7 +304,6 @@ class TileOnGameBlock1710Test {
         ((net.minecraft.core.MappedRegistry<?>) BuiltInRegistries.BLOCK).unfreeze();
         var host = new LegacyBlockEntity(AT, Blocks.FURNACE.defaultBlockState());
         var mine = machine().mcc$modern.defaultBlockState();
-        net.minecraft.core.Registry.register(BuiltInRegistries.BLOCK, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacytest", "left_machine"), mine.getBlock());
         assertTrue(LeftHost.replaced(host, mine));
         assertFalse(LeftHost.left(host, mine), "its onRemove sees to that");
     }
