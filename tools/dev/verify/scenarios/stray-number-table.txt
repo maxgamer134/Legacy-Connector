@@ -1,0 +1,18 @@
+# RedPower 2.0pr6 (1.4.7) beside a 1.7.10 mod that loads first and gives a furnace recipe: that question came before RedPower's first and made a number table
+# of 1.6.4, which then answered RedPower's drawing code too (every machine the missing texture, "Bad Render" in the log). One table, of the version that is here.
+failures: all
+mods: 1.4.7 RedPowerCore-2.0pr6
+mods: 1.4.7 RedPowerDigital-2.0pr6
+mods: 1.4.7 RedPowerMechanical-2.0pr6
+mods: 1.4.7 RedPowerCompat-2.0pr6
+mods: 1.7.10 AdvancedLightsabers-1.7.10
+cmd /gamemode creative @s
+wait 40
+cmd /setblock ~2 ~ ~ redpowermachine:machine[meta=7]
+cmd /setblock ~2 ~1 ~ redpowermachine:frame[meta=0]
+wait 60
+creative
+wait 80
+shot creative
+expect ^\[1\.4\.7\]$ :: String(Java.type('legacyconnector.v1_6_4.net.minecraft.util.Ids').versions())
+logabsent Bad Render at
