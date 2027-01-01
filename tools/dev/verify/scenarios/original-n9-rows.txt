@@ -1,0 +1,72 @@
+# Allthemodium 1.16.5, The Other: its caves in new land are the original's (owed branch n9). The original 1.16.5 Forge server makes the dimension in three
+# areas of 8 x 8 chunks (spec atm1165other). This world is then opened, the original's region files are moved aside before a chunk of the dimension is read,
+# and the same chunks are made again here with the same seeds (terrain from the dimension file, caves from the world's seed). Compared block for block,
+# y 0..127: the cave air of the two (at least 70 % of the original's cells are cave air here too, and the amount is 75..133 % of it), with lava and the
+# heights printed. Without the change the dimension is carved by 1.21.1's generator, whose caves start elsewhere and fill with the dimension's fluid.
+# What the jar says (green with and without the change): 16 biomes; all list the game's nether_cave, 11 of them also its cave and canyon; none lists one of
+# the jar's own configured_carver files (they are registered with their chances and used by nothing), and none an ocean or underwater cave.
+# Needs the original server: JAVA8_HOME=<Java 8> MINECRAFT_EULA=true
+mods: 1.16.5 allthemodium-1.5.18-1.16.5
+world: minecraft:flat
+original: atm1165other
+failures: all
+wait 40
+open original-atm1165other
+wait 100
+js lcT=Java.type;lcS=function(f){var o=['none'];server.executeBlocking(function(){try{o[0]=''+f();}catch(e){o[0]='failed '+e;log.warn('lc scene',e);}});return o[0];};'ready'
+js lcChunk=function(dir,x,z){var F=lcT('java.nio.file.Files'),p=dir.resolve('r.'+(x>>5)+'.'+(z>>5)+'.mca');if(!F.exists(p))return null;var b=F.readAllBytes(p),at=4*((x&31)+(z&31)*32),s=(((b[at]&255)<<16)|((b[at+1]&255)<<8)|(b[at+2]&255))*4096;if(s==0)return null;var n=((b[s]&255)<<24)|((b[s+1]&255)<<16)|((b[s+2]&255)<<8)|(b[s+3]&255);var raw=new (lcT('java.io.ByteArrayInputStream'))(lcT('java.util.Arrays').copyOfRange(b,s+5,s+4+n));var z2=new (lcT(b[s+4]==2?'java.util.zip.InflaterInputStream':'java.util.zip.GZIPInputStream'))(raw);return lcT('net.minecraft.nbt.NbtIo').read(new (lcT('java.io.DataInputStream'))(z2)).getCompound('Level');};'ready'
+js lcDim=function(){return server.getLevel(lcT('net.minecraft.resources.ResourceKey').create(lcT('net.minecraft.core.registries.Registries').DIMENSION,lcT('net.minecraft.resources.ResourceLocation').parse('allthemodium:the_other')));};lcDir=function(){return server.getWorldPath(lcT('net.minecraft.world.level.storage.LevelResource').ROOT).resolve('dimensions').resolve('allthemodium').resolve('the_other');};lcRun=function(c){return lcS(function(){server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),c);return 'ran';});};'ready'
+js lcCmp=function(a,x0,z0){return lcS(function(){var l=lcDim(),dir=lcDir().resolve('region-original'),B=lcT('net.minecraft.world.level.block.Blocks'),CA=B.CAVE_AIR,LV=B.LAVA,Bits=lcT('net.minecraft.util.SimpleBitStorage'),n=0,miss=0,oa=0,ua=0,sa=0,ol=0,ul=0,sl=0,ob=[0,0,0,0,0],ub=[0,0,0,0,0];for(var x=x0;x<x0+8;x++)for(var z=z0;z<z0+8;z++){var o=lcChunk(dir,x,z);if(o==null||String(o.getString('Status'))!='full'){miss++;continue;}n++;var was=[],secs=o.getList('Sections',10);for(var s=0;s<secs.size();s++){var t=secs.getCompound(s),sy=t.getByte('Y');if(sy<0||sy>7||!t.contains('Palette'))continue;var pal=t.getList('Palette',10),code=[],any=false;for(var p=0;p<pal.size();p++){var id=String(pal.getCompound(p).getString('Name'));code[p]=id=='minecraft:cave_air'?1:id=='minecraft:lava'?2:0;if(code[p])any=true;}if(any){var bits=4;while((1<<bits)<pal.size())bits++;was[sy]={code:code,at:new Bits(bits,4096,t.getLongArray('BlockStates'))};}}var c=l.getChunk(x,z),ss=c.getSections();for(var sy=0;sy<8;sy++){var sec=ss[c.getSectionIndex(sy<<4)],w=was[sy];if(!w&&!sec.maybeHas(function(st){return st.getBlock()==CA||st.getBlock()==LV;}))continue;for(var i=0;i<4096;i++){var y=(sy<<4)+(i>>8),v=w?w.code[w.at.get(i)]:0,k=sec.getBlockState(i&15,i>>8,(i>>4)&15).getBlock(),u=k==CA?1:k==LV?2:0,h=y<11?0:y<32?1:y<64?2:y<96?3:4;if(v==1){oa++;ob[h]++;}if(u==1){ua++;ub[h]++;if(v==1){sa++;if(lcSpot==null&&y>40&&y<100&&(i>>8)<14&&sec.getBlockState(i&15,(i>>8)+1,(i>>4)&15).getBlock()==CA)lcSpot=[(x<<4)+(i&15),y,(z<<4)+((i>>4)&15)];}}if(y<32){if(v==2)ol++;if(u==2){ul++;if(v==2)sl++;}}}}}var names=['0-10','11-31','32-63','64-95','96-127'],rows=[];for(var h=0;h<5;h++)rows.push(names[h]+' '+ob[h]+'/'+ub[h]);return 'AREA '+a+' chunks '+n+' missing '+miss+' cave air original '+oa+' here '+ua+' same '+sa+' agree '+(oa?Math.round(100*sa/oa):0)+' % ratio '+(oa?Math.round(100*ua/oa):0)+' % lava below y32 original '+ol+' here '+ul+' same '+sl+' | by height original/here '+rows.join(', ');});};lcSpot=null;'ready'
+expect ^CARVERS biomes 16 nether_cave 16 cave 11 canyon 11 own 0 sea 0$ :: lcS(function(){var A=lcT('net.minecraft.world.level.levelgen.GenerationStep$Carving').AIR,n=0,c={},own=0,sea=0;for(var it=lcDim().getChunkSource().getGenerator().getBiomeSource().possibleBiomes().iterator();it.hasNext();){var h=it.next();n++;for(var i=h.value().getGenerationSettings().getCarvers(A).iterator();i.hasNext();){var k=i.next().unwrapKey();if(!k.isPresent())continue;var id=String(k.get().location());c[id]=(c[id]||0)+1;if(id.indexOf('allthemodium:')==0)own++;if(/ocean|underwater/.test(id))sea++;}}return 'CARVERS biomes '+n+' nether_cave '+(c['minecraft:nether_cave']||0)+' cave '+(c['minecraft:cave']||0)+' canyon '+(c['minecraft:canyon']||0)+' own '+own+' sea '+sea;})
+expect ^FILES cave=minecraft:cave@143 canyon=minecraft:canyon@20 nether_cave=minecraft:nether_cave@200 ocean_cave=minecraft:cave@67$ :: lcS(function(){var R=server.registryAccess().registryOrThrow(lcT('net.minecraft.core.registries.Registries').CONFIGURED_CARVER),C=lcT('net.minecraft.core.registries.BuiltInRegistries').CARVER,o=[];for(var n of ['cave','canyon','nether_cave','ocean_cave']){var v=R.get(lcT('net.minecraft.resources.ResourceLocation').parse('allthemodium:'+n));o.push(n+'='+(v==null?'missing':C.getKey(v.worldCarver())+'@'+Math.round(v.config().probability*1000)));}return 'FILES '+o.join(' ');})
+js lcRow=function(x0,z0,r){return lcS(function(){var l=lcDim(),dir=lcDir().resolve('region-original'),B=lcT('net.minecraft.world.level.block.Blocks'),CA=B.CAVE_AIR,Bits=lcT('net.minecraft.util.SimpleBitStorage'),out=[],z=z0+r;for(var x=x0;x<x0+8;x++){var o=lcChunk(dir,x,z),c=l.getChunk(x,z),was=[],secs=o.getList('Sections',10),oa=0,ua=0,sa=0;for(var s=0;s<secs.size();s++){var t=secs.getCompound(s),sy=t.getByte('Y');if(sy<0||sy>7||!t.contains('Palette'))continue;var pal=t.getList('Palette',10),at=-1;for(var p=0;p<pal.size();p++)if(String(pal.getCompound(p).getString('Name'))=='minecraft:cave_air')at=p;if(at<0)continue;var bits=4;while((1<<bits)<pal.size())bits++;was[sy]={at:at,b:new Bits(bits,4096,t.getLongArray('BlockStates'))};}for(var sy=0;sy<8;sy++){var sec=c.getSections()[c.getSectionIndex(sy<<4)],w=was[sy];for(var i=0;i<4096;i++){var v=w&&w.b.get(i)==w.at,u=sec.getBlockState(i&15,i>>8,(i>>4)&15).getBlock()==CA;if(v)oa++;if(u)ua++;if(u&&v)sa++;}}var bi=o.getIntArray('Biomes');out.push(bi[0]+'.'+String(c.getNoiseBiome(x<<2,0,z<<2).unwrapKey().get().location().getPath()).substring(0,6)+' '+oa+'/'+ua+'/'+sa);}return 'ROW z'+r+' '+out.join(' ');});};'ready'
+js lcLand=function(a,x0,z0){return lcS(function(){var l=lcDim(),dir=lcDir().resolve('region-original'),Bits=lcT('net.minecraft.util.SimpleBitStorage'),H=lcT('net.minecraft.world.level.levelgen.Heightmap$Types').WORLD_SURFACE,pairs={},near=0,far=0,cols=0,sum=0;for(var x=x0;x<x0+8;x++)for(var z=z0;z<z0+8;z++){var o=lcChunk(dir,x,z),c=l.getChunk(x,z),b=o.getIntArray('Biomes');for(var i=0;i<16;i++){var k=b[i]+'>'+String(c.getNoiseBiome((x<<2)+(i&3),0,(z<<2)+(i>>2)).unwrapKey().get().location().getPath());pairs[k]=(pairs[k]||0)+1;}var h=new Bits(9,256,o.getCompound('Heightmaps').getLongArray('WORLD_SURFACE'));for(var i=0;i<256;i++){var d=Math.abs(h.get(i)-(c.getHeight(H,i&15,i>>4)+1));cols++;sum+=d;if(d<2)near++;if(d>7)far++;}}return 'LAND '+a+' biomes original>here '+JSON.stringify(pairs)+' columns '+cols+' height within 1 '+near+' off by more than 7 '+far+' mean '+(sum/cols).toFixed(2);});};'ready'
+js lcAside=lcS(function(){var l=lcDim(),F=lcT('java.nio.file.Files'),d=lcDir(),n=l.getChunkSource().getLoadedChunksCount(),f=l.getForcedChunks().size();F.move(d.resolve('region'),d.resolve('region-original'));return 'ASIDE loaded '+n+' forced '+f;})
+expect ^ASIDE loaded 0 forced 0$ :: lcAside
+js lcRun('execute in allthemodium:the_other run forceload add 0 0 127 127')
+expect within 300 ^FULL 64$ :: lcS(function(){var s=lcDim().getChunkSource(),n=0;for(var x=0;x<8;x++)for(var z=0;z<8;z++)if(s.getChunkNow(x,z)!=null)n++;return 'FULL '+n;})
+wait 40
+js lcLand(0,0,0)
+js lcRow(0,0,0)
+js lcRow(0,0,1)
+js lcRow(0,0,2)
+js lcRow(0,0,3)
+js lcRow(0,0,4)
+js lcRow(0,0,5)
+js lcRow(0,0,6)
+js lcRow(0,0,7)
+js lcCmp(0,0,0)
+js lcRun('execute in allthemodium:the_other run forceload remove all')
+js lcRun('execute in allthemodium:the_other run forceload add 1024 1024 1151 1151')
+expect within 300 ^FULL 64$ :: lcS(function(){var s=lcDim().getChunkSource(),n=0;for(var x=64;x<72;x++)for(var z=64;z<72;z++)if(s.getChunkNow(x,z)!=null)n++;return 'FULL '+n;})
+wait 40
+js lcLand(1,64,64)
+js lcRow(64,64,0)
+js lcRow(64,64,1)
+js lcRow(64,64,2)
+js lcRow(64,64,3)
+js lcRow(64,64,4)
+js lcRow(64,64,5)
+js lcRow(64,64,6)
+js lcRow(64,64,7)
+js lcCmp(1,64,64)
+js lcRun('execute in allthemodium:the_other run forceload remove all')
+js lcRun('execute in allthemodium:the_other run forceload add -2048 2048 -1921 2175')
+expect within 300 ^FULL 64$ :: lcS(function(){var s=lcDim().getChunkSource(),n=0;for(var x=-128;x<-120;x++)for(var z=128;z<136;z++)if(s.getChunkNow(x,z)!=null)n++;return 'FULL '+n;})
+wait 40
+js lcLand(2,-128,128)
+js lcRow(-128,128,0)
+js lcRow(-128,128,1)
+js lcRow(-128,128,2)
+js lcRow(-128,128,3)
+js lcRow(-128,128,4)
+js lcRow(-128,128,5)
+js lcRow(-128,128,6)
+js lcRow(-128,128,7)
+js lcCmp(2,-128,128)
+js lcRun('execute in allthemodium:the_other run forceload remove all')
+js lcRun('effect give @a minecraft:night_vision infinite 0 true')
+js lcS(function(){var p=server.getPlayerList().getPlayers().get(0);if(lcSpot==null)return 'no shared cave cell';p.setGameMode(lcT('net.minecraft.world.level.GameType').SPECTATOR);p.teleportTo(lcDim(),lcSpot[0]+0.5,lcSpot[1]-1,lcSpot[2]+0.5,0,15);return 'in the cave at '+lcSpot[0]+' '+lcSpot[1]+' '+lcSpot[2];})
+wait 200
+shot other-cave
+logabsent NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|VerifyError

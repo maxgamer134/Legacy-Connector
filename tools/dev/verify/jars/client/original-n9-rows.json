@@ -1,0 +1,5 @@
+{"suite": "original-n9-rows",
+ "jars": [
+  {"line": ["1.16.5", "allthemodium-1.5.18-1.16.5"], "file": "allthemodium-1.5.18-1.16.5-36.1.23.jar", "project": "curseforge", "version": "3529763", "size": 942119, "sha1": "a66dd24d6d0d58a9882930dd4edb9e517b8ecfb5", "sha512": "5e207ffbfa6e3aa8de80df5f401c5ee03fee549b9a4f00affaf293db85d4a9b2ab5bae81c235879bd525dec4c0467d8b01674f99398564d8b675717927bfb6ab", "url": "https://mediafilez.forgecdn.net/files/3529/763/allthemodium-1.5.18-1.16.5-36.1.23.jar"}
+ ],
+ "missing": []}
