@@ -1,0 +1,48 @@
+# Cracks over blocks old mods draw themselves, and lights that are off. 1.7.10 asked a mod's renderer once more for the cracks, with their picture set (RenderGlobal.drawBlockDamageTexture, RenderBlocks.renderBlockUsingTexture).
+# OpenBlocks' tank is a thin frame, and for the cracks a whole block (BlockTankRenderer: hasOverrideBlockTexture). A drive of Applied Energistics without power draws the lights of its cells with setBrightness(0) (RenderDrive).
+# judge: -drive: the small lights at the cells are as good as black, not green; -cracks: the cracks cover all of the glass tank at the left as they cover the stone in the middle and the drive at the right, not only its frame; -tank the same from near.
+failures: all
+mods: 1.7.10 OpenBlocks-1.7.10-1.6
+mods: 1.7.10 OpenModsLib-1.7.10-0.10.1
+mods: 1.7.10 appliedenergistics2-rv3-beta-6
+mods: . ferritecore-7.0.3-neoforge
+mods: . modernfix-neoforge-5.28.0
+mods: . sodium-neoforge-0.8.15
+world: minecraft:flat
+wait 40
+cmd /gamerule doMobSpawning false
+cmd /gamerule sendCommandFeedback false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamemode spectator @s
+cmd /time set noon
+cmd /tp @s 0.5 151 6 180 20
+wait 20
+js mc.options.fov().set(50); mc.options.hideGui=true; mc.options.pauseOnLostFocus=false; mc.options.bobView().set(false); 'options'
+js BP=Java.type('net.minecraft.core.BlockPos'); cB=Java.type('net.minecraft.core.registries.BuiltInRegistries'); cFind=function(kind,re){var it=cB[kind].keySet().iterator();while(it.hasNext()){var k=String(it.next());if(re.test(k))return k;}return 'NONE';}; cRun=function(c){server.executeBlocking(function(){server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),c);});return c;}; 'helpers'
+cmd /fill -6 149 -6 7 149 4 minecraft:smooth_stone
+cmd /fill -6 150 -3 7 154 -3 minecraft:white_concrete
+cmd /setblock 0 150 0 minecraft:stone
+expect ^TANK openblocks:tank$ :: (function(){var id=cFind('BLOCK',/^openblocks:tank$/);cRun('setblock -2 150 0 '+id);return 'TANK '+id;})()
+expect ^DRIVE appliedenergistics2:.*drive$ :: (function(){var id=cFind('BLOCK',/^appliedenergistics2:.*blockdrive$/);cRun('setblock 2 150 0 '+id);return 'DRIVE '+id;})()
+wait 20
+expect ^CELLS 10$ :: (function(){var n=0;server.executeBlocking(function(){var t=server.overworld().getBlockEntity(new BP(2,150,0)).legacy(),D=Java.type('legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection');t.setOrientation(D.SOUTH,D.UP);var id=cFind('ITEM',/^appliedenergistics2:.*basicstoragecell.*1k$/),S=Java.type('net.minecraft.world.item.ItemStack'),L=Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack'),R=Java.type('net.minecraft.resources.ResourceLocation');log.info('CELL '+id);for(var i=0;i<10;i++){t.setInventorySlotContents(i,L.mcc$wrap(new S(cB.ITEM.get(R.parse(id)))));if(t.getStackInSlot(i)!=null)n++;}t.markForUpdate();});return 'CELLS '+n;})()
+wait 60
+expect ^STATUS 1111111111 false$ :: (function(){var t=mc.level.getBlockEntity(new BP(2,150,0)).legacy(),s='';for(var i=0;i<10;i++)s+=t.getCellStatus(i);return 'STATUS '+s+' '+t.isPowered();})()
+cmd /tp @s 2.5 149.1 2.6 180 0
+wait 20
+shot cracks-1710-drive
+js cBreak=function(stage){mc.levelRenderer.destroyBlockProgress(9001,new BP(-2,150,0),stage);mc.levelRenderer.destroyBlockProgress(9002,new BP(0,150,0),stage);mc.levelRenderer.destroyBlockProgress(9003,new BP(2,150,0),stage);return 'CRACKS '+stage;}; cBreak(8)
+# the corners the game draws the cracks with: six sides of four for a whole block, those of the frame otherwise
+expect ^CORNERS tank 2[04] stone 2[04]$ :: (function(){var r='';mc.executeBlocking(function(){var V=Java.type('com.mojang.blaze3d.vertex.VertexFormat$Mode').QUADS,F=Java.type('com.mojang.blaze3d.vertex.DefaultVertexFormat').BLOCK,M=Java.type('com.mojang.blaze3d.vertex.ByteBufferBuilder'),B=Java.type('com.mojang.blaze3d.vertex.BufferBuilder'),P=Java.type('com.mojang.blaze3d.vertex.PoseStack'),D=Java.type('net.neoforged.neoforge.client.model.data.ModelData');var count=function(x){var m=new M(65536),b=new B(m,V,F),p=new BP(x,150,0);mc.getBlockRenderer().renderBreakingTexture(mc.level.getBlockState(p),p,mc.level,new P(),b,D.EMPTY);var d=b.build(),n=d==null?0:d.drawState().vertexCount();if(d!=null)d.close();m.close();return n;};r='CORNERS tank '+count(-2)+' stone '+count(0);});return r;})()
+cmd /tp @s 0.5 150.2 5.5 180 12
+wait 10
+js cBreak(8)
+wait 4
+shot cracks-1710-cracks
+cmd /tp @s -3.4 150.3 2.4 -135 27
+wait 10
+js cBreak(8)
+wait 4
+shot cracks-1710-tank
+logabsent failed drawing cracks
