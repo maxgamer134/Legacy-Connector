@@ -1,6 +1,7 @@
 # Modern Warfare Cubed (1.12.2): looking through a gun's optical scope. The mod has the whole world drawn into the scope's own framebuffer at the start of the
 # render tick, and the gun shows that picture in its lens. The first gun and optical scope by name are taken; the picture must hold more than a few colours.
 mods: 1.12.2 Modern-Warfare-Cubed
+mods: 1.12.2 Red-Core-MC-1.7-1.12-0.5.1
 failures: all
 world: minecraft:flat
 cmd /gamemode creative @s
