@@ -497,6 +497,11 @@ Suite `mc1161` (server: 8 mods load, blocks placed), client scenario `mc1161-con
   1.16 predicate (which point types a villager working at it takes as its job site) is kept beside the record and answers the job site predicates
   of a profession working at it; a subclass's `getPredicate` override is asked, and the predicate its own super call passes is kept against
   the new object (a hook after the call). Not checked in a game client.
+- The text of some game classes was a name that mods use as one: a point of interest type's `toString()` (until 1.18.2; mods register the type under it),
+  a biome's (its id, 1.16 and 1.17) and a hand's (its name in the player's language, until 1.18.2). 1.21.1 answers something else for all three; old mods
+  get the old answer. `toString` of every game class of 1.14.4 to 1.20.1 was compared with 1.21.1's; the other differences are texts for logs. Calls through
+  a plain `Object` answer the old name only for point types made by old mods. Of 2085 jars, Blue Skies, Structure Gel and TellMe ask a point type and six
+  others a biome. The record's text is no valid id, so no saved world holds a point type under it.
 - `RegistryBuilder.tagFolder`: a mod registry's tags are read from NeoForge's folder for its name, not the mod's old folder.
 - AE2 8: its mixin accessor of 1.16's `Features` (gone) stops its feature registration; the failure is contained and AE2 is left out.
 - Banner patterns a 1.16 mod names (`BannerPattern.RHOMBUS_MIDDLE` and the like) are the vanilla patterns; a mod's own pattern made with

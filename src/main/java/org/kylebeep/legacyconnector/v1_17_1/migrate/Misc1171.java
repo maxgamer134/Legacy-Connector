@@ -31,4 +31,10 @@ public final class Misc1171 {
     public static net.minecraft.core.Direction[] beehiveDirections() {
         return new net.minecraft.core.Direction[] {net.minecraft.core.Direction.WEST, net.minecraft.core.Direction.EAST, net.minecraft.core.Direction.SOUTH};
     }
+
+    /** {@code biome.toString()} (1.16 and 1.17: the biome's id, and Object's text for one without an id; 1.18 dropped the method). */
+    public static String biomeName(net.minecraft.world.level.biome.Biome biome) {
+        net.minecraft.resources.ResourceLocation id = org.kylebeep.legacyconnector.v1_18_2.migrate.RegistryNames1182.getRegistryName(biome);
+        return id == null ? biome.toString() : id.toString();
+    }
 }
