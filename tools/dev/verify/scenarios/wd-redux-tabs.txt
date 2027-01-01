@@ -1,0 +1,41 @@
+# every creative tab of the mod opened in the creative inventory
+failures: all
+mods: 1.20.1 electroblobs-wizardry-redux-0.8.11
+world: minecraft:flat
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule mobGriefing false
+cmd /time set 6000
+cmd /weather clear
+cmd /difficulty normal
+js load(String((java.lang.System.getenv("LC_REPO_ROOT") ? java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")) : mc.gameDirectory.toPath().resolve("../..")).resolve("tools/dev/verify/scenarios/wd-points.js")));
+expect ^wp :: typeof wp=="object"?"wp":"no"
+js mc.options.guiScale().set(java.lang.Integer.valueOf(2)); mc.resizeDisplay(); "scale"
+wait 20
+js wp.tab("wizardry",0)
+wait 30
+shot wd-redux-tab-0
+js mc.setScreen(null); "closed"
+js wp.tab("wizardry",1)
+wait 30
+shot wd-redux-tab-1
+js mc.setScreen(null); "closed"
+js wp.tab("wizardry",2)
+wait 30
+shot wd-redux-tab-2
+js mc.setScreen(null); "closed"
+js wp.tab("wizardry",3)
+wait 30
+shot wd-redux-tab-3
+js mc.setScreen(null); "closed"
+js wp.tab("wizardry",4)
+wait 30
+shot wd-redux-tab-4
+js mc.setScreen(null); "closed"
+js wp.tab("wizardry",5)
+wait 30
+shot wd-redux-tab-5
+js mc.setScreen(null); "closed"
+expect ^SEEN :: "SEEN"

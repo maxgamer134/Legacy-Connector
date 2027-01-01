@@ -1,0 +1,82 @@
+# Everything srparasites registers: names, models, data, item pages, block sheets. Only the lines starting with WD and the pictures are judged, by eye.
+failures: all
+mods: 1.12.2 SRParasites-1.10.9
+world: minecraft:flat
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule mobGriefing false
+cmd /gamerule doTileDrops false
+cmd /time set 6000
+cmd /weather clear
+cmd /difficulty normal
+js load(String((java.lang.System.getenv("LC_REPO_ROOT") ? java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")) : mc.gameDirectory.toPath().resolve("../..")).resolve("tools/dev/verify/scenarios/wd-sweep.js")));
+expect ^wd :: typeof wd=="object"?"wd":"no"
+js wd.items("srparasites")
+js wd.blocks("srparasites")
+js wd.data("srparasites")
+cmd /tp @s 1.0 100 0.5 0 20
+wait 20
+js wd.chest()
+js mc.options.guiScale().set(java.lang.Integer.valueOf(2)); mc.resizeDisplay(); "scale"
+js wd.page("srparasites",0)
+wait 30
+shot wd-srp-items-00
+js wd.page("srparasites",1)
+wait 30
+shot wd-srp-items-01
+js wd.page("srparasites",2)
+wait 30
+shot wd-srp-items-02
+js wd.page("srparasites",3)
+wait 30
+shot wd-srp-items-03
+js wd.page("srparasites",4)
+wait 30
+shot wd-srp-items-04
+js wd.page("srparasites",5)
+wait 30
+shot wd-srp-items-05
+js wd.page("srparasites",6)
+wait 30
+shot wd-srp-items-06
+js wd.page("srparasites",7)
+wait 30
+shot wd-srp-items-07
+js wd.page("srparasites",8)
+wait 30
+shot wd-srp-items-08
+js mc.player.closeContainer(); mc.options.hideGui=true; "closed"
+cmd /tp @s 7.5 129 -5.5 0 45
+wait 20
+js wd.sheet("srparasites",0)
+wait 40
+shot wd-srp-blocks-00
+js wd.sheet("srparasites",1)
+wait 40
+shot wd-srp-blocks-01
+js wd.sheet("srparasites",2)
+wait 40
+shot wd-srp-blocks-02
+js wd.sheet("srparasites",3)
+wait 40
+shot wd-srp-blocks-03
+js wd.sheet("srparasites",4)
+wait 40
+shot wd-srp-blocks-04
+js wd.sheet("srparasites",5)
+wait 40
+shot wd-srp-blocks-05
+js wd.sheet("srparasites",6)
+wait 40
+shot wd-srp-blocks-06
+js wd.sheet("srparasites",7)
+wait 40
+shot wd-srp-blocks-07
+js wd.sheet("srparasites",8)
+wait 40
+shot wd-srp-blocks-08
+js wd.useItems("srparasites",0,500)
+wait 100
+expect ^SEEN :: "SEEN"

@@ -1,0 +1,41 @@
+# #749, #161: Scape and Run. A: every parasite summoned and then removed by /kill. B: the server's time per tick on a normal world at night with the mod's
+# "Mobs ticks required" (the grace period) at 0 and at seven days. The WD lines are read.
+failures: all
+mods: 1.12.2 SRParasites-1.10.9
+cmd /gamemode creative @s
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule mobGriefing false
+cmd /difficulty normal
+cmd /time set 18000
+cmd /gamerule doMobSpawning false
+js lp=function(s){log.info('WD '+s);return s;}; srv=function(f){var o='';server.executeBlocking(function(){try{o=f(server.overworld(),server.getPlayerList().getPlayers().get(0));}catch(x){o='error '+x;}});log.info('WD '+o);return o;}; Reg=Java.type('net.minecraft.core.registries.BuiltInRegistries'); 'ready'
+cmd /tp @s ~ ~30 ~
+wait 40
+js srv(function(l,p){var n=0,bad=[];Reg.ENTITY_TYPE.keySet().forEach(function(k){if(''+k.getNamespace()!='srparasites')return;var t=Reg.ENTITY_TYPE.get(k);if(!Java.type('net.minecraft.world.entity.ai.attributes.DefaultAttributes').hasSupplier(t))return;try{var e=t.create(l);e.setPos(p.getX()+(n%10)*3-15,p.getY()-10,p.getZ()+Math.floor(n/10)*3+3);e.setNoAi(true);e.setPersistenceRequired();e.setNoGravity(true);l.addFreshEntity(e);n++;}catch(x){bad.push(''+k.getPath()+':'+x);}});return 'summoned '+n+' not: '+bad.join(' | ');})
+wait 60
+cmd /kill @e[type=!player]
+wait 100
+js srv(function(l,p){var it=l.getAllEntities().iterator(),m={};while(it.hasNext()){var e=it.next();if(e==p)continue;var k=''+Reg.ENTITY_TYPE.getKey(e.getType()).getPath();m[k]=(m[k]||0)+1;}return 'left after kill: '+JSON.stringify(m);})
+wait 100
+cmd /kill @e[type=!player]
+wait 60
+js srv(function(l,p){var it=l.getAllEntities().iterator(),m={};while(it.hasNext()){var e=it.next();if(e==p)continue;var k=''+Reg.ENTITY_TYPE.getKey(e.getType()).getPath();m[k]=(m[k]||0)+1;}return 'left after second kill: '+JSON.stringify(m);})
+cmd /tp @s ~ ~-28 ~
+cmd /gamemode survival @s
+js C2=Java.type('com.dhanantry.scapeandrunparasites.util.config.SRPConfig'); measure=function(name){return srv(function(l,p){var t=server.getTickTimesNanos(),s=0,m=0;for(var i=0;i<t.length;i++){s+=t[i];if(t[i]>m)m=t[i];}var it=l.getAllEntities().iterator(),par=0,all=0;while(it.hasNext()){var e=it.next();all++;if((''+Reg.ENTITY_TYPE.getKey(e.getType()).getNamespace())=='srparasites')par++;}return name+' spawnDays='+C2.spawnDays+' ms/tick mean '+(s/t.length/1e6).toFixed(1)+' worst '+(m/1e6).toFixed(0)+' entities '+all+' parasites '+par+' worldtime '+l.getGameTime();});}; 'ready'
+cmd /gamerule doMobSpawning true
+js C2.spawnDays=0; 'set 0'
+wait 1200
+js measure('grace-off-1')
+wait 200
+js measure('grace-off-2')
+cmd /kill @e[type=!player]
+js C2.spawnDays=168000; 'set seven days'
+wait 1200
+js measure('grace-on-1')
+wait 200
+js measure('grace-on-2')
+shot wd-srp-grace
+logabsent NoSuchMethodError
+expect ^SEEN :: "SEEN"

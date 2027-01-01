@@ -1,0 +1,33 @@
+# every creative tab of the mod opened in the creative inventory
+failures: all
+mods: 1.12.2 SRParasites-1.10.9
+world: minecraft:flat
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule mobGriefing false
+cmd /time set 6000
+cmd /weather clear
+cmd /difficulty normal
+js load(String((java.lang.System.getenv("LC_REPO_ROOT") ? java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")) : mc.gameDirectory.toPath().resolve("../..")).resolve("tools/dev/verify/scenarios/wd-points.js")));
+expect ^wp :: typeof wp=="object"?"wp":"no"
+js mc.options.guiScale().set(java.lang.Integer.valueOf(2)); mc.resizeDisplay(); "scale"
+wait 20
+js wp.tab("srparasites",0)
+wait 30
+shot wd-srp-tab-0
+js mc.setScreen(null); "closed"
+js wp.tab("srparasites",1)
+wait 30
+shot wd-srp-tab-1
+js mc.setScreen(null); "closed"
+js wp.tab("srparasites",2)
+wait 30
+shot wd-srp-tab-2
+js mc.setScreen(null); "closed"
+js wp.tab("srparasites",3)
+wait 30
+shot wd-srp-tab-3
+js mc.setScreen(null); "closed"
+expect ^SEEN :: "SEEN"

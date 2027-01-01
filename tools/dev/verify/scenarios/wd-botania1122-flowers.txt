@@ -1,0 +1,129 @@
+# #470/#513 Botania: its flowers, each with what it works on; the WD flower lines are read, the pictures looked at.
+failures: all
+mods: 1.12.2 Botania r1.10-364
+mods: 1.12.2 Baubles-1.12
+world: minecraft:flat
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule mobGriefing false
+cmd /time set 6000
+cmd /weather clear
+cmd /difficulty normal
+cmd /tp @s 0.5 -40 30 0 60
+wait 100
+js load(String((java.lang.System.getenv("LC_REPO_ROOT") ? java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")) : mc.gameDirectory.toPath().resolve("../..")).resolve("tools/dev/verify/scenarios/wd-flowers.js")));
+expect ^fl :: typeof fl=="object"?"fl":"no"
+js fl.setup(false)
+js fl.refill()
+wait 40
+js fl.report("2s")
+js fl.refill()
+wait 200
+js fl.refill()
+wait 200
+js fl.report("22s")
+js fl.refill()
+wait 400
+js fl.refill()
+wait 400
+js fl.report("62s")
+js mc.options.hideGui=true; "hidden"
+js fl.look(0)
+wait 20
+shot wd-botania1122-flower-00
+js fl.look(1)
+wait 20
+shot wd-botania1122-flower-01
+js fl.look(2)
+wait 20
+shot wd-botania1122-flower-02
+js fl.look(3)
+wait 20
+shot wd-botania1122-flower-03
+js fl.look(4)
+wait 20
+shot wd-botania1122-flower-04
+js fl.look(5)
+wait 20
+shot wd-botania1122-flower-05
+js fl.look(6)
+wait 20
+shot wd-botania1122-flower-06
+js fl.look(7)
+wait 20
+shot wd-botania1122-flower-07
+js fl.look(8)
+wait 20
+shot wd-botania1122-flower-08
+js fl.look(9)
+wait 20
+shot wd-botania1122-flower-09
+js fl.look(10)
+wait 20
+shot wd-botania1122-flower-10
+js fl.look(11)
+wait 20
+shot wd-botania1122-flower-11
+js fl.look(12)
+wait 20
+shot wd-botania1122-flower-12
+js fl.look(13)
+wait 20
+shot wd-botania1122-flower-13
+js fl.look(14)
+wait 20
+shot wd-botania1122-flower-14
+js fl.look(15)
+wait 20
+shot wd-botania1122-flower-15
+js fl.look(16)
+wait 20
+shot wd-botania1122-flower-16
+js fl.look(17)
+wait 20
+shot wd-botania1122-flower-17
+js fl.look(18)
+wait 20
+shot wd-botania1122-flower-18
+js fl.look(19)
+wait 20
+shot wd-botania1122-flower-19
+js fl.look(20)
+wait 20
+shot wd-botania1122-flower-20
+js fl.look(21)
+wait 20
+shot wd-botania1122-flower-21
+js fl.look(22)
+wait 20
+shot wd-botania1122-flower-22
+js fl.look(23)
+wait 20
+shot wd-botania1122-flower-23
+js fl.look(24)
+wait 20
+shot wd-botania1122-flower-24
+js fl.look(25)
+wait 20
+shot wd-botania1122-flower-25
+js fl.look(26)
+wait 20
+shot wd-botania1122-flower-26
+js fl.look(27)
+wait 20
+shot wd-botania1122-flower-27
+js fl.look(28)
+wait 20
+shot wd-botania1122-flower-28
+js fl.look(29)
+wait 20
+shot wd-botania1122-flower-29
+js fl.look(30)
+wait 20
+shot wd-botania1122-flower-30
+js fl.look(31)
+wait 20
+shot wd-botania1122-flower-31
+expect ^SEEN :: "SEEN"

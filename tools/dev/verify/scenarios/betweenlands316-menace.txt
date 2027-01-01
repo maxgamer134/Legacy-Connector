@@ -23,3 +23,5 @@ wait 40
 cmd /tick freeze
 shot betweenlands316-menace
 cmd /tick unfreeze
+
+expect ^SEEN :: (function(){log.info("SEEN");return "SEEN";})()

@@ -1,0 +1,51 @@
+# Everything botania registers: every entity, five at a time. Only the lines starting with WD and the pictures are judged, by eye.
+failures: all
+mods: 1.12.2 Botania r1.10-364
+mods: 1.12.2 Baubles-1.12
+world: minecraft:flat
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule mobGriefing false
+cmd /gamerule doTileDrops false
+cmd /time set 6000
+cmd /weather clear
+cmd /difficulty normal
+js load(String((java.lang.System.getenv("LC_REPO_ROOT") ? java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")) : mc.gameDirectory.toPath().resolve("../..")).resolve("tools/dev/verify/scenarios/wd-sweep.js")));
+expect ^wd :: typeof wd=="object"?"wd":"no"
+js mc.options.hideGui=true; "hidden"
+cmd /fill -14 149 8 14 149 16 minecraft:smooth_stone
+cmd /tp @s 0.5 152 -1.5 0 10
+wait 40
+js wd.row("botania","mob",0,5)
+wait 40
+shot wd-botania1122-mobs-00
+js wd.alive()
+js wd.row("botania","mob",1,5)
+wait 40
+shot wd-botania1122-mobs-01
+js wd.alive()
+js wd.row("botania","mob",2,5)
+wait 40
+shot wd-botania1122-mobs-02
+js wd.alive()
+js wd.row("botania","other",0,5)
+wait 15
+shot wd-botania1122-other-00
+js wd.row("botania","other",1,5)
+wait 15
+shot wd-botania1122-other-01
+js wd.row("botania","other",2,5)
+wait 15
+shot wd-botania1122-other-02
+js wd.row("botania","other",3,5)
+wait 15
+shot wd-botania1122-other-03
+js wd.row("botania","other",4,5)
+wait 15
+shot wd-botania1122-other-04
+js wd.row("botania","other",5,5)
+wait 15
+shot wd-botania1122-other-05
+expect ^SEEN :: "SEEN"

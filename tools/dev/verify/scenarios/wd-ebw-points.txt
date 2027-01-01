@@ -1,0 +1,77 @@
+# #183/#531: what the players named, in their order: a wand and spell books in the arcane workbench and its apply button, the spell name over the hotbar, Shift + wheel,
+# casting from the wand (mana, the wand in the hand, flight), the advancements screen, and a wizard against a husk. WD lines and pictures are judged.
+failures: all
+mods: 1.12.2 ElectroblobsWizardry-4.3.19
+world: minecraft:flat
+cmd /gamemode survival @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule mobGriefing false
+cmd /time set 6000
+cmd /weather clear
+cmd /difficulty normal
+js mc.options.guiScale().set(java.lang.Integer.valueOf(2)); mc.resizeDisplay(); "scale"
+js load(String((java.lang.System.getenv("LC_REPO_ROOT") ? java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")) : mc.gameDirectory.toPath().resolve("../..")).resolve("tools/dev/verify/scenarios/wd-points.js")));
+expect ^wp :: typeof wp=="object"?"wp":"no"
+cmd /fill -8 99 -6 8 99 20 minecraft:smooth_stone
+cmd /tp @s 0.5 100 0.5 0 12
+wait 40
+js wp.gather()
+js wp.bench("ebwizardry:arcane_workbench",[wp.pick(/novice_wand$|magic_wand$/), wp.pick(/spell_book/,"magic missile"), wp.pick(/spell_book/,"flight"), wp.pick(/spell_book/,"ignite")])
+wait 20
+shot wd-ebw-bench-empty
+js wp.shift()
+wait 20
+shot wd-ebw-bench-filled
+js wp.press(0)
+wait 30
+shot wd-ebw-bench-applied
+js wp.shift()
+js wp.take()
+wait 30
+js wp.hand()
+shot wd-ebw-hud-spell
+sneak 40
+wait 4
+js wp.wheel(-1.0)
+wait 20
+shot wd-ebw-hud-wheel
+js wp.hand()
+wait 30
+cmd /tp @s 0.5 100 0.5 0 12
+holduse 30
+wait 10
+shot wd-ebw-casting
+wait 40
+js wp.hand()
+shot wd-ebw-after-cast
+wait 1
+wait 20
+sneak 40
+wait 4
+js wp.wheel(-1.0)
+wait 40
+js wp.hand()
+cmd /tp @s 0.5 100 0.5 0 -20
+wait 20
+holduse 60
+wait 40
+js wp.hand()
+shot wd-ebw-flight
+wait 60
+cmd /advancement grant @s everything
+wait 40
+js wp.advancements()
+wait 30
+shot wd-ebw-advancements
+js mc.setScreen(null); "closed"
+cmd /gamemode creative @s
+cmd /tp @s 8.5 103 3.5 70 20
+js wp.duel("ebwizardry:wizard")
+wait 100
+js wp.duelState()
+shot wd-ebw-duel
+wait 200
+js wp.duelState()
+expect ^SEEN :: "SEEN"

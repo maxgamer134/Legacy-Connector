@@ -1,0 +1,49 @@
+# every creative tab of the mod opened in the creative inventory
+failures: all
+mods: 1.12.2 TheBetweenlands-3.9.6
+world: minecraft:flat
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule mobGriefing false
+cmd /time set 6000
+cmd /weather clear
+cmd /difficulty normal
+js load(String((java.lang.System.getenv("LC_REPO_ROOT") ? java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")) : mc.gameDirectory.toPath().resolve("../..")).resolve("tools/dev/verify/scenarios/wd-points.js")));
+expect ^wp :: typeof wp=="object"?"wp":"no"
+js mc.options.guiScale().set(java.lang.Integer.valueOf(2)); mc.resizeDisplay(); "scale"
+wait 20
+js wp.tab("thebetweenlands",0)
+wait 30
+shot wd-betweenlands-tab-0
+js mc.setScreen(null); "closed"
+js wp.tab("thebetweenlands",1)
+wait 30
+shot wd-betweenlands-tab-1
+js mc.setScreen(null); "closed"
+js wp.tab("thebetweenlands",2)
+wait 30
+shot wd-betweenlands-tab-2
+js mc.setScreen(null); "closed"
+js wp.tab("thebetweenlands",3)
+wait 30
+shot wd-betweenlands-tab-3
+js mc.setScreen(null); "closed"
+js wp.tab("thebetweenlands",4)
+wait 30
+shot wd-betweenlands-tab-4
+js mc.setScreen(null); "closed"
+js wp.tab("thebetweenlands",5)
+wait 30
+shot wd-betweenlands-tab-5
+js mc.setScreen(null); "closed"
+js wp.tab("thebetweenlands",6)
+wait 30
+shot wd-betweenlands-tab-6
+js mc.setScreen(null); "closed"
+js wp.tab("thebetweenlands",7)
+wait 30
+shot wd-betweenlands-tab-7
+js mc.setScreen(null); "closed"
+expect ^SEEN :: "SEEN"

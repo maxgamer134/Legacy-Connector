@@ -43,3 +43,5 @@ shot betweenlands316-menace-sides-south-2
 cmd /tp @s -9.5 149 10.5 -90 5
 wait 25
 shot betweenlands316-menace-sides-west-2
+
+expect ^SEEN :: (function(){log.info("SEEN");return "SEEN";})()

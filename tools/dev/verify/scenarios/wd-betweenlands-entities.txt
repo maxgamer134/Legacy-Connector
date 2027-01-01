@@ -1,0 +1,120 @@
+# Everything thebetweenlands registers: every entity, five at a time. Only the lines starting with WD and the pictures are judged, by eye.
+failures: all
+mods: 1.12.2 TheBetweenlands-3.9.6
+world: minecraft:flat
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule mobGriefing false
+cmd /gamerule doTileDrops false
+cmd /time set 6000
+cmd /weather clear
+cmd /difficulty normal
+js load(String((java.lang.System.getenv("LC_REPO_ROOT") ? java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")) : mc.gameDirectory.toPath().resolve("../..")).resolve("tools/dev/verify/scenarios/wd-sweep.js")));
+expect ^wd :: typeof wd=="object"?"wd":"no"
+js mc.options.hideGui=true; "hidden"
+cmd /fill -14 149 8 14 149 16 minecraft:smooth_stone
+cmd /tp @s 0.5 152 -1.5 0 10
+wait 40
+js wd.row("thebetweenlands","mob",0,5)
+wait 40
+shot wd-betweenlands-mobs-00
+js wd.alive()
+js wd.row("thebetweenlands","mob",1,5)
+wait 40
+shot wd-betweenlands-mobs-01
+js wd.alive()
+js wd.row("thebetweenlands","mob",2,5)
+wait 40
+shot wd-betweenlands-mobs-02
+js wd.alive()
+js wd.row("thebetweenlands","mob",3,5)
+wait 40
+shot wd-betweenlands-mobs-03
+js wd.alive()
+js wd.row("thebetweenlands","mob",4,5)
+wait 40
+shot wd-betweenlands-mobs-04
+js wd.alive()
+js wd.row("thebetweenlands","mob",5,5)
+wait 40
+shot wd-betweenlands-mobs-05
+js wd.alive()
+js wd.row("thebetweenlands","mob",6,5)
+wait 40
+shot wd-betweenlands-mobs-06
+js wd.alive()
+js wd.row("thebetweenlands","mob",7,5)
+wait 40
+shot wd-betweenlands-mobs-07
+js wd.alive()
+js wd.row("thebetweenlands","mob",8,5)
+wait 40
+shot wd-betweenlands-mobs-08
+js wd.alive()
+js wd.row("thebetweenlands","mob",9,5)
+wait 40
+shot wd-betweenlands-mobs-09
+js wd.alive()
+js wd.row("thebetweenlands","mob",10,5)
+wait 40
+shot wd-betweenlands-mobs-10
+js wd.alive()
+js wd.row("thebetweenlands","mob",11,5)
+wait 40
+shot wd-betweenlands-mobs-11
+js wd.alive()
+js wd.row("thebetweenlands","mob",12,5)
+wait 40
+shot wd-betweenlands-mobs-12
+js wd.alive()
+js wd.row("thebetweenlands","mob",13,5)
+wait 40
+shot wd-betweenlands-mobs-13
+js wd.alive()
+js wd.row("thebetweenlands","mob",14,5)
+wait 40
+shot wd-betweenlands-mobs-14
+js wd.alive()
+js wd.row("thebetweenlands","mob",15,5)
+wait 40
+shot wd-betweenlands-mobs-15
+js wd.alive()
+js wd.row("thebetweenlands","other",0,5)
+wait 15
+shot wd-betweenlands-other-00
+js wd.row("thebetweenlands","other",1,5)
+wait 15
+shot wd-betweenlands-other-01
+js wd.row("thebetweenlands","other",2,5)
+wait 15
+shot wd-betweenlands-other-02
+js wd.row("thebetweenlands","other",3,5)
+wait 15
+shot wd-betweenlands-other-03
+js wd.row("thebetweenlands","other",4,5)
+wait 15
+shot wd-betweenlands-other-04
+js wd.row("thebetweenlands","other",5,5)
+wait 15
+shot wd-betweenlands-other-05
+js wd.row("thebetweenlands","other",6,5)
+wait 15
+shot wd-betweenlands-other-06
+js wd.row("thebetweenlands","other",7,5)
+wait 15
+shot wd-betweenlands-other-07
+js wd.row("thebetweenlands","other",8,5)
+wait 15
+shot wd-betweenlands-other-08
+js wd.row("thebetweenlands","other",9,5)
+wait 15
+shot wd-betweenlands-other-09
+js wd.row("thebetweenlands","other",10,5)
+wait 15
+shot wd-betweenlands-other-10
+js wd.row("thebetweenlands","other",11,5)
+wait 15
+shot wd-betweenlands-other-11
+expect ^SEEN :: "SEEN"

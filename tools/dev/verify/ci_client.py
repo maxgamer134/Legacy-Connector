@@ -431,6 +431,8 @@ def run(names, scs, limit=RUN_TIMEOUT):
     for key in ("VERIFY_EXTRA", "VERIFY_KEEP_SAVES", "VERIFY_CLIENT_DIR", "VERIFY_CLIENT_GRADLE", "VERIFY_NO_GROUP", "LAUNCH_FILE"):
         os.environ.pop(key, None)
     settings.update(name_tables(manifest(names[0])))
+    if all(n in ("betweenlands316-doors", "betweenlands316-land") for n in names):  # the two scenes that stand on the reported world
+        settings["VERIFY_EXTRA"] = "-PshotSeed=7075129770057340151"
     env = dict(os.environ, **settings)
     suite_jars.download(manifest(names[0]), jars)
     client.JAR_ROOT, client.SEARCH = ROOT, [jars]

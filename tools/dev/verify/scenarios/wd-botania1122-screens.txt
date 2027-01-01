@@ -1,0 +1,319 @@
+# Everything botania registers: the screen of every block that has a block entity. Only the lines starting with WD and the pictures are judged, by eye.
+failures: all
+mods: 1.12.2 Botania r1.10-364
+mods: 1.12.2 Baubles-1.12
+world: minecraft:flat
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule mobGriefing false
+cmd /gamerule doTileDrops false
+cmd /time set 6000
+cmd /weather clear
+cmd /difficulty normal
+js load(String((java.lang.System.getenv("LC_REPO_ROOT") ? java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")) : mc.gameDirectory.toPath().resolve("../..")).resolve("tools/dev/verify/scenarios/wd-sweep.js")));
+expect ^wd :: typeof wd=="object"?"wd":"no"
+cmd /gamemode survival @s
+js mc.options.guiScale().set(java.lang.Integer.valueOf(2)); mc.resizeDisplay(); "scale"
+js wd.use("botania",0)
+wait 20
+js wd.screen(0)
+shot wd-botania1122-tile-00
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("botania",1)
+wait 20
+js wd.screen(1)
+shot wd-botania1122-tile-01
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("botania",2)
+wait 20
+js wd.screen(2)
+shot wd-botania1122-tile-02
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("botania",3)
+wait 20
+js wd.screen(3)
+shot wd-botania1122-tile-03
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("botania",4)
+wait 20
+js wd.screen(4)
+shot wd-botania1122-tile-04
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("botania",5)
+wait 20
+js wd.screen(5)
+shot wd-botania1122-tile-05
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("botania",6)
+wait 20
+js wd.screen(6)
+shot wd-botania1122-tile-06
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("botania",7)
+wait 20
+js wd.screen(7)
+shot wd-botania1122-tile-07
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("botania",8)
+wait 20
+js wd.screen(8)
+shot wd-botania1122-tile-08
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("botania",9)
+wait 20
+js wd.screen(9)
+shot wd-botania1122-tile-09
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("botania",10)
+wait 20
+js wd.screen(10)
+shot wd-botania1122-tile-10
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("botania",11)
+wait 20
+js wd.screen(11)
+shot wd-botania1122-tile-11
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("botania",12)
+wait 20
+js wd.screen(12)
+shot wd-botania1122-tile-12
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("botania",13)
+wait 20
+js wd.screen(13)
+shot wd-botania1122-tile-13
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("botania",14)
+wait 20
+js wd.screen(14)
+shot wd-botania1122-tile-14
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("botania",15)
+wait 20
+js wd.screen(15)
+shot wd-botania1122-tile-15
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("botania",16)
+wait 20
+js wd.screen(16)
+shot wd-botania1122-tile-16
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("botania",17)
+wait 20
+js wd.screen(17)
+shot wd-botania1122-tile-17
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("botania",18)
+wait 20
+js wd.screen(18)
+shot wd-botania1122-tile-18
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("botania",19)
+wait 20
+js wd.screen(19)
+shot wd-botania1122-tile-19
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("botania",20)
+wait 20
+js wd.screen(20)
+shot wd-botania1122-tile-20
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("botania",21)
+wait 20
+js wd.screen(21)
+shot wd-botania1122-tile-21
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("botania",22)
+wait 20
+js wd.screen(22)
+shot wd-botania1122-tile-22
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("botania",23)
+wait 20
+js wd.screen(23)
+shot wd-botania1122-tile-23
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("botania",24)
+wait 20
+js wd.screen(24)
+shot wd-botania1122-tile-24
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("botania",25)
+wait 20
+js wd.screen(25)
+shot wd-botania1122-tile-25
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("botania",26)
+wait 20
+js wd.screen(26)
+shot wd-botania1122-tile-26
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("botania",27)
+wait 20
+js wd.screen(27)
+shot wd-botania1122-tile-27
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("botania",28)
+wait 20
+js wd.screen(28)
+shot wd-botania1122-tile-28
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("botania",29)
+wait 20
+js wd.screen(29)
+shot wd-botania1122-tile-29
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("botania",30)
+wait 20
+js wd.screen(30)
+shot wd-botania1122-tile-30
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("botania",31)
+wait 20
+js wd.screen(31)
+shot wd-botania1122-tile-31
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("botania",32)
+wait 20
+js wd.screen(32)
+shot wd-botania1122-tile-32
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("botania",33)
+wait 20
+js wd.screen(33)
+shot wd-botania1122-tile-33
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("botania",34)
+wait 20
+js wd.screen(34)
+shot wd-botania1122-tile-34
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("botania",35)
+wait 20
+js wd.screen(35)
+shot wd-botania1122-tile-35
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("botania",36)
+wait 20
+js wd.screen(36)
+shot wd-botania1122-tile-36
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("botania",37)
+wait 20
+js wd.screen(37)
+shot wd-botania1122-tile-37
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("botania",38)
+wait 20
+js wd.screen(38)
+shot wd-botania1122-tile-38
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("botania",39)
+wait 20
+js wd.screen(39)
+shot wd-botania1122-tile-39
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("botania",40)
+wait 20
+js wd.screen(40)
+shot wd-botania1122-tile-40
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("botania",41)
+wait 20
+js wd.screen(41)
+shot wd-botania1122-tile-41
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("botania",42)
+wait 20
+js wd.screen(42)
+shot wd-botania1122-tile-42
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("botania",43)
+wait 20
+js wd.screen(43)
+shot wd-botania1122-tile-43
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("botania",44)
+wait 20
+js wd.screen(44)
+shot wd-botania1122-tile-44
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("botania",45)
+wait 20
+js wd.screen(45)
+shot wd-botania1122-tile-45
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("botania",46)
+wait 20
+js wd.screen(46)
+shot wd-botania1122-tile-46
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("botania",47)
+wait 20
+js wd.screen(47)
+shot wd-botania1122-tile-47
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("botania",48)
+wait 20
+js wd.screen(48)
+shot wd-botania1122-tile-48
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("botania",49)
+wait 20
+js wd.screen(49)
+shot wd-botania1122-tile-49
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("botania",50)
+wait 20
+js wd.screen(50)
+shot wd-botania1122-tile-50
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("botania",51)
+wait 20
+js wd.screen(51)
+shot wd-botania1122-tile-51
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("botania",52)
+wait 20
+js wd.screen(52)
+shot wd-botania1122-tile-52
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("botania",53)
+wait 20
+js wd.screen(53)
+shot wd-botania1122-tile-53
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("botania",54)
+wait 20
+js wd.screen(54)
+shot wd-botania1122-tile-54
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("botania",55)
+wait 20
+js wd.screen(55)
+shot wd-botania1122-tile-55
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("botania",56)
+wait 20
+js wd.screen(56)
+shot wd-botania1122-tile-56
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("botania",57)
+wait 20
+js wd.screen(57)
+shot wd-botania1122-tile-57
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("botania",58)
+wait 20
+js wd.screen(58)
+shot wd-botania1122-tile-58
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("botania",59)
+wait 20
+js wd.screen(59)
+shot wd-botania1122-tile-59
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+expect ^SEEN :: "SEEN"

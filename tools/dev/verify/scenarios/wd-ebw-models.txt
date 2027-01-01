@@ -1,0 +1,55 @@
+# Everything ebwizardry registers: names, models, data, item pages, block sheets. Only the lines starting with WD and the pictures are judged, by eye.
+failures: all
+mods: 1.12.2 ElectroblobsWizardry-4.3.19
+world: minecraft:flat
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule mobGriefing false
+cmd /gamerule doTileDrops false
+cmd /time set 6000
+cmd /weather clear
+cmd /difficulty normal
+js load(String((java.lang.System.getenv("LC_REPO_ROOT") ? java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")) : mc.gameDirectory.toPath().resolve("../..")).resolve("tools/dev/verify/scenarios/wd-sweep.js")));
+expect ^wd :: typeof wd=="object"?"wd":"no"
+js wd.items("ebwizardry")
+js wd.blocks("ebwizardry")
+js wd.data("ebwizardry")
+cmd /tp @s 1.0 100 0.5 0 20
+wait 20
+js wd.chest()
+js mc.options.guiScale().set(java.lang.Integer.valueOf(2)); mc.resizeDisplay(); "scale"
+js wd.page("ebwizardry",0)
+wait 30
+shot wd-ebw-items-00
+js wd.page("ebwizardry",1)
+wait 30
+shot wd-ebw-items-01
+js wd.page("ebwizardry",2)
+wait 30
+shot wd-ebw-items-02
+js wd.page("ebwizardry",3)
+wait 30
+shot wd-ebw-items-03
+js wd.page("ebwizardry",4)
+wait 30
+shot wd-ebw-items-04
+js wd.page("ebwizardry",5)
+wait 30
+shot wd-ebw-items-05
+js wd.page("ebwizardry",6)
+wait 30
+shot wd-ebw-items-06
+js mc.player.closeContainer(); mc.options.hideGui=true; "closed"
+cmd /tp @s 7.5 129 -5.5 0 45
+wait 20
+js wd.sheet("ebwizardry",0)
+wait 40
+shot wd-ebw-blocks-00
+js wd.sheet("ebwizardry",1)
+wait 40
+shot wd-ebw-blocks-01
+js wd.useItems("ebwizardry",0,400)
+wait 100
+expect ^SEEN :: "SEEN"

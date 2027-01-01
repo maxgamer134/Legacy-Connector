@@ -1,0 +1,17 @@
+# #749: the create-world screen with Scape and Run 1.10.9: where its "SRP World Options..." button is (1.12.2 puts it above "More World Options..."), what
+# its screen looks like when opened, and whether the difficulty chosen there reaches a new world. WD lines and pictures are judged.
+failures: all
+mods: 1.12.2 SRParasites-1.10.9
+world: minecraft:flat
+wait 40
+js java.lang.System.setProperty("lc.dim","")
+js var G=Java.type("net.minecraft.client.gui.screens.GenericMessageScreen"), C=Java.type("net.minecraft.network.chat.Component"), T=Java.type("net.minecraft.client.gui.screens.TitleScreen"); mc.level.disconnect(); mc.disconnect(new G(C.literal("x"))); mc.setScreen(new T()); 'left'
+wait 40
+js Java.type("net.minecraft.client.gui.screens.worldselection.CreateWorldScreen").openFresh(mc, mc.screen); 'opening'
+wait 100
+shot wd-srp-createworld
+js V=function(){return Java.type("org.kylebeep.legacyconnector.core.client.LegacyScreenView").existing(mc.screen, Java.type("legacyconnector.v1_12_2.net.minecraft.client.gui.GuiScreen").class);}; B=function(){var F=Java.type("legacyconnector.v1_12_2.net.minecraft.client.gui.GuiScreen").class.getDeclaredField("buttonList");F.setAccessible(true);var o=[];F.get(V()).forEach(function(b){o.push(b.id+":'"+b.displayString+"' visible="+b.visible+" at "+b.x+","+b.y+" "+b.width+"x"+b.height);});var r="WD buttons "+o.join(" | ");log.info(r);return r;}; B()
+js M=Java.type("legacyconnector.v1_12_2.net.minecraft.client.Minecraft"); S=Java.type("com.dhanantry.scapeandrunparasites.client.gui.GuiSRPWorldSettings"); N=Java.type("com.dhanantry.scapeandrunparasites.world.SRPWorldEntitySpawner"); log.info("WD choice before "+N.choiceNUMBER); M.getMinecraft().displayGuiScreen(new S(V())); "opened "+mc.screen
+wait 40
+shot wd-srp-worldsettings
+expect ^SEEN :: "SEEN"
