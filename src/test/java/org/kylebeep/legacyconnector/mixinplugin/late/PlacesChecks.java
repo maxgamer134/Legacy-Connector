@@ -212,6 +212,7 @@ public final class PlacesChecks {
         var east = net.minecraft.core.Direction.EAST;
         Map<String, Object> said = new LinkedHashMap<>();
         var left = at.above();
+        level.writes = true;
         level.tiles = new java.util.HashMap<>(Map.of(left, new net.minecraft.world.level.block.entity.ChestBlockEntity(left, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState())));
         states.forEach((what, state) -> said.put(what, state.hasBlockEntity() + " "
                 + net.minecraft.world.level.block.piston.PistonBaseBlock.isPushable(state, level, what.endsWith("left there") ? left : at, east, false, east)));
