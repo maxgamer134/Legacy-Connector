@@ -1,0 +1,57 @@
+# KyleBeep/Legacy-Connector#889, RedPower 2.0pr6 (1.4.7). Second half of redpower147-old-world-saved: a contraption in a world an older build saved (VERIFY_KEEP_SAVES=1 VERIFY_EXTRA=-PshotLoadWorld=lc889).
+# Everything is as it was saved. A button the old build left pressed stays so until it is broken and placed again or carried on by the next move; then it comes out.
+failures: all
+mods: 1.4.7 RedPowerCore-2.0pr6
+mods: 1.4.7 RedPowerMechanical-2.0pr6
+mods: 1.4.7 RedPowerDigital-2.0pr6
+mods: 1.4.7 RedPowerCompat-2.0pr6
+js dPos=Java.type('net.minecraft.core.BlockPos'); dTB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge'); 'ready'
+js dS=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p.serverLevel(),p));}catch(e){o='error '+e;}});log.info('FRAME '+o);return o;}; 'ready'
+js dField=function(t,n,v){var c=t.getClass();while(c!=null){try{var f=c.getDeclaredField(n);f.setAccessible(true);if(v!==undefined)f.set(t,v);return f.get(t);}catch(e){c=c.getSuperclass();}}return 'none';}; 'ready'
+js dT=function(w,x,y){var e=w.getBlockEntity(new dPos(x,y,6));return e==null?null:dTB.viewOf(e);}; 'ready'
+js dSee=function(){return dS(function(w,p){var o=[];for(var x=-3;x<=3;x++){var t=dT(w,x,150);if(t!=null)o.push(t.getClass().getSimpleName()+' '+x);}return 'FRAME '+o.join(', ');});}; 'ready'
+js dBattery=function(x){return dS(function(w,p){var t=dT(w,x,149);if(t==null)return 'NO BOX';var S=Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack'),M=t.getClass().getClassLoader().loadClass('com.eloraam.redpower.RedPowerMachine'),c=dField(t,'contents');c[1]=new S(M.getField('itemBatteryPowered').get(null),1,1);return 'BATTERY '+t.getClass().getSimpleName()+' '+(c[1]!=null);});}; 'ready'
+js dPower=function(){return dS(function(w,p){var a=dT(w,0,149),b=dT(w,-1,149);if(a==null||b==null)return 'NO MOTOR';return 'CHARGED '+dField(a,'Charged')+' '+dField(b,'Charged')+' time '+w.getDayTime();});}; 'ready'
+js dTurn=function(){return dS(function(w,p){var a=dT(w,0,149),b=dT(w,-1,149);if(a==null||b==null)return 'NO MOTOR';dField(a,'Rotation',Java.type('java.lang.Integer').valueOf(0));dField(b,'Rotation',Java.type('java.lang.Integer').valueOf(2));a.updateBlock();b.updateBlock();return 'TURNED '+dField(a,'Rotation')+' '+dField(b,'Rotation');});}; 'ready'
+js dPress=function(x,y){var o='';mc.executeBlocking(function(){var q=new dPos(x,y,5);o=String(mc.gameMode.useItemOn(mc.player,Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,new (Java.type('net.minecraft.world.phys.BlockHitResult'))(Java.type('net.minecraft.world.phys.Vec3').atCenterOf(q),Java.type('net.minecraft.core.Direction').NORTH,q,false)));});return 'PRESS '+o;}; 'ready'
+js dRider=function(){return dS(function(w,p){var o=[];for(var x=-2;x<=2;x++){var s=String(w.getBlockState(new dPos(x,150,5)));if(/button/.test(s))o.push(x+(/powered=true/.test(s)?' in':' out')+' signal '+w.getSignal(new dPos(x,150,5),Java.type('net.minecraft.core.Direction').EAST));}return 'RIDER '+o.join(', ');});}; 'ready'
+js dShift=function(){var o='';mc.executeBlocking(function(){var a=Java.type('legacyconnector.v1_7_10.net.minecraft.client.renderer.Tessellator').mcc$get$instance(),f=a.getClass().getDeclaredField('vertices');f.setAccessible(true);var v=f.get(a);o='SHIFT '+v.mcc$tx()+' '+v.mcc$ty()+' '+v.mcc$tz();});return o;}; 'ready'
+js dTab=function(re){var o='NO TAB';mc.executeBlocking(function(){try{var T=Java.type('net.minecraft.world.item.CreativeModeTabs').allTabs();for(var k=0;k<T.size();k++){var t=T.get(k);if(re.test(String(t.getDisplayName().getString()))&&t.getDisplayItems().size()>0){var m=mc.screen.getClass().getDeclaredMethod('selectTab',Java.type('net.minecraft.world.item.CreativeModeTab').class);m.setAccessible(true);m.invoke(mc.screen,t);o='TAB '+t.getDisplayName().getString()+' '+t.getDisplayItems().size();break;}}}catch(e){o='error '+e;}});log.info('ICONS '+o);return o;}; 'ready'
+js dState=function(w){var F=function(v){return typeof v==='number'?Number(v).toFixed(3):String(v);};var A=function(x){var t=dT(w,x,149);if(t==null)return x+' nothing';var c=dField(t,'cond'),s=dField(t,'contents');return x+' '+t.getClass().getSimpleName()+(s!=='none'?' slots '+[0,1].map(function(i){return s[i]==null?'-':s[i].getItem().getClass().getSimpleName()+' '+s[i].getItemDamage();}).join('/')+' storage '+F(dField(t,'Storage'))+' charge '+F(dField(t,'Charge')):' charged '+dField(t,'Charged')+' powered '+dField(t,'Powered')+' rotation '+dField(t,'Rotation'))+' volt '+F(dField(c,'Vcap'));};var B=function(x){var t=dT(w,x,150);if(t==null)return null;var c=dField(t,'Covers');return x+' '+t.getClass().getSimpleName()+' covers '+dField(t,'CoverSides')+(c==null?'':' '+c[1]+' '+c[3]);};var R=[];for(var x=-2;x<=2;x++){var b=w.getBlockState(new dPos(x,150,5));if(!b.isAir())R.push(x+' '+b);}return [-2,-1,0,1].map(A).concat([-2,-1,0,1,2].map(B).filter(function(x){return x;}),R).join(' ; ');}; 'ready'
+js dFile=function(){return server.getWorldPath(Java.type('net.minecraft.world.level.storage.LevelResource').ROOT).resolve('lc889-state.txt');}; 'ready'
+js dKeep=function(){return dS(function(w,p){var s=dState(w);Java.type('java.nio.file.Files').writeString(dFile(),s);return 'KEPT '+s;});}; 'ready'
+js dSame=function(){return dS(function(w,p){var a=String(Java.type('java.nio.file.Files').readString(dFile())),b=dState(w);return a===b?'SAME '+b:'DIFFERENT was '+a+' is '+b;});}; 'ready'
+cmd /gamemode creative @s
+cmd /tp @s 0.5 149 1.5 0 0
+wait 40
+expect ^SAME :: dSame()
+shot redpower147-old-world-opened-before
+cmd /gamerule randomTickSpeed 400
+wait 200
+expect ^RIDER 0 in signal 15$ :: dRider()
+cmd /gamerule randomTickSpeed 0
+cmd /gamerule doDaylightCycle true
+# and on from here: the motors charge, the next press moves everything back, covers and button with it
+expect within 60 ^CHARGED true true time :: dPower()
+js dPress(-1,149)
+expect within 15 ^FRAME TileFrame 0, TileFrame 1$ :: dSee()
+wait 60
+expect ^COVERS 10 1 0$ :: dS(function(w,p){var t=dT(w,0,150);var c=dField(t,'Covers');return 'COVERS '+dField(t,'CoverSides')+' '+c[1]+' '+c[3];})
+expect ^RIDER 1 in signal 15$ :: dRider()
+cmd /gamerule randomTickSpeed 400
+expect within 20 ^RIDER 1 out signal 0$ :: dRider()
+cmd /gamerule randomTickSpeed 3
+# the next press lasts as long as any other
+js dPress(1,150)
+expect ^RIDER 1 in signal 15$ :: dRider()
+expect within 5 ^RIDER 1 out signal 0$ :: dRider()
+expect ^SHIFT 0(\.0)? 0(\.0)? 0(\.0)?$ :: dShift()
+shot redpower147-old-world-opened-back
+creative
+wait 20
+expect ^TAB .*Machine.* [1-9][0-9]*$ :: dTab(/RedPower.*Machine/)
+wait 10
+shot redpower147-old-world-opened-slots
+js mc.execute(function(){mc.setScreen(null);}); 'closed'
+wait 10
+logabsent TileFrameRenderer failed
