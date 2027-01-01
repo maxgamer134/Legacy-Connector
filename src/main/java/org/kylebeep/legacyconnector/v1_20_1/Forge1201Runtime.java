@@ -93,7 +93,7 @@ public final class Forge1201Runtime {
         modBus.addListener(org.kylebeep.legacyconnector.v1_19_2.migrate.Bundle1192::onTabContents);
         // Forge 1.19.3/1.19.4 mods make their tabs in an event of their own
         modBus.addListener(org.kylebeep.legacyconnector.v1_19_2.migrate.TabRegisterEvent1194::onRegister);
-        // Forge 1.20.1 registry ids 1.21.1 renamed or dropped (attributes, a loot condition, the NBT ingredients): aliases and stand-in types
+        // Forge 1.20.1 registry ids 1.21.1 renamed or dropped (attributes, a loot condition): aliases; the stand-in types are there without a hosted mod too
         modBus.addListener(ForgeIds1201::onRegister);
         // Forge 1.20.1's missing-mappings step: the world's aliases from remaps come off when it closes (MissingMappings1201)
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(org.kylebeep.legacyconnector.v1_20_1.migrate.MissingMappings1201::onServerStopped);

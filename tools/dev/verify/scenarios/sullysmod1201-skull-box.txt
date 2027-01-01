@@ -13,7 +13,7 @@ cmd /tp @s 0.5 -60 0.5 -24 0
 wait 60
 js function lgClient(f){var r='not run';mc.executeBlocking(function(){try{r=f()}catch(e){r='ERR '+e}});return ''+r} 'ok'
 js function lgSkull(){return mc.level.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(4,-59,9))} 'ok'
-js var lgDrawn=0; function lgAngle(){return Math.atan(Math.tan(mc.options.fov().get()*Math.PI/360)*mc.getWindow().getWidth()/mc.getWindow().getHeight())*180/Math.PI} 'ok'
+js var lgDrawn=0; function lgAngle(){return Math.atan(Math.tan(mc.options.fov().get()*mc.player.getFieldOfViewModifier()*Math.PI/360)*mc.getWindow().getWidth()/mc.getWindow().getHeight())*180/Math.PI} 'ok'
 js function lgLook(y){return lgClient(function(){var p=mc.player;p.setYRot(y);p.setXRot(0);p.yRotO=y;p.xRotO=0;return 'looks'})} 'ok'
 js function lgView(){return lgClient(function(){var A=Java.type('net.minecraft.world.phys.AABB'),f=mc.levelRenderer.getFrustum();return 'block '+f.isVisible(new A(4,-59,9,5,-58,10))+' box '+f.isVisible(new A(3,-60,8,5,-58,10))})} 'ok'
 expect ^box 3 -60 8 to 5 -58 10 of AncientSkullBE$ :: lgClient(function(){var b=lgSkull(),x=b.getRenderBoundingBox();return 'box '+[x.minX,x.minY,x.minZ].map(Math.round).join(' ')+' to '+[x.maxX,x.maxY,x.maxZ].map(Math.round).join(' ')+' of '+b.getClass().getSimpleName()})
