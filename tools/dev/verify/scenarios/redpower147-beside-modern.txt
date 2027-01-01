@@ -1,0 +1,21 @@
+# Trial: which renderer RedPower 2.0pr6 (1.4.7) finds for its motor and its frame when a modern mod is beside it.
+# judge: the motor has its own sides and the yellow frame stands on it.
+failures: all
+mods: 1.4.7 RedPowerCore-2.0pr6
+mods: 1.4.7 RedPowerMechanical-2.0pr6
+mods: 1.4.7 RedPowerDigital-2.0pr6
+mods: 1.4.7 RedPowerCompat-2.0pr6
+mods: . ironchest-1.21-neoforge-16.0.7
+cmd /gamemode creative @s
+cmd /gamerule sendCommandFeedback false
+cmd /time set 6000
+cmd /fill -6 148 -2 6 148 12 minecraft:stone
+cmd /fill -6 149 -2 6 154 12 minecraft:air
+cmd /tp @s 0.5 149 2.5 0 10
+cmd /setblock 0 149 6 redpowermachine:machine[meta=7]
+cmd /setblock 0 150 6 redpowermachine:frame[meta=0]
+wait 60
+js dA=function(b,m){var o='';mc.executeBlocking(function(){try{var e=mc.level.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(0,149,6)),t=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge').viewOf(e),l=t.getClass().getClassLoader(),M=l.loadClass('com.eloraam.redpower.RedPowerMachine'),R=l.loadClass('com.eloraam.redpower.core.RenderLib'),f=R.getDeclaredField('renderers');f.setAccessible(true);var a=f.get(null),n=[];for(var i=0;i<a.length;i++)if(a[i]!=null)n.push(i);var k=M.getField(b).get(null),id=Java.type('legacyconnector.v1_7_10.net.minecraft.block.Block').getIdFromBlock(k),I=Java.type('java.lang.Integer').TYPE,r=id<a.length?R.getMethod('getRenderer',I,I).invoke(null,id,m):'beyond '+a.length;o='RENDERER '+b+' id '+id+' '+(r==null?'none':r.getClass?r.getClass().getSimpleName():r)+' known '+n.join(',');}catch(e){o='error '+e;}});log.info('PROBE '+o);return o;}; 'ready'
+expect ^RENDERER blockMachine id [0-9]+ Render :: dA('blockMachine',7)
+expect ^RENDERER blockFrame id [0-9]+ Render :: dA('blockFrame',0)
+shot redpower147-beside-modern
