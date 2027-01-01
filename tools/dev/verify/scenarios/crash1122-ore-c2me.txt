@@ -1,0 +1,76 @@
+# A crash in the middle of generating: old mods' ore of a chunk that waited for its neighbour is there after the next start, with C2ME.
+# The chunks of column 63 get their features and wait for column 64; the game lets go of them and saves them waiting. They come back from the other side: column 64
+# is finished and saved by itself, while 63 is further out, has its ore by now and is not saved. That is when the game crashes: the save folder is copied as it
+# lies there, and the copy is opened. What should be there says a third world: a copy from before any of these chunks was begun, where they are
+# made in one go. Both others are compared with it, block for block.
+# Without the change the chunks of column 63 are finished in the copy without anything of the old mods (LAND differs, 0 of their blocks).
+mods: 1.12.2 CoFHCore-1.12.2
+mods: 1.12.2 CoFHWorld-1.12.2
+mods: 1.12.2 RedstoneFlux-1.12
+mods: 1.12.2 ThermalFoundation-1.12.2
+mods: . c2me-neoforge
+failures: all
+world: minecraft:normal
+cmd /gamemode spectator @s
+js J=Java.type;cC=63;cS=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(server.overworld()));}catch(e){o='error '+e;}});log.info('CRASH '+o);return o;}; 'ready'
+js cForce=function(x,on){return cS(function(l){for(var z=-6;z<=6;z+=2)l.setChunkForced(x,z,on);return 'FORCED '+x+' '+on;});}; 'ready'
+js cFull=function(x){return cS(function(l){var n=0;for(var z=-5;z<=5;z++)if(l.getChunkSource().getChunkNow(x,z)!=null)n++;return 'FULL '+n;});}; 'ready'
+js cHeld=function(){return cS(function(l){var n=0,P=J('net.minecraft.world.level.ChunkPos');for(var x=50;x<=80;x++)for(var z=-20;z<=20;z++)if(l.getChunkSource().getVisibleChunkIfPresent(P.asLong(x,z))!=null)n++;return 'HELD '+n;});}; 'ready'
+# the save is asked without waiting for it
+js cF=null;cDisk=function(){return cS(function(l){var P=J('net.minecraft.world.level.ChunkPos');if(cF==null){cF=[];for(var x=cC;x<=cC+1;x++)for(var z=-5;z<=5;z++)cF.push([x,l.getChunkSource().chunkMap.read(new P(x,z))]);return 'asking';}for(var i=0;i<cF.length;i++)if(!cF[i][1].isDone())return 'asking';var w=0,d=0,s={};for(var i=0;i<cF.length;i++){var t=cF[i][1].join();if(!t.isPresent())continue;t=t.get();var q=String(t.getString('Status'));s[cF[i][0]+' '+q]=(s[cF[i][0]+' '+q]||0)+1;if(cF[i][0]==cC&&q!='minecraft:full'&&t.getCompound('neoforge:attachments').contains('legacyconnector:late_population'))w++;if(cF[i][0]==cC+1&&q=='minecraft:full')d++;}cF=null;return 'DISK waiting '+w+' beside finished '+d+' | '+JSON.stringify(s);});}; 'ready'
+js cCopy=function(name){return cS(function(l){var F=J('java.nio.file.Files'),a=server.getWorldPath(J('net.minecraft.world.level.storage.LevelResource').ROOT).toAbsolutePath().normalize(),b=mc.gameDirectory.toPath().toAbsolutePath().normalize().resolve('saves/'+name),n=0,w=F.walk(a),it=w.iterator();while(it.hasNext()){var p=it.next(),q=b.resolve(a.relativize(p).toString());if(F.isDirectory(p)){F.createDirectories(q);continue;}if(String(p.getFileName())=='session.lock')continue;F.copy(p,q);n++;}w.close();return 'COPIED '+(n>3)+' '+n+' files';});}; 'ready'
+js cRead=function(l,x){var R=J('net.minecraft.core.registries.BuiltInRegistries').BLOCK,out={},n=0;for(var z=-4;z<=4;z++){var c=l.getChunkSource().getChunkNow(x,z);if(c==null)return null;var s=c.getSections();for(var i=0;i<s.length;i++){if(s[i].hasOnlyAir())continue;for(var y=0;y<16;y++)for(var a=0;a<16;a++)for(var b=0;b<16;b++){var t=s[i].getBlockState(a,y,b);if(t.isAir())continue;var k=R.getKey(t.getBlock());if(k.getNamespace().equals('minecraft'))continue;out[z+' '+i+' '+y+' '+a+' '+b]=String(k);n++;}}}return [n,out];}; 'ready'
+js cKeep={};cNote=function(w,x){return cS(function(l){var r=cRead(l,x);if(r==null)return 'not there';cKeep[w+x]=r;return 'NOTED '+w+' '+x+' '+r[0]+' blocks';});}; 'ready'
+js cLike=function(w,x){var r=cKeep[w+x],k=cKeep['plain'+x],same=0,more=0,less={},kinds={};if(!r||!k)return 'not there';for(var p in r[1]){if(k[1][p]==r[1][p])same++;else{more++;kinds[r[1][p]]=(kinds[r[1][p]]||0)+1;}}for(var p in k[1])if(r[1][p]!=k[1][p])less[k[1][p]]=(less[k[1][p]]||0)+1;var t='LAND '+w+' '+x+' '+(k[0]>100&&same>=k[0]*0.98&&more<=k[0]*0.02?'same':'differs')+': '+same+' of '+k[0]+', '+more+' others';log.info('CRASH '+t+' more '+JSON.stringify(kinds).substring(0,200));log.info('CRASH '+w+' '+x+' less '+JSON.stringify(less).substring(0,200));return t;}; 'ready'
+js cLeft=function(){return cS(function(l){var n='none';try{n=J('org.kylebeep.legacyconnector.core.worldgen.LatePopulation').LEFT.get();}catch(e){}return 'LEFT '+n;});}; 'ready'
+expect ^HELD 0$ :: cHeld()
+expect ^COPIED true :: cCopy('plainland')
+expect ^FORCED :: cForce(cC-3,true)
+expect within 600 ^FULL 11$ :: cFull(cC-1)
+wait 200
+expect ^FORCED :: cForce(cC-3,false)
+expect within 600 ^HELD 0$ :: cHeld()
+wait 100
+expect within 60 ^DISK waiting 11 beside finished 0 :: cDisk()
+expect ^FORCED :: cForce(cC+3,true)
+expect within 600 ^FULL 11$ :: cFull(cC+1)
+expect within 120 ^DISK waiting 11 beside finished 11 :: cDisk()
+expect ^COPIED true :: cCopy('crashed')
+# the world that did not crash goes on
+expect ^FORCED :: cForce(cC,true)
+expect within 600 ^FULL 11$ :: cFull(cC)
+wait 200
+expect ^NOTED on 63 [1-9][0-9][0-9] :: cNote('on',cC)
+expect ^NOTED on 64 [1-9][0-9][0-9] :: cNote('on',cC+1)
+js cLeft()
+# the same chunks made in one go
+title
+wait 60
+open plainland
+wait 100
+cmd /gamemode spectator @s
+expect ^FORCED :: cForce(cC,true)
+expect within 600 ^FULL 11$ :: cFull(cC)
+expect within 600 ^FULL 11$ :: cFull(cC+1)
+wait 200
+js cLeft()
+expect ^NOTED plain 63 :: cNote('plain',cC)
+expect ^NOTED plain 64 :: cNote('plain',cC+1)
+title
+wait 60
+open crashed
+wait 100
+cmd /gamemode spectator @s
+expect ^FORCED :: cForce(cC,true)
+expect within 600 ^FULL 11$ :: cFull(cC)
+expect within 600 ^FULL 11$ :: cFull(cC+1)
+wait 200
+js cLeft()
+expect ^NOTED crashed 63 :: cNote('crashed',cC)
+expect ^NOTED crashed 64 :: cNote('crashed',cC+1)
+# the world that went on is only told of: what it has is not this change's doing
+js cLike('on',cC)
+js cLike('on',cC+1)
+expect ^LAND crashed 63 same :: cLike('crashed',cC)
+expect ^LAND crashed 64 same :: cLike('crashed',cC+1)
+logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|Reported exception thrown)
