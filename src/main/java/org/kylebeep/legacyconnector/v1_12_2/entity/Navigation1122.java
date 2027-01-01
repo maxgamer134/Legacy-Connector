@@ -15,6 +15,8 @@ import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.NodeEvaluator;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.pathfinder.PathFinder;
+import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import org.kylebeep.legacyconnector.util.LegacyCallers;
 
 /**
@@ -110,7 +112,31 @@ final class Navigation1122 {
         }
 
         String sourceVersion(Mob mob) {
-            return mob instanceof MobHost1122 host && host.mcc$legacy() != null ? LegacyCallers.sourceVersion(host.mcc$legacy().getClass()) : "";
+            return Navigation1122.sourceVersion(mob);
+        }
+    }
+
+    static String sourceVersion(Mob mob) {
+        return mob instanceof MobHost1122 host && host.mcc$legacy() != null ? LegacyCallers.sourceVersion(host.mcc$legacy().getClass()) : "";
+    }
+
+    /**
+     * {@code WalkNodeProcessor.findPathOptions} of 1.9.4 to 1.12.2 offers a corner only where each of the two straight steps around it is no plain ground: a
+     * mob crosses a free floor in straight lines. Where the game of today refuses a corner (a step that is blocked), it stays refused.
+     */
+    static class Walk extends WalkNodeEvaluator {
+        @Override
+        protected boolean isDiagonalValid(Node root, Node xNode, Node zNode) {
+            return super.isDiagonalValid(root, xNode, zNode) && (!straight() || uneven(xNode) && uneven(zNode));
+        }
+
+        static boolean uneven(Node node) {
+            return node.type == PathType.OPEN || node.costMalus != 0.0F;
+        }
+
+        /** Not for a 1.8.9 mob, which keeps the search of today. */
+        boolean straight() {
+            return !Navigation1122.sourceVersion(mob).startsWith("1.8");
         }
     }
 
@@ -121,7 +147,8 @@ final class Navigation1122 {
 
         @Override
         protected PathFinder createPathFinder(int places) {
-            super.createPathFinder(places); // chooses the node evaluator
+            nodeEvaluator = new Walk();
+            nodeEvaluator.setCanPassDoors(true); // as the game's own
             return new Search(nodeEvaluator, places);
         }
     }

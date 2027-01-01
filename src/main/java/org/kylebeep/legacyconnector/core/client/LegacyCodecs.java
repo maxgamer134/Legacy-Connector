@@ -18,6 +18,19 @@ import legacyconnector.v1_12_2.paulscode.sound.SoundBuffer;
 public final class LegacyCodecs {
     private LegacyCodecs() {}
 
+    /**
+     * Makes a new codec for the file when it is not Ogg Vorbis read by the game: a mod registered one of its own for the extension, or it is a wave file.
+     * Null for what the game's decoder reads.
+     */
+    public static java.util.function.Supplier<legacyconnector.v1_7_10.paulscode.sound.ICodec> ofAMod(String filename) {
+        Object codec = legacyconnector.v1_7_10.paulscode.sound.SoundSystemConfig.mcc$codecClass(filename);
+        if (codec == null) return null;
+        String name = codec instanceof Class<?> c ? c.getName() : codec.toString();
+        if (name.endsWith("$Wav") || name.endsWith("paulscode.sound.codecs.CodecWav")) return Wav::new;
+        if (!(codec instanceof Class<?> c) || Ogg.class.isAssignableFrom(c) || name.endsWith("paulscode.sound.codecs.CodecJOrbis")) return null;
+        return () -> legacyconnector.v1_7_10.paulscode.sound.SoundSystemConfig.getCodec(filename);
+    }
+
     /** Chunks read() hands out (paulscode's streaming buffer size). */
     private static int chunk() {
         return Math.max(4096, legacyconnector.v1_7_10.paulscode.sound.SoundSystemConfig.getStreamingBufferSize());

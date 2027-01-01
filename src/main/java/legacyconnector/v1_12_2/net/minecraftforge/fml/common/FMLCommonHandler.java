@@ -59,9 +59,10 @@ public class FMLCommonHandler {
         }
         net.neoforged.fml.CrashReportCallables.registerCrashCallable(label == null ? callable.getClass().getName() : label, () -> {
             try {
-                return callable.call();
+                String text = callable.call();
+                return text == null ? "~~NULL~~" : text;
             } catch (Throwable t) {
-                return "~~ERROR~~ " + t;
+                return "~~ERROR~~ " + t.getClass().getSimpleName() + ": " + t.getMessage(); // as 1.12.2's CrashReportCategory wrote it
             }
         });
     }

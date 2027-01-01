@@ -7,6 +7,8 @@ import legacyconnector.v1_12_2.net.minecraft.item.ItemStack;
 
 /** One slot of a recipe: the stacks that fit it. */
 public class Ingredient implements Predicate<ItemStack> {
+    /** Every ingredient there is: one that nobody uses any more may go. */
+    private static final java.util.Set<Ingredient> INSTANCES = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
     /** The empty slot of a pattern: it fits exactly the empty stack (as in 1.12, where it overrides {@code apply}). */
     public static final Ingredient EMPTY = new Ingredient(new ItemStack[0]) {
         @Override
@@ -23,6 +25,9 @@ public class Ingredient implements Predicate<ItemStack> {
 
     protected Ingredient(ItemStack... stacks) {
         this.matchingStacks = stacks == null ? new ItemStack[0] : stacks;
+        synchronized (INSTANCES) {
+            INSTANCES.add(this);
+        }
     }
 
     /** Forge's constructor for subclasses that compute their own matches (they override getMatchingStacks/apply). */
@@ -97,6 +102,15 @@ public class Ingredient implements Predicate<ItemStack> {
             }
         }
         return out;
+    }
+
+    /** Forge: every ingredient forgets what it packed; the items may have other numbers from now on. */
+    public static void invalidateAll() {
+        java.util.List<Ingredient> all;
+        synchronized (INSTANCES) {
+            all = new java.util.ArrayList<>(INSTANCES);
+        }
+        for (Ingredient ingredient : all) if (ingredient != null) ingredient.invalidate();
     }
 
     /** Forge: drops cached match data after the ingredient's contents changed. */

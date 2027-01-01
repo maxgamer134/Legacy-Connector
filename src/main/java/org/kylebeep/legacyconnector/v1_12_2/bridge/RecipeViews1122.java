@@ -53,6 +53,14 @@ public final class RecipeViews1122 {
         return null;
     }
 
+    /** The recipe of the running game as 1.12.2 mods know it: their own or the registry's entry, else a view of it. */
+    public static IRecipe legacy(RecipeHolder<?> holder) {
+        for (IRecipe r : legacyconnector.v1_12_2.net.minecraft.item.crafting.CraftingManager.REGISTRY) {
+            if (r != null && idsOf(r).contains(holder.id())) return r;
+        }
+        return holder.value() instanceof net.minecraft.world.item.crafting.CraftingRecipe ? GameRecipe1122.view(holder) : null;
+    }
+
     /** {@link #holder} of each; what the game does not have is left out. */
     public static List<RecipeHolder<?>> holders(RecipeManager manager, Iterable<? extends IRecipe> recipes) {
         List<RecipeHolder<?>> out = new ArrayList<>();

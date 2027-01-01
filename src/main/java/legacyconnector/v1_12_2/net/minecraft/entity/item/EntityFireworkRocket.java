@@ -205,11 +205,16 @@ public class EntityFireworkRocket extends legacyconnector.v1_12_2.net.minecraft.
         });
     }
 
+    /** Whether the game flies it: not a mod's own kind, and not one in a world of a mod, which no entity of the game stands for. */
+    private boolean mcc$flownByGame() {
+        return mcc$entity != null && (!mcc$hosted() || mcc$self() != null);
+    }
+
     /** A mod's own rocket flies as the game's: up, or with the glider it boosts, until its time is over. */
     @Override
     public void onUpdate() {
         super.onUpdate();
-        if (!mcc$hosted() || mcc$self() != null) return;
+        if (mcc$flownByGame()) return;
         World world = mcc$get$world(this);
         if (isAttachedToEntity()) {
             if (mcc$boosted == null && world.getEntityByID(getDataManager().get(BOOSTED_ENTITY_ID)) instanceof legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase glider) mcc$boosted = glider;
@@ -290,7 +295,7 @@ public class EntityFireworkRocket extends legacyconnector.v1_12_2.net.minecraft.
     /** 17: it bursts, on the client. */
     @Override
     public void handleStatusUpdate(byte id) {
-        if (id == 17 && mcc$hosted() && mcc$self() == null && mcc$get$world(this).isRemote) {
+        if (id == 17 && !mcc$flownByGame() && mcc$get$world(this).isRemote) {
             mcc$get$world(this).makeFireworks(mcc$get$posX(this), mcc$get$posY(this), mcc$get$posZ(this), mcc$get$motionX(this), mcc$get$motionY(this),
                     mcc$get$motionZ(this), mcc$fireworks());
         }

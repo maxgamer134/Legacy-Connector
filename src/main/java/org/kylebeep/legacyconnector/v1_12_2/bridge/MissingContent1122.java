@@ -114,9 +114,9 @@ public final class MissingContent1122 implements MissingContent.Lane {
                 IForgeRegistryEntry made = reg.mcc$missing.createMissing(key, false);
                 if (made == null) continue;
                 if (made.getRegistryName() == null) made.setRegistryName(key);
-                reg.register(made);
+                reg.mcc$unasked(() -> reg.register(made)); // the registries are locked, and Forge put it in all the same
                 m.handled = m.kept = true;
-                MissingContent.undo(() -> reg.remove(made.getRegistryName()));
+                MissingContent.undo(() -> reg.mcc$unasked(() -> reg.remove(made.getRegistryName())));
             } catch (RuntimeException | LinkageError e) {
                 org.slf4j.LoggerFactory.getLogger("LegacyConnector/MissingMappings").warn("The stand-in for {} of {} could not be made", m.name, name, e);
             }

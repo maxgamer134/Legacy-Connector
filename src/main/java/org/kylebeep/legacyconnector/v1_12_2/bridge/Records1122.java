@@ -56,6 +56,13 @@ public final class Records1122 {
         return id == null ? null : ResourceKey.create(Registries.JUKEBOX_SONG, id);
     }
 
+    /** What the disc of a song calls itself now; null when the song is of no 1.12.2 disc. Of discs with one sound the last, as {@code getBySound} answers. */
+    public static String nameNow(ResourceLocation song) {
+        ItemRecord found = null;
+        if (song.getPath().startsWith("records1122/")) for (ItemRecord disc : ItemRecord.mcc$all()) if (song.equals(key(disc))) found = disc;
+        return found == null ? null : found.getRecordNameLocal();
+    }
+
     /** The item id of the disc with this song, or 0. */
     public static int discOf(net.minecraft.world.level.Level level, int song) {
         for (ItemRecord disc : ItemRecord.mcc$all()) {

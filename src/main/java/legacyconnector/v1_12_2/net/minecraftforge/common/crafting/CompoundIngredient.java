@@ -10,10 +10,14 @@ import legacyconnector.v1_12_2.net.minecraft.item.crafting.Ingredient;
 public class CompoundIngredient extends Ingredient {
     private final Collection<Ingredient> children;
     private ItemStack[] stacks;
+    private final boolean isSimple;
 
     public CompoundIngredient(Collection<Ingredient> children) {
         super(0);
         this.children = children;
+        boolean simple = true;
+        for (Ingredient child : children) simple &= child.isSimple();
+        this.isSimple = simple;
     }
 
     @Override
@@ -42,8 +46,7 @@ public class CompoundIngredient extends Ingredient {
 
     @Override
     public boolean isSimple() {
-        for (Ingredient child : children) if (!child.isSimple()) return false;
-        return true;
+        return isSimple;
     }
 
     @Override
@@ -52,6 +55,12 @@ public class CompoundIngredient extends Ingredient {
         for (Ingredient child : children) packed.addAll(child.getValidItemStacksPacked());
         packed.sort(it.unimi.dsi.fastutil.ints.IntComparators.NATURAL_COMPARATOR);
         return packed;
+    }
+
+    @Override
+    protected void invalidate() {
+        super.invalidate();
+        stacks = null;
     }
 
     public Collection<Ingredient> getChildren() {

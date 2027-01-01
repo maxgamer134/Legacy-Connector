@@ -27,7 +27,7 @@ import legacyconnector.v1_12_2.paulscode.sound.libraries.ChannelLWJGLOpenAL;
  * The client engine behind 1.12's paulscode library ({@link Library.Backend}): a {@link Source} plays as a streamed modern sound that reads
  * the source object every tick (position, volume, gain, pitch, attenuation), so mods that change a source's fields are heard at once. While it
  * plays, the source's channel is a {@link ChannelLWJGLOpenAL} whose ALSource is the OpenAL source of the game's channel (filter mods set EFX
- * properties on it). Only Ogg Vorbis data decodes (the game's decoder); a source the game cannot decode stays silent.
+ * properties on it). Ogg Vorbis is read by the game's decoder, another kind of file by the codec the mod registered for it.
  */
 public final class LegacySoundSystem1122 implements Library.Backend {
     private static final org.slf4j.Logger LOGGER = org.slf4j.LoggerFactory.getLogger("LegacyConnector/Sound");
@@ -81,7 +81,7 @@ public final class LegacySoundSystem1122 implements Library.Backend {
      * The gain is computed here the same way, and the engine's attenuation is off. Roll-off it left to OpenAL, so to mono files
      * ({@link org.kylebeep.legacyconnector.core.client.SourceFalloff}).</p>
      */
-    private static final class Instance extends AbstractTickableSoundInstance {
+    private static final class Instance extends AbstractTickableSoundInstance implements org.kylebeep.legacyconnector.core.client.PlaysWhenMuted {
         private final Source src;
         private final URL url;
         private boolean askedChannel;
@@ -89,7 +89,7 @@ public final class LegacySoundSystem1122 implements Library.Backend {
         private volatile boolean mono = true;
 
         Instance(Source src, URL url) {
-            super(net.minecraft.sounds.SoundEvent.createVariableRangeEvent(ID), SoundSource.RECORDS, RandomSource.create());
+            super(net.minecraft.sounds.SoundEvent.createVariableRangeEvent(ID), SoundSource.MASTER, RandomSource.create()); // the library knew only the master volume
             this.src = src;
             this.url = url;
             this.looping = src.toLoop;
@@ -150,16 +150,27 @@ public final class LegacySoundSystem1122 implements Library.Backend {
         public CompletableFuture<AudioStream> getStream(SoundBufferLibrary soundBuffers, Sound sound, boolean looping) {
             return CompletableFuture.supplyAsync(() -> {
                 try {
-                    InputStream in = url.openStream();
-                    AudioStream stream = looping ? new LoopingAudioStream(JOrbisAudioStream::new, in) : new JOrbisAudioStream(in);
+                    AudioStream stream = open(src.filenameURL, src.toStream, looping);
                     mono = stream.getFormat().getChannels() == 1;
                     return stream;
-                } catch (Exception e) {
+                } catch (Exception | LinkageError e) {
+                    Minecraft.getInstance().execute(() -> {
+                        if (src.mcc$playing == this) src.mcc$playing = null; // the next tick gives the channel back
+                    });
                     LOGGER.warn("A legacy sound source could not be played from {}: {}", url, e.toString());
                     throw new java.util.concurrent.CompletionException(e);
                 }
             }, net.minecraft.Util.backgroundExecutor());
         }
+    }
+
+    /** The file of a source, decoded by the codec that is registered for its name. */
+    static AudioStream open(legacyconnector.v1_12_2.paulscode.sound.FilenameURL file, boolean stream, boolean looping) throws java.io.IOException {
+        URL url = file.getURL();
+        var codecs = org.kylebeep.legacyconnector.core.client.LegacyCodecs.ofAMod(file.getFilename());
+        if (codecs != null) return new org.kylebeep.legacyconnector.core.client.CodecStream(codecs, url, !stream, looping);
+        InputStream in = url.openStream();
+        return looping ? new LoopingAudioStream(JOrbisAudioStream::new, in) : new JOrbisAudioStream(in);
     }
 
     /** The source {@code sound} plays, or null for a sound of the game. */
