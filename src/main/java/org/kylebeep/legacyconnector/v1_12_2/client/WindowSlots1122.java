@@ -65,7 +65,6 @@ public final class WindowSlots1122 {
         try {
             window.mcc$drawSlot(slot);
         } catch (RuntimeException | LinkageError e) {
-            RenderContext.failed();
             FAILED.add(screen);
             org.slf4j.LoggerFactory.getLogger("LegacyConnector/Gui").warn("A mod's code in the slot drawing of {} failed; drawing its slots without it", screen.getClass().getName(), e);
             if (drawn[0]) return;
