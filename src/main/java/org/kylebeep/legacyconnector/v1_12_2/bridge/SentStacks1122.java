@@ -62,6 +62,29 @@ public final class SentStacks1122 {
         return Objects.equals(mine, other) || org.kylebeep.legacyconnector.core.flatten.RecipeCallers.matching() || Objects.equals(unsaid(a), unsaid(b));
     }
 
+    /**
+     * The tag of a stack where a mod compares two of them itself (the loader's {@code TagComparisons} puts it there): with what no tag says. It is for
+     * comparing only; a stack without such parts answers its own tag.
+     */
+    public static NBTTagCompound comparedTag(ItemStack stack) {
+        NBTTagCompound tag = stack.getTagCompound();
+        DataComponentPatch more = more(stack);
+        var encoded = more == null ? null : PatchTags.write(more);
+        if (encoded == null) return tag;
+        NBTTagCompound out = tag == null ? new NBTTagCompound() : (NBTTagCompound) tag.copy();
+        out.mcc$modern().put(KEY, encoded);
+        return out;
+    }
+
+    /** {@code hasTagCompound} beside {@link #comparedTag}. */
+    public static boolean hasComparedTag(ItemStack stack) {
+        return stack.hasTagCompound() || comparedTag(stack) != null;
+    }
+
+    private static DataComponentPatch more(ItemStack stack) {
+        return org.kylebeep.legacyconnector.core.flatten.RecipeCallers.matching() ? null : unsaid(stack);
+    }
+
     private static DataComponentPatch extra(ItemStack stack) {
         var backing = stack.mcc$backing();
         return backing != null && !backing.isEmpty() ? Stacks1122.modernOnly(backing) : stack.mcc$modernExtra;
