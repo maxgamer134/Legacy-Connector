@@ -1,6 +1,7 @@
 # Modern Warfare Cubed (1.12.2): a gas detector in the hand shows its dose on its screen. The mod draws that text at the start of every render tick into a framebuffer
 # of its own, with a projection it sets before it binds the framebuffer, and puts the framebuffer's picture on the model.
 mods: 1.12.2 Modern-Warfare-Cubed
+mods: 1.12.2 Red-Core-MC-1.7-1.12-0.5.1
 failures: all
 world: minecraft:flat
 cmd /gamemode creative @s
