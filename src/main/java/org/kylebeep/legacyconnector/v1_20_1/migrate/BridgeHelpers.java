@@ -208,7 +208,8 @@ public final class BridgeHelpers {
 
     /** A {@link Container} as the {@link RecipeInput} 1.21.1 recipes are matched against. */
     public static RecipeInput input(Container container) {
-        // a recipe that wrote into its container and asks for other recipes with it: they are asked for what it wrote, and are shown that container itself
+        // a recipe that asks for other recipes with its container: up to 1.20.1 there was one container, the table's, so they see what it wrote and it sees
+        // what they write. Containers of their own would hide both from a mod that counts on it, so a nested question stays on the same one
         if (container instanceof GridContainer g) return g.input instanceof CraftingInput && !g.holdsInput() ? craftInput(g) : g.input;
         if (container instanceof CraftingContainer cc) return craftInput(cc);
         return new ContainerInput(container);

@@ -129,8 +129,12 @@ class WholeGrid1201Test {
         assertEquals(1, ((CraftingInput) asked).ingredientCount());
         assertSame(outer, BridgeHelpers.container(asked));
         assertTrue(outer.getItem(0).isEmpty(), "the first recipe's own writing stays");
+        BridgeHelpers.container(asked).setItem(4, new ItemStack(Items.GOLD_INGOT));
+        assertSame(Items.GOLD_INGOT, outer.getItem(4).getItem(), "what the second one writes is seen by the first, as in the table's own container");
         outer.setItem(0, input.getItem(0));
+        outer.setItem(4, input.getItem(3)); // the last of the 2x2 the input was cut to
         assertSame(input, BridgeHelpers.input(outer), "put back: the input it was given");
+        assertSame(outer, BridgeHelpers.container(BridgeHelpers.input(outer)));
         outer.setItem(8, new ItemStack(Items.STONE));
         assertTrue(BridgeHelpers.container(input).getItem(8).isEmpty(), "the next recipe of the lookup sees none of it");
     }
@@ -201,5 +205,24 @@ class WholeGrid1201Test {
         var left = RecipeCompat.remainders(recipe, BridgeHelpers.input(grid));
         assertEquals(9, left.size());
         assertSame(Items.BOWL, left.get(8).getItem());
+    }
+
+    /** A lookup asks each recipe of each hosted mod: what every one of them would make was made thousands of times for one craft. */
+    @Test
+    void askingOneMoreRecipeMakesNothing() {
+        Cut input = table(3, 3, 0, Items.SHEARS, 4, Items.IRON_INGOT);
+        ask(input, 20_000); // what the first questions load and make is not counted
+        var thread = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
+        long before = thread.getCurrentThreadAllocatedBytes();
+        ask(input, 20_000);
+        long made = thread.getCurrentThreadAllocatedBytes() - before;
+        assertTrue(made < 20_000 * 8L, made + " bytes for 20000 recipes");
+    }
+
+    private static void ask(Cut input, int recipes) {
+        for (int i = 0; i < recipes; i++) {
+            Container grid = BridgeHelpers.container(input);
+            if (grid.getContainerSize() != 9 || BridgeHelpers.input(grid) != input) throw new AssertionError("recipe " + i);
+        }
     }
 }

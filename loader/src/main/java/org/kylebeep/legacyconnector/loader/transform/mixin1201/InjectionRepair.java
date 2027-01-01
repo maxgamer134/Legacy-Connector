@@ -162,7 +162,7 @@ public final class InjectionRepair {
         List<String> hosts = new ArrayList<>();
         for (String t : targets) if (idx.hasClass(t)) hosts.add(t);
         if (hosts.isEmpty()) {
-            return standInSelectors(node, targets, hints, counts) | librarySelectors(node, targets, counts) | libraryAddedParameters(node, targets, counts) | standInCalls(node, targets, counts) | libraryCallShapes(node, counts);
+            return standInSelectors(node, targets, hints, counts) | librarySelectors(node, targets, counts) | libraryAddedParameters(node, targets, counts) | standInCalls(node, targets, counts) | libraryCallShapes(node, counts) | libraryRenamedCalls(node, targets, counts);
         }
         boolean changed = false;
         SharedHooks shared = SharedHooks.of(node);
@@ -350,6 +350,59 @@ public final class InjectionRepair {
             }
         }
         return changed;
+    }
+
+    /**
+     * The same for a call of Minecraft's that only has another name in 1.21.1 ({@code A} row, class and descriptor kept): a library's 1.21.1 build makes it under
+     * the new name ({@code ItemStack.isSameItemSameComponents} in EMI's recipe filler), where the hook found nothing. The target may also be another hosted mod's
+     * class, whose call keeps what the layer makes of the old name: an injector that takes several points keeps the old one and gets the new one beside it.
+     */
+    private static boolean libraryRenamedCalls(ClassNode node, List<String> targets, Counts counts) {
+        for (String t : targets) if (t.startsWith("org/kylebeep/legacyconnector/")) return false; // a stand-in makes the old calls
+        boolean changed = false;
+        for (MethodNode handler : node.methods) {
+            for (AnnotationNode injector : injectorAnnotations(handler)) {
+                if (injector.values == null) continue;
+                for (int i = 0; i + 1 < injector.values.size(); i += 2) {
+                    if (!"at".equals(injector.values.get(i))) continue;
+                    Object v = injector.values.get(i + 1);
+                    List<Object> points = new ArrayList<>();
+                    boolean moved = false;
+                    for (Object o : v instanceof List<?> l ? l : List.of(v)) {
+                        points.add(o);
+                        String now = o instanceof AnnotationNode at && AT.equals(at.desc) ? renamedCall(at) : null;
+                        if (now == null) continue;
+                        moved = true;
+                        counts.atRepaired++;
+                        counts.notes.add("Mixin " + node.name + "." + handler.name + ": " + string((AnnotationNode) o, "target") + " is " + now + " in a library's 1.21.1 build");
+                        if (!(v instanceof List<?>)) {
+                            setString((AnnotationNode) o, "target", now);
+                            continue;
+                        }
+                        AnnotationNode also = new AnnotationNode(AT);
+                        ((AnnotationNode) o).accept(also);
+                        setString(also, "target", now);
+                        points.add(also);
+                    }
+                    if (!moved) continue;
+                    if (v instanceof List<?>) injector.values.set(i + 1, points);
+                    changed = true;
+                }
+            }
+        }
+        return changed;
+    }
+
+    /** The {@code @At(target)} of a Minecraft call that 1.21.1 only names otherwise, or null. */
+    private static String renamedCall(AnnotationNode at) {
+        String kind = string(at, "value"), target = string(at, "target");
+        if (target == null || !("INVOKE".equals(kind) || "INVOKE_ASSIGN".equals(kind))) return null;
+        Matcher m = AT_TARGET.matcher(target);
+        if (!m.matches() || m.group(3) == null || !m.group(3).startsWith("(")) return null;
+        String owner = m.group(1), name = m.group(2), desc = m.group(3);
+        String now = owner.startsWith("net/minecraft/") || owner.startsWith("com/mojang/") ? TargetRemap.at(owner, name, desc) : null;
+        return now == null || now.startsWith(name + "(") || !now.endsWith(desc) || now.indexOf('(') != now.length() - desc.length()
+                || !owner.equals(TargetRemap.atOwner(owner, name, desc)) ? null : "L" + owner + ";" + now;
     }
 
     /**
