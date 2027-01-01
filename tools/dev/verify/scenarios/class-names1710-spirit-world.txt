@@ -16,7 +16,7 @@ cmd /time set 6000
 cmd /weather clear
 cmd /gamemode creative @s
 js nuOn(function(p){Java.type('com.emoniph.witchery.dimension.WorldProviderDreamWorld').sendPlayerToSpiritWorld(Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(p),0.0);return 'sent';})
-expect within 90 ^IN -37$ :: 'IN '+(mc.level==null||mc.player==null?'none':nuOn(function(p){return p.level().dimension()==server.overworld().dimension()?'overworld':Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(p).dimension;}))
+expect within 90 ^IN witchery:dream_world$ :: 'IN '+(mc.level==null||mc.player==null?'none':mc.level.dimension().location())
 wait 60
 cmd /gamemode creative @s
 cmd /tp @s 0.5 160 0.5 0 12
@@ -26,11 +26,11 @@ cmd /fill -6 159 -6 6 164 9 minecraft:air
 cmd /fill -6 159 9 6 164 9 minecraft:white_concrete
 cmd /tp @s 0.5 159 0.5 0 12
 wait 20
-cmd /summon minecraft:cow -0.9 159 4.0 {NoAI:1b,PersistenceRequired:1b,Rotation:[90f,0f]}
-cmd /summon minecraft:sheep 1.9 159 4.0 {NoAI:1b,PersistenceRequired:1b,Rotation:[90f,0f]}
-cmd /summon minecraft:enderman 3.5 159 6.0 {NoAI:1b,PersistenceRequired:1b}
+cmd /summon minecraft:cow -0.9 159 4.0 {CustomName:'"Guest"',NoAI:1b,PersistenceRequired:1b,Rotation:[90f,0f]}
+cmd /summon minecraft:sheep 1.9 159 4.0 {CustomName:'"Guest"',NoAI:1b,PersistenceRequired:1b,Rotation:[90f,0f]}
+cmd /summon minecraft:enderman 3.5 159 6.0 {CustomName:'"Guest"',NoAI:1b,PersistenceRequired:1b}
 wait 40
-js nuSeen=function(l){var c={cow:0,sheep:0,enderman:0};l.forEach(function(e){var k=String(Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE.getKey(e.getType()).getPath());if(c[k]!==undefined&&e.isAlive())c[k]++;});return 'cow '+c.cow+' sheep '+c.sheep+' enderman '+c.enderman;}; 'nuSeen'
+js nuSeen=function(l){var c={cow:0,sheep:0,enderman:0};l.forEach(function(e){var k=String(Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE.getKey(e.getType()).getPath());if(c[k]!==undefined&&e.isAlive()&&e.hasCustomName()&&e.getCustomName().getString()=='Guest')c[k]++;});return 'cow '+c.cow+' sheep '+c.sheep+' enderman '+c.enderman;}; 'nuSeen'
 expect ^SERVER cow 1 sheep 1 enderman 0$ :: 'SERVER '+nuOn(function(p){return nuSeen(p.serverLevel().getAllEntities());})
 expect ^CLIENT cow 1 sheep 1 enderman 0$ :: 'CLIENT '+nuSeen(mc.level.entitiesForRendering())
 shot spirit-world
