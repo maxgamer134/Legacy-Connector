@@ -191,7 +191,8 @@ public final class OldTextures {
 
     /**
      * The internal format for the driver when an image of {@code internal} is made, and the texture's reading set to match. A plain format costs nothing
-     * until a mod makes one that is not; then a texture that changes back reads plainly again.
+     * until a mod makes one that is not; then a texture that changes back reads plainly again. What is known of a texture says nothing of how the driver reads
+     * it: the name may have been deleted and given out again where nobody saw it, so the reading is set with every image.
      */
     public static int internal(int target, int level, int internal) {
         Kept k = kept(internal);
@@ -202,7 +203,6 @@ public final class OldTextures {
         int base = k.base == RGB ? RGBA : k.base;
         if (s == null && base == RGBA) return k.internal;
         if (s == null) s = state(texture);
-        else if (s.base == base) return k.internal;
         s.set(base, s.depthMode);
         gl.swizzle(whole(target), reads(base, s.depthMode, false));
         return k.internal;
@@ -395,9 +395,9 @@ public final class OldTextures {
         if (was != texture) gl.bind(0x0DE1, was);
     }
 
-    /** A deleted texture's name may come back as another's. */
+    /** A deleted texture's name may come back as another's, the game's too. */
     public static void deleted(int texture) {
-        if (STATES.isEmpty()) return;
+        if (texture == 0 || STATES.isEmpty()) return;
         State s = STATES.remove(texture);
         if (s == null) return;
         if (s.alphaAlone()) alphas--;
