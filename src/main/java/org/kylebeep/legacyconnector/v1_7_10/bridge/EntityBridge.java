@@ -462,6 +462,7 @@ public final class EntityBridge {
             return;
         }
         var travel = legacyconnector.v1_7_10.net.minecraft.server.MinecraftServer.mcc$wrap(current.getServer()).getConfigurationManager();
+        if (org.kylebeep.legacyconnector.v1_7_10.entity.PortalTravel1710.onward(entity, dimension)) return;
         if (entity.mcc$entity instanceof ServerPlayer player && entity instanceof legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayerMP legacy) {
             travel.transferPlayerToDimension(legacy, dimension, world.getDefaultTeleporter());
             // no portal could be built (outside the world's border): not left in the rock

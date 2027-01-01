@@ -330,6 +330,7 @@
     "CopyNameOwnHasNameLegacy1201Mixin",
     "EntityPortalWaitMixin",
     "EntityEndPortalAsksMixin",
+    "EntityAskedToTravel1710Mixin",
     "EndPortalAnswerMixin",
     "EndPortalBlockWaitsMixin",
     "FoodDataEatLegacy1201Mixin",
