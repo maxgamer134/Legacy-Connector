@@ -36,7 +36,7 @@ shot mk50-open-back
 js hCam('FIRST_PERSON')
 wait 6
 shot mk50-open-first
-holduse 50
+js mc.options.keyUse.setDown(true);'use held'
 wait 20
 js hState()
 js hCam('THIRD_PERSON_FRONT')
@@ -45,6 +45,7 @@ shot mk50-blocking-front
 js hCam('FIRST_PERSON')
 wait 4
 shot mk50-blocking-first
+js mc.options.keyUse.setDown(false);'use let go'
 wait 40
 js hKey(true)
 wait 6
@@ -85,7 +86,7 @@ shot mk85-open-back
 js hCam('FIRST_PERSON')
 wait 6
 shot mk85-open-first
-holduse 50
+js mc.options.keyUse.setDown(true);'use held'
 wait 20
 js hState()
 js hCam('THIRD_PERSON_FRONT')
@@ -94,6 +95,7 @@ shot mk85-blocking-front
 js hCam('FIRST_PERSON')
 wait 4
 shot mk85-blocking-first
+js mc.options.keyUse.setDown(false);'use let go'
 wait 40
 holdkey suitAbility2 1
 wait 4
@@ -115,7 +117,7 @@ shot guardian-open-back
 js hCam('FIRST_PERSON')
 wait 6
 shot guardian-open-first
-holduse 50
+js mc.options.keyUse.setDown(true);'use held'
 wait 20
 js hState()
 js hCam('THIRD_PERSON_FRONT')
@@ -124,6 +126,7 @@ shot guardian-blocking-front
 js hCam('FIRST_PERSON')
 wait 4
 shot guardian-blocking-first
+js mc.options.keyUse.setDown(false);'use let go'
 wait 40
 holdkey suitAbility1 1
 wait 4
