@@ -10,8 +10,18 @@ js dGoes=function(){var a=server.getTickCount(),f=new (Java.type('java.util.conc
 cmd /fill -8 148 -4 40 148 12 minecraft:stone
 cmd /tp @s 0.5 149 0.5 0 0
 wait 100
-js dAt=(Math.floor(server.overworld().getGameTime()/1200)+1)*1200; dSeen=mc.level.getChunkSource().getLoadedChunksCount(); 'the mod tidies at '+dAt+', now '+server.overworld().getGameTime()+', chunks of the client '+dSeen+' frozen '+server.tickRateManager().isFrozen()
-expect within 110 ^PAST :: (server.overworld().getGameTime()>dAt+40?'PAST ':'NOT YET ')+server.overworld().getGameTime()+' of '+dAt
+# the mod asks the time of day, which a test world holds at noon, 6000, where it tidies in every tick: here the day runs on over 7200, its next time.
+# its list of logins, written in the same call just before it tidies, says that it did; BORDER: chunks it empties, held by the player's view beyond the square of the view distance
+cmd /time set 6100
+cmd /gamerule doDaylightCycle true
+wait 10
+js dQ=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p.serverLevel(),p));}catch(e){o='error '+e;}});return o;}; 'ready'
+js dF=function(n){var f=Java.type('codechicken.chunkloader.ChunkLoaderManager').class.getDeclaredField(n);f.setAccessible(true);return f.get(null);}; dLogin=function(){var m=0,i=dF('loginTimes').values().iterator();while(i.hasNext())m=Math.max(m,Number(i.next()));return m;}; dFrom=Number(Java.type('java.lang.System').currentTimeMillis()); dSeen=mc.level.getChunkSource().getLoadedChunksCount(); 'chunks of the client '+dSeen+', time of day '+server.overworld().getDayTime()
+expect ^EVERY 1200$ :: 'EVERY '+dF('cleanupTicks')
+expect ^BORDER [1-9] :: dQ(function(w,p){var n=0,v=server.getPlayerList().getViewDistance()+1,c=p.chunkPosition(),m=new (Java.type('legacyconnector.v1_7_10.net.minecraft.server.management.PlayerManager'))(w);for(var x=-v;x<=v;x++)for(var z=-v;z<=v;z++){if(Math.max(Math.abs(x),Math.abs(z))!=v)continue;var i=m.getOrCreateChunkWatcher(c.x+x,c.z+z,false);if(i!=null&&Java.type('legacyconnector.v1_7_10.net.minecraft.server.management.PlayerManager$PlayerInstance').mcc$get$playersWatchingChunk(i).size()>0)n++;}return 'BORDER '+n;})
+expect within 110 ^PAST :: (server.overworld().getDayTime()>7240?'PAST ':'NOT YET ')+server.overworld().getDayTime()+' of 7200'
+cmd /gamerule doDaylightCycle false
+expect ^TIDIED :: dQ(function(w,p){var t=dLogin()-dFrom;return (t>30000?'TIDIED ':'NOT TIDIED ')+t+' ms after the day went on';})
 expect ^GOES ON :: dGoes()
 expect ^SAME [1-9] :: (mc.level.getChunkSource().getLoadedChunksCount()==dSeen?'SAME ':'OTHER than '+dSeen+': ')+mc.level.getChunkSource().getLoadedChunksCount()
 reload
@@ -19,7 +29,17 @@ wait 100
 js dPos=Java.type('net.minecraft.core.BlockPos'); dThread=Java.type('java.lang.Thread'); 'ready'
 js dStacks=function(){var all=Java.type('java.lang.management.ManagementFactory').getThreadMXBean().dumpAllThreads(true,true),o=[];for(var i=0;i<all.length;i++){var t=all[i],s=t.getStackTrace(),x=[];if(t.getThreadName()!='Server thread'&&String(t.getThreadState())!='BLOCKED')continue;for(var k=0;k<s.length&&k<60;k++)x.push(s[k].getClassName().replace(/^.*\./,'')+'.'+s[k].getMethodName()+':'+s[k].getLineNumber());o.push(t.getThreadName()+' '+t.getThreadState()+' waits for '+t.getLockName()+' of '+t.getLockOwnerName()+': '+x.join(' < '));}return o.join(' || ');}; 'ready'
 js dGoes=function(){var a=server.getTickCount(),f=new (Java.type('java.util.concurrent.atomic.AtomicBoolean'))(false),r='',n;server.execute(function(){f.set(true);});dThread.sleep(2000);if(server.getTickCount()-a>=5&&f.get())return 'GOES ON '+(server.getTickCount()-a);for(n=0;n<3;n++){r=dStacks();log.info('STANDS STILL ticks '+(server.getTickCount()-a)+' answered '+f.get()+' alive '+server.getRunningThread().isAlive()+' '+r);dThread.sleep(1000);}return 'STANDS STILL ticks '+(server.getTickCount()-a)+' answered '+f.get()+' alive '+server.getRunningThread().isAlive()+' '+r.substring(0,1500);}; 'ready'
-js dAt=(Math.floor(server.overworld().getGameTime()/1200)+1)*1200; dSeen=mc.level.getChunkSource().getLoadedChunksCount(); 'the mod tidies at '+dAt+', now '+server.overworld().getGameTime()+', chunks of the client '+dSeen+' frozen '+server.tickRateManager().isFrozen()
-expect within 110 ^PAST :: (server.overworld().getGameTime()>dAt+40?'PAST ':'NOT YET ')+server.overworld().getGameTime()+' of '+dAt
+# the mod asks the time of day, which a test world holds at noon, 6000, where it tidies in every tick: here the day runs on over 7200, its next time.
+# its list of logins, written in the same call just before it tidies, says that it did; BORDER: chunks it empties, held by the player's view beyond the square of the view distance
+cmd /time set 6100
+cmd /gamerule doDaylightCycle true
+wait 10
+js dQ=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p.serverLevel(),p));}catch(e){o='error '+e;}});return o;}; 'ready'
+js dF=function(n){var f=Java.type('codechicken.chunkloader.ChunkLoaderManager').class.getDeclaredField(n);f.setAccessible(true);return f.get(null);}; dLogin=function(){var m=0,i=dF('loginTimes').values().iterator();while(i.hasNext())m=Math.max(m,Number(i.next()));return m;}; dFrom=Number(Java.type('java.lang.System').currentTimeMillis()); dSeen=mc.level.getChunkSource().getLoadedChunksCount(); 'chunks of the client '+dSeen+', time of day '+server.overworld().getDayTime()
+expect ^EVERY 1200$ :: 'EVERY '+dF('cleanupTicks')
+expect ^BORDER [1-9] :: dQ(function(w,p){var n=0,v=server.getPlayerList().getViewDistance()+1,c=p.chunkPosition(),m=new (Java.type('legacyconnector.v1_7_10.net.minecraft.server.management.PlayerManager'))(w);for(var x=-v;x<=v;x++)for(var z=-v;z<=v;z++){if(Math.max(Math.abs(x),Math.abs(z))!=v)continue;var i=m.getOrCreateChunkWatcher(c.x+x,c.z+z,false);if(i!=null&&Java.type('legacyconnector.v1_7_10.net.minecraft.server.management.PlayerManager$PlayerInstance').mcc$get$playersWatchingChunk(i).size()>0)n++;}return 'BORDER '+n;})
+expect within 110 ^PAST :: (server.overworld().getDayTime()>7240?'PAST ':'NOT YET ')+server.overworld().getDayTime()+' of 7200'
+cmd /gamerule doDaylightCycle false
+expect ^TIDIED :: dQ(function(w,p){var t=dLogin()-dFrom;return (t>30000?'TIDIED ':'NOT TIDIED ')+t+' ms after the day went on';})
 expect ^GOES ON :: dGoes()
 expect ^SAME [1-9] :: (mc.level.getChunkSource().getLoadedChunksCount()==dSeen?'SAME ':'OTHER than '+dSeen+': ')+mc.level.getChunkSource().getLoadedChunksCount()

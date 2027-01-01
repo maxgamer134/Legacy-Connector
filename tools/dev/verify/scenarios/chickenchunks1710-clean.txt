@@ -1,18 +1,36 @@
-# Chicken Chunks 1.3.4.19 (1.7.10) tidies the chunks nobody needs every 1200 ticks (its option cleanuptime): the world has to go on afterwards, and the player keeps the land in view.
+# Chicken Chunks 1.3.4.19 (1.7.10) tidies the chunks nobody needs every 1200 ticks (its option cleanuptime): the world goes on, and the player keeps the land in view; so it does when it was saved and opened again.
 mods: 1.7.10 CodeChickenCore-1.7.10-1.0.7.48
 mods: 1.7.10 ChickenChunks-1.7.10-1.3.4.19
 failures: all
 cmd /gamerule doMobSpawning false
-js cT=function(){return server.overworld().getGameTime();}; cF=Java.type('codechicken.chunkloader.ChunkLoaderManager').class.getDeclaredField('cleanupTicks'); cF.setAccessible(true);
-expect ^EVERY 1200 frozen false$ :: 'EVERY '+cF.get(null)+' frozen '+server.tickRateManager().isFrozen()
 wait 100
-js cAt=(Math.floor(cT()/1200)+1)*1200; cSeen=mc.level.getChunkSource().getLoadedChunksCount(); log.info('CLEAN next at '+cAt+', now '+cT()+', chunks the client has '+cSeen);
-expect within 110 ^PAST :: cT()>cAt+60?'PAST the first by '+(cT()-cAt):'at '+cT()+' of '+cAt
-expect within 110 ^PAST :: cT()>cAt+1260?'PAST the second by '+(cT()-cAt-1200):'at '+cT()+' of '+(cAt+1200)
-expect ^SAME [1-9] :: (mc.level.getChunkSource().getLoadedChunksCount()==cSeen?'SAME ':'OTHER than '+cSeen+': ')+mc.level.getChunkSource().getLoadedChunksCount()
-restart
-wait 200
-js cT=function(){return server.overworld().getGameTime();}; cF=Java.type('codechicken.chunkloader.ChunkLoaderManager').class.getDeclaredField('cleanupTicks'); cF.setAccessible(true);
-js cAt=(Math.floor(cT()/1200)+1)*1200; cSeen=mc.level.getChunkSource().getLoadedChunksCount(); log.info('CLEAN next at '+cAt+', now '+cT()+', chunks the client has '+cSeen);
-expect within 110 ^PAST :: cT()>cAt+60?'PAST it after the restart by '+(cT()-cAt):'at '+cT()+' of '+cAt
-expect ^SAME [1-9] :: (mc.level.getChunkSource().getLoadedChunksCount()==cSeen?'SAME ':'OTHER than '+cSeen+': ')+mc.level.getChunkSource().getLoadedChunksCount()
+# the mod asks the time of day, which a test world holds at noon, 6000, where it tidies in every tick: here the day runs on over 7200, its next time.
+# its list of logins, written in the same call just before it tidies, says that it did; BORDER: chunks it empties, held by the player's view beyond the square of the view distance
+cmd /time set 6100
+cmd /gamerule doDaylightCycle true
+wait 10
+js dQ=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p.serverLevel(),p));}catch(e){o='error '+e;}});return o;}; 'ready'
+js dF=function(n){var f=Java.type('codechicken.chunkloader.ChunkLoaderManager').class.getDeclaredField(n);f.setAccessible(true);return f.get(null);}; dLogin=function(){var m=0,i=dF('loginTimes').values().iterator();while(i.hasNext())m=Math.max(m,Number(i.next()));return m;}; dFrom=Number(Java.type('java.lang.System').currentTimeMillis()); dSeen=mc.level.getChunkSource().getLoadedChunksCount(); 'chunks of the client '+dSeen+', time of day '+server.overworld().getDayTime()
+expect ^EVERY 1200$ :: 'EVERY '+dF('cleanupTicks')
+expect ^BORDER [1-9] :: dQ(function(w,p){var n=0,v=server.getPlayerList().getViewDistance()+1,c=p.chunkPosition(),m=new (Java.type('legacyconnector.v1_7_10.net.minecraft.server.management.PlayerManager'))(w);for(var x=-v;x<=v;x++)for(var z=-v;z<=v;z++){if(Math.max(Math.abs(x),Math.abs(z))!=v)continue;var i=m.getOrCreateChunkWatcher(c.x+x,c.z+z,false);if(i!=null&&Java.type('legacyconnector.v1_7_10.net.minecraft.server.management.PlayerManager$PlayerInstance').mcc$get$playersWatchingChunk(i).size()>0)n++;}return 'BORDER '+n;})
+expect within 110 ^PAST :: (server.overworld().getDayTime()>7240?'PAST ':'NOT YET ')+server.overworld().getDayTime()+' of 7200'
+cmd /gamerule doDaylightCycle false
+expect ^TIDIED :: dQ(function(w,p){var t=dLogin()-dFrom;return (t>30000?'TIDIED ':'NOT TIDIED ')+t+' ms after the day went on';})
+expect ^GOES ON :: (function(){var a=server.getTickCount();Java.type('java.lang.Thread').sleep(2000);return (server.getTickCount()-a>=5?'GOES ON ':'STANDS STILL ')+(server.getTickCount()-a);})()
+expect ^SAME [1-9] :: (mc.level.getChunkSource().getLoadedChunksCount()==dSeen?'SAME ':'OTHER than '+dSeen+': ')+mc.level.getChunkSource().getLoadedChunksCount()
+reload
+wait 100
+# the mod asks the time of day, which a test world holds at noon, 6000, where it tidies in every tick: here the day runs on over 7200, its next time.
+# its list of logins, written in the same call just before it tidies, says that it did; BORDER: chunks it empties, held by the player's view beyond the square of the view distance
+cmd /time set 6100
+cmd /gamerule doDaylightCycle true
+wait 10
+js dQ=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p.serverLevel(),p));}catch(e){o='error '+e;}});return o;}; 'ready'
+js dF=function(n){var f=Java.type('codechicken.chunkloader.ChunkLoaderManager').class.getDeclaredField(n);f.setAccessible(true);return f.get(null);}; dLogin=function(){var m=0,i=dF('loginTimes').values().iterator();while(i.hasNext())m=Math.max(m,Number(i.next()));return m;}; dFrom=Number(Java.type('java.lang.System').currentTimeMillis()); dSeen=mc.level.getChunkSource().getLoadedChunksCount(); 'chunks of the client '+dSeen+', time of day '+server.overworld().getDayTime()
+expect ^EVERY 1200$ :: 'EVERY '+dF('cleanupTicks')
+expect ^BORDER [1-9] :: dQ(function(w,p){var n=0,v=server.getPlayerList().getViewDistance()+1,c=p.chunkPosition(),m=new (Java.type('legacyconnector.v1_7_10.net.minecraft.server.management.PlayerManager'))(w);for(var x=-v;x<=v;x++)for(var z=-v;z<=v;z++){if(Math.max(Math.abs(x),Math.abs(z))!=v)continue;var i=m.getOrCreateChunkWatcher(c.x+x,c.z+z,false);if(i!=null&&Java.type('legacyconnector.v1_7_10.net.minecraft.server.management.PlayerManager$PlayerInstance').mcc$get$playersWatchingChunk(i).size()>0)n++;}return 'BORDER '+n;})
+expect within 110 ^PAST :: (server.overworld().getDayTime()>7240?'PAST ':'NOT YET ')+server.overworld().getDayTime()+' of 7200'
+cmd /gamerule doDaylightCycle false
+expect ^TIDIED :: dQ(function(w,p){var t=dLogin()-dFrom;return (t>30000?'TIDIED ':'NOT TIDIED ')+t+' ms after the day went on';})
+expect ^GOES ON :: (function(){var a=server.getTickCount();Java.type('java.lang.Thread').sleep(2000);return (server.getTickCount()-a>=5?'GOES ON ':'STANDS STILL ')+(server.getTickCount()-a);})()
+expect ^SAME [1-9] :: (mc.level.getChunkSource().getLoadedChunksCount()==dSeen?'SAME ':'OTHER than '+dSeen+': ')+mc.level.getChunkSource().getLoadedChunksCount()
