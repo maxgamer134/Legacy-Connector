@@ -697,6 +697,9 @@ public final class Stacks1122 {
     /**
      * Beside a saved stack: the components {@link #modernOnly} carries that its tag does not (a mod gave the stack a tag of its own). What the written tag
      * says itself is left out: a mod that takes a name or an enchantment out of the saved tag means it.
+     *
+     * <p>For a mod's own item the parts stand beside the tag as well: releases up to 0.6.4 read them only there ({@code toModern} took the key out of such
+     * an item's tag unread), so a world that goes back to one keeps them.</p>
      */
     public static void writeExtra(ItemStack stack, NBTTagCompound tag) {
         net.minecraft.nbt.CompoundTag modern = tag.mcc$modern();
@@ -704,8 +707,16 @@ public final class Stacks1122 {
         var backing = stack.mcc$backing();
         var extra = backing != null && !backing.isEmpty() ? modernOnly(backing) : stack.mcc$modernExtra;
         if (extra == null || stack.isEmpty()) return;
-        var encoded = org.kylebeep.legacyconnector.core.data.PatchTags.write(unsaid(extra, modern));
+        var encoded = org.kylebeep.legacyconnector.core.data.PatchTags.write(unsaid(extra, stack.getItem().mcc$vanillaModern == null ? withoutPartsInside(modern) : modern));
         if (encoded != null) modern.put(COMPONENTS, encoded);
+    }
+
+    /** A saved stack as a release that does not read {@link #COMPONENTS} in its tag sees it. */
+    private static net.minecraft.nbt.CompoundTag withoutPartsInside(net.minecraft.nbt.CompoundTag written) {
+        if (!(written.get("tag") instanceof net.minecraft.nbt.CompoundTag tag) || !tag.contains(COMPONENTS)) return written;
+        var out = written.copy();
+        out.getCompound("tag").remove(COMPONENTS);
+        return out;
     }
 
     /** The components of {@code extra} that the saved stack {@code written} does not say itself. */
