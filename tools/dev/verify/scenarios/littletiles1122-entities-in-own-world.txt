@@ -1,0 +1,18 @@
+# LittleTiles (1.12.2) keeps the doors that move with a door in a World it makes itself: it adds them with spawnEntity, goes through the list of that
+# world, saves them from there, and moves them between it and the real world by the lists. The mod's own world and door entity, step by step.
+mods: 1.12.2 CreativeCore_v1.10.71_mc1.12.2
+mods: 1.12.2 LittleTiles_v1.5.87_mc1.12.2
+world: minecraft:flat
+failures: all
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+wait 40
+js lcW=Java.type('legacyconnector.v1_12_2.net.minecraft.world.World');lcE=Java.type('legacyconnector.v1_12_2.net.minecraft.entity.Entity');lcA=Java.type('com.creativemd.littletiles.common.entity.EntityAnimation');lcP=Java.type('legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos');lcB=Java.type('legacyconnector.v1_12_2.net.minecraft.util.math.AxisAlignedBB');lcC=function(w){return w.getEntitiesWithinAABB(lcA.class,new lcB(0,0,0,2,3,2)).size();}
+# the mod's world has a chunk where a block was put
+expect ^WORLD \S*SubWorldServer own true :: (function(){var r='';server.executeBlocking(function(){try{lcR=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(server.overworld());lcS=Java.type('com.creativemd.creativecore.common.world.SubWorld').createFakeWorld(lcR);lcS.setBlockState(new lcP(0,1,0),Java.type('legacyconnector.v1_12_2.net.minecraft.init.Blocks').STONE.getDefaultState());r='WORLD '+lcS.getClass().getName()+' own '+lcS.mcc$ownWorld();}catch(e){r='FAILED '+e;}});return r;})()
+expect ^ADDED true listed 1 found 1 :: (function(){var r='';server.executeBlocking(function(){try{lcD=new lcA(lcS);lcD.setPosition(0.5,1,0.5);r='ADDED '+lcS.spawnEntity(lcD)+' listed '+lcW.mcc$get$loadedEntityList(lcS).size()+' found '+lcC(lcS);}catch(e){r='FAILED '+e;}});return r;})()
+expect ^KEEPS its number true at 0\.5 1 0\.5 :: (function(){var r='';server.executeBlocking(function(){try{var T=Java.type('legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound'),t=new T(),x;try{lcD.writeToNBT(t);}catch(e){}var p=t.getTagList('Pos',6);r='KEEPS its number '+(t.hasUniqueId('UUID')&&t.getUniqueId('UUID').equals(lcD.getUniqueID()))+' at '+p.getDoubleAt(0)+' '+p.getDoubleAt(1)+' '+p.getDoubleAt(2);}catch(e){r='FAILED '+e;}});return r;})()
+# as LittleStructure.transferChildrenFromAnimation does it
+expect ^MOVED true listed 0 found 0 in the level true same number true :: (function(){var r='';server.executeBlocking(function(){try{var n=lcD.getUniqueID(),c=lcS.getChunk(lcE.mcc$get$chunkCoordX(lcD),lcE.mcc$get$chunkCoordZ(lcD));c.removeEntity(lcD);lcE.mcc$set$addedToChunk(lcD,false);lcW.mcc$get$loadedEntityList(lcS).remove(lcD);lcE.mcc$set$world(lcD,lcR);var y=server.overworld().getMinBuildHeight()+10;lcD.setPosition(mc.player.getX(),y,mc.player.getZ());var ok=lcR.spawnEntity(lcD),m=server.overworld().getEntity(n);r='MOVED '+ok+' listed '+lcW.mcc$get$loadedEntityList(lcS).size()+' found '+lcC(lcS)+' in the level '+(m!=null)+' same number '+(m!=null&&m.getUUID().equals(n));}catch(e){r='FAILED '+e;}});return r;})()
+wait 20
+logabsent Cannot spawn legacy entity com.creativemd
