@@ -1,0 +1,24 @@
+# 1.12.2: mods' guide books. Patchouli finds them with Forge's CraftingHelper.findFiles and cuts the folder out of the path's text at "/assets",
+# so the paths have to begin at the root of the jar as Forge's did. Bewitchment has two books.
+# MUST FAIL without the repair: the two books are not there, the second expect and the open book with them, and the log has "Error iterating the files of".
+mods: 1.12.2 bewitchment-1.12.2-0.0.22.41
+mods: 1.12.2 Baubles-1.12-1.5.2
+mods: 1.12.2 Patchouli-1.0-20
+world: minecraft:flat
+failures: all
+
+wait 40
+js C=function(f){var out='not run'; mc.executeBlocking(function(){try{out=''+f();}catch(e){out='ERR '+e;}}); return out;}; B=Java.type('vazkii.patchouli.common.book.BookRegistry').INSTANCE.books; ID=new (Java.type('legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation'))('bewitchment','book_of_shadows'); 'ready'
+js BOOKS='books='+B.keySet(); log.info(BOOKS); BOOKS
+expect bewitchment:book_of_shadows :: BOOKS
+expect bewitchment:codex_infernalis :: BOOKS
+# its chapters are found the same way
+js IN=C(function(){var c=B.get(ID).contents; return 'errored='+c.isErrored()+',categories='+(c.categories.size()>0)+',entries='+(c.entries.size()>0)+' ('+c.categories.size()+', '+c.entries.size()+')';}); log.info(IN); IN
+expect ^errored=false,categories=true,entries=true :: IN
+js C(function(){Java.type('vazkii.patchouli.api.PatchouliAPI').instance.openBookGUI(ID); return 'open';})
+wait 20
+# judge: an open book with its title, text on the left page and a grid of chapters on the right. Wrong: the plain world, or a page with an error
+shot books1122-guide-open
+js SCREEN=C(function(){var s=Java.type('legacyconnector.v1_12_2.net.minecraft.client.Minecraft').mcc$get$currentScreen(Java.type('legacyconnector.v1_12_2.net.minecraft.client.Minecraft').getMinecraft()); return s==null?'none':s.getClass().getSimpleName();})
+expect ^GuiBook :: SCREEN
+logabsent Error iterating the files of
