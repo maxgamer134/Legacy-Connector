@@ -63,7 +63,16 @@ public class WorldGenMinable extends WorldGenerator {
         Boolean answered = org.kylebeep.legacyconnector.api.internal.GeneratorAnswers.ask1122(org.kylebeep.legacyconnector.api.LegacyGenerators.Kind.ORE, this, worldIn, rand, position, oreBlock, null, numberOfBlocks,
                 pos -> replaceable(worldIn, pos));
         if (answered != null) return answered;
-        return org.kylebeep.legacyconnector.core.worldgen.OreSpread.vein(position.getX(), position.getY(), position.getZ(), () -> mcc$vein(worldIn, rand, position));
+        return org.kylebeep.legacyconnector.core.worldgen.OneCall.vein(position.getX(), position.getY(), position.getZ(), this::mcc$oreInStone, World::mcc$oneCallShift,
+                () -> mcc$vein(worldIn, rand, position));
+    }
+
+    /** Whether this puts something that is no natural stone into stone. */
+    private boolean mcc$oreInStone() {
+        if (oreBlock == null || !org.kylebeep.legacyconnector.core.worldgen.OneCall.ore(org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.toModern(oreBlock))) return false;
+        if (predicate == null) return true;
+        IBlockState stone = org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.toLegacy(net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+        return stone != null && predicate.apply(stone);
     }
 
     /** This generator's ore for the part of a vein whose chunk is not read yet. */

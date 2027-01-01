@@ -75,7 +75,9 @@ public class WorldGenMinable extends WorldGenerator {
         if (answered != null) return answered;
         mcc$lookUp();
         if (field_150519_a == null || field_150518_c == null) return false;
-        return org.kylebeep.legacyconnector.core.worldgen.OreSpread.vein(x, y, z, () -> mcc$vein(world, rand, x, y, z));
+        return org.kylebeep.legacyconnector.core.worldgen.OneCall.vein(x, y, z, () -> field_150518_c == Blocks.stone
+                && org.kylebeep.legacyconnector.core.worldgen.OneCall.ore(org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge.toModern(field_150519_a, mineableBlockMeta)),
+                World::mcc$oneCallShift, () -> mcc$vein(world, rand, x, y, z));
     }
 
     /** This generator's ore for the part of a vein whose chunk is not read yet. */

@@ -63,6 +63,9 @@ public final class LegacyConfig {
             # Comma separated mod ids (or generator class prefixes) whose ores are not spread: all of them move down by 64, whole. For a mod whose
             # veins are far longer than ten blocks or whose heights you set yourself (Custom Ore Generation always moves this way).
             deepLayer.unspreadMods =
+            # A trial, off: comma separated mod ids (or generator class prefixes, * for all) whose generators are called once for each chunk, as in the
+            # old game, and not once more for each height of deepLayer.spreadSteps. Their ore veins move to those heights while they are written.
+            deepLayer.oneCallMods =
 
             # What legacy world generators build in place (shrines, towers, huts) is recorded as a modern structure where it is
             # built, so /locate structure <mod>:<name> finds the ones in chunks that have generated.
@@ -1011,7 +1014,7 @@ public final class LegacyConfig {
     }
 
     /** How a generator's deep layer is produced. */
-    public enum DeepMode { OFF, SPLIT, SHIFTED }
+    public enum DeepMode { OFF, SPLIT, SHIFTED, ONE }
 
     /** The deep layer mode of one generator (its mod id may be null): {@code deepLayer.mode} with the per-mod override lists applied. */
     public static DeepMode deepLayerMode(String modId, String generatorClass) {
@@ -1021,6 +1024,7 @@ public final class LegacyConfig {
     /** As above; {@code numericIdVersion}: a 1.4.7 to 1.6.4 generator, which defaults to split unless {@code deepLayer.shiftedMods} lists it. */
     public static DeepMode deepLayerMode(String modId, String generatorClass, boolean numericIdVersion) {
         if (!deepLayerEnabled() || !deepLayerAllows(generatorClass)) return DeepMode.OFF;
+        if ("*".equals(string("deepLayer.oneCallMods", "").trim()) || listed("deepLayer.oneCallMods", modId, generatorClass)) return DeepMode.ONE;
         boolean shifted = !numericIdVersion && !"split".equalsIgnoreCase(string("deepLayer.mode", "shifted").trim());
         if (listed("deepLayer.splitMods", modId, generatorClass)) shifted = false;
         else if (listed("deepLayer.shiftedMods", modId, generatorClass)) shifted = true;

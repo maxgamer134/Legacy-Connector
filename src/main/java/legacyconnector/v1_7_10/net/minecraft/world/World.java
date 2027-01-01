@@ -738,6 +738,22 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         DEEP_SHIFT.set(new int[] {shift, Integer.MAX_VALUE});
     }
 
+    /** The view of a vein that {@link org.kylebeep.legacyconnector.core.worldgen.OneCall} makes at another height; 0: back. */
+    public static void mcc$oneCallShift(int shift) {
+        if (shift == 0) {
+            mcc$leaveDeepPass();
+            return;
+        }
+        mcc$passChanged();
+        DEEP_PASSES.incrementAndGet();
+        DEEP_SHIFT.set(new int[] {shift, Integer.MAX_VALUE});
+    }
+
+    /** Calls a generator once for its chunk, see {@link org.kylebeep.legacyconnector.core.worldgen.OneCall}. */
+    public void mcc$oneCall(String owner, Runnable generate) {
+        org.kylebeep.legacyconnector.core.worldgen.OneCall.run(lvl(), owner, (p, state) -> deepslateOre(state, p), generate);
+    }
+
     private static int deepCross() {
         int[] s = DEEP_SHIFT.get();
         return s == null ? DEEP_CROSS : s[1];
@@ -1622,7 +1638,9 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         // at heights where its generator had put nothing.
         if (there != null && mcc$farOreOfOtherPass(p, state, there)) return;
         // a wall of bricks is rock as well: it stands in a cave too, only an ore needs the rock its generator saw
-        Runnable write = there != null && (shiftedPass() || state.is(net.neoforged.neoforge.common.Tags.Blocks.ORES)) ? () -> org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites.ore(r.getLevel(), p, state, there)
+        BlockPos to = there == null ? p : org.kylebeep.legacyconnector.core.worldgen.OneCall.far(p, state, there);
+        BlockState rock = to == p ? there : mcc$farGenState(to.getX(), to.getY(), to.getZ());
+        Runnable write = there != null && (shiftedPass() || state.is(net.neoforged.neoforge.common.Tags.Blocks.ORES)) ? () -> org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites.ore(r.getLevel(), to, state, rock)
                 : state != null ? () -> org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites.block(r.getLevel(), p, state, meta != -2)
                 : () -> org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites.meta(r.getLevel(), p, meta);
         var walls = WALLS.get();
@@ -1831,6 +1849,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         asks &= genDeep;
         // whether an untagged block was an ore is known when the run is over (mcc$settleWalls)
         if (genDeep && !asks && DEEP_KEPT.get() != Boolean.TRUE) DEEP_KEPT.set(state.is(net.neoforged.neoforge.common.Tags.Blocks.ORES));
+        BlockState oreAsked = state;
         state = deepslateOre(state, p);
         if (!org.kylebeep.legacyconnector.core.worldgen.InPlaceStructureGuard.allowWrite(genLevel, p, state)) {
             org.kylebeep.legacyconnector.core.worldgen.GenAudit.write(org.kylebeep.legacyconnector.core.worldgen.GenAudit.Outcome.DROPPED_STRUCTURE_GUARD);
@@ -1866,6 +1885,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
                 if (placed) region.getChunk(p).markPosForPostprocessing(p);
                 if (placed && genDeep && walls != null) walls.wrote(p, replaced);
                 if (placed && asks && !walls.ask(p, new PlacedDeep(stood, state)) && DEEP_KEPT.get() == null) DEEP_KEPT.set(Boolean.FALSE);
+                if (placed && !genDeep) org.kylebeep.legacyconnector.core.worldgen.OneCall.wrote(p, replaced, oreAsked, state);
                 if (placed) mcc$fixSnowy(region, p, replaced, state);
                 ensureGeneratedBlockEntity(region, p, state);
                 if (placed) org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites.updateRedstoneWhenLoaded(region.getLevel(), p, state);
@@ -1889,6 +1909,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         if (placed && genDeep && walls != null && before != null) walls.wrote(p, before);
         if (placed && asks && !walls.ask(p, new PlacedDeep(stood, state)) && DEEP_KEPT.get() == null) DEEP_KEPT.set(Boolean.FALSE);
         if (placed && genLevel instanceof net.minecraft.server.level.WorldGenRegion region) {
+            if (!genDeep) org.kylebeep.legacyconnector.core.worldgen.OneCall.wrote(p, before, oreAsked, state);
             mcc$fixSnowy(region, p, before, state);
             mcc$tickGeneratedFluid(region, p, state);
             if (before != state) mcc$tickGeneratedFall(region, p, state);

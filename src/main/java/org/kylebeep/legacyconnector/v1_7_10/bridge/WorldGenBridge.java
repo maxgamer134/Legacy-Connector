@@ -112,7 +112,7 @@ public final class WorldGenBridge {
             org.kylebeep.legacyconnector.core.worldgen.OreSpread.running(DeepLayer1710.unspread(e.generator), () ->
                     org.kylebeep.legacyconnector.core.worldgen.InPlaceStructureGuard.run(level, e.generator,
                     () -> org.kylebeep.legacyconnector.core.LegacyModLocks.generation(e.lock, level.getLevel(), chunkX, chunkZ,
-                            () -> org.kylebeep.legacyconnector.core.worldgen.InPlaceStructureGuard.generating(e.generator, () -> world.mcc$reading(() -> world.mcc$building(org.kylebeep.legacyconnector.core.worldgen.OwnedGenerator.classOf(e.generator).getName(), () -> e.generator.generate(fmlRandom, chunkX, chunkZ, world, GeneratorProviders1710.forLevel(level, DUMMY), world.getChunkProvider())))))));
+                            () -> org.kylebeep.legacyconnector.core.worldgen.InPlaceStructureGuard.generating(e.generator, () -> world.mcc$reading(() -> world.mcc$building(org.kylebeep.legacyconnector.core.worldgen.OwnedGenerator.classOf(e.generator).getName(), once(level, e, world, () -> e.generator.generate(fmlRandom, chunkX, chunkZ, world, GeneratorProviders1710.forLevel(level, DUMMY), world.getChunkProvider()))))))));
         } finally {
             World.mcc$setOreSplit(false);
         }
@@ -126,7 +126,15 @@ public final class WorldGenBridge {
             case OFF -> 0;
             case SPLIT -> 1;
             case SHIFTED -> 2;
+            case ONE -> 0;
         };
+    }
+
+    /** The generator's only call for the chunk, whose veins move by themselves ({@link org.kylebeep.legacyconnector.core.worldgen.OneCall}), where the setting asks for it. */
+    private static Runnable once(WorldGenLevel level, Entry e, World world, Runnable generate) {
+        boolean one = level.getMinBuildHeight() < 0 && !org.kylebeep.legacyconnector.core.worldgen.LegacyGenerators.noDeepPass()
+                && DeepLayer1710.mode(e.generator) == org.kylebeep.legacyconnector.core.LegacyConfig.DeepMode.ONE;
+        return one ? () -> world.mcc$oneCall(org.kylebeep.legacyconnector.core.worldgen.OwnedGenerator.classOf(e.generator).getName(), generate) : generate;
     }
 
     /** The place of each generator of a mod for 1.5.2 or older among those, for all but the first; null: to be counted again. */
@@ -229,7 +237,8 @@ public final class WorldGenBridge {
             var audit = org.kylebeep.legacyconnector.core.worldgen.GenAudit.begin(e.modId(), e.generator, org.kylebeep.legacyconnector.core.worldgen.GenAudit.dimensionOf(level));
             try {
                 Runnable call = () -> org.kylebeep.legacyconnector.core.LegacyModLocks.generation(e.lock, level.getLevel(), chunkX, chunkZ,
-                        () -> org.kylebeep.legacyconnector.core.worldgen.InPlaceStructureGuard.generating(e.generator, () -> world.mcc$reading(() -> world.mcc$building(org.kylebeep.legacyconnector.core.worldgen.OwnedGenerator.classOf(e.generator).getName(), () -> e.generator.generate(fmlRandom, chunkX, chunkZ, world, provider, chunkProvider)))));
+                        () -> org.kylebeep.legacyconnector.core.worldgen.InPlaceStructureGuard.generating(e.generator, () -> world.mcc$reading(() -> world.mcc$building(org.kylebeep.legacyconnector.core.worldgen.OwnedGenerator.classOf(e.generator).getName(), modDimension ? () -> e.generator.generate(fmlRandom, chunkX, chunkZ, world, provider, chunkProvider)
+                                : once(level, e, world, () -> e.generator.generate(fmlRandom, chunkX, chunkZ, world, provider, chunkProvider))))));
                 if (modDimension) {
                     var buildings = org.kylebeep.legacyconnector.core.worldgen.LegacyDimensionStructures.begin(level, e.generator); // for /locate
                     try {

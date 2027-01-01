@@ -135,15 +135,15 @@ public final class WorldGenBridge1122 {
             World world = step.world();
             legacyconnector.v1_12_2.net.minecraft.world.chunk.Chunk.mcc$beginPopulating(chunkX, chunkZ);
             // a generator with a shifted pass leaves its ores to it (the normal pass refuses ore writes)
-            boolean shifted = level.getMinBuildHeight() < 0 && !org.kylebeep.legacyconnector.core.worldgen.LegacyGenerators.noDeepPass()
+            var mode = level.getMinBuildHeight() < 0 && !org.kylebeep.legacyconnector.core.worldgen.LegacyGenerators.noDeepPass()
                     && org.kylebeep.legacyconnector.compat.DeepGenerationPolicy.permitsShiftedPass(g)
-                    && org.kylebeep.legacyconnector.core.LegacyConfig.deepLayerMode(modId, g.getClass().getName())
-                    == org.kylebeep.legacyconnector.core.LegacyConfig.DeepMode.SHIFTED;
+                    ? org.kylebeep.legacyconnector.core.LegacyConfig.deepLayerMode(modId, g.getClass().getName()) : org.kylebeep.legacyconnector.core.LegacyConfig.DeepMode.OFF;
+            boolean shifted = mode == org.kylebeep.legacyconnector.core.LegacyConfig.DeepMode.SHIFTED, one = mode == org.kylebeep.legacyconnector.core.LegacyConfig.DeepMode.ONE;
             if (shifted) World.mcc$setRefuseOres(true);
             try {
                 // what the generator builds in place is recorded as a locatable structure, and a call that builds into a modern structure is undone
                 org.kylebeep.legacyconnector.core.worldgen.InPlaceStructureGuard.run(level, g,
-                        () -> runOne(world, chunkX, chunkZ, g, new Random(chunkSeed(org.kylebeep.legacyconnector.core.worldgen.DimensionSeed.of(level, world::getSeed), chunkX, chunkZ)), world.getChunkProvider()));
+                        () -> runOne(world, chunkX, chunkZ, g, new Random(chunkSeed(org.kylebeep.legacyconnector.core.worldgen.DimensionSeed.of(level, world::getSeed), chunkX, chunkZ)), world.getChunkProvider(), one));
             } finally {
                 if (shifted) World.mcc$setRefuseOres(false);
                 legacyconnector.v1_12_2.net.minecraft.world.chunk.Chunk.mcc$endPopulating();
@@ -180,6 +180,13 @@ public final class WorldGenBridge1122 {
 
     private static void runOne(World world, int chunkX, int chunkZ, IWorldGenerator g, Random fmlRandom,
             legacyconnector.v1_12_2.net.minecraft.world.chunk.IChunkProvider provider) {
+        runOne(world, chunkX, chunkZ, g, fmlRandom, provider, false);
+    }
+
+    /** {@code one}: the only call for this chunk, whose veins move by themselves ({@link org.kylebeep.legacyconnector.core.worldgen.OneCall}). */
+    private static void runOne(World world, int chunkX, int chunkZ, IWorldGenerator g, Random fmlRandom,
+            legacyconnector.v1_12_2.net.minecraft.world.chunk.IChunkProvider provider, boolean one) {
+        Runnable call = () -> g.generate(fmlRandom, chunkX, chunkZ, world, GeneratorProviders1122.forWorld(world, DUMMY), provider);
         var lock = LOCKS.computeIfAbsent(g, org.kylebeep.legacyconnector.core.LegacyModLocks::of);
         var audit = org.kylebeep.legacyconnector.core.worldgen.GenAudit.begin(null, g, org.kylebeep.legacyconnector.core.worldgen.GenAudit.dimensionOf(world.mcc$levelObject()));
         try {
@@ -188,7 +195,7 @@ public final class WorldGenBridge1122 {
             org.kylebeep.legacyconnector.core.LegacyModLocks.generation(lock, () -> {
                 boolean previousScope = org.kylebeep.legacyconnector.compat.WorldGenerationScope.enter(g);
                 try {
-                    org.kylebeep.legacyconnector.core.worldgen.InPlaceStructureGuard.generating(g, () -> world.mcc$building(g.getClass().getName(), () -> g.generate(fmlRandom, chunkX, chunkZ, world, GeneratorProviders1122.forWorld(world, DUMMY), provider)));
+                    org.kylebeep.legacyconnector.core.worldgen.InPlaceStructureGuard.generating(g, () -> world.mcc$building(g.getClass().getName(), one ? () -> world.mcc$oneCall(g.getClass().getName(), call) : call));
                 } finally {
                     org.kylebeep.legacyconnector.compat.WorldGenerationScope.leave(previousScope);
                 }

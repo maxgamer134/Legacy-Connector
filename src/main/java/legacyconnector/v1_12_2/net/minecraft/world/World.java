@@ -348,6 +348,18 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         SHIFTED_TILES.remove();
     }
 
+    /** The view of a vein that {@link org.kylebeep.legacyconnector.core.worldgen.OneCall} makes at another height; 0: back. */
+    public static void mcc$oneCallShift(int shift) {
+        SHIFT.get()[0] = shift;
+        SHIFTED_WRITES.remove();
+        SHIFTED_TILES.remove();
+    }
+
+    /** Calls a generator once for its chunk, see {@link org.kylebeep.legacyconnector.core.worldgen.OneCall}. */
+    public void mcc$oneCall(String owner, Runnable generate) {
+        org.kylebeep.legacyconnector.core.worldgen.OneCall.run(acc(), owner, this::deepslateVariant, generate);
+    }
+
     public static void mcc$leaveShifted() {
         SHIFT.get()[0] = 0;
         SHIFTED_WRITES.remove();
@@ -1344,6 +1356,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
             if (shifted()) recordShiftedWrite(p, modernState);
             return false;
         }
+        BlockState oreAsked = modernState;
         modernState = deepslateVariant(p, modernState);
         modernState = mcc$outOfWall(p, modernState);
         modernState = joinChest(p, modernState, flags);
@@ -1362,6 +1375,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
             net.minecraft.world.level.block.Block before = beforeState.getBlock();
             boolean placed = region.setBlock(p, modernState, flags & ~1);
             if (placed && rock != null && shifted()) WALLS.get().ask(p, new PlacedDeep(rock, modernState));
+            if (placed) org.kylebeep.legacyconnector.core.worldgen.OneCall.wrote(p, beforeState, oreAsked, modernState);
             if (placed) {
                 mcc$shapeWhenFinished(region, p, modernState);
                 // 1.12's liquids scheduled their first flow tick in onBlockAdded, which a generation region does not run
@@ -1535,16 +1549,18 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     }
 
     private void deferOutsideRegion(net.minecraft.core.BlockPos p, BlockState modernState) {
-        if (!(acc() instanceof net.minecraft.server.level.WorldGenRegion r) || shifted()) return;
+        if (!(acc() instanceof net.minecraft.server.level.WorldGenRegion r) || shifted() && !org.kylebeep.legacyconnector.core.worldgen.OneCall.inVein()) return;
         if (r instanceof org.kylebeep.legacyconnector.core.worldgen.StructurePreviews.Land land) land.goOn();
         if (org.kylebeep.legacyconnector.core.worldgen.RegionChunks.oldLand(r, p)) return; // refused inside the region too
         // air too: the corridors a maze generator carves into rock it spilled past the region (Erebus' antlion maze) are air writes
         if (modernState == null) return;
         // an ore goes where rock is once the chunk is there: what its generator found was the predicted terrain
-        if (modernState.is(net.neoforged.neoforge.common.Tags.Blocks.ORES) && !modernState.hasBlockEntity())
-            org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites.ore(r.getLevel(), p, modernState,
-                    org.kylebeep.legacyconnector.v1_7_10.bridge.GenerationFarReads.state(r, p));
-        else org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites.block(r.getLevel(), p, modernState);
+        if (modernState.is(net.neoforged.neoforge.common.Tags.Blocks.ORES) && !modernState.hasBlockEntity()) {
+            BlockState there = org.kylebeep.legacyconnector.v1_7_10.bridge.GenerationFarReads.state(r, p);
+            var to = org.kylebeep.legacyconnector.core.worldgen.OneCall.far(p, modernState, there);
+            org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites.ore(r.getLevel(), to, modernState,
+                    to == p ? there : org.kylebeep.legacyconnector.v1_7_10.bridge.GenerationFarReads.state(r, to));
+        } else org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites.block(r.getLevel(), p, modernState);
     }
 
     /**
@@ -1613,7 +1629,9 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         if (!org.kylebeep.legacyconnector.core.worldgen.InPlaceStructureGuard.allowWrite(acc(), p, modernState)) return false;
         if (acc() instanceof net.minecraft.server.level.WorldGenRegion region) {
             org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites.overwritten(region.getLevel(), p);
+            BlockState stoodHere = region.getBlockState(p);
             boolean placed = region.setBlock(p, modernState, flags & ~1);
+            if (placed) org.kylebeep.legacyconnector.core.worldgen.OneCall.wrote(p, stoodHere, modernState, modernState);
             if (placed && rock != null && shifted()) WALLS.get().ask(p, new PlacedDeep(rock, modernState));
             if (placed) {
                 mcc$shapeWhenFinished(region, p, modernState);
