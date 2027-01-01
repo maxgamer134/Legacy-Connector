@@ -282,6 +282,8 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
 
     /** A host given to the entity after its constructor ran, in no world or in one a mod made itself: what the entity was until then goes along. */
     public final void mcc$hosted(net.minecraft.world.entity.Entity host) {
+        Runnable carried = mcc$carried();
+        byte flags = dataWatcher == null ? 0 : dataWatcher.getWatchableObjectByte(0);
         this.mcc$entity = host;
         if (mcc$preventSpawning) host.blocksBuilding = true;
         if (mcc$uuid != null) host.setUUID(mcc$uuid);
@@ -299,7 +301,84 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
         if (mcc$local_invulnerable) host.setInvulnerable(true);
         if (mcc$local_stepHeight != 0.0F) mcc$set$stepHeight(this, mcc$local_stepHeight);
         if (mcc$local_air != 300) mcc$writeAir(mcc$local_air);
+        if (mcc$local_hurtResistantTime != 0) host.invulnerableTime = mcc$local_hurtResistantTime;
         if (mcc$customData != null) host.getPersistentData().merge(mcc$customData.mcc$modern());
+        if ((flags & ~1) != 0) dataWatcher.updateObject(0, flags); // not the flames: they follow the fire above
+        carried.run();
+    }
+
+    /**
+     * Into a world a mod made itself. What the real world does not have (any more) goes on there without the game's entity, which would move, burn and fall
+     * in the real world still; all it knows comes along. An entity that is in the real world stays there, as 1.7.10 left it in both.
+     */
+    public final void mcc$toOwnWorld() {
+        var host = mcc$entity;
+        if (!mcc$hosted() || host.isAddedToLevel() || !mcc$knowsItself()) return;
+        World world = mcc$worldProxy != null ? mcc$worldProxy : mcc$world != null && mcc$world.mcc$ownWorld() ? mcc$world : mcc$get$worldObj(this);
+        double x = mcc$get$posX(this), y = mcc$get$posY(this), z = mcc$get$posZ(this);
+        double beforeX = mcc$get$prevPosX(this), beforeY = mcc$get$prevPosY(this), beforeZ = mcc$get$prevPosZ(this);
+        double lastX = mcc$get$lastTickPosX(this), lastY = mcc$get$lastTickPosY(this), lastZ = mcc$get$lastTickPosZ(this);
+        float beforeYaw = mcc$get$prevRotationYaw(this), beforePitch = mcc$get$prevRotationPitch(this);
+        float width = mcc$get$width(this), height = mcc$get$height(this), step = mcc$get$stepHeight(this);
+        int air = getAir();
+        byte flags = dataWatcher.getWatchableObjectByte(0);
+        var speed = host.getDeltaMovement();
+        mcc$uuid = host.getUUID();
+        mcc$local_ticksExisted = mcc$get$ticksExisted(this);
+        mcc$local_onGround = mcc$get$onGround(this);
+        mcc$local_fallDistance = mcc$get$fallDistance(this);
+        mcc$local_fire = mcc$get$fire(this);
+        mcc$local_hurtResistantTime = mcc$get$hurtResistantTime(this);
+        mcc$local_noClip = mcc$get$noClip(this);
+        mcc$local_timeUntilPortal = mcc$get$timeUntilPortal(this);
+        mcc$local_invulnerable = mcc$get$invulnerable(this);
+        mcc$local_isInWeb = mcc$get$isInWeb(this);
+        mcc$local_isDead = mcc$get$isDead(this);
+        mcc$local_rotationYaw = mcc$get$rotationYaw(this);
+        mcc$local_rotationPitch = mcc$get$rotationPitch(this);
+        if (!host.getPersistentData().isEmpty()) mcc$customData = new NBTTagCompound(host.getPersistentData().copy());
+        Runnable left = mcc$leaving();
+        dataWatcher.mcc$keep();
+        mcc$entity = null;
+        mcc$worldProxy = null;
+        mcc$worldOverride = null;
+        mcc$world = world;
+        mcc$bbLive = null;
+        mcc$local_width = width;
+        mcc$local_height = height;
+        mcc$local_stepHeight = step;
+        mcc$local_air = air;
+        mcc$local_motionX = speed.x;
+        mcc$local_motionY = speed.y;
+        mcc$local_motionZ = speed.z;
+        setPosition(x, y, z);
+        mcc$local_prevPosX = beforeX;
+        mcc$local_prevPosY = beforeY;
+        mcc$local_prevPosZ = beforeZ;
+        mcc$local_lastTickPosX = lastX;
+        mcc$local_lastTickPosY = lastY;
+        mcc$local_lastTickPosZ = lastZ;
+        mcc$local_prevRotationYaw = beforeYaw;
+        mcc$local_prevRotationPitch = beforePitch;
+        dataWatcher.updateObject(0, (byte) (flags & ~1));
+        left.run();
+    }
+
+    /** Whether nothing of it is known to the game's entity alone: a mod's plain entity, and every living one. An item or a shot keeps its entity of the game. */
+    boolean mcc$knowsItself() {
+        Class<?> own = getClass();
+        while (!own.getName().startsWith("legacyconnector.")) own = own.getSuperclass();
+        return own == Entity.class;
+    }
+
+    /** The way back of {@link #mcc$carried}: taken while the game's entity is there, run when it is gone. */
+    Runnable mcc$leaving() {
+        return () -> {};
+    }
+
+    /** Taken before the game's entity is there, run when it is: what a subclass kept itself goes over. */
+    Runnable mcc$carried() {
+        return () -> {};
     }
 
     private int mcc$local_air = 300;

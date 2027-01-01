@@ -221,6 +221,21 @@ public class DataWatcher {
         return (taken & 1 << id) == 0;
     }
 
+    /** The game's entity goes: what the slots read from it stays in them. */
+    void mcc$keep() {
+        mcc$games();
+        for (var e : watched.entrySet()) {
+            var slot = e.getValue();
+            if (slot.getClass() != WatchableObject.class) e.setValue(new WatchableObject(slot.objectType, slot.dataValueId, slot.getObject()));
+        }
+        mcc$filled = false;
+    }
+
+    /** Whether the slot holds 1.7.10's own value (6 the health, 10 and 11 the name) of something without an entity of the game. */
+    public boolean mcc$gamesSlot(int id) {
+        return modern() == null && living(id) && watched.containsKey(id);
+    }
+
     /**
      * A slot the shim registers for 1.7.10 behaviour that older versions never had (the minecart's display tile, ids 20 to 22): a 1.4.7 to 1.6.4 mod's
      * subclass that uses the same id for its own data replaces it instead of failing with "Duplicate id value" (Railcraft's carts).
