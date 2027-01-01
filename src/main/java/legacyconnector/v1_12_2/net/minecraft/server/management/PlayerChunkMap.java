@@ -62,7 +62,7 @@ public class PlayerChunkMap {
      * unload. The players' own view areas stay the game's, which makes the entry anew while one of them covers the chunk.
      */
     public void removeEntry(PlayerChunkMapEntry entry) {
-        for (var player : entry.getWatchingPlayers()) entry.removePlayer(player);
+        for (var player : List.copyOf(entry.getWatchingPlayers())) entry.removePlayer(player);
         var chunk = entry.getChunk();
         if (chunk != null && getWorldServer() != null) getWorldServer().getChunkProvider().queueUnload(chunk);
     }
