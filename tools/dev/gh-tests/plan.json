@@ -1,0 +1,25 @@
+{
+ "main": [
+  "*BlendedTypeOrderTest",
+  "*ServedTextureAlphaTest",
+  "*DrawOrderTest",
+  "*SeeThroughArmor1710Test",
+  "*ItemGlowPackTypesTest",
+  "*FaintParticlesTest",
+  "*PendingBatchBeforeStateTest",
+  "*CompatMixinGateTest",
+  "*LegacyMixinPluginGuardTest",
+  "*ArmorPasses1710Test"
+ ],
+ "loader": [],
+ "controls": [
+  {
+   "name": "order",
+   "patch": "tools/dev/gh-tests/control1.patch",
+   "main": [
+    "*BlendedTypeOrderTest"
+   ],
+   "loader": []
+  }
+ ]
+}

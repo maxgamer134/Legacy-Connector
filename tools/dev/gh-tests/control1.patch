@@ -1,0 +1,13 @@
+diff --git a/src/main/java/org/kylebeep/legacyconnector/compat/IrisState.java b/src/main/java/org/kylebeep/legacyconnector/compat/IrisState.java
+index 7c34aa65d0..298ff6aa86 100644
+--- a/src/main/java/org/kylebeep/legacyconnector/compat/IrisState.java
++++ b/src/main/java/org/kylebeep/legacyconnector/compat/IrisState.java
+@@ -208,7 +208,7 @@ public final class IrisState {
+ 
+     /** A number for Iris's open group, another one for each; 0 when none is open or nothing tells. */
+     public static long group() {
+-        return openGroup;
++        return 0;
+     }
+ 
+     private static volatile boolean groupsResolved;
