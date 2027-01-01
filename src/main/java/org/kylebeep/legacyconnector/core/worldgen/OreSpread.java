@@ -167,9 +167,14 @@ public final class OreSpread {
         return a[4] = choose(x, y, z, 0, deepPasses, ground);
     }
 
+    /** What each vein was judged by (only for a look into a test game). */
+    public static final java.util.concurrent.ConcurrentHashMap<String, String> LOOK = new java.util.concurrent.ConcurrentHashMap<>();
+
     private static int choose(int x, int y, int z, int middle, int deepPasses, Ground ground) {
-        if (ground != null && y >= ground.above(x + middle, z + middle)) return 0;
-        return decide(x, y, z, deepPasses);
+        int top = ground == null ? Integer.MAX_VALUE : ground.above(x + middle, z + middle);
+        int pass = y >= top ? 0 : decide(x, y, z, deepPasses);
+        if (middle != 0) LOOK.put(x + " " + y + " " + z, top + "/" + pass);
+        return pass;
     }
 
     /**

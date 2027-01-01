@@ -25,6 +25,9 @@ js cLike=function(w,x){var r=cKeep[w+x],k=cKeep['plain'+x],same=0,more=0,less={}
 # a vein is kept at one of several heights, 16 blocks apart: of what is too much, how much is the same ore straight above or below one that belongs there
 js cTwice=function(w,x){var r=cKeep[w+x],k=cKeep['plain'+x],more=0,twice=0,at={};if(!r||!k)return 'not there';for(var p in r[1]){if(k[1][p]==r[1][p])continue;more++;var q=p.split(' '),o=r[1][p].replace('_deepslate','');for(var d=1;d<=4;d++){var t=k[1][q[0]+' '+(q[1]-d)+' '+q[2]+' '+q[3]+' '+q[4]];if(t&&t.replace('_deepslate','')==o){twice++;at['-'+d*16]=(at['-'+d*16]||0)+1;break;}}}return 'TWICE '+w+' '+x+' '+twice+' of '+more+' others stand above the same ore '+JSON.stringify(at);}; 'ready'
 js cLeft=function(){return cS(function(l){var n='none';try{n=J('org.kylebeep.legacyconnector.core.worldgen.LatePopulation').LEFT.get();}catch(e){}return 'LEFT '+n;});}; 'ready'
+js cVeins={};cTake=function(w){var M=J('org.kylebeep.legacyconnector.core.worldgen.OreSpread').LOOK,o={},n=0,i=M.entrySet().iterator();while(i.hasNext()){var e=i.next();o[String(e.getKey())]=String(e.getValue());n++;}M.clear();cVeins[w]=o;return 'VEINS '+w+' '+n;}; 'ready'
+js cGround=function(){var a=cVeins.plain,b=cVeins.crashed,n=0,h=0,d=[],gone=0;for(var k in b){var x=parseInt(k.split(' ')[0]);if(x<cC*16||x>=cC*16+16)continue;if(!(k in a)){gone++;continue;}n++;if(a[k]!=b[k])h++;if(a[k].split('/')[1]!=b[k].split('/')[1])d.push(k+': '+a[k]+' -> '+b[k]);}for(var i=0;i<d.length;i+=6)log.info('CRASH GROUND '+d.slice(i,i+6).join(', '));return 'GROUND '+n+' veins in both, '+h+' judged by another ground, '+d.length+' at another depth, '+gone+' only after the crash';}; 'ready'
+js cWhere=function(x){var r=cKeep['crashed'+x],k=cKeep['plain'+x],d=[];for(var p in r[1])if(k[1][p]!=r[1][p])d.push(p+' '+r[1][p].replace('thermalfoundation:',''));for(var i=0;i<d.length;i+=8)log.info('CRASH WHERE '+x+' '+d.slice(i,i+8).join(', '));return 'WHERE '+x+' '+d.length;}; 'ready'
 expect ^HELD 0$ :: cHeld()
 expect ^COPIED true :: cCopy('plainland')
 expect ^FORCED :: cForce(cC-3,true)
@@ -48,6 +51,7 @@ js cLeft()
 # the same chunks made in one go
 title
 wait 60
+js cTake('before')
 open plainland
 wait 100
 cmd /gamemode spectator @s
@@ -58,8 +62,10 @@ wait 200
 js cLeft()
 expect ^NOTED plain 63 :: cNote('plain',cC)
 expect ^NOTED plain 64 :: cNote('plain',cC+1)
+expect ^VEINS plain [1-9] :: cTake('plain')
 title
 wait 60
+js cTake('before')
 open crashed
 wait 100
 cmd /gamemode spectator @s
@@ -70,6 +76,10 @@ wait 200
 js cLeft()
 expect ^NOTED crashed 63 :: cNote('crashed',cC)
 expect ^NOTED crashed 64 :: cNote('crashed',cC+1)
+expect ^VEINS crashed [1-9] :: cTake('crashed')
+js cGround()
+js cWhere(cC)
+js cWhere(cC+1)
 # the world that went on is only told of: what it has is not this change's doing
 js cLike('on',cC)
 js cLike('on',cC+1)
