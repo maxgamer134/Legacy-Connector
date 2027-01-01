@@ -5,7 +5,8 @@
 #   D: the same again, but the game is closed while such chunks wait, and opened again.
 # Control: LateWrites.toSave gives back what it was asked (the chunks that were only read have no note on the disk).
 #   NOPERF=1 tools/dev/verify-client.sh rftools1122-ores-let-go
-mods: 1.12.2 rftools mcjtylib
+mods: 1.12.2 rftools-1.12
+mods: 1.12.2 mcjtylib-1.12
 failures: all
 world: minecraft:normal
 cmd /gamemode spectator @s
