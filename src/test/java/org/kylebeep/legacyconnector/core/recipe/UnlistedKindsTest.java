@@ -89,7 +89,7 @@ class UnlistedKindsTest {
         if (items != null) items.restore();
     }
 
-    private static BlocksLevel level(Recipe<?> recipe) {
+    private static BlocksLevel level(Recipe<?> recipe) throws ReflectiveOperationException {
         BlocksLevel level = BlocksLevel.of(Map.of());
         level.recipes = new RecipeManager(RegistryAccess.EMPTY);
         level.recipes.replaceRecipes(List.of(new RecipeHolder<>(ID, recipe)));
