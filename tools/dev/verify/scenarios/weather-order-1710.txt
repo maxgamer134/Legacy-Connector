@@ -1,0 +1,72 @@
+# What a 1.7.10 mod draws with its own weather renderer (WorldProvider.setWeatherRenderer): where it comes in the frame.
+# The scene gives the Overworld such a renderer, written against the old classes: one large bare quad, five blocks over the eye.
+# EntityRenderer.renderWorld, seen from below the clouds: clouds, renderRainSnow (without depth writes), then the water and glass pass. So no cloud lies on the quad, and black glass darkens it.
+# judge: weather, weather-reopened: one even magenta field without any cloud; glass: a dark magenta field.
+failures: all
+# Iron Chest is only there so that the 1.7.10 layer runs
+mods: 1.7.10 ironchest-1.7.10-6.0.62.742-universal
+world: minecraft:flat
+wait 60
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /weather clear
+cmd /time set 6000
+cmd /gamemode creative
+js wlOld='legacyconnector.v1_7_10.'; wlGL=Java.type(wlOld+'org.lwjgl.opengl.GL11'); wlMC=Java.type(wlOld+'net.minecraft.client.Minecraft'); wlErr=null; wlHow=''; wlN=0; 'old classes'
+js wlSet=function(clouds){var C=Java.type('net.minecraft.client.CloudStatus');mc.options.pauseOnLostFocus=false;mc.options.hideGui=true;mc.options.bobView().set(false);mc.options.fov().set(70);mc.options.graphicsMode().set(Java.type('net.minecraft.client.GraphicsStatus').FANCY);mc.options.cloudStatus().set(clouds?C.FANCY:C.OFF);mc.player.getAbilities().flying=true;mc.player.onUpdateAbilities();return 'clouds '+clouds;}; 'set'
+js wlQuad=function(x0,x1,nx,ny,nz){wlGL.glBegin(7);var c=[[x0,-60],[x1,-60],[x1,60],[x0,60]];for(var i=0;i<4;i++){wlGL.glNormal3f(nx,ny,nz);wlGL.glVertex3f(c[i][0],5,c[i][1]);}wlGL.glEnd();}; 'quad'
+js wlDraw=function(){if(wlHow=='')return;wlN++;wlGL.glPushMatrix();wlGL.glDisable(3553);wlGL.glDisable(2884);wlGL.glDisable(3042);if(wlHow=='plain'){wlGL.glColor4f(1,0,1,1);wlQuad(-60,60,0,1,0);}wlGL.glColor4f(1,1,1,1);wlGL.glEnable(2884);wlGL.glEnable(3553);wlGL.glPopMatrix();}; 'draw'
+js wlInstall=function(){var r='';mc.executeBlocking(function(){try{var H=Java.extend(Java.type(wlOld+'net.minecraftforge.client.IRenderHandler'),{render:function(t,w,m){try{wlDraw();}catch(e){wlErr=String(e);}}});var w=wlMC.getMinecraft().theWorld;w.provider.setWeatherRenderer(new H());r='installed '+(w.provider.getWeatherRenderer()!=null);}catch(e){r=String(e);}});return r;}; 'install'
+js wlLook=function(f){var r=null;mc.executeBlocking(function(){var i=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=i.getWidth(),h=i.getHeight(),a=[],n=0;for(var y=2;y<h;y+=4)for(var x=2;x<w;x+=4){var c=i.getPixelRGBA(x,y);f(a,c&255,(c>>8)&255,(c>>16)&255);n++;}i.close();r={a:a,n:n};});return r;}; 'look'
+js wlShare=function(f){var o=wlLook(function(a,r,g,b){if(f(r,g,b))a.push(1);});return Math.round(1000*o.a.length/o.n)/10;}; 'share'
+js wlMid=function(){var o=wlLook(function(a,r,g,b){a.push(r+' '+g+' '+b);});return ' middle '+o.a[Math.floor(o.n/2)]+(wlErr?' '+wlErr:'');}; 'middle'
+js wlCloudy=function(r,g,b){return r>185;}; wlMagenta=function(r,g,b){return r>247&&g<8&&b>247;}; 1
+cmd /fill -8 184 -8 8 184 8 minecraft:air
+cmd /tp @s 0.5 130 0.5 0 -90
+js wlHow=''; wlN=0; wlSet(true)
+wait 60
+expect ^installed true$ :: ''+wlInstall()
+look 0 -90
+wait 20
+expect ^clouds over the eye true :: (function(){var s=wlShare(wlCloudy);return 'clouds over the eye '+(s>5)+' ('+s+' percent)'+wlMid();})()
+shot clouds
+js wlHow='plain'; wlHow
+wait 20
+expect ^drawn true all of it bare true :: (function(){var s=wlShare(wlMagenta);return 'drawn '+(wlN>5)+' all of it bare '+(s==100)+' ('+s+' percent)'+wlMid();})()
+shot weather
+cmd /tp @s 0.5 180 0.5 0 -90
+cmd /fill -8 184 -8 8 184 8 minecraft:black_stained_glass
+look 0 -90
+wait 40
+expect ^behind glass true :: (function(){var s=wlShare(function(r,g,b){return r>40&&r<240&&g<r/3&&Math.abs(r-b)<12;});return 'behind glass '+(s>70)+' ('+s+' percent)'+wlMid();})()
+shot glass
+cmd /fill -8 184 -8 8 184 8 minecraft:air
+expect ^null$ :: String(wlErr)
+# reopened
+js wlHow=''; 'off'
+reload
+wait 100
+cmd /fill -8 184 -8 8 184 8 minecraft:air
+cmd /tp @s 0.5 130 0.5 0 -90
+js wlHow=''; wlN=0; wlSet(true)
+wait 60
+expect ^reopened installed true$ :: 'reopened '+wlInstall()
+look 0 -90
+wait 20
+expect ^reopened clouds over the eye true :: (function(){var s=wlShare(wlCloudy);return 'reopened clouds over the eye '+(s>5)+' ('+s+' percent)'+wlMid();})()
+shot clouds-reopened
+js wlHow='plain'; wlHow
+wait 20
+expect ^reopened drawn true all of it bare true :: (function(){var s=wlShare(wlMagenta);return 'reopened drawn '+(wlN>5)+' all of it bare '+(s==100)+' ('+s+' percent)'+wlMid();})()
+shot weather-reopened
+cmd /tp @s 0.5 180 0.5 0 -90
+cmd /fill -8 184 -8 8 184 8 minecraft:black_stained_glass
+look 0 -90
+wait 40
+expect ^reopened behind glass true :: (function(){var s=wlShare(function(r,g,b){return r>40&&r<240&&g<r/3&&Math.abs(r-b)<12;});return 'reopened behind glass '+(s>70)+' ('+s+' percent)'+wlMid();})()
+shot glass-reopened
+cmd /fill -8 184 -8 8 184 8 minecraft:air
+expect ^null$ :: String(wlErr)
+js wlHow=''; mc.options.hideGui=false; 'off'
+logabsent The legacy weather of dimension
