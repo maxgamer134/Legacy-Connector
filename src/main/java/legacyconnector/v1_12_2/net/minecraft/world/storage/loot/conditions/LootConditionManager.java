@@ -64,6 +64,7 @@ public class LootConditionManager {
         @Override
         @SuppressWarnings({"unchecked", "rawtypes"})
         public com.google.gson.JsonElement serialize(LootCondition condition, java.lang.reflect.Type type, com.google.gson.JsonSerializationContext context) {
+            if (condition instanceof org.kylebeep.legacyconnector.v1_12_2.bridge.NativeLootCondition1122 today) return today.json();
             LootCondition.Serializer s = getSerializerFor(condition);
             var json = new com.google.gson.JsonObject();
             s.serialize(json, condition, context);

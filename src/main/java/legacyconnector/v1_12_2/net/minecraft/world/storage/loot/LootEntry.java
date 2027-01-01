@@ -68,10 +68,15 @@ public abstract class LootEntry {
         @Override
         public com.google.gson.JsonElement serialize(LootEntry entry, java.lang.reflect.Type type, com.google.gson.JsonSerializationContext context) {
             var json = new com.google.gson.JsonObject();
-            if (entry.entryName != null) json.addProperty("entryName", entry.entryName);
-            json.addProperty("type", entry instanceof LootEntryTable ? "loot_table" : entry instanceof LootEntryEmpty ? "empty" : "item");
+            if (entry instanceof org.kylebeep.legacyconnector.v1_12_2.bridge.OpaqueNativeLootEntry today) return today.json();
+            if (entry.entryName != null && !entry.entryName.startsWith("custom#")) json.addProperty("entryName", entry.entryName);
             json.addProperty("weight", entry.weight);
             json.addProperty("quality", entry.quality);
+            if (entry.conditions.length > 0) json.add("conditions", context.serialize(entry.conditions));
+            if (entry instanceof LootEntryItem) json.addProperty("type", "item");
+            else if (entry instanceof LootEntryTable) json.addProperty("type", "loot_table");
+            else if (entry instanceof LootEntryEmpty) json.addProperty("type", "empty");
+            else throw new IllegalArgumentException("Don't know how to serialize " + entry);
             entry.serialize(json, context);
             return json;
         }

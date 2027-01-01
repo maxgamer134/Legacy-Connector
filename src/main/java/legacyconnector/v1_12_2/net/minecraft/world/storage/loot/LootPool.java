@@ -236,10 +236,12 @@ public class LootPool {
         @Override
         public com.google.gson.JsonElement serialize(LootPool pool, java.lang.reflect.Type type, com.google.gson.JsonSerializationContext context) {
             var json = new com.google.gson.JsonObject();
-            if (pool.name != null) json.addProperty("name", pool.name);
+            if (pool.name != null && !pool.name.startsWith("custom#")) json.addProperty("name", pool.name);
             json.add("rolls", context.serialize(pool.rolls));
-            json.add("bonus_rolls", context.serialize(pool.bonusRolls));
+            // the old game also left out a range from 0 up
+            if (pool.bonusRolls.getMin() != 0 || pool.bonusRolls.getMax() != 0) json.add("bonus_rolls", context.serialize(pool.bonusRolls));
             json.add("entries", context.serialize(pool.lootEntries.toArray(new LootEntry[0])));
+            if (!pool.poolConditions.isEmpty()) json.add("conditions", context.serialize(pool.poolConditions.toArray(new LootCondition[0])));
             return json;
         }
     }

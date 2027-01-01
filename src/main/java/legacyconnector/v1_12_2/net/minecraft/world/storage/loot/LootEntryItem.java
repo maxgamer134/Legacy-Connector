@@ -20,6 +20,14 @@ public class LootEntryItem extends LootEntry {
     }
 
     @Override
+    protected void serialize(com.google.gson.JsonObject json, com.google.gson.JsonSerializationContext context) {
+        if (functions.length > 0) json.add("functions", context.serialize(functions));
+        var name = item == null ? null : Item.REGISTRY.getNameForObject(item);
+        if (name == null) throw new IllegalArgumentException("Can't serialize unknown item " + item);
+        json.addProperty("name", name.toString());
+    }
+
+    @Override
     public void addLoot(Collection<ItemStack> stacks, Random rand, LootContext context) {
         if (item == null) return;
         ItemStack stack = new ItemStack(item);

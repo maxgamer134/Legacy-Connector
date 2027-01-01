@@ -18,6 +18,11 @@ public final class NativeLootCondition1122 implements LootCondition {
         return modern;
     }
 
+    /** As today's game writes it: 1.12.2 has no words for it. */
+    public com.google.gson.JsonElement json() {
+        return Loot1122.json(LootItemCondition.DIRECT_CODEC, modern);
+    }
+
     @Override
     public boolean testCondition(Random random, LootContext context) {
         var current = context.mcc$source();
