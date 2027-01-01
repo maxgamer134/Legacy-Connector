@@ -77,6 +77,9 @@ public class EntityArrow extends Entity implements IProjectile {
         // a bow that just used up a tipped, spectral or modern mod's arrow shoots that arrow (1.7.10 had only the plain one)
         var special = org.kylebeep.legacyconnector.v1_7_10.entity.ArrowAmmo1710.special(a, a.getOwner());
         if (special != null) org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge.bind(this, special);
+        // the enchantments the old bow's code does not know (a modern mod's)
+        org.kylebeep.legacyconnector.core.entity.BowEnchantments.fromBowInUse(special != null ? special : a, s ->
+                s.getItem() instanceof org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyItemHolder i && i.legacyItem() instanceof legacyconnector.v1_7_10.net.minecraft.item.ItemBow);
     }
 
     public EntityArrow(World world) {
