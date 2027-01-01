@@ -232,6 +232,8 @@ public final class LegacyConnector {
         org.kylebeep.legacyconnector.mixinplugin.LegacyMixinPlugin.recordDroppedInjections();
         modBus.addListener(net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent.class,
                 e -> org.kylebeep.legacyconnector.mixinplugin.LegacyMixinPlugin.recordDroppedInjections());
+        // the types converted 1.20.1 data names: a copied kubejs folder has such data without any old mod
+        modBus.addListener(org.kylebeep.legacyconnector.v1_20_1.ForgeIds1201::onRegisterTypes);
         if (org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime.needed()) {
             org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime.init(modBus);
             // translated 1.20.1 jars are plain NeoForge mods or Connector's: the problems collector knows them by id
