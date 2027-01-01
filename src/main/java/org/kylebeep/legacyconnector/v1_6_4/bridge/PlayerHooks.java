@@ -559,13 +559,14 @@ public final class PlayerHooks implements SwapAdapter {
     }
 
     private static Object gameCode(Entity entity, SwapSlot slot, Object[] args, Frame frame) {
+        boolean coremod = PlayerSwaps1710.handles(entity, slot);
         if (slot == SwapSlot.PUSH_OUT) {
-            if (frame != null) frame.leaveToGame = true; // private there: it runs after the callbacks
+            if (coremod) PlayerSwaps1710.callView(entity, slot, args[0], args[2], null);
+            else if (frame != null) frame.leaveToGame = true; // private there: it runs after the callbacks
             return false;
         }
-        if (slot == SwapSlot.WALKING) return true;
+        if (slot == SwapSlot.WALKING) return !coremod || Boolean.TRUE.equals(PlayerSwaps1710.callView(entity, slot, null, null, null));
         LivingEntity living = (LivingEntity) entity;
-        boolean coremod = PlayerSwaps1710.handles(entity, slot);
         switch (slot) {
             case MOVE -> {
                 Vec3 to = new Vec3((Double) args[0], (Double) args[1], (Double) args[2]);

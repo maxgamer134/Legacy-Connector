@@ -11,7 +11,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 import org.kylebeep.legacyconnector.loader.LegacyJar;
 import org.kylebeep.legacyconnector.loader.LegacyVersion;
-import org.kylebeep.legacyconnector.loader.mapping.McpMappings;
 import org.kylebeep.legacyconnector.loader.shim.ShimIndex;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.Opcodes;
@@ -138,20 +137,13 @@ public final class CoremodAdditionMixins {
         if (changes == null && !FORGE_CHANGES.containsKey(jar.version.id()) || !jar.hasMods() && jar.containerMod == null) return 0;
         Map<String, ClassNode> mixins = new LinkedHashMap<>();
         Set<String> done = new HashSet<>();
-        McpMappings mappings = McpMappings.forVersion(jar.version);
         for (CoremodHookScan.Change c : changes == null ? List.<CoremodHookScan.Change>of() : changes) {
             ClassNode mixin, ends = null;
             try {
                 String shimClass = shim != null && shim.contains(jar.version.shimPrefix() + c.before().name) ? jar.version.shimPrefix() + c.before().name
                         : jar.version.linkPrefix() + c.before().name;
                 // a method the shim class declares under that name is the shim's own business (its legacy behaviour is implemented there)
-                Predicate<String> shimHas = shim == null ? n -> false : n -> {
-                    var info = shim.get(shimClass);
-                    if (info == null) return false;
-                    String prefix = mappings.method(n) + "(";
-                    for (String key : info.methods.keySet()) if (key.startsWith(prefix)) return true;
-                    return false;
-                };
+                Predicate<String> shimHas = CoremodInPlaceSwaps.declares(shim, jar.version, c.before().name);
                 java.util.function.Function<String, String> selector = CoremodInPlaceSwaps.selector(jar.version, shim);
                 boolean ownTransformer = classes.containsKey(c.transformer().replace('.', '/'));
                 mixin = mixin(c.before(), c.after(), packageOf(jar), classes.keySet(), done, ownTransformer, shim == null || shim.contains(shimClass), shimHas,
@@ -223,7 +215,7 @@ public final class CoremodAdditionMixins {
     /**
      * {@code ownTransformer}: the change was made by a transformer of the jar being translated; then the added methods of a class that got no interface are
      * applied as well (a coremod that adds an override or a helper method that its own hooks or mod code call). {@code shimHasClass}: the shim has the class.
-     * {@code shimHas}: the shim class declares a method of that (SRG or legacy) name; such a method is left alone (never copied), unless the transformer
+     * {@code shimHas}: the shim class declares the method ({@code name+desc}, SRG or legacy); such a method is left alone (never copied), unless the transformer
      * replaced it: then it is swapped in place ({@link CoremodInPlaceSwaps}; {@code selector} gives its injection target in the translated shim class).
      */
     static ClassNode mixin(ClassNode before, ClassNode after, String pkg, Set<String> jarClasses, Set<String> done, boolean ownTransformer, boolean shimHasClass,
@@ -265,7 +257,10 @@ public final class CoremodAdditionMixins {
             if (done.add(before.name + " swap " + s.method())) swaps.add(s);
         }
         Map<String, CoremodInPlaceSwaps.Swap> movedOriginals = new java.util.HashMap<>();
-        for (CoremodInPlaceSwaps.Swap s : swaps) if (s.moved() != null) movedOriginals.put(s.moved(), s);
+        for (CoremodInPlaceSwaps.Swap s : swaps) {
+            if (s.moved() != null) movedOriginals.put(s.moved(), s);
+            for (String original : CoremodInPlaceSwaps.superCallers(before, after, s.method())) movedOriginals.put(original, s);
+        }
 
         ClassNode mixin = new ClassNode();
         // Mixin takes only an interface mixin for an interface target (a coremod that added a default method or a super interface to one): its added
@@ -290,7 +285,7 @@ public final class CoremodAdditionMixins {
             // a method the shim class declares itself is never copied, also beside an added interface: Mixin would take an added override of the
             // same signature as an implicit overwrite and drop the shim's legacy implementation (its hook is replayed at the place the hook scan
             // lists for it, CoremodHookDiscovery.inherited)
-            if (shimHas.test(m.name)) continue;
+            if (shimHas.test(m.name + m.desc)) continue;
             if (!done.add(before.name + " " + m.name + m.desc)) continue;
             CoremodInPlaceSwaps.Swap moved = movedOriginals.get(m.name + m.desc);
             if (moved != null) {

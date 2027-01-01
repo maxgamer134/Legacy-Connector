@@ -65,4 +65,22 @@ shot smartmoving-crawl
 forcekey 42 off
 js (function(){mc.options.keyShift.setDown(false);mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON);return 'released';})()
 expect ^SLOTS tick=[1-9]\d* living=[1-9]\d* travel=[1-9]\d* .*ladder=[1-9] :: (function(){var R=Java.type('org.kylebeep.legacyconnector.core.swap.PlayerSwapRuntime');var S=Java.type('org.kylebeep.legacyconnector.core.swap.SwapSlot');var r='SLOTS tick='+R.dispatched(S.TICK)+' living='+R.dispatched(S.LIVING_UPDATE)+' travel='+R.dispatched(S.TRAVEL)+' jump='+R.dispatched(S.JUMP)+' ladder='+R.dispatched(S.LADDER)+' sneak='+R.dispatched(S.SNEAKING)+' eye='+R.dispatched(S.EYE_HEIGHT);log.info(r);return r;})()
+# What the game adds around a hooked method runs once: one jump is one jump in the statistics (the API's override of jump() calls the game's again)
+cmd /tp @s 0.5 -60 0.5 0 20
+wait 20
+js (function(){var r='';server.executeBlocking(function(){var St=Java.type('net.minecraft.stats.Stats');var p=server.getPlayerList().getPlayers().get(0);var f=p.getFoodData();var n=function(s){return p.getStats().getValue(St.CUSTOM.get(s));};var Sy=java.lang.System;Sy.setProperty('lc.pa.jump',''+n(St.JUMP));Sy.setProperty('lc.pa.walk',''+(n(St.WALK_ONE_CM)+n(St.FLY_ONE_CM)+n(St.SPRINT_ONE_CM)));Sy.setProperty('lc.pa.ex',''+f.getExhaustionLevel());Sy.setProperty('lc.pa.all',''+(4*f.getFoodLevel()+4*f.getSaturationLevel()-f.getExhaustionLevel()));Sy.setProperty('lc.pa.z',''+p.getZ());r='marked jumps='+n(St.JUMP)+' ex='+f.getExhaustionLevel();});log.info(r);return r;})()
+jump
+wait 30
+expect ^JUMPS 1  :: (function(){var r='';server.executeBlocking(function(){var St=Java.type('net.minecraft.stats.Stats');var p=server.getPlayerList().getPlayers().get(0);var f=p.getFoodData();var n=function(s){return p.getStats().getValue(St.CUSTOM.get(s));};var was=function(k){return Number(java.lang.System.getProperty('lc.pa.'+k));};r='JUMPS '+(n(St.JUMP)-was('jump'))+' exhaustion='+(f.getExhaustionLevel()-was('ex')).toFixed(3);});log.info(r);return r;})()
+# Smart Moving keeps exhaustion out of the living update and lets it in again for the effects' turn (updatePotionEffects): the hunger effect works
+js (function(){var r='';server.executeBlocking(function(){var St=Java.type('net.minecraft.stats.Stats');var p=server.getPlayerList().getPlayers().get(0);var f=p.getFoodData();var n=function(s){return p.getStats().getValue(St.CUSTOM.get(s));};var Sy=java.lang.System;Sy.setProperty('lc.pa.jump',''+n(St.JUMP));Sy.setProperty('lc.pa.walk',''+(n(St.WALK_ONE_CM)+n(St.FLY_ONE_CM)+n(St.SPRINT_ONE_CM)));Sy.setProperty('lc.pa.ex',''+f.getExhaustionLevel());Sy.setProperty('lc.pa.all',''+(4*f.getFoodLevel()+4*f.getSaturationLevel()-f.getExhaustionLevel()));Sy.setProperty('lc.pa.z',''+p.getZ());r='marked jumps='+n(St.JUMP)+' ex='+f.getExhaustionLevel();});log.info(r);return r;})()
+cmd /effect give @s minecraft:hunger 10 20 true
+wait 60
+expect ^HUNGER true  :: (function(){var r='';server.executeBlocking(function(){var St=Java.type('net.minecraft.stats.Stats');var p=server.getPlayerList().getPlayers().get(0);var f=p.getFoodData();var n=function(s){return p.getStats().getValue(St.CUSTOM.get(s));};var was=function(k){return Number(java.lang.System.getProperty('lc.pa.'+k));};var d=was('all')-(4*f.getFoodLevel()+4*f.getSaturationLevel()-f.getExhaustionLevel());r='HUNGER '+(d>3)+' spent='+d.toFixed(2);});log.info(r);return r;})()
+cmd /effect clear @s
+# Its exhaustion bar is drawn in the HUD's question for the sleep timer (ClientPlayerBase.beforeGetSleepTimer): see the shot, which also has the first person arm
+js (function(){var v=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(mc.player);var sm=Java.type('net.smart.moving.SmartMovingFactory').getInstance(v);sm.exhaustion=70;return 'exhaustion '+sm.exhaustion;})()
+wait 2
+shot smartmoving-bars-arm
+expect ^MORE .* JUMP=[1-9].* MOVEMENT_STAT=[1-9].* EFFECTS=[1-9]\d* SLEEP_TIMER=[1-9] :: (function(){var R=Java.type('org.kylebeep.legacyconnector.core.swap.PlayerSwapRuntime');var S=Java.type('org.kylebeep.legacyconnector.core.swap.SwapSlot');var r='MORE';var all=S.values();for(var i=0;i<all.length;i++)r+=' '+all[i].name()+'='+R.dispatched(all[i]);log.info(r);return r;})()
 logabsent failed during (preinit|init|postinit|construction)|InvalidInjectionException|InjectionError|Mixin apply for mod \S+ failed|A swapped player class's \S+ override failed|StackOverflowError

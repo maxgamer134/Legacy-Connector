@@ -429,6 +429,20 @@ public final class HudEvents1710 {
                 window.getWidth(), window.getHeight()), mouseX, mouseY);
     }
 
+    /** The client player's sleep timer, asked by the HUD: an override draws in the state GuiIngameForge asked in, after the experience bar. */
+    public static int sleepTimer(Object graphics, legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer player) {
+        RenderContext.beginGui((GuiGraphics) graphics);
+        try {
+            HudGlState.apply(HudGlState.State.BLEND);
+            return player.getSleepTimer();
+        } catch (RuntimeException | LinkageError ex) {
+            RenderContext.failed();
+            throw ex;
+        } finally {
+            RenderContext.end();
+        }
+    }
+
     /** Posts one element's event; whether a Pre listener cancelled it. */
     private static boolean post(GuiGraphics graphics, float partial, ElementType type, boolean after) {
         return org.kylebeep.legacyconnector.core.client.ModRows.post(type.name(), () -> GuiIngameForge.left_height, () -> GuiIngameForge.right_height,

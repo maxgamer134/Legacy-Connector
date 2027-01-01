@@ -347,6 +347,20 @@ public final class ClientEvents1122 {
         }
     }
 
+    /** The client player's sleep timer, asked by the HUD: an override draws in the state GuiIngameForge asked in, after the experience bar. */
+    public static int sleepTimer(Object graphics, legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer player) {
+        RenderContext.beginGui((GuiGraphics) graphics);
+        try {
+            org.kylebeep.legacyconnector.v1_7_10.client.HudGlState.apply(org.kylebeep.legacyconnector.v1_7_10.client.HudGlState.State.BLEND);
+            return player.getSleepTimer();
+        } catch (RuntimeException | LinkageError ex) {
+            RenderContext.failed();
+            throw ex;
+        } finally {
+            RenderContext.end();
+        }
+    }
+
     /** Whether the HUD text of this frame has lines ({@link org.kylebeep.legacyconnector.v1_7_10.client.HudGlState#of1122}). */
     private static boolean textRows;
 

@@ -1506,6 +1506,12 @@ public abstract class EntityLivingBase extends Entity {
     /** The per-tick effect update. */
     protected void updatePotionEffects() {
         if (mcc$entity instanceof org.kylebeep.legacyconnector.v1_7_10.entity.LegacyLivingHost host) host.mcc$superTickEffects();
+        else if (mcc$entity instanceof net.minecraft.world.entity.player.Player l && mcc$entity instanceof org.kylebeep.legacyconnector.mixin.LivingEntityTickEffectsInvoker effects) {
+            // no host: a coremod's override dispatched from the game's effect tick calls super
+            try (var scope = org.kylebeep.legacyconnector.core.swap.SwapGuard.forward(l, org.kylebeep.legacyconnector.core.swap.SwapSlot.EFFECTS)) {
+                effects.legacyconnector$tickEffects();
+            }
+        }
     }
 
     public final void mcc$updatePotionEffects() {

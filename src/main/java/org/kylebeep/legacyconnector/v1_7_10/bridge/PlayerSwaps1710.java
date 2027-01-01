@@ -142,7 +142,11 @@ public final class PlayerSwaps1710 extends AbstractPlayerSwaps {
             case ACTION_STATE -> "updateEntityActionState";
             case EXHAUSTION -> "addExhaustion";
             case MOVEMENT_STAT -> "addMovementStat";
-            case SPRINTING, WALKING, PUSH_OUT -> null;
+            case SPRINTING -> "isSprinting";
+            case WALKING -> "canTriggerWalking";
+            case PUSH_OUT -> "pushOutOfBlocks";
+            case EFFECTS -> "updatePotionEffects";
+            case SLEEP_TIMER -> "getSleepTimer";
         };
     }
 
@@ -151,7 +155,7 @@ public final class PlayerSwaps1710 extends AbstractPlayerSwaps {
         return switch (slot) {
             case MOVE -> 3;
             case EXHAUSTION -> 1;
-            case MOVEMENT_STAT -> 3;
+            case MOVEMENT_STAT, PUSH_OUT -> 3;
             case WAKE -> 3;
             case TRAVEL -> 2;
             case KNOCKBACK -> 4;
@@ -220,6 +224,19 @@ public final class PlayerSwaps1710 extends AbstractPlayerSwaps {
             }
             case EXHAUSTION -> ((legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer) view).addExhaustion((Float) a);
             case MOVEMENT_STAT -> ((legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer) view).addMovementStat((Double) a, (Double) b, (Double) c);
+            case SPRINTING -> {
+                return view.isSprinting();
+            }
+            case WALKING -> {
+                return view.mcc$canTriggerWalking();
+            }
+            case PUSH_OUT -> view.pushOutOfBlocks((Double) a, player.getBoundingBox().minY + 0.5, (Double) b);
+            case EFFECTS -> ((legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase) view).mcc$updatePotionEffects();
+            case SLEEP_TIMER -> {
+                var of = (legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer) view;
+                Object hud = org.kylebeep.legacyconnector.core.swap.HudAsks.graphics();
+                return hud == null ? of.getSleepTimer() : org.kylebeep.legacyconnector.v1_7_10.client.HudEvents1710.sleepTimer(hud, of);
+            }
             default -> {
                 return PlayerSwapRuntime.NOT_HANDLED;
             }
