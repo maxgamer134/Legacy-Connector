@@ -86,6 +86,7 @@ class MadeEarlier1122Test {
         Allocated.set(access, LevelStorageSource.LevelStorageAccess.class, "resources", new HashMap<>());
         Allocated.set(level.getServer(), net.minecraft.server.MinecraftServer.class, "storageSource", access);
         region = GenRegionForTests.readable().in(level);
+        region.edge = true; // past it the save is asked
         held(Set.of(), true);
         var made = SavedChunks.class.getDeclaredConstructor(File.class);
         made.setAccessible(true);

@@ -173,7 +173,9 @@ public class GenRegionForTests extends WorldGenRegion {
     }
     @Override public net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> getBiome(BlockPos pos) { return biome; }
     @Override public ChunkPos getCenter() { return new ChunkPos(0, 0); }
-    @Override public boolean hasChunk(int x, int z) { return true; }
+    /** Whether it has only the chunks up to eight away, as the game's features step; false: it says yes to every chunk. */
+    public boolean edge;
+    @Override public boolean hasChunk(int x, int z) { return !edge || getCenter().getChessboardDistance(x, z) <= 8; }
     @Override public ServerLevel getLevel() { return level; }
     @Override public int getMinBuildHeight() { return -below; }
     @Override public int getMaxBuildHeight() { return 256 + above; }
