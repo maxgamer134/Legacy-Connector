@@ -1,5 +1,5 @@
 # What glow-packs-1710 left open: a charged old mob beside a charged creeper, and a star an old mod adds to the sky, in the night: no pack, Complementary Reimagined r5.10.1, BSL 10.1.9. 1.7.10
-# judge: the shell shows on both mobs; the large star and the moon keep their glow, and no dark square lies round the star.
+# judge: the shell shows on both mobs; the fluid that gives light 15 glows as lava does; the large star and the moon keep their glow, and no dark square lies round the star.
 failures: all
 mods: 1.7.10 GrimoireOfGaia3-1.7.10-1.2.7
 mods: 1.7.10 HBM-NTM-[1.0.27_X5687]
@@ -40,12 +40,26 @@ cmd /fill 139 106 -1 149 106 7 minecraft:bedrock
 cmd /fill 139 99 -1 149 99 7 minecraft:smooth_stone
 cmd /setblock 144 100 1 minecraft:stone
 cmd /summon minecraft:creeper 146.5 100 1.5 {NoAI:1b,Invulnerable:1b,PersistenceRequired:1b,Silent:1b,powered:1b,Rotation:[0f,0f]}
-expect ^OLD shell [a-z0-9_]+: :: glOld('shell','ENTITY_TYPE',/^grimoireofgaia:.*creep/,['summon @id 142.5 100 1.5 {NoAI:1b,Invulnerable:1b,PersistenceRequired:1b,Silent:1b,powered:1b,Air:300s,Rotation:[0f,0f]}'])
+expect ^OLD shell [a-z0-9_]+: :: glOld('shell','ENTITY_TYPE',/^grimoireofgaia:.*creep/,['summon @id 142.5 100 1.5 {NoAI:1b,Invulnerable:1b,PersistenceRequired:1b,Silent:1b,powered:1b,Rotation:[0f,0f]}'])
+# fluid
+cmd /tp @s 120.5 110 0.5
+wait 4
+cmd /fill 114 98 -3 126 106 8 minecraft:black_concrete
+cmd /fill 115 100 -1 125 105 7 minecraft:air
+cmd /fill 115 106 -1 125 106 7 minecraft:bedrock
+cmd /fill 115 99 -1 125 99 7 minecraft:smooth_stone
+cmd /setblock 120 100 1 minecraft:stone
+cmd /fill 115 98 0 125 98 3 minecraft:smooth_stone
+cmd /fill 122 99 1 123 99 2 minecraft:lava
+expect ^OLD fluid [a-z0-9_]+: :: glOld('fluid','BLOCK',/^hbm:.*rad_lava/,['fill 117 99 1 118 99 2 @id'])
 cmd /setblock 300 200 0 minecraft:glass
 wait 60
 cmd /tp @s 144.5 110 0.5
 wait 6
 expect ^THERE shell :: glThere('shell','ENTITY_TYPE',/^grimoireofgaia:.*creep/,144)
+cmd /tp @s 120.5 110 0.5
+wait 6
+expect ^THERE fluid :: glThere('fluid','BLOCK',/^hbm:.*rad_lava/,120)
 expect ^SKY com\.hbm\..*Skybox.* :: (function(){var w=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft'),l=w.mcc$get$theWorld(w.getMinecraft()),r=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$get$provider(l).getSkyRenderer();return 'SKY '+(r==null?'none':r.getClass().getName());})()
 expect ^ready$ :: lcSky=function(){var out='not run';mc.executeBlocking(function(){var im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=im.getWidth(),h=im.getHeight(),n=0,dark=0;for(var y=0;y<h;y++)for(var x=0;x<w;x++){var c=im.getPixelRGBA(x,y),s=(c&255)+((c>>8)&255)+((c>>16)&255);if(s>120)n++;if(s<60)dark++;}im.close();lcBright=n;out='bright '+n+' dark '+(dark/w/h).toFixed(2);});return out;};'ready'
 expect ^on$ :: (function(){lcSky();lcNight=lcBright;var C=Java.type('java.lang.Class').forName('com.hbm.main.ModEventHandlerClient',true,Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader());var a=C.getDeclaredField('lastStarCheck');a.setAccessible(true);a.setLong(null,java.lang.System.currentTimeMillis()+1000000);var b=C.getDeclaredField('renderLodeStar');b.setAccessible(true);b.setBoolean(null,true);return 'on';})()
@@ -63,6 +77,9 @@ cmd /tp @s 144.5 100 6.5 180 6
 wait 34
 wait 30
 shot shell-none
+cmd /tp @s 120.5 100 6.5 180 6
+wait 34
+shot fluid-none
 expect ^PACK .* on true$ :: lcPack('ComplementaryReimagined_r5.10.1.zip')
 wait 200
 cmd /tp @s 300.5 201 0.5 0 -45
@@ -77,6 +94,9 @@ cmd /tp @s 144.5 100 6.5 180 6
 wait 34
 wait 30
 shot shell-comp
+cmd /tp @s 120.5 100 6.5 180 6
+wait 34
+shot fluid-comp
 expect ^PACK .* on true$ :: lcPack('BSL_v10.1.9.zip')
 wait 200
 cmd /tp @s 300.5 201 0.5 0 -45
@@ -91,4 +111,7 @@ cmd /tp @s 144.5 100 6.5 180 6
 wait 34
 wait 30
 shot shell-bsl
+cmd /tp @s 120.5 100 6.5 180 6
+wait 34
+shot fluid-bsl
 logabsent The legacy (sky|clouds|weather) of dimension .* failed
