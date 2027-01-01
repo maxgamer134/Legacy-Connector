@@ -35,7 +35,7 @@ public class RecipesMapExtending extends ShapedRecipes {
         ItemStack map = mcc$map(inv);
         if (map.isEmpty()) return false;
         MapData data = Items.FILLED_MAP.getMapData(map, worldIn);
-        return data != null && !isExplorationMap(data) && data.scale < 4;
+        return data != null && !isExplorationMap(data) && MapData.mcc$get$scale(data) < 4;
     }
 
     private boolean isExplorationMap(MapData data) {

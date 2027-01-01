@@ -242,8 +242,9 @@ public final class MixinTargetCompat {
     public static com.llamalad7.mixinextras.injector.wrapoperation.Operation<net.minecraft.world.item.ItemStack> setPotion(com.llamalad7.mixinextras.injector.wrapoperation.Operation<net.minecraft.world.item.ItemStack> original) {
         return args -> {
             net.minecraft.world.item.ItemStack stack = (net.minecraft.world.item.ItemStack) args[0];
-            net.minecraft.world.item.ItemStack made = original.call(stack.getItem(), net.minecraft.core.registries.BuiltInRegistries.POTION.wrapAsHolder((net.minecraft.world.item.alchemy.Potion) args[1]));
-            stack.set(net.minecraft.core.component.DataComponents.POTION_CONTENTS, made.get(net.minecraft.core.component.DataComponents.POTION_CONTENTS));
+            net.minecraft.world.item.ItemStack made = original.call(stack.getItem(), HolderCompat.holder((net.minecraft.world.item.alchemy.Potion) args[1]));
+            if (args[1] == LegacyPotionUtils.empty()) LegacyPotionUtils.setPotion(stack, LegacyPotionUtils.empty());
+            else stack.set(net.minecraft.core.component.DataComponents.POTION_CONTENTS, made.get(net.minecraft.core.component.DataComponents.POTION_CONTENTS));
             return stack;
         };
     }
@@ -269,9 +270,9 @@ public final class MixinTargetCompat {
         return args -> original.call(args[0], new net.minecraft.world.level.saveddata.maps.MapId((Integer) args[1]), args[2]);
     }
 
-    /** The potion 1.20.1's {@code potion.getName(prefix)} was called on, from 1.21.1's {@code Potion.getName(potion, prefix)}: none was 1.20.1's empty potion, which the layer reads as water. */
+    /** The potion 1.20.1's {@code potion.getName(prefix)} was called on, from 1.21.1's {@code Potion.getName(potion, prefix)}: none was 1.20.1's empty potion, which a stack without one has. */
     public static net.minecraft.world.item.alchemy.Potion potionOf(java.util.Optional<net.minecraft.core.Holder<net.minecraft.world.item.alchemy.Potion>> potion) {
-        return potion.map(net.minecraft.core.Holder::value).orElseGet(() -> net.minecraft.world.item.alchemy.Potions.WATER.value());
+        return potion.map(net.minecraft.core.Holder::value).orElseGet(LegacyPotionUtils::empty);
     }
 
     /**
@@ -283,7 +284,7 @@ public final class MixinTargetCompat {
         return args -> {
             Object potion = args[0];
             java.util.Optional<net.minecraft.core.Holder<net.minecraft.world.item.alchemy.Potion>> holder = potion == potionOf(was) ? was
-                    : java.util.Optional.of(net.minecraft.core.registries.BuiltInRegistries.POTION.wrapAsHolder((net.minecraft.world.item.alchemy.Potion) potion));
+                    : LegacyPotionUtils.held((net.minecraft.world.item.alchemy.Potion) potion);
             return original.call(holder, args[1]);
         };
     }
@@ -903,7 +904,8 @@ public final class MixinTargetCompat {
             case CREDITS -> {
                 // Forge's ServerPlayer leaves the End through the win screen (1.21.1's showEndCredits does the same steps): the player is taken out of the
                 // level and comes back by respawning, so changeDimension stops at once
-                ((net.minecraft.server.level.ServerPlayer) entity).showEndCredits();
+                var leaving = (net.minecraft.server.level.ServerPlayer) entity;
+                if (org.kylebeep.legacyconnector.core.entity.EndPortalAsks.mayLeaveEnd(leaving)) leaving.showEndCredits();
                 return stay(entity, from);
             }
             case END_PLATFORM -> {
@@ -1315,7 +1317,7 @@ public final class MixinTargetCompat {
     public static Object localPotionHolder(Object result, Object original) {
         if (result == null) return null;
         if (original instanceof net.minecraft.core.Holder<?> h && h.value() == result) return original;
-        return result instanceof net.minecraft.world.item.alchemy.Potion p ? net.minecraft.core.registries.BuiltInRegistries.POTION.wrapAsHolder(p) : result;
+        return result instanceof net.minecraft.world.item.alchemy.Potion p ? HolderCompat.holder(p) : result;
     }
 
     /** A retyped list local: 1.21.1's list of recipe holders as the list of recipes 1.20.1 kept (other elements stay as they are). */

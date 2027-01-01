@@ -55,6 +55,24 @@ class ForgeIds1201Test {
         assertEquals(Items.RED_DYE, dye);
     }
 
+    /** The types converted data names come with the layer itself: a pack's kubejs folder has such recipes and loot without a 1.20.1 mod. */
+    @Test
+    void theTypesConvertedDataNamesAreRegisteredByTheLayer() throws ReflectiveOperationException {
+        assertEquals(java.util.Set.of("legacyconnector:old_fluid_data"), types(net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.FLUID_INGREDIENT_TYPES));
+        assertEquals(java.util.Set.of("legacyconnector:forge_nbt", "legacyconnector:forge_partial_nbt"), types(net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.INGREDIENT_TYPES));
+        assertEquals(java.util.Set.of("legacyconnector:in_order"), types(net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.CONDITION_CODECS));
+        assertEquals(java.util.Set.of("legacyconnector:old_attributes"), types(net.minecraft.core.registries.Registries.LOOT_FUNCTION_TYPE));
+        assertEquals(java.util.Set.of("legacyconnector:old_place", "legacyconnector:entity_has_properties"), types(net.minecraft.core.registries.Registries.LOOT_CONDITION_TYPE));
+    }
+
+    private static <T> java.util.Set<String> types(net.minecraft.resources.ResourceKey<net.minecraft.core.Registry<T>> key) throws ReflectiveOperationException {
+        var registry = new net.minecraft.core.MappedRegistry<T>(key, com.mojang.serialization.Lifecycle.stable());
+        var made = net.neoforged.neoforge.registries.RegisterEvent.class.getDeclaredConstructors()[0];
+        made.setAccessible(true);
+        ForgeIds1201.onRegisterTypes((net.neoforged.neoforge.registries.RegisterEvent) made.newInstance(key, registry));
+        return registry.keySet().stream().map(Object::toString).collect(java.util.stream.Collectors.toSet());
+    }
+
     @Test
     void aForgePartialNbtIngredientDecodes() {
         var json = JsonParser.parseString("{\"item\": \"minecraft:diamond_sword\", \"nbt\": \"{Damage: 0}\"}");

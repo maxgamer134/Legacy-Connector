@@ -11,7 +11,7 @@
   note of it.
 - **1.7.10 and 1.12.2 biomes stand on the ground of their own version:** AbyssalCraft's swamp lies about half under water and its mountains are high again. This is so in worlds created from now on; an existing world keeps its land and its biome map unless `worldgen.oldBiomeGround = all` is set.
 - **Plants of 1.7.10 and 1.12.2 mods' land stand where the old game let them stand.** Only newly made land changes: it can get other plants than before for the same seed.
-- **Baubles at a death:** soul-bound baubles of 1.7.10 mods stay worn. Other baubles of 1.7.10 and 1.12.2 mods drop after the old mods have had their say, as in the
+- **Baubles at a death:** soul-bound baubles of 1.7.10 mods stay worn (bound by an enchantment listed in Baubles' config, a list that is empty by default). Other baubles of 1.7.10 and 1.12.2 mods drop after the old mods have had their say, as in the
   original, so mods that catch drops find them. One limit, read in the code and not tried with a real grave mod: a 1.21.1 grave mod that collects the drops from the
   loader's general event and cancels it no longer gets these baubles, they stay worn; one that listens to Curios' own event still gets them.
 - **Mods for the versions in between:** mods made only for Minecraft 1.20, 1.19.3 or 1.19.4 load now, and jars are found in the folder of any release from 1.0 to 1.20.1, such as `mods/1.12.1/`. The page "Versions in between" in the wiki shows how well each release works.

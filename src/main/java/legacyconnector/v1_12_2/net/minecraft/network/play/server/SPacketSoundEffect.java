@@ -79,9 +79,9 @@ public class SPacketSoundEffect implements Packet<INetHandlerPlayClient> {
         buf.writeFloat(soundPitch);
     }
 
-    /** Handled by the modern client as the modern packet. */
     @Override
     public void processPacket(INetHandlerPlayClient handler) {
+        handler.handleSoundEffect(this);
     }
 
     @Override

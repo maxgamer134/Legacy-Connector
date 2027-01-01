@@ -19,9 +19,27 @@ public final class Minecraft1122 {
 
     private static final org.kylebeep.legacyconnector.core.client.LastHit<legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult> HIT = new org.kylebeep.legacyconnector.core.client.LastHit<>();
 
+    static {
+        org.kylebeep.legacyconnector.core.WorldStateReset.onClientLogout(HIT::clear);
+    }
+
     /** The one 1.12.2 object for a result of the game's. */
     static legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult hit(net.minecraft.world.phys.HitResult hit) {
-        return HIT.of(hit, legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult::mcc$of);
+        return HIT.of(hit, Minecraft1122::made, legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult::mcc$of);
+    }
+
+    private static legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult made(net.minecraft.world.phys.HitResult hit) {
+        var viewer = mc() == null ? null : mc().getCameraEntity();
+        var own = viewer == null ? null : own(mc().level, hit, viewer.getEyePosition(mc().getTimer().getGameTimeDeltaPartialTick(true)));
+        return own != null ? own : legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult.mcc$of(hit);
+    }
+
+    /** The object the mod's block made itself, when there is more in it than the game's result has. */
+    static legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult own(net.minecraft.world.level.Level level, net.minecraft.world.phys.HitResult hit,
+            net.minecraft.world.phys.Vec3 eye) {
+        return level != null && hit instanceof net.minecraft.world.phys.BlockHitResult at
+                && level.getBlockState(at.getBlockPos()).getBlock() instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockHostBase block && block.mcc$core() != null
+                ? block.mcc$core().ownHit(level, at, eye) : null;
     }
 
     public static void setObjectMouseOver(legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult result) {
@@ -66,7 +84,10 @@ public final class Minecraft1122 {
     }
 
     public static void refreshResources() {
-        org.kylebeep.legacyconnector.core.client.LegacyResourceRefresh.request();
+        org.kylebeep.legacyconnector.core.client.LegacyResourceRefresh.request(() -> {
+            if (legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft().getResourceManager()
+                    instanceof legacyconnector.v1_12_2.net.minecraft.client.resources.SimpleReloadableResourceManager manager) manager.mcc$asked();
+        });
     }
 
     public static void resize() {
@@ -236,15 +257,20 @@ public final class Minecraft1122 {
         return mc().getVersionType();
     }
 
-    /** Connects to a server with the game's connecting screen (GuiConnecting); a failed connection returns to the parent screen. */
-    public static void connect(legacyconnector.v1_12_2.net.minecraft.client.gui.GuiScreen parent, String host,
+    /** {@link #connect(legacyconnector.v1_12_2.net.minecraft.client.gui.GuiScreen, net.minecraft.client.multiplayer.resolver.ServerAddress, String, legacyconnector.v1_12_2.net.minecraft.client.multiplayer.ServerData)} to an address as it was typed. */
+    public static void connect(legacyconnector.v1_12_2.net.minecraft.client.gui.GuiScreen parent, String typed,
             legacyconnector.v1_12_2.net.minecraft.client.multiplayer.ServerData server) {
+        connect(parent, net.minecraft.client.multiplayer.resolver.ServerAddress.parseString(typed == null ? "" : typed), typed, server);
+    }
+
+    /** Connects to a server with the game's connecting screen (GuiConnecting); a failed connection returns to the parent screen. */
+    public static void connect(legacyconnector.v1_12_2.net.minecraft.client.gui.GuiScreen parent, net.minecraft.client.multiplayer.resolver.ServerAddress address,
+            String host, legacyconnector.v1_12_2.net.minecraft.client.multiplayer.ServerData server) {
         var mc = mc();
         net.minecraft.client.gui.screens.Screen back = parent == null ? new net.minecraft.client.gui.screens.TitleScreen() : ClientGui1122.host(parent);
         var data = server != null ? server.mcc$modern() : new net.minecraft.client.multiplayer.ServerData(host, host,
                 net.minecraft.client.multiplayer.ServerData.Type.OTHER);
-        mc.execute(() -> net.minecraft.client.gui.screens.ConnectScreen.startConnecting(back, mc,
-                net.minecraft.client.multiplayer.resolver.ServerAddress.parseString(host), data, false, null));
+        mc.execute(() -> net.minecraft.client.gui.screens.ConnectScreen.startConnecting(back, mc, address, data, false, null));
     }
 
     public static java.io.File resourcePackDir() {

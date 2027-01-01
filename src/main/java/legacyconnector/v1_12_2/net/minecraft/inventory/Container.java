@@ -149,7 +149,19 @@ public abstract class Container {
             return org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesClicks.clickRefused(this, slotId, dragType, clickType, player) ? ItemStack.EMPTY
                     : mcc$click(slotId, dragType, clickType, player);
         }
-        ItemStack before = slotId >= 0 && slotId < inventorySlots.size() ? inventorySlots.get(slotId).getStack().copy() : ItemStack.EMPTY;
+        boolean left = (dragType == 0 || dragType == 1) && slotId >= 0 && slotId < inventorySlots.size();
+        if (left && clickType == ClickType.QUICK_MOVE) {
+            ItemStack outer = mcc$told;
+            mcc$told = ItemStack.EMPTY;
+            try {
+                if (mcc$menu instanceof org.kylebeep.legacyconnector.v1_12_2.gui.LegacyMenu1122 menu) menu.mcc$modernClick(slotId, dragType, clickType);
+                return mcc$told;
+            } finally {
+                mcc$told = outer;
+            }
+        }
+        boolean answers = left && clickType == ClickType.PICKUP;
+        ItemStack before = answers ? inventorySlots.get(slotId).getStack().copy() : ItemStack.EMPTY;
         if (mcc$menu instanceof org.kylebeep.legacyconnector.v1_12_2.gui.LegacyMenu1122 menu) menu.mcc$modernClick(slotId, dragType, clickType);
         return before;
     }
@@ -344,6 +356,24 @@ public abstract class Container {
         detectAndSendChanges();
     }
 
+    /** What the running shift-click answers so far. */
+    private ItemStack mcc$told = ItemStack.EMPTY;
+
+    /** The menu asked {@link #transferStackInSlot} for a shift-click and got {@code answer}. */
+    public final void mcc$transferred(int slotId, ItemStack answer) {
+        if (answer == null || answer.isEmpty() || slotId < 0 || slotId >= inventorySlots.size()) return;
+        mcc$told = mcc$shiftAnswer(mcc$told, answer, inventorySlots.get(slotId).getStack(), !org.kylebeep.legacyconnector.util.LegacyCallers.sourceVersion(getClass()).isEmpty());
+    }
+
+    /**
+     * 1.12.2 kept the stack a round answered only when the slot still held that item, before the next round: a shift-click that moved everything at once
+     * answers nothing. Up to 1.11.2 the first round's stack was the answer, whatever was left.
+     */
+    public static ItemStack mcc$shiftAnswer(ItemStack told, ItemStack answer, ItemStack left, boolean before112) {
+        if (before112) return told.isEmpty() ? answer.copy() : told;
+        return ItemStack.areItemsEqual(left, answer) ? answer.copy() : told;
+    }
+
     public boolean canMergeSlot(ItemStack stack, Slot slot) {
         return true;
     }
@@ -525,7 +555,7 @@ public abstract class Container {
         if (recipe != null) {
             // only a recipe the game knows can be unlocked, so no other is held back
             boolean unlocked = limited && player instanceof EntityPlayerMP mp && (recipe.getRegistryName() == null
-                    || server.server.getRecipeManager().byKey(recipe.getRegistryName().mcc$modern()).isEmpty() || mp.getRecipeBook().isUnlocked(recipe));
+                    || org.kylebeep.legacyconnector.v1_12_2.bridge.RecipeViews1122.holder(server.server.getRecipeManager(), recipe) == null || mp.getRecipeBook().isUnlocked(recipe));
             boolean may = mcc$mayCraft(recipe.isDynamic(), limited, unlocked);
             result.setRecipeUsed(may ? recipe : null);
             itemstack = may ? recipe.getCraftingResult(inv) : ItemStack.EMPTY;

@@ -256,6 +256,48 @@ class ReadsAsOldBlockTest {
         assertEquals("[carved_pumpkin]", items(List.of(block.getItem(world, UP1122, world.getBlockState(UP1122)))));
     }
 
+    /** A machine reads the block, takes it away and asks for its drops then. */
+    @Test
+    void whatWasTakenAwayDropsWhatItWas() throws Exception {
+        var block = legacyconnector.v1_12_2.net.minecraft.init.Blocks.PUMPKIN;
+        for (var was : List.of(Blocks.PUMPKIN, Blocks.CARVED_PUMPKIN)) {
+            var level = BlocksLevel.withTiles(Map.of(AT, was.defaultBlockState()), false);
+            var world = new legacyconnector.v1_12_2.net.minecraft.world.World(level) {};
+            var read = world.getBlockState(AT1122);
+            world.setBlockToAir(AT1122);
+            assertTrue(level.getBlockState(AT).isAir());
+            assertEquals("[" + BuiltInRegistries.BLOCK.getKey(was).getPath() + "]", items(block.getDrops(world, AT1122, read, 0)));
+            // nothing of it stays for the next one there
+            world.setBlockState(AT1122, block.getDefaultState());
+            assertEquals("[carved_pumpkin]", items(block.getDrops(world, AT1122, read, 0)));
+        }
+    }
+
+    /** As in 1.7.10: a vein miner, a magnet or an ore scanner looks for the ore. */
+    @Test
+    void anOreInDeepslateIsTheOre() throws Exception {
+        var ores = Map.of(Blocks.DEEPSLATE_COAL_ORE, legacyconnector.v1_12_2.net.minecraft.init.Blocks.COAL_ORE, Blocks.DEEPSLATE_IRON_ORE,
+                legacyconnector.v1_12_2.net.minecraft.init.Blocks.IRON_ORE, Blocks.DEEPSLATE_GOLD_ORE, legacyconnector.v1_12_2.net.minecraft.init.Blocks.GOLD_ORE,
+                Blocks.DEEPSLATE_REDSTONE_ORE, legacyconnector.v1_12_2.net.minecraft.init.Blocks.REDSTONE_ORE, Blocks.DEEPSLATE_LAPIS_ORE,
+                legacyconnector.v1_12_2.net.minecraft.init.Blocks.LAPIS_ORE, Blocks.DEEPSLATE_DIAMOND_ORE, legacyconnector.v1_12_2.net.minecraft.init.Blocks.DIAMOND_ORE,
+                Blocks.DEEPSLATE_EMERALD_ORE, legacyconnector.v1_12_2.net.minecraft.init.Blocks.EMERALD_ORE);
+        for (var pair : ores.entrySet()) assertSame(pair.getValue(), StatesBridge1122.toLegacy(pair.getKey().defaultBlockState()).getBlock(), pair.getKey().toString());
+        assertSame(legacyconnector.v1_12_2.net.minecraft.init.Blocks.LIT_REDSTONE_ORE,
+                StatesBridge1122.toLegacy(Blocks.DEEPSLATE_REDSTONE_ORE.defaultBlockState().setValue(BlockStateProperties.LIT, true)).getBlock());
+        var iron = legacyconnector.v1_12_2.net.minecraft.init.Blocks.IRON_ORE;
+        var level = BlocksLevel.withTiles(Map.of(AT, Blocks.DEEPSLATE_IRON_ORE.defaultBlockState(), AT.above(), Blocks.IRON_ORE.defaultBlockState()), false);
+        var world = new legacyconnector.v1_12_2.net.minecraft.world.World(level) {};
+        var read = world.getBlockState(AT1122);
+        assertEquals("[deepslate_iron_ore]", items(List.of(iron.getItem(world, AT1122, read))));
+        assertEquals("[iron_ore]", items(List.of(iron.getItem(world, UP1122, read))));
+        var redstone = legacyconnector.v1_12_2.net.minecraft.init.Blocks.REDSTONE_ORE;
+        var deep = new legacyconnector.v1_12_2.net.minecraft.world.World(BlocksLevel.withTiles(Map.of(AT, Blocks.DEEPSLATE_REDSTONE_ORE.defaultBlockState()), false)) {};
+        assertEquals("[deepslate_redstone_ore]", items(List.of(redstone.getItem(deep, AT1122, deep.getBlockState(AT1122)))));
+        assertEquals("[deepslate_iron_ore]", items(iron.getDrops(world, AT1122, read, 0)));
+        world.setBlockToAir(AT1122);
+        assertEquals("[deepslate_iron_ore]", items(iron.getDrops(world, AT1122, read, 0)), "taken away before");
+    }
+
     private static String items(List<legacyconnector.v1_12_2.net.minecraft.item.ItemStack> stacks) {
         var out = new ArrayList<String>();
         for (var stack : stacks) out.add(BuiltInRegistries.ITEM.getKey(org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(stack).getItem()).getPath());

@@ -59,7 +59,7 @@ class MovingLiquids1122Test {
     void aFlowingBlockBeingPlacedMovesAlready() throws Exception {
         var level = BlocksLevel.of(Map.of());
         var water = net.minecraft.world.level.block.Blocks.WATER.defaultBlockState();
-        assertFalse(MovingLiquids1122.placing(AT, Blocks.WATER.getDefaultState()));
+        assertFalse(MovingLiquids1122.placing(AT, Blocks.STONE.getDefaultState()));
         assertTrue(MovingLiquids1122.placing(AT, Blocks.FLOWING_WATER.getDefaultState()));
         try {
             assertSame(Blocks.FLOWING_WATER, read(level, water).getBlock());
@@ -70,5 +70,43 @@ class MovingLiquids1122Test {
             MovingLiquids1122.placed();
         }
         assertSame(Blocks.WATER, read(level, water).getBlock());
+    }
+
+    @Test
+    void aStillBlockBeingPlacedStaysStill() throws Exception {
+        var level = BlocksLevel.of(Map.of());
+        var lava = net.minecraft.world.level.block.Blocks.LAVA.defaultBlockState();
+        assertFalse(MovingLiquids1122.settled(AT), "the game's own liquid");
+        assertTrue(MovingLiquids1122.placing(AT, Blocks.LAVA.getDefaultState()));
+        try {
+            assertTrue(MovingLiquids1122.settled(AT));
+            assertFalse(MovingLiquids1122.settled(AT.above()), "another one");
+            assertSame(Blocks.LAVA, read(level, lava).getBlock());
+            assertTrue(MovingLiquids1122.placing(AT, Blocks.FLOWING_LAVA.getDefaultState()), "a mod's handler makes it flow");
+            assertFalse(MovingLiquids1122.settled(AT));
+            assertSame(Blocks.FLOWING_LAVA, read(level, lava).getBlock());
+            MovingLiquids1122.placed();
+        } finally {
+            MovingLiquids1122.placed();
+        }
+        assertFalse(MovingLiquids1122.settled(AT));
+    }
+
+    /** The game schedules a new liquid's first update here; the place the layer hooks must be there. */
+    @Test
+    void theGameSchedulesTheFirstUpdateWhereItIsAsked() throws Exception {
+        var node = new org.objectweb.asm.tree.ClassNode();
+        try (var in = LiquidBlock.class.getResourceAsStream("LiquidBlock.class")) {
+            new org.objectweb.asm.ClassReader(in).accept(node, 0);
+        }
+        int calls = 0;
+        for (var method : node.methods) {
+            if (!method.name.equals("onPlace")) continue;
+            for (var insn : method.instructions) {
+                if (insn instanceof org.objectweb.asm.tree.MethodInsnNode call && ("L" + call.owner + ";" + call.name + call.desc)
+                        .equals("Lnet/minecraft/world/level/Level;scheduleTick(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/material/Fluid;I)V")) calls++;
+            }
+        }
+        assertEquals(1, calls);
     }
 }

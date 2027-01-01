@@ -95,6 +95,33 @@ class LegacyJarInspectorForge1201Test {
         }
     }
 
+    /** MagicLib asks for malilib with {@code side = 'CLIENT'}: a server without it lacks nothing. */
+    @Test
+    void theSideOfADependencyIsKept(@TempDir Path tempDir) throws Exception {
+        Path jarPath = tempDir.resolve("sided.jar");
+        StringBuilder toml = new StringBuilder("modLoader=\"javafml\"\nloaderVersion=\"[47,)\"\nlicense=\"MIT\"\n[[mods]]\nmodId=\"sided\"\nversion=\"1\"\n");
+        for (String side : List.of("CLIENT", "SERVER", "BOTH"))
+            toml.append("[[dependencies.sided]]\nmodId=\"lib").append(side.toLowerCase(java.util.Locale.ROOT)).append("\"\nmandatory=true\nversionRange=\"[1,)\"\nordering=\"")
+                    .append(side.equals("BOTH") ? "NONE" : "AFTER").append("\"\nside='").append(side).append("'\n");
+        try (ZipOutputStream output = new ZipOutputStream(Files.newOutputStream(jarPath))) {
+            output.putNextEntry(new ZipEntry("META-INF/mods.toml"));
+            output.write(toml.toString().getBytes(StandardCharsets.UTF_8));
+            output.closeEntry();
+        }
+        LegacyJar jar;
+        try (ZipFile zip = new ZipFile(jarPath.toFile())) {
+            jar = LegacyJarInspector.inspectForge1201(zip, jarPath);
+        }
+        assertNotNull(jar);
+        assertTrue(jar.mods.get(0).parsedDependencies().contains(new LegacyModDecl.Dependency("libclient", true, "AFTER", "[1,)")));
+        for (boolean client : new boolean[] {true, false}) {
+            List<LegacyDependencies.Problem> missing = LegacyDependencies.check(List.of(jar), java.util.Set.of("sided"), List.of(), client);
+            assertEquals(2, missing.size(), missing.toString());
+            assertTrue(missing.toString().contains(client ? "libclient" : "libserver"), missing.toString());
+            assertTrue(missing.toString().contains("libboth"), missing.toString());
+        }
+    }
+
     @Test
     void doesNotGuessPlaceholderOwnerForMultiModJar(@TempDir Path tempDir) throws Exception {
         Path jarPath = tempDir.resolve("multi-mod.jar");
@@ -168,7 +195,7 @@ class LegacyJarInspectorForge1201Test {
         assertEquals(java.util.List.of("first", "second"), inspected.mods.stream().map(mod -> mod.legacyId).toList());
         assertEquals("1.0", inspected.mods.get(0).version);
         assertEquals("Second", inspected.mods.get(1).name);
-        assertEquals("required-after:second;required-after:library@[1.2,2);required-none:minecraft@[1.20.1]", inspected.mods.get(0).dependencies);
+        assertEquals("required-after-client:second;required-after-client:library@[1.2,2);required-none-client:minecraft@[1.20.1]", inspected.mods.get(0).dependencies);
         assertEquals("required-none:minecraft@[1.20.1]", inspected.mods.get(1).dependencies);
     }
 

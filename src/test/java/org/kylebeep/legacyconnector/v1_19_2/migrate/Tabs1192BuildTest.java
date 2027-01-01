@@ -90,4 +90,23 @@ class Tabs1192BuildTest {
         assertTrue(Tabs1192.contents(tab).isEmpty());
         assertTrue(tab.asked > 0);
     }
+
+    /** A tab that names enchantment kinds shows their books, each at its highest level. */
+    @Test
+    void aTabsEnchantmentKindsGiveItsBooks() {
+        var all = net.minecraft.data.registries.VanillaRegistries.createLookup().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+        var tab = new Throwing();
+        NonNullList<ItemStack> none = NonNullList.create();
+        Tabs1192.books(tab, all.listElements().toList(), none);
+        assertEquals(0, none.size());
+        tab.setEnchantmentCategories(org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyEnchantmentCategory.FISHING_ROD);
+        NonNullList<ItemStack> books = NonNullList.create();
+        Tabs1192.books(tab, all.listElements().toList(), books);
+        var levels = new java.util.TreeMap<String, Integer>();
+        for (ItemStack book : books) {
+            assertTrue(book.is(net.minecraft.world.item.Items.ENCHANTED_BOOK));
+            for (var e : book.get(net.minecraft.core.component.DataComponents.STORED_ENCHANTMENTS).entrySet()) levels.put(e.getKey().unwrapKey().orElseThrow().location().getPath(), e.getIntValue());
+        }
+        assertEquals(Map.of("luck_of_the_sea", 3, "lure", 3), levels);
+    }
 }

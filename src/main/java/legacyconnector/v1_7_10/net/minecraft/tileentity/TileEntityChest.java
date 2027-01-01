@@ -255,7 +255,7 @@ public class TileEntityChest extends TileEntity implements IInventory {
             markDirty();
             return stack;
         }
-        ItemStack out = ItemStack.mcc$wrap(mcc$inv.removeItem(slot, amount));
+        ItemStack out = ItemStack.mcc$take(mcc$inv, slot, amount);
         mcc$refresh();
         return out;
     }
@@ -318,7 +318,7 @@ public class TileEntityChest extends TileEntity implements IInventory {
 
     @Override
     public boolean isUseableByPlayer(EntityPlayer player) {
-        if (mcc$inv != null) return true;
+        if (mcc$inv != null) return player == null || player.mcc$player() == null || mcc$inv.stillValid(player.mcc$player());
         return worldObj != null && worldObj.getTileEntity(xCoord, yCoord, zCoord) == this
                 && player.getDistanceSq(xCoord + 0.5D, yCoord + 0.5D, zCoord + 0.5D) <= 64.0D;
     }

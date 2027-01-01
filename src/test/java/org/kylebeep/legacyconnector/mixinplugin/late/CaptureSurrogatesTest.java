@@ -116,6 +116,11 @@ class CaptureSurrogatesTest implements Opcodes {
 
     /** Applies mixins of package {@code fixture.mixin} to {@code target} in a JVM of its own; the result is {@code out.class}. @return what it printed */
     static String run(Path dir, ClassNode target, List<ClassNode> others, List<ClassNode> mixins) throws Exception {
+        return run(dir, target, others, mixins, "fixture.json", false);
+    }
+
+    /** The same with a config of this name, as a translated mod's has one, and with or without the layer's plugin. */
+    static String run(Path dir, ClassNode target, List<ClassNode> others, List<ClassNode> mixins, String config, boolean plugin) throws Exception {
         Path root = dir.resolve("root"), log = dir.resolve("log.txt"), argFile = dir.resolve("args");
         write(root, target);
         for (ClassNode n : others) write(root, n);
@@ -124,11 +129,18 @@ class CaptureSurrogatesTest implements Opcodes {
         Path services = root.resolve("META-INF/services/org.spongepowered.asm.service.IGlobalPropertyService");
         Files.createDirectories(services.getParent());
         Files.writeString(services, FixtureMixinService.Properties.class.getName());
-        Files.writeString(root.resolve("fixture.json"), "{\"required\":true,\"package\":\"fixture.mixin\",\"compatibilityLevel\":\"JAVA_17\",\"mixins\":[" + names + "]}");
+        if (plugin) { // the jar of a translated mod
+            Path provenance = root.resolve("META-INF/legacyconnector/provenance.json");
+            Files.createDirectories(provenance.getParent());
+            Files.writeString(provenance, "{}");
+        }
+        if (plugin) Files.writeString(root.resolve("plugin.json"), "{\"package\":\"fixture.none\",\"plugin\":\"org.kylebeep.legacyconnector.mixinplugin.LegacyMixinPlugin\","
+                + "\"compatibilityLevel\":\"JAVA_21\",\"mixins\":[]}");
+        Files.writeString(root.resolve(config), "{\"required\":true,\"package\":\"fixture.mixin\",\"compatibilityLevel\":\"JAVA_17\",\"mixins\":[" + names + "]}");
         String cp = (root + File.pathSeparator + System.getProperty("java.class.path")).replace('\\', '/');
         Files.writeString(argFile, "-Xmx256m\n-Dmixin.service=" + FixtureMixinService.class.getName() + "\n-cp\n\"" + cp + "\"\n");
         Process p = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "java").toString(), "@" + argFile, GameMixinRun.class.getName(),
-                dir.resolve("out.class").toString(), "fixture.json", target.name.replace('/', '.')).redirectErrorStream(true).redirectOutput(log.toFile()).start();
+                dir.resolve("out.class").toString(), plugin ? "plugin.json," + config : config, target.name.replace('/', '.')).redirectErrorStream(true).redirectOutput(log.toFile()).start();
         if (!p.waitFor(120, TimeUnit.SECONDS)) {
             p.destroyForcibly();
             throw new AssertionError("timed out: " + Files.readString(log));

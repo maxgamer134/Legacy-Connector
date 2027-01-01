@@ -7,6 +7,7 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.target.TargetGoal;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.level.pathfinder.Path;
+import org.kylebeep.legacyconnector.core.entity.OldPaths;
 
 /** Tasks and paths of 1.13.2's mobs (forward stage Y0). */
 public final class Goals1132 {
@@ -41,18 +42,47 @@ public final class Goals1132 {
         return bits;
     }
 
-    /** {@code getPathToPos}: the search ended on the block itself, which is a distance of 0 since 1.14. */
+    /** {@code getPathToPos}: the search ended on the block itself, which is a distance of 0 since 1.14; none without a way ({@link OldPaths}). */
     public static Path createPath(PathNavigation navigation, BlockPos to) {
-        return navigation.createPath(to, 0);
+        return OldPaths.orNoneThere(navigation.createPath(to, 0));
     }
 
     /** {@code getPathToXYZ}. */
     public static Path createPath(PathNavigation navigation, double x, double y, double z) {
-        return navigation.createPath(x, y, z, 0);
+        return OldPaths.orNoneThere(navigation.createPath(x, y, z, 0));
     }
 
     /** {@code getPathToEntityLiving}. */
     public static Path createPath(PathNavigation navigation, Entity to) {
-        return navigation.createPath(to, 0);
+        return OldPaths.orNoneThere(navigation.createPath(to, 0));
     }
+
+    /** {@code tryMoveToXYZ}: to the block itself, where the game's own stops one block short; without a way the old path is given up too. */
+    public static boolean moveTo(PathNavigation navigation, double x, double y, double z, double speed) {
+        if (OWN.get(navigation.getClass())[0]) return navigation.moveTo(x, y, z, speed);
+        return navigation.moveTo(createPath(navigation, x, y, z), speed);
+    }
+
+    /** {@code tryMoveToEntityLiving}: as above, but without a way the old path stays. */
+    public static boolean moveTo(PathNavigation navigation, Entity to, double speed) {
+        if (OWN.get(navigation.getClass())[1]) return navigation.moveTo(to, speed);
+        Path path = createPath(navigation, to);
+        return path != null && navigation.moveTo(path, speed);
+    }
+
+    /** Whether a kind of navigation has its own way to a place and to an entity (the climber's, a mod's): that one is asked. */
+    private static final ClassValue<boolean[]> OWN = new ClassValue<>() {
+        @Override
+        protected boolean[] computeValue(Class<?> type) {
+            return new boolean[] {own(type, double.class, double.class, double.class, double.class), own(type, Entity.class, double.class)};
+        }
+
+        private boolean own(Class<?> type, Class<?>... arguments) {
+            try {
+                return type.getMethod("moveTo", arguments).getDeclaringClass() != PathNavigation.class;
+            } catch (NoSuchMethodException e) {
+                throw new IllegalStateException(e);
+            }
+        }
+    };
 }

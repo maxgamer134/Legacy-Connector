@@ -46,9 +46,9 @@ public class SPacketUpdateTileEntity implements Packet<INetHandlerPlayClient> {
         buf.writeCompoundTag(nbt);
     }
 
-    /** Handled by the modern client as the modern packet. */
     @Override
     public void processPacket(INetHandlerPlayClient handler) {
+        handler.handleUpdateTileEntity(this);
     }
 
     @Override

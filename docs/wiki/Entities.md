@@ -83,6 +83,11 @@ mod listens, the refused place is asked about, and without an `ALLOW` nothing sp
 
 A mod's entity is told that it fell out of the world (`outOfWorld`, `kill`) below y -64, as in 1.7.10 and 1.12.2, or below the floor of a dimension that goes deeper (`core/OldVoid`). Checked by unit tests, not in a game client.
 
+## Effects of other mobs on the client
+
+A player who starts to see a mob is told its active effects while a mod for 1.19.4 or older is loaded (`core/SeenEffects`): those versions sent them with the
+mob, 1.21.1 does not. Effects a watched mob gets or loses later are not told, as in the originals.
+
 ## Mod enchantments in a fight
 
 A legacy mod's enchantment is a generated data-driven entry without combat effects; the layer asks the mod's class where 1.21.1 reads an enchantment's data

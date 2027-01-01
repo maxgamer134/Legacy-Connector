@@ -34,6 +34,7 @@ public class SPacketSelectAdvancementsTab implements Packet<INetHandlerPlayClien
 
     @Override
     public void processPacket(INetHandlerPlayClient handler) {
+        handler.handleSelectAdvancementsTab(this);
     }
 
     @Override

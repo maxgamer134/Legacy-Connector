@@ -45,6 +45,9 @@ final class CallAdapter1201 implements Opcodes {
     static final String HOLDERS = Mc1201Tables.HELPER_PACKAGE + "HolderCompat";
     static final String BUF = "net/minecraft/network/FriendlyByteBuf";
     private static final String DROPPABLE = "Lnet/minecraft/resources/ResourceLocation;";
+    /** 1.20.1's {@code ArmorMaterial}: an interface then, a record in a registry now, so a holder of it is turned into the stand-in and back. */
+    static final String ARMOR = Mc1201Tables.HELPER_PACKAGE + "LegacyArmorMaterial";
+    private static final String ARMOR_COMPAT = Mc1201Tables.HELPER_PACKAGE + "ArmorCompat";
     private static final String TAG_MODIFIER = "net/minecraft/world/level/levelgen/structure/templatesystem/rule/blockentity/RuleBlockEntityModifier";
     static final String REGISTRY_BUF = "net/minecraft/network/RegistryFriendlyByteBuf";
 
@@ -199,7 +202,7 @@ final class CallAdapter1201 implements Opcodes {
         if (t.equals(HOLDER) && registryValue(f) && !lookup.assignable(f, HOLDER)) return Conv.TO_HOLDER;
         // a supplier of a registry value became the value's holder: a supplier of it again, not the value
         if (f.equals(HOLDER) && t.equals(SUPPLIER)) return Conv.HOLDER_SUPPLIER;
-        if (f.equals(HOLDER) && !standIn(t)) return Conv.UNWRAP_HOLDER;
+        if (f.equals(HOLDER) && (!standIn(t) || t.equals(ARMOR))) return Conv.UNWRAP_HOLDER;
         if (f.equals("java/lang/Object") || lookup.assignable(t, f)) return Conv.NARROW; // the new parameter is a subtype of what the mod passes
         return null;
     }
@@ -228,7 +231,7 @@ final class CallAdapter1201 implements Opcodes {
         if (lookup.assignable(t, f)) return Conv.CAST; // the new method answers a supertype: the old call's type is cast back
         // a supplier of a registry value became the value's holder: a supplier of it again, not the value
         if (f.equals(HOLDER) && t.equals(SUPPLIER)) return Conv.HOLDER_SUPPLIER;
-        if (f.equals(HOLDER) && !standIn(t)) return Conv.UNWRAP_HOLDER;
+        if (f.equals(HOLDER) && (!standIn(t) || t.equals(ARMOR))) return Conv.UNWRAP_HOLDER;
         if (t.equals(HOLDER) && registryValue(f)) return Conv.TO_HOLDER;
         // the value became a holder of it (a registry entry is a DeferredHolder in 1.21.1): the holder's get() is the old value
         if (!f.equals(SUPPLIER) && lookup.assignable(f, SUPPLIER)) return Conv.UNWRAP_SUPPLIER;
@@ -255,11 +258,11 @@ final class CallAdapter1201 implements Opcodes {
     }
 
     /**
-     * A type whose values a registry may hold (a Minecraft class outside the id and tag types, or the legacy enchantment stand-in): only such a value is
+     * A type whose values a registry may hold (a Minecraft class outside the id and tag types, or the stand-ins of enchantments and armor materials): only such a value is
      * wrapped into a Holder, never a name or a key that merely looks up one.
      */
     private static boolean registryValue(String internalName) {
-        if (internalName.equals(Mc1201Tables.HELPER_PACKAGE + "LegacyEnchantment")) return true;
+        if (internalName.equals(Mc1201Tables.HELPER_PACKAGE + "LegacyEnchantment") || internalName.equals(ARMOR)) return true;
         return internalName.startsWith("net/minecraft/") && !internalName.startsWith("net/minecraft/resources/") && !internalName.startsWith("net/minecraft/tags/")
                 && !internalName.equals(HOLDER) && !internalName.startsWith("net/minecraft/core/Holder");
     }
@@ -296,6 +299,11 @@ final class CallAdapter1201 implements Opcodes {
                 continue;
             }
             before.add(new VarInsnNode(o[a.from].getOpcode(ILOAD), slot[a.from]));
+            if (a.conv == Conv.TO_HOLDER && o[a.from].getSort() == Type.OBJECT && o[a.from].getInternalName().equals(ARMOR)) {
+                // an item being made registers its material, a question about one does not (ArmorCompat)
+                before.add(new MethodInsnNode(INVOKESTATIC, ARMOR_COMPAT, call.name.equals("<init>") ? "holder" : "lookup", "(L" + ARMOR + ";)L" + HOLDER + ";", false));
+                continue;
+            }
             convert(before, a.conv, n[j]);
         }
         InsnList after = new InsnList();
@@ -346,6 +354,10 @@ final class CallAdapter1201 implements Opcodes {
             case F2D -> out.add(new InsnNode(Opcodes.F2D));
             case TO_HOLDER -> out.add(new MethodInsnNode(INVOKESTATIC, HOLDERS, "holderOf", "(Ljava/lang/Object;)L" + HOLDER + ";", false));
             case UNWRAP_HOLDER -> {
+                if (target.getSort() == Type.OBJECT && target.getInternalName().equals(ARMOR)) {
+                    out.add(new MethodInsnNode(INVOKESTATIC, ARMOR_COMPAT, "material", "(L" + HOLDER + ";)L" + ARMOR + ";", false));
+                    return;
+                }
                 out.add(new MethodInsnNode(INVOKESTATIC, HOLDERS, "valueOf", "(L" + HOLDER + ";)Ljava/lang/Object;", false));
                 out.add(new TypeInsnNode(CHECKCAST, target.getSort() == Type.ARRAY ? target.getDescriptor() : target.getInternalName()));
             }
@@ -369,10 +381,27 @@ final class CallAdapter1201 implements Opcodes {
 
     /** Rewrites a field instruction to the field's new type; the value is converted right after a read or right before a write. */
     static void applyField(MethodNode m, org.objectweb.asm.tree.FieldInsnNode fi, String newDesc, Conv c) {
+        applyField(m, fi, newDesc, c, Type.getType(fi.desc));
+    }
+
+    /**
+     * What a read of a field leaves for the mod. A library's enum of materials or the like had constants of its own type; when they became holders
+     * ({@code Holder<ArmorMaterial> COPPER}), what they hold ({@code held}, null: not known) is no longer of that type, and the mod goes on with the
+     * interface the enum had.
+     */
+    static Type readAs(Type oldType, String held, Lookup lookup) {
+        if (held == null || oldType.getSort() != Type.OBJECT) return oldType;
+        String old = oldType.getInternalName();
+        if (held.equals("net/minecraft/world/item/ArmorMaterial")) return old.startsWith("net/minecraft/") ? oldType : Type.getObjectType(ARMOR);
+        return lookup.assignable(held, old) || lookup.assignable(old, held) ? oldType : Type.getObjectType(held);
+    }
+
+    /** As above; {@code readAs} is the type a read leaves ({@link #readAs}). */
+    static void applyField(MethodNode m, org.objectweb.asm.tree.FieldInsnNode fi, String newDesc, Conv c, Type readAs) {
         boolean read = fi.getOpcode() == GETFIELD || fi.getOpcode() == GETSTATIC;
-        Type oldType = Type.getType(fi.desc), newType = Type.getType(newDesc);
+        Type newType = Type.getType(newDesc);
         InsnList l = new InsnList();
-        convert(l, c, read ? oldType : newType);
+        convert(l, c, read ? readAs : newType);
         if (read) m.instructions.insert(fi, l);
         else m.instructions.insertBefore(fi, l);
         fi.desc = newDesc;

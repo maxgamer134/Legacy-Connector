@@ -2,6 +2,7 @@ package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
@@ -30,6 +31,26 @@ class DataContainment1201Test {
     void otherMessagesNameNothing() {
         assertTrue(DataContainment1201.unboundIds("Failed to parse either").isEmpty());
         assertTrue(DataContainment1201.unboundIds("Unbound values in registry ResourceKey[minecraft:root / minecraft:worldgen/biome]").isEmpty());
+    }
+
+    /** A mod's feature type and its configured feature share an id; the entry is missing, and the six entries of that type are not. */
+    @Test
+    void anEntryOfATypeDoesNotNameTheMissingEntryOfTheSameId() {
+        var missing = java.util.Set.of("m:scarecrow");
+        assertNull(DataContainment1201.names("{\"type\":\"m:scarecrow\",\"config\":{\"body\":{\"Name\":\"m:scarecrow\"}}}", missing));
+        assertNull(DataContainment1201.names("{\"type\":\"legacyconnector:decorated_1171\",\"config\":{\"feature\":{\"type\":\"m:scarecrow\",\"config\":{}},\"placement\":[]}}",
+                missing));
+        assertNull(DataContainment1201.names("{\"elements\":[{\"element_type\":\"m:scarecrow\",\"processors\":[{\"processor_type\":\"m:scarecrow\"}]}]}", missing));
+        assertEquals("m:scarecrow", DataContainment1201.names("{\"feature\":\"m:scarecrow\",\"placement\":[]}", missing));
+        assertEquals("m:scarecrow", DataContainment1201.names("{\"features\":[[],[\"m:scarecrow\"]]}", missing));
+    }
+
+    @Test
+    void aDimensionNamesItsTypeAndVanillaIdsGoUnprefixed() {
+        assertEquals("m:deep", DataContainment1201.names("{\"type\":\"m:deep\",\"generator\":{\"type\":\"minecraft:noise\"}}", java.util.Set.of("m:deep")));
+        assertNull(DataContainment1201.names("{\"type\":\"m:own\",\"generator\":{\"type\":\"m:deep\"}}", java.util.Set.of("m:deep")));
+        assertEquals("minecraft:plains", DataContainment1201.names("{\"biome\":\"plains\"}", java.util.Set.of("minecraft:plains")));
+        assertNull(DataContainment1201.names("not json {", java.util.Set.of("m:deep")));
     }
 
     /** A 1.17 mod's copy of a vanilla biome does not decode: the versions below it are offered, the nearest first, and none above it. */

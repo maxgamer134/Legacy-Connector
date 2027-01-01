@@ -223,12 +223,30 @@ public final class UnloadingChunk {
      */
     public static boolean keeps(LevelAccessor ofLevel, BlockPos at, BlockState state, int flags) {
         if (!leavingTile() || level != ofLevel || pos != ChunkPos.asLong(at) || !(ofLevel instanceof ServerLevel server) || !(chunk instanceof LevelChunk going)
-                || server.isOutsideBuildHeight(at) || going.getBlockState(at) == state) return false;
+                || server.isOutsideBuildHeight(at)) return false;
+        if (going.getBlockState(at) == state) {
+            // 1.12.2's furnace writes the same state twice: its onBlockAdded had turned it after the first write
+            if (!DeferredGenWrites.waits(server, at)) return false;
+            DeferredGenWrites.metadataWhenLoadedAgain(server, at, state);
+            return true;
+        }
         if (replaced == null) replaced = new java.util.HashMap<>(2);
         replaced.putIfAbsent(at.immutable(), going.getBlockState(at));
         going.getSection(going.getSectionIndex(at.getY())).setBlockState(at.getX() & 15, at.getY() & 15, at.getZ() & 15, state);
         DeferredGenWrites.whenLoadedAgain(server, at, state);
         if ((flags & Block.UPDATE_NEIGHBORS) != 0) tellLater(server, at, state);
+        return true;
+    }
+
+    /**
+     * The same for a metadata write of 1.7.10 to a block that waits already ({@link #keeps}). The old game had run the block's {@code onBlockAdded} at the
+     * write of the block, where it took a direction of its own, and the metadata counted after it; here it runs when the block is placed, and the metadata
+     * counts again after it. False when no block waits there: then it is a write like any other.
+     */
+    public static boolean keepsMetadata(LevelAccessor ofLevel, BlockPos at, BlockState state, int flags) {
+        if (!leavingTile() || level != ofLevel || pos != ChunkPos.asLong(at) || !(ofLevel instanceof ServerLevel server) || !DeferredGenWrites.waits(server, at)) return false;
+        keeps(ofLevel, at, state, flags);
+        DeferredGenWrites.metadataWhenLoadedAgain(server, at, state);
         return true;
     }
 

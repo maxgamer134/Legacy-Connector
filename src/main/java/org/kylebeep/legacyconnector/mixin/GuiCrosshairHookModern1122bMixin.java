@@ -6,6 +6,7 @@ import net.minecraft.client.CameraType;
 import net.minecraft.client.gui.Gui;
 import org.kylebeep.legacyconnector.mixinplugin.CoremodHook;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesModern1122b;
+import org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesBodies1122;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
@@ -20,5 +21,17 @@ public abstract class GuiCrosshairHookModern1122bMixin {
     private boolean legacyconnector$coremodModernCrosshairMode(CameraType instance, Operation<Boolean> original) {
         boolean value = original.call(instance);
         return CoremodSitesModern1122b.Client.CROSSHAIR.listed() ? CoremodSitesModern1122b.Client.crosshairFirstPerson(value) : value;
+    }
+
+    @org.spongepowered.asm.mixin.injection.Inject(method = "renderCrosshair", at = @At("HEAD"), cancellable = true, require = 0)
+    private void legacyconnector$coremodBodies1122Crosshair(net.minecraft.client.gui.GuiGraphics graphics, net.minecraft.client.DeltaTracker delta,
+            org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) {
+        if (CoremodSitesBodies1122.CROSSHAIR_LEFT.listed() && CoremodSitesBodies1122.crosshairLeft(graphics, delta.getGameTimeDeltaPartialTick(true))) ci.cancel();
+    }
+
+    @org.spongepowered.asm.mixin.injection.Inject(method = "renderItemHotbar", at = @At("RETURN"), require = 0)
+    private void legacyconnector$coremodBodies1122Hotbar(net.minecraft.client.gui.GuiGraphics graphics, net.minecraft.client.DeltaTracker delta,
+            org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) {
+        if (CoremodSitesBodies1122.HOTBAR.listed()) CoremodSitesBodies1122.hotbar(graphics, delta.getGameTimeDeltaPartialTick(true));
     }
 }

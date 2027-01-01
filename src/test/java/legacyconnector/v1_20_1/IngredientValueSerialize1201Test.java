@@ -51,7 +51,14 @@ class IngredientValueSerialize1201Test {
 
     @Test
     void theGamesItemValueStillGoesThroughTheCodec() {
-        JsonObject json = ForgeApiTail1201.ingredientValueSerialize(new Ingredient.ItemValue(new ItemStack(Items.DIRT)));
-        assertEquals("minecraft:dirt", json.get("item").getAsString());
+        Ingredient.Value value = new Ingredient.ItemValue(new ItemStack(Items.DIRT));
+        assertEquals("minecraft:dirt", ForgeApiTail1201.ingredientValueSerialize(value).get("item").getAsString());
+    }
+
+    /** A call on the item or tag value itself is translated to a helper that takes exactly that class. */
+    @Test
+    void aCallOnTheValuesOwnClassIsAnsweredToo() {
+        assertEquals("minecraft:dirt", ForgeApiTail1201.ingredientValueSerialize(new Ingredient.ItemValue(new ItemStack(Items.DIRT))).get("item").getAsString());
+        assertEquals("minecraft:planks", ForgeApiTail1201.ingredientValueSerialize(new Ingredient.TagValue(net.minecraft.tags.ItemTags.PLANKS)).get("tag").getAsString());
     }
 }

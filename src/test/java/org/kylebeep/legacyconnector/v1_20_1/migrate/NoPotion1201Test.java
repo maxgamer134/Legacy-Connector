@@ -1,6 +1,7 @@
 package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -25,7 +26,7 @@ class NoPotion1201Test {
     @BeforeAll
     static void boot() {
         GameForTests.boot();
-        none = Potions.WATER.value();
+        none = LegacyPotionUtils.empty();
     }
 
     @Test
@@ -41,6 +42,31 @@ class NoPotion1201Test {
         assertSame(none, LegacyPotionUtils.getPotion(new ItemStack(Items.POTION)));
         assertSame(none, LegacyPotionUtils.getPotion(new CompoundTag()));
         assertSame(none, LegacyPotionUtils.getPotion((CompoundTag) null));
+    }
+
+    @Test
+    void noPotionIsNotWater() {
+        ItemStack water = PotionContents.createItemStack(Items.POTION, Potions.WATER), stone = new ItemStack(Items.STONE);
+        assertSame(Potions.WATER.value(), LegacyPotionUtils.getPotion(water));
+        assertNotSame(LegacyPotionUtils.getPotion(stone), LegacyPotionUtils.getPotion(water));
+        // given none, a bottle is one without a potion again and can be saved
+        LegacyPotionUtils.setPotion(water, none);
+        assertSame(none, LegacyPotionUtils.getPotion(water));
+        assertSame(none, LegacyPotionUtils.getPotion(ItemStackNbt.of(ItemStackNbt.save(water, new CompoundTag()))));
+        assertEquals("item.minecraft.potion.effect.empty", MiddleCompat.potionName(none, "item.minecraft.potion.effect."));
+        assertEquals(ResourceLocation.parse("empty"), ((net.minecraft.core.DefaultedRegistry) RoundCompat.defaulted(BuiltInRegistries.POTION)).getKey(none));
+        assertSame(Potions.WATER, HolderCompat.holder(none));
+    }
+
+    @Test
+    void effectsOfItsOwnAreAdded() {
+        ItemStack stack = new ItemStack(Items.POTION);
+        var speed = new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED, 20);
+        var luck = new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.LUCK, 20);
+        LegacyPotionUtils.setCustomEffects(stack, java.util.List.of(speed));
+        LegacyPotionUtils.setCustomEffects(stack, java.util.List.of(luck));
+        LegacyPotionUtils.setCustomEffects(stack, java.util.List.of());
+        assertEquals(java.util.List.of(speed, luck), LegacyPotionUtils.getCustomEffects(stack));
     }
 
     @Test

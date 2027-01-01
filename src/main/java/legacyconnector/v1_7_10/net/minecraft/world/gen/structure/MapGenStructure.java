@@ -97,7 +97,8 @@ public abstract class MapGenStructure extends MapGenBase {
 
     public boolean hasStructureAt(int x, int y, int z) {
         mcc$loadKnown();
-        return this.func_143028_c(x, y, z) != null;
+        return this.func_143028_c(x, y, z) != null || mcc$gamesHere() && org.kylebeep.legacyconnector.v1_7_10.bridge.GameStructures1710.inPiece(this.worldObj,
+                org.kylebeep.legacyconnector.v1_7_10.bridge.GameStructures1710.kinds(getStructureName()), new net.minecraft.core.BlockPos(x, y, z));
     }
 
     /** The saved starts, once the generator knows its world (without one they would be looked for nowhere, for good). */
@@ -123,7 +124,8 @@ public abstract class MapGenStructure extends MapGenBase {
             StructureStart start = (StructureStart) o;
             if (start != null && start.isSizeableStructure() && start.getBoundingBox().intersectsWith(x, z, x, z)) return true;
         }
-        return false;
+        return mcc$gamesHere() && org.kylebeep.legacyconnector.v1_7_10.bridge.GameStructures1710.inBox(this.worldObj,
+                org.kylebeep.legacyconnector.v1_7_10.bridge.GameStructures1710.kinds(getStructureName()), new net.minecraft.core.BlockPos(x, y, z));
     }
 
     public ChunkPosition getNearestInstance(World world, int x, int y, int z) {
@@ -164,6 +166,10 @@ public abstract class MapGenStructure extends MapGenBase {
             }
         }
         if (found != null) return found;
+        if (mcc$gamesHere()) {
+            var at = org.kylebeep.legacyconnector.v1_7_10.bridge.GameStructures1710.nearest(this.worldObj, getStructureName(), x, y, z);
+            if (at != null) return new ChunkPosition(at.getX(), at.getY(), at.getZ());
+        }
         List list = this.getCoordList();
         if (list != null) {
             ChunkPosition nearest = null;
@@ -295,6 +301,24 @@ public abstract class MapGenStructure extends MapGenBase {
         var provider = this.worldObj == null ? null : World.mcc$get$provider(this.worldObj);
         if (provider == null) return true;
         return provider.dimensionId == home && !org.kylebeep.legacyconnector.core.worldgen.OldStructures.in(this.worldObj.mcc$levelObject());
+    }
+
+    /** The dimension in which the modern game builds what this class built; null for a generator that is not the old game's own. */
+    private static Integer mcc$home(Class<?> generator) {
+        if (generator == MapGenNetherBridge.class) return -1;
+        return generator == MapGenScatteredFeature.class || generator == MapGenVillage.class || generator == MapGenMineshaft.class || generator == MapGenStronghold.class
+                ? 0 : null;
+    }
+
+    /** Whether the modern game's structures answer for this generator in the world it was given. */
+    protected final boolean mcc$gamesHere() {
+        Integer home = this.worldObj == null ? null : mcc$home(getClass());
+        return home != null && mcc$gamesOwn(getClass(), home);
+    }
+
+    /** The old game's own generators of a chunk provider knew their world from its first chunk on; here the modern game makes the chunks. */
+    public static void mcc$of(World world, MapGenBase... generators) {
+        for (MapGenBase g : generators) if (g instanceof MapGenStructure s && s.worldObj == null && mcc$home(s.getClass()) != null) s.worldObj = world;
     }
 
     protected abstract boolean canSpawnStructureAtCoords(int x, int z);

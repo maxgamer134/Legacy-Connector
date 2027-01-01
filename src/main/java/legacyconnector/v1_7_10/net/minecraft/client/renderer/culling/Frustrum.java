@@ -3,10 +3,11 @@ package legacyconnector.v1_7_10.net.minecraft.client.renderer.culling;
 import legacyconnector.v1_7_10.net.minecraft.util.AxisAlignedBB;
 
 /**
- * The camera frustum: world boxes against the frustum the game draws the level with. The position set is not used: 1.7.10 subtracted it because its
- * planes were relative to the viewer, the modern frustum knows where its camera is.
+ * The camera frustum. Its planes are relative to the viewer, so a box is tested less the position set. A mod that draws a structure of its own sets the
+ * viewer's place counted from the structure's corner and asks with boxes counted from there too.
  */
 public class Frustrum implements ICamera {
+    private ClippingHelper clippingHelper = ClippingHelperImpl.getInstance();
     public double xPosition;
     public double yPosition;
     public double zPosition;
@@ -26,8 +27,6 @@ public class Frustrum implements ICamera {
     public boolean isBoxInFrustum(double minX, double minY, double minZ, double maxX, double maxY, double maxZ) {
         double size = maxX - minX + (maxY - minY) + (maxZ - minZ);
         if (Double.isInfinite(size) || Double.isNaN(size)) return true; // TileEntity.INFINITE_EXTENT_AABB
-        var renderer = net.minecraft.client.Minecraft.getInstance() == null ? null : net.minecraft.client.Minecraft.getInstance().levelRenderer;
-        var frustum = renderer == null ? null : renderer.getFrustum();
-        return frustum == null || frustum.isVisible(new net.minecraft.world.phys.AABB(minX, minY, minZ, maxX, maxY, maxZ));
+        return clippingHelper.isBoxInFrustum(minX - xPosition, minY - yPosition, minZ - zPosition, maxX - xPosition, maxY - yPosition, maxZ - zPosition);
     }
 }

@@ -8,4 +8,9 @@ public interface LegacyStateSlot {
     int legacyconnector$meta1710();
 
     void legacyconnector$setMeta1710(int metaPlusOne);
+
+    /** What kind of state this is to writes of old code ({@code core.WrittenKinds}), 0 while unknown. Never changes either. */
+    int legacyconnector$writtenKinds();
+
+    void legacyconnector$setWrittenKinds(int kinds);
 }

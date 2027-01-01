@@ -117,6 +117,9 @@ public class ItemBlock extends Item {
         if (state.getBlock() == block) {
             setTileEntityNBT(world, player, pos, stack);
             block.onBlockPlacedBy(world, pos, state, player, stack);
+            if (player instanceof legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayerMP placer) {
+                legacyconnector.v1_12_2.net.minecraft.advancements.CriteriaTriggers.PLACED_BLOCK.trigger(placer, pos, stack);
+            }
         }
         return true;
     }

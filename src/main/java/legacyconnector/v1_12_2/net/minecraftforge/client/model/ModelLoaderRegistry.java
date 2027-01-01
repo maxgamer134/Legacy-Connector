@@ -535,16 +535,15 @@ public class ModelLoaderRegistry {
                 return game;
             }
             var key = net.minecraft.client.resources.model.ModelResourceLocation.standalone(location.mcc$modern());
-            var modern = org.kylebeep.legacyconnector.v1_12_2.client.CustomModels1122.bakingModel(key);
-            if (modern == null) modern = net.minecraft.client.Minecraft.getInstance().getModelManager().getModel(key);
-            var missing = org.kylebeep.legacyconnector.v1_12_2.client.Models1122.missingModern();
-            if ((modern == null || modern == missing) && !location.getPath().startsWith("builtin/")) {
+            var modern = org.kylebeep.legacyconnector.v1_12_2.client.Models1122.gameModel(key);
+            if (modern == null && !location.getPath().startsWith("builtin/")) {
                 // first asked for while the models are baked (ModelBakeEvent, the parts a tile entity's renderer draws): too late for the game to load it, but
                 // Forge read a model the moment a mod asked for it
                 var own = org.kylebeep.legacyconnector.v1_12_2.client.JsonBake1122.bake(location.mcc$modern(), ModelLoader.defaultTextureGetter());
                 if (own != null) return own;
             }
-            return org.kylebeep.legacyconnector.v1_12_2.client.Models1122.legacy(modern == null ? missing : modern);
+            return org.kylebeep.legacyconnector.v1_12_2.client.Models1122.legacy(
+                    modern == null ? org.kylebeep.legacyconnector.v1_12_2.client.Models1122.missingModern() : modern);
         }
     }
 

@@ -16,6 +16,11 @@ public class BlockMatcher implements Predicate<IBlockState> {
         return new BlockMatcher(block);
     }
 
+    /** The block whose states it takes. */
+    public Block mcc$block() {
+        return block;
+    }
+
     @Override
     public boolean apply(IBlockState state) {
         return state != null && state.getBlock() == block;

@@ -100,8 +100,9 @@ public final class ForestryBridge {
         BackpackManager.backpackInterface = new Backpacks();
         // Forestry 4's registry names (findItem("Forestry", ...), recipe entries) as the CE items
         int names = LegacyItemNames.install();
-        AlleleRegistry.LOG.info("Forestry bridge installed: legacy forestry.api runs on Forestry {}; {} Forestry 4 item names mapped",
-                ModList.get().getModContainerById("forestry").map(c -> c.getModInfo().getVersion().toString()).orElse("?"), names);
+        int blocks = LegacyBlockNames.install();
+        AlleleRegistry.LOG.info("Forestry bridge installed: legacy forestry.api runs on Forestry {}; {} Forestry 4 item names and {} block names mapped",
+                ModList.get().getModContainerById("forestry").map(c -> c.getModInfo().getVersion().toString()).orElse("?"), names, blocks);
     }
 
     private static String tabId(CreativeModeTab tab) {

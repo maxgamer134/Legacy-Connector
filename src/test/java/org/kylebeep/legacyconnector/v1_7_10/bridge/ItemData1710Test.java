@@ -354,7 +354,7 @@ class ItemData1710Test {
         assertSame(tag, stack.getTagCompound());
         tag.setInteger("other", 1);
         assertSame(tag, stack.getTagCompound());
-        stack.mcc$modern().set(DataComponents.MAX_STACK_SIZE, 7);
+        stack.mcc$modern().set(DataComponents.CREATIVE_SLOT_LOCK, net.minecraft.util.Unit.INSTANCE); // never saved
         assertSame(tag, stack.getTagCompound(), "a component the tag does not show");
     }
 

@@ -379,6 +379,11 @@ class StoppedServerViewsTest {
         var release = stacks.getDeclaredMethod("release", server.getType());
         release.setAccessible(true);
         release.invoke(null, server.get(null));
+        // the views kept beside the stacks where no mixin runs; in a game each is on its stack and goes with it
+        var views = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.class.getDeclaredField("VIEWS");
+        views.setAccessible(true);
+        ((Map<?, ?>) views.get(null)).clear();
+        org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.flushViews();
     }
 
     private static net.minecraft.world.entity.item.ItemEntity item(net.minecraft.world.level.Level level) throws Exception {

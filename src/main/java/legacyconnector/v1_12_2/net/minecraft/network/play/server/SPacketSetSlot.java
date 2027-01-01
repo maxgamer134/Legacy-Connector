@@ -46,9 +46,9 @@ public class SPacketSetSlot implements Packet<INetHandlerPlayClient> {
         buf.writeItemStack(item);
     }
 
-    /** Handled by the modern client as the modern packet. */
     @Override
     public void processPacket(INetHandlerPlayClient handler) {
+        handler.handleSetSlot(this);
     }
 
     @Override

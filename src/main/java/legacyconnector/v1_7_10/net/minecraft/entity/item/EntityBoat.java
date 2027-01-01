@@ -15,11 +15,14 @@ import legacyconnector.v1_7_10.net.minecraft.world.World;
 import net.minecraft.world.entity.vehicle.Boat;
 
 /**
- * 1.7.10 boat. A mod's boat keeps 1.7.10's watcher slots (17 time since hit, 18 forward direction, 19 damage taken); a view of a
- * modern boat reads and writes the boat's own hurt time, hurt direction and damage. A mod's boat that inherits them is boarded, hit, broken and
- * steered by 1.7.10's rules; the private fields keep their old names, which mods read by reflection.
+ * 1.7.10 boat. The plain one a mod makes is the game's boat of today, as with carts; a view of any such boat reads and writes the boat's own hurt time,
+ * hurt direction and damage. A mod's subclass keeps 1.7.10's watcher slots (17 time since hit, 18 forward direction, 19 damage taken); one that inherits
+ * them is boarded, hit, broken and steered by 1.7.10's rules; the private fields keep their old names, which mods read by reflection.
  */
 public class EntityBoat extends Entity {
+    /** 1.7.10's boat heads 90 degrees to the right of its yaw ({@code ItemBoat} and the boat's own turning), today's along it. */
+    private static final float MCC$BOW = -90.0F;
+
     private boolean isBoatEmpty = true;
     private double speedMultiplier = 0.07D;
     private int boatPosRotationIncrements;
@@ -38,16 +41,37 @@ public class EntityBoat extends Entity {
         mcc$kindSize(1.5F, 0.6F);
         yOffset = 0.3F;
         mcc$posYShift = yOffset;
+        if (mcc$standsForGames()) mcc$yawShift = MCC$BOW;
     }
 
     public EntityBoat(World world, double x, double y, double z) {
         this(world);
         setPosition(x, y + yOffset, z);
+        mcc$set$motionX(this, 0.0D);
+        mcc$set$motionY(this, 0.0D);
+        mcc$set$motionZ(this, 0.0D);
+        mcc$set$prevPosX(this, x);
+        mcc$set$prevPosY(this, y);
+        mcc$set$prevPosZ(this, z);
     }
 
     /** View of a modern boat (mods test and cast vanilla boats against this class). */
     public EntityBoat(Boat modern) {
         super(modern);
+        yOffset = 0.3F;
+        mcc$posYShift = yOffset;
+        mcc$yawShift = MCC$BOW;
+    }
+
+    @Override
+    protected void readEntityFromNBT(legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound tag) {
+        if (mcc$keepsOwn(tag) && !tag.hasKey("Type")) mcc$readOldPlace(); // today's save names the wood
+    }
+
+    /** One made without a world has the old bow too, when a boat of the game is drawn for it. */
+    @Override
+    public float mcc$gamesYaw(float old) {
+        return mcc$entity == null ? old - MCC$BOW : super.mcc$gamesYaw(old);
     }
 
     /** A mod's boat keeps its legacy posY {@code yOffset} above its bottom, as 1.7.10 did. */
@@ -129,7 +153,7 @@ public class EntityBoat extends Entity {
 
     @Override
     public double getMountedYOffset() {
-        return mcc$hosted() ? -0.30000001192092896D : super.getMountedYOffset();
+        return -0.30000001192092896D;
     }
 
     @Override

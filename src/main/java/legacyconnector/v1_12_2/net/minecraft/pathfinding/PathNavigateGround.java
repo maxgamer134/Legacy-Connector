@@ -32,6 +32,34 @@ public class PathNavigateGround extends PathNavigate {
         return nodeProcessor;
     }
 
+    /** To the ground below a place in the air and to the first free place above a solid one. The game's navigation does this for its own search. */
+    @Override
+    public Path getPathToPos(BlockPos pos) {
+        return super.getPathToPos(pos != null && mcc$customPathing() ? mcc$onGround(pos) : pos);
+    }
+
+    private BlockPos mcc$onGround(BlockPos pos) {
+        World w = Entity.mcc$get$world(entity);
+        if (w == null) return pos;
+        int bottom = w.mcc$buildBottom();
+        if (w.getBlockState(pos).getMaterial() == Material.AIR) {
+            BlockPos down = pos.down();
+            while (down.getY() > bottom && w.getBlockState(down).getMaterial() == Material.AIR) down = down.down();
+            if (down.getY() > bottom) return down.up();
+            while (down.getY() < w.getHeight() && w.getBlockState(down).getMaterial() == Material.AIR) down = down.up();
+            pos = down;
+        }
+        if (!w.getBlockState(pos).getMaterial().isSolid()) return pos;
+        BlockPos up = pos.up();
+        while (up.getY() < w.getHeight() && w.getBlockState(up).getMaterial().isSolid()) up = up.up();
+        return up;
+    }
+
+    @Override
+    public Path getPathToEntityLiving(Entity target) {
+        return target == null ? null : getPathToPos(new BlockPos(target));
+    }
+
     @Override
     protected boolean canNavigate() {
         return entity != null && (Entity.mcc$get$onGround(entity) || getCanSwim() && isInLiquid() || entity.isRiding());

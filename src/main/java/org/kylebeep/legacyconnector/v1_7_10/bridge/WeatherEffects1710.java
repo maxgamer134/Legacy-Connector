@@ -17,7 +17,7 @@ import org.slf4j.LoggerFactory;
  */
 public final class WeatherEffects1710 {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/Entities");
-    /** No weather effect of 1.7.10 lasted more than a few ticks; one that never dies is dropped. */
+    /** No lightning of 1.7.10 lasted more than a few ticks; one that never dies is dropped. Other effects end when they say so. */
     private static final int MAX_TICKS = 200;
     private static final List<Effect> ACTIVE = new ArrayList<>();
     private static boolean listening;
@@ -58,7 +58,7 @@ public final class WeatherEffects1710 {
             boolean done = true;
             try {
                 e.entity.onUpdate();
-                done = Entity.mcc$get$isDead(e.entity) || ++e.ticks >= MAX_TICKS;
+                done = Entity.mcc$get$isDead(e.entity) || ++e.ticks >= MAX_TICKS && e.entity instanceof legacyconnector.v1_7_10.net.minecraft.entity.effect.EntityLightningBolt;
             } catch (RuntimeException | LinkageError t) {
                 LOG.warn("Legacy weather effect {} failed and was removed: {}", e.entity.getClass().getName(), t.toString());
             }

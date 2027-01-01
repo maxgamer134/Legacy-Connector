@@ -40,11 +40,15 @@ import testmod1122.OwnWoodRecipes1122;
 class GameRecipes1122Test {
     private static final Registries1122.Reg<IRecipe> RECIPES = Registries1122.RECIPES;
     private static Item swampPlanks;
+    private static org.kylebeep.legacyconnector.BoundItemTags tags;
     private final Map<String, IRecipe> touched = new LinkedHashMap<>();
 
     @BeforeAll
     static void bootstrap() {
         GameForTests.boot();
+        // the stick's recipe takes the game's planks by their tag, which no unit test loads
+        var planks = net.minecraft.core.registries.BuiltInRegistries.ITEM.stream().filter(i -> net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(i).getPath().endsWith("_planks")).toList();
+        tags = new org.kylebeep.legacyconnector.BoundItemTags(Map.of(net.minecraft.tags.ItemTags.PLANKS.location(), planks));
         swampPlanks = new Item();
         swampPlanks.setRegistryName(new ResourceLocation("gamerecipes", "swamp_planks"));
         OreDictionary.registerOre("plankWood", new ItemStack(swampPlanks));
@@ -53,6 +57,7 @@ class GameRecipes1122Test {
     @AfterAll
     @SuppressWarnings("unchecked")
     static void forgetThePlanks() throws ReflectiveOperationException {
+        tags.close();
         var field = OreDictionary.class.getDeclaredField("idToStack");
         field.setAccessible(true);
         for (var list : (List<NonNullList<ItemStack>>) field.get(null)) list.removeIf(s -> s.getItem() == swampPlanks);
@@ -294,6 +299,35 @@ class GameRecipes1122Test {
         assertEquals(2, copies.getCount());
         assertEquals(2, copies.getTagCompound().getInteger("generation"));
         assertSame(Items.WRITTEN_BOOK, books.getRemainingItems(copying).get(0).getItem());
+    }
+
+    private static net.minecraft.world.item.crafting.RecipeManager reloaded(net.minecraft.resources.ResourceLocation id, net.minecraft.world.item.Item result) {
+        var manager = new net.minecraft.world.item.crafting.RecipeManager(net.minecraft.core.RegistryAccess.EMPTY);
+        manager.replaceRecipes(java.util.List.of(new net.minecraft.world.item.crafting.RecipeHolder<>(id, new net.minecraft.world.item.crafting.ShapelessRecipe("",
+                net.minecraft.world.item.crafting.CraftingBookCategory.MISC, new net.minecraft.world.item.ItemStack(result), net.minecraft.core.NonNullList.create()))));
+        return manager;
+    }
+
+    /** The game takes two recipes of one id for equal: a data pack that changed one was not seen after a reload. */
+    @Test
+    void aReloadedRecipeIsTheNewOne() {
+        var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("changing", "one");
+        var name = new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation("changing", "one");
+        var access = net.minecraft.core.RegistryAccess.EMPTY;
+        try {
+            var first = reloaded(id, net.minecraft.world.item.Items.STICK);
+            org.kylebeep.legacyconnector.core.ReloadRecipes.applied(first, access);
+            var before = (GameRecipe1122) GameRecipe1122.byName(name);
+            assertSame(first.byKey(id).orElseThrow(), before.mcc$holder());
+            assertSame(before, GameRecipe1122.byName(name), "one view per recipe of a reload");
+            var second = reloaded(id, net.minecraft.world.item.Items.BONE);
+            org.kylebeep.legacyconnector.core.ReloadRecipes.applied(second, access);
+            var after = (GameRecipe1122) GameRecipe1122.byName(name);
+            assertSame(second.byKey(id).orElseThrow(), after.mcc$holder());
+            assertSame(after, GameRecipe1122.byName(name));
+        } finally {
+            org.kylebeep.legacyconnector.core.ReloadRecipes.applied(null, null);
+        }
     }
 
     /** Before the tags of a reload are bound, no recipe with a tag could be told from one a data pack took out. */

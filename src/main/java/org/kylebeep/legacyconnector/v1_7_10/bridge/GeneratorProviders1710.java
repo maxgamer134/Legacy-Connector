@@ -1,5 +1,7 @@
 package org.kylebeep.legacyconnector.v1_7_10.bridge;
 
+import legacyconnector.v1_7_10.net.minecraft.world.gen.structure.MapGenStructure;
+import legacyconnector.v1_7_10.net.minecraftforge.event.terraingen.InitMapGenEvent.EventType;
 import java.util.List;
 import legacyconnector.v1_7_10.net.minecraft.entity.EnumCreatureType;
 import legacyconnector.v1_7_10.net.minecraft.world.World;
@@ -57,10 +59,10 @@ final class GeneratorProviders1710 {
         try {
             if (world.mcc$levelObject() instanceof net.minecraft.server.level.ServerLevel level) {
                 var key = level.dimension();
-                if (key == Level.NETHER) return withTerrain(make(Hell.class), terrain);
+                if (key == Level.NETHER) return withFinders(withTerrain(make(Hell.class), terrain), world);
                 if (key == Level.END) return withTerrain(make(End.class), terrain);
                 if (key == Level.OVERWORLD) {
-                    return withTerrain(level.getChunkSource().getGenerator() instanceof FlatLevelSource ? make(Flat.class) : make(Overworld.class), terrain);
+                    return withFinders(withTerrain(level.getChunkSource().getGenerator() instanceof FlatLevelSource ? make(Flat.class) : make(Overworld.class), terrain), world);
                 }
             }
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
@@ -74,6 +76,25 @@ final class GeneratorProviders1710 {
         else if (provider instanceof End p) p.terrain = terrain;
         else if (provider instanceof Overworld p) p.terrain = terrain;
         else if (provider instanceof Flat p) p.terrain = terrain;
+        return provider;
+    }
+
+    /**
+     * The structure finders the constructor would have made. Mods read these fields to ask for the nearest village, stronghold or temple. Where a mod put
+     * its own generator in the place of the game's, the field holds that one, as in 1.7.10.
+     */
+    private static IChunkProvider withFinders(IChunkProvider provider, World world) {
+        if (provider instanceof Hell p) {
+            p.genNetherBridge = new legacyconnector.v1_7_10.net.minecraft.world.gen.structure.MapGenNetherBridge();
+            MapGenStructure.mcc$of(world, p.genNetherBridge);
+        } else if (provider instanceof Overworld p) {
+            p.strongholdGenerator = MapGenStructures1710.inPlaceOf(new legacyconnector.v1_7_10.net.minecraft.world.gen.structure.MapGenStronghold(), EventType.STRONGHOLD);
+            p.villageGenerator = MapGenStructures1710.inPlaceOf(new legacyconnector.v1_7_10.net.minecraft.world.gen.structure.MapGenVillage(), EventType.VILLAGE);
+            p.mineshaftGenerator = MapGenStructures1710.inPlaceOf(new legacyconnector.v1_7_10.net.minecraft.world.gen.structure.MapGenMineshaft(), EventType.MINESHAFT);
+            p.scatteredFeatureGenerator = MapGenStructures1710.inPlaceOf(new legacyconnector.v1_7_10.net.minecraft.world.gen.structure.MapGenScatteredFeature(),
+                    EventType.SCATTERED_FEATURE);
+            MapGenStructure.mcc$of(world, p.strongholdGenerator, p.villageGenerator, p.mineshaftGenerator, p.scatteredFeatureGenerator);
+        }
         return provider;
     }
 

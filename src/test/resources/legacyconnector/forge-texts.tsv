@@ -1,0 +1,147 @@
+# The answers of Forge's own text formatter (ForgeI18n), one column group per difference. Written by tools/dev/ForgeTexts.java, read by ForgeMessagesTest.
+# text: a language entry. format = parseFormat, message = parseMessage, strip = stripSpecialChars. Arguments: s: text, i: int, d: double, z: boolean, x: IllegalStateException with a message,
+# r: version range, m: mod id:name, b: feature bound name:value. Then versions=answer; !Class = it throws (every kind of IllegalArgumentException as that), - = no such method.
+text	plain	Nothing to fill
+text	quote	It''s ready
+text	percent	Done: {0}%
+text	percent.s	%s mods, %1$s, 100%
+text	broken	Broken {0
+text	broken.name	Broken {name} {0}
+text	one	<{0}>
+text	empty	
+text	quoted	'{0}' is {0}
+text	exception	Failed: {0,exc,msg}
+text	fml.messages.version.restriction.any	T-any
+text	fml.messages.version.restriction.lower.inclusive	T>={0}
+text	fml.messages.version.restriction.lower.exclusive	T>{0}
+text	fml.messages.version.restriction.upper.inclusive	T<={0}
+text	fml.messages.version.restriction.upper.exclusive	T<{0}
+text	fml.messages.version.restriction.bounded.inclusive	T[{0} {1}]
+text	fml.messages.version.restriction.bounded.exclusive	T({0} {1})
+text	fml.messages.version.restriction.bounded.lowerexclusive	T({0} {1}]
+text	fml.messages.version.restriction.bounded.upperexclusive	T[{0} {1})
+format	Done: {0}%	i:50	*=Done: 50%
+format	Done: {0} %	i:50	*=Done: 50 %
+format	{0}% of {1}%	i:50|i:7	*=50% of 7%
+format	%s and {0}	s:a	*=%s and a
+format	%s mods loaded	i:5	*=%s mods loaded
+format	%1$s %d %% 100%	i:5	*=%1$s %d %% 100%
+format	100%		*=100%
+format	100%	i:5	*=100%
+format	It''s ready		*=It's ready
+format	It''s ready	i:1	*=It's ready
+format	It's ready	i:1	*=!java.lang.IllegalArgumentException
+format	It's {0}	s:a	*=!java.lang.IllegalArgumentException
+format	It''s {0}	s:a	*=It's a
+format	'{0}' is {0}	s:a	*={0} is a
+format	'{'{0}'}'	s:a	*={a}
+format	'quoted {0	s:a	*=!java.lang.IllegalArgumentException
+format	''''		*=''
+format	a ''{0}'' b	s:a	*=a 'a' b
+format	{0}		*={0}
+format	{0} {1} {2}	s:a	*=a {1} {2}
+format	{1} {0}	s:a|s:b	*=b a
+format	{0}{0}{0}	s:a	*=aaa
+format	{0}	null	*=null
+format	{ 0 }	s:a	*=a
+format	{ 0 , lower }	s:ABC	*=!java.lang.IllegalArgumentException
+format	{10}	s:a	*={10}
+format	{0}	i:1234567	*=1,234,567
+format	{0}	d:1234.5678	*=1,234.568
+format	{0}	z:true	*=true
+format	{0}	s:{1}|s:no	*={1}
+format	{0}	s:it's	*=it's
+format	{0,number}	i:1234	*=1,234
+format	{0,number,#.##}	d:3.14159	*=3.14
+format	{0,number,percent}	d:0.5	*=50%
+format	{0,number,integer}	d:2.5	*=2
+format	{0,number}	s:text	*=!java.lang.IllegalArgumentException
+format	{0,choice,0#No mods|1#1 mod|1<{0} mods} loaded	i:0	*=No mods loaded
+format	{0,choice,0#No mods|1#1 mod|1<{0} mods} loaded	i:1	*=1 mod loaded
+format	{0,choice,0#No mods|1#1 mod|1<{0} mods} loaded	i:1500	*=1,500 mods loaded
+format	{0,choice,1#one|1<many, it''s} x	i:3	*=many, it's x
+format	{0,choice,1#{1}|1<{1,lower}}	i:3|s:ABC	*=!java.lang.IllegalArgumentException
+format	line\nfeed {0}\nend	s:a	*=line\nfeed a\nend
+format	as {x} is	i:1	*=!java.lang.IllegalArgumentException
+format	{	i:1	*=!java.lang.ArrayIndexOutOfBoundsException
+format	}	i:1	*=}
+format	} {0}	i:1	*=} 1
+format	{}	i:1	*=!java.lang.IllegalArgumentException
+format	{0	i:1	*=!java.lang.IllegalArgumentException
+format	{0,	i:1	*=!java.lang.ArrayIndexOutOfBoundsException
+format	{0,lower	s:A	*=!java.lang.IllegalArgumentException
+format	{-1}	i:1	*=!java.lang.IllegalArgumentException
+format	{0 1}	i:1	*=!java.lang.IllegalArgumentException
+format	{0,nothing}	i:1	*=!java.lang.IllegalArgumentException
+format	{0,nothing,x}	i:1	*=!java.lang.IllegalArgumentException
+format	<null>		*=!java.lang.NullPointerException
+format	<null>	i:1	*=!java.lang.NullPointerException
+format			*=
+format		i:1	*=
+format	{0,lower} {0,upper} {0}	s:AbC	*=abc ABC AbC
+format	{0,lower}	null	*=null
+format	{0,LOWER}	s:AbC	*=!java.lang.IllegalArgumentException
+format	{0,lower,ignored}	s:AbC	*=abc
+format	{0,lower} 100% it''s	s:AbC	*=abc 100% it's
+format	{0,modinfo,id} {0,modinfo,name}	m:somemod:Some Mod	*=somemod Some Mod
+format	{0,modinfo,other}	m:somemod:Some Mod	*=
+format	{0,modinfo}	m:somemod:Some Mod	*=
+format	{0,modinfo, id }	m:somemod:Some Mod	*=somemod
+format	{0,modinfo,id}	s:somemod	*=!java.lang.ClassCastException
+format	{0,modinfo,id}	null	*=null
+format	{0,modinfo,id}		*={0}
+format	{0,exc,msg}	x:went wrong	1.13.2,1.14.4,1.15.2,1.16.1=went wrong	1.16.5,1.17.1,1.18.1,1.18.2,1.19.2,1.19.3,1.19.4,1.20.1=java.lang.IllegalStateException: went wrong
+format	{0,exc,cls}	x:went wrong	1.13.2,1.14.4,1.15.2,1.16.1=class java.lang.IllegalStateException	1.16.5,1.17.1,1.18.1,1.18.2,1.19.2,1.19.3,1.19.4,1.20.1=java.lang.IllegalStateException
+format	{0,exc,msg}	x:	1.13.2,1.14.4,1.15.2,1.16.1=null	1.16.5,1.17.1,1.18.1,1.18.2,1.19.2,1.19.3,1.19.4,1.20.1=java.lang.IllegalStateException: null
+format	{0,exc,other}	x:went wrong	*=
+format	{0,exc}	x:went wrong	*=
+format	{0,exc,msg}	s:text	*=!java.lang.ClassCastException
+format	{0,vr}	r:[1,2]	*=T[1 2]
+format	{0,vr}	r:[1,2)	*=T[1 2)
+format	{0,vr}	r:(1,2]	*=T(1 2]
+format	{0,vr}	r:(1,2)	*=T(1 2)
+format	{0,vr}	r:[1,)	*=T>=1
+format	{0,vr}	r:(1,)	*=T>1
+format	{0,vr}	r:(,2]	*=T<=2
+format	{0,vr}	r:(,2)	*=T<2
+format	{0,vr}	r:[1]	*=1
+format	{0,vr}	r:(,)	*=!org.apache.maven.artifact.versioning.InvalidVersionSpecificationException
+format	{0,vr}	r:1.5	*=T-any
+format	{0,vr}	r:[1,2),[3,)	*=T[1 2), T>=3
+format	{0,vr}	s:[1,2)	*=!java.lang.ClassCastException
+format	{0,featurebound}	b:flag:true	1.13.2,1.14.4,1.15.2,1.16.1,1.16.5,1.17.1,1.18.1,1.18.2,1.19.2,1.19.3,1.19.4=!java.lang.IllegalArgumentException	1.20.1=flag=true
+format	{0,featurebound}	b:range:[1,2)	1.13.2,1.14.4,1.15.2,1.16.1,1.16.5,1.17.1,1.18.1,1.18.2,1.19.2,1.19.3,1.19.4=!java.lang.IllegalArgumentException	1.20.1=range T[1 2)
+format	{0,featurebound}	b:word:some	1.13.2,1.14.4,1.15.2,1.16.1,1.16.5,1.17.1,1.18.1,1.18.2,1.19.2,1.19.3,1.19.4=!java.lang.IllegalArgumentException	1.20.1=word="some"
+format	{0,featurebound}	s:no bound	1.13.2,1.14.4,1.15.2,1.16.1,1.16.5,1.17.1,1.18.1,1.18.2,1.19.2,1.19.3,1.19.4=!java.lang.IllegalArgumentException	1.20.1=
+format	{0,i18n,one}	s:a	*=<a>
+format	{0,i18n,one}	null	*=null
+format	{0,i18n,no.such.key}	s:a	*=no.such.key
+format	{0,i18n,exception}	x:went wrong	1.13.2,1.14.4,1.15.2,1.16.1=Failed: went wrong	1.16.5,1.17.1,1.18.1,1.18.2,1.19.2,1.19.3,1.19.4,1.20.1=Failed: java.lang.IllegalStateException: went wrong
+format	{0,ornull,plain}	null	*=null
+format	{0,ornull,plain}	s:null	*=Nothing to fill
+format	{0,ornull,plain}	s:a	*=a
+format	{0,ornull,no.such.key}	null	*=null
+format	{0,ornull,one}	null	*=null
+message	plain		*=Nothing to fill
+message	plain	i:1	*=Nothing to fill
+message	quote		*=It's ready
+message	quote	i:1	*=It's ready
+message	percent	i:50	*=Done: 50%
+message	percent		*=Done: {0}%
+message	percent.s	i:5	*=%s mods, %1$s, 100%
+message	broken	i:1	*=Broken {0
+message	broken		*=Broken {0
+message	broken.name	i:1	*=Broken {name} {0}
+message	one	s:a	*=<a>
+message	one	null	*=<null>
+message	one		*=<{0}>
+message	empty	i:1	*=
+message	quoted	s:a	*={0} is a
+message	exception	x:went wrong	1.13.2,1.14.4,1.15.2,1.16.1=Failed: went wrong	1.16.5,1.17.1,1.18.1,1.18.2,1.19.2,1.19.3,1.19.4,1.20.1=Failed: java.lang.IllegalStateException: went wrong
+message	exception	s:text	*=!java.lang.ClassCastException
+message	no.such.key	s:a	*=no.such.key
+message	no.{0}.key	s:a	*=no.a.key
+message	<null>	i:1	*=!java.lang.NullPointerException
+strip	plain §aGreen§r text		1.13.2,1.14.4,1.15.2,1.16.1=-	1.16.5,1.17.1,1.18.1,1.18.2,1.19.2,1.19.3,1.19.4,1.20.1=plain Green text
+strip	§lbold § §z		1.13.2,1.14.4,1.15.2,1.16.1=-	1.16.5,1.17.1,1.18.1,1.18.2,1.19.2,1.19.3,1.19.4,1.20.1=bold  z
+strip	émoji ☃ кот é~|		1.13.2,1.14.4,1.15.2,1.16.1=-	1.16.5,1.17.1,1.18.1,1.18.2,1.19.2,1.19.3,1.19.4,1.20.1=émoji   é~|

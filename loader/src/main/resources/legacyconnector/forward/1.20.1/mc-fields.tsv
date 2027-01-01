@@ -253,7 +253,7 @@ net/neoforged/neoforge/common/NeoForgeMod	ENTITY_REACH	Lnet/neoforged/neoforge/r
 net/neoforged/neoforge/common/NeoForgeMod	ENTITY_GRAVITY	Lnet/neoforged/neoforge/registries/DeferredHolder;	-	none	EntityCompat.entityGravity
 net/neoforged/neoforge/common/NeoForgeMod	STEP_HEIGHT_ADDITION	Lnet/neoforged/neoforge/registries/DeferredHolder;	-	none	EntityCompat.stepHeightAddition
 net/neoforged/neoforge/common/NeoForgeMod	SWIM_SPEED	Lnet/neoforged/neoforge/registries/DeferredHolder;	-	none	EntityCompat.swimSpeed
-# --- ATM 9 run: more Potions constants (Holders now; Potions.EMPTY is the water potion, as LegacyPotionUtils answers for a stack without one) ---
+# --- ATM 9 run: more Potions constants (Holders now; Potions.EMPTY is the layer's own empty potion, as LegacyPotionUtils answers for a stack without one) ---
 net/minecraft/world/item/alchemy/Potions	STRONG_HEALING	Lnet/minecraft/world/item/alchemy/Potion;	-	Lnet/minecraft/core/Holder;	value
 net/minecraft/world/item/alchemy/Potions	SLOW_FALLING	Lnet/minecraft/world/item/alchemy/Potion;	-	Lnet/minecraft/core/Holder;	value
 net/minecraft/world/item/alchemy/Potions	LEAPING	Lnet/minecraft/world/item/alchemy/Potion;	-	Lnet/minecraft/core/Holder;	value
@@ -275,7 +275,7 @@ net/minecraft/world/item/alchemy/Potions	LONG_FIRE_RESISTANCE	Lnet/minecraft/wor
 net/minecraft/world/item/alchemy/Potions	LONG_LEAPING	Lnet/minecraft/world/item/alchemy/Potion;	-	Lnet/minecraft/core/Holder;	value
 net/minecraft/world/item/alchemy/Potions	STRONG_TURTLE_MASTER	Lnet/minecraft/world/item/alchemy/Potion;	-	Lnet/minecraft/core/Holder;	value
 net/minecraft/world/item/alchemy/Potions	LONG_TURTLE_MASTER	Lnet/minecraft/world/item/alchemy/Potion;	-	Lnet/minecraft/core/Holder;	value
-net/minecraft/world/item/alchemy/Potions	EMPTY	Lnet/minecraft/world/item/alchemy/Potion;	WATER	Lnet/minecraft/core/Holder;	value
+net/minecraft/world/item/alchemy/Potions	EMPTY	Lnet/minecraft/world/item/alchemy/Potion;	-	none	LegacyPotionUtils.empty
 net/minecraft/sounds/SoundEvents	MUSIC_DISC_11	Lnet/minecraft/sounds/SoundEvent;	-	Lnet/minecraft/core/Holder$Reference;	value
 # --- ATM 9 run, batch 3: NeoForge fluid types are Holders now
 net/neoforged/neoforge/common/NeoForgeMod	WATER_TYPE	Lnet/neoforged/neoforge/registries/DeferredHolder;	-	Lnet/minecraft/core/Holder;	RegistryCompat.fromHolder

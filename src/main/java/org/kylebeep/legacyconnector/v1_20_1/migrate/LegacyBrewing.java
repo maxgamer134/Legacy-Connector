@@ -164,7 +164,7 @@ public final class LegacyBrewing {
             }
         }
         for (Object[] m : SIMPLE_MIXES) {
-            for (Item ingredient : itemsOf(m[1])) builder.addMix(BuiltInRegistries.POTION.wrapAsHolder((Potion) m[0]), ingredient, BuiltInRegistries.POTION.wrapAsHolder((Potion) m[2]));
+            for (Item ingredient : itemsOf(m[1])) builder.addMix(HolderCompat.holder((Potion) m[0]), ingredient, HolderCompat.holder((Potion) m[2]));
         }
         builder.containers.addAll(ADDED_CONTAINERS); // added to the list itself in 1.20.1, which asked nothing of the items
         for (Mix<Potion> m : ADDED_POTION_MIXES) builder.addRecipe(recipe(m));

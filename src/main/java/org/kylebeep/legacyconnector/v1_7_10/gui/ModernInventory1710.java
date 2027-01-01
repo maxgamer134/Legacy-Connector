@@ -40,7 +40,7 @@ public class ModernInventory1710 implements IInventory {
 
     @Override
     public ItemStack decrStackSize(int slot, int amount) {
-        return ItemStack.mcc$wrap(modern.removeItem(slot, amount));
+        return ItemStack.mcc$take(modern, slot, amount);
     }
 
     @Override

@@ -26,7 +26,7 @@ public class RenderFallingBlock extends Render {
                         legacyconnector.v1_7_10.net.minecraft.entity.item.EntityFallingBlock.mcc$get$metadata(f)), x, y - f.mcc$yShift(), z);
             }
         } else {
-            RenderModernEntity.INSTANCE.doRender(f, x, y - f.mcc$yShift(), z, yaw, partialTicks); // y is the middle of the block, the modern renderer's its bottom
+            RenderModernEntity.INSTANCE.doRender(f, x, y, z, yaw, partialTicks); // (it takes the middle of the block to the bottom itself)
         }
     }
 

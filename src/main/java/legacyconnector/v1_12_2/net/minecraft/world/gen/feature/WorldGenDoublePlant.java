@@ -53,20 +53,27 @@ public class WorldGenDoublePlant extends WorldGenerator {
         if (mcc$ofThread != null) mcc$ofThread.set(new net.minecraft.world.level.block.Block[] {chosen});
     }
 
+    /** Air where the old block may be placed; the top of the world counts in the Nether alone. */
+    private static boolean mcc$takes(World world, BlockPos pos) {
+        return world.isAirBlock(pos) && (pos.getY() < 254 || !World.mcc$get$provider(world).isNether())
+                && legacyconnector.v1_12_2.net.minecraft.init.Blocks.DOUBLE_PLANT.canPlaceBlockAt(world, pos);
+    }
+
     @Override
     public boolean generate(World worldIn, Random rand, BlockPos position) {
         var plant = mcc$chosen();
         if (plant == null) {
             return org.kylebeep.legacyconnector.v1_12_2.bridge.ModernFeatures1122.place(worldIn, net.minecraft.data.worldgen.features.VegetationFeatures.PATCH_SUNFLOWER, rand, position);
         }
+        Boolean answered = org.kylebeep.legacyconnector.api.internal.GeneratorAnswers.ask1122(org.kylebeep.legacyconnector.api.LegacyGenerators.Kind.DOUBLE_PLANTS, this, worldIn, rand, position, null, mcc$plant, 0, pos -> mcc$takes(worldIn, pos));
+        if (answered != null) return answered;
         var access = worldIn == null ? null : worldIn.mcc$access();
         if (access == null || position == null) return false;
         boolean placed = false;
         var state = plant.defaultBlockState();
         for (int i = 0; i < 64; ++i) {
             BlockPos p = position.add(rand.nextInt(8) - rand.nextInt(8), rand.nextInt(4) - rand.nextInt(4), rand.nextInt(8) - rand.nextInt(8));
-            if (!worldIn.isAirBlock(p) || World.mcc$get$provider(worldIn).isNether() && p.getY() >= 254
-                    || !legacyconnector.v1_12_2.net.minecraft.init.Blocks.DOUBLE_PLANT.canPlaceBlockAt(worldIn, p)) continue;
+            if (!mcc$takes(worldIn, p)) continue;
             worldIn.mcc$setModernState(p, state, 2);
             worldIn.mcc$setModernState(p.up(), state.setValue(net.minecraft.world.level.block.DoublePlantBlock.HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER), 2);
             placed = true;

@@ -76,12 +76,12 @@ public abstract class AbstractSelectionListLookLegacy1201Mixin implements Legacy
 
     @Override
     public int legacyconnector$oldWidth() {
-        return legacyconnector$width >= 0 ? legacyconnector$width : legacyconnector$self().getWidth();
+        return legacyconnector$width >= 0 ? legacyconnector$width : ((WidgetPlaceAccess) this).legacyconnector$placeWidth();
     }
 
     @Override
     public int legacyconnector$oldHeight() {
-        return legacyconnector$height >= 0 ? legacyconnector$height : legacyconnector$self().getHeight();
+        return legacyconnector$height >= 0 ? legacyconnector$height : ((WidgetPlaceAccess) this).legacyconnector$placeHeight();
     }
 
     @Override

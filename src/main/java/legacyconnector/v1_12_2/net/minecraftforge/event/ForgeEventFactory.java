@@ -301,10 +301,10 @@ public class ForgeEventFactory {
         var p = player(player);
         if (p == null || state == null) return success;
         var event = new net.neoforged.neoforge.event.entity.player.PlayerEvent.HarvestCheck(p, state(state), p.level(), p.blockPosition(), success);
-        return net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(event).canHarvest();
+        return org.kylebeep.legacyconnector.v1_12_2.entity.ForgeEvents1122.mcc$harvestAsked(event);
     }
 
-    /** The burn time mods give the stack (-1: the item's own). */
+    /** The burn time the item and the mods give the stack (-1: the game's own). */
     public static int getItemBurnTime(ItemStack itemStack) {
         if (itemStack == null || itemStack.isEmpty()) return 0;
         return org.kylebeep.legacyconnector.v1_12_2.bridge.Fuel1122.answer(itemStack, itemStack.getItem().getItemBurnTime(itemStack));
@@ -588,7 +588,7 @@ public class ForgeEventFactory {
     private static net.minecraft.world.DifficultyInstance mcc$difficulty(net.minecraft.world.level.ServerLevelAccessor accessor,
             net.minecraft.core.BlockPos pos) {
         var server = accessor.getServer();
-        if (server == null || server.isSameThread()) return accessor.getCurrentDifficultyAt(pos);
+        if (server == null || server.isSameThread()) return org.kylebeep.legacyconnector.core.LocalDifficulty.at(accessor, pos);
         var level = accessor.getLevel();
         return new net.minecraft.world.DifficultyInstance(level.getDifficulty(), level.getDayTime(), 0L, level.getMoonBrightness());
     }

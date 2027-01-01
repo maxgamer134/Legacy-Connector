@@ -53,8 +53,12 @@ class DefaultCarvers1165Test {
 
     /** A biome whose generation lists {@code carver} (or nothing) for the air step. */
     private static Biome biome(ConfiguredWorldCarver<?> carver) {
+        return biomeOf(carver == null ? List.of() : List.of(carver));
+    }
+
+    private static Biome biomeOf(List<ConfiguredWorldCarver<?>> carvers) {
         BiomeGenerationSettings.PlainBuilder generation = new BiomeGenerationSettings.PlainBuilder();
-        if (carver != null) generation.addCarver(GenerationStep.Carving.AIR, Holder.direct(carver));
+        for (ConfiguredWorldCarver<?> carver : carvers) generation.addCarver(GenerationStep.Carving.AIR, Holder.direct(carver));
         return new Biome.BiomeBuilder().hasPrecipitation(false).temperature(0.5F).downfall(0.5F)
                 .specialEffects(new BiomeSpecialEffects.Builder().fogColor(0).waterColor(0).waterFogColor(0).skyColor(0).build())
                 .mobSpawnSettings(MobSpawnSettings.EMPTY).generationSettings(generation.build()).build();
@@ -74,7 +78,8 @@ class DefaultCarvers1165Test {
         return carve(biome, seed, new ChunkPos(2, -3), Blocks.STONE);
     }
 
-    private static Carved carve(Biome biome, long seed, ChunkPos at, Block block) {
+    /** A chunk of one rock from y 0 to 127. */
+    private static ProtoChunk rock(Biome biome, ChunkPos at, Block block) {
         MappedRegistry<Biome> registry = new MappedRegistry<>(Registries.BIOME, com.mojang.serialization.Lifecycle.stable());
         // a chunk's biome palettes start at plains: the test biome takes its key
         Holder<Biome> holder = Registry.registerForHolder(registry, net.minecraft.world.level.biome.Biomes.PLAINS, biome);
@@ -86,11 +91,23 @@ class DefaultCarvers1165Test {
                 for (int z = 0; z < 16; z++) chunk.getSection(chunk.getSectionIndex(y)).setBlockState(x, y & 15, z, stone, false);
             }
         }
+        return chunk;
+    }
+
+    private static ProtoChunk carvedChunk(Biome biome, long seed, ChunkPos at, Block block) {
+        ProtoChunk chunk = rock(biome, at, block);
+        Holder<Biome> holder = Holder.direct(biome);
         NoiseBasedChunkGenerator generator = new NoiseBasedChunkGenerator(new FixedBiomeSource(holder), Holder.direct(NoiseGeneratorSettings.dummy()));
         RandomState random = RandomState.create(NoiseGeneratorSettings.dummy(),
                 net.minecraft.data.registries.VanillaRegistries.createLookup().lookupOrThrow(Registries.NOISE), seed);
         GeneratorBridge1165.carve(generator, RegistryAccess.EMPTY, seed, random, new BiomeManager((x, y, z) -> holder, seed),
                 chunk, GenerationStep.Carving.AIR);
+        return chunk;
+    }
+
+    private static Carved carve(Biome biome, long seed, ChunkPos at, Block block) {
+        ProtoChunk chunk = carvedChunk(biome, seed, at, block);
+        BlockState stone = block.defaultBlockState();
         int air = 0;
         int water = 0;
         int caveAir = 0;
@@ -173,6 +190,68 @@ class DefaultCarvers1165Test {
                 ConstantFloat.of(1.0F), ConstantFloat.of(1.0F), ConstantFloat.of(-0.7F)));
         assertEquals(List.of(newer), Carvers1165.in1165(only(Holder.direct(newer)).getCarvers(GenerationStep.Carving.AIR)));
         assertEquals(WorldCarver.CAVE, Carvers1165.in1165(only(Holder.direct(cave())).getCarvers(GenerationStep.Carving.AIR)).get(0).worldCarver());
+    }
+
+    /**
+     * A biome that lists more than one carver: 1.16.5's applyCarvers takes the chunk's mask once, before its loops, and hands the same set to every
+     * carver. The expected chunk is made by that loop, with the same carver classes.
+     */
+    @Test
+    void allCarversOfAChunkShareOneMask() throws ReflectiveOperationException {
+        Biome biome = biomeOf(List.of(ofAFile("cave", 0.14285715F), ofAFile("nether_cave", 0.2F), ofAFile("canyon", 0.02F)));
+        int apart = 0;
+        for (int x = 0; x < 12; x++) {
+            ChunkPos at = new ChunkPos(x * 3, 5);
+            BlockState[] wanted = loopOf1165(biome, 1710L, at, true);
+            BlockState[] carved = new BlockState[256 * 128];
+            ProtoChunk chunk = carvedChunk(biome, 1710L, at, Blocks.NETHERRACK);
+            read(chunk, carved);
+            for (int i = 0; i < wanted.length; i++) {
+                assertEquals(wanted[i], carved[i], "chunk " + at + " at " + (i & 15) + "," + (i >> 8) + "," + (i >> 4 & 15));
+            }
+            if (!java.util.Arrays.equals(wanted, loopOf1165(biome, 1710L, at, false))) apart++;
+        }
+        assertTrue(apart > 0, "no chunk shows whether the mask is shared");
+    }
+
+    /** 1.16.5's loop over the chunks around and the biome's carvers; {@code shared}: with the one mask it has, or a new one for each carver. */
+    private static BlockState[] loopOf1165(Biome biome, long seed, ChunkPos at, boolean shared) {
+        ProtoChunk chunk = rock(biome, at, Blocks.NETHERRACK);
+        var carvers = Carvers1165.in1165(biome.getGenerationSettings().getCarvers(GenerationStep.Carving.AIR));
+        var random = new net.minecraft.world.level.levelgen.WorldgenRandom(new net.minecraft.world.level.levelgen.LegacyRandomSource(0L));
+        java.util.BitSet mask = new java.util.BitSet(65536);
+        for (int x = at.x - 8; x <= at.x + 8; x++) {
+            for (int z = at.z - 8; z <= at.z + 8; z++) {
+                for (int i = 0; i < carvers.size(); i++) {
+                    random.setLargeFeatureSeed(seed + i, x, z);
+                    java.util.Random old = org.kylebeep.legacyconnector.v1_18_2.migrate.Random1182.random(random);
+                    if (!Carvers1165.isStartChunk(carvers.get(i), old, x, z)) continue;
+                    if (!shared) mask = new java.util.BitSet(65536);
+                    Carvers1165.carve(carvers.get(i), chunk, pos -> biome, old, 63, x, z, at.x, at.z, mask);
+                }
+            }
+        }
+        BlockState[] out = new BlockState[256 * 128];
+        read(chunk, out);
+        return out;
+    }
+
+    private static void read(ProtoChunk chunk, BlockState[] out) {
+        for (int i = 0; i < out.length; i++) out[i] = chunk.getSection(chunk.getSectionIndex(i >> 8)).getBlockState(i & 15, i >> 8 & 15, i >> 4 & 15);
+    }
+
+    /** The game's mask begins at the chunk's floor, 1.16's at y 0. */
+    @Test
+    void aMaskIsReadFromAnyFloor() {
+        for (int floor : new int[] {-64, 0, 16, -512}) {
+            var mask = new net.minecraft.world.level.chunk.CarvingMask(384, floor);
+            java.util.BitSet wanted = new java.util.BitSet();
+            for (int y = floor; y < floor + 384; y += 7) {
+                mask.set(y & 15, y, 3);
+                if (y >= 0) wanted.set(y & 15 | 3 << 4 | y << 8);
+            }
+            assertEquals(wanted, WorldCarver1165.bits(mask, floor), "floor " + floor);
+        }
     }
 
     @Test

@@ -82,6 +82,8 @@ public class TileEntityChest extends TileEntityLockableLoot implements ITickable
     /** Refreshes a view's open count and lid from the modern chest. */
     public void mcc$refresh() {
         if (mcc$chest == null || mcc$chest.getLevel() == null) return;
+        // nobody has it open, and the level would wait for the chunk that is being read
+        if (org.kylebeep.legacyconnector.core.ArrivingChunks.readAt(mcc$chest.getLevel(), mcc$chest.getBlockPos()) != null) return;
         numPlayersUsing = net.minecraft.world.level.block.entity.ChestBlockEntity.getOpenCount(org.kylebeep.legacyconnector.core.worldgen.KeptLand.at(mcc$chest.getLevel(), mcc$chest.getBlockPos()), mcc$chest.getBlockPos());
         prevLidAngle = lidAngle;
         lidAngle = mcc$chest.getOpenNess(1.0F);

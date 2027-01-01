@@ -357,7 +357,9 @@ public abstract class StructureFeature1171<C extends FeatureConfiguration> exten
     }
 
     public ConfiguredStructureFeature1171<C> configured(C config) {
-        return new ConfiguredStructureFeature1171<>(this, config);
+        ConfiguredStructureFeature1171<C> configured = new ConfiguredStructureFeature1171<>(this, config);
+        UnregisteredStructures1171.made(configured);
+        return configured;
     }
 
     public static void bootstrap() {

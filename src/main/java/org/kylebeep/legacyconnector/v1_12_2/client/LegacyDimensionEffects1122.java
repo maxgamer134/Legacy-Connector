@@ -27,6 +27,12 @@ import org.slf4j.LoggerFactory;
 public final class LegacyDimensionEffects1122 extends DimensionSpecialEffects {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/Dimensions1122");
     private static final Set<String> FAILED = ConcurrentHashMap.newKeySet();
+
+    /** Another world has other data for its dimensions: what failed in the last one gets a try of its own. */
+    public static void connected() {
+        FAILED.clear();
+    }
+
     private static final Set<String> REPORTED = ConcurrentHashMap.newKeySet();
     private static final java.util.Map<String, Boolean> OVERRIDES = new ConcurrentHashMap<>();
     /** A provider's own sky colour may call the default, which asks the game again: answer that one vanilla. */
@@ -299,6 +305,7 @@ public final class LegacyDimensionEffects1122 extends DimensionSpecialEffects {
                     legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft());
             return true;
         } catch (RuntimeException | LinkageError e) {
+            RenderContext.failed();
             fail(p, what, e);
             return false;
         } finally {

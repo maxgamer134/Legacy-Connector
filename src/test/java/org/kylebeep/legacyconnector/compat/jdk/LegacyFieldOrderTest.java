@@ -152,6 +152,70 @@ class LegacyFieldOrderTest {
         assertEquals("jumpTicks", LegacyFieldOrder.declaredFieldsAs(living, "1.2.5")[78].getName());
     }
 
+    /**
+     * BuildCraft 1.6.4's facades walk {@code Block}'s static fields for the vanilla blocks (163 of them are typed Block or a subclass): each has
+     * 1.6.4's name, reads its block, and {@code lightOpacity} is the table of all ids, not one block's number.
+     */
+    @Test
+    void a164ViewOfBlockHoldsTheVanillaBlocks() throws Exception {
+        org.kylebeep.legacyconnector.GameForTests.boot();
+        Class<?> block = Class.forName("legacyconnector.v1_7_10.net.minecraft.block.Block", false, LegacyFieldOrderTest.class.getClassLoader());
+        String[] order = LegacyFieldOrder.table("1.6.4").get("net/minecraft/block/Block");
+        Field[] fields = LegacyFieldOrder.declaredFieldsAs(block, "1.6.4");
+        int blocks = 0;
+        for (Field f : fields) {
+            if (java.lang.reflect.Modifier.isStatic(ReflectionCompat.getModifiers(f)) && block.isAssignableFrom(ReflectionCompat.getType(f))) blocks++;
+        }
+        assertTrue(blocks >= 163, "static Block fields: " + blocks);
+        Field stone = fields[Arrays.asList(order).indexOf("stone")];
+        assertEquals(legacyconnector.v1_7_10.net.minecraft.init.Blocks.stone, ReflectionCompat.get(stone, null));
+        assertEquals(int[].class, ReflectionCompat.getType(fields[Arrays.asList(order).indexOf("lightOpacity")]));
+    }
+
+    /** BuildCraft 1.4.7 walks {@code Block} too: seven constants 1.5 renamed (blockSteel, stoneOvenIdle...) answer as their new names do. */
+    @Test
+    void renamedBlockConstantsOf147AreThere() throws Exception {
+        org.kylebeep.legacyconnector.GameForTests.boot();
+        Class<?> block = Class.forName("legacyconnector.v1_7_10.net.minecraft.block.Block", false, LegacyFieldOrderTest.class.getClassLoader());
+        Class<?> facade = Class.forName("legacyconnector.v1_6_4.facade.net.minecraft.block.Block", false, LegacyFieldOrderTest.class.getClassLoader());
+        String[][] renamed = {{"blockSteel", "blockIron"}, {"stairCompactPlanks", "stairsWoodOak"}, {"stoneOvenIdle", "furnaceIdle"},
+                {"stoneOvenActive", "furnaceBurning"}, {"stairCompactCobblestone", "stairsCobblestone"}, {"doorSteel", "doorIron"},
+                {"stairsStoneBrickSmooth", "stairsStoneBrick"}};
+        for (String version : new String[] {"1.4.7", "1.2.5"}) {
+            java.util.List<String> order = Arrays.asList(LegacyFieldOrder.table(version).get("net/minecraft/block/Block"));
+            Field[] fields = LegacyFieldOrder.declaredFieldsAs(block, version);
+            for (String[] names : renamed) {
+                Field f = fields[order.indexOf(names[0])];
+                assertTrue(block.isAssignableFrom(ReflectionCompat.getType(f)), version + " " + names[0]);
+                Object now = facade.getMethod("mcc$get$" + names[1]).invoke(null);
+                org.junit.jupiter.api.Assertions.assertNotNull(now, names[1]);
+                org.junit.jupiter.api.Assertions.assertSame(now, ReflectionCompat.get(f, null), version + " " + names[0]);
+            }
+        }
+    }
+
+    /**
+     * Rei's Minimap 1.2.5: NetClientHandler's field of type NetworkManager, then NetworkManager's field of type SocketAddress. The shim's netManager is the
+     * 1.7.10 connection; an old mod reads the 1.2.5 type, and finds its address field on it.
+     */
+    @Test
+    void a125ModFindsTheConnectionsAddress() throws Exception {
+        Class<?> manager = legacyconnector.v1_6_4.net.minecraft.network.INetworkManager.class;
+        Field netManager = legacyconnector.v1_7_10.net.minecraft.client.network.NetHandlerPlayClient.class.getDeclaredField("netManager");
+        assertEquals(manager, org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodFields.typeOf(OldFieldTypes.retyped(netManager)));
+        assertEquals(manager, OldFieldTypes.typeAs(netManager, netManager.getType(), "1.4.7"));
+        org.junit.jupiter.api.Assertions.assertNull(OldFieldTypes.retyped(legacyconnector.v1_7_10.net.minecraft.client.audio.SoundManager.class.getDeclaredField("sndSystem")));
+
+        var address = new java.net.InetSocketAddress("127.0.0.1", 25565);
+        Object connection = java.lang.reflect.Proxy.newProxyInstance(manager.getClassLoader(), new Class<?>[] {manager},
+                (proxy, method, args) -> method.getName().equals("getSocketAddress") ? address : null);
+        Field[] found = Arrays.stream(LegacyFieldOrder.declaredFieldsAs(manager, "1.2.5"))
+                .filter(f -> ReflectionCompat.getType(f) == java.net.SocketAddress.class).toArray(Field[]::new);
+        assertEquals(1, found.length);
+        assertEquals(address, ReflectionCompat.get(found[0], connection));
+        assertEquals(0, LegacyFieldOrder.declaredFieldsAs(manager, "1.4.7").length);
+    }
+
     @Test
     void otherClassesKeepTheJvmOrder() {
         assertArrayEquals(String.class.getDeclaredFields(), ReflectionCompat.getDeclaredFields(String.class));

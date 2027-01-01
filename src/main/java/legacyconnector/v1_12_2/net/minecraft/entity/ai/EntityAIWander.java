@@ -1,96 +1,64 @@
 package legacyconnector.v1_12_2.net.minecraft.entity.ai;
 
-/** Walks to random spots now and then (the modern random stroll goal). */
-public class EntityAIWander extends GoalTask1122 {
-    protected final legacyconnector.v1_12_2.net.minecraft.entity.EntityCreature entity;
-    protected double speed;
-    protected int executionChance;
-    protected boolean mustUpdate;
-    /** The target of the last stroll 1.12's goal computed (kept for subclasses that read them; the modern goal picks its own). */
+import legacyconnector.v1_12_2.net.minecraft.entity.EntityCreature;
+import legacyconnector.v1_12_2.net.minecraft.util.math.Vec3d;
+
+/** Walks to random spots now and then. The place comes from {@link #getPosition} and the way there from the mob's own navigator, both of which mods override. */
+public class EntityAIWander extends EntityAIBase {
+    protected final EntityCreature entity;
     protected double x;
     protected double y;
     protected double z;
+    protected final double speed;
+    protected int executionChance;
+    protected boolean mustUpdate;
 
-    public EntityAIWander(legacyconnector.v1_12_2.net.minecraft.entity.EntityCreature creature, double speed) {
+    public EntityAIWander(EntityCreature creature, double speed) {
         this(creature, speed, 120);
     }
 
-    public EntityAIWander(legacyconnector.v1_12_2.net.minecraft.entity.EntityCreature creature, double speed, int chance) {
-        this(creature, speed, chance, new Stroll(speed, chance));
-    }
-
-    private EntityAIWander(legacyconnector.v1_12_2.net.minecraft.entity.EntityCreature creature, double speed, int chance, Stroll stroll) {
-        this(creature, speed, chance, pathfinder(stroll::make));
-        stroll.task = this;
-    }
-
-    /**
-     * The modern stroll goal, picking its targets with this task's {@code getPosition} when a mod subclass overrides it (a fish's
-     * wander picks water, a flyer's wander points in the air); the vanilla goal's own random position otherwise.
-     */
-    private static final class Stroll {
-        private final double speed;
-        private final int chance;
-        private EntityAIWander task;
-
-        Stroll(double speed, int chance) {
-            this.speed = speed;
-            this.chance = chance;
-        }
-
-        net.minecraft.world.entity.ai.goal.Goal make(net.minecraft.world.entity.PathfinderMob mob) {
-            return new net.minecraft.world.entity.ai.goal.RandomStrollGoal(mob, speed, chance) {
-                @Override
-                protected net.minecraft.world.phys.Vec3 getPosition() {
-                    EntityAIWander t = task;
-                    if (t != null && org.kylebeep.legacyconnector.v1_12_2.entity.Hosts1122.overrides(t.getClass(), "getPosition")) {
-                        try {
-                            var v = t.getPosition();
-                            if (v == null) return null;
-                            t.x = v.x;
-                            t.y = v.y;
-                            t.z = v.z;
-                            return new net.minecraft.world.phys.Vec3(v.x, v.y, v.z);
-                        } catch (RuntimeException | LinkageError e) {
-                            org.kylebeep.legacyconnector.v1_12_2.entity.Hosts1122.failed(t.getClass(), "getPosition", e);
-                        }
-                    }
-                    return super.getPosition();
-                }
-            };
-        }
-    }
-
-    protected EntityAIWander(legacyconnector.v1_12_2.net.minecraft.entity.EntityCreature creature, double speed, int chance,
-            java.util.function.Function<net.minecraft.world.entity.Mob, net.minecraft.world.entity.ai.goal.Goal> goal) {
-        super(creature, 1, goal);
+    public EntityAIWander(EntityCreature creature, double speed, int chance) {
         this.entity = creature;
         this.speed = speed;
         this.executionChance = chance;
+        setMutexBits(1);
+    }
+
+    @Override
+    public boolean shouldExecute() {
+        if (!mustUpdate) {
+            if (entity.getIdleTime() >= 100) return false;
+            if (entity.getRNG().nextInt(executionChance) != 0) return false;
+        }
+        Vec3d to = getPosition();
+        if (to == null) return false;
+        x = to.x;
+        y = to.y;
+        z = to.z;
+        mustUpdate = false;
+        return true;
+    }
+
+    protected Vec3d getPosition() {
+        return RandomPositionGenerator.findRandomTarget(entity, 10, 7);
+    }
+
+    @Override
+    public boolean shouldContinueExecuting() {
+        return !entity.getNavigator().noPath();
+    }
+
+    @Override
+    public void startExecuting() {
+        entity.getNavigator().tryMoveToXYZ(x, y, z, speed);
     }
 
     /** The next time it is asked it goes, without the dice. */
     public void makeUpdate() {
         mustUpdate = true;
-        if (mcc$goal() instanceof net.minecraft.world.entity.ai.goal.RandomStrollGoal g) mcc$goalMade(g);
     }
 
     public void setExecutionChance(int chance) {
-        this.executionChance = chance;
-        if (mcc$goal() instanceof net.minecraft.world.entity.ai.goal.RandomStrollGoal g) mcc$goalMade(g);
+        executionChance = chance;
     }
-
-    /** The modern goal halves its number, as it is asked every other tick; this task is asked as often as 1.12 asked it. */
-    @Override
-    protected void mcc$goalMade(net.minecraft.world.entity.ai.goal.Goal goal) {
-        if (!(goal instanceof net.minecraft.world.entity.ai.goal.RandomStrollGoal g)) return;
-        g.setInterval(2 * executionChance);
-        if (mustUpdate) g.trigger();
-        mustUpdate = false;
-    }
-
-    protected legacyconnector.v1_12_2.net.minecraft.util.math.Vec3d getPosition() {
-        return RandomPositionGenerator.findRandomTarget(entity, 10, 7);
-    }
-
 }

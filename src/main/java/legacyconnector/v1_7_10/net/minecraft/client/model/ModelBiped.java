@@ -109,6 +109,7 @@ public class ModelBiped extends ModelBase {
             mcc$vanillaAngles(limbSwing, limbSwingAmount, age, headYaw, headPitch, scale, entity);
             mcc$seedModernPose();
             if (org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites.Client.ANGLES_POST.active()) org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites.Client.ANGLES_POST.fire(this, entity, limbSwing, limbSwingAmount, age, headYaw, headPitch, scale);
+            org.kylebeep.legacyconnector.v1_7_10.client.PlayerExtras.modelPosed(this, entity);
             mcc$seedModernPose();
             return;
         }
@@ -118,6 +119,7 @@ public class ModelBiped extends ModelBase {
         mcc$vanillaAngles(limbSwing, limbSwingAmount, age, headYaw, headPitch, scale, entity);
         mcc$seedModernPose();
         if (heroPoses) org.kylebeep.legacyconnector.v1_7_10.compat.fiskheroes.FiskHeroesHooks.setRotationAngles(this, limbSwing, limbSwingAmount, age, headYaw, headPitch, scale, entity);
+        org.kylebeep.legacyconnector.v1_7_10.client.PlayerExtras.modelPosed(this, entity);
         mcc$seedModernPose();
     }
 

@@ -123,6 +123,7 @@ public final class LegacyFontLines {
             try {
                 legacy.drawString(text, x, y, -1, true);
             } catch (RuntimeException | LinkageError e) {
+                RenderContext.failed();
                 RenderContext.end();
                 graphics.drawString(font, LegacyText.stripLine(text), x, y, -1, true);
                 return;

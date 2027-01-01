@@ -219,6 +219,13 @@ public final class LegacyDimensions {
         return dimension == 0 ? Level.OVERWORLD : dimension == -1 ? Level.NETHER : dimension == 1 ? Level.END : levelKey(dimension);
     }
 
+    /** The level a number stands for, whoever made it: the game's own, a loaded one of today's mods, else a mod dimension of 1.7.10. */
+    public static ResourceKey<Level> anyLevelKey(int dimension) {
+        var server = dimension >= -1 && dimension <= 1 ? null : net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        var loaded = server == null ? null : org.kylebeep.legacyconnector.v1_7_10.bridge.DimensionBridge.loaded(server, dimension);
+        return loaded == null ? generatedKey(dimension) : loaded.dimension();
+    }
+
     /** The provider of a mod dimension's level (null before the level exists). */
     public static WorldProvider provider(int dimension) {
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
@@ -252,10 +259,11 @@ public final class LegacyDimensions {
      * Whether {@code dimension} is only a provider TYPE's id that no mod registered as a dimension. Such a type gets a level under its own id
      * ({@link DimensionManager#mcc$modDimensions}), because some mods (Galacticraft) register the dimension of that id when the server starts,
      * after the dimension data is written. For the others (Mystcraft: the dimensions are its ages, registered with ids of their own when they
-     * are made) that level is a placeholder 1.7.10 did not have: no mod sends anyone there.
+     * are made) that level is a placeholder 1.7.10 did not have: no mod sends anyone there. It is one for as long as nobody registers a dimension
+     * of that very id, also while the type has dimensions of other ids.
      */
     public static boolean placeholderId(int dimension) {
-        return !DimensionManager.mcc$registered(dimension) && DimensionManager.mcc$modDimensions().containsKey(dimension);
+        return DimensionManager.mcc$typeWithoutDimension(dimension) != null;
     }
 
     /**
@@ -309,6 +317,7 @@ public final class LegacyDimensions {
         if (id != null) {
             Class<?> cls = id == 1 ? ReplacedEnd.provider() : id == 0 ? ReplacedOverworld.provider() : id == -1 ? ReplacedNether.provider()
                     : DimensionManager.mcc$modDimensions().get(id);
+            if (cls == null) cls = DimensionManager.mcc$typeWithoutDimension(id); // a placeholder that is asked for after the type's first dimension
             if (cls != null && !(PLACEHOLDERS.contains(id) && placeholderId(id))) {
                 try {
                     var ctor = Declared.constructor(cls);

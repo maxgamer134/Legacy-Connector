@@ -44,6 +44,70 @@ public final class ArrivingChunks {
         }
     }
 
+    /** The finished chunks whose data are being told of (Forge's ChunkDataEvent.Load), the last one innermost. */
+    private static final List<LevelChunk> READ = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    /**
+     * Runs the handlers that are told of the data of a chunk. The old games read its tile entities before that event, so a mod finds them in the chunk, and what
+     * it puts in the place of one comes into the world with it. The game makes them only when the chunk enters the world: {@link #withTiles} does it
+     * for the mod that asks. Nobody else has the chunk, and nobody in there may wait for one.
+     */
+    public static void reading(net.minecraft.world.level.LevelAccessor level, ChunkAccess chunk, Runnable handlers) {
+        if (!(chunk instanceof LevelChunk read) || !(level instanceof ServerLevel server) || !server.getServer().isSameThread()) {
+            NeighbourUpdates.arriving(level, handlers);
+            return;
+        }
+        READ.add(read);
+        try {
+            NeighbourUpdates.arriving(level, handlers);
+        } finally {
+            READ.removeLast();
+        }
+    }
+
+    /** Whether the mods are being told of this chunk's data. Its tile entities are asked of it alone: no world has it yet. */
+    public static boolean isRead(ChunkAccess chunk) {
+        if (!READ.isEmpty()) for (LevelChunk read : READ) if (read == chunk) return true;
+        return false;
+    }
+
+    /** The chunk of {@link #isRead} a place is in, else null. */
+    public static LevelChunk readAt(net.minecraft.world.level.Level level, BlockPos pos) {
+        if (level != null && !READ.isEmpty()) {
+            for (LevelChunk read : READ) if (read.getLevel() == level && read.getPos().equals(new ChunkPos(pos))) return read;
+        }
+        return null;
+    }
+
+    /** The chunk, and while the mods are told of its data with its block entities. They are made once: entering the world it goes on with these. */
+    public static ChunkAccess withTiles(ChunkAccess chunk) {
+        if (chunk instanceof LevelChunk read && isRead(read)) read.runPostLoad();
+        return chunk;
+    }
+
+    /** The block entity of such a chunk, which the block makes if it has none yet. */
+    public static net.minecraft.world.level.block.entity.BlockEntity tile(ChunkAccess chunk, BlockPos pos) {
+        return withTiles(chunk).getBlockEntity(pos);
+    }
+
+    /**
+     * Whether the table of a chunk shows this block entity, one that holds no old mod's tile. Of a chunk that is being read only the game's own: to see what a modern
+     * mod's has to offer that mod is asked, which may look at the world around it and would wait for this very chunk.
+     */
+    public static boolean shows(ChunkAccess chunk, net.minecraft.world.level.block.entity.BlockEntity entity) {
+        if (!isRead(chunk)) return true;
+        var id = net.minecraft.core.registries.BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(entity.getType());
+        return id != null && id.getNamespace().equals(net.minecraft.resources.ResourceLocation.DEFAULT_NAMESPACE);
+    }
+
+    /** Takes the block entity out of such a chunk, whose own method leaves it there while the chunk is in no world. False for any other chunk. */
+    public static boolean takeTile(ChunkAccess chunk, BlockPos pos) {
+        if (!isRead(chunk)) return false;
+        var there = ((LevelChunk) withTiles(chunk)).getBlockEntities().remove(pos);
+        if (there != null) there.setRemoved();
+        return true;
+    }
+
     /** Whether the wait for this chunk would never end. A finished chunk that is not handed out any more, or dropped and not saved yet, comes back at once. */
     public static boolean never(ServerLevel level, int cx, int cz) {
         if (!level.getServer().isSameThread() || !TELLING.contains(level) || ReadyChunks.ready(level, cx, cz)) return false;

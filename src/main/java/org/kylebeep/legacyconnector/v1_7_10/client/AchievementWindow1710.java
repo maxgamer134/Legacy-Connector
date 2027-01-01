@@ -16,6 +16,7 @@ public final class AchievementWindow1710 {
         try {
             window.updateAchievementWindow();
         } catch (RuntimeException | LinkageError e) {
+            RenderContext.failed();
             window.clearAchievements();
             if (!warned) {
                 warned = true;

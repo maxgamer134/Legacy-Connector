@@ -75,6 +75,7 @@ public class ChunkProviderHell implements IChunkProvider {
         this.netherNoiseGen7 = (NoiseGeneratorOctaves) gens[6];
         this.genNetherBridge = TerrainGen.getModdedMapGen(genNetherBridge, InitMapGenEvent.EventType.NETHER_BRIDGE);
         this.netherCaveGenerator = TerrainGen.getModdedMapGen(netherCaveGenerator, InitMapGenEvent.EventType.NETHER_CAVE);
+        legacyconnector.v1_7_10.net.minecraft.world.gen.structure.MapGenStructure.mcc$of(world, genNetherBridge);
     }
 
     /** The terrain: netherrack where the density is positive, lava below y=32 elsewhere. */

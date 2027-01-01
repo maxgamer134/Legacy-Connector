@@ -223,7 +223,7 @@ public final class Brewing1710 {
             PotionEffect e = (PotionEffect) o;
             Holder<MobEffect> effect = PotionBridge.effectOrNull(e.getPotionID());
             if (effect == null) continue;
-            effects.add(new MobEffectInstance(effect, e.getDuration(), e.getAmplifier()));
+            effects.add(new MobEffectInstance(effect, org.kylebeep.legacyconnector.core.EndlessEffects.toModern(e.getDuration()), e.getAmplifier()));
             if (name == null) name = name(e.getPotionID(), effect, splash);
         }
         if (effects.isEmpty()) {

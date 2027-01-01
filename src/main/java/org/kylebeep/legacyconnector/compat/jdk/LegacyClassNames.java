@@ -80,8 +80,22 @@ public final class LegacyClassNames {
         return original.equals(line) || !toldOriginals() ? line : original;
     }
 
-    private static boolean toldOriginals() {
-        return toldOriginals(org.kylebeep.legacyconnector.util.LegacyCallers.callerWrittenFor());
+    /** A text without the packages the layer moved the game's classes to, wherever they stand in it. */
+    public static String withoutRoots(String text) {
+        return text.contains("legacyconnector") ? IN_TEXT.matcher(text).replaceAll("") : text;
+    }
+
+    /** The version the calling mod was written for, empty for the layer itself. Replaced by tests only, whose classes are in no translated jar. */
+    static java.util.function.Supplier<String> caller = org.kylebeep.legacyconnector.util.LegacyCallers::callerWrittenFor;
+
+    static boolean toldOriginals() {
+        return toldOriginals(caller.get());
+    }
+
+    /** Whether an original name that is asked for can mean an entry saved under the relocated one: for the mods told it, and the layer asking on their behalf. */
+    static boolean mayMeanOld() {
+        String version = caller.get();
+        return version.isEmpty() || toldOriginals(version);
     }
 
     /** For the version of the calling mod's jar; an unknown caller (the layer itself) gets what was saved. */

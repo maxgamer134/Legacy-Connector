@@ -41,25 +41,47 @@ public class EventBus implements IEventExceptionHandler {
         }
 
         @Override
-        public Object enter(Object ownerToken) {
-            var previous = org.kylebeep.legacyconnector.v1_12_2.LegacyModContainer1122.active();
-            org.kylebeep.legacyconnector.v1_12_2.LegacyModContainer1122.setActive((org.kylebeep.legacyconnector.v1_12_2.LegacyModContainer1122) ownerToken);
+        public Object ownerOf(Class<?> listener) {
+            var mod = org.kylebeep.legacyconnector.core.degraded.DegradedOwners.recordOf(listener);
+            return mod != null && mod.platformData instanceof org.kylebeep.legacyconnector.v1_12_2.LegacyModContainer1122 c ? c : null;
+        }
+
+        /**
+         * As in Forge, a listener's mod becomes the active one only for events that ask for it ({@link IContextSetter}: the registry and model events of
+         * the loading phase). In every other event the active mod stays what it is, during play none: the field is one for the whole game, and
+         * the listeners of the render, server and worker threads would leave each other's mod in it.
+         */
+        @Override
+        public Object enter(Object ownerToken, Class<?> eventType, Object event) {
+            var owner = (org.kylebeep.legacyconnector.v1_12_2.LegacyModContainer1122) ownerToken;
+            if (event instanceof IContextSetter context && IContextSetter.class.isAssignableFrom(eventType)) {
+                var previous = org.kylebeep.legacyconnector.v1_12_2.LegacyModContainer1122.active();
+                org.kylebeep.legacyconnector.v1_12_2.LegacyModContainer1122.setActive(owner);
+                context.setModContainer(owner);
+                return new Context(context, previous);
+            }
             return org.kylebeep.legacyconnector.v1_12_2.client.RenderShift1122.worldLast && org.kylebeep.legacyconnector.v1_12_2.client.ClientEvents1122.enterOwner(ownerToken)
-                    ? new Shifted(previous) : previous;
+                    ? SHIFTED : null;
         }
 
         @Override
         public void exit(Object saved) {
-            if (saved instanceof Shifted shifted) {
+            if (saved == SHIFTED) {
                 org.kylebeep.legacyconnector.v1_12_2.client.ClientEvents1122.exitOwner(true);
-                saved = shifted.previous();
+            } else if (saved instanceof Context context) {
+                org.kylebeep.legacyconnector.v1_12_2.LegacyModContainer1122.setActive(context.previous());
+                context.event().setModContainer(null); // the next listener may be the layer's own, of no mod
             }
-            org.kylebeep.legacyconnector.v1_12_2.LegacyModContainer1122.setActive((org.kylebeep.legacyconnector.v1_12_2.LegacyModContainer1122) saved);
         }
     };
 
-    /** The previous owner of a handler run whose drawing was moved (see ClientEvents1122.enterOwner). */
+    /** A handler run whose drawing was moved (see ClientEvents1122.enterOwner). */
     private record Shifted(Object previous) {}
+
+    private static final Shifted SHIFTED = new Shifted(null);
+
+    /** A handler run its mod is the active one for, and the mod active before. */
+    private record Context(IContextSetter event, org.kylebeep.legacyconnector.v1_12_2.LegacyModContainer1122 previous) {}
 
     private static final java.util.concurrent.ConcurrentHashMap<Integer, EventBus> BUSES = new java.util.concurrent.ConcurrentHashMap<>();
     private static final java.util.concurrent.atomic.AtomicInteger NEXT_ID = new java.util.concurrent.atomic.AtomicInteger();
@@ -116,7 +138,8 @@ public class EventBus implements IEventExceptionHandler {
     private void mcc$failed(Object event, java.util.List<ReflectiveEventBus.ListenerView> reached, int index, Throwable failure) {
         IEventExceptionHandler handler = exceptionHandler;
         if (handler == null || handler == this && !mcc$handlesFailures()) return;
-        handler.handleException(this, (Event) event, ListenerList.mcc$listeners(reached), ListenerList.mcc$indexIn(reached, index), failure);
+        var entries = ((Event) event).getListenerList().mcc$entries(this, reached); // the objects getListeners shows
+        handler.handleException(this, (Event) event, ListenerList.mcc$listeners(entries), ListenerList.mcc$indexIn(reached, index), failure);
         com.google.common.base.Throwables.throwIfUnchecked(failure);
         throw new RuntimeException(failure);
     }

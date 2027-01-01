@@ -159,8 +159,27 @@ public final class Wrappers1152 {
         player.updateOptions(packet.information());
     }
 
-    /** 1.15's {@code player.drop(all)}, which both players' classes have and {@code Player} lacks since 1.16: whether something was dropped. */
+    /**
+     * 1.15's and 1.16's {@code player.drop(all)}, which {@code Player} lacks now: whether the held stack (or one of it) was dropped. The server's player has it
+     * still, and the player at the screen asks the server; any other (a mod's fake player) does what the old body did: an item may refuse, and the toss is told.
+     */
     public static boolean dropSelected(Player player, boolean all) {
-        return drop(player, all) != null;
+        if (player instanceof net.minecraft.server.level.ServerPlayer server) return server.drop(all);
+        if (player.level().isClientSide && Screen.own(player)) return Screen.drop(player, all);
+        ItemStack held = player.getInventory().getSelected();
+        if (held.isEmpty() || !held.onDroppedByPlayer(player)) return false;
+        ItemStack taken = player.getInventory().removeItem(player.getInventory().selected, all ? held.getCount() : 1);
+        return net.neoforged.neoforge.common.CommonHooks.onPlayerTossEvent(player, taken, true) != null;
+    }
+
+    /** Loaded in a client only. */
+    private static final class Screen {
+        static boolean own(Player player) {
+            return player instanceof net.minecraft.client.player.LocalPlayer;
+        }
+
+        static boolean drop(Player player, boolean all) {
+            return ((net.minecraft.client.player.LocalPlayer) player).drop(all);
+        }
     }
 }

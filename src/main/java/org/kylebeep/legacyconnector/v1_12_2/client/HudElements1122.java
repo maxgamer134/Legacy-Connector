@@ -88,6 +88,7 @@ public final class HudElements1122 {
         try {
             forge.mcc$draw(element, new ScaledResolution(legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft()));
         } catch (RuntimeException | LinkageError e) {
+            RenderContext.failed();
             FAILED.add(hud);
             RenderErrors1122.report("drawing the HUD " + hud.getClass().getName() + " (the game's elements are shown instead from now on)", e);
         } finally {

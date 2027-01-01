@@ -26,6 +26,7 @@ import org.slf4j.LoggerFactory;
 public final class CoreModPlugins {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/CoreMods");
     private static final String RESOURCE = "META-INF/legacyconnector-coremod.txt";
+    private static final String TWEAKERS = "META-INF/legacyconnector-tweaker.txt";
     private static boolean ran;
 
     private CoreModPlugins() {}
@@ -87,6 +88,7 @@ public final class CoreModPlugins {
         for (Object[] o : ordered) {
             if (o[1] instanceof IEarlyMixinLoader early) timed((String) o[0], loader, () -> askForMixins(early, loaded));
         }
+        runTweakers(loader, gameDir);
         for (Object[] o : ordered) {
             String name = (String) o[0];
             timed(name, loader, () -> {
@@ -95,6 +97,35 @@ public final class CoreModPlugins {
             });
         }
         org.kylebeep.legacyconnector.core.CoremodStaticState.apply(mc -> !mc.equals("1.12.2"), name -> Class.forName(name, true, loader));
+    }
+
+    /**
+     * The tweakers the mods' manifests name, by their {@code TweakOrder}: made, given the launch options and the class loader as LaunchWrapper did. The transformers they
+     * register ran over the mods' classes before the translation; what the mod's own code asks of its tweaker is set up here.
+     */
+    static void runTweakers(ClassLoader loader, File gameDir) {
+        List<Map.Entry<Integer, String>> tweakers = new ArrayList<>();
+        try {
+            var urls = loader.getResources(TWEAKERS);
+            while (urls.hasMoreElements()) {
+                try (InputStream in = urls.nextElement().openStream()) {
+                    String[] lines = new String(in.readAllBytes(), StandardCharsets.UTF_8).trim().split("\\R");
+                    tweakers.add(Map.entry(lines.length > 1 ? Integer.parseInt(lines[1].trim()) : 0, lines[0].trim()));
+                }
+            }
+        } catch (java.io.IOException | RuntimeException e) {
+            LOG.warn("Could not list the mods' tweakers: {}", e.toString());
+        }
+        tweakers.sort(Map.Entry.<Integer, String>comparingByKey().thenComparing(Map.Entry.comparingByValue()));
+        for (var t : tweakers) {
+            timed(t.getValue(), loader, () -> {
+                Object made = Class.forName(t.getValue(), true, loader).getDeclaredConstructor().newInstance();
+                if (!(made instanceof legacyconnector.v1_7_10.net.minecraft.launchwrapper.ITweaker tweaker)) return;
+                tweaker.acceptOptions(new ArrayList<>(), gameDir, new File(gameDir, "assets"), null);
+                tweaker.injectIntoClassLoader(legacyconnector.v1_7_10.net.minecraft.launchwrapper.Launch.classLoader);
+                LOG.info("Legacy tweaker {} ran", t.getValue());
+            });
+        }
     }
 
     /** What the coremods listed: {@code <config> <mixin>}. */

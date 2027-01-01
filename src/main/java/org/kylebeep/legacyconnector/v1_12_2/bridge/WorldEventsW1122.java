@@ -47,37 +47,57 @@ public final class WorldEventsW1122 {
         return BlockPos.mcc$of(p);
     }
 
+    /** Keeps the chunk a player starts to watch for its UnWatch event; without a listener for that one nobody would ask for it. */
+    static void remember(net.minecraft.server.level.ServerPlayer player, net.minecraft.world.level.Level level, net.minecraft.world.level.chunk.LevelChunk chunk) {
+        if (!listens(ChunkWatchEvent.UnWatch.class)) return;
+        WATCHED.computeIfAbsent(player, ignored -> new java.util.concurrent.ConcurrentHashMap<>())
+                .put(new WatchedChunk(level.dimension(), chunk.getPos().toLong()), new java.lang.ref.WeakReference<>(chunk));
+    }
+
+    /** The chunk the player watched there, or null; it is no longer kept. */
+    static net.minecraft.world.level.chunk.LevelChunk forget(net.minecraft.server.level.ServerPlayer player, net.minecraft.world.level.Level level,
+            net.minecraft.world.level.ChunkPos pos) {
+        var watched = WATCHED.get(player);
+        var previous = watched == null ? null : watched.remove(new WatchedChunk(level.dimension(), pos.toLong()));
+        return previous == null ? null : previous.get();
+    }
+
+    static int remembered(net.minecraft.server.level.ServerPlayer player) {
+        var watched = WATCHED.get(player);
+        return watched == null ? 0 : watched.size();
+    }
+
+    static void onWatch(net.neoforged.neoforge.event.level.ChunkWatchEvent.Watch e) {
+        remember(e.getPlayer(), e.getLevel(), e.getChunk());
+        if (!listens(ChunkWatchEvent.Watch.class)) return;
+        var p = player(e.getPlayer());
+        if (p == null) return;
+        var world = WorldBridge1122.wrap(e.getLevel());
+        post(new ChunkWatchEvent.Watch(legacyconnector.v1_12_2.net.minecraft.world.chunk.Chunk.mcc$of(world, e.getChunk()), p));
+    }
+
+    static void onUnWatch(net.neoforged.neoforge.event.level.ChunkWatchEvent.UnWatch e) {
+        // forgotten first, whoever listens now. The game posts this for every watched chunk, also when the player changes the dimension, dies or leaves
+        var chunk = forget(e.getPlayer(), e.getLevel(), e.getPos());
+        if (!listens(ChunkWatchEvent.UnWatch.class)) return;
+        var p = player(e.getPlayer());
+        if (p == null) return;
+        // Forge 1.12 gave the chunk being unwatched and mods read its world (The Betweenlands); prefer the chunk this player was sent,
+        // then the loaded one; a chunk that is gone already is an empty one at its place (never generate or reload one for the event)
+        if (chunk == null) chunk = e.getLevel().getChunkSource().getChunkNow(e.getPos().x, e.getPos().z);
+        if (chunk == null) {
+            chunk = new net.minecraft.world.level.chunk.EmptyLevelChunk(e.getLevel(), e.getPos(), e.getLevel().registryAccess()
+                    .registryOrThrow(net.minecraft.core.registries.Registries.BIOME).getHolderOrThrow(net.minecraft.world.level.biome.Biomes.PLAINS));
+        }
+        post(new ChunkWatchEvent.UnWatch(legacyconnector.v1_12_2.net.minecraft.world.chunk.Chunk.mcc$of(WorldBridge1122.wrap(e.getLevel()), chunk), p));
+    }
+
     public static synchronized void register() {
         if (registered) return;
         registered = true;
         var bus = net.neoforged.neoforge.common.NeoForge.EVENT_BUS;
-        bus.addListener((net.neoforged.neoforge.event.level.ChunkWatchEvent.Watch e) -> {
-            boolean watch = listens(ChunkWatchEvent.Watch.class);
-            if (!watch && !listens(ChunkWatchEvent.UnWatch.class)) return;
-            WATCHED.computeIfAbsent(e.getPlayer(), ignored -> new java.util.concurrent.ConcurrentHashMap<>())
-                    .put(new WatchedChunk(e.getLevel().dimension(), e.getPos().toLong()), new java.lang.ref.WeakReference<>(e.getChunk()));
-            if (!watch) return;
-            var p = player(e.getPlayer());
-            if (p == null) return;
-            var world = WorldBridge1122.wrap(e.getLevel());
-            post(new ChunkWatchEvent.Watch(legacyconnector.v1_12_2.net.minecraft.world.chunk.Chunk.mcc$of(world, e.getChunk()), p));
-        });
-        bus.addListener((net.neoforged.neoforge.event.level.ChunkWatchEvent.UnWatch e) -> {
-            if (!listens(ChunkWatchEvent.UnWatch.class)) return;
-            var p = player(e.getPlayer());
-            if (p == null) return;
-            // Forge 1.12 gave the chunk being unwatched and mods read its world (The Betweenlands); prefer the chunk this player was sent,
-            // then the loaded one; a chunk that is gone already is an empty one at its place (never generate or reload one for the event)
-            var watched = WATCHED.get(e.getPlayer());
-            var previous = watched == null ? null : watched.remove(new WatchedChunk(e.getLevel().dimension(), e.getPos().toLong()));
-            net.minecraft.world.level.chunk.LevelChunk chunk = previous == null ? null : previous.get();
-            if (chunk == null) chunk = e.getLevel().getChunkSource().getChunkNow(e.getPos().x, e.getPos().z);
-            if (chunk == null) {
-                chunk = new net.minecraft.world.level.chunk.EmptyLevelChunk(e.getLevel(), e.getPos(), e.getLevel().registryAccess()
-                        .registryOrThrow(net.minecraft.core.registries.Registries.BIOME).getHolderOrThrow(net.minecraft.world.level.biome.Biomes.PLAINS));
-            }
-            post(new ChunkWatchEvent.UnWatch(legacyconnector.v1_12_2.net.minecraft.world.chunk.Chunk.mcc$of(WorldBridge1122.wrap(e.getLevel()), chunk), p));
-        });
+        bus.addListener(net.neoforged.neoforge.event.level.ChunkWatchEvent.Watch.class, WorldEventsW1122::onWatch);
+        bus.addListener(net.neoforged.neoforge.event.level.ChunkWatchEvent.UnWatch.class, WorldEventsW1122::onUnWatch);
         bus.addListener((net.neoforged.neoforge.event.level.NoteBlockEvent.Play e) -> {
             if (!listens(NoteBlockEvent.Play.class) || !(e.getLevel() instanceof net.minecraft.world.level.Level level)) return;
             var legacy = new NoteBlockEvent.Play(WorldBridge1122.wrap(level), pos(e.getPos()), StatesBridge1122.toLegacy(e.getState()), e.getVanillaNoteId(),

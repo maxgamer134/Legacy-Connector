@@ -294,6 +294,7 @@ public final class TargetRemap {
         /** This entry for a {@code @Redirect} handler whose first {@code natural} parameters are the call's own values (see {@link #capture}). */
         public Entry capturing(int natural) {
             List<String> f = new ArrayList<>(flags);
+            f.removeIf(x -> x.startsWith("capture="));
             f.add("capture=" + natural);
             return new Entry(newDesc, argMap, oldReturn, List.copyOf(f));
         }

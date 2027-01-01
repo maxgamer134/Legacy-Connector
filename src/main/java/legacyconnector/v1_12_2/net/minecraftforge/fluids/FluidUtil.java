@@ -84,6 +84,14 @@ public class FluidUtil {
                 new net.minecraft.core.BlockPos(pos.getX(), pos.getY(), pos.getZ()));
     }
 
+    /** The sound of a filled or emptied container, half a block above the player's feet, for everybody near. */
+    private static void mcc$atPlayer(legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer player, legacyconnector.v1_12_2.net.minecraft.util.SoundEvent sound) {
+        var world = legacyconnector.v1_12_2.net.minecraft.entity.Entity.mcc$get$world(player);
+        if (world == null || sound == null) return;
+        world.playSound(null, legacyconnector.v1_12_2.net.minecraft.entity.Entity.mcc$get$posX(player), legacyconnector.v1_12_2.net.minecraft.entity.Entity.mcc$get$posY(player) + 0.5D,
+                legacyconnector.v1_12_2.net.minecraft.entity.Entity.mcc$get$posZ(player), sound, legacyconnector.v1_12_2.net.minecraft.util.SoundCategory.BLOCKS, 1.0F, 1.0F);
+    }
+
     /** Moves up to maxAmount from source to destination (simulated first, as Forge did); the moved fluid or null. */
     public static FluidStack tryFluidTransfer(IFluidHandler fluidDestination, IFluidHandler fluidSource, int maxAmount, boolean doTransfer) {
         FluidStack drainable = fluidSource.drain(maxAmount, false);
@@ -117,6 +125,7 @@ public class FluidUtil {
         if (simulated == null) return FluidActionResult.FAILURE;
         if (doFill) {
             tryFluidTransfer(containerHandler, fluidSource, maxAmount, true);
+            if (player != null) mcc$atPlayer(player, simulated.getFluid().getFillSound(simulated));
         } else {
             containerHandler.fill(simulated, true);
         }
@@ -131,6 +140,7 @@ public class FluidUtil {
         FluidStack transfer = tryFluidTransfer(fluidDestination, containerHandler, maxAmount, doDrain);
         if (transfer == null) return FluidActionResult.FAILURE;
         if (!doDrain) containerHandler.drain(transfer, true);
+        else if (player != null) mcc$atPlayer(player, transfer.getFluid().getEmptySound(transfer));
         return new FluidActionResult(containerHandler.getContainer());
     }
 

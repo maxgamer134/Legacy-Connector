@@ -43,6 +43,26 @@ class CoremodPlaces1122Test {
         check((CoremodSites.Site) CoremodSitesRender1122.class.getField(site).get(null), key, offered, answer);
     }
 
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+        "SCALED|client/renderer/entity/RenderLivingBase.func_188322_c(Lnet/minecraft/entity/EntityLivingBase;F)F#tail|float EntityLivingBase|float",
+        "PLAYER_TURNED|client/renderer/entity/RenderPlayer.func_77043_a(Lnet/minecraft/client/entity/AbstractClientPlayer;FFF)V#tail|RenderPlayer AbstractClientPlayer float|",
+        "PLAYER_PARTS|client/renderer/entity/RenderPlayer.func_177137_d(Lnet/minecraft/client/entity/AbstractClientPlayer;)V#tail|RenderPlayer AbstractClientPlayer|",
+        "RENDERER|client/renderer/entity/RenderManager.func_78713_a(Lnet/minecraft/entity/Entity;)Lnet/minecraft/client/renderer/entity/Render;#tail|Render Entity|Render",
+    })
+    void theBodyPlaceTakesTheHook(String site, String key, String offered, String answer) throws Exception {
+        check((CoremodSites.Site) org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesBodies1122.class.getField(site).get(null), key, offered, answer);
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+        "GLINT_RED|client/renderer/entity/layers/LayerArmorBase.func_188364_a(Lnet/minecraft/client/renderer/entity/RenderLivingBase;Lnet/minecraft/entity/EntityLivingBase;Lnet/minecraft/client/model/ModelBase;FFFFFFF)V#after:ldc 0.38|float EntityLivingBase|float",
+        "GLINT_BLUE|client/renderer/entity/layers/LayerArmorBase.func_188364_a(Lnet/minecraft/client/renderer/entity/RenderLivingBase;Lnet/minecraft/entity/EntityLivingBase;Lnet/minecraft/client/model/ModelBase;FFFFFFF)V#after:ldc 0.608|float EntityLivingBase|float",
+    })
+    void theGlintPlaceTakesTheHook(String site, String key, String offered, String answer) throws Exception {
+        check((CoremodSites.Site) org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesPictures1122.class.getField(site).get(null), key, offered, answer);
+    }
+
     /** A hook that keeps a slot locked is asked for the clicks in the game's own windows and for the drop key too. */
     @ParameterizedTest
     @CsvSource(delimiter = '|', value = {
@@ -55,6 +75,22 @@ class CoremodPlaces1122Test {
         if (site.equals("DROP_HELD")) {
             check(org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesWorld.DROP_HELD, key, offered, answer);
         }
+    }
+
+    /** 1.12.2 asked every player for its eye height, a mod's own that never joined the world too. */
+    @org.junit.jupiter.api.Test
+    void aPlayerOutsideTheWorldHasEyes() throws ReflectiveOperationException {
+        org.kylebeep.legacyconnector.GameForTests.boot();
+        var player = org.kylebeep.legacyconnector.Allocated.of(net.minecraft.server.level.ServerPlayer.class);
+        assertEquals(false, CoremodSitesMore1122.made(player), "its constructor asks");
+        org.kylebeep.legacyconnector.Allocated.set(player, net.minecraft.world.entity.player.Player.class, "inventory", new net.minecraft.world.entity.player.Inventory(player));
+        org.kylebeep.legacyconnector.Allocated.set(player, net.minecraft.world.entity.player.Player.class, "inventoryMenu",
+                org.kylebeep.legacyconnector.Allocated.of(net.minecraft.world.inventory.InventoryMenu.class));
+        assertEquals(false, CoremodSitesMore1122.made(player), "still in its constructor");
+        org.kylebeep.legacyconnector.Allocated.set(player, net.minecraft.server.level.ServerPlayer.class, "gameMode",
+                org.kylebeep.legacyconnector.Allocated.of(net.minecraft.server.level.ServerPlayerGameMode.class));
+        assertTrue(CoremodSitesMore1122.made(player));
+        assertEquals(false, player.isAddedToLevel());
     }
 
     private static void check(CoremodSites.Site s, String key, String offered, String answer) throws Exception {

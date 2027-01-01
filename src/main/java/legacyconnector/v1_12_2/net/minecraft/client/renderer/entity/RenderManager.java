@@ -590,22 +590,24 @@ public class RenderManager {
         if (drawSite.listed() && drawSite.active() && entityIn != null) drawSite.fire(entityIn);
         Render<Entity> render = getEntityRenderObject(entityIn);
         if (render == null) return;
-        double[] shift = legacyconnector.v1_12_2.net.minecraft.client.renderer.Tessellator.mcc$shift();
+        var before = org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mark();
         try {
             render.setRenderOutlines(renderOutlines);
             // the modern dispatcher, which a renderer may draw this entity through, must not announce it to the hooks again
             var announced = org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122.announcedEntity;
             org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122.announcedEntity = entityIn.mcc$entity;
+            boolean asked = LegacyEntityRenderer1122.managerAsks(true);
             try {
                 render.doRender(entityIn, x, y, z, yaw, partialTicks);
             } finally {
+                LegacyEntityRenderer1122.managerAsks(asked);
                 org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122.announcedEntity = announced;
             }
             var drawnSite = org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122.ENTITY_DRAWN; // coremod hook site (no-op unless listed)
             if (drawnSite.listed() && drawnSite.active()) drawnSite.fire(render, x, y, z, entityIn, partialTicks);
             if (!renderOutlines) render.doRenderShadowAndFire(entityIn, x, y, z, yaw, partialTicks);
         } catch (RuntimeException | LinkageError e) {
-            legacyconnector.v1_12_2.net.minecraft.client.renderer.Tessellator.mcc$takeBack(shift);
+            org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.back(before);
             RenderErrors1122.report("rendering the entity " + entityIn.getClass().getName() + " with " + render.getClass().getName(), e);
         }
     }

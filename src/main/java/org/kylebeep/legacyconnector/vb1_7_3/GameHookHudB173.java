@@ -22,6 +22,7 @@ public final class GameHookHudB173 {
             @Override public void text(String text,float x,float y,int color,boolean shadow,Matrix4f matrix,RendererContextB173.Style style){
                 var command=capture.op("text",(int)x,(int)y,color,shadow?1:0);if(command!=null){command.putString("text",bounded(text));putMatrix(command,"matrix",matrix);}
             }
+            @Override public void clearDepth(){capture.op("clear");}
             @Override public int width(String text){return capture.width(text);}
         })){
             GuiDrawB173.withSink(capture,callback);
@@ -37,9 +38,15 @@ public final class GameHookHudB173 {
                 new RendererContextB173.Vertex(x+width,y,0,(u+width)*s,v*s,color,0,1,0),new RendererContextB173.Vertex(x,y,0,u*s,v*s,color,0,1,0));
     }
     private static String bounded(String text){return text.substring(0,Math.min(4096,text.length()));}
-    private static CompoundTag style(RendererContextB173.Style style){
+    static CompoundTag style(RendererContextB173.Style style){
         var tag=new CompoundTag();tag.putBoolean("blend",style.blend());tag.putInt("src",style.blendSrc());tag.putInt("dst",style.blendDst());
-        tag.putBoolean("depthTest",style.depthTest());tag.putBoolean("depthWrite",style.depthWrite());tag.putInt("depthFunc",style.depthFunc());putMatrix(tag,"textureMatrix",style.textureMatrix());return tag;
+        tag.putBoolean("depthTest",style.depthTest());tag.putBoolean("depthWrite",style.depthWrite());tag.putInt("depthFunc",style.depthFunc());putMatrix(tag,"textureMatrix",style.textureMatrix());
+        tag.putBoolean("texture2d",style.texture2d());tag.putBoolean("alphaTest",style.alphaTest());tag.putInt("alphaFunc",style.alphaFunc());tag.putFloat("alphaRef",style.alphaRef());
+        tag.putInt("colorMask",style.colorMask());return tag;
+    }
+    public static RendererContextB173.Style style(CompoundTag tag){
+        return new RendererContextB173.Style(tag.getBoolean("texture2d"),false,tag.getBoolean("depthTest"),tag.getBoolean("depthWrite"),tag.getBoolean("blend"),tag.getInt("src"),tag.getInt("dst"),
+                tag.getInt("depthFunc"),matrix(tag,"textureMatrix"),tag.getBoolean("alphaTest"),tag.getInt("alphaFunc"),tag.getFloat("alphaRef"),tag.getInt("colorMask"));
     }
     private static void putMatrix(CompoundTag tag,String name,Matrix4f matrix){var list=new ListTag();for(float value:matrix.get(new float[16]))list.add(FloatTag.valueOf(value));tag.put(name,list);}
     public static Matrix4f matrix(CompoundTag tag,String name){var list=tag.getList(name,Tag.TAG_FLOAT);if(list.size()!=16)return new Matrix4f();float[] values=new float[16];for(int i=0;i<16;i++)values[i]=list.getFloat(i);return new Matrix4f().set(values);}

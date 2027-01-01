@@ -79,6 +79,21 @@ class LateOres1122Test {
         assertTrue(chunk.isLightCorrect(), "ore in stone changes no light");
     }
 
+    /** {@code markDirty} and {@code setModified} of a chunk that is only read yet, with no block set: the note has to reach the disk. */
+    @Test
+    void aChunkThatIsOnlyMarkedIsSaved() throws Exception {
+        for (boolean dirty : new boolean[] {true, false}) {
+            var chunk = chunks.isRead();
+            assertFalse(LateWrites.unsaved(chunk));
+            tick(() -> {
+                var view = world.getChunkProvider().provideChunk(CX, CZ);
+                if (dirty) view.markDirty();
+                else view.setModified(true);
+            });
+            assertTrue(LateWrites.unsaved(chunk), "markDirty " + dirty);
+        }
+    }
+
     @Test
     void theyAreMadeOnce() throws Exception {
         chunks.isRead();

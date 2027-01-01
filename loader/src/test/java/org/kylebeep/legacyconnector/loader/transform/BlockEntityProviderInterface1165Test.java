@@ -69,11 +69,12 @@ class BlockEntityProviderInterface1165Test {
         assertEquals(0, bridge.access & Opcodes.ACC_ABSTRACT, "a default method");
         List<MethodInsnNode> c = calls(bridge);
         assertEquals("next", c.get(0).name);
-        assertEquals(Opcodes.INVOKEINTERFACE, c.get(1).getOpcode());
-        assertEquals("test/BlockEntityProvider", c.get(1).owner);
-        assertEquals(OLD, c.get(1).desc);
-        assertTrue(c.get(1).itf);
-        assertEquals("done", c.get(2).name);
+        assertEquals("world", c.get(1).name, "the old method is told the level");
+        assertEquals(Opcodes.INVOKEINTERFACE, c.get(2).getOpcode());
+        assertEquals("test/BlockEntityProvider", c.get(2).owner);
+        assertEquals(OLD, c.get(2).desc);
+        assertTrue(c.get(2).itf);
+        assertEquals("done", c.get(3).name);
         assertNull(find(block, "newBlockEntity", NEW));
         assertNull(find(unrelated, "newBlockEntity", NEW));
     }

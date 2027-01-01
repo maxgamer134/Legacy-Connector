@@ -16,6 +16,12 @@ public class ServerPinger {
     }
 
     public void ping(ServerData server) throws UnknownHostException {
+        try (var once = org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesClock1122.once()) {
+            mcc$ping(server); // reads the address here and again in the game's pinger
+        }
+    }
+
+    private void mcc$ping(ServerData server) throws UnknownHostException {
         var data = server.mcc$modern();
         // the game's pinger only writes "can't connect" into its own entry for an unknown address, 1.12.2's threw
         if (net.minecraft.client.multiplayer.resolver.ServerNameResolver.DEFAULT

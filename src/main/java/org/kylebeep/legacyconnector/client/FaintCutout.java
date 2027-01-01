@@ -112,6 +112,7 @@ public final class FaintCutout {
             if (!halfAlpha(block)) continue;
             // a block of an in-place version is given its layer by its mod's client setup, which may still be to come
             boolean layerKnown = block instanceof Legacy1122Block || block instanceof LegacyBlockAdapter;
+            Map<BakedModel, Boolean> asked = new IdentityHashMap<>();
             for (BlockState state : block.getStateDefinition().getPossibleStates()) {
                 ModelResourceLocation key = BlockModelShaper.stateToModelLocation(state);
                 BakedModel model = models.get(key);
@@ -119,12 +120,29 @@ public final class FaintCutout {
                 if (model == null || model instanceof HalfAlpha || model instanceof Models1122.ModernView || model instanceof LegacyQuads1182) continue;
                 BakedModel now = done.get(model);
                 if (now == null) {
-                    now = shows(model, state, layerKnown, holes) ? new HalfAlpha(model, holes) : model;
+                    now = shows(model, state, layerKnown, holes, asked) ? new HalfAlpha(model, holes) : model;
                     done.put(model, now);
                 }
                 if (now != model) models.put(key, now);
             }
         }
+    }
+
+    /**
+     * Whether a block's model can show such a face. One that picks among others by the state at the position (the arms of a fence) answers here, without a
+     * position, as the stored state: each of the others is asked. {@code asked}: their answers, the states of a block share them.
+     */
+    static boolean shows(BakedModel model, BlockState state, boolean layerKnown, Holes holes, Map<BakedModel, Boolean> asked) {
+        var choices = Models1122.choices(model);
+        if (choices == null) return shows(model, state, layerKnown, holes);
+        if (Models1122.buildsLater(model)) return true; // not built for this: each face is asked when it is drawn
+        for (BakedModel choice : choices) {
+            if (choice instanceof Models1122.ModernView || choice instanceof LegacyQuads1182) continue; // as in wrap
+            Boolean known = asked.get(choice);
+            if (known == null) asked.put(choice, known = shows(choice, state, layerKnown, holes));
+            if (known) return true;
+        }
+        return false;
     }
 
     static boolean shows(BakedModel model, BlockState state, boolean layerKnown, Holes holes) {

@@ -66,7 +66,7 @@ public final class StatesBridge1122 {
         if (known instanceof Boolean b) return b;
         int changes = LEGACY_CHANGES.get();
         IBlockState legacy = toLegacy(state);
-        boolean modern = legacy == null || legacy.getBlock().mcc$vanilla == null && legacy.getBlock() instanceof Vanilla1122.VanillaBlock;
+        boolean modern = legacy == null || legacy.getBlock().mcc$vanilla == null && legacy.getBlock() instanceof Vanilla1122.StandIn;
         boolean dims = (modern ? state.getLightBlock(blocks, p) : world == null ? legacy.getLightOpacity()
                 : legacy.getLightOpacity(world, new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(p.getX(), p.getY() - shift, p.getZ()))) != 0;
         if (known == null) {
@@ -81,7 +81,7 @@ public final class StatesBridge1122 {
 
     /** A block of the shim's own classes with 1.12.2's values: a mod's setLightOpacity does not change what it answers. */
     private static boolean gamesOwn(Block block) {
-        return block.mcc$vanilla != null && (block.getClass().getName().startsWith("legacyconnector.v1_12_2.net.minecraft.") || block instanceof Vanilla1122.VanillaBlock);
+        return block.mcc$vanilla != null && (block.getClass().getName().startsWith("legacyconnector.v1_12_2.net.minecraft.") || block instanceof Vanilla1122.StandIn);
     }
 
     /** Counts {@link #forgetLegacy} calls. */
@@ -171,7 +171,9 @@ public final class StatesBridge1122 {
             if (name != null) {
                 Block block = Registries1122.BLOCKS.find(new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(name));
                 // only a block of its own class has the properties of the metadata (a plain wrapper keeps the old answer)
-                if (block != null && (!block.getBlockState().getProperties().isEmpty() || block.mcc$modern == state.getBlock())) {
+                // or its block is the one this one stands for (an ore in deepslate: a vein miner, a magnet or an ore scanner looks for the ore)
+                if (block != null && (!block.getBlockState().getProperties().isEmpty() || block.mcc$modern == state.getBlock()
+                        || block.mcc$modern != null && VanillaFlattening.standIn(state.getBlock()) == block.mcc$modern)) {
                     // a block of today that only reads as the old one and says nothing of its state (a pumpkin has no face): as the old game first placed it
                     out = state.getValues().isEmpty() && VanillaFlattening.standIn(state.getBlock()) != null ? block.getDefaultState()
                             : block.getStateFromMeta(savedMeta(name, key, state));
@@ -355,8 +357,9 @@ public final class StatesBridge1122 {
                 if (id < 0 && state.getPropertyKeys().isEmpty()) return out;
                 if (id >= 0) {
                     BlockState flat = VanillaFlattening.state(id, legacy.getMetaFromState(state) & 15);
-                    // today's stone slab and stone stairs have names 1.12.2 used for other blocks: they stay themselves
-                    if (flat != null && !flat.isAir() && (legacy.mcc$vanilla != null || flat.is(vanilla))) out = flat;
+                    // today's stone slab and stone stairs have names 1.12.2 used for other blocks: they stay themselves.
+                    // A mod's block in place of the game's is in each block that one is today (a torch on a wall)
+                    if (flat != null && !flat.isAir() && (legacy.mcc$vanilla != null || flat.is(vanilla) || VanillaSwap1122.runsIn(flat.getBlock(), legacy))) out = flat;
                 } else {
                     BlockState foreign = org.kylebeep.legacyconnector.core.crossversion.CrossVersion.foreignState("1.12.2", vanilla, legacy.getMetaFromState(state) & 15);
                     if (foreign != null && !foreign.isAir()) out = foreign;

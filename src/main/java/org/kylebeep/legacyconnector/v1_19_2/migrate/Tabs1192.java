@@ -111,14 +111,43 @@ public final class Tabs1192 {
         else ITEM_TABS.put(item, tab);
     }
 
-    /** {@code Item.getItemCategory()} (and the {@code Item.category} field). */
+    /** {@code Item.getItemCategory()} (and the {@code Item.category} field): the tab a mod gave the item, or the one the game's own item had in 1.19.2. */
     @Nullable
     public static LegacyCreativeModeTab1192 getItemCategory(Item item) {
+        return category(item, OldTabs1192.V1_19_2);
+    }
+
+    /** The same for a mod of 1.16.5. */
+    @Nullable
+    public static LegacyCreativeModeTab1192 getItemCategory1165(Item item) {
+        return category(item, OldTabs1192.V1_16_5);
+    }
+
+    /** The same for a mod of 1.15.2 or older. */
+    @Nullable
+    public static LegacyCreativeModeTab1192 getItemCategory1152(Item item) {
+        return category(item, OldTabs1192.V1_15_2);
+    }
+
+    @Nullable
+    private static LegacyCreativeModeTab1192 category(Item item, int version) {
+        LegacyCreativeModeTab1192 own = ownCategory(item);
+        return own != null || TAKEN_OUT.contains(item) ? own : OldTabs1192.of(item, version);
+    }
+
+    /** Items of the game a mod took out of their tab ({@code item.category = null}). */
+    private static final java.util.Set<Item> TAKEN_OUT = ConcurrentHashMap.newKeySet();
+
+    /** The tab a mod gave the item. What fills the tabs asks this one: the game's own items come from 1.21.1's tabs ({@link #addModernItems}). */
+    @Nullable
+    private static LegacyCreativeModeTab1192 ownCategory(Item item) {
         return item instanceof Category c ? c.legacyconnector$category() : ITEM_TABS.get(item);
     }
 
     /** {@code item.category = tab} (a 1.16 mod's registry helper wrote the field): the tab the item is listed in, as if its properties had named it. */
     public static void setItemCategory(Item item, @Nullable LegacyCreativeModeTab1192 tab) {
+        if (tab == null) TAKEN_OUT.add(item);
+        else TAKEN_OUT.remove(item);
         if (tab != null) {
             anyTab = true;
             hook();
@@ -128,9 +157,68 @@ public final class Tabs1192 {
         else ITEM_TABS.remove(item);
     }
 
+    // What a mod asks about any item, the game's own included; the layer itself, which fills the tabs, asks the methods without a version.
+
+    public static Collection<?> creativeTabsAsked(Item item) {
+        return tabsOf(item, OldTabs1192.V1_19_2);
+    }
+
+    public static Collection<?> creativeTabsAsked1165(Item item) {
+        return tabsOf(item, OldTabs1192.V1_16_5);
+    }
+
+    public static Collection<?> creativeTabsAsked1152(Item item) {
+        return tabsOf(item, OldTabs1192.V1_15_2);
+    }
+
+    public static boolean allowedInAsked(Item item, LegacyCreativeModeTab1192 tab) {
+        return allowedIn(item, tab, OldTabs1192.V1_19_2);
+    }
+
+    public static boolean allowedInAsked1165(Item item, LegacyCreativeModeTab1192 tab) {
+        return allowedIn(item, tab, OldTabs1192.V1_16_5);
+    }
+
+    public static boolean allowedInAsked1152(Item item, LegacyCreativeModeTab1192 tab) {
+        return allowedIn(item, tab, OldTabs1192.V1_15_2);
+    }
+
+    public static void fillAsked(Item item, LegacyCreativeModeTab1192 tab, NonNullList<ItemStack> items) {
+        fill(item, tab, items, OldTabs1192.V1_19_2);
+    }
+
+    public static void fillAsked1165(Item item, LegacyCreativeModeTab1192 tab, NonNullList<ItemStack> items) {
+        fill(item, tab, items, OldTabs1192.V1_16_5);
+    }
+
+    public static void fillAsked1152(Item item, LegacyCreativeModeTab1192 tab, NonNullList<ItemStack> items) {
+        fill(item, tab, items, OldTabs1192.V1_15_2);
+    }
+
+    /** The old tab of an item of the game no mod gave one; null for every other item, whose own answers count. */
+    @Nullable
+    private static LegacyCreativeModeTab1192 gamesTab(Item item, int version) {
+        return ownCategory(item) != null || TAKEN_OUT.contains(item) ? null : OldTabs1192.of(item, version);
+    }
+
+    private static Collection<?> tabsOf(Item item, int version) {
+        LegacyCreativeModeTab1192 tab = gamesTab(item, version);
+        return tab != null ? Collections.singletonList(tab) : dispatchCreativeTabs(item);
+    }
+
+    private static boolean allowedIn(Item item, LegacyCreativeModeTab1192 tab, int version) {
+        LegacyCreativeModeTab1192 own = gamesTab(item, version);
+        return own != null ? tab == own || tab == LegacyCreativeModeTab1192.TAB_SEARCH : dispatchAllowedIn(item, tab);
+    }
+
+    private static void fill(Item item, LegacyCreativeModeTab1192 tab, NonNullList<ItemStack> items, int version) {
+        if (gamesTab(item, version) == null) dispatchFill(item, tab, items);
+        else if (allowedIn(item, tab, version)) stacks(item, tab, items);
+    }
+
     /** Forge's {@code IForgeItem.getCreativeTabs()} default: the item's category, if it has one. */
     public static Collection<LegacyCreativeModeTab1192> getCreativeTabs(Item item) {
-        LegacyCreativeModeTab1192 tab = getItemCategory(item);
+        LegacyCreativeModeTab1192 tab = ownCategory(item);
         return tab == null ? List.of() : Collections.singletonList(tab);
     }
 
@@ -138,16 +226,27 @@ public final class Tabs1192 {
     public static boolean allowedIn(Item item, LegacyCreativeModeTab1192 tab) {
         Collection<?> tabs = dispatchCreativeTabs(item);
         for (Object t : tabs) if (t == tab) return true;
-        LegacyCreativeModeTab1192 category = getItemCategory(item);
+        LegacyCreativeModeTab1192 category = ownCategory(item);
         return category != null && (tab == LegacyCreativeModeTab1192.TAB_SEARCH || tab == category);
     }
 
     /**
      * {@code super.fillItemCategory(tab, items)} from a mod's {@code Item} (the 1.19.2 bodies of {@code Item}, {@code BlockItem}, {@code PotionItem},
-     * {@code TippedArrowItem} and {@code InstrumentItem}; an enchanted book's list of books is not rebuilt: it gives the plain stack).
+     * {@code TippedArrowItem}, {@code InstrumentItem} and {@code EnchantedBookItem}).
      */
     public static void fillItemCategory(Item item, LegacyCreativeModeTab1192 tab, NonNullList<ItemStack> items) {
-        if (!dispatchAllowedIn(item, tab)) return;
+        if (item instanceof net.minecraft.world.item.EnchantedBookItem) {
+            // the game's own tabs have 1.21.1's books already
+            if (!(tab instanceof LegacyCreativeModeTab1192.Vanilla) && tab.getEnchantmentCategories().length > 0) {
+                org.kylebeep.legacyconnector.v1_20_1.migrate.MigrateContext.registries().lookup(net.minecraft.core.registries.Registries.ENCHANTMENT)
+                        .ifPresent(all -> books(tab, all.listElements().toList(), items));
+            }
+            return;
+        }
+        if (dispatchAllowedIn(item, tab)) stacks(item, tab, items);
+    }
+
+    private static void stacks(Item item, LegacyCreativeModeTab1192 tab, NonNullList<ItemStack> items) {
         if (item instanceof BlockItem blockItem) {
             // a block item whose block never came (its registration was dropped: a left-out mod, an entry replaced by a stand-in) lists nothing;
             // 1.19.2 called the block's fill and would have failed the same way, but there such an item could not exist
@@ -165,6 +264,17 @@ public final class Tabs1192 {
                     .forEach(instrument -> items.add(net.minecraft.world.item.InstrumentItem.create(net.minecraft.world.item.Items.GOAT_HORN, instrument)));
         } else {
             items.add(new ItemStack(item));
+        }
+    }
+
+    /** The enchanted books of a mod's tab: one of the highest level for every enchantment of a kind the tab named, whatever its items are. */
+    static void books(LegacyCreativeModeTab1192 tab, Iterable<? extends net.minecraft.core.Holder<net.minecraft.world.item.enchantment.Enchantment>> enchantments,
+            NonNullList<ItemStack> items) {
+        for (var enchantment : enchantments) {
+            var old = org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyEnchantment.of(enchantment);
+            if (old == null || !tab.hasEnchantmentCategory(old.category)) continue;
+            items.add(net.minecraft.world.item.EnchantedBookItem.createForEnchantment(
+                    new net.minecraft.world.item.enchantment.EnchantmentInstance(enchantment, enchantment.value().getMaxLevel())));
         }
     }
 
@@ -335,7 +445,7 @@ public final class Tabs1192 {
             shown = search ? tab.getSearchTabDisplayItems() : tab.getDisplayItems();
         }
         for (ItemStack s : shown) {
-            if (!s.isEmpty() && getItemCategory(s.getItem()) == null) items.add(s.copy());
+            if (!s.isEmpty() && ownCategory(s.getItem()) == null) items.add(s.copy());
         }
     }
 

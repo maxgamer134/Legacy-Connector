@@ -185,6 +185,7 @@ public final class Biomes1182 {
     /** Registers the modifier's codec and puts one instance of it into the generated data pack. */
     public static void install(net.neoforged.bus.api.IEventBus layerBus) {
         org.kylebeep.legacyconnector.v1_16_5.world.BiomeStarts1165.install(layerBus);
+        org.kylebeep.legacyconnector.v1_16_5.world.NamedFeatures1165.install(layerBus);
         layerBus.addListener((RegisterEvent e) -> {
             if (e.getRegistryKey().equals(NeoForgeRegistries.Keys.BIOME_MODIFIER_SERIALIZERS)) {
                 e.register(NeoForgeRegistries.Keys.BIOME_MODIFIER_SERIALIZERS, TYPE, () -> Modifier.CODEC);

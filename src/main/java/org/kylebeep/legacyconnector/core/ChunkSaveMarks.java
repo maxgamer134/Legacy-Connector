@@ -45,6 +45,7 @@ public final class ChunkSaveMarks {
     }
 
     private static void mark(Level level, BlockPos pos) {
+        if (LateWrites.changed(level, pos)) return; // only read yet: marked when the mod's callback is over
         // also one that is on its way out: it is saved when it goes, if it is marked
         LevelChunk chunk = level instanceof ServerLevel server ? ReadyChunks.whole(server, pos.getX() >> 4, pos.getZ() >> 4)
                 : level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);

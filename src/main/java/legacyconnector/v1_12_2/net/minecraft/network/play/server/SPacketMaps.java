@@ -84,13 +84,14 @@ public class SPacketMaps implements Packet<INetHandlerPlayClient> {
 
     @Override
     public void processPacket(INetHandlerPlayClient handler) {
+        handler.handleMaps(this);
     }
 
     /** Applies the icons and the colour rectangle to a map's data (the client's copy). */
     public void setMapdataTo(MapData mapdataIn) {
         if (mapdataIn == null) return;
-        mapdataIn.scale = mapScale;
-        mapdataIn.trackingPosition = trackingPosition;
+        MapData.mcc$set$scale(mapdataIn, mapScale);
+        MapData.mcc$set$trackingPosition(mapdataIn, trackingPosition);
         mapdataIn.mapDecorations.clear();
         for (int i = 0; i < icons.length; ++i) mapdataIn.mapDecorations.put("icon-" + i, icons[i]);
         for (int j = 0; j < columns; ++j) {

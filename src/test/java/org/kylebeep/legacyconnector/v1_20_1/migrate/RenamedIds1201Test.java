@@ -72,7 +72,7 @@ class RenamedIds1201Test {
         tag.putString("Potion", OLD_POTION.toString());
         assertSame(Potions.SWIFTNESS.value(), LegacyPotionUtils.getPotion(tag));
         tag.putString("Potion", "renamedtest:nothing");
-        assertSame(Potions.WATER.value(), LegacyPotionUtils.getPotion(tag));
+        assertSame(LegacyPotionUtils.empty(), LegacyPotionUtils.getPotion(tag));
     }
 
     @Test

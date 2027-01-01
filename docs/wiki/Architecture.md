@@ -104,7 +104,8 @@ and isolated (today: the DragonAPI crafting/smelting hooks in `CoremodHooks`).
   instance method's receiver is the stub's first argument), before absent classes are stubbed out.
 - Names of the game's classes (1.7.2 to 1.12.2 mods, `GameClassNames` and the runtime's `LegacyClassNames`): `getName`, `getSimpleName`, `getCanonicalName` and `toString` of a class of the
   game answer the name the old version had, the constants a mod compares them with are the old names too, and a lookup by such a name finds the shim's class. Relocated names from
-  older saves and configs are read as the old ones. Not covered: names put together by `"" + clazz` or `Object.toString`, files a mod reads itself, classes that work on byte code (they get the
+  older saves and configs are read as the old ones, also where the name is the key of a saved tag, a saved data file, a counter, a capability or a tile entity
+  (`SavedNameKeys`; the next write replaces the old entry). Not covered: a name inside a longer saved text, two stacks that differ only in this (the game does not put them together), names put together by `"" + clazz` or `Object.toString`, files a mod reads itself, classes that work on byte code (they get the
   real names), and mods for 1.6.4 and older.
 - Access transformers: the shim is public and non-final throughout, as mods compiled against AT-widened Minecraft.
 - What a 1.12.2 or older jar carries beside its own classes: a jar under `lib/`, `libs/` or `libraries/` is unpacked into the mod and stays a file. Of a
@@ -169,9 +170,9 @@ and isolated (today: the DragonAPI crafting/smelting hooks in `CoremodHooks`).
   such plugins fail to bootstrap there and are skipped with one log line.
 - Mixin configs of legacy jars (`MixinConfigs` in the manifest; 1.12.2 MixinBooter mods and 1.7.10 UniMixins / GTNH Mixin mods such as Solaris) run on
   NeoForge's Mixin (`LegacyMixinConfigs`): a mixin is applied when its target is a class of the translated mod set (1.12.2: also a shim class whose members
-  it uses; 1.7.10: mod classes only, since the 1.7.10 engine patches are what 1.21 does natively, and mixins that do nothing but overwrite the
+  it uses; 1.7.10: a mod class, of the mixins on shim classes the changes that hold whatever code the method has, see [Coremods](Coremods.md), and mixins that do nothing but overwrite the
   world's rules for snow, ice and rain (`LegacyMixinConfigs.WORLD_RULES`), which the modern weather then asks through `WorldRules1710`). A mixin on a shim class that is not applied as a whole
-  still adds its interfaces (`MixinInterfaceParts`: the interface methods and what they use, without the overwrites and injectors), because the mod casts
+  still adds its interfaces (`MixinInterfaceParts`: the interface methods and what they use, without the other overwrites and injectors), because the mod casts
   the game's objects to them. The config is renamed to `legacyconnector.legacy.*`, made
   optional, and loses its refmap, `minVersion` and plugin. A plugin's `getMixins()` is not run; every `@Mixin` class of the config's package that the json does
   not list is a candidate instead, and the target check keeps those whose target mod is installed (what such plugins decide).
@@ -181,7 +182,7 @@ and isolated (today: the DragonAPI crafting/smelting hooks in `CoremodHooks`).
   off is left out of the translated jar; the `B:` lines are part of the translation cache key, so changing a switch translates the jar again.
   Before this, every such config whose targets existed was applied, including patches the player never turned on.
   A jar that only declares mixin configs (Mixin's `TweakClass`, no `@Mod`, no coremod: 1.7.10 mods split this way to load their mixins after their
-  coremod) is skipped like any tweaker, and its configs are given to the jar that holds the config's mixin package (`MixinOnlyJars`).
+  coremod) is skipped, and its configs are given to the jar that holds the config's mixin package (`MixinOnlyJars`).
 - Client calls from common code (`ClientOnlyMethodGuard`): 1.7.10 mods called client helpers from code that runs on both sides (a projectile's trail
   through `Minecraft.getMinecraft().theWorld`), which worked in single player and crashed a dedicated server. On a dedicated server a `void` method
   that reaches client classes on every path returns at once, and one that asks for `Minecraft.getMinecraft()` / `FMLClientHandler.instance()` on

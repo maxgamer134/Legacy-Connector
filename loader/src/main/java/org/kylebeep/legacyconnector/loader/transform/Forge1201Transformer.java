@@ -1736,8 +1736,12 @@ public final class Forge1201Transformer {
                     node.interfaces = new ArrayList<>(new java.util.LinkedHashSet<>(node.interfaces));
                     viaCalls++;
                 }
+                // up to 1.16.5: a class that knows Forge's modjar: addresses of files in mod jars
+                if (ForwardStage.chainFrom(source).contains(ForwardStage.A1_1165)) viaCalls += ModJarUrls1165Pass.apply(node);
                 // 1.13.2: instanceof IAnimal, a marker 1.14 dropped
                 if (ForwardStage.chainFrom(source).contains(ForwardStage.Y0_1132)) viaCalls += Animal1132Pass.apply(node);
+                // up to 1.16.5: a mod's own file asked for through the system class loader
+                if (ForwardStage.chainFrom(source).contains(ForwardStage.A1_1165)) viaCalls += SystemResources1165Pass.apply(node);
                 // 1.13.2: a mod's own loot entry
                 if (ForwardStage.chainFrom(source).contains(ForwardStage.Y0_1132)) viaCalls += LootEntry1132Pass.apply(node);
                 // 1.13.2 to 1.15.2: a mod's own phantom, patrol, cat or siege spawner put into the overworld's generator
@@ -1778,14 +1782,22 @@ public final class Forge1201Transformer {
                 if (ForwardStage.chainFrom(source).contains(ForwardStage.A0_1152)) viaCalls += BlockOverrides1152Pass.apply(node, hierarchy);
                 // 1.16.5: renderer constructors take a provider context instead of the dispatcher
                 if (ForwardStage.chainFrom(source).contains(ForwardStage.A1_1165)) viaCalls += RendererContext1165Pass.apply(node, hierarchy);
+                // 1.13.2: a mod's own subclass of the abstract carver, whose methods took the world (before 1.16.5's rule for the same class)
+                if (ForwardStage.chainFrom(source).contains(ForwardStage.Y0_1132)) viaCalls += Carver1132Pass.apply(node);
                 // 1.16.5: a mod's carver keeps its 1.16 hooks, on a stand-in super class; configured(config) takes 1.16's configuration
                 if (ForwardStage.chainFrom(source).contains(ForwardStage.A1_1165)) viaCalls += Carver1165Pass.apply(node, hierarchy);
                 // 1.13.2: a mod's own particle keeps 1.13's members (layer number, sprite, drawing itself), on a stand-in super class
                 if (ForwardStage.chainFrom(source).contains(ForwardStage.Y0_1132)) viaCalls += Particle1132Pass.apply(node);
+                // 1.13.2: the game's render layers took the renderer class each was written for, the armor layer made its models itself
+                if (ForwardStage.chainFrom(source).contains(ForwardStage.Y0_1132)) viaCalls += RenderLayers1132Pass.apply(node, hierarchy);
                 // 1.16.5: a mod's subclass of a game class whose 1.16 constructor 1.17 removed extends the class below that still has it
                 if (ForwardStage.chainFrom(source).contains(ForwardStage.A1_1165)) {
                     viaCalls += SuperStandIn1165Pass.apply(node, ForwardStage.chainFrom(source).contains(ForwardStage.Z0_1144));
                 }
+                // 1.16.5: whether a block is the cauldron is asked about the filled one of 1.17 too
+                if (ForwardStage.chainFrom(source).contains(ForwardStage.A1_1165)) viaCalls += Cauldron1165Pass.apply(node);
+                // 1.16.5: the player was the listener of its open menu itself
+                if (ForwardStage.chainFrom(source).contains(ForwardStage.A1_1165)) viaCalls += PlayerListener1165Pass.apply(node);
                 // 1.16.5: a raw OpenGL call the core profile does not have and no row routes is skipped (LWJGL aborted the JVM at it)
                 if (ForwardStage.chainFrom(source).contains(ForwardStage.A1_1165)) viaCalls += GlRemoved1165Pass.apply(node);
                 // 1.16.5: GameType.NOT_SET (null since 1.17) as the key of a map put: an EnumMap leaves the entry out instead of throwing
@@ -1955,7 +1967,7 @@ public final class Forge1201Transformer {
                 mixinResigned += ModTargetCalls1201.apply(node, hierarchy, peerNames::contains, tables(), ForgeApiRewrites1201.table(source), shim, result.notes);
             }
             // a shadow field whose value is spelt differently in 1.21.1 (TagLoader.directory "tags/item"): the mixin reads the 1.20.1 value
-            mixinResigned += ShadowFieldValues1201.apply(node);
+            mixinResigned += ShadowFieldValues1201.apply(node, source);
             // --- ATM8 client gaps: a captured target parameter that holds other values since the source version (mixin-handler-args.tsv)
             mixinResigned += HandlerArgs.apply(node, source);
             mixinResigned += LevelEventHooks1201.apply(node, LevelEvents1201Pass.era(source), result.notes);
@@ -2735,6 +2747,12 @@ public final class Forge1201Transformer {
             outResources = new LinkedHashMap<>(org.kylebeep.legacyconnector.loader.resource.JarPacks.convertEach(outResources, m -> org.kylebeep.legacyconnector.loader.resource.ForgeModelOptions.convertAll(m, options,
                     ForwardStage.chainFrom(source).contains(ForwardStage.B_1182))));
             if (options.total() > 0) result.notes.add("model loader options in today's names: " + options);
+        }
+        // a 1.16.5 or older jar (forward stage A1): the entries its tag files list as "optional", which Forge read up to then
+        if (ForwardStage.chainFrom(source).contains(ForwardStage.A1_1165)) {
+            DataConverter1201.Stats optional = new DataConverter1201.Stats();
+            outResources = new LinkedHashMap<>(org.kylebeep.legacyconnector.loader.resource.JarPacks.convertEach(outResources, m -> org.kylebeep.legacyconnector.loader.resource.OptionalTags1165.convertAll(m, optional)));
+            if (optional.total() > 0) result.notes.add("1.16.5 optional tag entries kept: " + optional);
         }
         // a 1.17.1 or older jar (forward stage A2): the explorer maps in its loot name a structure, not a structure tag
         if (ForwardStage.chainFrom(source).contains(ForwardStage.A2_1171)) {

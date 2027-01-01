@@ -59,9 +59,9 @@ public class SPacketSetExperience implements Packet<INetHandlerPlayClient> {
         buf.writeVarInt(totalExperience);
     }
 
-    /** Handled by the modern client as the modern packet. */
     @Override
     public void processPacket(INetHandlerPlayClient handler) {
+        handler.handleSetExperience(this);
     }
 
     @Override

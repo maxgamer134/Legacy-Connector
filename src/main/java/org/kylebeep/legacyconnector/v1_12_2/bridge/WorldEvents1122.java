@@ -42,8 +42,9 @@ public final class WorldEvents1122 {
         EARLY.forget(l, e.getChunk().getPos().toLong());
         if (!listens(ChunkDataEvent.Load.class)) return;
         EARLY.know(l, e.getChunk().getPos().toLong());
-        org.kylebeep.legacyconnector.core.ChunkLevelTag.during(e.getData(), data -> post(new ChunkDataEvent.Load(
-                legacyconnector.v1_12_2.net.minecraft.world.chunk.Chunk.mcc$of(world(l), e.getChunk()), new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound(data))));
+        org.kylebeep.legacyconnector.core.ArrivingChunks.reading(l, e.getChunk(), () -> org.kylebeep.legacyconnector.core.ChunkLevelTag.during(e.getData(),
+                data -> ChunkCapabilities1122.during(data, () -> post(new ChunkDataEvent.Load(legacyconnector.v1_12_2.net.minecraft.world.chunk.Chunk.mcc$of(world(l), e.getChunk()),
+                        new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound(data))))));
     }
 
     /**
@@ -54,8 +55,8 @@ public final class WorldEvents1122 {
         if (!listens(ChunkDataEvent.Save.class) || !(e.getLevel() instanceof Level l) || !org.kylebeep.legacyconnector.core.UnfinishedChunks.made(e.getChunk(), modsLand(l))) return;
         org.kylebeep.legacyconnector.core.UnchangedChunkSaves.saving(e.getChunk(), () -> org.kylebeep.legacyconnector.core.UnloadingChunk.during(l, e.getChunk(), true,
                 () -> org.kylebeep.legacyconnector.core.ChunkLevelTag.during(e.getData(),
-                        data -> post(new ChunkDataEvent.Save(legacyconnector.v1_12_2.net.minecraft.world.chunk.Chunk.mcc$of(world(l), e.getChunk()),
-                                new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound(data))))));
+                        data -> ChunkCapabilities1122.during(data, () -> post(new ChunkDataEvent.Save(legacyconnector.v1_12_2.net.minecraft.world.chunk.Chunk.mcc$of(world(l), e.getChunk()),
+                                new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound(data)))))));
         org.kylebeep.legacyconnector.core.UnfinishedChunks.told(e, "1.12.2");
     }
 

@@ -193,6 +193,7 @@ public class GuiScreen extends Gui implements GuiYesNoCallback {
     }
 
     public void setWorldAndResolution(Minecraft mc, int width, int height) {
+        if (org.kylebeep.legacyconnector.v1_12_2.client.ScreenEvents1122.setUpAgain(this, width, height)) return;
         this.mc = mc;
         this.itemRender = legacyconnector.v1_12_2.net.minecraft.client.renderer.RenderItem.mcc$instance();
         this.fontRenderer = mc.fontRenderer;

@@ -1,36 +1,29 @@
 package legacyconnector.v1_12_2.net.minecraft.entity.ai;
 
+import legacyconnector.v1_12_2.net.minecraft.block.material.Material;
+import legacyconnector.v1_12_2.net.minecraft.entity.Entity;
 import legacyconnector.v1_12_2.net.minecraft.entity.EntityCreature;
 import legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos;
 import legacyconnector.v1_12_2.net.minecraft.util.math.Vec3d;
-import net.minecraft.world.entity.PathfinderMob;
-import net.minecraft.world.entity.ai.util.LandRandomPos;
+import legacyconnector.v1_12_2.net.minecraft.world.World;
 
 /** Random spots accepted by the legacy navigator and scored by the creature's own path-weight callback. */
 public class RandomPositionGenerator {
-    private static PathfinderMob mob(EntityCreature c) {
-        return c != null && c.mcc$entity instanceof PathfinderMob m ? m : null;
-    }
-
-    private static Vec3d of(net.minecraft.world.phys.Vec3 v) {
-        return v == null ? null : Vec3d.mcc$of(v);
-    }
-
     public static Vec3d findRandomTarget(EntityCreature entity, int xz, int y) {
-        return findRandomTarget(entity, xz, y, null);
+        return generateRandomPos(entity, xz, y, null, true);
     }
 
     public static Vec3d findRandomTargetBlockTowards(EntityCreature entity, int xz, int y, Vec3d target) {
-        return entity == null || target == null ? null : findRandomTarget(entity, xz, y,
-                new Vec3d(target.x - entity.mcc$x(), target.y - entity.mcc$y(), target.z - entity.mcc$z()));
+        return entity == null || target == null ? null : generateRandomPos(entity, xz, y,
+                new Vec3d(target.x - entity.mcc$x(), target.y - entity.mcc$y(), target.z - entity.mcc$z()), true);
     }
 
     public static Vec3d findRandomTargetBlockAwayFrom(EntityCreature entity, int xz, int y, Vec3d target) {
-        return entity == null || target == null ? null : findRandomTarget(entity, xz, y,
-                new Vec3d(entity.mcc$x() - target.x, entity.mcc$y() - target.y, entity.mcc$z() - target.z));
+        return entity == null || target == null ? null : generateRandomPos(entity, xz, y,
+                new Vec3d(entity.mcc$x() - target.x, entity.mcc$y() - target.y, entity.mcc$z() - target.z), true);
     }
 
-    private static Vec3d findRandomTarget(EntityCreature entity, int xz, int y, Vec3d direction) {
+    private static Vec3d generateRandomPos(EntityCreature entity, int xz, int y, Vec3d direction, boolean water) {
         if (entity == null || entity.getNavigator() == null) return null;
         var random = entity.getRNG();
         boolean hasHome = entity.hasHome();
@@ -52,6 +45,10 @@ public class RandomPositionGenerator {
             BlockPos pos = new BlockPos(entity.mcc$x() + dx, entity.mcc$y() + dy, entity.mcc$z() + dz);
             if (restrict && !entity.isWithinHomeDistanceFromPosition(pos)) continue;
             if (!entity.getNavigator().canEntityStandOnPos(pos)) continue;
+            if (!water) {
+                pos = moveAboveSolid(pos, entity);
+                if (isWaterDestination(pos, entity)) continue;
+            }
             float weight = entity.getBlockPathWeight(pos);
             if (weight > bestWeight) {
                 bestWeight = weight;
@@ -61,8 +58,20 @@ public class RandomPositionGenerator {
         return best;
     }
 
+    /** A random spot whose place above the ground is not in water. The spot itself keeps its height, as in 1.12.2: the navigator finds the ground. */
     public static Vec3d getLandPos(EntityCreature entity, int xz, int y) {
-        PathfinderMob m = mob(entity);
-        return m == null ? null : of(LandRandomPos.getPos(m, xz, y));
+        return generateRandomPos(entity, xz, y, null, false);
+    }
+
+    private static BlockPos moveAboveSolid(BlockPos pos, EntityCreature entity) {
+        World world = Entity.mcc$get$world(entity);
+        if (!world.getBlockState(pos).getMaterial().isSolid()) return pos;
+        BlockPos up = pos.up();
+        while (up.getY() < world.getHeight() && world.getBlockState(up).getMaterial().isSolid()) up = up.up();
+        return up;
+    }
+
+    private static boolean isWaterDestination(BlockPos pos, EntityCreature entity) {
+        return Entity.mcc$get$world(entity).getBlockState(pos).getMaterial() == Material.WATER;
     }
 }

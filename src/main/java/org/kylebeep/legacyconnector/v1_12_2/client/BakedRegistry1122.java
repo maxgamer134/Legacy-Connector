@@ -75,7 +75,9 @@ public final class BakedRegistry1122 extends legacyconnector.v1_12_2.net.minecra
         if (name == null) return null;
         BakedModel[] override = LoaderChildModel1122.overrideSlot(name.toString());
         if (override != null) return Models1122.legacy(override[0]);
-        IBakedModel own = builtLater(name);
+        IBakedModel own = statesPut.get(name.toString());
+        if (own != null) return own;
+        own = builtLater(name);
         if (own != null) return own;
         for (var modern : Models1122.modernLocations(name)) {
             BakedModel model = models.get(modern);
@@ -107,8 +109,6 @@ public final class BakedRegistry1122 extends legacyconnector.v1_12_2.net.minecra
         var state = Models1122.builtState(key);
         var looks = state == null ? null : StateLooks1122.of(state.getBlock());
         if (looks == null) return null;
-        BakedModel put = statesWritten.get(key);
-        if (put != null) return Models1122.legacy(put);
         return Models1122.legacy(built.computeIfAbsent(key, k -> new StateLooks1122.Named(looks, state, () -> {
             for (var modern : Models1122.modernLocations(name)) {
                 BakedModel model = before.getOrDefault(modern, models.get(modern));
@@ -187,9 +187,11 @@ public final class BakedRegistry1122 extends legacyconnector.v1_12_2.net.minecra
         if (standing(key, value, modern, states, places)) return;
         boolean beyondMeta = !states.isEmpty()
                 && beyond.computeIfAbsent(key.toString(), k -> states.stream().noneMatch(org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122::metaHolds));
-        if (beyondMeta && statesWritten.get(key.toString()) != modern) {
-            for (var state : states) stateModels.put(org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.canonical(state), modern);
-            statesWritten.put(key.toString(), modern);
+        if (beyondMeta) {
+            if (statesWritten.put(key.toString(), modern) != modern) {
+                for (var state : states) stateModels.put(org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.canonical(state), modern);
+            }
+            if (statesPut.put(key.toString(), value) != value) replaced++;
         }
         boolean skipped = false;
         for (var location : places) {
@@ -277,6 +279,8 @@ public final class BakedRegistry1122 extends legacyconnector.v1_12_2.net.minecra
 
     /** Per name of states beyond the metadata: the model they all have, so one put again is not written to each again. */
     private final Map<String, BakedModel> statesWritten = new java.util.HashMap<>();
+    /** Per such name: the very object the mod put, which 1.12's registry gave back. */
+    private final Map<String, IBakedModel> statesPut = new java.util.HashMap<>();
     /** Models put for block states beyond their metadata, by (canonical) legacy state. */
     final Map<legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState, BakedModel> stateModels = new java.util.HashMap<>();
     /** Per variant name with states: whether the metadata holds none of them. Kept, since a mod may put a model for each of thousands of states of one name. */
