@@ -1,0 +1,40 @@
+# Schematica (1.7.10): a saved building is loaded as a ghost, a World the mod makes itself. Each frame the mod looks for the ghost's block under the
+# crosshair with that world's own ray trace, which has no level of the game behind it.
+mods: 1.7.10 LunatriusCore-1.7.10-1.1.2.21-universal
+mods: 1.7.10 Schematica-1.7.10-1.7.6.131-universal
+world: minecraft:flat
+player: falls
+failures: all
+cmd /gamemode creative @s
+cmd /fill -2 109 -2 2 109 2 minecraft:glass
+cmd /fill 4 120 -1 6 122 1 minecraft:stone
+cmd /tp @s 0.5 110 0.5 -90 0
+wait 40
+js lcP=Java.type('com.github.lunatrius.schematica.proxy.ClientProxy');lcV=Java.type('com.github.lunatrius.core.util.vector.Vector3i');lcEB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge');lcW=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World');lcDir=new (Java.type('java.io.File'))('schematics');lcDir.mkdirs();lcProxy=Java.type('com.github.lunatrius.schematica.Schematica').proxy;lcT=function(n){var h=lcP.movingObjectPosition;return n+' '+(h==null?'nothing':h.typeOfHit+' '+h.blockX+' '+h.blockY+' '+h.blockZ+' side '+h.sideHit+' at '+h.hitVec.xCoord.toFixed(2)+' '+h.hitVec.yCoord.toFixed(2)+' '+h.hitVec.zCoord.toFixed(2));}
+expect ^SAVED true :: (function(){var r='';server.executeBlocking(function(){try{r='SAVED '+lcProxy.saveSchematic(lcEB.wrap(server.getPlayerList().getPlayers().get(0)),lcDir,'lc-cube.schematic',lcW.mcc$wrap(server.overworld()),new lcV(4,120,-1),new lcV(6,122,1));}catch(e){r='SAVED '+e;}});return r;})()
+# the mod writes the file a few chunks a tick
+wait 60
+expect ^LOADED true 3 3 3 stone own true :: (function(){var ok=lcProxy.loadSchematic(lcEB.wrap(mc.player),lcDir,'lc-cube.schematic'),s=lcP.schematic;s.position.set(4,110,-1);return 'LOADED '+ok+' '+s.getWidth()+' '+s.getHeight()+' '+s.getLength()+' '+(s.getBlock(1,1,1)==Java.type('legacyconnector.v1_7_10.net.minecraft.init.Blocks').stone?'stone':'other')+' own '+s.mcc$ownWorld();})()
+wait 40
+# looking along x from 0.5: the near face of the ghost's middle column, at the height of the eyes
+expect ^AIMED BLOCK 0 1 1 side 4 at -?0\.00 1\.6\d 1\.50 :: lcT('AIMED')
+shot schematica1710-ghost-aimed
+# one layer shown, not the one under the crosshair: the line passes
+js lcP.schematic.isRenderingLayer=true;lcP.schematic.renderingLayer=2
+wait 10
+expect ^LAYER (MISS .*|nothing) :: lcT('LAYER')
+js lcP.schematic.isRenderingLayer=false
+wait 10
+expect ^AGAIN BLOCK 0 1 1 side 4 :: lcT('AGAIN')
+cmd /tp @s 0.5 110 0.5 90 0
+wait 20
+expect ^AWAY (MISS .*|nothing) :: lcT('AWAY')
+cmd /tp @s 0.5 110 0.5 -90 0
+wait 20
+expect ^LIGHT 15728880 :: 'LIGHT '+lcP.schematic.getLightBrightnessForSkyBlocks(1,5,1,0)
+# the mod's world says no block exists, so 1.7.10 found no boxes in it
+expect ^BOXES 0 0 :: (function(){var A=Java.type('legacyconnector.v1_7_10.net.minecraft.util.AxisAlignedBB'),s=lcP.schematic;return 'BOXES '+s.func_147461_a(A.getBoundingBox(1.2,2.5,1.2,1.8,4,1.8)).size()+' '+s.func_147461_a(A.getBoundingBox(1.2,6,1.2,1.8,7,1.8)).size();})()
+js lcProxy.unloadSchematic()
+wait 10
+expect ^UNLOADED nothing :: lcT('UNLOADED')
+logabsent NoSuchMethodError
