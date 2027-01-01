@@ -29,7 +29,7 @@ public abstract class ItemStackForgeCapsMixin implements Caps1201.Holder1201, IC
     }
 
     /** Forge serialized the stack's providers (capNBT) when it was copied or saved: their data goes into the stack's component first. */
-    @Inject(method = {"copy", "save(Lnet/minecraft/core/HolderLookup$Provider;)Lnet/minecraft/nbt/Tag;",
+    @Inject(method = {"copy", "transmuteCopy(Lnet/minecraft/world/level/ItemLike;I)Lnet/minecraft/world/item/ItemStack;", "save(Lnet/minecraft/core/HolderLookup$Provider;)Lnet/minecraft/nbt/Tag;",
             "save(Lnet/minecraft/core/HolderLookup$Provider;Lnet/minecraft/nbt/Tag;)Lnet/minecraft/nbt/Tag;"}, at = @At("HEAD"))
     private void legacyconnector$writeBackCaps(CallbackInfoReturnable<?> cir) {
         Caps1201.writeBack((ItemStack) (Object) this);
@@ -41,6 +41,13 @@ public abstract class ItemStackForgeCapsMixin implements Caps1201.Holder1201, IC
         if (!stack.is(other.getItem())) return;
         Boolean same = Caps1201.sameStack(stack, other);
         if (same != null) cir.setReturnValue(same);
+    }
+
+    /** Stacks that are the same have the same hash (see {@link Caps1201#hashWithoutCaps}). */
+    @Inject(method = "hashItemAndComponents", at = @At("RETURN"), cancellable = true)
+    private static void legacyconnector$hashWithoutCaps(ItemStack stack, CallbackInfoReturnable<Integer> cir) {
+        Integer hash = Caps1201.hashWithoutCaps(stack);
+        if (hash != null) cir.setReturnValue(hash);
     }
 
     /**
