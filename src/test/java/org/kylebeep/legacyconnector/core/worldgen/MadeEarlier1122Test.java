@@ -1,6 +1,7 @@
 package org.kylebeep.legacyconnector.core.worldgen;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.File;
@@ -9,7 +10,18 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound;
+import legacyconnector.v1_12_2.net.minecraft.util.EnumFacing;
+import legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation;
 import legacyconnector.v1_12_2.net.minecraft.world.World;
+import legacyconnector.v1_12_2.net.minecraft.world.chunk.Chunk;
+import legacyconnector.v1_12_2.net.minecraftforge.common.MinecraftForge;
+import legacyconnector.v1_12_2.net.minecraftforge.common.capabilities.Capability;
+import legacyconnector.v1_12_2.net.minecraftforge.common.capabilities.ICapabilitySerializable;
+import legacyconnector.v1_12_2.net.minecraftforge.event.AttachCapabilitiesEvent;
+import legacyconnector.v1_12_2.net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraft.core.MappedRegistry;
+import net.minecraft.core.Registry;
 import net.minecraft.server.level.GenerationChunkHolder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -17,9 +29,14 @@ import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.util.StaticCache2D;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.ProtoChunk;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -29,6 +46,7 @@ import org.kylebeep.legacyconnector.BlocksLevel;
 import org.kylebeep.legacyconnector.GameForTests;
 import org.kylebeep.legacyconnector.GenRegionForTests;
 import org.kylebeep.legacyconnector.core.SavedChunks;
+import org.kylebeep.legacyconnector.v1_12_2.bridge.ChunkCapabilities1122;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122;
 
 /** What a 1.12.2 generator hears in the overworld when it asks {@code isChunkGeneratedAt}: chunk 0,0 is populated, as the game's own features step does it. */
@@ -77,6 +95,17 @@ class MadeEarlier1122Test {
         ((Map<ServerLevel, SavedChunks>) levels.get(null)).put(level, saved);
     }
 
+    /** The chunks up to eight away, each its own. */
+    private void held() throws Exception {
+        Allocated.set(region, WorldGenRegion.class, "cache", StaticCache2D.create(0, 0, 8, (x, z) -> new Held(x, z, region.getChunk(x, z), false)));
+    }
+
+    private ProtoChunk at(int x, int z, ChunkStatus status) {
+        var chunk = (ProtoChunk) region.getChunk(x, z);
+        chunk.setPersistedStatus(status);
+        return chunk;
+    }
+
     /** The chunks up to eight away; {@code done} are finished, {@code real} is false for the copies of a preview. */
     private void held(Set<ChunkPos> done, boolean real) throws Exception {
         var chunk = region.getChunk(0, 0);
@@ -112,6 +141,180 @@ class MadeEarlier1122Test {
         finished.setAccessible(true);
         finished.invoke(saved, -3, 2);
         assertEquals("-3,2 0,0 0,1 1,0 1,1 3,0", made(-9, 9));
+    }
+
+    /** The ring at the edge of what a player saw is never finished, and a chunk on its way to light is not yet. */
+    @Test
+    void aChunkTheGeneratorsAreDoneWithStands() throws Exception {
+        held();
+        at(-3, 2, ChunkStatus.FEATURES);
+        at(-3, 3, ChunkStatus.LIGHT);
+        at(-3, 4, ChunkStatus.CARVERS);
+        assertEquals("-3,2 -3,3 0,0 0,1 1,0 1,1", made(-9, 9));
+    }
+
+    /** What is past the region is asked of the save, what is in it is not: the save may be from the middle of its generators' work. */
+    @Test
+    void aSavedChunkPastTheRegionStands() throws Exception {
+        held();
+        var file = folder.resolve("r.0.0.mca").toFile();
+        java.nio.file.Files.write(file.toPath(), new byte[8192]);
+        org.kylebeep.legacyconnector.core.SavedChunksTest.save(file, null, 9, 0, 2, 100, "minecraft:features", 9);
+        org.kylebeep.legacyconnector.core.SavedChunksTest.save(file, null, 9, 1, 3, 100, "minecraft:noise", 9);
+        org.kylebeep.legacyconnector.core.SavedChunksTest.save(file, null, 5, 5, 4, 100, "minecraft:features", 5);
+        assertEquals("0,0 0,1 1,0 1,1 9,0", made(-9, 9));
+    }
+
+    private static final class Marked extends ProtoChunk implements ChunkMarks {
+        private boolean decorated, populated, populating;
+
+        Marked(int x, int z) {
+            super(new ChunkPos(x, z), net.minecraft.world.level.chunk.UpgradeData.EMPTY, sections(), new net.minecraft.world.ticks.ProtoChunkTicks<>(),
+                    new net.minecraft.world.ticks.ProtoChunkTicks<>(), net.minecraft.world.level.LevelHeightAccessor.create(0, 256), null, null);
+            setPersistedStatus(ChunkStatus.FEATURES);
+        }
+
+        private static net.minecraft.world.level.chunk.LevelChunkSection[] sections() {
+            var out = new net.minecraft.world.level.chunk.LevelChunkSection[16];
+            for (int i = 0; i < out.length; i++) {
+                out[i] = new net.minecraft.world.level.chunk.LevelChunkSection(new net.minecraft.world.level.chunk.PalettedContainer<>(
+                        net.minecraft.world.level.block.Block.BLOCK_STATE_REGISTRY, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),
+                        net.minecraft.world.level.chunk.PalettedContainer.Strategy.SECTION_STATES), null);
+            }
+            return out;
+        }
+
+        @Override public boolean legacyconnector$decorated() { return decorated; }
+        @Override public void legacyconnector$setDecorated() { decorated = true; }
+        @Override public boolean legacyconnector$populated() { return populated; }
+        @Override public void legacyconnector$setPopulated() { populated = true; }
+        @Override public boolean legacyconnector$populating() { return populating; }
+        @Override public void legacyconnector$setPopulating(boolean now) { populating = now; }
+    }
+
+    /** Gives the register's only data type to the game's registry, as the loader does. */
+    @SuppressWarnings("unchecked")
+    private static void registered(DeferredHolder<AttachmentType<?>, ?> holder, AttachmentType<?> type) throws Exception {
+        var all = (MappedRegistry<AttachmentType<?>>) NeoForgeRegistries.ATTACHMENT_TYPES;
+        all.unfreeze();
+        if (!all.containsKey(holder.getId())) Registry.register(all, holder.getId(), type);
+        var value = DeferredHolder.class.getDeclaredField("holder");
+        value.setAccessible(true);
+        value.set(holder, net.minecraft.core.Holder.direct(all.get(holder.getId())));
+    }
+
+    @SuppressWarnings("unchecked")
+    private static AttachmentType<?> made(DeferredRegister<AttachmentType<?>> register, DeferredHolder<AttachmentType<?>, ?> holder) throws Exception {
+        var entries = DeferredRegister.class.getDeclaredField("entries");
+        entries.setAccessible(true);
+        return ((Map<Object, java.util.function.Supplier<AttachmentType<?>>>) entries.get(register)).get(holder).get();
+    }
+
+    /** A chunk whose generators wait for its neighbours has its features, but nothing of the mods'; while they run their notes may be missing yet. */
+    @Test
+    @SuppressWarnings("unchecked")
+    void aChunkWhoseGeneratorsWaitOrRunDoesNotStand() throws Exception {
+        var register = DeferredRegister.<AttachmentType<?>>create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, "legacyconnector");
+        var type = LatePopulation.class.getDeclaredField("type");
+        type.setAccessible(true);
+        Object before = type.get(null);
+        var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacytest", "asks");
+        var byId = LegacyGenerators.class.getDeclaredField("BY_ID");
+        byId.setAccessible(true);
+        var generators = (Map<net.minecraft.resources.ResourceLocation, LegacyGenerators.Generator>) byId.get(null);
+        try {
+            LatePopulation.register(register);
+            var holder = (DeferredHolder<AttachmentType<?>, ?>) type.get(null);
+            registered(holder, made(register, holder));
+            var chunks = new HashMap<ChunkPos, Marked>();
+            for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) {
+                var chunk = new Marked(x, z);
+                chunks.put(chunk.getPos(), chunk);
+                region.with(chunk);
+            }
+            held();
+            var own = chunks.get(new ChunkPos(0, 0));
+            var heard = new java.util.ArrayList<Boolean>();
+            generators.put(id, new LegacyGenerators.Generator(new Object(), "legacytest", (level, x, z) -> heard.add(LatePopulation.over(region.getLevel(), own))));
+            assertTrue(LatePopulation.over(region.getLevel(), own), "nothing waits");
+            LatePopulation.step(new Object(), region, own, () -> {
+                assertTrue(LatePopulation.postpone(region, own.getPos().getWorldPosition(), id));
+                own.setData((AttachmentType<LatePopulation.Waiting>) holder.get(), new LatePopulation.Waiting());
+                assertFalse(LatePopulation.over(region.getLevel(), own), "it waits");
+            });
+            assertEquals(List.of(false), heard, "while they run");
+            assertTrue(LatePopulation.over(region.getLevel(), own), "they are done");
+            chunks.get(new ChunkPos(-2, 2)).setData((AttachmentType<LatePopulation.Waiting>) holder.get(), new LatePopulation.Waiting());
+            chunks.get(new ChunkPos(-2, 1)).populating = true;
+            World world = WorldBridge1122.wrap(region);
+            assertTrue(world.isChunkGeneratedAt(-2, 0));
+            assertFalse(world.isChunkGeneratedAt(-2, 1), "they run there");
+            assertFalse(world.isChunkGeneratedAt(-2, 2), "they wait there");
+        } finally {
+            generators.remove(id);
+            type.set(null, before);
+        }
+    }
+
+    public static final class Height implements ICapabilitySerializable<NBTTagCompound> {
+        int value;
+
+        @Override public boolean hasCapability(Capability<?> capability, EnumFacing facing) { return true; }
+
+        @Override
+        @SuppressWarnings("unchecked")
+        public <T> T getCapability(Capability<T> capability, EnumFacing facing) {
+            return (T) this;
+        }
+
+        @Override
+        public NBTTagCompound serializeNBT() {
+            var tag = new NBTTagCompound();
+            tag.setInteger("H", value);
+            return tag;
+        }
+
+        @Override public void deserializeNBT(NBTTagCompound tag) { value = tag.getInteger("H"); }
+    }
+
+    public static final class Attacher {
+        @SubscribeEvent
+        public void attach(AttachCapabilitiesEvent<Chunk> event) {
+            event.addCapability(new ResourceLocation("legacytest", "height"), new Height());
+        }
+    }
+
+    private Height note(int x, int z) {
+        Object found = WorldBridge1122.wrap(region).getChunk(x, z).getCapability(null, null);
+        return (Height) found;
+    }
+
+    /** What a generator noted with a chunk the game never finished is there again after a restart, where the answer sends it. */
+    @Test
+    @SuppressWarnings("unchecked")
+    void theNoteOfAnUnfinishedChunkIsRead() throws Exception {
+        var types = ChunkCapabilities1122.class.getDeclaredField("TYPES");
+        types.setAccessible(true);
+        var data = ChunkCapabilities1122.class.getDeclaredField("DATA");
+        data.setAccessible(true);
+        var holder = (DeferredHolder<AttachmentType<?>, ?>) data.get(null);
+        registered(holder, made((DeferredRegister<AttachmentType<?>>) types.get(null), holder));
+        var attacher = new Attacher();
+        MinecraftForge.EVENT_BUS.register(attacher);
+        try {
+            held();
+            var before = at(-3, 2, ChunkStatus.FEATURES);
+            note(-3, 2).value = 71;
+            var saved = before.writeAttachmentsToNBT(net.minecraft.core.RegistryAccess.EMPTY);
+            region = GenRegionForTests.readable().in(level);
+            held();
+            at(-3, 2, ChunkStatus.FEATURES).readAttachmentsFromNBT(net.minecraft.core.RegistryAccess.EMPTY, saved);
+            assertEquals("-3,2 0,0 0,1 1,0 1,1", made(-9, 9));
+            assertEquals(71, note(-3, 2).value);
+            assertEquals(0, note(-3, 3).value);
+        } finally {
+            MinecraftForge.EVENT_BUS.unregister(attacher);
+        }
     }
 
     /** The player comes from the west: 1.12 would have made what is nearer to them already. Here nobody has, so there is nothing to take over. */

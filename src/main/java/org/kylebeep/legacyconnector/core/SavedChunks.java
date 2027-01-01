@@ -40,6 +40,8 @@ public final class SavedChunks {
     private enum State {
         /** Not there, or only begun. */
         NONE,
+        /** Only begun, but the legacy generators are done with it ({@link org.kylebeep.legacyconnector.core.worldgen.LatePopulation}). */
+        POPULATED,
         /** Only begun, but far enough for its neighbour to be loaded without anything being made. */
         LIT,
         /** Finished by an older version of the game, or in a way this one may have to add to. */
@@ -96,6 +98,18 @@ public final class SavedChunks {
         return state == null || state == State.MADE || state == State.WHOLE; // null: the table has it
     }
 
+    /**
+     * Whether the legacy generators were done with the chunk, so that their notes are saved with it: finished or not. For a generator that runs now; anyone
+     * else would take a yes for a chunk that can be loaded, see {@link #has}.
+     */
+    public static boolean populated(ServerLevel level, int x, int z) {
+        return of(level).populated(x, z, level.getServer().getTickCount());
+    }
+
+    synchronized boolean populated(int x, int z, long now) {
+        return seen.contains(ChunkPos.asLong(x, z)) || state(x, z, now) != State.NONE; // null: the table has it
+    }
+
     /** Whether the game can load the chunk without making anything of it; its neighbours have to be {@link #lit}. */
     public static boolean whole(ServerLevel level, int x, int z) {
         return of(level).whole(x, z, level.getServer().getTickCount());
@@ -142,6 +156,9 @@ public final class SavedChunks {
         return region.state[i];
     }
 
+    private static final String ATTACHMENTS = net.neoforged.neoforge.attachment.AttachmentHolder.ATTACHMENTS_NBT_KEY;
+    private static final String WAITS = "legacyconnector:" + org.kylebeep.legacyconnector.core.worldgen.LatePopulation.NAME;
+
     private static void readTable(File file, int[] table) {
         byte[] bytes = new byte[4 * table.length];
         if (file.isFile()) {
@@ -163,7 +180,7 @@ public final class SavedChunks {
         try (DataInputStream in = LiveRegions.read(file, x & 31, z & 31)) {
             if (in == null) return null;
             var fields = new CollectFields(new FieldSelector(StringTag.TYPE, "Status"), new FieldSelector(IntTag.TYPE, "xPos"), new FieldSelector(IntTag.TYPE, "zPos"),
-                    new FieldSelector("below_zero_retrogen", StringTag.TYPE, "target_status"));
+                    new FieldSelector("below_zero_retrogen", StringTag.TYPE, "target_status"), new FieldSelector(ATTACHMENTS, CompoundTag.TYPE, WAITS));
             NbtIo.parse(in, fields, NbtAccounter.unlimitedHeap());
             if (!(fields.getResult() instanceof CompoundTag tag)) return null;
             if (tag.contains("xPos") && tag.contains("zPos") && (tag.getInt("xPos") != x || tag.getInt("zPos") != z)) return null;
@@ -172,6 +189,7 @@ public final class SavedChunks {
             if (state.isEmpty()) return State.MADE;
             if (state.equals("full")) return waits ? State.MADE : State.WHOLE;
             if (!waits && (state.equals("initialize_light") || state.equals("light") || state.equals("spawn"))) return State.LIT;
+            if (!waits && state.equals("features")) return tag.getCompound(ATTACHMENTS).contains(WAITS) ? State.NONE : State.POPULATED;
             String target = tag.getCompound("below_zero_retrogen").getString("target_status");
             return target.equals("minecraft:spawn") || target.equals("spawn") || target.equals("minecraft:heightmaps") || target.equals("heightmaps") ? State.MADE : State.NONE;
         } catch (IOException | RuntimeException e) {

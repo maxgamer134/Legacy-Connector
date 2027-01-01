@@ -256,13 +256,29 @@ public final class RegionChunks {
      * to find out whether there are notes to take over, and took the empty ones of a chunk without ground: GregTech's ore veins begin with the height of
      * the land noted there, which was 0, and none was made.
      *
-     * <p>A chunk 1.12 would have made earlier (see {@link #generatedBefore}) but nobody has made yet has no notes either, so it does not count. A preview's
-     * neighbours are copies without notes.
+     * <p>A chunk 1.12 would have made earlier (see {@link #generatedBefore}) but nobody has made yet has no notes either, so it does not count. One the
+     * mods' generators are done with does, also when the game never finished it (the ring at the edge of what the players saw, or one still on its way to
+     * light): 1.12 had no such state, and the notes are saved with it. One whose generators still wait or run has none yet. A preview's neighbours are
+     * copies without notes.
      */
     public static boolean madeEarlier(WorldGenRegion region, int cx, int cz) {
         var center = region.getCenter();
         if (populatedTogether(cx - center.x, cz - center.z)) return true;
-        return !preview(region) && (finished(region, cx, cz) || org.kylebeep.legacyconnector.core.SavedChunks.has(region.getLevel(), cx, cz));
+        if (preview(region)) return false;
+        if (finished(region, cx, cz) || org.kylebeep.legacyconnector.core.SavedChunks.has(region.getLevel(), cx, cz)) return true;
+        // a chunk in reach is loaded and tells more than its save, which may be from the middle of its generators' work
+        return region.hasChunk(cx, cz) ? populated(region, cx, cz) : org.kylebeep.legacyconnector.core.SavedChunks.populated(region.getLevel(), cx, cz);
+    }
+
+    /** Whether the mods' generators are done with a chunk of the region, finished or not. */
+    private static boolean populated(WorldGenRegion region, int cx, int cz) {
+        try {
+            GenerationChunkHolder holder = region.cache.get(cx, cz);
+            var chunk = holder == null ? null : holder.getChunkIfPresentUnchecked(ChunkStatus.EMPTY);
+            return legacyPopulation(region) ? PopulationOrder.populated(chunk) : LatePopulation.over(region.getLevel(), chunk);
+        } catch (RuntimeException e) {
+            return false;
+        }
     }
 
     /** A chunk that is all done, not one another thread is at work on: the player came from there. */

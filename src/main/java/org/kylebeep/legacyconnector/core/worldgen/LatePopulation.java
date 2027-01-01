@@ -14,6 +14,7 @@ import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.GenerationChunkHolder;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
@@ -85,8 +86,11 @@ public final class LatePopulation {
 
     private static Supplier<AttachmentType<Waiting>> type;
 
+    /** The name of what waits in a saved chunk, after {@code legacyconnector:}. */
+    public static final String NAME = "late_population";
+
     static void register(DeferredRegister<AttachmentType<?>> types) {
-        type = types.register("late_population", () -> AttachmentType.builder(() -> new Waiting()).serialize(Waiting.CODEC).build());
+        type = types.register(NAME, () -> AttachmentType.builder(() -> new Waiting()).serialize(Waiting.CODEC).build());
     }
 
     /** The features step this thread is in. */
@@ -123,12 +127,34 @@ public final class LatePopulation {
             if (outer == null) STEP.remove();
             else STEP.set(outer);
         }
-        for (Turn turn : finished(region, chunk, step.waiting)) {
-            boolean own = turn.chunk == chunk;
-            (own ? OWN : LATER).incrementAndGet();
-            WorldGenRegion around = own ? region : new LateRegion(region, turn.chunk, turn.waiting.stood);
-            LegacyGeneratorSteps.run(generator, "applyBiomeDecoration", () -> populate(around, turn.chunk.getPos(), turn.waiting));
+        List<Turn> turns = finished(region, chunk, step.waiting);
+        try {
+            for (Turn turn : turns) {
+                boolean own = turn.chunk == chunk;
+                (own ? OWN : LATER).incrementAndGet();
+                WorldGenRegion around = own ? region : new LateRegion(region, turn.chunk, turn.waiting.stood);
+                LegacyGeneratorSteps.run(generator, "applyBiomeDecoration", () -> populate(around, turn.chunk.getPos(), turn.waiting));
+                ChunkMarks.setPopulating(turn.chunk, false);
+            }
+        } finally {
+            for (Turn turn : turns) ChunkMarks.setPopulating(turn.chunk, false);
         }
+    }
+
+    /**
+     * Whether the chunk has its features and the legacy generators are done with it, in this run of the game or an earlier one: what they note with a chunk
+     * is there then. One that waits, or whose generators are at work right now, has its features only.
+     */
+    static boolean over(ServerLevel level, ChunkAccess chunk) {
+        if (chunk == null || !chunk.getPersistedStatus().isOrAfter(ChunkStatus.FEATURES)) return false;
+        if (type == null) return true;
+        synchronized (lock(level)) { // what waits is taken and marked as running in one go
+            return !chunk.hasData(type) && !ChunkMarks.populating(chunk);
+        }
+    }
+
+    private static Object lock(ServerLevel level) {
+        return LOCKS.computeIfAbsent(level, k -> new Object());
     }
 
     /** Whether the feature of a legacy generator waits for its chunk's neighbours; it is run by {@link #step} then. */
@@ -156,7 +182,7 @@ public final class LatePopulation {
     private static List<Turn> finished(WorldGenRegion region, ChunkAccess chunk, Waiting own) {
         ChunkPos at = chunk.getPos();
         List<Turn> out = new ArrayList<>();
-        synchronized (LOCKS.computeIfAbsent(region.getLevel(), k -> new Object())) {
+        synchronized (lock(region.getLevel())) {
             if (own != null) {
                 own.stood = stood(at.x, at.z, (x, z) -> done(chunkAt(region, chunk, x, z)));
                 chunk.setData(type, own);
@@ -165,6 +191,7 @@ public final class LatePopulation {
             for (ChunkPos p : due(at.x, at.z, (x, z) -> decorated(chunkAt(region, chunk, x, z)))) {
                 ChunkAccess c = chunkAt(region, chunk, p.x, p.z);
                 if (!c.hasData(type)) continue;
+                ChunkMarks.setPopulating(c, true);
                 out.add(new Turn(c, c.removeData(type)));
                 c.setUnsaved(true);
             }
