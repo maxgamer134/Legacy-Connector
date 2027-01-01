@@ -1,0 +1,32 @@
+{
+ "suite": "land1122-other-version",
+ "jars": [
+  {
+   "line": [
+    "1.7.10",
+    "AbyssalCraft-1.7.10-1.9.1.3-FINAL"
+   ],
+   "file": "AbyssalCraft-1.7.10-1.9.1.3-FINAL.jar",
+   "project": "curseforge",
+   "version": "2311135",
+   "size": 10522950,
+   "sha1": "2ab98edfade96b059c4a863a6ce3f210637267d1",
+   "sha512": "66c448021cb0f4a940638ee600ec35cba393cf24481a02e2302f3cced2843cdffc656cad6e0caaed759ebecf857f0b46452ab6ce0e345c194fcc45021fa14e6e",
+   "url": "https://mediafilez.forgecdn.net/files/2311/135/AbyssalCraft-1.7.10-1.9.1.3-FINAL.jar"
+  },
+  {
+   "line": [
+    "1.12.2",
+    "AbyssalCraft-1.12.2-1.11.3"
+   ],
+   "file": "AbyssalCraft-1.12.2-1.11.3.jar",
+   "project": "curseforge",
+   "version": "7253998",
+   "size": 14474947,
+   "sha1": "0b8db6f52dea68271e310b5edf15455796750a4d",
+   "sha512": "5217057d3df77064d93075cde1f8f9699746cf9fa453519218731f003adf8d21e4e16d9675327b900666e581d48d9d59cb58c47072c4a75630ec18efa037c6ab",
+   "url": "https://mediafilez.forgecdn.net/files/7253/998/AbyssalCraft-1.12.2-1.11.3.jar"
+  }
+ ],
+ "missing": []
+}

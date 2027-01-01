@@ -1,0 +1,31 @@
+# A world with a 1.12.2 mod's dimensions is opened with the mod's 1.7.10 jar and then with the 1.12.2 one again: the dimensions are there in every start, and the land and a chest in them
+# are what they were. First the 1.7.10 start leaves the dimension alone, then it opens that land itself. At such a start the game logs "Failed to decode key" for the saved entries.
+mods: 1.12.2 AbyssalCraft-1.12.2-1.11.3
+mods: 1.7.10 AbyssalCraft-1.7.10-1.9.1.3-FINAL
+later: AbyssalCraft-1.7.10-1.9.1.3-FINAL
+world: minecraft:flat
+failures: all
+wait 60
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/land-of-a-dimension.js").normalize().toAbsolutePath())); "loaded"
+expect ^THERE true true true true$ :: DS.there()
+expect ^MADE of the mod [1-9]\d+ of 32768$ :: DS.make()
+expect within 90 ^CHEST minecraft:chest 7 minecraft:diamond LAND changed 0 of 32768 :: DS.look()
+restart +AbyssalCraft-1.7.10-1.9.1.3-FINAL -AbyssalCraft-1.12.2-1.11.3
+wait 60
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/land-of-a-dimension.js").normalize().toAbsolutePath())); "loaded"
+expect ^THERE true true true true$ :: DS.there()
+restart +AbyssalCraft-1.12.2-1.11.3 -AbyssalCraft-1.7.10-1.9.1.3-FINAL
+wait 60
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/land-of-a-dimension.js").normalize().toAbsolutePath())); "loaded"
+expect ^THERE true true true true$ :: DS.there()
+expect within 90 ^CHEST minecraft:chest 7 minecraft:diamond LAND changed ([0-9]|[1-9][0-9]) of 32768 :: DS.look()
+restart +AbyssalCraft-1.7.10-1.9.1.3-FINAL -AbyssalCraft-1.12.2-1.11.3
+wait 60
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/land-of-a-dimension.js").normalize().toAbsolutePath())); "loaded"
+expect ^THERE true true true true$ :: DS.there()
+expect within 90 ^CHEST minecraft:chest 7 minecraft:diamond LAND :: DS.look()
+restart +AbyssalCraft-1.12.2-1.11.3 -AbyssalCraft-1.7.10-1.9.1.3-FINAL
+wait 60
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/land-of-a-dimension.js").normalize().toAbsolutePath())); "loaded"
+expect ^THERE true true true true$ :: DS.there()
+expect within 90 ^CHEST minecraft:chest 7 minecraft:diamond LAND changed ([0-9]|[1-9][0-9]) of 32768 :: DS.look()
