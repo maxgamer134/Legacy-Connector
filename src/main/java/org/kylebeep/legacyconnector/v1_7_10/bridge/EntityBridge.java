@@ -421,7 +421,8 @@ public final class EntityBridge {
             if (section == null) continue;
             for (Object o : java.util.List.copyOf(section)) {
                 if (!(o instanceof Entity entity)) continue;
-                World own = Entity.mcc$get$worldObj(entity), world = own != null && own.mcc$levelObject() != null ? own : made.worldObj;
+                World own = Entity.mcc$get$worldObj(entity), world = own != null && own.mcc$levelObject() != null ? own
+                        : legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk.mcc$get$worldObj(made);
                 try {
                     if (world == null || world.mcc$levelObject() == null || !given(world, entity)) continue;
                     if (entity.mcc$hosted()) ((org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHost) entity.mcc$entity).mcc$syncWatcher(entity.mcc$dataWatcher().mcc$toTag());
