@@ -1,0 +1,6 @@
+{"suite": "original-biomes-forge1102",
+ "jars": [
+  {"line": ["1.10.2", "StorageDrawers-1.10.2"], "file": "StorageDrawers-1.10.2-3.7.10.jar", "project": "guitPqEi", "version": "JrW72m02", "size": 571657, "sha1": "b6db0cfbdb7ad98b09e3c8e21ee39dcb3036aa3d", "sha512": "69c095c45d55a122abefb3843ff215704e644e560227b0efacd2390944a47de94a144518caf5d658beb6c3f447584f9231fc6cccef189a515d3213787fd437ba", "url": "https://cdn.modrinth.com/data/guitPqEi/versions/JrW72m02/StorageDrawers-1.10.2-3.7.10.jar"},
+  {"line": ["1.10.2", "Chameleon-1.10.2"], "file": "Chameleon-1.10.2-2.3.0.jar", "project": "rZrAKGe1", "version": "jNRKbsKj", "size": 96006, "sha1": "fa03dd786c47b820a103912dc905c66c9381a96f", "sha512": "30d099326a1a6e6a03d62311bad9c72d5f71cf200afd4e68226abd10c955ca1af03367c4bc126b90b7057f0a234bcfd15d1fa0b159938bd5f13ea90205ddcaae", "url": "https://cdn.modrinth.com/data/rZrAKGe1/versions/jNRKbsKj/Chameleon-1.10.2-2.3.0.jar"}
+ ],
+ "missing": []}

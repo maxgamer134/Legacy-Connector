@@ -1,0 +1,54 @@
+# RFTools (1.9.4, #751 item 15): every recipe has something in each place, the coal generator is made on the grid, placed, opened and fed by the player's clicks. Read in the
+# mod: CoalGeneratorContainer has the coal in 0 and the item to charge in 1, then the player's; the generator takes a coal at once and burns it into energy, so the
+# last coal leaves an empty place, which is null in 1.9.4.
+# judge: the generator with its own front, lit in the second picture; its screen with the energy bar filled a little and an empty coal place.
+mods: 1.9.4 rftools-1.9.4
+mods: 1.9.4 mcjtylib-1.10-1.9.9
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /fill -4 148 -4 4 148 6 minecraft:stone
+cmd /fill -4 149 -4 4 153 6 minecraft:air
+cmd /tp @s 0.5 149 -1.5 0 45
+wait 40
+cmd /gamemode survival @s
+cmd /clear @s
+wait 10
+slot 0
+js lcT=Java.type; lcRL=lcT("net.minecraft.resources.ResourceLocation"); lcS=lcT("net.minecraft.world.item.ItemStack"); lcI=lcT("net.minecraft.world.item.Items"); lcBP=lcT("net.minecraft.core.BlockPos"); lcBR=lcT("net.minecraft.core.registries.BuiltInRegistries"); lcX=lcT("org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122"); lcLS=lcT("legacyconnector.v1_12_2.net.minecraft.item.ItemStack"); lcLP=lcT("legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos"); lcTile=function(){return lcT("org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122").wrap(server.overworld()).getTileEntity(new lcLP(0,149,0));}; lcOn=function(f){var o="";server.executeBlocking(function(){try{o=String(f(server.getPlayerList().getPlayers().get(0)));}catch(x){o="failed "+x;}});return o;}; lcCraft=function(cells){var L=new (lcT("java.util.ArrayList"))();for(var i=0;i<9;i++)L.add(cells[i]);var C=lcT("net.minecraft.world.item.crafting.CraftingInput").of(3,3,L),l=server.overworld(),h=server.getRecipeManager().getRecipeFor(lcT("net.minecraft.world.item.crafting.RecipeType").CRAFTING,C,l);return h.isPresent()?h.get().value().assemble(C,l.registryAccess()):lcS.EMPTY;}; lcHas=function(s){return s!=null&&!s.isEmpty();}; lcKey=function(s){return String(lcBR.ITEM.getKey(s.getItem()));}; lcMake=function(want){var l=server.overworld(),L=server.getRecipeManager().getAllRecipesFor(lcT("net.minecraft.world.item.crafting.RecipeType").CRAFTING),n=0;for(var k=0;k<L.size();k++){var r=L.get(k).value(),s;if(r.isSpecial())continue;s=r.getResultItem(l.registryAccess());if(!want(s))continue;n++;var g=r.getIngredients(),w=r.getWidth?r.getWidth():3,c=[];for(var i=0;i<9;i++)c.push(lcS.EMPTY);var full=true;for(i=0;i<g.size();i++){if(g.get(i).isEmpty())continue;var a=g.get(i).getItems();if(a.length==0){full=false;break;}c[Math.floor(i/w)*3+i%w]=a[0].copy();}if(!full)continue;var m=lcCraft(c);if(want(m))return m;}throw "none of "+n+" recipes makes it";}; lcRecipes=function(mod){var l=server.overworld(),L=server.getRecipeManager().getAllRecipesFor(lcT("net.minecraft.world.item.crafting.RecipeType").CRAFTING),n=0,bad=[];for(var k=0;k<L.size();k++){var h=L.get(k),r=h.value();if(String(h.id().getNamespace())!=mod||r.isSpecial())continue;n++;var g=r.getIngredients();for(var i=0;i<g.size();i++)if(!g.get(i).isEmpty()&&g.get(i).getItems().length==0){bad.push(h.id().getPath());break;}}return "recipes "+n+", nothing fits a place of "+bad.length+" "+bad.slice(0,6);}; lcShift=function(i){mc.executeBlocking(function(){var m=mc.player.containerMenu;mc.gameMode.handleInventoryMouseClick(m.containerId,i,0,lcT("net.minecraft.world.inventory.ClickType").QUICK_MOVE,mc.player);});return "clicked";}; lcCount=function(p,item){var n=0;for(var i=0;i<p.getInventory().getContainerSize();i++){var s=p.getInventory().getItem(i);if(s.is(item))n+=s.getCount();}return n;}; "ready"
+js lcR=lcRecipes("rftools"); lcR
+expect ^recipes [1-9][0-9]*, nothing fits a place of 0 :: lcR
+js lcR=lcOn(function(p){lcMade=lcMake(function(s){return lcKey(s)=="rftools:coalgenerator";}).copy();p.getInventory().setItem(0,lcMade.copy());return "crafted "+lcKey(lcMade)+" "+lcMade.getHoverName().getString();}); lcR
+expect ^crafted rftools: :: lcR
+wait 10
+shot rftools194-generator-item
+use
+wait 20
+expect ^rftools:[a-z0-9_]* hand empty true$ :: lcOn(function(p){return lcBR.BLOCK.getKey(server.overworld().getBlockState(new lcBP(0,149,0)).getBlock())+" hand empty "+p.getMainHandItem().isEmpty();})
+expect ^block and item have their own model$ :: (function(){var s=mc.level.getBlockState(new lcBP(0,149,0)),m=mc.getModelManager().getMissingModel(),a=mc.getBlockRenderer().getBlockModel(s),i=mc.getItemRenderer().getModel(lcMade,mc.level,null,0);if(s.isAir())return "no block";if(a==m)return "block without a model";if(i==m)return "item without a model";if(String(a.getParticleIcon().contents().name()).indexOf("missingno")>=0)return "block without a texture";return "block and item have their own model";})()
+cmd /item replace entity @s hotbar.0 with minecraft:stick
+cmd /item replace entity @s hotbar.1 with minecraft:coal 1
+wait 5
+shot rftools194-generator-placed
+use
+wait 20
+expect ^slots 38$ :: lcOn(function(p){return "slots "+p.containerMenu.slots.size();})
+js lcShift(30)
+wait 30
+expect ^coal place empty true, player 0$ :: lcOn(function(p){return "coal place empty "+p.containerMenu.getSlot(0).getItem().isEmpty()+", player "+lcCount(p,lcI.COAL);})
+expect ^works true, energy true, holds false$ :: lcOn(function(p){var t=lcTile();return "works "+t.isWorking()+", energy "+(t.getEnergyStored(lcT("legacyconnector.v1_12_2.net.minecraft.util.EnumFacing").UP)>0)+", holds "+lcHas(t.getStackInSlot(0));})
+shot rftools194-generator-screen
+# another one goes in and comes out again by the same click
+cmd /item replace entity @s hotbar.2 with minecraft:coal 1
+wait 5
+js lcShift(31)
+wait 10
+expect ^coal place 1, player 0$ :: lcOn(function(p){return "coal place "+p.containerMenu.getSlot(0).getItem().getCount()+", player "+lcCount(p,lcI.COAL);})
+js lcShift(0)
+wait 10
+expect ^coal place 0, player 1$ :: lcOn(function(p){return "coal place "+p.containerMenu.getSlot(0).getItem().getCount()+", player "+lcCount(p,lcI.COAL);})
+close
+wait 10
+shot rftools194-generator-lit
+logabsent (NullPointerException|NoSuchMethodError|NoSuchFieldError|AbstractMethodError)

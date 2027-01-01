@@ -1,0 +1,192 @@
+# #751: Ender IO 5.3.72 (1.12.2): blocks painted like other blocks, conduits of several kinds in one block, joined fused quartz and capacitor banks: all drawn
+# from models the mod makes itself, also after a second loading of the resources. (enderio-painted-items is the 1.7.10 mod.)
+# The paint is put on as the Painting Machine does it (BasicPainterTemplate.produceCompletedResult: PaintUtil.setSourceBlock on the result).
+# judge: -items-N and -painted-items: every item has its own picture, the painted ones look like brick, gold or diamond block in their own shape, none purple and black;
+#        -painted: the same shapes in the world, the fences and walls joined; -conduits: three kinds beside each other in one line of blocks, arms into the
+#        machine and the tank at its ends, none into the air; -glass: quartz and capacitor banks without inner borders;
+#        -items-1 and -items-1-turned are a quarter turn of the obelisks' floating pieces apart (0.05 a tick): a flat one seen edge-on in one shows in the other;
+#        -items-parts: the three wireless charging antennas and reinforced obsidian in one row, none purple and black, also after the reload;
+#        every -again picture, after the resources were loaded again (F3+T): the same as before.
+# The painted blocks are taken from the registry: the creative tab does not list every one of them unpainted.
+# MISSING is a lookup of the models; the pictures decide.
+# Two are missing in the original as well: the models of the enhanced SAG mill and wired charger draw four faces with #frontonoff, which no file of the mod names.
+mods: 1.12.2 EnderCore-1.12.2-0.5.78
+mods: 1.12.2 EnderIO-1.12.2-5.3.72
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/looks751.js").normalize().toAbsolutePath())); "loaded"
+expect ^LOADED 3 OF 3$ :: L751.loaded(["endercore", "enderio", "enderioconduits"])
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /weather clear
+cmd /gamemode creative @s
+cmd /fill -20 148 -20 20 148 20 minecraft:stone
+cmd /fill -20 149 -20 20 156 20 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+js mc.options.gamma().set(java.lang.Double.valueOf(0)); mc.options.hideGui = false; "ok"
+expect ^MISSING 2 OF [1-9]\d* \(own renderer \d+\) enderio:block_enhanced_sag_mill\|Enhanced SAG Mill; enderio:block_enhanced_wired_charger\|Enhanced Wired Charger$ :: L751.missing("enderio")
+js function paint751(re, colour) { var B = Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122"), I = Java.type("net.minecraft.core.registries.BuiltInRegistries").ITEM, f = null, it = I.iterator(); while (f === null && it.hasNext()) { var x = it.next(); if (re.test(I.getKey(x) + "|")) f = x; } if (f === null) throw "no item " + re; var s = B.fromModern(new (Java.type("net.minecraft.world.item.ItemStack"))(f)); Java.type("crazypants.enderio.base.paint.PaintUtil").setSourceBlock(s, Java.type("legacyconnector.v1_12_2.net.minecraft.init.Blocks")[colour].getDefaultState()); return B.toModern(s); } "ok"
+js function painted751() { return [[/:block_painted_fence[|]/, "BRICK_BLOCK"], [/:block_painted_fence_gate/, "BRICK_BLOCK"], [/:block_painted_wall/, "DIAMOND_BLOCK"], [/:block_painted_stair/, "BRICK_BLOCK"], [/:block_painted_slab/, "GOLD_BLOCK"], [/:block_painted_stone[|]/, "DIAMOND_BLOCK"], [/:block_painted_glowstone/, "GOLD_BLOCK"], [/:block_painted_carpet/, "BRICK_BLOCK"], [/:block_painted_pressure_plate/, "GOLD_BLOCK"]].map(function (a) { return paint751(a[0], a[1]); }); } "ok"
+js function put751(list, x, z, dx) { var n = 0, bad = []; list.forEach(function (s, i) { var r = L751.use(s, x + i * dx, 149, z, 0); if (/minecraft:air|^error/.test(r)) bad.push(L751.label(s) + " " + r); else n++; }); return "PUT " + n + " OF " + list.length + " " + bad.join("; "); } "ok"
+js function conduits751() { var bad = []; [/:item_power_conduit[|]/, /:item_liquid_conduit[|]/, /:item_item_conduit[|]/].forEach(function (re) { var f = L751.find("enderio", re); if (!f.length) { bad.push("no " + re); return; } for (var x = -2; x < 3; x++) { var r = L751.use(f[0], x, 149, -8, 0); if (!/block_conduit_bundle/.test(r)) bad.push(x + " " + re + " " + r); } }); return "BAD " + bad.length + " " + bad.join("; "); } "ok"
+expect ^PAGE 0 HAS [1-9] :: L751.fill(L751.stacks("enderio"), 0)
+cmd /gamemode survival @s
+wait 20
+inv
+mouse 2 2
+wait 20
+shot enderio1122-looks751-items-0
+js L751.keep("items-0")
+expect ^DRAWN .* ALL$ :: L751.drawn()
+close
+cmd /gamemode creative @s
+expect ^PAGE 1 HAS [1-9] :: L751.fill(L751.stacks("enderio"), 1)
+cmd /gamemode survival @s
+wait 20
+inv
+mouse 2 2
+wait 20
+shot enderio1122-looks751-items-1
+wait 31
+shot enderio1122-looks751-items-1-turned
+js L751.keep("items-1")
+expect ^DRAWN .* ALL$ :: L751.drawn()
+close
+cmd /gamemode creative @s
+expect ^PAGE 2 HAS [1-9] :: L751.fill(L751.stacks("enderio"), 2)
+cmd /gamemode survival @s
+wait 20
+inv
+mouse 2 2
+wait 20
+shot enderio1122-looks751-items-2
+js L751.keep("items-2")
+expect ^DRAWN .* ALL$ :: L751.drawn()
+close
+cmd /gamemode creative @s
+expect ^PAGE 0 HAS 9 OF 9 :: L751.fill(painted751(), 0)
+cmd /gamemode survival @s
+wait 20
+inv
+mouse 2 2
+wait 20
+shot enderio1122-looks751-painted-items
+js L751.keep("painted-items")
+expect ^DRAWN .* ALL$ :: L751.drawn()
+close
+cmd /gamemode creative @s
+# parts: items of several parts, drawn from their blockstate file's inventory variant
+expect ^PAGE 0 HAS 4 OF 4 :: L751.fill(L751.find("enderio", /:block_(normal_wireless_charger|enhanced_wireless_charger|wireless_charger_extension|reinforced_obsidian)[|]/), 0)
+cmd /gamemode survival @s
+wait 20
+inv
+mouse 2 2
+wait 20
+shot enderio1122-looks751-items-parts
+js L751.keep("items-parts")
+expect ^DRAWN .* ALL$ :: L751.drawn()
+close
+cmd /gamemode creative @s
+cmd /clear @s
+# painted: one of each, then three fences and three walls in a line
+expect ^PUT 9 OF 9 :: put751(painted751(), -8, 5, 2)
+expect ^PUT 6 OF 6 :: (function(){var p=painted751();return put751([p[0],p[0],p[0],p[2],p[2],p[2]],-3,2,1);})()
+# conduits: an alloy smelter, five blocks with three conduits each, a fluid tank
+expect ^PLACED 1 OF 1 :: L751.row("enderio", [/[|]Alloy Smelter$/], -3, 149, -8, 1, 0)
+expect ^PLACED 1 OF 1 :: L751.row("enderio", [/[|]Fluid Tank$/], 3, 149, -8, 1, 0)
+expect ^BAD 0 :: conduits751()
+# joined blocks, two high
+expect ^PUT 5 OF 5 :: (function(){var q=L751.find("enderio",/[|]Fused Quartz$/)[0],c=L751.find("enderio",/[|]Capacitor Bank$/)[0];return put751([q,q,q,c,c],-2,-13,1);})()
+cmd /tp @s 0.5 151 -1.5 0 28
+wait 80
+shot enderio1122-looks751-painted
+js L751.keep("painted")
+expect ^PURPLE \d{1,2}$ :: L751.pink()
+cmd /tp @s 0.5 151 -4.5 180 38
+wait 40
+shot enderio1122-looks751-conduits
+js L751.keep("conduits")
+expect ^PURPLE \d{1,2}$ :: L751.pink()
+cmd /tp @s 0.5 151 -9.5 180 30
+wait 40
+shot enderio1122-looks751-glass
+js L751.keep("glass")
+expect ^PURPLE \d{1,2}$ :: L751.pink()
+js L751.mark()
+js (function(){mc.execute(function(){mc.reloadResourcePacks();});return "reloading";})()
+wait 60
+expect within 180 ^RELOADED$ :: L751.reloaded()
+wait 60
+shot enderio1122-looks751-glass-again
+expect ^CHANGED [0-5]$ :: L751.changed("glass")
+expect ^PURPLE \d{1,2}$ :: L751.pink()
+cmd /tp @s 0.5 151 -4.5 180 38
+wait 40
+shot enderio1122-looks751-conduits-again
+expect ^CHANGED [0-5]$ :: L751.changed("conduits")
+expect ^PURPLE \d{1,2}$ :: L751.pink()
+cmd /tp @s 0.5 151 -1.5 0 28
+wait 40
+shot enderio1122-looks751-painted-again
+expect ^CHANGED [0-5]$ :: L751.changed("painted")
+expect ^PURPLE \d{1,2}$ :: L751.pink()
+expect ^MISSING 2 OF [1-9]\d* \(own renderer \d+\) enderio:block_enhanced_sag_mill\|Enhanced SAG Mill; enderio:block_enhanced_wired_charger\|Enhanced Wired Charger$ :: L751.missing("enderio")
+expect ^PAGE 0 HAS [1-9] :: L751.fill(L751.stacks("enderio"), 0)
+cmd /gamemode survival @s
+wait 20
+inv
+mouse 2 2
+wait 20
+shot enderio1122-looks751-items-0-again
+expect ^CHANGED [0-5]$ :: L751.changed("items-0")
+expect ^DRAWN .* ALL$ :: L751.drawn()
+close
+cmd /gamemode creative @s
+expect ^PAGE 1 HAS [1-9] :: L751.fill(L751.stacks("enderio"), 1)
+cmd /gamemode survival @s
+wait 20
+inv
+mouse 2 2
+wait 20
+shot enderio1122-looks751-items-1-again
+wait 31
+shot enderio1122-looks751-items-1-again-turned
+expect ^CHANGED [0-5]$ :: L751.changed("items-1")
+expect ^DRAWN .* ALL$ :: L751.drawn()
+close
+cmd /gamemode creative @s
+expect ^PAGE 2 HAS [1-9] :: L751.fill(L751.stacks("enderio"), 2)
+cmd /gamemode survival @s
+wait 20
+inv
+mouse 2 2
+wait 20
+shot enderio1122-looks751-items-2-again
+expect ^CHANGED [0-5]$ :: L751.changed("items-2")
+expect ^DRAWN .* ALL$ :: L751.drawn()
+close
+cmd /gamemode creative @s
+expect ^PAGE 0 HAS 9 OF 9 :: L751.fill(painted751(), 0)
+cmd /gamemode survival @s
+wait 20
+inv
+mouse 2 2
+wait 20
+shot enderio1122-looks751-painted-items-again
+expect ^CHANGED [0-5]$ :: L751.changed("painted-items")
+expect ^DRAWN .* ALL$ :: L751.drawn()
+close
+cmd /gamemode creative @s
+expect ^PAGE 0 HAS 4 OF 4 :: L751.fill(L751.find("enderio", /:block_(normal_wireless_charger|enhanced_wireless_charger|wireless_charger_extension|reinforced_obsidian)[|]/), 0)
+cmd /gamemode survival @s
+wait 20
+inv
+mouse 2 2
+wait 20
+shot enderio1122-looks751-items-parts-again
+expect ^CHANGED [0-5]$ :: L751.changed("items-parts")
+expect ^DRAWN .* ALL$ :: L751.drawn()
+close
+cmd /gamemode creative @s
+logabsent NoSuchMethodError|AbstractMethodError
+# the mod has no item model file for these three blocks; only ModernFix's dynamic resources look for one
+logabsent Unable to load model: '?enderio:(?!item/block_(conduit_bundle|painted_double_slab|painted_stone_double_slab)')

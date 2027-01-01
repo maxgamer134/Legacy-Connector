@@ -1,0 +1,6 @@
+{"suite": "meetyourfight1201-swampjaw",
+ "jars": [
+  {"line": ["1.20.1", "meetyourfight-1.20.1-1.6.2"], "file": "meetyourfight-1.20.1-1.6.2.jar", "project": "D9r5EYDa", "version": "f5pZH4Tl", "size": 23676644, "sha1": "90280f2b18a2130c331ca23988157d96a2cc2889", "sha512": "cf0282815c3c47e2d8f5da3561b1fd87c12e94aaa51d974d19d1b1ce42f9d385383cf931fb3db97a2b7ca7f7f507e59c8f29731f6b07a867b080c5c392ce95b1", "url": "https://cdn.modrinth.com/data/D9r5EYDa/versions/f5pZH4Tl/meetyourfight-1.20.1-1.6.2.jar"},
+  {"line": [".", "curios-neoforge-9.5.1"], "file": "curios-neoforge-9.5.1+1.21.1.jar", "project": "vvuO3ImH", "version": "yohfFbgD", "size": 410690, "sha1": "418fcd42e3a7844c9bdc71c9b6401fdb3894e0c4", "sha512": "5981a267686b744e7e3c227f78cbcd5267c14ac6979a28e814695f4589273998563147207fef4a5cdb7cdbdc39797cd95d9e4abadb55869f18e02a38d0654ae5", "url": "https://cdn.modrinth.com/data/vvuO3ImH/versions/yohfFbgD/curios-neoforge-9.5.1%2B1.21.1.jar"}
+ ],
+ "missing": []}

@@ -1,0 +1,5 @@
+{"suite": "verdure1182-wallplants",
+ "jars": [
+  {"line": ["1.18.2", "verdure-1.18.2-1.1.3a"], "file": "verdure-1.18.2-1.1.3a.jar", "project": "blh2J29u", "version": "j0wglzzM", "size": 216277, "sha1": "eea24ba4adc757e62db6b2aad1c1da76464f7c47", "sha512": "5dff81f08fdca7001b683e9c75f18802a06dec5e009f7e41beb04e1f96d5591404a03c85b1aa0a49dce68b32a6ec23210c8250811ce42d9689394f28df8f3f2a", "url": "https://cdn.modrinth.com/data/blh2J29u/versions/j0wglzzM/verdure-1.18.2-1.1.3a.jar"}
+ ],
+ "missing": []}

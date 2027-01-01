@@ -1,0 +1,43 @@
+# Epic Fight 2.2.8 (1.12.2): the bar over a mob near a survival player also shows the mob's effects. HealthBarIndicator.drawIndicator binds GuiContainer.INVENTORY_BACKGROUND
+# (textures/gui/container/inventory.png) and draws each effect's icon by its cell: icon % 8 * 18, 198 + icon / 8 * 18.
+# The game sends no effects of mobs to the client today (1.12.2's EntityTrackerEntry did, when a player began to see the mob), so the scene also gives them to the client's pig.
+# judge: over the pig a health bar and above it the icons of speed, strength, regeneration, night vision and absorption, sharp and in the colours of the game's own icons; no empty place
+#        and no piece of the inventory's window; -reload the same after leaving and joining again, -resources after the resources are read again (F3+T).
+#   NOPERF=1 SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh epicfight1122-effect-icons
+failures: all
+mods: 1.12.2 EpicFightMod-1.12.2-2.2.8
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /weather clear
+cmd /difficulty normal
+cmd /fill -8 148 -8 8 148 8 minecraft:stone
+cmd /fill -8 149 -8 8 158 8 minecraft:air
+cmd /fill -8 149 7 8 156 7 minecraft:white_concrete
+cmd /tp @s 0.5 149 0.5 0 -5
+cmd /clear @s
+cmd /gamemode survival @s
+cmd /summon minecraft:pig 0.5 149 3.5 {NoAI:1b,Invulnerable:1b,PersistenceRequired:1b,Rotation:[180f,0f],Tags:["lcpig"],active_effects:[{id:"minecraft:speed",duration:-1,show_particles:0b},{id:"minecraft:strength",duration:-1,show_particles:0b},{id:"minecraft:regeneration",duration:-1,show_particles:0b},{id:"minecraft:night_vision",duration:-1,show_particles:0b},{id:"minecraft:absorption",duration:-1,show_particles:0b}]}
+wait 40
+js PIG=function(){var o=null;mc.level.entitiesForRendering().forEach(function(e){if(String(e.getType().toShortString())=="pig")o=e;});return o;}; "ready"
+js R.client(function(){return "effects the client was sent: "+PIG().getActiveEffects().size();})
+js R.client(function(){var I=Java.type("net.minecraft.world.effect.MobEffectInstance"),E=Java.type("net.minecraft.world.effect.MobEffects");[E.MOVEMENT_SPEED,E.DAMAGE_BOOST,E.REGENERATION,E.NIGHT_VISION,E.ABSORPTION].forEach(function(x){PIG().forceAddEffect(new I(x,100000,0,false,false),null);});return "given";})
+expect ^effects 5$ :: R.client(function(){return "effects "+PIG().getActiveEffects().size();})
+expect ^old picture true$ :: "old picture "+mc.getResourceManager().getResource(Java.type("net.minecraft.resources.ResourceLocation").withDefaultNamespace("textures/gui/container/legacy_inventory.png")).isPresent()
+cmd /tick freeze
+wait 20
+shot epicfight-effect-icons
+reload
+wait 40
+js R.client(function(){return "effects after joining again "+PIG().getActiveEffects().size()+", age "+PIG().tickCount;})
+js R.client(function(){var I=Java.type("net.minecraft.world.effect.MobEffectInstance"),E=Java.type("net.minecraft.world.effect.MobEffects");[E.MOVEMENT_SPEED,E.DAMAGE_BOOST,E.REGENERATION,E.NIGHT_VISION,E.ABSORPTION].forEach(function(x){PIG().forceAddEffect(new I(x,100000,0,false,false),null);});return "given";})
+expect ^effects 5$ :: R.client(function(){return "effects "+PIG().getActiveEffects().size();})
+wait 10
+shot epicfight-effect-icons-reload
+js mc.execute(function(){mc.reloadResourcePacks();}); "reading the resources again"
+wait 20
+expect within 120 ^overlay none$ :: "overlay "+(mc.getOverlay()==null?"none":"up")
+wait 20
+shot epicfight-effect-icons-resources
+logabsent NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|ClassCastException|VerifyError

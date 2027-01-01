@@ -1,0 +1,37 @@
+# No false alarm: a world that an earlier build saved with these mods opens with the same mods and no question about missing content.
+# The world "lcgone" is put into the saves folder beforehand (VERIFY_KEEP_SAVES=1, VERIFY_EXTRA=-PworldQuestion=ask), saved by a dedicated server of the
+# earlier build; without it the first check fails.
+mods: 1.12.2 StorageDrawers-1.12.2
+mods: 1.12.2 Chameleon-1.12
+mods: 1.12.2 themidnight-0.3.5
+mods: 1.12.2 tombstone-3.5.5-1.12
+mods: 1.14.4 absentbydesign-1.14.4-1.0.7
+mods: 1.14.4 JapanProps_1.14.4_0.0.3
+mods: 1.15.2 supermartijn642configlib-
+mods: 1.15.2 supermartijn642corelib-
+mods: 1.15.2 trashcans-
+mods: 1.15.2 chunkloaders-
+mods: 1.15.2 supplementaries-1.15.2
+failures: all
+world: minecraft:flat
+wait 20
+expect ^there$ :: Java.type("java.nio.file.Files").exists(mc.getLevelSource().getBaseDir().resolve("lcgone").resolve("level.dat"))?"there":"gone"
+js var G = Java.type("net.minecraft.client.gui.screens.GenericMessageScreen"); var C = Java.type("net.minecraft.network.chat.Component"); var T = Java.type("net.minecraft.client.gui.screens.TitleScreen"); mc.level.disconnect(); mc.disconnect(new G(C.translatable("menu.savingLevel"))); mc.setScreen(new T()); "left"
+expect true :: String(mc.level == null && mc.getSingleplayerServer() == null)
+wait 40
+js mc.createWorldOpenFlows().openWorld("lcgone", function () { mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.TitleScreen"))()); })
+wait 20
+expect ^no question$ :: String(mc.screen==null?"none":mc.screen.getClass().getSimpleName())=="WorldQuestionScreen"?"asked":"no question"
+expect Player :: mc.player == null ? "none" : "Player"
+expect ^lcgone$ :: String(server.getWorldPath(Java.type("net.minecraft.world.level.storage.LevelResource").ROOT).normalize().getFileName())
+wait 60
+shot old-build-world
+# saved by this build and opened once more
+expect ok :: (server.executeBlocking(function () { server.saveEverything(false, true, true); }), "ok")
+js var G = Java.type("net.minecraft.client.gui.screens.GenericMessageScreen"); var C = Java.type("net.minecraft.network.chat.Component"); var T = Java.type("net.minecraft.client.gui.screens.TitleScreen"); mc.level.disconnect(); mc.disconnect(new G(C.translatable("menu.savingLevel"))); mc.setScreen(new T()); "left"
+expect true :: String(mc.level == null && mc.getSingleplayerServer() == null)
+wait 40
+js mc.createWorldOpenFlows().openWorld("lcgone", function () { mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.TitleScreen"))()); })
+expect Player :: mc.player == null ? "none" : "Player"
+wait 20
+shot old-build-world-again

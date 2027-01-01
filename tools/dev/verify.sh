@@ -226,7 +226,7 @@ run_suite() {
   if [ ${#logs[@]} -gt 0 ]; then
     "$PY" tools/dev/verify/verify.py launches "$D/logs/verify-jars.txt" "$D/mods" "$place" "${logs[@]}" > "build/devtools/verify-$s-metrics.json"
   fi
-  # the suite file's own checks (# expect:, # expect-log:, ...) count like a regression; ci_suite.py judges them itself and turns this off
+  # the suite file's own checks (# expect:, # expect-log:, ...) count like a regression (without its `# script:` only # reject-log:); ci_suite.py judges them itself and turns this off
   [ "${VERIFY_OWN_CHECKS:-1}" = 1 ] && "$PY" tools/dev/verify/verify.py own-checks "$SUITES_DIR/$s.txt" "build/devtools/verify-$s-metrics.json" ${glogs[@]+"${glogs[@]}"} "$D/logs/legacyconnector-report.txt"
   note=""; [ -n "$timedout" ] && note="$timedout"
   "$PY" - "$s" "build/devtools/verify-$s-metrics.json" "$note" > "$RESULTS.$s.tmp" <<'PYEOF'
@@ -250,6 +250,7 @@ for s in "${names[@]}"; do
     D="run-verify/$s"; mkdir -p "$D/logs" "$D/crash-reports"
     if [ -f "$VERIFY_FAKE/$s.log" ]; then cp -f "$VERIFY_FAKE/$s.log" "$D/logs/latest.log"; else : > "$D/logs/latest.log"; fi
     "$PY" tools/dev/verify/verify.py parse "$D/logs/latest.log" "$D/crash-reports" > "build/devtools/verify-$s-metrics.json"
+    [ "${VERIFY_OWN_CHECKS:-1}" = 1 ] && "$PY" tools/dev/verify/verify.py own-checks "$file" "build/devtools/verify-$s-metrics.json" "$D/logs/latest.log"
     emit "$s" "$("$PY" -c 'import json,sys; print(json.dumps({"suite": sys.argv[1], "metrics": json.load(open(sys.argv[2]))}))' "$s" "build/devtools/verify-$s-metrics.json")"
     continue
   fi
@@ -269,10 +270,10 @@ for s in "${names[@]}"; do
   if [ -n "$setup" ]; then echo "  SETUP: ambiguous jar pick, or a pinned jar absent while another build of it is there, for:$setup (see the NOTE lines above; fix the suite file or the jar folders)" >&2; emit "$s" "{\"suite\":\"$s\",\"setup\":\"${setup# }\"}"; continue; fi
   if [ -n "$missing" ]; then echo "  skipped, missing:$missing" >&2; emit "$s" "{\"suite\":\"$s\",\"skipped\":\"${missing# }\"}"; continue; fi
 
-  # Minecraft 1.0, 1.1, 1.2.5 and 1.3.2 are on by default; a dev build has no join table unless -Pmappings125 puts it on the classpath
+  # Minecraft 1.0, 1.1, 1.2.5, 1.3.2 and the releases next to 1.4.7, 1.5.2 and 1.6.4 are on by default; a dev build has no name table unless -Pmappings125 puts it on the classpath
   if [ -z "$direct" ]; then case " ${jars[*]}" in *" fabric-"*)
     echo "  SETUP: a suite with Fabric mods needs the direct start (no VERIFY_GRADLE=1)" >&2; emit "$s" "{\"suite\":\"$s\",\"setup\":\"direct start\"}"; continue;; esac; fi
-  extra=(); for e in "${jars[@]}"; do case "${e%%|*}" in 1.0|1.1|1.2.5|1.3.2) extra=("-Pmappings125");; esac; done
+  extra=(); for e in "${jars[@]}"; do case "${e%%|*}" in 1.0|1.1|1.2.[1-5]|1.3.[12]|1.4|1.4.[1-6]|1.5|1.5.1|1.6.[1-3]) extra=("-Pmappings125");; esac; done
   # VERIFY_JOBS=N: up to N suites at once, each with its own server slot and port (only where there is memory for N servers).
   # A suite that needs a Gradle run of its own (1.2.5) runs alone: stopping a Gradle-started server stops every server of this checkout.
   if [ "$JOBS" -gt 1 ] && [ -n "$direct" ] && [ ${#extra[@]} -eq 0 ]; then
@@ -292,5 +293,5 @@ echo "verify run $RUN_ID done (rebuild this table later: python tools/dev/verify
 rc=${PIPESTATUS[0]}
 mkdir -p build/devtools
 # a suite nobody could find tested nothing: the run fails, whatever the others say
-if [ -n "$unknown" ]; then echo "FAILED: no suite file in $SUITES_DIR for:$unknown" | tee -a build/devtools/verify-report.txt; [ "$rc" != 0 ] || rc=2; fi
+if [ -n "$unknown" ]; then echo "FAILED: no suite file in $SUITES_DIR for:$unknown" | tee -a build/devtools/verify-report.txt; [ "$rc" = 1 ] || rc=2; fi
 exit $rc

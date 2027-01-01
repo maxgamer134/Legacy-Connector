@@ -1,0 +1,5 @@
+{"suite": "eeeabsmobs1201-guardian",
+ "jars": [
+  {"line": ["1.20.1", "eeeabsmobs-1.20.1-0.98.1"], "file": "eeeabsmobs-1.20.1-0.98.1.jar", "project": "N8MNCv66", "version": "XzW8W75E", "size": 29425926, "sha1": "3cb84f3056d2adf5ddc3e8feb5f5e2aa108bb5e9", "sha512": "6f3335b4c1f2442ae7233f4c6dc128ac3502b1997b859fce191fe887b4ff71371689b404e5a3e278eea47ab5ffe08d263c80d1e4c2e690cd30d6b1e6175187e1", "url": "https://cdn.modrinth.com/data/N8MNCv66/versions/XzW8W75E/eeeabsmobs-1.20.1-0.98.1.jar"}
+ ],
+ "missing": []}

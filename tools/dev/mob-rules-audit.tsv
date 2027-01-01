@@ -1,0 +1,76 @@
+# Rules of the old EntityLivingBase, EntityLiving, EntityCreature and Entity beside those of 1.21.1, which hosted mobs run on. The mobs of the game and of modern mods keep the native rules.
+# jars: audit jars whose mobs override/use the member (1.12.2: 149 jars with mobs, 1.7.10: 161, the count of "all" is 1.7.10's); - = no member of its own. how: bytecode = original method read in every version named.
+version	rule	jars	how	original	ours	verdict
+all	eye height and size	setSize 8/99 + getEyeHeight 34/40	bytecode	height * 0.85 unless the mob says other; setSize	both are asked	differs, handled
+all	reach and pace of a blow	attackEntityAsMob 59/40	bytecode	(2 * width)^2 + width of the target (not in 1.4.7 and 1.5.2), 20 ticks; EntityMob.attackEntity below 2 blocks	the shim runs the old tasks; the width of the target counted for 1.4.7 and 1.5.2 too	same; 1.4.7 and 1.5.2 differed by a third of a block at most, fixed: EntityAIAttackOnCollide.mcc$reach
+all	gravity and drag in the air	motionY 0/94	bytecode	motionY = (motionY - 0.08) * 0.98; x, z * 0.91 * ground friction	LivingEntity.travel, the same numbers	same
+all	smallest motion	motionY 0/94	bytecode	below 0.005 it stops, from 1.9 below 0.003	0.003	modern rule kept on purpose: cannot be seen
+1.4.7-1.7.10	push in water	isAIEnabled 90/2 + moveFlying 2/33	bytecode	isAIEnabled() ? 0.04 : 0.02	0.02 for all	differs, fixed: LegacyMobRules.paddle
+all	fall damage	fall 69/23 + updateFallState 45/4	bytecode	ceil(distance - 3 - Jump Boost); 1.4.7 and 1.5.2 do not count the potion	ceil(distance - safe fall distance 3), the potion raises that	same
+all	fall damage of 1.21.1 blocks and attributes	fall 69/23	bytecode	only blocks override it	safe_fall_distance, fall_damage_multiplier are 3 and 1	same
+1.8.9-1.12.2	reach and pace of a blow	attackEntityAsMob 53/37	bytecode	(2 * width)^2 + width of the target, 20 ticks	the shim runs the old tasks	same
+all	despawning	canDespawn 79/6 + despawnEntity 17/32	bytecode	beyond 128 blocks at once, beyond 32 after 600 ticks with 1 in 800	the same (category distance 128 and 32); the mod is asked	same
+all	despawning of riders	canDespawn 79/6	bytecode	a riding mob despawns like any other	never while it rides	kept as in 1.21.1: the old rule would remove a mob parked in a boat or cart once the player is far away
+all	lava	isImmuneToFire 0/64 + isInLava 0/1 + handleLavaMovement 8/30	bytecode	4 damage, 15 s of fire, half the fall distance	the same	same
+all	flowing lava	isImmuneToFire 0/64	bytecode	no push	pushes along	differs, fixed: isPushedByFluid of the hosts
+all	pushing each other	applyEntityCollision 15/14 + collideWithEntity 39/16 + canBePushed 50/10 + collideWithNearbyEntities 18/1	bytecode	0.05 over the distance to both	the same; the methods of the mod are asked	differs, handled
+all	fire	setFire 7/51 + isBurning 10/43 + extinguish 0/11	bytecode	1 damage every 20 ticks, water puts it out	the same	same
+1.8.9-1.12.2	range a mob follows	FOLLOW_RANGE 0/55	bytecode	attribute 16	the same attribute	same
+1.4.7-1.7.10	water on the way	setAvoidsWater 0/52	bytecode	free; barred after setAvoidsWater(true) unless the mob swims in it	8 a block; barred in the water too	differs, fixed: LegacyMobRules.pathCost (1.8.9 too)
+all	the shore on the way	setAvoidsWater 0/52	bytecode	no such place	8 a block beside water	differs, fixed: LegacyMobRules.pathCost
+all	sinking in water and lava	handleWaterMovement 12/6 + isInWater 12/38	bytecode	motionY -= 0.02	a sixteenth of the gravity in water	differs, handled (LegacySwim.sunk, #741)
+all	jump from shallow water	isInWater 12/38	bytecode	a mob in water swims, however shallow	up to 0.4 deep it jumps from the ground as on land	modern rule kept on purpose: only a wading mob differs
+all	ladders	isOnLadder 38/12	bytecode	down at most 0.15, up 0.2, sideways 0.15	the same; isOnLadder() of the mod is asked. A jumping mob also climbs without touching the wall	same
+1.4.7-1.7.10	armour	getTotalArmorValue 27/17 + applyArmorCalculations 2/7	bytecode	damage * (25 - points) / 25	the modern formula unless the mob overrides getTotalArmorValue	differs, fixed: LegacyMobRules.afterArmour
+all	range a mob follows	followRange 2/41	bytecode	attribute 16 (up to 1.5.2 16 fixed)	the same attribute	same
+1.8.9	armour	ARMOR 0/40 + getTotalArmorValue 4/3	bytecode	damage * (25 - points) / 25	the modern formula	differs, fixed: LegacyMobRules.afterArmour
+1.9.4-1.12.2	armour	ARMOR 0/40 + getTotalArmorValue 4/3	bytecode	CombatRules.getDamageAfterAbsorb with toughness	the same formula	same
+1.4.7-1.7.10	turning the head	getVerticalFaceSpeed 24/13	bytecode	40 up and down, 10 sideways	the same, the mod is asked	same
+all	rising in water and lava	setJumping 5/7 + jump 15/19	bytecode	motionY += 0.04 a tick	0.3 when the navigation cannot float	differs, handled (LegacySwim.rise, #741)
+all	jump	jump 15/19	bytecode	0.42, 0.1 more a level of Jump Boost, 0.2 forward when sprinting, 10 ticks between two	the same; jump() and getJumpUpwardsMotion() of the mod are asked	same
+1.8.9-1.12.2	knockback resistance	KNOCKBACK_RESISTANCE 0/32 + knockBack 10/18	bytecode	rand.nextDouble() < resistance: no push, else the whole	every push * (1 - resistance)	differs, fixed: LegacyKnockback
+all	seat of a rider	getMountedYOffset 24/8 + getYOffset 12/15 + updateRiderPosition 11/5	bytecode	height * 0.75 plus the rider's offset (player -0.5, from 1.8 -0.35)	the top of the mount less 0.6 when the mount says nothing	differs, fixed: the hosts always place riders by the old rule
+1.12.2	crowds	collideWithNearbyEntities 21/9	bytecode	maxEntityCramming since 1.11: 24	the same game rule; older mobs are crushed too	modern rule kept on purpose: a setting of the world
+1.8.9-1.12.2	seat of a rider	getMountedYOffset 19/7 + getYOffset 13/17 + updatePassenger 15/9	bytecode	height * 0.75 plus the rider's offset (player -0.35)	the top of the mount less 0.6 when the mount says nothing	differs, fixed: the hosts always place riders by the old rule
+all	without collision, without gravity	noClip 1/29 + setNoGravity 4/3	bytecode	noClip moves through blocks; EntityFlying and travel() of the mod	noPhysics; the methods of the mod run	differs, handled
+1.6.4-1.7.10	knockback resistance	knockbackResistance 0/29 + knockBack 20/9	bytecode	rand.nextDouble() < resistance: no push, else the whole (1.4.7, 1.5.2: no resistance)	every push * (1 - resistance)	differs, fixed: LegacyKnockback
+1.4.7-1.7.10	knockback in the air	knockBack 20/9	bytecode	0.4 sideways, motionY / 2 + 0.4 (at most 0.4), in the air too	up only from the ground	differs, fixed: LegacyKnockback (1.8.9 on the 1.12.2 host too)
+1.4.7-1.7.10	push of a sprinting player and of the enchantment	knockBack 20/9	bytecode	addVelocity(0.5 a level, 0.1 up), nothing resists it	knockback(0.5 a level) with the resistance	differs, fixed: LegacyKnockback.shove (1.8.9 too)
+1.9.4-1.12.2	knockback in the air	knockBack 10/18	bytecode	up only from the ground	the same	same
+all	walking on the ground	getAIMoveSpeed 9/17 + setAIMoveSpeed 2/15	bytecode	speed * 0.16277136 / friction^3 (0.6 ground, 0.98 ice, 0.8 slime)	the same formula; 1.7.10 mobs without the new AI walk with 0.1 (getAIMoveSpeed)	differs, handled
+1.9.4-1.12.2	water on the way	setPathPriority 0/25	bytecode	8 a block, setPathPriority	the same	same
+1.8.9-1.12.2	the shore on the way	setPathPriority 0/25	bytecode	no such place	8 a block beside water	differs, fixed: LegacyMobRules.pathCost
+all	step height	stepHeight 0/23	bytecode	0.5 (1.8: 0.6) unless set	the field is the attribute	differs, handled
+all	doors, fences, lava, fire on the way	setCanSwim 0/23	bytecode	fences and lava barred, doors by flag; danger of fire and cactus since 1.9	the same, dangers for older mobs too	modern rule kept on purpose: an older mob would walk into fires and berries it cannot know
+1.7.10	speed in the air	jumpMovementFactor 0/20	bytecode	moveFlying(jumpMovementFactor), 0.02 unless set	LegacyMobHost.getFlyingSpeed	differs, handled
+1.8.9-1.12.2	push in water	moveRelative 1/19	bytecode	0.02 (and the depth strider share)	0.02	same
+all	drowning	canBreatheUnderwater 14/2 + decreaseAirSupply 17/3 + setAir 1/10	bytecode	300 ticks of air, then 2 damage every 20 ticks	the same; both methods of the mod are asked	same
+all	webs	setInWeb 16/3	bytecode	x, z * 0.25, y * 0.05	the same; setInWeb() of the mod is asked	same
+all	reach of the push	collideWithNearbyEntities 18/1	bytecode	the box widened by 0.2 up to 1.8.9, not after	the box itself	modern rule kept on purpose: no mob depends on it
+all	flowing water	isPushedByWater 3/1 + handleWaterMovement 12/6	bytecode	0.014 along the flow	the same (at least 0.0045 for a resting mob)	same
+1.8.9-1.12.2	persistence	enablePersistence 0/17	bytecode	persistenceRequired, or a name	the same flag	same
+b1.7.3-1.8.9	turning while walking	setAIMoveSpeed 2/15	bytecode	30 degrees a tick (from 1.9 90)	90	differs, fixed: LegacyMobRules.walkingTurn
+all	breathing in	setAir 1/10 + canBreatheUnderwater 14/2	bytecode	setAir(300) as soon as the head is out	4 a tick	differs, fixed: increaseAirSupply of the hosts
+all	the void	outOfWorld 0/14 + kill 4/8	bytecode	4 damage below y -64	4 damage 64 below the bottom of the world	same
+1.8.9-1.12.2	turning the head	getVerticalFaceSpeed 7/7 + getHorizontalFaceSpeed 3/3	bytecode	40 up and down, 10 sideways	the same; the sideways speed of the mod counted in EntityAIWatchClosest, not when it looks around idly	differs, fixed: MobHost1122.getHeadRotSpeed (the idle look of 3 jars)
+all	time without being hurt	hurtResistantTime 0/11 + maxHurtResistantTime 0/5	bytecode	20 ticks, the first 10 let only the harder blow through	the same; maxHurtResistantTime is read	same
+all	entityCollisionReduction	entityCollisionReduction 0/11	bytecode	takes its share from both pushes	never read	differs, fixed: LegacyMobRules.push (Beta did it)
+all	suffocation	isEntityInsideOpaqueBlock 4/6	bytecode	1 damage a tick outside the hurt time, eight points around the eyes	1 damage, a box of 0.8 of the width at the eyes	same
+all	height a mob dares to fall	getMaxFallHeight 1/0 + getMaxSafePointTries 8/0	bytecode	3 + (health - max / 3) with a target	the same formula, the mod is asked	differs, handled
+1.8.9-1.12.2	speed in the air	jumpMovementFactor 0/6	bytecode	jumpMovementFactor, 0.02 unless set	kept on the shim object only	differs, fixed: MobHost1122.getFlyingSpeed
+all	portals	getMaxInPortalTime 5/0	bytecode	at once, 300 ticks until the next	the same	same
+1.8.9-1.12.2	drag in water	getWaterSlowDown 2/2	bytecode	0.8 (x, y, z), 0.5 in lava	0.8 and 0.5; getWaterSlowDown is asked; 0.9 only for a sprinting entity, which mobs are not	same
+1.4.7-1.7.10	drag in water	getWaterSlowDown 1/1	bytecode	0.8 (x, y, z), 0.5 in lava	0.8 and 0.5; getWaterSlowDown is asked; 0.9 only for a sprinting entity, which mobs are not	same
+1.8.9-1.12.2	entityCollisionReduction	entityCollisionReduction 0/2	bytecode	takes its share from both pushes	never read	differs, fixed: LegacyMobRules.push
+1.13.2-1.14.4	rising in water and lava	-	bytecode	EntityLiving/MobEntity.func_180466_bG: 0.04 when the navigation can float, else 0.3	Mob.jumpInLiquid, the same condition and numbers	same
+all	direction of a shot's push	-	bytecode	away from the shooter	along the flight of the shot	modern rule kept on purpose: they differ only for shots that curve or come late
+all	length of a search for a way	-	bytecode	200 places from 1.9.4	range * 16	differs, handled (Navigation1122)
+all	healing by itself	-	bytecode	none for mobs	none	same
+b1.7.3	moving, jumping, drowning, burning, fall damage, despawning	-	bytecode	the numbers of 1.7.10 without attributes, potions and enchantments	the numbers of the game	same but for the rows of all versions above
+b1.7.3	knockback	-	bytecode	0.4 sideways, up to 0.4 up, in the air too	up only from the ground	differs, fixed: LegacyKnockback
+b1.7.3	breathing in, water and shore on the way, flowing lava	-	bytecode	air = maxAir; a way over water is free; no push	4 a tick; 8 a block; pushes	differs, fixed: as for 1.7.10
+b1.7.3	way search in the game's own way	-	bytecode	its own PathNodeNavigator	the search of the game with Beta's end of the path	modern rule kept on purpose (route search shared with the native navigation)
+1.13.2-1.15.2	knockback resistance	-	bytecode	rand.nextDouble() < resistance: no push, else the whole	every push * (1 - resistance), as from 1.16	differs, fixed: LegacyKnockback.onKnockBack
+b1.7.3	swimming up in water and lava	-	bytecode, mobrules-b173	jumping = random < 0.8 as the last step of tickLiving	the jump control clears the jump	differs, fixed: LegacyB173Animal.baseAI (the mobs stayed at the bottom)
+b1.7.3	drowning while the hurt callback runs	-	bytecode, mobrules-b173	2 damage every 20 ticks	the callback wrote the old air back: a hit was due every tick	differs, fixed: LegacyB173Animal.setAirSupply
+b1.7.3-1.12.2	how deep a mob floats	-	bytecode, original-mobs-forge1122	in the water when a block of it is in the box without its lowest 0.4: 7.19 in water 8 deep	in the water to its feet: 7.43	differs, fixed: LegacySwim.wet for swimming up and sinking, LegacyFloatGoal for the task, which ended at 0.4 of water (the drag sideways stays the game's)

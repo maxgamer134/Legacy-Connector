@@ -1,0 +1,28 @@
+# Storage Drawers 1.10.9 (1.7.10) as it is played: a drawer placed by hand faces the player, a stack goes in with a right click, one item comes out with a left click,
+# and the front shows what is inside.
+# judge: drawers-full: the drawer's front faces the camera with a cobblestone picture on it.
+mods: 1.7.10 StorageDrawers
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /fill -6 149 -6 8 149 8 minecraft:stone
+cmd /fill -6 150 -6 8 156 8 minecraft:air
+cmd /tp @s 0.5 150 -1.5 0 40
+cmd /gamemode survival
+cmd /clear @s
+wait 20
+expect ^HAND storagedrawers: :: (function(){var out='not run';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),L=server.overworld(),p=server.getPlayerList().getPlayers().get(0),IS=Java.type('net.minecraft.world.item.ItemStack'),W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World');function find(reg,re){var f=null;reg.keySet().forEach(function(k){if(f==null&&re.test((''+k).replace(/_/g,'')))f=k;});return f;}var k=find(R.ITEM,/storagedrawers:fulldrawers1$/);if(k==null)out='no item';else{p.getInventory().selected=0;p.getInventory().setItem(0,new IS(R.ITEM.get(k),1));p.connection.send(new (Java.type('net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket'))(0));out='HAND '+k;}}catch(e){out='error '+e;}});return out;})()
+wait 10
+use
+wait 10
+expect ^TileEntityDrawers\w* empty 0$ :: (function(){var out='not run';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),L=server.overworld(),p=server.getPlayerList().getPlayers().get(0),IS=Java.type('net.minecraft.world.item.ItemStack'),W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World');function find(reg,re){var f=null;reg.keySet().forEach(function(k){if(f==null&&re.test((''+k).replace(/_/g,'')))f=k;});return f;}var T=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge');function te(x,y,z){return T.viewOf(L.getBlockEntity(new BP(x,y,z)));}var t=te(0,150,0);if(t==null)out='none';else{var d=t.getDrawer(0),i=d.getStoredItemPrototype();out=t.getClass().getSimpleName()+' '+(i==null?'empty':''+R.ITEM.getKey(Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack').mcc$toModern(i).getItem()))+' '+d.getStoredItemCount();}}catch(e){out='error '+e;}});return out;})()
+js (function(){var out='not run';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),L=server.overworld(),p=server.getPlayerList().getPlayers().get(0),IS=Java.type('net.minecraft.world.item.ItemStack'),W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World');function find(reg,re){var f=null;reg.keySet().forEach(function(k){if(f==null&&re.test((''+k).replace(/_/g,'')))f=k;});return f;}var k=find(R.ITEM,/^minecraft:cobblestone$/);if(k==null)out='no item';else{p.getInventory().selected=0;p.getInventory().setItem(0,new IS(R.ITEM.get(k),64));p.connection.send(new (Java.type('net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket'))(0));out='HAND '+k;}}catch(e){out='error '+e;}});return out;})()
+wait 10
+use
+wait 10
+expect ^TileEntityDrawers\w* minecraft:cobblestone 64$ :: (function(){var out='not run';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),L=server.overworld(),p=server.getPlayerList().getPlayers().get(0),IS=Java.type('net.minecraft.world.item.ItemStack'),W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World');function find(reg,re){var f=null;reg.keySet().forEach(function(k){if(f==null&&re.test((''+k).replace(/_/g,'')))f=k;});return f;}var T=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge');function te(x,y,z){return T.viewOf(L.getBlockEntity(new BP(x,y,z)));}var t=te(0,150,0);if(t==null)out='none';else{var d=t.getDrawer(0),i=d.getStoredItemPrototype();out=t.getClass().getSimpleName()+' '+(i==null?'empty':''+R.ITEM.getKey(Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack').mcc$toModern(i).getItem()))+' '+d.getStoredItemCount();}}catch(e){out='error '+e;}});return out;})()
+wait 20
+shot drawers-full
+# one tick: the item that comes out changes the hand, and as in 1.7.10 a button held longer than that starts a second click
+attack 1
+wait 10
+expect ^TileEntityDrawers\w* minecraft:cobblestone 63$ :: (function(){var out='not run';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),L=server.overworld(),p=server.getPlayerList().getPlayers().get(0),IS=Java.type('net.minecraft.world.item.ItemStack'),W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World');function find(reg,re){var f=null;reg.keySet().forEach(function(k){if(f==null&&re.test((''+k).replace(/_/g,'')))f=k;});return f;}var T=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge');function te(x,y,z){return T.viewOf(L.getBlockEntity(new BP(x,y,z)));}var t=te(0,150,0);if(t==null)out='none';else{var d=t.getDrawer(0),i=d.getStoredItemPrototype();out=t.getClass().getSimpleName()+' '+(i==null?'empty':''+R.ITEM.getKey(Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack').mcc$toModern(i).getItem()))+' '+d.getStoredItemCount();}}catch(e){out='error '+e;}});return out;})()

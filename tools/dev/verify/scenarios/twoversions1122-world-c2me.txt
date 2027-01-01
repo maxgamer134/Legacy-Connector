@@ -1,0 +1,14 @@
+# twoversions1122-world with C2ME 0.3.0 and its experimental option gcFreeChunkSerializer, which writes the bytes of a chunk past the game's own way (C2meRawChunkUnitWorldsMixin).
+# The option is set during the first start and read by the ones after it.
+mods: 1.12.2 BloodMagic-1.12.2
+mods: 1.12.2 Guide-API-1.12
+mods: 1.20.1 BloodMagic-1.18-1.20.1
+mods: . curios-neoforge
+mods: . Patchouli-1.21.1
+mods: . c2me-neoforge
+later: BloodMagic-1.18-1.20.1
+failures: all
+js (function(){var F=java.nio.file.Files,p=mc.gameDirectory.toPath().resolve('config/c2me.toml'),s=new java.lang.String(F.readAllBytes(p)),t=s.replaceAll('(gcFreeChunkSerializer\\s*=\\s*)\\S+','$1true');F.write(p,t.getBytes('UTF-8'));return t.replaceAll('(?s).*(gcFreeChunkSerializer[^\\n]*).*','$1');})()
+#
+steps: twoversions1122-world
+expect ^true$ :: Java.type('com.ishland.c2me.rewrites.chunk_serializer.ModuleEntryPoint').enabled

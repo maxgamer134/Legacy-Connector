@@ -1,0 +1,29 @@
+# A modern mod's metals in an old mod that asks for them once, as it loads (#838). Tinkers' Construct 1.12.2 (MaterialIntegration.integrate) and Moar Tinkers
+# (MoarMaterialIntegration.integrateRecipes) ask OreDictionary.getOres("ingotLead", false).isEmpty() and leave the metal's melting, casting and tool material
+# out when it has no item. Mekanism for 1.21.1 names its ingots in tag files, which the game binds only when the world starts: lead, bronze and steel stayed
+# hidden and refined obsidian could not be melted. Silver has no item here and stays out, as in the original.
+# judge: a pickaxe with a dark lead head in the hand with its name, no missing texture; the hotbar shows Mekanism's ingots.
+mods: 1.12.2 Mantle-1.12
+mods: 1.12.2 TConstruct-1.12.2-2.13
+mods: 1.12.2 moartinkers-0.6.0
+mods: . Mekanism-1.21.1-10.7
+cmd /gamerule doMobSpawning false
+cmd /time set noon
+cmd /fill -6 148 -6 6 148 6 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /clear @s
+wait 20
+js lcJ=Java.type;lcR=lcJ("net.minecraft.core.registries.BuiltInRegistries");lcRL=function(s){return lcJ("net.minecraft.resources.ResourceLocation").parse(s);};lcOn=function(f){var o="";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p,p.serverLevel()));}catch(x){o="failed "+x;}});return o;};lcS=lcJ("org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122");lcTR=lcJ("slimeknights.tconstruct.library.TinkerRegistry");lcOD=lcJ("legacyconnector.v1_12_2.net.minecraftforge.oredict.OreDictionary");lcIS=function(id){return new (lcJ("net.minecraft.world.item.ItemStack"))(lcR.ITEM.get(lcRL(id)));}; "x"
+js lcMelt=function(id){return lcOn(function(){var m=lcTR.getMelting(lcS.fromModern(lcIS(id)));return id+" "+(m==null?"no melting":"melts to "+m.output.getFluid().getName()+" "+m.output.amount);});}; "x"
+# the metals of Tinkers itself
+expect ^mekanism:ingot_lead melts to lead 144$ :: lcMelt("mekanism:ingot_lead")
+expect ^mekanism:ingot_bronze melts to bronze 144$ :: lcMelt("mekanism:ingot_bronze")
+expect ^mekanism:ingot_steel melts to steel 144$ :: lcMelt("mekanism:ingot_steel")
+expect ^lead false bronze false steel false silver true$ :: lcOn(function(){return ["lead","bronze","steel","silver"].map(function(n){return n+" "+lcTR.getMaterial(n).isHidden();}).join(" ");})
+# the reported one, of Moar Tinkers
+expect ^mekanism:ingot_refined_obsidian melts to .*obsidian.* 144$ :: lcMelt("mekanism:ingot_refined_obsidian")
+# one item, one entry
+expect ^ingotLead 1 ingotRefinedObsidian 1$ :: lcOn(function(){return ["ingotLead","ingotRefinedObsidian"].map(function(n){return n+" "+lcOD.getOres(n,false).size();}).join(" ");})
+expect ^lead pickaxe in hand$ :: lcOn(function(p,l){var m=new (lcJ("java.util.ArrayList"))();["wood","lead","wood"].forEach(function(n){m.add(lcTR.getMaterial(n));});var t=lcS.fromModern(lcIS("tconstruct:pickaxe")).getItem();p.getInventory().selected=0;p.getInventory().setItem(0,lcS.toModern(t.buildItem(m)));["lead","bronze","steel","refined_obsidian"].forEach(function(n,i){p.getInventory().setItem(i+1,lcIS("mekanism:ingot_"+n));});return "lead pickaxe in hand";})
+wait 20
+shot tinkers-modern-metals

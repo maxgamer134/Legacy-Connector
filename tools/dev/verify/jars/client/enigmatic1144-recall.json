@@ -1,0 +1,7 @@
+{"suite": "enigmatic1144-recall",
+ "jars": [
+  {"line": ["1.14.4", "EnigmaticLegacy-1.6.4"], "file": "EnigmaticLegacy-1.6.4.jar", "project": "IpUWAlqM", "version": "ObE3haFE", "size": 585705, "sha1": "77ab9135aab7f6927f66a73e34d3704ae6e5ccc9", "sha512": "e91a5c7d2456f3f2f7a735811590fa7366fa311336a8efdfe0341cf757d9c8b3ed79fcb296122067766f1ee28b6d360aa7cd88247619ae059ad5cc7d0dbc3ea5", "url": "https://cdn.modrinth.com/data/IpUWAlqM/versions/1.6.4/EnigmaticLegacy-1.6.4.jar"},
+  {"line": ["1.14.4", "Patchouli-1.14.4-1.1-26.5"], "file": "Patchouli-1.14.4-1.1-26.5.jar", "project": "nU0bVIaL", "version": "pwPPKYN3", "size": 484400, "sha1": "3b0bad141215b673adf66819a70fe48cf228e28b", "sha512": "29759852b3fd9194d2d810bb451821bcee69dab3a8d1c0ce7304bab5a602abfa26d8bc49fe722ec32cc1666988c484c98e6282f4c5898a882f4fbf105ccea727", "url": "https://cdn.modrinth.com/data/nU0bVIaL/versions/1.1-26.5-forge/Patchouli-1.14.4-1.1-26.5.jar"},
+  {"line": ["1.14.4", "curios-FORGE-1.14.4-1.0.6.1"], "file": "curios-FORGE-1.14.4-1.0.6.1.jar", "project": "vvuO3ImH", "version": "RcA3vNIJ", "size": 183238, "sha1": "617ec3fe2f38604bf1adda881e09610adca0e510", "sha512": "bdbd208ed2a3d66f3f72b26ac4839cb460cdffd895cddf01496a8078518a75316080a5c54c00bd725e662a21613e75a36076b5419d5f08b4ef96dd895e0a9515", "url": "https://cdn.modrinth.com/data/vvuO3ImH/versions/RcA3vNIJ/curios-FORGE-1.14.4-1.0.6.1.jar"}
+ ],
+ "missing": []}

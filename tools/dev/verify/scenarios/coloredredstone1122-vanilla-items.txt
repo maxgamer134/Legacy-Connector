@@ -1,0 +1,29 @@
+# Colored Redstone 1.3.2 (1.12.2) registers its dust and repeater under vanilla's names (#284): in 1.12.2 the vanilla items placed the mod's blocks,
+# so vanilla redstone joined the coloured dust, carried its signal and let go of it.
+# judge: -powered: one line of three wires from the redstone block on (no separate dots), bright, the third in its own colour, and the red repeater to the right; -row: the same wires dark.
+mods: 1.12.2 ColoredRedstone
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /fill -3 199 -3 12 199 12 minecraft:stone
+cmd /tp @s 2.5 200 6.5 180 60
+wait 60
+js cr=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p.serverLevel(),p));}catch(e){o='error '+e;}});return o;}; 'ready'
+js crUse=function(id,x,z){return cr(function(l,p){var J=Java.type,BR=J('net.minecraft.core.registries.BuiltInRegistries'),RL=J('net.minecraft.resources.ResourceLocation'),S=J('net.minecraft.world.item.ItemStack'),H=J('net.minecraft.world.InteractionHand').MAIN_HAND,BP=J('net.minecraft.core.BlockPos'),V=J('net.minecraft.world.phys.Vec3');p.setItemInHand(H,new S(BR.ITEM.get(RL.parse(id))));var hit=new (J('net.minecraft.world.phys.BlockHitResult'))(new V(x+0.5,200,z+0.5),J('net.minecraft.core.Direction').UP,new BP(x,199,z),false);p.gameMode.useItemOn(p,l,p.getItemInHand(H),H,hit);return BR.BLOCK.getKey(l.getBlockState(new BP(x,200,z)).getBlock());});}; 'ready'
+js crPower=function(x,z){return cr(function(l,p){var S=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122').toLegacy(l.getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(x,200,z)));return S.getBlock().getMetaFromState(S);});}; 'ready'
+expect ^coloredredstone:redstone_wire$ :: crUse('minecraft:redstone',1,2)
+expect ^coloredredstone:redstone_wire$ :: crUse('minecraft:redstone',2,2)
+js Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.keySet().stream().filter(function(k){return String(k).indexOf('coloredredstone:colored_redstone_dust')==0;}).sorted().map(function(k){crItem=String(k);return crItem;}).reduce('',function(a,b){return a+' '+b;})
+expect ^coloredredstone:redstone_wire$ :: crUse(crItem,3,2)
+expect ^coloredredstone:.*repeater$ :: crUse('minecraft:repeater',6,2)
+cmd /setblock 0 200 2 minecraft:redstone_block
+wait 5
+expect ^15 14 13$ :: crPower(1,2)+' '+crPower(2,2)+' '+crPower(3,2)
+cmd /item replace entity @s weapon.mainhand with minecraft:air
+cmd /tp @s 3.5 201.5 4.8 180 50
+wait 10
+shot coloredredstone-powered
+cmd /setblock 0 200 2 minecraft:air
+wait 5
+expect ^0 0 0$ :: crPower(1,2)+' '+crPower(2,2)+' '+crPower(3,2)
+shot coloredredstone-row

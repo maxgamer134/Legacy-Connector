@@ -1,0 +1,32 @@
+# 1.14.4 in a real client: Enigmatic Legacy's Potion of Recall, drunk far from home, returns the player to the world spawn (no bed). Its magnet
+# ring lies beside it in the hotbar for the picture.
+# Run: SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh enigmatic1144-recall
+mods: 1.14.4 EnigmaticLegacy-1.6.4
+mods: 1.14.4 Patchouli-1.14.4-1.1-26.5
+mods: 1.14.4 curios-FORGE-1.14.4-1.0.6.1
+failures: all
+cmd /gamerule fallDamage false
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doImmediateRespawn true
+cmd /time set 6000
+cmd /weather clear
+wait 40
+expect ^LOADED all$ :: (function(){var L=Java.type('net.neoforged.fml.ModList').get(),m=['enigmaticlegacy','patchouli','curios'].filter(function(i){return !L.isLoaded(i);});return 'LOADED '+(m.length?'without '+m.join(' '):'all');})()
+cmd /fill -12 149 -12 12 149 12 minecraft:smooth_stone
+cmd /fill -12 150 -12 12 160 12 minecraft:air
+cmd /gamemode survival
+cmd /clear @s
+cmd /setworldspawn 0 150 0
+cmd /gamerule spawnRadius 0
+cmd /fill 192 149 192 208 149 208 minecraft:smooth_stone
+cmd /item replace entity @s weapon.mainhand with enigmaticlegacy:recall_potion
+cmd /item replace entity @s hotbar.1 with enigmaticlegacy:magnet_ring
+cmd /tp @s 200.5 150 200.5 0 0
+wait 60
+shot enigmatic1144-before
+holduse 50
+wait 60
+expect ^HOME$ :: (function(){var p=mc.player.position();return Math.abs(p.x)<8&&Math.abs(p.z)<8?'HOME':'AT '+Math.round(p.x)+' '+Math.round(p.y)+' '+Math.round(p.z);})()
+shot enigmatic1144-after
+logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|ClassCastException|Reported exception thrown)

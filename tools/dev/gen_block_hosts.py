@@ -39,6 +39,10 @@ RAIL_BLOCK_DEFAULTS = {
     # a track waterlogs as a vanilla rail does (its states carry the waterlogged property)
     'getFluidState': lambda a: f'return {a[0]}.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED) ? net.minecraft.world.level.material.Fluids.WATER.getSource(false) '
                                f': net.minecraft.world.level.material.Fluids.EMPTY.defaultFluidState();',
+    # the shape is brought in line with the metadata (states saved before tracks were rails); a waterlogged track keeps its water flowing
+    'updateShape': lambda a: f'if ({a[0]}.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED)) '
+                             f'{a[3]}.scheduleTick({a[4]}, net.minecraft.world.level.material.Fluids.WATER, net.minecraft.world.level.material.Fluids.WATER.getTickDelay({a[3]}));\n'
+                             f'        return @RAILS@.synced(rail, {a[0]});',
 }
 
 # The signatures of those methods (visibility, return type, parameters), for a core that does not forward one: the rail host then overrides
@@ -52,6 +56,8 @@ RAIL_BLOCK_SIGNATURES = {
                         'boolean moving'),
     'onRemove': ('protected', 'void', 'BlockState state, Level level, BlockPos pos, BlockState newState, boolean moving'),
     'getFluidState': ('protected', 'net.minecraft.world.level.material.FluidState', 'BlockState state'),
+    'updateShape': ('protected', 'BlockState', 'BlockState state, net.minecraft.core.Direction direction, BlockState neighbor, '
+                    'net.minecraft.world.level.LevelAccessor level, BlockPos pos, BlockPos neighborPos'),
 }
 
 
@@ -258,7 +264,7 @@ def host_class(v, imports, overrides, cls, rail):
             body = f"{'' if void else 'return '}{call(e, 'super.')};"
         out.append(f"\n    @Override\n    public {tp(e)}{e['ret']} mcc$super${e['name']}({e['params']}) {{\n        {body}\n    }}\n")
     out.append('}\n')
-    return ''.join(out)
+    return ''.join(out).replace('@RAILS@', v.rails)
 
 
 RAIL_IMPORTS = ['net.minecraft.core.BlockPos', 'net.minecraft.core.Direction', 'net.minecraft.world.level.BlockGetter', 'net.minecraft.world.level.Level',
@@ -324,17 +330,6 @@ RAIL_EXTRAS = '''
                 context.getLevel().getFluidState(context.getClickedPos()).getType() == net.minecraft.world.level.material.Fluids.WATER);
     }
 
-    /**
-     * Block's own, with the shape brought in line with the metadata (states saved before tracks were rails); a waterlogged track keeps its
-     * water flowing, as a vanilla rail does. Bucket and flowing-water handling are BaseRailBlock's (SimpleWaterloggedBlock).
-     */
-    @Override
-    protected BlockState updateShape(BlockState state, Direction direction, BlockState neighbor, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
-        if (state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED)) {
-            level.scheduleTick(pos, net.minecraft.world.level.material.Fluids.WATER, net.minecraft.world.level.material.Fluids.WATER.getTickDelay(level));
-        }
-        return LegacyRails.synced(rail, state);
-    }
 '''
 
 

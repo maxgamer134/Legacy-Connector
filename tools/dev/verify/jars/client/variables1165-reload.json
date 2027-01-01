@@ -1,0 +1,5 @@
+{"suite": "variables1165-reload",
+ "jars": [
+  {"line": ["1.16.5", "LuckyTNTMod-1.16.5-1.3.3"], "file": "LuckyTNTMod-1.16.5-1.3.3.jar", "project": "6KGqgmI7", "version": "fj5ptAci", "size": 6989448, "sha1": "f2267dd49ca514f34b4fa85a06c4568127442617", "sha512": "783f1c73a8a092378e3151e67a1381d3454c25c186b683f81c20b896d82598848f692d6a8d7d73b40079ecd6ae10bdefcf28581ee42765fbcf8f32ee610ea3cf", "url": "https://cdn.modrinth.com/data/6KGqgmI7/versions/fj5ptAci/LuckyTNTMod-1.16.5-1.3.3.jar"}
+ ],
+ "missing": []}

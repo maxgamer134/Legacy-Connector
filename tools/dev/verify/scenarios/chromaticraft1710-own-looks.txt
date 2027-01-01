@@ -1,0 +1,50 @@
+# What ChromatiCraft (1.7.10) draws and names in its own way, all in one place.
+# judge: -blocks: from the left three ores whose crystals stick out of the rock on every side (no flat cube over them), two glowing logs without stripes or
+#   flicker on their glowing parts, two avolite lamps with pale lines along the edges of the crystal. -blocks-side: the same from the side, nothing striped.
+#   -slots: potions in sixteen colours, glass one can see through, lamps with thin lines and no pale blob, ores.
+#   -beam: Jade names the block Avolite Defence Beam.
+#   SEARCH_EXTRA=<folders with the three jars> tools/dev/verify-client.sh chromaticraft1710-own-looks
+mods: 1.7.10 ChromatiCraft
+mods: 1.7.10 DragonAPI
+mods: . Jade-1.21.1-NeoForge-15.10.6
+failures: all
+cmd /gamemode creative @s
+cmd /time set noon
+cmd /gamerule doDaylightCycle false
+cmd /fill -9 149 -6 9 149 24 minecraft:stone
+cmd /fill -9 150 -6 9 156 24 minecraft:air
+cmd /tp @s 0.5 150 0.5 0 15
+wait 40
+expect ^NAMES [1-9][0-9]* hidden=0 :: (function(){try{var J=Java.type,L='legacyconnector.v1_7_10.net.minecraft.',M=J(L+'client.Minecraft'),T=function(n){return J('java.lang.Class').forName(n,true,M.class.getClassLoader()).static;},BP=J('net.minecraft.core.BlockPos'),l=server.overworld(),IS=J(L+'item.ItemStack'),R=J('net.minecraft.core.registries.BuiltInRegistries').ITEM;var I=J('net.minecraft.client.resources.language.I18n'),k=R.iterator(),o=[];while(k.hasNext()){var i=k.next(),id=String(R.getKey(i));if(id.indexOf('chromaticraft:')!=0)continue;var q=IS.mcc$wrap(new (J('net.minecraft.world.item.ItemStack'))(i)).getItem(),b=J(L+'block.Block').getBlockFromItem(q);if(id.indexOf('chromaticraft:')==0&&b!=null&&String(b.getClass().getSimpleName())=='BlockTieredOre')o.push(id.substring(14)+'='+I.get(i.getDescriptionId()));}var bad=0;for(var x=0;x<o.length;x++)if(/=(Stone|Deepslate|End Stone|Netherrack|Deepslate Stone)$|\.name$/.test(o[x]))bad++;return 'NAMES '+o.length+' hidden='+bad+' '+o.join(', ');}catch(e){return 'error: '+e;}})()
+cmd /chromaprog progress crystals true
+cmd /chromaprog progress runeuse true
+cmd /chromaprog progress charge true
+cmd /chromaprog progress multiblock true
+cmd /chromaprog progress end true
+cmd /chromaprog progress ocean true
+cmd /chromaprog progress nether true
+cmd /chromaprog progress structcomplete true
+cmd /chromaprog progress ctm true
+cmd /chromaprog progress link true
+cmd /chromaprog progress ability true
+cmd /chromaprog progress killdragon true
+cmd /chromaprog progress useenergy true
+cmd /chromaprog progress powercrystal true
+wait 20
+expect ^PLACED 8$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var J=Java.type,L='legacyconnector.v1_7_10.net.minecraft.',M=J(L+'client.Minecraft'),T=function(n){return J('java.lang.Class').forName(n,true,M.class.getClassLoader()).static;},BP=J('net.minecraft.core.BlockPos'),l=server.overworld(),IS=J(L+'item.ItemStack'),R=J('net.minecraft.core.registries.BuiltInRegistries').ITEM;var B=T('Reika.ChromatiCraft.Registry.ChromaBlocks'),C=T('Reika.ChromatiCraft.Registry.ChromaTiles'),w=J(L+'world.World').mcc$wrap(l),n=0,p=function(b,x,y,z,m){if(w.setBlock(x,y,z,b,m,3))n++;};p(B.TIEREDORE.getBlockInstance(),-5,150,5,5);p(B.TIEREDORE.getBlockInstance(),-3,150,5,6);p(B.TIEREDORE.getBlockInstance(),-1,150,5,14);p(B.GLOWLOG.getBlockInstance(),1,150,5,0);p(B.GLOWLOG.getBlockInstance(),1,151,5,0);p(B.AVOLAMP.getBlockInstance(),3,150,5,0);p(B.AVOLAMP.getBlockInstance(),5,150,5,1);var a=C.AVOLASER;p(a.getBlock(),0,150,20,a.getBlockMetadata());return 'PLACED '+n;}catch(e){return 'error: '+e;}}})).get()
+wait 80
+shot chromaticraft1710-own-looks-blocks
+cmd /tp @s -7.5 151 1.5 -45 25
+wait 20
+shot chromaticraft1710-own-looks-blocks-side
+cmd /tp @s 4.5 150 2.5 0 25
+wait 20
+shot chromaticraft1710-own-looks-lamps
+cmd /setblock 0 150 12 minecraft:chest[facing=north,type=left]
+cmd /setblock -1 150 12 minecraft:chest[facing=north,type=right]
+expect ^FILLED potion=[1-9][0-9]* glass=[1-9][0-9]* lamp=[1-9][0-9]* ore=[1-9] :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var J=Java.type,L='legacyconnector.v1_7_10.net.minecraft.',M=J(L+'client.Minecraft'),T=function(n){return J('java.lang.Class').forName(n,true,M.class.getClassLoader()).static;},BP=J('net.minecraft.core.BlockPos'),l=server.overworld(),IS=J(L+'item.ItemStack'),R=J('net.minecraft.core.registries.BuiltInRegistries').ITEM;var o=[],k=R.iterator(),cnt={};while(k.hasNext()){var i=k.next(),id=String(R.getKey(i));if(id.indexOf('chromaticraft:')!=0)continue;var s=new (J('net.minecraft.world.item.ItemStack'))(i),c=String(IS.mcc$wrap(s).getItem().getClass().getSimpleName()),b=J(L+'block.Block').getBlockFromItem(IS.mcc$wrap(s).getItem()),bc=b==null?'':String(b.getClass().getSimpleName());var g=c=='ItemCrystalPotion'?'potion':b!=null&&b.getClass()==T('Reika.ChromatiCraft.Registry.ChromaBlocks').GLASS.getBlockInstance().getClass()?'glass':bc=='BlockAvoLamp'?'lamp':bc=='BlockTieredOre'?'ore':null;if(g==null)continue;cnt[g]=(cnt[g]||0)+1;if(cnt[g]<=(g=='ore'?20:16))o.push(s);}for(var j=0;j<54&&j<o.length;j++)l.getBlockEntity(new BP(j<27?0:-1,150,12)).setItem(j%27,o[j]);return 'FILLED potion='+(cnt.potion||0)+' glass='+(cnt.glass||0)+' lamp='+(cnt.lamp||0)+' ore='+(cnt.ore||0);}catch(e){return 'error: '+e;}}})).get()
+cmd /tp @s 0.5 150 10 0 40
+wait 20
+use
+wait 40
+shot chromaticraft1710-own-looks-slots

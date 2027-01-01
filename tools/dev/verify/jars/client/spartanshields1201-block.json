@@ -1,0 +1,5 @@
+{"suite": "spartanshields1201-block",
+ "jars": [
+  {"line": ["1.20.1", "SpartanShields-1.20.1-forge-3.1.1"], "file": "SpartanShields-1.20.1-forge-3.1.1.jar", "project": "W5rjEyqs", "version": "kDAJWHFl", "size": 540665, "sha1": "2d1c99c2a5c6116ed17be0ac3cb223a2f46636e8", "sha512": "1876ea520c34ee79ef65c9dfdb79f9389da29391f35cc82a9d42cf6a76411bd21c6b992c18762c0957cf8ae71fd484f6d5b9d880c54bff2129253613a2ff95ec", "url": "https://cdn.modrinth.com/data/W5rjEyqs/versions/kDAJWHFl/SpartanShields-1.20.1-forge-3.1.1.jar"}
+ ],
+ "missing": []}

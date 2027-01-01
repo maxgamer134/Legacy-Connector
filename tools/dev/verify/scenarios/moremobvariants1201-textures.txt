@@ -1,0 +1,47 @@
+# More Mob Variants: a mob saved with a variant is drawn with the variant's texture (the client asks the server for it), a mob spawned without one gets one.
+failures: all
+mods: 1.20.1 moremobvariants-forge+1.20.1-1.3.0.1
+world: minecraft:flat
+expect ^LOADED true$ :: 'LOADED'+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('moremobvariants')
+cmd /gamemode creative @s
+cmd /fill -12 148 -12 12 148 12 minecraft:smooth_stone
+cmd /fill -12 149 -12 12 158 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 15
+cmd /clear @s
+wait 20
+cmd /difficulty easy
+cmd /time set midnight
+cmd /summon minecraft:cow -4.5 149 5.5 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f],VariantID:"moremobvariants:albino"}
+wait 30
+expect ^SEEN minecraft:cow [1-9] :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,i=mc.level.entitiesForRendering().iterator(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');while(i.hasNext())if(''+BR.ENTITY_TYPE.getKey(i.next().getType())=='minecraft:cow')n++;return 'SEEN minecraft:cow '+n;}catch(e){return 'ERR '+e;}}})).get()
+cmd /summon minecraft:pig -2.5 149 5.5 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f],VariantID:"moremobvariants:spotted"}
+wait 30
+expect ^SEEN minecraft:pig [1-9] :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,i=mc.level.entitiesForRendering().iterator(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');while(i.hasNext())if(''+BR.ENTITY_TYPE.getKey(i.next().getType())=='minecraft:pig')n++;return 'SEEN minecraft:pig '+n;}catch(e){return 'ERR '+e;}}})).get()
+cmd /summon minecraft:chicken 0.5 149 5.5 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f],VariantID:"moremobvariants:duck"}
+wait 30
+expect ^SEEN minecraft:chicken [1-9] :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,i=mc.level.entitiesForRendering().iterator(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');while(i.hasNext())if(''+BR.ENTITY_TYPE.getKey(i.next().getType())=='minecraft:chicken')n++;return 'SEEN minecraft:chicken '+n;}catch(e){return 'ERR '+e;}}})).get()
+cmd /summon minecraft:spider 2.5 149 5.5 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f],VariantID:"moremobvariants:tarantula"}
+wait 30
+expect ^SEEN minecraft:spider [1-9] :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,i=mc.level.entitiesForRendering().iterator(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');while(i.hasNext())if(''+BR.ENTITY_TYPE.getKey(i.next().getType())=='minecraft:spider')n++;return 'SEEN minecraft:spider '+n;}catch(e){return 'ERR '+e;}}})).get()
+cmd /summon minecraft:zombie 4.5 149 5.5 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f],VariantID:"moremobvariants:kai"}
+wait 30
+expect ^SEEN minecraft:zombie [1-9] :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,i=mc.level.entitiesForRendering().iterator(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');while(i.hasNext())if(''+BR.ENTITY_TYPE.getKey(i.next().getType())=='minecraft:zombie')n++;return 'SEEN minecraft:zombie '+n;}catch(e){return 'ERR '+e;}}})).get()
+wait 40
+expect ^TEX moremobvariants:textures/entity/cow/albino.png :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var i=mc.level.entitiesForRendering().iterator(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');while(i.hasNext()){var e=i.next();if(''+BR.ENTITY_TYPE.getKey(e.getType())=='minecraft:cow')return 'TEX '+mc.getEntityRenderDispatcher().getRenderer(e).getTextureLocation(e);}return 'NONE';}catch(e){return 'ERR '+e;}}})).get()
+expect ^TEX moremobvariants:textures/entity/pig/spotted.png :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var i=mc.level.entitiesForRendering().iterator(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');while(i.hasNext()){var e=i.next();if(''+BR.ENTITY_TYPE.getKey(e.getType())=='minecraft:pig')return 'TEX '+mc.getEntityRenderDispatcher().getRenderer(e).getTextureLocation(e);}return 'NONE';}catch(e){return 'ERR '+e;}}})).get()
+expect ^TEX moremobvariants:textures/entity/chicken/duck.png :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var i=mc.level.entitiesForRendering().iterator(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');while(i.hasNext()){var e=i.next();if(''+BR.ENTITY_TYPE.getKey(e.getType())=='minecraft:chicken')return 'TEX '+mc.getEntityRenderDispatcher().getRenderer(e).getTextureLocation(e);}return 'NONE';}catch(e){return 'ERR '+e;}}})).get()
+expect ^TEX moremobvariants:textures/entity/spider/tarantula.png :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var i=mc.level.entitiesForRendering().iterator(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');while(i.hasNext()){var e=i.next();if(''+BR.ENTITY_TYPE.getKey(e.getType())=='minecraft:spider')return 'TEX '+mc.getEntityRenderDispatcher().getRenderer(e).getTextureLocation(e);}return 'NONE';}catch(e){return 'ERR '+e;}}})).get()
+expect ^TEX moremobvariants:textures/entity/zombie/kai.png :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var i=mc.level.entitiesForRendering().iterator(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');while(i.hasNext()){var e=i.next();if(''+BR.ENTITY_TYPE.getKey(e.getType())=='minecraft:zombie')return 'TEX '+mc.getEntityRenderDispatcher().getRenderer(e).getTextureLocation(e);}return 'NONE';}catch(e){return 'ERR '+e;}}})).get()
+cmd /time set noon
+wait 10
+shot variants
+cmd /kill @e[type=!player]
+cmd /summon minecraft:wolf 0.5 149 5.5 {NoAI:1b,Rotation:[180f,0f]}
+wait 30
+expect ^SEEN minecraft:wolf [1-9] :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,i=mc.level.entitiesForRendering().iterator(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');while(i.hasNext())if(''+BR.ENTITY_TYPE.getKey(i.next().getType())=='minecraft:wolf')n++;return 'SEEN minecraft:wolf '+n;}catch(e){return 'ERR '+e;}}})).get()
+expect ^SAVED [a-z_]+:[a-z_]+ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var i=p.serverLevel().getAllEntities().iterator();while(i.hasNext()){var e=i.next();if(''+BR.ENTITY_TYPE.getKey(e.getType())=='minecraft:wolf')return 'SAVED '+e.saveWithoutId(new (Java.type('net.minecraft.nbt.CompoundTag'))()).getString('VariantID');}return 'GONE';}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+shot wolf
+logabsent An exception was thrown in the code of legacy 1.20.1 mod
+logabsent NoSuchFieldError
+logabsent NoSuchMethodError

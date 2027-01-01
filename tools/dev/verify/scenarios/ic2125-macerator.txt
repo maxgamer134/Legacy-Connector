@@ -1,0 +1,66 @@
+# IndustrialCraft 2 1.103 (1.2.5, #751 item 21): a larger early Forge mod with a player, saved and opened again. Read in the mod: ContainerBaseGenerator has the charge slot
+# in 0 and the fuel in 1; ContainerElectricMachine the input in 0, a battery in 1, the output in 2, four upgrade slots; the generator burns coal and feeds the macerator
+# through an insulated copper cable; an iron ore becomes two iron dust.
+# judge: the macerator (left) has its crusher on the top and a panel in front, its screen a red bolt and a white arrow; generator, cable and macerator with the mod's textures, the cable joined on both ends; the generator's and the macerator's screens; the same after reopening.
+# Needs the 1.2.5 join table (-Pmappings125).
+mods: 1.2.5 industrialcraft-2-client_1.103
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /fill -5 148 -6 6 148 6 minecraft:stone
+cmd /fill -5 149 -6 6 154 6 minecraft:air
+cmd /tp @s 0.5 149 -2.5 0 30
+wait 40
+cmd /gamemode survival @s
+cmd /clear @s
+wait 10
+slot 0
+js lcT=Java.type; lcS=lcT("net.minecraft.world.item.ItemStack"); lcI=lcT("net.minecraft.world.item.Items"); lcBP=lcT("net.minecraft.core.BlockPos"); lcBR=lcT("net.minecraft.core.registries.BuiltInRegistries"); lcLS=lcT("legacyconnector.v1_7_10.net.minecraft.item.ItemStack"); lcW=lcT("legacyconnector.v1_7_10.net.minecraft.world.World"); lcDir=lcT("legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection"); lcOn=function(f){var o="";server.executeBlocking(function(){try{o=String(f(server.getPlayerList().getPlayers().get(0)));}catch(x){o="failed "+x;}});return o;}; lcGive=function(p,i,s){p.getInventory().setItem(i,s);p.inventoryMenu.broadcastChanges();return "given "+!s.isEmpty();}; lcTile=function(x,y,z){return lcW.mcc$wrap(server.overworld()).getTileEntity(x,y,z);}; lcId=function(l,x,y,z){return String(lcBR.BLOCK.getKey(l.getBlockState(new lcBP(x,y,z)).getBlock()));}; lcHand=function(p){var s=p.getMainHandItem();return s.isEmpty()?"empty":s.getCount()+" "+lcBR.ITEM.getKey(s.getItem());}; lcTake=function(i){mc.executeBlocking(function(){var m=mc.player.containerMenu;mc.gameMode.handleInventoryMouseClick(m.containerId,i,0,lcT("net.minecraft.world.inventory.ClickType").PICKUP,mc.player);});return "clicked";}; lcPut=function(p,s,x,y,z){var l=server.overworld(),H=lcT("net.minecraft.world.InteractionHand").MAIN_HAND,m=lcLS.mcc$toModern(s);p.setItemInHand(H,m);p.gameMode.useItemOn(p,l,m,H,new (lcT("net.minecraft.world.phys.BlockHitResult"))(new (lcT("net.minecraft.world.phys.Vec3"))(x+0.5,y,z+0.5),lcT("net.minecraft.core.Direction").UP,new lcBP(x,y-1,z),false));p.setItemInHand(H,lcS.EMPTY);return !l.getBlockState(new lcBP(x,y,z)).isAir();}; "ready"
+expect ^placed true true true$ :: lcOn(function(p){return "placed "+lcPut(p,lcT("ic2.common.Ic2Items").generator.copy(),0,149,0)+" "+lcPut(p,lcT("ic2.common.Ic2Items").insulatedCopperCableItem.copy(),1,149,0)+" "+lcPut(p,lcT("ic2.common.Ic2Items").macerator.copy(),2,149,0);})
+cmd /clear @s
+cmd /item replace entity @s hotbar.0 with minecraft:coal 4
+cmd /tp @s 1.5 149 -2.5 0 30
+wait 20
+# the client build sends nothing (one world in 1.2.5): the layer brings the facing to the client's tile, the crusher belongs on the top and the panel in front
+expect ^facing (\d) \1 of (\d) \2$ :: "facing "+[0,2].map(function(x){return lcOn(function(p){return lcTile(x,149,0).getFacing();})+" "+lcW.mcc$wrap(mc.level).getTileEntity(x,149,0).getFacing();}).join(" of ")
+shot ic2125-machines
+useat 0 149 0
+wait 20
+expect ^slots 38$ :: lcOn(function(p){return "slots "+p.containerMenu.slots.size();})
+js lcTake(29)
+wait 5
+js lcTake(1)
+wait 40
+shot ic2125-generator
+close
+cmd /item replace entity @s hotbar.0 with minecraft:iron_ore
+wait 10
+useat 2 149 0
+wait 20
+expect ^slots 43$ :: lcOn(function(p){return "slots "+p.containerMenu.slots.size();})
+js lcTake(34)
+wait 5
+js lcTake(0)
+wait 5
+# one inventory in 1.2.5: the hotbar behind the open screen lets go of the ore too
+expect ^hotbar minecraft:air of 0$ :: "hotbar "+mc.player.getInventory().getItem(0).getItem()+" of "+mc.player.getInventory().getItem(0).getCount()
+wait 100
+shot ic2125-macerator
+close
+expect within 90 ^dust 2$ :: lcOn(function(p){var o=lcTile(2,149,0).inventory[2];return "dust "+(o==null?0:lcLS.mcc$get$stackSize(o));})
+expect ^dust 2, ore 0, coal [0-3], fuel or store true$ :: lcOn(function(p){var g=lcTile(0,149,0),m=lcTile(2,149,0),o=m.inventory[2],c=g.inventory[1];return "dust "+(o==null?0:lcLS.mcc$get$stackSize(o))+", ore "+(m.inventory[0]==null?0:lcLS.mcc$get$stackSize(m.inventory[0]))+", coal "+(c==null?0:lcLS.mcc$get$stackSize(c))+", fuel or store "+(g.fuel>0||g.storage>0);})
+reload
+wait 200
+expect ^dust 2, ore 0, coal [0-3], fuel or store true$ :: lcOn(function(p){var g=lcTile(0,149,0),m=lcTile(2,149,0),o=m.inventory[2],c=g.inventory[1];return "dust "+(o==null?0:lcLS.mcc$get$stackSize(o))+", ore "+(m.inventory[0]==null?0:lcLS.mcc$get$stackSize(m.inventory[0]))+", coal "+(c==null?0:lcLS.mcc$get$stackSize(c))+", fuel or store "+(g.fuel>0||g.storage>0);})
+shot ic2125-reopened
+useat 2 149 0
+wait 20
+js lcTake(2)
+wait 5
+js lcTake(34)
+wait 10
+expect ^in hand 2, own dust true$ :: lcOn(function(p){var s=p.getInventory().getItem(0),d=lcLS.mcc$toModern(lcT("ic2.common.Ic2Items").ironDust.copy());return "in hand "+s.getCount()+", own dust "+(s.getItem()==d.getItem());})
+shot ic2125-dust
+close
+logabsent NullPointerException

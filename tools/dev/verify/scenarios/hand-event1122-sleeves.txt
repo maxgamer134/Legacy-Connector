@@ -1,0 +1,26 @@
+# RenderHandEvent, a second mod beside Epic Fight: Armored Arms 1.12.2 draws the bare arm of the first person with the sleeve of the worn chestplate over it.
+# The mod draws from RenderHandEvent on Forge and from RenderArmEvent where that class exists (Cleanroom): it must not find the latter here.
+# judge: the bare arm in all three; the sleeve starts just below the picture, so sleeve-diamond has a few blue and sleeve-gold a few golden pixels at the lower edge of the arm,
+#        sleeve-none has neither.
+failures: all
+mods: 1.12.2 ArmoredArms-v1.5.3-1.12.2-release
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/hand-event1122-sleeves.js").normalize().toAbsolutePath())); "loaded"
+cmd /time set 6000
+cmd /gamemode creative @s
+cmd /fill -4 148 -4 4 148 4 minecraft:stone
+cmd /fill -4 149 -4 4 153 4 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /clear @s
+slot 0
+wait 40
+expect ^hand minecraft:air$ :: 'hand '+mc.player.getMainHandItem().getItem().builtInRegistryHolder().key().location()
+shot sleeve-none
+cmd /item replace entity @s armor.chest with minecraft:diamond_chestplate
+wait 40
+shot sleeve-diamond
+expect ^pipeline ArmRenderPipelineForge render true off false model \S+ given up \[\]$ :: sleeves()
+cmd /item replace entity @s armor.chest with minecraft:golden_chestplate
+wait 40
+shot sleeve-gold
+expect ^pipeline ArmRenderPipelineForge render true off false model \S+ given up \[\]$ :: sleeves()

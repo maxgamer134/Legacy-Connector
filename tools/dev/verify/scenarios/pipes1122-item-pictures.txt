@@ -1,0 +1,27 @@
+# Pipe items whose model a library bakes from sprites it looks up by texture position (1.12.2): each shows its own picture.
+mods: 1.12.2 CodeChickenLib-1.12.2-3.2.3.358
+mods: 1.12.2 logisticspipes-0.10.4.49
+world: minecraft:flat
+failures: all
+cmd /difficulty peaceful
+cmd /gamerule doDaylightCycle false
+cmd /gamerule randomTickSpeed 0
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /weather clear
+cmd /gamemode creative
+cmd /tp @s 0.5 149 0.5 180 10
+wait 60
+js T=function(n){return Java.type(n);};BP=T("net.minecraft.core.BlockPos");IS=T("net.minecraft.world.item.ItemStack");R=T("net.minecraft.core.registries.BuiltInRegistries").ITEM;B=T("net.minecraft.world.level.block.Blocks");ID=function(s){return ""+R.getKey(s.getItem());};all=[];blocks=[];var seen={},CT=T("net.minecraft.world.item.CreativeModeTabs");CT.tryRebuildTabContents(mc.player.connection.enabledFeatures(),true,mc.level.registryAccess());var tb=T("net.minecraft.core.registries.BuiltInRegistries").CREATIVE_MODE_TAB.iterator();while(tb.hasNext()){var t=tb.next();if(""+t.getType()!="CATEGORY")continue;var it=t.getDisplayItems().iterator();while(it.hasNext()){var s=it.next(),k=R.getKey(s.getItem());if(!/^(thermalfoundation:fluid_|abyssalcraft:(antiwater|cwater)$|abyssalcraft:.*bucket|ic2:fluid_cell)/.test(""+k))continue;var key=k+" "+s.getComponentsPatch();if(seen[key])continue;seen[key]=1;all.push(s.copy());if(s.getItem() instanceof T("net.minecraft.world.item.BlockItem"))blocks.push(s.copy());}}all.sort(function(a,b){return ID(a)<ID(b)?-1:ID(a)>ID(b)?1:0;});blocks.sort(function(a,b){return ID(a)<ID(b)?-1:ID(a)>ID(b)?1:0;});on=function(f){var r="none";server.executeBlocking(function(){try{r=f(server.overworld(),server.getPlayerList().getPlayers().get(0));}catch(e){r="ERR "+e;}});return r;};log.info("PICS items "+all.length+" blocks "+blocks.length);""+all.length
+js all=[];var ri=R.iterator();while(ri.hasNext()){var o=ri.next(),k=""+R.getKey(o);if(/^logisticspipes:(pipe|tube|sub)/.test(k))all.push(new IS(o));}log.info("PIPES "+all.length);""+all.length
+js chest=function(n){return on(function(l,p){var C=B.CHEST.defaultBlockState(),F=T("net.minecraft.world.level.block.ChestBlock"),D=T("net.minecraft.core.Direction"),Y=T("net.minecraft.world.level.block.state.properties.ChestType");C=C.setValue(F.FACING,D.SOUTH);var a=new BP(30,149,0),b=new BP(31,149,0);l.setBlock(new BP(30,148,0),B.STONE.defaultBlockState(),3);l.setBlock(new BP(30,148,3),B.STONE.defaultBlockState(),3);l.setBlock(a,B.AIR.defaultBlockState(),18);l.setBlock(b,B.AIR.defaultBlockState(),18);l.setBlock(a,C.setValue(F.TYPE,Y.RIGHT),18);l.setBlock(b,C.setValue(F.TYPE,Y.LEFT),18);var m=0;for(var i=0;i<54;i++){var it=all[n*54+i];if(!it)break;(i<27?l.getBlockEntity(b):l.getBlockEntity(a)).setItem(i%27,it.copy());m++;log.info("ITEM "+n+"."+i+" "+ID(it)+" | "+it.getHoverName().getString());}p.connection.teleport(30.5,149,3.5,180,30);return "CHEST "+n+" "+m;});};"chest"
+cmd /gamemode survival
+js chest(0)
+wait 15
+useat 30 149 0
+wait 15
+mouse 5 5
+js mc.getToasts().clear();1
+wait 2
+shot pipes-chest
+expect ^[1-9][0-9]* pipes, 0 without a picture$ :: (function(){var bad=[],Q=T("net.minecraft.util.RandomSource").create(1),miss=mc.getModelManager().getMissingModel().getParticleIcon();for(var s of all){var m=mc.getItemRenderer().getModel(s,mc.level,null,0),n=0,b=0;for(var q of m.getQuads(null,null,Q)){n++;if(q.getSprite()==miss)b++;}if(n==0||b>0)bad.push(ID(s)+" "+b+"/"+n);}log.info("PIPEBAD "+bad.join(", "));return all.length+" pipes, "+bad.length+" without a picture";})()

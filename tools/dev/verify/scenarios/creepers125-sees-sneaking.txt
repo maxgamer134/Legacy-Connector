@@ -1,0 +1,50 @@
+# How far a creeper of a Minecraft 1.2.5 mod notices a player. The fire creeper of Elemental Creepers 2.3 is a creeper of the game and finds its player with the game's own task, 16 blocks
+# far, by the distance alone. So a player who sneaks 14 to 15 blocks away, or is invisible 10 blocks away, is noticed, and one 18 blocks away is not. Each time a new creeper, since one
+# keeps its target. (Mobs that ask the world for a player to hunt: wisp125-sees-sneaking.)
+# judge: -sneaking, -invisible: the creeper stands on the platform; it wears the fire creeper's skin. Whether it noticed is in the numbers.
+#   NOPERF=1 SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh creepers125-sees-sneaking      (needs the 1.2.5 join table, -Pmappings125)
+mods: 1.2.5 ElementalCreepers_v2.3_sp_MC1.2.5
+failures: all
+world: minecraft:flat
+js T=Java.type;SY=function(f){var o=['none'];server.executeBlocking(function(){try{o[0]=''+f(server.getPlayerList().getPlayers().get(0),server.overworld());}catch(e){o[0]='failed '+e;log.warn('SY',e);}});return o[0];};PUT=function(x){return SY(function(p,l){if(typeof NM!="undefined"&&NM!=null)NM.discard();var R=T("net.minecraft.core.registries.BuiltInRegistries").ENTITY_TYPE,t=null;for(var k of R.keySet())if((""+k).toLowerCase().replace(/[^a-z]/g,"").indexOf("firecreeper")>=0)t=R.get(k);if(t==null)return "no type";var m=t.create(l);m.moveTo(x,150,0.5,90,0);m.setYHeadRot(90);m.setPersistenceRequired();m.setInvulnerable(true);var a=m.getAttribute(T("net.minecraft.world.entity.ai.attributes.Attributes").MOVEMENT_SPEED);if(a!=null)a.setBaseValue(0);NM=m;return "PUT "+l.addFreshEntity(m)+" "+t.toShortString();});};COUNT=function(){var n=0;for(var i=0;i<100;i++){var a=SY(function(p,l){return T("org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge").wrap(NM).getAttackTarget()!=null||NM.getTarget()!=null;});if(/^failed/.test(a))return a;n+=a==="true"?1:0;T("java.lang.Thread").sleep(50);}return n;};HOW=function(){return SY(function(p,l){return p.getPose()+" invisible "+p.isInvisible()+" away "+Math.round(p.distanceTo(NM)*2)/2;});};"ready"
+cmd /difficulty normal
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 18000
+cmd /fill -6 149 -4 24 149 4 minecraft:smooth_stone
+cmd /fill -6 150 -4 24 154 4 minecraft:air
+cmd /clear @s
+cmd /gamemode survival @s
+cmd /tp @s 0.5 150 0.5 -90 10
+cmd /effect give @s minecraft:night_vision infinite 0 true
+cmd /effect give @s minecraft:resistance infinite 4 true
+wait 20
+# standing, at the same distance: noticed in every version
+expect ^PUT true .*fire.*creeper :: PUT(14.9)
+wait 40
+expect ^STANDING invisible false away 14(\.5)?$ :: HOW()
+expect ^noticed in ([5-9]\d|100) of 100$ :: "noticed in "+COUNT()+" of 100"
+js mc.executeBlocking(function(){mc.options.keyShift.setDown(true);});"sneaking"
+wait 20
+expect ^PUT true :: PUT(14.9)
+wait 40
+expect ^CROUCHING invisible false away 14(\.5)?$ :: HOW()
+expect ^noticed in ([5-9]\d|100) of 100$ :: "noticed in "+COUNT()+" of 100"
+shot creepers125-sneaking
+js mc.executeBlocking(function(){mc.options.keyShift.setDown(false);});"standing"
+cmd /effect give @s minecraft:invisibility infinite 0 true
+wait 20
+expect ^PUT true :: PUT(10.5)
+wait 40
+expect ^STANDING invisible true away 10$ :: HOW()
+expect ^noticed in ([5-9]\d|100) of 100$ :: "noticed in "+COUNT()+" of 100"
+shot creepers125-invisible
+cmd /effect clear @s minecraft:invisibility
+wait 20
+# out of its reach
+expect ^PUT true :: PUT(18.5)
+wait 40
+expect ^STANDING invisible false away 18$ :: HOW()
+expect ^noticed in 0 of 100$ :: "noticed in "+COUNT()+" of 100"
+cmd /kill @e[type=!player]
+logabsent NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|VerifyError

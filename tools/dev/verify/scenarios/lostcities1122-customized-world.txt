@@ -1,0 +1,61 @@
+# Lost Cities 2.0.22 (1.12.2): a world made with changed options. The Customize button of its world type opens the mod's list of profiles (GuiLostCityConfiguration), which
+# writes { "profile": "space" } into GuiCreateWorld.chunkProviderSettingsJson; the new world must have the text (WorldInfo.getGeneratorOptions) and the mod's generator the
+# profile: cities in glass bubbles in the void, where the default one makes land. The same after leaving and coming back, and Re-Create starts with it.
+# judge: -profiles: the mod's list complete, page 1; -world: bubbles of glass, no land between; -recreate: "space" is the yellow one of the list.
+#   NOPERF=1 SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh lostcities1122-customized-world
+mods: 1.12.2 lostcities-1.12
+mods: 1.12.2 mcjtylib-1.12
+failures: all
+js T=Java.type;SY=function(f){var o=['none'];server.executeBlocking(function(){try{o[0]=''+f(server.getPlayerList().getPlayers().get(0),server.overworld());}catch(e){o[0]='failed '+e;log.warn('SY',e);}});return o[0];};CL=function(f){var o=['none'];mc.executeBlocking(function(){try{o[0]=''+f();}catch(e){o[0]='failed '+e;log.warn('CL',e);}});return o[0];};CW=T("net.minecraft.client.gui.screens.worldselection.CreateWorldScreen");I18=T("net.minecraft.client.resources.language.I18n");CUR=function(v){var M=T("legacyconnector."+v+".net.minecraft.client.Minecraft");return M["mcc$get$currentScreen"](M.getMinecraft());};KIDS=function(){var o=[],go=function(l){for(var c of l){o.push(c);if(c.children&&!(c.getMessage))go(c.children());}};go(mc.screen.children());return o;};CLICKON=function(text){return CL(function(){for(var c of KIDS())if(c.getMessage&&c.getMessage().getString()==text){if(!c.active)return "grey "+text;mc.screen.mouseClicked(c.getX()+3,c.getY()+3,0);if(mc.screen!=null)mc.screen.mouseReleased(c.getX()+3,c.getY()+3,0);return "clicked "+text;}return "no "+text;});};TAB=function(n){return CL(function(){var f=CW.class.getDeclaredField("tabNavigationBar");f.setAccessible(true);f.get(mc.screen).selectTab(n,false);return "tab";});};TYPE=function(re){return CL(function(){var s=mc.screen.getUiState();for(var e of s.getNormalPresetList()){var k=""+e.preset().unwrapKey().get().location();if(re.test(k)){s.setWorldType(e);return "type "+k;}}return "no type";});};OPEN=function(){mc.execute(function(){CW.openFresh(mc,null);});return "opened";};LEAVE=function(){mc.execute(function(){var G=T("net.minecraft.client.gui.screens.GenericMessageScreen"),C=T("net.minecraft.network.chat.Component"),S=T("net.minecraft.client.gui.screens.TitleScreen");mc.level.disconnect();mc.disconnect(new G(C.translatable("menu.savingLevel")));mc.setScreen(new S());});return "left";};NAME=function(n){return CL(function(){mc.screen.getUiState().setName(n);return "named";});};OBTN=function(v,re){return CL(function(){for(var b of CUR(v)["mcc$buttons"]()){if(!re.test(b.displayString))continue;var x=v=="v1_7_10"?b.xPosition:b.x,y=v=="v1_7_10"?b.yPosition:b.y;mc.screen.mouseClicked(x+3,y+3,0);if(mc.screen!=null)mc.screen.mouseReleased(x+3,y+3,0);return "pressed "+b.displayString;}return "no button";});};WHAT=function(){return SY(function(p,l){var w=T("org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122").wrap(l),g=l.getChunkSource().getGenerator();return "options "+w.getWorldInfo().getGeneratorOptions()+" type "+w.getWorldType().getName()+" profile "+g.legacyGenerator().getClass().getMethod("getProfile").invoke(g.legacyGenerator()).getName();});};BARE=function(){return SY(function(p,l){var n=0,H=T("net.minecraft.world.level.levelgen.Heightmap$Types").WORLD_SURFACE,q=p.blockPosition();for(var x=-96;x<=96;x+=8)for(var z=-96;z<=96;z+=8)if(l.getHeight(H,q.getX()+x,q.getZ()+z)<=l.getMinBuildHeight())n++;return "void "+n+" of 625";});};"ready"
+wait 20
+js LEAVE()
+wait 60
+js OPEN()
+wait 40
+js NAME("Bubbles")
+expect ^type \S*lostcities$ :: TYPE(/:lostcities$/)
+js TAB(1)
+wait 10
+expect ^clicked :: CLICKON(I18.get("selectWorld.customizeType"))
+wait 20
+expect ^GuiLostCityConfiguration$ :: CUR("v1_12_2").getClass().getSimpleName()
+shot lostcities-profiles
+expect ^pressed space$ :: (function(){var r=OBTN("v1_12_2",/^space$/);if(r=="no button"){OBTN("v1_12_2",/^>$/);r=OBTN("v1_12_2",/^space$/);}return r;})()
+wait 10
+expect ^true.*"profile": "space" :: ""+(mc.screen instanceof CW)+" "+CUR("v1_12_2").chunkProviderSettingsJson
+expect ^clicked :: CLICKON(I18.get("selectWorld.create"))
+expect within 120 ^in$ :: mc.player==null||mc.level==null||mc.screen!=null?"no":"in"
+wait 100
+expect ^options .*"profile": "space".* type lostcities profile space$ :: WHAT()
+expect ^void [1-9]\d* of 625$ :: BARE()
+js SY(function(p){p.setGameMode(T("net.minecraft.world.level.GameType").SPECTATOR);p.connection.teleport(p.getX(),190,p.getZ(),0,40);return "up";})
+wait 200
+# to the biggest dome in sight: the glass block that stands highest in the loaded chunks, seen from 45 blocks away
+expect ^dome [1-9]\d*$ :: SY(function(p,l){var B=T("net.minecraft.core.BlockPos"),H=T("net.minecraft.world.level.levelgen.Heightmap$Types").WORLD_SURFACE,bx=0,bz=0,by=0,ox=Math.floor(p.getX()),oz=Math.floor(p.getZ());for(var x=ox-96;x<=ox+96;x+=3)for(var z=oz-96;z<=oz+96;z+=3){if(!l.hasChunk(x>>4,z>>4))continue;var y=l.getHeight(H,x,z);if(y>by&&(""+l.getBlockState(new B(x,y-1,z))).indexOf("glass")>=0){by=y;bx=x;bz=z;}}if(by>0)p.connection.teleport(bx+0.5,by+18,bz-44.5,0,32);return "dome "+by;})
+wait 160
+shot lostcities-world
+js LEAVE()
+wait 80
+js mc.execute(function(){mc.createWorldOpenFlows().openWorld("Bubbles",function(){});});"again"
+expect within 120 ^in$ :: mc.player==null||mc.level==null||mc.screen!=null?"no":"in"
+wait 60
+expect ^options .*"profile": "space".* type lostcities profile space$ :: WHAT()
+js LEAVE()
+wait 80
+# Re-Create of the world list
+js mc.execute(function(){mc.setScreen(new (T("net.minecraft.client.gui.screens.worldselection.SelectWorldScreen"))(mc.screen));});"list"
+wait 60
+expect ^recreating Bubbles$ :: CL(function(){var F=T("net.minecraft.client.gui.screens.worldselection.SelectWorldScreen").class.getDeclaredField("list");F.setAccessible(true);var l=F.get(mc.screen);for(var e of l.children()){if(e.getClass().getSimpleName()!="WorldListEntry")continue;var s=e.getClass().getDeclaredField("summary");s.setAccessible(true);var n=s.get(e).getLevelName();if(n!="Bubbles")continue;l.setSelected(e);return "recreating "+n;}return "not in the list";})
+expect ^clicked :: CLICKON(I18.get("selectWorld.recreate"))
+expect within 30 ^true$ :: ""+(mc.screen instanceof CW)
+wait 20
+expect "profile": "space" :: ""+CUR("v1_12_2").chunkProviderSettingsJson
+js TAB(1)
+wait 10
+expect ^clicked :: CLICKON(I18.get("selectWorld.customizeType"))
+wait 20
+expect ^GuiLostCityConfiguration$ :: CUR("v1_12_2").getClass().getSimpleName()
+js OBTN("v1_12_2",/^>$/)
+wait 10
+shot lostcities-recreate
+logabsent NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|ClassCastException|VerifyError

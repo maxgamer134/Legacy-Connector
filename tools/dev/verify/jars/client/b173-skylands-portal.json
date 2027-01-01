@@ -1,0 +1,5 @@
+{"suite": "b173-skylands-portal",
+ "jars": [
+  {"line": ["b1.7.3", "SkylandsPortal"], "file": "SkylandsPortal-1.1.1-b1.7.3-ml.zip", "project": "g1B03U92", "version": "ja6QklbT", "size": 30812, "sha1": "aab7815023a9eb3f28364bf737577ee88b8db747", "sha512": "f47ae5a591af0ef0f4628aef45b2f2456b75e86053a9f5eea8c8d2fba6ca16035a408f2adb0e9b196e8b6efa35bff0ffb5a4172496429d15d085818929d6b894", "url": "https://cdn.modrinth.com/data/g1B03U92/versions/ja6QklbT/SkylandsPortal-1.1.1-b1.7.3-ml.zip"}
+ ],
+ "missing": []}

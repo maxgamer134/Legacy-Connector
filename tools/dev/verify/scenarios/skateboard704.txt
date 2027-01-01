@@ -1,0 +1,20 @@
+# #704 MrCrayfish's Skateboarding Mod (1.9.4) with Render Player API Core: the player on the board stands in the mod's pose (its model hook runs after the game's
+# angles). The left leg's x angle is 1.0 or -1.0 there; a sitting player has about -1.4, a standing one 0.
+mods: 1.9.4 Skateboarding-Mod-1.9.4.zip
+mods: 1.9.4 Render-Player-API-Core-1.9.4.zip
+world: minecraft:flat
+cmd /gamemode creative
+cmd /fill -6 148 -6 6 148 8 minecraft:stone
+cmd /fill -6 149 -6 6 153 8 minecraft:air
+cmd /clear @s
+cmd /tp @s 0.5 149 0.5 0 25
+cmd /item replace entity @s weapon.mainhand with csm:skateboard
+wait 30
+useat 0 148 2
+wait 20
+cmd /ride @s mount @e[type=!minecraft:player,limit=1,sort=nearest,distance=..5]
+wait 20
+expect ^RIDING .*$ :: (function(){mc.executeBlocking(function(){mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_FRONT);});return mc.player.getVehicle()?'RIDING '+mc.player.getVehicle().getType():'on foot';})()
+wait 20
+expect ^LEG -?1\.00$ :: (function(){try{var r=mc.getEntityRenderDispatcher().getRenderer(mc.player);return 'LEG '+r.getModel().leftLeg.xRot.toFixed(2);}catch(e){return 'LEG err '+e;}})()
+shot skateboard704

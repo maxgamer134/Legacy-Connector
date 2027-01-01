@@ -1,0 +1,54 @@
+# ChromatiCraft (1.7.10) next to Veil: Veil sends its own copy of every shader's values with each draw, all zero for a mod's program. The effect of an
+# artefact zone draws thin yellow-green lines along edges; with a zero screen size it smears the picture into bands.
+mods: 1.7.10 ChromatiCraft
+mods: 1.7.10 DragonAPI
+mods: . veil-neoforge-1.21.1
+failures: all
+world: minecraft:flat
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /fill -6 148 -6 6 148 6 minecraft:stone
+cmd /fill -6 149 6 6 154 6 minecraft:oak_planks
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /clear @s
+slot 0
+wait 40
+js (function(){T=function(n){try{return Java.type(n);}catch(e){return Java.type('java.lang.Class').forName(n,true,Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader()).static;}};return "T "+(typeof T);})()
+cmd /fill -42 148 7 56 148 40 minecraft:grass_block
+cmd /fill -6 149 5 6 154 5 minecraft:white_concrete
+cmd /fill -5 149 4 -5 154 4 minecraft:black_concrete
+cmd /fill -2 149 4 -2 154 4 minecraft:black_concrete
+cmd /fill 1 149 4 1 154 4 minecraft:black_concrete
+cmd /fill 4 149 4 4 154 4 minecraft:black_concrete
+cmd /tp @s 0.5 150 -5.5 0 5
+wait 60
+js mc.gui.getChat().clearMessages(true); "clear"
+js mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").FIRST_PERSON); "FIRST_PERSON"
+wait 8
+shot zone-off-first
+js mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").THIRD_PERSON_BACK); "THIRD_PERSON_BACK"
+wait 8
+shot zone-off-back
+expect ^zone on :: (function(){var A=T("Reika.ChromatiCraft.Magic.Artefact.ArtefactSpawner"),f=A.class.getDeclaredField("lastShaderTime");f.setAccessible(true);f.setLong(null,mc.level.getGameTime()+1000000);return "zone on";})()
+wait 100
+cmd /time set 6000
+wait 30
+js mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").FIRST_PERSON); "FIRST_PERSON"
+wait 8
+expect enabled=true sizes \{"(\d+x\d+)":\d+\} window \1$ :: (function(){var s=T("Reika.ChromatiCraft.Registry.ChromaShaders").UAZONE,G=Java.type("org.lwjgl.opengl.GL20"),o={};for(var i=1;i<6000;i++){if(!G.glIsProgram(i))continue;var a=G.glGetUniformLocation(i,"screenWidth"),b=G.glGetUniformLocation(i,"screenHeight");if(a<0)continue;var k=G.glGetUniformi(i,a)+"x"+G.glGetUniformi(i,b);o[k]=(o[k]||0)+1;}return "i="+s.getIntensity()+" enabled="+s.getShader().isEnabled()+" sizes "+JSON.stringify(o)+" window "+mc.getWindow().getWidth()+"x"+mc.getWindow().getHeight();})()
+shot zone-6000-first
+js mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").THIRD_PERSON_BACK); "THIRD_PERSON_BACK"
+wait 8
+expect enabled=true sizes \{"(\d+x\d+)":\d+\} window \1$ :: (function(){var s=T("Reika.ChromatiCraft.Registry.ChromaShaders").UAZONE,G=Java.type("org.lwjgl.opengl.GL20"),o={};for(var i=1;i<6000;i++){if(!G.glIsProgram(i))continue;var a=G.glGetUniformLocation(i,"screenWidth"),b=G.glGetUniformLocation(i,"screenHeight");if(a<0)continue;var k=G.glGetUniformi(i,a)+"x"+G.glGetUniformi(i,b);o[k]=(o[k]||0)+1;}return "i="+s.getIntensity()+" enabled="+s.getShader().isEnabled()+" sizes "+JSON.stringify(o)+" window "+mc.getWindow().getWidth()+"x"+mc.getWindow().getHeight();})()
+shot zone-6000-back
+cmd /time set 18000
+wait 30
+js mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").FIRST_PERSON); "FIRST_PERSON"
+wait 8
+expect enabled=true sizes \{"(\d+x\d+)":\d+\} window \1$ :: (function(){var s=T("Reika.ChromatiCraft.Registry.ChromaShaders").UAZONE,G=Java.type("org.lwjgl.opengl.GL20"),o={};for(var i=1;i<6000;i++){if(!G.glIsProgram(i))continue;var a=G.glGetUniformLocation(i,"screenWidth"),b=G.glGetUniformLocation(i,"screenHeight");if(a<0)continue;var k=G.glGetUniformi(i,a)+"x"+G.glGetUniformi(i,b);o[k]=(o[k]||0)+1;}return "i="+s.getIntensity()+" enabled="+s.getShader().isEnabled()+" sizes "+JSON.stringify(o)+" window "+mc.getWindow().getWidth()+"x"+mc.getWindow().getHeight();})()
+shot zone-18000-first
+js mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").THIRD_PERSON_BACK); "THIRD_PERSON_BACK"
+wait 8
+expect enabled=true sizes \{"(\d+x\d+)":\d+\} window \1$ :: (function(){var s=T("Reika.ChromatiCraft.Registry.ChromaShaders").UAZONE,G=Java.type("org.lwjgl.opengl.GL20"),o={};for(var i=1;i<6000;i++){if(!G.glIsProgram(i))continue;var a=G.glGetUniformLocation(i,"screenWidth"),b=G.glGetUniformLocation(i,"screenHeight");if(a<0)continue;var k=G.glGetUniformi(i,a)+"x"+G.glGetUniformi(i,b);o[k]=(o[k]||0)+1;}return "i="+s.getIntensity()+" enabled="+s.getShader().isEnabled()+" sizes "+JSON.stringify(o)+" window "+mc.getWindow().getWidth()+"x"+mc.getWindow().getHeight();})()
+shot zone-18000-back

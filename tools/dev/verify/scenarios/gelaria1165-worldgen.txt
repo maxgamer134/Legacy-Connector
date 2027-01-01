@@ -1,0 +1,13 @@
+# Issue 790: a 1.16.5 MCreator dimension (biomes and surface builders made in code, inline 1.16 noise settings, its own default block) has its
+# biomes' surfaces. Look at the pictures; the log prints the top block of a grid of columns with their biome.
+mods: 1.16.5 gelaria-2.0.45
+world: minecraft:flat
+failures: all
+wait 40
+cmd /gamemode spectator @a
+cmd /difficulty peaceful
+cmd /time set day
+cmd /execute in gelaria:gelaria run tp @a 0 140 0 0 35
+wait 600
+shot gelaria-surface
+expect ^SURFACE builders ([1-9][0-9]*) top ([2-9]|[1-9][0-9]) kinds, default [0-4]?[0-9]% :: (function(){var r='';server.executeBlocking(function(){var T=Java.type,P=T('net.minecraft.core.BlockPos'),BR=T('net.minecraft.core.registries.BuiltInRegistries'),H=T('net.minecraft.world.level.levelgen.Heightmap$Types'),lv=null;var it=server.getAllLevels().iterator();while(it.hasNext()){var l=it.next();if((''+l.dimension().location())=='gelaria:gelaria')lv=l;}var tops={},bios={},n=0,def=0;for(var x=-96;x<=96;x+=8)for(var z=-96;z<=96;z+=8){lv.getChunk(x>>4,z>>4);var y=lv.getHeight(H.OCEAN_FLOOR,x,z)-1;if(y<lv.getMinBuildHeight())continue;var p=new P(x,y,z),id=''+BR.BLOCK.getKey(lv.getBlockState(p).getBlock()),b=''+lv.getBiome(p).unwrapKey().get().location();tops[id]=(tops[id]||0)+1;bios[b+' '+id]=(bios[b+' '+id]||0)+1;n++;if(id=='minecraft:packed_ice')def++;}var B=T('org.kylebeep.legacyconnector.v1_16_5.world.BiomeTerrain1165'),have=0,all=server.registryAccess().registryOrThrow(T('net.minecraft.core.registries.Registries').BIOME).keySet().iterator();while(all.hasNext()){var k=''+all.next();if(k.indexOf('gelaria:')==0&&B.surface(k)!=null)have++;}for(var k in bios)log.info('TOP '+k+' x'+bios[k]);r='SURFACE builders '+have+' top '+Object.keys(tops).length+' kinds, default '+Math.floor(100*def/Math.max(1,n))+'% of '+n+' columns, y '+lv.getHeight(H.OCEAN_FLOOR,0,0);});log.info(r);return r;})()

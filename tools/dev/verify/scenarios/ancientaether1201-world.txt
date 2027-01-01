@@ -1,0 +1,28 @@
+# Ancient Aether (#774): its built-in data pack replaces the Aether's dimension type and dungeon placement in 1.20.1's formats and stopped every new world.
+# The pack's values are the ones in use, a structure of the mod is found in the Aether and stands there.
+failures: all
+mods: . TerraBlender-neoforge-1.21.1-4.1.0.8
+mods: 1.20.1 aether-1.20.1-1.5.2-neoforge
+mods: 1.20.1 ancient_aether-0.9.10
+mods: 1.20.1 aeroblender-1.20.1-1.0.1-neoforge
+world: minecraft:normal
+expect ^LOADED true true true true$ :: 'LOADED'+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('ancient_aether')+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('aether')+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('terrablender')+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('aeroblender')
+cmd /gamemode spectator @s
+cmd /gamerule doMobSpawning false
+wait 40
+expect ^TYPE height=320 light=7$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var RG=Java.type('net.minecraft.core.registries.Registries'),lvl=server.getLevel(Java.type('net.minecraft.resources.ResourceKey').create(RG.DIMENSION,RL.parse('aether:the_aether'))),st=lvl.registryAccess().registryOrThrow(RG.STRUCTURE);var t=lvl.dimensionType();return 'TYPE height='+t.height()+' light='+t.monsterSpawnLightTest().getMaxValue();}catch(e){return 'ERR '+e;}}})).get()
+expect ^SETS bronze=20 laboratories=20$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var RG=Java.type('net.minecraft.core.registries.Registries'),lvl=server.getLevel(Java.type('net.minecraft.resources.ResourceKey').create(RG.DIMENSION,RL.parse('aether:the_aether'))),st=lvl.registryAccess().registryOrThrow(RG.STRUCTURE);var s=lvl.registryAccess().registryOrThrow(RG.STRUCTURE_SET);function g(i){return s.get(RL.parse(i)).placement().spacing();}return 'SETS bronze='+g('aether:bronze_dungeon')+' laboratories='+g('ancient_aether:sentry_laboratories');}catch(e){return 'ERR '+e;}}})).get()
+cmd /execute in aether:the_aether run tp @s 0 200 0
+expect within 60 ^in aether:the_aether$ :: 'in '+mc.level.dimension().location()
+expect ^FOUND ancient_aether: :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var RG=Java.type('net.minecraft.core.registries.Registries'),lvl=server.getLevel(Java.type('net.minecraft.resources.ResourceKey').create(RG.DIMENSION,RL.parse('aether:the_aether'))),st=lvl.registryAccess().registryOrThrow(RG.STRUCTURE);var l=new (Java.type('java.util.ArrayList'))();['holystone_ruin', 'mysterious_henge', 'sun_well', 'valkyrie_camp_skyroot', 'valkyrie_camp_wyndcaps', 'valkyrie_settlement_skyroot', 'ancient_dungeon'].forEach(function(i){l.add(st.getHolderOrThrow(Java.type('net.minecraft.resources.ResourceKey').create(RG.STRUCTURE,RL.parse('ancient_aether:'+i))));});var f=lvl.getChunkSource().getGenerator().findNearestMapStructure(lvl,Java.type('net.minecraft.core.HolderSet').direct(l),p.blockPosition(),60,false);if(f==null)return 'FOUND none';var at=f.getFirst();lvl.getBlockState(at);var ss=lvl.structureManager().startsForStructure(Java.type('net.minecraft.core.SectionPos').of(at),f.getSecond().value());if(ss.isEmpty())return 'FOUND no start';var s=ss.get(0),b=s.getBoundingBox(),m=b.getCenter();Java.type('java.lang.System').setProperty('lc.box',[b.minX(),b.minY(),b.minZ(),b.maxX(),b.maxY(),b.maxZ()].join(' '));p.teleportTo(lvl,m.getX()+0.5,b.maxY()+22,m.getZ()+0.5,0,75);return 'FOUND '+st.getKey(f.getSecond().value())+' pieces='+s.getPieces().size()+' at '+b;}catch(e){return 'ERR '+e;}}})).get()
+wait 300
+expect within 60 ^BLOCKS [1-9][0-9]+ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var RG=Java.type('net.minecraft.core.registries.Registries'),lvl=server.getLevel(Java.type('net.minecraft.resources.ResourceKey').create(RG.DIMENSION,RL.parse('aether:the_aether'))),st=lvl.registryAccess().registryOrThrow(RG.STRUCTURE);var b=(''+Java.type('java.lang.System').getProperty('lc.box')).split(' ').map(Number),n=0,seen={},BP=Java.type('net.minecraft.core.BlockPos');for(var x=b[0];x<=b[3];x++)for(var y=b[1];y<=b[4];y++)for(var z=b[2];z<=b[5];z++){var k=BR.BLOCK.getKey(lvl.getBlockState(new BP(x,y,z)).getBlock());if(k.getNamespace()=='ancient_aether'&&k.getPath()!='sky_grass'){n++;seen[k]=1;}}return 'BLOCKS '+n+' '+Object.keys(seen).slice(0,12).join(',');}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+shot structure
+cmd /execute as @s at @s run tp @s ~ ~-8 ~-22 0 30
+wait 60
+wait 10
+shot structure-side
+logabsent Failed to load registries
+logabsent left out data pack entry aether:
+logabsent legacy mod's version of dimension_type aether:the_aether

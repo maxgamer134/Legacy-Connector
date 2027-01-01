@@ -5,6 +5,7 @@
 
   --native      native 1.21.1 mods; run alone, without the layer
   --translated  mods the layer has translated (the folder of -Pgap.translated.dir, or a game's .legacyconnector/cache); run alone with the layer
+  --layer       only the layer's own mixins, no mods (report <out>/layer.txt); tools/dev/check_older_host.py uses it
   Then all of them with the layer (with --native alone: the native mods with the layer). Reported is
     FAIL  a class whose mixins fail in the last run and in none before, or in any run over a mixin of the layer (the game would stop there)
     LOST  a mixin handler that is called in a run before and no longer in the last one (an injection that quietly found nothing)
@@ -56,6 +57,20 @@ def unprepared(result):
     return next((cause for causes in result[1].values() for cause in causes if "FAILED during PREPARE" in cause), None)
 
 
+def with_extras(platform, game, out):
+    """The class path with MixinExtras: NeoForge carries it inside its own jar, where Java does not look."""
+    for path in platform:
+        if path.endswith(".jar") and os.path.isfile(path):
+            with zipfile.ZipFile(path) as z:
+                if "com/llamalad7/mixinextras/MixinExtrasBootstrap.class" in z.namelist(): return platform
+    with zipfile.ZipFile(game) as z:
+        name = next((n for n in z.namelist() if re.fullmatch(r"META-INF/jarjar/mixinextras-neoforge-[^/]*\.jar", n)), None)
+        if not name: return platform
+        path = os.path.join(out, name.rsplit("/", 1)[1])
+        with open(path, "wb") as f: f.write(z.read(name))
+    return platform + [path]
+
+
 def compare(before, last):
     """(failures, lost handlers) of the last run that no run before has: [(class, causes)], [(class, handler, calls before, calls now)]."""
     applied, failed = last
@@ -76,11 +91,13 @@ def compare(before, last):
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--native", nargs="+", default=[]); p.add_argument("--translated", nargs="+", default=[])
+    p.add_argument("--layer", action="store_true")
     p.add_argument("--platform", default=os.path.join(ROOT, "build", "link-audit-platform.txt"))
     p.add_argument("--out", default=os.path.join(ROOT, "build", "mixin-apply")); p.add_argument("--heap", default="3g")
     a = p.parse_args()
     native, translated = jars(a.native), jars(a.translated)
-    if not native: p.error("--native needs at least one jar")
+    if a.layer and (native or translated): p.error("--layer runs without mods")
+    if not native and not a.layer: p.error("--native needs at least one jar")
     old = originals(native)
     if old: p.error("--native got %d mod(s) of an older game, which only run translated (--translated): %s" % (len(old), ", ".join(os.path.basename(j) for j in old)))
     if not os.path.isfile(a.platform): p.error("no %s: run ./gradlew linkAuditPlatform first, or pass --platform" % a.platform)
@@ -89,6 +106,7 @@ def main():
     layer = os.pathsep.join([e for e in platform if os.path.isdir(e)] + [os.path.join(ROOT, "build", "resources", "main")])
     java = os.path.join(os.environ["JAVA_HOME"], "bin", "") if os.environ.get("JAVA_HOME") else ""
     os.makedirs(a.out, exist_ok=True)
+    platform = with_extras(platform, game, a.out)
     classes = os.path.join(a.out, "classes"); shutil.rmtree(classes, ignore_errors=True)
     path = os.pathsep.join([classes, os.path.join(SOURCE, "services")] + platform)
 
@@ -111,6 +129,10 @@ def main():
         print("%-20s %4d jars, %5d classes, %d fail" % (name, len(mods), len(result[0]) + len(result[1]), len(result[1])), flush=True)
         return result
 
+    if a.layer:
+        failed = run("layer", [], True)[1]
+        for c, causes in sorted(failed.items()): print("FAIL %s\n    %s" % (c, "\n    ".join(causes)))
+        return 1 if failed else 0
     before = [run("native", native, False)]
     if translated: before.append(run("translated", translated, True))
     fails, lost = compare(before, run("together", native + translated, True))

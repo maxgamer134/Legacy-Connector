@@ -1,0 +1,38 @@
+# How many starts each legacy generator records over 441 freshly generated chunks (#747: a structure class needs one block of its own in a large
+# build). The log counts the starts per structure and the builds the rule for structure classes touches. Not a regression scenario.
+#   SEARCH_EXTRA=<test jars dir> tools/dev/verify-client.sh pregen152
+mods: 1.5.2 Swords_Mod_2.4.4
+mods: 1.5.2 GrimoireofGaia2
+mods: 1.5.2 dragonmount_v0.99
+mods: 1.5.2 ResourceEngineering_0.5.3
+mods: 1.5.2 CreeperTrip
+mods: 1.5.2 multishot
+mods: 1.5.2 sprintable_1.5.2
+mods: 1.5.2 CuteMobModels
+mods: 1.5.2 forestry-2.2.8
+mods: 1.5.2 mystcraft-uni-1.5.2
+world: minecraft:normal
+failures: all
+wait 100
+expect ^ROW 0$ :: (function(){server.executeBlocking(function(){var w=server.overworld();for(var x=0;x<21;x++)w.getChunk(500+x,500);});return 'ROW 0';})()
+expect ^ROW 1$ :: (function(){server.executeBlocking(function(){var w=server.overworld();for(var x=0;x<21;x++)w.getChunk(500+x,501);});return 'ROW 1';})()
+expect ^ROW 2$ :: (function(){server.executeBlocking(function(){var w=server.overworld();for(var x=0;x<21;x++)w.getChunk(500+x,502);});return 'ROW 2';})()
+expect ^ROW 3$ :: (function(){server.executeBlocking(function(){var w=server.overworld();for(var x=0;x<21;x++)w.getChunk(500+x,503);});return 'ROW 3';})()
+expect ^ROW 4$ :: (function(){server.executeBlocking(function(){var w=server.overworld();for(var x=0;x<21;x++)w.getChunk(500+x,504);});return 'ROW 4';})()
+expect ^ROW 5$ :: (function(){server.executeBlocking(function(){var w=server.overworld();for(var x=0;x<21;x++)w.getChunk(500+x,505);});return 'ROW 5';})()
+expect ^ROW 6$ :: (function(){server.executeBlocking(function(){var w=server.overworld();for(var x=0;x<21;x++)w.getChunk(500+x,506);});return 'ROW 6';})()
+expect ^ROW 7$ :: (function(){server.executeBlocking(function(){var w=server.overworld();for(var x=0;x<21;x++)w.getChunk(500+x,507);});return 'ROW 7';})()
+expect ^ROW 8$ :: (function(){server.executeBlocking(function(){var w=server.overworld();for(var x=0;x<21;x++)w.getChunk(500+x,508);});return 'ROW 8';})()
+expect ^ROW 9$ :: (function(){server.executeBlocking(function(){var w=server.overworld();for(var x=0;x<21;x++)w.getChunk(500+x,509);});return 'ROW 9';})()
+expect ^ROW 10$ :: (function(){server.executeBlocking(function(){var w=server.overworld();for(var x=0;x<21;x++)w.getChunk(500+x,510);});return 'ROW 10';})()
+expect ^ROW 11$ :: (function(){server.executeBlocking(function(){var w=server.overworld();for(var x=0;x<21;x++)w.getChunk(500+x,511);});return 'ROW 11';})()
+expect ^ROW 12$ :: (function(){server.executeBlocking(function(){var w=server.overworld();for(var x=0;x<21;x++)w.getChunk(500+x,512);});return 'ROW 12';})()
+expect ^ROW 13$ :: (function(){server.executeBlocking(function(){var w=server.overworld();for(var x=0;x<21;x++)w.getChunk(500+x,513);});return 'ROW 13';})()
+expect ^ROW 14$ :: (function(){server.executeBlocking(function(){var w=server.overworld();for(var x=0;x<21;x++)w.getChunk(500+x,514);});return 'ROW 14';})()
+expect ^ROW 15$ :: (function(){server.executeBlocking(function(){var w=server.overworld();for(var x=0;x<21;x++)w.getChunk(500+x,515);});return 'ROW 15';})()
+expect ^ROW 16$ :: (function(){server.executeBlocking(function(){var w=server.overworld();for(var x=0;x<21;x++)w.getChunk(500+x,516);});return 'ROW 16';})()
+expect ^ROW 17$ :: (function(){server.executeBlocking(function(){var w=server.overworld();for(var x=0;x<21;x++)w.getChunk(500+x,517);});return 'ROW 17';})()
+expect ^ROW 18$ :: (function(){server.executeBlocking(function(){var w=server.overworld();for(var x=0;x<21;x++)w.getChunk(500+x,518);});return 'ROW 18';})()
+expect ^ROW 19$ :: (function(){server.executeBlocking(function(){var w=server.overworld();for(var x=0;x<21;x++)w.getChunk(500+x,519);});return 'ROW 19';})()
+expect ^ROW 20$ :: (function(){server.executeBlocking(function(){var w=server.overworld();for(var x=0;x<21;x++)w.getChunk(500+x,520);});return 'ROW 20';})()
+wait 100

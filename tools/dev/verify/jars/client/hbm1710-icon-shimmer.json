@@ -1,0 +1,5 @@
+{"suite": "hbm1710-icon-shimmer",
+ "jars": [
+  {"line": ["1.7.10", "HBM-NTM-[1.0.27_X5687]"], "file": "HBM-NTM-[1.0.27_X5687].jar", "project": "M4Z75E5X", "version": "5Ak9HR2n", "size": 53862985, "sha1": "7b9f6d86f16782a431f6acd096556871864ecb7d", "sha512": "d1a8e80efa332c8c12254691e0bf55b992a5889983f5f442a098b82ed72c6a747344718a418581adc5e1fbd709d697bdbc6c3e1bc72fb02b6923a4ad7a5fb2e1", "url": "https://cdn.modrinth.com/data/M4Z75E5X/versions/5Ak9HR2n/HBM-NTM-%5B1.0.27_X5687%5D.jar"}
+ ],
+ "missing": []}

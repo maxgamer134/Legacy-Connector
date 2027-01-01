@@ -1,0 +1,28 @@
+# #184: a 1.12.2 mob names its team by overriding getTeam() and never joins it (TF2 Stuff's mercenaries). Easy Mob Farm's screen takes the mob it draws out of
+# getTeam() and puts it back; the game crashed: "Player is either on another team or not on any team". The test mod's mob does the same as the mercenaries
+# (tools/dev/verify/gen_named_entities_mod.py), and the farm's own drawing code draws it. Any other name keeps the game's rule.
+# judge: named-team: a zombie with a light blue team name colour or no name; nothing crashed.
+mods: 1.12.2 lctestnamed-1.0
+mods: . easy_mob_farm-neoforge-1.21.1-11.2.0
+world: minecraft:flat
+failures: all
+wait 40
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /difficulty normal
+cmd /time set 18000
+cmd /team add LCBLU
+cmd /team modify LCBLU color blue
+cmd /tp @s 0.5 -60 0.5 0 0
+wait 10
+cmd /summon lctestnamed:lcnamedmob 0.5 -60 4.5 {NoAI:1b}
+wait 20
+js lgMob=(function(){var L=null,BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');mc.level.entitiesForRendering().forEach(function(e){if((''+BR.ENTITY_TYPE.getKey(e.getType()))=='lctestnamed:lcnamedmob')L=e;});return L;});"ok"
+expect ^TEAM LCBLU member false$ :: (function(){var e=lgMob(),t=e.getTeam();return 'TEAM '+(t==null?'none':t.getName())+' member '+(mc.level.getScoreboard().getPlayersTeam(e.getScoreboardName())!=null);})()
+js lgDraw=function(n){var G=Java.type('net.minecraft.client.gui.GuiGraphics'),S=Java.type('de.markusbordihn.easymobfarm.client.screen.ScreenHelper'),o='';mc.executeBlocking(function(){try{for(var i=0;i<n;i++)S.renderEntity(new G(mc,mc.renderBuffers().bufferSource()),50,80,20.0,0.0,0.0,lgMob());o='DRAWN '+n;}catch(x){o='THREW '+x;}});return o;};"ok"
+expect ^DRAWN 3$ :: lgDraw(3)
+expect ^OTHERS THREW$ :: (function(){var b=mc.level.getScoreboard();try{b.removePlayerFromTeam('somebody',b.getPlayerTeam('LCBLU'));return 'OTHERS PASSED';}catch(x){return 'OTHERS THREW';}})()
+expect ^SERVER PASSED$ :: (function(){var r='';server.executeBlocking(function(){var b=server.getScoreboard(),e=null;server.overworld().getAllEntities().forEach(function(x){if((''+x.getType()).indexOf('lcnamedmob')>=0)e=x;});try{b.removePlayerFromTeam(e.getScoreboardName(),e.getTeam());r='SERVER PASSED';}catch(x){r='SERVER THREW '+x;}});return r;})()
+wait 20
+shot named-team
+expect ^ALIVE true true$ :: 'ALIVE '+mc.player.isAlive()+' '+(mc.getConnection()!=null)

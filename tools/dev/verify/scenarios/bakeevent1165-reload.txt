@@ -1,0 +1,37 @@
+# 1.16.5: a mod's model bake handler that bakes with a bakery it took by mixin (SecurityCraft: the secure redstone interface in all its states, the items of
+# the block mines). Without the bakery the handler threw: the mod's own models were not put in, and F3+T failed and put the player out of the world.
+# judge: -blocks, -blocks-f3t: two interfaces (sender and receiver) with their dishes, no purple and black; after F3+T still in the world, not the title screen.
+#   -mines and -mines-later, a second apart: the four mines in the hotbar, in one of the two with a red mark on top (the mod's own texture blinks).
+#   Before the reload the old build looks the same; there the models step tells them apart.
+mods: 1.16.5 [1.16.5] SecurityCraft v1.10.1
+world: minecraft:flat
+failures: all
+logabsent threw in its ModifyBakingResult handler
+logabsent asked the model bakery for a model outside of baking
+wait 20
+cmd /gamemode creative @s
+cmd /fill -4 -1 -3 4 -1 8 minecraft:smooth_stone
+cmd /setblock -1 0 3 securitycraft:secure_redstone_interface[facing=up,sender=false,waterlogged=false]
+cmd /setblock 1 0 3 securitycraft:secure_redstone_interface[facing=up,sender=true,waterlogged=false]
+cmd /tp @s 0.5 0 0.5 0 35
+cmd /item replace entity @s hotbar.0 with securitycraft:stone_mine
+cmd /item replace entity @s hotbar.1 with securitycraft:diamond_mine
+cmd /item replace entity @s hotbar.2 with securitycraft:furnace_mine
+cmd /item replace entity @s hotbar.3 with securitycraft:sand_mine
+wait 20
+js var J = function(n){ return Java.type(n); }, REG = J('net.minecraft.core.registries.BuiltInRegistries'), RL = J('net.minecraft.resources.ResourceLocation'); var models = function(){ var b = REG.BLOCK.get(RL.parse('securitycraft:secure_redstone_interface')), states = b.getStateDefinition().getPossibleStates(), good = 0, mines = 0; for (var i = 0; i < states.size(); i++) if (mc.getBlockRenderer().getBlockModel(states.get(i)).getClass().getSimpleName() == 'SecureRedstoneInterfaceBakedModel') good++; for (var s = 0; s < 4; s++) if (mc.getItemRenderer().getItemModelShaper().getItemModel(mc.player.getInventory().getItem(s)).getClass().getSimpleName() == 'BlockMineModel') mines++; return 'interface ' + (states.size() > 0 && good == states.size()) + ' of ' + states.size() + ', mines ' + mines; }; 'ready'
+expect ^interface true of [1-9][0-9]*, mines 4$ :: models()
+shot bakeevent1165-blocks
+js mc.setScreen(new (J('net.minecraft.client.gui.screens.inventory.InventoryScreen'))(mc.player)); 'open'
+wait 10
+shot bakeevent1165-mines
+wait 20
+shot bakeevent1165-mines-later
+js mc.setScreen(null); 'closed'
+js mc.reloadResourcePacks(); 'reloading'
+wait 200
+expect within 90 ^LOADED in a world$ :: (mc.getOverlay() == null ? 'LOADED' : 'loading') + (mc.player == null ? ' without a world' : ' in a world')
+expect ^interface true of [1-9][0-9]*, mines 4$ :: models()
+shot bakeevent1165-blocks-f3t
+wait 20
+shot bakeevent1165-blocks-f3t-later

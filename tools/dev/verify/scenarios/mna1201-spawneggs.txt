@@ -1,0 +1,23 @@
+# Mobs of a 1.20.1 mod that registers no spawn eggs get one each: Mana and Artifice still ships the names of eleven and the models of eight, which are used and
+# listed in the Spawn Eggs tab (also "spellbreaker" for the mob spell_breaker). Entities that are no mob get none, and a middle click gives nothing.
+mods: 1.20.1 mna-forge-1.20.1-3.1.11
+mods: 1.20.1 curios-forge-5.14.1
+mods: 1.20.1 geckolib-forge-1.20.1
+cmd /gamemode creative @s
+cmd /difficulty normal
+wait 20
+expect ^listed 11 barkling chatterer demon_imp hulking_zombie lantern_wraith living_ward mushroom_soldier pixie skeleton_assassin spell_breaker witch_hunter$ :: (function(){var S=Java.type('net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen');mc.setScreen(new S(mc.player,mc.player.connection.enabledFeatures(),false));var L=Java.type('net.minecraft.resources.ResourceLocation'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),t=R.CREATIVE_MODE_TAB.get(L.withDefaultNamespace('spawn_eggs')),o=[];var m=S.class.getDeclaredMethod('selectTab',Java.type('net.minecraft.world.item.CreativeModeTab').class);m.setAccessible(true);m.invoke(mc.screen,t);t.getDisplayItems().forEach(function(s){var k=R.ITEM.getKey(s.getItem());if(k.getNamespace()=='mna')o.push(String(k.getPath()).replace('_spawn_egg',''));});o.sort();return 'listed '+o.length+' '+o.join(' ');})()
+js (function(){var f=Java.type('net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen').class.getDeclaredField('scrollOffs');f.setAccessible(true);f.setFloat(mc.screen,1.0);mc.screen.getMenu().scrollTo(1.0);return 'scrolled';})()
+wait 20
+shot eggs-tab
+expect ^Pixie Spawn Egg, Spellbreaker Spawn Egg, Crypt Stalker Spawn Egg$ :: (function(){var L=Java.type('net.minecraft.resources.ResourceLocation'),I=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM;return ['pixie','spell_breaker','skeleton_assassin'].map(function(n){return new (Java.type('net.minecraft.world.item.ItemStack'))(I.get(L.parse('mna:'+n+'_spawn_egg'))).getHoverName().getString();}).join(', ');})()
+expect ^no egg for spell_fx bubble_boat witch_hunter_arrow$ :: (function(){var L=Java.type('net.minecraft.resources.ResourceLocation'),I=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM;return 'no egg for '+['spell_fx','bubble_boat','witch_hunter_arrow'].filter(function(n){return !I.containsKey(L.parse('mna:'+n+'_spawn_egg'));}).join(' ');})()
+expect ^mobs with two eggs: 0$ :: (function(){var I=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,E=Java.type('net.minecraft.world.item.SpawnEggItem'),S=Java.type('net.minecraft.world.item.ItemStack'),n={},two=0;I.forEach(function(i){if(i instanceof E){var t=String(i.getType(new S(i)));n[t]=(n[t]||0)+1;if(n[t]==2)two++;}});return 'mobs with two eggs: '+two;})()
+close
+cmd /tp @s 0.5 ~ 0.5 0 10
+cmd /fill -4 ~-1 1 4 ~-1 9 minecraft:stone
+wait 20
+expect ^placed mna:pixie 1 mna:demon_imp 1$ :: (function(){var r='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),P=Java.type('net.minecraft.core.BlockPos'),V=Java.type('net.minecraft.world.phys.Vec3'),L=Java.type('net.minecraft.resources.ResourceLocation'),B=Java.type('net.minecraft.core.registries.BuiltInRegistries'),C=Java.type('net.minecraft.world.item.context.UseOnContext'),H=Java.type('net.minecraft.world.phys.BlockHitResult'),D=Java.type('net.minecraft.core.Direction'),h=Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,S=Java.type('net.minecraft.world.item.ItemStack'),y=p.blockPosition().getY()-1,o=[];[['pixie',-1],['demon_imp',2]].forEach(function(e){var at=new P(e[1],y,4),s=new S(B.ITEM.get(L.parse('mna:'+e[0]+'_spawn_egg')));s.useOn(new C(l,p,h,s,new H(V.atCenterOf(at),D.UP,at,false)));var n=0;l.getAllEntities().forEach(function(m){if(String(B.ENTITY_TYPE.getKey(m.getType()))=='mna:'+e[0]){n++;m.setNoAi(true);}});o.push('mna:'+e[0]+' '+n);});r='placed '+o.join(' ');}catch(x){r='ERR '+x;}});return r;})()
+wait 30
+shot eggs-placed
+expect ^picked nothing$ :: (function(){var r='no pixie';mc.level.entitiesForRendering().forEach(function(m){if(String(Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE.getKey(m.getType()))=='mna:pixie'){var s=m.getPickResult();r=s==null||s.isEmpty()?'picked nothing':'picked '+s;}});return r;})()

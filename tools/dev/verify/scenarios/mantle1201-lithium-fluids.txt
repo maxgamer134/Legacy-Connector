@@ -1,0 +1,31 @@
+# An access transformer of a 1.20.1 mod and a native mod's overwrite of the same private method: Mantle makes FlowingFluid.canPassThrough and isWaterHole
+# protected, Lithium overwrites both as private, which Mixin refused ("cannot reduce visibility"): the game stopped while it started (NarrowOverwrites).
+#   mantle1201-lithium-fluids   water and Tinkers' molten iron, each on its own platform, both flow towards the hole on their right and nowhere else;
+#                               Tinkers' metals lose 3 per block and look 3 blocks far (FluidDeferredRegisterExtension.registerMetal): 8 5 2
+# Run: SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh mantle1201-lithium-fluids
+mods: 1.20.1 TConstruct-1.20.1-3.12.1.231
+mods: 1.20.1 Mantle-1.20.1-1.11.128
+mods: . lithium-neoforge-0.15.4
+failures: all
+world: minecraft:flat
+cmd /difficulty easy
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /weather clear
+wait 40
+expect ^LOADED all$ :: (function(){var L=Java.type('net.neoforged.fml.ModList').get(),m=['tconstruct','mantle','lithium'].filter(function(i){return !L.isLoaded(i);});return 'LOADED '+(m.length?'without '+m.join(' '):'all');})()
+# the old mod's access stays (protected) and the body is Lithium's
+expect ^ACCESS canPassThrough protected isWaterHole protected lithium true$ :: (function(){var M=Java.type('java.lang.reflect.Modifier'),r={},l=false;Java.from(Java.type('net.minecraft.world.level.material.FlowingFluid').class.getDeclaredMethods()).forEach(function(m){var n=String(m.getName());if(n=='canPassThrough'||n=='isWaterHole')r[n]=String(M.toString(m.getModifiers()));if(n.indexOf('calculateComplexFluidFlowDirections')>=0)l=true;});return 'ACCESS canPassThrough '+r.canPassThrough+' isWaterHole '+r.isWaterHole+' lithium '+l;})()
+cmd /gamemode creative
+cmd /fill -8 100 -8 8 100 8 minecraft:smooth_stone
+cmd /fill -8 101 -8 8 106 8 minecraft:air
+cmd /setblock 1 100 -3 minecraft:air
+cmd /setblock 1 100 3 minecraft:air
+cmd /tp @s 0.5 106 9.5 180 45
+wait 20
+js var PUT=function(){var P=Java.type('net.minecraft.core.BlockPos'),F=Java.type('net.minecraft.core.registries.BuiltInRegistries').FLUID,K=Java.type('net.minecraft.resources.ResourceLocation'),l=server.overworld();[['minecraft:water',-3],['tconstruct:molten_iron',3]].forEach(function(f){l.setBlock(new P(-2,101,f[1]),F.get(K.parse(f[0])).defaultFluidState().createLegacyBlock(),3);});return 'put';};var FLOW=function(z){var P=Java.type('net.minecraft.core.BlockPos'),l=server.overworld(),r=[];for(var x=-4;x<=2;x++)r.push(l.getFluidState(new P(x,101,z)).isEmpty()?'-':l.getFluidState(new P(x,101,z)).getAmount());return r.join(' ')+' side '+!l.getFluidState(new P(-2,101,z+1)).isEmpty();};
+expect ^put$ :: server.submit(new (Java.type('java.util.function.Supplier'))(function(){return PUT();})).get()
+expect within 10 ^WATER - - 8 7 6 5 - side false$ :: server.submit(new (Java.type('java.util.function.Supplier'))(function(){return 'WATER '+FLOW(-3);})).get()
+expect within 40 ^IRON - - 8 5 2 - - side false$ :: server.submit(new (Java.type('java.util.function.Supplier'))(function(){return 'IRON '+FLOW(3);})).get()
+shot mantle1201-lithium-fluids

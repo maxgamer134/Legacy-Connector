@@ -303,6 +303,31 @@ def analyse(jar_path, symbols, fabric=False):
 
 
 
+# what only the data generator runs: a class below one of these is constructed from GatherDataEvent alone, never in a game
+DATAGEN = re.compile(r"^net/(minecraft/data|minecraftforge/common/data|minecraftforge/client/model/generators|neoforged/neoforge/common/data|"
+                     r"neoforged/neoforge/client/model/generators)/(.*/)?(\w*Provider|FinishedRecipe|BlockLoot|ChestLoot|EntityLoot|GiftLoot|FishingLoot)$")
+
+
+def datagen_classes(cl):
+    """The jar's classes that are data generators (below a provider of the game or Forge, directly or through the jar's own classes), with their nested classes."""
+    found = {}
+
+    def walk(c, seen):
+        if c in found:
+            return found[c]
+        d = cl.get(c)
+        if d is None:
+            return bool(DATAGEN.match(c))
+        if c in seen:
+            return False
+        seen.add(c)
+        found[c] = any(walk(p, seen) for p in [d["sup"], *d["ifs"]] if p)
+        return found[c]
+
+    out = {c for c in cl if walk(c, set())}
+    return out | {c for c in cl if "$" in c and c.split("$")[0] in out}
+
+
 def alt_names(s):
     return {s, s.replace("net/neoforged/neoforge/", "net/minecraftforge/"), s.replace("net/neoforged/", "net/minecraftforge/")}
 
@@ -327,6 +352,7 @@ def scan_entry(jar_path, syms, fabric=False):
         dead_private = load_path.private_dead_symbols(jar_path, list(syms)) if not fabric else set()
     except Exception:
         dead_private = set()
+    datagen = datagen_classes(cl)
     per = []
     for k, s in syms:
         owner = s if k == "class" else s.split(".", 1)[0]
@@ -339,7 +365,7 @@ def scan_entry(jar_path, syms, fabric=False):
                     "reach": sum(1 for c in hs if c in reach), "integ": sum(1 for c in hs if INTEGRATION.search(c)),
                     "mixin": sum(1 for c in hs if cl[c]["mixin"]),
                     "super": sum(1 for c in hs if sup(c)), "reachsuper": sum(1 for c in hs if c in reach and sup(c)),
-                    "reachnoninteg": sum(1 for c in hs if c in reach and not INTEGRATION.search(c)),
+                    "reachnoninteg": sum(1 for c in hs if c in reach and not INTEGRATION.search(c) and c not in datagen),
                     "dead": (k, s) in dead, "deadPrivate": (k, s) in dead_private,
                     "holderClass": hs[0] if hs else ""})
     return {"classes": len(cl), "roots": len(roots), "syms": per, "deps": fabric_deps(jar_path) if fabric else mods_toml_deps(jar_path)}
@@ -348,6 +374,7 @@ def scan_entry(jar_path, syms, fabric=False):
 def sym_is_hard(s, deps):
     """One symbol: hard when a class that runs holds it (reachable from an entry point, not an integration class), or a mixin class does.
     A symbol of another mod's API is soft when that mod is declared in mods.toml as not mandatory (a guarded optional integration), otherwise hard.
+    A holder that is a data generator (datagen_classes) does not count as running.
     A Minecraft/Forge symbol that no class of the jar holds cannot be shown to sit in dead code (a member of the vanilla class the jar's own class inherits,
     or one renamed since the scan), so it is hard too. A symbol held only by static methods that nothing in the jar calls (load_path.dead_symbols) is soft.
     In a translated jar the layer's soft-link marker strings stand for the references they replaced, so holders are found there too."""

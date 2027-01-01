@@ -1,0 +1,55 @@
+# A world of Tinkers' Construct 1.7.10 alone, opened with its 1.12.2 version beside it, once more with both, and without the 1.12.2 one: the 1.7.10 mod's
+# blocks and tiles, all its items in chests, a built pickaxe (inventory, knapsack, pattern chest, casting table, chest cart), a tank of molten iron and a
+# slime stay its own (core/UnitWorlds). The same with Blood Magic 1.12.2 and 1.20.1: twoversions1122-world.
+mods: 1.7.10 TConstruct-1.7.10-1.8.8.jar
+mods: 1.7.10 Mantle-1.7.10-0.3.2b.jar
+mods: 1.12.2 TConstruct-1.12.2-2.13.0.183.jar
+mods: 1.12.2 Mantle-1.12-1.3.3.55.jar
+world: minecraft:flat
+later: TConstruct-1.12.2-2.13.0.183.jar
+later: Mantle-1.12-1.3.3.55.jar
+failures: all
+cmd /gamemode creative @s
+cmd /difficulty easy
+cmd /gamerule doMobSpawning false
+cmd /gamerule randomTickSpeed 0
+cmd /clear @s
+cmd /tp @s 15 -40 58 180 50
+wait 60
+expect ^made [1-9]\d+ blocks [1-9]\d\d+ items, filled CastingTableLogic LavaTankLogic PatternChestLogic$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/two-tinkers-world.js").normalize().toAbsolutePath())).make(server)
+cmd /summon tconstruct:edibleslime -6 -60 4 {PersistenceRequired:1b,NoAI:1b}
+wait 100
+expect ^kept [1-9]\d+ blocks [1-9]\d\d+ items [1-9]\d+ tiles, (?=.*tank iron\.molten 1000)(?=.*PatternChestLogic tconstruct:pickaxe x1)(?=.*CastingTableLogic tconstruct:pickaxe x1)(?=.*knapsack tconstruct:pickaxe x1)(?=.*cart with tconstruct:pickaxe x1)(?=.*mobs tconstruct:edibleslime$) :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/two-tinkers-world.js").normalize().toAbsolutePath())).save(server)
+shot start1-alone
+js load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/two-tinkers-world.js").normalize().toAbsolutePath())).show(mc)
+wait 8
+shot start1-inventory
+close
+# second start: the 1.12.2 version and its Mantle beside it
+restart +TConstruct-1.12.2-2.13.0.183.jar +Mantle-1.12-1.3.3.55.jar
+wait 60
+expect ^same [1-9]\d\d+ wrong 0 \[\]$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/two-tinkers-world.js").normalize().toAbsolutePath())).check(server,true)
+expect ^\d+ \S+/level\.dat .*playerdata/player\.dat :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/two-tinkers-world.js").normalize().toAbsolutePath())).backups(server)
+shot start2-both
+js load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/two-tinkers-world.js").normalize().toAbsolutePath())).show(mc)
+wait 8
+shot start2-inventory
+close
+expect ^added, both have \d+ blocks [1-9]\d* items :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/two-tinkers-world.js").normalize().toAbsolutePath())).addNewer(server)
+wait 40
+# third start, the same mods: each version's things in one chunk stay its own
+restart
+wait 60
+expect ^same [1-9]\d\d+ wrong 0 \[\]$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/two-tinkers-world.js").normalize().toAbsolutePath())).check(server,true)
+expect ^Block\{tconstruct:brownstone\}\S* tconstruct:\S+ x1 tconstruct:\S+ x1$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/two-tinkers-world.js").normalize().toAbsolutePath())).newer(server)
+shot start3-both
+# fourth start: the 1.12.2 version is gone again
+restart -TConstruct-1.12.2-2.13.0.183.jar -Mantle-1.12-1.3.3.55.jar
+wait 60
+expect ^same [1-9]\d\d+ wrong 0 \[\]$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/two-tinkers-world.js").normalize().toAbsolutePath())).check(server,false)
+shot start4-alone
+js load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/two-tinkers-world.js").normalize().toAbsolutePath())).show(mc)
+wait 8
+shot start4-inventory
+close
+logabsent could not be changed|Cannot tell which|Cannot write

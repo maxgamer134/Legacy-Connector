@@ -1,0 +1,63 @@
+# What a mod's item frame, boat and rocket inherit from the game's (1.12.2).
+# Tinkers' fancy frame has only its look of its own: EntityItemFrame tells the clients what it shows, and EntityItemFrame.attackEntityFrom takes the item out before a
+# second hit breaks the frame. Cherry On's bamboo raft leaves the seats to EntityBoat (canFitPassenger: fewer than two), which also takes in small mobs that touch it.
+# Ender IO's weather obelisk sends up an EntityWeatherRocket and changes the weather in its setDead: EntityFireworkRocket.onUpdate flies it and ends it after its 70 ticks.
+# judge: a wooden frame with a diamond on the stone wall; then two pigs one behind the other on a bamboo raft, a third pig beside it.
+mods: 1.12.2 Mantle-1.12
+mods: 1.12.2 TConstruct-1.12.2-2.13
+mods: 1.12.2 Cherry_on
+mods: 1.12.2 EnderCore-1.12.2-0.5.78
+mods: 1.12.2 EnderIO-1.12.2-5.3.72
+cmd /gamerule doMobSpawning false
+cmd /gamerule doWeatherCycle false
+cmd /fill -8 148 -8 8 148 8 minecraft:stone
+cmd /fill -3 149 3 3 153 3 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /clear @s
+wait 20
+js lcJ=Java.type;lcR=lcJ("net.minecraft.core.registries.BuiltInRegistries");lcW=lcJ("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122");lcWB=lcJ("org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122");lcOn=function(f){var o="";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p,p.serverLevel()));}catch(x){o="failed "+x;}});return o;}; "x"
+js lcFind=function(list,part){for(var e of list){var w=lcW.wrap(e);if(w!=null&&String(w.getClass().getName()).indexOf(part)>=0)return w;}return null;}; "x"
+# the frame
+js lcFrameItem=(function(){for(var i of lcR.ITEM){var k=String(lcR.ITEM.getKey(i));if(/^tconstruct:fancy_frame/.test(k))return k;}return "none";})(); lcFrameItem
+js server.execute(function(){server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),"item replace entity @a hotbar.0 with "+lcFrameItem);}); "x"
+cmd /item replace entity @s hotbar.1 with minecraft:diamond 3
+slot 0
+wait 10
+js mc.executeBlocking(function(){mc.gameMode.useItemOn(mc.player,lcJ("net.minecraft.world.InteractionHand").MAIN_HAND,new (lcJ("net.minecraft.world.phys.BlockHitResult"))(new (lcJ("net.minecraft.world.phys.Vec3"))(0.5,150.5,3.0),lcJ("net.minecraft.core.Direction").NORTH,new (lcJ("net.minecraft.core.BlockPos"))(0,150,3),false));}); "x"
+wait 10
+expect ^frame true$ :: lcOn(function(p,l){return "frame "+(lcFind(l.getAllEntities(),"EntityFancyItemFrame")!=null);})
+js lcOn(function(p,l){var S=lcJ("org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122");lcFind(l.getAllEntities(),"EntityFancyItemFrame").setDisplayedItem(S.fromModern(p.getInventory().getItem(1)));return "shown";})
+wait 20
+expect ^client sees minecraft:diamond$ :: "client sees "+lcR.ITEM.getKey(lcJ("org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122").toModern(lcFind(mc.level.entitiesForRendering(),"EntityFancyItemFrame").getDisplayedItem()).getItem())
+shot carried1122-frame
+js lcHit=function(){return lcOn(function(p,l){var f=lcFind(l.getAllEntities(),"EntityFancyItemFrame");f.mcc$entity.hurt(l.damageSources().generic(),1);var n=0;for(var e of l.getAllEntities())if(String(e.getType()).indexOf("entity.minecraft.item")>=0&&String(lcR.ITEM.getKey(e.getItem().getItem()))=="minecraft:diamond")n++;return "frame stays "+!f.mcc$entity.isRemoved()+", empty "+f.getDisplayedItem().isEmpty()+", diamonds out "+n;});}; "x"
+# each hit once: an expect asks again until its answer fits
+js lcFirst=lcHit(); lcFirst
+expect ^frame stays true, empty true, diamonds out 1$ :: lcFirst
+js lcHit(); "x"
+wait 5
+# a broken frame leaves the world at the end of the tick, and no second diamond came out (the player may have picked the first one up already)
+expect ^frame gone true, diamonds out 1$ :: lcOn(function(p,l){var n=p.getInventory().countItem(lcJ("net.minecraft.world.item.Items").DIAMOND)-3;for(var e of l.getAllEntities())if(String(e.getType()).indexOf("entity.minecraft.item")>=0&&String(lcR.ITEM.getKey(e.getItem().getItem()))=="minecraft:diamond")n++;return "frame gone "+(lcFind(l.getAllEntities(),"EntityFancyItemFrame")==null)+", diamonds out "+n;})
+cmd /kill @e[type=minecraft:item]
+cmd /clear @s
+# the raft and three pigs
+cmd /tp @s 0.5 149 -5.5 0 20
+js lcOn(function(p,l){var w=lcWB.wrap(l),r=new (lcJ("suike.suikecherry.entity.boat.boat.BambooRaft"))(w);r.setPosition(0.5,149.1,0.5);w.spawnEntity(r);return "raft";})
+wait 10
+cmd /summon minecraft:pig 0.5 149 0.5 {NoAI:1b,Invulnerable:1b,PersistenceRequired:1b}
+cmd /summon minecraft:pig 1.0 149 0.5 {NoAI:1b,Invulnerable:1b,PersistenceRequired:1b}
+wait 20
+cmd /summon minecraft:pig 1.5 149 0.5 {NoAI:1b,Invulnerable:1b,PersistenceRequired:1b}
+wait 20
+expect ^aboard 2, apart true$ :: lcOn(function(p,l){var r=lcFind(l.getAllEntities(),"BambooRaft").mcc$entity,a=r.getPassengers();return "aboard "+a.size()+", apart "+(a.size()==2&&a.get(0).distanceTo(a.get(1))>0.7);})
+shot carried1122-raft
+# the weather
+cmd /weather rain
+wait 20
+expect ^raining true$ :: lcOn(function(p,l){return "raining "+l.getLevelData().isRaining();})
+js lcOn(function(p,l){var w=lcWB.wrap(l),T=lcJ("crazypants.enderio.machines.machine.obelisk.weather.TileWeatherObelisk$WeatherTask"),r=new (lcJ("crazypants.enderio.machines.machine.obelisk.weather.EntityWeatherRocket"))(w,T.CLEAR);r.setPosition(3.5,149.5,0.5);w.spawnEntity(r);lcRocket=r;return "rocket";})
+wait 30
+expect ^rises true$ :: lcOn(function(p,l){return "rises "+(lcRocket.mcc$entity.getY()>153);})
+wait 80
+expect ^gone true, raining false$ :: lcOn(function(p,l){return "gone "+lcRocket.mcc$entity.isRemoved()+", raining "+l.getLevelData().isRaining();})
+logabsent ^(?!.*annot prepare (the )?capability injection).*(NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError)

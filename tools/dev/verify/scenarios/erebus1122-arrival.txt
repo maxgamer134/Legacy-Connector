@@ -1,0 +1,20 @@
+# The Erebus 1.12.2 (#526): its teleporter looks for ground and an earlier portal in land nobody has made yet, and makes a portal where it finds none. Nothing is loaded
+# ahead of it (1.12.2 loaded nothing either, the teleporter's own reads did), so what it reads has to be there: the player stands on ground, in no wall and
+# alive, on the way there and back.
+#   SEARCH_EXTRA=<folder with the Erebus jar for 1.12.2> tools/dev/verify-client.sh erebus1122-arrival
+mods: 1.12.2 Erebus-1.0.32
+world: minecraft:normal
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamemode survival @s
+wait 60
+expect ^THERE (?!minecraft:)\S+ ms \d+$ :: (function(){var r='THERE';server.executeBlocking(function(){try{var S=Java.type('java.lang.System'),t=S.nanoTime(),p=server.getPlayerList().getPlayers().get(0);Java.type('erebus.world.teleporter.TeleporterHandler').transferToErebus(Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122').wrap(p));r+=' '+p.level().dimension().location()+' ms '+Math.round((S.nanoTime()-t)/1e6);}catch(e){r+=' failed '+e;}});log.info(r);return r;})()
+expect within 180 ^null$ :: ''+mc.screen
+wait 100
+expect ^STANDS (?!minecraft:)\S+ ground [0-2] wall false alive true .* :: (function(){var r='STANDS';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),L=p.serverLevel(),n=0,B=Java.type('net.minecraft.core.BlockPos'),q=p.blockPosition();while(n<8&&L.getBlockState(q.below(n+1)).isAir())n++;r+=' '+L.dimension().location()+' ground '+(n<8?n:'none')+' wall '+p.isInWall()+' alive '+p.isAlive()+' at '+q.toShortString()+' health '+p.getHealth()+' on '+L.getBlockState(q.below(n+1)).getBlock();}catch(e){r+=' failed '+e;}});log.info(r);return r;})()
+shot erebus1122-arrival
+expect ^BACK minecraft:overworld ms \d+$ :: (function(){var r='BACK';server.executeBlocking(function(){try{var S=Java.type('java.lang.System'),t=S.nanoTime(),p=server.getPlayerList().getPlayers().get(0);Java.type('erebus.world.teleporter.TeleporterHandler').transferToOverworld(Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122').wrap(p));r+=' '+p.level().dimension().location()+' ms '+Math.round((S.nanoTime()-t)/1e6);}catch(e){r+=' failed '+e;}});log.info(r);return r;})()
+expect within 180 ^null$ :: ''+mc.screen
+wait 100
+expect ^STANDS minecraft:overworld ground [0-2] wall false alive true .* :: (function(){var r='STANDS';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),L=p.serverLevel(),n=0,B=Java.type('net.minecraft.core.BlockPos'),q=p.blockPosition();while(n<8&&L.getBlockState(q.below(n+1)).isAir())n++;r+=' '+L.dimension().location()+' ground '+(n<8?n:'none')+' wall '+p.isInWall()+' alive '+p.isAlive()+' at '+q.toShortString()+' health '+p.getHealth()+' on '+L.getBlockState(q.below(n+1)).getBlock();}catch(e){r+=' failed '+e;}});log.info(r);return r;})()
+shot erebus1122-return

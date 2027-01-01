@@ -1,0 +1,4 @@
+# 1.17.1: a mod explosion's getPosition/getSourceMob overrides (bridged), Ice and Fire
+# Jars from Modrinth (tools/dev/verify/jars/gen1171.json), never committed.
+1.17.1 iceandfire-2.1.12-1.17.1.jar
+1.17.1 citadel-1.9.5-1.17.1.jar

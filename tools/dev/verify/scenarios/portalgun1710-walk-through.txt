@@ -1,0 +1,54 @@
+# Portal Gun 4.0.0 beta 6 (1.7.10, #128): the player walks into one portal and comes out of the other, and falls into a portal in the floor and is thrown out of the one in
+# the wall. Read in the mod: the client asks the server (PacketBePortalled carries its own posY, which was the eye in 1.7.10), the server moves the player to the other portal,
+# turns the view and sends the speed back; a fall's speed becomes speed out of the wall. The portals are shot by EntityHelper.shootPortal, what the gun's key packet calls.
+# judge: -two: a blue and an orange portal on two stone walls; -out: the player looks away from the second wall, standing on the floor; -fallen: the player stands on the floor away from the wall.
+mods: 1.7.10 iChunUtil-4.2.3
+mods: 1.7.10 PortalGun-4.0.0-beta-6-fix-1
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /weather clear
+cmd /time set 6000
+cmd /fill -4 148 -28 24 148 10 minecraft:stone
+cmd /fill -4 149 -28 24 172 10 minecraft:air
+cmd /fill -2 149 8 3 154 8 minecraft:stone
+cmd /fill 18 149 8 23 154 8 minecraft:stone
+cmd /gamemode survival @s
+cmd /gamemode creative @s
+cmd /tp @s 0.5 149 3.5 0 0
+wait 40
+js lcT=Java.type; lcS=lcT("net.minecraft.world.item.ItemStack"); lcI=lcT("net.minecraft.world.item.Items"); lcBP=lcT("net.minecraft.core.BlockPos"); lcBR=lcT("net.minecraft.core.registries.BuiltInRegistries"); lcLS=lcT("legacyconnector.v1_7_10.net.minecraft.item.ItemStack"); lcW=lcT("legacyconnector.v1_7_10.net.minecraft.world.World"); lcDir=lcT("legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection"); lcOn=function(f){var o="";server.executeBlocking(function(){try{o=String(f(server.getPlayerList().getPlayers().get(0)));}catch(x){o="failed "+x;}});return o;}; lcGive=function(p,i,s){p.getInventory().setItem(i,s);p.inventoryMenu.broadcastChanges();return "given "+!s.isEmpty();}; lcTile=function(x,y,z){return lcW.mcc$wrap(server.overworld()).getTileEntity(x,y,z);}; lcId=function(l,x,y,z){return String(lcBR.BLOCK.getKey(l.getBlockState(new lcBP(x,y,z)).getBlock()));}; lcHand=function(p){var s=p.getMainHandItem();return s.isEmpty()?"empty":s.getCount()+" "+lcBR.ITEM.getKey(s.getItem());}; lcTake=function(i){mc.executeBlocking(function(){var m=mc.player.containerMenu;mc.gameMode.handleInventoryMouseClick(m.containerId,i,0,lcT("net.minecraft.world.inventory.ClickType").PICKUP,mc.player);});return "clicked";}; lcSlot=function(p,i){return p.containerMenu.getSlot(i).getItem();}; lcName=function(s){return s.isEmpty()?"empty":String(lcBR.ITEM.getKey(s.getItem()));}; "ready"
+js lcPort=function(set){var o=[];for(var x=-3;x<24;x++)for(var y=147;y<153;y++)for(var z=-16;z<9;z++){var t=lcTile(x,y,z);if(t!=null&&t instanceof lcT("portalgun.common.tileentity.TileEntityPortalMod")&&t.isPortal&&(set<0||t.set==set))o.push([x,y,z]);}return o;}; lcShoot=function(p,n){var E=lcT("org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge").wrap(p);return "shot "+n+" "+lcT("portalgun.common.core.EntityHelper").shootPortal(E,E.getCurrentEquippedItem(),n);}; lcAt=function(p){return Math.round(p.getX()*10)/10+" "+Math.round(p.getY()*10)/10+" "+Math.round(p.getZ()*10)/10;}; "ready"
+expect ^given true$ :: lcOn(function(p){return lcGive(p,0,lcLS.mcc$toModern(new lcLS(lcT("portalgun.common.PortalGun").itemPGBlue,1,0)));})
+slot 0
+wait 5
+js lcR1=lcOn(function(p){return lcShoot(p,1);}); lcR1
+expect ^shot 1 true$ :: lcR1
+expect within 15 ^portal blocks 2$ :: lcOn(function(p){return "portal blocks "+lcPort(-1).length;})
+cmd /tp @s 20.5 149 3.5 0 0
+wait 20
+js lcR2=lcOn(function(p){return lcShoot(p,2);}); lcR2
+expect ^shot 2 true$ :: lcR2
+expect within 15 ^portal blocks 4$ :: lcOn(function(p){return "portal blocks "+lcPort(-1).length;})
+cmd /tp @s 10.5 149 -3.5 0 0
+wait 20
+shot portalgun-walk-two
+cmd /tp @s 0.5 149 5.5 0 0
+wait 20
+walk forward 20
+wait 20
+expect ^through true facing away true on the floor true$ :: lcOn(function(p){log.info("walked through: "+lcAt(p)+" yaw "+p.getYRot());return "through "+(p.getX()>17&&p.getZ()<8)+" facing away "+(Math.abs(Math.abs(lcT("net.minecraft.util.Mth").wrapDegrees(p.getYRot()))-180)<20)+" on the floor "+(Math.abs(p.getY()-149)<0.1);})
+expect ^client agrees true$ :: (function(){var q=server.getPlayerList().getPlayers().get(0);return "client agrees "+(mc.player.position().distanceTo(q.position())<0.5);})()
+shot portalgun-walk-out
+cmd /tp @s 0.5 149 -8.5 180 28
+wait 20
+js lcR3=lcOn(function(p){return lcShoot(p,1);}); lcR3
+expect ^shot 1 true$ :: lcR3
+expect within 15 ^floor portal 2$ :: lcOn(function(p){return "floor portal "+lcPort(1).length;})
+js lcFall=lcOn(function(p){var a=lcPort(1)[0];p.connection.teleport(a[0]+0.5,165,a[2]+0.5,0,0);return "above";}); lcFall
+expect ^above$ :: lcFall
+wait 60
+expect ^thrown out true on the floor true$ :: lcOn(function(p){log.info("fell through: "+lcAt(p)+" yaw "+p.getYRot());return "thrown out "+(p.getX()>16&&p.getZ()<5)+" on the floor "+(Math.abs(p.getY()-149)<0.1);})
+expect ^client agrees true$ :: (function(){var q=server.getPlayerList().getPlayers().get(0);return "client agrees "+(mc.player.position().distanceTo(q.position())<0.5);})()
+shot portalgun-walk-fallen

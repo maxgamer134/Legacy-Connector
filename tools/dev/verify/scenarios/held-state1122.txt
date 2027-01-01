@@ -1,0 +1,31 @@
+# #184: a gun of 1.12.2 held down. Its ammunition is in the tag, and that it is drawn in a capability that is not saved: the item carries that over to each stack the server
+# sends, in shouldCauseReequipAnimation(old, new, slotChanged). A gun made here stands in for a mod's item (Spartan Weaponry's iron dagger); it fires every second tick on both
+# sides, the client ahead of the server or behind it. A stack that arrives without the hook being asked has to be drawn again, and the weapon stops.
+# judge: held-gun shows the dagger in the hand, not lowered.
+failures: all
+mods: 1.12.2 SpartanWeaponry-1.12.2-1.6.1
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+expect ^function$ :: typeof R.client
+cmd /gamerule doMobSpawning false
+cmd /fill -4 148 -4 4 148 4 minecraft:stone
+cmd /fill -4 149 -4 4 153 4 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /gamemode survival @s
+cmd /clear @s
+slot 0
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/held-state1122.js").normalize().toAbsolutePath())); "loaded"
+expect ^GUN minecraft:air true$ :: GUN.install()
+cmd /give @s spartanweaponry:dagger_iron[minecraft:custom_data={Clip:10000}]
+wait 60
+expect ^GUN held true drawn client 1 server 1 shots 0 0$ :: GUN.state()
+js GUN.fire = true; "fire"
+wait 120
+expect ^GUN going true drawn client 1 server 1$ :: GUN.going(40, 40)
+shot held-gun
+# movement, and the mod's own message that sets the ammunition from the server, both while it fires
+walk forward 20
+wait 20
+expect ^GUN going true drawn client 1 server 1$ :: GUN.going(60, 60)
+js GUN.fire = false; "stop"
+wait 10
+expect ^GUN same clip true$ :: GUN.clip()

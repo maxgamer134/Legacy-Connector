@@ -109,9 +109,7 @@ class OwedChecksTest(unittest.TestCase):
                 ("LegacyJarTransformer.java", "1", " method(s) use mods that are not installed; they throw NoClassDefFoundError if called"),
                 ("LegacyJarTransformer.java", "2", " client class probe(s) (catch NoClassDefFoundError) now see the class as absent on this dedicated server"),
                 ("Forge1201Transformer.java", "Mixin a.B calls a mixin class of another mod that is not installed (Mixin 0.8.7 of NeoForge fails on that, "
-                 "Forge's 0.8.5 did not): 3", " call(s) throw NoClassDefFoundError when run"),
-                ("Mixin1201.java", "Mixin a/B: accessor/invoker x, y",
-                 " has no target in 1.21.1 and was removed (a caller gets NoSuchMethodError, the rest of the mixin applies)")):
+                 "Forge's 0.8.5 did not): 3", " call(s) throw NoClassDefFoundError when run")):
             with open(os.path.join(folder, name), encoding="utf-8") as f:
                 self.assertIn('"' + words + '"', f.read())
             self.assertNotRegex(owed.without_remarks("  note: " + before + words + "\n"), "No[A-Z]")

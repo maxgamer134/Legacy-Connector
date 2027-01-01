@@ -1,0 +1,5 @@
+{"suite": "securitycraft1710-keypad-and-beacon",
+ "jars": [
+  {"line": ["1.7.10", "SecurityCraft"], "file": "[1.7.10] SecurityCraft v1.8.13.jar", "project": "v8jzRtAt", "version": "m5J5jt6a", "size": 1060122, "sha1": "5f1083b06139dbd4d6b5cc153b0ff24e5071aaf8", "sha512": "e0758e7f04e2c8b880ee25ca5d79eda0c4c50356a6e074182157851e381ecaa9943b5187d89f96ef35c15ae02df2bef9ca56fd634666401cf555e9d3949cb57d", "url": "https://cdn.modrinth.com/data/v8jzRtAt/versions/m5J5jt6a/%5B1.7.10%5D%20SecurityCraft%20v1.8.13.jar"}
+ ],
+ "missing": []}

@@ -1,0 +1,34 @@
+# A held blade's glow while a second camera draws in the middle of the frame, under a shader pack (LateItemGlow keeps an item's light until after the pack's
+# deferred passes, SecondWorldView draws the level once more from an armour stand). The camera is drawn after the entities, when the light of a blade held by a
+# player seen from outside waits; it draws in every frame while the -second pictures are taken.
+#   PERFMODS=<Iris and Sodium> SEARCH_EXTRA=<folder with the 1.7.10 mod>; the game folder holds the shader pack and config/iris.properties
+# judge: -third-second and -hand-second look as -third-alone and -hand-alone: a white core with an even green glow, the rest of the picture unchanged too.
+# Known fault: the steps only check that the game goes on. The pack has one set of buffers, so the -second pictures show the armour stand's view in place of
+# the player's until a view drawn inside a level has buffers of its own.
+failures: all
+mods: 1.7.10 AdvancedLightsabers-1.7.10
+cmd /fill -6 148 -12 6 148 6 minecraft:stone
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 18000
+cmd /tp @s 0.5 149 4.5 180 0
+cmd /summon minecraft:armor_stand -4.5 149 -3.5 {NoGravity:1b,Invulnerable:1b,Tags:["lcview"]}
+wait 40
+expect ^sabers [1-9][0-9]* red [0-9.]+,[0-9.]+,[0-9.]+ green [0-9.]+,[0-9.]+,[0-9.]+ held true active true$ :: var out='not run';server.executeBlocking(function(){try{var C=Java.type('java.lang.Class');var L=Java.type('java.lang.Thread').currentThread().getContextClassLoader();var item=C.forName('com.fiskmods.lightsabers.common.item.ModItems',true,L).getField('lightsaber').get(null);var LD=C.forName('com.fiskmods.lightsabers.common.lightsaber.LightsaberData',true,L);var IB=C.forName('com.fiskmods.lightsabers.common.item.ItemLightsaberBase',true,L);var list=new java.util.ArrayList();item.getSubItems(item,null,list);var red=null,green=null,rs=-9,gs=-9,rc=null,gc=null;for(var i=0;i<list.size();i++){var s=list.get(i);var c=LD.getMethod('get',s.getClass()).invoke(null,s).getRGB(s);var r=c[0]-c[1]-c[2],g=c[1]-c[0]-c[2];if(r>rs){rs=r;red=s;rc=c;}if(g>gs){gs=g;green=s;gc=c;}}var set=IB.getMethod('setActive',red.getClass(),Java.type('java.lang.Boolean').TYPE);set.invoke(null,red,true);set.invoke(null,green,true);Java.type('java.lang.System').getProperties().put('lc.test.saber.green',green.mcc$modern());var p=server.getPlayerList().getPlayers().get(0);p.setItemInHand(Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,red.mcc$modern());var f=function(c){return c[0].toFixed(2)+','+c[1].toFixed(2)+','+c[2].toFixed(2);};out='sabers '+list.size()+' red '+f(rc)+' green '+f(gc)+' held '+!p.getMainHandItem().isEmpty()+' active '+IB.getMethod('isActive',red.getClass()).invoke(null,Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack').mcc$wrap(p.getMainHandItem()));}catch(e){out='error '+e;}});out
+expect ^green held true$ :: var out='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);p.setItemInHand(Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,Java.type('java.lang.System').getProperties().get('lc.test.saber.green'));out='green held '+!p.getMainHandItem().isEmpty();}catch(e){out='error '+e;}});out
+wait 40
+js lcN=0;lcErr='none';lcOn=false;lcT=null;lcStage=Java.type('net.neoforged.neoforge.client.event.RenderLevelStageEvent');lcIn=false;Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.bus.api.EventPriority').NORMAL,false,lcStage.class,new (Java.type('java.util.function.Consumer'))(function(e){if(!lcOn||lcIn||e.getStage()!=lcStage.Stage.AFTER_ENTITIES)return;lcIn=true;try{if(lcT==null)lcT=new (Java.type('com.mojang.blaze3d.pipeline.TextureTarget'))(320,180,true,false);var s=null,it=mc.level.entitiesForRendering().iterator();while(it.hasNext()){var n=it.next();if((''+n.getType()).indexOf('armor_stand')>=0)s=n;}if(s==null)lcErr='no stand';else if(Java.type('org.kylebeep.legacyconnector.client.SecondWorldView').renderWorld(s,1.0,lcT))lcN++;else lcErr='refused';}catch(x){lcErr='error '+x;}finally{lcIn=false;}})); 'listening'
+shot sv-hand-alone
+js lcOn=true;'on'
+wait 40
+expect ^second [1-9][0-9]+ none$ :: 'second '+lcN+' '+lcErr
+shot sv-hand-second
+js lcOn=false;mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_FRONT);'front'
+wait 40
+shot sv-third-alone
+js lcOn=true;lcN=0;'on'
+wait 40
+expect ^second [1-9][0-9]+ none$ :: 'second '+lcN+' '+lcErr
+shot sv-third-second
+js lcOn=false;'off'
+logabsent A legacy second world view could not be drawn

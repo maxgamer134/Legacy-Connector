@@ -1,0 +1,23 @@
+# Botania r1.8-249 (1.7.10): classes that redraw their icon each tick (InterpolatedIcon) do so all the time, as in 1.7.10, when no mod leaves out what nobody draws.
+# Run it without Sodium. The one with it: botania1710-own-sprites.
+mods: 1.7.10 Botania+r1.8-249
+mods: 1.7.10 Baubles
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /fill -8 100 -8 8 100 8 minecraft:stone
+cmd /tp @s 0.5 101 -4.5 0 10
+wait 60
+js lcT=Java.type; lcGL=lcT("org.lwjgl.opengl.GL45C"); lcB=lcT("org.lwjgl.BufferUtils"); lcAt=lcT("net.minecraft.client.renderer.texture.TextureAtlas"); lcF=lcT("org.kylebeep.legacyconnector.v1_7_10.client.OwnSpriteTicks1710").class.getDeclaredField("TICKED"); lcF.setAccessible(true); lcAll=function(a){return a.getTextures();}; lcHash=function(){var a=mc.getTextureManager().getTexture(lcAt.LOCATION_BLOCKS),o={};lcF.get(null).forEach(function(s){var m=lcAll(a).get(lcT("net.minecraft.resources.ResourceLocation").parse(s.mcc$modernName())),w=m.contents().width(),h=m.contents().height(),b=lcB.createByteBuffer(w*h*4);lcGL.glGetTextureSubImage(a.getId(),0,m.getX(),m.getY(),0,w,h,1,0x1908,0x1401,b);var x=7;for(var i=0;i<w*h*4;i++)x=(x*31+b.get(i))|0;o[String(m.contents().name())]=x;});return o;}; lcMoved=function(){var n=lcHash(),r=[];for(var k in n)if(n[k]!==lcOld[k])r.push(k);return r;}; "ready"
+js lcOld=lcHash(); "read"
+wait 37
+expect ^many move$ :: (function(){var r=lcMoved();return r.length>4&&r.join(" ").indexOf("shimmerrock")>=0?"many move":"only "+r.join(" ")+" move";})()
+cmd /fill -3 101 3 3 104 3 botania:shimmerrock
+wait 60
+shot own-sprites-plain-1
+wait 35
+shot own-sprites-plain-2
+cmd /give @s botania:shimmerrock
+wait 40
+expect ^without Sodium: looked true, marks with null$ :: (function(){var c=lcT("org.kylebeep.legacyconnector.v1_7_10.client.AtlasUV").class,f=function(n){var x=c.getDeclaredField(n);x.setAccessible(true);return x.get(null);};return "without Sodium: looked "+f("sodiumChecked")+", marks with "+f("sodiumMark");})()
+logabsent failed to redraw itself

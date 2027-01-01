@@ -1,0 +1,6 @@
+{"suite": "biomemakeover1201-dark-oak",
+ "jars": [
+  {"line": ["1.20.1", "biomemakeover-FORGE-1.20.1-1.11.4"], "file": "biomemakeover-FORGE-1.20.1-1.11.4.jar", "project": "jG8Q2YwT", "version": "ou8TDqX2", "size": 6780712, "sha1": "8093790297cc1c567184708aac6c8b98b5c8430c", "sha512": "f70b59d112e0dbfe82779ae13a614df23602f9a0e52727d6d39b59a1d236ba4c07219d51e7f2cab3234b6f038bb7c8a7af2546a0dafe62ec9de836a752035b05", "url": "https://cdn.modrinth.com/data/jG8Q2YwT/versions/ou8TDqX2/biomemakeover-FORGE-1.20.1-1.11.4.jar"},
+  {"line": ["1.20.1", "architectury-9.2.14-forge"], "file": "architectury-9.2.14-forge.jar", "project": "lhGA9TYQ", "version": "1MKTLiiG", "size": 580602, "sha1": "a52918a500ff421180a1cbd1a0cabee712134ec4", "sha512": "cf67f2050cafa00f0bee42e6d7bef77fdb808ac4f71742f7b4d6d5c1e6ffb49561a5a252f332d2b78a9767bdb5faa284611790dba303fbdc736ae36d794f61c7", "url": "https://cdn.modrinth.com/data/lhGA9TYQ/versions/1MKTLiiG/architectury-9.2.14-forge.jar"}
+ ],
+ "missing": []}

@@ -1,0 +1,204 @@
+# Speedster Heroes 1.12.2 (#635, "particle accelerator goes invisible after using it"): the 3x3x5 multiblock (master at 0 149 0, facing north) through a whole use:
+# built, turned on with the hammer, filled with seven buckets, powered until it is full, its chunk unloaded and loaded, the world closed and opened,
+# then a player sits down: lightning, an explosion of strength 7 and the speed force. The mod draws every part itself (render type INVISIBLE): a part that is connected draws
+# nothing, the master draws the model. So a part the explosion leaves behind must know on the client that its master is gone, or it is there and cannot be seen.
+# lcSeen compares the middle of the picture with one of the same place before anything was built.
+# judge (acc635-*): built: a box of 3x3x5 blocks. on, full, chunk, reopened: the machine's model from four sides, with its lights. after: every block that is left is drawn.
+mods: 1.12.2 LucraftCore-1.12.2
+mods: 1.12.2 SpeedsterHeroes-1.12.2
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule doTileDrops false
+cmd /time set 6000
+cmd /fill -20 148 -18 20 148 22 minecraft:obsidian
+cmd /fill -20 149 -18 20 160 22 minecraft:air
+cmd /gamemode creative @s
+js lcT=Java.type; lcP=lcT("net.minecraft.core.BlockPos"); lcBase={}; lcPix=function(){var r=null;mc.executeBlocking(function(){var i=lcT("net.minecraft.client.Screenshot").takeScreenshot(mc.getMainRenderTarget());try{var w=i.getWidth(),h=i.getHeight(),a=[];for(var x=-7;x<=7;x++)for(var y=-7;y<=7;y++){if(x==0||y==0)continue;a.push(i.getPixelRGBA(Math.floor(w/2+x*h/60),Math.floor(h/2+y*h/60)));}r=a;}finally{i.close();}});return r;}; lcSeen=function(k){var a=lcBase[k],b=lcPix(),n=0;for(var i=0;i<a.length;i++){var d=0;for(var s=0;s<24;s+=8)d=Math.max(d,Math.abs(((a[i]>>s)&255)-((b[i]>>s)&255)));if(d>20)n++;}return Math.round(100*n/a.length);}; lcOn=function(f){var o="not run";server.executeBlocking(function(){try{o=String(f(server.overworld()));}catch(e){o="error "+e;}});return o;}; lcTile=function(l,x,y,z){var b=l.getBlockEntity(new lcP(x,y,z));return b==null?null:b.legacy();}; lcGet=function(t,f){return t.getClass().getField(f).get(t);}; lcMaster=function(l){var t=lcTile(l,0,149,0);return t==null?"none":"enabled="+lcGet(t,"isEnabled")+" water="+Math.round(lcGet(t,"waterBuckets"))+" progress="+Math.round(lcGet(t,"progress"));}; lcParts=function(l){var c=0,o=0;for(var x=-1;x<2;x++)for(var y=149;y<152;y++)for(var z=0;z<5;z++){var t=lcTile(l,x,y,z);if(t==null||t.getClass().getSimpleName()!="TileEntityParticleAcceleratorPart")continue;if(lcGet(t,"isConnected"))c++;else o++;}return "connected="+c+" single="+o;}; "ready"
+cmd /tp @s 0.5 149 -4.5 0 15
+wait 30
+js lcBase["north"]=lcPix(); "noted"
+expect ^floor$ :: lcSeen("north")<10?"floor":"seen "+lcSeen("north")
+cmd /tp @s 0.5 149 9.5 180 15
+wait 30
+js lcBase["south"]=lcPix(); "noted"
+expect ^floor$ :: lcSeen("south")<10?"floor":"seen "+lcSeen("south")
+cmd /tp @s -6.0 149 2.5 -90 15
+wait 30
+js lcBase["west"]=lcPix(); "noted"
+expect ^floor$ :: lcSeen("west")<10?"floor":"seen "+lcSeen("west")
+cmd /tp @s 7.0 149 2.5 90 15
+wait 30
+js lcBase["east"]=lcPix(); "noted"
+expect ^floor$ :: lcSeen("east")<10?"floor":"seen "+lcSeen("east")
+cmd /fill -1 149 0 1 151 4 speedsterheroes:particle_accelerator_part
+cmd /setblock 0 149 0 speedsterheroes:particle_accelerator[meta=2]
+wait 20
+expect ^connected=0 single=44$ :: lcParts(mc.level)
+cmd /tp @s 0.5 149 -4.5 0 15
+wait 20
+expect ^drawn$ :: lcSeen("north")>=30?"drawn":"seen "+lcSeen("north")
+shot acc635-built-north
+cmd /tp @s 0.5 149 9.5 180 15
+wait 20
+expect ^drawn$ :: lcSeen("south")>=30?"drawn":"seen "+lcSeen("south")
+cmd /tp @s -6.0 149 2.5 -90 15
+wait 20
+expect ^drawn$ :: lcSeen("west")>=30?"drawn":"seen "+lcSeen("west")
+cmd /tp @s 7.0 149 2.5 90 15
+wait 20
+expect ^drawn$ :: lcSeen("east")>=30?"drawn":"seen "+lcSeen("east")
+cmd /tp @s 0.5 149 -4.5 0 15
+cmd /item replace entity @s weapon.mainhand with lucraftcore:hammer
+slot 0
+wait 10
+useat 0 149 0
+expect ^enabled=true water=0 progress=0$ :: lcMaster(mc.level)
+expect ^connected=44 single=0$ :: lcParts(mc.level)
+cmd /tp @s 0.5 149 -4.5 0 15
+wait 20
+expect ^drawn$ :: lcSeen("north")>=30?"drawn":"seen "+lcSeen("north")
+shot acc635-on-north
+cmd /tp @s 0.5 149 9.5 180 15
+wait 20
+expect ^drawn$ :: lcSeen("south")>=30?"drawn":"seen "+lcSeen("south")
+shot acc635-on-south
+cmd /tp @s -6.0 149 2.5 -90 15
+wait 20
+expect ^drawn$ :: lcSeen("west")>=30?"drawn":"seen "+lcSeen("west")
+shot acc635-on-west
+cmd /tp @s 7.0 149 2.5 90 15
+wait 20
+expect ^drawn$ :: lcSeen("east")>=30?"drawn":"seen "+lcSeen("east")
+shot acc635-on-east
+cmd /tp @s 0.5 149 -4.5 0 15
+wait 10
+cmd /item replace entity @s weapon.mainhand with minecraft:water_bucket
+wait 5
+useat 0 149 0
+wait 5
+cmd /item replace entity @s weapon.mainhand with minecraft:water_bucket
+wait 5
+useat 0 149 0
+wait 5
+cmd /item replace entity @s weapon.mainhand with minecraft:water_bucket
+wait 5
+useat 0 149 0
+wait 5
+cmd /item replace entity @s weapon.mainhand with minecraft:water_bucket
+wait 5
+useat 0 149 0
+wait 5
+cmd /item replace entity @s weapon.mainhand with minecraft:water_bucket
+wait 5
+useat 0 149 0
+wait 5
+cmd /item replace entity @s weapon.mainhand with minecraft:water_bucket
+wait 5
+useat 0 149 0
+wait 5
+cmd /item replace entity @s weapon.mainhand with minecraft:water_bucket
+wait 5
+useat 0 149 0
+wait 5
+cmd /item replace entity @s weapon.mainhand with minecraft:air
+expect ^enabled=true water=7 progress=0$ :: lcMaster(mc.level)
+# powered from below; full after 420 ticks
+cmd /setblock 0 148 0 minecraft:redstone_block
+wait 200
+expect ^running true$ :: (function(){var m=/progress=(\d+)/.exec(lcMaster(mc.level));return "running "+(m!=null&&+m[1]>0);})()
+cmd /tp @s 0.5 149 -4.5 0 15
+wait 20
+expect ^drawn$ :: lcSeen("north")>=30?"drawn":"seen "+lcSeen("north")
+cmd /tp @s 0.5 149 9.5 180 15
+wait 20
+expect ^drawn$ :: lcSeen("south")>=30?"drawn":"seen "+lcSeen("south")
+cmd /tp @s -6.0 149 2.5 -90 15
+wait 20
+expect ^drawn$ :: lcSeen("west")>=30?"drawn":"seen "+lcSeen("west")
+shot acc635-running-west
+cmd /tp @s 7.0 149 2.5 90 15
+wait 20
+expect ^drawn$ :: lcSeen("east")>=30?"drawn":"seen "+lcSeen("east")
+expect within 40 ^enabled=true water=7 progress=420$ :: lcMaster(mc.level)
+cmd /tp @s 0.5 149 -4.5 0 15
+wait 20
+expect ^drawn$ :: lcSeen("north")>=30?"drawn":"seen "+lcSeen("north")
+shot acc635-full-north
+cmd /tp @s 0.5 149 9.5 180 15
+wait 20
+expect ^drawn$ :: lcSeen("south")>=30?"drawn":"seen "+lcSeen("south")
+shot acc635-full-south
+cmd /tp @s -6.0 149 2.5 -90 15
+wait 20
+expect ^drawn$ :: lcSeen("west")>=30?"drawn":"seen "+lcSeen("west")
+shot acc635-full-west
+cmd /tp @s 7.0 149 2.5 90 15
+wait 20
+expect ^drawn$ :: lcSeen("east")>=30?"drawn":"seen "+lcSeen("east")
+shot acc635-full-east
+# the chunk unloads and comes back (the machine stands in the spawn chunks, which stay loaded otherwise)
+cmd /gamerule spawnChunkRadius 0
+cmd /tp @s 1200.5 150 1200.5
+expect within 60 ^gone$ :: mc.level.getBlockEntity(new lcP(0,149,0))==null?"gone":"there"
+expect within 60 ^unloaded$ :: lcOn(function(l){return l.getChunkSource().getChunkNow(0,0)==null?"unloaded":"loaded";})
+cmd /tp @s 0.5 149 -4.5 0 15
+expect within 60 ^enabled=true water=7 progress=420$ :: lcMaster(mc.level)
+expect ^connected=44 single=0$ :: lcParts(mc.level)
+cmd /tp @s 0.5 149 -4.5 0 15
+wait 20
+expect ^drawn$ :: lcSeen("north")>=30?"drawn":"seen "+lcSeen("north")
+shot acc635-chunk-north
+cmd /tp @s 0.5 149 9.5 180 15
+wait 20
+expect ^drawn$ :: lcSeen("south")>=30?"drawn":"seen "+lcSeen("south")
+cmd /tp @s -6.0 149 2.5 -90 15
+wait 20
+expect ^drawn$ :: lcSeen("west")>=30?"drawn":"seen "+lcSeen("west")
+cmd /tp @s 7.0 149 2.5 90 15
+wait 20
+expect ^drawn$ :: lcSeen("east")>=30?"drawn":"seen "+lcSeen("east")
+reload
+wait 60
+expect within 60 ^enabled=true water=7 progress=420$ :: lcMaster(mc.level)
+expect ^connected=44 single=0$ :: lcParts(mc.level)
+cmd /tp @s 0.5 149 -4.5 0 15
+wait 20
+expect ^drawn$ :: lcSeen("north")>=30?"drawn":"seen "+lcSeen("north")
+shot acc635-reopened-north
+cmd /tp @s 0.5 149 9.5 180 15
+wait 20
+expect ^drawn$ :: lcSeen("south")>=30?"drawn":"seen "+lcSeen("south")
+shot acc635-reopened-south
+cmd /tp @s -6.0 149 2.5 -90 15
+wait 20
+expect ^drawn$ :: lcSeen("west")>=30?"drawn":"seen "+lcSeen("west")
+shot acc635-reopened-west
+cmd /tp @s 7.0 149 2.5 90 15
+wait 20
+expect ^drawn$ :: lcSeen("east")>=30?"drawn":"seen "+lcSeen("east")
+shot acc635-reopened-east
+# the use itself
+cmd /tp @s 0.5 149 -4.5 0 15
+wait 10
+useat 0 149 0
+expect within 20 ^speedsterheroes:speedforce$ :: lcOn(function(l){var p=lcT("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122").wrap(server.getPlayerList().getPlayers().get(0));var s=lcT("lucraft.mods.lucraftcore.superpowers.SuperpowerHandler").getSuperpower(p);return s==null?"none":s.getRegistryName();})
+wait 40
+js log.info("ACC635 server "+lcOn(function(l){return lcMaster(l)+" "+lcParts(l);})+" client "+lcMaster(mc.level)+" "+lcParts(mc.level)); "logged"
+# what is left is the same on both sides; without the master, or with a part missing, no part is connected
+expect ^same .*connected=0 :: (function(){var s=lcOn(function(l){return lcMaster(l)+" "+lcParts(l);}),c=lcMaster(mc.level)+" "+lcParts(mc.level);return (s==c?"same ":"differs client "+c+" server ")+s;})()
+cmd /tp @s 0.5 149 -4.5 0 15
+wait 20
+shot acc635-after-north
+cmd /tp @s 0.5 149 9.5 180 15
+wait 20
+shot acc635-after-south
+cmd /tp @s -6.0 149 2.5 -90 15
+wait 20
+shot acc635-after-west
+cmd /tp @s 7.0 149 2.5 90 15
+wait 20
+shot acc635-after-east
+logabsent Legacy renderer .* failed

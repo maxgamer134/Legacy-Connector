@@ -1,0 +1,45 @@
+# #742: Lycanites Mobs' blocks and creatures are registered by an object the mod puts on its mod bus; the class is annotated for the game bus as well.
+# A creature is drawn and lives with its AI, a forge opens, the creative tabs build (a block without its item made an empty stack, which a tab refuses),
+# and every creature type and block with a renderer is surveyed.
+failures: all
+mods: 1.20.1 lycanitesmobs-0.1.1-alpha
+world: minecraft:flat
+wait 40
+expect ^CONTENT block=true item=true entity=true$ :: (function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),L=Java.type('net.minecraft.resources.ResourceLocation'),id=function(n){return L.fromNamespaceAndPath('lycanitesmobs',n);};return 'CONTENT block='+R.BLOCK.containsKey(id('desertstone'))+' item='+R.ITEM.containsKey(id('desertstone'))+' entity='+R.ENTITY_TYPE.containsKey(id('spriggan'));})()
+expect ^TABS ok [1-9] :: (function(){var o='TABS';mc.executeBlocking(function(){var T=Java.type('net.minecraft.core.registries.BuiltInRegistries').CREATIVE_MODE_TAB;try{Java.type('net.minecraft.world.item.CreativeModeTabs').tryRebuildTabContents(mc.player.connection.enabledFeatures(),true,mc.level.registryAccess());var n=0;T.holders().toList().forEach(function(h){if(h.key().location().getNamespace()=='lycanitesmobs'&&h.value().getDisplayItems().size()>0)n++;});o+=' ok '+n;}catch(e){o+=' error '+e;}});return o;})()
+cmd /gamemode creative @s
+cmd /fill -12 148 -12 12 148 12 minecraft:smooth_stone
+cmd /fill -12 149 -12 12 158 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 15
+cmd /clear @s
+wait 20
+cmd /difficulty easy
+cmd /time set day
+cmd /summon lycanitesmobs:spriggan -2.5 149 6.5 {NoAI:1b,Rotation:[180f,0f]}
+wait 30
+expect ^SEEN lycanitesmobs:spriggan [1-9] :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,i=mc.level.entitiesForRendering().iterator(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');while(i.hasNext())if(''+BR.ENTITY_TYPE.getKey(i.next().getType())=='lycanitesmobs:spriggan')n++;return 'SEEN lycanitesmobs:spriggan '+n;}catch(e){return 'ERR '+e;}}})).get()
+cmd /summon lycanitesmobs:maka 2.5 149 7.5 {NoAI:1b,Rotation:[180f,0f]}
+wait 30
+expect ^SEEN lycanitesmobs:maka [1-9] :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,i=mc.level.entitiesForRendering().iterator(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');while(i.hasNext())if(''+BR.ENTITY_TYPE.getKey(i.next().getType())=='lycanitesmobs:maka')n++;return 'SEEN lycanitesmobs:maka '+n;}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+shot creatures
+cmd /kill @e[type=!player]
+wait 20
+cmd /setblock 0 149 3 lycanitesmobs:equipmentforge_lesser
+wait 10
+expect ^BLOCK lycanitesmobs:equipmentforge_lesser$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var a='0 149 3'.split(' ');return 'BLOCK '+BR.BLOCK.getKey(p.serverLevel().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(a[0]|0,a[1]|0,a[2]|0)).getBlock());}catch(e){return 'ERR '+e;}}})).get()
+expect ^used (SUCCESS|CONSUME) :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var a='0 149 3'.split(' '),pos=new (Java.type('net.minecraft.core.BlockPos'))(a[0]|0,a[1]|0,a[2]|0);var hit=new (Java.type('net.minecraft.world.phys.BlockHitResult'))(Java.type('net.minecraft.world.phys.Vec3').atCenterOf(pos),Java.type('net.minecraft.core.Direction').NORTH,pos,false);return 'used '+mc.gameMode.useItemOn(mc.player,Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,hit);}catch(e){return 'ERR '+e;}}})).get()
+expect ^EquipmentForgeScreen$ :: mc.screen==null?'none':mc.screen.getClass().getSimpleName()
+wait 20
+wait 10
+shot forge
+expect ^closed$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{mc.player.closeContainer();mc.setScreen(null);return 'closed';}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+inv
+wait 20
+shot creative
+expect ^closed$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{mc.player.closeContainer();mc.setScreen(null);return 'closed';}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+# Fear removes itself in its first tick without a player to haunt (EntityFear's own aiStep)
+survey entities known=GONE@lycanitesmobs:fear
+survey blocks

@@ -1,0 +1,34 @@
+# Mega Loot 0.2.40 (1.12.2, #391): the Cosmetic Transmutation Table deleted the item about half the time it was taken out. The mod reads slot 36 as the item
+# put in and slot 37 as the changed copy: taking either one hands over one sword and empties the table. Real mouse clicks on the open screen, quick and slow;
+# counted on the server.
+# As in the mod's own code: a sword put in with a slightly moving mouse goes the drag way, for which the mod makes no copy; a click on the empty second place
+# then clears the first one. The two last lines only state that way (DRAG), they are not a loss of ours.
+# judge: the first shot shows the table's screen with one sword in the upper middle place and one below it; the second one an empty table and one sword in the inventory.
+mods: 1.12.2 megaloot-1.12.2-0.2.40
+mods: . curios-neoforge-9.5.1
+cmd /gamerule doMobSpawning false
+cmd /fill -4 148 -4 4 148 4 minecraft:stone
+cmd /setblock 0 149 2 megaloot:skin_table
+cmd /tp @s 0.5 149 0.5 0 20
+cmd /gamemode survival @s
+cmd /clear @s
+cmd /give @s megaloot:weaponsword
+wait 20
+js lcZ=Java.type("java.lang.Thread");lcId=function(s){return s.isEmpty()?"-":String(Java.type("net.minecraft.core.registries.BuiltInRegistries").ITEM.getKey(s.getItem()));}; "x"
+js lcAt=function(i,drag){mc.executeBlocking(function(){var s=mc.screen,q=mc.player.containerMenu.slots.get(i),x=s.getGuiLeft()+q.x+8,y=s.getGuiTop()+q.y+8;s.mouseClicked(x,y,0);if(drag)s.mouseDragged(x+1,y,0,1,0);s.mouseReleased(x,y,0);});}; "x"
+js lcHome=function(){var r=-1;mc.executeBlocking(function(){var l=mc.player.containerMenu.slots;for(var i=0;i<36;i++)if(lcId(l.get(i).getItem())=="megaloot:weaponsword"){r=i;break;}});return r;}; "x"
+js lcState=function(){return String(server.submit(new (Java.type("java.util.function.Supplier"))({get:function(){var p=server.getPlayerList().getPlayers().get(0),m=p.containerMenu,n=0;for(var i=0;i<p.getInventory().getContainerSize();i++)if(lcId(p.getInventory().getItem(i))=="megaloot:weaponsword")n+=p.getInventory().getItem(i).getCount();var c=lcId(m.getCarried())=="megaloot:weaponsword"?m.getCarried().getCount():0;return "own="+n+" hand="+c+" in="+(m.slots.size()>37?lcId(m.slots.get(36).getItem())+" out="+lcId(m.slots.get(37).getItem()):"no table");}})).get());}; "x"
+js lcRound=function(take,pause,drag){var h=lcHome();if(h<0)return "no sword before";lcAt(h);lcZ.sleep(300);lcAt(36,drag);lcZ.sleep(pause);if(take!=36)lcZ.sleep(100);var a=lcState();lcAt(take);lcZ.sleep(300);var b=lcState();lcAt(h);lcZ.sleep(300);return a+" -> "+b+" -> "+lcState();}; "x"
+js lcMany=function(take){var bad=[],n=0;for(var k=0;k<8;k++){var r=lcRound(take,[50,150,300,600][k%4],false);n++;log.info("SCENARIO skin table "+take+": "+r);if(!/hand=1 in=(-|minecraft:air) out=(-|minecraft:air) -> own=1 hand=0 in=(-|minecraft:air) out=(-|minecraft:air)$/.test(r))bad.push(k+": "+r);}return "rounds="+n+" bad="+bad.length+" "+bad.join(" | ");}; "x"
+useat 0 149 2
+wait 20
+expect ^own=1 hand=0 in=- out=-$ :: lcState()
+expect ^own=0 hand=0 in=megaloot:weaponsword out=megaloot:weaponsword$ :: (function(){var h=lcHome();lcAt(h);lcZ.sleep(300);lcAt(36);lcZ.sleep(400);return lcState();})()
+shot megaloot1122-skin-table-in
+expect ^own=1 hand=0 in=- out=-$ :: (function(){lcAt(36);lcZ.sleep(400);lcAt(0);lcZ.sleep(400);return lcState();})()
+expect ^rounds=8 bad=0 :: lcMany(36)
+expect ^rounds=8 bad=0 :: lcMany(37)
+shot megaloot1122-skin-table-out
+# with a moving mouse: no copy, and the sword comes back from the place it lies in
+expect ^own=0 hand=0 in=megaloot:weaponsword out=- -> own=0 hand=1 in=- out=- -> own=1 :: lcRound(36,400,true)
+close

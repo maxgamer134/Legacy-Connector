@@ -1,0 +1,20 @@
+# Pictures the layer composes from the game's own (the old icons sheet, widgets, a mob's old skin) follow a resource pack chosen while the game runs: the same
+# texture number, the new pack's art. The scene writes a pack that paints one heart and the button blue at twice their size, chooses it, and reads the pixels of
+# the textures: the sheets grow with the pack, and the half heart beside the blue one is the game's own.
+failures: all
+mods: 1.7.10 Baubles
+mods: 1.12.2 Baubles
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /tp @s 0.5 -58 0.5 0 15
+wait 60
+js B="org.kylebeep.legacyconnector."; icons=Java.type(B+"v1_7_10.client.LegacyIcons"); widgets=Java.type(B+"v1_7_10.client.LegacyWidgets"); skins=Java.type(B+"v1_7_10.client.LegacyEntityTextures"); glC=Java.type("org.lwjgl.opengl.GL11C"); pixelOf=function(loc,x,y){var t=mc.getTextureManager().getTexture(loc); var old=glC.glGetInteger(0x8069); glC.glBindTexture(3553,t.getId()); var w=glC.glGetTexLevelParameteri(3553,0,0x1000), h=glC.glGetTexLevelParameteri(3553,0,0x1001); var b=Java.type("org.lwjgl.BufferUtils").createIntBuffer(w*h); glC.glPixelStorei(0x0D02,0); glC.glPixelStorei(0x0D05,4); glC.glGetTexImage(3553,0,0x1908,0x1401,b); glC.glBindTexture(3553,old); return b.get((y*w/256|0)*w+(x*w/256|0));}; sizeOf=function(loc){var t=mc.getTextureManager().getTexture(loc); var old=glC.glGetInteger(0x8069); glC.glBindTexture(3553,t.getId()); var w=glC.glGetTexLevelParameteri(3553,0,0x1000); glC.glBindTexture(3553,old); return w;}; blue=-65536; ids=""; "ready"
+expect ^used: heart false button false$ :: (function(){icons.ensure(); widgets.ensure(); skins.steve(); plainNext=pixelOf(icons.LOCATION,65,4); ids=""+mc.getTextureManager().getTexture(icons.LOCATION).getId()+","+mc.getTextureManager().getTexture(widgets.LOCATION).getId(); return "used: heart "+(pixelOf(icons.LOCATION,56,3)==blue)+" button "+(pixelOf(widgets.LOCATION,100,76)==blue);})()
+expect ^chosen$ :: (function(){var F=Java.type("java.nio.file.Files"), root=mc.getResourcePackDirectory().resolve("zz-blue"), S=Java.type("java.lang.String"), N=Java.type("com.mojang.blaze3d.platform.NativeImage"); var put=function(path,w,h){var p=root.resolve("assets/minecraft/textures/gui/sprites/"+path); F.createDirectories(p.getParent()); var i=new N(w,h,false); i.fillRect(0,0,w,h,blue); i.writeToFile(p); i.close();}; put("hud/heart/full.png",18,18); put("widget/button.png",400,40); F.writeString(root.resolve("pack.mcmeta"),'{"pack":{"pack_format":34,"description":"blue"}}'); var r=mc.getResourcePackRepository(); r.reload(); var l=new (Java.type("java.util.ArrayList"))(r.getSelectedIds()); l.add("file/zz-blue"); r.setSelected(l); if(!r.getSelectedIds().contains("file/zz-blue")) return "not selected "+r.getAvailableIds(); mc.tell(function(){mc.reloadResourcePacks();}); return "chosen";})()
+wait 200
+expect within 120 ^OVERLAY none$ :: mc.getOverlay()==null?"OVERLAY none":"OVERLAY there"
+expect ^after: heart true button true sizes 512 512 half heart true same number true$ :: (function(){icons.ensure(); widgets.ensure(); return "after: heart "+(pixelOf(icons.LOCATION,56,3)==blue)+" button "+(pixelOf(widgets.LOCATION,100,76)==blue)+" sizes "+sizeOf(icons.LOCATION)+" "+sizeOf(widgets.LOCATION)+" half heart "+(pixelOf(icons.LOCATION,65,4)==plainNext&&plainNext!=blue)+" same number "+(ids==""+mc.getTextureManager().getTexture(icons.LOCATION).getId()+","+mc.getTextureManager().getTexture(widgets.LOCATION).getId());})()
+shot after-blue
+js (function(){var N=Java.type("com.mojang.blaze3d.platform.NativeImage"); var out=mc.gameDirectory.toPath().resolve("control/out"); Java.type("java.nio.file.Files").createDirectories(out); var save=function(loc,name){var w=sizeOf(loc), i=new N(w,w,false); mc.getTextureManager().getTexture(loc).bind(); i.downloadTexture(0,false); i.writeToFile(out.resolve(name)); i.close();}; save(icons.LOCATION,"sheet-icons.png"); save(widgets.LOCATION,"sheet-widgets.png"); return "saved";})()

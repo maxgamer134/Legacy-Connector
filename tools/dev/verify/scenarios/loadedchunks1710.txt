@@ -1,0 +1,6 @@
+# 1.7.10's ChunkProviderServer.loadedChunks holds the loaded chunks (mods walk it for per-chunk work); it was always empty.
+mods: 1.7.10 Baubles-1.7.10
+world: minecraft:flat
+wait 100
+expect ^LOADED true true$ :: (function(){var out='not run';server.executeBlocking(function(){try{var B=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge'),E=Java.type('legacyconnector.v1_7_10.net.minecraft.entity.Entity'),P=Java.type('legacyconnector.v1_7_10.net.minecraft.world.gen.ChunkProviderServer');var pl=server.getPlayerList().getPlayers().get(0);var w=E['mcc$get$worldObj'](B.wrap(pl));var l=P['mcc$get$loadedChunks'](w.getChunkProvider());var here=false;for(var i=0;i<l.size();i++){var c=l.get(i);if(c.xPosition==(pl.getBlockX()>>4)&&c.zPosition==(pl.getBlockZ()>>4))here=true;}out='LOADED '+(l.size()>=25)+' '+here;}catch(e){out=String(e);}});return out;})()
+logabsent ConcurrentModificationException

@@ -1,0 +1,19 @@
+# Old mods beside each other, as in a pack: fluids and their buckets are listed under the mod that made them (Thaumcraft, MineFactory Reloaded, Ender IO), the
+# experience bucket's former id still finds it, and a structure whose one-word name another mod uses too has its mod's initials (Shadow World's runes: ChromatiCraft has
+# a folder runes), its former id still finding it.
+mods: 1.7.10 shadowworld-1.3.3
+mods: 1.7.10 ChromatiCraft
+mods: 1.7.10 DragonAPI
+mods: 1.7.10 CoFHCore-[1.7.10]
+mods: 1.7.10 MineFactoryReloaded-[1.7.10]
+mods: 1.7.10 Thaumcraft-1.7.10-4.2.3.5
+mods: 1.7.10 Baubles
+mods: 1.12.2 EnderIO-1.12.2-5.3.72
+mods: 1.12.2 EnderCore-1.12.2
+failures: all
+world: minecraft:normal
+cmd /gamemode creative @s
+wait 60
+expect ^FLUIDS [1-9][0-9]* under the layer 0 +unnamed buckets 0 .*fluxgoo.*mobessence :: (function(){var J=Java.type,R=J('net.minecraft.core.registries.BuiltInRegistries'),I=J('net.minecraft.client.resources.language.I18n'),RL=J('net.minecraft.resources.ResourceLocation'),l=[],own=[],raw=[],it=R.FLUID.iterator();while(it.hasNext()){var f=it.next(),id=R.FLUID.getKey(f),ns=String(id.getNamespace());if(ns=='minecraft'||ns=='neoforge')continue;if(ns=='legacyconnector')own.push(String(id));var b=f.getBucket(),k=b.getDescriptionId();if(String(R.ITEM.getKey(b))!='minecraft:air'&&String(I.get(k))==String(k))raw.push(k);l.push(String(id));}return 'FLUIDS '+l.length+' under the layer '+own.length+' '+own.join(' ')+' unnamed buckets '+raw.length+' '+raw.join(' ')+' | '+l.join(' ');})()
+expect ^XP (?!minecraft:|legacyconnector:)\S+:xpjuice_bucket [A-Z] :: (function(){var J=Java.type,R=J('net.minecraft.core.registries.BuiltInRegistries').ITEM,RL=J('net.minecraft.resources.ResourceLocation'),i=R.get(RL.parse('legacyconnector:xpjuice_bucket'));return 'XP '+R.getKey(i)+' '+J('net.minecraft.client.resources.language.I18n').get(i.getDescriptionId());})()
+expect ^STRUCTURES [1-9][0-9]* old name leads to shadowworld:sw_runes :: (function(){var J=Java.type,r=server.registryAccess().registryOrThrow(J('net.minecraft.core.registries.Registries').STRUCTURE),RL=J('net.minecraft.resources.ResourceLocation'),l=[],it=r.keySet().iterator();while(it.hasNext()){var id=String(it.next());if(!/^(minecraft|neoforge):/.test(id))l.push(id);}l.sort();var old=r.get(RL.parse('shadowworld:runes'));return 'STRUCTURES '+l.length+' old name leads to '+(old==null?'nothing':r.getKey(old))+' | '+l.join(' ');})()

@@ -10,7 +10,7 @@ cmd /tp @s 0.5 149 0.5 0 45
 wait 40
 expect ^placed true$ :: (function(){var r='none';server.executeBlocking(function(){try{var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,P=Java.type('net.minecraft.core.BlockPos'),it=R.keySet().iterator(),id=null;while(it.hasNext()){var k=it.next();if(k.getNamespace()=='fiskheroes'&&/pizza_?box|boxed_?pizza/i.test(''+k.getPath()))id=k;}if(id==null){r='no pizza box';return;}var l=server.overworld(),pos=new P(0,149,2);l.setBlockAndUpdate(pos,R.get(id).defaultBlockState());r='placed '+(l.getBlockEntity(pos)!=null);}catch(x){r='err '+x;}});return r;})()
 wait 10
-look 0 47
+look 0 37
 wait 5
 use
 wait 30

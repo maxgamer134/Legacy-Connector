@@ -1,0 +1,57 @@
+# TerraForged 0.2.16 (1.16.5): a world of its world type made without the Customize button, saved, left and opened again, and once more after a full restart: level.dat has the seed and
+# every dimension, and the generators, biome sources and the height of the land are the same. Then a copy of that world without its settings, as a save leaves it that could not
+# write one generator: whether the game opens it, or with the "Safe Mode" its error screen offers.
+# judge: -made, -again: the same land from the same place.
+#   NOPERF=1 SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh terraforged1165-world-reopened
+mods: 1.16.5 TerraForged-1.16.5
+failures: all
+js T=Java.type;SY=function(f){var o=['none'];server.executeBlocking(function(){try{o[0]=''+f(server.getPlayerList().getPlayers().get(0),server.overworld());}catch(e){o[0]='failed '+e;log.warn('SY',e);}});return o[0];};CL=function(f){var o=['none'];mc.executeBlocking(function(){try{o[0]=''+f();}catch(e){o[0]='failed '+e;log.warn('CL',e);}});return o[0];};CW=T("net.minecraft.client.gui.screens.worldselection.CreateWorldScreen");I18=T("net.minecraft.client.resources.language.I18n");CUR=function(v){var M=T("legacyconnector."+v+".net.minecraft.client.Minecraft");return M["mcc$get$currentScreen"](M.getMinecraft());};KIDS=function(){var o=[],go=function(l){for(var c of l){o.push(c);if(c.children&&!(c.getMessage))go(c.children());}};go(mc.screen.children());return o;};CLICKON=function(text){return CL(function(){for(var c of KIDS())if(c.getMessage&&c.getMessage().getString()==text){if(!c.active)return "grey "+text;mc.screen.mouseClicked(c.getX()+3,c.getY()+3,0);if(mc.screen!=null)mc.screen.mouseReleased(c.getX()+3,c.getY()+3,0);return "clicked "+text;}return "no "+text;});};TAB=function(n){return CL(function(){var f=CW.class.getDeclaredField("tabNavigationBar");f.setAccessible(true);f.get(mc.screen).selectTab(n,false);return "tab";});};TYPE=function(re){return CL(function(){var s=mc.screen.getUiState();for(var e of s.getNormalPresetList()){var k=""+e.preset().unwrapKey().get().location();if(re.test(k)){s.setWorldType(e);return "type "+k;}}return "no type";});};OPEN=function(){mc.execute(function(){CW.openFresh(mc,null);});return "opened";};LEAVE=function(){mc.execute(function(){var G=T("net.minecraft.client.gui.screens.GenericMessageScreen"),C=T("net.minecraft.network.chat.Component"),S=T("net.minecraft.client.gui.screens.TitleScreen");mc.level.disconnect();mc.disconnect(new G(C.translatable("menu.savingLevel")));mc.setScreen(new S());});return "left";};NAME=function(n){return CL(function(){mc.screen.getUiState().setName(n);return "named";});};OBTN=function(v,re){return CL(function(){for(var b of CUR(v)["mcc$buttons"]()){if(!re.test(b.displayString))continue;var x=v=="v1_7_10"?b.xPosition:b.x,y=v=="v1_7_10"?b.yPosition:b.y;mc.screen.mouseClicked(x+3,y+3,0);if(mc.screen!=null)mc.screen.mouseReleased(x+3,y+3,0);return "pressed "+b.displayString;}return "no button";});};FD=function(o,n){var c=o.getClass();while(c!=null){try{var f=c.getDeclaredField(n);f.setAccessible(true);return f.get(o);}catch(e){c=c.getSuperclass();}}return null;};DATA=function(){return ""+FD(FD(mc.screen,"instance"),"settingsData");};TOG=function(){return CL(function(){var seen=0,r="none";var f=T("java.util.function.Consumer");var pages=FD(mc.screen,"pages"),pg=pages[FD(mc.screen,"pageIndex")];pg.visit(new f(function(pane){for(var e of pane.children())for(var c of e.children()){if(!/TFToggle$/.test(c.getClass().getName())||r!="none")continue;var was=c.getMessage().getString();c.mouseClicked(c.getX()+3,c.getY()+3,0);r=was+" -> "+c.getMessage().getString();}}));return r;});};SRV=function(){return SY(function(p,l){var g=l.getChunkSource().getGenerator();if(g.forSeed)g=g.forSeed(l.getSeed());log.info("GENERATOR "+g.getClass().getName()+" "+l.getSeed());return ""+FD(new (T("com.terraforged.mod.client.gui.screen.Instance"))(FD(g.getContext(),"terraSettings")),"settingsData");});};"ready"
+js W=load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/saved-worlds.js").normalize().toAbsolutePath()))(mc);"ready"
+wait 20
+js LEAVE()
+wait 60
+js OPEN()
+wait 40
+js NAME("Plain")
+expect ^type terraforged: :: TYPE(/^terraforged:/)
+wait 10
+expect ^clicked :: CLICKON(I18.get("selectWorld.create"))
+expect within 200 ^in$ :: W.where()
+wait 100
+expect ^kept :: W.keep("Plain")
+expect overworld=TFChunkGenerator/TFBiomeProvider/ :: W.live()
+expect ^saved true$ :: W.save()
+expect ^seed -?\d+ [3-9] dimensions .*minecraft:overworld=\S+ :: W.file("Plain")
+shot terraforged-reopened-made
+js W.leave()
+wait 80
+js W.open("Plain")
+expect within 200 ^in$ :: W.where()
+wait 60
+expect ^same$ :: W.same("Plain")
+expect ^seed -?\d+ [3-9] dimensions .*minecraft:overworld=\S+ :: W.file("Plain")
+restart
+wait 60
+js T=Java.type;SY=function(f){var o=['none'];server.executeBlocking(function(){try{o[0]=''+f(server.getPlayerList().getPlayers().get(0),server.overworld());}catch(e){o[0]='failed '+e;log.warn('SY',e);}});return o[0];};CL=function(f){var o=['none'];mc.executeBlocking(function(){try{o[0]=''+f();}catch(e){o[0]='failed '+e;log.warn('CL',e);}});return o[0];};CW=T("net.minecraft.client.gui.screens.worldselection.CreateWorldScreen");I18=T("net.minecraft.client.resources.language.I18n");CUR=function(v){var M=T("legacyconnector."+v+".net.minecraft.client.Minecraft");return M["mcc$get$currentScreen"](M.getMinecraft());};KIDS=function(){var o=[],go=function(l){for(var c of l){o.push(c);if(c.children&&!(c.getMessage))go(c.children());}};go(mc.screen.children());return o;};CLICKON=function(text){return CL(function(){for(var c of KIDS())if(c.getMessage&&c.getMessage().getString()==text){if(!c.active)return "grey "+text;mc.screen.mouseClicked(c.getX()+3,c.getY()+3,0);if(mc.screen!=null)mc.screen.mouseReleased(c.getX()+3,c.getY()+3,0);return "clicked "+text;}return "no "+text;});};TAB=function(n){return CL(function(){var f=CW.class.getDeclaredField("tabNavigationBar");f.setAccessible(true);f.get(mc.screen).selectTab(n,false);return "tab";});};TYPE=function(re){return CL(function(){var s=mc.screen.getUiState();for(var e of s.getNormalPresetList()){var k=""+e.preset().unwrapKey().get().location();if(re.test(k)){s.setWorldType(e);return "type "+k;}}return "no type";});};OPEN=function(){mc.execute(function(){CW.openFresh(mc,null);});return "opened";};LEAVE=function(){mc.execute(function(){var G=T("net.minecraft.client.gui.screens.GenericMessageScreen"),C=T("net.minecraft.network.chat.Component"),S=T("net.minecraft.client.gui.screens.TitleScreen");mc.level.disconnect();mc.disconnect(new G(C.translatable("menu.savingLevel")));mc.setScreen(new S());});return "left";};NAME=function(n){return CL(function(){mc.screen.getUiState().setName(n);return "named";});};OBTN=function(v,re){return CL(function(){for(var b of CUR(v)["mcc$buttons"]()){if(!re.test(b.displayString))continue;var x=v=="v1_7_10"?b.xPosition:b.x,y=v=="v1_7_10"?b.yPosition:b.y;mc.screen.mouseClicked(x+3,y+3,0);if(mc.screen!=null)mc.screen.mouseReleased(x+3,y+3,0);return "pressed "+b.displayString;}return "no button";});};FD=function(o,n){var c=o.getClass();while(c!=null){try{var f=c.getDeclaredField(n);f.setAccessible(true);return f.get(o);}catch(e){c=c.getSuperclass();}}return null;};DATA=function(){return ""+FD(FD(mc.screen,"instance"),"settingsData");};TOG=function(){return CL(function(){var seen=0,r="none";var f=T("java.util.function.Consumer");var pages=FD(mc.screen,"pages"),pg=pages[FD(mc.screen,"pageIndex")];pg.visit(new f(function(pane){for(var e of pane.children())for(var c of e.children()){if(!/TFToggle$/.test(c.getClass().getName())||r!="none")continue;var was=c.getMessage().getString();c.mouseClicked(c.getX()+3,c.getY()+3,0);r=was+" -> "+c.getMessage().getString();}}));return r;});};SRV=function(){return SY(function(p,l){var g=l.getChunkSource().getGenerator();if(g.forSeed)g=g.forSeed(l.getSeed());log.info("GENERATOR "+g.getClass().getName()+" "+l.getSeed());return ""+FD(new (T("com.terraforged.mod.client.gui.screen.Instance"))(FD(g.getContext(),"terraSettings")),"settingsData");});};"ready"
+js W=load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/saved-worlds.js").normalize().toAbsolutePath()))(mc);"ready"
+js W.leave()
+wait 80
+js W.open("Plain")
+expect within 200 ^in$ :: W.where()
+wait 60
+expect ^same$ :: W.same("Plain")
+shot terraforged-reopened-again
+js W.leave()
+wait 80
+expect ^copied true NO SETTINGS$ :: W.damage("Plain","Damaged")
+js W.open("Damaged")
+wait 200
+# the answer of this step is the finding: "in", or the screen that stands in the way
+expect ^(in|\w+Screen)$ :: W.where()
+shot terraforged-reopened-damaged
+# the way the screen offers: "Safe Mode" (a world that opened has no such button)
+expect ^(clicked|no) :: mc.screen==null?"no screen":CLICKON(I18.get("datapackFailure.safeMode"))
+wait 200
+expect ^(in|\w+Screen)$ :: W.where()
+shot terraforged-reopened-damaged-safe
+logabsent Unregistered holder|NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|ClassCastException|VerifyError

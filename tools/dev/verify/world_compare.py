@@ -2,7 +2,7 @@
 """Compares two fresh worlds of one seed: what tools/dev/server-scripts/scenarios/world-fingerprint.js wrote in each launch of a suite with
 `# fresh-world: yes`, and the order the chunks of 1.12.2 dimensions were populated in (LC_POPULATE_AUDIT=1).
 
-  world_compare.py <fingerprint folder> [<game log of launch 1> <game log of launch 2> ...]      after a run: run-verify/<suite>/fingerprint and
+  world_compare.py [--require-villages] <fingerprint folder> [<game log of launch 1> <game log of launch 2> ...]  after a run: run-verify/<suite>/fingerprint and
                                                                                          build/devtools/verify-<suite>-gradle.log, -gradle-launch2.log
 
   world_compare.py record <fingerprint folder> | <metrics.json of a job>      after a run of owed-samegen-control: writes world-control.json next to this file
@@ -12,7 +12,8 @@ is decorated first depends on its worker threads. world-control.json holds what 
 goes beyond that is listed.
 
 A difference is reported and is no failure: the order chunks are populated in may differ between runs, and with it what a generator that reaches into its
-neighbours leaves (docs/wiki/World-Generation.md, "Same seed, same place?"). Exit 1 only when a launch wrote no complete file or not the same area.
+neighbours leaves (docs/wiki/World-Generation.md, "Same seed, same place?"). The fixed-seed village suite additionally requires identical village pieces
+and rejects a run with no legacy building.
 """
 import json
 import os
@@ -43,13 +44,13 @@ def load(path):
     return areas, blocks, starts, complete
 
 
-def pieces(path):
+def pieces(path, villages_only=False):
     """{dimension: {"building at box"}} of a world written with LC_FINGERPRINT_VILLAGE=1."""
     out = {}
     with open(path, encoding="utf-8") as f:
         for line in f:
             p = line.rstrip("\n").split("\t")
-            if p[0] == "piece" and len(p) == 6:
+            if p[0] == "piece" and len(p) == 6 and (not villages_only or p[3].startswith("minecraft:village_")):
                 out.setdefault(p[1], set()).add("%s at %s" % (p[4], p[5]))
     return out
 
@@ -65,6 +66,23 @@ def orders(log):
     for dim, chunk in ORDER.findall(log):
         out.setdefault(dim, []).append(chunk)
     return out
+
+
+def swapped(a, b, area):
+    """(chunks of the area in a, in b, in one of them only, pairs of touching chunks, pairs whose order differs). area: chunks to look at, all when none of them is
+    in either list. Only touching chunks count: what one builds can depend on the other having been first. The chunks at a dimension's spawn come before the player
+    does, in no order at all, and stand at the head of both lists."""
+    if not area.intersection(a) and not area.intersection(b):
+        area = set(a) | set(b)
+    first, second = ({c: i for i, c in reversed(list(enumerate(order))) if c in area} for order in (a, b))
+    both = {tuple(map(int, c.split(","))): (first[c], second[c]) for c in first if c in second}
+    pairs = moved = 0
+    for (x, z), (i, j) in both.items():
+        for near in ((x + 1, z - 1), (x + 1, z), (x + 1, z + 1), (x, z + 1)):
+            if near in both:
+                pairs += 1
+                moved += (i < both[near][0]) != (j < both[near][1])
+    return len(first), len(second), len(set(first) ^ set(second)), pairs, moved
 
 
 def control():
@@ -117,8 +135,9 @@ def compare_blocks(dim, one, two, head, known=None):
     total = lambda chunks: {k: sum(c.get(k, 0) for c in chunks) for k in sorted({k for c in chunks for k in c})}
     ta, tb = total([a[c] for c in both]), total([b[c] for c in both])
     ids = {k for c in differ for k in set(a[c]) | set(b[c]) if a[c].get(k, 0) != b[c].get(k, 0)}
-    # blocks of mods first: their places are what players see move
-    ranked = sorted(ids, key=lambda k: (k.startswith("minecraft:"), -abs(ta.get(k, 0) - tb.get(k, 0)), k))
+    where = {k: sum(a[c].get(k, 0) != b[c].get(k, 0) for c in differ) for k in ids}
+    # blocks of mods first: their places are what players see move. Then what moves in the most chunks: equal totals hide a vein or tree that changed places
+    ranked = sorted(ids, key=lambda k: (k.startswith("minecraft:"), -where[k], -abs(ta.get(k, 0) - tb.get(k, 0)), k))
     if known:
         line, own = beyond(known, both, differ, a, b, head)
         ranked = [k for k in ranked if k not in known["blocks"]]
@@ -126,7 +145,7 @@ def compare_blocks(dim, one, two, head, known=None):
     else:
         out = ["%s: %d of %d chunks hold other blocks%s" % (head, len(differ), len(both), "" if not differ else ": " + some(differ))]
     if ranked:
-        out.append("%s: blocks %s" % (head, some("%s %d -> %d" % (k, ta.get(k, 0), tb.get(k, 0)) for k in ranked)))
+        out.append("%s: blocks %s" % (head, some("%s %d -> %d (%d chunks)" % (k, ta.get(k, 0), tb.get(k, 0), where[k]) for k in ranked)))
     mods = lambda chunks: {c for c in both if any(not k.startswith("minecraft:") for k in chunks[c])}
     if mods(a) != mods(b):
         out.append("%s: chunks with blocks of mods in one world only: %s" % (head, some(sorted(mods(a) ^ mods(b)))))
@@ -135,7 +154,7 @@ def compare_blocks(dim, one, two, head, known=None):
     return out
 
 
-def compare(folder, launches, logs=(), without_mods=None):
+def compare(folder, launches, logs=(), without_mods=None, require_villages=False):
     """(problems, lines): each launch after the first against the first; without_mods: control()."""
     problems, lines, worlds = [], [], []
     for n in range(1, launches + 1):
@@ -146,6 +165,13 @@ def compare(folder, launches, logs=(), without_mods=None):
         worlds.append(world)
     if problems:
         return problems, lines
+    village_pieces = [pieces(os.path.join(folder, "%d.txt" % n), villages_only=True).get("minecraft:overworld", set())
+                      for n in range(1, launches + 1)] if require_villages else []
+    for n, buildings in enumerate(village_pieces, 1):
+        if not any(piece.startswith("LegacyVillage1122[") for piece in buildings):
+            problems.append("launch %d: no legacy 1.12.2 village building in the overworld fingerprint" % n)
+        if n > 1 and buildings != village_pieces[0]:
+            problems.append("launch %d: village buildings and streets differ from launch 1: %s" % (n, some(sorted(buildings ^ village_pieces[0]))))
     first = worlds[0]
     for n, world in enumerate(worlds[1:], 2):
         if world[0] != first[0]:
@@ -163,9 +189,9 @@ def compare(folder, launches, logs=(), without_mods=None):
     for n, other in enumerate(read[1:], 2):
         for dim in sorted(set(read[0]) | set(other), key=int):
             a, b = read[0].get(dim, []), other.get(dim, [])
-            at = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
-            lines.append("populate order of 1.12.2 dimension %s: %s" % (dim, "the same, %d chunks" % len(a) if a == b else "%d and %d chunks, the first %d in the same order, %d in one run only"
-                                                                    % (len(a), len(b), at, len(set(a) ^ set(b)))))
+            area = {c for chunks in first[1].values() for c in chunks}
+            lines.append("populate order of 1.12.2 dimension %s: %s" % (dim, "the same, %d chunks" % len(a) if a == b else
+                         "%d and %d chunks, %d in one run only; %d pairs of touching chunks, %d swapped" % swapped(a, b, area)))
     twice = ["launch %d, dimension %s, %s" % (n, d, c) for n, log in enumerate(logs, 1) for d, c in dict.fromkeys(TWICE.findall(log))]
     if twice:
         lines.append("chunks populated more than once: " + some(twice))
@@ -173,6 +199,9 @@ def compare(folder, launches, logs=(), without_mods=None):
 
 
 def main(argv):
+    require_villages = argv[1:2] == ["--require-villages"]
+    if require_villages:
+        argv = argv[:1] + argv[2:]
     if len(argv) < 2:
         sys.stderr.write(__doc__)
         return 2
@@ -184,7 +213,7 @@ def main(argv):
     for path in argv[2:]:
         with open(path, encoding="utf-8", errors="replace") as f:
             logs.append(f.read())
-    problems, lines = compare(argv[1], max(2, len(logs)), logs, control())
+    problems, lines = compare(argv[1], max(2, len(logs)), logs, control(), require_villages=require_villages)
     print("\n".join(["PROBLEM: " + p for p in problems] + lines))
     return 1 if problems else 0
 

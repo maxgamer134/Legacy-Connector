@@ -1,0 +1,11 @@
+# The old mods' biomes the overworld's source names are the ones in the land around it (in the loaded chunks and in what is saved of them).
+# TerraBlender fills chunks from a copy of the source: with it the source said Luminous Cliffs and the land was taiga. Run with and without it (-PnoTerraBlender).
+mods: 1.7.10 DragonAPI
+mods: 1.7.10 ChromatiCraft
+failures: all
+world: minecraft:normal
+cmd /gamemode spectator @s
+expect ^SPAWN :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){return 'SPAWN';}})).get()
+cmd /tp @s 3480 150 2016
+wait 500
+expect ^STORED mod in map ([1-9][0-9]*) in memory \1 written chunks [1-9][0-9]* :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var J=Java.type,l=server.overworld(),cs=l.getChunkSource(),src=cs.getGenerator().getBiomeSource(),smp=cs.randomState().sampler(),CS=J('net.minecraft.world.level.chunk.storage.ChunkSerializer'),nm=function(h){return String(h.unwrapKey().get().location());},map=0,mem=0,disk=0,ch=0,ex='',pal={};for(var cx=212;cx<=222;cx++)for(var cz=121;cz<=131;cz++){var c=cs.getChunkNow(cx,cz);if(c==null)continue;ch++;var a=false;for(var i=0;i<4;i++)for(var j=0;j<4;j++){var qx=cx*4+i,qz=cz*4+j,m=nm(src.getNoiseBiome(qx,16,qz,smp)),k=nm(c.getNoiseBiome(qx,16,qz));if(m.indexOf('minecraft:')!=0){map++;a=true;}if(k.indexOf('minecraft:')!=0)mem++;if(m!=k&&ex.length<300)ex+=' '+qx+','+qz+' map '+m+' chunk '+k;}var t=CS.write(l,c).getList('sections',10),d=false;for(var s=0;s<t.size();s++){var p=t.getCompound(s).getCompound('biomes').getList('palette',8);for(var q=0;q<p.size();q++){var n=String(p.getString(q));pal[n]=(pal[n]||0)+1;if(n.indexOf('minecraft:')!=0)d=true;}}if(d)disk++;}return 'STORED mod in map '+map+' in memory '+mem+' written chunks '+disk+' of '+ch+' source '+src.getClass().getName()+' | '+JSON.stringify(pal)+' |'+ex;}catch(e){return 'ERR '+e;}}})).get()

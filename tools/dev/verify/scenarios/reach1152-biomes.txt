@@ -1,0 +1,10 @@
+# Every biome of a 1.15.2 mod that gives the end its own Dimension (the end type's factory) can generate: the end takes the biomes of that Dimension's
+# generator (ModDimensions1152). terrablender's placeholder is no biome to place.
+mods: 1.15.2 The-Endergetic-Expansion-1.15.2
+mods: 1.15.2 Wyrmroost-1.15.2
+mods: 1.15.2 Abnormals-Core-1.15.2
+mods: 1.15.2 geckolib-forge-1.15.2
+failures: all
+world: minecraft:normal
+wait 60
+expect within 58 ^REACH 4 of [45] \| nowhere: *(terrablender 1 \[deferred_placeholder\])? *\|  :: (function(){return String(server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var J=Java.type,can={},by={},it=server.getAllLevels().iterator(),dims=[];function key(h){return String(h.unwrapKey().get().location());}while(it.hasNext()){var l=it.next(),d=String(l.dimension().location()),n=0;l.getChunkSource().getGenerator().getBiomeSource().possibleBiomes().forEach(function(h){var k=key(h);if(!can[k])can[k]=d;if(!/^minecraft:/.test(k))n++;});dims.push(d+' '+n);}J('org.kylebeep.legacyconnector.core.worldgen.BiomePlacement').entries().forEach(function(e){can[String(e.biome().location())]='placed';});var none={},all=0,ok=0;server.registryAccess().registryOrThrow(J('net.minecraft.core.registries.Registries').BIOME).keySet().forEach(function(id){id=String(id);if(/^minecraft:/.test(id))return;all++;if(can[id]){ok++;return;}var p=id.split(':');(none[p[0]]=none[p[0]]||[]).push(p[1]);});var s=[];for(var m in none)s.push(m+' '+none[m].length+' ['+none[m].slice(0,200).join(' ')+']');return 'REACH '+ok+' of '+all+' | nowhere: '+s.join(' ; ')+' | '+dims.join(', ');}catch(e){return 'ERR '+e+' '+(e.stack||'');}}})).get());})()

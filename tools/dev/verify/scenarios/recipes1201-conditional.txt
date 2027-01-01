@@ -1,0 +1,12 @@
+# Supplementaries 3.1.40 (1.20.1) makes a sign post recipe for each wood when a world is opened, and Moonlight puts its conditions round it with Forge's
+# ConditionalRecipe builder: each has to be there under its own name, crafted from that wood, and a recipe keeps its conditions.
+#   NOPERF=1 SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh recipes1201-conditional
+failures: all
+mods: 1.20.1 moonlight-1.20-2.16.14-forge
+mods: 1.20.1 supplementaries-1.20-3.1.40
+wait 40
+js server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var o=[];server.getRecipeManager().getRecipes().forEach(function(h){if(String(h.id()).indexOf('sign_post')>=0)o.push(h.id()+'='+h.value().getResultItem(server.registryAccess()).getItem());});return 'SIGNPOSTS '+o.length+' '+o.sort().join(' ');}catch(e){return 'ERR '+e;}}})).get()
+expect ^WOODS 1[01] without a recipe 0$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var made={},n=0,gone=0;server.getRecipeManager().getRecipes().forEach(function(h){made[String(h.value().getResultItem(server.registryAccess()).getItem())]=1;});Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.keySet().forEach(function(k){if(String(k).indexOf('supplementaries:sign_post_')==0){n++;if(!made[String(k)])gone++;}});return 'WOODS '+n+' without a recipe '+gone;}catch(e){return 'ERR '+e;}}})).get()
+# what Moonlight's own function hands back for a recipe with a condition: the recipe under its name, with the condition still on it
+expect ^test:kept forge:conditional .*absent_mod.*crafting_shapeless.*$ :: (function(){try{var J=Java.type("com.google.gson.JsonParser"),R=Java.type("net.minecraft.resources.ResourceLocation"),L=Java.type("org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyFinishedRecipe"),r=new L({serializeRecipe:function(){return J.parseString('{"type":"minecraft:crafting_shapeless"}').getAsJsonObject();},getId:function(){return R.parse("test:kept");},id:function(){return R.parse("test:kept");}}),C=Java.type("net.neoforged.neoforge.common.conditions.ModLoadedCondition"),o=Java.type("net.mehvahdjukaar.moonlight.api.platform.ForgeHelper").addRecipeConditions(r,Java.type("java.util.List").of(new C("absent_mod"))),j=o.serializeRecipe();return o.getId()+" "+(j.has("type")?j.get("type").getAsString():"no type")+" "+j;}catch(e){return "ERR "+e;}})()
+logabsent (Parsing error loading recipe|Couldn't parse).*supplementaries

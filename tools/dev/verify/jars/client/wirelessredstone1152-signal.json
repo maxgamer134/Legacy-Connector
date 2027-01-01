@@ -1,0 +1,5 @@
+{"suite": "wirelessredstone1152-signal",
+ "jars": [
+  {"line": ["1.15.2", "WirelessRedstone-1.15.2-1.0.1"], "file": "WirelessRedstone-1.15.2-1.0.1.jar", "project": "2mBYHHZ5", "version": "40VnqyND", "size": 94954, "sha1": "0e9b4a7e79c26eee952fa32f01b2d5ca236f239b", "sha512": "5be040a0f3a1f770bb19bcf58422796f9ce3e348e7b37ab3e855e5a549567cbca10ab624e91c9e7ffbc1ec38cb0af93296c6e0a5114415de1037cecc92a64577", "url": "https://cdn.modrinth.com/data/2mBYHHZ5/versions/40VnqyND/WirelessRedstone-1.15.2-1.0.1.jar"}
+ ],
+ "missing": []}

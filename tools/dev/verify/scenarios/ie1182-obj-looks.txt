@@ -1,0 +1,19 @@
+# Immersive Engineering 1.18.2: OBJ models that name their options as Forge did up to 1.18.2 ("flip-v"), alone (toolbox) and as the layers of a
+# multi-layer model (charging station: a solid and a glass part).
+# judge: the toolbox is dark red with a grey handle and two drawers in a gold frame; the station has a dark roof, a glass front and three glass tubes, on a brown base.
+# judge: grass all around both blocks and under their edges, no hole with the sky in it. The stone at the left covers its grass (control: culling still works).
+mods: 1.18.2 ImmersiveEngineering-1.18.2-8.4.0-161
+failures: all
+world: minecraft:flat
+cmd /time set 6000
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /fill -8 149 -4 8 149 10 minecraft:grass_block
+cmd /setblock -3 150 4 immersiveengineering:toolbox_block
+cmd /setblock -1 150 4 immersiveengineering:charging_station
+cmd /setblock 1 150 4 minecraft:stone
+cmd /gamemode spectator @s
+cmd /tp @s -1.5 149.6 1.6 0 22
+wait 80
+shot ie1182-obj-looks
+expect ^GRASS toolbox=true station=true stone=false$ :: (function(){var B=Java.type('net.minecraft.world.level.block.Block'),P=Java.type('net.minecraft.core.BlockPos'),D=Java.type('net.minecraft.core.Direction');function f(x){var g=new P(x|0,149,4);return B.shouldRenderFace(mc.level.getBlockState(g),mc.level,g,D.UP,g.above());}return 'GRASS toolbox='+f(-3)+' station='+f(-1)+' stone='+f(1);})()

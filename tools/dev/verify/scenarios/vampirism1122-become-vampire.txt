@@ -1,0 +1,50 @@
+# Vampirism 1.6.2 (1.12.2, #92): the fang makes the player ill, the illness makes them a vampire, a bite gives blood and the skill screen opens with the tree.
+# Read in the mod: ItemVampireFang adds the effect "sanguinare" to a player that can become a vampire; the effect's last ticks call VampirePlayer.onSanguinareFinished, which
+# joins the faction at level 1. The illness lasts minutes, so the script puts the same effect on again with a few seconds left. VampirePlayer.biteEntity is what the suck key's packet calls,
+# the skill key opens gui 1. An illness given again keeps its time (PotionSanguinareEffect.combine does nothing). The time is midnight: a vampire burns in the sun.
+# judge: -bitten: a villager beside the player and the blood bar instead of the food bar; -skills: the skill tree with icons in its frame.
+mods: 1.12.2 Vampirism-1.12.2-1.6.2
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /weather clear
+cmd /time set 18000
+cmd /difficulty normal
+cmd /fill -8 148 -8 8 148 8 minecraft:stone
+cmd /fill -8 149 -8 8 156 8 minecraft:air
+cmd /gamemode survival @s
+cmd /tp @s 0.5 149 0.5 0 0
+wait 40
+js lcT=Java.type; lcE=lcT("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122"); lcV="de.teamlapen.vampirism."; lcOn=function(f){var o="";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p,lcE.wrap(p)));}catch(x){o="failed "+x;}});return o;}; lcFac=function(e){return lcT(lcV+"entity.factions.FactionPlayerHandler").get(e);}; lcVp=function(e){return lcT(lcV+"player.vampire.VampirePlayer").get(e);}; lcSick=lcT(lcV+"core.ModPotions").sanguinare; "ready"
+expect ^level 0 ill false$ :: lcOn(function(p,e){return "level "+lcFac(e).getCurrentLevel()+" ill "+e.isPotionActive(lcSick);})
+cmd /item replace entity @s hotbar.0 with vampirism:vampire_fang 2
+wait 5
+expect ^fangs 2$ :: lcOn(function(p,e){return "fangs "+p.getInventory().getItem(0).getCount();})
+slot 0
+wait 10
+useitem
+wait 10
+expect ^ill true fangs left 1$ :: lcOn(function(p,e){return "ill "+e.isPotionActive(lcSick)+" fangs left "+p.getInventory().getItem(0).getCount();})
+js lcR5=lcOn(function(p,e){var a=e.getActivePotionEffect(lcSick);lcLeft=a.getDuration();lcSame=a instanceof lcT(lcV+"potion.PotionSanguinareEffect");e.addPotionEffect(new (lcT(lcV+"potion.PotionSanguinareEffect"))(lcSick,99999));return "own effect "+lcSame+" kept "+(e.getActivePotionEffect(lcSick).getDuration()<=lcLeft);}); lcR5
+expect ^own effect true kept true$ :: lcR5
+js lcR2=lcOn(function(p,e){e.removePotionEffect(lcSick);e.addPotionEffect(new (lcT(lcV+"potion.PotionSanguinareEffect"))(lcSick,60));return "ill "+e.isPotionActive(lcSick);}); lcR2
+expect ^ill true$ :: lcR2
+expect within 20 ^level 1 vampire true$ :: lcOn(function(p,e){var f=lcFac(e);return "level "+f.getCurrentLevel()+" vampire "+f.isInFaction(lcT(lcV+"api.VReference").VAMPIRE_FACTION);})
+cmd /summon minecraft:villager 0.5 149 1.9 {NoAI:1b,Silent:1b}
+wait 20
+js lcR3=lcOn(function(p,e){var v=lcVp(e);v.useBlood(12,true);lcB=v.getBloodLevel();var AABB=lcT("net.minecraft.world.phys.AABB");var l=p.level().getEntitiesOfClass(lcT("net.minecraft.world.entity.npc.Villager").class,new AABB(-3,147,-3,4,152,5));if(l.isEmpty())return "no villager";v.biteEntity(l.get(0).getId());return "bitten hungry "+(lcB<20);}); lcR3
+expect ^bitten hungry true$ :: lcR3
+expect within 20 ^fed true$ :: lcOn(function(p,e){return "fed "+(lcVp(e).getBloodLevel()>lcB);})
+cmd /tp @s 0.5 149 -2.0 0 10
+wait 40
+shot vampirism1122-bitten
+js lcR4=lcOn(function(p,e){var f=lcFac(e);f.setFactionLevel(lcT(lcV+"api.VReference").VAMPIRE_FACTION,5);return "level "+f.getCurrentLevel()+" points "+(lcVp(e).getSkillHandler().getLeftSkillPoints()>0);}); lcR4
+expect ^level 5 points true$ :: lcR4
+wait 20
+expect ^client level 5$ :: "client level "+lcFac(lcE.wrap(mc.player)).getCurrentLevel()
+js mc.executeBlocking(function(){var c=lcE.wrap(mc.player);c.openGui(lcT(lcV+"VampirismMod").instance,1,c.getEntityWorld(),0,0,0);}); "asked"
+wait 20
+expect ^skill screen true$ :: (function(){var s=mc.screen;if(s==null)return "no screen";var g=lcT("legacyconnector.v1_12_2.net.minecraft.client.Minecraft").getMinecraft();g=lcT("legacyconnector.v1_12_2.net.minecraft.client.Minecraft").mcc$get$currentScreen(g);return "skill screen "+(g instanceof lcT(lcV+"client.gui.GuiSkills"));})()
+shot vampirism1122-skills
+logabsent need to register a root skill

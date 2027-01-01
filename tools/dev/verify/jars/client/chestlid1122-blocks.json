@@ -1,0 +1,7 @@
+{"suite": "chestlid1122-blocks",
+ "jars": [
+  {"line": ["1.12.2", "rustic-1.2.0"], "file": "rustic-1.2.0.jar", "project": "BazvISAm", "version": "qoNPXC72", "size": 1656987, "sha1": "e646f5487a6208ae7c60863e8857513e2c708620", "sha512": "cbb466320875b6dce10a492bbce7a1f1909ef8bf17809ec52864902acd8ebb8f3556c61fc243b8978de0104b0679c9d7b5b0e7e81e01bee87b0b3dcffab246ae", "url": "https://cdn.modrinth.com/data/BazvISAm/versions/qoNPXC72/rustic-1.2.0.jar"},
+  {"line": ["1.12.2", "EnderIO-1.12.2-5.3.72"], "file": "EnderIO-1.12.2-5.3.72.jar", "project": "49ZofO4f", "version": "ozde4Meh", "size": 8946588, "sha1": "60d62a0dab5b12c527fd8eda1d353888e3406175", "sha512": "caa62df252ff90e372ede6b8d6fd0f66973ade7ee2701e4a81836db9b231e5d39fb9468d0a502317b08f249ef577cc636ca0952812efe500b022ea4719385771", "url": "https://cdn.modrinth.com/data/49ZofO4f/versions/ozde4Meh/EnderIO-1.12.2-5.3.72.jar"},
+  {"line": ["1.12.2", "EnderCore-1.12.2-0.5.78"], "file": "EnderCore-1.12.2-0.5.78.jar", "project": "oJcFXakG", "version": "ObLYMdMS", "size": 660062, "sha1": "96c2389a5fdb2968cd69fc80b478a9a0b0ecc441", "sha512": "0ade2184b723b9923ac132b0a753c70ffc2d581587321b9d56277f70f095daaf1106f226cf11f524b0632076df4787e369b832a3ff1fdbc8f4c09322f8dc933a", "url": "https://cdn.modrinth.com/data/oJcFXakG/versions/ObLYMdMS/EnderCore-1.12.2-0.5.78.jar"}
+ ],
+ "missing": []}

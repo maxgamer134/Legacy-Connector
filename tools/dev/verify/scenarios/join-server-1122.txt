@@ -1,0 +1,57 @@
+# A client joined to a DEDICATED server (1.12.2, Actually Additions' giant chest): a container the server places and fills is seen, opened, an item is taken out, and it is the same
+# after joining again and after a trip to the Nether. A failed expect does not end the run.
+#   SEARCH_EXTRA=<test jars> MINECRAFT_EULA=true tools/dev/verify-client.sh join-server-1122
+mods: 1.12.2 ActuallyAdditions-1.12.2-r152
+world: minecraft:flat
+server:
+failures: all
+connect
+wait 100
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /clear @s
+wait 20
+serverexpect ^placed actuallyadditions:block_giant_chest$ :: (function(){var out='none';try{var BP=Java.type('net.minecraft.core.BlockPos');var p=new BP(0,-60,2);var R=Java.type('net.minecraft.core.registries.BuiltInRegistries');var IH=Java.type('net.neoforged.neoforge.capabilities.Capabilities$ItemHandler').BLOCK;var L=server.overworld();var b=R.BLOCK.get(Java.type('net.minecraft.resources.ResourceLocation').parse('actuallyadditions:block_giant_chest'));L.setBlockAndUpdate(p,b.defaultBlockState());out='placed '+R.BLOCK.getKey(b);}catch(e){out='threw '+e;}return out;})()
+wait 10
+serverexpect ^filled true true$ :: (function(){var out='none';try{var BP=Java.type('net.minecraft.core.BlockPos');var p=new BP(0,-60,2);var R=Java.type('net.minecraft.core.registries.BuiltInRegistries');var IH=Java.type('net.neoforged.neoforge.capabilities.Capabilities$ItemHandler').BLOCK;var L=server.overworld();var IS=Java.type('net.minecraft.world.item.ItemStack'),IT=Java.type('net.minecraft.world.item.Items');var pick=new IS(IT.DIAMOND_PICKAXE);pick.setDamageValue(7);pick.set(Java.type('net.minecraft.core.component.DataComponents').CUSTOM_NAME,Java.type('net.minecraft.network.chat.Component').literal('lc pick'));var h=L.getCapability(IH,p,null);var a=h.insertItem(0,pick,false),w=h.insertItem(1,new IS(IT.RED_WOOL,13),false);out='filled '+a.isEmpty()+' '+w.isEmpty();}catch(e){out='threw '+e;}return out;})()
+wait 20
+cmd /tp @s 0.5 -60 0.5 0 30
+wait 20
+expect within 30 ^sees actuallyadditions:block_giant_chest true$ :: (function(){var out='none';mc.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos');var p=new BP(0,-60,2);var R=Java.type('net.minecraft.core.registries.BuiltInRegistries');out='sees '+R.BLOCK.getKey(mc.level.getBlockState(p).getBlock())+' '+(mc.level.getBlockEntity(p)!=null);}catch(e){out='threw '+e;}});return out;})()
+use
+wait 20
+expect within 30 ^screen true 1 13 7 lc pick$ :: (function(){var out='none';mc.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos');var p=new BP(0,-60,2);var R=Java.type('net.minecraft.core.registries.BuiltInRegistries');var m=mc.player.containerMenu,n=m.slots.size()-36,c={},extra='';for(var i=0;i<n;i++){var s=m.slots.get(i).getItem();if(s.isEmpty())continue;var k=''+R.ITEM.getKey(s.getItem());c[k]=(c[k]||0)+s.getCount();if(k=='minecraft:diamond_pickaxe')extra=' '+s.getDamageValue()+' '+s.getHoverName().getString();}out='screen '+(mc.screen!=null&&n>0)+' '+(c['minecraft:diamond_pickaxe']||0)+' '+(c['minecraft:red_wool']||0)+extra;}catch(e){out='threw '+e;}});return out;})()
+shot open
+js (function(){var out='none';mc.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos');var p=new BP(0,-60,2);var R=Java.type('net.minecraft.core.registries.BuiltInRegistries');var m=mc.player.containerMenu,n=m.slots.size()-36;out='not there';for(var i=0;i<n;i++){if((''+R.ITEM.getKey(m.slots.get(i).getItem().getItem()))=='minecraft:red_wool'){mc.gameMode.handleInventoryMouseClick(m.containerId,i,0,Java.type('net.minecraft.world.inventory.ClickType').QUICK_MOVE,mc.player);out='moved slot '+i;break;}}}catch(e){out='threw '+e;}});return out;})()
+wait 20
+serverexpect within 30 ^chest 0 player 13$ :: (function(){var out='none';try{var BP=Java.type('net.minecraft.core.BlockPos');var p=new BP(0,-60,2);var R=Java.type('net.minecraft.core.registries.BuiltInRegistries');var IH=Java.type('net.neoforged.neoforge.capabilities.Capabilities$ItemHandler').BLOCK;var L=server.overworld();var h=L.getCapability(IH,p,null),c=0,v=0;var sides=Java.from(Java.type('net.minecraft.core.Direction').values());for(var d=0;h==null&&d<sides.length;d++)h=L.getCapability(IH,p,sides[d]);for(var j=0;j<h.getSlots();j++){var s=h.getStackInSlot(j);if((''+R.ITEM.getKey(s.getItem()))=='minecraft:red_wool')c+=s.getCount();}var inv=server.getPlayerList().getPlayers().get(0).getInventory();for(var j=0;j<inv.getContainerSize();j++){var s=inv.getItem(j);if((''+R.ITEM.getKey(s.getItem()))=='minecraft:red_wool')v+=s.getCount();}out='chest '+c+' player '+v;}catch(e){out='threw '+e;}return out;})()
+js (function(){mc.executeBlocking(function(){mc.player.closeContainer();});return 'closed';})()
+wait 10
+# join again
+connect
+wait 100
+cmd /tp @s 0.5 -60 0.5 0 30
+wait 20
+expect within 30 ^sees actuallyadditions:block_giant_chest true$ :: (function(){var out='none';mc.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos');var p=new BP(0,-60,2);var R=Java.type('net.minecraft.core.registries.BuiltInRegistries');out='sees '+R.BLOCK.getKey(mc.level.getBlockState(p).getBlock())+' '+(mc.level.getBlockEntity(p)!=null);}catch(e){out='threw '+e;}});return out;})()
+use
+wait 20
+expect within 30 ^screen true 1 0 7 lc pick$ :: (function(){var out='none';mc.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos');var p=new BP(0,-60,2);var R=Java.type('net.minecraft.core.registries.BuiltInRegistries');var m=mc.player.containerMenu,n=m.slots.size()-36,c={},extra='';for(var i=0;i<n;i++){var s=m.slots.get(i).getItem();if(s.isEmpty())continue;var k=''+R.ITEM.getKey(s.getItem());c[k]=(c[k]||0)+s.getCount();if(k=='minecraft:diamond_pickaxe')extra=' '+s.getDamageValue()+' '+s.getHoverName().getString();}out='screen '+(mc.screen!=null&&n>0)+' '+(c['minecraft:diamond_pickaxe']||0)+' '+(c['minecraft:red_wool']||0)+extra;}catch(e){out='threw '+e;}});return out;})()
+js (function(){mc.executeBlocking(function(){mc.player.closeContainer();});return 'closed';})()
+wait 10
+serverexpect within 30 ^chest 0 player 13$ :: (function(){var out='none';try{var BP=Java.type('net.minecraft.core.BlockPos');var p=new BP(0,-60,2);var R=Java.type('net.minecraft.core.registries.BuiltInRegistries');var IH=Java.type('net.neoforged.neoforge.capabilities.Capabilities$ItemHandler').BLOCK;var L=server.overworld();var h=L.getCapability(IH,p,null),c=0,v=0;var sides=Java.from(Java.type('net.minecraft.core.Direction').values());for(var d=0;h==null&&d<sides.length;d++)h=L.getCapability(IH,p,sides[d]);for(var j=0;j<h.getSlots();j++){var s=h.getStackInSlot(j);if((''+R.ITEM.getKey(s.getItem()))=='minecraft:red_wool')c+=s.getCount();}var inv=server.getPlayerList().getPlayers().get(0).getInventory();for(var j=0;j<inv.getContainerSize();j++){var s=inv.getItem(j);if((''+R.ITEM.getKey(s.getItem()))=='minecraft:red_wool')v+=s.getCount();}out='chest '+c+' player '+v;}catch(e){out='threw '+e;}return out;})()
+# to the Nether and back
+cmd /execute in minecraft:the_nether run tp @s 0.5 100 0.5
+wait 100
+cmd /execute in minecraft:overworld run tp @s 0.5 -60 0.5 0 30
+wait 100
+cmd /tp @s 0.5 -60 0.5 0 30
+wait 20
+expect within 30 ^sees actuallyadditions:block_giant_chest true$ :: (function(){var out='none';mc.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos');var p=new BP(0,-60,2);var R=Java.type('net.minecraft.core.registries.BuiltInRegistries');out='sees '+R.BLOCK.getKey(mc.level.getBlockState(p).getBlock())+' '+(mc.level.getBlockEntity(p)!=null);}catch(e){out='threw '+e;}});return out;})()
+use
+wait 20
+expect within 30 ^screen true 1 0 7 lc pick$ :: (function(){var out='none';mc.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos');var p=new BP(0,-60,2);var R=Java.type('net.minecraft.core.registries.BuiltInRegistries');var m=mc.player.containerMenu,n=m.slots.size()-36,c={},extra='';for(var i=0;i<n;i++){var s=m.slots.get(i).getItem();if(s.isEmpty())continue;var k=''+R.ITEM.getKey(s.getItem());c[k]=(c[k]||0)+s.getCount();if(k=='minecraft:diamond_pickaxe')extra=' '+s.getDamageValue()+' '+s.getHoverName().getString();}out='screen '+(mc.screen!=null&&n>0)+' '+(c['minecraft:diamond_pickaxe']||0)+' '+(c['minecraft:red_wool']||0)+extra;}catch(e){out='threw '+e;}});return out;})()
+js (function(){mc.executeBlocking(function(){mc.player.closeContainer();});return 'closed';})()
+wait 10
+serverexpect within 30 ^chest 0 player 13$ :: (function(){var out='none';try{var BP=Java.type('net.minecraft.core.BlockPos');var p=new BP(0,-60,2);var R=Java.type('net.minecraft.core.registries.BuiltInRegistries');var IH=Java.type('net.neoforged.neoforge.capabilities.Capabilities$ItemHandler').BLOCK;var L=server.overworld();var h=L.getCapability(IH,p,null),c=0,v=0;var sides=Java.from(Java.type('net.minecraft.core.Direction').values());for(var d=0;h==null&&d<sides.length;d++)h=L.getCapability(IH,p,sides[d]);for(var j=0;j<h.getSlots();j++){var s=h.getStackInSlot(j);if((''+R.ITEM.getKey(s.getItem()))=='minecraft:red_wool')c+=s.getCount();}var inv=server.getPlayerList().getPlayers().get(0).getInventory();for(var j=0;j<inv.getContainerSize();j++){var s=inv.getItem(j);if((''+R.ITEM.getKey(s.getItem()))=='minecraft:red_wool')v+=s.getCount();}out='chest '+c+' player '+v;}catch(e){out='threw '+e;}return out;})()
+logabsent Cannot send clientbound|Network Protocol Error|Internal Exception|Legacy .*(message|channel) .*failed
+serverlogabsent Cannot send clientbound|Internal Exception|NoClassDefFoundError: net/minecraft/client|Legacy .*(message|channel) .*failed|Exception ticking world

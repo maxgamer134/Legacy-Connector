@@ -1,0 +1,6 @@
+{"suite": "draconic1710-generator",
+ "jars": [
+  {"line": ["1.7.10", "BrandonsCore-1.0.0.12"], "file": "BrandonsCore-1.0.0.12.jar", "project": "iFDWVIFV", "version": "YMQViTRv", "size": 92269, "sha1": "39ecb8a041d8e3ada2a159a9f708a7b6bd910bf3", "sha512": "18e6d6b5ca08c28d951e0f2c5a64997ca0002e3168bf1ae5bd29bca2bd21e51e15620e55c85383b64a5c25bd8dc65b10149000c7df6d458b78093f4a9d7c35e5", "url": "https://cdn.modrinth.com/data/iFDWVIFV/versions/YMQViTRv/BrandonsCore-1.0.0.12.jar"},
+  {"line": ["1.7.10", "Draconic-Evolution-1.7.10-1.0.2h"], "file": "Draconic-Evolution-1.7.10-1.0.2h.jar", "project": "nBqivi8H", "version": "1IRduNsS", "size": 4874507, "sha1": "c57e734e45a50626e5daf4ddbe5d62c552ea7efc", "sha512": "b6bef22ce9fd5bc0496e7e6f8b7259e2ecf35409b42867b3e97ef0ee4392ec4278684447305e7cdc636912f087deb1f716c58fcb3c934d62e5b1bd3e27d67ca1", "url": "https://cdn.modrinth.com/data/nBqivi8H/versions/1IRduNsS/Draconic-Evolution-1.7.10-1.0.2h.jar"}
+ ],
+ "missing": []}

@@ -1,0 +1,55 @@
+# MineFactory Reloaded 1.4.6R2.3.2 beside Advanced Solar Panels' generator (1.4.7, FTB Ultimate, #766). The generator says it has 4 slots, always empty, that take 0 items: the
+# Harvester's insertion loop never ended and the server thread stood still. Part 1: only the generator beside it, so the loop has nowhere else to go; part 2: a chest on another side.
+# Part 3: the mod's animated tiles are painted on its own sheet, no longer over the game's items (leather boots, the boots slot, redstone).
+# A server that hangs answers no later step (the ones on its thread wait for it); the first check asks the tick count from outside.
+# None of the four jars is on Modrinth, so this runs only where they are at hand (advancedsolarpanel.zip: FTB Ultimate 1.1.2, sha1 1c8220b91c0b4fd3f53446a30aed8724ef497af5).
+mods: 1.4.7 PowerCrystalsCore
+mods: 1.4.7 MineFactoryReloaded
+mods: 1.4.7 IC2.jar
+mods: 1.4.7 advancedsolarpanel
+cmd /gamerule doMobSpawning false
+cmd /gamerule randomTickSpeed 0
+cmd /fill -6 149 -6 8 149 6 minecraft:stone
+cmd /fill -6 150 -6 8 160 6 minecraft:air
+cmd /fill 1 149 -1 3 149 1 minecraft:farmland[moisture=7]
+cmd /tp @s 0.5 152 5.5 180 25
+cmd /kill @e[type=item]
+wait 20
+# the generator (block advSolarPanel, damage 3) north of the harvester, which looks east over the farmland
+expect ^GENERATOR TileEntityQGenerator slots 0$ :: (function(){var out='not run';server.executeBlocking(function(){try{var J=Java.type,W=J('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(server.overworld()),L=J('java.lang.Thread').currentThread().getContextClassLoader(),C=J('java.lang.Class'),B=J('net.minecraft.core.BlockPos'),lv=server.overworld();var f=function(c,n){return C.forName(c,true,L).getField(n).get(null);};W.setBlock(0,150,-1,f('advsolar.AdvancedSolarPanel','blockAdvSolarPanel'),3,3);var t=W.getTileEntity(0,150,-1);out='GENERATOR '+t.getClass().getSimpleName()+' slots '+t.getSizeInventory();}catch(e){out='error '+e;}});return out;})()
+expect ^HARVESTER TileEntityHarvester$ :: (function(){var out='not run';server.executeBlocking(function(){try{var J=Java.type,W=J('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(server.overworld()),L=J('java.lang.Thread').currentThread().getContextClassLoader(),C=J('java.lang.Class'),B=J('net.minecraft.core.BlockPos'),lv=server.overworld();var f=function(c,n){return C.forName(c,true,L).getField(n).get(null);};var b=f('powercrystals.minefactoryreloaded.MineFactoryReloadedCore','machineBlock0'),n='none';for(var m=0;m<16&&n!='TileEntityHarvester';m++){W.setBlock(0,150,0,b,m,3);var t=W.getTileEntity(0,150,0);n=t==null?'none':''+t.getClass().getSimpleName();}t.rotateDirectlyTo(5);out='HARVESTER '+n;}catch(e){out='error '+e;}});return out;})()
+cmd /fill 1 150 -1 3 150 1 minecraft:wheat[age=7]
+expect ^POWERED$ :: (function(){var out='not run';server.executeBlocking(function(){try{var J=Java.type,W=J('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(server.overworld()),L=J('java.lang.Thread').currentThread().getContextClassLoader(),C=J('java.lang.Class'),B=J('net.minecraft.core.BlockPos'),lv=server.overworld();var f=function(c,n){return C.forName(c,true,L).getField(n).get(null);};W.getTileEntity(0,150,0).setEnergyStored(16000);out='POWERED';}catch(e){out='error '+e;}});return out;})()
+wait 60
+js (function(){Java.type('java.lang.System').setProperty('lc.ticks',''+server.getTickCount());return 'noted';})()
+expect within 30 ^ticking true$ :: (function(){return 'ticking '+(server.getTickCount()-parseInt(Java.type('java.lang.System').getProperty('lc.ticks'))>=40);})()
+expect within 60 ^WHEAT [1-9]\d* CROPS 0$ :: (function(){var out='not run';server.executeBlocking(function(){try{var J=Java.type,W=J('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(server.overworld()),L=J('java.lang.Thread').currentThread().getContextClassLoader(),C=J('java.lang.Class'),B=J('net.minecraft.core.BlockPos'),lv=server.overworld();var f=function(c,n){return C.forName(c,true,L).getField(n).get(null);};var n=0,c=0;lv.getEntitiesOfClass(J('net.minecraft.world.entity.item.ItemEntity').class,new (J('net.minecraft.world.phys.AABB'))(-7,140,-7,9,161,7)).forEach(function(e){if(e.getItem().is(J('net.minecraft.world.item.Items').WHEAT))n+=e.getItem().getCount();});for(var x=1;x<4;x++)for(var z=-1;z<2;z++)if(!lv.getBlockState(new B(x,150,z)).isAir())c++;out='WHEAT '+n+' CROPS '+c;}catch(e){out='error '+e;}});return out;})()
+shot mfr147-harvester-generator
+# part 2: a chest on the south side, a second field and then a small oak
+cmd /kill @e[type=item]
+cmd /setblock 0 150 1 minecraft:chest
+cmd /fill 1 150 -1 3 150 1 minecraft:wheat[age=7]
+expect ^POWERED$ :: (function(){var out='not run';server.executeBlocking(function(){try{var J=Java.type,W=J('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(server.overworld()),L=J('java.lang.Thread').currentThread().getContextClassLoader(),C=J('java.lang.Class'),B=J('net.minecraft.core.BlockPos'),lv=server.overworld();var f=function(c,n){return C.forName(c,true,L).getField(n).get(null);};W.getTileEntity(0,150,0).setEnergyStored(16000);out='POWERED';}catch(e){out='error '+e;}});return out;})()
+expect within 60 ^CHEST wheat 9 CROPS 0$ :: (function(){var out='not run';server.executeBlocking(function(){try{var J=Java.type,W=J('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(server.overworld()),L=J('java.lang.Thread').currentThread().getContextClassLoader(),C=J('java.lang.Class'),B=J('net.minecraft.core.BlockPos'),lv=server.overworld();var f=function(c,n){return C.forName(c,true,L).getField(n).get(null);};var c=0,n=lv.getBlockEntity(new B(0,150,1)).countItem(J('net.minecraft.world.item.Items').WHEAT);for(var x=1;x<4;x++)for(var z=-1;z<2;z++)if(!lv.getBlockState(new B(x,150,z)).isAir())c++;out='CHEST wheat '+n+' CROPS '+c;}catch(e){out='error '+e;}});return out;})()
+cmd /fill 1 149 -1 3 149 1 minecraft:dirt
+cmd /fill 1 153 -1 3 154 1 minecraft:oak_leaves
+cmd /fill 2 150 0 2 153 0 minecraft:oak_log
+expect ^POWERED$ :: (function(){var out='not run';server.executeBlocking(function(){try{var J=Java.type,W=J('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(server.overworld()),L=J('java.lang.Thread').currentThread().getContextClassLoader(),C=J('java.lang.Class'),B=J('net.minecraft.core.BlockPos'),lv=server.overworld();var f=function(c,n){return C.forName(c,true,L).getField(n).get(null);};W.getTileEntity(0,150,0).setEnergyStored(16000);out='POWERED';}catch(e){out='error '+e;}});return out;})()
+expect within 90 ^CHEST logs 4 TREE 0$ :: (function(){var out='not run';server.executeBlocking(function(){try{var J=Java.type,W=J('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(server.overworld()),L=J('java.lang.Thread').currentThread().getContextClassLoader(),C=J('java.lang.Class'),B=J('net.minecraft.core.BlockPos'),lv=server.overworld();var f=function(c,n){return C.forName(c,true,L).getField(n).get(null);};var c=0,n=lv.getBlockEntity(new B(0,150,1)).countItem(J('net.minecraft.world.item.Items').OAK_LOG);for(var x=1;x<4;x++)for(var y=150;y<155;y++)for(var z=-1;z<2;z++)if(!lv.getBlockState(new B(x,y,z)).isAir())c++;out='CHEST logs '+n+' TREE '+c;}catch(e){out='error '+e;}});return out;})()
+shot mfr147-harvester-chest
+# part 3: which sheet the animated tiles went to, and the game's own sprites in the atlas against their files
+expect ^OWN SHEET true GAME SHEETS 0$ :: (function(){var own=0,game=0;Java.type('java.nio.file.Files').readAllLines(mc.gameDirectory.toPath().resolve('logs/latest.log'),Java.type('java.nio.charset.StandardCharsets').ISO_8859_1).forEach(function(l){l=''+l;if(!/Texture animation \S*ModTextureAnimation animates /.test(l))return;if(/ of \/(gui\/items|terrain)\.png\)/.test(l))game++;else own++;});return 'OWN SHEET '+(own>0)+' GAME SHEETS '+game;})()
+expect ^SPRITES leather_boots 0 empty_armor_slot_boots 0 redstone 0$ :: (function(){try{var R=Java.type('net.minecraft.resources.ResourceLocation'),G=Java.type('org.lwjgl.opengl.GL11'),N=Java.type('com.mojang.blaze3d.platform.NativeImage'),at=mc.getModelManager().getAtlas(Java.type('net.minecraft.client.renderer.texture.TextureAtlas').LOCATION_BLOCKS);at.bind();var i=new N(G.glGetTexLevelParameteri(3553,0,4096),G.glGetTexLevelParameteri(3553,0,4097),false);i.downloadTexture(0,false);var out='SPRITES';['leather_boots','empty_armor_slot_boots','redstone'].forEach(function(n){var s=at.getSprite(R.parse('minecraft:item/'+n)),o=N.read(mc.getResourceManager().open(R.parse('minecraft:textures/item/'+n+'.png'))),bad=0;for(var x=0;x<o.getWidth();x++)for(var y=0;y<o.getHeight();y++){var a=o.getPixelRGBA(x,y),b=i.getPixelRGBA(s.getX()+x,s.getY()+y);if((a>>>24)!=(b>>>24)||(a>>>24)!=0&&a!=b)bad++;}o.close();out+=' '+n+' '+bad;});i.close();return out;}catch(e){return 'error '+e;}})()
+cmd /clear @s
+cmd /give @s minecraft:leather_boots
+cmd /give @s minecraft:redstone
+expect ^CONVEYORS 3$ :: (function(){var out='not run';server.executeBlocking(function(){try{var J=Java.type,W=J('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(server.overworld()),L=J('java.lang.Thread').currentThread().getContextClassLoader(),C=J('java.lang.Class'),B=J('net.minecraft.core.BlockPos'),lv=server.overworld();var f=function(c,n){return C.forName(c,true,L).getField(n).get(null);};var b=f('powercrystals.minefactoryreloaded.MineFactoryReloadedCore','conveyorBlock'),n=0;for(var x=-3;x<0;x++){W.setBlock(x,150,3,b,0,3);if(W.getBlock(x,150,3)===b)n++;}out='CONVEYORS '+n;}catch(e){out='error '+e;}});return out;})()
+cmd /tp @s -1.5 152 5.5 180 45
+wait 20
+shot mfr147-conveyors
+js mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.inventory.InventoryScreen"))(mc.player)); "inv"
+wait 20
+# a picture for the eye: the empty boots slot, leather boots and redstone dust look like the game's
+shot mfr147-inventory-icons
+js mc.setScreen(null); "x"
+logabsent TileEntityHarvester.*(Exception|Error)

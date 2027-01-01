@@ -1,0 +1,71 @@
+# Epic Fight 1.12.2 in first person: in battle mode it cancels RenderSpecificHandEvent and draws the player's own body and weapon from there.
+# judge: hand-ahead shows the player's body without a head, from behind, with the katana; hand-down and hand-attack-* show of it what the answers count as on the screen (the mod sets the
+#        body back while the player looks down).
+failures: all
+mods: 1.12.2 EpicFightMod-1.12.2-2.2.8
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+expect ^function$ :: typeof R.client
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -12 148 -12 12 148 12 minecraft:stone
+cmd /fill -12 149 -12 12 162 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /clear @s
+wait 20
+cmd /difficulty normal
+cmd /fill -12 158 -12 12 158 12 minecraft:sea_lantern
+cmd /item replace entity @s weapon.mainhand with epicfight:katana
+slot 0
+wait 20
+expect ^katana :: 'katana '+R.id(mc.player.getMainHandItem())
+holdkey switch_mode 3
+wait 10
+expect ^battle true$ :: R.client(function(){return 'battle '+R.type('maninthehouse.epicfight.client.ClientEngine').INSTANCE.isBattleMode();})
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/hand-event1122.js").normalize().toAbsolutePath())); "loaded"
+look 0 60
+js HAND.mode = "measure"; "on"
+wait 10
+shot hand-down
+expect ^vertices [1-9] :: HAND.last
+# control: the same drawing two blocks ahead has to be seen
+js HAND.mode = "ahead"; "on"
+wait 10
+shot hand-ahead
+expect ^vertices [1-9] :: HAND.last
+js HAND.mode = "measure"; "on"
+look 0 0
+wait 10
+js HAND.reset()
+# a slow swing: every picture has its own count
+cmd /tick rate 5
+wait 2
+button 0 2
+shot hand-attack-a
+expect ^on screen \d+ :: HAND.last.replace(/.*(on screen)/, '$1')
+wait 3
+shot hand-attack-b
+expect ^on screen \d+ :: HAND.last.replace(/.*(on screen)/, '$1')
+wait 3
+shot hand-attack-c
+expect ^on screen \d+ :: HAND.last.replace(/.*(on screen)/, '$1')
+wait 3
+shot hand-attack-d
+expect ^on screen \d+ :: HAND.last.replace(/.*(on screen)/, '$1')
+wait 3
+shot hand-attack-e
+expect ^on screen \d+ :: HAND.last.replace(/.*(on screen)/, '$1')
+wait 3
+shot hand-attack-f
+expect ^on screen \d+ :: HAND.last.replace(/.*(on screen)/, '$1')
+wait 3
+shot hand-attack-g
+expect ^on screen \d+ :: HAND.last.replace(/.*(on screen)/, '$1')
+wait 3
+shot hand-attack-h
+expect ^on screen \d+ :: HAND.last.replace(/.*(on screen)/, '$1')
+wait 3
+cmd /tick rate 20
+wait 20
+expect ^most :: 'most '+HAND.most+' of the body on screen in '+HAND.frames+' frames'

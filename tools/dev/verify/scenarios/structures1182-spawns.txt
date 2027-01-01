@@ -1,0 +1,20 @@
+# Alex's Mobs 1.18.2 adds its mobs to structures of the game when a player joins: it takes the end city, nether fossil and shipwreck from the structure
+# registry as ConfiguredStructureFeature and replaces their spawnOverrides. They are no such class in 1.21.1, the cast threw and none was added.
+# Asked: the three structures have the mob with the mod's own numbers; at a real end city the game's own question which monsters spawn there names it.
+#   structures1182-spawns-city   the end city that was asked about (is it one?)
+# Run: SEARCH_EXTRA=<folder with the 1.18.2 jars> tools/dev/verify-client.sh structures1182-spawns
+mods: 1.18.2 alexsmobs-1.18.6
+mods: 1.18.2 citadel-1.11.3
+world: minecraft:flat
+failures: all
+wait 40
+expect ^LOADED true$ :: 'LOADED '+Java.type('net.neoforged.fml.ModList').get().isLoaded('alexsmobs')
+expect ^minecraft:end_city PIECE alexsmobs:mimicube 1-3 true minecraft:nether_fossil PIECE alexsmobs:soul_vulture 1-1 true minecraft:shipwreck STRUCTURE alexsmobs:skelewag 1-2 true$ :: (function(){var o='';server.executeBlocking(function(){try{var RL=Java.type('net.minecraft.resources.ResourceLocation'),R=server.registryAccess().registryOrThrow(Java.type('net.minecraft.core.registries.Registries').STRUCTURE),M=Java.type('net.minecraft.world.entity.MobCategory').MONSTER,B=Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE,want={'end_city':['mimicube','mimicubeSpawnWeight'],'nether_fossil':['soul_vulture','soulVultureSpawnWeight'],'shipwreck':['skelewag','skelewagSpawnWeight']},C=Java.type('com.github.alexthe666.alexsmobs.config.AMConfig');for(var k in want){var v=R.get(RL.parse('minecraft:'+k)).spawnOverrides().get(M);o+='minecraft:'+k+' ';if(v==null){o+='none ';continue;}o+=v.boundingBox()+' ';v.spawns().unwrap().forEach(function(d){if(String(B.getKey(d.type))!='alexsmobs:'+want[k][0])return;o+='alexsmobs:'+want[k][0]+' '+d.minCount+'-'+d.maxCount+' '+(d.getWeight().asInt()==C[want[k][1]])+' ';});}}catch(e){o='err '+e;}});return o;})()
+js var CITY=null; "defined"
+expect ^CITY MOBS .*alexsmobs:mimicube :: (function(){var o='';server.executeBlocking(function(){try{var K=Java.type('net.minecraft.core.registries.Registries'),RL=Java.type('net.minecraft.resources.ResourceLocation'),RK=Java.type('net.minecraft.resources.ResourceKey'),P=Java.type('net.minecraft.core.BlockPos'),l=server.getLevel(Java.type('net.minecraft.world.level.Level').END),g=l.getChunkSource().getGenerator(),R=server.registryAccess().registryOrThrow(K.STRUCTURE),h=R.getHolderOrThrow(RK.create(K.STRUCTURE,RL.parse('minecraft:end_city'))),near=g.findNearestMapStructure(l,Java.type('net.minecraft.core.HolderSet').direct(Java.type('java.util.List').of(h)),new P(1200,60,1200),100,false);if(near==null){o='no city';return;}var c=near.getFirst(),st=l.getChunk(c).getStartForStructure(h.value()),b=st.getPieces().get(0).getBoundingBox().getCenter();CITY=[b.getX(),st.getBoundingBox().maxY(),b.getZ()];var n=[];g.getMobsAt(l.getBiome(b),l.structureManager(),Java.type('net.minecraft.world.entity.MobCategory').MONSTER,b).unwrap().forEach(function(d){n.push(String(Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE.getKey(d.type)));});o='CITY MOBS '+n.join(' ');}catch(e){o='err '+e;}});return o;})()
+# a spectator stays where it is put; anyone else falls before the picture
+cmd /gamemode spectator
+expect ^there$ :: (function(){server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0);p.teleportTo(server.getLevel(Java.type('net.minecraft.world.level.Level').END),CITY[0]-45,CITY[1]+12,CITY[2],-90,25);});return 'there';})()
+wait 400
+shot structures1182-spawns-city
+logabsent alexsmobs threw in its OnDatapackSyncEvent handler

@@ -1,0 +1,32 @@
+{
+ "suite": "immibis1710-energy-trait",
+ "jars": [
+  {
+   "line": [
+    "1.7.10",
+    "immibis-core-59.1.4"
+   ],
+   "file": "immibis-core-59.1.4.jar",
+   "project": "iwfxqPXL",
+   "version": "QlL6BVEI",
+   "size": 340513,
+   "sha1": "a911edff7fb5e44a7c4cbff5a6b05ce41ea3e2f9",
+   "sha512": "7a0ae3858106272b351bb1ad2acb88f5107f2c0d560a18e1d90de4984ac4d475e4b910634230dc65420cbf049f00ea59db3e8c1fe701d45daaaf58c2c289d6c7",
+   "url": "https://cdn.modrinth.com/data/iwfxqPXL/versions/QlL6BVEI/immibis-core-59.1.4.jar"
+  },
+  {
+   "line": [
+    "1.7.10",
+    "redlogic-59.1.13"
+   ],
+   "file": "redlogic-59.1.13.jar",
+   "project": "dYL6N6xo",
+   "version": "4d1lifVP",
+   "size": 1023571,
+   "sha1": "ab0581fa909daa8e089ac4cf4b423b597175c589",
+   "sha512": "f2ed9b4c09d55c2fc81d4b4d86e9d89c857f278b35b34b7e688035e0b7cad7d38335e9321dcd1026ed86e597a6b6ea4cd670af55ad17fb45a2e9f8a19481928d",
+   "url": "https://cdn.modrinth.com/data/dYL6N6xo/versions/4d1lifVP/redlogic-59.1.13.jar"
+  }
+ ],
+ "missing": []
+}

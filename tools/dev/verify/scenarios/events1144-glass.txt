@@ -1,0 +1,19 @@
+# 1.14.4 in a real client: Botania fills its table of stained glass colours only in Forge's id mapping event (FMLModIdMappingEvent), posted when a world's
+# ids were loaded, a new world's too (up to 1.15.2 it was saved before its server read it). Without the event the table is empty. Its petal, rune and
+# daisy recipes come from a data loader it registers while the server is about to start, which 1.14.4 did before the world's data were loaded.
+# Run: SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh events1144-glass
+mods: 1.14.4 Botania+r1.11-379
+mods: 1.14.4 curios
+mods: 1.14.4 patchouli
+failures: all
+wait 40
+expect ^LOADED all$ :: (function(){var L=Java.type('net.neoforged.fml.ModList').get(),m=['botania','curios','patchouli'].filter(function(i){return !L.isLoaded(i);});return 'LOADED '+(m.length?'without '+m.join(' '):'all');})()
+expect ^GLASS 16 minecraft:red_stained_glass$ :: (function(){var C=Java.type('vazkii.botania.api.ColorHelper'),D=Java.type('net.minecraft.world.item.DyeColor');return 'GLASS '+C.STAINED_GLASS_MAP.size()+' '+Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(C.STAINED_GLASS_MAP.get(D.RED));})()
+expect ^RECIPES petals [1-9][0-9]* runes [1-9][0-9]* daisy [1-9][0-9]*$ :: (function(){var A=Java.type('vazkii.botania.api.BotaniaAPI');return 'RECIPES petals '+A.petalRecipes.size()+' runes '+A.runeAltarRecipes.size()+' daisy '+A.pureDaisyRecipes.size();})()
+logabsent Error while loading contents for book botania
+# hears the event after Botania: the post on leaving the world empties the table again, so only the post on opening the next one can fill it
+js var POSTS=new (Java.type('java.util.concurrent.CopyOnWriteArrayList'))(); Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.bus.api.EventPriority').LOWEST, false, Java.type('org.kylebeep.legacyconnector.v1_18_2.migrate.IdMapping1182').class, new (Java.type('java.util.function.Consumer'))({accept:function(e){POSTS.add(e.isFrozen()?'left':'opened');if(e.isFrozen())Java.type('vazkii.botania.api.ColorHelper').STAINED_GLASS_MAP.clear();}})); "listening"
+reload
+wait 60
+# one post when the world was left, one when it was opened
+expect ^POSTS left,opened GLASS 16$ :: 'POSTS '+Java.type('java.lang.String').join(',',POSTS)+' GLASS '+Java.type('vazkii.botania.api.ColorHelper').STAINED_GLASS_MAP.size()

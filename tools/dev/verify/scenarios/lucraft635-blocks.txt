@@ -39,6 +39,7 @@ wait 10
 expect ^ICONS (?=.*captain_america_shield)(?=.*vibranium_shield)(?=.*wakandan_shield=custom)(?!.*missingno) :: (function(){var r="ICONS";var inv=mc.player.getInventory();for(var i=0;i<9;i++){var s=inv.getItem(i);if(s.isEmpty())continue;var m=mc.getItemRenderer().getModel(s,mc.level,mc.player,0);r+=" "+Java.type("net.minecraft.core.registries.BuiltInRegistries").ITEM.getKey(s.getItem())+"="+(m.isCustomRenderer()?"custom":m.getParticleIcon().contents().name());}return r;})()
 inv
 wait 10
+expect ^CreativeModeInventoryScreen$ :: mc.screen == null ? 'none' : mc.screen.getClass().getSimpleName()
 shot shields_inv
 close
 cmd /kill @e[type=!player]

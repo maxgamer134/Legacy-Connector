@@ -1,0 +1,7 @@
+{"suite": "novacraft1710-recurrent-world",
+ "jars": [
+  {"line": ["1.7.10", "IvToolkit-1.2.1"], "file": "IvToolkit-1.2.1.jar", "project": "Q0Zf3Fpu", "version": "JBWhvYnr", "size": 368313, "sha1": "b30ada71959e6ed1a75ef5fe4f7bd1c7f4723e6e", "sha512": "d85c73cff8eb7e986ee53c2a64f846c6f6c45c662679865046be4923338635c130dd37ff13d9f67bdd07c78fb2681a321eb1f19eb09da55363d23a3f88b7172f", "url": "https://cdn.modrinth.com/data/Q0Zf3Fpu/versions/1.2.1/IvToolkit-1.2.1.jar"},
+  {"line": ["1.7.10", "RecurrentComplex-0.9.7.1.2"], "file": "RecurrentComplex-0.9.7.1.2.jar", "project": "y2QNxcfQ", "version": "GgFIQDY2", "size": 4508833, "sha1": "ff4cb1d26dd29244e732270ba0231f05504d7feb", "sha512": "ad927cdc291eea8a577db2521a8b59eea0784a89afc18597523bcd915fb4d35c79f291a09a636ee7236958e90ecaf3ce217ad08b3665222d1308267a351f008c", "url": "https://cdn.modrinth.com/data/y2QNxcfQ/versions/0.9.7.1.2/RecurrentComplex-0.9.7.1.2.jar"},
+  {"line": ["1.7.10", "NovaCraft V1.6.1"], "file": "NovaCraft V1.6.1 (1.7.10).jar", "project": "o5nf5sS7", "version": "dMAwIla7", "size": 28349442, "sha1": "40a78cc6dc0b83a8393c7863d6b1cd1210aaaf7d", "sha512": "436146913dc6acdd37877f4eb6d1b8feacb3f72c49cf9d450d833ea608f34ec87b5910c592c30da4ff826ce62ee4104f83d4490959cf828a8ea3512ff7fc9339", "url": "https://cdn.modrinth.com/data/o5nf5sS7/versions/dMAwIla7/NovaCraft%20V1.6.1%20%281.7.10%29.jar"}
+ ],
+ "missing": []}

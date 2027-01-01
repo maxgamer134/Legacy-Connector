@@ -1,0 +1,19 @@
+# Forge 1.20.1's share tag over a real connection (a single-player one does not encode packets). Spartan Weaponry's quiver keeps its arrows in a
+# capability; its getShareTag puts them into the tag under "Ammo" and its readShareTag reads them into the client's capability. Before the layer
+# asked the two, the client's stack had no "Ammo" key. The capability is the mod's own (QUIVER_ITEM_CAPABILITY), not the item handler.
+# Run: SEARCH_EXTRA=<folder with the jar> tools/dev/verify-client.sh sharetag1201-quiver
+mods: 1.20.1 SpartanWeaponry-1.20.1-forge-3.2.1
+world: minecraft:flat
+server:
+failures: all
+expect ^LOADED true$ :: 'LOADED '+Java.type('net.neoforged.fml.ModList').get().isLoaded('spartanweaponry')
+connect
+wait 60
+expect ^IN true$ :: 'IN '+(mc.getSingleplayerServer()==null&&mc.player!=null)
+serverexpect ^PUT 5$ :: (function(){var p=server.getPlayerList().getPlayers().get(0),IS=Java.type('net.minecraft.world.item.ItemStack'),s=new IS(Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.get(Java.type('net.minecraft.resources.ResourceLocation').parse('spartanweaponry:small_arrow_quiver'))),h=Java.type('legacyconnector.v1_20_1.Caps1201').getCapability(s,Java.type('com.oblivioussp.spartanweaponry.init.ModCapabilities').QUIVER_ITEM_CAPABILITY).resolve().get();h.insertItem(0,new IS(Java.type('net.minecraft.world.item.Items').ARROW,5),false);p.getInventory().setItem(0,s);return 'PUT '+h.getStackInSlot(0).getCount();})()
+wait 40
+expect ^TAG true$ :: (function(){var s=mc.player.getInventory().getItem(0),t=Java.type('org.kylebeep.legacyconnector.v1_20_1.migrate.ItemStackNbt').getTag(s);return 'TAG '+(s.getItem()!=Java.type('net.minecraft.world.item.Items').AIR&&t!=null&&t.contains('Ammo'));})()
+expect ^ARROWS 5$ :: (function(){var s=mc.player.getInventory().getItem(0),h=Java.type('legacyconnector.v1_20_1.Caps1201').getCapability(s,Java.type('com.oblivioussp.spartanweaponry.init.ModCapabilities').QUIVER_ITEM_CAPABILITY).resolve().get();return 'ARROWS '+h.getStackInSlot(0).getCount();})()
+shot sharetag1201-quiver
+logabsent getShareTag of .* failed
+logabsent readShareTag of .* failed
