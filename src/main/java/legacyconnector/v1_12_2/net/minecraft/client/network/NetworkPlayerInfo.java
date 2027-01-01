@@ -15,6 +15,9 @@ public class NetworkPlayerInfo {
     private static final Map<net.minecraft.client.multiplayer.PlayerInfo, NetworkPlayerInfo> VIEWS = new java.util.WeakHashMap<>();
 
     private final GameProfile gameProfile;
+    /** The entry of a view, held weakly: a view that held its key kept every player of every connection. */
+    private final java.lang.ref.WeakReference<net.minecraft.client.multiplayer.PlayerInfo> viewed;
+    /** The entry of an object a mod made. */
     private net.minecraft.client.multiplayer.PlayerInfo modern;
     private legacyconnector.v1_12_2.net.minecraft.util.text.ITextComponent displayName;
     private final Map<MinecraftProfileTexture.Type, ResourceLocation> textures = new EnumMap<>(MinecraftProfileTexture.Type.class);
@@ -25,16 +28,18 @@ public class NetworkPlayerInfo {
 
     public NetworkPlayerInfo(GameProfile profile) {
         this.gameProfile = profile;
+        this.viewed = null;
     }
 
     private NetworkPlayerInfo(net.minecraft.client.multiplayer.PlayerInfo modern) {
         this.gameProfile = modern.getProfile();
-        this.modern = modern;
+        this.viewed = new java.lang.ref.WeakReference<>(modern);
     }
 
     /** An entry as a player list packet names it. */
     public NetworkPlayerInfo(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketPlayerListItem.AddPlayerData entry) {
         this.gameProfile = entry.getProfile();
+        this.viewed = null;
         this.gameTypeOverride = entry.getGameMode();
         this.responseTimeOverride = entry.getPing();
         this.displayName = entry.getDisplayName();
@@ -50,6 +55,8 @@ public class NetworkPlayerInfo {
 
     /** The game's entry: the connection's, or (for an entry a mod made) one of our own that loads the skin. */
     public net.minecraft.client.multiplayer.PlayerInfo mcc$modern() {
+        var entry = viewed == null ? null : viewed.get();
+        if (entry != null) return entry;
         if (modern == null) {
             var connection = net.minecraft.client.Minecraft.getInstance().getConnection();
             var listed = connection == null || gameProfile.getId() == null ? null : connection.getPlayerInfo(gameProfile.getId());

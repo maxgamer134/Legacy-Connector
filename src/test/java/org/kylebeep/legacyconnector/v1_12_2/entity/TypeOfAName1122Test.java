@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import org.kylebeep.legacyconnector.GameForTests;
 
 /** The type a mob's 1.12.2 name stands for, when that name is not the one its type has. */
+@org.junit.jupiter.api.extension.ExtendWith(org.kylebeep.legacyconnector.HostTypesForTests.class)
 class TypeOfAName1122Test {
     static class Tall extends SharedEntityNames1122Test.Thing { public Tall(World world) { super(world); } }
     static class Keeper extends SharedEntityNames1122Test.Thing { public Keeper(World world) { super(world); } }

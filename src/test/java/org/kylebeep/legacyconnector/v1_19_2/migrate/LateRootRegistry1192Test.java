@@ -33,7 +33,18 @@ class LateRootRegistry1192Test {
     @Test
     @SuppressWarnings({"unchecked", "rawtypes"})
     void aLateRegistryForTheFrozenRootKeepsItsOwnObject() {
-        assertTrue(((MappedRegistry<?>) BuiltInRegistries.REGISTRY).frozen, "the root is frozen after bootstrap");
+        var root = (MappedRegistry<?>) BuiltInRegistries.REGISTRY;
+        boolean was = root.frozen;
+        root.frozen = true; // as after bootstrap; a test before this one may have left it open
+        try {
+            lateInTheFrozenRoot();
+        } finally {
+            root.frozen = was;
+        }
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void lateInTheFrozenRoot() {
         ResourceKey key = ResourceKey.create(ResourceKey.createRegistryKey(ResourceLocation.withDefaultNamespace("root")),
                 ResourceLocation.fromNamespaceAndPath("lcroottest", "json_conditions"));
         MappedRegistry<String> own = new MappedRegistry<>(ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath("lcroottest", "json_conditions")),

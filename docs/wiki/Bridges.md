@@ -1583,6 +1583,15 @@ node. Nodes registered in mod init (all 1.12.2 `registerNode` calls, commands re
 `pickaxe`) by legacy class (`ItemSword`, `ItemAxe`, `ItemPickaxe`; subclasses inherit; an item that is a sword only by enchantability is not a weapon). Format, path and
 preset names are those of Better Combat's 1.21.1 branch (README "Weapon Attributes"; presets in `data/bettercombat/weapon_attributes`: no preset exists for hoes and shovels, so they get none). Reach comes from the preset. The files do nothing without Better Combat.
 
+## Enchantable items (1.13.2 to 1.20.1)
+
+Up to 1.20.1 an enchantment asked an item's class whether it goes on it; 1.21.1 reads the item tags `#minecraft:enchantable/*`, which those mods do not fill. `EnchantableItems1201`
+writes the items of hosted mods of these versions into the tags by the category that took them: armour by its slot, swords, axes, digging tools, bows, crossbows, tridents, rods,
+and everything that wears out (Unbreaking, Mending). The tags are in the lowest data pack, so a data pack can take an item out again with `remove`.
+
+An item with a `canApplyAtEnchantingTable` of its own is asked in the anvil as well, as Forge did; the damage enchantments on axes, Thorns on armour and Unbreaking on everything
+that wears out were never asked. `enchant_randomly` in loot tables reads the tags alone. Items of 1.7.10 and 1.12.2 have tags of their own (`Data1710`, `ToolTags1122`).
+
 ## Mining tags
 
 Modern tools decide speed and drops from block tags, so the layer writes them from the legacy harvest rules
@@ -1804,6 +1813,22 @@ ingredients, the fill button, click areas, areas EMI keeps clear, ingredients un
   asked ingredient are not.
 - EMI's repair pages choose their damage at random, so a plugin that hides one of JEI 4's repair recipes finds none to hide.
 - EMI has no edit mode: `Config.isEditModeEnabled` stays false.
+
+### Item groups in EMI (Reliable EMI)
+
+Reliable EMI folds a group of items into one entry of EMI's list; its groups are JSON files of a resource pack. With EMI and Reliable EMI installed, the
+layer adds such a pack for the groups the old side names, when EMI builds its list (`compat/emi/ItemGroupsPack`):
+
+- `config/NEI/collapsibleitems.cfg` in the format of the later NEI versions: one filter per line, `; {"unlocalizedName": ...}` before a line names its group, `#`
+  starts a comment. The filters follow NEI's parser (`ItemStackFilterParser`): it cuts a line at every `|`, also inside an `r/.../` pattern. A filter that
+  cannot be used, or that asks for a place a list does not have, costs only its own group.
+- groups a 1.7.10 mod registers through `codechicken.nei.CollapsibleItems`.
+
+The layer finds no groups by itself: without these, EMI's list shows every item, as JEI's does. An addon can find more (`LegacyItemGroups`, see
+[Addon API](Addon-API.md)); Legacy Connector Extras does, as `item_groups`.
+
+Reliable EMI matches items by id and not by their data, so all stacks of one item go into the same group. A player can turn each group off in Reliable EMI's
+settings. Without Reliable EMI nothing of this is added. JEI has no such groups.
 
 ## Add-ons of one version on a mod of another
 

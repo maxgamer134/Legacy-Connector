@@ -23,6 +23,14 @@ final class GenerationTiles {
 
     private GenerationTiles() {}
 
+    static {
+        org.kylebeep.legacyconnector.core.WorldStateReset.onServerStopped(GenerationTiles::stopped); // a mod's tile entity may know its level by a field of its own
+    }
+
+    private static synchronized void stopped() {
+        KEPT.clear();
+    }
+
     /** A tile entity saved while its chunk generates: kept, without the generation region it was created in. */
     static synchronized void keep(BlockPos pos, TileEntity te) {
         if (te == null || te.worldObj == null || !(te.worldObj.mcc$level() instanceof WorldGenRegion region)) return;
