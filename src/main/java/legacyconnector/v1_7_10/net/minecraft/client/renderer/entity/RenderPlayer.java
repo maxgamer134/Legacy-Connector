@@ -101,15 +101,6 @@ public class RenderPlayer extends RendererLivingEntity {
     /** Name tag with a scoreboard line under it: 1.7.10's overload for players (the one mods override). */
     protected void renderOffsetLivingLabel(legacyconnector.v1_7_10.net.minecraft.client.entity.AbstractClientPlayer player, double x, double y, double z,
             String text, float scale, double distance) {
-        if (distance < 100.0D) {
-            var scoreboard = player.getWorldScoreboard();
-            var objective = scoreboard.getObjectiveInDisplaySlot(2);
-            if (objective != null) {
-                var score = scoreboard.getValueFromObjective(player.getCommandSenderName(), objective);
-                renderLivingLabel(player, score.getScorePoints() + " " + objective.getDisplayName(), x, player.isPlayerSleeping() ? y - 1.5D : y, z, 64);
-                y += (double) ((float) getFontRendererFromRenderManager().FONT_HEIGHT * 1.15F * scale);
-            }
-        }
         super.renderOffsetLivingLabel(player, x, y, z, text, scale, distance);
     }
 

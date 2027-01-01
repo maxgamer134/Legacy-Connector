@@ -164,7 +164,6 @@ public class RenderPlayer extends RenderLivingBase<AbstractClientPlayer> {
         ItemStack main = clientPlayer.getHeldItemMainhand();
         ItemStack off = clientPlayer.getHeldItemOffhand();
         model.setVisible(true);
-        mcc$outerLayer(model, clientPlayer::isWearing);
         model.isSneak = clientPlayer.isSneaking();
         ModelBiped.ArmPose mainPose = mcc$armPose(clientPlayer, main);
         ModelBiped.ArmPose offPose = mcc$armPose(clientPlayer, off);
@@ -194,15 +193,6 @@ public class RenderPlayer extends RenderLivingBase<AbstractClientPlayer> {
 
     @Override
     protected void renderEntityName(AbstractClientPlayer entityIn, double x, double y, double z, String name, double distanceSq) {
-        if (distanceSq < 100.0D) {
-            var scoreboard = entityIn.getWorldScoreboard();
-            var objective = scoreboard.getObjectiveInDisplaySlot(2);
-            if (objective != null) {
-                var score = scoreboard.getOrCreateScore(entityIn.getName(), objective);
-                renderLivingLabel(entityIn, score.getScorePoints() + " " + objective.getDisplayName(), x, y, z, 64);
-                y += (double) ((float) getFontRendererFromRenderManager().FONT_HEIGHT * 1.15F * 0.025F);
-            }
-        }
         super.renderEntityName(entityIn, x, y, z, name, distanceSq);
     }
 
