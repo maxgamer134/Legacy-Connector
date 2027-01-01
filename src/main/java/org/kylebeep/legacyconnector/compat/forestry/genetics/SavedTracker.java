@@ -34,6 +34,9 @@ abstract class SavedTracker extends IBreedingTrackerBase {
     /** Whose individuals it is about. */
     abstract ISpeciesRoot root();
 
+    /** Its name in the file; written also when no root is there, for a file that is not written loses what was found out. */
+    abstract String rootUid();
+
     final ModernTracker modern() {
         ModernTracker m = modern.get();
         return m == null ? ModernTracker.NONE : m;
@@ -124,7 +127,7 @@ abstract class SavedTracker extends IBreedingTrackerBase {
     @Override
     public synchronized void encodeToNBT(NBTTagCompound nbt) {
         if (modeName != null && !modeName.isEmpty()) nbt.setString("BMS", modeName);
-        nbt.setString("TYPE", root().getUID());
+        nbt.setString("TYPE", rootUid());
         write(nbt, species, "SpeciesCount", "SD");
         write(nbt, mutations, "MutationsCount", "MD");
         write(nbt, researched, "ResearchedCount", "RD");
@@ -158,5 +161,6 @@ abstract class SavedTracker extends IBreedingTrackerBase {
         }
 
         @Override ISpeciesRoot root() { return TreeRoot.INSTANCE; }
+        @Override String rootUid() { return TreeRoot.UID; }
     }
 }

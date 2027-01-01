@@ -540,6 +540,7 @@ public final class Mutations {
         }
 
         @Override legacyconnector.v1_7_10.forestry.api.genetics.ISpeciesRoot root() { return BeeManager.beeRoot; }
+        @Override String rootUid() { return BeeRoot.UID; }
 
         /** Only a pure bee of a species that nothing is bred from tells its finder something. */
         @Override

@@ -25,8 +25,7 @@ public class AlleleHelper implements IAlleleHelper {
     @Override
     public <T extends Enum<T> & IChromosomeType> void set(IAllele[] alleles, T chromosome, IAlleleValue value) {
         String category = ((Enum<?>) value).getDeclaringClass().getSimpleName().toLowerCase(Locale.ENGLISH), name = value.toString();
-        String uid = value instanceof EnumAllele.Fireproof flag ? "bool" + (flag.getValue() ? "True" : "False")
-                : category + name.charAt(0) + name.substring(1).toLowerCase(Locale.ENGLISH);
+        String uid = category + name.charAt(0) + name.substring(1).toLowerCase(Locale.ENGLISH);
         set(alleles, chromosome, named("forestry." + uid, value));
     }
 

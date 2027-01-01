@@ -44,7 +44,7 @@ final class TreeTable {
         DEFAULTS.put(EnumTreeChromosome.EFFECT, "forestry.leavesNone");
         DEFAULTS.put(EnumTreeChromosome.MATURATION, "forestry.maturationAverage");
         DEFAULTS.put(EnumTreeChromosome.GIRTH, "forestry.i1d");
-        DEFAULTS.put(EnumTreeChromosome.FIREPROOF, "forestry.boolFalse");
+        DEFAULTS.put(EnumTreeChromosome.FIREPROOF, "forestry.fireproofFalse");
     }
 
     static final Map<String, Row> BY_NAME = new LinkedHashMap<>();

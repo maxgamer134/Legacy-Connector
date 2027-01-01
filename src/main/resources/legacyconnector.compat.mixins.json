@@ -8,6 +8,7 @@
     "ArchitecturyEventImplMixin",
     "ApiaryHostedFramesMixin",
     "TreeSoilMixin",
+    "TreeGenomeEarlyMixin",
     "TreeGermlingColourMixin",
     "HiveDropsMixin",
     "ClothKeyCodeBuilderMixin",
