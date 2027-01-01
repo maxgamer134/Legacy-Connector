@@ -25,7 +25,7 @@ import org.objectweb.asm.tree.MethodNode;
 
 /** What reaches the driver for a texture the core profile does not have. */
 class OldTexturesTest {
-    private static final int TEX = 0x0DE1, RED = 0x1903, GREEN = 0x1904, BLUE = 0x1905, ALPHA = 0x1906, RGBA = 0x1908, LUMINANCE = 0x1909, BYTES = 0x1401, FLOATS = 0x1406;
+    private static final int TEX = 0x0DE1, RED = 0x1903, GREEN = 0x1904, BLUE = 0x1905, ALPHA = 0x1906, RGBA = 0x1908, LUMINANCE = 0x1909, LUMINANCE_ALPHA = 0x190A, BYTES = 0x1401, FLOATS = 0x1406;
     private static final int DEPTH = 0x1902, DEPTH_MODE = 0x884B, MIPMAPS = 0x8191, INTENSITY = 0x8049;
 
     private static final class Calls implements OldTextures.Gl {
@@ -77,6 +77,18 @@ class OldTexturesTest {
             this.pixels = pixels;
             all.add("part " + x + "," + y + " " + width + "x" + height + " " + Integer.toHexString(format) + " " + Integer.toHexString(type));
         }
+
+        @Override
+        public ByteBuffer frame(int x, int y, int width, int height) {
+            all.add("frame " + x + "," + y + " " + width + "x" + height);
+            return floats(0.1f, 0.2f, 0.3f, 0.4f, 0.5f, 0.6f, 0.7f, 0.8f);
+        }
+    }
+
+    private static ByteBuffer floats(float... values) {
+        ByteBuffer b = ByteBuffer.allocateDirect(values.length * 4).order(ByteOrder.nativeOrder());
+        for (float v : values) b.putFloat(v);
+        return b.flip();
     }
 
     private final Calls calls = new Calls();
@@ -112,24 +124,24 @@ class OldTexturesTest {
     }
 
     @Test
-    void aLuminanceImageIsSpreadAndReadAsGrey() {
+    void aLuminanceImageIsKeptAsRedAndReadAsGrey() {
         assertTrue(OldTextures.image(2, TEX, 0, LUMINANCE, 2, 1, 1, 0, LUMINANCE, BYTES, bytes(10, 200)));
-        assertEquals(List.of("7 reads " + reads(RED, RED, RED, 1), "image 8058 2x1 1908 1401"), calls.all);
-        assertArrayEquals(new byte[] {10, 10, 10, -1, (byte) 200, (byte) 200, (byte) 200, -1}, uploaded());
+        assertEquals(List.of("7 reads " + reads(RED, RED, RED, 1), "image 8229 2x1 1903 1401"), calls.all);
+        assertArrayEquals(new byte[] {10, (byte) 200}, uploaded());
     }
 
     /** Alpha alone: the colour stays when nothing but the texture is there, a mod's program reads 0 for it. */
     @Test
     void anAlphaImageHasTwoReadings() {
         OldTextures.image(2, TEX, 0, ALPHA, 1, 1, 1, 0, ALPHA, BYTES, bytes(90));
-        assertArrayEquals(new byte[] {0, 0, 0, 90}, uploaded());
-        assertEquals("7 reads " + reads(1, 1, 1, ALPHA), calls.all.get(0));
+        assertArrayEquals(new byte[] {90}, uploaded());
+        assertEquals("7 reads " + reads(1, 1, 1, RED), calls.all.get(0));
         calls.all.clear();
         calls.bound = 3;
         OldTextures.forProgram(7, true);
         OldTextures.forProgram(7, true);
         OldTextures.forProgram(7, false);
-        assertEquals(List.of("bind 7", "7 reads " + reads(0, 0, 0, ALPHA), "bind 3", "bind 7", "7 reads " + reads(1, 1, 1, ALPHA), "bind 3"), calls.all);
+        assertEquals(List.of("bind 7", "7 reads " + reads(0, 0, 0, RED), "bind 3", "bind 7", "7 reads " + reads(1, 1, 1, RED), "bind 3"), calls.all);
         OldTextures.deleted(7);
         calls.all.clear();
         OldTextures.forProgram(7, true);
@@ -137,11 +149,13 @@ class OldTexturesTest {
     }
 
     @Test
-    void aPartOfAnAlphaImageIsSpreadToo() {
+    void aPartOfAnAlphaImageGoesTheSameWay() {
+        OldTextures.internal(TEX, 0, ALPHA);
+        calls.all.clear();
         calls.store = new PixelTransfer.Store(1, 3, 1, 1, false, false);
         assertTrue(OldTextures.part(2, TEX, 0, 4, 5, 0, 2, 1, 1, ALPHA, BYTES, bytes(1, 2, 3, 4, 5, 6)));
-        assertEquals(List.of("part 4,5 2x1 1908 1401"), calls.all);
-        assertArrayEquals(new byte[] {0, 0, 0, 5, 0, 0, 0, 6}, uploaded(), "with the mod's row length and skips");
+        assertEquals(List.of("part 4,5 2x1 1903 1401"), calls.all);
+        assertArrayEquals(new byte[] {5, 6}, uploaded(), "with the mod's row length and skips");
     }
 
     @Test
@@ -158,11 +172,11 @@ class OldTexturesTest {
         assertEquals(0x8058, OldTextures.internal(TEX, 0, 4));
         assertEquals(0x8051, OldTextures.internal(TEX, 0, 3));
         assertEquals(List.of(), calls.all);
-        assertEquals(0x8058, OldTextures.internal(TEX, 0, INTENSITY));
-        assertEquals(0x805B, OldTextures.internal(TEX, 1, 0x8042), "a smaller image of it changes no reading");
-        assertEquals(0x8058, OldTextures.internal(TEX, 0, 0x8045));
+        assertEquals(0x8229, OldTextures.internal(TEX, 0, INTENSITY));
+        assertEquals(0x822A, OldTextures.internal(TEX, 1, 0x8042), "a smaller image of it changes no reading");
+        assertEquals(0x822B, OldTextures.internal(TEX, 0, 0x8045));
         assertEquals(0x8058, OldTextures.internal(TEX, 0, 0x8058));
-        assertEquals(List.of("7 reads " + reads(RED, RED, RED, RED), "7 reads " + reads(RED, RED, RED, ALPHA), "7 reads " + reads(RED, GREEN, BLUE, ALPHA)), calls.all);
+        assertEquals(List.of("7 reads " + reads(RED, RED, RED, RED), "7 reads " + reads(RED, RED, RED, GREEN), "7 reads " + reads(RED, GREEN, BLUE, ALPHA)), calls.all);
     }
 
     @Test
@@ -195,15 +209,15 @@ class OldTexturesTest {
     @Test
     void aBorderIsLeftOut() {
         assertTrue(OldTextures.image(2, TEX, 0, LUMINANCE, 3, 3, 1, 1, LUMINANCE, BYTES, bytes(1, 2, 3, 4, 5, 6, 7, 8, 9)));
-        assertEquals("image 8058 1x1 1908 1401", calls.all.get(1));
-        assertArrayEquals(new byte[] {5, 5, 5, -1}, uploaded());
+        assertEquals("image 8229 1x1 1903 1401", calls.all.get(1));
+        assertArrayEquals(new byte[] {5}, uploaded());
     }
 
     @Test
     void finerPixelsStayFloats() {
         ByteBuffer b = ByteBuffer.allocateDirect(4).order(ByteOrder.nativeOrder()).putFloat(0, -2.5f);
         OldTextures.image(2, TEX, 0, 0x8818, 1, 1, 1, 0, LUMINANCE, FLOATS, b);
-        assertEquals("image 8814 1x1 1908 1406", calls.all.get(1));
+        assertEquals("image 822e 1x1 1903 1406", calls.all.get(1));
         assertEquals(-2.5f, calls.pixels.getFloat(0));
     }
 
@@ -212,6 +226,47 @@ class OldTexturesTest {
         OldTextures.image(2, TEX, 0, ALPHA, 4, 2, 1, 0, ALPHA, BYTES, 16L);
         OldTextures.image(2, TEX, 0, ALPHA, 4, 2, 1, 0, ALPHA, BYTES, (ByteBuffer) null);
         assertEquals(List.of("read 8 at 16", "read 8 at 0"), calls.all.stream().filter(c -> c.startsWith("read")).toList());
+    }
+
+    /** Font caches fill an alpha texture with coloured pixels: GL takes their alpha, the driver alone would take their red. */
+    @Test
+    void colouredPixelsInAnAlphaImageGiveTheirAlpha() {
+        ByteBuffer pixel = bytes(1, 2, 3, 40);
+        assertTrue(OldTextures.image(2, TEX, 0, 0x803C, 1, 1, 1, 0, RGBA, BYTES, pixel));
+        assertEquals("image 8229 1x1 1903 1401", calls.all.get(1));
+        assertArrayEquals(new byte[] {40}, uploaded());
+        assertTrue(OldTextures.part(2, TEX, 0, 3, 4, 0, 1, 1, 1, 0x80E1, BYTES, pixel));
+        assertEquals("part 3,4 1x1 1903 1401", calls.all.get(2));
+        assertArrayEquals(new byte[] {40}, uploaded());
+        OldTextures.image(2, TEX, 0, LUMINANCE_ALPHA, 1, 1, 1, 0, RGBA, BYTES, pixel);
+        assertArrayEquals(new byte[] {1, 40}, uploaded(), "luminance is the red");
+        assertFalse(OldTextures.image(2, TEX, 0, LUMINANCE, 1, 1, 1, 0, RGBA, BYTES, pixel), "the driver takes the red itself");
+        assertFalse(OldTextures.part(2, TEX, 0, 0, 0, 0, 1, 1, 1, RGBA, BYTES, pixel));
+    }
+
+    @Test
+    void plainPixelsAreNotTransferredASecondTime() {
+        OldTextures.internal(TEX, 0, ALPHA);
+        PixelTransfer.set(0x0D1C, 0.5f); // GL_ALPHA_SCALE
+        try {
+            OldTextures.part(2, TEX, 0, 0, 0, 0, 1, 1, 1, RGBA, BYTES, bytes(0, 0, 0, 40));
+            assertArrayEquals(new byte[] {40}, uploaded(), "the shim has applied it");
+            OldTextures.part(2, TEX, 0, 0, 0, 0, 1, 1, 1, ALPHA, BYTES, bytes(40));
+            assertArrayEquals(new byte[] {20}, uploaded());
+        } finally {
+            PixelTransfer.set(0x0D1C, 1);
+        }
+    }
+
+    @Test
+    void aCopyOfTheFrameGivesItsAlpha() {
+        assertFalse(OldTextures.copyImage(2, TEX, 0, LUMINANCE, 1, 2, 2, 1));
+        assertFalse(OldTextures.copyPart(2, TEX, 0, 3, 4, 0, 1, 2, 2, 1), "nothing keeps its alpha elsewhere");
+        assertEquals(List.of(), calls.all);
+        assertTrue(OldTextures.copyImage(2, TEX, 0, ALPHA, 1, 2, 2, 1));
+        assertEquals(List.of("7 reads " + reads(1, 1, 1, RED), "image 8229 2x1 1903 1401", "frame 1,2 2x1", "part 0,0 2x1 1903 1406"), calls.all);
+        assertEquals(0.4f, calls.pixels.getFloat(0));
+        assertEquals(0.8f, calls.pixels.getFloat(4));
     }
 
     @Test

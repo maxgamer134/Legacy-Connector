@@ -39,7 +39,11 @@ def texture_body(cls, name, types):
             corner = [f"p3 + {b}", "p4" if n == 1 else f"p4 + {b}"]
             size = [f"{a} - 2 * {b}" for a in args[5:-1]]
             args = ["p0", "p1", "OldTextures.internal(p0, p1, p2)"] + corner + size + ["0"]
-        return f"        {gl}({', '.join(args)});\n        OldTextures.uploaded(p0, p1);"
+            question = f"OldTextures.copyImage({n}, p0, p1, p2, {', '.join(corner + size + ['1'] * (2 - n))})"
+        else:
+            at = args[2:2 + n] + ["0"] * (3 - n)
+            question = f"OldTextures.copyPart({n}, p0, p1, {', '.join(at + args[2 + n:] + ['1'] * (n == 1))})"
+        return f"        if ({question}) return;\n        {gl}({', '.join(args)});\n        OldTextures.uploaded(p0, p1);"
     sub = "Sub" in name
     pixels = args[-1]
     given = pixels

@@ -5,6 +5,7 @@ import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
+import org.kylebeep.legacyconnector.core.glsl.OldGlTextures;
 import org.kylebeep.legacyconnector.core.glsl.RenderModes;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
@@ -176,11 +177,11 @@ public final class PixelDraws {
             was[i] = GL11.glGetInteger(names[i]);
             GL11.glPixelStorei(names[i], i == 0 ? 4 : 0);
         }
-        if (dimensions == 1 && whole) GL11.glTexImage1D(target, level, internalFormat, width, 0, u.format(), u.type(), u.pixels());
-        else if (dimensions == 1) GL11.glTexSubImage1D(target, level, toX, width, u.format(), u.type(), u.pixels());
-        else if (dimensions == 3) GL12.glTexSubImage3D(target, level, toX, toY, toZ, width, height, 1, u.format(), u.type(), u.pixels());
-        else if (whole) GL11.glTexImage2D(target, level, internalFormat, width, height, 0, u.format(), u.type(), u.pixels());
-        else GL11.glTexSubImage2D(target, level, toX, toY, width, height, u.format(), u.type(), u.pixels());
+        if (dimensions == 1 && whole) OldGlTextures.glTexImage1D(target, level, internalFormat, width, 0, u.format(), u.type(), u.pixels());
+        else if (dimensions == 1) OldGlTextures.glTexSubImage1D(target, level, toX, width, u.format(), u.type(), u.pixels());
+        else if (dimensions == 3) OldGlTextures.glTexSubImage3D(target, level, toX, toY, toZ, width, height, 1, u.format(), u.type(), u.pixels());
+        else if (whole) OldGlTextures.glTexImage2D(target, level, internalFormat, width, height, 0, u.format(), u.type(), u.pixels());
+        else OldGlTextures.glTexSubImage2D(target, level, toX, toY, width, height, u.format(), u.type(), u.pixels());
         for (int i = 0; i < names.length; i++) GL11.glPixelStorei(names[i], was[i]);
         GL15.glBindBuffer(GL21.GL_PIXEL_UNPACK_BUFFER, buffer);
         return true;
