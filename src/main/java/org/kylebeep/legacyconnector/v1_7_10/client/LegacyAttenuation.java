@@ -35,8 +35,6 @@ import org.kylebeep.legacyconnector.core.LegacyMods;
 public final class LegacyAttenuation implements TickableSoundInstance {
     private final SoundInstance inner;
     private boolean stopped;
-    /** A dimension's sound reduction (Galacticraft's vacuum, see DimensionSounds1710); 1 normally. */
-    private float divisor = 1.0F;
 
     private LegacyAttenuation(SoundInstance inner) {
         this.inner = inner;
@@ -204,7 +202,7 @@ public final class LegacyAttenuation implements TickableSoundInstance {
         SoundSource source = inner.getSource();
         float slider = source == null || source == SoundSource.MASTER ? 1.0F : Minecraft.getInstance().options.getSoundSourceVolume(source);
         if (slider <= 0.0F || volume <= 0.0F) return 0.0F;
-        return Math.min(volume * slider * merged, 1.0F) * gain() / slider / divisor;
+        return Math.min(volume * slider * merged, 1.0F) * gain() / slider;
     }
 
     @Override
@@ -294,11 +292,6 @@ public final class LegacyAttenuation implements TickableSoundInstance {
     @Override
     public CompletableFuture<AudioStream> getStream(SoundBufferLibrary buffers, Sound sound, boolean looping) {
         return inner.getStream(buffers, sound, looping);
-    }
-
-    /** Divides the volume by {@code amount} (a dimension that muffles sound). */
-    public void mcc$divide(float amount) {
-        if (amount > 0.0F) divisor *= amount;
     }
 
     /** The sound this one plays with the legacy fall-off. */
