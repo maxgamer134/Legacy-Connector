@@ -20,15 +20,22 @@ js dS=function(f){var o='not run';server.executeBlocking(function(){try{var p=se
 js dEach=function(w,f){var it=dR.BLOCK.iterator();while(it.hasNext()){var b=it.next();if(/^miscperipherals:/.test(String(dR.BLOCK.getKey(b))))f(b);}}; 'ready'
 js dTile=function(w,q){var e=w.getBlockEntity(q);return e==null?null:dTB.viewOf(e);}; 'ready'
 js dRange=function(){return dS(function(w,p){var it=dR.BLOCK.iterator(),c=null;while(it.hasNext()&&c==null){var b=it.next();if(/^miscperipherals:/.test(String(dR.BLOCK.getKey(b))))for(var x=-11;x<=11&&c==null;x++){var t=dTile(w,new dPos(x,149,8));if(t!=null)c=t.getClass().getClassLoader().loadClass('miscperipherals.core.MiscPeripherals');}}if(c==null)return 'NO MOD';return 'RANGE '+c.getField('chatReadRange').get(c.getField('instance').get(null));});}; 'ready'
-js dState=function(w,p){var o=[];for(var y=149;y<=151;y+=2)for(var x=-11;x<=11;x++){var q=new dPos(x,y,8),b=w.getBlockState(q);if(!b.isAir()){var t=dTile(w,q);o.push(x+' '+y+' '+b+' '+(t==null?'no tile':t.getClass().getSimpleName()));}}for(var i=0;i<36;i++){var s=p.getInventory().getItem(i);if(!s.isEmpty())o.push(i+' '+s.getCount()+' '+dR.ITEM.getKey(s.getItem()));}return o.join(' ; ');}; 'ready'
-js dFile=function(){return server.getWorldPath(Java.type('net.minecraft.world.level.storage.LevelResource').ROOT).resolve('lc889-misc.txt');}; 'ready'
-js dKeep=function(){return dS(function(w,p){var s=dState(w,p);Java.type('java.nio.file.Files').writeString(dFile(),s);return 'KEPT '+s;});}; 'ready'
-js dSame=function(){return dS(function(w,p){var a=String(Java.type('java.nio.file.Files').readString(dFile())),b=dState(w,p);if(a===b)return 'SAME '+b.length;var A=a.split(' ; '),B=b.split(' ; ');return 'DIFFERENT '+A.length+' '+B.length+' GONE '+A.filter(function(s){return B.indexOf(s)<0;}).join(' / ')+' NEW '+B.filter(function(s){return A.indexOf(s)<0;}).join(' / ');});}; 'ready'
+js dEvery=function(w,f){for(var y=149;y<=151;y+=2)for(var x=-11;x<=11;x++){var q=new dPos(x,y,8);if(!w.getBlockState(q).isAir())f(q,x+' '+y);}}; 'ready'
+js dParts={blocks:function(w,p){var o=[];dEvery(w,function(q,n){o.push(n+' '+String(w.getBlockState(q)).replace('Block{miscperipherals:miscperipherals.',''));});return o;},tiles:function(w,p){var o=[];dEvery(w,function(q,n){var t=dTile(w,q);o.push(n+' '+(t==null?'none':t.getClass().getSimpleName()));});return o;},contents:function(w,p){var o=[];dEvery(w,function(q,n){var c=w.getCapability(Java.type('net.neoforged.neoforge.capabilities.Capabilities').ItemHandler.BLOCK,q,null);if(c!=null)for(var i=0;i<c.getSlots();i++)if(!c.getStackInSlot(i).isEmpty())o.push(n+' slot '+i+' '+c.getStackInSlot(i));});return o;},carried:function(w,p){var o=[];for(var i=0;i<p.getInventory().getContainerSize();i++){var s=p.getInventory().getItem(i);if(!s.isEmpty())o.push(i+' '+s.getCount()+' '+dR.ITEM.getKey(s.getItem()));}return o;},data:function(w,p){var o=[];dEvery(w,function(q,n){var b=w.getBlockEntity(q);if(b!=null)o.push(n+' '+String(b.saveWithoutMetadata(w.registryAccess())));});return o;}}; 'ready'
+js dFile=function(k){return server.getWorldPath(Java.type('net.minecraft.world.level.storage.LevelResource').ROOT).resolve('lc889-misc-'+k+'.txt');}; 'ready'
+js dKeep=function(k){return dS(function(w,p){var o=dParts[k](w,p);Java.type('java.nio.file.Files').writeString(dFile(k),o.join('\n'));return 'KEPT '+k+' '+o.length;});}; 'ready'
+js dSame=function(k){return dS(function(w,p){var s=String(Java.type('java.nio.file.Files').readString(dFile(k))),A=s===''?[]:s.split('\n'),B=dParts[k](w,p),G=A.filter(function(x){return B.indexOf(x)<0;}),N=B.filter(function(x){return A.indexOf(x)<0;});return (G.length+N.length?'DIFFERENT ':'SAME ')+k+' '+A.length+' '+B.length+(G.length+N.length?' gone '+G.length+': '+G.slice(0,2).join(' / ').slice(0,110)+' new '+N.length+': '+N.slice(0,2).join(' / ').slice(0,110):'');});}; 'ready'
 expect ^PLACED [1-9].* ITEMS [1-9] :: dS(function(w,p){var n=0;dEach(w,function(b){var S=b.getStateDefinition().getPossibleStates();for(var i=0;i<S.size()&&n<46;i++){var q=new dPos(-11+(n%23),149+2*Math.floor(n/23),8);w.setBlock(q,S.get(i),3);if(dTile(w,q)==null)w.removeBlock(q,false);else n++;}});var k=0,it=dR.ITEM.iterator();while(it.hasNext()&&k<8){var x=it.next();if(/^miscperipherals:/.test(String(dR.ITEM.getKey(x)))&&!(x instanceof Java.type('net.minecraft.world.item.BlockItem')))p.getInventory().setItem(9+k++,new (Java.type('net.minecraft.world.item.ItemStack'))(x,k+1));}return 'PLACED '+n+' ITEMS '+k;})
 # the setting keeps the mod's own meaning: -1, no limit
 expect ^RANGE -1(\.0)?$ :: dRange()
 wait 40
-expect ^KEPT .*Tile.* :: dKeep()
+expect ^FILLED [0-9]+$ :: dS(function(w,p){var n=0;dEvery(w,function(q){var c=w.getCapability(Java.type('net.neoforged.neoforge.capabilities.Capabilities').ItemHandler.BLOCK,q,null);if(c!=null&&c.getSlots()>0&&c.insertItem(0,new (Java.type('net.minecraft.world.item.ItemStack'))(Java.type('net.minecraft.world.item.Items').APPLE,1+n%5),false).isEmpty())n++;});return 'FILLED '+n;})
+wait 20
+expect ^KEPT blocks [1-9][0-9]*$ :: dKeep('blocks')
+expect ^KEPT tiles [1-9][0-9]*$ :: dKeep('tiles')
+expect ^KEPT contents [0-9]+$ :: dKeep('contents')
+expect ^KEPT carried [1-9][0-9]*$ :: dKeep('carried')
+expect ^KEPT data [0-9]+$ :: dKeep('data')
 shot miscperipherals147-loads-placed
 restart
 wait 60
@@ -37,11 +44,17 @@ js dS=function(f){var o='not run';server.executeBlocking(function(){try{var p=se
 js dEach=function(w,f){var it=dR.BLOCK.iterator();while(it.hasNext()){var b=it.next();if(/^miscperipherals:/.test(String(dR.BLOCK.getKey(b))))f(b);}}; 'ready'
 js dTile=function(w,q){var e=w.getBlockEntity(q);return e==null?null:dTB.viewOf(e);}; 'ready'
 js dRange=function(){return dS(function(w,p){var it=dR.BLOCK.iterator(),c=null;while(it.hasNext()&&c==null){var b=it.next();if(/^miscperipherals:/.test(String(dR.BLOCK.getKey(b))))for(var x=-11;x<=11&&c==null;x++){var t=dTile(w,new dPos(x,149,8));if(t!=null)c=t.getClass().getClassLoader().loadClass('miscperipherals.core.MiscPeripherals');}}if(c==null)return 'NO MOD';return 'RANGE '+c.getField('chatReadRange').get(c.getField('instance').get(null));});}; 'ready'
-js dState=function(w,p){var o=[];for(var y=149;y<=151;y+=2)for(var x=-11;x<=11;x++){var q=new dPos(x,y,8),b=w.getBlockState(q);if(!b.isAir()){var t=dTile(w,q);o.push(x+' '+y+' '+b+' '+(t==null?'no tile':t.getClass().getSimpleName()));}}for(var i=0;i<36;i++){var s=p.getInventory().getItem(i);if(!s.isEmpty())o.push(i+' '+s.getCount()+' '+dR.ITEM.getKey(s.getItem()));}return o.join(' ; ');}; 'ready'
-js dFile=function(){return server.getWorldPath(Java.type('net.minecraft.world.level.storage.LevelResource').ROOT).resolve('lc889-misc.txt');}; 'ready'
-js dKeep=function(){return dS(function(w,p){var s=dState(w,p);Java.type('java.nio.file.Files').writeString(dFile(),s);return 'KEPT '+s;});}; 'ready'
-js dSame=function(){return dS(function(w,p){var a=String(Java.type('java.nio.file.Files').readString(dFile())),b=dState(w,p);if(a===b)return 'SAME '+b.length;var A=a.split(' ; '),B=b.split(' ; ');return 'DIFFERENT '+A.length+' '+B.length+' GONE '+A.filter(function(s){return B.indexOf(s)<0;}).join(' / ')+' NEW '+B.filter(function(s){return A.indexOf(s)<0;}).join(' / ');});}; 'ready'
+js dEvery=function(w,f){for(var y=149;y<=151;y+=2)for(var x=-11;x<=11;x++){var q=new dPos(x,y,8);if(!w.getBlockState(q).isAir())f(q,x+' '+y);}}; 'ready'
+js dParts={blocks:function(w,p){var o=[];dEvery(w,function(q,n){o.push(n+' '+String(w.getBlockState(q)).replace('Block{miscperipherals:miscperipherals.',''));});return o;},tiles:function(w,p){var o=[];dEvery(w,function(q,n){var t=dTile(w,q);o.push(n+' '+(t==null?'none':t.getClass().getSimpleName()));});return o;},contents:function(w,p){var o=[];dEvery(w,function(q,n){var c=w.getCapability(Java.type('net.neoforged.neoforge.capabilities.Capabilities').ItemHandler.BLOCK,q,null);if(c!=null)for(var i=0;i<c.getSlots();i++)if(!c.getStackInSlot(i).isEmpty())o.push(n+' slot '+i+' '+c.getStackInSlot(i));});return o;},carried:function(w,p){var o=[];for(var i=0;i<p.getInventory().getContainerSize();i++){var s=p.getInventory().getItem(i);if(!s.isEmpty())o.push(i+' '+s.getCount()+' '+dR.ITEM.getKey(s.getItem()));}return o;},data:function(w,p){var o=[];dEvery(w,function(q,n){var b=w.getBlockEntity(q);if(b!=null)o.push(n+' '+String(b.saveWithoutMetadata(w.registryAccess())));});return o;}}; 'ready'
+js dFile=function(k){return server.getWorldPath(Java.type('net.minecraft.world.level.storage.LevelResource').ROOT).resolve('lc889-misc-'+k+'.txt');}; 'ready'
+js dKeep=function(k){return dS(function(w,p){var o=dParts[k](w,p);Java.type('java.nio.file.Files').writeString(dFile(k),o.join('\n'));return 'KEPT '+k+' '+o.length;});}; 'ready'
+js dSame=function(k){return dS(function(w,p){var s=String(Java.type('java.nio.file.Files').readString(dFile(k))),A=s===''?[]:s.split('\n'),B=dParts[k](w,p),G=A.filter(function(x){return B.indexOf(x)<0;}),N=B.filter(function(x){return A.indexOf(x)<0;});return (G.length+N.length?'DIFFERENT ':'SAME ')+k+' '+A.length+' '+B.length+(G.length+N.length?' gone '+G.length+': '+G.slice(0,2).join(' / ').slice(0,110)+' new '+N.length+': '+N.slice(0,2).join(' / ').slice(0,110):'');});}; 'ready'
 expect ^RANGE -1(\.0)?$ :: dRange()
-expect ^SAME :: dSame()
+expect ^SAME blocks :: dSame('blocks')
+expect ^SAME tiles :: dSame('tiles')
+expect ^SAME contents :: dSame('contents')
+expect ^SAME carried :: dSame('carried')
+# what the tile entities save, their running values (a charge) too: shown, not judged
+expect ^(SAME|DIFFERENT) data :: dSame('data')
 shot miscperipherals147-loads-reopened
 logabsent Legacy mod MiscPeripherals .* failed|NumberFormatException|Missing from this world.*MiscPeripherals
