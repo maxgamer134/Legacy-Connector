@@ -13,7 +13,6 @@ mods: 1.12.2 ThermalInnovation-1.12.2-0.3.6.1
 mods: 1.12.2 DynamicDynamos-1.12.2-1.10
 mods: 1.12.2 quantumflux-1.12.2-2.0.18
 mods: 1.12.2 Redwoods-1.12-1.2.3
-mods: 1.12.2 Dumpster Diving 1.5.2 - 1.12.2
 mods: 1.12.2 zpmmod-1.2.3
 mods: 1.2.5 RedPowerCore-2.0pr5b2
 mods: 1.2.5 RedPowerControl-2.0pr5b2
