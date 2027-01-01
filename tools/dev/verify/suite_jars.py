@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The mod jars of the regression suites from their public source (Modrinth), for a machine without our gitignored jar folders (GitHub's runners).
+"""The mod jars of the regression suites from their public source (Modrinth, else MCArchive, else CurseForge), for a machine without our gitignored jar folders (GitHub's runners).
 
   suite_jars.py pin <resolved.txt>   writes jars/<suite>.json from `tools/dev/verify.sh --list` output of a machine that has the jars
   suite_jars.py pin-client <list.txt>                the same for client scenarios (jars/client/<scenario>.json, ci_client.py), from lines
@@ -10,15 +10,20 @@
                                                      and left_out=<each other word or suite, and why>: the workflow runs the first and then fails for the last
   suite_jars.py fetch <suite> <dir>                  downloads the suite's jars to <dir>/<version>/, every one checked against size and SHA-512
 
-A manifest names a file by project, version id and hashes and holds nothing of the mod itself; a jar whose exact bytes are not on Modrinth is listed
-under "missing" and never fetched from elsewhere. A suite with less than half of its jars there gets no manifest: such a game says nothing about the suite. Pinned files only: nothing here asks for "the newest". Standard library only.
+A manifest names a file by project, version id and hashes and holds nothing of the mod itself. Three sources, no other: Modrinth; for files it
+does not have MCArchive (mods of Beta to 1.6, which probe.yml reads as well), whose address holds the file's SHA-256; then CurseForge's download server, whose
+address holds the file's number there. CurseForge cannot be asked for a file by its hash without a key, so jars/curseforge.txt names the number of each such
+file (tools/compat/fetch_curseforge.py <slug> --mc <version> --list finds it) and `pin` compares the bytes. A jar whose exact bytes are on none is listed
+under "missing" and never fetched from elsewhere. Look into a jar before you pin it: classes and resources only, no installer, no script. A suite with less than half of its jars there gets no manifest: such a game says nothing about the suite. Pinned files only: nothing here asks for "the newest". Standard library only.
 """
 import hashlib
 import json
 import os
 import re
+import subprocess
 import sys
 import time
+import urllib.parse
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -30,12 +35,16 @@ JARS = os.path.join(HERE, "jars")
 CLIENT = os.path.join(JARS, "client")
 API = "https://api.modrinth.com/v2"
 CDN = "https://cdn.modrinth.com/data/"
+ARCHIVE = "https://b2.mcarchive.net/file/mcarchive/"
+CURSE = "https://mediafilez.forgecdn.net/files/"
+CURSE_FILES = os.path.join(JARS, "curseforge.txt")
 AGENT = {"User-Agent": "mod-suite-fetch/1.0"}
 # the folder under mods/: "." is mods/ itself (native 1.21.1 jars), "1.12.2/api" the libraries of a version, "fabric-1.20.1", "fabric-1.19.2", "fabric-1.18.2", "fabric-1.16.5" the Fabric lane
 VERSION = re.compile(r"^(?:lib|\.|b1\.7\.3|fabric-1\.(?:16\.5|18\.2|19\.2|20\.1)|1\.\d{1,2}(?:\.\d{1,2})?(?:/api)?)$")
 NAME = re.compile(r"^[a-z0-9][a-z0-9_-]{0,63}$")
 FILE = re.compile(r"^[^/\\:*?\"<>|\x00-\x1f]{1,200}\.(?:jar|zip|litemod)$", re.I)
 MAX_BYTES = 300 << 20
+GENERATOR = re.compile(r"^gen_[a-z0-9_]+_mod\.py$")
 MAX_SUITES = 40
 # what an empty input means: complete suites that cover most owed checks (docs/wiki/Development.md, "Suites on GitHub's runners")
 DEFAULT = os.path.join(JARS, "default.txt")
@@ -97,6 +106,60 @@ def lookup(hashes):
     return found
 
 
+def archived(path):
+    """MCArchive's entry for exactly these bytes, or None."""
+    sha256, name = digest(path, "sha256"), os.path.basename(path)
+    url = ARCHIVE + sha256 + "/" + urllib.parse.quote(name)
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers=AGENT, method="HEAD"), timeout=60) as r:
+            if int(r.headers.get("Content-Length") or -1) != os.path.getsize(path):
+                return None
+    except OSError:
+        return None
+    return {"file": name, "project": "mcarchive", "version": sha256, "size": os.path.getsize(path), "sha1": digest(path, "sha1"), "sha512": digest(path, "sha512"), "url": url}
+
+
+def curse_url(number, name):
+    return "%s%d/%d/%s" % (CURSE, int(number) // 1000, int(number) % 1000, urllib.parse.quote(name))
+
+
+def curse_files(path=None):
+    """{SHA-1: (file number, file name)} of jars/curseforge.txt."""
+    out = {}
+    with open(path or CURSE_FILES, encoding="utf-8") as f:
+        for line in f:
+            words = line.split("#")[0].split(None, 2)
+            if words:
+                out[words[0]] = (words[1], words[2].strip())
+    return out
+
+
+def cursed(path, sha1, files):
+    """CurseForge's entry for exactly these bytes, or None: the file its table names is downloaded once and compared."""
+    if sha1 not in files:
+        return None
+    number, name = files[sha1]
+    url, h = curse_url(number, name), hashlib.sha512()
+    try:
+        with request(url) as r:
+            for block in iter(lambda: r.read(1 << 20), b""):
+                h.update(block)
+    except OSError:
+        return None
+    if h.hexdigest() != digest(path, "sha512"):
+        return None
+    return {"file": name, "project": "curseforge", "version": number, "size": os.path.getsize(path), "sha1": sha1, "sha512": h.hexdigest(), "url": url}
+
+
+def known_source(entry):
+    """Whether the address is a file of one of the three sources, and of the project and version the entry names."""
+    if entry["project"] == "mcarchive":
+        return bool(re.match(r"^[0-9a-f]{64}$", entry["version"])) and entry["url"] == ARCHIVE + entry["version"] + "/" + urllib.parse.quote(entry["file"])
+    if entry["project"] == "curseforge":
+        return bool(re.match(r"^[1-9][0-9]{3,9}$", entry["version"])) and entry["url"] == curse_url(entry["version"], entry["file"])
+    return entry["url"].startswith(CDN + entry["project"] + "/versions/")
+
+
 def pin(listing, folder=JARS):
     rows, hashes = parse_list(listing), {}
     for lines in rows.values():
@@ -105,15 +168,19 @@ def pin(listing, folder=JARS):
                 hashes[path] = digest(path, "sha1")
     found = lookup(sorted(set(hashes.values())))
     os.makedirs(folder, exist_ok=True)
-    written = []
+    written, numbers = [], curse_files()
     for suite, lines in sorted(rows.items()):
         jars, missing = [], []
         for status, ver, frag, path in lines:
             sha1 = hashes.get(path) if status == "ok" else None
             version = found.get(sha1)
             entry = next((f for f in version["files"] if f["hashes"]["sha1"] == sha1), None) if version else None
+            other = (archived(path) or cursed(path, sha1, numbers)) if sha1 and not entry else None
+            if other:
+                jars.append({"line": [ver, frag], **other})
+                continue
             if not entry:
-                why = "not on Modrinth" if sha1 else "not on the machine that wrote this"
+                why = "not on Modrinth or MCArchive, and jars/curseforge.txt does not name it" if sha1 else "not on the machine that wrote this"
                 missing.append({"line": [ver, frag], "file": os.path.basename(path) if sha1 else "", "why": why})
                 continue
             # some files are listed with two slashes in front of data/
@@ -156,7 +223,10 @@ def bad_entries(suite, doc):
             out.append("%s: '%s' took another mod's file, %s (name the file more exactly)" % (suite, e["line"][1], e["file"]))
         if not FILE.match(e["file"]) or not VERSION.match(e["line"][0]):
             out.append("%s: bad file or version: %s" % (suite, e["file"]))
-        if not (e["url"].startswith(CDN + e["project"] + "/versions/") and re.match(r"^[0-9a-f]{128}$", e["sha512"]) and 0 < e["size"] <= MAX_BYTES):
+        if "generator" in e:  # a jar one of the repository's generators makes, built where it is used (download)
+            if not (GENERATOR.match(e["generator"]) and os.path.isfile(os.path.join(HERE, e["generator"])) and e["sha512"] == e["generator"]):
+                out.append("%s: bad generator: %s" % (suite, e["file"]))
+        elif not (known_source(e) and re.match(r"^[0-9a-f]{128}$", e["sha512"]) and 0 < e["size"] <= MAX_BYTES):
             out.append("%s: bad source, hash or size: %s" % (suite, e["file"]))
         if names.setdefault((e["line"][0], e["file"].lower()), e["sha512"]) != e["sha512"]:
             out.append("%s: two different files named %s" % (suite, e["file"]))
@@ -185,7 +255,7 @@ def chosen(text):
             if not NAME.match(suite) or not os.path.isfile(os.path.join(SUITES, suite + ".txt")):
                 left[suite] = "unknown suite"
             elif suite not in have:
-                left[suite] = "no manifest, its jars are not on Modrinth or not pinned"
+                left[suite] = "no manifest, its jars have no public source or are not pinned"
             else:
                 bad = problems(suite)
                 if bad:
@@ -220,7 +290,9 @@ def download(doc, dest):
         folder = os.path.join(dest, e["line"][0])
         path = os.path.join(folder, e["file"])
         os.makedirs(folder, exist_ok=True)
-        if not (os.path.isfile(path) and digest(path, "sha512") == e["sha512"]):
+        if "generator" in e:
+            subprocess.run([sys.executable, "-I", os.path.join(HERE, e["generator"]), folder], check=True)
+        elif not (os.path.isfile(path) and digest(path, "sha512") == e["sha512"]):
             part = path + ".part"
             h, size = hashlib.sha512(), 0
             with request(e["url"]) as r, open(part, "wb") as f:
