@@ -30,8 +30,13 @@ class UnfinishedChunkUnload1710Test {
         }
     }
 
-    /** What the mod hears when the chunk goes {@code times} times, after {@code before} happened to it. */
     private static List<String> gone(java.util.function.BiConsumer<EarlyChunkLoads, Long> before, BlocksLevel level, int times) throws Exception {
+        return gone(before, level, times, true);
+    }
+
+    /** What the mod hears when the chunk goes {@code times} times, after {@code before} happened to it. */
+    private static List<String> gone(java.util.function.BiConsumer<EarlyChunkLoads, Long> before, BlocksLevel level, int times, boolean running) throws Exception {
+        org.kylebeep.legacyconnector.Allocated.set(level.getServer(), net.minecraft.server.MinecraftServer.class, "running", running);
         var chunk = UnfinishedChunk.saved(level, ChunkStatus.CARVERS).getChunk();
         var early = EventBridge1710.class.getDeclaredField("EARLY");
         early.setAccessible(true);
@@ -85,5 +90,12 @@ class UnfinishedChunkUnload1710Test {
     void oneThatNeverHeardOfItDoesNot() throws Exception {
         BlocksLevel level = UnfinishedChunk.level(null);
         assertEquals(List.of(), gone((early, pos) -> {}, level, 1));
+    }
+
+    /** The old games wrote the chunks of a world that is closed and dropped it: no chunk of it had the event. */
+    @Test
+    void theCloseOfAWorldIsNoUnload() throws Exception {
+        BlocksLevel level = UnfinishedChunk.level(null);
+        assertEquals(List.of(), gone((early, pos) -> early.post(level, pos), level, 1, false));
     }
 }
