@@ -1,9 +1,9 @@
-# Player API 1.0 (1.12.1, used with 1.12.2) + Galacticraft 4.0.7, which puts its player code on it when it is there. The API's transformer replaces the
+# Player API 1.0 (1.12.1, used with 1.12.2) + Galacticraft 4.0.6, which puts its player code on it when it is there. The API's transformer replaces the
 # methods of EntityPlayerSP / EntityPlayerMP in place and adds overrides for those they inherit; the slots (PlayerSwaps1122) call them where the game calls its own.
 # Checks: both APIs know Galacticraft, the player walks, jumps, climbs and is hurt through them, and what the game adds around a hooked method runs once
 # (a jump: one in the statistics, 0.05 exhaustion). The flat surface is y -60.
 mods: 1.12.2 PlayerAPI-1.12.1-1.0
-mods: 1.12.2 Galacticraft-1.12.2-4.0.7
+mods: 1.12.2 Galacticraft-1.12.2-4.0.6
 world: minecraft:flat
 wait 40
 expect ^API true client=\[.*galacticraftcore.*server=\[.*galacticraftcore :: (function(){var r='API false';try{var C=Java.type('legacyconnector.v1_12_2.net.minecraft.client.entity.EntityPlayerSP').class;var it=C.getInterfaces();for(var i=0;i<it.length;i++)if(String(it[i].getName()).indexOf('IClientPlayerAPI')>=0)r='API true';r+=' client='+Java.type('api.player.client.ClientPlayerAPI').getRegisteredIds()+' server='+Java.type('api.player.server.ServerPlayerAPI').getRegisteredIds();var v=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122').wrap(mc.player);r+=' base='+v.getClientPlayerAPI();}catch(e){r+=' err '+e;}log.info(r);return r;})()
