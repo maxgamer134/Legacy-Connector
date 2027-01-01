@@ -23,7 +23,7 @@ class CodeBiomeStructures1165Test {
         GameForTests.boot();
     }
 
-    private static final ConfiguredStructureFeature1171<?> SHAFT = StructureFeatures1165.field("MINESHAFT"), HOLD = StructureFeatures1165.field("STRONGHOLD");
+    private final ConfiguredStructureFeature1171<?> SHAFT = StructureFeatures1165.field("MINESHAFT"), HOLD = StructureFeatures1165.field("STRONGHOLD");
 
     private static GenerationSettingsBuilder1182 builder() {
         return new GenerationSettingsBuilder1182(new BiomeGenerationSettings.PlainBuilder());
