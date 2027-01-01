@@ -148,7 +148,6 @@ final class LegacyMixinConfigs {
                 }
                 // 1.7.10: mixins on mod classes; of those on engine classes, the interfaces they add and the changes that hold whatever the method's code is
                 // (MixinsInPlace1710). The 1.7.10 engine classes are the layer's own translation of the API: their bodies are not the game's.
-                String mixinPackage = pkg;
                 boolean shimTargets = jar.version != org.kylebeep.legacyconnector.loader.LegacyVersion.V1_7_10;
                 int total = 0, kept = 0, refused = 0;
                 java.util.Set<String> refusedNames = own == null ? java.util.Set.of() : own.refused().getOrDefault(name, java.util.Set.of());
@@ -157,15 +156,12 @@ final class LegacyMixinConfigs {
                 // which mixin classes of the jar apply: a mixin whose superclass is a mixin that does not apply cannot apply either (Mixin
                 // fails the whole target class, and a failed super call is a fatal transformer error)
                 java.util.Set<String> mixinClasses = new java.util.HashSet<>(), ok = new java.util.HashSet<>(), reduced = new java.util.TreeSet<>();
-                boolean answered = cfg.has("plugin") && late.containsKey(name);
-                if (answered) listedAnywhere.addAll(late.get(name).stream().map(m -> mixinPackage + m.replace('.', '/')).toList());
-                else if (cfg.has("plugin") && namesMixins(cfg, nodes)) addPluginMixins(cfg, pkg, nodes, listedAnywhere);
+                if (cfg.has("plugin") && namesMixins(cfg, nodes)) addPluginMixins(cfg, pkg, nodes, listedAnywhere);
                 else if (!listsMixins(cfg)) addCodeListed(cfg, pkg, nodes, hierarchy, listedAnywhere);
                 if (late.containsKey(name)) {
                     int added = addNamed(cfg, pkg, nodes, late.get(name));
-                    notes.add("Mixin config " + name + ": the mod's own code adds " + added + " mixin(s) to those it lists, for this mod set and its settings");
+                    notes.add("Mixin config " + name + ": the mod's own mixin loader names " + added + " mixin(s) for this mod set and its settings");
                 }
-                Map<String, List<String>> leftOut = new java.util.TreeMap<>();
                 for (String section : new String[] {"mixins", "client", "server"}) {
                     if (!cfg.has(section) || !cfg.get(section).isJsonArray()) continue;
                     for (JsonElement m : cfg.getAsJsonArray(section)) {
@@ -181,21 +177,13 @@ final class LegacyMixinConfigs {
                             ok.add(cls);
                             continue;
                         }
-                        // a hook whose method the API class lacks is left out, the mixin's others apply (1.7.10 decides hook by hook below)
-                        List<String> without = shimTargets ? MixinHooksLeftOut.take(node, hierarchy, nodes, defaultRequire(cfg)) : List.of();
-                        if (!without.isEmpty()) {
-                            ok.add(cls);
-                            leftOut.put(m.getAsString(), without);
-                            continue;
-                        }
                         java.util.Set<org.objectweb.asm.tree.MethodNode> changes = java.util.Set.of();
                         boolean reported = reportedMixins.contains(cls);
                         if (gameClasses) {
                             java.util.Set<String> chosen = late.get(name);
                             // a mixin the mod's own list leaves out changes nothing (what it adds is kept for the casts)
                             if (chosen == null || chosen.contains(m.getAsString())) {
-                                boolean sure = jar.mixinConfigsAlways.contains(name) || own != null && own.registered().contains(name);
-                                String unknown = cfg.has("plugin") && chosen == null ? "its config has a plugin that decides" : chosen != null && !cfg.has("plugin") || sure ? null
+                                String unknown = chosen != null || jar.mixinConfigsAlways.contains(name) ? null : cfg.has("plugin") ? "its config has a plugin that decides"
                                         : "it is not known whether the mod registers its config";
                                 changes = MixinsInPlace1710.changes(node, hierarchy, n -> placed.contains(cls + "." + n), unknown, reported, inPlace);
                             }
@@ -275,9 +263,6 @@ final class LegacyMixinConfigs {
                 jar.mixinConfigResources.add(out);
                 notes.add("Mixin config " + name + ": " + kept + " of " + total + " mixin(s) target translated mod classes or legacy API classes that have their members and are applied"
                         + (dropped.isEmpty() ? "" : "; not applied: " + String.join(", ", dropped.subList(0, Math.min(8, dropped.size()))) + (dropped.size() > 8 ? ", ..." : "")));
-                leftOut.keySet().removeAll(dropped);
-                leftOut.forEach((mixin, hooks) -> notes.add("Mixin config " + name + ": " + mixin + " is applied without " + String.join(", ", hooks)
-                        + ": the layer's class has no such method"));
                 reduced.removeAll(dropped);
                 if (!reduced.isEmpty()) {
                     notes.add("Mixin config " + name + ": only the interfaces they add to legacy API classes are applied of " + String.join(", ", reduced)
@@ -385,12 +370,6 @@ final class LegacyMixinConfigs {
      * the interfaces they add ({@link MixinInterfaceParts}). Neither changes a behaviour, and the mod casts the classes to both (GTNHLib FML's
      * {@code ModAnnotation.EnumHolder}, the {@code Tessellator} and the {@code FontRenderer}). A mixin that changes another mod's class is left to the mod's own answer.
      */
-    /** How often a hook of the config that does not say must find its place: 1 and more means that the mod cannot do without any of them. */
-    private static int defaultRequire(JsonObject cfg) {
-        return cfg.has("injectors") && cfg.get("injectors").isJsonObject() && cfg.getAsJsonObject("injectors").get("defaultRequire") instanceof com.google.gson.JsonPrimitive n
-                && n.isNumber() ? n.getAsInt() : 0;
-    }
-
     private static void addCodeListed(JsonObject cfg, String pkg, Map<String, ClassNode> nodes, Hierarchy hierarchy, java.util.Set<String> listedAnywhere) {
         Map<String, java.util.TreeSet<String>> added = new java.util.LinkedHashMap<>();
         for (ClassNode node : nodes.values()) {
@@ -996,39 +975,26 @@ final class LegacyMixinConfigs {
     static boolean injectorsResolve(ClassNode mixin, String target, Hierarchy hierarchy) {
         var info = hierarchy.find(target);
         if (info == null) return false;
-        for (var m : mixin.methods) if (missingTarget(m, info) != null) return false;
-        return true;
-    }
-
-    /** Whether the annotation is one of Mixin's injectors, or MixinExtras'. */
-    static boolean injector(String desc) {
-        return desc.startsWith("Lorg/spongepowered/asm/mixin/injection/") || desc.startsWith("Lcom/llamalad7/mixinextras/injector/");
-    }
-
-    /** Whether the method changes the target's code: an {@code @Overwrite} or a method with an injector. */
-    static boolean changes(org.objectweb.asm.tree.MethodNode m) {
-        for (AnnotationNode a : anns(m.visibleAnnotations, m.invisibleAnnotations)) if (OVERWRITE_DESC.equals(a.desc) || injector(a.desc)) return true;
-        return false;
-    }
-
-    /** The name of a method the {@code @Overwrite} or injector wants in the target and the target does not declare; null when all are there. */
-    static String missingTarget(org.objectweb.asm.tree.MethodNode m, org.kylebeep.legacyconnector.loader.shim.ClassInfo info) {
-        for (AnnotationNode a : anns(m.visibleAnnotations, m.invisibleAnnotations)) {
-            if (OVERWRITE_DESC.equals(a.desc)) {
-                if (!declares(info, m.name)) return m.name;
-                continue;
-            }
-            if (!injector(a.desc) || a.values == null) continue;
-            for (int i = 0; i + 1 < a.values.size(); i += 2) {
-                if (!"method".equals(a.values.get(i))) continue;
-                if (!(a.values.get(i + 1) instanceof List<?> list) || list.isEmpty()) return "no method named";
-                for (Object o : list) {
-                    String name = methodName(String.valueOf(o));
-                    if (name.isEmpty() || !declares(info, name)) return String.valueOf(o);
+        for (var m : mixin.methods) {
+            for (AnnotationNode a : anns(m.visibleAnnotations, m.invisibleAnnotations)) {
+                if (OVERWRITE_DESC.equals(a.desc)) {
+                    if (!declares(info, m.name)) return false;
+                    continue;
+                }
+                if (!a.desc.startsWith("Lorg/spongepowered/asm/mixin/injection/") && !a.desc.startsWith("Lcom/llamalad7/mixinextras/injector/")) continue;
+                if (a.values == null) continue;
+                for (int i = 0; i + 1 < a.values.size(); i += 2) {
+                    if (!"method".equals(a.values.get(i))) continue;
+                    Object v = a.values.get(i + 1);
+                    if (!(v instanceof List<?> list) || list.isEmpty()) return false;
+                    for (Object o : list) {
+                        String name = methodName(String.valueOf(o));
+                        if (name.isEmpty() || !declares(info, name)) return false;
+                    }
                 }
             }
         }
-        return null;
+        return true;
     }
 
     private static boolean declares(org.kylebeep.legacyconnector.loader.shim.ClassInfo info, String name) {
