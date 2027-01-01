@@ -28,27 +28,9 @@ public final class OldBookEdits {
         return inventory.getItem(Inventory.SLOT_OFFHAND) == book ? InteractionHand.OFF_HAND : null;
     }
 
-    /**
-     * The hand an edit is written to. The old server wrote it into the book and quill the player held then, whatever stack the screen had: the held one is
-     * another object as soon as the server sends the slot again, or when a mod opened the screen with a copy. {@code opened} is the hand that held the book
-     * when the screen was opened, null when neither did. Null when there is nothing to write to, or for an item that is no book and quill.
-     */
-    public static InteractionHand writtenHand(Inventory inventory, ItemStack book, InteractionHand opened) {
-        if (!book.is(Items.WRITABLE_BOOK)) return null;
+    /** No packet is sent if the edited book is no longer in either hand. */
+    public static ServerboundEditBookPacket heldPacket(Inventory inventory, ItemStack book, List<String> pages, String title) {
         var hand = handOf(inventory, book);
-        if (hand != null) return hand;
-        if (opened != null) return holdsBook(inventory, opened) ? opened : null;
-        if (holdsBook(inventory, InteractionHand.MAIN_HAND)) return InteractionHand.MAIN_HAND;
-        return holdsBook(inventory, InteractionHand.OFF_HAND) ? InteractionHand.OFF_HAND : null;
-    }
-
-    private static boolean holdsBook(Inventory inventory, InteractionHand hand) {
-        return inventory.getItem(hand == InteractionHand.OFF_HAND ? Inventory.SLOT_OFFHAND : inventory.selected).is(Items.WRITABLE_BOOK);
-    }
-
-    /** The edit for the hand of {@link #writtenHand}; null when there is none. */
-    public static ServerboundEditBookPacket heldPacket(Inventory inventory, ItemStack book, InteractionHand opened, List<String> pages, String title) {
-        var hand = writtenHand(inventory, book, opened);
         if (hand == null) return null;
         return packet(hand == InteractionHand.OFF_HAND ? Inventory.SLOT_OFFHAND : inventory.selected, pages, title);
     }

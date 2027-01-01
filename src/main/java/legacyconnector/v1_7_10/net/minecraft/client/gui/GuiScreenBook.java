@@ -46,8 +46,6 @@ public class GuiScreenBook extends GuiScreen {
     private GuiButton buttonSign;
     private GuiButton buttonFinalize;
     private GuiButton buttonCancel;
-    /** The hand that held the book when the screen was opened. */
-    private net.minecraft.world.InteractionHand mcc$openedHand;
 
     public GuiScreenBook(EntityPlayer player, ItemStack bookIn, boolean isUnsigned) {
         this.editingPlayer = player;
@@ -82,7 +80,6 @@ public class GuiScreenBook extends GuiScreen {
     public void initGui() {
         buttonList.clear();
         Keyboard.enableRepeatEvents(true);
-        if (bookIsUnsigned && mcc$openedHand == null) mcc$openedHand = ModernBook.hand(bookObj);
         int middle = width / 2;
         if (bookIsUnsigned) {
             buttonList.add(buttonSign = new GuiButton(3, middle - 100, 196, 98, 20, I18n.format("book.signButton")));
@@ -130,7 +127,7 @@ public class GuiScreenBook extends GuiScreen {
         for (int i = 0; i < bookPages.tagCount(); i++) pages.add(bookPages.getStringTagAt(i));
         String title = bookTitle.trim();
         // Resolve the slot before signing replaces the stack behind the legacy wrapper.
-        var edit = ModernBook.editPacket(bookObj, mcc$openedHand, pages, publish ? title : null);
+        var edit = ModernBook.editPacket(bookObj, pages, publish ? title : null);
         bookObj.setTagInfo("pages", bookPages);
         if (publish) {
             bookObj.setTagInfo("author", new NBTTagString(editingPlayer.getCommandSenderName()));
@@ -284,14 +281,9 @@ public class GuiScreenBook extends GuiScreen {
             return new net.minecraft.client.gui.screens.inventory.BookViewScreen(new net.minecraft.client.gui.screens.inventory.BookViewScreen.BookAccess(pages));
         }
 
-        static net.minecraft.world.InteractionHand hand(ItemStack stack) {
+        static ServerboundEditBookPacket editPacket(ItemStack stack, List<String> pages, String title) {
             var player = net.minecraft.client.Minecraft.getInstance().player;
-            return player == null ? null : OldBookEdits.handOf(player.getInventory(), ItemStack.mcc$toModern(stack));
-        }
-
-        static ServerboundEditBookPacket editPacket(ItemStack stack, net.minecraft.world.InteractionHand opened, List<String> pages, String title) {
-            var player = net.minecraft.client.Minecraft.getInstance().player;
-            return player == null ? null : OldBookEdits.heldPacket(player.getInventory(), ItemStack.mcc$toModern(stack), opened, pages, title);
+            return player == null ? null : OldBookEdits.heldPacket(player.getInventory(), ItemStack.mcc$toModern(stack), pages, title);
         }
 
         static void send(ServerboundEditBookPacket edit) {

@@ -388,7 +388,7 @@ public class InventoryPlayer implements IInventory {
         if (item == null) return;
         int selected = mcc$get$currentItem(this);
         if (currentItemStack != null && currentItemStack.isItemEnchantable()
-                && getInventorySlotContainItemAndDamage(currentItemStack.getItem(), currentItemStack.getItemDamageForDisplay()) == selected) return;
+                && selected < 0) return;
         int slot = getInventorySlotContainItemAndDamage(item, meta);
         int size = 1;
         if (slot >= 0) {
