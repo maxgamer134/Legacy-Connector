@@ -1,0 +1,91 @@
+# #293: machine and upgrade recipes, JEI's Thermal categories, ore tags.
+# judge: no grey or empty recipe page.
+failures: all
+mods: 1.7.10 CoFHCore-[1.7.10]3.1.4
+mods: 1.7.10 ThermalFoundation-[1.7.10]1.2.6
+mods: 1.7.10 ThermalExpansion-[1.7.10]4.1.5
+mods: 1.7.10 ThermalDynamics-[1.7.10]1.2.1
+mods: . jei-1.21.1-neoforge-19.76
+mods: . mezz_config-1.21.1-neoforge-0.7.5
+world: minecraft:flat
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /gamerule doWeatherCycle false
+cmd /time set 6000
+cmd /gamemode creative @s
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/waveb-te.js").normalize().toAbsolutePath())); "loaded"
+expect ^LOADED 4 OF 4$ :: L751.loaded(["CoFHCore", "ThermalFoundation", "ThermalExpansion", "ThermalDynamics"])
+cmd /fill -20 148 -20 20 148 20 minecraft:stone
+cmd /fill -20 149 -20 20 156 20 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 20
+wait 40
+expect ^COUNT :: "COUNT "+L751.stacks("thermalexpansion").length+" "+L751.stacks("thermalfoundation").length
+expect ^RECIPES Redstone Furnace [1-9] :: WB.recipesFor("Redstone Furnace")
+expect ^RECIPES Leadstone Energy Cell [1-9] :: WB.recipesFor("Leadstone Energy Cell")
+expect ^RECIPES Hardened Energy Cell [1-9] :: WB.recipesFor("Hardened Energy Cell")
+expect ^RECIPES Tesseract [1-9] :: WB.recipesFor("Tesseract")
+expect ^RECIPES Hardened Portable Tank [1-9] :: WB.recipesFor("Hardened Portable Tank")
+expect ^EMPTY 0 OF :: WB.emptyRecipes()
+inv
+wait 10
+expect ^CATS [1-9] :: WB.jeiCategories()
+expect ^SHOWN :: WB.jeiShow("Machine Crafting")
+wait 30
+shot jei-machine-crafting
+expect ^SHOWN :: WB.jeiShow("Redstone Furnace")
+wait 30
+shot jei-redstone-furnace
+expect ^SHOWN :: WB.jeiShow("Pulverizer")
+wait 30
+shot jei-pulverizer
+expect ^SHOWN :: WB.jeiShow("Sawmill")
+wait 30
+shot jei-sawmill
+expect ^SHOWN :: WB.jeiShow("Induction Smelter")
+wait 30
+shot jei-induction-smelter
+expect ^SHOWN :: WB.jeiShow("Magma Crucible")
+wait 30
+shot jei-magma-crucible
+expect ^SHOWN :: WB.jeiShow("Fluid Transposer")
+wait 30
+shot jei-fluid-transposer
+expect ^SHOWN :: WB.jeiShow("Energetic Infuser")
+wait 30
+shot jei-energetic-infuser
+expect ^SHOWN :: WB.jeiShow("Insolator")
+wait 30
+shot jei-insolator
+expect ^SHOWN :: WB.jeiShow("Extruder")
+wait 30
+shot jei-extruder
+expect ^SHOWN :: WB.jeiShow("Precipitator")
+wait 30
+shot jei-precipitator
+expect ^SHOWN :: WB.jeiShow("Dynamo")
+wait 30
+shot jei-dynamo
+expect ^SHOWN :: WB.jeiShow("Fuel")
+wait 30
+shot jei-fuel
+expect ^FOCUSED :: WB.jeiFor("Redstone Furnace", "OUTPUT")
+wait 30
+shot jeifor-furnace-out
+expect ^FOCUSED :: WB.jeiFor("Redstone Furnace", "INPUT")
+wait 30
+shot jeifor-furnace-uses
+expect ^FOCUSED :: WB.jeiFor("Tesseract", "OUTPUT")
+wait 30
+shot jeifor-tesseract
+expect ^FOCUSED :: WB.jeiFor("Florb", "OUTPUT")
+wait 30
+shot jeifor-florb
+expect ^FOCUSED :: WB.jeiFor("Steam Dynamo", "OUTPUT")
+wait 30
+shot jeifor-steam
+expect ^FOCUSED :: WB.jeiFor("Fluxduct", "OUTPUT")
+wait 30
+shot jeifor-x
+close
+expect ^TAGGED [1-9] :: WB.tags(/Ore$/)
+logabsent NoSuchMethodError|AbstractMethodError|NoSuchFieldError
