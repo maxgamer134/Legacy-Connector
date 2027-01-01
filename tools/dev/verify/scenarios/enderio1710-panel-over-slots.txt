@@ -1,0 +1,42 @@
+# Ender IO 2.3 (1.7.10): the panel for the sides of a machine lies over the player's slots. EnderCore's GuiContainerBase.handleMouseInput asks its panels first and returns when one took the
+# press (GuiOverlayIoConfig answers true inside its bounds), so GuiContainer.mouseClicked never runs: a click on the panel leaves the stack in the slot under it.
+# judge: -panel: the panel with the machine drawn in it covers the player's slots and nothing hangs on the mouse, no tooltip over the panel; -without: the panel is gone, the stack of the pressed slot hangs on the mouse, which stands in the middle of that slot: it is drawn in the same place, over the light of the slot.
+#   NOPERF=1 SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh enderio1710-panel-over-slots
+failures: all
+mods: 1.7.10 EnderCore-1.7.10
+mods: 1.7.10 EnderIO-1.7.10
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /fill -5 148 -5 5 148 5 minecraft:smooth_stone
+cmd /fill -5 149 -5 5 154 5 minecraft:air
+cmd /gamemode survival @s
+cmd /clear @s
+expect ^PLACED :: R.onServer(function(p){var B=Java.type("net.minecraft.core.registries.BuiltInRegistries").BLOCK,k=null;for(var b of B){var i=String(B.getKey(b));if(/^enderio:.*alloy_?smelter/.test(i)&&(k==null||i.length<k.length))k=i;}if(k==null)return "no smelter";p.serverLevel().setBlockAndUpdate(new (Java.type("net.minecraft.core.BlockPos"))(0,149,2),B.get(Java.type("net.minecraft.resources.ResourceLocation").parse(k)).defaultBlockState());return "PLACED "+k;})
+cmd /tp @s 0.5 149 -0.5 0 20
+js for(var i=9;i<36;i++)server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),"item replace entity @p container."+i+" with minecraft:cobblestone 16"); "filled"
+slot 8
+wait 40
+useat 0 149 2
+wait 20
+expect ^OPEN crazypants :: R.open()
+js var OV={lit:function(){return "slot under the pointer "+(mc.screen.getSlotUnderMouse()==null?"none":mc.screen.getSlotUnderMouse().index);},panel:function(){var c=R.gui().getClass();while(c!=null){for(var f of c.getDeclaredFields())if(f.getName()=="overlays"){f.setAccessible(true);for(var o of f.get(R.gui()))if(/IoConfig/.test(""+o.getClass().getName()))return o;}c=c.getSuperclass();}return null;},slot:function(){var b=OV.panel().getBounds();return R.slot(function(s){return R.id(s.getItem())=="minecraft:cobblestone"&&b.contains(s.x+1,s.y+1)&&b.contains(s.x+15,s.y+15);});},state:function(){return "mouse "+mc.player.containerMenu.getCarried().getCount()+" server "+R.onServer(function(p){return p.containerMenu.getCarried().getCount();})+" slot "+R.slots().get(OV.n).getItem().getCount();}}; "ready"
+expect ^under the panel \d+$ :: R.client(function(){OV.panel().setVisible(true);OV.n=OV.slot();return "under the panel "+OV.n;})
+# the pointer has to be where the click is: the mod asks the mouse itself (Mouse.getEventX)
+expect ^slot at 141 129$ :: "slot at "+(mc.screen.getGuiLeft()+R.slots().get(OV.n).x+8)+" "+(mc.screen.getGuiTop()+R.slots().get(OV.n).y+8)
+wait 10
+click 141 129
+wait 10
+expect ^mouse 0 server 0 slot 16$ :: OV.state()
+# the slot below the panel is not lit and shows no tooltip: isPointInRegion says no inside the panel
+expect ^slot under the pointer none$ :: OV.lit()
+shot enderio1710-panel
+expect ^gone$ :: R.client(function(){OV.panel().setVisible(false);return "gone";})
+wait 10
+expect ^slot under the pointer \d+$ :: OV.lit()
+click 141 129
+wait 10
+expect ^mouse 16 server 16 slot 0$ :: OV.state()
+shot enderio1710-without
+logabsent failed and was closed

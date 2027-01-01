@@ -1,0 +1,65 @@
+# Thaumcraft 6 armour that an older build wore and saved (the build before the closing wear of ArmorProperties.applyArmor, c3b867c1ed: the text of its two chests, as it wrote it)
+#   comes back with the same wear, is worn on by this build's rule and is saved again.
+# Saved: helmet 10 and boots 26 in one chest, chest piece 14 and leg piece 12 in the other. A hit of 14 adds 2 4 4 1 (see armour-wear-kept1122): 12 18 16 27.
+#   Every answer is kept as it was the first time it was asked (js), the expects only read it.
+mods: 1.12.2 Thaumcraft-1.12.2-6.1
+mods: 1.12.2 Baubles-1.12
+failures: all
+world: minecraft:flat
+player: mortal
+wait 40
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule naturalRegeneration false
+cmd /difficulty normal
+cmd /gamemode survival @s
+cmd /tp @s 0.5 -60 -2.5 0 20
+js wS=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(server.overworld(),server.getPlayerList().getPlayers().get(0)));}catch(e){o='error '+e;}});log.info('WEAR '+o);return o;}; wK={}; 'ready'
+js wSlots=['HEAD','CHEST','LEGS','FEET']; wSlot=function(n){return Java.type('net.minecraft.world.entity.EquipmentSlot').valueOf(n);}; wOne=function(s){if(s.isEmpty())return '-';var v=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122').view(s),d=s.getDamageValue();return v.getItemDamage()==d?''+d:d+'(mod '+v.getItemDamage()+')';}; 'ready'
+js wWorn=function(k){return wK[k]=wS(function(l,p){return k+' '+wSlots.map(function(n){return wOne(p.getItemBySlot(wSlot(n)));}).join(' ');});}; 'ready'
+js wBox=function(k){return wK[k]=wS(function(l,p){var c=l.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(0,-60,1));return c==null?k+' no chest':k+' '+[0,1].map(function(i){return wOne(c.getItem(i));}).join(' ')+' | '+c.saveWithoutMetadata(l.registryAccess());});}; 'ready'
+js wWell=function(){return wS(function(l,p){p.setHealth(20);p.invulnerableTime=0;return 'health '+p.getHealth();});}; 'ready'
+js wK.mod=wS(function(l,p){var L=Java.type('net.neoforged.fml.ModList').get(),g=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.get(Java.type('net.minecraft.resources.ResourceLocation').parse('thaumcraft:fortress_chest'));return 'fortress '+new (Java.type('net.minecraft.world.item.ItemStack'))(g).getMaxDamage();})
+expect ^fortress 641$ :: wK.mod
+js wT=server.overworld().getGameTime(); 'from '+wT
+wait 60
+js wK.time='frozen '+server.tickRateManager().isFrozen()+' runs '+(server.overworld().getGameTime()-wT>=30); wK.time
+expect ^frozen false runs true$ :: wK.time
+js wPut=function(x,t){return wS(function(l,p){var c=l.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(x,-60,1));c.loadWithComponents(Java.type('net.minecraft.nbt.TagParser').parseTag(t),l.registryAccess());c.setChanged();return 'read '+c.saveWithoutMetadata(l.registryAccess());});}; 'ready'
+js wOld=['{Items:[{Slot:0b,components:{"minecraft:damage":10},count:1,id:"thaumcraft:fortress_helm"},{Slot:1b,components:{"minecraft:damage":26},count:1,id:"thaumcraft:thaumium_boots"}]}','{Items:[{Slot:0b,components:{"minecraft:damage":14},count:1,id:"thaumcraft:fortress_chest"},{Slot:1b,components:{"minecraft:damage":12},count:1,id:"thaumcraft:fortress_legs"}]}']; 'ready'
+cmd /setblock 0 -60 1 minecraft:chest
+cmd /setblock 3 -60 1 minecraft:chest
+wait 20
+js wK.read0=wPut(0,wOld[0])
+js wK.read3=wPut(3,wOld[1])
+expect ^same same$ :: (wK.read0=='read '+wOld[0]?'same':wK.read0)+' '+(wK.read3=='read '+wOld[1]?'same':wK.read3)
+cmd /item replace entity @s armor.head from block 0 -60 1 container.0
+cmd /item replace entity @s armor.feet from block 0 -60 1 container.1
+cmd /item replace entity @s armor.chest from block 3 -60 1 container.0
+cmd /item replace entity @s armor.legs from block 3 -60 1 container.1
+wait 20
+js wWorn('old')
+expect ^old 10 14 12 26$ :: wK.old
+reload
+wait 60
+js wWorn('old1')
+js wBox('oldbox1')
+expect ^old1 10 14 12 26$ :: wK.old1
+expect ^oldbox1 10 26 \| :: wK.oldbox1
+js wWell()
+cmd /damage @s 14 minecraft:mob_attack
+wait 10
+js wWorn('old14')
+expect ^old14 12 18 16 27$ :: wK.old14
+js wWell()
+reload
+wait 60
+js wWorn('old2')
+js wBox('oldbox2')
+expect ^old2 12 18 16 27$ :: wK.old2
+expect ^same$ :: wK.oldbox2.substring(7)==wK.oldbox1.substring(7)?'same':wK.oldbox1+' / '+wK.oldbox2
+cmd /gamemode survival @s
+inv
+wait 20
+shot armour-wear-old1122
+logabsent InvalidInjectionException|MixinApplyError
