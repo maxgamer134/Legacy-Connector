@@ -115,7 +115,7 @@ public final class FmlChannelBridge1122 {
     public static void send(LegacyPayload p, FMLOutboundHandler.OutboundTarget target, Object args) {
         switch (target) {
             case TOSERVER -> LegacyClientPayloads.send(p);
-            case ALL, DISPATCHER_REPLY_TO_ALL -> LegacyServerSends.toAll(p);
+            case ALL -> LegacyServerSends.toAll(p);
             case PLAYER -> {
                 if (args instanceof EntityPlayerMP player) LegacyServerSends.toPlayer(player.mcc$serverPlayer(), p);
             }

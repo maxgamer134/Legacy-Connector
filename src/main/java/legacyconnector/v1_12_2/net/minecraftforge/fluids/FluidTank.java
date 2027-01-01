@@ -2,7 +2,7 @@ package legacyconnector.v1_12_2.net.minecraftforge.fluids;
 
 import legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound;
 import legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntity;
-import legacyconnector.v1_12_2.net.minecraftforge.fluids.capability.FluidTankProperties;
+import legacyconnector.v1_12_2.net.minecraftforge.fluids.capability.FluidTankPropertiesWrapper;
 import legacyconnector.v1_12_2.net.minecraftforge.fluids.capability.IFluidHandler;
 import legacyconnector.v1_12_2.net.minecraftforge.fluids.capability.IFluidTankProperties;
 
@@ -106,8 +106,8 @@ public class FluidTank implements IFluidTank, IFluidHandler {
 
     @Override
     public IFluidTankProperties[] getTankProperties() {
-        if (tankProperties == null) tankProperties = new IFluidTankProperties[] {new FluidTankProperties(fluid, capacity, canFill, canDrain)};
-        return new IFluidTankProperties[] {new FluidTankProperties(fluid, capacity, canFill, canDrain)};
+        if (tankProperties == null) tankProperties = new IFluidTankProperties[] {new FluidTankPropertiesWrapper(this)};
+        return tankProperties;
     }
 
     @Override
