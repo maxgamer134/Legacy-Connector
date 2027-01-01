@@ -1,0 +1,54 @@
+# A world of the original 1.12.2 game that this build opened (original-counts1122: a map of each kind made) goes back to release 0.6.3, which makes maps in it: their numbers go on,
+# none is given a second time.
+mods: 1.12.2 twilightforest-1.12.2-3.11.1021-universal
+world: minecraft:flat
+failures: all
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/counts063.js").normalize().toAbsolutePath())); C63.v="1.12.2"; "loaded"
+wait 40
+expect ^CAME true$ :: C63.came()
+cmd /gamemode creative @s
+cmd /tp @s 12288 150 8
+wait 80
+js C63.hold("magicmap")
+slot 0
+wait 5
+useitem
+wait 20
+expect ^MADE magicmap 3 new$ :: C63.made("magicmap")
+js C63.hold("mazemap")
+slot 0
+wait 5
+useitem
+wait 20
+expect ^MADE mazemap 3 new$ :: C63.made("mazemap")
+js C63.hold("map")
+slot 0
+wait 5
+useitem
+wait 20
+expect ^MADE map 3 new$ :: C63.made("map")
+restart
+wait 40
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/counts063.js").normalize().toAbsolutePath())); C63.v="1.12.2"; "loaded"
+cmd /gamemode creative @s
+cmd /tp @s 16384 150 8
+wait 80
+js C63.hold("magicmap")
+slot 0
+wait 5
+useitem
+wait 20
+expect ^MADE magicmap 4 new$ :: C63.made("magicmap")
+js C63.hold("mazemap")
+slot 0
+wait 5
+useitem
+wait 20
+expect ^MADE mazemap 4 new$ :: C63.made("mazemap")
+js C63.hold("map")
+slot 0
+wait 5
+useitem
+wait 20
+expect ^MADE map 4 new$ :: C63.made("map")
+shot counts1122-made-back

@@ -1,0 +1,37 @@
+{
+ "mc": "1.7.10",
+ "forge": "1.7.10-10.13.4.1614-1.7.10",
+ "level-type": "FLAT",
+ "seed": 1234,
+ "spawn": [
+  8,
+  4,
+  8
+ ],
+ "commands": [],
+ "player": {
+  "name": "Alex",
+  "commands": [
+   "tp Alex 8 5 8",
+   "clear Alex",
+   "give Alex TwilightForest:item.emptyMagicMap 1",
+   "use",
+   "clear Alex",
+   "give Alex TwilightForest:item.emptyMazeMap 1",
+   "use",
+   "clear Alex",
+   "give Alex minecraft:map 1",
+   "use",
+   "tp Alex 4096 5 8",
+   "clear Alex",
+   "give Alex TwilightForest:item.emptyMagicMap 1",
+   "use",
+   "clear Alex",
+   "give Alex TwilightForest:item.emptyMazeMap 1",
+   "use",
+   "clear Alex",
+   "give Alex minecraft:map 1",
+   "use"
+  ]
+ }
+}

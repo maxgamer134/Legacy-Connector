@@ -1,0 +1,43 @@
+# The numbers an original 1.12.2 server gave out (two each of Twilight Forest's magic and maze maps and of the game's own, made by a player there) go on here.
+# First of four starts of that world: this build, release 0.6.3 (counts1122-*-back), this build again (counts1122-*-again). Two worlds: one is opened and closed with no
+# map made, which leaves the counters to what is written at the start; in the other one a map of each kind is made.
+mods: 1.12.2 twilightforest-1.12.2-3.11.1021-universal
+world: minecraft:flat
+original: forge1122counts
+failures: all
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/counts063.js").normalize().toAbsolutePath())); C63.v="1.12.2"; "loaded"
+expect ^ORIGINAL magicmap 1 mazemap 1 map 1$ :: C63.original("original-forge1122counts")
+expect ^PREPARED$ :: C63.prepare("original-forge1122counts")
+expect ^COPIED$ :: C63.copy("original-forge1122counts","counts-made")
+open original-forge1122counts
+wait 200
+open counts-made
+wait 60
+expect ^COUNTS magicmap 1 mazemap 1 map 1$ :: C63.counts("original-forge1122counts")
+cmd /gamemode creative @s
+cmd /tp @s 8192 150 8
+wait 80
+js C63.hold("magicmap")
+slot 0
+wait 5
+useitem
+wait 20
+expect ^MADE magicmap 2 new$ :: C63.made("magicmap")
+js C63.hold("mazemap")
+slot 0
+wait 5
+useitem
+wait 20
+expect ^MADE mazemap 2 new$ :: C63.made("mazemap")
+js C63.hold("map")
+slot 0
+wait 5
+useitem
+wait 20
+expect ^MADE map 2 new$ :: C63.made("map")
+shot original-counts1122-made
+reload
+wait 60
+expect ^KEPT magicmap 3 of 3 apart true as noted true$ :: C63.kept("magicmap",3)
+expect ^KEPT mazemap 3 of 3 apart true as noted true$ :: C63.kept("mazemap",3)
+expect ^KEPT map 3 of 3 apart true as noted true$ :: C63.kept("map",3)
