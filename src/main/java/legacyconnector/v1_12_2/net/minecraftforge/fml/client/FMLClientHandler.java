@@ -245,6 +245,7 @@ public class FMLClientHandler implements legacyconnector.v1_12_2.net.minecraftfo
             try {
                 if (container.getSource() == null || !container.getSource().exists()
                         || org.kylebeep.legacyconnector.core.ForgeContainers.isForge(container.getSource())) continue; // Forge itself, or a mod another version of the layer runs and serves
+                if (mcc$packOfItsOwn(container)) handler.addModAsResource(container);
                 var pack = handler.getResourcePackFor(modId);
                 if (pack == null) continue;
                 pack.getResourceDomains(); // opens a jar's ZipFile, which 1.12's first resource load had done before a mod could read the field
@@ -254,6 +255,15 @@ public class FMLClientHandler implements legacyconnector.v1_12_2.net.minecraftfo
             }
         }
         org.slf4j.LoggerFactory.getLogger("LegacyConnector/Client").info("1.12.2: {} mod resource pack(s) listed", listed);
+    }
+
+    /**
+     * Whether the container names a pack class of its own. FML made the pack of every mod from {@code getCustomResourcePackClass()}: a coremod's container
+     * serves files it fetched or made so, which are not in its jar.
+     */
+    static boolean mcc$packOfItsOwn(legacyconnector.v1_12_2.net.minecraftforge.fml.common.ModContainer container) {
+        Class<?> type = container.getCustomResourcePackClass();
+        return type != null && type != FMLFileResourcePack.class && type != FMLFolderResourcePack.class;
     }
 
     /** The packs of {@link #addModAsResource}: files the game does not serve by itself. */
