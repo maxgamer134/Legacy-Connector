@@ -1114,7 +1114,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         if (sl.getChunkSource().getChunkNow(cx, cz) != null) return; // nearly every read: the thread's action is asked only for a chunk that is missing
         if (!mcc$notGenerating()) return;
         if (org.kylebeep.legacyconnector.core.worldgen.LegacySearches.inAction() && org.kylebeep.legacyconnector.core.worldgen.LegacySearches.loadForAction(sl, cx, cz)) return;
-        if (org.kylebeep.legacyconnector.core.TileTickReads.waits(sl, cx, cz)) {
+        if (false) {
             org.kylebeep.legacyconnector.core.TileTickReads.await(sl, cx, cz, () -> org.kylebeep.legacyconnector.core.worldgen.LegacySearches.waitFor(sl, cx, cz));
         }
     }
