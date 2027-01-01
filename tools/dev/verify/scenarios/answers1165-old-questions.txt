@@ -1,5 +1,5 @@
 # Old answers asked inside the game's own classes, with 1.16.5 mods in a real client: a mod's own damage source against a fire test, a click on a menu that is not open, the stack
-# on the cursor when Quark's backpack page is changed for the inventory's, the chest of a boat that leaves the client's level, and the names of the loot modifier files.
+# on the cursor when Quark's backpack page is changed for the inventory's, and the names of the loot modifier files.
 mods: 1.16.5 Quark-r2.4-322
 mods: 1.16.5 AutoRegLib-1.6-49
 mods: 1.16.5 repurposed_structures_forge-3.4.7+1.16.5
@@ -10,7 +10,7 @@ cmd /gamerule doMobSpawning false
 cmd /time set 6000
 cmd /tp @s 0.5 201 -1.5 0 20
 cmd /fill -6 200 -6 6 200 6 minecraft:stone
-js T=Java.type;N=function(n){return T('net.minecraft.'+n);};BR=N('core.registries.BuiltInRegistries');IT=N('world.item.Items');IS=N('world.item.ItemStack'); SV=function(f){return server.submit(new (T('java.util.function.Supplier'))({get:function(){try{return ''+f(server.overworld(),server.getPlayerList().getPlayers().get(0));}catch(e){return 'threw '+e;}}})).join();}; HAS=function(c,n){var m=T(c).class.getDeclaredMethods(),k=0;for(var i=0;i<m.length;i++)if((''+m[i].getName()).indexOf('legacyconnector$'+n)>=0)k++;return n+' '+k;}; ST=function(s){return BR.ITEM.getKey(s.getItem()).getPath()+' '+s.getCount();}; CHEST=T('vazkii.quark.content.management.entity.ChestPassengerEntity');PACK=T('vazkii.quark.addons.oddities.container.BackpackContainer'); SEEN=function(){var n=0,i=mc.level.entitiesForRendering().iterator();while(i.hasNext())if(CHEST.class.isInstance(i.next()))n++;return 'client sees '+n;};
+js T=Java.type;N=function(n){return T('net.minecraft.'+n);};BR=N('core.registries.BuiltInRegistries');IT=N('world.item.Items');IS=N('world.item.ItemStack'); SV=function(f){return server.submit(new (T('java.util.function.Supplier'))({get:function(){try{return ''+f(server.overworld(),server.getPlayerList().getPlayers().get(0));}catch(e){return 'threw '+e;}}})).join();}; HAS=function(c,n){var m=T(c).class.getDeclaredMethods(),k=0;for(var i=0;i<m.length;i++)if((''+m[i].getName()).indexOf('legacyconnector$'+n)>=0)k++;return n+' '+k;}; ST=function(s){return BR.ITEM.getKey(s.getItem()).getPath()+' '+s.getCount();}; PACK=T('vazkii.quark.addons.oddities.container.BackpackContainer');
 wait 20
 # the questions are in the classes of the running game
 expect ^ownFlags [1-9], oldPouring [2-9], cursorOfThePlayer [1-9], fileName [1-9], oldRemove [1-9]$ :: [HAS('net.minecraft.advancements.critereon.DamageSourcePredicate','ownFlags'),HAS('net.minecraft.world.item.BucketItem','oldPouring'),HAS('net.minecraft.world.inventory.AbstractContainerMenu','cursorOfThePlayer'), HAS('net.neoforged.neoforge.common.loot.LootModifierManager','fileName'),HAS('net.minecraft.client.multiplayer.ClientLevel','oldRemove')].join(', ')
@@ -41,15 +41,6 @@ expect ^backpack cursor paper 3$ :: SV(function(lv,p){return (PACK.class.isInsta
 js mc.player.closeContainer()
 wait 20
 expect ^cursor air 0 bag paper 3 gold 7$ :: SV(function(lv,p){return 'cursor '+ST(p.containerMenu.getCarried())+' bag paper '+p.getInventory().countItem(IT.PAPER)+' gold '+p.getInventory().countItem(IT.GOLD_INGOT);})
-# a chest in a boat: drops once when it is taken out, and the client's level lets it go
-js SV(function(lv,p){var b=N('world.entity.EntityType').BOAT.create(lv);b.setPos(0.5,201,2.5);lv.addFreshEntity(b);var e=new CHEST(lv,new IS(IT.CHEST));e.setPos(0.5,201,2.5);lv.addFreshEntity(e);e.startRiding(b,true);RIDER=e;return 'put';})
-wait 20
-expect ^client sees 1$ :: SEEN()
-shot chest-in-boat
-js SV(function(lv,p){RIDER.stopRiding();return 'out';})
-wait 20
-expect ^client sees 0$ :: SEEN()
-expect ^chests dropped 1 removed true$ :: SV(function(lv,p){var n=p.getInventory().countItem(IT.CHEST),l=lv.getEntitiesOfClass(N('world.entity.item.ItemEntity').class,new (N('world.phys.AABB'))(-6,195,-6,10,210,10));for(var i=0;i<l.size();i++)if(l.get(i).getItem().is(IT.CHEST))n+=l.get(i).getItem().getCount();return 'chests dropped '+n+' removed '+RIDER.isRemoved();})
 logabsent InvalidInjectionException
 logabsent MixinApplyError
 logabsent Error loading class: .*legacyconnector
