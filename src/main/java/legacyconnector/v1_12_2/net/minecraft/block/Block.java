@@ -811,12 +811,20 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
                     return mcc$stateSnapshot().iterator();
                 }
 
-                /** One above the highest number (mods size arrays indexed by state id with it; NTM's radiation scan). */
+                /**
+                 * How many states the map had: every valid state of every block, also those that share a number. The game's own blocks (the numbers below 256) had
+                 * {@code 5365}, counted in 1.12.2 itself; the stand-ins have fewer. Never less than one above the highest number: mods size arrays indexed by
+                 * state id with it (NTM's radiation scan), and a section's palette its entries.
+                 */
                 @Override
                 public int size() {
-                    int blocks = 0;
-                    for (Block b : REGISTRY) blocks = Math.max(blocks, getIdFromBlock(b) + 1);
-                    return blocks << 4;
+                    int blocks = 0, states = 5365;
+                    for (Block b : REGISTRY) {
+                        int id = getIdFromBlock(b);
+                        blocks = Math.max(blocks, id + 1);
+                        if (id >= 256) states += b.getBlockState().getValidStates().size();
+                    }
+                    return Math.max(blocks << 4, states);
                 }
             };
 

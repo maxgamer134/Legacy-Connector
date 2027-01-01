@@ -135,6 +135,34 @@ class ChunkPacketBytes1122Test {
         assertEquals(2, read.getTileEntityTags().get(0).getInteger("value"));
     }
 
+    /** What is done to the chunk after the packet was made is not in it: 1.12.2 took everything out in the constructor. */
+    @Test
+    void theChunkAsItWas() throws Exception {
+        Kept chunk = chunk();
+        var made = new SPacketChunkData(chunk, 65535);
+        IBlockState before = chunk.sections[1].getData().get(7);
+        IBlockState other = before == Blocks.STONE.getDefaultState() ? Blocks.DIRT.getDefaultState() : Blocks.STONE.getDefaultState();
+        chunk.sections[1].set(7, 0, 0, other);
+        chunk.sections[2] = null;
+        chunk.biomes[0]++;
+        assertEquals(0b1110, made.getExtractedSize());
+        PacketBuffer data = sent(made).getReadBuffer();
+        var section = new ExtendedBlockStorage(16, false);
+        section.getData().read(data);
+        assertSame(before, section.getData().get(7));
+        assertEquals((byte) (chunk.biomes[0] - 1), data.getByte(data.writerIndex() - 256));
+    }
+
+    /** Without mods 1.12.2 had 5365 states under 1674 numbers, so that an entry of a section with more than 256 kinds has 13 bits (counted in the game itself). */
+    @Test
+    void theBitsOfAnEntry() {
+        assertEquals(32 - Integer.numberOfLeadingZeros(Block.BLOCK_STATE_IDS.size() - 1), chunk().sections[3].getData().mcc$entryBits());
+        assertTrue(Block.BLOCK_STATE_IDS.size() >= 5365);
+        int mods = 0;
+        for (Block b : Block.REGISTRY) if (Block.getIdFromBlock(b) >= 256) mods++;
+        if (mods == 0) assertEquals(13, chunk().sections[3].getData().mcc$entryBits());
+    }
+
     /** The first bytes of a section of one kind of block: 4 bits an entry, air and the block, 256 longs. */
     @Test
     void theBytesOfASection() {

@@ -79,6 +79,32 @@ class ChunkPacketBytes1710Test {
         assertArrayEquals(taken, Arrays.copyOf(data, taken.length));
     }
 
+    /** What is done to the chunk after the packet was made is not in it: 1.7.10 took everything out in the constructor. */
+    @Test
+    void theChunkAsItWas() throws Exception {
+        Kept chunk = new Kept(-5, 4, 3);
+        var one = new S21PacketChunkData(chunk, true, 65535);
+        var several = new S26PacketMapChunkBulk(List.of(chunk));
+        chunk.sections[4].func_150818_a(1, 2, 3, Blocks.stone);
+        chunk.sections[6] = new ExtendedBlockStorage(6 << 4, true);
+        chunk.sections[6].func_150818_a(1, 2, 3, Blocks.stone);
+        assertEquals(1 << 4, one.func_149276_g());
+        assertEquals(5, one.func_149272_d()[PLACE]);
+        assertEquals(1 << 4, several.func_149252_e()[0]);
+        assertEquals(5, several.func_149256_c(0)[PLACE]);
+    }
+
+    /** No section asked for and not the whole chunk: no bytes, as 1.7.10's array of no length. */
+    @Test
+    void nothingIsSentAsNothing() throws Exception {
+        PacketBuffer buf = written(new S21PacketChunkData(new Kept(-5, 4, 3), false, 0));
+        assertEquals(0, buf.getInt(13));
+        assertEquals(17, buf.readableBytes());
+        var read = new S21PacketChunkData();
+        read.readPacketData(buf);
+        assertEquals(0, read.func_149272_d().length);
+    }
+
     @Test
     void severalChunks() throws Exception {
         List<Chunk> chunks = List.of(new Kept(7, 4, 3), new Kept(8, 0, 1));

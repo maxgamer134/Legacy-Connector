@@ -25,12 +25,12 @@ import org.objectweb.asm.tree.analysis.Frame;
  * class ({@code gui.getClass() == GuiMainMenu.class} was never true for the title screen). Two questions go to the runtime's {@code GameClasses}, which
  * knows the class a stand-in stands for:
  * <ul>
- * <li>a class compared, by {@code ==}, {@code !=} or {@code equals}, with the constant of a game class, and a {@code getClass()} compared with a class from
- * elsewhere (a field, a parameter, a list);</li>
- * <li>a class looked up in a map, a set or a list: the stand-in itself first, then the class it stands for.</li>
+ * <li>two classes compared by {@code ==}, {@code !=} or {@code equals}: a {@code getClass()}, the constant of a game class, or one from elsewhere (a field,
+ * a parameter, a list). Two objects are of one class when they stand for the same one;</li>
+ * <li>a class looked up in a map, a set or a list, or taken out of it: the stand-in itself first, then the class it stands for.</li>
  * </ul>
- * Every other {@code getClass()} keeps the object's own class: one that makes an instance, reads fields or resources, is compared with the
- * {@code getClass()} of another object or with one of the mod's own classes, or is put into a collection.
+ * Every other {@code getClass()} keeps the object's own class: one that makes an instance, reads fields or resources, is compared with one of the mod's
+ * own classes, or is put into a collection.
  */
 final class GameClassCompares {
     private GameClassCompares() {}
@@ -38,7 +38,8 @@ final class GameClassCompares {
     static final String HELPER = "org/kylebeep/legacyconnector/compat/jdk/GameClasses";
     private static final String CLASS = "Ljava/lang/Class;";
     private static final String TWO = "(Ljava/lang/Object;Ljava/lang/Object;)Z";
-    private static final Set<String> LOOKUPS = Set.of("get", "containsKey", "contains", "indexOf", "lastIndexOf", "getInt", "getBoolean", "getFloat", "getDouble", "getLong", "getByte");
+    private static final Set<String> LOOKUPS = Set.of("get", "containsKey", "contains", "indexOf", "lastIndexOf", "getInt", "getBoolean", "getFloat", "getDouble", "getLong", "getByte",
+            "remove", "removeInt", "removeBoolean", "removeFloat", "removeDouble", "removeLong", "removeByte", "removeAll", "count");
 
     /** What the analysis knows of a value of type {@code Class}. */
     private static final class Kind extends BasicValue {
@@ -137,7 +138,7 @@ final class GameClassCompares {
             if (isCompare(insns[i])) {
                 if (asksForGame(f.getStack(f.getStackSize() - 2), top)) compares.add(insns[i]);
             } else if (insns[i] instanceof MethodInsnNode call) {
-                if (isLookup(call) && looksUp(top) || isGetOrDefault(call) && f.getStackSize() > 2 && looksUp(f.getStack(f.getStackSize() - 2))) lookups.add(call);
+                if (isLookup(call) && looksUp(top) || pair(call) != null && f.getStackSize() > 2 && looksUp(f.getStack(f.getStackSize() - 2))) lookups.add(call);
             }
         }
         for (AbstractInsnNode insn : compares) rewriteCompare(m, insn);
@@ -154,17 +155,17 @@ final class GameClassCompares {
             else if (i instanceof LdcInsnNode ldc) game |= ldc.cst instanceof Type t && isGame(t);
             else if (isGetClass(i)) asked = true;
             else if (i instanceof MethodInsnNode call) {
-                lookup |= isLookup(call) || isGetOrDefault(call);
+                lookup |= isLookup(call) || pair(call) != null;
                 any |= call.desc.endsWith(CLASS);
             } else if (i instanceof org.objectweb.asm.tree.FieldInsnNode field) any |= field.desc.equals(CLASS);
             else if (i instanceof org.objectweb.asm.tree.TypeInsnNode type) any |= type.desc.equals("java/lang/Class");
         }
-        return compare && (game || asked) || lookup && (asked || any);
+        return compare && (game || asked || any) || lookup && (asked || any);
     }
 
     private static boolean asksForGame(BasicValue a, BasicValue b) {
-        if (a == Kind.OTHER || b == Kind.OTHER || a == b) return false;
-        return a == Kind.GAME || b == Kind.GAME || a == Kind.ASKED || b == Kind.ASKED; // an element of an array has no type here: what a getClass() is compared with is a class
+        if (a == Kind.OTHER || b == Kind.OTHER) return false;
+        return a == Kind.ANY && b == Kind.ANY || a == Kind.GAME || b == Kind.GAME || a == Kind.ASKED || b == Kind.ASKED; // an element of an array has no type here: what a getClass() is compared with is a class
     }
 
     private static boolean looksUp(BasicValue key) {
@@ -191,15 +192,22 @@ final class GameClassCompares {
         };
     }
 
-    /** A question for one key that a collection of the JDK, Guava or fastutil is asked. */
+    /** A question for one key, or the order to take it out, that a collection of the JDK, Guava or fastutil is asked. */
     private static boolean isLookup(MethodInsnNode call) {
         if (!isCollectionCall(call) || !LOOKUPS.contains(call.name) || !call.desc.startsWith("(Ljava/lang/Object;)")) return false;
         return !call.name.equals("contains") || !call.owner.endsWith("Map") && !call.owner.endsWith("Hashtable"); // there it asks for a value
     }
 
-    private static boolean isGetOrDefault(MethodInsnNode call) {
-        return isCollectionCall(call) && call.owner.startsWith("java/util/") && call.name.equals("getOrDefault")
-                && call.desc.equals("(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;");
+    /** The type of the collection whose question has a second value after the key ({@code map.getOrDefault(key, other)}), or null for every other call. */
+    private static String pair(MethodInsnNode call) {
+        if (!isCollectionCall(call)) return null;
+        boolean map = call.owner.startsWith("java/util/"), many = call.owner.endsWith("Multimap");
+        return switch (call.name + call.desc) {
+            case "getOrDefault(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;" -> map ? "java/util/Map" : null;
+            case "remove(Ljava/lang/Object;Ljava/lang/Object;)Z" -> map ? "java/util/Map" : many ? "com/google/common/collect/Multimap" : null;
+            case "containsEntry(Ljava/lang/Object;Ljava/lang/Object;)Z" -> many ? "com/google/common/collect/Multimap" : null;
+            default -> null;
+        };
     }
 
     private static boolean isCollectionCall(MethodInsnNode call) {
@@ -217,8 +225,9 @@ final class GameClassCompares {
     }
 
     private static void rewriteLookup(MethodNode m, MethodInsnNode call) {
-        if (isGetOrDefault(call)) {
-            m.instructions.set(call, helper("getOrDefault", "(Ljava/util/Map;Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;"));
+        String pair = pair(call);
+        if (pair != null) {
+            m.instructions.set(call, helper(call.name, "(L" + pair + ";" + call.desc.substring(1)));
             return;
         }
         // container, key -> container, key, the key to ask for -> container, the key to ask for

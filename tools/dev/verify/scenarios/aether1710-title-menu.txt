@@ -1,0 +1,28 @@
+# The Aether's own title menu on 1.7.10, switched on in its config: the same question as in aether1122-title-menu. When the title screen has its buttons the mod
+# asks event.gui.getClass() == GuiMainMenu.class and only then opens its own menu; the title screen it is handed is a subclass of the shim's GuiMainMenu,
+# so without GameClassCompares the game's menu stays.
+failures: all
+# On the game's own title screen, as it comes, three answers the Aether does not ask for. Of the buttons a mod gets, those of a class of their own (the language
+# button) are no plain GuiButton: the class is asked in the running game. Whether two objects are of one class, and a class taken out of a set: asked by a small
+# class of the scene's own (asks1710.js), which the game's translator turned as it turns a mod's.
+mods: 1.7.10 aether-1.7.10
+expect ^MENU false$ :: "MENU " + Java.type("com.gildedgames.the_aether.AetherConfig").config.get("Misc", "Enables the Aether Menu", false).getBoolean()
+# off, as it comes: the game's own title screen stays
+js (function () { mc.executeBlocking(function () { mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.TitleScreen"))()); }); return "title"; })()
+wait 20
+expect ^OPEN (?!.*AetherMainMenu|none) :: (function () { var g = mc.screen && mc.screen.legacy ? mc.screen.legacy() : mc.screen; return "OPEN " + (g ? g.getClass().getName() : "none"); })()
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/asks1710.js").normalize().toAbsolutePath())); "loaded"
+js lcButtons = function () { var f = Java.type("legacyconnector.v1_7_10.net.minecraft.client.gui.GuiScreen").class.getDeclaredField("buttonList"); f.setAccessible(true); return f.get(Java.type("org.kylebeep.legacyconnector.v1_7_10.client.ModernViews1710").openView(mc.screen)); }; lcGB = Java.type("legacyconnector.v1_7_10.net.minecraft.client.gui.GuiButton"); lcPlain = function (b) { return Java.type("org.kylebeep.legacyconnector.compat.jdk.GameClasses").standsFor(b.getClass()) == lcGB.class; }; "ready"
+expect ^BUTTONS plain [1-9][0-9]* own [1-9][0-9]*$ :: (function () { var p = 0, o = 0; lcButtons().forEach(function (b) { if (lcPlain(b)) p++; else o++; }); return "BUTTONS plain " + p + " own " + o; })()
+expect ^TRANSLATED 2$ :: "TRANSLATED " + Asks.changed
+expect ^ASKED same true other false dropped true left 0$ :: (function () { var b = null, own = null, set = new (Java.type("java.util.HashSet"))(); lcButtons().forEach(function (x) { if (lcPlain(x)) b = x; else own = x; }); var mine = new lcGB(1, 0, 0, "x"); set.add(lcGB.class); return "ASKED same " + Asks.same(b, mine) + " other " + Asks.same(own, mine) + " dropped " + Asks.drop(set, b) + " left " + set.size(); })()
+shot aether1710-title-menu-off
+js Java.type("com.gildedgames.the_aether.AetherConfig").config.get("Misc", "Enables the Aether Menu", false).set(true); "menu on"
+js (function () { mc.executeBlocking(function () { mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.TitleScreen"))()); }); return "title"; })()
+wait 20
+expect within 10 ^OPEN com\.gildedgames\.the_aether\.client\.gui\.menu\.AetherMainMenu$ :: (function () { var g = mc.screen && mc.screen.legacy ? mc.screen.legacy() : mc.screen; return "OPEN " + (g ? g.getClass().getName() : "none"); })()
+wait 60
+shot aether1710-title-menu-on
+js Java.type("com.gildedgames.the_aether.AetherConfig").config.get("Misc", "Enables the Aether Menu", false).set(false); "menu off"
+js (function () { mc.executeBlocking(function () { mc.setScreen(null); }); return "closed"; })()
+logabsent Legacy mod .* failed during

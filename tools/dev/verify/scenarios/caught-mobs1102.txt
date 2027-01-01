@@ -1,0 +1,73 @@
+# A mob caught by a mod for 1.10.2 and let out again: Cyclic's magic net writes the mob's data, puts EntityList.getEntityStringFromClass(entity.getClass()) in as the id
+#   ("PigZombie", "EntityHorse") and makes the mob again with EntityList.createEntityFromNBT. The donkey carries three diamonds in its chest. Up to 1.10 a donkey was
+#   a horse and a husk a zombie by name: each comes back as what it was. An allay is a mob that game did not have. Saved and opened twice: none is lost.
+# The type numbers and the note are in the net's tag only: what the game saves of the mobs let out has none of them, so no other mod meets them.
+# judge: before: a zombified piglin, a donkey with chests, a husk and an allay in a row; caught: four nets on the floor, no mob; back: the four mobs again.
+# At the end Ender Utilities' own teleport sends the donkey to the Nether: it makes a new entity of EntityList.getEntityString(entity) and reads the data into it.
+mods: 1.10.2 Cyclic-1.10.2
+mods: 1.10.2 enderutilities-1.10.2
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /difficulty normal
+cmd /gamemode creative @s
+cmd /fill -12 100 -12 12 100 12 minecraft:stone
+cmd /tp @s 0.5 101 -8.5 0 10
+js unSrv=function(f){var r=['nothing'];server.executeBlocking(function(){try{r[0]=f(server.overworld());}catch(e){r[0]='error '+e;}});return ''+r[0];}; 'ready'
+js unE=function(l,t){var n=[],i=l.getAllEntities().iterator();while(i.hasNext()){var e=i.next();if((''+Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE.getKey(e.getType()))==t)n.push(e);}return n;}; 'ready'
+js unS12=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122'); unW=function(l){return Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(l);}; unT=['minecraft:zombified_piglin','minecraft:donkey','minecraft:husk','minecraft:allay']; 'ready'
+js unNets=function(){return unSrv(function(l){var n=[];unE(l,'minecraft:item').forEach(function(e){var t=unS12.fromModern(e.getItem()).getTagCompound();if(t!==null&&t.hasKey('id'))n.push(''+t.getString('id'));});return 'NETS '+n.sort().join(' ');});}; 'ready'
+js unCount=function(){return unSrv(function(l){return 'HERE '+unT.map(function(t){return t.substring(10)+' '+unE(l,t).length;}).join(' ')+' zombie '+unE(l,'minecraft:zombie').length+' horse '+unE(l,'minecraft:horse').length;});}; 'ready'
+js unChest=function(){return unSrv(function(l){return 'CHEST '+unE(l,'minecraft:donkey').map(function(e){var s=e.getSlot(500).get();return Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(s.getItem())+' '+s.getCount();}).join(' ');});}; 'ready'
+cmd /summon minecraft:zombified_piglin 6.5 101 2.5 {NoAI:1b,PersistenceRequired:1b}
+cmd /summon minecraft:donkey 2.5 101 2.5 {NoAI:1b,Tame:1b,ChestedHorse:1b}
+cmd /summon minecraft:husk -1.5 101 2.5 {NoAI:1b,PersistenceRequired:1b}
+cmd /summon minecraft:allay -5.5 101 2.5 {NoAI:1b,NoGravity:1b,PersistenceRequired:1b}
+cmd /item replace entity @e[type=minecraft:donkey] horse.0 with minecraft:diamond 3
+wait 40
+shot before
+expect ^HERE zombified_piglin 1 donkey 1 husk 1 allay 1 zombie 0 horse 0$ :: unCount()
+expect ^CHEST minecraft:diamond 3$ :: unChest()
+# a net falls on each of the four
+js unSrv(function(l){var T=Java.type('com.lothrazar.cyclicmagic.entity.projectile.EntityMagicNetEmpty'),n=0;unT.forEach(function(t){unE(l,t).forEach(function(e){unW(l).spawnEntity(new T(unW(l),e.getX(),e.getY()+e.getBbHeight()+1.5,e.getZ()));n++;});});return 'thrown '+n;})
+wait 60
+shot caught
+expect ^NETS EntityHorse PigZombie Zombie allay$ :: unNets()
+# the husk's data put into a spawner, as a mod does it: it is a husk's spawner, also after reopening. A zombie whose data a mod gives IsVillager is a villager's
+js unCage=function(){return unSrv(function(l){var b=l.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(-8,101,-4));return 'CAGE '+(b===null?'none':b.getSpawner().save(new (Java.type('net.minecraft.nbt.CompoundTag'))()).getCompound('SpawnData').getCompound('entity').getString('id'));});}; 'ready'
+cmd /setblock -8 101 -4 minecraft:spawner{RequiredPlayerRange:0s,MaxNearbyEntities:6s}
+wait 5
+js unSrv(function(l){var c=unW(l).getTileEntity(new (Java.type('legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos'))(-8,101,-4)),n=c.writeToNBT(new (Java.type('legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound'))()),r='no husk';unE(l,'minecraft:item').forEach(function(e){var t=unS12.fromModern(e.getItem()).getTagCompound();if(t!==null&&(''+t.getString('id'))=='Zombie'){n.setTag('SpawnData',t.copy());c.readFromNBT(n);r='put in';}});return r;})
+expect ^CAGE minecraft:husk$ :: unCage()
+expect ^TURNED minecraft:zombie_villager$ :: unSrv(function(l){var R=Java.type('org.kylebeep.legacyconnector.v1_9_4.bridge.Redirects194'),z=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122').wrap(Java.type('net.minecraft.world.entity.EntityType').ZOMBIE.create(l)),t=R.writeToNBT(z,new (Java.type('legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound'))());t.setInteger('IsVillager',1);var m=R.createEntityByName('Zombie',unW(l));m.readFromNBT(t);return 'TURNED '+Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE.getKey(m.mcc$entity.getType());})
+expect ^HERE zombified_piglin 0 donkey 0 husk 0 allay 0 zombie 0 horse 0$ :: unCount()
+reload
+wait 60
+expect ^NETS EntityHorse PigZombie Zombie allay$ :: unNets()
+expect ^CAGE minecraft:husk$ :: unCage()
+# and a full net each, thrown on the floor, lets them out
+js unSrv(function(l){var T=Java.type('com.lothrazar.cyclicmagic.entity.projectile.EntityMagicNetFull'),n=0;unE(l,'minecraft:item').forEach(function(e){var s=unS12.fromModern(e.getItem()),t=s.getTagCompound();if(t!==null&&t.hasKey('id')){unW(l).spawnEntity(new T(unW(l),e.getX(),103,e.getZ(),s.copy()));e.discard();n++;}});return 'let out '+n;})
+wait 40
+expect ^HERE zombified_piglin 1 donkey 1 husk 1 allay 1 zombie 0 horse 0$ :: unCount()
+expect ^CHEST minecraft:diamond 3$ :: unChest()
+expect ^KEYS none$ :: unSrv(function(l){var o=[],K=['Type','SkeletonType','ZombieType','IsVillager','VillagerProfession','Elder','LegacyConnectorKind'];unT.forEach(function(t){unE(l,t).forEach(function(e){var g=e.saveWithoutId(new (Java.type('net.minecraft.nbt.CompoundTag'))());K.forEach(function(k){if(g.contains(k))o.push(t+' '+k);});});});return 'KEYS '+(o.length?o.join(', '):'none');})
+shot back
+reload
+wait 60
+expect ^HERE zombified_piglin 1 donkey 1 husk 1 allay 1 zombie 0 horse 0$ :: unCount()
+expect ^CAGE minecraft:husk$ :: unCage()
+expect ^CHEST minecraft:diamond 3$ :: unChest()
+expect ^KEYS none$ :: unSrv(function(l){var o=[],K=['Type','SkeletonType','ZombieType','IsVillager','VillagerProfession','Elder','LegacyConnectorKind'];unT.forEach(function(t){unE(l,t).forEach(function(e){var g=e.saveWithoutId(new (Java.type('net.minecraft.nbt.CompoundTag'))());K.forEach(function(k){if(g.contains(k))o.push(t+' '+k);});});});return 'KEYS '+(o.length?o.join(', '):'none');})
+shot again
+cmd /execute in minecraft:the_nether run forceload add 0 0
+wait 20
+js unSrv(function(l){var d=unE(l,'minecraft:donkey')[0],e=Java.type('fi.dy.masa.enderutilities.util.teleport.TeleportEntity').teleportEntity(Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122').wrap(d),4.5,130.0,4.5,-1,false,false);return 'sent '+e;})
+wait 40
+expect ^NETHER donkey 1 horse 0 CHEST minecraft:diamond 3$ :: unSrv(function(l){var n=server.getLevel(Java.type('net.minecraft.world.level.Level').NETHER),d=unE(n,'minecraft:donkey');return 'NETHER donkey '+d.length+' horse '+unE(n,'minecraft:horse').length+' CHEST '+d.map(function(e){var s=e.getSlot(500).get();return Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(s.getItem())+' '+s.getCount();}).join(' ');})
+expect ^HERE zombified_piglin 1 donkey 0 husk 1 allay 1 zombie 0 horse 0$ :: unCount()
+logabsent NoSuchMethodError
+reload
+wait 60
+expect within 30 ^NETHER donkey 1 horse 0 CHEST minecraft:diamond 3$ :: unSrv(function(l){var n=server.getLevel(Java.type('net.minecraft.world.level.Level').NETHER),d=unE(n,'minecraft:donkey');return 'NETHER donkey '+d.length+' horse '+unE(n,'minecraft:horse').length+' CHEST '+d.map(function(e){var s=e.getSlot(500).get();return Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(s.getItem())+' '+s.getCount();}).join(' ');})

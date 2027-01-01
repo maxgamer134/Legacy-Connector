@@ -23,6 +23,21 @@ static	net/minecraft/entity/EntityList	getEntityString	(L{S}net/minecraft/entity
 static	net/minecraft/entity/EntityList	createEntityByName	(Ljava/lang/String;L{S}net/minecraft/world/World;)L{S}net/minecraft/entity/Entity;	org/kylebeep/legacyconnector/v1_9_4/bridge/Redirects194	createEntityByName
 static	net/minecraft/entity/EntityList	getEntityNameList	()Ljava/util/List;	org/kylebeep/legacyconnector/v1_9_4/bridge/Redirects194	getEntityNameList
 virtual	*	setEntityName	(Ljava/lang/String;)V	org/kylebeep/legacyconnector/v1_9_4/bridge/Redirects194	setEntityName
+# --- a caught mob is saved by its old name ("PigZombie", "mod.Thing") and made again from it
+static	net/minecraft/entity/EntityList	createEntityFromNBT	(L{S}net/minecraft/nbt/NBTTagCompound;L{S}net/minecraft/world/World;)L{S}net/minecraft/entity/Entity;	org/kylebeep/legacyconnector/v1_9_4/bridge/Redirects194	createEntityFromNBT
+virtual	*	writeToNBTOptional	(L{S}net/minecraft/nbt/NBTTagCompound;)Z	org/kylebeep/legacyconnector/v1_9_4/bridge/Redirects194	writeToNBTOptional
+virtual	*	writeToNBTAtomically	(L{S}net/minecraft/nbt/NBTTagCompound;)Z	org/kylebeep/legacyconnector/v1_9_4/bridge/Redirects194	writeToNBTAtomically
+virtual	*	getEntityString	()Ljava/lang/String;	org/kylebeep/legacyconnector/v1_9_4/bridge/Redirects194	entityString
+virtual	=net/minecraft/entity/Entity	serializeNBT	()L{S}net/minecraft/nbt/NBTTagCompound;	org/kylebeep/legacyconnector/v1_9_4/bridge/Redirects194	serializeNBT
+virtual	=net/minecraft/entity/EntityLivingBase	serializeNBT	()L{S}net/minecraft/nbt/NBTTagCompound;	org/kylebeep/legacyconnector/v1_9_4/bridge/Redirects194	serializeNBT
+virtual	=net/minecraft/entity/EntityLiving	serializeNBT	()L{S}net/minecraft/nbt/NBTTagCompound;	org/kylebeep/legacyconnector/v1_9_4/bridge/Redirects194	serializeNBT
+# a mod that writes the name into the tag by itself: what the mob is stands beside its data (a husk is a "Zombie"); 1.8 gave nothing back
+virtual	=net/minecraft/entity/Entity	writeToNBT	(L{S}net/minecraft/nbt/NBTTagCompound;)L{S}net/minecraft/nbt/NBTTagCompound;	org/kylebeep/legacyconnector/v1_9_4/bridge/Redirects194	writeToNBT
+virtual	=net/minecraft/entity/Entity	writeToNBT	(L{S}net/minecraft/nbt/NBTTagCompound;)V	org/kylebeep/legacyconnector/v1_9_4/bridge/Redirects194	writeToNBTOnly
+virtual	=net/minecraft/entity/EntityLivingBase	writeToNBT	(L{S}net/minecraft/nbt/NBTTagCompound;)L{S}net/minecraft/nbt/NBTTagCompound;	org/kylebeep/legacyconnector/v1_9_4/bridge/Redirects194	writeToNBT
+virtual	=net/minecraft/entity/EntityLivingBase	writeToNBT	(L{S}net/minecraft/nbt/NBTTagCompound;)V	org/kylebeep/legacyconnector/v1_9_4/bridge/Redirects194	writeToNBTOnly
+virtual	=net/minecraft/entity/EntityLiving	writeToNBT	(L{S}net/minecraft/nbt/NBTTagCompound;)L{S}net/minecraft/nbt/NBTTagCompound;	org/kylebeep/legacyconnector/v1_9_4/bridge/Redirects194	writeToNBT
+virtual	=net/minecraft/entity/EntityLiving	writeToNBT	(L{S}net/minecraft/nbt/NBTTagCompound;)V	org/kylebeep/legacyconnector/v1_9_4/bridge/Redirects194	writeToNBTOnly
 # --- ore recipes: 1.9/1.10 answered an ArrayList, ItemStack helpers answered null for null
 virtual	*	getInput	()Ljava/util/ArrayList;	org/kylebeep/legacyconnector/v1_9_4/bridge/Redirects194	shapelessInputs
 static	net/minecraft/item/ItemStack	copyItemStack	(L{S}net/minecraft/item/ItemStack;)L{S}net/minecraft/item/ItemStack;	org/kylebeep/legacyconnector/v1_10_2/bridge/Redirects1102	copyItemStack

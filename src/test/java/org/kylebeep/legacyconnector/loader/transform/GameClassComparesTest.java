@@ -118,14 +118,40 @@ class GameClassComparesTest {
             return MANY.get(o.getClass()).size() == 1;
         }
 
+        /** Two objects asked whether they are of one class. */
+        public static boolean oneKind(Object a, Object b) {
+            return a.getClass() == b.getClass();
+        }
+
+        private static boolean one(Class<?> a, Class<?> b) {
+            return a == b;
+        }
+
+        public static boolean oneKindAsParameters(Object a, Object b) {
+            return one(a.getClass(), b.getClass());
+        }
+
+        /** The menu's class is taken out again; how many are left of two. */
+        public static int takenOut(Object o) {
+            List<Class<?>> list = new ArrayList<>(SET);
+            Set<Class<?>> set = new java.util.HashSet<>(SET);
+            Map<Class<?>, String> map = new HashMap<>(NAMES), pairs = new HashMap<>(NAMES);
+            Multimap<Class<?>, String> many = ArrayListMultimap.create(MANY), entries = ArrayListMultimap.create(MANY);
+            if (!entries.containsEntry(o.getClass(), "menu")) return -1;
+            list.remove(o.getClass());
+            set.remove(o.getClass());
+            map.remove(o.getClass());
+            pairs.remove(o.getClass(), "menu");
+            many.removeAll(o.getClass());
+            entries.remove(o.getClass(), "menu");
+            int left = list.size();
+            return set.size() == left && map.size() == left && pairs.size() == left && many.size() == left && entries.size() == left ? left : -2;
+        }
+
         // what stays as it is
 
         public static Object classOf(Object o) {
             return o.getClass();
-        }
-
-        public static boolean oneKind(Object a, Object b) {
-            return a.getClass() == b.getClass();
         }
 
         public static boolean own(Object o) {
@@ -214,12 +240,33 @@ class GameClassComparesTest {
     void everyOtherQuestionIsAnsweredAsBefore() throws Exception {
         Object menu = bare(ModernScreens1122.MainMenuView.class), plain = bare(legacyconnector.v1_12_2.net.minecraft.client.gui.GuiMainMenu.class);
         assertSame(ModernScreens1122.MainMenuView.class, ask(mod1122, "classOf", menu));
-        assertEquals(false, ask(mod1122, "oneKind", menu, plain));
-        assertEquals(true, ask(mod1122, "oneKind", menu, bare(ModernScreens1122.MainMenuView.class)));
         assertEquals(true, ask(mod1122, "own", new Object[] {bare(OwnTitle1122.class)}));
         assertEquals(false, ask(mod1122, "own", menu));
         assertEquals("itself", ask(mod1122, "specialFirst", menu));
         assertTrue(assertThrows(InvocationTargetException.class, () -> ask(mod1122, "nullReceiver", new Object[] {null})).getCause() instanceof NullPointerException);
+    }
+
+    /** The old game's menu and a mod's plain one were both a {@code GuiMainMenu}; a mod's subclass, or another screen, was not. */
+    @Test
+    void twoObjectsOfOneClass() throws Exception {
+        Object menu = bare(ModernScreens1122.MainMenuView.class), plain = bare(legacyconnector.v1_12_2.net.minecraft.client.gui.GuiMainMenu.class);
+        for (String question : List.of("oneKind", "oneKindAsParameters")) {
+            assertEquals(true, ask(mod1122, question, menu, plain), question);
+            assertEquals(true, ask(mod1122, question, plain, menu), question);
+            assertEquals(true, ask(mod1122, question, menu, bare(ModernScreens1122.MainMenuView.class)), question);
+            assertEquals(true, ask(mod1122, question, bare(OwnTitle1122.class), bare(OwnTitle1122.class)), question);
+            assertEquals(false, ask(mod1122, question, menu, bare(OwnTitle1122.class)), question);
+            assertEquals(false, ask(mod1122, question, menu, bare(ModernScreens1122.ChatView.class)), question);
+            assertEquals(false, ask(mod1122, question, menu, "menu"), question);
+        }
+    }
+
+    @Test
+    void aStandInTakesItsClassOut() throws Exception {
+        assertEquals(1, ask(mod1122, "takenOut", bare(ModernScreens1122.MainMenuView.class)));
+        assertEquals(1, ask(mod1710, "takenOut", bare(ModernViews1710.MainMenu.class)));
+        assertEquals(1, ask(mod1122, "takenOut", bare(legacyconnector.v1_12_2.net.minecraft.client.gui.GuiMainMenu.class)));
+        assertEquals(-1, ask(mod1122, "takenOut", bare(OwnTitle1122.class)));
     }
 
     @Test

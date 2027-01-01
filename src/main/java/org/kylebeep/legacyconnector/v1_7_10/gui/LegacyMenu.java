@@ -42,9 +42,17 @@ public class LegacyMenu extends AbstractContainerMenu {
             legacy.windowId = windowId;
             legacy.mcc$menu = this;
         }
-        for (int i = 0; i < legacy.inventorySlots.size(); i++) {
-            addSlot(new LegacySlot(legacy, i, (legacyconnector.v1_7_10.net.minecraft.inventory.Slot) legacy.inventorySlots.get(i)));
-        }
+        mcc$followSlots();
+    }
+
+    /**
+     * The old game read the container's {@code inventorySlots} whenever it needed a slot, so a container may lay out more or fewer of them while its window is
+     * open (the 1.12.2 menu does the same). Called before the menu's slots are used.
+     */
+    public void mcc$followSlots() {
+        int n = legacy.inventorySlots.size();
+        while (slots.size() > n) slots.remove(slots.size() - 1);
+        for (int i = slots.size(); i < n; i++) addSlot(new LegacySlot(legacy, i, (legacyconnector.v1_7_10.net.minecraft.inventory.Slot) legacy.inventorySlots.get(i)));
     }
 
     /** Over the player's own inventory the clicks are that menu's, and so is the stack on the cursor. */
@@ -343,6 +351,7 @@ public class LegacyMenu extends AbstractContainerMenu {
      */
     @Override
     public void initializeContents(int stateId, List<net.minecraft.world.item.ItemStack> items, net.minecraft.world.item.ItemStack carried) {
+        mcc$followSlots();
         int n = Math.min(items.size(), slots.size());
         if (org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHosts.overrides(legacy.getClass(), "putStacksInSlots", ItemStack[].class)) {
             // 1.7.10's client applied the window-items packet through Container.putStacksInSlots (mod containers keep their own copies or filter)
@@ -365,6 +374,7 @@ public class LegacyMenu extends AbstractContainerMenu {
 
     @Override
     public void setItem(int slot, int stateId, net.minecraft.world.item.ItemStack stack) {
+        mcc$followSlots();
         if (slot < 0 || slot >= slots.size()) return;
         // 1.7.10's client applied the set-slot packet through Container.putStackInSlot: a mod's override sees it (the shim's base stores it
         // into the slot, it never comes back here, so a super call cannot loop)
@@ -427,6 +437,7 @@ public class LegacyMenu extends AbstractContainerMenu {
             // a container that registered the player itself (fake-player GUIs call addCraftingToCrafters) must not be added twice: "Listener already listening"
             if (!legacy.mcc$hasCrafter(listener)) legacy.addCraftingToCrafters(listener);
         }
+        mcc$followSlots();
         LegacySlot.syncing(super::broadcastChanges);
         // A container whose mod registers the player itself (IC2's launchGui: openContainer = c, then addCraftingToCrafters) is hosted
         // before that call: change detection with no listener cached the first values (a BatBox's energy) without sending them, and the
@@ -437,11 +448,13 @@ public class LegacyMenu extends AbstractContainerMenu {
 
     @Override
     public void broadcastFullState() {
+        mcc$followSlots();
         LegacySlot.syncing(super::broadcastFullState);
     }
 
     @Override
     public void sendAllDataToRemote() {
+        mcc$followSlots();
         LegacySlot.syncing(super::sendAllDataToRemote);
     }
 

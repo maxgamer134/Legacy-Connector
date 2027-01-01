@@ -200,7 +200,11 @@ public class MobSpawnerBaseLogic {
 
     /** The legacy name of the mob a vanilla spawner block (a view's host) is set to; null when it names none. */
     private String hostEntityName() {
-        String id = host.getSpawner().save(new net.minecraft.nbt.CompoundTag()).getCompound("SpawnData").getCompound("entity").getString("id");
+        return legacyName(host.getSpawner().save(new net.minecraft.nbt.CompoundTag()).getCompound("SpawnData").getCompound("entity").getString("id"));
+    }
+
+    /** The 1.7.10 name of an entity's id of today; the id itself when it had none, null for no id. */
+    public static String legacyName(String id) {
         ResourceLocation rl = id.isEmpty() ? null : ResourceLocation.tryParse(id);
         if (rl == null) return null;
         if ("minecraft".equals(rl.getNamespace())) {

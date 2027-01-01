@@ -53,7 +53,7 @@ public class SPacketBlockAction implements Packet<INetHandlerPlayClient> {
         buf.writeBlockPos(blockPosition);
         buf.writeByte(instrument);
         buf.writeByte(pitch);
-        // 1.12.2 cut the number to 12 bits; there are more blocks than that now, and the number is as long as it needs to be
+        // 1.12.2 cut the number to 12 bits, all its registry could hold; there are more blocks than that now, and the number is as long as it needs to be
         buf.writeVarInt(Block.getIdFromBlock(block));
     }
 

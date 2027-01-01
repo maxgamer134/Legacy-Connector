@@ -62,6 +62,16 @@ public final class SpawnerNbt1122 {
 
     /** A 1.12 spawner entity compound as the modern spawner has it, under the entity's modern id. */
     public static CompoundTag entity(CompoundTag entity) {
+        // a mob saved by a mod of 1.8 to 1.10: "PigZombie", or a husk as a "Zombie"; asked of the data as they were saved
+        String was = entity.getString("id");
+        if (!was.isEmpty() && (net.minecraft.resources.ResourceLocation.tryParse(Registries1122.modernEntityId(was)) == null
+                || org.kylebeep.legacyconnector.core.entity.SavedKind.id(entity, was) != null)) {
+            String old = org.kylebeep.legacyconnector.v1_9_4.bridge.Redirects194.presentId(entity);
+            if (old != null) {
+                entity = entity.copy();
+                entity.putString("id", old);
+            }
+        }
         CompoundTag copy = PlacedData1122.entity(entity);
         if (copy == entity) copy = entity.copy();
         String id = copy.getString("id");

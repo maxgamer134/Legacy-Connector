@@ -31,20 +31,17 @@ public class S21PacketChunkData extends Packet {
         this.field_149282_b = chunk == null ? 0 : chunk.zPosition;
         this.field_149279_g = fullChunk;
         this.field_149283_c = sectionMask;
+        if (chunk == null) return;
+        // 1.7.10 takes the blocks out here (and compresses them on the network thread): what happens to the chunk afterwards is not in the packet
+        Extracted taken = func_149269_a(chunk, fullChunk, sectionMask);
+        this.field_149280_d = taken.field_150281_c;
+        this.field_149283_c = taken.field_150280_b;
+        this.field_149278_f = taken.field_150282_a;
     }
 
-    /** The bytes are taken out when first asked for: a packet that is only sent needs none. */
-    private byte[] mcc$data() {
-        if (field_149278_f == null && mcc$chunk != null) {
-            Extracted taken = func_149269_a(mcc$chunk, field_149279_g, field_149283_c);
-            field_149283_c = taken.field_150280_b;
-            field_149280_d = taken.field_150281_c;
-            field_149278_f = taken.field_150282_a;
-        }
-        return field_149278_f;
-    }
-
+    /** Nothing makes nothing: 1.7.10 compressed into an array as long as the data. */
     static byte[] mcc$deflate(byte[] data) {
+        if (data.length == 0) return data;
         var out = new java.io.ByteArrayOutputStream();
         try (var deflated = new java.util.zip.DeflaterOutputStream(out)) {
             deflated.write(data);
@@ -86,7 +83,7 @@ public class S21PacketChunkData extends Packet {
     @Override
     public void writePacketData(PacketBuffer data) throws IOException {
         if (field_149281_e == null) {
-            field_149281_e = mcc$deflate(mcc$data());
+            field_149281_e = mcc$deflate(field_149278_f);
             field_149285_h = field_149281_e.length;
         }
         data.writeInt(field_149284_a);
@@ -162,12 +159,10 @@ public class S21PacketChunkData extends Packet {
     }
 
     public int func_149276_g() {
-        mcc$data();
         return field_149283_c;
     }
 
     public int func_149270_h() {
-        mcc$data();
         return field_149280_d;
     }
 
@@ -176,7 +171,7 @@ public class S21PacketChunkData extends Packet {
     }
 
     public byte[] func_149272_d() {
-        return mcc$data();
+        return field_149278_f;
     }
 
     /** The modern packet for a chunk the client should reload, or null for chunks not in a live world. */

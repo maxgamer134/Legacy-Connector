@@ -86,19 +86,19 @@ class OwnName1122Test {
     }
 
     @Test
-    void theColourStaysWhereTheTextIsTheSame() {
+    void theColourStaysWhereTheModLeavesIt() {
         var red = Component.literal("Red").withStyle(ChatFormatting.RED);
         var pet = new Pet();
         var tag = saved(red);
         pet.mcc$readEntityFromNBT(new NBTTagCompound(tag));
         pet.mcc$writeEntityToNBT(new NBTTagCompound(tag));
         assertEquals(red, name(tag));
-        pet.name = "Red";
-        pet.mcc$writeEntityToNBT(new NBTTagCompound(tag));
-        assertEquals(red, name(tag), "as an earlier build gave it to the mod, which kept it");
         pet.name = null;
         pet.mcc$writeEntityToNBT(new NBTTagCompound(tag));
         assertEquals(red, name(tag), "a mod that does not write it");
+        pet.name = "Red";
+        pet.mcc$writeEntityToNBT(new NBTTagCompound(tag));
+        assertEquals(Component.literal("Red"), name(tag), "a mod that writes it without its colour");
         pet.name = "Blue";
         pet.mcc$writeEntityToNBT(new NBTTagCompound(tag));
         assertEquals(Component.literal("Blue"), name(tag));
