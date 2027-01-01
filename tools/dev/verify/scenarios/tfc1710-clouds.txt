@@ -1,0 +1,23 @@
+# TerraFirmaCraft for 1.7.10 registers a provider of its own for the overworld. Read in the mod: TFCProvider.getCloudHeight answers 256, where 1.7.10 had 128 and today's game has 192.
+# judge: from 224: the clouds are above the player, none below; the ground is far down.
+mods: 1.7.10 1.7.10-TerraFirmaCraft-0.79.30.925
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /weather clear
+cmd /time set 6000
+cmd /gamemode spectator @s
+cmd /tp @s 0.5 224 0.5 0 -15
+wait 100
+expect ^provider TFCProvider 256$ :: (function(){var p=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$get$provider(Java.type('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(mc.level));return 'provider '+p.getClass().getSimpleName()+' '+p.getCloudHeight();})()
+expect ^clouds 256$ :: 'clouds '+mc.level.effects().getCloudHeight()
+js mc.options.cloudStatus().set(Java.type('net.minecraft.client.CloudStatus').FANCY);'clouds on'
+wait 40
+shot tfc1710-clouds-above
+look 0 45
+wait 20
+shot tfc1710-clouds-below
+logabsent (failed in getCloudHeight|NoSuchMethodError|AbstractMethodError)
