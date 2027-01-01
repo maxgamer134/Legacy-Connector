@@ -33,7 +33,8 @@ public class CommandHandler implements ICommandManager {
         synchronized (this) {
             command = commandMap.get(parts[0]);
         }
-        boolean view = command != null && mcc$views.contains(command);
+        boolean view = command != null && mcc$views.contains(command)
+                && !(command instanceof legacyconnector.v1_12_2.net.minecraft.command.server.ServerCommandDelegate own && own.mcc$runsHere());
         if ((command == null || view) && this == MinecraftServer.mcc$instance().getCommandManager() && mcc$running()) { // the game's or another mod's
             return org.kylebeep.legacyconnector.v1_12_2.bridge.OldCommands1122.run(sender,
                     command instanceof legacyconnector.v1_12_2.net.minecraft.command.server.ServerCommandDelegate d ? d.mcc$line(args) : raw);

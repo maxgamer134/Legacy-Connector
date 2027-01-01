@@ -72,7 +72,8 @@ public class CommandHandler implements ICommandManager {
         if (line.startsWith("/")) line = line.substring(1);
         String[] parts = line.split(" ");
         ICommand c = commands.get(parts[0]);
-        if (mcc$server != null && (c == null || mcc$views.contains(c))) { // the game's or another mod's
+        boolean here = c instanceof legacyconnector.v1_7_10.net.minecraft.command.server.ServerCommandDelegate own && own.mcc$runsHere();
+        if (mcc$server != null && (c == null || mcc$views.contains(c) && !here)) { // the game's or another mod's
             return org.kylebeep.legacyconnector.v1_7_10.bridge.OldCommands1710.run(mcc$server, sender,
                     c instanceof CommandToggleDownfall t ? t.mcc$line(new String[0]) : line.trim());
         }

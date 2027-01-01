@@ -1,5 +1,6 @@
 package org.kylebeep.legacyconnector.v1_12_2.bridge;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -40,6 +41,36 @@ class NeighbourNotices1122Test {
         }
         try (var call = NeighbourNotices1122.calling(AT, false)) {
             assertFalse(NeighbourNotices1122.observers(event(AT)));
+        }
+    }
+
+    public static final class Hears {
+        final java.util.List<Boolean> observers = new java.util.ArrayList<>();
+
+        @legacyconnector.v1_12_2.net.minecraftforge.fml.common.eventhandler.SubscribeEvent
+        public void listens(legacyconnector.v1_12_2.net.minecraftforge.event.world.BlockEvent.NeighborNotifyEvent event) {
+        }
+    }
+
+    /** World.markAndNotifyBlock passes true: any block set with flag 1, by a mod or by the game. */
+    @Test
+    void aChangedBlockTellsObserversToo() throws ReflectiveOperationException {
+        var level = BlocksLevel.of(Map.of()).withServer().withWorldData();
+        var mod = new Hears();
+        legacyconnector.v1_12_2.net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(mod);
+        try (var events = new org.kylebeep.legacyconnector.GameEvents().on(NeighborNotifyEvent.class, e -> {
+            mod.observers.add(NeighbourNotices1122.observers(e));
+            NeighbourNotices1122.heard(e, false);
+        })) {
+            NeighbourNotices1122.listening();
+            var game = net.neoforged.neoforge.common.NeoForge.EVENT_BUS;
+            NeighbourNotices1122.changed(AT, () -> {
+                game.post(new NeighborNotifyEvent(level, AT, Blocks.STONE.defaultBlockState(), EnumSet.allOf(Direction.class), false));
+                game.post(new NeighborNotifyEvent(level, AT.above(), Blocks.STONE.defaultBlockState(), EnumSet.allOf(Direction.class), false));
+            });
+            assertEquals(java.util.List.of(true, false), mod.observers);
+        } finally {
+            legacyconnector.v1_12_2.net.minecraftforge.common.MinecraftForge.EVENT_BUS.unregister(mod);
         }
     }
 

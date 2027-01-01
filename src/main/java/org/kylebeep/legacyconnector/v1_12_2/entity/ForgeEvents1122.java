@@ -128,6 +128,15 @@ public final class ForgeEvents1122 {
         return shot != null && shot.modern == modern ? shot.held : Stacks1122.view(modern);
     }
 
+    static void earned(net.neoforged.neoforge.event.entity.player.AdvancementEvent.AdvancementEarnEvent e) {
+        if (!wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.AdvancementEvent.class)) return;
+        EntityPlayer p = player(e.getEntity());
+        if (p != null) {
+            post(new legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.AdvancementEvent(p,
+                    legacyconnector.v1_12_2.net.minecraft.advancements.Advancement.mcc$of(e.getAdvancement())));
+        }
+    }
+
     private static EntityPlayer player(net.minecraft.world.entity.player.Player p) {
         return p != null && EntityBridge1122.wrap(p) instanceof EntityPlayer ep ? ep : null;
     }
@@ -548,14 +557,8 @@ public final class ForgeEvents1122 {
                 org.kylebeep.legacyconnector.core.entity.EndPortalAsks.oldModRefused(e.getEntity());
             }
         });
-        game.addListener((net.neoforged.neoforge.event.entity.player.AdvancementEvent.AdvancementEarnEvent e) -> {
-            if (!wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.AdvancementEvent.class)) return;
-            EntityPlayer p = player(e.getEntity());
-            if (p != null) {
-                post(new legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.AdvancementEvent(p,
-                        legacyconnector.v1_12_2.net.minecraft.advancements.Advancement.mcc$of(e.getAdvancement())));
-            }
-        });
+        game.addListener(ForgeEvents1122::earned);
+        org.kylebeep.legacyconnector.core.EarnedUnseen.add(net.neoforged.bus.api.EventPriority.NORMAL, ForgeEvents1122::earned, ForgeEvents1122.class);
         game.addListener((net.neoforged.neoforge.event.DifficultyChangeEvent e) -> {
             if (!wants(legacyconnector.v1_12_2.net.minecraftforge.event.DifficultyChangeEvent.class)) return;
             post(new legacyconnector.v1_12_2.net.minecraftforge.event.DifficultyChangeEvent(

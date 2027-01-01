@@ -144,7 +144,11 @@ public class ItemBow extends Item {
         var enchants = modern.get(net.minecraft.core.component.DataComponents.ENCHANTMENTS);
         if (enchants != null) vanilla.set(net.minecraft.core.component.DataComponents.ENCHANTMENTS, enchants);
         vanilla.setDamageValue(modern.getDamageValue());
-        net.minecraft.world.item.Items.BOW.releaseUsing(vanilla, world.mcc$level(), l, timeLeft);
+        // the event of this shot is about the stack in the hand, not about the one the game's bow shoots with
+        org.kylebeep.legacyconnector.v1_12_2.entity.ForgeEvents1122.shooting(vanilla, stack, () -> {
+            net.minecraft.world.item.Items.BOW.releaseUsing(vanilla, world.mcc$level(), l, timeLeft);
+            return 0;
+        });
         if (vanilla.isEmpty()) modern.shrink(1);
         else if (modern.isDamageableItem()) modern.setDamageValue(Math.min(vanilla.getDamageValue(), modern.getMaxDamage()));
         else stack.setItemDamage(vanilla.getDamageValue());

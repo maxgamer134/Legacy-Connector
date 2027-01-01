@@ -2311,7 +2311,7 @@ public final class CoremodSites {
                 MAKING.unlock();
             }
         }
-        if (CoremodSitesWorld.handledNatively(site)) return true;
+        if (CoremodSitesWorld.handledNatively(site) && !besideList(site, owner)) return true;
         String method = owner.replace('/', '.') + "." + name + desc;
         for (Site s : List.copyOf(SITES)) {
             if (s.besideShim) continue;
@@ -2321,6 +2321,22 @@ public final class CoremodSites {
             for (Bound b : s.bound()) if (b.name.equals(method)) return true;
         }
         return false;
+    }
+
+    private static final String SMELTING = "net/minecraft/item/crafting/FurnaceRecipes.";
+
+    /**
+     * A hook in a question of the smelting recipes whose coremod leaves the list itself alone. The shim's list stands in for the hooks of a coremod that
+     * keeps the recipes in a list of its own (it also changes where they are put in); any other hook there only wants to be asked.
+     */
+    private static boolean besideList(String site, String owner) {
+        if (!site.startsWith(SMELTING)) return false;
+        String pkg = owner.substring(0, owner.lastIndexOf('/') + 1);
+        for (var e : LISTED.entrySet()) {
+            if (!e.getKey().startsWith(SMELTING + "<init>(") && !e.getKey().startsWith(SMELTING + "func_151394_a(")) continue;
+            for (Listed l : e.getValue()) if (l.owner.startsWith(pkg)) return false;
+        }
+        return true;
     }
 
     /** One line: how many of the listed hooks have a place here. */
@@ -2352,7 +2368,7 @@ public final class CoremodSites {
                     continue;
                 }
                 if (CoremodShimPlaces.has(l.site, l.owner, l.name, l.desc)) continue; // runs in the shim's method
-                if (CoremodSitesWorld.handledNatively(l.site)) handled.merge(l.site, 1, Integer::sum);
+                if (CoremodSitesWorld.handledNatively(l.site) && !besideList(l.site, l.owner)) handled.merge(l.site, 1, Integer::sum);
                 else missing.merge(l.site, 1, Integer::sum);
             }
         }

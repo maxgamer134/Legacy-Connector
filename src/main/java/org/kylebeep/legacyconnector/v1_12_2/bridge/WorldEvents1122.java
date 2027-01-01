@@ -256,6 +256,7 @@ public final class WorldEvents1122 {
             }
             if (post(legacy)) e.setCanceled(true);
         });
+        NeighbourNotices1122.listening();
         b.addListener((net.neoforged.neoforge.event.level.BlockEvent.NeighborNotifyEvent e) -> {
             if (!listens(BlockEvent.NeighborNotifyEvent.class) || !(e.getLevel() instanceof Level l)) return;
             var sides = java.util.EnumSet.noneOf(legacyconnector.v1_12_2.net.minecraft.util.EnumFacing.class);

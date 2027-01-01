@@ -213,6 +213,7 @@ public final class Platform1122 implements LegacyPlatform {
                 mod.mainClass = Class.forName(mod.mainClassName, true, loader);
                 mod.instance = LegacyModInstances1122.create(mod.mainClass);
             }
+            legacyconnector.v1_12_2.net.minecraftforge.fml.common.network.NetworkRegistry.INSTANCE.registry().get(container).mcc$ownCheck(mod.mainClass);
             violation = checkFingerprint(mod, loader);
             injectInstanceAndMetadata(mod, container);
             injectProxies(mod, loader, adapter);

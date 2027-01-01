@@ -63,6 +63,21 @@ class TestForBlock1122Test {
         }
     };
 
+    /** The way a mod or a command block takes: the server's command handler, whose other commands of the game go to the game. */
+    @Test
+    void theServersHandlerRunsItHere() throws ReflectiveOperationException {
+        world.setBlockState(new BlockPos(3, 64, 3), Blocks.STONE.getDefaultState());
+        var server = org.kylebeep.legacyconnector.BlocksLevel.of(java.util.Map.of()).withServer().getServer();
+        try (var game = new org.kylebeep.legacyconnector.GameEvents().running(server)) {
+            var handler = MinecraftServer.mcc$instance().getCommandManager();
+            assertEquals(1, handler.executeCommand(sender, "/testforblock 3 64 3 stone"));
+            assertEquals(true, told.contains("commands.testforblock.success"));
+            told.clear();
+            assertEquals(0, handler.executeCommand(sender, "testforblock 3 64 3 dirt"));
+            assertEquals(true, told.contains("commands.testforblock.failed.tile"));
+        }
+    }
+
     private String refused(String... words) {
         told.clear();
         return assertThrows(CommandException.class, () -> new CommandTestForBlock().execute(null, sender, words)).getMessage();

@@ -14,6 +14,7 @@ import org.kylebeep.legacyconnector.v1_20_1.client.ScreenCloses1201;
  */
 public final class ScreenBackgrounds1201 {
     private static final String OPENING = "net.neoforged.neoforge.client.event.ScreenEvent$Opening";
+    private static final String EARNED = "net.neoforged.neoforge.event.entity.player.AdvancementEvent$AdvancementEarnEvent";
     private static final String EVENT = "net.neoforged.neoforge.client.event.ScreenEvent$BackgroundRendered";
 
     private ScreenBackgrounds1201() {}
@@ -45,6 +46,7 @@ public final class ScreenBackgrounds1201 {
         Subscriptions1201.added(named, target, bus, listener);
         also(priority, type, listener, named, target);
         Object owner = target == null ? listener : target;
+        if (earns(type)) org.kylebeep.legacyconnector.core.EarnedUnseen.add(priority, (Consumer) listener, owner);
         if (closes(type, owner instanceof Class<?> c ? c : owner.getClass())) ScreenCloses1201.add(priority, receiveCanceled, (Consumer) listener, owner);
     }
 
@@ -55,8 +57,14 @@ public final class ScreenBackgrounds1201 {
                 && ScreenCloses1201.told(org.kylebeep.legacyconnector.util.LegacyCallers.sourceVersion(mod));
     }
 
-    /** {@code target} was unregistered ({@link Subscriptions1201#detach}): it hears of closing screens no longer. */
+    /** A listener of earned advancements: Forge told it of those without a display too. */
+    private static boolean earns(Class<?> type) {
+        return type.getName().equals(EARNED);
+    }
+
+    /** {@code target} was unregistered ({@link Subscriptions1201#detach}): it hears of closing screens and unseen advancements no longer. */
     static void closesNoMore(Object target) {
+        org.kylebeep.legacyconnector.core.EarnedUnseen.remove(target);
         var dist = net.neoforged.fml.loading.FMLEnvironment.dist;
         if (dist != null && dist.isClient()) ScreenCloses1201.remove(target);
     }
@@ -75,29 +83,23 @@ public final class ScreenBackgrounds1201 {
             if (sub == null || m.getParameterCount() != 1 || java.lang.reflect.Modifier.isStatic(m.getModifiers()) != isClass) continue;
             if (Event.class.isAssignableFrom(m.getParameterTypes()[0])) EventCensus1201.subscribed(bus, m.getParameterTypes()[0].asSubclass(Event.class), target);
             boolean closes = closes(m.getParameterTypes()[0], isClass ? (Class<?>) target : target.getClass());
-            if (!closes && !m.getParameterTypes()[0].getName().equals(EVENT)) continue;
+            boolean earns = earns(m.getParameterTypes()[0]);
+            if (!closes && !earns && !m.getParameterTypes()[0].getName().equals(EVENT)) continue;
             m.setAccessible(true);
-            if (closes) {
-                ScreenCloses1201.add(sub.priority(), sub.receiveCanceled(), event -> {
-                    try {
-                        m.invoke(isClass ? null : target, event);
-                    } catch (java.lang.reflect.InvocationTargetException e) {
-                        throw e.getCause() instanceof RuntimeException r ? r : new RuntimeException(e.getCause());
-                    } catch (IllegalAccessException e) {
-                        throw new IllegalStateException(e);
-                    }
-                }, target);
-                continue;
-            }
-            also(sub.priority(), m.getParameterTypes()[0], event -> {
-                try {
-                    m.invoke(isClass ? null : target, event);
-                } catch (java.lang.reflect.InvocationTargetException e) {
-                    throw e.getCause() instanceof RuntimeException r ? r : new RuntimeException(e.getCause());
-                } catch (IllegalAccessException e) {
-                    throw new IllegalStateException(e);
-                }
-            }, bus, target);
+            Object on = isClass ? null : target;
+            if (closes) ScreenCloses1201.add(sub.priority(), sub.receiveCanceled(), event -> call(m, on, event), target);
+            else if (earns) org.kylebeep.legacyconnector.core.EarnedUnseen.add(sub.priority(), event -> call(m, on, event), target);
+            else also(sub.priority(), m.getParameterTypes()[0], event -> call(m, on, event), bus, target);
+        }
+    }
+
+    private static void call(java.lang.reflect.Method m, Object on, Object event) {
+        try {
+            m.invoke(on, event);
+        } catch (java.lang.reflect.InvocationTargetException e) {
+            throw e.getCause() instanceof RuntimeException r ? r : new RuntimeException(e.getCause());
+        } catch (IllegalAccessException e) {
+            throw new IllegalStateException(e);
         }
     }
 

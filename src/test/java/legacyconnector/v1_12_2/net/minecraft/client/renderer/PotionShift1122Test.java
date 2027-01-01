@@ -47,6 +47,58 @@ class PotionShift1122Test {
         }
     }
 
+    /** The inventory as a player opens it: the game's own screen, which has no InventoryEffectRenderer. */
+    private static final class Shown extends net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen<net.minecraft.world.inventory.AbstractContainerMenu>
+            implements org.kylebeep.legacyconnector.core.client.LegacyScreenView {
+        private Object view;
+
+        private Shown() {
+            super(null, null, null);
+        }
+
+        @Override
+        protected void renderBg(net.minecraft.client.gui.GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {}
+
+        @Override
+        public Object legacyconnector$view() {
+            return view;
+        }
+
+        @Override
+        public void legacyconnector$view(Object view) {
+            this.view = view;
+        }
+    }
+
+    @Test
+    void theGamesInventoryAsksToo() throws ReflectiveOperationException {
+        GameForTests.boot();
+        legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft();
+        var onInit = Class.forName("org.kylebeep.legacyconnector.v1_12_2.client.ScreenEvents1122").getDeclaredMethod("onInit", net.neoforged.neoforge.client.event.ScreenEvent.Init.Post.class);
+        onInit.setAccessible(true);
+        var mod = new Hears();
+        MinecraftForge.EVENT_BUS.register(mod);
+        try (var game = new RunningGame()) {
+            var player = Allocated.of(LocalPlayer.class);
+            Map<Object, Object> effects = new HashMap<>();
+            Allocated.set(player, LivingEntity.class, "activeEffects", effects);
+            Allocated.set(game.minecraft, Minecraft.class, "player", player);
+            var screen = Allocated.of(Shown.class);
+            var view = new legacyconnector.v1_12_2.net.minecraft.client.gui.GuiScreen() {};
+            screen.view = view;
+            List<Object> children = new ArrayList<>();
+            Allocated.set(screen, net.minecraft.client.gui.screens.Screen.class, "children", children);
+            var init = new net.neoforged.neoforge.client.event.ScreenEvent.Init.Post(screen, new ArrayList<>(), w -> {}, w -> {});
+            onInit.invoke(null, init);
+            assertEquals(List.of(), mod.shifted);
+            effects.put(MobEffects.MOVEMENT_SPEED, new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 200));
+            onInit.invoke(null, init);
+            assertEquals(List.of(view), mod.shifted);
+        } finally {
+            MinecraftForge.EVENT_BUS.unregister(mod);
+        }
+    }
+
     @Test
     void anEffectMovesTheScreenUnlessAModRefuses() throws ReflectiveOperationException {
         GameForTests.boot();

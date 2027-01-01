@@ -1555,8 +1555,9 @@ command tree takes as it stands, `OldCommandLine.sent`). For 1.13.2 to
 
 The game's own commands are found in the old managers' maps (`getCommands().get("give")`), as objects of their old classes (`CommandGive`, `CommandTime`, ...).
 These are views (`mcc$addView`): the modern dispatcher keeps its commands, nothing is registered a second time. Calling a view's `execute`/`processCommand` runs
-the translated line as the sender, without asking for a permission (the old command manager asked, not the command). 1.21.1 no longer has `testfor`,
-`testforblock(s)`, `blockdata`, `entitydata`, `stats`, `achievement` and `netstat`; the sender gets the modern parser's message.
+the translated line as the sender, without asking for a permission (the old command manager asked, not the command). `testforblock`, which 1.21.1 no longer
+has, runs in its old class, also when the line goes through the old command manager (`mcc$runsHere`). 1.21.1 no longer has `testfor`,
+`testforblocks`, `blockdata`, `entitydata`, `stats`, `achievement` and `netstat`; the sender gets the modern parser's message.
 
 Not translated: what a player types, text in a command block, the data tag `setblock` gives a mod's own block. Look-ups by name of 1.13.2 to 1.20.1 mods
 (`getDispatcher().getRoot().getChild("give")`) reach the game's own dispatcher and need nothing, but `replaceitem`, `locatebiome` and `placefeature` are gone there.
