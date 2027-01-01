@@ -538,6 +538,15 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
         return mcc$ownTag(tag) && (!mcc$hosted() || !tag.hasKey(key));
     }
 
+    /**
+     * The game's entity has read a tag 1.7.10 itself wrote: its height there is {@link #mcc$posYShift} above the bottom and its yaw the old one.
+     * Not for a tag of today's save, which a key only today's game writes tells.
+     */
+    protected final void mcc$readOldPlace() {
+        var e = mcc$entity;
+        e.moveTo(e.getX(), e.getY() - mcc$posYShift, e.getZ(), e.getYRot() - mcc$yawShift, e.getXRot());
+    }
+
     private void mcc$callWrite(NBTTagCompound tag) {
         var before = mcc$ownTag;
         mcc$ownTag = tag.mcc$modern();
