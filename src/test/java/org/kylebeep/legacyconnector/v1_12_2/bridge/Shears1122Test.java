@@ -85,4 +85,20 @@ class Shears1122Test {
         assertFalse(shears.onBlockStartBreak(tool, pos, user), "nothing is left to shear");
         assertEquals(2, level.added.size());
     }
+
+    private static net.minecraft.world.level.block.state.BlockState shorn(net.minecraft.world.level.block.state.BlockState plant) throws Exception {
+        var level = BlocksLevel.of(Map.of(AT, plant)).withDrops(plant.getBlock(), net.minecraft.world.item.Items.STICK).writable();
+        assertTrue(Allocated.of(ItemShears.class).onBlockStartBreak(new ItemStack(Items.SHEARS), new BlockPos(AT.getX(), AT.getY(), AT.getZ()),
+                new View(AServerPlayer.source(level))), plant.toString());
+        return level.getBlockState(AT);
+    }
+
+    @Test
+    void whatIsShornUnderWaterLeavesTheWater() throws Exception {
+        var water = net.minecraft.world.level.block.Blocks.WATER.defaultBlockState();
+        var leaves = net.minecraft.world.level.block.Blocks.CHERRY_LEAVES.defaultBlockState();
+        assertEquals(water, shorn(net.minecraft.world.level.block.Blocks.SEAGRASS.defaultBlockState()));
+        assertEquals(water, shorn(leaves.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED, true)));
+        assertTrue(shorn(leaves).isAir());
+    }
 }

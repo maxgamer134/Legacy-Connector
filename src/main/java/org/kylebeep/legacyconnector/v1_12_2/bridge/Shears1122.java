@@ -47,8 +47,13 @@ public final class Shears1122 {
                 legacyconnector.v1_12_2.net.minecraft.enchantment.EnchantmentHelper.getEnchantmentLevel(legacyconnector.v1_12_2.net.minecraft.init.Enchantments.FORTUNE, stack)));
         stack.damageItem(1, player);
         user.awardStat(net.minecraft.stats.Stats.BLOCK_MINED.get(mined));
-        level.setBlock(pos.mcc$modern(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 11);
+        takeAway(level, pos.mcc$modern());
         return true;
+    }
+
+    /** The block goes, the water it stood in stays (later plants and leaves can stand in water). */
+    private static void takeAway(ServerLevel level, net.minecraft.core.BlockPos at) {
+        level.setBlock(at, level.getBlockState(at).getFluidState().createLegacyBlock(), 11);
     }
 
     private static void drop(ServerLevel level, net.minecraft.core.BlockPos at, java.util.List<ItemStack> drops) {
@@ -84,7 +89,7 @@ public final class Shears1122 {
             drop(level, e.getPos(), shearable.onSheared(view, world, pos, fortune));
             held.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
             player.awardStat(net.minecraft.stats.Stats.BLOCK_MINED.get(e.getState().getBlock()));
-            level.setBlock(e.getPos(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 11);
+            takeAway(level, e.getPos());
             e.setCanceled(true);
         } catch (RuntimeException | LinkageError ex) {
             // the block breaks the ordinary way
