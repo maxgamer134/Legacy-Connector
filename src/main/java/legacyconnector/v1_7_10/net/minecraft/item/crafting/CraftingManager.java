@@ -979,9 +979,20 @@ public class CraftingManager {
             super.add(o);
         }
 
-        /** ArrayList's structural modification count (a view built from this list is stale once it moved). */
+        /** Recipes written in the place of others, which ArrayList does not count. */
+        private int writes;
+
+        /** ArrayList's structural modification count and the writes (a view built from this list is stale once it moved). */
         int mcc$mods() {
-            return modCount;
+            return modCount + writes;
+        }
+
+        /** What a mod writes in the place of another recipe is crafted like what it adds. */
+        @Override
+        public Object set(int index, Object o) {
+            if (o instanceof IRecipe r) CraftingManager.instance.bridge(r);
+            if (get(index) != o) writes++;
+            return super.set(index, o);
         }
 
         @Override

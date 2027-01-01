@@ -416,6 +416,28 @@ class LaterNumbersTest {
         }
     }
 
+    /** A recipe a mod writes in the place of another is handed to the game like one it adds, and every list shows it there. */
+    @Test
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    void aRecipeWrittenOverAnotherIsCrafted() throws Exception {
+        Ids.enter("1.4.7", null);
+        var field = legacyconnector.v1_7_10.net.minecraft.item.crafting.CraftingManager.class.getDeclaredField("bridged");
+        field.setAccessible(true);
+        var game = (java.util.Set<?>) field.get(legacyconnector.v1_7_10.net.minecraft.item.crafting.CraftingManager.getInstance());
+        var manager = new legacyconnector.v1_7_10.net.minecraft.item.crafting.CraftingManager();
+        java.util.List all = manager.getRecipeList(), list = shown(manager, true);
+        Object before = recipeFor(264), over = recipeFor(265), again = recipeFor(266);
+        all.add(before);
+        int at = list.indexOf(before);
+        assertSame(before, list.set(at, over));
+        assertTrue(game.contains(over), "written through the list of an old release");
+        assertSame(over, all.get(at));
+        assertSame(over, all.set(at, again));
+        assertTrue(game.contains(again), "written through the whole list");
+        assertSame(again, list.get(at));
+        assertTrue(!all.contains(before) && !all.contains(over));
+    }
+
     /** One recipe written on several empty places, and the list sorted afterwards: as many entries as before, nothing hidden is lost. */
     @Test
     @SuppressWarnings({"rawtypes", "unchecked"})
