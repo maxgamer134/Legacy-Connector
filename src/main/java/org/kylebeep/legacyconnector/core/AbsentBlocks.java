@@ -55,7 +55,7 @@ public final class AbsentBlocks {
      * of its state, from 1; 0 is a cell of which nothing is kept.
      */
     private static final String SECTIONS = "sections", STATES = "states", STATE = "state", DATA = "data";
-    /** In {@code level.dat}: the names old mods' blocks had that nothing registers. */
+    /** In {@code level.dat}: the names of old mods' blocks that nothing registers now, and of those that are on none of the other lists. */
     static final String WORLD = "legacyconnector_absent_blocks";
     /** What belongs to a place besides its block, in a chunk and in the kept data. */
     private static final List<String> OF_PLACES = List.of("block_entities", "block_ticks", "fluid_ticks");
@@ -187,7 +187,11 @@ public final class AbsentBlocks {
         OLD.clear();
         try {
             CompoundTag versions = root.getCompound(MissingContent.KEY).getCompound("names");
-            for (String version : versions.getAllKeys()) old(versions.getCompound(version).getList(MissingContent.Kind.BLOCK.key, Tag.TAG_COMPOUND));
+            for (String version : versions.getAllKeys()) {
+                CompoundTag kinds = versions.getCompound(version);
+                old(kinds.getList(MissingContent.Kind.BLOCK.key, Tag.TAG_COMPOUND));
+                old(kinds.getCompound(MissingContent.TWINS).getList(MissingContent.Kind.BLOCK.key, Tag.TAG_COMPOUND));
+            }
             old(root.getCompound("fml").getCompound("Registries").getCompound("minecraft:block").getList("ids", Tag.TAG_COMPOUND));
             for (Tag name : root.getList(WORLD, Tag.TAG_STRING)) old(name.getAsString());
         } catch (RuntimeException e) {
@@ -204,11 +208,43 @@ public final class AbsentBlocks {
         if (id != null && !id.getPath().isEmpty() && !BuiltInRegistries.BLOCK.containsKey(id)) OLD.add(name);
     }
 
+    /** After {@link MissingContent} and {@code MissingMappings1201} wrote their lists. */
     public static void onLevelWrite(CompoundTag root) {
-        if (OLD.isEmpty()) return;
+        if (hosted == null) hosted = hosted(BuiltInRegistries.BLOCK);
+        var all = new java.util.TreeSet<>(OLD);
+        if (!hosted.isEmpty()) {
+            all.addAll(hosted);
+            CompoundTag versions = root.getCompound(MissingContent.KEY).getCompound("names");
+            for (String version : versions.getAllKeys()) {
+                for (Tag t : versions.getCompound(version).getList(MissingContent.Kind.BLOCK.key, Tag.TAG_COMPOUND)) all.remove(((CompoundTag) t).getString("K"));
+            }
+            for (Tag t : root.getCompound("fml").getCompound("Registries").getCompound("minecraft:block").getList("ids", Tag.TAG_COMPOUND)) all.remove(((CompoundTag) t).getString("K"));
+        }
+        if (all.isEmpty()) return;
         ListTag names = new ListTag();
-        for (String name : new java.util.TreeSet<>(OLD)) names.add(net.minecraft.nbt.StringTag.valueOf(name));
+        for (String name : all) names.add(net.minecraft.nbt.StringTag.valueOf(name));
         root.put(WORLD, names);
+    }
+
+    /** The blocks the layer registered for old mods in this game; the registry does not change any more. */
+    private static volatile List<String> hosted;
+
+    /**
+     * Also what no mod ever named (the deepslate form of its ore, the other blocks of one with many looks) and those of versions that save no list: every such block
+     * is of a class of the layer. Blocks of the 1.16.5 to 1.20.1 mods are classes of their own and all on {@code MissingMappings1201}'s list.
+     */
+    static List<String> hosted(Iterable<net.minecraft.world.level.block.Block> blocks) {
+        List<String> out = new ArrayList<>();
+        for (var block : blocks) {
+            ResourceLocation id = BuiltInRegistries.BLOCK.getKey(block);
+            if (!id.getNamespace().equals("minecraft") && !id.getNamespace().equals("legacyconnector") && ofLayer(block.getClass())) out.add(id.toString());
+        }
+        return out;
+    }
+
+    static boolean ofLayer(Class<?> block) {
+        for (Class<?> c = block; c != null; c = c.getSuperclass()) if (c.getName().startsWith("org.kylebeep.legacyconnector.") || c.getName().startsWith("legacyconnector.")) return true;
+        return false;
     }
 
     public static void onServerStopped() {

@@ -187,6 +187,14 @@ class AbsentBlocksTest {
         set(holder, 0, 5, state);
     }
 
+    /** What the layer registers for an old mod is known by its class, whatever its name and whether a list has it. */
+    @Test
+    void everyBlockOfTheLayersClassesIsAnOldMods() {
+        assertTrue(AbsentBlocks.ofLayer(org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter.class));
+        assertTrue(AbsentBlocks.ofLayer(org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122Block.class));
+        for (var block : java.util.List.of(net.minecraft.world.level.block.Blocks.STONE, net.minecraft.world.level.block.Blocks.OAK_STAIRS)) assertFalse(AbsentBlocks.ofLayer(block.getClass()));
+    }
+
     /** By the registry itself, and a chunk without such a block is the same object in the same form. */
     @Test
     void aWholeChunkIsNotTouched() {
@@ -210,6 +218,13 @@ class AbsentBlocksTest {
         there.putString("K", "minecraft:stone");
         list.add(there);
         kinds.put("block", list);
+        CompoundTag twins = new CompoundTag(), twin = new CompoundTag();
+        ListTag forms = new ListTag();
+        twin.putString("K", "madeup:ore_deepslate"); // the layer's own form of an ore: on a list of its own
+        twin.putString("B", "madeup:ore");
+        forms.add(twin);
+        twins.put("block", forms);
+        kinds.put("twins", twins);
         version.put("1.7.10", kinds);
         names.put("names", version);
         root.put("legacyconnector_names", names);
@@ -221,11 +236,16 @@ class AbsentBlocksTest {
         assertEquals("minecraft:air", cell(now, 0, 12).getString("Name"));
         assertEquals("native:lamp", cell(now, 0, 9).getString("Name"));
         assertFalse(kept(now).isEmpty());
+        set(now, 0, 13, state("madeup:ore_deepslate", "4"));
+        AbsentBlocks.takeOut(now, null);
+        assertEquals("minecraft:air", cell(now, 0, 13).getString("Name"));
+        assertEquals("madeup:ore_deepslate", kept(now).getList("sections", Tag.TAG_COMPOUND).getCompound(1).getList("states", Tag.TAG_COMPOUND).getCompound(0).getCompound("state").getString("Name"));
 
         // the next visit without the mod: its version's list is gone from the file
         CompoundTag next = new CompoundTag();
         AbsentBlocks.onLevelWrite(next);
-        assertEquals("[\"madeup:lamp\"]", next.get(AbsentBlocks.WORLD).toString());
+        String saved = next.get(AbsentBlocks.WORLD).toString(); // blocks another test registered may be on it too
+        assertTrue(saved.contains("\"madeup:lamp\"") && saved.contains("\"madeup:ore_deepslate\"") && !saved.contains("minecraft:"), saved);
         AbsentBlocks.onServerStopped();
         AbsentBlocks.onLevelRead(next);
         CompoundTag again = new CompoundTag();
