@@ -714,6 +714,12 @@ public final class ClientEvents1122 {
             return new EntityFrame(at, moved.y, atCamera(pose, posed), before);
         }
 
+        /** The pose a frame opened for this event would have. */
+        static com.mojang.blaze3d.vertex.PoseStack poseAtCamera(net.neoforged.neoforge.client.event.RenderPlayerEvent.Pre e, float partial, double[] at) {
+            var moved = moved(e.getRenderer(), e.getEntity(), partial);
+            return ClientEvents1122.atCamera(e.getPoseStack(), new double[] {at[0] + moved.x, at[1] + moved.y, at[2] + moved.z});
+        }
+
         /**
          * The y of a RenderLivingEvent: 1.12's RenderPlayer took 2/16 off a sneaking player before RenderLivingBase posted it, after its own
          * RenderPlayerEvent, which has {@code at}.
@@ -930,6 +936,19 @@ public final class ClientEvents1122 {
             legacyconnector.v1_12_2.net.minecraftforge.client.ForgeHooksClient.setRenderPass(0);
             if (preDone) renderer.mcc$drawAfterPre(player, at[0], at[1], at[2], yaw, partial);
             else renderer.doRender(player, at[0], at[1], at[2], yaw, partial);
+            if (e.getMultiBufferSource() instanceof net.minecraft.client.renderer.OutlineBufferSource outline) {
+                // glowing: once more for the outline, from the matrix this frame began with
+                var place = EntityFrame.poseAtCamera(e, partial, at);
+                OutlinePass1122.draw(outline, e.getEntity().getTeamColor(), manager, renderer, shape -> {
+                    RenderContext.beginWorld(place, shape, e.getPackedLight(), OverlayTexture.NO_OVERLAY);
+                    RenderContext.setFog(false);
+                    try {
+                        renderer.doRender(player, at[0], at[1], at[2], yaw, partial);
+                    } finally {
+                        RenderContext.end();
+                    }
+                });
+            }
             return true;
         } catch (RuntimeException | LinkageError ex) {
             RenderErrors1122.report("running the player renderer " + renderer.getClass().getName(), ex);

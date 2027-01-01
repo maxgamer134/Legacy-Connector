@@ -203,13 +203,15 @@ public class GlStateManager {
         RenderSystem.blendEquation(blendEquation);
     }
 
-    /** Outline (glowing entity) pass colour: the modern outline pass colours entities itself. */
+    /** The colour of a glowing entity's outline, while its renderer draws that. */
     public static void enableOutlineMode(int color) {
         if (org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.on) org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.op("GSM.enableOutlineMode", color);
+        org.kylebeep.legacyconnector.v1_12_2.client.OutlinePass1122.colour(color);
     }
 
     public static void disableOutlineMode() {
         if (org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.on) org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.op("GSM.disableOutlineMode");
+        org.kylebeep.legacyconnector.v1_12_2.client.OutlinePass1122.colourEnds();
     }
 
     public static void enableFog() {

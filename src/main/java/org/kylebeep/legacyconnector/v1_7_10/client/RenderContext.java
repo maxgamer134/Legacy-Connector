@@ -4697,6 +4697,15 @@ public final class RenderContext {
         return null;
     }
 
+    /** What a glowing entity's buffers wrap, or null. */
+    public static MultiBufferSource behindOutline(MultiBufferSource outline) {
+        try {
+            return OUTLINE_SOURCE == null ? null : (MultiBufferSource) OUTLINE_SOURCE.get(outline);
+        } catch (IllegalAccessException e) {
+            return null;
+        }
+    }
+
     // ------------------------------------------------------------------ glTexGen
 
     public static void mcc$texGenEnable(int coord, boolean on) {
