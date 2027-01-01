@@ -16,8 +16,23 @@ shot the-end
 expect ^HOME sent$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),B=Java.type('net.minecraft.core.BlockPos');Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122').wrap(p).changeDimension(0);return 'HOME sent';}catch(e){return 'error '+e;}}})).join()
 expect within 90 ^HERE minecraft:overworld players=1 alive=true$ :: 'HERE '+mc.level.dimension().location()+' players='+mc.level.players().size()+' alive='+mc.player.isAlive()
 wait 100
+# The teleporter puts the player into the portal it makes. A player in creative goes back from there after one tick, in the original too (Entity.onEntityUpdate
+# and EntityPlayer.getMaxInPortalTime of 1.12.2: 1 tick in creative, 80 else; no transfer sets timeUntilPortal), so both journeys are listed.
+js dWent=new (Java.type('java.util.concurrent.CopyOnWriteArrayList'))(); Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.bus.api.EventPriority').NORMAL, false, Java.type('net.neoforged.neoforge.event.entity.player.PlayerEvent$PlayerChangedDimensionEvent').class, new (Java.type('java.util.function.Consumer'))({accept:function(e){dWent.add(e.getTo().location().getPath());}})); 'listening'
 expect ^SENT$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),B=Java.type('net.minecraft.core.BlockPos');var q=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122').wrap(p),M=Java.type('legacyconnector.v1_12_2.net.minecraft.world.Teleporter'),W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(server.getLevel(Java.type('net.minecraft.world.level.Level').NETHER));q.getServer().getPlayerList().transferPlayerToDimension(q,-1,new M(W));return 'SENT';}catch(e){return 'error '+e;}}})).join()
-expect within 90 ^HERE minecraft:the_nether players=1 alive=true$ :: 'HERE '+mc.level.dimension().location()+' players='+mc.level.players().size()+' alive='+mc.player.isAlive()
+expect within 60 ^WENT \[the_nether, overworld :: 'WENT '+dWent
+wait 400
+# survival: the server moves the player out of the portal in the same tick, onto a floor beside it, and there it stays
+cmd /tp @s 200.5 149 200.5 0 0
 wait 60
-expect ^NETHER online=1 diamonds=7$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),B=Java.type('net.minecraft.core.BlockPos');return 'NETHER online='+server.getPlayerList().getPlayerCount()+' diamonds='+p.getInventory().countItem(Java.type('net.minecraft.world.item.Items').DIAMOND);}catch(e){return 'error '+e;}}})).join()
+cmd /fill 196 148 196 204 148 204 minecraft:stone
+cmd /tp @s 200.5 149 200.5 0 0
+cmd /gamemode survival @s
+wait 100
+js dWent.clear(); 'cleared'
+expect ^SENT minecraft:the_nether in a portal true$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),B=Java.type('net.minecraft.core.BlockPos');var q=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122').wrap(p),M=Java.type('legacyconnector.v1_12_2.net.minecraft.world.Teleporter'),W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(server.getLevel(Java.type('net.minecraft.world.level.Level').NETHER));q.getServer().getPlayerList().transferPlayerToDimension(q,-1,new M(W));l=p.serverLevel();var at=p.blockPosition(),inP=(''+l.getBlockState(at).getBlock()).indexOf('nether_portal')>=0,C=Java.type('net.minecraft.world.level.block.Blocks');for(var x=4;x<=8;x++)for(var z=4;z<=8;z++){l.setBlockAndUpdate(at.offset(x,-1,z),C.STONE.defaultBlockState());for(var y=0;y<3;y++)l.setBlockAndUpdate(at.offset(x,y,z),C.AIR.defaultBlockState());}p.connection.teleport(at.getX()+6.5,at.getY(),at.getZ()+6.5,0,0);return 'SENT '+l.dimension().location()+' in a portal '+inP;}catch(e){return 'error '+e;}}})).join()
+expect within 90 ^HERE minecraft:the_nether players=1 alive=true$ :: 'HERE '+mc.level.dimension().location()+' players='+mc.level.players().size()+' alive='+mc.player.isAlive()
+wait 200
+expect ^WENT \[the_nether\]$ :: 'WENT '+dWent
+expect ^NETHER minecraft:the_nether online=1 diamonds=7$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),B=Java.type('net.minecraft.core.BlockPos');return 'NETHER '+l.dimension().location()+' online='+server.getPlayerList().getPlayerCount()+' diamonds='+p.getInventory().countItem(Java.type('net.minecraft.world.item.Items').DIAMOND);}catch(e){return 'error '+e;}}})).join()
 logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|ClassCastException|Reported exception thrown)
