@@ -70,8 +70,8 @@ Switch: `versions.minecraft1192` (default `true`; [Configuration](Configuration.
 - Forge 43 to 47 (`forge-members.tsv`): `ForgeMod.REACH_DISTANCE` / `ATTACK_RANGE` -> `BLOCK_REACH` / `ENTITY_REACH`; the capability constants
   (`ITEM_HANDLER_CAPABILITY` -> `ITEM_HANDLER`, ...); `RegisterParticleProvidersEvent.register` overloads -> `registerSpriteSet` / `registerSpecial`.
 - Damage sources (1.13.2 to 1.19.2): `instanceof EntityDamageSource` / `IndirectEntityDamageSource`, the casts and `getClass() == DamageSource.class` ask
-  `DamageKinds1192`, which goes by the entities of the source: the game's own sources are plain `DamageSource`s since 1.19.4. A cast of such a source gives
-  a source of the same type with the same entities, another object than the one in the event.
+  `DamageKinds1192`, which goes by the entities of the source: the game's own sources are plain `DamageSource`s since 1.19.4. The mod works with the game's
+  own object; what it changes on it (`setThorns()`, `bypassArmor()`, ...) is kept with that source (`ChangedDamage1192`) and answers the game's tags.
 - Key names (1.14.4 to 1.19.2): the game showed a letter key by the keyboard layout's own name ("g"); newer versions show a capital. What a mod asks for
   (`KeyMapping.getTranslatedKeyMessage`, `InputConstants.Key.getDisplayName`) has the old name (`KeyNames1192`), the game's own screens keep theirs. A text a
   mod makes with `Component.keybind` too (`KeyText1192`), unless it came over the network or from a file.

@@ -1,6 +1,7 @@
 package org.kylebeep.legacyconnector.loader.transform;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -13,6 +14,8 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.registries.VanillaRegistries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -22,10 +25,12 @@ import net.minecraft.world.entity.projectile.Arrow;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.kylebeep.legacyconnector.GameForTests;
+import org.kylebeep.legacyconnector.v1_19_2.migrate.ChangedDamage1192;
 import org.kylebeep.legacyconnector.v1_19_2.migrate.DamageKinds1192;
 import org.kylebeep.legacyconnector.v1_19_2.migrate.LegacyDamageSource1192;
 import org.kylebeep.legacyconnector.v1_19_2.migrate.LegacyEntityDamageSource1192;
 import org.kylebeep.legacyconnector.v1_19_2.migrate.LegacyIndirectEntityDamageSource1192;
+import org.kylebeep.legacyconnector.v1_20_1.migrate.DamageRules1201;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
@@ -102,6 +107,22 @@ class DamageKinds1192Test {
         add(node, "used", "(Ljava/lang/Object;)Ljava/lang/Object;", new VarInsnNode(Opcodes.ALOAD, 0), getClassCall(), new VarInsnNode(Opcodes.ASTORE, 1),
                 new VarInsnNode(Opcodes.ALOAD, 1), new LdcInsnNode(Type.getObjectType(DamageKinds1192Pass.PLAIN)), new JumpInsnNode(Opcodes.IF_ACMPNE, other),
                 new InsnNode(Opcodes.ACONST_NULL), new InsnNode(Opcodes.ARETURN), other, new VarInsnNode(Opcodes.ALOAD, 1), new InsnNode(Opcodes.ARETURN));
+        String entity = "L" + DamageKinds1192Pass.ENTITY + ";", plain = "L" + DamageKinds1192Pass.PLAIN + ";";
+        // return ((EntityDamageSource) o).isThorns();
+        add(node, "thorns", "(Ljava/lang/Object;)Z", new VarInsnNode(Opcodes.ALOAD, 0), new TypeInsnNode(Opcodes.CHECKCAST, DamageKinds1192Pass.ENTITY),
+                new MethodInsnNode(Opcodes.INVOKEVIRTUAL, DamageKinds1192Pass.ENTITY, "isThorns", "()Z", false), new InsnNode(Opcodes.IRETURN));
+        // EntityDamageSource s = (EntityDamageSource) o; return s.setThorns().bypassArmor();  (the second call as its row makes it)
+        add(node, "change", "(Ljava/lang/Object;)Ljava/lang/Object;", new VarInsnNode(Opcodes.ALOAD, 0), new TypeInsnNode(Opcodes.CHECKCAST, DamageKinds1192Pass.ENTITY),
+                new VarInsnNode(Opcodes.ASTORE, 1), new VarInsnNode(Opcodes.ALOAD, 1),
+                new MethodInsnNode(Opcodes.INVOKEVIRTUAL, DamageKinds1192Pass.ENTITY, "setThorns", "()" + entity, false),
+                new MethodInsnNode(Opcodes.INVOKESTATIC, "org/kylebeep/legacyconnector/v1_19_2/migrate/Damage1192", "bypassArmor", "(" + plain + ")" + plain, false),
+                new InsnNode(Opcodes.ARETURN));
+        LabelNode noAttack = new LabelNode();
+        add(node, "copy", "(" + plain + ")Ljava/lang/String;", new VarInsnNode(Opcodes.ALOAD, 0), new TypeInsnNode(Opcodes.INSTANCEOF, DamageKinds1192Pass.ENTITY),
+                new JumpInsnNode(Opcodes.IFEQ, noAttack), new VarInsnNode(Opcodes.ALOAD, 0), new TypeInsnNode(Opcodes.CHECKCAST, DamageKinds1192Pass.ENTITY),
+                new MethodInsnNode(Opcodes.INVOKESTATIC, node.name, "copy", "(" + entity + ")Ljava/lang/String;", false), new InsnNode(Opcodes.ARETURN),
+                noAttack, new LdcInsnNode("plain"), new InsnNode(Opcodes.ARETURN));
+        add(node, "copy", "(" + entity + ")Ljava/lang/String;", new LdcInsnNode("entity"), new InsnNode(Opcodes.ARETURN));
         DamageKinds1192Pass.apply(node);
         ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_FRAMES | ClassWriter.COMPUTE_MAXS) {
             @Override
@@ -131,7 +152,7 @@ class DamageKinds1192Test {
 
     private static Object ask(String question, Object source) throws Throwable {
         try {
-            return mod.getMethod(question, Object.class).invoke(null, source);
+            return mod.getMethod(question, question.equals("copy") ? DamageSource.class : Object.class).invoke(null, source);
         } catch (InvocationTargetException e) {
             throw e.getCause();
         }
@@ -170,23 +191,61 @@ class DamageKinds1192Test {
     }
 
     @Test
-    void theCastKeepsTheSource() throws Throwable {
-        DamageSource shot = source(DamageTypes.ARROW, arrow, zombie);
-        LegacyEntityDamageSource1192 seen = (LegacyEntityDamageSource1192) ask("toIndirect", shot);
-        assertSame(arrow, seen.getDirectEntity());
-        assertSame(zombie, seen.getEntity());
-        assertEquals("arrow", seen.getMsgId());
-        assertTrue(seen.is(DamageTypes.ARROW));
-        assertTrue(ask("toEntity", shot) instanceof LegacyIndirectEntityDamageSource1192);
-        assertTrue(((LegacyEntityDamageSource1192) ask("toEntity", source(DamageTypes.THORNS, zombie, zombie))).isThorns());
-        LegacyEntityDamageSource1192 blast = (LegacyEntityDamageSource1192) ask("toEntity", source(DamageTypes.PLAYER_EXPLOSION, arrow, zombie));
-        assertSame(zombie, blast.getDirectEntity(), "1.19.2's explosion named the one who set it off as both");
+    void theCastGivesTheSourceItself() throws Throwable {
+        DamageSource shot = source(DamageTypes.ARROW, arrow, zombie), hit = source(DamageTypes.MOB_ATTACK, zombie, zombie);
+        assertSame(shot, ask("toIndirect", shot));
+        assertSame(shot, ask("toEntity", shot));
+        assertSame(hit, ask("toEntity", hit));
         OwnEntity own = new OwnEntity(zombie);
         assertSame(own, ask("toEntity", own));
         assertNull(ask("toEntity", null));
         assertThrows(ClassCastException.class, () -> ask("toEntity", source(DamageTypes.FALL, null, null)));
-        assertThrows(ClassCastException.class, () -> ask("toIndirect", source(DamageTypes.MOB_ATTACK, zombie, zombie)));
+        assertThrows(ClassCastException.class, () -> ask("toIndirect", hit));
         assertThrows(ClassCastException.class, () -> ask("toEntity", "no source"));
+    }
+
+    /** A source of the game as the mixin makes it. */
+    static final class Kept extends DamageSource implements ChangedDamage1192 {
+        private int changed;
+
+        Kept(ResourceKey<DamageType> type, Entity direct, Entity causing) {
+            super(types.getOrThrow(type), direct, causing);
+        }
+
+        @Override public int lc$changed() { return changed; }
+
+        @Override public void lc$changed(int flags) { changed = flags; }
+
+        @Override public boolean is(TagKey<DamageType> tag) { return DamageRules1201.is(this, tag, super.is(tag)); }
+    }
+
+    @Test
+    void whatTheModChangesIsOnTheGamesSource() throws Throwable {
+        Kept hit = new Kept(DamageTypes.MOB_ATTACK, zombie, zombie), other = new Kept(DamageTypes.MOB_ATTACK, zombie, zombie);
+        assertEquals(false, ask("thorns", hit));
+        assertSame(hit, ask("change", hit));
+        assertEquals(true, ask("thorns", hit));
+        assertTrue(hit.is(DamageTypeTags.BYPASSES_ARMOR));
+        assertTrue(hit.is(DamageTypeTags.BYPASSES_SHIELD));
+        assertFalse(hit.is(DamageTypeTags.BYPASSES_INVULNERABILITY));
+        assertFalse(hit.is(DamageTypeTags.IS_FIRE));
+        assertFalse(other.is(DamageTypeTags.BYPASSES_ARMOR), "only this source, not all of its type");
+        assertEquals(false, ask("thorns", other));
+        assertEquals(true, ask("thorns", source(DamageTypes.THORNS, zombie, zombie)));
+        var bypasses = net.minecraft.advancements.critereon.TagPredicate.is(DamageTypeTags.BYPASSES_ARMOR);
+        assertTrue(DamageRules1201.matches(bypasses, hit, false), "asked by an enchantment or a predicate");
+        assertFalse(DamageRules1201.matches(bypasses, other, false));
+        // the mod's own source keeps them in its fields, through its own methods
+        OwnEntity own = new OwnEntity(zombie);
+        ask("change", own);
+        assertTrue(own.isThorns() && own.isBypassArmor());
+    }
+
+    /** {@code copy(DamageSource)} calls {@code copy(EntityDamageSource)} for an attack: two methods still. */
+    @Test
+    void anOverloadForTheOldClassStaysAnother() throws Throwable {
+        assertEquals("entity", ask("copy", source(DamageTypes.MOB_ATTACK, zombie, zombie)));
+        assertEquals("plain", ask("copy", source(DamageTypes.FALL, null, null)));
     }
 
     @Test

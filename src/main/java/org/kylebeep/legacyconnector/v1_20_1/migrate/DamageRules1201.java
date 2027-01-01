@@ -13,6 +13,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.UseAnim;
 import org.kylebeep.legacyconnector.core.problems.LegacyProblems;
 import org.kylebeep.legacyconnector.util.LegacyCallers;
+import org.kylebeep.legacyconnector.v1_19_2.migrate.ChangedDamage1192;
 import org.kylebeep.legacyconnector.v1_19_2.migrate.LegacyDamageSource1192;
 
 /**
@@ -41,11 +42,12 @@ public final class DamageRules1201 {
      * ({@code setIsFire()}, {@code setExplosion()}, {@code setProjectile()}, {@code bypassInvul()}), and 1.16.5's protection enchantments and damage predicates asked those.
      */
     public static boolean matches(net.minecraft.advancements.critereon.TagPredicate<DamageType> test, DamageSource source, boolean byType) {
-        return source instanceof LegacyDamageSource1192 ? source.is(test.tag()) == test.expected() : byType;
+        return source instanceof LegacyDamageSource1192 || ChangedDamage1192.has(source, test.tag()) ? source.is(test.tag()) == test.expected() : byType;
     }
 
     /** {@code source.is(tag)}: the old rule for the four tags, else what the tags say. */
     public static boolean is(DamageSource source, TagKey<DamageType> tag, boolean tagged) {
+        if (ChangedDamage1192.has(source, tag)) return true;
         // the game's own keys are interned: four comparisons for every other tag
         if (tag != DamageTypeTags.NO_KNOCKBACK && tag != DamageTypeTags.PANIC_CAUSES && tag != DamageTypeTags.CAN_BREAK_ARMOR_STAND
                 && tag != DamageTypeTags.ALWAYS_KILLS_ARMOR_STANDS) return tagged;
