@@ -127,6 +127,7 @@ class Scenario:
         self.original = None  # spec of a world the original game's server makes first, as saves/original-<spec> (original_world.py)
         self.server_only = []  # jar fragments of `mods:` that only that original server gets: the client opens the world without them
         self.player = None  # `player:` header: safe, mortal, falls or real; None: what its steps ask for (player_mode)
+        self.extras = []  # `extras:` header: the commit of Legacy Connector Extras to build (extras_jar.py), then -<key> for each feature that is off
         self.later = []  # jar fragments of `mods:` that are not installed at the first start
         self.props = list(props)  # "legacyconnector.<name>=<value>"
         self.all_failures = all_failures  # goes on after a failed expect
@@ -186,7 +187,7 @@ def parse_scenario(name, text, scenario_dir=None, seen=None):
     seen = list(seen) if seen else [name]
     steps_from, all_failures, heap = [], False, []
     original = kubejs = player = None
-    server_only, later = [], []
+    server_only, later, extras = [], [], []
     for no, raw in enumerate(text.splitlines(), 1):
         line = raw.strip()
         if not line or line.startswith("#"):
@@ -199,6 +200,10 @@ def parse_scenario(name, text, scenario_dir=None, seen=None):
             mods.append((parts[0], parts[1].strip()))
         elif low.startswith("server-only:"):
             server_only.append(line[12:].strip())
+        elif low.startswith("extras:"):
+            extras = line[7:].split()
+            if not extras or not re.match(r"[0-9a-f]{40}$", extras[0]) or any(not re.match(r"-[a-z0-9_]+$", a) for a in extras[1:]):
+                raise ScenarioError("%s:%d: extras needs '<full commit> [-<feature key> ...]'" % (name, no))
         elif low.startswith("later:"):
             later.append(line[6:].strip())
         elif low.split()[0] == "restart":
@@ -306,6 +311,7 @@ def parse_scenario(name, text, scenario_dir=None, seen=None):
     scenario.kubejs = kubejs
     scenario.server_only = server_only
     scenario.later = later
+    scenario.extras = extras
     scenario.player = player
     return scenario
 
@@ -740,7 +746,7 @@ def perf_jars(perf, mods_dir):
     return kept
 
 
-def prepare(jars, game_dir, scripts=(), data=(), kubejs=None):
+def prepare(jars, game_dir, scripts=(), data=(), kubejs=None, extras=()):
     # VERIFY_KEEP_SAVES=1: keep the saves of an earlier run (a scenario that reopens a world an earlier build or setting saved)
     keep = ("saves",) if os.environ.get("VERIFY_KEEP_SAVES") else ()
     # VERIFY_KEEP_CACHE=1: keep the translations of an earlier run, as a player's second start has them (every scenario translates anew otherwise)
@@ -758,6 +764,11 @@ def prepare(jars, game_dir, scripts=(), data=(), kubejs=None):
         d = os.path.join(game_dir, "mods", ver)
         os.makedirs(d, exist_ok=True)
         shutil.copy2(jar, d)
+    if extras:
+        shutil.copy2(os.environ["EXTRAS_JAR"], os.path.join(game_dir, "mods"))
+        os.makedirs(os.path.join(game_dir, "config"), exist_ok=True)
+        with open(os.path.join(game_dir, "config", "legacyconnector_extras-common.toml"), "w", encoding="utf-8") as f:
+            f.write("enabled = true\n[features]\n" + "".join("%s = false\n" % a[1:] for a in extras[1:]))
     for ver, name in scripts:
         d = os.path.join(game_dir, "scripts") if ver == "." else os.path.join(game_dir, "legacy-scripts", ver)
         os.makedirs(d, exist_ok=True)
@@ -996,6 +1007,8 @@ def solo_reason(sc):
         return "scripts or data"
     if sc.props:
         return "prop"
+    if sc.extras:
+        return "extras"
     if sc.original:
         return "original world"
     if sc.later or any(st.kind == "restart" for st in sc.steps):
@@ -1159,7 +1172,7 @@ def run_scenarios(scs, out_root, without=()):
         os.makedirs(d, exist_ok=True)
     shots = shots_of[first.name]
     late = {jar for (_, frag), (_, jar) in zip(first.mods, jars) if frag in first.later} if first.later else set()
-    prepare([j for j in jars if j[1] not in late and not any(os.path.basename(j[1]).startswith(f) for f in first.server_only)], game_dir, first.scripts, data, first.kubejs)
+    prepare([j for j in jars if j[1] not in late and not any(os.path.basename(j[1]).startswith(f) for f in first.server_only)], game_dir, first.scripts, data, first.kubejs, first.extras)
     if first.original:
         try:
             original_world.write_config(first.original, game_dir)

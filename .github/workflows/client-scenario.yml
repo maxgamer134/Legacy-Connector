@@ -146,6 +146,14 @@ jobs:
           chmod +x gradlew
           python3 tools/dev/verify/ci_build.py writeScreenshotTestLaunch
 
+      # scenarios with an `extras:` header: Legacy Connector Extras at that commit, built against the core of this commit
+      - name: Build Legacy Connector Extras
+        env:
+          SCENARIOS: ${{ matrix.scenarios }}
+        run: |
+          read -r -a names <<< "$SCENARIOS"
+          python3 tools/dev/verify/extras_jar.py "${names[@]}"
+
       - name: Run the scenarios
         env:
           SCENARIOS: ${{ matrix.scenarios }}
