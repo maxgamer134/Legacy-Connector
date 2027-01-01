@@ -118,6 +118,7 @@ public final class FmlChannelBridge {
 
     public static FMLEmbeddedChannel channel(String name, Side side) {
         EnumMap<Side, FMLEmbeddedChannel> channels = CHANNELS.get(name);
+        if (channels == null) channels = NetworkBridge.pipelines(name);
         if (channels == null && has(name)) channels = LISTED.computeIfAbsent(name, FmlChannelBridge::listed);
         return channels == null ? null : channels.get(side);
     }
@@ -200,7 +201,7 @@ public final class FmlChannelBridge {
     }
 
     private static LegacyPayload payload(FMLProxyPacket packet) {
-        LegacyPayload simple = hasPipeline(packet.channel()) ? null : NetworkBridge.simple(packet.channel(), packet.mcc$bytes());
+        LegacyPayload simple = hasPipeline(packet.channel()) && !NetworkBridge.piped(packet.channel()) ? null : NetworkBridge.simple(packet.channel(), packet.mcc$bytes());
         return simple != null ? simple : new LegacyPayload(FAMILY, packet.channel(), 0, packet.mcc$bytes());
     }
 
