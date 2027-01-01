@@ -5,7 +5,9 @@ var PACK = (function () {
     var IA = cl.loadClass('com.fiskmods.heroes.common.hero.ItemHeroArmor'), It = cl.loadClass('legacyconnector.v1_7_10.net.minecraft.item.Item');
     var NI = Java.type('com.mojang.blaze3d.platform.NativeImage'), dir = engine.getPackDir().toPath().resolve('seethrough');
     // colours are ABGR, as the picture class has them
-    var suits = {none: [0, 0], full: [0xFFFF0000, 0], half: [0x80FF0000, 0], light: [0, 0xFF00FF00], both: [0x80FF0000, 0x8000FF00], fieldwhite: [0, 0], fieldamber: [0, 0]};
+    var suits = {none: [0, 0], full: [0xFFFF0000, 0], half: [0x80FF0000, 0], light: [0, 0xFF00FF00], both: [0x80FF0000, 0x8000FF00], fieldwhite: [0, 0], fieldamber: [0, 0], shieldlight: [0, 0], shieldplain: [0, 0]};
+    // the mod's folding shield on the arm in one colour: as a light (always bright, no shading), as one of its own suits has it, and as an ordinary picture
+    var shields = {shieldlight: 'null, "shield"', shieldplain: '"shield"'};
     // a force field around the suit, at the strength the mod's own suits give it
     var fields = {fieldwhite: '0xFFFFFF', fieldamber: '0xFFD3A8'};
     var file = function (p) { var f = dir.resolve(p); F.createDirectories(f.getParent()); return f; };
@@ -24,11 +26,16 @@ var PACK = (function () {
             for (var n in suits) {
                 write('assets/seethrough/data/heroes/' + n + '.js', 'function init(hero){hero.setName("' + n + '");hero.setTier(1);hero.setHelmet("item.superhero_armor.piece.helmet");'
                     + 'hero.setChestplate("item.superhero_armor.piece.chestpiece");hero.setLeggings("item.superhero_armor.piece.pants");hero.setBoots("item.superhero_armor.piece.boots");}');
-                write('assets/seethrough/renderers/heroes/' + n + '.js', 'extend("fiskheroes:hero_basic");loadTextures({"layer1":"seethrough:' + n + '","layer2":"seethrough:none","lights":"seethrough:' + n
+                write('assets/seethrough/renderers/heroes/' + n + '.js', 'extend("fiskheroes:hero_basic");loadTextures({"layer1":"seethrough:' + n + '","layer2":"seethrough:none","shield":"seethrough:shield_sheet","lights":"seethrough:' + n
                     + '_lights"});function init(renderer){parent.init(renderer);renderer.setLights((entity, renderLayer) => "lights");}' + (fields[n] ? 'function initEffects(renderer){var f=renderer.bindProperty("fiskheroes:forcefield");f.color.set("'
-                    + fields[n] + '");f.setShape(36, 18).setOffset(0.0, 6.0, 0.0).setScale(1.25);f.setCondition(entity => {f.opacity = 0.15;return true;});}' : ''));
+                    + fields[n] + '");f.setShape(36, 18).setOffset(0.0, 6.0, 0.0).setScale(1.25);f.setCondition(entity => {f.opacity = 0.15;return true;});}' : '') + (shields[n] ? 'var s;function initEffects(renderer){s=renderer.createEffect("fiskheroes:shield");s.texture.set('
+                    + shields[n] + ');s.anchor.set("rightArm");s.setRotation(55.0, -20.0, -10.0).setCurve(15.0, 50.0);s.large=true;}'
+                    + 'function render(entity, renderLayer, isFirstPersonArm){if(renderLayer!="CHESTPLATE")return;s.unfold=1;s.opacity=0.5;s.setOffset(6.0, 10.25, -0.75);s.render();}' : ''));
                 paint(n, suits[n][0]); paint(n + '_lights', suits[n][1]);
             }
+            var i = new NI(32, 32, true);
+            for (var x = 0; x < 32; x++) for (var y = 0; y < 32; y++) i.setPixelRGBA(x, y, 0xFFFFA33E | 0);
+            i.writeToFile(file('assets/seethrough/textures/heroes/shield_sheet.png')); i.close();
             return 'pack written';
         },
         load: function () { return 'reloaded ' + engine.reloadClient(cl.loadClass('com.fiskmods.heroes.pack.HeroPackEngine$ResourceReloadScope').getField('ALL').get(null), false); },

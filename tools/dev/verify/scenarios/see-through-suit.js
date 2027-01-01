@@ -55,6 +55,34 @@ var SEE = (function () {
             var layers = Math.max(1, Math.round((add[0] + add[1] + add[2]) / (one[0] + one[1] + one[2]))), want = one.map(function (v) { return v * layers; });
             return what + ' adds ' + add.map(function (v) { return v.toFixed(1); }).join(',') + ' wanted ' + want.map(function (v) { return v.toFixed(1); }).join(',') + ' layers ' + layers + ' off ' + off(add, want);
         },
+        // the colour most of the changed points have, against the picture without the thing
+        picture: function () {
+            return ui(function () {
+                var image = Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget());
+                try { SEE.bare = image.getPixelsRGBA(); SEE.wide = image.getWidth(); } finally { image.close(); }
+                return 'picture ' + SEE.bare.length;
+            });
+        },
+        changed: function (what) {
+            return ui(function () {
+                var image = Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()), now;
+                try { now = image.getPixelsRGBA(); } finally { image.close(); }
+                var count = {}, best = 0, top = null, all = 0;
+                for (var i = 0; i < now.length; i++) if (now[i] != SEE.bare[i]) {
+                    var key = now[i] + ':' + SEE.bare[i], c = count[key] = (count[key] || 0) + 1;
+                    all++;
+                    if (c > best) { best = c; top = [now[i], SEE.bare[i]]; }
+                }
+                if (!top) return what + ' changed 0';
+                var rgb = function (p) { return [p & 255, p >> 8 & 255, p >> 16 & 255]; };
+                kept[what] = rgb(top[0]); kept[what + 'under'] = rgb(top[1]);
+                return what + ' changed ' + all + ' most ' + best + ' ' + say(kept[what]) + ' over ' + say(kept[what + 'under']);
+            });
+        },
+        over: function (what, colour, strength) {
+            var want = kept[what + 'under'].map(function (v, i) { return v + strength * (colour[i] - v); });
+            return what + ' is ' + say(kept[what]) + ' wanted ' + say(want) + ' off ' + off(kept[what], want);
+        },
         // the time of a frame, in the middle of many
         time: function (frames) {
             var P = 'net.neoforged.neoforge.client.event.RenderFrameEvent$', B = Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS, EP = Java.type('net.neoforged.bus.api.EventPriority');
