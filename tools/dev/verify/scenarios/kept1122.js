@@ -21,7 +21,7 @@ W12 = (function () {
     /** The spell's own code: it locks a chest and, used again, unlocks it. */
     function toggle(p, level, name) {
         var spell = Java.type('electroblob.wizardry.registry.Spells').arcane_lock, m = null;
-        spell.getClass().getDeclaredMethods().forEach(function (x) { if (x.getName() === 'toggleLock') m = x; });
+        Java.from(spell.getClass().getDeclaredMethods()).forEach(function (x) { if (x.getName() === 'toggleLock') m = x; });
         m.setAccessible(true);
         return m.invoke(spell, WB.wrap(level), new (Java.type('legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos'))(CHESTS[name], 101, 4), Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122').wrap(p));
     }
@@ -86,24 +86,50 @@ W12 = (function () {
             var i = rats(level).length, e = i === 0 ? null : rats(level)[0], t = new CT();
             if (e === null) return 'RAT gone';
             e.saveWithoutId(t);
-            return 'RAT ' + e.getCustomName().getString() + ' toga ' + t.getBoolean('Toga') + ' cheese ' + t.getInt('CheeseFeedings');
+            return 'RAT ' + e.getCustomName().getString().replace(/"/g, '') + ' toga ' + t.getBoolean('Toga') + ' cheese ' + t.getInt('CheeseFeedings');
         });
     };
-    /** From the moment this world is closed until {@link #whole} the mod's settings are missing, which its rat asks for when it is made. */
+    o.sigil = function () {
+        return call(function (p, level) {
+            var all1 = all(level, function (e) { return ('' + e.getType()).indexOf('fire_sigil') >= 0; }), t = new CT();
+            if (all1.length !== 1) return 'SIGIL ' + (all1.length === 0 ? 'gone' : all1.length + ' times');
+            all1[0].saveWithoutId(t);
+            return 'SIGIL damage ' + t.getFloat('damageMultiplier') + ' lifetime ' + t.getInt('lifetime');
+        });
+    };
+    /** The numbers of the spell its sigil is made with. */
+    function numbers() {
+        var spell = Java.type('electroblob.wizardry.registry.Spells').fire_sigil, c = Java.type('electroblob.wizardry.spell.Spell').class, out = [];
+        ['properties', 'globalProperties'].forEach(function (n) {
+            var f = c.getDeclaredField(n);
+            f.setAccessible(true);
+            var v = f.get(spell);
+            if (v === null) return;
+            var m = Java.type('electroblob.wizardry.util.SpellProperties').class.getDeclaredField('baseValues');
+            m.setAccessible(true);
+            out.push(m.get(v));
+        });
+        return out;
+    }
+    /**
+     * From the moment this world is closed until {@link #whole} the mods miss what their entities ask for: a sigil cannot be made without the numbers of
+     * its spell, a rat is made without its settings but fails in every tick.
+     */
     o.broken = function () {
         return call(function () {
             var R = Java.type('com.github.alexthe666.rats.RatsMod'), Stopped = Java.type('net.neoforged.neoforge.event.server.ServerStoppedEvent');
             o.settings = R.CONFIG_OPTIONS;
-            Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.bus.api.EventPriority').NORMAL, false, Stopped.class, function (e) { if (o.settings) { R.CONFIG_OPTIONS = null; log.info('W12 settings missing'); } });
+            Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.bus.api.EventPriority').NORMAL, false, Stopped.class, function (e) { if (o.settings) { R.CONFIG_OPTIONS = null; o.numbers = numbers().map(function (m) { var c = new (Java.type('java.util.HashMap'))(m); m.clear(); return [m, c]; }); log.info('W12 settings missing, ' + o.numbers.length + ' lists of numbers empty'); } });
             return 'BROKEN';
         });
     };
     o.whole = function () {
-        return call(function (p, level) {
-            var was = Java.type('com.github.alexthe666.rats.RatsMod').CONFIG_OPTIONS === null;
-            Java.type('com.github.alexthe666.rats.RatsMod').CONFIG_OPTIONS = o.settings;
+        return call(function () {
+            var R = Java.type('com.github.alexthe666.rats.RatsMod');
+            if (o.settings) o.was = 'rat ' + (R.CONFIG_OPTIONS === null) + ' sigil ' + o.numbers.every(function (n) { return n[0].isEmpty(); });
+            if (o.settings) { R.CONFIG_OPTIONS = o.settings; o.numbers.forEach(function (n) { n[0].putAll(n[1]); }); }
             o.settings = null;
-            return 'WHOLE was missing ' + was + ', rats ' + rats(level).length;
+            return 'WHOLE was missing ' + o.was;
         });
     };
     return o;
