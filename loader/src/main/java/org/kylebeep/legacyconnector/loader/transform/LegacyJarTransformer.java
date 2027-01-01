@@ -1326,6 +1326,7 @@ public final class LegacyJarTransformer {
         result.compatRedirects += EnumLookups.apply(nodes);
         int buildHeightChecks = 0;
         int dropsMeta = 0;
+        int savedStates = 0;
         int slotless = 0;
         int intPools = 0;
         int floorClamps = 0;
@@ -1378,6 +1379,7 @@ public final class LegacyJarTransformer {
             buildHeightChecks += PosHeightChecks.apply1122(node, version);
             floorReads += WorldFloorReadRewriter.apply(node, hierarchy, version);
             dropsMeta += DropsMetaParameter.apply(node, version);
+            savedStates += SavedStateReaders1122.apply(node, version);
             slotless += SlotlessInventories.apply(node, hierarchy, version);
             org.kylebeep.legacyconnector.loader.transform.compat.BuildCraftChestPairing.apply(node, version);
             if (jar.sourceVersion == LegacyVersion.V1_2_5) org.kylebeep.legacyconnector.loader.transform.compat.BuildCraftWorlds125.apply(node, version);
@@ -1433,6 +1435,7 @@ public final class LegacyJarTransformer {
         if (livingCasts > 0) result.notes.add(livingCasts + " use(s) of members only EntityLiving has (1.5.2 has no EntityLivingBase) now cast to it");
         if (intPools > 0) result.notes.add(intPools + " shared int array pool(s) (copies of IntCache) hand out new arrays, as world generation uses several threads");
         if (slotless > 0) result.notes.add(slotless + " tile entity class(es) that call themselves an inventory but can hold nothing now have no slots");
+        if (savedStates > 0) result.notes.add(savedStates + " reader(s) of saved block states also read those an earlier build saved");
         if (dropsMeta > 0) result.notes.add(dropsMeta + " getDrops metadata read(s) of the already removed block use the metadata parameter");
         if (buildHeightChecks > 0) result.notes.add(buildHeightChecks + " hard-coded 0..256 height check(s) on a y coordinate now use the world's build range");
         if (floorReads > 0) result.notes.add(floorReads + " read(s) of 1.7.10's bedrock layer at y=0 now read the world's bottom layer");
