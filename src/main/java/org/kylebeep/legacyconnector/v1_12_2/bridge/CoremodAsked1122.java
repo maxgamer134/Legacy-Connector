@@ -260,7 +260,7 @@ public final class CoremodAsked1122 {
          * The texture the game knows by a legacy location, as {@code TextureManager.bindTexture} finds it: a mod's own pack, its name and the folders can differ
          * today. A picture of the game's own under the same name stays: today's renderer draws today's model with it, not the old sheet made for an old model.
          */
-        static ResourceLocation modern(legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation location, ResourceLocation own) {
+        public static ResourceLocation modern(legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation location, ResourceLocation own) {
             try {
                 if ("minecraft".equals(location.getNamespace())) {
                     ResourceLocation same = ResourceLocation.withDefaultNamespace(location.getPath());

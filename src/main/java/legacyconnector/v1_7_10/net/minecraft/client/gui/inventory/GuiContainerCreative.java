@@ -6,6 +6,8 @@ package legacyconnector.v1_7_10.net.minecraft.client.gui.inventory;
  */
 public class GuiContainerCreative extends legacyconnector.v1_7_10.net.minecraft.client.renderer.InventoryEffectRenderer {
     private static int selectedTabIndex = legacyconnector.v1_7_10.net.minecraft.creativetab.CreativeTabs.tabBlock.getTabIndex();
+    /** The index the layer wrote last ({@link #mcc$shown}): another one in {@link #selectedTabIndex} is a mod's. */
+    private static int mcc$written = selectedTabIndex;
     private float currentScroll;
 
     public GuiContainerCreative(legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer player) {
@@ -18,7 +20,12 @@ public class GuiContainerCreative extends legacyconnector.v1_7_10.net.minecraft.
 
     /** The game's own screen shows this tab. */
     public static void mcc$shown(legacyconnector.v1_7_10.net.minecraft.creativetab.CreativeTabs tab) {
-        selectedTabIndex = tab.getTabIndex();
+        selectedTabIndex = mcc$written = tab.getTabIndex();
+    }
+
+    /** The index a mod wrote since a tab was shown last, or -1: 1.7.10's initGui opened the screen on the tab the field named. */
+    public static int mcc$chosen() {
+        return selectedTabIndex == mcc$written ? -1 : selectedTabIndex;
     }
 
     @Override
