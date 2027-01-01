@@ -9,10 +9,10 @@ cmd /gamerule doMobSpawning false
 cmd /gamerule doDaylightCycle false
 cmd /weather clear
 cmd /time set 18000
-cmd /fill -12 147 -12 12 148 12 minecraft:stone
-cmd /fill -12 149 -12 12 162 12 minecraft:air
+cmd /fill -12 147 -12 12 148 50 minecraft:stone
+cmd /fill -12 149 -12 12 162 50 minecraft:air
 cmd /gamemode survival @s
-cmd /tp @s 0.5 149 0.5 0 35
+cmd /tp @s 0.5 149 0.5 0 3
 cmd /effect give @s minecraft:night_vision infinite 0 true
 cmd /item replace entity @s weapon.mainhand with enderio:staff_of_travelling
 wait 20

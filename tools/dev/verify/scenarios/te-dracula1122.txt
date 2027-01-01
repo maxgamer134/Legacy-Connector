@@ -11,7 +11,13 @@ cmd /weather clear
 cmd /time set 14000
 cmd /tp @s 0.5 -60 0.5 0 0
 wait 20
-# the mod's own, five seconds after the first player came; its time to hide is 200 to 1200 ticks
+# a new world of the test is peaceful when the player comes, and there the mod takes its ghost away and makes no second one for that player:
+# the world is opened again with its difficulty normal
+restart
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/te-dates.js").normalize().toAbsolutePath())); "loaded"
+expect ^TODAY .*Oct 31 :: TE.today()
+# the mod's own ghost, five seconds after the first player came; its time to hide is 200 to 1200 ticks
 wait 120
 js TE.ghosts()
 expect within 90 ^GHOSTS [1-9].*stands :: TE.ghosts()

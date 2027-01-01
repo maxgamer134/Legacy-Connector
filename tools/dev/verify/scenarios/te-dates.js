@@ -83,12 +83,12 @@ var TE = (function () {
     /** The glowing particles in the air now, by their colour. */
     function ring() {
         return R.client(function () {
-            var n = 0, c = {}, kinds = {};
+            var n = 0, c = {}, kinds = {}; var at = "-";
             R.field(mc.particleEngine, "particles").values().forEach(function (q) { q.forEach(function (p) {
-                n++; kinds[p.getClass().getSimpleName()] = 1;
+                n++; kinds[p.getClass().getSimpleName()] = 1; at = ["x", "y", "z"].map(function (f) { return Math.round(R.field(p, f) * 10) / 10; }).join(" ");
                 var k = ["rCol", "gCol", "bCol"].map(function (f) { return Math.round(R.field(p, f) * 255); }).join("/"); c[k] = (c[k] || 0) + 1;
             }); });
-            return "RING " + n + " colours " + Object.keys(c).length + " " + Object.keys(c).map(function (k) { return k + ":" + c[k]; }).join(" ") + " " + Object.keys(kinds).join(",");
+            return "RING " + n + " colours " + Object.keys(c).length + " " + Object.keys(c).map(function (k) { return k + ":" + c[k]; }).join(" ") + " " + Object.keys(kinds).join(",") + " last at " + at;
         });
     }
     function ghost() { return R.onServer(function () { return "GHOST " + ghostNow(); }); }
