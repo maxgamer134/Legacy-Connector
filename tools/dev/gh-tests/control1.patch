@@ -1,0 +1,13 @@
+diff --git a/src/main/java/org/kylebeep/legacyconnector/core/recipe/GridPlace.java b/src/main/java/org/kylebeep/legacyconnector/core/recipe/GridPlace.java
+index cb83bc0c61..5ac48d1538 100644
+--- a/src/main/java/org/kylebeep/legacyconnector/core/recipe/GridPlace.java
++++ b/src/main/java/org/kylebeep/legacyconnector/core/recipe/GridPlace.java
+@@ -15,7 +15,7 @@ public final class GridPlace {
+     public static boolean known(CraftingInput input) {
+         if (!(input instanceof CutGrid1201 cut)) return false;
+         int width = cut.legacyconnector$gridWidth(), height = cut.legacyconnector$gridHeight();
+-        return width == 2 && height == 2 || width >= 3 && height >= 3;
++        return width < 0 && height < 0;
+     }
+ 
+     public static int width(CraftingInput input) {

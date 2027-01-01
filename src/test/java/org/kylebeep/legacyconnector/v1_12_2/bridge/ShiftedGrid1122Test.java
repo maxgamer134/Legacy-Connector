@@ -91,6 +91,30 @@ class ShiftedGrid1122Test {
         asRegistered(world(new ShapedOreRecipe(NAME, new ItemStack(Items.DIAMOND, 2), "II ", " I ", 'I', Items.IRON_INGOT)));
     }
 
+    /** The recipe is asked first with the grid the items lie in: its size, and their slots. */
+    @Test
+    void aRecipeSeesThePlayersGridAndTheTables() throws ReflectiveOperationException {
+        List<String> asked = new java.util.ArrayList<>();
+        IRecipe recipe = new ShapedRecipes(1, 1, new ItemStack[] {new ItemStack(Items.IRON_INGOT)}, new ItemStack(Items.DIAMOND)) {
+            @Override
+            public boolean matches(InventoryCrafting inv, World world) {
+                StringBuilder s = new StringBuilder().append(inv.getWidth());
+                for (int i = 0; i < inv.getSizeInventory(); i++) if (!inv.getStackInSlot(i).isEmpty()) s.append(" at ").append(i);
+                asked.add(s.toString());
+                return true;
+            }
+        };
+        world(recipe);
+        var matches = Class.forName("org.kylebeep.legacyconnector.v1_12_2.adapter.LegacyRecipes1122").getDeclaredMethod("matches", String.class,
+                net.minecraft.world.item.crafting.CraftingInput.class, net.minecraft.world.level.Level.class);
+        matches.setAccessible(true);
+        var level = BlocksLevel.of(Map.of());
+        var iron = net.minecraft.world.item.Items.IRON_INGOT;
+        assertEquals(true, matches.invoke(null, NAME.toString(), org.kylebeep.legacyconnector.core.recipe.PlacedInput.of(3, 3, 5, iron), level));
+        assertEquals(true, matches.invoke(null, NAME.toString(), org.kylebeep.legacyconnector.core.recipe.PlacedInput.of(2, 2, 3, iron), level));
+        assertEquals(List.of("3 at 5", "2 at 3"), asked);
+    }
+
     /** A recipe only the present game has (its own, a data pack's) keeps its rule. */
     @Test
     void aRecipeOfTheGameFitsAnywhere() throws ReflectiveOperationException {

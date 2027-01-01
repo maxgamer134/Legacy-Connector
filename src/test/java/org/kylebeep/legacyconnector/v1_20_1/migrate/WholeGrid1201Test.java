@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.Container;
@@ -17,6 +16,7 @@ import net.minecraft.world.item.crafting.CraftingInput;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.kylebeep.legacyconnector.GameForTests;
+import org.kylebeep.legacyconnector.core.recipe.PlacedInput;
 
 /** The game's table hands a recipe the filled part of the grid; a recipe of 1.20.1 and older sees the grid. */
 class WholeGrid1201Test {
@@ -25,59 +25,8 @@ class WholeGrid1201Test {
         GameForTests.boot();
     }
 
-    /** What the mixin makes of the game's class. */
-    private static final class Cut extends CraftingInput implements CutGrid1201 {
-        private int width, height, left, top;
-        private BridgeHelpers.GridContainer shown;
-
-        Cut(CraftingInput.Positioned of, int width, int height) {
-            super(of.input().width(), of.input().height(), of.input().items());
-            legacyconnector$cutFrom(width, height, of.left(), of.top());
-        }
-
-        @Override
-        public int legacyconnector$gridWidth() {
-            return width;
-        }
-
-        @Override
-        public int legacyconnector$gridHeight() {
-            return height;
-        }
-
-        @Override
-        public int legacyconnector$left() {
-            return left;
-        }
-
-        @Override
-        public int legacyconnector$top() {
-            return top;
-        }
-
-        @Override
-        public void legacyconnector$cutFrom(int width, int height, int left, int top) {
-            this.width = width;
-            this.height = height;
-            this.left = left;
-            this.top = top;
-        }
-
-        @Override
-        public BridgeHelpers.GridContainer legacyconnector$shown() {
-            return shown;
-        }
-
-        @Override
-        public void legacyconnector$shown(BridgeHelpers.GridContainer container) {
-            shown = container;
-        }
-    }
-
-    private static Cut table(int width, int height, Object... slotAndItem) {
-        List<ItemStack> items = new ArrayList<>(NonNullList.withSize(width * height, ItemStack.EMPTY));
-        for (int i = 0; i < slotAndItem.length; i += 2) items.set((Integer) slotAndItem[i], new ItemStack((Item) slotAndItem[i + 1]));
-        return new Cut(CraftingInput.ofPositioned(width, height, items), width, height);
+    private static PlacedInput table(int width, int height, Object... slotAndItem) {
+        return PlacedInput.of(width, height, slotAndItem);
     }
 
     /** A 3x3 shape with a tool in the first corner, a plate in the middle and nothing else, compared slot by slot. */
@@ -92,7 +41,7 @@ class WholeGrid1201Test {
 
     @Test
     void aShapeWithEmptyEdgesMatchesInItsPlaceOnly() {
-        Cut input = table(3, 3, 0, Items.SHEARS, 4, Items.IRON_INGOT);
+        PlacedInput input = table(3, 3, 0, Items.SHEARS, 4, Items.IRON_INGOT);
         assertEquals(2, input.width());
         assertTrue(strict(RoundCompat.craftingContainer(input)));
         assertFalse(strict(RoundCompat.craftingContainer(table(3, 3, 4, Items.SHEARS, 8, Items.IRON_INGOT))));
@@ -110,7 +59,7 @@ class WholeGrid1201Test {
     /** A lookup asks every recipe of a hosted mod with the same input. */
     @Test
     void allRecipesAreShownOneContainer() {
-        Cut input = table(3, 3, 4, Items.SHEARS);
+        PlacedInput input = table(3, 3, 4, Items.SHEARS);
         var shown = BridgeHelpers.container(input);
         shown.setItem(0, new ItemStack(Items.STONE));
         shown.setItem(4, ItemStack.EMPTY);
@@ -122,7 +71,7 @@ class WholeGrid1201Test {
     /** A recipe that empties a slot and asks for another recipe with its container: that one sees the slot empty, as with the one container of 1.20.1. */
     @Test
     void aRecipeAskedByAnotherSeesWhatThatOneWrote() {
-        Cut input = table(3, 3, 0, Items.SHEARS, 4, Items.IRON_INGOT);
+        PlacedInput input = table(3, 3, 0, Items.SHEARS, 4, Items.IRON_INGOT);
         var outer = BridgeHelpers.container(input);
         outer.setItem(0, ItemStack.EMPTY);
         var asked = BridgeHelpers.input(outer);
@@ -142,7 +91,7 @@ class WholeGrid1201Test {
     @Test
     @org.junit.jupiter.api.Timeout(20)
     void anotherThreadHasItsOwnContainer() throws Exception {
-        Cut input = table(3, 3, 0, Items.SHEARS);
+        PlacedInput input = table(3, 3, 0, Items.SHEARS);
         var here = BridgeHelpers.container(input);
         var there = new Container[1];
         Thread other = new Thread(() -> {
@@ -170,7 +119,7 @@ class WholeGrid1201Test {
     /** What a mod's override passes on to the game's own recipe is the input the game gave. */
     @Test
     void theGameGetsItsInputBack() {
-        Cut input = table(3, 3, 4, Items.SHEARS);
+        PlacedInput input = table(3, 3, 4, Items.SHEARS);
         assertSame(input, RoundCompat.craftInput(RoundCompat.craftingContainer(input)));
         var whole = RecipeCompat.wholeInput(BridgeHelpers.container(input));
         assertEquals(9, whole.size());
@@ -210,7 +159,7 @@ class WholeGrid1201Test {
     /** A lookup asks each recipe of each hosted mod: what every one of them would make was made thousands of times for one craft. */
     @Test
     void askingOneMoreRecipeMakesNothing() {
-        Cut input = table(3, 3, 0, Items.SHEARS, 4, Items.IRON_INGOT);
+        PlacedInput input = table(3, 3, 0, Items.SHEARS, 4, Items.IRON_INGOT);
         ask(input, 20_000); // what the first questions load and make is not counted
         var thread = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
         long before = thread.getCurrentThreadAllocatedBytes();
@@ -219,7 +168,7 @@ class WholeGrid1201Test {
         assertTrue(made < 20_000 * 8L, made + " bytes for 20000 recipes");
     }
 
-    private static void ask(Cut input, int recipes) {
+    private static void ask(PlacedInput input, int recipes) {
         for (int i = 0; i < recipes; i++) {
             Container grid = BridgeHelpers.container(input);
             if (grid.getContainerSize() != 9 || BridgeHelpers.input(grid) != input) throw new AssertionError("recipe " + i);

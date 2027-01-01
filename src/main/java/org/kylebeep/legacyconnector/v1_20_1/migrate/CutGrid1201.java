@@ -5,7 +5,7 @@ package org.kylebeep.legacyconnector.v1_20_1.migrate;
  * could look at where in it the items lie; 1.21.1 hands over only the part between the first and the last filled row and column.
  */
 public interface CutGrid1201 {
-    /** Width of the grid, 0 for an input that is a whole grid or was not cut out of one. */
+    /** Width of the grid, 0 when it is not known. */
     int legacyconnector$gridWidth();
 
     int legacyconnector$gridHeight();

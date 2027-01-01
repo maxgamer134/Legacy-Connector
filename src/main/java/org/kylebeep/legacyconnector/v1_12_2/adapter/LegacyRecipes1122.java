@@ -32,6 +32,7 @@ import net.neoforged.neoforge.common.crafting.IngredientType;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import org.kylebeep.legacyconnector.core.recipe.GridPlace;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.Registries1122;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122;
@@ -121,9 +122,11 @@ public final class LegacyRecipes1122 {
         }
     }
 
-    /** The grid as the legacy code expects it: a crafting table's 3x3 (or larger), the trimmed input at the given offset (upper left by default). */
+    /** The grid as the legacy code expects it: the one the input was cut out of when it lies at its own place, else a 3x3 (or larger) with the input at the offset. */
     private static InventoryCrafting grid(CraftingInput input, int offsetX, int offsetY) {
-        InventoryCrafting grid = new InventoryCrafting(window(), Math.max(3, input.width() + offsetX), Math.max(3, input.height() + offsetY));
+        boolean own = GridPlace.known(input) && GridPlace.left(input) == offsetX && GridPlace.top(input) == offsetY;
+        InventoryCrafting grid = new InventoryCrafting(window(), own ? GridPlace.width(input) : Math.max(3, input.width() + offsetX),
+                own ? GridPlace.height(input) : Math.max(3, input.height() + offsetY));
         for (int y = 0; y < input.height(); y++) {
             for (int x = 0; x < input.width(); x++) {
                 grid.mcc$fill(x + offsetX + (y + offsetY) * grid.getWidth(), Stacks1122.fromModern(input.getItem(x, y)));
@@ -140,9 +143,10 @@ public final class LegacyRecipes1122 {
      */
     private static final java.util.Map<String, int[]> PLACED = new java.util.concurrent.ConcurrentHashMap<>();
 
-    private static int[] placement(String name) {
+    /** The place of the last match; without one the input's own. */
+    private static int[] placement(String name, CraftingInput input) {
         int[] p = PLACED.get(name);
-        return p == null ? new int[] {0, 0} : p;
+        return p == null ? new int[] {GridPlace.left(input), GridPlace.top(input)} : p;
     }
 
     private static void failed(String name, Throwable e) {
@@ -204,7 +208,7 @@ public final class LegacyRecipes1122 {
             var to = s.isEmpty() ? null : subst.get(s.getItem());
             items.add(to == null ? s : s.transmuteCopy(to, s.getCount()));
         }
-        return CraftingInput.of(input.width(), input.height(), items);
+        return GridPlace.same(input, CraftingInput.of(input.width(), input.height(), items));
     }
 
     private static boolean matchesAsIs(String name, CraftingInput input, Level level) {
@@ -212,16 +216,16 @@ public final class LegacyRecipes1122 {
         if (r == null || input.isEmpty()) return false;
         try {
             var world = WorldBridge1122.wrap(level);
+            // where the items lie, as 1.12.2 asked; then elsewhere, for recipe viewers, which lay a shape out without its empty edge
+            int left = GridPlace.left(input), top = GridPlace.top(input);
+            InventoryCrafting own = grid(input, left, top);
+            if (r.matches(own, world)) return placed(name, r, own, left, top, true);
             int gw = Math.max(3, input.width()), gh = Math.max(3, input.height());
             for (int oy = 0; oy <= gh - input.height(); oy++) {
                 for (int ox = 0; ox <= gw - input.width(); ox++) {
+                    if (ox == left && oy == top) continue;
                     InventoryCrafting grid = grid(input, ox, oy);
-                    if (!r.matches(grid, world)) continue;
-                    var out = r.getCraftingResult(grid);
-                    if (out == null || out.isEmpty()) return false;
-                    if (ox == 0 && oy == 0) PLACED.remove(name);
-                    else PLACED.put(name, new int[] {ox, oy});
-                    return true;
+                    if (r.matches(grid, world)) return placed(name, r, grid, ox, oy, false);
                 }
             }
             return false;
@@ -231,11 +235,19 @@ public final class LegacyRecipes1122 {
         }
     }
 
+    private static boolean placed(String name, IRecipe r, InventoryCrafting grid, int x, int y, boolean own) {
+        var out = r.getCraftingResult(grid);
+        if (out == null || out.isEmpty()) return false;
+        if (own) PLACED.remove(name);
+        else PLACED.put(name, new int[] {x, y});
+        return true;
+    }
+
     private static ItemStack assemble(String name, CraftingInput input) {
         IRecipe r = legacy(name);
         if (r == null) return ItemStack.EMPTY;
         try {
-            int[] at = placement(name);
+            int[] at = placement(name, input);
             var out = r.getCraftingResult(grid(substitute(input, SUBSTITUTED.get(name)), at[0], at[1]));
             // an addon's result swap (LegacyRecipes.resultAs), as the displayed recipe shows it
             return out == null ? ItemStack.EMPTY : org.kylebeep.legacyconnector.api.internal.RecipeRewrites.swapped(Stacks1122.toModern(out).copy());
@@ -261,7 +273,7 @@ public final class LegacyRecipes1122 {
         IRecipe r = legacy(name);
         if (r == null || onlyOwn && !OWN_LEFTOVERS.get(r.getClass())) return null;
         try {
-            int[] at = placement(name);
+            int[] at = placement(name, input);
             InventoryCrafting grid = grid(substitute(input, SUBSTITUTED.get(name)), at[0], at[1]);
             var left = r.getRemainingItems(grid);
             NonNullList<ItemStack> out = NonNullList.withSize(input.size(), ItemStack.EMPTY);

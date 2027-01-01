@@ -70,7 +70,7 @@ public abstract class CraftingInputPlace1201Mixin implements CutGrid1201 {
     private static void legacyconnector$cut(int width, int height, List<ItemStack> items, CallbackInfoReturnable<CraftingInput.Positioned> cir) {
         CraftingInput.Positioned cut = cir.getReturnValue();
         CraftingInput input = cut.input();
-        if (input == CraftingInput.EMPTY || input.width() == width && input.height() == height) return;
+        if (input == CraftingInput.EMPTY) return;
         ((CutGrid1201) input).legacyconnector$cutFrom(width, height, cut.left(), cut.top());
     }
 }

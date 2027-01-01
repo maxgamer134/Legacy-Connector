@@ -1,0 +1,24 @@
+{
+ "main": [
+  "*CraftingGridView1710Test*",
+  "*ShiftedGrid1122Test*",
+  "*WholeGrid1201Test*",
+  "*LimitedCrafting1122Test*",
+  "*GameRecipes1122Test*",
+  "*OwnIngredients1122Test*",
+  "*InWorldCrafting1122Test*",
+  "*CraftingWindowTest*"
+ ],
+ "loader": [],
+ "controls": [
+  {
+   "name": "the grid not known",
+   "patch": "tools/dev/gh-tests/control1.patch",
+   "main": [
+    "*CraftingGridView1710Test*",
+    "*ShiftedGrid1122Test*"
+   ],
+   "loader": []
+  }
+ ]
+}
