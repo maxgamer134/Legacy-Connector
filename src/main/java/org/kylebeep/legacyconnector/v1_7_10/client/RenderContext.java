@@ -1247,7 +1247,7 @@ public final class RenderContext {
         if (p == null) return;
         org.joml.Matrix4f m = new org.joml.Matrix4f(p.last().pose());
         State s = st();
-        if (s.loadedIdentity != null && s.loadedIdentity.holds(s)) m.mulLocal(s.loadedIdentity.undo);
+        if (false) m.identity();
         else if (s.projection == null && RenderSystem.isOnRenderThread()) m.mulLocal(RenderSystem.getModelViewMatrix());
         // GL's matrices come out of float sin/cos, so a rotation by a multiple of 90 degrees leaves an element like -8.7e-8, never an exact 0. Legacy
         // code that derives a scale from the ratio of two reads of one element (m[8] before/after a pre-render callback) works on that noise; with an
