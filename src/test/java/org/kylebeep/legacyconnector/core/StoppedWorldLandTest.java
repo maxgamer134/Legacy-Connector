@@ -8,11 +8,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.kylebeep.legacyconnector.SavedLand;
 
 /** A mod asks the world that was open before for a block: its server has ended, and the question must not wait for it. */
 class StoppedWorldLandTest {
+    @BeforeAll
+    static void boot() {
+        org.kylebeep.legacyconnector.GameForTests.boot();
+    }
+
     @Test
     void onlyAnEndedServerDoesNotAnswer() throws InterruptedException {
         assertFalse(StoppedWorldLand.nobodyAnswers(Thread.currentThread()), "the server that runs");
