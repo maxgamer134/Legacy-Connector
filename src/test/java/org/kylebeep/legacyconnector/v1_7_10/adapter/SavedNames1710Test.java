@@ -164,6 +164,8 @@ class SavedNames1710Test {
             assertEquals("savedMultipart", ((Holder) host.legacy()).data.getString("id"));
             assertEquals(41, saved(host).getCompound("legacy").getInt("stored"));
         }
+        assertNull(TileEntityBridge.create("mcc:TileMultipart_cmp$$13"), "a client whose game made no such class waits for the mod's packet; the reader is for saved data only");
+        assertInstanceOf(Store.class, TileEntityBridge.create("mcc:" + Store.class.getName()), "a class that is there can be made by its name");
         byName.remove("savedMultipart");
         CompoundTag tag = hosted(data("mcc:TileMultipart_cmp$$13"));
         var host = read(Blocks.STONE, tag);

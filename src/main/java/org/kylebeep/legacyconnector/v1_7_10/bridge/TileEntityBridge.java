@@ -206,10 +206,11 @@ public final class TileEntityBridge {
 
     /** Creates a registered tile with its constructor defaults, before the mod's description packet supplies its client state. */
     public static TileEntity create(String id) {
-        id = current(id);
+        // the class itself: what a mod registered to read the data of its made classes is not what stands in the server's world
         Class<? extends TileEntity> cls = classOf(id);
+        if (cls == null) cls = resolveFallback(id);
         if (cls == null) {
-            LOG.warn("Skipping legacy tile entity with unknown id {}", id);
+            if (!knows(id)) LOG.warn("Skipping legacy tile entity with unknown id {}", id);
             return null;
         }
         try {

@@ -255,7 +255,8 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
 
     /** What a mod put in the place of this tile entity into the table of a chunk that is being read: the old games kept the object and told neither of the two. */
     public void arriveWith(TileEntity te) {
-        if (te != legacy) unknown = lent = null;
+        if (te == legacy) return; // it still waits to be told that it is in the world
+        unknown = lent = null;
         legacy = te;
         pending = null;
         createFailed = false;
