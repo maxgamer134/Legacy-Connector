@@ -33,14 +33,30 @@ public class SPacketUpdateHealth implements Packet<INetHandlerPlayClient> {
     }
 
 
+    public float getHealth() {
+        return health;
+    }
+
+    public int getFoodLevel() {
+        return foodLevel;
+    }
+
+    public float getSaturationLevel() {
+        return saturationLevel;
+    }
+
     @Override
     public void readPacketData(PacketBuffer buf) throws IOException {
-        // read by the modern client from the modern packet
+        health = buf.readFloat();
+        foodLevel = buf.readVarInt();
+        saturationLevel = buf.readFloat();
     }
 
     @Override
     public void writePacketData(PacketBuffer buf) throws IOException {
-        // written as the modern packet
+        buf.writeFloat(health);
+        buf.writeVarInt(foodLevel);
+        buf.writeFloat(saturationLevel);
     }
 
     @Override

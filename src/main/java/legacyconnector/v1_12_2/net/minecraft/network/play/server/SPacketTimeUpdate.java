@@ -35,12 +35,16 @@ public class SPacketTimeUpdate implements Packet<INetHandlerPlayClient> {
 
     @Override
     public void readPacketData(PacketBuffer buf) throws IOException {
-        // read by the modern client from the modern packet
+        totalWorldTime = buf.readLong();
+        long time = buf.readLong();
+        doDaylightCycle = time >= 0;
+        worldTime = Math.abs(time);
     }
 
     @Override
     public void writePacketData(PacketBuffer buf) throws IOException {
-        // written as the modern packet
+        buf.writeLong(totalWorldTime);
+        buf.writeLong(getWorldTime());
     }
 
     @Override
@@ -57,7 +61,8 @@ public class SPacketTimeUpdate implements Packet<INetHandlerPlayClient> {
         return totalWorldTime;
     }
 
+    /** Negative while the daylight cycle stands still (-1 for the time 0). */
     public long getWorldTime() {
-        return worldTime;
+        return doDaylightCycle ? worldTime : worldTime == 0 ? -1 : -worldTime;
     }
 }

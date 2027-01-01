@@ -71,12 +71,27 @@ public class SPacketJoinGame implements Packet<INetHandlerPlayClient> {
 
     @Override
     public void readPacketData(PacketBuffer buf) throws IOException {
-        // the modern client reads the modern login packet
+        playerId = buf.readInt();
+        int mode = buf.readUnsignedByte();
+        hardcoreMode = (mode & 8) == 8;
+        gameType = GameType.getByID(mode & -9);
+        dimension = buf.readInt();
+        difficulty = EnumDifficulty.getDifficultyEnum(buf.readUnsignedByte());
+        maxPlayers = buf.readUnsignedByte();
+        worldType = WorldType.byName(buf.readString(32767));
+        if (worldType == null) worldType = WorldType.DEFAULT;
+        reducedDebugInfo = buf.readBoolean();
     }
 
     @Override
     public void writePacketData(PacketBuffer buf) throws IOException {
-        // never sent (see the class comment)
+        buf.writeInt(playerId);
+        buf.writeByte(hardcoreMode ? gameType.getID() | 8 : gameType.getID());
+        buf.writeInt(dimension);
+        buf.writeByte(difficulty.getId());
+        buf.writeByte(maxPlayers);
+        buf.writeString(worldType.getName());
+        buf.writeBoolean(reducedDebugInfo);
     }
 
     @Override

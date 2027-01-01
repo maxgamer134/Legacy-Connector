@@ -70,12 +70,35 @@ public class SPacketExplosion implements Packet<INetHandlerPlayClient> {
 
     @Override
     public void readPacketData(PacketBuffer buf) throws IOException {
-        // read by the modern client from the modern packet
+        posX = buf.readFloat();
+        posY = buf.readFloat();
+        posZ = buf.readFloat();
+        strength = buf.readFloat();
+        int count = buf.readInt();
+        affectedBlockPositions = new ArrayList<>();
+        int x = (int) posX, y = (int) posY, z = (int) posZ;
+        for (int i = 0; i < count; i++) affectedBlockPositions.add(new BlockPos(buf.readByte() + x, buf.readByte() + y, buf.readByte() + z));
+        motionX = buf.readFloat();
+        motionY = buf.readFloat();
+        motionZ = buf.readFloat();
     }
 
     @Override
     public void writePacketData(PacketBuffer buf) throws IOException {
-        // written as the modern packet
+        buf.writeFloat((float) posX);
+        buf.writeFloat((float) posY);
+        buf.writeFloat((float) posZ);
+        buf.writeFloat(strength);
+        buf.writeInt(affectedBlockPositions.size());
+        int x = (int) posX, y = (int) posY, z = (int) posZ;
+        for (BlockPos pos : affectedBlockPositions) {
+            buf.writeByte(pos.getX() - x);
+            buf.writeByte(pos.getY() - y);
+            buf.writeByte(pos.getZ() - z);
+        }
+        buf.writeFloat(motionX);
+        buf.writeFloat(motionY);
+        buf.writeFloat(motionZ);
     }
 
     @Override

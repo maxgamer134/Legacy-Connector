@@ -47,12 +47,16 @@ public class SPacketBlockBreakAnim implements Packet<INetHandlerPlayClient> {
 
     @Override
     public void readPacketData(PacketBuffer buf) throws IOException {
-        // read by the modern client from the modern packet
+        breakerId = buf.readVarInt();
+        position = buf.readBlockPos();
+        progress = buf.readUnsignedByte();
     }
 
     @Override
     public void writePacketData(PacketBuffer buf) throws IOException {
-        // written as the modern packet
+        buf.writeVarInt(breakerId);
+        buf.writeBlockPos(position);
+        buf.writeByte(progress);
     }
 
     @Override

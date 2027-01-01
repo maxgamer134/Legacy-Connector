@@ -46,12 +46,19 @@ public class SPacketRespawn implements Packet<INetHandlerPlayClient> {
 
     @Override
     public void readPacketData(PacketBuffer buf) throws IOException {
-        // read by the modern client from the modern packet
+        dimensionID = buf.readInt();
+        difficulty = EnumDifficulty.getDifficultyEnum(buf.readUnsignedByte());
+        gameType = GameType.getByID(buf.readUnsignedByte());
+        worldType = WorldType.byName(buf.readString(32767));
+        if (worldType == null) worldType = WorldType.DEFAULT;
     }
 
     @Override
     public void writePacketData(PacketBuffer buf) throws IOException {
-        // written as the modern packet
+        buf.writeInt(dimensionID);
+        buf.writeByte(difficulty.getId());
+        buf.writeByte(gameType.getID());
+        buf.writeString(worldType.getName());
     }
 
     @Override

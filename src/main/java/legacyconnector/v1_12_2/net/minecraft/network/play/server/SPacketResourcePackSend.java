@@ -29,12 +29,14 @@ public class SPacketResourcePackSend implements Packet<INetHandlerPlayClient> {
 
     @Override
     public void readPacketData(PacketBuffer buf) throws IOException {
-        // read by the modern client from the modern packet
+        url = buf.readString(32767);
+        hash = buf.readString(40);
     }
 
     @Override
     public void writePacketData(PacketBuffer buf) throws IOException {
-        // written as the modern packet
+        buf.writeString(url);
+        buf.writeString(hash);
     }
 
     @Override

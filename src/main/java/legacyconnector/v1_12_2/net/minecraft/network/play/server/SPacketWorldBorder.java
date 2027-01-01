@@ -40,7 +40,14 @@ public class SPacketWorldBorder implements Packet<INetHandlerPlayClient> {
 
     @Override
     public net.minecraft.network.protocol.Packet<?> mcc$modern() {
-        if (action == null || border == null) return null;
+        if (action == null) return null;
+        // one that was read describes a border of its own
+        var border = this.border;
+        if (border == null) {
+            var described = new legacyconnector.v1_12_2.net.minecraft.world.border.WorldBorder();
+            apply(described);
+            border = described.mcc$modern();
+        }
         return switch (action) {
             case SET_SIZE -> new net.minecraft.network.protocol.game.ClientboundSetBorderSizePacket(border);
             case LERP_SIZE -> new net.minecraft.network.protocol.game.ClientboundSetBorderLerpSizePacket(border);
@@ -51,18 +58,97 @@ public class SPacketWorldBorder implements Packet<INetHandlerPlayClient> {
         };
     }
 
+    /** Changes {@code border} as the packet says. */
+    public void apply(legacyconnector.v1_12_2.net.minecraft.world.border.WorldBorder border) {
+        switch (action) {
+            case SET_SIZE -> border.setTransition(targetSize);
+            case LERP_SIZE -> border.setTransition(diameter, targetSize, timeUntilTarget);
+            case SET_CENTER -> border.setCenter(centerX, centerZ);
+            case INITIALIZE -> {
+                border.setCenter(centerX, centerZ);
+                if (timeUntilTarget > 0) border.setTransition(diameter, targetSize, timeUntilTarget);
+                else border.setTransition(targetSize);
+                border.setSize(size);
+                border.setWarningDistance(warningDistance);
+                border.setWarningTime(warningTime);
+            }
+            case SET_WARNING_TIME -> border.setWarningTime(warningTime);
+            case SET_WARNING_BLOCKS -> border.setWarningDistance(warningDistance);
+        }
+    }
+
     public enum Action {
         SET_SIZE, LERP_SIZE, SET_CENTER, INITIALIZE, SET_WARNING_TIME, SET_WARNING_BLOCKS
     }
 
     @Override
     public void readPacketData(PacketBuffer buf) throws IOException {
-        // read by the modern client from the modern packet
+        action = buf.readEnumValue(Action.class);
+        switch (action) {
+            case SET_SIZE -> {
+                targetSize = buf.readDouble();
+            }
+            case LERP_SIZE -> {
+                diameter = buf.readDouble();
+                targetSize = buf.readDouble();
+                timeUntilTarget = buf.readVarLong();
+            }
+            case SET_CENTER -> {
+                centerX = buf.readDouble();
+                centerZ = buf.readDouble();
+            }
+            case INITIALIZE -> {
+                centerX = buf.readDouble();
+                centerZ = buf.readDouble();
+                diameter = buf.readDouble();
+                targetSize = buf.readDouble();
+                timeUntilTarget = buf.readVarLong();
+                size = buf.readVarInt();
+                warningDistance = buf.readVarInt();
+                warningTime = buf.readVarInt();
+            }
+            case SET_WARNING_TIME -> {
+                warningTime = buf.readVarInt();
+            }
+            case SET_WARNING_BLOCKS -> {
+                warningDistance = buf.readVarInt();
+            }
+        }
     }
 
     @Override
     public void writePacketData(PacketBuffer buf) throws IOException {
-        // written as the modern packet
+        buf.writeEnumValue(action);
+        switch (action) {
+            case SET_SIZE -> {
+                buf.writeDouble(targetSize);
+            }
+            case LERP_SIZE -> {
+                buf.writeDouble(diameter);
+                buf.writeDouble(targetSize);
+                buf.writeVarLong(timeUntilTarget);
+            }
+            case SET_CENTER -> {
+                buf.writeDouble(centerX);
+                buf.writeDouble(centerZ);
+            }
+            case INITIALIZE -> {
+                buf.writeDouble(centerX);
+                buf.writeDouble(centerZ);
+                buf.writeDouble(diameter);
+                buf.writeDouble(targetSize);
+                buf.writeVarLong(timeUntilTarget);
+                buf.writeVarInt(size);
+                buf.writeVarInt(warningDistance);
+                buf.writeVarInt(warningTime);
+            }
+            case SET_WARNING_TIME -> {
+                buf.writeVarInt(warningTime);
+            }
+            case SET_WARNING_BLOCKS -> {
+                buf.writeVarInt(warningDistance);
+            }
+        }
     }
 
     @Override

@@ -30,12 +30,20 @@ public class SPacketMultiBlockChange implements Packet<INetHandlerPlayClient> {
 
     @Override
     public void readPacketData(PacketBuffer buf) throws IOException {
-        // read by the modern client from the modern packets
+        chunkPos = new ChunkPos(buf.readInt(), buf.readInt());
+        changedBlocks = new BlockUpdateData[buf.readVarInt()];
+        for (int i = 0; i < changedBlocks.length; i++) changedBlocks[i] = new BlockUpdateData(buf.readShort(), legacyconnector.v1_12_2.net.minecraft.block.Block.BLOCK_STATE_IDS.getByValue(buf.readVarInt()));
     }
 
     @Override
     public void writePacketData(PacketBuffer buf) throws IOException {
-        // written as the modern packets
+        buf.writeInt(chunkPos.x);
+        buf.writeInt(chunkPos.z);
+        buf.writeVarInt(changedBlocks.length);
+        for (BlockUpdateData changed : changedBlocks) {
+            buf.writeShort(changed.getOffset());
+            buf.writeVarInt(legacyconnector.v1_12_2.net.minecraft.block.Block.BLOCK_STATE_IDS.get(changed.getBlockState()));
+        }
     }
 
     @Override

@@ -20,17 +20,25 @@ public class SPacketCamera implements Packet<INetHandlerPlayClient> {
 
     @Override
     public net.minecraft.network.protocol.Packet<?> mcc$modern() {
-        return target == null ? null : new net.minecraft.network.protocol.game.ClientboundSetCameraPacket(target);
+        if (target != null) return new net.minecraft.network.protocol.game.ClientboundSetCameraPacket(target);
+        // one that was read knows the number only
+        return net.minecraft.network.protocol.game.ClientboundSetCameraPacket.STREAM_CODEC.decode(
+                new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer()).writeVarInt(entityId));
+    }
+
+    /** The entity the client is to look from, null when the world does not have it. */
+    public legacyconnector.v1_12_2.net.minecraft.entity.Entity getEntity(legacyconnector.v1_12_2.net.minecraft.world.World worldIn) {
+        return worldIn.getEntityByID(entityId);
     }
 
     @Override
     public void readPacketData(PacketBuffer buf) throws IOException {
-        // read by the modern client from the modern packet
+        entityId = buf.readVarInt();
     }
 
     @Override
     public void writePacketData(PacketBuffer buf) throws IOException {
-        // written as the modern packet
+        buf.writeVarInt(entityId);
     }
 
     @Override
