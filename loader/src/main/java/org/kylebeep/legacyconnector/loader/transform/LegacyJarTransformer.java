@@ -331,6 +331,8 @@ public final class LegacyJarTransformer {
         /** Legacy API this jar needs synthesized (see {@code SynthJarBuilder}). */
         public final SynthDemand demand = new SynthDemand();
         public final List<String> notes = new ArrayList<>();
+        /** 1.7.10: every handler of the jar's mixins on the game's own classes and what became of it ({@link MixinsInPlace1710}), for the offline check. */
+        public final List<String> mixinsInPlace = new ArrayList<>();
         /** 1.20.1 pipeline: what became of the jar's mixins, for the offline survey ({@link Mixin1201Survey}); null when the jar went another way. */
         Mixin1201.Stats mixins;
         public int classes;
@@ -1478,6 +1480,7 @@ public final class LegacyJarTransformer {
             MixinQueue.Decisions own = asked ? mixinDecisions.apply(jar, mods) : null;
             if (asked) TranslationDeps.record(SetAnswersHosted.MIXINS, "", () -> decisionsOf(own));
             result.notes.addAll(LegacyMixinConfigs.apply(jar, outResources, nodes, hierarchy, droppedMixins, remapper::map, mods, own, reducedMixins, inPlace));
+            result.mixinsInPlace.addAll(inPlace.table());
             for (String name : reducedMixins) outClasses.put(name + ".class", bytes(nodes.get(name)));
             java.util.Set<String> withoutHandlers = new java.util.HashSet<>(droppedMixins);
             withoutHandlers.addAll(reducedMixins);

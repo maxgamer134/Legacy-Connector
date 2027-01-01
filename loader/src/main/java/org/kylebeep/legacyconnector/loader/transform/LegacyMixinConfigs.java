@@ -86,6 +86,7 @@ final class LegacyMixinConfigs {
     /** As above; {@code inPlace}: takes what of the mixins on 1.7.10's own classes is applied to the layer's classes, and what is not. */
     static List<String> apply(LegacyJar jar, Map<String, byte[]> other, Map<String, ClassNode> nodes, Hierarchy hierarchy, java.util.Set<String> droppedOut,
             java.util.function.UnaryOperator<String> classMap, LegacyModSet mods, MixinQueue.Decisions own, java.util.Set<String> reducedOut, MixinsInPlace1710.Result inPlace) {
+        inPlace.state.classes(nodes);
         // 1.7.10 itself, not the versions hosted on it: their mixins name other methods
         boolean gameClasses = jar.version == org.kylebeep.legacyconnector.loader.LegacyVersion.V1_7_10 && (jar.sourceVersion == null || jar.sourceVersion == jar.version);
         java.util.Set<String> placed = gameClasses ? VanillaMixinHooks.placed(jar.mixinHooks, hierarchy.shim().places(), classMap) : java.util.Set.of();
@@ -189,6 +190,7 @@ final class LegacyMixinConfigs {
                         }
                         boolean fits = MixinInterfaceParts.reduce(node, hierarchy, changes);
                         MixinsInPlace1710.applied(node, changes, fits, reported, inPlace);
+                        inPlace.state.kept(cls, fits);
                         if (fits) {
                             // the mod casts the API class to the interfaces the mixin adds, whatever becomes of its changes to the game's code
                             ok.add(cls);
@@ -228,6 +230,7 @@ final class LegacyMixinConfigs {
                             kept++;
                         } else {
                             inPlace.dropped(pkg + m.getAsString().replace('.', '/'));
+                            inPlace.state.kept(pkg + m.getAsString().replace('.', '/'), false);
                             dropped.add(m.getAsString());
                             if (droppedOut != null) droppedOut.add((pkg + m.getAsString().replace('.', '/')).replace('/', '.'));
                         }
@@ -270,6 +273,7 @@ final class LegacyMixinConfigs {
                 notes.add("Mixin config " + name + " could not be read: " + ex);
             }
         }
+        inPlace.state.settle(inPlace);
         if (conditionsOff > 0) notes.add(conditionsOff + " mixin config(s) left out: the conditions the mod queues them with do not hold");
         if (toggledOff > 0) {
             int on = 0;

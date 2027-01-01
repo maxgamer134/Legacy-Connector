@@ -33,7 +33,8 @@ import org.objectweb.asm.tree.VarInsnNode;
  * where the mods' own calls and the mods' own subclasses meet them. The modern game's code does not go through these methods: a handler the run time has a
  * place for ({@link org.kylebeep.legacyconnector.loader.shim.ShimIndex#places}) runs there instead ({@link VanillaMixinHooks}) and never here as well.
  *
- * <p>Points inside a method (a call, a constant, a local variable) are not taken: the layer's methods have other code.
+ * <p>Points inside a method (a call, a constant, a local variable) are not taken: the layer's methods have other code. Nor is a handler that only throws, or
+ * a part of a change whose other parts are not applied ({@link MixinState1710}).
  */
 final class MixinsInPlace1710 {
     private static final String INJECTION = "Lorg/spongepowered/asm/mixin/injection/", EXTRAS = "Lcom/llamalad7/mixinextras/injector/";
@@ -51,6 +52,27 @@ final class MixinsInPlace1710 {
         final Set<String> applied = new TreeSet<>();
         /** Report name to the reason, of what {@link VanillaMixinHooks} does not report itself. */
         final Map<String, String> lost = new TreeMap<>();
+        /** What the mixins share: decides last, when it is known of every mixin of the jar what is left of it. */
+        final MixinState1710 state = new MixinState1710();
+        /** Every handler and replaced method that was looked at, with its kind, what it changes and what became of it: a table for the offline check. */
+        private final Map<String, String[]> verdicts = new TreeMap<>();
+
+        void verdict(ClassNode mixin, MethodNode m, String verdict) {
+            AnnotationNode a = change(m);
+            if (a == null) return;
+            verdicts.computeIfAbsent(mixin.name + "." + m.name + m.desc, k -> {
+                List<?> on = VanillaMixinHooks.list(VanillaMixinHooks.value(a, "method"));
+                return new String[] {"@" + a.desc.substring(a.desc.lastIndexOf('/') + 1, a.desc.length() - 1), String.join(",", MixinInterfaceParts.targets(mixin)),
+                        a.desc.equals(OVERWRITE) ? m.name + m.desc : String.join(" ", on.stream().map(String::valueOf).toList()), ""};
+            })[3] = verdict;
+        }
+
+        /** The table's lines: mixin and handler, kind, classes, methods, verdict. */
+        List<String> table() {
+            List<String> out = new ArrayList<>();
+            verdicts.forEach((k, v) -> out.add(k + "\t" + String.join("\t", v)));
+            return out;
+        }
 
         /** A mixin that is left out after all (it needs another one that is). */
         void dropped(String mixin) {
@@ -58,6 +80,9 @@ final class MixinsInPlace1710 {
                 if (!a.startsWith(mixin + ".")) continue;
                 applied.remove(a);
                 lost.put(a.substring(a.lastIndexOf('/') + 1), "it needs a mixin that is not applied");
+                verdicts.forEach((k, v) -> {
+                    if (k.startsWith(a + "(")) v[3] = "it needs a mixin that is not applied";
+                });
             }
         }
     }
@@ -80,10 +105,19 @@ final class MixinsInPlace1710 {
             else return Set.of(); // a mod's class: not this pass's business
         }
         Set<MethodNode> out = new LinkedHashSet<>();
+        result.state.read(mixin, hierarchy, reported);
+        Set<String> constructors = new HashSet<>();
+        for (ClassInfo t : targets) for (String key : t.methods.keySet()) if (key.startsWith("<init>(")) constructors.add(key);
         for (MethodNode m : mixin.methods) {
             AnnotationNode a = change(m);
-            if (a == null || placed.test(m.name)) continue;
-            String why = refused != null ? refused : (mixin.access & Opcodes.ACC_INTERFACE) != 0 ? "a mixin interface" : unfit(mixin, m, a, targets, hierarchy);
+            if (a == null) continue;
+            boolean there = placed.test(m.name);
+            String why = there ? "at a place of the run time" : refused != null ? refused : (mixin.access & Opcodes.ACC_INTERFACE) != 0 ? "a mixin interface"
+                    : result.state.alwaysThrows(mixin, m) ? "it only throws, and the layer's own code calls such methods" : unfit(mixin, m, a, targets, hierarchy, result.state);
+            result.verdict(mixin, m, why == null ? "applied" : why);
+            result.state.change(mixin, m, there, constructors,
+                    a.desc.equals(OVERWRITE) ? List.of(m.name + m.desc) : VanillaMixinHooks.list(VanillaMixinHooks.value(a, "method")));
+            if (there) continue;
             if (why == null) out.add(m);
             else if (!reported || a.desc.equals(OVERWRITE)) result.lost.put(label(mixin, m), why);
         }
@@ -97,8 +131,10 @@ final class MixinsInPlace1710 {
             if (applies && mixin.methods.contains(m)) {
                 result.applied.add(mixin.name + "." + m.name);
                 if (find(m, INJECT) != null) guard(mixin, m);
-            } else if (whole || !reported) {
-                result.lost.put(label(mixin, m), "it uses a member the layer's class does not have");
+            } else {
+                String why = "it uses a member the layer's class does not have";
+                result.verdict(mixin, m, why);
+                if (whole || !reported) result.lost.put(label(mixin, m), why);
             }
         }
     }
@@ -107,7 +143,11 @@ final class MixinsInPlace1710 {
         return name.startsWith("legacyconnector") || name.startsWith("net/minecraft/") || name.startsWith("net/minecraftforge/") || name.startsWith("cpw/mods/fml/");
     }
 
-    private static String label(ClassNode mixin, MethodNode m) {
+    static boolean isOverwrite(MethodNode m) {
+        return find(m, OVERWRITE) != null;
+    }
+
+    static String label(ClassNode mixin, MethodNode m) {
         return mixin.name.substring(mixin.name.lastIndexOf('/') + 1) + "." + m.name;
     }
 
@@ -125,7 +165,7 @@ final class MixinsInPlace1710 {
     }
 
     /** Why the change does not carry over to the layer's class, or null (its annotation is made exact then). */
-    private static String unfit(ClassNode mixin, MethodNode m, AnnotationNode a, List<ClassInfo> targets, Hierarchy hierarchy) {
+    private static String unfit(ClassNode mixin, MethodNode m, AnnotationNode a, List<ClassInfo> targets, Hierarchy hierarchy, MixinState1710 shared) {
         for (ClassInfo t : targets) if ((t.access & Opcodes.ACC_INTERFACE) != 0) return "a method of an interface";
         if (a.desc.equals(OVERWRITE)) return overwrite(mixin, m, targets, hierarchy);
         boolean inject = a.desc.equals(INJECT), variable = a.desc.equals(VARIABLE), returned = a.desc.equals(RETURNED);
@@ -185,6 +225,10 @@ final class MixinsInPlace1710 {
             }
         }
         if (targets.size() > 1 && exact.size() > named.size()) return "methods with different parameters";
+        if (exact.stream().anyMatch(k -> String.valueOf(k).startsWith("<init>("))) {
+            String emptied = shared.emptied(mixin, m, Set.copyOf(targets.stream().map(t -> t.name).toList()));
+            if (emptied != null) return "it empties the field " + emptied + ", which the layer's class uses";
+        }
         // the last return of the layer's method is not that of the game's: every return is the end of the method
         for (AnnotationNode at : tails) set(at, "value", "RETURN");
         set(a, "method", exact);
@@ -242,7 +286,7 @@ final class MixinsInPlace1710 {
         return null;
     }
 
-    private static boolean shadowed(ClassNode mixin, FieldInsnNode access) {
+    static boolean shadowed(ClassNode mixin, FieldInsnNode access) {
         for (var f : mixin.fields) {
             if (!f.name.equals(access.name)) continue;
             for (List<AnnotationNode> l : java.util.Arrays.asList(f.visibleAnnotations, f.invisibleAnnotations)) {
