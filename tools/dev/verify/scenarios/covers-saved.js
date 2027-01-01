@@ -95,4 +95,10 @@ function msSave() {
     s.executeBlocking(function() { s.saveEverything(false, true, false); });
     return 'saved';
 }
+// parts of ProjectRed (a red alloy wire, a latch) and of Mekanism (a basic universal cable)
+function msPart(what) {
+    var IS = msT('legacyconnector.v1_7_10.net.minecraft.item.ItemStack');
+    var item = what === 'wire' ? msT('mrtjp.projectred.ProjectRedTransmission').itemPartWire() : what === 'latch' ? msT('mrtjp.projectred.ProjectRedIntegration').itemPartGate2() : msT('mekanism.common.MekanismItems').PartTransmitter;
+    return msGive(IS.mcc$toModern(new IS(item, 1, what === 'latch' ? 13 : 0)));
+}
 'multipart helpers'
