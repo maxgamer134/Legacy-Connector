@@ -32,6 +32,14 @@ class OldTextures1165PassTest {
         assertEquals("glTexParameterfv", sent("org/lwjgl/opengl/GL11", "glTexParameterfv", "(II[F)V"));
     }
 
+    /** The helper keeps what it knows by the texture's name, and the driver gives a deleted name out again. */
+    @Test
+    void deletionsAreSeen() {
+        assertEquals("glDeleteTextures", sent("org/lwjgl/opengl/GL11", "glDeleteTextures", "(I)V"));
+        assertEquals("glDeleteTextures", sent("org/lwjgl/opengl/GL20C", "glDeleteTextures", "(Ljava/nio/IntBuffer;)V"));
+        assertEquals("glDeleteTextures", sent("org/lwjgl/opengl/GL30", "glDeleteTextures", "([I)V"));
+    }
+
     @Test
     void theGamesOwnNamesForThemDoToo() {
         assertEquals("glTexParameteri", sent("com/mojang/blaze3d/systems/RenderSystem", "texParameter", "(III)V"));

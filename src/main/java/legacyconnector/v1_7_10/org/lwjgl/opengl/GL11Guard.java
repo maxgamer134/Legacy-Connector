@@ -499,11 +499,11 @@ public class GL11Guard extends org.lwjgl.opengl.GL11 {
     }
 
     public static void glDeleteTextures(java.nio.IntBuffer p0) {
-        if (RenderSystem.isOnRenderThread()) org.lwjgl.opengl.GL11.glDeleteTextures(p0);
+        if (RenderSystem.isOnRenderThread()) org.kylebeep.legacyconnector.core.glsl.OldGlTextures.glDeleteTextures(p0);
     }
 
     public static void glDeleteTextures(int p0) {
-        if (RenderSystem.isOnRenderThread()) org.lwjgl.opengl.GL11.glDeleteTextures(p0);
+        if (RenderSystem.isOnRenderThread()) org.kylebeep.legacyconnector.core.glsl.OldGlTextures.glDeleteTextures(p0);
     }
 
     public static void glGetClipPlane(int p0, java.nio.DoubleBuffer p1) {
@@ -2070,7 +2070,7 @@ public class GL11Guard extends org.lwjgl.opengl.GL11 {
     }
 
     public static void glDeleteTextures(int[] p0) {
-        if (RenderSystem.isOnRenderThread()) org.lwjgl.opengl.GL11.glDeleteTextures(p0);
+        if (RenderSystem.isOnRenderThread()) org.kylebeep.legacyconnector.core.glsl.OldGlTextures.glDeleteTextures(p0);
     }
 
     public static void glGetClipPlane(int p0, double[] p1) {

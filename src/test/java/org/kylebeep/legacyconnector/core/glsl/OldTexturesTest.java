@@ -241,6 +241,7 @@ class OldTexturesTest {
         OldTextures.image(2, TEX, 0, LUMINANCE_ALPHA, 1, 1, 1, 0, RGBA, BYTES, pixel);
         assertArrayEquals(new byte[] {1, 40}, uploaded(), "luminance is the red");
         assertFalse(OldTextures.image(2, TEX, 0, LUMINANCE, 1, 1, 1, 0, RGBA, BYTES, pixel), "the driver takes the red itself");
+        OldTextures.internal(TEX, 0, LUMINANCE); // as OldGlTextures goes on then
         assertFalse(OldTextures.part(2, TEX, 0, 0, 0, 0, 1, 1, 1, RGBA, BYTES, pixel));
     }
 
@@ -269,6 +270,51 @@ class OldTexturesTest {
         assertEquals(0.8f, calls.pixels.getFloat(4));
     }
 
+    /** A name deleted past the layer comes back for a new texture, which reads red to alpha until it is told otherwise. */
+    @Test
+    void aNameGivenOutAgainIsSetUpAgain() {
+        for (int internal : new int[] {ALPHA, DEPTH}) {
+            OldTextures.forget();
+            calls.all.clear();
+            OldTextures.internal(TEX, 0, internal);
+            OldTextures.forProgram(7, true);
+            String reads = calls.all.get(0);
+            calls.all.clear();
+            OldTextures.internal(TEX, 0, internal);
+            assertEquals(List.of(reads), calls.all);
+        }
+    }
+
+    @Test
+    void aDeletedNameIsForgotten() {
+        OldTextures.internal(TEX, 0, ALPHA);
+        OldTextures.deleted(0);
+        assertTrue(OldTextures.part(2, TEX, 0, 0, 0, 0, 1, 1, 1, RGBA, BYTES, bytes(1, 2, 3, 4)));
+        OldTextures.deleted(7);
+        calls.all.clear();
+        assertFalse(OldTextures.part(2, TEX, 0, 0, 0, 0, 1, 1, 1, RGBA, BYTES, bytes(1, 2, 3, 4)), "the game's texture now");
+        assertEquals(0x8058, OldTextures.internal(TEX, 0, 0x8058));
+        assertEquals(List.of(), calls.all);
+    }
+
+    /** Each of the three forms tells the record before the driver is asked. */
+    @Test
+    void everyDeletionIsSeen() throws Exception {
+        ClassNode node = new ClassNode();
+        try (var in = OldGlTextures.class.getResourceAsStream("OldGlTextures.class")) {
+            new ClassReader(in).accept(node, 0);
+        }
+        int n = 0;
+        for (MethodNode m : node.methods) {
+            if (!m.name.equals("glDeleteTextures")) continue;
+            List<String> order = new ArrayList<>();
+            for (AbstractInsnNode i : m.instructions) if (i instanceof MethodInsnNode c && (c.name.equals("deleted") || c.name.startsWith("gl"))) order.add(c.name);
+            assertEquals(List.of("deleted", "glDeleteTextures"), order, m.desc);
+            n++;
+        }
+        assertEquals(3, n);
+    }
+
     @Test
     void wrapModes() {
         assertEquals(0x812F, OldTextures.value(0x2802, 0x2900));
@@ -279,7 +325,7 @@ class OldTexturesTest {
     }
 
     private static boolean texture(String name) {
-        return name.matches("gl((Copy)?Tex(Sub)?Image[123]D|TexParameter(i|f|iv|fv))");
+        return name.matches("gl((Copy)?Tex(Sub)?Image[123]D|TexParameter(i|f|iv|fv)|DeleteTextures)");
     }
 
     /** The loader only changes the class of a 1.16.5 mod's call: each of LWJGL's has to be there. */
@@ -293,7 +339,7 @@ class OldTexturesTest {
                 n++;
             }
         }
-        assertTrue(n >= 71, "found " + n);
+        assertTrue(n >= 74, "found " + n);
     }
 
     /** The shim's calls end there as well, none at the driver. */
@@ -312,7 +358,7 @@ class OldTexturesTest {
                     there++;
                 }
             }
-            assertEquals(c.equals("GL12") ? 21 : 50, there, c);
+            assertEquals(c.equals("GL12") ? 21 : 53, there, c);
         }
     }
 }
