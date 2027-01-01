@@ -1,0 +1,66 @@
+# What mods of 1.7.10 and 1.12.2 do with a player's hands themselves, as the originals answered it (read in their bytecode):
+# - a block out of reach is dug through the player's manager: the reach was the packet handler's to check. Ended right after the start it stands (0.7 of the work is asked for), and the
+#   manager finishes it some ticks later;
+# - 1.7.10's tryUseItem puts the used stack into the current slot, whichever slot it came from;
+# - what a mod takes from the game's brewing stand stays taken after the world was left and opened again;
+# - a mod's own mouse helper decides how far the view turns (sensitivity 50 %: one step turns by 0.15 degrees).
+# judge: nothing to look at; the answers are the proof.
+mods: 1.7.10 IronChest-6.2.0
+mods: 1.12.2 ElevatorMod-1.12.2
+failures: all
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+cmd /gamerule doMobSpawning false
+cmd /fill -25 148 -2 25 148 2 minecraft:smooth_stone
+cmd /fill -25 149 -2 25 154 2 minecraft:air
+cmd /gamemode survival @s
+cmd /clear @s
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /setblock 20 149 0 minecraft:dirt
+cmd /setblock -20 149 0 minecraft:dirt
+wait 20
+js OldEntity=Java.type("org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge"); MidEntity=Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122"); ModernStack=Java.type("net.minecraft.world.item.ItemStack"); ModernItems=Java.type("net.minecraft.world.item.Items"); OldManager=Java.type("legacyconnector.v1_7_10.net.minecraft.server.management.ItemInWorldManager"); MidManager=Java.type("legacyconnector.v1_12_2.net.minecraft.server.management.PlayerInteractionManager"); OldWorld=Java.type("legacyconnector.v1_7_10.net.minecraft.world.World"); OldStack=Java.type("legacyconnector.v1_7_10.net.minecraft.item.ItemStack"); "ready"
+js WHAT=function(x){return R.onServer(function(p){return String(p.serverLevel().getBlockState(new R.BP(x,149,0)).getBlock());});}; "ready"
+# 1.7.10
+js DUG=R.onServer(function(p){var m=new OldManager(OldWorld.mcc$wrap(p.serverLevel()),p);m.onBlockClicked(20,149,0,1);m.uncheckedTryHarvestBlock(20,149,0);return "right after "+p.serverLevel().getBlockState(new R.BP(20,149,0)).getBlock();})
+expect ^right after Block\{minecraft:dirt\}$ :: DUG
+expect within 5 ^Block\{minecraft:air\}$ :: WHAT(20)
+# 1.12.2
+js DUG=R.onServer(function(p){var P=Java.type("legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos"),F=Java.type("legacyconnector.v1_12_2.net.minecraft.util.EnumFacing"),m=MidManager.mcc$of(MidEntity.wrap(p)),at=new P(-20,149,0);m.onBlockClicked(at,F.UP);m.blockRemoving(at);return "right after "+p.serverLevel().getBlockState(new R.BP(-20,149,0)).getBlock();})
+expect ^right after Block\{minecraft:dirt\}$ :: DUG
+expect within 5 ^Block\{minecraft:air\}$ :: WHAT(-20)
+# five snowballs in the fourth slot, a stone in the hand: one is thrown, the four go into the hand
+js USED=R.onServer(function(p){var v=p.getInventory();v.clearContent();v.selected=0;v.setItem(0,new ModernStack(ModernItems.STONE));v.setItem(3,new ModernStack(ModernItems.SNOWBALL,5));var m=new OldManager(OldWorld.mcc$wrap(p.serverLevel()),p),l=OldEntity.wrap(p);var did=m.tryUseItem(l,OldWorld.mcc$wrap(p.serverLevel()),R.field(l,"inventory").getStackInSlot(3));return "used "+did+", hand "+R.id(v.getItem(0))+" "+v.getItem(0).getCount();})
+expect ^used true, hand minecraft:snowball 4$ :: USED
+# the brewing stand stands far from the rest: nothing else makes its land unsaved
+cmd /tp @s 200.5 149 200.5 0 0
+cmd /fill 198 148 198 204 148 204 minecraft:smooth_stone
+cmd /setblock 202 149 202 minecraft:brewing_stand{Items:[{Slot:0b,id:"minecraft:potion",count:1,components:{"minecraft:potion_contents":{potion:"minecraft:healing"}}},{Slot:1b,id:"minecraft:potion",count:1,components:{"minecraft:potion_contents":{potion:"minecraft:healing"}}}]}
+cmd /tp @s 202.5 149 200.5 0 0
+wait 20
+reload
+wait 40
+js STAND=function(){return R.onServer(function(p){var be=p.serverLevel().getBlockEntity(new R.BP(202,149,202));return be==null?"no stand":"stand "+R.id(be.getItem(0))+" "+R.id(be.getItem(1));});}; "ready"
+expect ^stand minecraft:potion minecraft:potion$ :: STAND()
+js TAKEN=R.onServer(function(p){var s=OldWorld.mcc$wrap(p.serverLevel()).getTileEntity(202,149,202).decrStackSize(0,1);return "taken "+(s==null?"nothing":R.id(OldStack.mcc$toModern(s)));})
+expect ^taken minecraft:potion$ :: TAKEN
+reload
+wait 40
+expect ^stand minecraft:air minecraft:potion$ :: STAND()
+# the mouse goes 100 points to the right
+js MOVE=(function(){var m=Java.type("net.minecraft.client.MouseHandler").class.getDeclaredMethod("onMove",Java.to([Java.type("java.lang.Long").TYPE,Java.type("java.lang.Double").TYPE,Java.type("java.lang.Double").TYPE],"java.lang.Class[]"));m.setAccessible(true);return m;})(); "ready"
+js TURN=function(){return R.client(function(){var h=mc.mouseHandler,w=mc.getWindow().getWindow();mc.options.sensitivity().set(0.5);mc.setWindowActive(true);h.grabMouse();MOVE.invoke(h,w,300,200);h.handleAccumulatedMovement();var y=mc.player.getYRot();MOVE.invoke(h,w,350,200);MOVE.invoke(h,w,400,200);h.handleAccumulatedMovement();return "turned "+(Math.round((mc.player.getYRot()-y)*100)/100);});}; "ready"
+js FIRST=TURN()
+expect ^turned [1-9][\d.]*$ :: FIRST
+js OldHelper=Java.type("legacyconnector.v1_7_10.net.minecraft.util.MouseHelper"); MidHelper=Java.type("legacyconnector.v1_12_2.net.minecraft.util.MouseHelper"); OldMc=Java.type("legacyconnector.v1_7_10.net.minecraft.client.Minecraft"); MidMc=Java.type("legacyconnector.v1_12_2.net.minecraft.client.Minecraft"); GIVE=[0,0]; own=function(type){var h=new (Java.extend(type,{mouseXYChange:function(){h.deltaX=GIVE[0];h.deltaY=GIVE[1];}}))();return h;}; "ready"
+js OLDWAS=OldMc.mcc$get$mouseHelper(OldMc.getMinecraft()); OldMc.mcc$set$mouseHelper(OldMc.getMinecraft(),own(OldHelper)); NOW=TURN()
+expect ^turned 0$ :: NOW
+js GIVE=[10,0]; NOW=TURN()
+expect ^turned 1\.5$ :: NOW
+js OldMc.mcc$set$mouseHelper(OldMc.getMinecraft(),OLDWAS); NOW=TURN()
+expect ^turned [1-9][\d.]*$ :: NOW
+js GIVE=[0,0]; MIDWAS=MidMc.getMinecraft().mouseHelper; MidMc.getMinecraft().mouseHelper=own(MidHelper); NOW=TURN()
+expect ^turned 0$ :: NOW
+js GIVE=[-10,0]; NOW=TURN()
+expect ^turned -1\.5$ :: NOW
+js MidMc.getMinecraft().mouseHelper=MIDWAS; NOW=TURN()
+expect ^turned [1-9][\d.]*$ :: NOW
