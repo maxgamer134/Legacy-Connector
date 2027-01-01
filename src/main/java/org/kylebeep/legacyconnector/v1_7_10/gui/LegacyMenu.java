@@ -77,7 +77,7 @@ public class LegacyMenu extends AbstractContainerMenu {
     public void clicked(int slotId, int button, ClickType type, Player player) {
         followed.clickStarts();
         try {
-            click(slotId, button, type, player);
+            if (!followed.gone(slotId)) click(slotId, button, type, player);
         } finally {
             followed.clickEnds();
         }
@@ -231,6 +231,7 @@ public class LegacyMenu extends AbstractContainerMenu {
 
     @Override
     public boolean canTakeItemForPickAll(net.minecraft.world.item.ItemStack stack, net.minecraft.world.inventory.Slot slot) {
+        if (followed.gone(slot.index)) return false;
         if (slot instanceof LegacySlot legacySlot) {
             if (legacySlot.isAm2SpellBook() || preDragEra && isPhantom(legacySlot.legacy())) return false;
             // 1.7.10's double-click collect asked the container (func_94530_a, "can merge slot"): a ghost-item grid opts out there
@@ -241,6 +242,7 @@ public class LegacyMenu extends AbstractContainerMenu {
 
     @Override
     public boolean canDragTo(net.minecraft.world.inventory.Slot slot) {
+        if (followed.gone(slot.index)) return false;
         if (!(slot instanceof LegacySlot legacySlot)) return super.canDragTo(slot);
         return !(preDragEra && isPhantom(legacySlot.legacy())) && legacy.canDragIntoSlot(legacySlot.legacy());
     }

@@ -1,9 +1,17 @@
 package org.kylebeep.legacyconnector.compat.jade;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
+import java.util.function.Function;
+import java.util.function.Supplier;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.DiodeBlock;
@@ -96,7 +104,7 @@ final class LegacyJadeTop1122 {
     private static final class Blocks implements IBlockComponentProvider {
         @Override
         public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
-            draw(tooltip, accessor.getServerData(), accessor.getLevel().registryAccess());
+            draw(tooltip, accessor.getServerData(), accessor.getLevel().registryAccess(), () -> LegacyJade1122.said(accessor, config));
         }
 
         @Override
@@ -108,7 +116,7 @@ final class LegacyJadeTop1122 {
     private static final class Entities implements IEntityComponentProvider {
         @Override
         public void appendTooltip(ITooltip tooltip, EntityAccessor accessor, IPluginConfig config) {
-            draw(tooltip, accessor.getServerData(), accessor.getLevel().registryAccess());
+            draw(tooltip, accessor.getServerData(), accessor.getLevel().registryAccess(), () -> LegacyJade1122.said(accessor, config));
         }
 
         @Override
@@ -117,18 +125,34 @@ final class LegacyJadeTop1122 {
         }
     }
 
-    private static void draw(ITooltip tooltip, CompoundTag serverData, HolderLookup.Provider registries) {
+    private static void draw(ITooltip tooltip, CompoundTag serverData, HolderLookup.Provider registries, Supplier<WailaSaid1122> said) {
         if (serverData == null || !serverData.contains(TopServer1122.KEY)) return;
         try {
             // the box itself is a column: each of its parts is a line
             if (!(TopNode.decode(serverData.getCompound(TopServer1122.KEY)) instanceof TopNode.Layout root)) return;
-            for (TopNode part : root.children()) {
+            for (TopNode part : notSaid(root, serverData.getList(TopServer1122.MODS, Tag.TAG_STRING), said, node -> TopElements1122.words(node, registries))) {
                 IElement element = TopElements1122.of(part, registries);
                 if (element != null) tooltip.add(element);
             }
         } catch (RuntimeException e) {
             // a malformed tree draws nothing
         }
+    }
+
+    /** The parts of the box without what the mod that wrote them gave Waila in the same words. {@code mods}: whose each part is. */
+    static List<TopNode> notSaid(TopNode.Layout box, ListTag mods, Supplier<WailaSaid1122> said, Function<TopNode, String> text) {
+        List<TopNode> left = new ArrayList<>();
+        WailaSaid1122 waila = null;
+        for (int i = 0; i < box.children().size(); i++) {
+            TopNode part = box.children().get(i);
+            String of = mods.getString(i);
+            if (!of.isEmpty()) {
+                if (waila == null) waila = said.get();
+                part = waila.without(part, new HashSet<>(Arrays.asList(of.split(","))), text);
+            }
+            if (part != null) left.add(part);
+        }
+        return left;
     }
 
     /** Takes Jade's lines away that stand for what The One Probe would not have shown here. */

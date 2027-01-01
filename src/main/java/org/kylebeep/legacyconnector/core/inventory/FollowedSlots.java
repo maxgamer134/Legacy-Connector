@@ -67,12 +67,23 @@ public final class FollowedSlots {
         if (slot >= menu.slots.size()) waiting.put(slot, stack);
     }
 
+    /** The client's game mode has counted the slots by now and walks as many after the click: from here on they only grow, until the next look outside. */
     public void clickStarts() {
-        follow();
         clicks++;
+        try {
+            follow();
+        } catch (RuntimeException | LinkageError e) {
+            clicks--;
+            throw e;
+        }
     }
 
     public void clickEnds() {
         clicks--;
+    }
+
+    /** Whether the menu still has a slot that the old container has lost: it is not there for a click. */
+    public boolean gone(int slot) {
+        return slot >= wanted.getAsInt() && slot < menu.slots.size();
     }
 }

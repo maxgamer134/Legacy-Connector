@@ -23,7 +23,19 @@ public class ModuleRegistrar implements IWailaRegistrar, IWailaConfigHandler {
         return INSTANCE;
     }
 
-    public record Registration<P>(P provider, Class<?> target) {}
+    /** {@code by}: the mod whose plugin or message registered it, null when it came to the registrar in another way. */
+    public record Registration<P>(P provider, Class<?> target, String by) {
+        public Registration(P provider, Class<?> target) {
+            this(provider, target, null);
+        }
+    }
+
+    private String by;
+
+    /** Names the mod the registrations that follow belong to; null for none. */
+    public void mcc$by(String mod) {
+        by = mod;
+    }
 
     public final List<Registration<IWailaDataProvider>> stack = new ArrayList<>();
     public final List<Registration<IWailaDataProvider>> head = new ArrayList<>();
@@ -94,47 +106,47 @@ public class ModuleRegistrar implements IWailaRegistrar, IWailaConfigHandler {
 
     @Override
     public void registerStackProvider(IWailaDataProvider provider, Class<?> block) {
-        stack.add(new Registration<>(provider, block));
+        stack.add(new Registration<>(provider, block, by));
     }
 
     @Override
     public void registerHeadProvider(IWailaDataProvider provider, Class<?> block) {
-        head.add(new Registration<>(provider, block));
+        head.add(new Registration<>(provider, block, by));
     }
 
     @Override
     public void registerBodyProvider(IWailaDataProvider provider, Class<?> block) {
-        body.add(new Registration<>(provider, block));
+        body.add(new Registration<>(provider, block, by));
     }
 
     @Override
     public void registerTailProvider(IWailaDataProvider provider, Class<?> block) {
-        tail.add(new Registration<>(provider, block));
+        tail.add(new Registration<>(provider, block, by));
     }
 
     @Override
     public void registerNBTProvider(IWailaDataProvider provider, Class<?> block) {
-        nbt.add(new Registration<>(provider, block));
+        nbt.add(new Registration<>(provider, block, by));
     }
 
     @Override
     public void registerHeadProvider(IWailaEntityProvider provider, Class<?> entity) {
-        entityHead.add(new Registration<>(provider, entity));
+        entityHead.add(new Registration<>(provider, entity, by));
     }
 
     @Override
     public void registerBodyProvider(IWailaEntityProvider provider, Class<?> entity) {
-        entityBody.add(new Registration<>(provider, entity));
+        entityBody.add(new Registration<>(provider, entity, by));
     }
 
     @Override
     public void registerTailProvider(IWailaEntityProvider provider, Class<?> entity) {
-        entityTail.add(new Registration<>(provider, entity));
+        entityTail.add(new Registration<>(provider, entity, by));
     }
 
     @Override
     public void registerOverrideEntityProvider(IWailaEntityProvider provider, Class<?> entity) {
-        entityOverride.add(new Registration<>(provider, entity));
+        entityOverride.add(new Registration<>(provider, entity, by));
     }
 
     /** The entity Waila showed for the one it hit: what the first override provider of its class says (null shows none), else that entity. */
@@ -146,7 +158,7 @@ public class ModuleRegistrar implements IWailaRegistrar, IWailaConfigHandler {
 
     @Override
     public void registerNBTProvider(IWailaEntityProvider provider, Class<?> entity) {
-        entityNbt.add(new Registration<>(provider, entity));
+        entityNbt.add(new Registration<>(provider, entity, by));
     }
 
     @Override

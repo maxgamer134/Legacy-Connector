@@ -1,0 +1,188 @@
+# A mod that describes its blocks to Hwyla and to The One Probe in the same words has each line once in Jade's box; a line that differs stays.
+# Then the spread button of Crafting Tweaks: the slots' counts before and after. New and reopened world.
+#   NOPERF=1 tools/dev/verify-client.sh said-twice1122
+mods: 1.12.2 arcanearchives-0.2.0.25
+mods: 1.12.2 mysticallib-1.12.2-1.13
+mods: . Jade-1.21.1-NeoForge-15.10.6
+mods: 1.12.2 CraftingTweaks_1.12.2-8.1.9
+failures: all
+
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/arcane1122.js").normalize().toAbsolutePath()))
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/arcane1122-more.js").normalize().toAbsolutePath()))
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle true
+cmd /fill -12 149 -12 12 149 8 minecraft:bedrock
+cmd /fill -12 150 -12 12 154 8 minecraft:air
+cmd /gamemode survival @s
+cmd /clear @s
+slot 0
+cmd /tp @s 0.5 150 0.5 180 30
+wait 20
+js K.day=server.overworld().getDayTime(); K.day
+expect ^loaded arcanearchives=true craftingtweaks=true chest=true$ :: loaded("arcanearchives craftingtweaks")
+js function jadeLines(){var r=[];mc.executeBlocking(function(){var e=Java.type("snownee.jade.overlay.WailaTickHandler").instance().rootElement;if(e!=null)r=String(e.getTooltip().getMessage()).split("\n");});return r;} "ok"
+js function jade(){var r="jade "+jadeLines().join(" / ");log.info("ONCE "+r);return r;} "ok"
+js function twice(){var l=jadeLines(),d=l.filter(function(x,i){return x.trim()!=""&&l.indexOf(x)!=i;});return (d.length?d.length:"none")+" of "+l.length+" twice: "+d.join(" / ")+" | "+l.join(" / ");} "ok"
+js function grid(){return onServer(function(l,p){var m=p.containerMenu,o=[];for(var i=1;i<10;i++)o.push(m.slots.get(i).getItem().getCount());return "grid "+o.join(" ")+" mouse "+m.getCarried().getCount();});} "ok"
+cmd /tp @s 0.5 150 0.5 180 30
+wait 10
+slot 0
+js sGive(0,":radiant_chest",1)
+wait 5
+js cLook(0,149,-2,0.5,1,0.5)
+wait 3
+button 1 2
+wait 12
+cmd /tp @s 2.5 150 0.5 180 30
+wait 10
+slot 0
+js sGive(0,":radiant_trove",1)
+wait 5
+js cLook(2,149,-2,0.5,1,0.5)
+wait 3
+button 1 2
+wait 12
+cmd /tp @s -1.5 150 0.5 180 30
+wait 10
+slot 0
+js sGive(0,":radiant_resonator",1)
+wait 5
+js cLook(-2,149,-2,0.5,1,0.5)
+wait 3
+button 1 2
+wait 12
+cmd /tp @s 0.5 150 0.5 180 30
+wait 10
+slot 8
+js sGive(8,"air",1)
+wait 5
+js cLook(0,150,-2,0.5,0.5,0.5)
+wait 3
+button 1 2
+wait 10
+js cPress(97,243,0)
+wait 5
+type oakbox
+wait 5
+close
+wait 10
+cmd /tp @s 0.5 150 0.5 180 30
+wait 10
+js cLook(0,150,-2)
+wait 30
+js jade()
+expect / Name: oakbox( /|$) :: jade()
+expect ^none of \d+ twice: :: twice()
+shot said-chest
+cmd /tp @s 2.5 150 0.5 180 30
+wait 10
+js cLook(2,150,-2)
+wait 30
+js jade()
+expect / Empty\.( /|$) :: jade()
+expect / 0 of: Air( /|$) :: jade()
+expect ^none of \d+ twice: :: twice()
+shot said-trove-empty
+js sPipe(2,150,-2,"UP","redstone",100)
+wait 20
+cmd /tp @s 2.5 150 0.5 180 30
+wait 10
+js cLook(2,150,-2)
+wait 30
+js jade()
+expect / 100 of: Redstone Dust( /|$) :: jade()
+expect ^none of \d+ twice: :: twice()
+shot said-trove
+cmd /tp @s -1.5 150 0.5 180 30
+wait 10
+js cLook(-2,150,-2)
+wait 30
+js jade()
+expect / Progress: \d+%( /|$) :: jade()
+expect / Resonating( /|$) :: jade()
+expect ^none of \d+ twice: :: twice()
+shot said-resonator
+reload
+wait 60
+cmd /tp @s 0.5 150 0.5 180 30
+wait 10
+js cLook(0,150,-2)
+wait 30
+js jade()
+expect / Name: oakbox( /|$) :: jade()
+expect ^none of \d+ twice: :: twice()
+cmd /tp @s 2.5 150 0.5 180 30
+wait 10
+js cLook(2,150,-2)
+wait 30
+js jade()
+expect / 100 of: Redstone Dust( /|$) :: jade()
+expect ^none of \d+ twice: :: twice()
+shot said-trove-reopened
+cmd /tp @s -1.5 150 0.5 180 30
+wait 10
+js cLook(-2,150,-2)
+wait 30
+js jade()
+expect / Progress: \d+%( /|$) :: jade()
+expect / Resonating( /|$) :: jade()
+expect ^none of \d+ twice: :: twice()
+expect ^day runs true :: dayRuns()
+
+# ==================== Crafting Tweaks: button 1 evens out, with Shift it spreads (DefaultProviderV2Impl.balanceGrid, spreadGrid)
+cmd /tp @s 4.5 150 0.5 180 30
+wait 10
+slot 0
+js sGive(0,":radiant_crafting_table",1)
+wait 5
+js cLook(4,149,-2,0.5,1,0.5)
+wait 3
+button 1 2
+wait 12
+js sGive(9,"cobblestone",9)
+wait 5
+cmd /tp @s 4.5 150 0.5 180 30
+wait 10
+slot 8
+js sGive(8,"air",1)
+wait 5
+js cLook(4,150,-2,0.5,0.5,0.5)
+wait 3
+button 1 2
+wait 10
+expect ^buttons [3-9] :: cButtons()
+js cClick(10,0)
+wait 5
+js cClick(1,0)
+wait 10
+expect ^grid 9 0 0 0 0 0 0 0 0 mouse 0$ :: grid()
+shot spread-before
+js cButton(1)
+wait 10
+expect ^grid 9 0 0 0 0 0 0 0 0 mouse 0$ :: grid()
+js Java.type("legacyconnector.v1_7_10.org.lwjgl.input.Keyboard").mcc$forceKey(42,true); "shift down"
+wait 3
+js cButton(1)
+wait 10
+js Java.type("legacyconnector.v1_7_10.org.lwjgl.input.Keyboard").mcc$forceKey(42,false); "shift up"
+expect ^grid 1 1 1 1 1 1 1 1 1 mouse 0$ :: grid()
+expect ^all cobblestone 9$ :: sAll("cobblestone")
+shot spread-after
+# the old container loses its last slot while the window is open, then two presses on it and one on the next with no frame between them: nothing is taken, nothing breaks
+js sGive(8,"diamond",3)
+wait 10
+js onServer(function(l,p){var o=p.containerMenu.legacy().inventorySlots;K.lastS=o.get(o.size()-1);o.remove(K.lastS);return "server "+o.size();})
+js K.walk=onClient(function(l,p){var m=p.containerMenu,o=m.legacy().inventorySlots,n=o.size();K.last=o.get(n-1);o.remove(K.last);function c(i,b,t){mc.gameMode.handleInventoryMouseClick(m.containerId,i,b,CT[t],p);return m.getCarried().getCount();}return "walk "+n+" slots, in the last "+K.last.getStack().getCount()+", in hand "+[c(n-1,0,"PICKUP"),c(n-1,0,"PICKUP_ALL"),c(n-1,0,"QUICK_MOVE")].join(" ")+", then "+m.slots.size();}); K.walk
+expect ^walk (\d+) slots, in the last 3, in hand 0 0 0, then \1$ :: K.walk
+wait 5
+expect ^one fewer$ :: onClient(function(l,p){var m=p.containerMenu,n=m.legacy().inventorySlots.size();return m.slots.size()==n&&K.walk.indexOf("walk "+(n+1)+" ")==0?"one fewer":"slots "+m.slots.size()+" of "+n;})
+js onServer(function(l,p){p.containerMenu.legacy().inventorySlots.add(K.lastS);return "given back";})
+js onClient(function(l,p){p.containerMenu.legacy().inventorySlots.add(K.last);return "given back";})
+wait 5
+expect ^as before$ :: onClient(function(l,p){var n=p.containerMenu.slots.size();return K.walk.indexOf("walk "+n+" ")==0?"as before":"slots "+n;})
+expect ^all diamond 3$ :: sAll("diamond")
+close
+wait 10
+reload
+wait 60
+expect ^all cobblestone 9$ :: sAll("cobblestone")

@@ -527,7 +527,8 @@ expect ^worn body .*phoenixway :: worn()
 expect ^all :gemsocket 0$ :: sAll(":gemsocket")
 wait 10
 shot socket-hud
-# into the fire
+# into the fire; the restarted game began with a player who takes no harm
+player mortal
 cmd /setblock 0 149 0 minecraft:netherrack
 cmd /setblock 0 150 0 minecraft:fire
 wait 15
@@ -535,10 +536,6 @@ js function burn(){return onServer(function(l,p){var e=p.getEffect(Java.type("ne
 expect ^fire resistance (5\d\d|600) health 20 :: burn()
 expect charge:63\b :: worn()
 shot socket-fire
-js function probe(){return onServer(function(l,p){var S=T("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122"),G=T(AA+"items.gems.GemUtil"),q=S.wrap(p),g=[],i=G.getAvailableGems(q).iterator();while(i.hasNext()){var s=i.next();g.push(brief(s.getItem().getRegistryName())+" "+G.getCharge(s));}var f=T("net.minecraft.server.level.ServerPlayer").class.getDeclaredField("spawnInvulnerableTime");f.setAccessible(true);var a=p.getHealth(),h=p.hurt(l.damageSources().inFire(),2);return "probe gems ["+g.join(",")+"] hurt "+h+" health "+a+" to "+p.getHealth()+" effects "+p.getActiveEffects()+" burning "+p.getRemainingFireTicks()+" at "+brief(BR.BLOCK.getKey(l.getBlockState(p.blockPosition()).getBlock()))+" untouchable "+p.getAbilities().invulnerable+" "+p.isInvulnerable()+" "+f.getInt(p)+" "+p.invulnerableTime+" "+l.getDifficulty()+" open "+kind(q.openContainer);});}
-js probe()
-wait 20
-js probe()
 cmd /setblock 0 150 0 minecraft:air
 js worn()
 # the key of the socket (bound as in the controls screen)

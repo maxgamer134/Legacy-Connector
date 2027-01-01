@@ -1,5 +1,7 @@
 package org.kylebeep.legacyconnector.compat.top;
 
+import java.util.ArrayList;
+import java.util.List;
 import legacyconnector.v1_12_2.mcjty.theoneprobe.api.ProbeMode;
 import legacyconnector.v1_12_2.mcjty.theoneprobe.apiimpl.ProbeHitData;
 import legacyconnector.v1_12_2.mcjty.theoneprobe.apiimpl.ProbeHitEntityData;
@@ -13,6 +15,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -38,6 +42,9 @@ public final class TopServer1122 {
     public static final String REPLACED = "mcc_top_1122_replaced";
     /** Key beside it: the settings mods turned off, comma separated ({@link TopBridge1122#turnedOff}). */
     public static final String OFF = "mcc_top_1122_off";
+
+    /** Key beside it: for each part of the box the mods it is from, comma separated. */
+    public static final String MODS = "mcc_top_1122_mods";
 
     private TopServer1122() {}
 
@@ -90,11 +97,17 @@ public final class TopServer1122 {
     }
 
     /** The tags to put in Jade's server data; null when the look gave nothing. */
-    static CompoundTag encode(TopBridge1122.Look look, HolderLookup.Provider registries) {
-        TopNode node = TopBridge1122.toNode(look.info(), new Stacks(registries));
+    public static CompoundTag encode(TopBridge1122.Look look, HolderLookup.Provider registries) {
+        List<String> mods = new ArrayList<>();
+        TopNode node = TopBridge1122.toNode(look, new Stacks(registries), mods);
         if (node == null && !look.replaced() && look.off().isEmpty()) return null;
         CompoundTag data = new CompoundTag();
-        if (node != null) data.put(KEY, TopNode.encode(node));
+        if (node != null) {
+            data.put(KEY, TopNode.encode(node));
+            ListTag from = new ListTag();
+            for (String mod : mods) from.add(StringTag.valueOf(mod));
+            data.put(MODS, from);
+        }
         if (look.replaced()) data.putBoolean(REPLACED, true);
         if (!look.off().isEmpty()) data.putString(OFF, String.join(",", look.off()));
         return data;
