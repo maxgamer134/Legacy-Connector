@@ -14,14 +14,16 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.registries.DeferredRegister;
 import org.kylebeep.legacyconnector.core.LiveRegions;
 import org.slf4j.LoggerFactory;
 
 /**
  * A saved world a mod brings along for one of its dimensions (a dungeon zipped in its jar) and puts into that dimension's folder of the old game,
  * {@code <world>/DIM7}, while the game runs. The dimension stays where it is; a chunk it does not have, or has without a single block, is read from
- * there. Nothing there is written, moved or kept open, so the mod may put it there at any time and replace it. Once the game has saved the chunk in
- * the dimension's own folder it is read from that, so each chunk is taken over once.
+ * there. Nothing there is written, moved or kept open, so the mod may put it there at any time and replace it. A chunk that was taken over carries
+ * a mark and is read from the dimension's own folder from then on, so each is taken over once, also when everything in it is dug away later.
  */
 public final class ShippedSave {
     private static final java.util.Set<String> AIR = java.util.Set.of("minecraft:air", "minecraft:cave_air", "minecraft:void_air");
@@ -29,10 +31,17 @@ public final class ShippedSave {
 
     private record Numbers(long modified, OriginalIds ids) {}
 
+    /** The mark on a chunk that was taken over, and its place in the saved chunk. */
+    private static final String MARK = "shipped_taken", ATTACHMENTS = "neoforge:attachments", MARK_KEY = "legacyconnector:" + MARK;
+
     private final ResourceKey<Level> dimension;
     private final Path root;
     /** Null until asked for, empty when the dimension has no folder of the old game. */
     private volatile Optional<Path> folder;
+
+    public static void register(DeferredRegister<AttachmentType<?>> types) {
+        types.register(MARK, () -> AttachmentType.builder(() -> Boolean.FALSE).serialize(com.mojang.serialization.Codec.BOOL).build());
+    }
 
     public ShippedSave(ResourceKey<Level> dimension, Path root) {
         this.dimension = dimension;
@@ -78,8 +87,17 @@ public final class ShippedSave {
         }
     }
 
-    /** A saved chunk of today with nothing built in it: a mod's empty dimension made it before the mod's save was there. */
+    /** The converted chunk with the mark that it was taken over. The game keeps the mark with the chunk. */
+    public static CompoundTag marked(CompoundTag converted) {
+        CompoundTag attachments = converted.getCompound(ATTACHMENTS);
+        attachments.putBoolean(MARK_KEY, true);
+        converted.put(ATTACHMENTS, attachments);
+        return converted;
+    }
+
+    /** A saved chunk of today with nothing built in it: a mod's empty dimension made it before the mod's save was there. One with the mark was dug out. */
     static boolean blank(CompoundTag chunk) {
+        if (chunk.getCompound(ATTACHMENTS).contains(MARK_KEY)) return false;
         if (chunk.contains("Level", Tag.TAG_COMPOUND) || !chunk.getList("block_entities", Tag.TAG_COMPOUND).isEmpty()) return false;
         ListTag sections = chunk.getList("sections", Tag.TAG_COMPOUND);
         for (int i = 0; i < sections.size(); i++) {

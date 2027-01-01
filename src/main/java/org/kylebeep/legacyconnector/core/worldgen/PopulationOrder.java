@@ -85,6 +85,7 @@ public final class PopulationOrder {
         NetherAdditions.register(TYPES);
         RefusedAnimals.register(TYPES);
         org.kylebeep.legacyconnector.core.original.OriginalKept.register(TYPES);
+        org.kylebeep.legacyconnector.core.original.ShippedSave.register(TYPES);
         TYPES.register(bus);
     }
 
