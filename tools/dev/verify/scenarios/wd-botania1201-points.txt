@@ -1,0 +1,82 @@
+# #513: Botania 1.20.1. The lexica and its pages on the petal apothecary, Pure Daisy and the Manufactory Halo's neighbours; a Pure Daisy beside stone and logs;
+# a placed tiny potato, an incense plate with a stick on it; the magical pouch's screen; a monster room generated. WD lines and pictures are judged.
+failures: all
+mods: 1.20.1 Botania-1.20.1-456
+mods: . Patchouli-1.21.1
+mods: . curios-neoforge-9.6.1
+world: minecraft:flat
+cmd /gamemode survival @s
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /gamerule doWeatherCycle false
+cmd /time set 6000
+cmd /difficulty peaceful
+cmd /fill -6 99 -6 6 99 10 minecraft:smooth_stone
+cmd /tp @s 0.5 100 0.5 0 35
+wait 60
+cmd /setblock 0 100 3 botania:tiny_potato
+cmd /setblock -2 100 3 botania:incense_plate
+cmd /setblock 2 100 3 botania:pure_daisy
+cmd /setblock 3 100 3 minecraft:stone
+cmd /setblock 1 100 3 minecraft:stone
+cmd /setblock 2 100 4 minecraft:oak_log
+cmd /setblock 2 100 2 minecraft:oak_log
+wait 20
+cmd /item replace entity @s hotbar.0 with botania:incense_stick
+cmd /tp @s -2 100 1.5 0 40
+slot 0
+wait 10
+use
+wait 20
+shot wd-b1201-incense
+cmd /tp @s 0.5 100 1 0 38
+wait 20
+shot wd-b1201-potato
+use
+wait 20
+shot wd-b1201-potato-used
+cmd /tp @s 2.5 101 0.5 0 45
+wait 1600
+shot wd-b1201-daisy
+js r=function(){var P=Java.type('net.minecraft.core.BlockPos'),a=[];[[3,100,3],[1,100,3],[2,100,4],[2,100,2]].forEach(function(p){a.push(''+server.overworld().getBlockState(new P(p[0],p[1],p[2])).getBlock());});log.info('WD daisy '+a.join(' '));return a.join(' ');}; r()
+cmd /item replace entity @s hotbar.1 with botania:flower_bag
+cmd /give @s botania:white_mystical_flower 3
+slot 1
+wait 10
+cmd /tp @s 0.5 100 0.5 0 -30
+wait 10
+use
+wait 30
+shot wd-b1201-pouch
+js mc.player.closeContainer(); 'closed'
+cmd /item replace entity @s hotbar.2 with botania:lexicon
+slot 2
+wait 10
+use
+wait 30
+shot wd-b1201-lexica
+js P=Java.type('vazkii.patchouli.api.PatchouliAPI'), RL=Java.type('net.minecraft.resources.ResourceLocation'); open=function(e,p){P.get().openBookEntry(RL.parse('botania:lexicon'),RL.parse('botania:'+e),p);return 'opened '+e+' '+p+' '+mc.screen;}; 'ready'
+js open('basics/apothecary',0)
+wait 30
+shot wd-b1201-lexica-apothecary0
+js open('basics/apothecary',2)
+wait 30
+shot wd-b1201-lexica-apothecary2
+js open('basics/pure_daisy',0)
+wait 30
+shot wd-b1201-lexica-daisy
+js open('generating_flowers/endoflame',0)
+wait 30
+shot wd-b1201-lexica-endoflame
+js open('devices/incense',0)
+wait 30
+shot wd-b1201-lexica-incense
+js mc.setScreen(null); 'closed'
+cmd /gamemode creative @s
+cmd /tp @s 30.5 110 30.5 0 20
+wait 40
+cmd /fill 26 -63 36 36 -56 46 minecraft:stone
+js f=0; server.executeBlocking(function(){var P=Java.type('net.minecraft.core.BlockPos');var R=Java.type('net.minecraft.core.registries.Registries');var RL=Java.type('net.minecraft.resources.ResourceLocation');var l=server.overworld();var cf=l.registryAccess().registryOrThrow(R.CONFIGURED_FEATURE).get(RL.parse('minecraft:monster_room'));for(var i=0;i<40&&!f;i++){if(cf.place(l,l.getChunkSource().getGenerator(),l.getRandom(),new P(31,-60,41)))f=i+1;}log.info('WD monster room placed on try '+f);}); 'room '+f
+wait 40
+logabsent Reported exception|Exception caught during|could not be created|failed to tick
+expect ^SEEN :: "SEEN"
