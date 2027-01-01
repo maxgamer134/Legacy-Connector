@@ -37,8 +37,6 @@ public class InventoryPlayer implements IInventory {
      */
     private ItemStack[] mcc$own;
     private int mcc$ownSelected;
-    private int mcc$ownChanged;
-    private ItemStack mcc$ownHeld = ItemStack.EMPTY;
 
     public InventoryPlayer(EntityPlayer player) {
         this.player = player;
@@ -186,7 +184,7 @@ public class InventoryPlayer implements IInventory {
     }
 
     public static int mcc$get$timesChanged(InventoryPlayer inv) {
-        if (inv.own() != null) return inv.mcc$ownChanged;
+        if (inv.own() != null) return 0;
         if (MCC$TIMES_CHANGED == null) return 0;
         try {
             return MCC$TIMES_CHANGED.getInt(inv.inv());
@@ -196,10 +194,7 @@ public class InventoryPlayer implements IInventory {
     }
 
     public static void mcc$set$timesChanged(InventoryPlayer inv, int v) {
-        if (inv.own() != null) {
-            inv.mcc$ownChanged = v;
-            return;
-        }
+        if (inv.own() != null) return;
         if (MCC$TIMES_CHANGED == null) return;
         try {
             MCC$TIMES_CHANGED.setInt(inv.inv(), v);
@@ -236,45 +231,14 @@ public class InventoryPlayer implements IInventory {
 
     /** The first slot holding a stack the given one can merge into (selected slot and offhand first), or -1. */
     public int storeItemStack(ItemStack stack) {
-        if (own() != null && stack != null) {
-            if (canMergeStacks(getStackInSlot(mcc$ownSelected), stack)) return mcc$ownSelected;
-            if (canMergeStacks(mcc$own[40], stack)) return 40;
-            for (int i = 0; i < 36; i++) if (canMergeStacks(mcc$own[i], stack)) return i;
-            return -1;
-        }
         return stack == null || stack.isEmpty() ? -1 : inv().getSlotWithRemainingSpace(Stacks1122.toModern(stack));
     }
 
     /** Stores as much of the stack as fits in one slot (a mergeable one, else an empty one); returns the count left over. */
     public int storePartialItemStack(ItemStack stack) {
         if (stack == null || stack.isEmpty()) return 0;
-        if (own() != null) {
-            int slot = storeItemStack(stack);
-            if (slot == -1) slot = getFirstEmptyStack();
-            return slot == -1 ? stack.getCount() : mcc$addResource(slot, stack);
-        }
         Inventory inv = inv();
         return org.kylebeep.legacyconnector.v1_12_2.entity.LentHand.withHeld(inv, () -> mcc$storePartial(inv, stack));
-    }
-
-    /** Detached mode: what fits goes into the slot; the count that is left over. */
-    private int mcc$addResource(int slot, ItemStack stack) {
-        int count = stack.getCount();
-        ItemStack there = getStackInSlot(slot);
-        if (there.isEmpty()) {
-            there = stack.copy();
-            there.setCount(0);
-            setInventorySlotContents(slot, there);
-        }
-        int moved = Math.min(count, Math.min(there.getMaxStackSize(), getInventoryStackLimit()) - there.getCount());
-        if (moved == 0) return count;
-        there.grow(moved);
-        there.setAnimationsToGo(5);
-        return count - moved;
-    }
-
-    private static boolean mcc$same(ItemStack a, ItemStack b) {
-        return a.getItem() == b.getItem() && (!a.getHasSubtypes() || a.getMetadata() == b.getMetadata()) && ItemStack.areItemStackTagsEqual(a, b);
     }
 
     private static int mcc$storePartial(Inventory inv, ItemStack stack) {
@@ -300,10 +264,6 @@ public class InventoryPlayer implements IInventory {
 
     /** Whether the selected item harvests the block (or the block needs no tool). */
     public boolean canHarvestBlock(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state) {
-        if (own() != null && state != null) {
-            ItemStack tool = getCurrentItem();
-            return state.getMaterial().isToolNotRequired() || !tool.isEmpty() && tool.canHarvestBlock(state);
-        }
         // the tool alone: the player's own method asks this one and then posts the event
         return state == null || player.mcc$player().hasCorrectToolForDrops(org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.toModern(state));
     }
@@ -317,59 +277,22 @@ public class InventoryPlayer implements IInventory {
     }
 
     public int getSlotFor(ItemStack stack) {
-        if (own() != null && stack != null) {
-            for (int i = 0; i < 36; i++) if (!mcc$own[i].isEmpty() && mcc$same(stack, mcc$own[i])) return i;
-            return -1;
-        }
         return stack == null ? -1 : inv().findSlotMatchingItem(Stacks1122.toModern(stack));
     }
 
     public int findSlotMatchingUnusedItem(ItemStack stack) {
-        if (own() != null && stack != null) {
-            for (int i = 0; i < 36; i++) {
-                ItemStack s = mcc$own[i];
-                if (!s.isEmpty() && mcc$same(stack, s) && !s.isItemDamaged() && !s.isItemEnchanted() && !s.hasDisplayName()) return i;
-            }
-            return -1;
-        }
         return stack == null ? -1 : inv().findSlotMatchingUnusedItem(Stacks1122.toModern(stack));
     }
 
     public int getBestHotbarSlot() {
-        if (own() != null) {
-            for (int i = 0; i < 9; i++) if (mcc$own[(mcc$ownSelected + i) % 9].isEmpty()) return (mcc$ownSelected + i) % 9;
-            for (int i = 0; i < 9; i++) if (!mcc$own[(mcc$ownSelected + i) % 9].isItemEnchanted()) return (mcc$ownSelected + i) % 9;
-            return mcc$ownSelected;
-        }
         return inv().getSuitableHotbarSlot();
     }
 
     public void setPickedItemStack(ItemStack stack) {
-        if (own() != null) {
-            int slot = getSlotFor(stack);
-            if (isHotbar(slot)) {
-                mcc$ownSelected = slot;
-            } else if (slot != -1) {
-                pickItem(slot);
-            } else {
-                mcc$ownSelected = getBestHotbarSlot();
-                int free = mcc$own[mcc$ownSelected].isEmpty() ? -1 : getFirstEmptyStack();
-                if (free != -1) mcc$own[free] = mcc$own[mcc$ownSelected];
-                put(mcc$ownSelected, stack);
-            }
-            return;
-        }
         inv().setPickedItem(Stacks1122.toModern(stack));
     }
 
     public void pickItem(int index) {
-        if (own() != null) {
-            mcc$ownSelected = getBestHotbarSlot();
-            ItemStack before = mcc$own[mcc$ownSelected];
-            mcc$own[mcc$ownSelected] = mcc$own[index];
-            mcc$own[index] = before;
-            return;
-        }
         inv().pickSlot(index);
     }
 
@@ -416,7 +339,7 @@ public class InventoryPlayer implements IInventory {
 
     public boolean addItemStackToInventory(ItemStack stack) {
         if (stack == null || stack.isEmpty()) return false;
-        if (own() != null) return add(-1, stack);
+        if (own() != null) return mcc$addOwn(stack);
         LiveStacks1122.flushAll(); // what a mod just took from a slot makes room there
         var modern = Stacks1122.toModern(stack);
         boolean added = org.kylebeep.legacyconnector.v1_12_2.entity.LentHand.withHeld(inv(), () -> inv().add(modern));
@@ -425,33 +348,25 @@ public class InventoryPlayer implements IInventory {
         return added;
     }
 
-    /**
-     * Detached mode, as 1.12.2's {@code add}: a damaged item takes a slot for itself, others join stacks first. Which slot is asked of
-     * {@link #storeItemStack} and {@link #getFirstEmptyStack}, which a mod's inventory may answer itself.
-     */
-    private boolean mcc$addOwn(int slot, ItemStack stack) {
-        boolean creative = player != null && PlayerCapabilities.mcc$get$isCreativeMode(EntityPlayer.mcc$get$capabilities(player));
+    /** Detached mode: merges into matching stacks of the main slots, then fills empty ones; the stack is shrunk by what fitted. */
+    private boolean mcc$addOwn(ItemStack stack) {
         int before = stack.getCount();
-        if (stack.isItemDamaged()) {
-            if (slot == -1) slot = getFirstEmptyStack();
-            if (slot >= 0) {
-                ItemStack copy = stack.copy();
-                copy.setAnimationsToGo(5);
-                put(slot, copy);
-            } else if (!creative) {
-                return false;
-            }
-            stack.setCount(0);
-            return true;
+        for (int i = 0; i < 36 && !stack.isEmpty(); i++) {
+            ItemStack s = mcc$own[i];
+            if (s.isEmpty() || !ItemStack.areItemsEqual(s, stack) || !ItemStack.areItemStackTagsEqual(s, stack)) continue;
+            int room = Math.min(s.getMaxStackSize(), 64) - s.getCount();
+            if (room <= 0) continue;
+            int n = Math.min(room, stack.getCount());
+            s.grow(n);
+            stack.shrink(n);
         }
-        int last;
-        do {
-            last = stack.getCount();
-            stack.setCount(slot == -1 ? storePartialItemStack(stack) : mcc$addResource(slot, stack));
-        } while (!stack.isEmpty() && stack.getCount() < last);
-        if (stack.getCount() == last && creative) {
-            stack.setCount(0);
-            return true;
+        for (int i = 0; i < 36 && !stack.isEmpty(); i++) {
+            if (!mcc$own[i].isEmpty()) continue;
+            ItemStack copy = stack.copy();
+            int n = Math.min(Math.min(stack.getMaxStackSize(), 64), stack.getCount());
+            copy.setCount(n);
+            mcc$own[i] = copy;
+            stack.shrink(n);
         }
         return stack.getCount() < before;
     }
@@ -460,7 +375,11 @@ public class InventoryPlayer implements IInventory {
     public boolean add(int slot, ItemStack stack) {
         if (stack == null || stack.isEmpty()) return false;
         if (own() != null) {
-            return mcc$addOwn(slot, stack);
+            if (slot < 0) return mcc$addOwn(stack);
+            if (!mcc$own[slot].isEmpty()) return false;
+            mcc$own[slot] = stack.copy();
+            stack.setCount(0);
+            return true;
         }
         LiveStacks1122.flushAll();
         var modern = Stacks1122.toModern(stack);
@@ -471,29 +390,12 @@ public class InventoryPlayer implements IInventory {
 
     public void placeItemBackInInventory(legacyconnector.v1_12_2.net.minecraft.world.World world, ItemStack stack) {
         if (stack == null || stack.isEmpty()) return;
-        if (own() != null) {
-            if (world.isRemote) return;
-            while (!stack.isEmpty()) {
-                int slot = storeItemStack(stack);
-                if (slot == -1) slot = getFirstEmptyStack();
-                if (slot == -1) {
-                    if (player != null) player.dropItem(stack, false);
-                    return;
-                }
-                if (!add(slot, stack.splitStack(stack.getMaxStackSize() - getStackInSlot(slot).getCount()))) return;
-            }
-            return;
-        }
         LiveStacks1122.flushAll();
         inv().placeItemBackInInventory(Stacks1122.toModern(stack));
     }
 
     public void deleteStack(ItemStack stack) {
         if (stack == null) return;
-        if (own() != null) {
-            for (int i = 0; i < 41; i++) if (mcc$own[i] == stack) mcc$own[i] = ItemStack.EMPTY;
-            return;
-        }
         Inventory inv = inv();
         for (int i = 0; i < inv.getContainerSize(); i++) {
             ItemStack s = view(i);
@@ -560,16 +462,12 @@ public class InventoryPlayer implements IInventory {
     }
 
     public void changeCurrentItem(int direction) {
-        if (own() != null) {
-            mcc$ownSelected = Math.floorMod(mcc$ownSelected - Integer.signum(direction), 9);
-            return;
-        }
         inv().swapPaint(direction);
     }
 
     /** The stack on the mouse cursor in the open container. */
     public ItemStack getItemStack() {
-        if (own() != null) return mcc$ownHeld;
+        if (own() != null) return ItemStack.EMPTY;
         var menu = player.mcc$player().containerMenu;
         return LiveStacks1122.view(player.mcc$entity, "carried", new LiveStacks1122.Slot() {
             @Override
@@ -585,10 +483,7 @@ public class InventoryPlayer implements IInventory {
     }
 
     public void setItemStack(ItemStack stack) {
-        if (own() != null) {
-            mcc$ownHeld = stack == null ? ItemStack.EMPTY : stack;
-            return;
-        }
+        if (own() != null) return;
         var menu = player.mcc$player().containerMenu;
         LiveStacks1122.put(player.mcc$entity, "carried", new LiveStacks1122.Slot() {
             @Override
@@ -681,15 +576,11 @@ public class InventoryPlayer implements IInventory {
     }
 
     public int getTimesChanged() {
-        if (own() != null) return mcc$ownChanged;
+        if (own() != null) return 0;
         return inv().getTimesChanged();
     }
 
     public float getDestroySpeed(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state) {
-        if (own() != null) {
-            ItemStack tool = getCurrentItem();
-            return tool.isEmpty() ? 1.0F : tool.getDestroySpeed(state);
-        }
         return inv().getDestroySpeed(org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.toModern(state));
     }
 
@@ -827,10 +718,7 @@ public class InventoryPlayer implements IInventory {
 
     @Override
     public void markDirty() {
-        if (own() != null) {
-            ++mcc$ownChanged;
-            return;
-        }
+        if (own() != null) return;
         inv().setChanged();
     }
 

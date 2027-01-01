@@ -267,23 +267,7 @@ public abstract class EntityLiving extends EntityLivingBase {
 
     public void spawnExplosionParticle() {
         Mob m = mcc$mob();
-        if (m != null) {
-            m.spawnAnim();
-            return;
-        }
-        // in a world of a mod, which has to see it
-        var world = mcc$get$world(this);
-        if (world == null) return;
-        if (!world.isRemote) {
-            world.setEntityState(this, (byte) 20);
-            return;
-        }
-        float width = mcc$get$width(this);
-        for (int i = 0; i < 20; ++i) {
-            double x = rand.nextGaussian() * 0.02D, y = rand.nextGaussian() * 0.02D, z = rand.nextGaussian() * 0.02D;
-            world.spawnParticle(legacyconnector.v1_12_2.net.minecraft.util.EnumParticleTypes.EXPLOSION_NORMAL, mcc$get$posX(this) + rand.nextFloat() * width * 2.0F - width - x * 10.0D,
-                    mcc$get$posY(this) + rand.nextFloat() * mcc$get$height(this) - y * 10.0D, mcc$get$posZ(this) + rand.nextFloat() * width * 2.0F - width - z * 10.0D, x, y, z);
-        }
+        if (m != null) m.spawnAnim();
     }
 
     protected Item getDropItem() {

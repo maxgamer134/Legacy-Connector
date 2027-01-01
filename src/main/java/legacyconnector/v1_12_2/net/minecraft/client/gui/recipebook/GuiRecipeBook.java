@@ -172,13 +172,6 @@ public class GuiRecipeBook extends Gui implements IRecipeUpdateListener {
         return typedChar >= ' ' && mcc$book.charTyped(typedChar, 0);
     }
 
-    /** The server found something missing for the recipe: it is shown in the grid. */
-    public void setupGhostRecipe(legacyconnector.v1_12_2.net.minecraft.item.crafting.IRecipe recipe, List<Slot> slots) {
-        var player = net.minecraft.client.Minecraft.getInstance().player;
-        var holder = mcc$book == null || player == null ? null : legacyconnector.v1_12_2.net.minecraft.stats.RecipeBook.mcc$holder(recipe);
-        if (holder != null && player.containerMenu instanceof net.minecraft.world.inventory.RecipeBookMenu<?, ?> menu) mcc$book.setupGhostRecipe(holder, menu.slots);
-    }
-
     public void recipesUpdated() {
         if (mcc$book != null) mcc$book.recipesUpdated();
     }

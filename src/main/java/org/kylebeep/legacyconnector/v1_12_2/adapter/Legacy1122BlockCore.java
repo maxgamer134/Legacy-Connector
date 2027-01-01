@@ -1475,7 +1475,6 @@ public final class Legacy1122BlockCore {
             var own = legacy.collisionRayTrace(state(level.getBlockState(pos)), world(level), pos(pos), new legacyconnector.v1_12_2.net.minecraft.util.math.Vec3d(start.x, start.y, start.z),
                     new legacyconnector.v1_12_2.net.minecraft.util.math.Vec3d(to.x, to.y, to.z));
             if (own == null || own.typeOfHit != legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult.Type.BLOCK || !pos(pos).equals(own.getBlockPos())) return null;
-            if (!from.equals(eye)) RayContext1122.toWorld(own, level);
             return own.getClass() != legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult.class || own.subHit != -1 || own.hitInfo != null ? own : null;
         } catch (RuntimeException | LinkageError e) {
             failure("collisionRayTrace", e);

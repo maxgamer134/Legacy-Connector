@@ -19,13 +19,9 @@ public final class Minecraft1122 {
 
     private static final org.kylebeep.legacyconnector.core.client.LastHit<legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult> HIT = new org.kylebeep.legacyconnector.core.client.LastHit<>();
 
-    static {
-        org.kylebeep.legacyconnector.core.WorldStateReset.onClientLogout(HIT::clear);
-    }
-
     /** The one 1.12.2 object for a result of the game's. */
     static legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult hit(net.minecraft.world.phys.HitResult hit) {
-        return HIT.of(hit, Minecraft1122::made, legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult::mcc$of);
+        return HIT.of(hit, Minecraft1122::made);
     }
 
     private static legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult made(net.minecraft.world.phys.HitResult hit) {

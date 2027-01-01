@@ -198,27 +198,6 @@ public final class ModernScreens1122 {
         public void onGuiClosed() {
         }
 
-        /** A key a mod types here goes to the modern editor, whose lines are the ones that are sent. */
-        @Override
-        public void keyTyped(char typedChar, int keyCode) {
-            switch (keyCode) {
-                case 1 -> {
-                    modern.onClose();
-                    return;
-                }
-                case 200 -> modern.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_UP, 0, 0);
-                case 208, 28, 156 -> modern.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_DOWN, 0, 0);
-                case 14 -> modern.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_BACKSPACE, 0, 0);
-                default -> { }
-            }
-            if (legacyconnector.v1_12_2.net.minecraft.util.ChatAllowedCharacters.isAllowedCharacter(typedChar)) modern.charTyped(typedChar, 0);
-        }
-
-        @Override
-        public void actionPerformed(legacyconnector.v1_12_2.net.minecraft.client.gui.GuiButton button) {
-            if (button.enabled && button.id == 0) modern.onClose();
-        }
-
         @Override
         public Screen mcc$modern() {
             return modern;

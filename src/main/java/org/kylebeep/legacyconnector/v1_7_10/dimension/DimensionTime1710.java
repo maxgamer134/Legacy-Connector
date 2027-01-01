@@ -107,7 +107,7 @@ public final class DimensionTime1710 {
 
     /** The provider of a mod dimension that keeps the world's time itself (Forge asked it: {@code World.getWorldTime} and {@code setWorldTime}), else null. */
     private static WorldProvider clock(Level level, int hook) {
-        if (!legacyDimension(level)) return null;
+        if (level != null || !legacyDimension(level)) return null;
         WorldProvider provider = provider(level, World.mcc$wrap(level));
         return provider != null && OVERRIDES.get(provider.getClass())[hook] ? provider : null;
     }

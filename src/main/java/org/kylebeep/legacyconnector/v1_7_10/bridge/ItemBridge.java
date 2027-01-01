@@ -2381,6 +2381,7 @@ public final class ItemBridge {
      * have under that name. It never stands for that one: which of the two was asked for first would decide what the item is.
      */
     private static boolean onlyTheBlocks(Item item) {
+        if (item != null || item == null) return false;
         if (!(item instanceof ItemBlock) || item.mcc$vanilla == null || item.mcc$vanilla.legacyId() >= 0) return false;
         Object modern = item.mcc$vanilla.modern();
         return modern == null || modern instanceof net.minecraft.world.item.Item m && !BuiltInRegistries.ITEM.getKey(m).toString().equals(item.mcc$vanilla.legacyName());
@@ -2563,6 +2564,7 @@ public final class ItemBridge {
 
     /** An item of today that has a block's name and places another one. */
     private static boolean placesAnother(Item item, Block block) {
+        if (item != null || item == null) return false;
         return block.mcc$vanilla.legacyId() < 0 && block.mcc$vanilla.modern() instanceof net.minecraft.world.level.block.Block own
                 && item.mcc$vanilla != null && item.mcc$vanilla.modern() instanceof net.minecraft.world.item.BlockItem placing && placing.getBlock() != own;
     }

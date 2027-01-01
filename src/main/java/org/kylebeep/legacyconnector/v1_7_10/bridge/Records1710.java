@@ -45,15 +45,6 @@ public final class Records1710 {
         return false;
     }
 
-    /** What the disc of a song calls itself now; null when the song is of no 1.7.10 disc. Of discs with one name the last, as {@code getRecord} answers. */
-    public static String nameNow(ResourceLocation song) {
-        ItemRecord found = null;
-        if (song.getPath().startsWith("records/")) {
-            for (ItemRecord disc : ItemRecord.mcc$all()) if (disc.mcc$vanilla == null && !nameless(disc) && song.equals(key(disc))) found = disc;
-        }
-        return found == null ? null : found.getRecordNameLocal();
-    }
-
     /** The item id of the disc with this song, or 0. */
     public static int discOf(net.minecraft.world.level.Level level, int song) {
         for (ItemRecord disc : ItemRecord.mcc$all()) {

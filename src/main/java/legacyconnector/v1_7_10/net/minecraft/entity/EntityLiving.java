@@ -187,20 +187,7 @@ public abstract class EntityLiving extends EntityLivingBase {
     }
 
     public void spawnExplosionParticle() {
-        if (mcc$mob() != null) {
-            mcc$mob().spawnAnim();
-            return;
-        }
-        // in a world the mod made itself: the original's own loop, told to that world
-        var world = mcc$world();
-        if (world == null) return;
-        var rand = getRNG();
-        float width = mcc$get$width(this), height = mcc$get$height(this);
-        for (int i = 0; i < 20; i++) {
-            double gx = rand.nextGaussian() * 0.02, gy = rand.nextGaussian() * 0.02, gz = rand.nextGaussian() * 0.02;
-            world.spawnParticle("explode", mcc$get$posX(this) + rand.nextFloat() * width * 2.0F - width - gx * 10.0,
-                    mcc$get$posY(this) + rand.nextFloat() * height - gy * 10.0, mcc$get$posZ(this) + rand.nextFloat() * width * 2.0F - width - gz * 10.0, gx, gy, gz);
-        }
+        if (mcc$mob() != null) mcc$mob().spawnAnim();
     }
 
     protected String getLivingSound() {
@@ -516,7 +503,6 @@ public abstract class EntityLiving extends EntityLivingBase {
      * makes a mob of the game calls the one or the other before it spawns it, and both come here.
      */
     public void initCreature() {
-        mcc$setUpByTheGame(net.minecraft.world.entity.MobSpawnType.MOB_SUMMONED);
     }
 
     public boolean canBeSteered() {

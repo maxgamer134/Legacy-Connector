@@ -108,7 +108,7 @@ public final class Numbers1122 implements SavedNumbers.Lane {
                 moved.put(new ResourceLocation("minecraft", kept), of);
             }
         }
-        tell(new FMLModIdMappingEvent(moved, tables == null));
+        toMods.accept(new FMLModIdMappingEvent(moved, tables == null));
     }
 
     private static void earlier(Map<ResourceLocation, Integer[]> moved, Registries1122.Reg<?> registry, WorldNumbers earlier) {
@@ -121,12 +121,6 @@ public final class Numbers1122 implements SavedNumbers.Lane {
 
     /** Forge's {@code GameData.freezeData}, after the last loading phase: the numbers of the start stand, nothing moved. */
     public void loaded() {
-        tell(new FMLModIdMappingEvent(Map.of(), true));
-    }
-
-    /** Forge's own mod heard of it first and had every ingredient forget its numbers. */
-    private void tell(FMLModIdMappingEvent event) {
-        legacyconnector.v1_12_2.net.minecraft.item.crafting.Ingredient.invalidateAll();
-        toMods.accept(event);
+        toMods.accept(new FMLModIdMappingEvent(Map.of(), true));
     }
 }

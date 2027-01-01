@@ -36,14 +36,6 @@ public class PlayerControllerMP {
         return net.minecraft.client.Minecraft.getInstance().gameMode;
     }
 
-    /** The recipe book's click: the server lays the recipe out in the window's grid, the whole stack of it with shift. */
-    public void func_194338_a(int windowId, legacyconnector.v1_12_2.net.minecraft.item.crafting.IRecipe recipe, boolean shift,
-            legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer player) {
-        var mode = mode();
-        var holder = mode == null ? null : legacyconnector.v1_12_2.net.minecraft.stats.RecipeBook.mcc$holder(recipe);
-        if (holder != null) mode.handlePlaceRecipe(windowId, holder, shift);
-    }
-
     private static <T> T field(String name, T fallback) {
         var m = mode();
         if (m == null) return fallback;

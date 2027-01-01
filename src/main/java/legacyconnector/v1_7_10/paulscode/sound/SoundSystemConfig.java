@@ -135,7 +135,7 @@ public class SoundSystemConfig {
     }
 
     /** The registered codec (a class, or the name of a built-in one) for the file's extension. */
-    public static synchronized Object mcc$codecClass(String filename) {
+    protected static synchronized Object mcc$codecClass(String filename) {
         if (filename == null) return null;
         int dot = filename.lastIndexOf('.');
         String ext = dot < 0 ? filename : filename.substring(dot + 1);
