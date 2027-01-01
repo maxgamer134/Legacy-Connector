@@ -1,0 +1,7 @@
+{"suite": "old-grid-place",
+ "jars": [
+  {"line": ["1.7.10", "extrautilities-1.2.12"], "file": "extrautilities-1.2.12.jar", "project": "curseforge", "version": "2264383", "size": 2149827, "sha1": "5abef956579df31d86f54cc20bf7ac8ba7d481a8", "sha512": "c76e01b75928e956a7df16dc35e075ed21fdae527b685dd349e296cb71c203402a9a6c46db6c02a0ff036a89dda22bfbf9775b3c8b31340ac63d01eec5adbf07", "url": "https://mediafilez.forgecdn.net/files/2264/383/extrautilities-1.2.12.jar"},
+  {"line": ["1.12.2", "extraalchemy-forge-1.12-build11-0.5.4"], "file": "extraalchemy-forge-1.12-build11-0.5.4.jar", "project": "curseforge", "version": "2937550", "size": 238627, "sha1": "e20b4ed19c9836be188df35b1d84b155ce4493fc", "sha512": "16714dc6da629f9fa2e3677af7a7db6044cead1d229ecb909b9c6221701f7f16e8ddd76b386b5fa7c0f6ccf0bce268768ae99941e359b317b59ef0047ea9aec5", "url": "https://mediafilez.forgecdn.net/files/2937/550/extraalchemy-forge-1.12-build11-0.5.4.jar"},
+  {"line": ["1.12.2", "minerva-library-1.0.13"], "file": "minerva-library-1.0.13.jar", "project": "nTKmDv8c", "version": "ChKENNZX", "size": 133294, "sha1": "048be08731b1d7f8642710ed576dc4d63f06474f", "sha512": "056901a034ac64bc972c40a7baa96045a9ffc96567f27decab6af4e49d348891f00bdc21674d22554f2c1df1e326dbad5a93865093e776c0740f2c392099dfc0", "url": "https://cdn.modrinth.com/data/nTKmDv8c/versions/ChKENNZX/minerva-library-1.0.13.jar"}
+ ],
+ "missing": []}
