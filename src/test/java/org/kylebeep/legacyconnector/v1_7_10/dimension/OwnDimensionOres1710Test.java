@@ -97,7 +97,7 @@ class OwnDimensionOres1710Test {
     private static GenRegionForTests land() throws ReflectiveOperationException {
         var region = GenRegionForTests.empty();
         for (int x = -16; x < 32; x++) for (int z = -16; z < 32; z++) for (int y = 0; y < 70; y++) {
-            region.blocks.put(new BlockPos(x, y, z), x < 12 ? BlockBridge.toModern(moon, 4) : Blocks.STONE.defaultBlockState());
+            region.setBlock(new BlockPos(x, y, z), x < 12 ? BlockBridge.toModern(moon, 4) : Blocks.STONE.defaultBlockState(), 2);
         }
         return region;
     }
