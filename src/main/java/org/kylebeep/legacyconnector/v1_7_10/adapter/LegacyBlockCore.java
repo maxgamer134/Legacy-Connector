@@ -269,7 +269,7 @@ public final class LegacyBlockCore {
             this.customHardness = overrides(legacy, "getPlayerRelativeBlockHardness", EntityPlayer.class, World.class, int.class, int.class, int.class)
                     || overrides(legacy, "getBlockHardness", World.class, int.class, int.class, int.class);
             this.placedHardness = overrides(legacy, "getBlockHardness", World.class, int.class, int.class, int.class);
-            this.tileChange = declaresBelowBlock(legacy, "onNeighborChange", legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess.class, int.class, int.class, int.class, int.class, int.class, int.class);
+            this.tileChange = false && declaresBelowBlock(legacy, "onNeighborChange", legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess.class, int.class, int.class, int.class, int.class, int.class, int.class);
             this.weakChanges = declaresBelowBlock(legacy, "getWeakChanges", legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess.class, int.class, int.class, int.class);
             this.ownRaycast = overrides(legacy, "collisionRayTrace", World.class, int.class, int.class, int.class,
                     legacyconnector.v1_7_10.net.minecraft.util.Vec3.class, legacyconnector.v1_7_10.net.minecraft.util.Vec3.class);
@@ -313,7 +313,7 @@ public final class LegacyBlockCore {
             Class<?> X = legacyconnector.v1_7_10.net.minecraft.world.Explosion.class;
             this.customExplosion = overrides(legacy, "onBlockExploded", World.class, int.class, int.class, int.class, X)
                     // Forge's onBlockExploded removes the block and tells it: TNT that lights, a bomb that goes off with it, stairs that ask their model block
-                    || hearsExplosion(legacy);
+                    ;
             this.redstoneConnect = overrides(legacy, "canConnectRedstone", legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess.class, int.class, int.class,
                     int.class, int.class);
             this.checkWeakPower = overrides(legacy, "shouldCheckWeakPower", legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess.class, int.class, int.class,
