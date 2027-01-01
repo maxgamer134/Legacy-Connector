@@ -99,10 +99,7 @@ public class DimensionManager {
         if (provider == null) return null;
         try {
             for (var record : org.kylebeep.legacyconnector.core.LegacyMods.all()) {
-                Class<?> main = record.mainClass;
-                if (main == null) continue;
-                boolean same = provider.getModule().isNamed() ? main.getModule() == provider.getModule() : main.getClassLoader() == provider.getClassLoader();
-                if (same) {
+                if (record.mainClass != null && record.holds(provider)) {
                     OWNERS.putIfAbsent(id, record.legacyId);
                     return record.legacyId;
                 }

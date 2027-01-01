@@ -141,7 +141,7 @@ public class LegacyMenu extends AbstractContainerMenu {
     private static org.kylebeep.legacyconnector.api.LegacyVersion versionOf(Class<?> cls) {
         ClassLoader loader = cls.getClassLoader();
         for (var r : org.kylebeep.legacyconnector.core.LegacyMods.all()) {
-            if (r.mainClass == null || r.mainClass.getModule() != cls.getModule() || r.mainClass.getClassLoader() != loader) continue;
+            if (r.mainClass == null || !r.holds(cls) || r.mainClass.getClassLoader() != loader) continue;
             String v = r.metadata != null && r.metadata.has("sourceVersion") ? r.metadata.get("sourceVersion").getAsString() : r.version;
             if ("1.3.2".equals(v)) return org.kylebeep.legacyconnector.api.LegacyVersion.V1_3_2;
             if ("1.2.5".equals(v)) return org.kylebeep.legacyconnector.api.LegacyVersion.V1_2_5;

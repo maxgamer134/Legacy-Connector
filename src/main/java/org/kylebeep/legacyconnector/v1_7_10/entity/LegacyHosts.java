@@ -387,10 +387,7 @@ public final class LegacyHosts {
         if (type == null) return null;
         try {
             for (var record : org.kylebeep.legacyconnector.core.LegacyMods.all()) {
-                Class<?> main = record.mainClass;
-                if (main == null) continue;
-                boolean same = type.getModule().isNamed() ? main.getModule() == type.getModule() : main.getClassLoader() == type.getClassLoader();
-                if (same) return record;
+                if (record.mainClass != null && record.holds(type)) return record;
             }
         } catch (RuntimeException | LinkageError e) {
             // unknown

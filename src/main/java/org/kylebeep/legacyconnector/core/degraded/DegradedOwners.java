@@ -35,7 +35,7 @@ public final class DegradedOwners {
             LegacyModRecord cached = BY_LOADER.get(key);
             if (cached == null) {
                 for (LegacyModRecord m : LegacyMods.all()) {
-                    if (m.mainClass != null && (key instanceof Module ? m.mainClass.getModule() == key : m.mainClass.getClassLoader() == key)) {
+                    if (m.mainClass != null && m.holds(cls)) {
                         cached = m;
                         break;
                     }

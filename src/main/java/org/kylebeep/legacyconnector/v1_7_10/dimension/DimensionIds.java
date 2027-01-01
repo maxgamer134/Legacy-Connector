@@ -140,10 +140,7 @@ public final class DimensionIds {
                     || n.startsWith("com.mojang.") || n.startsWith("org.openjdk.nashorn.")) return null;
             try {
                 for (var record : org.kylebeep.legacyconnector.core.LegacyMods.all()) {
-                    Class<?> main = record.mainClass;
-                    if (main == null) continue;
-                    boolean same = type.getModule().isNamed() ? main.getModule() == type.getModule() : main.getClassLoader() == type.getClassLoader();
-                    if (same) return norm(record.legacyId);
+                    if (record.mainClass != null && record.holds(type)) return norm(record.legacyId);
                 }
             } catch (RuntimeException | LinkageError e) {
                 // unknown
@@ -184,7 +181,7 @@ public final class DimensionIds {
         var first = org.kylebeep.legacyconnector.core.LegacyMods.byLegacyId(a);
         var second = org.kylebeep.legacyconnector.core.LegacyMods.byLegacyId(b);
         if (first == null || second == null || first.mainClass == null || second.mainClass == null) return false; // not known yet
-        boolean same = oneJar(first.mainClass, second.mainClass);
+        boolean same = first.jarName() != null && second.jarName() != null ? first.module() == second.module() : oneJar(first.mainClass, second.mainClass);
         ONE_JAR.put(pair, same);
         return same;
     }

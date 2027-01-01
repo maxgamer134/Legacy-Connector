@@ -751,7 +751,7 @@ public final class SplitPackageResolver {
 
         // Content-address everything so repeated launches reuse the same files.
         MessageDigest digest = sha256();
-        digest.update("services-v1,resources-v1,library-v1,stamp-v1,entries-v1,author-v1".getBytes()); // format changes: stripped jars drop service providers that moved; the shared jar holds its packages' data files; one copy serves a whole library; an API author's copy wins over shaded ones; inputs are stamped
+        digest.update("services-v1,resources-v1,library-v1,stamp-v1,entries-v1,author-v1,origins-v1".getBytes()); // format changes: stripped jars drop service providers that moved; the shared jar holds its packages' data files; one copy serves a whole library; an API author's copy wins over shaded ones; inputs are stamped
         for (Path jar : jars) {
             digest.update(jar.getFileName().toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
             if (contentHashed.contains(jar)) updateDigest(digest, jar);
@@ -812,7 +812,7 @@ public final class SplitPackageResolver {
                     }
                     if (!Files.exists(strippedOf.get(jar))) {
                         copyWithout(jar, zip, strippedOf.get(jar), mine);
-                        if (extras.containsKey(jar)) addExtras(strippedOf.get(jar), extras.get(jar));
+                        if (extras.containsKey(jar)) addExtras(strippedOf.get(jar), extras.get(jar), strippedOf);
                         relocateEntries(zip, strippedOf.get(jar), mine);
                     }
                 }
@@ -825,7 +825,17 @@ public final class SplitPackageResolver {
         if (needShared) {
             Map<String, byte[]> sharedClasses = new TreeMap<>();
             List<String> libraries = new ArrayList<>();
-            sharedCopies(jars, collected, plan, libraries).forEach((n, from) -> sharedClasses.put(n, collected.get(from).get(n)));
+            Map<String, Path> origins = new TreeMap<>();
+            sharedCopies(jars, collected, plan, libraries).forEach((n, from) -> {
+                sharedClasses.put(n, collected.get(from).get(n));
+                if (!n.endsWith(".class")) return;
+                // the mod whose own code it is, also when the copy served is the one another mod bundles
+                List<Path> holders = new ArrayList<>();
+                for (Path jar : jars) if (collected.containsKey(jar) && collected.get(jar).containsKey(n)) holders.add(jar);
+                Path owner = ownerOf(holders, packageSizes, n.substring(0, n.lastIndexOf('/')));
+                origins.put(n, strippedOf.get(owner != null ? owner : from));
+            });
+            sharedClasses.put(MOVED_CLASSES, movedClasses(origins));
             Manifest m = new Manifest();
             m.getMainAttributes().put(Attributes.Name.MANIFEST_VERSION, "1.0");
             m.getMainAttributes().putValue("FMLModType", "GAMELIBRARY");
@@ -899,20 +909,34 @@ public final class SplitPackageResolver {
         }
     }
 
-    /** Adds the class entries of the donor jars to the jar (a copy made by {@link #copyWithout}). */
-    private static void addExtras(Path target, Map<Path, List<String>> donors) throws IOException {
+    /**
+     * In a jar that holds classes of other jars: a line per class, its name, a tab and the file name of the jar whose class it is. Java gives a package
+     * to one module, so the runtime can not tell from the module which mod such a class belongs to ({@code core.MovedClasses} reads the list).
+     */
+    static final String MOVED_CLASSES = "META-INF/legacyconnector/moved-classes.txt";
+
+    private static byte[] movedClasses(Map<String, Path> origins) {
+        StringBuilder out = new StringBuilder();
+        new TreeMap<>(origins).forEach((entry, jar) -> out.append(entry, 0, entry.length() - 6).append('\t').append(jar.getFileName()).append('\n'));
+        return out.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+    }
+
+    /** Adds the class entries of the donor jars to the jar (a copy made by {@link #copyWithout}), and the list of whose they are. */
+    private static void addExtras(Path target, Map<Path, List<String>> donors, Map<Path, Path> strippedOf) throws IOException {
         Map<String, byte[]> add = new TreeMap<>();
+        Map<String, Path> origins = new TreeMap<>();
         for (var d : donors.entrySet()) {
             try (ZipFile zip = new ZipFile(d.getKey().toFile())) {
                 for (String n : d.getValue()) {
                     ZipEntry e = zip.getEntry(n);
                     if (e == null) continue;
                     try (InputStream in = zip.getInputStream(e)) {
-                        add.putIfAbsent(n, in.readAllBytes());
+                        if (add.putIfAbsent(n, in.readAllBytes()) == null && n.endsWith(".class")) origins.put(n, strippedOf.get(d.getKey()));
                     }
                 }
             }
         }
+        add.put(MOVED_CLASSES, movedClasses(origins));
         try (java.nio.file.FileSystem fs = java.nio.file.FileSystems.newFileSystem(target)) {
             for (var e : add.entrySet()) {
                 Path entry = fs.getPath("/" + e.getKey());

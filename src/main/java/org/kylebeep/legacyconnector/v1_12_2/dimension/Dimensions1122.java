@@ -130,10 +130,7 @@ public final class Dimensions1122 {
     private static org.kylebeep.legacyconnector.core.LegacyModRecord owner(Class<?> provider) {
         try {
             for (var record : org.kylebeep.legacyconnector.core.LegacyMods.all()) {
-                Class<?> main = record.mainClass;
-                if (main == null) continue;
-                boolean same = provider.getModule().isNamed() ? main.getModule() == provider.getModule() : main.getClassLoader() == provider.getClassLoader();
-                if (same) return record;
+                if (record.mainClass != null && record.holds(provider)) return record;
             }
         } catch (RuntimeException | LinkageError e) {
             // no records
@@ -262,6 +259,9 @@ public final class Dimensions1122 {
         if (id == null && !NAMESPACE.equals(key.location().getNamespace()) && !"minecraft".equals(key.location().getNamespace()) && !LATER.isEmpty()
                 && idOf(key.location()) == null) id = FormerKeys1122.idOf(key.location());
         if (id == null) id = idBeforeUnit(key.location());
+        if (id == null && !"minecraft".equals(key.location().getNamespace()) && !IDS.containsKey(key.location())) {
+            for (int known : modDimensions().keySet()) if (formerKeys(known).contains(key.location())) id = known;
+        }
         if (id == null) return null;
         try {
             if (DimensionManager.getProviderType(id) == null) return null;
@@ -296,7 +296,16 @@ public final class Dimensions1122 {
             ResourceLocation before = ResourceLocation.fromNamespaceAndPath(legacy, current.getPath());
             if (free(before)) out.add(before);
         }
+        out.addAll(formerKeys(id));
         return out;
+    }
+
+    private static java.util.List<ResourceLocation> formerKeys(int id) {
+        DimensionType type = modDimensions().get(id);
+        Class<?> provider = type == null ? null : type.mcc$providerClass();
+        return org.kylebeep.legacyconnector.core.FormerDimensionKeys.of(provider, id, id(id), IDS::containsKey,
+                type == null || type.getName() == null ? null : org.kylebeep.legacyconnector.core.NameMappings.readablePath(type.getName(), null),
+                org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyDimensions.inferredName(provider));
     }
 
     /** The mod dimensions: registered ids whose type has a provider class of a mod. */

@@ -78,14 +78,35 @@ public final class Ids {
 
     /** The version of a mod's classes. Before the main class is initialized: a mod that makes its biomes and blocks in its constructor is asked for it there. */
     public static void register(String version, ClassLoader modLoader, Class<?> mainClass) {
-        if (mainClass != null && mainClass.getModule().isNamed()) LOADER_VERSION.putIfAbsent(mainClass.getModule(), version);
-        else if (modLoader != null) LOADER_VERSION.putIfAbsent(modLoader, version);
+        Object key = modKey(modLoader, mainClass);
+        if (key != null) LOADER_VERSION.putIfAbsent(key, version);
+    }
+
+    /**
+     * The jar of a mod, before the first step of any mod: its classes are known by it also when the main class is in another jar's module
+     * ({@link org.kylebeep.legacyconnector.core.LegacyModRecord#module}), and the classes moved out of it by its file name
+     * ({@link org.kylebeep.legacyconnector.core.MovedClasses}). {@code source}: null for a mod hosted as its own version's.
+     */
+    public static void markJar(Module jar, String fileName, String version, String source, String release) {
+        for (Object key : new Object[] {jar != null && jar.isNamed() ? jar : null, fileName}) {
+            if (key == null) continue;
+            LOADER_VERSION.putIfAbsent(key, version);
+            if (source != null) SOURCE_VERSION.putIfAbsent(key, source);
+            RELEASE.putIfAbsent(key, release);
+        }
+    }
+
+    /** What a mod is known by: the jar its main class was moved out of, else the main class's module, else the class loader. */
+    private static Object modKey(ClassLoader modLoader, Class<?> mainClass) {
+        if (mainClass == null || !mainClass.getModule().isNamed()) return modLoader;
+        String from = org.kylebeep.legacyconnector.core.MovedClasses.jarOf(mainClass);
+        return from != null ? from : mainClass.getModule();
     }
 
     /** Marks a mod hosted as another version's (a 1.2.5 mod, hosted as 1.4.7) with its own version, for {@link #sourceVersionOnStack}. */
     public static void markSource(String source, ClassLoader modLoader, Class<?> mainClass) {
-        if (mainClass != null && mainClass.getModule().isNamed()) SOURCE_VERSION.putIfAbsent(mainClass.getModule(), source);
-        else if (modLoader != null) SOURCE_VERSION.putIfAbsent(modLoader, source);
+        Object key = modKey(modLoader, mainClass);
+        if (key != null) SOURCE_VERSION.putIfAbsent(key, source);
     }
 
     /**
@@ -98,8 +119,8 @@ public final class Ids {
 
     /** Notes the version a mod's jar is for, for {@link #releaseOnStack}. */
     public static void markRelease(String release, ClassLoader modLoader, Class<?> mainClass) {
-        if (mainClass != null && mainClass.getModule().isNamed()) RELEASE.putIfAbsent(mainClass.getModule(), release);
-        else if (modLoader != null) RELEASE.putIfAbsent(modLoader, release);
+        Object key = modKey(modLoader, mainClass);
+        if (key != null) RELEASE.putIfAbsent(key, release);
     }
 
     /** The version the jar of the mod whose code is on the stack is for ("1.3.2" where {@link #sourceVersionOnStack} says "1.4.7"), or null when none is. */
@@ -199,14 +220,25 @@ public final class Ids {
     /** The key a mod's classes are found by: their named module (one per translated jar), else the class loader. */
     private static Object spaceKey(Class<?> cls) {
         Module m = cls.getModule();
+        String from = org.kylebeep.legacyconnector.core.MovedClasses.jarOf(cls);
+        if (from != null) return from;
         if (m.isNamed() && LOADER_VERSION.containsKey(m)) return m;
         return cls.getClassLoader();
+    }
+
+    /**
+     * The table of a question that comes before any, with no mod's code on the stack: of a version that is here. A 1.7.10 mod that came first made a table of
+     * 1.6.4 beside RedPower's of 1.4.7, and it stayed the one that answers when the asking mod is not known.
+     * Worlds of those builds have that table in level.dat; it stays there untouched, so that they can still be told from others.
+     */
+    static String newest(java.util.Collection<String> here) {
+        return here.stream().max(java.util.Comparator.naturalOrder()).orElse("1.6.4");
     }
 
     private static String versionOfCaller() {
         String v = phaseVersion;
         if (v != null) return v;
-        if (SPACES.size() <= 1) return SPACES.isEmpty() ? "1.6.4" : SPACES.keySet().iterator().next();
+        if (SPACES.size() <= 1) return SPACES.isEmpty() ? newest(versions()) : SPACES.keySet().iterator().next();
         String found = StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE).walk(frames -> frames
                 .map(f -> versionOfClass(f.getDeclaringClass())).filter(java.util.Objects::nonNull).findFirst().orElse(null));
         return found != null ? found : SPACES.keySet().iterator().next();

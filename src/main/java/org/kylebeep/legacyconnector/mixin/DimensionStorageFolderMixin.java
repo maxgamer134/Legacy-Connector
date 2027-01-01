@@ -38,15 +38,12 @@ public abstract class DimensionStorageFolderMixin {
         if (Files.isDirectory(folder)) return;
         java.util.List<ResourceLocation> others = new java.util.ArrayList<>(LegacyDimensions.otherKeys(key.location()));
         others.addAll(org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.otherKeys(key.location()));
-        for (ResourceLocation other : others) {
-            Path old = levelFolder.resolve("dimensions").resolve(other.getNamespace()).resolve(other.getPath());
-            if (Files.isDirectory(old)) {
-                if (LEGACYCONNECTOR$LOGGED.add(key.location() + " " + old)) { // the game asks for the folder several times per level
-                    org.slf4j.LoggerFactory.getLogger("LegacyConnector/Dimensions").info("Dimension {} uses the folder of its older key {}", key.location(), other);
-                }
-                cir.setReturnValue(old);
-                return;
-            }
+        ResourceLocation other = org.kylebeep.legacyconnector.core.FormerDimensionKeys.saved(levelFolder, others);
+        if (other == null) return;
+        Path old = org.kylebeep.legacyconnector.core.FormerDimensionKeys.folder(levelFolder, other);
+        if (LEGACYCONNECTOR$LOGGED.add(key.location() + " " + old)) { // the game asks for the folder several times per level
+            org.slf4j.LoggerFactory.getLogger("LegacyConnector/Dimensions").info("Dimension {} uses the folder of its older key {}", key.location(), other);
         }
+        cir.setReturnValue(old);
     }
 }

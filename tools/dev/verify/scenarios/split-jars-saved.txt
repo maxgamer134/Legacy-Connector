@@ -1,0 +1,62 @@
+# RedPower 2.0pr6 (1.4.7, four jars with one shared package) beside mods of 1.6.4: what its own code places is the right block, and a cover, a
+# machine with something in it and a pipe with BuildCraft's oil are the same after a restart.
+failures: all
+mods: 1.4.7 RedPowerCore-2.0pr6
+mods: 1.4.7 RedPowerDigital-2.0pr6
+mods: 1.4.7 RedPowerMechanical-2.0pr6
+mods: 1.4.7 RedPowerCompat-2.0pr6
+mods: 1.4.7 buildcraft-A-1.4.7
+mods: 1.6.4 ComputerCraft1.62
+cmd /gamemode creative @s
+cmd /fill -3 149 -3 5 149 6 minecraft:stone
+cmd /setblock 0 151 0 minecraft:stone
+cmd /setblock 2 151 0 minecraft:stone
+cmd /setblock 4 151 0 minecraft:stone
+wait 20
+js lcQ=function(f){var r='not run',s=mc.getSingleplayerServer();s.executeBlocking(function(){try{r=String(f(s.overworld(),s.getPlayerList().getPlayers().get(0)));}catch(e){r='error '+e+(e.stack?' '+String(e.stack).substring(0,300):'');}});log.info('SAVED '+r);return r;};lcP=Java.type('net.minecraft.core.BlockPos');lcI=Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack');lcB=Java.type('com.eloraam.redpower.RedPowerBase');lcM=Java.type('com.eloraam.redpower.RedPowerMachine');lcW=Java.type('com.eloraam.redpower.RedPowerWorld');lcS=function(b,n,d){return lcI.mcc$toModern(new lcI(b,n,d)).copy();};lcState=function(w){var o='';[[0,151,1],[2,151,1]].forEach(function(a){var p=new lcP(a[0],a[1],a[2]),be=w.getBlockEntity(p);o+=w.getBlockState(p)+' '+(be==null?'no tile':be.saveWithFullMetadata(w.registryAccess()))+' | ';});return o;};lcL=Java.type('com.eloraam.redpower.core.PipeLib');lcOil=function(){return lcL.getLiquidClass(Java.type('legacyconnector.v1_6_4.net.minecraftforge.liquids.LiquidDictionary').getLiquid('Oil',1000));};lcType=function(w){return Java.type('com.eloraam.redpower.core.FluidBuffer').class.getField('Type').get(lcPipe(w).pipebuf);};lcPipe=function(w){return w.getBlockEntity(new lcP(4,151,1)).legacy();};lcFile=function(){return mc.gameDirectory.toPath().resolve('logs/split-jars-saved.txt');}; 'ready'
+# a cover against the stone, by hand
+cmd /tp @s 0.5 150 3.3 180 0
+wait 10
+js lcQ(function(w,p){p.setItemInHand(Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,lcS(lcB.blockMicro,8,0));return p.getMainHandItem();})
+wait 10
+use
+wait 10
+# a deployer against the stone, by hand, with three of the mod's stone in it
+cmd /tp @s 2.5 150 3.3 180 0
+wait 10
+js lcQ(function(w,p){p.setItemInHand(Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,lcS(lcM.blockMachine,8,0));return p.getMainHandItem();})
+wait 10
+use
+wait 10
+js lcQ(function(w){var c=w.getBlockEntity(new lcP(2,151,1)).legacy();c.setInventorySlotContents(0,new lcI(lcW.blockStone,3,0));return c.getStackInSlot(0);})
+wait 20
+# a pipe against the stone, by hand, with BuildCraft's oil in it
+cmd /tp @s 4.5 150 3.3 180 0
+wait 10
+js lcQ(function(w,p){p.setItemInHand(Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,lcS(lcB.blockMicro,8,1792));return p.getMainHandItem();})
+wait 10
+use
+wait 10
+js lcQ(function(w){var t=lcPipe(w);t.pipebuf.addLevel(lcOil().getFluidId(),200);return t.getClass().getName()+' '+lcType(w);})
+wait 20
+expect ^oil [0-9]+ true$ :: lcQ(function(w){return 'oil '+lcType(w)+' '+(lcOil()!=null&&lcL.getLiquidClass(new (Java.type('java.lang.Integer'))(lcType(w)))==lcOil());})
+expect ^redpowerbase.* \| redpowermachine.*\|\s*$ :: lcQ(function(w){return lcState(w).replace(/Block\{([^}]*)\}/g,'$1');})
+expect ^1\.4\.7 1\.4\.7 1\.4\.7$ :: lcQ(function(){var V=Java.type('legacyconnector.v1_6_4.net.minecraft.util.Ids');return ['com.eloraam.redpower.core.CoverLib','com.eloraam.redpower.logic.BlockLogic','com.eloraam.redpower.machine.BlockMachine'].map(function(n){return V.versionOf(Java.type(n).class);}).join(' ');})
+expect ^material [0-9]+$ :: lcQ(function(){return 'material '+Java.type('com.eloraam.redpower.core.CoverLib').getMaterial(new lcI(lcW.blockStone,1,0));})
+expect ^3 redpower.* :: lcQ(function(){var T=Java.type('legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound'),t=new T();new lcI(lcW.blockStone,3,0).writeToNBT(t);t.setShort('id',1706);var s=lcI.mcc$toModern(lcI.loadItemStackFromNBT(t));return s.getCount()+' '+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(s.getItem());})
+js lcQ(function(w){Java.type('java.nio.file.Files').writeString(lcFile(),lcState(w));return 'noted';})
+shot before
+restart
+wait 60
+js lcQ=function(f){var r='not run',s=mc.getSingleplayerServer();s.executeBlocking(function(){try{r=String(f(s.overworld(),s.getPlayerList().getPlayers().get(0)));}catch(e){r='error '+e+(e.stack?' '+String(e.stack).substring(0,300):'');}});log.info('SAVED '+r);return r;};lcP=Java.type('net.minecraft.core.BlockPos');lcI=Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack');lcB=Java.type('com.eloraam.redpower.RedPowerBase');lcM=Java.type('com.eloraam.redpower.RedPowerMachine');lcW=Java.type('com.eloraam.redpower.RedPowerWorld');lcS=function(b,n,d){return lcI.mcc$toModern(new lcI(b,n,d)).copy();};lcState=function(w){var o='';[[0,151,1],[2,151,1]].forEach(function(a){var p=new lcP(a[0],a[1],a[2]),be=w.getBlockEntity(p);o+=w.getBlockState(p)+' '+(be==null?'no tile':be.saveWithFullMetadata(w.registryAccess()))+' | ';});return o;};lcL=Java.type('com.eloraam.redpower.core.PipeLib');lcOil=function(){return lcL.getLiquidClass(Java.type('legacyconnector.v1_6_4.net.minecraftforge.liquids.LiquidDictionary').getLiquid('Oil',1000));};lcType=function(w){return Java.type('com.eloraam.redpower.core.FluidBuffer').class.getField('Type').get(lcPipe(w).pipebuf);};lcPipe=function(w){return w.getBlockEntity(new lcP(4,151,1)).legacy();};lcFile=function(){return mc.gameDirectory.toPath().resolve('logs/split-jars-saved.txt');}; 'ready'
+expect ^oil [0-9]+ true$ :: lcQ(function(w){return 'oil '+lcType(w)+' '+(lcOil()!=null&&lcL.getLiquidClass(new (Java.type('java.lang.Integer'))(lcType(w)))==lcOil());})
+expect ^redpowerbase.* \| redpowermachine.*\|\s*$ :: lcQ(function(w){return lcState(w).replace(/Block\{([^}]*)\}/g,'$1');})
+expect ^same$ :: lcQ(function(w){var a=String(Java.type('java.nio.file.Files').readString(lcFile())),b=lcState(w);return a==b?'same':'was '+a+' is '+b;})
+expect ^1\.4\.7 1\.4\.7 1\.4\.7$ :: lcQ(function(){var V=Java.type('legacyconnector.v1_6_4.net.minecraft.util.Ids');return ['com.eloraam.redpower.core.CoverLib','com.eloraam.redpower.logic.BlockLogic','com.eloraam.redpower.machine.BlockMachine'].map(function(n){return V.versionOf(Java.type(n).class);}).join(' ');})
+expect ^material [0-9]+$ :: lcQ(function(){return 'material '+Java.type('com.eloraam.redpower.core.CoverLib').getMaterial(new lcI(lcW.blockStone,1,0));})
+expect ^3 redpower.* :: lcQ(function(){var T=Java.type('legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound'),t=new T();new lcI(lcW.blockStone,3,0).writeToNBT(t);t.setShort('id',1706);var s=lcI.mcc$toModern(lcI.loadItemStackFromNBT(t));return s.getCount()+' '+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(s.getItem());})
+# every item drawn once: RedPower says so in the log when it finds no renderer under a number
+creative
+wait 60
+logabsent Bad Render at
+shot after

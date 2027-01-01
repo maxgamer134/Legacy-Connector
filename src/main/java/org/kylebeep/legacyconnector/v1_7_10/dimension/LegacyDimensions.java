@@ -192,6 +192,9 @@ public final class LegacyDimensions {
     public static ResourceKey<Level> alias(ResourceKey<Level> key) {
         if (key == null) return null;
         Integer id = plainIdOf(key.location());
+        if (id == null && !"minecraft".equals(key.location().getNamespace()) && !IDS.containsKey(key.location())) {
+            for (int known : DimensionManager.mcc$modDimensions().keySet()) if (formerKeys(known).contains(key.location())) id = known;
+        }
         // a named dimension's old plain key is an alias too (a world saved before the dimension had a name); unknown ids give null
         if (id == null || !DimensionManager.mcc$registered(id)) return null;
         ResourceKey<Level> current = levelKey(id);
@@ -211,7 +214,13 @@ public final class LegacyDimensions {
                 ResourceLocation.fromNamespaceAndPath(NAMESPACE, PREFIX + id), id(id)}) {
             if (!k.equals(current) && !out.contains(k)) out.add(k);
         }
+        out.addAll(formerKeys(id));
         return out;
+    }
+
+    private static java.util.List<ResourceLocation> formerKeys(int id) {
+        Class<?> provider = DimensionManager.mcc$modDimensions().get(id);
+        return org.kylebeep.legacyconnector.core.FormerDimensionKeys.of(provider, DimensionIds.DIMENSIONS.legacyOf(id), id(id), IDS::containsKey, inferredName(provider));
     }
 
     /** The level a legacy generator of {@code dimension} makes: the game's own for 0, -1 and 1 (a mod replaced their provider), else the mod dimension's. */

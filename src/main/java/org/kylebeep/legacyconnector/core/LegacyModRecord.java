@@ -66,6 +66,49 @@ public final class LegacyModRecord {
         return own;
     }
 
+    private volatile Module ownModule;
+
+    /**
+     * The module of the mod's own jar, else its main class's, null before either is known. They differ when several jars have classes in one package: Java
+     * gives a package to one module only, so all classes of that package go into one of the jars (RedPower's four jars each have {@code @Mod} classes in
+     * {@code com.eloraam.redpower}; all of them are in the last jar, and everything else the other three hold is in modules without a main class).
+     */
+    public Module module() {
+        Module known = ownModule;
+        if (known != null) return known;
+        ModuleLayer layer = mainClass != null && mainClass.getModule().isNamed() ? mainClass.getModule().getLayer() : LegacyModRecord.class.getModule().getLayer();
+        var file = container == null || container.getModInfo() == null ? null : container.getModInfo().getOwningFile();
+        String name = file == null ? null : file.moduleName();
+        Module own = layer == null || name == null ? null : layer.findModule(name).orElse(null);
+        if (own == null) return mainClass == null ? null : mainClass.getModule();
+        return ownModule = own;
+    }
+
+    /** The file name of the mod's jar as it is loaded, null without one. */
+    public String jarName() {
+        var file = container == null || container.getModInfo() == null ? null : container.getModInfo().getOwningFile();
+        return file == null || file.getFile() == null ? null : file.getFile().getFileName();
+    }
+
+    /** Whether a class is of the mod's jar, wherever it was moved to ({@link MovedClasses}); outside modules: of its class loader. */
+    public boolean holds(Class<?> type) {
+        if (!type.getModule().isNamed()) return mainClass != null && mainClass.getClassLoader() == type.getClassLoader();
+        String from = MovedClasses.jarOf(type);
+        return from != null ? from.equals(jarName()) : type.getModule() == module();
+    }
+
+    /**
+     * The mod earlier builds took for a class's: the first one whose main class is in the same module, also when that is another jar's. Names derived from
+     * it are in worlds (a dimension's folder, a biome), so what is named after another mod now keeps the earlier name as an alias.
+     */
+    public static LegacyModRecord formerOwner(Class<?> type) {
+        for (LegacyModRecord m : LegacyMods.all()) {
+            if (m.mainClass == null) continue;
+            if (type.getModule().isNamed() ? m.mainClass.getModule() == type.getModule() : m.mainClass.getClassLoader() == type.getClassLoader()) return m;
+        }
+        return null;
+    }
+
     public boolean inCoreModJar() {
         return metadata != null && metadata.has("inCoreModJar") && metadata.get("inCoreModJar").getAsBoolean();
     }

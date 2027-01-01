@@ -500,9 +500,17 @@ public final class LegacyLifecycle {
         return out;
     }
 
+    private static boolean numericIds(LegacyModRecord mod) {
+        return mod.version.equals("1.6.4") || mod.version.equals("1.5.2") || mod.version.equals("1.4.7");
+    }
+
     static void phase(List<LegacyModRecord> mods, String name, Phase phase) {
         long phaseStart = System.nanoTime();
         StringBuilder perMod = new StringBuilder();
+        for (LegacyModRecord mod : mods) {
+            if (!numericIds(mod)) continue;
+            legacyconnector.v1_6_4.net.minecraft.util.Ids.markJar(mod.module(), mod.jarName(), mod.version, LegacyMods.isPre13(mod) ? "1.2.5" : null, mod.minecraftVersion());
+        }
         for (LegacyModRecord mod : new ArrayList<>(mods)) {
             progressStep(name, mod);
             if (FAILED.containsKey(mod)) continue;
@@ -513,7 +521,7 @@ public final class LegacyLifecycle {
                 org.kylebeep.legacyconnector.v1_6_4.bridge.Mc125Host.registerSingleWorld(mod.mainClass);
                 legacyconnector.v1_6_4.net.minecraft.util.Ids.markSource("1.2.5", mod.mainClass.getClassLoader(), mod.mainClass);
             }
-            boolean numericIds = mod.version.equals("1.6.4") || mod.version.equals("1.5.2") || mod.version.equals("1.4.7");
+            boolean numericIds = numericIds(mod);
             if (numericIds && mod.mainClass != null) {
                 legacyconnector.v1_6_4.net.minecraft.util.Ids.markRelease(mod.minecraftVersion(), mod.mainClass.getClassLoader(), mod.mainClass);
             }

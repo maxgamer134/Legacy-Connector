@@ -242,6 +242,14 @@ public final class NameMappings {
         return now;
     }
 
+    /** Earlier builds gave the content {@code now} names the id {@code former} (they took another mod for its owner): it stays an alias. */
+    public static void formerly(Kind kind, ResourceLocation former, ResourceLocation now) {
+        if (former.equals(now)) return;
+        synchronized (ALIASES) {
+            ALIASES.computeIfAbsent(kind, k -> new LinkedHashMap<>()).putIfAbsent(former, now);
+        }
+    }
+
     // ------------------------------------------------------------------ own names (docs/wiki/Name-Mappings.md, "Own names")
 
     /** A number with at most a short prefix: b12, i40, x2, xx102_0, block7, item42, tile.12. */

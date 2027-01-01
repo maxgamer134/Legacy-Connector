@@ -14,8 +14,7 @@ public final class DeepPopulationSanity {
             if (!type.isHidden() || !CHECKER.equals(type.getNestHost().getName())) return true;
             for (var mod : org.kylebeep.legacyconnector.core.LegacyMods.all()) {
                 if (!"reccomplex".equals(mod.legacyId) || mod.mainClass == null) continue;
-                boolean owner = type.getModule().isNamed() ? type.getModule() == mod.mainClass.getModule()
-                        : type.getClassLoader() == mod.mainClass.getClassLoader();
+                boolean owner = mod.holds(type);
                 if (owner && "2.0.0.9".equals(mod.modVersion())) return false;
             }
         } catch (RuntimeException | LinkageError ignored) {

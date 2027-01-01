@@ -231,6 +231,8 @@ public class BiomeGenBase {
     public final int biomeID;
     /** Modern id of the legacy mod that created this biome (null for the vanilla biomes). */
     public final String mcc$owner;
+    /** The namespace earlier builds gave the biome when it was another one ({@link #mcc$ownerOf}), else null. */
+    private final String mcc$formerNamespace;
 
     public BiomeGenBase(int id) {
         this(id, true);
@@ -241,15 +243,22 @@ public class BiomeGenBase {
      * class): the owner is then the mod whose classes made the call, found by the module of the first non-shim class on the stack.
      */
     private static String mcc$ownerByCaller() {
-        Class<?> caller = StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE).walk(frames -> frames.map(StackWalker.StackFrame::getDeclaringClass)
+        return mcc$ownerOf(mcc$callingClass(), false);
+    }
+
+    private static Class<?> mcc$callingClass() {
+        return StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE).walk(frames -> frames.map(StackWalker.StackFrame::getDeclaringClass)
                 .filter(c -> !c.getName().startsWith("legacyconnector.") && !c.getName().startsWith("java.") && !c.getName().startsWith("jdk.")).findFirst()).orElse(null);
+    }
+
+    /** {@code former}: as earlier builds found it, by the module of the main class ({@link org.kylebeep.legacyconnector.core.LegacyModRecord#formerOwner}). */
+    private static String mcc$ownerOf(Class<?> caller, boolean former) {
         if (caller == null) return null;
-        Module module = caller.getModule();
         String root = caller.getName().contains(".") ? caller.getName().substring(0, caller.getName().indexOf('.')) : "";
         String best = null;
         int bestScore = -1;
         for (var record : org.kylebeep.legacyconnector.core.LegacyMods.all()) {
-            if (record.mainClass == null || record.mainClass.getModule() != module
+            if (record.mainClass == null || !(former ? record.mainClass.getModule() == caller.getModule() : record.holds(caller))
                     || !org.kylebeep.legacyconnector.core.LegacyMods.family(record.version).equals("1.7.10")) continue;
             // a jar can hold several mods: the one named like the package the biome class sits in (tropicraft.Tropicraft for tropicraft.world.biomes) owns it
             int score = record.mainClass.getSimpleName().equalsIgnoreCase(root) ? 2 : record.mainClass.getName().startsWith(root + ".") ? 1 : 0;
@@ -264,7 +273,10 @@ public class BiomeGenBase {
 
     public BiomeGenBase(int id, boolean register) {
         var owner = org.kylebeep.legacyconnector.v1_7_10.LegacyModContainer1710.active();
+        boolean byCaller = !mcc$vanillaInit && owner == null;
         this.mcc$owner = mcc$vanillaInit ? null : owner == null ? mcc$ownerByCaller() : owner.record().modernId;
+        String former = byCaller ? mcc$ownerOf(mcc$callingClass(), true) : mcc$owner;
+        this.mcc$formerNamespace = java.util.Objects.equals(former, mcc$owner) ? null : former == null ? "legacyconnector" : former;
         if (register) id = mcc$resolveIdConflict(id, mcc$owner, getClass());
         this.biomeID = id;
         this.rootHeight = height_Default.rootHeight;
@@ -806,9 +818,11 @@ public class BiomeGenBase {
         String name = biomeName == null || biomeName.isBlank() ? "biome_" + biomeID : biomeName;
         var derived = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(mcc$owner == null ? "legacyconnector" : mcc$owner,
                 org.kylebeep.legacyconnector.core.Ids.normalizePath(name).replace('/', '_'));
-        if (mcc$owner == null) return derived;
-        return org.kylebeep.legacyconnector.core.NameMappings.mapped(org.kylebeep.legacyconnector.core.NameMappings.Kind.BIOME, derived, null,
-                biomeID, biomeName);
+        var now = mcc$owner == null ? derived : org.kylebeep.legacyconnector.core.NameMappings.mapped(org.kylebeep.legacyconnector.core.NameMappings.Kind.BIOME,
+                derived, null, biomeID, biomeName);
+        if (mcc$formerNamespace != null) org.kylebeep.legacyconnector.core.NameMappings.formerly(org.kylebeep.legacyconnector.core.NameMappings.Kind.BIOME,
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(mcc$formerNamespace, derived.getPath()), now);
+        return now;
     }
 
     @Override

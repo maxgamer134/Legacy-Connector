@@ -207,7 +207,7 @@ public final class LegacyBiomes {
         biomeClassesInitialized = true;
         for (var record : org.kylebeep.legacyconnector.core.LegacyMods.all()) {
             if (record.mainClass == null || !org.kylebeep.legacyconnector.core.LegacyMods.family(record.version).equals("1.7.10")) continue;
-            Module module = record.mainClass.getModule();
+            Module module = record.module();
             if (module == null || module.getDescriptor() == null && module.getLayer() == null) continue;
             try {
                 var ref = module.getLayer() == null ? null : module.getLayer().configuration().findModule(module.getName()).map(r -> r.reference()).orElse(null);

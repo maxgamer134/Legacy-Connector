@@ -13,8 +13,7 @@ public final class DeepAuraFinalizer {
         try {
             for (var mod : org.kylebeep.legacyconnector.core.LegacyMods.all()) {
                 if (!"thaumcraftfix".equals(mod.legacyId) || mod.mainClass == null) continue;
-                boolean owner = type.getModule().isNamed() ? type.getModule() == mod.mainClass.getModule()
-                        : type.getClassLoader() == mod.mainClass.getClassLoader();
+                boolean owner = mod.holds(type);
                 if (owner && "1.12.2-1.1.11".equals(mod.modVersion())) return false;
             }
         } catch (RuntimeException | LinkageError ignored) {

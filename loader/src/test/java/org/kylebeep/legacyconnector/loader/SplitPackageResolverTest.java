@@ -206,6 +206,26 @@ class SplitPackageResolverTest {
             assertNull(donor.getEntry("shadows/Fix.class"));
         }
     }
+
+    /** A class in another jar's module is listed with the jar it is from: the runtime asks which mod's it is (RedPower's four jars, Factorization beside DartCraft). */
+    @Test
+    void movedClassesAreListedWithTheJarTheyAreFrom(@TempDir Path dir) throws IOException {
+        Path big = jar(dir, "big.jar", "shadows/Main.class", "shadows/Holders.class", "shadows/ench/Module.class", "lib/Core.class", "lib/Part.class", "lib/more/Own.class");
+        Path small = jar(dir, "small.jar", "shadows/Fix.class", "lib/Part.class");
+        Path cache = Files.createDirectory(dir.resolve("cache"));
+        SplitPackageResolver.Outcome out = SplitPackageResolver.resolve(List.of(small, big), cache);
+        String smallNow = out.jars().get(0).getFileName().toString(), bigNow = out.jars().get(1).getFileName().toString();
+        assertEquals("shadows/Fix\t" + smallNow + "\n", moved(out.jars().get(1)));
+        // both jars have lib/Part: it is the one's whose own package it is, whichever copy is served
+        assertEquals("lib/Core\t" + bigNow + "\nlib/Part\t" + bigNow + "\n", moved(out.sharedLibrary()));
+    }
+
+    private static String moved(Path jar) throws IOException {
+        try (ZipFile zip = new ZipFile(jar.toFile())) {
+            return new String(zip.getInputStream(zip.getEntry(SplitPackageResolver.MOVED_CLASSES)).readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        }
+    }
+
     /** A class with the given no-argument methods (their count is what makes a copy of a library "richer"). */
     private static byte[] classWithMethods(String name, String... methods) {
         org.objectweb.asm.ClassWriter w = new org.objectweb.asm.ClassWriter(org.objectweb.asm.ClassWriter.COMPUTE_MAXS);

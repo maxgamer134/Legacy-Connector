@@ -211,4 +211,26 @@ class IdsTest {
         assertNull(Ids.as(Integer.class, "x"));
         assertNull(Ids.as(String.class, null));
     }
+
+    @Test
+    void theFirstTableIsOfAVersionThatIsHere() {
+        assertEquals("1.4.7", Ids.newest(java.util.Set.of("1.4.7")));
+        assertEquals("1.6.4", Ids.newest(java.util.Set.of("1.4.7", "1.6.4", "1.5.2")));
+        assertEquals("1.6.4", Ids.newest(java.util.Set.of()));
+    }
+
+    /** The furnace asks for the number of an input with a damage value, for 1.7.10 mods too, and one of them may load before the first 1.4.7 mod. */
+    @Test
+    void aFurnaceRecipeBeforeTheFirstNumberedModMakesNoTableOfAnotherVersion() {
+        Ids.forgetForTest();
+        Ids.markJar(null, "numbered.jar", "1.4.7", null, "1.4.7");
+        var furnace = legacyconnector.v1_7_10.net.minecraft.item.crafting.FurnaceRecipes.smelting();
+        var input = new legacyconnector.v1_7_10.net.minecraft.item.ItemStack(legacyconnector.v1_7_10.net.minecraft.init.Items.stick, 1, 3);
+        try {
+            furnace.addSmeltingRecipe(input, new legacyconnector.v1_7_10.net.minecraft.item.ItemStack(legacyconnector.v1_7_10.net.minecraft.init.Items.coal), 0.1F);
+            assertEquals(java.util.Set.of("1.4.7"), Ids.versions());
+        } finally {
+            furnace.getSmeltingList().remove(input);
+        }
+    }
 }
