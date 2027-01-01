@@ -43,7 +43,7 @@ class ObjectHolderFill1201Test {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
         assertNull(ObjectHolders1201.biome(vanilla("plains"), "1.16.5"), "the game's biomes wait for the biome event");
-        own = (Biome) BuiltinRegistries1192.vanillaValue(Registries.BIOME, vanilla("swamp"));
+        own = org.kylebeep.legacyconnector.v1_19_2.migrate.Biomes1192.overworldJungle(); // a biome of its own: one object has one name in a registry
         assertTrue(BuiltinRegistries1192.registerData(Registries.BIOME, id("marsh"), own));
         ObjectHolders1201.afterBiomes();
     }
