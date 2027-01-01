@@ -1,6 +1,7 @@
 # Two of Gadomancy's golems with the breaking core (1.7.10) dig at the same time. The mod makes a player for each of them, all of one profile (AdvancedFakePlayer's
 # own id); in Forge each new FakePlayer is a player of its own, with its own digging and its own tool.
-# judge: -start: two golems, each before its chest and three stones; -end: all six stones gone, both golems hold a pickaxe.
+# Read in the mod: without a filter the golem digs with its bare hand (AIBreakBlock.isValidTool).
+# judge: -start: two golems, each before its chest and three blocks of dirt; -end: all six gone.
 mods: 1.7.10 Thaumcraft-1.7.10-4.2.3.5
 mods: 1.7.10 gadomancy-1.7.10
 world: minecraft:flat
@@ -18,10 +19,10 @@ cmd /tp @s 12.5 151 -0.5 0 25
 wait 40
 cmd /setblock 9 149 3 minecraft:chest
 cmd /setblock 16 149 3 minecraft:chest
-cmd /setblock 8 149 7 minecraft:stone
-cmd /setblock 9 149 7 minecraft:stone
-cmd /setblock 10 149 7 minecraft:stone
-cmd /fill 15 149 7 17 149 7 minecraft:stone
+cmd /setblock 8 149 7 minecraft:dirt
+cmd /setblock 9 149 7 minecraft:dirt
+cmd /setblock 10 149 7 minecraft:dirt
+cmd /fill 15 149 7 17 149 7 minecraft:dirt
 wait 10
 js lcT=Java.type; lcBP=lcT("net.minecraft.core.BlockPos"); lcI=lcT("net.minecraft.world.item.Items"); lcE=lcT("org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge"); lcW=function(){return lcT("legacyconnector.v1_7_10.net.minecraft.world.World").mcc$wrap(server.overworld());}; lcG=[]; lcOn=function(f){var o="";server.executeBlocking(function(){try{o=String(f(server.getPlayerList().getPlayers().get(0)));}catch(x){o="failed "+x;}});return o;}; lcStones=function(){var n=0;for(var x of [8,9,10,15,16,17])if(!server.overworld().getBlockState(new lcBP(x,149,7)).isAir())n++;return n;}; "ready"
 expect ^chests 2$ :: lcOn(function(p){var n=0;for(var x of [9,16]){var c=server.overworld().getBlockEntity(new lcBP(x,149,3));c.setItem(0,new (lcT("net.minecraft.world.item.ItemStack"))(lcI.IRON_PICKAXE,1));n+=c.countItem(lcI.IRON_PICKAXE);}return "chests "+n;})
@@ -33,7 +34,7 @@ wait 10
 shot golemdigtwo-start
 expect within 90 ^stones 0$ :: lcOn(function(p){return "stones "+lcStones();})
 wait 20
-# each stone costs the pickaxe one use and drops one cobblestone
-expect ^pickaxes item.pickaxeIron 3, item.pickaxeIron 3, cobblestone 6$ :: lcOn(function(p){var n=0,o=[];for(var g of lcG){var s=g.getCarried();o.push(s==null?"none":s.getUnlocalizedName()+" "+s.getItemDamage());}for(var e of server.overworld().getAllEntities())if(e instanceof lcT("net.minecraft.world.entity.item.ItemEntity")&&e.getItem().is(lcI.COBBLESTONE))n+=e.getItem().getCount();return "pickaxes "+o.join(", ")+", cobblestone "+n;})
+# a bare hand gets dirt: one from each block
+expect ^dirt 6$ :: lcOn(function(p){var n=0;for(var e of server.overworld().getAllEntities())if(e instanceof lcT("net.minecraft.world.entity.item.ItemEntity")&&e.getItem().is(lcI.DIRT))n+=e.getItem().getCount();return "dirt "+n;})
 shot golemdigtwo-end
 logabsent (AIBreakBlock|GolemFakePlayer).*(Exception|Error)
