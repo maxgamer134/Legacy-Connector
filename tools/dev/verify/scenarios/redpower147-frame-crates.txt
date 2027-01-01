@@ -1,9 +1,12 @@
 # KyleBeep/Legacy-Connector#889, RedPower 2.0pr6 (1.4.7): while a frame moves, the mod draws every block that has a tile entity as its crate. It asks the block itself
 # for one; the vanilla chest and a modern mod's chest answered with nothing and were not drawn at all. Each keeps its items on the way, and when the world is opened again.
+# Every place on the way holds two moving blocks: the one that carries something, and the empty one it left or goes to, which is no crate in the mod either.
 # judge: -moving and -back show three crates on the frame, halfway between two places; -after shows the barrel, the chest and the iron chest themselves.
 failures: all
 mods: 1.4.7 RedPowerCore-2.0pr6
 mods: 1.4.7 RedPowerMechanical-2.0pr6
+mods: 1.4.7 RedPowerDigital-2.0pr6
+mods: 1.4.7 RedPowerCompat-2.0pr6
 mods: 1.5.2 Factorization-0.8.01.jar
 mods: . ironchest-1.21-neoforge-16.0.7
 cmd /gamemode creative @s
@@ -38,7 +41,7 @@ expect ^MOVE :: dMove(0,0)
 wait 7
 cmd /tick freeze
 wait 5
-expect ^CRATES 150 5 true, 150 6 false, 150 7 true, 151 6 true$ :: dCrates()
+expect ^CRATES 150 5 false, 150 5 true, 150 6 false, 150 6 false, 150 7 false, 150 7 true, 151 6 false, 151 6 true$ :: dCrates()
 shot redpower147-frame-crates-moving
 cmd /tick unfreeze
 wait 50
@@ -65,7 +68,7 @@ expect ^MOVE :: dMove(2,-1)
 wait 7
 cmd /tick freeze
 wait 5
-expect ^CRATES 150 5 true, 150 6 false, 150 7 true, 151 6 true$ :: dCrates()
+expect ^CRATES 150 5 false, 150 5 true, 150 6 false, 150 6 false, 150 7 false, 150 7 true, 151 6 false, 151 6 true$ :: dCrates()
 shot redpower147-frame-crates-back
 cmd /tick unfreeze
 wait 50
