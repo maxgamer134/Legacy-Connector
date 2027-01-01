@@ -1,0 +1,106 @@
+# rep: #501 Sync 7.1.0 with iChunUtil, as a player uses it. Constructor at 0,149,4; storage two chunks east (its own ticket, as the reporter found needed);
+# treadmill beside the constructor with a pig put on by spawn egg. Then: selection screen with the mouse, sync there and back, death sync, reload.
+mods: 1.12.2 Sync-1.12.2-7.1.0
+mods: 1.12.2 iChunUtil-1.12.2-7.2.2
+world: minecraft:flat
+failures: all
+player: real
+wait 60
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /gamemode creative @s
+cmd /fill -6 148 -6 40 148 10 minecraft:stone
+cmd /fill -6 149 -6 40 156 10 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 20
+wait 20
+js lcT=Java.type;lcBR=lcT('net.minecraft.core.registries.BuiltInRegistries');lcBP=lcT('net.minecraft.core.BlockPos');lcSK=lcT('net.minecraft.world.item.ItemStack');lcHand=lcT('net.minecraft.world.InteractionHand');lcDir=lcT('net.minecraft.core.Direction');lcHit=lcT('net.minecraft.world.phys.BlockHitResult');lcV=lcT('net.minecraft.world.phys.Vec3');lcGT=lcT('net.minecraft.world.level.GameType');lcItem=function(n){for(var i of lcBR.ITEM){if(String(new lcSK(i).getHoverName().getString())==n)return new lcSK(i);}throw 'no item '+n;};lcUse=function(p,l,stack,x,y,z){p.setItemInHand(lcHand.MAIN_HAND,stack);return String(p.gameMode.useItemOn(p,l,p.getMainHandItem(),lcHand.MAIN_HAND,new lcHit(new lcV(x+0.5,y+1,z+0.5),lcDir.UP,new lcBP(x,y,z),false)));};lcNbt=function(l,x,y,z){var be=l.getBlockEntity(new lcBP(x,y,z));if(be==null)return 'no tile';var s=String(be.saveWithoutMetadata(server.registryAccess()));return s.replace(/playerNBT:\{.*\}/,'playerNBT:...').substring(0,300);};lcMode=function(){return String(mc.gameMode.getPlayerMode().getName())+' fly '+mc.player.getAbilities().mayfly+' invul '+mc.player.getAbilities().invulnerable;};'ready'
+expect ^BUILT\s.* :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();p.teleportTo(0.5,149,1.5);p.setYRot(0);var a=lcUse(p,l,lcItem('Shell Constructor'),0,148,4);p.teleportTo(35.5,149,1.5);p.setYRot(0);var b=lcUse(p,l,lcItem('Shell Storage'),35,148,4);p.teleportTo(2.5,149,1.5);p.setYRot(0);var c=lcUse(p,l,lcItem('Treadmill'),2,148,4);p.setItemInHand(lcHand.MAIN_HAND,lcSK.EMPTY);r='BUILT '+a+' '+b+' '+c+' '+String(l.getBlockState(new lcBP(0,149,4)).getBlock().getName().getString())+'/'+String(l.getBlockState(new lcBP(35,149,4)).getBlock().getName().getString())+'/'+String(l.getBlockState(new lcBP(2,149,4)).getBlock().getName().getString());}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 20
+cmd /tp @s 1.5 151 -1.5 0 30
+wait 20
+shot sync-machines
+expect ^PIG\s.* :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();p.teleportTo(2.5,149,1.5);var egg=new lcSK(lcT('net.minecraft.world.item.Items').PIG_SPAWN_EGG,1);var a=lcUse(p,l,egg,2,149,4);var n=0;for(var e of l.getAllEntities())if(String(e.getType()).indexOf('pig')>=0)n++;r='PIG '+a+' pigs '+n+' tile '+lcNbt(l,2,149,4);}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 20
+cmd /tp @s 1.5 151 -1.5 0 30
+wait 10
+shot sync-pig
+cmd /gamemode survival @s
+cmd /tp @s 0.5 149 2.5 0 20
+wait 10
+expect ^START\s.* :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var a=lcUse(p,l,lcSK.EMPTY,0,149,4);var b=lcUse(p,l,lcSK.EMPTY,0,149,4);r='START '+a+' '+b+' hp '+p.getHealth()+' tile '+lcNbt(l,0,149,4);}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 600
+expect ^PROG\s.*constructionProgress:[1-9] :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();r='PROG '+lcNbt(l,0,149,4)+' treadmill '+lcNbt(l,2,149,4);}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+cmd /tp @s -1.5 150.5 2.5 -45 15
+wait 20
+shot sync-progress
+cmd /gamemode creative @s
+cmd /tp @s 0.5 149 2.5 0 20
+wait 10
+expect ^DONE\s.*constructionProgress:48000 :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();lcUse(p,l,lcSK.EMPTY,0,149,4);lcUse(p,l,lcSK.EMPTY,0,149,4);r='DONE '+lcNbt(l,0,149,4);}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 40
+cmd /tp @s -1.5 150.5 2.5 -45 15
+wait 20
+shot sync-shell-done
+cmd /setblock 35 148 4 minecraft:redstone_block
+cmd /tp @s 35.5 149 1.5 0 10
+wait 20
+expect ^ok :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();p.getInventory().clearContent();var s=new lcSK(lcT('net.minecraft.world.item.Items').DIAMOND_SWORD);s.set(lcT('net.minecraft.core.component.DataComponents').CUSTOM_NAME,lcT('net.minecraft.network.chat.Component').literal('Kept Blade'));p.getInventory().setItem(0,s);p.inventoryMenu.broadcastChanges();r='ok';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+shot sync-storage-outside
+walk forward 30
+wait 60
+shot sync-menu
+expect ^AT :: (function(){var r='AT '+mc.player.getX().toFixed(1)+' '+mc.player.getY().toFixed(1)+' '+mc.player.getZ().toFixed(1)+' '+mc.level.dimension().location()+' hp '+mc.player.getHealth()+' mode '+lcMode()+' screen '+(mc.screen==null?'none':mc.screen.getClass().getSimpleName());log.info('[REP] '+r);return r;})()
+mouse 427 60
+mouse 427 30
+wait 5
+mouse 600 240
+mouse 750 240
+wait 10
+shot sync-menu-mouse
+button 0 3
+wait 30
+shot sync-zooming
+wait 160
+shot sync-arrived
+expect ^AT\s0\. :: (function(){var r='AT '+mc.player.getX().toFixed(1)+' '+mc.player.getY().toFixed(1)+' '+mc.player.getZ().toFixed(1)+' '+mc.level.dimension().location()+' hp '+mc.player.getHealth()+' mode '+lcMode()+' screen '+(mc.screen==null?'none':mc.screen.getClass().getSimpleName());log.info('[REP] '+r);return r;})()
+expect ^ARR\s.* :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();r='ARR inv '+String(p.getInventory().getItem(0).getHoverName().getString())+' constructor '+lcNbt(l,0,149,4)+' storage '+lcNbt(l,35,149,4);}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+walk back 30
+wait 20
+cmd /gamemode survival @s
+cmd /tp @s 5.5 149 0.5 0 10
+wait 20
+cmd /kill @s
+wait 40
+shot sync-death
+wait 200
+shot sync-death-arrived
+expect ^AT\s3[45]\..*hp\s20.*creative :: (function(){var r='AT '+mc.player.getX().toFixed(1)+' '+mc.player.getY().toFixed(1)+' '+mc.player.getZ().toFixed(1)+' '+mc.level.dimension().location()+' hp '+mc.player.getHealth()+' mode '+lcMode()+' screen '+(mc.screen==null?'none':mc.screen.getClass().getSimpleName());log.info('[REP] '+r);return r;})()
+expect ^ARR\sServer\screative :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();r='ARR Server '+p.gameMode.getGameModeForPlayer().getName()+' inv '+String(p.getInventory().getItem(0).getHoverName().getString())+' constructor '+lcNbt(l,0,149,4)+' storage '+lcNbt(l,35,149,4);}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+walk forward 20
+wait 10
+expect ^ok :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();l.setBlock(new lcBP(10,149,0),lcT('net.minecraft.world.level.block.Blocks').STONE.defaultBlockState(),3);p.teleportTo(10.5,149,-1.5);r='ok';}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+look 0 25
+wait 5
+attack 20
+wait 10
+expect ^BROKE\strue :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();r='BROKE '+l.getBlockState(new lcBP(10,149,0)).isAir();}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+reload
+wait 100
+js lcT=Java.type;lcBR=lcT('net.minecraft.core.registries.BuiltInRegistries');lcBP=lcT('net.minecraft.core.BlockPos');lcSK=lcT('net.minecraft.world.item.ItemStack');lcHand=lcT('net.minecraft.world.InteractionHand');lcDir=lcT('net.minecraft.core.Direction');lcHit=lcT('net.minecraft.world.phys.BlockHitResult');lcV=lcT('net.minecraft.world.phys.Vec3');lcGT=lcT('net.minecraft.world.level.GameType');lcItem=function(n){for(var i of lcBR.ITEM){if(String(new lcSK(i).getHoverName().getString())==n)return new lcSK(i);}throw 'no item '+n;};lcUse=function(p,l,stack,x,y,z){p.setItemInHand(lcHand.MAIN_HAND,stack);return String(p.gameMode.useItemOn(p,l,p.getMainHandItem(),lcHand.MAIN_HAND,new lcHit(new lcV(x+0.5,y+1,z+0.5),lcDir.UP,new lcBP(x,y,z),false)));};lcNbt=function(l,x,y,z){var be=l.getBlockEntity(new lcBP(x,y,z));if(be==null)return 'no tile';var s=String(be.saveWithoutMetadata(server.registryAccess()));return s.replace(/playerNBT:\{.*\}/,'playerNBT:...').substring(0,300);};lcMode=function(){return String(mc.gameMode.getPlayerMode().getName())+' fly '+mc.player.getAbilities().mayfly+' invul '+mc.player.getAbilities().invulnerable;};'ready'
+expect ^RE\s.*constructionProgress:0 :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();r='RE constructor '+lcNbt(l,0,149,4)+' storage '+lcNbt(l,35,149,4);}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+cmd /gamemode creative @s
+cmd /tp @s 0.5 149 2.5 0 20
+wait 10
+expect ^DONE\s.*constructionProgress:48000 :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();lcUse(p,l,lcSK.EMPTY,0,149,4);lcUse(p,l,lcSK.EMPTY,0,149,4);r='DONE '+lcNbt(l,0,149,4);}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 40
+cmd /tp @s -2.5 150 2.5 -60 15
+wait 20
+shot sync-shell2
+cmd /setblock 0 149 4 minecraft:air destroy
+wait 6
+shot sync-fragments
+wait 20
+shot sync-fragments2
+logabsent NullPointerException
+logabsent stops ticking|Exception in rendering|failed to draw

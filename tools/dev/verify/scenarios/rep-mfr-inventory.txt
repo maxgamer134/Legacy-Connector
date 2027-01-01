@@ -1,0 +1,107 @@
+# reported mods, wave E: generic survey of mfr (names, tooltips, icons in a double chest, blocks placed, recipes, survey of blocks and entities)
+mods: 1.7.10 MineFactoryReloaded-[1.7.10]2.8.1
+mods: 1.7.10 CoFHCore-[1.7.10]3.1.4
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /gamemode creative @s
+wait 40
+js lcT=Java.type; lcBR=lcT('net.minecraft.core.registries.BuiltInRegistries'); lcBP=lcT('net.minecraft.core.BlockPos'); lcSK=lcT('net.minecraft.world.item.ItemStack'); lcMod=function(ns){ns=String(ns);return !/^(minecraft|neoforge|forge|c|legacyconnector)$/.test(ns);}; lcAll=[]; 'ready'
+expect ^NS\s.+ :: (function(){var m={};function add(reg,i){for(var k of reg.keySet()){var n=String(k.getNamespace());if(!lcMod(n))continue;if(!m[n])m[n]=[0,0,0];m[n][i]++;}}add(lcBR.ITEM,0);add(lcBR.BLOCK,1);add(lcBR.ENTITY_TYPE,2);var r='NS';for(var n in m)r+=' '+n+':items='+m[n][0]+',blocks='+m[n][1]+',entities='+m[n][2];log.info('[REP] '+r);return r;})()
+creative
+wait 20
+shot mfr-creative
+expect ^COLLECTED\s[1-9] :: (function(){lcAll=[];var seen={},tabs=[];mc.executeBlocking(function(){for(var t of lcBR.CREATIVE_MODE_TAB){var c=0;for(var s of t.getDisplayItems()){var id=lcBR.ITEM.getKey(s.getItem());if(!lcMod(id.getNamespace()))continue;var k=String(id)+String(s.getComponentsPatch());if(seen[k])continue;seen[k]=1;lcAll.push(s.copy());c++;}if(c>0)tabs.push(String(t.getDisplayName().getString())+'='+c);}for(var i of lcBR.ITEM){var id=String(lcBR.ITEM.getKey(i));if(!lcMod(id.split(':')[0]))continue;var f=false;for(var j=0;j<lcAll.length;j++)if(lcAll[j].getItem()===i){f=true;break;}if(!f){lcAll.push(new lcSK(i));tabs.push('NOTAB '+id);}}});log.info('[REP] TABS '+tabs.join('; '));return 'COLLECTED '+lcAll.length;})()
+close
+wait 5
+expect ^RAWNAMES\s0$ :: (function(){var bad=[],n=0;mc.executeBlocking(function(){for(var j=0;j<lcAll.length;j++){var s=lcAll[j],nm=String(s.getHoverName().getString());if(/^(item|tile|entity|fluid|gui|container|block)\./.test(nm)||/\.name$/.test(nm)||/^[a-z0-9_]+:[a-z0-9_]/.test(nm)||nm.trim()==''){bad.push(String(lcBR.ITEM.getKey(s.getItem()))+'="'+nm+'"');n++;}}});log.info('[REP] RAWNAMES '+n+' '+bad.join(' | '));return 'RAWNAMES '+n;})()
+expect ^TOOLTIPS\s0$ :: (function(){var bad=[];mc.executeBlocking(function(){var F=lcT('net.minecraft.world.item.TooltipFlag'),C=lcT('net.minecraft.world.item.Item$TooltipContext');var seen={};for(var j=0;j<lcAll.length;j++){var s=lcAll[j],id=String(lcBR.ITEM.getKey(s.getItem()));try{var ls=s.getTooltipLines(C.of(mc.level),mc.player,F.NORMAL);for(var i=1;i<ls.size();i++){var t=String(ls.get(i).getString());if(/(^|\s)(item|tile|entity|gui|tooltip|desc|info|chat)\.[A-Za-z0-9_.]+/.test(t)&&!seen[t]){seen[t]=1;bad.push(id+': '+t);}}}catch(e){bad.push(id+' THROWS '+e);}}});log.info('[REP] TOOLTIPS '+bad.length+' '+bad.join(' | '));return 'TOOLTIPS '+bad.length;})()
+expect ^RECIPES :: (function(){var have={},total=0;server.executeBlocking(function(){var ra=server.registryAccess();for(var h of server.getRecipeManager().getRecipes()){try{var o=h.value().getResultItem(ra);if(o.isEmpty())continue;var id=String(lcBR.ITEM.getKey(o.getItem()));if(!lcMod(id.split(':')[0]))continue;have[id]=(have[id]||0)+1;total++;}catch(e){}}});var none=[];for(var i of lcBR.ITEM){var id=String(lcBR.ITEM.getKey(i));if(lcMod(id.split(':')[0])&&!have[id])none.push(id);}log.info('[REP] RECIPES '+total+' items-with='+Object.keys(have).length+' without='+none.length+' '+none.join(' '));return 'RECIPES '+total;})()
+cmd /fill -4 149 -4 5 149 6 minecraft:stone
+cmd /tp @s 0.5 150 0.5 0 20
+wait 20
+cmd /setblock 0 150 2 minecraft:chest[facing=north,type=right]
+cmd /setblock 1 150 2 minecraft:chest[facing=north,type=left]
+wait 10
+expect ^PAGE :: (function(){var n=0;server.executeBlocking(function(){var l=server.overworld();var a=l.getBlockEntity(new lcBP(0,150,2)),b=l.getBlockEntity(new lcBP(1,150,2));for(var i=0;i<54;i++){var c=i<27?a:b,j=0+i;var s=j<lcAll.length?lcAll[j].copy():lcSK.EMPTY;s.setCount(s.isEmpty()?0:1);c.setItem(i%27,s);if(!s.isEmpty())n++;}a.setChanged();b.setChanged();});return 'PAGE 0 '+n;})()
+useat 0 150 2
+wait 8
+shot mfr-page00
+close
+wait 3
+expect ^PAGE :: (function(){var n=0;server.executeBlocking(function(){var l=server.overworld();var a=l.getBlockEntity(new lcBP(0,150,2)),b=l.getBlockEntity(new lcBP(1,150,2));for(var i=0;i<54;i++){var c=i<27?a:b,j=54+i;var s=j<lcAll.length?lcAll[j].copy():lcSK.EMPTY;s.setCount(s.isEmpty()?0:1);c.setItem(i%27,s);if(!s.isEmpty())n++;}a.setChanged();b.setChanged();});return 'PAGE 1 '+n;})()
+useat 0 150 2
+wait 8
+shot mfr-page01
+close
+wait 3
+expect ^PAGE :: (function(){var n=0;server.executeBlocking(function(){var l=server.overworld();var a=l.getBlockEntity(new lcBP(0,150,2)),b=l.getBlockEntity(new lcBP(1,150,2));for(var i=0;i<54;i++){var c=i<27?a:b,j=108+i;var s=j<lcAll.length?lcAll[j].copy():lcSK.EMPTY;s.setCount(s.isEmpty()?0:1);c.setItem(i%27,s);if(!s.isEmpty())n++;}a.setChanged();b.setChanged();});return 'PAGE 2 '+n;})()
+useat 0 150 2
+wait 8
+shot mfr-page02
+close
+wait 3
+expect ^PAGE :: (function(){var n=0;server.executeBlocking(function(){var l=server.overworld();var a=l.getBlockEntity(new lcBP(0,150,2)),b=l.getBlockEntity(new lcBP(1,150,2));for(var i=0;i<54;i++){var c=i<27?a:b,j=162+i;var s=j<lcAll.length?lcAll[j].copy():lcSK.EMPTY;s.setCount(s.isEmpty()?0:1);c.setItem(i%27,s);if(!s.isEmpty())n++;}a.setChanged();b.setChanged();});return 'PAGE 3 '+n;})()
+useat 0 150 2
+wait 8
+shot mfr-page03
+close
+wait 3
+expect ^PAGE :: (function(){var n=0;server.executeBlocking(function(){var l=server.overworld();var a=l.getBlockEntity(new lcBP(0,150,2)),b=l.getBlockEntity(new lcBP(1,150,2));for(var i=0;i<54;i++){var c=i<27?a:b,j=216+i;var s=j<lcAll.length?lcAll[j].copy():lcSK.EMPTY;s.setCount(s.isEmpty()?0:1);c.setItem(i%27,s);if(!s.isEmpty())n++;}a.setChanged();b.setChanged();});return 'PAGE 4 '+n;})()
+useat 0 150 2
+wait 8
+shot mfr-page04
+close
+wait 3
+expect ^PAGE :: (function(){var n=0;server.executeBlocking(function(){var l=server.overworld();var a=l.getBlockEntity(new lcBP(0,150,2)),b=l.getBlockEntity(new lcBP(1,150,2));for(var i=0;i<54;i++){var c=i<27?a:b,j=270+i;var s=j<lcAll.length?lcAll[j].copy():lcSK.EMPTY;s.setCount(s.isEmpty()?0:1);c.setItem(i%27,s);if(!s.isEmpty())n++;}a.setChanged();b.setChanged();});return 'PAGE 5 '+n;})()
+useat 0 150 2
+wait 8
+shot mfr-page05
+close
+wait 3
+expect ^PAGE :: (function(){var n=0;server.executeBlocking(function(){var l=server.overworld();var a=l.getBlockEntity(new lcBP(0,150,2)),b=l.getBlockEntity(new lcBP(1,150,2));for(var i=0;i<54;i++){var c=i<27?a:b,j=324+i;var s=j<lcAll.length?lcAll[j].copy():lcSK.EMPTY;s.setCount(s.isEmpty()?0:1);c.setItem(i%27,s);if(!s.isEmpty())n++;}a.setChanged();b.setChanged();});return 'PAGE 6 '+n;})()
+useat 0 150 2
+wait 8
+shot mfr-page06
+close
+wait 3
+expect ^PAGE :: (function(){var n=0;server.executeBlocking(function(){var l=server.overworld();var a=l.getBlockEntity(new lcBP(0,150,2)),b=l.getBlockEntity(new lcBP(1,150,2));for(var i=0;i<54;i++){var c=i<27?a:b,j=378+i;var s=j<lcAll.length?lcAll[j].copy():lcSK.EMPTY;s.setCount(s.isEmpty()?0:1);c.setItem(i%27,s);if(!s.isEmpty())n++;}a.setChanged();b.setChanged();});return 'PAGE 7 '+n;})()
+useat 0 150 2
+wait 8
+shot mfr-page07
+close
+wait 3
+expect ^PAGE :: (function(){var n=0;server.executeBlocking(function(){var l=server.overworld();var a=l.getBlockEntity(new lcBP(0,150,2)),b=l.getBlockEntity(new lcBP(1,150,2));for(var i=0;i<54;i++){var c=i<27?a:b,j=432+i;var s=j<lcAll.length?lcAll[j].copy():lcSK.EMPTY;s.setCount(s.isEmpty()?0:1);c.setItem(i%27,s);if(!s.isEmpty())n++;}a.setChanged();b.setChanged();});return 'PAGE 8 '+n;})()
+useat 0 150 2
+wait 8
+shot mfr-page08
+close
+wait 3
+expect ^PAGE :: (function(){var n=0;server.executeBlocking(function(){var l=server.overworld();var a=l.getBlockEntity(new lcBP(0,150,2)),b=l.getBlockEntity(new lcBP(1,150,2));for(var i=0;i<54;i++){var c=i<27?a:b,j=486+i;var s=j<lcAll.length?lcAll[j].copy():lcSK.EMPTY;s.setCount(s.isEmpty()?0:1);c.setItem(i%27,s);if(!s.isEmpty())n++;}a.setChanged();b.setChanged();});return 'PAGE 9 '+n;})()
+useat 0 150 2
+wait 8
+shot mfr-page09
+close
+wait 3
+expect ^PAGE :: (function(){var n=0;server.executeBlocking(function(){var l=server.overworld();var a=l.getBlockEntity(new lcBP(0,150,2)),b=l.getBlockEntity(new lcBP(1,150,2));for(var i=0;i<54;i++){var c=i<27?a:b,j=540+i;var s=j<lcAll.length?lcAll[j].copy():lcSK.EMPTY;s.setCount(s.isEmpty()?0:1);c.setItem(i%27,s);if(!s.isEmpty())n++;}a.setChanged();b.setChanged();});return 'PAGE 10 '+n;})()
+useat 0 150 2
+wait 8
+shot mfr-page10
+close
+wait 3
+expect ^PAGE :: (function(){var n=0;server.executeBlocking(function(){var l=server.overworld();var a=l.getBlockEntity(new lcBP(0,150,2)),b=l.getBlockEntity(new lcBP(1,150,2));for(var i=0;i<54;i++){var c=i<27?a:b,j=594+i;var s=j<lcAll.length?lcAll[j].copy():lcSK.EMPTY;s.setCount(s.isEmpty()?0:1);c.setItem(i%27,s);if(!s.isEmpty())n++;}a.setChanged();b.setChanged();});return 'PAGE 11 '+n;})()
+useat 0 150 2
+wait 8
+shot mfr-page11
+close
+wait 3
+cmd /tp @s 1000.5 170 990.5 0 45
+wait 60
+expect ^PLACED\s[1-9] :: (function(){var n=0,err=[];lcPlaced=[];server.executeBlocking(function(){var l=server.overworld(),ids=[];for(var b of lcBR.BLOCK){var id=String(lcBR.BLOCK.getKey(b));if(lcMod(id.split(':')[0]))ids.push([id,b]);}var w=Math.ceil(Math.sqrt(ids.length));var St=lcT('net.minecraft.world.level.block.Blocks').STONE.defaultBlockState();for(var i=0;i<ids.length;i++){var x=1000+(i%w)*2,z=1000+Math.floor(i/w)*2;try{l.setBlock(new lcBP(x,149,z),St,2);var p=new lcBP(x,150,z);l.setBlock(p,ids[i][1].defaultBlockState(),3);lcPlaced.push([ids[i][0],p,ids[i][1]]);n++;}catch(e){err.push(ids[i][0]+' '+e);}}});log.info('[REP] PLACEERR '+err.join(' | '));return 'PLACED '+n+' errors '+err.length;})()
+wait 200
+expect ^GONE :: (function(){var gone=[],be=0;server.executeBlocking(function(){var l=server.overworld();for(var i=0;i<lcPlaced.length;i++){var q=lcPlaced[i];var s=l.getBlockState(q[1]);if(s.getBlock()!==q[2])gone.push(q[0]+'->'+String(lcBR.BLOCK.getKey(s.getBlock())));else if(l.getBlockEntity(q[1])!=null)be++;}});log.info('[REP] GONE '+gone.length+' tiles='+be+' '+gone.join(' '));return 'GONE '+gone.length+' tiles '+be;})()
+shot mfr-placed
+cmd /kill @e[type=!minecraft:player]
+wait 10
