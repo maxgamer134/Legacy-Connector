@@ -361,7 +361,7 @@ public class EntityArrow extends Entity implements IProjectile {
             mcc$set$motionX(this, mcc$get$motionX(this) * (drag));
             mcc$set$motionY(this, mcc$get$motionY(this) * (drag));
             mcc$set$motionZ(this, mcc$get$motionZ(this) * (drag));
-            mcc$set$motionY(this, mcc$get$motionY(this) - (0.05000000074505806D));
+            mcc$set$motionY(this, mcc$get$motionY(this) - org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites.ownGravity(this, 0.05000000074505806D));
             setPosition(mcc$get$posX(this), mcc$get$posY(this), mcc$get$posZ(this));
             doBlockCollisions();
         }

@@ -110,18 +110,45 @@ public final class CoremodSitesGen {
     public static final Site BUTTON_PRESSED = CoremodSites.site("button pressed (nothing found)",
             new Class<?>[] {boolean.class, BLOCK, WORLD, int.class, int.class, int.class, boolean.class}, BUTTON_CHECK + "#after:iconst_0").returns(boolean.class);
 
+    /**
+     * Whether stone buttons look for entities too. In 1.7.10 the callers of the check let only wooden buttons through; a hook that takes the button's own
+     * "wooden" flag comes with those callers opened (the flag could only ever be true otherwise).
+     */
+    public static boolean stoneButtonsAsked() {
+        return BUTTON_PRESS_CLASS.active() && BUTTON_PRESS_CLASS.wants(1) || BUTTON_PRESSED.active() && BUTTON_PRESSED.wants(6);
+    }
+
+    /**
+     * Whether an arrow of a hosted 1.7.10 or 1.12.2 mod (its own subclass of {@code EntityArrow}) is in the button's box: the old check looked for that
+     * class, the game's looks for its own arrows, which a hosted one is not.
+     */
+    public static boolean hostedArrow(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.Level level, BlockPos pos) {
+        net.minecraft.world.phys.AABB box = state.getShape(level, pos).bounds().move(pos);
+        return !level.getEntities((net.minecraft.world.entity.Entity) null, box, CoremodSitesGen::isHostedArrow).isEmpty();
+    }
+
+    static boolean isHostedArrow(net.minecraft.world.entity.Entity e) {
+        return e instanceof org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHost h && h.mcc$legacy() instanceof legacyconnector.v1_7_10.net.minecraft.entity.projectile.EntityArrow
+                || e instanceof org.kylebeep.legacyconnector.v1_12_2.entity.Host1122 n && n.mcc$legacy() instanceof legacyconnector.v1_12_2.net.minecraft.entity.projectile.EntityArrow;
+    }
+
     /** {@link #BUTTON_PRESS_CLASS} and {@link #BUTTON_PRESSED} from 1.21's {@code ButtonBlock.checkPressed}: whether the button is pressed. */
     public static boolean buttonPressed(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.Level level, BlockPos pos,
-            boolean pressed) {
+            boolean pressed, boolean wood) {
         if (level.isClientSide()) return pressed;
+        if (!wood && !stoneButtonsAsked()) return pressed;
         legacyconnector.v1_7_10.net.minecraft.world.World world = legacyconnector.v1_7_10.net.minecraft.world.World.mcc$wrap(level);
-        if (BUTTON_PRESS_CLASS.active() && BUTTON_PRESS_CLASS.modify(0, legacyconnector.v1_7_10.net.minecraft.entity.projectile.EntityArrow.class, true)
+        if (!wood && !pressed) pressed = hostedArrow(state, level, pos) || !level.getEntitiesOfClass(net.minecraft.world.entity.projectile.AbstractArrow.class,
+                state.getShape(level, pos).bounds().move(pos)).isEmpty(); // the game's check leaves a stone button's arrows out
+        if (BUTTON_PRESS_CLASS.active() && BUTTON_PRESS_CLASS.modify(0, legacyconnector.v1_7_10.net.minecraft.entity.projectile.EntityArrow.class, wood)
                 instanceof Class<?> type && type != legacyconnector.v1_7_10.net.minecraft.entity.projectile.EntityArrow.class) {
             net.minecraft.world.phys.AABB box = state.getShape(level, pos).bounds().move(pos);
             pressed = !level.getEntities((net.minecraft.world.entity.Entity) null, box, e -> type.isInstance(EntityBridge.wrap(e))).isEmpty();
         }
         if (!pressed && BUTTON_PRESSED.active()) {
-            pressed = Boolean.TRUE.equals(BUTTON_PRESSED.modify(0, false, BlockBridge.legacyBlock(state), world, pos.getX(), pos.getY(), pos.getZ(), true));
+            var block = BlockBridge.legacyBlock(state);
+            block.setBlockBoundsBasedOnState(world, pos.getX(), pos.getY(), pos.getZ()); // the check set the button's box first; hooks read it off the block
+            pressed = Boolean.TRUE.equals(BUTTON_PRESSED.modify(0, false, block, world, pos.getX(), pos.getY(), pos.getZ(), wood));
         }
         return pressed;
     }

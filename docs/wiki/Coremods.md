@@ -52,7 +52,9 @@ replays what the patch did instead. State: experimental; it is keyed by Minecraf
      patched `addStats(food item, stack)` way (a vanilla food's legacy view is an `ItemFood`), the cake, the peaceful heal and the item use length have
      places of their own (`FoodDataEatHook1710Mixin`, `PlayerFoodHook1710Mixin`, `CakeEatHookMixin`, `LivingUseLengthHookMixin`). The two 80s of
      `onUpdate` are two places (`HEAL_RATE`, `STARVATION_RATE`, keys with `=`): a coremod that patches both gets each hook once (the heal rate place
-     used to take both and chain them). Client scenario `applecore1710-hunger`.
+     used to take both and chain them). The starvation place asks by the real key only (`^=`): the superhero coremods ask their heal rate a second time
+     behind the heal's 3.0 exhaustion (`3.0F / (80.0F / rate)`), a call whose earlier key is the second 80. That call is `HEAL_COST`, which scales what the
+     game's two natural heals cost. Client scenario `applecore1710-hunger`.
    - Instance hooks: a coremod that called a method on its own handler object (`Handler.get().method(...)`) has that method as its hook; the hook
      list's op column names the getter (`instance:<owner>.<name><desc>`, loader `CoremodHookDiscovery.INSTANCE`), and the place calls the getter for
      the receiver at every call (a handler made late is found). The diff can split such an edit where it kept an instruction of the method between
@@ -124,7 +126,20 @@ replays what the patch did instead. State: experimental; it is keyed by Minecraf
      one draw, the item renderer tints each layer). Client scenario `cpm1710-model-parts` (the mod's own default model, exported by its editor, with a part and a walking animation of its own, armour, a cape, the player invisible alone and on a team that sees friendly invisibles, and the
      player's head on a block). The shim's `RendererLivingEntity.renderModel` draws an invisible entity the viewer may still see see-through, as 1.7.10 did.
    - `BlockButton`'s arrow check (the class searched, then "pressed all the same" when nothing was found) -> `CoremodSitesGen.BUTTON_PRESS_CLASS` /
-     `BUTTON_PRESSED`, deciding 1.21's `ButtonBlock.checkPressed` (`ButtonPressHookMixin`). Client scenario `fisk1710-button`.
+     `BUTTON_PRESSED`, deciding 1.21's `ButtonBlock.checkPressed` (`ButtonPressHookMixin`). A hook that takes the button's "wooden" flag is asked for stone buttons too
+     (its coremod opened the callers, which let only wooden ones through). A hosted mod's own `EntityArrow` presses a wooden button also without a hook.
+     Client scenario `fisk1710-button`.
+   - `World.getClosestVulnerablePlayerToEntity` -> `CLOSEST_VULNERABLE`, for the mobs that used it in 1.7.10 (spiders, blazes, slimes, ghasts, silverfish,
+     endermen, zombified piglins) and for mods' mobs in the shim's method. The hook can name another player or none; whether the mob may attack that
+     player (sight, anger, being looked at) stays with the game's goal. Mobs with `EntityAINearestAttackableTarget` have `TARGET_CANDIDATES`.
+   - `BlockPressurePlate`'s entity list and its "never triggers plates" check -> `PRESSURE_ENTITIES` / `PRESSURE_IGNORED`; each entity's own answer
+     (bats) goes to the second hook, and counts when there is only the first.
+   - The 50 ms of `MinecraftServer.run` -> `TICK_MILLIS`, in the modern server loop itself (`ServerTickLengthHook1710Mixin`). Not through the tick rate
+     manager: that one tells the clients, and a mod that slows its clients with `Minecraft.timer` as well got them slowed twice.
+   - The gravity hooks (`GRAVITY`, `GRAVITY_ARROW`) are asked in `Entity.getGravity` and in the shim's own `onUpdate` of throwables, arrows, falling
+     blocks, minecarts and TNT (`CoremodSites.ownGravity`), which mods' entities run.
+   - `addCollisionBoxesToList` or `getCollisionBoundingBoxFromPool` added to a block class of the game (leaves, buttons, plates, the bed) -> asked for the
+     game's block when an entity collides with it (`AddedCollision1710`, from the in-place swap list).
    - `ItemRenderer.renderItemInFirstPerson`'s held stack and swing progress reads answered by hooks (Fisk's Superheroes adds its own punch swing) ->
      `HAND_ITEM` / `HAND_SWING`, on the main hand stack and the attack animation of 1.21's `renderHandsWithItems` (`ClientHandCoremodHookMixin`).
      Client scenario `fisk1710-hand`.

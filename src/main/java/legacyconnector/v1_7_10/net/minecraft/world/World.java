@@ -3295,7 +3295,8 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         return mcc$closestVulnerable(null, x, y, z, distance);
     }
 
-    private EntityPlayer mcc$closestVulnerable(Entity hunter, double x, double y, double z, double distance) {
+    /** The lookup as the game had it, without a coremod's hook. */
+    public EntityPlayer mcc$closestVulnerable(Entity hunter, double x, double y, double z, double distance) {
         var at = org.kylebeep.legacyconnector.core.WorldPositions.project(mcc$levelObject(), x, y, z);
         net.minecraft.world.entity.player.Player best = null;
         double nearest = -1.0D;
@@ -3323,6 +3324,10 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     }
 
     public EntityPlayer getClosestVulnerablePlayerToEntity(Entity entity, double distance) {
+        if (org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites.CLOSEST_VULNERABLE.listed()) {
+            Object[] answer = org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites.closestVulnerable(entity, entity.mcc$x(), entity.mcc$y(), entity.mcc$z(), distance);
+            if (answer != null) return (EntityPlayer) answer[0];
+        }
         return mcc$closestVulnerable(entity, entity.mcc$x(), entity.mcc$y(), entity.mcc$z(), distance);
     }
 

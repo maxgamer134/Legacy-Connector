@@ -1193,10 +1193,29 @@ public final class CoremodSites {
         return TRAVEL.active() && TRAVEL.cancels(EntityBridge.wrap(entity), (float) travel.x, (float) travel.z);
     }
 
-    /** {@link #GRAVITY}. */
+    /** {@link #GRAVITY}. Boats and experience orbs fell by constants of their own in 1.7.10, which none of the place's methods holds. */
     public static double gravity(net.minecraft.world.entity.Entity entity, double gravity) {
         if (gravity == 0.0 || !GRAVITY.active()) return gravity;
+        if (entity instanceof net.minecraft.world.entity.ExperienceOrb || entity instanceof net.minecraft.world.entity.vehicle.Boat) return gravity;
         return ((Number) GRAVITY.modify(0, gravity, EntityBridge.wrap(entity))).doubleValue();
+    }
+
+    /**
+     * The gravity of an entity whose 1.7.10 {@code onUpdate} is the shim's own (a mod's throwable, arrow, falling block, minecart or TNT): the modern game
+     * never asks such an entity for its gravity, so the constant in the shim's method comes here. {@link #GRAVITY} and {@link #GRAVITY_ARROW}.
+     */
+    public static double ownGravity(legacyconnector.v1_7_10.net.minecraft.entity.Entity entity, double gravity) {
+        if (gravity == 0.0) return gravity;
+        if (GRAVITY.active()) gravity = ((Number) GRAVITY.modify(0, gravity, entity)).doubleValue();
+        if (GRAVITY_ARROW.active() && entity instanceof legacyconnector.v1_7_10.net.minecraft.entity.projectile.EntityArrow) gravity = scaleGravity(GRAVITY_ARROW, 0.05, gravity, entity);
+        return gravity;
+    }
+
+    /** {@link #TICK_MILLIS}: the nanoseconds of a server tick, by the hooks' answers for the 50 ms the old loop had there. */
+    public static long tickNanos(long nanos) {
+        if (!TICK_MILLIS.active()) return nanos;
+        long millis = ((Number) TICK_MILLIS.modify(0, 50L)).longValue();
+        return millis <= 0L || millis == 50L ? nanos : nanos / 50L * millis;
     }
 
     /** {@link #HEAL_RATE}. */
@@ -1430,8 +1449,10 @@ public final class CoremodSites {
                 legacyconnector.v1_7_10.net.minecraft.util.AxisAlignedBB.mcc$of(box)) instanceof List<?> found) {
             int n = 0;
             for (Object o : found) {
-                if (ignore && Boolean.TRUE.equals(PRESSURE_IGNORED.modify(0, false, o, sensitivity))) continue;
-                n++;
+                // BlockPressurePlate.func_150065_e asked each entity of the list itself first (bats, a mod's spirits), the hook got that answer
+                boolean skip = o instanceof legacyconnector.v1_7_10.net.minecraft.entity.Entity e && e.doesEntityNotTriggerPressurePlate();
+                if (ignore) skip = Boolean.TRUE.equals(PRESSURE_IGNORED.modify(0, skip, o, sensitivity));
+                if (!skip) n++;
             }
             return n;
         }
@@ -1485,14 +1506,15 @@ public final class CoremodSites {
     private static final Map<net.minecraft.world.entity.player.Player, legacyconnector.v1_7_10.net.minecraft.network.NetHandlerPlayServer> HANDLERS =
             new com.google.common.collect.MapMaker().weakKeys().weakValues().makeMap(); // identity: a respawned ServerPlayer keeps the old one's id; the handler holds its player
 
-    /** {@link #USE_ENTITY_REACH}: the entity interaction range (blocks) after the hook, which answered for 1.7.10's 6 blocks (36 squared). */
+    /** {@link #USE_ENTITY_REACH}: the entity interaction range (blocks) after the hook: what it answers is the square of the whole distance
+     *  allowed (1.7.10: 36), not a factor; left alone, the game's own range stays. */
     public static double useEntityReach(net.minecraft.world.entity.player.Player player, double range) {
         if (!(player instanceof net.minecraft.server.level.ServerPlayer) || !USE_ENTITY_REACH.active()) return range;
         legacyconnector.v1_7_10.net.minecraft.network.NetHandlerPlayServer handler = HANDLERS.computeIfAbsent(player,
                 p -> new legacyconnector.v1_7_10.net.minecraft.network.NetHandlerPlayServer(
                         (legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayerMP) EntityBridge.wrap(p)));
         double squared = ((Number) USE_ENTITY_REACH.modify(1, handler, 36.0)).doubleValue();
-        return squared == 36.0 || squared <= 0.0 ? range : range * Math.sqrt(squared / 36.0);
+        return squared == 36.0 ? range : Math.max(0.0, Math.sqrt(Math.max(0.0, squared)) - 1.0); // the game adds one block to the range it asks for
     }
 
     /** {@link #TRACKING_MAX}: the largest tracking range in blocks (the game's own is the player's view distance). */
@@ -1574,9 +1596,37 @@ public final class CoremodSites {
     }
 
     /** {@link #CLOSEST_VULNERABLE}: the hook's player (or none) as the only element, or null when no hook answered. */
-    public static Object[] closestVulnerable(net.minecraft.world.entity.Mob mob, double distance) {
+    public static Object[] closestVulnerable(legacyconnector.v1_7_10.net.minecraft.entity.Entity mob, double x, double y, double z, double distance) {
         if (!CLOSEST_VULNERABLE.active()) return null;
-        return CLOSEST_VULNERABLE.answer(EntityBridge.wrap(mob), mob.getX(), mob.getY(), mob.getZ(), distance);
+        return CLOSEST_VULNERABLE.answer(mob, x, y, z, distance);
+    }
+
+    /**
+     * The mobs whose search for a player was {@code World.getClosestVulnerablePlayerToEntity} in 1.7.10. Every other mob picked its target with
+     * {@code EntityAINearestAttackableTarget}, which never called it ({@link #TARGET_CANDIDATES} is that one's place), or is newer.
+     */
+    static boolean searchedTheWorld(net.minecraft.world.entity.Mob mob) {
+        return mob instanceof net.minecraft.world.entity.monster.Blaze || mob instanceof net.minecraft.world.entity.monster.EnderMan
+                || mob instanceof net.minecraft.world.entity.monster.Ghast || mob instanceof net.minecraft.world.entity.monster.Silverfish
+                || mob instanceof net.minecraft.world.entity.monster.Slime || mob instanceof net.minecraft.world.entity.monster.Spider
+                || mob instanceof net.minecraft.world.entity.monster.ZombifiedPiglin;
+    }
+
+    /**
+     * {@link #CLOSEST_VULNERABLE} where a mob of the game looks for a player: the target, or null. A hook that names the player the unchanged lookup names
+     * changed nothing, and the game's own choice {@code found} stays. Else its player is the target only if the mob may attack them: 1.7.10 asked that
+     * after the lookup too (in sight, looked at by them, angry at them), and the game keeps it in {@code allowed}.
+     */
+    public static net.minecraft.world.entity.player.Player closestVulnerable(net.minecraft.world.entity.Mob mob, double distance,
+            net.minecraft.world.entity.player.Player found, java.util.function.Predicate<net.minecraft.world.entity.LivingEntity> allowed) {
+        if (!CLOSEST_VULNERABLE.active() || !searchedTheWorld(mob)) return found;
+        var legacy = (legacyconnector.v1_7_10.net.minecraft.entity.Entity) EntityBridge.wrap(mob);
+        Object[] answer = closestVulnerable(legacy, mob.getX(), mob.getY(), mob.getZ(), distance);
+        if (answer == null) return found;
+        Object unchanged = legacyconnector.v1_7_10.net.minecraft.world.World.mcc$wrap(mob.level()).mcc$closestVulnerable(legacy, mob.getX(), mob.getY(), mob.getZ(), distance);
+        if (answer[0] == unchanged) return found;
+        return answer[0] instanceof legacyconnector.v1_7_10.net.minecraft.entity.Entity named && named.mcc$entity instanceof net.minecraft.world.entity.player.Player player
+                && allowed.test(player) ? player : null;
     }
 
     /** {@link #ARROW_TARGET}: the hook's answer (true when there is none). */
@@ -2167,19 +2217,6 @@ public final class CoremodSites {
         if (ARROW_TICK.listed()) gameBus.addListener((net.neoforged.neoforge.event.tick.EntityTickEvent.Pre e) -> {
             if (e.getEntity() instanceof net.minecraft.world.entity.projectile.AbstractArrow && ARROW_TICK.active()) ARROW_TICK.fire(EntityBridge.wrap(e.getEntity()));
         });
-        if (TICK_MILLIS.listed()) {
-            float[] last = {20.0F};
-            gameBus.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) -> {
-                if (!TICK_MILLIS.active()) return;
-                long millis = ((Number) TICK_MILLIS.modify(0, 50L)).longValue();
-                if (millis <= 0) return;
-                float rate = Math.max(1.0F, Math.min(100.0F, 1000.0F / millis));
-                if (Math.abs(rate - last[0]) > 0.01F) { // only changes are applied, so /tick rate keeps working while the mods ask for the normal length
-                    last[0] = rate;
-                    e.getServer().tickRateManager().setTickRate(rate);
-                }
-            });
-        }
         if (PLAYER_DAMAGE.listed()) {
             gameBus.addListener((net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent e) -> {
                 if (!(e.getEntity() instanceof net.minecraft.world.entity.player.Player player) || !PLAYER_DAMAGE.active()) return;
