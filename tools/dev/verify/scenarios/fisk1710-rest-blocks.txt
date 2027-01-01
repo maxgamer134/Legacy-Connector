@@ -1,0 +1,104 @@
+# Every block of Fisk's Superheroes and FiskTag (1.7.10): placed with its item, looked at from near, broken with a pickaxe and its drops compared with what the mod's own code answers for the same block; every item in filled chests.
+# Twelve tries a block, kinds of drops only. Judge the shots: no purple squares, machines and plants with their own shapes, an icon in every slot.
+mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
+failures: all
+web: raw.githubusercontent.com
+js LM=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft');cl=LM.class.getClassLoader(); T=function(n){return cl.loadClass('com.fiskmods.'+n).static;}; IS=Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack');LI=Java.type('legacyconnector.v1_7_10.net.minecraft.item.Item'); EB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge');BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'); BP=Java.type('net.minecraft.core.BlockPos');RL=Java.type('net.minecraft.resources.ResourceLocation');CT=Java.type('net.minecraft.world.inventory.ClickType'); MS=Java.type('net.minecraft.world.item.ItemStack'); out='none'; why=function(e){var c=e;while(c!=null&&c.getCause&&c.getCause()!=null)c=c.getCause();var s='err '+c;try{var t=c.getStackTrace();for(var i=0;i<4&&i<t.length;i++)s+=' @ '+t[i];}catch(x){}return s;}; srv=function(f){var r='none';server.executeBlocking(function(){try{r=f(server.getPlayerList().getPlayers().get(0));}catch(e){r=why(e);}});out=''+r;return out;}; cli=function(f){var r='none';mc.executeBlocking(function(){try{r=f();}catch(e){r=why(e);}});out=''+r;return out;}; name=function(s){if(s==null)return 'nothing';var m=(s instanceof MS)?s:s.mcc$modern();return m.isEmpty()?'nothing':BR.ITEM.getKey(m.getItem())+' x'+m.getCount();}; give=function(p,slot,s){p.getInventory().setItem(slot,s.mcc$modern());p.inventoryMenu.broadcastChanges();}; fld=function(o,n){var c=o.getClass();while(c!=null){try{var f=c.getDeclaredField(n);f.setAccessible(true);return f.get(o);}catch(e){c=c.getSuperclass();}}throw 'no field '+n;}; menu=function(){var m=mc.player.containerMenu,a=[];for(var i=0;i<m.slots.size();i++){var s=m.slots.get(i).getItem();if(!s.isEmpty())a.push(i+'='+name(s));}return a.join(' ');}; shift=function(i){return cli(function(){var m=mc.player.containerMenu;mc.gameMode.handleInventoryMouseClick(m.containerId,i,0,CT.QUICK_MOVE,mc.player);return 'shift '+i;});}; at=function(x,y,b){return cli(function(){var s=mc.screen;if(s==null)return 'no screen';s.mouseMoved(x,y);var r=s.mouseClicked(x,y,b||0);if(mc.screen===s)s.mouseReleased(x,y,b||0);return 'clicked '+r;});}; slotAt=function(i,b){var s=mc.screen,q=mc.player.containerMenu.slots.get(i);return at(s.getGuiLeft()+q.x+8,s.getGuiTop()+q.y+8,b||0);}; legacyGui=function(){var s=mc.screen;if(s==null)return null;var c=s.getClass();while(c!=null){var fs=c.getDeclaredFields();for(var i=0;i<fs.length;i++){fs[i].setAccessible(true);if(java.lang.reflect.Modifier.isStatic(fs[i].getModifiers()))continue;var v=fs[i].get(s);if(v!=null&&v.getClass().getName().indexOf('com.fiskmods')==0)return v;}c=c.getSuperclass();}return null;}; gui=function(){var g=legacyGui();return g==null?(mc.screen==null?'none':mc.screen.getClass().getSimpleName()):g.getClass().getSimpleName();}; open=function(id,x,y,z){return srv(function(p){var l=EB.wrap(p);l.openGui('fiskheroes',id,l.worldObj,x,y,z);return 'asked '+id;});}; shut=function(){return cli(function(){if(mc.player!=null&&mc.screen!=null)mc.player.closeContainer();mc.setScreen(null);return 'shut';});}; put=function(n,x,y,z){return srv(function(p){var b=BR.BLOCK.get(RL.parse('fiskheroes:'+n));var l=EB.wrap(p).worldObj;var k=Java.type('legacyconnector.v1_7_10.net.minecraft.block.Block');var o=k.blockRegistry.getObject('fiskheroes:'+n);l.setBlock(x,y,z,o,2,3);return 'put '+BR.BLOCK.getKey(p.serverLevel().getBlockState(new BP(x,y,z)).getBlock());});}; tile=function(x,y,z){return EB.wrap(server.getPlayerList().getPlayers().get(0)).worldObj.getTileEntity(x,y,z);}; 'library'
+cmd /time set noon
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /fill -12 148 -12 12 148 12 minecraft:stone
+cmd /fill -12 149 -12 12 156 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 30
+wait 40
+expect ^loaded true running true$ :: 'loaded '+(Java.type('net.neoforged.fml.ModList').get().isLoaded('fiskheroes'))+' running '+!server.tickRateManager().isFrozen()
+js LB=Java.type('legacyconnector.v1_7_10.net.minecraft.block.Block').blockRegistry;ids=(function(){var k=LB.getKeys().iterator(),a=[];while(k.hasNext()){var n=''+k.next();if(/^(fiskheroes|fisktag):/.test(n)&&n.indexOf('mcc$')<0)a.push(n);}a.sort();return a;})(); W3=function(){return EB.wrap(server.getPlayerList().getPlayers().get(0)).worldObj;};Z=function(i){return [-9+2*(i%10),149,-9+2*Math.floor(i/10)];};'blocks'
+cmd /gamemode creative
+cmd /fill -12 148 -12 12 148 12 minecraft:dirt
+expect ^blocks 9[0-9] :: 'blocks '+ids.length+' '+ids.join(' ')
+js srv(function(p){var w=W3(),bad=[],n=0,no=[],IH=Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,HR=Java.type('net.minecraft.world.phys.BlockHitResult'),V=Java.type('net.minecraft.world.phys.Vec3'),D=Java.type('net.minecraft.core.Direction'); for(var i=0;i<ids.length;i++){var q=Z(i),it=LI.getItemFromBlock(LB.getObject(ids[i]));if(it==null){no.push(ids[i]);continue;}n++;var s=new IS(it,1).mcc$modern();if(s.isEmpty()){bad.push(ids[i]+' has an empty stack');continue;}p.getInventory().setItem(0,s);p.getInventory().selected=0; p.gameMode.useItemOn(p,p.serverLevel(),s,IH,new HR(new V(q[0]+0.5,149,q[2]+0.5),D.UP,new BP(q[0],148,q[2]),false));var g=''+BR.BLOCK.getKey(p.serverLevel().getBlockState(new BP(q[0],149,q[2])).getBlock());if(g!=ids[i])bad.push(ids[i]+' became '+g);} p.getInventory().setItem(0,MS.EMPTY);return 'placed '+n+' not '+bad.length+' '+bad.join(', ')+' ; no item '+no.length+' '+no.join(' ');})
+expect ^placed \d+ not 0  :: out
+wait 40
+cmd /gamemode spectator
+cmd /tp @s 0.5 160 -2 0 80
+wait 30
+shot blocks-from-above
+cmd /tp @s -6 151.5 -11 0 40
+wait 15
+shot blocks-near-0
+cmd /tp @s 0 151.5 -11 0 40
+wait 15
+shot blocks-near-1
+cmd /tp @s 6 151.5 -11 0 40
+wait 15
+shot blocks-near-2
+cmd /tp @s -6 151.5 -5 0 40
+wait 15
+shot blocks-near-3
+cmd /tp @s 0 151.5 -5 0 40
+wait 15
+shot blocks-near-4
+cmd /tp @s 6 151.5 -5 0 40
+wait 15
+shot blocks-near-5
+cmd /tp @s -6 151.5 1 0 40
+wait 15
+shot blocks-near-6
+cmd /tp @s 0 151.5 1 0 40
+wait 15
+shot blocks-near-7
+cmd /tp @s 6 151.5 1 0 40
+wait 15
+shot blocks-near-8
+cmd /gamemode survival
+cmd /tp @s 0.5 149 11.5 180 20
+js srv(function(p){var w=W3(),l=p.serverLevel(),bad=[],n=0,AB=Java.type('net.minecraft.world.phys.AABB'),IE=Java.type('net.minecraft.world.entity.item.ItemEntity').class;l.getGameRules().getRule(Java.type('net.minecraft.world.level.GameRules').RULE_DOBLOCKDROPS).set(true,server); for(var i=0;i<ids.length;i++){var b=LB.getObject(ids[i]);if(b.getBlockHardness(w,0,149,0)<0)continue;l.setBlock(new BP(0,200,0),Java.type('net.minecraft.world.level.block.Blocks').DIRT.defaultBlockState(),3);w.setBlock(0,201,0,b,0,2);if((''+BR.BLOCK.getKey(l.getBlockState(new BP(0,201,0)).getBlock()))!=ids[i]){bad.push(ids[i]+' not set');continue;} var kinds=function(a){var s={};for(var j=0;j<a.length;j++)s[a[j]]=1;var o=[];for(var k in s)o.push(k);o.sort();return o.join('+')||'nothing';}; var want=[],got=[],box=new AB(-3,198,-3,4,204,4); for(var r=0;r<12;r++){var d=b.getDrops(w,0,201,0,0,0);for(var j=0;j<d.size();j++)want.push((''+name(d.get(j))).split(' ')[0]);} for(var r=0;r<12;r++){l.setBlock(new BP(0,200,0),Java.type('net.minecraft.world.level.block.Blocks').DIRT.defaultBlockState(),3);w.setBlock(0,201,0,b,0,2);p.getInventory().setItem(0,new MS(Java.type('net.minecraft.world.item.Items').NETHERITE_PICKAXE));p.getInventory().selected=0;p.gameMode.destroyBlock(new BP(0,201,0)); var e=l.getEntitiesOfClass(IE,box);for(var j=0;j<e.size();j++){got.push((''+name(e.get(j).getItem())).split(' ')[0]);e.get(j).discard();}l.setBlock(new BP(0,201,0),Java.type('net.minecraft.world.level.block.Blocks').AIR.defaultBlockState(),2);} n++;if(kinds(want)!=kinds(got))bad.push(ids[i]+' gives '+kinds(got)+' not '+kinds(want));} return 'broken '+n+' other '+bad.length+' '+bad.join(', ');})
+expect ^broken \d+ other 0  :: out
+cmd /gamemode creative
+cmd /clear @s
+js srv(function(p){var r=LI.itemRegistry,k=r.getKeys().iterator(),a=new (Java.type('java.util.ArrayList'))();while(k.hasNext()){var n=''+k.next();if(!/^(fiskheroes|fisktag):/.test(n))continue;var it=r.getObject(n);var l=new (Java.type('java.util.ArrayList'))();var t=it.getCreativeTabs(),m=0;for(var i=0;i<t.length;i++)if(t[i]!=null){try{it.getSubItems(it,t[i],l);}catch(e){}break;} for(var j=0;j<l.size()&&j<6;j++)a.add(l.get(j).mcc$modern());}list=a;return 'items '+a.size();})
+expect ^items [1-9]\d+$ :: out
+js srv(function(p){if(list.size()<=0)return 'page none';var l=p.serverLevel(),B=Java.type('net.minecraft.world.level.block.Blocks').CHEST,C=Java.type('net.minecraft.world.level.block.ChestBlock'),T2=Java.type('net.minecraft.world.level.block.state.properties.ChestType');var st=B.defaultBlockState().setValue(C.FACING,Java.type('net.minecraft.core.Direction').NORTH);var a=new BP(4,149,8),b=new BP(5,149,8);l.removeBlock(a,false);l.removeBlock(b,false);l.setBlock(a,st.setValue(C.TYPE,T2.LEFT),2);l.setBlock(b,st.setValue(C.TYPE,T2.RIGHT),2); var n=0;for(var i=0;i<54&&i+0<list.size();i++){l.getBlockEntity(i<27?a:b).setItem(i%27,list.get(i+0).copy());n++;}p.openMenu(l.getBlockState(a).getMenuProvider(l,a));return 'page '+n;})
+expect ^page (\d+|none)$ :: out
+wait 25
+shot items-0
+js shut()
+expect ^shut$ :: out
+wait 5
+js srv(function(p){if(list.size()<=54)return 'page none';var l=p.serverLevel(),B=Java.type('net.minecraft.world.level.block.Blocks').CHEST,C=Java.type('net.minecraft.world.level.block.ChestBlock'),T2=Java.type('net.minecraft.world.level.block.state.properties.ChestType');var st=B.defaultBlockState().setValue(C.FACING,Java.type('net.minecraft.core.Direction').NORTH);var a=new BP(4,149,8),b=new BP(5,149,8);l.removeBlock(a,false);l.removeBlock(b,false);l.setBlock(a,st.setValue(C.TYPE,T2.LEFT),2);l.setBlock(b,st.setValue(C.TYPE,T2.RIGHT),2); var n=0;for(var i=0;i<54&&i+54<list.size();i++){l.getBlockEntity(i<27?a:b).setItem(i%27,list.get(i+54).copy());n++;}p.openMenu(l.getBlockState(a).getMenuProvider(l,a));return 'page '+n;})
+expect ^page (\d+|none)$ :: out
+wait 25
+shot items-1
+js shut()
+expect ^shut$ :: out
+wait 5
+js srv(function(p){if(list.size()<=108)return 'page none';var l=p.serverLevel(),B=Java.type('net.minecraft.world.level.block.Blocks').CHEST,C=Java.type('net.minecraft.world.level.block.ChestBlock'),T2=Java.type('net.minecraft.world.level.block.state.properties.ChestType');var st=B.defaultBlockState().setValue(C.FACING,Java.type('net.minecraft.core.Direction').NORTH);var a=new BP(4,149,8),b=new BP(5,149,8);l.removeBlock(a,false);l.removeBlock(b,false);l.setBlock(a,st.setValue(C.TYPE,T2.LEFT),2);l.setBlock(b,st.setValue(C.TYPE,T2.RIGHT),2); var n=0;for(var i=0;i<54&&i+108<list.size();i++){l.getBlockEntity(i<27?a:b).setItem(i%27,list.get(i+108).copy());n++;}p.openMenu(l.getBlockState(a).getMenuProvider(l,a));return 'page '+n;})
+expect ^page (\d+|none)$ :: out
+wait 25
+shot items-2
+js shut()
+expect ^shut$ :: out
+wait 5
+js srv(function(p){if(list.size()<=162)return 'page none';var l=p.serverLevel(),B=Java.type('net.minecraft.world.level.block.Blocks').CHEST,C=Java.type('net.minecraft.world.level.block.ChestBlock'),T2=Java.type('net.minecraft.world.level.block.state.properties.ChestType');var st=B.defaultBlockState().setValue(C.FACING,Java.type('net.minecraft.core.Direction').NORTH);var a=new BP(4,149,8),b=new BP(5,149,8);l.removeBlock(a,false);l.removeBlock(b,false);l.setBlock(a,st.setValue(C.TYPE,T2.LEFT),2);l.setBlock(b,st.setValue(C.TYPE,T2.RIGHT),2); var n=0;for(var i=0;i<54&&i+162<list.size();i++){l.getBlockEntity(i<27?a:b).setItem(i%27,list.get(i+162).copy());n++;}p.openMenu(l.getBlockState(a).getMenuProvider(l,a));return 'page '+n;})
+expect ^page (\d+|none)$ :: out
+wait 25
+shot items-3
+js shut()
+expect ^shut$ :: out
+wait 5
+js srv(function(p){if(list.size()<=216)return 'page none';var l=p.serverLevel(),B=Java.type('net.minecraft.world.level.block.Blocks').CHEST,C=Java.type('net.minecraft.world.level.block.ChestBlock'),T2=Java.type('net.minecraft.world.level.block.state.properties.ChestType');var st=B.defaultBlockState().setValue(C.FACING,Java.type('net.minecraft.core.Direction').NORTH);var a=new BP(4,149,8),b=new BP(5,149,8);l.removeBlock(a,false);l.removeBlock(b,false);l.setBlock(a,st.setValue(C.TYPE,T2.LEFT),2);l.setBlock(b,st.setValue(C.TYPE,T2.RIGHT),2); var n=0;for(var i=0;i<54&&i+216<list.size();i++){l.getBlockEntity(i<27?a:b).setItem(i%27,list.get(i+216).copy());n++;}p.openMenu(l.getBlockState(a).getMenuProvider(l,a));return 'page '+n;})
+expect ^page (\d+|none)$ :: out
+wait 25
+shot items-4
+js shut()
+expect ^shut$ :: out
+wait 5
+js srv(function(p){if(list.size()<=270)return 'page none';var l=p.serverLevel(),B=Java.type('net.minecraft.world.level.block.Blocks').CHEST,C=Java.type('net.minecraft.world.level.block.ChestBlock'),T2=Java.type('net.minecraft.world.level.block.state.properties.ChestType');var st=B.defaultBlockState().setValue(C.FACING,Java.type('net.minecraft.core.Direction').NORTH);var a=new BP(4,149,8),b=new BP(5,149,8);l.removeBlock(a,false);l.removeBlock(b,false);l.setBlock(a,st.setValue(C.TYPE,T2.LEFT),2);l.setBlock(b,st.setValue(C.TYPE,T2.RIGHT),2); var n=0;for(var i=0;i<54&&i+270<list.size();i++){l.getBlockEntity(i<27?a:b).setItem(i%27,list.get(i+270).copy());n++;}p.openMenu(l.getBlockState(a).getMenuProvider(l,a));return 'page '+n;})
+expect ^page (\d+|none)$ :: out
+wait 25
+shot items-5
+js shut()
+expect ^shut$ :: out
+wait 5
+logabsent Exception in server tick loop
+logabsent Exception caught during firing event
