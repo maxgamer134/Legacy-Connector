@@ -1,0 +1,45 @@
+# A sign of a wood type that a 1.16.5 mod made and never registered (Mantle makes them with WoodType.create for Tinkers' greenheart, skyroot and bloodshroom).
+# 1.16.5 drew every sign with one model and named the texture after the wood. Without the repair the game ends with the first of them in view:
+# "Cannot read field "stick" because "signrenderer$signmodel" is null". Standing and wall signs, the edit screen of a placed one, and the same in the reopened world.
+mods: 1.16.5 TConstruct-1.16.5-3.3
+mods: 1.16.5 Mantle-1.16.5
+world: minecraft:flat
+failures: all
+expect ^loaded true$ :: 'loaded '+Java.type('net.neoforged.fml.ModList').get().isLoaded('tconstruct')
+js 'registered '+Java.type('net.minecraft.world.level.block.state.properties.WoodType').values().filter(function(t){return String(t.name()).indexOf('tconstruct')==0;}).count()
+cmd /gamemode creative @s
+cmd /time set 6000
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /tp @s 2.5 -60 4.5 0 10
+wait 20
+cmd /setblock 0 -60 8 tconstruct:greenheart_sign[rotation=8]{front_text:{messages:['"greenheart"','""','""','""']}}
+cmd /setblock 0 -59 10 minecraft:stone
+cmd /setblock 0 -59 9 tconstruct:greenheart_wall_sign[facing=north]
+cmd /setblock 2 -60 8 tconstruct:skyroot_sign[rotation=8]{front_text:{messages:['"skyroot"','""','""','""']}}
+cmd /setblock 2 -59 10 minecraft:stone
+cmd /setblock 2 -59 9 tconstruct:skyroot_wall_sign[facing=north]
+cmd /setblock 4 -60 8 tconstruct:bloodshroom_sign[rotation=8]{front_text:{messages:['"bloodshroom"','""','""','""']}}
+cmd /setblock 4 -59 10 minecraft:stone
+cmd /setblock 4 -59 9 tconstruct:bloodshroom_wall_sign[facing=north]
+wait 40
+expect ^signs 6$ :: (function(){var P=Java.type('net.minecraft.core.BlockPos'),n=0;[0,2,4].forEach(function(x){[[-60,8],[-59,9]].forEach(function(q){var e=mc.level.getBlockEntity(new P(x,q[0],q[1]));if(e!=null&&mc.getBlockEntityRenderDispatcher().getRenderer(e)!=null)n++;});});return 'signs '+n.toFixed(0);})()
+shot own-wood-signs
+cmd /item replace entity @s hotbar.4 with tconstruct:greenheart_sign
+wait 10
+slot 4
+useat 2 -61 6
+wait 20
+expect ^edits tconstruct:greenheart$ :: 'edits '+(mc.screen==null?'nothing':mc.level.getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(2,-60,6)).getBlock().type().name())
+shot own-wood-edit-screen
+js mc.setScreen(null)
+wait 5
+cmd /setblock 2 -60 6 minecraft:air
+# the game's leather armour and horse armour answer a mod's question "can this be dyed", and take the colour (what the loader asks instead of the old interface)
+js D=Java.type('org.kylebeep.legacyconnector.v1_20_1.migrate.DyeableTests1201'); I=Java.type('net.minecraft.world.item.Items'); S=new (Java.type('net.minecraft.world.item.ItemStack'))(I.LEATHER_CHESTPLATE); D.asDyeable(I.LEATHER_CHESTPLATE).setColor(S,1193046); 'dyed'
+expect ^leather true true false 1193046$ :: 'leather '+D.isDyeable(I.LEATHER_CHESTPLATE)+' '+D.isDyeable(I.LEATHER_HORSE_ARMOR)+' '+D.isDyeable(I.IRON_CHESTPLATE)+' '+D.asDyeable(I.LEATHER_CHESTPLATE).getColor(S).toFixed(0)
+reload
+wait 40
+expect ^signs 6$ :: (function(){var P=Java.type('net.minecraft.core.BlockPos'),n=0;[0,2,4].forEach(function(x){[[-60,8],[-59,9]].forEach(function(q){var e=mc.level.getBlockEntity(new P(x,q[0],q[1]));if(e!=null&&mc.getBlockEntityRenderDispatcher().getRenderer(e)!=null)n++;});});return 'signs '+n.toFixed(0);})()
+shot own-wood-signs-reopened
+logabsent signrenderer
