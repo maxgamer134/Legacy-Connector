@@ -27,12 +27,6 @@ public final class SolidBoxes {
         AABB mcc$solidBox();
     }
 
-    /** The box {@code entity} is solid with, for a mod that gathers the solid entities itself: a legacy entity's own one, else {@code whole}. */
-    public static AABB box(Entity entity, AABB whole) {
-        AABB own = entity instanceof Owner owner ? owner.mcc$solidBox() : null;
-        return own == null ? whole : thick(own);
-    }
-
     /** {@code shapes}, the game's answer of {@code getEntityCollisions(mover, region)}, with the legacy entities' own boxes. */
     public static List<VoxelShape> own(EntityGetter level, Entity mover, AABB region, List<VoxelShape> shapes) {
         if (shapes.isEmpty()) return shapes;
@@ -58,11 +52,7 @@ public final class SolidBoxes {
 
     /** The shape of a legacy box, null when it does not reach into the region (only the entity's modern box does). */
     static VoxelShape shape(AABB box, AABB region) {
-        AABB solid = thick(box);
+        AABB solid = box.maxY - box.minY < PLATE ? box.setMinY(box.maxY - PLATE) : box;
         return solid.intersects(region) ? Shapes.create(solid) : null;
-    }
-
-    static AABB thick(AABB box) {
-        return box.maxY - box.minY < PLATE ? box.setMinY(box.maxY - PLATE) : box;
     }
 }
