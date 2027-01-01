@@ -872,6 +872,8 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
                 }
             }
             if (legacy.isEmpty()) {
+                // the native build may follow an old one here as well; without a record no old one ran, and the native jars are not read for it
+                if (ConfigCopies.known(gameDir)) copySettings(gameDir, List.of(), LibraryBridges.modernModIds(modsDir));
                 liteNotes = liteLoaderNotes(List.of(modsDir, modsDir.resolve("1.5.2"), modsDir.resolve("1.6.4"), modsDir.resolve(Mc172Jars.FOLDER), modsDir.resolve("1.7.10"), modsDir.resolve("1.12.2")));
                 // also with no legacy mod to load: a player whose only download was refused has to find the reason
                 if (!fabric.loaded.isEmpty() || !fabric.notLoaded.isEmpty() || !unreadableNotes.isEmpty() || !notSupportedNotes.isEmpty()
@@ -1116,6 +1118,8 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
             // Legacy coremods' class transformers, loaded on the first cache miss (only then is anything translated).
             List<LegacyJar> loading = legacy.stream()
                     .filter(j -> skipReason(j) == null && LibraryBridges.replacing(j, bridges) == null && LibraryBridges.obsoleteReason(j) == null).toList();
+            // before the coremods: they are the first to read their settings
+            copySettings(gameDir, loading.stream().filter(j -> !MISSING_DEPENDENCIES.containsKey(j)).toList(), LibraryBridges.seenModernIds());
             transformer.accessTransformers(org.kylebeep.legacyconnector.loader.transform.LegacyAccessTransformers.of(loading));
             transformer.annotationMixins(loading);
             // a ModLoader build of a bridged library that is loaded: the mods of its version link to it, not to the bridge's later API
@@ -2922,6 +2926,11 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
     /** A jar whose mods are all client-only, on a dedicated server: FML never loaded it there. */
     private static boolean clientOnlyHere(LegacyJar jar) {
         return jar.hasMods() && "SERVER".equals(currentSide) && jar.mods.stream().allMatch(m -> m.clientSideOnly);
+    }
+
+    private static void copySettings(Path gameDir, List<LegacyJar> jars, Set<String> nativeIds) {
+        ConfigCopies.beforeTheMods(gameDir, ConfigCopies.running(jars, nativeIds, net.neoforged.fml.loading.FMLLoader.versionInfo().mcVersion()),
+                line -> LOG.warn("Legacy Connector: {}", line));
     }
 
     private static String skipReason(LegacyJar jar) {
