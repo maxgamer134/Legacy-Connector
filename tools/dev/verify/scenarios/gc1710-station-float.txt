@@ -1,5 +1,7 @@
 # A survival player who floats on Galacticraft's 1.7.10 space station stays at his height and on the station, before and after leaving the game and
 # coming back, and a player inside a wall gets out of it. Entered through the mod's own WorldUtil, not by rocket.
+# Limit 20 for the way: the original gives forward 0.005 a tick (FreefallHandler.freefallMotion) and slows nothing, so 40 ticks with the key bring 0.2 a tick and
+# the 45 ticks after it bring the way to 13 blocks; the answer comes some ticks later (14.4 measured), 20 is reached 119 ticks after the start.
 # The client's and the server's place, the keys and the mod's own state are logged every ten ticks of each step.
 mods: 1.7.10 Galacticraft-1.7-3.0.12
 world: minecraft:flat
