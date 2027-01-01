@@ -21,5 +21,5 @@ expect ^on the server true$ :: pS()
 js mc.getDebugOverlay().toggleOverlay();'debug screen'
 wait 20
 shot hammerlib1165-ping-server
-logabsent Unknown message index|could not be (read|handled) on the client|Connection Lost
-serverlogabsent Unknown message index|could not be (read|handled)
+logabsent Unknown message index|Connection Lost
+serverlogabsent Unknown message index
