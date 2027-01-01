@@ -26,7 +26,7 @@ the scenario: the steps after it run too and every failure is reported), and `la
   serverexpect <regex> :: <JavaScript>   an expect evaluated on the dedicated server's thread (binding `server`; needs `server:`)
   serverlogabsent <regex>          the same for the scenario's dedicated server (needs `server:`)
   serverrestart                    the client leaves, the dedicated server saves and stops, a new java process opens the same world and the client
-                                   joins it again (needs `server:`; what earlier serverexpect lines defined is gone)
+                                   joins it again (needs `server:`; what earlier serverexpect lines defined is gone, the test player's mode stays)
   # comment
   player safe|mortal|falls|real    see `player:`; from this step on
 The test player takes no harm and hovers where there is no ground within four blocks below it (ServerPlayerScript), so a scenario can place it anywhere, in
@@ -330,8 +330,15 @@ def set_player_mode(cl, sc, server):
     mode = player_mode(sc)
     answer = cl.send("player " + mode, 60)
     if server is not None:
-        server.eval('Java.type("org.kylebeep.legacyconnector.core.ServerPlayerScript").mode("%s")' % mode, 60)
+        server_player_mode(server, mode)
     print("test player: %s" % answer, file=sys.stderr, flush=True)
+
+
+def server_player_mode(server, mode):
+    """Tells the dedicated server how the test player behaves: a game of its own, which also forgets it with every restart. None, or why it failed."""
+    server.player = mode
+    answer = server.eval('Java.type("org.kylebeep.legacyconnector.core.ServerPlayerScript").mode("%s")' % mode, 60)
+    return answer[:300] if answer.startswith("error") else None
 
 
 def matches(pattern, answer):
@@ -818,6 +825,7 @@ class Server:
     def __init__(self, game_dir, port):
         self.dir, self.port, self.proc, self.log = game_dir + "-server", port, None, None
         self.scripts, self.asked, self.starts = os.path.join(self.dir, "dev-scripts"), 0, 0
+        self.player = None  # the test player's mode, once set (server_player_mode)
 
     def latest_log(self):
         """The server's logs/latest.log so far ("" before it exists)."""
@@ -1363,6 +1371,8 @@ def restart_server(cl, server):
     if bad_control_answer(ans):
         return "answered: " + ans[:300]
     bad = server.restart(WORLD_TIMEOUT)
+    if not bad and server.player:
+        bad = server_player_mode(server, server.player)
     if bad:
         return bad
     ans = cl.send("connect 127.0.0.1:%d" % server.port, 120)
@@ -1400,6 +1410,10 @@ def run_step(cl, st, server=None):
         ans = cl.send("shot " + st.text + (" chat" if st.line.split()[2:] == ["chat"] else ""), 60)
         return None if ans.startswith("saved") else ans
     ans = cl.send(st.text or st.line, step_timeout(st))
+    if st.kind == "control" and st.text.startswith("player ") and server is not None:
+        bad = server_player_mode(server, st.text[7:])
+        if bad:
+            return bad
     if st.line.startswith(("js ", "survey ")):
         print("  js -> " + ans[:2000], file=sys.stderr, flush=True)   # a probe's answer, kept in the run's log
     return ("answered: " + ans[:300]) if bad_control_answer(ans) else None

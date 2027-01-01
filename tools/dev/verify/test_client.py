@@ -413,13 +413,25 @@ class ServerTest(unittest.TestCase):
                 return "ok" if text == "title" else "connected 127.0.0.1:25760"
 
         class Srv:
-            port = 25760
+            port, player, answer = 25760, None, "mortal"
 
             def restart(self, timeout):
                 done.append("restart")
 
-        self.assertIsNone(client.run_step(Cl(), client.Step("serverrestart", "serverrestart", 1), Srv()))
+            def eval(self, js, timeout):
+                done.append(js[js.index("mode("):])
+                return self.answer
+
+        step, srv = client.Step("serverrestart", "serverrestart", 1), Srv()
+        self.assertIsNone(client.run_step(Cl(), step, srv))
         self.assertEqual(["title", "restart", "connect 127.0.0.1:25760"], done)
+        # the new process knows nothing of the test player's mode: it hears it again before the player joins
+        done.clear()
+        self.assertIsNone(client.run_step(Cl(), client.Step("control", "player mortal", 1, text="player mortal"), srv))
+        self.assertIsNone(client.run_step(Cl(), step, srv))
+        self.assertEqual(["player mortal", 'mode("mortal")', "title", "restart", 'mode("mortal")', "connect 127.0.0.1:25760"], done)
+        srv.answer = "error: no answer from the dedicated server after 60s"
+        self.assertIn("no answer", client.run_step(Cl(), step, srv))
 
     def test_server_properties(self):
         props = client.server_properties(25760, "minecraft:flat")
