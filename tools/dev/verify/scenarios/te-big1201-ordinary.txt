@@ -1,0 +1,82 @@
+# 2026-05-12 with as many 1.20.1 mods with dates as load together: what every mob, block, item and title line looks like on that day (census), compared with an ordinary day.
+failures: all
+serve: https raw.githubusercontent.com /none -
+serve: https gist.githubusercontent.com /none -
+serve: https i.imgur.com /none -
+serve: https moddinglegacy.com /none -
+serve: http mc-drama.herokuapp.com /none -
+date: 2026-05-12 12:00:00
+mods: 1.20.1 goety-2.5.61.1
+mods: 1.20.1 Mekanism-1.20.1-10.4.15.75
+mods: 1.20.1 the_midnight_lurker-face_your_fears-4.0.0-D3_beta-1.20.1
+mods: 1.20.1 ExtremeReactors2-1.20.1-2.0.94
+mods: 1.20.1 latiaocraft2-forge-1.20.1-1.5.1
+mods: 1.20.1 artifacts-forge-9.5.20
+mods: 1.20.1 firstaid-1.20.1-1.1
+mods: 1.20.1 industrial-foregoing-1.20.1-3.5.21
+mods: 1.20.1 iceandfire-2.1.13-1.20.1-beta-5
+mods: 1.20.1 rrls-4.0.6.1+mc1.20.1-forge
+mods: 1.20.1 pneumaticcraft-repressurized-6.0.21+mc1.20.1
+mods: 1.20.1 productivebees-1.20.1-12.6.0
+mods: 1.20.1 NaturesAura-39.4
+mods: 1.20.1 Botania-1.20.1-456-FORGE
+mods: 1.20.1 aether-1.20.1-1.5.2-neoforge
+mods: 1.20.1 More Critters 1.4.5
+mods: 1.20.1 aquamirae-forge-1.20.1-7.1.14
+mods: 1.20.1 born_in_chaos_[Forge]1.20.1_1.7.5
+mods: 1.20.1 cc-tweaked-1.20.1-forge-1.116.1
+mods: 1.20.1 blue_skies-1.20.1-1.3.31
+mods: 1.20.1 tombstone-1.20.1-9.0.9
+mods: 1.20.1 mutantmore-1.20.1-early_access-2.0.0
+mods: 1.20.1 witherstormmod-1.20.1-4.2.1-all
+mods: 1.20.1 cofh_core-1.20.1-11.0.2.56
+mods: 1.20.1 management_wanted-1.3.3-forge-1.20.1
+mods: 1.20.1 thermal_foundation-1.20.1-11.0.6.70
+mods: 1.20.1 create_jetpack-forge-4.4.2
+mods: 1.20.1 Kiwi-1.20.1-Forge-11.10.3
+mods: 1.20.1 mahoutsukai-1.20.1-v1.34.78
+mods: 1.20.1 ya_fnafmod-2.0.0-forge-1.20.1-publicbeta5
+mods: 1.20.1 accessories-neoforge-1.0.0-beta.49+1.20.1
+mods: 1.20.1 alexscaves-2.0.2
+mods: 1.20.1 biomancy-forge-1.20.1-2.9.0.1-alpha.0
+mods: 1.20.1 eidolon_repraised-1.20.1-0.3.9.1-alpha
+mods: 1.20.1 illageandspillagerespillaged-1.2.8
+mods: 1.20.1 palladium-4.5.10+1.20.1-forge
+mods: 1.20.1 sliceanddice-forge-3.5.2
+mods: 1.20.1 rainbowreef-2.4-1.20.1
+mods: 1.20.1 valhelsia_core-forge-1.20.1-1.1.2
+mods: 1.20.1 railcraft-reborn-1.20.1-1.1.10
+mods: 1.20.1 cloth-config-11.1.165-forge
+mods: 1.20.1 kotlinforforge-4.13.0-all
+mods: 1.20.1 ZeroCore2-1.20.1-2.1.47
+mods: 1.20.1 architectury-9.2.14-forge
+mods: 1.20.1 titanium-1.20.1-3.8.32
+mods: 1.20.1 citadel-2.6.3-1.20.1
+mods: 1.20.1 Patchouli-1.20.1-85-FORGE
+mods: 1.20.1 geckolib-forge-1.20.1-4.8.6
+mods: 1.20.1 fragmentum-5.6.0+1.20.1-forge
+mods: 1.20.1 structure_gel-1.20.1-2.16.2
+mods: 1.20.1 create-1.20.1-6.0.8
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/te-dates.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/te-census.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/te-classes-1201.js").normalize().toAbsolutePath())); "loaded"
+expect ^TODAY .*May 12.*May 12.*2026-05-12 :: TE.today()
+expect ^false$ :: server.tickRateManager().isFrozen()
+js TE.chat(/./)
+cmd /difficulty easy
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /weather clear
+cmd /time set 6000
+cmd /fill -12 147 -12 12 148 12 minecraft:stone
+cmd /fill -12 149 -12 12 162 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 15
+wait 40
+js CE.start("1201-ordinary", CLASSES)
+expect within 1500 ^CENSUS DONE :: CE.done()
+js CE.find(/^(DAY|SPLASH)/)
+js CE.find(/-ERROR/)
+js TE.chat(/./)
+logabsent running the layer
+logabsent Legacy mod .* failed during

@@ -187,6 +187,7 @@ jobs:
             build/ci-client/report.md
             build/ci-client/log.txt
             build/ci-client/heap-*.txt
+            build/ci-client/census-*.txt
           if-no-files-found: ignore
           retention-days: 30
 

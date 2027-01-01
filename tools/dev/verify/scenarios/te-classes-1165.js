@@ -1,0 +1,31 @@
+// The classes with dates of the mods for Minecraft 1.16.5: number of the row in the list, class.
+var CLASSES = [
+    ["5", "org.zeith.hammerlib.util.HolidayTrigger"],
+    ["10", "net.mehvahdjukaar.supplementaries.common.CommonUtil$Festivity"],
+    ["35", "artifacts.client.render.entity.MimicChestLayer"],
+    ["36", "com.brandon3055.draconicevolution.blocks.reactor.tileentity.TileReactorCore"],
+    ["38", "com.buuz135.industrial.proxy.client.render.ContributorsCatEarsRender"],
+    ["39", "com.github.alexthe666.iceandfire.item.ItemModArmor"],
+    ["40", "net.silentchaos512.gear.util.TimedEvents"],
+    ["41", "me.desht.pneumaticcraft.common.particle.AirParticleData"],
+    ["42", "vazkii.quark.content.mobs.entity.FrogEntity"],
+    ["79", "com.obscuria.aquamirae.AquamiraeMod"],
+    ["82", "com.legacy.blue_skies.BlueSkies"],
+    ["83", "com.minecolonies.coremod.event.EventHandler"],
+    ["84", "ovh.corail.tombstone.item.ItemChristmasGift"],
+    ["85", "nonamecrackers2.witherstormmod.common.entity.SickenedZombieEntity"],
+    ["109", "cofh.lib.util.helpers.HolidayHelper"],
+    ["109", "cofh.lib.util.helpers.HolidayHelper$Holiday"],
+    ["110", "com.github.tartaricacid.touhoulittlemaid.client.animation.inner.FestivalAnimation$2"],
+    ["123", "org.lex.apertureprops.item.CombustibleLemonItem"],
+    ["124", "stepsword.mahoutsukai.entity.FamiliarEntity"],
+    ["171", "com.github.standobyte.jojo.client.resources.ModSplashes"],
+    ["172", "journeymap.client.Constants"],
+    ["174", "com.pixelmonmod.pixelmon.PixelmonEventHandler"],
+    ["174", "com.pixelmonmod.pixelmon.items.GiftItem"],
+    ["175", "de.keksuccino.fancymenu.menu.placeholder.v2.placeholders.realtime.RealtimeMonthPlaceholder"],
+    ["176", "club.iananderson.seasonhud.impl.season.mods.fabricseasons.FabricSeasonsHelper"],
+    ["177", "nonamecrackers2.witherstormmod.common.entity.SickenedSkeletonEntity"],
+    ["200", "com.github.alexthe666.iceandfire.client.gui.IceAndFireMainMenu"]
+];
+"loaded"
