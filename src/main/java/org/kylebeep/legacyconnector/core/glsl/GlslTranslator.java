@@ -1,6 +1,7 @@
 package org.kylebeep.legacyconnector.core.glsl;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -160,6 +161,9 @@ public final class GlslTranslator {
         final Set<String> extensions = new LinkedHashSet<>();
         /** GL_EXT_gpu_shader4 or GL_EXT_texture_array is on: its function names are GLSL 1.50's under longer names. */
         boolean longNames;
+        /** What {@code main} sets before the mod's code runs: the outputs the source declares. */
+        final StringBuilder outputs = new StringBuilder();
+        int macros;
         String location = "";
 
         Info(Stage stage) {
@@ -351,17 +355,158 @@ public final class GlslTranslator {
         List<Tok> toks = lex(prepare(source, own));
         StringBuilder out = in.body;
         int n = toks.size();
+        Map<Integer, String> values = firstValues(in, toks);
         // identifiers declared by the mod itself must not be replaced (a local named like a built-in is invalid in GLSL anyway)
         for (int i = 0; i < n; i++) {
             Tok t = toks.get(i);
+            String value = values.get(i);
             switch (t.type) {
                 case PP -> out.append(directive(in, t.text));
                 case IDENT -> i = ident(in, toks, i, out);
                 default -> out.append(t.text);
             }
+            if (value != null) out.append(value);
         }
         // 'void main' rename happens in link(); remember whether it exists
         return in;
+    }
+
+    private static final Set<String> PRECISION = Set.of("highp", "mediump", "lowp");
+    private static final Set<String> OUTPUT_QUALIFIERS = Set.of("flat", "smooth", "noperspective", "centroid", "invariant");
+
+    /**
+     * What goes behind the tokens of {@code toks} so that nothing is read before it was set: a value for each variable declared without one
+     * ({@code vec4 Ambient;}, then {@code Ambient += ...} in a loop over the lights). The language leaves such a value open, and a driver may give
+     * any; 0 is what the drivers give that clear their registers. The declared outputs are noted in {@link Info#outputs}: one a path of the source
+     * leaves out is open as well, for the next stage or the picture. Arrays and structures of the mod's own are left as they are.
+     */
+    private static Map<Integer, String> firstValues(Info in, List<Tok> toks) {
+        Map<Integer, String> out = new HashMap<>();
+        java.util.ArrayDeque<Boolean> blocks = new java.util.ArrayDeque<>(); // true: statements, false: the members of a structure or block
+        int parens = 0, conditions = 0;
+        for (int i = 0; i < toks.size(); i++) {
+            Tok t = toks.get(i);
+            if (t.type == T.PP) {
+                String d = t.text.substring(1).stripLeading();
+                if (d.startsWith("if")) conditions++;
+                else if (d.startsWith("endif")) conditions--;
+                continue;
+            }
+            switch (t.text) {
+                case "(" -> parens++;
+                case ")" -> parens--;
+                case "{" -> {
+                    String before = codeBefore(toks, i);
+                    blocks.push(before.equals(")") || before.equals("else") || before.equals("do")
+                            || !blocks.isEmpty() && blocks.peek() && (before.equals(";") || before.equals("{") || before.equals("}")));
+                }
+                case "}" -> {
+                    if (!blocks.isEmpty()) blocks.pop();
+                }
+                default -> {
+                }
+            }
+            if (t.type != T.IDENT || parens != 0) continue;
+            boolean varying = t.text.equals("varying") && in.stage == Stage.VERTEX;
+            if (blocks.isEmpty() && (varying || t.text.equals("out") && startsOutput(toks, i))) {
+                noteOutputs(in, toks, i, conditions > 0, out);
+            } else if (TYPE_WORDS.contains(t.text) && (blocks.isEmpty() || blocks.peek()) && startsDeclaration(toks, i)) {
+                unset(toks, i, out);
+            }
+        }
+        return out;
+    }
+
+    /** The index of the last token of code before {@code i} (no space, comment or directive), or -1. */
+    private static int codeIndexBefore(List<Tok> toks, int i) {
+        int j = prevSig(toks, i);
+        while (j >= 0 && toks.get(j).type == T.PP) j = prevSig(toks, j);
+        return j;
+    }
+
+    private static String codeBefore(List<Tok> toks, int i) {
+        int j = codeIndexBefore(toks, i);
+        return j < 0 ? ";" : toks.get(j).text;
+    }
+
+    private static boolean startsDeclaration(List<Tok> toks, int i) {
+        int j = codeIndexBefore(toks, i);
+        String before = j < 0 ? ";" : toks.get(j).text;
+        if (PRECISION.contains(before)) before = codeBefore(toks, j);
+        return before.equals(";") || before.equals("{") || before.equals("}");
+    }
+
+    /** Whether the {@code out} at {@code i} declares an output of the stage: after a statement's end, a {@code layout(...)} or other qualifiers. */
+    private static boolean startsOutput(List<Tok> toks, int i) {
+        int j = codeIndexBefore(toks, i);
+        while (j >= 0 && OUTPUT_QUALIFIERS.contains(toks.get(j).text)) j = codeIndexBefore(toks, j);
+        if (j < 0) return true;
+        String before = toks.get(j).text;
+        if (!before.equals(")")) return before.equals(";") || before.equals("}");
+        for (int depth = 0; j >= 0; j--) {
+            String s = toks.get(j).text;
+            if (s.equals(")")) depth++;
+            else if (s.equals("(") && --depth == 0) return codeBefore(toks, j).equals("layout");
+        }
+        return false;
+    }
+
+    /** Values for the variables declared without one in the declaration whose type stands at {@code i}. */
+    private static void unset(List<Tok> toks, int i, Map<Integer, String> out) {
+        List<Integer> names = new ArrayList<>();
+        int name = nextSig(toks, i), depth = 0;
+        boolean plain = true;
+        if (name >= toks.size() || toks.get(name).type != T.IDENT) return;
+        for (int k = name + 1; k < toks.size(); k++) {
+            Tok t = toks.get(k);
+            if (t.type == T.PP) return; // put together by directives
+            if (depth == 0 && (t.text.equals(",") || t.text.equals(";"))) {
+                if (plain) names.add(name);
+                if (t.text.equals(";")) {
+                    for (int at : names) out.put(at, " = " + toks.get(i).text + "(0)");
+                    return;
+                }
+                name = nextSig(toks, k);
+                if (name >= toks.size() || toks.get(name).type != T.IDENT) return;
+                k = name;
+                plain = true;
+            } else if (t.type != T.WS && t.type != T.COMMENT) {
+                if (depth == 0 && t.text.equals("(") && plain) return; // a function
+                plain = false;
+                if (t.text.equals("(") || t.text.equals("[") || t.text.equals("{")) depth++;
+                else if (t.text.equals(")") || t.text.equals("]") || t.text.equals("}")) depth--;
+            }
+        }
+    }
+
+    /** The outputs declared from {@code i} ({@code varying}, {@code out}) on. In a part the preprocessor may take out, a macro says whether they are there. */
+    private static void noteOutputs(Info in, List<Tok> toks, int i, boolean conditional, Map<Integer, String> out) {
+        int end = i;
+        while (end < toks.size() && !toks.get(end).text.equals(";")) {
+            if (toks.get(end).type == T.PP || toks.get(end).text.equals("{")) return;
+            end++;
+        }
+        StringBuilder set = new StringBuilder();
+        for (Map.Entry<String, String> e : declared(toks, i).entrySet()) set.append(zero(e.getKey(), e.getValue()));
+        if (end >= toks.size() || set.isEmpty()) return;
+        if (!conditional) {
+            in.outputs.append(set);
+            return;
+        }
+        String macro = "lc_set" + in.macros++;
+        out.put(end, "\n#define " + macro + "\n");
+        in.outputs.append("#ifdef ").append(macro).append('\n').append(set).append("#endif\n");
+    }
+
+    /** The statement that sets {@code name} to 0; nothing for a structure or an array without a size. */
+    private static String zero(String name, String type) {
+        int b = type.indexOf('[');
+        String one = (b < 0 ? type : type.substring(0, b)).strip();
+        if (!TYPE_WORDS.contains(one)) return "";
+        if (b < 0) return "    " + name + " = " + one + "(0);\n";
+        String size = type.substring(b + 1, type.length() - 1).strip();
+        if (size.isEmpty() || size.indexOf(']') >= 0) return "";
+        return "    for (int lc_i = 0; lc_i < " + size + "; lc_i++) " + name + "[lc_i] = " + one + "(0);\n";
     }
 
     private static String directive(Info in, String line) {
@@ -627,8 +772,12 @@ public final class GlslTranslator {
             "mat2x4", "mat4x2", "mat3x4", "mat4x3");
 
     private static void recordVarying(Info in, List<Tok> toks, int i) {
-        // varying [centroid] [invariant] [precision] type name[, name]... ;
-        List<String> words = new ArrayList<>();
+        in.varyings.putAll(declared(toks, i));
+    }
+
+    /** The names a declaration {@code varying [centroid] [invariant] [precision] type name[, name]... ;} has behind its first word, with their types. */
+    private static Map<String, String> declared(List<Tok> toks, int i) {
+        Map<String, String> found = new LinkedHashMap<>();
         int k = i + 1;
         StringBuilder rest = new StringBuilder();
         for (; k < toks.size(); k++) {
@@ -649,12 +798,13 @@ public final class GlslTranslator {
             type = m.group(1);
             names = m.group(2);
         }
-        if (type == null) return;
+        if (type == null) return found;
         for (String part : splitTop(names)) {
             String p = part.strip();
             Matcher nm = Pattern.compile("^([A-Za-z_][A-Za-z0-9_]*)\\s*(\\[.*\\])?$").matcher(p);
-            if (nm.matches()) in.varyings.put(nm.group(1), type + (nm.group(2) == null ? "" : nm.group(2)));
+            if (nm.matches()) found.put(nm.group(1), type + (nm.group(2) == null ? "" : nm.group(2)));
         }
+        return found;
     }
 
     private static List<String> splitTop(String s) {
@@ -795,7 +945,7 @@ public final class GlslTranslator {
         boolean fsReadsColor = fs != null && fs.readsFrontColor;
         boolean fsReadsFog = fs != null && fs.readsFogCoord;
 
-        // user varyings: a fragment input the vertex stage never writes becomes an ordinary variable (undefined, as in the old profile)
+        // user varyings: a fragment input the vertex stage does not have becomes an ordinary variable
         Set<String> vsVaryings = vs == null ? Set.of() : vs.varyings.keySet();
         StringBuilder vsOut = new StringBuilder();
         StringBuilder fsOut = new StringBuilder();
@@ -817,9 +967,12 @@ public final class GlslTranslator {
             if (needFront) pre.append("out vec4 lc_FrontColor;\n");
             if (needFog) pre.append("out float lc_FogFragCoord;\n");
             if (needTex) pre.append("out vec4 lc_TexCoord[").append(Math.max(1, texCoords)).append("];\n");
-            if (vs.needs.contains("lc_BackColor")) pre.append("vec4 lc_BackColor;\n");
+            if (vs.needs.contains("lc_BackColor")) pre.append("vec4 lc_BackColor = vec4(0);\n");
             if (vs.needs.contains("lc_ClipVertex")) pre.append("vec4 lc_ClipVertex;\n");
-            String wrapper = "";
+            String wrapper = vs.outputs.toString();
+            if (needFront && vs.writesFrontColor) wrapper += "    lc_FrontColor = vec4(0);\n";
+            if (needFog && vs.writesFogCoord) wrapper += "    lc_FogFragCoord = 0.0;\n";
+            if (needTex) wrapper += "    for (int lc_i = 0; lc_i < " + Math.max(1, texCoords) + "; lc_i++) lc_TexCoord[lc_i] = vec4(0);\n";
             if (needFront && !vs.writesFrontColor) wrapper += "    lc_FrontColor = Color;\n";
             if (needTex && !vs.writesTexCoord && !vs.dynTexCoord) wrapper += "    lc_TexCoord[0] = vec4(UV0, 0.0, 1.0);\n";
             if (needFog && !vs.writesFogCoord) wrapper += "    lc_FogFragCoord = 0.0;\n";
@@ -852,13 +1005,16 @@ public final class GlslTranslator {
                 pre.append("out vec4 lc_FragData[").append(fs.dynFragData ? 8 : fs.maxFragData + 1).append("];\n");
                 if (fs.usesFragColor) throw new GlslException("gl_FragColor and gl_FragData together");
             }
-            if (fs.needs.contains("lc_BackColor")) pre.append("vec4 lc_BackColor;\n");
+            if (fs.needs.contains("lc_BackColor")) pre.append("vec4 lc_BackColor = vec4(0);\n");
             // fragment varyings without a vertex counterpart are plain variables (the replaced keyword was 'in')
             String code = fs.body.toString();
             for (Map.Entry<String, String> e : fs.varyings.entrySet()) {
                 if (!stageMode && !vsVaryings.contains(e.getKey())) code = demoteVarying(code, e.getKey());
             }
-            fsCode = pre + code + "\nvoid main() {\n    lc_user_main();\n}\n";
+            String before = fs.outputs.toString();
+            if (fs.usesFragColor) before += "    lc_FragColor = vec4(0);\n";
+            else if (fs.maxFragData >= 0 || fs.dynFragData) for (int i = 0; i < (fs.dynFragData ? 8 : fs.maxFragData + 1); i++) before += "    lc_FragData[" + i + "] = vec4(0);\n";
+            fsCode = pre + code + "\nvoid main() {\n" + before + "    lc_user_main();\n}\n";
             uniforms.addAll(fs.uniforms);
         } else {
             fsCode = "#version 150\n// legacyconnector:translated\nin vec4 lc_FrontColor;\nin vec4 lc_TexCoord[" + Math.max(1, texCoords) + "];\nuniform sampler2D Sampler0;\n"
@@ -879,10 +1035,23 @@ public final class GlslTranslator {
         return new Linked(withHead(vsCode, vs), withHead(fsCode, fs), new ArrayList<>(dedup.values()), userAttrs, noVs, noFs, usesSampler0, version);
     }
 
+    /** {@code in type a, name;} becomes {@code in type a; type name = type(0);}: the others of the declaration stay inputs. */
     private static String demoteVarying(String code, String name) {
-        // 'in <type> name' -> '<type> name' for the declaration of that varying
-        return code.replaceAll("\\bin\\s+((?:(?:centroid|invariant|flat|smooth|highp|mediump|lowp)\\s+)*[A-Za-z_][A-Za-z0-9_]*\\s+[^;]*?\\b" + Pattern.quote(name)
-                + "\\b[^;]*;)", "$1");
+        Matcher m = Pattern.compile("\\bin\\s+((?:(?:centroid|invariant|flat|smooth|noperspective|highp|mediump|lowp)\\s+)*)([A-Za-z_][A-Za-z0-9_]*)\\s+([^;(){}]*?\\b"
+                + Pattern.quote(name) + "\\b[^;]*);").matcher(code);
+        StringBuilder out = new StringBuilder();
+        while (m.find()) {
+            List<String> stay = new ArrayList<>();
+            String gone = "";
+            for (String part : splitTop(m.group(3))) {
+                String p = part.strip();
+                if (!p.equals(name) && !p.matches(Pattern.quote(name) + "\\s*\\[.*")) stay.add(p);
+                else gone = m.group(2) + " " + p + (TYPE_WORDS.contains(m.group(2)) && p.equals(name) ? " = " + m.group(2) + "(0)" : "") + ";";
+            }
+            m.appendReplacement(out, Matcher.quoteReplacement(gone.isEmpty() ? m.group()
+                    : (stay.isEmpty() ? "" : "in " + m.group(1) + m.group(2) + " " + String.join(", ", stay) + "; ") + gone));
+        }
+        return m.appendTail(out).toString();
     }
 
     private static void ensure(StringBuilder pre, String decl) {
