@@ -1,6 +1,6 @@
 # Ender Utilities (1.12.2) saves 200 of something as Count 72 (the lower seven bits) and ActualCount 200, and 256 as Count 0. Its tile entity stands in five of the game's furnaces; the mod goes, slots are
 # used and blocks broken, the mod comes back. All that was not used is the mod's again, what was left of a used slot lies there, and nothing is there twice.
-# judge: furnaces between glass walls; items lie in the second pen after the mod is back.
+# judge: furnaces between glass walls; 22 stone lie in the second pen after the mod is back (pictures back-north and back-south).
 mods: 1.12.2 enderutilities-1.12.2-0.7.15.jar
 mods: 1.12.2 CodeChickenLib-1.12.2-3.2.3.358-universal.jar
 mods: 1.12.2 ForgeMultipart-1.12.2-2.6.2.83-universal.jar
@@ -105,6 +105,15 @@ expect ^lies stone=22\.$ :: gmPen(4)
 expect ^minecraft:furnace TileEntityJSU gold_ingot=256 stone=200\.$ :: gmHas(12)
 js gmDisk(4)
 shot gone1122-count-back
+expect ^seen 22, at  *[0-9/. -]+$ :: gmWhere(4)
+cmd /tp @s 4.5 155 -2.5 0 65
+wait 20
+shot gone1122-count-back-north
+cmd /tp @s 4.5 155 4.5 180 65
+wait 20
+shot gone1122-count-back-south
+cmd /tp @s 14.5 158 9.5 150 50
+wait 10
 restart
 wait 100
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/gone-count.js").normalize().toAbsolutePath())); gmOld=false; "loaded"
@@ -113,3 +122,8 @@ expect ^minecraft:furnace TileEntityJSU gold_ingot=200 iron_ingot=5\.$ :: gmHas(
 expect ^lies stone=22\.$ :: gmPen(4)
 expect ^minecraft:furnace TileEntityJSU gold_ingot=256 stone=200\.$ :: gmHas(12)
 expect ^lies \.$ :: gmPen(20)
+expect ^carries 0$ :: gmCarries("stone")
+expect ^there$ :: gmGo(4)
+wait 40
+expect ^carries 22$ :: gmCarries("stone")
+expect ^lies \.$ :: gmPen(4)

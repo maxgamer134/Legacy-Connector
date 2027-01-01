@@ -91,3 +91,21 @@ function gmSpill(x, n) {
     });
 }
 'gone mod helpers'
+// where the items of a pen lie for the server, and how many of them the player's own game has
+function gmWhere(x) {
+    var far = [], box = new (gmT('net.minecraft.world.phys.AABB'))(x - 1, 149, -2, x + 2, 156, 4), cls = gmT('net.minecraft.world.entity.item.ItemEntity').class, mine = 0;
+    gmOn(function(l) { l.getEntitiesOfClass(cls, box).forEach(function(e) { far.push([e.getX(), e.getY(), e.getZ()].map(function(d) { return Math.round(d * 10) / 10; }).join('/')); }); });
+    gmMc.level.getEntitiesOfClass(cls, box).forEach(function(e) { mine += e.getItem().getCount(); });
+    return 'seen ' + mine + ', at ' + far.join(' ');
+}
+// the player goes to the first item of a pen
+function gmGo(x) {
+    return gmOn(function(l, s) {
+        var all = l.getEntitiesOfClass(gmT('net.minecraft.world.entity.item.ItemEntity').class, new (gmT('net.minecraft.world.phys.AABB'))(x - 1, 149, -2, x + 2, 156, 4));
+        if (all.isEmpty()) return 'no item';
+        var e = all.get(0);
+        s.getPlayerList().getPlayers().get(0).teleportTo(e.getX(), e.getY(), e.getZ());
+        return 'there';
+    });
+}
+function gmCarries(id) { return gmOn(function(l, s) { return 'carries ' + s.getPlayerList().getPlayers().get(0).getInventory().countItem(gmStack(id, 1).getItem()); }); }
