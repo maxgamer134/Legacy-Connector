@@ -99,15 +99,28 @@ expect ^CREATIVEOTHER added true size 0 has \[\] all 2241 then 2240$ :: lcSame('
 expect ^CREATIVESAME added true size 1 has \[0 minecraft:glass_bottle x1\] all 2241 then 2241$ :: lcSame('CREATIVESAME','glass_bottle',1)
 cmd /gamemode survival @s
 wait 5
-# the last shot of a mod's bow (Botania) in the off hand, by the player's own clicks: the bow breaks, and what the main hand holds stays
-js lcBow=lcS(function(l,p){var v=p.getInventory(),b=v.getItem(0),M=Java.type('net.minecraft.world.item.ItemStack'),T=Java.type('net.minecraft.world.item.Items'),I=Java.type('vazkii.botania.common.item.ModItems').livingwoodBow;v.clearContent();v.selected=0;v.setItem(0,new M(T.DIAMOND,3));v.setItem(1,b);v.setItem(5,new M(T.ARROW,4));v.setItem(40,new lcSt(I,1,I.getMaxDamage()).mcc$modern());return 'BOW off '+lcN2(v.getItem(40))+' worn '+v.getItem(40).getDamageValue()+' of '+v.getItem(40).getMaxDamage();})
-expect ^BOW off botania:[a-zA-Z_]* x1 worn 500 of 500$ :: lcBow
+# bows in the off hand, by the player's own clicks. Ender Core's handler gives the held item back as the bow: in 1.7.10 that was the one in use.
+js lcOff=function(k,own,worn,main){return lcS(function(l,p){var v=p.getInventory(),M=Java.type('net.minecraft.world.item.ItemStack'),T=Java.type('net.minecraft.world.item.Items'),I=Java.type('vazkii.botania.common.item.ModItems').livingwoodBow,b=v.getItem(0).is(T.GLASS_BOTTLE)?v.getItem(0):v.getItem(1);lcAll(l,Java.type('net.minecraft.world.entity.projectile.AbstractArrow')).forEach(function(e){e.discard();});v.clearContent();v.selected=0;if(main)v.setItem(0,new M(T.DIAMOND,3));v.setItem(1,b);v.setItem(5,new M(T.ARROW,4));v.setItem(40,own?new M(T.BOW):new lcSt(I,1,worn).mcc$modern());return k+' off '+lcN2(v.getItem(40))+' worn '+v.getItem(40).getDamageValue();});};lcHands=function(k,v){return k+' '+lcHas(v)+' off '+lcN2(v.getItem(40))+' worn '+v.getItem(40).getDamageValue();};'ready'
 look 180 30
+# the game's own bow, diamonds in the main hand
+expect ^OWNBOW off minecraft:bow x1 worn 0$ :: lcOff('OWNBOW',true,0,true)
 wait 10
 holduse 30
 wait 20
-expect ^SHOT \[0 minecraft:diamond x3, 1 minecraft:glass_bottle x1, 5 minecraft:arrow x3\] off -$ :: lcS(function(l,p){return 'SHOT '+lcHas(p.getInventory())+' off '+lcN2(p.getInventory().getItem(40));})
-expect ^SEEN \[0 minecraft:diamond x3, 1 minecraft:glass_bottle x1, 5 minecraft:arrow x3\] off -$ :: 'SEEN '+lcHas(mc.player.getInventory())+' off '+lcN2(mc.player.getInventory().getItem(40))
+expect ^OWNSHOT \[0 minecraft:diamond x3, 1 minecraft:glass_bottle x1, 5 minecraft:arrow x3\] off minecraft:bow x1 worn 1$ :: lcS(function(l,p){return lcHands('OWNSHOT',p.getInventory());})
+# a mod's bow (Botania), nothing in the main hand
+expect ^EMPTYBOW off botania:[a-zA-Z_]* x1 worn 0$ :: lcOff('EMPTYBOW',false,0,false)
+wait 10
+holduse 30
+wait 20
+expect ^EMPTYSHOT \[1 minecraft:glass_bottle x1, 5 minecraft:arrow x3\] off botania:[a-zA-Z_]* x1 worn 1$ :: lcS(function(l,p){return lcHands('EMPTYSHOT',p.getInventory());})
+# its last shot, diamonds in the main hand: the bow breaks, the diamonds stay
+expect ^BOW off botania:[a-zA-Z_]* x1 worn 500$ :: lcOff('BOW',false,500,true)
+wait 10
+holduse 30
+wait 20
+expect ^SHOT \[0 minecraft:diamond x3, 1 minecraft:glass_bottle x1, 5 minecraft:arrow x3\] off - worn 0$ :: lcS(function(l,p){return lcHands('SHOT',p.getInventory());})
+expect ^SEEN \[0 minecraft:diamond x3, 1 minecraft:glass_bottle x1, 5 minecraft:arrow x3\] off - worn 0$ :: lcHands('SEEN',mc.player.getInventory())
 shot last-shot-off-hand
 # saved and opened again: a vial, the bottle, the diamonds and the arrows are there, the bow is not
 js lcR9=lcS(function(l,p){p.getInventory().setItem(3,new lcSt(lcI,1,0).mcc$modern());return 'KEPT '+lcHas(p.getInventory());})

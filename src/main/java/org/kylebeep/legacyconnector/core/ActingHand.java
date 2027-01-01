@@ -10,7 +10,8 @@ import net.minecraft.world.item.ItemStack;
  * may have been used from the off hand, and the main hand holds something else.
  */
 public final class ActingHand {
-    private record Acting(Player player, InteractionHand hand) {}
+    /** {@code slot}: the one selected when the code began; a mod may select another. */
+    private record Acting(Player player, InteractionHand hand, int slot) {}
 
     private static final ThreadLocal<Acting> NOW = new ThreadLocal<>();
 
@@ -19,7 +20,7 @@ public final class ActingHand {
     /** Runs an item's own code, called for what {@code player} holds in {@code hand}. */
     public static <T> T with(Player player, InteractionHand hand, Supplier<T> code) {
         Acting before = NOW.get();
-        NOW.set(new Acting(player, hand));
+        NOW.set(new Acting(player, hand, player == null ? -1 : player.getInventory().selected));
         try {
             return code.get();
         } finally {
@@ -40,9 +41,23 @@ public final class ActingHand {
             if (main == usedUp) return InteractionHand.MAIN_HAND;
             if (off == usedUp) return InteractionHand.OFF_HAND;
         }
-        boolean mainUsedUp = UsedUpHand.keeps(main);
-        if (mainUsedUp != UsedUpHand.keeps(off)) return mainUsedUp ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
         Acting now = NOW.get();
-        return now != null && now.player() == player ? now.hand() : InteractionHand.MAIN_HAND;
+        if (now != null && now.player() == player) return now.hand();
+        return UsedUpHand.keeps(off) && !UsedUpHand.keeps(main) ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
+    }
+
+    /**
+     * The slot that stands for the off hand while an item there runs its code, else -1: the old game's held item was the one in use, and its slot the selected
+     * one. Code that reads the held item meets the item it runs for, and what it writes back does not go over the main hand's.
+     */
+    public static int offSlot(Player player) {
+        Acting now = NOW.get();
+        return now != null && player != null && now.player() == player && now.hand() == InteractionHand.OFF_HAND ? now.slot() : -1;
+    }
+
+    /** Whether the held item of {@code player} is the off hand's now ({@link #offSlot}). */
+    public static boolean heldIsOff(Player player) {
+        int slot = offSlot(player);
+        return slot >= 0 && slot == player.getInventory().selected;
     }
 }

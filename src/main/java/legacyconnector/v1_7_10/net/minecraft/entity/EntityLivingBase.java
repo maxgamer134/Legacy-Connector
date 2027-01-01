@@ -562,8 +562,14 @@ public abstract class EntityLivingBase extends Entity {
                 legacyconnector.v1_7_10.net.minecraft.util.Vec3.createVectorHelper(eye.x + look.x * distance, eye.y + look.y * distance, eye.z + look.z * distance));
     }
 
+    /** The modern slot of a 1.7.10 one: the held item is the off hand's while an item there runs its code. */
+    private EquipmentSlot mcc$heldSlot(int legacy) {
+        return legacy == 0 && mcc$living() instanceof net.minecraft.world.entity.player.Player p && org.kylebeep.legacyconnector.core.ActingHand.heldIsOff(p)
+                ? EquipmentSlot.OFFHAND : mcc$slot(legacy);
+    }
+
     public ItemStack getHeldItem() {
-        return mcc$entity == null ? null : ItemStack.mcc$wrap(mcc$living().getMainHandItem());
+        return mcc$entity == null ? null : ItemStack.mcc$wrap(mcc$living().getItemBySlot(mcc$heldSlot(0)));
     }
 
     /** 0 = held item, 1-4 = armor from boots to helmet. */
@@ -592,7 +598,7 @@ public abstract class EntityLivingBase extends Entity {
 
     public ItemStack getEquipmentInSlot(int slot) {
         if (mcc$entity == null) return null;
-        return org.kylebeep.legacyconnector.v1_7_10.bridge.ModelHookArmor.seen(ItemStack.mcc$wrap(mcc$living().getItemBySlot(mcc$slot(slot))), slot - 1);
+        return org.kylebeep.legacyconnector.v1_7_10.bridge.ModelHookArmor.seen(ItemStack.mcc$wrap(mcc$living().getItemBySlot(mcc$heldSlot(slot))), slot - 1);
     }
 
     /** {@code getCurrentArmor(slot)}, 0 the boots: 1.7.10 has it on EntityLiving, up to 1.5.2 every living thing had it. */
@@ -601,7 +607,7 @@ public abstract class EntityLivingBase extends Entity {
     }
 
     public void setCurrentItemOrArmor(int slot, ItemStack stack) {
-        if (mcc$entity != null) mcc$living().setItemSlot(mcc$slot(slot), ItemStack.mcc$toModern(stack));
+        if (mcc$entity != null) mcc$living().setItemSlot(mcc$heldSlot(slot), ItemStack.mcc$toModern(stack));
     }
 
     /** A loaded stack: into the slot itself, as the original's reader did, past a mod's {@link #setCurrentItemOrArmor}. */

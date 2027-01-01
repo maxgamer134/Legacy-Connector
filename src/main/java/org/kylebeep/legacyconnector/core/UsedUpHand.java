@@ -80,7 +80,7 @@ public final class UsedUpHand {
 
     /** Whether a used-up stack has {@code slot}. */
     public static boolean holds(Inventory inventory, int slot) {
-        return slot >= 0 && slot < inventory.items.size() && keeps(inventory.items.get(slot));
+        return slot >= 0 && (slot < inventory.items.size() || slot == Inventory.SLOT_OFFHAND) && keeps(inventory.getItem(slot));
     }
 
     /** Fills the stacks like {@code given} in the order of the old game, where a used-up one is among them; does nothing otherwise. */

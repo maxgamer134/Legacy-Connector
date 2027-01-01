@@ -1,6 +1,7 @@
 package org.kylebeep.legacyconnector.v1_7_10.adapter;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Map;
@@ -138,5 +139,98 @@ class OffHandUsedUp1710Test {
         letGo((bow, by) -> assertEquals(InteractionHand.OFF_HAND, ActingHand.of(player, null)));
         assertEquals(InteractionHand.MAIN_HAND, ActingHand.of(player, null));
         assertEquals(InteractionHand.OFF_HAND, ActingHand.of(player, used));
+    }
+
+    private static legacyconnector.v1_7_10.net.minecraft.entity.player.InventoryPlayer slots(EntityPlayer by) {
+        return by.inventory;
+    }
+
+    /** In 1.7.10 the held item was the one in use: every way to it finds the bow in the off hand, and nothing else. */
+    @Test
+    void theHeldItemIsTheOneInUse() throws Exception {
+        holding(InteractionHand.OFF_HAND);
+        letGo((bow, by) -> {
+            int held = legacyconnector.v1_7_10.net.minecraft.entity.player.InventoryPlayer.mcc$get$currentItem(slots(by));
+            var all = legacyconnector.v1_7_10.net.minecraft.entity.player.InventoryPlayer.mcc$get$mainInventory(slots(by));
+            for (ItemStack found : new ItemStack[] {by.getHeldItem(), by.getCurrentEquippedItem(), slots(by).getCurrentItem(), slots(by).getStackInSlot(held), all[held],
+                    by.getEquipmentInSlot(0)}) assertSame(used, found.mcc$modern());
+        });
+        var after = (EntityPlayer) org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge.wrap(player);
+        assertTrue(after.getHeldItem().mcc$modern().is(Items.DIAMOND));
+    }
+
+    /** What a mod writes into the slot of the held item does not go over the main hand's. */
+    @Test
+    void whatIsWrittenToTheHeldSlotGoesToTheOffHand() throws Exception {
+        java.util.List<BiConsumer<Integer, EntityPlayer>> ways = java.util.List.of(
+                (slot, by) -> slots(by).setInventorySlotContents(slot, null),
+                (slot, by) -> legacyconnector.v1_7_10.net.minecraft.entity.player.InventoryPlayer.mcc$storeSlot(
+                        legacyconnector.v1_7_10.net.minecraft.entity.player.InventoryPlayer.mcc$live$mainInventory(slots(by)), slot, null),
+                (slot, by) -> slots(by).decrStackSize(slot, 1),
+                (slot, by) -> slots(by).getStackInSlotOnClosing(slot),
+                (slot, by) -> by.setCurrentItemOrArmor(0, null));
+        for (var way : ways) {
+            holding(InteractionHand.OFF_HAND);
+            letGo((bow, by) -> way.accept(legacyconnector.v1_7_10.net.minecraft.entity.player.InventoryPlayer.mcc$get$currentItem(slots(by)), by));
+            onlyEmptied(InteractionHand.OFF_HAND);
+        }
+    }
+
+    /** The slot the item in use stands for is no free slot, also with an empty main hand. */
+    @Test
+    void theHeldSlotIsNotOfferedAsFree() throws Exception {
+        holding(InteractionHand.OFF_HAND);
+        player.setItemInHand(InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+        letGo((bow, by) -> {
+            assertEquals(1, slots(by).getFirstEmptyStack());
+            ItemStack.mcc$set$stackSize(bow, 0);
+            assertEquals(1, slots(by).getFirstEmptyStack());
+        });
+    }
+
+    /** What the player holds in the main hand is still his: a launcher in the off hand finds its ammunition there. */
+    @Test
+    void ammunitionInTheMainHandIsFound() throws Exception {
+        holding(InteractionHand.OFF_HAND);
+        letGo((bow, by) -> {
+            var diamond = legacyconnector.v1_7_10.net.minecraft.init.Items.diamond;
+            assertTrue(slots(by).hasItem(diamond));
+            assertEquals(-1, slots(by).getInventorySlotContainItem(diamond), "the slot of that number is the bow's");
+            assertTrue(slots(by).consumeInventoryItem(diamond));
+        });
+        assertEquals(2, player.getMainHandItem().getCount());
+        assertSame(used, player.getOffhandItem());
+    }
+
+    /** Takes the held item for the bow, as handlers did, and ends the event. */
+    public static final class TakesTheHeldItem {
+        @legacyconnector.v1_7_10.cpw.mods.fml.common.eventhandler.SubscribeEvent
+        public void nock(legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.ArrowNockEvent event) {
+            event.result = event.entityPlayer.getHeldItem();
+            event.setCanceled(true);
+        }
+    }
+
+    /** A handler that gives the held item back for the bow: the bow stays in its hand, whatever the other one holds. */
+    @Test
+    void aHandlerThatTakesTheHeldItemForTheBow() throws Exception {
+        var handler = new TakesTheHeldItem();
+        var bus = legacyconnector.v1_7_10.net.minecraftforge.common.MinecraftForge.EVENT_BUS;
+        bus.register(handler);
+        try {
+            for (boolean empty : new boolean[] {false, true}) {
+                for (InteractionHand hand : InteractionHand.values()) {
+                    holding(hand);
+                    if (empty) player.setItemInHand(other(hand), net.minecraft.world.item.ItemStack.EMPTY);
+                    var own = new net.neoforged.neoforge.event.entity.player.ArrowNockEvent(player, used, hand, player.level(), true);
+                    org.kylebeep.legacyconnector.v1_7_10.bridge.EventBridge1710.mcc$arrowNock(own);
+                    assertSame(used, own.getAction().getObject(), "the game's bow, " + hand);
+                    var given = ItemCallbacks.use(legacyconnector.v1_7_10.net.minecraft.init.Items.bow, player.level(), player, hand);
+                    assertSame(used, given.getObject(), "a mod's bow, " + hand);
+                }
+            }
+        } finally {
+            bus.unregister(handler);
+        }
     }
 }
