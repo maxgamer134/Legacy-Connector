@@ -186,7 +186,10 @@ public class LegacyBiomeSource extends BiomeSource implements org.kylebeep.legac
         return fallback != null ? fallback : biomes.stream().findFirst().orElseThrow();
     }
 
-    /** The biomes of one tile, each from the chunk manager's {@code getBiomeGenAt} at the quart's centre (null if there is no manager or it throws). */
+    /**
+     * The biomes of one tile, each from the chunk manager's {@code getBiomeGenAt} at the quart's centre (null if there is no manager or it throws). A manager
+     * that answers only the generators itself is asked as they ask ({@link WorldChunkManager#mcc$hasOwnChunks}).
+     */
     @SuppressWarnings("unchecked")
     private Tile computeTile(int tx, int tz, long key) {
         WorldChunkManager m = manager;
@@ -205,9 +208,17 @@ public class LegacyBiomeSource extends BiomeSource implements org.kylebeep.legac
             try (org.kylebeep.legacyconnector.core.worldgen.GenerationTurns.Turn turn138 = LegacyGeneration.turn(LegacyGeneration.monitor(m), dimension, qx0 >> 2, qz0 >> 2)) { // nearest a player first
                 synchronized (LegacyGeneration.monitor(m)) { // legacy layers keep per-call state, often static
                     synchronized (m) {
+                        boolean chunks = m.mcc$hasOwnChunks();
+                        BiomeGenBase[][] areas = chunks ? new BiomeGenBase[4][] : null;
                         for (int dz = 0; dz < TILE; dz++) {
                             for (int dx = 0; dx < TILE; dx++) {
-                                BiomeGenBase biome = m.getBiomeGenAt(((qx0 + dx) << 2) + 2, ((qz0 + dz) << 2) + 2);
+                                int x = ((qx0 + dx) << 2) + 2, z = ((qz0 + dz) << 2) + 2;
+                                BiomeGenBase biome;
+                                if (chunks) {
+                                    int of = dz >> 2 << 1 | dx >> 2;
+                                    if (areas[of] == null) areas[of] = m.mcc$chunkArea(x >> 4, z >> 4);
+                                    biome = areas[of][(z & 15) << 4 | (x & 15)];
+                                } else biome = m.getBiomeGenAt(x, z);
                                 Holder<Biome> h = holderOf(biome, map);
                                 out[(dz << TILE_SHIFT) | dx] = h == null ? fallback : h;
                                 legacy[(dz << TILE_SHIFT) | dx] = biome;
@@ -372,6 +383,7 @@ public class LegacyBiomeSource extends BiomeSource implements org.kylebeep.legac
      * only the lower byte of the generator's.
      */
     void placeGenerated(net.minecraft.world.level.chunk.ChunkAccess chunk, int[] ids, boolean whole) {
+        ids = completed(chunk.getPos().x, chunk.getPos().z, ids, whole);
         if (ids == null || ids.length < 256) return;
         int x0 = chunk.getPos().getMinBlockX(), z0 = chunk.getPos().getMinBlockZ();
         BiomeGenBase[] known = BiomeGenBase.getBiomeGenArray();
@@ -401,6 +413,34 @@ public class LegacyBiomeSource extends BiomeSource implements org.kylebeep.legac
             if (id < 0 || id >= known.length || (columns[i] = known[id]) == null) return;
         }
         keepColumns(chunk.getPos().x, chunk.getPos().z, columns);
+    }
+
+    /**
+     * The columns a generator left unset: 1.7.10 asked the chunk manager for the column then ({@code Chunk.getBiomeGenForWorldCoords}). Only a manager that
+     * tells the generators something else ({@link WorldChunkManager#mcc$hasOwnChunks}) needs them here; for the others this source asked the same already.
+     */
+    private int[] completed(int cx, int cz, int[] ids, boolean whole) {
+        WorldChunkManager m = manager;
+        if (m == null || !m.mcc$hasOwnChunks()) return ids;
+        boolean all = ids != null && ids.length >= 256;
+        for (int i = 0; all && i < 256; i++) all = ids[i] >= 0;
+        if (all) return ids;
+        int[] out = new int[256];
+        try (var turn = LegacyGeneration.turn(LegacyGeneration.monitor(m), dimension, cx, cz)) {
+            synchronized (LegacyGeneration.monitor(m)) {
+                synchronized (m) {
+                    for (int i = 0; i < 256; i++) {
+                        out[i] = ids == null || i >= ids.length ? -1 : ids[i];
+                        if (out[i] >= 0) continue;
+                        BiomeGenBase biome = m.getBiomeGenAt((cx << 4) + (i & 15), (cz << 4) + (i >> 4));
+                        if (biome != null) out[i] = whole ? biome.biomeID : biome.biomeID & 255;
+                    }
+                }
+            }
+        } catch (RuntimeException | LinkageError e) {
+            return ids; // as in computeTile: a manager that throws leaves the land as it is
+        }
+        return out;
     }
 
     /** The modern biome this source puts where the chunk manager says {@code biome}. */
