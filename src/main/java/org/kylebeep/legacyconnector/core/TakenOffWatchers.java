@@ -12,14 +12,35 @@ import net.minecraft.world.level.ChunkPos;
  * their own view still holds the chunk, which stays the game's: its client has the chunk and is told of its changes. In the originals such a player was off the
  * list until the chunk came into the square of the view distance (again); today's view has a border one chunk beyond that square, which no old game knew.
  *
- * <p>One belongs to one watcher object of a mod and goes with it.
+ * <p>One belongs to one watcher object. The objects are kept ({@link ChunkWatcherTable}), so {@link #lookAround} sees who walks away and back while no mod asks.
  */
 public final class TakenOffWatchers {
     /** Whether the chunk has been outside the player's square since. */
     private final Map<ServerPlayer, Boolean> off = new IdentityHashMap<>();
+    private net.minecraft.world.level.Level level;
+    /** Those with somebody off, and their chunk. */
+    private static final Map<TakenOffWatchers, ChunkPos> OPEN = new IdentityHashMap<>();
+
+    static {
+        WorldStateReset.onServerStopped(OPEN::clear);
+    }
 
     public void take(ServerPlayer player, ChunkPos chunk) {
-        if (player != null) off.put(player, !inSquare(player, chunk));
+        if (player == null) return;
+        level = player.level();
+        off.put(player, !inSquare(player, chunk));
+        OPEN.put(this, chunk);
+    }
+
+    /** At the end of a tick of the server: who has left the square since, who is back in it, and who is gone. */
+    public static void lookAround() {
+        if (!OPEN.isEmpty()) OPEN.entrySet().removeIf(e -> e.getKey().settled(e.getValue()));
+    }
+
+    private boolean settled(ChunkPos chunk) {
+        off.keySet().removeIf(player -> player.isRemoved() || player.hasDisconnected()); // a new player object watches anew
+        for (ServerPlayer player : List.copyOf(off.keySet())) returned(player, chunk);
+        return off.isEmpty();
     }
 
     public void back(ServerPlayer player) {
@@ -47,7 +68,7 @@ public final class TakenOffWatchers {
         return false;
     }
 
-    private static boolean inSquare(ServerPlayer player, ChunkPos chunk) {
-        return player.getChunkTrackingView() instanceof ChunkTrackingView.Positioned view && view.center().getChessboardDistance(chunk) <= view.viewDistance();
+    private boolean inSquare(ServerPlayer player, ChunkPos chunk) {
+        return player.level() == level && player.getChunkTrackingView() instanceof ChunkTrackingView.Positioned view && view.center().getChessboardDistance(chunk) <= view.viewDistance();
     }
 }

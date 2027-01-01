@@ -38,6 +38,15 @@ class TakenOffWatchersTest {
         public List<ServerPlayer> getPlayers(ChunkPos pos, boolean border) {
             return players;
         }
+
+        @Override
+        public net.minecraft.server.level.ChunkHolder getVisibleChunkIfPresent(long pos) {
+            try {
+                return Allocated.of(net.minecraft.server.level.ChunkHolder.class);
+            } catch (ReflectiveOperationException e) {
+                throw new AssertionError(e);
+            }
+        }
     }
 
     private static BlocksLevel seenBy(int count) throws ReflectiveOperationException {
@@ -45,6 +54,7 @@ class TakenOffWatchersTest {
         var map = Allocated.of(Seen.class);
         map.players = count == 1 ? List.of(AServerPlayer.of(level, GameType.SURVIVAL)) : List.of(AServerPlayer.of(level, GameType.SURVIVAL), AServerPlayer.of(level, GameType.SURVIVAL));
         Allocated.set(level.getChunkSource(), ServerChunkCache.class, "chunkMap", map);
+        level.holder = Allocated.of(net.minecraft.server.level.ChunkHolder.class); // every chunk is loaded
         return level;
     }
 
@@ -58,8 +68,62 @@ class TakenOffWatchersTest {
             watcher.removePlayer((legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayerMP) PlayerManager.PlayerInstance.mcc$get$playersWatchingChunk(watcher).get(0));
         }
         assertEquals(2, steps);
-        // the players' own view is the game's: who asks anew finds them, and packets for the chunk still go to them
-        assertEquals(2, PlayerManager.PlayerInstance.mcc$get$playersWatchingChunk(manager.getOrCreateChunkWatcher(5, -7, true)).size());
+        // who asks anew finds nobody either; the players' own view stays the game's, and packets for the chunk still go to them
+        assertEquals(0, PlayerManager.PlayerInstance.mcc$get$playersWatchingChunk(manager.getOrCreateChunkWatcher(5, -7, true)).size());
+    }
+
+    /** The originals kept one object per chunk: a mod that looks it up again in its loop comes to an end too. */
+    @Test
+    void aWatcherLookedUpAgainKnowsWhoWasTakenOff() throws ReflectiveOperationException {
+        var level = seenBy(2);
+        var manager = new PlayerManager(level);
+        var held = PlayerManager.PlayerInstance.mcc$get$playersWatchingChunk(manager.getOrCreateChunkWatcher(5, -7, true));
+        var all = List.copyOf(held);
+        int steps = 0;
+        for (PlayerManager.PlayerInstance now; (now = manager.getOrCreateChunkWatcher(5, -7, false)) != null; ) {
+            assertTrue(++steps <= 2, "still watched after " + (steps - 1) + " players were taken off");
+            var first = (legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayerMP) held.get(0);
+            assertTrue(manager.isPlayerWatchingChunk(first, 5, -7));
+            now.removePlayer(first);
+            assertFalse(manager.isPlayerWatchingChunk(first, 5, -7));
+        }
+        assertEquals(2, steps);
+        var back = (legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayerMP) all.get(1);
+        manager.getOrCreateChunkWatcher(5, -7, true).addPlayer(back);
+        assertEquals(List.of(back), PlayerManager.PlayerInstance.mcc$get$playersWatchingChunk(manager.getOrCreateChunkWatcher(5, -7, false)));
+        assertTrue(manager.isPlayerWatchingChunk(back, 5, -7));
+        assertTrue(manager.isPlayerWatchingChunk(back, 6, -7), "another chunk is another watcher");
+    }
+
+    @Test
+    void anEntryLookedUpAgainKnowsWhoWasTakenOff() throws ReflectiveOperationException {
+        var map = new legacyconnector.v1_12_2.net.minecraft.server.management.PlayerChunkMap(seenBy(2));
+        var held = map.getOrCreateEntry(5, -7).getWatchingPlayers();
+        int steps = 0;
+        for (legacyconnector.v1_12_2.net.minecraft.server.management.PlayerChunkMapEntry now; (now = map.getEntry(5, -7)) != null; ) {
+            assertTrue(++steps <= 2, "still watched after " + (steps - 1) + " players were taken off");
+            var first = held.get(0);
+            assertTrue(map.isPlayerWatchingChunk(first, 5, -7));
+            now.removePlayer(first);
+            assertFalse(map.isPlayerWatchingChunk(first, 5, -7));
+        }
+        assertEquals(2, steps);
+        assertEquals(0, map.getOrCreateEntry(5, -7).getWatchingPlayers().size());
+        assertSame(map.getOrCreateEntry(6, -7), map.getEntry(6, -7));
+    }
+
+    /** The table does not grow with every chunk ever asked for: who is watched no more is dropped, as in the originals. */
+    @Test
+    void chunksNobodyWatchesAreForgotten() throws ReflectiveOperationException {
+        var level = seenBy(1);
+        var map = (Seen) level.getChunkSource().chunkMap;
+        var table = new org.kylebeep.legacyconnector.core.ChunkWatcherTable<Object>();
+        for (int x = 0; x < 256; x++) table.get(level, x, 0, true, Object::new, o -> false);
+        assertTrue(table.known(0, 0) != null);
+        map.players = List.of();
+        table.get(level, 1000, 0, true, Object::new, o -> false);
+        assertTrue(table.known(0, 0) == null);
+        assertTrue(table.known(1000, 0) != null);
     }
 
     @Test
@@ -117,6 +181,29 @@ class TakenOffWatchersTest {
         assertEquals(1, PlayerManager.PlayerInstance.mcc$get$playersWatchingChunk(watcher).size());
         assertEquals(1, list.size());
         assertEquals(1, entry.getWatchingPlayers().size());
+    }
+
+    /** The objects are kept for long: who walks away and back while no mod asks watches again all the same. */
+    @Test
+    void whoWalksAwayAndBackUnaskedWatchesAgain() throws ReflectiveOperationException {
+        var level = seenBy(2);
+        var players = ((Seen) level.getChunkSource().chunkMap).players;
+        for (var p : players) p.setChunkTrackingView(net.minecraft.server.level.ChunkTrackingView.of(new ChunkPos(5, 0), 10));
+        var manager = new PlayerManager(level);
+        var map = new legacyconnector.v1_12_2.net.minecraft.server.management.PlayerChunkMap(level);
+        var player = (legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayerMP) PlayerManager.PlayerInstance.mcc$get$playersWatchingChunk(manager.getOrCreateChunkWatcher(5, -7, true)).get(0);
+        var other = map.getOrCreateEntry(5, -7).getWatchingPlayers().get(0);
+        manager.getOrCreateChunkWatcher(5, -7, true).removePlayer(player);
+        map.getOrCreateEntry(5, -7).removePlayer(other);
+        org.kylebeep.legacyconnector.core.TakenOffWatchers.lookAround();
+        assertFalse(manager.isPlayerWatchingChunk(player, 5, -7), "he stays");
+        assertFalse(map.isPlayerWatchingChunk(other, 5, -7), "he stays");
+        players.get(0).setChunkTrackingView(net.minecraft.server.level.ChunkTrackingView.of(new ChunkPos(60, 0), 10));
+        org.kylebeep.legacyconnector.core.TakenOffWatchers.lookAround();
+        players.get(0).setChunkTrackingView(net.minecraft.server.level.ChunkTrackingView.of(new ChunkPos(5, 0), 10));
+        org.kylebeep.legacyconnector.core.TakenOffWatchers.lookAround();
+        assertTrue(manager.isPlayerWatchingChunk(player, 5, -7));
+        assertTrue(map.isPlayerWatchingChunk(other, 5, -7));
     }
 
     /** {@code PlayerChunkMap.removeEntry} walks the entry's list while it takes the players off it. */
