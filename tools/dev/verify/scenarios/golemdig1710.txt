@@ -1,7 +1,7 @@
 # Gadomancy's golem with the breaking core (1.7.10) digs with a player of its own that the mod never moves: it stands at 0 0 0, far from the block. 1.7.10 checks the
 # reach where a player's packet arrives (NetHandlerPlayServer), not in ItemInWorldManager.onBlockClicked, so the golem digs wherever it is.
-# Read in the mod: the tool comes from the chest at home; each click is updateBlockRemoving, then onBlockClicked, and uncheckedTryHarvestBlock from stage 9 on.
-# judge: -start: a golem before its chest and three stones; -end: the stones gone, the golem has the pickaxe.
+# Read in the mod: without a filter the golem digs with its bare hand (AIBreakBlock.isValidTool); each click is updateBlockRemoving, then onBlockClicked, and uncheckedTryHarvestBlock from stage 9 on.
+# judge: -start: a golem before its chest and three blocks of dirt; -end: the dirt gone.
 mods: 1.7.10 Thaumcraft-1.7.10-4.2.3.5
 mods: 1.7.10 gadomancy-1.7.10
 world: minecraft:flat
@@ -18,9 +18,9 @@ cmd /gamemode creative @s
 cmd /tp @s 12.5 150 1.5 35 25
 wait 40
 cmd /setblock 9 149 3 minecraft:chest
-cmd /setblock 8 149 7 minecraft:stone
-cmd /setblock 9 149 7 minecraft:stone
-cmd /setblock 10 149 7 minecraft:stone
+cmd /setblock 8 149 7 minecraft:dirt
+cmd /setblock 9 149 7 minecraft:dirt
+cmd /setblock 10 149 7 minecraft:dirt
 wait 10
 js lcT=Java.type; lcBP=lcT("net.minecraft.core.BlockPos"); lcI=lcT("net.minecraft.world.item.Items"); lcE=lcT("org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge"); lcW=function(){return lcT("legacyconnector.v1_7_10.net.minecraft.world.World").mcc$wrap(server.overworld());}; lcG=null; lcOn=function(f){var o="";server.executeBlocking(function(){try{o=String(f(server.getPlayerList().getPlayers().get(0)));}catch(x){o="failed "+x;}});return o;}; lcStones=function(){var n=0;for(var x=8;x<11;x++)if(!server.overworld().getBlockState(new lcBP(x,149,7)).isAir())n++;return n;}; "ready"
 expect ^chest 1$ :: lcOn(function(p){var c=server.overworld().getBlockEntity(new lcBP(9,149,3));c.setItem(0,new (lcT("net.minecraft.world.item.ItemStack"))(lcI.IRON_PICKAXE,1));return "chest "+c.countItem(lcI.IRON_PICKAXE);})
@@ -32,7 +32,7 @@ wait 10
 shot golemdig-start
 expect within 90 ^stones 0$ :: lcOn(function(p){return "stones "+lcStones();})
 wait 20
-# each stone costs the pickaxe one use and drops one cobblestone
-expect ^pickaxe item.pickaxeIron damage 3, cobblestone 3$ :: lcOn(function(p){var s=lcG.getCarried(),n=0;for(var e of server.overworld().getAllEntities())if(e instanceof lcT("net.minecraft.world.entity.item.ItemEntity")&&e.getItem().is(lcI.COBBLESTONE))n+=e.getItem().getCount();return "pickaxe "+(s==null?"none":s.getUnlocalizedName()+" damage "+s.getItemDamage())+", cobblestone "+n;})
+# a bare hand gets dirt: one from each block
+expect ^dirt 3$ :: lcOn(function(p){var n=0;for(var e of server.overworld().getAllEntities())if(e instanceof lcT("net.minecraft.world.entity.item.ItemEntity")&&e.getItem().is(lcI.DIRT))n+=e.getItem().getCount();return "dirt "+n;})
 shot golemdig-end
 logabsent (AIBreakBlock|GolemFakePlayer).*(Exception|Error)
