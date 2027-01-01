@@ -65,6 +65,11 @@ public final class LegacyAttenuation implements TickableSoundInstance {
         return wrapper != null ? wrapper : sound;
     }
 
+    /** The sound itself, without the fall-off around it: what it was asked to play at. */
+    public static SoundInstance inner(SoundInstance sound) {
+        return sound instanceof LegacyAttenuation wrapper ? wrapper.inner : sound;
+    }
+
     /** World sounds of legacy mods' namespaces get the software fall-off too (registered on the game bus, client only). */
     public static void register(IEventBus gameBus) {
         gameBus.addListener((PlaySoundEvent e) -> {

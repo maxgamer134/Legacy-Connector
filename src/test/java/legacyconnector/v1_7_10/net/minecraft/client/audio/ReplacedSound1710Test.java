@@ -31,4 +31,21 @@ class ReplacedSound1710Test {
         assertNull(SoundHandler.mcc$meant(other, heard, told));
         assertNull(SoundHandler.mcc$meant(quieter, other, told), "a mod's own sound was told of");
     }
+
+    /** 1.7.10's sound answers with what it was asked to play at, its recording's own volume and pitch come on top once (SoundManager.playSound). */
+    @Test
+    void theRecordingsOwnVolumeAndPitchAreNotToldOf() {
+        var place = net.minecraft.resources.ResourceLocation.parse("block.grass.step");
+        SoundInstance told = new SimpleSoundInstance(place, SoundSource.BLOCKS, 0.6F, 1.2F, RandomSource.create(1L), false, 0,
+                SoundInstance.Attenuation.LINEAR, 1.5D, 64.0D, -2.5D, false) {
+            {
+                sound = new net.minecraft.client.resources.sounds.Sound(place, net.minecraft.util.valueproviders.ConstantFloat.of(0.5F),
+                        net.minecraft.util.valueproviders.ConstantFloat.of(0.8F), 1, net.minecraft.client.resources.sounds.Sound.Type.FILE, false, false, 16);
+            }
+        };
+        assertEquals(0.96F, told.getPitch(), 1.0E-6F, "today's sound answers with both");
+        ISound heard = SoundHandler.INSTANCE.mcc$legacy(told);
+        assertEquals(0.6F, heard.getVolume(), 1.0E-6F);
+        assertEquals(1.2F, heard.getPitch(), 1.0E-6F);
+    }
 }

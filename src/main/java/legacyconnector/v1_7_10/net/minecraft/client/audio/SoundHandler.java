@@ -291,9 +291,11 @@ public class SoundHandler implements legacyconnector.v1_7_10.net.minecraft.clien
             for (var e : playing.entrySet()) if (e.getValue() == instance) return e.getKey();
         }
         var location = instance.getLocation();
+        // as 1.7.10's own sounds: what was asked for, without the recording's own volume and pitch and without the fall-off
+        SoundInstance asked = org.kylebeep.legacyconnector.v1_7_10.client.LegacyAttenuation.inner(instance);
         return PositionedSoundRecord.mcc$view(new legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation(location.getNamespace(),
                 org.kylebeep.legacyconnector.v1_7_10.bridge.SoundNames1710.of(location)),
-                instance.getSound() == null ? 1.0F : instance.getVolume(), instance.getSound() == null ? 1.0F : instance.getPitch(), instance.isLooping(), instance.getDelay(),
+                org.kylebeep.legacyconnector.core.client.RequestedSound.volume(asked), org.kylebeep.legacyconnector.core.client.RequestedSound.pitch(asked), instance.isLooping(), instance.getDelay(),
                 instance.getAttenuation() == SoundInstance.Attenuation.NONE ? ISound.AttenuationType.NONE : ISound.AttenuationType.LINEAR,
                 (float) instance.getX(), (float) instance.getY(), (float) instance.getZ(), SoundCategory.mcc$of(instance.getSource()));
     }

@@ -1,0 +1,84 @@
+{
+ "suite": "sound-heard1122",
+ "jars": [
+  {
+   "line": [
+    "1.12.2",
+    "Botania r1.10-364.4"
+   ],
+   "file": "Botania r1.10-364.4.jar",
+   "project": "pfjLUfGv",
+   "version": "QYXVsA5d",
+   "size": 13817704,
+   "sha1": "7ad38e809f785c18fbc17c5beac2650342ae4a96",
+   "sha512": "700a966083210d9be7bd86a2f2abdcc11ba67d0031fa8423cdb9e6b6435b0961bbf380e12a6550d612688d592f40c15374ff80c115996a16030dacda820d1fe2",
+   "url": "https://cdn.modrinth.com/data/pfjLUfGv/versions/1.10-364.4-forge/Botania%2Br1.10-364.4.jar"
+  },
+  {
+   "line": [
+    ".",
+    "curios-neoforge-9.5.1"
+   ],
+   "file": "curios-neoforge-9.5.1+1.21.1.jar",
+   "project": "vvuO3ImH",
+   "version": "yohfFbgD",
+   "size": 410690,
+   "sha1": "418fcd42e3a7844c9bdc71c9b6401fdb3894e0c4",
+   "sha512": "5981a267686b744e7e3c227f78cbcd5267c14ac6979a28e814695f4589273998563147207fef4a5cdb7cdbdc39797cd95d9e4abadb55869f18e02a38d0654ae5",
+   "url": "https://cdn.modrinth.com/data/vvuO3ImH/versions/yohfFbgD/curios-neoforge-9.5.1%2B1.21.1.jar"
+  },
+  {
+   "line": [
+    "1.12.2",
+    "badwithernocookiereloaded-1.12.2"
+   ],
+   "file": "badwithernocookiereloaded-1.12.2-3.4.18.jar",
+   "project": "lL2MtE37",
+   "version": "2CWlpXcj",
+   "size": 10402,
+   "sha1": "11ab53b71d86a7da97e5fa1a1705b62aa8da2b9c",
+   "sha512": "30b1a9b9187e8c3af128a13bc67b1056e682e58788adfeb0caff25e542402ebf9de449c95bdc44321b3e29268f03b679c1e47c750545d00d9bf63109943717a5",
+   "url": "https://cdn.modrinth.com/data/lL2MtE37/versions/3.4.18/badwithernocookiereloaded-1.12.2-3.4.18.jar"
+  },
+  {
+   "line": [
+    ".",
+    "FarmersDelight-1.21.1-1.3.4.jar"
+   ],
+   "file": "FarmersDelight-1.21.1-1.3.4.jar",
+   "project": "R2OftAxM",
+   "version": "XTVZDOol",
+   "size": 3160490,
+   "sha1": "27675ddfcb8cc37e6ea1ab6c15051c7949d94657",
+   "sha512": "1f6f8796469f747cff36f477b4f589a3d69613882399f9ee7f86db36c7bca9aa4828731f43db15dc6c7f5a4c1bbe3d4092a232e8cef010b09cec0581848fda90",
+   "url": "https://cdn.modrinth.com/data/R2OftAxM/versions/XTVZDOol/FarmersDelight-1.21.1-1.3.4.jar"
+  },
+  {
+   "line": [
+    "1.12.2",
+    "Cyclic-1.12.2"
+   ],
+   "file": "Cyclic-1.12.2-1.20.14.jar",
+   "project": "UcVTWyCI",
+   "version": "QBNqiaIm",
+   "size": 3990921,
+   "sha1": "48b5e54e91adc3505462cf40b49072eae2a7fdea",
+   "sha512": "7dbec7a2978d4d671b419a76dd407a34e89f767540e7c8b808b9f4d884a5283c186a869782df9f682dd0d012d2a5f20c463e9288e820894fbb956a651ba08639",
+   "url": "https://cdn.modrinth.com/data/UcVTWyCI/versions/QBNqiaIm/Cyclic-1.12.2-1.20.14.jar"
+  },
+  {
+   "line": [
+    "1.12.2",
+    "Galacticraft-1.12.2-4.0"
+   ],
+   "file": "Galacticraft-1.12.2-4.0.6.jar",
+   "project": "ZnmdXAk2",
+   "version": "GPQtYzIX",
+   "size": 15682126,
+   "sha1": "425ef01a8625c68452a9ab29873e9252e1089330",
+   "sha512": "eed4e0f5750cdaedf8932a67bb7b24fb0a67822e9e5dbe2482d52264963f7c7b11aafef0cf47be13ccd92ae225140a24885c0dd63232806265b61a72206173b0",
+   "url": "https://cdn.modrinth.com/data/ZnmdXAk2/versions/GPQtYzIX/Galacticraft-1.12.2-4.0.6.jar"
+  }
+ ],
+ "missing": []
+}

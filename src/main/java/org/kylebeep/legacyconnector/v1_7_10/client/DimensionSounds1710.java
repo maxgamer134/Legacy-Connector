@@ -50,7 +50,8 @@ public final class DimensionSounds1710 {
                 var event = new legacyconnector.v1_6_4.net.minecraftforge.client.event.sound.PlaySoundEvent(
                         legacyconnector.v1_7_10.net.minecraft.client.audio.SoundManager.INSTANCE,
                         org.kylebeep.legacyconnector.v1_7_10.bridge.SoundNames1710.before17(sound.getLocation()),
-                        (float) sound.getX(), (float) sound.getY(), (float) sound.getZ(), sound.getVolume(), sound.getPitch());
+                        (float) sound.getX(), (float) sound.getY(), (float) sound.getZ(),
+                        org.kylebeep.legacyconnector.core.client.RequestedSound.volume(sound), org.kylebeep.legacyconnector.core.client.RequestedSound.pitch(sound));
                 forge.post(event);
                 if (event.result == null) e.setSound(null);
             } catch (RuntimeException | LinkageError ex) {
