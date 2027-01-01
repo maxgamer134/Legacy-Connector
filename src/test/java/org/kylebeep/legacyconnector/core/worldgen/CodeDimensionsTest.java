@@ -44,6 +44,8 @@ class CodeDimensionsTest {
         net.minecraft.SharedConstants.tryDetectVersion();
         net.minecraft.server.Bootstrap.bootStrap();
         CodeDimensionCodecs.register();
+        // the game asks the loaded mods for their data packs when it puts a world's packs in order
+        if (net.neoforged.fml.ModList.get() == null) net.neoforged.fml.ModList.of(List.of(), List.of());
     }
 
     @Test
