@@ -116,6 +116,7 @@ public class LegacyContainerScreen1122 extends AbstractContainerScreen<LegacyMen
     private int dragKind;
 
     private void syncSlots() {
+        menu.mcc$followSlots();
         for (var slot : menu.slots) if (slot instanceof LegacySlot1122 ls) ls.syncPosition();
     }
 

@@ -186,6 +186,7 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
 
     /** Legacy GUIs move their slots at run time (CoFH's tabs slide the augment slots in and out): the modern slot only copied the position at creation. */
     private void syncSlotPositions() {
+        menu.mcc$followSlots();
         for (var slot : menu.slots) {
             if (slot instanceof org.kylebeep.legacyconnector.v1_7_10.gui.LegacySlot ls) {
                 var l = ls.legacy();

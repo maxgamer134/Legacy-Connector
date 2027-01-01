@@ -10,6 +10,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
+import org.kylebeep.legacyconnector.core.inventory.FollowedSlots;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122;
 import org.kylebeep.legacyconnector.v1_12_2.entity.Hosts1122;
@@ -37,7 +38,22 @@ public class LegacyMenu1122 extends AbstractContainerMenu {
         this.overridesSlotClick = overrides(legacy, "slotClick", int.class, int.class, ClickType.class, EntityPlayer.class);
         legacy.windowId = windowId;
         legacy.mcc$menu = this;
-        for (int i = 0; i < legacy.inventorySlots.size(); i++) addSlot(new LegacySlot1122(legacy, i, legacy.inventorySlots.get(i)));
+        this.followed = new FollowedSlots(this, () -> legacy.inventorySlots.size(), i -> addSlot(new LegacySlot1122(legacy, i, legacy.inventorySlots.get(i))), this::sent);
+        mcc$followSlots();
+    }
+
+    /** The container's slots as they are now: it may be given some, or lose some, while it is open. */
+    private final FollowedSlots followed;
+
+    /** Takes up the slots the container was given or lost since the last look. */
+    public final void mcc$followSlots() {
+        followed.follow();
+    }
+
+    @Override
+    public boolean isValidSlotIndex(int slot) {
+        mcc$followSlots(); // asked before a click that the client sent is carried out
+        return super.isValidSlotIndex(slot);
     }
 
     /** True if a class below the shim overrides the named method. */
@@ -96,9 +112,18 @@ public class LegacyMenu1122 extends AbstractContainerMenu {
 
     @Override
     public void clicked(int slotId, int button, net.minecraft.world.inventory.ClickType type, Player player) {
+        followed.clickStarts();
+        try {
+            click(slotId, button, type, player);
+        } finally {
+            followed.clickEnds();
+        }
+    }
+
+    private void click(int slotId, int button, net.minecraft.world.inventory.ClickType type, Player player) {
         if (!overridesSlotClick || inSlotClick) {
             try {
-                super.clicked(slotId, button, type, player);
+                if (slotId < slots.size()) super.clicked(slotId, button, type, player); // a slot that went away under the pointer
             } finally {
                 // an inventory backed by an item's tag (a bag, a gauntlet) wrote its slots into that stack: it reaches the modern stack now
                 if (!inSlotClick) Stacks1122.flushViews();
@@ -136,13 +161,16 @@ public class LegacyMenu1122 extends AbstractContainerMenu {
 
     /**
      * The client's legacy container can have other slots than the server's (a tile entity that has not arrived yet when the GUI was
-     * built): the slots that exist are filled and the rest ignored instead of disconnecting. 1.12's client applied the window-items
+     * built): the slots that exist are filled and the rest waits for its slot instead of disconnecting. 1.12's client applied the window-items
      * packet through {@code Container.setAll} (the base stores into the slots and never comes back here, so a super call cannot loop).
      */
     @Override
     public void initializeContents(int stateId, List<net.minecraft.world.item.ItemStack> items, net.minecraft.world.item.ItemStack carried) {
+        mcc$followSlots();
         boolean[] hooks = HOOKS.get(legacy.getClass());
         int n = Math.min(items.size(), slots.size());
+        followed.forget();
+        for (int i = n; i < items.size(); i++) followed.keep(i, items.get(i));
         if (hooks[0]) {
             List<legacyconnector.v1_12_2.net.minecraft.item.ItemStack> all = new java.util.ArrayList<>(n);
             for (int i = 0; i < n; i++) all.add(Stacks1122.fromModern(items.get(i)));
@@ -155,9 +183,17 @@ public class LegacyMenu1122 extends AbstractContainerMenu {
         setCarried(carried);
     }
 
+    /** One stack of the server's, for a slot that is there. */
+    private void sent(int slot, net.minecraft.world.item.ItemStack stack) {
+        if (HOOKS.get(legacy.getClass())[1]) legacy.putStackInSlot(slot, Stacks1122.fromModern(stack));
+        else getSlot(slot).set(stack);
+    }
+
     /** The set-slot packet went through {@code Container.putStackInSlot} (a mod's override sees it). */
     @Override
     public void setItem(int slot, int stateId, net.minecraft.world.item.ItemStack stack) {
+        mcc$followSlots();
+        if (slot >= slots.size()) followed.keep(slot, stack);
         if (slot < 0 || slot >= slots.size()) return;
         if (HOOKS.get(legacy.getClass())[1]) {
             legacy.putStackInSlot(slot, Stacks1122.fromModern(stack));
@@ -227,6 +263,7 @@ public class LegacyMenu1122 extends AbstractContainerMenu {
                 }
             }
         }
+        mcc$followSlots();
         super.broadcastChanges();
         // The base container isolates each listener. Do not mask failures from slot reads or a container override here.
         legacy.detectAndSendChanges();
