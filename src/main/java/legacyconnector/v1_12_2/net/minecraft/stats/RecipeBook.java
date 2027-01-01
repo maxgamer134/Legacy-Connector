@@ -33,7 +33,7 @@ public class RecipeBook {
     }
 
     /** The modern recipe that the legacy one is, if the running game knows it. */
-    private static net.minecraft.world.item.crafting.RecipeHolder<?> holder(IRecipe recipe) {
+    public static net.minecraft.world.item.crafting.RecipeHolder<?> mcc$holder(IRecipe recipe) {
         if (recipe == null) return null;
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server != null) return RecipeViews1122.holder(server.getRecipeManager(), recipe);
@@ -62,7 +62,7 @@ public class RecipeBook {
 
     public void unlock(IRecipe recipe) {
         if (mcc$modern != null) {
-            var h = holder(recipe);
+            var h = mcc$holder(recipe);
             if (h != null) mcc$modern.add(h);
             return;
         }
@@ -79,7 +79,7 @@ public class RecipeBook {
 
     public void lock(IRecipe recipe) {
         if (mcc$modern != null) {
-            var h = holder(recipe);
+            var h = mcc$holder(recipe);
             if (h != null) mcc$modern.remove(h);
             return;
         }
@@ -90,7 +90,7 @@ public class RecipeBook {
 
     public boolean isNew(IRecipe recipe) {
         if (mcc$modern != null) {
-            var h = holder(recipe);
+            var h = mcc$holder(recipe);
             return h != null && mcc$modern.willHighlight(h);
         }
         return newRecipes.get(getRecipeId(recipe));
@@ -98,7 +98,7 @@ public class RecipeBook {
 
     public void markSeen(IRecipe recipe) {
         if (mcc$modern != null) {
-            var h = holder(recipe);
+            var h = mcc$holder(recipe);
             if (h != null) mcc$modern.removeHighlight(h);
             return;
         }
@@ -107,7 +107,7 @@ public class RecipeBook {
 
     public void markNew(IRecipe recipe) {
         if (mcc$modern != null) {
-            var h = holder(recipe);
+            var h = mcc$holder(recipe);
             if (h != null) mcc$modern.addHighlight(h);
             return;
         }

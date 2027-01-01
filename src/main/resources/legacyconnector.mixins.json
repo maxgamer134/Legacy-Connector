@@ -1003,6 +1003,7 @@
     "ClientPacketListenerHookModern1122Mixin", "ClientPacketListenerToldPlacesMixin",
     "ClientPacketListenerHook1710Mixin",
     "ClientPacketListenerLateRemovalMixin",
+    "ClientPacketListenerRecipeBook1122Mixin",
     "ClientPacketListenerEntityStatesMixin",
     "LocalPlayerRespawnHook1710Mixin",
     "LocalPlayerStepHook1710Mixin", "ParticleAddedHookMixin", "ParticleFieldsAccess", "ParticleSizeAccess",
