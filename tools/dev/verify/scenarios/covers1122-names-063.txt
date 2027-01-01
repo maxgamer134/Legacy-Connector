@@ -1,0 +1,89 @@
+# The released 0.6.3: covers of seven materials of ForgeMultipart placed by hand, the game started again once. The world is kept for a later build.
+# judge: the same seven covers on the floor in both pictures, from left to right gold, glass, iron ore, obsidian, purpur pillar, oak planks, cobblestone.
+mods: 1.12.2 ForgeMultipart-1.12.2-2.6.2.83-universal
+mods: 1.12.2 CodeChickenLib-1.12.2-3.2.3.358-universal
+world: minecraft:flat
+failures: all
+cmd /difficulty peaceful
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set noon
+cmd /fill -3 149 -6 12 149 6 minecraft:smooth_stone
+cmd /fill -3 150 -6 12 155 6 minecraft:air
+cmd /gamemode creative @s
+cmd /clear @s
+slot 0
+wait 20
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/covers-saved.js").normalize().toAbsolutePath())); msOld=false; "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/state-names.js").normalize().toAbsolutePath())); msOld=false; "loaded"
+expect ^names of \d{3}$ :: snAll()
+expect ^materials \d+$ :: snMaterials()
+cmd /tp @s 0.5 151 0.5 0 90
+wait 10
+expect ^given true$ :: msCover(1,"minecraft:gold_block")
+wait 5
+use
+wait 10
+expect ^1 parts .*minecraft:gold_block :: msServer(0)
+cmd /tp @s 1.5 151 0.5 0 90
+wait 10
+expect ^given true$ :: msCover(1,"minecraft:glass")
+wait 5
+use
+wait 10
+expect ^1 parts .*minecraft:glass :: msServer(1)
+cmd /tp @s 2.5 151 0.5 0 90
+wait 10
+expect ^given true$ :: msCover(1,"minecraft:iron_ore")
+wait 5
+use
+wait 10
+expect ^1 parts .*minecraft:iron_ore :: msServer(2)
+cmd /tp @s 3.5 151 0.5 0 90
+wait 10
+expect ^given true$ :: msCover(1,"minecraft:obsidian")
+wait 5
+use
+wait 10
+expect ^1 parts .*minecraft:obsidian :: msServer(3)
+cmd /tp @s 4.5 151 0.5 0 90
+wait 10
+expect ^given true$ :: msCover(1,"minecraft:purpur_pillar")
+wait 5
+use
+wait 10
+expect ^1 parts .*minecraft:purpur_pillar :: msServer(4)
+cmd /tp @s 5.5 151 0.5 0 90
+wait 10
+expect ^given true$ :: msCover(1,"minecraft:planks")
+wait 5
+use
+wait 10
+expect ^1 parts .*minecraft:planks :: msServer(5)
+cmd /tp @s 6.5 151 0.5 0 90
+wait 10
+expect ^given true$ :: msCover(1,"minecraft:cobblestone")
+wait 5
+use
+wait 10
+expect ^1 parts .*minecraft:cobblestone :: msServer(6)
+cmd /clear @s
+cmd /tp @s 3.5 153 -2.5 0 50
+wait 40
+shot covers1122-names-063-before
+expect ^kept 7$ :: msKeep([0,1,2,3,4,5,6])
+restart
+wait 100
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/covers-saved.js").normalize().toAbsolutePath())); msOld=false; "loaded"
+expect ^the same 1 parts .*minecraft:gold_block :: msSame(0)
+expect ^the same 1 parts .*minecraft:glass :: msSame(1)
+expect ^the same 1 parts .*minecraft:iron_ore :: msSame(2)
+expect ^the same 1 parts .*minecraft:obsidian :: msSame(3)
+expect ^the same 1 parts .*minecraft:purpur_pillar :: msSame(4)
+expect ^the same 1 parts .*minecraft:planks :: msSame(5)
+expect ^the same 1 parts .*minecraft:cobblestone :: msSame(6)
+cmd /tp @s 3.5 153 -2.5 0 50
+wait 40
+shot covers1122-names-063-again
+expect ^saved$ :: msSave()
+wait 20
