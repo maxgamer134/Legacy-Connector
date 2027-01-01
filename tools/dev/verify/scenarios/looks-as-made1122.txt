@@ -1,0 +1,56 @@
+# Two looks that are the mods' own. Thermal Expansion's cache shows its item on its front only, and one placed by a command looks south: seen from the south the item is there,
+# from the north its plain side. Astral Sorcery's hand telescope is black unless the player looks up by more than 10 degrees: looking up at noon its field is the sky's blue.
+mods: 1.12.2 ThermalExpansion-1.12.2
+mods: 1.12.2 ThermalFoundation-1.12.2
+mods: 1.12.2 CoFHCore-1.12.2
+mods: 1.12.2 CoFHWorld-1.12.2
+mods: 1.12.2 RedstoneFlux-1.12
+mods: 1.12.2 CodeChickenLib-1.12.2
+mods: 1.12.2 astralsorcery-1.12.2-1.10.27
+mods: 1.12.2 Baubles-1.12
+failures: all
+cmd /gamemode creative @s
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule doMobSpawning false
+cmd /weather clear
+cmd /time set 6000
+cmd /fill -6 148 -6 6 148 8 minecraft:stone
+cmd /fill -6 149 -6 6 160 8 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 20
+cmd /clear @s
+cmd /setblock -1 149 3 thermalexpansion:cache
+cmd /setblock 1 149 3 thermalexpansion:cache
+slot 0
+wait 20
+cmd /item replace entity @s hotbar.0 with minecraft:compass
+wait 20
+useat -1 149 3
+wait 20
+cmd /item replace entity @s hotbar.0 with minecraft:iron_chestplate
+wait 20
+useat 1 149 3
+wait 20
+shot caches-north
+cmd /tp @s 0.5 149 6.5 180 20
+wait 40
+shot caches-south
+cmd /clear @s
+cmd /give @s astralsorcery:itemhandtelescope
+cmd /tp @s 0.5 149 0.5 0 0
+wait 20
+useitem
+wait 20
+js FIELD = function () { var o = ''; mc.executeBlocking(function () { var i = Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()), w = i.getWidth(), h = i.getHeight(), c = [0, 0, 0], n = 0; for (var x = -20; x <= 20; x += 2) for (var y = -20; y <= 20; y += 2) { var p = i.getPixelRGBA((w / 2 + x) | 0, (h / 2 + y) | 0); c[0] += p & 255; c[1] += p >> 8 & 255; c[2] += p >> 16 & 255; n++; } i.close(); c = c.map(function (v) { return Math.round(v / n); }); o = 'FIELD ' + (c[0] + c[1] + c[2] < 60 ? 'black ' : c[2] > c[0] + 25 ? 'blue ' : 'other ') + c.join(' '); }); return o; }; 'ready'
+expect ^FIELD black .* :: FIELD()
+shot telescope-level
+js mc.player.setXRot(-70); mc.player.xRotO = -70; 'up'
+wait 20
+expect ^FIELD blue .* :: FIELD()
+shot telescope-up
+js mc.setScreen(null); 'closed'
+reload
+wait 60
+cmd /tp @s 0.5 149 6.5 180 20
+wait 40
+shot caches-south-again
