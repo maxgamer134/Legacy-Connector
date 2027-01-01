@@ -185,21 +185,4 @@ public class ItemRenderer {
     public void renderArms() {
         org.kylebeep.legacyconnector.v1_12_2.client.Hands1122.renderMapArms();
     }
-
-    /** The place of the hand's item in the view, {@code equip} of the way down (0: raised). */
-    private void transformSideFirstPerson(legacyconnector.v1_12_2.net.minecraft.util.EnumHandSide hand, float equip) {
-        int side = hand == legacyconnector.v1_12_2.net.minecraft.util.EnumHandSide.RIGHT ? 1 : -1;
-        GlStateManager.translate(side * 0.56F, -0.52F + equip * -0.6F, -0.72F);
-    }
-
-    /** The turn of the hand's item during a swing. */
-    private void transformFirstPerson(legacyconnector.v1_12_2.net.minecraft.util.EnumHandSide hand, float swing) {
-        int side = hand == legacyconnector.v1_12_2.net.minecraft.util.EnumHandSide.RIGHT ? 1 : -1;
-        float f = legacyconnector.v1_12_2.net.minecraft.util.math.MathHelper.sin(swing * swing * (float) Math.PI);
-        GlStateManager.rotate(side * (45.0F + f * -20.0F), 0.0F, 1.0F, 0.0F);
-        float g = legacyconnector.v1_12_2.net.minecraft.util.math.MathHelper.sin(legacyconnector.v1_12_2.net.minecraft.util.math.MathHelper.sqrt(swing) * (float) Math.PI);
-        GlStateManager.rotate(side * g * -20.0F, 0.0F, 0.0F, 1.0F);
-        GlStateManager.rotate(g * -80.0F, 1.0F, 0.0F, 0.0F);
-        GlStateManager.rotate(side * -45.0F, 0.0F, 1.0F, 0.0F);
-    }
 }
