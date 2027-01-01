@@ -1,0 +1,6 @@
+{"suite": "frontiers1182-skills",
+ "jars": [
+  {"line": ["1.18.2", "sonicraft-frontiers-1.18.2-0.1.0-early-beta"], "file": "sonicraft-frontiers-1.18.2-0.1.0-early-beta.jar", "project": "curseforge", "version": "10053464", "size": 2539945, "sha1": "ac9dabab53c99e9dd4468ae75b0f94decbab5147", "sha512": "de14dd6e277d05ced9368bf13317812d7bf989fd50139244e9c221369a56a2eb747317ad435db429d58e1cf746d33ef450977048d0570a6499f01d68d18e1803", "url": "https://mediafilez.forgecdn.net/files/10053/464/sonicraft-frontiers-1.18.2-0.1.0-early-beta.jar"},
+  {"line": ["1.18.2", "geckolib-forge-1.18-3.0.57"], "file": "geckolib-forge-1.18-3.0.57.jar", "project": "8BmcQJ2H", "version": "wwh0ZFLu", "size": 2927832, "sha1": "014bfa85af8d7f75e239abc204bb763c9e4d21e2", "sha512": "4780298cdd2d5551ef8cf4d5b4ff20744f0c2ba9ae0ff45e1030fb5c91b351e650fd8550798396203f0c95944eeda695c93a07748895637c6b6710ea5419350c", "url": "https://cdn.modrinth.com/data/8BmcQJ2H/versions/wwh0ZFLu/geckolib-forge-1.18-3.0.57.jar"}
+ ],
+ "missing": []}
