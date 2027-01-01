@@ -111,7 +111,7 @@ final class LegacyBlockNames {
     private static void install(String name, BlockState first, BlockState[] places, BlockState[] reads) {
         Block block = new Block(new VanillaInfo(name, -1, first.getBlock()));
         BlockBridge.aliasName(name, block);
-        OriginalBlocks1710.originalForm(block, PLAIN.contains(name.substring(name.indexOf(':') + 1)) ? places : own(places, reads));
+        OriginalBlocks1710.originalForm(block, PLAIN.contains(name.substring(name.indexOf(':') + 1)) ? places : new BlockState[0]);
         VanillaEquivalents.standFor(block, places);
         VanillaEquivalents.readAs(block, reads);
         Item item = ItemBridge.fromBlock(block);
