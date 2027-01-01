@@ -1,0 +1,14 @@
+# A 1.20.1 addon that builds its JEI pages from Mekanism's registered blocks (BlockRegistryObject.getItemStack and getBlock, both gone from Mekanism for
+# 1.21.1): its five multiblock pages are there, one recipe each, and the induction matrix lists what it costs.
+mods: 1.20.1 JustEnoughMekanismMultiblocks-1.20.1
+mods: . Mekanism-1.21.1
+mods: . jei-1.21.1-neoforge
+mods: . mezz_config-1.21.1-neoforge
+failures: all
+wait 100
+expect ^PAGES 5 recipes 5 :: (function(){try{var rt=Java.type('mezz.jei.common.Internal').getJeiRuntime(),m=rt.getRecipeManager(),c=m.createRecipeCategoryLookup().get().toList(),o=[];var n=0,r=0;for(var i=0;i<c.size();i++){if(String(c.get(i).getRecipeType().getRecipeClass().getName()).indexOf('giselle')==0){n++;r+=m.createRecipeLookup(c.get(i).getRecipeType()).get().count();o.push(c.get(i).getTitle().getString()+' ['+c.get(i).getRecipeType().getUid()+']');}}log.info('MEKPAGES '+o.join(', '));return 'PAGES '+n+' recipes '+r+' '+o.join(', ');}catch(e){return 'ERR '+e;}})()
+js (function(){try{var rt=Java.type('mezz.jei.common.Internal').getJeiRuntime(),m=rt.getRecipeManager(),c=m.createRecipeCategoryLookup().get().toList(),o=[];for(var i=0;i<c.size();i++){if(String(c.get(i).getRecipeType().getRecipeClass().getName()).indexOf('giselle')==0&&String(c.get(i).getRecipeType().getRecipeClass().getName()).indexOf('Matrix')>0){rt.getRecipesGui().showTypes(Java.type('java.util.List').of(c.get(i).getRecipeType()));return 'opened '+mc.screen;}}return 'no matrix page';}catch(e){return 'ERR '+e;}})()
+wait 20
+expect ^COSTS .*mekanism:induction_casing x[1-9] :: (function(){try{var v=mc.screen.getVisibleRecipeLayouts();if(v.size()==0)return 'no layout';var l=v.get(0).getRecipe().getCosts(),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,o=[];for(var i=0;i<l.size();i++)o.push(R.getKey(l.get(i).getItem())+' x'+l.get(i).getCount());log.info('MEKCOSTS '+o.join(', '));return 'COSTS '+o.join(', ');}catch(e){return 'ERR '+e;}})()
+shot mekpages-matrix
+js mc.setScreen(null)
