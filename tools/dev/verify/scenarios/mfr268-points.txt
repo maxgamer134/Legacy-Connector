@@ -157,7 +157,7 @@ expect ^ok :: (function(){mc.executeBlocking(function(){mc.options.setCameraType
 wait 10
 shot mfr-third-conveyor
 expect ^ok :: (function(){mc.executeBlocking(function(){mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").FIRST_PERSON);});return "ok";})()
-expect ^HOLD :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();p.setItemInHand(lcHand.MAIN_HAND,lcItem('Milk Bucket',1));p.inventoryMenu.broadcastChanges();r='HOLD';}catch(e){r='error: '+e+' '+(e.stack||'');}});log.info('[REP] '+r);return r;})()
+expect ^HOLD :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();p.setItemInHand(lcHand.MAIN_HAND,lcItem('minecraft:milk_bucket',1));p.inventoryMenu.broadcastChanges();r='HOLD';}catch(e){r='error: '+e+' '+(e.stack||'');}});log.info('[REP] '+r);return r;})()
 wait 10
 shot mfr-held-milkbucket
 expect ^ok :: (function(){mc.executeBlocking(function(){mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").THIRD_PERSON_FRONT);});return "ok";})()
@@ -256,16 +256,19 @@ cmd /gamemode creative @s
 js lcW=lcT('legacyconnector.v1_7_10.net.minecraft.world.World');lcField=function(o,n){var k=o.getClass();while(k!=null){try{var f=k.getDeclaredField(n);f.setAccessible(true);return f.get(o);}catch(e){k=k.getSuperclass();}}throw 'no '+n;};lcFD=Java.from(lcT('legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection').VALID_DIRECTIONS);'ready'
 js lcGrid=function(){for(var x=84;x<89;x++)for(var z=-12;z<-7;z++){(function(x,z){server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0);p.teleportTo(86.5,152,-14.5);lcUseOn(p,p.serverLevel(),lcItem('RedNet Energy Cable',1),new lcBP(x,148,z));});})(x,z);lcT('java.lang.Thread').sleep(150);}return 'laid';}; 'ready'
 js lcSides=function(){var a=lcW.mcc$wrap(server.overworld()),b=lcW.mcc$wrap(mc.level),A=lcT('java.util.Arrays'),same=0,n=[0,0],bad=[];for(var x=84;x<89;x++)for(var z=-12;z<-7;z++){var s=a.getTileEntity(x,149,z),c=b.getTileEntity(x,149,z);if(s==null||c==null){bad.push(x+','+z+' none');continue;}var S=A.toString(lcField(s,'sideMode')),C=A.toString(lcField(c,'sideMode'));if(S==C)same++;else bad.push(x+','+z+' '+S+' '+C);lcFD.forEach(function(d){if(s.isInterfacing(d))n[0]++;if(c.isInterfacing(d))n[1]++;});}var r='GRID same '+same+' sides '+n[0]+' '+n[1]+' '+bad.slice(0,4).join(' ; ');log.info('[REP] '+r);return r;}; 'ready'
-js lcPix=function(){return mc.submit(new (lcT('java.util.function.Supplier'))({get:function(){var i=lcT('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),a=i.getPixelsRGBA();i.close();return a;}})).get();}; lcStale=function(){var a=lcPix();mc.executeBlocking(function(){mc.levelRenderer.allChanged();});lcT('java.lang.Thread').sleep(6000);var b=lcPix(),n=0;for(var i=0;i<a.length;i++){var p=a[i],q=b[i];if(Math.abs((p&255)-(q&255))>12||Math.abs((p>>8&255)-(q>>8&255))>12||Math.abs((p>>16&255)-(q>>16&255))>12)n++;}var r='MESH '+n+' of '+a.length+' pixels change when it is built again';log.info('[REP] '+r);return r;}; 'ready'
+js lcPix=function(){return mc.submit(new (lcT('java.util.function.Supplier'))({get:function(){var i=lcT('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),a=i.getPixelsRGBA();i.close();return a;}})).get();}; lcStale=function(){var a=lcBefore,b=lcPix(),n=0;for(var i=0;i<a.length;i++){var p=a[i],q=b[i];if(Math.abs((p&255)-(q&255))>12||Math.abs((p>>8&255)-(q>>8&255))>12||Math.abs((p>>16&255)-(q>>16&255))>12)n++;}var r='MESH '+n+' of '+a.length+' pixels change when it is built again';log.info('[REP] '+r);return r;}; 'ready'
 expect ^laid$ :: lcGrid()
 cmd /tp @s 86.5 152 -13.5 0 50
 key 290
 wait 60
 expect ^GRID same 25 sides 80 80 ?$ :: lcSides()
 shot mfr-cable-grid
+js lcBefore=lcPix(); 'kept'
+js mc.levelRenderer.allChanged(); 'built again'
+wait 120
 expect ^MESH [0-9]{1,2} of :: lcStale()
 key 290
-js new (lcT('java.lang.Thread'))(new (lcT('java.lang.Runnable'))({run:function(){for(var n=0;n<5;n++){lcT('java.lang.Thread').sleep(n==0?25000:8000);var m=lcT('java.lang.Thread').getAllStackTraces();m.forEach(function(t,e){if(String(t.getName())!='Server thread')return;var o='[REP] SERVER '+t.getState();var a=Java.from(e);for(var i=0;i<a.length&&i<60;i++)o+='\n    at '+a[i];log.info(o);});}}})).start(); 'watches the server thread while the world opens again'
+js lcWatch=function(){new (lcT('java.lang.Thread'))(new (lcT('java.lang.Runnable'))({run:function(){lcT('java.lang.Thread').sleep(25000);lcT('java.lang.Thread').getAllStackTraces().forEach(function(t,e){if(String(t.getName())!='Server thread')return;log.info('[REP] SERVER '+t.getState());var a=Java.from(e);for(var i=0;i<a.length&&i<60;i++){var f=String(a[i]);log.info('[REP] FRAME '+f.substring(f.lastIndexOf('/')+1));}});}})).start();return 'watches the server thread while the world opens again';}; lcWatch()
 reload
 wait 60
 cmd /tp @s 86.5 152 -13.5 0 50
@@ -273,6 +276,9 @@ key 290
 wait 60
 expect ^GRID same 25 sides 80 80 ?$ :: lcSides()
 shot mfr-cable-grid-reopened
+js lcBefore=lcPix(); 'kept'
+js mc.levelRenderer.allChanged(); 'built again'
+wait 120
 expect ^MESH [0-9]{1,2} of :: lcStale()
 key 290
 logabsent Exception in rendering|failed to draw|stops ticking
