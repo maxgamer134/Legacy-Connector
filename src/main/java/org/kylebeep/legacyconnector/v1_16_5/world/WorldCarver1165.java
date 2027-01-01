@@ -50,9 +50,6 @@ import org.kylebeep.legacyconnector.v1_19_2.migrate.BuiltinRegistries1192;
  * {@code probability}).
  */
 public class WorldCarver1165 extends WorldCarver<CarverConfiguration> {
-    /** 1.16's sea level (the carve context does not carry the dimension's). */
-    private static final int SEA_LEVEL = 63;
-
     /** 1.16's {@code genHeight}: the top of what the carver carves (256 for the overworld carvers). */
     protected final int genHeight;
 
@@ -217,7 +214,7 @@ public class WorldCarver1165 extends WorldCarver<CarverConfiguration> {
         BitSet before = bits(mask, chunk.getMinBuildHeight());
         BitSet bits = (BitSet) before.clone();
         ChunkPos target = chunk.getPos();
-        boolean carved = carveStep(chunk, pos -> biomes.apply(pos).value(), Random1182.random(random), SEA_LEVEL, source.x, source.z, target.x, target.z,
+        boolean carved = carveStep(chunk, pos -> biomes.apply(pos).value(), Random1182.random(random), CarvingSeaLevel1165.of(context), source.x, source.z, target.x, target.z,
                 bits, config);
         bits.andNot(before);
         copy(bits, mask, chunk.getMinBuildHeight(), chunk.getMaxBuildHeight());

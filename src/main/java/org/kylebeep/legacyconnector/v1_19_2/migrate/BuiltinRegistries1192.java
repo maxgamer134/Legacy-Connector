@@ -628,6 +628,10 @@ public final class BuiltinRegistries1192 {
             }
             Object named = vanillaKeyOf(method, args);
             if (named != null) return named;
+            if (target != local && key.equals(Registries.CONFIGURED_FEATURE) && args != null) {
+                Object own = ownFeature(method, args, org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime::upTo1171);
+                if (own != null) return own;
+            }
             if (target == local && args != null) {
                 Object entry = vanillaEntryBeforeWorld(method, args);
                 if (entry != null) return entry;
@@ -672,6 +676,26 @@ public final class BuiltinRegistries1192 {
             }
             LOG.debug("1.19.2 {} {} read by key before it is registered: a reference by id", key.location(), id.location());
             return Holder.Reference.createStandAlone(local.holderOwner(), (ResourceKey) id);
+        }
+
+        /**
+         * {@code CONFIGURED_FEATURE.get(id)} (or {@code getOptional}, {@code getOrThrow}) of a feature a 1.13 to 1.17.1 mod registered in code, while a
+         * world runs: that object. Those versions' built-in registry held it for good; a world's own registry was another one. Here the world's entry is
+         * decoded from the data file written for the feature, so a mod that compared what it got with the feature it had made found a stranger. Not for
+         * later mods: their features may hold references no world has filled. Null for anything else.
+         */
+        private Object ownFeature(Method method, Object[] args, java.util.function.Predicate<String> old) {
+            String name = method.getName();
+            if (args.length != 1 || !name.equals("get") && !name.equals("getOptional") && !name.equals("getOrThrow")) return null;
+            ResourceLocation id = args[0] instanceof ResourceKey<?> k && k.registry().equals(key.location()) ? k.location()
+                    : args[0] instanceof ResourceLocation rl ? rl : null;
+            if (id == null || !old.test(id.getNamespace())) return null;
+            Object own;
+            synchronized (local) {
+                own = local.get(id);
+            }
+            if (own == null) return null;
+            return method.getReturnType() == Optional.class ? Optional.of(own) : own;
         }
 
         /** The {@link Registry} methods that go through all entries. */

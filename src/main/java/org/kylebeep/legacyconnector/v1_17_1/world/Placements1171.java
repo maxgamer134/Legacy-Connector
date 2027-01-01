@@ -25,6 +25,10 @@ public final class Placements1171 {
     public static final PlacementModifierType<BelowSeaLevelOr> BELOW_SEA_LEVEL_OR = () -> BelowSeaLevelOr.CODEC;
     public static final PlacementModifierType<StateConditions> STATE_CONDITIONS = () -> StateConditions.CODEC;
 
+    public static final PlacementModifierType<CountExtra> COUNT_EXTRA = () -> CountExtra.CODEC;
+    public static final PlacementModifierType<NestedCount> NESTED_COUNT = () -> NestedCount.CODEC;
+    public static final PlacementModifierType<AroundSeaLevel> AROUND_SEA_LEVEL = () -> AroundSeaLevel.CODEC;
+
     static void register(IEventBus modBus) {
         DeferredRegister<PlacementModifierType<?>> types = DeferredRegister.create(Registries.PLACEMENT_MODIFIER_TYPE, "legacyconnector");
         types.register("heightmap_spread_double_1171", () -> HEIGHTMAP_SPREAD_DOUBLE);
@@ -33,8 +37,92 @@ public final class Placements1171 {
         types.register("probability_1171", () -> PROBABILITY);
         types.register("below_sea_level_or_1165", () -> BELOW_SEA_LEVEL_OR);
         types.register("state_conditions_1165", () -> STATE_CONDITIONS);
+        types.register("count_extra_1165", () -> COUNT_EXTRA);
+        types.register("nested_count_1165", () -> NESTED_COUNT);
+        types.register("around_sea_level_1165", () -> AROUND_SEA_LEVEL);
         org.kylebeep.legacyconnector.v1_15_2.migrate.Placements1152.register(types);
         types.register(modBus);
+    }
+
+    /** 1.16's and 1.17's {@code count_extra}: {@code count} positions, and {@code extra_count} more when {@code nextFloat() < extra_chance}. */
+    public static final class CountExtra extends net.minecraft.world.level.levelgen.placement.RepeatingPlacement {
+        static final MapCodec<CountExtra> CODEC = com.mojang.serialization.codecs.RecordCodecBuilder.mapCodec(i -> i.group(
+                com.mojang.serialization.Codec.INT.fieldOf("count").forGetter(c -> c.count),
+                com.mojang.serialization.Codec.FLOAT.fieldOf("extra_chance").forGetter(c -> c.extraChance),
+                com.mojang.serialization.Codec.INT.fieldOf("extra_count").forGetter(c -> c.extraCount)).apply(i, CountExtra::new));
+        private final int count;
+        private final float extraChance;
+        private final int extraCount;
+
+        public CountExtra(int count, float extraChance, int extraCount) {
+            this.count = count;
+            this.extraChance = extraChance;
+            this.extraCount = extraCount;
+        }
+
+        @Override
+        protected int count(RandomSource random, BlockPos pos) {
+            return count + (random.nextFloat() < extraChance ? extraCount : 0);
+        }
+
+        @Override
+        public PlacementModifierType<?> type() {
+            return COUNT_EXTRA;
+        }
+    }
+
+    /**
+     * The nether decorators of 1.16: {@code glowstone} made {@code nextInt(nextInt(count) + 1)} positions; {@code fire} ({@code fire: true}) asked
+     * {@code i < nextInt(nextInt(count) + 1) + 1} on every turn, each time with new numbers.
+     */
+    public static final class NestedCount extends net.minecraft.world.level.levelgen.placement.RepeatingPlacement {
+        static final MapCodec<NestedCount> CODEC = com.mojang.serialization.codecs.RecordCodecBuilder.mapCodec(i -> i.group(
+                net.minecraft.util.valueproviders.IntProvider.CODEC.fieldOf("count").forGetter(c -> c.count),
+                com.mojang.serialization.Codec.BOOL.optionalFieldOf("fire", false).forGetter(c -> c.fire)).apply(i, NestedCount::new));
+        private final net.minecraft.util.valueproviders.IntProvider count;
+        private final boolean fire;
+
+        public NestedCount(net.minecraft.util.valueproviders.IntProvider count, boolean fire) {
+            this.count = count;
+            this.fire = fire;
+        }
+
+        private int draw(RandomSource random) {
+            return random.nextInt(random.nextInt(Math.max(1, count.sample(random))) + 1);
+        }
+
+        @Override
+        protected int count(RandomSource random, BlockPos pos) {
+            if (!fire) return draw(random);
+            int i = 0;
+            while (i < draw(random) + 1) i++;
+            return i;
+        }
+
+        @Override
+        public PlacementModifierType<?> type() {
+            return NESTED_COUNT;
+        }
+    }
+
+    /** 1.16's {@code magma}: the height is the generator's sea level (the nether's 32; a level always answers 63) - 5 + nextInt(10). */
+    public static final class AroundSeaLevel extends PlacementModifier {
+        public static final AroundSeaLevel INSTANCE = new AroundSeaLevel();
+        static final MapCodec<AroundSeaLevel> CODEC = MapCodec.unit(() -> INSTANCE);
+
+        @Override
+        public Stream<BlockPos> getPositions(PlacementContext context, RandomSource random, BlockPos pos) {
+            return Stream.of(pos.atY(height(random, context.generator().getSeaLevel())));
+        }
+
+        static int height(RandomSource random, int seaLevel) {
+            return seaLevel - 5 + random.nextInt(10);
+        }
+
+        @Override
+        public PlacementModifierType<?> type() {
+            return AROUND_SEA_LEVEL;
+        }
     }
 
     /** 1.16's per-position probability (its carving mask decorator kept each carved block with it): the position stays when {@code nextFloat() < probability}. */
@@ -59,7 +147,7 @@ public final class Placements1171 {
 
     /**
      * The lava lakes' rule of 1.13 to 1.17: a position below the sea level stays, one at or above it with a chance of one in {@code chance}. 1.17 wrote the
-     * sea level as 63 ({@code y}); before, it was the level's (no {@code y}).
+     * sea level as 63 ({@code y}); 1.16 asked the generator (no {@code y}), and 1.13 to 1.15 the level, which answered 63 in the nether too.
      */
     public static final class BelowSeaLevelOr extends net.minecraft.world.level.levelgen.placement.PlacementFilter {
         static final MapCodec<BelowSeaLevelOr> CODEC = com.mojang.serialization.codecs.RecordCodecBuilder.mapCodec(i -> i.group(
@@ -75,7 +163,7 @@ public final class Placements1171 {
 
         @Override
         protected boolean shouldPlace(PlacementContext context, RandomSource random, BlockPos pos) {
-            return keeps(random, pos.getY(), y.orElseGet(() -> context.getLevel().getSeaLevel()));
+            return keeps(random, pos.getY(), y.orElseGet(() -> context.generator().getSeaLevel()));
         }
 
         boolean keeps(RandomSource random, int height, int seaLevel) {

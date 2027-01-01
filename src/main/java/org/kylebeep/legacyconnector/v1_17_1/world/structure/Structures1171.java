@@ -182,7 +182,8 @@ public final class Structures1171 {
 
     static StructureFeatureConfiguration1171 grid(StructureFeature1171<?> feature) {
         StructureSettings1171 s = shared;
-        if (s != null && s.structureConfig != null && s.structureConfig.get(feature) != null) return s.structureConfig.get(feature);
+        StructureFeatureConfiguration1171 asked = s != null && s.structureConfig != null ? s.getConfig(feature) : null;
+        if (asked != null) return asked;
         return StructureSettings1171.DEFAULTS.get(feature);
     }
 
@@ -199,12 +200,15 @@ public final class Structures1171 {
 
     /**
      * {@code generator.getSettings()}: the settings a mod gave this generator ({@link #setSettings}); a noise generator's, one for each noise settings
-     * object, made from the shared ones when first asked for; else the shared instance (see {@link StructureSettings1171}).
+     * object, read from the dimension's old noise settings file ({@link DimensionStructures1165}) or, without one, made from the shared ones when first
+     * asked for; else the shared instance (see {@link StructureSettings1171}).
      */
     public static StructureSettings1171 settings(ChunkGenerator generator) {
         StructureSettings1171 own = generator == null ? null : OWN.get(generator);
         if (own != null) return own;
         if (generator instanceof net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator noise) {
+            StructureSettings1171 file = DimensionStructures1165.of(noise.generatorSettings().value());
+            if (file != null) return BY_NOISE.computeIfAbsent(noise.generatorSettings().value(), k -> file);
             StructureSettings1171 from = settings((ChunkGenerator) null);
             return BY_NOISE.computeIfAbsent(noise.generatorSettings().value(), k -> new StructureSettings1171(Optional.ofNullable(from.stronghold()), from.structureConfig));
         }
@@ -231,14 +235,19 @@ public final class Structures1171 {
 
     /**
      * 1.16's and 1.17's {@code ChunkGenerator.createStructures}: a structure feature starts only where the generator's settings give it a grid. A
-     * generator a mod gave its own settings ({@link #setSettings}), or a noise generator whose settings a mod asked for, places the 1.16/1.17 structures
-     * its map has; every other generator places all of them
-     * (the shared settings are every generator's, and the layer writes a structure set only for a feature with a grid).
+     * generator a mod gave its own settings ({@link #setSettings}), a noise generator whose settings a mod asked for and one of a dimension with an old
+     * noise settings file place the 1.16/1.17 structures their map has; every other generator places all of them
+     * (the shared settings are every generator's, and the layer writes a structure set only for a feature with a grid). A 1.14/1.15 structure has no grid
+     * anywhere: those versions asked it for every chunk, so no list keeps it out. The question is {@code settings.getConfig(feature)}, as in 1.16.5: a mod
+     * may answer it by a mixin.
      */
     public static boolean places(ChunkGenerator generator, StructureFeature1171<?> feature) {
         StructureSettings1171 own = generator == null ? null : OWN.get(generator);
-        if (own == null && generator instanceof net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator noise) own = BY_NOISE.get(noise.generatorSettings().value());
-        return own == null || own.structureConfig == null || own.structureConfig.get(feature) != null;
+        if (own == null && generator instanceof net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator noise) {
+            own = BY_NOISE.get(noise.generatorSettings().value());
+            if (own == null) own = DimensionStructures1165.of(noise.generatorSettings().value());
+        }
+        return own == null || own.structureConfig == null || own.getConfig(feature) != null || feature.asksEveryChunk1152() && grid(feature) == null;
     }
 
     /** A grid a mod's code gave a vanilla feature; {@code everywhere}: its {@code getConfig} answers it, whatever a dimension's settings hold. */

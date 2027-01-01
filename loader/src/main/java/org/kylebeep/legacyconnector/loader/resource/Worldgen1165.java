@@ -822,6 +822,11 @@ final class Worldgen1165 {
             return ground;
         }
 
+        /** Whether the data pack is 1.17's (pack format 7): lava lakes, dark oaks and end gateways left more to other decorators then. */
+        private boolean of1171() {
+            return parse(entries.get("pack.mcmeta")) instanceof JsonObject meta && meta.get("pack") instanceof JsonObject pack && intOf(pack, "pack_format", 0) == 7;
+        }
+
         /** The 1.16 decorator (and the ones it chains) as 1.21 placement modifiers, outermost first. */
         JsonArray decorator(JsonElement d) {
             JsonArray mods = new JsonArray();
@@ -837,45 +842,49 @@ final class Worldgen1165 {
                 case "minecraft:count" -> mods.add(with("minecraft:count", "count", count(c.get("count"))));
                 case "minecraft:count_multilayer" -> mods.add(with("minecraft:count_on_every_layer", "count", count(c.get("count"))));
                 case "minecraft:count_extra" -> {
-                    int count = intOf(c, "count", 0);
-                    float chance = (float) doubleOf(c, "extra_chance", 0);
-                    int extra = intOf(c, "extra_count", 0);
-                    JsonArray distribution = new JsonArray();
-                    int w = Math.round(chance * 100);
-                    distribution.add(weighted(count, 100 - w));
-                    if (w > 0) distribution.add(weighted(count + extra, w));
-                    JsonObject list = new JsonObject();
-                    list.addProperty("type", "minecraft:weighted_list");
-                    list.add("distribution", distribution);
-                    mods.add(with("minecraft:count", "count", list));
+                    JsonObject m = type("legacyconnector:count_extra_1165");
+                    m.addProperty("count", intOf(c, "count", 0));
+                    m.addProperty("extra_chance", (float) doubleOf(c, "extra_chance", 0));
+                    m.addProperty("extra_count", intOf(c, "extra_count", 0));
+                    mods.add(m);
                 }
                 case "minecraft:chance" -> mods.add(with("minecraft:rarity_filter", "chance", new JsonPrimitive(Math.max(1, intOf(c, "chance", 1)))));
-                case "minecraft:heightmap" -> mods.add(heightmap("MOTION_BLOCKING"));
+                // 1.16's takes no configuration, 1.17's names its heightmap
+                case "minecraft:heightmap" -> mods.add(heightmap(c.has("heightmap") ? str(c, "heightmap") : "MOTION_BLOCKING"));
                 case "minecraft:heightmap_world_surface" -> mods.add(heightmap("WORLD_SURFACE_WG"));
                 case "minecraft:top_solid_heightmap" -> mods.add(heightmap("OCEAN_FLOOR_WG"));
                 // y between the bottom and twice the surface, and up to 32 above: the layer's placement modifiers of 1.17's two decorators
-                case "minecraft:heightmap_spread_double" -> mods.add(with("legacyconnector:heightmap_spread_double_1171", "heightmap", new JsonPrimitive("MOTION_BLOCKING")));
+                case "minecraft:heightmap_spread_double" -> mods.add(with("legacyconnector:heightmap_spread_double_1171", "heightmap",
+                        c.has("heightmap") ? c.get("heightmap") : new JsonPrimitive("MOTION_BLOCKING")));
                 case "minecraft:spread_32_above" -> mods.add(type("legacyconnector:spread_32_above_1171"));
                 case "minecraft:range", "minecraft:range_biased", "minecraft:range_very_biased" -> {
+                    if (c.get("height") instanceof JsonObject height) {   // 1.17: a height provider, 1.21.1's own
+                        mods.add(with("minecraft:height_range", "height", height));
+                        break;
+                    }
                     int bottom = intOf(c, "bottom_offset", 0);
                     int top = intOf(c, "top_offset", 0);
                     int max = intOf(c, "maximum", 64);
-                    JsonObject h = new JsonObject();
-                    h.addProperty("type", type.equals("minecraft:range") ? "minecraft:uniform"
-                            : type.equals("minecraft:range_biased") ? "minecraft:biased_to_bottom" : "minecraft:very_biased_to_bottom");
-                    h.add("min_inclusive", absolute(bottom));
-                    h.add("max_inclusive", absolute(Math.max(bottom, max - top - 1)));
-                    if (!type.equals("minecraft:range")) h.addProperty("inner", Math.max(1, bottom > 0 ? 1 : 8));
-                    mods.add(with("minecraft:height_range", "height", h));
+                    // y = nextInt(maximum - top_offset) + bottom_offset: the bottom offset moves the top up too
+                    int highest = bottom + max - top - 1;
+                    if (type.equals("minecraft:range")) {
+                        mods.add(uniform(bottom, Math.max(bottom, highest)));
+                        break;
+                    }
+                    // y = nextInt(nextInt(maximum - top_offset) + bottom_offset), very biased once more: from 0 up, the bottom offset is the inner bound
+                    int inner = Math.max(1, bottom);
+                    JsonObject biased = uniform(0, Math.max(inner, highest));
+                    biased.getAsJsonObject("height").addProperty("type", type.equals("minecraft:range_biased") ? "minecraft:biased_to_bottom" : "minecraft:very_biased_to_bottom");
+                    biased.getAsJsonObject("height").addProperty("inner", inner);
+                    mods.add(biased);
                 }
                 case "minecraft:depth_average" -> {
+                    // y = nextInt(spread) + nextInt(spread) - spread + baseline
                     int base = intOf(c, "baseline", 16);
                     int spread = intOf(c, "spread", 16);
-                    JsonObject h = new JsonObject();
-                    h.addProperty("type", "minecraft:trapezoid");
-                    h.add("min_inclusive", absolute(base - spread));
-                    h.add("max_inclusive", absolute(base + spread));
-                    mods.add(with("minecraft:height_range", "height", h));
+                    JsonObject triangle = uniform(base - spread, base + Math.max(spread, 2 - spread) - 2);
+                    triangle.getAsJsonObject("height").addProperty("type", "minecraft:trapezoid");
+                    mods.add(triangle);
                 }
                 case "minecraft:count_noise" -> {
                     JsonObject m = type("minecraft:noise_threshold_count");
@@ -894,9 +903,15 @@ final class Worldgen1165 {
                 case "minecraft:carving_mask" -> {
                     mods.add(with("minecraft:carving_mask", "step", c.has("step") ? c.get("step") : new JsonPrimitive("air")));
                     float p = (float) doubleOf(c, "probability", 1);
-                    if (p > 0 && p < 1) mods.add(with("minecraft:rarity_filter", "chance", new JsonPrimitive(Math.max(1, Math.round(1 / p)))));
+                    if (p < 1) mods.add(with("legacyconnector:probability_1171", "probability", new JsonPrimitive(p)));
                 }
                 case "minecraft:lava_lake" -> {
+                    if (of1171()) {   // the rule alone, its configuration not read: the rest are decorators of their own
+                        JsonObject rule = with("legacyconnector:below_sea_level_or_1165", "chance", new JsonPrimitive(10));
+                        rule.addProperty("y", 63);
+                        mods.add(rule);
+                        break;
+                    }
                     // one chunk in chance / 10, y = nextInt(nextInt(height - 8) + 8), at or above the sea level only one in chance / 8
                     int chance = intOf(c, "chance", 80);
                     mods.add(with("minecraft:rarity_filter", "chance", new JsonPrimitive(Math.max(1, chance / 10))));
@@ -913,31 +928,30 @@ final class Worldgen1165 {
                     mods.add(fullHeight(0, 0));
                 }
                 case "minecraft:fire", "minecraft:glowstone" -> {
-                    // nextInt(nextInt(count) + 1) positions (fire: one more), y 4 to 123
-                    int least = type.equals("minecraft:fire") ? 1 : 0;
-                    JsonElement count = c.has("count") ? c.get("count") : new JsonPrimitive(10);
-                    if (count instanceof JsonPrimitive n && n.isNumber()) {
-                        JsonObject biased = new JsonObject();
-                        biased.addProperty("type", "minecraft:biased_to_bottom");
-                        biased.addProperty("min_inclusive", least);
-                        biased.addProperty("max_inclusive", least + Math.max(1, n.getAsInt()) - 1);
-                        count = biased;
-                    }
-                    mods.add(with("minecraft:count", "count", count));
+                    // nextInt(nextInt(count) + 1) positions (fire asks anew every turn), y 4 to 123
+                    JsonObject m = with("legacyconnector:nested_count_1165", "count", c.has("count") ? c.get("count") : new JsonPrimitive(10));
+                    if (type.equals("minecraft:fire")) m.addProperty("fire", true);
+                    mods.add(m);
                     mods.add(type("minecraft:in_square"));
                     mods.add(uniform(4, 123));
                 }
-                case "minecraft:magma" -> {
-                    // only a height, the nether's sea level (32) - 5 + nextInt(10): count and square are decorators of their own
-                    mods.add(uniform(27, 36));
-                }
+                // only a height, around the dimension's sea level: count and square are decorators of their own
+                case "minecraft:magma" -> mods.add(type("legacyconnector:around_sea_level_1165"));
                 case "minecraft:dark_oak_tree" -> {
-                    mods.add(with("minecraft:count", "count", new JsonPrimitive(16)));
-                    mods.add(type("minecraft:in_square"));
-                    mods.add(heightmap("MOTION_BLOCKING"));
+                    // one spot in each of the chunk's sixteen squares of 4x4; 1.17 left the ground to another decorator
+                    mods.add(type("legacyconnector:dark_oak_spots_1152"));
+                    if (!of1171()) mods.add(heightmap("MOTION_BLOCKING"));
                 }
-                case "minecraft:iceberg" -> {
-                    mods.add(type("minecraft:in_square"));
+                // 4 + nextInt(8) along both axes, at the height so far
+                case "minecraft:iceberg" -> mods.add(spread(4, 11, 0, 0));
+                case "minecraft:end_gateway" -> {
+                    // one chunk in 700, anywhere in it (1.17 left both and the ground to other decorators), 3 + nextInt(7) above the ground
+                    if (!of1171()) {
+                        mods.add(with("minecraft:rarity_filter", "chance", new JsonPrimitive(700)));
+                        mods.add(type("minecraft:in_square"));
+                        mods.add(heightmap("MOTION_BLOCKING"));
+                    }
+                    mods.add(spread(0, 0, 3, 9));
                 }
                 case "minecraft:end_island" -> {
                     // one chunk in 14, one island and in one of four cases a second, y 55 to 70
@@ -952,17 +966,26 @@ final class Worldgen1165 {
                     mods.add(type("minecraft:in_square"));
                     mods.add(uniform(55, 70));
                 }
-                case "minecraft:end_gateway", "minecraft:nope", "minecraft:emerald_ore", "minecraft:cave_surface" -> {
-                    if (type.equals("minecraft:emerald_ore")) {
-                        // 3 + nextInt(6) positions, y 4 to 31
-                        JsonObject veins = new JsonObject();
-                        veins.addProperty("type", "minecraft:uniform");
-                        veins.addProperty("min_inclusive", 3);
-                        veins.addProperty("max_inclusive", 8);
-                        mods.add(with("minecraft:count", "count", veins));
-                        mods.add(type("minecraft:in_square"));
-                        mods.add(uniform(4, 31));
-                    }
+                case "minecraft:emerald_ore" -> {
+                    // 3 + nextInt(6) positions, y 4 to 31
+                    mods.add(with("minecraft:count", "count", between(3, 8)));
+                    mods.add(type("minecraft:in_square"));
+                    mods.add(uniform(4, 31));
+                }
+                case "minecraft:water_depth_threshold" -> mods.add(with("minecraft:surface_water_depth_filter", "max_water_depth",
+                        c.has("max_water_depth") ? c.get("max_water_depth") : new JsonPrimitive(0)));
+                case "minecraft:cave_surface" -> {
+                    // 1.17: to the floor or the ceiling of the cave, as FeatureDecorator1171 writes it
+                    boolean floor = !"ceiling".equals(str(c, "surface"));
+                    JsonObject scan = type("minecraft:environment_scan");
+                    scan.addProperty("direction_of_search", floor ? "down" : "up");
+                    scan.add("target_condition", type("minecraft:solid"));
+                    scan.add("allowed_search_condition", with("minecraft:matching_blocks", "blocks", new JsonPrimitive("minecraft:air")));
+                    scan.addProperty("max_steps", Math.clamp(intOf(c, "floor_to_ceiling_search_range", 12), 1, 32));
+                    mods.add(scan);
+                    mods.add(spread(0, 0, floor ? 1 : -1, floor ? 1 : -1));
+                }
+                case "minecraft:nope" -> {
                 }
                 default -> {
                     if (type.startsWith("minecraft:")) {
@@ -1406,14 +1429,18 @@ final class Worldgen1165 {
         return o;
     }
 
-    private static JsonObject offset(int xz, int yMin, int yMax) {
-        JsonObject o = type("minecraft:random_offset");
-        o.addProperty("xz_spread", xz);
-        JsonObject y = new JsonObject();
-        y.addProperty("type", "minecraft:uniform");
-        y.addProperty("min_inclusive", yMin);
-        y.addProperty("max_inclusive", yMax);
-        o.add("y_spread", y);
+    private static JsonElement between(int least, int most) {
+        if (least == most) return new JsonPrimitive(least);
+        JsonObject o = type("minecraft:uniform");
+        o.addProperty("min_inclusive", least);
+        o.addProperty("max_inclusive", most);
+        return o;
+    }
+
+    /** A position moved by {@code xzMin} to {@code xzMax} along both axes and {@code yMin} to {@code yMax} up. */
+    private static JsonObject spread(int xzMin, int xzMax, int yMin, int yMax) {
+        JsonObject o = with("minecraft:random_offset", "xz_spread", between(xzMin, xzMax));
+        o.add("y_spread", between(yMin, yMax));
         return o;
     }
 

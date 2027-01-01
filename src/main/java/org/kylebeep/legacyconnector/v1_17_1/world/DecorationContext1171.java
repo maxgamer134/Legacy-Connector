@@ -35,8 +35,9 @@ public class DecorationContext1171 {
         return context.getGenDepth();
     }
 
+    /** 1.16.5 asked the chunk generator; a level answers 63 in every dimension. */
     public int getSeaLevel() {
-        return context.getLevel().getSeaLevel();
+        return context.generator().getSeaLevel();
     }
 
     public WorldGenLevel getLevel() {
