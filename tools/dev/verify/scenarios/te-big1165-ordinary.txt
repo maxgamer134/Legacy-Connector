@@ -23,7 +23,6 @@ mods: 1.16.5 apertureprops-1.2.1.1
 mods: 1.16.5 mahoutsukai-1.16.5-v1.34.54
 mods: 1.16.5 JJBA-RipplesOfThePast-1.16.5-0.2.2.3b
 mods: 1.16.5 journeymap-forge-1.16.5-6.0.11
-mods: 1.16.5 Pixelmon-1.16.5-9.1.13-universal
 mods: 1.16.5 seasonhud-forge-1.16.5-2.0.12
 mods: 1.16.5 Draconic-Evolution-1.16.5-3.0.19.432-universal
 mods: 1.16.5 Patchouli-1.16.4-53.3

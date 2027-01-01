@@ -20,7 +20,6 @@ mods: 1.12.2 Sync-1.12.2-7.1.0
 mods: 1.12.2 iChunUtil-1.12.2-7.2.2
 mods: 1.12.2 Cuisine-0.5.22-build929
 mods: 1.12.2 NaturesAura-r17
-mods: 1.12.2 NoCubes-1.12.2-0.4.0-pre-2dca66a0
 mods: 1.12.2 HuntingDimension-1.12.2-1.0.42
 mods: 1.12.2 OpenModsLib-1.12.2-0.12.2
 mods: 1.12.2 Thaumcraft-1.12.2-6.1.BETA26
@@ -33,7 +32,6 @@ mods: 1.12.2 ViesCraft-1.12.2-5.9.16
 mods: 1.12.2 ubm-1.2.3
 mods: 1.12.2 journeymap-1.12.2-5.5.4
 mods: 1.12.2 astralsorcery-1.12.2-1.10.21
-mods: 1.12.2 AsmodeusCore-1.12.2-1.0.5
 mods: 1.12.2 forestry_1.12.2-5.8.2.427
 mods: 1.12.2 HeatAndClimateMod_1.12.2-3.9.11
 mods: 1.12.2 morerefinedstorage-1.1.6
@@ -77,6 +75,11 @@ js CE.start("1122-ordinary", CLASSES)
 expect within 1500 ^CENSUS DONE :: CE.done()
 js CE.find(/^(DAY|SPLASH)/)
 js CE.find(/-ERROR/)
+expect isNewYear\(\)=false :: CE.find(/^DATE\t3\t/)
+expect isChristmas\(\)=false :: CE.find(/^DATE\t34\t/)
+expect christmas=false :: CE.find(/^DATE\t106\t/)
+expect isDecember\(\)=false :: CE.find(/^DATE\t121\t/)
+expect isDateAroundHalloween\(\)=false :: CE.find(/^DATE\t77\t/)
 js TE.chat(/./)
 logabsent running the layer
 logabsent Legacy mod .* failed during
