@@ -113,7 +113,7 @@ class WrittenBack1122Test {
 
     @Test
     void aScoreWithinItsRange() {
-        var pig = new EntityPig(null);
+        var pig = new EntityPig((legacyconnector.v1_12_2.net.minecraft.world.World) null);
         var board = new Scoreboard();
         var asked = new Scores();
         assertFalse(asked.fits(pig, board, 0, 9), "no such objective");
