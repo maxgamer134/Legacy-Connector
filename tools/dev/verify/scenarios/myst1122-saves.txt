@@ -1,0 +1,70 @@
+# Mystcraft (1.12.2): an age is saved while new land is made in it (#308's sibling), and the world is left and joined again.
+# Read in the mod (0.13.7.06): ChunkProfilerManager is a thread that looks at every new chunk of an age and asks each block isPassable and isAir with the chunk's own
+# world; the profile's writeToNBT waits (ensureSafeSave) until that thread's queue is empty. The world a chunk was made with is over by then: when the thread
+# went on reading through it, every block of a chunk that was let go cost a whole crash report and the save stood still for as long.
+# Only two things together are refused: the chunk was let go while it waited, and the region it was made with is still in memory (a view holds it weakly, so
+# after the garbage collection the live world answers). By itself that is chance, so the scene helps with two things: it holds the profiler's thread still
+# while the player is in new land and goes home (a slow computer does that), and it holds a few of the waiting chunks' regions itself (as before a collection).
+# EXPOSED counts the waiting chunks that would be refused at that moment. When it is 0, the scene did not meet the case and shows nothing.
+# What decides is not the time (a busy computer is slow too) but how often the profiler's thread was refused a chunk: each time the game throws a ReportedException.
+# judge: land and sky of the age, no black squares; after the return the same land.
+mods: 1.12.2 mystcraft-1.12.2-0.13.7.06
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamemode creative @s
+js DM=Java.type('legacyconnector.v1_12_2.net.minecraftforge.common.DimensionManager');D2=Java.type('org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122');PM=Java.type('com.xcompwiz.mystcraft.world.profiling.ChunkProfilerManager');ON=function(f){var o='';server.executeBlocking(function(){try{o=String(f(server.getPlayerList().getPlayers().get(0)));}catch(x){o='failed '+x;}});return o;};DIM=function(){return ON(function(p){return String(p.level().dimension().location());});};CMD=function(s){return ON(function(p){server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(4).withSuppressedOutput(),s);return 'sent';});};MOST=0;SAVED='none';SAVE=function(){SAVED='waiting';server.execute(function(){var q=PM.getSize(),c=CPU(),t=Java.type('java.lang.System').nanoTime();if(q>MOST)MOST=q;try{server.saveAllChunks(true,true,true);SAVED='saved in '+Math.round((Java.type('java.lang.System').nanoTime()-t)/1000000)+' ms, '+q+' chunks waited, profiler cpu '+Math.round(CPU()-c)+' ms';}catch(x){SAVED='failed '+x;}});return 'asked';};REC=new (Java.type('jdk.jfr.Recording'))();REC.enable('jdk.JavaExceptionThrow').withStackTrace();REC.setMaxSize(300000000);REC.start();CPU=function(){var c=-1;Java.from(Java.type('com.google.common.collect.Lists').newArrayList(Java.type('java.lang.Thread').getAllStackTraces().keySet())).forEach(function(t){if(String(t.getClass().getName()).indexOf('ChunkProfilerManager')>=0)c=Java.type('java.lang.management.ManagementFactory').getThreadMXBean().getThreadCpuTime(t.threadId())/1e6;});return c;};REFUSED=function(){new (Java.type('net.minecraft.ReportedException'))(new (Java.type('net.minecraft.CrashReport'))('proof',new (Java.type('java.lang.Throwable'))()));var F=Java.type('java.nio.file.Files'),f=F.createTempFile('myst','.jfr'),n=0,own=0,all=0;REC.stop();REC.dump(f);REC.close();var r=new (Java.type('jdk.jfr.consumer.RecordingFile'))(f);while(r.hasMoreEvents()){var e=r.readEvent();if(!e.hasField('thrownClass'))continue;all++;if(String(e.getClass('thrownClass').getName())!='net.minecraft.ReportedException')continue;var t=e.getStackTrace(),hit=false;if(t!=null){var l=t.getFrames();for(var i=0;i<l.size();i++)if(String(l.get(i).getMethod().getType().getName()).indexOf('mystcraft.world.profiling')>=0){hit=true;break;}}if(hit)n++;else own++;}r.close();F.delete(f);return 'refused '+n+', other reports '+own+', exceptions '+all;};'ready'
+expect ^created true$ :: ON(function(p){Java.type('com.xcompwiz.mystcraft.linking.DimensionUtils');server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(4),'myst-create 20');return 'created '+DM.isDimensionRegistered(20);})
+expect ^age [a-z0-9_.-]+:[a-z0-9_./-]+$ :: ON(function(p){DM.initDimension(20);KEY=String(D2.levelKey(20).location());return D2.level(server,20)==null?'no level':'age '+KEY;})
+js CMD('execute in '+KEY+' run tp @s 0 140 0 0 10')
+expect within 55 ^there true$ :: 'there '+(DIM()==KEY)
+wait 100
+js CMD('execute in '+KEY+' run tp @s 400 180 300 0 20')
+wait 5
+js SAVE()
+expect within 55 ^saved in [0-9]+ ms :: SAVED
+js FQ=PM.class.getDeclaredField('profilingqueue');FS=PM.class.getDeclaredField('semaphore');FQ.setAccessible(true);FS.setAccessible(true);WC=Java.type('legacyconnector.v1_12_2.net.minecraft.world.chunk.Chunk').class.getDeclaredField('world');WR=Java.type('legacyconnector.v1_12_2.net.minecraft.world.World').class.getDeclaredField('mcc$accessRef');WC.setAccessible(true);WR.setAccessible(true);WG=Java.type('net.minecraft.server.level.WorldGenRegion');RC=Java.type('org.kylebeep.legacyconnector.core.worldgen.RegionChunks');HIT=0;EXPOSED=function(){var m=FS.get(null),l;m.acquire();try{l=new (Java.type('java.util.ArrayList'))(FQ.get(null));}finally{m.release();}var alive=0,bad=0,F=null;for(var k=0;k<l.size();k++){var t=l.get(k);if(F==null){F=t.getClass().getDeclaredField('chunk');F.setAccessible(true);}var c=F.get(t),r=WR.get(WC.get(c)).get();if(r instanceof WG){alive++;if(!RC.readable(r,c.x,c.z))bad++;}}if(bad>HIT)HIT=bad;return 'waiting '+l.size()+', region in memory '+alive+', would be refused '+bad;};'ready'
+js KEPT=new (Java.type('java.util.ArrayList'))();KC=new (Java.type('java.util.ArrayList'))();GO=false;HELD=false;TH=Java.type('java.lang.Thread');HOLD=function(){var T=null;Java.from(Java.type('com.google.common.collect.Lists').newArrayList(TH.getAllStackTraces().keySet())).forEach(function(t){if(String(t.getClass().getName()).indexOf('ChunkProfilerManager')>=0)T=t;});if(T==null)return 'no thread';new TH(new (Java.type('java.lang.Runnable'))(Java.synchronized(function(){HELD=true;for(var n=0;n<1800&&!GO;n++)TH.sleep(50);HELD=false;},T))).start();return 'asked';};KEEP=function(){var m=FS.get(null),l;m.acquire();try{l=new (Java.type('java.util.ArrayList'))(FQ.get(null));}finally{m.release();}var F=null;for(var k=0;k<l.size()&&KEPT.size()<4;k++){var t=l.get(k);if(F==null){F=t.getClass().getDeclaredField('chunk');F.setAccessible(true);}var c=F.get(t);if(c.x<120)continue;var r=WR.get(WC.get(c)).get();if(r instanceof WG&&!KEPT.contains(r)){KEPT.add(r);KC.add(c);}}return 'waiting '+l.size()+', kept '+KEPT.size();};'ready'
+js HOLD()
+expect within 20 ^held true$ :: 'held '+HELD
+js CMD('execute in '+KEY+' run tp @s 3000 180 2000 0 20')
+expect within 30 ^waiting [0-9]+, kept 4$ :: KEEP()
+wait 40
+# the mod's thread asks the world each waiting chunk was handed: once the chunk is done that is the live world, as in the old game, not the region it was made with
+js HANDED=function(){var live=0,region=0;for(var k=0;k<KC.size();k++){if(WR.get(WC.get(KC.get(k))).get() instanceof WG){if(WC.get(KC.get(k)).mcc$access() instanceof WG)region++;else live++;}}return 'live '+live+', region '+region;};'ready'
+expect within 55 ^live 4, region 0$ :: HANDED()
+js CMD('execute in '+KEY+' run tp @s 0 140 0 0 10')
+wait 300
+# only chunks of the far land are kept (chunk x 120 and more): those near home are never let go
+# not met: the run says nothing about the repair, with it or without it
+expect within 55 would be refused [1-9] :: EXPOSED()
+js GO=true;EXPOSED()
+wait 400
+js EXPOSED()
+js GONE=REFUSED();GONE
+# other reports: the one the scene makes itself, which shows that the counting works
+expect ^refused 0, other reports [1-9] :: GONE
+# without the scene's hold the regions can go, and the save ends on both builds
+js KEPT.clear();KC.clear();Java.type('java.lang.System').gc();'let go'
+wait 100
+js SAVE()
+expect within 55 ^saved in [0-9]+ ms :: SAVED
+cmd /gamemode spectator @s
+js CMD('execute in '+KEY+' run tp @s 0 140 0 0 10')
+wait 200
+shot myst1122-age
+look 0 -60
+wait 40
+shot myst1122-sky
+look 0 90
+wait 100
+shot myst1122-down
+look 0 10
+reload
+wait 60
+expect within 30 ^same true$ :: 'same '+(DIM()==KEY)
+wait 100
+shot myst1122-age-again
+js SAVE()
+expect within 55 ^saved in [0-9]+ ms :: SAVED
+logabsent (NoSuchMethodError|NoSuchFieldError|AbstractMethodError|Mod dimension generator .* failed|Encountered an unexpected exception|failed; the vanilla one is used instead|1.12.2 dimension .* failed in)
