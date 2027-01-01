@@ -79,7 +79,7 @@ public class TileEntityBrewingStand extends TileEntityLockable implements ITicka
 
     @Override
     public String getName() {
-        if (mcc$stand != null && mcc$stand.hasCustomName()) return mcc$stand.getCustomName().getString();
+        if (mcc$stand != null && mcc$stand.hasCustomName()) return org.kylebeep.legacyconnector.core.LegacyText.of(mcc$stand.getCustomName());
         return hasCustomName() ? customName : "container.brewing";
     }
 

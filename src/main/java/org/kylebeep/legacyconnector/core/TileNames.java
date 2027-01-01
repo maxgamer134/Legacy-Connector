@@ -13,7 +13,7 @@ public final class TileNames {
     /** The custom name, or null when the block entity has none (or is none). */
     public static String get(Object modern) {
         Component custom = modern instanceof Nameable n ? n.getCustomName() : null;
-        return custom == null ? null : custom.getString();
+        return custom == null ? null : LegacyText.of(custom);
     }
 
     /** Names the block entity; null or empty takes the name away. A name that reads the same stays as it is (with its style). */

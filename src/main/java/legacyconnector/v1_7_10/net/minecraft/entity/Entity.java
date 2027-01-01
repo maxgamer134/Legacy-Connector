@@ -525,7 +525,7 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
     private void mcc$plainName(net.minecraft.nbt.CompoundTag tag) {
         try {
             var c = net.minecraft.network.chat.Component.Serializer.fromJson(tag.getString("CustomName"), mcc$entity.registryAccess());
-            tag.putString("CustomName", c == null ? "" : c.getString());
+            tag.putString("CustomName", c == null ? "" : org.kylebeep.legacyconnector.core.LegacyText.name(c));
         } catch (RuntimeException e) {
             // already plain text
         }
@@ -1750,7 +1750,8 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
             String inherited = mcc$inheritedVanillaName(getClass());
             if (inherited != null) return inherited;
         }
-        return mcc$entity == null ? getClass().getSimpleName() : mcc$entity.getName().getString();
+        if (mcc$entity == null) return getClass().getSimpleName();
+        return mcc$entity.hasCustomName() ? org.kylebeep.legacyconnector.core.LegacyText.name(mcc$entity.getCustomName()) : mcc$entity.getName().getString();
     }
 
     private static final java.util.Map<Class<?>, java.util.Optional<net.minecraft.world.entity.EntityType<?>>> INHERITED_NAMES = new java.util.concurrent.ConcurrentHashMap<>();

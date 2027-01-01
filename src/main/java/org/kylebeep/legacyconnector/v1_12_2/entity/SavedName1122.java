@@ -22,7 +22,7 @@ public final class SavedName1122 {
         if (!tag.contains(KEY, Tag.TAG_STRING)) return tag;
         try {
             var name = Component.Serializer.fromJson(tag.getString(KEY), registries);
-            if (name != null) tag.putString(KEY, name.getString());
+            if (name != null) tag.putString(KEY, org.kylebeep.legacyconnector.core.LegacyText.of(name));
         } catch (RuntimeException e) {
             // no component: the text as it is
         }
