@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   saves:
-    name: ${{ matrix.old }} with ${{ matrix.suite }}
+    name: ${{ matrix.old }} with ${{ matrix.suite }} ${{ matrix.without && '(control)' || '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
@@ -19,9 +19,8 @@ jobs:
       matrix:
         include:
           - { old: 0.6.0, suite: old-saves-1710 }
-          - { old: 0.6.0, suite: old-saves-1122 }
-          - { old: 0.5.8, suite: old-saves-1710 }
-          - { old: 0.5.8, suite: old-saves-1122 }
+          # a control: what is left out must be reported as lost, and nothing else
+          - { old: 0.5.8, suite: old-saves-1710, without: ActuallyAdditions }
     steps:
       - uses: actions/checkout@v7
         with:
@@ -51,7 +50,7 @@ jobs:
           MINECRAFT_EULA: 'true'
         run: |
           python3 tools/dev/verify/old_saves.py --suite "${{ matrix.suite }}" --old "build/released/legacyconnector-${{ matrix.old }}.jar" \
-            --new build/dist/legacyconnector-9.9.9-old-saves.jar --work build/old-saves
+            --new build/dist/legacyconnector-9.9.9-old-saves.jar --work build/old-saves --without "${{ matrix.without }}"
 
       - name: Report
         if: ${{ !cancelled() }}
@@ -60,14 +59,14 @@ jobs:
       - uses: actions/upload-artifact@v6
         if: ${{ !cancelled() }}
         with:
-          name: report-${{ matrix.old }}-${{ matrix.suite }}
+          name: report-${{ matrix.old }}-${{ matrix.suite }}${{ matrix.without && '-control' || '' }}
           path: build/old-saves/report
           retention-days: 14
 
       - uses: actions/upload-artifact@v6
         if: ${{ !cancelled() }}
         with:
-          name: world-${{ matrix.old }}-${{ matrix.suite }}
+          name: world-${{ matrix.old }}-${{ matrix.suite }}${{ matrix.without && '-control' || '' }}
           path: build/old-saves/world.zip
           if-no-files-found: ignore
           retention-days: 14

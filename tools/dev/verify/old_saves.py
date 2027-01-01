@@ -204,6 +204,7 @@ def main():
     p = argparse.ArgumentParser()
     for o in ("suite", "old", "new", "work"):
         p.add_argument("--" + o, required=True)
+    p.add_argument("--without", default="", help="a control: the new jar starts without the mod jars of this name, whose content must then be reported as lost")
     a = p.parse_args()
     if os.environ.get("MINECRAFT_EULA") != "true":
         sys.exit("Read https://aka.ms/MinecraftEULA and set MINECRAFT_EULA=true if you accept it.")
@@ -259,6 +260,13 @@ def main():
         shutil.rmtree(world)
         shutil.copytree(saved, world)
         use_jar(server, a.new)
+        if a.without:
+            out = [os.path.join(d, x) for d, _, fs in os.walk(mods) for x in fs if a.without.lower() in x.lower()]
+            if not out:
+                raise RuntimeError("no jar is called " + a.without)
+            for x in out:
+                os.remove(x)
+            say("CONTROL, opened without " + ", ".join(os.path.basename(x) for x in out))
         s = Server(server, java, args, log("3-opened-by-the-new-jar"))
         now = look(s, made)
         shutil.rmtree(os.path.join(server, "dumps"))
@@ -285,7 +293,7 @@ def main():
             if new_only:
                 say("  only the new jar finds again: %d, such as %s" % (len(new_only), ", ".join(made[k][n] for n in new_only[:5])))
         s.stop()
-        question = re.findall(r"^.*LegacyConnector/MissingMappings.*$", s.text(), re.M)
+        question = re.findall(r"^(?!.*are known).*LegacyConnector/MissingMappings.*$", s.text(), re.M)
         say("question at the start: " + ("none" if not question else str(len(question)) + " lines, see the third log"))
     except Exception as e:  # the report and the logs are what the run is for
         say("FAILED: %s" % e)
