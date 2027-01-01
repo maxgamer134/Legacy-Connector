@@ -1,0 +1,21 @@
+# Today's Mekanism with an add-on made for 1.20.1 beside it still gets getBlock() from the layer: 1.20.1's registry objects had it, today's do not.
+# The method must be the one the layer adds (declared in BlockRegistryObject itself), answer Mekanism's own block, and a placed cube must work.
+# judge: an energy cube stands on the stone, nothing black and pink.
+mods: 1.20.1 JustEnoughMekanismMultiblocks-1.20.1
+mods: . Mekanism-1.21.1
+mods: . jei-1.21.1-neoforge
+mods: . mezz_config-1.21.1-neoforge
+world: minecraft:flat
+failures: all
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /fill -4 -61 -4 4 -61 6 minecraft:stone
+cmd /tp @s 0.5 -60 -1.5 0 25
+wait 40
+expect ^mekanism \S+ add-on true$ :: (function(){var L=Java.type('net.neoforged.fml.ModList').get();return 'mekanism '+L.getModContainerById('mekanism').get().getModInfo().getVersion()+' add-on '+(String(L.getMods().stream().map(function(m){return m.getModId();}).toList()).indexOf('multiblock')>=0);})()
+expect ^getBlock declared in BlockRegistryObject: mekanism:basic_energy_cube$ :: (function(){try{var M=Java.type('mekanism.common.registries.MekanismBlocks'),o=M.BASIC_ENERGY_CUBE,c=Java.type('java.lang.Class').forName('mekanism.common.registration.impl.BlockRegistryObject',true,o.getClass().getClassLoader()),m=c.getDeclaredMethod('getBlock');return 'getBlock declared in '+m.getDeclaringClass().getSimpleName()+': '+Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(m.invoke(o));}catch(e){return 'failed '+e;}})()
+cmd /setblock 0 -60 1 mekanism:basic_energy_cube
+wait 20
+expect ^TileEntityEnergyCube$ :: (function(){var b=mc.level.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(0,-60,1));return b==null?'none':b.getClass().getSimpleName();})()
+shot mekanism-today-getblock
