@@ -12,8 +12,9 @@ import org.joml.Matrix4f;
 
 /**
  * GL drew at any time: a mod may fill a framebuffer of its own from a client tick or the start of a render tick, with its own projection and program. The
- * layer's drawing needs a context ({@link RenderContext#beginWorld}), which a tick has none of. So one begins when legacy code binds a framebuffer of its own in
- * such an event, and ends with the event. A tick that binds none stays as it is: what it drew into the game's target was cleared before the next frame anyway.
+ * layer's drawing needs a context ({@link RenderContext#beginWorld}), which a tick has none of. So one begins when legacy code calls a matrix or binds a framebuffer
+ * of its own in such an event, whichever comes first (a screen's projection is often set before its framebuffer is bound), and ends with the event. An event that
+ * does neither costs nothing. What one draws into the game's own target is cleared before the next picture, as it was.
  * <p>The end of the render tick came after the whole frame, and what it drew into the game's target was seen. The HUD's or the screen's last event posts it, in
  * that one's context; a frame without either gives it a context of its own here.
  */
@@ -64,6 +65,13 @@ public final class TickDrawing {
         GAME.own();
     }
 
+    /** Legacy code calls a matrix and no context is open; whether one is now. */
+    static boolean begins() {
+        if (!GAME.posting) return false;
+        GAME.own();
+        return GAME.open;
+    }
+
     /** Runs the game's drawing of a whole world that legacy code asked for: it has its own state, and no context of a tick may be open around it. */
     public static boolean outside(BooleanSupplier drawing) {
         return GAME.aside(drawing);
@@ -110,8 +118,13 @@ public final class TickDrawing {
 
     void own() {
         if (!posting || open || !place.renderThread() || place.active()) return;
-        place.beginOwn();
-        open = true;
+        open = true; // first: beginning looks at the matrices itself
+        try {
+            place.beginOwn();
+        } catch (RuntimeException | Error e) {
+            open = false;
+            throw e;
+        }
     }
 
     boolean aside(BooleanSupplier drawing) {
