@@ -19,6 +19,7 @@ import net.minecraft.world.level.LevelTimeAccess;
  *   {@code provider.getMoonPhase(worldTime)}. LOTR's Middle-earth day is 48000 ticks and its moon follows the Shire date. A legacy
  *   dimension whose provider overrides either one gets it for the modern level's {@code getTimeOfDay} / {@code getMoonPhase}, on both
  *   sides, so the sky, sky light, night mobs and beds agree with the mod.</li>
+ *   <li>A provider may keep the time itself (Mystcraft's ages): {@code World.getWorldTime} and {@code setWorldTime} are its own then, on both sides.</li>
  *   <li>Sleeping through the night ended with {@code provider.resetRainAndThunder()} (LOTR advances its clock to the morning there).</li>
  * </ul>
  */
@@ -26,7 +27,7 @@ public final class DimensionTime1710 {
     private static final ThreadLocal<Boolean> ACTIVE = ThreadLocal.withInitial(() -> Boolean.FALSE);
     private static final Map<ResourceKey<Level>, Boolean> LEGACY = new ConcurrentHashMap<>();
 
-    /** Per provider class: overrides calculateCelestialAngle, getMoonPhase, resetRainAndThunder, setAllowedSpawnTypes, canDoLightning, canDoRainSnowIce, getSunBrightnessFactor, canBlockFreeze, canSnowAt. */
+    /** Per provider class: overrides calculateCelestialAngle, getMoonPhase, resetRainAndThunder, setAllowedSpawnTypes, canDoLightning, canDoRainSnowIce, getSunBrightnessFactor, canBlockFreeze, canSnowAt, getWorldTime, setWorldTime. */
     private static final ClassValue<boolean[]> OVERRIDES = new ClassValue<>() {
         @Override
         protected boolean[] computeValue(Class<?> type) {
@@ -35,7 +36,8 @@ public final class DimensionTime1710 {
                     declares(type, "canDoLightning", legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk.class),
                     declares(type, "canDoRainSnowIce", legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk.class),
                     declares(type, "getSunBrightnessFactor", float.class),
-                    declares(type, "canBlockFreeze", int.class, int.class, int.class, boolean.class), declares(type, "canSnowAt", int.class, int.class, int.class, boolean.class)};
+                    declares(type, "canBlockFreeze", int.class, int.class, int.class, boolean.class), declares(type, "canSnowAt", int.class, int.class, int.class, boolean.class),
+                    declares(type, "getWorldTime"), declares(type, "setWorldTime", long.class)};
         }
     };
 
@@ -89,12 +91,59 @@ public final class DimensionTime1710 {
     public static long dayTime(Level level, long nativeTime) {
         if (level.isClientSide() || ACTIVE.get()) return nativeTime;
         World view = view(level);
-        if (view == null) return nativeTime;
+        boolean legacy = legacyDimension(level);
+        if (view == null && !legacy) return nativeTime;
         ACTIVE.set(Boolean.TRUE);
         try {
-            return view.mcc$modWorldTime(nativeTime);
+            WorldProvider provider = legacy ? clock(level, 9) : null;
+            if (provider != null) return provider.getWorldTime();
+            return view == null ? nativeTime : view.mcc$modWorldTime(nativeTime);
         } catch (RuntimeException | LinkageError e) {
             return nativeTime;
+        } finally {
+            ACTIVE.set(Boolean.FALSE);
+        }
+    }
+
+    /** The provider of a mod dimension that keeps the world's time itself (Forge asked it: {@code World.getWorldTime} and {@code setWorldTime}), else null. */
+    private static WorldProvider clock(Level level, int hook) {
+        if (!legacyDimension(level)) return null;
+        WorldProvider provider = provider(level, World.mcc$wrap(level));
+        return provider != null && OVERRIDES.get(provider.getClass())[hook] ? provider : null;
+    }
+
+    /** Whether the provider keeps the world's time itself. */
+    public static boolean keepsTime(WorldProvider provider) {
+        return provider != null && OVERRIDES.get(provider.getClass())[10];
+    }
+
+    /** Sets the time of a dimension that keeps it itself (a command, or what the server sent this client); false when it does not. */
+    public static boolean setTime(Level level, long time) {
+        if (ACTIVE.get()) return false;
+        ACTIVE.set(Boolean.TRUE);
+        try {
+            WorldProvider provider = clock(level, 10);
+            if (provider == null) return false;
+            provider.setWorldTime(time);
+            return true;
+        } catch (RuntimeException | LinkageError e) {
+            return false;
+        } finally {
+            ACTIVE.set(Boolean.FALSE);
+        }
+    }
+
+    /**
+     * Whether a night slept through leaves this dimension's time alone: 1.7.10's {@code WorldServer.tick} counted and moved the time of the world info
+     * only, so a provider with a clock does both itself (Mystcraft in {@code updateWeather}).
+     */
+    public static boolean slept(Level level) {
+        if (ACTIVE.get()) return false;
+        ACTIVE.set(Boolean.TRUE);
+        try {
+            return clock(level, 10) != null;
+        } catch (RuntimeException | LinkageError e) {
+            return false;
         } finally {
             ACTIVE.set(Boolean.FALSE);
         }
