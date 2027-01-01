@@ -432,6 +432,11 @@ public final class Forge1201Runtime {
         };
     }
 
+    /** Whether {@code modId} is a mod of 1.17.1 or older: world generation was objects in code then, with the built-in registries holding them. */
+    public static boolean upTo1171(String modId) {
+        return upTo1165(modId) || sourceVersion(modId).equals("1.17.1");
+    }
+
     /** Whether {@code source} (a {@link #sourceVersion}) is a version before 1.16.5: 1.15.2, 1.14.4 or 1.13.2, whose jars pass the 1.15.2 stage. */
     public static boolean before1165(String source) {
         return switch (source) {
