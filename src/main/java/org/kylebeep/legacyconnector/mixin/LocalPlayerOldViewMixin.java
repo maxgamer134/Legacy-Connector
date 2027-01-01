@@ -15,7 +15,7 @@ public abstract class LocalPlayerOldViewMixin {
     @ModifyReturnValue(method = "getViewYRot", at = @At("RETURN"), require = 0)
     private float legacyconnector$oldYaw(float now, float partialTick) {
         Entity self = (Entity) (Object) this;
-        return self.isPassenger() ? now : OldView.yaw(self, self.yRotO, now, partialTick);
+        return self.isPassenger() ? OldView.riderYaw(self, now, partialTick) : OldView.yaw(self, self.yRotO, now, partialTick);
     }
 
     @ModifyReturnValue(method = "getViewXRot", at = @At("RETURN"), require = 0)
