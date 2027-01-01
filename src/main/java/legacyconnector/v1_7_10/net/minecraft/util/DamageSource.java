@@ -192,7 +192,8 @@ public class DamageSource {
         // a mod's own source: its death message (override or "death.attack.<type>" of its own language entry) must show
         boolean games = plain && (damageType == null || MCC$VANILLA_TYPES.contains(damageType));
         // a type of the game's own scales with the difficulty by the modern type's rule (whoever threw it); 1.7.10 asked the source (the thing that hit)
-        if (games && base.scalesWithDifficulty() == isDifficultyScaled()) return base;
+        // and threw the victim back only when there was an attacker, away from it
+        if (games && base.scalesWithDifficulty() == isDifficultyScaled() && org.kylebeep.legacyconnector.util.HostedDamageSource.throwsBackAlike(base)) return base;
         return new org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyDamageSource1710(base, this, !games);
     }
 

@@ -3,6 +3,7 @@ package org.kylebeep.legacyconnector.v1_7_10.adapter;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
+import org.kylebeep.legacyconnector.util.HostedDamageSource;
 
 /**
  * A modern damage source made from a mod's own legacy damage source (a subclass, or a custom damage type string). It keeps the
@@ -10,7 +11,7 @@ import net.minecraft.world.entity.LivingEntity;
  * ({@code getDeathMessage(victim)}: custom subclasses override it, plain custom types name {@code death.attack.<type>}),
  * and hands the legacy source back to legacy code instead of a re-wrapped copy.
  */
-public final class LegacyDamageSource1710 extends DamageSource {
+public final class LegacyDamageSource1710 extends HostedDamageSource {
     private final legacyconnector.v1_7_10.net.minecraft.util.DamageSource legacy;
 
     /** Whether the death message is the legacy source's; a source of the game's own types keeps the game's. */

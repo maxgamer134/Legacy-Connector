@@ -75,7 +75,7 @@ declares it; otherwise the modern answer stays. `HostForwards1710` and `HostForw
 | `allowLeashing`, `collideWithNearbyEntities` (1.7.10) | leads, and pushing the entities around |
 | `setRevengeTarget` | who hurt the mob; the mod's call of `super` stores the attacker |
 
-A legacy damage source answers `isDifficultyScaled` itself, whatever modern type stands for it (1.7.10). A 1.12.2 block's `canEntitySpawn` is asked for the ground under a mob that is about to spawn, before mods'
+A legacy damage source answers `isDifficultyScaled` itself, whatever modern type stands for it (1.7.10). Damage a 1.7.10 or 1.12.2 mod deals throws its victim back only when it has an attacker, and away from that attacker, as `attackEntityFrom` did (`HostedDamageSource`). A 1.12.2 block's `canEntitySpawn` is asked for the ground under a mob that is about to spawn, before mods'
 `CheckSpawn` handlers and not while a chunk is generated. These were checked by unit tests, not in a game client.
 
 A 1.12.2 mod's `CheckSpawn` answers for every mob a spawner makes, with the spawner in the event. `ALLOW` also puts a mob where the game's own rules refuse it (`core/SpawnerRules`): while a

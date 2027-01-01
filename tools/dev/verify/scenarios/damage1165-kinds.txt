@@ -72,6 +72,8 @@ expect ^the anvil hurt$ :: 'the anvil '+on(state)
 shot reopened-anvil
 cmd /setblock 0 149 0 minecraft:air
 js on(ready)
+# a 1.7.10 or 1.12.2 mod's anvil damage names no attacker: it hurts and does not throw back (both originals asked for an attacker first), a mob's blow does
+expect ^1.7.10 hurt still 1.12.2 hurt still blow thrown$ :: on(function(){var z=near('net.minecraft.world.entity.monster.Zombie','attacker');if(z==null)return 'no zombie';var p=me(),l=server.overworld(),V=J('net.minecraft.world.phys.Vec3');function t(s){p.setDeltaMovement(V.ZERO);var h=hit(s,4),m=p.getDeltaMovement();return h+(Math.abs(m.x)+Math.abs(m.z)>0.01?' thrown':' still');}var r='1.7.10'+t(J('legacyconnector.v1_7_10.net.minecraft.util.DamageSource').anvil.mcc$modern(l))+' 1.12.2'+t(J('legacyconnector.v1_12_2.net.minecraft.util.DamageSource').ANVIL.mcc$modern(l));p.removeAllEffects();p.setDeltaMovement(V.ZERO);p.invulnerableTime=0;p.hurt(l.damageSources().mobAttack(z),4);r+=' blow'+(Math.abs(p.getDeltaMovement().x)>0.01?' thrown':' still');p.setDeltaMovement(V.ZERO);ready();return r;})
 logabsent ClassCastException
 logabsent NoSuchMethodError
 logabsent VerifyError
