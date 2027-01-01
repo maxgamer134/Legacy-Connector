@@ -4,7 +4,7 @@
 # First a compass, a horn, a trimmed chestplate and a named stick, each into a cache of its own. Then another compass, another horn, a plain chestplate and a plain stick: each stays
 # with the player. A second compass for the first place still goes in.
 # A fifth cache takes from a hopper: two compasses for the first place go in, the one between them for another place stays in the hopper. An AE2 storage cell takes the same
-# three through its own inventory and gives back what it took.
+# three, a plain and a trimmed chestplate, two horns and a stack of stone through its own inventory and gives all of it back after the world was opened again.
 # judge: five caches stand in a row; the hotbar shows the items the caches refused.
 mods: 1.12.2 ThermalExpansion-1.12.2
 mods: 1.12.2 ThermalFoundation-1.12.2
@@ -21,7 +21,7 @@ js CACHES=function(){return R.onServer(function(p){var o=[];for(var i=0;i<5;i++)
 js MINE=function(){return R.onServer(function(p){var v=p.getInventory(),o=[];for(var i=0;i<v.getContainerSize();i++){var t=v.getItem(i);if(!t.isEmpty())o.push(t.getCount()+" "+SAY(t));}o.sort();return "player: "+o.join(", ");});}; "ready"
 js HOPPER=function(){return R.onServer(function(p){var h=p.serverLevel().getBlockEntity(new R.BP(5,150,2)),o=[];for(var i=0;i<h.getContainerSize();i++)if(!h.getItem(i).isEmpty())o.push(h.getItem(i).getCount()+" "+SAY(h.getItem(i)));return "hopper: "+o.join(", ");});}; "ready"
 js CHEST=function(p){return p.serverLevel().getBlockEntity(new R.BP(-5,149,4));}; CELLOF=function(stack){var A=R.type("appeng.api.AEApi").instance(),c=A.storage().getStorageChannel(R.type("appeng.api.storage.channels.IItemStorageChannel").class);return {channel:c,act:R.type("appeng.api.config.Actionable").MODULATE,inv:A.registries().cell().getCellInventory(stack,null,c)};}; NONE=Java.type("net.minecraft.world.item.ItemStack").EMPTY; "ready"
-js FILLCELL=function(){return R.onServer(function(p){var h=CHEST(p),cell=NewStacks.fromModern(h.getItem(0)),c=CELLOF(cell),left=0;for(var i=1;i<4;i++){var r=c.inv.injectItems(c.channel.createStack(NewStacks.fromModern(h.getItem(i))),c.act,null);if(r!=null)left+=r.getStackSize();h.setItem(i,NONE);}h.setItem(0,NewStacks.toModern(cell));return "left over "+left;});}; "ready"
+js FILLCELL=function(){return R.onServer(function(p){var h=CHEST(p),cell=NewStacks.fromModern(h.getItem(0)),c=CELLOF(cell),left=0;for(var i=1;i<9;i++){var r=c.inv.injectItems(c.channel.createStack(NewStacks.fromModern(h.getItem(i))),c.act,null);if(r!=null)left+=r.getStackSize();h.setItem(i,NONE);}h.setItem(0,NewStacks.toModern(cell));return "left over "+left;});}; "ready"
 js CELL=function(){return R.onServer(function(p){var c=CELLOF(NewStacks.fromModern(CHEST(p).getItem(0))),o=[];for(var it=c.inv.getAvailableItems(c.channel.createList()).iterator();it.hasNext();){var s=it.next();o.push(s.getStackSize()+" "+SAY(NewStacks.toModern(s.createItemStack())));}o.sort();return "cell: "+o.join(", ");});}; "ready"
 js EMPTYCELL=function(){return R.onServer(function(p){var h=CHEST(p),cell=NewStacks.fromModern(h.getItem(0)),c=CELLOF(cell),all=[],o=[];for(var it=c.inv.getAvailableItems(c.channel.createList()).iterator();it.hasNext();)all.push(it.next().copy());for(var i=0;i<all.length;i++){var got=c.inv.extractItems(all[i],c.act,null);h.setItem(i+1,NewStacks.toModern(got.createItemStack()));o.push(h.getItem(i+1).getCount()+" "+SAY(h.getItem(i+1)));}h.setItem(0,NewStacks.toModern(cell));o.sort();return "from the cell: "+o.join(", ");});}; "ready"
 js TAKE=function(i){return R.client(function(){var at=new R.BP(i*2-3,149,2),F=Java.type("net.minecraft.core.Direction");mc.gameMode.startDestroyBlock(at,F.NORTH);mc.gameMode.stopDestroyBlock();return "taken from "+i;});}; "ready"
@@ -50,11 +50,16 @@ cmd /item replace block -5 149 4 container.0 with appliedenergistics2:storage_ce
 cmd /item replace block -5 149 4 container.1 with minecraft:compass[minecraft:lodestone_tracker={target:{dimension:"minecraft:overworld",pos:[I;111,64,5]},tracked:0b}]
 cmd /item replace block -5 149 4 container.2 with minecraft:compass[minecraft:lodestone_tracker={target:{dimension:"minecraft:overworld",pos:[I;222,64,5]},tracked:0b}]
 cmd /item replace block -5 149 4 container.3 with minecraft:compass[minecraft:lodestone_tracker={target:{dimension:"minecraft:overworld",pos:[I;111,64,5]},tracked:0b}]
+cmd /item replace block -5 149 4 container.4 with minecraft:iron_chestplate
+cmd /item replace block -5 149 4 container.5 with minecraft:iron_chestplate[minecraft:trim={material:"minecraft:redstone",pattern:"minecraft:sentry"}]
+cmd /item replace block -5 149 4 container.6 with minecraft:goat_horn[minecraft:instrument="minecraft:ponder_goat_horn"]
+cmd /item replace block -5 149 4 container.7 with minecraft:goat_horn[minecraft:instrument="minecraft:sing_goat_horn"]
+cmd /item replace block -5 149 4 container.8 with minecraft:stone 64
 wait 20
 expect ^hopper: 1 compass to 222$ :: HOPPER()
 js CELLLEFT=FILLCELL(); CELLLEFT
 expect ^left over 0$ :: CELLLEFT
-expect ^cell: 1 compass to 222, 2 compass to 111$ :: CELL()
+expect ^cell: 1 compass to 222, 1 goat_horn ponder_goat_horn, 1 goat_horn sing_goat_horn, 1 iron_chestplate, 1 iron_chestplate trimmed sentry, 2 compass to 111, 64 stone$ :: CELL()
 slot 0
 cmd /item replace entity @s hotbar.0 with minecraft:compass[minecraft:lodestone_tracker={target:{dimension:"minecraft:overworld",pos:[I;111,64,5]},tracked:0b}]
 wait 20
@@ -111,9 +116,9 @@ expect ^caches: 2 compass to 111, 1 goat_horn ponder_goat_horn, 1 iron_chestplat
 reload
 wait 60
 expect ^hopper: 1 compass to 222$ :: HOPPER()
-expect ^cell: 1 compass to 222, 2 compass to 111$ :: CELL()
+expect ^cell: 1 compass to 222, 1 goat_horn ponder_goat_horn, 1 goat_horn sing_goat_horn, 1 iron_chestplate, 1 iron_chestplate trimmed sentry, 2 compass to 111, 64 stone$ :: CELL()
 js CELLOUT=EMPTYCELL(); CELLOUT
-expect ^from the cell: 1 compass to 222, 2 compass to 111$ :: CELLOUT
+expect ^from the cell: 1 compass to 222, 1 goat_horn ponder_goat_horn, 1 goat_horn sing_goat_horn, 1 iron_chestplate, 1 iron_chestplate trimmed sentry, 2 compass to 111, 64 stone$ :: CELLOUT
 expect ^cell: ?$ :: CELL()
 expect ^caches: 2 compass to 111, 1 goat_horn ponder_goat_horn, 1 iron_chestplate trimmed sentry, 1 stick named Edge, 2 compass to 111$ :: CACHES()
 expect ^player: 1 compass to 222, 1 goat_horn sing_goat_horn, 1 iron_chestplate, 1 stick$ :: MINE()
