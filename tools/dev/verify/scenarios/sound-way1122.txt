@@ -1,0 +1,23 @@
+# Where a sound goes on a planet without air: each step of the way is written down (1.12.2).
+mods: 1.12.2 Galacticraft-1.12.2-4.0
+world: minecraft:flat
+failures: all
+player: real
+cmd /gamemode creative @s
+wait 60
+js lcP=[];lcT=function(v,s){return v+' '+(s==null?'null':s.getLocation()+' '+s.getSource()+' '+(s.getSound()==null?'-':Number(s.getVolume()).toFixed(3))+' '+s.getClass().getName());};var P=Java.type('net.neoforged.bus.api.EventPriority'),C=Java.type('java.util.function.Consumer'),E=Java.type('net.neoforged.neoforge.client.event.sound.PlaySoundEvent').class,N=Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS;[P.HIGHEST,P.LOWEST].forEach(function(p){N.addListener(p,true,E,new C({accept:function(e){lcP.push(lcT(p+' was '+e.getOriginalSound().getLocation()+' now',e.getSound()));}}));});mc.getSoundManager().addListener(new (Java.type('net.minecraft.client.sounds.SoundEventListener'))({onPlaySound:function(s,w,f){lcP.push(lcT('HEARD',s));}}));'listening'
+expect ^AT\s :: (function(){var r='';server.executeBlocking(function(){try{var GR=Java.type('micdoodle8.mods.galacticraft.api.galaxies.GalaxyRegistry');var id=null;[GR.getRegisteredPlanets(),GR.getRegisteredMoons()].forEach(function(m){m.values().forEach(function(b){if(id==null&&String(b.getName()).toLowerCase()=='moon')id=b.getDimensionID();});});var before={};server.getAllLevels().forEach(function(l){before[String(l.dimension().location())]=1;});Java.type('legacyconnector.v1_12_2.net.minecraftforge.common.DimensionManager').initDimension(id);var lv=null;server.getAllLevels().forEach(function(l){var k=String(l.dimension().location());if(lv==null&&(k.toLowerCase().indexOf('moon')>=0||!before[k]))lv=l;});var p=server.getPlayerList().getPlayers().get(0);p.teleportTo(lv,8.5,200,8.5,java.util.Set.of(),0,0);r='AT '+lv.dimension().location();}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 160
+js (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var h=l.getHeight(Java.type('net.minecraft.world.level.levelgen.Heightmap$Types').MOTION_BLOCKING,8,8);var B=Java.type('net.minecraft.world.level.block.Blocks'),BP=Java.type('net.minecraft.core.BlockPos');for(var x=0;x<=18;x++)for(var z=0;z<=18;z++){l.setBlock(new BP(x,h+2,z),B.STONE.defaultBlockState(),3);}p.connection.teleport(8.5,h+3,8.5,0,35);p.getAbilities().flying=false;p.onUpdateAbilities();r='FLOOR '+h;}catch(e){r='error: '+e;}});log.info('[GRAV] '+r);return r;})()
+wait 60
+js lcP=[];lcA=function(){mc.getSoundManager().play(new (Java.type('net.minecraft.client.resources.sounds.SimpleSoundInstance'))(Java.type('net.minecraft.sounds.SoundEvents').ANVIL_LAND,Java.type('net.minecraft.sounds.SoundSource').BLOCKS,1,1,Java.type('net.minecraft.util.RandomSource').create(),mc.player.blockPosition()));};lcA();'played'
+wait 5
+expect ^WAY :: (function(){var r='WAY '+lcP.join(' | ');log.info('[PROBE] '+r);return r;})()
+js lcP=[];var S=Java.type('legacyconnector.v1_12_2.net.minecraft.util.SoundEvent'),K=Java.type('legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation');lcO=S.REGISTRY.getObject(new K('minecraft:block.anvil.land'));lcM=mc.options;'x'
+expect ^KNOWN :: (function(){var S=Java.type('net.minecraft.sounds.SoundSource');var r='KNOWN '+lcO+' name '+(lcO==null?'':lcO.getSoundName())+' settings '+Java.from(S.values()).map(function(s){return s+'='+lcM.getSoundSourceVolume(s);}).join(',');log.info('[PROBE] '+r);return r;})()
+js lcP=[];var R=Java.type('legacyconnector.v1_12_2.net.minecraft.client.audio.PositionedSoundRecord'),Q=Java.type('legacyconnector.v1_12_2.net.minecraft.util.SoundCategory');lcQ=new R(lcO,Q.NEUTRAL,0.25,1,8.5,70,8.5);Java.type('legacyconnector.v1_12_2.net.minecraft.client.audio.SoundManager').mcc$INSTANCE.playSound(lcQ);'direct'
+wait 5
+expect ^DIRECT :: (function(){var r='DIRECT '+lcP.join(' | ')+' own '+lcQ.getSound()+' '+lcQ.getVolume();log.info('[PROBE] '+r);return r;})()
+js lcP=[];lcA();lcA();'again'
+wait 5
+expect ^AGAIN :: (function(){var r='AGAIN '+lcP.join(' | ');log.info('[PROBE] '+r);return r;})()
