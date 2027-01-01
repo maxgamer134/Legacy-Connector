@@ -479,6 +479,7 @@ public final class LegacyConnector {
         org.kylebeep.legacyconnector.compat.LibraryCompat.init(modBus);
         org.kylebeep.legacyconnector.v1_7_10.bridge.Achievements1710.register();
         org.kylebeep.legacyconnector.v1_7_10.bridge.HeldModifiers1710.register();
+        org.kylebeep.legacyconnector.v1_7_10.bridge.OwnModifiers1710.register();
         org.kylebeep.legacyconnector.core.worldgen.LegacyStructureIndex.register();
         org.kylebeep.legacyconnector.core.worldgen.KnownStarts.register();
         GeneratedPack.addRecipeContributor((type, out) -> {
