@@ -163,6 +163,17 @@ class DataConverter1201Test {
                         "assets/m/models/block/ore.json"));
     }
 
+    /** A slot, and the entities that get it, only with another mod: Curios asks NeoForge's conditions now. */
+    @Test
+    void aSlotForAnAbsentModIsGuarded() {
+        for (String kind : List.of("slots/ring", "entities/player")) {
+            JsonObject out = one("data/mymod/curios/" + kind + ".json", "{\"conditions\":[{\"modid\":\"other\",\"type\":\"forge:mod_loaded\"}],\"size\":1}",
+                    "data/mymod/curios/" + kind + ".json").getAsJsonObject();
+            assertFalse(out.has("conditions"), kind);
+            assertEquals("neoforge:mod_loaded", out.getAsJsonArray("neoforge:conditions").get(0).getAsJsonObject().get("type").getAsString(), kind);
+        }
+    }
+
     /** A loot table guarded by a library's top-level global_conditions (mod_loaded of another mod) is guarded by NeoForge's conditions instead. */
     @Test
     void globalConditionsBecomeNeoForgeConditions() {

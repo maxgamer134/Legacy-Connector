@@ -156,4 +156,69 @@ class CuriosRows1201Test implements Opcodes {
         assertTrue(n.methods.stream().anyMatch(x -> x.name.equals("getAttributeModifiers") && x.desc.equals("(" + context + id + stack + result)),
                 "the method Curios calls");
     }
+
+    private static final String CONTEXT = "Ltop/theillusivec4/curios/api/SlotContext;", STACK = "Lnet/minecraft/world/item/ItemStack;";
+    private static final String USED = "(" + CONTEXT + STACK + ")V", LOOT = "(" + CONTEXT + "Lnet/minecraft/world/level/storage/loot/LootContext;" + STACK + ")I";
+
+    /** What the class answers a call of Curios with: owner and name of the call in its method, null without the method. */
+    private static String answer(ClassNode n, String name, String desc) {
+        for (MethodNode m : n.methods) {
+            if (!m.name.equals(name) || !m.desc.equals(desc)) continue;
+            String last = "";
+            for (AbstractInsnNode in : m.instructions) if (in instanceof MethodInsnNode c) last = c.owner.substring(c.owner.lastIndexOf('/') + 1) + "." + c.name;
+            return last;
+        }
+        return null;
+    }
+
+    /** Curios 9 asks an empty curio for the sound and the enchantments of an item that says nothing itself. */
+    @Test
+    void anItemIsAskedForItsOwnSoundAndItsStacksEnchantments(@TempDir Path dir) throws IOException {
+        installed(dir, CURIO, ACC_PUBLIC | ACC_INTERFACE, "onEquipFromUse", USED);
+        ClassNode ring = cls("test/SoundRing");
+        ring.interfaces.add(CURIO);
+        migrate(ring);
+        assertEquals("CuriosCompat.equipFromUse", answer(ring, "onEquipFromUse", USED));
+        assertEquals("CuriosCompat.ownLooting", answer(ring, "getLootingLevel", LOOT));
+        assertEquals("CuriosCompat.ownFortune", answer(ring, "getFortuneLevel", LOOT));
+        // an item with a method of its own keeps it
+        ClassNode own = cls("test/OwnRing");
+        own.interfaces.add(CURIO);
+        for (String name : List.of("onEquipFromUse", "playRightClickEquipSound")) {
+            ClassNode n = name.equals("onEquipFromUse") ? own : cls("test/OldRing");
+            if (n != own) n.interfaces.add(CURIO);
+            MethodNode m = new MethodNode(ACC_PUBLIC, name, n == own ? USED : "(Lnet/minecraft/world/entity/LivingEntity;" + STACK + ")V", null, null);
+            m.instructions.add(new InsnNode(RETURN));
+            n.methods.add(m);
+            migrate(n);
+            assertEquals(1, n.methods.stream().filter(x -> x.name.equals("onEquipFromUse")).count(), name);
+            assertTrue(!"CuriosCompat.equipFromUse".equals(answer(n, "onEquipFromUse", USED)), name);
+        }
+    }
+
+    /** {@code ICurioItem.super.onEquipFromUse(context, stack)} played the item's own sound. */
+    @Test
+    void aSuperCallPlaysTheItemsOwnSound(@TempDir Path dir) throws IOException {
+        installed(dir, CURIO, ACC_PUBLIC | ACC_INTERFACE, "onEquipFromUse", USED);
+        ClassNode ring = cls("test/SuperRing");
+        ring.interfaces.add(CURIO);
+        MethodNode m = new MethodNode(ACC_PUBLIC, "onEquipFromUse", USED, null, null);
+        for (int i = 0; i < 3; i++) m.instructions.add(new VarInsnNode(ALOAD, i));
+        m.instructions.add(new MethodInsnNode(INVOKESPECIAL, CURIO, "onEquipFromUse", USED, true));
+        m.instructions.add(new InsnNode(RETURN));
+        m.maxStack = m.maxLocals = 3;
+        ring.methods.add(m);
+        migrate(ring);
+        assertEquals("CuriosCompat.equipFromUse", answer(ring, "onEquipFromUse", USED));
+    }
+
+    @Test
+    void theDropEventsSayTheLootingLevel(@TempDir Path dir) throws IOException {
+        for (String event : List.of("DropRulesEvent", "CurioDropsEvent")) {
+            String owner = "top/theillusivec4/curios/api/event/" + event;
+            installed(dir, owner, ACC_PUBLIC, "getLootingLevel", "()I");
+            MethodInsnNode call = migratedCall(owner, false, "getLootingLevel", "()I");
+            assertEquals(HELPER + ".lootingLevel(L" + owner + ";)I", call.owner + "." + call.name + call.desc);
+        }
+    }
 }

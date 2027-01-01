@@ -212,25 +212,92 @@ public final class CuriosCompat {
         addSlotModifier(legacy, identifier, uuid, amount, operation);
     }
 
-    /** {@code ICuriosItemHandler.getLootingLevel(source, entity, base)}: 9 asks for the loot context and applies the bonus itself. */
-    public static int lootingLevel(ICuriosItemHandler handler, DamageSource source, LivingEntity entity, int base) {
-        return base;
+    /** {@code ICuriosItemHandler.getLootingLevel(source, target, base)}: what the worn items add. 9 asks with the loot context. */
+    public static int lootingLevel(ICuriosItemHandler handler, DamageSource source, LivingEntity target, int base) {
+        return handler.getLootingLevel(killed(source, target));
     }
 
-    /** {@code ICurioItem.playRightClickEquipSound(entity, stack)} no longer exists (the item names its equip sound): the generic one. */
+    /** What the killer's worn items add to the looting level. 5 added it in a {@code LootingLevelEvent} listener; 9 only where a loot table asks. */
+    public static int wornLooting(LivingEntity killer, LivingEntity target, DamageSource source, int base) {
+        return CuriosApi.getCuriosInventory(killer).map(handler -> lootingLevel(handler, source, target, base)).orElse(0);
+    }
+
+    /** The loot context of a kill, or null without a source or off the server. */
+    private static LootContext killed(DamageSource source, LivingEntity target) {
+        if (source == null || !(target.level() instanceof net.minecraft.server.level.ServerLevel level)) return null;
+        var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(level).withParameter(LootContextParams.THIS_ENTITY, target)
+                .withParameter(LootContextParams.ORIGIN, target.position()).withParameter(LootContextParams.DAMAGE_SOURCE, source)
+                .withOptionalParameter(LootContextParams.ATTACKING_ENTITY, source.getEntity())
+                .withOptionalParameter(LootContextParams.DIRECT_ATTACKING_ENTITY, source.getDirectEntity())
+                .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.ENTITY);
+        return new LootContext.Builder(params).create(java.util.Optional.empty());
+    }
+
+    /** {@code DropRulesEvent.getLootingLevel()}: 9 hands out 0. */
+    public static int lootingLevel(top.theillusivec4.curios.api.event.DropRulesEvent event) {
+        return dropLooting(event.getEntity(), event.getSource());
+    }
+
+    /** {@code CurioDropsEvent.getLootingLevel()}: 9 hands out 0. */
+    public static int lootingLevel(top.theillusivec4.curios.api.event.CurioDropsEvent event) {
+        return dropLooting(event.getEntity(), event.getSource());
+    }
+
+    private static int dropLooting(LivingEntity dead, DamageSource source) {
+        return legacyconnector.v1_20_1.ForgeApiTail1201.commonHooksLootingLevel(dead, source == null ? null : source.getEntity(), source);
+    }
+
+    /** {@code ICurioItem.playRightClickEquipSound(entity, stack)}: the item's own equip sound, for everybody near the wearer. */
     public static void playRightClickEquipSound(ICurioItem item, LivingEntity entity, ItemStack stack) {
-        entity.level().playSound(null, entity.blockPosition(), net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_GENERIC.value(),
-                net.minecraft.sounds.SoundSource.NEUTRAL, 1.0F, 1.0F);
+        play(entity, item.getEquipSound(new SlotContext("", entity, 0, false, true), stack));
+    }
+
+    /** {@code ICurio.playRightClickEquipSound(entity)}. */
+    public static void playRightClickEquipSound(ICurio curio, LivingEntity entity) {
+        play(entity, curio.getEquipSound(new SlotContext("", entity, 0, false, true)));
+    }
+
+    private static void play(LivingEntity entity, ICurio.SoundInfo sound) {
+        entity.level().playSound(null, entity.blockPosition(), sound.soundEvent(), entity.getSoundSource(), sound.volume(), sound.pitch());
+    }
+
+    // ---- defaults of 5's ICurioItem that asked the item or its stack; 9's ask an empty curio instead
+
+    /** {@code ICurioItem.onEquipFromUse(context, stack)}. */
+    public static void equipFromUse(Object item, SlotContext context, ItemStack stack) {
+        playRightClickEquipSound((ICurioItem) item, context.entity(), stack);
+    }
+
+    /** {@code ICurioItem.getLootingLevel}: the worn stack's looting enchantment. */
+    public static int ownLooting(Object item, SlotContext context, LootContext loot, ItemStack stack) {
+        return enchantment(context, net.minecraft.world.item.enchantment.Enchantments.LOOTING, stack);
+    }
+
+    /** {@code ICurioItem.getFortuneLevel}: the worn stack's fortune enchantment. */
+    public static int ownFortune(Object item, SlotContext context, LootContext loot, ItemStack stack) {
+        return enchantment(context, net.minecraft.world.item.enchantment.Enchantments.FORTUNE, stack);
+    }
+
+    private static int enchantment(SlotContext context, net.minecraft.resources.ResourceKey<net.minecraft.world.item.enchantment.Enchantment> key, ItemStack stack) {
+        if (stack.isEmpty()) return 0;
+        return context.entity().level().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).getHolder(key)
+                .map(stack::getEnchantmentLevel).orElse(0);
     }
 
     // ---- arguments of the 1.21.1 hooks the bridge methods hand to the mod's 1.20.1 ones
 
     public static DamageSource damageSource(LootContext context) {
-        return context.getParamOrNull(LootContextParams.DAMAGE_SOURCE);
+        return context == null ? null : context.getParamOrNull(LootContextParams.DAMAGE_SOURCE);
     }
 
     public static LivingEntity looter(LootContext context) {
-        return context.getParamOrNull(LootContextParams.THIS_ENTITY) instanceof LivingEntity l ? l : null;
+        return context != null && context.getParamOrNull(LootContextParams.THIS_ENTITY) instanceof LivingEntity l ? l : null;
+    }
+
+    /** {@code baseLooting}: the looting enchantment of the killer's own gear. */
+    public static int baseLooting(LootContext context) {
+        return context != null && context.getParamOrNull(LootContextParams.ATTACKING_ENTITY) instanceof LivingEntity killer
+                ? legacyconnector.v1_20_1.ForgeApiTail1201.lootingEnchantment(killer) : 0;
     }
 
     public static int zero(LootContext context) {

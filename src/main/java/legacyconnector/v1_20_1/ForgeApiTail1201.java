@@ -59,7 +59,7 @@ public final class ForgeApiTail1201 {
     }
 
     /** The level of the looting enchantment on the killer's equipment (1.20.1 {@code EnchantmentHelper.getMobLooting}: the main hand). */
-    private static int lootingEnchantment(LivingEntity killer) {
+    public static int lootingEnchantment(LivingEntity killer) {
         return killer.level().registryAccess().registry(net.minecraft.core.registries.Registries.ENCHANTMENT)
                 .flatMap(r -> r.getHolder(net.minecraft.world.item.enchantment.Enchantments.LOOTING))
                 .map(h -> net.minecraft.world.item.enchantment.EnchantmentHelper.getEnchantmentLevel(h, killer)).orElse(0);
@@ -387,6 +387,13 @@ public final class ForgeApiTail1201 {
             net.minecraft.world.damagesource.DamageSource source) {
         int level = killer instanceof LivingEntity living ? lootingEnchantment(living) : 0;
         if (!(target instanceof LivingEntity living)) return level;
+        if (source != null && source.getEntity() instanceof LivingEntity wearer && org.kylebeep.legacyconnector.core.NativeMods.isLoaded("curios")) {
+            try {
+                level += org.kylebeep.legacyconnector.v1_20_1.migrate.CuriosCompat.wornLooting(wearer, living, source, level);
+            } catch (LinkageError otherBuild) {
+                // a translated 1.20.1 Curios: its own listener of the event below adds it
+            }
+        }
         var legacy = new legacyconnector.v1_20_1.net.minecraftforge.event.entity.living.LootingLevelEvent(living, source, level);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(legacy);
         return legacy.getLootingLevel();
