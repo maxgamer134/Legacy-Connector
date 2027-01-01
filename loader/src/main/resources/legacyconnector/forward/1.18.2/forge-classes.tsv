@@ -65,6 +65,7 @@ net/minecraftforge/client/event/ClientPlayerNetworkEvent$LoggedOutEvent	net/mine
 net/minecraftforge/client/event/ClientPlayerNetworkEvent$RespawnEvent	net/minecraftforge/client/event/ClientPlayerNetworkEvent$Clone	hand
 net/minecraftforge/client/event/sound/SoundLoadEvent	net/minecraftforge/client/event/sound/SoundEngineLoadEvent	hand
 net/minecraftforge/client/event/ModelBakeEvent	net/minecraftforge/client/event/ModelEvent$BakingCompleted	hand
+net/minecraftforge/client/model/BakedModelWrapper	org/kylebeep/legacyconnector/v1_18_2/client/model/BakedModelWrapper1182	hand
 net/minecraftforge/client/ConfigGuiHandler	net/minecraftforge/client/ConfigScreenHandler	hand
 net/minecraftforge/client/ConfigGuiHandler$ConfigGuiFactory	net/minecraftforge/client/ConfigScreenHandler$ConfigScreenFactory	hand
 net/minecraftforge/client/gui/GuiUtils	net/minecraftforge/client/gui/ScreenUtils	hand

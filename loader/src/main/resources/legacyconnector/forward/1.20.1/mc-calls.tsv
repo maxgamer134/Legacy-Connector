@@ -3281,6 +3281,7 @@ net/minecraft/world/level/levelgen/feature/trunkplacers/TrunkPlacerType	register
 net/minecraft/world/level/levelgen/feature/treedecorators/TreeDecoratorType	register	(Ljava/lang/String;Lcom/mojang/serialization/Codec;)Lnet/minecraft/world/level/levelgen/feature/treedecorators/TreeDecoratorType;	CodecTypes1201	treeDecorator	-
 # sweep of the late lanes' probe failures (2026-12-25)
 net/minecraft/util/Mth	intFloorDiv	(II)I	org/kylebeep/legacyconnector/v1_16_5/migrate/Misc1165	intFloorDiv
+net/minecraft/client/gui/screens/achievement/StatsScreen	getActiveList	()Lnet/minecraft/client/gui/components/ObjectSelectionList;	org/kylebeep/legacyconnector/v1_20_1/migrate/StatsScreens1201	activeList	-
 net/minecraft/client/gui/screens/worldselection/WorldCreationUiState	isAllowCheats	()Z	=	isAllowCommands	-
 net/minecraft/client/gui/screens/worldselection/WorldCreationUiState	setAllowCheats	(Z)V	=	setAllowCommands	-
 net/minecraft/data/BlockFamily	shouldGenerateRecipe	(Lnet/minecraft/world/flag/FeatureFlagSet;)Z	=pop	shouldGenerateRecipe	()Z

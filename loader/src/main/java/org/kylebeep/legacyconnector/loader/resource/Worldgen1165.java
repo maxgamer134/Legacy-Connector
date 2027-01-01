@@ -276,6 +276,7 @@ final class Worldgen1165 {
             JsonObject o = parse(out.get(e.getKey()));
             if (o == null || !(o.get("features") instanceof JsonArray steps)) continue;
             o.add("features", ctx.biomeFeatures(steps));
+            JsonArray named = ctx.named;
             if (o.get("carvers") instanceof JsonObject carvers) o.add("carvers", ctx.biomeCarvers(carvers));
             if (o.get("effects") instanceof JsonObject effects) effectSounds(effects);
             if (id.startsWith("minecraft:") && o.has("depth")) {
@@ -284,6 +285,7 @@ final class Worldgen1165 {
                 continue;
             }
             out.put(e.getKey(), json(o));
+            namedFeatures(id, named, out);
             stats.add("worldgen_1165_biome_converted");
         }
         return out;
@@ -313,6 +315,7 @@ final class Worldgen1165 {
             added.add(own);
         }
         JsonArray features = ctx.biomeFeatures(added);
+        namedFeatures(biome, ctx.named, out);
         String name = biome.substring("minecraft:".length());
         for (int i = 0; i < features.size(); i++) {
             JsonArray list = features.get(i).getAsJsonArray();
@@ -344,6 +347,19 @@ final class Worldgen1165 {
         modifier.addProperty("biomes", biome);
         modifier.add("spawners", mobs);
         modifier(name, modifier, out);
+    }
+
+    /**
+     * The features a biome names that no file of the jar makes: 1.16 read a biome file with the features mods had registered in code at hand, and another
+     * mod's. Who has one is known when a world starts, and a biome that names one nobody has stops the world: a modifier of the layer's puts them in
+     * ({@code NamedFeatures1165}).
+     */
+    private static void namedFeatures(String biome, JsonArray named, Map<String, byte[]> out) {
+        if (named.isEmpty()) return;
+        JsonObject modifier = type("legacyconnector:named_features_1165");
+        modifier.addProperty("biome", biome);
+        modifier.add("named", named);
+        modifier(biome.substring(biome.indexOf(':') + 1), modifier, out);
     }
 
     /** 1.21's generation steps, in the order of a biome's feature lists. */
@@ -387,6 +403,8 @@ final class Worldgen1165 {
         final DataConverter1201.Stats stats;
         final Map<String, Placed> done = new HashMap<>();
         final Set<String> busy = new HashSet<>();
+        /** The ids {@link #biomeFeatures} met last that only the running game can find: step, place in the step, id. */
+        JsonArray named = new JsonArray();
         /** Ids neither the jar's nor vanilla's stay as they are (a feature decoded at run time names features registered by then). */
         final boolean keepUnknownIds;
 
@@ -932,6 +950,8 @@ final class Worldgen1165 {
 
         JsonArray biomeFeatures(JsonArray steps) {
             JsonArray out = new JsonArray();
+            named = new JsonArray();
+            int[] waiting = new int[11];
             for (int i = 0; i < 11; i++) out.add(new JsonArray());
             for (int i = 0; i < steps.size(); i++) {
                 if (!(steps.get(i) instanceof JsonArray step)) continue;
@@ -951,6 +971,14 @@ final class Worldgen1165 {
                             continue;
                         }
                         List<String> vanilla = vanillaPlaced(id);
+                        if (vanilla.isEmpty() && !id.startsWith("minecraft:")) {
+                            JsonObject one = new JsonObject();
+                            one.addProperty("step", to);
+                            one.addProperty("at", target.size() + waiting[to]++);
+                            one.addProperty("feature", id);
+                            named.add(one);
+                            continue;
+                        }
                         if (vanilla.isEmpty()) stats.add("worldgen_1165_vanilla_feature_unmapped");
                         for (String v : vanilla) add(target, new JsonPrimitive(v));
                     } else {

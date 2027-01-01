@@ -202,6 +202,24 @@ public abstract class StructureStart1171<C extends FeatureConfiguration> impleme
         return chunkPos;
     }
 
+    /** 1.16's {@code createTag(chunkX, chunkZ)}: what a chunk saved of a start. */
+    public net.minecraft.nbt.CompoundTag createTag(int chunkX, int chunkZ) {
+        var tag = new net.minecraft.nbt.CompoundTag();
+        if (!isValid()) {
+            tag.putString("id", "INVALID");
+            return tag;
+        }
+        tag.putString("id", String.valueOf(net.minecraft.core.registries.BuiltInRegistries.STRUCTURE_TYPE.getKey(getFeature())));
+        tag.putInt("ChunkX", chunkX);
+        tag.putInt("ChunkZ", chunkZ);
+        tag.putInt("references", getReferences());
+        tag.put("BB", org.kylebeep.legacyconnector.v1_16_5.world.Structures1165.createTag(getBoundingBox()));
+        var children = new net.minecraft.nbt.ListTag();
+        for (StructurePiece piece : getPieces()) children.add(org.kylebeep.legacyconnector.v1_16_5.world.Structures1165.createTag(piece));
+        tag.put("Children", children);
+        return tag;
+    }
+
     public StructureFeature1171<C> getFeature() {
         return feature;
     }

@@ -394,4 +394,20 @@ class Worldgen1165Test {
         assertEquals(6, m.getAsJsonObject("config").get("radius").getAsInt());
         assertNull(Worldgen1165.configuredDecorator("[]"));
     }
+
+    /** A biome names a feature no file of the jar makes: the running game is asked, in the place the file gives it. */
+    @Test
+    void aFeatureRegisteredInCodeIsLeftToTheRunningGame() {
+        Map<String, byte[]> m = new LinkedHashMap<>();
+        m.put("data/m/worldgen/configured_feature/rock.json", "{\"type\":\"m:rock\",\"config\":{}}".getBytes(StandardCharsets.UTF_8));
+        m.put("data/m/worldgen/biome/meadow.json", "{\"features\":[[],[],[],[],[],[],[\"m:vein\",\"m:rock\",\"other:seam\"],[],[],[]],\"carvers\":{}}"
+                .getBytes(StandardCharsets.UTF_8));
+        Map<String, byte[]> out = Worldgen1165.applyAll(m, new DataConverter1201.Stats());
+        assertEquals("[\"m:rock\"]", json(out.get("data/m/worldgen/biome/meadow.json")).getAsJsonArray("features").get(6).toString());
+        JsonObject modifier = null;
+        for (var e : out.entrySet()) if (e.getKey().startsWith("data/legacyconnector/forge/biome_modifier/")) modifier = json(e.getValue());
+        assertEquals(JsonParser.parseString("""
+                {"type": "legacyconnector:named_features_1165", "biome": "m:meadow",
+                 "named": [{"step": 6, "at": 0, "feature": "m:vein"}, {"step": 6, "at": 2, "feature": "other:seam"}]}"""), modifier);
+    }
 }
