@@ -431,6 +431,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
         modern.tickCount = age;
         modern.setOnGround(ground);
         modern.fallDistance = fallen;
+        if (mcc$local_air != 300) setAir(mcc$local_air);
     }
 
     public static void mcc$set$world(Entity e, World v) {
@@ -1497,6 +1498,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
         mcc$local_rotationPitch = mcc$local_prevRotationPitch = rotation.getFloatAt(1);
         mcc$local_fallDistance = tag.getFloat("FallDistance");
         mcc$local_fire = tag.getShort("Fire");
+        mcc$local_air = tag.getShort("Air");
         mcc$local_onGround = tag.getBoolean("OnGround");
         if (tag.hasKey("Dimension")) mcc$local_dimension = tag.getInteger("Dimension");
         mcc$local_invulnerable = tag.getBoolean("Invulnerable");
@@ -2585,11 +2587,14 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
 
     private org.kylebeep.legacyconnector.core.LandBreath mcc$landBreath;
 
+    private int mcc$local_air = 300;
+
     public int getAir() {
-        return mcc$entity != null ? org.kylebeep.legacyconnector.core.LandBreath.read(mcc$landBreath, mcc$entity) : 300;
+        return mcc$entity != null ? org.kylebeep.legacyconnector.core.LandBreath.read(mcc$landBreath, mcc$entity) : mcc$local_air;
     }
 
     public void setAir(int air) {
+        if (mcc$entity == null) mcc$local_air = air;
         if (mcc$entity != null) mcc$landBreath = org.kylebeep.legacyconnector.core.LandBreath.put(mcc$entity, air, () -> isInsideOfMaterial(legacyconnector.v1_12_2.net.minecraft.block.material.Material.WATER));
     }
 

@@ -97,7 +97,8 @@ public final class OwnWorldEntities1122 {
                 if (!Entity.mcc$get$isDead(vehicle) && vehicle.isPassenger(entity)) continue;
                 entity.dismountRidingEntity();
             }
-            if (!Entity.mcc$get$isDead(entity)) world.updateEntity(entity);
+            // the connection of a server's player updates it, as in 1.12.2
+            if (!Entity.mcc$get$isDead(entity) && !(entity instanceof legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayerMP)) world.updateEntity(entity);
             if (!Entity.mcc$get$isDead(entity)) continue;
             leave(world, entity);
             if (i < listed.size() && listed.get(i) == entity) listed.remove(i--);

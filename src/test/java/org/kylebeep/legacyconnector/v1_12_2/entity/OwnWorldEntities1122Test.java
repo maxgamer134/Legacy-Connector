@@ -69,6 +69,20 @@ class OwnWorldEntities1122Test {
         assertFalse(thing.isAddedToWorld());
     }
 
+    /** A server's player is updated by its connection, not by the world. */
+    @Test
+    void aServersPlayerIsLeftOut() throws Exception {
+        var world = building();
+        var player = Allocated.of(legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayerMP.class);
+        var other = at(world, 4.5, 20, 5.5);
+        Entity.mcc$set$posX(player, 4.5);
+        World.mcc$get$loadedEntityList(world).add(player);
+        World.mcc$get$loadedEntityList(world).add(other);
+        world.updateEntities();
+        assertEquals(0, Entity.mcc$get$lastTickPosX(player));
+        assertEquals(4.5, Entity.mcc$get$lastTickPosX(other));
+    }
+
     @Test
     void itNeedsAChunk() {
         var world = building();
@@ -123,6 +137,7 @@ class OwnWorldEntities1122Test {
         Entity.mcc$set$motionY(thing, 0.25);
         Entity.mcc$set$rotationYaw(thing, 90);
         thing.addTag("door");
+        thing.setAir(120);
         assertTrue(world.spawnEntity(thing));
         var tag = new NBTTagCompound();
         assertTrue(thing.writeToNBTAtomically(tag));
@@ -136,6 +151,8 @@ class OwnWorldEntities1122Test {
         assertEquals(0.25, Entity.mcc$get$motionY(again));
         assertEquals(90, Entity.mcc$get$rotationYaw(again));
         assertEquals(java.util.Set.of("door"), again.getTags());
+        assertEquals(120, again.getAir());
+        assertEquals(300, new Thing(world).getAir());
         thing.setDead();
         assertFalse(thing.writeToNBTAtomically(new NBTTagCompound()));
     }
