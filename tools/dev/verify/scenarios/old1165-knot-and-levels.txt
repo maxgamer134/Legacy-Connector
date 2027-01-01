@@ -1,0 +1,42 @@
+# Two reports against 1.16.5 mods. Supplementaries: a rope tied round a fence post shows the post and the rope (the log's "rope_knot_loader" error is about a model
+# file of the mod that no block uses). Vampirism: /vampirism level asks every advancement's criteria for their trigger; it ended with a NullPointerException at the
+# first one whose condition class is shared by several triggers of the game ("slept in a bed", "every tick").
+mods: 1.16.5 create-mc1.16.5_v0.3.2g
+mods: 1.16.5 flywheel-1.16-0.2.5
+mods: 1.16.5 supplementaries-1.16.5-0.18.5
+mods: 1.16.5 selene-1.16.5-1.9.0
+mods: 1.16.5 Vampirism-1.16.5-1.9.10
+world: minecraft:flat
+failures: all
+expect ^loaded true true$ :: 'loaded '+Java.type('net.neoforged.fml.ModList').get().isLoaded('supplementaries')+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('vampirism')
+js ON=function(f){var r='not run';server.executeBlocking(function(){try{r=f();}catch(e){r='error '+e;}});return r;}; T=function(n){return Java.type(n);}; 'defined'
+cmd /gamemode creative @s
+cmd /time set 6000
+cmd /gamerule doMobSpawning false
+cmd /tp @s 3.5 -60 3.5 0 25
+cmd /setblock 3 -60 6 minecraft:oak_fence
+cmd /item replace entity @s hotbar.4 with supplementaries:rope
+wait 20
+slot 4
+useat 3 -60 6
+wait 20
+expect ^knot supplementaries:rope_knot quads [1-9][0-9]* .*oak_planks.*rope :: (function(){var P=Java.type('net.minecraft.core.BlockPos'),p=new P(3,-60,6),s=mc.level.getBlockState(p),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,e=mc.level.getBlockEntity(p),d=mc.getBlockRenderer(),m=d.getBlockModel(s),data=m.getModelData(mc.level,p,s,mc.level.getModelDataManager().getAt(p)),n=0,rs=Java.type('net.minecraft.util.RandomSource').create(1),names={},dirs=Java.type('net.minecraft.core.Direction').values();var add=function(l){l.forEach(function(q){n++;names[String(q.getSprite().contents().name())]=1;});};m.getRenderTypes(s,rs,data).forEach(function(t){add(m.getQuads(s,null,rs,data,t));for(var i=0;i<dirs.length;i++)add(m.getQuads(s,dirs[i],rs,data,t));});return 'knot '+R.getKey(s.getBlock())+' quads '+n.toFixed(0)+' '+Object.keys(names).sort().join(' ');})()
+shot rope-knot
+cmd /vampirism level vampirism:vampire 14
+wait 20
+expect ^level 14$ :: ON(function(){var p=server.getPlayerList().getPlayers().get(0),h=Java.type('de.teamlapen.vampirism.api.VampirismAPI').getFactionPlayerHandler(p).orElse(null);return h==null?'no handler':'level '+h.getCurrentLevel().toFixed(0);})
+cmd /vampirism level vampirism:vampire 3
+wait 20
+expect ^level 3$ :: ON(function(){var p=server.getPlayerList().getPlayers().get(0),h=Java.type('de.teamlapen.vampirism.api.VampirismAPI').getFactionPlayerHandler(p).orElse(null);return h==null?'no handler':'level '+h.getCurrentLevel().toFixed(0);})
+reload
+wait 40
+js ON=function(f){var r='not run';server.executeBlocking(function(){try{r=f();}catch(e){r='error '+e;}});return r;}; T=function(n){return Java.type(n);}; 'defined'
+expect within 30 ^knot supplementaries:rope_knot quads [1-9][0-9]* .*oak_planks.*rope :: (function(){var P=Java.type('net.minecraft.core.BlockPos'),p=new P(3,-60,6),s=mc.level.getBlockState(p),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,e=mc.level.getBlockEntity(p),d=mc.getBlockRenderer(),m=d.getBlockModel(s),data=m.getModelData(mc.level,p,s,mc.level.getModelDataManager().getAt(p)),n=0,rs=Java.type('net.minecraft.util.RandomSource').create(1),names={},dirs=Java.type('net.minecraft.core.Direction').values();var add=function(l){l.forEach(function(q){n++;names[String(q.getSprite().contents().name())]=1;});};m.getRenderTypes(s,rs,data).forEach(function(t){add(m.getQuads(s,null,rs,data,t));for(var i=0;i<dirs.length;i++)add(m.getQuads(s,dirs[i],rs,data,t));});return 'knot '+R.getKey(s.getBlock())+' quads '+n.toFixed(0)+' '+Object.keys(names).sort().join(' ');})()
+expect ^level 3$ :: ON(function(){var p=server.getPlayerList().getPlayers().get(0),h=Java.type('de.teamlapen.vampirism.api.VampirismAPI').getFactionPlayerHandler(p).orElse(null);return h==null?'no handler':'level '+h.getCurrentLevel().toFixed(0);})
+cmd /tp @s 3.5 -60 3.5 0 25
+wait 20
+shot rope-knot-reopened
+cmd /vampirism level vampirism:vampire 5
+wait 20
+expect ^level 5$ :: ON(function(){var p=server.getPlayerList().getPlayers().get(0),h=Java.type('de.teamlapen.vampirism.api.VampirismAPI').getFactionPlayerHandler(p).orElse(null);return h==null?'no handler':'level '+h.getCurrentLevel().toFixed(0);})
+logabsent TriggerFaction.revoke

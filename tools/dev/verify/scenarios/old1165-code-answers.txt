@@ -1,0 +1,28 @@
+# What the helpers behind 1.16.5 calls answer in a running world: a chest whose contents a loot function without a block entity type put in is placed with them
+# and keeps them; a builder made from a biome's settings lists the biome's structures; an item says its own stack size for an empty stack; the game's leather is dyeable.
+mods: 1.16.5 create-mc1.16.5_v0.3.2g
+mods: 1.16.5 flywheel-1.16-0.2.5
+mods: 1.16.5 supplementaries-1.16.5-0.18.5
+mods: 1.16.5 selene-1.16.5-1.9.0
+mods: 1.16.5 Vampirism-1.16.5-1.9.10
+world: minecraft:flat
+failures: all
+js ON=function(f){var r='not run';server.executeBlocking(function(){try{r=f();}catch(e){r='error '+e;}});return r;}; T=function(n){return Java.type(n);}; 'defined'
+cmd /gamemode creative @s
+cmd /time set 6000
+cmd /tp @s 0.5 -60 5.5 0 30
+wait 20
+js ON(function(){var C=T('org.kylebeep.legacyconnector.v1_20_1.migrate.LootCompat'),I=T('net.minecraft.world.item.Items'),S=T('net.minecraft.world.item.ItemStack'),L=server.overworld();var f=C.setContents().withEntry(T('net.minecraft.world.level.storage.loot.entries.LootItem').lootTableItem(I.APPLE)).build();var ps=new (T('net.minecraft.world.level.storage.loot.LootParams$Builder'))(L).create(T('net.minecraft.world.level.storage.loot.parameters.LootContextParamSets').EMPTY);var c=new (T('net.minecraft.world.level.storage.loot.LootContext$Builder'))(ps).create(java.util.Optional.empty());var p=server.getPlayerList().getPlayers().get(0);p.getInventory().setItem(4,f.apply(new S(I.CHEST),c));return 'given';})
+wait 10
+slot 4
+useat 0 -61 8
+wait 20
+expect ^apples 1$ :: ON(function(){var b=server.overworld().getBlockEntity(new (T('net.minecraft.core.BlockPos'))(0,-60,8));if(b==null)return 'no chest';var n=0;for(var i=0;i<b.getContainerSize();i++)if(b.getItem(i).getItem()==T('net.minecraft.world.item.Items').APPLE)n+=b.getItem(i).getCount();return 'apples '+n.toFixed(0);})
+shot chest-with-contents
+expect ^starts .*minecraft:mineshaft.*minecraft:village_plains :: ON(function(){var R=server.registryAccess().registryOrThrow(T('net.minecraft.core.registries.Registries').BIOME),g=R.get(T('net.minecraft.world.level.biome.Biomes').PLAINS).getGenerationSettings();var b=new (T('org.kylebeep.legacyconnector.v1_18_2.world.GenerationSettingsBuilder1182'))(g),o=[];T('org.kylebeep.legacyconnector.v1_17_1.world.structure.Structures1171').structures(b).forEach(function(s){o.push(String(T('org.kylebeep.legacyconnector.v1_16_5.world.StructureFeatures1165').structureOf(s.get())));});return 'starts '+o.sort().join(' ');})
+expect ^sizes 16 1 64$ :: ON(function(){var M=T('org.kylebeep.legacyconnector.v1_20_1.migrate.MiddleCompat'),I=T('net.minecraft.world.item.Items'),E=T('net.minecraft.world.item.ItemStack').EMPTY;return 'sizes '+[I.EGG,I.IRON_SWORD,I.AIR].map(function(i){return M.itemStackMaxStackSize(i,E).toFixed(0);}).join(' ');})
+expect ^leather true iron false$ :: ON(function(){var D=T('org.kylebeep.legacyconnector.v1_20_1.migrate.DyeableTests1201'),I=T('net.minecraft.world.item.Items');return 'leather '+D.isDyeable(I.LEATHER_BOOTS)+' iron '+D.isDyeable(I.IRON_BOOTS);})
+reload
+wait 40
+js ON=function(f){var r='not run';server.executeBlocking(function(){try{r=f();}catch(e){r='error '+e;}});return r;}; T=function(n){return Java.type(n);}; 'defined'
+expect within 30 ^apples 1$ :: ON(function(){var b=server.overworld().getBlockEntity(new (T('net.minecraft.core.BlockPos'))(0,-60,8));if(b==null)return 'no chest';var n=0;for(var i=0;i<b.getContainerSize();i++)if(b.getItem(i).getItem()==T('net.minecraft.world.item.Items').APPLE)n+=b.getItem(i).getCount();return 'apples '+n.toFixed(0);})

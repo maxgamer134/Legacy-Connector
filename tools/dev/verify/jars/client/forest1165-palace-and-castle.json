@@ -1,0 +1,5 @@
+{"suite": "forest1165-palace-and-castle",
+ "jars": [
+  {"line": ["1.16.5", "twilightforest-1.16.5"], "file": "twilightforest-1.16.5-4.0.870-universal.jar", "project": "curseforge", "version": "3575220", "size": 31748538, "sha1": "25dea11b15da9f1417b9d7a6dde6b46b136a9a41", "sha512": "753f768ba0c2c096e965b61fa26d00acb6fbfea8fab97bbb47709e8026aacfc1ae27f4a44327a77efe2c511946197f9310bd6d2cd4dc40e868d3570eb63e0493", "url": "https://mediafilez.forgecdn.net/files/3575/220/twilightforest-1.16.5-4.0.870-universal.jar"}
+ ],
+ "missing": []}
