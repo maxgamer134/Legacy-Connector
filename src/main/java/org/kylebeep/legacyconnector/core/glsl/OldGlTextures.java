@@ -24,6 +24,30 @@ public final class OldGlTextures {
         org.lwjgl.opengl.GL11C.glDeleteTextures(p0);
     }
 
+    public static void glGetTexImage(int p0, int p1, int p2, int p3, java.nio.ByteBuffer p4) {
+        OldTextures.get(p0, p1, p2, (target, level, format) -> org.lwjgl.opengl.GL11C.glGetTexImage(target, level, format, p3, p4));
+    }
+
+    public static void glGetTexImage(int p0, int p1, int p2, int p3, long p4) {
+        OldTextures.get(p0, p1, p2, (target, level, format) -> org.lwjgl.opengl.GL11C.glGetTexImage(target, level, format, p3, p4));
+    }
+
+    public static void glGetTexImage(int p0, int p1, int p2, int p3, java.nio.ShortBuffer p4) {
+        OldTextures.get(p0, p1, p2, (target, level, format) -> org.lwjgl.opengl.GL11C.glGetTexImage(target, level, format, p3, p4));
+    }
+
+    public static void glGetTexImage(int p0, int p1, int p2, int p3, java.nio.IntBuffer p4) {
+        OldTextures.get(p0, p1, p2, (target, level, format) -> org.lwjgl.opengl.GL11C.glGetTexImage(target, level, format, p3, p4));
+    }
+
+    public static void glGetTexImage(int p0, int p1, int p2, int p3, java.nio.FloatBuffer p4) {
+        OldTextures.get(p0, p1, p2, (target, level, format) -> org.lwjgl.opengl.GL11C.glGetTexImage(target, level, format, p3, p4));
+    }
+
+    public static void glGetTexImage(int p0, int p1, int p2, int p3, java.nio.DoubleBuffer p4) {
+        OldTextures.get(p0, p1, p2, (target, level, format) -> org.lwjgl.opengl.GL11C.glGetTexImage(target, level, format, p3, p4));
+    }
+
     public static void glTexImage1D(int p0, int p1, int p2, int p3, int p4, int p5, int p6, java.nio.ByteBuffer p7) {
         if (OldTextures.image(1, p0, p1, p2, p3, 1, 1, p4, p5, p6, p7)) return;
         org.lwjgl.opengl.GL11C.glTexImage1D(p0, p1, OldTextures.internal(p0, p1, p2), p3, 0, p5, p6, p7);
@@ -220,6 +244,22 @@ public final class OldGlTextures {
     public static void glDeleteTextures(int[] p0) {
         for (int p : p0) OldTextures.deleted(p);
         org.lwjgl.opengl.GL11C.glDeleteTextures(p0);
+    }
+
+    public static void glGetTexImage(int p0, int p1, int p2, int p3, short[] p4) {
+        OldTextures.get(p0, p1, p2, (target, level, format) -> org.lwjgl.opengl.GL11C.glGetTexImage(target, level, format, p3, p4));
+    }
+
+    public static void glGetTexImage(int p0, int p1, int p2, int p3, int[] p4) {
+        OldTextures.get(p0, p1, p2, (target, level, format) -> org.lwjgl.opengl.GL11C.glGetTexImage(target, level, format, p3, p4));
+    }
+
+    public static void glGetTexImage(int p0, int p1, int p2, int p3, float[] p4) {
+        OldTextures.get(p0, p1, p2, (target, level, format) -> org.lwjgl.opengl.GL11C.glGetTexImage(target, level, format, p3, p4));
+    }
+
+    public static void glGetTexImage(int p0, int p1, int p2, int p3, double[] p4) {
+        OldTextures.get(p0, p1, p2, (target, level, format) -> org.lwjgl.opengl.GL11C.glGetTexImage(target, level, format, p3, p4));
     }
 
     public static void glTexImage1D(int p0, int p1, int p2, int p3, int p4, int p5, int p6, short[] p7) {

@@ -83,6 +83,32 @@ class OldTexturesTest {
             all.add("frame " + x + "," + y + " " + width + "x" + height);
             return floats(0.1f, 0.2f, 0.3f, 0.4f, 0.5f, 0.6f, 0.7f, 0.8f);
         }
+
+        ByteBuffer kept;
+        int redType = 0x8C17, depthBits; // GL_UNSIGNED_NORMALIZED
+
+        @Override
+        public int level(int target, int level, int name) {
+            return switch (name) {
+                case 0x1000, 0x1001, 0x8071 -> name == 0x1000 ? 2 : 1;
+                case 0x8C10 -> redType;
+                case 0x884A -> depthBits;
+                default -> throw new AssertionError(Integer.toHexString(name));
+            };
+        }
+
+        @Override
+        public ByteBuffer whole(int target, int level, int pixels) {
+            all.add("whole " + pixels);
+            return kept;
+        }
+
+        @Override
+        public void temporary(int target, int width, int height, int depth, ByteBuffer pixels, Runnable read) {
+            this.pixels = pixels;
+            all.add("temporary " + Integer.toHexString(target) + " " + width + "x" + height);
+            read.run();
+        }
     }
 
     private static ByteBuffer floats(float... values) {
@@ -315,6 +341,59 @@ class OldTexturesTest {
         assertEquals(4, n);
     }
 
+    /** Reads the bound texture, whose two pixels the driver keeps as {@code kept}, back as {@code format}; the pixels the driver writes out instead, or null for its own. */
+    private float[] got(int format, float... kept) {
+        calls.all.clear();
+        calls.kept = floats(kept);
+        calls.pixels = null;
+        OldTextures.get(TEX, 0, format, (target, level, as) -> calls.all.add("read " + Integer.toHexString(target) + " " + level + " as " + Integer.toHexString(as)));
+        if (calls.pixels == null) return null;
+        float[] out = new float[8];
+        calls.pixels.asFloatBuffer().get(out);
+        return out;
+    }
+
+    /** GL 2.1, table 6.1: alpha alone is (0,0,0,A), luminance (L,0,0,1), luminance and alpha (L,0,0,A). The driver has them in red, or red and green. */
+    @Test
+    void anOldImageIsReadBackAsItWas() {
+        OldTextures.internal(TEX, 0, ALPHA);
+        assertArrayEquals(new float[] {0, 0, 0, 0.2f, 0, 0, 0, 0.8f}, got(RGBA, 0.2f, 0, 0, 1, 0.8f, 0, 0, 1));
+        assertEquals(List.of("whole 2", "temporary de1 2x1", "read de1 0 as 1908"), calls.all);
+        assertArrayEquals(new float[] {0.2f, 0, 0, 0.2f, 0.8f, 0, 0, 0.8f}, got(ALPHA, 0.2f, 0, 0, 1, 0.8f, 0, 0, 1));
+        assertEquals("read de1 0 as 1903", calls.all.getLast());
+        OldTextures.internal(TEX, 0, LUMINANCE_ALPHA);
+        assertArrayEquals(new float[] {0.1f, 0, 0, 0.7f, 0.3f, 0, 0, 0.4f}, got(0x80E1, 0.1f, 0.7f, 0, 1, 0.3f, 0.4f, 0, 1));
+        assertEquals("read de1 0 as 80e1", calls.all.getLast());
+        got(LUMINANCE_ALPHA, 0.1f, 0.7f, 0, 1, 0.3f, 0.4f, 0, 1);
+        assertEquals(0.7f, calls.pixels.getFloat(4));
+        assertEquals("read de1 0 as 8227", calls.all.getLast());
+        OldTextures.internal(TEX, 0, LUMINANCE);
+        assertEquals(null, got(RGBA), "the driver gives (L,0,0,1) itself");
+        assertEquals(List.of("read de1 0 as 1908"), calls.all);
+    }
+
+    /** Red, green and blue together, at most 1 unless the image holds floats. */
+    @Test
+    void aLuminanceOfTodaysImageIsTheSum() {
+        float[] out = got(LUMINANCE, 0.25f, 0.125f, 0.5f, 0.3f, 0.5f, 0.5f, 0.5f, 1);
+        assertEquals(0.875f, out[0]);
+        assertEquals(1f, out[4]);
+        calls.redType = FLOATS;
+        assertEquals(1.5f, got(LUMINANCE, 0.25f, 0.125f, 0.5f, 0.3f, 0.5f, 0.5f, 0.5f, 1)[4]);
+        assertEquals(null, got(RGBA));
+        assertEquals(List.of("read de1 0 as 1908"), calls.all);
+    }
+
+    /** A depth has no colour to give: the driver is asked as before and refuses. */
+    @Test
+    void aDepthIsLeftToTheDriver() {
+        calls.depthBits = 24;
+        assertEquals(null, got(LUMINANCE));
+        calls.depthBits = 0;
+        OldTextures.internal(TEX, 0, DEPTH);
+        assertEquals(null, got(DEPTH));
+    }
+
     @Test
     void wrapModes() {
         assertEquals(0x812F, OldTextures.value(0x2802, 0x2900));
@@ -325,7 +404,7 @@ class OldTexturesTest {
     }
 
     private static boolean texture(String name) {
-        return name.matches("gl((Copy)?Tex(Sub)?Image[123]D|TexParameter(i|f|iv|fv)|DeleteTextures)");
+        return name.matches("gl((Copy)?Tex(Sub)?Image[123]D|GetTexImage|TexParameter(i|f|iv|fv)|DeleteTextures)");
     }
 
     /** The loader only changes the class of a 1.16.5 mod's call: each of LWJGL's has to be there. */
@@ -339,7 +418,7 @@ class OldTexturesTest {
                 n++;
             }
         }
-        assertTrue(n >= 74, "found " + n);
+        assertTrue(n >= 84, "found " + n);
     }
 
     /** The shim's calls end there as well, none at the driver. */
@@ -358,7 +437,7 @@ class OldTexturesTest {
                     there++;
                 }
             }
-            assertEquals(c.equals("GL12") ? 21 : 53, there, c);
+            assertEquals(c.equals("GL12") ? 21 : 63, there, c);
         }
     }
 }
