@@ -317,7 +317,7 @@ public final class ItemStack {
         }
         boolean wasEmpty = mcc$stack.isEmpty();
         mcc$stack.setCount(count);
-        if (count <= 0) org.kylebeep.legacyconnector.v1_7_10.entity.UsedUpHand.usedUp(mcc$stack);
+        if (count <= 0) org.kylebeep.legacyconnector.core.UsedUpHand.usedUp(mcc$stack);
         if (wasEmpty && mcc$looseTagSet && !mcc$stack.isEmpty()) {
             // a tag assigned while the count was 0, before the count was raised again
             NBTTagCompound tag = mcc$looseTag;
