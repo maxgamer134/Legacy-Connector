@@ -19,6 +19,7 @@ js NewStacks=Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122")
 js SAY=function(t){var l=t.get(DC.LODESTONE_TRACKER),r=t.get(DC.TRIM),h=t.get(DC.INSTRUMENT),n=t.get(DC.CUSTOM_NAME);return R.id(t).replace("minecraft:","")+(l!=null&&l.target().isPresent()?" to "+l.target().get().pos().getX():"")+(r!=null?" trimmed "+r.pattern().getRegisteredName().replace("minecraft:",""):"")+(h!=null?" "+h.getRegisteredName().replace("minecraft:",""):"")+(n!=null?" named "+n.getString():"");}; "ready"
 js CACHES=function(){return R.onServer(function(p){var o=[];for(var i=0;i<5;i++){var t=R.tile(p.serverLevel(),i*2-3,149,2);o.push(t.getStoredCount()+" "+SAY(NewStacks.toModern(t.getStoredInstance())));}return "caches: "+o.join(", ");});}; "ready"
 js MINE=function(){return R.onServer(function(p){var v=p.getInventory(),o=[];for(var i=0;i<v.getContainerSize();i++){var t=v.getItem(i);if(!t.isEmpty())o.push(t.getCount()+" "+SAY(t));}o.sort();return "player: "+o.join(", ");});}; "ready"
+js SEEN=function(){return R.client(function(){var v=mc.player.getInventory(),o=[],c=[];for(var i=0;i<v.getContainerSize();i++){var t=v.getItem(i);if(!t.isEmpty())o.push(t.getCount()+" "+SAY(t));}o.sort();for(var i=0;i<5;i++){var e=R.tile(mc.level,i*2-3,149,2);c.push(SAY(NewStacks.toModern(e.getStoredInstance())));}return "client: "+o.join(", ")+"; caches "+c.join(", ");});}; "ready"
 js HOPPER=function(){return R.onServer(function(p){var h=p.serverLevel().getBlockEntity(new R.BP(5,150,2)),o=[];for(var i=0;i<h.getContainerSize();i++)if(!h.getItem(i).isEmpty())o.push(h.getItem(i).getCount()+" "+SAY(h.getItem(i)));return "hopper: "+o.join(", ");});}; "ready"
 js CHEST=function(p){return p.serverLevel().getBlockEntity(new R.BP(-5,149,4));}; CELLOF=function(stack){var A=R.type("appeng.api.AEApi").instance(),c=A.storage().getStorageChannel(R.type("appeng.api.storage.channels.IItemStorageChannel").class);return {channel:c,act:R.type("appeng.api.config.Actionable").MODULATE,inv:A.registries().cell().getCellInventory(stack,null,c)};}; NONE=Java.type("net.minecraft.world.item.ItemStack").EMPTY; "ready"
 js FILLCELL=function(){return R.onServer(function(p){var h=CHEST(p),cell=NewStacks.fromModern(h.getItem(0)),c=CELLOF(cell),left=0;for(var i=1;i<9;i++){var r=c.inv.injectItems(c.channel.createStack(NewStacks.fromModern(h.getItem(i))),c.act,null);if(r!=null)left+=r.getStackSize();h.setItem(i,NONE);}h.setItem(0,NewStacks.toModern(cell));return "left over "+left;});}; "ready"
@@ -112,6 +113,8 @@ useat 3 149 2
 wait 30
 expect ^caches: 1 compass to 111, 1 goat_horn ponder_goat_horn, 1 iron_chestplate trimmed sentry, 1 stick named Edge, 2 compass to 111$ :: CACHES()
 expect ^player: 1 compass to 222, 1 goat_horn sing_goat_horn, 1 iron_chestplate, 1 stick$ :: MINE()
+# the mod sends a cache's item as number, count, damage and tag: the player's own game must know the trim too, or it lets a refused chestplate vanish from the hand
+expect ^client: 1 compass to 222, 1 goat_horn sing_goat_horn, 1 iron_chestplate, 1 stick; caches compass to 111, goat_horn ponder_goat_horn, iron_chestplate trimmed sentry, stick named Edge, compass to 111$ :: SEEN()
 shot thermal-caches
 # the same kind goes in
 slot 4
