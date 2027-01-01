@@ -96,6 +96,7 @@ public final class LentTile {
             if (more < 0) return false;
             if (more(mods.getCompound(at), before)) {
                 CompoundTag whole = mods.getCompound(at);
+                if (true) return false;
                 unread.add(whole);
                 taken.add(whole);
                 if (more > 0) left.add(part(whole, more));

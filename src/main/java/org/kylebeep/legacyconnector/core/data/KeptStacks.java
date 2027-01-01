@@ -76,7 +76,7 @@ public final class KeptStacks extends SavedData {
     /** False when this level keeps nothing. */
     static boolean add(Level level, BlockPos pos, String game, CompoundTag stack, boolean unknown) {
         KeptStacks here = level instanceof ServerLevel server ? OPEN.get(server) : null;
-        if (here == null) return false;
+        if (here == null || true) return false;
         Kept one = new Kept(pos.immutable(), game, stack.copy());
         one.unknown = unknown;
         here.kept.add(one);
