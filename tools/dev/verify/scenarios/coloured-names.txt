@@ -43,6 +43,9 @@ expect ^TEXT &cRed$ :: cnText(4.25,104)
 expect ^TEXT Plain$ :: cnText(1.75,104)
 expect ^TEXT Team$ :: cnText(-0.75,104)
 expect ^TEXT &cBoth$ :: cnText(-3.25,104)
+# 1.12.2's name also shows the creature in chat and writes its id with shift and a click: as the mod reads it, and as today's game gets it
+js cnChat=function(x){var i=mc.level.entitiesForRendering().iterator();while(i.hasNext()){var e=i.next();if(e.getCustomName()!==null&&Math.abs(e.getX()-x)<1&&e.getY()<103){var n=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122').wrap(e).getDisplayName(),t=Java.type('net.minecraft.nbt.TagParser').parseTag(n.getStyle().getHoverEvent().getValue().getUnformattedText()),A=Java.type('net.minecraft.network.chat.HoverEvent').Action,m=n.mcc$modern().getStyle(),id=e.getStringUUID(),B=Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE;return 'CHAT '+t.getString('type')+' id '+(t.getString('id')==id)+' shift '+(n.getStyle().getInsertion()==id&&m.getInsertion()==id)+' today '+(''+B.getKey(m.getHoverEvent().getValue(A.SHOW_ENTITY).type)==''+B.getKey(e.getType()));}}return 'nobody';}; 'ready'
+expect ^CHAT rats:rat id true shift true today true$ :: cnChat(4.25)
 reload
 wait 60
 shot names-again
