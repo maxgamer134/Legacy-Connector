@@ -38,7 +38,12 @@ public abstract class ClientHandCoremodHookMixin {
         return CoremodSites.Client.HAND_ITEM.listed() ? CoremodSites.Client.handItem(stack, player) : stack;
     }
 
-    @Inject(method = "renderHandsWithItems", at = @At("TAIL"), require = 0)
+    /**
+     * Before the game draws what the hands put into the buffer: what comes after that draw waits there for the next one, which has the matrices of the screen
+     * (a weapon in the other hand was out of sight then, always with mods that keep the buffers of all render types open).
+     */
+    @Inject(method = "renderHandsWithItems", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;endBatch()V"), require = 0)
     private void legacyconnector$coremodHandItemsEnd(float partialTick, PoseStack pose, MultiBufferSource.BufferSource buffers, LocalPlayer player, int light, CallbackInfo ci) {
         if (CoremodSites.Client.HAND_ITEMS_END.listed() || CoremodSites.Client.HAND_RENDERED.listed()) CoremodClientSites.handItemsEnd(partialTick, pose, buffers, light);
     }

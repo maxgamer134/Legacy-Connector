@@ -30,6 +30,27 @@ class LegacyModPacksTest {
         assertFalse(LegacyModPacks.serves(new IResourcePack[] {pack("heroes:a.json"), pack("heroes:a.json")}, file));
     }
 
+    /** The files of an archive a mod serves itself keep their capitals: 1.7.10 asked for the very name the mod used, "textures/icons/IS_boosters_0.png". */
+    @Test
+    void aPackIsAskedForTheNameTheModWrote() {
+        var atlas = new legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.TextureMap(4711, "textures/icons");
+        atlas.registerIcon("packnames:IS_boosters_0");
+        var png = PackNames.of("packnames", "textures/icons/is_boosters_0.png");
+        assertEquals("[packnames:textures/icons/IS_boosters_0.png, packnames:textures/icons/is_boosters_0.png]", png.toString());
+        var has = new IResourcePack[] {pack("packnames:textures/icons/IS_boosters_0.png"), pack()};
+        assertTrue(png.stream().anyMatch(name -> LegacyModPacks.serves(has, name)));
+        // the animation beside it
+        assertEquals("packnames:textures/icons/IS_boosters_0.png.mcmeta", PackNames.of("packnames", "textures/icons/is_boosters_0.png.mcmeta").get(0).toString());
+        // a texture bound by name, and a sound of a sounds.json
+        new ResourceLocation("packnames", "textures/heroes/Suit One.png").mcc$modern();
+        assertEquals("packnames:textures/heroes/Suit One.png", PackNames.of("packnames", "textures/heroes/suit_one.png").get(0).toString());
+        LegacyModPacks.convertSounds("{\"Fly\":{\"sounds\":[\"suits/Fly_Loop\"]}}".getBytes(java.nio.charset.StandardCharsets.UTF_8), "packnames");
+        assertEquals("packnames:sounds/suits/Fly_Loop.ogg", PackNames.of("packnames", "sounds/suits/fly_loop.ogg").get(0).toString());
+        // names in small letters are asked for once
+        atlas.registerIcon("packnames:plain");
+        assertEquals("[packnames:textures/icons/plain.png]", PackNames.of("packnames", "textures/icons/plain.png").toString());
+    }
+
     /** A content pack as it is shared: a zip with capitals in its file names, its own sounds.json and old language files. */
     @Test
     void aZipAModAddedIsServedByTheNamesTheGameAsksFor(@org.junit.jupiter.api.io.TempDir(cleanup = org.junit.jupiter.api.io.CleanupMode.NEVER) java.nio.file.Path dir) throws Exception {

@@ -286,7 +286,7 @@ public final class LegacyModPacks extends AbstractPackResources {
     @Override
     public IoSupplier<InputStream> getResource(PackType type, ResourceLocation location) {
         if (type != PackType.CLIENT_RESOURCES) return null;
-        var legacy = new legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation(location.getNamespace(), location.getPath());
+        var names = PackNames.of(location.getNamespace(), location.getPath());
         List<IResourcePack> added = kind.added();
         if (!added.isEmpty()) {
             IoSupplier<InputStream> words = words(added, location);
@@ -294,7 +294,7 @@ public final class LegacyModPacks extends AbstractPackResources {
         }
         for (int i = added.size() - 1; i >= 0; i--) { // the newest wins
             try {
-                if (added.get(i).resourceExists(legacy)) return serve(added.get(i), legacy, location);
+                for (var legacy : names) if (added.get(i).resourceExists(legacy)) return serve(added.get(i), legacy, location);
             } catch (RuntimeException | LinkageError ignored) {
                 // a broken pack serves nothing
             }
@@ -304,11 +304,10 @@ public final class LegacyModPacks extends AbstractPackResources {
         if (file != null) return file;
         for (IResourcePack[] pair : packs()) {
             try {
-                if (!serves(pair, legacy)) continue;
+                for (var legacy : names) if (serves(pair, legacy)) return serve(pair[0], legacy, location);
             } catch (RuntimeException | LinkageError e) {
-                continue;
+                // a broken pack serves nothing
             }
-            return serve(pair[0], legacy, location);
         }
         return null;
     }
@@ -381,7 +380,10 @@ public final class LegacyModPacks extends AbstractPackResources {
     private static String withDomain(String name, String namespace) {
         int colon = name.indexOf(':');
         String path = org.kylebeep.legacyconnector.core.Ids.normalizePath(name.substring(colon + 1));
-        return (colon < 0 ? namespace : org.kylebeep.legacyconnector.core.Ids.normalizePath(name.substring(0, colon))) + ":" + path;
+        String domain = colon < 0 ? namespace : org.kylebeep.legacyconnector.core.Ids.normalizePath(name.substring(0, colon));
+        // the pack has the file under the name its sounds.json gives
+        PackNames.note(colon < 0 ? namespace : name.substring(0, colon), "sounds/" + name.substring(colon + 1) + ".ogg", domain, "sounds/" + path + ".ogg");
+        return domain + ":" + path;
     }
 
     /**

@@ -1,0 +1,107 @@
+# As fisk1710-pairs, with Sodium and ImmediatelyFast.
+# Fisk's Superheroes 1.7.10 (#151): weapons that come in pairs. The one in the left hand is the mod's own: in first person a coremod edit at the end of
+# ItemRenderer.renderItemInFirstPerson draws it (place CoremodSites.Client.HAND_ITEMS_END), in third person a RenderPlayerEvent.Specials handler. In the hotbar and
+# on the ground the item's renderer draws both. Each pair is held beside its single form before a plain wall: the left half of the picture must differ,
+# and the right half must not lose the weapon of the right hand. Judge the shots: one weapon in each hand, the left one the mirror of the right one.
+mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
+mods: . sodium-neoforge-0.8.15
+mods: . ImmediatelyFast-NeoForge-1.6.15
+failures: all
+wait 60
+cmd /time set noon
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /gamerule sendCommandFeedback false
+cmd /weather clear
+cmd /fill -8 148 -8 8 148 8 minecraft:smooth_stone
+cmd /fill -8 149 -8 8 156 8 minecraft:air
+cmd /fill -8 149 -5 8 156 -5 minecraft:white_concrete
+cmd /tp @s 0.5 149 0.5 180 0
+cmd /clear @s
+cmd /item replace entity @s hotbar.0 with fiskheroes:beretta_93r
+cmd /item replace entity @s hotbar.1 with fiskheroes:beretta_93r[minecraft:custom_data={Dual:1b}]
+cmd /item replace entity @s hotbar.2 with fiskheroes:desert_eagle
+cmd /item replace entity @s hotbar.3 with fiskheroes:desert_eagle[minecraft:custom_data={Dual:1b}]
+cmd /item replace entity @s hotbar.4 with fiskheroes:katana
+cmd /item replace entity @s hotbar.5 with fiskheroes:katana[minecraft:custom_data={Dual:1b}]
+cmd /item replace entity @s hotbar.6 with fiskheroes:chokuto
+cmd /item replace entity @s hotbar.7 with fiskheroes:chokuto[minecraft:custom_data={Dual:1b}]
+cmd /item replace entity @s hotbar.8 with fiskheroes:tactical_tonfa
+wait 40
+expect ^place true$ :: (function(){var C=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites$Client');return 'place '+C.HAND_ITEMS_END.active();})()
+expect ^ready$ :: (function(){fiskPix={};fiskTake=function(){var out=[];mc.executeBlocking(function(){var im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget());var w=im.getWidth(),h=im.getHeight();for(var y=Math.floor(h*0.45);y<h*0.88;y+=6)for(var x=0;x<w;x+=6)out.push([x/w,im.getPixelRGBA(x,y)]);im.close();});return out;};fiskDiff=function(a,b){var l=0,r=0;for(var i=0;i<a.length;i++){var p=a[i][1],q=b[i][1];var d=Math.abs((p&255)-(q&255))+Math.abs((p>>8&255)-(q>>8&255))+Math.abs((p>>16&255)-(q>>16&255));if(d>40){if(a[i][0]<0.5)l++;else r++;}}return [l,r];};return 'ready';})()
+slot 0
+wait 30
+expect ^kept$ :: (function(){fiskPix.one=fiskTake();return 'kept';})()
+shot pair-beretta_93r-one
+slot 1
+wait 30
+expect ^left beretta_93r ([5-9]\d|\d{3,}) :: (function(){var d=fiskDiff(fiskPix.one,fiskTake());return 'left beretta_93r '+d[0]+' right '+d[1];})()
+shot pair-beretta_93r-two
+slot 2
+wait 30
+expect ^kept$ :: (function(){fiskPix.one=fiskTake();return 'kept';})()
+shot pair-desert_eagle-one
+slot 3
+wait 30
+expect ^left desert_eagle ([5-9]\d|\d{3,}) :: (function(){var d=fiskDiff(fiskPix.one,fiskTake());return 'left desert_eagle '+d[0]+' right '+d[1];})()
+shot pair-desert_eagle-two
+slot 4
+wait 30
+expect ^kept$ :: (function(){fiskPix.one=fiskTake();return 'kept';})()
+shot pair-katana-one
+slot 5
+wait 30
+expect ^left katana ([5-9]\d|\d{3,}) :: (function(){var d=fiskDiff(fiskPix.one,fiskTake());return 'left katana '+d[0]+' right '+d[1];})()
+shot pair-katana-two
+slot 6
+wait 30
+expect ^kept$ :: (function(){fiskPix.one=fiskTake();return 'kept';})()
+shot pair-chokuto-one
+slot 7
+wait 30
+expect ^left chokuto ([5-9]\d|\d{3,}) :: (function(){var d=fiskDiff(fiskPix.one,fiskTake());return 'left chokuto '+d[0]+' right '+d[1];})()
+shot pair-chokuto-two
+slot 8
+wait 30
+shot pair-tonfa
+expect ^camera$ :: (function(){mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_FRONT);mc.options.fov().set(40);return 'camera';})()
+wait 10
+slot 1
+wait 25
+shot pair-beretta_93r-front
+slot 3
+wait 25
+shot pair-desert_eagle-front
+slot 5
+wait 25
+shot pair-katana-front
+slot 7
+wait 25
+shot pair-chokuto-front
+slot 8
+wait 25
+shot pair-tonfa-front
+expect ^camera$ :: (function(){mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_BACK);mc.options.fov().set(40);return 'camera';})()
+wait 10
+shot pair-tonfa-back
+slot 1
+wait 25
+shot pair-beretta_93r-back
+expect ^camera$ :: (function(){mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON);mc.options.fov().set(70);return 'camera';})()
+cmd /gamemode survival
+wait 5
+inv
+wait 10
+shot pair-inventory
+expect ^closed$ :: (function(){mc.executeBlocking(function(){mc.setScreen(null);});return 'closed';})()
+cmd /gamemode creative
+cmd /summon item -3.5 149 -2.5 {PickupDelay:32767,Item:{id:"fiskheroes:beretta_93r",count:1,components:{"minecraft:custom_data":{Dual:1b}}}}
+cmd /summon item -1.5 149 -2.5 {PickupDelay:32767,Item:{id:"fiskheroes:desert_eagle",count:1,components:{"minecraft:custom_data":{Dual:1b}}}}
+cmd /summon item 1.5 149 -2.5 {PickupDelay:32767,Item:{id:"fiskheroes:katana",count:1,components:{"minecraft:custom_data":{Dual:1b}}}}
+cmd /summon item 3.5 149 -2.5 {PickupDelay:32767,Item:{id:"fiskheroes:chokuto",count:1,components:{"minecraft:custom_data":{Dual:1b}}}}
+cmd /clear @s
+look 180 30
+wait 30
+shot pair-ground
+logabsent A coremod hook failed \(first person
