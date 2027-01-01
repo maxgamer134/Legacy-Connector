@@ -26,10 +26,8 @@ import org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaEquivalents;
 
 /** A mod asks for Forestry 4's blocks by name; blocks the old game did not have stand in for Forestry CE's here. */
 class LegacyBlockNamesTest {
-    private static final Map<String, net.minecraft.world.level.block.Block> MODERN = Map.of("forestry:bottler", Blocks.LODESTONE, "forestry:carpenter",
-            Blocks.RESPAWN_ANCHOR, "forestry:centrifuge", Blocks.CRYING_OBSIDIAN, "forestry:tin_ore", Blocks.ANCIENT_DEBRIS, "forestry:apatite_ore",
-            Blocks.GILDED_BLACKSTONE, "minecraft:copper_ore", Blocks.COPPER_ORE, "forestry:forest_hive", Blocks.SHROOMLIGHT, "forestry:apiary", Blocks.BEEHIVE,
-            "forestry:apiarists_chest", Blocks.BARREL);
+    /** Filled once the game has started: nothing of the game may be named before. */
+    private static final Map<String, net.minecraft.world.level.block.Block> MODERN = new HashMap<>();
 
     /** What the game's blocks read as before the names, and the tables that answer it. */
     private static final Map<net.minecraft.world.level.block.Block, Block> BLOCKS_BEFORE = new IdentityHashMap<>();
@@ -39,6 +37,9 @@ class LegacyBlockNamesTest {
     @BeforeAll
     static void boot() throws ReflectiveOperationException {
         GameForTests.boot();
+        MODERN.putAll(Map.of("forestry:bottler", Blocks.LODESTONE, "forestry:carpenter", Blocks.RESPAWN_ANCHOR, "forestry:centrifuge", Blocks.CRYING_OBSIDIAN,
+                "forestry:tin_ore", Blocks.ANCIENT_DEBRIS, "forestry:apatite_ore", Blocks.GILDED_BLACKSTONE, "minecraft:copper_ore", Blocks.COPPER_ORE,
+                "forestry:forest_hive", Blocks.SHROOMLIGHT, "forestry:apiary", Blocks.BEEHIVE, "forestry:apiarists_chest", Blocks.BARREL));
         for (var block : MODERN.values()) {
             BLOCKS_BEFORE.put(block, BlockBridge.legacyBlock(block.defaultBlockState()));
             ITEMS_BEFORE.put(block, ItemStack.mcc$wrap(new net.minecraft.world.item.ItemStack(block)).getItem());
