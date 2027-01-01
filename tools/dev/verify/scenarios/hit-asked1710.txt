@@ -1,0 +1,40 @@
+# A part of ForgeMultipart (1.7.10) reads what the crosshair is on while it is asked where a look hits it: it gets the plain object and is not asked again without end.
+# Then the world is left: the layer keeps nothing of that object, which holds the part and with it the world.
+# judge: a thin cover on the floor, seen from above.
+mods: 1.7.10 ForgeMultipart-1.7.10-1.2.0.345-universal.jar
+mods: 1.7.10 CodeChickenCore-1.7.10-1.0.7.48-universal.jar
+world: minecraft:flat
+failures: all
+cmd /difficulty peaceful
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set noon
+cmd /fill -3 149 -6 12 149 6 minecraft:smooth_stone
+cmd /fill -3 150 -6 12 155 6 minecraft:air
+cmd /gamemode creative @s
+cmd /clear @s
+slot 0
+wait 20
+js load(String((java.lang.System.getenv("LC_REPO_ROOT") ? java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")) : mc.gameDirectory.toPath().resolve("../..")).resolve("tools/dev/verify/scenarios/multipart-saved.js")))
+js load(String((java.lang.System.getenv("LC_REPO_ROOT") ? java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")) : mc.gameDirectory.toPath().resolve("../..")).resolve("tools/dev/verify/scenarios/hit-asked.js")))
+js msOld=true
+cmd /tp @s 0.5 151 0.5 0 90
+wait 10
+expect ^given true$ :: msCover(1,"tile.stone")
+wait 5
+use
+wait 20
+expect ^1 parts :: msServer(0)
+cmd /clear @s
+wait 20
+expect ^parts here 2$ :: apPut()
+wait 40
+expect ^deep [12] saw ([A-Za-z]+,)*MovingObjectPosition(,[A-Za-z]+)*$ :: apSay()
+expect ^ExtendedMOP$ :: apName(apMouse())
+expect ^deep [12] saw :: apSay()
+expect ^in the world, kept ExtendedMOP$ :: apKept()
+shot hit-asked1710
+title
+wait 60
+expect ^no world, kept nothing$ :: apKept()
+logabsent StackOverflowError
