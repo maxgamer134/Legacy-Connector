@@ -32,8 +32,31 @@ public final class SavedKind {
 
     /** The present id of what was saved, or null when nothing was noted or a mod has put another name into the tag since. */
     public static String id(CompoundTag tag, String name) {
-        if (!tag.contains(KEY, Tag.TAG_COMPOUND)) return null;
+        if (!tag.contains(KEY, Tag.TAG_COMPOUND)) return told(tag, name);
         CompoundTag kind = tag.getCompound(KEY);
         return kind.getString(NAME).equals(name) ? kind.getString(ID) : null;
+    }
+
+    /**
+     * A tag without the note, as the layer's builds up to 0.6.3 made them (creatures still sit in vials and nets): it is today's save of the mob, and most
+     * kinds save a key that only they have. A mule saves nothing a donkey does not, and comes back as one; a husk and a drowned save what a zombie does.
+     */
+    private static String told(CompoundTag tag, String name) {
+        if (!tag.contains("ArmorItems", Tag.TAG_LIST)) return null; // every mob's save of today has it; 1.7.10 wrote "Equipment"
+        String kind = switch (name) {
+            case "EntityHorse" -> tag.contains("Type") ? null
+                    : tag.contains("Strength") ? tag.contains("DespawnDelay") ? "trader_llama" : "llama"
+                    : tag.contains("ChestedHorse") ? "donkey"
+                    : tag.contains("SkeletonTrap") ? "skeleton_horse"
+                    : tag.contains("LastPoseTick") ? "camel"
+                    : tag.contains("Variant") ? null : "zombie_horse";
+            case "Zombie" -> tag.contains("VillagerData") ? "zombie_villager" : null;
+            case "Skeleton" -> tag.getByte("SkeletonType") != 0 ? null
+                    : tag.contains("sheared") ? "bogged" : tag.contains("StrayConversionTime") ? null : "stray";
+            case "Ozelot" -> tag.contains("variant", Tag.TAG_STRING) ? "cat" : null;
+            case "Squid" -> tag.contains("DarkTicksRemaining") ? "glow_squid" : null;
+            default -> null;
+        };
+        return kind == null ? null : "minecraft:" + kind;
     }
 }

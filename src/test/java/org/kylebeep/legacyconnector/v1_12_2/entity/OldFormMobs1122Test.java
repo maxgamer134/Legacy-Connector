@@ -140,4 +140,28 @@ class OldFormMobs1122Test {
         var pigman = EntityList.createEntityFromNBT(tag, new World(BlocksLevel.of(Map.of()).withWorldData().withServer()) {});
         assertEquals(12, ((ZombifiedPiglin) pigman.mcc$entity).getRemainingPersistentAngerTime());
     }
+
+    /** As a soul vial does it: the mob's save with the id of its kind. */
+    @Test
+    void aCaughtDonkeyHasItsChestAndOwner() throws Exception {
+        var world = new World(BlocksLevel.of(Map.of()).withWorldData().withServer()) {};
+        for (String kind : new String[] {"donkey", "mule"}) {
+            var start = new NBTTagCompound();
+            start.setString("id", "minecraft:" + kind);
+            var mob = EntityList.createEntityFromNBT(start, world);
+            var wild = assertInstanceOf(AbstractChestedHorse.class, mob.mcc$entity);
+            wild.setTamed(true);
+            wild.setOwnerUUID(java.util.UUID.fromString(OWNER));
+            assertTrue(wild.getSlot(499).set(new net.minecraft.world.item.ItemStack(Items.CHEST)));
+            assertTrue(wild.getSlot(500).set(new net.minecraft.world.item.ItemStack(Items.DIAMOND, 5)));
+            var tag = new NBTTagCompound();
+            mob.writeToNBT(tag);
+            tag.setString("id", EntityList.getKey(mob).toString());
+            var modern = assertInstanceOf(AbstractChestedHorse.class, EntityList.createEntityFromNBT(tag, world).mcc$entity);
+            assertEquals(kind, modern.getType().toShortString());
+            assertEquals(OWNER, String.valueOf(modern.getOwnerUUID()));
+            assertTrue(modern.hasChest());
+            assertEquals(5, modern.getSlot(500).get().getCount());
+        }
+    }
 }

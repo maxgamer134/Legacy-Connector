@@ -225,4 +225,64 @@ class OldFormMobs1710Test {
         Entity cleric = made(villager);
         assertEquals(VillagerProfession.CLERIC, ((Villager) cleric.mcc$entity).getVillagerData().getProfession());
     }
+
+    /** As soul vials, safari nets and lassos do it: the mob's save with its old name as the id. */
+    private static NBTTagCompound caught(Entity mob) {
+        var tag = new NBTTagCompound();
+        mob.writeToNBT(tag);
+        tag.setString("id", EntityList.getEntityString(mob));
+        return tag;
+    }
+
+    /** The same by the layer's builds up to 0.6.3, which did not note the kind. */
+    private static NBTTagCompound caughtBefore(Entity mob) {
+        var tag = caught(mob);
+        org.kylebeep.legacyconnector.core.entity.SavedKind.forget(tag.mcc$modern());
+        return tag;
+    }
+
+    @Test
+    void aCaughtDonkeyHasItsChestAndOwner() throws Exception {
+        EntityHorse donkey = made(named("minecraft:donkey"));
+        var wild = assertInstanceOf(AbstractChestedHorse.class, donkey.mcc$entity);
+        wild.setTamed(true);
+        wild.setOwnerUUID(java.util.UUID.fromString(OWNER));
+        assertTrue(wild.getSlot(499).set(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CHEST)));
+        assertTrue(wild.getSlot(400).set(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SADDLE)));
+        assertTrue(wild.getSlot(500).set(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND, 5)));
+        for (var tag : new NBTTagCompound[] {caught(donkey), caughtBefore(donkey)}) {
+            assertEquals("EntityHorse", tag.getString("id"));
+            var modern = assertInstanceOf(AbstractChestedHorse.class, made(tag).mcc$entity);
+            assertEquals(EntityType.DONKEY, modern.getType());
+            assertTrue(modern.isTamed());
+            assertEquals(OWNER, String.valueOf(modern.getOwnerUUID()));
+            assertTrue(modern.isSaddled());
+            assertTrue(modern.hasChest());
+            assertEquals(5, modern.getSlot(500).get().getCount());
+        }
+    }
+
+    @Test
+    void whatWasCaughtBeforeIsToldByItsKeys() {
+        var as = new java.util.LinkedHashMap<String, String>();
+        for (String same : new String[] {"horse", "donkey", "skeleton_horse", "zombie_horse", "llama", "trader_llama", "camel", "zombie", "zombie_villager", "skeleton",
+                "stray", "bogged", "wither_skeleton", "ocelot", "cat", "squid", "glow_squid"}) as.put(same, same);
+        as.put("mule", "donkey"); // the same save
+        as.put("husk", "zombie");
+        var wrong = new java.util.ArrayList<String>();
+        as.forEach((kind, expected) -> {
+            Entity mob = made(named("minecraft:" + kind));
+            String now = made(caught(mob)).mcc$entity.getType().toShortString(), before = made(caughtBefore(mob)).mcc$entity.getType().toShortString();
+            if (!now.equals(kind) || !before.equals(expected)) wrong.add(kind + ": now " + now + ", caught before " + before);
+        });
+        assertEquals(java.util.List.of(), wrong);
+    }
+
+    @Test
+    void aTagOf1710ItselfIsNotGuessed() {
+        var old = named("EntityHorse");
+        old.setInteger("Temper", 3);
+        assertEquals(EntityType.HORSE, made(old).mcc$entity.getType());
+        assertEquals(EntityType.SKELETON, made(named("Skeleton")).mcc$entity.getType());
+    }
 }
