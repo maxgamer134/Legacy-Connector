@@ -105,13 +105,13 @@ public class PlayerInteractionManager {
     public void onBlockClicked(BlockPos pos, EnumFacing side) {
         var sp = mcc$player();
         if (sp == null || pos == null) return;
-        org.kylebeep.legacyconnector.core.Digging.start(sp, pos.mcc$modern(), side == null ? net.minecraft.core.Direction.UP : side.mcc$modern());
+        sp.gameMode.handleBlockBreakAction(pos.mcc$modern(), net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK, side == null ? net.minecraft.core.Direction.UP : side.mcc$modern(), sp.level().getMaxBuildHeight(), 0);
     }
 
     public void blockRemoving(BlockPos pos) {
         var sp = mcc$player();
         if (sp == null || pos == null) return;
-        org.kylebeep.legacyconnector.core.Digging.finish(sp, pos.mcc$modern());
+        sp.gameMode.handleBlockBreakAction(pos.mcc$modern(), net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action.STOP_DESTROY_BLOCK, net.minecraft.core.Direction.UP, sp.level().getMaxBuildHeight(), 0);
     }
 
     public void cancelDestroyingBlock() {
