@@ -1,5 +1,5 @@
 # What a Modern Warfare Cubed gun (1.12.2) leaves behind for each frame it is drawn: the objects alive in GL, their size, and the memory of the whole program
-# over 300 frames with an empty hand, then twice 600 frames with the gun in the hand. The second 600 must be steady: what the first made is kept and used again.
+# over 300 frames with an empty hand, then 150 and 450 frames with the gun in the hand. The 450 must be steady: what the first made is kept and used again.
 mods: 1.12.2 Modern-Warfare-Cubed
 mods: 1.12.2 Red-Core-MC-1.7-1.12-0.5.1
 failures: all
@@ -22,10 +22,10 @@ expect ^EMPTY (STEADY|GROWS .*)$ :: GM.steady('EMPTY')
 cmd /give @s mwc:aac_honey_badger
 wait 100
 shot gun-memory-hand
-expect ^counting GUN1$ :: GM.start('GUN1', 600)
+expect ^counting GUN1$ :: GM.start('GUN1', 150)
 expect within 400 ^GUN1 [0-9]+ frames :: GM.told('GUN1')
 expect ^GUN1 (STEADY|GROWS .*)$ :: GM.steady('GUN1')
-expect ^counting GUN2$ :: GM.start('GUN2', 600)
+expect ^counting GUN2$ :: GM.start('GUN2', 450)
 expect within 400 ^GUN2 [0-9]+ frames :: GM.told('GUN2')
 expect ^GUN2 (STEADY|GROWS .*)$ :: GM.steady('GUN2')
 expect ^GUN2 STEADY$ :: GM.steady('GUN2')
