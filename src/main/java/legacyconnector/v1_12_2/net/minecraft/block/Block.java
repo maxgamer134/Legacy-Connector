@@ -173,6 +173,10 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
         if (unlocalizedName == null) {
             var rn = getRegistryName();
             if (rn != null && "minecraft".equals(rn.getNamespace())) unlocalizedName = org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaNames.unlocalized(true, rn.getPath());
+            else if (mcc$modern instanceof net.minecraft.world.level.block.Block modern) {
+                String foreign = org.kylebeep.legacyconnector.v1_12_2.bridge.Vanilla1122.foreignKey(modern);
+                if (foreign != null) return foreign;
+            }
         }
         return "tile." + unlocalizedName;
     }
