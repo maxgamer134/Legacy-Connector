@@ -104,14 +104,15 @@ public final class LegacyCraftingRecipe implements CraftingRecipe {
     }
 
     /**
-     * Whether the recipe of the old list that the recipe {@code id} was made from takes the grid, at any place the trimmed input can have had in it. Null
-     * when there is none to ask: of another origin, or changed by a data pack.
+     * Whether the recipe of the old list that the recipe {@code id} was made from takes the grid: with the input where it lies, or, when nobody knows where that
+     * is, at any place it can have had in a table. Null when there is none to ask: of another origin, or changed by a data pack.
      */
     public static Boolean oldTakes(net.minecraft.resources.ResourceLocation id, CraftingInput input, Level level) {
         if (!(RecipeBridge.sourceOf(id) instanceof IRecipe r) || RecipeBridge.replacementOf(r) != null) return null;
         try {
             World world = World.mcc$wrap(level);
-            int width = gridSide(input.width()), height = gridSide(input.height());
+            if (GridPlace.known(input)) return r.matches(view(input), world);
+            int width = GridPlace.width(input), height = GridPlace.height(input);
             for (int top = 0; top <= height - input.height(); top++) {
                 for (int left = 0; left <= width - input.width(); left++) {
                     NonNullList<ItemStack> items = NonNullList.withSize(width * height, ItemStack.EMPTY);

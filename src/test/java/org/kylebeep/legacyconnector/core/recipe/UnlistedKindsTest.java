@@ -181,6 +181,37 @@ class UnlistedKindsTest {
         assertFalse(UnlistedKinds.refused(smelting, new SingleRecipeInput(plank(0)), level(smelting)));
     }
 
+    /** Where the items lie is known: the old recipe is asked there and in a grid of that size, the player's 2x2 as well. */
+    @Test
+    void aKnownPlaceIsTheOnlyOneAsked() throws Exception {
+        RecipeBridge.addShaped(diamond(), new Object[] {"  ", "XX", 'X', new legacyconnector.v1_7_10.net.minecraft.item.ItemStack(wood, 1, 3)}, false);
+        bridged();
+        var recipe = two(woodItem);
+        var level = level(recipe);
+        for (int side = 2; side <= 3; side++) {
+            assertFalse(UnlistedKinds.refused(recipe, PlacedInput.of(side, side, side, wood(3), side + 1, wood(3)), level), "the second row of " + side);
+            assertTrue(UnlistedKinds.refused(recipe, PlacedInput.of(side, side, 0, wood(3), 1, wood(3)), level), "no empty row above, " + side);
+            assertTrue(UnlistedKinds.refused(recipe, PlacedInput.of(side, side, side, wood(3), side + 1, wood(4)), level), "another kind, " + side);
+        }
+        assertFalse(UnlistedKinds.refused(recipe, grid(wood(3), wood(3)), level), "the place is not known");
+    }
+
+    @Test
+    void aKnownPlaceIn1122() throws Exception {
+        var in = new legacyconnector.v1_12_2.net.minecraft.item.ItemStack(plank, 1, 3);
+        var out = new legacyconnector.v1_12_2.net.minecraft.item.ItemStack(legacyconnector.v1_12_2.net.minecraft.init.Items.DIAMOND);
+        var none = legacyconnector.v1_12_2.net.minecraft.item.ItemStack.EMPTY;
+        set(RecipeBridge1122.class, "craftingIds", Map.of(ID, new legacyconnector.v1_12_2.net.minecraft.item.crafting.ShapedRecipes(2, 2,
+                new legacyconnector.v1_12_2.net.minecraft.item.ItemStack[] {none, none, in, in}, out)));
+        var recipe = two(plankItem);
+        var level = level(recipe);
+        for (int side = 2; side <= 3; side++) {
+            assertFalse(UnlistedKinds.refused(recipe, PlacedInput.of(side, side, side, plank(3), side + 1, plank(3)), level), "the second row of " + side);
+            assertTrue(UnlistedKinds.refused(recipe, PlacedInput.of(side, side, 0, plank(3), 1, plank(3)), level), "no empty row above, " + side);
+        }
+        assertFalse(UnlistedKinds.refused(recipe, grid(plank(3), plank(3)), level), "the place is not known");
+    }
+
     /** A recipe no old mod made is the present game's business. */
     @Test
     void aRecipeOfTheGameKeepsItsRule() throws Exception {

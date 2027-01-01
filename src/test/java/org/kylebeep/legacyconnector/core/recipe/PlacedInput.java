@@ -22,7 +22,7 @@ public final class PlacedInput extends CraftingInput implements CutGrid1201 {
     /** A grid with the items at these slots: {@code slot, item, slot, item...}. */
     public static PlacedInput of(int width, int height, Object... slotAndItem) {
         List<ItemStack> items = new ArrayList<>(NonNullList.withSize(width * height, ItemStack.EMPTY));
-        for (int i = 0; i < slotAndItem.length; i += 2) items.set((Integer) slotAndItem[i], new ItemStack((Item) slotAndItem[i + 1]));
+        for (int i = 0; i < slotAndItem.length; i += 2) items.set((Integer) slotAndItem[i], slotAndItem[i + 1] instanceof ItemStack stack ? stack : new ItemStack((Item) slotAndItem[i + 1]));
         return new PlacedInput(CraftingInput.ofPositioned(width, height, items), width, height);
     }
 
