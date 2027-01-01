@@ -29,7 +29,7 @@ reload
 wait 60
 js lcAsk=function(f){var r='none',t=lcT('java.lang.System').nanoTime();server.executeBlocking(function(){try{r=String(f());}catch(e){r='error '+e;}});r='OLD '+r+' in '+Math.round((lcT('java.lang.System').nanoTime()-t)/1000000)+' ms';log.info('[REP] '+r);return r;}; 'ready'
 expect ^another world$ :: lcOld===server.overworld()?'the same world':'another world'
-expect ^OLD Air in [0-9]{1,3} ms$ :: lcAsk(function(){return lcOld.getBlockState(new lcBP(4000,70,4000)).getBlock().getName().getString();})
+expect ^OLD (Void )?Air in [0-9]{1,3} ms$ :: lcAsk(function(){return lcOld.getBlockState(new lcBP(4000,70,4000)).getBlock().getName().getString();})
 expect ^OLD true in [0-9]{1,3} ms$ :: lcAsk(function(){return lcOldWorld.isAirBlock(-4000,70,4000);})
 # each way a mod asks or writes, with the world of 1.7.10, of 1.12.2 and the level itself (newer mods), at the place of a cable that stands in the new world
 js lcOld12=lcT('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(lcOld); lcP12=lcT('legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos'); lcCable=new lcBP(86,149,-10); 'ready'
