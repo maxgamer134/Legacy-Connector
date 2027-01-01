@@ -1,0 +1,14 @@
+# RTSBuilding keeps the variant and direction of a state an earlier build saved: in a blueprint and in a job that takes blocks down.
+mods: 1.12.2 rtsbuilding-1.1.6-1.12.2-port
+mods: 1.12.2 !mixinbooter-12.8
+world: minecraft:flat
+failures: all
+cmd /difficulty peaceful
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set noon
+wait 20
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/saved-readers.js").normalize().toAbsolutePath())); "loaded"
+expect ^rts minecraft:hay_block\[axis=x\]$ :: srRts("com.rtsbuilding.rtsbuilding.common.blueprint.io.BlueprintNbtCompat","readState","minecraft:hay_block",4)
+expect ^rts minecraft:carpet\[color=red\]$ :: srRts("com.rtsbuilding.rtsbuilding.common.blueprint.io.BlueprintNbtCompat","readState","minecraft:carpet",14)
+expect ^rts minecraft:hay_block\[axis=z\]$ :: srRts("com.rtsbuilding.rtsbuilding.server.service.destruction.RtsDestructionBatch","readBlockState","minecraft:hay_block",8)
