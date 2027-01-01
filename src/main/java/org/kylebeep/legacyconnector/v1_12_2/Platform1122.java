@@ -931,6 +931,7 @@ public final class Platform1122 implements LegacyPlatform {
             org.kylebeep.legacyconnector.v1_12_2.bridge.FluidBridge1122.register();
             org.kylebeep.legacyconnector.compat.Compat1122.afterFluids();
         });
+        step("the blocks' own default states", () -> org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockCore.takeOwnDefaults()); // every block exists by now
         step("the version bridges", () -> org.kylebeep.legacyconnector.core.crossversion.VersionBridges.itemsReady("1.12.2")); // the subtypes are complete by now
         step("the block entity type", () -> org.kylebeep.legacyconnector.v1_12_2.bridge.TileEntityBridge1122.registerType());
         step("the Baubles items", () -> {

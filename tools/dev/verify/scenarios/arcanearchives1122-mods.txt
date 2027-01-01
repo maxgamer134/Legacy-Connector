@@ -1,0 +1,573 @@
+# Arcane Archives 0.2.0.25 (1.12.2) with other mods, rows 25 (Baubles) and 29: JEI, Hwyla (shown by Jade), Crafting Tweaks, Thaumcraft, Astral Sorcery,
+# CraftTweaker, Curios. Two starts: the first as installed, the second with "Enable Arsenal" on and bridges.crafttweaker1122 off (wiki Bridges).
+# If one of the other mods stops the game from loading, take its mods: line and its section out and run the rest.
+#   NOPERF=1 tools/dev/verify-client.sh arcanearchives1122-mods
+mods: 1.12.2 arcanearchives-0.2.0.25
+mods: 1.12.2 mysticallib-1.12.2-1.13
+mods: . jei-1.21.1-neoforge-19.76.1.484
+mods: . Jade-1.21.1-NeoForge-15.10.6
+mods: . curios-neoforge-9.5.1+1.21.1
+mods: . CraftTweaker-neoforge-1.21.1-21.0.41
+mods: 1.12.2 CraftTweaker2-1.12-4.1.20.586
+mods: 1.12.2 CraftingTweaks_1.12.2-8.1.9
+mods: 1.12.2 Thaumcraft-1.12.2-6.1.BETA26
+mods: 1.12.2 astralsorcery-1.12.2-1.10.27
+script: 1.12.2 arcanearchives1122-gct.zs
+failures: all
+
+# ==================== start 1, as installed: the recipes before any script
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/arcane1122.js").normalize().toAbsolutePath()))
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/arcane1122-more.js").normalize().toAbsolutePath()))
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle true
+cmd /fill -12 149 -12 12 149 8 minecraft:bedrock
+cmd /fill -12 150 -12 12 154 8 minecraft:air
+cmd /gamemode survival @s
+cmd /clear @s
+slot 0
+cmd /tp @s 0.5 150 0.5 180 30
+wait 20
+js K.day=server.overworld().getDayTime(); K.day
+expect ^loaded arcanearchives=true jei=true baubles=true thaumcraft=true astralsorcery=true craftingtweaks=true chest=true$ :: loaded("arcanearchives jei baubles thaumcraft astralsorcery craftingtweaks")
+js function names(){var a=T(AA+"recipe.gct.GCTRecipeList").instance.getRecipeList(),o=[],i=a.iterator();while(i.hasNext()){var r=i.next(),g=[],k=r.getIngredients().iterator();while(k.hasNext())g.push(k.next().getCount());o.push(brief(r.getName())+"<"+g.join("+"));}return "recipes "+a.size()+" "+o.join(" ");} names()
+expect ^recipes \d+ .*:radiant_tank< :: names()
+
+# ==================== JEI (JEIPlugin): categories, catalysts, hidden gems, the + button
+newworld minecraft:flat
+wait 60
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/arcane1122.js").normalize().toAbsolutePath()))
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/arcane1122-more.js").normalize().toAbsolutePath()))
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle true
+cmd /fill -12 149 -12 12 149 8 minecraft:bedrock
+cmd /fill -12 150 -12 12 154 8 minecraft:air
+cmd /gamemode survival @s
+cmd /clear @s
+slot 0
+cmd /tp @s 0.5 150 0.5 180 30
+wait 20
+js K.day=server.overworld().getDayTime(); K.day
+expect ^loaded arcanearchives=true chest=true$ :: loaded("arcanearchives")
+js function jei(){return Java.type("mezz.jei.common.Internal").getJeiRuntime();} function onC(f){var r="not run";mc.executeBlocking(function(){try{r=String(f());}catch(e){r="error "+e+trace(e);}});log.info("ARC JEI "+r);return r;} "ok"
+js function cats(){return onC(function(){var j=jei(),l=j.getRecipeManager().createRecipeCategoryLookup().includeHidden().get().toList(),o=[];for(var i=0;i<l.size();i++){var c=l.get(i),u=String(c.getRecipeType().getUid()),t=String(c.getTitle().getString());if(/arcane/i.test(u)){var cat=j.getRecipeManager().createRecipeCatalystLookup(c.getRecipeType()).get().toList(),k=[];for(var n=0;n<cat.size();n++)k.push(String(cat.get(n).getIngredient()));o.push(u+" ["+t+"] recipes "+j.getRecipeManager().createRecipeLookup(c.getRecipeType()).get().count()+" catalysts "+k.join(","));}}return "cats "+o.length+": "+o.join(" ; ");});} "ok"
+js function listedInJei(){return onC(function(){var it=jei().getIngredientManager().getAllItemStacks().iterator(),gems=0,all=0,powder=0;while(it.hasNext()){var k=String(BR.ITEM.getKey(it.next().getItem()));if(k.indexOf("arcanearchives:")!=0)continue;all++;if(/gleam|stone$|spindle|tear|way$/.test(k))gems++;if(k.indexOf("chromatic")>=0)powder++;}return "jei items "+all+" gems "+gems+" powder "+powder;});} "ok"
+js function gct(){return "gct "+T(AA+"recipe.gct.GCTRecipeList").instance.getRecipeList().size();} gct()
+expect within 180 ^JEI ready$ :: onC(function(){return jei()!=null?"JEI ready":"no";})
+js cats()
+expect ^cats 2:  :: cats()
+expect \[Gem Cutter.s Table\] :: cats()
+expect \[Radiant Resonator\] recipes 1  :: cats()
+expect ^true$ :: cats().indexOf("recipes "+gct().substring(4)+" ")>=0
+expect ^jei items [1-9]\d+ gems 0 powder 0$ :: listedInJei()
+js function showCat(n){return onC(function(){var j=jei(),l=j.getRecipeManager().createRecipeCategoryLookup().includeHidden().get().toList(),k=0;for(var i=0;i<l.size();i++){if(!/arcane/i.test(String(l.get(i).getRecipeType().getUid())))continue;if(k++==n){j.getRecipesGui().showTypes(java.util.List.of(l.get(i).getRecipeType()));return "shown "+l.get(i).getRecipeType().getUid();}}return "none";});} "ok"
+inv
+js showCat(0)
+wait 20
+shot jei-category-a
+js showCat(1)
+wait 20
+shot jei-category-b
+close
+wait 5
+close
+# the + button: the resonator recipe into the radiant crafting table
+slot 0
+js sGive(0,":radiant_crafting_table",1)
+wait 5
+js cLook(0,149,-2,0.5,1,0.5)
+wait 3
+button 1 2
+wait 12
+js sGive(9,"gold_ingot",2)
+wait 5
+js sGive(10,"iron_bars",1)
+wait 5
+js sGive(11,"oak_log",4)
+wait 5
+js sGive(12,"water_bucket",1)
+wait 5
+slot 8
+js sGive(8,"air",1)
+wait 5
+js cLook(0,150,-2,0.5,0.5,0.5)
+wait 3
+button 1 2
+wait 10
+js function plus(real){return onC(function(){var j=jei(),T0=Java.type("mezz.jei.api.constants.RecipeTypes").CRAFTING,rm=j.getRecipeManager(),cat=rm.getRecipeCategory(T0),l=rm.createRecipeLookup(T0).get().toList(),w=item(":radiant_resonator");for(var i=0;i<l.size();i++){var r=l.get(i);if(r.value().getResultItem(mc.level.registryAccess()).getItem()!=w)continue;var d=rm.createRecipeLayoutDrawable(cat,r,j.getJeiHelpers().getFocusFactory().getEmptyFocusGroup()).get();var e=j.getRecipeTransferManager().transferRecipe(mc.screen,d,mc.player,false,real);return "plus "+(e.isPresent()?"error "+e.get().getType():"ok");}return "plus no recipe";});} "ok"
+expect ^plus ok$ :: plus(false)
+js plus(true)
+wait 20
+js cMenu()
+shot jei-plus
+expect [ :]0=:radiant_resonator\*1 :: sMenu()
+js cClick(0,0,"QUICK_MOVE")
+wait 10
+close
+wait 10
+expect ^all :radiant_resonator 1$ :: sAll(":radiant_resonator")
+expect ^day runs true :: dayRuns()
+
+# ==================== Hwyla (WAILAPlugin) shown by Jade: named chest, trove, resonator
+newworld minecraft:flat
+wait 60
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/arcane1122.js").normalize().toAbsolutePath()))
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/arcane1122-more.js").normalize().toAbsolutePath()))
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle true
+cmd /fill -12 149 -12 12 149 8 minecraft:bedrock
+cmd /fill -12 150 -12 12 154 8 minecraft:air
+cmd /gamemode survival @s
+cmd /clear @s
+slot 0
+cmd /tp @s 0.5 150 0.5 180 30
+wait 20
+js K.day=server.overworld().getDayTime(); K.day
+expect ^loaded arcanearchives=true chest=true$ :: loaded("arcanearchives")
+js function jade(){var r="none";mc.executeBlocking(function(){try{var e=Java.type("snownee.jade.overlay.WailaTickHandler").instance().rootElement;r=e==null?"no tooltip":String(e.getTooltip().getMessage()).split("\n").join(" / ");}catch(x){r="error "+x;}});log.info("ARC JADE "+r);return "jade "+r;} "ok"
+cmd /tp @s 0.5 150 0.5 180 30
+wait 10
+slot 0
+js sGive(0,":radiant_chest",1)
+wait 5
+js cLook(0,149,-2,0.5,1,0.5)
+wait 3
+button 1 2
+wait 12
+cmd /tp @s 2.5 150 0.5 180 30
+wait 10
+slot 0
+js sGive(0,":radiant_trove",1)
+wait 5
+js cLook(2,149,-2,0.5,1,0.5)
+wait 3
+button 1 2
+wait 12
+cmd /tp @s -1.5 150 0.5 180 30
+wait 10
+slot 0
+js sGive(0,":radiant_resonator",1)
+wait 5
+js cLook(-2,149,-2,0.5,1,0.5)
+wait 3
+button 1 2
+wait 12
+cmd /tp @s 0.5 150 0.5 180 30
+wait 10
+slot 8
+js sGive(8,"air",1)
+wait 5
+js cLook(0,150,-2,0.5,0.5,0.5)
+wait 3
+button 1 2
+wait 10
+js cPress(97,243,0)
+wait 5
+type oakbox
+wait 5
+close
+wait 10
+cmd /tp @s 0.5 150 0.5 180 30
+wait 10
+js cLook(0,150,-2)
+wait 30
+js jade()
+expect Name: oakbox :: jade()
+shot jade-chest
+cmd /tp @s 2.5 150 0.5 180 30
+wait 10
+js cLook(2,150,-2)
+wait 30
+js jade()
+expect Empty\. :: jade()
+shot jade-trove-empty
+js sPipe(2,150,-2,"UP","redstone",100)
+wait 20
+cmd /tp @s 2.5 150 0.5 180 30
+wait 10
+js cLook(2,150,-2)
+wait 30
+js jade()
+expect 100 of: Redstone :: jade()
+shot jade-trove
+cmd /tp @s -1.5 150 0.5 180 30
+wait 10
+js cLook(-2,150,-2)
+wait 30
+js jade()
+expect Progress: \d+% :: jade()
+expect Resonating :: jade()
+shot jade-resonator
+reload
+wait 60
+cmd /tp @s 0.5 150 0.5 180 30
+wait 10
+js cLook(0,150,-2)
+wait 30
+js jade()
+expect Name: oakbox :: jade()
+cmd /tp @s 2.5 150 0.5 180 30
+wait 10
+js cLook(2,150,-2)
+wait 30
+js jade()
+expect 100 of: Redstone :: jade()
+cmd /tp @s -1.5 150 0.5 180 30
+wait 10
+js cLook(-2,150,-2)
+wait 30
+js jade()
+expect Progress: \d+% :: jade()
+expect ^day runs true :: dayRuns()
+
+# ==================== Crafting Tweaks: its buttons beside the radiant crafting table (CraftingTweaks.init)
+newworld minecraft:flat
+wait 60
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/arcane1122.js").normalize().toAbsolutePath()))
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/arcane1122-more.js").normalize().toAbsolutePath()))
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle true
+cmd /fill -12 149 -12 12 149 8 minecraft:bedrock
+cmd /fill -12 150 -12 12 154 8 minecraft:air
+cmd /gamemode survival @s
+cmd /clear @s
+slot 0
+cmd /tp @s 0.5 150 0.5 180 30
+wait 20
+js K.day=server.overworld().getDayTime(); K.day
+expect ^loaded arcanearchives=true chest=true$ :: loaded("arcanearchives")
+slot 0
+js sGive(0,":radiant_crafting_table",1)
+wait 5
+js cLook(0,149,-2,0.5,1,0.5)
+wait 3
+button 1 2
+wait 12
+js sGive(9,"cobblestone",9)
+wait 5
+slot 8
+js sGive(8,"air",1)
+wait 5
+js cLook(0,150,-2,0.5,0.5,0.5)
+wait 3
+button 1 2
+wait 10
+js cScreen()
+js cButtons()
+expect ^buttons [3-9] :: cButtons()
+shot craftingtweaks
+js cClick(10,0)
+wait 5
+js cClick(1,0)
+wait 10
+js K.g=sMenu(); K.g
+js K.seen=[]; function grid(){var s=sMenu();K.seen.push(s);return s;}
+js cButton(0)
+wait 10
+js grid()
+shot craftingtweaks-0
+js cButton(1)
+wait 10
+js grid()
+shot craftingtweaks-1
+js cButton(2)
+wait 10
+js grid()
+shot craftingtweaks-2
+js cButton(3)
+wait 10
+js grid()
+shot craftingtweaks-3
+# one button moved the stack (rotate or balance), one cleared the grid
+expect ^true$ :: K.seen.some(function(s){return s!=K.g;})
+expect ^true$ :: K.seen.some(function(s){return !/[ :][1-9]=cobblestone/.test(s.split("|")[0]);})
+expect ^all cobblestone 9$ :: sAll("cobblestone")
+close
+wait 10
+reload
+wait 60
+expect ^all cobblestone 9$ :: sAll("cobblestone")
+expect ^day runs true :: dayRuns()
+
+# ==================== Thaumcraft 6: aspects (AspectRegistry) and the Riverflow Tear filling an empty crucible
+newworld minecraft:flat
+wait 60
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/arcane1122.js").normalize().toAbsolutePath()))
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/arcane1122-more.js").normalize().toAbsolutePath()))
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle true
+cmd /fill -12 149 -12 12 149 8 minecraft:bedrock
+cmd /fill -12 150 -12 12 154 8 minecraft:air
+cmd /gamemode survival @s
+cmd /clear @s
+slot 0
+cmd /tp @s 0.5 150 0.5 180 30
+wait 20
+js K.day=server.overworld().getDayTime(); K.day
+expect ^loaded arcanearchives=true thaumcraft=true chest=true$ :: loaded("arcanearchives thaumcraft")
+js function aspects(id){return onServer(function(l,p){var A=Java.type("thaumcraft.api.aspects.Aspect"),a=Java.type("thaumcraft.api.aspects.AspectHelper").getObjectAspects(T(STACKS).view(new IS(item(id))));return "aspects "+id+" magic "+a.getAmount(A.MAGIC)+" light "+a.getAmount(A.LIGHT)+" crystal "+a.getAmount(A.CRYSTAL)+" void "+a.getAmount(A.VOID);});} "ok"
+expect magic 5 light 5 crystal 5 void 0$ :: aspects(":raw_quartz")
+expect magic 10 light 10 crystal 10 void 5$ :: aspects(":shaped_quartz")
+expect light 1 crystal 0 :: aspects(":quartz_sliver")
+js aspects(":radiant_chest")
+js idWith("thaumcraft","crucible")
+slot 0
+js sGive(0,idWith("thaumcraft","crucible"),1)
+wait 5
+js cLook(0,149,-2,0.5,1,0.5)
+wait 3
+button 1 2
+wait 12
+js function cru(){return onServer(function(l,p){var t=tile(l,0,150,-2);return "crucible "+kind(t)+" water "+(t==null?-1:t.tank.getFluidAmount());});} cru()
+expect ^crucible TileCrucible water 0$ :: cru()
+slot 8
+js sGive(8,"air",1)
+wait 5
+js cLook(0,150,-2,0.5,0.5,0.5)
+wait 3
+button 1 2
+wait 10
+expect water 0$ :: cru()
+# with the tear in the bag
+js sGive(20,":rivertear",1)
+wait 5
+js cLook(0,150,-2,0.5,0.5,0.5)
+wait 3
+button 1 2
+wait 10
+expect ^crucible TileCrucible water 1000$ :: cru()
+shot crucible-filled
+js sInv()
+reload
+wait 60
+expect water 1000$ :: cru()
+expect magic 5 light 5 :: aspects(":raw_quartz")
+expect ^day runs true :: dayRuns()
+
+# ==================== Astral Sorcery: the four lightwell catalysts (Liquefaction.init), raw quartz into a lightwell
+newworld minecraft:flat
+wait 60
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/arcane1122.js").normalize().toAbsolutePath()))
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/arcane1122-more.js").normalize().toAbsolutePath()))
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle true
+cmd /fill -12 149 -12 12 149 8 minecraft:bedrock
+cmd /fill -12 150 -12 12 154 8 minecraft:air
+cmd /gamemode survival @s
+cmd /clear @s
+slot 0
+cmd /tp @s 0.5 150 0.5 180 30
+wait 20
+js K.day=server.overworld().getDayTime(); K.day
+expect ^loaded arcanearchives=true astralsorcery=true chest=true$ :: loaded("arcanearchives astralsorcery")
+js function wells(){return onServer(function(l,p){var W=Java.type("hellfirepvp.astralsorcery.common.base.WellLiquefaction"),o=[];"raw_quartz shaped_quartz rivertear mountaintear".split(" ").forEach(function(n){o.push(n+"="+(W.getLiquefactionEntry(T(STACKS).view(new IS(item(":"+n))))!=null));});return "wells "+o.join(" ");});} wells()
+expect ^wells raw_quartz=true shaped_quartz=true rivertear=true mountaintear=true$ :: wells()
+js idWith("astralsorcery","well")
+slot 0
+js sGive(0,idWith("astralsorcery","well"),1)
+wait 5
+js cLook(0,149,-2,0.5,1,0.5)
+wait 3
+button 1 2
+wait 12
+js function well(){return onServer(function(l,p){var t=tile(l,0,150,-2);return "well "+kind(t)+(t==null||!t.getFluidAmount?"":" fluid "+t.getFluidAmount()+" "+(t.getHeldFluid()==null?"-":t.getHeldFluid().getName()));});} well()
+expect ^well TileWell :: well()
+js sGive(0,":raw_quartz",1)
+wait 5
+js cLook(0,150,-2,0.5,0.5,0.5)
+wait 3
+button 1 2
+wait 10
+expect ^all :raw_quartz 0$ :: sAll(":raw_quartz")
+wait 600
+js well()
+shot lightwell
+expect fluid [1-9]\d*  :: well()
+reload
+wait 60
+js well()
+expect fluid [1-9]\d*  :: well()
+expect ^day runs true :: dayRuns()
+
+# ==================== second start: "Enable Arsenal" on, the CraftTweaker bridge off
+js (function(){var p=mc.gameDirectory.toPath().resolve("config/arcanearchives.cfg"),a=String(FILES.readString(p)),b=a.replace('B:"Enable Arsenal"=false','B:"Enable Arsenal"=true');FILES.writeString(p,b);return "arsenal changed "+(a!=b);})()
+js (function(){var d=mc.gameDirectory.toPath().resolve("config"),p=d.resolve("legacyconnector.properties"),a=FILES.exists(p)?String(FILES.readString(p)):"";FILES.writeString(p,a+"\nbridges.crafttweaker1122.enabled=false\n");return "bridge off";})()
+restart
+wait 60
+
+# ==================== CraftTweaker: mods.arcanearchives.GCT removes, adds and replaces gem cutter recipes (GCTTweaker)
+newworld minecraft:flat
+wait 60
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/arcane1122.js").normalize().toAbsolutePath()))
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/arcane1122-more.js").normalize().toAbsolutePath()))
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle true
+cmd /fill -12 149 -12 12 149 8 minecraft:bedrock
+cmd /fill -12 150 -12 12 154 8 minecraft:air
+cmd /gamemode survival @s
+cmd /clear @s
+slot 0
+cmd /tp @s 0.5 150 0.5 180 30
+wait 20
+js K.day=server.overworld().getDayTime(); K.day
+expect ^loaded arcanearchives=true chest=true$ :: loaded("arcanearchives")
+js function names(){var a=T(AA+"recipe.gct.GCTRecipeList").instance.getRecipeList(),o=[],i=a.iterator();while(i.hasNext()){var r=i.next(),g=[],k=r.getIngredients().iterator();while(k.hasNext())g.push(k.next().getCount());o.push(brief(r.getName())+"<"+g.join("+"));}return "recipes "+a.size()+" "+o.join(" ");} names()
+expect ^(?!.*:radiant_tank<)recipes  :: names()
+expect :lc_scene_dirt<2 :: names()
+expect :shaped_quartz<3 :: names()
+js "crafttweaker.log: "+(function(){var p=mc.gameDirectory.toPath().resolve("crafttweaker.log");return FILES.exists(p)?String(FILES.readString(p)).split("\n").filter(function(s){return /ERROR|arcane|GCT/i.test(s);}).slice(0,20).join(" / "):"no file";})()
+slot 0
+js sGive(0,":gemcutters_table",1)
+wait 5
+js cLook(0,149,-2,0.5,1,0.5)
+wait 3
+button 1 2
+wait 12
+slot 8
+js sGive(8,"air",1)
+wait 5
+js sGive(9,":raw_quartz",6)
+wait 5
+js cLook(0,150,-2,0.5,0.5,0.5)
+wait 3
+button 1 2
+wait 10
+expect old GUIGemCuttersTable :: cScreen()
+# the second recipe picture (x = 59, y = 70) is shaped quartz
+js cPress(67,78,0)
+wait 15
+js cMenu()
+shot table-scripted
+expect [ :]0=:shaped_quartz\*1 :: sMenu()
+js cPress(103,26,0)
+wait 10
+js cPress(31,174,0)
+wait 10
+js sInv()
+expect ^all :raw_quartz 3 all :shaped_quartz 1$ :: sAll(":raw_quartz")+" "+sAll(":shaped_quartz")
+close
+wait 10
+reload
+wait 60
+expect ^(?!.*:radiant_tank<)recipes  :: names()
+expect :shaped_quartz<3 :: names()
+expect ^day runs true :: dayRuns()
+
+# ==================== JEI with the arsenal on: the gems are listed
+newworld minecraft:flat
+wait 60
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/arcane1122.js").normalize().toAbsolutePath()))
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/arcane1122-more.js").normalize().toAbsolutePath()))
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle true
+cmd /fill -12 149 -12 12 149 8 minecraft:bedrock
+cmd /fill -12 150 -12 12 154 8 minecraft:air
+cmd /gamemode survival @s
+cmd /clear @s
+slot 0
+cmd /tp @s 0.5 150 0.5 180 30
+wait 20
+js K.day=server.overworld().getDayTime(); K.day
+expect ^loaded arcanearchives=true chest=true$ :: loaded("arcanearchives")
+js function jei(){return Java.type("mezz.jei.common.Internal").getJeiRuntime();} function onC(f){var r="not run";mc.executeBlocking(function(){try{r=String(f());}catch(e){r="error "+e+trace(e);}});log.info("ARC JEI "+r);return r;} "ok"
+js function cats(){return onC(function(){var j=jei(),l=j.getRecipeManager().createRecipeCategoryLookup().includeHidden().get().toList(),o=[];for(var i=0;i<l.size();i++){var c=l.get(i),u=String(c.getRecipeType().getUid()),t=String(c.getTitle().getString());if(/arcane/i.test(u)){var cat=j.getRecipeManager().createRecipeCatalystLookup(c.getRecipeType()).get().toList(),k=[];for(var n=0;n<cat.size();n++)k.push(String(cat.get(n).getIngredient()));o.push(u+" ["+t+"] recipes "+j.getRecipeManager().createRecipeLookup(c.getRecipeType()).get().count()+" catalysts "+k.join(","));}}return "cats "+o.length+": "+o.join(" ; ");});} "ok"
+js function listedInJei(){return onC(function(){var it=jei().getIngredientManager().getAllItemStacks().iterator(),gems=0,all=0,powder=0;while(it.hasNext()){var k=String(BR.ITEM.getKey(it.next().getItem()));if(k.indexOf("arcanearchives:")!=0)continue;all++;if(/gleam|stone$|spindle|tear|way$/.test(k))gems++;if(k.indexOf("chromatic")>=0)powder++;}return "jei items "+all+" gems "+gems+" powder "+powder;});} "ok"
+js function gct(){return "gct "+T(AA+"recipe.gct.GCTRecipeList").instance.getRecipeList().size();} gct()
+expect within 180 ^JEI ready$ :: onC(function(){return jei()!=null?"JEI ready":"no";})
+expect ^jei items [1-9]\d+ gems [1-9]\d* powder 0$ :: listedInJei()
+js cats()
+expect ^true$ :: cats().indexOf("recipes "+gct().substring(4)+" ")>=0
+expect ^day runs true :: dayRuns()
+
+# ==================== row 25 with Baubles on Curios: the socket worn, its gem, its key; the black gem in the charm's fluid slot
+newworld minecraft:flat
+wait 60
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/arcane1122.js").normalize().toAbsolutePath()))
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/arcane1122-more.js").normalize().toAbsolutePath()))
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle true
+cmd /fill -12 149 -12 12 149 8 minecraft:bedrock
+cmd /fill -12 150 -12 12 154 8 minecraft:air
+cmd /gamemode survival @s
+cmd /clear @s
+slot 0
+cmd /tp @s 0.5 150 0.5 180 30
+wait 20
+js K.day=server.overworld().getDayTime(); K.day
+expect ^loaded arcanearchives=true baubles=true chest=true$ :: loaded("arcanearchives baubles")
+js function arsenal(){return "arsenal "+T(AA+"config.ConfigHandler").ArsenalConfig.EnableArsenal;} arsenal()
+expect ^arsenal true$ :: arsenal()
+# the gem goes into the socket in the socket's own screen
+js sGive(0,":gemsocket",1)
+wait 5
+js sGive(9,":phoenixway",1)
+wait 5
+cmd /tp @s 0.5 150 0.5 180 -60
+wait 10
+button 1 2
+wait 15
+js cScreen()
+js cShift(":phoenixway")
+wait 8
+js cMenu()
+close
+wait 10
+expect phoenixway :: sTag(0)
+# the socket goes into the body slot in the screen of Curios
+holdkey curios 2
+wait 20
+js cScreen()
+js cShift(":gemsocket")
+wait 10
+shot curios-socket
+close
+wait 10
+js function worn(){return onServer(function(l,p){var r=Java.type("top.theillusivec4.curios.api.CuriosApi").getCuriosInventory(p).get().findFirstCurio(item(":gemsocket"));return r.isPresent()?"worn "+r.get().slotContext().identifier()+" "+tagOf(r.get().stack()):"worn nothing";});} worn()
+expect ^worn body .*phoenixway :: worn()
+expect ^all :gemsocket 0$ :: sAll(":gemsocket")
+wait 10
+shot socket-hud
+# into the fire
+cmd /setblock 0 149 0 minecraft:netherrack
+cmd /setblock 0 150 0 minecraft:fire
+wait 15
+js function burn(){return onServer(function(l,p){var e=p.getEffect(Java.type("net.minecraft.world.effect.MobEffects").FIRE_RESISTANCE);return "fire "+(e==null?"no resistance":"resistance "+e.getDuration())+" health "+p.getHealth();});} burn()
+expect ^fire resistance (5\d\d|600) health 20 :: burn()
+expect charge:63\b :: worn()
+shot socket-fire
+cmd /setblock 0 150 0 minecraft:air
+js worn()
+# the key of the socket (bound as in the controls screen)
+js bindKey("gui.keybinds.socket","k")
+wait 5
+holdkey gui.keybinds.socket 2
+wait 20
+js cScreen()
+expect old GUIGemSocket :: cScreen()
+js cMenu()
+expect 37=:phoenixway :: cMenu()
+shot socket-screen-worn
+close
+wait 10
+reload
+wait 60
+expect ^worn body .*phoenixway :: worn()
+expect charge:63\b :: worn()
+# the black gem in the fluid slot of the devouring charm is charged to the full
+js sClear()
+js sGive(0,":devouring_charm",1)
+wait 5
+js sGem(9,":parchtear",5)
+wait 8
+cmd /tp @s 0.5 150 0.5 180 -60
+wait 10
+button 1 2
+wait 15
+js cShift(":parchtear",0,36)
+wait 10
+js cMenu()
+expect 36=:parchtear :: sMenu()
+close
+wait 10
+expect charge:8000\b :: onServer(function(l,p){var v=p.getInventory(),w=item(":parchtear");for(var i=0;i<36;i++)if(v.getItem(i).getItem()==w)return "parch "+tagOf(v.getItem(i));return "no parchtear";})
+expect ^day runs true :: dayRuns()
+logabsent NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError

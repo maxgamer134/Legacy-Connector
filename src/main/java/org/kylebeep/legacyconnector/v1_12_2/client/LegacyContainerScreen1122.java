@@ -24,7 +24,7 @@ public class LegacyContainerScreen1122 extends AbstractContainerScreen<LegacyMen
     private final KeyRouter1122 keys = new KeyRouter1122();
     private boolean failed;
     private GuiGraphics graphics;
-    /** The GUI overrides drawSlot: slots are drawn through it, as 1.12's drawScreen drew them. */
+    /** The GUI overrides drawSlot, or a mixin is in GuiContainer: slots are drawn through it, as 1.12's drawScreen drew them. */
     private final boolean customSlotDraw;
     private boolean slotDrawFailed;
     /** The GUI overrides handleMouseClick: 1.12 sent every slot click through it, so it may send a packet of its own or change the click. */
@@ -40,7 +40,8 @@ public class LegacyContainerScreen1122 extends AbstractContainerScreen<LegacyMen
         this.customKeys = legacy != null && readsKeys(legacy.getClass());
         this.customSlotHover = legacy != null && (LegacyMenu1122.overrides(legacy, "isMouseOverSlot",
                 legacyconnector.v1_12_2.net.minecraft.inventory.Slot.class, int.class, int.class) || MergedHandlers.in(GuiContainer.class));
-        this.customSlotDraw = legacy != null && LegacyMenu1122.overrides(legacy, "drawSlot", legacyconnector.v1_12_2.net.minecraft.inventory.Slot.class);
+        this.customSlotDraw = legacy != null && (LegacyMenu1122.overrides(legacy, "drawSlot", legacyconnector.v1_12_2.net.minecraft.inventory.Slot.class)
+                || WindowSlots1122.mixedInto());
         this.customSlotClick = legacy != null && LegacyMenu1122.overrides(legacy, "handleMouseClick", legacyconnector.v1_12_2.net.minecraft.inventory.Slot.class,
                 int.class, int.class, legacyconnector.v1_12_2.net.minecraft.inventory.ClickType.class);
         if (legacy != null) legacy.mcc$attach(this);
@@ -115,6 +116,7 @@ public class LegacyContainerScreen1122 extends AbstractContainerScreen<LegacyMen
     private int dragKind;
 
     private void syncSlots() {
+        menu.mcc$followSlots();
         for (var slot : menu.slots) if (slot instanceof LegacySlot1122 ls) ls.syncPosition();
     }
 

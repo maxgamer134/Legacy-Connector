@@ -65,6 +65,42 @@ class ObjTextures1122Test {
         }
     }
 
+    /** A material may name a picture of the game: it is written with the name it has today, the mod's own keep theirs. */
+    @Test
+    void theGamesOwnPicturesHaveTheirNamesOfToday() {
+        GameForTests.boot();
+        String mtl = ObjAssets1122.withTextures("newmtl bars\nmap_Kd minecraft:blocks/iron_bars\nnewmtl wood\nmap_Kd minecraft:blocks/planks_oak\n"
+                + "newmtl own\nmap_Kd testmod:blocks/iron_bars\n", "testmod", new com.google.gson.JsonObject());
+        assertTrue(mtl.contains("newmtl bars\nmap_Kd minecraft:block/iron_bars\n"), mtl);
+        assertTrue(mtl.contains("newmtl wood\nmap_Kd minecraft:block/oak_planks\n"), mtl);
+        assertTrue(mtl.contains("newmtl own\nmap_Kd testmod:blocks/iron_bars\n"), mtl);
+        assertEquals("minecraft:item/bucket", ObjAssets1122.sprite("minecraft:items/bucket_empty", "testmod"));
+        // the game had these only after 1.7.10
+        assertEquals("minecraft:block/diorite", ObjAssets1122.sprite("minecraft:blocks/stone_diorite", "testmod"));
+        assertEquals("minecraft:item/totem_of_undying", ObjAssets1122.sprite("minecraft:items/totem.png", "testmod"));
+    }
+
+    /** Every name of the table leads to the picture it stands for, for a model's material and for a mod that asks the atlas. */
+    @Test
+    void everyPictureOfTheOldGameIsFound() throws Exception {
+        GameForTests.boot();
+        var wrong = new java.util.ArrayList<String>();
+        int seen = 0;
+        try (var in = VanillaTextures1122.class.getResourceAsStream("/legacyconnector/resource/vanilla-texture-renames.tsv")) {
+            for (String line : new String(in.readAllBytes(), StandardCharsets.UTF_8).split("\\R")) {
+                String[] f = line.split("\t");
+                if (line.startsWith("#") || f.length < 3) continue;
+                seen++;
+                String old = f[0] + "s/" + f[1], sprite = VanillaTextures1122.sprite(old);
+                boolean found = VanillaTextures1122.class.getResource("/assets/minecraft/textures/" + sprite.substring(sprite.indexOf(':') + 1) + ".png") != null;
+                if (!found && !sprite.startsWith("legacyconnector:")) wrong.add(old + " -> " + sprite);
+                if (!org.kylebeep.legacyconnector.v1_12_2.client.Sprites1122.modernName("minecraft:" + old).toString().equals(sprite)) wrong.add("asked by name: " + old);
+            }
+        }
+        assertTrue(seen > 400, "names read: " + seen);
+        assertEquals(java.util.List.of(), wrong);
+    }
+
     @Test
     void aNameWithoutADomainIsTheGames() {
         GameForTests.boot();

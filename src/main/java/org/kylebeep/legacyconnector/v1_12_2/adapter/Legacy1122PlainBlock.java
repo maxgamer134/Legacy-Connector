@@ -75,6 +75,12 @@ public class Legacy1122PlainBlock extends net.minecraft.world.level.block.Block 
         Legacy1122BlockCore.defineStates(builder);
     }
 
+    /** The state of metadata 0, which 1.12.2's {@code Block.getStateForPlacement} makes of an item without subtypes: not always the default state. */
+    @Override
+    public BlockState getStateForPlacement(net.minecraft.world.item.context.BlockPlaceContext context) {
+        return stateForMeta(0);
+    }
+
     @Override
     public String getDescriptionId() {
         Legacy1122BlockCore c = core;

@@ -1,0 +1,380 @@
+# Arcane Archives 0.2.0.25 (1.12.2), the workshop and the network: the gem cutter's table, the radiant crafting table, the resonator that grows quartz, the brazier that sorts into
+# chest and trove, the manifest and the monitoring crystal, raw quartz that turns a chest into a radiant one, the amphora, the charm that devours what is picked up.
+#   NOPERF=1 tools/dev/verify-client.sh arcanearchives1122-network
+mods: 1.12.2 arcanearchives-0.2.0.25
+mods: 1.12.2 mysticallib-1.12.2-1.13
+failures: all
+js load(String(server.getServerDirectory().toAbsolutePath().resolve("../../tools/dev/verify/scenarios/arcane1122.js").normalize().toAbsolutePath()))
+cmd /gamerule doMobSpawning false
+cmd /fill -4 149 -8 60 149 8 minecraft:bedrock
+cmd /gamemode survival @s
+cmd /clear @s
+slot 0
+js K.t0=server.overworld().getGameTime(); K.t0
+wait 40
+js K.time="frozen "+server.tickRateManager().isFrozen()+" runs "+(server.overworld().getGameTime()-K.t0>=20); K.time
+expect ^frozen false runs true$ :: K.time
+# ---- the gem cutter's table, two blocks wide
+cmd /tp @s 0.5 150 0.5 180 30
+js sGive(0,":gemcutters_table",1)
+wait 5
+js cLook(0,149,-2,0.5,1,0.5)
+wait 3
+button 1 2
+wait 8
+expect ^:gemcutters_table .* tile GemCuttersTableTileEntity net mine$ :: sBlock(0,150,-2)
+js "left "+sBlock(-1,150,-2)+" right "+sBlock(1,150,-2)
+expect gemcutters_table.*tile none|gemcutters_table .*gemcutters_table :: sBlock(-1,150,-2)+" "+sBlock(1,150,-2)
+js onServer(function(l,p){var a=T(AA+"recipe.gct.GCTRecipeList").instance.getRecipeList(),o=[],i=a.iterator();while(i.hasNext()){var r=i.next(),g=[],k=r.getIngredients().iterator();while(k.hasNext())g.push(k.next().getCount());o.push(brief(r.getName())+"="+old(r.getRecipeOutput())+"<"+g.join("+"));}return "recipes "+a.size()+" "+o.join(" ");})
+js sGive(0,"air");sGive(9,":raw_quartz",16);sGive(10,"dirt",5);sInv()
+wait 5
+js cLook(0,150,-2)
+wait 3
+button 1 2
+wait 15
+expect old GUIGemCuttersTable slots 62 :: cScreen()
+expect 0=:radiant_dust\*2 :: cMenu()
+shot table
+js cClick(0,0)
+wait 8
+expect ^all :raw_quartz 15$ :: sAll(":raw_quartz")
+expect mouse :radiant_dust\*2$ :: sMenu()
+expect mouse :radiant_dust\*2$ :: cMenu()
+js cClick(5,0)
+wait 5
+js cShift("dirt",1,37)
+wait 5
+expect ^holds 0=dirt\*5$ :: sHolds(0,150,-2)
+# what lies in the table counts as well: 15 quartz moved into it, one shift click makes dust of all of them
+js cShift(":raw_quartz",1,37)
+wait 8
+expect ^holds 0=dirt\*5 1=:raw_quartz\*15$ :: sHolds(0,150,-2)
+js cClick(0,0,"QUICK_MOVE")
+wait 10
+js sMenu()
+js cMenu()
+expect ^has .*:radiant_dust\*\d+ :: sInv()
+js sInv()
+js K.dust=sAll(":radiant_dust")+" "+sAll(":raw_quartz")+" "+sHolds(0,150,-2)
+# the second recipe: shaped quartz from two raw
+js sGive(9,":raw_quartz",6);1
+wait 5
+js cClick(60,0)
+wait 10
+js cMenu()
+expect 0=:shaped_quartz\*1 :: sMenu()
+js cClick(0,0)
+wait 8
+expect mouse :shaped_quartz\*1$ :: sMenu()
+js cClick(4,0)
+wait 5
+close
+wait 5
+js sInv()
+js K.table=sHolds(0,150,-2); K.table
+# ---- the radiant crafting table
+cmd /tp @s 5.5 150 0.5 180 30
+js sClear()
+js sGive(0,":radiant_crafting_table",1)
+wait 5
+js cLook(5,149,-2,0.5,1,0.5)
+wait 3
+button 1 2
+wait 8
+expect ^:radiant_crafting_table .* tile RadiantCraftingTableTileEntity net mine$ :: sBlock(5,150,-2)
+js sGive(0,"air");sGive(9,"oak_planks",20);sGive(10,"stick",7)
+wait 5
+js cLook(5,150,-2)
+wait 3
+button 1 2
+wait 15
+expect old GUIRadiantCraftingTable slots 49 :: cScreen()
+# planks in the upper row, sticks below them: a wooden pickaxe
+js cClick(10,0);cClick(1,1);cClick(2,1);cClick(3,1);cClick(10,0);cClick(11,0);cClick(5,1);cClick(8,1);cClick(11,0);cMenu()
+wait 8
+expect 0=wooden_pickaxe\*1 :: sMenu()
+expect 0=wooden_pickaxe\*1 :: cMenu()
+shot crafting
+js cClick(0,0)
+wait 8
+expect 10=oak_planks\*17 11=stick\*5 \| mouse wooden_pickaxe\*1$ :: sMenu()
+js cClick(20,0)
+wait 5
+# a place at the side remembers the last recipe made (shift) or the one that lies there, and makes it again from what the player has: 17 planks and 5 sticks
+js cClick(10,0);cClick(1,1);cClick(2,1);cClick(3,1);cClick(10,0);cClick(11,0);cClick(5,1);cClick(8,1);cClick(11,0);cMenu()
+wait 8
+js cPress(182,24)
+wait 10
+js cMenu()
+expect 46=wooden_pickaxe\*1 :: cMenu()
+js cPress(182,24)
+wait 10
+js sMenu()
+expect ^all wooden_pickaxe 2$ :: sAll("wooden_pickaxe")
+js sAll("oak_planks")+" "+sAll("stick")
+shot crafting-memory
+js K.grid=sHolds(5,150,-2); K.grid
+close
+wait 8
+expect ^true$ :: sHolds(5,150,-2)==K.grid
+# ---- the resonator: it grows a cluster in 6000 ticks; three to a network, the fourth is refused
+cmd /tp @s 10.5 150 0.5 180 30
+js sClear()
+js sGive(0,":radiant_resonator",1)
+wait 5
+js cLook(10,149,-2,0.5,1,0.5)
+wait 3
+button 1 2
+wait 8
+js sGive(0,":radiant_resonator",1)
+wait 5
+js cLook(9,149,-2,0.5,1,0.5)
+wait 3
+button 1 2
+wait 8
+js sGive(0,":radiant_resonator",1)
+wait 5
+js cLook(11,149,-2,0.5,1,0.5)
+wait 3
+button 1 2
+wait 8
+js sGive(0,":radiant_resonator",1)
+wait 5
+js cLook(12,149,-2,0.5,1,0.5)
+wait 3
+button 1 2
+wait 8
+expect ^:radiant_resonator .* tile RadiantResonatorTileEntity net mine$ :: sBlock(10,150,-2)
+expect ^:radiant_resonator :: sBlock(11,150,-2)
+expect ^air :: sBlock(12,150,-2)
+expect ^has 0=:radiant_resonator\*1$ :: sInv()
+js function grown(){return onServer(function(l,p){return "grown "+[9,10,11].map(function(x){return tile(l,x,150,-2).getPercentageComplete();}).join(" ")+" above "+[9,10,11].map(function(x){return brief(BR.BLOCK.getKey(l.getBlockState(at(x,151,-2)).getBlock()));}).join(" ");});} grown()
+shot resonators
+cmd /tick sprint 3000
+expect within 120 ^grown (4[89]|5\d) :: grown()
+expect ^signal [78]$ :: sSignal(10,150,-2)
+cmd /tick sprint 3200
+expect within 120 above :raw_quartz_cluster :raw_quartz_cluster :raw_quartz_cluster$ :: grown()
+expect ^signal 15$ :: sSignal(10,150,-2)
+shot clusters
+# they stand on their stem: the state is the one that faces up
+expect ^metas 1 1 1$ :: onServer(function(l,p){return "metas "+[9,10,11].map(function(x){return metaOf(l.getBlockState(at(x,151,-2)));}).join(" ");})
+js sGive(0,"iron_pickaxe",1)
+wait 5
+js cLook(10,151,-2)
+wait 3
+button 0 30
+wait 30
+expect ^air :: sBlock(10,151,-2)
+expect ^all :raw_quartz 1$ :: sAll(":raw_quartz")
+# ---- raw quartz makes radiant ones of a chest with its contents, and of a workbench
+cmd /tp @s 16.5 150 0.5 180 30
+cmd /setblock 16 150 -2 minecraft:chest[facing=south]{Items:[{Slot:0b,id:"minecraft:diamond",count:9},{Slot:26b,id:"minecraft:iron_sword",count:1,components:{"minecraft:damage":7}}]}
+cmd /setblock 18 150 -2 minecraft:crafting_table
+js sClear();sGive(0,":raw_quartz",5)
+wait 5
+js sShift(true)
+wait 5
+js cLook(16,150,-2)
+wait 3
+button 1 2
+wait 10
+js cLook(18,150,-2)
+wait 3
+button 1 2
+wait 10
+js sShift(false)
+wait 5
+expect ^:radiant_chest .*RadiantChestTileEntity net mine$ :: sBlock(16,150,-2)
+expect ^holds .*diamond\*9 :: sHolds(16,150,-2)
+expect iron_sword\*1 :: sHolds(16,150,-2)
+expect ^:radiant_crafting_table .*net mine$ :: sBlock(18,150,-2)
+js sInv()
+expect ^has 0=:raw_quartz\*[1-4]$ :: sInv()
+# ---- the brazier: what is given to it, falls into it or is piped into it goes where its like lies
+cmd /tp @s 22.5 150 0.5 180 30
+js sClear()
+js sGive(0,":radiant_trove",1)
+wait 5
+js cLook(21,149,-2,0.5,1,0.5)
+wait 3
+button 1 2
+wait 8
+js sGive(0,":brazier_of_hoarding",1)
+wait 5
+js cLook(24,149,-2,0.5,1,0.5)
+wait 3
+button 1 2
+wait 8
+expect ^:brazier_of_hoarding .* tile BrazierTileEntity net mine$ :: sBlock(24,150,-2)
+js sPipe(21,150,-2,null,"emerald",10)
+js sPipe(16,150,-2,null,"cobblestone",10)
+js sClear();sGive(0,"emerald",30);sGive(9,"emerald",40);sGive(10,"cobblestone",50);sGive(11,"apple",3);sInv()
+wait 30
+js cLook(24,150,-2,0.5,0.4,0.5)
+wait 3
+expect brazier :: cSees()
+button 1 2
+wait 20
+expect ^trove emerald 40 :: sTrove(21,150,-2)
+expect ^has 9=emerald\*40 10=cobblestone\*50 11=apple\*3$ :: sInv()
+js sGive(0,"emerald",1);1
+wait 20
+# twice within 300 ms, as the game sends a click
+js onClient(function(l,p){var h=mc.hitResult,H=T("net.minecraft.world.InteractionHand").MAIN_HAND;if(String(h.getType())!="BLOCK")return "no block";mc.gameMode.useItemOn(p,H,h);mc.gameMode.useItemOn(p,H,h);return "clicked twice";})
+wait 20
+js sTrove(21,150,-2)
+# the plain ones in the inventory stay: the mod puts an empty tag on the stack it remembers, which the old game does not count as the same item
+expect ^all emerald 40$ :: sAll("emerald")
+expect ^trove emerald 41 :: sTrove(21,150,-2)
+js onServer(function(l,p){var E=T("net.minecraft.world.entity.item.ItemEntity");["cobblestone","apple"].forEach(function(n){var e=new E(l,24.5,152,-1.5,new IS(item(n),n=="apple"?3:50));e.setDeltaMovement(0,0,0);l.addFreshEntity(e);});p.getInventory().clearContent();return "fell";})
+wait 60
+js sDrops()
+expect ^holds .*cobblestone\*60 :: sHolds(16,150,-2)
+expect apple\*3 :: sHolds(16,150,-2)
+js K.brazier=sPipe(24,150,-2,"UP","emerald",64); K.brazier
+expect ^trove emerald 105 :: sTrove(21,150,-2)
+js sGive(0,":scepter_manipulation",1)
+wait 5
+button 1 2
+wait 15
+expect old GUIBrazier :: cScreen()
+shot brazier-screen
+close
+wait 5
+# ---- the manifest lists all of it
+js sClear();sGive(0,":manifest",1)
+wait 30
+cmd /tp @s 19.5 150 5.5 180 15
+wait 10
+button 1 2
+wait 30
+expect old GUIManifest slots [1-9] :: cScreen()
+js function listed(){return onClient(function(l,p){var h=T(AA+"data.DataHelper").getClientNetwork(p.getUUID()).getManifestHandler(),o=[];for(var i=0;i<60;i++){var s=h.getStackInSlot(i);if(!s.isEmpty())o.push(old(s));}return "manifest "+o.join(" ");});} listed()
+expect emerald\*105 :: listed()
+expect cobblestone\*60 :: listed()
+expect diamond\*9 :: listed()
+shot manifest
+js onClient(function(l,p){var m=p.containerMenu,h=T(AA+"data.DataHelper").getClientNetwork(p.getUUID()).getManifestHandler();for(var i=0;i<60;i++)if(old(h.getStackInSlot(i)).indexOf("emerald*")==0){var s=mc.screen,o=T("legacyconnector.v1_12_2.net.minecraft.client.Minecraft").mcc$get$currentScreen(T("legacyconnector.v1_12_2.net.minecraft.client.Minecraft").getMinecraft());K.mx=s.getGuiLeft()+12+(i%9)*18+8;K.my=s.getGuiTop()+30+Math.floor(i/9)*18+8;return "emerald at "+i+" "+K.mx+" "+K.my;}return "no emerald";})
+js onClient(function(l,p){var s=mc.screen;s.mouseClicked(K.mx,K.my,0);if(mc.screen==s)s.mouseReleased(K.mx,K.my,0);return "clicked";})
+wait 10
+js onClient(function(l,p){return "tracked "+T(AA+"util.ManifestTrackingUtils").getPositions(0).size();})
+expect ^tracked 1$ :: onClient(function(l,p){return "tracked "+T(AA+"util.ManifestTrackingUtils").getPositions(0).size();})
+expect ^SCREEN none$ :: cScreen()
+shot lines
+# ---- the monitoring crystal reads a chest of the game
+cmd /setblock 28 150 -2 minecraft:chest[facing=south]{Items:[{Slot:3b,id:"minecraft:lapis_lazuli",count:21}]}
+cmd /tp @s 28.5 150 0.5 180 15
+js sGive(0,":monitoring_crystal",1)
+wait 5
+js sShift(true)
+wait 5
+js cLook(28,150,-2,0.5,0.5,0.9)
+wait 3
+button 1 2
+wait 3
+js sShift(false)
+wait 10
+expect ^:monitoring_crystal .*net mine$ :: sBlock(28,150,-1)
+js sGive(0,":manifest",1)
+wait 30
+cmd /tp @s 28.5 150 4.5 180 -20
+wait 10
+button 1 2
+wait 30
+js listed()
+expect dye\*21 :: listed()
+close
+# ---- the amphora on a tank: fills from a source, empties as one
+cmd /tp @s 34.5 150 0.5 180 30
+js sClear()
+js sGive(0,":radiant_tank",1)
+wait 5
+js cLook(34,149,-2,0.5,1,0.5)
+wait 3
+button 1 2
+wait 8
+js sFluid(34,150,-2,"minecraft:water",3000)
+cmd /setblock 36 149 -2 minecraft:water
+js sGive(0,":radiant_amphora",1)
+wait 5
+js sShift(true)
+wait 5
+js cLook(34,150,-2)
+wait 3
+button 1 2
+wait 5
+js sShift(false)
+wait 5
+js sData(0)
+expect homeTank :: sData(0)
+js cLook(36,149,-2,0.5,0.9,0.5)
+wait 3
+button 1 2
+wait 15
+expect ^tank water 4000 :: sTank(34,150,-2)
+expect ^air :: sBlock(36,149,-2)
+# a click into the air turns it round
+cmd /tp @s 34.5 150 0.5 180 -40
+wait 10
+button 0 2
+wait 10
+expect mode:0 :: sData(0)
+js cLook(36,149,-3,0.5,1,0.5)
+wait 3
+button 1 2
+wait 15
+expect ^tank water 3000 :: sTank(34,150,-2)
+expect ^water :: sBlock(36,150,-3)
+shot amphora
+cmd /setblock 36 150 -3 minecraft:air
+# ---- the charm: what is on its list vanishes when it is picked up
+cmd /tp @s 42.5 150 0.5 180 0
+js sClear();sGive(0,":devouring_charm",1);sGive(9,"gravel",3);sGive(10,"bread",7)
+wait 20
+button 1 2
+wait 15
+expect old GUIDevouringCharm slots 49 :: cScreen()
+shot charm
+# the upper half swallows for good what is put into it; the back holds the list
+js cShift("bread",0,36)
+wait 8
+js sMenu()
+js cPress(10,66)
+wait 5
+js onClient(function(l,p){return "flipped "+T("legacyconnector.v1_12_2.net.minecraft.client.Minecraft").getMinecraft().player.openContainer.FLIPPED;})
+js cClick(0,0)
+wait 5
+js cMenu()
+js cPress(66,107)
+wait 8
+shot charm-back
+js sMenu()
+js cClick(0,0)
+wait 5
+close
+wait 5
+js sInv()
+js sData(0)
+expect gravel :: sData(0)
+js onServer(function(l,p){var E=T("net.minecraft.world.entity.item.ItemEntity");["gravel","sugar"].forEach(function(n){var e=new E(l,p.getX(),p.getY()+1,p.getZ(),new IS(item(n),12));e.setNoPickUpDelay();l.addFreshEntity(e);});return "fell";})
+wait 40
+js sInv()
+expect ^all sugar 12$ :: sAll("sugar")
+expect ^all gravel 3$ :: sAll("gravel")
+# ---- all of it after closing and opening the world
+js function state(){return [sHolds(0,150,-2),sHolds(5,150,-2),sHolds(16,150,-2),sTrove(21,150,-2),sTank(34,150,-2),sBlock(24,150,-2),sBlock(28,150,-1),sBlock(10,150,-2)].join(" / ");} K.state=state(); K.state
+reload
+wait 60
+js state()
+expect ^true$ :: state()==K.state
+js sClear();sGive(0,":manifest",1)
+cmd /tp @s 19.5 150 5.5 180 15
+wait 40
+button 1 2
+wait 30
+js listed()
+expect emerald\*105 :: listed()
+expect dye\*21 :: listed()
+close
+logabsent NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError

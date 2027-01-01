@@ -134,10 +134,21 @@ public final class LegacySlot1122 extends Slot {
         return p == null || legacy().canTakeStack(p);
     }
 
+    /** How many a number key takes, told before they are taken (a crafting slot counts them as made). */
+    @Override
+    protected void onSwapCraft(int amount) {
+        legacy().mcc$swapCraft(amount);
+    }
+
+    /** The old slot is given the stack the player gets, not a copy: what it writes onto it or takes off it (its maker, a toll) stays so. */
     @Override
     public void onTake(Player player, net.minecraft.world.item.ItemStack stack) {
         EntityPlayer p = player(player);
-        if (p != null) legacy().onTake(p, Stacks1122.fromModern(stack));
+        if (p == null) return;
+        var given = container != null && container.mcc$menu instanceof LegacyMenu1122 menu ? menu.mcc$given(stack) : stack;
+        ItemStack taken = Stacks1122.view(given);
+        legacy().onTake(p, taken);
+        Stacks1122.toModernLive(taken); // the tag of a view is written back here
     }
 
     @Override

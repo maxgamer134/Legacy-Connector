@@ -1,0 +1,150 @@
+# Arcane Archives 0.2.0.25 (1.12.2) on a DEDICATED server with a client: the blocks are placed by hand, filled, opened and clicked, the manifest lists them, a second player shares the network;
+# the server stops, starts again, and everything is as it was.
+#   MINECRAFT_EULA=true NOPERF=1 tools/dev/verify-client.sh arcanearchives1122-server
+mods: 1.12.2 arcanearchives-0.2.0.25
+mods: 1.12.2 mysticallib-1.12.2-1.13
+server:
+failures: all
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/arcane1122.js").normalize().toAbsolutePath()))
+connect
+wait 100
+serverexpect ^loaded$ :: load(String(server.getServerDirectory().toAbsolutePath().resolve("../../tools/dev/verify/scenarios/arcane1122.js").normalize()))
+cmd /gamerule doMobSpawning false
+cmd /fill -4 149 -8 30 149 8 minecraft:bedrock
+cmd /gamemode survival @s
+cmd /clear @s
+slot 0
+cmd /tp @s 0.5 150 0.5 180 30
+wait 20
+serverexpect ^slot :: sGive(0,":radiant_chest",1)
+wait 8
+js cLook(0,149,-2,0.5,1,0.5)
+wait 3
+button 1 2
+wait 12
+serverexpect ^slot :: sGive(0,":radiant_trove",1)
+wait 8
+js cLook(2,149,-2,0.5,1,0.5)
+wait 3
+button 1 2
+wait 12
+serverexpect ^slot :: sGive(0,":radiant_tank",1)
+wait 8
+js cLook(-2,149,-2,0.5,1,0.5)
+wait 3
+button 1 2
+wait 12
+serverexpect ^:radiant_chest .* net mine$ :: sBlock(0,150,-2)
+serverexpect ^:radiant_trove .* net mine$ :: sBlock(2,150,-2)
+serverexpect ^:radiant_tank .* net mine$ :: sBlock(-2,150,-2)
+serverexpect ^piped 1000 of 1000 :: sPipe(0,150,-2,null,"cobblestone",1000)
+serverexpect ^piped 30000 of 30000 :: sPipe(2,150,-2,null,"redstone",30000)
+serverexpect ^filled 9000$ :: sFluid(-2,150,-2,"minecraft:lava",9000)
+wait 20
+expect ^trove redstone 30000 :: cTrove(2,150,-2)
+expect ^tank lava 9000 :: cTank(-2,150,-2)
+shot server-blocks
+serverexpect ^cleared$ :: sClear()
+serverexpect ^slot :: sGive(9,"diamond",40)
+wait 8
+js cLook(0,150,-2)
+wait 3
+button 1 2
+wait 20
+expect old GUIRadiantChest slots 90 :: cScreen()
+expect cobblestone\*256 :: cMenu()
+js cShift("diamond",54)
+wait 20
+serverexpect diamond\*40 :: sHolds(0,150,-2)
+js cShift("cobblestone",0,54)
+wait 20
+# the original moves the whole slot of 256, in stacks of 64
+serverexpect ^all cobblestone 256$ :: sAll("cobblestone")
+expect ^has .*cobblestone\*64 :: cInv()
+shot server-chest
+close
+wait 10
+serverexpect ^cleared$ :: sClear()
+# its front is the west side: stand before it, click the middle
+cmd /tp @s 1.5 150 -1.5 -90 30
+wait 15
+js cLook(2,150,-2,0.2,0.5,0.5)
+wait 15
+shot server-trove-front
+button 0 1
+wait 15
+serverexpect ^all redstone (1|64)$ :: sAll("redstone")
+serverexpect ^(players 2|error) :: joinFriend()
+serverexpect ^friend .* net friend$ :: fPlace(":radiant_chest",6,150,-2)
+serverexpect ^piped 33 of 33 :: sPipe(6,150,-2,null,"lapis_lazuli",33)
+serverexpect ^slot :: sGive(0,":manifest",1)
+wait 8
+cmd /tp @s 0.5 150 3.5 180 -30
+wait 20
+button 1 2
+wait 40
+expect old GUIManifest :: cScreen()
+expect cobblestone\*744 :: listed()
+expect redstone\*29\d\d\d :: listed()
+# and the window itself has them in its slots, not only the mod's list
+expect old GUIManifest slots [1-9] :: cScreen()
+expect cobblestone :: cShown()
+expect redstone :: cShown()
+expect diamond :: cShown()
+expect ^(?!.*dye) :: listed()
+shot server-manifest
+close
+wait 5
+# a letter of invitation made here: what the mod writes onto the stack as it is taken reaches the player, and stays
+cmd /tp @s 20.5 150 0.5 180 30
+wait 20
+serverexpect ^cleared$ :: sClear()
+serverexpect ^slot :: sGive(0,":gemcutters_table",1)
+wait 8
+js cLook(20,149,-2,0.5,1,0.5)
+wait 3
+button 1 2
+wait 12
+serverexpect ^cleared$ :: sClear()
+serverexpect ^slot :: sGive(9,"paper",6)
+serverexpect ^slot :: sGive(10,":radiant_dust",2)
+serverexpect ^slot :: sGive(11,"light_blue_dye",2)
+wait 8
+js cLook(20,150,-2)
+wait 3
+button 1 2
+wait 20
+expect old GUIGemCuttersTable :: cScreen()
+serverexpect ^recipe :: onServer(function(l,p){for(var x=18;x<23;x++){var t=tile(l,x,150,-2);if(t==null||t.setRecipe===undefined)continue;var L=T(AA+"recipe.gct.GCTRecipeList").instance.getRecipeList();for(var i=0;i<L.size();i++)if(brief(L.get(i).getName())==":letter_invitation"){t.setRecipe(i);p.containerMenu.broadcastChanges();return "recipe "+i;}}return "none";})
+wait 5
+js cClick(1,0);cClick(1,0)
+wait 10
+shot server-table
+js cClick(0,0)
+wait 10
+js cClick(20,0)
+wait 10
+js cClick(0,0,"SWAP")
+wait 10
+serverexpect ^letters 2 made 2$ :: letters()
+close
+wait 5
+serverexpect ^chest .* trove .* tank .* :: K.state="chest "+sHolds(0,150,-2)+" "+sTrove(2,150,-2)+" "+sTank(-2,150,-2)
+js K.before=cTrove(2,150,-2)+" "+cTank(-2,150,-2); K.before
+serverrestart
+wait 100
+serverexpect ^loaded$ :: load(String(server.getServerDirectory().toAbsolutePath().resolve("../../tools/dev/verify/scenarios/arcane1122.js").normalize()))
+expect ^true$ :: cTrove(2,150,-2)+" "+cTank(-2,150,-2)==K.before
+serverexpect cobblestone\*168 .*diamond\*40|diamond\*40 :: sHolds(0,150,-2)
+serverexpect ^trove redstone 29\d\d\d :: sTrove(2,150,-2)
+serverexpect ^tank lava 9000 :: sTank(-2,150,-2)
+serverexpect ^letters 2 made 2$ :: letters()
+serverexpect ^slot :: sGive(0,":manifest",1)
+cmd /tp @s 0.5 150 3.5 180 -30
+wait 20
+button 1 2
+wait 40
+expect cobblestone\*744 :: listed()
+close
+logabsent NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError
+serverlogabsent NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|invalid dist

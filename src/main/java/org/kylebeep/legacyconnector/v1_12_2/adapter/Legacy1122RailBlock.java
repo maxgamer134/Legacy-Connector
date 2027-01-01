@@ -143,7 +143,7 @@ public class Legacy1122RailBlock extends BaseRailBlock implements Legacy1122Bloc
      */
     @Override
     public BlockState getStateForPlacement(net.minecraft.world.item.context.BlockPlaceContext context) {
-        return defaultBlockState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED,
+        return stateForMeta(0).setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED,
                 context.getLevel().getFluidState(context.getClickedPos()).getType() == net.minecraft.world.level.material.Fluids.WATER);
     }
 
