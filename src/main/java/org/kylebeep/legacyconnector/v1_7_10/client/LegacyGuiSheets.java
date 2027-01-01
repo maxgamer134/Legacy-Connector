@@ -26,6 +26,7 @@ public final class LegacyGuiSheets {
         else if (location.equals(LegacyWidgets.LOCATION)) LegacyWidgets.ensure();
         else if (location.equals(LegacyToastSheet.LOCATION)) LegacyToastSheet.ensure();
         else if (location.equals(LegacyBossBarSheet.LOCATION)) LegacyBossBarSheet.ensure();
+        else if (location.equals(org.kylebeep.legacyconnector.core.client.LegacyTitleSheet.LOCATION)) org.kylebeep.legacyconnector.core.client.LegacyTitleSheet.ensure();
         else if (location.equals(org.kylebeep.legacyconnector.v1_20_1.migrate.Round12ClientCompat.ORIGINAL_BUNDLE))
             org.kylebeep.legacyconnector.v1_20_1.migrate.Round12ClientCompat.ensureOriginalBundle();
     }
