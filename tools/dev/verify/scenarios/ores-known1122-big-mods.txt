@@ -21,9 +21,10 @@ expect ^crucible copper true tin true lead true silver false$ :: lcOn(function()
 js lcAlloys=function(){return lcEach(lcJ("crazypants.enderio.base.recipe.alloysmelter.AlloyRecipeManager").getInstance().getRecipes(),function(r){return lcOld(r.getOutput())+" <- "+lcEach(r.getInputStackAlternatives(),function(l){return lcEach(l,lcOld).sort().join("/");}).sort().join(" + ");});}; "x"
 expect ^alloys bronze [1-9]\d* steel [1-9]\d* electrum 0$ :: lcOn(function(){var a=lcAlloys();return "alloys "+["bronze","steel","electrum"].map(function(m){return m+" "+a.filter(function(k){return k.indexOf("ingot_"+m+"*")>=0&&k.indexOf("ingot_"+m+"*")<k.indexOf(" <- ");}).length;}).join(" ");})
 js lcTwos=function(keys){var seen={},two={};keys.forEach(function(k){if(seen[k])two[k]=1;seen[k]=1;});return Object.keys(two).sort();}; "x"
-js lcMelts=function(){return lcEach(lcJ("slimeknights.tconstruct.library.TinkerRegistry").getAllMeltingRecipies(),function(r){return r.output.getFluid().getName()+" "+r.output.amount+" <- "+lcEach(r.input.getInputs(),lcOld).sort().join("/");});}; "x"
+# what has an item to melt, and (none) what was made for a name that no item has
+js lcMelts=function(none){return lcEach(lcJ("slimeknights.tconstruct.library.TinkerRegistry").getAllMeltingRecipies(),function(r){return r.output.getFluid().getName()+" "+r.output.amount+" <- "+lcEach(r.input.getInputs(),function(s){var m=lcS.toModern(s),t=/Material:"?(\w+)/.exec(String(m.getComponentsPatch()));return lcId(m)+(t?"("+t[1]+")":"");}).sort().join("/");}).filter(function(k){return /<- $/.test(k)==!!none;});}; "x"
 # the same way twice, the liquid's name set apart: what one metal of Tinkers itself has twice, every metal has
-js lcKinds=function(){var by={};lcTwos(lcMelts()).forEach(function(k){var n=k.split(" ")[0],w=k.substring(n.length+1);(by[w]=by[w]||[]).push(n);});return Object.keys(by).sort().map(function(w){return "{"+w+": "+by[w].join(" ")+"}";}).join(" ");}; "x"
+js lcKinds=function(none){var by={};lcTwos(lcMelts(none)).forEach(function(k){var n=k.split(" ")[0],w=k.substring(n.length+1);(by[w]=by[w]||[]).push(n);});return Object.keys(by).sort().map(function(w){return "{"+w+": "+by[w].join(" ")+"}";}).join(" ");}; "x"
 expect ^PART ALLOYS :: lcOn(function(){return "PART ALLOYS 0 "+lcTwos(lcAlloys()).join(" ; ").substring(0,240);})
 expect ^PART ALLOYS :: lcOn(function(){return "PART ALLOYS 1 "+lcTwos(lcAlloys()).join(" ; ").substring(240,480);})
 expect ^PART ALLOYS :: lcOn(function(){return "PART ALLOYS 2 "+lcTwos(lcAlloys()).join(" ; ").substring(480,720);})
@@ -40,6 +41,15 @@ expect ^PART MELTS :: lcOn(function(){return "PART MELTS 4 "+lcKinds().substring
 expect ^PART MELTS :: lcOn(function(){return "PART MELTS 5 "+lcKinds().substring(1200,1440);})
 expect ^PART MELTS :: lcOn(function(){return "PART MELTS 6 "+lcKinds().substring(1440,1680);})
 expect ^PART MELTS :: lcOn(function(){return "PART MELTS 7 "+lcKinds().substring(1680,1920);})
+expect ^PART MELTS :: lcOn(function(){return "PART MELTS 8 "+lcKinds().substring(1920,2160);})
+expect ^PART MELTS :: lcOn(function(){return "PART MELTS 9 "+lcKinds().substring(2160,2400);})
+expect ^PART MELTS :: lcOn(function(){return "PART MELTS 10 "+lcKinds().substring(2400,2640);})
+expect ^PART MELTS :: lcOn(function(){return "PART MELTS 11 "+lcKinds().substring(2640,2880);})
+expect ^PART NONE :: lcOn(function(){return "PART NONE 0 "+lcKinds(true).substring(0,240);})
+expect ^PART NONE :: lcOn(function(){return "PART NONE 1 "+lcKinds(true).substring(240,480);})
+expect ^PART NONE :: lcOn(function(){return "PART NONE 2 "+lcKinds(true).substring(480,720);})
+expect ^PART NONE :: lcOn(function(){return "PART NONE 3 "+lcKinds(true).substring(720,960);})
+expect ^PART COUNT :: lcOn(function(){return "PART COUNT melting "+lcMelts().length+" twice "+lcTwos(lcMelts()).length+" none "+lcMelts(true).length+" twice "+lcTwos(lcMelts(true)).length;})
 # nothing twice
 expect ^recipes \d+ twice 0 ?$ :: lcOn(function(p,l){var n=0;return "recipes "+lcTwice(lcEach(server.getRecipeManager().getRecipes(),function(h){var r=h.value();if(!/^(minecraft|c|legacyconnector.*|tconstruct|enderio|endercore|thaumcraft)$/.test(h.id().getNamespace()))return "other "+n++;var g=r.getIngredients();if(g.isEmpty()||r.isSpecial())return "special "+n++;var w="";try{w=r.getWidth()+"x"+r.getHeight();}catch(x){}var s=r.getResultItem(l.registryAccess());return String(lcR.RECIPE_TYPE.getKey(r.getType()))+" "+lcId(s)+" "+s.getComponentsPatch()+" "+w+" <- "+lcEach(g,function(i){return Java.from(i.getItems()).map(function(x){return lcId(x)+x.getComponentsPatch();}).sort().join("/");}).join(" + ");}));})
 cmd /give @s enderio:block_alloy_smelter
@@ -47,6 +57,7 @@ cmd /give @s thaumcraft:crucible
 cmd /give @s tconstruct:pickaxe
 cmd /give @s mekanism:ingot_tin 16
 cmd /give @s mekanism:ingot_bronze 16
-logabsent NoSuchMethodError|AbstractMethodError|NoClassDefFoundError
+# Ender IO looks for Refined Storage, which is not here
+logabsent NoSuchMethodError|AbstractMethodError|NoClassDefFoundError(?!: com/raoulvdberge/)
 wait 20
 shot big-mods
