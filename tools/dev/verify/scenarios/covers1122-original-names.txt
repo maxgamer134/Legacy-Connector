@@ -1,0 +1,56 @@
+# Covers as they are on the disk of a 1.12.2 world (gold, glass, obsidian), of a world an earlier build saved (glass, iron ore, purpur pillar) and one of a mod that is
+# not there: that one looks like stone, as in 1.12.2, and keeps its name when it is saved. And a structure template of an earlier build.
+# judge: covers on the floor from left to right oak planks, gold, glass, obsidian, glass, iron ore, purpur pillar, stone, the same in both pictures; behind them two hay bales on their side.
+mods: 1.12.2 ForgeMultipart-1.12.2-2.6.2.83-universal
+mods: 1.12.2 CodeChickenLib-1.12.2-3.2.3.358-universal
+world: minecraft:flat
+failures: all
+cmd /difficulty peaceful
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set noon
+cmd /fill -3 149 -6 12 149 6 minecraft:smooth_stone
+cmd /fill -3 150 -6 12 155 6 minecraft:air
+cmd /gamemode creative @s
+cmd /clear @s
+slot 0
+wait 20
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/covers-saved.js").normalize().toAbsolutePath())); msOld=false; "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/covers-names.js").normalize().toAbsolutePath())); msOld=false; "loaded"
+cmd /tp @s 0.5 151 0.5 0 90
+wait 10
+expect ^given true$ :: msCover(1,"minecraft:planks")
+wait 5
+use
+wait 10
+expect ^1 parts .*minecraft:planks :: msServer(0)
+expect ^planted minecraft:gold_block$ :: mnPlant(0,1,"minecraft:gold_block")
+expect ^planted minecraft:glass$ :: mnPlant(0,2,"minecraft:glass")
+expect ^planted minecraft:obsidian$ :: mnPlant(0,3,"minecraft:obsidian")
+expect ^planted minecraft:glass\[meta=0\]$ :: mnPlant(0,4,"minecraft:glass[meta=0]")
+expect ^planted minecraft:iron_ore\[meta=0\]$ :: mnPlant(0,5,"minecraft:iron_ore[meta=0]")
+expect ^planted minecraft:purpur_pillar\[meta=0\]$ :: mnPlant(0,6,"minecraft:purpur_pillar[meta=0]")
+expect ^planted gonemod:marble\[kind=3\]$ :: mnPlant(0,7,"gonemod:marble[kind=3]")
+expect ^template .*hay_block.*\[axis=x\] .*hay_block.*\[axis=z\]$ :: mnTemplate()
+restart
+wait 100
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/covers-saved.js").normalize().toAbsolutePath())); msOld=false; "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/covers-names.js").normalize().toAbsolutePath())); msOld=false; "loaded"
+expect ^shown minecraft:gold_block minecraft:glass minecraft:obsidian minecraft:glass minecraft:iron_ore minecraft:purpur_pillar\[axis=y\] minecraft:stone\[variant=stone\]$ :: mnShown([1,2,3,4,5,6,7])
+expect ^client minecraft:gold_block minecraft:glass minecraft:obsidian minecraft:glass minecraft:iron_ore minecraft:purpur_pillar\[axis=y\] minecraft:stone\[variant=stone\]$ :: mnClient([1,2,3,4,5,6,7])
+expect ^saved minecraft:gold_block minecraft:glass minecraft:obsidian minecraft:glass minecraft:iron_ore minecraft:purpur_pillar\[axis=y\] gonemod:marble\[kind=3\]$ :: mnSaved([1,2,3,4,5,6,7])
+cmd /clear @s
+cmd /tp @s 3.5 153 -2.5 0 50
+wait 40
+shot covers1122-original-names
+restart
+wait 100
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/covers-saved.js").normalize().toAbsolutePath())); msOld=false; "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/covers-names.js").normalize().toAbsolutePath())); msOld=false; "loaded"
+expect ^shown minecraft:gold_block minecraft:glass minecraft:obsidian minecraft:glass minecraft:iron_ore minecraft:purpur_pillar\[axis=y\] minecraft:stone\[variant=stone\]$ :: mnShown([1,2,3,4,5,6,7])
+expect ^client minecraft:gold_block minecraft:glass minecraft:obsidian minecraft:glass minecraft:iron_ore minecraft:purpur_pillar\[axis=y\] minecraft:stone\[variant=stone\]$ :: mnClient([1,2,3,4,5,6,7])
+expect ^saved minecraft:gold_block minecraft:glass minecraft:obsidian minecraft:glass minecraft:iron_ore minecraft:purpur_pillar\[axis=y\] gonemod:marble\[kind=3\]$ :: mnSaved([1,2,3,4,5,6,7])
+cmd /clear @s
+cmd /tp @s 3.5 153 -2.5 0 50
+wait 40
+shot covers1122-original-names-again
