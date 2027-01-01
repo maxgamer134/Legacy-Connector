@@ -1155,7 +1155,7 @@ public final class RenderContext {
     private static MultiBufferSource orderedBuffers(State s) {
         MultiBufferSource buffers = buffers(s);
         Frame f = s.frames.peek();
-        if (f == null || f.gui != null || f.kind != KIND_WORLD || !RenderSystem.isOnRenderThread() || IrisState.compatShadowPass()) return buffers;
+        if (f == null || f.gui != null || f.kind != KIND_WORLD || probeWay == 5 || !RenderSystem.isOnRenderThread() || IrisState.compatShadowPass()) return buffers;
         MultiBufferSource.BufferSource source = batched(buffers);
         return source == null ? buffers : type -> {
             RenderType given = f.order.next(type, s.blend, buffers, source, held -> {
@@ -3637,7 +3637,18 @@ public final class RenderContext {
         return armorType(st(), texture);
     }
 
+    /** Diagnosis only: which way a worn piece is drawn (0: the normal one). */
+    public static int probeWay;
+
     private static RenderType armorType(State s, ResourceLocation texture) {
+        RenderType way = probeWay == 1 ? RenderType.entityCutoutNoCull(texture) : probeWay == 2 ? RenderType.entityTranslucent(texture)
+                : probeWay == 3 ? LegacyRenderTypes.armorTranslucent(texture) : probeWay == 4 ? RenderType.armorCutoutNoCull(texture) : usualArmorType(s, texture);
+        org.kylebeep.legacyconnector.compat.IrisFixedState.probe("ASKED way " + probeWay + " shadow " + IrisState.compatShadowPass() + " override " + IrisState.overridingShaders()
+                + " blend " + s.blend + " a " + s.a + " lit " + s.lighting + " " + way.toString().substring(0, Math.min(way.toString().length(), 160)) + " tex " + texture);
+        return way;
+    }
+
+    private static RenderType usualArmorType(State s, ResourceLocation texture) {
         if (s.blend && !binaryAlphaOverlay(s)) return fixed(s, statedState(s, LegacyRenderTypes.armorTranslucent(texture), s.cull), LegacyFixedFunction.Kind.LIT);
         return fixed(s, statedState(s, RenderType.armorCutoutNoCull(texture), s.cull), LegacyFixedFunction.Kind.ARMOR);
     }

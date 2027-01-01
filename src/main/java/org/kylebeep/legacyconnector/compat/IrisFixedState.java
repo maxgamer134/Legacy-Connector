@@ -92,6 +92,14 @@ public final class IrisFixedState {
      * Which of the uniforms the program of the last legacy draw under a pack declares (bit i = the i-th of alphaTestRef, iris_currentAlphaTest,
      * fogMode, fogStart, fogEnd, fogDensity, fogColor, iris_FogStart, iris_FogEnd, iris_FogDensity, iris_FogColor); for scenarios.
      */
+    /** Diagnosis only: what was drawn, each line once. */
+    public static java.util.Set<String> probing;
+
+    public static void probe(String line) {
+        var all = probing;
+        if (all != null && all.size() < 400 && all.add(line)) org.slf4j.LoggerFactory.getLogger("LegacyConnector/Probe").info(line);
+    }
+
     public static int readMask() {
         return readMask;
     }
@@ -134,6 +142,14 @@ public final class IrisFixedState {
 
     /** After the program's {@code apply()}: the legacy values over the program's own. */
     public static void afterApply(ShaderInstance shader) {
+        if (probing != null) {
+            var box = new java.nio.ByteBuffer[] {org.lwjgl.BufferUtils.createByteBuffer(4)};
+            GL11.glGetBooleanv(GL11.GL_COLOR_WRITEMASK, box[0]);
+            probe("DRAW " + shader.getName() + " armed " + drawing + " shadow " + IrisState.compatShadowPass() + " prog " + GL11.glGetInteger(GL20.GL_CURRENT_PROGRAM) + " fbo "
+                    + GL11.glGetInteger(0x8CA6) + " blend " + GL11.glIsEnabled(GL11.GL_BLEND) + " depth " + GL11.glIsEnabled(GL11.GL_DEPTH_TEST) + " " + GL11.glGetInteger(GL11.GL_DEPTH_FUNC)
+                    + " w " + GL11.glGetBoolean(GL11.GL_DEPTH_WRITEMASK) + " c " + box[0].get(0) + box[0].get(1) + box[0].get(2) + box[0].get(3) + " cull " + GL11.glIsEnabled(GL11.GL_CULL_FACE)
+                    + " tex " + com.mojang.blaze3d.systems.RenderSystem.getShaderTexture(0));
+        }
         if (!drawing) return;
         int id = GL11.glGetInteger(GL20.GL_CURRENT_PROGRAM);
         if (id <= 0) {
