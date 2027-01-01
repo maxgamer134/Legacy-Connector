@@ -9,6 +9,11 @@ package org.kylebeep.legacyconnector.core;
  * the player edited is never touched. Files written before this existed have no record and are left alone. Only true/false values follow
  * (the toggles this is about): numeric defaults are often picked at start from free slots (enchantment and potion ids), and following them
  * would renumber ids that saved items and worlds hold.
+ *
+ * <p>Each Minecraft version the mods were written for has a record of its own ({@link #reader}): the 1.7.10 and the 1.12.2 jar of a mod may read the same file
+ * with different defaults, and with one record a value the player chose was taken for untouched as soon as it was the other jar's default. The records of
+ * before (without a version in their name) do not say whose defaults they hold: they are left where they are and never read, so the first start with
+ * records of their own changes no value and notes the defaults anew.
  */
 public final class ConfigDefaults {
     private static final java.util.Map<String, ConfigDefaults> BY_FILE = new java.util.concurrent.ConcurrentHashMap<>();
@@ -37,10 +42,22 @@ public final class ConfigDefaults {
         }
     }
 
-    private static ConfigDefaults of(java.io.File file) {
+    /**
+     * The Minecraft version the code that opens a config file now was written for (1.10.2 for a jar the 1.12.2 shim hosts): that of the nearest translated jar
+     * on the stack, else of the mod whose lifecycle step runs, else {@code host}, the shim's own.
+     */
+    public static String reader(String host) {
+        String caller = org.kylebeep.legacyconnector.util.LegacyCallers.callerWrittenFor();
+        if (!caller.isEmpty()) return caller;
+        LegacyModRecord running = LegacyLifecycle.running();
+        return running != null ? running.minecraftVersion() : host;
+    }
+
+    private static ConfigDefaults of(java.io.File file, String version) {
         String path = file.getAbsoluteFile().toPath().normalize().toString();
-        return BY_FILE.computeIfAbsent(path, k -> {
-            String name = file.getName().replaceAll("[^A-Za-z0-9._-]", "_") + "-" + Integer.toHexString(k.hashCode()) + ".properties";
+        return BY_FILE.computeIfAbsent(version + " " + path, k -> {
+            String name = file.getName().replaceAll("[^A-Za-z0-9._-]", "_") + "-" + Integer.toHexString(path.hashCode()) + "-" + version.replaceAll("[^A-Za-z0-9._-]", "_")
+                    + ".properties";
             return new ConfigDefaults(java.nio.file.Path.of(System.getProperty("user.dir"), ".legacyconnector", "config-defaults", name));
         });
     }
@@ -85,10 +102,11 @@ public final class ConfigDefaults {
     /**
      * Called when a mod reads {@code category.key} with {@code defaultValue} from a loaded file holding {@code current}: returns the value the
      * property should take instead (the current default, for a value never changed from the default it was written with), or null to keep it.
+     * {@code version} is the {@link #reader} of the file.
      */
-    public static String follow(java.io.File file, String category, String key, String current, String defaultValue) {
+    public static String follow(java.io.File file, String version, String category, String key, String current, String defaultValue) {
         if (file == null || defaultValue == null) return null;
-        ConfigDefaults d = of(file);
+        ConfigDefaults d = of(file, version);
         // only the first read of a key in a run counts: a mod that reads it again with another default (two config classes for one key)
         // keeps what the first read made, as Forge's value did
         if (!d.seen.add(category.toLowerCase(java.util.Locale.ROOT) + "/" + key)) return null;
@@ -101,9 +119,9 @@ public final class ConfigDefaults {
     }
 
     /** A key the file did not have, written with its default. */
-    public static void created(java.io.File file, String category, String key, String defaultValue) {
+    public static void created(java.io.File file, String version, String category, String key, String defaultValue) {
         if (file == null || defaultValue == null) return;
-        ConfigDefaults d = of(file);
+        ConfigDefaults d = of(file, version);
         if (d.seen.add(category.toLowerCase(java.util.Locale.ROOT) + "/" + key)) d.put(category, key, defaultValue);
     }
 
@@ -113,7 +131,7 @@ public final class ConfigDefaults {
     }
 
     /** The config file was saved: the defaults recorded so far are the ones its values were written with. */
-    public static void saved(java.io.File file) {
-        if (file != null) of(file).save();
+    public static void saved(java.io.File file, String version) {
+        if (file != null) of(file, version).save();
     }
 }
