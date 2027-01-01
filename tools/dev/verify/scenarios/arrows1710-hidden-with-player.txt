@@ -1,0 +1,48 @@
+# 1.7.10: a mod that cancels RenderPlayerEvent.Specials.Pre keeps the arrows that stick in the player from being drawn too, not only the held item. Fisk's
+# Superheroes cancels it for a hero who turns invisible, while the body still fades; that first moment (its INVISIBLE set, its timer at 0) is held here.
+# judge: -seen: a player with a sword and arrows in the body. -hidden: the same player without both.
+failures: all
+world: minecraft:flat
+mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
+wait 60
+js nuOn=function(f){var o={r:'none'};server.executeBlocking(function(){try{o.r=f(server.getPlayerList().getPlayers().get(0));}catch(e){o.r='FAILED '+e;}});return ''+o.r;}; 'nuOn'
+expect ^LOADED true$ :: 'LOADED '+Java.type('net.neoforged.fml.ModList').get().isLoaded('fiskheroes')
+js var NUt0=server.overworld().getGameTime(); 'noted'
+wait 20
+expect ^AWAKE true$ :: 'AWAKE '+(!server.tickRateManager().isFrozen()&&server.overworld().getGameTime()>NUt0)
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /time set 6000
+cmd /weather clear
+cmd /gamemode creative @s
+cmd /fill -6 148 -6 6 148 6 minecraft:smooth_stone
+cmd /fill -6 149 -6 6 154 6 minecraft:air
+cmd /fill -6 149 6 6 154 6 minecraft:white_concrete
+cmd /fill -6 149 -6 6 154 -6 minecraft:white_concrete
+cmd /fill -6 149 -6 -6 154 6 minecraft:white_concrete
+cmd /fill 6 149 -6 6 154 6 minecraft:white_concrete
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /clear @s
+js mc.options.bobView().set(false); 'options'
+js nuCam=function(n){mc.options.setCameraType(Java.type('net.minecraft.client.CameraType')[n]);mc.options.hideGui=true;return n;}; 'nuCam'
+js nuProbe=function(){var seen=[],real=mc.renderBuffers().bufferSource(),ps=new (Java.type('com.mojang.blaze3d.vertex.PoseStack'))();var src=new (Java.type('net.minecraft.client.renderer.MultiBufferSource'))({getBuffer:function(t){seen.push({t:String(t),s:Math.pow(Math.abs(ps.last().pose().determinant3x3()),1/3)});return real.getBuffer(t);}});mc.getEntityRenderDispatcher().render(mc.player,0.0,0.0,0.0,0.0,1.0,ps,src,15728880);real.endBatch();return seen;}; 'nuProbe'
+js nuOn(function(p){p.getInventory().setItem(0,new (Java.type('net.minecraft.world.item.ItemStack'))(Java.type('net.minecraft.world.item.Items').DIAMOND_SWORD));p.setArrowCount(12);return 'given';})
+slot 0
+wait 10
+js nuV=Java.type('com.fiskmods.heroes.common.data.var.Vars'); nuF=Java.type('com.fiskmods.heroes.common.data.var.DataVar').class.getDeclaredMethod('setWithBypass',Java.type('legacyconnector.v1_7_10.net.minecraft.entity.Entity').class,Java.type('java.lang.Object').class); nuF.setAccessible(true); 'vars'
+js nuMe=function(){return Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(mc.player);}; nuHide=false; nuHold=function(on){nuF.invoke(nuV.INVISIBLE,nuMe(),Java.type('java.lang.Boolean').valueOf(on));nuF.invoke(nuV.INVISIBILITY_TIMER,nuMe(),Java.type('java.lang.Float').valueOf(0.0));}; 'hold'
+js nuCount=function(on){var r='none';mc.executeBlocking(function(){nuHold(on);var a=0,s=0,b=0;nuProbe().forEach(function(c){if(/projectiles\/arrow/.test(c.t))a++;else if(c.t.indexOf('atlas/blocks')>=0)s++;else if(/entity\/player|skins\//.test(c.t))b++;});r='arrows '+(a>0)+' sword '+(s>0)+' body '+(b>0);});return r;}; 'nuCount'
+expect ^ARROWS 12$ :: 'ARROWS '+mc.player.getArrowCount()
+expect ^SEEN arrows true sword true body true$ :: 'SEEN '+nuCount(false)
+expect ^HIDDEN arrows false sword false body true$ :: 'HIDDEN '+nuCount(true)
+expect ^SEEN arrows true sword true body true$ :: 'SEEN '+nuCount(false)
+# the pictures: the state is put back before every frame
+js Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.bus.api.EventPriority').HIGHEST,false,Java.type('net.neoforged.neoforge.client.event.RenderFrameEvent$Pre').class,new (Java.type('java.util.function.Consumer'))({accept:function(e){if(mc.player!=null)nuHold(nuHide);}})); 'listening'
+js nuCam('THIRD_PERSON_FRONT')
+wait 20
+shot arrows-seen
+js nuHide=true; 'hide'
+wait 20
+shot arrows-hidden
+js nuHide=false; nuCam('FIRST_PERSON')

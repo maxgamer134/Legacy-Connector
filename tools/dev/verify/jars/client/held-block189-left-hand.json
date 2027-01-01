@@ -1,0 +1,6 @@
+{"suite": "held-block189-left-hand",
+ "jars": [
+  {"line": ["1.7.10", "Galacticraft-1.7-3.0.12.504"], "file": "Galacticraft-1.7-3.0.12.504.jar", "project": "curseforge", "version": "4501439", "size": 12583586, "sha1": "14fff91a1aa2ab2c15a5c1a414862b581f8e5e10", "sha512": "4891378f19a43b47c938c5c81323da61a7acb8f9699d7f092a8fb1211d52abb32d9167db28d360cf84ab8c17acf47c3b72e3b844b33def18c2421448d965ac60", "url": "https://mediafilez.forgecdn.net/files/4501/439/Galacticraft-1.7-3.0.12.504.jar"},
+  {"line": ["1.8.9", "Reliquary-1.8.9-1.3.1.296"], "file": "Reliquary-1.8.9-1.3.1.296.jar", "project": "fQO83PId", "version": "kQqo1Ui8", "size": 887807, "sha1": "2ecaa7eaf8f9121248cd1ec2cfa199d1af2c312f", "sha512": "6d7a61c39e016b6b0a8fb8e78ea8bb244694378c2b02da0d0333e5a968fc747611f65616be15bdb07f3628d6cc4bbee5f0087b52640d3af34515b87c5caf65a1", "url": "https://cdn.modrinth.com/data/fQO83PId/versions/kQqo1Ui8/Reliquary-1.8.9-1.3.1.296.jar"}
+ ],
+ "missing": []}

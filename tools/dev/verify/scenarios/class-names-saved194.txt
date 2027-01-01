@@ -1,0 +1,68 @@
+# 1.9.4: a world that holds the names of the game's classes as mods write them. Not Enough Wands' capturing wand keeps the class of the creature in it
+# ("type", by the mod's own click). No mod known to us uses such a name as a key, so a second wand gets an entry under it through Bookshelf's own helper.
+# The world is opened by another build in class-names-saved194-opened.
+failures: all
+world: minecraft:flat
+mods: 1.9.4 notenoughwands-1.9.4-1.3.5
+mods: 1.9.4 Bookshelf-1.9.4-1.2.3.279
+wait 40
+js nuOn=function(f){var o={r:'none'};server.executeBlocking(function(){try{o.r=f(server.getPlayerList().getPlayers().get(0));}catch(e){o.r='FAILED '+e;}});return ''+o.r;}; 'nuOn'
+js nuItem=function(re){var r='none';Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.keySet().forEach(function(k){if(String(k.getNamespace())=='notenoughwands'&&re.test(String(k.getPath())))r=k;});return r;}; 'nuItem'
+js nuStack=function(id,n){return new (Java.type('net.minecraft.world.item.ItemStack'))(Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.get(id),n);}; 'nuStack'
+js nuOld=function(s){return Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122').view(s);}; nuNew=function(s){return Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122').toModern(s);}; 'stacks'
+js nuTag=function(){return new (Java.type('legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound'))();}; nuB=Java.type('net.darkhax.bookshelf.lib.util.NBTUtils'); 'tags'
+# what the wand's own data says, as it is stored
+js nuType=function(){return nuOn(function(p){var t=nuOld(p.getInventory().getItem(0)).getTagCompound();return t==null?'TYPE none':'TYPE '+t.mcc$modern().getString('type');});}; 'nuType'
+# Bookshelf's own reader walks down the keys it is given: the count of the stack kept under that key, and how many entries there are
+js nuKey=function(k){return nuOn(function(p){var t=nuOld(p.getInventory().getItem(1)).getTagCompound();if(t==null)return 'KEY no tag';return 'KEY '+nuB.getDeepTagCompound(t,Java.to(['seen',k],'java.lang.String[]')).getByte('Count')+' of '+t.mcc$modern().getCompound('seen').size();});}; 'nuKey'
+js nuSet=function(k,n){return nuOn(function(p){var s=nuOld(p.getInventory().getItem(1)),t=s.getTagCompound();if(t==null)t=nuTag();var seen=t.getCompoundTag('seen');nuB.setGenericNBTValue(seen,k,nuOld(nuStack(Java.type('net.minecraft.resources.ResourceLocation').parse('minecraft:diamond'),n)));t.setTag('seen',seen);s.setTagCompound(t);p.getInventory().setItem(1,nuNew(s));return 'SET '+n;});}; 'nuSet'
+js nuCows=function(){return nuOn(function(p){var n=0,d='';p.serverLevel().getAllEntities().forEach(function(e){if(String(Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE.getKey(e.getType()))=='minecraft:cow'&&e.isAlive()){n++;d+=' '+(e.hasCustomName()?e.getCustomName().getString():'nameless')+' '+e.getHealth();}});return 'COWS '+n+d;});}; 'nuCows'
+js nuTip=function(){var l=mc.player.getInventory().getItem(0).getTooltipLines(Java.type('net.minecraft.world.item.Item$TooltipContext').of(mc.level),mc.player,Java.type('net.minecraft.world.item.TooltipFlag').NORMAL),t='TIP';for(var i=0;i<l.size();i++)t+=' / '+l.get(i).getString();return t;}; 'nuTip'
+expect ^LOADED [^ ]*captur[^ ]* [^ ]*teleport[^ ]*$ :: 'LOADED '+nuItem(/captur/)+' '+nuItem(/teleport/)
+js var NUt0=server.overworld().getGameTime(); 'noted'
+wait 20
+expect ^AWAKE true$ :: 'AWAKE '+(!server.tickRateManager().isFrozen()&&server.overworld().getGameTime()>NUt0)
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /time set 6000
+cmd /weather clear
+cmd /gamemode creative @s
+cmd /fill -6 148 -6 6 148 8 minecraft:smooth_stone
+cmd /fill -6 149 -6 6 153 8 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 23
+cmd /clear @s
+cmd /kill @e[type=minecraft:cow]
+cmd /summon minecraft:cow 0.5 149 2.7 {NoAI:1b,PersistenceRequired:1b,CustomName:'"Berta"',Rotation:[90f,0f]}
+js nuOn(function(p){p.getInventory().setItem(0,nuStack(nuItem(/captur/),1));p.getInventory().setItem(1,nuStack(nuItem(/teleport/),1));return 'given';})
+slot 0
+wait 20
+expect ^COWS 1 Berta 10(\.0)?$ :: nuCows()
+shot before
+attack
+wait 20
+expect ^COWS 0$ :: nuCows()
+expect ^TYPE (legacyconnector\.v1_12_2\.)?net\.minecraft\.entity\.passive\.EntityCow$ :: nuType()
+expect Captured mob: EntityCow :: nuTip()
+js nuName=nuType().substring(5); nuName
+expect ^SET 17$ :: nuSet(nuName,17)
+wait 5
+expect ^KEY 17 of 1$ :: nuKey(nuName)
+restart
+js nuOn=function(f){var o={r:'none'};server.executeBlocking(function(){try{o.r=f(server.getPlayerList().getPlayers().get(0));}catch(e){o.r='FAILED '+e;}});return ''+o.r;}; 'nuOn'
+js nuItem=function(re){var r='none';Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.keySet().forEach(function(k){if(String(k.getNamespace())=='notenoughwands'&&re.test(String(k.getPath())))r=k;});return r;}; 'nuItem'
+js nuStack=function(id,n){return new (Java.type('net.minecraft.world.item.ItemStack'))(Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.get(id),n);}; 'nuStack'
+js nuOld=function(s){return Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122').view(s);}; nuNew=function(s){return Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122').toModern(s);}; 'stacks'
+js nuTag=function(){return new (Java.type('legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound'))();}; nuB=Java.type('net.darkhax.bookshelf.lib.util.NBTUtils'); 'tags'
+# what the wand's own data says, as it is stored
+js nuType=function(){return nuOn(function(p){var t=nuOld(p.getInventory().getItem(0)).getTagCompound();return t==null?'TYPE none':'TYPE '+t.mcc$modern().getString('type');});}; 'nuType'
+# Bookshelf's own reader walks down the keys it is given: the count of the stack kept under that key, and how many entries there are
+js nuKey=function(k){return nuOn(function(p){var t=nuOld(p.getInventory().getItem(1)).getTagCompound();if(t==null)return 'KEY no tag';return 'KEY '+nuB.getDeepTagCompound(t,Java.to(['seen',k],'java.lang.String[]')).getByte('Count')+' of '+t.mcc$modern().getCompound('seen').size();});}; 'nuKey'
+js nuSet=function(k,n){return nuOn(function(p){var s=nuOld(p.getInventory().getItem(1)),t=s.getTagCompound();if(t==null)t=nuTag();var seen=t.getCompoundTag('seen');nuB.setGenericNBTValue(seen,k,nuOld(nuStack(Java.type('net.minecraft.resources.ResourceLocation').parse('minecraft:diamond'),n)));t.setTag('seen',seen);s.setTagCompound(t);p.getInventory().setItem(1,nuNew(s));return 'SET '+n;});}; 'nuSet'
+js nuCows=function(){return nuOn(function(p){var n=0,d='';p.serverLevel().getAllEntities().forEach(function(e){if(String(Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE.getKey(e.getType()))=='minecraft:cow'&&e.isAlive()){n++;d+=' '+(e.hasCustomName()?e.getCustomName().getString():'nameless')+' '+e.getHealth();}});return 'COWS '+n+d;});}; 'nuCows'
+js nuTip=function(){var l=mc.player.getInventory().getItem(0).getTooltipLines(Java.type('net.minecraft.world.item.Item$TooltipContext').of(mc.level),mc.player,Java.type('net.minecraft.world.item.TooltipFlag').NORMAL),t='TIP';for(var i=0;i<l.size();i++)t+=' / '+l.get(i).getString();return t;}; 'nuTip'
+wait 40
+expect ^COWS 0$ :: nuCows()
+expect Captured mob: EntityCow :: nuTip()
+expect ^KEY 17 of 1$ :: nuKey(nuType().substring(5))
+shot kept

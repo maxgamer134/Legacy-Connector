@@ -21,6 +21,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: client-scenario-${{ github.ref }}
@@ -146,6 +147,17 @@ jobs:
           chmod +x gradlew
           python3 tools/dev/verify/ci_build.py writeScreenshotTestLaunch
 
+      # worlds an earlier build saved in a run of its own (earlier-worlds.txt: run ids)
+      - name: Fetch the worlds of an earlier build
+        if: ${{ contains(matrix.scenarios, '-opened') }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          while read -r id; do gh run download "$id" -R "$GITHUB_REPOSITORY" -p 'worlds-*' -D build/came; done < tools/dev/verify/earlier-worlds.txt
+          mkdir -p build/earlier-worlds
+          cp -r build/came/*/* build/earlier-worlds/
+          ls build/earlier-worlds
+
       - name: Run the scenarios
         env:
           SCENARIOS: ${{ matrix.scenarios }}
@@ -179,6 +191,15 @@ jobs:
             build/ci-client/heap-*.txt
           if-no-files-found: ignore
           retention-days: 30
+
+      - name: Upload the worlds
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: worlds-${{ matrix.first }}
+          path: build/ci-worlds
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Upload the screenshots
         if: always() && inputs.screenshots

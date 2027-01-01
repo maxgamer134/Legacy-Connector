@@ -1,0 +1,6 @@
+{"suite": "class-names-saved1710-opened",
+ "jars": [
+  {"line": ["1.7.10", "notenoughwands-1.2.3"], "file": "notenoughwands-1.2.3.jar", "project": "ElVMD7Qz", "version": "6SchPOR7", "size": 118706, "sha1": "007e9d2810d96d29c9ca57ea588806676165ff73", "sha512": "7f0112363edc46d32fa3a09b9bfc9367da2e24180c781d40cf12dce6965f677d2a086eb3fd9384f18889ce14e7f48e16c03e204fe132d2ec74d27d6a57c87350", "url": "https://cdn.modrinth.com/data/ElVMD7Qz/versions/6SchPOR7/notenoughwands-1.2.3.jar"},
+  {"line": ["1.7.10", "Bookshelf-1.7.10-1.0.4.187"], "file": "Bookshelf-1.7.10-1.0.4.187.jar", "project": "uy4Cnpcm", "version": "oRWvMKUU", "size": 230589, "sha1": "7350f513ff0a4e2fb855dcfbac1df6c17f0af401", "sha512": "0a8380d56025c978c8dc310447fa977686279da85df092c78b88a145927d7f7a8bde0cd2780caa64c6fe552fce0ccbabec778980a53b58bc16295627b5a098e2", "url": "https://cdn.modrinth.com/data/uy4Cnpcm/versions/oRWvMKUU/Bookshelf-1.7.10-1.0.4.187.jar"}
+ ],
+ "missing": []}

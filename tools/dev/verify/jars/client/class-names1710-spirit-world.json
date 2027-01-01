@@ -1,0 +1,5 @@
+{"suite": "class-names1710-spirit-world",
+ "jars": [
+  {"line": ["1.7.10", "witchery-1.7.10-0.24.1"], "file": "witchery-1.7.10-0.24.1.jar", "project": "curseforge", "version": "2234410", "size": 7009956, "sha1": "b3f02f7049eedef71ebd7ad192c3cc23cf1268c9", "sha512": "44b9be2ab6b4bec68b72123107038fccb32c96474c4ecdb097bfcd9aef4455403c85f7f38d1756b30d87c86f63c1291d8fa8961062e91384f4cec02928891b63", "url": "https://mediafilez.forgecdn.net/files/2234/410/witchery-1.7.10-0.24.1.jar"}
+ ],
+ "missing": []}

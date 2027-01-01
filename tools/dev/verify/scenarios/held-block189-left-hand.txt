@@ -1,0 +1,51 @@
+# 1.8.9: a block a mod draws as an animated one (Reliquary's mortar) is held at 0.375 of its model's size, also in the left hand of a player another mod's own
+# renderer draws (Galacticraft 1.7.10 puts its own in the place of the game's). Without it that hand held it at full size.
+# judge: a small mortar in the left hand, as large as the one in the right.
+failures: all
+world: minecraft:flat
+mods: 1.7.10 Galacticraft-1.7-3.0.12.504
+mods: 1.8.9 Reliquary-1.8.9-1.3.1.296
+wait 60
+js nuOn=function(f){var o={r:'none'};server.executeBlocking(function(){try{o.r=f(server.getPlayerList().getPlayers().get(0));}catch(e){o.r='FAILED '+e;}});return ''+o.r;}; 'nuOn'
+js var NUt0=server.overworld().getGameTime(); 'noted'
+wait 20
+expect ^AWAKE true$ :: 'AWAKE '+(!server.tickRateManager().isFrozen()&&server.overworld().getGameTime()>NUt0)
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /time set 6000
+cmd /weather clear
+cmd /gamemode creative @s
+cmd /fill -6 148 -6 6 148 6 minecraft:smooth_stone
+cmd /fill -6 149 -6 6 154 6 minecraft:air
+cmd /fill -6 149 6 6 154 6 minecraft:white_concrete
+cmd /fill -6 149 -6 6 154 -6 minecraft:white_concrete
+cmd /fill -6 149 -6 -6 154 6 minecraft:white_concrete
+cmd /fill 6 149 -6 6 154 6 minecraft:white_concrete
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /clear @s
+js mc.options.bobView().set(false); 'options'
+js nuCam=function(n){mc.options.setCameraType(Java.type('net.minecraft.client.CameraType')[n]);mc.options.hideGui=true;return n;}; 'nuCam'
+js nuProbe=function(){var seen=[],real=mc.renderBuffers().bufferSource(),ps=new (Java.type('com.mojang.blaze3d.vertex.PoseStack'))();var src=new (Java.type('net.minecraft.client.renderer.MultiBufferSource'))({getBuffer:function(t){seen.push({t:String(t),s:Math.pow(Math.abs(ps.last().pose().determinant3x3()),1/3)});return real.getBuffer(t);}});mc.getEntityRenderDispatcher().render(mc.player,0.0,0.0,0.0,0.0,1.0,ps,src,15728880);real.endBatch();return seen;}; 'nuProbe'
+js nuM='none';Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.keySet().forEach(function(k){if(/reliquary/.test(String(k.getNamespace()))&&/mortar/.test(String(k.getPath())))nuM=k;}); ''+nuM
+expect ^xreliquary:.*mortar$ :: ''+nuM
+js nuHands=function(r,l){return nuOn(function(p){var S=Java.type('net.minecraft.world.item.ItemStack'),I=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.get(nuM),E=Java.type('net.minecraft.world.entity.EquipmentSlot');p.setItemSlot(E.MAINHAND,r?new S(I):S.EMPTY);p.setItemSlot(E.OFFHAND,l?new S(I):S.EMPTY);return 'held';});}; 'nuHands'
+# who draws the player: the mod's own renderer, or this scene shows nothing
+js nuGc=function(){var n='none',M=Java.type('legacyconnector.v1_7_10.net.minecraft.client.renderer.entity.RenderManager').instance;try{n=String(M.getEntityRenderObject(Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(mc.player)).getClass().getName());}catch(e){n='FAILED '+e;}return n;}; 'nuGc'
+expect ^micdoodle8\.mods\.galacticraft\.core\.client\.render\.entities\.RenderPlayerGC$ :: nuGc()
+js nuGrip=function(left){var r='none';mc.executeBlocking(function(){var s=left?mc.player.getOffhandItem():mc.player.getMainHandItem(),t=mc.getItemRenderer().getModel(s,mc.level,null,0).getTransforms(),own=Math.abs((left?t.thirdPersonLeftHand:t.thirdPersonRightHand).scale.x),a=nuProbe().filter(function(c){return c.t.indexOf('atlas/blocks')>=0;});r=a.length==0?'not drawn':(a[0].s/(own*0.9375)).toFixed(2);});return r;}; 'nuGrip'
+js nuHands(true,false)
+wait 20
+expect ^RIGHT 0\.3[78]$ :: 'RIGHT '+nuGrip(false)
+js nuHands(false,true)
+wait 20
+expect ^LEFT 0\.3[78]$ :: 'LEFT '+nuGrip(true)
+js nuHands(true,true)
+js nuCam('THIRD_PERSON_FRONT')
+wait 20
+shot mortar-both-hands-front
+js nuCam('THIRD_PERSON_BACK')
+cmd /tp @s 0.5 149 0.5 -50 10
+wait 20
+shot mortar-both-hands-side
+js nuCam('FIRST_PERSON')
