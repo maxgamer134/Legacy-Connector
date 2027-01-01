@@ -55,6 +55,9 @@ public final class DisplayLists {
         RenderContext.SlotState slot;
         /** Copies per state of a list that is called under several, null until {@link BakedLists} finds that out; render thread only. */
         KeptDraw.Store<RenderContext.BakeState, Entry> kept;
+        /** Its copies for calls under a texture matrix, apart from the others, and those matrices; null until there was such a call; render thread only. */
+        KeptDraw.Store<RenderContext.BakeState, Entry> matrixed;
+        KeptDraw.SteadyMatrices matrices;
         /** The passes over it that no copy can draw, null until there was one. */
         KeptDraw.Layers layers;
         /** The animated icons it was made with ({@link #drawsSprite}), null without one; render thread only. */
@@ -157,6 +160,7 @@ public final class DisplayLists {
         KeptDraw.Store<RenderContext.SlotState, Entry> slots = old.slots;
         if (slots != null) slots.release();
         if (old.kept != null) BakedLists.releaseKept(old);
+        if (old.matrixed != null) BakedLists.releaseMatrixed(old);
     }
 
     /**
@@ -277,8 +281,13 @@ public final class DisplayLists {
         if (outermost) calling = e;
         depth[0]++;
         try {
-            if (bake && depth[0] == 1 && !e.off && BakedLists.tryCall(e)) return;
-            if (e.kept != null && depth[0] == 1 && BakedLists.drawKept(e.kept)) return;
+            org.joml.Matrix4f matrix = bake && depth[0] == 1 ? RenderContext.textureMatrixOfCorners() : null;
+            BakedLists.Call under = matrix == null ? BakedLists.Call.NO_COPY : BakedLists.matrixed(e, matrix);
+            if (under == BakedLists.Call.DRAWN) return;
+            if (under == BakedLists.Call.NO_COPY) {
+                if (bake && depth[0] == 1 && !e.off && BakedLists.tryCall(e)) return;
+                if (e.kept != null && depth[0] == 1 && BakedLists.drawKept(e.kept)) return;
+            }
             KeptDraw.Layers layers = depth[0] != 1 ? null : e.layers != null ? e.layers : e.kept != null ? e.kept.layers : null;
             if (layers == null || !layers.wantsBox() || !KeptDraw.Layers.watching(KeptDraw.frame()) || !RenderContext.measure()) {
                 for (Runnable a : e.actions) a.run();

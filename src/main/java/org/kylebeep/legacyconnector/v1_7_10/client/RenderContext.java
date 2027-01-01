@@ -3762,7 +3762,7 @@ public final class RenderContext {
             boolean armorLayering, boolean overSkin, boolean exactDepthState, boolean compatPack, int forcedLight, int blendSrc, int blendDst, int depthFunc,
             int colorWrite, int light, int overlay, int kind, float r, float g, float b, float a, boolean alphaTest, int alphaFunc, float alphaRef,
             boolean fog, boolean cull, boolean startCulled, int cullFace, int frontFace, boolean flat, boolean smooth, LegacyFog.WorldFog worldFog,
-            LegacyFog.SkyFog skyFog, boolean projected) {}
+            LegacyFog.SkyFog skyFog, boolean projected, org.joml.Matrix4f textureMatrix) {}
 
     /** Calls that could not be baked by reason (1 no frame, 2 screen, 3 no buffers, 4 capture, 5 projection, 6 texture matrix, 7 texgen, 8 bounds, 9 matrix mode, 10 texture unit, 11 glBegin open, 12 item, 13 nested frames, 14 shadow pass, 15 see unkept); racy counts for logs. */
     static final int[] NOT_ELIGIBLE = new int[16];
@@ -3782,6 +3782,8 @@ public final class RenderContext {
         private final org.joml.Matrix4f startPose;
         private final org.joml.Matrix3f startNormal;
         private final int boundBefore;
+        private final org.joml.Matrix4f textureMatrix;
+        private final int textures;
 
         private BakeRun(State s, PoseStack pose, Frame frame) {
             this.startPose = new org.joml.Matrix4f(pose.last().pose());
@@ -3794,6 +3796,8 @@ public final class RenderContext {
             this.cullSet = s.cullSet;
             this.ownBefore = s.bakeOwn;
             this.boundBefore = boundById;
+            this.textureMatrix = s.textureMatrix == null ? null : new org.joml.Matrix4f(s.textureMatrix);
+            this.textures = s.textureStack.size();
             this.colorSum = s.colorSum;
             for (int i = 0; i < 6; i++) clipPlanes[i] = s.clipPlanes[i].clone();
             this.secondary = s.secondary.clone();
@@ -3845,21 +3849,38 @@ public final class RenderContext {
      * draw. The geometry of a baked list is drawn at the call, not batched with the caller's, so only world frames qualify.
      */
     static BakeState bakeState() {
+        return bakeState(false);
+    }
+
+    /** {@code matrixed}: a texture matrix is no obstacle, the copy is made for this one ({@link BakedLists#matrixed}). */
+    static BakeState bakeState(boolean matrixed) {
         if (!RenderSystem.isOnRenderThread() || org.kylebeep.legacyconnector.core.glsl.RenderModes.collecting()) return null;
         State s = st();
         Frame f = s.frames.peek();
         int no = f == null ? 1 : f.gui != null ? 2 : f.buffers == null || s.armorGlint != null ? 3 : s.capture != null ? 4 : s.projection != null ? 5
-                : s.textureMatrix != null && !projected(s) ? 6 : s.texGenMask != 0 && !projected(s) || s.lineStipple || s.logic ? 7 : s.bounds != null ? 8 : s.matrixMode != GL_MODELVIEW ? 9
+                : !matrixed && s.textureMatrix != null && !projected(s) ? 6 : s.texGenMask != 0 && !projected(s) || s.lineStipple || s.logic ? 7 : s.bounds != null ? 8 : s.matrixMode != GL_MODELVIEW ? 9
                 : s.activeUnit != 0 ? 10 : s.immediate.isDrawing() ? 11 : !s.itemBrightness.isEmpty() || s.slotLight != null || s.worldGuiLights || s.guiItemInWorld && f.pose != null && GlNormals.stretched(f.pose.last()) ? 12 : s.frames.size() > 4 ? 13
                 : IrisState.compatShadowPass() ? 14 : unkept() ? 15 : 0;
         if (no != 0) {
-            NOT_ELIGIBLE[no]++;
+            if (!matrixed) NOT_ELIGIBLE[no]++; // else the caller asks again without
             return null;
         }
         return new BakeState(s.texture, s.sheet, s.texture2d, s.blend, s.depthTest, s.additive, s.additiveAlpha, s.lighting, s.lightmap,
                 s.legacyDepthTest, s.depthWrite, s.polygonFront, s.polygonBack, s.lineWidth, s.armorLayering, s.overSkin, f.exactDepthState, IrisState.overridingShaders(), s.forcedLight,
                 s.blendSrc, s.blendDst, s.depthFunc, s.colorWrite, f.light, overlay(s, f), f.kind, s.r, s.g, s.b, s.a, s.alphaTest, s.alphaFunc, s.alphaRef,
-                s.fog, s.cull, s.startCulled, s.cullFace, s.frontFace, s.flat, s.smooth, LegacyFog.worldFog(), bakeSkyFog(s, f), projected(s));
+                s.fog, s.cull, s.startCulled, s.cullFace, s.frontFace, s.flat, s.smooth, LegacyFog.worldFog(), bakeSkyFog(s, f), projected(s), cornerMatrix(s));
+    }
+
+    /** The texture matrix the corners' coordinates go through before they are kept; null when there is none, or when the draw hands it to the program. */
+    private static org.joml.Matrix4f cornerMatrix(State s) {
+        return s.textureMatrix == null || projected(s) ? null : new org.joml.Matrix4f(s.textureMatrix);
+    }
+
+    /** The texture matrix a list is called under that goes into its corners, or null; not a copy. */
+    static org.joml.Matrix4f textureMatrixOfCorners() {
+        if (!RenderSystem.isOnRenderThread()) return null;
+        State s = st();
+        return s.textureMatrix == null || projected(s) ? null : s.textureMatrix;
     }
 
     /**
@@ -4088,7 +4109,7 @@ public final class RenderContext {
         return new BakeState(texture ? null : k.texture(), texture ? null : k.sheet(), k.texture2d(), k.blend(), k.depthTest(), k.additive(), k.additiveAlpha(), k.lighting(), k.lightmap(),
                 k.legacyDepthTest(), k.depthWrite(), k.polygonFront(), k.polygonBack(), k.lineWidth(), k.armorLayering(), k.overSkin(), k.exactDepthState(), k.compatPack(), k.forcedLight(), k.blendSrc(),
                 k.blendDst(), k.depthFunc(), k.colorWrite(), k.light(), k.overlay(), k.kind(), color ? 0 : k.r(), color ? 0 : k.g(), color ? 0 : k.b(), color ? 0 : k.a(), k.alphaTest(), k.alphaFunc(), k.alphaRef(),
-                k.fog(), k.cull(), k.startCulled(), k.cullFace(), k.frontFace(), k.flat(), k.smooth(), k.worldFog(), k.skyFog(), k.projected());
+                k.fog(), k.cull(), k.startCulled(), k.cullFace(), k.frontFace(), k.flat(), k.smooth(), k.worldFog(), k.skyFog(), k.projected(), k.textureMatrix());
     }
 
     /** Ends a baking run and puts the emulated state back as it was at the call (the list ran against it only to be recorded). */
@@ -4097,6 +4118,8 @@ public final class RenderContext {
         Frame f = s.frames.peek();
         if (f == run.frame) s.frames.pop();
         run.restoreOwn();
+        while (s.textureStack.size() > run.textures) s.textureStack.pop();
+        s.textureMatrix = run.textureMatrix;
         s.bakeColor = 0;
         s.bakeTexture = 0;
         s.bakeLights = null;
@@ -4163,9 +4186,17 @@ public final class RenderContext {
         // a list that only switches culling off leaves the state as it was: where the context started with it is no GL state
         boolean started = s.startCulled;
         s.startCulled = before.startCulled();
+        // moved and moved back: the last bits of the numbers are no other matrix
+        org.joml.Matrix4f matrix = s.textureMatrix;
+        if (!projected(s) && sameMatrix(matrix, before.textureMatrix())) s.textureMatrix = before.textureMatrix();
         BakeState now = bakeStateNow(s, f);
         s.startCulled = started;
+        s.textureMatrix = matrix;
         return ignoreColor ? withoutColor(now).equals(withoutColor(before)) : now.equals(before);
+    }
+
+    private static boolean sameMatrix(org.joml.Matrix4f a, org.joml.Matrix4f b) {
+        return (a == null ? new org.joml.Matrix4f() : a).equals(b == null ? new org.joml.Matrix4f() : b, 1.0E-5F);
     }
 
     /** Which parts of the emulated state differ from {@code before} (log text for a list that cannot be baked). */
@@ -4201,7 +4232,7 @@ public final class RenderContext {
         return new BakeState(s.texture, s.sheet, s.texture2d, s.blend, s.depthTest, s.additive, s.additiveAlpha, s.lighting, s.lightmap,
                 s.legacyDepthTest, s.depthWrite, s.polygonFront, s.polygonBack, s.lineWidth, s.armorLayering, s.overSkin, f.exactDepthState, IrisState.overridingShaders(), s.forcedLight,
                 s.blendSrc, s.blendDst, s.depthFunc, s.colorWrite, f.light, overlay(s, f), f.kind, s.r, s.g, s.b, s.a, s.alphaTest, s.alphaFunc, s.alphaRef,
-                s.fog, s.cull, s.startCulled, s.cullFace, s.frontFace, s.flat, s.smooth, LegacyFog.worldFog(), bakeSkyFog(s, f), projected(s));
+                s.fog, s.cull, s.startCulled, s.cullFace, s.frontFace, s.flat, s.smooth, LegacyFog.worldFog(), bakeSkyFog(s, f), projected(s), cornerMatrix(s));
     }
 
     // ------------------------------------------------------------------ matrix stack
