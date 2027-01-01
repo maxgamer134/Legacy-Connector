@@ -365,6 +365,7 @@ public final class LegacyLifecycle {
         eachPlatform("the coremods' loadComplete", p -> p.coreModPhase("loadComplete"));
         phase(steps(now), "loadComplete", m -> LegacyMods.platform(m.version).loadComplete(m));
         eachPlatform("the coremods' loadComplete after the mods", p -> p.coreModPhase("loadCompleteDone"));
+        ConfigDefaults.loaded();
         if (!LegacyMods.isEmpty() || !org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime.modIds().isEmpty()) org.kylebeep.legacyconnector.api.internal.AddonHost.enter(org.kylebeep.legacyconnector.api.LegacyPhase.LOAD_COMPLETE);
     }
 
