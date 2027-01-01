@@ -811,8 +811,7 @@ public final class Models1122 {
                 if (quads == null || quads.isEmpty()) return List.of();
                 List<net.minecraft.client.renderer.block.model.BakedQuad> out = new ArrayList<>(quads.size());
                 for (BakedQuad q : quads) if (q != null) out.add(Quads1122.toModern(q));
-                return renderType == net.minecraft.client.renderer.RenderType.translucent()
-                        ? org.kylebeep.legacyconnector.core.client.SeeThroughLayers.apart(out) : out;
+                return out;
             } catch (RuntimeException | LinkageError | StackOverflowError e) {
                 // a model that relays to "its" model of another state (EnderIO's RelayingBakedModel: its render= states are one meta state here) can
                 // ask itself forever; that must cost the block its drawing, not the client
