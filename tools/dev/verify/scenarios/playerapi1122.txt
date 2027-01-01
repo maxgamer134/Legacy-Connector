@@ -5,6 +5,8 @@
 mods: 1.12.2 PlayerAPI-1.12.1-1.0
 mods: 1.12.2 Galacticraft-1.12.2-4.0.6
 world: minecraft:flat
+# no hovering and no protection of the test player: a hovering one keeps flying in survival, and then no jump counts
+player real
 wait 40
 expect ^API true client=\[.*galacticraftcore.*server=\[.*galacticraftcore :: (function(){var r='API false';try{var C=Java.type('legacyconnector.v1_12_2.net.minecraft.client.entity.EntityPlayerSP').class;var it=C.getInterfaces();for(var i=0;i<it.length;i++)if(String(it[i].getName()).indexOf('IClientPlayerAPI')>=0)r='API true';r+=' client='+Java.type('api.player.client.ClientPlayerAPI').getRegisteredIds()+' server='+Java.type('api.player.server.ServerPlayerAPI').getRegisteredIds();var v=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122').wrap(mc.player);r+=' base='+v.getClientPlayerAPI();}catch(e){r+=' err '+e;}log.info(r);return r;})()
 cmd /gamemode survival
@@ -33,4 +35,12 @@ cmd /damage @s 4 minecraft:generic
 wait 5
 expect ^HURT 16 :: (function(){var r='HURT '+mc.player.getHealth();log.info(r);return r;})()
 expect ^MORE TICK=[1-9].* TRAVEL=[1-9].* JUMP=[1-9].* LADDER=[1-9].* ACTION_STATE=[1-9].* EXHAUSTION=[1-9].* MOVEMENT_STAT=[1-9].* SPRINTING=[1-9].* WALKING=[1-9].* EFFECTS=[1-9].* SLEEP_TIMER=[1-9] :: (function(){var R=Java.type('org.kylebeep.legacyconnector.core.swap.PlayerSwapRuntime');var S=Java.type('org.kylebeep.legacyconnector.core.swap.SwapSlot');var r='MORE';var all=S.values();for(var i=0;i<all.length;i++)r+=' '+all[i].name()+'='+R.dispatched(all[i]);log.info(r);return r;})()
+# the world closed and opened again: the same (healing costs exhaustion by now, so only the jump is counted)
+reload
+wait 60
+expect ^alive$ :: mc.level != null && mc.player != null ? 'alive' : 'gone'
+js (function(){var r='';server.executeBlocking(function(){var St=Java.type('net.minecraft.stats.Stats');var p=server.getPlayerList().getPlayers().get(0);var f=p.getFoodData();var n=function(s){return p.getStats().getValue(St.CUSTOM.get(s));};var Sy=java.lang.System;Sy.setProperty('lc.pa.jump',''+n(St.JUMP));Sy.setProperty('lc.pa.walk',''+(n(St.WALK_ONE_CM)+n(St.FLY_ONE_CM)+n(St.SPRINT_ONE_CM)));Sy.setProperty('lc.pa.ex',''+f.getExhaustionLevel());Sy.setProperty('lc.pa.all',''+(4*f.getFoodLevel()+4*f.getSaturationLevel()-f.getExhaustionLevel()));Sy.setProperty('lc.pa.z',''+p.getZ());r='marked jumps='+n(St.JUMP)+' ex='+f.getExhaustionLevel();});log.info(r);return r;})()
+jump
+wait 30
+expect ^JUMPS 1  :: (function(){var r='';server.executeBlocking(function(){var St=Java.type('net.minecraft.stats.Stats');var p=server.getPlayerList().getPlayers().get(0);var f=p.getFoodData();var n=function(s){return p.getStats().getValue(St.CUSTOM.get(s));};var was=function(k){return Number(java.lang.System.getProperty('lc.pa.'+k));};r='JUMPS '+(n(St.JUMP)-was('jump'))+'  exhaustion='+(f.getExhaustionLevel()-was('ex')).toFixed(3);});log.info(r);return r;})()
 logabsent failed during (preinit|init|postinit|construction)|InvalidInjectionException|InjectionError|Mixin apply for mod \S+ failed|A swapped player class's \S+ override failed|StackOverflowError
