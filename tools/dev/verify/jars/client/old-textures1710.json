@@ -1,0 +1,5 @@
+{"suite": "old-textures1710",
+ "jars": [
+  {"line": ["1.7.10", "Xaeros_Minimap_21.10.44"], "file": "Xaeros_Minimap_21.10.44_Forge_1.7.10.jar", "project": "1bokaNcj", "version": "EeB36MIM", "size": 755729, "sha1": "8be058c70fc161077fd84a6e72ba2bf951aa89c4", "sha512": "209daee374c704d7ad109165bd4429b69e093acb6dc0ea7fef3437f01b4ba1c20e02226caee1f326363ac22061b0ad4b9f89e19185bf54b2bcb6943ac03fd6ab", "url": "https://cdn.modrinth.com/data/1bokaNcj/versions/EeB36MIM/Xaeros_Minimap_21.10.44_Forge_1.7.10.jar"}
+ ],
+ "missing": []}
