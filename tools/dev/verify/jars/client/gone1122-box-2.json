@@ -1,0 +1,6 @@
+{"suite": "gone1122-box-2",
+ "jars": [
+  {"line": ["1.12.2", "Mekanism-1.12.2"], "file": "Mekanism-1.12.2-9.8.3.390.jar", "project": "Ce6I4WUE", "version": "KIzASRO5", "size": 7863657, "sha1": "1d5b531b7c107d6946b3e957f4554e2cb7686320", "sha512": "24eeeb284334e4dc98a971a22e7d3267fda843fe17deecbca4715164f39017051ce3ca7e65a49fbd9a6c4e738d808457577e0b8a8e75477bdf897891389dd9af", "url": "https://cdn.modrinth.com/data/Ce6I4WUE/versions/9.8.3/Mekanism-1.12.2-9.8.3.390.jar"},
+  {"line": ["1.12.2", "ActuallyAdditions-1.12.2-r152"], "file": "ActuallyAdditions-1.12.2-r152.jar", "project": "4K7Q3nqd", "version": "iShpAIK6", "size": 2958699, "sha1": "6e5f7deda0d3cf196b38f57eb60ef18a85b0ca2d", "sha512": "0b52e7d517d304cf3ddc258ed0ce3963c90955a91b31df7ba1dc59b7cacfcd1d118858efeaa4e730ffbdd4abcfbbaebb443a0d340346937a85d64f467318764a", "url": "https://cdn.modrinth.com/data/4K7Q3nqd/versions/iShpAIK6/ActuallyAdditions-1.12.2-r152.jar"}
+ ],
+ "missing": []}

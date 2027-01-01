@@ -1,0 +1,27 @@
+# The world of gone1122-1-made without that mod: the game's furnaces hold what was in them. Out of the second the diamonds are taken. Started twice.
+# judge: two furnaces.
+mods: 1.12.2 CodeChickenLib-1.12.2-3.2.3.358-universal.jar
+mods: 1.12.2 ForgeMultipart-1.12.2-2.6.2.83-universal
+world: minecraft:flat
+failures: all
+wait 100
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/gone-mod.js").normalize().toAbsolutePath())); gmOld=false; "loaded"
+expect ^minecraft:furnace \w+ diamond=3 iron_ingot=5\.$ :: gmHas(0)
+expect ^minecraft:furnace \w+ diamond=3 iron_ingot=5\.$ :: gmHas(2)
+js gmDisk(0)
+expect ^taken$ :: gmTake(2,2)
+wait 10
+expect ^minecraft:furnace \w+ iron_ingot=5\.$ :: gmHas(2)
+cmd /clear @s
+cmd /tp @s 1.5 151 3.5 180 30
+wait 40
+shot gone1122-without
+restart
+wait 60
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/gone-mod.js").normalize().toAbsolutePath())); gmOld=false; "loaded"
+expect ^minecraft:furnace \w+ diamond=3 iron_ingot=5\.$ :: gmHas(0)
+expect ^minecraft:furnace \w+ iron_ingot=5\.$ :: gmHas(2)
+js gmDisk(0)
+js gmDisk(2)
+expect ^saved$ :: gmSave()
+wait 20

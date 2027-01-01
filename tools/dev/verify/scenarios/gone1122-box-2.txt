@@ -1,0 +1,32 @@
+# The world of gone1122-box-1 with one more mod (Actually Additions, before Mekanism in the order of loading): the boxes give back the blocks that were packed.
+# A new world of the same start counts anew, so the last numbers differ from the first.
+# Control: a build before 34e875de32: the boxes give other blocks.
+# judge: an osmium ore... the two blocks that were packed, as in box1122-packed's world.
+mods: 1.12.2 Mekanism-1.12.2
+mods: 1.12.2 ActuallyAdditions-1.12.2-r152
+world: minecraft:flat
+failures: all
+wait 100
+expect ^loaded true$ :: 'loaded '+Java.type('net.neoforged.fml.ModList').get().isLoaded('actuallyadditions')
+expect ^stands .*cardboardbox.*cardboardbox :: (function(){var BP=Java.type('net.minecraft.core.BlockPos');return 'stands '+mc.level.getBlockState(new BP(0,-60,2))+' '+mc.level.getBlockState(new BP(2,-60,2));})()
+js server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var T=Java.type,L=server.overworld(),BP=T('net.minecraft.core.BlockPos'),R=T('net.minecraft.core.registries.BuiltInRegistries').BLOCK,RL=T('net.minecraft.resources.ResourceLocation'),B=T('legacyconnector.v1_12_2.net.minecraft.block.Block');var n=function(s){return B.getIdFromBlock(R.get(RL.parse(s))['mcc$core']().legacy());};return 'numbers '+n('mekanism:oreblock')+' '+n('mekanism:machineblock');}catch(e){return 'error '+e;}}})).get()
+cmd /clear @s
+cmd /tp @s 0.5 -60 0.5 0 50
+wait 20
+sneak 20
+wait 5
+use
+wait 30
+cmd /tp @s 2.5 -60 0.5 0 50
+wait 20
+sneak 20
+wait 5
+use
+wait 30
+expect ^stands .*oreblock.*meta=1.*machineblock.*meta=8 :: (function(){var BP=Java.type('net.minecraft.core.BlockPos');return 'stands '+mc.level.getBlockState(new BP(0,-60,2))+' '+mc.level.getBlockState(new BP(2,-60,2));})()
+cmd /tp @s 1.5 -60 -0.5 0 30
+wait 20
+shot box1122-unpacked
+newworld
+wait 60
+js server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var T=Java.type,L=server.overworld(),BP=T('net.minecraft.core.BlockPos'),R=T('net.minecraft.core.registries.BuiltInRegistries').BLOCK,RL=T('net.minecraft.resources.ResourceLocation'),B=T('legacyconnector.v1_12_2.net.minecraft.block.Block');var n=function(s){return B.getIdFromBlock(R.get(RL.parse(s))['mcc$core']().legacy());};return 'numbers '+n('mekanism:oreblock')+' '+n('mekanism:machineblock');}catch(e){return 'error '+e;}}})).get()

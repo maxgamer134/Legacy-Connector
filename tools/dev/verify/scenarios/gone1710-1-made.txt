@@ -1,0 +1,27 @@
+# A tile entity of a mod (TileEntityIronChest) stands in two of the game's furnaces (1.7.10); the world is kept.
+# judge: two furnaces.
+mods: 1.7.10 IronChest-6.2.0
+mods: 1.7.10 CodeChickenCore-1.7.10-1.0.7.48
+mods: 1.7.10 ForgeMultipart-1.7.10-1.2.0.345
+world: minecraft:flat
+failures: all
+cmd /difficulty peaceful
+cmd /gamerule doMobSpawning false
+cmd /fill -3 149 -6 12 149 6 minecraft:smooth_stone
+cmd /fill -3 150 -6 12 155 6 minecraft:air
+cmd /gamemode creative @s
+cmd /setblock 0 150 0 minecraft:furnace[facing=south]
+cmd /setblock 2 150 0 minecraft:furnace[facing=south]
+wait 10
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/gone-mod.js").normalize().toAbsolutePath())); gmOld=true; "loaded"
+expect ^put TileEntityIronChest$ :: gmPut(0,"cpw.mods.ironchest.TileEntityIronChest",{0:["iron_ingot",5],2:["diamond",3],20:["gold_ingot",7]})
+expect ^put TileEntityIronChest$ :: gmPut(2,"cpw.mods.ironchest.TileEntityIronChest",{0:["iron_ingot",5],2:["diamond",3],20:["gold_ingot",7]})
+wait 20
+expect ^minecraft:furnace TileEntityIronChest diamond=3 gold_ingot=7 iron_ingot=5\.$ :: gmHas(0)
+expect ^minecraft:furnace TileEntityIronChest diamond=3 gold_ingot=7 iron_ingot=5\.$ :: gmHas(2)
+cmd /clear @s
+cmd /tp @s 1.5 151 3.5 180 30
+wait 40
+shot gone1710-made
+expect ^saved$ :: gmSave()
+wait 20
