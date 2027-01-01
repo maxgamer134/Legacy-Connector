@@ -120,6 +120,20 @@ function srMachine() {
         return 'machine ' + (m == null ? 'none' : m.getRegistryName()) + ' bonuses ' + srBonuses(t);
     });
 }
+// why a machine is not found: what the mod's own comparison says of each part of its plan
+function srMachineWhy() {
+    return srOn(function(l) {
+        var w = srWorld(l), t = srTile(l, 0, 0), at = new srBP(0, 151, 0), all = srT('hellfirepvp.modularmachinery.common.machine.MachineRegistry').getRegistry().iterator(), o = [];
+        o.push('tile ' + t.getClass().getSimpleName() + ' power ' + w.getStrongPower(at) + ' status ' + t.getCraftingStatus());
+        while (all.hasNext()) {
+            var m = all.next();
+            m.getPattern().getPattern().entrySet().forEach(function(e) { o.push(m.getRegistryName() + ' ' + e.getKey() + ' ' + w.getBlockState(at.add(e.getKey())) + ' ' + e.getValue().matches(w, at.add(e.getKey()), true)); });
+            m.getModifiersAsMatchingReplacements().entrySet().forEach(function(e) { e.getValue().forEach(function(b) { o.push('instead ' + e.getKey() + ' ' + b.matches(w, at.add(e.getKey()), true)); }); });
+        }
+        srT('org.slf4j.LoggerFactory').getLogger('SavedReaders').info('WHY ' + o.join(' | '));
+        return 'why ' + o.length;
+    });
+}
 // what the controller's own saved tag says, and the same tag with the bale as an earlier build of the layer saved it, each read by a new controller
 function srMachineEarlier(meta) {
     return srOn(function(l) {
