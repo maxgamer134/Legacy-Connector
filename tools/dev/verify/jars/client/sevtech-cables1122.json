@@ -1,0 +1,7 @@
+{"suite": "sevtech-cables1122",
+ "jars": [
+  {"file": "IntegratedDynamics-1.12.2-1.0.14.jar", "project": "curseforge", "version": "2718584", "size": 3003214, "sha1": "fdf1510a4135cd5eadc520d44ec084b254f3b77d", "sha512": "9fd36463c5ebba539577f6da6002f5ebd97e8104273e848574d4e9b0dbb5246da87c2b8963a70e83544b6d086653093ccd88fdc4918328837d4324aa4767596f", "url": "https://mediafilez.forgecdn.net/files/2718/584/IntegratedDynamics-1.12.2-1.0.14.jar", "line": ["1.12.2", "IntegratedDynamics-1.12.2-1.0.14"]},
+  {"file": "CyclopsCore-1.12.2-1.3.0.jar", "project": "curseforge", "version": "2714091", "size": 1037940, "sha1": "101d77fc899cb1c63099aaa2c4b4afb18132dea1", "sha512": "b28a1d923c0904fd7c1652531e58ae99ef41597c3690b44976bf3e43631bcb8e2b3b9d72e0e5bed0d4fcb70dee9b02d2c52a9acb7997bb9a7783047fe37b42e5", "url": "https://mediafilez.forgecdn.net/files/2714/91/CyclopsCore-1.12.2-1.3.0.jar", "line": ["1.12.2", "CyclopsCore-1.12.2-1.3.0"]},
+  {"file": "CommonCapabilities-1.12.2-2.4.1.jar", "project": "curseforge", "version": "2716477", "size": 357492, "sha1": "752b5adbf240203562ad551bbd162c427613b1d1", "sha512": "24a73ed161cccd8f41393acccd4f9af4117d7296b222b66efec58fc00ad367ce260dab7b96c61ff371be87f5014bb8002ebeaad7dbe8f68afe6e3f611a4e90af", "url": "https://mediafilez.forgecdn.net/files/2716/477/CommonCapabilities-1.12.2-2.4.1.jar", "line": ["1.12.2", "CommonCapabilities-1.12.2-2.4.1"]}
+ ],
+ "missing": []}

@@ -1,0 +1,33 @@
+# Integrated Dynamics 1.0.14 (1.12.2), the version of SevTech: Ages: three cables in a row join each other, and they still do in the saved world opened again.
+# judge: both pictures the same: one cable that runs through three blocks, and apart from it a single cable knot.
+mods: 1.12.2 IntegratedDynamics-1.12.2-1.0.14
+mods: 1.12.2 CyclopsCore-1.12.2-1.3.0
+mods: 1.12.2 CommonCapabilities-1.12.2-2.4.1
+world: minecraft:flat
+failures: all
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /fill -5 148 -3 5 148 6 minecraft:smooth_stone
+cmd /tp @s 0.5 149 0.5 0 20
+wait 20
+expect ^MOD true$ :: 'MOD '+Java.type('legacyconnector.v1_12_2.net.minecraftforge.fml.common.Loader').isModLoaded('integrateddynamics')
+cmd /setblock -3 149 3 integrateddynamics:cable
+cmd /setblock -2 149 3 integrateddynamics:cable
+cmd /setblock -1 149 3 integrateddynamics:cable
+cmd /setblock 2 149 3 integrateddynamics:cable
+wait 60
+js faces=function(x){var r=-1;mc.executeBlocking(function(){var P=Java.type('net.minecraft.core.BlockPos'),p=new P(x,149,3),s=mc.level.getBlockState(p),m=mc.getBlockRenderer().getBlockModel(s),M=Java.type('net.neoforged.neoforge.client.model.data.ModelData').EMPTY,be=mc.level.getBlockEntity(p);var d=m.getModelData(mc.level,p,s,be==null?M:be.getModelData()),R=Java.type('net.minecraft.util.RandomSource').create(0);r=0;[null].concat(Java.from(Java.type('net.minecraft.core.Direction').values())).forEach(function(f){var it=m.getRenderTypes(s,R,d).iterator();while(it.hasNext())r+=m.getQuads(s,f,R,d,it.next()).size()})});return r}; 'ready'
+expect ^FACES alone [1-9]\d* middle more true$ :: (function(){var a=faces(2),b=faces(-2);log.info('cable faces '+a+' '+b);return 'FACES alone '+a+' middle more '+(b>a)})()
+shot sevtech-cables-row
+restart
+wait 100
+cmd /tp @s 0.5 149 0.5 0 20
+wait 40
+js faces=function(x){var r=-1;mc.executeBlocking(function(){var P=Java.type('net.minecraft.core.BlockPos'),p=new P(x,149,3),s=mc.level.getBlockState(p),m=mc.getBlockRenderer().getBlockModel(s),M=Java.type('net.neoforged.neoforge.client.model.data.ModelData').EMPTY,be=mc.level.getBlockEntity(p);var d=m.getModelData(mc.level,p,s,be==null?M:be.getModelData()),R=Java.type('net.minecraft.util.RandomSource').create(0);r=0;[null].concat(Java.from(Java.type('net.minecraft.core.Direction').values())).forEach(function(f){var it=m.getRenderTypes(s,R,d).iterator();while(it.hasNext())r+=m.getQuads(s,f,R,d,it.next()).size()})});return r}; 'ready'
+expect ^FACES alone [1-9]\d* middle more true$ :: (function(){var a=faces(2),b=faces(-2);log.info('cable faces '+a+' '+b);return 'FACES alone '+a+' middle more '+(b>a)})()
+shot sevtech-cables-row-again
+logabsent Cannot set unlisted property
+logabsent observedNeighborChange of
+logabsent NoSuchMethodError|NoSuchFieldError|AbstractMethodError|StackOverflowError

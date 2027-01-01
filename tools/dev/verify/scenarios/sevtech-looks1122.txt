@@ -1,0 +1,53 @@
+# Six blocks of SevTech: Ages (1.12.2) whose blockstate files have more looks than are made one by one: Cyclic's three pumps, Refined Storage's destructor, reader and writer. Each once alone and once beside the pipe or cable it joins.
+# judge: in each picture two rows of three blocks: the far row with a pipe or cable at the side of each block that runs into it, the near row without; no magenta. The pictures -again are the same.
+mods: 1.12.2 Cyclic-1.12.2-1.20.3
+mods: 1.12.2 refinedstorage-1.6.16
+world: minecraft:flat
+failures: all
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /fill -14 148 -4 14 148 12 minecraft:smooth_stone
+cmd /fill -14 149 -4 14 158 12 minecraft:air
+cmd /tp @s -0.5 149 0.5 0 30
+wait 20
+cmd /setblock -8 149 3 cyclicmagic:item_pump
+cmd /setblock -8 149 7 cyclicmagic:item_pump
+cmd /setblock -7 149 7 cyclicmagic:item_pipe
+cmd /setblock -5 149 3 cyclicmagic:energy_pump
+cmd /setblock -5 149 7 cyclicmagic:energy_pump
+cmd /setblock -4 149 7 cyclicmagic:energy_pipe
+cmd /setblock -2 149 3 cyclicmagic:fluid_pump
+cmd /setblock -2 149 7 cyclicmagic:fluid_pump
+cmd /setblock -1 149 7 cyclicmagic:fluid_pipe
+cmd /setblock 1 149 3 refinedstorage:destructor
+cmd /setblock 1 149 7 refinedstorage:destructor
+cmd /setblock 2 149 7 refinedstorage:cable
+cmd /setblock 4 149 3 refinedstorage:reader
+cmd /setblock 4 149 7 refinedstorage:reader
+cmd /setblock 5 149 7 refinedstorage:cable
+cmd /setblock 7 149 3 refinedstorage:writer
+cmd /setblock 7 149 7 refinedstorage:writer
+cmd /setblock 8 149 7 refinedstorage:cable
+wait 100
+js gP=Java.type('net.minecraft.core.BlockPos'); gLook=function(x,z){var r=null;mc.executeBlocking(function(){var p=new gP(x,149,z),s=mc.level.getBlockState(p),m=mc.getBlockRenderer().getBlockModel(s),M=Java.type('net.neoforged.neoforge.client.model.data.ModelData').EMPTY,be=mc.level.getBlockEntity(p),d=m.getModelData(mc.level,p,s,be==null?M:be.getModelData()),R=Java.type('net.minecraft.util.RandomSource'),T=Java.type('net.minecraft.client.renderer.RenderType'),n=0,t={};[T.solid(),T.cutout(),T.cutoutMipped(),T.translucent()].forEach(function(l){[null].concat(Java.from(Java.type('net.minecraft.core.Direction').values())).forEach(function(f){m.getQuads(s,f,R.create(1),d,l).forEach(function(q){n++;t[String(q.getSprite().contents().name())]=1;});});});r={n:n,t:Object.keys(t).sort(),s:String(s)};});return r;}; gLooks=function(){var o=[],bad=0;for(var i=0;i<6;i++){var x=-8+i*3,a=gLook(x,3),j=gLook(x,7);log.info('LOOKS '+a.s+' alone '+a.n+' '+a.t.join(' ')+' | joined '+j.s+' '+j.n+' '+j.t.join(' '));var ok=a.n>0&&j.n>a.n&&a.t.concat(j.t).every(function(k){return k.indexOf('missing')<0;});if(!ok)bad++;o.push(a.n+'>'+j.n);}return 'LOOKS '+(6-bad)+' of 6 join: '+o.join(' ');}; 'ready'
+# a block that joins its neighbour has more faces than one that stands alone, and none of them the missing texture
+expect ^LOOKS 6 of 6 join: .*$ :: gLooks()
+cmd /tp @s -5 152 4.9 0 60
+wait 40
+shot sevtech-looks-pumps
+cmd /tp @s 4 152 4.9 0 60
+wait 40
+shot sevtech-looks-storage
+restart
+wait 100
+js gP=Java.type('net.minecraft.core.BlockPos'); gLook=function(x,z){var r=null;mc.executeBlocking(function(){var p=new gP(x,149,z),s=mc.level.getBlockState(p),m=mc.getBlockRenderer().getBlockModel(s),M=Java.type('net.neoforged.neoforge.client.model.data.ModelData').EMPTY,be=mc.level.getBlockEntity(p),d=m.getModelData(mc.level,p,s,be==null?M:be.getModelData()),R=Java.type('net.minecraft.util.RandomSource'),T=Java.type('net.minecraft.client.renderer.RenderType'),n=0,t={};[T.solid(),T.cutout(),T.cutoutMipped(),T.translucent()].forEach(function(l){[null].concat(Java.from(Java.type('net.minecraft.core.Direction').values())).forEach(function(f){m.getQuads(s,f,R.create(1),d,l).forEach(function(q){n++;t[String(q.getSprite().contents().name())]=1;});});});r={n:n,t:Object.keys(t).sort(),s:String(s)};});return r;}; gLooks=function(){var o=[],bad=0;for(var i=0;i<6;i++){var x=-8+i*3,a=gLook(x,3),j=gLook(x,7);log.info('LOOKS '+a.s+' alone '+a.n+' '+a.t.join(' ')+' | joined '+j.s+' '+j.n+' '+j.t.join(' '));var ok=a.n>0&&j.n>a.n&&a.t.concat(j.t).every(function(k){return k.indexOf('missing')<0;});if(!ok)bad++;o.push(a.n+'>'+j.n);}return 'LOOKS '+(6-bad)+' of 6 join: '+o.join(' ');}; 'ready'
+expect ^LOOKS 6 of 6 join: .*$ :: gLooks()
+cmd /tp @s -5 152 4.9 0 60
+wait 40
+shot sevtech-looks-pumps-again
+cmd /tp @s 4 152 4.9 0 60
+wait 40
+shot sevtech-looks-storage-again
+logabsent NoSuchMethodError|NoSuchFieldError|AbstractMethodError|StackOverflowError|VerifyError

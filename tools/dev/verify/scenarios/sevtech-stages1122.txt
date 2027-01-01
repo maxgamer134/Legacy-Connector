@@ -1,0 +1,66 @@
+# The stage mods of SevTech: Ages (1.12.2) with rules as the pack writes them, in CraftTweaker scripts: Ore Stages shows, names and drops a locked ore as stone, Waila Stages draws no box of names before its stage and leaves out a line before another.
+# judge: 1: three blocks in a row, the left and middle ones plain stone, a gold ore at one side, no box of names on the screen; 2: the same with a box that says Stone; 3: a box without the name of the gold ore; 4: the middle block is coal ore and the box names it.
+mods: 1.12.2 Bookshelf-1.12.2-2.3.581
+mods: 1.12.2 GameStages-1.12.2-2.0.123
+mods: 1.12.2 OreStages-1.12.2-2.0.37
+mods: 1.12.2 CraftTweaker2-1.12-4.1.20.574
+mods: 1.12.2 WailaStages-1.12.2-2.0.23
+mods: 1.12.2 Hwyla-1.8.26-B41_1.12.2
+mods: . Jade-1.21.1-NeoForge-15.10.6
+world: minecraft:flat
+failures: all
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /fill -14 148 -4 14 148 12 minecraft:smooth_stone
+cmd /fill -14 149 -4 14 158 12 minecraft:air
+expect ^written$ :: (function(){var F=Java.type('java.nio.file.Files'),d=mc.gameDirectory.toPath().resolve('scripts');F.createDirectories(d);F.writeString(d.resolve('stages.zs'),'mods.orestages.OreStages.addReplacement("miner", <minecraft:redstone_ore>, <minecraft:stone>);\nmods.orestages.OreStages.addReplacement("miner", <minecraft:coal_ore>, <minecraft:stone>);\nmods.WailaStages.addWailaStage("looker");\nmods.WailaStages.addRequirement("namer", "Gold");\n');return 'written';})()
+restart
+wait 60
+js gP=Java.type('net.minecraft.core.BlockPos'); gJade=function(){var t=Java.type('snownee.jade.overlay.WailaTickHandler').instance().rootElement;return t==null?'nothing':String(t.getTooltip().getMessage()).replace(/\s+/g,' ');}; gHidden=function(){var W=Java.type('legacyconnector.v1_12_2.mcp.mobius.waila.api.event.WailaRenderEvent$Pre'),B=Java.type('legacyconnector.v1_12_2.net.minecraftforge.common.MinecraftForge').EVENT_BUS,r='?';mc.executeBlocking(function(){r=String(B.post(new W(null,0,0,10,10)));});return r;}; gDig=function(x){var out='not run';server.executeBlocking(function(){try{var l=server.overworld(),p=server.getPlayerList().getPlayers().get(0),at=new gP(x,149,3),box=new (Java.type('net.minecraft.world.phys.AABB'))(at).inflate(1.4),I=Java.type('net.minecraft.world.entity.item.ItemEntity'),O=Java.type('net.minecraft.world.entity.ExperienceOrb');var ok=p.gameMode.destroyBlock(at),s=[],o=0;l.getEntitiesOfClass(I.class,box).forEach(function(e){s.push(e.getItem().getCount()+' '+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(e.getItem().getItem()));e.discard();});l.getEntitiesOfClass(O.class,box).forEach(function(e){o+=e.getValue();e.discard();});out='dug '+ok+': '+s.join(', ')+', xp '+(o>0?'some':'0');}catch(e){out='error '+e;}});log.info('SEV '+out);return out;}; 'ready'
+cmd /tp @s 0.5 149 0.5 0 25
+cmd /setblock 0 149 3 minecraft:coal_ore
+cmd /setblock 2 149 3 minecraft:gold_ore
+cmd /setblock -2 149 3 minecraft:coal_ore
+cmd /give @s minecraft:iron_pickaxe
+wait 60
+# no stage yet: the box of names is not drawn at all
+expect ^HIDDEN true$ :: 'HIDDEN '+gHidden()
+shot sevtech-stages-1-no-box
+cmd /gamestage add @s looker
+wait 60
+expect within 20 ^HIDDEN false$ :: 'HIDDEN '+gHidden()
+# the locked ore is named as what it looks like
+expect within 20 ^(?!.*Coal).*Stone.*$ :: gJade()
+shot sevtech-stages-2-locked
+look -35 25
+wait 40
+# the line of gold is taken away until its stage
+expect within 20 ^(?!.*Gold Ore).*Minecraft.*$ :: gJade()
+shot sevtech-stages-3-no-name
+cmd /gamestage add @s namer
+wait 60
+expect within 20 ^.*Gold Ore.*$ :: gJade()
+look 0 25
+# broken without the stage it drops what the block it looks like drops, and no experience
+cmd /gamemode survival @s
+slot 0
+wait 20
+expect ^dug true: 1 minecraft:cobblestone, xp 0$ :: gDig(-2)
+cmd /gamestage add @s miner
+wait 60
+expect within 20 ^.*Coal Ore.*$ :: gJade()
+shot sevtech-stages-4-open
+expect ^dug true: 1 minecraft:coal, xp (0|some)$ :: gDig(0)
+cmd /setblock 0 149 3 minecraft:coal_ore
+restart
+wait 60
+js gP=Java.type('net.minecraft.core.BlockPos'); gJade=function(){var t=Java.type('snownee.jade.overlay.WailaTickHandler').instance().rootElement;return t==null?'nothing':String(t.getTooltip().getMessage()).replace(/\s+/g,' ');}; gHidden=function(){var W=Java.type('legacyconnector.v1_12_2.mcp.mobius.waila.api.event.WailaRenderEvent$Pre'),B=Java.type('legacyconnector.v1_12_2.net.minecraftforge.common.MinecraftForge').EVENT_BUS,r='?';mc.executeBlocking(function(){r=String(B.post(new W(null,0,0,10,10)));});return r;}; gDig=function(x){var out='not run';server.executeBlocking(function(){try{var l=server.overworld(),p=server.getPlayerList().getPlayers().get(0),at=new gP(x,149,3),box=new (Java.type('net.minecraft.world.phys.AABB'))(at).inflate(1.4),I=Java.type('net.minecraft.world.entity.item.ItemEntity'),O=Java.type('net.minecraft.world.entity.ExperienceOrb');var ok=p.gameMode.destroyBlock(at),s=[],o=0;l.getEntitiesOfClass(I.class,box).forEach(function(e){s.push(e.getItem().getCount()+' '+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(e.getItem().getItem()));e.discard();});l.getEntitiesOfClass(O.class,box).forEach(function(e){o+=e.getValue();e.discard();});out='dug '+ok+': '+s.join(', ')+', xp '+(o>0?'some':'0');}catch(e){out='error '+e;}});log.info('SEV '+out);return out;}; 'ready'
+# the stages are kept with the player
+look 0 25
+wait 60
+expect ^HIDDEN false$ :: 'HIDDEN '+gHidden()
+expect within 20 ^.*Coal Ore.*$ :: gJade()
+expect ^dug true: 1 minecraft:coal, xp (0|some)$ :: gDig(0)
+logabsent NoSuchMethodError|NoSuchFieldError|AbstractMethodError|StackOverflowError|VerifyError
