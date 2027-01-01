@@ -1,0 +1,13 @@
+diff --git a/loader/src/main/java/org/kylebeep/legacyconnector/loader/transform/OldTextures1165Pass.java b/loader/src/main/java/org/kylebeep/legacyconnector/loader/transform/OldTextures1165Pass.java
+index 3c642fecd5..28cc7ab850 100644
+--- a/loader/src/main/java/org/kylebeep/legacyconnector/loader/transform/OldTextures1165Pass.java
++++ b/loader/src/main/java/org/kylebeep/legacyconnector/loader/transform/OldTextures1165Pass.java
+@@ -42,7 +42,7 @@ final class OldTextures1165Pass {
+         for (MethodNode m : node.methods) {
+             for (AbstractInsnNode in : m.instructions) {
+                 if (!(in instanceof MethodInsnNode call)) continue;
+-                if (call.getOpcode() == Opcodes.INVOKESTATIC && OWNER.matcher(call.owner).matches() && SETTINGS.contains(call.name + call.desc)) {
++                if (call.getOpcode() == Opcodes.INVOKESTATIC && OWNER.matcher(call.owner).matches() && SETTINGS.contains(call.desc)) {
+                     call.owner = STATE_HELPER;
+                     n++;
+                     continue;

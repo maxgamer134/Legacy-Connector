@@ -1,0 +1,40 @@
+{
+ "main": [
+  "OldGlStateTest",
+  "OldTexturesTest",
+  "FixedFunctionCallsTest",
+  "BufferChoice1710Test",
+  "AttribStack1710Test",
+  "FixedFunctionQueries1710Test"
+ ],
+ "loader": [
+  "OldTextures1165PassTest",
+  "GlRemoved1165PassTest"
+ ],
+ "controls": [
+  {
+   "name": "buffers",
+   "patch": "tools/dev/gh-tests/control1.patch",
+   "main": [
+    "OldGlStateTest"
+   ],
+   "loader": []
+  },
+  {
+   "name": "shim",
+   "patch": "tools/dev/gh-tests/control2.patch",
+   "main": [
+    "OldGlStateTest"
+   ],
+   "loader": []
+  },
+  {
+   "name": "loader",
+   "patch": "tools/dev/gh-tests/control3.patch",
+   "main": [],
+   "loader": [
+    "OldTextures1165PassTest"
+   ]
+  }
+ ]
+}

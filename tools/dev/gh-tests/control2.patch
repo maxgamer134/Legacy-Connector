@@ -1,0 +1,31 @@
+diff --git a/src/main/java/legacyconnector/v1_7_10/org/lwjgl/opengl/GL11.java b/src/main/java/legacyconnector/v1_7_10/org/lwjgl/opengl/GL11.java
+index f6dfc958c7..dfb0036599 100644
+--- a/src/main/java/legacyconnector/v1_7_10/org/lwjgl/opengl/GL11.java
++++ b/src/main/java/legacyconnector/v1_7_10/org/lwjgl/opengl/GL11.java
+@@ -701,7 +701,10 @@ public class GL11 extends GL11Guard {
+     public static void glHint(int target, int mode) {
+         if (org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.on) org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.op("GL11.glHint", target, mode);
+         if (DisplayLists.recording() && DisplayLists.record(() -> glHint(target, mode))) return;
+-        if (RenderSystem.isOnRenderThread()) org.kylebeep.legacyconnector.core.glsl.OldGlState.glHint(target, mode);
++        switch (target) {
++            case 0x0C52, 0x0C53, 0x84EF, 0x8B8B -> GL11Guard.glHint(target, mode); // line/polygon smooth, texture compression, derivative
++            default -> { }
++        }
+     }
+ 
+     public static void glCopyTexImage2D(int target, int level, int internalFormat, int x, int y, int width, int height, int border) {
+@@ -2147,12 +2150,12 @@ public class GL11 extends GL11Guard {
+ 
+     public static void glReadBuffer(int mode) {
+         RenderContext.mcc$bufferChange(false);
+-        if (RenderSystem.isOnRenderThread()) org.kylebeep.legacyconnector.core.glsl.OldGlState.glReadBuffer(mode);
++        GL11Guard.glReadBuffer(mode);
+     }
+ 
+     public static void glDrawBuffer(int mode) {
+         RenderContext.mcc$bufferChange(true);
+-        if (RenderSystem.isOnRenderThread()) org.kylebeep.legacyconnector.core.glsl.OldGlState.glDrawBuffer(mode);
++        GL11Guard.glDrawBuffer(mode);
+     }
+ 
+     /** Read back as the driver does it, or through the transfer and the maps while they are set (rows as GL_PACK_ALIGNMENT has them). */
