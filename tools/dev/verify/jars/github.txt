@@ -1,2 +1,4 @@
 # Release assets on github.com for the jars that no other source has (suite_jars.py): <sha1> <owner>/<repo>/<tag> <asset name>
 da52a4fa47185895d0ee301d98e89e9803111248 Coldobird/swiftboot/0.5.42 swiftboot-0.5.42+neoforge.1.21.1.jar
+c1aea9851c4f2ef5459eb9f317f8b93d299e9075 vancevoj/neomantle/v32 NeoMantle-1.21.1-v32.jar
+e5aeee0381b4ac8a1d28fa470f137d392275c860 vancevoj/neotinkers/v42 NeoTinkers-1.21.1-v42.jar
