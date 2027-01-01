@@ -32,14 +32,6 @@ public abstract class ClientMinecraftHookMixin {
         }
     }
 
-    /** {@code CoremodClientTicks1122.WORLD_SET}: the end of 1.7.10's and 1.12.2's loadWorld. */
-    @Inject(method = "updateLevelInEngines", at = @At("TAIL"), require = 0)
-    private void legacyconnector$coremodWorldSet(net.minecraft.client.multiplayer.ClientLevel level, org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) {
-        if (org.kylebeep.legacyconnector.v1_12_2.client.CoremodClientTicks1122.WORLD_SET.listed()) {
-            org.kylebeep.legacyconnector.v1_12_2.client.CoremodClientTicks1122.worldSet(level);
-        }
-    }
-
     @Inject(method = "getSituationalMusic()Lnet/minecraft/sounds/Music;", at = @At("RETURN"), cancellable = true, require = 0)
     private void legacyconnector$coremodMusicType(CallbackInfoReturnable<Music> cir) {
         if (!CoremodSitesClient.MUSIC_TYPE.listed()) return;
