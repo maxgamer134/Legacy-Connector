@@ -39,11 +39,11 @@ wait 60
 expect ^TWO -?\d+$ :: C63.two()
 reload
 wait 60
-expect ^COPY game 64 mod 30016 examplemod:caves more false$ :: C63.shown()
+expect ^COPY game 128 mod 30016 examplemod:caves more false$ :: C63.shown()
 restart
 wait 40
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/counts063.js").normalize().toAbsolutePath())); C63.v="1.7.10"; "loaded"
 expect ^KEPT magicmap 5 of 5: 0 0, 4096 0, others as noted true$ :: C63.kept("magicmap",5)
 expect ^KEPT mazemap 5 of 5: 10 10, 4106 10, others as noted true$ :: C63.kept("mazemap",5)
 expect ^KEPT map 5 of 5: 0 0, 4096 0, others as noted true$ :: C63.kept("map",5)
-expect ^COPY game 64 mod 30016 examplemod:caves more false$ :: C63.shown()
+expect ^COPY game 128 mod 30016 examplemod:caves more false$ :: C63.shown()

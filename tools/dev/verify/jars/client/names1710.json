@@ -1,0 +1,201 @@
+{
+ "suite": "names1710",
+ "jars": [
+  {
+   "line": [
+    "1.7.10",
+    "Baubles-1.7.10-1.0.1.10"
+   ],
+   "file": "Baubles-1.7.10-1.0.1.10.jar",
+   "project": "curseforge",
+   "version": "2224857",
+   "size": 95415,
+   "sha1": "b6e6ce2d0476d1d53686440f2fc70d2a27e289c2",
+   "sha512": "207da717d336b8a44719cd7a157722144f641160f5cb87ed82a79007345dbe19b7b654a9d5824154e24b831919620806cb287487ba2886a823e5045a4c179a52",
+   "url": "https://mediafilez.forgecdn.net/files/2224/857/Baubles-1.7.10-1.0.1.10.jar"
+  },
+  {
+   "line": [
+    "1.7.10",
+    "Mantle-1.7.10-0.3.2b"
+   ],
+   "file": "Mantle-1.7.10-0.3.2b.jar",
+   "project": "Cg6Uc79H",
+   "version": "QIPKIINd",
+   "size": 202458,
+   "sha1": "56552968dc8df9a3ad0f909024d086f3748844dc",
+   "sha512": "35c8841648a5264e45e52d8191dd0ba357d11764c13563c7596e1ca1c1c42c6184a52d0e1e154341c7ed47d33cdc131434035b0953d981a0528d19e4a44a2e32",
+   "url": "https://cdn.modrinth.com/data/Cg6Uc79H/versions/QIPKIINd/Mantle-1.7.10-0.3.2b.jar"
+  },
+  {
+   "line": [
+    "1.7.10",
+    "TConstruct-1.7.10-1.8.8"
+   ],
+   "file": "TConstruct-1.7.10-1.8.8.jar",
+   "project": "rxIIYO6c",
+   "version": "qTJGiuCo",
+   "size": 5601409,
+   "sha1": "f41c91344ad8ed5de74b3bbba8c055594887785a",
+   "sha512": "7fc0efac14ef745cceb96d427a9f6c817de6a1f4c789b2aa39a3d7c0cd50eb482f0af77c2464b860af76471344690df63937426e975b25377aa05e418bb616f8",
+   "url": "https://cdn.modrinth.com/data/rxIIYO6c/versions/qTJGiuCo/TConstruct-1.7.10-1.8.8.jar"
+  },
+  {
+   "line": [
+    "1.7.10",
+    "CoFHCore-[1.7.10]3.1.4-329"
+   ],
+   "file": "CoFHCore-[1.7.10]3.1.4-329.jar",
+   "project": "curseforge",
+   "version": "2388750",
+   "size": 1230511,
+   "sha1": "b7d66be19a6898232f5498a50ac0207109a3b2e6",
+   "sha512": "e5345958dd7f1bbf150937dc58e2da34a417210bc37a0b4866dae34917eef3c3af4270e24bcd5c58ec870986b57af861aac01265c7b510d8be2e4da89b54f891",
+   "url": "https://mediafilez.forgecdn.net/files/2388/750/CoFHCore-%5B1.7.10%5D3.1.4-329.jar"
+  },
+  {
+   "line": [
+    "1.7.10",
+    "ThermalFoundation-[1.7.10]1.2.6-118"
+   ],
+   "file": "ThermalFoundation-[1.7.10]1.2.6-118.jar",
+   "project": "curseforge",
+   "version": "2388752",
+   "size": 2316321,
+   "sha1": "5a8b566c655738fe02c749206f3e87d32ce74015",
+   "sha512": "3dbed4e9bfe9b0ee59659af30e89990515596dafdeb107092cac212ed94ce4ee1b7ca0f9d1bf86d1429688825fce778d86ef5ae942ac960854b9a0976240ae38",
+   "url": "https://mediafilez.forgecdn.net/files/2388/752/ThermalFoundation-%5B1.7.10%5D1.2.6-118.jar"
+  },
+  {
+   "line": [
+    "1.7.10",
+    "ThermalExpansion-[1.7.10]4.1.5-248"
+   ],
+   "file": "ThermalExpansion-[1.7.10]4.1.5-248.jar",
+   "project": "curseforge",
+   "version": "2388758",
+   "size": 2614932,
+   "sha1": "ae0d16da59401fee4ef4dcda42fa2b85efee96bc",
+   "sha512": "e76d65ecc3df279f33ba254efa87a11ed73c652cfd54a067b7d4547694a73d6167952f5fbb9f19fcce0b2abf54908c52334a3279e689e721135b77c0bdabd9b0",
+   "url": "https://mediafilez.forgecdn.net/files/2388/758/ThermalExpansion-%5B1.7.10%5D4.1.5-248.jar"
+  },
+  {
+   "line": [
+    "1.7.10",
+    "Thaumcraft-1.7.10-4.2.3.5"
+   ],
+   "file": "Thaumcraft-1.7.10-4.2.3.5.jar",
+   "project": "curseforge",
+   "version": "2227552",
+   "size": 12565807,
+   "sha1": "3f51b473f9ef7a94d1a9e01f6784af1cfd811649",
+   "sha512": "7702c1d4a7fc47031c9daf6aa1edd5972f46ac5fb8b4289ed7ae7c45a3c95070c97e4eeb76c3bf9c14bd95f91575997521249f1c3a64130365dff92a0b766ff3",
+   "url": "https://mediafilez.forgecdn.net/files/2227/552/Thaumcraft-1.7.10-4.2.3.5.jar"
+  },
+  {
+   "line": [
+    "1.7.10",
+    "Botania+r1.8-249"
+   ],
+   "file": "Botania+r1.8-249.jar",
+   "project": "pfjLUfGv",
+   "version": "Vez9CKSz",
+   "size": 15977344,
+   "sha1": "eee543e33c0f57c93d3d83815576cc96236f56f4",
+   "sha512": "6ef7e504051323a7099482b7584279b0d2534a110cf629c4b78d40bfc8aaa0d7037f517f787d2bb1e7c761ceb0509b3e528bddc229faa50e48362c5e1d6b0e3c",
+   "url": "https://cdn.modrinth.com/data/pfjLUfGv/versions/1.8-249-forge/Botania%2Br1.8-249.jar"
+  },
+  {
+   "line": [
+    "1.7.10",
+    "MineFactoryReloaded-[1.7.10]2.8.2B1-201"
+   ],
+   "file": "MineFactoryReloaded-[1.7.10]2.8.2B1-201.jar",
+   "project": "curseforge",
+   "version": "2366149",
+   "size": 1767447,
+   "sha1": "15b3b178e7103c74b8b5522330eef9d632376f22",
+   "sha512": "7c835202c7570e1eada712d95e5167fdf906d1d2779581d0a62fdec11d321bac68367a8ed3650015e41245f25607dc9509563ae98b711c09cd6c242558cb845d",
+   "url": "https://mediafilez.forgecdn.net/files/2366/149/MineFactoryReloaded-%5B1.7.10%5D2.8.2B1-201.jar"
+  },
+  {
+   "line": [
+    "1.7.10",
+    "witchery-1.7.10-0.24.1"
+   ],
+   "file": "witchery-1.7.10-0.24.1.jar",
+   "project": "curseforge",
+   "version": "2234410",
+   "size": 7009956,
+   "sha1": "b3f02f7049eedef71ebd7ad192c3cc23cf1268c9",
+   "sha512": "44b9be2ab6b4bec68b72123107038fccb32c96474c4ecdb097bfcd9aef4455403c85f7f38d1756b30d87c86f63c1291d8fa8961062e91384f4cec02928891b63",
+   "url": "https://mediafilez.forgecdn.net/files/2234/410/witchery-1.7.10-0.24.1.jar"
+  },
+  {
+   "line": [
+    "1.7.10",
+    "twilightforest-1.7.10-2.3.7"
+   ],
+   "file": "twilightforest-1.7.10-2.3.7.jar",
+   "project": "curseforge",
+   "version": "2238492",
+   "size": 3682125,
+   "sha1": "80b3f24487fca03f659909adfc235512f6a60d97",
+   "sha512": "cf5c6809e496f0081b692078dbc6cd7984153ede76082c322d434ef7e0500369cc9eeec96e991619763e2bf9ee8df7fa71e5692ab2883b56d705116dd8104b2e",
+   "url": "https://mediafilez.forgecdn.net/files/2238/492/twilightforest-1.7.10-2.3.7.jar"
+  },
+  {
+   "line": [
+    "1.7.10",
+    "forestry_1.7.10-4.2.16.64"
+   ],
+   "file": "forestry_1.7.10-4.2.16.64.jar",
+   "project": "curseforge",
+   "version": "2333823",
+   "size": 3322286,
+   "sha1": "93c294b2f463890fd9de575e6ce6d71d931bc3f4",
+   "sha512": "e9dea30341b19f1782c218c777d9b7f2ca0667d9916a93b3cfeb4c684ec65efd0ee0b08aa18ced14480dad88db3d816a823474d44431ef5d4965d16103c06798",
+   "url": "https://mediafilez.forgecdn.net/files/2333/823/forestry_1.7.10-4.2.16.64.jar"
+  },
+  {
+   "line": [
+    "1.7.10",
+    "Railcraft_1.7.10-9.12.2.0"
+   ],
+   "file": "Railcraft_1.7.10-9.12.2.0.jar",
+   "project": "curseforge",
+   "version": "2299713",
+   "size": 3724974,
+   "sha1": "3e259298d954f9c5189914d145b7fe8fb572aab2",
+   "sha512": "309ec9f10b1a4031e1347c3570d662c25c7139443840407f37aceb915fb51175474f58634e374f18503628a35fb272fc86b9708f9a54b2f3667d7ce2f05625aa",
+   "url": "https://mediafilez.forgecdn.net/files/2299/713/Railcraft_1.7.10-9.12.2.0.jar"
+  },
+  {
+   "line": [
+    "1.7.10",
+    "OpenBlocks-1.7.10-1.6"
+   ],
+   "file": "OpenBlocks-1.7.10-1.6.jar",
+   "project": "curseforge",
+   "version": "2386733",
+   "size": 2799187,
+   "sha1": "36fc3d194aa24101e49c2e6cf755e2f5f84f9c9c",
+   "sha512": "4964e95cba4be38e37b6e7834f96e060484ffd4fea1fd238eafc4934a4b83aaf0b36690454e489d9664a53c3dec9f667c59003d2baecd3f0911a58f2598d03d0",
+   "url": "https://mediafilez.forgecdn.net/files/2386/733/OpenBlocks-1.7.10-1.6.jar"
+  },
+  {
+   "line": [
+    "1.7.10",
+    "OpenModsLib-1.7.10-0.10.1"
+   ],
+   "file": "OpenModsLib-1.7.10-0.10.1.jar",
+   "project": "curseforge",
+   "version": "2765573",
+   "size": 2162732,
+   "sha1": "208922b8f7983aa2a0ad21fae3459439a6a79e95",
+   "sha512": "e868bc5fe198d7e825e6898c88b1f6a17a254d0e2bbf3763bb684e54047662918d8d4bc60f04ad7072a221277e50878c5f7b5bbbae1259a8c93f87e84759a31d",
+   "url": "https://mediafilez.forgecdn.net/files/2765/573/OpenModsLib-1.7.10-0.10.1.jar"
+  }
+ ],
+ "missing": []
+}
