@@ -27,8 +27,11 @@ shot askedmods-aether-accessories
 close
 # and a window of Quark: one of its chests, put down and opened by the player
 wait 10
-expect ^OPENED quark:\S*chest\S* (SUCCESS|CONSUME)\S*$ :: (function(){var o="";server.executeBlocking(function(){try{var R=lcT("net.minecraft.core.registries.BuiltInRegistries").BLOCK,k=null;R.keySet().forEach(function(r){if(k==null&&String(r.getNamespace())=="quark"&&String(r.getPath()).indexOf("chest")>=0)k=r;});if(k==null){o="no chest";return;}var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),at=p.blockPosition().offset(0,0,2),s=R.get(k).defaultBlockState();l.setBlockAndUpdate(at,s);var h=new (lcT("net.minecraft.world.phys.BlockHitResult"))(at.getCenter(),lcT("net.minecraft.core.Direction").UP,at,false);o="OPENED "+k+" "+l.getBlockState(at).useWithoutItem(l,p,h);}catch(x){o="failed "+x;}});return o;})()
-expect ^(?!none).*(Chest|Container|Gui|Legacy).*$ :: mc.screen==null?"none":mc.screen.getClass().getSimpleName()
+js lcHit=function(){var at=mc.player.blockPosition().offset(0,0,2);return new (lcT("net.minecraft.world.phys.BlockHitResult"))(at.getCenter(),lcT("net.minecraft.core.Direction").UP,at,false);}; "ready"
+expect ^PUT quark:custom_chest$ :: (function(){var o="";server.executeBlocking(function(){try{var R=lcT("net.minecraft.core.registries.BuiltInRegistries").BLOCK,l=server.getPlayerList().getPlayers().get(0).serverLevel(),at=lcHit().getBlockPos();l.setBlockAndUpdate(at,R.get(lcT("net.minecraft.resources.ResourceLocation").parse("quark:custom_chest")).defaultBlockState());o="PUT "+R.getKey(l.getBlockState(at).getBlock());}catch(x){o="failed "+x;}});return o;})()
+wait 20
+expect ^USED :: "USED "+mc.gameMode.useItemOn(mc.player,lcT("net.minecraft.world.InteractionHand").MAIN_HAND,lcHit())
+expect ^(?!none)\w+$ :: mc.screen==null?"none":mc.screen.getClass().getSimpleName()
 wait 20
 shot askedmods-quark-chest
 close

@@ -1,0 +1,12 @@
+# A native mod asks for a mod that is installed for 1.12.2: Supplementaries for NeoForge 1.21.1 uses a class of the Twilight Forest of its own version
+# and names that mod nowhere in its mods.toml.
+failures: all
+mods: 1.12.2 twilightforest-1.12.2-3.11.1021
+mods: . supplementaries-1.21.1
+mods: . moonlight-1.21.1
+world: minecraft:flat
+wait 60
+js lcT=Java.type; lcList=lcT("net.neoforged.fml.ModList").get(); "ready"
+expect ^twilightforest true supplementaries true moonlight true$ :: "twilightforest "+lcList.isLoaded("twilightforest")+" supplementaries "+lcList.isLoaded("supplementaries")+" moonlight "+lcList.isLoaded("moonlight")
+expect ^HEARD twilightforest false$ :: "HEARD twilightforest "+lcT("net.mehvahdjukaar.supplementaries.integration.CompatHandler").TWILIGHTFOREST
+logabsent (NoClassDefFoundError|ClassNotFoundException).*twilightforest
