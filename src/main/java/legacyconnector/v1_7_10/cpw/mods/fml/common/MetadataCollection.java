@@ -10,6 +10,7 @@ import java.util.Map;
 
 /** A mod's {@code mcmod.info}: descriptions per mod id, as FML read them for the mod list. */
 public class MetadataCollection {
+    private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger("LegacyConnector/FML");
     private final Map<String, ModMetadata> byId = new HashMap<>();
 
     public static MetadataCollection from(InputStream input, String sourceName) {
@@ -97,8 +98,9 @@ public class MetadataCollection {
         md.dependants = new java.util.ArrayList<>();
         try {
             Loader.instance().computeDependencies(annotation, md.requiredMods, md.dependencies, md.dependants);
-        } catch (LoaderException e) {
+        } catch (RuntimeException e) { // a version text is refused with a plain one
             // FML stopped the game at such a string; the mod keeps the parts that could be read
+            LOG.warn("The dependencies of {}, \"{}\", cannot be read in full: {}", md.modId, annotation, e.getMessage());
         }
     }
 

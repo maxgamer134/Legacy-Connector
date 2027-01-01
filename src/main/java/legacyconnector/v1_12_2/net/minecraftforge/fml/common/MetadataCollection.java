@@ -10,6 +10,7 @@ import java.util.Map;
 
 /** A mod's {@code mcmod.info}: descriptions per mod id, as FML read them for the mod list. */
 public class MetadataCollection {
+    private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger("LegacyConnector/FML");
     private final Map<String, ModMetadata> byId = new HashMap<>();
 
     public static MetadataCollection from(InputStream input, String sourceName) {
@@ -91,11 +92,12 @@ public class MetadataCollection {
     /**
      * The dependency lists as {@code FMLModContainer.bindMetadata} left them: the ones of {@code mcmod.info} only when the file asks for that
      * ({@code useDependencyInformation}) and the mod does not say {@code useMetadata = false}, else the ones of the {@code @Mod} annotation, also when it has none.
+     * FML stopped the game at a string it could not read; the mod keeps the parts that could be read.
      */
     public static void mcc$bindDependencies(ModMetadata md, String annotation, boolean ownDependencies) {
         if (md.useDependencyInformation && !ownDependencies) return;
         var info = new legacyconnector.v1_12_2.net.minecraftforge.fml.common.versioning.DependencyParser(md.modId, FMLCommonHandler.instance().getSide())
-                .parseDependencies(annotation);
+                .mcc$parse(annotation, (entry, e) -> LOG.warn("The dependencies of {} hold \"{}\", which cannot be read and is left out: {}", md.modId, entry, e.getMessage()));
         ModMetadata.mcc$set$requiredMods(md, info.requirements);
         md.dependencies = info.dependencies;
         md.dependants = info.dependants;

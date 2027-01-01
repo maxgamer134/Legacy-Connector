@@ -33,7 +33,7 @@ public final class TimeValues {
 
         @Override
         public boolean equals(Object o) {
-            return o instanceof ConstValue other && output == other.output;
+            return this == o || o instanceof ConstValue other && output == other.output;
         }
     }
 
@@ -61,7 +61,7 @@ public final class TimeValues {
 
         @Override
         public boolean equals(Object o) {
-            return o instanceof VariableValue other && output == other.output;
+            return this == o || o instanceof VariableValue other && output == other.output;
         }
     }
 
@@ -82,11 +82,26 @@ public final class TimeValues {
 
         @Override
         public float apply(float input) {
+            return resolved().apply(input);
+        }
+
+        private ITimeValue resolved() {
             if (parameter == null) {
-                parameter = valueResolver.apply(parameterName);
+                if (valueResolver != null) parameter = valueResolver.apply(parameterName);
                 if (parameter == null) throw new IllegalArgumentException("Couldn't resolve parameter value " + parameterName);
             }
-            return parameter.apply(input);
+            return parameter;
+        }
+
+        @Override
+        public int hashCode() {
+            return resolved().hashCode();
+        }
+
+        /** Two parameters are equal when what they stand for is, whatever their names. */
+        @Override
+        public boolean equals(Object o) {
+            return this == o || o instanceof ParameterValue other && resolved().equals(other.resolved());
         }
     }
 
@@ -102,6 +117,16 @@ public final class TimeValues {
         @Override
         public float apply(float input) {
             return g.apply(f.apply(input));
+        }
+
+        @Override
+        public int hashCode() {
+            return java.util.Objects.hash(g, f);
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            return this == o || o instanceof CompositionValue other && java.util.Objects.equals(g, other.g) && java.util.Objects.equals(f, other.f);
         }
     }
 
@@ -140,6 +165,16 @@ public final class TimeValues {
                 }
             }
             return ret;
+        }
+
+        @Override
+        public int hashCode() {
+            return java.util.Objects.hash(operators, args);
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            return this == o || o instanceof SimpleExprValue other && java.util.Objects.equals(operators, other.operators) && java.util.Objects.equals(args, other.args);
         }
     }
 }

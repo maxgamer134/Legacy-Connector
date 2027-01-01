@@ -404,13 +404,14 @@ public class Loader {
     /**
      * Sorts a {@code @Mod(dependencies = "required-after:x@[1.0,);before:y")} string into the three lists.
      *
-     * @throws LoaderException for a string it cannot read, after the parts it could
+     * @throws RuntimeException for a string it cannot read, after the parts it could
      */
     public void computeDependencies(String dependencyString, java.util.Set<legacyconnector.v1_7_10.cpw.mods.fml.common.versioning.ArtifactVersion> requirements,
             List<legacyconnector.v1_7_10.cpw.mods.fml.common.versioning.ArtifactVersion> dependencies,
             List<legacyconnector.v1_7_10.cpw.mods.fml.common.versioning.ArtifactVersion> dependants) {
         if (dependencyString == null || dependencyString.isEmpty()) return;
         boolean wrong = false;
+        RuntimeException refused = null;
         for (String dep : dependencyString.split(";")) {
             if (dep.isBlank()) continue;
             var parts = new ArrayList<String>();
@@ -423,19 +424,22 @@ public class Loader {
             String target = parts.get(1);
             boolean all = target.startsWith("*");
             boolean required = instruction.equals("required-before") || instruction.equals("required-after");
-            if (all && (target.length() > 1 || required)) {
+            boolean before = required ? instruction.endsWith("before") : instruction.equals("before");
+            if (all && (target.length() > 1 || required) || !required && !before && !instruction.equals("after")) {
                 wrong = true;
                 continue;
             }
-            if (required) requirements.add(legacyconnector.v1_7_10.cpw.mods.fml.common.versioning.VersionParser.parseVersionReference(target));
-            if (instruction.equals("required-before") || instruction.equals("before")) {
-                dependants.add(legacyconnector.v1_7_10.cpw.mods.fml.common.versioning.VersionParser.parseVersionReference(target));
-            } else if (instruction.equals("required-after") || instruction.equals("after")) {
-                dependencies.add(legacyconnector.v1_7_10.cpw.mods.fml.common.versioning.VersionParser.parseVersionReference(target));
-            } else {
-                wrong = true;
+            legacyconnector.v1_7_10.cpw.mods.fml.common.versioning.ArtifactVersion version;
+            try {
+                version = legacyconnector.v1_7_10.cpw.mods.fml.common.versioning.VersionParser.parseVersionReference(target);
+            } catch (RuntimeException e) {
+                if (refused == null) refused = e;
+                continue;
             }
+            if (required) requirements.add(version);
+            (before ? dependants : dependencies).add(version);
         }
+        if (refused != null) throw refused;
         if (wrong) throw new LoaderException("Unable to parse dependency string " + dependencyString);
     }
 
