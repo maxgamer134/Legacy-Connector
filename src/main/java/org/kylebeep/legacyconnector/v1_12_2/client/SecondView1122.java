@@ -24,16 +24,14 @@ public final class SecondView1122 {
 
     private SecondView1122() {}
 
-    public static void renderWorld(float partialTicks) {
+    /** {@code fov}: the degrees {@code EntityRenderer.getFOVModifier} answers for the view (a mod's hook sets its own). */
+    public static void renderWorld(float partialTicks, legacyconnector.v1_12_2.net.minecraft.client.renderer.culling.ICamera frustum, float fov) {
         var mc = net.minecraft.client.Minecraft.getInstance();
         var camera = mc.getCameraEntity();
         if (camera == null) camera = mc.player;
         RenderGlobal global = RenderGlobal.mcc$instance();
         try {
             var viewEntity = legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft().getRenderViewEntity();
-            var frustum = new legacyconnector.v1_12_2.net.minecraft.client.renderer.culling.Frustum();
-            var origin = WorldFrame1122.origin(partialTicks);
-            frustum.setPosition(origin.x, origin.y, origin.z);
             if (viewEntity != null) global.setupTerrain(viewEntity, partialTicks, frustum, frame++, mc.player != null && mc.player.isSpectator());
         } catch (RuntimeException e) {
             if (!failureLogged) {
@@ -42,7 +40,7 @@ public final class SecondView1122 {
             }
         }
         org.kylebeep.legacyconnector.client.LegacyDisplaySize.renderWorld(camera, partialTicks, legacyconnector.v1_12_2.net.minecraft.client.shader.Framebuffer.mcc$boundTarget(),
-                (position, cull, game, own) -> chosen(global, game, own));
+                (position, cull, game, own) -> chosen(global, game, own), fov);
     }
 
     /** The zoom after a tick with a 1.12.2 mod's entity as the view: what 1.12's renderer makes of {@code before}, or the game's own when a mod's hook fails. */

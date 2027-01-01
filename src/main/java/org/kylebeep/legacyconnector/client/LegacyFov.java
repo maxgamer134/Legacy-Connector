@@ -16,6 +16,9 @@ public final class LegacyFov {
         var camera = renderer == null ? null : renderer.getMainCamera();
         if (camera != null && camera.isInitialized()) {
             try {
+                // a mod that draws a view of its own looks from another entity than the frame: what that one stands in counts, not the player's water
+                var viewer = mc.getCameraEntity();
+                if (viewer != null && viewer != camera.getEntity() && viewer.level() == mc.level) camera = LegacyViewCamera.at(viewer, partialTicks);
                 return (float) renderer.getFov(camera, partialTicks, useSetting);
             } catch (RuntimeException ex) {
                 // a renderer that cannot answer yet: the plain setting below

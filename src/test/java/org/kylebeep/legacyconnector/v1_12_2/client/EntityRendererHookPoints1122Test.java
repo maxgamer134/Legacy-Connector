@@ -38,7 +38,24 @@ class EntityRendererHookPoints1122Test {
     void aSecondViewBeginsWithItsFogColour() throws java.io.IOException {
         var calls = new java.util.ArrayList<String>();
         for (var insn : method("renderWorld", "(FJ)V").instructions) if (insn instanceof MethodInsnNode m) calls.add(m.name);
-        assertEquals(java.util.List.of("superWorld", "updateFogColor", "renderWorld"), calls);
+        assertEquals(java.util.List.of("superWorld", "renderWorldPass"), calls);
+        calls.clear();
+        for (var insn : method("renderWorldPass", "(IFJ)V").instructions) if (insn instanceof MethodInsnNode m) calls.add(m.owner.substring(m.owner.lastIndexOf('/') + 1) + "." + m.name);
+        // Frustum's place through the interface: a mixin names ICamera.setPosition
+        assertEquals(java.util.List.of("EntityRenderer.updateFogColor", "Frustum.<init>", "WorldFrame1122.origin", "ICamera.setPosition",
+                "EntityRenderer.getFOVModifier", "SecondView1122.renderWorld"), calls);
+    }
+
+    /** Every method SecurityCraft's one mixin on the class names: with one missing none of its hooks is applied. */
+    @Test
+    void everyMethodAViewsMixinNamesIsThere() throws java.io.IOException {
+        method("updateFovModifierHand", "()V");
+        method("renderWorldPass", "(IFJ)V");
+        method("getFOVModifier", "(FZ)F");
+        method("updateCameraAndRender", "(FJ)V");
+        method("setupCameraTransform", "(FI)V");
+        method("updateFogColor", "(F)V");
+        method("orientCamera", "(F)V");
     }
 
     /** SecurityCraft's camera zoom changes the constant 1.0F: a second one would be changed too. */

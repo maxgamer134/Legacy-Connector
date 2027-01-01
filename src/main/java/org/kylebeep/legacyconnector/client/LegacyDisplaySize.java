@@ -74,12 +74,17 @@ public final class LegacyDisplaySize {
 
     /** {@link SecondWorldView#renderWorld} into the lower left corner of {@code target}, as large as the written size, or into all of it without one. */
     public static boolean renderWorld(Entity camera, float partialTick, RenderTarget target, SecondWorldView.ModView modView) {
-        if (target == null || !written()) return SecondWorldView.renderWorld(camera, partialTick, target, modView);
+        return renderWorld(camera, partialTick, target, modView, SecondWorldView.settingFov());
+    }
+
+    /** The same with the view's own field of view in degrees. */
+    public static boolean renderWorld(Entity camera, float partialTick, RenderTarget target, SecondWorldView.ModView modView, double fov) {
+        if (target == null || !written()) return SecondWorldView.renderWorld(camera, partialTick, target, modView, fov);
         int w = width(), h = height();
         if (scratch == null) scratch = new TextureTarget(w, h, true, Minecraft.ON_OSX);
         else if (scratch.width != w || scratch.height != h) scratch.resize(w, h, Minecraft.ON_OSX);
         try {
-            if (!SecondWorldView.renderWorld(camera, partialTick, scratch, modView)) return false;
+            if (!SecondWorldView.renderWorld(camera, partialTick, scratch, modView, fov)) return false;
             int cw = Math.min(w, target.width), ch = Math.min(h, target.height);
             GL30.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, scratch.frameBufferId);
             GL30.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, target.frameBufferId);

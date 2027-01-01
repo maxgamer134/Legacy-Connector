@@ -326,8 +326,20 @@ public class EntityRenderer implements legacyconnector.v1_12_2.net.minecraft.cli
      */
     public void renderWorld(float partialTicks, long finishTimeNano) {
         if (org.kylebeep.legacyconnector.v1_12_2.client.RendererOverrides1122.superWorld()) return;
-        updateFogColor(partialTicks); // renderWorldPass began with it: a mod that hooks it keeps the colour as the background of its picture
-        org.kylebeep.legacyconnector.v1_12_2.client.SecondView1122.renderWorld(partialTicks);
+        renderWorldPass(2, partialTicks, finishTimeNano); // 2: the one pass of a game without anaglyph
+    }
+
+    /**
+     * The world of a second view, with the steps mods' mixins name: the fog colour (a mod that hooks it keeps it as the background of its picture), then
+     * the frustum placed at the view, then the world. A mixin is applied as a whole or not at all, so without this method a mod that hooks it lost its
+     * hooks on the other methods too. The game's own frame does not come through here.
+     */
+    private void renderWorldPass(int pass, float partialTicks, long finishTimeNano) {
+        updateFogColor(partialTicks);
+        legacyconnector.v1_12_2.net.minecraft.client.renderer.culling.ICamera icamera = new legacyconnector.v1_12_2.net.minecraft.client.renderer.culling.Frustum();
+        var origin = org.kylebeep.legacyconnector.v1_12_2.client.WorldFrame1122.origin(partialTicks);
+        icamera.setPosition(origin.x, origin.y, origin.z);
+        org.kylebeep.legacyconnector.v1_12_2.client.SecondView1122.renderWorld(partialTicks, icamera, getFOVModifier(partialTicks, true));
     }
 
     private float fovModifierHand;

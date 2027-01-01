@@ -326,6 +326,90 @@ class LegacyMixinConfigsTest implements Opcodes {
         assertEquals("Ok", out.getAsJsonArray("mixins").get(0).getAsString());
     }
 
+    private static void code(MethodNode m, java.util.function.Consumer<MethodNode> body) {
+        m.instructions.clear();
+        body.accept(m);
+        m.visitInsn(RETURN);
+    }
+
+    private static ClassNode twoHooks(java.util.function.Consumer<MethodNode> here, java.util.function.Consumer<MethodNode> missing) {
+        ClassNode n = mixin("mod/mixin/Two", "java/lang/Object", SHIM_ENTITY);
+        n.fields.add(new FieldNode(ACC_PRIVATE, "count", "I", null, null));
+        n.fields.add(new FieldNode(ACC_PRIVATE, "list", "Ljava/util/List;", null, null));
+        code(inject(n, "here", "onUpdate"), here);
+        code(inject(n, "missing", "renderWorldPass"), missing);
+        return n;
+    }
+
+    private static void field(MethodNode m, int op, String name, String desc) {
+        m.visitVarInsn(ALOAD, 0);
+        if (op == PUTFIELD) m.visitInsn(desc.equals("I") ? ICONST_1 : ACONST_NULL);
+        m.visitFieldInsn(op, "mod/mixin/Two", name, desc);
+        if (op == GETFIELD) m.visitInsn(POP);
+    }
+
+    private static void call(MethodNode m, String name) {
+        m.visitMethodInsn(INVOKESTATIC, "x/GlStateManager", name, "()V", false);
+    }
+
+    /** SecurityCraft 1.12.2: one of its renderer mixin's six hooks named a method the layer's class lacked, and none was applied. */
+    @Test
+    void theHookWithoutItsMethodIsLeftOutAndTheOthersApply() {
+        ClassNode two = twoHooks(m -> {}, m -> {});
+        LegacyJar jar = new LegacyJar(Path.of("m.jar"));
+        Map<String, byte[]> other = files("m.json", config("mod.mixin", List.of("Two"), null, null));
+        List<String> notes = LegacyMixinConfigs.apply(jar, other, Map.of(two.name, two), hierarchy());
+        assertEquals(List.of("here"), two.methods.stream().map(m -> m.name).toList());
+        JsonObject out = GSON.fromJson(new String(other.get(jar.mixinConfigResources.get(0)), StandardCharsets.UTF_8), JsonObject.class);
+        assertEquals(1, out.getAsJsonArray("mixins").size());
+        assertTrue(notes.stream().anyMatch(s -> s.contains("Two is applied without missing (renderWorldPass)")), notes.toString());
+    }
+
+    @Test
+    void hooksThatBelongTogetherStayOutTogether() {
+        Hierarchy h = hierarchy();
+        // the missing hook sets what the other reads
+        ClassNode state = twoHooks(m -> field(m, GETFIELD, "count", "I"), m -> field(m, PUTFIELD, "count", "I"));
+        assertEquals(List.of(), MixinHooksLeftOut.take(state, h));
+        assertEquals(2, state.methods.size());
+        // both use one list
+        assertEquals(List.of(), MixinHooksLeftOut.take(twoHooks(m -> field(m, GETFIELD, "list", "Ljava/util/List;"), m -> field(m, GETFIELD, "list", "Ljava/util/List;")), h));
+        // one opens, the other closes
+        assertEquals(List.of(), MixinHooksLeftOut.take(twoHooks(m -> call(m, "popMatrix"), m -> call(m, "pushMatrix")), h));
+        // the other calls it
+        assertEquals(List.of(), MixinHooksLeftOut.take(twoHooks(m -> {
+            m.visitVarInsn(ALOAD, 0);
+            m.visitMethodInsn(INVOKESPECIAL, "mod/mixin/Two", "missing", "()V", false);
+        }, m -> {}), h));
+        // a balanced one, and one that only reads what the other sets, can go
+        assertEquals(1, MixinHooksLeftOut.take(twoHooks(m -> {}, m -> {
+            call(m, "pushMatrix");
+            call(m, "popMatrix");
+        }), h).size());
+        assertEquals(1, MixinHooksLeftOut.take(twoHooks(m -> field(m, PUTFIELD, "count", "I"), m -> field(m, GETFIELD, "count", "I")), h).size());
+    }
+
+    @Test
+    void aRequiredHookOrAnOverwriteWithoutItsMethodKeepsTheMixinOut() {
+        Hierarchy h = hierarchy();
+        ClassNode required = twoHooks(m -> {}, m -> {});
+        var inject = required.methods.get(1).visibleAnnotations.get(0);
+        inject.values.add("require");
+        inject.values.add(1);
+        assertEquals(List.of(), MixinHooksLeftOut.take(required, h));
+        ClassNode overwrite = twoHooks(m -> {}, m -> {});
+        overwrite.methods.remove(1);
+        MethodNode o = new MethodNode(ACC_PUBLIC, "noSuchMethod", "()V", null, null);
+        o.visitAnnotation("Lorg/spongepowered/asm/mixin/Overwrite;", true).visitEnd();
+        o.visitInsn(RETURN);
+        overwrite.methods.add(o);
+        assertEquals(List.of(), MixinHooksLeftOut.take(overwrite, h));
+        // nothing but the missing hook: nothing to apply
+        ClassNode only = mixin("mod/mixin/Only", "java/lang/Object", SHIM_ENTITY);
+        inject(only, "missing", "renderWorldPass");
+        assertEquals(List.of(), MixinHooksLeftOut.take(only, h));
+    }
+
     /** Serene Seasons 1.7.10: its winter is an @Overwrite of World's rule for snow. */
     @Test
     void a1710MixinThatOnlyReplacesARuleOfTheWorldIsApplied() {

@@ -231,6 +231,16 @@ public final class SecondWorldView {
      * layers and their block entities in the game's order.
      */
     public static boolean renderWorld(Entity camera, float partialTick, com.mojang.blaze3d.pipeline.RenderTarget target, ModView modView) {
+        return renderWorld(camera, partialTick, target, modView, settingFov());
+    }
+
+    /** The field of view of the game's settings, in degrees. */
+    static double settingFov() {
+        return Minecraft.getInstance().options.fov().get();
+    }
+
+    /** The same with the view's own field of view in degrees. */
+    public static boolean renderWorld(Entity camera, float partialTick, com.mojang.blaze3d.pipeline.RenderTarget target, ModView modView, double fov) {
         if (!RenderSystem.isOnRenderThread() || drawing || wholeView || camera == null || target == null) return false;
         Minecraft mc = Minecraft.getInstance();
         var lr = mc.levelRenderer;
@@ -243,7 +253,6 @@ public final class SecondWorldView {
         view.eyeHeight = camera.getEyeHeight();
         view.eyeHeightOld = view.eyeHeight;
         view.setup(mc.level, camera, false, false, partialTick);
-        double fov = mc.options.fov().get().intValue();
         float far = mc.options.getEffectiveRenderDistance() * 16.0F;
         Matrix4f projection = new Matrix4f().setPerspective((float) Math.toRadians(fov),
                 (float) target.width / (float) Math.max(1, target.height), 0.05F, far * 4.0F);
