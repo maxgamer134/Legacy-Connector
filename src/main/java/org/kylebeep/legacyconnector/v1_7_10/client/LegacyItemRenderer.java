@@ -220,7 +220,8 @@ public class LegacyItemRenderer extends BlockEntityWithoutLevelRenderer {
                     }
                     boolean left = context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND || context == ItemDisplayContext.FIRST_PERSON_LEFT_HAND;
                     if (context == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND || context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND) {
-                        ThirdPersonPose.apply(pose, stack, view.getItem(), helper(renderer, type, view, ItemRendererHelper.BLOCK_3D), left);
+                        ThirdPersonPose.apply(pose, stack, view.getItem(),
+                                ThirdPersonPose.asBlock(HeldItemHolder.current(), view.getItem(), helper(renderer, type, view, ItemRendererHelper.BLOCK_3D)), left);
                         inHand = true;
                     }
                     if (context == ItemDisplayContext.FIRST_PERSON_RIGHT_HAND || context == ItemDisplayContext.FIRST_PERSON_LEFT_HAND) {

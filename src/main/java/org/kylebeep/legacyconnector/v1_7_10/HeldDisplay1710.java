@@ -8,7 +8,7 @@ import com.google.gson.JsonObject;
  * {@code RenderPlayer}'s matrices with what 1.21.1's hand does before the model taken off. {@code item/generated}, {@code item/handheld} and
  * {@code block/block} hold today's places instead, which are up to a third of a block away and show another side of a cube.
  */
-final class HeldDisplay1710 {
+public final class HeldDisplay1710 {
     private HeldDisplay1710() {}
 
     /**
@@ -25,6 +25,22 @@ final class HeldDisplay1710 {
             else if (turned) hands(display, "thirdperson", 10, 85, 25, -0.1903, 3.1904, 1.8391, 0.9375);
             else hands(display, "thirdperson", 170, -85, -155, 0.1903, 3.1904, 2.1609, 0.9375);
         }
+    }
+
+    /** Whether the model of a block's item stands a quarter turn away from how {@code renderBlockAsItem} drew the render type; 1.2.5 turned no cube. */
+    static boolean turned(int type, boolean for125) {
+        return org.kylebeep.legacyconnector.v1_7_10.client.ItemBlockShapes.cube(type) ? !for125 : type == 10 || type == 21 || type == 32;
+    }
+
+    /** The turn about y that brings the model of a block's item to where {@code renderBlockAsItem} drew the block, in the space of who calls it. */
+    public static float turn(legacyconnector.v1_7_10.net.minecraft.block.Block block) {
+        int type = block.getRenderType();
+        if (!turned(type, legacyconnector.v1_6_4.net.minecraft.util.Ids.madeFor125(block))) return 0.0F;
+        // the game's own furnace or dispenser faces north as an item today, it was south
+        boolean faces = org.kylebeep.legacyconnector.v1_7_10.client.ItemBlockShapes.cube(type) && block.getClass().getName().startsWith("legacyconnector.") && block.mcc$modern != null
+                && (block.mcc$modern.defaultBlockState().hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING)
+                || block.mcc$modern.defaultBlockState().hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING));
+        return faces ? 270.0F : 90.0F;
     }
 
     /**
