@@ -61,9 +61,14 @@ public final class OldHangings {
 
     /** The item's turn in eighths, or -1 when only quarters are known. */
     public static int eighths(CompoundTag tag) {
-        if (!tag.contains(TURN, Tag.TAG_ANY_NUMERIC)) return frame(tag) ? tag.getInt("ItemRotation") & 7 : -1;
+        if (!quarters(tag)) return frame(tag) ? tag.getInt("ItemRotation") & 7 : -1;
         int quarters = tag.getInt("ItemRotation") & 3, turn = tag.getInt(TURN) & 7;
         return turn >> 1 == quarters ? turn : quarters * 2; // a mod turned it
+    }
+
+    /** Whether {@code ItemRotation} counts quarters beside today's keys: written for a mod of 1.7.10, which up to 0.6.3 got its {@code Direction} without the exact turn. */
+    private static boolean quarters(CompoundTag tag) {
+        return tag.contains(TURN, Tag.TAG_ANY_NUMERIC) || frame(tag) && tag.contains("Direction", Tag.TAG_ANY_NUMERIC);
     }
 
     public static void saveEighths(CompoundTag tag, int eighths) {
@@ -75,7 +80,7 @@ public final class OldHangings {
         boolean frame = entity instanceof ItemFrame;
         if (!frame && !(entity instanceof Painting)) return tag;
         if (isToday(tag)) {
-            if (!frame || !tag.contains(TURN, Tag.TAG_ANY_NUMERIC)) return tag;
+            if (!frame || !quarters(tag)) return tag;
             CompoundTag out = tag.copy();
             out.putByte("ItemRotation", (byte) eighths(tag));
             out.remove(TURN);

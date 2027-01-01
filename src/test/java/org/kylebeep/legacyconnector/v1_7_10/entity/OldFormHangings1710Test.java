@@ -117,6 +117,20 @@ class OldFormHangings1710Test {
         hang("item_frame", (side, wall) -> old("ItemFrame", ",Item:{id:264s,Count:1b,Damage:0s},ItemRotation:3b,ItemDropChance:1f", side, wall));
     }
 
+    /** 1.6 and older saved every minecart under one id, and what it is as its type. */
+    @Test
+    void minecartsOfOneId() throws Exception {
+        var kinds = List.of(net.minecraft.world.entity.EntityType.MINECART, net.minecraft.world.entity.EntityType.CHEST_MINECART, net.minecraft.world.entity.EntityType.FURNACE_MINECART);
+        for (int type = 0; type < 3; type++) {
+            var tag = tag("{id:\"Minecart\",Type:" + type + ",Pos:[4.5d,70.5d,-2.5d]" + (type == 1 ? ",Items:[{Slot:2b,id:264s,Count:5b,Damage:0s}]" : "") + "}");
+            var made = EntityList.createEntityFromNBT(tag, world);
+            assertNotNull(made);
+            assertEquals(kinds.get(type), made.mcc$entity.getType());
+            assertFalse(tag.hasKey("Type"));
+            if (type == 1) assertEquals("5 minecraft:diamond", ((net.minecraft.world.Container) made.mcc$entity).getItem(2).toString());
+        }
+    }
+
     /** Neither old version had one there: the mod's own world sees it facing south, and it comes back as it was. */
     @Test
     void framesOnTheFloorAndTheCeiling() throws Exception {
