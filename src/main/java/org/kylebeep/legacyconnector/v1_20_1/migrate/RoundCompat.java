@@ -792,7 +792,7 @@ public final class RoundCompat {
     @SuppressWarnings("unchecked")
     public static <T extends net.minecraft.world.level.saveddata.SavedData> T getSavedData(net.minecraft.world.level.storage.DimensionDataStorage storage,
             java.util.function.Function<CompoundTag, T> loader, String name) {
-        return storage.get(new net.minecraft.world.level.saveddata.SavedData.Factory<>(() -> {
+        return org.kylebeep.legacyconnector.core.SavedDataFiles.get(storage, new net.minecraft.world.level.saveddata.SavedData.Factory<>(() -> {
             throw new IllegalStateException("saved data " + name + " is only read here");
         }, (tag, provider) -> {
             MigrateContext.remember(provider);

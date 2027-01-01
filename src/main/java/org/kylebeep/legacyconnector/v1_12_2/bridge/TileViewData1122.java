@@ -14,6 +14,8 @@ public final class TileViewData1122 {
     /** Set once 1.12.2 mods run, so a game without them does nothing here. */
     private static volatile boolean active;
     private static int warnings;
+    /** The views that have read what is saved with their block entity, or wrote it: nothing in them means nothing is left. */
+    private static final java.util.Set<TileEntity> KNOWN = java.util.Collections.newSetFromMap(new com.google.common.collect.MapMaker().weakKeys().makeMap());
 
     private TileViewData1122() {}
 
@@ -28,7 +30,12 @@ public final class TileViewData1122 {
         if (view == null) return;
         try {
             NBTTagCompound tag = view.mcc$saveAttached();
-            if (!tag.getKeySet().isEmpty()) be.getPersistentData().put(KEY, tag.mcc$modern().copy());
+            if (!tag.getKeySet().isEmpty()) {
+                be.getPersistentData().put(KEY, tag.mcc$modern().copy());
+                KNOWN.add(view);
+            } else if (KNOWN.contains(view)) {
+                be.getPersistentData().remove(KEY); // the mods took out the last of it
+            }
         } catch (RuntimeException | LinkageError e) {
             warn("save", be, e);
         }
@@ -39,6 +46,7 @@ public final class TileViewData1122 {
         if (be.getLevel() == null || be.getLevel().isClientSide() || !be.getPersistentData().contains(KEY, 10)) return;
         try {
             view.mcc$loadAttached(new NBTTagCompound(be.getPersistentData().getCompound(KEY).copy()));
+            KNOWN.add(view);
         } catch (RuntimeException | LinkageError e) {
             warn("load", be, e);
         }

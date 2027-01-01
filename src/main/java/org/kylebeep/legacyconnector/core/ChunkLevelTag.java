@@ -14,7 +14,7 @@ import net.neoforged.neoforge.event.level.ChunkDataEvent;
  * <p>What a mod put into {@code Level} is saved there; the game does not look at the name.
  */
 public final class ChunkLevelTag {
-    private static final String LEVEL = "Level";
+    static final String LEVEL = "Level";
     private static final String[] NUMBERS = {"xPos", "zPos", "LastUpdate", "InhabitedTime"};
 
     private ChunkLevelTag() {}
@@ -69,6 +69,12 @@ public final class ChunkLevelTag {
         CompoundTag root = own(read);
         fill(root);
         return root;
+    }
+
+    /** Whether the layer itself puts {@code key} into {@code Level}. */
+    static boolean isOurs(String key) {
+        for (String number : NUMBERS) if (key.equals(number)) return true;
+        return key.equals("TerrainPopulated") || key.equals("LightPopulated") || key.equals("TileEntities");
     }
 
     private static CompoundTag open(CompoundTag root) {

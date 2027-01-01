@@ -1,0 +1,6 @@
+{"suite": "unreadchunk1144-land-c2me",
+ "jars": [
+  {"line": ["1.14.4", "Futurepack-1.14.4"], "file": "Futurepack-1.14.4-28.0.164.jar", "project": "PQswOZLO", "version": "bL8Dcqaj", "size": 28309895, "sha1": "24ad1eb95e3abaf6baf58183d2e64cd58a9edb81", "sha512": "76ce3047c8e314d375b3825b82c6d8e1b0d6edf0a1e8c80c19853201d093a7a907aacb3f0b60e3fd7ee22ca709d60e18fca6991037765f51f6faf55f998ac27d", "url": "https://cdn.modrinth.com/data/PQswOZLO/versions/28.0.164/Futurepack-1.14.4-28.0.164.jar"},
+  {"line": [".", "c2me-neoforge"], "file": "c2me-neoforge-mc1.21.1-0.3.0+alpha.0.93.jar", "project": "COlSi5iR", "version": "KmfiVd28", "size": 4510749, "sha1": "942a6d51d4c475117418a6a36b46833a8128fbc7", "sha512": "7dbb5cabc4669b900c570547fc636ce77b24e08451f4c699db76ec9ed3c805a256323862d7823e7d8c5acd10baa15e83c27dae3384ed5ea765f7e883a41f6045", "url": "https://cdn.modrinth.com/data/COlSi5iR/versions/KmfiVd28/c2me-neoforge-mc1.21.1-0.3.0%2Balpha.0.93.jar"}
+ ],
+ "missing": []}

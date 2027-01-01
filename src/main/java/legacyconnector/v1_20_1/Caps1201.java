@@ -46,6 +46,8 @@ public final class Caps1201 {
         net.minecraft.nbt.CompoundTag read;
         /** With no provider that saves: what was read for missing mods, written again. */
         net.minecraft.nbt.CompoundTag absent;
+        /** A listener of the attach event threw, and the ones after it were not asked. */
+        boolean incomplete;
         /** The providers the event's listeners attached, by their names (Forge's dispatcher keys). */
         Map<net.minecraft.resources.ResourceLocation, ICapabilityProvider> byKey = Map.of();
         /** What the event's listeners asked to be told when the object goes ({@code event.addListener(lazy::invalidate)}). */
@@ -517,12 +519,13 @@ public final class Caps1201 {
         try {
             NeoForge.EVENT_BUS.post(event);
         } catch (RuntimeException | LinkageError e) {
+            attached.incomplete = true;
             CapsSave1201.warn("attach", object, e);
         }
         providers.addAll(event.getCapabilities().values());
         attached.byKey = new java.util.LinkedHashMap<>(event.getCapabilities());
         attached.listeners = List.copyOf(event.getListeners());
-        CapabilityDispatcher saved = new CapabilityDispatcher(event.getCapabilities(), List.of(), parent);
+        CapabilityDispatcher saved = new CapabilityDispatcher(event.getCapabilities(), List.of(), parent).mcc$incomplete(attached.incomplete);
         if (saved.hasWriters()) {
             attached.saved = saved;
             if (savedCaps != null) {
@@ -685,6 +688,12 @@ public final class Caps1201 {
         // data of a mod that is not installed: kept in the component, and kept apart
         var type = org.kylebeep.legacyconnector.core.data.CompatComponents.FORGE_CAPS.get();
         return java.util.Objects.equals(a.get(type), b.get(type));
+    }
+
+    /** Whether the providers of the object are not all there: a listener of the attach event threw. */
+    static boolean incomplete(Object object) {
+        Attached a = state(object);
+        return a != null && a.incomplete;
     }
 
     static net.minecraft.nbt.CompoundTag absent(Object object) {

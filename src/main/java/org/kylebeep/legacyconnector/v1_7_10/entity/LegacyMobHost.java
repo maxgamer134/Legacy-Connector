@@ -153,6 +153,16 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
     // ------------------------------------------------------------------ ticking
 
     private int failedTicks;
+    /** Every tick failed: no more in this session ({@link org.kylebeep.legacyconnector.core.StoppedTicks}). */
+    private boolean stopped;
+
+    /** What is left of a mob that stands still ({@link #stopped}): it can be hit, dies and goes, and despawns by the game's rules. No code of the mod runs. */
+    private void stand() {
+        if (invulnerableTime > 0) invulnerableTime--;
+        if (hurtTime > 0) hurtTime--;
+        noActionTime++;
+        if (isDeadOrDying()) gameTickDeath();
+    }
     private boolean inLegacySetDead;
 
     @Override
@@ -213,6 +223,10 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
             if (!level().isClientSide()) discard();
             return;
         }
+        if (stopped) {
+            stand();
+            return;
+        }
         var ticked = legacy;
         var outer = TICKING.get();
         TICKING.set(this);
@@ -234,7 +248,7 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
             mcc$followEyes();
             failedTicks = 0;
         } catch (RuntimeException | LinkageError e) {
-            if (LegacyHosts.tickFailed(this, legacy.getClass(), e, ++failedTicks)) discard();
+            if (LegacyHosts.tickFailed(this, legacy.getClass(), e, ++failedTicks)) stopped = true;
         } finally {
             ticked.mcc$endTick();
         }
