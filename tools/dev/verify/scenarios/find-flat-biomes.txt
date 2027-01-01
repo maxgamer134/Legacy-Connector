@@ -1,0 +1,38 @@
+# Where ApocalypseCraft's city (base height 0, height variation 0; WARM, weight 15 by default) is widest on OUR side: new normal world, seed 20241022, within 6000 blocks of 0,0.
+# Only the biome source is asked (every 64 blocks, y 64): no chunk is made for the search. FLAT <rank>: the chunk centre to put into the spec's
+# spawn (forge1122flatcity.json, @X@ and @Z@) and how many of the 19x19 chunk centres around it are the biome.
+# The mod set is the original's, because another mod's biome weight moves all places.
+mods: 1.12.2 ApocalypseCraft_0.27r
+world: minecraft:normal
+failures: all
+wait 60
+cmd /gamemode spectator @s
+js J=Java.type;oS=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(server.overworld()));}catch(e){o='error '+e;}});log.info(o);return o;};'ready'
+expect ^SEED 20241022$ :: oS(function(l){return 'SEED '+l.getSeed();})
+js fB='apocalypse_craft:city';fH={};fC=[];fR=[];fTop=null;fAsk=function(l){var s=l.getChunkSource(),src=s.getGenerator().getBiomeSource(),smp=s.randomState().sampler();return function(x,z){var k=src.getNoiseBiome(x>>2,16,z>>2,smp).unwrapKey();return k.isPresent()&&String(k.get().location())==fB;};};'ready'
+js fRows=function(t){return oS(function(l){var ask=fAsk(l),n=0,h=0;for(var i=-93+t*17;i<-93+t*17+17;i++)for(var j=-93;j<=93;j++){var x=i*64,z=j*64;if(x*x+z*z>36000000)continue;n++;if(ask(x,z)){h++;fH[i+' '+j]=[i,j];}}return 'FLAT COARSE '+t+' points '+n+' hits '+h;});};'ready'
+expect ^FLAT COARSE 0 points [1-9]\d* hits \d+$ :: fRows(0)
+expect ^FLAT COARSE 1 points [1-9]\d* hits \d+$ :: fRows(1)
+expect ^FLAT COARSE 2 points [1-9]\d* hits \d+$ :: fRows(2)
+expect ^FLAT COARSE 3 points [1-9]\d* hits \d+$ :: fRows(3)
+expect ^FLAT COARSE 4 points [1-9]\d* hits \d+$ :: fRows(4)
+expect ^FLAT COARSE 5 points [1-9]\d* hits \d+$ :: fRows(5)
+expect ^FLAT COARSE 6 points [1-9]\d* hits \d+$ :: fRows(6)
+expect ^FLAT COARSE 7 points [1-9]\d* hits \d+$ :: fRows(7)
+expect ^FLAT COARSE 8 points [1-9]\d* hits \d+$ :: fRows(8)
+expect ^FLAT COARSE 9 points [1-9]\d* hits \d+$ :: fRows(9)
+expect ^FLAT COARSE 10 points [1-9]\d* hits \d+$ :: fRows(10)
+js fPick=function(){var a=[],k,di,dj;for(k in fH){var p=fH[k],n=0,si=0,sj=0;for(di=-4;di<=4;di++)for(dj=-4;dj<=4;dj++)if(fH[(p[0]+di)+' '+(p[1]+dj)]){n++;si+=p[0]+di;sj+=p[1]+dj;}a.push([n,p[0],p[1],si/n,sj/n]);}a.sort(function(u,v){return v[0]-u[0]||u[1]-v[1]||u[2]-v[2];});fC=[];a.forEach(function(q){if(fC.length<40&&!fC.some(function(c){return Math.abs(c[0]-q[1])<3&&Math.abs(c[1]-q[2])<3;}))fC.push([q[1],q[2],Math.floor(q[3]*4),Math.floor(q[4]*4)]);});fR=[];fTop=null;return a.length;};'ready'
+js fCount=function(t){return oS(function(l){var ask=fAsk(l),done=0,best=0;fC.slice(t*10,t*10+10).forEach(function(c){var n=0,x,z;for(x=-9;x<=9;x++)for(z=-9;z<=9;z++)if(ask((c[2]+x)*16+8,(c[3]+z)*16+8))n++;fR.push([n,c[2]*16+8,c[3]*16+8]);done++;best=Math.max(best,n);});return 'FLAT EXACT '+t+' candidates '+done+' best '+best;});};'ready'
+expect ^FLAT HITS [1-9]\d* candidates [1-9]\d*$ :: (function(){var n=fPick(),o='FLAT HITS '+n+' candidates '+fC.length;log.info(o);return o;})()
+expect ^FLAT EXACT 0 candidates \d+ best \d+$ :: fCount(0)
+expect ^FLAT EXACT 1 candidates \d+ best \d+$ :: fCount(1)
+expect ^FLAT EXACT 2 candidates \d+ best \d+$ :: fCount(2)
+expect ^FLAT EXACT 3 candidates \d+ best \d+$ :: fCount(3)
+js fBest=function(k){if(fTop===null){var a=fR.slice(0);a.sort(function(u,v){return v[0]-u[0]||u[1]-v[1]||u[2]-v[2];});fTop=[];a.forEach(function(q){if(fTop.length<5&&!fTop.some(function(c){return Math.abs(c[1]-q[1])<304&&Math.abs(c[2]-q[2])<304;}))fTop.push(q);});}var q=fTop[k],o=q?'FLAT '+k+' x '+q[1]+' z '+q[2]+' chunks '+q[0]+' of 361':'FLAT '+k+' none';log.info(o);return o;};'ready'
+expect ^FLAT 0 x -?\d+ z -?\d+ chunks [1-9]\d* of 361$ :: fBest(0)
+expect ^FLAT 1 x -?\d+ z -?\d+ chunks [1-9]\d* of 361$ :: fBest(1)
+expect ^FLAT 2 x -?\d+ z -?\d+ chunks [1-9]\d* of 361$ :: fBest(2)
+expect ^FLAT 3 x -?\d+ z -?\d+ chunks [1-9]\d* of 361$ :: fBest(3)
+expect ^FLAT 4 x -?\d+ z -?\d+ chunks [1-9]\d* of 361$ :: fBest(4)
+logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|VerifyError|Reported exception thrown)

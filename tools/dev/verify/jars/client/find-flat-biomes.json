@@ -1,0 +1,5 @@
+{"suite": "find-flat-biomes",
+ "jars": [
+  {"line": ["1.12.2", "ApocalypseCraft_0.27r"], "file": "ApocalypseCraft_0.27r.jar", "project": "curseforge", "version": "5960444", "size": 76082556, "sha1": "87ead3c2411511192cab6674155965cb031c38da", "sha512": "438156d1e2802d5afaecbac3d845f2992b23be12e1902bc65fe20f6d6e839179a14e65fe360b613a1b70c6e5a83342bc38e8daf1f384a1df19fccb28898fdc9a", "url": "https://mediafilez.forgecdn.net/files/5960/444/ApocalypseCraft_0.27r.jar"}
+ ],
+ "missing": []}
