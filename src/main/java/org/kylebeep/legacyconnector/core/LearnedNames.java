@@ -42,6 +42,14 @@ public final class LearnedNames {
     private LearnedNames() {
     }
 
+    /** Whether this game folder had the file when the game started. */
+    private static boolean found;
+
+    static synchronized boolean found() {
+        names();
+        return found;
+    }
+
     private static Path file() {
         if (place != null) return place;
         return net.neoforged.fml.loading.FMLPaths.CONFIGDIR.get().resolve("legacyconnector").resolve("learned-names.txt");
@@ -63,6 +71,7 @@ public final class LearnedNames {
         }
         try {
             if (Files.isRegularFile(f)) {
+                found = true;
                 String text = new String(Files.readAllBytes(f), StandardCharsets.UTF_8); // one bad byte costs its line, not all names
                 boolean damaged = !text.isEmpty() && !text.endsWith("\n");
                 for (String line : text.lines().toList()) {
