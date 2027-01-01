@@ -9,7 +9,7 @@ usage: check_shim_members.py [--index build/generated/shimIndex/legacyconnector/
                              [--update]
 
 Without --update: compares the index (written by ./gradlew generateShimIndex) with the snapshot; exit 1 when a class, a public/protected
-field or a public/protected method of the snapshot is gone (also not inherited from a shim super class or interface, and not a virtual field: mcc$get$<name>). Additions are fine
+field or a public/protected method of the snapshot is gone (also not inherited from a shim super class or interface). Additions are fine
 (run --update to record them). With --update: accepts the current state as the new snapshot, which is how an INTENDED removal is
 approved: say so in the commit message. Private, synthetic and mcc$ (layer-internal) members are not part of the contract.
 Anonymous classes are not either.
@@ -29,17 +29,12 @@ def load_index(path):
     for line in path.read_text(encoding="utf-8").splitlines():
         p = line.split(" ")
         if p[0] == "C":
-            cur = classes.setdefault(p[1], {"super": p[2], "ifaces": [] if p[3] == "-" else p[3].split(","), "members": set(), "fields": set()})
+            cur = classes.setdefault(p[1], {"super": p[2], "ifaces": [] if p[3] == "-" else p[3].split(","), "members": set()})
         elif p[0] in ("M", "F") and cur is not None:
             acc = int(p[3])
             name = p[1]
             if not acc & (ACC_PUBLIC | ACC_PROTECTED) or acc & ACC_SYNTHETIC:
                 continue
-            if name.startswith("mcc$get$") and acc & ACC_STATIC:
-                # a virtual field: the linker turns a mod's access into this accessor, so the field is there
-                owner = f"(L{next(reversed(classes))};)"
-                if p[2].startswith(owner) or p[2].startswith("()"):
-                    cur["fields"].add((name[8:], p[2][p[2].index(")") + 1:], p[2].startswith("()")))
             if name.startswith("mcc$") or name.startswith("lambda$") or name == "<clinit>":
                 continue
             cur["members"].add((p[0], name, p[2], bool(acc & ACC_STATIC)))
@@ -53,7 +48,7 @@ def present(classes, cls, member, seen=None):
         return False
     seen.add(cls)
     info = classes[cls]
-    if member in info["members"] or member[0] == "F" and member[1:] in info["fields"]:
+    if member in info["members"]:
         return True
     return any(present(classes, s, member, seen) for s in [info["super"], *info["ifaces"]])
 
