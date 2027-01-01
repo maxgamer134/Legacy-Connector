@@ -67,7 +67,7 @@ class LivingWithoutHost1710Test {
         }
 
         @Override
-        protected void applyEntityAttributes() {
+        public void applyEntityAttributes() {
             super.applyEntityAttributes();
             getEntityAttribute(SharedMonsterAttributes.maxHealth).setBaseValue(60);
             getEntityAttribute(SharedMonsterAttributes.attackDamage).setBaseValue(9);
