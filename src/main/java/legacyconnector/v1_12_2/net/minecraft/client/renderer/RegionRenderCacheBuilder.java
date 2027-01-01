@@ -31,6 +31,8 @@ public class RegionRenderCacheBuilder {
     }
 
     public BufferBuilder getWorldRendererByLayerId(int id) {
-        return mcc$worldRenderers[id];
+        BufferBuilder buffer = mcc$worldRenderers[id];
+        org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesChunk1122.handedOut(buffer); // coremod hook site (no-op unless listed)
+        return buffer;
     }
 }

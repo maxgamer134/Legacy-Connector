@@ -18,9 +18,9 @@ public final class NeighborLight1122 {
 
     private NeighborLight1122() {}
 
-    /** Whether a hosted block's state asks for its neighbours' light. The game's own blocks are lit the game's way. */
+    /** Whether a hosted block's state asks for its neighbours' light. The game's own blocks are lit the game's way, unless a coremod made them ask. */
     public static boolean asks(BlockState state) {
-        return state.getBlock() instanceof Legacy1122Block host && host.mcc$usesNeighborBrightness(state);
+        return state.getBlock() instanceof Legacy1122Block host && host.mcc$usesNeighborBrightness(state) || StateEdits1122.takesNeighborLight(state);
     }
 
     /** The brightest of the five places, by {@code light}. */

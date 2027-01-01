@@ -16,6 +16,7 @@ import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.client.model.data.ModelData;
 import org.kylebeep.legacyconnector.mixinplugin.CoremodHook;
+import org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesChunk1122;
 import org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesR8A1122;
 import org.kylebeep.legacyconnector.v1_12_2.client.TintedGlint1122;
 import org.spongepowered.asm.mixin.Final;
@@ -27,7 +28,7 @@ import org.spongepowered.asm.mixin.injection.At;
  * Coremod hook sites (generic) in 1.21's world pass:
  * <ul>
  * <li>{@code CoremodSitesR8A1122.BLOCK_DAMAGE}: 1.12.2 coremods draw (or hide) the cracks of a block being broken at the start of
- * BlockRendererDispatcher.renderBlockDamage; 1.21's crack pass draws each block's cracks with renderBreakingTexture, which is left out when a hook
+ * BlockRendererDispatcher.renderBlockDamage, or before RenderGlobal calls it ({@code CoremodSitesChunk1122.CRACKS_ASKED}); 1.21's crack pass draws each block's cracks with renderBreakingTexture, which is left out when a hook
  * took them.</li>
  * <li>{@code CoremodSitesR8A1122.GLINT_TINT}: the tinted glint types are drawn right after the vanilla glint types they copy.</li>
  * </ul>
@@ -43,7 +44,8 @@ public abstract class LevelRendererHook1122r8AMixin {
             require = 0)
     private void legacyconnector$coremodBlockDamage(BlockRenderDispatcher dispatcher, BlockState state, BlockPos pos, BlockAndTintGetter level, PoseStack pose,
             VertexConsumer consumer, ModelData data, Operation<Void> original) {
-        if (CoremodSitesR8A1122.BLOCK_DAMAGE.listed() && CoremodSitesR8A1122.BLOCK_DAMAGE.active()) {
+        if (CoremodSitesR8A1122.BLOCK_DAMAGE.listed() && CoremodSitesR8A1122.BLOCK_DAMAGE.active()
+                || CoremodSitesChunk1122.CRACKS_ASKED.listed() && CoremodSitesChunk1122.CRACKS_ASKED.active()) {
             SortedSet<BlockDestructionProgress> progress = destructionProgress == null ? null : destructionProgress.get(pos.asLong());
             int stage = progress == null || progress.isEmpty() ? -1 : progress.last().getProgress();
             if (CoremodSitesR8A1122.blockDamageTaken(state, pos, level, stage, pose)) return;

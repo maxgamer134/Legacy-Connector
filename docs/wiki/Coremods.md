@@ -74,8 +74,20 @@ replays what the patch did instead. State: experimental; it is keyed by Minecraf
    - 1.12.2 chunk compile places (`CoremodSitesR8B1122`), for coremods that put their own geometry into the terrain: each tile entity `rebuildChunk` finds
      (`TILE_FOUND`), every started layer's `postRenderBlocks`, the end of the blocks (`BLOCKS_DONE`), every started layer's `uploadChunk`, in that order and
      with the layers in 1.12.2's order. They run in `SectionCompiler.compile`; what a hook puts in the layer's legacy buffer is appended to the 1.21 mesh. The
-     layers a block with a tile entity says it renders in are started also when its model is empty. With Sodium the vanilla compile does not run and neither
-     do these places.
+     layers a block with a tile entity says it renders in are started also when its model is empty. With Sodium the vanilla compile does not run: the same
+     places then run from NeoForge's `AddSectionGeometryEvent`, which Sodium calls on its chunk building threads, with a `RenderChunk` that stands for the
+     section's place. Not there with Sodium: moving a single chunk while it is drawn (`PRE_RENDER`), the chunk's change of place and the hook's own resort
+     (Sodium draws many sections in one call and sorts their quads, the added ones too, itself).
+   - 1.12.2 block loop of `RenderChunk.rebuildChunk` (`CoremodSitesChunk1122`): which layer takes a block (`LAYER_ASKED`), a block left out (`BLOCK_ASKED`), the
+     buffer handed out (`LAYER_BUFFER`), who draws it (`BLOCK_DRAWN`) and the answer (`BLOCK_ANSWER`), so leaves get more faces, logs become round and a
+     grating shows its liquid. `MeshReplaced1122` asks them for each block on the chunk building thread and gives the chunk builder (vanilla, Sodium,
+     Embeddium) a model with what was drawn; a block that is handed on keeps the modern model and light. Geometry for the whole chunk, made before the loop
+     (`BLOCKS_START`: smooth terrain), goes through `AddSectionGeometryEvent` in all of them. The hook sees the blocks through a copy of the section; the
+     visibility graph, the list of tile entities and the "used" layers it is handed are its own there (a layer is used when something was drawn in it).
+   - Code coremods put into `BlockStateContainer.StateImplementation` (`isOpaqueCube`, `doesSideBlockRendering`, `useNeighborBrightness`,
+     `getAmbientOcclusionLightValue`) is copied into the shim's class like any other method start or end; `StateEdits1122` carries a changed answer to the
+     modern chunk builders: hidden faces, the visibility graph, light and darkened corners. Blocks added after 1.12.2 are never asked.
+   - `RenderGlobal.loadRenderers` (`CHUNKS_RELOADED`), the cracks `RenderGlobal` is about to draw (`CRACKS_ASKED`) and a block's display tick (`DISPLAY_TICKED`).
    - Forge's `BlockPane.canPaneConnectTo` replaced whole (CoFH Core) -> `CoremodSitesMobs.PANE_CONNECTS_AT`, at every `attachsTo` call of
      `IronBarsBlock` (placement, by side; neighbour updates), adding connections only. Client scenario `cofh1710-pane`.
    - `ChunkProviderServer.populate`'s check before the mods' world generators (Galacticraft keeps other mods' ores out of its worlds) ->

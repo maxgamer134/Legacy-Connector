@@ -59,8 +59,9 @@ import org.kylebeep.legacyconnector.v1_7_10.client.RenderContext;
  * runs: it orders the section's index buffer, which covers every quad, including those hooks appended.</li>
  * </ul>
  * Legacy views ({@link RenderChunk}, {@link CompiledChunk}, {@link ChunkCompileTaskGenerator}) are kept per section, so legacy code that keys data by the
- * RenderChunk sees one object per section. With Sodium (or another renderer that replaces the section pipeline) these 1.21 methods do not run and the
- * places simply do not fire. Each place does nothing unless the loader listed a hook for it. Nothing here knows a mod.
+ * RenderChunk sees one object per section. With Sodium (or another renderer that replaces the section pipeline) these 1.21 methods do not run: the places of
+ * the compile are then run by {@link CoremodSitesChunk1122}, with a RenderChunk for the place; {@link #PRE_RENDER}, {@link #SECTION_MOVED} and {@link #RESORT}
+ * do not fire, since such a renderer draws many sections at once and sorts them itself. Each place does nothing unless the loader listed a hook for it. Nothing here knows a mod.
  */
 public final class CoremodSitesR8B1122 {
     /** Initialises the sites (so the start report sees their keys). */
@@ -272,6 +273,29 @@ public final class CoremodSitesR8B1122 {
         if (finished && c.compiled != null) c.view.mcc$compiled(c.compiled);
     }
 
+    /** The chunk of the section at {@code origin} when the game's compile builds it on this thread, or null. */
+    static RenderChunk building(net.minecraft.core.BlockPos origin) {
+        Compile c = COMPILING.get();
+        return c != null && c.origin.equals(origin) ? c.view : null;
+    }
+
+    /**
+     * A section another chunk builder (Sodium) is building: its tile entities are found and its layers finished as in the game's compile, {@code tiles} and
+     * {@code used} being what the section had when it was given to the builder.
+     */
+    static void builtElsewhere(RenderChunk chunk, net.minecraft.core.BlockPos origin, List<BlockEntity> tiles, Set<BlockRenderLayer> used,
+            Function<RenderType, com.mojang.blaze3d.vertex.VertexConsumer> layer) {
+        Compile c = new Compile(chunk, origin);
+        compiling(c);
+        try {
+            for (BlockEntity be : tiles) blockEntity(be);
+            filled(c, type -> used.contains(CompiledChunk.mcc$layer(type)) ? layer.apply(type) : null, layer);
+            if (c.compiled != null) chunk.setCompiledChunk(c.compiled);
+        } finally {
+            COMPILING.remove();
+        }
+    }
+
     /**
      * The compile found a block entity: 1.12's {@code rebuildChunk} asked for the tile entity of each block that has one, whether anything draws it or not.
      * The layers its block is drawn in are started, as 1.12 started them, also when the block's model has nothing to draw there: hooks add to started layers only.
@@ -309,14 +333,21 @@ public final class CoremodSitesR8B1122 {
         if (c == null || started == null || pos == null) return;
         int ox = pos.minBlockX(), oy = pos.minBlockY(), oz = pos.minBlockZ();
         if (c.origin.getX() != ox || c.origin.getY() != oy || c.origin.getZ() != oz) return; // not the section this thread was told about
+        filled(c, started::get, begin);
+    }
+
+    private static void filled(Compile c, Function<RenderType, ? extends com.mojang.blaze3d.vertex.VertexConsumer> started,
+            Function<RenderType, ? extends com.mojang.blaze3d.vertex.VertexConsumer> begin) {
+        int ox = c.origin.getX(), oy = c.origin.getY(), oz = c.origin.getZ();
         boolean post = POST_RENDER.listed() && POST_RENDER.active(), done = BLOCKS_DONE.listed() && BLOCKS_DONE.active(), upload = UPLOAD.listed() && UPLOAD.active();
         if (!post && !done && !upload) return;
         CompiledChunk compiled = c.compiled = new CompiledChunk();
         BlockRenderLayer[] layers = BlockRenderLayer.values();
-        com.mojang.blaze3d.vertex.BufferBuilder[] meshes = new com.mojang.blaze3d.vertex.BufferBuilder[layers.length];
+        com.mojang.blaze3d.vertex.VertexConsumer[] meshes = new com.mojang.blaze3d.vertex.VertexConsumer[layers.length];
         for (BlockRenderLayer layer : layers) {
             RenderType type = CompiledChunk.mcc$type(layer);
-            meshes[layer.ordinal()] = started.get(type);
+            if (type == null) continue; // a layer a mod added has no mesh here
+            meshes[layer.ordinal()] = started.apply(type);
             if (meshes[layer.ordinal()] != null) compiled.mcc$setLayerUsed(layer);
             else if (c.asked.contains(layer)) meshes[layer.ordinal()] = begin.apply(type);
             if (meshes[layer.ordinal()] != null) compiled.setLayerStarted(layer);
@@ -359,7 +390,7 @@ public final class CoremodSitesR8B1122 {
     }
 
     /** Appends the quads of a legacy chunk buffer (positions relative to the section's corner) to a 1.21 section mesh in the block format. */
-    private static void append(BufferBuilder legacy, com.mojang.blaze3d.vertex.BufferBuilder builder) {
+    static void append(BufferBuilder legacy, com.mojang.blaze3d.vertex.VertexConsumer builder) {
         VertexFormat format = legacy.getVertexFormat();
         int n = legacy.getVertexCount();
         if (format == null || n < 4 || legacy.getDrawMode() != 7) return;

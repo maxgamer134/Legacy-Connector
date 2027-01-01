@@ -237,6 +237,7 @@ public final class WorldBridge1122 {
         public int getCombinedLight(legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, int lightValue) {
             if (getter instanceof net.minecraft.world.level.BlockAndTintGetter t) {
                 var p = modern(pos);
+                if (NeighborLight1122.asks(t.getBlockState(p))) return NeighborLight1122.packed(t, lightValue, p, true); // as ChunkCache's getLightForExt
                 int sky = t.getBrightness(net.minecraft.world.level.LightLayer.SKY, p);
                 int block = Math.max(lightValue, t.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, p));
                 return sky << 20 | block << 4;

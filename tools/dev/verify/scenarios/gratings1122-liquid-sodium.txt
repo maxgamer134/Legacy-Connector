@@ -1,0 +1,34 @@
+# With Sodium, whose own threads build the chunks. A coremod that is told the layer buffer a block is drawn into (RegionRenderCacheBuilder.getWorldRendererByLayerId) draws the liquid of a grating into it while the
+# grating's model is asked for its faces. Without the repair (control): the metal alone, the wet grating looks dry.
+# judge: three gratings in the floor: dry, water under the bars, lava under the bars.
+mods: 1.12.2 Galacticraft-1.12.2-4.0.6
+mods: . sodium-neoforge-0.8.15
+world: minecraft:flat
+failures: all
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/chunk-hooks.js").normalize().toAbsolutePath())); "loaded"
+expect ^sodium true$ :: 'sodium '+Java.type('net.neoforged.fml.ModList').get().isLoaded('sodium')
+expect ^galacticraftcore true$ :: HOOKS.loaded(['galacticraftcore'])
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /weather clear
+cmd /time set noon
+cmd /gamemode spectator @s
+cmd /fill -6 146 -2 6 148 8 minecraft:stone
+cmd /setblock -2 148 3 galacticraftcore:grating
+cmd /setblock 0 148 3 galacticraftcore:grating1
+cmd /setblock 2 148 3 galacticraftcore:grating2
+cmd /tp @s 0.5 149.5 3.5 0 90
+wait 60
+shot hooked-gratings
+expect ^more: :: HOOKS.more(0,148,3)
+expect ^more: :: HOOKS.more(2,148,3)
+expect ^drawn (\d+) own \1$ :: HOOKS.quads(-2,148,3)
+cmd /tp @s 0.5 148 3.5 0 90
+wait 20
+shot hooked-grating-water
+cmd /tp @s 2.5 148 3.5 0 90
+wait 20
+shot hooked-grating-lava
+logabsent drawing a block with the renderer
+logabsent running the chunk compile hooks

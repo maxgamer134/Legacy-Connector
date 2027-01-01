@@ -6,6 +6,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.state.BlockState;
 import org.kylebeep.legacyconnector.core.degraded.LegacyCall;
+import org.kylebeep.legacyconnector.v1_12_2.bridge.StateEdits1122;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122;
 
@@ -26,6 +27,10 @@ public final class SidesAsked1122 {
 
     /** Whether the face of {@code state} towards {@code beside} is drawn, or null where that block leaves it to the game. */
     public static Boolean drawn(BlockState state, BlockGetter level, BlockPos pos, Direction face, BlockPos beside) {
+        if (StateEdits1122.sides()) {
+            Boolean edited = edited(state, level, pos, face, beside);
+            if (edited != null) return edited;
+        }
         if (!any) return null;
         BlockState neighbour = level.getBlockState(beside);
         if (!(neighbour.getBlock() instanceof Legacy1122Block asked) || asked.mcc$core() == null || !asked.mcc$core().hidesSides()) return null;
@@ -42,6 +47,20 @@ public final class SidesAsked1122 {
                     legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.mcc$of(beside), EnumFacing.mcc$of(face.getOpposite()));
         } catch (RuntimeException | LinkageError e) {
             LegacyCall.failed("doesSideBlockRendering", asked.legacy(), e, null);
+            return null;
+        }
+    }
+
+    /** The answer of a neighbour whose state a coremod changed, or null where it says what it always said. */
+    private static Boolean edited(BlockState state, BlockGetter level, BlockPos pos, Direction face, BlockPos beside) {
+        BlockState neighbour = level.getBlockState(beside);
+        try {
+            Boolean hides = neighbour.isAir() ? null : StateEdits1122.hides(neighbour, level, beside, face.getOpposite());
+            if (hides == null) return null;
+            if (state.skipRendering(neighbour, face)) return false;
+            return !hides || !reaches(state, level, pos, face);
+        } catch (RuntimeException | LinkageError e) {
+            LegacyCall.failed("doesSideBlockRendering", neighbour.getBlock(), e, null);
             return null;
         }
     }

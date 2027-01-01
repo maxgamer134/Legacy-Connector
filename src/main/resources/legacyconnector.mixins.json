@@ -949,7 +949,7 @@
     "TextureAtlasLegacy1192Mixin",
     "RenderSectionHook1122r8BMixin",
     "ResortTaskHook1122r8BMixin",
-    "SectionCompilerHook1122r8BMixin",
+    "SectionCompilerHook1122r8BMixin", "SectionCompilerEditedSolid1122Mixin", "BlockShadeHook1122Mixin", "ClientLevelDisplayTickHook1122Mixin", "LevelRendererReloadHook1122Mixin",
     "KeyboardHandlerHook1122r8CMixin",
     "KeyMappingDownHook1122Mixin",
     "SelectWorldScreenHook1122r8CMixin",

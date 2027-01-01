@@ -67,6 +67,7 @@
     "PalladiumCoreRendererRegistryProbeMixin",
     "SodiumDrawnAsMixin",
     "SodiumMeshingDrawnAirMixin",
+    "SodiumMeshingEditedSolidMixin",
     "SodiumMeshingHeldFluidMixin",
     "SodiumFluidHeightMixin",
     "SodiumFluidSideMixin",

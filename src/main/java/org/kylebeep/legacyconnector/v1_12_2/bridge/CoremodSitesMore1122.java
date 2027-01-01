@@ -760,6 +760,7 @@ public final class CoremodSitesMore1122 {
             org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122b.touch();
             org.kylebeep.legacyconnector.v1_12_2.client.CoremodLightmap1122.touch();
             org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesR8B1122.touch();
+            org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesChunk1122.register(gameBus);
             org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesR8A1122.touch();
             CoremodSitesModern1122.Client.touch();
             CoremodSitesWeather1122.touch();

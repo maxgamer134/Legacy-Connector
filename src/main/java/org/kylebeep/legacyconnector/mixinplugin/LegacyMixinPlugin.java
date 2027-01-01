@@ -120,6 +120,7 @@ public final class LegacyMixinPlugin implements IMixinConfigPlugin {
         {"SodiumOcclusionSideMixin", "net/minecraft/block/Block.func_149646_a("},
         {"BiomeTemperatureHook1122Mixin", "net/minecraft/world/biome/Biome.func_180626_a("},
         {"BiomeRainHook1122Mixin", "net/minecraft/world/biome/Biome.func_76738_d()Z"},
+        {"BlockShadeHook1122Mixin", "net/minecraft/block/state/BlockStateContainer$StateImplementation.func_185892_j()F"},
         {"KeyMappingDownHook1122Mixin", "net/minecraft/client/settings/KeyBinding.func_151470_d()Z"},
         {"LoomScreenLayersHookMixin", "net/minecraft/item/crafting/RecipesBanners$RecipeAddPattern.func_77569_a("},
         {"FunctionManagerTickHook1122Mixin", "net/minecraft/advancements/FunctionManager.func_73660_a()V"},

@@ -6,6 +6,7 @@
   "plugin": "org.kylebeep.legacyconnector.mixinplugin.LegacyMixinPlugin",
   "client": [
     "EmbeddiumMeshingHeldFluidMixin",
+    "EmbeddiumMeshingEditedSolidMixin",
     "EmbeddiumFluidHeightMixin",
     "EmbeddiumMeshingLegacyBlockEntityMixin",
     "EmbeddiumSliceHeldFluidMixin",

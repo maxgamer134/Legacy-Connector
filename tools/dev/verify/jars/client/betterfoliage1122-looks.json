@@ -1,0 +1,6 @@
+{"suite": "betterfoliage1122-looks",
+ "jars": [
+  {"line": ["1.12.2", "BetterFoliage-MC1.12-2.3.1"], "file": "BetterFoliage-MC1.12-2.3.1.jar", "project": "curseforge", "version": "2852872", "size": 937680, "sha1": "93c60418d6d0f59548a14eb4323872a4d0ab1b73", "sha512": "a46632f91717314da1e9c0b53d6221087702262099bb4739fd08b3225be3f980ee52c85bf356a06ea853850af33db28ea3bf4e52f669c80534a796fa4945cedb", "url": "https://mediafilez.forgecdn.net/files/2852/872/BetterFoliage-MC1.12-2.3.1.jar"},
+  {"line": ["1.12.2", "Forgelin-1.8.2"], "file": "Forgelin-1.8.2.jar", "project": "curseforge", "version": "2640952", "size": 5124663, "sha1": "fea646ff3ff08026c0185b04906eeedd170e79ff", "sha512": "5efb30285762f9beddb55c076eef646662ca51dae4c5e481cba65b7a826023d0aad11cd75956296cc82b13f8145b1f735eb6afb7aa0908f294f8f2f23c50468f", "url": "https://mediafilez.forgecdn.net/files/2640/952/Forgelin-1.8.2.jar"}
+ ],
+ "missing": []}

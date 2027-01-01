@@ -13,6 +13,7 @@ import legacyconnector.v1_12_2.net.minecraft.util.EnumFacing;
 import legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos;
 import legacyconnector.v1_12_2.net.minecraft.world.World;
 import net.minecraft.client.renderer.chunk.SectionRenderDispatcher;
+import org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesChunk1122;
 import org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesR8B1122;
 
 /**
@@ -379,7 +380,7 @@ public class RenderChunk {
             generator.getLock().unlock();
         }
         VisGraph graph = new VisGraph();
-        java.util.Set<legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntity> global = new java.util.HashSet<>();
+        java.util.HashSet<legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntity> global = new java.util.HashSet<>();
         java.util.List<Object> found = new java.util.ArrayList<>(0); // what the hooks of TILE_FOUND collect for those of BLOCKS_DONE
         if (!cache.isEmpty()) {
             renderChunksUpdated++;
@@ -387,6 +388,9 @@ public class RenderChunk {
             boolean[] used = new boolean[layers.length];
             var dispatcher = legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft().getBlockRendererDispatcher();
             BlockRenderLayer before = legacyconnector.v1_12_2.net.minecraftforge.client.MinecraftForgeClient.getRenderLayer();
+            if (CoremodSitesChunk1122.BLOCKS_START.listed() && CoremodSitesChunk1122.BLOCKS_START.active()) {
+                CoremodSitesChunk1122.BLOCKS_START.fire(this, x, y, z, generator, compiled, from, to, mcc$get$world(this), cache, graph, global, used, dispatcher);
+            }
             try {
                 for (BlockPos.MutableBlockPos pos : BlockPos.getAllInBoxMutable(from, to)) {
                     var state = cache.getBlockState(pos);
@@ -406,15 +410,16 @@ public class RenderChunk {
                         }
                     }
                     for (BlockRenderLayer layer : layers) {
-                        if (!block.canRenderInLayer(state, layer)) continue;
+                        if (!CoremodSitesChunk1122.accepts(state, layer)) continue;
                         legacyconnector.v1_12_2.net.minecraftforge.client.ForgeHooksClient.setRenderLayer(layer);
+                        if (CoremodSitesChunk1122.leftOut(state)) continue;
                         if (block.getDefaultState().getRenderType() == legacyconnector.v1_12_2.net.minecraft.util.EnumBlockRenderType.INVISIBLE) continue;
-                        BufferBuilder buffer = generator.getRegionRenderCacheBuilder().getWorldRendererByLayer(layer);
+                        BufferBuilder buffer = generator.getRegionRenderCacheBuilder().getWorldRendererByLayerId(layer.ordinal());
                         if (!compiled.isLayerStarted(layer)) {
                             compiled.setLayerStarted(layer);
                             preRenderBlocks(buffer, from);
                         }
-                        used[layer.ordinal()] |= dispatcher.renderBlock(state, pos, cache, buffer);
+                        used[layer.ordinal()] |= CoremodSitesChunk1122.draw(dispatcher, state, pos, cache, buffer, layer);
                     }
                     legacyconnector.v1_12_2.net.minecraftforge.client.ForgeHooksClient.setRenderLayer(null);
                 }

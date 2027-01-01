@@ -1,0 +1,7 @@
+# littletiles1122-slope with Sodium: the mod adds the faces of its tiles when a layer of the chunk is uploaded; Sodium's threads run that place too.
+# Without the repair (control): the stone floor shows through where the slope is.
+mods: 1.12.2 CreativeCore_v1.10.28_mc1.12.2
+mods: 1.12.2 LittleTiles_v1.5.0-pre199_64_mc1.12.2
+mods: . sodium-neoforge-0.8.15
+world: minecraft:flat
+steps: littletiles1122-slope

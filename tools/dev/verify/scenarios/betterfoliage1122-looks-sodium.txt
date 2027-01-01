@@ -1,0 +1,43 @@
+# With Sodium, whose own threads build the chunks. A coremod that hooks the block loop of RenderChunk.rebuildChunk (canRenderInLayer, renderBlock) and the block state's answers draws leaves with more faces, round
+# logs and short grass. Read in bytecode: canRenderBlockInLayer says yes to CUTOUT_MIPPED for every block, renderWorldBlock draws there or calls the dispatcher.
+# Without the repair (control): every block keeps the faces of its own model, logs are square.
+# judge: -leaves: bushy leaves, no see-through cubes; -logs: the column is round, its top too, and no hole shows behind it; -grass: short grass on the grass blocks.
+mods: 1.12.2 BetterFoliage-MC1.12-2.3.1
+mods: 1.12.2 Forgelin-1.8.2
+mods: . sodium-neoforge-0.8.15
+world: minecraft:flat
+failures: all
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/chunk-hooks.js").normalize().toAbsolutePath())); "loaded"
+expect ^sodium true$ :: 'sodium '+Java.type('net.neoforged.fml.ModList').get().isLoaded('sodium')
+expect ^betterfoliage true$ :: HOOKS.loaded(['betterfoliage'])
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /weather clear
+cmd /time set noon
+cmd /gamemode spectator @s
+cmd /fill -12 148 -4 12 148 16 minecraft:stone
+cmd /fill -12 149 16 12 158 16 minecraft:gold_block
+cmd /fill -8 149 6 -5 152 9 minecraft:oak_leaves[persistent=true]
+cmd /fill 0 149 7 0 152 7 minecraft:oak_log[axis=y]
+cmd /fill 4 148 4 9 148 10 minecraft:grass_block
+cmd /setblock 2 149 9 minecraft:cactus
+cmd /tp @s 0.5 149 1 0 5
+wait 60
+expect ^more: :: HOOKS.more(-6,151,6)
+expect ^more: :: HOOKS.more(6,148,6)
+expect ^drawn ([7-9]|\d\d+) own 6$ :: HOOKS.quads(0,150,7)
+# a block no hook draws is as it was
+expect ^drawn 6 own 6$ :: HOOKS.quads(-10,148,0)
+shot hooked-all
+cmd /tp @s -6.5 149.5 2.5 0 0
+wait 20
+shot hooked-leaves
+cmd /tp @s 0.5 149.4 4.6 0 0
+wait 20
+shot hooked-logs
+cmd /tp @s 7 149 1.5 0 35
+wait 20
+shot hooked-grass
+logabsent drawing a block with the renderer
+logabsent running the chunk compile hooks

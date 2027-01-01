@@ -370,6 +370,34 @@ public class BlockStateContainer {
             return fromTable != null ? fromTable : this;
         }
 
+        // 1.12.2 had these in this class: what a coremod put at their start or end runs here (StateEdits1122 carries it to the modern game)
+
+        @Override
+        public boolean isOpaqueCube() {
+            return block.isOpaqueCube(this);
+        }
+
+        @Override
+        public boolean doesSideBlockRendering(legacyconnector.v1_12_2.net.minecraft.world.IBlockAccess world, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos,
+                legacyconnector.v1_12_2.net.minecraft.util.EnumFacing side) {
+            return block.doesSideBlockRendering(this, world, pos, side);
+        }
+
+        @Override
+        public boolean useNeighborBrightness() {
+            return block.getUseNeighborBrightness(this);
+        }
+
+        @Override
+        public float getAmbientOcclusionLightValue() {
+            return block.getAmbientOcclusionLightValue(this);
+        }
+
+        @Override
+        public boolean causesSuffocation() {
+            return block.causesSuffocation(this);
+        }
+
         private boolean mcc$standIn() {
             return getBlock() instanceof org.kylebeep.legacyconnector.v1_12_2.bridge.Vanilla1122.StandIn;
         }

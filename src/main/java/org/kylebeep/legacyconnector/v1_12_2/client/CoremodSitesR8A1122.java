@@ -195,7 +195,8 @@ public final class CoremodSitesR8A1122 {
      */
     public static boolean blockDamageTaken(net.minecraft.world.level.block.state.BlockState state, net.minecraft.core.BlockPos pos,
             net.minecraft.world.level.BlockAndTintGetter level, int stage, PoseStack pose) {
-        if (!BLOCK_DAMAGE.active() || stage < 0 || stage > 9 || !(level instanceof net.minecraft.world.level.Level world)) return false;
+        boolean asked = CoremodSitesChunk1122.CRACKS_ASKED.active();
+        if (!asked && !BLOCK_DAMAGE.active() || stage < 0 || stage > 9 || !(level instanceof net.minecraft.world.level.Level world)) return false;
         try {
             var legacyState = StatesBridge1122.toLegacy(state);
             if (legacyState == null) return false;
@@ -209,7 +210,10 @@ public final class CoremodSitesR8A1122 {
             RenderContext.beginWorld(origin, net.minecraft.client.Minecraft.getInstance().renderBuffers().crumblingBufferSource(), LightTexture.FULL_BRIGHT,
                     OverlayTexture.NO_OVERLAY);
             try {
-                return BLOCK_DAMAGE.cancels(legacyState, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.mcc$of(pos), sprite, WorldBridge1122.wrap(world));
+                var at = legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.mcc$of(pos);
+                // RenderGlobal asked before it called the dispatcher's method
+                if (asked && CoremodSitesChunk1122.cracksDrawn(legacyState, at, sprite, WorldBridge1122.wrap(world))) return true;
+                return BLOCK_DAMAGE.active() && BLOCK_DAMAGE.cancels(legacyState, at, sprite, WorldBridge1122.wrap(world));
             } catch (RuntimeException | LinkageError failure) {
                 RenderContext.failed();
                 throw failure;

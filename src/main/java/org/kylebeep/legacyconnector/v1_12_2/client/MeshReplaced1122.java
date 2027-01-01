@@ -4,6 +4,7 @@ import java.util.List;
 import legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState;
 import legacyconnector.v1_12_2.net.minecraft.client.renderer.BlockRendererDispatcher;
 import legacyconnector.v1_12_2.net.minecraft.client.renderer.BufferBuilder;
+import legacyconnector.v1_12_2.net.minecraft.client.renderer.chunk.CompiledChunk;
 import legacyconnector.v1_12_2.net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import legacyconnector.v1_12_2.net.minecraft.util.BlockRenderLayer;
 import legacyconnector.v1_12_2.net.minecraft.util.EnumBlockRenderType;
@@ -32,6 +33,10 @@ import org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122;
  * Otherwise what the mod wrote into the buffer is the block, with the game's own quads when it handed the block on besides. A renderer that changes, after
  * handing a block on, the vertices the game's renderer wrote finds none to change.
  *
+ * <p>Hooks a coremod put into that loop ({@link CoremodSitesChunk1122}) are asked at their places the same way, with the game's renderer where no mod has
+ * replaced it: which layers take the block, whether it is left out, and who draws it. A model that draws into the layer's buffer while it is asked for its
+ * faces, which such a hook makes possible, is asked for them here and only what it drew is kept.
+ *
  * <p>Not asked: blocks 1.12.2 did not know, fluids (the game draws them by themselves) and blocks without a model. Free until a renderer was replaced.
  */
 public final class MeshReplaced1122 {
@@ -41,7 +46,7 @@ public final class MeshReplaced1122 {
     private MeshReplaced1122() {}
 
     public static boolean active() {
-        return active;
+        return active || CoremodSitesChunk1122.blocks();
     }
 
     /** Each client tick, and before legacy code has chunks built anew: it may have put the renderer in just now. */
@@ -59,7 +64,7 @@ public final class MeshReplaced1122 {
     private static final java.util.Map<net.minecraft.world.level.block.Block, Boolean> KNOWN = new java.util.concurrent.ConcurrentHashMap<>();
 
     /** Whether 1.12.2 had the block, by the game's own table of its states: which blocks have a legacy object by now depends on who asked for one. */
-    static boolean known(net.minecraft.world.level.block.Block block) {
+    public static boolean known(net.minecraft.world.level.block.Block block) {
         return KNOWN.computeIfAbsent(block, b -> b instanceof Legacy1122Block
                 || net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(b).getNamespace().equals("minecraft")
                 && b.getStateDefinition().getPossibleStates().stream().anyMatch(state -> org.kylebeep.legacyconnector.core.flatten.OldVanillaStates.of(state) != null));
@@ -70,6 +75,7 @@ public final class MeshReplaced1122 {
         final BufferBuilder buffer = new BufferBuilder(4096);
         IBlockState state;
         legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos;
+        legacyconnector.v1_12_2.net.minecraft.world.IBlockAccess world;
         boolean open, handedOn;
     }
 
@@ -77,17 +83,47 @@ public final class MeshReplaced1122 {
 
     /** At the head of the game's own {@code renderBlock}: true when a mod's renderer, asked for this block, hands it on. */
     public static boolean handedOn(IBlockState state, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, BufferBuilder buffer) {
-        if (!active) return false;
+        if (!active()) return false;
         Asking asking = ASKING.get();
         if (!asking.open || asking.buffer != buffer || !asking.state.equals(state) || !asking.pos.equals(pos)) return false;
         asking.handedOn = true;
+        if (CoremodSitesChunk1122.LAYER_BUFFER.listed()) drawsBesides(asking);
         return true;
+    }
+
+    /** Whether a model can hold code of a mod: one of the layer's own classes that hold quads does not. */
+    private static final ClassValue<Boolean> OWN_CODE = new ClassValue<>() {
+        @Override
+        protected Boolean computeValue(Class<?> type) {
+            String name = type.getName();
+            return !name.startsWith("legacyconnector.") && !name.startsWith("org.kylebeep.legacyconnector.")
+                    || legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.MultipartBakedModel.class.isAssignableFrom(type)
+                    || legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.WeightedBakedModel.class.isAssignableFrom(type)
+                    || legacyconnector.v1_12_2.net.minecraftforge.client.model.BakedModelWrapper.class.isAssignableFrom(type);
+        }
+    };
+
+    /**
+     * The block keeps its model, which the chunk builder asks for its faces later and without a buffer. A mod's model may draw into the layer's buffer when it is
+     * asked (a grating draws the liquid in it): it is asked now, in 1.12.2's order, and the faces it gives are left for the chunk builder.
+     */
+    private static void drawsBesides(Asking asking) {
+        IBlockState state = asking.state;
+        if (state.getRenderType() != EnumBlockRenderType.MODEL) return;
+        IBlockState actual = state.getActualState(asking.world, asking.pos);
+        var model = BlockRendererDispatcher.mcc$instance().getModelForState(actual);
+        if (model == null || !OWN_CODE.get(model.getClass())) return;
+        IBlockState extended = actual.getBlock().getExtendedState(actual, asking.world, asking.pos);
+        long random = legacyconnector.v1_12_2.net.minecraft.util.math.MathHelper.getPositionRandom(asking.pos);
+        for (var side : legacyconnector.v1_12_2.net.minecraft.util.EnumFacing.values()) model.getQuads(extended, side, random);
+        model.getQuads(extended, null, random);
     }
 
     /** The model a chunk compiler takes for a block at its place: {@code model} itself unless a mod's renderer draws the block. */
     public static BakedModel of(BakedModel model, BlockAndTintGetter level, BlockPos pos, BlockState state) {
-        if (!active || model == null || level == null) return model;
+        if (!active() || model == null || level == null) return model;
         BlockRendererDispatcher dispatcher = current();
+        if (dispatcher == null && CoremodSitesChunk1122.blocks()) dispatcher = BlockRendererDispatcher.mcc$instance();
         return dispatcher == null ? model : of(dispatcher, model, level, pos, state);
     }
 
@@ -115,7 +151,7 @@ public final class MeshReplaced1122 {
 
     /** In {@code renderBatched}: the model to draw, {@code own} unless {@link #drawing} says another. */
     public static BakedModel drawn(BakedModel own) {
-        if (!active) return own;
+        if (!active()) return own;
         BakedModel model = DRAWN.get();
         return model == null ? own : model;
     }
@@ -142,7 +178,8 @@ public final class MeshReplaced1122 {
         Asking asking = ASKING.get();
         if (asking.open) return model; // asked from within a question: the game's look is what is wanted there
         BlockRenderLayer[] layers = BlockRenderLayer.values();
-        int accepted = 0, handedOn = 0;
+        boolean hooked = CoremodSitesChunk1122.blocks();
+        int accepted = 0, handedOn = 0; // the layers the block itself takes, and those it is handed on in
         List<BakedQuad>[] own = null;
         var previous = legacyconnector.v1_12_2.net.minecraftforge.client.MinecraftForgeClient.getRenderLayer();
         BufferBuilder buffer = asking.buffer;
@@ -150,15 +187,23 @@ public final class MeshReplaced1122 {
             asking.open = true;
             asking.state = state;
             asking.pos = pos;
+            asking.world = world;
             for (BlockRenderLayer layer : layers) {
-                if (!state.getBlock().canRenderInLayer(state, layer)) continue;
-                accepted |= 1 << layer.ordinal();
+                boolean takes = state.getBlock().canRenderInLayer(state, layer);
+                if (takes) accepted |= 1 << layer.ordinal();
+                if (hooked ? !CoremodSitesChunk1122.accepts(state, layer) : !takes) continue;
                 asking.handedOn = false;
                 legacyconnector.v1_12_2.net.minecraftforge.client.ForgeHooksClient.setRenderLayer(layer);
+                if (hooked && CoremodSitesChunk1122.leftOut(state)) continue;
                 buffer.begin(7, DefaultVertexFormats.BLOCK);
                 // the chunk compiler's buffer lay at the chunk's origin; a model's quads are relative to the block
                 buffer.setTranslation(-pos.getX(), -pos.getY(), -pos.getZ());
-                dispatcher.renderBlock(state, pos, world, buffer);
+                if (hooked) {
+                    CoremodSitesChunk1122.handedOut(buffer);
+                    CoremodSitesChunk1122.draw(dispatcher, state, pos, world, buffer, layer);
+                } else {
+                    dispatcher.renderBlock(state, pos, world, buffer);
+                }
                 if (buffer.isDrawing) buffer.finishDrawing();
                 if (asking.handedOn) handedOn |= 1 << layer.ordinal();
                 if (buffer.getVertexCount() >= 4) {
@@ -172,6 +217,7 @@ public final class MeshReplaced1122 {
             asking.open = false;
             asking.state = null;
             asking.pos = null;
+            asking.world = null;
         }
         return own == null && handedOn == accepted ? model : new View(model, accepted, handedOn, own == null ? new List[layers.length] : own);
     }
@@ -191,8 +237,14 @@ public final class MeshReplaced1122 {
         /** Whether the game's model is drawn in the render type; one that stands for no layer of the old block goes with the others. */
         private boolean games(RenderType type) {
             if (type == null) return handedOn != 0;
-            int layer = 1 << legacyconnector.v1_12_2.net.minecraft.client.renderer.chunk.CompiledChunk.mcc$layer(type).ordinal();
+            BlockRenderLayer old = CompiledChunk.mcc$layer(type);
+            int layer = old == null ? 0 : 1 << old.ordinal();
             return (accepted & layer) != 0 ? (handedOn & layer) != 0 : handedOn != 0;
+        }
+
+        /** A hook had the block drawn in a layer that is not one of its own: its whole model is there as well. */
+        private boolean besides(BlockRenderLayer layer) {
+            return (handedOn & ~accepted & 1 << layer.ordinal()) != 0;
         }
 
         @Override
@@ -200,14 +252,16 @@ public final class MeshReplaced1122 {
             List<RenderType> types = new java.util.ArrayList<>(4);
             if (handedOn != 0) for (RenderType type : super.getRenderTypes(state, rand, data)) if (games(type)) types.add(type);
             for (BlockRenderLayer layer : BlockRenderLayer.values()) {
-                if (own[layer.ordinal()] != null && !types.contains(type(layer))) types.add(type(layer));
+                if ((own[layer.ordinal()] != null || besides(layer)) && !types.contains(type(layer))) types.add(type(layer));
             }
             return types.isEmpty() ? ChunkRenderTypeSet.none() : ChunkRenderTypeSet.of(types);
         }
 
         @Override
         public List<BakedQuad> getQuads(BlockState state, Direction side, RandomSource rand, ModelData data, RenderType type) {
-            List<BakedQuad> game = games(type) && (type == null || super.getRenderTypes(state, rand, data).contains(type)) ? super.getQuads(state, side, rand, data, type) : List.of();
+            BlockRenderLayer old = type == null ? null : CompiledChunk.mcc$layer(type);
+            List<BakedQuad> game = games(type) && (type == null || super.getRenderTypes(state, rand, data).contains(type)) ? super.getQuads(state, side, rand, data, type)
+                    : old != null && besides(old) ? super.getQuads(state, side, rand, data, null) : List.of();
             if (side != null) return game;
             List<BakedQuad> all = null;
             for (BlockRenderLayer layer : BlockRenderLayer.values()) {
@@ -220,12 +274,8 @@ public final class MeshReplaced1122 {
         }
 
         private static RenderType type(BlockRenderLayer layer) {
-            return switch (layer) {
-                case SOLID -> RenderType.solid();
-                case CUTOUT_MIPPED -> RenderType.cutoutMipped();
-                case CUTOUT -> RenderType.cutout();
-                case TRANSLUCENT -> RenderType.translucent();
-            };
+            RenderType type = CompiledChunk.mcc$type(layer);
+            return type == null ? RenderType.cutout() : type; // a layer a mod added
         }
     }
 }
