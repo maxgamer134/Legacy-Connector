@@ -1,0 +1,27 @@
+# A 1.12.2 mod that listens to every sound and changes only the ones it is for (Bad Wither No Cookie takes the wither's away): all others stay the very sound the
+# game plays, with the volume and pitch it asked times the file's, a modern mod's too. Then the same world again, and once more in a new start of the game.
+mods: 1.12.2 badwithernocookiereloaded-1.12.2
+mods: . FarmersDelight-1.21.1-1.3.4.jar
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /fill -4 148 -4 4 148 4 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 0
+wait 40
+js play=function(x,y,z,name,v,p){var SM=mc.getSoundManager(),ef=SM.getClass().getDeclaredField("soundEngine");ef.setAccessible(true);var id=Java.type("net.minecraft.resources.ResourceLocation").parse(name);var s=new (Java.type("net.minecraft.client.resources.sounds.SimpleSoundInstance"))(Java.type("net.minecraft.sounds.SoundEvent").createVariableRangeEvent(id),Java.type("net.minecraft.sounds.SoundSource").BLOCKS,v,p,Java.type("net.minecraft.util.RandomSource").create(1),x,y,z);var out=Java.type("net.neoforged.neoforge.client.ClientHooks").playSound(ef.get(SM),s);if(out==null)return 'silent';out.resolve(SM);return (out==s?'unchanged ':'')+'volume '+out.getVolume().toFixed(4)+' pitch '+out.getPitch().toFixed(4);}; 'helper'
+expect ^unchanged volume 0\.1500 pitch 0\.9600$ :: play(0.5,149.5,0.5,'minecraft:block.composter.fill',0.5,1.2)
+expect ^unchanged volume 0\.1500 pitch 1\.0000$ :: play(0.5,149.5,0.5,'minecraft:block.grass.step',0.15,1.0)
+expect ^unchanged volume 0\.8000 pitch 1\.1000$ :: play(0.5,149.5,0.5,'farmersdelight:block.cutting_board.knife_cut',0.8,1.1)
+expect ^silent$ :: play(0.5,149.5,0.5,'minecraft:entity.wither.spawn',1.0,1.0)
+reload
+wait 60
+expect ^unchanged volume 0\.1500 pitch 0\.9600$ :: play(0.5,149.5,0.5,'minecraft:block.composter.fill',0.5,1.2)
+expect ^unchanged volume 0\.1500 pitch 1\.0000$ :: play(0.5,149.5,0.5,'minecraft:block.grass.step',0.15,1.0)
+expect ^unchanged volume 0\.8000 pitch 1\.1000$ :: play(0.5,149.5,0.5,'farmersdelight:block.cutting_board.knife_cut',0.8,1.1)
+expect ^silent$ :: play(0.5,149.5,0.5,'minecraft:entity.wither.spawn',1.0,1.0)
+restart
+wait 60
+js play=function(x,y,z,name,v,p){var SM=mc.getSoundManager(),ef=SM.getClass().getDeclaredField("soundEngine");ef.setAccessible(true);var id=Java.type("net.minecraft.resources.ResourceLocation").parse(name);var s=new (Java.type("net.minecraft.client.resources.sounds.SimpleSoundInstance"))(Java.type("net.minecraft.sounds.SoundEvent").createVariableRangeEvent(id),Java.type("net.minecraft.sounds.SoundSource").BLOCKS,v,p,Java.type("net.minecraft.util.RandomSource").create(1),x,y,z);var out=Java.type("net.neoforged.neoforge.client.ClientHooks").playSound(ef.get(SM),s);if(out==null)return 'silent';out.resolve(SM);return (out==s?'unchanged ':'')+'volume '+out.getVolume().toFixed(4)+' pitch '+out.getPitch().toFixed(4);}; 'helper'
+expect ^unchanged volume 0\.1500 pitch 0\.9600$ :: play(0.5,149.5,0.5,'minecraft:block.composter.fill',0.5,1.2)
+expect ^unchanged volume 0\.1500 pitch 1\.0000$ :: play(0.5,149.5,0.5,'minecraft:block.grass.step',0.15,1.0)
+expect ^unchanged volume 0\.8000 pitch 1\.1000$ :: play(0.5,149.5,0.5,'farmersdelight:block.cutting_board.knife_cut',0.8,1.1)
+expect ^silent$ :: play(0.5,149.5,0.5,'minecraft:entity.wither.spawn',1.0,1.0)

@@ -26,6 +26,32 @@
    "sha1": "418fcd42e3a7844c9bdc71c9b6401fdb3894e0c4",
    "sha512": "5981a267686b744e7e3c227f78cbcd5267c14ac6979a28e814695f4589273998563147207fef4a5cdb7cdbdc39797cd95d9e4abadb55869f18e02a38d0654ae5",
    "url": "https://cdn.modrinth.com/data/vvuO3ImH/versions/yohfFbgD/curios-neoforge-9.5.1%2B1.21.1.jar"
+  },
+  {
+   "line": [
+    "1.12.2",
+    "badwithernocookiereloaded-1.12.2"
+   ],
+   "file": "badwithernocookiereloaded-1.12.2-3.4.18.jar",
+   "project": "lL2MtE37",
+   "version": "2CWlpXcj",
+   "size": 10402,
+   "sha1": "11ab53b71d86a7da97e5fa1a1705b62aa8da2b9c",
+   "sha512": "30b1a9b9187e8c3af128a13bc67b1056e682e58788adfeb0caff25e542402ebf9de449c95bdc44321b3e29268f03b679c1e47c750545d00d9bf63109943717a5",
+   "url": "https://cdn.modrinth.com/data/lL2MtE37/versions/3.4.18/badwithernocookiereloaded-1.12.2-3.4.18.jar"
+  },
+  {
+   "line": [
+    ".",
+    "FarmersDelight-1.21.1-1.3.4.jar"
+   ],
+   "file": "FarmersDelight-1.21.1-1.3.4.jar",
+   "project": "R2OftAxM",
+   "version": "XTVZDOol",
+   "size": 3160490,
+   "sha1": "27675ddfcb8cc37e6ea1ab6c15051c7949d94657",
+   "sha512": "1f6f8796469f747cff36f477b4f589a3d69613882399f9ee7f86db36c7bca9aa4828731f43db15dc6c7f5a4c1bbe3d4092a232e8cef010b09cec0581848fda90",
+   "url": "https://cdn.modrinth.com/data/R2OftAxM/versions/XTVZDOol/FarmersDelight-1.21.1-1.3.4.jar"
   }
  ],
  "missing": []

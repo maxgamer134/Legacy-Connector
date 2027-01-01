@@ -7,13 +7,13 @@ cmd /gamerule doMobSpawning false
 cmd /fill -4 148 -4 4 148 4 minecraft:stone
 cmd /tp @s 0.5 149 0.5 0 0
 wait 40
-js play=function(x,y,z,name,v,p){var SM=mc.getSoundManager(),ef=SM.getClass().getDeclaredField("soundEngine");ef.setAccessible(true);var id=Java.type("net.minecraft.resources.ResourceLocation").parse(name);var s=new (Java.type("net.minecraft.client.resources.sounds.SimpleSoundInstance"))(Java.type("net.minecraft.sounds.SoundEvent").createVariableRangeEvent(id),Java.type("net.minecraft.sounds.SoundSource").BLOCKS,v,p,Java.type("net.minecraft.util.RandomSource").create(1),x,y,z);var out=Java.type("net.neoforged.neoforge.client.ClientHooks").playSound(ef.get(SM),s);if(out==null)return 'silent';if(out==s)return 'unchanged';out.resolve(SM);return 'volume '+out.getVolume().toFixed(4)+' pitch '+out.getPitch().toFixed(4);}; 'helper'
+js play=function(x,y,z,name,v,p){var SM=mc.getSoundManager(),ef=SM.getClass().getDeclaredField("soundEngine");ef.setAccessible(true);var id=Java.type("net.minecraft.resources.ResourceLocation").parse(name);var s=new (Java.type("net.minecraft.client.resources.sounds.SimpleSoundInstance"))(Java.type("net.minecraft.sounds.SoundEvent").createVariableRangeEvent(id),Java.type("net.minecraft.sounds.SoundSource").BLOCKS,v,p,Java.type("net.minecraft.util.RandomSource").create(1),x,y,z);var out=Java.type("net.neoforged.neoforge.client.ClientHooks").playSound(ef.get(SM),s);if(out==null)return 'silent';out.resolve(SM);return (out==s?'unchanged ':'')+'volume '+out.getVolume().toFixed(4)+' pitch '+out.getPitch().toFixed(4);}; 'helper'
 js ears=function(name,v,p){var c=mc.gameRenderer.getMainCamera().getPosition();return play(c.x,c.y,c.z,name,v,p);}; 'helper'
-expect ^(unchanged|volume 0\.1500 pitch 0\.9600)$ :: ears('minecraft:block.composter.fill',0.5,1.2)
+expect ^((unchanged )?volume 0\.1500 pitch 0\.9600)$ :: ears('minecraft:block.composter.fill',0.5,1.2)
 cmd /forceslow 0.5
 wait 20
 expect ^volume 0\.1500 pitch 0\.5760$ :: ears('minecraft:block.composter.fill',0.5,1.2)
 expect ^volume 0\.5000 pitch 0\.9000$ :: ears('minecraft:block.note_block.harp',0.5,1.5)
 cmd /forceslow 0
 wait 20
-expect ^(unchanged|volume 0\.1500 pitch 0\.9600)$ :: ears('minecraft:block.composter.fill',0.5,1.2)
+expect ^((unchanged )?volume 0\.1500 pitch 0\.9600)$ :: ears('minecraft:block.composter.fill',0.5,1.2)
