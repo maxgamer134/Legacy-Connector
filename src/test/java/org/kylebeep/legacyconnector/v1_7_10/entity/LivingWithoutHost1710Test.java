@@ -263,6 +263,31 @@ class LivingWithoutHost1710Test {
         isEquipped(ogre);
     }
 
+    /** 1.7.10 only marked a removed mob dead; a mod that catches one may save it after that. */
+    @Test
+    void oneAModRemovedKeepsItsEffects() throws Exception {
+        try (var events = new org.kylebeep.legacyconnector.GameEvents()) {
+            var level = BlocksLevel.of(Map.of()).withWorldData().withServer();
+            events.running(level.getServer());
+            var world = World.mcc$wrap(level);
+            var ogre = equipped();
+            ogre.setWorld(world);
+            assertTrue(world.spawnEntityInWorld(ogre));
+            ogre.setDead();
+            assertTrue(ogre.mcc$entity.isRemoved());
+            hasItsEffect(ogre);
+            var tag = new NBTTagCompound();
+            ogre.writeToNBT(tag);
+            assertEquals(1, tag.getTagList("ActiveEffects", 10).tagCount());
+        }
+    }
+
+    private static void hasItsEffect(EntityLiving ogre) {
+        assertTrue(ogre.isPotionActive(Potion.moveSpeed));
+        assertEquals(1, ogre.getActivePotionEffect(Potion.moveSpeed).getAmplifier());
+        assertEquals(1, ogre.getActivePotionEffects().size());
+    }
+
     /** One the real world still has stays there; 1.7.10 had it in both. */
     @Test
     void oneInTheRealWorldStaysThere() throws Exception {
