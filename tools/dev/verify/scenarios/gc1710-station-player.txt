@@ -35,6 +35,9 @@ js (function(){var r='';server.executeBlocking(function(){try{lcK.setPosition(lc
 wait 80
 expect ^MAP\strue :: 'MAP '+(mc.screen!=null)+' '+(mc.screen==null?'':mc.screen.getClass().getName())
 shot st666-map
+# a survival player needs the materials the mod's own recipe names (only creative goes without)
+expect ^MATERIALS\s[1-9].*enough true :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),v=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(p);var R=Java.type('micdoodle8.mods.galacticraft.core.util.WorldUtil').getSpaceStationRecipe(0),IS=Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack'),n=0,t='';R.getInput().forEach(function(k,c){var k1=Java.type('java.util.ArrayList').class.isInstance(k)?k.get(0):k;var ok=v.inventory.addItemStackToInventory(new IS(k1.getItem(),Number(c)|0,k1.getItemDamage()==32767?0:k1.getItemDamage()));if(ok)n++;t+=' '+c+' '+k1.getDisplayName()+' '+ok;});r='MATERIALS '+n+' of '+R.getRecipeSize()+t+' enough '+R.matches(v,false);}catch(e){r='error: '+e;}});log.info('ST666 '+r);return r;})()
+wait 10
 js Java.type('micdoodle8.mods.galacticraft.core.GalacticraftCore').packetPipeline.sendToServer(new (Java.type('micdoodle8.mods.galacticraft.core.network.PacketSimple'))(Java.type('micdoodle8.mods.galacticraft.core.network.PacketSimple$EnumSimplePacket').S_BIND_SPACE_STATION_ID,Java.to([Java.type('java.lang.Integer').valueOf(0)],'java.lang.Object[]')));'bound'
 wait 40
 expect ^STATION\s-?\d+ :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),v=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(p);lcD=Java.type('micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats').get(v).spaceStationDimensionData.values().iterator().next();r='STATION '+lcD;}catch(e){r='error: '+e;}});log.info('ST666 '+r);return r;})()
