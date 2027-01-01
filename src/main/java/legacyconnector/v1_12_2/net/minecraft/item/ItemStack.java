@@ -155,27 +155,6 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
         this.mcc$seenStored = backing.get(org.kylebeep.legacyconnector.v1_12_2.bridge.StoredEnchantments1122.typeFor(backing));
         this.mcc$seenBook = backing.get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT);
         this.mcc$seenTag = stackTagCompound == null ? null : stackTagCompound.mcc$modern().copy();
-        mcc$sawNumber(backing);
-    }
-
-    /** What the modern stack said about the metadata when this view last read or wrote it: its item (the subtype) and the value beside it. */
-    private net.minecraft.world.item.Item mcc$numberItem;
-    private Object mcc$numberValue;
-
-    private void mcc$sawNumber(net.minecraft.world.item.ItemStack b) {
-        mcc$numberItem = b.getItem();
-        mcc$numberValue = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.numberValue(b);
-    }
-
-    /**
-     * Two views of one modern stack (the one a mod was handed, the one of the slot) were one stack in 1.12.2: what was written through the other one counts
-     * here too. Only a change is taken over, so a number the modern stack has no place for (the wildcard) stays with the view it was set on.
-     */
-    private void mcc$followNumber(net.minecraft.world.item.ItemStack b) {
-        if (b.getItem() == mcc$numberItem && java.util.Objects.equals(org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.numberValue(b), mcc$numberValue)) return;
-        mcc$sawNumber(b);
-        int now = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.storedNumber(item, b);
-        if (now >= 0) itemDamage = now;
     }
 
     /** The tag as last read or written, so an unchanged tag is not written back. */
@@ -549,7 +528,7 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
         getItem().setDamage(this, damage);
     }
 
-    /** The stored damage/metadata value (read through to a view's modern stack). */
+    /** The stored damage/metadata value (read through to a view's modern stack for damageable items). */
     public int mcc$rawDamage() {
         if (item != null && item.mcc$stackView != null && getTagCompound() != null) {
             int shown = item.mcc$stackView.damage(stackTagCompound.mcc$modern());
@@ -557,7 +536,6 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
         }
         var b = mcc$backing;
         if (b != null && (mcc$worn(b) || mcc$stackDurability())) itemDamage = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.storedDamage(b);
-        else if (b != null && item != null && !b.isEmpty()) mcc$followNumber(b);
         return itemDamage;
     }
 
@@ -581,10 +559,7 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
         mcc$changed();
         var b = mcc$backing;
         if (b != null && (mcc$worn(b) || mcc$stackDurability())) org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.storeDamage(b, Math.max(0, damage));
-        else if (b != null && !b.isEmpty() && item != null) {
-            org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.followSubtype(this, b, damage);
-            mcc$sawNumber(b);
-        }
+        else if (b != null && !b.isEmpty() && item != null) org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.followSubtype(this, b, damage);
     }
 
     public int getMaxStackSize() {
@@ -1131,7 +1106,6 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
         mcc$bind(modern);
         mcc$seenData = this; // nothing the stack holds: it is read again before the next use
         mcc$seenPatch = null;
-        mcc$numberItem = null;
     }
 
     /** The provider {@code Item.initCapabilities} and {@code AttachCapabilitiesEvent<ItemStack>} attach to the stack, made once per stack as Forge did. */
@@ -1299,7 +1273,7 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
     }
 
     public boolean isItemEqual(ItemStack other) {
-        return !other.isEmpty() && item == other.item && mcc$rawDamage() == other.mcc$rawDamage();
+        return !other.isEmpty() && item == other.item && itemDamage == other.itemDamage;
     }
 
     public static boolean areItemsEqual(ItemStack a, ItemStack b) {
@@ -1327,13 +1301,13 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
      * (recipes accept it), but it must not stack onto the stone one. Asked wherever stacks are compared for merging, with the tags.
      */
     public static boolean mcc$sameVariant(ItemStack a, ItemStack b) {
-        return a.mcc$deepslate == b.mcc$deepslate || a.item != b.item || a.mcc$rawDamage() != b.mcc$rawDamage()
+        return a.mcc$deepslate == b.mcc$deepslate || a.item != b.item || a.itemDamage != b.itemDamage
                 || org.kylebeep.legacyconnector.core.flatten.RecipeCallers.matching();
     }
 
     public static boolean areItemStacksEqual(ItemStack a, ItemStack b) {
         if (a.isEmpty() && b.isEmpty()) return true;
-        return !a.isEmpty() && !b.isEmpty() && a.stackSize == b.stackSize && a.item == b.item && a.mcc$rawDamage() == b.mcc$rawDamage() && areItemStackTagsEqual(a, b);
+        return !a.isEmpty() && !b.isEmpty() && a.stackSize == b.stackSize && a.item == b.item && a.itemDamage == b.itemDamage && areItemStackTagsEqual(a, b);
     }
 
     public String getUnlocalizedName() {
@@ -1368,7 +1342,7 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
         tag.setString("id", name == null ? "minecraft:air" : name.toString());
         org.kylebeep.legacyconnector.v1_12_2.bridge.SavedItems1122.write(tag, item);
         tag.setByte("Count", (byte) (this == EMPTY ? 1 : stackSize)); // the original's was made with 1
-        tag.setShort("Damage", (short) mcc$rawDamage());
+        tag.setShort("Damage", (short) itemDamage);
         if (stackTagCompound != null) tag.setTag("tag", stackTagCompound);
         NBTTagCompound caps = mcc$capsToNbt();
         if (caps != null) tag.setTag("ForgeCaps", caps);

@@ -1361,7 +1361,6 @@ public final class LegacyJarTransformer {
                 bridgeMethods += bridged;
             }
             forwardCalls += ForwardCalls.apply(node, hierarchy, tables);
-            result.compatRedirects += ParticleEntities189.apply(node, hierarchy, tables);
             if (ObjLoaderSubclass189.apply(node, hierarchy, tables) > 0) hierarchy.addLocal(ClassInfo.of(node));
             emptyStackConversions += Forward1102.apply(node, hierarchy, tables);
             livingCasts += LivingCasts152.apply(node, hierarchy, version);
