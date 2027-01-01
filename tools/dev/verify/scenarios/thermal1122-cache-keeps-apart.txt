@@ -1,0 +1,103 @@
+# Thermal Expansion's cache holds one kind of item and counts it. Whether an item is that kind it asks itself: CoFH Core's ItemHelper.itemsIdentical compares item, damage and
+# the two stacks' tags. Minecraft 1.12.2 had no lodestone, no armor trim and no goat horn, so these parts are in no old tag; a compass for another place must not be counted as
+# one for the first. Used as a player does: right click puts the held item in, left click takes one out.
+# First a compass, a horn, a trimmed chestplate and a named stick, each into a cache of its own. Then another compass, another horn, a plain chestplate and a plain stick: each stays
+# with the player. A second compass for the first place still goes in.
+# judge: four caches stand in a row; the hotbar shows the items the caches refused.
+mods: 1.12.2 ThermalExpansion-1.12.2
+mods: 1.12.2 ThermalFoundation-1.12.2
+mods: 1.12.2 CoFHCore-1.12.2
+mods: 1.12.2 CoFHWorld-1.12.2
+mods: 1.12.2 RedstoneFlux-1.12
+mods: 1.12.2 CodeChickenLib-1.12.2
+failures: all
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+js NewStacks=Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122"); DC=Java.type("net.minecraft.core.component.DataComponents"); "ready"
+js SAY=function(t){var l=t.get(DC.LODESTONE_TRACKER),r=t.get(DC.TRIM),h=t.get(DC.INSTRUMENT),n=t.get(DC.CUSTOM_NAME);return R.id(t).replace("minecraft:","")+(l!=null&&l.target().isPresent()?" to "+l.target().get().pos().getX():"")+(r!=null?" trimmed "+r.pattern().getRegisteredName().replace("minecraft:",""):"")+(h!=null?" "+h.getRegisteredName().replace("minecraft:",""):"")+(n!=null?" named "+n.getString():"");}; "ready"
+js CACHES=function(){return R.onServer(function(p){var o=[];for(var i=0;i<4;i++){var t=R.tile(p.serverLevel(),i*2-3,149,2);o.push(t.getStoredCount()+" "+SAY(NewStacks.toModern(t.getStoredInstance())));}return "caches: "+o.join(", ");});}; "ready"
+js MINE=function(){return R.onServer(function(p){var v=p.getInventory(),o=[];for(var i=0;i<v.getContainerSize();i++){var t=v.getItem(i);if(!t.isEmpty())o.push(t.getCount()+" "+SAY(t));}o.sort();return "player: "+o.join(", ");});}; "ready"
+js TAKE=function(i){return R.client(function(){var at=new R.BP(i*2-3,149,2),F=Java.type("net.minecraft.core.Direction");mc.gameMode.startDestroyBlock(at,F.NORTH);mc.gameMode.stopDestroyBlock();return "taken from "+i;});}; "ready"
+cmd /gamemode survival @s
+cmd /gamerule doMobSpawning false
+cmd /fill -6 148 -4 6 148 6 minecraft:smooth_stone
+cmd /fill -6 149 -4 6 153 6 minecraft:air
+cmd /tp @s 0.5 149 0.0 0 20
+wait 20
+cmd /clear @s
+cmd /setblock -3 149 2 thermalexpansion:cache
+cmd /setblock -1 149 2 thermalexpansion:cache
+cmd /setblock 1 149 2 thermalexpansion:cache
+cmd /setblock 3 149 2 thermalexpansion:cache
+wait 20
+slot 0
+cmd /item replace entity @s hotbar.0 with minecraft:compass[minecraft:lodestone_tracker={target:{dimension:"minecraft:overworld",pos:[I;111,64,5]},tracked:0b}]
+wait 20
+useat -3 149 2
+wait 30
+slot 1
+cmd /item replace entity @s hotbar.1 with minecraft:goat_horn[minecraft:instrument="minecraft:ponder_goat_horn"]
+wait 20
+useat -1 149 2
+wait 30
+slot 2
+cmd /item replace entity @s hotbar.2 with minecraft:iron_chestplate[minecraft:trim={material:"minecraft:redstone",pattern:"minecraft:sentry"}]
+wait 20
+useat 1 149 2
+wait 30
+slot 3
+cmd /item replace entity @s hotbar.3 with minecraft:stick[minecraft:custom_name='"Edge"']
+wait 20
+useat 3 149 2
+wait 30
+expect ^caches: 1 compass to 111, 1 goat_horn ponder_goat_horn, 1 iron_chestplate trimmed sentry, 1 stick named Edge$ :: CACHES()
+expect ^player: $ :: MINE()
+# another of each kind
+slot 0
+cmd /item replace entity @s hotbar.0 with minecraft:compass[minecraft:lodestone_tracker={target:{dimension:"minecraft:overworld",pos:[I;222,64,5]},tracked:0b}]
+wait 20
+useat -3 149 2
+wait 30
+slot 1
+cmd /item replace entity @s hotbar.1 with minecraft:goat_horn[minecraft:instrument="minecraft:sing_goat_horn"]
+wait 20
+useat -1 149 2
+wait 30
+slot 2
+cmd /item replace entity @s hotbar.2 with minecraft:iron_chestplate
+wait 20
+useat 1 149 2
+wait 30
+slot 3
+cmd /item replace entity @s hotbar.3 with minecraft:stick
+wait 20
+useat 3 149 2
+wait 30
+expect ^caches: 1 compass to 111, 1 goat_horn ponder_goat_horn, 1 iron_chestplate trimmed sentry, 1 stick named Edge$ :: CACHES()
+expect ^player: 1 compass to 222, 1 goat_horn sing_goat_horn, 1 iron_chestplate, 1 stick$ :: MINE()
+shot thermal-caches
+# the same kind goes in
+slot 4
+cmd /item replace entity @s hotbar.4 with minecraft:compass[minecraft:lodestone_tracker={target:{dimension:"minecraft:overworld",pos:[I;111,64,5]},tracked:0b}]
+wait 20
+useat -3 149 2
+wait 30
+expect ^caches: 2 compass to 111, 1 goat_horn ponder_goat_horn, 1 iron_chestplate trimmed sentry, 1 stick named Edge$ :: CACHES()
+reload
+wait 60
+expect ^caches: 2 compass to 111, 1 goat_horn ponder_goat_horn, 1 iron_chestplate trimmed sentry, 1 stick named Edge$ :: CACHES()
+expect ^player: 1 compass to 222, 1 goat_horn sing_goat_horn, 1 iron_chestplate, 1 stick$ :: MINE()
+# out again, one with each click, beside the others in the inventory
+slot 8
+js TAKE(0)
+wait 20
+js TAKE(0)
+wait 20
+js TAKE(1)
+wait 20
+js TAKE(2)
+wait 20
+js TAKE(3)
+wait 20
+expect ^player: 1 compass to 222, 1 goat_horn ponder_goat_horn, 1 goat_horn sing_goat_horn, 1 iron_chestplate, 1 iron_chestplate trimmed sentry, 1 stick, 1 stick named Edge, 2 compass to 111$ :: MINE()
+shot thermal-caches-taken
+logabsent NoSuchMethodError
