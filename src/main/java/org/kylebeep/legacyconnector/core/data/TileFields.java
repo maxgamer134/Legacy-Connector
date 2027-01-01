@@ -25,7 +25,7 @@ public final class TileFields {
     public static CompoundTag of(CompoundTag tag, boolean running) {
         boolean saved = tag.contains("legacy");
         CompoundTag data = saved ? tag.getCompound("legacy") : null;
-        if (saved && !running) return data;
+        if (saved) return data;
         if (!saved) for (String key : tag.getAllKeys()) if (key.startsWith(SYNC)) return null;
         boolean copied = false;
         for (String key : tag.getAllKeys()) {

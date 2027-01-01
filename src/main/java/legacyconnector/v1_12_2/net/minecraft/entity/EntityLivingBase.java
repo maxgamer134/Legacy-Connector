@@ -2016,7 +2016,6 @@ public abstract class EntityLivingBase extends Entity {
             return;
         }
         // with the crumbs, and for a server's player the word to its own client first (status 9: it ends the use there too)
-        org.kylebeep.legacyconnector.core.entity.ItemUse.complete(mcc$living());
     }
 
     public final void mcc$onItemUseFinish() {
