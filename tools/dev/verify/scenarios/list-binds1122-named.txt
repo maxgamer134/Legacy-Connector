@@ -1,0 +1,22 @@
+# NarutoMod 0.3.1 beta (1.12.2): its growing sphere is two display lists without texture coordinates, which bind a white texture by name inside the list.
+# The list's own texture counts, whatever was bound when the list is called: the sphere has the one colour it is given.
+# judge: a smooth red ball in front of the player. Wrong: no ball, or one in another colour.
+mods: 1.12.2 NarutoMod-1.12.2-0.3.1.beta
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /weather clear
+cmd /difficulty peaceful
+cmd /gamemode creative @s
+cmd /tp @s 0.5 -60 0.5 0 0
+js mc.options.hideGui=true; 'plain'
+wait 40
+js lcRed=function(){var r='not run';mc.executeBlocking(function(){try{var i=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=i.getWidth()>>1,h=i.getHeight()>>1,s=Math.max(1,Math.floor(i.getHeight()/120)),n=0;for(var y=-5;y<=5;y++)for(var x=-5;x<=5;x++){var p=i.getPixelRGBA(w+x*s,h+y*s);if((p&255)>140&&((p>>8)&255)<100&&((p>>16)&255)<100)n++;}i.close();r='RED '+n+' of 121';}catch(e){r='ERR '+e;}});return r;}; 'ready'
+expect ^RED 0 of 121$ :: lcRed()
+js server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var l=server.getPlayerList().getPlayers().get(0).serverLevel();Java.type('net.narutomod.Particles').spawnParticle(Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(l),Java.type('net.narutomod.Particles$Types').EXPANDING_SPHERE,0.5,-58.4,5.5,1,0.0,0.0,0.0,0.0,0.0,0.0,Java.to([200,2000,0xFFE02020|0],'int[]'));return 'BALL sent';}catch(e){return 'ERR '+e;}}})).get()
+wait 130
+shot list-binds1122-named-ball
+expect ^RED 121 of 121$ :: lcRed()
+logabsent NoSuchMethodError|AbstractMethodError
