@@ -32,6 +32,14 @@ public class ModifiableAttributeInstance implements IAttributeInstance {
         for (int i = 0; i < 3; i++) mapByOperation.put(i, new HashSet<>());
     }
 
+    /** Whether somebody gave it its number, also one that equals the attribute's own. */
+    private boolean mcc$given;
+
+    void mcc$carryTo(IAttributeInstance modern) {
+        if (mcc$given) modern.setBaseValue(baseValue);
+        for (AttributeModifier modifier : func_111122_c()) if (modern.getModifier(modifier.getID()) == null) modern.applyModifier(modifier);
+    }
+
     @Override
     public IAttribute getAttribute() {
         return genericAttribute;
@@ -44,6 +52,7 @@ public class ModifiableAttributeInstance implements IAttributeInstance {
 
     @Override
     public void setBaseValue(double value) {
+        mcc$given = true;
         if (value == this.baseValue) return;
         this.baseValue = value;
         flagForUpdate();

@@ -36,6 +36,7 @@ public final class OwnWorldEntities1710 {
     /** {@code spawnEntityInWorld}: refused where the provider has no chunk, and by a mod that cancels the event. */
     public static boolean spawn(World world, Entity entity, boolean event) {
         if (entity == null) return false;
+        entity.mcc$toOwnWorld();
         int x = cell(Entity.mcc$get$posX(entity)), z = cell(Entity.mcc$get$posZ(entity));
         boolean player = entity instanceof EntityPlayer, forced = entity.forceSpawn || player;
         if (!forced && !there(world, x, z)) return false;

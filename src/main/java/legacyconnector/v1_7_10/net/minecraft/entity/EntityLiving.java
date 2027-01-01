@@ -502,7 +502,7 @@ public abstract class EntityLiving extends EntityLivingBase {
         super.mcc$oldKeys(tag);
         Mob m = mcc$mob();
         tag.setBoolean("CanPickUpLoot", canPickUpLoot());
-        tag.setBoolean("PersistenceRequired", m != null && m.persistenceRequired);
+        tag.setBoolean("PersistenceRequired", mcc$get$persistenceRequired(this));
         var equipment = new legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagList();
         var chances = new legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagList();
         for (int slot = 0; slot < 5; slot++) {
@@ -576,7 +576,7 @@ public abstract class EntityLiving extends EntityLivingBase {
         tag = mcc$present(tag);
         super.readEntityFromNBT(tag);
         setCanPickUpLoot(tag.getBoolean("CanPickUpLoot"));
-        if (m != null) m.persistenceRequired = tag.getBoolean("PersistenceRequired");
+        mcc$set$persistenceRequired(this, tag.getBoolean("PersistenceRequired"));
         if (mcc$entity != null && org.kylebeep.legacyconnector.core.SavedName.isOld(tag.mcc$modern())) {
             var name = org.kylebeep.legacyconnector.core.SavedName.name(tag.mcc$modern(), mcc$entity.registryAccess());
             if (name != null) mcc$entity.setCustomName(name);
@@ -655,28 +655,32 @@ public abstract class EntityLiving extends EntityLivingBase {
 
     public void enablePersistence() {
         if (mcc$mob() != null) mcc$mob().setPersistenceRequired();
+        else if (mcc$entity == null) mcc$local_persistenceRequired = true;
     }
 
     public void setCustomNameTag(String name) {
         // the text it has already, which a mod reads without its colours and its language
         if (mcc$entity != null && mcc$entity.hasCustomName() && getCustomNameTag().equals(name)) return;
         if (mcc$entity != null) mcc$entity.setCustomName(name == null || name.isEmpty() ? null : Component.literal(name));
+        else if (dataWatcher.mcc$gamesSlot(10)) dataWatcher.updateObject(10, name == null ? "" : name);
     }
 
     public String getCustomNameTag() {
+        if (mcc$entity == null) return mcc$ownName();
         return mcc$entity == null || mcc$entity.getCustomName() == null ? "" : mcc$entity.getCustomName().getString();
     }
 
     public boolean hasCustomNameTag() {
-        return mcc$entity != null && mcc$entity.hasCustomName();
+        return mcc$entity != null ? mcc$entity.hasCustomName() : !mcc$ownName().isEmpty();
     }
 
     public void setAlwaysRenderNameTag(boolean always) {
         if (mcc$entity != null) mcc$entity.setCustomNameVisible(always);
+        else if (dataWatcher.mcc$gamesSlot(11)) dataWatcher.updateObject(11, (byte) (always ? 1 : 0));
     }
 
     public boolean getAlwaysRenderNameTag() {
-        return mcc$entity != null && mcc$entity.isCustomNameVisible();
+        return mcc$entity != null ? mcc$entity.isCustomNameVisible() : mcc$ownNameShown();
     }
 
     public boolean getAlwaysRenderNameTagForRender() {
@@ -710,17 +714,60 @@ public abstract class EntityLiving extends EntityLivingBase {
 
     public boolean canPickUpLoot() {
         Mob m = mcc$mob();
-        return m != null && m.canPickUpLoot();
+        return m != null ? m.canPickUpLoot() : mcc$entity == null && mcc$local_canPickUpLoot;
+    }
+
+    private boolean mcc$local_canPickUpLoot;
+
+    @Override
+    Runnable mcc$leaving() {
+        var living = super.mcc$leaving();
+        Mob m = mcc$mob();
+        String name = m == null || m.getCustomName() == null ? "" : m.getCustomName().getString();
+        boolean shown = m != null && m.isCustomNameVisible();
+        mcc$local_canPickUpLoot = m != null && m.canPickUpLoot();
+        mcc$local_persistenceRequired = m != null && m.persistenceRequired;
+        return () -> {
+            living.run();
+            if (dataWatcher.mcc$gamesSlot(10)) dataWatcher.updateObject(10, name);
+            if (dataWatcher.mcc$gamesSlot(11)) dataWatcher.updateObject(11, (byte) (shown ? 1 : 0));
+        };
+    }
+
+    /** The name of one without an entity of the game, in the watcher's slots as 1.7.10 kept it. */
+    private String mcc$ownName() {
+        return dataWatcher != null && dataWatcher.mcc$gamesSlot(10) ? dataWatcher.getWatchableObjectString(10) : "";
+    }
+
+    private boolean mcc$ownNameShown() {
+        return dataWatcher != null && dataWatcher.mcc$gamesSlot(11) && dataWatcher.getWatchableObjectByte(11) == 1;
+    }
+
+    @Override
+    Runnable mcc$carried() {
+        var living = super.mcc$carried();
+        String name = mcc$ownName();
+        boolean shown = mcc$ownNameShown();
+        return () -> {
+            living.run();
+            Mob m = mcc$mob();
+            if (m == null) return;
+            if (!name.isEmpty()) m.setCustomName(Component.literal(name));
+            if (shown) m.setCustomNameVisible(true);
+            if (mcc$local_canPickUpLoot) m.setCanPickUpLoot(true);
+            if (mcc$local_persistenceRequired) m.persistenceRequired = true;
+        };
     }
 
     public void setCanPickUpLoot(boolean b) {
         Mob m = mcc$mob();
         if (m != null) m.setCanPickUpLoot(b);
+        else if (mcc$entity == null) mcc$local_canPickUpLoot = b;
     }
 
     public boolean isNoDespawnRequired() {
         Mob m = mcc$mob();
-        return m != null && m.isPersistenceRequired();
+        return m != null ? m.isPersistenceRequired() : mcc$entity == null && mcc$local_persistenceRequired;
     }
 
     @Override

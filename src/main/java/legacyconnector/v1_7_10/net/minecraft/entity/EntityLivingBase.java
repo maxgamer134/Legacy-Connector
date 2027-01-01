@@ -212,7 +212,7 @@ public abstract class EntityLivingBase extends Entity {
         if (!mcc$existingNativeView() || mcc$ownAttributes(getClass())) applyEntityAttributes();
         mcc$applyLegacyMaxHealth();
         // a view of an entity that exists already (a class swap) leaves its health alone
-        if (mcc$entity instanceof LivingEntity && !mcc$existingNativeView()) mcc$startHealth();
+        if ((mcc$entity == null || mcc$entity instanceof LivingEntity) && !mcc$existingNativeView()) mcc$startHealth();
     }
 
     /** Whether a mod's class below the game's own gives its mob attributes. */
@@ -241,7 +241,125 @@ public abstract class EntityLivingBase extends Entity {
             if (mcc$startHealthFailed.add(getClass().getName()))
                 org.slf4j.LoggerFactory.getLogger("LegacyConnector/Entities").warn("setHealth of {} failed in its constructor (reported once)", getClass().getName(), e);
             if (mcc$entity instanceof org.kylebeep.legacyconnector.v1_7_10.entity.LegacyLivingHost h) h.mcc$superSetHealth(getMaxHealth());
+            else if (mcc$entity == null) mcc$own().health = getMaxHealth();
         }
+    }
+
+    // ------------------------------------------------------------------ without an entity of the game
+
+    /** No initializer: the constructor of {@link Entity} uses it already. */
+    private org.kylebeep.legacyconnector.v1_7_10.entity.LivingWithoutHost1710 mcc$own;
+
+    private org.kylebeep.legacyconnector.v1_7_10.entity.LivingWithoutHost1710 mcc$own() {
+        if (mcc$own == null) mcc$own = new org.kylebeep.legacyconnector.v1_7_10.entity.LivingWithoutHost1710();
+        return mcc$own;
+    }
+
+    /** 1.7.10 kept the health in the watcher's slot 6, where mods read and write it too; a mod with a slot 6 of its own leaves it here. */
+    private float mcc$ownHealth() {
+        return dataWatcher != null && dataWatcher.mcc$gamesSlot(6) ? dataWatcher.getWatchableObjectFloat(6) : mcc$own().health;
+    }
+
+    private void mcc$ownHealth(float health) {
+        mcc$own().health = net.minecraft.util.Mth.clamp(health, 0.0F, getMaxHealth());
+        if (dataWatcher != null && dataWatcher.mcc$gamesSlot(6)) dataWatcher.updateObject(6, mcc$own().health);
+    }
+
+    /** What the game's entity gets: its maximum before its health, the effects' own changes only once. */
+    @Override
+    Runnable mcc$carried() {
+        var own = mcc$own;
+        if (own == null) return super.mcc$carried();
+        float health = mcc$ownHealth();
+        for (var effect : own.effects.values()) {
+            var potion = mcc$potion(effect);
+            if (potion != null) potion.removeAttributesModifiersFromEntity(this, getAttributeMap(), effect.getAmplifier());
+        }
+        return () -> {
+            if (!(mcc$entity instanceof LivingEntity living)) return;
+            mcc$own = null;
+            if (mcc$attributeMap != null) mcc$attributeMap.mcc$carry();
+            mcc$applyLegacyMaxHealth();
+            for (int slot = 0; slot < 5; slot++) if (own.gear[slot] != null) mcc$putLoaded(slot, own.gear[slot]);
+            var effects = new java.util.ArrayList<>(own.others);
+            for (var effect : own.effects.values()) effects.add(effect.mcc$modern());
+            for (var effect : effects) {
+                if (effect == null) continue;
+                org.kylebeep.legacyconnector.core.SavedLiving.effect(living, effect);
+                effect.getEffect().value().addAttributeModifiers(living.getAttributes(), effect.getAmplifier());
+            }
+            if (own.absorption != 0.0F) org.kylebeep.legacyconnector.core.LegacyAbsorption.set(living, own.absorption);
+            if (living instanceof org.kylebeep.legacyconnector.v1_7_10.entity.LegacyLivingHost h) h.mcc$superSetHealth(health);
+            else living.setHealth(health);
+            if (own.headTurned) living.setYHeadRot(own.yawHead);
+            if (own.bodyYaw != 0.0F) living.yBodyRot = own.bodyYaw;
+            if (own.arrows != 0) living.setArrowCount(own.arrows);
+            if (own.hurtTime != 0) living.hurtTime = own.hurtTime;
+            if (own.maxHurtTime != 0) living.hurtDuration = own.maxHurtTime;
+            if (own.deathTime != 0) living.deathTime = own.deathTime;
+            if (own.recentlyHit != 0) mcc$set$recentlyHit(this, own.recentlyHit);
+            if (own.lastDamage != 0.0F) mcc$set$lastDamage(this, own.lastDamage);
+        };
+    }
+
+    @Override
+    boolean mcc$knowsItself() {
+        return true;
+    }
+
+    @Override
+    Runnable mcc$leaving() {
+        var living = mcc$living();
+        var own = new org.kylebeep.legacyconnector.v1_7_10.entity.LivingWithoutHost1710();
+        own.health = living.getHealth();
+        own.absorption = living.getAbsorptionAmount();
+        own.yawHead = living.getYHeadRot();
+        own.headTurned = true;
+        own.prevYawHead = living.yHeadRotO;
+        own.bodyYaw = living.yBodyRot;
+        own.prevBodyYaw = living.yBodyRotO;
+        own.arrows = living.getArrowCount();
+        own.hurtTime = living.hurtTime;
+        own.maxHurtTime = living.hurtDuration;
+        own.deathTime = living.deathTime;
+        own.recentlyHit = mcc$get$recentlyHit(this);
+        own.lastDamage = mcc$get$lastDamage(this);
+        for (int slot = 0; slot < 5; slot++) own.gear[slot] = ItemStack.mcc$wrap(living.getItemBySlot(mcc$slot(slot)));
+        for (var effect : living.getActiveEffects()) {
+            var old = legacyconnector.v1_7_10.net.minecraft.potion.PotionEffect.mcc$wrap(effect);
+            if (old == null) own.others.add(effect);
+            else own.effects.put(old.getPotionID(), old);
+            effect.getEffect().value().removeAttributeModifiers(living.getAttributes());
+        }
+        // what it wears changes its numbers again where it is worn
+        for (var slot : EquipmentSlot.values()) {
+            living.getItemBySlot(slot).forEachModifier(slot, (attribute, modifier) -> {
+                var instance = living.getAttribute(attribute);
+                if (instance != null) instance.removeModifier(modifier.id());
+            });
+        }
+        if (mcc$attributeMap != null) mcc$attributeMap.mcc$back();
+        return () -> {
+            mcc$own = own;
+            if (dataWatcher.mcc$gamesSlot(6)) dataWatcher.updateObject(6, own.health);
+            var world = mcc$get$worldObj(this);
+            if (world == null || world.isRemote) return;
+            for (var effect : own.effects.values()) {
+                var potion = mcc$potion(effect);
+                if (potion != null) potion.applyAttributesModifiersToEntity(this, getAttributeMap(), effect.getAmplifier());
+            }
+        };
+    }
+
+    private static legacyconnector.v1_7_10.net.minecraft.potion.Potion mcc$potion(legacyconnector.v1_7_10.net.minecraft.potion.PotionEffect effect) {
+        var all = legacyconnector.v1_7_10.net.minecraft.potion.Potion.potionTypes;
+        int id = effect.getPotionID();
+        return id >= 0 && id < all.length ? all[id] : null;
+    }
+
+    @Override
+    public boolean isEntityAlive() {
+        return super.isEntityAlive() && (mcc$entity != null || getHealth() > 0.0F);
     }
 
     protected EntityLivingBase(LivingEntity modern) {
@@ -249,11 +367,12 @@ public abstract class EntityLivingBase extends Entity {
     }
 
     public int getArrowCountInEntity() {
-        return mcc$entity == null ? 0 : mcc$living().getArrowCount();
+        return mcc$entity == null ? mcc$own().arrows : mcc$living().getArrowCount();
     }
 
     public void setArrowCountInEntity(int count) {
         if (mcc$entity != null) mcc$living().setArrowCount(count);
+        else mcc$own().arrows = count;
     }
 
     /** Ticks an arm swing takes: 6, shorter with Haste, longer with Mining Fatigue (mods reflect this private method). */
@@ -271,83 +390,96 @@ public abstract class EntityLivingBase extends Entity {
     }
 
     public static float mcc$get$rotationYawHead(EntityLivingBase e) {
-        return e.mcc$entity == null ? 0 : e.mcc$living().getYHeadRot();
+        return e.mcc$entity == null ? e.mcc$own().yawHead : e.mcc$living().getYHeadRot();
     }
 
     public static void mcc$set$rotationYawHead(EntityLivingBase e, float v) {
         if (e.mcc$entity != null) e.mcc$living().setYHeadRot(v);
+        else {
+            e.mcc$own().yawHead = v;
+            e.mcc$own().headTurned = true;
+        }
     }
 
     public static float mcc$get$prevRotationYawHead(EntityLivingBase e) {
-        return e.mcc$entity == null ? 0 : e.mcc$living().yHeadRotO;
+        return e.mcc$entity == null ? e.mcc$own().prevYawHead : e.mcc$living().yHeadRotO;
     }
 
     public static void mcc$set$prevRotationYawHead(EntityLivingBase e, float v) {
         if (e.mcc$entity != null) e.mcc$living().yHeadRotO = v;
+        else e.mcc$own().prevYawHead = v;
     }
 
     public static float mcc$get$prevRenderYawOffset(EntityLivingBase e) {
-        return e.mcc$entity == null ? 0 : e.mcc$living().yBodyRotO;
+        return e.mcc$entity == null ? e.mcc$own().prevBodyYaw : e.mcc$living().yBodyRotO;
     }
 
     public static void mcc$set$prevRenderYawOffset(EntityLivingBase e, float v) {
         if (e.mcc$entity != null) e.mcc$living().yBodyRotO = v;
+        else e.mcc$own().prevBodyYaw = v;
     }
 
     public static float mcc$get$renderYawOffset(EntityLivingBase e) {
-        return e.mcc$entity == null ? 0 : e.mcc$living().yBodyRot;
+        return e.mcc$entity == null ? e.mcc$own().bodyYaw : e.mcc$living().yBodyRot;
     }
 
     public static void mcc$set$renderYawOffset(EntityLivingBase e, float v) {
         if (e.mcc$entity != null) e.mcc$living().yBodyRot = v;
+        else e.mcc$own().bodyYaw = v;
     }
 
     public static int mcc$get$recentlyHit(EntityLivingBase e) {
-        return e.mcc$entity == null ? 0 : org.kylebeep.legacyconnector.v1_12_2.entity.ModernAccess1122.lastHurtByPlayerTime(e.mcc$living());
+        return e.mcc$entity == null ? e.mcc$own().recentlyHit : org.kylebeep.legacyconnector.v1_12_2.entity.ModernAccess1122.lastHurtByPlayerTime(e.mcc$living());
     }
 
     public static void mcc$set$recentlyHit(EntityLivingBase e, int v) {
         if (e.mcc$entity != null) org.kylebeep.legacyconnector.v1_12_2.entity.ModernAccess1122.setLastHurtByPlayerTime(e.mcc$living(), v);
+        else e.mcc$own().recentlyHit = v;
     }
 
     public static boolean mcc$get$isSwingInProgress(EntityLivingBase e) {
-        return e.mcc$entity != null && e.mcc$living().swinging;
+        return e.mcc$entity != null ? e.mcc$living().swinging : e.mcc$own().swinging;
     }
 
     public static void mcc$set$isSwingInProgress(EntityLivingBase e, boolean v) {
         if (e.mcc$entity != null) e.mcc$living().swinging = v;
+        else e.mcc$own().swinging = v;
     }
 
     public static int mcc$get$swingProgressInt(EntityLivingBase e) {
-        return e.mcc$entity == null ? 0 : e.mcc$living().swingTime;
+        return e.mcc$entity == null ? e.mcc$own().swingTicks : e.mcc$living().swingTime;
     }
 
     public static void mcc$set$swingProgressInt(EntityLivingBase e, int v) {
         if (e.mcc$entity != null) e.mcc$living().swingTime = v;
+        else e.mcc$own().swingTicks = v;
     }
 
     public static float mcc$get$swingProgress(EntityLivingBase e) {
-        return e.mcc$entity == null ? 0 : e.mcc$living().attackAnim;
+        return e.mcc$entity == null ? e.mcc$own().swingProgress : e.mcc$living().attackAnim;
     }
 
     public static void mcc$set$swingProgress(EntityLivingBase e, float v) {
         if (e.mcc$entity != null) e.mcc$living().attackAnim = v;
+        else e.mcc$own().swingProgress = v;
     }
 
     public static float mcc$get$prevSwingProgress(EntityLivingBase e) {
-        return e.mcc$entity == null ? 0 : e.mcc$living().oAttackAnim;
+        return e.mcc$entity == null ? e.mcc$own().prevSwingProgress : e.mcc$living().oAttackAnim;
     }
 
     public static void mcc$set$prevSwingProgress(EntityLivingBase e, float v) {
         if (e.mcc$entity != null) e.mcc$living().oAttackAnim = v;
+        else e.mcc$own().prevSwingProgress = v;
     }
 
     public static int mcc$get$hurtTime(EntityLivingBase e) {
-        return e.mcc$entity == null ? 0 : e.mcc$living().hurtTime;
+        return e.mcc$entity == null ? e.mcc$own().hurtTime : e.mcc$living().hurtTime;
     }
 
     public static void mcc$set$hurtTime(EntityLivingBase e, int v) {
         if (e.mcc$entity != null) e.mcc$living().hurtTime = v;
+        else e.mcc$own().hurtTime = v;
     }
 
     /** Phantom field: how long the red flash of the last hit lasts. */
@@ -355,11 +487,12 @@ public abstract class EntityLivingBase extends Entity {
     public int maxHurtTime;
 
     public static int mcc$get$maxHurtTime(EntityLivingBase e) {
-        return e.mcc$entity == null ? 0 : e.mcc$living().hurtDuration;
+        return e.mcc$entity == null ? e.mcc$own().maxHurtTime : e.mcc$living().hurtDuration;
     }
 
     public static void mcc$set$maxHurtTime(EntityLivingBase e, int v) {
         if (e.mcc$entity != null) e.mcc$living().hurtDuration = v;
+        else e.mcc$own().maxHurtTime = v;
     }
 
     /** Phantom field: ticks after a full hit in which only stronger ones count (20); one hurt test of the game serves both shims. */
@@ -390,11 +523,12 @@ public abstract class EntityLivingBase extends Entity {
     }
 
     public static int mcc$get$deathTime(EntityLivingBase e) {
-        return e.mcc$entity == null ? 0 : e.mcc$living().deathTime;
+        return e.mcc$entity == null ? e.mcc$own().deathTime : e.mcc$living().deathTime;
     }
 
     public static void mcc$set$deathTime(EntityLivingBase e, int v) {
         if (e.mcc$entity != null) e.mcc$living().deathTime = v;
+        else e.mcc$own().deathTime = v;
     }
 
     public static float mcc$get$prevHealth(EntityLivingBase e) {
@@ -447,11 +581,12 @@ public abstract class EntityLivingBase extends Entity {
     public float lastDamage;
 
     public static float mcc$get$lastDamage(EntityLivingBase e) {
-        return e.mcc$entity == null ? 0 : org.kylebeep.legacyconnector.v1_12_2.entity.ModernAccess1122.lastHurt(e.mcc$living());
+        return e.mcc$entity == null ? e.mcc$own().lastDamage : org.kylebeep.legacyconnector.v1_12_2.entity.ModernAccess1122.lastHurt(e.mcc$living());
     }
 
     public static void mcc$set$lastDamage(EntityLivingBase e, float v) {
         if (e.mcc$entity != null) org.kylebeep.legacyconnector.v1_12_2.entity.ModernAccess1122.setLastHurt(e.mcc$living(), v);
+        else e.mcc$own().lastDamage = v;
     }
 
     /** How far the arm swing has got, 0..1 (renderers pose the arm with it). */
@@ -470,7 +605,7 @@ public abstract class EntityLivingBase extends Entity {
 
     /** The value of {@link #getHealth()}, for the phantom field accessor (mods override the getter to read the field). */
     private float mcc$base$getHealth() {
-        return mcc$entity == null ? 0 : mcc$living().getHealth();
+        return mcc$entity == null ? mcc$ownHealth() : mcc$living().getHealth();
     }
 
 
@@ -478,6 +613,7 @@ public abstract class EntityLivingBase extends Entity {
         org.kylebeep.legacyconnector.v1_6_4.bridge.OneWorld125.change(this, e -> ((EntityLivingBase) e).setHealth(health));
         if (mcc$entity instanceof org.kylebeep.legacyconnector.v1_7_10.entity.LegacyLivingHost h) h.mcc$superSetHealth(health);
         else if (mcc$entity != null) mcc$living().setHealth(health);
+        else mcc$ownHealth(health);
     }
 
     /**
@@ -485,37 +621,51 @@ public abstract class EntityLivingBase extends Entity {
      * method. The default is the current maximum (the attribute), so a class without an override changes nothing.
      */
     public float mcc$legacyMaxHealth() {
-        return mcc$entity == null ? 20 : mcc$living().getMaxHealth();
+        return getMaxHealth();
     }
 
     private void mcc$applyLegacyMaxHealth() {
-        if (!(mcc$entity instanceof LivingEntity l)) return;
+        var l = mcc$entity instanceof LivingEntity living ? living : null;
+        if (l == null && mcc$entity != null) return;
         float legacy;
         try {
             legacy = mcc$legacyMaxHealth();
         } catch (RuntimeException e) {
             return;   // the override reads a field of the mod's constructor that is not set yet
         }
+        if (l == null) {
+            var own = getAttributeMap().getAttributeInstance(SharedMonsterAttributes.maxHealth);
+            if (own != null && legacy > 0 && legacy != getMaxHealth()) own.setBaseValue(legacy);
+            return;
+        }
         net.minecraft.world.entity.ai.attributes.AttributeInstance max = l.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
         if (max != null && legacy > 0 && legacy != l.getMaxHealth()) max.setBaseValue(legacy);
     }
 
     public final float getMaxHealth() {
-        return mcc$entity == null ? 20 : mcc$living().getMaxHealth();
+        if (mcc$entity != null) return mcc$living().getMaxHealth();
+        var max = getAttributeMap().getAttributeInstance(SharedMonsterAttributes.maxHealth);
+        return max == null ? 20 : (float) max.getAttributeValue();
     }
 
     public void heal(float amount) {
         org.kylebeep.legacyconnector.v1_6_4.bridge.OneWorld125.change(this, e -> ((EntityLivingBase) e).heal(amount));
         if (mcc$entity instanceof org.kylebeep.legacyconnector.v1_7_10.entity.LegacyLivingHost h) h.mcc$superHeal(amount);
         else if (mcc$entity != null) mcc$living().heal(amount);
+        else {
+            amount = legacyconnector.v1_7_10.net.minecraftforge.event.ForgeEventFactory.onLivingHeal(this, amount);
+            float health = getHealth();
+            if (amount > 0.0F && health > 0.0F) setHealth(health + amount);
+        }
     }
 
     public float getAbsorptionAmount() {
-        return mcc$entity == null ? 0 : mcc$living().getAbsorptionAmount();
+        return mcc$entity == null ? mcc$own().absorption : mcc$living().getAbsorptionAmount();
     }
 
     public void setAbsorptionAmount(float amount) {
         if (mcc$entity != null) org.kylebeep.legacyconnector.core.LegacyAbsorption.set(mcc$living(), amount);
+        else mcc$own().absorption = Math.max(0.0F, amount);
     }
 
     public Random getRNG() {
@@ -531,7 +681,7 @@ public abstract class EntityLivingBase extends Entity {
     }
 
     public boolean isEntityUndead() {
-        return mcc$entity != null && mcc$living().isInvertedHealAndHarm();
+        return mcc$entity != null ? mcc$living().isInvertedHealAndHarm() : getCreatureAttribute() == EnumCreatureAttribute.UNDEAD;
     }
 
     public boolean isOnLadder() {
@@ -548,7 +698,13 @@ public abstract class EntityLivingBase extends Entity {
     }
 
     public int getTotalArmorValue() {
-        if (mcc$entity == null) return 0;
+        if (mcc$entity == null) {
+            int points = 0;
+            for (ItemStack worn : getLastActiveItems()) {
+                if (worn != null && worn.getItem() instanceof legacyconnector.v1_7_10.net.minecraft.item.ItemArmor armour) points += armour.damageReduceAmount;
+            }
+            return points;
+        }
         if (mcc$host() instanceof org.kylebeep.legacyconnector.v1_7_10.entity.LegacyLivingHost h) return h.mcc$superArmorValue();
         return org.kylebeep.legacyconnector.v1_7_10.entity.WornArmour1710.points(mcc$living());
     }
@@ -563,7 +719,7 @@ public abstract class EntityLivingBase extends Entity {
     }
 
     public ItemStack getHeldItem() {
-        return mcc$entity == null ? null : ItemStack.mcc$wrap(mcc$living().getMainHandItem());
+        return mcc$entity == null ? mcc$own().gear[0] : ItemStack.mcc$wrap(mcc$living().getMainHandItem());
     }
 
     /** 0 = held item, 1-4 = armor from boots to helmet. */
@@ -591,7 +747,7 @@ public abstract class EntityLivingBase extends Entity {
     }
 
     public ItemStack getEquipmentInSlot(int slot) {
-        if (mcc$entity == null) return null;
+        if (mcc$entity == null) return mcc$own().gear[slot];
         return org.kylebeep.legacyconnector.v1_7_10.bridge.ModelHookArmor.seen(ItemStack.mcc$wrap(mcc$living().getItemBySlot(mcc$slot(slot))), slot - 1);
     }
 
@@ -602,11 +758,13 @@ public abstract class EntityLivingBase extends Entity {
 
     public void setCurrentItemOrArmor(int slot, ItemStack stack) {
         if (mcc$entity != null) mcc$living().setItemSlot(mcc$slot(slot), ItemStack.mcc$toModern(stack));
+        else mcc$own().gear[slot] = stack;
     }
 
     /** A loaded stack: into the slot itself, as the original's reader did, past a mod's {@link #setCurrentItemOrArmor}. */
     final void mcc$putLoaded(int slot, ItemStack stack) {
         if (mcc$living() != null) org.kylebeep.legacyconnector.core.SavedLiving.put(mcc$living(), mcc$slot(slot), ItemStack.mcc$toModern(stack));
+        else mcc$own().gear[slot] = stack;
     }
 
     public ItemStack[] getLastActiveItems() {
@@ -746,7 +904,7 @@ public abstract class EntityLivingBase extends Entity {
     }
 
     public boolean isPotionActive(int potionId) {
-        return mcc$entity != null && org.kylebeep.legacyconnector.v1_7_10.bridge.PotionBridge.isActive(mcc$living(), potionId);
+        return mcc$entity != null ? org.kylebeep.legacyconnector.v1_7_10.bridge.PotionBridge.isActive(mcc$living(), potionId) : mcc$own().effects.containsKey(potionId);
     }
 
     public boolean isPotionActive(legacyconnector.v1_7_10.net.minecraft.potion.Potion potion) {
@@ -754,7 +912,8 @@ public abstract class EntityLivingBase extends Entity {
     }
 
     public legacyconnector.v1_7_10.net.minecraft.potion.PotionEffect getActivePotionEffect(legacyconnector.v1_7_10.net.minecraft.potion.Potion potion) {
-        if (mcc$entity == null || potion == null) return null;
+        if (potion == null) return null;
+        if (mcc$entity == null) return mcc$own().effects.get(potion.id);
         var holder = org.kylebeep.legacyconnector.v1_7_10.bridge.PotionBridge.effectOrNull(potion.id);
         var modern = holder == null ? null : mcc$living().getEffect(holder);
         return modern == null ? null : legacyconnector.v1_7_10.net.minecraft.potion.PotionEffect.mcc$wrap(modern, mcc$living());
@@ -767,7 +926,10 @@ public abstract class EntityLivingBase extends Entity {
 
     private java.util.List<legacyconnector.v1_7_10.net.minecraft.potion.PotionEffect> mcc$activeEffects() {
         java.util.List<legacyconnector.v1_7_10.net.minecraft.potion.PotionEffect> out = new java.util.ArrayList<>();
-        if (mcc$entity == null) return out;
+        if (mcc$entity == null) {
+            out.addAll(mcc$own().effects.values());
+            return out;
+        }
         for (var modern : mcc$living().getActiveEffects()) {
             var e = legacyconnector.v1_7_10.net.minecraft.potion.PotionEffect.mcc$wrap(modern, mcc$living());
             if (e != null) out.add(e);
@@ -777,12 +939,26 @@ public abstract class EntityLivingBase extends Entity {
 
     public void removePotionEffect(int potionId) {
         org.kylebeep.legacyconnector.v1_6_4.bridge.OneWorld125.change(this, e -> ((EntityLivingBase) e).removePotionEffect(potionId));
-        if (mcc$entity != null) org.kylebeep.legacyconnector.v1_7_10.bridge.PotionBridge.remove(mcc$living(), potionId);
+        if (mcc$entity != null) {
+            org.kylebeep.legacyconnector.v1_7_10.bridge.PotionBridge.remove(mcc$living(), potionId);
+            return;
+        }
+        var ended = mcc$own().effects.remove(potionId);
+        if (ended != null) onFinishedPotionEffect(ended);
     }
 
     public void clearActivePotions() {
         org.kylebeep.legacyconnector.v1_6_4.bridge.OneWorld125.change(this, e -> ((EntityLivingBase) e).clearActivePotions());
-        if (mcc$entity != null) mcc$living().removeAllEffects();
+        if (mcc$entity != null) {
+            mcc$living().removeAllEffects();
+            return;
+        }
+        var world = mcc$get$worldObj(this);
+        if (world != null && world.isRemote) return;
+        for (var effect : mcc$activeEffects()) {
+            mcc$own().effects.remove(effect.getPotionID());
+            onFinishedPotionEffect(effect);
+        }
     }
 
     /** Experience dropped on death; reflected on by mods that boost it (EnderCore). */
@@ -792,7 +968,19 @@ public abstract class EntityLivingBase extends Entity {
 
     public void addPotionEffect(legacyconnector.v1_7_10.net.minecraft.potion.PotionEffect effect) {
         org.kylebeep.legacyconnector.v1_6_4.bridge.OneWorld125.change(this, e -> ((EntityLivingBase) e).addPotionEffect(effect));
-        if (mcc$entity == null || effect == null) return;
+        if (effect == null) return;
+        if (mcc$entity == null) {
+            if (!isPotionApplicable(effect)) return;
+            var active = mcc$own().effects.get(effect.getPotionID());
+            if (active != null) {
+                active.combine(effect);
+                onChangedPotionEffect(active, true);
+            } else {
+                mcc$own().effects.put(effect.getPotionID(), effect);
+                onNewPotionEffect(effect);
+            }
+            return;
+        }
         // a mod's own class behind one of the game's entities (a machine's player) may refuse it; a host asks its mob by itself
         if (!mcc$hosted() && org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHosts.overrides(getClass(), "isPotionApplicable",
                 legacyconnector.v1_7_10.net.minecraft.potion.PotionEffect.class) && !isPotionApplicable(effect)) return;
@@ -1114,12 +1302,14 @@ public abstract class EntityLivingBase extends Entity {
         if (tag.hasKey("Attributes", 9) && server) SharedMonsterAttributes.func_151475_a(getAttributeMap(), tag.getTagList("Attributes", 10));
     }
 
-    private static void mcc$readOldEffects(legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound tag, LivingEntity living) {
-        if (living != null && tag.hasKey("ActiveEffects", 9)) {
+    private void mcc$readOldEffects(legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound tag, LivingEntity living) {
+        if ((living != null || mcc$entity == null) && tag.hasKey("ActiveEffects", 9)) {
             var list = tag.getTagList("ActiveEffects", 10);
             for (int i = 0; i < list.tagCount(); i++) {
                 var effect = legacyconnector.v1_7_10.net.minecraft.potion.PotionEffect.readCustomPotionEffectFromNBT(list.getCompoundTagAt(i));
-                if (effect != null) org.kylebeep.legacyconnector.core.SavedLiving.effect(living, effect.mcc$modern());
+                if (effect == null) continue;
+                if (living != null) org.kylebeep.legacyconnector.core.SavedLiving.effect(living, effect.mcc$modern());
+                else mcc$own().effects.put(effect.getPotionID(), effect);
             }
         }
     }
@@ -1456,7 +1646,11 @@ public abstract class EntityLivingBase extends Entity {
 
     /** The potion of an effect when one of the three callbacks below was called by a mod, on the server: then they change the attributes, as they did. */
     private legacyconnector.v1_7_10.net.minecraft.potion.Potion mcc$ownCall(legacyconnector.v1_7_10.net.minecraft.potion.PotionEffect effect) {
-        if (mcc$effectsDone || effect == null || mcc$entity == null || mcc$entity.level().isClientSide()) return null;
+        if (mcc$effectsDone || effect == null || mcc$entity != null && mcc$entity.level().isClientSide()) return null;
+        if (mcc$entity == null) {
+            var world = mcc$get$worldObj(this);
+            return world == null || world.isRemote ? null : mcc$potion(effect);
+        }
         int id = effect.getPotionID();
         var all = legacyconnector.v1_7_10.net.minecraft.potion.Potion.potionTypes;
         return id < 0 || id >= all.length ? null : all[id];

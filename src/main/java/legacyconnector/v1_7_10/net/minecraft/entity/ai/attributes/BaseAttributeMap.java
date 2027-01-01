@@ -28,6 +28,35 @@ public abstract class BaseAttributeMap {
         return mcc$entity.get();
     }
 
+    /** The game's entity has come: the numbers a mod gave before go over to it, and it is asked from now on. */
+    public void mcc$carry() {
+        for (var it = attributes.entrySet().iterator(); it.hasNext(); ) {
+            var e = it.next();
+            IAttributeInstance modern = SharedMonsterAttributes.mcc$instance(mcc$entity.get(), e.getKey());
+            if (modern == null) continue;
+            String name = e.getKey().getAttributeUnlocalizedName();
+            if (e.getValue() instanceof ModifiableAttributeInstance own) own.mcc$carryTo(modern);
+            it.remove();
+            attributesByName.remove(name);
+            mcc$held.put(name, e.getKey());
+        }
+    }
+
+    /** The way back: the game's entity goes, its numbers stay here. */
+    public void mcc$back() {
+        for (var it = mcc$held.entrySet().iterator(); it.hasNext(); ) {
+            var e = it.next();
+            IAttributeInstance modern = SharedMonsterAttributes.mcc$instance(mcc$entity.get(), e.getValue());
+            if (modern == null || e.getKey() == null) continue;
+            var own = new ModifiableAttributeInstance(this, e.getValue());
+            own.setBaseValue(modern.getBaseValue());
+            for (AttributeModifier modifier : modern.func_111122_c()) if (own.getModifier(modifier.getID()) == null) own.applyModifier(modifier);
+            attributes.put(e.getValue(), own);
+            attributesByName.put(e.getKey(), own);
+            it.remove();
+        }
+    }
+
     /** 1.7.10 hook: an instance changed; the server-side map queues it for the next sync. */
     public void addInstanceToUpdate(ModifiableAttributeInstance instance) {
     }
