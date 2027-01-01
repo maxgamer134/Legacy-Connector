@@ -345,11 +345,14 @@ class SavedStacks1122Test {
         @SuppressWarnings("unchecked")
         var variants = (java.util.Map<legacyconnector.v1_12_2.net.minecraft.item.Item, java.util.Map<Integer, Item>>) field.get(null);
         var plate = new legacyconnector.v1_12_2.net.minecraft.item.Item();
+        var name = new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation("testmod", "plate_with_trim");
+        plate.setRegistryName(name);
         try {
             Item modern = net.minecraft.core.Registry.register(net.minecraft.core.registries.BuiltInRegistries.ITEM,
                     net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("testmod", "plate_with_trim"),
                     new org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122Item(plate, 0, new Item.Properties()));
             variants.put(plate, java.util.Map.of(0, modern));
+            Registries1122.ITEMS.registerVanilla(plate); // the name only: its item of today is there already
             assertTrue(same(trimmed(modern), Stacks1122.toModern(rebuilt(Stacks1122.fromModern(trimmed(modern)), true))));
             assertNull(Stacks1122.fromModern(new net.minecraft.world.item.ItemStack(modern)).getTagCompound());
             // a release up to 0.6.4 takes the key out of such an item's tag unread and knows only what stands beside it
@@ -364,6 +367,7 @@ class SavedStacks1122Test {
             assertFalse(saved(trimmed(Items.IRON_CHESTPLATE)).hasKey(Stacks1122.COMPONENTS), "the game's own are read in the tag");
         } finally {
             variants.remove(plate);
+            Registries1122.ITEMS.remove(name);
             items.restore();
         }
     }
