@@ -122,7 +122,7 @@ public final class SingleWorldGuis {
      */
     static final class Mirror extends Container {
         Mirror(Container of, Inventory client) {
-            if (of != null) for (Object o : of.inventorySlots) addSlotToContainer(new MirrorSlot((Slot) o, client));
+            if (of != null) for (Object o : of.inventorySlots) addSlotToContainer(o.getClass() == Slot.class ? new MirrorSlot((Slot) o, client) : new SpecialMirrorSlot((Slot) o, client));
         }
 
         @Override
@@ -136,8 +136,15 @@ public final class SingleWorldGuis {
         }
     }
 
+    /** One that mirrors a mod's own kind of slot. */
+    private static final class SpecialMirrorSlot extends MirrorSlot implements org.kylebeep.legacyconnector.compat.jdk.GameClasses.Subclass {
+        SpecialMirrorSlot(Slot of, Inventory client) {
+            super(of, client);
+        }
+    }
+
     /** One slot of a {@link Mirror}. */
-    public static final class MirrorSlot extends Slot {
+    public static class MirrorSlot extends Slot {
         private final Slot of;
         /** The client player's inventory when this is one of that player's slots, else null. */
         private final Inventory client;

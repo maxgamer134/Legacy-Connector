@@ -17,7 +17,7 @@ import net.minecraft.world.level.LevelAccessor;
  * box, {@code isReplaceable}): chunk meshing and path finding ask with a view that has no level. Reads answer from that view, never from the
  * real level; the 1.7.10 shim's counterpart is {@code AccessWorld}.
  */
-public final class AccessWorld1122 extends World {
+public final class AccessWorld1122 extends World implements org.kylebeep.legacyconnector.compat.jdk.GameClasses.Subclass {
     private final IBlockAccess view;
 
     private AccessWorld1122(IBlockAccess view) {

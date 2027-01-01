@@ -1,0 +1,20 @@
+# The Aether's own title menu on 1.12.2, switched on in its config: when the title screen opens, the mod asks getGui().getClass() == GuiMainMenu.class and
+# only then opens its own menu. The title screen it is handed is a subclass of the shim's GuiMainMenu, so without GameClassCompares the game's menu stays.
+failures: all
+mods: 1.12.2 aether-1.12.2
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+expect ^MENU false$ :: "MENU " + R.type("com.gildedgames.the_aether.AetherConfig").visual_options.menu_enabled
+# off, as it comes: the game's own title screen stays
+js R.client(function () { mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.TitleScreen"))()); return "title"; })
+wait 20
+expect ^OPEN (?!.*AetherMainMenu) :: R.open()
+shot aether1122-title-menu-off
+js R.type("com.gildedgames.the_aether.AetherConfig").visual_options.menu_enabled = true; "menu on"
+js R.client(function () { mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.TitleScreen"))()); return "title"; })
+wait 20
+expect within 10 ^OPEN com\.gildedgames\.the_aether\.client\.gui\.menu\.AetherMainMenu :: R.open()
+wait 60
+shot aether1122-title-menu-on
+js R.type("com.gildedgames.the_aether.AetherConfig").visual_options.menu_enabled = false; "menu off"
+js R.client(function () { mc.setScreen(null); return "closed"; })
+logabsent Legacy mod .* failed during

@@ -18,7 +18,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * legacy code never touches the real level from those threads. The loader's bridge methods convert the argument here ({@code BridgeMethods}).
  * There is no level behind it: a call that needs one (a block write, an entity) fails as it did, and the caller's fallback answers.
  */
-public final class AccessWorld extends World {
+public final class AccessWorld extends World implements org.kylebeep.legacyconnector.compat.jdk.GameClasses.Subclass {
     private final IBlockAccess view;
 
     private AccessWorld(IBlockAccess view) {

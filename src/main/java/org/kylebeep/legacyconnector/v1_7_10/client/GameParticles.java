@@ -65,7 +65,7 @@ public final class GameParticles {
         return type == ParticleRenderType.TERRAIN_SHEET ? 1 : type == ParticleRenderType.CUSTOM ? 3 : 0;
     }
 
-    private static final class View1710 extends legacyconnector.v1_7_10.net.minecraft.client.particle.EntityFX {
+    private static final class View1710 extends legacyconnector.v1_7_10.net.minecraft.client.particle.EntityFX implements org.kylebeep.legacyconnector.compat.jdk.GameClasses.Subclass {
         private final int layer;
         private final State before;
 
@@ -102,7 +102,7 @@ public final class GameParticles {
         }
     }
 
-    private static final class View1122 extends legacyconnector.v1_12_2.net.minecraft.client.particle.Particle {
+    private static final class View1122 extends legacyconnector.v1_12_2.net.minecraft.client.particle.Particle implements org.kylebeep.legacyconnector.compat.jdk.GameClasses.Subclass {
         private final int layer;
         private final State before;
 

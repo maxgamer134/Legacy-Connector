@@ -561,7 +561,7 @@ public final class EntityBridge1122 {
         }
     }
 
-    public static final class ArrowView extends legacyconnector.v1_12_2.net.minecraft.entity.projectile.EntityArrow {
+    public static final class ArrowView extends legacyconnector.v1_12_2.net.minecraft.entity.projectile.EntityArrow implements org.kylebeep.legacyconnector.compat.jdk.GameClasses.Subclass {
         ArrowView(net.minecraft.world.entity.projectile.AbstractArrow modern) {
             super(modern);
         }
