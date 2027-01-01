@@ -27,9 +27,12 @@ final class GlCheck {
         return name.startsWith("glDraw") || name.startsWith("glMultiDraw");
     }
 
-    void before(int call, long args) {
-        if (!draws(call)) return;
-        for (GlRules.Finding f : GlRules.of(state.read(range(call, args)))) messages.add(f.severity(), "CHECK", f.text(), GlCaller::now);
+    /** True when this draw has a grave fault not seen before: it has to be written down before the driver gets the draw, which may end the game. */
+    boolean before(int call, long args) {
+        if (!draws(call)) return false;
+        boolean grave = false;
+        for (GlRules.Finding f : GlRules.of(state.read(range(call, args)))) grave |= messages.add(f.severity(), "CHECK", f.text(), GlCaller::now) && f.severity().equals("HIGH");
+        return grave;
     }
 
     void after(int call, long args) {

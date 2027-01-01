@@ -8,8 +8,8 @@ final class GlCrashText {
 
     private GlCrashText() {}
 
-    /** Null when the last start left nothing to tell. */
-    static String of(GlCrash.Found crash, GlTrail.Left left, List<String> card) {
+    /** Null when the last start left nothing to tell. {@code found}: the messages it had written by then; its own file is written anew by this start. */
+    static String of(GlCrash.Found crash, GlTrail.Left left, List<String> card, List<String> found) {
         boolean calls = left != null && !left.calls().isEmpty();
         if (crash == null && !calls) return null;
         StringBuilder b = new StringBuilder();
@@ -19,6 +19,10 @@ final class GlCrashText {
         if (crash != null && !crash.javaFrames().isEmpty()) {
             b.append("\nJava calls of that moment, the last one first:\n");
             for (String f : crash.javaFrames()) b.append("  at ").append(f).append('\n');
+        }
+        if (found.stream().anyMatch(l -> !l.isBlank())) {
+            b.append("\nWhat the OpenGL log held by then:\n");
+            for (String l : found) b.append(l).append('\n');
         }
         if (!calls) {
             return b.append("\nThe OpenGL log was off, so the last calls are not known. To keep them: log.opengl = true in config/legacyconnector.properties, then do the same again.\n").toString();

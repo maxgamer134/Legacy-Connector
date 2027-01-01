@@ -34,8 +34,8 @@ class GlCrashTest {
         assertEquals(3, f.javaFrames().size(), f.javaFrames().toString());
         assertEquals("org.lwjgl.opengl.GL11C.nglDrawElements(IIIJ)V", f.javaFrames().get(0));
         assertTrue(f.javaFrames().get(1).startsWith("oldmod.client.Renderer.draw("), f.javaFrames().get(1));
-        String text = GlCrashText.of(f, null, List.of("Card: X"));
-        assertTrue(text.contains("atio6axx.dll+0x1b2c") && text.contains("Card: X") && text.contains("log.opengl = true"), text);
+        String text = GlCrashText.of(f, null, List.of("Card: X"), List.of("", "HIGH CHECK, 1 time: drawn with indices and no index buffer"));
+        assertTrue(text.contains("atio6axx.dll+0x1b2c") && text.contains("Card: X") && text.contains("held by then:\n\nHIGH CHECK, 1 time: drawn with") && text.contains("log.opengl = true"), text);
         assertFalse(text.contains("SECRETTOKEN") || text.contains("Somebody"), "nothing of the command line");
         long old = System.currentTimeMillis() - 100_000;
         Files.setLastModifiedTime(log, FileTime.fromMillis(old));
@@ -67,10 +67,10 @@ class GlCrashTest {
         assertEquals(GlTrail.RECORDS, calls.size());
         assertEquals("glBindTexture(0xde1, " + (GlTrail.RECORDS + 2) % 100 + ")", calls.get(calls.size() - 2).text());
         assertEquals("glDrawElements(4, 36, 0x1405, address)   <- the driver did not come back from this call", calls.get(calls.size() - 1).text());
-        assertTrue(GlCrashText.of(null, left, List.of()).contains("glDrawElements(4, 36"));
+        assertTrue(GlCrashText.of(null, left, List.of(), List.of()).contains("glDrawElements(4, 36"));
         t.close();
         assertNull(GlTrail.read(file), "a start that ended in order left nothing");
         assertNull(GlTrail.read(file.resolveSibling("missing")));
-        assertNull(GlCrashText.of(null, null, List.of()));
+        assertNull(GlCrashText.of(null, null, List.of(), List.of()));
     }
 }

@@ -8,8 +8,8 @@ js lcGL(function(){lcL.check(0);})
 js lcGL(function(){lcS._activeTexture(33984);var t=lcO.glGenTextures();lcO.glBindTexture(3553,t);lcO.glDeleteTextures(t);var u=lcO.glGenTextures();lcN.same=t==u;lcO.glBindTexture(3553,u);lcPic();lcQuad(u);lcS._deleteTexture(u);})
 expect ^true$ :: String(lcN.same)
 expect ^NOTHING$ :: lcFound(/texture/)
-# a 1.16.5 mod leaves its own vertex array bound, and the game draws from the buffer it drew from before (#772)
-js lcGL(function(){var V=Java.type('org.lwjgl.opengl.GL30C');lcN.t=lcS._genTexture();lcS._bindTexture(lcN.t);lcPic();lcQuad(lcN.t);lcN.a=V.glGenVertexArrays();lcA.glBindVertexArray(lcN.a);lcQuad(lcN.t);lcU.reset();lcA.glBindVertexArray(0);V.glDeleteVertexArrays(lcN.a);lcS._deleteTexture(lcN.t);})
+# a 1.16.5 mod leaves its own vertex array bound, and the game draws from the buffer it drew from before (#772). The array has an index buffer, as a mod's has: without one the draw ended the game
+js lcGL(function(){var V=Java.type('org.lwjgl.opengl.GL30C'),B=Java.type('org.lwjgl.opengl.GL15C');lcN.t=lcS._genTexture();lcS._bindTexture(lcN.t);lcPic();lcQuad(lcN.t);lcN.a=V.glGenVertexArrays();lcN.b=B.glGenBuffers();lcA.glBindVertexArray(lcN.a);B.glBindBuffer(34963,lcN.b);B["glBufferData(int,long,int)"](34963,4096,35044);lcQuad(lcN.t);lcU.reset();lcA.glBindVertexArray(0);B.glDeleteBuffers(lcN.b);V.glDeleteVertexArrays(lcN.a);lcS._deleteTexture(lcN.t);})
 expect ^NOTHING$ :: lcFound(/array/)
 js lcGL(function(){lcL.stop();})
 shot after
