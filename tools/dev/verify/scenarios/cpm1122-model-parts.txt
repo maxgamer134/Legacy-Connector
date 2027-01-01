@@ -1,0 +1,75 @@
+# Customizable Player Models 1.12.2: the model of cpm1710-model-parts (the mod's default one with a red cube on the head and a walking pose, built with its
+# editor) on a player drawn by 1.12.2's renderer and layers: armour with a dyed chestplate and a glint, cape, elytra, a block on the head, a parrot on each
+# shoulder, both first person arms, a player head on a block, the player invisible alone (the mod draws its glow) and on a team that sees friendly invisibles.
+# Checks: every place the mod's coremod hooks is bound; both sides know of each other's mod (its packets run through the custom payload places); the player
+# draws are replaced and the parts are swapped back after each draw; no hook, draw or editor failure; the shots.
+mods: 1.12.2 CustomPlayerModels-1.12.2-0.6.28a
+cmd /fill -6 148 -12 6 148 8 minecraft:stone
+cmd /tp @s 0.5 149 0.5 180 0
+cmd /gamemode survival
+cmd /time set noon
+cmd /effect give @s minecraft:night_vision 600 0 true
+cmd /item replace entity @s armor.head with minecraft:iron_helmet[enchantments={levels:{"minecraft:protection":1}}]
+cmd /item replace entity @s armor.chest with minecraft:leather_chestplate[dyed_color={rgb:16711680}]
+cmd /setblock 2 149 -2 minecraft:player_head[rotation=8]{profile:{name:"Dev"}}
+wait 60
+expect ^asleep none$ :: (function(){ var S=Java.type('org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesPlayer1122'), n=['MODEL_RENDER', 'ANGLES_KEPT', 'RIGHT_ARM_START', 'LEFT_ARM_START', 'ARMOR_START', 'ARMOR_END', 'ARMOR_DYED', 'ARMOR_DRAW', 'GLINT_DRAW', 'CAPE_TAKEN', 'ELYTRA_START', 'ELYTRA_END', 'HEAD_TURNED', 'PARROT', 'SKULL_START', 'SKULL_END'], off=[]; for (var i=0;i<n.length;i++) if (!S[n[i]].active()) off.push(n[i]); var P=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodPackets1122'); if (!P.SERVER.active()) off.push('packet server'); if (!Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodPackets1122$Client').CLIENT.active()) off.push('packet client'); return 'asleep '+(off.length?off.join(' '):'none'); })()
+expect ^net client true server true$ :: (function(){ var c='?'; mc.executeBlocking(function(){ try { var h=Java.type('legacyconnector.v1_12_2.net.minecraft.client.network.NetHandlerPlayClient').mcc$INSTANCE; c=''+h.getClass().getMethod('cpm$hasMod').invoke(h); } catch (ex) { c='error '+ex; } }); var sv=server.submit(new (Java.type('java.util.function.Supplier'))({get: function(){ try { var h=Java.type('legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayerMP').mcc$get$connection(Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122').wrap(server.getPlayerList().getPlayers().get(0))); return ''+h.getClass().getMethod('cpm$hasMod').invoke(h); } catch (ex) { return 'error '+ex; } }})).get(); return 'net client '+c+' server '+sv; })()
+expect ^model true parts 1 anims 1$ :: (function(){ var r='?'; mc.executeBlocking(function(){ var step='editor'; try { var Ed=Java.type('com.tom.cpm.shared.editor.Editor'); var ed=new Ed(); var UI=Java.type('com.tom.cpl.gui.UI'); var ui=new UI({displayMessagePopup: function(a,b,c){ log.info('cpm popup '+a+' '+b); }, executeLater: function(x){ x.run(); }, displayPopup: function(f){ log.info('cpm popup panel'); }, displayConfirm: function(a,b,c,d,e,f){ log.info('cpm confirm '+a+' '+b); if (c) c.run(); }, onGuiException: function(m,t,b){ log.warn('cpm gui exception '+m+' '+t); }, i18nFormat: function(k,a){ return k; }}); ed.ui=ui; ed.loadDefaultPlayerModel(); step='part'; var head=ed.elements.get(0); ed.selectedElement=head; ed.addNew(); var cube=head.children.get(head.children.size()-1); var V=Java.type('com.tom.cpl.math.Vec3f'); var T=Java.type('com.tom.cpm.shared.editor.tree.VecType'); ed.selectedElement=cube; cube.setVec(new V(2,6,2), T.SIZE); cube.setVec(new V(-1,-14,-1), T.OFFSET); cube.texture=false; cube.setElemColor(0xFF0000); step='anim'; var P=Java.type('com.tom.cpm.shared.editor.anim.AnimationProperties'); ed.addNewAnim(new P(Java.type('com.tom.cpm.shared.animation.VanillaPose').WALKING, 'turn', Java.type('com.tom.cpm.shared.animation.AnimationType').POSE, true, true, Java.type('com.tom.cpm.shared.animation.interpolator.InterpolatorType').POLY_LOOP, false, false)); ed.selectedElement=cube; ed.addNewAnimFrame(); ed.setAnimRot(new V(45,0,0)); ed.enableInvisGlow=true; step='export'; var ok=Java.type('com.tom.cpm.shared.editor.Exporter').exportTempModel(ed, ui); var cfg=Java.type('com.tom.cpm.shared.config.ModConfig').getCommonConfig(); cfg.setString('selectedModel', '.temp.cpmmodel'); cfg.save(); Java.type('com.tom.cpm.shared.MinecraftClientAccess').get().sendSkinUpdate(); r='model '+ok+' parts '+head.children.size()+' anims '+ed.animations.size(); } catch (ex) { r='error at '+step+': '+ex; log.warn('cpm scenario '+step, ex); } }); return r; })()
+wait 80
+expect ^cam ok$ :: (function(){ var P=java.lang.System.getProperties(); var drawn=new (Java.type('java.util.concurrent.atomic.AtomicInteger'))(); var all=new (Java.type('java.util.concurrent.atomic.AtomicInteger'))(); P.put('lc.cpm.replaced', drawn); P.put('lc.cpm.all', all); Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.bus.api.EventPriority').LOWEST, true, Java.type('net.neoforged.neoforge.client.event.RenderPlayerEvent$Pre').class, new (Java.type('java.util.function.Consumer'))({accept: function(e){ all.incrementAndGet(); if (e.isCanceled()) drawn.incrementAndGet(); }})); mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_FRONT); return 'cam ok'; })()
+wait 40
+expect ^replaced [1-9][0-9]* of [1-9][0-9]*$ :: (function(){ var P=java.lang.System.getProperties(); return 'replaced '+P.get('lc.cpm.replaced').get()+' of '+P.get('lc.cpm.all').get(); })()
+expect ^unbound true$ :: (function(){ var r='?'; mc.executeBlocking(function(){ var M=Java.type('legacyconnector.v1_12_2.net.minecraft.client.Minecraft').getMinecraft().getRenderManager().getSkinMap(); var R=Java.type('legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.RenderPlayer'); r='unbound '+!(R.mcc$partsReplaced(M.get('default').getMainModel()) || R.mcc$partsReplaced(M.get('slim').getMainModel())); }); return r; })()
+shot cpm1122-front
+expect ^walking$ :: (function(){ mc.executeBlocking(function(){ mc.options.keyUp.setDown(true); }); return 'walking'; })()
+wait 15
+shot cpm1122-walk
+expect ^stopped$ :: (function(){ mc.executeBlocking(function(){ mc.options.keyUp.setDown(false); }); return 'stopped'; })()
+expect ^cape true$ :: (function(){ var r='?'; mc.executeBlocking(function(){ var l=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122').wrap(mc.player); var i=Java.type('legacyconnector.v1_12_2.net.minecraft.client.entity.AbstractClientPlayer').mcc$get$playerInfo(l); Java.type('legacyconnector.v1_12_2.net.minecraft.client.network.NetworkPlayerInfo').mcc$set$locationCape(i, new (Java.type('legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation'))('minecraft:textures/block/blue_wool.png')); r='cape '+(l.getLocationCape()!=null); }); return r; })()
+expect ^cam ok$ :: (function(){ mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_BACK); return 'cam ok'; })()
+wait 20
+shot cpm1122-cape
+cmd /item replace entity @s armor.chest with minecraft:elytra
+wait 20
+shot cpm1122-elytra
+cmd /item replace entity @s armor.chest with minecraft:air
+cmd /item replace entity @s armor.head with minecraft:gold_block
+expect ^parrots true true$ :: (function(){ return server.submit(new (Java.type('java.util.function.Supplier'))({get: function(){ var p=server.getPlayerList().getPlayers().get(0); var T=Java.type('net.minecraft.nbt.CompoundTag'); for (var i=0;i<2;i++) { var t=new T(); t.putString('id','minecraft:parrot'); t.putInt('Variant',i); p.setEntityOnShoulder(t); } return 'parrots '+!p.getShoulderEntityLeft().isEmpty()+' '+!p.getShoulderEntityRight().isEmpty(); }})).get(); })()
+expect ^cam ok$ :: (function(){ mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_FRONT); return 'cam ok'; })()
+wait 20
+shot cpm1122-parrots-and-block
+cmd /item replace entity @s armor.head with minecraft:iron_helmet
+cmd /item replace entity @s armor.chest with minecraft:leather_chestplate[dyed_color={rgb:16711680}]
+cmd /effect give @s minecraft:invisibility 600 0 true
+wait 20
+expect ^counted$ :: (function(){ var c=Java.type('org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesPlayer1122').MODEL_RENDER.cancelCounts(); java.lang.System.getProperties().put('lc.cpm.counts', c[0]+','+c[1]); return 'counted'; })()
+wait 10
+expect ^invisible true seen false$ :: (function(){ var l=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122').wrap(mc.player); return 'invisible '+l.isInvisible()+' seen '+!l.isInvisibleToPlayer(l); })()
+expect ^alone hook drew [1-9][0-9]* of [1-9][0-9]*$ :: (function(){ var c=Java.type('org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesPlayer1122').MODEL_RENDER.cancelCounts(); var b=String(java.lang.System.getProperties().get('lc.cpm.counts')).split(','); return 'alone hook drew '+(c[1]-b[1])+' of '+(c[0]-b[0]); })()
+shot cpm1122-invisible
+cmd /team add lcsee
+cmd /team modify lcsee seeFriendlyInvisibles true
+cmd /team join lcsee @s
+wait 20
+expect ^counted$ :: (function(){ var c=Java.type('org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesPlayer1122').MODEL_RENDER.cancelCounts(); java.lang.System.getProperties().put('lc.cpm.counts', c[0]+','+c[1]); return 'counted'; })()
+wait 10
+expect ^invisible true seen true$ :: (function(){ var l=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122').wrap(mc.player); return 'invisible '+l.isInvisible()+' seen '+!l.isInvisibleToPlayer(l); })()
+expect ^team hook drew 0 of [1-9][0-9]*$ :: (function(){ var c=Java.type('org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesPlayer1122').MODEL_RENDER.cancelCounts(); var b=String(java.lang.System.getProperties().get('lc.cpm.counts')).split(','); return 'team hook drew '+(c[1]-b[1])+' of '+(c[0]-b[0]); })()
+shot cpm1122-invisible-team
+cmd /effect clear @s minecraft:invisibility
+cmd /team leave @s
+expect ^cam ok$ :: (function(){ mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON); return 'cam ok'; })()
+wait 20
+shot cpm1122-arm
+cmd /item replace entity @s weapon.mainhand with minecraft:filled_map
+wait 20
+shot cpm1122-both-arms
+cmd /item replace entity @s weapon.mainhand with minecraft:air
+cmd /tp @s 2.5 149 0.5 180 30
+wait 20
+shot cpm1122-head
+logabsent cpm gui exception
+logabsent cpm scenario
+logabsent A coremod hook failed
+logabsent Exception in legacy event handler com\.tom\.cpm
