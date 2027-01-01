@@ -1,0 +1,71 @@
+{
+ "suite": "arcanearchives1122-worn-mods",
+ "jars": [
+  {
+   "line": [
+    "1.12.2",
+    "arcanearchives-0.2.0.25"
+   ],
+   "file": "arcanearchives-0.2.0.25-mixins8.jar",
+   "project": "curseforge",
+   "version": "3057332",
+   "size": 4773716,
+   "sha1": "7579a3a3fb22e5b572a9b49e4e36894cf6bbe6a3",
+   "sha512": "57f29850199131bb285fb760ba80f76064ea495326143be0ffed76096c8477ebb13e44f248a9d869490be84f1868a33c48c7e6f0f4a120326362849e68aa2f08",
+   "url": "https://mediafilez.forgecdn.net/files/3057/332/arcanearchives-0.2.0.25-mixins8.jar"
+  },
+  {
+   "line": [
+    "1.12.2",
+    "mysticallib-1.12.2-1.13"
+   ],
+   "file": "mysticallib-1.12.2-1.13.0.jar",
+   "project": "curseforge",
+   "version": "3483816",
+   "size": 426226,
+   "sha1": "015d2d3768a3937e64af8bd93b59436603ad790d",
+   "sha512": "ba8adca0491d67dfa9bfad46fdd009206eb192f70034686f7ddf6fb95f21739aabf04e6bbbece61668fb366e466d80c6d6fc1b770df24aadc2fc5f07efb499f4",
+   "url": "https://mediafilez.forgecdn.net/files/3483/816/mysticallib-1.12.2-1.13.0.jar"
+  },
+  {
+   "line": [
+    ".",
+    "curios-neoforge-9.5.1+1.21.1"
+   ],
+   "file": "curios-neoforge-9.5.1+1.21.1.jar",
+   "project": "vvuO3ImH",
+   "version": "yohfFbgD",
+   "size": 410690,
+   "sha1": "418fcd42e3a7844c9bdc71c9b6401fdb3894e0c4",
+   "sha512": "5981a267686b744e7e3c227f78cbcd5267c14ac6979a28e814695f4589273998563147207fef4a5cdb7cdbdc39797cd95d9e4abadb55869f18e02a38d0654ae5",
+   "url": "https://cdn.modrinth.com/data/vvuO3ImH/versions/yohfFbgD/curios-neoforge-9.5.1%2B1.21.1.jar"
+  },
+  {
+   "line": [
+    "1.12.2",
+    "Thaumcraft-1.12.2-6.1.BETA26"
+   ],
+   "file": "Thaumcraft-1.12.2-6.1.BETA26.jar",
+   "project": "curseforge",
+   "version": "2629023",
+   "size": 11360786,
+   "sha1": "fe0899048f1796df04e9727bbf1898df30492a00",
+   "sha512": "768fd777438dff351ece96a7a24646d3cb66bd5fea3a9588299d2b9c62cbaba6b0df2872843b383e1853cc336d095bed6e1af644719cdd55f9352cb9faf2f2b8",
+   "url": "https://mediafilez.forgecdn.net/files/2629/23/Thaumcraft-1.12.2-6.1.BETA26.jar"
+  },
+  {
+   "line": [
+    "1.12.2",
+    "astralsorcery-1.12.2-1.10.27"
+   ],
+   "file": "astralsorcery-1.12.2-1.10.27.jar",
+   "project": "curseforge",
+   "version": "3044416",
+   "size": 25028160,
+   "sha1": "9fa8c82a06e0a1320087f5fa4a5ac48b6ddb75c4",
+   "sha512": "a54b060f24e6d57f33e03ef18e86943ca3d9e7c4215b3f45bd86743ac1ca3ee9b949388e9d0efe0fae2a9f92a0a377d00021206c50ba848151b9cd5426be4d4b",
+   "url": "https://mediafilez.forgecdn.net/files/3044/416/astralsorcery-1.12.2-1.10.27.jar"
+  }
+ ],
+ "missing": []
+}
