@@ -66,6 +66,16 @@ class ToStringRows1201Test implements Opcodes {
                 target(migrate("java/lang/Object", "java/lang/Object", "toString", "()Ljava/lang/String;", INVOKESPECIAL)));
     }
 
+    /** java.util builds a container's text from its elements' own {@code toString}, where no call is redirected. */
+    @Test
+    void theTextOfAContainerGoesToTheItemAwareHelper() {
+        for (String owner : new String[] {"java/util/ArrayList", "java/util/LinkedHashMap", "java/util/Optional", "net/minecraft/core/NonNullList"}) {
+            assertEquals(NAMES + ".objectName(Ljava/lang/Object;)Ljava/lang/String;",
+                    target(migrate("java/lang/Object", owner, "toString", "()Ljava/lang/String;", INVOKEVIRTUAL)), owner);
+        }
+        assertEquals(true, Mc1201Migration.concatOfItems(concat("(Ljava/util/List;Ljava/lang/String;)Ljava/lang/String;")));
+    }
+
     private static org.objectweb.asm.tree.InvokeDynamicInsnNode concat(String desc) {
         return new org.objectweb.asm.tree.InvokeDynamicInsnNode("makeConcatWithConstants", desc, new org.objectweb.asm.Handle(H_INVOKESTATIC,
                 "java/lang/invoke/StringConcatFactory", "makeConcatWithConstants",

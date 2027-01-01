@@ -302,4 +302,42 @@ class WorldgenRound10D1165Test {
         // a taken name keeps the type already there (a vanilla type is never replaced)
         assertSame(StructureProcessorType.RULE, Processors1165.register("rule", com.mojang.serialization.Codec.unit(() -> null)));
     }
+
+    /** 1.17.1's constructor: the tag by its id, the plants as a supplier; the numbers keep their places. */
+    @Test
+    void aVegetationPatchTakesATagIdAndASupplier() {
+        ConfiguredFeature<?, ?> plants = new ConfiguredFeature<>(Feature.NO_OP, NoneFeatureConfiguration.INSTANCE);
+        var ground = net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider.simple(Blocks.MOSS_BLOCK);
+        var floor = net.minecraft.world.level.levelgen.placement.CaveSurface.FLOOR;
+        var config = FeatureConfigs1165.vegetationPatch(net.minecraft.tags.BlockTags.MOSS_REPLACEABLE.location(), ground, () -> plants, floor, ConstantInt.of(1), 0.25F, 5, 0.5F,
+                UniformInt.of(4, 7), 0.3F);
+        assertEquals(net.minecraft.tags.BlockTags.MOSS_REPLACEABLE, config.replaceable);
+        assertSame(ground, config.groundState);
+        assertSame(plants, config.vegetationFeature.value().feature().value());
+        assertTrue(config.vegetationFeature.value().placement().isEmpty());
+        assertSame(floor, config.surface);
+        assertEquals(1, config.depth.getMaxValue());
+        assertEquals(0.25F, config.extraBottomBlockChance);
+        assertEquals(5, config.verticalRange);
+        assertEquals(0.5F, config.vegetationChance);
+        assertEquals(7, config.xzRadius.getMaxValue());
+        assertEquals(0.3F, config.extraEdgeColumnChance);
+    }
+
+    /** 1.19.2's shorter {@code Structures.structure} helpers: no spawns, and a surface structure when the step is not named. */
+    @Test
+    void theShortStructureSettingsFillInWhat1192Did() {
+        var step = net.minecraft.world.level.levelgen.GenerationStep.Decoration.UNDERGROUND_STRUCTURES;
+        var terrain = net.minecraft.world.level.levelgen.structure.TerrainAdjustment.BEARD_THIN;
+        var forest = net.minecraft.tags.BiomeTags.IS_FOREST;
+        var named = org.kylebeep.legacyconnector.v1_19_2.migrate.Worldgen1192.structureSettings(forest, step, terrain);
+        var bare = org.kylebeep.legacyconnector.v1_19_2.migrate.Worldgen1192.structureSettings(forest, terrain);
+        assertSame(step, named.step());
+        assertSame(net.minecraft.world.level.levelgen.GenerationStep.Decoration.SURFACE_STRUCTURES, bare.step());
+        for (var s : List.of(named, bare)) {
+            assertSame(terrain, s.terrainAdaptation());
+            assertTrue(s.spawnOverrides().isEmpty());
+            assertEquals(forest, s.biomes().unwrapKey().orElseThrow());
+        }
+    }
 }

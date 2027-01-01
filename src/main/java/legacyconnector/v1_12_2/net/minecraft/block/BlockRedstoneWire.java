@@ -70,7 +70,7 @@ public class BlockRedstoneWire extends Block {
     protected static boolean canConnectTo(IBlockState blockState, EnumFacing side, IBlockAccess world, BlockPos pos) {
         Block block = blockState.getBlock();
         if (block == legacyconnector.v1_12_2.net.minecraft.init.Blocks.REDSTONE_WIRE) return true; // a mod's own wire says itself what connects to it
-        if (Block.mcc$named(block, "unpowered_repeater", "powered_repeater")) { // a comparator is asked like any other block
+        if (Block.mcc$named(block, "unpowered_repeater", "powered_repeater")) { // comparators and mods' diodes answer for themselves
             if (!blockState.getPropertyKeys().contains(BlockHorizontal.FACING)) return true;
             EnumFacing facing = blockState.getValue(BlockHorizontal.FACING);
             return facing == side || facing.getOpposite() == side;

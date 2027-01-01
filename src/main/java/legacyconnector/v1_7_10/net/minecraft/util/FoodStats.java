@@ -6,7 +6,7 @@ import net.minecraft.world.food.FoodData;
 
 /** View over the player's modern {@link FoodData}. */
 public class FoodStats {
-    private final FoodData mcc$food;
+    private FoodData mcc$food;
 
     /** Phantom fields: accesses are redirected to the {@code mcc$get$}/{@code mcc$set$} accessors below. */
     @Deprecated
@@ -70,6 +70,16 @@ public class FoodStats {
 
     public FoodStats(FoodData food) {
         this.mcc$food = food;
+    }
+
+    /** The player's world was left: the numbers stay as they are, the player's own food data (which knows the player) goes. A mod's own food data stays. */
+    public final void mcc$left() {
+        if (mcc$food.getClass() != net.minecraft.world.food.FoodData.class) return;
+        net.minecraft.nbt.CompoundTag now = new net.minecraft.nbt.CompoundTag();
+        mcc$food.addAdditionalSaveData(now);
+        net.minecraft.world.food.FoodData last = new net.minecraft.world.food.FoodData();
+        last.readAdditionalSaveData(now);
+        mcc$food = last;
     }
 
     public FoodData mcc$modern() {

@@ -279,7 +279,7 @@ public final class Audit1201 {
             for (String l : lines(stage, "mc-calls.tsv")) {
                 String[] p = l.split("\t");
                 if (p.length < 4) continue;
-                if (p[1].startsWith("$get$") || p[1].startsWith("$set$")) fields.add(p[1].substring(5));
+                if (p[1].startsWith("$get$") || p[1].startsWith("$set$") || p[1].startsWith("$put$")) fields.add(p[1].substring(5));
                 else if (!p[1].startsWith("<")) methods.add(p[1]);
             }
             for (String l : lines(stage, "mc-fields.tsv")) {

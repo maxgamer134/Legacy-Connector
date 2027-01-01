@@ -14,16 +14,14 @@ import net.minecraft.client.renderer.culling.Frustum;
  * the rebuilds that view needs ({@code updateChunks}); the returned action marks Sodium's graph dirty, so the next main frame searches again
  * from the main camera and replaces this view's lists (putting the old fields back left the main view blank in a client run with the
  * performance mods). Sodium is reached reflectively (Legacy Connector does not depend on it). Without Sodium, or when its members are not where
- * 0.8 has them, {@link #begin} returns null and nothing changes.
+ * 0.8 has them, {@link #begin} returns null and nothing changes. Embeddium (mod id "embeddium") draws from lists of the same kind;
+ * {@link SectionSearch} knows both, and what is said of Sodium here holds for it.
  */
 public final class SodiumSecondView {
-    private static final String RENDERER = "net.caffeinemc.mods.sodium.client.render.SodiumWorldRenderer";
-    private static final String MANAGER = "net.caffeinemc.mods.sodium.client.render.chunk.RenderSectionManager";
-    private static final String VIEWPORT = "net.caffeinemc.mods.sodium.client.render.viewport.Viewport";
-
     private static volatile boolean resolved;
-    private static Method instanceNullable, createViewport, update, finalizeLists, updateChunks, markGraphDirty, needsUpdate, sectionAt;
-    private static Field manager;
+    /** The search of the installed renderer; null without one, or when its members are elsewhere. */
+    private static SectionSearch sections;
+    private static Method createViewport;
     private static boolean failureLogged;
     /** Sodium's chunk tracker of a level and its call for a chunk that arrived; {@code HAS_BLOCK_DATA} is its flag for the blocks (2 is the light). */
     private static Method trackerOf, chunkAdded;
@@ -40,28 +38,24 @@ public final class SodiumSecondView {
      */
     public static Runnable begin(Camera camera, Frustum frustum) {
         if (!resolved) resolve();
-        if (instanceNullable == null || camera == null || frustum == null) return null;
+        if (sections == null || camera == null || frustum == null) return null;
         try {
-            Object renderer = instanceNullable.invoke(null);
-            if (renderer == null) return null;
-            Object rsm = manager.get(renderer);
+            Object rsm = sections.manager();
             if (rsm == null) return null;
-            Method viewportOf = createViewport != null ? createViewport : frustum.getClass().getMethod("sodium$createViewport");
-            Object viewport = viewportOf.invoke(frustum);
+            Object viewport = viewport(frustum), before = sections.view();
             // after the view: the main view's next frame searches the graph again from its own camera (setupTerrain updates while the graph is
             // dirty), so none of this view's lists, collectors or visit stamps outlive it
             Runnable restore = () -> {
                 try {
-                    markGraphDirty.invoke(rsm);
+                    sections.view(before);
+                    sections.markDirty(rsm);
                 } catch (ReflectiveOperationException | RuntimeException e) {
                     logOnce(e);
                 }
             };
             try {
-                markGraphDirty.invoke(rsm);
-                update.invoke(rsm, camera, viewport, false);
-                updateChunks.invoke(rsm, false);
-                finalizeLists.invoke(rsm, viewport);
+                sections.markDirty(rsm);
+                sections.search(rsm, camera, viewport, true);
             } catch (ReflectiveOperationException | RuntimeException e) {
                 restore.run();
                 throw e;
@@ -89,30 +83,42 @@ public final class SodiumSecondView {
         if (!renders()) return null;
         var mc = net.minecraft.client.Minecraft.getInstance();
         boolean smartCull = mc.smartCull;
+        Object before = view();
         mc.smartCull = false;
         try {
             lists(camera, frustum, true);
         } finally {
             mc.smartCull = smartCull;
         }
-        return (backCamera, backFrustum) -> lists(backCamera, backFrustum, false);
+        return (backCamera, backFrustum) -> {
+            try {
+                sections.view(before);
+            } catch (ReflectiveOperationException | RuntimeException e) {
+                logOnce(e);
+            }
+            lists(backCamera, backFrustum, false);
+        };
+    }
+
+    private static Object view() {
+        try {
+            return sections.view();
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            logOnce(e);
+            return null;
+        }
     }
 
     /** One search and its lists; {@code rebuild}: also submits the rebuilds the view needs. The next frame searches again in any case. */
     private static void lists(Camera camera, Frustum frustum, boolean rebuild) {
         try {
-            Object renderer = instanceNullable.invoke(null);
-            Object rsm = renderer == null ? null : manager.get(renderer);
+            Object rsm = sections.manager();
             if (rsm == null) return;
             try {
                 if (camera == null || frustum == null) return;
-                Method viewportOf = createViewport != null ? createViewport : frustum.getClass().getMethod("sodium$createViewport");
-                Object viewport = viewportOf.invoke(frustum);
-                update.invoke(rsm, camera, viewport, false);
-                if (rebuild) updateChunks.invoke(rsm, false);
-                finalizeLists.invoke(rsm, viewport);
+                sections.search(rsm, camera, viewport(frustum), rebuild);
             } finally {
-                markGraphDirty.invoke(rsm);
+                sections.markDirty(rsm);
             }
         } catch (ReflectiveOperationException | RuntimeException e) {
             logOnce(e);
@@ -125,17 +131,13 @@ public final class SodiumSecondView {
      * the main view's shadow pass had chosen. Builds the lists for this pass; nothing outside a shadow pass.
      */
     public static void shadowPass(Camera camera, Frustum frustum) {
-        if (instanceNullable == null || camera == null || frustum == null || needsUpdate == null || !IrisState.shadowPass()) return;
+        if (sections == null || camera == null || frustum == null || sections.needsUpdate == null || !IrisState.shadowPass()) return;
         try {
-            Object renderer = instanceNullable.invoke(null);
-            Object rsm = renderer == null ? null : manager.get(renderer);
+            Object rsm = sections.manager();
             if (rsm == null) return;
-            Method viewportOf = createViewport != null ? createViewport : frustum.getClass().getMethod("sodium$createViewport");
-            Object viewport = viewportOf.invoke(frustum);
-            markGraphDirty.invoke(rsm);
-            needsUpdate.invoke(rsm); // Iris hears here that its shadow lists are out of date
-            update.invoke(rsm, camera, viewport, false);
-            finalizeLists.invoke(rsm, viewport);
+            sections.markDirty(rsm);
+            sections.needsUpdate.invoke(rsm); // Iris hears here that its shadow lists are out of date
+            sections.search(rsm, camera, viewport(frustum), false);
         } catch (ReflectiveOperationException | RuntimeException e) {
             logOnce(e);
         }
@@ -146,11 +148,10 @@ public final class SodiumSecondView {
      * answer that under Sodium: Sodium replaces the setup that moves the grid along with the player.
      */
     public static boolean holds(int x, int y, int z) {
-        if (!renders() || sectionAt == null) return false;
+        if (!renders() || sections.sectionAt == null) return false;
         try {
-            Object renderer = instanceNullable.invoke(null);
-            Object rsm = renderer == null ? null : manager.get(renderer);
-            return rsm != null && sectionAt.invoke(rsm, x >> 4, y >> 4, z >> 4) != null;
+            Object rsm = sections.manager();
+            return rsm != null && sections.sectionAt.invoke(rsm, x >> 4, y >> 4, z >> 4) != null;
         } catch (ReflectiveOperationException | RuntimeException e) {
             logOnce(e);
             return false;
@@ -160,7 +161,7 @@ public final class SodiumSecondView {
     /** How many sections Sodium's lists hold now; -1 when it does not say. */
     public static int visibleSections() {
         try {
-            Object renderer = renders() ? instanceNullable.invoke(null) : null;
+            Object renderer = renders() ? sections.renderer() : null;
             return renderer == null ? -1 : (Integer) renderer.getClass().getMethod("getVisibleChunkCount").invoke(renderer);
         } catch (ReflectiveOperationException | RuntimeException e) {
             return -1;
@@ -170,39 +171,26 @@ public final class SodiumSecondView {
     /** Sodium draws the terrain, from section lists of its own. */
     public static boolean renders() {
         if (!resolved) resolve();
-        return instanceNullable != null;
+        return sections != null;
+    }
+
+    private static Object viewport(Frustum frustum) throws ReflectiveOperationException {
+        return (createViewport != null ? createViewport : frustum.getClass().getMethod("sodium$createViewport")).invoke(frustum);
     }
 
     private static synchronized void resolve() {
         if (resolved) return;
         try {
-            if (!net.neoforged.fml.ModList.get().isLoaded("sodium")) return;
-            ClassLoader loader = Thread.currentThread().getContextClassLoader();
-            Class<?> renderer = Class.forName(RENDERER, false, loader);
-            Class<?> rsm = Class.forName(MANAGER, false, loader);
-            Class<?> viewport = Class.forName(VIEWPORT, false, loader);
-            Method inst = renderer.getMethod("instanceNullable");
-            Field mgr = renderer.getDeclaredField("renderSectionManager");
-            mgr.setAccessible(true);
-            Method upd = rsm.getMethod("update", Camera.class, viewport, boolean.class);
-            Method fin = rsm.getMethod("finalizeRenderLists", viewport);
-            Method chunks = rsm.getMethod("updateChunks", boolean.class);
-            Method dirty = rsm.getMethod("markGraphDirty");
+            SectionSearch found = SectionSearch.installed();
+            if (found == null) return;
             try {
                 createViewport = Frustum.class.getMethod("sodium$createViewport");
             } catch (NoSuchMethodException e) {
                 createViewport = null; // looked up on the frustum's class at the call
             }
-            manager = mgr;
-            update = upd;
-            finalizeLists = fin;
-            updateChunks = chunks;
-            markGraphDirty = dirty;
-            needsUpdate = optional(rsm, "needsUpdate");
-            sectionAt = optional(rsm, "getRenderSection", int.class, int.class, int.class);
-            instanceNullable = inst;
+            sections = found;
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
-            instanceNullable = null;
+            sections = null;
             logOnce(e);
         } finally {
             resolved = true;
@@ -244,7 +232,12 @@ public final class SodiumSecondView {
     private static void resolveTracker() {
         trackerResolved = true;
         try {
-            Class<?> holder = Class.forName("net.caffeinemc.mods.sodium.client.render.chunk.map.ChunkTrackerHolder");
+            Class<?> holder;
+            try {
+                holder = Class.forName(SectionSearch.SODIUM + "render.chunk.map.ChunkTrackerHolder");
+            } catch (ClassNotFoundException e) {
+                holder = Class.forName(SectionSearch.EMBEDDIUM + "render.chunk.map.ChunkTrackerHolder");
+            }
             Method get = holder.getMethod("get", net.minecraft.client.multiplayer.ClientLevel.class);
             chunkAdded = get.getReturnType().getMethod("onChunkStatusAdded", int.class, int.class, int.class);
             trackerOf = get;
@@ -259,22 +252,10 @@ public final class SodiumSecondView {
         }
     }
 
-    /** A method only one part of this class needs: without it that part does nothing ({@link #shadowPass}, {@link #holds}), the rest works on. */
-    private static Method optional(Class<?> owner, String name, Class<?>... args) {
-        try {
-            Method m = owner.getDeclaredMethod(name, args);
-            m.setAccessible(true);
-            return m;
-        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
-            org.slf4j.LoggerFactory.getLogger("LegacyConnector/SecondView").info("Sodium has no {}.{}: a legacy second world view goes without it", owner.getSimpleName(), name);
-            return null;
-        }
-    }
-
     private static void logOnce(Throwable e) {
         if (failureLogged) return;
         failureLogged = true;
         org.slf4j.LoggerFactory.getLogger("LegacyConnector/SecondView").warn(
-                "Sodium's render lists could not be built for a legacy second world view; it draws the main view's sections", e);
+                "Sodium's render lists could not be built for a legacy second world view; it draws the main view's sections", SectionSearch.cause(e));
     }
 }

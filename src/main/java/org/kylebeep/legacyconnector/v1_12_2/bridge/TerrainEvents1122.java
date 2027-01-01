@@ -23,12 +23,16 @@ import legacyconnector.v1_12_2.net.minecraftforge.event.terraingen.TerrainGen;
 import legacyconnector.v1_12_2.net.minecraftforge.fml.common.eventhandler.Event;
 import net.minecraft.world.level.WorldGenLevel;
 import org.kylebeep.legacyconnector.core.worldgen.DeniedKinds;
+import org.kylebeep.legacyconnector.core.worldgen.DimensionSeed;
+import org.kylebeep.legacyconnector.core.worldgen.EventOrder;
+import org.kylebeep.legacyconnector.core.worldgen.EventOrder.Step;
 
 /**
  * The terrain events 1.12.2 posted while it populated a chunk, before the mods' world generators ran: populate Pre, the biome
  * decorator's decorate Pre, ore Pre and Post (around vanilla's ores), one Decorate per kind of decoration (terrain bus), decorate Post,
  * populate Post. The modern generator makes the vanilla features, so only the events go out; mods generate from them (ores on ore Post,
- * flowers on Decorate FLOWERS, structures on populate Post). A DENY result takes the modern feature of that kind away ({@link DeniedKinds}), and a chunk's animals
+ * flowers on Decorate FLOWERS, structures on populate Post). An event a modern feature asks for goes out before that feature, with those that
+ * stood before it ({@link EventOrder}). A DENY result takes the modern feature of that kind away ({@link DeniedKinds}), and a chunk's animals
  * ({@link org.kylebeep.legacyconnector.core.worldgen.RefusedAnimals}). Nothing is built when no
  * handler listens.
  */
@@ -56,7 +60,8 @@ public final class TerrainEvents1122 {
                 || MinecraftForge.TERRAIN_GEN_BUS.mcc$hasListeners(DecorateBiomeEvent.class)
                 || MinecraftForge.TERRAIN_GEN_BUS.mcc$hasListeners(PopulateChunkEvent.Populate.class)
                 || MinecraftForge.TERRAIN_GEN_BUS.mcc$hasListeners(PopulateChunkEvent.class)
-                || ores.mcc$hasListeners(OreGenEvent.Pre.class) || ores.mcc$hasListeners(OreGenEvent.Post.class) || ores.mcc$hasListeners(OreGenEvent.class);
+                || ores.mcc$hasListeners(OreGenEvent.Pre.class) || ores.mcc$hasListeners(OreGenEvent.Post.class)
+                || ores.mcc$hasListeners(OreGenEvent.GenerateMinable.class) || ores.mcc$hasListeners(OreGenEvent.class);
     }
 
     /**
@@ -66,7 +71,8 @@ public final class TerrainEvents1122 {
      */
     public static void populate(World world, long seed, int chunkX, int chunkZ, IChunkGenerator generator, boolean decorate) {
         if (!wanted()) return;
-        Random rand = populateRandom(seed, chunkX, chunkZ);
+        EventOrder order = world.mcc$access() instanceof WorldGenLevel g ? DeniedKinds.order(KINDS, g, chunkX, chunkZ) : new EventOrder();
+        Random rand = order.random(() -> populateRandom(seed, chunkX, chunkZ));
         BlockPos corner = new BlockPos(chunkX << 4, 0, chunkZ << 4);
         var level = world.mcc$levelObject();
         boolean end = level != null && level.dimension() == net.minecraft.world.level.Level.END;
@@ -74,11 +80,11 @@ public final class TerrainEvents1122 {
         exclusive(() -> {
             try {
                 if (nether) {
-                    nether(world, rand, chunkX, chunkZ, generator);
+                    nether(world, rand, chunkX, chunkZ, generator, order);
                     return;
                 }
                 if (end) {
-                    end(world, rand, chunkX, chunkZ, generator, decorate);
+                    end(world, rand, chunkX, chunkZ, generator, decorate, order);
                     return;
                 }
                 if (world.mcc$access() instanceof WorldGenLevel g && org.kylebeep.legacyconnector.core.worldgen.FlatWorldGenerators.undecorated(g)) {
@@ -87,8 +93,7 @@ public final class TerrainEvents1122 {
                     MinecraftForge.EVENT_BUS.post(new PopulateChunkEvent.Post(generator, world, rand, chunkX, chunkZ, false));
                     return;
                 }
-                overworld(world, rand, chunkX, chunkZ, generator, world.getBiome(corner.add(16, 0, 16)), decorate,
-                        event -> world.mcc$access() instanceof WorldGenLevel g && DeniedKinds.asked(KINDS, g, chunkX, chunkZ, event));
+                overworld(world, rand, chunkX, chunkZ, generator, world.getBiome(corner.add(16, 0, 16)), decorate, order);
             } catch (RuntimeException | LinkageError e) {
                 org.kylebeep.legacyconnector.core.worldgen.GenerationFailures.report(LOG, "1.12.2 terrain event handler", null, "chunk " + chunkX + "," + chunkZ, e);
             }
@@ -108,7 +113,12 @@ public final class TerrainEvents1122 {
     static final DeniedKinds.Source KINDS = new DeniedKinds.Source() {
         @Override
         public boolean listens() {
-            return populating() || decorating();
+            return populating() || decorating() || MinecraftForge.ORE_GEN_BUS.mcc$hasListeners(OreGenEvent.GenerateMinable.class);
+        }
+
+        @Override
+        public String id() {
+            return "1.12.2";
         }
 
         private boolean populating() {
@@ -123,6 +133,19 @@ public final class TerrainEvents1122 {
 
         @Override
         public Object event(WorldGenLevel level, int chunkX, int chunkZ, DeniedKinds.Kind kind) {
+            var dimension = level.getLevel() == null ? null : level.getLevel().dimension();
+            if (dimension == net.minecraft.world.level.Level.END) return null;
+            if (dimension == net.minecraft.world.level.Level.NETHER) {
+                return switch (kind) {
+                    case NETHER_LAVA -> populating() ? PopulateChunkEvent.Populate.EventType.NETHER_LAVA : null;
+                    case FIRE -> populating() ? PopulateChunkEvent.Populate.EventType.FIRE : null;
+                    case GLOWSTONE -> populating() ? PopulateChunkEvent.Populate.EventType.GLOWSTONE : null;
+                    case NETHER_MAGMA -> populating() ? PopulateChunkEvent.Populate.EventType.NETHER_MAGMA : null;
+                    case NETHER_LAVA2 -> populating() ? PopulateChunkEvent.Populate.EventType.NETHER_LAVA2 : null;
+                    case SHROOM -> decorating() ? DecorateBiomeEvent.Decorate.EventType.SHROOM : null;
+                    default -> null;
+                };
+            }
             Object populate = switch (kind) {
                 case DUNGEON -> PopulateChunkEvent.Populate.EventType.DUNGEON;
                 case ICE -> PopulateChunkEvent.Populate.EventType.ICE;
@@ -152,13 +175,43 @@ public final class TerrainEvents1122 {
                 case REED -> DecorateBiomeEvent.Decorate.EventType.REED;
                 case PUMPKIN -> DecorateBiomeEvent.Decorate.EventType.PUMPKIN;
                 case CACTUS -> DecorateBiomeEvent.Decorate.EventType.CACTUS;
-                case DUNGEON, ICE, LAVA_LAKE -> null;
+                case DUNGEON, ICE, LAVA_LAKE, NETHER_LAVA, FIRE, GLOWSTONE, NETHER_MAGMA, NETHER_LAVA2 -> null;
             };
         }
 
         @Override
         public boolean denies(WorldGenLevel level, int chunkX, int chunkZ, Object event) {
             boolean[] denied = new boolean[1];
+            populating(level, chunkX, chunkZ, world -> {
+                Random rand = populateRandom(DimensionSeed.of(level, world::getSeed), chunkX, chunkZ);
+                // decoration kinds each draw their own numbers: handlers that build something would put all of it at one spot otherwise
+                if (event instanceof DecorateBiomeEvent.Decorate.EventType type) rand.setSeed(rand.nextLong() + type.ordinal() * 0x9E3779B97F4A7C15L);
+                exclusive(() -> denied[0] = event instanceof PopulateChunkEvent.Populate.EventType populate
+                        ? !TerrainGen.populate(GeneratorProviders1122.forWorld(world, null), world, rand, chunkX, chunkZ, false, populate)
+                        : event instanceof DecorateBiomeEvent.Decorate.EventType type ? !TerrainGen.decorate(world, rand, new ChunkPos(chunkX, chunkZ), type)
+                        : !ore(world, rand, chunkX, chunkZ, event == Step.MORE_GOLD ? OreGenEvent.GenerateMinable.EventType.GOLD : (OreGenEvent.GenerateMinable.EventType) event));
+            });
+            return denied[0];
+        }
+
+        @Override
+        public void before(WorldGenLevel level, int chunkX, int chunkZ, Object event, EventOrder order) {
+            var dimension = level.getLevel().dimension();
+            boolean nether = dimension == net.minecraft.world.level.Level.NETHER;
+            var early = order.early(leading(event, nether));
+            boolean decorate = !LegacyBiomes1122.isLegacyChunk(level, chunkX, chunkZ);
+            populating(level, chunkX, chunkZ, world -> {
+                Random rand = order.random(() -> populateRandom(DimensionSeed.of(level, world::getSeed), chunkX, chunkZ));
+                IChunkGenerator generator = GeneratorProviders1122.forWorld(world, null);
+                exclusive(() -> {
+                    if (nether) nether(world, rand, chunkX, chunkZ, generator, early);
+                    else if (dimension == net.minecraft.world.level.Level.END) end(world, rand, chunkX, chunkZ, generator, decorate, early);
+                    else overworld(world, rand, chunkX, chunkZ, generator, world.getBiome(new BlockPos((chunkX << 4) + 16, 0, (chunkZ << 4) + 16)), decorate, early);
+                });
+            });
+        }
+
+        private void populating(WorldGenLevel level, int chunkX, int chunkZ, java.util.function.Consumer<World> events) {
             try (var step = WorldBridge1122.generation(level)) {
                 World world = step.world();
                 try {
@@ -169,19 +222,56 @@ public final class TerrainEvents1122 {
                 }
                 legacyconnector.v1_12_2.net.minecraft.world.chunk.Chunk.mcc$beginPopulating(chunkX, chunkZ);
                 try {
-                    Random rand = populateRandom(org.kylebeep.legacyconnector.core.worldgen.DimensionSeed.of(level, world::getSeed), chunkX, chunkZ);
-                    // decoration kinds each draw their own numbers: handlers that build something would put all of it at one spot otherwise
-                    if (event instanceof DecorateBiomeEvent.Decorate.EventType type) rand.setSeed(rand.nextLong() + type.ordinal() * 0x9E3779B97F4A7C15L);
-                    exclusive(() -> denied[0] = event instanceof PopulateChunkEvent.Populate.EventType populate
-                            ? !TerrainGen.populate(GeneratorProviders1122.forWorld(world, null), world, rand, chunkX, chunkZ, false, populate)
-                            : !TerrainGen.decorate(world, rand, new ChunkPos(chunkX, chunkZ), (DecorateBiomeEvent.Decorate.EventType) event));
+                    events.accept(world);
                 } finally {
                     legacyconnector.v1_12_2.net.minecraft.world.chunk.Chunk.mcc$endPopulating();
                 }
             }
-            return denied[0];
         }
     };
+
+    /** {@code BiomeDecorator.generateOres}. */
+    private static final java.util.List<OreGenEvent.GenerateMinable.EventType> ORES = java.util.List.of(
+            OreGenEvent.GenerateMinable.EventType.DIRT, OreGenEvent.GenerateMinable.EventType.GRAVEL, OreGenEvent.GenerateMinable.EventType.DIORITE,
+            OreGenEvent.GenerateMinable.EventType.GRANITE, OreGenEvent.GenerateMinable.EventType.ANDESITE, OreGenEvent.GenerateMinable.EventType.COAL,
+            OreGenEvent.GenerateMinable.EventType.IRON, OreGenEvent.GenerateMinable.EventType.GOLD, OreGenEvent.GenerateMinable.EventType.REDSTONE,
+            OreGenEvent.GenerateMinable.EventType.DIAMOND, OreGenEvent.GenerateMinable.EventType.LAPIS);
+
+    /** {@code ChunkGeneratorHell.populate}, up to its last question. */
+    private static final java.util.List<Object> NETHER = java.util.List.of(Step.PRE, PopulateChunkEvent.Populate.EventType.NETHER_LAVA,
+            PopulateChunkEvent.Populate.EventType.FIRE, PopulateChunkEvent.Populate.EventType.GLOWSTONE, Step.POPULATED, Step.DECORATE_PRE,
+            DecorateBiomeEvent.Decorate.EventType.SHROOM, OreGenEvent.GenerateMinable.EventType.QUARTZ, PopulateChunkEvent.Populate.EventType.NETHER_MAGMA,
+            PopulateChunkEvent.Populate.EventType.NETHER_LAVA2);
+
+    /**
+     * What goes out before a question that comes with its feature. In the Nether all that stood before it. In the overworld and the End the population's
+     * beginning and the ores; one decoration kind does not bring the others, whose handlers plant on the finished ground, and what a biome's class asked
+     * besides its decorator waits too ({@link #roof}). Rocks, ice spikes, wells and fossils are made before the ores today, so they do not bring those.
+     */
+    static java.util.function.Predicate<Object> leading(Object event, boolean nether) {
+        if (nether) {
+            int at = NETHER.indexOf(event);
+            return step -> NETHER.indexOf(step) >= 0 && NETHER.indexOf(step) <= at;
+        }
+        var lava = PopulateChunkEvent.Populate.EventType.LAVA;
+        var dungeon = PopulateChunkEvent.Populate.EventType.DUNGEON;
+        java.util.List<Object> steps = new java.util.ArrayList<>(java.util.List.of(Step.PRE, Step.LAKE));
+        if (event == lava) return steps::contains;
+        steps.addAll(java.util.List.of(Step.LAVA_LAKE, lava));
+        if (event == dungeon) return steps::contains;
+        steps.add(dungeon);
+        if (event == DecorateBiomeEvent.Decorate.EventType.ROCK || event == DecorateBiomeEvent.Decorate.EventType.ICE
+                || event == DecorateBiomeEvent.Decorate.EventType.DESERT_WELL || event == DecorateBiomeEvent.Decorate.EventType.FOSSIL) return steps::contains;
+        steps.addAll(java.util.List.of(Step.DECORATE_PRE, Step.ORE_PRE));
+        int ore = ORES.indexOf(event);
+        steps.addAll(ore < 0 ? ORES : ORES.subList(0, ore + 1));
+        if (!(event instanceof OreGenEvent.GenerateMinable.EventType) && event != Step.MORE_GOLD) steps.add(Step.ORE_POST);
+        return steps::contains;
+    }
+
+    private static boolean ore(World world, Random rand, int chunkX, int chunkZ, OreGenEvent.GenerateMinable.EventType type) {
+        return TerrainGen.generateOre(world, rand, VanillaOreGate1122.generator(type), new BlockPos(chunkX << 4, 0, chunkZ << 4), type);
+    }
 
     private static final DecorateBiomeEvent.Decorate.EventType[] DECORATIONS = {
         DecorateBiomeEvent.Decorate.EventType.SAND, DecorateBiomeEvent.Decorate.EventType.CLAY, DecorateBiomeEvent.Decorate.EventType.SAND_PASS2,
@@ -193,40 +283,56 @@ public final class TerrainEvents1122 {
     /**
      * What {@code ChunkGeneratorOverworld.populate} and the biome decorator it runs posted, with 1.12.2's default generator settings: a water lake was
      * asked for in one of four chunks and never in a desert, a lava lake in one of eight. The decorator gave no placement position. Ice spikes, rocks,
-     * wells and fossils were asked for in their own biomes only; a kind in {@code asked} already went out with its modern feature.
+     * wells and fossils were asked for in their own biomes only; {@code order} knows what went out with a modern feature.
      * The kinds a biome's own class asked for once more ({@link #before}, {@link #roof}, a jungle's melon and vines) went out besides the decorator's.
      */
     static void overworld(World world, Random rand, int chunkX, int chunkZ, IChunkGenerator generator, Biome biome, boolean decorate,
-            java.util.function.Predicate<Object> asked) {
-        MinecraftForge.EVENT_BUS.post(new PopulateChunkEvent.Pre(generator, world, rand, chunkX, chunkZ, false));
-        if (biome != Biomes.DESERT && biome != Biomes.DESERT_HILLS && rand.nextInt(4) == 0) {
+            EventOrder order) {
+        if (order.due(Step.PRE)) MinecraftForge.EVENT_BUS.post(new PopulateChunkEvent.Pre(generator, world, rand, chunkX, chunkZ, false));
+        if (order.due(Step.LAKE) && biome != Biomes.DESERT && biome != Biomes.DESERT_HILLS && rand.nextInt(4) == 0) {
             TerrainGen.populate(generator, world, rand, chunkX, chunkZ, false, PopulateChunkEvent.Populate.EventType.LAKE);
         }
-        if (rand.nextInt(8) == 0 && !asked.test(PopulateChunkEvent.Populate.EventType.LAVA)) TerrainGen.populate(generator, world, rand, chunkX, chunkZ, false, PopulateChunkEvent.Populate.EventType.LAVA);
-        if (!asked.test(PopulateChunkEvent.Populate.EventType.DUNGEON)) TerrainGen.populate(generator, world, rand, chunkX, chunkZ, false, PopulateChunkEvent.Populate.EventType.DUNGEON);
-        if (decorate) decoration(world, rand, chunkX, chunkZ, biome, asked);
+        if (order.due(Step.LAVA_LAKE) && rand.nextInt(8) == 0) populate(world, rand, chunkX, chunkZ, generator, PopulateChunkEvent.Populate.EventType.LAVA, order);
+        populate(world, rand, chunkX, chunkZ, generator, PopulateChunkEvent.Populate.EventType.DUNGEON, order);
+        if (decorate) decoration(world, rand, chunkX, chunkZ, biome, order);
+        if (!order.whole()) return;
         if (!TerrainGen.populate(generator, world, rand, chunkX, chunkZ, false, PopulateChunkEvent.Populate.EventType.ANIMALS))
             org.kylebeep.legacyconnector.core.worldgen.RefusedAnimals.refuse(world.mcc$access(), chunkX, chunkZ);
-        if (!asked.test(PopulateChunkEvent.Populate.EventType.ICE)) TerrainGen.populate(generator, world, rand, chunkX, chunkZ, false, PopulateChunkEvent.Populate.EventType.ICE);
+        populate(world, rand, chunkX, chunkZ, generator, PopulateChunkEvent.Populate.EventType.ICE, order);
         MinecraftForge.EVENT_BUS.post(new PopulateChunkEvent.Post(generator, world, rand, chunkX, chunkZ, false));
     }
 
+    private static void populate(World world, Random rand, int chunkX, int chunkZ, IChunkGenerator generator, PopulateChunkEvent.Populate.EventType type,
+            EventOrder order) {
+        order.ask(type, () -> TerrainGen.populate(generator, world, rand, chunkX, chunkZ, false, type));
+    }
+
     /** What the biome's {@code decorate} posted. */
-    private static void decoration(World world, Random rand, int chunkX, int chunkZ, Biome biome,
-            java.util.function.Predicate<Object> asked) {
+    private static void decoration(World world, Random rand, int chunkX, int chunkZ, Biome biome, EventOrder order) {
         ChunkPos chunk = new ChunkPos(chunkX, chunkZ);
         BlockPos corner = chunk.getBlock(0, 0, 0);
-        if (biome == Biomes.MUTATED_ICE_FLATS) decorate(world, rand, chunk, DecorateBiomeEvent.Decorate.EventType.ICE, asked);
-        if (biome == Biomes.REDWOOD_TAIGA || biome == Biomes.REDWOOD_TAIGA_HILLS || biome == Biomes.MUTATED_REDWOOD_TAIGA
-                || biome == Biomes.MUTATED_REDWOOD_TAIGA_HILLS) decorate(world, rand, chunk, DecorateBiomeEvent.Decorate.EventType.ROCK, asked);
-        if (biome == Biomes.ROOFED_FOREST || biome == Biomes.MUTATED_ROOFED_FOREST) roof(world, rand, chunk);
-        for (var type : before(biome, corner)) TerrainGen.decorate(world, rand, chunk, type);
-        MinecraftForge.EVENT_BUS.post(new DecorateBiomeEvent.Pre(world, rand, chunk));
-        ores(world, rand, chunkX, chunkZ);
-        for (var type : DECORATIONS) decorate(world, rand, chunk, type, asked);
+        if (order.whole()) {
+            if (biome == Biomes.MUTATED_ICE_FLATS) decorate(world, rand, chunk, DecorateBiomeEvent.Decorate.EventType.ICE, order);
+            if (biome == Biomes.REDWOOD_TAIGA || biome == Biomes.REDWOOD_TAIGA_HILLS || biome == Biomes.MUTATED_REDWOOD_TAIGA
+                    || biome == Biomes.MUTATED_REDWOOD_TAIGA_HILLS) decorate(world, rand, chunk, DecorateBiomeEvent.Decorate.EventType.ROCK, order);
+            if (biome == Biomes.ROOFED_FOREST || biome == Biomes.MUTATED_ROOFED_FOREST) roof(world, rand, chunk);
+            for (var type : before(biome, corner)) TerrainGen.decorate(world, rand, chunk, type);
+        }
+        if (order.due(Step.DECORATE_PRE)) MinecraftForge.EVENT_BUS.post(new DecorateBiomeEvent.Pre(world, rand, chunk));
+        ores(world, rand, chunkX, chunkZ, order);
+        if (!order.whole()) return;
+        if (biome instanceof legacyconnector.v1_12_2.net.minecraft.world.biome.BiomeMesa)
+            order.ask(Step.MORE_GOLD, () -> ore(world, rand, chunkX, chunkZ, OreGenEvent.GenerateMinable.EventType.GOLD));
+        for (var type : DECORATIONS) decorate(world, rand, chunk, type, order);
         MinecraftForge.EVENT_BUS.post(new DecorateBiomeEvent.Post(world, rand, chunk));
         // the emeralds and silverfish of the hills had an ore Pre and Post of their own: a mod that makes ore there had two tries
-        if (biome instanceof legacyconnector.v1_12_2.net.minecraft.world.biome.BiomeHills) ores(world, rand, chunkX, chunkZ);
+        if (biome instanceof legacyconnector.v1_12_2.net.minecraft.world.biome.BiomeHills) {
+            MinecraftForge.ORE_GEN_BUS.post(new OreGenEvent.Pre(world, rand, corner));
+            for (var type : java.util.List.of(OreGenEvent.GenerateMinable.EventType.EMERALD, OreGenEvent.GenerateMinable.EventType.SILVERFISH)) {
+                order.ask(type, () -> ore(world, rand, chunkX, chunkZ, type));
+            }
+            MinecraftForge.ORE_GEN_BUS.post(new OreGenEvent.Post(world, rand, corner));
+        }
         if (biome instanceof BiomeJungle) { // its melon and its vines
             int x = rand.nextInt(16) + 8, z = rand.nextInt(16) + 8;
             BlockPos at = corner.add(x, rand.nextInt(Math.max(1, world.getHeight(corner.add(x, 0, z)).getY() * 2)), z);
@@ -234,9 +340,9 @@ public final class TerrainEvents1122 {
             TerrainGen.decorate(world, rand, chunk, DecorateBiomeEvent.Decorate.EventType.GRASS);
         }
         boolean desert = biome == Biomes.DESERT || biome == Biomes.DESERT_HILLS || biome == Biomes.MUTATED_DESERT;
-        if (desert) decorate(world, rand, chunk, DecorateBiomeEvent.Decorate.EventType.DESERT_WELL, asked);
+        if (desert) decorate(world, rand, chunk, DecorateBiomeEvent.Decorate.EventType.DESERT_WELL, order);
         if (desert || biome == Biomes.SWAMPLAND || biome == Biomes.MUTATED_SWAMPLAND) {
-            decorate(world, rand, chunk, DecorateBiomeEvent.Decorate.EventType.FOSSIL, asked);
+            decorate(world, rand, chunk, DecorateBiomeEvent.Decorate.EventType.FOSSIL, order);
         }
     }
 
@@ -271,8 +377,8 @@ public final class TerrainEvents1122 {
     }
 
     private static void decorate(World world, Random rand, ChunkPos chunk, DecorateBiomeEvent.Decorate.EventType type,
-            java.util.function.Predicate<Object> asked) {
-        if (!asked.test(type)) TerrainGen.decorate(world, rand, chunk, type);
+            EventOrder order) {
+        order.ask(type, () -> TerrainGen.decorate(world, rand, chunk, type));
     }
 
     /**
@@ -280,34 +386,36 @@ public final class TerrainEvents1122 {
      * decorates without asking for the dimension built its content into the void there (#307).
      * The decorator of a mod's biome posts the ore events itself ({@code ores} false).
      */
-    static void end(World world, Random rand, int chunkX, int chunkZ, IChunkGenerator generator, boolean ores) {
-        MinecraftForge.EVENT_BUS.post(new PopulateChunkEvent.Pre(generator, world, rand, chunkX, chunkZ, false));
-        if (ores) ores(world, rand, chunkX, chunkZ);
-        MinecraftForge.EVENT_BUS.post(new PopulateChunkEvent.Post(generator, world, rand, chunkX, chunkZ, false));
+    static void end(World world, Random rand, int chunkX, int chunkZ, IChunkGenerator generator, boolean ores, EventOrder order) {
+        if (order.due(Step.PRE)) MinecraftForge.EVENT_BUS.post(new PopulateChunkEvent.Pre(generator, world, rand, chunkX, chunkZ, false));
+        if (ores) ores(world, rand, chunkX, chunkZ, order);
+        if (order.whole()) MinecraftForge.EVENT_BUS.post(new PopulateChunkEvent.Post(generator, world, rand, chunkX, chunkZ, false));
     }
 
-    private static void ores(World world, Random rand, int chunkX, int chunkZ) {
+    private static void ores(World world, Random rand, int chunkX, int chunkZ, EventOrder order) {
         BlockPos corner = new BlockPos(chunkX << 4, 0, chunkZ << 4);
-        MinecraftForge.ORE_GEN_BUS.post(new OreGenEvent.Pre(world, rand, corner));
-        MinecraftForge.ORE_GEN_BUS.post(new OreGenEvent.Post(world, rand, corner));
+        if (order.due(Step.ORE_PRE)) MinecraftForge.ORE_GEN_BUS.post(new OreGenEvent.Pre(world, rand, corner));
+        for (var type : ORES) order.ask(type, () -> ore(world, rand, chunkX, chunkZ, type));
+        if (order.due(Step.ORE_POST)) MinecraftForge.ORE_GEN_BUS.post(new OreGenEvent.Post(world, rand, corner));
     }
 
     /**
      * What Forge 1.12.2's {@code ChunkGeneratorHell.populate} posted: populate Post before the decoration, only the kinds it makes itself, and no ore
-     * Pre and Post (the Nether's biome decorator did nothing). The quartz event goes out with the modern feature ({@link VanillaOreGate1122}).
+     * Pre and Post (the Nether's biome decorator did nothing). It asked for one ore, its quartz.
      */
-    static void nether(World world, Random rand, int chunkX, int chunkZ, IChunkGenerator generator) {
+    static void nether(World world, Random rand, int chunkX, int chunkZ, IChunkGenerator generator, EventOrder order) {
         ChunkPos chunk = new ChunkPos(chunkX, chunkZ);
-        MinecraftForge.EVENT_BUS.post(new PopulateChunkEvent.Pre(generator, world, rand, chunkX, chunkZ, false));
-        TerrainGen.populate(generator, world, rand, chunkX, chunkZ, false, PopulateChunkEvent.Populate.EventType.NETHER_LAVA);
-        TerrainGen.populate(generator, world, rand, chunkX, chunkZ, false, PopulateChunkEvent.Populate.EventType.FIRE);
-        TerrainGen.populate(generator, world, rand, chunkX, chunkZ, false, PopulateChunkEvent.Populate.EventType.GLOWSTONE);
-        MinecraftForge.EVENT_BUS.post(new PopulateChunkEvent.Post(generator, world, rand, chunkX, chunkZ, false));
-        MinecraftForge.EVENT_BUS.post(new DecorateBiomeEvent.Pre(world, rand, chunk));
-        TerrainGen.decorate(world, rand, chunk, DecorateBiomeEvent.Decorate.EventType.SHROOM);
-        TerrainGen.populate(generator, world, rand, chunkX, chunkZ, false, PopulateChunkEvent.Populate.EventType.NETHER_MAGMA);
-        TerrainGen.populate(generator, world, rand, chunkX, chunkZ, false, PopulateChunkEvent.Populate.EventType.NETHER_LAVA2);
-        MinecraftForge.EVENT_BUS.post(new DecorateBiomeEvent.Post(world, rand, chunk));
+        if (order.due(Step.PRE)) MinecraftForge.EVENT_BUS.post(new PopulateChunkEvent.Pre(generator, world, rand, chunkX, chunkZ, false));
+        populate(world, rand, chunkX, chunkZ, generator, PopulateChunkEvent.Populate.EventType.NETHER_LAVA, order);
+        populate(world, rand, chunkX, chunkZ, generator, PopulateChunkEvent.Populate.EventType.FIRE, order);
+        populate(world, rand, chunkX, chunkZ, generator, PopulateChunkEvent.Populate.EventType.GLOWSTONE, order);
+        if (order.due(Step.POPULATED)) MinecraftForge.EVENT_BUS.post(new PopulateChunkEvent.Post(generator, world, rand, chunkX, chunkZ, false));
+        if (order.due(Step.DECORATE_PRE)) MinecraftForge.EVENT_BUS.post(new DecorateBiomeEvent.Pre(world, rand, chunk));
+        decorate(world, rand, chunk, DecorateBiomeEvent.Decorate.EventType.SHROOM, order);
+        order.ask(OreGenEvent.GenerateMinable.EventType.QUARTZ, () -> ore(world, rand, chunkX, chunkZ, OreGenEvent.GenerateMinable.EventType.QUARTZ));
+        populate(world, rand, chunkX, chunkZ, generator, PopulateChunkEvent.Populate.EventType.NETHER_MAGMA, order);
+        populate(world, rand, chunkX, chunkZ, generator, PopulateChunkEvent.Populate.EventType.NETHER_LAVA2, order);
+        if (order.whole()) MinecraftForge.EVENT_BUS.post(new DecorateBiomeEvent.Post(world, rand, chunk));
     }
 
     /**

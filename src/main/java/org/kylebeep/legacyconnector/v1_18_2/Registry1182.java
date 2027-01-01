@@ -97,7 +97,7 @@ public final class Registry1182 {
         installedModIds = List.copyOf(modIds);
         layerBus.addListener((RegisterEvent e) -> post(e, modIds));
         // the LOW and LOWEST handlers of the legacy events posted so far: by this phase every mod's deferred register has registered its entries
-        layerBus.addListener(net.neoforged.bus.api.EventPriority.LOW, (RegisterEvent e) -> postLate(modIds));
+        layerBus.addListener(net.neoforged.bus.api.EventPriority.LOW, (RegisterEvent e) -> postLate(modIds, e.getRegistryKey()));
         // Forge 40 fluid attributes become fluid types, registered after the fluids
         layerBus.addListener(org.kylebeep.legacyconnector.v1_18_2.fluids.Fluids1182::register);
         // BiomeLoadingEvent through a biome modifier of the layer
@@ -288,6 +288,13 @@ public final class Registry1182 {
         postLegacy(key, modIds, LATE_PHASES);
         afterDispatch(key);
         org.kylebeep.legacyconnector.v1_20_1.ObjectHolders1201.inject();
+        org.kylebeep.legacyconnector.v1_20_1.ObjectHolders1201.registered(forgeName(key));
+    }
+
+    /** The name Forge gave the registry ({@link #FORGE_NAMES}), else the registry's own. */
+    private static net.minecraft.resources.ResourceLocation forgeName(ResourceKey<? extends Registry<?>> key) {
+        String name = FORGE_NAMES.get(key);
+        return name == null ? key.location() : net.minecraft.resources.ResourceLocation.parse(name);
     }
 
     private static volatile List<String> installedModIds;
@@ -426,6 +433,11 @@ public final class Registry1182 {
 
     /** The LOW and LOWEST part of the legacy events posted since the last call (and the hooks that run once every mod has had the whole event). */
     static void postLate(Collection<String> modIds) {
+        postLate(modIds, null);
+    }
+
+    /** {@code running}: the registry whose {@code RegisterEvent} is being posted (its handlers run once that is over), or null. */
+    private static void postLate(Collection<String> modIds, ResourceKey<? extends Registry<?>> running) {
         List<ResourceKey<? extends Registry<?>>> late;
         synchronized (PENDING_LATE) {
             if (PENDING_LATE.isEmpty()) return;
@@ -439,6 +451,7 @@ public final class Registry1182 {
         // Forge filled @ObjectHolder fields after each registry's event. A late part posted after the last RegisterEvent (a mod's own registry,
         // Common Capabilities' ingredient components) had no fill until load complete, after the mod's common setup read the field (null)
         org.kylebeep.legacyconnector.v1_20_1.ObjectHolders1201.inject();
+        for (ResourceKey<? extends Registry<?>> key : late) if (!key.equals(running)) org.kylebeep.legacyconnector.v1_20_1.ObjectHolders1201.registered(forgeName(key));
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})

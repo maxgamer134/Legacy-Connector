@@ -80,7 +80,7 @@ net/minecraft/world/level/levelgen/feature/VoidStartPlatformFeature	PLATFORM_ORI
 net/minecraft/world/level/levelgen/feature/foliageplacers/FoliagePlacer$FoliageAttachment	foliagePos	()Lnet/minecraft/core/BlockPos;	pos	gen
 net/minecraft/world/level/levelgen/feature/foliageplacers/FoliagePlacer$FoliageAttachment	foliagePos	:Lnet/minecraft/core/BlockPos;	pos	gen
 net/minecraft/world/level/levelgen/structure/MineShaftPieces$MineShaftCorridor	placeCobWeb	(Lnet/minecraft/world/level/WorldGenLevel;Lnet/minecraft/world/level/levelgen/structure/BoundingBox;Ljava/util/Random;FIII)V	maybePlaceCobWeb	gen
-net/minecraft/world/level/levelgen/structure/StructureStart	boundingBox	:Lnet/minecraft/world/level/levelgen/structure/BoundingBox;	cachedBoundingBox	gen
+net/minecraft/world/level/levelgen/structure/StructureStart	boundingBox	:Lnet/minecraft/world/level/levelgen/structure/BoundingBox;	boundingBox	hand
 net/minecraft/world/level/pathfinder/WalkNodeEvaluator	getLandNode	(IIIIDLnet/minecraft/core/Direction;Lnet/minecraft/world/level/pathfinder/BlockPathTypes;)Lnet/minecraft/world/level/pathfinder/Node;	findAcceptedNode	gen
 net/minecraft/world/level/saveddata/maps/MapItemSavedData	setDirty	(II)V	setColorsDirty	gen
 net/minecraft/world/level/saveddata/maps/MapItemSavedData$HoldingPlayer	markDirty	(II)V	markColorsDirty	gen
@@ -135,3 +135,6 @@ net/minecraft/client/particle/ParticleEngine	renderParticles	(Lcom/mojang/blaze3
 net/minecraft/util/IntRange	getMinInclusive	()I	getMinValue	hand
 net/minecraft/util/IntRange	getMaxInclusive	()I	getMaxValue	hand
 net/minecraft/world/entity/LivingEntity	canSee	(Lnet/minecraft/world/entity/Entity;)Z	hasLineOfSight	hand
+# 1.16's IntLimiter.clamp(min, max) is IntRange.range
+net/minecraft/world/level/storage/loot/IntRange	clamp	*	range	hand
+net/minecraft/world/level/storage/loot/IntLimiter	clamp	*	range	hand

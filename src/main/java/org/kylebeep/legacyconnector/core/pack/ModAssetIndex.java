@@ -232,11 +232,12 @@ public final class ModAssetIndex {
     }
 
     /**
-     * The file {@code assets/<namespace>/<path>} as its mod wrote it, when the first mod file that has it kept one: the loader rewrites the models and block
-     * states of a legacy jar for the game and puts the originals under {@code legacyconnector_raw/} or {@code legacyconnector_written/}. Null for anything else.
+     * The file {@code assets/<namespace>/<path>} as its mod wrote it, when the first mod file that has it kept one: the loader rewrites the models, block
+     * states and .mcmeta files of a legacy jar for the game and puts the originals under {@code legacyconnector_raw/} or {@code legacyconnector_written/}. Null for anything else.
      */
     public static Held original(String namespace, String path) {
-        if (!path.endsWith(".json") || !path.startsWith("models/") && !path.startsWith("blockstates/") || !plain(namespace) || !plain(path)) return null;
+        boolean model = path.endsWith(".json") && (path.startsWith("models/") || path.startsWith("blockstates/"));
+        if (!model && !path.endsWith(".mcmeta") || !plain(namespace) || !plain(path)) return null;
         for (var info : inOldOrder()) {
             for (String root : KEPT) {
                 Path p = info.getFile().findResource(root, "assets", namespace, path);
@@ -246,6 +247,30 @@ public final class ModAssetIndex {
             if (unchanged != null && Files.isRegularFile(unchanged)) return null;
         }
         return null;
+    }
+
+    /** The .mcmeta file beside a mod's file, for the mod's own code: see {@link #sections}. */
+    public static byte[] sections(Held held, String namespace, String normalized) throws IOException {
+        String below = "legacyconnector_written/assets/" + namespace + "/" + normalized + ".mcmeta";
+        Path root = held.path();
+        for (int up = 2 + normalized.split("/").length; up > 0 && root != null; up--) root = root.getParent();
+        return sections(root == null ? held.path().getFileSystem().getPath(below) : root.resolve(below), held.meta());
+    }
+
+    /**
+     * What a mod's code reads of a file's sections: the file as the mod wrote it (an animation's {@code width}, which the game's copy leaves out), as long
+     * as it can be read, else the game's copy. Null without either.
+     */
+    public static byte[] sections(Path written, Path game) throws IOException {
+        if (written != null && Files.isRegularFile(written)) {
+            byte[] bytes = Files.readAllBytes(written);
+            try {
+                if (com.google.gson.JsonParser.parseString(new String(bytes, java.nio.charset.StandardCharsets.UTF_8)).isJsonObject()) return bytes;
+            } catch (RuntimeException e) {
+                // text after the end, a file cut off: the game's copy was mended
+            }
+        }
+        return game != null && Files.isRegularFile(game) ? Files.readAllBytes(game) : null;
     }
 
     private static final String[] KEPT = {"legacyconnector_raw", "legacyconnector_written"};

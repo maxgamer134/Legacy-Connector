@@ -100,10 +100,9 @@ public class Profiler {
         startSection(name);
     }
 
-    /** The share of {@code section}'s time each of its direct parts took, the rest as "unspecified"; null while the profiler is off, as in 1.7.10. */
+    /** The share of {@code section}'s time each of its direct parts took, the rest as "unspecified", after the section's own line, whose name ends with a dot; null while the profiler is off, as in 1.7.10. */
     public synchronized List getProfilingData(String section) {
         if (!profilingEnabled) return null;
-        String asked = section;
         long root = profilingMap.get("root") instanceof Long l ? l : 0L;
         long whole = profilingMap.get(section) instanceof Long l ? l : -1L;
         List<Result> out = new ArrayList<>();
@@ -126,7 +125,7 @@ public class Profiler {
         }
         if (sum > parts) out.add(new Result("unspecified", (sum - parts) * 100.0D / sum, (sum - parts) * 100.0D / root));
         java.util.Collections.sort(out);
-        out.add(0, new Result(asked, 100.0D, sum * 100.0D / root));
+        out.add(0, new Result(section, 100.0D, sum * 100.0D / root));
         return out;
     }
 

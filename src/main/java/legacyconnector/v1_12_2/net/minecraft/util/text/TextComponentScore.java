@@ -46,9 +46,12 @@ public class TextComponentScore extends TextComponentBase {
         return copy;
     }
 
+    /** A resolved score is its number: 1.12.2 sent that value to the client with the text, and the game's own score text is empty there. */
     @Override
     public net.minecraft.network.chat.MutableComponent mcc$modern() {
-        var out = net.minecraft.network.chat.Component.score(name, objective).setStyle(getStyle().mcc$modern());
+        boolean resolved = value != null && !value.isEmpty();
+        var out = (resolved ? net.minecraft.network.chat.Component.literal(value) : net.minecraft.network.chat.Component.score(name, objective))
+                .setStyle(getStyle().mcc$modern());
         for (ITextComponent s : getSiblings()) out.append(s.mcc$modern());
         return out;
     }

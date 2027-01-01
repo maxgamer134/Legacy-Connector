@@ -427,10 +427,11 @@ public final class SecondWorldView {
 
     /** A block entity of the frame is drawn with this pose (before its translation): diagnostics. */
     public static void probeBlockEntity(net.minecraft.world.level.block.entity.BlockEntity be, com.mojang.blaze3d.vertex.PoseStack pose) {
-        if (probeRotation == null || PROBE.length() > 900) return;
-        var m = pose.last().pose();
+        if (probeRotation == null) return;
         var p = be.getBlockPos();
-        if (probeFirst == null) probeFirst = p.immutable();
+        if (probeFirst == null) probeFirst = p.immutable(); // also when the batches' notes have filled the text
+        if (PROBE.length() > 900) return;
+        var m = pose.last().pose();
         // renderLevel translated the pose by (pos - camera position): the camera position it used, against this frame's camera
         PROBE.append(String.format(java.util.Locale.ROOT, " be %s translate %.3f %.3f %.3f usedCamera %.3f %.3f %.3f frameCamera %.3f %.3f %.3f rotation %.2f %.2f %.2f / %.2f %.2f %.2f / %.2f %.2f %.2f",
                 p.toShortString(), m.m30(), m.m31(), m.m32(), p.getX() - m.m30(), p.getY() - m.m31(), p.getZ() - m.m32(),

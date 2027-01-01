@@ -83,6 +83,10 @@ public final class ConnectionExchange {
         if (context.flow().isClientbound()) context.reply(own.get());
     }
 
+    static void forget(Connection connection) {
+        connection.channel().attr(DATA).set(null);
+    }
+
     static ConnectionData of(Connection connection) {
         return connection.channel().attr(DATA).get();
     }

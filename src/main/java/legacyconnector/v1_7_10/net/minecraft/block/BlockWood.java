@@ -30,6 +30,11 @@ public class BlockWood extends Block {
         return field_150095_b[meta];
     }
 
+    /** The woods of the mod's time: four up to 1.6.4. */
+    private int mcc$woods() {
+        return mcc$before17() ? 4 : field_150096_a.length;
+    }
+
     @Override
     public int damageDropped(int meta) {
         return meta;
@@ -37,7 +42,7 @@ public class BlockWood extends Block {
 
     @Override
     public void getSubBlocks(Item item, CreativeTabs tab, List list) {
-        for (int i = 0; i < field_150096_a.length; ++i) list.add(new ItemStack(item, 1, i));
+        for (int i = 0, n = mcc$woods(); i < n; ++i) list.add(new ItemStack(item, 1, i));
     }
 
     @Override
@@ -49,7 +54,7 @@ public class BlockWood extends Block {
 
     @Override
     public void registerBlockIcons(IIconRegister register) {
-        field_150095_b = new IIcon[field_150096_a.length];
+        field_150095_b = new IIcon[mcc$woods()];
         for (int i = 0; i < field_150095_b.length; ++i) field_150095_b[i] = register.registerIcon(getTextureName() + "_" + field_150096_a[i]);
     }
 }

@@ -65,7 +65,7 @@ public class BlockReed extends Block implements IPlantable {
 
     /** Drops the cane when it cannot stay; false then. */
     protected final boolean func_150170_e(World world, int x, int y, int z) {
-        if (canBlockStay(world, x, y, z)) return true;
+        if (canBlockStay(world, x, y, z) || mcc$standsToday(world, x, y, z)) return true;
         dropBlockAsItem(world, x, y, z, world.getBlockMetadata(x, y, z), 0);
         world.setBlockToAir(x, y, z);
         return false;

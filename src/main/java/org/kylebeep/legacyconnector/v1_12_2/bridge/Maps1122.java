@@ -90,6 +90,11 @@ public final class Maps1122 {
     /** Modern maps standing in for mods' map data while the terrain is drawn (the scan keeps each player's progress in them). */
     private static final Map<MapData, MapItemSavedData> SCRATCH = Collections.synchronizedMap(new WeakHashMap<>());
 
+    static {
+        // weak keys do not free them: a modern map knows its players, they their world, and that the mods' map data
+        org.kylebeep.legacyconnector.core.WorldStateReset.onWorldLeft(SCRATCH::clear);
+    }
+
     /** Draws the terrain around the holder into a mod's map, a few columns a tick, with the modern map item's scan. */
     public static void scan(Level level, Entity viewer, MapData data) {
         if (level.isClientSide || !(viewer instanceof net.minecraft.world.entity.player.Player)

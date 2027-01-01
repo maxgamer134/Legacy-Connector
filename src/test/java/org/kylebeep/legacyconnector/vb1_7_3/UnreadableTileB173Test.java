@@ -48,4 +48,64 @@ class UnreadableTileB173Test {
             type.set(null, before);
         }
     }
+
+    public static final class Store extends BlockEntity {
+        int stored;
+
+        @Override public void readNbt(NbtCompound tag) {
+            super.readNbt(tag);
+            stored = tag.getInt("stored");
+        }
+
+        @Override public void writeNbt(NbtCompound tag) {
+            super.writeNbt(tag);
+            tag.putInt("stored", stored);
+        }
+    }
+
+    /** Its mod is not there: the data wait for it. */
+    @Test
+    void dataOfAnUnknownIdStay() throws ReflectiveOperationException {
+        var type = TileEntitiesB173.class.getDeclaredField("type");
+        type.setAccessible(true);
+        Object before = type.get(null);
+        type.set(null, BlockEntityType.Builder.of(LegacyB173BlockEntity::new, Blocks.STONE).build(null));
+        try {
+            var data = new CompoundTag();
+            data.putString("id", "gone_test_tile");
+            data.putInt("stored", 41);
+            var tag = new CompoundTag();
+            tag.put("legacy", data);
+            for (int i = 0; i < 2; i++) {
+                var host = new LegacyB173BlockEntity(BlockPos.ZERO, Blocks.STONE.defaultBlockState());
+                host.loadWithComponents(tag, RegistryAccess.EMPTY);
+                assertNull(host.legacy());
+                tag = host.saveWithoutMetadata(RegistryAccess.EMPTY).copy();
+                assertEquals(data, tag.getCompound("legacy"));
+            }
+            BlockEntity.create(Store.class, "gone_test_tile");
+            var host = new LegacyB173BlockEntity(BlockPos.ZERO, Blocks.STONE.defaultBlockState());
+            host.loadWithComponents(tag, RegistryAccess.EMPTY);
+            assertEquals(41, ((Store) host.legacy()).stored);
+
+            // the block made a new one meanwhile, which nobody used
+            var fresh = new CompoundTag();
+            for (String at : new String[] {"x", "y", "z"}) fresh.putInt(at, 0);
+            fresh.putString("id", "gone_test_tile");
+            fresh.putInt("stored", 0);
+            tag.put("mcc$unknown", data);
+            tag.put("legacy", fresh);
+            host = new LegacyB173BlockEntity(BlockPos.ZERO, Blocks.STONE.defaultBlockState());
+            host.loadWithComponents(tag, RegistryAccess.EMPTY);
+            assertEquals(41, ((Store) host.legacy()).stored);
+            fresh.putInt("stored", 7); // somebody did
+            tag.put("mcc$unknown", data);
+            host = new LegacyB173BlockEntity(BlockPos.ZERO, Blocks.STONE.defaultBlockState());
+            host.loadWithComponents(tag, RegistryAccess.EMPTY);
+            assertEquals(7, ((Store) host.legacy()).stored);
+            assertEquals(data, host.saveWithoutMetadata(RegistryAccess.EMPTY).getCompound("mcc$unknown"));
+        } finally {
+            type.set(null, before);
+        }
+    }
 }

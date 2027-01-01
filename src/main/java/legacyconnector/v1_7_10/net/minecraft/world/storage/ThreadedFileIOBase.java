@@ -63,9 +63,13 @@ public class ThreadedFileIOBase implements Runnable {
     }
 
     public void queueIO(IThreadedFileIO io) {
-        if (io == null || threadedIOQueue.contains(io)) return;
-        writeQueuedCounter++;
-        threadedIOQueue.add(io);
+        if (io == null) return;
+        // counted as one step: the server's levels save on several threads, and a lost count kept waitForFinish waiting for good
+        synchronized (threadedIOQueue) {
+            if (threadedIOQueue.contains(io)) return;
+            writeQueuedCounter++;
+            threadedIOQueue.add(io);
+        }
     }
 
     /** Blocks until every queued writer has finished. */

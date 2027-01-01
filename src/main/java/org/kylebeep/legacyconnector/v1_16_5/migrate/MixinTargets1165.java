@@ -195,9 +195,14 @@ public final class MixinTargets1165 {
         return menu.containerId;
     }
 
-    /** {@code LanguageManager.setSelected(language)} up to 1.19.3: the language of the code 1.19.4 passes; null for one the game does not have. */
+    /**
+     * {@code LanguageManager.setSelected(language)} up to 1.19.3: the language of the code 1.19.4 passes; null for one the game does not have, and while the
+     * game starts: NeoForge's manager selects the language in its own constructor, before the game holds the manager and before any language is read.
+     */
     public static net.minecraft.client.resources.language.LanguageInfo languageOf(String code) {
-        return net.minecraft.client.Minecraft.getInstance().getLanguageManager().getLanguage(code);
+        var client = net.minecraft.client.Minecraft.getInstance();
+        var languages = client == null ? null : client.getLanguageManager();
+        return languages == null ? null : languages.getLanguage(code);
     }
 
     /** 1.16 {@code TrunkPlacer.setDirtAt(level, pos)}: the level trees grow in, which 1.17 passes as a reader; null for a reader that cannot write. */

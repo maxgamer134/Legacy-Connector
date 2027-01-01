@@ -261,4 +261,11 @@ public class GuiNewChat extends Gui {
     }
 
     private static final org.apache.logging.log4j.Logger logger = org.apache.logging.log4j.LogManager.getLogger();
+
+    /** The line as the chat shows it: without its colours when the player turned them off. */
+    private String formatColors(String line) {
+        var settings = legacyconnector.v1_7_10.net.minecraft.client.Minecraft.mcc$get$gameSettings(legacyconnector.v1_7_10.net.minecraft.client.Minecraft.getMinecraft());
+        return legacyconnector.v1_7_10.net.minecraft.client.settings.GameSettings.mcc$get$chatColours(settings) ? line
+                : legacyconnector.v1_7_10.net.minecraft.util.EnumChatFormatting.getTextWithoutFormattingCodes(line);
+    }
 }

@@ -93,11 +93,22 @@ public class FMLNetworkEvent<T extends INetHandler> extends Event {
     public static class CustomPacketRegistrationEvent<S extends INetHandler> extends FMLNetworkEvent<S> {
         public final String operation;
         public final com.google.common.collect.ImmutableSet<String> registrations;
+        /** The side the channels were registered on. */
+        public final Side side;
+
+        public CustomPacketRegistrationEvent(legacyconnector.v1_7_10.net.minecraft.network.NetworkManager manager, java.util.Set<String> registrations, String operation,
+                Side side, Class<S> type) {
+            super(type.cast(manager.getNetHandler()), manager);
+            this.operation = operation;
+            this.registrations = com.google.common.collect.ImmutableSet.copyOf(registrations);
+            this.side = side;
+        }
 
         public CustomPacketRegistrationEvent(String operation, java.util.Collection<String> registrations) {
             super(null);
             this.operation = operation;
             this.registrations = com.google.common.collect.ImmutableSet.copyOf(registrations);
+            this.side = null;
         }
     }
 

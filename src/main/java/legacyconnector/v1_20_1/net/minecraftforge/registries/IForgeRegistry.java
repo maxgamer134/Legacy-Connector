@@ -150,6 +150,12 @@ public interface IForgeRegistry<V> extends Iterable<V> {
         V createMissing(ResourceLocation key, boolean isNetwork);
     }
 
+    /** Up to Forge 40: makes the entry that holds the place of a name the world has and the game lacks (not called, as {@link MissingFactory}). */
+    @FunctionalInterface
+    interface DummyFactory<V> {
+        V createDummy(ResourceLocation key);
+    }
+
     /** The vanilla registry behind this handle (not part of Forge's API). */
     Registry<V> mcc$registry();
 }

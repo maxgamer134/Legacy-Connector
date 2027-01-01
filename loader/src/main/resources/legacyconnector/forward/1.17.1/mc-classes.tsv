@@ -72,6 +72,8 @@ net/minecraft/world/level/levelgen/placement/DecorationContext	org/kylebeep/lega
 net/minecraft/world/level/levelgen/placement/SimpleFeatureDecorator	org/kylebeep/legacyconnector/v1_17_1/world/SimpleFeatureDecorator1171	hand
 net/minecraft/world/level/levelgen/placement/BaseHeightmapDecorator	org/kylebeep/legacyconnector/v1_17_1/world/BaseHeightmapDecorator1171	hand
 net/minecraft/world/level/levelgen/placement/TopSolidHeightMapDecorator	org/kylebeep/legacyconnector/v1_17_1/world/TopSolidHeightMapDecorator1171	hand
+net/minecraft/world/level/levelgen/placement/RepeatingDecorator	org/kylebeep/legacyconnector/v1_17_1/world/RepeatingDecorator1171	hand
+net/minecraft/world/level/levelgen/placement/VerticalDecorator	org/kylebeep/legacyconnector/v1_17_1/world/VerticalDecorator1171	hand
 net/minecraft/resources/RegistryLookupCodec	org/kylebeep/legacyconnector/v1_17_1/world/RegistryLookupCodec1171	hand
 # 1.16/1.17 WeightedConfiguredFeature (a random selector's weighted entry; 1.16 ConfiguredRandomFeatureList): 1.18's WeightedPlacedFeature (Features1171.weighted)
 net/minecraft/world/level/levelgen/feature/WeightedConfiguredFeature	net/minecraft/world/level/levelgen/feature/WeightedPlacedFeature	hand
@@ -191,3 +193,5 @@ net/minecraft/world/level/levelgen/feature/stateproviders/ForestFlowerProvider	o
 # the ticks of a chunk that is being generated
 net/minecraft/world/level/chunk/ProtoTickList	org/kylebeep/legacyconnector/v1_17_1/migrate/ProtoTickList1171	hand
 net/minecraft/world/level/levelgen/BaseStoneSource	org/kylebeep/legacyconnector/v1_17_1/world/BaseStoneSource1171	hand
+net/minecraft/world/level/levelgen/feature/configurations/GrowingPlantConfiguration	org/kylebeep/legacyconnector/v1_17_1/world/GrowingPlantConfiguration1171	hand
+net/minecraft/world/level/levelgen/feature/GrowingPlantFeature	org/kylebeep/legacyconnector/v1_17_1/world/GrowingPlantFeature1171	hand

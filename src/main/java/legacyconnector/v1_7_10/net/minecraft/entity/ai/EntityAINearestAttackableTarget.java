@@ -30,6 +30,13 @@ public class EntityAINearestAttackableTarget extends EntityAITarget {
         this.targetDistance = distance;
     }
 
+    /** 1.4.7 and 1.5.2, with whom it may choose (the wither spares the undead). */
+    public EntityAINearestAttackableTarget(legacyconnector.v1_7_10.net.minecraft.entity.EntityLiving e, Class<?> cls, float distance, int chance, boolean sight, boolean nearby,
+            IEntitySelector selector) {
+        this(mcc$creature(e), cls, chance, sight, nearby, selector);
+        this.targetDistance = distance;
+    }
+
     public EntityAINearestAttackableTarget(EntityCreature owner, Class<?> targetClass, int chance, boolean checkSight) {
         this(owner, targetClass, chance, checkSight, false);
     }

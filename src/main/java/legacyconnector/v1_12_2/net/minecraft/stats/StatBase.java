@@ -77,6 +77,11 @@ public class StatBase {
         return this;
     }
 
+    ITextComponent mcc$name() {
+        return statName;
+    }
+
+    /** Throws for an id that is taken, as 1.12.2 did: mods that register in a loop or twice find out so. */
     public StatBase registerStat() {
         StatList.mcc$register(this);
         return this;

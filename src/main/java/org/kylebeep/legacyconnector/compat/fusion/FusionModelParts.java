@@ -13,6 +13,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.model.data.ModelData;
 import org.joml.Vector3f;
 import org.kylebeep.legacyconnector.api.internal.InPlaceMods;
+import org.kylebeep.legacyconnector.compat.DrawnBlock;
 import org.kylebeep.legacyconnector.util.Declared;
 import org.slf4j.LoggerFactory;
 
@@ -22,7 +23,8 @@ import org.slf4j.LoggerFactory;
  * <ul>
  * <li>A block model modifier may give each model it adds a random offset of its own ({@code ModelsByRandomOffset}). The hook in
  * {@code BlockRenderer.renderModel} draws the parts one by one, each at the block's place plus its own offset, in place of the block's offset. Without
- * it the parts are drawn as one model, all at the block's offset. {@link #render} and {@link #offset} do the same in 0.8's {@code renderModel}.</li>
+ * it the parts are drawn as one model, all at the block's offset. {@link #render} and {@link #offset} do the same in 0.8's {@code renderModel},
+ * {@link #renderInContext} in that of Embeddium for 1.21.1, whose packages the mod does not know either.</li>
  * <li>The model conditions on a dimension or a biome ask the level they are given for {@code Dimensional} and {@code BiomeGetter}, which the mod's
  * mixins give to the level, vanilla's chunk region and the old Sodium's {@code WorldSlice}; both answers of the slice come from its level. For any
  * other view the dimension condition counts as the overworld and the biome condition as false. {@link #level} hands them the level behind 0.8's {@code LevelSlice}.</li>
@@ -72,6 +74,48 @@ public final class FusionModelParts {
         }
     }
 
+    /**
+     * In place of Embeddium's one call of {@code renderModel}, which has everything about the block in one object; {@code draw} makes that call. Whether
+     * the model was drawn here, part by part. The place is the object's origin plus the block's offset, so the origin moves by the difference to the part's.
+     */
+    public static boolean renderInContext(DrawnBlock context, Runnable draw) {
+        Parts mod = parts();
+        BakedModel model = context.model();
+        if (mod == null || !mod.modifier.isInstance(model)) return false;
+        try {
+            BlockState state = context.state();
+            Vec3 blockOffset = state.hasOffsetFunction() ? state.getOffset(context.localSlice(), context.pos()) : Vec3.ZERO;
+            drawInContext(mod, context, model, context.localSlice(), state, context.pos(), blockOffset, context.modelData(), draw);
+            return true;
+        } catch (InvocationTargetException e) {
+            if (e.getCause() instanceof RuntimeException thrown) throw thrown;
+            if (e.getCause() instanceof Error thrown) throw thrown;
+            throw new IllegalStateException(e.getCause());
+        } catch (ReflectiveOperationException | ClassCastException e) {
+            fail("a block model's parts keep the block's own offset", e);
+            parts = null;
+            return false;
+        }
+    }
+
+    static void drawInContext(Parts mod, Object context, BakedModel model, BlockAndTintGetter level, BlockState state, BlockPos pos, Vec3 blockOffset,
+            ModelData data, Runnable draw) throws ReflectiveOperationException {
+        Field drawn = find(context.getClass(), "model");
+        Vector3f origin = (Vector3f) find(context.getClass(), "origin").get(context);
+        Vector3f start = new Vector3f(origin);
+        try {
+            draw(mod, model, level, state, pos, blockOffset, data, part -> {
+                Vec3 own = mod.part.isInstance(part) ? mod.offset(part) : blockOffset;
+                origin.set((float) (start.x + own.x - blockOffset.x), (float) (start.y + own.y - blockOffset.y), (float) (start.z + own.z - blockOffset.z));
+                drawn.set(context, part);
+                draw.run();
+            });
+        } finally {
+            origin.set(start);
+            drawn.set(context, model);
+        }
+    }
+
     static void draw(Parts mod, BakedModel model, BlockAndTintGetter level, BlockState state, BlockPos pos, Vec3 blockOffset, ModelData data,
             Draw draw) throws ReflectiveOperationException {
         Object collected = mod.collected.get();
@@ -108,12 +152,18 @@ public final class FusionModelParts {
         }
     }
 
-    /** The level behind Sodium's slice, for the mod's dimension and biome conditions; any other view as it is. */
+    /** The level behind Sodium's or Embeddium's slice, for the mod's dimension and biome conditions; any other view as it is. */
     public static BlockAndTintGetter level(BlockAndTintGetter view) {
-        if (view == null || !view.getClass().getName().equals("net.caffeinemc.mods.sodium.client.world.LevelSlice")) return view;
+        if (view == null) return view;
+        String field = switch (view.getClass().getName()) {
+            case "net.caffeinemc.mods.sodium.client.world.LevelSlice" -> "level";
+            case "org.embeddedt.embeddium.impl.world.WorldSlice" -> "world";
+            default -> null;
+        };
+        if (field == null) return view;
         try {
             Field level = sliceLevel;
-            if (level == null) sliceLevel = level = find(view.getClass(), "level");
+            if (level == null) sliceLevel = level = find(view.getClass(), field);
             return (BlockAndTintGetter) level.get(view);
         } catch (ReflectiveOperationException | ClassCastException e) {
             return view;

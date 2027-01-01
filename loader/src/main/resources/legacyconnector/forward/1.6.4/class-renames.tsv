@@ -33,7 +33,7 @@ net/minecraft/world/biome/SpawnListEntry	net/minecraft/world/biome/BiomeGenBase$
 net/minecraft/item/EnumToolMaterial	net/minecraft/item/Item$ToolMaterial
 net/minecraft/item/EnumArmorMaterial	net/minecraft/item/ItemArmor$ArmorMaterial
 net/minecraft/block/StepSound	net/minecraft/block/Block$SoundType
-net/minecraft/block/BlockStep	net/minecraft/block/BlockSlab
+net/minecraft/block/BlockStep	net/minecraft/block/BlockStoneSlab
 net/minecraft/block/BlockHalfSlab	net/minecraft/block/BlockSlab
 net/minecraft/block/BlockOreStorage	net/minecraft/block/BlockCompressed
 net/minecraft/block/BlockPoweredOre	net/minecraft/block/BlockCompressedPowered

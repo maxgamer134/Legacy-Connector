@@ -70,6 +70,11 @@ public final class Assets1710 implements GeneratedPack.Contributor {
         if (client) org.kylebeep.legacyconnector.v1_7_10.client.LegacySprites.ModResources.mcc$reload(true);
         registerAll(blocks, items, client);
         if (client) org.kylebeep.legacyconnector.v1_7_10.client.LegacySprites.ModResources.mcc$reload(false);
+        Runnable flagsBack = () -> {};
+        if (client) {
+            org.kylebeep.legacyconnector.v1_7_10.client.LeafGraphics.tellGameLeaves(true);
+            flagsBack = org.kylebeep.legacyconnector.v1_7_10.client.LeafGraphics.asDrawn(BlockBridge.modBlocks());
+        }
         for (Block b : BlockBridge.modBlocks()) {
             try {
                 blockModels(b, out);
@@ -86,6 +91,7 @@ public final class Assets1710 implements GeneratedPack.Contributor {
                 LOG.warn("Model generation failed for {}: {}", i, e.toString(), e);
             }
         }
+        flagsBack.run(); // the mods' own handlers tell their leaves from here on
         mcc$finish(blocks, items, out);
     }
 

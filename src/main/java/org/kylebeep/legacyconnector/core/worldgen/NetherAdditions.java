@@ -26,21 +26,28 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.GenerationChunkHolder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.WorldGenRegion;
+import net.minecraft.util.RandomSource;
+import net.minecraft.util.random.WeightedRandomList;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.NaturalSpawner;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeGenerationSettings;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.biome.FixedBiomeSource;
+import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.GenerationStep;
+import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.levelgen.RandomSupport;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.XoroshiroRandomSource;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
@@ -197,6 +204,50 @@ public final class NetherAdditions {
             } else if (!id.getNamespace().equals("minecraft") && !org.kylebeep.legacyconnector.core.LegacyMods.shimHostedId(id.getNamespace())) out.add(data);
         }
         return out;
+    }
+
+    /** The game's own way to put a new chunk's creatures there; a test looks at what it is given. */
+    @FunctionalInterface
+    interface Placing {
+        void creatures(ServerLevelAccessor level, Holder<Biome> biome, ChunkPos chunk, RandomSource random);
+    }
+
+    static volatile Placing placing = NaturalSpawner::spawnMobsForChunkGeneration;
+
+    /**
+     * The creatures a new chunk starts with, which the game's generator of the Nether places in the same step: the same chance, groups, rules and random
+     * numbers, with only those of the biome's creatures that the Nether of the mod's version did not have ({@link #mobs}).
+     */
+    public void newChunksCreatures(WorldGenRegion region) {
+        List<SpawnerData> creatures = mobs(MobCategory.CREATURE);
+        if (creatures.isEmpty()) return;
+        ChunkPos at = region.getCenter();
+        WorldgenRandom random = new WorldgenRandom(new LegacyRandomSource(RandomSupport.generateUniqueSeed()));
+        random.setDecorationSeed(region.getSeed(), at.getMinBlockX(), at.getMinBlockZ());
+        placing.creatures(region, withCreatures(nether, creatures), at, random);
+    }
+
+    /**
+     * The biome as an old generator's own call for a new chunk's animals ({@code performWorldGenSpawning}) knows it: in such a Nether the game's Nether biome is
+     * without the creatures that {@link #newChunksCreatures} places, or they would come twice.
+     */
+    public static Holder<Biome> asOldCallsKnowIt(ServerLevelAccessor level, Holder<Biome> biome) {
+        if (!(level.getLevel().getChunkSource().getGenerator() instanceof Host host)) return biome;
+        NetherAdditions additions = host.mcc$netherAdditions();
+        if (additions == null || biome.value() != additions.nether.value()) return biome;
+        Set<EntityType<?>> placed = new HashSet<>();
+        for (SpawnerData data : additions.mobs(MobCategory.CREATURE)) placed.add(data.type);
+        if (placed.isEmpty()) return biome;
+        var kept = biome.value().getMobSettings().getMobs(MobCategory.CREATURE).unwrap().stream().filter(data -> !placed.contains(data.type)).toList();
+        // the game's own question about this list goes by the biome's name, which the copy has not
+        return withCreatures(biome, org.kylebeep.legacyconnector.vb1_7_3.BetaEcologyB173.population(biome, WeightedRandomList.create(kept)).unwrap());
+    }
+
+    private static Holder<Biome> withCreatures(Holder<Biome> like, List<SpawnerData> creatures) {
+        Biome biome = like.value();
+        var mobs = new MobSpawnSettings.Builder().creatureGenerationProbability(biome.getMobSettings().getCreatureProbability());
+        for (SpawnerData data : creatures) mobs.addSpawn(MobCategory.CREATURE, data);
+        return Holder.direct(new Biome(biome.getModifiedClimateSettings(), biome.getModifiedSpecialEffects(), BiomeGenerationSettings.EMPTY, mobs.build()));
     }
 
     // ------------------------------------------------------------------ structures

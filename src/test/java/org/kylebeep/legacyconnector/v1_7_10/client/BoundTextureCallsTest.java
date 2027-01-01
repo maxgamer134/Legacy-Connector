@@ -56,7 +56,22 @@ class BoundTextureCallsTest {
         assertTrue(seen.containsAll(CALLS), () -> "all of them were looked at: " + seen);
     }
 
-    /** DynamicTexture.updateDynamicTexture bound its texture and left it bound (TextureUtil.uploadTexture). */
+    /** GL took a filter given as a float for the same as one given as an int: both go through the call that remembers it for the draws. */
+    @Test
+    void aFilterGivenAsAFloatIsRememberedToo() throws Exception {
+        var method = read(SHIM + "GL11").methods.stream().filter(m -> m.name.equals("glTexParameterf")).findFirst().orElseThrow();
+        List<Object> filters = new ArrayList<>();
+        for (var insn : method.instructions) {
+            if (insn instanceof org.objectweb.asm.tree.IntInsnNode number) filters.add(number.operand);
+            if (insn instanceof MethodInsnNode call && call.owner.equals(SHIM + "GL11") && call.name.equals("glTexParameteri")) {
+                assertEquals(List.of(0x2801, 0x2800), filters, "asked for before the call");
+                return;
+            }
+        }
+        org.junit.jupiter.api.Assertions.fail("glTexParameterf does not go on to glTexParameteri: " + filters);
+    }
+
+    /** DynamicTexture.updateDynamicTexture bound its texture, set its filters to nearest and left it bound (TextureUtil.uploadTexture). */
     @Test
     void anUploadedDynamicTextureIsTheBoundOne() throws Exception {
         for (String version : List.of("v1_7_10", "v1_12_2")) {
@@ -64,9 +79,9 @@ class BoundTextureCallsTest {
                     .filter(m -> m.name.equals("updateDynamicTexture")).findFirst().orElseThrow();
             List<String> calls = new ArrayList<>();
             for (var insn : method.instructions) {
-                if (insn instanceof MethodInsnNode call && (call.name.equals("show") || call.name.equals("mcc$boundById"))) calls.add(call.name);
+                if (insn instanceof MethodInsnNode call && (call.name.equals("show") || call.name.equals("uploaded") || call.name.equals("mcc$boundById"))) calls.add(call.name);
             }
-            assertEquals(List.of("show", "mcc$boundById"), calls, version);
+            assertEquals(List.of("show", "uploaded", "mcc$boundById"), calls, version);
         }
     }
 }

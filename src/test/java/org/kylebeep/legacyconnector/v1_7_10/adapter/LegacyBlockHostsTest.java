@@ -3,6 +3,7 @@ package org.kylebeep.legacyconnector.v1_7_10.adapter;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -26,5 +27,24 @@ class LegacyBlockHostsTest {
             }
         }
         assertTrue(missing.isEmpty(), "run py -3 tools/dev/gen_block_hosts.py; not forwarded: " + missing);
+    }
+
+    /** The core's other public methods can be asked of every host too: the interface the hosts share has each of them. */
+    @Test
+    void theHostsShareTheCoresPublicMethods() {
+        List<String> missing = new ArrayList<>();
+        int asked = 0;
+        for (Method m : LegacyBlockCore.class.getDeclaredMethods()) {
+            int mods = m.getModifiers();
+            if (!Modifier.isPublic(mods) || Modifier.isStatic(mods) || m.isSynthetic() || m.isAnnotationPresent(HostOverride.class)) continue;
+            asked++;
+            try {
+                LegacyBlockHostBase.class.getDeclaredMethod(m.getName(), m.getParameterTypes());
+            } catch (NoSuchMethodException e) {
+                missing.add(m.getName());
+            }
+        }
+        assertTrue(asked > 0, "no public method found");
+        assertTrue(missing.isEmpty(), "run py -3 tools/dev/gen_block_hosts.py; not on the hosts: " + missing);
     }
 }

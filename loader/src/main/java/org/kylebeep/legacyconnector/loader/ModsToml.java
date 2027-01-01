@@ -23,18 +23,50 @@ public final class ModsToml {
      * game's class path); when it rejects the file or is not visible to the loader, the tolerant line reader below answers, as before.
      */
     public static List<Table> parse(String toml) {
+        Last last = LAST.get();
+        if (last == null || !last.text().equals(toml)) LAST.set(last = new Last(toml, read(toml)));
+        return last.tables();
+    }
+
+    /** The last file read by a thread: the version checks ask the same file a dozen times in a row. */
+    private record Last(String text, List<Table> tables) {}
+
+    private static final ThreadLocal<Last> LAST = new ThreadLocal<>();
+
+    private static List<Table> read(String toml) {
         List<Table> viaLibrary;
         try {
             viaLibrary = NightConfigReader.parse(toml);
         } catch (LinkageError e) {
             viaLibrary = null; // the reader class itself does not link without night-config (offline tools: gap survey, link check)
         }
-        return viaLibrary != null ? viaLibrary : parseTolerant(toml);
+        return List.copyOf(viaLibrary != null ? viaLibrary : parseTolerant(toml));
+    }
+
+    /** The mod a {@code [[dependencies.x]]} table belongs to, null for any other table. */
+    public static String dependencyOwner(Table t) {
+        return t.name().startsWith("dependencies.") ? t.name().substring("dependencies.".length()) : null;
+    }
+
+    /** The ids each mod of the file names as its dependencies, by the mod (the runtime calls this by name: it has no loader class to compile against). */
+    public static Map<String, List<String>> dependencyIdsByOwner(String toml) {
+        Map<String, List<String>> out = new LinkedHashMap<>();
+        for (Table t : parse(toml)) {
+            String owner = dependencyOwner(t), id = t.values().get("modId");
+            if (owner != null && id != null) out.computeIfAbsent(owner, k -> new ArrayList<>()).add(id);
+        }
+        return out;
+    }
+
+    /** A key's first value in the file, whatever table it stands in, or null. */
+    public static String value(String toml, String key) {
+        for (Table t : parse(toml)) if (t.values().containsKey(key)) return t.values().get(key);
+        return null;
     }
 
     /** The line-based reader for the hand-written files a strict parser rejects (a stray {@code [[mods]] #mandatory}-style header, unquoted values...). */
     public static List<Table> parseTolerant(String toml) {
-        String text = toml.replaceAll("(?s)'''.*?'''|\"\"\".*?\"\"\"", "\"\"");
+        String text = expandInlineTables(toml.replaceAll("(?s)'''.*?'''|\"\"\".*?\"\"\"", "\"\""));
         List<Table> out = new ArrayList<>();
         Table cur = new Table("", false, new LinkedHashMap<>());
         out.add(cur);
@@ -50,7 +82,8 @@ public final class ModsToml {
                 boolean array = line.startsWith("[[");
                 int end = line.indexOf(array ? "]]" : "]");
                 if (end < 0) continue;
-                String name = line.substring(array ? 2 : 1, end).replace(" ", "").replace("\t", "");
+                String name = line.substring(array ? 2 : 1, end).replace(" ", "").replace("\t", "")
+                        .replaceAll("\\.([\"'])([^\"']*)\\1$", ".$2"); // an owner may stand in quotes: [[dependencies."x"]]
                 cur = new Table(name, array, new LinkedHashMap<>());
                 out.add(cur);
                 continue;
@@ -102,7 +135,81 @@ public final class ModsToml {
         return out;
     }
 
-    private static String stripComment(String line) {
+    private static final java.util.regex.Pattern INLINE_TABLES = java.util.regex.Pattern.compile(
+            "(?m)^\\h*(mods|mixins|dependencies\\.[^\\s=\\[\\]]+)\\h*=\\h*\\[(?=(?:\\s++|#.*)*+\\{)");
+
+    /**
+     * Writes the one-line form of the tables ({@code mods = [{modId = "x"}, ...]}, {@code dependencies.x = [{modId = "y"}]}, {@code mixins = [{config = "z"}]}) as the usual
+     * {@code [[mods]]}, {@code [[dependencies.x]]} and {@code [[mixins]]} tables, for the readers that go by lines.
+     */
+    public static String expandInlineTables(String text) {
+        int header = text.length();
+        var firstTable = java.util.regex.Pattern.compile("(?m)^\\h*\\[").matcher(text);
+        if (firstTable.find()) header = firstTable.start();
+        StringBuilder rest = new StringBuilder();
+        StringBuilder tables = new StringBuilder();
+        var m = INLINE_TABLES.matcher(text);
+        int from = 0;
+        while (m.find(from) && m.start() < header) {
+            int end = arrayEnd(text, m.end());
+            if (end < 0) break; // not closed: leave the text as it is
+            rest.append(text, from, m.start());
+            String content = text.substring(m.end(), end).lines().map(ModsToml::stripComment).collect(java.util.stream.Collectors.joining("\n"));
+            for (String table : splitTopLevel(content)) {
+                String body = table.strip();
+                if (!body.startsWith("{") || !body.endsWith("}")) continue;
+                tables.append("\n[[").append(m.group(1)).append("]]\n");
+                for (String entry : splitTopLevel(body.substring(1, body.length() - 1))) tables.append(entry.strip()).append('\n');
+            }
+            from = end + 1;
+        }
+        return from == 0 ? text : rest.append(text, from, text.length()).append('\n').append(tables).toString();
+    }
+
+    /** The index of the bracket that closes the array whose content starts at {@code from}; -1 when there is none. */
+    private static int arrayEnd(String s, int from) {
+        int depth = 0;
+        for (int i = from; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (c == '"' || c == '\'') i = stringEnd(s, i);
+            else if (c == '#') i = s.indexOf('\n', i) < 0 ? s.length() : s.indexOf('\n', i);
+            else if (c == '[' || c == '{') depth++;
+            else if ((c == ']' || c == '}') && depth-- == 0) return c == ']' ? i : -1;
+        }
+        return -1;
+    }
+
+    /** The parts between the commas that are inside no string, array or table. */
+    private static List<String> splitTopLevel(String s) {
+        List<String> parts = new ArrayList<>();
+        int depth = 0, start = 0;
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (c == '"' || c == '\'') i = stringEnd(s, i);
+            else if (c == '[' || c == '{') depth++;
+            else if (c == ']' || c == '}') depth--;
+            else if (c == ',' && depth == 0) {
+                parts.add(s.substring(start, i));
+                start = i + 1;
+            }
+        }
+        parts.add(s.substring(start));
+        return parts;
+    }
+
+    /** The index of the quote that ends the string starting at {@code i} (a backslash escapes only in double quotes). */
+    private static int stringEnd(String s, int i) {
+        char quote = s.charAt(i);
+        String triple = String.valueOf(quote).repeat(3);
+        if (s.startsWith(triple, i)) return s.indexOf(triple, i + 3) < 0 ? s.length() : s.indexOf(triple, i + 3) + 2;
+        for (int j = i + 1; j < s.length(); j++) {
+            if (s.charAt(j) == '\\' && quote == '"') j++;
+            else if (s.charAt(j) == quote) return j;
+        }
+        return s.length();
+    }
+
+    static String stripComment(String line) {
         char quote = 0;
         for (int i = 0; i < line.length(); i++) {
             char c = line.charAt(i);
@@ -132,7 +239,9 @@ public final class ModsToml {
     private static final class NightConfigReader {
         static List<Table> parse(String toml) {
             try {
-                com.electronwill.nightconfig.core.Config root = new com.electronwill.nightconfig.toml.TomlParser().parse(toml);
+                // in the order of the file: where two tables name the same mod, the readers take the first
+                com.electronwill.nightconfig.core.Config root = com.electronwill.nightconfig.toml.TomlFormat.newConfig(LinkedHashMap::new);
+                new com.electronwill.nightconfig.toml.TomlParser().parse(new java.io.StringReader(toml), root, com.electronwill.nightconfig.core.io.ParsingMode.REPLACE);
                 List<Table> out = new ArrayList<>();
                 walk("", root, false, out);
                 return out;

@@ -708,6 +708,20 @@ def checkProjectileHost = tasks.register('checkProjectileHost', Exec) {
     commandLine isWin ? ['python', 'tools/dev/gen_projectile_host.py', '--check'] : ['python3', 'tools/dev/gen_projectile_host.py', '--check']
 }
 tasks.named('check') { dependsOn checkProjectileHost }
+// the block hosts of 1.7.10 and 1.12.2 are generated from LegacyBlockCore and Legacy1122BlockCore (tools/dev/gen_block_hosts.py): they must be current
+def checkBlockHosts = tasks.register('checkBlockHosts', Exec) {
+    outputs.upToDateWhen { false }
+    def isWin = System.getProperty('os.name').toLowerCase().contains('win')
+    commandLine isWin ? ['python', 'tools/dev/gen_block_hosts.py', '--check'] : ['python3', 'tools/dev/gen_block_hosts.py', '--check']
+}
+tasks.named('check') { dependsOn checkBlockHosts }
+// the Forestry 4 base classes are generated from the API interfaces beside them (tools/gen_forestry_bases_1710.py): they must be current
+def checkForestryBases = tasks.register('checkForestryBases', Exec) {
+    outputs.upToDateWhen { false }
+    def isWin = System.getProperty('os.name').toLowerCase().contains('win')
+    commandLine isWin ? ['python', 'tools/gen_forestry_bases_1710.py', '--check'] : ['python3', 'tools/gen_forestry_bases_1710.py', '--check']
+}
+tasks.named('check') { dependsOn checkForestryBases }
 // the unit tests of the Python tools: no build, no game
 def checkTools = tasks.register('checkTools', Exec) {
     outputs.upToDateWhen { false }

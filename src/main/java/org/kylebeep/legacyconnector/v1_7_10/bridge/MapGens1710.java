@@ -37,6 +37,11 @@ public final class MapGens1710 {
     /** The generators of each running dimension; the old game asked for them once per world. */
     private static final Map<ResourceKey<Level>, Held> HELD = new ConcurrentHashMap<>();
 
+    static {
+        // the generators hold the world they last dug in
+        org.kylebeep.legacyconnector.core.LevelReleases.onLevelUnload(level -> HELD.values().removeIf(held -> held.level.get() == level));
+    }
+
     /** The blocks these generators put into the rock. They came after the caves, which the modern game digs later: it digs through them as well. */
     private static final Set<net.minecraft.world.level.block.Block> PLACED = ConcurrentHashMap.newKeySet();
 

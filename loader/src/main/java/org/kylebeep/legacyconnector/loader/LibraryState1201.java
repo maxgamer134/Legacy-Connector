@@ -53,8 +53,7 @@ public final class LibraryState1201 {
                     }
                 } else if (mixinConfigCandidate(n)) {
                     // any name: "x.mixins.json", "mixins.x.json", "x.mixin.json"... A mixin config is known by its content (a "package" and class lists)
-                    String json = new String(zip.getInputStream(e).readAllBytes(), StandardCharsets.UTF_8);
-                    if (json.contains("\"package\"") && hasMixinClasses(json) && evidence.size() < 6) evidence.add("mixin: " + n + " lists mixin classes");
+                    if (hasMixinClasses(zip.getInputStream(e).readAllBytes()) && evidence.size() < 6) evidence.add("mixin: " + n + " lists mixin classes");
                 }
             }
         } catch (IOException | RuntimeException ex) {
@@ -109,11 +108,8 @@ public final class LibraryState1201 {
     }
 
     /** True when a mixin config names at least one class in {@code mixins}, {@code client} or {@code server}. */
-    static boolean hasMixinClasses(String json) {
-        for (String key : new String[] {"mixins", "client", "server"}) {
-            java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"" + key + "\"\\s*:\\s*\\[([^\\]]*)\\]").matcher(json);
-            if (m.find() && m.group(1).contains("\"")) return true;
-        }
-        return false;
+    static boolean hasMixinClasses(byte[] json) {
+        LenientJson.MixinConfig config = LenientJson.mixinConfig(json);
+        return config != null && !config.classes().isEmpty();
     }
 }

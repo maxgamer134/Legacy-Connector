@@ -30,14 +30,19 @@ public class BlockWoodSlab extends BlockSlab {
         return mcc$vanilla != null || blockIndexInTexture >= 0 || mcc$ownIcon() != null ? super.getIcon(side, meta) : legacyconnector.v1_7_10.net.minecraft.init.Blocks.planks.getIcon(side, meta & 7);
     }
 
+    /** The woods of the mod's time: four up to 1.6.4. */
+    private int mcc$woods() {
+        return mcc$before17() ? 4 : field_150005_b.length;
+    }
+
     @Override
     public String getFullSlabName(int meta) {
-        return getUnlocalizedName() + "." + field_150005_b[meta < 0 || meta >= field_150005_b.length ? 0 : meta];
+        return getUnlocalizedName() + "." + field_150005_b[meta < 0 || meta >= mcc$woods() ? 0 : meta];
     }
 
     @Override
     public void getSubBlocks(legacyconnector.v1_7_10.net.minecraft.item.Item item, legacyconnector.v1_7_10.net.minecraft.creativetab.CreativeTabs tab, java.util.List list) {
         if (mcc$vanilla != null) super.getSubBlocks(item, tab, list);
-        else for (int meta = 0; meta < field_150005_b.length; ++meta) list.add(new legacyconnector.v1_7_10.net.minecraft.item.ItemStack(item, 1, meta));
+        else for (int meta = 0, n = mcc$woods(); meta < n; ++meta) list.add(new legacyconnector.v1_7_10.net.minecraft.item.ItemStack(item, 1, meta));
     }
 }

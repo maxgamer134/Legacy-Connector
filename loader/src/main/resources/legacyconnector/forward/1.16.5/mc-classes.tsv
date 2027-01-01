@@ -101,8 +101,10 @@ com/mojang/blaze3d/platform/GlStateManager$FogState	org/kylebeep/legacyconnector
 # rendering round 10 sprites (session mc1165-render): 1.16's TextureAtlasSprite.Info (gone since 1.19.3), the stand-in a mod builds its sprites from
 net/minecraft/client/renderer/texture/TextureAtlasSprite$Info	org/kylebeep/legacyconnector/v1_16_5/client/SpriteInfo1165	hand
 # 1.16's TextureAtlasSprite.InterpolationData (an inner class of the sprite; 1.19.3's in SpriteContents takes another shape): the stand-in 1.16 sprite classes subclass
-# (not a copy of 1.18.2's row of this class: from 1.17 on the upload takes the animation, so the later stand-in has another constructor and method)
 net/minecraft/client/renderer/texture/TextureAtlasSprite$InterpolationData	org/kylebeep/legacyconnector/v1_16_5/client/InterpolationData1165	hand
+# 1.16's bounds of a loot function (1.17: IntRange, whose bounds may be number providers)
+net/minecraft/world/level/storage/loot/IntLimiter	net/minecraft/world/level/storage/loot/IntRange	hand
+# (not a copy of 1.18.2's row of this class: from 1.17 on the upload takes the animation, so the later stand-in has another constructor and method)
 # rendering round 10 sprites: 1.16's Stitcher.ISpriteLoader (load(info, atlasWidth, atlasHeight, x, y); 1.19.3's loader takes an entry and a place)
 # round 10 worldgen: 1.16's badlands surface builder (a port of 1.16's, SurfaceBuilder.BADLANDS)
 # round 10 worldgen: 1.16 multi-noise climate point (1.18: Climate.ParameterPoint) and noise parameters (1.18: NormalNoise.NoiseParameters)
@@ -145,7 +147,6 @@ net/minecraft/world/level/chunk/ChunkStatus$GenerationTask	org/kylebeep/legacyco
 net/minecraft/world/level/chunk/ChunkStatus$LoadingTask	org/kylebeep/legacyconnector/v1_16_5/world/ChunkStatuses1165$LoadingTask	hand
 net/minecraft/world/level/chunk/ChunkStatus$SimpleGenerationTask	org/kylebeep/legacyconnector/v1_16_5/world/ChunkStatuses1165$SimpleGenerationTask	hand
 # 1.16 overworld layers getDefaultLayer builds (Layers.getDefaultLayer)
-net/minecraft/client/gui/screens/worldselection/WorldGenSettingsComponent	org/kylebeep/legacyconnector/v1_16_5/client/WorldGenSettingsComponent1165	hand
 net/minecraft/commands/CommandFunction$Entry	org/kylebeep/legacyconnector/v1_16_5/migrate/FunctionEntry1165	hand
 # a type for fields and lambdas that hold the packet; the constructors make the packets of today
 net/minecraft/network/protocol/game/ClientboundSetTitlesPacket	org/kylebeep/legacyconnector/v1_16_5/migrate/TitlesPacket1165	hand

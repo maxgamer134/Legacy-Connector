@@ -20,8 +20,9 @@ public class Capability<T> {
         this.factory = factory;
     }
 
+    /** The type's name as the mod knows it; interned, as mods compare it by identity too. */
     public String getName() {
-        return name;
+        return org.kylebeep.legacyconnector.compat.jdk.LegacyClassNames.withoutRoots(name).intern();
     }
 
     public IStorage<T> getStorage() {

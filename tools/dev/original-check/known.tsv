@@ -113,12 +113,12 @@
 1.12.2	net.minecraft.item.crafting.CraftingManager.findMatchingRecipe(InventoryCrafting,World)	.	the recipes of today's game, which the player crafts with	5
 1.12.2	net.minecraft.item.crafting.CraftingManager.getRecipeById(int)	.	the recipes of today's game, which the player crafts with	84
 1.12.2	net.minecraft.item.crafting.CraftingManager.getRemainingItems(InventoryCrafting,World)	.	Forge changed it: getContainerItem of the stack decides	233
-1.12.2	net.minecraft.item.crafting.Ingredient.apply(ItemStack)	.	Forge changed it: empty stacks are left out and an item stands for all its kinds	3
-1.12.2	net.minecraft.item.crafting.Ingredient.fromItem(Item)	.	Forge changed it: empty stacks are left out and an item stands for all its kinds	240
-1.12.2	net.minecraft.item.crafting.Ingredient.fromItems(Item[])	.	Forge changed it: empty stacks are left out and an item stands for all its kinds	83
-1.12.2	net.minecraft.item.crafting.Ingredient.fromStacks(ItemStack[])	.	Forge changed it: empty stacks are left out and an item stands for all its kinds	3
-1.12.2	net.minecraft.item.crafting.Ingredient.getMatchingStacks()	.	Forge changed it: empty stacks are left out and an item stands for all its kinds	3
-1.12.2	net.minecraft.item.crafting.Ingredient.getValidItemStacksPacked()	.	Forge changed it: empty stacks are left out and an item stands for all its kinds	2
+1.12.2	net.minecraft.item.crafting.Ingredient.apply(ItemStack)	.	Forge changed it: empty stacks are left out	3
+1.12.2	net.minecraft.item.crafting.Ingredient.fromItem(Item)	.	Forge changed it: the stack of all kinds (32767) is listed as the kinds themselves	239
+1.12.2	net.minecraft.item.crafting.Ingredient.fromItems(Item[])	.	Forge changed it: empty stacks are left out	4
+1.12.2	net.minecraft.item.crafting.Ingredient.fromStacks(ItemStack[])	.	Forge changed it: empty stacks are left out	3
+1.12.2	net.minecraft.item.crafting.Ingredient.getMatchingStacks()	.	Forge changed it: empty stacks are left out	3
+1.12.2	net.minecraft.item.crafting.Ingredient.getValidItemStacksPacked()	.	Forge changed it: empty stacks are left out	2
 1.12.2	net.minecraft.nbt.NBTUtil.writeBlockState(NBTTagCompound,IBlockState)	.	the number of a state is written too: it is a property of its own (meta) in ours	13
 1.12.2	net.minecraft.potion.PotionEffect.hashCode()	.	the hash has the identity hash of the effect in it	240
 1.12.2	net.minecraft.potion.PotionEffect.writeCustomPotionEffectToNBT(NBTTagCompound)	.	Forge changed it: the curative items are written too	240
@@ -186,6 +186,7 @@
 1.7.10	net.minecraft.enchantment.EnchantmentHelper.mapEnchantmentData(int,ItemStack)	.	Forge asks canApplyAtEnchantingTable, which is canApply: thorns and others on more items than in the bare client	4
 1.7.10	net.minecraft.entity.DataWatcher.<init>(Entity)	.	ours answers an empty list where the original has none yet	240
 1.7.10	net.minecraft.entity.DataWatcher.func_111144_e()	.	ours answers an empty list where the original has none yet	240
+1.7.10	net.minecraft.entity.DataWatcher.func_151509_a(PacketBuffer)	.	ours answers an empty list where the original has none yet	240
 1.7.10	net.minecraft.entity.DataWatcher.getAllWatched()	.	ours answers an empty list where the original has none yet	240
 1.7.10	net.minecraft.entity.DataWatcher.getChanged()	.	ours answers an empty list where the original has none yet	240
 1.7.10	net.minecraft.entity.DataWatcher.getIsBlank()	.	ours answers an empty list where the original has none yet	240

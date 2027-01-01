@@ -191,6 +191,15 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
         return (Player) mcc$entity;
     }
 
+    @Override
+    public void mcc$left() {
+        super.mcc$left();
+        inventory.mcc$left();
+        capabilities.mcc$left();
+        mcc$food.mcc$left();
+        mcc$inventoryContainer = null;
+    }
+
     // ------------------------------------------------------------------ cloak and camera bob (capes drawn by mods follow the player with these)
 
     /** The cloak of a player a mod made, which the game has no player for: where the mod says, else where the player is. */

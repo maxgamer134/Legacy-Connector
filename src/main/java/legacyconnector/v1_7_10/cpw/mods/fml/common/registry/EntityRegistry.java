@@ -171,9 +171,29 @@ public class EntityRegistry {
             return updateFrequency;
         }
 
-        /** True when the entity is tracked by the vanilla rules (a mod without its own spawn packet): every layer entity is. */
+        private com.google.common.base.Function<legacyconnector.v1_7_10.cpw.mods.fml.common.network.internal.FMLMessage.EntitySpawnMessage,
+                legacyconnector.v1_7_10.net.minecraft.entity.Entity> customSpawnCallback;
+        private boolean usesVanillaSpawning;
+
+        /** Whether the mod said ({@link #setCustomSpawning}) that the game's own spawn packets are to be used for the entity. */
         public boolean usesVanillaSpawning() {
-            return true;
+            return usesVanillaSpawning;
+        }
+
+        public boolean hasCustomSpawning() {
+            return customSpawnCallback != null;
+        }
+
+        public legacyconnector.v1_7_10.net.minecraft.entity.Entity doCustomSpawning(
+                legacyconnector.v1_7_10.cpw.mods.fml.common.network.internal.FMLMessage.EntitySpawnMessage spawnMsg) throws Exception {
+            return customSpawnCallback.apply(spawnMsg);
+        }
+
+        /** The mod makes the client's entity from the spawn message itself. The game spawns entities from their own data, so only a spawn message a mod sends asks it. */
+        public void setCustomSpawning(com.google.common.base.Function<legacyconnector.v1_7_10.cpw.mods.fml.common.network.internal.FMLMessage.EntitySpawnMessage,
+                legacyconnector.v1_7_10.net.minecraft.entity.Entity> callable, boolean usesVanillaSpawning) {
+            this.customSpawnCallback = callable;
+            this.usesVanillaSpawning = usesVanillaSpawning;
         }
 
         public boolean sendsVelocityUpdates() {

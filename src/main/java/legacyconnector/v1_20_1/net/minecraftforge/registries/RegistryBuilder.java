@@ -136,6 +136,7 @@ public class RegistryBuilder<T> {
         if (cb instanceof IForgeRegistry.CreateCallback c) add(c);
         if (cb instanceof IForgeRegistry.ValidateCallback c) add(c);
         if (cb instanceof IForgeRegistry.BakeCallback c) add(c);
+        if (cb instanceof IForgeRegistry.DummyFactory c) set(c);
         if (cb instanceof IForgeRegistry.MissingFactory c) add(c);
         return this;
     }
@@ -178,6 +179,22 @@ public class RegistryBuilder<T> {
 
     public RegistryBuilder<T> onBake(IForgeRegistry.BakeCallback<T> cb) {
         return add(cb);
+    }
+
+    private IForgeRegistry.DummyFactory<T> dummyFactory;
+
+    /** Up to Forge 40: the factory of the entries that hold a missing name's place (see {@link IForgeRegistry.DummyFactory}). */
+    public RegistryBuilder<T> set(IForgeRegistry.DummyFactory<T> factory) {
+        this.dummyFactory = factory;
+        return this;
+    }
+
+    public RegistryBuilder<T> dummy(IForgeRegistry.DummyFactory<T> factory) {
+        return set(factory);
+    }
+
+    public IForgeRegistry.DummyFactory<T> getDummyFactory() {
+        return dummyFactory;
     }
 
     /** Forge 1.20.1: the factory of stand-ins for unknown ids (see {@link IForgeRegistry.MissingFactory}). */

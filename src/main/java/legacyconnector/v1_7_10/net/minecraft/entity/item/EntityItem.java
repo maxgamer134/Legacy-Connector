@@ -120,11 +120,7 @@ public class EntityItem extends Entity {
                 if (e != null && e.getItem() == stack) return e; // only the other mod's hook failed: the stack is in, and there is no level to give it
                 // no level yet (renderers built during client start): allocate without the constructor
                 try {
-                    var f = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
-                    f.setAccessible(true);
-                    var bare = (ItemEntity) ((sun.misc.Unsafe) f.get(null)).allocateInstance(ItemEntity.class);
-                    bare.lifespan = 6000;
-                    return bare;
+                    return mcc$allocated();
                 } catch (Throwable t2) {
                     throw new RuntimeException(t);
                 }
@@ -191,6 +187,50 @@ public class EntityItem extends Entity {
         }
         if (mcc$detached == null) mcc$detached = mcc$make(null, 0, 0, 0, net.minecraft.world.item.ItemStack.EMPTY);
         return mcc$detached;
+    }
+
+    /** The item, its age and its delays are the kept object's own from now on. */
+    @Override
+    public void mcc$left() {
+        if (!(mcc$entity instanceof ItemEntity)) {
+            super.mcc$left();
+            return;
+        }
+        ItemEntity last = mcc$item();
+        var stack = mcc$bare(last) ? null : last.getItem().copy();
+        float hover = mcc$get$hoverStart(this);
+        super.mcc$left();
+        // the holder of an object without a world: no level is asked for, one that is open now would be held in its place
+        ItemEntity own = mcc$holder();
+        mcc$detached = own;
+        if (mcc$bare(own)) mcc$loose = stack;
+        else if (stack != null) mcc$give(own, stack);
+        own.lifespan = last.lifespan;
+        own.setPickUpDelay(ItemEntityAccess1122.pickupDelay(last));
+        ItemEntityAccess1122.setAge(own, last.getAge());
+        mcc$hover = hover;
+        mcc$hoverSet = true;
+    }
+
+    /** An item entity without a level, as an object only. */
+    private static ItemEntity mcc$holder() {
+        try {
+            return mcc$levelless.get();
+        } catch (RuntimeException | LinkageError t) {
+            return mcc$allocated(); // another mod's mixin reads the level in the constructor
+        }
+    }
+
+    private static ItemEntity mcc$allocated() {
+        try {
+            var f = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
+            f.setAccessible(true);
+            var bare = (ItemEntity) ((sun.misc.Unsafe) f.get(null)).allocateInstance(ItemEntity.class);
+            bare.lifespan = 6000;
+            return bare;
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     /** Allocated without its constructor (see mcc$make): it has no data holder. */

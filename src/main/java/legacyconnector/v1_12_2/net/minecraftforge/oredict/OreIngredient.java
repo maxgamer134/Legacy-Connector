@@ -41,18 +41,15 @@ public class OreIngredient extends Ingredient {
     }
 
     /**
-     * The ore's stacks packed as the recipe book packs them (item id << 16 | metadata, 0 for damageable items and wildcards), sorted;
-     * what the ore dictionary holds now, so ores registered later count.
+     * The ore's stacks packed as the recipe book packs them, a wildcard as each of the item's subtypes, sorted; what the ore dictionary holds now, so ores
+     * registered later count.
      */
+    @Override
     public it.unimi.dsi.fastutil.ints.IntList getValidItemStacksPacked() {
-        it.unimi.dsi.fastutil.ints.IntSortedSet packed = new it.unimi.dsi.fastutil.ints.IntRBTreeSet();
-        for (ItemStack s : OreDictionary.getOres(ore)) {
-            if (s.isEmpty()) continue;
-            var item = s.getItem();
-            int meta = s.mcc$rawDamage() == OreDictionary.WILDCARD_VALUE || item.isDamageable() ? 0 : s.mcc$rawDamage() & 0xFFFF;
-            packed.add(legacyconnector.v1_12_2.net.minecraft.item.Item.getIdFromItem(item) << 16 | meta);
-        }
-        return new it.unimi.dsi.fastutil.ints.IntArrayList(packed);
+        var packed = new it.unimi.dsi.fastutil.ints.IntArrayList();
+        for (ItemStack s : mcc$explode(OreDictionary.getOres(ore))) packed.add(legacyconnector.v1_12_2.net.minecraft.client.util.RecipeItemHelper.pack(s));
+        packed.sort(it.unimi.dsi.fastutil.ints.IntComparators.NATURAL_COMPARATOR);
+        return packed;
     }
 
     @Override

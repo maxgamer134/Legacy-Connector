@@ -49,4 +49,23 @@ public class MinecraftForgeClient {
         return new legacyconnector.v1_12_2.net.minecraft.world.ChunkCache(world, new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(x - 1, y - 1, z - 1),
                 new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(x + 16, y + 16, z + 16), 1);
     }
+
+    private static final java.util.Map<legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation, java.util.function.Supplier<java.awt.image.BufferedImage>>
+            bufferedImageSuppliers = new java.util.HashMap<>();
+
+    /** A mod makes the picture of a pattern layer (banners, shields) itself instead of shipping a file. */
+    public static void registerImageLayerSupplier(legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation resourceLocation,
+            java.util.function.Supplier<java.awt.image.BufferedImage> supplier) {
+        bufferedImageSuppliers.put(resourceLocation, supplier);
+    }
+
+    /** The picture of a pattern layer: the mod's own, else the file. */
+    public static java.awt.image.BufferedImage getImageLayer(legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation resourceLocation,
+            legacyconnector.v1_12_2.net.minecraft.client.resources.IResourceManager resourceManager) throws java.io.IOException {
+        var supplier = bufferedImageSuppliers.get(resourceLocation);
+        if (supplier != null) return supplier.get();
+        try (java.io.InputStream in = legacyconnector.v1_12_2.net.minecraft.client.renderer.texture.TextureUtil.open(resourceLocation)) {
+            return legacyconnector.v1_12_2.net.minecraft.client.renderer.texture.TextureUtil.readBufferedImage(in);
+        }
+    }
 }

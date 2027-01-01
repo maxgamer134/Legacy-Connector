@@ -1090,8 +1090,8 @@ class DataConverter1201Test {
                  "results":[{"fluid":"create:potion","amount":50,"nbt":{"Bottle":"REGULAR","Potion":"minecraft:healing"}},{"fluid":"m:goo","amount":7,"nbt":{"level":4}}]}""",
                 "data/m/recipe/brew.json").getAsJsonObject();
         var in = o.getAsJsonArray("ingredients");
-        same("{\"type\":\"neoforge:components\",\"amount\":250,\"fluids\":\"create:potion\",\"components\":{\"minecraft:potion_contents\":{\"potion\":\"minecraft:swiftness\"},\"create:potion_fluid_bottle_type\":\"splash\"}}", in.get(0));
-        same("{\"type\":\"neoforge:components\",\"amount\":10,\"fluids\":\"m:goo\",\"components\":{\"minecraft:custom_data\":\"{level:3}\"}}", in.get(1));
+        same("{\"type\":\"legacyconnector:old_fluid_data\",\"amount\":250,\"fluids\":\"create:potion\",\"components\":{\"minecraft:potion_contents\":{\"potion\":\"minecraft:swiftness\"},\"create:potion_fluid_bottle_type\":\"splash\"}}", in.get(0));
+        same("{\"type\":\"legacyconnector:old_fluid_data\",\"amount\":10,\"fluids\":\"m:goo\",\"components\":{\"minecraft:custom_data\":\"{level:3}\"}}", in.get(1));
         same("{\"type\":\"neoforge:single\",\"amount\":5,\"fluid\":\"minecraft:water\"}", in.get(2));
         var out = o.getAsJsonArray("results");
         same("{\"id\":\"create:potion\",\"amount\":50,\"components\":{\"minecraft:potion_contents\":{\"potion\":\"minecraft:healing\"},\"create:potion_fluid_bottle_type\":\"regular\"}}", out.get(0));

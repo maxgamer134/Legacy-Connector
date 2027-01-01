@@ -9,11 +9,12 @@ import legacyconnector.v1_12_2.net.minecraft.client.renderer.vertex.DefaultVerte
 import legacyconnector.v1_12_2.net.minecraft.util.EnumFacing;
 import legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos;
 import legacyconnector.v1_12_2.net.minecraft.world.IBlockAccess;
+import legacyconnector.v1_12_2.net.minecraftforge.client.model.pipeline.LightUtil;
 import legacyconnector.v1_12_2.net.minecraftforge.client.model.pipeline.VertexBufferConsumer;
 
 /**
- * Writes a block model's quads into a buffer builder the way 1.12.2 meshed blocks (flat lighting from the world, tints from the block
- * colours), for code that draws blocks itself; and draws a model with one brightness through the Tessellator.
+ * Writes a block model's quads into a buffer builder the way 1.12.2 meshed blocks (light from the world, corner by corner or per side, the shade of
+ * each side, tints from the block colours), for code that draws blocks itself; and draws a model with one brightness through the Tessellator.
  */
 public class BlockModelRenderer {
     private final BlockColors blockColors;
@@ -34,62 +35,186 @@ public class BlockModelRenderer {
 
     public boolean renderModel(IBlockAccess worldIn, IBakedModel modelIn, IBlockState stateIn, BlockPos posIn, BufferBuilder buffer, boolean checkSides, long rand) {
         try {
-            return renderModelFlat(worldIn, modelIn, stateIn, posIn, buffer, checkSides, rand);
+            boolean smooth = worldIn != null && legacyconnector.v1_12_2.net.minecraft.client.Minecraft.isAmbientOcclusionEnabled()
+                    && stateIn.getLightValue(worldIn, posIn) == 0 && modelIn.isAmbientOcclusion(stateIn);
+            return smooth ? renderModelSmooth(worldIn, modelIn, stateIn, posIn, buffer, checkSides, rand)
+                    : renderModelFlat(worldIn, modelIn, stateIn, posIn, buffer, checkSides, rand);
         } catch (RuntimeException e) {
             org.kylebeep.legacyconnector.v1_12_2.client.RenderErrors1122.report("meshing a block model into a legacy buffer", e);
             return false;
         }
     }
 
-    /** Smooth lighting is the modern renderer's: legacy meshing uses flat lighting. */
     public boolean renderModelSmooth(IBlockAccess worldIn, IBakedModel modelIn, IBlockState stateIn, BlockPos posIn, BufferBuilder buffer, boolean checkSides, long rand) {
-        return renderModelFlat(worldIn, modelIn, stateIn, posIn, buffer, checkSides, rand);
-    }
-
-    public boolean renderModelFlat(IBlockAccess worldIn, IBakedModel modelIn, IBlockState stateIn, BlockPos posIn, BufferBuilder buffer, boolean checkSides, long rand) {
         boolean drawn = false;
+        float[] quadBounds = new float[EnumFacing.values().length * 2];
+        java.util.BitSet bitSet = new java.util.BitSet(3);
+        AmbientOcclusionFace aoFace = new AmbientOcclusionFace();
         for (EnumFacing side : EnumFacing.values()) {
             List<BakedQuad> quads = modelIn.getQuads(stateIn, side, rand);
             if (quads.isEmpty() || checkSides && !stateIn.shouldSideBeRendered(worldIn, posIn, side)) continue;
-            int light = light(worldIn, posIn.offset(side));
-            renderQuadsFlat(worldIn, stateIn, posIn, light, buffer, quads);
+            renderQuadsSmooth(worldIn, stateIn, posIn, buffer, quads, quadBounds, bitSet, aoFace);
             drawn = true;
         }
         List<BakedQuad> general = modelIn.getQuads(stateIn, null, rand);
         if (!general.isEmpty()) {
-            renderQuadsFlat(worldIn, stateIn, posIn, light(worldIn, posIn), buffer, general);
+            renderQuadsSmooth(worldIn, stateIn, posIn, buffer, general, quadBounds, bitSet, aoFace);
             drawn = true;
         }
         return drawn;
     }
 
-    private static int light(IBlockAccess world, BlockPos pos) {
-        if (world == null) return 0xF000F0;
-        try {
-            return world.getCombinedLight(pos, 0);
-        } catch (RuntimeException e) {
-            return 0xF000F0;
+    public boolean renderModelFlat(IBlockAccess worldIn, IBakedModel modelIn, IBlockState stateIn, BlockPos posIn, BufferBuilder buffer, boolean checkSides, long rand) {
+        boolean drawn = false;
+        java.util.BitSet bitSet = new java.util.BitSet(3);
+        for (EnumFacing side : EnumFacing.values()) {
+            List<BakedQuad> quads = modelIn.getQuads(stateIn, side, rand);
+            if (quads.isEmpty() || checkSides && !stateIn.shouldSideBeRendered(worldIn, posIn, side)) continue;
+            renderQuadsFlat(worldIn, stateIn, posIn, light(worldIn, stateIn, posIn.offset(side)), false, buffer, quads, bitSet);
+            drawn = true;
+        }
+        List<BakedQuad> general = modelIn.getQuads(stateIn, null, rand);
+        if (!general.isEmpty()) {
+            renderQuadsFlat(worldIn, stateIn, posIn, -1, true, buffer, general, bitSet);
+            drawn = true;
+        }
+        return drawn;
+    }
+
+    /** The block's light at a place, full for code that draws without a world. */
+    private static int light(IBlockAccess world, IBlockState state, BlockPos pos) {
+        return world == null ? 0xF000F0 : state.getPackedLightmapCoords(world, pos);
+    }
+
+    /** A quad's data as it is, or converted when the buffer has another vertex format. */
+    private static void add(BufferBuilder buffer, BakedQuad quad) {
+        if (quad.getFormat().equals(buffer.getVertexFormat())) buffer.addVertexData(quad.getVertexData());
+        else quad.pipe(new VertexBufferConsumer(buffer));
+    }
+
+    /**
+     * 1.12.2's private method for a face's quads lit corner by corner; mods that mesh their own quads find it by its parameters and call it.
+     *
+     * @param quadBounds room for twelve numbers, filled per quad
+     * @param bitSet room for three flags, filled per quad
+     */
+    @SuppressWarnings("unused")
+    private void renderQuadsSmooth(IBlockAccess blockAccessIn, IBlockState stateIn, BlockPos posIn, BufferBuilder buffer, List<BakedQuad> list, float[] quadBounds,
+            java.util.BitSet bitSet, AmbientOcclusionFace aoFace) {
+        var offset = stateIn.getOffset(blockAccessIn, posIn);
+        double x = posIn.getX() + offset.x, y = posIn.getY() + offset.y, z = posIn.getZ() + offset.z;
+        for (BakedQuad quad : list) {
+            fillQuadBounds(stateIn, quad.getVertexData(), quad.getFace(), quadBounds, bitSet);
+            aoFace.updateVertexBrightness(blockAccessIn, stateIn, posIn, quad.getFace(), quadBounds, bitSet);
+            buffer.addVertexData(quad.getVertexData());
+            int[] light = aoFace.vertexBrightness;
+            buffer.putBrightness4(light[0], light[1], light[2], light[3]);
+            float[] shade = aoFace.vertexColorMultiplier;
+            if (quad.shouldApplyDiffuseLighting()) {
+                float diffuse = LightUtil.diffuseLight(quad.getFace());
+                for (int i = 0; i < 4; i++) shade[i] *= diffuse;
+            }
+            float r = 1.0F, g = 1.0F, b = 1.0F;
+            if (quad.hasTintIndex()) {
+                int color = blockColors.colorMultiplier(stateIn, blockAccessIn, posIn, quad.getTintIndex());
+                r = (color >> 16 & 255) / 255.0F;
+                g = (color >> 8 & 255) / 255.0F;
+                b = (color & 255) / 255.0F;
+            }
+            for (int i = 0; i < 4; i++) buffer.putColorMultiplier(shade[i] * r, shade[i] * g, shade[i] * b, 4 - i);
+            buffer.putPosition(x, y, z);
         }
     }
 
-    private void renderQuadsFlat(IBlockAccess world, IBlockState state, BlockPos pos, int light, BufferBuilder buffer, List<BakedQuad> quads) {
-        boolean lightmap = buffer.getVertexFormat().hasUvOffset(1);
-        for (BakedQuad quad : quads) {
-            if (quad.getFormat().equals(buffer.getVertexFormat())) {
-                buffer.addVertexData(quad.getVertexData());
-                buffer.putPosition(pos.getX(), pos.getY(), pos.getZ());
-            } else {
-                VertexBufferConsumer consumer = new VertexBufferConsumer(buffer);
-                consumer.setOffset(pos);
-                quad.pipe(consumer);
+    /**
+     * 1.12.2's private method for a face's quads in one light; mods that mesh their own quads find it by its parameters and call it.
+     *
+     * @param ownBrightness each quad takes the light of its own place (the block's, or the neighbour's its side lies against) instead of {@code brightnessIn}
+     */
+    @SuppressWarnings("unused")
+    private void renderQuadsFlat(IBlockAccess blockAccessIn, IBlockState stateIn, BlockPos posIn, int brightnessIn, boolean ownBrightness, BufferBuilder buffer,
+            List<BakedQuad> list, java.util.BitSet bitSet) {
+        double x = posIn.getX(), y = posIn.getY(), z = posIn.getZ();
+        if (blockAccessIn != null) {
+            var offset = stateIn.getOffset(blockAccessIn, posIn);
+            x += offset.x;
+            y += offset.y;
+            z += offset.z;
+        }
+        boolean lightmap = buffer.getVertexFormat().hasUvOffset(1), colored = buffer.getVertexFormat().hasColor();
+        for (BakedQuad quad : list) {
+            if (ownBrightness) {
+                fillQuadBounds(stateIn, quad.getVertexData(), quad.getFace(), null, bitSet);
+                brightnessIn = light(blockAccessIn, stateIn, bitSet.get(0) ? posIn.offset(quad.getFace()) : posIn);
             }
-            if (lightmap) buffer.putBrightness4(light, light, light, light);
-            if (quad.hasTintIndex() && buffer.getVertexFormat().hasColor()) {
-                int color = blockColors.colorMultiplier(state, world, pos, quad.getTintIndex());
-                float r = (color >> 16 & 255) / 255.0F, g = (color >> 8 & 255) / 255.0F, b = (color & 255) / 255.0F;
-                for (int i = 4; i >= 1; i--) buffer.putColorMultiplier(r, g, b, i);
+            add(buffer, quad);
+            if (lightmap) buffer.putBrightness4(brightnessIn, brightnessIn, brightnessIn, brightnessIn);
+            float r = 1.0F, g = 1.0F, b = 1.0F;
+            if (quad.hasTintIndex()) {
+                int color = blockColors.colorMultiplier(stateIn, blockAccessIn, posIn, quad.getTintIndex());
+                r = (color >> 16 & 255) / 255.0F;
+                g = (color >> 8 & 255) / 255.0F;
+                b = (color & 255) / 255.0F;
             }
-            if (org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122b.QUAD_FLAT.listed()) org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122b.fire(org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122b.QUAD_FLAT, world, state, pos, buffer, quad, light); // coremod hook site (no-op unless listed)
+            boolean shaded = quad.shouldApplyDiffuseLighting();
+            float diffuse = shaded ? LightUtil.diffuseLight(quad.getFace()) : 1.0F;
+            if (colored && (shaded || quad.hasTintIndex())) for (int i = 4; i >= 1; i--) buffer.putColorMultiplier(r * diffuse, g * diffuse, b * diffuse, i);
+            buffer.putPosition(x, y, z);
+            var quadSite = org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122b.QUAD_FLAT; // coremod hook site (no-op unless listed)
+            if (quadSite.listed()) org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122b.fire(quadSite, blockAccessIn, stateIn, posIn, buffer, quad, brightnessIn);
+        }
+    }
+
+    /**
+     * How far a quad reaches in its block: the least and greatest corner per side, then one minus each ({@code quadBounds}, unless null); flag 0: the quad
+     * lies against that side of the block, flag 1: it does not cover the whole side.
+     */
+    private void fillQuadBounds(IBlockState stateIn, int[] vertexData, EnumFacing face, float[] quadBounds, java.util.BitSet boundsFlags) {
+        float west = 32.0F, down = 32.0F, north = 32.0F, east = -32.0F, up = -32.0F, south = -32.0F;
+        for (int i = 0; i < 4; i++) {
+            float x = Float.intBitsToFloat(vertexData[i * 7]), y = Float.intBitsToFloat(vertexData[i * 7 + 1]), z = Float.intBitsToFloat(vertexData[i * 7 + 2]);
+            west = Math.min(west, x);
+            down = Math.min(down, y);
+            north = Math.min(north, z);
+            east = Math.max(east, x);
+            up = Math.max(up, y);
+            south = Math.max(south, z);
+        }
+        if (quadBounds != null) {
+            quadBounds[EnumFacing.WEST.getIndex()] = west;
+            quadBounds[EnumFacing.EAST.getIndex()] = east;
+            quadBounds[EnumFacing.DOWN.getIndex()] = down;
+            quadBounds[EnumFacing.UP.getIndex()] = up;
+            quadBounds[EnumFacing.NORTH.getIndex()] = north;
+            quadBounds[EnumFacing.SOUTH.getIndex()] = south;
+            for (int i = 0; i < 6; i++) quadBounds[6 + i] = 1.0F - quadBounds[i];
+        }
+        boolean x = west >= 1.0E-4F || east <= 0.9999F, y = down >= 1.0E-4F || up <= 0.9999F, z = north >= 1.0E-4F || south <= 0.9999F;
+        switch (face) {
+            case DOWN -> {
+                boundsFlags.set(1, x || z);
+                boundsFlags.set(0, (down < 1.0E-4F || stateIn.isFullCube()) && down == up);
+            }
+            case UP -> {
+                boundsFlags.set(1, x || z);
+                boundsFlags.set(0, (up > 0.9999F || stateIn.isFullCube()) && down == up);
+            }
+            case NORTH -> {
+                boundsFlags.set(1, x || y);
+                boundsFlags.set(0, (north < 1.0E-4F || stateIn.isFullCube()) && north == south);
+            }
+            case SOUTH -> {
+                boundsFlags.set(1, x || y);
+                boundsFlags.set(0, (south > 0.9999F || stateIn.isFullCube()) && north == south);
+            }
+            case WEST -> {
+                boundsFlags.set(1, y || z);
+                boundsFlags.set(0, (west < 1.0E-4F || stateIn.isFullCube()) && west == east);
+            }
+            case EAST -> {
+                boundsFlags.set(1, y || z);
+                boundsFlags.set(0, (east > 0.9999F || stateIn.isFullCube()) && west == east);
+            }
         }
     }
 
@@ -127,7 +252,7 @@ public class BlockModelRenderer {
 
     /**
      * 1.12's smooth lighting of one quad face: the light and shade of its four corners from the neighbouring blocks. Computed by the
-     * modern block renderer's own ambient occlusion over the legacy block access.
+     * modern block renderer's own ambient occlusion over the legacy block access. The shade of the side itself is left to the caller, as in 1.12.2.
      */
     public class AmbientOcclusionFace {
         public final float[] vertexColorMultiplier = new float[4];
@@ -144,7 +269,7 @@ public class BlockModelRenderer {
                 Object face = mcc$aoFace();
                 if (face == null) return;
                 mcc$calculate.invoke(face, new org.kylebeep.legacyconnector.v1_12_2.client.LegacyBlockGetter1122(worldIn), modern,
-                        new net.minecraft.core.BlockPos(centerPos.getX(), centerPos.getY(), centerPos.getZ()), direction.mcc$modern(), faceShape, shapeState, true);
+                        new net.minecraft.core.BlockPos(centerPos.getX(), centerPos.getY(), centerPos.getZ()), direction.mcc$modern(), faceShape, shapeState, false);
                 System.arraycopy((float[]) mcc$brightness.get(face), 0, vertexColorMultiplier, 0, 4);
                 System.arraycopy((int[]) mcc$lightmap.get(face), 0, vertexBrightness, 0, 4);
             } catch (ReflectiveOperationException | RuntimeException e) {

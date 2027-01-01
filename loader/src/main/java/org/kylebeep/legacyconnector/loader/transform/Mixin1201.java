@@ -83,6 +83,8 @@ final class Mixin1201 {
     static final class Stats {
         /** the version the jar was written for: its stages say which classes became interfaces ({@link StageInterfaces}); null when not known */
         String source;
+        /** where the installed build of a library keeps a class it moved to another package, the name itself for any other class; null when not known */
+        java.util.function.UnaryOperator<String> library;
         int mixinClasses;
         int stringsMoved;
         int adapters;
@@ -414,6 +416,7 @@ final class Mixin1201 {
     /** Mixins into a native library's classes against the installed build ({@link LibraryMixinFit1201}); true when the whole mixin class was given up. */
     private static boolean libraryTargets(ClassNode node, List<String> targets, Mc1201Hierarchy h, Stats st) {
         LibraryMixinFit1201.pickOverloads(node, targets);
+        for (String moved : LibraryMixinFit1201.followCalls(node, targets)) st.repair.notes.add("Mixin " + node.name + ": " + moved);
         String misfit = LibraryMixinFit1201.misfit(node, targets);
         if (misfit != null) {
             st.dropped.add(node.name + " (" + misfit + ")");
@@ -1084,7 +1087,7 @@ final class Mixin1201 {
         st.unusedShadowsRemoved += detachCapabilityProviderSuper(node);
         Ctx ctx = new Ctx(srg, t, targets, st, forge, st.refmapNames.get(node.name));
         // the refmap's 1.20.1 descriptors of the selectors, read before the strings are rewritten
-        java.util.Map<AnnotationNode, List<String>> hints = InjectionRepair.refmapHints(node, st.refmaps.get(node.name), d -> mapDescriptor(d, t, forge));
+        java.util.Map<AnnotationNode, List<String>> hints = InjectionRepair.refmapHints(node, st.refmaps.get(node.name), d -> mapDescriptor(d, t, forge, st.library));
         // class level: string targets
         fixAnnotation(mixin, ctx);
         targets = targets(mixin);
@@ -5870,6 +5873,10 @@ final class Mixin1201 {
     private static String mapClassName(String name, Ctx ctx) {
         String internal = name.replace('.', '/');
         String r = ctx.t.classes.get(internal);
+        if (r == null && ctx.st.library != null) {
+            String moved = ctx.st.library.apply(internal);
+            if (!moved.equals(internal)) r = moved;
+        }
         if (r != null && !r.startsWith("org/kylebeep/")) {
             ctx.st.stringsMoved++;
             return name.indexOf('/') >= 0 ? r : r.replace('/', '.');
@@ -5970,8 +5977,9 @@ final class Mixin1201 {
             // Mixin rejects a selector naming another class than the target, which fails the whole mixin
             if (c != null && (!c.startsWith("org/kylebeep/") || ctx.targets.contains(c))) newOwner = c;
             else if (owner.startsWith("net/minecraftforge/")) newOwner = ctx.forge.apply(owner); // Mixin rejects a selector naming another class than the target
+            else if (c == null && ctx.st.library != null) newOwner = ctx.st.library.apply(owner);
         }
-        String newDesc = desc.isEmpty() ? desc : mapDescriptor(standInTarget ? mapAllClasses(desc, ctx.t) : desc, ctx.t, ctx.forge);
+        String newDesc = desc.isEmpty() ? desc : mapDescriptor(standInTarget ? mapAllClasses(desc, ctx.t) : desc, ctx.t, ctx.forge, ctx.st.library);
         String emulated = desc.startsWith("(") ? emulatedDescriptor(newOwner == null ? ctx.targets : List.of(newOwner), name, desc, ctx.t) : null;
         if (emulated != null) newDesc = emulated;
         String known = newDesc.startsWith("(") && newDesc.contains("Lnet/minecraftforge/") ? facadeDescriptor(newOwner == null ? ctx.targets : List.of(newOwner), name, newDesc, ctx.forge) : null;
@@ -6054,7 +6062,8 @@ final class Mixin1201 {
      * NeoForge carries under its own package (a selector of {@code tesselateBlock(..., Lnet/minecraftforge/client/model/data/ModelData;...)} names the
      * NeoForge class in 1.21.1's overload; a Forge class the layer stands in for keeps its name, no 1.21.1 method takes the stand-in).
      */
-    private static String mapDescriptor(String desc, Mc1201Tables t, java.util.function.UnaryOperator<String> forge) {
+    private static String mapDescriptor(String desc, Mc1201Tables t, java.util.function.UnaryOperator<String> forge,
+            java.util.function.UnaryOperator<String> library) {
         StringBuilder out = new StringBuilder();
         int i = 0;
         while (i < desc.length()) {
@@ -6071,6 +6080,7 @@ final class Mixin1201 {
                     String n = forge.apply(cls);
                     if (n != null && n.startsWith("net/neoforged/")) r = n;
                 }
+                if (r == null && library != null) r = library.apply(cls);
                 out.append('L').append(r != null && !r.startsWith("org/kylebeep/") ? r : cls).append(';');
                 i = semi + 1;
             } else {

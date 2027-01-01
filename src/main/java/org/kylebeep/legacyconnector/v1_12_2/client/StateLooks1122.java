@@ -42,6 +42,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.client.ChunkRenderTypeSet;
 import net.neoforged.neoforge.client.model.data.ModelData;
 import net.neoforged.neoforge.common.util.TriState;
+import org.kylebeep.legacyconnector.core.Ids;
+import org.kylebeep.legacyconnector.v1_12_2.UnitIds1122;
 import org.kylebeep.legacyconnector.v1_12_2.Assets1122;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122;
 
@@ -134,7 +136,7 @@ final class StateLooks1122 {
         /** Whether any look, built or not, may show one of the sprites. */
         boolean mayShow(Set<TextureAtlasSprite> sprites) {
             Set<String> names = new HashSet<>();
-            for (String texture : looks.textures()) names.add(folder(texture));
+            for (String texture : looks.textures()) names.add(folder(named(texture)));
             for (TextureAtlasSprite sprite : sprites) {
                 ResourceLocation name = sprite.contents().name();
                 if (names.contains(folder(name.toString())) || looks.gameModels() && name.getNamespace().equals("minecraft")) return true;
@@ -146,6 +148,12 @@ final class StateLooks1122 {
         int built() {
             return baked.size();
         }
+    }
+
+    /** The name the atlas has for a texture as a model file writes it: "blocks/stone" is the game's, as for the bakery. */
+    private static String named(String texture) {
+        int colon = texture.indexOf(':');
+        return (colon < 0 ? "minecraft" : UnitIds1122.namespace(texture.substring(0, colon))) + ":" + Ids.normalizePath(texture.substring(colon + 1));
     }
 
     /** A texture's name with the folder's name of today, which a model may write either way. */

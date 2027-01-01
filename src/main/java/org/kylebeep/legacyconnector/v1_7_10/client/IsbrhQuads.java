@@ -260,7 +260,8 @@ final class IsbrhQuads {
      * left to the modern lighting (and its ambient occlusion), except on a face inside the block (see {@link #cornerLight}).
      */
     private static int emissive(RenderContext.Capture capture, int q, int i, boolean inside, boolean flat) {
-        if (capture.get(q, i, 8) == 0.0D) return 0;
+        double own = capture.get(q, i, 8);
+        if (own == 0.0D || own == LegacyVertices.LIGHT_OF_PLACE && capture.smooth(q)) return 0;
         int light = (int) capture.get(q, i, 6);
         return cornerLight(light, org.kylebeep.legacyconnector.v1_7_10.bridge.BlockAccessView.mcc$isWorldLight(light), inside, flat);
     }

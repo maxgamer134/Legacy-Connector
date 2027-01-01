@@ -1121,7 +1121,20 @@ public final class Misc1165 {
     /** 1.16's {@code WritableRegistry.register(key, value, lifecycle)} answered the value (1.18.2 a holder): registered as 1.19.2's call is. */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static Object registerValue(WritableRegistry registry, ResourceKey key, Object value, com.mojang.serialization.Lifecycle lifecycle) {
+        if (replacedStem(registry, key, value)) return value;
         return org.kylebeep.legacyconnector.v1_19_2.migrate.Common1192.register(registry, key, value, lifecycle).value();
+    }
+
+    /**
+     * A dimension registered under a key that a registry still being put together holds: up to 1.17.1 the new one took its place (a world type
+     * registers its own nether over the one of {@code DimensionType.defaultDimensions}). False when there is nothing to replace.
+     */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static boolean replacedStem(net.minecraft.core.Registry registry, ResourceKey key, Object value) {
+        if (!(registry instanceof net.minecraft.core.MappedRegistry mapped) || mapped.frozen
+                || !registry.key().equals(net.minecraft.core.registries.Registries.LEVEL_STEM) || !registry.containsKey(key)) return false;
+        org.kylebeep.legacyconnector.v1_20_1.migrate.RegistryOverrides1201.replace(mapped, key, value);
+        return true;
     }
 
     /**
@@ -1131,11 +1144,7 @@ public final class Misc1165 {
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static Object registerOrOverrideValue(WritableRegistry registry, java.util.OptionalInt id, ResourceKey key, Object value,
             com.mojang.serialization.Lifecycle lifecycle) {
-        if (registry instanceof net.minecraft.core.MappedRegistry mapped && !mapped.frozen
-                && registry.key().equals(net.minecraft.core.registries.Registries.LEVEL_STEM) && registry.containsKey(key)) {
-            org.kylebeep.legacyconnector.v1_20_1.migrate.RegistryOverrides1201.replace(mapped, key, value);
-            return value;
-        }
+        if (replacedStem(registry, key, value)) return value;
         return org.kylebeep.legacyconnector.v1_19_2.migrate.Pools1192.registerOrOverride(registry, id, key, value, lifecycle).value();
     }
 

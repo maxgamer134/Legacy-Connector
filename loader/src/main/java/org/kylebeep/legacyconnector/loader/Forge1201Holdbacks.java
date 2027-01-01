@@ -16,8 +16,6 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.jar.Manifest;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 import java.util.zip.ZipInputStream;
@@ -37,7 +35,6 @@ final class Forge1201Holdbacks {
     /** Dependency ids the game itself provides. */
     private static final Set<String> BUILTIN_IDS = Set.of("forge", "minecraft", "neoforge", "fml", "java");
     static final String LANGUAGE_SERVICE = "META-INF/services/net.neoforged.neoforgespi.language.IModLanguageLoader";
-    private static final Pattern MOD_LOADER = Pattern.compile("(?m)^\\s*modLoader\\s*=\\s*[\"']([^\"']+)[\"']");
 
     /**
      * Development runs only: the mods on the class path ({@code runtimeOnly} in build.gradle), which NeoForge loads beside the mods folder. Empty in a
@@ -120,8 +117,8 @@ final class Forge1201Holdbacks {
             ZipEntry e = zip.getEntry("META-INF/mods.toml");
             if (e == null) return null;
             try (InputStream in = zip.getInputStream(e)) {
-                Matcher m = MOD_LOADER.matcher(new String(in.readAllBytes(), StandardCharsets.UTF_8));
-                return m.find() ? m.group(1).strip() : null;
+                String loader = ModsToml.value(new String(in.readAllBytes(), StandardCharsets.UTF_8), "modLoader");
+                return loader == null || loader.isBlank() ? null : loader.strip();
             }
         } catch (IOException | RuntimeException e) {
             return null;

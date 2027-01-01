@@ -193,6 +193,16 @@ public final class ObjectHolders1201 {
     public static void afterBiomes() {
         biomesPosted = true;
         inject();
+        registered(net.minecraft.core.registries.Registries.BIOME.location());
+    }
+
+    /**
+     * Every mod has had the event of the registry {@code name}: the handlers mods added ({@code ObjectHolderRegistry.addHandler}) run for it, as Forge's
+     * {@code applyObjectHolders(name::equals)} after each registry's event. A mod fills what a later registry's event reads there (Dynamic Trees: the
+     * block of a soil that stands in for another, read by its block entity types).
+     */
+    public static void registered(ResourceLocation name) {
+        legacyconnector.v1_20_1.net.minecraftforge.registries.ObjectHolderRegistry.applyObjectHolders(name::equals);
     }
 
     /**

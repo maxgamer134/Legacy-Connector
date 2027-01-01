@@ -35,6 +35,12 @@ public final class OldGiantTrees {
         float cos(float angle);
     }
 
+    /** The place of the giant tree 1.4.7 to 1.6.4 had. */
+    public interface LeafySite extends Site {
+        /** Puts a leaf here when the block lets leaves replace it. */
+        void leaf(int x, int y, int z);
+    }
+
     /** What the podzol asks. */
     public interface Ground {
         /** Puts podzol here when the block holds a sapling, and says so. */
@@ -106,6 +112,39 @@ public final class OldGiantTrees {
             int clump = 1 + random.nextInt(2);
             for (int j = by - clump; j <= by; j++) site.clump(bx, j, bz, 1 - (j - by));
         }
+        return jungleTrunk(site, random, x, y, z, height);
+    }
+
+    /**
+     * The giant jungle tree before 1.7: {@code WorldGenHugeTrees} of Forge 1.4.7, 1.5.2 and 1.6.4, whose bodies are the same. The crown and the ends of the
+     * branches are the same leaf cone, whose edge loses a quarter of its leaves.
+     */
+    public static boolean jungle164(LeafySite site, Random random, int x, int y, int z, int height) {
+        cone(site, random, x, y + height, z, 2);
+        for (int by = y + height - 2 - random.nextInt(4); by > y + height / 2; by -= 2 + random.nextInt(4)) {
+            float angle = random.nextFloat() * (float) Math.PI * 2.0F;
+            cone(site, random, x + (int) (0.5F + site.cos(angle) * 4.0F), by, z + (int) (0.5F + site.sin(angle) * 4.0F), 0);
+            for (int i = 0; i < 5; i++) site.log(x + (int) (1.5F + site.cos(angle) * i), by - 3 + i / 2, z + (int) (1.5F + site.sin(angle) * i));
+        }
+        return jungleTrunk(site, random, x, y, z, height);
+    }
+
+    /** Three layers of leaves around 2x2 columns, each one wider than the one above. */
+    private static void cone(LeafySite site, Random random, int x, int top, int z, int width) {
+        for (int j = top - 2; j <= top; j++) {
+            int r = width + 1 - (j - top);
+            for (int dx = -r; dx <= r + 1; dx++) {
+                for (int dz = -r; dz <= r + 1; dz++) {
+                    int d = dx * dx + dz * dz;
+                    if (dx < 0 && dz < 0 && d > r * r || (dx > 0 || dz > 0) && d > (r + 1) * (r + 1)) continue;
+                    if (random.nextInt(4) == 0 && d > (r - 1) * (r - 1)) continue;
+                    site.leaf(x + dx, j, z + dz);
+                }
+            }
+        }
+    }
+
+    private static boolean jungleTrunk(Site site, Random random, int x, int y, int z, int height) {
         for (int i = 0; i < height; i++) {
             int j = y + i;
             if (trunk(site, x, j, z) && i > 0) {

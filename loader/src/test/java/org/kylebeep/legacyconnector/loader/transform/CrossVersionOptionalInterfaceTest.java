@@ -85,6 +85,33 @@ class CrossVersionOptionalInterfaceTest {
         assertEquals(1, OptionalStripper.apply(modAbsent, V7, Set.of(), hierarchy(), null, fit().owners()::containsKey), "its mod is not there");
     }
 
+    /** {@code striprefs}: with the interface goes every method whose signature names it; without the word they stay. */
+    @Test
+    void theMethodsThatNameARemovedInterfaceGoWithIt() {
+        for (boolean refs : new boolean[] {true, false}) {
+            ClassNode c = block(Opcodes.V1_8);
+            c.visibleAnnotations.getFirst().values = List.of("iface", API.replace('/', '.'), "modid", "SomeMod", "striprefs", refs);
+            for (String desc : new String[] {"(L" + API + ";)V", "()L" + API + ";", "(I)V"}) {
+                MethodNode m = new MethodNode(Opcodes.ACC_PUBLIC, "link", desc, null, null);
+                m.instructions.add(new InsnNode(desc.endsWith("V") ? Opcodes.RETURN : Opcodes.ACONST_NULL));
+                if (!desc.endsWith("V")) m.instructions.add(new InsnNode(Opcodes.ARETURN));
+                c.methods.add(m);
+            }
+            Set<String> removed = new HashSet<>();
+            OptionalStripper.apply(c, V7, Set.of(), hierarchy(), removed, name -> false);
+            assertTrue(c.interfaces.isEmpty());
+            List<String> left = c.methods.stream().map(m -> m.name + m.desc).toList();
+            assertEquals(refs ? List.of("connects" + OWN, "link(I)V") : List.of("connects" + OWN, "link(L" + API + ";)V", "link()L" + API + ";", "link(I)V"), left);
+            assertEquals(refs, removed.contains("addon/Relay.link(L" + API + ";)V"), removed.toString());
+            // an interface that stays keeps them
+            ClassNode kept = block(Opcodes.V1_8);
+            kept.visibleAnnotations.getFirst().values = List.of("iface", API.replace('/', '.'), "modid", "SomeMod", "striprefs", refs);
+            kept.methods.add(new MethodNode(Opcodes.ACC_PUBLIC | Opcodes.ACC_ABSTRACT, "link", "(L" + API + ";)V", null, null));
+            assertEquals(0, strip(kept, fit()));
+            assertEquals(2, kept.methods.size());
+        }
+    }
+
     @Test
     void itsMethodCallsTheOwnShape() {
         for (int classVersion : new int[] {Opcodes.V1_6, Opcodes.V1_8}) {

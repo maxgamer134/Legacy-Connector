@@ -31,6 +31,6 @@ public abstract class HoverItemOldFormsMixin {
     @Inject(method = "legacyCreate", at = @At("HEAD"), cancellable = true)
     private static void legacyconnector$oldValue(Component text, RegistryOps<?> ops, CallbackInfoReturnable<DataResult<HoverEvent.ItemStackInfo>> cir) {
         var stack = OldHoverItems.ofText(text.getString());
-        if (stack != null) cir.setReturnValue(DataResult.success(new HoverEvent.ItemStackInfo(stack)));
+        if (stack != null && OldHoverItems.sendable(stack, ops)) cir.setReturnValue(DataResult.success(new HoverEvent.ItemStackInfo(stack)));
     }
 }

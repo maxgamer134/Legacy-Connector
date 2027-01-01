@@ -125,6 +125,7 @@ public final class LegacyConnectorJeiPlugin implements IModPlugin {
             LOG.warn("JEI plugins ran before EMI's: the NEI handlers are shown by EMI only");
             return;
         }
+        if (!emi) NeiBridge.forgetLookups(); // beside EMI, its plugin did it
         NeiBridge.loadConfigs();
         IGuiHelper gui = registration.getJeiHelpers().getGuiHelper();
         java.util.Set<String> paths = new java.util.HashSet<>();

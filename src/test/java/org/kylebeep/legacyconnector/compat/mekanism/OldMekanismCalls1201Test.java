@@ -477,15 +477,75 @@ class OldMekanismCalls1201Test implements Opcodes {
         Class<?> use = uses("addon/CoolantUses", new Use("cooled", GETSTATIC, coolants, "SODIUM_COOLANT", "L" + gas + "CooledCoolant;"),
                 new Use("heated", GETSTATIC, coolants, "HEATED_SODIUM_COOLANT", "L" + gas + "HeatedCoolant;"),
                 new Use("enthalpy", INVOKEVIRTUAL, gas + "Coolant", "getThermalEnthalpy", "()D"), new Use("conductivity", INVOKEVIRTUAL, gas + "Coolant", "getConductivity", "()D"),
-                new Use("fuel", INVOKESPECIAL, gas + "Fuel", "<init>", "(I" + FLOATING + ")V"), new Use("perTick", INVOKEVIRTUAL, gas + "Fuel", "getEnergyPerTick", "()" + FLOATING));
+                new Use("fuel", INVOKESPECIAL, gas + "Fuel", "<init>", "(I" + FLOATING + ")V"), new Use("perTick", INVOKEVIRTUAL, gas + "Fuel", "getEnergyPerTick", "()" + FLOATING),
+                new Use("ticks", INVOKEVIRTUAL, gas + "Fuel", "getBurnTicks", "()I"));
         for (String c : new String[] {"cooled", "heated"}) {
             Object coolant = OldMod.run(use, c);
             assertEquals(5.0, OldMod.<Double>run(use, "enthalpy", coolant));
             assertEquals(1.0, OldMod.<Double>run(use, "conductivity", coolant));
         }
         assertEquals("2", OldMod.run(use, "perTick", OldMod.<Object>run(use, "fuel", 20, FloatingLong.create(40))).toString());
-        // less than a joule a tick: 10.7 alone refuses it
-        assertEquals("1", OldMod.run(use, "perTick", OldMod.<Object>run(use, "fuel", 20, FloatingLong.create(0.25))).toString());
+        // less than a joule a tick: 10.7 alone refuses it; the fuel holds the energy it held, not a joule for every tick
+        Object weak = OldMod.run(use, "fuel", 20, FloatingLong.create(5));
+        assertEquals("1", OldMod.run(use, "perTick", weak).toString());
+        assertEquals(5, OldMod.<Integer>run(use, "ticks", weak));
+        assertEquals(1, OldMod.<Integer>run(use, "ticks", OldMod.<Object>run(use, "fuel", 20, FloatingLong.create(0.25))));
+        assertEquals(20, OldMod.<Integer>run(use, "ticks", OldMod.<Object>run(use, "fuel", 20, FloatingLong.create(40))));
+    }
+
+    /** An add-on's own energy handler, in the numbers it knew: it answers {@code HAS} and keeps what it was given in {@code GOT}. */
+    private static byte[] handler(String name) {
+        ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        w.visit(V17, ACC_PUBLIC | ACC_SUPER, name, null, "java/lang/Object", new String[] {"mekanism/api/energy/IStrictEnergyHandler"});
+        for (String f : new String[] {"HAS", "GOT"}) w.visitField(ACC_PUBLIC | ACC_STATIC, f, FLOATING, null, null);
+        var c = w.visitMethod(ACC_PUBLIC, "<init>", "()V", null, null);
+        c.visitVarInsn(ALOAD, 0);
+        c.visitMethodInsn(INVOKESPECIAL, "java/lang/Object", "<init>", "()V", false);
+        c.visitInsn(RETURN);
+        c.visitMaxs(0, 0);
+        var n = w.visitMethod(ACC_PUBLIC, "getEnergyContainerCount", "()I", null, null);
+        n.visitInsn(ICONST_1);
+        n.visitInsn(IRETURN);
+        n.visitMaxs(0, 0);
+        String moved = FLOATING + "Lmekanism/api/Action;)" + FLOATING;
+        String[][] methods = {{"getEnergy", "(I)" + FLOATING, "0"}, {"getMaxEnergy", "(I)" + FLOATING, "0"}, {"getNeededEnergy", "(I)" + FLOATING, "0"},
+                {"setEnergy", "(I" + FLOATING + ")V", "2"}, {"insertEnergy", "(I" + moved, "2"}, {"extractEnergy", "(I" + moved, "2"},
+                {"insertEnergy", "(" + moved, "1"}, {"extractEnergy", "(" + moved, "1"}};
+        for (String[] each : methods) {
+            var m = w.visitMethod(ACC_PUBLIC, each[0], each[1], null, null);
+            if (!each[2].equals("0")) {
+                m.visitVarInsn(ALOAD, Integer.parseInt(each[2]));
+                m.visitFieldInsn(PUTSTATIC, name, "GOT", FLOATING);
+            }
+            if (each[1].endsWith("V")) {
+                m.visitInsn(RETURN);
+            } else {
+                m.visitFieldInsn(GETSTATIC, name, "HAS", FLOATING);
+                m.visitInsn(ARETURN);
+            }
+            m.visitMaxs(0, 0);
+        }
+        return w.toByteArray();
+    }
+
+    @Test
+    void anAddOnsOwnEnergyHandlerAnswersTheLibrary() throws Exception {
+        Class<?> own = load("addon/Battery", Map.of("addon/Battery", handler("addon/Battery")));
+        var energy = (mekanism.api.energy.IStrictEnergyHandler) own.getConstructor().newInstance();
+        own.getField("HAS").set(null, FloatingLong.create(7.5));
+        var got = own.getField("GOT");
+        assertEquals(List.of(7L, 7L, 7L), List.of(energy.getEnergy(0), energy.getMaxEnergy(0), energy.getNeededEnergy(0)));
+        energy.setEnergy(0, 12);
+        assertEquals("12", got.get(null).toString());
+        // it left seven and a half: eight did not go in
+        assertEquals(8, energy.insertEnergy(0, 20, Action.EXECUTE));
+        assertEquals("20", got.get(null).toString());
+        assertEquals(8, energy.insertEnergy(21, Action.EXECUTE));
+        assertEquals("21", got.get(null).toString());
+        assertEquals(7, energy.extractEnergy(0, 22, Action.EXECUTE));
+        assertEquals("22", got.get(null).toString());
+        assertEquals(7, energy.extractEnergy(23, Action.EXECUTE));
+        assertEquals("23", got.get(null).toString());
     }
 
     private static final class Store implements IEnergyContainer {

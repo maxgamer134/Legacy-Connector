@@ -18,7 +18,7 @@ public class EntityPlayerMP extends EntityPlayer implements legacyconnector.v1_7
         if (player != null) player.resetLastActionTime();
     }
 
-    public final MinecraftServer mcServer;
+    public MinecraftServer mcServer;
     /** Phantom: the player's latency in milliseconds ({@link #mcc$get$ping}). */
     @Deprecated
     public int ping;
@@ -29,6 +29,9 @@ public class EntityPlayerMP extends EntityPlayer implements legacyconnector.v1_7
     public legacyconnector.v1_7_10.net.minecraft.server.management.ItemInWorldManager theItemInWorldManager;
 
     public static legacyconnector.v1_7_10.net.minecraft.server.management.ItemInWorldManager mcc$get$theItemInWorldManager(EntityPlayerMP p) {
+        if (p.mcc$manager == null && p.mcc$entity == null) { // its world was left
+            p.mcc$manager = new legacyconnector.v1_7_10.net.minecraft.server.management.ItemInWorldManager(mcc$get$worldObj(p));
+        }
         if (p.mcc$manager == null) {
             p.mcc$manager = new legacyconnector.v1_7_10.net.minecraft.server.management.ItemInWorldManager(
                     legacyconnector.v1_7_10.net.minecraft.world.World.mcc$wrap(p.mcc$serverPlayer().serverLevel()), p.mcc$serverPlayer());
@@ -94,6 +97,14 @@ public class EntityPlayerMP extends EntityPlayer implements legacyconnector.v1_7
     @Override
     public float getDefaultEyeHeight() {
         return 1.62F;
+    }
+
+    @Override
+    public void mcc$left() {
+        super.mcc$left();
+        mcServer = MinecraftServer.mcc$stopped();
+        mcc$netHandler = null; // both are made again when asked for, without the player who left
+        mcc$manager = null;
     }
 
     public ServerPlayer mcc$serverPlayer() {

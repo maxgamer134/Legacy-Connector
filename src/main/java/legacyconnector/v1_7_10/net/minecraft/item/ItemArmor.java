@@ -89,6 +89,7 @@ public class ItemArmor extends legacyconnector.v1_7_10.net.minecraft.item.Item {
     public ItemStack onItemRightClick(ItemStack stack, legacyconnector.v1_7_10.net.minecraft.world.World world,
             legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer player) {
         if (stack == null || player == null || armorType < 0 || armorType > 3) return stack;
+        if (legacyconnector.v1_6_4.net.minecraft.util.Ids.madeBefore15(this)) return stack; // 1.5 brought it
         if (player.getCurrentArmor(3 - armorType) == null) {
             player.setCurrentItemOrArmor(4 - armorType, stack.copy());
             stack.mcc$setCount(0);

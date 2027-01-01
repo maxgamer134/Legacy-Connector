@@ -65,6 +65,18 @@ class BuiltinBiomes1192Test {
                 "minecraft:warped_forest", OWN.toString()), of(BiomeCategory1182.NETHER));
     }
 
+    /** Biomes O' Plenty 1.17.1 asks before it files a vanilla biome in its climates; "no" for all of them broke its whole biome setup. */
+    @Test
+    void theGamesBiomesAreThereWhenAsked() {
+        assertTrue(registry().containsKey(ResourceLocation.withDefaultNamespace("plains")));
+        assertTrue(registry().containsKey(net.minecraft.world.level.biome.Biomes.NETHER_WASTES));
+        assertTrue(registry().containsKey(OWN));
+        assertFalse(registry().containsKey(ResourceLocation.withDefaultNamespace("no_such_biome")));
+        assertFalse(registry().containsKey(ResourceLocation.fromNamespaceAndPath("walktest", "plains")));
+        // the name it had up to 1.17.1, through the helper mods' calls go to
+        assertTrue(org.kylebeep.legacyconnector.v1_16_5.world.BiomeNames1165.containsKey(registry(), ResourceLocation.withDefaultNamespace("snowy_tundra")));
+    }
+
     @Test
     void theEndsBiomesAreVanillas() {
         assertEquals(Set.of("minecraft:the_end", "minecraft:end_highlands", "minecraft:end_midlands", "minecraft:end_barrens",

@@ -16,7 +16,6 @@ public class ItemSnow extends ItemBlock {
     public ItemSnow(Block block) {
         super(block);
         setMaxDamage(0);
-        setHasSubtypes(true);
     }
 
     @Override

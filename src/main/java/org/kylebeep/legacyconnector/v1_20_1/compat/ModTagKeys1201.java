@@ -1,5 +1,8 @@
 package org.kylebeep.legacyconnector.v1_20_1.compat;
 
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import org.kylebeep.legacyconnector.v1_20_1.compat.create.BacktankAir1201;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.LootRegistryRefs;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.ModTagKeys;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.ModTagKeys.Form;
@@ -9,6 +12,7 @@ public final class ModTagKeys1201 {
     private ModTagKeys1201() {}
 
     public static void install() {
+        if (BuiltInRegistries.DATA_COMPONENT_TYPE.containsKey(ResourceLocation.fromNamespaceAndPath("create", "banktank_air"))) BacktankAir1201.install();
         // Iron's Spells 'n Spellbooks
         String id = "irons_spellbooks:";
         ModTagKeys.addEarlier("ISB_Spells", id + "spell_container", "Improved", "improved");

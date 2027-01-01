@@ -130,7 +130,8 @@ public class BiomeProvider {
      * The biome source holds the same lock. A copy, since such a layer hands out its own array.
      */
     private synchronized int[] mcc$ids(legacyconnector.v1_12_2.net.minecraft.world.gen.layer.GenLayer layer, int x, int z, int width, int length) {
-        return layer.getInts(x, z, width, length).clone();
+        return legacyconnector.v1_12_2.net.minecraft.world.gen.layer.GenLayer.mcc$randoms.area(layer, this, x, z, width, length,
+                () -> layer.getInts(x, z, width, length).clone());
     }
 
     /** 1.8: the rainfall (0 to 1) of each block of an area. */

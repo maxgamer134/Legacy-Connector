@@ -393,6 +393,10 @@ public class GL11 extends GL11Guard {
     public static void glTexGen(int coord, int pname, FloatBuffer params) {
         if (org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.on) org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.op("GL11.glTexGen", coord, pname, params);
         if (params == null || params.remaining() < 4) return;
+        if (DisplayLists.recording()) {
+            FloatBuffer kept = mcc$copy(params);
+            if (DisplayLists.record(() -> glTexGen(coord, pname, kept))) return;
+        }
         int p = params.position();
         org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.mcc$texGenPlane(coord, pname, params.get(p), params.get(p + 1), params.get(p + 2), params.get(p + 3));
     }
@@ -449,8 +453,23 @@ public class GL11 extends GL11Guard {
         return pname == 0x1200 || pname == 0x1201 || pname == 0x1202 || pname == 0x1600 || pname == 0x1602 || pname == 0x0B53;
     }
 
+    /** The values a call was made with, for a list being compiled: GL read the buffer at the call, the mod fills it again for the next one. */
+    private static FloatBuffer mcc$copy(FloatBuffer params) {
+        if (params == null) return null;
+        FloatBuffer copy = FloatBuffer.allocate(params.remaining());
+        copy.put(params.duplicate()).flip();
+        return copy;
+    }
+
     public static void glLight(int light, int pname, FloatBuffer params) {
         if (org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.on) org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.op("GL11.glLight", light, pname, params);
+        if (DisplayLists.recording()) {
+            FloatBuffer kept = mcc$copy(params);
+            if (DisplayLists.record(() -> {
+                RenderContext.mcc$changesUncompared();
+                glLight(light, pname, kept);
+            })) return;
+        }
         org.kylebeep.legacyconnector.core.glsl.LegacyFixedState.glLight(light, pname, floats(params));
     }
 
@@ -465,15 +484,30 @@ public class GL11 extends GL11Guard {
     }
 
     public static void glLightf(int light, int pname, float v) {
+        if (DisplayLists.recording() && DisplayLists.record(() -> {
+            RenderContext.mcc$changesUncompared();
+            glLightf(light, pname, v);
+        })) return;
         org.kylebeep.legacyconnector.core.glsl.LegacyFixedState.glLight(light, pname, new float[] {v});
     }
 
     public static void glLighti(int light, int pname, int v) {
+        if (DisplayLists.recording() && DisplayLists.record(() -> {
+            RenderContext.mcc$changesUncompared();
+            glLighti(light, pname, v);
+        })) return;
         org.kylebeep.legacyconnector.core.glsl.LegacyFixedState.glLight(light, pname, new float[] {v});
     }
 
     public static void glMaterial(int face, int pname, FloatBuffer params) {
         if (org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.on) org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.op("GL11.glMaterial", face, pname, params);
+        if (DisplayLists.recording()) {
+            FloatBuffer kept = mcc$copy(params);
+            if (DisplayLists.record(() -> {
+                RenderContext.mcc$changesUncompared();
+                glMaterial(face, pname, kept);
+            })) return;
+        }
         org.kylebeep.legacyconnector.core.glsl.LegacyFixedState.glMaterial(pname, floats(params));
     }
 
@@ -490,16 +524,31 @@ public class GL11 extends GL11Guard {
     }
 
     public static void glMaterialf(int face, int pname, float v) {
+        if (DisplayLists.recording() && DisplayLists.record(() -> {
+            RenderContext.mcc$changesUncompared();
+            glMaterialf(face, pname, v);
+        })) return;
         org.kylebeep.legacyconnector.core.glsl.LegacyFixedState.glMaterial(pname, new float[] {v});
     }
 
     public static void glMateriali(int face, int pname, int v) {
+        if (DisplayLists.recording() && DisplayLists.record(() -> {
+            RenderContext.mcc$changesUncompared();
+            glMateriali(face, pname, v);
+        })) return;
         org.kylebeep.legacyconnector.core.glsl.LegacyFixedState.glMaterial(pname, new float[] {v});
     }
 
     /** The fog colour: kept for the sky pass's fogged draws (see LegacyFog); other parameters have no modern counterpart. */
     public static void glFog(int pname, FloatBuffer params) {
         if (org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.on) org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.op("GL11.glFog", pname, params);
+        if (DisplayLists.recording()) {
+            FloatBuffer kept = mcc$copy(params);
+            if (DisplayLists.record(() -> {
+                RenderContext.mcc$changesUncompared();
+                glFog(pname, kept);
+            })) return;
+        }
         if (pname == org.kylebeep.legacyconnector.v1_7_10.client.LegacyFog.GL_FOG_COLOR) {
             org.kylebeep.legacyconnector.v1_7_10.client.LegacyFog.color(pname, params);
             return;
@@ -509,14 +558,22 @@ public class GL11 extends GL11Guard {
 
     /** Fog start, end, density and mode: applied to the frame's fog when set by a legacy fog event handler (see LegacyFog). */
     public static void glFogf(int pname, float param) {
-        if (pname == 0x8450) RenderContext.mcc$fogSource((int) param); // GL_FOG_COORDINATE_SOURCE
         if (org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.on) org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.op("GL11.glFogf", pname, param);
+        if (DisplayLists.recording() && DisplayLists.record(() -> {
+            RenderContext.mcc$changesUncompared();
+            glFogf(pname, param);
+        })) return;
+        if (pname == 0x8450) RenderContext.mcc$fogSource((int) param); // GL_FOG_COORDINATE_SOURCE
         org.kylebeep.legacyconnector.v1_7_10.client.LegacyFog.fog(pname, param);
     }
 
     public static void glFogi(int pname, int param) {
-        if (pname == 0x8450) RenderContext.mcc$fogSource((int) param); // GL_FOG_COORDINATE_SOURCE
         if (org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.on) org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.op("GL11.glFogi", pname, param);
+        if (DisplayLists.recording() && DisplayLists.record(() -> {
+            RenderContext.mcc$changesUncompared();
+            glFogi(pname, param);
+        })) return;
+        if (pname == 0x8450) RenderContext.mcc$fogSource((int) param); // GL_FOG_COORDINATE_SOURCE
         org.kylebeep.legacyconnector.v1_7_10.client.LegacyFog.fog(pname, param);
     }
 
@@ -552,6 +609,7 @@ public class GL11 extends GL11Guard {
      */
     public static void glPointSize(float size) {
         if (org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.on) org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.op("GL11.glPointSize", size);
+        if (DisplayLists.recording() && DisplayLists.record(() -> glPointSize(size))) return;
         RenderContext.setPointSize(size);
     }
 
@@ -603,6 +661,10 @@ public class GL11 extends GL11Guard {
     }
 
     public static void glTexParameterf(int target, int pname, float param) {
+        if (pname == org.lwjgl.opengl.GL11.GL_TEXTURE_MIN_FILTER || pname == org.lwjgl.opengl.GL11.GL_TEXTURE_MAG_FILTER) {
+            glTexParameteri(target, pname, (int) param); // the same call to GL; that one remembers the filter, which a draw resets
+            return;
+        }
         if (org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.on) org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.op("GL11.glTexParameterf", target, pname, param);
         if (DisplayLists.recording() && DisplayLists.record(() -> glTexParameterf(target, pname, param))) return;
         if (!RenderSystem.isOnRenderThread()) {
@@ -729,7 +791,7 @@ public class GL11 extends GL11Guard {
     /** Binds a GL texture the mod created itself, and makes the emulated renderer draw with it. */
     public static void glBindTexture(int target, int texture) {
         if (org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.on) org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.op("GL11.glBindTexture", target, texture);
-        if (DisplayLists.recording() && DisplayLists.record(() -> glBindTexture(target, texture))) return;
+        if (DisplayLists.recording() && DisplayLists.recordBind(null, false, () -> glBindTexture(target, texture))) return;
         if (!RenderSystem.isOnRenderThread()) {
             // a loader thread (mods' init ran with the GL context in 1.12): calls that follow target this texture (PendingTextures)
             if (target == org.lwjgl.opengl.GL11.GL_TEXTURE_2D) {
@@ -1105,6 +1167,13 @@ public class GL11 extends GL11Guard {
 
     public static void glLightModel(int pname, FloatBuffer params) {
         if (org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.on) org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.op("GL11.glLightModel", pname, params);
+        if (DisplayLists.recording()) {
+            FloatBuffer kept = mcc$copy(params);
+            if (DisplayLists.record(() -> {
+                RenderContext.mcc$changesUncompared();
+                glLightModel(pname, kept);
+            })) return;
+        }
         org.kylebeep.legacyconnector.core.glsl.LegacyFixedState.glLightModel(pname, floats(params));
     }
 
@@ -1113,10 +1182,18 @@ public class GL11 extends GL11Guard {
     }
 
     public static void glLightModelf(int pname, float v) {
+        if (DisplayLists.recording() && DisplayLists.record(() -> {
+            RenderContext.mcc$changesUncompared();
+            glLightModelf(pname, v);
+        })) return;
         org.kylebeep.legacyconnector.core.glsl.LegacyFixedState.glLightModel(pname, new float[] {v});
     }
 
     public static void glLightModeli(int pname, int v) {
+        if (DisplayLists.recording() && DisplayLists.record(() -> {
+            RenderContext.mcc$changesUncompared();
+            glLightModeli(pname, v);
+        })) return;
         org.kylebeep.legacyconnector.core.glsl.LegacyFixedState.glLightModel(pname, new float[] {v});
     }
 

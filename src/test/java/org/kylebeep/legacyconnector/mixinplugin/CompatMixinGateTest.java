@@ -130,14 +130,21 @@ class CompatMixinGateTest {
     /** Every compat mixin whose {@code @Mixin} names a game class (an import from net.minecraft or net.neoforged) carries {@code @OnlyWithMod}. */
     @Test
     void everyCompatMixinOnAGameClassIsGatedOnItsMod() throws Exception {
-        String json = Files.readString(Path.of("src/main/resources/legacyconnector.compat.mixins.json"), StandardCharsets.UTF_8);
+        int checked = gated("compat");
+        assertTrue(checked > 20, "read the compat mixins (" + checked + ")");
+        checked = gated("embeddium");
+        assertTrue(checked > 8, "read the Embeddium mixins (" + checked + ")");
+    }
+
+    private static int gated(String set) throws Exception {
+        String json = Files.readString(Path.of("src/main/resources/legacyconnector." + set + ".mixins.json"), StandardCharsets.UTF_8);
         Matcher names = Pattern.compile("\"([A-Za-z0-9_]+Mixin)\"").matcher(json);
         Pattern mixin = Pattern.compile("@Mixin\\s*\\(\\s*(?:value\\s*=\\s*)?\\{?\\s*([A-Za-z0-9_.$]+)\\.class");
         List<String> ungated = new ArrayList<>();
         int checked = 0;
         while (names.find()) {
             String name = names.group(1);
-            Path source = Path.of("src/main/java/org/kylebeep/legacyconnector/mixin/compat", name + ".java");
+            Path source = Path.of("src/main/java/org/kylebeep/legacyconnector/mixin", set, name + ".java");
             String text = Files.readString(source, StandardCharsets.UTF_8);
             checked++;
             Matcher m = mixin.matcher(text);
@@ -148,7 +155,7 @@ class CompatMixinGateTest {
                     || Pattern.compile("import\\s+net\\.(minecraft|neoforged)\\.[A-Za-z0-9_.]*\\." + Pattern.quote(simple) + "\\s*;").matcher(text).find();
             if (game && !text.contains("@OnlyWithMod(")) ungated.add(name + " -> " + target);
         }
-        assertTrue(checked > 20, "read the compat mixins (" + checked + ")");
         assertTrue(ungated.isEmpty(), "compat mixins on a game class without @OnlyWithMod: " + ungated);
+        return checked;
     }
 }

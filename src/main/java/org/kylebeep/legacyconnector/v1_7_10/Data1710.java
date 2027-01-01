@@ -34,6 +34,7 @@ public final class Data1710 implements GeneratedPack.Contributor {
         org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyBiomes.contributeClimates(out);
         org.kylebeep.legacyconnector.v1_7_10.bridge.Records1710.contribute(out);
         org.kylebeep.legacyconnector.v1_7_10.bridge.Paintings1710.data(out);
+        org.kylebeep.legacyconnector.v1_7_10.adapter.ArmorDye1710.contribute(out);
         org.kylebeep.legacyconnector.v1_7_10.bridge.Enchantments1710.contribute(out);
         org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyDimensions.contribute(out);
         if (org.kylebeep.legacyconnector.core.NativeMods.isLoaded("curios")) org.kylebeep.legacyconnector.compat.curios.CuriosBaubles.data(out);

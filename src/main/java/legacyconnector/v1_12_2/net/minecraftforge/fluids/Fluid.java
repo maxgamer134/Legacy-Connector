@@ -69,7 +69,7 @@ public class Fluid {
 
     /**
      * The name in the current language, as Forge's {@code I18n.translateToLocal(getUnlocalizedName(stack))}: mods' lang files name their
-     * fluids; a key no language has (vanilla water and lava were "fluid.tile.water" in Forge's own lang file) takes the bridged modern fluid's
+     * fluids (water and lava say their blocks' names, see {@link FluidRegistry}); a key no language has takes the bridged modern fluid's
      * name, and the key itself only when there is none (Techguns' tank tooltips showed "fluid.water").
      */
     public String getLocalizedName(FluidStack stack) {

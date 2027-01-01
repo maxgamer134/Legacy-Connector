@@ -382,6 +382,12 @@ public final class ReflectionCompat {
         return null;
     }
 
+    /** The name the layer's class has for a class of the old game, by the API roots of {@link #legacyApiOf}; null when that version had none of that name. */
+    static String gameClassName(String name, String[] prefixes) {
+        Class<?> found = isLegacyRoot(name) ? ofGame(name, false, prefixes) : null;
+        return found == null || found.isAnnotationPresent(org.kylebeep.legacyconnector.core.synth.NeverInGame.class) ? null : found.getName();
+    }
+
     /** For the 1.7.10 API's own lookups ({@code ReflectionHelper.getClass}, the class loaders): null when the name is not one of that game's classes. */
     public static Class<?> gameClass1710(String name) {
         return name != null && isLegacyRoot(name) ? ofGame(name, false, LegacyPrefixes.API_1710) : null;

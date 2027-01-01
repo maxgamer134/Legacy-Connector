@@ -92,6 +92,7 @@ public final class VanillaEquivalents {
 
     /** Whether 1.7.10 had this state itself (its last block id is 175; the table of old states goes on to 1.12's). */
     public static boolean in1710(net.minecraft.world.level.block.state.BlockState state) {
+        if (state.is(net.minecraft.world.level.block.Blocks.PUMPKIN)) return false; // it only reads as the carved one; a mod that brought it says so itself
         int key = org.kylebeep.legacyconnector.core.flatten.VanillaFlattening.legacyKey(state);
         return key >= 0 && key >> 4 <= 175;
     }

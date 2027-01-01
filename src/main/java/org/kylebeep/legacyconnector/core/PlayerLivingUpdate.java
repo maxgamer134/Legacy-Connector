@@ -8,8 +8,8 @@ import net.minecraft.world.entity.player.Player;
 /**
  * Where a player's legacy {@code LivingUpdateEvent} is posted: at {@code Player.tick}'s {@code super.tick()} call
  * ({@code PlayerLivingUpdateMixin}). 1.7.10 and 1.12.2 posted it first in {@code EntityLivingBase.onUpdate}, after
- * {@code EntityPlayer.onUpdate} had reset noClip to {@code isSpectator()}; posted before the tick, a handler's noClip (Speedster Heroes'
- * and Fisk's Heroes' phasing) was undone before the move. Every other living entity still gets the event before its tick. Holds no
+ * the start of {@code EntityPlayer.onUpdate}, where 1.12.2 reset noClip to {@code isSpectator()} (1.7.10 did not); posted before
+ * the tick, a handler's noClip (Speedster Heroes' and Fisk's Heroes' phasing) was undone before the move. Every other living entity still gets the event before its tick. Holds no
  * legacy types, so the mixin reads it whatever versions are loaded.
  */
 public final class PlayerLivingUpdate {

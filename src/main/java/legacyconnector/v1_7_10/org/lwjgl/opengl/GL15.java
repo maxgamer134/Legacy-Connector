@@ -139,7 +139,7 @@ public class GL15 extends org.lwjgl.opengl.GL15 {
     }
 
     public static int glGetBufferParameteri(int target, int pname) {
-        ByteBuffer data = ClientArrays.boundData(target);
+        ByteBuffer data = ClientArrays.dataToRead(target);
         if (data == null) return org.lwjgl.opengl.GL15.glGetBufferParameteri(target, pname);
         return switch (pname) {
             case GL_BUFFER_SIZE -> data.capacity();

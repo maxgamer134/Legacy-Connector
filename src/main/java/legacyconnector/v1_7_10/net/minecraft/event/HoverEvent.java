@@ -98,15 +98,8 @@ public class HoverEvent {
         if (value == null) return null;
         if (action == Action.SHOW_TEXT) return mcc$text(value.mcc$toModern());
         if (action == Action.SHOW_ITEM) {
-            ItemStack stack = null;
-            try {
-                if (legacyconnector.v1_7_10.net.minecraft.nbt.JsonToNBT.func_150315_a(value.getUnformattedText()) instanceof legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound tag) {
-                    stack = ItemStack.loadItemStackFromNBT(tag);
-                }
-            } catch (Exception e) {
-                // told below, as in 1.7.10
-            }
-            var modern = stack == null ? net.minecraft.world.item.ItemStack.EMPTY : stack.mcc$modern();
+            var tag = mcc$tag(value.getUnformattedText());
+            var modern = tag == null ? net.minecraft.world.item.ItemStack.EMPTY : mcc$stack(tag);
             if (modern.isEmpty()) return mcc$text(Component.literal("Invalid Item!").withStyle(net.minecraft.ChatFormatting.RED));
             return new net.minecraft.network.chat.HoverEvent(net.minecraft.network.chat.HoverEvent.Action.SHOW_ITEM,
                     new net.minecraft.network.chat.HoverEvent.ItemStackInfo(modern.copy()));
@@ -123,6 +116,40 @@ public class HoverEvent {
             return mcc$text(shown);
         }
         return null; // one a mod added
+    }
+
+    /** The NBT an item's tooltip is written as, read by 1.7.10's rules (a list has its places in it); null for any other text. */
+    private static legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound mcc$tag(String text) {
+        try {
+            return legacyconnector.v1_7_10.net.minecraft.nbt.JsonToNBT.func_150315_a(text) instanceof legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound tag ? tag : null;
+        } catch (Exception e) {
+            return null; // the caller says so, as 1.7.10 did
+        }
+    }
+
+    /**
+     * 1.7.10 drew the tooltip whatever the count was, and a command often left it out. In the present game a stack of none is no item, and one of more than
+     * 99 cannot be sent to a player.
+     */
+    private static net.minecraft.world.item.ItemStack mcc$stack(legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound tag) {
+        if (tag.hasKey("id", 99)) {
+            int count = tag.getByte("Count");
+            if (count < 1 || count > 99) tag.setByte("Count", (byte) (count < 1 ? 1 : 99));
+        }
+        try {
+            ItemStack stack = ItemStack.loadItemStackFromNBT(tag);
+            return stack == null ? net.minecraft.world.item.ItemStack.EMPTY : stack.mcc$modern();
+        } catch (RuntimeException e) {
+            return net.minecraft.world.item.ItemStack.EMPTY;
+        }
+    }
+
+    /** The stack of an item's tooltip in 1.7.10's form, the text of its NBT with the item's number; null for any other text and for a number nothing has. */
+    public static net.minecraft.world.item.ItemStack mcc$shown(String nbt) {
+        var tag = mcc$tag(nbt);
+        if (tag == null || !tag.hasKey("id", 99)) return null;
+        var modern = mcc$stack(tag);
+        return modern.isEmpty() ? null : modern.copy();
     }
 
     private static com.mojang.serialization.DynamicOps<com.google.gson.JsonElement> mcc$json() {
@@ -158,19 +185,6 @@ public class HoverEvent {
             return json != null && json.isJsonObject() ? json.getAsJsonObject() : null;
         } catch (Exception e) {
             return null; // no NBT: left to the reader of the whole text
-        }
-    }
-
-    /** The stack of an item's tooltip in 1.7.10's form, the text of its NBT with the item's number; null when {@code nbt} is none. */
-    public static net.minecraft.world.item.ItemStack mcc$shown(String nbt) {
-        try {
-            if (!(legacyconnector.v1_7_10.net.minecraft.nbt.JsonToNBT.func_150315_a(nbt) instanceof legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound tag)
-                    || !tag.hasKey("id", 99)) return null;
-            ItemStack stack = ItemStack.loadItemStackFromNBT(tag);
-            var modern = stack == null ? net.minecraft.world.item.ItemStack.EMPTY : stack.mcc$modern();
-            return modern.isEmpty() ? null : modern.copy();
-        } catch (Exception e) {
-            return null; // no NBT
         }
     }
 

@@ -345,7 +345,8 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
             return primer == null ? org.kylebeep.legacyconnector.v1_12_2.bridge.Vanilla1122.airState() : primer.getBlockState(bx & 15, by, bz & 15);
         }
         if (world != null && World.mcc$oreViewActive()) return world.mcc$chunkReadState(legacyAbsolute(bx, by, bz));
-        IBlockState s = org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.toLegacy(access.getBlockState(absolute(bx, by, bz)));
+        IBlockState s = org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.toLegacy(
+                org.kylebeep.legacyconnector.core.ChunkBlocks.at(access, (x << 4) + (bx & 15), by, (z << 4) + (bz & 15)));
         return s == null ? org.kylebeep.legacyconnector.v1_12_2.bridge.Vanilla1122.airState() : s;
     }
 
@@ -474,13 +475,20 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
             else addTileEntity(pos, te); // the world would load this very chunk for it
             return te;
         }
+        if (org.kylebeep.legacyconnector.core.ArrivingChunks.isRead(access)) return getTileEntityMap().get(pos);
         if (access == null) return null;
-        var be = access.getBlockEntity(absolute(pos.getX(), pos.getY(), pos.getZ()));
-        if (be instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockEntity l) return l.legacy();
+        var p = absolute(pos.getX(), pos.getY(), pos.getZ());
+        // another thread sees what is there: the server's tile entities are made by the server's thread only
+        var elsewhere = access instanceof net.minecraft.world.level.chunk.LevelChunk live && live.getLevel() instanceof net.minecraft.server.level.ServerLevel sl
+                && !sl.getServer().isSameThread() ? live : null;
+        var be = elsewhere != null ? elsewhere.getBlockEntities().get(p) : access.getBlockEntity(p);
+        if (be instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockEntity l) {
+            return elsewhere != null ? org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockEntity.mcc$seenFromElsewhere(elsewhere, p) : l.legacy();
+        }
         // the game's own block entities, as World.getTileEntity answers them (a chunk being generated has none that live yet)
         if (world == null || !(access instanceof net.minecraft.world.level.chunk.LevelChunk chunk)) return null;
         if (be != null) return org.kylebeep.legacyconnector.v1_12_2.bridge.TileViews1122.view(world, be);
-        return org.kylebeep.legacyconnector.v1_12_2.bridge.TileViews1122.blockView(world, chunk.getLevel(), absolute(pos.getX(), pos.getY(), pos.getZ()));
+        return org.kylebeep.legacyconnector.v1_12_2.bridge.TileViews1122.blockView(world, chunk.getLevel(), p);
     }
 
     public void addTileEntity(TileEntity te) {
@@ -501,6 +509,11 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
             mcc$ownTiles().put(pos.toImmutable(), te);
             return;
         }
+        if (te != null && org.kylebeep.legacyconnector.core.ArrivingChunks.isRead(access)) { // no world has this chunk yet
+            if (org.kylebeep.legacyconnector.core.ArrivingChunks.tile(access, absolute(pos.getX(), pos.getY(), pos.getZ()))
+                    instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockEntity host) host.mcc$arriveWith(te);
+            return;
+        }
         if (world != null && te != null) world.setTileEntity(pos, te);
     }
 
@@ -510,7 +523,8 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
             if (te != null) te.invalidate();
             return;
         }
-        if (access != null) access.removeBlockEntity(absolute(pos.getX(), pos.getY(), pos.getZ()));
+        var at = absolute(pos.getX(), pos.getY(), pos.getZ());
+        if (access != null && !org.kylebeep.legacyconnector.core.ArrivingChunks.takeTile(access, at)) access.removeBlockEntity(at);
     }
 
     /** Phantom: the chunk's tile entities by position, read as {@link #getTileEntityMap()}. */
@@ -535,11 +549,12 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
     private Map<BlockPos, TileEntity> mcc$tileSnapshot() {
         Map<BlockPos, TileEntity> out = new java.util.LinkedHashMap<>();
         if (access == null) return out;
+        org.kylebeep.legacyconnector.core.ArrivingChunks.withTiles(access);
         for (var p : access.getBlockEntitiesPos()) {
             var be = access.getBlockEntity(p);
             if (be instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockEntity l && l.legacy() != null) {
                 out.put(BlockPos.mcc$of(p), l.legacy());
-            } else if (be != null) { // the game's own: a chest, a furnace
+            } else if (be != null && org.kylebeep.legacyconnector.core.ArrivingChunks.shows(access, be)) { // the game's own: a chest, a furnace
                 var view = org.kylebeep.legacyconnector.v1_12_2.bridge.TileViews1122.view(getWorld(), be);
                 if (view != null) out.put(BlockPos.mcc$of(p), view);
             }

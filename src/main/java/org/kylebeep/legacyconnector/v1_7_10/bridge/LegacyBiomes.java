@@ -314,6 +314,7 @@ public final class LegacyBiomes {
 
     private static boolean inBiomeManagerList(BiomeGenBase b) {
         try {
+            if (org.kylebeep.legacyconnector.v1_6_4.bridge.TypeBiomes.inAnyType(b)) return true;
             for (legacyconnector.v1_7_10.net.minecraftforge.common.BiomeManager.BiomeType type : legacyconnector.v1_7_10.net.minecraftforge.common.BiomeManager.BiomeType.values()) {
                 for (var e : legacyconnector.v1_7_10.net.minecraftforge.common.BiomeManager.getBiomes(type)) if (e.biome == b) return true;
             }

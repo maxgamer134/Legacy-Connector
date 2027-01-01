@@ -49,11 +49,13 @@ public class LegacyPlayerLayer1122 extends RenderLayer<AbstractClientPlayer, Pla
         try {
             for (LayerRenderer<legacyconnector.v1_12_2.net.minecraft.client.entity.AbstractClientPlayer> layer : layers) {
                 boolean bright = false;
+                double[] shift = legacyconnector.v1_12_2.net.minecraft.client.renderer.Tessellator.mcc$shift();
                 try {
                     legacyconnector.v1_12_2.net.minecraft.client.renderer.Tessellator.mcc$reset();
                     bright = renderer.mcc$beginLayer(legacy, partialTicks, layer);
                     layer.doRenderLayer(legacy, limbSwing, limbSwingAmount, partialTicks, ageInTicks, netHeadYaw, headPitch, 0.0625F);
                 } catch (RuntimeException | LinkageError e) {
+                    legacyconnector.v1_12_2.net.minecraft.client.renderer.Tessellator.mcc$takeBack(shift);
                     RenderErrors1122.report("running the player layer " + layer.getClass().getName(), e);
                 } finally {
                     if (bright) renderer.mcc$endLayer();

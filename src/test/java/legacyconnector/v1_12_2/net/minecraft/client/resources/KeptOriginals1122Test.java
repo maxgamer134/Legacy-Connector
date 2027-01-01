@@ -41,7 +41,7 @@ class KeptOriginals1122Test {
     /** A file the loader rewrote for the game is the mod's own text to the mod; the layer's own reading of models wants the game's. */
     @Test
     void theModReadsWhatItWroteAndTheLayerWhatTheGameReads() throws Exception {
-        for (String path : new String[] {"blockstates/log.json", "models/item/rod.json"}) {
+        for (String path : new String[] {"blockstates/log.json", "models/item/rod.json", "textures/items/rod.png.mcmeta"}) {
             file("assets/m/" + path, "converted");
             file("legacyconnector_written/assets/m/" + path, "written");
             assertEquals("written", read(path));

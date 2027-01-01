@@ -75,10 +75,7 @@ public final class Particles1710 {
             case "snowshovel": return new EntitySnowShovelFX(world, x, y, z, vx, vy, vz);
             case "heart": return new EntityHeartFX(world, x, y, z, vx, vy, vz);
             case "angryVillager": return coloured(new EntityHeartFX(world, x, y + 0.5D, z, vx, vy, vz), 81);
-            case "wake":
-                // the fishing wake has no 1.7.10 particle class here: the modern one, which cannot be handed out
-                world.spawnParticle(name, x, y, z, vx, vy, vz);
-                return null;
+            case "wake": return new legacyconnector.v1_7_10.net.minecraft.client.particle.EntityFishWakeFX(world, x, y, z, vx, vy, vz);
             default: return cracking(name, world, x, y, z, vx, vy, vz);
         }
     }

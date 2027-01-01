@@ -62,7 +62,7 @@ class TimerAndProfiler1710Test {
         p.profilingMap.put("root.b", 500L);
         p.profilingMap.put("root.b.deep", 100L);
         List<?> data = p.getProfilingData("root");
-        assertEquals("root", ((Profiler.Result) data.get(0)).field_76331_c);
+        assertEquals("root.", ((Profiler.Result) data.get(0)).field_76331_c, "the section itself, its name ending with a dot");
         assertEquals(4, data.size());
         assertEquals("b", ((Profiler.Result) data.get(1)).field_76331_c, "the longest first");
         assertEquals(50.0D, named(data, "b").field_76332_a, 1.0E-6);

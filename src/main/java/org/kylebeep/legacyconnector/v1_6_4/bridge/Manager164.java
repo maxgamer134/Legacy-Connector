@@ -1,9 +1,6 @@
 package org.kylebeep.legacyconnector.v1_6_4.bridge;
 
 import java.net.SocketAddress;
-import java.util.Collections;
-import java.util.Map;
-import java.util.WeakHashMap;
 import legacyconnector.v1_6_4.net.minecraft.network.INetworkManager;
 import legacyconnector.v1_6_4.net.minecraft.network.MemoryConnection;
 import legacyconnector.v1_6_4.net.minecraft.network.TcpConnection;
@@ -18,8 +15,6 @@ import legacyconnector.v1_7_10.net.minecraft.network.Packet;
  * {@link #of} gives the kind of connection it is, {@code MemoryConnection} or {@code TcpConnection}: mods cast to them.
  */
 public class Manager164 implements INetworkManager {
-    private static final Map<NetworkManager, Manager164> BY_CONNECTION = Collections.synchronizedMap(new WeakHashMap<>());
-
     private final NetworkManager connection;
     private INetHandler handler;
 
@@ -43,9 +38,14 @@ public class Manager164 implements INetworkManager {
 
     public static Manager164 of(NetworkManager connection, INetHandler handler) {
         if (connection == null || connection == NetworkManager.MCC_DUMMY) return new Manager164(connection, handler);
-        Manager164 m = BY_CONNECTION.computeIfAbsent(connection, c -> c.isLocalChannel() ? new MemoryConnection(c, handler) : new TcpConnection(c, handler));
-        if (m.handler == null) m.handler = handler;
-        return m;
+        synchronized (connection) {
+            Manager164 m = (Manager164) connection.mcc$manager164;
+            if (m == null) {
+                connection.mcc$manager164 = m = connection.isLocalChannel() ? new MemoryConnection(connection, handler) : new TcpConnection(connection, handler);
+            }
+            if (m.handler == null) m.handler = handler;
+            return m;
+        }
     }
 
     @Override

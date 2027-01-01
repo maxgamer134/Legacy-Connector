@@ -12,6 +12,28 @@ import legacyconnector.v1_7_10.net.minecraft.command.ICommand;
 public class ClientCommandHandler extends legacyconnector.v1_7_10.net.minecraft.command.CommandHandler {
     public static final ClientCommandHandler instance = new ClientCommandHandler();
 
+    /** The commands of this client that go with the line last asked for ({@link #autoComplete}); null for none. */
+    public String[] latestAutoComplete = null;
+
+    /** Works out {@link #latestAutoComplete} for the line the player is typing into the chat. */
+    @SuppressWarnings("unchecked")
+    public void autoComplete(String leftOfCursor, String full) {
+        latestAutoComplete = null;
+        if (leftOfCursor.charAt(0) != '/') return;
+        leftOfCursor = leftOfCursor.substring(1);
+        var mc = legacyconnector.v1_7_10.cpw.mods.fml.client.FMLClientHandler.instance().getClient();
+        if (!(legacyconnector.v1_7_10.net.minecraft.client.Minecraft.mcc$get$currentScreen(mc) instanceof legacyconnector.v1_7_10.net.minecraft.client.gui.GuiChat)) return;
+        List<String> found = getPossibleCommands(legacyconnector.v1_7_10.net.minecraft.client.Minecraft.mcc$get$thePlayer(mc), leftOfCursor);
+        latestAutoComplete = mcc$shown(found, leftOfCursor.indexOf(' ') == -1);
+    }
+
+    /** As the chat lists them: grey, a command's name with its slash. */
+    static String[] mcc$shown(List<String> found, boolean names) {
+        if (found == null || found.isEmpty()) return null;
+        var grey = legacyconnector.v1_7_10.net.minecraft.util.EnumChatFormatting.GRAY + (names ? "/" : "");
+        return found.stream().map(s -> grey + s + legacyconnector.v1_7_10.net.minecraft.util.EnumChatFormatting.RESET).toArray(String[]::new);
+    }
+
     private final List<ICommand> commands = new ArrayList<>();
     private final java.util.Map<String, ICommand> byName = new java.util.LinkedHashMap<>();
 

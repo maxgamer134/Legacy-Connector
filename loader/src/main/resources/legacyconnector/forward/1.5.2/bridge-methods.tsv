@@ -25,10 +25,6 @@ net/minecraft/entity/ai/EntityMoveHelper	getSpeed	()F	getSpeed	()D
 # --- API gap round 2 (2026-11-17): Forge hooks of 1.4.7 and 1.5.2 blocks whose 1.7.10 form is another method (the call is rewritten too, so `super.` calls reach the shim's default)
 # a ladder was asked per World position; 1.7.10 also names the climbing entity (the old call passes null)
 net/minecraft/block/Block	isLadder	(Lnet/minecraft/world/World;III)Z	isLadder	(Lnet/minecraft/world/IBlockAccess;IIILnet/minecraft/entity/EntityLivingBase;)Z	0,1,2,3
-# Forge's isBlockSolidOnSide(world, x, y, z, ForgeDirection) is 1.7.10's isSideSolid
-net/minecraft/block/Block	isBlockSolidOnSide	(Lnet/minecraft/world/World;IIILnet/minecraftforge/common/ForgeDirection;)Z	isSideSolid	(Lnet/minecraft/world/IBlockAccess;IIILnet/minecraftforge/common/util/ForgeDirection;)Z
-# mob spawning on a block took the world, 1.7.10 an IBlockAccess
-net/minecraft/block/Block	canCreatureSpawn	(Lnet/minecraft/entity/EnumCreatureType;Lnet/minecraft/world/World;III)Z	canCreatureSpawn	(Lnet/minecraft/entity/EnumCreatureType;Lnet/minecraft/world/IBlockAccess;III)Z
 # the armour slots asked (stack, type); 1.6 also names the wearer (a call of the old form passes null)
 net/minecraft/item/Item	isValidArmor	(Lnet/minecraft/item/ItemStack;I)Z	isValidArmor	(Lnet/minecraft/item/ItemStack;ILnet/minecraft/entity/Entity;)Z	0,1
 # Forge 1.5.2's damage hooks each called a deprecated twin (getDamage -> getItemDamageFromStack ...), 1.6.4 dropped the twins: a mod's override of a twin answers the new hook.
@@ -45,3 +41,9 @@ net/minecraft/client/renderer/entity/RenderPlayer	func_96450_a	(Lnet/minecraft/e
 net/minecraft/client/renderer/entity/RenderPlayer	setArmorModel	(Lnet/minecraft/entity/player/EntityPlayer;IF)I	shouldRenderPass	(Lnet/minecraft/client/entity/AbstractClientPlayer;IF)I
 # a slot's background sheet was a path; see BridgeMethods.valueHelper
 net/minecraft/inventory/Slot	getBackgroundIconTexture	()Ljava/lang/String;	getBackgroundIconTexture	()Lnet/minecraft/util/ResourceLocation;
+# a sender of the mod's own was told a text (calls by other code have their own redirect in member-manual.tsv; a super call reaches the shim's method)
+net/minecraft/command/ICommandSender	sendChatToPlayer	(Ljava/lang/String;)V	addChatMessage	(Lnet/minecraft/util/IChatComponent;)V		super
+# the line of a death was a text
+net/minecraft/util/DamageSource	getDeathMessage	(Lnet/minecraft/entity/EntityLivingBase;)Ljava/lang/String;	getDeathMessage	(Lnet/minecraft/entity/EntityLivingBase;)Lnet/minecraft/util/IChatComponent;
+# the boss bar asked for a health of its own (a boss may show another one than it has)
+net/minecraft/entity/boss/IBossDisplayData	getBossHealth	()I	mcc$bossHealth	()F

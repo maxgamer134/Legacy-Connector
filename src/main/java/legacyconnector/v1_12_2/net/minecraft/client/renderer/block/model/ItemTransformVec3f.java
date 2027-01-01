@@ -8,6 +8,8 @@ public class ItemTransformVec3f implements legacyconnector.v1_12_2.net.minecraft
     public final Vector3f rotation;
     public final Vector3f translation;
     public final Vector3f scale;
+    /** Whether the numbers come from one of the game's models: those are in the running game's form already (see CodeModels18). */
+    public boolean mcc$ofGame;
 
     public ItemTransformVec3f(Vector3f rotation, Vector3f translation, Vector3f scale) {
         this.rotation = new Vector3f(rotation);
@@ -45,8 +47,10 @@ public class ItemTransformVec3f implements legacyconnector.v1_12_2.net.minecraft
 
     public static ItemTransformVec3f mcc$of(net.minecraft.client.renderer.block.model.ItemTransform t) {
         if (t == null || t == net.minecraft.client.renderer.block.model.ItemTransform.NO_TRANSFORM) return DEFAULT;
-        return new ItemTransformVec3f(new Vector3f(t.rotation.x(), t.rotation.y(), t.rotation.z()), new Vector3f(t.translation.x(), t.translation.y(), t.translation.z()),
-                new Vector3f(t.scale.x(), t.scale.y(), t.scale.z()));
+        ItemTransformVec3f out = new ItemTransformVec3f(new Vector3f(t.rotation.x(), t.rotation.y(), t.rotation.z()),
+                new Vector3f(t.translation.x(), t.translation.y(), t.translation.z()), new Vector3f(t.scale.x(), t.scale.y(), t.scale.z()));
+        out.mcc$ofGame = true;
+        return out;
     }
 
     @Override

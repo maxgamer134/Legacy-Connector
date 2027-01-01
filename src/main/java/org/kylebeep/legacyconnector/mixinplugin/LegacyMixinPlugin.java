@@ -28,19 +28,19 @@ import org.spongepowered.asm.mixin.transformer.ext.ITargetClassContext;
 /**
  * Keeps unrelated mixins away from classes that come from translated legacy jars. A legacy mod and its modern port can
  * share binary class names, so an unrelated modern mixin must not be applied to a translated class. Mixins belonging to
- * another translated mod are also isolated unless that mod explicitly declares the target mod as a dependency.
+ * another translated mod are also isolated unless that mod explicitly declares the target mod as a dependency. A native
+ * mod written for a hosted mod says so by depending on both the layer and that mod ({@link #writtenForHosted}).
  */
 public final class LegacyMixinPlugin implements IMixinConfigPlugin {
     private static final String LEGACY_PREFIX = "legacyconnector.legacy.";
     private static final String ADDITIONS_SUFFIX = ".coremod-additions.json";
     private static final String PROVENANCE = "META-INF/legacyconnector/provenance.json";
+    /** The layer's description of a translated jar's mods ({@code ModMetadataGenerator.LEGACY_JSON}). */
+    static final String LEGACY_MODS = "META-INF/legacyconnector/legacy-mods.json";
     private static final String MIXIN_DROPPED = "META-INF/legacyconnector/mixin-dropped.txt";
     private static final String NEOFORGE_MODS = "META-INF/neoforge.mods.toml";
     private static final Pattern PROVENANCE_MODS = Pattern.compile("\"mods\"\\s*:\\s*\\[(.*?)]", Pattern.DOTALL);
     private static final Pattern PROVENANCE_MOD_ID = Pattern.compile("\"id\"\\s*:\\s*\"([^\"]+)\"");
-    private static final Pattern DEPENDENCY_TABLE = Pattern.compile(
-            "(?ms)^\\s*\\[\\[dependencies\\.([^\\]]+)\\]\\]\\s*(.*?)(?=^\\s*\\[|\\z)");
-    private static final Pattern DEPENDENCY_ID = Pattern.compile("(?m)^\\s*modId\\s*=\\s*\"([^\"]+)\"");
     private static volatile boolean installed;
     /** One plugin instance exists per config (legacyconnector.mixins.json and legacyconnector.compat.mixins.json share this class). */
     private String mixinPackage = "";
@@ -149,6 +149,7 @@ public final class LegacyMixinPlugin implements IMixinConfigPlugin {
         {"ParticleFieldsAccess", "net/minecraft/client/particle/ParticleManager.func_78873_a("},
         {"ParticleSizeAccess", "net/minecraft/client/particle/EffectRenderer.func_78873_a("},
         {"ParticleSizeAccess", "net/minecraft/client/particle/ParticleManager.func_78873_a("},
+        {"EmbeddiumOcclusionSideMixin", "net/minecraft/block/Block.func_149646_a("},
     };
 
     /** The ids of the translated Forge mods ({@code Flags.FORGE1201_MODS}; a plain property for the same reason as the next one). */
@@ -369,7 +370,7 @@ public final class LegacyMixinPlugin implements IMixinConfigPlugin {
         install();
         // Only the main config owns the guarded mixins: they are relative to its package, and the compat config (package ...mixin.compat) would
         // otherwise look for them there and log "The specified mixin ... was not found" errors.
-        if (mixinPackage != null && (mixinPackage.endsWith(".compat") || mixinPackage.endsWith(".mixinextras"))) return null;
+        if (mixinPackage != null && (mixinPackage.endsWith(".compat") || mixinPackage.endsWith(".mixinextras") || mixinPackage.endsWith(".embeddium"))) return null;
         // Mixins whose target is a NeoForge class. Other mods (Sinytra Connector's updateModuleReads loads classes through the game layer very early) may have
         // loaded that class before Mixin prepares this config, and Mixin then throws MixinTargetAlreadyLoadedException, a critical error that stops the game.
         // They are therefore listed here, not in the json, and dropped with a warning when the target is already loaded.
@@ -451,22 +452,29 @@ public final class LegacyMixinPlugin implements IMixinConfigPlugin {
         }
     }
 
+    /** The loader's own reader of mods.toml: the runtime is compiled without the loader and meets it in the running game. */
+    @SuppressWarnings("unchecked")
+    private static Map<String, java.util.List<String>> dependencyIdsByOwner(String toml) {
+        try {
+            return (Map<String, java.util.List<String>>) Class.forName("org.kylebeep.legacyconnector.loader.ModsToml", true, LegacyMixinPlugin.class.getClassLoader())
+                    .getMethod("dependencyIdsByOwner", String.class).invoke(null, toml);
+        } catch (ReflectiveOperationException e) {
+            System.err.println("[LegacyConnector] could not read the dependencies of a translated mod, its mixins on other translated mods are left out: " + e);
+            return Map.of();
+        }
+    }
+
     /**
      * Parses dependency tables from generated NeoForge metadata. Only owners in this translated jar's provenance are
      * accepted; this avoids guessing the owner of a placeholder table in a multi-mod legacy jar.
      */
     static Map<String, Set<String>> parseDeclaredDependencies(String toml, Set<String> ownedModIds) {
         Map<String, Set<String>> result = new HashMap<>();
-        Matcher tables = DEPENDENCY_TABLE.matcher(toml);
-        while (tables.find()) {
-            String owner = tables.group(1).trim().toLowerCase(java.util.Locale.ROOT);
-            if (!ownedModIds.contains(owner)) continue;
-            Matcher dependency = DEPENDENCY_ID.matcher(tables.group(2));
-            if (dependency.find()) {
-                result.computeIfAbsent(owner, ignored -> new HashSet<>())
-                        .add(dependency.group(1).trim().toLowerCase(java.util.Locale.ROOT));
-            }
-        }
+        dependencyIdsByOwner(toml).forEach((name, ids) -> {
+            String owner = name.toLowerCase(java.util.Locale.ROOT);
+            if (!ownedModIds.contains(owner)) return;
+            for (String id : ids) result.computeIfAbsent(owner, ignored -> new HashSet<>()).add(id.strip().toLowerCase(java.util.Locale.ROOT));
+        });
         Map<String, Set<String>> immutable = new HashMap<>();
         result.forEach((owner, dependencies) -> immutable.put(owner, Set.copyOf(dependencies)));
         return Map.copyOf(immutable);
@@ -489,6 +497,97 @@ public final class LegacyMixinPlugin implements IMixinConfigPlugin {
             }
         }
         return false;
+    }
+
+    /** The layer's own mod id: a native mod that depends on it knows that the classes it hooks are the translated ones. */
+    static final String LAYER_ID = "legacyconnector";
+
+    /** The ids of the {@code [[mods]]} tables of a {@code neoforge.mods.toml}, the names the loader and other mods' dependencies know the mods by. */
+    static Set<String> declaredModIds(com.electronwill.nightconfig.core.UnmodifiableConfig toml) {
+        Set<String> ids = new HashSet<>();
+        for (var mod : tables(toml.get(List.of("mods")))) if (mod.get(List.of("modId")) instanceof String id) ids.add(id);
+        return Set.copyOf(ids);
+    }
+
+    private static final java.util.regex.Pattern MODERN_ID = java.util.regex.Pattern.compile("\"modernId\"\\s*:\\s*\"([^\"]+)\"");
+
+    /**
+     * Hosted mods that load as {@code <id>_legacy} because a native jar names their id: that id by the one they load under. The loader renames a mod for any
+     * jar that names it, also when no mod has the id, and stops when that jar depends on the layer: an add-on's author can only write the plain id.
+     *
+     * @param legacyMods the content of {@link #LEGACY_MODS}
+     */
+    static Map<String, String> renamedIds(String legacyMods, Set<String> loaderIds) {
+        Map<String, String> result = new HashMap<>();
+        for (var m = MODERN_ID.matcher(legacyMods); m.find(); )
+            for (String id : loaderIds)
+                if (id.startsWith(m.group(1) + "_legacy") && id.substring(m.group(1).length() + 7).chars().allMatch(Character::isDigit)) result.put(id, m.group(1));
+        return result;
+    }
+
+    /** The ids a dependency can name a hosted jar's mods by: those they load under, and the plain id of a renamed one unless a native mod has it. */
+    static Set<String> hostedNames(Set<String> loaderIds, Map<String, String> renamed, Set<String> nativeIds) {
+        Set<String> names = new HashSet<>(loaderIds);
+        for (var e : renamed.entrySet()) if (!nativeIds.contains(e.getValue())) names.add(e.getValue());
+        return names;
+    }
+
+    /**
+     * What each mod of a {@code neoforge.mods.toml} needs or works with: the {@code required} and {@code optional} dependencies of its own {@code [[mods]]}
+     * ids. Tables of other ids, and mods named as {@code incompatible} or {@code discouraged}, are left out.
+     */
+    static Map<String, Set<String>> nativeDependencies(com.electronwill.nightconfig.core.UnmodifiableConfig toml) {
+        Map<String, Set<String>> result = new HashMap<>();
+        for (String owner : declaredModIds(toml)) {
+            Set<String> ids = new HashSet<>();
+            for (var dependency : tables(toml.get(List.of("dependencies", owner)))) {
+                if (!(dependency.get(List.of("modId")) instanceof String id)) continue;
+                String type = dependency.get(List.of("type")) instanceof String t ? t.toLowerCase(java.util.Locale.ROOT) : "required";
+                if (type.equals("required") || type.equals("optional")) ids.add(id);
+            }
+            if (!ids.isEmpty()) result.put(owner, Set.copyOf(ids));
+        }
+        return Map.copyOf(result);
+    }
+
+    private static List<com.electronwill.nightconfig.core.UnmodifiableConfig> tables(Object value) {
+        List<com.electronwill.nightconfig.core.UnmodifiableConfig> out = new ArrayList<>();
+        if (value instanceof List<?> list) for (Object o : list) if (o instanceof com.electronwill.nightconfig.core.UnmodifiableConfig c) out.add(c);
+        return out;
+    }
+
+    static com.electronwill.nightconfig.core.UnmodifiableConfig toml(String text) {
+        return new com.electronwill.nightconfig.toml.TomlParser().parse(text);
+    }
+
+    /**
+     * Whether a native jar's mixins are written for a hosted mod: one mod of the jar depends on the layer AND on a mod the target class ships with. One of
+     * the two is not enough: an add-on of the mod's modern port names the port's id too, and its mixins fit the port's classes of the same names.
+     */
+    static boolean writtenForHosted(Map<String, Set<String>> dependenciesOfNativeJar, Set<String> targetModIds) {
+        for (Set<String> ids : dependenciesOfNativeJar.values())
+            if (ids.contains(LAYER_ID) && !java.util.Collections.disjoint(ids, targetModIds)) return true;
+        return false;
+    }
+
+    /**
+     * {@link #writtenForHosted(Map, Set)} for the jars at two roots. A hosted jar's libraries count as part of it ({@link #shippedWith}); a native jar
+     * speaks for itself only, wherever it is nested, as the jar around it says nothing about its mixins.
+     */
+    static boolean writtenForHosted(String mixinRoot, String targetRoot, Map<String, Map<String, Set<String>>> nativeDependencies, Map<String, Set<String>> hostedIds) {
+        Map<String, Set<String>> mods = nativeDependencies.get(mixinRoot);
+        return mods != null && writtenForHosted(mods, shippedWith(targetRoot, hostedIds));
+    }
+
+    /** The log line for a mixin config that was kept off a hosted class: what was skipped, and what its mod has to declare to get it applied. */
+    static String skippedMessage(String config, String className, Set<String> targetModIds, boolean nativeJar) {
+        String skipped = "Mixins of " + config + " are not applied to " + className.replace('/', '.') + ": the class belongs to a translated legacy mod";
+        if (targetModIds.isEmpty()) return skipped + " whose jar names no mod id a dependency could name";
+        // a renamed mod loses its suffix once the add-on names the layer, so the plain id is the one to declare
+        String ids = targetModIds.stream().filter(id -> !id.matches(".+_legacy\\d*") || !targetModIds.contains(id.replaceFirst("_legacy\\d*$", ""))).sorted().map(id -> '"' + id + '"').collect(java.util.stream.Collectors.joining(" or "));
+        return skipped + (nativeJar
+                ? ". If they are written for it, declare dependencies (required or optional) on both \"" + LAYER_ID + "\" and " + ids + " in neoforge.mods.toml"
+                : ", and the mod of these mixins declares no dependency on " + ids);
     }
 
     private static Set<String> provenanceModIds(String json) {
@@ -628,6 +727,12 @@ public final class LegacyMixinPlugin implements IMixinConfigPlugin {
         private final Set<String> pendingFrames = ConcurrentHashMap.newKeySet();
         private static final ConcurrentHashMap<String, Set<String>> modIdsByRoot = new ConcurrentHashMap<>();
         private final ConcurrentHashMap<String, Map<String, Set<String>>> dependenciesByRoot = new ConcurrentHashMap<>();
+        /** Translated jars: the ids a dependency can name their mods by ({@link #hostedNames}), which can differ from the legacy ids in {@link #modIdsByRoot}. */
+        private final ConcurrentHashMap<String, Set<String>> loaderIdsByRoot = new ConcurrentHashMap<>();
+        /** Native jars with a mod that depends on the layer: {@link #nativeDependencies}. */
+        private final ConcurrentHashMap<String, Map<String, Set<String>>> nativeDependenciesByRoot = new ConcurrentHashMap<>();
+        /** Mixin configs a skip was logged for. */
+        private final Set<String> skipLogged = ConcurrentHashMap.newKeySet();
         private volatile boolean rootsScanned;
         private java.lang.reflect.Field mixinsField;
         /** Lets the layer's hooks stand where a mod replaces the hooked method ({@link ReplacedTargets}). */
@@ -680,6 +785,7 @@ public final class LegacyMixinPlugin implements IMixinConfigPlugin {
                             dependencyMixinsAllowed[0]++;
                             return false;
                         }
+                        logSkipped(name, config);
                         return true;
                     }
                     return false;
@@ -735,7 +841,8 @@ public final class LegacyMixinPlugin implements IMixinConfigPlugin {
 
         /**
          * A mod's mixin config targeting a class of its own jar is allowed. Otherwise, a cross-mod mixin is allowed
-         * only when the config-owning legacy mod declares the class-owning legacy mod as a dependency, itself or through another legacy mod.
+         * only when the config-owning legacy mod declares the class-owning legacy mod as a dependency, itself or through another legacy mod, or when
+         * the config-owning native mod is {@link #writtenForHosted written for it}.
          */
         private boolean declaredDependency(String internalName, String config) {
             try {
@@ -746,12 +853,25 @@ public final class LegacyMixinPlugin implements IMixinConfigPlugin {
                 String targetRoot = root(classUrl.toString(), internalName + ".class");
                 String mixinRoot = root(configUrl.toString(), config);
                 Set<String> mixinIds = modIdsByRoot.get(mixinRoot);
-                if (mixinIds == null) return false;
+                if (mixinIds == null) return writtenForHosted(mixinRoot, targetRoot, nativeDependenciesByRoot, loaderIdsByRoot);
                 Map<String, Set<String>> dependencies = new HashMap<>();
                 dependenciesByRoot.values().forEach(dependencies::putAll);
                 return LegacyMixinPlugin.declaresDependency(mixinIds, LegacyMixinPlugin.shippedWith(targetRoot, modIdsByRoot), dependencies);
             } catch (RuntimeException e) {
                 return false;
+            }
+        }
+
+        /** One line for each config, at the first hosted class it is kept off. */
+        private void logSkipped(String internalName, String config) {
+            if (!skipLogged.add(config)) return;
+            try {
+                ClassLoader cl = contextClassLoader();
+                URL classUrl = cl.getResource(internalName + ".class");
+                Set<String> ids = classUrl == null ? Set.of() : shippedWith(root(classUrl.toString(), internalName + ".class"), loaderIdsByRoot);
+                org.slf4j.LoggerFactory.getLogger("LegacyConnector/Mixin").info(skippedMessage(config, internalName, ids, !fromTranslatedJar(config)));
+            } catch (RuntimeException e) {
+                // the line is a hint only
             }
         }
 
@@ -826,6 +946,26 @@ public final class LegacyMixinPlugin implements IMixinConfigPlugin {
             }
         }
 
+        /** {@link #renamedIds} of the translated jars that have any; the files are read only when an id looks renamed. */
+        private Map<String, Map<String, String>> renamedByRoot(ClassLoader cl) {
+            Map<String, Map<String, String>> result = new HashMap<>();
+            if (loaderIdsByRoot.values().stream().flatMap(Set::stream).noneMatch(id -> id.contains("_legacy"))) return result;
+            try {
+                Enumeration<URL> files = cl.getResources(LEGACY_MODS);
+                while (files.hasMoreElements()) {
+                    URL url = files.nextElement();
+                    String jarRoot = root(url.toString(), LEGACY_MODS);
+                    Set<String> loaderIds = loaderIdsByRoot.getOrDefault(jarRoot, Set.of());
+                    if (loaderIds.stream().noneMatch(id -> id.contains("_legacy"))) continue;
+                    Map<String, String> ids = renamedIds(read(url), loaderIds);
+                    if (!ids.isEmpty()) result.put(jarRoot, ids);
+                }
+            } catch (IOException | RuntimeException ignored) {
+                // the mods are known by the ids they load under
+            }
+            return result;
+        }
+
         private synchronized void scan(ClassLoader cl) throws Exception {
             if (rootsScanned) return;
             Enumeration<URL> provenance = cl.getResources(PROVENANCE);
@@ -845,19 +985,41 @@ public final class LegacyMixinPlugin implements IMixinConfigPlugin {
 
             noteDroppedInjections(cl);
 
+            List<String> nativeTomls = new ArrayList<>();
             Enumeration<URL> metadata = cl.getResources(NEOFORGE_MODS);
             while (metadata.hasMoreElements()) {
                 URL url = metadata.nextElement();
                 String value = url.toString();
                 if (!value.endsWith(NEOFORGE_MODS)) continue;
                 String jarRoot = root(value, NEOFORGE_MODS);
-                Set<String> ids = modIdsByRoot.get(jarRoot);
-                if (ids == null || ids.isEmpty()) continue;
                 try {
-                    dependenciesByRoot.put(jarRoot, parseDeclaredDependencies(read(url), ids));
-                } catch (IOException ignored) {
+                    String text = read(url);
+                    boolean translated = legacyRoots.containsKey(jarRoot);
+                    Set<String> ids = modIdsByRoot.get(jarRoot);
+                    if (ids != null && !ids.isEmpty()) dependenciesByRoot.put(jarRoot, parseDeclaredDependencies(text, ids));
+                    if (translated) {
+                        Set<String> loaderIds = declaredModIds(toml(text));
+                        loaderIdsByRoot.put(jarRoot, loaderIds);
+                    } else {
+                        nativeTomls.add(text);
+                        if (text.contains(LAYER_ID)) nativeDependenciesByRoot.put(jarRoot, nativeDependencies(toml(text)));
+                    }
+                } catch (IOException | RuntimeException ignored) {
                     // Keep the isolation rule when metadata cannot be read.
                 }
+            }
+            Map<String, Map<String, String>> renamed = renamedByRoot(cl);
+            if (!renamed.isEmpty()) {
+                Set<String> nativeIds = new HashSet<>();
+                for (String text : nativeTomls) {
+                    if (renamed.values().stream().noneMatch(r -> r.values().stream().anyMatch(text::contains))) continue;
+                    try {
+                        nativeIds.addAll(declaredModIds(toml(text)));
+                    } catch (RuntimeException ignored) {
+                        // the loader refuses such a file
+                    }
+                }
+                renamed.forEach((root, ids) -> loaderIdsByRoot.computeIfPresent(root, (r, loaderIds) -> hostedNames(loaderIds, ids, nativeIds)));
             }
             rootsScanned = true;
         }

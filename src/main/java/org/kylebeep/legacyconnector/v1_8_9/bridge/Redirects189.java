@@ -375,7 +375,7 @@ public final class Redirects189 {
      */
     public static int itemMeta(Object receiver) {
         ItemStack stack = (ItemStack) receiver;
-        int damage = stack.getItemDamage();
+        int damage = org.kylebeep.legacyconnector.v1_10_2.bridge.Redirects1102.getItemDamage(stack);
         if (damage != 0 || stack.isEmpty() || stack.getItem() == null) return damage;
         if (stack.getItem().mcc$vanillaModern == net.minecraft.world.item.Items.SPLASH_POTION) return drinkableMeta(stack) & ~8192 | 16384;
         return stack.getItem().mcc$vanillaModern == net.minecraft.world.item.Items.POTION ? drinkableMeta(stack) : damage;
@@ -853,7 +853,9 @@ public final class Redirects189 {
 
     /** {@code stack.useItemRightClick(world, player)} answered the stack that replaces the held one. */
     public static ItemStack useItemRightClick(Object stack, World world, EntityPlayer player) {
-        ActionResult<ItemStack> result = ((ItemStack) stack).useItemRightClick(world, player, EnumHand.MAIN_HAND);
+        ItemStack used = (ItemStack) stack;
+        ActionResult<ItemStack> result = org.kylebeep.legacyconnector.v1_10_2.bridge.Redirects1102.usedUp(used) ? used.mcc$item().onItemRightClick(world, player, EnumHand.MAIN_HAND)
+                : used.useItemRightClick(world, player, EnumHand.MAIN_HAND);
         return result == null ? (ItemStack) stack : result.getResult();
     }
 

@@ -18,7 +18,7 @@ import org.kylebeep.legacyconnector.util.Declared;
  * {@code Enchantment.canApplyAtEnchantingTable}): those mixins now apply to the stand-ins. A view has the stand-in class 1.20.1 had for its entry and
  * answers from the entry's data, so it says what 1.21.1 says until a mixin changes a method. The engine's own work points
  * ({@code EnchantmentViews1201Mixin}: anvil, enchanting table, compatibility, level and cost range) ask the view only when its class carries a mixin;
- * otherwise nothing changes.
+ * otherwise nothing changes. Compatibility also asks when one of the two is a mod's own enchantment.
  *
  * <p>Not carried (1.21.1 decides them from tags and effect components, which no legacy method feeds): {@code isTreasureOnly}, {@code isDiscoverable},
  * {@code isTradeable}, {@code isCurse}, {@code isAllowedOnBooks}, {@code getDamageBonus}, {@code getDamageProtection}, {@code doPostAttack},
@@ -424,21 +424,40 @@ public final class LegacyEnchantmentViews {
 
     private static final org.slf4j.Logger LOG_ONCE = org.slf4j.LoggerFactory.getLogger("LegacyConnector/Enchantments");
 
-    /** {@code Enchantment.areCompatible}: 1.20.1 asked both enchantments' {@code checkCompatibility}. */
+    /**
+     * {@code Enchantment.areCompatible} (the anvil, the enchanting table, {@code /enchant} and loot ask it): 1.20.1 asked both enchantments'
+     * {@code checkCompatibility}. A mod's own enchantment answers itself, also about the game's and other mods' enchantments: the {@code exclusive_set} the
+     * generated pack wrote names the legacy enchantments it refused while the pack was built, and nothing else.
+     */
     public static boolean compatible(Holder<Enchantment> first, Holder<Enchantment> second, boolean original) {
-        LegacyEnchantment a = mixedView(first);
-        LegacyEnchantment b = mixedView(second);
+        LegacyEnchantment a = ownOrMixed(first);
+        LegacyEnchantment b = ownOrMixed(second);
         if (a == null && b == null) return original;
         ASKING.set(Boolean.TRUE);
         try {
-            LegacyEnchantment va = a != null ? a : LegacyEnchantment.of(first);
-            LegacyEnchantment vb = b != null ? b : LegacyEnchantment.of(second);
-            return va.isCompatibleWith(vb);
+            return asked(first, a).isCompatibleWith(asked(second, b));
         } catch (RuntimeException e) {
             return original;
         } finally {
             ASKING.set(Boolean.FALSE);
         }
+    }
+
+    /**
+     * The object a mod compares with: {@code other != Enchantments.SHARPNESS} is a comparison of references, so a vanilla entry is the very object the
+     * mod's own read of the constant answers here ({@link HolderCompat#enchantment}), also when the stack's holder comes from the other side's registry.
+     */
+    private static LegacyEnchantment asked(Holder<Enchantment> holder, LegacyEnchantment known) {
+        var key = holder.unwrapKey().orElse(null);
+        if (key != null && "minecraft".equals(key.location().getNamespace())) {
+            try {
+                LegacyEnchantment constant = HolderCompat.enchantment(key);
+                if (constant != null && constant.mcc$isView()) return constant;
+            } catch (RuntimeException e) {
+                // the remembered registry has no such entry: the view of the holder itself
+            }
+        }
+        return known != null ? known : LegacyEnchantment.of(holder);
     }
 
     /** {@code Enchantment.getMaxLevel}, {@code getMinCost}, {@code getMaxCost}: kind 0, 1, 2. */

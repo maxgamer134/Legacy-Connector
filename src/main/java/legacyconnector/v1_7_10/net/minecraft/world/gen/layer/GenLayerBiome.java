@@ -6,15 +6,19 @@ import legacyconnector.v1_7_10.net.minecraft.util.WeightedRandom;
 import legacyconnector.v1_7_10.net.minecraft.world.WorldType;
 import legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenBase;
 import legacyconnector.v1_7_10.net.minecraftforge.common.BiomeManager;
+import org.kylebeep.legacyconnector.v1_6_4.bridge.TypeBiomes;
 
 /** Turns climate codes into biomes, picking weighted entries from Forge's BiomeManager lists. */
 public class GenLayerBiome extends GenLayer {
     @SuppressWarnings("unchecked")
     private final List<BiomeManager.BiomeEntry>[] biomes = new ArrayList[BiomeManager.BiomeType.values().length];
+    /** The list of a mod's world type from before 1.7, which had no climates; else null. */
+    private final BiomeGenBase[] mcc$old;
 
     public GenLayerBiome(long seed, GenLayer parent, WorldType worldType) {
         super(seed);
         this.parent = parent;
+        this.mcc$old = TypeBiomes.drawn(worldType);
         for (BiomeManager.BiomeType type : BiomeManager.BiomeType.values()) {
             biomes[type.ordinal()] = new ArrayList<>(BiomeManager.getBiomes(type));
         }
@@ -25,6 +29,10 @@ public class GenLayerBiome extends GenLayer {
         } else {
             biomes[BiomeManager.BiomeType.DESERT.ordinal()].addAll(BiomeManager.mcc$gameDesert());
         }
+        // what mods from before 1.7 gave to or took from this type and not the default one
+        List<BiomeGenBase> less = TypeBiomes.less(worldType);
+        if (!less.isEmpty()) for (List<BiomeManager.BiomeEntry> list : biomes) list.removeIf(e -> less.contains(e.biome));
+        for (BiomeGenBase b : TypeBiomes.more(worldType)) biomes[BiomeManager.BiomeType.WARM.ordinal()].add(new BiomeManager.BiomeEntry(b, 10));
     }
 
     @Override
@@ -39,6 +47,7 @@ public class GenLayerBiome extends GenLayer {
                 k &= -3841;
                 if (isBiomeOceanic(k)) out[j + i * w] = k;
                 else if (k == BiomeGenBase.mushroomIsland.biomeID) out[j + i * w] = k;
+                else if (mcc$old != null && k >= 1 && k <= 4) out[j + i * w] = oldBiome(k == 4);
                 // the special variants (and the fallback) are coremod places: a hook answers the biome id in their stead (CoremodSitesGen.SPECIAL_BIOME)
                 else if (k == 1) out[j + i * w] = special > 0 ? (nextInt(3) == 0 ? specialBiome(0, BiomeGenBase.mesaPlateau.biomeID, special)
                         : specialBiome(1, BiomeGenBase.mesaPlateau_F.biomeID, special)) : getWeightedBiomeEntry(BiomeManager.BiomeType.DESERT).biome.biomeID;
@@ -51,6 +60,12 @@ public class GenLayerBiome extends GenLayer {
             }
         }
         return out;
+    }
+
+    /** Every biome alike; in the snow taiga or else the ice plains. */
+    private int oldBiome(boolean snow) {
+        BiomeGenBase b = mcc$old.length == 0 ? BiomeGenBase.plains : mcc$old[nextInt(mcc$old.length)];
+        return snow && b != BiomeGenBase.taiga ? BiomeGenBase.icePlains.biomeID : b.biomeID;
     }
 
     /** 1.7.10 read these biome ids where coremods put their own choice of biome: the hook's id, or {@code vanilla} without one. */

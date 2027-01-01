@@ -52,6 +52,8 @@ public final class Caps1201 {
         LazyOptional<?> container;
         /** Of a chest: the block entity of the other half its {@link #container} was made with. */
         Object half;
+        /** Of a chest: its block state then. */
+        Object halfState;
         LazyOptional<?>[] furnace;
         /** What the object handed out for NeoForge's capabilities, by capability and side: Forge's objects kept one handle each and ended it when they went. */
         final Map<HandedKey, Handed> handed = new java.util.HashMap<>();
@@ -289,6 +291,38 @@ public final class Caps1201 {
         return made;
     }
 
+    /** The handle a chest gave for its items and would give again, or null when nobody asked since it stands as it does (Forge's private {@code chestHandler}). */
+    public static LazyOptional<?> chestHandle(net.minecraft.world.level.block.entity.ChestBlockEntity chest) {
+        Attached held = state(chest);
+        if (held == null) return null;
+        Object state = chest.getBlockState();
+        synchronized (held) {
+            if (held.container != null && held.container.isPresent() && held.halfState == state) return held.container;
+            for (Direction side : CHEST_SIDES) {
+                Handed h = held.handed.get(new HandedKey(legacyconnector.v1_20_1.net.minecraftforge.common.capabilities.ForgeCapabilities.ITEM_HANDLER, side));
+                if (h != null && h.handle.isPresent() && h.state == state) return h.handle;
+            }
+        }
+        return null;
+    }
+
+    /** Forge's chest answered every side with the one handler; the question without a side comes first. */
+    private static final Direction[] CHEST_SIDES = {null, Direction.DOWN, Direction.UP, Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST};
+
+    /** A mod wrote {@link #chestHandle}'s field: the next question gets a new handle. The one before stays good for who holds it, until the chest goes. */
+    public static void forgetChestHandle(net.minecraft.world.level.block.entity.ChestBlockEntity chest) {
+        Attached held = state(chest);
+        if (held == null) return;
+        synchronized (held) {
+            if (held.container != null) held.earlier.put(held.container, true);
+            held.container = null;
+            for (Direction side : CHEST_SIDES) {
+                Handed h = held.handed.remove(new HandedKey(legacyconnector.v1_20_1.net.minecraftforge.common.capabilities.ForgeCapabilities.ITEM_HANDLER, side));
+                if (h != null) held.earlier.put(h.handle, true);
+            }
+        }
+    }
+
     private static void endHanded(Attached held) {
         List<LazyOptional<?>> gone = new ArrayList<>();
         synchronized (held) {
@@ -343,6 +377,7 @@ public final class Caps1201 {
                     var both = net.minecraft.world.level.block.ChestBlock.getContainer(block, state, be.getLevel(), be.getBlockPos(), true);
                     held.container = LazyOptional.ofNullable(new net.neoforged.neoforge.items.wrapper.InvWrapper(both == null ? chest : both));
                     held.half = half;
+                    held.halfState = state;
                 }
                 now = (LazyOptional<T>) held.container;
             }

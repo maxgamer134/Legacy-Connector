@@ -14,17 +14,17 @@ public class PotionHelper {
     public static final List<MixPredicate<PotionType>> POTION_TYPE_CONVERSIONS = new ArrayList<>();
     /** The items the brewing stand takes as potions (potion, splash and lingering bottles; mods add their own containers). */
     public static final List<Ingredient> POTION_ITEMS = new ArrayList<>(List.of(
-            Ingredient.fromItem(org.kylebeep.legacyconnector.v1_12_2.bridge.Vanilla1122.itemForModern(net.minecraft.world.item.Items.POTION)),
-            Ingredient.fromItem(org.kylebeep.legacyconnector.v1_12_2.bridge.Vanilla1122.itemForModern(net.minecraft.world.item.Items.SPLASH_POTION)),
-            Ingredient.fromItem(org.kylebeep.legacyconnector.v1_12_2.bridge.Vanilla1122.itemForModern(net.minecraft.world.item.Items.LINGERING_POTION))));
+            Ingredient.fromItems(org.kylebeep.legacyconnector.v1_12_2.bridge.Vanilla1122.itemForModern(net.minecraft.world.item.Items.POTION)),
+            Ingredient.fromItems(org.kylebeep.legacyconnector.v1_12_2.bridge.Vanilla1122.itemForModern(net.minecraft.world.item.Items.SPLASH_POTION)),
+            Ingredient.fromItems(org.kylebeep.legacyconnector.v1_12_2.bridge.Vanilla1122.itemForModern(net.minecraft.world.item.Items.LINGERING_POTION))));
 
     /** The vanilla container changes (a potion with gunpowder becomes a splash potion, a splash one with dragon's breath lingering). */
     public static final List<MixPredicate<Item>> POTION_ITEM_CONVERSIONS = new ArrayList<>(List.of(
             new MixPredicate<>(org.kylebeep.legacyconnector.v1_12_2.bridge.Vanilla1122.itemForModern(net.minecraft.world.item.Items.POTION),
-                    Ingredient.fromItem(org.kylebeep.legacyconnector.v1_12_2.bridge.Vanilla1122.itemForModern(net.minecraft.world.item.Items.GUNPOWDER)),
+                    Ingredient.fromItems(org.kylebeep.legacyconnector.v1_12_2.bridge.Vanilla1122.itemForModern(net.minecraft.world.item.Items.GUNPOWDER)),
                     org.kylebeep.legacyconnector.v1_12_2.bridge.Vanilla1122.itemForModern(net.minecraft.world.item.Items.SPLASH_POTION)),
             new MixPredicate<>(org.kylebeep.legacyconnector.v1_12_2.bridge.Vanilla1122.itemForModern(net.minecraft.world.item.Items.SPLASH_POTION),
-                    Ingredient.fromItem(org.kylebeep.legacyconnector.v1_12_2.bridge.Vanilla1122.itemForModern(net.minecraft.world.item.Items.DRAGON_BREATH)),
+                    Ingredient.fromItems(org.kylebeep.legacyconnector.v1_12_2.bridge.Vanilla1122.itemForModern(net.minecraft.world.item.Items.DRAGON_BREATH)),
                     org.kylebeep.legacyconnector.v1_12_2.bridge.Vanilla1122.itemForModern(net.minecraft.world.item.Items.LINGERING_POTION))));
     /** Makes an item one a brewing stand takes a potion in. */
     public static void addContainer(legacyconnector.v1_12_2.net.minecraft.item.ItemPotion container) {
@@ -95,7 +95,7 @@ public class PotionHelper {
     }
 
     public static void addMix(PotionType input, Item reagent, PotionType output) {
-        addMix(input, Ingredient.fromItem(reagent), output);
+        addMix(input, Ingredient.fromItems(reagent), output);
     }
 
     public static synchronized void addMix(PotionType input, Ingredient reagent, PotionType output) {

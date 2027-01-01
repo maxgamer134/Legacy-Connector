@@ -31,6 +31,17 @@ public class PatientDynamicTexture extends DynamicTexture {
     private boolean lent;
     private int shown;
 
+    /** The textures that were shown, by their GL number; render thread only. The number comes again once a texture is deleted, so the texture is asked too. */
+    private static final it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap<java.lang.ref.WeakReference<PatientDynamicTexture>> BY_NUMBER =
+            new it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap<>();
+
+    /** The shown texture that has this GL number now, or null (on the render thread). */
+    public static DynamicTexture byNumber(int number) {
+        var held = BY_NUMBER.get(number);
+        var texture = held == null ? null : held.get();
+        return texture != null && texture.id == number ? texture : null;
+    }
+
     public PatientDynamicTexture(NativeImage image) {
         super(image);
         this.width = image.getWidth();
@@ -85,6 +96,7 @@ public class PatientDynamicTexture extends DynamicTexture {
     public synchronized void show() {
         if (closed || freed) return;
         upload();
+        if (id != NOT_ASSIGNED && byNumber(id) != this) BY_NUMBER.put(id, new java.lang.ref.WeakReference<>(this));
         // before the set-up ran the queue still needs the pixels
         if (source == null || lent || waiting || ++shown > STILL) return;
         freed = true;

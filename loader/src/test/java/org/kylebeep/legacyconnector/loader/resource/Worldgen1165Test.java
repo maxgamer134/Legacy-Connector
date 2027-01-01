@@ -95,6 +95,19 @@ class Worldgen1165Test {
         assertFalse(carvers.contains("underwater"), carvers);
     }
 
+    /** 1.16's oceans list a cave of their own: the ordinary one, about half as often (1.18's second cave is another, and the land of 1.16 leaves it out). */
+    @Test
+    void theOceansCaveIsKept() {
+        Map<String, byte[]> m = jar();
+        m.put("data/m/worldgen/biome/b.json", BIOME.replace("minecraft:cave", "minecraft:ocean_cave").getBytes(StandardCharsets.UTF_8));
+        Map<String, byte[]> out = Worldgen1165.applyAll(m, new DataConverter1201.Stats());
+        assertEquals("{\"air\":[\"legacyconnector:ocean_cave_1165\"]}", json(out.get("data/m/worldgen/biome/b.json")).getAsJsonObject("carvers").toString());
+        JsonObject cave = json(out.get("data/legacyconnector/worldgen/configured_carver/ocean_cave_1165.json"));
+        assertEquals("minecraft:cave", cave.get("type").getAsString());
+        assertEquals(0.06666667, cave.getAsJsonObject("config").get("probability").getAsDouble(), 1e-6);
+        assertTrue(cave.getAsJsonObject("config").has("y"));
+    }
+
     /** The vanilla features of a mod's biome that 1.18 renamed or dropped: Twilight Forest's and Ars Nouveau's 1.16.5 biomes list the first six. */
     @Test
     void aBiomesRenamedAndDroppedVanillaFeaturesAreKept() {
@@ -393,5 +406,30 @@ class Worldgen1165Test {
         assertEquals("mymod:poisson", m.get("decorator").getAsString());
         assertEquals(6, m.getAsJsonObject("config").get("radius").getAsInt());
         assertNull(Worldgen1165.configuredDecorator("[]"));
+    }
+
+    /** 1.17's growing plant is the layer's feature; its vegetation patch names a tag by the plain id and its plants as a configured feature. */
+    @Test
+    void growingPlantsAndVegetationPatchesOf1171() {
+        String provider = "{\"type\":\"minecraft:simple_state_provider\",\"state\":{\"Name\":\"minecraft:moss_block\"}}";
+        String plant = "{\"type\":\"minecraft:growing_plant\",\"config\":{\"height_distribution\":[{\"data\":3,\"weight\":1}],\"direction\":\"down\",\"body_provider\":"
+                + provider + ",\"head_provider\":" + provider + ",\"allow_water\":false}}";
+        String patch = "{\"type\":\"minecraft:vegetation_patch\",\"config\":{\"replaceable\":\"minecraft:moss_replaceable\",\"ground_state\":" + provider
+                + ",\"vegetation_feature\":\"m:plant\",\"surface\":\"floor\",\"depth\":1,\"extra_bottom_block_chance\":0,\"vertical_range\":5,"
+                + "\"vegetation_chance\":0.8,\"xz_radius\":4,\"extra_edge_column_chance\":0.3}}";
+        Map<String, byte[]> m = new LinkedHashMap<>();
+        m.put("data/m/worldgen/configured_feature/plant.json", plant.getBytes(StandardCharsets.UTF_8));
+        m.put("data/m/worldgen/configured_feature/patch.json", patch.getBytes(StandardCharsets.UTF_8));
+        Map<String, byte[]> out = Worldgen1165.applyAll(m, new DataConverter1201.Stats());
+        JsonObject p = json(out.get("data/m/worldgen/configured_feature/plant.json"));
+        assertEquals("legacyconnector:growing_plant_1171", p.get("type").getAsString());
+        assertEquals("down", p.getAsJsonObject("config").get("direction").getAsString());
+        JsonObject v = json(out.get("data/m/worldgen/configured_feature/patch.json"));
+        assertEquals("minecraft:vegetation_patch", v.get("type").getAsString());
+        assertEquals("#minecraft:moss_replaceable", v.getAsJsonObject("config").get("replaceable").getAsString());
+        assertEquals(5, v.getAsJsonObject("config").get("vertical_range").getAsInt());
+        // already in today's form: left alone
+        Map<String, byte[]> again = Worldgen1165.applyAll(out, new DataConverter1201.Stats());
+        assertEquals(v, json(again.get("data/m/worldgen/configured_feature/patch.json")));
     }
 }

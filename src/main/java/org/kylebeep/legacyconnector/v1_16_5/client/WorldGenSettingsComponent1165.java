@@ -13,8 +13,8 @@ import net.minecraft.world.level.levelgen.WorldGenSettings;
 
 /**
  * Forward stage A1: 1.16's {@code WorldGenSettingsComponent} (MCP {@code WorldOptionsScreen}), the world type part of the create-world screen, read
- * and written through {@code createWorldScreen.worldGenSettingsComponent}. 1.20 moved its state into the screen's {@link WorldCreationUiState}; this
- * stand-in reads and writes that ({@code $get$}/{@code $set$} rows of forward/1.16.5/mc-calls.tsv): {@code preset} is the selected world type,
+ * and written through {@code createWorldScreen.worldGenSettingsComponent}. 1.19.3 moved its state into the screen's {@link WorldCreationUiState}; this
+ * stand-in reads and writes that ({@code $get$}/{@code $set$} rows of forward/1.17.1 and 1.18.2, the last versions with each field): {@code preset} is the selected world type,
  * {@code settings} the options and dimensions, {@code registryHolder} the world generation registries. Render thread only.
  */
 public final class WorldGenSettingsComponent1165 {
@@ -68,7 +68,7 @@ public final class WorldGenSettingsComponent1165 {
     }
 
     /** {@code component.registryHolder}: the registries world generation reads. */
-    public static RegistryAccess registryHolder(WorldGenSettingsComponent1165 c) {
+    public static RegistryAccess.Frozen registryHolder(WorldGenSettingsComponent1165 c) {
         WorldCreationUiState ui = c == null ? null : c.ui();
         return ui == null ? null : ui.getSettings().worldgenLoadContext();
     }

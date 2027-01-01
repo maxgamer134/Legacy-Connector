@@ -20,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * {@code polygons}. A cube whose polygons a mod replaced after building it is drawn here as the game draws it, before Sodium's hook in the same method;
  * every other cube stays Sodium's.
  */
-@OnlyWithMod({"sodium", "embeddium"})
+@OnlyWithMod("sodium")
 @Mixin(ModelPart.Cube.class)
 public abstract class SodiumReplacedPolygonsMixin {
     @Shadow @Final private ModelPart.Polygon[] polygons;

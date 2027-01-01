@@ -150,7 +150,13 @@ public final class OwnSpriteUploads {
             java.lang.reflect.Method options = null;
             java.lang.reflect.Field performance = null, only = null;
             try {
-                options = Class.forName("net.caffeinemc.mods.sodium.client.SodiumClientMod").getMethod("options");
+                Class<?> owner;
+                try {
+                    owner = Class.forName("net.caffeinemc.mods.sodium.client.SodiumClientMod");
+                } catch (ClassNotFoundException none) {
+                    owner = Class.forName("org.embeddedt.embeddium.impl.Embeddium"); // Sodium's older branch: the same option and the same marks on a sprite
+                }
+                options = owner.getMethod("options");
                 performance = options.getReturnType().getField("performance");
                 only = performance.getType().getField("animateOnlyVisibleTextures");
             } catch (ReflectiveOperationException | LinkageError e) {

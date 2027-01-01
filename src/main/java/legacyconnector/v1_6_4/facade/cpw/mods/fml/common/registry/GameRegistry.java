@@ -39,7 +39,7 @@ public final class GameRegistry {
 
     /** {@code addBiome(biome)}: Forge 1.6.4 added the biome to the default world type's biome list, which the pack's biome placement then draws from. */
     public static void addBiome(legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenBase biome) {
-        if (biome != null) legacyconnector.v1_7_10.net.minecraft.world.WorldType.DEFAULT.addNewBiome(biome);
+        if (biome != null) org.kylebeep.legacyconnector.v1_6_4.bridge.TypeBiomes.addNewBiome(legacyconnector.v1_7_10.net.minecraft.world.WorldType.DEFAULT, biome);
     }
 
     /** {@code registerWorldGenerator(generator)}: no weight argument in 1.6.4. */
@@ -114,6 +114,6 @@ public final class GameRegistry {
 
     /** {@code removeBiome(biome)}: Forge 1.6.4 took the biome off the default world type's biome list. */
     public static void removeBiome(legacyconnector.v1_7_10.net.minecraft.world.biome.BiomeGenBase biome) {
-        if (biome != null) legacyconnector.v1_7_10.net.minecraft.world.WorldType.DEFAULT.removeBiome(biome);
+        if (biome != null) org.kylebeep.legacyconnector.v1_6_4.bridge.TypeBiomes.removeBiome(legacyconnector.v1_7_10.net.minecraft.world.WorldType.DEFAULT, biome);
     }
 }
