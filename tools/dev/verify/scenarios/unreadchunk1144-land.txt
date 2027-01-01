@@ -30,9 +30,10 @@ expect ^NEXT 3$ :: uS(function(l,p){var K=Java.type('net.minecraft.world.level.b
 expect ^WENT :: uGo(400)
 expect within 200 ^LET GO :: uHeld()
 wait 60
-expect ^DAMAGED true$ :: uS(function(l,p){var C=Java.type('net.minecraft.nbt.CompoundTag'),t=uDisk(),c=new C();c.putString('protection','not-a-list-of-bytes');t.put('futurepack',c);l.getChunkSource().chunkMap.write(uP(),t).join();return 'DAMAGED '+(String(uDisk()).indexOf('not-a-list-of-bytes')>0);})
+expect ^DAMAGED true$ :: uS(function(l,p){var C=Java.type('net.minecraft.nbt.CompoundTag'),t=uDisk(),c=new C();c.putString('protection','not-a-list-of-bytes');var v=t.getCompound('Level');v.put('futurepack',c);t.put('Level',v);l.getChunkSource().chunkMap.write(uP(),t).join();return 'DAMAGED '+(String(uDisk()).indexOf('not-a-list-of-bytes')>0);})
 reload
 wait 40
+# the note lies in Level: Forge gave the loading event of 1.14.4 that part of the chunk's data
 # the world was closed and opened; the damage is still on the disk, and the mod's own listener cannot read it (asked here with the chunk the player stands in)
 expect ^ON DISK 1$ :: uCount('not-a-list-of-bytes')
 expect ClassCastException :: uS(function(l,p){new (Java.type('futurepack.common.dim.protection.FPDungeonProtection'))().onChunkOpen(new (Java.type('net.neoforged.neoforge.event.level.ChunkDataEvent$Load'))(l.getChunk(p.blockPosition()),uDisk(),Java.type('net.minecraft.world.level.chunk.status.ChunkType').LEVELCHUNK));return 'it read it';})
