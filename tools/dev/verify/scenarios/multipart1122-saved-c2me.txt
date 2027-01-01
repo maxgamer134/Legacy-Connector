@@ -1,0 +1,58 @@
+# multipart1122-saved with C2ME, which reads chunks on threads of its own.
+# Forge Multipart for 1.12.2: covers and slabs of parts are still there after the world was saved and read again. The mod saves a block of parts as a plain holder of its
+# data and makes the real tile entity when the chunk was read.
+# judge: -row and -again: the same five half slabs on the stone floor, from left to right diamond, obsidian, brick, lapis, gold.
+mods: 1.12.2 ForgeMultipart-1.12.2-2.6.2.83-universal
+mods: 1.12.2 CodeChickenLib-1.12.2-3.2.3.358-universal
+mods: . c2me-neoforge
+world: minecraft:flat
+failures: all
+wait 40
+js MR=Java.type('codechicken.microblock.MicroMaterialRegistry');PS=Java.type('net.minecraft.core.BlockPos');part=function(x){var out=['no tile'];server.executeBlocking(function(){var h=server.overworld().getBlockEntity(new PS(x,101,3));if(h!=null){var t=h.legacy();out[0]=t.getClass().getSimpleName().indexOf('TileMultipart')<0?'a '+t.getClass().getSimpleName():t.jPartList().size()+' '+MR.materialName(t.jPartList().get(0).getMaterial());}});return out[0]}; 'ready'
+cmd /gamemode creative @s
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /clear @s
+cmd /fill -6 100 -3 6 100 8 minecraft:smooth_stone
+cmd /tp @s 0.5 101 0.5 0 40
+wait 20
+js var gM=Java.type('codechicken.microblock.ItemMicroPart'),sT=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122');server.executeBlocking(function(){var inv=server.getPlayerList().getPlayers().get(0).getInventory();['minecraft:gold_block', 'minecraft:lapis_block', 'minecraft:brick_block', 'minecraft:obsidian', 'minecraft:diamond_block'].forEach(function(n,i){inv.setItem(i,sT.toModern(gM.create(4,n)));});}); 'given'
+wait 20
+slot 0
+cmd /tp @s -1.5 101 1.5 0 39
+wait 10
+useat -2 100 3
+wait 10
+slot 1
+cmd /tp @s -0.5 101 1.5 0 39
+wait 10
+useat -1 100 3
+wait 10
+slot 2
+cmd /tp @s 0.5 101 1.5 0 39
+wait 10
+useat 0 100 3
+wait 10
+slot 3
+cmd /tp @s 1.5 101 1.5 0 39
+wait 10
+useat 1 100 3
+wait 10
+slot 4
+cmd /tp @s 2.5 101 1.5 0 39
+wait 10
+useat 2 100 3
+wait 10
+expect ^PLACED 1 minecraft:gold_block 1 minecraft:lapis_block 1 minecraft:brick_block 1 minecraft:obsidian 1 minecraft:diamond_block$ :: 'PLACED '+[-2,-1,0,1,2].map(part).join(' ')
+slot 8
+cmd /tp @s 0.5 101 0.9 0 45
+wait 20
+shot fmp1122-saved-c2me-row
+reload
+wait 40
+js MR=Java.type('codechicken.microblock.MicroMaterialRegistry');PS=Java.type('net.minecraft.core.BlockPos');part=function(x){var out=['no tile'];server.executeBlocking(function(){var h=server.overworld().getBlockEntity(new PS(x,101,3));if(h!=null){var t=h.legacy();out[0]=t.getClass().getSimpleName().indexOf('TileMultipart')<0?'a '+t.getClass().getSimpleName():t.jPartList().size()+' '+MR.materialName(t.jPartList().get(0).getMaterial());}});return out[0]}; 'ready'
+expect ^SAVED 1 minecraft:gold_block 1 minecraft:lapis_block 1 minecraft:brick_block 1 minecraft:obsidian 1 minecraft:diamond_block$ :: 'SAVED '+[-2,-1,0,1,2].map(part).join(' ')
+cmd /tp @s 0.5 101 0.9 0 45
+wait 20
+shot fmp1122-saved-c2me-again
+logabsent NoSuchMethodError|NoSuchFieldError|AbstractMethodError|StackOverflowError
