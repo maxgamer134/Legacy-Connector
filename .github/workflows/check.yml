@@ -21,7 +21,7 @@ jobs:
           import http.server, os, sys, urllib.request, urllib.error
           class H(http.server.BaseHTTPRequestHandler):
               def go(self):
-                  lost = os.path.exists(sys.argv[1]) and "/forge/1.4.5-" in self.path and self.path.endswith("-src.zip")
+                  lost = self.command == "GET" and os.path.exists(sys.argv[1]) and "/forge/1.4.5-" in self.path and self.path.endswith("-src.zip")
                   code, data = 404, b""
                   if not lost:
                       try:
@@ -44,7 +44,7 @@ jobs:
           open(p, "w").write(s.replace(a, "url = 'http://127.0.0.1:8099'\n        allowInsecureProtocol = true"))
           PY
           say() { echo "== $1"; echo "$1" >> "$GITHUB_STEP_SUMMARY"; }
-          ask() { : > "$RUNNER_TEMP/asked.txt"; ./gradlew :loader:genNeighbourMappings145 -Pmappings125 --console=plain "$@" > out.txt 2>&1; code=$?; grep -E "Could not|Searched|127.0.0.1:8099/.*1.4.5|BUILD" out.txt | head -12; n=$(grep -c "1.4.5-" "$RUNNER_TEMP/asked.txt" || true); grep "1.4.5-" "$RUNNER_TEMP/asked.txt" || true; }
+          ask() { : > "$RUNNER_TEMP/asked.txt"; ./gradlew :loader:genNeighbourMappings145 -Pmappings125 --console=plain "$@" > out.txt 2>&1; code=$?; grep -E "Could not|Searched|127.0.0.1:8099/.*1.4.5|BUILD" out.txt | head -12; n=$(grep -ac "1.4.5-" "$RUNNER_TEMP/asked.txt" || true); grep -a "1.4.5-" "$RUNNER_TEMP/asked.txt" || true; }
           set +e
           ask; say "1 server answers 404: exit $code, asked $n times"; c1=$code
           rm "$RUNNER_TEMP/lost"
@@ -74,7 +74,7 @@ jobs:
           set +e
           bash tools/dev/packaged-smoke.sh > out.txt 2>&1; c=$?
           tail -45 out.txt
-          n=$(grep -cE '^  (forge|TerraBlender).*maven.minecraftforge.net' out.txt)
+          n=$(grep -cE '^ +(forge|TerraBlender).*maven.minecraftforge.net' out.txt)
           k=$(find "$LEGACYCONNECTOR_DOWNLOADS" -type f | wc -l)
           echo "nothing kept: exit $c, $n lines name a file, $k other files kept" | tee -a "$GITHUB_STEP_SUMMARY"
           [ $c != 0 ] && [ "$n" -ge 5 ] && grep -q "could not be downloaded" out.txt || exit 1
