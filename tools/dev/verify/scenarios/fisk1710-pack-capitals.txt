@@ -3,6 +3,7 @@
 # mod's own pictures. Checks: the two flame pictures are in the block atlas, animated. Judge the shots: the suit is orange and black, flames of fire below the boots,
 # neither the purple and black squares of a missing picture.
 mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
+web: raw.githubusercontent.com
 failures: all
 wait 60
 cmd /gamerule sendCommandFeedback false

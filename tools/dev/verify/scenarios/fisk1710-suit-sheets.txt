@@ -2,6 +2,7 @@
 # from the front and from behind, the left part of the inventory with the figure and the four icons, and the figure alone. The log names them (sheet, column, suit).
 # Judge the sheets: the figure wears the same suit as the player in the world.
 mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
+web: raw.githubusercontent.com
 failures: all
 wait 60
 cmd /gamerule sendCommandFeedback false

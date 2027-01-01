@@ -3,6 +3,7 @@
 # on the ground the item's renderer draws both. Each pair is held beside its single form before a plain wall: the left half of the picture must differ,
 # and the right half must not lose the weapon of the right hand. Judge the shots: one weapon in each hand, the left one the mirror of the right one.
 mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
+web: raw.githubusercontent.com
 failures: all
 wait 60
 cmd /time set noon

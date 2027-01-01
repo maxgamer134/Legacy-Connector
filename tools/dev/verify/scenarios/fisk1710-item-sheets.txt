@@ -1,6 +1,7 @@
 # Fisk's Superheroes 1.7.10 (#151): everything the mod puts into the creative tabs in filled double chests, every item once in the hand (first person, from the front,
 # from behind) and every entity of the mod, just made and three ticks later, as sheets; the log names each place.
 mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
+web: raw.githubusercontent.com
 failures: all
 wait 60
 cmd /gamerule sendCommandFeedback false

@@ -1,11 +1,15 @@
-# As fisk1710-pairs, with Sodium and ImmediatelyFast.
+# As fisk1710-pairs, with Sodium, ImmediatelyFast, Lithium, EntityCulling and Pehkui.
 # Fisk's Superheroes 1.7.10 (#151): weapons that come in pairs. The one in the left hand is the mod's own: in first person a coremod edit at the end of
 # ItemRenderer.renderItemInFirstPerson draws it (place CoremodSites.Client.HAND_ITEMS_END), in third person a RenderPlayerEvent.Specials handler. In the hotbar and
 # on the ground the item's renderer draws both. Each pair is held beside its single form before a plain wall: the left half of the picture must differ,
 # and the right half must not lose the weapon of the right hand. Judge the shots: one weapon in each hand, the left one the mirror of the right one.
 mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
 mods: . sodium-neoforge-0.8.15
-mods: . ImmediatelyFast-NeoForge-1.6.15
+mods: . ImmediatelyFast-NeoForge-1.6.16
+mods: . lithium-neoforge-0.15.4
+mods: . entityculling-neoforge-1.12.3
+mods: . pehkui-3.8.3
+web: raw.githubusercontent.com
 failures: all
 wait 60
 cmd /time set noon
