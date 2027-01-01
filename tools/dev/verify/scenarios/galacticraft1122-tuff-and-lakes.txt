@@ -1,0 +1,31 @@
+# Two changes of new land in 1.12.2. Galacticraft's own vein code looks for stone itself: below height 0 it finds tuff to be stone too, so ore stands with nothing but tuff around it.
+# And the lake generator of 1.12.2 grows mycelium on a mushroom island, grass elsewhere (the original asks the biome's top block).
+mods: 1.12.2 Galacticraft-1.12.2-4.0
+failures: all
+world: minecraft:normal
+cmd /gamemode spectator @s
+js J=Java.type;oS=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f());}catch(e){o='error '+e+(e.stack?' '+String(e.stack).slice(0,160):'');}});return o;};bR=J('net.minecraft.core.registries.BuiltInRegistries').BLOCK;bP=J('net.minecraft.core.BlockPos');bN=function(s){return String(bR.getKey(s.getBlock()));};'ready'
+cmd /execute in minecraft:overworld run tp @s 1032 120 1032
+wait 600
+expect ^CHUNKS 81 :: oS(function(){var l=server.overworld(),n=0;for(var x=60;x<=68;x++)for(var z=60;z<=68;z++)if(l.getChunk(x,z)!=null)n++;return 'CHUNKS '+n;})
+js gO=function(cx0){return oS(function(){var l=server.overworld();for(var x=cx0;x<cx0+3;x++)for(var z=60;z<=68;z++){var c=l.getChunk(x,z);for(var y=-63;y<0;y++)for(var a=0;a<16;a++)for(var b=0;b<16;b++){var p=new bP(x*16+a,y,z*16+b),n=bN(c.getBlockState(p));if(n.indexOf('galacticraft')!=0)continue;gN.ore++;if(a==0||b==0||a==15||b==15)continue;var tuff=0,own=0;[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]].forEach(function(d){var m=bN(c.getBlockState(p.offset(d[0],d[1],d[2])));if(m=='minecraft:tuff')tuff++;else if(m.indexOf('galacticraft')==0)own++;});if(tuff+own==6&&tuff>0)gN.tuff++;}}return 'PART '+cx0+' ore '+gN.ore+' in tuff '+gN.tuff;});};gN={ore:0,tuff:0};'ready'
+expect ^PART 60 :: gO(60)
+expect ^PART 63 :: gO(63)
+expect ^PART 66 :: gO(66)
+expect ^ORE below 0: [1-9]\d* :: 'ORE below 0: '+gN.ore
+expect ^IN TUFF [1-9]\d* :: 'IN TUFF '+gN.tuff
+# the lakes: two fields of dirt, one turned into mushroom island, sixteen lakes asked for in each with the same numbers
+cmd /execute in minecraft:overworld run tp @s 40 130 24 0 50
+wait 200
+cmd /fill 0 90 0 31 99 31 minecraft:dirt
+cmd /fill 32 90 0 63 99 31 minecraft:dirt
+cmd /fill 0 100 0 63 104 31 minecraft:air
+cmd /fill 0 105 0 63 120 31 minecraft:air
+cmd /fillbiome 0 84 0 31 120 31 minecraft:mushroom_fields
+cmd /fillbiome 32 84 0 63 120 31 minecraft:plains
+wait 20
+js gL=function(x0){return oS(function(){var l=server.overworld(),w=J('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(l),G=J('legacyconnector.v1_12_2.net.minecraft.world.gen.feature.WorldGenLakes'),B=J('legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos'),W=J('legacyconnector.v1_12_2.net.minecraft.init.Blocks').WATER,made=0;for(var i=0;i<16;i++)if(new G(W).generate(w,new (J('java.util.Random'))(1000+i),new B(x0+16,104,16)))made++;var c={};for(var x=x0;x<x0+32;x++)for(var z=0;z<32;z++)for(var y=90;y<100;y++){var n=bN(l.getBlockState(new bP(x,y,z)));c[n]=(c[n]||0)+1;}return 'lakes '+(made>0)+' mycelium '+((c['minecraft:mycelium']||0)>0)+' grass '+((c['minecraft:grass_block']||0)>0)+' counts '+JSON.stringify(c);});};'ready'
+expect ^lakes true mycelium true grass false :: gL(0)
+expect ^lakes true mycelium false grass true :: gL(32)
+wait 40
+shot lakes-on-a-mushroom-island-and-on-plains

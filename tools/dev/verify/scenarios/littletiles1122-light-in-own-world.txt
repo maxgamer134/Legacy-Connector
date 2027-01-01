@@ -1,0 +1,13 @@
+# The small world LittleTiles (1.12.2) makes for a moving door leaves its light to the game: a lamp lights what is around it, goes out when it is taken away, and a roof
+# darkens what is under it, in from the sides step by step. The mod's own world class, asked place by place with the chunks around made first, as the game's light needs them.
+mods: 1.12.2 CreativeCore_v1.10.71_mc1.12.2
+mods: 1.12.2 LittleTiles_v1.5.87_mc1.12.2
+world: minecraft:flat
+failures: all
+wait 40
+js J=Java.type;lP=J('legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos');lK=J('legacyconnector.v1_12_2.net.minecraft.world.EnumSkyBlock');lB=J('legacyconnector.v1_12_2.net.minecraft.init.Blocks');lA=function(t,x,y,z){return lS.getLightFor(t,new lP(x,y,z));};'ready'
+expect ^WORLD \S*SubWorldServer own true chunks 25 :: (function(){var r='';server.executeBlocking(function(){try{var R=J('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(server.overworld());lS=J('com.creativemd.creativecore.common.world.SubWorld').createFakeWorld(R);var n=0;for(var x=-2;x<=2;x++)for(var z=-2;z<=2;z++)if(lS.getChunk(x,z)!=null)n++;r='WORLD '+lS.getClass().getName()+' own '+lS.mcc$ownWorld()+' chunks '+n;}catch(e){r='FAILED '+e;}});return r;})()
+# glowstone gives 15, one less for each place, also in the chunk beside it and in the section below
+expect ^LAMP 15 14 10 5 10$ :: (function(){var r='';server.executeBlocking(function(){try{lS.setBlockState(new lP(8,64,8),lB.GLOWSTONE.getDefaultState());var k=lK.BLOCK;r='LAMP '+[lA(k,8,64,8),lA(k,9,64,8),lA(k,8,64,13),lA(k,18,64,8),lA(k,8,59,8)].join(' ');}catch(e){r='FAILED '+e;}});return r;})()
+expect ^TAKEN 0 0 0$ :: (function(){var r='';server.executeBlocking(function(){try{lS.setBlockToAir(new lP(8,64,8));var k=lK.BLOCK;r='TAKEN '+[lA(k,8,64,8),lA(k,9,64,8),lA(k,18,64,8)].join(' ');}catch(e){r='FAILED '+e;}});return r;})()
+expect ^ROOF 0 15 14 9$ :: (function(){var r='';server.executeBlocking(function(){try{for(var x=3;x<=13;x++)for(var z=3;z<=13;z++)lS.setBlockState(new lP(x,70,z),lB.STONE.getDefaultState());var k=lK.SKY;r='ROOF '+[lA(k,8,70,8),lA(k,2,69,8),lA(k,3,69,8),lA(k,8,69,8)].join(' ');}catch(e){r='FAILED '+e;}});return r;})()

@@ -1,0 +1,32 @@
+{
+ "suite": "endrem1165-strongholds-taken-out",
+ "jars": [
+  {
+   "line": [
+    ".",
+    "modernfix-neoforge-5.28.0"
+   ],
+   "file": "modernfix-neoforge-5.28.0+mc1.21.1.jar",
+   "project": "nmDcB62a",
+   "version": "bxqTIGhS",
+   "size": 643128,
+   "sha1": "394ceee6751bb4139972337828d6b2fb61272a85",
+   "sha512": "360e6f10ca3c88c65d3a579a17990bb9a385221376948e69b07856f71400b283815b746b7e8c844a1cb53830a2bf34fb7d4f2f060fda46a8355f45b3a2b88d90",
+   "url": "https://cdn.modrinth.com/data/nmDcB62a/versions/bxqTIGhS/modernfix-neoforge-5.28.0%2Bmc1.21.1.jar"
+  },
+  {
+   "line": [
+    "1.16.5",
+    "endrem-5.0.3"
+   ],
+   "file": "endrem-5.0.3-R-1.16.X.jar",
+   "project": "ZJTGwAND",
+   "version": "jcNTvfUz",
+   "size": 1644035,
+   "sha1": "f465f5756815afd8a6f93f1b4348ab83c6d3a942",
+   "sha512": "d38534cd9a7db967990470eb262e31c1911a5f79dfeb6a90c77dc8c302c8b1656af66beac4965e56e775849b109de7df5a9084760b948fd255b7538e889d2ff8",
+   "url": "https://cdn.modrinth.com/data/ZJTGwAND/versions/jcNTvfUz/endrem-5.0.3-R-1.16.X.jar"
+  }
+ ],
+ "missing": []
+}

@@ -1,0 +1,13 @@
+# End Remastered (1.16.5) keeps the game from placing strongholds. ModernFix keeps their places in a file of the world: a world begun without the mod has that
+# list, and the mod's answer has to win over it.
+mods: . modernfix-neoforge-5.28.0
+mods: 1.16.5 endrem-5.0.3
+later: endrem-5.0.3
+world: minecraft:normal
+failures: all
+wait 60
+expect ^RINGS 128$ :: (function(){var r='';server.executeBlocking(function(){try{var s=server.overworld().getChunkSource().getGeneratorState(),n='no stronghold set';s.ensureStructuresGenerated();s.possibleStructureSets().forEach(function(h){if(String(h.unwrapKey().get().location())=='minecraft:strongholds'){var p=s.getRingPositionsFor(h.value().placement());n=p==null?'null':p.size();}});r='RINGS '+n;}catch(e){r='FAILED '+e;}});return r;})()
+wait 60
+restart +endrem-5.0.3
+wait 40
+expect ^RINGS 0$ :: (function(){var r='';server.executeBlocking(function(){try{var s=server.overworld().getChunkSource().getGeneratorState(),n='no stronghold set';s.ensureStructuresGenerated();s.possibleStructureSets().forEach(function(h){if(String(h.unwrapKey().get().location())=='minecraft:strongholds'){var p=s.getRingPositionsFor(h.value().placement());n=p==null?'null':p.size();}});r='RINGS '+n;}catch(e){r='FAILED '+e;}});return r;})()
