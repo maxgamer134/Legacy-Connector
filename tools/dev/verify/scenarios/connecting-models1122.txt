@@ -2,7 +2,7 @@
 # block atlas while that is loaded, and choose a block's pieces in the game's block renderer. Rechiseled's "connecting" blocks use all three.
 # judge: wall: the two square walls (left and middle) have one frame around the whole wall and no seams between their blocks, the single blocks beside them
 # have a frame of their own; the column at the right is one pillar with an end at the top and at the bottom; no magenta, nothing see-through. near: the same
-# close up. steps: slabs and stairs of the same kinds. hand: the block in the hand and in the bar. again-*: the same after the world was left and opened again.
+# close up. steps: slabs and stairs of the same kinds. slabs: a lower, an upper and a double slab too, all chequered. hand: the block in the hand and in the bar. again-*: the same after the world was left and opened again.
 mods: 1.12.2 rechiseled-1.3.0
 mods: 1.12.2 supermartijn642corelib
 mods: 1.12.2 supermartijn642configlib
@@ -27,9 +27,9 @@ slot 0
 cmd /item replace entity @s hotbar.0 with rechiseled:cobblestone_squares_connecting 16
 cmd /item replace entity @s hotbar.1 with rechiseled:cobblestone_chiseled_border_connecting 16
 wait 60
-js (function(){var J=Java.type,BP=J('net.minecraft.core.BlockPos'),M=J('org.kylebeep.legacyconnector.v1_12_2.client.MeshReplaced1122'),RS=J('net.minecraft.util.RandomSource'),MD=J('net.neoforged.neoforge.client.model.data.ModelData').EMPTY,N=J('net.minecraft.core.Direction').NORTH,F=J('java.lang.Float');LCFACE=function(x,y,z){var p=new BP(x,y,z),s=mc.level.getBlockState(p),m=M.of(mc.getBlockRenderer().getBlockModel(s),mc.level,p,s),out=[],add=function(l){for(var i=0;i<l.size();i++){var q=l.get(i),v=q.getVertices(),n=v.length/4,t='';if(q.getDirection()!=N)continue;for(var c=0;c<4;c++)t+=Math.round(F.intBitsToFloat(v[c*n+4])*16384)+','+Math.round(F.intBitsToFloat(v[c*n+5])*16384)+' ';out.push(t);}};add(m.getQuads(s,N,RS.create(42),MD,null));add(m.getQuads(s,null,RS.create(42),MD,null));return out.sort().join('|');};LCSPRITE=function(x,y,z){var s=mc.level.getBlockState(new BP(x,y,z));return String(mc.getBlockRenderer().getBlockModel(s).getParticleIcon().contents().name());};})()
+js (function(){var J=Java.type,BP=J('net.minecraft.core.BlockPos'),M=J('org.kylebeep.legacyconnector.v1_12_2.client.MeshReplaced1122'),RS=J('net.minecraft.util.RandomSource'),MD=J('net.neoforged.neoforge.client.model.data.ModelData').EMPTY,N=J('net.minecraft.core.Direction').NORTH,F=J('java.lang.Float');LCFACE=function(x,y,z){var p=new BP(x,y,z),s=mc.level.getBlockState(p),m=M.of(mc.getBlockRenderer().getBlockModel(s),mc.level,p,s),out=[],add=function(l){for(var i=0;i<l.size();i++){var q=l.get(i),v=q.getVertices(),n=v.length/4,t='';if(q.getDirection()!=N)continue;for(var c=0;c<4;c++)t+=Math.round(F.intBitsToFloat(v[c*n+4])*16384)+','+Math.round(F.intBitsToFloat(v[c*n+5])*16384)+' ';out.push(t);}};add(m.getQuads(s,N,RS.create(42),MD,null));add(m.getQuads(s,null,RS.create(42),MD,null));return out.sort().join('|');};LCSPRITE=function(x,y,z){var s=mc.level.getBlockState(new BP(x,y,z));return String(mc.getBlockRenderer().getBlockModel(s).getParticleIcon().contents().name());};LCSPRITES=function(x,y,z){var p=new BP(x,y,z),s=mc.level.getBlockState(p),m=M.of(mc.getBlockRenderer().getBlockModel(s),mc.level,p,s),n=0,bad=0,see=function(l){for(var i=0;i<l.size();i++){n++;if(String(l.get(i).getSprite().contents().name()).indexOf('missing')>=0)bad++;}};J('net.minecraft.core.Direction').values().forEach(function(d){see(m.getQuads(s,d,RS.create(42),MD,null));});see(m.getQuads(s,null,RS.create(42),MD,null));return (n>0&&bad==0)?'drawn':'faces '+n+' missing '+bad;};})()
 expect ^sprites .*$ :: 'sprites '+LCSPRITE(-5,-59,8)+' '+LCSPRITE(1,-59,8)+' '+LCSPRITE(6,-59,8)
-expect ^missing false$ :: 'missing '+[[-5,-59,8],[1,-59,8],[6,-59,8],[-2,-60,8]].some(function(p){return LCSPRITE(p[0],p[1],p[2]).indexOf('missing')>=0;})
+expect ^missing false$ :: 'missing '+[[-5,-59,8],[1,-59,8],[6,-59,8],[-2,-60,8],[-5,-60,5],[1,-60,5]].some(function(p){return LCSPRITE(p[0],p[1],p[2]).indexOf('missing')>=0;})
 expect ^faces [1-9]\d* [1-9]\d* middle and alone differ true edge and middle differ true$ :: (function(){var m=LCFACE(-5,-59,8),e=LCFACE(-6,-58,8),a=LCFACE(-2,-60,8);return 'faces '+m.split('|').filter(function(t){return t.length>0;}).length+' '+a.split('|').filter(function(t){return t.length>0;}).length+' middle and alone differ '+(m!=a)+' edge and middle differ '+(e!=m);})()
 js LCALONE=LCFACE(-2,-60,8)
 shot connecting1122-wall
@@ -39,6 +39,12 @@ shot connecting1122-near
 cmd /tp @s -1.5 -58 1.5 0 40
 wait 30
 shot connecting1122-steps
+# the upper and the double slab name other parents
+cmd /setblock -2 -60 5 rechiseled:cobblestone_squares_slab_connecting[meta=1]
+cmd /setblock -1 -60 5 rechiseled:cobblestone_squares_slab_connecting[meta=2]
+wait 30
+expect ^slabs drawn drawn drawn stairs drawn$ :: 'slabs '+LCSPRITES(-5,-60,5)+' '+LCSPRITES(-2,-60,5)+' '+LCSPRITES(-1,-60,5)+' stairs '+LCSPRITES(1,-60,5)
+shot connecting1122-slabs
 cmd /tp @s 20.5 -60 0.5 0 0
 wait 30
 shot connecting1122-hand
@@ -50,8 +56,9 @@ expect ^joined true$ :: 'joined '+(LCFACE(-2,-60,8)!=LCALONE)
 shot connecting1122-joined
 reload
 wait 80
-js (function(){var J=Java.type,BP=J('net.minecraft.core.BlockPos'),M=J('org.kylebeep.legacyconnector.v1_12_2.client.MeshReplaced1122'),RS=J('net.minecraft.util.RandomSource'),MD=J('net.neoforged.neoforge.client.model.data.ModelData').EMPTY,N=J('net.minecraft.core.Direction').NORTH,F=J('java.lang.Float');LCFACE=function(x,y,z){var p=new BP(x,y,z),s=mc.level.getBlockState(p),m=M.of(mc.getBlockRenderer().getBlockModel(s),mc.level,p,s),out=[],add=function(l){for(var i=0;i<l.size();i++){var q=l.get(i),v=q.getVertices(),n=v.length/4,t='';if(q.getDirection()!=N)continue;for(var c=0;c<4;c++)t+=Math.round(F.intBitsToFloat(v[c*n+4])*16384)+','+Math.round(F.intBitsToFloat(v[c*n+5])*16384)+' ';out.push(t);}};add(m.getQuads(s,N,RS.create(42),MD,null));add(m.getQuads(s,null,RS.create(42),MD,null));return out.sort().join('|');};LCSPRITE=function(x,y,z){var s=mc.level.getBlockState(new BP(x,y,z));return String(mc.getBlockRenderer().getBlockModel(s).getParticleIcon().contents().name());};})()
+js (function(){var J=Java.type,BP=J('net.minecraft.core.BlockPos'),M=J('org.kylebeep.legacyconnector.v1_12_2.client.MeshReplaced1122'),RS=J('net.minecraft.util.RandomSource'),MD=J('net.neoforged.neoforge.client.model.data.ModelData').EMPTY,N=J('net.minecraft.core.Direction').NORTH,F=J('java.lang.Float');LCFACE=function(x,y,z){var p=new BP(x,y,z),s=mc.level.getBlockState(p),m=M.of(mc.getBlockRenderer().getBlockModel(s),mc.level,p,s),out=[],add=function(l){for(var i=0;i<l.size();i++){var q=l.get(i),v=q.getVertices(),n=v.length/4,t='';if(q.getDirection()!=N)continue;for(var c=0;c<4;c++)t+=Math.round(F.intBitsToFloat(v[c*n+4])*16384)+','+Math.round(F.intBitsToFloat(v[c*n+5])*16384)+' ';out.push(t);}};add(m.getQuads(s,N,RS.create(42),MD,null));add(m.getQuads(s,null,RS.create(42),MD,null));return out.sort().join('|');};LCSPRITE=function(x,y,z){var s=mc.level.getBlockState(new BP(x,y,z));return String(mc.getBlockRenderer().getBlockModel(s).getParticleIcon().contents().name());};LCSPRITES=function(x,y,z){var p=new BP(x,y,z),s=mc.level.getBlockState(p),m=M.of(mc.getBlockRenderer().getBlockModel(s),mc.level,p,s),n=0,bad=0,see=function(l){for(var i=0;i<l.size();i++){n++;if(String(l.get(i).getSprite().contents().name()).indexOf('missing')>=0)bad++;}};J('net.minecraft.core.Direction').values().forEach(function(d){see(m.getQuads(s,d,RS.create(42),MD,null));});see(m.getQuads(s,null,RS.create(42),MD,null));return (n>0&&bad==0)?'drawn':'faces '+n+' missing '+bad;};})()
 expect ^faces [1-9]\d* [1-9]\d* middle and alone differ true edge and middle differ true$ :: (function(){var m=LCFACE(-5,-59,8),e=LCFACE(-6,-58,8),a=LCFACE(-2,-60,8);return 'faces '+m.split('|').filter(function(t){return t.length>0;}).length+' '+a.split('|').filter(function(t){return t.length>0;}).length+' middle and alone differ '+(m!=a)+' edge and middle differ '+(e!=m);})()
+expect ^slabs drawn drawn drawn stairs drawn$ :: 'slabs '+LCSPRITES(-5,-60,5)+' '+LCSPRITES(-2,-60,5)+' '+LCSPRITES(-1,-60,5)+' stairs '+LCSPRITES(1,-60,5)
 shot connecting1122-again-wall
 logabsent fusion:model' not found
 logabsent VerifyError
