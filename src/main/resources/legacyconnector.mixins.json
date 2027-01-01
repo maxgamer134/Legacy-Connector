@@ -178,6 +178,7 @@
     "LootParamsLegacyCreateHooks1192Mixin",
     "LegacyRecipeIdBindMixin",
     "UnlistedKindsCraftingMixin",
+    "ChunkBeingReadMixin",
     "UnlistedKindsSmeltingMixin",
     "ModLoadedConditionLegacyMixin",
     "MinecraftServerLevelAliasMixin",

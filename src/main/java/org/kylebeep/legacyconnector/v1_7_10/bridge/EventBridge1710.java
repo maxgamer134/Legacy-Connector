@@ -1783,10 +1783,12 @@ public final class EventBridge1710 {
                 && !(modsLand(level) && org.kylebeep.legacyconnector.core.UnfinishedChunks.made(e.getChunk(), true))) return;
         EARLY.forget(level, e.getChunk().getPos().toLong());
         if (!wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkDataEvent.Load.class)) return;
-        EARLY.know(level, e.getChunk().getPos().toLong());
-        org.kylebeep.legacyconnector.core.ChunkLevelTag.during(e.getData(), data -> forge().post(new legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkDataEvent.Load(
-                new legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk(World.mcc$wrap(level), e.getChunk()),
-                new legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound(data))));
+        org.kylebeep.legacyconnector.core.ChunkBeingRead.tell(level, e.getChunk(), () -> {
+            EARLY.know(level, e.getChunk().getPos().toLong());
+            org.kylebeep.legacyconnector.core.ChunkLevelTag.during(e.getData(), data -> forge().post(new legacyconnector.v1_7_10.net.minecraftforge.event.world.ChunkDataEvent.Load(
+                    new legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk(World.mcc$wrap(level), e.getChunk()),
+                    new legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound(data))));
+        });
     }
 
     /**

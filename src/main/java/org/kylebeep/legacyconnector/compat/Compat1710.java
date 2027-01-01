@@ -22,6 +22,7 @@ public final class Compat1710 {
     public static void register() {
         FoundryTinkers1710.register();
         org.kylebeep.legacyconnector.compat.backport.BackportMicroblocks.register(); // microblocks of copies that are switched off
+        org.kylebeep.legacyconnector.compat.multipart.MultipartSaves1710.register(); // blocks of parts that an earlier build saved
         org.kylebeep.legacyconnector.compat.enderio.EnderIO1710On1122.register(); // declared bridge: a hosted 1.12.2 EnderIO answers 1.7.10 add-ons
         org.kylebeep.legacyconnector.compat.invtweaks.InvTweaksContainers.register(); // members its coremod adds to vanilla containers
         org.kylebeep.legacyconnector.compat.betterquesting.QuestBookBridge.register();

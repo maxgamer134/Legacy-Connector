@@ -527,19 +527,34 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
     public Map<BlockPos, TileEntity> getTileEntityMap() {
         if (mcc$isBuilt()) return mcc$ownTiles();
         if (mcc$liveTiles == null) {
-            mcc$liveTiles = org.kylebeep.legacyconnector.core.LiveMaps.map(this::mcc$tileSnapshot, this::addTileEntity, pos -> removeTileEntity(pos));
+            mcc$liveTiles = org.kylebeep.legacyconnector.core.LiveMaps.map(this::mcc$tileSnapshot, this::mcc$putTile, this::mcc$dropTile);
         }
         return mcc$liveTiles;
+    }
+
+    /** Into the map of a chunk that is not in the world yet goes the object as it is ({@code ChunkBeingRead}). */
+    private void mcc$putTile(BlockPos pos, TileEntity te) {
+        if (te == null || !org.kylebeep.legacyconnector.core.ChunkBeingRead.is(access)) addTileEntity(pos, te);
+        else if (org.kylebeep.legacyconnector.core.ChunkBeingRead.tile(access, absolute(pos.getX(), pos.getY(), pos.getZ()))
+                instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockEntity host) host.mcc$adopt(te);
+    }
+
+    private void mcc$dropTile(BlockPos pos) {
+        if (org.kylebeep.legacyconnector.core.ChunkBeingRead.is(access)) {
+            org.kylebeep.legacyconnector.core.ChunkBeingRead.remove(access, absolute(pos.getX(), pos.getY(), pos.getZ()));
+        } else removeTileEntity(pos);
     }
 
     private Map<BlockPos, TileEntity> mcc$tileSnapshot() {
         Map<BlockPos, TileEntity> out = new java.util.LinkedHashMap<>();
         if (access == null) return out;
+        boolean read = org.kylebeep.legacyconnector.core.ChunkBeingRead.is(access);
+        if (read) org.kylebeep.legacyconnector.core.ChunkBeingRead.makeTiles(access);
         for (var p : access.getBlockEntitiesPos()) {
             var be = access.getBlockEntity(p);
             if (be instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockEntity l && l.legacy() != null) {
                 out.put(BlockPos.mcc$of(p), l.legacy());
-            } else if (be != null) { // the game's own: a chest, a furnace
+            } else if (be != null && !read) { // the game's own: a chest, a furnace
                 var view = org.kylebeep.legacyconnector.v1_12_2.bridge.TileViews1122.view(getWorld(), be);
                 if (view != null) out.put(BlockPos.mcc$of(p), view);
             }

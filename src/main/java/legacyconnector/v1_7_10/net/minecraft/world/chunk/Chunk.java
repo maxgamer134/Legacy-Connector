@@ -56,14 +56,23 @@ public class Chunk implements legacyconnector.v1_7_10.com.falsepattern.endlessid
 
     private void mcc$putTile(Object at, TileEntity te) {
         if (te == null) mcc$dropTile(at);
+        else if (at instanceof legacyconnector.v1_7_10.net.minecraft.world.ChunkPosition p && org.kylebeep.legacyconnector.core.ChunkBeingRead.is(mcc$source())) {
+            // the map of a chunk that is not in the world yet: the object as it is
+            if (org.kylebeep.legacyconnector.core.ChunkBeingRead.tile(mcc$source(), mcc$at(p)) instanceof org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockEntity host) host.mcc$adopt(te);
+        }
         else if (at instanceof legacyconnector.v1_7_10.net.minecraft.world.ChunkPosition p) setBlockTileEntityInChunk(p.chunkPosX, p.chunkPosY, p.chunkPosZ, te);
     }
 
     /** From the chunk itself, not through the world: that asks the chunk source, which blocks for a chunk on its way out. */
     private void mcc$dropTile(Object at) {
         if (at instanceof legacyconnector.v1_7_10.net.minecraft.world.ChunkPosition p) {
-            mcc$source().removeBlockEntity(new net.minecraft.core.BlockPos(wx(p.chunkPosX), p.chunkPosY, wz(p.chunkPosZ)));
+            if (org.kylebeep.legacyconnector.core.ChunkBeingRead.is(mcc$source())) org.kylebeep.legacyconnector.core.ChunkBeingRead.remove(mcc$source(), mcc$at(p));
+            else mcc$source().removeBlockEntity(mcc$at(p));
         }
+    }
+
+    private net.minecraft.core.BlockPos mcc$at(legacyconnector.v1_7_10.net.minecraft.world.ChunkPosition p) {
+        return new net.minecraft.core.BlockPos(wx(p.chunkPosX), p.chunkPosY, wz(p.chunkPosZ));
     }
 
     /** A chunk fetched through the chunk source is an ImposterProtoChunk around the loaded chunk, which lists no block entities itself. */
@@ -75,6 +84,7 @@ public class Chunk implements legacyconnector.v1_7_10.com.falsepattern.endlessid
         Chunk c = this;
         Map<Object, TileEntity> out = new HashMap<>();
         net.minecraft.world.level.chunk.ChunkAccess source = mcc$source();
+        org.kylebeep.legacyconnector.core.ChunkBeingRead.makeTiles(source);
         for (var pos : source.getBlockEntitiesPos()) {
             // read from the chunk itself: World.getTileEntity asks the chunk source, which blocks the server thread for good when this runs in
             // ChunkEvent.Unload (ComputerCraft's handler walks the map) and the chunk is on its way out

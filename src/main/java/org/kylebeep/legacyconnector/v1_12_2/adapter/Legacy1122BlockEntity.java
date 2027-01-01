@@ -103,8 +103,36 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
         return legacy;
     }
 
+    /** Made while the mods were told of its chunk's saved data ({@code ChunkBeingRead}): its {@code validate()} is still to come. */
+    private boolean unvalidated;
+
+    /**
+     * A mod put it into the map of a chunk that is read right now, and nothing else: 1.12.2 told neither this tile entity nor the one before it, and the mod has
+     * called what it wants called.
+     */
+    public void mcc$adopt(TileEntity te) {
+        org.kylebeep.legacyconnector.v1_12_2.bridge.DataFix1122.forget(this);
+        legacy = te;
+        hosted = null;
+        failed = false;
+        pending = null;
+        unvalidated = false;
+        te.mcc$host = this;
+        if (te.getWorld() == null && level != null) te.setWorld(WorldBridge1122.wrap(level));
+        te.setPos(new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(worldPosition.getX(), worldPosition.getY(), worldPosition.getZ()));
+        adoptHybrid();
+    }
+
     /** The legacy tile entity, created on first use (its creation may need the world). */
     public TileEntity legacy() {
+        if (unvalidated && legacy != null && !org.kylebeep.legacyconnector.core.ChunkBeingRead.holds(this)) {
+            unvalidated = false;
+            try {
+                legacy.validate();
+            } catch (RuntimeException | LinkageError e) {
+                org.kylebeep.legacyconnector.core.degraded.LegacyCall.failed("validate", legacy, e, null);
+            }
+        }
         if (legacy == null && !failed && !creating && level != null) {
             create(WorldBridge1122.wrap(level));
             tellLoaded(legacy);
@@ -299,7 +327,8 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
         te.mcc$host = this;
         if (world != null) te.setWorld(world);
         te.setPos(new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(worldPosition.getX(), worldPosition.getY(), worldPosition.getZ()));
-        te.validate();
+        unvalidated = org.kylebeep.legacyconnector.core.ChunkBeingRead.holds(this);
+        if (!unvalidated) te.validate();
     }
 
     /** This block entity is in the world and was told so; from then on every tile entity it takes over is told too. */
@@ -365,7 +394,7 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
         joined = false;
         CLIENT_HOSTS.remove(level, this);
         if (hosted != null) hosted.removed();
-        if (legacy != null && !chunkUnloading) {
+        if (legacy != null && !chunkUnloading && !unvalidated) {
             try {
                 legacy.invalidate();
             } catch (RuntimeException | LinkageError e) {

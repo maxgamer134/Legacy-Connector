@@ -75,7 +75,7 @@ public final class TileEntityBridge {
         String id = IDS.get(cls);
         if (id != null) return id;
         id = FALLBACK + cls.getName();
-        LOG.warn("Legacy tile entity class {} has no registered id: it saves as {}", cls.getName(), id);
+        if (TileEntity.mcc$nameOf(cls) == null) LOG.warn("Legacy tile entity class {} has no registered id: it saves as {}", cls.getName(), id);
         @SuppressWarnings("unchecked")
         Class<? extends TileEntity> te = (Class<? extends TileEntity>) cls;
         BY_ID.put(id, te);
@@ -89,7 +89,37 @@ public final class TileEntityBridge {
             var id = net.minecraft.core.registries.BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(host.getType());
             if (id != null) return id.toString();
         }
-        return idOrFallback(tile.getClass());
+        return savedId(tile.getClass());
+    }
+
+    /**
+     * The id a tile entity of the class is saved under. A mod may have written it into the game's table itself, and the same one for several classes: Forge
+     * Multipart saves each of the classes it makes as the plain holder it reads them back with.
+     */
+    public static String savedId(Class<?> cls) {
+        String id = TileEntity.mcc$nameOf(cls);
+        return id != null ? id : idOrFallback(cls);
+    }
+
+    /** The beginnings of ids an earlier build saved, with the id that was meant. */
+    private static final Map<String, String> RENAMED = new java.util.concurrent.ConcurrentHashMap<>();
+
+    public static void savedBefore(String beginning, String id) {
+        RENAMED.put(beginning, id);
+    }
+
+    private static String renamed(String id) {
+        if (id.startsWith(FALLBACK)) {
+            for (var e : RENAMED.entrySet()) if (id.startsWith(e.getKey()) && TileEntity.mcc$classOf(e.getValue()) != null) return e.getValue();
+        }
+        return id;
+    }
+
+    /** The class for a saved id: the one in the game's table, which a mod may have written there itself. */
+    @SuppressWarnings("unchecked")
+    private static synchronized Class<? extends TileEntity> classFor(String id) {
+        Class<?> own = TileEntity.mcc$classOf(id);
+        return own != null && TileEntity.class.isAssignableFrom(own) ? (Class<? extends TileEntity>) own : BY_ID.get(id);
     }
 
     private static synchronized Class<? extends TileEntity> resolveFallback(String id) {
@@ -145,10 +175,7 @@ public final class TileEntityBridge {
 
     /** Creates a registered tile with its constructor defaults, before the mod's description packet supplies its client state. */
     public static TileEntity create(String id) {
-        Class<? extends TileEntity> cls;
-        synchronized (TileEntityBridge.class) {
-            cls = BY_ID.get(id);
-        }
+        Class<? extends TileEntity> cls = classFor(id);
         if (cls == null) cls = resolveFallback(id);
         if (cls == null) {
             LOG.warn("Skipping legacy tile entity with unknown id {}", id);
@@ -166,9 +193,8 @@ public final class TileEntityBridge {
 
     /** Whether a registered (or findable) tile entity class goes by this saved id. */
     public static boolean knows(String id) {
-        synchronized (TileEntityBridge.class) {
-            if (BY_ID.containsKey(id)) return true;
-        }
+        id = renamed(id);
+        if (classFor(id) != null) return true;
         return resolveFallback(id) != null;
     }
 
@@ -193,7 +219,12 @@ public final class TileEntityBridge {
 
     /** The same where 1.7.10 did not go through that method. */
     public static TileEntity createFrom(NBTTagCompound tag) {
-        TileEntity te = create(tag.getString("id"));
+        String id = renamed(tag.getString("id"));
+        if (!id.equals(tag.getString("id"))) {
+            tag = new NBTTagCompound(tag.mcc$modern().copy());
+            tag.setString("id", id);
+        }
+        TileEntity te = create(id);
         if (te == null) return null;
         try {
             te.readFromNBT(tag);

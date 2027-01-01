@@ -44,7 +44,7 @@ final class GenerationTiles {
         Map<Long, TileEntity> m = KEPT.get(server);
         if (m == null) return null;
         TileEntity te = m.remove(pos.asLong());
-        if (te == null || id == null || !id.equals(TileEntityBridge.idOrFallback(te.getClass()))) return null;
+        if (te == null || id == null || !id.equals(TileEntityBridge.savedId(te.getClass()))) return null;
         return te;
     }
 
