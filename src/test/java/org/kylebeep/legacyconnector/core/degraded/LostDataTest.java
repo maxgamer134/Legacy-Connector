@@ -41,6 +41,8 @@ class LostDataTest {
     void whatWasEmptyInTheOldGameIsNoLoss() {
         assertDoesNotThrow(() -> Synth.stub("net.minecraft.nbt.NBTTagEnd.func_74734_a(Ljava/io/DataOutput;)V"));
         assertFalse(LostData.isData("net.minecraft.entity.effect.EntityLightningBolt.func_70014_b(Lnet/minecraft/nbt/NBTTagCompound;)V"));
+        assertFalse(LostData.isData("net.minecraft.entity.effect.EntityLightningBolt.writeEntityToNBT(Lnet/minecraft/nbt/NBTTagCompound;)V"));
+        assertDoesNotThrow(() -> Synth.stub("a.B.<init>(Ljava/io/InputStream;)V"), "a constructor was quiet and stays so");
     }
 
     @Test

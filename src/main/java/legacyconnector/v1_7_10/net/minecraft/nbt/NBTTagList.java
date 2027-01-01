@@ -151,4 +151,12 @@ public class NBTTagList extends NBTBase {
     public NBTBase copy() {
         return new NBTTagList(mcc$list.copy());
     }
+
+    /** Up to 1.6.4 {@code NBTBase.load(input)}: replaces the elements with the payload read from {@code input}. */
+    public void load(java.io.DataInput input) throws java.io.IOException {
+        ListTag read = ListTag.TYPE.load(input, net.minecraft.nbt.NbtAccounter.unlimitedHeap());
+        mcc$list.clear();
+        mcc$list.addAll(read);
+        mcc$markDirty();
+    }
 }

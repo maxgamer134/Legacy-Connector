@@ -21,18 +21,31 @@ public final class LostData {
     private static final Pattern STREAM_OWNER = Pattern.compile("(?:ByteBuf|PacketBuffer|CompressedStreamTools|RegionFile\\w*|(?:Output|Input)Stream|Writer)$");
     /** Members with a tag, stream or buffer that do nothing in the old game either (read in its classes, 1.7.10 and 1.12.2): a stub is the whole of them. */
     private static final Set<String> EMPTY = Set.of(
-            "C00PacketServerQuery.func_148837_a", "C00PacketServerQuery.func_148840_b", "CPacketServerQuery.func_148837_a",
-            "CPacketServerQuery.func_148840_b", "Criterion.func_192140_a", "EntityBoat.func_70014_b", "EntityBoat.func_70037_a",
-            "EntityDragonPart.func_70014_b", "EntityDragonPart.func_70037_a", "EntityEnderCrystal.func_70014_b", "EntityEnderCrystal.func_70037_a",
-            "EntityEnderEye.func_70014_b", "EntityEnderEye.func_70037_a", "EntityFX.func_70014_b", "EntityFX.func_70037_a", "EntityFishHook.func_70014_b",
-            "EntityFishHook.func_70037_a", "EntityLeashKnot.func_70014_b", "EntityLeashKnot.func_70037_a", "EntityLeashKnot.func_70039_c",
-            "EntityLightningBolt.func_70014_b", "EntityLightningBolt.func_70037_a", "FMLHandshakeMessage.fromBytes", "FMLHandshakeMessage.toBytes",
-            "FMLProxyPacket.func_148837_a", "FMLProxyPacket.func_148840_b", "LootEntryEmpty.func_186362_a", "MetadataCollection$ArtifactVersionAdapter.write",
-            "MultiPartEntityPart.func_70014_b", "MultiPartEntityPart.func_70037_a", "NBTTagEnd.func_152446_a", "NBTTagEnd.func_74734_a",
-            "SaveHandlerMP.func_75755_a", "Smelt$Serializer.func_186532_a", "StructureMineshaftPieces$Stairs.func_143011_b",
-            "StructureMineshaftPieces$Stairs.func_143012_a", "StructureNetherBridgePieces$Piece.func_143011_b",
-            "StructureNetherBridgePieces$Piece.func_143012_a", "StructureOceanMonumentPieces$Piece.func_143011_b",
-            "StructureOceanMonumentPieces$Piece.func_143012_a", "StructureStart.func_143017_b", "StructureStart.func_143022_a", "UserListEntry.func_152641_a");
+            "C00PacketServerQuery.func_148837_a", "C00PacketServerQuery.func_148840_b", "C00PacketServerQuery.readPacketData",
+            "C00PacketServerQuery.writePacketData", "CPacketServerQuery.func_148837_a", "CPacketServerQuery.func_148840_b",
+            "CPacketServerQuery.readPacketData", "CPacketServerQuery.writePacketData", "Criterion.func_192140_a", "Criterion.serializeToNetwork",
+            "EntityBoat.func_70014_b", "EntityBoat.func_70037_a", "EntityBoat.readEntityFromNBT", "EntityBoat.writeEntityToNBT",
+            "EntityDragonPart.func_70014_b", "EntityDragonPart.func_70037_a", "EntityDragonPart.readEntityFromNBT", "EntityDragonPart.writeEntityToNBT",
+            "EntityEnderCrystal.func_70014_b", "EntityEnderCrystal.func_70037_a", "EntityEnderCrystal.readEntityFromNBT",
+            "EntityEnderCrystal.writeEntityToNBT", "EntityEnderEye.func_70014_b", "EntityEnderEye.func_70037_a", "EntityEnderEye.readEntityFromNBT",
+            "EntityEnderEye.writeEntityToNBT", "EntityFX.func_70014_b", "EntityFX.func_70037_a", "EntityFX.readEntityFromNBT", "EntityFX.writeEntityToNBT",
+            "EntityFishHook.func_70014_b", "EntityFishHook.func_70037_a", "EntityFishHook.readEntityFromNBT", "EntityFishHook.writeEntityToNBT",
+            "EntityLeashKnot.addEntityID", "EntityLeashKnot.func_70014_b", "EntityLeashKnot.func_70037_a", "EntityLeashKnot.func_70039_c",
+            "EntityLeashKnot.readEntityFromNBT", "EntityLeashKnot.writeEntityToNBT", "EntityLeashKnot.writeToNBTOptional", "EntityLightningBolt.func_70014_b",
+            "EntityLightningBolt.func_70037_a", "EntityLightningBolt.readEntityFromNBT", "EntityLightningBolt.writeEntityToNBT",
+            "FMLHandshakeMessage.fromBytes", "FMLHandshakeMessage.toBytes", "FMLProxyPacket.func_148837_a", "FMLProxyPacket.func_148840_b",
+            "FMLProxyPacket.readPacketData", "FMLProxyPacket.writePacketData", "LootEntryEmpty.func_186362_a", "LootEntryEmpty.serialize",
+            "MetadataCollection$ArtifactVersionAdapter.write", "MultiPartEntityPart.func_70014_b", "MultiPartEntityPart.func_70037_a",
+            "MultiPartEntityPart.readEntityFromNBT", "MultiPartEntityPart.writeEntityToNBT", "NBTTagEnd.func_152446_a", "NBTTagEnd.func_74734_a",
+            "NBTTagEnd.read", "NBTTagEnd.write", "SaveHandlerMP.func_75755_a", "SaveHandlerMP.saveWorldInfoWithPlayer", "Smelt$Serializer.func_186532_a",
+            "Smelt$Serializer.serialize", "StructureMineshaftPieces$Stairs.func_143011_b", "StructureMineshaftPieces$Stairs.func_143012_a",
+            "StructureMineshaftPieces$Stairs.readStructureFromNBT", "StructureMineshaftPieces$Stairs.writeStructureToNBT",
+            "StructureNetherBridgePieces$Piece.func_143011_b", "StructureNetherBridgePieces$Piece.func_143012_a",
+            "StructureNetherBridgePieces$Piece.readStructureFromNBT", "StructureNetherBridgePieces$Piece.writeStructureToNBT",
+            "StructureOceanMonumentPieces$Piece.func_143011_b", "StructureOceanMonumentPieces$Piece.func_143012_a",
+            "StructureOceanMonumentPieces$Piece.readStructureFromNBT", "StructureOceanMonumentPieces$Piece.writeStructureToNBT",
+            "StructureStart.func_143017_b", "StructureStart.func_143022_a", "StructureStart.readFromNBT", "StructureStart.writeToNBT",
+            "UserListEntry.func_152641_a", "UserListEntry.onSerialization");
     /** Who calls is looked up at every call up to this many of a member, then at one in {@value} calls. */
     private static final int LOOKED_UP = 256;
 
@@ -62,6 +75,7 @@ public final class LostData {
         int args = api.indexOf('('), end = api.lastIndexOf(')');
         if (args < 0 || end < args) return false;
         String name = api.substring(api.lastIndexOf('.', args) + 1, args);
+        if (api.startsWith("<init>", args - 6)) return false;   // made, not yet given anything to write
         if (EMPTY.contains(api.substring(api.lastIndexOf('.', api.lastIndexOf('.', args) - 1) + 1, args))) return false;
         boolean nothing = api.endsWith(")V");
         if (TYPES.matcher(api.substring(args, end)).find()) return nothing || WRITES.matcher(name).matches() || READS.matcher(name).matches();
