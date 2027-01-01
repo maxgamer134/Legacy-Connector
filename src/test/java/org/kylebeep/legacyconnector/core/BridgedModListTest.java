@@ -10,7 +10,9 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import legacyconnector.v1_6_4.net.minecraft.src.ModLoader;
 import legacyconnector.v1_7_10.cpw.mods.fml.common.Loader;
+import legacyconnector.v1_7_10.cpw.mods.fml.common.LoaderState;
 import legacyconnector.v1_7_10.cpw.mods.fml.common.ModContainer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -74,6 +76,30 @@ class BridgedModListTest {
         meta.addProperty("name", id);
         meta.addProperty("version", "5.3.72");
         return new LegacyModRecord(version, id, "example.Main", null, null, meta);
+    }
+
+    /** Railcraft 5.0.0 (1.2.5) asks in its constructor whether it is loaded and refuses to start if so; 1.4.7 had the whole list before the first constructor. */
+    @Test
+    void aModFor125IsNotInTheListDuringItsConstructor() {
+        LegacyModRecord old = mod("1.4.7", "mod_Old"), newer = mod("1.4.7", "mod_Newer");
+        old.metadata.addProperty("sourceVersion", "1.2.5");
+        LegacyMods.add(old);
+        LegacyMods.add(newer);
+        var before = Loader.instance().getLoaderState();
+        Map<String, Boolean> own = new HashMap<>(), other = new HashMap<>();
+        try {
+            for (var state : List.of(LoaderState.CONSTRUCTING, LoaderState.PREINITIALIZATION)) {
+                Loader.mcc$setState(state);
+                LegacyLifecycle.phase(List.of(old, newer), "test", m -> {
+                    own.put(state + " " + m.legacyId, ModLoader.isModLoaded(m.legacyId));
+                    other.put(state + " " + m.legacyId, ModLoader.isModLoaded(m == old ? "mod_Newer" : "mod_Old"));
+                });
+            }
+        } finally {
+            Loader.mcc$setState(before);
+        }
+        assertEquals(Map.of("CONSTRUCTING mod_Old", false, "CONSTRUCTING mod_Newer", true, "PREINITIALIZATION mod_Old", true, "PREINITIALIZATION mod_Newer", true), own);
+        assertTrue(!other.containsValue(false) && other.size() == 4, other.toString());
     }
 
     @Test
