@@ -19,7 +19,7 @@ var HOOKS = (function () {
             return "drawn " + (count(drawn, state) | 0) + " own " + (count(own, state) | 0);
         });
     }
-    /** More faces than its own model has: the mod drew something. */
+    /** More faces than its own model has: a model drew something besides. A block handed on in two layers counts twice as well. */
     function more(x, y, z) { var t = quads(x, y, z), m = /^drawn (\d+) own (\d+)$/.exec(t); return m ? (+m[1] > +m[2] ? "more: " : "no more: ") + t : t; }
     /** The mean colour of 9 by 9 pixels that far from the middle of the picture, in hundredths of its height. */
     function rgb(dx, dy) {
