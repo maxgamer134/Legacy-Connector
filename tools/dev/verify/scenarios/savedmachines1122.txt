@@ -20,6 +20,7 @@ slot 0
 wait 20
 expect ^built minecraft:hay_block\[axis=x\]$ :: srMachineBuild()
 wait 200
+js srMachineWhy()
 expect ^machine modularmachinery:bale_press bonuses 1$ :: srMachine()
 expect ^now 1 earlier 1$ :: srMachineEarlier(4)
 expect ^now 1 earlier 0$ :: srMachineEarlier(0)
