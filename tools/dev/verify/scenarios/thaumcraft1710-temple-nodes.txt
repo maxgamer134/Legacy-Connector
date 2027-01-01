@@ -1,0 +1,62 @@
+# Thaumcraft 4 puts one aura node over every temple, pyramid and witch hut: its generator asks the game for the nearest one, notes it, and makes the node 3 blocks above the
+# ground at the middle of its first piece. The 1.7.10 game knew every such building of the world that had been laid out (MapGenStructure.func_151545_a reads the saved ones),
+# so each got exactly one node. Also told: how many of the mod's own nodes stand elsewhere (they show that its generator runs), and how many buildings it has noted.
+#   NOPERF=1 tools/dev/verify-client.sh thaumcraft1710-temple-nodes
+mods: 1.7.10 Thaumcraft-1.7.10
+mods: 1.7.10 Baubles-1.7.10
+failures: all
+world: minecraft:normal
+cmd /gamemode spectator @s
+js mc.options.renderDistance().set(Java.type('java.lang.Integer').valueOf(5));mc.options.broadcastOptions();'view'
+js nS=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(server.overworld(),server.getPlayerList().getPlayers().get(0)));}catch(e){o='error '+e;}});log.info('TEMPLE '+o);return o;}; 'ready'
+js nAt=[];nMiss=[];nSeen=0;nElse={};nHS=Java.type('net.minecraft.core.HolderSet');nBP=Java.type('net.minecraft.core.BlockPos');nKey=['desert_pyramid','jungle_pyramid','swamp_hut']; 'ready'
+js nFind=function(i){return nS(function(l,p){var R=Java.type('net.minecraft.core.registries.Registries').STRUCTURE,RK=Java.type('net.minecraft.resources.ResourceKey'),RL=Java.type('net.minecraft.resources.ResourceLocation'),g=l.registryAccess().registryOrThrow(R),a=new(Java.type('java.util.ArrayList'))();a.add(g.getHolderOrThrow(RK.create(R,RL.withDefaultNamespace(nKey[i%3]))));var f=l.getChunkSource().getGenerator().findNearestMapStructure(l,nHS.direct(a),new nBP((i%2?-1:1)*(1000+1500*i),64,(i%4<2?-1:1)*(1000+900*i)),60,false);if(f!=null)nAt.push([nKey[i%3],f.getFirst().getX()>>4,f.getFirst().getZ()>>4]);return 'FOUND '+nAt.length+' '+(f==null?'no '+nKey[i%3]:nAt[nAt.length-1].join(' '));});}; 'ready'
+js nGo=function(i){return nS(function(l,p){if(i>=nAt.length)return 'WENT nowhere';p.teleportTo(l,nAt[i][1]*16+8,150,nAt[i][2]*16+8,0,60);return 'WENT '+nAt[i].join(' ');});}; 'ready'
+js nFull=function(i){return nS(function(l,p){if(i>=nAt.length)return 'FULL none';var n=0;for(var x=-4;x<=4;x++)for(var z=-4;z<=4;z++)if(l.getChunkSource().getChunkNow(nAt[i][1]+x,nAt[i][2]+z)!=null)n++;return (n==81?'FULL ':'missing ')+n;});}; 'ready'
+js nLook=function(i){return nS(function(l,p){if(i>=nAt.length)return 'LOOKED none';var t=nAt[i],c=l.getChunkSource().getChunkNow(t[1],t[2]),mid=null,it=c.getAllStarts().values().iterator();while(it.hasNext()){var s=it.next();if(s.isValid()&&String(l.registryAccess().registryOrThrow(Java.type('net.minecraft.core.registries.Registries').STRUCTURE).getKey(s.getStructure())).indexOf(t[0])>0)mid=s.getPieces().get(0).getBoundingBox().getCenter();}if(mid==null)return 'LOOKED no start at '+t;var near=[],far=0;for(var x=-4;x<=4;x++)for(var z=-4;z<=4;z++){var k=l.getChunkSource().getChunkNow(t[1]+x,t[2]+z);k.getBlockEntities().values().forEach(function(e){var n=String(e.getClass().getSimpleName());if(n!='TileNode')return;var q=e.getBlockPos();if(Math.abs(q.getX()-mid.getX())<=1&&Math.abs(q.getZ()-mid.getZ())<=1)near.push(q.toShortString());else{far++;nElse[q.toShortString()]=1;}});}nSeen++;if(near.length!=1)nMiss.push(t.join(' ')+' has '+near.length);return 'LOOKED '+t.join(' ')+' middle '+mid.toShortString()+' nodes there '+near.length+' '+near.join(' ')+' elsewhere '+far;});}; 'ready'
+js nNoted=function(){return nS(function(l,p){var o='NOTED';Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.DeepLayer1710').generators().forEach(function(g){var w=g.generator();if(String(w.getClass().getName()).indexOf('ThaumcraftWorldGenerator')<0)return;try{var f=w.getClass().getDeclaredField('structureNode');f.setAccessible(true);o+=' buildings '+f.get(w).size();}catch(e){o+=' cannot read '+e;}});return o;});}; 'ready'
+js nFind(0)
+js nFind(1)
+js nFind(2)
+js nFind(3)
+js nFind(4)
+js nFind(5)
+js nFind(6)
+js nFind(7)
+expect ^FOUND [4-9] :: 'FOUND '+nAt.length
+expect ^WENT :: nGo(0)
+expect within 400 ^FULL :: nFull(0)
+wait 60
+expect ^LOOKED (?!no start) :: nLook(0)
+expect ^WENT :: nGo(1)
+expect within 400 ^FULL :: nFull(1)
+wait 60
+expect ^LOOKED (?!no start) :: nLook(1)
+expect ^WENT :: nGo(2)
+expect within 400 ^FULL :: nFull(2)
+wait 60
+expect ^LOOKED (?!no start) :: nLook(2)
+expect ^WENT :: nGo(3)
+expect within 400 ^FULL :: nFull(3)
+wait 60
+expect ^LOOKED (?!no start) :: nLook(3)
+expect ^WENT :: nGo(4)
+expect within 400 ^FULL :: nFull(4)
+wait 60
+expect ^LOOKED (?!no start) :: nLook(4)
+expect ^WENT :: nGo(5)
+expect within 400 ^FULL :: nFull(5)
+wait 60
+expect ^LOOKED (?!no start) :: nLook(5)
+expect ^WENT :: nGo(6)
+expect within 400 ^FULL :: nFull(6)
+wait 60
+expect ^LOOKED (?!no start) :: nLook(6)
+expect ^WENT :: nGo(7)
+expect within 400 ^FULL :: nFull(7)
+wait 60
+expect ^LOOKED (?!no start) :: nLook(7)
+js nNoted()
+expect ^ELSEWHERE [1-9] :: nS(function(){return 'ELSEWHERE '+Object.keys(nElse).length+' of '+nSeen+' places';})
+expect ^ONE NODE EACH$ :: nS(function(){return nMiss.length?'OF '+nSeen+' WITHOUT ONE NODE '+nMiss.length+' : '+nMiss.join(', '):'ONE NODE EACH';})
+logabsent NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError
