@@ -1,0 +1,50 @@
+# A mod for 1.10.2 that asks the brewing stand's recipes while mods load, with its settings as they come: Cyclic brews a bottle without a tag (a water bottle then)
+#   with nether wart and makes its first potion's recipe of the answer. Without an answer it stops there, and what it makes afterwards is missing: its thrown net
+#   has no item then and the mob it hits is gone.
+# judge: caught: the net of the pig in front on the floor and no pig; back: pig and villager again. The stand's table has each of the mod's recipes once.
+failures: all
+mods: 1.10.2 Cyclic-1.10.2
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /difficulty normal
+cmd /gamemode creative @s
+cmd /clear @s
+cmd /fill -12 100 -12 12 100 12 minecraft:stone
+cmd /tp @s 0.5 101 -8.5 0 16
+js 'CYCLIC '+['BLOCK','ITEM'].map(function(k){var n=0;Java.type('net.minecraft.core.registries.BuiltInRegistries')[k].keySet().forEach(function(i){if((''+i.getNamespace())=='cyclicmagic')n++;});return k+' '+n;}).join(' ')
+logabsent failed during init
+expect ^net made$ :: (Java.type('com.lothrazar.cyclicmagic.entity.projectile.EntityMagicNetEmpty').renderSnowball==null?'no net':'net made')
+js brSrv=function(f){var r=['nothing'];server.executeBlocking(function(){try{r[0]=f(server.overworld());}catch(e){r[0]='error '+e;}});return ''+r[0];}; 'ready'
+js brE=function(l,t){var n=[],i=l.getAllEntities().iterator();while(i.hasNext()){var e=i.next();if((''+Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE.getKey(e.getType()))==t)n.push(e);}return n;}; 'ready'
+js brN=function(){return brSrv(function(l){var S=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122'),n=[];brE(l,'minecraft:item').forEach(function(e){var t=S.fromModern(e.getItem()).getTagCompound();if(t!==null&&t.hasKey('id'))n.push(''+t.getString('id'));});return 'NETS '+n.sort().join(' ')+' PIG '+brE(l,'minecraft:pig').length+' VILLAGER '+brE(l,'minecraft:villager').map(function(e){return ''+e.getVillagerData().getProfession();}).join(' ')+'.';});}; 'ready'
+# the stand: water and wart as ever, awkward and cocoa beans make the mod's first potion, and no recipe of the mod is there twice
+js brB=function(){return brSrv(function(l){var I=Java.type('net.minecraft.world.item.Items'),K=Java.type('net.minecraft.world.item.ItemStack'),P=Java.type('net.minecraft.world.item.alchemy.Potions'),C=Java.type('net.minecraft.world.item.alchemy.PotionContents'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,b=server.potionBrewing(),seen={},all=0,two=0;b.getRecipes().forEach(function(r){var o;try{o=r.getOutput();}catch(e){return;}var id=''+R.getKey(o.getItem());if(id.indexOf('cyclicmagic:')!=0)return;all++;var k=id+'|'+r.getInput().getItems()[0]+r.getInput().getItems()[0].getComponentsPatch()+'|'+r.getIngredient().getItems()[0];if(seen[k])two++;seen[k]=1;});var a=b.mix(new K(I.NETHER_WART),C.createItemStack(I.POTION,P.WATER));return 'BREW '+a.get(Java.type('net.minecraft.core.component.DataComponents').POTION_CONTENTS).is(P.AWKWARD)+' '+R.getKey(b.mix(new K(I.COCOA_BEANS),a).getItem())+' recipes '+all+' twice '+two;});}; 'ready'
+expect ^BREW true cyclicmagic:potion_viscous recipes [1-9][0-9]* twice 0$ :: brB()
+cmd /summon minecraft:pig 0.5 101 -4.5 {NoAI:1b,PersistenceRequired:1b}
+cmd /summon minecraft:villager 4.5 101 2.5 {NoAI:1b,PersistenceRequired:1b,VillagerData:{profession:"minecraft:farmer",level:2,type:"minecraft:plains"}}
+cmd /item replace entity @s hotbar.0 with cyclicmagic:magic_net 4
+slot 0
+wait 40
+shot before
+expect ^NETS  PIG 1 VILLAGER farmer.$ :: brN()
+# the player throws one net at the pig, and one falls on the villager
+useitem
+wait 40
+js brSrv(function(l){var w=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(l),e=brE(l,'minecraft:villager')[0];w.spawnEntity(new (Java.type('com.lothrazar.cyclicmagic.entity.projectile.EntityMagicNetEmpty'))(w,e.getX(),e.getY()+e.getBbHeight()+1.5,e.getZ()));return 'thrown';})
+wait 60
+shot caught
+expect ^NETS Pig Villager PIG 0 VILLAGER .$ :: brN()
+reload
+wait 60
+expect ^NETS Pig Villager PIG 0 VILLAGER .$ :: brN()
+expect ^BREW true cyclicmagic:potion_viscous recipes [1-9][0-9]* twice 0$ :: brB()
+js brSrv(function(l){var S=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122'),w=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(l),n=0;brE(l,'minecraft:item').forEach(function(e){var s=S.fromModern(e.getItem()),t=s.getTagCompound();if(t!==null&&t.hasKey('id')){w.spawnEntity(new (Java.type('com.lothrazar.cyclicmagic.entity.projectile.EntityMagicNetFull'))(w,e.getX(),103,e.getZ(),s.copy()));e.discard();n++;}});return 'let out '+n;})
+wait 40
+shot back
+expect ^NETS  PIG 1 VILLAGER farmer.$ :: brN()
+reload
+wait 60
+expect ^NETS  PIG 1 VILLAGER farmer.$ :: brN()
+logabsent NoSuchMethodError

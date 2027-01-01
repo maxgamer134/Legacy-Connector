@@ -43,3 +43,10 @@ virtual	=net/minecraft/inventory/Container	putStacksInSlots	([L{S}net/minecraft/
 special	=net/minecraft/inventory/Container	putStacksInSlots	([L{S}net/minecraft/item/ItemStack;)V	org/kylebeep/legacyconnector/v1_9_4/bridge/Redirects194	superPutStacksInSlots
 static	net/minecraft/potion/PotionType	getID	(L{S}net/minecraft/potion/PotionType;)I	org/kylebeep/legacyconnector/v1_9_4/bridge/Redirects194	potionTypeId
 static	net/minecraftforge/common/util/EnumHelper	addEnchantmentType	(Ljava/lang/String;)L{S}net/minecraft/enchantment/EnumEnchantmentType;	org/kylebeep/legacyconnector/v1_9_4/bridge/Redirects194	addEnchantmentType
+# --- potions: a bottle without a tag was a water bottle (1.11: the empty potion)
+static	net/minecraft/potion/PotionUtils	getPotionFromItem	(L{S}net/minecraft/item/ItemStack;)L{S}net/minecraft/potion/PotionType;	org/kylebeep/legacyconnector/v1_9_4/bridge/Redirects194	potionOf
+static	net/minecraft/potion/PotionUtils	getPotionTypeFromNBT	(L{S}net/minecraft/nbt/NBTTagCompound;)L{S}net/minecraft/potion/PotionType;	org/kylebeep/legacyconnector/v1_9_4/bridge/Redirects194	potionOf
+static	net/minecraftforge/common/brewing/BrewingRecipeRegistry	getOutput	(L{S}net/minecraft/item/ItemStack;L{S}net/minecraft/item/ItemStack;)L{S}net/minecraft/item/ItemStack;	org/kylebeep/legacyconnector/v1_9_4/bridge/Redirects194	brewed
+static	net/minecraftforge/common/brewing/BrewingRecipeRegistry	hasOutput	(L{S}net/minecraft/item/ItemStack;L{S}net/minecraft/item/ItemStack;)Z	org/kylebeep/legacyconnector/v1_9_4/bridge/Redirects194	brews
+static	net/minecraft/potion/PotionHelper	doReaction	(L{S}net/minecraft/item/ItemStack;L{S}net/minecraft/item/ItemStack;)L{S}net/minecraft/item/ItemStack;	org/kylebeep/legacyconnector/v1_9_4/bridge/Redirects194	reaction
+static	net/minecraft/potion/PotionHelper	hasConversions	(L{S}net/minecraft/item/ItemStack;L{S}net/minecraft/item/ItemStack;)Z	org/kylebeep/legacyconnector/v1_9_4/bridge/Redirects194	reacts
