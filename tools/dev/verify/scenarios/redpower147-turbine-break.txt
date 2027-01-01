@@ -12,7 +12,8 @@ mods: 1.4.7 RedPowerCore-2.0pr6
 mods: 1.4.7 RedPowerMechanical-2.0pr6
 cmd /gamemode creative @s
 cmd /gamerule doMobSpawning false
-cmd /gamerule doDaylightCycle false
+# 1.4.7 had no rule that stops the day; the day runs here, as it did there
+cmd /gamerule doDaylightCycle true
 cmd /gamerule doWeatherCycle false
 cmd /gamerule sendCommandFeedback false
 cmd /time set 6000
@@ -45,7 +46,7 @@ expect ^GIVE \S+ machine9$ :: dGive('machine9')
 slot 0
 useat 0 99 0
 wait 10
-expect ^TURBINE Block\{redpowermachine:machine\}\[.*meta=9\b.* rot 0 blades false type 0 slot empty$ :: dSee(0)
+expect ^TURBINE Block\{redpowermachine:(machine\}\[.*meta=9\b|kinetic_generator\}).* rot 0 blades false type 0 slot empty$ :: dSee(0)
 cmd /setblock 1 101 0 minecraft:air
 cmd /tp @s 2.5 99 0.5 90 5
 wait 20
@@ -101,7 +102,7 @@ expect ^GIVE \S+ machine9$ :: dGive('machine9')
 slot 0
 useat 40 99 0
 wait 10
-expect ^TURBINE Block\{redpowermachine:machine\}\[.*meta=9\b.* rot 5 blades false type 0 slot empty$ :: dSee(40)
+expect ^TURBINE Block\{redpowermachine:(machine\}\[.*meta=9\b|kinetic_generator\}).* rot 5 blades false type 0 slot empty$ :: dSee(40)
 cmd /setblock 37 99 0 minecraft:air
 cmd /tp @s 42.5 99 0.5 90 5
 wait 20
@@ -156,7 +157,7 @@ expect ^GIVE \S+ machine9$ :: dGive('machine9')
 slot 0
 useat -40 99 0
 wait 10
-expect ^TURBINE Block\{redpowermachine:machine\}\[.*meta=9\b.* rot 0 blades false type 0 slot empty$ :: dSee(-40)
+expect ^TURBINE Block\{redpowermachine:(machine\}\[.*meta=9\b|kinetic_generator\}).* rot 0 blades false type 0 slot empty$ :: dSee(-40)
 cmd /setblock -39 101 0 minecraft:air
 cmd /tp @s -37.5 99 0.5 90 5
 wait 20
@@ -186,7 +187,7 @@ js dT=dNow(); 'ready'
 attack 40
 wait 60
 expect ^RELAYS 0 0$ :: dRel(-43,101,-3,-37,107,3)
-expect ^TURBINE Block\{redpowermachine:machine\}\[.*meta=9\b.* rot 0 blades false type 1 slot empty$ :: dSee(-40)
+expect ^TURBINE Block\{redpowermachine:(machine\}\[.*meta=9\b|kinetic_generator\}).* rot 0 blades false type 1 slot empty$ :: dSee(-40)
 expect ^DROPS blades1 d1 x1$ :: dDrops(-40)
 expect ^TICKS ok$ :: dNow()-dT>=40?'TICKS ok':'TICKS '+(dNow()-dT)
 logabsent StackOverflowError
