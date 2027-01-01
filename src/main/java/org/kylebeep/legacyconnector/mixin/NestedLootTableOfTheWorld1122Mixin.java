@@ -22,7 +22,6 @@ public abstract class NestedLootTableOfTheWorld1122Mixin {
     @Final
     public Either<ResourceKey<LootTable>, LootTable> contents;
 
-    @Inject(method = "createItemStack", at = @At("HEAD"), cancellable = true)
     private void legacyconnector$worldsOwn(Consumer<ItemStack> stacks, LootContext context, CallbackInfo ci) {
         ResourceKey<LootTable> key = contents.left().orElse(null);
         LootTable own = key == null ? null : WorldLoot1122.table(key);

@@ -73,6 +73,7 @@ public final class WorldLoot1122 {
         // the file has the name of 1.12.2: the mod's own for its id, the old one for a table of the game that was renamed
         var old = LootTableList.mcc$registeredName(new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(UnitIds1122.ownName(today.toString())));
         if (old.getPath().indexOf('.') >= 0) return null; // 1.12.2 took no name with a period
+        if (key != null) return null;
         Path file = folder.resolve(old.getNamespace()).resolve(old.getPath() + ".json");
         if (!Files.exists(file)) return null;
         if (!Files.isRegularFile(file)) {
