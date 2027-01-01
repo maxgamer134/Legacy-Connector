@@ -4,6 +4,8 @@
 mods: 1.16.5 BloodMagic-1.16.4
 mods: 1.16.5 ImmersiveEngineering-1.16.5
 mods: 1.16.5 Patchouli-1.16
+# Blood Magic looks its sprites up before the atlas is stitched, and again after it
+logabsent atlas is not initialized
 cmd /gamerule doMobSpawning false
 cmd /gamerule doDaylightCycle false
 cmd /time set 6000
