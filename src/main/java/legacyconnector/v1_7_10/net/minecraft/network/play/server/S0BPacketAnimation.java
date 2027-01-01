@@ -42,9 +42,8 @@ public class S0BPacketAnimation extends Packet {
         net.minecraft.world.entity.Entity e = player.serverLevel().getEntity(entityId);
         if (e == null) return;
         if (type == 1) {
-            if (e instanceof net.minecraft.world.entity.LivingEntity living) {
-                player.connection.send(new net.minecraft.network.protocol.game.ClientboundHurtAnimationPacket(living));
-            }
+            player.connection.send(new net.minecraft.network.protocol.game.ClientboundHurtAnimationPacket(entityId,
+                    e instanceof net.minecraft.world.entity.LivingEntity living ? living.getHurtDir() : 0.0F));
         } else if (type == 0 || type == 2 || type == 4 || type == 5) {
             player.connection.send(new net.minecraft.network.protocol.game.ClientboundAnimatePacket(e, type));
         }

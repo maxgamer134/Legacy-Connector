@@ -265,6 +265,13 @@ public class LegacyProjectileHost extends net.minecraft.world.entity.projectile.
         return org.kylebeep.legacyconnector.v1_6_4.bridge.SingleWorldUse.run(legacy, level(), () -> legacy.interactFirst(p)) ? InteractionResult.sidedSuccess(level().isClientSide()) : InteractionResult.PASS;
     }
 
+    /** The hurt packet: 1.7.10's client answered animation 1 of any entity with {@code performHurtAnimation}. */
+    @Override
+    public void animateHurt(float yaw) {
+        if (legacy != null) legacy.performHurtAnimation();
+        else super.animateHurt(yaw);
+    }
+
     /** Entity events from World.setEntityState (a TNT cart priming on the client); modern non-living entities have none of their own. */
     @Override
     public void handleEntityEvent(byte id) {
