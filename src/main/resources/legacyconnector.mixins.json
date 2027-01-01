@@ -309,6 +309,7 @@
     "Varint21FrameDecoderMixin",
     "Varint21LengthFieldPrependerMixin",
     "EntityGravityMixin",
+    "LivingKeptFallSpeed1710Mixin",
     "EntityStepHeightMixin",
     "ChunkAccessSectionBottomMixin", "ChunkAccessMarksMixin", "ChunkStructuresAccess",
     "PieceLayoutTurnMixin", "EndCityLayoutTurnMixin",

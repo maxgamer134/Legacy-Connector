@@ -1,0 +1,55 @@
+# A survival player who floats on Galacticraft's 1.7.10 space station stays at his height and on the station, before and after leaving the game and
+# coming back. Entered through the mod's own WorldUtil, not by rocket.
+# Limit 20 for the way: the original gives forward 0.005 a tick (FreefallHandler.freefallMotion) and slows nothing, so 40 ticks with the key bring 0.2 a tick and
+# the 45 ticks after it bring the way to 13 blocks; the answer comes some ticks later (14.4 measured), 20 is reached 119 ticks after the start.
+# The client's and the server's place, the keys and the mod's own state are logged every ten ticks of each step.
+mods: 1.7.10 Galacticraft-1.7-3.0.12
+world: minecraft:flat
+player: real
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamemode survival @s
+cmd /effect give @s minecraft:resistance infinite 255 true
+wait 20
+expect ^LAND\s\d|^LAND\s-\d :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=server.overworld(),h=l.getHeight(Java.type('net.minecraft.world.level.levelgen.Heightmap$Types').MOTION_BLOCKING,0,0);p.teleportTo(l,0.5,h,0.5,java.util.Set.of(),0,0);p.getAbilities().flying=false;p.onUpdateAbilities();r='LAND '+h+' in '+p.serverLevel().dimension().location();}catch(e){r='error: '+e;}});log.info('ST666 '+r);return r;})()
+wait 60
+expect ^STANDS\strue :: 'STANDS '+(mc.player.isAlive()&&!mc.player.getAbilities().flying&&mc.player.onGround())
+js lcW='';lcT=0;lcA=null;lcN=function(x){return Number(x).toFixed(3);};lcLine=function(){var p=mc.player,v=p.getDeltaMovement(),r=lcW+' t '+lcT+' at '+lcN(p.getX())+' '+lcN(p.getY())+' '+lcN(p.getZ())+' v '+lcN(v.x)+' '+lcN(v.y)+' '+lcN(v.z)+' keys '+p.input.forwardImpulse+' '+p.input.leftImpulse+' jump '+p.input.jumping+' sneak '+p.input.shiftKeyDown+' ground '+p.onGround()+' screen '+(mc.screen==null?'none':mc.screen.getClass().getSimpleName());var q=server.getPlayerList().getPlayers().get(0);r+=' server '+lcN(q.getX())+' '+lcN(q.getY())+' '+lcN(q.getZ());try{var L=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(p),s=Java.type('micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStatsClient').get(L);r+=' own '+L.getClass().getSimpleName()+' input '+L.movementInput.getClass().getSimpleName()+' '+L.movementInput.moveForward+' freefall '+s.inFreefall+' landing '+s.landingTicks;}catch(e){r+=' mod '+e;}log.info('ST666 '+r);};"ok"
+js Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.bus.api.EventPriority').NORMAL,false,Java.type('net.neoforged.neoforge.client.event.ClientTickEvent$Post').class,new (Java.type('java.util.function.Consumer'))({accept:function(e){if(lcW==''||mc.player==null)return;var y=mc.player.getY();if(lcA!=null){lcA.hi=Math.max(lcA.hi,y);lcA.lo=Math.min(lcA.lo,y);}if(lcT%10==0)lcLine();lcT++;}}));"ok"
+js lcGo=function(w){var p=mc.player;lcA={x:p.getX(),y:p.getY(),z:p.getZ(),hi:p.getY(),lo:p.getY()};lcT=0;lcW=w;return w;};lcDid=function(w,min,max,drop){var p=mc.player,d=Math.sqrt(Math.pow(p.getX()-lcA.x,2)+Math.pow(p.getZ()-lcA.z,2));lcW='';var q=server.getPlayerList().getPlayers().get(0),s=Math.sqrt(Math.pow(p.getX()-q.getX(),2)+Math.pow(p.getY()-q.getY(),2)+Math.pow(p.getZ()-q.getZ(),2));var dim=String(mc.level.dimension().location()),orb=dim.indexOf('orbit')>=0,home=w.indexOf('HOME')==0;var r=w+(d>=min&&d<=max&&s<1&&orb!=home&&(drop==null||lcA.y-lcA.lo<drop)?' OK':' WRONG')+' in '+dim+' way '+lcN(d)+' up '+lcN(lcA.hi-lcA.y)+' down '+lcN(lcA.y-lcA.lo)+' server off by '+lcN(s);log.info('ST666 '+r);return r;};"ok"
+# the test world starts the player flying at height 150 (WORLD_SETUP), so it was set on the ground first; at home the same keys move the player there
+js lcGo('home')
+walk forward 20
+wait 25
+expect ^HOME\sOK :: lcDid('HOME',2,9)
+cmd /gamemode creative @s
+wait 5
+expect ^ENTERED (?!minecraft:overworld)\S+ :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var view=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(p);var W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(l);var U=Java.type('micdoodle8.mods.galacticraft.core.util.WorldUtil');U.bindSpaceStationToNewDimension(W,view,0);var st=Java.type('micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats').get(view);var d=st.spaceStationDimensionData.values().iterator().next();U.transferEntityToDimension(view,d,W);r='ENTERED '+server.getPlayerList().getPlayers().get(0).serverLevel().dimension().location();}catch(e){r='error: '+e;}});log.info('GCMOVE '+r);return r;})()
+wait 200
+expect ^WEIGHTLESS :: (function(){var v=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(mc.player);var c=v.getClass().getName();var W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World'),w=W.mcc$get$provider(W.mcc$wrap(mc.level));var r='CLIENT '+c+' in '+w.getClass().getName();return Java.type('micdoodle8.mods.galacticraft.api.world.IZeroGDimension').class.isInstance(w)&&c.indexOf('GCEntityClientPlayerMP')>=0?'WEIGHTLESS '+r:r;})()
+cmd /gamemode survival @s
+cmd /gamemode survival @s
+cmd /tp @s 20.5 80 20.5 0 0
+wait 40
+js lcGo('floatsurvival')
+walk forward 40
+wait 45
+expect ^FLOATSURVIVAL\sOK :: lcDid('FLOATSURVIVAL',1.5,20,1)
+shot st666-float-survival
+cmd /gamemode creative @s
+expect ^FLOOR :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),BP=Java.type('net.minecraft.core.BlockPos'),D=Java.type('net.minecraft.core.Direction');var open=function(x,y,z){var b=new BP(x,y,z);return l.getBlockState(b).getCollisionShape(l,b).isEmpty();},good=function(x,y,z){var b=new BP(x,y-1,z);return open(x,y,z)&&open(x,y+1,z)&&l.getBlockState(b).isFaceSturdy(l,b,D.UP);};var best=0,at=null;for(var y=60;y<72;y++)for(var x=-10;x<11;x++)for(var z=-10;z<11;z++){var n=0;while(n<9&&good(x,y,z+n))n++;if(n>best){best=n;at=[x,y,z];}}if(at==null||best<3)r='NOFLOOR '+best;else{p.connection.teleport(at[0]+0.5,at[1],at[2]+0.5,0,0);r='FLOOR '+at+' run '+best;}}catch(e){r='error: '+e;}});log.info('ST666 '+r);return r;})()
+wait 30
+reload
+wait 200
+expect ^WEIGHTLESS :: (function(){var v=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(mc.player);var c=v.getClass().getName();var W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World'),w=W.mcc$get$provider(W.mcc$wrap(mc.level));var r='CLIENT '+c+' in '+w.getClass().getName();return Java.type('micdoodle8.mods.galacticraft.api.world.IZeroGDimension').class.isInstance(w)&&c.indexOf('GCEntityClientPlayerMP')>=0?'WEIGHTLESS '+r:r;})()
+cmd /gamemode survival @s
+cmd /tp @s 20.5 80 20.5 0 0
+wait 40
+js lcGo('floatsurvival')
+walk forward 40
+wait 45
+expect ^FLOATSURVIVAL\sOK :: lcDid('FLOATSURVIVAL',1.5,20,1)
+shot st666-float-survival-reopened
+cmd /gamemode creative @s
+expect ^FLOOR :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),BP=Java.type('net.minecraft.core.BlockPos'),D=Java.type('net.minecraft.core.Direction');var open=function(x,y,z){var b=new BP(x,y,z);return l.getBlockState(b).getCollisionShape(l,b).isEmpty();},good=function(x,y,z){var b=new BP(x,y-1,z);return open(x,y,z)&&open(x,y+1,z)&&l.getBlockState(b).isFaceSturdy(l,b,D.UP);};var best=0,at=null;for(var y=60;y<72;y++)for(var x=-10;x<11;x++)for(var z=-10;z<11;z++){var n=0;while(n<9&&good(x,y,z+n))n++;if(n>best){best=n;at=[x,y,z];}}if(at==null||best<3)r='NOFLOOR '+best;else{p.connection.teleport(at[0]+0.5,at[1],at[2]+0.5,0,0);r='FLOOR '+at+' run '+best;}}catch(e){r='error: '+e;}});log.info('ST666 '+r);return r;})()
+wait 30

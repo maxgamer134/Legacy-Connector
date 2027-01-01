@@ -1247,6 +1247,22 @@ public final class CoremodSites {
         return scaleGravity(site, constant, gravity, EntityBridge.wrap(entity));
     }
 
+    /**
+     * The vertical speed a living entity keeps into its tick, where {@link #GRAVITY_LIVING}'s hook changed its gravity. 1.7.10's {@code onLivingUpdate} dropped
+     * speeds below 0.005, the game now only those below 0.003. A gravity of 0.005 (a space station) gives 0.0049 a tick: dropped each time in the original, but
+     * adding up to a fall of 0.24 now, which the next hit sends to the player.
+     * Only the vertical speed: 1.7.10 had the limit on all three axes, but nothing pulls sideways tick after tick. A sideways speed between the two limits only
+     * runs out (0.91 a tick in the air: below 0.003 after six ticks, 0.024 blocks in all), it cannot add up.
+     */
+    public static double keptFallSpeed(net.minecraft.world.entity.LivingEntity entity, double speed) {
+        if (speed < 0.003 || speed >= 0.005 || !GRAVITY_LIVING.active()) return speed;
+        return keptFallSpeed(speed, gravityConstant(entity, 0.08));
+    }
+
+    static double keptFallSpeed(double speed, double gravity) {
+        return speed < 0.005 && gravity != 0.08 ? 0.0 : speed;
+    }
+
     /** The modern gravity scaled by each hook's answer over the constant it stands in for (shared with the other legacy versions' sites). */
     public static double scaleGravity(Site site, double constant, double gravity, Object... values) {
         for (Bound b : site.bound()) {
