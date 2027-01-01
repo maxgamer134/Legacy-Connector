@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -25,7 +26,8 @@ import org.objectweb.asm.tree.VarInsnNode;
  * the mixin's selectors were mapped to 1.21.1 names.
  *
  * <p>A seventh column names the type 1.21.1 passes where the mod's class was renamed to a class of the layer (1.19.2's {@code CreativeModeTab}): the handler
- * takes that type, and the helper, {@code (new type)parameter}, answers the old object its code reads.</p>
+ * takes that type, and the helper, {@code (new type)parameter}, answers the old object its code reads. These rows come before the hooks are compared with
+ * 1.21.1's methods ({@link #takeHostTypes}), so that a method which changed in another way too ({@code PoseStack} to {@code GuiGraphics}) is still found.</p>
  */
 final class HandlerArgs {
     private static final String FILE = "mixin-handler-args.tsv";
@@ -61,6 +63,52 @@ final class HandlerArgs {
         List<String[]> rows = of(source);
         if (rows.isEmpty()) return 0;
         return apply(node, rows);
+    }
+
+    /**
+     * The rows with a seventh column: the handlers take 1.21.1's type, and the injectors' selectors, the targets of their {@code @At}s and the descriptors
+     * of the jar's name table ({@code hints}) name it too. Returns how many handlers changed.
+     */
+    static int takeHostTypes(ClassNode node, String source, Map<AnnotationNode, List<String>> hints) {
+        List<String[]> rows = new ArrayList<>();
+        for (String[] r : of(source)) if (r.length > 6) rows.add(r);
+        if (rows.isEmpty()) return 0;
+        int n = apply(node, rows);
+        AnnotationNode mixin = find(node.invisibleAnnotations, MIXIN);
+        if (mixin == null) mixin = find(node.visibleAnnotations, MIXIN);
+        if (mixin == null) return n;
+        List<String> targets = targets(mixin);
+        for (String[] r : rows) {
+            if (!targets.contains(r[0])) continue;
+            for (MethodNode m : node.methods) {
+                for (List<AnnotationNode> l : Arrays.asList(m.visibleAnnotations, m.invisibleAnnotations)) {
+                    if (l != null) for (AnnotationNode a : l) nameHostType(a, r, hints.get(a));
+                }
+            }
+        }
+        return n;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void nameHostType(AnnotationNode a, String[] r, List<String> hint) {
+        if (a.values == null) return;
+        for (int i = 0; i + 1 < a.values.size(); i += 2) {
+            Object value = a.values.get(i + 1);
+            if ("method".equals(a.values.get(i)) && value instanceof List<?> l) {
+                List<Object> selectors = new ArrayList<>(l);
+                for (int j = 0; j < selectors.size(); j++) {
+                    String s = String.valueOf(selectors.get(j));
+                    if (!r[1].equals(selectorName(s))) continue;
+                    selectors.set(j, s.replace(r[3], r[6]));
+                    if (hint != null && j < hint.size() && hint.get(j) != null) hint.set(j, hint.get(j).replace(r[3], r[6]));
+                }
+                a.values.set(i + 1, selectors);
+            } else if ("target".equals(a.values.get(i)) && value instanceof String s && s.startsWith("L" + r[0] + ";" + r[1] + "(")) {
+                a.values.set(i + 1, s.replace(r[3], r[6]));
+            } else {
+                for (Object o : value instanceof List<?> l ? l : List.of(value)) if (o instanceof AnnotationNode inner) nameHostType(inner, r, null);
+            }
+        }
     }
 
     static int apply(ClassNode node, List<String[]> rows) {
@@ -104,16 +152,16 @@ final class HandlerArgs {
         if (a.values == null) return out;
         for (int i = 0; i + 1 < a.values.size(); i += 2) {
             if (!"method".equals(a.values.get(i)) || !(a.values.get(i + 1) instanceof List<?> list)) continue;
-            for (Object o : list) {
-                String s = String.valueOf(o);
-                int paren = s.indexOf('(');
-                String head = paren >= 0 ? s.substring(0, paren) : s;
-                int semi = head.indexOf(';');
-                if (head.startsWith("L") && semi >= 0) head = head.substring(semi + 1);
-                out.add(head);
-            }
+            for (Object o : list) out.add(selectorName(String.valueOf(o)));
         }
         return out;
+    }
+
+    private static String selectorName(String s) {
+        int paren = s.indexOf('(');
+        String head = paren >= 0 ? s.substring(0, paren) : s;
+        int semi = head.indexOf(';');
+        return head.startsWith("L") && semi >= 0 ? head.substring(semi + 1) : head;
     }
 
     private static List<String> targets(AnnotationNode mixin) {

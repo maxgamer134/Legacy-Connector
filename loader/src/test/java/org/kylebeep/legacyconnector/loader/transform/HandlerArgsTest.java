@@ -80,6 +80,71 @@ class HandlerArgsTest {
         assertEquals(1, ((VarInsnNode) call.getNext()).var);
     }
 
+    private static final String SCREEN = "net/minecraft/client/gui/screens/inventory/CreativeModeInventoryScreen";
+    private static final String OLD_TAB = "Lorg/kylebeep/legacyconnector/v1_19_2/migrate/LegacyCreativeModeTab1192;", TAB = "Lnet/minecraft/world/item/CreativeModeTab;";
+    private static final String POSE = "Lcom/mojang/blaze3d/vertex/PoseStack;", GRAPHICS = "Lnet/minecraft/client/gui/GuiGraphics;";
+
+    /** A hook at the head of a method of the creative screen, through both repairs as a jar goes through them; the injector that is left. */
+    private static MethodNode repaired(String name, String selector, String hint, String args, String ret, String today) {
+        String callback = "Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo" + (ret.equals("V") ? ";" : "Returnable;");
+        ClassNode node = mixin(selector, Opcodes.ACC_PRIVATE);
+        node.version = Opcodes.V17;
+        node.superName = "java/lang/Object";
+        ((List<Object>) (List<?>) node.invisibleAnnotations.get(0).values).set(1, List.of(Type.getObjectType(SCREEN)));
+        MethodNode m = node.methods.get(0);
+        m.desc = "(" + args + callback + ")V";
+        m.maxLocals = 8;
+        m.maxStack = 2;
+        AnnotationNode inject = m.visibleAnnotations.get(0), at = new AnnotationNode("Lorg/spongepowered/asm/mixin/injection/At;");
+        at.values = new ArrayList<>(List.of("value", "HEAD"));
+        inject.values.addAll(List.of("at", new ArrayList<>(List.of(at))));
+        java.util.Map<AnnotationNode, List<String>> hints = new java.util.HashMap<>();
+        hints.put(inject, new ArrayList<>(java.util.Collections.singletonList(hint)));
+        assertEquals(1, HandlerArgs.takeHostTypes(node, "1.16.5", hints));
+        var counts = new org.kylebeep.legacyconnector.loader.transform.mixin1201.InjectionRepair.Counts();
+        org.kylebeep.legacyconnector.loader.transform.mixin1201.InjectionRepair.run(node, List.of(SCREEN), screen(name, today), hints, counts);
+        for (MethodNode h : node.methods) {
+            if (h.visibleAnnotations == null) continue;
+            for (AnnotationNode a : h.visibleAnnotations) {
+                if (!a.desc.equals(inject.desc)) continue;
+                assertEquals(today.substring(0, today.indexOf(')')) + callback + ")V", h.desc, name + " " + counts.notes);
+                String s = String.valueOf(((List<?>) a.values.get(a.values.indexOf("method") + 1)).get(0));
+                assertTrue(s.equals(name) || s.endsWith(name + today), s);
+                StringBuilder calls = new StringBuilder();
+                for (MethodNode any : node.methods) for (AbstractInsnNode i : any.instructions) if (i instanceof MethodInsnNode c) calls.append(c.name).append(c.desc).append(' ');
+                assertTrue(calls.toString().contains("legacyOf(" + TAB + ")" + OLD_TAB), calls.toString());
+                assertEquals(args.startsWith(POSE), calls.toString().contains("pose(" + GRAPHICS + ")" + POSE), calls.toString());
+                return h;
+            }
+        }
+        throw new AssertionError(name + " lost its hook: " + counts.notes);
+    }
+
+    private static org.kylebeep.legacyconnector.loader.transform.mixin1201.HostIndex screen(String method, String desc) {
+        return new org.kylebeep.legacyconnector.loader.transform.mixin1201.HostIndex() {
+            public boolean hasClass(String owner) { return SCREEN.equals(owner); }
+            public Lookup methods(String owner, String name) {
+                if (!SCREEN.equals(owner)) return null;
+                List<String> found = method.equals(name) ? List.of(desc) : List.of();
+                return new Lookup(found, found, true);
+            }
+            public Boolean isStatic(String owner, String name, String d) { return SCREEN.equals(owner) ? Boolean.FALSE : null; }
+            public Boolean hasField(String owner, String name) { return null; }
+        };
+    }
+
+    @Test
+    void everyMethodOfTheCreativeScreenWithATabKeepsItsHooks() {
+        String[][] methods = {{"selectTab", "", "", "V"}, {"checkTabClicked", "", "DD", "Z"}, {"checkTabHovering", "P", "II", "Z"}, {"renderTabButton", "P", "", "V"}};
+        for (String[] m : methods) {
+            String args = (m[1].isEmpty() ? "" : POSE) + OLD_TAB + m[2], old = "(" + args + ")" + m[3];
+            String today = "(" + (m[1].isEmpty() ? "" : GRAPHICS) + TAB + m[2] + ")" + m[3];
+            repaired(m[0], m[0], null, args, m[3], today);
+            repaired(m[0], m[0], old, args, m[3], today);
+            repaired(m[0], "L" + SCREEN + ";" + m[0] + old, null, args, m[3], today);
+        }
+    }
+
     @Test
     void otherMethodsAreLeftAlone() {
         ClassNode node = mixin("getOrDefault", Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC);
