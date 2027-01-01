@@ -23,7 +23,12 @@ public final class ModJars {
     }
 
     public static ModJars hostedAs(Path dir, String legacyVersion) throws IOException, ReflectiveOperationException {
-        String name = "modprobes" + legacyVersion.replace(".", "");
+        return hostedAs(dir, legacyVersion, legacyVersion);
+    }
+
+    /** A jar written for {@code sourceVersion} and hosted as {@code legacyVersion}. */
+    public static ModJars hostedAs(Path dir, String legacyVersion, String sourceVersion) throws IOException, ReflectiveOperationException {
+        String name = "modprobes" + sourceVersion.replace(".", "");
         Path jar = dir.resolve(name + ".jar");
         ClassLoader parent = ModProbes.class.getClassLoader();
         try (ZipOutputStream out = new ZipOutputStream(Files.newOutputStream(jar))) {
@@ -35,7 +40,8 @@ public final class ModJars {
                 }
             }
             out.putNextEntry(new ZipEntry("META-INF/legacyconnector/provenance.json"));
-            out.write(("{\"legacyVersion\": \"" + legacyVersion + "\"}").getBytes(StandardCharsets.UTF_8));
+            String source = sourceVersion.equals(legacyVersion) ? "" : ", \"sourceVersion\": \"" + sourceVersion + "\"";
+            out.write(("{\"legacyVersion\": \"" + legacyVersion + "\"" + source + "}").getBytes(StandardCharsets.UTF_8));
         }
         var configuration = ModuleLayer.boot().configuration().resolve(ModuleFinder.of(jar), ModuleFinder.of(), List.of(name));
         var layer = ModuleLayer.defineModulesWithOneLoader(configuration, List.of(ModuleLayer.boot()), parent);

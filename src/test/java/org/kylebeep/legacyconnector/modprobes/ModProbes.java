@@ -202,4 +202,33 @@ public final class ModProbes {
             asked.add("exploded");
         }
     }
+
+    /** A chunk buffer that overrides only the accessors by index, which 1.8's chunk asks. */
+    public static class IndexStore extends legacyconnector.v1_12_2.net.minecraft.world.chunk.ChunkPrimer {
+        public final legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState[] own = new legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState[65536];
+
+        @Override
+        public legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState getBlockState(int index) {
+            var state = own[index];
+            return state == null ? legacyconnector.v1_12_2.net.minecraft.init.Blocks.AIR.getDefaultState() : state;
+        }
+
+        @Override
+        public void setBlockState(int index, legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state) {
+            own[index] = state;
+        }
+    }
+
+    /** A chunk buffer with helpers of its own that happen to look like 1.8's accessors by index and go through the ones by position. */
+    public static class IndexHelpers extends legacyconnector.v1_12_2.net.minecraft.world.chunk.ChunkPrimer {
+        @Override
+        public legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState getBlockState(int index) {
+            return getBlockState(index >> 12, index & 255, index >> 8 & 15);
+        }
+
+        @Override
+        public void setBlockState(int index, legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state) {
+            setBlockState(index >> 12, index & 255, index >> 8 & 15, state);
+        }
+    }
 }

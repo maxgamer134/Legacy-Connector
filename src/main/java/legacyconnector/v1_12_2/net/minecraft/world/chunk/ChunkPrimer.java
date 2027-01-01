@@ -23,6 +23,17 @@ public class ChunkPrimer {
      * then nothing here knows them. 1.12.2's chunk takes every block through {@link #getBlockState}, so such a buffer is always asked that way.
      */
     private final boolean mcc$ofMod = getClass() != ChunkPrimer.class;
+    /**
+     * A buffer class of a 1.8 mod. 1.8 had a second pair of accessors, by index: its chunk asked those, and the pair by position only worked the index
+     * out and called them, so a mod may override the pair by index alone. 1.9.4 has no such pair; there a method of that shape is the mod's own business.
+     */
+    private final boolean mcc$byIndex = mcc$ofMod && mcc$BY_INDEX.get(getClass());
+    private static final ClassValue<Boolean> mcc$BY_INDEX = new ClassValue<>() {
+        @Override
+        protected Boolean computeValue(Class<?> type) {
+            return org.kylebeep.legacyconnector.util.LegacyCallers.sourceVersion(type).startsWith("1.8");
+        }
+    };
 
     /** The blocks' numbers changed: another world was opened, or the open one was left. */
     public static void mcc$forgetNumbers() {
@@ -66,12 +77,18 @@ public class ChunkPrimer {
 
     public IBlockState getBlockState(int x, int y, int z) {
         if (x < 0 || x > 15 || y < 0 || y > 255 || z < 0 || z > 15) return air();
-        return at(getBlockIndex(x, y, z));
+        int i = getBlockIndex(x, y, z);
+        return mcc$byIndex ? getBlockState(i) : at(i);
     }
 
     public void setBlockState(int x, int y, int z, IBlockState state) {
         if (x < 0 || x > 15 || y < 0 || y > 255 || z < 0 || z > 15) return;
         int i = getBlockIndex(x, y, z);
+        if (mcc$byIndex) setBlockState(i, state);
+        else mcc$store(i, state);
+    }
+
+    private void mcc$store(int i, IBlockState state) {
         char c = code(state);
         mcc$states[i] = state;
         mcc$codes[i] = c;
@@ -86,7 +103,8 @@ public class ChunkPrimer {
     /** 1.8: sets the state at an index of the buffer ({@code x << 12 | z << 8 | y}). */
     public void setBlockState(int index, IBlockState state) {
         if (index < 0 || index >= data.length) return;
-        setBlockState(index >> 12, index & 255, index >> 8 & 15, state);
+        if (mcc$byIndex) mcc$store(index, state);
+        else setBlockState(index >> 12, index & 255, index >> 8 & 15, state);
     }
 
     /** The y above the highest non-air block of a column (0 when it is empty). */
