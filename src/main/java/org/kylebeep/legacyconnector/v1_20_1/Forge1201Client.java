@@ -94,6 +94,7 @@ final class Forge1201Client {
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, (RenderGuiLayerEvent.Pre e) -> org.kylebeep.legacyconnector.core.client.LegacyHudIcons.bind(e.getName()));
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, (RenderGuiLayerEvent.Post e) -> org.kylebeep.legacyconnector.core.client.LegacyHudIcons.bind(e.getName()));
         org.kylebeep.legacyconnector.core.client.HudParts.register(NeoForge.EVENT_BUS);
+        org.kylebeep.legacyconnector.core.client.BareArmorRow.register(NeoForge.EVENT_BUS);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, Forge1201Client::onLayerPre);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, Forge1201Client::onLayerPost);
         org.kylebeep.legacyconnector.v1_20_1.client.OverlayEvents1201.register(NeoForge.EVENT_BUS);

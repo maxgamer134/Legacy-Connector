@@ -83,7 +83,7 @@ public class ForgeGui extends Gui {
         }
         Gui game = instance.mcc$minecraft.gui;
         if (game != null && game != instance) {
-            instance.leftHeight = instance.mcc$handedLeft = game.leftHeight;
+            instance.leftHeight = instance.mcc$handedLeft = game.leftHeight + org.kylebeep.legacyconnector.core.client.BareArmorRow.missing();
             instance.rightHeight = instance.mcc$handedRight = game.rightHeight;
         }
         return instance;

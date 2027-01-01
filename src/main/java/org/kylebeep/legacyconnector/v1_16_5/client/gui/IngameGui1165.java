@@ -27,12 +27,12 @@ public final class IngameGui1165 {
 
     public static int leftHeight() {
         Minecraft mc = Minecraft.getInstance();
-        return mc != null && mc.gui != null ? mc.gui.leftHeight : 39;
+        return mc != null && mc.gui != null ? mc.gui.leftHeight + org.kylebeep.legacyconnector.core.client.BareArmorRow.missing() : 39;
     }
 
     public static void setLeftHeight(int value) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc != null && mc.gui != null) mc.gui.leftHeight = value;
+        if (mc != null && mc.gui != null) mc.gui.leftHeight = value - org.kylebeep.legacyconnector.core.client.BareArmorRow.missing();
     }
 
     public static int rightHeight() {

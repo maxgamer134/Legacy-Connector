@@ -102,7 +102,7 @@ public class ForgeIngameGui1182 extends legacyconnector.v1_20_1.net.minecraftfor
             instance.screenHeight = mc.getWindow().getGuiScaledHeight();
         }
         if (mc.gui != null) {
-            instance.leftHeight = mc.gui.leftHeight;
+            instance.leftHeight = mc.gui.leftHeight + org.kylebeep.legacyconnector.core.client.BareArmorRow.missing();
             instance.rightHeight = mc.gui.rightHeight;
         }
         return instance;
@@ -123,7 +123,7 @@ public class ForgeIngameGui1182 extends legacyconnector.v1_20_1.net.minecraftfor
     static void writeBack(ForgeIngameGui1182 gui) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.gui != null) {
-            mc.gui.leftHeight = gui.leftHeight;
+            mc.gui.leftHeight = gui.leftHeight - org.kylebeep.legacyconnector.core.client.BareArmorRow.missing();
             mc.gui.rightHeight = gui.rightHeight;
         }
     }
