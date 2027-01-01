@@ -706,6 +706,9 @@ pack puts them back from the pictures of the running game, so a resource pack's 
 - `core/client/LegacySplitSheets`: the other removed sheets (recipe button, checkbox, boss bars, server, world and resource pack lists, slider,
   accessibility, villager trades, advancements, statistics, spectator, social interactions, chat tags, ...), each as a list of parts (texture, area, place), and
   the files that only moved (`options_background`, `entity/steve`, `entity/alex`, `enchanted_item_glint`).
+- `core/client/LegacyGlintPicture`: the enchantment glint's picture of 1.14.4 and older, for mods of 1.12.2 and older. It was grey and the drawing code coloured it, so
+  mods draw force fields, beams and bows with it in their own colour; 1.15's picture is purple already. The old one is read from the original client jar where there is one,
+  else today's loses its colour (the stripes are then today's). 1.13.2 and 1.14.4 mods still get the purple one: they ask by the same name as 1.15 to 1.19.3.
 - `core/client/LegacyWindowSheets`: what 1.20.2 cut out of the window sheets that still exist (`textures/gui/container/furnace.png`: the flame and the arrow,
   the anvil's name field, the beacon's buttons, the enchanting rows, ...). A 1.13.2 to 1.20.1 mod's window blits it from the game's own file, so the parts are put
   back when the file is loaded, only while such a mod is there and only where the sheet is empty: the game's windows look as before, a pack that still

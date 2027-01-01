@@ -35,8 +35,8 @@ public final class TextureLocations {
             Map.entry("textures/entity/steve.png", "textures/entity/player/wide/steve.png"),
             Map.entry("textures/entity/alex.png", "textures/entity/player/slim/alex.png"),
             Map.entry("textures/entity/arrow.png", "textures/entity/projectiles/arrow.png"),
-            // the enchantment glint (ChromatiCraft's item renderers draw it themselves)
-            Map.entry("textures/misc/enchanted_item_glint.png", "textures/misc/enchanted_glint_item.png"),
+            // the enchantment glint, grey as it was before 1.15: whoever draws with it brings the colour (item renderers, force fields)
+            Map.entry("textures/misc/enchanted_item_glint.png", "textures/" + org.kylebeep.legacyconnector.core.client.LegacyGlintPicture.PATH + ".png"),
             // in the layout of 1.9 to 1.12, whose arms lie elsewhere (LegacySplitSheets)
             Map.entry("textures/entity/zombie_villager/zombie_villager.png", "textures/" + org.kylebeep.legacyconnector.core.client.LegacySplitSheets.ZOMBIE_VILLAGER + ".png"),
             // purple was the shulker nobody had dyed (1.11 to 1.12.2); 1.13 gave that one a picture of its own and dyed the purple one darker
