@@ -18,7 +18,7 @@ class ForgeSliderTest {
         }
 
         @Override
-        protected void applyValue() {
+        public void applyValue() {
             changes++;
         }
 
