@@ -1583,6 +1583,15 @@ node. Nodes registered in mod init (all 1.12.2 `registerNode` calls, commands re
 `pickaxe`) by legacy class (`ItemSword`, `ItemAxe`, `ItemPickaxe`; subclasses inherit; an item that is a sword only by enchantability is not a weapon). Format, path and
 preset names are those of Better Combat's 1.21.1 branch (README "Weapon Attributes"; presets in `data/bettercombat/weapon_attributes`: no preset exists for hoes and shovels, so they get none). Reach comes from the preset. The files do nothing without Better Combat.
 
+## Enchantable items (1.13.2 to 1.20.1)
+
+Up to 1.20.1 an enchantment asked an item's class whether it goes on it; 1.21.1 reads the item tags `#minecraft:enchantable/*`, which those mods do not fill. `EnchantableItems1201`
+writes the items of hosted mods of these versions into the tags by the category that took them: armour by its slot, swords, axes, digging tools, bows, crossbows, tridents, rods,
+and everything that wears out (Unbreaking, Mending). The tags are in the lowest data pack, so a data pack can take an item out again with `remove`.
+
+An item with a `canApplyAtEnchantingTable` of its own is asked in the anvil as well, as Forge did; the damage enchantments on axes, Thorns on armour and Unbreaking on everything
+that wears out were never asked. `enchant_randomly` in loot tables reads the tags alone. Items of 1.7.10 and 1.12.2 have tags of their own (`Data1710`, `ToolTags1122`).
+
 ## Mining tags
 
 Modern tools decide speed and drops from block tags, so the layer writes them from the legacy harvest rules

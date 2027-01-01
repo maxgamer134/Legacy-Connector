@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.kylebeep.legacyconnector.GameForTests;
 
 /** An entity registered with a short range is sent only that far: the modern type counts it in chunks. */
+@org.junit.jupiter.api.extension.ExtendWith(org.kylebeep.legacyconnector.HostTypesForTests.class)
 class ShortRange1710Test {
     static class Near extends Entity {
         public Near(World world) { super(world); }

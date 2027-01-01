@@ -23,6 +23,7 @@ import org.kylebeep.legacyconnector.BlocksLevel;
 import org.kylebeep.legacyconnector.GameForTests;
 
 /** A 1.12.2 entity registered after the game closed its registries is not saved as something else. */
+@org.junit.jupiter.api.extension.ExtendWith(org.kylebeep.legacyconnector.HostTypesForTests.class)
 class LateEntities1122Test {
     static class Thing extends Entity {
         public Thing(World world) { super(world); }
