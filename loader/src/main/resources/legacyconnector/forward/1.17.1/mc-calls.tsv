@@ -702,3 +702,6 @@ net/minecraft/core/WritableRegistry	get	(Lnet/minecraft/resources/ResourceLocati
 net/minecraft/core/WritableRegistry	containsKey	(Lnet/minecraft/resources/ResourceLocation;)Z	org/kylebeep/legacyconnector/v1_16_5/world/BiomeNames1165	containsKey	(Lnet/minecraft/core/Registry;Lnet/minecraft/resources/ResourceLocation;)Z
 # the client closed any screen once the player's position arrived: a mod's own loading screen waits for that (1.18.2 closes only the game's)
 net/neoforged/neoforge/client/event/ScreenEvent$Opening	setScreen	(Lnet/minecraft/client/gui/screens/Screen;)V	org/kylebeep/legacyconnector/v1_16_5/client/Screens1165	setOpened	(Lnet/neoforged/neoforge/client/event/ScreenEvent$Opening;Lnet/minecraft/client/gui/screens/Screen;)V
+# SetContainerContents.setContents() and its builder named no block entity type until 1.17.1 (1.18 takes one): the items go into the container component
+net/minecraft/world/level/storage/loot/functions/SetContainerContents	setContents	()Lnet/minecraft/world/level/storage/loot/functions/SetContainerContents$Builder;	org/kylebeep/legacyconnector/v1_20_1/migrate/LootCompat	setContents	-
+net/minecraft/world/level/storage/loot/functions/SetContainerContents$Builder	<init>	()V	org/kylebeep/legacyconnector/v1_20_1/migrate/LootCompat	setContents	()Lnet/minecraft/world/level/storage/loot/functions/SetContainerContents$Builder;

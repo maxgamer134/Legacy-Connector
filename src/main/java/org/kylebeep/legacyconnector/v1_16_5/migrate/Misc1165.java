@@ -787,7 +787,7 @@ public final class Misc1165 {
 
     /** Forge 36 {@code item.getItemStackLimit(stack)}: the stack's size limit (a data component since 1.20.5). */
     public static int stackLimit(Item item, ItemStack stack) {
-        return stack.getMaxStackSize();
+        return org.kylebeep.legacyconnector.v1_20_1.migrate.MiddleCompat.itemStackMaxStackSize(item, stack);
     }
 
     /** {@code super.getItemStackLimit(stack)}: Forge 36's default, the item's own limit. */

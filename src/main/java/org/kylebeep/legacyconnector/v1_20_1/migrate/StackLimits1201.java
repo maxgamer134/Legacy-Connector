@@ -25,6 +25,11 @@ public final class StackLimits1201 {
     private static final ClassValue<Boolean> SLOTS_OWN_FOR_A_STACK = own("getMaxStackSize", () -> new Class<?>[] {ItemStack.class});
     private static final ClassValue<Boolean> HANDLERS_OWN = own("getSlotLimit", () -> new Class<?>[] {int.class});
 
+    /** Whether the item's class is a mod's that answers {@code getMaxStackSize(stack)} itself. */
+    static boolean itemAnswers(net.minecraft.world.item.Item item) {
+        return SLOTS_OWN_FOR_A_STACK.get(item.getClass());
+    }
+
     /** Whether a class that is neither the game's nor NeoForge's answers. The parameters are named on first use: this class may be loaded before the game's may. */
     private static ClassValue<Boolean> own(String name, Supplier<Class<?>[]> params) {
         return new ClassValue<>() {

@@ -305,8 +305,14 @@ public final class Structures1165 {
      */
     public static Collection<java.util.function.Supplier<ConfiguredStructureFeature1171<?>>> structures(BiomeGenerationSettings settings) {
         RegistryAccess registries = registries();
-        if (registries == null) return List.of();
-        return structures(registries, biomeOf(registries, settings));
+        Holder<Biome> biome = registries == null ? null : biomeOf(registries, settings);
+        if (biome != null) return structures(registries, biome);
+        // settings of no biome of the world: the structures they were built with in code
+        List<java.util.function.Supplier<?>> built = BiomeTerrain1165.settingsStarts(settings);
+        if (built == null) return List.of();
+        List<java.util.function.Supplier<ConfiguredStructureFeature1171<?>>> out = new ArrayList<>();
+        for (java.util.function.Supplier<?> s : built) if (s != null) out.add(() -> (ConfiguredStructureFeature1171<?>) s.get());
+        return java.util.Collections.unmodifiableList(out);
     }
 
     /** The same for a biome by its id, while it loads. */

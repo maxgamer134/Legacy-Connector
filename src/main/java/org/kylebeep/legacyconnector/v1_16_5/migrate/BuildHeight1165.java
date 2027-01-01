@@ -52,6 +52,11 @@ public final class BuildHeight1165 {
         return bottom(current());
     }
 
+    /** A height counted from the old lowest y, 0, for code that names no level. */
+    public static int fromBottom(int y) {
+        return bottom() + y;
+    }
+
     /** One above the highest y for code that names no level. */
     public static int top() {
         return top(current());

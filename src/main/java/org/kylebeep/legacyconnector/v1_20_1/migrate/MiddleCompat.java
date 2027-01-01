@@ -176,9 +176,13 @@ public final class MiddleCompat {
         return stack.isEmpty() || stack.isStackable();
     }
 
-    /** {@code Item.getMaxStackSize(ItemStack)}, which mods ask for the stack in a slot: the air item of an empty one stacked to 64. */
+    /**
+     * {@code Item.getMaxStackSize(ItemStack)}, which mods ask for the stack in a slot. Forge answered the item's own size whatever the stack was; today the
+     * stack is read, and an empty one or another item's says nothing about this item. The air item of an empty stack stacked to 64.
+     */
     public static int itemStackMaxStackSize(Item item, ItemStack stack) {
-        return stack.isEmpty() && item == Items.AIR ? EMPTY_STACK_SIZE : item.getMaxStackSize(stack);
+        if (!stack.isEmpty() && stack.getItem() == item || StackLimits1201.itemAnswers(item)) return item.getMaxStackSize(stack);
+        return item == Items.AIR ? EMPTY_STACK_SIZE : item.getDefaultMaxStackSize();
     }
 
     /** {@code Item.getRarity(ItemStack)}. */

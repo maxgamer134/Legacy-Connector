@@ -6,6 +6,7 @@ import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.BiomeGenerationSettings;
 import org.kylebeep.legacyconnector.v1_16_5.migrate.ConfiguredSurfaceBuilder1165;
 
 /**
@@ -23,9 +24,10 @@ public final class BiomeTerrain1165 {
     private static final Map<Biome, Object> BUILT_SURFACE = Collections.synchronizedMap(new WeakHashMap<>());
     private static final Map<String, Object> SURFACE_BY_ID = new ConcurrentHashMap<>();
     /** 1.16 {@code StructureFeatures} constants a biome built in code was given (their 1.21.1 structure ids), until the biome has its id. */
-    private static final Map<Object, java.util.List<ResourceLocation>> PENDING_STARTS = Collections.synchronizedMap(new WeakHashMap<>());
-    private static final Map<Object, java.util.List<ResourceLocation>> SETTINGS_STARTS = Collections.synchronizedMap(new WeakHashMap<>());
-    private static final Map<Biome, java.util.List<ResourceLocation>> BUILT_STARTS = Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<Object, java.util.List<java.util.function.Supplier<?>>> PENDING_STARTS = Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<Object, java.util.List<java.util.function.Supplier<?>>> SETTINGS_STARTS = Collections.synchronizedMap(new WeakHashMap<>());
+    /** The settings a builder was made from ({@code new BiomeGenerationSettingsBuilder(settings)}), until it is asked for what they hold. */
+    private static final Map<Object, BiomeGenerationSettings> COPIED = Collections.synchronizedMap(new WeakHashMap<>());
 
     private static final Map<Biome.BiomeBuilder, Object> PENDING_CATEGORY = Collections.synchronizedMap(new WeakHashMap<>());
     private static final Map<Biome, Object> BUILT_CATEGORY = Collections.synchronizedMap(new WeakHashMap<>());
@@ -78,8 +80,6 @@ public final class BiomeTerrain1165 {
         if (terrain != null) BUILT.put(biome, terrain.clone());
         Object surface = SETTINGS_SURFACE.get(biome.getGenerationSettings());
         if (surface != null) BUILT_SURFACE.put(biome, surface);
-        java.util.List<ResourceLocation> starts = SETTINGS_STARTS.get(biome.getGenerationSettings());
-        if (starts != null) BUILT_STARTS.put(biome, starts);
         Object category = PENDING_CATEGORY.get(builder);
         if (category != null) BUILT_CATEGORY.put(biome, category);
         return biome;
@@ -106,9 +106,11 @@ public final class BiomeTerrain1165 {
     /** {@code BiomeGenerationSettings.Builder.build()} (every legacy jar's, through the 1.19.2 stage): the settings keep the builder's surface. */
     public static void settingsBuilt(Object generationBuilder, Object settings) {
         Object surface = PENDING_SURFACE.get(generationBuilder);
+        BiomeGenerationSettings copied = COPIED.get(unwrap(generationBuilder));
+        if (surface == null && copied != null) surface = surfaceOfSettings(copied);
         if (surface != null) SETTINGS_SURFACE.put(settings, surface);
-        java.util.List<ResourceLocation> starts = PENDING_STARTS.get(generationBuilder);
-        if (starts != null) SETTINGS_STARTS.put(settings, starts);
+        java.util.List<java.util.function.Supplier<?>> starts = copied != null ? starts(generationBuilder) : PENDING_STARTS.get(unwrap(generationBuilder));
+        if (starts != null) SETTINGS_STARTS.put(settings, new java.util.ArrayList<>(starts));
     }
 
     /** Generation settings made with 1.16's constructor: they keep the surface builder they were given. */
@@ -121,19 +123,43 @@ public final class BiomeTerrain1165 {
         if (id != null && surface != null) SURFACE_BY_ID.put(id, surface);
     }
 
-    /** A vanilla structure written to settings not yet tied to a biome id: it joins the structure's biome tag with the biome built from them. */
-    public static void settingsStart(Object settings, ResourceLocation structure) {
-        SETTINGS_STARTS.computeIfAbsent(settings, k -> new java.util.concurrent.CopyOnWriteArrayList<>()).add(structure);
+    /** The structures written to settings not yet tied to a biome id: they get the biome once one built from the settings has an id. */
+    static void settingsStarts(Object settings, java.util.Collection<? extends java.util.function.Supplier<?>> starts) {
+        SETTINGS_STARTS.put(settings, new java.util.ArrayList<>(starts));
     }
 
-    /** A vanilla structure (1.16 {@code StructureFeatures}) added to a biome built in code: it joins the structure's biome tag once the biome has an id. */
-    public static void structureStart(Object generationBuilder, ResourceLocation structure) {
-        PENDING_STARTS.computeIfAbsent(generationBuilder, k -> new java.util.concurrent.CopyOnWriteArrayList<>()).add(structure);
+    /** The structures generation settings were built with in code, or null when nothing is known about them. */
+    static java.util.List<java.util.function.Supplier<?>> settingsStarts(Object settings) {
+        return SETTINGS_STARTS.get(settings);
     }
 
-    /** The vanilla structures added to a generation builder of a biome built in code, waiting for the biome's id; for tests. */
+    /** Forge's {@code new BiomeGenerationSettingsBuilder(settings)}: the builder starts with what the settings hold, their structures and surface included. */
+    public static void copied(Object generationBuilder, BiomeGenerationSettings settings) {
+        COPIED.put(unwrap(generationBuilder), settings);
+    }
+
+    /**
+     * The structures of a builder whose biome does not load ({@code builder.getStructures()}, {@code addStructureStart}): 1.16's own list, the same one each
+     * time, which a mod may change. The biome gets what is in it once it has an id ({@link #named}).
+     */
+    public static java.util.List<java.util.function.Supplier<?>> starts(Object generationBuilder) {
+        Object key = unwrap(generationBuilder);
+        java.util.List<java.util.function.Supplier<?>> list = PENDING_STARTS.get(key);
+        if (list == null) {
+            BiomeGenerationSettings copied = COPIED.get(key);
+            list = copied == null ? new java.util.ArrayList<>() : new java.util.ArrayList<>(Structures1165.structures(copied));
+            PENDING_STARTS.put(key, list);
+        }
+        return list;
+    }
+
+    private static Object unwrap(Object generationBuilder) {
+        return org.kylebeep.legacyconnector.v1_18_2.world.GenerationSettingsBuilder1182.unwrap(generationBuilder);
+    }
+
+    /** The game's structures among those of a builder of a biome built in code; for tests. */
     static java.util.List<ResourceLocation> pendingStarts(Object generationBuilder) {
-        return PENDING_STARTS.getOrDefault(generationBuilder, java.util.List.of());
+        return starts(generationBuilder).stream().map(s -> StructureFeatures1165.structureOf(s.get())).filter(java.util.Objects::nonNull).toList();
     }
 
     /** The ids of the 1.16 biomes that have a surface builder, from code or their file (a copy). */
@@ -198,7 +224,9 @@ public final class BiomeTerrain1165 {
         if (surface instanceof ConfiguredSurfaceBuilder1165 configured) return configured;
         // a biome being loaded (Forge's BiomeLoadingEvent): the builder starts with the biome's own surface, as Forge 36's did
         ResourceLocation loading = org.kylebeep.legacyconnector.v1_18_2.world.BiomeLoading1182.biomeOf(generationBuilder);
-        return loading != null ? surfaceOfId(loading.toString()) : null;
+        if (loading != null) return surfaceOfId(loading.toString());
+        BiomeGenerationSettings copied = COPIED.get(unwrap(generationBuilder));
+        return copied == null ? null : surfaceOfSettings(copied);
     }
 
     /**
@@ -280,8 +308,16 @@ public final class BiomeTerrain1165 {
             SURFACE_BY_ID.put(id.toString(), surface);
             SurfaceExtensions1165.surfaceRecorded();
         }
-        java.util.List<ResourceLocation> starts = BUILT_STARTS.get(biome);
-        if (starts != null) for (ResourceLocation s : starts) StructureFeatures1165.addBiome(s, id);
+        java.util.List<java.util.function.Supplier<?>> starts = SETTINGS_STARTS.get(biome.getGenerationSettings());
+        if (starts == null) return;
+        for (java.util.function.Supplier<?> s : starts) {
+            Object structure = s == null ? null : s.get();
+            if (structure == null) continue;
+            ResourceLocation vanilla = StructureFeatures1165.structureOf(structure);
+            if (vanilla != null) StructureFeatures1165.addBiome(vanilla, id);
+            // a biome file replaced what the code listed: the loader reads the file's own structures
+            else if (file == null) org.kylebeep.legacyconnector.v1_17_1.world.structure.Structures1171.addToBiome(id, structure);
+        }
     }
 
     /**

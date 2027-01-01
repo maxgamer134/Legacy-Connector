@@ -58,7 +58,7 @@ public final class BlockAnswers1182 {
                 if (block instanceof AirBlock && airByClass(LegacyCallers.registeredBy(BuiltInRegistries.BLOCK.getKey(block).getNamespace()))) {
                     for (BlockState state : block.getStateDefinition().getPossibleStates()) ((BlockStateMaterialAccess1192) state).legacyconnector$setAir(true);
                 }
-                if (block instanceof OffsetSource s) offset(block, s.getOffsetType());
+                if (block instanceof OffsetSource s) offset(block, offsetType(block, s));
                 else if (offsetByClass(LegacyCallers.registeredBy(BuiltInRegistries.BLOCK.getKey(block).getNamespace()))) offset(block, offsetOf(block));
                 if (block instanceof LootSource s) loot(block, s.getLootTable());
             } catch (RuntimeException | LinkageError e) {
@@ -94,6 +94,18 @@ public final class BlockAnswers1182 {
             return BlockBehaviour.OffsetType.XZ;
         }
         return BlockBehaviour.OffsetType.NONE;
+    }
+
+    /**
+     * The block's own answer. Many mods marked their method {@code @OnlyIn(Dist.CLIENT)}: on a dedicated server it is taken out of the class and the old
+     * server asked the game's class above it, which answers by class here.
+     */
+    static BlockBehaviour.OffsetType offsetType(Block block, OffsetSource source) {
+        try {
+            return source.getOffsetType();
+        } catch (AbstractMethodError e) {
+            return offsetOf(block);
+        }
     }
 
     static void offset(Block block, BlockBehaviour.OffsetType type) {

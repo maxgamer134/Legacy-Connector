@@ -36,6 +36,7 @@ public class GenerationSettingsBuilder1182 extends BiomeGenerationSettings.Build
     /** Forge's {@code new BiomeGenerationSettingsBuilder(settings)}: a builder holding a copy of the settings. */
     public GenerationSettingsBuilder1182(BiomeGenerationSettings original) {
         this(new BiomeGenerationSettingsBuilder(original));
+        org.kylebeep.legacyconnector.v1_16_5.world.BiomeTerrain1165.copied(this, original);
     }
 
     /** The builder additions go to (the biome modifier's own); {@code builder} itself when it is no stand-in. */

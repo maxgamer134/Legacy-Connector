@@ -55,6 +55,8 @@ public class BelowZero1171Test {
         public static int bottom() { return -64; }
         public static int lastY() { return 319; }
         public static int top() { return 320; }
+        public static int top(Object level) { return 320; }
+        public static int fromBottom(int y) { return -64 + y; }
     }
 
     /** A box as Flywheel 0.2 has it. */
@@ -103,6 +105,31 @@ public class BelowZero1171Test {
         public Grid volume(Grid box) {
             box.minY = Math.max(box.minY, 0);
             box.maxY = Math.min(box.maxY, 255);
+            return box;
+        }
+    }
+
+    /** A place, as a position of the game answers its height. */
+    public static class Place {
+        public int y;
+
+        public int getY() {
+            return y;
+        }
+    }
+
+    /** A rope: its box goes from the block that holds it down to the ground. */
+    public static class Rope {
+        public Grid hangs(Place place, int holder) {
+            while (place.y != holder && place.getY() < 256) place.y++;
+            Grid box = new Grid(0, 0, 0, 1, place.y, 1);
+            box.minY = 1;
+            return box;
+        }
+
+        public Grid leftAlone(Place place) {
+            Grid box = new Grid(0, 5, 0, 1, place.getY(), 1);
+            box.minY = 1;
             return box;
         }
     }
@@ -219,6 +246,20 @@ public class BelowZero1171Test {
         assertEquals(List.of(0, 258, 0, 1, 264, 1), numbers(volume.invoke(lighter, new Grid(0, 258, 0, 1, 264, 1))));
         assertEquals(List.of(0, -64, 0, 1, 319, 1), numbers(volume.invoke(lighter, new Grid(0, -99, 0, 1, 999, 1))), "no further than the world");
         assertEquals(0, WorldCutBoxes1171.apply(read(Halves.class)));
+    }
+
+    @Test
+    void aBoxLetDownToTheGroundReachesTheRealOne() throws Exception {
+        Place at = new Place();
+        at.y = -40;
+        assertEquals(List.of(0, 1, 0, 1, -30, 1), numbers(new Rope().hangs(at, -30)), "the old box: nothing below 0");
+        ClassNode node = read(Rope.class);
+        assertEquals(1, WorldCutBoxes1171.apply(node));
+        Class<?> type = load(node);
+        Object rope = type.getConstructor().newInstance();
+        at.y = -40;
+        assertEquals(List.of(0, -63, 0, 1, -30, 1), numbers(type.getMethod("hangs", Place.class, int.class).invoke(rope, at, -30)));
+        assertEquals(List.of(0, 1, 0, 1, -30, 1), numbers(type.getMethod("leftAlone", Place.class).invoke(rope, at)), "no search to the top: another box");
     }
 
     @Test

@@ -1063,6 +1063,8 @@ net/minecraft/advancements/critereon/InventoryChangeTrigger$TriggerInstance	hasI
 net/minecraft/advancements/critereon/InventoryChangeTrigger$TriggerInstance	hasItems	([Lnet/minecraft/advancements/critereon/ItemPredicate;)Lnet/minecraft/advancements/critereon/InventoryChangeTrigger$TriggerInstance;	Round6Compat	hasItems	-
 net/minecraft/advancements/critereon/ItemUsedOnLocationTrigger$TriggerInstance	itemUsedOnBlock	(Lnet/minecraft/advancements/critereon/LocationPredicate$Builder;Lnet/minecraft/advancements/critereon/ItemPredicate$Builder;)Lnet/minecraft/advancements/critereon/ItemUsedOnLocationTrigger$TriggerInstance;	Round6Compat	itemUsedOnBlock	-
 net/minecraft/advancements/critereon/ConsumeItemTrigger$TriggerInstance	usedItem	(Lnet/minecraft/advancements/critereon/ItemPredicate;)Lnet/minecraft/advancements/critereon/ConsumeItemTrigger$TriggerInstance;	Round6Compat	usedItem	-
+# Criterion.getTrigger() (Criterion.triggerInstance() now): the condition keeps its trigger, which only the criterion knows, for getCriterion() below
+net/minecraft/advancements/Criterion	getTrigger	()Lnet/minecraft/advancements/CriterionTriggerInstance;	Round6Compat	criterionInstance	(Lnet/minecraft/advancements/Criterion;)Lnet/minecraft/advancements/CriterionTriggerInstance;
 net/minecraft/advancements/CriterionTriggerInstance	getCriterion	()Lnet/minecraft/resources/ResourceLocation;	Round6Compat	criterionId
 net/minecraft/world/item/alchemy/PotionBrewing	isBrewablePotion	(Lnet/minecraft/world/item/alchemy/Potion;)Z	LegacyBrewing	isBrewablePotion	-
 # static in 1.20.1, instance methods of the same name and descriptor in 1.21.1 ("Expected static method")
@@ -2879,6 +2881,7 @@ net/minecraft/world/level/storage/loot/entries/LootPoolEntryType	getSerializer	(
 net/neoforged/neoforge/server/ServerLifecycleHooks	buildPackFinder	(Ljava/util/Map;)Lnet/minecraft/server/packs/repository/RepositorySource;	legacyconnector/v1_20_1/ForgeApi1201	buildPackFinder	-
 # SetContainerContents.setContents(BlockEntityType): 1.21.1 takes the container component the items go into
 net/minecraft/world/level/storage/loot/functions/SetContainerContents	setContents	(Lnet/minecraft/world/level/block/entity/BlockEntityType;)Lnet/minecraft/world/level/storage/loot/functions/SetContainerContents$Builder;	LootCompat	setContents	-
+net/minecraft/world/level/storage/loot/functions/SetContainerContents$Builder	<init>	(Lnet/minecraft/world/level/block/entity/BlockEntityType;)V	LootCompat	setContents	(Lnet/minecraft/world/level/block/entity/BlockEntityType;)Lnet/minecraft/world/level/storage/loot/functions/SetContainerContents$Builder;
 net/minecraft/world/level/block/ChorusPlantBlock	getStateForPlacement	(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;	Round11Compat	chorusPlacement	(Lnet/minecraft/world/level/block/ChorusPlantBlock;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;
 # Path.getOpenSet() / getClosedSet(): 1.21.1 keeps both in the path's debug data
 net/minecraft/world/level/pathfinder/Path	getOpenSet	()[Lnet/minecraft/world/level/pathfinder/Node;	Members1201Compat	openSet	(Lnet/minecraft/world/level/pathfinder/Path;)[Lnet/minecraft/world/level/pathfinder/Node;

@@ -32,6 +32,11 @@ public final class LootCompat {
         return net.minecraft.world.level.storage.loot.functions.SetContainerContents.setContents(net.minecraft.world.level.storage.loot.ContainerComponentManipulators.CONTAINER);
     }
 
+    /** {@code SetContainerContents.setContents()}, until 1.17.1: no type was named. */
+    public static net.minecraft.world.level.storage.loot.functions.SetContainerContents.Builder setContents() {
+        return setContents(null);
+    }
+
     /**
      * The loot objects a 1.20.1 serializer asks its context for ({@code context.deserialize(json, NumberProvider.class)}) read through their 1.21.1 codecs.
      * 1.20.1's Deserializers also had adapters for {@code LootContext.EntityTarget} ("this", "killer": plain Gson reads an enum by its constant name, THIS, and

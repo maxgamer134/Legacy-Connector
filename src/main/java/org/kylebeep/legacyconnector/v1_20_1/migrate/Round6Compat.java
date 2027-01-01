@@ -99,6 +99,14 @@ public final class Round6Compat {
     static final java.util.Map<CriterionTriggerInstance, net.minecraft.advancements.CriterionTrigger<?>> MADE_BY =
             new com.google.common.collect.MapMaker().weakKeys().makeMap();
 
+    /**
+     * {@code Criterion.getTrigger()}: the condition of an advancement's criterion. Its trigger is remembered for {@link #criterionId}: the condition class alone
+     * does not tell it where several triggers share one ("slept in a bed", "every tick", "location").
+     */
+    public static CriterionTriggerInstance criterionInstance(net.minecraft.advancements.Criterion<?> criterion) {
+        return criterion.triggerInstance() == null ? null : condition(criterion);
+    }
+
     /** A 1.21.1 factory's {@code Criterion} as the 1.20.1 factory's bare condition; its trigger is remembered for {@link #newCriterion}. */
     static <T extends CriterionTriggerInstance> T condition(net.minecraft.advancements.Criterion<T> criterion) {
         MADE_BY.put(criterion.triggerInstance(), criterion.trigger());

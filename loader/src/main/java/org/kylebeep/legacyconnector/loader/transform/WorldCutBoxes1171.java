@@ -27,6 +27,9 @@ import org.objectweb.asm.tree.analysis.SourceValue;
  * 255 or 256. The box may be another class of a mod: Create's contraption cuts the renderer library's box once more before the light is copied. In
  * a class that cuts its own fields so the box of a whole chunk, its own constructor given 0 and 255 or 256 as the heights, follows too. Colours are cut to
  * 0 and 255 in the same way, but not under these names.</p>
+ *
+ * <p>The same box may be let down to the ground instead: {@code while (pos.getY() < 256) pos.move(UP); box.translate(pos); box.minY = 1;} (the rope of
+ * a pulley). A constant 0 or 1 written to {@code minY} in a method that runs a height up to the old top counts from the real bottom.</p>
  */
 final class WorldCutBoxes1171 {
     static final String HELPER = "org/kylebeep/legacyconnector/v1_16_5/migrate/BuildHeight1165";
@@ -35,6 +38,46 @@ final class WorldCutBoxes1171 {
 
     /** Number of constants replaced in the class. */
     static int apply(ClassNode node) {
+        return floors(node) + cutToWorld(node);
+    }
+
+    /** {@code box.minY = 1} beside {@code pos.getY() < 256}. */
+    private static int floors(ClassNode node) {
+        int n = 0;
+        for (MethodNode m : node.methods) {
+            if (m.instructions == null || !searchesToTheTop(m)) continue;
+            for (AbstractInsnNode in : m.instructions.toArray()) {
+                if (!(in instanceof FieldInsnNode f) || f.getOpcode() != Opcodes.PUTFIELD || !heightOfBox(f, "minY")) continue;
+                AbstractInsnNode c = f.getPrevious();
+                while (c != null && c.getOpcode() < 0) c = c.getPrevious();
+                if (c == null || c.getOpcode() != Opcodes.ICONST_0 && c.getOpcode() != Opcodes.ICONST_1) continue;
+                m.instructions.insert(c, new MethodInsnNode(Opcodes.INVOKESTATIC, HELPER, "fromBottom", "(I)I", false));
+                n++;
+            }
+        }
+        return n;
+    }
+
+    /** {@code pos.getY()} compared with 255 or 256, or with what {@link PosHeightChecks} put there for a position whose level is known. */
+    private static boolean searchesToTheTop(MethodNode m) {
+        for (AbstractInsnNode in : m.instructions) {
+            if (!(in instanceof MethodInsnNode c) || !c.name.equals("getY") || !c.desc.equals("()I")) continue;
+            AbstractInsnNode to = next(c);
+            // the level PosHeightChecks asks is loaded first
+            while (to != null && (to.getOpcode() == Opcodes.ALOAD || to.getOpcode() == Opcodes.GETFIELD)) to = next(to);
+            boolean top = to != null && (isTop(to) || to instanceof MethodInsnNode h && h.owner.equals(HELPER) && (h.name.equals("top") || h.name.equals("lastY")));
+            AbstractInsnNode jump = top ? next(to) : null;
+            if (jump != null && jump.getOpcode() >= Opcodes.IF_ICMPEQ && jump.getOpcode() <= Opcodes.IF_ICMPLE) return true;
+        }
+        return false;
+    }
+
+    private static AbstractInsnNode next(AbstractInsnNode in) {
+        do in = in.getNext(); while (in != null && in.getOpcode() < 0);
+        return in;
+    }
+
+    private static int cutToWorld(ClassNode node) {
         // cheap look first: the stack is only worked out for a class that reads such a field at all
         if (node.methods.stream().noneMatch(WorldCutBoxes1171::readsHeights)) return 0;
         boolean ownBox = false;
@@ -121,8 +164,11 @@ final class WorldCutBoxes1171 {
 
     /** The mod's class whose field of that name is read; null for anything else, Minecraft's own boxes included. */
     private static String boxOf(AbstractInsnNode in, String name) {
-        return in instanceof FieldInsnNode f && f.getOpcode() == Opcodes.GETFIELD && f.name.equals(name) && f.desc.equals("I")
-                && !f.owner.startsWith("net/minecraft/") && !f.owner.startsWith("com/mojang/") ? f.owner : null;
+        return in instanceof FieldInsnNode f && f.getOpcode() == Opcodes.GETFIELD && heightOfBox(f, name) ? f.owner : null;
+    }
+
+    private static boolean heightOfBox(FieldInsnNode f, String name) {
+        return f.name.equals(name) && f.desc.equals("I") && !f.owner.startsWith("net/minecraft/") && !f.owner.startsWith("com/mojang/");
     }
 
     private static boolean isTop(AbstractInsnNode in) {

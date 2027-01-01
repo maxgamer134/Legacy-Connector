@@ -40,15 +40,13 @@ public final class BiomeFields1165 {
     public static void setStructureStarts(BiomeGenerationSettings settings, List<? extends Supplier<?>> starts) {
         if (starts == null) return;
         ResourceLocation biome = biomeOf(settings);
+        if (biome == null) {
+            BiomeTerrain1165.settingsStarts(settings, starts);
+            return;
+        }
         for (Supplier<?> s : starts) {
             Object structure = s == null ? null : s.get();
-            if (structure == null) continue;
-            if (biome != null) {
-                Structures1171.addToBiome(biome, structure);
-            } else {
-                ResourceLocation vanilla = StructureFeatures1165.structureOf(structure);
-                if (vanilla != null) BiomeTerrain1165.settingsStart(settings, vanilla);
-            }
+            if (structure != null) Structures1171.addToBiome(biome, structure);
         }
     }
 

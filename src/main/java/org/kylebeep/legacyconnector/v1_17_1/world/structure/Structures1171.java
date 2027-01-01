@@ -303,7 +303,7 @@ public final class Structures1171 {
     /** {@code generation.getStructures()}: the structures of the biome being loaded; what a mod adds or takes out changes the biome. */
     public static List<Supplier<?>> structures(BiomeGenerationSettings.PlainBuilder builder) {
         ResourceLocation biome = BiomeLoading1182.biomeOf(builder);
-        return biome == null ? new ArrayList<>()
+        return biome == null ? org.kylebeep.legacyconnector.v1_16_5.world.BiomeTerrain1165.starts(builder)
                 : org.kylebeep.legacyconnector.v1_16_5.world.BiomeStarts1165.of(org.kylebeep.legacyconnector.v1_18_2.world.GenerationSettingsBuilder1182.unwrap(builder), biome);
     }
 
@@ -341,11 +341,7 @@ public final class Structures1171 {
 
     /** {@code generation.addStructureStart(configuredStructure)}. */
     public static BiomeGenerationSettings.Builder addStructureStart(BiomeGenerationSettings.PlainBuilder builder, ConfiguredStructureFeature1182<?> structure) {
-        ResourceLocation biome = BiomeLoading1182.biomeOf(builder);
-        ResourceLocation vanilla = org.kylebeep.legacyconnector.v1_16_5.world.StructureFeatures1165.structureOf(structure);
-        // a biome built in code (not loading): the structure joins its biome tag once the biome is registered
-        if (biome == null && vanilla != null) org.kylebeep.legacyconnector.v1_16_5.world.BiomeTerrain1165.structureStart(builder, vanilla);
-        if (biome != null) structures(builder).add(() -> structure);
+        structures(builder).add(() -> structure);
         return builder instanceof BiomeGenerationSettings.Builder b ? b : null;
     }
 
