@@ -1,6 +1,6 @@
 # Up to 1.20.1 Camera.setup turned the camera with setRotation(yaw, pitch) up to three times: the view, the view from the front, and the bed's angle for a player who sleeps.
 # FreeLook 1.5.3.1 redirects every one of these calls (CameraMixin): while it is switched on, its own yaw and pitch stand (CameraEvents.onCameraUpdate), so the view follows
-# the mouse in bed too and does not go to the bed's angle. Switched on with its own key, the mouse moved, a bed clicked. Every drawn frame compares the camera with the mod's angles.
+# the mouse in bed too and does not go to the bed's angle. Switched on with its own key, the mouse moved and moved back (the mod turns the head too, and the head aims), a bed clicked. Every drawn frame compares the camera with the mod's angles.
 failures: all
 mods: 1.20.1 FreeLook-forge-1.20.4-1.5.3.1
 world: minecraft:flat
@@ -31,8 +31,10 @@ wait 10
 js lcStart()
 wait 20
 expect ^awake frames true asleep false the mod holds the view true :: lcSay('awake')
-expect ^turned 45 and 15$ :: 'turned '+Math.round(lastYaw-mc.player.getYRot())+' and '+Math.round(lastPitch-mc.player.getXRot())
+expect ^turned to 45 and 45$ :: 'turned to '+Math.round(lastYaw)+' and '+Math.round(lastPitch)
 shot view-asleep-1201-awake
+js lcMouse(-300,-100)
+wait 10
 use
 wait 40
 js lcStart()
@@ -51,7 +53,7 @@ wait 80
 js lcStart()
 wait 20
 expect ^off: state INACTIVE asleep true the bed's angle true :: "off: state "+fState.get(null)+' asleep '+mc.player.isSleeping()+" the bed's angle "+(fromBed<0.01&&Math.abs(lastPitch)<0.01)+' (camera '+lastYaw.toFixed(1)+' '+lastPitch.toFixed(1)+')'
-js measuring=false; mc.screen.onClose(); 'up'
+js measuring=false; if(mc.screen!=null)mc.screen.onClose(); 'up'
 wait 20
 expect ^asleep false$ :: 'asleep '+mc.player.isSleeping()
 reload
@@ -66,6 +68,8 @@ wait 10
 js lcStart()
 wait 20
 expect ^reopened, awake frames true asleep false the mod holds the view true :: lcSay('reopened, awake')
+js lcMouse(-300,-100)
+wait 10
 use
 wait 40
 js lcStart()
@@ -75,7 +79,7 @@ expect ^away from the bed's angle true :: "away from the bed's angle "+(fromBed>
 shot view-asleep-1201-reopened
 js lcToggle()
 wait 80
-js measuring=false; mc.screen.onClose(); 'up'
+js measuring=false; if(mc.screen!=null)mc.screen.onClose(); 'up'
 wait 20
 expect ^error none$ :: 'error '+lcErr
 logabsent (NoSuchMethodError|MixinApplyError|InvalidInjectionException)
