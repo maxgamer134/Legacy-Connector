@@ -29,6 +29,10 @@ expect ^same found, other refused :: TP.test1710()
 js TP.clear()
 cmd /setblock 0 160 0 minecraft:stone
 wait 5
+# 1.12.2's command tells the neighbours without the observers (CommandSetBlock: false), a block set with its neighbours tells both
+expect ^notice: notice minecraft:stone observers false x1$ :: TP.told("notice")
+js TP.clear()
+expect ^set true$ :: TP.set()
 expect ^notice: notice minecraft:stone observers true x1$ :: TP.told("notice")
 cmd /setblock 0 160 0 minecraft:air
 # bedrock with fire on it, 60 of them: one in two gives grains
@@ -51,7 +55,7 @@ wait 40
 expect ^loose: loose held true minecraft:bow x[12]$ :: TP.told("loose")
 js TP.clear(); TP.inventory()
 wait 5
-expect ^shift: $ :: TP.told("shift")
+expect ^shift:\s*$ :: TP.told("shift")
 js mc.setScreen(null); "closed"
 cmd /effect give @s minecraft:speed 300 1 true
 wait 20

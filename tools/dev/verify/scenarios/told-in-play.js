@@ -43,6 +43,7 @@ var TP = (function () {
         return 'grains ' + n;
       });
     },
+    set: function () { return on(function (p) { return 'set ' + p.serverLevel().setBlock(new (T('net.minecraft.core.BlockPos'))(0, 160, 3), T('net.minecraft.world.level.block.Blocks').STONE.defaultBlockState(), 3); }); },
     inventory: function () { MC.setScreen(new (T('net.minecraft.client.gui.screens.inventory.InventoryScreen'))(MC.player)); return 'open'; }
   };
 })();
