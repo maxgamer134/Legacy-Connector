@@ -722,6 +722,8 @@ Suite `mc1161` (server: 8 mods load, blocks placed), client scenario `mc1161-con
   two farmlands to the farmer's. A hook that also takes the trade's job site type is reported and left out: the type does not exist yet at that moment.
 - **The limit of `/clone`** (to 1.19.3): a hook of the number of blocks runs where 1.21.1 counts them. Structure Gel lifts the limit of `/fill` and `/clone`.
   Not carried over: Structure Gel's own lines in a crash report (a hook that counts reads of a variable in `CrashReport.getFriendlyReport`).
+- **Texts the game makes itself** (to 1.18.2): a hook at `new TranslatableComponent(...)` or `new TextComponent(...)` in a game method stands at
+  `Component.translatable` or `literal` now, with the same arguments. Blue Skies changes "press ... to dismount" on its bosses that way.
 
 ## Link numbers (ATM 6, 350 jars with code)
 

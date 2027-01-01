@@ -4719,8 +4719,19 @@ public final class InjectionRepair {
         boolean mc = owner.startsWith("net/minecraft/") || owner.startsWith("com/mojang/blaze3d/") || owner.startsWith("net/neoforged/neoforge/");
         // the event bus is a library: only an A row speaks for its calls (post answers the event now)
         if (!mc) {
-            String bus = call && rest != null && injector.equals("Lorg/spongepowered/asm/mixin/injection/ModifyArg;") ? TargetRemap.at(owner, name, rest) : null;
-            return bus == null ? Outcome.KEEP : Outcome.repair("L" + owner + ";" + bus, List.of());
+            String now = call && rest != null ? TargetRemap.at(owner, name, rest) : null;
+            if (now == null) return Outcome.KEEP;
+            // a class the layer stands in for (the text classes up to 1.18.2, whose constructors are static methods of Component now): the arguments are the same
+            String nowOwner = TargetRemap.atOwner(owner, name, rest);
+            boolean takes = injector.equals(MODIFY_ARG) || !nowOwner.equals(owner) && (injector.equals(MODIFY_ARGS) || injector.equals(INJECT) || injector.equals(MODIFY_VARIABLE));
+            return takes ? Outcome.repair("L" + nowOwner + ";" + now, List.of()) : Outcome.KEEP;
+        }
+        // the constructor of a class that is gone (a stand-in's old name stays in these texts), made by a static method with the same arguments now
+        if (call && rest != null && name.equals("<init>") && !idx.hasClass(owner)) {
+            String now = TargetRemap.at(owner, name, rest);
+            boolean same = now != null && now.startsWith(rest.substring(0, rest.indexOf(')') + 1), now.indexOf('('));
+            if (same && (injector.equals(MODIFY_ARG) || injector.equals(MODIFY_ARGS) || injector.equals(INJECT) || injector.equals(MODIFY_VARIABLE)))
+                return Outcome.repair("L" + TargetRemap.atOwner(owner, name, rest) + ";" + now, List.of());
         }
         if (!idx.hasClass(owner) && !(call && rest != null && AT_SELECTOR_ONLY.contains(injector) && TargetRemap.at(owner, name, rest) != null)) return Outcome.dead("class " + owner.replace('/', '.') + " does not exist in 1.21.1 (@At target " + name + ")");
         if (field) {
