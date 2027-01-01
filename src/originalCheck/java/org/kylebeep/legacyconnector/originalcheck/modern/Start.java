@@ -19,7 +19,7 @@ final class Start {
             org.kylebeep.legacyconnector.originalcheck.Boot.today();
             // the original makes blocks and items at any time
             net.neoforged.neoforge.registries.GameData.unfreezeData();
-            step("fluid types", Ours::fluidTypes);
+            step("registries", Ours::registries);
             return;
         }
         Path here = Path.of("").toAbsolutePath();
@@ -40,8 +40,32 @@ final class Start {
             step("version", () -> set(fml + "FMLLoader", "versionInfo", made(type(fml + "VersionInfo"), "47.4.0", version, "20230612.114412", "net.minecraftforge")));
             type("net.minecraft.SharedConstants").getMethod("m_142977_").invoke(null);
             type("net.minecraft.server.Bootstrap").getMethod("m_135870_").invoke(null);
+            step("fluid types", Start::fluidTypes);
         } else {
             type("net.minecraft.util.registry.Bootstrap").getMethod("func_151354_b").invoke(null);
+        }
+    }
+
+    /** Forge registers the types of water, lava and no fluid when its own mod starts, which it does not here: a fluid's name asks that registry. */
+    private static void fluidTypes() throws ReflectiveOperationException {
+        String registries = "net.minecraftforge.registries.";
+        Object builder = type(registries + "RegistryBuilder").getConstructor().newInstance();
+        Object key = type(registries + "ForgeRegistries$Keys").getField("FLUID_TYPES").get(null);
+        Object name = key.getClass().getMethod("m_135782_").invoke(key);
+        builder.getClass().getMethod("setName", name.getClass()).invoke(builder, name);
+        Method create = builder.getClass().getDeclaredMethod("create");
+        create.setAccessible(true);
+        Object registry = create.invoke(builder);
+        Class<?> forgeRegistry = type(registries + "IForgeRegistry"), object = type(registries + "RegistryObject");
+        Field register = type("net.minecraftforge.common.ForgeMod").getDeclaredField("VANILLA_FLUID_TYPES"), entries = type(registries + "DeferredRegister").getDeclaredField("entries");
+        register.setAccessible(true);
+        entries.setAccessible(true);
+        Method reference = object.getDeclaredMethod("updateReference", forgeRegistry);
+        reference.setAccessible(true);
+        for (var e : ((java.util.Map<?, ?>) entries.get(register.get(null))).entrySet()) {
+            Object id = object.getMethod("getId").invoke(e.getKey());
+            forgeRegistry.getMethod("register", id.getClass(), Object.class).invoke(registry, id, ((java.util.function.Supplier<?>) e.getValue()).get());
+            reference.invoke(e.getKey(), registry);
         }
     }
 

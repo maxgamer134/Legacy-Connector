@@ -10,6 +10,8 @@
 1.16.5	=both	\b(length|distanceTo|horizontalDistance)=-?[\d.E-]+	$1=~	1.16.5 took the root in float, 1.17 in double
 1.20.1	=original	getShareTag=CompoundTag\{toString="\{Damage:0\}"\}	getShareTag=null	1.20.1 wrote Damage:0 into the tag of every tool; an undamaged one has no tag today
 1.20.1	=original	TagKey\[minecraft:root / forge:	TagKey[minecraft:root / neoforge:	Forge's registries have NeoForge's names
+1.20.1	=original	ResourceKey\[forge:([\w/]+) / 	ResourceKey[neoforge:$1 / 	Forge's registries have NeoForge's names
+*	=original	getID=ResourceLocation\{toString="forge:	getID=ResourceLocation{toString="neoforge:	Forge's conditions, written and read under both names
 *	=original	ResourceKey\[minecraft:root / forge:	ResourceKey[minecraft:root / neoforge:	Forge's registries have NeoForge's names
 1.20.1	=original	directory="(loot_table|item_modifier|predicate)s"	directory="$1"	1.21 renamed the folders; the layer reads both
 *	net\.minecraft(forge)?\.(fml|event|eventbus|client).*	throws java\.lang\.InstantiationError	the event is abstract in NeoForge and no mod makes one of its own accord	23

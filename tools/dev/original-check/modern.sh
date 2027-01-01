@@ -55,7 +55,7 @@ echo "$dir/calls.jar" >> "$dir/original.txt"
 for way in forward backwards; do
   original "$dir/original.txt" $P.Answers original "$v" "$dir/index.tsv" "$dir/original-$way.tsv" "$dir/lacking.txt" - $way > "$out/original-$v-$way.txt" 2>&1 || { tail -30 "$out/original-$v-$way.txt" | cut -c1-300; not "the original gave no answers"; }
 done
-"$JAVA" -cp "$(tr '\n' "$sep" < "$files/program.txt")" $P.Compare "$v" "$dir/index.tsv" "$dir/members.tsv" "$dir/original-forward.tsv" "$dir/original-backwards.tsv" "$dir/ours.tsv" \
+"$JAVA" -cp "$(tr '\n' "$sep" < "$files/program.txt")" $P.Launch "$dir/ours.txt" $P.Compare "$v" "$dir/index.tsv" "$dir/members.tsv" "$dir/original-forward.tsv" "$dir/original-backwards.tsv" "$dir/ours.tsv" \
   tools/dev/original-check/known-modern.tsv "$out/status-$v.tsv" ${only:+part} > "$out/result-$v.txt"; r=$?
 cp "$dir/lacking.txt" "$out/getters-lacking-$v.txt"
 head -60 "$out/result-$v.txt" | cut -c1-400; last=$(tail -1 "$out/result-$v.txt"); echo "$last"; [ -z "$GITHUB_STEP_SUMMARY" ] || echo "$last" >> "$GITHUB_STEP_SUMMARY"

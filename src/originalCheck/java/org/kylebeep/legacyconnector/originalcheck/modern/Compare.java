@@ -29,7 +29,6 @@ public final class Compare {
     private final Map<String, Case> cases = new LinkedHashMap<>();
     private final List<Known> known = new ArrayList<>();
     private final List<Same> same = new ArrayList<>();
-    private final Map<String, String> tags = new HashMap<>();
     private final Map<String, String> status = new TreeMap<>(), detail = new HashMap<>();
     private final List<String> differences = new ArrayList<>();
     private int calls;
@@ -62,7 +61,6 @@ public final class Compare {
             known.add(new Known(Pattern.compile(p[1]), Pattern.compile(p[2]), p[3], Integer.parseInt(p[4]), new int[1]));
         }
         Map<String, String> original = answers(args[3]), again = answers(args[4]), ours = answers(args[5]);
-        tags(Path.of(args[6]).resolveSibling("../../../loader/src/main/resources/legacyconnector/forward/1.20.1").normalize());
         original.replaceAll((k, v) -> plainly("original", v));
         again.replaceAll((k, v) -> plainly("original", v));
         ours.replaceAll((k, v) -> plainly("ours", v));
@@ -115,22 +113,11 @@ public final class Compare {
         return ok ? 0 : 1;
     }
 
-    private static final Pattern TAG = Pattern.compile("(TagKey\\[minecraft:\\w+ / )forge:([\\w/]+)\\]");
-
-    /** Forge's tags under the names the layer gives them, from the layer's own two lists. */
-    private void tags(Path tables) throws IOException {
-        List<String> now = new ArrayList<>();
-        for (String line : Files.readAllLines(tables.resolve("c-tags.txt"))) if (!line.startsWith("#") && line.contains("/")) now.add(line.trim().replaceFirst("^\\w+/", ""));
-        for (String t : now) tags.put(t, "c:" + t);
-        for (String line : Files.readAllLines(tables.resolve("forge-c-tag-pairs.tsv"))) {
-            String[] p = line.split("\t");
-            if (!line.startsWith("#") && p.length > 1) tags.put(p[0], "c:" + p[1]);
-        }
-        if (now.isEmpty()) throw new IOException("no tags in " + tables);
-    }
+    /** Forge's tags are compared under the names the layer gives a mod's own keys and files, so a field that names another tag shows. */
+    private static final Pattern TAG = Pattern.compile("(TagKey\\[minecraft:[\\w/]+ / )forge:([\\w/]+)\\]");
 
     private String plainly(String side, String answer) {
-        if (side.equals("original") && answer.contains("TagKey[")) answer = TAG.matcher(answer).replaceAll(m -> java.util.regex.Matcher.quoteReplacement(m.group(1) + tags.getOrDefault(m.group(2), "forge:" + m.group(2)) + "]"));
+        if (side.equals("original") && answer.contains("TagKey[")) answer = TAG.matcher(answer).replaceAll(m -> java.util.regex.Matcher.quoteReplacement(m.group(1) + org.kylebeep.legacyconnector.loader.resource.DataConverter1201.mapTag("forge:" + m.group(2)) + "]"));
         for (Same s : same) {
             if (!s.side.equals("both") && !s.side.equals(side)) continue;
             var m = s.text.matcher(answer);
