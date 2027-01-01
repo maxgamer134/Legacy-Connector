@@ -2,6 +2,7 @@
 mods: 1.7.10 gregtechmod-v417.56
 mods: 1.7.10 industrialcraft-2-2.2.828-experimental
 mods: . jei-1.21.1-neoforge-19.76.1.484
+mods: . mezz_config-1.21.1-neoforge
 mods: . jade-15.10.6+neoforge
 world: minecraft:normal
 failures: all
