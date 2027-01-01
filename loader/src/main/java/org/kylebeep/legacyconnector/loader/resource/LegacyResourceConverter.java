@@ -93,7 +93,23 @@ public final class LegacyResourceConverter {
      * @return true if the entry was consumed (written to the output, possibly renamed, or dropped on purpose).
      */
     public boolean accept(String path, byte[] data) {
-        return accept(path, data, true);
+        boolean taken = accept(path, data, true);
+        String plain = taken ? plainFolder(path) : null;
+        if (plain != null) accept(plain, data, true);
+        return taken;
+    }
+
+    /**
+     * {@code assets/some.mod/x} under the folder {@code some_mod}, or null for a folder without a dot. A mod id may hold a dot, NeoForge's may not: the
+     * mod's blocks, items and the files its code asks for are looked up under the name with the underscore (the runtime's Ids.namespace), while its own
+     * files name each other, and its code may read them, with the dot. So such a folder is served under both names.
+     */
+    static String plainFolder(String path) {
+        if (!path.startsWith("assets/")) return null;
+        int end = path.indexOf('/', "assets/".length());
+        int dot = path.indexOf('.', "assets/".length());
+        if (end < 0 || dot < 0 || dot > end) return null;
+        return "assets/" + path.substring("assets/".length(), end).replace('.', '_') + path.substring(end);
     }
 
     /**
