@@ -16,7 +16,7 @@ slot 0
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
 expect ^function$ :: typeof R.client
 js HA={};HA.f=function(n){var c=Java.type("net.minecraft.client.renderer.ItemInHandRenderer").class.getDeclaredField(n);c.setAccessible(true);return c.get(mc.gameRenderer.itemInHandRenderer);};HA.say=function(){var r="HANDS "+R.client(function(){return "main "+HA.f("mainHandHeight")+" off "+HA.f("offHandHeight")+" shown "+HA.f("mainHandItem").getItem()+" "+HA.f("offHandItem").getItem();});log.info(r);return r;};"ready"
-js HA.flight=function(p){return R.type("me.paulf.wings.server.flight.Flights").get(Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122").wrap(p));};HA.fly=function(on){return R.onServer(function(p){HA.flight(p).setIsFlying(on,R.type("me.paulf.wings.server.flight.Flight$PlayerSet").ofAll());return "fly "+HA.flight(p).isFlying();});};HA.amount=function(){var r="FLYING "+(HA.flight(mc.player).getFlyingAmount(1)>0);log.info(r);return r;};"ready"
+js HA.wrap=function(p){return Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122").wrap(p);};HA.flight=function(p){return R.type("me.paulf.wings.server.flight.Flights").get(HA.wrap(p));};HA.state=function(p){var f=HA.flight(p);return "flying "+f.isFlying()+" ticks "+f.getTimeFlying()+" can "+f.canFly(HA.wrap(p))+" y "+Math.round(p.getY());};HA.both=function(){log.info("FLIGHT client "+R.client(function(){return HA.state(mc.player);})+" / server "+R.onServer(function(p){return HA.state(p);}));};HA.key=function(on){return R.client(function(){var f=HA.flight(mc.player);if(f.isFlying()!=on&&f.canFly(HA.wrap(mc.player)))f.toggleIsFlying(R.type("me.paulf.wings.server.flight.Flight$PlayerSet").ofOthers());return "key "+f.isFlying();});};HA.amount=function(){HA.both();var r="FLYING "+R.client(function(){return ""+(HA.flight(mc.player).getFlyingAmount(1)>0);})+" server "+R.onServer(function(p){return ""+HA.flight(p).isFlying();});log.info(r);return r;};"ready"
 wait 30
 expect ^HANDS main 1(\.0)? off 0(\.0)? shown .*air .*air$ :: HA.say()
 shot hands-empty
@@ -45,24 +45,24 @@ cmd /item replace entity @s armor.legs with minecraft:iron_leggings
 wait 30
 expect ^HANDS main 1(\.0)? off 0(\.0)? shown .*air .*air$ :: HA.say()
 shot hands-armour
-# high up: on the ground the mod ends a flight after a second
+# the flight starts as with the mod's key: the client asks canFly, switches and tells the server. High up, because the mod ends a flight on the ground
 cmd /tp @s 0.5 290 0.5 0 0
-expect ^fly true$ :: HA.fly(true)
+expect ^key true$ :: HA.key(true)
 wait 15
-expect ^FLYING true$ :: HA.amount()
+expect ^FLYING true server true$ :: HA.amount()
 expect ^HANDS main 1(\.0)? off 1(\.0)? shown .*air .*air$ :: HA.say()
 shot hands-flying
 cmd /tp @s 0.5 149 0.5 0 0
-expect ^fly false$ :: HA.fly(false)
+expect ^key false$ :: HA.key(false)
 wait 60
-expect ^FLYING false$ :: HA.amount()
+expect ^FLYING false server false$ :: HA.amount()
 expect ^HANDS main 1(\.0)? off 0(\.0)? shown .*air .*air$ :: HA.say()
 shot hands-landed
 restart
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
 expect ^function$ :: typeof R.client
 js HA={};HA.f=function(n){var c=Java.type("net.minecraft.client.renderer.ItemInHandRenderer").class.getDeclaredField(n);c.setAccessible(true);return c.get(mc.gameRenderer.itemInHandRenderer);};HA.say=function(){var r="HANDS "+R.client(function(){return "main "+HA.f("mainHandHeight")+" off "+HA.f("offHandHeight")+" shown "+HA.f("mainHandItem").getItem()+" "+HA.f("offHandItem").getItem();});log.info(r);return r;};"ready"
-js HA.flight=function(p){return R.type("me.paulf.wings.server.flight.Flights").get(Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122").wrap(p));};HA.fly=function(on){return R.onServer(function(p){HA.flight(p).setIsFlying(on,R.type("me.paulf.wings.server.flight.Flight$PlayerSet").ofAll());return "fly "+HA.flight(p).isFlying();});};HA.amount=function(){var r="FLYING "+(HA.flight(mc.player).getFlyingAmount(1)>0);log.info(r);return r;};"ready"
+js HA.wrap=function(p){return Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122").wrap(p);};HA.flight=function(p){return R.type("me.paulf.wings.server.flight.Flights").get(HA.wrap(p));};HA.state=function(p){var f=HA.flight(p);return "flying "+f.isFlying()+" ticks "+f.getTimeFlying()+" can "+f.canFly(HA.wrap(p))+" y "+Math.round(p.getY());};HA.both=function(){log.info("FLIGHT client "+R.client(function(){return HA.state(mc.player);})+" / server "+R.onServer(function(p){return HA.state(p);}));};HA.key=function(on){return R.client(function(){var f=HA.flight(mc.player);if(f.isFlying()!=on&&f.canFly(HA.wrap(mc.player)))f.toggleIsFlying(R.type("me.paulf.wings.server.flight.Flight$PlayerSet").ofOthers());return "key "+f.isFlying();});};HA.amount=function(){HA.both();var r="FLYING "+R.client(function(){return ""+(HA.flight(mc.player).getFlyingAmount(1)>0);})+" server "+R.onServer(function(p){return ""+HA.flight(p).isFlying();});log.info(r);return r;};"ready"
 wait 30
 expect ^HANDS main 1(\.0)? off 0(\.0)? shown .*air .*air$ :: HA.say()
 shot hands-reopened
