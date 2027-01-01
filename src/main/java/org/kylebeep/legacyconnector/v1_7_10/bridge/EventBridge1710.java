@@ -89,9 +89,20 @@ public final class EventBridge1710 {
         LOOSE_CHARGE.remove();
         if (!wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.ArrowLooseEvent.class)) return false;
         var legacy = new legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.ArrowLooseEvent(player(p), ItemStack.mcc$wrap(bow), charge);
-        if (forge().post(legacy)) return true;
+        if (org.kylebeep.legacyconnector.core.ActingHand.with(p, org.kylebeep.legacyconnector.core.ActingHand.holding(p, bow), () -> forge().post(legacy))) return true;
         if (legacy.charge != charge) LOOSE_CHARGE.set(legacy.charge);
         return false;
+    }
+
+    /** The game's own bow: a handler takes the held item for the bow, also when it is in the off hand. */
+    public static void mcc$arrowNock(net.neoforged.neoforge.event.entity.player.ArrowNockEvent e) {
+        if (!wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.ArrowNockEvent.class)) return;
+        var p = e.getEntity();
+        var legacy = new legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.ArrowNockEvent(player(p), ItemStack.mcc$wrap(e.getBow()));
+        if (!org.kylebeep.legacyconnector.core.ActingHand.with(p, e.getHand(), () -> forge().post(legacy))) return;
+        var out = legacy.result == null ? net.minecraft.world.item.ItemStack.EMPTY : legacy.result.mcc$modern();
+        if (out == null) out = net.minecraft.world.item.ItemStack.EMPTY;
+        e.setAction(p.isUsingItem() ? net.minecraft.world.InteractionResultHolder.consume(out) : net.minecraft.world.InteractionResultHolder.fail(out));
     }
 
     private static final ThreadLocal<Integer> LOOSE_CHARGE = new ThreadLocal<>();
@@ -614,15 +625,7 @@ public final class EventBridge1710 {
         // 1.7.10's ItemBow.onItemRightClick posted ArrowNockEvent before it looked for arrows; the modern counterpart is NeoForge's
         // ArrowNockEvent from BowItem.use (also before the ammo check). Not the item-use Start event: a handler that draws the bow itself
         // calls setItemInUse, which starts the use again and would re-post the legacy event forever (#225).
-        gameBus.addListener((net.neoforged.neoforge.event.entity.player.ArrowNockEvent e) -> {
-            if (!wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.ArrowNockEvent.class)) return;
-            var p = e.getEntity();
-            var legacy = new legacyconnector.v1_7_10.net.minecraftforge.event.entity.player.ArrowNockEvent(player(p), ItemStack.mcc$wrap(e.getBow()));
-            if (!forge().post(legacy)) return;
-            var out = legacy.result == null ? net.minecraft.world.item.ItemStack.EMPTY : legacy.result.mcc$modern();
-            if (out == null) out = net.minecraft.world.item.ItemStack.EMPTY;
-            e.setAction(p.isUsingItem() ? net.minecraft.world.InteractionResultHolder.consume(out) : net.minecraft.world.InteractionResultHolder.fail(out));
-        });
+        gameBus.addListener(EventBridge1710::mcc$arrowNock);
         gameBus.addListener((net.neoforged.neoforge.event.entity.player.ArrowLooseEvent e) -> {
             Integer charge = LOOSE_CHARGE.get();
             if (charge == null) return;
