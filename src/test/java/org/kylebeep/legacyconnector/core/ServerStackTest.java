@@ -66,7 +66,11 @@ class ServerStackTest {
     /** A player's own larger stack is not made smaller. Interpreted only ({@code -Xint}), so that each step takes the same room. */
     @Test
     void aLargerStackThePlayerAskedForStays() throws Exception {
-        Process java = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "java").toString(), "-Xint", "-Xss64m", "-cp", System.getProperty("java.class.path"),
+        var path = new java.util.ArrayList<String>(); // only what it needs: the whole class path is too long for a command line on Windows
+        for (Class<?> c : java.util.List.of(ServerStack.class, ServerStackTest.class, Test.class, org.junit.jupiter.api.Assertions.class)) {
+            path.add(Path.of(c.getProtectionDomain().getCodeSource().getLocation().toURI()).toString());
+        }
+        Process java = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "java").toString(), "-Xint", "-Xss64m", "-cp", String.join(java.io.File.pathSeparator, path),
                 Depths.class.getName()).redirectErrorStream(true).start();
         String out = new String(java.getInputStream().readAllBytes());
         assertEquals(0, java.waitFor(), out);
