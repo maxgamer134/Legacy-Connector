@@ -7,3 +7,6 @@ net/minecraft/world/effect/MobEffectInstance	<init>	(Lnet/minecraft/world/effect
 net/minecraft/world/effect/MobEffectInstance	<init>	(Lnet/minecraft/world/effect/MobEffect;IIZZZLnet/minecraft/world/effect/MobEffectInstance;)V	=args	org/kylebeep/legacyconnector/v1_20_1/migrate/HolderCompat.holder@0,org/kylebeep/legacyconnector/core/EndlessEffects.toModern@1,2,3,4,5,6	(Lnet/minecraft/core/Holder;IIZZZLnet/minecraft/world/effect/MobEffectInstance;)V
 net/minecraft/world/effect/MobEffectInstance	getDuration	()I@virtual	org/kylebeep/legacyconnector/core/EndlessEffects	toOld	-
 net/minecraft/world/effect/MobEffectInstance	getDuration	()I@special	org/kylebeep/legacyconnector/core/EndlessEffects	toOldSuper	-
+# 1.19.4 shares the 1.19.2 rows without this class (shared-excludes.txt); 1.19.3 still had the mark
+net/minecraft/world/effect/MobEffectInstance	setNoCounter	(Z)V	org/kylebeep/legacyconnector/v1_19_2/migrate/Common1192	setNoCounter	-
+net/minecraft/world/effect/MobEffectInstance	isNoCounter	()Z	org/kylebeep/legacyconnector/v1_19_2/migrate/Common1192	isNoCounter	-
