@@ -34,4 +34,5 @@ expect ^TURN yaw -9\.00 pitch 12\.00$ :: lcSecond
 shot view-writes-1122-looking-glass
 js mc.setScreen(null);
 wait 10
-logabsent Exception in thread
+# not the thread that fetches the mod's list of patrons from the web
+logabsent Exception in thread "(?!AstralSorcery Patreon)
