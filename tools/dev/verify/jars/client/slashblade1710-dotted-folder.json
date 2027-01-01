@@ -1,0 +1,5 @@
+{"suite": "slashblade1710-dotted-folder",
+ "jars": [
+  {"line": ["1.7.10", "SlashBlade-mc1.7.10-r88"], "file": "SlashBlade-mc1.7.10-r88.jar", "project": "curseforge", "version": "2705970", "size": 3217649, "sha1": "d4cfccad4b750158c12c9366d45ea28876acb749", "sha512": "e535e801c71f0fec9c33d65e9f6fd8091156dba06f676808a4be842c71d9e239196a81e7ad160758714df941a696bca24777b46372e425715553a85907131bd0", "url": "https://mediafilez.forgecdn.net/files/2705/970/SlashBlade-mc1.7.10-r88.jar"}
+ ],
+ "missing": []}

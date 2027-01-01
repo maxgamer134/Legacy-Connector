@@ -1,0 +1,192 @@
+# One bloom by a mod's own shader and glowing sign text, 1.20.1, each pictured only once its place is built after the change of pack.
+failures: all
+mods: 1.20.1 twilightforest-1.20.1-4.3.2508-universal
+mods: 1.20.1 L_Enders_Cataclysm-3.31
+mods: 1.20.1 lionfishapi-3.0
+mods: 1.20.1 goety-2.5.61.1.jar
+mods: 1.20.1 goeticlegacy-0.6.2fix1-all.jar
+mods: . curios-neoforge-9.5.1+1.21.1.jar
+mods: . Patchouli-1.21.1-93-NEOFORGE.jar
+mods: . ferritecore-7.0.3-neoforge
+mods: . iris-neoforge-1.8.14-beta.1
+mods: . modernfix-neoforge-5.28.0
+mods: . sodium-neoforge-0.8.15
+world: minecraft:flat
+wait 60
+cmd /difficulty normal
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule mobGriefing false
+cmd /gamerule doFireTick false
+cmd /gamerule sendCommandFeedback false
+cmd /time set 18000
+cmd /gamemode creative
+cmd /clear @s
+js mc.options.renderDistance().set(4); mc.options.pauseOnLostFocus=false; mc.options.fov().set(50); mc.options.bobView().set(false); mc.options.hideGui=true; mc.options.gamma().set(0.5); 'options'
+js mc.execute(new (Java.type('java.lang.Runnable'))({run:function(){var w=mc.getWindow(),t=mc.getMainRenderTarget();if(w.getWidth()!=t.width||w.getHeight()!=t.height){w.setWidth(t.width);w.setHeight(t.height);mc.resizeDisplay();}}})); 'size'
+js glR=Java.type('net.minecraft.core.registries.BuiltInRegistries'); glFind=function(kind,re){if(!re)return '';var a=[],it=glR[kind].keySet().iterator();while(it.hasNext()){var k=String(it.next());if(re.test(k))a.push(k);}a.sort(function(x,y){return x.length-y.length||(x<y?-1:1);});return a.length?a[0]:'NONE';}; 'find'
+js glRun=function(c){server.executeBlocking(function(){server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),c);});return c;}; 'run'
+js glOld=function(name,kind,re,cmds){var id=glFind(kind,re),r='OLD '+name+' '+id;if(id!='NONE')for(var i=0;i<cmds.length;i++)glRun(cmds[i].split('@id').join(id).replace(/@\{(\w+)>(\w+)\}/g,function(m,a,b){return id.replace(a,b);}));log.info(r);return r;}; 'old'
+js glThere=function(name,kind,re,x){var id=glFind(kind,re),r='GONE '+name+' '+id,BP=Java.type('net.minecraft.core.BlockPos');server.executeBlocking(function(){var l=server.overworld(),n=0;if(kind=='BLOCK'){for(var dx=-3;dx<2;dx++)for(var y=98;y<103;y++)for(var z=-1;z<4;z++)if(String(glR.BLOCK.getKey(l.getBlockState(new BP(x+dx,y,z)).getBlock()))==id)n++;}else{var it=l.getAllEntities().iterator();while(it.hasNext()){var e=it.next();if(Math.abs(e.getX()-x)<5&&String(glR.ENTITY_TYPE.getKey(e.getType()))==(kind=='ITEM'?'minecraft:armor_stand':id))n++;}}if(n)r='THERE '+name+' '+id+' '+n;});log.info(r);return r;}; 'there'
+js lcFetch=function(name,url,sha){var F=Java.type('java.nio.file.Files'),p=mc.gameDirectory.toPath().resolve('shaderpacks/'+name);F.createDirectories(p.getParent());var s=new (Java.type('java.net.URI'))(url).toURL().openStream(),b=s.readAllBytes();s.close();var h=Java.type('java.util.HexFormat').of().formatHex(Java.type('java.security.MessageDigest').getInstance('SHA-1').digest(b));if(h!=sha)return 'WRONG '+name+' '+h;F.write(p,b);return 'PACKFILE '+name;}; 'fetch'
+expect ^PACKFILE :: lcFetch('ComplementaryReimagined_r5.10.1.zip','https://cdn.modrinth.com/data/HVnmMxH1/versions/fokAwHpM/ComplementaryReimagined_r5.10.1.zip','7fc947d1e7032616e39d6adf8a7c5e6fc171b807')
+expect ^PACKFILE :: lcFetch('BSL_v10.1.9.zip','https://cdn.modrinth.com/data/Q1vvjJYV/versions/UOovZBcu/BSL_v10.1.9.zip','ca1e7c1ca62e131dec5fc2955f103066be92e92d')
+js lcPack=function(name){var r='NOPACK';mc.executeBlocking(function(){try{var I=Java.type('net.irisshaders.iris.Iris'),c=I.getIrisConfig();if(name)c.setShaderPackName(name);c.setShadersEnabled(!!name);c.save();I.reload();r='PACK '+(name?name:'none')+' on '+I.isPackInUseQuick();}catch(e){r='NOPACK '+e;}});log.info(r);return r;}; 'packs'
+cmd /tp @s 0.5 110 0.5
+wait 20
+js bloomF=function(n){var f=Java.type('com.qoocies.goeticlegacy.client.render.geomancy.GeomancyBodyBloom').class.getDeclaredField(n);f.setAccessible(true);return f.get(null);}
+js bloomEffect=function(){return Java.type('net.minecraft.core.registries.BuiltInRegistries').MOB_EFFECT.getHolder(Java.type('net.minecraft.resources.ResourceLocation').parse('goeticlegacy:crystallization')).get();}
+js bloomClear=function(){mc.executeBlocking(function(){var t=bloomF('emission');if(t!=null){t.setClearColor(0,0,0,0);t.clear(false);mc.getMainRenderTarget().bindWrite(true);}});}
+js bloomLook=function(){var o=null;mc.executeBlocking(function(){var t=bloomF('emission');if(t==null){o={n:0,none:true};return;}var w=t.width,h=t.height,i=new (Java.type('com.mojang.blaze3d.platform.NativeImage'))(w,h,false);Java.type('com.mojang.blaze3d.systems.RenderSystem').bindTexture(t.getColorTextureId());i.downloadTexture(0,false);var n=0,a=w,b=-1,c=h,d=-1;for(var y=0;y<h;y+=4)for(var x=0;x<w;x+=4)if((i.getPixelRGBA(x,y)&0xFFFFFF)!=0){n++;a=Math.min(a,x);b=Math.max(b,x);c=Math.min(c,h-1-y);d=Math.max(d,h-1-y);}i.close();o={n:n,l:a/w,r:b/w,t:c/h,b:d/h};});return o;}
+js bloomSay=function(o){return o.n+' lit'+(o.n==0?'':', from '+o.l.toFixed(2)+','+o.t.toFixed(2)+' to '+o.r.toFixed(2)+','+o.b.toFixed(2));}
+js bloomRoom=function(){var r='';mc.executeBlocking(function(){var i=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=i.getWidth(),h=i.getHeight(),n=0;for(var y=Math.floor(h*2/3);y<h;y+=4)for(var x=0;x<w;x+=4){var c=i.getPixelRGBA(x,y);if(Math.max(c&255,(c>>8)&255,(c>>16)&255)>5)n++;}i.close();r='floor '+n;});return r;}
+js bloomCamera=function(){var r='';mc.executeBlocking(function(){var p=bloomF('WORLD'),f=p.getClass().getDeclaredField('projection');f.setAccessible(true);var m=f.get(p);r=m==null?'none':(m.m23()!=0?'perspective':'flat')+' '+m.m00().toFixed(4);});return r;}
+js bloomCow=function(){var it=mc.level.entitiesForRendering().iterator();while(it.hasNext()){var e=it.next();if(String(e.getType())=='entity.minecraft.cow'&&e.getX()<0)return e;}throw 'no cow';}
+# bloom
+cmd /tp @s 0.5 110 0.5
+wait 4
+cmd /fill -6 98 -3 6 106 8 minecraft:black_concrete
+cmd /fill -5 100 -1 5 105 7 minecraft:air
+cmd /fill -5 106 -1 5 106 7 minecraft:bedrock
+cmd /fill -5 99 -1 5 99 7 minecraft:smooth_stone
+cmd /setblock 0 100 1 minecraft:stone
+cmd /setblock 2 100 1 minecraft:magma_block
+cmd /setblock 2 100 1 minecraft:air
+cmd /summon minecraft:cow -1.5 100 1.5 {NoAI:1b,PersistenceRequired:1b,Silent:1b,Rotation:[90f,0f]}
+cmd /summon minecraft:cow 2.5 100 1.5 {NoAI:1b,PersistenceRequired:1b,Silent:1b,Rotation:[90f,0f]}
+# sign
+cmd /tp @s 12.5 110 0.5
+wait 4
+cmd /fill 6 98 -3 18 106 8 minecraft:black_concrete
+cmd /fill 7 100 -1 17 105 7 minecraft:air
+cmd /fill 7 106 -1 17 106 7 minecraft:bedrock
+cmd /fill 7 99 -1 17 99 7 minecraft:smooth_stone
+cmd /setblock 12 100 1 minecraft:stone
+cmd /setblock 14 100 1 minecraft:oak_sign[rotation=0]{front_text:{has_glowing_text:1b,color:"white",messages:['"GLOW"','"GLOW"','"GLOW"','"GLOW"']}}
+expect ^OLD sign [a-z0-9_]+: :: glOld('sign','BLOCK',/^twilightforest:twilight_oak_sign$/,['setblock 10 100 1 @id[rotation=0]{front_text:{has_glowing_text:1b,color:"white",messages:[\'"GLOW"\',\'"GLOW"\',\'"GLOW"\',\'"GLOW"\']}}'])
+expect ^PACK .* on false$ :: lcPack('')
+wait 200
+cmd /tp @s 12.5 100 6.5 180 6
+wait 500
+expect ^BUILT true$ :: (function(){var r='';mc.executeBlocking(function(){r='BUILT '+mc.levelRenderer.isSectionCompiled(new (Java.type('net.minecraft.core.BlockPos'))(12,99,1));});return r;})()
+shot sign-none
+cmd /tp @s 0.5 100 6.5 180 6
+wait 500
+expect ^BUILT true$ :: (function(){var r='';mc.executeBlocking(function(){r='BUILT '+mc.levelRenderer.isSectionCompiled(new (Java.type('net.minecraft.core.BlockPos'))(0,99,1));});return r;})()
+expect ^effect true$ :: (function(){try{var E=bloomEffect(),c=bloomCow();mc.executeBlocking(function(){c.forceAddEffect(new (Java.type('net.minecraft.world.effect.MobEffectInstance'))(E,100000,0,false,false),null);});return 'effect '+c.hasEffect(E);}catch(e){return 'ERR '+e;}})()
+wait 20
+js bloomClear()
+wait 20
+expect ^bloom failed false, [1-9][0-9]* lit :: (function(){try{return 'bloom failed '+bloomF('failed')+', '+bloomSay(bloomLook())+', the mod drew with a '+bloomCamera()+' camera';}catch(e){return 'ERR '+e;}})()
+expect ^floor [1-9][0-9]{2,}$ :: bloomRoom()
+shot bloom-none
+expect ^PACK .* on true$ :: lcPack('ComplementaryReimagined_r5.10.1.zip')
+wait 200
+cmd /tp @s 12.5 100 6.5 180 6
+wait 500
+expect ^BUILT true$ :: (function(){var r='';mc.executeBlocking(function(){r='BUILT '+mc.levelRenderer.isSectionCompiled(new (Java.type('net.minecraft.core.BlockPos'))(12,99,1));});return r;})()
+shot sign-comp
+cmd /tp @s 0.5 100 6.5 180 6
+wait 500
+expect ^BUILT true$ :: (function(){var r='';mc.executeBlocking(function(){r='BUILT '+mc.levelRenderer.isSectionCompiled(new (Java.type('net.minecraft.core.BlockPos'))(0,99,1));});return r;})()
+expect ^effect true$ :: (function(){try{var E=bloomEffect(),c=bloomCow();mc.executeBlocking(function(){c.forceAddEffect(new (Java.type('net.minecraft.world.effect.MobEffectInstance'))(E,100000,0,false,false),null);});return 'effect '+c.hasEffect(E);}catch(e){return 'ERR '+e;}})()
+wait 20
+js bloomClear()
+wait 20
+expect ^bloom failed false, [0-9]+ lit :: (function(){try{return 'bloom failed '+bloomF('failed')+', '+bloomSay(bloomLook())+', the mod drew with a '+bloomCamera()+' camera';}catch(e){return 'ERR '+e;}})()
+expect ^floor [1-9][0-9]{2,}$ :: bloomRoom()
+shot bloom-comp
+expect ^PACK .* on true$ :: lcPack('BSL_v10.1.9.zip')
+wait 200
+cmd /tp @s 12.5 100 6.5 180 6
+wait 500
+expect ^BUILT true$ :: (function(){var r='';mc.executeBlocking(function(){r='BUILT '+mc.levelRenderer.isSectionCompiled(new (Java.type('net.minecraft.core.BlockPos'))(12,99,1));});return r;})()
+shot sign-bsl
+cmd /tp @s 0.5 100 6.5 180 6
+wait 500
+expect ^BUILT true$ :: (function(){var r='';mc.executeBlocking(function(){r='BUILT '+mc.levelRenderer.isSectionCompiled(new (Java.type('net.minecraft.core.BlockPos'))(0,99,1));});return r;})()
+expect ^effect true$ :: (function(){try{var E=bloomEffect(),c=bloomCow();mc.executeBlocking(function(){c.forceAddEffect(new (Java.type('net.minecraft.world.effect.MobEffectInstance'))(E,100000,0,false,false),null);});return 'effect '+c.hasEffect(E);}catch(e){return 'ERR '+e;}})()
+wait 20
+js bloomClear()
+wait 20
+expect ^bloom failed false, [0-9]+ lit :: (function(){try{return 'bloom failed '+bloomF('failed')+', '+bloomSay(bloomLook())+', the mod drew with a '+bloomCamera()+' camera';}catch(e){return 'ERR '+e;}})()
+expect ^floor [1-9][0-9]{2,}$ :: bloomRoom()
+shot bloom-bsl
+# reopened
+reload
+wait 100
+expect ^PACKFILE :: lcFetch('ComplementaryReimagined_r5.10.1.zip','https://cdn.modrinth.com/data/HVnmMxH1/versions/fokAwHpM/ComplementaryReimagined_r5.10.1.zip','7fc947d1e7032616e39d6adf8a7c5e6fc171b807')
+expect ^PACKFILE :: lcFetch('BSL_v10.1.9.zip','https://cdn.modrinth.com/data/Q1vvjJYV/versions/UOovZBcu/BSL_v10.1.9.zip','ca1e7c1ca62e131dec5fc2955f103066be92e92d')
+js lcPack=function(name){var r='NOPACK';mc.executeBlocking(function(){try{var I=Java.type('net.irisshaders.iris.Iris'),c=I.getIrisConfig();if(name)c.setShaderPackName(name);c.setShadersEnabled(!!name);c.save();I.reload();r='PACK '+(name?name:'none')+' on '+I.isPackInUseQuick();}catch(e){r='NOPACK '+e;}});log.info(r);return r;}; 'packs'
+cmd /tp @s 0.5 110 0.5
+wait 20
+js bloomF=function(n){var f=Java.type('com.qoocies.goeticlegacy.client.render.geomancy.GeomancyBodyBloom').class.getDeclaredField(n);f.setAccessible(true);return f.get(null);}
+js bloomEffect=function(){return Java.type('net.minecraft.core.registries.BuiltInRegistries').MOB_EFFECT.getHolder(Java.type('net.minecraft.resources.ResourceLocation').parse('goeticlegacy:crystallization')).get();}
+js bloomClear=function(){mc.executeBlocking(function(){var t=bloomF('emission');if(t!=null){t.setClearColor(0,0,0,0);t.clear(false);mc.getMainRenderTarget().bindWrite(true);}});}
+js bloomLook=function(){var o=null;mc.executeBlocking(function(){var t=bloomF('emission');if(t==null){o={n:0,none:true};return;}var w=t.width,h=t.height,i=new (Java.type('com.mojang.blaze3d.platform.NativeImage'))(w,h,false);Java.type('com.mojang.blaze3d.systems.RenderSystem').bindTexture(t.getColorTextureId());i.downloadTexture(0,false);var n=0,a=w,b=-1,c=h,d=-1;for(var y=0;y<h;y+=4)for(var x=0;x<w;x+=4)if((i.getPixelRGBA(x,y)&0xFFFFFF)!=0){n++;a=Math.min(a,x);b=Math.max(b,x);c=Math.min(c,h-1-y);d=Math.max(d,h-1-y);}i.close();o={n:n,l:a/w,r:b/w,t:c/h,b:d/h};});return o;}
+js bloomSay=function(o){return o.n+' lit'+(o.n==0?'':', from '+o.l.toFixed(2)+','+o.t.toFixed(2)+' to '+o.r.toFixed(2)+','+o.b.toFixed(2));}
+js bloomRoom=function(){var r='';mc.executeBlocking(function(){var i=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=i.getWidth(),h=i.getHeight(),n=0;for(var y=Math.floor(h*2/3);y<h;y+=4)for(var x=0;x<w;x+=4){var c=i.getPixelRGBA(x,y);if(Math.max(c&255,(c>>8)&255,(c>>16)&255)>5)n++;}i.close();r='floor '+n;});return r;}
+js bloomCamera=function(){var r='';mc.executeBlocking(function(){var p=bloomF('WORLD'),f=p.getClass().getDeclaredField('projection');f.setAccessible(true);var m=f.get(p);r=m==null?'none':(m.m23()!=0?'perspective':'flat')+' '+m.m00().toFixed(4);});return r;}
+js bloomCow=function(){var it=mc.level.entitiesForRendering().iterator();while(it.hasNext()){var e=it.next();if(String(e.getType())=='entity.minecraft.cow'&&e.getX()<0)return e;}throw 'no cow';}
+# bloom
+cmd /tp @s 0.5 110 0.5
+wait 4
+cmd /fill -6 98 -3 6 106 8 minecraft:black_concrete
+cmd /fill -5 100 -1 5 105 7 minecraft:air
+cmd /fill -5 106 -1 5 106 7 minecraft:bedrock
+cmd /fill -5 99 -1 5 99 7 minecraft:smooth_stone
+cmd /setblock 0 100 1 minecraft:stone
+cmd /setblock 2 100 1 minecraft:magma_block
+cmd /setblock 2 100 1 minecraft:air
+cmd /summon minecraft:cow -1.5 100 1.5 {NoAI:1b,PersistenceRequired:1b,Silent:1b,Rotation:[90f,0f]}
+cmd /summon minecraft:cow 2.5 100 1.5 {NoAI:1b,PersistenceRequired:1b,Silent:1b,Rotation:[90f,0f]}
+# sign
+cmd /tp @s 12.5 110 0.5
+wait 4
+cmd /fill 6 98 -3 18 106 8 minecraft:black_concrete
+cmd /fill 7 100 -1 17 105 7 minecraft:air
+cmd /fill 7 106 -1 17 106 7 minecraft:bedrock
+cmd /fill 7 99 -1 17 99 7 minecraft:smooth_stone
+cmd /setblock 12 100 1 minecraft:stone
+cmd /setblock 14 100 1 minecraft:oak_sign[rotation=0]{front_text:{has_glowing_text:1b,color:"white",messages:['"GLOW"','"GLOW"','"GLOW"','"GLOW"']}}
+expect ^OLD sign [a-z0-9_]+: :: glOld('sign','BLOCK',/^twilightforest:twilight_oak_sign$/,['setblock 10 100 1 @id[rotation=0]{front_text:{has_glowing_text:1b,color:"white",messages:[\'"GLOW"\',\'"GLOW"\',\'"GLOW"\',\'"GLOW"\']}}'])
+expect ^PACK .* on false$ :: lcPack('')
+wait 200
+cmd /tp @s 12.5 100 6.5 180 6
+wait 500
+expect ^BUILT true$ :: (function(){var r='';mc.executeBlocking(function(){r='BUILT '+mc.levelRenderer.isSectionCompiled(new (Java.type('net.minecraft.core.BlockPos'))(12,99,1));});return r;})()
+shot sign-none-reopened
+cmd /tp @s 0.5 100 6.5 180 6
+wait 500
+expect ^BUILT true$ :: (function(){var r='';mc.executeBlocking(function(){r='BUILT '+mc.levelRenderer.isSectionCompiled(new (Java.type('net.minecraft.core.BlockPos'))(0,99,1));});return r;})()
+expect ^effect true$ :: (function(){try{var E=bloomEffect(),c=bloomCow();mc.executeBlocking(function(){c.forceAddEffect(new (Java.type('net.minecraft.world.effect.MobEffectInstance'))(E,100000,0,false,false),null);});return 'effect '+c.hasEffect(E);}catch(e){return 'ERR '+e;}})()
+wait 20
+js bloomClear()
+wait 20
+expect ^bloom failed false, [1-9][0-9]* lit :: (function(){try{return 'bloom failed '+bloomF('failed')+', '+bloomSay(bloomLook())+', the mod drew with a '+bloomCamera()+' camera';}catch(e){return 'ERR '+e;}})()
+expect ^floor [1-9][0-9]{2,}$ :: bloomRoom()
+shot bloom-none-reopened
+expect ^PACK .* on true$ :: lcPack('ComplementaryReimagined_r5.10.1.zip')
+wait 200
+cmd /tp @s 12.5 100 6.5 180 6
+wait 500
+expect ^BUILT true$ :: (function(){var r='';mc.executeBlocking(function(){r='BUILT '+mc.levelRenderer.isSectionCompiled(new (Java.type('net.minecraft.core.BlockPos'))(12,99,1));});return r;})()
+shot sign-comp-reopened
+cmd /tp @s 0.5 100 6.5 180 6
+wait 500
+expect ^BUILT true$ :: (function(){var r='';mc.executeBlocking(function(){r='BUILT '+mc.levelRenderer.isSectionCompiled(new (Java.type('net.minecraft.core.BlockPos'))(0,99,1));});return r;})()
+expect ^effect true$ :: (function(){try{var E=bloomEffect(),c=bloomCow();mc.executeBlocking(function(){c.forceAddEffect(new (Java.type('net.minecraft.world.effect.MobEffectInstance'))(E,100000,0,false,false),null);});return 'effect '+c.hasEffect(E);}catch(e){return 'ERR '+e;}})()
+wait 20
+js bloomClear()
+wait 20
+expect ^bloom failed false, [0-9]+ lit :: (function(){try{return 'bloom failed '+bloomF('failed')+', '+bloomSay(bloomLook())+', the mod drew with a '+bloomCamera()+' camera';}catch(e){return 'ERR '+e;}})()
+expect ^floor [1-9][0-9]{2,}$ :: bloomRoom()
+shot bloom-comp-reopened
+expect ^PACK .* on false$ :: lcPack('')
+wait 200
+cmd /tp @s 0.5 100 6.5 180 6
+wait 200
+expect ^floor [1-9][0-9]{2,}$ :: bloomRoom()
+shot bloom-none-reopened
+logabsent Geomancy body bloom disabled|Geomancy body shaders unavailable

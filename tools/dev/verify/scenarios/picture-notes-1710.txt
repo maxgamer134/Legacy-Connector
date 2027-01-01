@@ -1,0 +1,28 @@
+# The file beside a picture that says how it moves (.mcmeta). 1.7.10 and 1.12.2 read it with Gson's JsonParser: a comma after the last frame, comments and names without quotes are taken.
+# The scene makes a pack of three pictures with two frames each: apple (comma, comment, bare names), carrot (strict), potato (broken, which the old games could not read either).
+# judge: notes, notes-reopened: an apple and a carrot in the first two slots, the third is the chequered square.
+failures: all
+# Iron Chest is only there so that the 1.7.10 layer runs
+mods: 1.7.10 ironchest-1.7.10-6.0.62.742-universal
+world: minecraft:flat
+wait 40
+cmd /gamemode creative
+cmd /clear @s
+cmd /item replace entity @s hotbar.0 with minecraft:apple
+cmd /item replace entity @s hotbar.1 with minecraft:carrot
+cmd /item replace entity @s hotbar.2 with minecraft:potato
+js RL=Java.type('net.minecraft.resources.ResourceLocation'); FOS=Java.type('java.io.FileOutputStream'); IO=Java.type('javax.imageio.ImageIO'); BI=Java.type('java.awt.image.BufferedImage'); DIR=mc.getResourcePackDirectory(); ROOT=DIR.resolve('lc-scene-notes'); 'helpers'
+expect ^MADE$ :: (function(){var T=ROOT.resolve('assets/minecraft/textures/item');T.toFile().mkdirs();var put=function(p,s){var o=new FOS(p.toString());o.write(new (Java.type('java.lang.String'))(s).getBytes('UTF-8'));o.close();};put(ROOT.resolve('pack.mcmeta'),'{"pack":{"pack_format":34,"description":"lc scene"}}');var notes={apple:'{ // two frames\n animation: {"frametime":10,"frames":[0,1,]}}',carrot:'{"animation":{"frametime":10,"frames":[0,1]}}',potato:'{"animation":{"frametime":10,"frames":[0,1'};for(var n in notes){var i=mc.getResourceManager().getResource(RL.parse('minecraft:textures/item/'+n+'.png')).get().open(),a=IO.read(i);i.close();var b=new BI(16,32,2);for(var x=0;x<16;x++)for(var y=0;y<16;y++){b.setRGB(x,y,a.getRGB(x,y));b.setRGB(x,y+16,a.getRGB(x,y));}IO.write(b,'png',T.resolve(n+'.png').toFile());put(T.resolve(n+'.png.mcmeta'),notes[n]);}return 'MADE';})()
+expect ^SELECTED true$ :: (function(){var r='';mc.executeBlocking(function(){var repo=mc.getResourcePackRepository();repo.reload();var ids=new (Java.type('java.util.ArrayList'))(repo.getSelectedIds());ids.add('file/lc-scene-notes');repo.setSelected(ids);r='SELECTED '+repo.getSelectedIds().contains('file/lc-scene-notes');mc.reloadResourcePacks();});return r;})()
+wait 300
+expect ^apple minecraft:item/apple 16x16 frames 2, carrot minecraft:item/carrot 16x16 frames 2, potato minecraft:missingno 16x16 frames 1$ :: (function(){var r='';mc.executeBlocking(function(){var a=mc.getModelManager().getAtlas(RL.parse('minecraft:textures/atlas/blocks.png')),f=function(n){var c=a.getSprite(RL.parse('minecraft:item/'+n)).contents();return n+' '+c.name()+' '+c.width()+'x'+c.height()+' frames '+c.getUniqueFrames().count();};r=f('apple')+', '+f('carrot')+', '+f('potato');});log.info('NOTES '+r);return r;})()
+shot notes
+# reopened
+reload
+wait 100
+expect ^apple minecraft:item/apple 16x16 frames 2, carrot minecraft:item/carrot 16x16 frames 2, potato minecraft:missingno 16x16 frames 1$ :: (function(){var r='';mc.executeBlocking(function(){var a=mc.getModelManager().getAtlas(RL.parse('minecraft:textures/atlas/blocks.png')),f=function(n){var c=a.getSprite(RL.parse('minecraft:item/'+n)).contents();return n+' '+c.name()+' '+c.width()+'x'+c.height()+' frames '+c.getUniqueFrames().count();};r=f('apple')+', '+f('carrot')+', '+f('potato');});log.info('NOTES '+r);return r;})()
+shot notes-reopened
+# put the client back as it was
+js mc.executeBlocking(function(){var repo=mc.getResourcePackRepository(),ids=new (Java.type('java.util.ArrayList'))(repo.getSelectedIds());ids.remove('file/lc-scene-notes');repo.setSelected(ids);mc.reloadResourcePacks();}); 'restored'
+wait 300
+js ['apple','carrot','potato'].forEach(function(n){var T=ROOT.resolve('assets/minecraft/textures/item');T.resolve(n+'.png').toFile().delete();T.resolve(n+'.png.mcmeta').toFile().delete();}); ['assets/minecraft/textures/item','assets/minecraft/textures','assets/minecraft','assets','pack.mcmeta',''].forEach(function(p){ROOT.resolve(p).toFile().delete();}); 'removed'

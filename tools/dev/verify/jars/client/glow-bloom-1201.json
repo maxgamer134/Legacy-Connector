@@ -1,0 +1,149 @@
+{
+ "suite": "glow-bloom-1201",
+ "jars": [
+  {
+   "line": [
+    "1.20.1",
+    "twilightforest-1.20.1-4.3.2508-universal"
+   ],
+   "file": "twilightforest-1.20.1-4.3.2508-universal.jar",
+   "project": "curseforge",
+   "version": "5468648",
+   "size": 23332091,
+   "sha1": "fa3b506a45d3e9c465551cd533fd50c899496e9f",
+   "sha512": "340b42ca27cac8c011a97eff5999b675e5f7e13f9d5b035ca94767ce3868d2168dd3ad81448a2d5e7bdf06cf08ed6b4bcf90edf8df68e452d222448868aa6a7c",
+   "url": "https://mediafilez.forgecdn.net/files/5468/648/twilightforest-1.20.1-4.3.2508-universal.jar"
+  },
+  {
+   "line": [
+    "1.20.1",
+    "L_Enders_Cataclysm-3.31"
+   ],
+   "file": "L_Enders_Cataclysm-3.31.jar",
+   "project": "46KJle7n",
+   "version": "C3H0azzB",
+   "size": 73916104,
+   "sha1": "4f1165cb39521292e826b471b4808bb89f0f4f3f",
+   "sha512": "0dccedd79e3e555f5a38075612d91aec23e1f6ca674e7637ea88c669095b44554385abb75826dfa5a0170585c6b3c3b6d9465bed049c0186d80f75d88f45c5e8",
+   "url": "https://cdn.modrinth.com/data/46KJle7n/versions/C3H0azzB/L_Enders_Cataclysm-3.31.jar"
+  },
+  {
+   "line": [
+    "1.20.1",
+    "lionfishapi-3.0"
+   ],
+   "file": "lionfishapi-3.0.jar",
+   "project": "FoVacERa",
+   "version": "CPftDBcY",
+   "size": 101931,
+   "sha1": "79d0404f87fa066480b18c844c1e0b1c5f5475f9",
+   "sha512": "a7cf6c9bf27a77b45efe434a166f9c99efdb6db14e5d88ce8417c6364aea9d250a9f43627e9e0ac162e106517fccf51cebb5035852c8449fb7fb299a083770c4",
+   "url": "https://cdn.modrinth.com/data/FoVacERa/versions/CPftDBcY/lionfishapi-3.0.jar"
+  },
+  {
+   "line": [
+    "1.20.1",
+    "goety-2.5.61.1.jar"
+   ],
+   "file": "goety-2.5.61.1.jar",
+   "project": "4ZVIxU8x",
+   "version": "a2sxG7G0",
+   "size": 102064744,
+   "sha1": "06c0faa06e76cd118f7560244234ee83613f5516",
+   "sha512": "d52d0f6b3be14923a8b9494c5fc47f346b041e31f64885843c125737cc1eb515639f7fedf1f57cfd33d6c669d9257702d2bee8fb7e5d10aa2bb0c967ec73a009",
+   "url": "https://cdn.modrinth.com/data/4ZVIxU8x/versions/a2sxG7G0/goety-2.5.61.1.jar"
+  },
+  {
+   "line": [
+    "1.20.1",
+    "goeticlegacy-0.6.2fix1-all.jar"
+   ],
+   "file": "goeticlegacy-0.6.2fix1-all.jar",
+   "project": "aPB3puM4",
+   "version": "2KBXn2Av",
+   "size": 75855707,
+   "sha1": "f93d0ef3859d4be686c4950582331dadce9f0800",
+   "sha512": "b0130800d94caf759cc51e3a38c577018d75d78be16e15ec47bc9f05354e6305f4535be16e9c47a9cb6ae708b682397c5b736c01f7a90798b9690940945c90d2",
+   "url": "https://cdn.modrinth.com/data/aPB3puM4/versions/2KBXn2Av/goeticlegacy-0.6.2fix1-all.jar"
+  },
+  {
+   "line": [
+    ".",
+    "curios-neoforge-9.5.1+1.21.1.jar"
+   ],
+   "file": "curios-neoforge-9.5.1+1.21.1.jar",
+   "project": "vvuO3ImH",
+   "version": "yohfFbgD",
+   "size": 410690,
+   "sha1": "418fcd42e3a7844c9bdc71c9b6401fdb3894e0c4",
+   "sha512": "5981a267686b744e7e3c227f78cbcd5267c14ac6979a28e814695f4589273998563147207fef4a5cdb7cdbdc39797cd95d9e4abadb55869f18e02a38d0654ae5",
+   "url": "https://cdn.modrinth.com/data/vvuO3ImH/versions/yohfFbgD/curios-neoforge-9.5.1%2B1.21.1.jar"
+  },
+  {
+   "line": [
+    ".",
+    "Patchouli-1.21.1-93-NEOFORGE.jar"
+   ],
+   "file": "Patchouli-1.21.1-93-NEOFORGE.jar",
+   "project": "nU0bVIaL",
+   "version": "BIogJv2D",
+   "size": 646777,
+   "sha1": "5413bb9b8fc35ebe46b06b48bf9afafbd8471140",
+   "sha512": "0b5c172db9a6eeecb5ca44b359a83548c3a60be7ff313959acdfc1e5b8039736c18e57e947d435b52d06da31159d2d02ea36e5742668dbc826308a4c99e4039f",
+   "url": "https://cdn.modrinth.com/data/nU0bVIaL/versions/BIogJv2D/Patchouli-1.21.1-93-NEOFORGE.jar"
+  },
+  {
+   "line": [
+    ".",
+    "ferritecore-7.0.3-neoforge"
+   ],
+   "file": "ferrite-core__ferritecore-7.0.3-neoforge.jar",
+   "project": "uXXizFIs",
+   "version": "x7kQWVju",
+   "size": 121559,
+   "sha1": "9563692efb708b6b568df27a01ec52f6311928ef",
+   "sha512": "19af89a2075bb10a63884fa853ebf84b02c79dc3242430ecdad056fd764fdcde367a7303276b329df01b0736e2ef264c5d80c7dc92c6aebd244f556a230bb417",
+   "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/x7kQWVju/ferritecore-7.0.3-neoforge.jar"
+  },
+  {
+   "line": [
+    ".",
+    "iris-neoforge-1.8.14-beta.1"
+   ],
+   "file": "iris__iris-neoforge-1.8.14-beta.1+mc1.21.1.jar",
+   "project": "YL57xq9U",
+   "version": "KduFYu4t",
+   "size": 2540723,
+   "sha1": "1bd129cf7bce65d6b1c0543045f0620c98a0f885",
+   "sha512": "33fddb430e16222902eac75b8b3d57c381b0f3cc729f3b56c4628df12ca108f23a0b11e2feb167923d6d14d1fc7e8ee1a977ec421b19d1951bdca74c4092b9c5",
+   "url": "https://cdn.modrinth.com/data/YL57xq9U/versions/KduFYu4t/iris-neoforge-1.8.14-beta.1%2Bmc1.21.1.jar"
+  },
+  {
+   "line": [
+    ".",
+    "modernfix-neoforge-5.28.0"
+   ],
+   "file": "modernfix__modernfix-neoforge-5.28.0+mc1.21.1.jar",
+   "project": "nmDcB62a",
+   "version": "bxqTIGhS",
+   "size": 643128,
+   "sha1": "394ceee6751bb4139972337828d6b2fb61272a85",
+   "sha512": "360e6f10ca3c88c65d3a579a17990bb9a385221376948e69b07856f71400b283815b746b7e8c844a1cb53830a2bf34fb7d4f2f060fda46a8355f45b3a2b88d90",
+   "url": "https://cdn.modrinth.com/data/nmDcB62a/versions/bxqTIGhS/modernfix-neoforge-5.28.0%2Bmc1.21.1.jar"
+  },
+  {
+   "line": [
+    ".",
+    "sodium-neoforge-0.8.15"
+   ],
+   "file": "sodium-neoforge-0.8.15+mc1.21.1.jar",
+   "project": "AANobbMI",
+   "version": "npJ9iftz",
+   "size": 1298426,
+   "sha1": "68c5a80d9b4d9a11ff585862cc2ad4b5d44f1d2e",
+   "sha512": "6908e26136de93527135ac8985e2db6908a44f4d6177caae384a435a9cc1ca5f8f9bea8caa074ccee683284c5ee3512d30129011ae990eebacdab7a5ef8715a4",
+   "url": "https://cdn.modrinth.com/data/AANobbMI/versions/npJ9iftz/sodium-neoforge-0.8.15%2Bmc1.21.1.jar"
+  }
+ ],
+ "missing": []
+}
