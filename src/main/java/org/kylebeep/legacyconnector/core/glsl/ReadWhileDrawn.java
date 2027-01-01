@@ -45,6 +45,13 @@ public final class ReadWhileDrawn {
     /** One copy for each attachment; a draw rarely needs more than one. */
     private static final Copy[] COPIES = new Copy[8];
 
+    /** How many copies were made since the start, for a test that wants to know what a scene costs. */
+    private static long made;
+
+    public static long made() {
+        return made;
+    }
+
     /** A texture has become part of a framebuffer. */
     public static void attached(int attachment, int texture) {
         if (texture > 0 && attachment >= COLOUR && attachment < COLOUR + 16) ATTACHED.add(texture);
@@ -62,6 +69,7 @@ public final class ReadWhileDrawn {
             Copy old = COPIES[n];
             boolean same = old != null && java.util.Arrays.equals(old.shape, shape);
             int copy = gl.copy(framebuffer, attachment, texture, old == null ? 0 : old.texture, shape, same);
+            made++;
             if (!same) COPIES[n] = new Copy(copy, shape);
             return copy;
         }

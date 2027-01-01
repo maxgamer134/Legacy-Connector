@@ -70,11 +70,13 @@ class ReadWhileDrawnTest {
     @Test
     void theTextureDrawnIntoIsReadFromACopy() {
         ReadWhileDrawn.attached(COLOUR, 9);
+        long made = ReadWhileDrawn.made();
         assertEquals(100, ReadWhileDrawn.toRead(9));
         assertEquals(100, ReadWhileDrawn.toRead(9));
         calls.shape = new int[] {128, 64, 0x8058};
         assertEquals(100, ReadWhileDrawn.toRead(9));
         assertEquals(List.of("5:0 9 into 0 new", "5:0 9 into 100 as before", "5:0 9 into 100 new"), calls.all);
+        assertEquals(3, ReadWhileDrawn.made() - made);
     }
 
     @Test
