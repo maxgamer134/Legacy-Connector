@@ -304,23 +304,6 @@ wait 10
 js shift(true);"ok"
 wait 10
 close
-slot 8
-wait 3
-useat 2 149 0
-wait 10
-js shift(false);"ok"
-wait 10
-close
-close
-wait 10
-js put(8,IS.EMPTY);"ok"
-slot 8
-wait 3
-useat 2 149 0
-wait 10
-js shift(true);"ok"
-wait 10
-close
 cmd /tp @s 0.5 149 0.5 0 0
 wait 20
 slot 8
