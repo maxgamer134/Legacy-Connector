@@ -34,9 +34,12 @@ js OB.show('boats')
 js OB.look(4.0, 9.0, 5.0)
 wait 40
 shot boat1710-plain-copies
-js OB.register()
+expect ^ok true$ :: OB.register(false)
 wait 20
-expect ^MOD \w+ same :: OB.registered()
+expect ^STOCK Override1710 same :: OB.registered(false)
+expect ^ok false$ :: OB.register(true)
+wait 20
+expect ^MOD Override1710 same :: OB.registered(true)
 js OB.look(3.0, 4.5, 30.0)
 wait 40
 shot boat1710-plain-mod
