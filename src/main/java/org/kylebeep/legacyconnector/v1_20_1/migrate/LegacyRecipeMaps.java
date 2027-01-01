@@ -61,18 +61,24 @@ public final class LegacyRecipeMaps {
     /**
      * {@code RecipeManager.byName = map} (a mod's accessor setter): the 1.20.1 map held recipes, the 1.21.1 field holds recipe holders, so each value is
      * wrapped under its key (a holder already given stays as it is). Without this the raw recipes end up in the field and every reader of
-     * {@code getRecipes()} fails on them.
+     * {@code getRecipes()} fails on them. A recipe the by-type map has already (a mod that sets both maps sets that one first) keeps its holder there: the
+     * two maps share their holders, which {@link #add} relies on.
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static void setByName(RecipeManager manager, Map map) {
         Map<ResourceLocation, RecipeHolder<?>> out = new LinkedHashMap<>();
+        Map<ResourceLocation, RecipeHolder<?>> known = new HashMap<>();
+        for (RecipeHolder<?> h : manager.byType.values()) known.put(h.id(), h);
         if (map != null) {
             for (Object o : map.entrySet()) {
                 Map.Entry e = (Map.Entry) o;
                 if (!(e.getKey() instanceof ResourceLocation id) || e.getValue() == null) continue;
                 Object v = e.getValue();
                 if (v instanceof RecipeHolder<?> h) out.put(id, h);
-                else if (v instanceof Recipe<?> r) out.put(id, new RecipeHolder<>(id, r));
+                else if (v instanceof Recipe<?> r) {
+                    RecipeHolder<?> h = known.get(id);
+                    out.put(id, h != null && h.value() == r ? h : new RecipeHolder<>(id, r));
+                }
             }
         }
         synchronized (manager) {

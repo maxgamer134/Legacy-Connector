@@ -2825,7 +2825,7 @@ final class Mixin1201 {
      * Fields whose erased type 1.21.1 kept while the type arguments changed: Forge 1.20.1 patched the colour handler maps to be keyed by registry delegates
      * ({@code Map<Holder.Reference<Block>, BlockColor>}), NeoForge 1.21.1 keys them by the block or item; {@code TrackedEntity.seenBy} held players until
      * 1.16 and holds their connections since; the recipe book's {@code RecipeCollection} held recipes until 1.20.1 and
-     * holds their holders since. {@code DimensionSpecialEffects.EFFECTS} is kept and unread. Their accessors and shadows go to the {@code $get$} / {@code $set$} rows like a retyped field's (a converting view); a jar
+     * holds their holders since, and so does {@code RecipeManager.byName}. {@code DimensionSpecialEffects.EFFECTS} is kept and unread. Their accessors and shadows go to the {@code $get$} / {@code $set$} rows like a retyped field's (a converting view); a jar
      * of a version without such a row keeps the field.
      */
     static final java.util.Set<String> REKEYED_FIELDS = java.util.Set.of("net/minecraft/client/color/block/BlockColors.blockColors",
@@ -2834,7 +2834,8 @@ final class Mixin1201 {
             "net/minecraft/client/gui/screens/recipebook/RecipeCollection.craftable",
             "net/minecraft/client/gui/screens/recipebook/RecipeCollection.fitsDimensions",
             "net/minecraft/client/gui/screens/recipebook/RecipeCollection.known",
-            "net/minecraft/client/renderer/DimensionSpecialEffects.EFFECTS");
+            "net/minecraft/client/renderer/DimensionSpecialEffects.EFFECTS",
+            "net/minecraft/world/item/crafting/RecipeManager.byName");
 
     /** The same for methods: descriptor unchanged, other elements expected. A mixin's own call of such a shadow takes the call row as in any other class. */
     static final java.util.Set<String> REKEYED_METHODS = java.util.Set.of("net/minecraft/world/level/block/state/StateHolder.populateNeighbours(Ljava/util/Map;)V");
