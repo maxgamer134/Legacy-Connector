@@ -832,7 +832,6 @@
     "DownloadedPackSourceLegacy1192Mixin",
     "SpriteSourceListUnlistedMixin",
     "TextureManagerLegacySheetsMixin",
-    "BoatRendererHookRender1122bMixin",
     "BoatRendererLegacyModelMixin",
     "LegacyItemStackRendererMixin",
     "ItemRendererLegacyGetterMixin",
