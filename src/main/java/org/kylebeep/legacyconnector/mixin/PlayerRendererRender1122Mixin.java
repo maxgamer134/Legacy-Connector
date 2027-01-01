@@ -12,6 +12,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import org.kylebeep.legacyconnector.mixinplugin.CoremodHook;
 import org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesBodies1122;
+import org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesPlayer1122;
 import org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -44,6 +45,16 @@ public abstract class PlayerRendererRender1122Mixin {
         if (!CoremodSitesRender1122.RIGHT_ARM_POSED.listed() && !CoremodSitesRender1122.LEFT_ARM_POSED.listed()) return;
         PlayerModel<?> model = ((PlayerRenderer) (Object) this).getModel();
         if (model != null) CoremodSitesRender1122.armPosed(model, player, arm == model.rightArm);
+    }
+
+    @Inject(method = "renderRightHand", at = @At("HEAD"), cancellable = true, require = 0)
+    private void legacyconnector$coremodPlayer1122RightArm(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player, CallbackInfo ci) {
+        if (CoremodSitesPlayer1122.RIGHT_ARM_START.listed() && CoremodSitesPlayer1122.arm(player, pose, buffers, light, true)) ci.cancel();
+    }
+
+    @Inject(method = "renderLeftHand", at = @At("HEAD"), cancellable = true, require = 0)
+    private void legacyconnector$coremodPlayer1122LeftArm(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player, CallbackInfo ci) {
+        if (CoremodSitesPlayer1122.LEFT_ARM_START.listed() && CoremodSitesPlayer1122.arm(player, pose, buffers, light, false)) ci.cancel();
     }
 
     @Inject(method = "renderRightHand", at = @At(value = "INVOKE", target = HAND, shift = At.Shift.AFTER), require = 0)

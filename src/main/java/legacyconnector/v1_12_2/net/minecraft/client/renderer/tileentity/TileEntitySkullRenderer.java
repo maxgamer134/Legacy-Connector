@@ -2,6 +2,7 @@ package legacyconnector.v1_12_2.net.minecraft.client.renderer.tileentity;
 
 import com.mojang.authlib.GameProfile;
 import java.util.Map;
+import legacyconnector.v1_12_2.net.minecraft.client.renderer.GlStateManager;
 import legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntity;
 import legacyconnector.v1_12_2.net.minecraft.util.EnumFacing;
 import net.minecraft.client.model.SkullModelBase;
@@ -51,6 +52,59 @@ public class TileEntitySkullRenderer extends TileEntitySpecialRenderer<legacycon
         } catch (RuntimeException e) {
             return EnumFacing.UP;
         }
+    }
+
+    private static legacyconnector.v1_12_2.net.minecraft.client.model.ModelHumanoidHead mcc$head;
+
+    /**
+     * A player head the game draws, offered to the coremod hooks around 1.12.2's model draw: when one put its own part into the model the head is drawn through it, as
+     * 1.12.2 drew every head, and true is answered. The render context's pose is the one before the modern head transform; {@code rotation} counts on the floor only.
+     */
+    public static boolean mcc$drawHooked(GameProfile profile, net.minecraft.core.Direction wall, float rotation, float animateTicks) {
+        var start = org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesPlayer1122.SKULL_START;
+        if (!start.active()) return false;
+        if (mcc$head == null) mcc$head = new legacyconnector.v1_12_2.net.minecraft.client.model.ModelHumanoidHead();
+        var model = mcc$head;
+        RenderContext.bindTexture(legacyconnector.v1_7_10.net.minecraft.client.renderer.tileentity.TileEntitySkullRenderer.mcc$skin(profile));
+        start.fire(model, profile);
+        boolean bound = model.skeletonHead != null && model.skeletonHead.getClass() != legacyconnector.v1_12_2.net.minecraft.client.model.ModelRenderer.class;
+        try {
+            if (bound) mcc$drawModel(model, wall, rotation, animateTicks);
+        } finally {
+            org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesPlayer1122.tell(org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesPlayer1122.SKULL_END, model, profile);
+        }
+        return bound;
+    }
+
+    /** What renderSkull did with the head model, at the block's corner. */
+    private static void mcc$drawModel(legacyconnector.v1_12_2.net.minecraft.client.model.ModelBase model, net.minecraft.core.Direction wall, float rotation, float animateTicks) {
+        GlStateManager.pushMatrix();
+        GlStateManager.disableCull();
+        if (wall == null) {
+            GlStateManager.translate(0.5F, 0.0F, 0.5F);
+        } else {
+            switch (wall) {
+                case NORTH -> GlStateManager.translate(0.5F, 0.25F, 0.74F);
+                case SOUTH -> {
+                    GlStateManager.translate(0.5F, 0.25F, 0.26F);
+                    rotation = 180.0F;
+                }
+                case WEST -> {
+                    GlStateManager.translate(0.74F, 0.25F, 0.5F);
+                    rotation = 270.0F;
+                }
+                default -> {
+                    GlStateManager.translate(0.26F, 0.25F, 0.5F);
+                    rotation = 90.0F;
+                }
+            }
+        }
+        GlStateManager.enableRescaleNormal();
+        GlStateManager.scale(-1.0F, -1.0F, 1.0F);
+        GlStateManager.enableAlpha();
+        GlStateManager.enableBlendProfile(GlStateManager.Profile.PLAYER_SKIN);
+        model.render(null, animateTicks, 0.0F, 0.0F, rotation, 0.0F, 0.0625F);
+        GlStateManager.popMatrix();
     }
 
     /** 1.12 skull types: 0 skeleton, 1 wither skeleton, 2 zombie, 3 player, 4 creeper, 5 dragon. */

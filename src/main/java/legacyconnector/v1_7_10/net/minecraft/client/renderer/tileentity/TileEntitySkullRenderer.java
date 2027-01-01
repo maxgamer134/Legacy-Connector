@@ -122,7 +122,7 @@ public class TileEntitySkullRenderer extends TileEntitySpecialRenderer {
      * The skin of a profile; Steve while it has none (no skin downloaded: offline, or not loaded yet), as 1.7.10's skull renderer and the legacy
      * player renderer draw it, rather than the modern default skin the profile's id picks.
      */
-    private static net.minecraft.resources.ResourceLocation mcc$skin(GameProfile profile) {
+    public static net.minecraft.resources.ResourceLocation mcc$skin(GameProfile profile) {
         if (profile != null) {
             try {
                 var skin = net.minecraft.client.Minecraft.getInstance().getSkinManager().getInsecureSkin(profile);

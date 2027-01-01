@@ -375,6 +375,21 @@ public final class CoremodSitesRender1122b {
         }
     }
 
+    /** CapeLayer.render, first thing, for a player the game draws: whether a hook of the legacy cape layer drew the cape. */
+    public static boolean capeTaken(net.minecraft.client.player.AbstractClientPlayer player, com.mojang.blaze3d.vertex.PoseStack pose,
+            net.minecraft.client.renderer.MultiBufferSource buffers, int light, float partialTick) {
+        if (!CoremodSitesPlayer1122.CAPE_TAKEN.active()) return false;
+        var renderer = ClientEvents1122.playerRenderer(player);
+        var layer = renderer == null ? null : renderer.mcc$layer(legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.layers.LayerCape.class);
+        if (layer == null) return false;
+        org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.beginWorld(pose, buffers, light, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
+        try {
+            return CoremodSitesPlayer1122.CAPE_TAKEN.cancels(layer, org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122.wrap(player), partialTick);
+        } finally {
+            org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.end();
+        }
+    }
+
     /** False when a hook leaves the cape out. */
     public static boolean capeShown(Object legacyPlayer) {
         if (!CLIENT_PLAYER.isInstance(legacyPlayer)) return true;

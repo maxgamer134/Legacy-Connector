@@ -118,6 +118,16 @@ replays what the patch did instead. State: experimental; it is keyed by Minecraf
      of `doRender`) and the held item's colours have no place; the modern renderer does the same effect in one pass (the overlay texture tints the
      one draw, the item renderer tints each layer). Client scenario `cpm1710-model-parts` (the mod's own default model, exported by its editor, with a part and a walking animation of its own, armour, a cape, the player invisible alone and on a team that sees friendly invisibles, and the
      player's head on a block). The shim's `RendererLivingEntity.renderModel` draws an invisible entity the viewer may still see see-through, as 1.7.10 did.
+   - The same in 1.12.2 (`CoremodSitesPlayer1122`): a player whose model parts a `Pre` handler replaced is drawn by the legacy `RenderPlayer` with its
+     layers. The `renderModel` override a transformer adds -> `MODEL_RENDER`; `renderRightArm` / `renderLeftArm`, first thing -> `RIGHT_ARM_START` /
+     `LEFT_ARM_START` (`PlayerRendererRender1122Mixin`: when a part was replaced, the arm is drawn through it); the armour layer's start, end, two model
+     draws and glint -> `ARMOR_START`, `ARMOR_END`, `ARMOR_DYED`, `ARMOR_DRAW`, `GLINT_DRAW`; `LayerCape`'s start, where true has drawn the cape ->
+     `CAPE_TAKEN` (also for players the game draws, `CapeLayerHookRender1122bMixin`); the wings -> `ELYTRA_START` / `ELYTRA_END`; the move to the head for
+     an item worn there -> `HEAD_TURNED`; a shoulder parrot -> `PARROT` (the legacy layer draws the modern parrot for such a player, which it left out
+     before); player heads -> `SKULL_START` / `SKULL_END`. A method that a transformer makes return while a field it added is set
+     (`ModelBiped.setRotationAngles`) is listed with that field as the answer (`CoremodHookDiscovery.ADDED_FIELD`) -> `ANGLES_KEPT`. Not seen in a game yet.
+   - Custom payloads no mod registered, 1.12.2 -> `CoremodPackets1122`; `Minecraft.loadWorld` when the player leaves, before and after the integrated
+     server is let go -> `CoremodClientTicks1122.LEAVES_SERVER` / `LEFT`. Not seen in a game yet.
    - `BlockButton`'s arrow check (the class searched, then "pressed all the same" when nothing was found) -> `CoremodSitesGen.BUTTON_PRESS_CLASS` /
      `BUTTON_PRESSED`, deciding 1.21's `ButtonBlock.checkPressed` (`ButtonPressHookMixin`). Client scenario `fisk1710-button`.
    - `ItemRenderer.renderItemInFirstPerson`'s held stack and swing progress reads answered by hooks (Fisk's Superheroes adds its own punch swing) ->

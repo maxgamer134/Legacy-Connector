@@ -48,12 +48,14 @@ public class LayerElytra implements LayerRenderer<EntityLivingBase> {
         GlStateManager.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
         renderPlayer.bindTexture(mcc$texture(entitylivingbaseIn));
         GlStateManager.pushMatrix();
+        org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesPlayer1122.tell(org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesPlayer1122.ELYTRA_START, this, entitylivingbaseIn);
         GlStateManager.translate(0.0F, 0.0F, 0.125F);
         modelElytra.setRotationAngles(limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scale, entitylivingbaseIn);
         modelElytra.render(entitylivingbaseIn, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scale);
         if (stack.isItemEnchanted()) LayerArmorBase.renderEnchantedGlint(renderPlayer, entitylivingbaseIn, modelElytra, limbSwing, limbSwingAmount, partialTicks, ageInTicks, netHeadYaw, headPitch, scale);
         GlStateManager.disableBlend();
         GlStateManager.popMatrix();
+        org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesPlayer1122.tell(org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesPlayer1122.ELYTRA_END, this, entitylivingbaseIn);
     }
 
     @Override

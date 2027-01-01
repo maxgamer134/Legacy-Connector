@@ -44,10 +44,12 @@ public abstract class LayerArmorBase<T extends ModelBase> implements LayerRender
 
     @Override
     public void doRenderLayer(EntityLivingBase entitylivingbaseIn, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch, float scale) {
+        org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesPlayer1122.tell(org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesPlayer1122.ARMOR_START, this, entitylivingbaseIn);
         renderArmorLayer(entitylivingbaseIn, limbSwing, limbSwingAmount, partialTicks, ageInTicks, netHeadYaw, headPitch, scale, EntityEquipmentSlot.CHEST);
         renderArmorLayer(entitylivingbaseIn, limbSwing, limbSwingAmount, partialTicks, ageInTicks, netHeadYaw, headPitch, scale, EntityEquipmentSlot.LEGS);
         renderArmorLayer(entitylivingbaseIn, limbSwing, limbSwingAmount, partialTicks, ageInTicks, netHeadYaw, headPitch, scale, EntityEquipmentSlot.FEET);
         renderArmorLayer(entitylivingbaseIn, limbSwing, limbSwingAmount, partialTicks, ageInTicks, netHeadYaw, headPitch, scale, EntityEquipmentSlot.HEAD);
+        org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesPlayer1122.tell(org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesPlayer1122.ARMOR_END, this, entitylivingbaseIn);
     }
 
     @Override
@@ -75,7 +77,9 @@ public abstract class LayerArmorBase<T extends ModelBase> implements LayerRender
         // the armor takes the wearer's modern pose: animation mods, modern crouching, slim arms (LegacyArmorPose)
         if (model instanceof legacyconnector.v1_12_2.net.minecraft.client.model.ModelBiped biped) {
             var wearer = entity.mcc$modern();
-            var worn = org.kylebeep.legacyconnector.client.LegacyArmorPose.modelOf(wearer);
+            // a player the legacy renderer draws: its model has the pose, the modern one was not posed
+            var worn = entity == legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.RenderPlayer.mcc$drawing ? null
+                    : org.kylebeep.legacyconnector.client.LegacyArmorPose.modelOf(wearer);
             org.kylebeep.legacyconnector.client.LegacyArmorPose.begin(wearer, worn, biped.bipedHead,
                     biped.bipedBody, biped.bipedRightArm, biped.bipedLeftArm, biped.bipedRightLeg, biped.bipedLeftLeg);
             // ModelBiped.render moves a sneaking wearer 0.2 down (not a child); today's crouching parts stand that much lower already
@@ -93,12 +97,16 @@ public abstract class LayerArmorBase<T extends ModelBase> implements LayerRender
             float b = (float) (color & 255) / 255.0F;
             GlStateManager.color(colorR * r, colorG * g, colorB * b, alpha);
             mcc$pieceColor(stack);
-            model.render(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scale);
+            if (!org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesPlayer1122.stands(org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesPlayer1122.ARMOR_DYED, model, entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scale, renderer)) {
+                model.render(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scale);
+            }
             renderer.bindTexture(getArmorResource(entity, stack, slotIn, "overlay"));
         }
         GlStateManager.color(colorR, colorG, colorB, alpha);
         if (color == -1) mcc$pieceColor(stack); // 1.12.2 asked once, before its first model draw
-        model.render(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scale);
+        if (!org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesPlayer1122.stands(org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesPlayer1122.ARMOR_DRAW, model, entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scale, renderer)) {
+            model.render(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scale);
+        }
         if (glint) renderEnchantedGlint(renderer, entity, model, limbSwing, limbSwingAmount, partialTicks, ageInTicks, netHeadYaw, headPitch, scale);
         } finally {
             org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.setLayersMatch(false);
@@ -163,7 +171,9 @@ public abstract class LayerArmorBase<T extends ModelBase> implements LayerRender
             GlStateManager.rotate(30.0F - (float) i * 60.0F, 0.0F, 0.0F, 1.0F);
             GlStateManager.translate(0.0F, time * (0.001F + (float) i * 0.003F) * 20.0F, 0.0F);
             GlStateManager.matrixMode(5888);
-            model.render(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scale);
+            if (!org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesPlayer1122.stands(org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesPlayer1122.GLINT_DRAW, model, entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scale)) {
+                model.render(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scale);
+            }
             GlStateManager.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
         }
         GlStateManager.matrixMode(5890);

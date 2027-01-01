@@ -61,6 +61,9 @@ public final class CoremodHookDiscovery {
      */
     public static final String INSTANCE = "instance:";
 
+    /** {@link Hook#combineOp()} of a method that returns while a field the transformer added is set: the place reads that field of its object. */
+    public static final String ADDED_FIELD = "added-field";
+
     /**
      * {@code raw}: the key the instruction diff gave before {@link #canonical} moved the insertion to its real place, or "" when it is the same as
      * {@code site}. Places written against such a key before the move keep their hook through it (the run time's fallback).
@@ -203,6 +206,8 @@ public final class CoremodHookDiscovery {
             List<String> now = text(m);
             List<Run> all = whole(runs(was, now));
             boolean[] added = added(all, now.size());
+            Hook asks = asksAddedField(before, method, was, now);
+            if (asks != null) out.add(asks);
             Map<String, Integer> calls = new HashMap<>();
             for (int k = 0; k < all.size(); k++) {
                 Run found = all.get(k);
@@ -300,6 +305,19 @@ public final class CoremodHookDiscovery {
             }
         }
         return null;
+    }
+
+    /**
+     * A method that returns at once while a field the transformer added to its class is set ({@code if (this.added) return;} as the first thing): a hook at the head that
+     * cancels, whose answer is that field of the object ({@link #ADDED_FIELD}); owner, name and descriptor are the field's.
+     */
+    private static Hook asksAddedField(ClassNode before, String method, List<String> was, List<String> now) {
+        String field = "getfield " + before.name + ".";
+        if (now.size() < 4 || !now.get(0).equals("aload 0") || !now.get(1).startsWith(field) || !now.get(1).endsWith(" Z") || !now.get(2).equals("ifeq") || !now.get(3).equals("return")) return null;
+        if (was.size() > 3 && was.subList(0, 4).equals(now.subList(0, 4))) return null;
+        String name = now.get(1).substring(field.length(), now.get(1).length() - 2);
+        for (var f : before.fields) if (f.name.equals(name)) return null;
+        return new Hook(method + "head-cancel", before.name, name, "Z", List.copyOf(now.subList(0, 4)), List.of(), "", "", "", ADDED_FIELD);
     }
 
     /** Which instructions of the patched method the edits added. */

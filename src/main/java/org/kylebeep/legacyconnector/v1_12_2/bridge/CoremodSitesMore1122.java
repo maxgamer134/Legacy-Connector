@@ -768,6 +768,7 @@ public final class CoremodSitesMore1122 {
             org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesBodies1122.touch();
             org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesClock1122.touch();
             org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesPictures1122.touch();
+            org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesPlayer1122.touch();
             org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122b.touch();
             org.kylebeep.legacyconnector.v1_12_2.client.CoremodLightmap1122.touch();
             org.kylebeep.legacyconnector.v1_12_2.client.CoremodClientTicks1122.touch();

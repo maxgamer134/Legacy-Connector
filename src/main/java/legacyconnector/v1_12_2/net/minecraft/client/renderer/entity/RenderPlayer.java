@@ -47,9 +47,13 @@ public class RenderPlayer extends RenderLivingBase<AbstractClientPlayer> {
         addLayer(new LayerArrow(this));
         addLayer(new LayerDeadmau5Head(this));
         addLayer(new LayerCape(this));
-        addLayer(new LayerCustomHead(getMainModel().bipedHead));
+        LayerCustomHead onHead = new LayerCustomHead(getMainModel().bipedHead);
+        onHead.mcc$player = this;
+        addLayer(onHead);
         addLayer(new LayerElytra(this));
-        addLayer(new LayerEntityOnShoulder(renderManager));
+        LayerEntityOnShoulder onShoulder = new LayerEntityOnShoulder(renderManager);
+        onShoulder.mcc$player = this;
+        addLayer(onShoulder);
         mcc$builtInLayers.addAll(layerRenderers);
         // after the built-in layers are noted: layers the hooks add are mod layers, drawn over modern players too
         var layersSite = org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122.PLAYER_LAYERS; // coremod hook site (no-op unless listed)
@@ -62,6 +66,29 @@ public class RenderPlayer extends RenderLivingBase<AbstractClientPlayer> {
     /** Whether a mod put another model in its place, which 1.12.2 then drew. */
     public boolean mcc$modelReplaced() {
         return mainModel != mcc$ownModel;
+    }
+
+    /**
+     * Whether a mod put parts of its own into the player's model (a {@code RenderPlayerEvent.Pre} handler, until the post event, or a hook of the first person arm):
+     * 1.12.2 drew the player through them, the modern model does not have them. The hat layer alone does not count, as in 1.7.10's renderer.
+     */
+    public static boolean mcc$partsReplaced(ModelBiped model) {
+        return model != null && (mcc$replaced(model.bipedHead) || mcc$replaced(model.bipedBody) || mcc$replaced(model.bipedRightArm) || mcc$replaced(model.bipedLeftArm)
+                || mcc$replaced(model.bipedRightLeg) || mcc$replaced(model.bipedLeftLeg));
+    }
+
+    private static boolean mcc$replaced(legacyconnector.v1_12_2.net.minecraft.client.model.ModelRenderer part) {
+        return part != null && part.getClass() != legacyconnector.v1_12_2.net.minecraft.client.model.ModelRenderer.class;
+    }
+
+    /** The player this renderer draws, else null: the modern player model is not posed for it (render thread). */
+    public static AbstractClientPlayer mcc$drawing;
+
+    @Override
+    protected void renderModel(AbstractClientPlayer player, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, float scaleFactor) {
+        var site = org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesPlayer1122.MODEL_RENDER; // coremod hook site (no-op unless listed)
+        if (site.listed() && site.active() && site.cancels(this, player, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scaleFactor)) return;
+        super.renderModel(player, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scaleFactor);
     }
 
     @Override
@@ -85,6 +112,12 @@ public class RenderPlayer extends RenderLivingBase<AbstractClientPlayer> {
         java.util.List<legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.layers.LayerRenderer<AbstractClientPlayer>> mods = new java.util.ArrayList<>();
         for (var layer : layerRenderers) if (!mcc$builtIn(layer)) mods.add(layer);
         return mods;
+    }
+
+    /** The listed layer of exactly this class, or null. */
+    public Object mcc$layer(Class<?> type) {
+        for (var layer : layerRenderers) if (layer.getClass() == type) return layer;
+        return null;
     }
 
     /** One of vanilla's layers, or one of the same class that a mod made anew and put in its place. */
@@ -125,7 +158,13 @@ public class RenderPlayer extends RenderLivingBase<AbstractClientPlayer> {
             if (entity.isSneaking()) yOffset = y - 0.125D;
             setModelVisibilities(entity);
             GlStateManager.enableBlendProfile(GlStateManager.Profile.PLAYER_SKIN);
-            super.doRender(entity, x, yOffset, z, entityYaw, partialTicks);
+            AbstractClientPlayer outer = mcc$drawing;
+            mcc$drawing = entity;
+            try {
+                super.doRender(entity, x, yOffset, z, entityYaw, partialTicks);
+            } finally {
+                mcc$drawing = outer;
+            }
             GlStateManager.disableBlendProfile(GlStateManager.Profile.PLAYER_SKIN);
         }
         legacyconnector.v1_12_2.net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(
@@ -207,12 +246,28 @@ public class RenderPlayer extends RenderLivingBase<AbstractClientPlayer> {
     }
 
     public void renderRightArm(AbstractClientPlayer clientPlayer) {
+        org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesPlayer1122.tell(org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesPlayer1122.RIGHT_ARM_START, this, clientPlayer);
+        mcc$drawArm(clientPlayer, true);
+    }
+
+    /** The arm after the hooks at its start ran. */
+    public void mcc$drawArm(AbstractClientPlayer clientPlayer, boolean right) {
+        if (right) mcc$rightArm(clientPlayer);
+        else mcc$leftArm(clientPlayer);
+    }
+
+    private void mcc$rightArm(AbstractClientPlayer clientPlayer) {
         renderArm(clientPlayer, getMainModel().bipedRightArm, getMainModel().bipedRightArmwear, true);
         var drawnSite = org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122.RIGHT_ARM_DRAWN; // coremod hook site (no-op unless listed)
         if (drawnSite.listed() && drawnSite.active()) drawnSite.fire(this, clientPlayer, EnumHandSide.RIGHT);
     }
 
     public void renderLeftArm(AbstractClientPlayer clientPlayer) {
+        org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesPlayer1122.tell(org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesPlayer1122.LEFT_ARM_START, this, clientPlayer);
+        mcc$drawArm(clientPlayer, false);
+    }
+
+    private void mcc$leftArm(AbstractClientPlayer clientPlayer) {
         renderArm(clientPlayer, getMainModel().bipedLeftArm, getMainModel().bipedLeftArmwear, false);
         var drawnSite = org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122.LEFT_ARM_DRAWN; // coremod hook site (no-op unless listed)
         if (drawnSite.listed() && drawnSite.active()) drawnSite.fire(this, clientPlayer, EnumHandSide.LEFT);

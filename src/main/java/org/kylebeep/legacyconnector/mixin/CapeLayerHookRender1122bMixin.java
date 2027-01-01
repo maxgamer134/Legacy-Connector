@@ -11,6 +11,7 @@ import net.minecraft.world.entity.player.PlayerModelPart;
 import net.minecraft.world.item.ItemStack;
 import org.kylebeep.legacyconnector.mixinplugin.CoremodHook;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122;
+import org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesPlayer1122;
 import org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122b;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -31,7 +32,12 @@ public abstract class CapeLayerHookRender1122bMixin {
     @Inject(method = RENDER, at = @At("HEAD"), cancellable = true, require = 0)
     private void legacyconnector$coremodCapeShown(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player, float limbSwing,
             float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw, float headPitch, CallbackInfo ci) {
-        if (!CoremodSitesRender1122b.CAPE_SHOWN.listed() || player == null) return;
+        if (player == null) return;
+        if (CoremodSitesPlayer1122.CAPE_TAKEN.listed() && CoremodSitesRender1122b.capeTaken(player, pose, buffers, light, partialTick)) {
+            ci.cancel();
+            return;
+        }
+        if (!CoremodSitesRender1122b.CAPE_SHOWN.listed()) return;
         if (player.isInvisible() || !player.isModelPartShown(PlayerModelPart.CAPE) || player.getSkin().capeTexture() == null) return;
         if (!CoremodSitesRender1122b.capeShown(EntityBridge1122.wrap(player))) ci.cancel();
     }

@@ -22,6 +22,8 @@ import net.minecraft.core.UUIDUtil;
 /** 1.12.2 head layer: a non-helmet item in the head slot (pumpkins, skulls, banners) on the head part, in the HEAD transform. */
 public class LayerCustomHead implements LayerRenderer<EntityLivingBase> {
     private final ModelRenderer modelRenderer;
+    /** The player renderer this layer belongs to, null for a mob's. */
+    public legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.RenderPlayer mcc$player;
 
     public LayerCustomHead(ModelRenderer modelRendererIn) {
         this.modelRenderer = modelRendererIn;
@@ -40,7 +42,7 @@ public class LayerCustomHead implements LayerRenderer<EntityLivingBase> {
             GlStateManager.scale(0.7F, 0.7F, 0.7F);
             GlStateManager.translate(0.0F, 16.0F * scale, 0.0F);
         }
-        modelRenderer.postRender(0.0625F);
+        if (!org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesPlayer1122.stands(org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesPlayer1122.HEAD_TURNED, modelRenderer, 0.0625F, mcc$player)) modelRenderer.postRender(0.0625F);
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         // a head is drawn as the block's model around the wearer's head: its item model, 0.625 small, sits inside that head
         if (stack.getItem() == Items.SKULL) {

@@ -11,6 +11,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.level.block.SkullBlock;
+import org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesPlayer1122;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites;
 import org.kylebeep.legacyconnector.v1_7_10.client.RenderContext;
 import org.spongepowered.asm.mixin.Mixin;
@@ -20,7 +21,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * 1.7.10 drew every head (placed, worn, held) through {@code TileEntitySkullRenderer.func_152674_a}, where coremods hook the head model
+ * 1.7.10 and 1.12.2 drew every head (placed, worn, held) through {@code TileEntitySkullRenderer} ({@code func_152674_a}, {@code func_188190_a}), where coremods hook the head model
  * ({@link CoremodSites.Client#SKULL_MODEL}: a player-model mod binds the owner's custom head there). Every 1.21.1 head asks
  * {@code getRenderType(type, profile)} and then {@code renderSkull(...)}; for a player head with a profile, while such a hook is listed, the head is offered
  * to the hooks with the legacy model, and drawn through it when a hook put its own part in it ({@code TileEntitySkullRenderer.mcc$drawHooked}).
@@ -35,7 +36,8 @@ public abstract class SkullRenderCoremodHookMixin {
     @Inject(method = "getRenderType(Lnet/minecraft/world/level/block/SkullBlock$Type;Lnet/minecraft/world/item/component/ResolvableProfile;)Lnet/minecraft/client/renderer/RenderType;",
             at = @At("RETURN"), require = 0)
     private static void lc$rememberHead(SkullBlock.Type type, @Nullable ResolvableProfile profile, CallbackInfoReturnable<RenderType> cir) {
-        lc$pendingHead = type == SkullBlock.Types.PLAYER && profile != null && CoremodSites.Client.SKULL_MODEL.listed() ? profile.gameProfile() : null;
+        lc$pendingHead = type == SkullBlock.Types.PLAYER && profile != null
+                && (CoremodSites.Client.SKULL_MODEL.listed() || CoremodSitesPlayer1122.SKULL_START.listed()) ? profile.gameProfile() : null;
         lc$pendingType = lc$pendingHead != null ? cir.getReturnValue() : null;
     }
 
@@ -47,7 +49,7 @@ public abstract class SkullRenderCoremodHookMixin {
         RenderType expected = lc$pendingType;
         lc$pendingHead = null;
         lc$pendingType = null;
-        if (profile == null || expected != renderType || !CoremodSites.Client.SKULL_MODEL.active()) return;
+        if (profile == null || expected != renderType || !CoremodSites.Client.SKULL_MODEL.active() && !CoremodSitesPlayer1122.SKULL_START.active()) return;
         int face = direction == null ? 1 : switch (direction) {
             case NORTH -> 2;
             case SOUTH -> 3;
@@ -57,7 +59,8 @@ public abstract class SkullRenderCoremodHookMixin {
         };
         RenderContext.beginWorld(pose, buffers, light, OverlayTexture.NO_OVERLAY);
         try {
-            if (legacyconnector.v1_7_10.net.minecraft.client.renderer.tileentity.TileEntitySkullRenderer.mcc$drawHooked(profile, face, face == 1 ? yRot : 0.0F)) {
+            if (legacyconnector.v1_7_10.net.minecraft.client.renderer.tileentity.TileEntitySkullRenderer.mcc$drawHooked(profile, face, face == 1 ? yRot : 0.0F)
+                    || legacyconnector.v1_12_2.net.minecraft.client.renderer.tileentity.TileEntitySkullRenderer.mcc$drawHooked(profile, direction, direction == null ? yRot : 0.0F, animation)) {
                 ci.cancel();
             }
         } finally {

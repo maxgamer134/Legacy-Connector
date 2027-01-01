@@ -16,6 +16,8 @@ public class LayerCape implements LayerRenderer<AbstractClientPlayer> {
 
     @Override
     public void doRenderLayer(AbstractClientPlayer entitylivingbaseIn, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch, float scale) {
+        var takenSite = org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesPlayer1122.CAPE_TAKEN; // coremod hook site (no-op unless listed)
+        if (takenSite.listed() && takenSite.active() && takenSite.cancels(this, entitylivingbaseIn, partialTicks)) return;
         if (entitylivingbaseIn.isInvisible() || !(entitylivingbaseIn.mcc$entity instanceof net.minecraft.client.player.AbstractClientPlayer player)) return;
         var cape = player.getSkin().capeTexture();
         if (cape == null || !player.isModelPartShown(net.minecraft.world.entity.player.PlayerModelPart.CAPE)) return;

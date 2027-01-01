@@ -31,5 +31,11 @@ class PlayerModelReplaced1122Test {
         assertTrue(ClientEvents1122.drawnByMod(manager, own));
         Allocated.set(own, RenderLivingBase.class, "mainModel", model);
         assertFalse(ClientEvents1122.drawnByMod(manager, own), "a handler put the player's model back");
+        var head = model.bipedHead;
+        model.bipedHead = new legacyconnector.v1_12_2.net.minecraft.client.model.ModelRenderer(model) {};
+        assertTrue(ClientEvents1122.drawnByMod(manager, own), "a handler put its own head into the model");
+        model.bipedHead = head;
+        model.bipedHeadwear = new legacyconnector.v1_12_2.net.minecraft.client.model.ModelRenderer(model) {};
+        assertFalse(ClientEvents1122.drawnByMod(manager, own), "the hat layer alone leaves the player to the game");
     }
 }

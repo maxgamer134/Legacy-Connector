@@ -92,6 +92,8 @@ public class ModelBiped extends ModelBase {
     @Override
     public void setRotationAngles(float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, float scaleFactor, Entity entityIn) {
         if (org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122.keepsModernPose(this)) return; // posed like the modern model already
+        var keptSite = org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesPlayer1122.ANGLES_KEPT; // coremod hook site (no-op unless listed)
+        if (keptSite.listed() && keptSite.active() && keptSite.cancels(this, entityIn)) return;
         boolean flying = EntityPose1122.elytraTicks(entityIn) > 4;
         var pointsSite = org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122.BIPED_POINTS; // coremod hook site (no-op unless listed)
         if (pointsSite.listed() && pointsSite.active()) pointsSite.fire(this, entityIn);

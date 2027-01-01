@@ -52,6 +52,8 @@ public final class CoremodSites {
     static final String INSTANCE = "instance:";
     /** Operation of a mixin's handler at a method's return: it takes the result first and answers the one to return ({@code VanillaMixinHooks}). */
     static final String RESULT = "result";
+    /** As the loader's {@code CoremodHookDiscovery.ADDED_FIELD}. */
+    static final String ADDED_FIELD = "added-field";
 
     /**
      * {@code pushed}: the constants the transformer passes for the hook's last parameters, as the loader writes them (separated by a space, strings as
@@ -2373,7 +2375,24 @@ public final class CoremodSites {
         return ready = any;
     }
 
+    /** The method returned while a boolean field the transformer added to its class was set: asked of the place's first value, the object itself. */
+    private static Bound addedField(Listed l, Class<?> result) {
+        if (result != null && result != boolean.class) return null;
+        String key = l.owner.substring(l.owner.lastIndexOf('/') + 1) + "." + l.name;
+        try {
+            MethodHandle read = MethodHandles.lookup().findStatic(CoremodSites.class, "isSet", MethodType.methodType(Object.class, String.class, Object[].class)).bindTo(key);
+            return new Bound(key, read, new int[] {0}, new Class<?>[1], new Object[1], false, CoremodSites.class.getClassLoader(), null, "");
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static Object isSet(String key, Object[] values) {
+        return CoremodFields.getInt(values[0], key) != 0;
+    }
+
     private static Bound bind(Listed l, Class<?>[] offered, boolean combiner, Class<?> result, String constant) {
+        if (ADDED_FIELD.equals(l.op)) return addedField(l, result);
         String className = l.owner.replace('/', '.');
         try {
             Class<?> owner = null;

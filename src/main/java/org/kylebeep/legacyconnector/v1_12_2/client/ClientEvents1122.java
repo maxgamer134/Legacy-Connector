@@ -900,12 +900,14 @@ public final class ClientEvents1122 {
     }
 
     /**
-     * Whether 1.12.2's own code draws this player: a mod put its renderer into {@code skinMap}, or another model into the renderer there. Until then the
+     * Whether 1.12.2's own code draws this player: a mod put its renderer into {@code skinMap}, another model into the renderer there, or parts of its own
+     * into that model. Until then the
      * modern renderer draws it, with the mods' layers and what their event handlers leave.
      */
     static boolean drawnByMod(legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.RenderManager manager,
             legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.RenderPlayer renderer) {
-        return manager != null && renderer != null && (!manager.mcc$ownPlayerRenderer(renderer) || renderer.mcc$modelReplaced());
+        return manager != null && renderer != null && (!manager.mcc$ownPlayerRenderer(renderer) || renderer.mcc$modelReplaced()
+                || legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.RenderPlayer.mcc$partsReplaced(renderer.getMainModel()));
     }
 
     /**

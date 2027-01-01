@@ -166,6 +166,12 @@ class CoremodTickAndNamePlacesTest {
             return packet.getChannelName().startsWith("test:");
         }
 
+        public static boolean drewBody(legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.RenderPlayer renderer,
+                legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase player, float swing, float amount, float age, float yaw, float pitch, float scale) {
+            TOLD.add("body " + (renderer != null) + " " + swing + " " + scale);
+            return true;
+        }
+
         public static void leaves(legacyconnector.v1_12_2.net.minecraft.server.integrated.IntegratedServer server) {
             TOLD.add("leaves " + server);
         }
@@ -288,7 +294,8 @@ class CoremodTickAndNamePlacesTest {
         var any = CoremodSites.Site.class.getDeclaredField("any");
         for (var f : List.of(ready, list, hooks, any)) f.setAccessible(true);
         Object readyBefore = ready.get(null), hooksBefore = hooks.get(site), anyBefore = any.get(site);
-        var listed = new CoremodSites.Listed("test#head", Hooks.class.getName().replace('.', '/'), name, desc(name), op);
+        var listed = op.equals(CoremodSites.ADDED_FIELD) ? new CoremodSites.Listed("test#head-cancel", "net/minecraft/client/model/ModelBiped", name, "Z", op)
+                : new CoremodSites.Listed("test#head", Hooks.class.getName().replace('.', '/'), name, desc(name), op);
         try {
             mods.clear();
             mods.add(rec);
@@ -362,6 +369,39 @@ class CoremodTickAndNamePlacesTest {
             assertFalse(org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodPackets1122.takes("test:hello", new byte[4], atClient, null));
         });
         assertEquals(List.of("server test:hello 3", "server MC|Brand 1", "server test:delivered 2", "client test:hello 4"), TOLD);
+    }
+
+    @Test
+    void aHookDrawsThePlayersBody() throws Exception {
+        TOLD.clear();
+        org.kylebeep.legacyconnector.GameForTests.boot();
+        var renderer = new legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.RenderPlayer(null, false);
+        var draw = renderer.getClass().getDeclaredMethod("renderModel", legacyconnector.v1_12_2.net.minecraft.client.entity.AbstractClientPlayer.class, float.class, float.class,
+                float.class, float.class, float.class, float.class);
+        draw.setAccessible(true);
+        with(org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesPlayer1122.MODEL_RENDER, "1.12.2", "drewBody", () -> {
+            try {
+                draw.invoke(renderer, null, 1.0F, 2.0F, 3.0F, 4.0F, 5.0F, 0.0625F); // the game's own draw needs the player
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException(e);
+            }
+        });
+        assertEquals(List.of("body true 1.0 0.0625"), TOLD);
+    }
+
+    /** A transformer's {@code if (this.added) return;} at the start of the biped's pose: the model keeps the pose it has while the field is set. */
+    @Test
+    void aModelWithTheAddedFieldSetKeepsItsPose() throws Exception {
+        org.kylebeep.legacyconnector.GameForTests.boot();
+        var model = new legacyconnector.v1_12_2.net.minecraft.client.model.ModelBiped();
+        with(org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesPlayer1122.ANGLES_KEPT, "1.12.2", "added", CoremodSites.ADDED_FIELD, () -> {
+            CoremodFields.putInt(model, 1, "ModelBiped.added");
+            model.setRotationAngles(0.0F, 0.0F, 0.0F, 90.0F, 0.0F, 0.0625F, null);
+            assertEquals(0.0F, model.bipedHead.rotateAngleY);
+            CoremodFields.putInt(model, 0, "ModelBiped.added");
+            model.setRotationAngles(0.0F, 0.0F, 0.0F, 90.0F, 0.0F, 0.0625F, null);
+            assertEquals(1.5707964F, model.bipedHead.rotateAngleY, 0.001F);
+        });
     }
 
     @Test
