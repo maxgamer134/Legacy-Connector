@@ -73,3 +73,4 @@ d9bb85ab05463f4a9db728c17abc3bc3a31a6584 9857445 OpenTerrainGenerator-1.12.2-v9.
 e5c3c11eafc5daf73652a2dabe855e3759caa8b5 2747063 appliedenergistics2-rv6-stable-7.jar
 8a15aa919ec9c0ed54999e0eed80b927ddf27103 2454983 appliedenergistics2-rv4-stable-1.jar
 ff9e83c81344d0bfe9e0bb53c6df00c7e0a39cf5 4844585 refinedstorage-1.12.4.jar
+094025e39c8334556c069f8c21b19b4a54966b13 3608871 appliedenergistics2-8.4.7.jar

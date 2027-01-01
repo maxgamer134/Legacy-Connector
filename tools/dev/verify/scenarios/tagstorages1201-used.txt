@@ -1,0 +1,29 @@
+# The world of tagstorages1201-kept in a release without the repair (0.6.4): everything is taken out of the cell into the inventory, and one ominous bottle is drunk. What that release
+# does not show has to stay with the items all the same. tagstorages1201-used-back then opens the world in the newer build.
+# VERIFY_EXTRA=-PshotLoadWorld=lctags, VERIFY_KEEP_SAVES=1 and the saves folder of the scene before.
+failures: all
+mods: 1.20.1 appliedenergistics2-forge-15.4.9
+mods: 1.20.1 guideme-20.1.13
+mods: 1.20.1 refinedstorage-1.12.4
+mods: . Patchouli-1.21.1-93-NEOFORGE.jar
+world: minecraft:flat
+js W=function(n){return Java.type(n);}; ON=function(f){var o='not run';server.executeBlocking(function(){try{o=f(server.getPlayerList().getPlayers().get(0));}catch(e){o='error '+e;}});log.info('TAGSTORAGE '+o);return o;}; LAB=['compass','chestplate','horn','stick','bottle 3','bottle 4','paper of 16','paper','marked a','marked b','stone']; 'ready'
+js TELL=function(p,l){var S=W('net.minecraft.world.item.ItemStack'),o=[],seen=[];for(var i=0;i<LAB.length;i++){var n=0;for(var j=0;j<l.length;j++)if(S.isSameItemSameComponents(l[j],p.getInventory().getItem(9+i))){n+=l[j].getCount();seen.push(j);}o.push(LAB[i]+' x'+n);}for(var j=0;j<l.length;j++)if(seen.indexOf(j)<0)o.push('CHANGED '+l[j].getCount()+' '+l[j].getItem()+' '+l[j].getComponentsPatch());return o.join(', ');}; 'ready'
+js CELLOF=function(p){return W('appeng.api.storage.StorageCells').getCellInventory(p.getInventory().getItem(0),null);}; SRC=function(){return new (W('appeng.me.helpers.BaseActionSource'))();}; 'ready'
+js CELL=function(){return 'cell: '+ON(function(p){var l=[],it=CELLOF(p).getAvailableStacks().iterator();while(it.hasNext()){var e=it.next();l.push(e.getKey().toStack(e.getLongValue()));}return TELL(p,l);});}; 'ready'
+js DISKOF=function(make){var A=W('com.refinedmods.refinedstorage.apiimpl.API').instance(),w=server.overworld(),m=A.getStorageDiskManager(w),u=W('java.util.UUID').fromString('5f0c5a2e-6b7e-4d61-9a50-0f7f6a3d1201'),d=m.get(u);if(d==null&&make){d=A.createDefaultItemDisk(w,1000,null);m.set(u,d);}m.markForSaving();return d;}; 'ready'
+js DISK=function(){return 'disk: '+ON(function(p){var l=[],it=DISKOF(false).getStacks().iterator();while(it.hasNext())l.push(it.next().copy());return TELL(p,l);});}; 'ready'
+js KEEPS=function(){return 'kept: '+ON(function(p){var l=[];for(var i=0;i<LAB.length;i++)l.push(p.getInventory().getItem(9+i).copy());return TELL(p,l);});}; 'ready'
+js EMPTYCELL=function(){return 'out of the cell: '+ON(function(p){var c=CELLOF(p),l=[],ks=[],it=c.getAvailableStacks().iterator();while(it.hasNext()){var e=it.next();ks.push([e.getKey(),e.getLongValue()]);}for(var i=20;i<36;i++)p.getInventory().setItem(i,W('net.minecraft.world.item.ItemStack').EMPTY);for(var i=0;i<ks.length;i++){var n=c.extract(ks[i][0],ks[i][1],W('appeng.api.config.Actionable').MODULATE,SRC());var t=ks[i][0].toStack(n);l.push(t);p.getInventory().setItem(20+i,t.copy());}c.persist();return ks.length+' kinds: '+TELL(p,l);});}; 'ready'
+js DRINK=function(){return 'drunk: '+ON(function(p){var v=p.getInventory();for(var i=20;i<36;i++){var t=v.getItem(i);if(/ominous_bottle/.test(''+t.getItem())&&/amplifier["' =>]*[:=>]+ *4/.test(''+t.getComponentsPatch())){var s=t.copy();p.removeAllEffects();v.setItem(i,t.finishUsingItem(p.serverLevel(),p));var e=p.getEffect(W('net.minecraft.world.effect.MobEffects').BAD_OMEN);return s.getComponentsPatch()+' gives '+(e==null?'no bad omen':'bad omen '+e.getAmplifier());}}return 'no such bottle';});}; 'ready'
+wait 40
+js OUT=EMPTYCELL(); OUT
+expect ^out of the cell: 11 kinds: .*$ :: OUT
+expect ^cell: compass x0, chestplate x0, horn x0, stick x0, bottle 3 x0, bottle 4 x0, paper of 16 x0, paper x0, marked a x0, marked b x0, stone x0$ :: CELL()
+cmd /gamemode survival @s
+wait 10
+js OUT=DRINK(); OUT
+expect ^drunk: .* gives bad omen \d$ :: OUT
+reload
+wait 60
+logabsent NoSuchMethodError

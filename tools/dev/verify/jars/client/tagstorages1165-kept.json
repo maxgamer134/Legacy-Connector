@@ -1,0 +1,7 @@
+{"suite": "tagstorages1165-kept",
+ "jars": [
+  {"line": ["1.16.5", "appliedenergistics2-8.4.7"], "file": "appliedenergistics2-8.4.7.jar", "project": "curseforge", "version": "3608871", "size": 4820914, "sha1": "094025e39c8334556c069f8c21b19b4a54966b13", "sha512": "38954257c7dd9e73bafb1b7a066db98b34a5e35091d3b6b2b95e8a0b5afec85ed9f06fe2154e969b54703bafa5df231384abb466f539921f173a96fc7d81aa4b", "url": "https://mediafilez.forgecdn.net/files/3608/871/appliedenergistics2-8.4.7.jar"},
+  {"line": ["1.16.5", "refinedstorage-1.9.18"], "file": "refinedstorage-1.9.18.jar", "project": "KDvYkUg3", "version": "ubJGKwUA", "size": 3224131, "sha1": "6340fd806bd00f2fd5324a8c62621612fb923342", "sha512": "6cbcefe27f0f005527d165eae3623a20d8ac8cd19fc3148f7688c81f65826a2423da44e1ef61b9681194908fb42036d628dfdac21ac7602034ea707defd8ba15", "url": "https://cdn.modrinth.com/data/KDvYkUg3/versions/ubJGKwUA/refinedstorage-1.9.18.jar"},
+  {"line": [".", "Patchouli-1.21.1-93-NEOFORGE.jar"], "file": "patchouli__Patchouli-1.21.1-93-NEOFORGE.jar", "project": "nU0bVIaL", "version": "BIogJv2D", "size": 646777, "sha1": "5413bb9b8fc35ebe46b06b48bf9afafbd8471140", "sha512": "0b5c172db9a6eeecb5ca44b359a83548c3a60be7ff313959acdfc1e5b8039736c18e57e947d435b52d06da31159d2d02ea36e5742668dbc826308a4c99e4039f", "url": "https://cdn.modrinth.com/data/nU0bVIaL/versions/BIogJv2D/Patchouli-1.21.1-93-NEOFORGE.jar"}
+ ],
+ "missing": []}
