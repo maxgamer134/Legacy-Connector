@@ -413,6 +413,7 @@ public final class LegacyLifecycle {
 
     public static void onLoadComplete(FMLLoadCompleteEvent event) {
         loadingDone = true;
+        OwnConfigFiles.loadingDone();
         eachPlatform("the end of loading", LegacyPlatform::loaded);
         int real = FAILED.size() - CLIENT_ONLY.size();
         if (real > 0) {
@@ -502,6 +503,7 @@ public final class LegacyLifecycle {
     }
 
     static void phase(List<LegacyModRecord> mods, String name, Phase phase) {
+        OwnConfigFiles.loadingStep();
         long phaseStart = System.nanoTime();
         StringBuilder perMod = new StringBuilder();
         for (LegacyModRecord mod : new ArrayList<>(mods)) {
@@ -523,6 +525,7 @@ public final class LegacyLifecycle {
             try {
                 if (mod.mainClass != null) thread.setContextClassLoader(mod.mainClass.getClassLoader());
                 RUNNING = mod;
+                ExitRequests.forget();
                 phase.run(mod);
             } catch (Throwable t) {
                 // the failure must be logged: a mod that broke log4j's state on this thread would make that log call throw out of the phase
@@ -551,6 +554,7 @@ public final class LegacyLifecycle {
                 }
                 LOG.error("{}", wrapped.getMessage(), t);
                 FAILED.put(mod, wrapped);
+                ExitRequests.failed(mod, t);
                 // a mod that stopped after preInit keeps its registered content and its event handlers (they serve that content: Lexica opening,
                 // tile updates); only its remaining phases are skipped. One that stopped earlier is half constructed and is switched off.
                 if (!LATE_PHASES.contains(name)) org.kylebeep.legacyconnector.core.event.ReflectiveEventBus.unregisterOwnerToken(mod.platformData);
