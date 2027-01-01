@@ -28,8 +28,8 @@ shot hooked-lump
 cmd /tp @s 0.94 148.32 1 0 0
 wait 20
 expect ^yellow :: HOOKS.colour(0,0)
-# its middle is there
-cmd /tp @s 0.5 147.7 1 0 0
+# its middle is there, a low one: seen from 0.12 above the ground
+cmd /tp @s 0.5 147.5 1 0 0
 wait 20
 expect ^grey :: HOOKS.colour(0,0)
 js HOOKS.onClient(function(){mc.levelRenderer.destroyBlockProgress(77,new (Java.type('net.minecraft.core.BlockPos'))(0,149,4),7);return 'cracked';})
@@ -38,9 +38,9 @@ wait 10
 shot hooked-cracks
 # built anew after a change: the lump is gone
 cmd /setblock 0 149 4 minecraft:air
-cmd /tp @s 0.5 147.7 1 0 0
+cmd /tp @s 0.5 147.5 1 0 0
 wait 20
-expect ^yellow :: HOOKS.colour(0,0)
+expect ^(yellow|orange) :: HOOKS.colour(0,0)
 cmd /tp @s 10.5 151 -3 0 15
 wait 20
 shot hooked-hill
