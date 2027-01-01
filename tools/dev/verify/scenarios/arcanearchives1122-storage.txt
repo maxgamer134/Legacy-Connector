@@ -1,0 +1,252 @@
+# Arcane Archives 0.2.0.25 (1.12.2), what it keeps: the radiant chest (54 slots of up to 256), the trove (32768 of one thing, more with upgrades) and the tank (16 buckets, more with
+# upgrades). Everything is placed, opened, filled and taken as a player does it, counted exactly, kept over closing and opening the world, and counted again when the block is broken.
+# The numbers are the mod's own: ExtendedItemStackHandler (64 * RadiantMultiplier 4), RadiantTroveTileEntity (64 * 512 * (upgrades + 1)), RadiantTankTileEntity (16000 * (upgrades + 1)).
+#   NOPERF=1 tools/dev/verify-client.sh arcanearchives1122-storage
+mods: 1.12.2 arcanearchives-0.2.0.25
+mods: 1.12.2 mysticallib-1.12.2-1.13
+failures: all
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/arcane1122.js").normalize().toAbsolutePath()))
+cmd /gamerule doMobSpawning false
+cmd /gamerule doTileDrops true
+cmd /fill -12 149 -12 12 149 12 minecraft:bedrock
+cmd /tp @s 0.5 150 0.5 180 30
+cmd /gamemode survival @s
+cmd /clear @s
+wait 20
+# every block and item the original registers, by its name
+expect ^missing: none$ :: (function(){var m=[];"quartz_sliver storage_raw_quartz storage_shaped_quartz radiant_chest radiant_crafting_table radiant_lantern radiant_resonator raw_quartz_cluster lectern_manifest gemcutters_table radiant_trove monitoring_crystal radiant_tank brazier_of_hoarding fake_air brazier_of_hoarding_fire".split(" ").forEach(function(n){if(!BR.BLOCK.containsKey(RL.parse("arcanearchives:"+n)))m.push("block "+n);});"quartz_sliver storage_raw_quartz storage_shaped_quartz radiant_chest radiant_crafting_table radiant_lantern radiant_resonator raw_quartz_cluster lectern_manifest gemcutters_table radiant_trove monitoring_crystal radiant_tank brazier_of_hoarding raw_quartz shaped_quartz debugorb manifest tome_arcana letter_invitation letter_resignation writ_expulsion radiant_amphora containment_field matrix_brace material_interface radiant_dust scintillating_inlay devouring_charm scepter_revelation scepter_manipulation gemsocket slaughtergleam murdergleam agegleam cleansegleam switchgleam salvegleam munchstone orderstone mindspindle elixirspindle mountaintear rivertear parchtear phoenixway stormway chromatic_powder radiant_key".split(" ").forEach(function(n){if(!BR.ITEM.containsKey(RL.parse("arcanearchives:"+n)))m.push("item "+n);});return "missing: "+(m.join(", ")||"none");})()
+js (function(){var b=[],i=BR.BLOCK.keySet().iterator();while(i.hasNext()){var k=String(i.next());if(k.indexOf("arcanearchives:")==0)b.push(k.substring(15));}var t=[];i=BR.ITEM.keySet().iterator();while(i.hasNext()){var k=String(i.next());if(k.indexOf("arcanearchives:")==0)t.push(k.substring(15));}var o="BLOCKS "+b.sort().join(" ")+"\nITEMS "+t.sort().join(" ");log.info("ARC "+o);return o;})()
+# ---- the chest: placed by hand it belongs to the player's network
+slot 0
+js sGive(0, ":radiant_chest", 2)
+wait 5
+js cLook(0, 149, -2, 0.5, 1, 0.5)
+wait 3
+expect at 0, 149, -2 up :: cSees()
+button 1 2
+wait 10
+expect ^:radiant_chest .* tile RadiantChestTileEntity net mine$ :: sBlock(0, 150, -2)
+# five stacks of cobblestone by shift click: the first slot takes four of them, the fifth goes on
+js for(var i=9;i<14;i++)sGive(i,"cobblestone",64);sGive(14,"stone_sword",1);sGive(15,"ender_pearl",16);sGive(0,"air");sInv()
+wait 5
+js cLook(0, 150, -2)
+wait 3
+expect at 0, 150, -2 :: cSees()
+button 1 2
+wait 15
+js cScreen()
+expect slots 90 :: cScreen()
+expect ^has 9=cobblestone\*64 10=cobblestone\*64 11=cobblestone\*64 12=cobblestone\*64 13=cobblestone\*64 :: sInv()
+js for(var i=0;i<5;i++)cShift("cobblestone",54);cShift("stone_sword",54);cShift("ender_pearl",54);cMenu()
+wait 10
+expect ^holds 0=cobblestone\*256 1=cobblestone\*64 2=stone_sword\*1 3=ender_pearl\*16$ :: sHolds(0, 150, -2)
+expect 0=cobblestone\*256 1=cobblestone\*64 2=stone_sword\*1 3=ender_pearl\*16 \| mouse -$ :: cMenu()
+expect ^has nothing$ :: sInv()
+shot chest-256
+# a click takes one stack of the 256, half of a stack with the right button, and puts it into an empty slot
+js cClick(0, 0)
+wait 5
+expect 0=cobblestone\*192 .*mouse cobblestone\*64$ :: sMenu()
+expect 0=cobblestone\*192 .*mouse cobblestone\*64$ :: cMenu()
+js cClick(10, 0)
+wait 5
+js cClick(0, 1)
+wait 5
+expect 0=cobblestone\*160 .*mouse cobblestone\*32$ :: sMenu()
+js cClick(10, 0)
+wait 5
+expect 0=cobblestone\*160 1=cobblestone\*64 2=stone_sword\*1 3=ender_pearl\*16 10=cobblestone\*96 \| mouse -$ :: sMenu()
+# shift click takes the whole slot out, in stacks
+js cShift("cobblestone", 10, 11)
+wait 5
+expect ^holds 0=cobblestone\*160 1=cobblestone\*64 2=stone_sword\*1 3=ender_pearl\*16$ :: sHolds(0, 150, -2)
+expect ^all cobblestone 96$ :: sAll("cobblestone")
+js cShift("cobblestone", 54);cShift("cobblestone", 54);cMenu()
+wait 5
+close
+wait 5
+# through today's item interface: 128, 200 and 256 in a slot, the amounts a byte cannot say (256 is written as 0, 200 as less than nothing)
+js sPipe(0, 150, -2, "UP", "iron_ingot", 128)
+js K.pipe=sPipe(0, 150, -2, null, "gold_ingot", 200)
+expect ^piped 200 of 200 slots 54$ :: K.pipe
+js sPipe(0, 150, -2, "NORTH", "diamond", 256)
+js K.chest=sHolds(0, 150, -2)
+expect ^holds 0=cobblestone\*256 1=cobblestone\*64 2=stone_sword\*1 3=ender_pearl\*16 4=iron_ingot\*128 5=gold_ingot\*200 6=diamond\*256$ :: K.chest
+expect ^signal 2$ :: sSignal(0, 150, -2)
+# ---- the trove, its front to the player
+js sGive(0, ":radiant_trove", 1)
+wait 5
+js cLook(3, 149, -2, 0.5, 1, 0.5)
+wait 3
+button 1 2
+wait 10
+expect ^:radiant_trove .* tile RadiantTroveTileEntity net mine$ :: sBlock(3, 150, -2)
+js sGive(0,"redstone",64);for(var i=9;i<12;i++)sGive(i,"redstone",64);sInv()
+wait 5
+js cLook(3, 150, -2)
+wait 3
+expect at 3, 150, -2 :: cSees()
+button 1 2
+wait 30
+expect ^trove redstone 64 of 32768 upgrades 0 void false lock false$ :: sTrove(3, 150, -2)
+expect ^all redstone 192$ :: sAll("redstone")
+# two clicks within 800 ms: everything alike goes in, also with an empty hand
+button 1 2
+wait 3
+button 1 2
+wait 20
+expect ^trove redstone 256 of 32768 :: sTrove(3, 150, -2)
+expect ^all redstone 0$ :: sAll("redstone")
+expect ^trove redstone 256 of 32768$ :: cTrove(3, 150, -2)
+# a left click takes one (the network's trovesDispense), sneaking a stack
+wait 10
+button 0 1
+wait 10
+expect ^all redstone 1$ :: sAll("redstone")
+expect ^trove redstone 255 :: sTrove(3, 150, -2)
+expect ^:radiant_trove :: sBlock(3, 150, -2)
+js mc.options.keyShift.setDown(true); 1
+wait 5
+button 0 1
+wait 5
+js mc.options.keyShift.setDown(false); 1
+wait 10
+expect ^all redstone 65$ :: sAll("redstone")
+expect ^trove redstone 191 :: sTrove(3, 150, -2)
+js sClear()
+js sPipe(3, 150, -2, "UP", "redstone", 40000)
+expect ^trove redstone 32768 of 32768 :: sTrove(3, 150, -2)
+expect ^signal 15$ :: sSignal(3, 150, -2)
+# the manipulation scepter opens the upgrades; they go in one after the other
+js sGive(0,":scepter_manipulation",1);sGive(9,":matrix_brace",2);sGive(10,":material_interface",1);sGive(11,":storage_shaped_quartz",1);sGive(12,":radiant_key",1);sInv()
+wait 5
+button 1 2
+wait 15
+expect slots 42 :: cScreen()
+js cShift(":material_interface")
+wait 5
+expect upgrades 0 :: sTrove(3, 150, -2)
+js cShift(":matrix_brace")
+wait 5
+js cShift(":material_interface")
+wait 5
+js cShift(":storage_shaped_quartz")
+wait 5
+js cShift(":radiant_key")
+wait 5
+js cMenu()
+shot trove-upgrades
+js K.trove=sTrove(3, 150, -2)
+expect ^trove redstone 32768 of 327680 upgrades 9 void false lock true$ :: K.trove
+expect ^has 0=:scepter_manipulation\*1 9=:matrix_brace\*1$ :: sInv()
+close
+wait 5
+js sPipe(3, 150, -2, "UP", "redstone", 20000)
+js K.trove=sTrove(3, 150, -2)
+expect ^trove redstone 52768 :: K.trove
+# ---- the tank
+js sClear();sGive(0, ":radiant_tank", 1)
+wait 5
+js cLook(-3, 149, -2, 0.5, 1, 0.5)
+wait 3
+button 1 2
+wait 10
+expect ^:radiant_tank .* tile RadiantTankTileEntity net mine$ :: sBlock(-3, 150, -2)
+js sGive(0, "lava_bucket", 1)
+wait 5
+js cLook(-3, 150, -2)
+wait 3
+expect at -3, 150, -2 :: cSees()
+button 1 2
+wait 10
+expect ^tank lava 1000 of 16000 upgrades 0 void false$ :: sTank(-3, 150, -2)
+expect ^has 0=bucket\*1$ :: sInv()
+button 1 2
+wait 10
+expect ^tank - 0 of 16000 :: sTank(-3, 150, -2)
+expect ^has 0=lava_bucket\*1$ :: sInv()
+button 1 2
+wait 10
+js K.fill=sFluid(-3, 150, -2, "minecraft:lava", 20000)
+expect ^filled 15000$ :: K.fill
+expect ^tank lava 16000 of 16000 :: sTank(-3, 150, -2)
+js sGive(0,":scepter_manipulation",1);sGive(9,":matrix_brace",1);sGive(10,":containment_field",1);sGive(11,":devouring_charm",1);sInv()
+wait 5
+button 1 2
+wait 15
+js cShift(":matrix_brace")
+wait 5
+js cShift(":containment_field")
+wait 5
+js cShift(":devouring_charm")
+wait 5
+shot tank-upgrades
+close
+wait 5
+js sFluid(-3, 150, -2, "minecraft:lava", 7000)
+js K.tank=sTank(-3, 150, -2)
+expect ^tank lava 23000 of 96000 upgrades 5 void true$ :: K.tank
+js cTank(-3, 150, -2)
+js sClear()
+cmd /tp @s 0.5 150 1.5 180 15
+wait 40
+shot three
+# ---- the world closed and opened
+reload
+wait 60
+js sHolds(0, 150, -2)
+expect ^true$ :: sHolds(0, 150, -2) == K.chest
+js sTrove(3, 150, -2)
+expect ^true$ :: sTrove(3, 150, -2) == K.trove
+js sTank(-3, 150, -2)
+expect ^true$ :: sTank(-3, 150, -2) == K.tank
+expect ^true$ :: cHolds(0, 150, -2) == K.chest
+expect ^trove redstone 52768 :: cTrove(3, 150, -2)
+expect ^tank lava 23000 :: cTank(-3, 150, -2)
+expect net mine$ :: sBlock(0, 150, -2)
+shot three-again
+# ---- broken: the chest gives back everything it held, trove and tank keep it in the item
+cmd /tp @s 0.5 150 0.5 180 30
+js sSweep();sClear();sGive(0, "diamond_pickaxe", 1)
+wait 10
+js cLook(0, 150, -2)
+wait 3
+button 0 30
+wait 20
+js sDrops()
+expect ^air :: sBlock(0, 150, -2)
+js sAll("cobblestone")+" "+sAll("stone_sword")+" "+sAll("ender_pearl")+" "+sAll("iron_ingot")+" "+sAll("gold_ingot")+" "+sAll("diamond")+" "+sAll(":radiant_chest")
+expect ^all cobblestone 320 all stone_sword 1 all ender_pearl 16 all iron_ingot 128 all gold_ingot 200 all diamond 256 all :radiant_chest 1$ :: sAll("cobblestone")+" "+sAll("stone_sword")+" "+sAll("ender_pearl")+" "+sAll("iron_ingot")+" "+sAll("gold_ingot")+" "+sAll("diamond")+" "+sAll(":radiant_chest")
+js sSweep();sClear();sGive(0, "diamond_pickaxe", 1)
+wait 10
+js cLook(3, 150, -2)
+wait 3
+button 0 40
+wait 20
+js sDrops()
+expect ^all :radiant_trove 1$ :: sAll(":radiant_trove")
+js onServer(function(l,p){lying(l).forEach(function(e){if(nameOf(e.getItem())==":radiant_trove"){p.getInventory().setItem(1,e.getItem().copy());e.discard();}});var v=p.getInventory();for(var i=2;i<36;i++)if(nameOf(v.getItem(i))==":radiant_trove"){v.setItem(1,v.getItem(i).copy());v.setItem(i,IS.EMPTY);}return show(v.getItem(1));})
+js sData(1)
+js cLook(-3, 150, -2)
+wait 3
+button 0 40
+wait 20
+js sDrops()
+expect ^all :radiant_tank 1$ :: sAll(":radiant_tank")
+js onServer(function(l,p){lying(l).forEach(function(e){if(nameOf(e.getItem())==":radiant_tank"){p.getInventory().setItem(2,e.getItem().copy());e.discard();}});var v=p.getInventory();for(var i=3;i<36;i++)if(nameOf(v.getItem(i))==":radiant_tank"){v.setItem(2,v.getItem(i).copy());v.setItem(i,IS.EMPTY);}return show(v.getItem(2));})
+js sData(2)
+# and both are put down again with all of it
+slot 1
+js cLook(3, 149, -2, 0.5, 1, 0.5)
+wait 3
+button 1 2
+wait 10
+js sTrove(3, 150, -2)
+expect ^trove redstone 527\d\d of 327680 upgrades 9 void false lock true$ :: sTrove(3, 150, -2)
+slot 2
+js cLook(-3, 149, -2, 0.5, 1, 0.5)
+wait 3
+button 1 2
+wait 10
+expect ^true$ :: sTank(-3, 150, -2) == K.tank
+logabsent NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError
