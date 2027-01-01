@@ -981,6 +981,8 @@ public final class ClientEvents1122 {
         if (renderer != null) org.kylebeep.legacyconnector.core.client.LegacyShadows.remember(renderer, renderer.mcc$shadowSize());
         var frame = EntityFrame.open(e.getPoseStack(), e.getEntity(), partial, moved(e.getRenderer(), e.getEntity(), partial));
         double[] at = frame.at();
+        var before = org.kylebeep.legacyconnector.core.client.CarriedPoses.Frame.of(frame.pose());
+        org.kylebeep.legacyconnector.core.client.CarriedPoses.Frame left;
         RenderContext.beginWorld(frame.pose(), e.getMultiBufferSource(), e.getPackedLight(), OverlayTexture.NO_OVERLAY);
         RenderContext.setCull(true);
         try (frame) {
@@ -999,11 +1001,14 @@ public final class ClientEvents1122 {
             if (renderer != null && renderer.getMainModel() instanceof legacyconnector.v1_12_2.net.minecraft.client.model.ModelBiped biped) {
                 hideParts(biped, e.getRenderer().getModel());
             }
+            left = org.kylebeep.legacyconnector.core.client.CarriedPoses.Frame.of(frame.pose()); // what the handlers left, before the frame ends and pops it
             RenderContext.setCull(false); // the specials were drawn with the model, culling off
             if (wants(RenderPlayerEvent.Specials.Pre.class)) post(new RenderPlayerEvent.Specials.Pre(player, renderer, partial), "player specials");
         } finally {
             RenderContext.end();
         }
+        // a player scaled or turned between the two events: for the game's model too, until onPlayerPost
+        org.kylebeep.legacyconnector.core.client.CarriedPoses.carry(e.getPoseStack(), before, left);
     }
 
     /**
@@ -1025,6 +1030,7 @@ public final class ClientEvents1122 {
     }
 
     private static void onPlayerPost(net.neoforged.neoforge.client.event.RenderPlayerEvent.Post e) {
+        org.kylebeep.legacyconnector.core.client.CarriedPoses.drop(e.getPoseStack());
         if (!wants(RenderPlayerEvent.Post.class) && !wants(RenderPlayerEvent.Specials.Post.class)) return;
         if (!(EntityBridge1122.wrap(e.getEntity()) instanceof legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer player)) return;
         float partial = e.getPartialTick();

@@ -998,6 +998,7 @@
     "HumanoidModelPose1122Mixin",
     "LivingEntityRendererRender1122Mixin",
     "VexModelPose1122Mixin",
+    "PlayerRenderCarriedPoseMixin",
     "PlayerRendererRender1122Mixin",
     "PlayerRendererLegacySleeveMixin",
     "ScreenRender1122Mixin",

@@ -99,6 +99,8 @@ public final class LegacyPlayerRendererOverride {
         pose.last().pose().identity();
         pose.last().normal().identity();
         RenderEvents1710.toOrigin(pose, origin, cam);
+        var held = org.kylebeep.legacyconnector.core.client.CarriedPoses.held(pose);
+        if (held != null) held.left().put(pose); // the matrix as the RenderPlayerEvent.Pre handlers left it
         // the hurt flash: 1.7.10 drew the model again tinted red, the modern overlay tints the one draw
         RenderContext.beginWorld(pose, buffers, light, net.minecraft.client.renderer.entity.LivingEntityRenderer.getOverlayCoords(player, 0.0F));
         int previousPass = legacyconnector.v1_7_10.net.minecraftforge.client.ForgeHooksClient.mcc$swapRenderPass(0);
