@@ -1,0 +1,47 @@
+# The Aether (1.7.10): a tile entity's packet on each way a mod has to send it to several players: to all, to one dimension, near a place. The chest's own
+# unlock sends its packet to the players of its own world, one by one; the scene sends it to all. The client shows a kind and a lock only from such a packet.
+# Then the player is in the Nether and the chest in the overworld: the server must not build the Nether's chunk at the same place for it. The original's client
+# asked whether it has the block's chunk (NetHandlerPlayClient) and left the packet alone.
+# Control: a build that asks the far player's level for the block entity at once: "after there".
+# judge: -chests: four closed treasure chests in a row on grass.
+mods: 1.7.10 aether-1.7.10
+world: minecraft:flat
+failures: all
+wait 40
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /tp @s 3.5 -60 -1.5 0 20
+cmd /setblock 0 -60 3 aether_legacy:treasure_chest
+cmd /setblock 2 -60 3 aether_legacy:treasure_chest
+cmd /setblock 4 -60 3 aether_legacy:treasure_chest
+cmd /setblock 6 -60 3 aether_legacy:treasure_chest
+cmd /forceload add 0 3
+wait 20
+js M9={at:function(x){return new (Java.type('net.minecraft.core.BlockPos'))(x,-60,3);},on:function(f){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{return f();}catch(e){return 'error '+e;}}})).get();},say:function(l){var o=[];[0,2,4,6].forEach(function(x){var t=l.getBlockEntity(M9.at(x)).legacy();o.push(t.getKind()+(t.isLocked()?' locked':' open'));});return o.join(', ');},tile:function(x){return server.overworld().getBlockEntity(M9.at(x)).legacy();},list:function(){return Java.type('legacyconnector.v1_7_10.cpw.mods.fml.common.FMLCommonHandler').instance().getMinecraftServerInstance().getConfigurationManager();},copy:function(){return M9.on(function(){var t=new (Java.type('legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound'))();M9.tile(0).writeToNBT(t);[2,4,6].forEach(function(x){var c=M9.tile(x);var x0=c.xCoord,y0=c.yCoord,z0=c.zCoord;c.readFromNBT(t);c.xCoord=x0;c.yCoord=y0;c.zCoord=z0;});return 'SERVER '+M9.say(server.overworld());});},send:function(){return M9.on(function(){var l=M9.list(),pkt=M9.tile(2).getDescriptionPacket();l.sendPacketToAllPlayers(pkt);pkt=M9.tile(4).getDescriptionPacket();l.sendPacketToAllPlayersInDimension(pkt,0);pkt=M9.tile(6).getDescriptionPacket();l.sendToAllNear(6,-60,3,16,0,pkt);return 'SENT';});},nether:function(){return server.getLevel(Java.type('net.minecraft.world.level.Level').NETHER).getChunkSource().getChunkNow(0,0)==null?'not there':'there';},far:function(){return M9.on(function(){var b=M9.nether(),c=M9.tile(2);c.unlock(2);M9.list().sendPacketToAllPlayers(c.getDescriptionPacket());return 'FAR player in '+server.getPlayerList().getPlayers().get(0).level().dimension().location()+', chunk before '+b+', after '+M9.nether();});}}; 'ok'
+expect ^frozen false$ :: 'frozen '+server.tickRateManager().isFrozen()
+expect ^CLIENT 0 locked, 0 locked, 0 locked, 0 locked$ :: 'CLIENT '+M9.say(mc.level)
+# the chest's own way
+js M9.on(function(){M9.tile(0).unlock(1);return 'UNLOCKED';})
+expect within 10 ^CLIENT 1 open, 0 locked, 0 locked, 0 locked$ :: 'CLIENT '+M9.say(mc.level)
+# the others get the same data without anybody being told
+js M9.copy()
+wait 20
+expect ^SERVER 1 open, 1 open, 1 open, 1 open$ :: M9.on(function(){return 'SERVER '+M9.say(server.overworld());})
+expect ^CLIENT 1 open, 0 locked, 0 locked, 0 locked$ :: 'CLIENT '+M9.say(mc.level)
+js M9.send()
+expect within 10 ^CLIENT 1 open, 1 open, 1 open, 1 open$ :: 'CLIENT '+M9.say(mc.level)
+shot tile-packet-to-many-1710-chests
+cmd /gamemode spectator @s
+cmd /execute in minecraft:the_nether run tp @s 2000.5 100 2000.5
+expect within 60 ^IN minecraft:the_nether$ :: 'IN '+mc.level.dimension().location()
+wait 60
+js M9.was=M9.far()
+expect ^FAR player in minecraft:the_nether, chunk before not there, after not there$ :: M9.was
+cmd /execute in minecraft:overworld run tp @s 3.5 -60 -1.5 0 20
+expect within 60 ^IN minecraft:overworld$ :: 'IN '+mc.level.dimension().location()
+reload
+wait 60
+js M9={at:function(x){return new (Java.type('net.minecraft.core.BlockPos'))(x,-60,3);},on:function(f){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{return f();}catch(e){return 'error '+e;}}})).get();},say:function(l){var o=[];[0,2,4,6].forEach(function(x){var t=l.getBlockEntity(M9.at(x)).legacy();o.push(t.getKind()+(t.isLocked()?' locked':' open'));});return o.join(', ');},tile:function(x){return server.overworld().getBlockEntity(M9.at(x)).legacy();},list:function(){return Java.type('legacyconnector.v1_7_10.cpw.mods.fml.common.FMLCommonHandler').instance().getMinecraftServerInstance().getConfigurationManager();},copy:function(){return M9.on(function(){var t=new (Java.type('legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound'))();M9.tile(0).writeToNBT(t);[2,4,6].forEach(function(x){var c=M9.tile(x);var x0=c.xCoord,y0=c.yCoord,z0=c.zCoord;c.readFromNBT(t);c.xCoord=x0;c.yCoord=y0;c.zCoord=z0;});return 'SERVER '+M9.say(server.overworld());});},send:function(){return M9.on(function(){var l=M9.list(),pkt=M9.tile(2).getDescriptionPacket();l.sendPacketToAllPlayers(pkt);pkt=M9.tile(4).getDescriptionPacket();l.sendPacketToAllPlayersInDimension(pkt,0);pkt=M9.tile(6).getDescriptionPacket();l.sendToAllNear(6,-60,3,16,0,pkt);return 'SENT';});},nether:function(){return server.getLevel(Java.type('net.minecraft.world.level.Level').NETHER).getChunkSource().getChunkNow(0,0)==null?'not there':'there';},far:function(){return M9.on(function(){var b=M9.nether(),c=M9.tile(2);c.unlock(2);M9.list().sendPacketToAllPlayers(c.getDescriptionPacket());return 'FAR player in '+server.getPlayerList().getPlayers().get(0).level().dimension().location()+', chunk before '+b+', after '+M9.nether();});}}; 'ok'
+expect within 30 ^SERVER 1 open, 2 open, 1 open, 1 open$ :: M9.on(function(){return 'SERVER '+M9.say(server.overworld());})
+logabsent NoSuchMethodError
+logabsent Exception ticking world
