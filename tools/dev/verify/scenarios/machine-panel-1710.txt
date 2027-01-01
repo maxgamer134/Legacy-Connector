@@ -1,0 +1,106 @@
+# Jade shows every line that GregTech 5.09.54.279 and CropsNH 2.0.143 hand to Waila: a running machine, the controller of a multiblock without and with its
+# structure, a cable and a crop. The lines are asked from the mods' own providers, with data taken straight from the block on the server.
+# judge: panel-*: the lines of the mod in one panel, item pictures and bars inside it, nothing over the edge.
+mods: 1.7.10 +unimixins-all-1.7.10-0.3.1
+mods: 1.7.10 gregtech-5.09.54.279
+mods: 1.7.10 industrialcraft-2-2.2.828-experimental
+mods: 1.7.10 appliedenergistics2-rv3-beta-1104-GTNH
+mods: 1.7.10 gtnhlib-0.11.60
+mods: 1.7.10 modularui-1.3.5
+mods: 1.7.10 modularui2-2.3.99-1.7.10
+mods: 1.7.10 structurelib-1.4.47
+mods: 1.7.10 postea-1.2.9
+mods: 1.7.10 falsepatternlib-mc1.7.10-1.12.2
+mods: 1.7.10 endlessids-mc1.7.10-1.7.4
+mods: 1.7.10 chunkapi-mc1.7.10-0.8.4
+mods: 1.7.10 CodeChickenCore-1.4.24
+mods: 1.7.10 NotEnoughItems-2.8.178-GTNH
+mods: 1.7.10 YAMCore-0.7.5
+mods: 1.7.10 EnhancedLootBags-1.3.5
+mods: 1.7.10 BiomesOPlenty-1.7.10-2.1.0.2308-universal
+mods: 1.7.10 malisisdoors-1.19.13-GTNH
+mods: 1.7.10 GTNewHorizonsCoreMod-2.9.108
+mods: 1.7.10 ae2fc-1.6.3-gtnh
+mods: 1.7.10 Avaritia-1.102
+mods: 1.7.10 endercore-0.5.16
+mods: 1.7.10 BaublesExpanded-2.2.30-GTNH
+mods: 1.7.10 CoFHCore-[1.7.10]3.1.4-329
+mods: 1.7.10 Mantle-0.5.4
+mods: 1.7.10 TConstruct-1.14.126-GTNH
+mods: 1.7.10 cropsnh-2.0.143
+mods: . curios-neoforge-9.6.1+1.21.1
+mods: . jei-1.21.1-neoforge-19.70.0.469
+mods: . Jade-1.21.1-NeoForge-15.10.6
+world: minecraft:flat
+failures: all
+cmd /gamemode creative
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /tp @s 0.5 149 0.5 0 0
+wait 40
+cmd /fill -6 148 -4 46 148 14 minecraft:stone
+wait 20
+# the small set lacks items of other mods of the pack; the mod's own option lets its last loading phase end
+expect ^OPTION off in [1-9]\d* file\(s\)$ :: (function(){var F=Java.type('java.nio.file.Files'),P=Java.type('java.nio.file.Path'),S=Java.type('java.lang.String'),C=Java.type('java.nio.charset.StandardCharsets').UTF_8,n=0,d=mc.gameDirectory.toPath().resolve('config').resolve('GregTech');F.walk(d).filter(function(f){return F.isRegularFile(f)&&(''+f).endsWith('.cfg');}).forEach(function(f){var s=''+new S(F.readAllBytes(f),C);if(s.indexOf('crashOnNullRecipeInput=')<0)return;s=s.replace('B:crashOnNullRecipeInput=true','B:crashOnNullRecipeInput=false');F.write(f,new S(s).getBytes(C));if(s.indexOf('B:crashOnNullRecipeInput=false')>=0)n++;});return 'OPTION off in '+n+' file(s)';})()
+restart
+expect ^phases true true true true$ :: (function(){var A=Java.type('gregtech.api.GregTechAPI');return 'phases '+A.sPreloadFinished+' '+A.sLoadFinished+' '+A.sPostloadFinished+' '+A.sFullLoadFinished})()
+js N='legacyconnector.v1_7_10.net.minecraft.',W1='legacyconnector.v1_7_10.mcp.mobius.waila.api.',BP=Java.type('net.minecraft.core.BlockPos'),FD=Java.type('legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection');'ready'
+js pnS=function(f){var o='';server.executeBlocking(function(){try{o=f();}catch(e){o='ERR '+e;}});return o;};pnTe=function(l,x,z){var b=l.getBlockEntity(new BP(x,149,z));return b==null?null:b.legacy();};'ready'
+js pnNbt=function(pr,x,z){var o=null;server.executeBlocking(function(){var w=Java.type(N+'world.World').mcc$wrap(server.overworld());o=pr.getNBTData(null,pnTe(server.overworld(),x,z),new (Java.type(N+'nbt.NBTTagCompound'))(),w,x,149,z);});return o;}; 'ready'
+js pnAsk=function(pr,x,z){var te=pnTe(mc.level,x,z),w=Java.type(N+'world.World').mcc$wrap(mc.level),b=te.getBlockType(),tag=pnNbt(pr,x,z),st=new (Java.type(N+'item.ItemStack'))(b,1,0);var ac=new (Java.type(W1+'IWailaDataAccessor'))({getWorld:function(){return w;},getPlayer:function(){return null;},getBlock:function(){return b;},getBlockID:function(){return 0;},getBlockQualifiedName:function(){return '';},getMetadata:function(){return te.getBlockMetadata();},getTileEntity:function(){return te;},getNBTData:function(){return tag;},getNBTInteger:function(t,k){return t.getInteger(k);},getPartialFrame:function(){return 0;},getSide:function(){return FD.NORTH;},getStack:function(){return st;},getPosition:function(){return null;},getRenderingPosition:function(){return null;}});var cf=Java.type('org.kylebeep.legacyconnector.compat.waila.WailaBridge').INSTANCE,l=pr.getWailaBody(st,new (Java.type('java.util.ArrayList'))(),ac,cf);return {lines:Java.from(l),more:pr.hasWailaAdvancedBody(st,ac,cf)};}; 'ready'
+js pnShown=function(){var r=Java.type('snownee.jade.overlay.WailaTickHandler').instance().rootElement;if(r==null)return null;var t=r.getTooltip(),m=0;t.lines.forEach(function(l){l.sortedElements().forEach(function(e){if(String(e.getClass().getSimpleName())=='LegacyElement1710')m++;});});return {text:String(t.getMessage()),marks:m};}; 'ready'
+js pnClean=function(s){return String(s).replace(/\u00a7./g,'').replace(/\s+/g,'');}; 'ready'
+js pnSay=function(name,pr,x,z){var o;try{var a=null,s=null;mc.executeBlocking(function(){a=pnAsk(pr,x,z);s=pnShown();});if(s==null)return 'PANEL '+name+' none shown';var t=pnClean(s.text),have=0,all=0,marks=0,miss=[];a.lines.forEach(function(l){l=String(l);var mk=l.match(/\u00a4[\u00a6]a\{[^}]*\}|\u00a4\u00a5./g);marks+=mk==null?0:mk.length;l.replace(/\u00a4\u00a6a\{[^}]*\}|\u00a4\u00a5.|\u00a4\u00a4./g,'\n').split('\n').forEach(function(p){p=pnClean(p);if(p=='')return;all++;if(t.indexOf(p)>=0)have++;else miss.push(p);});});o='PANEL '+name+' '+have+' of '+all+' texts, '+s.marks+' of '+marks+' drawn, more '+a.more+(miss.length?'; MISSING '+miss.join(' | '):'')+'; MOD '+a.lines.join(' | ')+'; SHOWN '+s.text.replace(/\n/g,' | ');}catch(e){o='PANEL '+name+' ERR '+e+(e.stack?' '+e.stack:'');}log.info(o);return o;}; 'ready'
+js pnGt=function(){return new (Java.type('gregtech.crossmod.waila.GregtechTEWailaDataProvider'))();};pnCrop=function(){return new (Java.type('com.gtnewhorizon.cropsnh.compatibility.waila.CropStickWailaProvider'))();}; 'ready'
+expect ^given 3$ :: pnS(function(){var I=Java.type('gregtech.api.enums.ItemList'),O=Java.type('gregtech.api.enums.OrePrefixes'),M=Java.type('gregtech.api.enums.Materials'),U=Java.type('gregtech.api.util.GTOreDictUnificator'),B=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge'),inv=server.getPlayerList().getPlayers().get(0).getInventory(),n=0;[I.Machine_LV_Macerator.get(1),I.Machine_Multi_BlastFurnace.get(1),U.get(O.cableGt01,M.Tin,1)].forEach(function(l,i){if(l==null)return;var s=l.mcc$modern?l.mcc$modern():B.toModern(l.getItem(),1,l.getItemDamage());if(!s.isEmpty()){inv.setItem(i,s);n++;}});return 'given '+n;})
+cmd /tp @s 0.5 149 0.5 0 20
+wait 20
+slot 0
+useat 0 148 3
+wait 20
+cmd /tp @s 30.5 149 0.5 0 20
+wait 20
+slot 1
+useat 30 148 3
+wait 20
+cmd /tp @s 10.5 149 0.5 0 20
+wait 20
+slot 2
+useat 10 148 3
+wait 20
+expect ^stand 3 of 3$ :: pnS(function(){var n=0;[0,30,10].forEach(function(x){var t=pnTe(server.overworld(),x,3);if(t!=null&&t.getMetaTileEntity()!=null)n++;});return 'stand '+n+' of 3';})
+slot 8
+# a crop on its sticks
+cmd /setblock 20 148 3 minecraft:farmland[moisture=7]
+wait 5
+expect ^CROP [a-zA-Z0-9_:.]+ true$ :: pnS(function(){var w=Java.type(N+'world.World').mcc$wrap(server.overworld());w.setBlock(20,149,3,Java.type('com.gtnewhorizon.cropsnh.init.CropsNHBlocks').blockCropSticks,0,3);var t=pnTe(server.overworld(),20,3),c=Java.type('com.gtnewhorizon.cropsnh.farming.registries.CropRegistry').instance.getAllInRegistrationOrder().get(0);t.plantSeed(new (Java.type('com.gtnewhorizon.cropsnh.farming.SeedData'))(c,Java.type('com.gtnewhorizon.cropsnh.farming.SeedStats').DEFAULT_ANALYZED));return 'CROP '+c.getId()+' '+t.hasCrop();})
+cmd /tp @s 20.5 149 0.5 0 24
+wait 60
+expect within 20 ^PANEL crop ([1-9]\d*) of \1 texts, (\d+) of \2 drawn :: pnSay('crop',pnCrop(),20,3)
+shot panel-crop
+cmd /tp @s 10.5 149 0.5 0 20.5
+wait 60
+expect within 20 ^PANEL cable ([1-9]\d*) of \1 texts, (\d+) of \2 drawn :: pnSay('cable',pnGt(),10,3)
+shot panel-cable
+cmd /tp @s 30.5 149 0.5 0 20
+wait 60
+expect within 20 ^PANEL controller ([1-9]\d*) of \1 texts, (\d+) of \2 drawn :: pnSay('controller',pnGt(),30,3)
+shot panel-controller
+# the same controller with its structure built
+expect ^BUILT$ :: pnS(function(){pnTe(server.overworld(),30,3).getMetaTileEntity().construct(new (Java.type(N+'item.ItemStack'))(Java.type(N+'init.Blocks').stone,1),false);return 'BUILT';})
+wait 200
+expect within 20 ^PANEL structure ([1-9]\d*) of \1 texts, (\d+) of \2 drawn :: pnSay('structure',pnGt(),30,3)
+shot panel-structure
+# a machine at work: the first long and cheap recipe with one input
+expect ^FED :: pnS(function(){var t=pnTe(server.overworld(),0,3),m=t.getMetaTileEntity(),r=null,it=Java.type('gregtech.api.recipe.RecipeMaps').maceratorRecipes.getAllRecipes().iterator();while(r==null&&it.hasNext()){var q=it.next();if(q.mEUt<=4&&q.mDuration>=200&&q.mInputs.length==1&&q.mInputs[0]!=null&&q.mFluidInputs.length==0)r=q;}if(r==null)return 'NO RECIPE';var s=r.mInputs[0].copy();s.stackSize=32;t.setInventorySlotContents(m.getInputSlot(),s);t.increaseStoredEnergyUnits(2000,true);return 'FED '+s.getDisplayName()+' '+r.mEUt+' EU/t '+r.mDuration+' ticks';})
+cmd /tp @s 0.5 149 0.5 0 20
+expect within 20 ^WORKS [1-9]\d* of [1-9]\d* frozen false$ :: pnS(function(){var m=pnTe(server.overworld(),0,3).getMetaTileEntity();return 'WORKS '+m.mProgresstime+' of '+m.mMaxProgresstime+' frozen '+server.tickRateManager().isFrozen();})
+# held still only so that the count of its progress is the same on both sides
+cmd /tick freeze
+wait 60
+expect within 20 ^PANEL machine ([1-9]\d*) of \1 texts, (\d+) of \2 drawn :: pnSay('machine',pnGt(),0,3)
+shot panel-machine
+cmd /tick unfreeze
+logabsent legacy mod\(s\) failed to load
+logabsent Could not call getWaila
