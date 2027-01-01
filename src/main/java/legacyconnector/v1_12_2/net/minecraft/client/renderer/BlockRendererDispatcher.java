@@ -113,13 +113,19 @@ public class BlockRendererDispatcher {
 
     /**
      * Whether the caller's GL state is one the modern block renderer cannot reproduce: a legacy shader program bound, the depth test off,
-     * or blending with a translucent colour. Such a model block takes 1.12.2's own path ({@link BlockModelRenderer#renderModelBrightness}),
+     * or blending with a translucent colour or in another way than the plain one (a ghost block by the blend colour's alpha, a glow added on top). Such a
+     * model block takes 1.12.2's own path ({@link BlockModelRenderer#renderModelBrightness}),
      * which draws through the tessellator with that state; any other block keeps the modern renderer (its lighting and render types).
      */
     private static boolean mcc$underLegacyState(IBlockState state) {
         if (state.getRenderType() != legacyconnector.v1_12_2.net.minecraft.util.EnumBlockRenderType.MODEL) return false;
         return org.kylebeep.legacyconnector.core.glsl.LegacyPrograms.currentUsable() != null || !RenderContext.depthTest()
-                || (RenderContext.blendEnabled() && RenderContext.colorAlpha() < 1.0F);
+                || RenderContext.blendEnabled() && (RenderContext.colorAlpha() < 1.0F || mcc$ownBlend(RenderContext.blendSrc(), RenderContext.blendDst()));
+    }
+
+    /** Neither GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA nor GL_ONE, GL_ZERO: the modern block types draw with those. */
+    static boolean mcc$ownBlend(int src, int dst) {
+        return !(src == 770 && dst == 771 || src == 1 && dst == 0);
     }
 
     /** Draws a block at the current matrix (corner at the origin, turned a quarter as vanilla did) with the game's block renderer. */
