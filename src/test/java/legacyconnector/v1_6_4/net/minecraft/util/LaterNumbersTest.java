@@ -369,6 +369,117 @@ class LaterNumbersTest {
         return (java.util.Set<Object>) field.get(null);
     }
 
+    private static legacyconnector.v1_7_10.net.minecraft.item.crafting.ShapelessRecipes recipeFor(int id) {
+        return new legacyconnector.v1_7_10.net.minecraft.item.crafting.ShapelessRecipes(new ItemStack(Ids.item(id)), new java.util.ArrayList<>(java.util.List.of(new ItemStack(Ids.item(280)))));
+    }
+
+    /** An old mod that writes on an empty place gets its recipe there, and the recipe it could not see, another mod's or the game's, is lost to nobody. */
+    @Test
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    void writingOnAnEmptyPlaceLosesNothingHidden() {
+        Ids.enter("1.4.7", null);
+        for (boolean results : new boolean[] {true, false}) for (boolean ofGame : new boolean[] {false, true}) {
+            String what = (ofGame ? "the game's" : "a mod's") + ", results " + results;
+            var manager = new legacyconnector.v1_7_10.net.minecraft.item.crafting.CraftingManager();
+            java.util.List all = manager.getRecipeList(), list = shown(manager, results);
+            Object theirs = ofGame ? making(all, 404) : recipeFor(404), after = recipeFor(264);
+            if (!ofGame) all.add(theirs);
+            all.add(after);
+            int size = list.size(), at = all.indexOf(theirs), wholeSize = all.size();
+            Object empty = list.get(at);
+            assertTrue(nothing(empty), what);
+            list.replaceAll(r -> r);
+            assertEquals(wholeSize, all.size(), what);
+            assertSame(theirs, all.get(at), what + ": an empty place put back");
+
+            Object mine = recipeFor(265), mineToo = recipeFor(266);
+            int walked = 0;
+            for (java.util.ListIterator it = list.listIterator(); it.hasNext(); walked++) if (it.next() == empty) it.set(mine);
+            assertEquals(size, walked, what);
+            for (int round = 0; round < 2; round++) {
+                assertSame(theirs, all.get(at), what + ": still on its place");
+                assertEquals(wholeSize + 1 + round, all.size(), what);
+                assertSame(mine, list.get(at), what + ": where the mod wrote it");
+                assertEquals(at, list.lastIndexOf(mine), what + ": and only there");
+                assertEquals(size + round, list.size(), what);
+                assertSame(after, list.get(list.indexOf(after)), what);
+                if (round == 0) all.add(recipeFor(263)); // registered another way: the list is made anew
+            }
+            assertSame(mine, list.set(at, mineToo), what);
+            assertTrue(!all.contains(mine) && all.contains(mineToo) && all.get(at) == theirs, what);
+            assertSame(mineToo, list.get(at), what);
+            assertSame(mineToo, list.remove(at), what);
+            assertTrue(!all.contains(mineToo) && !list.contains(mineToo), what);
+            assertSame(theirs, all.get(at), what + ": after the other was taken out");
+            assertEquals(size, list.size(), what + ": its place is gone");
+            assertTrue(list.contains(after), what);
+        }
+    }
+
+    /** A recipe a mod writes in the place of another is handed to the game like one it adds, and every list shows it there. */
+    @Test
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    void aRecipeWrittenOverAnotherIsCrafted() throws Exception {
+        Ids.enter("1.4.7", null);
+        var field = legacyconnector.v1_7_10.net.minecraft.item.crafting.CraftingManager.class.getDeclaredField("bridged");
+        field.setAccessible(true);
+        var game = (java.util.Set<?>) field.get(legacyconnector.v1_7_10.net.minecraft.item.crafting.CraftingManager.getInstance());
+        var manager = new legacyconnector.v1_7_10.net.minecraft.item.crafting.CraftingManager();
+        java.util.List all = manager.getRecipeList(), list = shown(manager, true);
+        Object before = recipeFor(264), over = recipeFor(265), again = recipeFor(266);
+        all.add(before);
+        int at = list.indexOf(before);
+        assertSame(before, list.set(at, over));
+        assertTrue(game.contains(over), "written through the list of an old release");
+        assertSame(over, all.get(at));
+        assertSame(over, all.set(at, again));
+        assertTrue(game.contains(again), "written through the whole list");
+        assertSame(again, list.get(at));
+        assertTrue(!all.contains(before) && !all.contains(over));
+    }
+
+    /** One recipe written on several empty places, and the list sorted afterwards: as many entries as before, nothing hidden is lost. */
+    @Test
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    void oneRecipeOnManyEmptyPlaces() {
+        Ids.enter("1.4.7", null);
+        var manager = new legacyconnector.v1_7_10.net.minecraft.item.crafting.CraftingManager();
+        java.util.List all = manager.getRecipeList(), list = shown(manager, true);
+        Object one = recipeFor(404), two = recipeFor(406), blank = recipeFor(265);
+        all.add(one);
+        all.add(two);
+        int a = all.indexOf(one), b = all.indexOf(two), size = list.size();
+        list.set(a, blank);
+        list.set(b, blank);
+        all.add(recipeFor(263));
+        assertEquals(size + 1, list.size());
+        assertSame(blank, list.get(a));
+        assertSame(blank, list.get(b));
+        list.sort((x, y) -> 0);
+        assertEquals(size + 1, list.size());
+        assertTrue(all.contains(one) && all.contains(two));
+        assertEquals(2, list.stream().filter(r -> r == blank).count());
+    }
+
+    /** What is taken out or replaced by its index is the entry the mod saw there, also when the list was made anew since. */
+    @Test
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    void aChangeByIndexMeetsTheEntrySeen() {
+        Ids.enter("1.4.7", null);
+        var manager = new legacyconnector.v1_7_10.net.minecraft.item.crafting.CraftingManager();
+        java.util.List all = manager.getRecipeList(), list = shown(manager, false);
+        Object first = recipeFor(263), second = recipeFor(264), third = recipeFor(265), last = recipeFor(266), other = recipeFor(280);
+        for (Object o : new Object[] {first, second, third, last}) all.add(o);
+        int at = list.indexOf(second);
+        all.remove(first);
+        assertSame(second, list.remove(at));
+        assertTrue(!all.contains(second) && all.contains(third) && all.contains(last));
+        at = list.indexOf(third);
+        all.add(at - 1, first);
+        assertSame(third, list.set(at, other));
+        assertTrue(!all.contains(third) && all.contains(first) && all.contains(last) && all.contains(other));
+    }
+
     /** A mod that takes out every recipe without a result takes none its game did not have; one of its game's is gone for everybody. */
     @Test
     void whatIsHiddenCannotBeTakenOut() throws Exception {
