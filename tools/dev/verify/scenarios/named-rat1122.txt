@@ -10,7 +10,7 @@ cmd /fill -8 100 -8 8 100 12 minecraft:stone
 cmd /tp @s 0.5 101 0.5 0 15
 wait 20
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/named-rat1122.js").normalize().toAbsolutePath())); "loaded"
-cmd /summon rats:rat 0.5 101 3.5 {CustomName:'{"text":"Big Remy","color":"red"}',CustomNameVisible:1b,NoAI:1b,PersistenceRequired:1b}
+cmd /summon rats:rat 0.5 101 3.5 {Tags:["mine"],CustomName:'{"text":"Big Remy","color":"red"}',CustomNameVisible:1b,NoAI:1b,PersistenceRequired:1b}
 wait 20
 expect ^NAME Big Remy colour red$ :: R12.name()
 shot named-rat1122-summoned
