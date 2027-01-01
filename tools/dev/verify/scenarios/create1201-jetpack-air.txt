@@ -1,0 +1,34 @@
+# A 1.20.1 add-on's backtank keeps its air under the item tag's "Air": Create Jetpack puts a full jetpack into Create's creative tab that way (getOrCreateTag().putInt), and its
+# loot table copies "Air" from the placed block to the item. Create's native 1.21.1 build reads the air from a data component, so without the key's translation both are empty.
+# Shot: the hotbar with an empty jetpack (left, no air bar filled) and the one of the creative tab (right, full bar).
+mods: . create-1.21.1-6.0.10
+mods: . kotlinforforge-5.13.0-all
+mods: 1.20.1 create_jetpack-forge-4.4.2
+world: minecraft:flat
+failures: all
+wait 40
+expect ^LOADED create 6\.0\.10\S*, create_jetpack (?!no\b)[^ ,]+$ :: (function(){var M=Java.type('net.neoforged.fml.ModList').get();return 'LOADED '+['create','create_jetpack'].map(function(i){return i+' '+(M.isLoaded(i)?M.getModContainerById(i).get().getModInfo().getVersion():'no')}).join(', ')})()
+cmd /gamemode creative @s
+cmd /time set noon
+cmd /weather clear
+js function lgServer(f){var r='not run';server.executeBlocking(function(){try{r=f(server.getPlayerList().getPlayers().get(0))}catch(e){r='ERR '+e}});return ''+r} 'ok'
+js function lgClient(f){var r='not run';mc.executeBlocking(function(){try{r=f()}catch(e){r='ERR '+e}});return ''+r} 'ok'
+js function lgPos(x,y,z){return new (Java.type('net.minecraft.core.BlockPos'))(x,y,z)} 'ok'
+js function lgAir(s){var U=Java.type('com.simibubi.create.content.equipment.armor.BacktankUtil'),c=s.get(Java.type('net.minecraft.core.component.DataComponents').CUSTOM_DATA);return U.getAir(s)+' of '+U.maxAir(s)+(c!=null&&c.contains('Air')?' and a loose key':'')} 'ok'
+js var lgFull=null; function lgTab(){return lgClient(function(){var T=Java.type('net.minecraft.world.item.CreativeModeTabs'),B=Java.type('net.minecraft.core.registries.BuiltInRegistries');T.tryRebuildTabContents(mc.level.enabledFeatures(),true,mc.level.registryAccess());var i=B.CREATIVE_MODE_TAB.get(Java.type('net.minecraft.resources.ResourceLocation').parse('create:base')).getDisplayItems().iterator(),o=[];while(i.hasNext()){var s=i.next();if(''+B.ITEM.getKey(s.getItem())=='create_jetpack:jetpack'){lgFull=s.copy();o.push(lgAir(s))}}return 'tab '+o.join(', ')})} 'ok'
+# a fresh one holds nothing, in 1.20.1 too
+expect ^fresh 0 of 900$ :: lgServer(function(p){var s=new (Java.type('net.minecraft.world.item.ItemStack'))(Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.get(Java.type('net.minecraft.resources.ResourceLocation').parse('create_jetpack:jetpack')));p.getInventory().setItem(0,s);return 'fresh '+lgAir(s)})
+expect ^tab 900 of 900$ :: lgTab()
+expect ^given$ :: lgServer(function(p){p.getInventory().setItem(1,lgFull.copy());return 'given'})
+slot 8
+cmd /tp @s 0.5 -60 0.5 0 20
+wait 20
+shot create1201-jetpack-air-hotbar
+# placed and broken: the item that drops holds the air of the block
+cmd /setblock 0 -60 3 create_jetpack:jetpack
+wait 5
+expect ^block 500$ :: lgServer(function(){var b=server.overworld().getBlockEntity(lgPos(0,-60,3));b.setAirLevel(500);return 'block '+b.getAirLevel()})
+shot create1201-jetpack-air-block
+expect ^broken true$ :: lgServer(function(){return 'broken '+server.overworld().destroyBlock(lgPos(0,-60,3),true)})
+expect ^drop create_jetpack:jetpack 500 of 900$ :: lgServer(function(){var i=server.overworld().getAllEntities().iterator(),o=[];while(i.hasNext()){var e=i.next();if(e instanceof Java.type('net.minecraft.world.entity.item.ItemEntity'))o.push(Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(e.getItem().getItem())+' '+lgAir(e.getItem()))}return 'drop '+o.join(', ')})
+logabsent Exception caught during firing event|NoSuchMethodError|AbstractMethodError|NoSuchFieldError|IncompatibleClassChangeError|NoClassDefFoundError|VerifyError|Error rendering|Rendering entity in world
