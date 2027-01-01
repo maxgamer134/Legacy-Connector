@@ -23,7 +23,7 @@ expect ^WENT :: uGo(40)
 expect within 120 ^HERE :: uHere()
 expect ^BUILT :: uBuild()
 js uSeals=function(){var H=Java.type('thaumcraft.common.golems.seals.SealHandler').sealEntities.get(Java.type('java.lang.Integer').valueOf(0)),n=0;if(H!=null)H.keySet().forEach(function(k){if(k.pos.getX()>>4==40&&k.pos.getZ()>>4==40)n++;});return n;}; 'ready'
-expect ^SEALS 2$ :: uS(function(l,p){var N='legacyconnector.v1_12_2.net.minecraft.util.',B=Java.type(N+'math.BlockPos'),F=Java.type(N+'EnumFacing'),G='thaumcraft.common.golems.seals.',H=Java.type(G+'SealHandler'),W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(l);for(var i=0;i<2;i++)H.addSealEntity(W,new (Java.type(G+'SealEntity'))(W,new (Java.type('thaumcraft.api.golems.seals.SealPos'))(new B(644+2*i,-60,646),F.UP),H.getSeal('thaumcraft:guard').getClass().getDeclaredConstructor().newInstance()));return 'SEALS '+uSeals();})
+expect ^SEALS 2$ :: uS(function(l,p){var N='legacyconnector.v1_12_2.net.minecraft.util.',B=Java.type(N+'math.BlockPos'),F=Java.type(N+'EnumFacing'),G='thaumcraft.common.golems.seals.',H=Java.type(G+'SealHandler'),W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(l);for(var i=0;i<2;i++)H.addSealEntity(W,new (Java.type(G+'SealEntity'))(W,new (Java.type('thaumcraft.api.golems.seals.SealPos'))(new (B['(int,int,int)'])(644+2*i,-60,646),F.UP),H.getSeal('thaumcraft:guard').getClass().getDeclaredConstructor().newInstance()));return 'SEALS '+uSeals();})
 expect ^LAND gold 9 hole 9$ :: uLand()
 expect ^WENT :: uGo(400)
 expect within 200 ^LET GO :: uHeld()
