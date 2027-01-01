@@ -1,59 +1,90 @@
 name: Check
-# throwaway: how long a running Gradle keeps the address of a server that was away. Every ask is printed with its time, the address used and the answer.
+# throwaway: Forge's server away and back with nothing kept, and why one ask could still go to the old address
 on:
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  back:
-    name: Forge's server away and back, ${{ matrix.daemon }} daemon
+  without:
+    name: Forge's server away, nothing kept
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix: { daemon: [same, fresh] }
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
         with: { distribution: temurin, java-version: 21 }
-      - name: Print every ask
-        run: |
-          chmod +x gradlew
-          python3 - <<'PY'
-          p = "gradle/pinned-downloads.gradle"; s = open(p).read()
-          def once(a, b):
-              global s
-              assert s.count(a) == 1, a
-              s = s.replace(a, b)
-          once("    private String tryServer(Map e, String address) {\n", """    private String tryServer(Map e, String address) {
-                  def host = new URI(address).host, ip
-                  try { ip = InetAddress.getByName(host).hostAddress } catch (IOException x) { ip = x.toString() }
-                  def why = tryServer0(e, address)
-                  if (host.contains('minecraftforge')) println "ASK ${java.time.LocalTime.now()} ${e.id} ${ip} ${why ?: 'ok'}"
-                  return why
-              }
-
-              private String tryServer0(Map e, String address) {
-          """)
-          once("            def pool = java.util.concurrent.Executors.newFixedThreadPool(Math.min(6, missing.size()))\n", """            println "JVM ${System.getProperty('java.vm.version')} pid ${ProcessHandle.current().pid()} ttl ${java.security.Security.getProperty('networkaddress.cache.ttl')}"
-                      Thread.startDaemon { for (int i = 0; i < 100; i++) { try { println "ADDRESS ${java.time.LocalTime.now()} ${InetAddress.getByName('maven.minecraftforge.net').hostAddress}" } catch (IOException x) { println "ADDRESS ${x}" }; Thread.sleep(1000) } }
-                      def pool = java.util.concurrent.Executors.newFixedThreadPool(Math.min(6, missing.size()))
-          """)
-          open(p, "w").write(s)
-          PY
-      - name: Away
+      - name: The smoke test must stop and name the files
+        env: { MINECRAFT_EULA: 'true' }
         run: |
           echo "127.0.0.1 maven.minecraftforge.net" | sudo tee -a /etc/hosts
-          export LEGACYCONNECTOR_DOWNLOADS=$HOME/legacyconnector-downloads; set +e
-          ./gradlew :loader:fetchPinnedDownloads --console=plain > away.txt 2>&1; c=$?
-          date +%T.%N; grep -aE "^JVM|^ASK|^pinned downloads|Daemon" away.txt; grep -a "^ADDRESS" away.txt | tail -2; [ $c != 0 ]
-      - name: Back
-        run: |
-          sudo sed -i '/maven.minecraftforge.net/d' /etc/hosts; echo "back at $(date +%T.%N), $(grep -c minecraftforge /etc/hosts) lines left"
-          export LEGACYCONNECTOR_DOWNLOADS=$HOME/legacyconnector-downloads
-          [ "${{ matrix.daemon }}" = same ] || ./gradlew --stop
-          (for i in $(seq 30); do echo "OUTSIDE $(date +%T.%N) $(getent ahostsv4 maven.minecraftforge.net | awk 'NR==1{print $1}') $(curl -s -o /dev/null --max-time 10 -w '%{http_code} %{remote_ip} %{errormsg}' -I https://maven.minecraftforge.net/)"; sleep 3; done) > outside.txt &
+          chmod +x gradlew; export LEGACYCONNECTOR_DOWNLOADS=$HOME/legacyconnector-downloads
           set +e
-          ./gradlew :loader:fetchPinnedDownloads --console=plain > back.txt 2>&1; c=$?
-          grep -aE "^JVM|^ASK|^pinned downloads|Daemon" back.txt; echo "--- the address in this Gradle"; grep -a "^ADDRESS" back.txt | awk '$3!=l{print; l=$3}'
-          echo "--- outside"; cat outside.txt; echo "${{ matrix.daemon }} daemon: exit $c, $(grep -ac '^ASK.*refused' back.txt) asks refused" | tee -a "$GITHUB_STEP_SUMMARY"
+          bash tools/dev/packaged-smoke.sh > out.txt 2>&1; c=$?
+          tail -45 out.txt
+          n=$(grep -cE '^ +(forge|TerraBlender).*maven.minecraftforge.net' out.txt)
+          k=$(find "$LEGACYCONNECTOR_DOWNLOADS" -type f | wc -l)
+          echo "nothing kept: exit $c, $n lines name a file, $k other files kept" | tee -a "$GITHUB_STEP_SUMMARY"
+          [ $c != 0 ] && [ "$n" -ge 5 ] && grep -q "could not be downloaded" out.txt || exit 1
+      - name: The server is back, a damaged file
+        run: |
+          sudo sed -i '/maven.minecraftforge.net/d' /etc/hosts
+          export LEGACYCONNECTOR_DOWNLOADS=$HOME/legacyconnector-downloads
+          ./gradlew :loader:fetchPinnedDownloads --console=plain | grep -E "pinned downloads|Fetching"
+          f=$(find "$LEGACYCONNECTOR_DOWNLOADS" -name 'forge-1.4.5-*'); head -c 1000 "$f" > x; cp x "$f"
+          ./gradlew :loader:fetchPinnedDownloads --console=plain | tee again.txt | grep -E "pinned downloads|damaged"
+          grep -q "damaged" again.txt && grep -q "75 of 75 files stored.* 1 fetched now" again.txt
+      - name: Allowed to go on without tables
+        run: |
+          export LEGACYCONNECTOR_DOWNLOADS=$HOME/legacyconnector-downloads
+          find "$LEGACYCONNECTOR_DOWNLOADS" -name 'forge-1.4.5-*' -delete; find "$LEGACYCONNECTOR_DOWNLOADS" -name 'feather-1.2.5*' -delete
+          echo "127.0.0.1 maven.minecraftforge.net maven.ornithemc.net" | sudo tee -a /etc/hosts
+          set +e
+          ./gradlew bundleJar -Pmod_version=0.0.2 --console=plain > strict.txt 2>&1; a=$?; grep -A8 "went wrong" strict.txt
+          ./gradlew bundleJar -Pmod_version=0.0.2 -PallowMissingTables --console=plain > loose.txt 2>&1; b=$?; grep -A4 "^WARNING" loose.txt
+          python3 tools/release/check_tables.py build/dist/legacyconnector-0.0.2.jar loose.txt; c=$?
+          echo "strict $a, allowed $b, check of the jar $c" | tee -a "$GITHUB_STEP_SUMMARY"
+          [ $a != 0 ] && [ $b = 0 ] && [ $c = 1 ]
+
+  race:
+    name: An address that has run out, asked for by six at once
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 21 }
+      - name: Plain, and one at a time first
+        run: |
+          mkdir -p r/META-INF/services; cd r
+          echo Names > META-INF/services/java.net.spi.InetAddressResolverProvider
+          cat > Names.java <<'J'
+          import java.net.*; import java.net.spi.*; import java.util.stream.Stream;
+          public class Names extends InetAddressResolverProvider {
+              static volatile int now = 1;
+              public InetAddressResolver get(Configuration c) { return new InetAddressResolver() {
+                  public Stream<InetAddress> lookupByName(String h, LookupPolicy p) throws UnknownHostException { return Stream.of(InetAddress.getByAddress(h, new byte[] {10, 0, (byte) (now >> 8), (byte) now})); }
+                  public String lookupByAddress(byte[] a) { return "x"; } }; }
+              public String name() { return "names"; }
+          }
+          J
+          cat > Race.java <<'J'
+          import java.net.*; import java.util.concurrent.*; import java.util.concurrent.atomic.*;
+          public class Race {
+              static int last(String h) throws Exception { byte[] b = InetAddress.getByName(h).getAddress(); return ((b[2] & 255) << 8) | (b[3] & 255); }
+              public static void main(String[] a) throws Exception {
+                  AtomicInteger[] old = {new AtomicInteger(), new AtomicInteger()}; int rounds = 250;
+                  ExecutorService pool = Executors.newFixedThreadPool(6);
+                  for (int r = 0; r < rounds * 2; r++) {
+                      boolean one = r % 2 == 1; String h = one ? "one.test" : "plain.test";
+                      Names.now++; Thread.sleep(1100); last(h); Names.now++; int want = Names.now; Thread.sleep(1100); // remembered, then run out
+                      CyclicBarrier start = new CyclicBarrier(6); CountDownLatch done = new CountDownLatch(6);
+                      for (int t = 0; t < 6; t++) pool.submit(() -> { try { start.await(); if (one) synchronized (Race.class) { InetAddress.getByName(h); }
+                          if (last(h) != want) old[one ? 1 : 0].incrementAndGet(); } catch (Exception x) { x.printStackTrace(); } finally { done.countDown(); } });
+                      done.await();
+                  }
+                  pool.shutdown();
+                  System.out.println("of " + rounds * 6 + " asks each: plain " + old[0] + " got the old address, one at a time first " + old[1]);
+                  System.exit(old[0].get() > 0 && old[1].get() == 0 ? 0 : 1);
+              }
+          }
+          J
+          javac Names.java Race.java && java -Dsun.net.inetaddr.ttl=1 -cp . Race | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}

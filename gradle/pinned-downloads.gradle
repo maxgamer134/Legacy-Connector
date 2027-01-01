@@ -1,7 +1,8 @@
 // The build inputs of gradle/pinned-downloads.tsv, fetched once, checked against their SHA-256 and kept.
 //
-// They are not Gradle dependencies on purpose. Gradle remembers a "404 not found" for an artifact for 24 hours (DefaultCachePolicy, missing artifacts),
-// so one bad answer of a server lasts a day, and a CI cache saved in that time hands it on to every later build. Here only files are remembered.
+// They are not Gradle dependencies on purpose. When a server says "not found" for a file of a module Gradle knows, Gradle keeps that answer for 24 hours
+// (DEFAULT_MISSING_ARTIFACT_RULE in DefaultCachePolicy, Gradle 9.9.0), so one bad answer of a server lasts a day, and a CI cache saved in that time hands it on to every
+// later build. Here only files are remembered.
 //
 // rootProject.ext.pinned.file('<id>'[, '<text its path must hold>'])   the file; a build that needs it fails when no server gives it
 // ./gradlew :loader:fetchPinnedDownloads                              fetches all of them (GitHub Actions: .github/actions/pinned-downloads)
@@ -102,7 +103,22 @@ class PinnedDownloads {
         return answers.collect { host, why -> "${host}: ${why}" }.join('; ') + " (asked ${PAUSES.size()} times)"
     }
 
+    /**
+     * Java keeps a server's address for 30 seconds, also from one build to the next in the same daemon, and drops it in two steps (InetAddress: first from expirySet,
+     * then from cache). A second thread asking between the two is given the old address once more. One thread at a time here: by the last round the old one is gone for all.
+     */
+    private static void lookUp(String host) {
+        synchronized (PinnedDownloads) {
+            try {
+                InetAddress.getByName(host)
+            } catch (UnknownHostException x) {
+                // the connection says it
+            }
+        }
+    }
+
     private String tryServer(Map e, String address) {
+        lookUp(new URI(address).host)
         def f = target(e)
         f.parentFile.mkdirs()
         def part = File.createTempFile(e.name, '.part', f.parentFile)

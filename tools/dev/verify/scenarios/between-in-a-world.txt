@@ -1,4 +1,5 @@
 # Mods of releases next to 1.4.7, 1.5.2 and 1.6.4, read with the name table of their own release: every block they registered is placed, the world is saved and opened again.
+# RedLogic registers its blocks through Immibis Core, under that mod's name: they are told apart by their classes.
 # judge: between-first and between-again show the same row of blocks.
 mods: 1.4.5 buildcraft-A-3.2.2
 mods: 1.5.1 Factorization-0.7.22
@@ -13,14 +14,17 @@ cmd /tp @s 8 153 -8 0 25
 wait 20
 js bt={};bt.B=Java.type("net.minecraft.core.registries.BuiltInRegistries").BLOCK;bt.P=Java.type("net.minecraft.core.BlockPos");bt.list=function(){var o=[];bt.B.forEach(function(b){var n=String(bt.B.getKey(b));if(!/^(minecraft|neoforge|legacyconnector|c):/.test(n))o.push([n,b]);});o.sort(function(a,b){return a[0]<b[0]?-1:1;});return o;};bt.at=function(i){return new bt.P((i%20)*2,150,Math.floor(i/20)*2);};"ready"
 js (function(){var r="";server.executeBlocking(function(){var l=server.overworld(),a=bt.list();for(var i=0;i<a.length;i++)l.setBlock(bt.at(i),a[i][1].defaultBlockState(),2);r="placed "+a.length;});log.info("BETWEEN "+r);return r;})()
-js bt.say=function(){var r="";server.executeBlocking(function(){var l=server.overworld(),a=bt.list(),there=0,te=0,ns={};for(var i=0;i<a.length;i++){ns[a[i][0].split(":")[0]]=1;if(l.getBlockState(bt.at(i)).getBlock()==a[i][1])there++;if(l.getBlockEntity(bt.at(i))!=null)te++;}r="blocks "+a.length+" there "+there+" with data "+te+" of "+Object.keys(ns).sort().join(",");});log.info("BETWEEN "+r);return r;};"ready"
+js bt.say=function(){var r="";server.executeBlocking(function(){var l=server.overworld(),a=bt.list(),there=0,te=0,ns={};for(var i=0;i<a.length;i++){if(l.getBlockState(bt.at(i)).getBlock()==a[i][1]){there++;var k=typeof a[i][1].legacy=="function"?String(a[i][1].legacy().getClass().getName()).split(".").slice(0,3).join("."):"other";ns[k]=(ns[k]||0)+1;}if(l.getBlockEntity(bt.at(i))!=null)te++;}r="blocks "+a.length+" there "+there+" with data "+te+" of "+Object.keys(ns).sort().map(function(k){return k+"="+ns[k];}).join(", ");});log.info("BETWEEN "+r);return r;};"ready"
 wait 40
 expect blocks [1-9][0-9]* there [1-9] :: bt.say()
-expect (?i)buildcraft :: bt.say()
-expect (?i)redlogic :: bt.say()
-expect (?i)factorization :: bt.say()
+expect buildcraft\.[A-Za-z0-9_.]*=[1-9] :: bt.say()
+expect mods\.immibis\.redlogic=[1-9] :: bt.say()
+expect factorization\.[A-Za-z0-9_.]*=[1-9] :: bt.say()
 shot between-first
 restart
-js bt={};bt.B=Java.type("net.minecraft.core.registries.BuiltInRegistries").BLOCK;bt.P=Java.type("net.minecraft.core.BlockPos");bt.list=function(){var o=[];bt.B.forEach(function(b){var n=String(bt.B.getKey(b));if(!/^(minecraft|neoforge|legacyconnector|c):/.test(n))o.push([n,b]);});o.sort(function(a,b){return a[0]<b[0]?-1:1;});return o;};bt.at=function(i){return new bt.P((i%20)*2,150,Math.floor(i/20)*2);};bt.say=function(){var r="";server.executeBlocking(function(){var l=server.overworld(),a=bt.list(),there=0,te=0,ns={};for(var i=0;i<a.length;i++){ns[a[i][0].split(":")[0]]=1;if(l.getBlockState(bt.at(i)).getBlock()==a[i][1])there++;if(l.getBlockEntity(bt.at(i))!=null)te++;}r="blocks "+a.length+" there "+there+" with data "+te+" of "+Object.keys(ns).sort().join(",");});log.info("BETWEEN "+r);return r;};"ready"
+js bt={};bt.B=Java.type("net.minecraft.core.registries.BuiltInRegistries").BLOCK;bt.P=Java.type("net.minecraft.core.BlockPos");bt.list=function(){var o=[];bt.B.forEach(function(b){var n=String(bt.B.getKey(b));if(!/^(minecraft|neoforge|legacyconnector|c):/.test(n))o.push([n,b]);});o.sort(function(a,b){return a[0]<b[0]?-1:1;});return o;};bt.at=function(i){return new bt.P((i%20)*2,150,Math.floor(i/20)*2);};bt.say=function(){var r="";server.executeBlocking(function(){var l=server.overworld(),a=bt.list(),there=0,te=0,ns={};for(var i=0;i<a.length;i++){if(l.getBlockState(bt.at(i)).getBlock()==a[i][1]){there++;var k=typeof a[i][1].legacy=="function"?String(a[i][1].legacy().getClass().getName()).split(".").slice(0,3).join("."):"other";ns[k]=(ns[k]||0)+1;}if(l.getBlockEntity(bt.at(i))!=null)te++;}r="blocks "+a.length+" there "+there+" with data "+te+" of "+Object.keys(ns).sort().map(function(k){return k+"="+ns[k];}).join(", ");});log.info("BETWEEN "+r);return r;};"ready"
 expect blocks [1-9][0-9]* there [1-9] :: bt.say()
+expect buildcraft\.[A-Za-z0-9_.]*=[1-9] :: bt.say()
+expect mods\.immibis\.redlogic=[1-9] :: bt.say()
+expect factorization\.[A-Za-z0-9_.]*=[1-9] :: bt.say()
 shot between-again
