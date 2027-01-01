@@ -1,0 +1,31 @@
+# KyleBeep/Legacy-Connector#889, RedPower 2.0pr6 (1.4.7). Second half of redpower147-energy: two battery boxes, one alone and one beside a motor, filled and then left without a battery,
+# so that nothing can fill them again. The day runs in both halves: RedPower takes its voltage anew only when the time of day changes. Both halves need VERIFY_EXTRA=-PshotLoadWorld=lc889e.
+# The world is the one redpower147-energy-saved left (VERIFY_KEEP_SAVES=1). Fails when a box comes back empty or with less than it was saved with.
+failures: all
+mods: 1.4.7 RedPowerCore-2.0pr6
+mods: 1.4.7 RedPowerMechanical-2.0pr6
+mods: 1.4.7 RedPowerDigital-2.0pr6
+mods: 1.4.7 RedPowerCompat-2.0pr6
+js dPos=Java.type('net.minecraft.core.BlockPos'); dTB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge'); 'ready'
+js dS=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p.serverLevel(),p));}catch(e){o='error '+e;}});log.info('FRAME '+o);return o;}; 'ready'
+js dField=function(t,n,v){var c=t.getClass();while(c!=null){try{var f=c.getDeclaredField(n);f.setAccessible(true);if(v!==undefined)f.set(t,v);return f.get(t);}catch(e){c=c.getSuperclass();}}return 'none';}; 'ready'
+js dT=function(w,x){var e=w.getBlockEntity(new dPos(x,149,6));return e==null?null:dTB.viewOf(e);}; 'ready'
+js dFile=function(){return server.getWorldPath(Java.type('net.minecraft.world.level.storage.LevelResource').ROOT).resolve('lc889-state.txt');}; 'ready'
+js dEnergy=function(w){var F=function(x){var t=dT(w,x);if(t==null)return null;return [Number(dField(t,'Storage')),Number(dField(dField(t,'cond'),'Vcap')).toFixed(1)];};return [F(-4),F(1)];}; 'ready'
+cmd /gamerule doDaylightCycle true
+js dNow=function(){return dS(function(w,p){var a=String(Java.type('java.nio.file.Files').readString(dFile())).trim().split(' ').map(Number),e=dEnergy(w),ok=a[0]>0&&a[1]>0&&e[0][0]===a[0]&&e[1][0]>0&&Math.abs(e[1][0]-a[1])<=50;return 'ENERGY '+ok+' saved '+a.join(' / ')+' now '+e.join(' / ')+' time '+w.getDayTime()+' tick '+w.getGameTime();});}; 'ready'
+js dAgain=function(){return dS(function(w,p){var B=Java.type('net.minecraft.world.level.block.entity.BlockEntity');return 'AGAIN '+[-4,1].map(function(x){var q=new dPos(x,149,6),b=w.getBlockEntity(q),c=B.loadStatic(q,w.getBlockState(q),b.saveWithFullMetadata(w.registryAccess()),w.registryAccess());return Number(dField(dTB.viewOf(b),'Storage'))+' '+(Number(dField(dTB.viewOf(c),'Storage'))===Number(dField(dTB.viewOf(b),'Storage')));}).join(' / ');});}; 'ready'
+expect ^ENERGY true :: dNow()
+expect ^AGAIN [1-9][0-9]* true / [1-9][0-9]* true$ :: dAgain()
+shot redpower147-energy-opened
+wait 200
+expect ^ENERGY true :: dNow()
+# shown, not judged: what a day that stands still does to the same boxes
+cmd /gamerule doDaylightCycle false
+wait 200
+js dNow()
+cmd /time set noon
+wait 20
+js dNow()
+wait 200
+js dNow()

@@ -1,0 +1,35 @@
+# KyleBeep/Legacy-Connector#889, RedPower 2.0pr6 (1.4.7). First half of redpower147-energy: two battery boxes, one alone and one beside a motor, filled and then left without a battery,
+# so that nothing can fill them again. The day runs in both halves: RedPower takes its voltage anew only when the time of day changes. Both halves need VERIFY_EXTRA=-PshotLoadWorld=lc889e.
+# Played with an OLD build of the layer; the second half opens the world it saves.
+failures: all
+mods: 1.4.7 RedPowerCore-2.0pr6
+mods: 1.4.7 RedPowerMechanical-2.0pr6
+mods: 1.4.7 RedPowerDigital-2.0pr6
+mods: 1.4.7 RedPowerCompat-2.0pr6
+js dPos=Java.type('net.minecraft.core.BlockPos'); dTB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge'); 'ready'
+js dS=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p.serverLevel(),p));}catch(e){o='error '+e;}});log.info('FRAME '+o);return o;}; 'ready'
+js dField=function(t,n,v){var c=t.getClass();while(c!=null){try{var f=c.getDeclaredField(n);f.setAccessible(true);if(v!==undefined)f.set(t,v);return f.get(t);}catch(e){c=c.getSuperclass();}}return 'none';}; 'ready'
+js dT=function(w,x){var e=w.getBlockEntity(new dPos(x,149,6));return e==null?null:dTB.viewOf(e);}; 'ready'
+js dFile=function(){return server.getWorldPath(Java.type('net.minecraft.world.level.storage.LevelResource').ROOT).resolve('lc889-state.txt');}; 'ready'
+js dEnergy=function(w){var F=function(x){var t=dT(w,x);if(t==null)return null;return [Number(dField(t,'Storage')),Number(dField(dField(t,'cond'),'Vcap')).toFixed(1)];};return [F(-4),F(1)];}; 'ready'
+cmd /gamerule doDaylightCycle true
+cmd /gamerule doMobSpawning false
+cmd /fill -8 148 -2 8 148 12 minecraft:stone
+cmd /fill -8 149 -2 8 156 12 minecraft:air
+cmd /tp @s -1.5 150 0.5 0 15
+cmd /setblock -4 149 6 redpowermachine:machine[meta=6]
+cmd /setblock 0 149 6 redpowermachine:machine[meta=7]
+cmd /setblock 1 149 6 redpowermachine:machine[meta=6]
+wait 20
+js dLoad=function(x,full){return dS(function(w,p){var t=dT(w,x),c=dField(t,'contents');if(!full){c[1]=null;return 'EMPTIED '+x;}var S=Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack'),M=t.getClass().getClassLoader().loadClass('com.eloraam.redpower.RedPowerMachine');c[1]=new S(M.getField('itemBatteryPowered').get(null),1,1);return 'BATTERY '+x;});}; 'ready'
+expect ^BATTERY -4$ :: dLoad(-4,true)
+expect ^BATTERY 1$ :: dLoad(1,true)
+expect within 60 ^FULL true :: dS(function(w,p){var e=dEnergy(w);return 'FULL '+(e[0][0]>900&&e[1][0]>700)+' '+e.join(' / ');})
+wait 40
+expect ^EMPTIED -4$ :: dLoad(-4,false)
+expect ^EMPTIED 1$ :: dLoad(1,false)
+wait 200
+expect ^KEPT [1-9][0-9]{2,},[0-9.]+ / [1-9][0-9]{2,},[0-9.]+ time :: dS(function(w,p){var e=dEnergy(w);Java.type('java.nio.file.Files').writeString(dFile(),e[0][0]+' '+e[1][0]);return 'KEPT '+e.join(' / ')+' time '+w.getDayTime();})
+shot redpower147-energy-saved
+js server.execute(function(){server.saveEverything(false,true,true);}); "saved"
+wait 60
