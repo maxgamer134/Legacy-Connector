@@ -1673,6 +1673,9 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         // (TileEntity.shouldRefresh), so a generator that casts the tile entity got the old block's.
         if (stale != null && (!stale.getType().isValid(state) || !stale.getBlockState().is(state.getBlock()))) {
             chunk.removeBlockEntity(p);
+        } else if (stale instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockEntity host && host.getBlockState() != state) {
+            // the same block in another state: 1.12 asked the tile entity whether it goes, and the block made the one of the new state
+            host.mcc$setBlockState(state, org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122.wrap(region));
         }
         if (!state.hasBlockEntity() || chunk.getBlockEntity(p) != null) return;
         var be = org.kylebeep.legacyconnector.core.SwappedTiles.make(p, state);

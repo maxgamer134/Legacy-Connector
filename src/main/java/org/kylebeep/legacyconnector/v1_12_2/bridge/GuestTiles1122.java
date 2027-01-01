@@ -195,7 +195,7 @@ public final class GuestTiles1122 {
     }
 
     private static boolean guestBeside(BlockState state, Level level, net.minecraft.core.BlockPos pos) {
-        if (!state.hasProperty(ChestBlock.TYPE) || state.getValue(ChestBlock.TYPE) == ChestType.SINGLE) return false;
+        if (!(state.getBlock() instanceof ChestBlock) || !state.hasProperty(ChestBlock.TYPE) || state.getValue(ChestBlock.TYPE) == ChestType.SINGLE) return false;
         var beside = pos.relative(ChestBlock.getConnectedDirection(state));
         return in(level.getBlockState(beside), level, beside) != null;
     }
@@ -215,7 +215,7 @@ public final class GuestTiles1122 {
     /** What a comparator reads, -1 for a block without a guest. */
     public static int signal(BlockState state, Level level, net.minecraft.core.BlockPos pos) {
         TileEntity tile = in(state, level, pos);
-        if (tile == null) return -1;
+        if (tile == null) return guestBeside(state, level, pos) ? Container.calcRedstoneFromInventory(chest(state, level, pos)) : -1;
         if (!(tile instanceof IInventory inventory)) return 0;
         return Container.calcRedstoneFromInventory(state.getBlock() instanceof ChestBlock ? chest(state, level, pos) : inventory);
     }

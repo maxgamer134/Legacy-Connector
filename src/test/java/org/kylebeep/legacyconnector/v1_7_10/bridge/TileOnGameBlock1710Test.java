@@ -300,9 +300,28 @@ class TileOnGameBlock1710Test {
         ((net.minecraft.core.MappedRegistry<?>) BuiltInRegistries.BLOCK).unfreeze();
         var host = new LegacyBlockEntity(AT, Blocks.FURNACE.defaultBlockState());
         var mine = machine().mcc$modern.defaultBlockState();
+        net.minecraft.core.Registry.register(BuiltInRegistries.BLOCK, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacytest", "left_machine"), mine.getBlock());
         assertTrue(LeftHost.replaced(host, mine));
         assertFalse(LeftHost.left(host, mine), "its onRemove sees to that");
     }
+
+    /** {@code BlockChest.getComparatorInputOverride} read the whole double chest, whichever half the comparator stands at. */
+    @Test
+    void aComparatorReadsBothHalves() throws Exception {
+        var chest = Blocks.CHEST.defaultBlockState();
+        BlockState left = chest.setValue(net.minecraft.world.level.block.ChestBlock.TYPE, net.minecraft.world.level.block.state.properties.ChestType.LEFT);
+        BlockPos beside = AT.relative(net.minecraft.world.level.block.ChestBlock.getConnectedDirection(left));
+        BlockState right = chest.setValue(net.minecraft.world.level.block.ChestBlock.TYPE, net.minecraft.world.level.block.state.properties.ChestType.RIGHT);
+        var level = BlocksLevel.withTiles(Map.of(AT, left, beside, right), false);
+        assertEquals(-1, GuestTiles1710.signal(left, level, AT), "the game's own affair");
+        var tile = new ModChest();
+        for (int slot = 0; slot < 27; slot++) tile.setInventorySlotContents(slot, ore(64));
+        world(level).setTileEntity(beside.getX(), beside.getY(), beside.getZ(), tile);
+        assertEquals(8, GuestTiles1710.signal(right, level, beside));
+        assertEquals(8, GuestTiles1710.signal(left, level, AT));
+    }
+
+    public static class ModChest extends legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityChest {}
 
     @Test
     void aHostCountsOnlyInItsOwnBlock() {

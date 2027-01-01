@@ -163,14 +163,14 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
     }
 
     /** The same legacy block got another state: its tile entity goes when that state has another kind, and the new one is made at once, as in 1.12. */
-    private void refreshFor(BlockState before, BlockState after) {
-        if (legacy == null || hosted != null || level == null || before == after) return;
+    private void refreshFor(BlockState before, BlockState after, legacyconnector.v1_12_2.net.minecraft.world.World world) {
+        if (legacy == null || hosted != null || world == null || before == after) return;
         var block = StatesBridge1122.legacyBlock(after);
         if (block == null || block != StatesBridge1122.legacyBlock(before)) return;
         boolean refresh;
         try {
             IBlockState placing = mcc$placingOf(block);
-            refresh = replaces(legacy, WorldBridge1122.wrap(level), legacy.getPos(), StatesBridge1122.toLegacy(before),
+            refresh = replaces(legacy, world, legacy.getPos(), StatesBridge1122.toLegacy(before),
                     placing != null ? placing : StatesBridge1122.toLegacy(after));
         } catch (RuntimeException | LinkageError e) {
             org.kylebeep.legacyconnector.core.degraded.LegacyCall.failed("shouldRefresh", legacy, e, null);
@@ -187,7 +187,7 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
         failed = false;
         pending = null;
         mcc$adoptPlacing();
-        legacy();
+        mcc$legacyForGeneration(world);
         org.kylebeep.legacyconnector.core.NeighbourUpdates.changed(this);
         tickerMayChange();
     }
@@ -196,9 +196,15 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
     @Override
     @SuppressWarnings("deprecation")
     public void setBlockState(net.minecraft.world.level.block.state.BlockState state) {
+        mcc$setBlockState(state, level == null ? null : WorldBridge1122.wrap(level));
+    }
+
+    /** As {@link #setBlockState}, in the world of a generator: an unfinished chunk tells its block entities nothing. */
+    @SuppressWarnings("deprecation")
+    public void mcc$setBlockState(BlockState state, legacyconnector.v1_12_2.net.minecraft.world.World world) {
         BlockState before = getBlockState();
         super.setBlockState(state);
-        refreshFor(before, state);
+        refreshFor(before, state, world);
         if (legacy == null) return;
         try {
             legacy.updateContainingBlockInfo();
