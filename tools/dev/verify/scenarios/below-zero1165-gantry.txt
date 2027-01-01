@@ -1,0 +1,99 @@
+# Create's gantry (1.16.5, Flywheel 0.2.5) below height 0, at 101 and above 256: Flywheel copied light for what moves between 0 and 255 only, so the
+# carriage was nearly black outside (PRF-32). The view is turned to the carriage
+# right before its brightness is read from the middle of the picture; what is as blue as the sky does not count.
+# Control: a build before the repair: dark at -59 and 261, lit at 101.
+# judge: three times the same carriage in full daylight, and once more at -59 after the world was opened again.
+mods: 1.16.5 create-mc1.16.5_v0.3.2g
+mods: 1.16.5 flywheel-1.16-0.2.5
+mods: 1.16.5 smallships-1.16.5-1.10.1
+world: minecraft:flat
+failures: all
+expect ^loaded true true$ :: 'loaded '+Java.type('net.neoforged.fml.ModList').get().isLoaded('create')+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('smallships')
+expect ^frozen false$ :: 'frozen '+server.tickRateManager().isFrozen()
+cmd /gamemode creative @s
+cmd /time set 6000
+cmd /gamerule doMobSpawning false
+js F=function(id,y){var r=null;mc.level.entitiesForRendering().forEach(function(e){if(String(e.getType())==id&&(y==null||Math.abs(e.getY()-y)<6))r=e;});return r;}; 'defined'
+js LUM=function(y){var o='none';mc.executeBlocking(function(){try{var g=F('entity.create.gantry_contraption',y);if(g==null){o='no gantry';return;}var i=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=i.getWidth(),h=i.getHeight(),s=0,n=0,red=0,blue=0;for(var a=-12;a<=12;a+=2)for(var b=-12;b<=12;b+=2){if(a*a<16&&b*b<16)continue;var p=i.getPixelRGBA((w/2+a)|0,(h/2+b)|0);red+=p&255;blue+=(p>>16)&255;s+=(p&255)+((p>>8)&255)+((p>>16)&255);n+=3;}i.close();var v=Math.round(s/n);var m=n/3;o=((blue-red)/m>40?'sky ':v>=70?'lit ':'dark ')+v;}catch(e){o='error '+e;}});return o;}; 'defined'
+js AIM=function(y){var g=F('entity.create.gantry_contraption',y);if(g==null)return 'no gantry';mc.player.lookAt(Java.type('net.minecraft.commands.arguments.EntityAnchorArgument$Anchor').EYES,g.getBoundingBox().getCenter());return 'aimed';}; 'defined'
+cmd /forceload add -24 -16 24 24
+wait 20
+cmd /fill -24 99 -6 24 99 14 minecraft:stone
+cmd /clear @s
+cmd /fill -12 101 8 12 101 8 create:gantry_shaft[facing=east]
+cmd /setblock -13 101 8 create:creative_motor[facing=east]
+cmd /tp @s 0.5 102 4.5 0 20
+wait 60
+cmd /item replace entity @s hotbar.4 with create:gantry_carriage
+wait 10
+slot 4
+useat 0 101 8
+slot 2
+useat 0 102 8
+expect within 10 ^gantry true$ :: 'gantry '+(F('entity.create.gantry_contraption',101)!=null)
+js (function(){var c=F('entity.create.gantry_contraption',101).getBoundingBox().getCenter(),r=function(v){return Math.round(v*100)/100;};mc.player.connection.sendCommand('tp @s '+r(c.x)+' 102 4.5 facing '+r(c.x)+' '+r(c.y)+' '+r(c.z));return 'centre '+c;})()
+wait 30
+js AIM(101)
+wait 2
+expect ^lit \d+$ :: LUM(101)
+js AIM(101)
+wait 2
+shot below-zero1165-gantry-at-101
+cmd /clear @s
+cmd /fill -12 -59 8 12 -59 8 create:gantry_shaft[facing=east]
+cmd /setblock -13 -59 8 create:creative_motor[facing=east]
+cmd /tp @s 0.5 -58 4.5 0 20
+wait 60
+cmd /item replace entity @s hotbar.4 with create:gantry_carriage
+wait 10
+slot 4
+useat 0 -59 8
+slot 2
+useat 0 -58 8
+expect within 10 ^gantry true$ :: 'gantry '+(F('entity.create.gantry_contraption',-59)!=null)
+js (function(){var c=F('entity.create.gantry_contraption',-59).getBoundingBox().getCenter(),r=function(v){return Math.round(v*100)/100;};mc.player.connection.sendCommand('tp @s '+r(c.x)+' -58 4.5 facing '+r(c.x)+' '+r(c.y)+' '+r(c.z));return 'centre '+c;})()
+wait 30
+js AIM(-59)
+wait 2
+expect ^lit \d+$ :: LUM(-59)
+js AIM(-59)
+wait 2
+shot below-zero1165-gantry-at-59-below
+# opened again while it is on its way: it moves on (or stands as a block at the end of its shaft), it is not gone
+reload
+wait 20
+js F=function(id,y){var r=null;mc.level.entitiesForRendering().forEach(function(e){if(String(e.getType())==id&&(y==null||Math.abs(e.getY()-y)<6))r=e;});return r;}; 'defined'
+js LUM=function(y){var o='none';mc.executeBlocking(function(){try{var g=F('entity.create.gantry_contraption',y);if(g==null){o='no gantry';return;}var i=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=i.getWidth(),h=i.getHeight(),s=0,n=0,red=0,blue=0;for(var a=-12;a<=12;a+=2)for(var b=-12;b<=12;b+=2){if(a*a<16&&b*b<16)continue;var p=i.getPixelRGBA((w/2+a)|0,(h/2+b)|0);red+=p&255;blue+=(p>>16)&255;s+=(p&255)+((p>>8)&255)+((p>>16)&255);n+=3;}i.close();var v=Math.round(s/n);var m=n/3;o=((blue-red)/m>40?'sky ':v>=70?'lit ':'dark ')+v;}catch(e){o='error '+e;}});return o;}; 'defined'
+js AIM=function(y){var g=F('entity.create.gantry_contraption',y);if(g==null)return 'no gantry';mc.player.lookAt(Java.type('net.minecraft.commands.arguments.EntityAnchorArgument$Anchor').EYES,g.getBoundingBox().getCenter());return 'aimed';}; 'defined'
+js STAND=function(y){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,P=Java.type('net.minecraft.core.BlockPos'),n=0;for(var x=-14;x<=14;x++)for(var b=y-1;b<=y+2;b++)for(var z=6;z<=10;z++)if(String(R.getKey(mc.level.getBlockState(new P(x,b,z)).getBlock()))=='create:gantry_carriage')n++;return n;}; 'defined'
+expect within 20 ^there 1$ :: 'there '+((F('entity.create.gantry_contraption',-59)!=null?1:0)+STAND(-59)).toFixed(0)
+expect ^on its way true$ :: 'on its way '+(F('entity.create.gantry_contraption',-59)!=null)
+js AIM(-59)
+wait 2
+expect ^lit \d+$ :: LUM(-59)
+js AIM(-59)
+wait 2
+shot below-zero1165-gantry-reopened
+cmd /forceload add -24 -16 24 24
+wait 20
+cmd /fill -24 259 -6 24 259 14 minecraft:stone
+cmd /clear @s
+cmd /fill -12 261 8 12 261 8 create:gantry_shaft[facing=east]
+cmd /setblock -13 261 8 create:creative_motor[facing=east]
+cmd /tp @s 0.5 262 4.5 0 20
+wait 60
+cmd /item replace entity @s hotbar.4 with create:gantry_carriage
+wait 10
+slot 4
+useat 0 261 8
+slot 2
+useat 0 262 8
+expect within 10 ^gantry true$ :: 'gantry '+(F('entity.create.gantry_contraption',261)!=null)
+js (function(){var c=F('entity.create.gantry_contraption',261).getBoundingBox().getCenter(),r=function(v){return Math.round(v*100)/100;};mc.player.connection.sendCommand('tp @s '+r(c.x)+' 262 4.5 facing '+r(c.x)+' '+r(c.y)+' '+r(c.z));return 'centre '+c;})()
+wait 30
+js AIM(261)
+wait 2
+expect ^lit \d+$ :: LUM(261)
+js AIM(261)
+wait 2
+shot below-zero1165-gantry-at-261
