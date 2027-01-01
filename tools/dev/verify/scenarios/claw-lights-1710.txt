@@ -1,0 +1,106 @@
+# Lamp layers of a worn 1.7.10 suit under shader packs: a part drawn once more, blended, with GL lighting off and the light held at full (SHRenderHelper.setupRenderHero).
+# judge: -claws, -claws-near: four claws around the player; without a pack their lamp cube sits inside the claw and only its face shows. Under a pack no claw may be covered
+#   by a whole red cube. -eyes: at night, the suit's eyes shine red, as bright as without a pack.
+failures: all
+mods: . sodium-neoforge-0.8.15
+mods: . iris-neoforge-1.8.14
+mods: . ferritecore-7.0.3
+mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
+world: minecraft:flat
+wait 60
+cmd /difficulty peaceful
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule announceAdvancements false
+cmd /time set 6000
+cmd /gamemode creative
+cmd /clear @s
+js mc.options.renderDistance().set(5); mc.options.pauseOnLostFocus=false; mc.options.bobView().set(false); 'options'
+cmd /fill -8 99 -8 8 99 8 minecraft:smooth_stone
+cmd /fill -8 100 -4 8 106 -4 minecraft:light_gray_concrete
+cmd /tp @s 0.0 100 0.5 0 0
+wait 20
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_FRONT); 'view'
+cmd /time set 6000
+cmd /clear @s
+wait 20
+expect ^suit doctor_octopus 4$ :: (function(){var r='none';server.executeBlocking(function(){try{var cl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader();var E=cl.loadClass('com.fiskmods.heroes.pack.HeroPackEngine');var eng=E.getField('INSTANCE').get(null);var Str=Java.type('java.lang.String');var H=cl.loadClass('com.fiskmods.heroes.common.hero.Hero');var IA=cl.loadClass('com.fiskmods.heroes.common.hero.ItemHeroArmor');var It=cl.loadClass('legacyconnector.v1_7_10.net.minecraft.item.Item');var h=H.getMethod('getHeroFromName',Str.class).invoke(null,'fiskheroes:doctor_octopus');var create=IA.getMethod('create',It,H,Java.type('boolean').class);var p=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(server.getPlayerList().getPlayers().get(0));var k=0;for(var i=0;i<4;i++){var it=h.getItem(i);if(it==null)continue;p.setCurrentItemOrArmor(4-i,create.invoke(null,it,h,false));k++;}r='suit doctor_octopus '+k;}catch(e){r='err '+e;}});return r;})()
+wait 30
+expect ^CLAWS 4$ :: (function(){var r='none';server.executeBlocking(function(){try{var cl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader();var K=cl.loadClass('com.fiskmods.heroes.common.interaction.key.KeyPressTentacles').getDeclaredConstructor().newInstance();var p=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(server.getPlayerList().getPlayers().get(0));var V=Java.type('com.fiskmods.heroes.common.data.var.Vars');if(V.TENTACLES.get(p)==null)K.receive(p,p,null,Java.type('legacyconnector.v1_7_10.cpw.mods.fml.relauncher.Side').SERVER);var t=V.TENTACLES.get(p);r='CLAWS '+(t==null?0:t.size());}catch(e){r='err '+e;}});return r;})()
+wait 80
+expect ^OUT 4 1 true$ :: (function(){var V=Java.type('com.fiskmods.heroes.common.data.var.Vars'),p=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(mc.player),t=V.TENTACLES.get(p);return 'OUT '+(t==null?0:t.size())+' '+Math.round(V.TENTACLE_EXTEND_TIMER.get(p))+' '+!server.tickRateManager().isFrozen();})()
+js mc.options.fov().set(70); 1
+look 0 0
+wait 10
+shot claws-none
+js mc.options.fov().set(30); 1
+wait 5
+shot claws-near-none
+cmd /clear @s
+wait 40
+expect ^suit reverse_flash 4$ :: (function(){var r='none';server.executeBlocking(function(){try{var cl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader();var E=cl.loadClass('com.fiskmods.heroes.pack.HeroPackEngine');var eng=E.getField('INSTANCE').get(null);var Str=Java.type('java.lang.String');var H=cl.loadClass('com.fiskmods.heroes.common.hero.Hero');var IA=cl.loadClass('com.fiskmods.heroes.common.hero.ItemHeroArmor');var It=cl.loadClass('legacyconnector.v1_7_10.net.minecraft.item.Item');var h=H.getMethod('getHeroFromName',Str.class).invoke(null,'fiskheroes:reverse_flash');var create=IA.getMethod('create',It,H,Java.type('boolean').class);var p=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(server.getPlayerList().getPlayers().get(0));var k=0;for(var i=0;i<4;i++){var it=h.getItem(i);if(it==null)continue;p.setCurrentItemOrArmor(4-i,create.invoke(null,it,h,false));k++;}r='suit reverse_flash '+k;}catch(e){r='err '+e;}});return r;})()
+wait 25
+js server.executeBlocking(function(){Java.type('com.fiskmods.heroes.common.data.var.Vars').MASK_OPEN.set(Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(server.getPlayerList().getPlayers().get(0)),false);}); Java.type('com.fiskmods.heroes.common.data.var.Vars').MASK_OPEN.set(Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(mc.player),false); 'set'
+wait 40
+cmd /time set 18000
+js mc.options.fov().set(30); 1
+look 0 0
+wait 40
+shot eyes-none
+expect ^PACK on true :: (function(){var r='NOPACK';mc.executeBlocking(function(){try{var F=Java.type('java.nio.file.Files'),H=Java.type('java.util.HexFormat'),M=Java.type('java.security.MessageDigest');var p=mc.gameDirectory.toPath().resolve('shaderpacks/ComplementaryReimagined_r5.10.1.zip');F.createDirectories(p.getParent());var s=new (Java.type('java.net.URI'))('https://cdn.modrinth.com/data/HVnmMxH1/versions/fokAwHpM/ComplementaryReimagined_r5.10.1.zip').toURL().openStream();var b=s.readAllBytes();s.close();var h=H.of().formatHex(M.getInstance('SHA-1').digest(b));if(h!='7fc947d1e7032616e39d6adf8a7c5e6fc171b807'){r='NOPACK hash '+h;return;}F.write(p,b);var I=Java.type('net.irisshaders.iris.Iris'),c=I.getIrisConfig();c.setShaderPackName('ComplementaryReimagined_r5.10.1.zip');c.setShadersEnabled(true);c.save();I.reload();r='PACK on '+I.isPackInUseQuick();}catch(e){r='NOPACK '+e;}});log.info(r);return r;})()
+wait 200
+cmd /time set 6000
+cmd /clear @s
+wait 20
+expect ^suit doctor_octopus 4$ :: (function(){var r='none';server.executeBlocking(function(){try{var cl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader();var E=cl.loadClass('com.fiskmods.heroes.pack.HeroPackEngine');var eng=E.getField('INSTANCE').get(null);var Str=Java.type('java.lang.String');var H=cl.loadClass('com.fiskmods.heroes.common.hero.Hero');var IA=cl.loadClass('com.fiskmods.heroes.common.hero.ItemHeroArmor');var It=cl.loadClass('legacyconnector.v1_7_10.net.minecraft.item.Item');var h=H.getMethod('getHeroFromName',Str.class).invoke(null,'fiskheroes:doctor_octopus');var create=IA.getMethod('create',It,H,Java.type('boolean').class);var p=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(server.getPlayerList().getPlayers().get(0));var k=0;for(var i=0;i<4;i++){var it=h.getItem(i);if(it==null)continue;p.setCurrentItemOrArmor(4-i,create.invoke(null,it,h,false));k++;}r='suit doctor_octopus '+k;}catch(e){r='err '+e;}});return r;})()
+wait 30
+expect ^CLAWS 4$ :: (function(){var r='none';server.executeBlocking(function(){try{var cl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader();var K=cl.loadClass('com.fiskmods.heroes.common.interaction.key.KeyPressTentacles').getDeclaredConstructor().newInstance();var p=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(server.getPlayerList().getPlayers().get(0));var V=Java.type('com.fiskmods.heroes.common.data.var.Vars');if(V.TENTACLES.get(p)==null)K.receive(p,p,null,Java.type('legacyconnector.v1_7_10.cpw.mods.fml.relauncher.Side').SERVER);var t=V.TENTACLES.get(p);r='CLAWS '+(t==null?0:t.size());}catch(e){r='err '+e;}});return r;})()
+wait 80
+expect ^OUT 4 1 true$ :: (function(){var V=Java.type('com.fiskmods.heroes.common.data.var.Vars'),p=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(mc.player),t=V.TENTACLES.get(p);return 'OUT '+(t==null?0:t.size())+' '+Math.round(V.TENTACLE_EXTEND_TIMER.get(p))+' '+!server.tickRateManager().isFrozen();})()
+js mc.options.fov().set(70); 1
+look 0 0
+wait 10
+shot claws-comp
+js mc.options.fov().set(30); 1
+wait 5
+shot claws-near-comp
+cmd /clear @s
+wait 40
+expect ^suit reverse_flash 4$ :: (function(){var r='none';server.executeBlocking(function(){try{var cl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader();var E=cl.loadClass('com.fiskmods.heroes.pack.HeroPackEngine');var eng=E.getField('INSTANCE').get(null);var Str=Java.type('java.lang.String');var H=cl.loadClass('com.fiskmods.heroes.common.hero.Hero');var IA=cl.loadClass('com.fiskmods.heroes.common.hero.ItemHeroArmor');var It=cl.loadClass('legacyconnector.v1_7_10.net.minecraft.item.Item');var h=H.getMethod('getHeroFromName',Str.class).invoke(null,'fiskheroes:reverse_flash');var create=IA.getMethod('create',It,H,Java.type('boolean').class);var p=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(server.getPlayerList().getPlayers().get(0));var k=0;for(var i=0;i<4;i++){var it=h.getItem(i);if(it==null)continue;p.setCurrentItemOrArmor(4-i,create.invoke(null,it,h,false));k++;}r='suit reverse_flash '+k;}catch(e){r='err '+e;}});return r;})()
+wait 25
+js server.executeBlocking(function(){Java.type('com.fiskmods.heroes.common.data.var.Vars').MASK_OPEN.set(Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(server.getPlayerList().getPlayers().get(0)),false);}); Java.type('com.fiskmods.heroes.common.data.var.Vars').MASK_OPEN.set(Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(mc.player),false); 'set'
+wait 40
+cmd /time set 18000
+js mc.options.fov().set(30); 1
+look 0 0
+wait 40
+shot eyes-comp
+expect ^PACK on true :: (function(){var r='NOPACK';mc.executeBlocking(function(){try{var F=Java.type('java.nio.file.Files'),H=Java.type('java.util.HexFormat'),M=Java.type('java.security.MessageDigest');var p=mc.gameDirectory.toPath().resolve('shaderpacks/BSL_v10.1.9.zip');F.createDirectories(p.getParent());var s=new (Java.type('java.net.URI'))('https://cdn.modrinth.com/data/Q1vvjJYV/versions/UOovZBcu/BSL_v10.1.9.zip').toURL().openStream();var b=s.readAllBytes();s.close();var h=H.of().formatHex(M.getInstance('SHA-1').digest(b));if(h!='ca1e7c1ca62e131dec5fc2955f103066be92e92d'){r='NOPACK hash '+h;return;}F.write(p,b);var I=Java.type('net.irisshaders.iris.Iris'),c=I.getIrisConfig();c.setShaderPackName('BSL_v10.1.9.zip');c.setShadersEnabled(true);c.save();I.reload();r='PACK on '+I.isPackInUseQuick();}catch(e){r='NOPACK '+e;}});log.info(r);return r;})()
+wait 200
+cmd /time set 6000
+cmd /clear @s
+wait 20
+expect ^suit doctor_octopus 4$ :: (function(){var r='none';server.executeBlocking(function(){try{var cl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader();var E=cl.loadClass('com.fiskmods.heroes.pack.HeroPackEngine');var eng=E.getField('INSTANCE').get(null);var Str=Java.type('java.lang.String');var H=cl.loadClass('com.fiskmods.heroes.common.hero.Hero');var IA=cl.loadClass('com.fiskmods.heroes.common.hero.ItemHeroArmor');var It=cl.loadClass('legacyconnector.v1_7_10.net.minecraft.item.Item');var h=H.getMethod('getHeroFromName',Str.class).invoke(null,'fiskheroes:doctor_octopus');var create=IA.getMethod('create',It,H,Java.type('boolean').class);var p=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(server.getPlayerList().getPlayers().get(0));var k=0;for(var i=0;i<4;i++){var it=h.getItem(i);if(it==null)continue;p.setCurrentItemOrArmor(4-i,create.invoke(null,it,h,false));k++;}r='suit doctor_octopus '+k;}catch(e){r='err '+e;}});return r;})()
+wait 30
+expect ^CLAWS 4$ :: (function(){var r='none';server.executeBlocking(function(){try{var cl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader();var K=cl.loadClass('com.fiskmods.heroes.common.interaction.key.KeyPressTentacles').getDeclaredConstructor().newInstance();var p=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(server.getPlayerList().getPlayers().get(0));var V=Java.type('com.fiskmods.heroes.common.data.var.Vars');if(V.TENTACLES.get(p)==null)K.receive(p,p,null,Java.type('legacyconnector.v1_7_10.cpw.mods.fml.relauncher.Side').SERVER);var t=V.TENTACLES.get(p);r='CLAWS '+(t==null?0:t.size());}catch(e){r='err '+e;}});return r;})()
+wait 80
+expect ^OUT 4 1 true$ :: (function(){var V=Java.type('com.fiskmods.heroes.common.data.var.Vars'),p=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(mc.player),t=V.TENTACLES.get(p);return 'OUT '+(t==null?0:t.size())+' '+Math.round(V.TENTACLE_EXTEND_TIMER.get(p))+' '+!server.tickRateManager().isFrozen();})()
+js mc.options.fov().set(70); 1
+look 0 0
+wait 10
+shot claws-bsl
+js mc.options.fov().set(30); 1
+wait 5
+shot claws-near-bsl
+cmd /clear @s
+wait 40
+expect ^suit reverse_flash 4$ :: (function(){var r='none';server.executeBlocking(function(){try{var cl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader();var E=cl.loadClass('com.fiskmods.heroes.pack.HeroPackEngine');var eng=E.getField('INSTANCE').get(null);var Str=Java.type('java.lang.String');var H=cl.loadClass('com.fiskmods.heroes.common.hero.Hero');var IA=cl.loadClass('com.fiskmods.heroes.common.hero.ItemHeroArmor');var It=cl.loadClass('legacyconnector.v1_7_10.net.minecraft.item.Item');var h=H.getMethod('getHeroFromName',Str.class).invoke(null,'fiskheroes:reverse_flash');var create=IA.getMethod('create',It,H,Java.type('boolean').class);var p=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(server.getPlayerList().getPlayers().get(0));var k=0;for(var i=0;i<4;i++){var it=h.getItem(i);if(it==null)continue;p.setCurrentItemOrArmor(4-i,create.invoke(null,it,h,false));k++;}r='suit reverse_flash '+k;}catch(e){r='err '+e;}});return r;})()
+wait 25
+js server.executeBlocking(function(){Java.type('com.fiskmods.heroes.common.data.var.Vars').MASK_OPEN.set(Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(server.getPlayerList().getPlayers().get(0)),false);}); Java.type('com.fiskmods.heroes.common.data.var.Vars').MASK_OPEN.set(Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(mc.player),false); 'set'
+wait 40
+cmd /time set 18000
+js mc.options.fov().set(30); 1
+look 0 0
+wait 40
+shot eyes-bsl
