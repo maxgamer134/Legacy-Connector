@@ -151,6 +151,9 @@ public final class ClientEvents1122 {
         bus.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> legacyconnector.v1_12_2.net.minecraft.client.renderer.RenderGlobal.mcc$tick());
         bus.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> tickRenderer());
         bus.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> MeshReplaced1122.look());
+        bus.addListener((net.neoforged.neoforge.event.level.LevelEvent.Unload e) -> {
+            if (e.getLevel().isClientSide()) legacyconnector.v1_12_2.net.minecraftforge.client.MinecraftForgeClient.clearRenderCache();
+        });
         bus.addListener(net.neoforged.bus.api.EventPriority.LOWEST, org.kylebeep.legacyconnector.v1_7_10.client.LegacyFog::keepFogColor);
         bus.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> ClientGui1122.tickManual());
         bus.addListener((net.neoforged.neoforge.client.event.ScreenEvent.Opening e) -> ClientGui1122.leaveAssigned(e.getNewScreen()));
