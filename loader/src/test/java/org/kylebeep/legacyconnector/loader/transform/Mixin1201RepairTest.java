@@ -251,6 +251,49 @@ class Mixin1201RepairTest implements Opcodes {
         assertEquals(null, st.resignedCasts.get("m/OtherAccess.getTheModel()Lnet/minecraft/client/model/PufferfishBigModel;"));
     }
 
+    /** A command argument type implements an interface of Brigadier: whether that has the field is known, so an accessor of a gone field does not stay. */
+    @Test
+    void anAccessorOfAGoneFieldBelowALibraryInterfaceDoesNotStay() {
+        // Brigadier's interface as the game's class loader has it; these tests run without the library
+        ClassNode argument = new ClassNode();
+        argument.version = V17;
+        argument.access = ACC_PUBLIC | ACC_ABSTRACT | ACC_INTERFACE;
+        argument.name = "com/mojang/brigadier/arguments/ArgumentType";
+        argument.superName = "java/lang/Object";
+        var w = new org.objectweb.asm.ClassWriter(0);
+        argument.accept(w);
+        Thread thread = Thread.currentThread();
+        ClassLoader before = thread.getContextClassLoader();
+        thread.setContextClassLoader(new ClassLoader(before) {
+            @Override
+            protected Class<?> findClass(String name) throws ClassNotFoundException {
+                if (!name.equals("com.mojang.brigadier.arguments.ArgumentType")) throw new ClassNotFoundException(name);
+                byte[] b = w.toByteArray();
+                return defineClass(name, b, 0, b.length);
+            }
+        });
+        try {
+            goneFieldsOfTheSlotArgument();
+        } finally {
+            thread.setContextClassLoader(before);
+        }
+    }
+
+    private static void goneFieldsOfTheSlotArgument() {
+        String slot = "net/minecraft/commands/arguments/SlotArgument";
+        for (String field : List.of("SLOTS", "GONE")) {
+            ClassNode n = mixin("m/SlotNames", slot);
+            MethodNode get = new MethodNode(ACC_PUBLIC | org.objectweb.asm.Opcodes.ACC_ABSTRACT, "slotNames", "()Ljava/util/Map;", null, null);
+            AnnotationNode accessor = new AnnotationNode("Lorg/spongepowered/asm/mixin/gen/Accessor;");
+            accessor.values = new ArrayList<>(List.of("value", field));
+            get.invisibleAnnotations = new ArrayList<>(List.of(accessor));
+            n.methods.add(get);
+            assertEquals(List.of("slotNames()Ljava/util/Map;"), Mixin1201.removeUnresolvableAccessors(n, List.of(slot), new Mc1201Hierarchy()), field);
+        }
+        Mc1201Tables.Call row = Mc1201Tables.get().calls.get(slot + ".$get$SLOTS()Ljava/util/Map;");
+        assertEquals("slots", row.helperName(), "the slot names have a helper, which the accessor's callers reach");
+    }
+
     @Test
     void anInvokerWithoutAValueThatLostItsTargetGoesAndTheAccessorsStay() {
         // Balm's screen accessor: @Invoker callRenderSlot(PoseStack, Slot) (1.21.1: renderSlot(GuiGraphics, Slot)) beside @Accessor getImageWidth

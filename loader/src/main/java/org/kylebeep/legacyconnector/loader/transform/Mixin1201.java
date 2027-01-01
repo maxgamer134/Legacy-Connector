@@ -4754,20 +4754,45 @@ final class Mixin1201 {
     }
 
     /**
-     * The descriptors of the methods called {@code name} on a library class the index does not hold or on any class above it, by reflection without
-     * initializing anything; null when the loader cannot see the class.
+     * The same for a field ({@code name:desc}): a command argument type implements Brigadier's interface, and an accessor of a field it lost was "unknown",
+     * stayed, and failed its whole mixin in the game ({@code AbstractMethodError} at each call).
      */
-    static List<String> libraryMethodsNamed(String owner, String name) {
-        Class<?> k = null;
+    static Boolean libraryHasField(String owner, String key) {
+        Class<?> k = libraryClass(owner);
+        if (k == null) return null;
+        try {
+            java.util.ArrayDeque<Class<?>> todo = new java.util.ArrayDeque<>(java.util.List.of(k));
+            while (!todo.isEmpty()) {
+                Class<?> c = todo.pop();
+                for (java.lang.reflect.Field f : c.getDeclaredFields()) if ((f.getName() + ":" + Type.getDescriptor(f.getType())).equals(key)) return true;
+                if (c.getSuperclass() != null) todo.push(c.getSuperclass());
+                for (Class<?> i : c.getInterfaces()) todo.push(i);
+            }
+            return false;
+        } catch (LinkageError | SecurityException e) {
+            return null;
+        }
+    }
+
+    /** A library class, not initialized; null when the loader cannot see it. */
+    private static Class<?> libraryClass(String owner) {
         for (ClassLoader loader : new ClassLoader[] {Mixin1201.class.getClassLoader(), Thread.currentThread().getContextClassLoader()}) {
             if (loader == null) continue;
             try {
-                k = Class.forName(owner.replace('/', '.'), false, loader);
-                break;
+                return Class.forName(owner.replace('/', '.'), false, loader);
             } catch (ClassNotFoundException | LinkageError e) {
                 // try the next loader
             }
         }
+        return null;
+    }
+
+    /**
+     * The descriptors of the methods called {@code name} on a library class the index does not hold or on any class above it, by reflection without
+     * initializing anything; null when the loader cannot see the class.
+     */
+    static List<String> libraryMethodsNamed(String owner, String name) {
+        Class<?> k = libraryClass(owner);
         if (k == null) return null;
         try {
             List<String> out = new java.util.ArrayList<>();
@@ -4808,8 +4833,7 @@ final class Mixin1201 {
             // a JDK interface above the target (MobEffectInstance implements Comparable): its methods are known by reflection, so the answer stays definite
             if (method && owner.startsWith("java/")) return jdkHasMethod(owner, key);
             // a library class above the target (FriendlyByteBuf extends netty's ByteBuf): known by reflection when the loader sees the library
-            if (method) return libraryHasMethod(owner, key);
-            return null;
+            return method ? libraryHasMethod(owner, key) : libraryHasField(owner, key);
         }
         if ((method ? mm.methods() : mm.fields()).contains(key)) return true;
         if (!method && PUT_BACK_FIELDS.contains(owner + "." + key)) return true;

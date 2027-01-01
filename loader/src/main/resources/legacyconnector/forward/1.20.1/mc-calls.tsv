@@ -3510,6 +3510,9 @@ net/minecraft/world/level/block/entity/BaseContainerBlockEntity	$set$itemHandler
 net/minecraft/world/level/block/entity/ChestBlockEntity	$get$chestHandler	()Llegacyconnector/v1_20_1/net/minecraftforge/common/util/LazyOptional;	ContainerHandlers1201	chestHandler	-
 net/minecraft/world/level/block/entity/ChestBlockEntity	$set$chestHandler	(Llegacyconnector/v1_20_1/net/minecraftforge/common/util/LazyOptional;)V	ContainerHandlers1201	setChestHandler	-
 
+# the names and numbers of the single slots a command can name: a map up to 1.20.4, a list of slot ranges since (an accessor of a library reads it every tick)
+net/minecraft/commands/arguments/SlotArgument	$get$SLOTS	()Ljava/util/Map;	CommandArgCompat	slots	(Lnet/minecraft/commands/arguments/SlotArgument;)Ljava/util/Map;
+
 # up to 1.20.1 a sprite lookup on an atlas not stitched yet answered null (TextureStitchEvent.Pre); 1.20.2 throws
 net/minecraft/client/renderer/texture/TextureAtlas	getSprite	(Lnet/minecraft/resources/ResourceLocation;)Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;	org/kylebeep/legacyconnector/v1_19_2/migrate/ClientGaps1192	getSprite	-
 
