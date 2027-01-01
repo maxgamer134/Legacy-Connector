@@ -42,6 +42,8 @@
     "UniversalTweaksDimensionUnloadMixin",
     "AstralCollision1165Mixin",
     "AstralCollisionLithium1165Mixin",
+    "LithiumSolidBoxesMixin",
+    "LithiumSolidEntitiesMixin",
     "FabricTagsLoadedOnceMixin",
     "PlayerAddedReachFabricMixin",
     "LivingEntityAddedStepHeightFabricMixin",
