@@ -188,6 +188,7 @@ public final class PlacesChecks {
     /** Whether the block's class has tile entities, and whether the game's piston pushes it. */
     public static Map<String, Object> pushes() throws Exception {
         GameForTests.boot();
+        ((net.minecraft.core.MappedRegistry<?>) net.minecraft.core.registries.BuiltInRegistries.BLOCK).unfreeze();
         var new12 = new Some1122();
         new12.setRegistryName(new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation("pushes", "some"));
         var host12 = new org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122EntityBlock(new12, net.minecraft.world.level.block.state.BlockBehaviour.Properties.of());
