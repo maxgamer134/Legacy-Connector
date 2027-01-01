@@ -624,8 +624,10 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
     }
 
     public boolean isBlocking() {
-        var p = mcc$player();
-        return p.isBlocking() || org.kylebeep.legacyconnector.v1_7_10.bridge.EventBridge1710.legacyBlocking(p); // a mod's sword held up, no shield to the game
+        if (mcc$player().isBlocking()) return true;
+        // whatever is in use says so itself, from its first tick on: a shield counts for the game after five, a sword never
+        ItemStack using = getItemInUse();
+        return using != null && using.getItem() != null && using.getItem().getItemUseAction(using) == legacyconnector.v1_7_10.net.minecraft.item.EnumAction.block;
     }
 
     /** Whether this player may hurt {@code other}: the server's player-versus-player setting, then the teams (friendly fire); never for a fake player. */
