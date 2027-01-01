@@ -488,7 +488,7 @@
     "EntityTypeUnreadMixin",
     "BlockEntityTileData1122Mixin",
     "ItemStackForgeCapsMixin",
-    "OldForgeStackCapsMixin", "OldEffectModifiersMixin", "AttributeInstanceOldIdsMixin",
+    "OldForgeStackCapsMixin", "OldEffectModifiersMixin", "EffectNames1201Mixin", "AttributeInstanceOldIdsMixin",
     "ItemStackDefaultHideFlags1201Mixin",
     "ItemStackLegacyViewMixin",
     "ItemStackStreamCodecCapsMixin",
