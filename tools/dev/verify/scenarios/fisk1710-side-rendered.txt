@@ -4,6 +4,7 @@
 # base method. Checks: the place holds the hook; a bedrock face toward stone is culled while the player is not intangible and drawn while it is (vanilla
 # culling and the legacy method), a stone face toward stone stays culled (stone can be phased through), and nothing changes once the flag is cleared.
 mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
+web: raw.githubusercontent.com
 cmd /fill -4 148 -4 4 148 8 minecraft:stone
 cmd /setblock 0 150 4 minecraft:bedrock
 cmd /setblock 0 150 5 minecraft:stone
