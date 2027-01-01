@@ -9,7 +9,6 @@ mods: 1.20.1 railcraft-reborn-1.20.1-1.1.10
 mods: . jei__jei-1.21.1-neoforge
 mods: . mezzconfig__mezz_config-1.21.1-neoforge
 cmd /tp @s 0.5 150 0.5
-wait 120
-expect ^arc [1-9] :: (function(){var R=Java.type('mezz.jei.common.Internal').getJeiRuntime();var RL=Java.type('net.minecraft.resources.ResourceLocation');var t=R.getJeiHelpers().getRecipeType(RL.parse('immersiveengineering:arc_furnace')).orElse(null);if(t==null)return 'no type';return 'arc '+R.getRecipeManager().createRecipeLookup(t).get().count();})()
+expect within 21 ^arc [1-9] :: (function(){var R=Java.type('mezz.jei.common.Internal').getJeiRuntime();var RL=Java.type('net.minecraft.resources.ResourceLocation');var t=R.getJeiHelpers().getRecipeType(RL.parse('immersiveengineering:arc_furnace')).orElse(null);if(t==null)return 'no type';return 'arc '+R.getRecipeManager().createRecipeLookup(t).get().count();})()
 logabsent Duplicate key immersiveengineering:recycling
 logabsent Caught an error from mod plugin.*immersiveengineering

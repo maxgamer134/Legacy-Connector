@@ -1,0 +1,21 @@
+# KyleBeep/Legacy-Connector#717, 1.12.2: block states that name a vanilla model by a name 1.21.1 no longer has (fence_gate_closed, redstone_dot)
+# got the missing model. Every state of three mods' blocks is asked for its model.
+# judge: -blocks: two mud brick fence gates (closed, open) and a line of gold powder, nothing in purple and black.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh old-model-names1122
+mods: 1.12.2 betternether-0.1.8.3
+mods: 1.12.2 mysticalworld-1.12.2-1.9.2
+mods: 1.12.2 NaturesAura-r17
+# needed by the two above
+mods: 1.12.2 mysticallib-1.12.2-1.9.0
+mods: . Patchouli-1.21.1-93
+cmd /gamemode creative @s
+cmd /time set 6000
+cmd /fill -8 148 -4 8 148 8 minecraft:stone
+expect ^OLD NAMES states [1-9][0-9]+ missing 0$ :: (function(){var out='not run';mc.executeBlocking(function(){try{var B=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,mm=mc.getModelManager(),sh=mm.getBlockModelShaper(),n=0,bad=[],seen={};B.forEach(function(b){var k=B.getKey(b);if(['betternether','mysticalworld','naturesaura'].indexOf(''+k.getNamespace())<0||(''+b.defaultBlockState().getRenderShape())!='MODEL')return;seen[''+k.getNamespace()]=1;b.getStateDefinition().getPossibleStates().forEach(function(s){n++;if(sh.getBlockModel(s)===mm.getMissingModel())bad.push(''+s);});});out='OLD NAMES states '+n+' missing '+bad.length+(Object.keys(seen).length==3?'':' only '+Object.keys(seen))+(bad.length?' '+bad.slice(0,12).join(', '):'');}catch(e){out='error '+e;}});log.info(out);return out;})()
+cmd /setblock 0 149 4 mysticalworld:mud_brick_fence_gate
+cmd /setblock 2 149 4 mysticalworld:mud_brick_fence_gate[meta=4]
+cmd /fill -2 149 2 2 149 2 naturesaura:gold_powder
+cmd /tp @s 0.5 150 -0.5 0 30
+wait 60
+shot old-model-names1122-blocks
+logabsent Unable to load model: 'minecraft:block/

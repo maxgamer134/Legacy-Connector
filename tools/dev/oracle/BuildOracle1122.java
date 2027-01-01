@@ -43,7 +43,7 @@ public class BuildOracle1122 {
     static final Set<String> registryInners = new TreeSet<>();
     static final String PREFIX = "lcoracle1122/";
     /** The runtime's collector for the oracle's registries (the shim's registries are read-only views of the modern game's). */
-    static final String HELPER = "org/kylepitcock/legacyconnector/v1_12_2/OracleRegistry1122";
+    static final String HELPER = "org/kylebeep/legacyconnector/v1_12_2/OracleRegistry1122";
     static final Set<String> REGISTRY_TYPES = Set.of("net/minecraft/util/registry/RegistryNamespaced", "net/minecraft/util/registry/RegistrySimple",
             "net/minecraft/util/registry/RegistryNamespacedDefaultedByKey", "net/minecraft/util/registry/IRegistry",
             "net/minecraft/util/registry/RegistryDefaulted");

@@ -1,0 +1,44 @@
+# The Betweenlands 3.9.6 (1.12.2): its screen shader (runs while one of its lights is near) leaves the picture as bright as it is without it. It takes a
+# tenth off wherever it finds a repeller shield nearer than the world. The shield's depth is a texture made by TextureUtil.allocateTexture, which in
+# 1.12.2 limits it to its only level (GL_TEXTURE_MAX_LEVEL 0); without that limit it is incomplete and the shader reads 0, the nearest depth there is.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh betweenlands316-world-shader
+failures: all
+mods: 1.12.2 TheBetweenlands-3.9.6
+js mc.options.renderDistance().set(8); mc.options.broadcastOptions(); mc.options.hideGui=true; 'hidden'
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -30 148 -10 30 148 30 minecraft:stone
+cmd /fill -30 149 -10 30 165 30 minecraft:air
+cmd /tp @s 0.5 149 -1.5 0 5
+wait 60
+# the state the event's first and last listener would find, as the game has it
+js mask316={}; (function(){var P=Java.type('net.neoforged.bus.api.EventPriority'),B=Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS,E=Java.type('net.neoforged.neoforge.client.event.RenderLevelStageEvent'),G=Java.type('org.lwjgl.opengl.GL11');[['first','HIGHEST'],['last','LOWEST']].forEach(function(k){B.addListener(P[k[1]],false,E.class,function(e){if(String(e.getStage()).indexOf('after_level')>=0)mask316[k[0]]='mask '+G.glGetBoolean(2930)+' scissor '+G.glIsEnabled(3089)+' blend '+G.glIsEnabled(3042)+' cull '+G.glIsEnabled(2884)+' target '+G.glGetInteger(36006)+' main '+mc.getMainRenderTarget().frameBufferId;});});})(); 'listening'
+# what the mod's depth textures hold in the middle of the sky and of the ground
+js depth316=function(){var r='';mc.executeBlocking(function(){try{var G=Java.type('org.lwjgl.opengl.GL11'),G2=Java.type('org.lwjgl.opengl.GL20'),W=Java.type('thebetweenlands.client.render.shader.ShaderHelper').INSTANCE.getWorldShader(),old=G.glGetInteger(32873);var read=function(n,id,what,parts){if(id<0)return n+' none';G.glBindTexture(3553,id);var w=G.glGetTexLevelParameteri(3553,0,4096),h=G.glGetTexLevelParameteri(3553,0,4097),f=G.glGetTexLevelParameteri(3553,0,4099),a=new (Java.type('float[]'))(w*h*parts),lo=9,hi=-9;G.glGetTexImage(3553,0,what,5126,a);for(var i=parts-1;i<a.length;i+=parts*97){lo=Math.min(lo,a[i]);hi=Math.max(hi,a[i]);}return n+' id '+id+' '+w+'x'+h+' format '+f+' min '+G.glGetTexParameteri(3553,10241)+' maxlevel '+G.glGetTexParameteri(3553,33085)+' compare '+G.glGetTexParameteri(3553,34892)+' from '+lo.toFixed(4)+' to '+hi.toFixed(4);};var S=W.getRepellerShieldBuffer(),P=W.getGasParticleBuffer();r=read('world',W.getDepthBuffer().getGlTextureId(),6402,1)+' | '+read('shield',S.getDepthTexture(),6402,1)+' | '+read('shieldalpha',S.getDiffuseTexture(),6408,4)+' | '+read('gas',P.getDepthTexture(),6402,1)+' | '+read('gasalpha',P.getDiffuseTexture(),6408,4);G.glBindTexture(3553,old);for(var p=1;p<3000;p++){if(!G2.glIsProgram(p))continue;var l=G2.glGetUniformLocation(p,'s_repellerShield_depth');if(l<0)continue;r+=' | program '+p;['s_diffuse','s_diffuse_depth','s_repellerShield','s_repellerShield_depth','s_gasParticles','s_gasParticles_depth','u_fogMode','u_lightSourcesAmount'].forEach(function(n){var q=G2.glGetUniformLocation(p,n);r+=' '+n+'='+(q<0?'none':G2.glGetUniformi(p,q));});}}catch(e){r='err '+e;}});return r;}; 'ready'
+js sky316=function(){var r='';mc.executeBlocking(function(){var i=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),p=i.getPixelRGBA(Math.floor(i.getWidth()*0.97),Math.floor(i.getHeight()*0.1));i.close();r=[p&255,p>>8&255,p>>16&255];});return r;}; 'ready'
+# the block textures' own settings and how grainy the far floor is (the difference of neighbouring pixels): the same with and without the light
+js atlas316=function(name){var r='';mc.executeBlocking(function(){try{var G=Java.type('org.lwjgl.opengl.GL11'),old=G.glGetInteger(32873),A=mc.getTextureManager().getTexture(Java.type('net.minecraft.world.inventory.InventoryMenu').BLOCK_ATLAS);G.glBindTexture(3553,A.getId());var kept=Java.type('org.kylebeep.legacyconnector.v1_7_10.client.LegacyTextureFilters').of(A);r='kept '+(kept===null?'none':kept[0]+'/'+kept[1])+' id '+A.getId()+' min '+G.glGetTexParameteri(3553,10241)+' mag '+G.glGetTexParameteri(3553,10240)+' base '+G.glGetTexParameteri(3553,33084)+' maxlevel '+G.glGetTexParameteri(3553,33085)+' lod '+G.glGetTexParameterf(3553,33082)+'..'+G.glGetTexParameterf(3553,33083)+' bias '+G.glGetTexParameterf(3553,34049)+' width1 '+G.glGetTexLevelParameteri(3553,1,4096);G.glBindTexture(3553,old);var I=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=I.getWidth(),h=I.getHeight(),y=Math.floor(h*0.56),sum=0;for(var x=Math.floor(w*0.3);x<w*0.7;x++)sum+=Math.abs((I.getPixelRGBA(x|0,y|0)&255)-(I.getPixelRGBA((x+1)|0,y|0)&255));I.close();r+=' grain '+(sum/(w*0.4)).toFixed(2);}catch(e){r='err '+e;}});log.info('ATLAS '+name+' '+r+' option '+mc.options.mipmapLevels().get());return r;}; 'ready'
+js atlasBefore=atlas316('without'); atlasBefore
+js before316=sky316(); 'without '+before316.join(' ')
+shot betweenlands316-world-shader-without
+cmd /setblock 6 150 4 thebetweenlands:mud_tower_beam_relay[meta=5]
+cmd /setblock -6 150 4 thebetweenlands:mud_tower_beam_relay[meta=13]
+wait 100
+js log.info('WORLDSHADER first '+mask316.first+' | last '+mask316.last); mask316.first
+js depthline316=depth316(); log.info('WORLDSHADER '+depthline316); depthline316
+shot betweenlands316-world-shader-with
+js atlasWith=atlas316('with'); atlasWith
+expect ^SKY true :: (function(){var a=before316,b=sky316(),r='SKY '+(Math.abs(a[0]-b[0])<=3&&Math.abs(a[1]-b[1])<=3&&Math.abs(a[2]-b[2])<=3)+' without '+a.join(' ')+' with '+b.join(' ');log.info(r);return r;})()
+expect shield id .* maxlevel 0 .* from 1\.0000 to 1\.0000 \| shieldalpha :: depthline316
+cmd /setblock 6 150 4 minecraft:air
+cmd /setblock -6 150 4 minecraft:air
+wait 100
+shot betweenlands316-world-shader-after
+js atlasAfter=atlas316('after'); atlasAfter
+# the mod's ring overlay sets the block textures' filter while it draws and puts it back: the far floor keeps its smaller pictures (0.2; 3.6 without them)
+expect ^GRAIN true :: (function(){var g=[atlasBefore,atlasWith,atlasAfter].map(function(s){return parseFloat(String(s).split('grain ')[1]);});return 'GRAIN '+(Math.max(g[0],g[1],g[2])<1&&String(atlasAfter).indexOf('kept none')===0)+' '+g.join(' ')+' '+atlasAfter;})()
+js mc.options.hideGui=false; 'shown'

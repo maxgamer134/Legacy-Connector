@@ -1,0 +1,45 @@
+# AbyssalCraft 1.11.3 for 1.12.2 (#133): no block state and no item draws the missing texture where it is seen; statues, altars and machines draw, and the Necronomicon
+# and the machines open their screens.
+# judge: statues and altars drawn with their models (not cubes), machines with their fronts; each screen has its background and slots, no magenta;
+# the Necronomicon shows a book page with readable text.
+# The mod's own models give faces nobody sees the undefined texture #-1 (altars, pedestals, crystal clusters): the 192 states and 44 items counted below.
+mods: 1.12.2 AbyssalCraft-1.12.2-1.11.3
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /time set noon
+cmd /gamerule doDaylightCycle false
+cmd /fill -14 148 -6 14 148 12 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 0
+wait 40
+expect ^abyssalcraft states [1-9][0-9]+ missing 192 items [1-9][0-9]+ missing 44$ :: (function(){var out='not run';mc.executeBlocking(function(){try{var BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');var RS=Java.type('net.minecraft.util.RandomSource');var D=Java.type('net.minecraft.core.Direction');var IS=Java.type('net.minecraft.world.item.ItemStack');var ds=[null];D.values().forEach?D.values().forEach(function(d){ds.push(d);}):0;if(ds.length==1)for each(var d in Java.from(D.values()))ds.push(d);var bad=[],items=[],n=0,m=0;var sh=mc.getBlockRenderer().getBlockModelShaper();var ir=mc.getItemRenderer();var F=Java.type('java.lang.Float');var ms=mc.getModelManager().getMissingModel().getParticleIcon();var miss=function(q){var v=q.getVertices(),w=v.length/4,u=0,t=0;for(var c=0;c<4;c++){u+=F.intBitsToFloat(v[c*w+4])/4;t+=F.intBitsToFloat(v[c*w+5])/4;}return u>=ms.getU0()&&u<=ms.getU1()&&t>=ms.getV0()&&t<=ms.getV1();};var scan=function(model,st){for(var i=0;i<ds.length;i++){var it=model.getQuads(st,ds[i],RS.create(1)).iterator();while(it.hasNext())if(miss(it.next()))return true;}return false;};BR.BLOCK.forEach(function(b){var k=String(BR.BLOCK.getKey(b));if(k.indexOf('abyssalcraft:')!=0)return;var ss=b.getStateDefinition().getPossibleStates();for(var i=0;i<ss.size();i++){var s=ss.get(i);if(String(s.getRenderShape())!='MODEL')continue;n++;try{if(scan(sh.getBlockModel(s),s))bad.push(k.substring(13)+'#'+i);}catch(x){bad.push(k+'#'+i+' '+x);}}});BR.ITEM.forEach(function(it){var k=String(BR.ITEM.getKey(it));if(k.indexOf('abyssalcraft:')!=0)return;m++;try{var s=new IS(it);var mod=ir.getModel(s,mc.level,mc.player,0);if(!mod.isCustomRenderer()&&scan(mod,null))items.push(k.substring(13));}catch(x){items.push(k+' '+x);}});out='abyssalcraft states '+n+' missing '+bad.length+' items '+m+' missing '+items.length;log.info('[abyssalcraft] block states with the missing texture: '+bad.slice(0,150).join(' '));log.info('[abyssalcraft] items with the missing texture: '+items.slice(0,150).join(' '));}catch(e){out='error '+e;}});log.info(out);return out;})()
+expect ^abyssalcraft statues 14 placed [1-9][0-9]+ unknown  : .*$ :: (function(){var r=server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');var RL=Java.type('net.minecraft.resources.ResourceLocation');var BP=Java.type('net.minecraft.core.BlockPos');var l=server.overworld();var ns=[];BR.BLOCK.keySet().forEach(function(k){if(k.getNamespace()=='abyssalcraft'&&/statue|altar|pedestal|energyrelay|odb$|crate$|transmutator$|crystallizer$|materializer$|psdl$|head$/.test(k.getPath()))ns.push(k.getPath());});ns.sort();var n=0,no=[];for(var i=0;i<ns.length;i++){var b=BR.BLOCK.getOptional(RL.fromNamespaceAndPath('abyssalcraft',ns[i])).orElse(null);if(b==null){no.push(ns[i]);continue;}l.setBlock(new BP(9-2*(i%10),149+2*Math.floor(i/10),9),b.defaultBlockState(),2);n++;}var st=0;['statue','decorativestatue'].forEach(function(k,row){var b=BR.BLOCK.get(RL.fromNamespaceAndPath('abyssalcraft',k)),q=b.getStateDefinition().getProperty('meta');for(var m=0;m<7;m++){var w=q==null?null:q.getValue(''+m).orElse(null);if(w!=null&&l.setBlock(new BP(6-2*m,155+2*row,9),b.defaultBlockState().setValue(q,w),2))st++;}});return 'abyssalcraft statues '+st+' placed '+n+' unknown '+no.join(',')+' : '+ns.join(' ');}catch(e){return 'error '+e;}}})).get();log.info(r);return r;})()
+wait 40
+js (function(){mc.executeBlocking(function(){mc.getWindow().setWindowed(1280,720);});return "asked";})()
+wait 20
+js (function(){mc.executeBlocking(function(){mc.options.guiScale().set(3);mc.resizeDisplay();});return "asked";})()
+expect within 10 ^window 1280x720 scale 3$ :: (function(){var w=mc.getWindow();return "window "+w.getWidth()+"x"+w.getHeight()+" scale "+w.getGuiScale();})()
+look 0 -20
+wait 20
+shot abyssalcraft-blocks
+cmd /setblock 0 149 2 abyssalcraft:transmutator
+wait 10
+useat 0 149 2
+wait 20
+expect ^transmutator screen (?!none).+ :: (function(){var s=mc.screen;var r='transmutator screen '+(s==null?'none':s.getClass().getName()+' '+(s.legacy?s.legacy().getClass().getSimpleName():''));log.info(r);return r;})()
+shot abyssalcraft-transmutator
+js mc.setScreen(null); "closed"
+wait 10
+cmd /setblock 0 149 2 minecraft:air
+cmd /give @s abyssalcraft:necronomicon
+wait 10
+useitem
+wait 40
+expect ^necronomicon screen (?!none).+ :: (function(){var s=mc.screen;var r='necronomicon screen '+(s==null?'none':s.getClass().getName()+' '+(s.legacy?s.legacy().getClass().getSimpleName():''));log.info(r);return r;})()
+shot abyssalcraft-necronomicon
+expect ^pressed 3 -> (?!none|ERR).+ :: (function(){var r='not run';mc.executeBlocking(function(){try{var s=mc.screen,g=s.legacy(),t=null,F=Java.type('legacyconnector.v1_12_2.net.minecraft.client.gui.GuiScreen').class.getDeclaredField('buttonList');F.setAccessible(true);F.get(g).forEach(function(b){if(b.id==3&&b.visible)t=b;});if(t==null){r='pressed 3 -> none';return;}s.mouseClicked(t.x+t.width/2,t.y+t.height/2,0);var n=mc.screen;r='pressed 3 -> '+(n==null?'none':n.legacy().getClass().getSimpleName());}catch(e){r='ERR '+e;}});log.info(r);return r;})()
+wait 20
+shot abyssalcraft-necronomicon-information
+expect ^pressed 8 -> (?!none|ERR|GuiNecronomicon$).+ :: (function(){var r='not run';mc.executeBlocking(function(){try{var s=mc.screen,g=s.legacy(),t=null,F=Java.type('legacyconnector.v1_12_2.net.minecraft.client.gui.GuiScreen').class.getDeclaredField('buttonList');F.setAccessible(true);F.get(g).forEach(function(b){if(b.id==8&&b.visible)t=b;});if(t==null){r='pressed 8 -> none';return;}s.mouseClicked(t.x+t.width/2,t.y+t.height/2,0);var n=mc.screen;r='pressed 8 -> '+(n==null?'none':n.legacy().getClass().getSimpleName());}catch(e){r='ERR '+e;}});log.info(r);return r;})()
+wait 20
+shot abyssalcraft-necronomicon-page
+js mc.setScreen(null); "closed"

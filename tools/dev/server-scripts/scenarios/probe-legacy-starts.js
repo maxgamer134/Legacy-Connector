@@ -1,5 +1,5 @@
 // Dev probe: generates a square of chunks in the overworld and lists the structure starts of legacy world generators
-// (witchesandmore:legacy/... etc., recorded by LegacyGeneratorStructures) found in them, and the biomes seen.
+// (witchesandmore:... etc., recorded by LegacyGeneratorStructures) found in them, and the biomes seen.
 if (typeof PROBED === "undefined" && tick >= 150) {
   PROBED = true;
   var RK = Java.type("net.minecraft.resources.ResourceKey"), RL = Java.type("net.minecraft.resources.ResourceLocation"), Regs = Java.type("net.minecraft.core.registries.Registries");

@@ -1,0 +1,5 @@
+{"suite": "opencomputers1710-boots",
+ "jars": [
+  {"line": ["1.7.10", "OpenComputers-MC1.7.10-1.8.10"], "file": "OpenComputers-MC1.7.10-1.8.10+667626d-universal.jar", "project": "YiAbZis2", "version": "YY5V1Q9b", "size": 16883767, "sha1": "941e764972930012dd03e083cf55e26c49d95fb6", "sha512": "814f7f38bb4cfbfd1b267744b38de119ca03caa7d20d5d0160274c99a394c73f1ac3d0758ad4f9514e4f5fb4eb7a3ee17788bb3084672b7198737fbd712100bf", "url": "https://cdn.modrinth.com/data/YiAbZis2/versions/YY5V1Q9b/OpenComputers-MC1.7.10-1.8.10%2B667626d-universal.jar"}
+ ],
+ "missing": []}

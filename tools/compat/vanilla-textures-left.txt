@@ -1,0 +1,19 @@
+# Vanilla textures that no longer exist and that the layer does not replace: NAME REASON (read by vanilla_texture_names.py).
+gui/stream_indicator the Twitch indicator, no successor
+gui/title/mojang the loading screen logo, a larger picture today that the game registers itself
+gui/container/recipe_background 1.12.2 only, no successor
+gui/container/legacy_smithing 1.20.1 only (the smithing table without templates), no successor
+gui/presets/chaos preview of a customized world preset, removed with that world type
+gui/presets/delight preview of a customized world preset, removed with that world type
+gui/presets/drought preview of a customized world preset, removed with that world type
+gui/presets/luck preview of a customized world preset, removed with that world type
+gui/presets/madness preview of a customized world preset, removed with that world type
+gui/presets/water preview of a customized world preset, removed with that world type
+items/skull_creeper flat head icon, heads are drawn as models today
+items/skull_skeleton flat head icon, heads are drawn as models today
+items/skull_steve flat head icon, heads are drawn as models today
+items/skull_wither flat head icon, heads are drawn as models today
+items/skull_zombie flat head icon, heads are drawn as models today
+items/banner_base banners are drawn as models today
+items/banner_overlay banners are drawn as models today
+items/bed beds are drawn as models today

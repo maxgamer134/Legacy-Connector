@@ -35,7 +35,7 @@ if (tick == 10) CASES.forEach(function (c) {
 if (tick == 400) CASES.forEach(function (c) { out(c.t + " phase " + c.ph + " y=" + c.cy + ": non-air in chamber box before=" + c.before + " after=" + countBox(c.cx, c.cy, c.cz) + " ground(y=0) air=" + lv().getBlockState(new BP(c.cx, 0, c.cz)).isAir()); });
 // probe of the rewritten read: what the layer answers for the floor column of each chamber (shim World, BuildHeight helper)
 if (tick == 380) {
-  var LW = Java.type("legacyconnector.v1_7_10.net.minecraft.world.World"), BH = Java.type("org.kylepitcock.legacyconnector.v1_7_10.bridge.BuildHeight");
+  var LW = Java.type("legacyconnector.v1_7_10.net.minecraft.world.World"), BH = Java.type("org.kylebeep.legacyconnector.v1_7_10.bridge.BuildHeight");
   var lw = LW.mcc$wrap(lv());
   CASES.forEach(function (c) {
     var b = BH.floorBlock(lw, c.cx, 0, c.cz), at0 = lw.getBlock(c.cx, 0, c.cz);

@@ -1,0 +1,5 @@
+{"suite": "ownitems1122-uel",
+ "jars": [
+  {"line": ["1.12.2", "appliedenergistics2-v1.0.5.jar"], "file": "appliedenergistics2-v1.0.5.jar", "project": "DoVxy2ZW", "version": "HsrDByTp", "size": 4474009, "sha1": "0fd85c4e8142790ca7c3457d90a8c7465fafc972", "sha512": "e0563814ba083e3249b4cb1a760333f57263cfbd71fb91883e3e2fa9f35438f9d545f70bc78428a041fb0f2ee2e29d38fbd4c9532f963176b222852e237dbd77", "url": "https://cdn.modrinth.com/data/DoVxy2ZW/versions/HsrDByTp/appliedenergistics2-v1.0.5.jar"}
+ ],
+ "missing": []}

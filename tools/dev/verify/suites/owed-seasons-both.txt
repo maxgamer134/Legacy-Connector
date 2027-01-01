@@ -1,0 +1,7 @@
+# One mod installed for 1.7.10 and for 1.12.2: both load, each layer keeps its own saved data under the mod's one name, no handler fails each tick.
+# expect: mods_failed == 0
+# expect: blocks_problems == 0
+# reject-log: ClassCastException|keeps failing|coremod plugin \S+ of \S+ failed
+# control-log: Loading 2 legacy mod
+1.7.10 SereneSeasons-1.7.10-1.2.18.jar
+1.12.2 SereneSeasons-1.12.2-1.2.18-universal.jar

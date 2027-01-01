@@ -1,0 +1,5 @@
+{"suite": "midnight1122-tour",
+ "jars": [
+  {"line": ["1.12.2", "themidnight-0.3.5"], "file": "themidnight-0.3.5.jar", "project": "f12ixI8d", "version": "SDyMoN0t", "size": 12695175, "sha1": "2198e4b9b383c78a3a65ddd450e9065520d36b6e", "sha512": "e55670be1b2e232ee5f5fc8d3454ba02c3c79ed477957231f29a15bb5d0fa440094f01b58527c79306c230db3e4df24b88121a369abca93aa4bf8bb4489dc540", "url": "https://cdn.modrinth.com/data/f12ixI8d/versions/SDyMoN0t/themidnight-0.3.5.jar"}
+ ],
+ "missing": []}

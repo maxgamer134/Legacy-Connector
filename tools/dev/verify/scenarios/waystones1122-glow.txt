@@ -1,0 +1,23 @@
+# Waystones (1.12.2): the runes of a waystone the player knows glow in the dark. The renderer draws them a second time with EntityRenderer.disableLightmap
+# and turns the lightmap on again after it. A waystone is known to the player who placed it.
+# judge: the runes are bright, the stone around them and the walls of the closed box stay dark (one torch behind the player).
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh waystones1122-glow
+mods: 1.12.2 Waystones_1.12.2
+cmd /gamemode creative @s
+cmd /time set 18000
+cmd /fill -5 149 -5 5 156 5 minecraft:stone hollow
+cmd /setblock 0 150 4 minecraft:redstone_torch
+cmd /tp @s 0.5 150 2.5 180 40
+cmd /item replace entity @s weapon.mainhand with waystones:waystone
+wait 40
+use
+wait 20
+expect ^(placed|none).* :: (function(){var BP=Java.type('net.minecraft.core.BlockPos'),r='none';for(var x=-2;x<=2;x++)for(var z=-4;z<=3;z++){var s=''+mc.level.getBlockState(new BP(x,150,z));if(s.indexOf('waystone')>=0)r='placed '+x+' '+z+' '+s;}return r+' screen '+mc.screen;})()
+expect ^named :: (function(){var r='';mc.executeBlocking(function(){var s=mc.screen;if(s==null){r='named already';return;}try{'Glow'.split('').forEach(function(c){s.charTyped(c,0);});s.keyPressed(257,28,0);if(mc.screen!=null)s.keyPressed(335,28,0);r='named '+mc.screen;}catch(e){r='error '+e;}});return r;})()
+wait 20
+expect ^closed :: (function(){mc.executeBlocking(function(){if(mc.screen!=null)mc.setScreen(null);});return 'closed '+mc.screen;})()
+cmd /item replace entity @s weapon.mainhand with minecraft:air
+cmd /tp @s 0.5 150 2.5 180 15
+wait 20
+shot waystones1122-glow
+logabsent Block entity renderer .* failed

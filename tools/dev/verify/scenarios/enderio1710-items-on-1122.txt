@@ -1,0 +1,49 @@
+# 1.12.2 Ender IO answering 1.7.10 add-ons, in a client (compat/enderio/EnderIO1710On1122): the 1.7.10 mod list has the entry, and every old item and
+# block name bound to a 1.12.2 one has a translated name and a model with a texture (painted blocks without paint have none in 1.12.2 either). The
+# names 1.12.2 has no item for are listed: the AE2 and OpenComputers conduits (neither mod is here), fluids and technical blocks. Shots: the
+# bridged items in the inventory, 36 at a time. The recipes the add-ons send are in sj1710-on-enderio1122 and enderio1710-imc-on-1122.
+# Run: SEARCH_EXTRA=<folder of these jars> tools/dev/verify-client.sh enderio1710-items-on-1122
+mods: 1.7.10 SimplyJetpacks-MC1.7.10-1.5.3.jar
+mods: 1.7.10 EnderCore-1.7.10-0.2.0.40_beta.jar
+mods: 1.7.10 CoFHCore-[1.7.10]3.1.4-329.jar
+mods: 1.12.2 EnderIO-1.12.2-5.3.72.jar
+mods: 1.12.2 EnderIO-endergy-1.12.2-5.3.72.jar
+mods: 1.12.2 EnderCore-1.12.2-0.5.78.jar
+mods: . jei-1.21.1-neoforge-19.70
+world: minecraft:flat
+wait 40
+cmd /gamerule fallDamage false
+cmd /gamemode survival @s
+expect ^MOD true EnderIO \S.* 1\.7\.10-\S+ host=Ender IO$ :: (function(){var out='not run';try{var L=Java.type('legacyconnector.v1_7_10.cpw.mods.fml.common.Loader');var c=L.instance().getIndexedModList().get('EnderIO');out='MOD '+L.isModLoaded('EnderIO')+' '+c.getModId()+' '+c.getName()+' '+c.getVersion()+' host='+Java.type('net.neoforged.fml.ModList').get().getModContainerById('enderio').get().getModInfo().getDisplayName();}catch(e){out='ERR '+e;}log.info('SCENARIO '+out);return out;})()
+expect ^BRIDGED total=1\d\d ok=\d+ badnames=0  badicons=0  noitem=itemMEConduit:0,itemMEConduit:1,itemOCConduit:0,(block[A-Z][a-z_]+:0,){7}blockLightNode:0,blockConduitBundle:0,blockPaintedDoubleSlab:0$ :: (function(){var out='not run';try{var IB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge');var K=Java.type('java.lang.Class').forName('org.kylebeep.legacyconnector.compat.enderio.EnderIO1710On1122');var DS=[null].concat(Java.from(Java.type('net.minecraft.core.Direction').values())),RS=Java.type('net.minecraft.util.RandomSource');var ok=0,names=[],icons=[],none=[],all=[];for(var fn of ['ITEMS','BLOCKS']){var f=K.getDeclaredField(fn);f.setAccessible(true);for(var e of f.get(null).entrySet()){var it=IB.byName('EnderIO:'+e.getKey());for(var m=0;m<e.getValue().length;m++){if(e.getValue()[m]==null)continue;var s=it==null?null:IB.toModern(it,1,m);if(s==null||s.isEmpty()){names.push(e.getKey()+':'+m+'=none');continue;}all.push(s);var n=String(s.getHoverName().getString());if(n==''||/^(item|tile|block|enderio)[.:]/.test(n)||/\.name$/.test(n))names.push(e.getKey()+':'+m+'='+n);var mo=mc.getItemRenderer().getModel(s,mc.level,mc.player,0);var q=0,bad=mo==mc.getModelManager().getMissingModel();if(!mo.isCustomRenderer())for(var pass of mo.getRenderPasses(s,true))for(var d of DS){for(var u of pass.getQuads(null,d,RS.create(42))){q++;if(String(u.getSprite().contents().name()).indexOf('missingno')>=0)bad=true;}}if(s.is(Java.type('net.minecraft.world.item.Items').BARRIER))none.push(e.getKey()+':'+m);else if(String(e.getKey()).indexOf('blockPainted')<0&&(bad||(q==0&&!mo.isCustomRenderer())))icons.push(e.getKey()+':'+m+(q==0?'=empty':''));else ok++;}}}out='BRIDGED total='+all.length+' ok='+ok+' badnames='+names.length+' '+names.slice(0,12).join(',')+' badicons='+icons.length+' '+icons.slice(0,40).join(',')+' noitem='+none.join(',');}catch(e){out='ERR '+e;}log.info('SCENARIO '+out);return out;})()
+expect ^GIVEN :: (function(){var out='not run';try{var IB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge');var K=Java.type('java.lang.Class').forName('org.kylebeep.legacyconnector.compat.enderio.EnderIO1710On1122');var DS=[null].concat(Java.from(Java.type('net.minecraft.core.Direction').values())),RS=Java.type('net.minecraft.util.RandomSource');var ok=0,names=[],icons=[],none=[],all=[];for(var fn of ['ITEMS','BLOCKS']){var f=K.getDeclaredField(fn);f.setAccessible(true);for(var e of f.get(null).entrySet()){var it=IB.byName('EnderIO:'+e.getKey());for(var m=0;m<e.getValue().length;m++){if(e.getValue()[m]==null)continue;var s=it==null?null:IB.toModern(it,1,m);if(s==null||s.isEmpty()){names.push(e.getKey()+':'+m+'=none');continue;}all.push(s);}}}server.executeBlocking(function(){var inv=server.getPlayerList().getPlayers().get(0).getInventory();inv.clearContent();for(var i=0;i<36&&i+0<all.length;i++)inv.setItem(i,all[i+0]);});out='GIVEN '+all.length;}catch(e){out='ERR '+e;}log.info('SCENARIO '+out);return out;})()
+wait 5
+inv
+wait 10
+shot enderio1710-items-1
+wait 1
+expect ^GIVEN :: (function(){var out='not run';try{var IB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge');var K=Java.type('java.lang.Class').forName('org.kylebeep.legacyconnector.compat.enderio.EnderIO1710On1122');var DS=[null].concat(Java.from(Java.type('net.minecraft.core.Direction').values())),RS=Java.type('net.minecraft.util.RandomSource');var ok=0,names=[],icons=[],none=[],all=[];for(var fn of ['ITEMS','BLOCKS']){var f=K.getDeclaredField(fn);f.setAccessible(true);for(var e of f.get(null).entrySet()){var it=IB.byName('EnderIO:'+e.getKey());for(var m=0;m<e.getValue().length;m++){if(e.getValue()[m]==null)continue;var s=it==null?null:IB.toModern(it,1,m);if(s==null||s.isEmpty()){names.push(e.getKey()+':'+m+'=none');continue;}all.push(s);}}}server.executeBlocking(function(){var inv=server.getPlayerList().getPlayers().get(0).getInventory();inv.clearContent();for(var i=0;i<36&&i+36<all.length;i++)inv.setItem(i,all[i+36]);});out='GIVEN '+all.length;}catch(e){out='ERR '+e;}log.info('SCENARIO '+out);return out;})()
+wait 5
+inv
+wait 10
+shot enderio1710-items-2
+wait 1
+expect ^GIVEN :: (function(){var out='not run';try{var IB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge');var K=Java.type('java.lang.Class').forName('org.kylebeep.legacyconnector.compat.enderio.EnderIO1710On1122');var DS=[null].concat(Java.from(Java.type('net.minecraft.core.Direction').values())),RS=Java.type('net.minecraft.util.RandomSource');var ok=0,names=[],icons=[],none=[],all=[];for(var fn of ['ITEMS','BLOCKS']){var f=K.getDeclaredField(fn);f.setAccessible(true);for(var e of f.get(null).entrySet()){var it=IB.byName('EnderIO:'+e.getKey());for(var m=0;m<e.getValue().length;m++){if(e.getValue()[m]==null)continue;var s=it==null?null:IB.toModern(it,1,m);if(s==null||s.isEmpty()){names.push(e.getKey()+':'+m+'=none');continue;}all.push(s);}}}server.executeBlocking(function(){var inv=server.getPlayerList().getPlayers().get(0).getInventory();inv.clearContent();for(var i=0;i<36&&i+72<all.length;i++)inv.setItem(i,all[i+72]);});out='GIVEN '+all.length;}catch(e){out='ERR '+e;}log.info('SCENARIO '+out);return out;})()
+wait 5
+inv
+wait 10
+shot enderio1710-items-3
+wait 1
+expect ^GIVEN :: (function(){var out='not run';try{var IB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge');var K=Java.type('java.lang.Class').forName('org.kylebeep.legacyconnector.compat.enderio.EnderIO1710On1122');var DS=[null].concat(Java.from(Java.type('net.minecraft.core.Direction').values())),RS=Java.type('net.minecraft.util.RandomSource');var ok=0,names=[],icons=[],none=[],all=[];for(var fn of ['ITEMS','BLOCKS']){var f=K.getDeclaredField(fn);f.setAccessible(true);for(var e of f.get(null).entrySet()){var it=IB.byName('EnderIO:'+e.getKey());for(var m=0;m<e.getValue().length;m++){if(e.getValue()[m]==null)continue;var s=it==null?null:IB.toModern(it,1,m);if(s==null||s.isEmpty()){names.push(e.getKey()+':'+m+'=none');continue;}all.push(s);}}}server.executeBlocking(function(){var inv=server.getPlayerList().getPlayers().get(0).getInventory();inv.clearContent();for(var i=0;i<36&&i+108<all.length;i++)inv.setItem(i,all[i+108]);});out='GIVEN '+all.length;}catch(e){out='ERR '+e;}log.info('SCENARIO '+out);return out;})()
+wait 5
+inv
+wait 10
+shot enderio1710-items-4
+wait 1
+expect ^GIVEN :: (function(){var out='not run';try{var IB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge');var K=Java.type('java.lang.Class').forName('org.kylebeep.legacyconnector.compat.enderio.EnderIO1710On1122');var DS=[null].concat(Java.from(Java.type('net.minecraft.core.Direction').values())),RS=Java.type('net.minecraft.util.RandomSource');var ok=0,names=[],icons=[],none=[],all=[];for(var fn of ['ITEMS','BLOCKS']){var f=K.getDeclaredField(fn);f.setAccessible(true);for(var e of f.get(null).entrySet()){var it=IB.byName('EnderIO:'+e.getKey());for(var m=0;m<e.getValue().length;m++){if(e.getValue()[m]==null)continue;var s=it==null?null:IB.toModern(it,1,m);if(s==null||s.isEmpty()){names.push(e.getKey()+':'+m+'=none');continue;}all.push(s);}}}server.executeBlocking(function(){var inv=server.getPlayerList().getPlayers().get(0).getInventory();inv.clearContent();for(var i=0;i<36&&i+144<all.length;i++)inv.setItem(i,all[i+144]);});out='GIVEN '+all.length;}catch(e){out='ERR '+e;}log.info('SCENARIO '+out);return out;})()
+wait 5
+inv
+wait 10
+shot enderio1710-items-5
+wait 1
+logabsent failed to load and are disabled

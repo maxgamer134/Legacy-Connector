@@ -1,0 +1,34 @@
+# Bulk Villager Trading: after a whole payment is traded away with one shift click, the payment slot fills itself again from the inventory (the mod hooks MerchantScreen and MerchantMenu).
+failures: all
+mods: 1.20.1 bulktrade-1.0.0
+world: minecraft:flat
+expect ^LOADED true$ :: 'LOADED'+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('bulktrade')
+cmd /gamemode creative @s
+cmd /fill -12 148 -12 12 148 12 minecraft:smooth_stone
+cmd /fill -12 149 -12 12 158 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 15
+cmd /clear @s
+wait 20
+cmd /clear @s
+cmd /give @s minecraft:emerald 192
+cmd /summon minecraft:villager 0.5 149 2.5 {NoAI:1b,Invulnerable:1b,VillagerData:{profession:"minecraft:farmer",level:5,type:"minecraft:plains"},Offers:{Recipes:[{buy:{id:"minecraft:emerald",count:1},sell:{id:"minecraft:bread",count:1},maxUses:1000,rewardExp:0b}]}}
+wait 30
+expect ^SEEN minecraft:villager [1-9] :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,i=mc.level.entitiesForRendering().iterator(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');while(i.hasNext())if(''+BR.ENTITY_TYPE.getKey(i.next().getType())=='minecraft:villager')n++;return 'SEEN minecraft:villager '+n;}catch(e){return 'ERR '+e;}}})).get()
+expect ^TALK :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var i=p.serverLevel().getAllEntities().iterator();while(i.hasNext()){var e=i.next();if(''+BR.ENTITY_TYPE.getKey(e.getType())=='minecraft:villager'&&e.distanceTo(p)<4)return 'TALK '+p.interactOn(e,Java.type('net.minecraft.world.InteractionHand').MAIN_HAND);}return 'GONE';}catch(e){return 'ERR '+e;}}})).get()
+wait 20
+expect ^MerchantScreen$ :: mc.screen==null?'none':mc.screen.getClass().getSimpleName()
+wait 20
+expect ^PRESSED$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var i=mc.screen.children().iterator();while(i.hasNext()){var b=i.next();if((''+b.getClass().getName()).indexOf('TradeOfferButton')>=0){b.onPress();return 'PRESSED';}}return 'NO BUTTON';}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+expect ^SLOTS 64 minecraft:emerald result 1 minecraft:bread$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var m=mc.player.containerMenu;return 'SLOTS '+m.getSlot(0).getItem()+' result '+m.getSlot(2).getItem();}catch(e){return 'ERR '+e;}}})).get()
+expect ^TAKEN$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{mc.gameMode.handleInventoryMouseClick(mc.player.containerMenu.containerId,2,0,Java.type('net.minecraft.world.inventory.ClickType').QUICK_MOVE,mc.player);return 'TAKEN';}catch(e){return 'ERR '+e;}}})).get()
+wait 30
+expect ^BREAD (64|128|192)$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');return 'BREAD '+p.getInventory().countItem(BR.ITEM.get(RL.parse('minecraft:bread')));}catch(e){return 'ERR '+e;}}})).get()
+expect ^SLOTS 64 minecraft:emerald result 1 minecraft:bread$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var m=mc.player.containerMenu;return 'SLOTS '+m.getSlot(0).getItem()+' result '+m.getSlot(2).getItem();}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+shot refilled
+expect ^closed$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{mc.player.closeContainer();mc.setScreen(null);return 'closed';}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+logabsent An exception was thrown in the code of legacy 1.20.1 mod
+logabsent NoSuchFieldError
+logabsent NoSuchMethodError

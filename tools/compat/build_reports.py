@@ -5,7 +5,8 @@ usage: build_reports.py [owner/repo]     needs the GitHub CLI (gh) logged in, or
 Issue text is untrusted: only whitelisted fields are copied, lengths are capped, and the site renders them as text.
 
 The status of a report is the issue's LABEL, not the status picked in the form (the form is the player's first impression, labels are kept
-current after retests): `status: works|partial|loads|fails|crashes`. Order of authority:
+current after retests): `status: works|partial|loads|fails|crashes on startup|crashes in game` (`crashes` alone: not known when). A crash gets
+`crash: "startup"|"gameplay"` beside `status: "crashes"`. Order of authority:
   1. a `status: ...` label                    (note: label)
   2. closed as completed, no status label     -> works ("closed as fixed")
   3. the status chosen in the form / the body (open issues only)
@@ -19,7 +20,10 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import report_names as rn
 
 STATUS = [("works", "works"), ("partially", "partial"), ("fails", "fails"), ("crashes", "crashes")]
-LABELS = {"status: works": "works", "status: partial": "partial", "status: loads": "loads", "status: fails": "fails", "status: crashes": "crashes"}
+LABELS = {"status: works": "works", "status: partial": "partial", "status: loads": "loads", "status: fails": "fails", "status: crashes": "crashes",
+          "status: crashes on startup": "crashes", "status: crashes in game": "crashes"}
+# When a crash happens: "startup" (before the main menu) or "gameplay" (creating or loading a world, or later). Plain "status: crashes" = not known.
+CRASH_LABELS = {"status: crashes on startup": "startup", "status: crashes in game": "gameplay"}
 RETEST = "awaiting retest"
 SKIP_REASONS = ("duplicate", "not_planned")
 
@@ -43,6 +47,12 @@ def field(sec, prefix):
     return ""
 
 
+def today_names(s):
+    """Issue texts from before the renames quote the account and the packages of that time; the site shows today's."""
+    s = re.sub(r"\borg([./])kyle(?!beep\b)[a-z]+\1legacyconnector\b", r"org\1kylebeep\1legacyconnector", s)
+    return re.sub(r"(?i)\bkyle(?!beep\b)[a-z]+(\.github\.io)?/Legacy-Connector\b", r"KyleBeep\1/Legacy-Connector", s)
+
+
 def clip(s, n):
     s = re.sub(r"\s+", " ", s).strip()
     return s if len(s) <= n else s[: n - 1] + "…"
@@ -62,6 +72,28 @@ def title_info(title):
 def form_status(sec):
     text = field(sec, "result").lower()
     return next((v for k, v in STATUS if text.startswith(k)), None)
+
+
+def form_crash(sec):
+    """"startup" or "gameplay" from the option chosen in either form; None for no crash and for the forms of before 2026-12-23, which did not ask."""
+    text = (field(sec, "result") or field(sec, "when does it happen")).lower()
+    if not text.startswith(("crashes", "the game crashes")):
+        return None
+    return "startup" if "while starting" in text else "gameplay" if "while playing" in text else None
+
+
+def form_label(sec):
+    """The status label a new issue gets from its form, or None."""
+    crash = form_crash(sec)
+    if crash:
+        return next(lab for lab, c in CRASH_LABELS.items() if c == crash)
+    st = form_status(sec)
+    return "status: " + st if st else None
+
+
+def crash_of(issue, sec):
+    names = {l["name"].lower() if isinstance(l, dict) else str(l).lower() for l in issue.get("labels", [])}
+    return next((c for lab, c in CRASH_LABELS.items() if lab in names), None) or form_crash(sec)
 
 
 def status_of(issue, sec):
@@ -119,6 +151,9 @@ def build_report(issue, known, aliases, label_dates=None):
     }
     if note:
         r["note"] = note
+    crash = crash_of(issue, sec) if status == "crashes" else None
+    if crash:
+        r["crash"] = crash
     if RETEST in names:
         r["awaiting_retest"] = True
     return r
@@ -159,7 +194,7 @@ def main():
     issues = [i for i in issues if "pull_request" not in i]
     reports = build(issues, rn.known_names(), rn.load_aliases(), label_dates_of(repo, issues))
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps({"reports": reports}, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    out.write_text(today_names(json.dumps({"reports": reports}, indent=1, ensure_ascii=False)) + "\n", encoding="utf-8")
     print(f"{len(reports)} report(s) of {len(issues)} issue(s) -> {out}")
 
 

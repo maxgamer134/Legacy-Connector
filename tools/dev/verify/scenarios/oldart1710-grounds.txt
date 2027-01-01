@@ -1,0 +1,26 @@
+# Old vanilla art in old mods (1.7.10): ores painted on old sand and gravel (Artifice's niter ore, Tinkers' gravel ores) stand in today's sand and gravel, and
+# the doors Gany's Surface brings for the other woods do not cover today's vanilla doors. Left to right: vanilla ground, the ores, vanilla doors, the mod's doors.
+#   SEARCH_EXTRA=<folder with the jars> tools/dev/verify-client.sh oldart1710-grounds
+mods: 1.7.10 Artifice-1.7.10
+mods: 1.7.10 CoFHCore-[1.7.10]
+mods: 1.7.10 Ganys Surface-1.12
+mods: 1.7.10 TConstruct-1.14
+mods: 1.7.10 Mantle
+failures: all
+cmd /gamemode spectator @s
+js (function(){mc.executeBlocking(function(){mc.getWindow().setWindowed(1280,720);});return 'asked';})()
+cmd /time set noon
+cmd /gamerule doDaylightCycle false
+cmd /gamerule randomTickSpeed 0
+cmd /fill -12 149 -8 30 149 12 minecraft:smooth_stone
+cmd /fill -12 150 -8 30 160 12 minecraft:air
+wait 40
+expect ^doors vanilla vanilla :: (function(){var RL=Java.type('net.minecraft.resources.ResourceLocation'),f=function(n){return mc.getResourceManager().getResource(RL.withDefaultNamespace('textures/block/'+n+'.png')).get().sourcePackId();};var s='doors '+f('jungle_door_top')+' '+f('jungle_door_bottom')+' others '+f('acacia_door_top')+' '+f('coarse_dirt')+' '+f('dirt');log.info(s);return s;})()
+expect ^placed \d+ .*artifice\S*niter :: (function(){var out='not run';server.executeBlocking(function(){try{out=(function(){var BP=Java.type('net.minecraft.core.BlockPos'),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,RL=Java.type('net.minecraft.resources.ResourceLocation'),L=server.overworld(),B=function(n){return BR.get(RL.parse(n));},names=[],x=-8,y=150,put=function(s){L.setBlock(new BP(x,y,0),s,18);x++;if(x>8){x=-8;y++;}};put(B('minecraft:sand').defaultBlockState());put(B('minecraft:gravel').defaultBlockState());var it=BR.keySet().iterator(),ids=[];while(it.hasNext()){var k=''+it.next();if(/^(artifice|tconstruct)/.test(k)&&/ore|niter/i.test(k)&&!/berr/i.test(k))ids.push(k);}ids.sort().forEach(function(k){var st=B(k).getStateDefinition().getPossibleStates(),n=Math.min(st.size(),k.indexOf('artifice')==0?4:8);names.push(k+' x'+n);for(var i=0;i<n;i++)put(st.get(i));});return 'placed '+names.length+' '+names.join(', ');})();}catch(e){out='failed '+e+' '+(e.stack||'');}});log.info(out);return out;})()
+cmd /tp @s 0.5 151.5 7.5 180 0
+wait 60
+shot oldart-ores
+expect ^doors [1-9] :: (function(){var out='not run';server.executeBlocking(function(){try{out=(function(){var BP=Java.type('net.minecraft.core.BlockPos'),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,DB=Java.type('net.minecraft.world.level.block.DoorBlock'),H=Java.type('net.minecraft.world.level.block.state.properties.DoubleBlockHalf'),L=server.overworld(),RL=Java.type('net.minecraft.resources.ResourceLocation'),n=[],x=14;var it=BR.keySet().iterator(),ids=[];while(it.hasNext()){var k=''+it.next();if(/^minecraft:(jungle|acacia|spruce|birch|dark_oak)_door$/.test(k)||/^ganys/.test(k)&&/door/.test(k)&&!/trap/.test(k))ids.push(k);}ids.sort(function(a,b){return (a.indexOf('minecraft')==0?0:1)-(b.indexOf('minecraft')==0?0:1);}).slice(0,14).forEach(function(k){var s=BR.get(RL.parse(k)).defaultBlockState();if(k.indexOf('minecraft')==0){L.setBlock(new BP(x,150,0),s.setValue(DB.HALF,H.LOWER),18);L.setBlock(new BP(x,151,0),s.setValue(DB.HALF,H.UPPER),18);}else {var b=BR.get(RL.parse(k)),all=b.getStateDefinition().getPossibleStates(),up=null;for(var i=0;i<all.size();i++)if(/(half=upper|meta=8)/.test(''+all.get(i))){up=all.get(i);break;}L.setBlock(new BP(x,150,0),b.defaultBlockState(),18);if(up)L.setBlock(new BP(x,151,0),up,18);}n.push(k);x++;});return 'doors '+n.length+' '+n.join(', ');})();}catch(e){out='failed '+e+' '+(e.stack||'');}});log.info(out);return out;})()
+cmd /tp @s 19.5 150.5 7.5 180 0
+wait 60
+shot oldart-doors

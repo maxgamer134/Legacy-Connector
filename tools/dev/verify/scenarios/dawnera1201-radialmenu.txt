@@ -1,0 +1,58 @@
+# The Dawn Era with AstemirLib: a triceratops is drawn, the orders menu opens with its own TrueType fonts (glyphs of the mod's .ttf, not the game's), an order opens the second ring, a thrown diplorang hits a cow (#776).
+failures: all
+mods: 1.20.1 thedawnera-1.20.1-0.642
+mods: 1.20.1 astemirlib-1.20.1-1.25
+world: minecraft:flat
+expect ^LOADED true true$ :: 'LOADED'+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('dawnera')+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('astemirlib')
+cmd /gamemode creative @s
+cmd /fill -12 148 -12 12 148 12 minecraft:smooth_stone
+cmd /fill -12 149 -12 12 158 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 15
+cmd /clear @s
+wait 20
+cmd /difficulty easy
+cmd /summon dawnera:triceratops 0.5 149 9.5 {NoAI:1b}
+wait 30
+expect ^SEEN dawnera:triceratops [1-9] :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,i=mc.level.entitiesForRendering().iterator(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');while(i.hasNext())if(''+BR.ENTITY_TYPE.getKey(i.next().getType())=='dawnera:triceratops')n++;return 'SEEN dawnera:triceratops '+n;}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+shot triceratops
+expect ^OPENED$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var i=mc.level.entitiesForRendering().iterator();while(i.hasNext()){var e=i.next();if((''+e.getType()).indexOf('triceratops')>=0){mc.setScreen(new (Java.type('ru.xishnikus.thedawnera.client.gui.screen.DinoInteractScreen$Main'))(e));return 'OPENED';}}return 'NONE';}catch(e){return 'ERR '+e;}}})).get()
+wait 40
+expect ^Main$ :: mc.screen==null?'none':mc.screen.getClass().getSimpleName()
+expect ^FONTS 1 1 width [1-9][0-9]* game [1-9][0-9]* differ true$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var T=Java.type('ru.xishnikus.thedawnera.client.render.TDEFonts'),r='FONTS',H=Java.type('org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyFonts1201'),M=Java.type('net.minecraft.client.gui.font.FontManager'),a=T.PIXELATED_FONT.getFont(),b=T.MINECRAFT_FONT.getFont(),RL=Java.type('net.minecraft.resources.ResourceLocation').parse('dawnera:x');r+=' '+H.providers(a.fonts.apply(RL)).size()+' '+H.providers(b.fonts.apply(RL)).size();return r+' width '+a.width('Movement')+' game '+mc.font.width('Movement')+' differ '+(a.width('Movement')!=mc.font.width('Movement'));}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+shot menu
+mouse 320 245
+wait 10
+wait 10
+shot pointed
+click 320 245
+wait 40
+expect ^Child$ :: mc.screen==null?'none':mc.screen.getClass().getSimpleName()
+wait 10
+shot orders
+expect ^closed$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{mc.player.closeContainer();mc.setScreen(null);return 'closed';}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+cmd /kill @e[type=!player]
+wait 30
+cmd /kill @e[type=!player]
+wait 10
+cmd /summon minecraft:cow 0.5 149 6.5 {NoAI:1b}
+wait 30
+expect ^SEEN minecraft:cow [1-9] :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,i=mc.level.entitiesForRendering().iterator(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');while(i.hasNext())if(''+BR.ENTITY_TYPE.getKey(i.next().getType())=='minecraft:cow')n++;return 'SEEN minecraft:cow '+n;}catch(e){return 'ERR '+e;}}})).get()
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /give @s dawnera:diplorang 1
+wait 10
+expect ^HAS dawnera:diplorang :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var s=mc.player.getInventory(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');for(var i=0;i<s.getContainerSize();i++)if(''+BR.ITEM.getKey(s.getItem(i).getItem())=='dawnera:diplorang')return 'HAS dawnera:diplorang '+i;return 'MISSING';}catch(e){return 'ERR '+e;}}})).get()
+slot 0
+cmd /gamemode survival @s
+holduse 30
+wait 60
+expect ^COW hurt true$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var i=p.serverLevel().getAllEntities().iterator(),c='gone';while(i.hasNext()){var e=i.next();if(''+BR.ENTITY_TYPE.getKey(e.getType())=='minecraft:cow')c=e.getHealth();}return 'COW hurt '+(c=='gone'||c<10);}catch(e){return 'ERR '+e;}}})).get()
+cmd /gamemode creative @s
+wait 10
+shot diplorang
+logabsent An exception was thrown in the code of legacy 1.20.1 mod
+logabsent NoSuchFieldError
+logabsent NoSuchMethodError
+logabsent SoftLinkException

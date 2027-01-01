@@ -1,0 +1,17 @@
+# #757: books of 1.20.1 mods in the native Patchouli. Their entity pages say "minecraft:armor_stand{ArmorItems:[...]}", which 1.21.1's Patchouli still reads in that
+# form; the layer rewrote it as an item stack, the page failed, and one failed page empties the whole book (Iron's Spells, Goety). Every book has to be built
+# without an error, with entity pages in both, and the armor stand of a page wears its armor. Goety's extra_recipe_mappings (stacks with a tag as keys) parse too.
+failures: all
+mods: 1.20.1 irons_spellbooks-1.20.1-3.16.4
+mods: 1.20.1 irons_lib-1.20.1-2.4.0
+mods: 1.20.1 player-animation-lib-forge-1.0.2-rc1+1.20
+mods: 1.20.1 curios-forge-5.14.1+1.20.1
+mods: 1.20.1 goety-2.5.61.1
+mods: . geckolib-neoforge-1.21.1-4.9.6.jar
+mods: . Patchouli-1.21.1-93-NEOFORGE.jar
+wait 60
+expect ^books=([2-9]|[1-9][0-9]) iron=[1-9][0-9]* goety=[1-9][0-9]* failed=0 :: (function(){try{var it=Java.type('vazkii.patchouli.common.book.BookRegistry').INSTANCE.books.entrySet().iterator(),n=0,c={irons_spellbooks:0,goety:0},bad=[];while(it.hasNext()){var x=it.next(),k=x.getKey(),b=x.getValue().getContents();n++;if(b.isErrored())bad.push(k+': '+b.getException());var e=b.entries.values().iterator();while(e.hasNext()){var p=e.next().getPages();for(var i=0;i<p.size();i++)if(p.get(i).getClass().getSimpleName()=='PageEntity'&&c[k.getNamespace()]!==undefined)c[k.getNamespace()]++;}}return 'books='+n+' iron='+c.irons_spellbooks+' goety='+c.goety+' failed='+bad.length+' '+bad.join(' | ');}catch(e){return 'ERR '+e;}})()
+expect ^wears=4$ :: (function(){try{var s="minecraft:armor_stand{ArmorItems:[{id:'irons_spellbooks:pumpkin_boots',Count:1b},{id:'irons_spellbooks:pumpkin_leggings',Count:1b},{id:'irons_spellbooks:pumpkin_chestplate',Count:1b},{id:'irons_spellbooks:pumpkin_helmet',Count:1b}],NoBasePlate:1b}",e=Java.type('vazkii.patchouli.common.util.EntityUtil').loadEntity(s).apply(mc.level),n=0,it=e.getArmorSlots().iterator();while(it.hasNext())if(!it.next().isEmpty())n++;return 'wears='+n;}catch(e){return 'ERR '+e;}})()
+logabsent Error while building entry
+logabsent Failed to load entity data
+logabsent Invalid extra recipe mapping: \S+\{

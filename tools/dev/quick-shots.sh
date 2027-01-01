@@ -61,7 +61,8 @@ if [ -n "${LAUNCH_FILE:-}" ] && [ -s "$LAUNCH_FILE" ]; then
     # client only, not another one running at the same time (VERIFY_CLIENT_JOBS)
     gd_abs="$(cd "$GAME_DIR" && pwd)"
     [ "$winhost" = 1 ] && gd_abs="$(cygpath -w "$gd_abs")"
-    mapfile -t base < <(tr -d '\r' < "$LAUNCH_FILE")
+    base=()   # no mapfile: macOS ships bash 3.2
+    while IFS= read -r a || [ -n "$a" ]; do base+=("$a"); done < <(tr -d '\r' < "$LAUNCH_FILE")
     cmd=()
     for a in "${base[@]}"; do
       case "$a" in
@@ -82,7 +83,9 @@ if [ -n "${LAUNCH_FILE:-}" ] && [ -s "$LAUNCH_FILE" ]; then
   fi
   echo "EXTRA has Gradle-only properties ($EXTRA): starting through Gradle"
 fi  # passed to the game as -Dlegacyconnector.sharedCache by build.gradle
-./gradlew runScreenshotTest -q -PshotScenario="${SCENARIO:-full}" -PshotWorldType="${WORLD:-minecraft:flat}" -PshotTour="${TOUR:-0}" \
+# Fabric mods: Sinytra Connector needs Minecraft without NeoForge's patches, which a development run has to make (build.gradle, vanillaClean)
+clean=(); if ls "$GAME_DIR"/mods/fabric-*/*.jar >/dev/null 2>&1; then clean=(-PvanillaClean); fi
+./gradlew runScreenshotTest -q "${clean[@]}" -PshotScenario="${SCENARIO:-full}" -PshotWorldType="${WORLD:-minecraft:flat}" -PshotTour="${TOUR:-0}" \
   -PshotRenderDistance="${RD:-4}" -PshotBlocksPerMod="${BLOCKS:-12}" -PshotItemsPerMod="${ITEMS:-12}" ${EXTRA:-} ${COMMANDS:+"-PshotCommands=$COMMANDS"} -PshotWidth="${WIDTH:-640}" -PshotHeight="${HEIGHT:-360}"
 gradle_status=$?
 echo "shots: $(ls run-screenshots/shots 2>/dev/null | wc -l) in run-screenshots/shots"

@@ -1,0 +1,56 @@
+# Goetic Legacy 0.6.2 (Forge 1.20.1) lets the body of a mob with Crystallization glow: while the mob is drawn its shells go into buffers of the mod's own,
+# and a hook after LevelRenderer.renderLevel draws them into an off-screen picture (emission), blurs it and lays it over the scene (GeomancyBodyBloom).
+# Two cows, one with the effect (set on the client's cow, as the mod's renderer reads it there): the glow is where that cow is on the screen, moves with it when
+# the player turns, and nothing is drawn once the effect is gone. The emission picture is cleared by the scenario before each look, so an old one does not count.
+# Goetic Legacy asks for Patchouli when the server starts without declaring it, so the set holds it.
+failures: all
+mods: 1.20.1 goety-2.5.61.1.jar
+mods: 1.20.1 goeticlegacy-0.6.2fix1-all.jar
+mods: . curios-neoforge-9.5.1+1.21.1.jar
+mods: . Patchouli-1.21.1-93-NEOFORGE.jar
+wait 40
+cmd /gamemode creative
+cmd /difficulty easy
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set noon
+cmd /weather clear
+cmd /fill -8 148 -6 8 148 12 minecraft:stone
+cmd /fill -8 149 -6 8 160 12 minecraft:air
+cmd /kill @e[type=!minecraft:player]
+cmd /tp @s 0.5 149 0.5 0 10
+cmd /summon minecraft:cow 0.5 149 5.5 {NoAI:1b,PersistenceRequired:1b,Silent:1b,Tags:["glows"],Rotation:[90f,0f]}
+cmd /summon minecraft:cow 4.0 149 5.5 {NoAI:1b,PersistenceRequired:1b,Silent:1b,Rotation:[90f,0f]}
+js mc.options.hideGui=true
+wait 40
+js bloomF=function(n){var f=Java.type('com.qoocies.goeticlegacy.client.render.geomancy.GeomancyBodyBloom').class.getDeclaredField(n);f.setAccessible(true);return f.get(null);}
+js bloomCow=function(){var it=mc.level.entitiesForRendering().iterator();while(it.hasNext()){var e=it.next();if(String(e.getType())=='entity.minecraft.cow'&&e.getX()<2)return e;}throw 'no cow';}
+js bloomEffect=function(){return Java.type('net.minecraft.core.registries.BuiltInRegistries').MOB_EFFECT.getHolder(Java.type('net.minecraft.resources.ResourceLocation').parse('goeticlegacy:crystallization')).get();}
+js bloomClear=function(){mc.executeBlocking(function(){var t=bloomF('emission');if(t!=null){t.setClearColor(0,0,0,0);t.clear(false);mc.getMainRenderTarget().bindWrite(true);}});}
+# the lit part of the emission picture in parts of the screen, from the left and the top
+js bloomLook=function(){var o=null;mc.executeBlocking(function(){var t=bloomF('emission');if(t==null){o={n:0,none:true};return;}var w=t.width,h=t.height,i=new (Java.type('com.mojang.blaze3d.platform.NativeImage'))(w,h,false);Java.type('com.mojang.blaze3d.systems.RenderSystem').bindTexture(t.getColorTextureId());i.downloadTexture(0,false);var n=0,a=w,b=-1,c=h,d=-1;for(var y=0;y<h;y+=4)for(var x=0;x<w;x+=4)if((i.getPixelRGBA(x,y)&0xFFFFFF)!=0){n++;a=Math.min(a,x);b=Math.max(b,x);c=Math.min(c,h-1-y);d=Math.max(d,h-1-y);}i.close();o={n:n,l:a/w,r:b/w,t:c/h,b:d/h};});return o;}
+js bloomSay=function(o){return o.n+' lit'+(o.n==0?'':', from '+o.l.toFixed(2)+','+o.t.toFixed(2)+' to '+o.r.toFixed(2)+','+o.b.toFixed(2));}
+expect ^before failed false, 0 lit$ :: (function(){try{bloomClear();return 'before failed '+bloomF('failed')+', '+bloomSay(bloomLook());}catch(e){return 'ERR '+e;}})()
+shot goetic1201-bloom-none
+expect ^effect true$ :: (function(){try{var E=bloomEffect(),c=bloomCow();mc.executeBlocking(function(){c.forceAddEffect(new (Java.type('net.minecraft.world.effect.MobEffectInstance'))(E,100000,0,false,false),null);});return 'effect '+c.hasEffect(E);}catch(e){return 'ERR '+e;}})()
+wait 20
+js bloomClear()
+wait 10
+# straight ahead: the middle of the lit part is the middle of the screen, and the cow beside it (left of 0.28) does not glow
+expect ^ahead true, failed false, .* :: (function(){try{var o=bloomLook(),m=(o.l+o.r)/2;return 'ahead '+(o.n>20&&Math.abs(m-0.5)<0.08&&o.r<0.72&&o.l>0.28&&o.t>0.1&&o.b<0.95)+', failed '+bloomF('failed')+', '+bloomSay(o);}catch(e){return 'ERR '+e;}})()
+shot goetic1201-bloom-ahead
+# the player turns 20 degrees to the right: the cow, and its glow, go to the left
+cmd /tp @s 0.5 149 0.5 20 10
+wait 20
+js bloomClear()
+wait 10
+expect ^turned true, failed false, .* :: (function(){try{var o=bloomLook(),m=(o.l+o.r)/2,w=mc.getWindow(),f=mc.options.fov().get()*Math.PI/360,x=0.5-Math.tan(20*Math.PI/180)/(Math.tan(f)*w.getWidth()/w.getHeight())/2;return 'turned '+(o.n>20&&Math.abs(m-x)<0.1)+', failed '+bloomF('failed')+', wanted the middle at '+x.toFixed(2)+', '+bloomSay(o);}catch(e){return 'ERR '+e;}})()
+shot goetic1201-bloom-turned
+expect ^effect false$ :: (function(){try{var E=bloomEffect(),c=bloomCow();mc.executeBlocking(function(){c.removeEffect(E);});return 'effect '+c.hasEffect(E);}catch(e){return 'ERR '+e;}})()
+wait 10
+js bloomClear()
+wait 20
+expect ^after failed false, 0 lit$ :: (function(){try{return 'after failed '+bloomF('failed')+', '+bloomSay(bloomLook());}catch(e){return 'ERR '+e;}})()
+shot goetic1201-bloom-gone
+js mc.options.hideGui=false
+logabsent Geomancy body bloom disabled|Geomancy body shaders unavailable|InvalidInjectionException|MixinApplyError|InjectionError|NoSuchMethodError|NoSuchFieldError

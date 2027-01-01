@@ -1,0 +1,56 @@
+# Thaumcraft 6.1 BETA26 for 1.12.2 (#125): no block state and no item draws the missing texture, the vis crystals are visible, the Arcane
+# Workbench, Focal Manipulator and Research Table open their screens on a right click, and the Thaumonomicon opens and draws.
+# judge: crystals show coloured shards; each screen has its background and slots, no magenta; the Thaumonomicon shows its book frame and research
+# icons with readable names (no keys such as "research.X.title").
+# The 5 items counted below are the mod's invisible helper blocks (hole, barrier, three effects).
+mods: 1.12.2 Thaumcraft-1.12.2-6.1
+mods: 1.12.2 Baubles-1.12-1.5
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /time set noon
+cmd /gamerule doDaylightCycle false
+cmd /fill -14 148 -6 14 148 12 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 0
+wait 40
+expect ^thaumcraft states [1-9][0-9]+ missing 0 items [1-9][0-9]+ missing 5$ :: (function(){var out='not run';mc.executeBlocking(function(){try{var BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');var RS=Java.type('net.minecraft.util.RandomSource');var D=Java.type('net.minecraft.core.Direction');var IS=Java.type('net.minecraft.world.item.ItemStack');var ds=[null];D.values().forEach?D.values().forEach(function(d){ds.push(d);}):0;if(ds.length==1)for each(var d in Java.from(D.values()))ds.push(d);var bad=[],items=[],n=0,m=0;var sh=mc.getBlockRenderer().getBlockModelShaper();var ir=mc.getItemRenderer();var F=Java.type('java.lang.Float');var ms=mc.getModelManager().getMissingModel().getParticleIcon();var miss=function(q){var v=q.getVertices(),w=v.length/4,u=0,t=0;for(var c=0;c<4;c++){u+=F.intBitsToFloat(v[c*w+4])/4;t+=F.intBitsToFloat(v[c*w+5])/4;}return u>=ms.getU0()&&u<=ms.getU1()&&t>=ms.getV0()&&t<=ms.getV1();};var scan=function(model,st){for(var i=0;i<ds.length;i++){var it=model.getQuads(st,ds[i],RS.create(1)).iterator();while(it.hasNext())if(miss(it.next()))return true;}return false;};BR.BLOCK.forEach(function(b){var k=String(BR.BLOCK.getKey(b));if(k.indexOf('thaumcraft:')!=0)return;var ss=b.getStateDefinition().getPossibleStates();for(var i=0;i<ss.size();i++){var s=ss.get(i);if(String(s.getRenderShape())!='MODEL')continue;n++;try{if(scan(sh.getBlockModel(s),s))bad.push(k.substring(11)+'#'+i);}catch(x){bad.push(k+'#'+i+' '+x);}}});BR.ITEM.forEach(function(it){var k=String(BR.ITEM.getKey(it));if(k.indexOf('thaumcraft:')!=0)return;m++;try{var s=new IS(it);var mod=ir.getModel(s,mc.level,mc.player,0);if(!mod.isCustomRenderer()&&scan(mod,null))items.push(k.substring(11));}catch(x){items.push(k+' '+x);}});out='thaumcraft states '+n+' missing '+bad.length+' items '+m+' missing '+items.length;log.info('[thaumcraft] block states with the missing texture: '+bad.slice(0,150).join(' '));log.info('[thaumcraft] items with the missing texture: '+items.slice(0,150).join(' '));}catch(e){out='error '+e;}});log.info(out);return out;})()
+expect ^thaumcraft placed [1-9][0-9]* .*$ :: (function(){var r=server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');var RL=Java.type('net.minecraft.resources.ResourceLocation');var BP=Java.type('net.minecraft.core.BlockPos');var l=server.overworld();var ns=["crystal_aer", "crystal_ignis", "crystal_aqua", "crystal_terra", "crystal_ordo", "crystal_perditio", "crystal_vitium", "pedestal_arcane", "crucible", "infusion_matrix", "jar_normal", "nitor_yellow", "ore_amber", "candle_white"];var n=0,no=[];for(var i=0;i<ns.length;i++){var b=BR.BLOCK.getOptional(RL.fromNamespaceAndPath('thaumcraft',ns[i])).orElse(null);if(b==null){no.push(ns[i]);continue;}l.setBlock(new BP(6-2*(i%7),149+2*Math.floor(i/7),7),b.defaultBlockState(),2);n++;}return 'thaumcraft placed '+n+' unknown '+no.join(',');}catch(e){return 'error '+e;}}})).get();log.info(r);return r;})()
+wait 40
+js (function(){mc.executeBlocking(function(){mc.getWindow().setWindowed(1280,720);});return "asked";})()
+wait 20
+js (function(){mc.executeBlocking(function(){mc.options.guiScale().set(3);mc.resizeDisplay();});return "asked";})()
+expect within 10 ^window 1280x720 scale 3$ :: (function(){var w=mc.getWindow();return "window "+w.getWidth()+"x"+w.getHeight()+" scale "+w.getGuiScale();})()
+look 0 0
+wait 20
+shot thaumcraft-blocks
+cmd /setblock 0 149 2 thaumcraft:arcane_workbench
+wait 10
+useat 0 149 2
+wait 20
+expect ^workbench screen (?!none).+ :: (function(){var s=mc.screen;var r='workbench screen '+(s==null?'none':s.getClass().getName()+' '+(s.legacy?s.legacy().getClass().getSimpleName():''));log.info(r);return r;})()
+shot thaumcraft-arcane-workbench
+js mc.setScreen(null); "closed"
+wait 10
+cmd /setblock 0 149 2 thaumcraft:wand_workbench
+wait 10
+useat 0 149 2
+wait 20
+expect ^manipulator screen (?!none).+ :: (function(){var s=mc.screen;var r='manipulator screen '+(s==null?'none':s.getClass().getName()+' '+(s.legacy?s.legacy().getClass().getSimpleName():''));log.info(r);return r;})()
+shot thaumcraft-focal-manipulator
+js mc.setScreen(null); "closed"
+wait 10
+cmd /setblock 0 149 2 thaumcraft:research_table
+wait 10
+useat 0 149 2
+wait 20
+expect ^research screen (?!none).+ :: (function(){var s=mc.screen;var r='research screen '+(s==null?'none':s.getClass().getName()+' '+(s.legacy?s.legacy().getClass().getSimpleName():''));log.info(r);return r;})()
+shot thaumcraft-research-table
+js mc.setScreen(null); "closed"
+wait 10
+cmd /setblock 0 149 2 minecraft:air
+cmd /give @s thaumcraft:thaumonomicon
+wait 10
+useitem
+wait 40
+expect ^book screen (?!none).+ :: (function(){var s=mc.screen;var r='book screen '+(s==null?'none':s.getClass().getName()+' '+(s.legacy?s.legacy().getClass().getSimpleName():''));log.info(r);return r;})()
+shot thaumcraft-thaumonomicon
+js mc.setScreen(null); "closed"

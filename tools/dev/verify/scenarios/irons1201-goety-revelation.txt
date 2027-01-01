@@ -1,0 +1,37 @@
+# Goety: Revelation (1.20.1) beside the 1.21.1 build of Iron's Spells 'n Spellbooks: its library hooks the constructor that reads a stack from NBT, its nested
+# RevelationFix renames an item in the parent mod's registration, and its cursed infuser turns raw mithril into arcane debris (an item 1.21.1 dropped).
+# Run quiet and off the system drive:
+#   NOPERF=1 SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh irons1201-goety-revelation
+mods: . irons_spellbooks-1.21.1
+mods: . irons_lib-1.21.1
+mods: . curios-neoforge
+mods: . geckolib__geckolib-neoforge
+mods: . player-animation-lib
+mods: . caelus-neoforge
+mods: . create-1.21.1
+mods: 1.20.1 goety-2.5.61.1
+mods: 1.20.1 GoetyRevelation-2.3.6
+mods: 1.20.1 EndingLibrary-1.20.1
+wait 40
+cmd /gamemode creative
+cmd /time set noon
+cmd /weather clear
+cmd /gamerule doMobSpawning false
+# both mods' items under the names RevelationFix gives them
+expect ^true true true$ :: ['goety_revelation:revelation','goety_revelation:wither_quietus_focus','goety_revelation:halo_of_the_end'].map(function(n){return Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.containsKey(Java.type('net.minecraft.resources.ResourceLocation').parse(n));}).join(' ')
+# RevelationFix adds its spells' settings to Goety's own config; without them its focus items were plain stand-ins
+expect ^MagicFocus MagicFocus MagicFocus MagicFocus$ :: ['revelation_focus','heretic_focus','wither_quietus_focus','ice_focus'].map(function(n){return Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.get(Java.type('net.minecraft.resources.ResourceLocation').parse('goety_revelation:'+n)).getClass().getSimpleName();}).join(' ')
+# a stack saved and read again keeps its data; nothing takes the item for the stack's tag
+expect ^minecraft:diamond_swordx1 7 mine$ :: (function(){var r='not run';server.executeBlocking(function(){r=(function(){try{var T=function(n){return Java.type(n);};var BI=T('net.minecraft.core.registries.BuiltInRegistries');var IS=T('net.minecraft.world.item.ItemStack');var RL=T('net.minecraft.resources.ResourceLocation');var BP=T('net.minecraft.core.BlockPos');var L=server.overworld();var id=function(s){return String(BI.ITEM.getKey(s.getItem()))+'x'+s.getCount();};var s=new IS(BI.ITEM.get(RL.parse('minecraft:diamond_sword')));s.setDamageValue(7);s.set(T('net.minecraft.core.component.DataComponents').CUSTOM_NAME,T('net.minecraft.network.chat.Component').literal('mine'));var b=IS.parse(server.registryAccess(),s.save(server.registryAccess())).get();return id(b)+' '+b.getDamageValue()+' '+b.getHoverName().getString();}catch(e){return String(e);}})();});return r;})()
+# the infuser works above a spawner; the player puts the raw mithril in by hand
+cmd /setblock 2 -60 3 minecraft:spawner
+cmd /setblock 2 -59 3 goety:cursed_infuser
+cmd /tp @s 2.5 -60 0.9 0 15
+cmd /item replace entity @s weapon.mainhand with irons_spellbooks:raw_mithril 1
+wait 20
+shot irons1201-infuser
+use
+wait 60
+expect ^irons_spellbooks:arcane_debrisx1$ :: (function(){var r='not run';server.executeBlocking(function(){r=(function(){try{var T=function(n){return Java.type(n);};var BI=T('net.minecraft.core.registries.BuiltInRegistries');var IS=T('net.minecraft.world.item.ItemStack');var RL=T('net.minecraft.resources.ResourceLocation');var BP=T('net.minecraft.core.BlockPos');var L=server.overworld();var id=function(s){return String(BI.ITEM.getKey(s.getItem()))+'x'+s.getCount();};var o=[];L.getEntitiesOfClass(T('net.minecraft.world.entity.item.ItemEntity').class,new (T('net.minecraft.world.phys.AABB'))(-3,-62,-2,7,-55,8)).forEach(function(e){o.push(id(e.getItem()));});return o.join(' ');}catch(e){return String(e);}})();});return r;})()
+shot irons1201-infused-debris
+logabsent a plain stand-in keeps its id|Duplicate registration|cannot be cast to class net.minecraft.nbt.CompoundTag|NoSuchMethodError|AbstractMethodError|NoSuchFieldError|NoClassDefFoundError|Parsing error loading recipe goety_revelation

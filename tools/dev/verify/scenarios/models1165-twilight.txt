@@ -7,6 +7,8 @@
 #   NOPERF=1 SEARCH_EXTRA=<folder with the ATM 6 jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh models1165-twilight
 mods: 1.16.5 twilightforest-1.16.5
 cmd /fill -12 148 -6 12 148 10 minecraft:grass_block
+# hostile mobs vanish at once when the nearest player is more than 128 blocks away (one who fell after the scenario before this one)
+cmd /tp @s 0.5 150 -3.5 0 10
 cmd /gamemode creative @s
 cmd /gamerule doMobSpawning false
 cmd /gamerule doDaylightCycle false
@@ -28,7 +30,7 @@ wait 60
 expect listed :: (function(){ var out=[]; mc.level.entitiesForRendering().forEach(function(e){ var k=String(Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE.getKey(e.getType())); if (k.indexOf('player')<0) out.push(k+'@'+Math.round(e.getX()*10)/10+','+Math.round(e.getY()*10)/10+' '+mc.getEntityRenderDispatcher().getRenderer(e).getClass().getSimpleName()); }); log.info('models1165-twilight list '+out.join(' | ')); return 'listed'; })()
 # A 1.16 model whose super constructor set the texture size (the minotaur's BipedModel(0, 0, 64, 64)) cuts its own parts for that size, not 1.16's
 # default 64 x 32 (else its body and arms sample the wrong half of the texture and show holes).
-expect ^64x64$ :: (function(){ var r='none'; mc.level.entitiesForRendering().forEach(function(e){ if (String(Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE.getKey(e.getType()))=='twilightforest:minotaur') { var m=mc.getEntityRenderDispatcher().getRenderer(e).getModel(); var P=Java.type('org.kylepitcock.legacyconnector.v1_16_5.migrate.Parts1165'); r=P.texWidth(m)+'x'+P.texHeight(m); } }); return r; })()
+expect ^64x64$ :: (function(){ var r='none'; mc.level.entitiesForRendering().forEach(function(e){ if (String(Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE.getKey(e.getType()))=='twilightforest:minotaur') { var m=mc.getEntityRenderDispatcher().getRenderer(e).getModel(); var P=Java.type('org.kylebeep.legacyconnector.v1_16_5.migrate.Parts1165'); r=P.texWidth(m)+'x'+P.texHeight(m); } }); return r; })()
 expect ^(8|9|10)$ :: (function(){ var n=0; mc.level.entitiesForRendering().forEach(function(e){ if (String(Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE.getKey(e.getType())).indexOf('twilightforest:')==0) n++; }); log.info('models1165-twilight entities '+n); return String(n); })()
 shot models1165-twilight-front
 cmd /tp @s -6.5 150 2 0 15

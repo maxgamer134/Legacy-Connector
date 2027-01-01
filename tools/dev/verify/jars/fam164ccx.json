@@ -1,0 +1,9 @@
+{"suite": "fam164ccx",
+ "jars": [
+  {"line": ["1.6.4", "CodeChickenCore-1.6.4"], "file": "CodeChickenCore-1.6.4-0.9.0.9-universal.jar", "project": "AtposSQj", "version": "bgudnVpL", "size": 157457, "sha1": "02b44554a7c80695a5a3a409c82c0b9b5db24754", "sha512": "1b6ad06e37365bfdead70ad65c3edec72837748501e503ffb0a38dd91928b52f1816949960de56148ee3b00a475a2bdd555f0121ac3ff5015bb268a2303e3be8", "url": "https://cdn.modrinth.com/data/AtposSQj/versions/bgudnVpL/CodeChickenCore-1.6.4-0.9.0.9-universal.jar"},
+  {"line": ["1.6.4", "ChickenChunks-1.6.4"], "file": "ChickenChunks-1.6.4-1.3.3.4-universal.jar", "project": "2JkvF271", "version": "88sRynwb", "size": 99075, "sha1": "3800eae0663b50a658d51e57d3fb79dbe974ec81", "sha512": "d3bec06999b439eb3d93d0b7d05b79c3ad0bd694c8f75c6288409298a0a33b207510ca6fd23e8cd9029178a8f6bf73412283a89c54276c9cd5a901158af6e2a6", "url": "https://cdn.modrinth.com/data/2JkvF271/versions/88sRynwb/ChickenChunks-1.6.4-1.3.3.4-universal.jar"},
+  {"line": ["1.6.4", "EnderStorage-1.6.4"], "file": "EnderStorage-1.6.4-1.4.3.6-universal.jar", "project": "BbrHg80P", "version": "7OTfS1Dy", "size": 112282, "sha1": "e4f7b5acf20f56e295a3e79a9704cbc6c4ca121a", "sha512": "34a9bdbc17eef205f87265df5afd9a7db6fe882c91160bdf571a909f9864f097316f9ac4be8c8fb915b2f513a79de5fd6cd5d8bcca6821ae1d9938349131d64a", "url": "https://cdn.modrinth.com/data/BbrHg80P/versions/7OTfS1Dy/EnderStorage-1.6.4-1.4.3.6-universal.jar"}
+ ],
+ "missing": [
+  {"line": ["1.6.4", "CodeChickenLib-universal"], "file": "CodeChickenLib-universal-1.6.4-1.0.0.61.jar", "why": "not on Modrinth"}
+ ]}

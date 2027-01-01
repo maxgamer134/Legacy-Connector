@@ -1,0 +1,5 @@
+# Refused trees, flowers and grass (Forge's DecorateBiomeEvent): the script refuses, so the mods must not listen for the events themselves.
+# script: denied-decorations 700 100
+# expect-log: DENIED DECORATIONS result=ok control=ok
+1.7.10 IronChest-6.2.0.jar
+1.12.2 SpartanWeaponry-1.12.2-1.6.1.jar

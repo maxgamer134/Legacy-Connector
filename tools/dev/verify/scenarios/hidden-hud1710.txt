@@ -1,0 +1,38 @@
+# F1 hides the HUD of a 1.7.10 mod (The Mists of RioV's bars), as 1.7.10 did, and a mod's own wither (Botania's pink one) lights itself in the dark.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh hidden-hud1710
+mods: 1.7.10 MistsOfRioV
+mods: 1.7.10 Botania+r1.8
+mods: 1.7.10 Baubles-1.7.10
+cmd /difficulty normal
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /weather clear
+cmd /fill -24 148 -24 24 148 24 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 0
+wait 20
+# in the dark: it lights itself
+cmd /gamemode creative @s
+cmd /time set midnight
+js (function(){var out='not run';server.executeBlocking(function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),C=server.createCommandSourceStack(),got=[];R.ENTITY_TYPE.keySet().forEach(function(k){if(k.getNamespace()=='minecraft'||!/pink/i.test(k.getPath()))return;got.push(String(k));for(var i=0;i<1;i++)server.getCommands().performPrefixedCommand(C,'summon '+k+' '+(i*2-1+got.length*3)+' 149 0 {NoAI:1b}');});out='SUMMONED '+got.join(' ');});return out;})()
+cmd /tp @s 0.5 149 -7.5 0 5
+wait 40
+expect =15728880 :: (function(){var out=[];mc.executeBlocking(function(){var F=Java.type('org.kylebeep.legacyconnector.v1_7_10.entity.HostForwards1710');mc.level.entitiesForRendering().forEach(function(e){if(typeof e.mcc$legacy!='function')return;var l=e.mcc$legacy();out.push(l.getClass().getSimpleName()+'='+F.brightness(l, 1.0));});});return 'LIGHT '+out.join(' ');})()
+shot hidden-hud1710-dark
+cmd /kill @e[type=!player]
+wait 40
+cmd /kill @e[type=item]
+# F1: the sky straight above, nothing else in the picture
+js mc.options.cloudStatus().set(Java.type('net.minecraft.client.CloudStatus').OFF); 'no clouds'
+cmd /time set 1000
+cmd /gamemode survival @s
+look 0 -90
+wait 60
+expect ^PIXELS drawn :: (function(){var out='not run';mc.executeBlocking(function(){var im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=im.getWidth(),h=im.getHeight(),r=im.getPixelRGBA(Math.floor(w*0.5),Math.floor(h*0.3)),n=0;for(var y=0;y<h;y+=2)for(var x=0;x<w;x+=2){var c=im.getPixelRGBA(x,y);if(Math.abs((c&255)-(r&255))+Math.abs(((c>>8)&255)-((r>>8)&255))+Math.abs(((c>>16)&255)-((r>>16)&255))>60)n++;}im.close();out='PIXELS '+(n>200?'drawn ':n<5?'none ':'few ')+Math.round(n);});return out;})()
+shot hidden-hud1710-shown
+js mc.options.hideGui = true; 'hidden'
+wait 20
+shot hidden-hud1710-hidden
+expect ^PIXELS none :: (function(){var out='not run';mc.executeBlocking(function(){var im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=im.getWidth(),h=im.getHeight(),r=im.getPixelRGBA(Math.floor(w*0.5),Math.floor(h*0.3)),n=0;for(var y=0;y<h;y+=2)for(var x=0;x<w;x+=2){var c=im.getPixelRGBA(x,y);if(Math.abs((c&255)-(r&255))+Math.abs(((c>>8)&255)-((r>>8)&255))+Math.abs(((c>>16)&255)-((r>>16)&255))>60)n++;}im.close();out='PIXELS '+(n>200?'drawn ':n<5?'none ':'few ')+Math.round(n);});return out;})()
+js mc.options.hideGui = false; 'shown'
+wait 10
+expect ^PIXELS drawn :: (function(){var out='not run';mc.executeBlocking(function(){var im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=im.getWidth(),h=im.getHeight(),r=im.getPixelRGBA(Math.floor(w*0.5),Math.floor(h*0.3)),n=0;for(var y=0;y<h;y+=2)for(var x=0;x<w;x+=2){var c=im.getPixelRGBA(x,y);if(Math.abs((c&255)-(r&255))+Math.abs(((c>>8)&255)-((r>>8)&255))+Math.abs(((c>>16)&255)-((r>>16)&255))>60)n++;}im.close();out='PIXELS '+(n>200?'drawn ':n<5?'none ':'few ')+Math.round(n);});return out;})()

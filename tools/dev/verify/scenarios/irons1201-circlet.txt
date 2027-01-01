@@ -1,0 +1,26 @@
+# An add-on of Iron's Spells 'n Spellbooks that reads the library's attribute as a Supplier (a Holder in the native 1.21.1 build): Apprentice Codex's
+# circlets, worn in the head slot of Curios, give the wearer their mana, and their tooltip names it.
+# Run quiet and off the system drive:
+#   NOPERF=1 SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh irons1201-circlet
+mods: . irons_spellbooks-1.21.1
+mods: . irons_lib-1.21.1
+mods: . curios-neoforge
+mods: . geckolib__geckolib-neoforge
+mods: . player-animation-lib
+mods: . caelus-neoforge
+mods: 1.20.1 apprentice_codex
+wait 40
+# no jar here names the two items the 1.21.1 build dropped, so they are not there
+expect ^false false$ :: (function(){var I=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM;var RL=Java.type('net.minecraft.resources.ResourceLocation');return I.containsKey(RL.parse('irons_spellbooks:arcane_salvage'))+' '+I.containsKey(RL.parse('irons_spellbooks:arcane_debris'));})()
+cmd /gamemode creative
+cmd /time set noon
+cmd /tp @s 0.5 -60 0.5 0 5
+wait 20
+expect ^slots=[1-9]\d* before=\d+$ :: (function(){var r='not run';server.executeBlocking(function(){r=(function(){try{var p=server.getPlayerList().getPlayers().get(0);var h=Java.type('top.theillusivec4.curios.api.CuriosApi').getCuriosInventory(p).get();var BI=Java.type('net.minecraft.core.registries.BuiltInRegistries');var RL=Java.type('net.minecraft.resources.ResourceLocation');var a=BI.ATTRIBUTE.getHolder(RL.parse('irons_spellbooks:max_mana')).get();var b=p.getAttributeValue(a);java.lang.System.getProperties().put('lc.mana',''+b);var it=new (Java.type('net.minecraft.world.item.ItemStack'))(BI.ITEM.get(RL.parse('apprenticecodex:ashen_circlet')));h.setEquippedCurio('head',0,it);return 'slots='+h.getStacksHandler('head').get().getSlots()+' before='+Math.round(b);}catch(e){return 'error '+e;}})();});return r;})()
+wait 30
+expect ^mana \+100$ :: (function(){var r='not run';server.executeBlocking(function(){r=(function(){try{var p=server.getPlayerList().getPlayers().get(0);var BI=Java.type('net.minecraft.core.registries.BuiltInRegistries');var RL=Java.type('net.minecraft.resources.ResourceLocation');var a=BI.ATTRIBUTE.getHolder(RL.parse('irons_spellbooks:max_mana')).get();return 'mana +'+Math.round(p.getAttributeValue(a)-java.lang.Double.parseDouble(java.lang.System.getProperty('lc.mana')));}catch(e){return 'error '+e;}})();});return r;})()
+expect Max Mana :: (function(){var BI=Java.type('net.minecraft.core.registries.BuiltInRegistries');var RL=Java.type('net.minecraft.resources.ResourceLocation');var it=new (Java.type('net.minecraft.world.item.ItemStack'))(BI.ITEM.get(RL.parse('apprenticecodex:ashen_circlet')));var l=it.getTooltipLines(Java.type('net.minecraft.world.item.Item$TooltipContext').of(mc.level),mc.player,Java.type('net.minecraft.world.item.TooltipFlag').NORMAL);var o=[];for(var i=0;i<l.size();i++)o.push(l.get(i).getString());return o.join(' | ');})()
+expect ^cam$ :: (function(){mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_FRONT);return 'cam';})()
+wait 20
+shot irons1201-circlet
+logabsent ClassCastException|Exception caught during firing event|NoSuchMethodError|AbstractMethodError|NoSuchFieldError|IncompatibleClassChangeError|NoClassDefFoundError|Rendering entity in world

@@ -1,0 +1,28 @@
+# DivineRPG 1.8 for 1.16.5: through the Eden portal and back on foot, with the mod's own teleporter (it looks for a portal at the other side by a point of
+# interest of its own and builds one when there is none). Owed since 2026-12-22: "a mod's portal, there and back; one player, nothing doubled".
+# The portal is set up the way the mod's lighter leaves it: a frame of divine rock, the portal blocks in it.
+mods: 1.16.5 DivineRPG-1.8
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /fill -8 148 -8 8 148 8 minecraft:stone
+cmd /clear @s
+cmd /give @s minecraft:diamond 7
+cmd /tp @s 0.5 149 0.5 0 0
+wait 60
+expect ^FRAME portal=6$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),B=Java.type('net.minecraft.core.BlockPos');var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,L=Java.type('net.minecraft.resources.ResourceLocation'),f=R.get(L.parse('divinerpg:divine_rock')).defaultBlockState(),o=R.get(L.parse('divinerpg:eden_portal')).defaultBlockState(),n=0,x,y;for(x=-1;x<=2;x++)for(y=149;y<=153;y++)if(x==-1||x==2||y==149||y==153)l.setBlock(new B(x,y,4),f,3);for(x=0;x<=1;x++)for(y=150;y<=152;y++)l.setBlock(new B(x,y,4),o,18);for(x=0;x<=1;x++)for(y=150;y<=152;y++)if(l.getBlockState(new B(x,y,4)).getBlock()==o.getBlock())n++;return 'FRAME portal='+n;}catch(e){return 'error '+e;}}})).join()
+cmd /tp @s 1.0 150 4.5 0 0
+expect within 90 ^HERE divinerpg:eden players=1 alive=true$ :: 'HERE '+mc.level.dimension().location()+' players='+mc.level.players().size()+' alive='+mc.player.isAlive()
+wait 100
+# the server agrees, the player stands beside a portal the mod built or found, and the inventory came along once
+expect ^EDEN divinerpg:eden online=1 near=true diamonds=7$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),B=Java.type('net.minecraft.core.BlockPos');var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,c=p.blockPosition(),near=false;for(var x=-4;x<=4;x++)for(var y=-4;y<=4;y++)for(var z=-4;z<=4;z++)if((''+R.getKey(l.getBlockState(c.offset(x,y,z)).getBlock()))=='divinerpg:eden_portal')near=true;return 'EDEN '+l.dimension().location()+' online='+server.getPlayerList().getPlayerCount()+' near='+near+' diamonds='+p.getInventory().countItem(Java.type('net.minecraft.world.item.Items').DIAMOND);}catch(e){return 'error '+e;}}})).join()
+shot eden
+# out of the portal until its cooldown is over, then in again
+js server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),B=Java.type('net.minecraft.core.BlockPos');java.lang.System.getProperties().put('lc.portal',p.position());p.connection.teleport(p.getX(),p.getY()+30,p.getZ()+6,0,0);return 'out';}catch(e){return 'error '+e;}}})).join()
+wait 100
+js server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),B=Java.type('net.minecraft.core.BlockPos');var v=java.lang.System.getProperties().get('lc.portal'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,c=B.containing(v),q=null;for(var x=-4;x<=4;x++)for(var y=-4;y<=4;y++)for(var z=-4;z<=4;z++)if(q==null&&(''+R.getKey(l.getBlockState(c.offset(x,y,z)).getBlock()))=='divinerpg:eden_portal')q=c.offset(x,y,z);p.connection.teleport(q.getX()+0.5,q.getY(),q.getZ()+0.5,0,0);return 'in '+q;}catch(e){return 'error '+e;}}})).join()
+expect within 90 ^HERE minecraft:overworld players=1 alive=true$ :: 'HERE '+mc.level.dimension().location()+' players='+mc.level.players().size()+' alive='+mc.player.isAlive()
+wait 60
+# back at the portal it left by, not at a new one
+expect ^BACK true online=1 diamonds=7$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),B=Java.type('net.minecraft.core.BlockPos');return 'BACK '+(Math.abs(p.getX()-1)<6&&Math.abs(p.getZ()-4.5)<6)+' online='+server.getPlayerList().getPlayerCount()+' diamonds='+p.getInventory().countItem(Java.type('net.minecraft.world.item.Items').DIAMOND);}catch(e){return 'error '+e;}}})).join()
+logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|ClassCastException|Reported exception thrown)
+logabsent moved wrongly|Not generating a portal|Failed to handle packet

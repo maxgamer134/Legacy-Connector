@@ -1,0 +1,7 @@
+{"suite": "conarm722-book",
+ "jars": [
+  {"line": ["1.12.2", "Mantle-1.12"], "file": "Mantle-1.12-1.3.3.55.jar", "project": "Cg6Uc79H", "version": "XPQUzjYi", "size": 843486, "sha1": "a1e5d5c197dae3e92637cafb8cd996185191165b", "sha512": "3ff6e2ef2eaa0ea5c1cf0d30dc35cec65b92f1eb2bb9f1261a6c97755e7cc24b80a6902f354d9b88ae58f0a03077b74a35ecce494705a551c769d102b1c397c3", "url": "https://cdn.modrinth.com/data/Cg6Uc79H/versions/XPQUzjYi/Mantle-1.12-1.3.3.55.jar"},
+  {"line": ["1.12.2", "TConstruct-1.12.2"], "file": "TConstruct-1.12.2-2.13.0.183.jar", "project": "rxIIYO6c", "version": "mNZUIBbe", "size": 4023372, "sha1": "e37e1f05ad0eaf567497ce655bc877dc1778bd0f", "sha512": "84c41a667b88b991562b005383b211e877c10fc6e442d5d9fff7f771795d71bf69836fa069effa9effea7d079499ec63517a764fa92eaf206c57d3b1406f9f1c", "url": "https://cdn.modrinth.com/data/rxIIYO6c/versions/mNZUIBbe/TConstruct-1.12.2-2.13.0.183.jar"},
+  {"line": ["1.12.2", "conarm-1.12.2"], "file": "conarm-1.12.2-1.2.5.10.jar", "project": "KG34cbXA", "version": "7q0icLtb", "size": 894824, "sha1": "373e8f6f56605d7eacb5d7d2f4e1ffea5e6d844b", "sha512": "d7311df241aecc2ed03dfff9dacc03c709cece3f6d16da77286e2e8ae7db28b34a9999eb5d0eafed0014a4d512c5176cbfa8e1a2ee6fef20550b62b97855e809", "url": "https://cdn.modrinth.com/data/KG34cbXA/versions/7q0icLtb/conarm-1.12.2-1.2.5.10.jar"}
+ ],
+ "missing": []}

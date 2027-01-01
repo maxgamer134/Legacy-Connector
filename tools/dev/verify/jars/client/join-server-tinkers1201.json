@@ -1,0 +1,6 @@
+{"suite": "join-server-tinkers1201",
+ "jars": [
+  {"line": ["1.20.1", "TConstruct-1.20.1-3.12.1.231"], "file": "TConstruct-1.20.1-3.12.1.231.jar", "project": "rxIIYO6c", "version": "Fv0zTUuh", "size": 23870231, "sha1": "8a9a09e625ee106cf8befa953c372af4e955116c", "sha512": "e8b78225f379249b0edf0ddcb2b84aed4bf8712e1fb1a5faae9a17c0ac6ff2c697a684c0dd9b5ea4af1e0e2bfb3eeb206e1c16f4900a38d270592ced6115adea", "url": "https://cdn.modrinth.com/data/rxIIYO6c/versions/Fv0zTUuh/TConstruct-1.20.1-3.12.1.231.jar"},
+  {"line": ["1.20.1", "Mantle-1.20.1-1.11.128"], "file": "Mantle-1.20.1-1.11.128.jar", "project": "Cg6Uc79H", "version": "WWRIIbP8", "size": 1668148, "sha1": "602bcad5fcb9f7a49c57f897cf4abe28bc8261d7", "sha512": "cf28e764f786b4ae5ad579e069848a5ef465f27d6bab013ea81cb663b18f2d8b6f7f80e5c663c3631b5513b81a4ad24e390aec8cb52eb89dfb2630f6259b0a6d", "url": "https://cdn.modrinth.com/data/Cg6Uc79H/versions/WWRIIbP8/Mantle-1.20.1-1.11.128.jar"}
+ ],
+ "missing": []}

@@ -1,0 +1,22 @@
+# A 1.14.4 mod that registers its mob's renderer by the entity's class (RenderingRegistry.registerEntityRenderingHandler(Class, IRenderFactory)), as
+# most 1.14.4 mods did; 1.15 and later know the entity type only. When the class is not matched to the type the mob has the stand-in for entities
+# without a renderer. The room is black: the panda is the only colour on the screen. RENDERER: the mod's own renderer draws it. PIXELS: it is there to see.
+# only a picture shows: that the texture sits right on the model.
+failures: all
+mods: 1.14.4 redpandas-1.14.4
+cmd /gamemode creative @s
+cmd /difficulty peaceful
+cmd /fill -10 148 -10 10 160 10 minecraft:black_concrete hollow
+cmd /effect give @s minecraft:night_vision infinite 0 true
+cmd /tp @s 0.5 149 0.5 0 15
+cmd /item replace entity @s weapon.mainhand with minecraft:air
+js mc.options.hideGui = true; 'hidden'
+wait 60
+expect ^PIXELS 0$ :: (function(){var out='not run';mc.executeBlocking(function(){var im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),n=0;for(var y=0;y<im.getHeight();y++)for(var x=0;x<im.getWidth();x++){var c=im.getPixelRGBA(x,y),r=c&255,g=(c>>8)&255,b=(c>>16)&255;if(Math.max(r,g,b)-Math.min(r,g,b)>50)n++;}im.close();out='PIXELS '+(n>=200?'many':n);});return out;})()
+cmd /summon redpandas:red_panda 0.5 149 4.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Rotation:[90f,0f]}
+wait 40
+expect ^RENDERER RenderRedPanda$ :: (function(){var it=mc.level.entitiesForRendering().iterator();while(it.hasNext()){var e=it.next();if(String(Java.type('net.minecraft.world.entity.EntityType').getKey(e.getType()))=='redpandas:red_panda')return 'RENDERER '+String(mc.getEntityRenderDispatcher().getRenderer(e).getClass().getName()).split('.').pop();}return 'not on client';})()
+expect ^PIXELS many$ :: (function(){var out='not run';mc.executeBlocking(function(){var im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),n=0;for(var y=0;y<im.getHeight();y++)for(var x=0;x<im.getWidth();x++){var c=im.getPixelRGBA(x,y),r=c&255,g=(c>>8)&255,b=(c>>16)&255;if(Math.max(r,g,b)-Math.min(r,g,b)>50)n++;}im.close();out='PIXELS '+(n>=200?'many':n);});return out;})()
+shot red-panda
+js mc.options.hideGui = false; 'shown'
+logabsent (Legacy entities without a renderer|NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|ClassCastException|Reported exception thrown)

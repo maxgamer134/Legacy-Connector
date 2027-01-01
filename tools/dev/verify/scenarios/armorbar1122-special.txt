@@ -1,0 +1,20 @@
+# Mekanism 9.8.3 (1.12.2): the armoured jetpack says itself what the armour bar shows (ISpecialArmor.getArmorDisplay: 12 points); its attribute gives none.
+# judge: -worn: six full armour icons over the hearts; -jetpack: none, the plain jetpack shows nothing.
+mods: 1.12.2 Mekanism-1.12.2-9.8.3.390
+world: minecraft:flat
+logabsent Mixin apply .*GuiSpecialArmor1122Mixin.* failed
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /fill -6 148 -6 6 148 8 minecraft:stone
+cmd /fill -6 149 -6 6 156 8 minecraft:air
+cmd /gamemode survival @s
+cmd /tp @s 0.5 149 -4.5 0 5
+cmd /item replace entity @s armor.chest with mekanism:armoredjetpack
+wait 40
+expect ^shown 12 attribute 0$ :: 'shown '+Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.ArmorBridge1122').displayed(mc.player,mc.player.getArmorValue())+' attribute '+mc.player.getArmorValue()
+shot armorbar-worn
+cmd /item replace entity @s armor.chest with mekanism:jetpack
+wait 40
+expect ^shown 0$ :: 'shown '+Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.ArmorBridge1122').displayed(mc.player,mc.player.getArmorValue())
+shot armorbar-jetpack

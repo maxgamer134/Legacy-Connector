@@ -1,0 +1,16 @@
+# #739 SignPicture 2.8.1 (1.12.2): its screens slide in and out by LWJGL 2's Timer (the panels stayed outside the window and Escape never closed the screen)
+mods: 1.12.2 SignPicture-1.12.1-2.8.1
+wait 20
+holdkey signpic.key.gui 5
+wait 40
+expect ^MAIN .*GuiMain :: 'MAIN '+(mc.screen&&mc.screen.legacy?mc.screen.legacy().getClass().getName():mc.screen)
+shot signpic-main
+# the first button of the right column (15 high, 5 from the top and the right edge): "see"
+expect ^SEE false->true :: (function(){var r='';mc.executeBlocking(function(){try{var C=Java.type('com.kamesuta.mc.signpic.mode.CurrentMode');var S=Java.type('com.kamesuta.mc.signpic.mode.CurrentMode$State').SEE;C.instance.setState(S,false);var x=mc.getWindow().getGuiScaledWidth()-40;var MH=mc.mouseHandler;var f=MH.getClass().getDeclaredField('xpos'),g=MH.getClass().getDeclaredField('ypos');f.setAccessible(true);g.setAccessible(true);var k=mc.getWindow().getScreenWidth()/mc.getWindow().getGuiScaledWidth();f.setDouble(MH,x*k);g.setDouble(MH,12*k);r='SEE '+C.instance.isState(S);mc.screen.mouseClicked(x,12,0);mc.screen.mouseReleased(x,12,0);r+='->'+C.instance.isState(S);}catch(e){r='error: '+e;}});return r;})()
+wait 5
+shot signpic-see
+key 256
+wait 20
+# one Escape slides the panels out and closes the screen
+expect ^LEFT none$ :: 'LEFT '+(mc.screen==null?'none':(mc.screen.legacy?mc.screen.legacy():mc.screen))
+shot signpic-closed

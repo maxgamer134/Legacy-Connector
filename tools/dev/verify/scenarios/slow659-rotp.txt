@@ -1,0 +1,6 @@
+# A server that gets slower and slower (#659): Ripples of the Past 1.16.5 alone, with natural spawning; what is measured and judged is said in slow659-nospawn.
+mods: 1.16.5 JJBA-RipplesOfThePast-1.16.5-0.2.2.3b
+world: minecraft:normal
+failures: all
+cmd /gamerule doMobSpawning true
+steps: slow659-nospawn

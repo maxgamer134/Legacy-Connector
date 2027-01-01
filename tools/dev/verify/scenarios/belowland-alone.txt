@@ -1,0 +1,48 @@
+# Belowland's maze and catacombs without any old mod.
+# Every tile of both is a structure file of the mod, pasted at a fixed place and turned: each block that stands there is compared with the file.
+mods: . belowland-0.3.1.5
+mods: . TerraBlender-neoforge-1.21.1-4.1.0.8
+failures: all
+world: minecraft:normal
+cmd /gamemode spectator @s
+js J=Java.type;oS=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f());}catch(e){o='error '+e+(e.stack?' '+e.stack:'');}});log.info('BELOW '+o);return o;};bC=function(n){return J('java.lang.Class').forName(n,true,mc.getClass().getClassLoader());};bR=J('net.minecraft.core.registries.BuiltInRegistries').BLOCK;bST=J('net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate');bP=J('net.minecraft.core.BlockPos');bPiv=new bP(5,0,5);bRot=J('net.minecraft.world.level.block.Rotation').values();bMir=J('net.minecraft.world.level.block.Mirror').NONE;bN=function(s){return String(bR.getKey(s.getBlock()));};'ready'
+js bF=bST.class.getDeclaredField('palettes');bF.setAccessible(true);bT={};bTpl=function(n){if(bT[n])return bT[n];var t=server.getStructureManager().get(J('net.minecraft.resources.ResourceLocation').fromNamespaceAndPath('belowland',n)).get(),l=bF.get(t).get(0).blocks(),z=t.getSize(),o={x:z.getX(),z:z.getZ(),b:[]};for(var i=0;i<l.size();i++){var q=l.get(i);o.b.push([q.pos(),q.state(),bN(q.state())]);}return bT[n]=o;};'ready'
+js bCmp=function(l,t,r,at,w){var bad=0,turn=0;for(var i=0;i<t.b.length;i++){var q=t.b[i];if(q[2]=='minecraft:structure_void')continue;var p=bST.transform(q[0],bMir,bRot[r],bPiv).offset(at),s=l.getBlockState(p),n=bN(s);if(n!=q[2]){bad++;var k=q[2].replace('minecraft:','')+'>'+n.replace('minecraft:','');w[k]=(w[k]||0)+1;}else if(s!=q[1].rotate(bRot[r]))turn++;}return [bad,turn];};bTop=function(w){return Object.keys(w).sort(function(a,b){return w[b]-w[a];}).slice(0,8).map(function(k){return k+' '+w[k];}).join(', ');};'ready'
+# the maze: 8 by 8 tiles from 1024 100 0
+cmd /belowland dimension maze
+wait 200
+expect ^AT belowland:bedrock_maze :: 'AT '+mc.level.dimension().location()
+js bNames=['nightmaze_3way','nightmaze_columncross','nightmaze_columnstraight','nightmaze_cross','nightmaze_exit','nightmaze_goback','nightmaze_straight','nightmaze_turn'];bM={cells:0,exact:0,wrong:0,turn:0,w:{},l:[]};bMaze=function(x){return oS(function(){var l=server.getPlayerList().getPlayers().get(0).serverLevel();for(var z=0;z<8;z++){var at=new bP(1024+11*x,100,11*z),best=null;for(var n=0;n<bNames.length;n++)for(var r=0;r<4;r++){var w={},c=bCmp(l,bTpl(bNames[n]),r,at,w);if(!best||c[0]+c[1]<best[0])best=[c[0]+c[1],c[0],c[1],w,bNames[n],r];if(best[0]==0){n=99;break;}}bM.cells++;if(best[0]==0)bM.exact++;else{bM.l.push(x+','+z+' '+best[4]+' '+best[5]+': '+best[1]+'/'+best[2]);bM.wrong+=best[1];bM.turn+=best[2];for(var k in best[3])bM.w[k]=(bM.w[k]||0)+best[3][k];}}return 'ROW '+x+' exact '+bM.exact+' of '+bM.cells;});};'ready'
+expect ^ROW 0 :: bMaze(0)
+expect ^ROW 1 :: bMaze(1)
+expect ^ROW 2 :: bMaze(2)
+expect ^ROW 3 :: bMaze(3)
+expect ^ROW 4 :: bMaze(4)
+expect ^ROW 5 :: bMaze(5)
+expect ^ROW 6 :: bMaze(6)
+expect ^ROW 7 :: bMaze(7)
+js oS(function(){return 'MAZE LIST '+bM.l.slice(0,8).join(' | ');})
+js oS(function(){return 'MAZE BLOCKS '+bTop(bM.w);})
+expect ^MAZE 64 tiles exact 64 :: oS(function(){return 'MAZE '+bM.cells+' tiles exact '+bM.exact+' wrong blocks '+bM.wrong+' wrong turns '+bM.turn;})
+# the catacombs: tiles are pasted when their chunks are there
+cmd /belowland dimension catacombs
+wait 400
+expect ^AT belowland:catacombs :: 'AT '+mc.level.dimension().location()
+js bK={tiles:0,exact:0,wrong:0,turn:0,away:0,w:{},t:{},l:[]};bCat=function(d){return oS(function(){var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),y=bC('com.lock.belowland.dimension.catacombs.CatacombsTileLayout').static.of(l.getSeed()),cx=Math.floor(p.getX()/11),cz=Math.floor(p.getZ()/11),x=cx+d;for(var z=cz-4;z<=cz+4;z++){var i=y.at(x,z);if(i==null)continue;var t=bTpl(String(i.path())),e=t.z%11,at=new bP(x*11-Math.trunc((t.x-11)/2),50,z*11-e);if(!l.hasChunksAt(at.getX(),z*11-e,at.getX()+t.x-1,z*11+t.z-e-1)){bK.away++;continue;}var w={},c=bCmp(l,t,i.turns(),at,w);bK.tiles++;bK.t[i.path()]=(bK.t[i.path()]||0)+1;if(c[0]+c[1]==0)bK.exact++;else{bK.l.push(x+','+z+' '+i.path()+' '+i.turns()+(i.exit()?' exit':'')+': '+c[0]+'/'+c[1]);bK.wrong+=c[0];bK.turn+=c[1];for(var k in w)bK.w[k]=(bK.w[k]||0)+w[k];}}return 'COLUMN '+d+' exact '+bK.exact+' of '+bK.tiles;});};'ready'
+expect ^COLUMN -4 :: bCat(-4)
+expect ^COLUMN -3 :: bCat(-3)
+expect ^COLUMN -2 :: bCat(-2)
+expect ^COLUMN -1 :: bCat(-1)
+expect ^COLUMN 0 :: bCat(0)
+expect ^COLUMN 1 :: bCat(1)
+expect ^COLUMN 2 :: bCat(2)
+expect ^COLUMN 3 :: bCat(3)
+expect ^COLUMN 4 :: bCat(4)
+js oS(function(){return 'CATA KINDS '+bTop(bK.t);})
+js oS(function(){return 'CATA LIST '+bK.l.slice(0,7).join(' | ');})
+js oS(function(){return 'CATA BLOCKS '+bTop(bK.w);})
+# what stands in the loaded part that neither the game nor the mod owns
+js bFor=oS(function(){var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),o={},a=p.chunkPosition(),n=0;for(var x=a.x-4;x<=a.x+4;x++)for(var z=a.z-4;z<=a.z+4;z++){var s=l.getChunk(x,z).getSections();for(var i=0;i<s.length;i++){if(s[i].hasOnlyAir())continue;s[i].getStates().getAll(function(q){var k=bN(q);if(k.indexOf('minecraft:')!=0&&k.indexOf('belowland:')!=0)o[k]=1;});}n++;}return 'FOREIGN in '+n+' chunks: '+Object.keys(o).length+' '+Object.keys(o).slice(0,8).join(' ');})
+expect ^FOREIGN in 81 chunks: 0 :: bFor
+# told first, judged against the run without old mods: neighbouring tiles may cover each other's rim
+expect ^CATA [1-9][0-9]* tiles :: oS(function(){return 'CATA '+bK.tiles+' tiles exact '+bK.exact+' wrong blocks '+bK.wrong+' wrong turns '+bK.turn+' not loaded '+bK.away;})

@@ -1,0 +1,12 @@
+# Electroblob's Wizardry (1.12.2) calls 26 projectiles and effects "Magic" for their death messages: a list of entity types tells them apart by their ids.
+# Names of their own (Black Hole, Phoenix) stay; so does the entity's own name.
+# judge: the chat lines are the names as the client shows them: Thunderbolt, Ice Shard, Fire Sigil..., no line "Magic"; Black Hole and Phoenix unchanged.
+failures: all
+mods: 1.12.2 ElectroblobsWizardry-4.3.19
+cmd /gamemode creative @s
+cmd /time set 6000
+wait 40
+expect ^types [4-9]\d magic 0 thunderbolt=Thunderbolt black_hole=Black Hole phoenix=Phoenix$ :: (function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE,n=0,m=0,o={};var it=R.keySet().iterator();while(it.hasNext()){var k=it.next();if(k.getNamespace()!='ebwizardry')continue;n++;var s=''+R.get(k).getDescription().getString();if(s=='Magic')m++;o[k.getPath()]=s;}return 'types '+n+' magic '+m+' thunderbolt='+o.thunderbolt+' black_hole='+o.black_hole+' phoenix='+o.phoenix;})()
+js (function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE,RL=Java.type('net.minecraft.resources.ResourceLocation');var l=['thunderbolt','ice_shard','fire_sigil','magic_missile','force_orb','lightning_arrow','dart','black_hole','phoenix'];mc.execute(function(){mc.gui.getChat().clearMessages(true);for(var i=0;i<l.length;i++)mc.gui.getChat().addMessage(R.get(RL.parse('ebwizardry:'+l[i])).getDescription());});return 'listed';})()
+wait 5
+shot ebwizardry1122-entity-names chat

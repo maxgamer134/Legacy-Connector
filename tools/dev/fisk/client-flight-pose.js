@@ -4,7 +4,7 @@ var EquipmentSlot = Java.type("net.minecraft.world.entity.EquipmentSlot");
 var LItemStack = Java.type("legacyconnector.v1_7_10.net.minecraft.item.ItemStack");
 var Hero = Java.type("com.fiskmods.heroes.common.hero.Hero");
 var Vars = Java.type("com.fiskmods.heroes.common.data.var.Vars");
-var EntityBridge = Java.type("org.kylepitcock.legacyconnector.v1_7_10.bridge.EntityBridge");
+var EntityBridge = Java.type("org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge");
 var sp = server.getPlayerList().getPlayers().get(0);
 var name = typeof HERO === "undefined" ? "iron_man_mk50" : HERO;
 var h = Hero.REGISTRY.getObject("fiskheroes:" + name);

@@ -1,0 +1,28 @@
+# The layer puts 1.18.2's LocalPlayer.chat and 1.16's BubbleColumnBlock.getDrag back for old mods' hooks (LocalPlayerChat1165Mixin,
+# ClientPacketListenerChat1165Mixin, BubbleColumnDragLegacy1165Mixin). With no legacy mod loaded nothing may change: chat lines and commands go out once,
+# soul sand pushes up, magma pulls down, stone makes no column. konkrete1165-chatline and securitycraft1165-bubbles are the same with a mod that hooks them.
+#   VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh chat-bubbles-vanilla
+cmd /gamerule fallDamage false
+cmd /gamemode creative @s
+cmd /fill -6 148 -6 12 148 6 minecraft:stone
+cmd /fill -6 149 -6 12 153 6 minecraft:glass
+wait 20
+# a chat line, a typed command, a clicked command (goes out unsigned): each arrives, and once
+js (function(){ mc.player.connection.sendChat('lc chat probe'); return 'sent'; })()
+js (function(){ mc.player.connection.sendCommand('tag @s add lc_typed'); return 'sent'; })()
+js (function(){ return 'clicked ' + mc.player.connection.sendUnsignedCommand('tag @s add lc_clicked'); })()
+js (function(){ mc.player.connection.sendCommand('scoreboard objectives add lc_once dummy'); mc.player.connection.sendCommand('scoreboard players add @s lc_once 1'); return 'sent'; })()
+wait 30
+expect ^chat 1$ :: (function(){ var t = String(new java.lang.String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get('logs/latest.log')))); return 'chat ' + (t.match(/\[CHAT\] <[^>]*> lc chat probe/g) || []).length; })()
+expect ^typed true clicked true once 1$ :: (function(){var out='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),b=server.getScoreboard();out='typed '+p.getTags().contains('lc_typed')+' clicked '+p.getTags().contains('lc_clicked')+' once '+b.getOrCreatePlayerScore(p,b.getObjective('lc_once')).get();}catch(e){out='error '+e;}});return out;})()
+cmd /setblock -4 149 0 minecraft:soul_sand
+cmd /fill -4 150 0 -4 152 0 minecraft:water
+cmd /setblock -2 149 0 minecraft:magma_block
+cmd /fill -2 150 0 -2 152 0 minecraft:water
+cmd /setblock 0 149 0 minecraft:stone
+cmd /fill 0 150 0 0 152 0 minecraft:water
+wait 80
+expect ^columns false true none$ :: (function(){var out='not run';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos'),B=Java.type('net.minecraft.world.level.block.BubbleColumnBlock'),r=[];for(var i=0;i<3;i++){var s=server.overworld().getBlockState(new BP(2*i-4,151,0));r.push(s.getBlock() instanceof B?''+s.getValue(B.DRAG_DOWN):'none');}out='columns '+r.join(' ');}catch(e){out='error '+e;}});return out;})()
+logabsent Injection failure|InvalidInjection|Mixin apply failed
+logabsent Network Protocol Error
+logabsent StackOverflowError

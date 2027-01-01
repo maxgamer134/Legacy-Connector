@@ -1,0 +1,12 @@
+# A 1.19.2 jigsaw structure whose pools name a fallback pool the jar does not ship (forged ruins: up -> up_cap). Up to 1.19.2 the fallback was a
+# plain id and a missing one added nothing; since 1.19.3 it is a registry reference, and the dangling one stopped the template pool registry from
+# loading, so no world opened. The 1.19.2 data stage makes it minecraft:empty. The world opens, the pool reads back with the empty fallback, and
+# /place structure builds the ruin (blocks of the mod's own namespace in the placed area).
+mods: 1.19.2 tetra-1.19.2
+mods: 1.19.2 mutil-1.19.2
+world: minecraft:normal
+wait 40
+expect ^POOL fallback=minecraft:empty$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var R=Java.type('net.minecraft.core.registries.Registries');var RL=Java.type('net.minecraft.resources.ResourceLocation');var reg=server.registryAccess().registryOrThrow(R.TEMPLATE_POOL);var p=reg.get(RL.parse('tetra:forged_ruins/up'));if(p==null)return 'NOPOOL';return 'POOL fallback='+p.getFallback().unwrapKey().get().location();}catch(x){return 'ERR '+x;}}})).get()
+expect ^PLACED rc=1 own=[1-9][0-9]* :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var src=server.createCommandSourceStack().withSuppressedOutput();var pl=server.getPlayerList().getPlayers().get(0).blockPosition();var cx=pl.getX()+24,cz=pl.getZ();var rc=server.getCommands().getDispatcher().execute('place structure tetra:regular_ruin '+cx+' 0 '+cz,src);var lvl=server.overworld();var BP=Java.type('net.minecraft.core.BlockPos');var BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');var AIR=Java.type('net.minecraft.world.level.block.Blocks').AIR;var n=0;for(var x=cx-64;x<cx+64;x+=1)for(var z=cz-64;z<cz+64;z+=1)for(var y=-8;y<24;y+=1){var b=lvl.getBlockState(new BP(x,y,z)).getBlock();if(b!==AIR&&(''+BR.BLOCK.getKey(b).getNamespace())=='tetra')n++;}return 'PLACED rc='+rc+' own='+n;}catch(x){return 'ERR '+x+' '+(x.getMessage?x.getMessage():'');}}})).get()
+shot forgedruins
+logabsent Unbound values in registry

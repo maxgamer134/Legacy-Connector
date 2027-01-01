@@ -1,0 +1,30 @@
+# 1.12.2 mobs behind the player are not drawn, also with Sodium (#659: 200 to 40 frames a second with a mod that spawns many mobs). The layer lets them pass the
+# game's own view test (Sodium adds a test of its own there, #110) and did so for every mob in range: with Sodium all 40 were drawn wherever the player looked.
+# Forty mobs without AI stand behind the player, then the player turns round. "E: drawn/all" is the game's own count of the last frame (F3).
+# The FPS lines are a measurement in Mesa's software renderer and judge nothing.
+failures: all
+mods: 1.12.2 geckolib-forge-1.12.2-3.0.31.jar
+mods: 1.12.2 The Depths of Madness - 0.1.jar
+mods: . sodium-neoforge-0.8.15
+expect ^sodium true$ :: 'sodium '+Java.type('net.neoforged.fml.ModList').get().isLoaded('sodium')
+cmd /gamemode creative
+cmd /difficulty easy
+cmd /gamerule doMobSpawning false
+cmd /time set noon
+cmd /weather clear
+cmd /fill -14 148 -24 14 148 14 minecraft:stone
+cmd /fill -14 149 -24 14 156 14 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /kill @e[type=!minecraft:player]
+expect ^SUMMONED 40$ :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var l=server.overworld(),src=server.createCommandSourceStack().withSuppressedOutput();for(var i=0;i<40;i++)server.getCommands().performPrefixedCommand(src,'summon db:claw '+(-10+(i%8)*3)+'.5 149 '+(-21+Math.floor(i/8)*3)+'.5 {NoAI:1b,PersistenceRequired:1b,NoGravity:1b}');var n=0,it=l.getAllEntities().iterator();while(it.hasNext())if(String(Java.type('net.minecraft.world.entity.EntityType').getKey(it.next().getType()))=='db:claw')n++;return 'SUMMONED '+Math.round(n);}catch(e){return 'error '+e;}}})).get();})()
+wait 60
+# looking away from them
+expect ^E: 0/4[0-9] :: String(mc.levelRenderer.getEntityStatistics())
+js 'FPS looking away '+mc.getFps()
+shot behind
+look 180 0
+wait 60
+expect ^E: (3[0-9]|4[0-9])/4[0-9] :: String(mc.levelRenderer.getEntityStatistics())
+js 'FPS looking at them '+mc.getFps()
+shot in-view
+logabsent NoSuchMethodError|AbstractMethodError|NoSuchFieldError|Error rendering entity|asking whether .* is in view

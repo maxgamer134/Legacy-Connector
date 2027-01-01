@@ -1,0 +1,71 @@
+# #635 probe (diagnosis, in no suite, an expectation fails only when its probe threw; read the P635 log lines and shots): Speedster Heroes 1.12.2 lightning trails,
+# Savitar's blade model scale, suit-ring dummies' armour, crouching.
+mods: 1.12.2 LucraftCore-1.12.2
+mods: 1.12.2 SpeedsterHeroes-1.12.2
+wait 20
+cmd /gamemode survival
+cmd /effect give @s minecraft:resistance 600 5 true
+cmd /fill -8 148 -8 8 148 90 minecraft:stone
+cmd /fill -8 149 -8 8 160 90 minecraft:air
+cmd /superpower @s speedsterheroes:speedforce
+wait 20
+cmd /superpowerxp 30L
+wait 20
+cmd /tp @s 0.5 149 -7.5 0 0
+wait 10
+expect ^queued$ :: (function(){var S=Java.type("java.lang.System");server.execute(function(){try{var p=server.getPlayerList().getPlayers().get(0);var lp=Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122").wrap(p);var A=Java.type("lucraft.mods.lucraftcore.superpowers.abilities.Ability");var r="none";var it=A.getAbilities(lp).iterator();while(it.hasNext()){var a=it.next();if(a.getClass().getSimpleName()=="AbilitySuperSpeed"){a.setEnabled(true);a.setSpeedLevel(2);a.updateAttributes();r="speed level "+a.getSpeedLevel()+" enabled="+a.isEnabled();}}S.getProperties().put("lc635speed",r);}catch(x){S.getProperties().put("lc635speed","error "+x);}});return "queued";})()
+wait 20
+expect CAM :: (function(){var C=Java.type("net.minecraft.client.CameraType");mc.execute(function(){mc.options.setCameraType(C.THIRD_PERSON_FRONT);});return "CAM ok";})()
+expect KEYS :: (function(){mc.execute(function(){mc.options.keyUp.setDown(true);mc.options.keySprint.setDown(true);});return 'KEYS down';})()
+wait 12
+expect ^P635 (?!.*\berr(or)?\b) :: (function(){var r='P635 TRAIL ';try{var B=Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122");var lp=B.wrap(mc.player);var EH=Java.type('lucraft.mods.lucraftcore.superpowers.effects.EffectHandler');var ET=Java.type('lucraft.mods.lucraftcore.superpowers.effects.EffectTrail');var SH=Java.type('lucraft.mods.lucraftcore.superpowers.SuperpowerHandler');var effs=EH.getEffectsByClass(lp,ET.class);var cap=SH.getSuperpowerCapability(lp);var te=cap.getTrailEntities();var n=0,names={};var it=mc.level.entitiesForRendering().iterator();while(it.hasNext()){var e=it.next();var l=B.wrap(e);var k=l==null?e.getClass().getSimpleName():l.getClass().getSimpleName();names[k]=(names[k]||0)+1;}r+='speed '+java.lang.System.getProperties().get('lc635speed')+' effects '+effs.size()+' capTrail '+te.size()+' client entities '+JSON.stringify(names);if(te.size()>0){var t=te.getLast();var m=Java.type('net.minecraft.client.Minecraft').getInstance();var RT=Java.type('lucraft.mods.lucraftcore.util.helper.LCRenderHelper').renderTick;r+=' renderTick '+RT+' light0 '+t.getLightningPosVector(0)+' trailEyes '+t.getPositionEyes(RT)+' playerEyes '+lp.getPositionEyes(RT);var ff=Java.type('legacyconnector.v1_12_2.net.minecraft.entity.Entity').class.getDeclaredField('mcc$entity');ff.setAccessible(true);var me=ff.get(t);r+=' modernTrail '+me.getClass().getSimpleName()+' tick '+me.tickCount+' xo '+me.xo+' xOld '+me.xOld+' x '+me.getX()+' yo '+me.yo+' yOld '+me.yOld+' y '+me.getY()+' inLevel '+(me.level()==mc.level)+' removed '+me.isRemoved();r+=' last '+t+' renderer '+Java.type('legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.RenderManager').mcc$instance().getEntityRenderObject(t);}}catch(x){r+='error '+x;}log.info(r);return r;})()
+shot lucraft635-probe-trail
+expect KEYS :: (function(){var C=Java.type("net.minecraft.client.CameraType");mc.execute(function(){mc.options.keyUp.setDown(false);mc.options.keySprint.setDown(false);mc.player.setYRot(90);mc.player.yRotO=90;mc.options.setCameraType(C.THIRD_PERSON_BACK);});return 'KEYS up';})()
+wait 2
+shot lucraft635-probe-trail-side
+wait 10
+expect CAM :: (function(){var C=Java.type("net.minecraft.client.CameraType");mc.execute(function(){mc.options.setCameraType(C.THIRD_PERSON_FRONT);});return "CAM ok";})()
+expect KEYS :: (function(){mc.execute(function(){mc.options.keyShift.setDown(true);});return 'KEYS down';})()
+wait 15
+expect ^P635 (?!.*\berr(or)?\b) :: (function(){var r='P635 SNEAK pose '+mc.player.getPose()+' crouching '+mc.player.isCrouching()+' shift '+mc.player.isShiftKeyDown()+' bb '+mc.player.getBbHeight()+' eye '+mc.player.getEyeHeight();try{var lp=Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122").wrap(mc.player);r+=' legacy sneaking '+lp.isSneaking()+' height '+lp.height;}catch(x){r+=' error '+x;}log.info(r);return r;})()
+shot lucraft635-probe-sneak
+expect KEYS :: (function(){mc.execute(function(){mc.options.keyShift.setDown(false);});return 'KEYS up';})()
+expect CAM :: (function(){var C=Java.type("net.minecraft.client.CameraType");mc.execute(function(){mc.options.setCameraType(C.FIRST_PERSON);});return "CAM ok";})()
+cmd /clear @s
+cmd /give @s speedsterheroes:savitar_blade
+wait 20
+expect ^P635 (?!.*\berr(or)?\b) :: (function(){var r='P635 BLADE ';try{var st=mc.player.getMainHandItem();r+=st+' ';var m=mc.getItemRenderer().getModel(st,mc.level,mc.player,0);r+='model '+m.getClass().getName();var C=Java.type('net.minecraft.world.item.ItemDisplayContext');var P=Java.type('com.mojang.blaze3d.vertex.PoseStack');var ks=['GUI','FIRST_PERSON_RIGHT_HAND','THIRD_PERSON_RIGHT_HAND','GROUND'];for(var i=0;i<ks.length;i++){var ps=new P();var mm=m.applyTransform(C.valueOf(ks[i]),ps,false);var M=ps.last().pose();r+=' '+ks[i]+' scale '+Math.sqrt(M.m00()*M.m00()+M.m01()*M.m01()+M.m02()*M.m02()).toFixed(5)+' -> '+mm.getClass().getSimpleName();}var q=m.getQuads(null,null,Java.type('net.minecraft.util.RandomSource').create(),Java.type('net.neoforged.neoforge.client.model.data.ModelData').EMPTY,null);r+=' quads '+q.size();if(q.size()>0)r+=' sprite '+q.get(0).getSprite().contents().name();}catch(x){r+='error '+x;}log.info(r);return r;})()
+shot lucraft635-probe-blade
+inv
+wait 10
+shot lucraft635-probe-blade-inv
+expect CLOSED :: (function(){mc.execute(function(){mc.setScreen(null);});return 'CLOSED';})()
+wait 5
+cmd /clear @s
+expect ^queued$ :: (function(){var S=Java.type("java.lang.System");server.execute(function(){try{var cl=Java.type('legacyconnector.v1_12_2.net.minecraft.client.Minecraft').class.getClassLoader();var I=Java.type('legacyconnector.v1_12_2.net.minecraft.item.Item');var ring=I.getByNameOrId('speedsterheroes:ring');var NL=Java.type('legacyconnector.v1_12_2.net.minecraft.util.NonNullList');var l=NL.create();ring.getSubItems(ring.getCreativeTab(),l);var pick=null;for(var i=0;i<l.size();i++){if(l.get(i).hasTagCompound()){pick=l.get(i);break;}}var p=server.getPlayerList().getPlayers().get(0);p.getInventory().setItem(0,Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122').toModern(pick));S.getProperties().put('lc635ring','rings '+l.size()+' picked '+pick+' tag '+pick.getTagCompound());}catch(x){S.getProperties().put('lc635ring','error '+x);}});return "queued";})()
+wait 10
+slot 0
+cmd /tp @s 0.5 149 0.5 0 0
+wait 10
+holduse 5
+wait 40
+expect ^P635 (?!.*\berr(or)?\b) :: (function(){var r='P635 RING '+java.lang.System.getProperties().get('lc635ring');try{var B=Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122");var EES=Java.type('legacyconnector.v1_12_2.net.minecraft.inventory.EntityEquipmentSlot');var it=mc.level.entitiesForRendering().iterator();while(it.hasNext()){var e=it.next();var l=B.wrap(e);if(l==null||l.getClass().getSimpleName()!='EntityRingDummy')continue;r+=' clientDummy '+e.getClass().getSimpleName()+' modernHead '+e.getItemBySlot(Java.type('net.minecraft.world.entity.EquipmentSlot').HEAD)+' legacyHead '+l.getItemStackFromSlot(EES.HEAD)+' legacyChest '+l.getItemStackFromSlot(EES.CHEST)+' renderer '+Java.type('legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.RenderManager').mcc$instance().getEntityRenderObject(l).getClass().getSimpleName();}var sl=server.overworld();var it2=sl.getAllEntities().iterator();while(it2.hasNext()){var e2=it2.next();var l2=B.wrap(e2);if(l2==null||l2.getClass().getSimpleName()!='EntityRingDummy')continue;r+=' serverDummy modernHead '+e2.getItemBySlot(Java.type('net.minecraft.world.entity.EquipmentSlot').HEAD)+' legacyHead '+l2.getItemStackFromSlot(EES.HEAD);}}catch(x){r+=' error '+x;}log.info(r);return r;})()
+shot lucraft635-probe-ring
+cmd /kill @e[type=!minecraft:player]
+cmd /clear @s
+cmd /item replace entity @s armor.head with speedsterheroes:cw_savitar_helmet
+cmd /item replace entity @s armor.chest with speedsterheroes:cw_savitar_chest
+cmd /item replace entity @s armor.legs with speedsterheroes:cw_savitar_legs
+cmd /item replace entity @s armor.feet with speedsterheroes:cw_savitar_boots
+expect SAV :: (function(){java.lang.System.getProperties().put('lc635sav','suit '+mc.player.getItemBySlot(Java.type('net.minecraft.world.entity.EquipmentSlot').CHEST));return 'SAV';})()
+wait 20
+expect ^queued$ :: (function(){var S=Java.type("java.lang.System");server.execute(function(){try{var p=server.getPlayerList().getPlayers().get(0);var lp=Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122").wrap(p);var A=Java.type("lucraft.mods.lucraftcore.superpowers.abilities.Ability");var r=S.getProperties().get('lc635sav')+' blade none';var it=A.getAbilities(lp).iterator();while(it.hasNext()){var a=it.next();if(a.getClass().getSimpleName()=="AbilityBlade"){a.setEnabled(true);r=S.getProperties().get('lc635sav')+' blade unlocked='+a.isUnlocked()+' enabled='+a.isEnabled();}}S.getProperties().put('lc635sav',r);}catch(x){S.getProperties().put('lc635sav','error '+x);}});return "queued";})()
+wait 20
+expect ^P635 (?!.*\berr(or)?\b) :: (function(){var r='P635 SAVITAR '+java.lang.System.getProperties().get('lc635sav');log.info(r);return r;})()
+expect CAM :: (function(){var C=Java.type("net.minecraft.client.CameraType");mc.execute(function(){mc.options.setCameraType(C.FIRST_PERSON);});return "CAM ok";})()
+wait 10
+shot lucraft635-probe-claw
+expect CAM :: (function(){var C=Java.type("net.minecraft.client.CameraType");mc.execute(function(){mc.options.setCameraType(C.THIRD_PERSON_FRONT);});return "CAM ok";})()
+wait 10
+shot lucraft635-probe-claw-third
+logabsent NoSuchMethodError|AbstractMethodError

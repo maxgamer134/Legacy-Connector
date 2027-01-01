@@ -1,0 +1,18 @@
+{
+ "mc": "1.8.9",
+ "forge": "1.8.9-11.15.1.2318-1.8.9",
+ "level-type": "FLAT",
+ "seed": 1234,
+ "spawn": [
+  8,
+  4,
+  8
+ ],
+ "census": 5,
+ "commands": [
+  "setblock 3 4 3 minecraft:chest 0 replace {Items:[{Slot:0b,id:\"BiomesOPlenty:gem\",Count:17b,Damage:0s},{Slot:1b,id:\"minecraft:stone\",Count:7b,Damage:0s},{Slot:2b,id:\"StorageDrawers:upgradeVoid\",Count:3b,Damage:0s}]}",
+  "setblock 5 4 3 StorageDrawers:basicDrawers 0",
+  "setblock 7 4 3 BiomesOPlenty:gem_ore 1",
+  "setblock 9 4 3 BiomesOPlenty:gem_block 2"
+ ]
+}

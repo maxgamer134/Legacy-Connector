@@ -5,7 +5,7 @@ if (typeof G === "undefined") G = {};
 if (tick == 5) {
   try {
     var E = Java.type("legacyconnector.v1_7_10.net.minecraft.enchantment.Enchantment");
-    var B = Java.type("org.kylepitcock.legacyconnector.v1_7_10.bridge.Enchantments1710");
+    var B = Java.type("org.kylebeep.legacyconnector.v1_7_10.bridge.Enchantments1710");
     var Reg = Java.type("net.minecraft.core.registries.Registries");
     var ME = Java.type("net.minecraft.world.item.enchantment.Enchantment");
     var look = server.registryAccess().lookupOrThrow(Reg.ENCHANTMENT);

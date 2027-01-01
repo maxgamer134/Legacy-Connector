@@ -3,7 +3,7 @@
 Minecraft/Forge symbol (what is left references other mods or libraries not in the sample); 'fully' when it has no unresolved symbol at all.
 
 Two symbol groups are counted apart (since 2026-12-17, docs/wiki/Legacy-1.16.5-Estimate.md "Tooling gaps"):
-- **layer gaps**: a missing member of the layer's own stand-ins and facades (owner `legacyconnector/...` or `org/kylepitcock/...`). The layer is not
+- **layer gaps**: a missing member of the layer's own stand-ins and facades (owner `legacyconnector/...` or `org/kylebeep/...`). The layer is not
   "another mod": such a jar does not link. Before, these were counted as other mods.
 - **Fabric intermediary**: `net/minecraft/class_NNNN`, `method_NNNN`, `field_NNNN`, `comp_NNNN` and `net/fabricmc/...` references of multi-loader jars
   (Minecraft Comes Alive, The Impossible Library, ...). That code never runs on Forge; it is left out of every count and reported on its own line,
@@ -29,7 +29,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 MC = ("net/minecraft/", "com/mojang/", "net/minecraftforge/", "net/neoforged/", "org/spongepowered/", "cpw/mods/")
-LAYER = ("legacyconnector/", "org/kylepitcock/")
+LAYER = ("legacyconnector/", "org/kylebeep/")
 INTERMEDIARY = re.compile(r"net/minecraft/class_\d+(?![A-Za-z0-9_])|^net/fabricmc/")
 INTERMEDIARY_MEMBER = re.compile(r"^(?:method|field|comp)_\d+$")
 

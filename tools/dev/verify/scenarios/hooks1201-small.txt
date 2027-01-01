@@ -1,0 +1,38 @@
+# Four small hooks of 1.20.1 mods whose old method 1.21.1 split, moved or reshaped: Exposure gives the mundane, awkward and thick potion colours of their own
+# (PotionUtils.getColor), Lithostitched builds jigsaw structures with its own generator (JigsawPlacement.addPieces) while a structure with 1.21's pool aliases keeps the
+# game's, Sounds plays a sound at the one end of FlowerPotBlock.use, Almanac drops an empty tag when two stacks are compared (isSameItemSameTags), Polytone writes the colour of the redstone dust (an accessor of the dust options' old common base).
+# Run: SEARCH_EXTRA=<1.20.1 test jars> tools/dev/verify-client.sh hooks1201-small
+mods: 1.20.1 exposure-forge-1.20.1
+mods: 1.20.1 lithostitched-forge-1.20.1
+mods: 1.20.1 almanac-forge-1.20.1
+mods: 1.20.1 Sounds-2.2.1+1.20.1
+mods: 1.20.1 mru-1.0.41+1.20.1
+mods: 1.20.1 yet_another_config_lib_v3-3.6.6+1.20.1
+mods: 1.20.1 polytone-1.20-3.5.26
+world: minecraft:flat
+cmd /gamemode creative @s
+cmd /fill -8 148 -8 8 148 8 minecraft:stone
+cmd /fill -8 149 -8 8 154 8 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 20
+wait 20
+
+# --- the numbers are those in the mod's class; a potion with an effect keeps the game's colour
+expect ^colours MUNDANE -12431985 AWKWARD -10144364 THICK -12683390 healing true$ :: (function(){try{var P=Java.type('net.minecraft.world.item.alchemy.Potions'),C=Java.type('net.minecraft.world.item.alchemy.PotionContents'),I=Java.type('net.minecraft.world.item.Items');var col=function(p){return mc.getItemColors().getColor(C.createItemStack(I.POTION,p),0);};return 'colours MUNDANE '+col(P.MUNDANE)+' AWKWARD '+col(P.AWKWARD)+' THICK '+col(P.THICK)+' healing '+((col(P.HEALING)&0xffffff)==(new C(P.HEALING).getColor()&0xffffff));}catch(e){return 'ERR '+e;}})()
+
+# --- who made the pieces: the village comes from the mod's generator, the trial chambers (pool aliases) from the game's
+expect ^village mod chambers game$ :: (function(){var out='?';server.executeBlocking(function(){try{var L=server.overworld();var R=Java.type('net.minecraft.core.registries.Registries').STRUCTURE,RL=Java.type('net.minecraft.resources.ResourceLocation');var reg=L.registryAccess().registryOrThrow(R);var Ctx=Java.type('net.minecraft.world.level.levelgen.structure.Structure$GenerationContext'),CP=Java.type('net.minecraft.world.level.ChunkPos');var G=L.getChunkSource().getGenerator();var any=new (Java.type('java.util.function.Predicate'))(function(h){return true;});var who=function(id){var c=new Ctx(L.registryAccess(),G,G.getBiomeSource(),L.getChunkSource().randomState(),L.getStructureManager(),Java.type('java.lang.Long').valueOf(12345),new CP(20,20),L,any);var stub=reg.get(RL.parse(id)).findGenerationPoint(c);if(!stub.isPresent())return 'none';var n=String(stub.get().generator().left().get().getClass().getName());return n.indexOf('AlternateJigsawGenerator')>=0?'mod':n.indexOf('JigsawPlacement')>=0?'game':n;};out='village '+who('minecraft:village_plains')+' chambers '+who('minecraft:trial_chambers');}catch(e){out='ERR '+e;}});return out;})()
+
+# --- the pot: a sound when a plant goes in and when it comes out, none when nothing happens (a stick)
+cmd /setblock 0 149 2 minecraft:flower_pot
+wait 5
+js (function(){var S=Java.type('java.lang.System');S.setProperty('lc.heard','');Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.bus.api.EventPriority').LOWEST,true,Java.type('net.neoforged.neoforge.client.event.sound.PlaySoundEvent').class,new (Java.type('java.util.function.Consumer'))(function(e){S.setProperty('lc.heard',S.getProperty('lc.heard')+' '+e.getName());}));return 'listening';})()
+js (function(){var S=Java.type('java.lang.System');var V=Java.type('net.minecraft.world.phys.Vec3'),B=Java.type('net.minecraft.core.BlockPos'),H=Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,I=Java.type('net.minecraft.world.item.Items'),IS=Java.type('net.minecraft.world.item.ItemStack');var hit=new (Java.type('net.minecraft.world.phys.BlockHitResult'))(new V(0.5,149.2,2.5),Java.type('net.minecraft.core.Direction').NORTH,new B(0,149,2),false);var use=function(item){S.setProperty('lc.heard','');var s=item===null?IS.EMPTY:new IS(item);var st=mc.level.getBlockState(new B(0,149,2));var r=st.useItemOn(s,mc.level,mc.player,H,hit);if(String(r)=='PASS_TO_DEFAULT_BLOCK_INTERACTION')st.useWithoutItem(mc.level,mc.player,hit);return S.getProperty('lc.heard').indexOf('block.grass.place')>=0;};var a=use(I.STICK),b=use(I.POPPY);mc.level.setBlock(new B(0,149,2),Java.type('net.minecraft.world.level.block.Blocks').POTTED_POPPY.defaultBlockState(),0);var c=use(null);S.setProperty('lc.pot','stick '+a+' in '+b+' out '+c);return S.getProperty('lc.pot');})()
+expect ^stick false in true out true$ :: Java.type('java.lang.System').getProperty('lc.pot')
+
+# --- an empty tag: the two stacks merge while the mod's fix is on, and the tag is gone afterwards; off, they stay apart
+expect ^off false on true left false$ :: (function(){try{var IS=Java.type('net.minecraft.world.item.ItemStack'),I=Java.type('net.minecraft.world.item.Items').STONE,D=Java.type('net.minecraft.core.component.DataComponents').CUSTOM_DATA,C=Java.type('net.minecraft.world.item.component.CustomData');var U=Java.type('java.lang.Class').forName('com.frikinjay.almanac.util.ItemNBTUtil',true,mc.getClass().getClassLoader());var f=U.getDeclaredField('enabled');f.setAccessible(true);var was=f.getBoolean(null);var t=function(on){f.setBoolean(null,on);var a=new IS(I),b=new IS(I);a.set(D,C.EMPTY);var same=IS.isSameItemSameComponents(a,b);return [same,a.has(D)];};var off=t(false),on=t(true);f.setBoolean(null,was);return 'off '+off[0]+' on '+on[0]+' left '+on[1];}catch(e){return 'ERR '+e;}})()
+# --- Polytone puts the redstone dust colour back on every load of the resource packs (it writes the constant and the options): both are the same object
+expect ^dust same true red 1$ :: (function(){try{var D=Java.type('net.minecraft.core.particles.DustParticleOptions');return 'dust same '+(D.REDSTONE.getColor()==D.REDSTONE_PARTICLE_COLOR)+' red '+Number(D.REDSTONE.getColor().x);}catch(e){return 'ERR '+e;}})()
+logabsent InvalidInjectionException
+logabsent ClassCastException
+logabsent (NoSuchMethodError|NoSuchFieldError|AbstractMethodError)

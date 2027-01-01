@@ -1,0 +1,5 @@
+{"suite": "voxelmap1165-radar",
+ "jars": [
+  {"line": ["1.16.5", "voxelmap-forge-1.16.5"], "file": "voxelmap-forge-1.16.5-1.17.1.jar", "project": "wkzK5379", "version": "LKBen1oe", "size": 2623591, "sha1": "08aa3a5d12e78fba3425bf425bbdd7b8b11eeabf", "sha512": "40e42c2102baacbbcb385e48a9b141308d6337b9a8c903d8b12969b40375b3accbf58f6705c1b834131d5fcc5f2f67b5e29ff01563cacdf996801bfe54e2a31f", "url": "https://cdn.modrinth.com/data/wkzK5379/versions/LKBen1oe/voxelmap-forge-1.16.5-1.17.1.jar"}
+ ],
+ "missing": []}

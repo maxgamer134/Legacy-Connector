@@ -1,0 +1,326 @@
+# Differences between the original and the shim that are meant to be (tools/dev/original-check, docs/wiki/Development.md "Original against ours").
+# Tab separated: version (* for all), member, a pattern that every difference of it matches, reason. A line whose difference is gone fails the check.
+# A fifth column is the number of calls that differed when the line was written (the inputs are the same in every run): more than that fails.
+1.12.2	net.minecraft.util.math.MathHelper.getRandomUUID()	.	draws a random value of its own
+1.12.2	net.minecraft.world.gen.NoiseGeneratorImproved.<init>()	.	draws a random value of its own
+1.12.2	net.minecraft.world.gen.NoiseGeneratorSimplex.<init>()	.	draws a random value of its own
+1.12.2	net.minecraft.entity.ai.attributes.AttributeModifier.<init>(String,double,int)	getID	draws a random value of its own
+1.12.2	net.minecraft.block.properties.PropertyBool.hashCode()	.	the hash has the identity hash of an enum or class in it: another one in every run of the original too
+1.12.2	net.minecraft.block.properties.PropertyInteger.hashCode()	.	the hash has the identity hash of an enum or class in it: another one in every run of the original too
+1.12.2	net.minecraft.util.text.event.ClickEvent.hashCode()	.	the hash has the identity hash of an enum or class in it: another one in every run of the original too
+1.12.2	net.minecraft.util.text.event.HoverEvent.hashCode()	.	the hash has the identity hash of an enum or class in it: another one in every run of the original too; without a style value the original even fails
+1.12.2	net.minecraft.util.text.Style.hashCode()	original NullPointerException	the original fails for a style that leaves anything unset; ours answers
+1.12.2	net.minecraft.util.text.TextComponentTranslation.hashCode()	original NullPointerException	as Style.hashCode: the original fails for a style that leaves anything unset
+1.12.2	net.minecraft.nbt.NBTTagDouble.hashCode()	-0\.0	the modern tags have no negative zero (net.minecraft.nbt.FloatTag and DoubleTag keep one shared zero); no number changes
+1.12.2	net.minecraft.nbt.NBTTagFloat.hashCode()	-0\.0	the modern tags have no negative zero (net.minecraft.nbt.FloatTag and DoubleTag keep one shared zero); no number changes
+1.12.2	net.minecraft.nbt.NBTTagList.hashCode()	-0\.0	the modern tags have no negative zero (net.minecraft.nbt.FloatTag and DoubleTag keep one shared zero); no number changes
+1.12.2	net.minecraft.nbt.NBTTagDouble.toString()	-0\.0	the modern tags have no negative zero (net.minecraft.nbt.FloatTag and DoubleTag keep one shared zero); no number changes
+1.12.2	net.minecraft.nbt.NBTTagFloat.toString()	-0\.0	the modern tags have no negative zero (net.minecraft.nbt.FloatTag and DoubleTag keep one shared zero); no number changes
+1.12.2	net.minecraft.block.properties.PropertyInteger.create(String,int,int)	original IllegalArgumentException	the original refuses an empty range or a negative minimum; ours does not mind
+1.12.2	net.minecraft.pathfinding.Path.setCurrentPathLength(int)	.	the points lie in a path of the modern game, which is cut to a length that it has; the original takes any number and fails later
+1.12.2	net.minecraft.util.math.BlockPos.getAllInBox(int,int,int,int,int,int)	^\((-?\d+), (-?\d+), (-?\d+)	the original never ends when the first corner is the larger one; ours stops after the last position
+1.12.2	net.minecraft.util.math.BlockPos.getAllInBoxMutable(int,int,int,int,int,int)	^\((-?\d+), (-?\d+), (-?\d+)	the original never ends when the first corner is the larger one; ours stops after the last position
+1.12.2	net.minecraft.util.registry.RegistryNamespaced.register(int,Object,Object)	original (NullPointer|IllegalArgument)Exception	the original refuses null and a second key for one value; ours does not mind
+1.12.2	net.minecraft.util.registry.RegistrySimple.putObject(Object,Object)	original NullPointerException	the original refuses null; ours does not mind
+1.12.2	net.minecraft.util.text.event.ClickEvent$Action.values()	TWITCH_USER_INFO	one more value for the 1.8.9 mods this shim also hosts; it comes last
+1.12.2	net.minecraft.util.text.event.HoverEvent$Action.values()	SHOW_ACHIEVEMENT	one more value for the mods of 1.8.9 to 1.11.2 this shim also hosts
+1.12.2	net.minecraft.world.EnumDifficulty.byId(int)	original IndexOutOfBoundsException	the original fails for a negative number; ours wraps it round
+1.12.2	net.minecraft.util.IntIdentityHashBiMap.put(Object,int)	original IndexOutOfBoundsException	the original fails for a place beyond twice its size; ours grows far enough
+1.12.2	net.minecraft.util.registry.RegistrySimple.getRandomObject(Random)	.	a hash map in the original, the order of registration in ours: the same random number picks another entry
+1.12.2	net.minecraft.util.registry.RegistrySimple.iterator()	.	a hash map in the original, the order of registration in ours
+1.12.2	net.minecraft.scoreboard.Team$CollisionRule.getNames()	.	the order of a hash map in the original; the same names
+1.12.2	net.minecraft.nbt.JsonToNBT.getTagFromJson(String)	\('?"?\{a:'x'\}	ours also reads strings in single quotes, which came with 1.14
+1.7.10	net.minecraft.entity.ai.attributes.AttributeModifier.<init>(String,double,int)	getID|original IllegalArgumentException	draws a random value of its own, and the original refuses a modifier without a name; ours does not mind
+1.7.10	net.minecraft.event.ClickEvent.hashCode()	.	the hash has the identity hash of an enum in it: another one in every run of the original too
+1.7.10	net.minecraft.event.HoverEvent.hashCode()	.	the hash has the identity hash of an enum in it: another one in every run of the original too; the original fails for a style that leaves anything unset; ours answers
+1.7.10	net.minecraft.nbt.NBTSizeTracker.INFINITE	NBTSizeTracker	an object of a nested class in the original; it counts nothing in both
+1.7.10	net.minecraft.nbt.NBTTagCompound.getByteArray(String)	original ReportedException	the original stops the game for a tag of another kind; ours answers as for a missing one
+1.7.10	net.minecraft.nbt.NBTTagCompound.getCompoundTag(String)	original ReportedException	the original stops the game for a tag of another kind; ours answers as for a missing one
+1.7.10	net.minecraft.nbt.NBTTagCompound.getIntArray(String)	original ReportedException	the original stops the game for a tag of another kind; ours answers as for a missing one
+1.7.10	net.minecraft.network.PacketBuffer.readStringFromBuffer(int)	original UnsupportedOperationException	the original asks a buffer for its array, which the buffers of the newer Netty do not always give; ours reads the text
+1.7.10	net.minecraft.pathfinding.PathEntity.setCurrentPathLength(int)	.	the points lie in a path of the modern game, which is cut to a length that it has; the original takes any number and fails later
+1.7.10	net.minecraft.util.ChatComponentTranslation.hashCode()	original NullPointerException	the original fails for a style that leaves anything unset; ours answers
+1.7.10	net.minecraft.util.ChatStyle.hashCode()	original NullPointerException	the original fails for a style that leaves anything unset; ours answers
+1.7.10	net.minecraft.util.ChunkCoordinates.hashCode()	.	the original gives most nearby positions one hash, which made large maps slow; equal positions have equal hashes in ours too
+1.7.10	net.minecraft.world.EnumDifficulty.getDifficultyEnum(int)	original IndexOutOfBoundsException	the original fails for a negative number; ours wraps it round
+1.7.10	net.minecraft.world.gen.NoiseGeneratorImproved.<init>()	.	draws a random value of its own
+1.7.10	net.minecraft.nbt.NBTTagDouble.hashCode()	-0\.0	the modern tags have no negative zero (net.minecraft.nbt.FloatTag and DoubleTag keep one shared zero); no number changes
+1.7.10	net.minecraft.nbt.NBTTagDouble.toString()	-0\.0	the modern tags have no negative zero (net.minecraft.nbt.FloatTag and DoubleTag keep one shared zero); no number changes
+1.7.10	net.minecraft.nbt.NBTTagFloat.hashCode()	-0\.0	the modern tags have no negative zero (net.minecraft.nbt.FloatTag and DoubleTag keep one shared zero); no number changes
+1.7.10	net.minecraft.nbt.NBTTagFloat.toString()	-0\.0	the modern tags have no negative zero (net.minecraft.nbt.FloatTag and DoubleTag keep one shared zero); no number changes
+1.7.10	net.minecraft.nbt.NBTTagList.hashCode()	-0\.0	the modern tags have no negative zero (net.minecraft.nbt.FloatTag and DoubleTag keep one shared zero); no number changes
+1.7.10	net.minecraft.util.RegistryNamespaced.addObject(int,String,Object)	original IllegalArgumentException	the original refuses a second name for one value; ours does not mind
+1.7.10	net.minecraft.world.gen.NoiseGeneratorSimplex.<init>()	.	draws a random value of its own
+1.12.2	net.minecraft.block.Block.BLOCK_STATE_IDS	.	ours keeps the number of a state in a property of its own (meta), and lists properties in another order
+1.12.2	net.minecraft.block.Block.getActualState(IBlockState,IBlockAccess,BlockPos)	^\w+ minecraft:(nether_brick_fence|stained_glass_pane)\W	Forge changed it: fences and panes ask canBeConnectedTo
+1.12.2	net.minecraft.block.Block.getBlockFaceShape(IBlockAccess,IBlockState,BlockPos,EnumFacing)	throws: original (NullPointerException)	a shulker box asks its tile entity and a gate its state in the world
+1.12.2	net.minecraft.block.Block.getBlockState()	^\w+ minecraft:(brick_block|coal_block|cobblestone|diamond_block|emerald_block|end_bricks|end_stone|gold_block|iron_block|lapis_block|mossy_cobblestone|nether_wart_block|purpur_block)\W	ours keeps the number of a state in a property of its own (meta), and lists properties in another order
+1.12.2	net.minecraft.block.Block.getBoundingBox(IBlockState,IBlockAccess,BlockPos)	^\w+ minecraft:(nether_brick_fence)\W	Forge changed it: fences and panes ask canBeConnectedTo
+1.12.2	net.minecraft.block.Block.getCollisionBoundingBox(IBlockState,IBlockAccess,BlockPos)	^\w+ minecraft:(nether_brick_fence|stained_glass_pane)\W	Forge changed it: fences and panes ask canBeConnectedTo
+1.12.2	net.minecraft.block.Block.getItemDropped(IBlockState,Random,int)	^\w+ minecraft:(tallgrass)\W	tall grass draws the seeds with another random number
+1.12.2	net.minecraft.block.Block.getLocalizedName()	.	names come from today's language file	50
+1.12.2	net.minecraft.block.Block.getOffset(IBlockState,IBlockAccess,BlockPos)	^\w+ minecraft:(tallgrass)\W	ours does not shift tall grass in the shape it answers
+1.12.2	net.minecraft.block.Block.getStateById(int)	.	the original refuses a number that is no state; ours takes the nearest
+1.12.2	net.minecraft.block.Block.getStateForPlacement(World,BlockPos,EnumFacing,float,float,float,int,EntityLivingBase)	^\w+ minecraft:(flower_pot)\W	the original refuses a number that is no state; ours takes the nearest
+1.12.2	net.minecraft.block.Block.getStateFromMeta(int)	.	the original refuses a number that is no state; ours takes the nearest	59
+1.12.2	net.minecraft.block.Block.getSubBlocks(CreativeTabs,NonNullList)	.	the original has a block and an item of one name without a link between them; ours answers the item of the block, which mods want	82
+1.12.2	net.minecraft.block.Block.isPassable(IBlockAccess,BlockPos)	^\w+ minecraft:(acacia_fence_gate|birch_fence_gate|dark_oak_fence_gate|fence_gate|iron_trapdoor|jungle_fence_gate|snow_layer|spruce_fence_gate)\W	a shulker box asks its tile entity and a gate its state in the world
+1.12.2	net.minecraft.block.Block.isReplaceable(IBlockAccess,BlockPos)	^\w+ minecraft:(fire|flowing_lava|flowing_water|lava|snow_layer|structure_void|water)\W	Forge changed it: the material and doesSideBlockRendering decide
+1.12.2	net.minecraft.block.Block.setTranslationKey(String)	.	names come from today's language file	14
+1.12.2	net.minecraft.block.BlockCrops.getStateFromMeta(int)	^\w+ minecraft:(beetroots|carrots|potatoes|wheat)\W	the original refuses a number that is no state; ours takes the nearest
+1.12.2	net.minecraft.block.BlockCrops.withAge(int)	^\w+ minecraft:(beetroots|carrots|potatoes|wheat)\W	the original refuses a number that is no state; ours takes the nearest
+1.12.2	net.minecraft.block.BlockLiquid.getBlockLiquidHeight(IBlockState,IBlockAccess,BlockPos)	throws: original (IllegalArgumentException)	for the state of another block, which has no level
+1.12.2	net.minecraft.block.BlockLiquid.getLiquidHeight(IBlockState,IBlockAccess,BlockPos)	.	for the state of another block, which has no level	188
+1.12.2	net.minecraft.block.BlockLiquid.getSlopeAngle(IBlockAccess,BlockPos,Material,IBlockState)	throws: original (IllegalArgumentException)	for the state of another block, which has no level
+1.12.2	net.minecraft.block.BlockLiquid.getStateFromMeta(int)	^\w+ minecraft:(flowing_lava|flowing_water|lava|water)\W	the original refuses a number that is no state; ours takes the nearest
+1.12.2	net.minecraft.block.BlockSlab.shouldSideBeRendered(IBlockState,IBlockAccess,BlockPos,EnumFacing)	^\w+ minecraft:(purpur_slab|stone_slab|stone_slab2|wooden_slab)\W	Forge changed it: the material and doesSideBlockRendering decide
+1.12.2	net.minecraft.block.properties.PropertyEnum.hashCode()	.	the hash has the identity hash of an enum in it: another one in every run of the original too	240
+1.12.2	net.minecraft.block.state.IBlockProperties.getActualState(IBlockAccess,BlockPos)	.	Forge changed it: fences and panes ask canBeConnectedTo	2
+1.12.2	net.minecraft.block.state.IBlockProperties.getBlockFaceShape(IBlockAccess,BlockPos,EnumFacing)	throws: original (NullPointerException)	a shulker box asks its tile entity and a gate its state in the world
+1.12.2	net.minecraft.block.state.IBlockState.getProperties()	.	ours keeps the number of a state in a property of its own (meta), and lists properties in another order	26
+1.12.2	net.minecraft.block.state.IBlockState.getPropertyKeys()	.	ours keeps the number of a state in a property of its own (meta), and lists properties in another order	102
+1.12.2	net.minecraft.creativetab.CreativeTabs.CREATIVE_TAB_ARRAY	.	the array is reached through a method in ours
+1.12.2	net.minecraft.creativetab.CreativeTabs.displayAllRelevantItems(NonNullList)	.	every spawn egg is an item of its own in today's game	163
+1.12.2	net.minecraft.entity.ai.attributes.ModifiableAttributeInstance.applyModifier(AttributeModifier)	.	NaN counts as the smallest value, and modifiers come in another order	6
+1.12.2	net.minecraft.entity.ai.attributes.ModifiableAttributeInstance.getAttribute()	.	NaN counts as the smallest value, and modifiers come in another order	6
+1.12.2	net.minecraft.entity.ai.attributes.ModifiableAttributeInstance.getAttributeValue()	.	NaN counts as the smallest value, and modifiers come in another order	4
+1.12.2	net.minecraft.entity.ai.attributes.ModifiableAttributeInstance.getBaseValue()	.	NaN counts as the smallest value, and modifiers come in another order	5
+1.12.2	net.minecraft.entity.ai.attributes.ModifiableAttributeInstance.getModifier(UUID)	.	NaN counts as the smallest value, and modifiers come in another order	2
+1.12.2	net.minecraft.entity.ai.attributes.ModifiableAttributeInstance.getModifiers()	.	NaN counts as the smallest value, and modifiers come in another order	76
+1.12.2	net.minecraft.entity.ai.attributes.ModifiableAttributeInstance.getModifiersByOperation(int)	.	NaN counts as the smallest value, and modifiers come in another order	8
+1.12.2	net.minecraft.entity.ai.attributes.ModifiableAttributeInstance.hasModifier(AttributeModifier)	.	NaN counts as the smallest value, and modifiers come in another order	8
+1.12.2	net.minecraft.entity.ai.attributes.ModifiableAttributeInstance.removeAllModifiers()	.	NaN counts as the smallest value, and modifiers come in another order	2
+1.12.2	net.minecraft.entity.ai.attributes.ModifiableAttributeInstance.removeModifier(AttributeModifier)	.	NaN counts as the smallest value, and modifiers come in another order	6
+1.12.2	net.minecraft.entity.ai.attributes.ModifiableAttributeInstance.removeModifier(UUID)	.	NaN counts as the smallest value, and modifiers come in another order	5
+1.12.2	net.minecraft.entity.ai.attributes.ModifiableAttributeInstance.setBaseValue(double)	.	NaN counts as the smallest value, and modifiers come in another order	3
+1.12.2	net.minecraft.entity.ai.attributes.RangedAttribute.clampValue(double)	.	an attribute whose limits are no number
+1.12.2	net.minecraft.inventory.InventoryBasic.removeStackFromSlot(int)	throws: original (IndexOutOfBoundsException)	ours answers an empty stack for a slot that is none
+1.12.2	net.minecraft.item.Item.getItemFromBlock(Block)	.	the original has a block and an item of one name without a link between them; ours answers the item of the block, which mods want	39
+1.12.2	net.minecraft.item.Item.getItemStackDisplayName(ItemStack)	.	names come from today's language file	67
+1.12.2	net.minecraft.item.Item.getSubItems(CreativeTabs,NonNullList)	^\w+ minecraft:(spawn_egg)\W	every spawn egg is an item of its own in today's game
+1.12.2	net.minecraft.item.Item.onItemUse(EntityPlayer,World,BlockPos,EnumHand,EnumFacing,float,float,float)	^\w+ minecraft:(acacia_door|birch_door|dark_oak_door|jungle_door|spruce_door|wooden_door)\W	without a world the original answers before it asks for one
+1.12.2	net.minecraft.item.ItemStack.<init>(Block)	.	the original has a block and an item of one name without a link between them; ours answers the item of the block, which mods want	39
+1.12.2	net.minecraft.item.ItemStack.<init>(Block,int)	.	the original has a block and an item of one name without a link between them; ours answers the item of the block, which mods want	30
+1.12.2	net.minecraft.item.ItemStack.<init>(Block,int,int)	.	the original has a block and an item of one name without a link between them; ours answers the item of the block, which mods want	32
+1.12.2	net.minecraft.item.ItemStack.<init>(Item,int,int)	.	today's stack keeps damage and count within their limits	25
+1.12.2	net.minecraft.item.ItemStack.attemptDamageItem(int,Random,EntityPlayerMP)	.	today's stack keeps damage and count within their limits	17
+1.12.2	net.minecraft.item.ItemStack.getDisplayName()	.	names come from today's language file	23
+1.12.2	net.minecraft.item.ItemStack.getTextComponent()	.	names come from today's language file	17
+1.12.2	net.minecraft.item.ItemStack.onItemUse(EntityPlayer,World,BlockPos,EnumHand,EnumFacing,float,float,float)	.	without a world the original answers before it asks for one	5
+1.12.2	net.minecraft.block.Block.REGISTRY	.	the same entries in the order they joined: an item of a block joins when it is first asked for, so a walk of the blocks decides the numbers of worlds of earlier builds	1
+1.12.2	net.minecraft.item.Item.REGISTRY	.	the same entries in the order they joined: an item of a block joins when it is first asked for, so a walk of the blocks decides the numbers of worlds of earlier builds	1
+1.12.2	net.minecraft.item.crafting.CraftingManager.REGISTRY	.	the recipes of today's game, which the player crafts with
+1.12.2	net.minecraft.item.crafting.CraftingManager.findMatchingRecipe(InventoryCrafting,World)	.	the recipes of today's game, which the player crafts with	5
+1.12.2	net.minecraft.item.crafting.CraftingManager.getRecipeById(int)	.	the recipes of today's game, which the player crafts with	84
+1.12.2	net.minecraft.item.crafting.CraftingManager.getRemainingItems(InventoryCrafting,World)	.	Forge changed it: getContainerItem of the stack decides	233
+1.12.2	net.minecraft.item.crafting.Ingredient.apply(ItemStack)	.	Forge changed it: empty stacks are left out and an item stands for all its kinds	3
+1.12.2	net.minecraft.item.crafting.Ingredient.fromItem(Item)	.	Forge changed it: empty stacks are left out and an item stands for all its kinds	240
+1.12.2	net.minecraft.item.crafting.Ingredient.fromItems(Item[])	.	Forge changed it: empty stacks are left out and an item stands for all its kinds	83
+1.12.2	net.minecraft.item.crafting.Ingredient.fromStacks(ItemStack[])	.	Forge changed it: empty stacks are left out and an item stands for all its kinds	3
+1.12.2	net.minecraft.item.crafting.Ingredient.getMatchingStacks()	.	Forge changed it: empty stacks are left out and an item stands for all its kinds	3
+1.12.2	net.minecraft.item.crafting.Ingredient.getValidItemStacksPacked()	.	Forge changed it: empty stacks are left out and an item stands for all its kinds	2
+1.12.2	net.minecraft.nbt.NBTUtil.writeBlockState(NBTTagCompound,IBlockState)	.	the number of a state is written too: it is a property of its own (meta) in ours	13
+1.12.2	net.minecraft.potion.PotionEffect.hashCode()	.	the hash has the identity hash of the effect in it	240
+1.12.2	net.minecraft.potion.PotionEffect.writeCustomPotionEffectToNBT(NBTTagCompound)	.	Forge changed it: the curative items are written too	240
+1.12.2	net.minecraft.potion.PotionUtils.appendEffects(ItemStack,Collection)	.	Forge changed it: the curative items are written too	195
+1.12.2	net.minecraft.stats.StatList.ALL_STATS	.	names come from today's language file
+1.12.2	net.minecraft.stats.StatList.BASIC_STATS	.	names come from today's language file
+1.12.2	net.minecraft.stats.StatList.DIVE_ONE_CM	.	names come from today's language file
+1.12.2	net.minecraft.stats.StatList.MINE_BLOCK_STATS	.	the statistics of single blocks and items are made when they are asked for
+1.12.2	net.minecraft.stats.StatList.RECORD_PLAYED	.	names come from today's language file
+1.12.2	net.minecraft.stats.StatList.TIME_SINCE_DEATH	.	names come from today's language file
+1.12.2	net.minecraft.stats.StatList.USE_ITEM_STATS	.	the statistics of single blocks and items are made when they are asked for
+1.12.2	net.minecraft.stats.StatList.getBlockStats(Block)	.	names come from today's language file	209
+1.12.2	net.minecraft.stats.StatList.getCraftStats(Item)	.	names come from today's language file	240
+1.12.2	net.minecraft.stats.StatList.getObjectBreakStats(Item)	.	names come from today's language file	40
+1.12.2	net.minecraft.stats.StatList.getObjectUseStats(Item)	.	names come from today's language file	240
+1.12.2	net.minecraft.stats.StatList.getObjectsPickedUpStats(Item)	.	names come from today's language file	240
+1.12.2	net.minecraft.stats.StatList.getStatEntityKilledBy(EntityList$EntityEggInfo)	.	ours makes the statistic of an egg without one	240
+1.12.2	net.minecraft.stats.StatList.getStatKillEntity(EntityList$EntityEggInfo)	.	ours makes the statistic of an egg without one	240
+1.12.2	net.minecraft.stats.StatList.init()	throws: original (RuntimeException)	the original refuses to register the statistics twice
+1.12.2	net.minecraft.util.FoodStats.addStats(int,float)	.	ours keeps food and saturation at 0 or more	153
+1.12.2	net.minecraft.util.math.AxisAlignedBB.calculateXOffset(AxisAlignedBB,double)	.	a box with a corner that is no number
+1.12.2	net.minecraft.world.biome.Biome.REGISTRY	.	the same entries in another order
+1.12.2	net.minecraft.world.biome.Biome.getFoliageColorAtPos(BlockPos)	.	the colour map is loaded by the client only; the original answers 0 or fails without it	158
+1.12.2	net.minecraft.world.biome.Biome.getGrassColorAtPos(BlockPos)	.	the colour map is loaded by the client only; the original answers 0 or fails without it	163
+1.12.2	net.minecraft.world.biome.Biome.getSpawnableList(EnumCreatureType)	.	bats and squids are given by the game itself today	69
+1.7.10	net.minecraft.block.Block.blockRegistry	.	the same entries in another order, and those of later versions
+1.7.10	net.minecraft.block.Block.colorMultiplier(IBlockAccess,int,int,int)	^\w+ minecraft:(flowing_water|grass|leaves|leaves2|reeds|vine|water)\W	the colour map is loaded by the client only; the original answers 0 or fails without it
+1.7.10	net.minecraft.block.Block.getBlockBoundsMaxX()	^\w+ minecraft:(carrots|deadbush|melon_stem|nether_wart|potatoes|pumpkin_stem|sapling|tallgrass|waterlily|wheat)\W	the shape of today's block, which is what the player stands on and points at
+1.7.10	net.minecraft.block.Block.getBlockBoundsMaxY()	^\w+ minecraft:(brown_mushroom|carrots|deadbush|melon_stem|nether_wart|potatoes|pumpkin_stem|red_mushroom|sapling|tallgrass|waterlily|wheat)\W	the shape of today's block, which is what the player stands on and points at
+1.7.10	net.minecraft.block.Block.getBlockBoundsMaxZ()	^\w+ minecraft:(carrots|deadbush|melon_stem|nether_wart|potatoes|pumpkin_stem|sapling|tallgrass|waterlily|wheat)\W	the shape of today's block, which is what the player stands on and points at
+1.7.10	net.minecraft.block.Block.getBlockBoundsMinX()	^\w+ minecraft:(carrots|deadbush|melon_stem|nether_wart|potatoes|pumpkin_stem|sapling|tallgrass|waterlily|wheat)\W	the shape of today's block, which is what the player stands on and points at
+1.7.10	net.minecraft.block.Block.getBlockBoundsMinZ()	^\w+ minecraft:(carrots|deadbush|melon_stem|nether_wart|potatoes|pumpkin_stem|sapling|tallgrass|waterlily|wheat)\W	the shape of today's block, which is what the player stands on and points at
+1.7.10	net.minecraft.block.Block.getBlockColor()	^\w+ minecraft:(grass|leaves|leaves2|tallgrass)\W	the colour map is loaded by the client only; the original answers 0 or fails without it
+1.7.10	net.minecraft.block.Block.getBlockFromName(String)	.	ours also takes a name in capitals	7
+1.7.10	net.minecraft.block.Block.getBlockTextureFromSide(int)	.	no texture atlas outside the client: the original has no icon yet (null, or a failure where it keeps them in an array), ours names its sprite, also for a name no picture has (wheat, carrots, potatoes, acacia_stairs)	342
+1.7.10	net.minecraft.block.Block.getCollisionBoundingBoxFromPool(World,int,int,int)	^\w+ minecraft:(cactus|soul_sand|waterlily)\W	the shape of today's block, which is what the player stands on and points at
+1.7.10	net.minecraft.block.Block.getIcon(IBlockAccess,int,int,int,int)	.	no texture atlas outside the client: the original has no icon yet (null, or a failure where it keeps them in an array), ours names its sprite, also for a name no picture has (wheat, carrots, potatoes, acacia_stairs)	342
+1.7.10	net.minecraft.block.Block.getIcon(int,int)	.	no texture atlas outside the client: the original has no icon yet (null, or a failure where it keeps them in an array), ours names its sprite, also for a name no picture has (wheat, carrots, potatoes, acacia_stairs)	342
+1.7.10	net.minecraft.block.Block.getItemIcon(int,int)	.	no texture atlas outside the client: the original has no icon yet (null, or a failure where it keeps them in an array), ours names its sprite, also for a name no picture has (wheat, carrots, potatoes, acacia_stairs)	342
+1.7.10	net.minecraft.block.Block.getItemIconName()	^\w+ minecraft:(hopper)\W	no texture atlas outside the client: the original has no icon yet, ours names its sprite
+1.7.10	net.minecraft.block.Block.getLocalizedName()	.	names come from today's language file	148
+1.7.10	net.minecraft.block.Block.getMapColor(int)	^\w+ minecraft:(sand)\W	the original and ours differ only for numbers the game never uses
+1.7.10	net.minecraft.block.Block.getRenderColor(int)	^\w+ minecraft:(grass|tallgrass)\W	the colour map is loaded by the client only; the original answers 0 or fails without it
+1.7.10	net.minecraft.block.Block.getSelectedBoundingBoxFromPool(World,int,int,int)	^\w+ minecraft:(brown_mushroom|cactus|carrots|deadbush|melon_stem|nether_wart|potatoes|pumpkin_stem|red_mushroom|sapling|tallgrass|waterlily|wheat)\W	the shape of today's block, which is what the player stands on and points at
+1.7.10	net.minecraft.block.Block.getSubBlocks(Item,CreativeTabs,List)	^\w+ minecraft:(double_plant|red_flower|yellow_flower)\W	the original fails without the textures these flowers are listed with
+1.7.10	net.minecraft.block.Block.getUnlocalizedName()	^\w+ minecraft:(end_portal|piston_extension|piston_head)\W	1.7.10 left these blocks without a name; ours names them; a slab or fish of a number that is none has the first name in the original
+1.7.10	net.minecraft.block.Block.isProvidingWeakPower(IBlockAccess,int,int,int,int)	^\w+ minecraft:(powered_comparator|trapped_chest)\W	the original fails without a tile entity
+1.7.10	net.minecraft.block.Block.onBlockActivated(World,int,int,int,EntityPlayer,int,float,float,float)	^\w+ minecraft:(iron_door)\W	Forge: an iron door is not opened by hand and says so
+1.7.10	net.minecraft.block.Block.randomDisplayTick(World,int,int,int,Random)	^\w+ minecraft:(flowing_water|mycelium|water)\W	the particles of today's block, which draws other random numbers
+1.7.10	net.minecraft.block.Block.shouldSideBeRendered(IBlockAccess,int,int,int,int)	^\w+ minecraft:(glass|stained_glass|stone_slab|wooden_slab)\W	the original fails for a side that is none
+1.7.10	net.minecraft.block.BlockLeaves.colorMultiplier(IBlockAccess,int,int,int)	^\w+ minecraft:(leaves|leaves2)\W	the colour map is loaded by the client only; the original answers 0 or fails without it
+1.7.10	net.minecraft.block.BlockLeaves.getBlockColor()	^\w+ minecraft:(leaves|leaves2)\W	the colour map is loaded by the client only; the original answers 0 or fails without it
+1.7.10	net.minecraft.block.BlockCrops.getIcon(int,int)	.	no texture atlas outside the client: the original has no icon yet (null, or a failure where it keeps them in an array), ours names its sprite, also for a name no picture has (wheat, carrots, potatoes, acacia_stairs)
+1.7.10	net.minecraft.block.BlockLeaves.getIcon(int,int)	^\w+ minecraft:(leaves|leaves2)\W	no texture atlas outside the client: the original has no icon yet, ours names its sprite
+1.7.10	net.minecraft.block.BlockLiquid.colorMultiplier(IBlockAccess,int,int,int)	^\w+ minecraft:(flowing_water|water)\W	the colour map is loaded by the client only; the original answers 0 or fails without it
+1.7.10	net.minecraft.block.BlockLiquid.getFlowDirection(IBlockAccess,int,int,int,Material)	throws: original (NullPointerException)	the original fails for another block than a liquid
+1.7.10	net.minecraft.block.BlockLiquid.getIcon(int,int)	^\w+ minecraft:(flowing_lava|flowing_water|lava|water)\W	no texture atlas outside the client: the original has no icon yet, ours names its sprite
+1.7.10	net.minecraft.block.BlockLiquid.randomDisplayTick(World,int,int,int,Random)	^\w+ minecraft:(flowing_water|water)\W	the particles of today's block, which draws other random numbers
+1.7.10	net.minecraft.block.BlockSlab.shouldSideBeRendered(IBlockAccess,int,int,int,int)	^\w+ minecraft:(stone_slab|wooden_slab)\W	the original fails for a side that is none
+1.7.10	net.minecraft.block.BlockStairs.getIcon(int,int)	.	no texture atlas outside the client: the original has no icon yet (null, or a failure where it keeps them in an array), ours names its sprite, also for a name no picture has (wheat, carrots, potatoes, acacia_stairs)
+1.7.10	net.minecraft.block.BlockStairs.getSelectedBoundingBoxFromPool(World,int,int,int)	^\w+ minecraft:(acacia_stairs|birch_stairs|brick_stairs|dark_oak_stairs|jungle_stairs|nether_brick_stairs|oak_stairs|quartz_stairs|sandstone_stairs|spruce_stairs|stone_brick_stairs|stone_stairs)\W	the shape of today's block, which is what the player stands on and points at
+1.7.10	net.minecraft.creativetab.CreativeTabs.displayAllReleventItems(List)	throws: original (NullPointerException)	the original fails without the textures these flowers are listed with
+1.7.10	net.minecraft.enchantment.EnchantmentHelper.addRandomEnchantment(Random,ItemStack,int)	.	Forge asks canApplyAtEnchantingTable, which is canApply: thorns and others on more items than in the bare client	32
+1.7.10	net.minecraft.enchantment.EnchantmentHelper.buildEnchantmentList(Random,ItemStack,int)	.	Forge asks canApplyAtEnchantingTable, which is canApply: thorns and others on more items than in the bare client	4
+1.7.10	net.minecraft.enchantment.EnchantmentHelper.mapEnchantmentData(int,ItemStack)	.	Forge asks canApplyAtEnchantingTable, which is canApply: thorns and others on more items than in the bare client	4
+1.7.10	net.minecraft.entity.DataWatcher.<init>(Entity)	.	ours answers an empty list where the original has none yet	240
+1.7.10	net.minecraft.entity.DataWatcher.func_111144_e()	.	ours answers an empty list where the original has none yet	240
+1.7.10	net.minecraft.entity.DataWatcher.getAllWatched()	.	ours answers an empty list where the original has none yet	240
+1.7.10	net.minecraft.entity.DataWatcher.getChanged()	.	ours answers an empty list where the original has none yet	240
+1.7.10	net.minecraft.entity.DataWatcher.getIsBlank()	.	ours answers an empty list where the original has none yet	240
+1.7.10	net.minecraft.entity.DataWatcher.hasChanges()	.	ours answers an empty list where the original has none yet	240
+1.7.10	net.minecraft.entity.SharedMonsterAttributes.readAttributeModifierFromNBT(NBTTagCompound)	throws: original (IllegalArgumentException)	the original refuses a tag without an id; ours answers
+1.7.10	net.minecraft.item.Item.getColorFromItemStack(ItemStack,int)	^\w+ minecraft:(grass)\W	the colour map is loaded by the client only; the original answers 0 or fails without it
+1.7.10	net.minecraft.item.Item.getHasSubtypes()	^\w+ minecraft:(filled_map|potion|snow_layer|spawn_egg|sponge|stone|yellow_flower)\W	today's stack tells the kinds
+1.7.10	net.minecraft.item.Item.getIconFromDamage(int)	.	no texture atlas outside the client: the original has no icon yet (null, or a failure where it keeps them in an array), ours names its sprite, also for a name no picture has (wheat, carrots, potatoes, acacia_stairs)	292
+1.7.10	net.minecraft.item.Item.getIconFromDamageForRenderPass(int,int)	.	no texture atlas outside the client: the original has no icon yet (null, or a failure where it keeps them in an array), ours names its sprite, also for a name no picture has (wheat, carrots, potatoes, acacia_stairs)	292
+1.7.10	net.minecraft.item.Item.getIconIndex(ItemStack)	.	no texture atlas outside the client: the original has no icon yet (null, or a failure where it keeps them in an array), ours names its sprite, also for a name no picture has (wheat, carrots, potatoes, acacia_stairs)	290
+1.7.10	net.minecraft.item.Item.getItemById(int)	.	the original has a block and an item of one name without a link between them; ours answers the item of the block, which mods want	18
+1.7.10	net.minecraft.item.Item.getItemStackDisplayName(ItemStack)	.	names come from today's language file	141
+1.7.10	net.minecraft.item.Item.getItemStackLimit()	^\w+ minecraft:(iron_door|wooden_door)\W	doors stack to 64 today
+1.7.10	net.minecraft.item.Item.getItemUseAction(ItemStack)	^\w+ minecraft:(potatoes|water)\W	the stack is asked, also for another item or a count of 0
+1.7.10	net.minecraft.item.Item.getMaxItemUseDuration(ItemStack)	^\w+ minecraft:(portal|potatoes)\W	the stack is asked, also for another item or a count of 0
+1.7.10	net.minecraft.item.Item.getSpriteNumber()	^\w+ minecraft:(hopper)\W	no texture atlas outside the client: the original has no icon yet, ours names its sprite
+1.7.10	net.minecraft.item.Item.getSubItems(Item,CreativeTabs,List)	^\w+ minecraft:(double_plant|red_flower|yellow_flower)\W	the original fails without the textures these flowers are listed with
+1.7.10	net.minecraft.item.Item.getUnlocalizedName()	^\w+ minecraft:(end_portal)\W	1.7.10 left these blocks without a name; ours names them; a slab or fish of a number that is none has the first name in the original
+1.7.10	net.minecraft.item.Item.getUnlocalizedName(ItemStack)	^\w+ minecraft:(double_stone_slab|end_portal|wooden_slab)\W	1.7.10 left these blocks without a name; ours names them; a slab or fish of a number that is none has the first name in the original
+1.7.10	net.minecraft.item.Item.getUnlocalizedNameInefficiently(ItemStack)	^\w+ minecraft:(end_portal|wooden_slab)\W	1.7.10 left these blocks without a name; ours names them; a slab or fish of a number that is none has the first name in the original
+1.7.10	net.minecraft.item.Item.hasEffect(ItemStack)	^\w+ minecraft:(golden_apple)\W	the stack is asked, also for another item or a count of 0
+1.7.10	net.minecraft.item.Item.itemRegistry	.	the same entries in another order, and those of later versions
+1.7.10	net.minecraft.item.Item.requiresMultipleRenderPasses()	^\w+ minecraft:(spawn_egg)\W	the model of today's spawn egg
+1.7.10	net.minecraft.item.ItemArmor.<init>(ItemArmor$ArmorMaterial,int,int)	throws: original (IndexOutOfBoundsException)	the original refuses a slot that is none
+1.7.10	net.minecraft.item.ItemArmor.EMPTY_SLOT_NAMES	.	no texture atlas outside the client: the original has no icon yet, ours names its sprite
+1.7.10	net.minecraft.item.ItemArmor.getBackgroundIcon(int)	.	no texture atlas outside the client: the original has no icon yet, ours names its sprite	8
+1.7.10	net.minecraft.item.ItemBlock.<init>(Block)	.	1.7.10 left these blocks without a name; ours names them; a slab or fish of a number that is none has the first name in the original	6
+1.7.10	net.minecraft.item.ItemBlock.getIconFromDamage(int)	.	no texture atlas outside the client: the original has no icon yet (null, or a failure where it keeps them in an array), ours names its sprite, also for a name no picture has (wheat, carrots, potatoes, acacia_stairs)	288
+1.7.10	net.minecraft.item.ItemBlock.getSpriteNumber()	^\w+ minecraft:(hopper)\W	no texture atlas outside the client: the original has no icon yet, ours names its sprite
+1.7.10	net.minecraft.item.ItemBlock.getSubItems(Item,CreativeTabs,List)	^\w+ minecraft:(red_flower)\W	the original fails without the textures these flowers are listed with
+1.7.10	net.minecraft.item.ItemBlock.getUnlocalizedName()	^\w+ minecraft:(end_portal)\W	1.7.10 left these blocks without a name; ours names them; a slab or fish of a number that is none has the first name in the original
+1.7.10	net.minecraft.item.ItemBlock.getUnlocalizedName(ItemStack)	^\w+ minecraft:(double_stone_slab|end_portal)\W	1.7.10 left these blocks without a name; ours names them; a slab or fish of a number that is none has the first name in the original
+1.7.10	net.minecraft.item.ItemBlock.registerIcons(IIconRegister)	.	no texture atlas outside the client: the original has no icon yet, ours names its sprite	5
+1.7.10	net.minecraft.item.ItemBlock.setUnlocalizedName(String)	.	1.7.10 left these blocks without a name; ours names them; a slab or fish of a number that is none has the first name in the original	9
+1.7.10	net.minecraft.item.ItemFood.getHealAmount(ItemStack)	^\w+ minecraft:(baked_potato|carrot)\W	ours has the numbers of today's food, which the player gets
+1.7.10	net.minecraft.item.ItemPotion.getItemStackDisplayName(ItemStack)	^\w+ minecraft:(potion)\W	names come from today's language file
+1.7.10	net.minecraft.item.ItemPotion.getItemUseAction(ItemStack)	^\w+ minecraft:(potion)\W	the stack is asked, also for another item or a count of 0
+1.7.10	net.minecraft.item.ItemPotion.getMaxItemUseDuration(ItemStack)	^\w+ minecraft:(potion)\W	the stack is asked, also for another item or a count of 0
+1.7.10	net.minecraft.item.ItemPotion.hasEffect(ItemStack)	^\w+ minecraft:(potion)\W	the stack is asked, also for another item or a count of 0
+1.7.10	net.minecraft.item.ItemStack.<init>(Block)	.	a count below 0 is 0 and blocks without an item of their own are empty in today's stack	50
+1.7.10	net.minecraft.item.ItemStack.<init>(Block,int)	.	a count below 0 is 0 and blocks without an item of their own are empty in today's stack	126
+1.7.10	net.minecraft.item.ItemStack.<init>(Block,int,int)	.	a count below 0 is 0 and blocks without an item of their own are empty in today's stack	135
+1.7.10	net.minecraft.item.ItemStack.<init>(Item)	.	a count below 0 is 0 and blocks without an item of their own are empty in today's stack	12
+1.7.10	net.minecraft.item.ItemStack.<init>(Item,int)	.	a count below 0 is 0 and blocks without an item of their own are empty in today's stack	110
+1.7.10	net.minecraft.item.ItemStack.<init>(Item,int,int)	.	a count below 0 is 0 and blocks without an item of their own are empty in today's stack	111
+1.7.10	net.minecraft.item.ItemStack.areItemStackTagsEqual(ItemStack,ItemStack)	.	an empty tag counts as none, as the modern stack has it	23
+1.7.10	net.minecraft.item.ItemStack.attemptDamageItem(int,Random)	.	today's stack keeps damage and count within their limits	23
+1.7.10	net.minecraft.item.ItemStack.func_151000_E()	.	names come from today's language file	48
+1.7.10	net.minecraft.item.ItemStack.getDisplayName()	.	names come from today's language file	48
+1.7.10	net.minecraft.item.ItemStack.getHasSubtypes()	.	today's stack tells the kinds	7
+1.7.10	net.minecraft.item.ItemStack.getIconIndex()	.	no texture atlas outside the client: the original has no icon yet (null, or a failure where it keeps them in an array), ours names its sprite, also for a name no picture has (wheat, carrots, potatoes, acacia_stairs)	114
+1.7.10	net.minecraft.item.ItemStack.getItemSpriteNumber()	.	no texture atlas outside the client: the original has no icon yet, ours names its sprite	2
+1.7.10	net.minecraft.item.ItemStack.getTooltip(EntityPlayer,boolean)	.	names come from today's language file	157
+1.7.10	net.minecraft.item.ItemStack.readFromNBT(NBTTagCompound)	.	ours reads and writes names beside the numbers, so that a stack survives a change of the numbers	240
+1.7.10	net.minecraft.item.ItemStack.setItem(Item)	.	a count below 0 is 0 and blocks without an item of their own are empty in today's stack	12
+1.7.10	net.minecraft.item.ItemStack.setItemDamage(int)	.	today's stack keeps damage and count within their limits	7
+1.7.10	net.minecraft.item.ItemStack.setRepairCost(int)	.	a cost of 0 and an empty stack have no tag in today's game	4
+1.7.10	net.minecraft.item.ItemStack.splitStack(int)	.	today's stack keeps damage and count within their limits	223
+1.7.10	net.minecraft.item.ItemStack.writeToNBT(NBTTagCompound)	.	ours reads and writes names beside the numbers, so that a stack survives a change of the numbers	240
+1.7.10	net.minecraft.item.crafting.CraftingManager.findMatchingRecipe(InventoryCrafting,World)	.	the recipes of today's game, which the player crafts with	240
+1.7.10	net.minecraft.item.crafting.CraftingManager.getInstance()	.	the recipes of today's game, which the player crafts with
+1.7.10	net.minecraft.item.crafting.CraftingManager.getRecipeList()	.	the recipes of today's game, which the player crafts with	240
+1.7.10	net.minecraft.item.crafting.FurnaceRecipes.getSmeltingExperience(ItemStack)	.	the recipes of today's furnace are there too
+1.7.10	net.minecraft.item.crafting.FurnaceRecipes.getSmeltingList()	.	the recipes of today's furnace are there too	240
+1.7.10	net.minecraft.item.crafting.FurnaceRecipes.getSmeltingResult(ItemStack)	.	the recipes of today's furnace are there too	22
+1.7.10	net.minecraft.network.PacketBuffer.readItemStackFromBuffer()	.	an item number that is none	65
+1.7.10	net.minecraft.network.PacketBuffer.writeItemStackToBuffer(ItemStack)	.	the length of a compressed tag depends on the order of its entries, which is that of a hash map
+1.7.10	net.minecraft.potion.PotionEffect.<init>(int,int)	.	an effect number that is none: the original fails when it is asked for a name, ours answers	206
+1.7.10	net.minecraft.potion.PotionEffect.<init>(int,int,int)	.	an effect number that is none: the original fails when it is asked for a name, ours answers	205
+1.7.10	net.minecraft.potion.PotionEffect.<init>(int,int,int,boolean)	.	an effect number that is none: the original fails when it is asked for a name, ours answers	202
+1.7.10	net.minecraft.stats.AchievementList.achievementList	.	names come from today's language file
+1.7.10	net.minecraft.stats.AchievementList.acquireIron	.	names come from today's language file
+1.7.10	net.minecraft.stats.AchievementList.bakeCake	.	names come from today's language file
+1.7.10	net.minecraft.stats.AchievementList.blazeRod	.	names come from today's language file
+1.7.10	net.minecraft.stats.AchievementList.bookcase	.	names come from today's language file
+1.7.10	net.minecraft.stats.AchievementList.breedCow	.	names come from today's language file
+1.7.10	net.minecraft.stats.AchievementList.buildBetterPickaxe	.	names come from today's language file
+1.7.10	net.minecraft.stats.AchievementList.buildFurnace	.	names come from today's language file
+1.7.10	net.minecraft.stats.AchievementList.buildHoe	.	names come from today's language file
+1.7.10	net.minecraft.stats.AchievementList.buildPickaxe	.	names come from today's language file
+1.7.10	net.minecraft.stats.AchievementList.buildSword	.	names come from today's language file
+1.7.10	net.minecraft.stats.AchievementList.buildWorkBench	.	names come from today's language file
+1.7.10	net.minecraft.stats.AchievementList.cookFish	.	names come from today's language file
+1.7.10	net.minecraft.stats.AchievementList.diamonds	.	names come from today's language file
+1.7.10	net.minecraft.stats.AchievementList.enchantments	.	names come from today's language file
+1.7.10	net.minecraft.stats.AchievementList.exploreAllBiomes	.	names come from today's language file
+1.7.10	net.minecraft.stats.AchievementList.field_150966_x	.	names come from today's language file
+1.7.10	net.minecraft.stats.AchievementList.flyPig	.	names come from today's language file
+1.7.10	net.minecraft.stats.AchievementList.fullBeacon	.	names come from today's language file
+1.7.10	net.minecraft.stats.AchievementList.ghast	.	names come from today's language file
+1.7.10	net.minecraft.stats.AchievementList.killCow	.	names come from today's language file
+1.7.10	net.minecraft.stats.AchievementList.killEnemy	.	names come from today's language file
+1.7.10	net.minecraft.stats.AchievementList.killWither	.	names come from today's language file
+1.7.10	net.minecraft.stats.AchievementList.makeBread	.	names come from today's language file
+1.7.10	net.minecraft.stats.AchievementList.mineWood	.	names come from today's language file
+1.7.10	net.minecraft.stats.AchievementList.onARail	.	names come from today's language file
+1.7.10	net.minecraft.stats.AchievementList.openInventory	.	names come from today's language file
+1.7.10	net.minecraft.stats.AchievementList.overkill	.	names come from today's language file
+1.7.10	net.minecraft.stats.AchievementList.portal	.	names come from today's language file
+1.7.10	net.minecraft.stats.AchievementList.potion	.	names come from today's language file
+1.7.10	net.minecraft.stats.AchievementList.snipeSkeleton	.	names come from today's language file
+1.7.10	net.minecraft.stats.AchievementList.spawnWither	.	names come from today's language file
+1.7.10	net.minecraft.stats.AchievementList.theEnd	.	names come from today's language file
+1.7.10	net.minecraft.stats.AchievementList.theEnd2	.	names come from today's language file
+1.7.10	net.minecraft.stats.StatList.allStats	.	names come from today's language file
+1.7.10	net.minecraft.stats.StatList.distanceDoveStat	.	names come from today's language file
+1.7.10	net.minecraft.stats.StatList.func_151178_a()	throws: original (RuntimeException)	the original refuses to register the statistics twice
+1.7.10	net.minecraft.stats.StatList.generalStats	.	names come from today's language file
+1.7.10	net.minecraft.stats.StatList.itemStats	.	the statistics of single blocks and items are made when they are asked for
+1.7.10	net.minecraft.stats.StatList.leaveGameStat	.	names come from today's language file
+1.7.10	net.minecraft.stats.StatList.mineBlockStatArray	.	the statistics of single blocks and items are made when they are asked for
+1.7.10	net.minecraft.stats.StatList.minutesPlayedStat	.	names come from today's language file
+1.7.10	net.minecraft.stats.StatList.objectBreakStats	.	the statistics of single blocks and items are made when they are asked for
+1.7.10	net.minecraft.stats.StatList.objectCraftStats	.	the statistics of single blocks and items are made when they are asked for
+1.7.10	net.minecraft.stats.StatList.objectMineStats	.	the statistics of single blocks and items are made when they are asked for
+1.7.10	net.minecraft.stats.StatList.objectUseStats	.	the statistics of single blocks and items are made when they are asked for
+1.7.10	net.minecraft.tileentity.TileEntityFurnace.<init>()	.	the original fails without a world
+1.7.10	net.minecraft.tileentity.TileEntityFurnace.getItemBurnTime(ItemStack)	.	what today's furnace burns	8
+1.7.10	net.minecraft.tileentity.TileEntityFurnace.isItemFuel(ItemStack)	.	what today's furnace burns	7
+1.7.10	net.minecraft.util.FoodStats.addStats(ItemFood,ItemStack)	.	ours has the numbers of today's food, which the player gets	20
+1.7.10	net.minecraft.util.FoodStats.addStats(int,float)	.	ours keeps food and saturation at 0 or more	153
+1.7.10	net.minecraft.util.IChatComponent$Serializer.componentToJson(IChatComponent)	.	the same JSON with its entries in another order	185
+1.7.10	net.minecraft.world.biome.BiomeGenBase.getBiome(int)	throws: original (IndexOutOfBoundsException)	the original fails for 256, one beyond its table
+1.7.10	net.minecraft.world.biome.BiomeGenBase.getBiomeFoliageColor(int,int,int)	.	the colour map is loaded by the client only; the original answers 0 or fails without it	219
+1.7.10	net.minecraft.world.biome.BiomeGenBase.getBiomeGenArray()	.	the variants of some biomes are other classes in ours
+1.7.10	net.minecraft.world.biome.BiomeGenBase.getBiomeGrassColor(int,int,int)	.	the colour map is loaded by the client only; the original answers 0 or fails without it	222
+b1.7.3	net.minecraft.util.math.noise.PerlinNoiseSampler.<init>()	.	two draws from the clock	1
+b1.7.3	net.minecraft.util.math.noise.SimplexNoiseSampler.<init>()	.	two draws from the clock	1
+b1.7.3	net.minecraft.util.math.Box.raycast(Vec3d,Vec3d)	type=TILE.*type=BLOCK	the constant has the name mods are given for it here; only its name() was another	7
+b1.7.3	net.minecraft.util.hit.HitResult.<init>(int,int,int,int,Vec3d)	type=TILE.*type=BLOCK	the constant has the name mods are given for it here; only its name() was another	240
+b1.7.3	net.minecraft.world.biome.Biome.getSpawnableEntities(SpawnGroup)	argument 1 after	the constant has the name mods are given for it here; only its name() was another	240
+b1.7.3	net.minecraft.item.ToolMaterial.DIAMOND	EMERALD.*DIAMOND	the constant has the name mods are given for it here; only its name() was another	1
+b1.7.3	net.minecraft.item.ToolMaterial.getAttackDamage()	EMERALD.*DIAMOND	the constant has the name mods are given for it here; only its name() was another	46
+b1.7.3	net.minecraft.item.ToolMaterial.getDurability()	EMERALD.*DIAMOND	the constant has the name mods are given for it here; only its name() was another	44
+b1.7.3	net.minecraft.item.ToolMaterial.getMiningLevel()	EMERALD.*DIAMOND	the constant has the name mods are given for it here; only its name() was another	53
+b1.7.3	net.minecraft.item.ToolMaterial.getMiningSpeedMultiplier()	EMERALD.*DIAMOND	the constant has the name mods are given for it here; only its name() was another	45
+b1.7.3	net.minecraft.item.ToolMaterial.values()	EMERALD.*DIAMOND	the constant has the name mods are given for it here; only its name() was another	1
+b1.7.3	net.minecraft.util.math.ChunkPos.equals(Object)	ours returns false	another kind of object or none is not equal here, and an error in the original	42

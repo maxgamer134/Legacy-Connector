@@ -1,0 +1,6 @@
+# Item data of old mods through a save: launch 1 writes, launch 2 of the same world reads back. The script needs no mod, the two only bring up their layers.
+# launches: 2
+# script: lib+item-data-round 200 100
+# answers: worker-nfork-2026-12-22 / item-data-round
+1.7.10 IronChest-6.2.0.jar
+1.12.2 AutoRegLib-1.3-32.jar

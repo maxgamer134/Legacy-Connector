@@ -1,0 +1,58 @@
+# A server that gets slower and slower (#659), without natural spawning (the test world has it off; the other slow659 files switch it on and take these steps):
+# Fisk's Superheroes 1.7.10 and Ripples of the Past 1.16.5. The reporter's third mod, TF2 Stuff 1.12.2, is not on Modrinth: slow659-all and slow659-tf2 have it.
+# Ten periods of 1200 ticks (a minute of game time each) in survival at view distance 12: three at one place, two in new land, five back at the first place.
+# Each period's answers are the ms per tick, entities, chunks, handlers and heap, then the entity types; the log has the same with every
+# level. Only growth within the run is judged, never the machine's speed: a run that says "grew" has measured something, compare it with the other slow659 runs.
+# Always midnight, so that the periods are alike, and of the second day: with a full moon (first night) TF2 sends its bosses. The player cannot be hurt.
+mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
+mods: 1.16.5 JJBA-RipplesOfThePast-1.16.5-0.2.2.3b
+world: minecraft:normal
+failures: all
+wait 60
+cmd /difficulty normal
+cmd /time set 42000
+cmd /effect give @s minecraft:resistance infinite 4 true
+cmd /effect give @s minecraft:fire_resistance infinite 0 true
+cmd /effect give @s minecraft:water_breathing infinite 0 true
+cmd /effect give @s minecraft:saturation infinite 0 true
+expect ^view 12$ :: (function(){mc.options.renderDistance().set(Java.type('java.lang.Integer').valueOf(12));mc.options.simulationDistance().set(Java.type('java.lang.Integer').valueOf(12));return 'view '+mc.options.renderDistance().get();})()
+cmd /spreadplayers 200 200 0 16 false @s
+wait 5
+cmd /gamemode survival
+# the sky: a software renderer has the least to draw there
+look 0 -90
+wait 100
+expect ^base :: (function(){var r='';server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0);r='base '+p.getX()+' '+(p.getY()+0.2)+' '+p.getZ();Java.type('java.lang.System').getProperties().put('lc.base',r);});return r;})()
+# view distance 12 is 625 chunks and a border
+expect within 600 ^chunks ([6-9]\d\d|\d{4,})$ :: (function(){return 'chunks '+server.overworld().getChunkSource().getLoadedChunksCount();})()
+expect ^measuring$ :: (function(){Java.type('org.kylebeep.legacyconnector.core.ServerLoadLog').begin(1200);return 'measuring';})()
+expect within 300 ^period 1: :: Java.type('org.kylebeep.legacyconnector.core.ServerLoadLog').numbers(1)
+expect ^types 1: :: Java.type('org.kylebeep.legacyconnector.core.ServerLoadLog').types(1)
+expect within 300 ^period 2: :: Java.type('org.kylebeep.legacyconnector.core.ServerLoadLog').numbers(2)
+expect ^types 2: :: Java.type('org.kylebeep.legacyconnector.core.ServerLoadLog').types(2)
+expect within 300 ^period 3: :: Java.type('org.kylebeep.legacyconnector.core.ServerLoadLog').numbers(3)
+expect ^types 3: :: Java.type('org.kylebeep.legacyconnector.core.ServerLoadLog').types(3)
+# new land, twice
+cmd /spreadplayers 2200 200 0 16 false @s
+expect within 300 ^period 4: :: Java.type('org.kylebeep.legacyconnector.core.ServerLoadLog').numbers(4)
+expect ^types 4: :: Java.type('org.kylebeep.legacyconnector.core.ServerLoadLog').types(4)
+cmd /spreadplayers 2200 2200 0 16 false @s
+expect within 300 ^period 5: :: Java.type('org.kylebeep.legacyconnector.core.ServerLoadLog').numbers(5)
+expect ^types 5: :: Java.type('org.kylebeep.legacyconnector.core.ServerLoadLog').types(5)
+# back where it began: the same chunks as in periods 2 and 3
+expect ^back$ :: (function(){var r='';server.executeBlocking(function(){var b=(''+Java.type('java.lang.System').getProperties().get('lc.base')).split(' '),p=server.getPlayerList().getPlayers().get(0);p.connection.teleport(+b[1],+b[2],+b[3],0,-90);r='back';});return r;})()
+expect within 300 ^period 6: :: Java.type('org.kylebeep.legacyconnector.core.ServerLoadLog').numbers(6)
+expect ^types 6: :: Java.type('org.kylebeep.legacyconnector.core.ServerLoadLog').types(6)
+expect within 300 ^period 7: :: Java.type('org.kylebeep.legacyconnector.core.ServerLoadLog').numbers(7)
+expect ^types 7: :: Java.type('org.kylebeep.legacyconnector.core.ServerLoadLog').types(7)
+expect within 300 ^period 8: :: Java.type('org.kylebeep.legacyconnector.core.ServerLoadLog').numbers(8)
+expect ^types 8: :: Java.type('org.kylebeep.legacyconnector.core.ServerLoadLog').types(8)
+expect within 300 ^period 9: :: Java.type('org.kylebeep.legacyconnector.core.ServerLoadLog').numbers(9)
+expect ^types 9: :: Java.type('org.kylebeep.legacyconnector.core.ServerLoadLog').types(9)
+expect within 300 ^period 10: :: Java.type('org.kylebeep.legacyconnector.core.ServerLoadLog').numbers(10)
+expect ^types 10: :: Java.type('org.kylebeep.legacyconnector.core.ServerLoadLog').types(10)
+expect ^asked$ :: (function(){Java.type('org.kylebeep.legacyconnector.core.ServerLagLog').ask();return 'asked';})()
+expect within 60 ^A report was asked for :: Java.type('org.kylebeep.legacyconnector.core.ServerLagLog').asked()
+expect ^alive survival :: (function(){var r='';server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0);r=(p.isAlive()?'alive ':'dead ')+p.gameMode.getGameModeForPlayer().getName()+' view '+server.getPlayerList().getViewDistance();});return r;})()
+# the judgement: ms per tick of periods 9 and 10 against 2 and 3, on the same land; half as much again is growth
+expect ^steady: :: Java.type('org.kylebeep.legacyconnector.core.ServerLoadLog').verdict(2,3,9,10,1.5)

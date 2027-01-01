@@ -1,0 +1,28 @@
+# 1.20.1 hooks whose work 1.21.1 does behind another signature or at another place, with the real mods that use them: First-person Model (a layer's colours are one
+# packed colour), Open Parties and Claims (Entity.changeDimension takes the whole transition; a dispenser's hook
+# has the state between its level and position), Dynamic Crosshair (the debug flag is the debug overlay's answer; its nested API jar names no version).
+# Run quiet and off the system drive:
+#   NOPERF=1 SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh moved-calls1201
+mods: 1.20.1 firstperson-forge-2.8.0-mc1.20.1
+mods: 1.20.1 open-parties-and-claims-forge-1.20.1
+mods: 1.20.1 dynamiccrosshair-9.10+1.20.1
+wait 60
+expect ^layer [2-9]\d* portal [1-9]\d* crosshair [1-9]\d* dispenser [1-9]\d*$ :: (function(){function n(c,w){var k=0;var a=Java.type('java.lang.Class').forName(c,false,mc.getClass().getClassLoader()).getDeclaredMethods();for(var i=0;i<a.length;i++)if((''+a[i].getName()).indexOf('$')>=0&&(''+a[i].getName()).toLowerCase().indexOf(w)>=0)k++;return k;}return 'layer '+n('net.minecraft.client.renderer.entity.layers.RenderLayer','firstperson')+' portal '+n('net.minecraft.world.entity.Entity','onhandlenetherportal')+' crosshair '+n('net.minecraft.client.gui.Gui','dynamiccrosshair')+' dispenser '+n('net.minecraft.world.level.block.DispenserBlock','ondispensefrom');})()
+cmd /gamemode creative
+cmd /time set noon
+cmd /tp @s 0.5 -60 0.5 0 60
+wait 40
+shot moved-calls1201-firstperson
+# a pig in a nether portal still leaves (nothing is claimed)
+cmd /fill 10 -60 10 13 -56 10 obsidian
+cmd /fill 11 -59 10 12 -57 10 nether_portal
+cmd /summon pig 12.0 -59 10.5 {Tags:["traveller"]}
+wait 200
+expect ^left true$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var it=server.overworld().getAllEntities().iterator();while(it.hasNext()){if(it.next().getTags().contains('traveller'))return 'left false';}return 'left true';}})).get()
+# a dispenser outside every claim still gives its item
+cmd /setblock 6 -60 6 dispenser[facing=up]{Items:[{Slot:0b,id:"minecraft:diamond",count:1}]}
+wait 10
+cmd /setblock 7 -60 6 redstone_block
+wait 30
+expect ^diamonds 1$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var k=0;var it=server.overworld().getAllEntities().iterator();while(it.hasNext()){var e=it.next();if((''+e.getClass().getSimpleName())=='ItemEntity'&&(''+e.getItem()).indexOf('diamond')>=0)k++;}return 'diamonds '+k;}})).get()
+logabsent InvalidInjectionException|MixinApplyError|InjectionError|Failed to capture|IllegalAccessError|ClassCastException|Reported exception thrown

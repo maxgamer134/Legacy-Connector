@@ -7,8 +7,7 @@
 mods: 1.16.5 twilightforest-1.16.5
 cmd /gamemode creative @s
 cmd /execute in twilightforest:twilightforest run tp @s 0.5 120 0.5
-wait 100
-expect twilightforest:twilightforest :: String(mc.level.dimension().location())
+expect within 20 twilightforest:twilightforest :: String(mc.level.dimension().location())
 cmd /clear @s
 cmd /give @s twilightforest:magic_map_empty
 slot 0
@@ -16,8 +15,7 @@ wait 10
 useitem
 # in creative the empty map stays (1.16 shrank it only in survival): the new magic map goes to the next free slot
 slot 1
-wait 100
-expect (?i)magic_map$ :: String(Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(mc.player.getMainHandItem().getItem()))
+expect within 20 (?i)magic_map$ :: String(Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(mc.player.getMainHandItem().getItem()))
 # the handler registered TF's client map data for the map the packet named and applied the packet's pixels to it
 expect ^maps [1-9][0-9]* painted [1-9] :: (function(){ try { var f=Java.type('twilightforest.TFMagicMapData').class.getDeclaredField('CLIENT_DATA'); f.setAccessible(true); var maps=0, painted=0; f.get(null).values().forEach(function(byName){ byName.values().forEach(function(d){ maps++; var c=d.colors; for (var i=0; i<c.length; i++) if (c[i] != 0) painted++; }); }); return 'maps ' + maps + ' painted ' + painted; } catch (x) { return 'js error ' + x; } })()
 shot twilight1165-magicmap

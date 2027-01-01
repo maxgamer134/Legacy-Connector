@@ -1,0 +1,7 @@
+{"suite": "mekanism1122",
+ "jars": [
+  {"line": ["1.12.2", "Mekanism-1.12.2-9.8.3.390.jar"], "file": "Mekanism-1.12.2-9.8.3.390.jar", "project": "Ce6I4WUE", "version": "KIzASRO5", "size": 7863657, "sha1": "1d5b531b7c107d6946b3e957f4554e2cb7686320", "sha512": "24eeeb284334e4dc98a971a22e7d3267fda843fe17deecbca4715164f39017051ce3ca7e65a49fbd9a6c4e738d808457577e0b8a8e75477bdf897891389dd9af", "url": "https://cdn.modrinth.com/data/Ce6I4WUE/versions/9.8.3/Mekanism-1.12.2-9.8.3.390.jar"},
+  {"line": ["1.12.2", "MekanismGenerators-1.12.2"], "file": "MekanismGenerators-1.12.2-9.8.3.390.jar", "project": "OFVYKsAk", "version": "b84Y8s7p", "size": 336364, "sha1": "6980bbbc9d18c5dea7e2242fe9d542da2d41c481", "sha512": "5c31068e627a588c30150d773d411fcdf9bbbe2572d1d84744f5468ddc915d31d73c27addf5b6b81b6cfcb4ff40da5073d1f84135ff52a4de58fe9de10073979", "url": "https://cdn.modrinth.com/data/OFVYKsAk/versions/9.8.3.390/MekanismGenerators-1.12.2-9.8.3.390.jar"},
+  {"line": ["1.12.2", "MekanismTools-1.12.2"], "file": "MekanismTools-1.12.2-9.8.3.390.jar", "project": "tqQpq1lt", "version": "uUgmlBOu", "size": 159785, "sha1": "8c32f71f2db7a695abc8413aa7dfe8c28c485585", "sha512": "54afa6a2f15e074ff4637a8e08b0cf954a15e8d9ecc7ee9625d9b170cf9f4e33df1c3f738b6529a25f3756305709de4e2e03849a05c39bb904d327cadb7a443b", "url": "https://cdn.modrinth.com/data/tqQpq1lt/versions/9.8.3.390/MekanismTools-1.12.2-9.8.3.390.jar"}
+ ],
+ "missing": []}

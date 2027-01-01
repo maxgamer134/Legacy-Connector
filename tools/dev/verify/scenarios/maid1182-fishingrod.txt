@@ -1,0 +1,20 @@
+# Touhou Little Maid 1.18.2 tells the fishing rod that a maid holds whether her line is out (item property "cast"), in the property's lambda. That number is the
+# crossbow's "pulling" in 1.21.1, so the hook ran there: her rod never looked cast, and her crossbow never looked drawn. Asked for a maid with and without
+# a line, and for a maid drawing a crossbow; then a maid with a rod to look at.
+# Run: SEARCH_EXTRA=<folder with the 1.18.2 jars> tools/dev/verify-client.sh maid1182-fishingrod
+mods: 1.18.2 touhoulittlemaid-1.18.2
+world: minecraft:flat
+wait 40
+cmd /time set noon
+cmd /fill 0 -58 0 6 -58 6 minecraft:stone
+cmd /summon touhou_little_maid:maid 3.5 -57 4.0 {Invulnerable:1b,PersistenceRequired:1b,NoAI:1b,Rotation:[180f,0f],HandItems:[{id:"minecraft:fishing_rod",count:1},{}]}
+cmd /tp @p 3.5 -57 1.5 0 15
+wait 40
+expect ^true$ :: Java.type('net.neoforged.fml.ModList').get().isLoaded('touhou_little_maid')
+expect ^ROD idle=0 cast=1$ :: (function(){var Maid=Java.type('com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid'),Hook=Java.type('com.github.tartaricacid.touhoulittlemaid.entity.projectile.MaidFishingHook'),P=Java.type('net.minecraft.client.renderer.item.ItemProperties'),RL=Java.type('net.minecraft.resources.ResourceLocation'),I=Java.type('net.minecraft.world.item.Items'),S=Java.type('net.minecraft.world.item.ItemStack'),H=Java.type('net.minecraft.world.InteractionHand');var m=new Maid(mc.level),rod=new S(I.FISHING_ROD);m.setItemInHand(H.MAIN_HAND,rod);var held=m.getMainHandItem(),f=P.getProperty(held,RL.withDefaultNamespace('cast')),a=f.call(held,mc.level,m,0);m.fishing=new Hook(Hook.TYPE,mc.level);return 'ROD idle='+Math.round(a)+' cast='+Math.round(f.call(held,mc.level,m,0));})()
+expect ^CROSSBOW idle=0 drawing=1$ :: (function(){var Maid=Java.type('com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid'),P=Java.type('net.minecraft.client.renderer.item.ItemProperties'),RL=Java.type('net.minecraft.resources.ResourceLocation'),I=Java.type('net.minecraft.world.item.Items'),S=Java.type('net.minecraft.world.item.ItemStack'),H=Java.type('net.minecraft.world.InteractionHand');var m=new Maid(server.overworld());m.setItemInHand(H.MAIN_HAND,new S(I.CROSSBOW));var held=m.getMainHandItem(),f=P.getProperty(held,RL.withDefaultNamespace('pulling')),a=f.call(held,mc.level,m,0);m.startUsingItem(H.MAIN_HAND);return 'CROSSBOW idle='+Math.round(a)+' drawing='+Math.round(f.call(held,mc.level,m,0));})()
+cmd /tick freeze
+wait 5
+shot maid1182-rod
+cmd /tick unfreeze
+logabsent (?i)InvalidInjectionException.*(ItemProperties|touhou)

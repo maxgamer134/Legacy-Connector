@@ -1,0 +1,37 @@
+# KyleBeep/Legacy-Connector#501, Sync 7.1.0 (1.12.2): the glass of a held Shell Storage and Shell Constructor is bluer than natively, most over black wool.
+# The report's native samples: over white wool about (175, 197, 208), over black wool about (12, 31, 44); before the fix (163, 192, 207) and (28, 59, 79), the value of two panes over each other.
+# Read the glass pixels off the pictures: over black wool they are near the wool, not a clear blue.
+# judge: -storage-white/-black and -constructor-white/-black: one thin pane, the wool shows through; no wall of the shell is missing from outside.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh draw501-sync-glass
+failures: all
+mods: 1.12.2 Sync-1.12.2-7.1.0
+mods: 1.12.2 iChunUtil-1.12.2-7.2.2
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -14 148 -6 14 148 14 minecraft:stone
+cmd /fill -14 149 -6 14 156 14 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+wait 60
+js dS=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p.serverLevel(),p));}catch(e){o='error '+e;}});log.info('DRAW '+o);return o;}; 'ready'
+js dReg=Java.type('net.minecraft.core.registries.BuiltInRegistries');dRL=Java.type('net.minecraft.resources.ResourceLocation');dHand=Java.type('net.minecraft.world.InteractionHand').MAIN_HAND;dPos=Java.type('net.minecraft.core.BlockPos');dIds=function(r,re){var l=[];var it=r.keySet().iterator();while(it.hasNext()){var k=String(it.next().toString());if(re.test(k))l.push(k);}l.sort();return l;}; 'ready'
+js dHold=function(re){return dS(function(w,p){var l=dIds(dReg.ITEM,re);if(!l.length)return 'HELD none';p.setItemInHand(dHand,dReg.ITEM.get(dRL.parse(l[0])).getDefaultInstance());return 'HELD '+l[0]+' of '+l.length;});}; 'ready'
+cmd /fill -14 148 -14 14 148 14 minecraft:white_wool
+cmd /tp @s 0.5 149 0.5 0 45
+slot 0
+expect ^HELD sync:.*storage :: dHold(/^sync:.*shell_?storage$/)
+wait 20
+shot draw501-storage-white
+cmd /fill -14 148 -14 14 148 14 minecraft:black_wool
+wait 20
+shot draw501-storage-black
+expect ^HELD sync:.*constructor :: dHold(/^sync:.*shell_?constructor$/)
+wait 20
+shot draw501-constructor-black
+cmd /fill -14 148 -14 14 148 14 minecraft:white_wool
+wait 20
+shot draw501-constructor-white

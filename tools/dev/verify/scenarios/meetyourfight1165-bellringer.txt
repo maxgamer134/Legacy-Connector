@@ -1,0 +1,20 @@
+# Meet Your Fight: a summoned Bellringer lives, ticks, is drawn and takes damage.
+# Run: SEARCH_EXTRA=<folder with the jars> tools/dev/verify-client.sh meetyourfight1165-bellringer
+mods: 1.16.5 meetyourfight-1.16.5
+mods: . curios-neoforge-9.5.1
+world: minecraft:flat
+failures: all
+wait 40
+cmd /difficulty normal
+cmd /gamerule doMobSpawning false
+cmd /time set day
+cmd /clear @a
+cmd /tp @a 0.5 -60 0.5
+look 0 0
+wait 40
+cmd /summon meetyourfight:bellringer 0.5 -60 8
+wait 120
+expect ^BOSS 1 alive hurt$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var P=Java.type('net.minecraft.core.BlockPos'),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var p=server.getPlayerList().getPlayers().get(0),lv=p.serverLevel();var it=lv.getAllEntities().iterator(),n=0,a='';while(it.hasNext()){var e=it.next();if(BR.ENTITY_TYPE.getKey(e.getType()).toString()=='meetyourfight:bellringer'){n++;var h=e.getHealth();e.invulnerableTime=0;e.hurt(p.damageSources().playerAttack(p),5);a=(e.isAlive()&&e.tickCount>60?' alive':' dead')+(e.getHealth()<h?' hurt':' unhurt');}}return 'BOSS '+n+a;}})).get()
+shot meetyourfight-bellringer
+logabsent (?i)NoSuchMethodError
+logabsent (?i)AbstractMethodError

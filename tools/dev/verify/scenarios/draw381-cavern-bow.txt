@@ -1,0 +1,60 @@
+# KyleBeep/Legacy-Connector#381, Cavern 2.3.1 (1.12.2): the Cavenic Bow in each of its modes (Normal, Rapid Fire, Sniper, Torch Shot).
+# The report: white blocks that never despawn, and the whole screen white for seconds while one exists.
+# judge: -mode0..3 right after the shot and -mode0..3-later: an arrow flies away or sticks in the wall ahead, no white box; no picture is white.
+# The WHITE step reads the frame: the part of nearly white pixels.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh draw381-cavern-bow
+failures: all
+mods: 1.12.2 Cavern_1.12.2
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -14 148 -6 14 148 14 minecraft:stone
+cmd /fill -14 149 -6 14 156 14 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+wait 60
+cmd /fill -14 149 14 14 156 14 minecraft:black_concrete
+js dS=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p.serverLevel(),p));}catch(e){o='error '+e;}});log.info('DRAW '+o);return o;}; 'ready'
+js dReg=Java.type('net.minecraft.core.registries.BuiltInRegistries');dRL=Java.type('net.minecraft.resources.ResourceLocation');dHand=Java.type('net.minecraft.world.InteractionHand').MAIN_HAND;dPos=Java.type('net.minecraft.core.BlockPos');dIds=function(r,re){var l=[];var it=r.keySet().iterator();while(it.hasNext()){var k=String(it.next().toString());if(re.test(k))l.push(k);}l.sort();return l;}; 'ready'
+js dHold=function(re){return dS(function(w,p){var l=dIds(dReg.ITEM,re);if(!l.length)return 'HELD none';p.setItemInHand(dHand,dReg.ITEM.get(dRL.parse(l[0])).getDefaultInstance());return 'HELD '+l[0]+' of '+l.length;});}; 'ready'
+cmd /give @s minecraft:torch 64
+js dWhite=function(){return mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var i=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),n=0,t=0;for(var x=0;x<i.getWidth();x+=8)for(var y=0;y<i.getHeight();y+=8){var c=i.getPixelRGBA(x,y);t++;if((c&255)>245&&((c>>8)&255)>245&&((c>>16)&255)>245)n++;}i.close();return 'WHITE '+Math.round(100*n/t);}})).get();}; 'ready'
+expect ^HELD cavern:.* mode 0 :: dHold(/^cavern:cavenic_bow$/)+' '+dS(function(w,p){var L=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122'),s=L.fromModern(p.getMainHandItem());s.setTagInfo('Mode',new (Java.type('legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagInt'))(0));p.setItemInHand(dHand,L.toModern(s));return 'mode '+s.getTagCompound().getInteger('Mode');})
+wait 10
+holduse 25
+wait 28
+shot draw381-mode0
+expect ^WHITE [0-9]$ :: dWhite()
+wait 30
+shot draw381-mode0-later
+expect ^WHITE [0-9]$ :: dWhite()
+expect ^HELD cavern:.* mode 1 :: dHold(/^cavern:cavenic_bow$/)+' '+dS(function(w,p){var L=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122'),s=L.fromModern(p.getMainHandItem());s.setTagInfo('Mode',new (Java.type('legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagInt'))(1));p.setItemInHand(dHand,L.toModern(s));return 'mode '+s.getTagCompound().getInteger('Mode');})
+wait 10
+holduse 25
+wait 28
+shot draw381-mode1
+expect ^WHITE [0-9]$ :: dWhite()
+wait 30
+shot draw381-mode1-later
+expect ^WHITE [0-9]$ :: dWhite()
+expect ^HELD cavern:.* mode 2 :: dHold(/^cavern:cavenic_bow$/)+' '+dS(function(w,p){var L=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122'),s=L.fromModern(p.getMainHandItem());s.setTagInfo('Mode',new (Java.type('legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagInt'))(2));p.setItemInHand(dHand,L.toModern(s));return 'mode '+s.getTagCompound().getInteger('Mode');})
+wait 10
+holduse 25
+wait 28
+shot draw381-mode2
+expect ^WHITE [0-9]$ :: dWhite()
+wait 30
+shot draw381-mode2-later
+expect ^WHITE [0-9]$ :: dWhite()
+expect ^HELD cavern:.* mode 3 :: dHold(/^cavern:cavenic_bow$/)+' '+dS(function(w,p){var L=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122'),s=L.fromModern(p.getMainHandItem());s.setTagInfo('Mode',new (Java.type('legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagInt'))(3));p.setItemInHand(dHand,L.toModern(s));return 'mode '+s.getTagCompound().getInteger('Mode');})
+wait 10
+holduse 25
+wait 28
+shot draw381-mode3
+expect ^WHITE [0-9]$ :: dWhite()
+wait 30
+shot draw381-mode3-later
+expect ^WHITE [0-9]$ :: dWhite()

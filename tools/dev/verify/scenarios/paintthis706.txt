@@ -1,0 +1,20 @@
+# #706 Paint This! 1.8.9: a sized canvas goes onto the easel (1.8 Entity.interactFirst with the held stack), and the palette's icon shows the dyes
+# in it (a 1.8 smart item model: ISmartItemModel.handleItemState chooses the baked model per stack).
+# judge (hotbar): the first palette is empty, the second carries three coloured dabs. judge (world): the easel stands with a white canvas on it.
+mods: 1.8.9 paintthis-0.0.3-1.8.9
+cmd /fill -4 148 -3 4 148 8 minecraft:stone
+cmd /tp @s 0.5 149 -1.5 0 10
+cmd /summon paintthis:easel 0.5 149 2.5
+wait 20
+expect ^EASEL .*result=\w+ riders=1 .*$ :: (function(){var r='EASEL';server.executeBlocking(function(){try{var AABB=Java.type('net.minecraft.world.phys.AABB');var p=server.getPlayerList().getPlayers().get(0);var S=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122');var LS=Java.type('legacyconnector.v1_12_2.net.minecraft.item.ItemStack');var st=new LS(Java.type('com.pau101.paintthis.PaintThis').canvas);Java.type('com.pau101.paintthis.painting.Painting').createNewPainting(st,1,1);var H=Java.type('net.minecraft.world.InteractionHand').MAIN_HAND;p.setItemInHand(H,S.toModern(st));var es=server.overworld().getEntities(p,new AABB(-3,147,0,4,154,6));var e=es.get(0);r+=' '+e.getType()+' held='+p.getMainHandItem();var res=p.interactOn(e,H);r+=' result='+res+' riders='+e.getPassengers().size()+' left='+p.getMainHandItem().getCount();}catch(x){r+=' err '+x;}});log.info(r);return r;})()
+wait 40
+shot paintthis706-easel
+expect ^PALETTE plain=([1-9]\d*) dyed=(?!\1\b)[1-9]\d* .*$ :: (function(){var r='PALETTE';try{var S=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122');var LS=Java.type('legacyconnector.v1_12_2.net.minecraft.item.ItemStack');var NBT=Java.type('legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound');var it=Java.type('com.pau101.paintthis.PaintThis').palette;var a=new LS(it),b=new LS(it);var t=new NBT();var arr=Java.to([1,2,3,0,0,0,0,0],'byte[]');t.setByteArray('dyes',arr);b.setTagCompound(t);var ma=S.toModern(a),mb=S.toModern(b);var RS=Java.type('net.minecraft.util.RandomSource');var n=function(s){var m=mc.getItemRenderer().getModel(s,mc.level,mc.player,0);var c=m.getQuads(null,null,RS.create()).size();var D=Java.type('net.minecraft.core.Direction').values();for(var i=0;i<D.length;i++)c+=m.getQuads(null,D[i],RS.create()).size();return c;};r+=' plain='+n(ma)+' dyed='+n(mb)+' tint='+mc.getItemColors().getColor(mb,1);server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0);p.getInventory().setItem(0,ma);p.getInventory().setItem(1,mb);});}catch(x){r+=' err '+x;}log.info(r);return r;})()
+wait 10
+shot paintthis706-palette
+# the paint on a brush: its damage (1-16) is a dye the item never lists as a subtype, each with a model of its own and the dye as its tint
+# judge (hotbar): slots 3-5 are a clean brush, one with paint on its tip and one with another colour; the held one (slot 4) shows its paint in the hand too.
+expect ^BRUSH clean=([1-9]\d*)/\S+ red=(?!\1/)[1-9]\d*/(\S+) blue=(?!\1/)[1-9]\d*/(?!\2$)\S+$ :: (function(){var r='BRUSH';try{var S=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122');var LS=Java.type('legacyconnector.v1_12_2.net.minecraft.item.ItemStack');var it=Java.type('com.pau101.paintthis.PaintThis').paintbrushLarge;var RS=Java.type('net.minecraft.util.RandomSource');var D=Java.type('net.minecraft.core.Direction').values();var st=[0,2,5].map(function(d){return S.toModern(new LS(it,1,d));});var n=function(s){var m=mc.getItemRenderer().getModel(s,mc.level,mc.player,0);var c=m.getQuads(null,null,RS.create()).size();for(var i=0;i<D.length;i++)c+=m.getQuads(null,D[i],RS.create()).size();return c+'/'+mc.getItemColors().getColor(s,1);};r+=' clean='+n(st[0])+' red='+n(st[1])+' blue='+n(st[2]);server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0);for(var i=0;i<3;i++)p.getInventory().setItem(2+i,st[i]);});}catch(x){r+=' err '+x;}log.info(r);return r;})()
+slot 3
+wait 20
+shot paintthis706-brush

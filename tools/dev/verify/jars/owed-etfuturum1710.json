@@ -1,0 +1,5 @@
+{"suite": "owed-etfuturum1710",
+ "jars": [
+  {"line": ["1.7.10", "etfuturum-2.6.2.jar"], "file": "etfuturum-2.6.2.jar", "project": "o56psTwz", "version": "u63ixvSd", "size": 4840213, "sha1": "fe3e94eed1d7432122f0551d070fd385335fa629", "sha512": "e877bdbce278c9cbc0d2a93b4b921b28649b6cd8ff9fc4a8a77328793af38cd7a25f2286f4f55c6b67c13f19924c2fa98fdbe6e140de579c5b55a019271bbd03", "url": "https://cdn.modrinth.com/data/o56psTwz/versions/u63ixvSd/etfuturum-2.6.2.jar"}
+ ],
+ "missing": []}

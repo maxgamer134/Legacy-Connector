@@ -1,0 +1,28 @@
+# 1.12.2 Ender IO's self resetting levers are the game's lever with a timer: they extend BlockLever and are drawn as "minecraft:lever#facing=...,powered=...".
+# Checked: a click turns the 5 second lever on, the lamp under it lights, five seconds later both are off again; the lever falls when its block goes.
+# judge: enderio-lever-on: levers on the floor, on a wall and under a ceiling, drawn as levers, not as cubes.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh enderio1122-resetting-lever
+mods: 1.12.2 EnderCore-1.12.2
+mods: 1.12.2 EnderIO-1.12.2
+cmd /gamerule fallDamage false
+cmd /gamemode creative @s
+cmd /fill -4 148 -4 6 148 4 minecraft:stone
+cmd /fill -4 149 -4 6 153 4 minecraft:air
+cmd /setblock 0 149 0 minecraft:redstone_lamp
+cmd /setblock 0 150 0 enderio:block_self_resetting_lever5[meta=5]
+cmd /fill 2 149 -1 2 151 -1 minecraft:stone
+cmd /setblock 2 150 0 enderio:block_self_resetting_lever5[meta=3]
+cmd /setblock 4 152 0 minecraft:stone
+cmd /setblock 4 151 0 enderio:block_self_resetting_lever5[meta=0]
+cmd /tp @s 2.5 149 4.5 180 -5
+wait 40
+expect ^clicked$ :: (function(){var out='not run';server.executeBlocking(function(){try{var P=Java.type('net.minecraft.core.BlockPos'),H=Java.type('net.minecraft.world.phys.BlockHitResult'),V=Java.type('net.minecraft.world.phys.Vec3'),D=Java.type('net.minecraft.core.Direction'),l=server.overworld(),p=server.getPlayerList().getPlayers().get(0),b=new P(0,150,0);p.gameMode.useItemOn(p,l,p.getMainHandItem(),Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,new H(V.atCenterOf(b),D.UP,b,false));out='clicked';}catch(e){out='error '+e;}});return out;})()
+wait 10
+expect ^meta 13 lamp true$ :: (function(){var out='not run';server.executeBlocking(function(){try{var P=Java.type('net.minecraft.core.BlockPos'),l=server.overworld(),m=/meta=(\d+)/.exec(''+l.getBlockState(new P(0,150,0)));out='meta '+(m?m[1]:'none')+' lamp '+/lit=true/.test(''+l.getBlockState(new P(0,149,0)));}catch(e){out='error '+e;}});return out;})()
+shot enderio-lever-on
+wait 130
+expect ^meta 5 lamp false$ :: (function(){var out='not run';server.executeBlocking(function(){try{var P=Java.type('net.minecraft.core.BlockPos'),l=server.overworld(),m=/meta=(\d+)/.exec(''+l.getBlockState(new P(0,150,0)));out='meta '+(m?m[1]:'none')+' lamp '+/lit=true/.test(''+l.getBlockState(new P(0,149,0)));}catch(e){out='error '+e;}});return out;})()
+cmd /setblock 4 152 0 minecraft:air
+wait 10
+expect ^gone true$ :: (function(){var out='not run';server.executeBlocking(function(){out='gone '+server.overworld().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(4,151,0)).isAir();});return out;})()
+logabsent block_self_resetting_lever\w* blockstate

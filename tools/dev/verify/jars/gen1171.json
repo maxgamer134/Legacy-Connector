@@ -1,0 +1,6 @@
+{"suite": "gen1171",
+ "jars": [
+  {"line": ["1.17.1", "iceandfire-2.1.12-1.17.1.jar"], "file": "iceandfire-2.1.12-1.17.1.jar", "project": "LVnvHVBp", "version": "exnVQUJF", "size": 21462104, "sha1": "ab243d510780d1877e08aa69d80930b3e9bd2dd4", "sha512": "7efbc25e09b07b4c25bceefe3dc42b872aa1089f7e769ce0a741979375bec4c38b94804e6ae0ae684bead288c727a674574b18ef1d4836c7a4561f820d0390a2", "url": "https://cdn.modrinth.com/data/LVnvHVBp/versions/exnVQUJF/iceandfire-2.1.12-1.17.1.jar"},
+  {"line": ["1.17.1", "citadel-1.9.5-1.17.1.jar"], "file": "citadel-1.9.5-1.17.1.jar", "project": "jJfV67b1", "version": "u3vg28FG", "size": 467149, "sha1": "4f8872cedd1a4b142ddd29f4fc4b18d61a4b9c53", "sha512": "3cd3f2b4ea66a963804293bcf9b777161a5823d7f473df84980eb2a2b77c36a078bd23a3ecf31c1c2651b013fb25a89e628b252e6fa1cc527fffd2b092bb1990", "url": "https://cdn.modrinth.com/data/jJfV67b1/versions/u3vg28FG/citadel-1.9.5-1.17.1.jar"}
+ ],
+ "missing": []}

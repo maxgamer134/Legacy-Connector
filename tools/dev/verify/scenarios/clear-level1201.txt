@@ -1,0 +1,16 @@
+# Leaving a world the old way: Fzzy Config's leave command (1.20.1) calls Minecraft.clearLevel(), which must stop the integrated server (disconnect), and
+# Freecam (1.18.2) hooks clearLevel() to switch itself off.
+# Run quiet and off the system drive:
+#   NOPERF=1 SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh clear-level1201
+mods: 1.20.1 fzzy_config-0.7.7
+mods: . kotlinforforge-5.13.0-all
+mods: 1.18.2 freecam-forge-1.6.1
+wait 60
+expect ^off then on$ :: (function(){var F=Java.type('net.xolt.freecam.Freecam');var b=F.isEnabled();F.toggle();return (b?'on':'off')+' then '+(F.isEnabled()?'on':'off');})()
+wait 20
+expect ^server running true$ :: (function(){Java.type('java.lang.System').getProperties().put('lc.oldServer',server);return 'server running '+server.isRunning();})()
+cmd /fzzy_config_leave_game
+expect within 30 ^left true server gone true stopped true screen TitleScreen$ :: (function(){var o=Java.type('java.lang.System').getProperties().get('lc.oldServer');return 'left '+(mc.level==null&&mc.player==null)+' server gone '+(mc.getSingleplayerServer()==null)+' stopped '+(!o.isRunning()&&o.isShutdown())+' screen '+(mc.screen==null?'none':mc.screen.getClass().getSimpleName());})()
+expect ^freecam off$ :: 'freecam '+(Java.type('net.xolt.freecam.Freecam').isEnabled()?'on':'off')
+shot clear-level-title
+logabsent InvalidInjectionException|MixinApplyError|InjectionError|ClassCastException|NoSuchMethodError|NoSuchFieldError|AbstractMethodError|Reported exception thrown

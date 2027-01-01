@@ -115,7 +115,7 @@ def main():
             t = line.rstrip("\n").split("\t")
             if len(t) == 2 and "(" not in t[0] and "/" in t[0]:
                 rev.setdefault(t[1], t[0])
-    prefix_back = (("legacyconnector/v1_20_1/", ""), ("org/kylepitcock/legacyconnector/v1_20_1/", ""), ("net/neoforged/neoforge/", "net/minecraftforge/"), ("net/neoforged/fml/", "net/minecraftforge/fml/"),
+    prefix_back = (("legacyconnector/v1_20_1/", ""), ("org/kylebeep/legacyconnector/v1_20_1/", ""), ("net/neoforged/neoforge/", "net/minecraftforge/"), ("net/neoforged/fml/", "net/minecraftforge/fml/"),
                    ("net/neoforged/bus/", "net/minecraftforge/eventbus/"), ("net/neoforged/api/", "net/minecraftforge/api/"), ("net/neoforged/neoforgespi/", "net/minecraftforge/forgespi/"))
 
     def ren(n):

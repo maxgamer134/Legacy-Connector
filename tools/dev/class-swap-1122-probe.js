@@ -17,9 +17,9 @@ if (typeof swapState === 'undefined') {
     var GameProfile = Java.type('com.mojang.authlib.GameProfile'), UUID = Java.type('java.util.UUID');
     var ServerPlayer = Java.type('net.minecraft.server.level.ServerPlayer');
     var ClientInformation = Java.type('net.minecraft.server.level.ClientInformation');
-    var Bridge = Java.type('org.kylepitcock.legacyconnector.v1_12_2.bridge.EntityBridge1122');
-    var Runtime = Java.type('org.kylepitcock.legacyconnector.core.swap.PlayerSwapRuntime');
-    var Slot = Java.type('org.kylepitcock.legacyconnector.core.swap.SwapSlot');
+    var Bridge = Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122');
+    var Runtime = Java.type('org.kylebeep.legacyconnector.core.swap.PlayerSwapRuntime');
+    var Slot = Java.type('org.kylebeep.legacyconnector.core.swap.SwapSlot');
     var BuiltInRegistries = Java.type('net.minecraft.core.registries.BuiltInRegistries');
 
     if (S.tick === 1) {
@@ -114,7 +114,7 @@ if (typeof swapState === 'undefined') {
         if (turf === null) return 'no turf state';
         var q = new ServerPlayer(server, S.moon, new GameProfile(UUID.randomUUID(), 'MoonWalker'), ClientInformation.createDefault());
         connect(q);
-        var legacyWorld = Java.type('org.kylepitcock.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(S.moon);
+        var legacyWorld = Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(S.moon);
         var BlockPos = Java.type('legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos');
         for (var x = 0; x < 6; x++) for (var z = 0; z < 6; z++) {
             legacyWorld.setBlockState(new BlockPos(x, 80, z), turf);

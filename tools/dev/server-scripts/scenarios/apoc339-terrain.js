@@ -82,7 +82,7 @@ if (G.c && tick == 440) {
 if (G.c && tick == 450) {
   try {
     var lvl = server.overworld(), BP = Java.type("net.minecraft.core.BlockPos"), R = Java.type("net.minecraft.core.registries.BuiltInRegistries");
-    var W = Java.type("org.kylepitcock.legacyconnector.v1_12_2.bridge.WorldBridge1122").wrap(lvl);
+    var W = Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122").wrap(lvl);
     var LBP = Java.type("legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos"), LRL = Java.type("legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation");
     var PS = Java.type("legacyconnector.v1_12_2.net.minecraft.world.gen.structure.template.PlacementSettings");
     var names = ["rngstruc_secretlab", "city_building_1"], ox = [G.c.getX() + 160, G.c.getX() + 224];

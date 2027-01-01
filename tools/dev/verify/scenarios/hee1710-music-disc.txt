@@ -1,0 +1,49 @@
+# #547 Hardcore Ender Expansion 1.8.6 (1.7.10): its discs put themselves into the jukebox, play their song through a packet of the mod and keep it in
+# RenderGlobal.mapSoundPositions. The songs come in a resource pack of their own; here a small pack made on the spot gives the first disc the game's "cat".
+# Volume 0.01, as the game starts no sound at 0; the tests run without a sound device. Checked are the sound engine's channels:
+#   1. the disc, used on the jukebox by the player, plays its song at the jukebox, and goes on playing
+#   2. taken out by the player, the song stops at once
+#   3. in again, and the jukebox is broken: the song stops too
+# Only on a separate test machine, never on a desktop in use: it raises the master volume. It refuses without OpenAL's null backend (ALSOFT_DRIVERS=null,
+# which makes no sound and still reports what plays) and sets the volume back to 0 at the end.
+mods: 1.7.10 HardcoreEnderExpansion
+cmd /fill -4 148 -4 4 148 4 minecraft:stone
+cmd /fill -4 149 -4 4 153 4 minecraft:air
+cmd /gamerule doMobSpawning false
+cmd /setblock 0 150 2 minecraft:jukebox
+cmd /gamemode survival
+cmd /tp @s 0.5 149 0.5 0 0
+expect ^pack true$ :: (function(){try{var F=Java.type('java.io.File');var W=Java.type('java.io.PrintWriter');var d=new F(mc.getResourcePackDirectory().toFile(),'disctest');var a=new F(d,'assets/hardcoreenderexpansion');a.mkdirs();var w=new W(new F(d,'pack.mcmeta'));w.print('{"pack":{"pack_format":34,"description":"discs"}}');w.close();w=new W(new F(a,'sounds.json'));w.print('{"records.qwertygiy.banjolic":{"category":"record","sounds":[{"name":"minecraft:records/cat","stream":true}]}}');w.close();var S=Java.type('net.minecraft.sounds.SoundSource');mc.options.getSoundSourceOptionInstance(S.RECORDS).set(Java.type('java.lang.Double').valueOf(1.0));var r=mc.getResourcePackRepository();r.reload();var ok=r.addPack('file/disctest');mc.reloadResourcePacks();return 'pack '+ok;}catch(e){return 'failed '+e;}})()
+wait 200
+expect within 600 ^sound true$ :: (function(){try{var L=Java.type('net.minecraft.resources.ResourceLocation');return 'sound '+(mc.getSoundManager().getSoundEvent(L.parse('hardcoreenderexpansion:records.qwertygiy.banjolic'))!=null);}catch(e){return 'failed '+e;}})()
+cmd /clear @s
+cmd /give @s hardcoreenderexpansion:music_disk
+slot 0
+look 0 5
+wait 20
+# The engine starts no sound at all at master volume 0, which is the test profile's. The game's own record is the control: it has to play first.
+expect ^volume set$ :: (function(){try{if(String(Java.type('java.lang.System').getenv('ALSOFT_DRIVERS'))!='null')return 'refused: not the silent sound backend';var S=Java.type('net.minecraft.sounds.SoundSource');mc.options.getSoundSourceOptionInstance(S.MASTER).set(Java.type('java.lang.Double').valueOf(0.01));mc.options.save();return 'volume set';}catch(e){return 'failed '+e;}})()
+wait 20
+expect ^master up, control playing true$ :: (function(){try{var S=Java.type('net.minecraft.sounds.SoundSource');var P=Java.type('java.lang.System').getProperties();var c=Java.type('net.minecraft.client.resources.sounds.SimpleSoundInstance').forJukeboxSong(Java.type('net.minecraft.sounds.SoundEvents').MUSIC_DISC_CAT.value(),new (Java.type('net.minecraft.world.phys.Vec3'))(0.5,150.5,2.5));mc.getSoundManager().play(c);var on=mc.getSoundManager().isActive(c);mc.getSoundManager().stop(c);var v=mc.options.getSoundSourceVolume(S.MASTER);return 'master '+(v>0?'up':'back at 0')+', control playing '+on;}catch(e){return 'failed '+e;}})()
+# 1
+use
+expect within 60 ^kept 1 at 0 150 2 playing true$ :: (function(){try{var M=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').getMinecraft();var P=Java.type('java.lang.System').getProperties();var map=M.renderGlobal.mapSoundPositions;var it=map.entrySet().iterator();if(!it.hasNext())return 'kept 0';var e=it.next();P.put('lc.disc',e.getValue());return 'kept '+map.size()+' at '+e.getKey().posX+' '+e.getKey().posY+' '+e.getKey().posZ+' playing '+M.getSoundHandler().isSoundPlaying(e.getValue());}catch(e){return 'failed '+e;}})()
+shot disc-in
+wait 200
+expect ^kept 1 at 0 150 2 playing true$ :: (function(){try{var M=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').getMinecraft();var P=Java.type('java.lang.System').getProperties();var map=M.renderGlobal.mapSoundPositions;var it=map.entrySet().iterator();if(!it.hasNext())return 'kept 0';var e=it.next();P.put('lc.disc',e.getValue());return 'kept '+map.size()+' at '+e.getKey().posX+' '+e.getKey().posY+' '+e.getKey().posZ+' playing '+M.getSoundHandler().isSoundPlaying(e.getValue());}catch(e){return 'failed '+e;}})()
+# 2
+use
+expect within 20 ^kept 0 playing false$ :: (function(){try{var M=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').getMinecraft();var P=Java.type('java.lang.System').getProperties();var map=M.renderGlobal.mapSoundPositions;return 'kept '+map.size()+' playing '+M.getSoundHandler().isSoundPlaying(P.get('lc.disc'));}catch(e){return 'failed '+e;}})()
+wait 60
+expect ^kept 0 playing false$ :: (function(){try{var M=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').getMinecraft();var P=Java.type('java.lang.System').getProperties();var map=M.renderGlobal.mapSoundPositions;return 'kept '+map.size()+' playing '+M.getSoundHandler().isSoundPlaying(P.get('lc.disc'));}catch(e){return 'failed '+e;}})()
+shot disc-out
+# 3
+cmd /kill @e[type=minecraft:item]
+cmd /clear @s
+cmd /give @s hardcoreenderexpansion:music_disk
+wait 20
+use
+expect within 60 ^kept 1 at 0 150 2 playing true$ :: (function(){try{var M=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').getMinecraft();var P=Java.type('java.lang.System').getProperties();var map=M.renderGlobal.mapSoundPositions;var it=map.entrySet().iterator();if(!it.hasNext())return 'kept 0';var e=it.next();P.put('lc.disc',e.getValue());return 'kept '+map.size()+' at '+e.getKey().posX+' '+e.getKey().posY+' '+e.getKey().posZ+' playing '+M.getSoundHandler().isSoundPlaying(e.getValue());}catch(e){return 'failed '+e;}})()
+cmd /setblock 0 150 2 minecraft:air destroy
+expect within 20 ^kept 0 playing false$ :: (function(){try{var M=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').getMinecraft();var P=Java.type('java.lang.System').getProperties();var map=M.renderGlobal.mapSoundPositions;return 'kept '+map.size()+' playing '+M.getSoundHandler().isSoundPlaying(P.get('lc.disc'));}catch(e){return 'failed '+e;}})()
+expect ^volume back at 0$ :: (function(){try{var S=Java.type('net.minecraft.sounds.SoundSource');mc.options.getSoundSourceOptionInstance(S.MASTER).set(Java.type('java.lang.Double').valueOf(0.0));mc.options.save();return 'volume back at '+mc.options.getSoundSourceVolume(S.MASTER);}catch(e){return 'failed '+e;}})()

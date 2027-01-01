@@ -1,0 +1,5 @@
+{"suite": "structuregel1192-gel",
+ "jars": [
+  {"line": ["1.19.2", "structure_gel-1.19.2-2.7.3"], "file": "structure_gel-1.19.2-2.7.3.jar", "project": "T8TGycIQ", "version": "bsBVjIWk", "size": 706623, "sha1": "bb51b7f6c13ece3dd15f417b2442a9b435841b88", "sha512": "3d5a2dcef1f41ad5ae814b9a8bfa692c98814eed0adcb5e030c42437edc3b101052401f511c0f2418877abadebe9640c359735955787db511b1ac84587e45407", "url": "https://cdn.modrinth.com/data/T8TGycIQ/versions/bsBVjIWk/structure_gel-1.19.2-2.7.3.jar"}
+ ],
+ "missing": []}

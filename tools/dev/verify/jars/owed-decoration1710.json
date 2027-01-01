@@ -1,0 +1,7 @@
+{"suite": "owed-decoration1710",
+ "jars": [
+  {"line": ["1.7.10", "Botania+r1.8-249.jar"], "file": "Botania+r1.8-249.jar", "project": "pfjLUfGv", "version": "Vez9CKSz", "size": 15977344, "sha1": "eee543e33c0f57c93d3d83815576cc96236f56f4", "sha512": "6ef7e504051323a7099482b7584279b0d2534a110cf629c4b78d40bfc8aaa0d7037f517f787d2bb1e7c761ceb0509b3e528bddc229faa50e48362c5e1d6b0e3c", "url": "https://cdn.modrinth.com/data/pfjLUfGv/versions/1.8-249-forge/Botania%2Br1.8-249.jar"},
+  {"line": ["1.7.10", "BaublesExpanded-2.1.4.jar"], "file": "BaublesExpanded-2.1.4.jar", "project": "pAqS7wsC", "version": "uVJG9ptZ", "size": 92748, "sha1": "ecb2a43bd245ec98e4bb3109ca2990e61c3f7523", "sha512": "b9eaac6d85ef19142cd7f19edeae728d35e34a78cfd27735e1b16e485d5c90ee77551469494d3e2b9ee8eda5e395b505f76f48e83adcdb08539bbf94cac002a5", "url": "https://cdn.modrinth.com/data/pAqS7wsC/versions/uVJG9ptZ/BaublesExpanded-2.1.4.jar"},
+  {"line": ["1.7.10", "ActuallyAdditions-1.7.10-r21.jar"], "file": "ActuallyAdditions-1.7.10-r21.jar", "project": "4K7Q3nqd", "version": "VpM6JqVv", "size": 1774429, "sha1": "c35db666ed8c867d44eb630c72a19931ad3a99f9", "sha512": "19b016e7225b5371eb4ccc31a6497e46b782fea7d2e0c6324b11e66d30f9e2280180c1c056093699f6aa49c2c42965e966da1b79dda82c2abd55b962fe6e0334", "url": "https://cdn.modrinth.com/data/4K7Q3nqd/versions/VpM6JqVv/ActuallyAdditions-1.7.10-r21.jar"}
+ ],
+ "missing": []}

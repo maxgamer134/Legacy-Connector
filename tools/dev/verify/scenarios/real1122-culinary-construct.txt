@@ -1,0 +1,53 @@
+# Culinary Construct 1.12.2: the sandwich station makes a sandwich of bread and any foods; it is named in the station, drawn with its layers in their colours (a model of its own) and eaten.
+# judge: culinary-station shows bread, two foods and a sandwich in the output slot; culinary-hand a sandwich with a brown and a green or orange layer between bread in the hand.
+failures: all
+mods: 1.12.2 culinaryconstruct-1.3.4
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+expect ^function$ :: typeof R.client
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -12 148 -12 12 148 12 minecraft:stone
+cmd /fill -12 149 -12 12 162 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /clear @s
+wait 20
+cmd /gamemode survival @s
+cmd /setblock 0 149 3 culinaryconstruct:sandwich_station
+cmd /item replace entity @s hotbar.0 with minecraft:bread 4
+cmd /item replace entity @s hotbar.1 with minecraft:cooked_beef 2
+cmd /item replace entity @s hotbar.2 with minecraft:carrot 2
+wait 20
+look 0 25
+wait 10
+shot culinary-world
+useat 0 149 3
+wait 15
+expect ^OPEN .*GuiContainerSandwichStation :: R.open()
+js function PUT(what,to){return R.client(function(){R.pressSlot(R.slot(function(s,i){return i>6&&R.id(s.getItem())===what;}));R.pressSlot(to);return what+' to '+to;});} 'put'
+expect ^minecraft:bread to 0 :: PUT('minecraft:bread',0)
+wait 5
+expect ^minecraft:cooked_beef to 1 :: PUT('minecraft:cooked_beef',1)
+wait 5
+expect ^minecraft:carrot to 2 :: PUT('minecraft:carrot',2)
+wait 10
+expect ^OUT culinaryconstruct:sandwich :: (function(){var s=R.slots().get(6).getItem();return 'OUT '+R.id(s)+' '+s.getHoverName().getString();})()
+shot culinary-station
+expect ^pressed :: R.client(function(){return R.pressSlot(6);})
+wait 5
+expect ^pressed :: R.client(function(){return R.pressSlot(R.slot(function(s,i){return i>6&&s.getItem().isEmpty();}));})
+wait 5
+expect ^LEFT minecraft:bread 3 minecraft:cooked_beef 1 minecraft:carrot 1$ :: R.onServer(function(p){return 'LEFT '+[0,1,2].map(function(i){var s=p.containerMenu.slots.get(i).getItem();return R.id(s)+' '+s.getCount();}).join(' ');})
+close
+js R.onServer(function(p){var inv=p.getInventory();for(var i=0;i<36;i++)if(/sandwich/.test(R.id(inv.getItem(i)))){var s=inv.getItem(i).copy();inv.setItem(i,Java.type('net.minecraft.world.item.ItemStack').EMPTY);inv.setItem(8,s);return 'moved '+s;}return 'none';})
+slot 8
+wait 10
+expect ^culinaryconstruct:sandwich$ :: R.id(mc.player.getMainHandItem())
+shot culinary-hand
+expect ^HUNGRY 6$ :: R.onServer(function(p){p.getFoodData().setFoodLevel(6);p.getFoodData().setSaturation(0);return 'HUNGRY '+p.getFoodData().getFoodLevel();})
+wait 5
+holduse 45
+wait 10
+expect ^FED true :: R.onServer(function(p){return 'FED '+(p.getFoodData().getFoodLevel()>9)+' '+p.getFoodData().getFoodLevel();})
+logabsent (?i)(exception|failed).{0,80}culinaryconstruct

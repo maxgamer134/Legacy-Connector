@@ -1,0 +1,7 @@
+{"suite": "original-ids-reid",
+ "jars": [
+  {"line": ["1.12.2", "Mekanism-1.12.2"], "file": "Mekanism-1.12.2-9.8.3.390.jar", "project": "Ce6I4WUE", "version": "KIzASRO5", "size": 7863657, "sha1": "1d5b531b7c107d6946b3e957f4554e2cb7686320", "sha512": "24eeeb284334e4dc98a971a22e7d3267fda843fe17deecbca4715164f39017051ce3ca7e65a49fbd9a6c4e738d808457577e0b8a8e75477bdf897891389dd9af", "url": "https://cdn.modrinth.com/data/Ce6I4WUE/versions/9.8.3/Mekanism-1.12.2-9.8.3.390.jar"},
+  {"line": ["1.12.2", "RoughlyEnoughIDs-2.3.1"], "file": "RoughlyEnoughIDs-2.3.1.jar", "project": "sDhbZgv7", "version": "LTcBizqM", "size": 801756, "sha1": "5ad7bedb45eb77ecaa4699c2abf6453f6fa7792c", "sha512": "80adfa5130cc9b3eb7333eda77cf6a738ddaca86c120082d1325436b29c01eb5189f5fb2055586bd95683325beb55d634a300ed286d2c320d7d7d066a3e21ffb", "url": "https://cdn.modrinth.com/data/sDhbZgv7/versions/LTcBizqM/RoughlyEnoughIDs-2.3.1.jar"},
+  {"line": ["1.12.2", "!mixinbooter-12.8"], "file": "!mixinbooter-12.8.jar", "project": "G1ckZuWK", "version": "Sxi2Z9wV", "size": 2619342, "sha1": "7dd7fb8881ae585e384faa795e7b3aaf0dc8739f", "sha512": "fc45d9d1725a801ce0365664e28bab284ca6777d989ad6baa99be2938ec44363b180e4e1c45cfd18e8f6bef9a9ccfaff90cdbaa23d17ce705e77ab3f772607a1", "url": "https://cdn.modrinth.com/data/G1ckZuWK/versions/Sxi2Z9wV/%21mixinbooter-12.8.jar"}
+ ],
+ "missing": []}

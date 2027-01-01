@@ -1,0 +1,32 @@
+# #680 Billund (1.6.4): the chest that brings an order. The mod's entity renderer draws it with the game's chest item helper, and a parachute over it
+# until it is near the ground. The game is frozen while it falls.
+# Then one falls to the ground of a flat world: it ended itself as soon as floor(posY) was below 0, so no chest was ever placed there.
+# airdrop680-landed: a chest on the grass.
+# judge (airdrop680-*): a whole wooden chest in the air, its front not mirrored; -chute: with the parachute above it.
+#   SEARCH_EXTRA=<folder with the zip> tools/dev/verify-client.sh airdrop680
+mods: 1.6.4 BILLUND1.01
+world: minecraft:flat
+cmd /gamemode creative
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /fill -4 148 -4 4 148 4 minecraft:stone
+cmd /tp @s 0.5 170 5.5 180 0
+wait 30
+cmd /tick freeze
+cmd /gamemode spectator
+cmd /summon billund:airdrop 0.5 171 0.5
+wait 20
+expect ^DROP y=171 :: (function(){var r='DROP none';mc.level.entitiesForRendering().forEach(function(e){if(String(e.getType()).indexOf('airdrop')>=0)r='DROP y='+Math.round(e.getY());});log.info(r);return r;})()
+shot airdrop680-chute
+cmd /tp @s 3.5 172 3.5 135 10
+wait 15
+shot airdrop680-corner
+cmd /tick unfreeze
+wait 5
+cmd /tp @s 20.5 -60 16.5 0 20
+wait 20
+cmd /summon billund:airdrop 20.5 8 20.5 {BlockID:54,Data:3b,Set:0}
+wait 400
+expect ^LANDED Block.minecraft:chest :: (function(){return 'LANDED '+mc.level.getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(20,-60,20));})()
+shot airdrop680-landed
+logabsent (?i)billund.*(NullPointer|failed to render)

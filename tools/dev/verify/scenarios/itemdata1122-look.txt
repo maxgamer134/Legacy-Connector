@@ -1,0 +1,56 @@
+# Item data a 1.12.2 mod writes into a stack's tag, looked at in a client (as itemdata1710-look, with the keys 1.12.2 has besides). The real mod:
+# Thaumcraft 6 (its robes are dyed through display.color, its own sword).
+mods: 1.12.2 Thaumcraft-1.12.2
+mods: 1.12.2 Baubles-1.12
+cmd /fill -6 148 -12 6 148 6 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 20
+cmd /gamemode survival @s
+wait 20
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/itemdata-look.js").normalize().toAbsolutePath())); "loaded"
+expect ^given 11$ :: give("1.12.2", [["thaumcraft:cloth_chest", 0, '{display:{color:2121983,Name:"\u00a76Robe of Tests",Lore:["one","\u00a7atwo"]}}'], ["LEATHER_CHESTPLATE", 0, '{display:{color:16711680,Name:"Red"}}'], ["thaumcraft:thaumium_sword", 0, '{display:{Name:"\u00a7bKeen"},ench:[{id:16s,lvl:3s}],Unbreakable:1b,HideFlags:4}'], ["ENCHANTED_BOOK", 0, '{StoredEnchantments:[{id:16s,lvl:4s},{id:34s,lvl:2s}]}'], ["WRITTEN_BOOK", 0, '{title:"Old Tales",author:"Mod",pages:["{\\"text\\":\\"First page\\"}"]}'], ["FIREWORKS", 0, ROCKET], ["POTIONITEM", 0, '{Potion:"minecraft:long_swiftness",CustomPotionColor:65280}'], ["SKULL", 3, HEAD], ["CHEST", 0, '{BlockEntityTag:{Items:[{Slot:2b,id:"minecraft:diamond",Count:3b,Damage:0s}]}}'], ["SHIELD", 0, '{BlockEntityTag:{Base:14,Patterns:[{Pattern:"cr",Color:4}]}}'], ["BANNER", 15, '{BlockEntityTag:{Patterns:[{Pattern:"cr",Color:1},{Pattern:"bo",Color:4}]}}']])
+wait 10
+js tips(9, 11)
+inv
+expect ^Robe of Tests \|.*one \| two :: tip(9)
+expect ^on slot$ :: hover(9)
+wait 5
+shot robe
+expect ^Red \| :: tip(10)
+expect ^Keen \|.*Sharpness III(?!.*Unbreakable) :: tip(11)
+expect ^on slot$ :: hover(11)
+wait 5
+shot sword
+expect Sharpness IV.*Unbreaking II :: tip(12)
+expect ^Old Tales \| by Mod :: tip(13)
+expect Flight Duration: 2.*Large Ball.*Custom.*Trail :: tip(14)
+expect Swiftness.*Speed \(08:00\) :: tip(15)
+expect ^on slot$ :: hover(15)
+wait 5
+shot potion
+expect ^Someone.s Head :: tip(16)
+expect ^3 minecraft:diamond$ :: String(mc.player.getInventory().getItem(17).get(DC.CONTAINER).getStackInSlot(2))
+expect ^Orange Shield.*Blue Saltire :: tip(18)
+expect ^on slot$ :: hover(18)
+wait 5
+shot shield
+expect Red Saltire.*Blue Bordure :: tip(19)
+expect ^on slot$ :: hover(19)
+wait 5
+shot banner
+close
+expect ^open$ :: anvil(9)
+wait 10
+shot anvil
+expect ^made Renamed$ :: rename(9, "Renamed")
+close
+wait 5
+expect ^Renamed \|.*one \| two :: tip(9)
+expect ^held$ :: hold(13)
+slot 0
+wait 5
+useitem
+wait 10
+expect BookViewScreen :: mc.screen == null ? "none" : mc.screen.getClass().getName()
+shot book-signed
+close
+logabsent Reported exception|item renderer .* failed

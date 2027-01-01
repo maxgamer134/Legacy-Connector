@@ -2,7 +2,7 @@
 // the mod asks), does right-clicking the NPC (processInteract) open its GUI (FMLNetworkHandler.openGui -> a menu opens on the server player)?
 // usage: LIBS=lib tools/dev/run-server-script.sh tools/dev/server-scripts/tf2-teams-gui-184.js 300 100 --fresh
 var Vec3 = T("net.minecraft.world.phys.Vec3");
-var EB = T("org.kylepitcock.legacyconnector.v1_12_2.bridge.EntityBridge1122");
+var EB = T("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122");
 function cmd(c) { var level = server.overworld(); server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withLevel(level).withPosition(new Vec3(0.5, 150, 0.5)), c); }
 if (typeof G === "undefined") {
   G = { n: 0, mobs: [] };

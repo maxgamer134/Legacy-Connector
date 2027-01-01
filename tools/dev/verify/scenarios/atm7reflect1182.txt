@@ -1,0 +1,15 @@
+# ATM7 (1.18.2), small set: what the whole-pack boot log showed around reflection and logged stack markers.
+# - A decoration mod reads a mob bucket's mob type through Forge's MobBucketItem.getFishType() by reflection (ObfuscationReflectionHelper): the lookup
+#   is answered like the direct call (ReflectiveAdapters1201), not with a member that fails when called.
+# - A magic mod adds its player render layer from common setup, on a loading worker; ModernFix logs new Exception() there as a stack marker and adds the
+#   layer on the render thread. That marker is not a failure of the mod (FailureAttribution1201.isStackMarker).
+#   VERIFY_EXTRA=-PembeddedLibs PERFMODS=<run-perfmods> SEARCH_EXTRA=<ATM7 mods folder> tools/dev/verify-client.sh atm7reflect1182
+mods: 1.18.2 selene-1.18.2
+mods: 1.18.2 supplementaries-1.18.2
+mods: 1.18.2 NaturesAura-36.3
+mods: 1.18.2 Patchouli-1.18.2
+mods: 1.18.2 curios-forge-1.18.2
+world: minecraft:flat
+wait 100
+expect ^fish type minecraft:cod$ :: (function(){ var RL=Java.type('net.minecraft.resources.ResourceLocation'); var BI=Java.type('net.minecraft.core.registries.BuiltInRegistries'); var MB=Java.type('net.minecraft.world.item.MobBucketItem'); var m=Java.type('org.kylebeep.legacyconnector.v1_20_1.migrate.Round7Compat').findMethod(MB.class, 'getFishType'); var t=Java.type('legacyconnector.v1_20_1.ForgeApi1201').methodInvoke(m, BI.ITEM.get(RL.parse('minecraft:cod_bucket')), Java.to([], 'java.lang.Object[]')); return 'fish type ' + BI.ENTITY_TYPE.getKey(t); })()
+logabsent (?i)(soft-linked symbol executed.*getFishType|exception was thrown in the code of legacy 1\.18\.2 mod 'naturesaura')

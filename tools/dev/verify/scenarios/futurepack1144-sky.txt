@@ -1,0 +1,38 @@
+# Forge 28 asked a level's Dimension for its sky (getSkyColor, getStarBrightness; the dimension's own answer starts from the level's ...Body methods).
+# Futurepack's Menelaus adds 0.05 red and 0.025 green to the sky colour and makes the stars half as bright again: the 1.21.1 client level gives those values,
+# and without the dimension (own) the game's. Not checked here: how the sky looks beside a real 1.14.4.
+# The level is drawn by the dimension's own effects from the first visit on (fog colour of its getFogColor), and its time counts: the mod replaces the level's data
+# with its own, and 1.21.1 counts the overworld's only.
+# Its chunk scanner walks an ore tag's entries (Tag.getSource) down to the innermost tag.
+failures: all
+mods: 1.14.4 Futurepack-1.14.4
+cmd /gamemode creative @s
+cmd /time set 18000
+cmd /weather clear
+cmd /execute in futurepack:menelaus run tp @s 0.5 150 0.5
+wait 100
+expect ^IN futurepack:menelaus OVERRIDES getSkyColor,getStarBrightness$ :: (function(){var D=Java.type('org.kylebeep.legacyconnector.v1_15_2.migrate.LegacyDimension1152').ofMod(mc.level),S=Java.type('org.kylebeep.legacyconnector.v1_14_4.client.DimensionSky1144');return 'IN '+mc.level.dimension().location()+' OVERRIDES '+(D==null?'no dimension':Java.from(S.overridden(D.getClass()).toArray()).sort().join(','));})()
+expect ^SKY red 0\.05 green 0\.025 STARS 1\.5$ :: (function(){var S=Java.type('org.kylebeep.legacyconnector.v1_14_4.client.DimensionSky1144'),l=mc.level,p=mc.player.position();var a=l.getSkyColor(p,1),b=S.own(function(){return l.getSkyColor(p,1);}),s=l.getStarBrightness(1),t=S.own(function(){return l.getStarBrightness(1);});return 'SKY red '+Number((a.x-b.x).toFixed(3))+' green '+Number((a.y-b.y).toFixed(3))+' STARS '+(t>0?Number((s/t).toFixed(3)):'none');})()
+expect ^FOG 0\.090 0\.045 0\.012$ :: (function(){var l=mc.level,c=l.effects().getBrightnessDependentFogColor(l.getSkyColor(mc.player.position(),1),1);return 'FOG '+[c.x,c.y,c.z].map(function(v){return v.toFixed(3);}).join(' ');})()
+expect ^TIME futurepack\.world\.dimensions\.CustomWorldInfo 18000 counts$ :: (function(){var l=server.getLevel(mc.level.dimension()),d=l.getLevelData();return 'TIME '+d.getClass().getName()+' '+l.getDayTime()+' '+(l.getGameTime()>=100?'counts':'stands at '+l.getGameTime());})()
+# its dungeon parts are read by its last fallback (getResourceAsStream("./...")): the "modjar" address before it is refused and logged by the mod
+expect ^DUNGEON futurepack\. :: 'DUNGEON '+Java.type('futurepack.common.dim.structures.ManagerDungeonStructures').get('checkpoint_1',0).getClass().getName()
+expect ^INNERMOST c:ores/iron$ :: (function(){var N=Java.type('org.kylebeep.legacyconnector.v1_17_1.migrate.NamedTag1171'),T=Java.type('org.kylebeep.legacyconnector.v1_15_2.migrate.TagSources1152'),E=Java.type('org.kylebeep.legacyconnector.v1_18_2.migrate.TagEntries1182$TagRefEntry'),R=Java.type('net.minecraft.core.registries.Registries'),L=Java.type('net.minecraft.resources.ResourceLocation'),I=Java.type('net.minecraft.world.item.Items');var out='none';Java.from(T.of(N.of(R.ITEM,L.parse('forge:ores'))).toArray()).forEach(function(e){if(e instanceof E&&N.of(R.ITEM,e.id).contains(I.IRON_ORE)&&(''+e.id).indexOf('iron')>0)out=e.id;});return 'INNERMOST '+out;})()
+look 0 -40
+wait 20
+shot menelaus-night
+cmd /time set 6000
+wait 30
+# the sky renderer leaves its last colour set: in 1.14.4 that never reached the terrain
+expect ^COLOUR 1,1,1,1$ :: 'COLOUR '+Java.from(Java.type('com.mojang.blaze3d.systems.RenderSystem').getShaderColor()).join(',')
+look 0 40
+wait 10
+shot menelaus-day
+# its sun stands overhead: the sky turns with the camera
+look 0 -80
+wait 10
+shot menelaus-sun
+cmd /execute in minecraft:overworld run tp @s 0.5 150 0.5
+wait 60
+expect ^SAME$ :: (function(){var S=Java.type('org.kylebeep.legacyconnector.v1_14_4.client.DimensionSky1144'),l=mc.level;return l.getStarBrightness(1)==S.own(function(){return l.getStarBrightness(1);})?'SAME':'CHANGED';})()
+logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|ClassCastException|Reported exception thrown)

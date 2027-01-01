@@ -1,0 +1,43 @@
+# Immersive Engineering 1.16.5: a wire between two connectors in different chunks. 1.16 told a tile only onChunkUnloaded when its chunk went; 1.21.1 also calls
+# setRemoved, in which the connectors take their wires down and ask for the chunk at the other end: leaving a world with C2ME waited for that chunk for ever.
+# The wire has to stay when the player goes far away and over three reloads, and has to go when a connector is broken. Run it with and without performance mods.
+# judge: a copper wire hangs between two low voltage connectors
+mods: 1.16.5 ImmersiveEngineering-1.16.5
+cmd /gamerule spawnChunkRadius 0
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /gamemode creative @s
+cmd /fill -6 148 -6 6 148 6 minecraft:stone
+cmd /fill -6 149 -6 6 156 6 minecraft:air
+cmd /setblock -4 149 -4 immersiveengineering:connector_lv[facing=down]
+cmd /setblock 4 149 -4 immersiveengineering:connector_lv[facing=down]
+cmd /tp @s 0.5 149 3.5 180 10
+wait 40
+expect ^STRUNG$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get: function(){try{var l=server.overworld(),B=Java.type('net.minecraft.core.BlockPos'),W='blusunrize.immersiveengineering.api.wires.';var N=Java.type(W+'GlobalWireNetwork').getNetwork(l),a=new B(-4,149,-4),b=new B(4,149,-4);var P=Java.type(W+'ConnectionPoint'),C=Java.type(W+'Connection');N.addConnection(new C(Java.type(W+'WireType').COPPER,new P(a,0),new P(b,0)));return 'STRUNG';}catch(e){return 'err '+e;}}})).join()
+wait 20
+expect ^WIRES 1 1$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get: function(){try{var l=server.overworld(),B=Java.type('net.minecraft.core.BlockPos'),W='blusunrize.immersiveengineering.api.wires.';var N=Java.type(W+'GlobalWireNetwork').getNetwork(l),a=new B(-4,149,-4),b=new B(4,149,-4);var c=function(p){var n=N.getNullableLocalNet(p);return n==null?0:n.getConnections(p).size();};return 'WIRES '+c(a)+' '+c(b);}catch(e){return 'err '+e;}}})).join()
+shot ie1165-wire-before
+# the race that crashed clients: 1.16 told a tile onLoad as soon as its chunk had arrived, NeoForge in the next tick, and a frame drawn in between asked a
+# connector that had not joined its network ("Expected non-proxy"). Both chunks arrive again and the frame's question follows with no tick in between.
+expect ^JOINED true true DRAWN$ :: (function(){try{var B=Java.type('net.minecraft.core.BlockPos'),W='blusunrize.immersiveengineering.api.wires.',P=Java.type(W+'ConnectionPoint'),C=Java.type(W+'Connection'),a=new B(-4,149,-4),b=new B(4,149,-4);var K=Java.type('net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket');function sent(x){return server.submit(new (Java.type('java.util.function.Supplier'))({get: function(){var l=server.overworld();return new K(l.getChunk(x,-1),l.getLightEngine(),null,null);}})).join();}var one=sent(-1),two=sent(0);mc.getConnection().handleLevelChunkWithLight(one);mc.getConnection().handleLevelChunkWithLight(two);var N=Java.type(W+'GlobalWireNetwork').getNetwork(mc.level);function joined(p){return !N.getLocalNet(p).getConnector(p).isProxy();}var r='JOINED '+joined(a)+' '+joined(b);N.addConnection(new C(Java.type(W+'WireType').COPPER,new P(a,0),new P(b,0)));var M=mc.level.getModelDataManager();M.requestRefresh(mc.level.getBlockEntity(a));M.requestRefresh(mc.level.getBlockEntity(b));M.getAt(a);M.getAt(b);return r+' DRAWN';}catch(e){return 'err '+e;}})()
+# far away: the chunks of both connectors unload
+cmd /tp @s 3000.5 200 3000.5
+wait 600
+expect ^GONE true true$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get: function(){try{var l=server.overworld(),B=Java.type('net.minecraft.core.BlockPos'),W='blusunrize.immersiveengineering.api.wires.';var N=Java.type(W+'GlobalWireNetwork').getNetwork(l),a=new B(-4,149,-4),b=new B(4,149,-4);var s=l.getChunkSource();return 'GONE '+(s.getChunkNow(-1,-1)==null)+' '+(s.getChunkNow(0,-1)==null);}catch(e){return 'err '+e;}}})).join()
+cmd /tp @s 0.5 149 3.5 180 10
+wait 100
+expect ^WIRES 1 1$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get: function(){try{var l=server.overworld(),B=Java.type('net.minecraft.core.BlockPos'),W='blusunrize.immersiveengineering.api.wires.';var N=Java.type(W+'GlobalWireNetwork').getNetwork(l),a=new B(-4,149,-4),b=new B(4,149,-4);var c=function(p){var n=N.getNullableLocalNet(p);return n==null?0:n.getConnections(p).size();};return 'WIRES '+c(a)+' '+c(b);}catch(e){return 'err '+e;}}})).join()
+reload
+wait 100
+expect ^WIRES 1 1$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get: function(){try{var l=server.overworld(),B=Java.type('net.minecraft.core.BlockPos'),W='blusunrize.immersiveengineering.api.wires.';var N=Java.type(W+'GlobalWireNetwork').getNetwork(l),a=new B(-4,149,-4),b=new B(4,149,-4);var c=function(p){var n=N.getNullableLocalNet(p);return n==null?0:n.getConnections(p).size();};return 'WIRES '+c(a)+' '+c(b);}catch(e){return 'err '+e;}}})).join()
+reload
+wait 100
+expect ^WIRES 1 1$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get: function(){try{var l=server.overworld(),B=Java.type('net.minecraft.core.BlockPos'),W='blusunrize.immersiveengineering.api.wires.';var N=Java.type(W+'GlobalWireNetwork').getNetwork(l),a=new B(-4,149,-4),b=new B(4,149,-4);var c=function(p){var n=N.getNullableLocalNet(p);return n==null?0:n.getConnections(p).size();};return 'WIRES '+c(a)+' '+c(b);}catch(e){return 'err '+e;}}})).join()
+reload
+wait 100
+expect ^WIRES 1 1$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get: function(){try{var l=server.overworld(),B=Java.type('net.minecraft.core.BlockPos'),W='blusunrize.immersiveengineering.api.wires.';var N=Java.type(W+'GlobalWireNetwork').getNetwork(l),a=new B(-4,149,-4),b=new B(4,149,-4);var c=function(p){var n=N.getNullableLocalNet(p);return n==null?0:n.getConnections(p).size();};return 'WIRES '+c(a)+' '+c(b);}catch(e){return 'err '+e;}}})).join()
+shot ie1165-wire-after
+# a broken connector does take its wire down
+cmd /setblock -4 149 -4 minecraft:air
+wait 20
+expect ^WIRES 0 0$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get: function(){try{var l=server.overworld(),B=Java.type('net.minecraft.core.BlockPos'),W='blusunrize.immersiveengineering.api.wires.';var N=Java.type(W+'GlobalWireNetwork').getNetwork(l),a=new B(-4,149,-4),b=new B(4,149,-4);var c=function(p){var n=N.getNullableLocalNet(p);return n==null?0:n.getConnections(p).size();};return 'WIRES '+c(a)+' '+c(b);}catch(e){return 'err '+e;}}})).join()

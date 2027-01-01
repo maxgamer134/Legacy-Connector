@@ -1,0 +1,6 @@
+{"suite": "handsize1122-old-keys",
+ "jars": [
+  {"line": ["1.12.2", "Cyclic-1.12.2-1.20.14"], "file": "Cyclic-1.12.2-1.20.14.jar", "project": "UcVTWyCI", "version": "QBNqiaIm", "size": 3990921, "sha1": "48b5e54e91adc3505462cf40b49072eae2a7fdea", "sha512": "7dbec7a2978d4d671b419a76dd407a34e89f767540e7c8b808b9f4d884a5283c186a869782df9f682dd0d012d2a5f20c463e9288e820894fbb956a651ba08639", "url": "https://cdn.modrinth.com/data/UcVTWyCI/versions/QBNqiaIm/Cyclic-1.12.2-1.20.14.jar"},
+  {"line": ["1.12.2", "BiomesOPlenty-1.12.2-7.0.1.2441"], "file": "BiomesOPlenty-1.12.2-7.0.1.2441-universal.jar", "project": "HXF82T3G", "version": "CstqM0eq", "size": 4696621, "sha1": "8019030382611845de4a0a755ec7e09998a5b272", "sha512": "30f30b77c77f9472ca7d23c8a7b44ac087f9827bf2063c3b544b5b4d5562790e229d4cf7bac8729fd3b409e48832daa33b9474096b4801ff2c00d2e4ffa97dd9", "url": "https://cdn.modrinth.com/data/HXF82T3G/versions/CstqM0eq/BiomesOPlenty-1.12.2-7.0.1.2441-universal.jar"}
+ ],
+ "missing": []}

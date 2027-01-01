@@ -1,0 +1,7 @@
+{"suite": "carryon-hosted-mobs",
+ "jars": [
+  {"line": ["1.12.2", "SRParasites-1.10.9"], "file": "SRParasites-1.10.9.jar", "project": "MJX7HTHx", "version": "GqXT1zbV", "size": 116798138, "sha1": "5d5ce93c51cbd91b048e25d97463583e83709789", "sha512": "09e13c8da73c4226f885ac0e08becd00115eb4ec9f664feab761f2ce32f2f576049717c67b31c653c9203e361ead1916919d9ba33875b178c986dcc72e3b2e5a", "url": "https://cdn.modrinth.com/data/MJX7HTHx/versions/GqXT1zbV/SRParasites-1.10.9.jar"},
+  {"line": ["1.7.10", "GrimoireOfGaia3-1.7.10-1.2.7"], "file": "GrimoireOfGaia3-1.7.10-1.2.7.jar", "project": "6mO8vMsw", "version": "AofmVk6j", "size": 1466105, "sha1": "0182b425cd6c52597d0966df70c274f6b3ceb69d", "sha512": "64a7c94dd1eda1f1212bf809e83ffe4d5dd9026a61e5a67d4d32fda304935c7a3762e6cde7a5036d23ff82d5bccff6980975b42c3b01011d22d204edadc2ee7f", "url": "https://cdn.modrinth.com/data/6mO8vMsw/versions/AofmVk6j/GrimoireOfGaia3-1.7.10-1.2.7.jar"},
+  {"line": [".", "carryon-neoforge-1.21.1-2.2.6.13"], "file": "carryon-neoforge-1.21.1-2.2.6.13.jar", "project": "joEfVgkn", "version": "PV8oLZ1q", "size": 361486, "sha1": "2ceb0d9284525b6cb2a214c88cf6511cab91f601", "sha512": "e097b11d6f14e0957bab6c0276b81542e786cb86b9c31d9f25975f8c9fb04a734188b8790683298bbc5c695dc3de7d6e947616a20ad26d4a728a3beb0bb78667", "url": "https://cdn.modrinth.com/data/joEfVgkn/versions/PV8oLZ1q/carryon-neoforge-1.21.1-2.2.6.13.jar"}
+ ],
+ "missing": []}

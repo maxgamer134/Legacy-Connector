@@ -1,0 +1,127 @@
+# KyleBeep/Legacy-Connector#751, 1.20.1: the All the Mods 9 mods without an official NeoForge 1.21.1 build, all in one world with what they need
+# (the exact jars of docs/wiki/Legacy-1.20.1-ATM9-Targets.md). Every mod is loaded; one block of each family stands with its own model, also after a resource
+# reload; a machine's screen opens; a mob with its own model is drawn. The pictures decide about looks: blocks before and after the reload, mob, screen.
+# Run: SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh targets1201
+# the Scala language loader of Advanced Generators and bdlib: the pack has its NeoForge 1.21.1 build
+mods: . ScalableCatsForce-NeoForge-3.7.1
+mods: 1.20.1 advgenerators-1.6.0.6-mc1.20.1.jar
+mods: 1.20.1 bdlib-1.27.0.8-mc1.20.1.jar
+mods: 1.20.1 bloodmagic-1.20.1-3.3.3-45.jar
+mods: 1.20.1 blue_skies-1.20.1-1.3.31.jar
+mods: 1.20.1 Botania-1.20.1-450-FORGE.jar
+mods: 1.20.1 botarium-forge-1.20.1-2.3.4.jar
+mods: 1.20.1 cfm-forge-1.20.1-7.0.0-pre36.jar
+mods: 1.20.1 cofh_core-1.20.1-11.0.2.56.jar
+mods: 1.20.1 constructionwand-1.20.1-2.11.jar
+mods: 1.20.1 Delightful-1.20.1-3.7.6.jar
+mods: 1.20.1 ensorcellation-1.20.1-5.0.2.24.jar
+mods: 1.20.1 Exchangers-1.20.1-3.5.1.jar
+mods: 1.20.1 GunpowderLib-1.20.2-2.2.2.jar
+mods: 1.20.1 hyperbox-1.20.1-4.0.2.0.jar
+mods: 1.20.1 item-filters-forge-2001.1.0-build.59.jar
+mods: 1.20.1 lost_aether_content-1.20.1-1.2.3.jar
+mods: 1.20.1 MobDespawnTimers-1.20.1-3.0.1.jar
+mods: 1.20.1 MythicBotany-1.20.1-4.0.4.jar
+mods: 1.20.1 nethersdelight-1.20.1-4.0.jar
+mods: 1.20.1 noflyzone-1.20.1-1.1.0.jar
+mods: 1.20.1 rebornstorage-1.20.1-5.0.7.jar
+mods: 1.20.1 redstone_arsenal-1.20.1-8.0.1.24.jar
+mods: 1.20.1 refinedpolymorph-0.1.1-1.20.1.jar
+mods: 1.20.1 refinedstorageaddons-0.10.0.jar
+mods: 1.20.1 Steam_Rails-1.6.13-alpha+forge-mc1.20.1.jar
+mods: 1.20.1 structure_gel-1.20.1-2.16.2.jar
+mods: 1.20.1 TConstruct-1.20.1-3.10.2.92.jar
+mods: 1.20.1 thermal_cultivation-1.20.1-11.0.1.24.jar
+mods: 1.20.1 thermal_dynamics-1.20.1-11.0.1.23.jar
+mods: 1.20.1 thermal_expansion-1.20.1-11.0.1.29.jar
+mods: 1.20.1 thermal_foundation-1.20.1-11.0.6.70.jar
+mods: 1.20.1 thermal_innovation-1.20.1-11.0.1.23.jar
+mods: 1.20.1 thermal_integration-1.20.1-11.0.1.27.jar
+mods: 1.20.1 thermal_locomotion-1.20.1-11.0.1.19.jar
+mods: 1.20.1 ThermalExtra-3.2.7-1.20.1.jar
+mods: 1.20.1 aether-1.20.1-1.5.2-neoforge.jar
+mods: 1.20.1 architectury-9.2.14-forge.jar
+mods: 1.20.1 create-1.20.1-6.0.6.jar
+mods: 1.20.1 curios-forge-5.14.1+1.20.1.jar
+mods: 1.20.1 FarmersDelight-1.20.1-1.2.9.jar
+mods: 1.20.1 LibX-1.20.1-5.0.14.jar
+mods: 1.20.1 Mantle-1.20.1-1.11.79.jar
+mods: 1.20.1 Patchouli-1.20.1-84.1-FORGE.jar
+mods: 1.20.1 polymorph-forge-0.49.10+1.20.1.jar
+mods: 1.20.1 refinedstorage-1.12.4.jar
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /weather clear
+wait 40
+expect ^MODS ok 45$ :: (function(){var L=Java.type('net.neoforged.fml.ModList').get();var bad=['advgenerators','bdlib','bloodmagic','blue_skies','botania','botarium','cfm','cofh_core','constructionwand','delightful','ensorcellation','exchangers','gunpowderlib','hyperbox','itemfilters','lost_aether_content','despawntimers','mythicbotany','nethersdelight','noflyzone','rebornstorage','redstone_arsenal','refinedpolymorph','refinedstorageaddons','railways','structure_gel','tconstruct','thermal_cultivation','thermal_dynamics','thermal_expansion','thermal_foundation','thermal_innovation','thermal_integration','thermal_locomotion','thermal_extra','aether','architectury','create','curios','farmersdelight','libx','mantle','patchouli','polymorph','refinedstorage'].filter(function(i){return !L.isLoaded(i);});return bad.length?'MODS missing '+bad.join(', '):'MODS ok 45';})()
+cmd /fill -22 149 -12 22 149 4 minecraft:smooth_stone
+cmd /fill -22 150 -12 22 158 4 minecraft:air
+wait 20
+cmd /setblock -19 150 -6 advgenerators:fuel_turbine_controller
+cmd /setblock -17 150 -6 bloodmagic:altar
+cmd /setblock -15 150 -6 bloodmagic:alchemytable
+cmd /setblock -13 150 -6 blue_skies:bluebright_log
+cmd /setblock -11 150 -6 botania:mana_pool
+cmd /setblock -9 150 -6 botania:mana_pylon
+cmd /setblock -7 150 -6 cfm:oak_table
+cmd /setblock -5 150 -6 cfm:oak_chair
+cmd /setblock -3 150 -6 mythicbotany:alfsteel_pylon
+cmd /setblock -1 150 -6 mythicbotany:mana_infuser
+cmd /setblock 1 150 -6 rebornstorage:multiblock_cpu
+cmd /setblock 3 150 -6 hyperbox:hyperbox
+cmd /setblock 5 150 -6 thermal:machine_furnace
+cmd /setblock 7 150 -6 thermal:dynamo_stirling
+cmd /setblock 9 150 -6 thermal_extra:advanced_refinery
+cmd /setblock 11 150 -6 thermal_extra:dynamo_frost
+cmd /setblock 13 150 -6 tconstruct:seared_melter
+cmd /setblock 15 150 -6 tconstruct:crafting_station
+cmd /setblock 17 150 -6 thermal:energy_duct
+cmd /setblock 19 150 -6 create:cogwheel
+wait 60
+expect ^BLOCKS ok 20$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var mm=mc.getModelManager();var miss=mm.getMissingModel();var bad=[];var B=['advgenerators:fuel_turbine_controller','bloodmagic:altar','bloodmagic:alchemytable','blue_skies:bluebright_log','botania:mana_pool','botania:mana_pylon','cfm:oak_table','cfm:oak_chair','mythicbotany:alfsteel_pylon','mythicbotany:mana_infuser','rebornstorage:multiblock_cpu','hyperbox:hyperbox','thermal:machine_furnace','thermal:dynamo_stirling','thermal_extra:advanced_refinery','thermal_extra:dynamo_frost','tconstruct:seared_melter','tconstruct:crafting_station','thermal:energy_duct','create:cogwheel'];B.forEach(function(id,i){var p=new (Java.type('net.minecraft.core.BlockPos'))(-19+2*i,150,-6);var s=mc.level.getBlockState(p);var k=String(Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(s.getBlock()));if(k!=id)bad.push(id+' is '+k);else if(mc.getBlockRenderer().getBlockModel(s)===miss)bad.push(id+' missing model');});return 'BLOCKS '+(bad.length?bad.join(', '):'ok '+B.length);}catch(e){return 'ERR '+e;}}})).get()
+cmd /tp @s -14.5 151 1.5 180 12
+wait 30
+shot targets1201-blocks-a
+cmd /tp @s -4.5 151 1.5 180 12
+wait 30
+shot targets1201-blocks-b
+cmd /tp @s 5.5 151 1.5 180 12
+wait 30
+shot targets1201-blocks-c
+cmd /tp @s 15.5 151 1.5 180 12
+wait 30
+shot targets1201-blocks-d
+cmd /summon blue_skies:reindeer -2 150 -1 {Invulnerable:1b,PersistenceRequired:1b,NoAI:1b,Rotation:[0f,0f]}
+cmd /summon railways:conductor 1 150 -1 {Invulnerable:1b,PersistenceRequired:1b,NoAI:1b,Rotation:[0f,0f]}
+cmd /tp @s -0.5 151 3.5 180 15
+wait 40
+expect ^MOBS .*blue_skies:reindeer.*railways:conductor|^MOBS .*railways:conductor.*blue_skies:reindeer :: (function(){var o=[];mc.level.entitiesForRendering().forEach(function(e){o.push(String(Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE.getKey(e.getType())));});return 'MOBS '+o.join(',');})()
+cmd /tick freeze
+wait 5
+shot targets1201-mobs
+cmd /tick unfreeze
+cmd /tp @s 5.5 150 -4 180 35
+wait 30
+holduse 2
+wait 30
+expect Machine.*Screen :: mc.screen == null ? 'none' : mc.screen.getClass().getName()
+shot targets1201-screen
+js mc.submit(new (Java.type('java.lang.Runnable'))({run:function(){mc.player.closeContainer();}}))
+wait 10
+js Java.type('java.lang.System').getProperties().put('lcReload', mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){return mc.reloadResourcePacks();}})).get()); 'reloading'
+wait 1200
+expect ^RELOAD true false$ :: 'RELOAD '+(Java.type('java.lang.System').getProperties().get('lcReload').isDone()&&mc.getOverlay()==null)+' '+Java.type('java.lang.System').getProperties().get('lcReload').isCompletedExceptionally()
+expect ^BLOCKS ok 20$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var mm=mc.getModelManager();var miss=mm.getMissingModel();var bad=[];var B=['advgenerators:fuel_turbine_controller','bloodmagic:altar','bloodmagic:alchemytable','blue_skies:bluebright_log','botania:mana_pool','botania:mana_pylon','cfm:oak_table','cfm:oak_chair','mythicbotany:alfsteel_pylon','mythicbotany:mana_infuser','rebornstorage:multiblock_cpu','hyperbox:hyperbox','thermal:machine_furnace','thermal:dynamo_stirling','thermal_extra:advanced_refinery','thermal_extra:dynamo_frost','tconstruct:seared_melter','tconstruct:crafting_station','thermal:energy_duct','create:cogwheel'];B.forEach(function(id,i){var p=new (Java.type('net.minecraft.core.BlockPos'))(-19+2*i,150,-6);var s=mc.level.getBlockState(p);var k=String(Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(s.getBlock()));if(k!=id)bad.push(id+' is '+k);else if(mc.getBlockRenderer().getBlockModel(s)===miss)bad.push(id+' missing model');});return 'BLOCKS '+(bad.length?bad.join(', '):'ok '+B.length);}catch(e){return 'ERR '+e;}}})).get()
+cmd /tp @s -14.5 151 1.5 180 12
+wait 30
+shot targets1201-reloaded-a
+cmd /tp @s -4.5 151 1.5 180 12
+wait 30
+shot targets1201-reloaded-b
+cmd /tp @s 5.5 151 1.5 180 12
+wait 30
+shot targets1201-reloaded-c
+cmd /tp @s 15.5 151 1.5 180 12
+wait 30
+shot targets1201-reloaded-d

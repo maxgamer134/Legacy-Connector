@@ -1,0 +1,6 @@
+{"suite": "owed-denied-kinds",
+ "jars": [
+  {"line": ["1.7.10", "IronChest-6.2.0.jar"], "file": "IronChest-6.2.0.jar", "project": "VNJFvdp5", "version": "k4ghtMzk", "size": 186775, "sha1": "9398f03d9c39fc42a6c4a339a95de53a7bdf8d78", "sha512": "eb0d57833df724f6895110faa23c7fcda2cc4c3661f347ebe88edd49e97dea6bd1a07fe0e59129f91ea57fa7bca4c871576a5fdeb18d01ac6206d2e09b802607", "url": "https://cdn.modrinth.com/data/VNJFvdp5/versions/k4ghtMzk/IronChest-6.2.0.jar"},
+  {"line": ["1.12.2", "SpartanWeaponry-1.12.2-1.6.1.jar"], "file": "SpartanWeaponry-1.12.2-1.6.1.jar", "project": "icU5P2Mk", "version": "x2dB3EKv", "size": 2371089, "sha1": "0f4c533dbd1a9f6e9383bac0f6fef4cb80354fc3", "sha512": "10f446286aa79136fc4a0d98d0e96eb29c7e9b76b9bf49d5a162fcf63cb12355305d5d0d0d8a2d9842607e43a9b93770da3872e3abf13f6bb40187e820614706", "url": "https://cdn.modrinth.com/data/icU5P2Mk/versions/x2dB3EKv/SpartanWeaponry-1.12.2-1.6.1.jar"}
+ ],
+ "missing": []}

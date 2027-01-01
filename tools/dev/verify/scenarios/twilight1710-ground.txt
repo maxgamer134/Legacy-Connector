@@ -1,0 +1,17 @@
+# The ground of a 1.7.10 dimension is as thick as 1.7.10 made it: a cut through the Twilight Forest's ground, at a place the original server generated from the
+# same seed. There, beside a pool, five columns have 8, 8, 4, 4 and 4 blocks of dirt under
+# the grass (the layer's noise gave 2 or 3). The player has to arrive here, not elsewhere: the order in which chunks are populated decides whether the pool forms.
+#   VERIFY_EXTRA="-PshotSeed=7075129770057340151 -PshotRenderDistance=6" SEARCH_EXTRA=<folder with the Twilight Forest jar for 1.7.10> \
+#     VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh twilight1710-ground
+mods: 1.7.10 twilightforest-1.7.10-2.3.7
+world: minecraft:normal
+cmd /gamerule doMobSpawning false
+cmd /gamemode spectator @s
+cmd /execute in twilightforest:twilight_forest run tp @s -420.5 34 599.5 180 8
+expect within 120 ^GROUND true$ :: 'GROUND '+((''+mc.level.dimension().location()).indexOf('twilight')>=0&&!mc.level.getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(-411,25,584)).isAir())
+cmd /effect give @s minecraft:night_vision infinite 0 true
+js mc.options.hideGui=true; "ready"
+cmd /fill -433 22 585 -408 48 602 minecraft:air
+wait 60
+shot twilight1710-ground
+expect ^DIRT 8 8 4 4 4$ :: (function(){var B=Java.type('net.minecraft.core.BlockPos'),r='DIRT';function n(x,y){return ''+mc.level.getBlockState(new B(x,y,584)).getBlock();}for(var x=-410;x<=-406;x++){var y=70;while(y>12&&n(x,y).indexOf('grass_block')<0)y--;var d=0;while(n(x,y-1-d).indexOf('minecraft:dirt')>=0)d++;r+=' '+d;}return r;})()

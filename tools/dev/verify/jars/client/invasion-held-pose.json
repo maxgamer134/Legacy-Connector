@@ -1,0 +1,5 @@
+{"suite": "invasion-held-pose",
+ "jars": [
+  {"line": ["1.7.10", "Invasion-1.7.10-1.1.5"], "file": "Invasion-1.7.10-1.1.5.jar", "project": "TvoJRdgw", "version": "RXkinEZk", "size": 1192485, "sha1": "3d31dea685df69bdc15adba10f23bbf0aea74c6b", "sha512": "8f0b9fa1ecef4ed8a64311775c33fe85d5a5cc527c218af73db5ab6af2f12751c22529748494e61906de47345fa91135d792144485187cd6d47c8d98b547e59e", "url": "https://cdn.modrinth.com/data/TvoJRdgw/versions/RXkinEZk/Invasion-1.7.10-1.1.5.jar"}
+ ],
+ "missing": []}

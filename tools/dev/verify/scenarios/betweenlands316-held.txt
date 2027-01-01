@@ -1,0 +1,32 @@
+# KyleBeep/Legacy-Connector#316, The Betweenlands 3.9.6 (1.12.2): held items in first person, beside the game's own.
+# judge: -iron, -octine: the same place and size of the blade; -emerald, -talisman: the same place and size of the flat item (the talisman's blockstate asks for
+#   "forge:default-item", the numbers of the game's own item/generated).
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh betweenlands316-held
+failures: all
+mods: 1.12.2 TheBetweenlands
+js mc.options.fov().set(java.lang.Integer.valueOf(70)); 'fov 70'
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /time set 6000
+cmd /weather clear
+cmd /tp @s 0.5 149 0.5 0 0
+wait 60
+cmd /item replace entity @s hotbar.0 with minecraft:iron_sword
+cmd /item replace entity @s hotbar.1 with thebetweenlands:octine_sword
+cmd /item replace entity @s hotbar.2 with thebetweenlands:swamp_talisman
+cmd /item replace entity @s hotbar.3 with minecraft:emerald
+slot 0
+wait 60
+shot betweenlands316-held-iron
+slot 1
+wait 60
+shot betweenlands316-held-octine
+slot 2
+wait 60
+shot betweenlands316-held-talisman
+slot 3
+wait 60
+shot betweenlands316-held-emerald
+expect ^HELD [a-z_:0-9]+ thebetweenlands:octine_sword thebetweenlands:swamp_talisman minecraft:emerald :: (function(){var r='HELD';for(var i=0;i<4;i++)r+=' '+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(mc.player.getInventory().getItem(i).getItem());log.info(r);return r;})()

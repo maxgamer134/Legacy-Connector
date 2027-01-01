@@ -1,5 +1,5 @@
 var res = "";
-EB = T("org.kylepitcock.legacyconnector.v1_12_2.bridge.EntityBridge1122");
+EB = T("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122");
 var found = [];
 server.getAllLevels().forEach(function (l) {
   l.getAllEntities().forEach(function (e) {

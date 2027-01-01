@@ -1,0 +1,33 @@
+# Oh The Biomes You'll Go 1.3.5 (1.16.5) alone, for the parts of its world generation that went through mixins of game classes 1.21.1 has in another
+# shape, all generic:
+# - DimensionType.defaultNetherGenerator / defaultEndGenerator (gone since 1.18): the layer's stand-ins of both, whose answers become the stems of a
+#   new world, so the nether and the end use the mod's own biome sources;
+# - the end of MinecraftServer's 1.16 constructor, where it adds features to every biome through an accessor of BiomeGenerationSettings.features:
+#   what it adds (features of no data pack: they have no id) is in the biomes 1.21.1 generates;
+# - the game's own features it reads from 1.16's Features class (bamboo, nether mushrooms, glowstone, grass, seagrass, the end gateway): each is one
+#   that places.
+# Run quiet and off the system drive, e.g.
+#   SEARCH_EXTRA="<test jars>/test-mods-1165/modrinth <test jars>/test-mods-1165/atm6" VERIFY_CLIENT_DIR=<scratch dir> \
+#     tools/dev/verify-client.sh byg1165-generators
+mods: 1.16.5 byg-1.3.5
+world: minecraft:normal
+cmd /gamemode creative @s
+expect within 20 ^sources BYGNetherBiomeSource BYGEndBiomeSource$ :: (function(){ var L=Java.type('net.minecraft.world.level.Level'); function s(k){ return server.getLevel(k).getChunkSource().getGenerator().getBiomeSource().getClass().getSimpleName(); } return 'sources ' + s(L.NETHER) + ' ' + s(L.END); })()
+expect within 20 ^game biomes [0-9]+, with features added [1-9][0-9]*$ :: (function(){ var R=Java.type('net.minecraft.core.registries.Registries'); var it=server.registryAccess().registryOrThrow(R.BIOME).entrySet().iterator(); var all=0, n=0; while (it.hasNext()) { var e=it.next(); if (e.getKey().location().getNamespace() != 'minecraft') continue; all++; var steps=e.getValue().getGenerationSettings().features(); var found=false; for (var i=0;i<steps.size();i++) for (var j=0;j<steps.get(i).size();j++) if (!steps.get(i).get(j).unwrapKey().isPresent()) found=true; if (found) n++; } return 'game biomes ' + all + ', with features added ' + n; })()
+cmd /execute in minecraft:the_nether run tp @s 0 90 0
+wait 100
+expect within 60 ^in minecraft:the_nether$ :: 'in ' + mc.player.level().dimension().location()
+cmd /execute in minecraft:the_end run tp @s 1500 90 0
+wait 100
+expect within 60 ^in minecraft:the_end$ :: 'in ' + mc.player.level().dimension().location()
+wait 300
+shot end
+# the surface hook gets its chunk, and the mod's own trees find the box of their blocks
+logabsent ChunkStatus.generate hook failed
+logabsent threw while a chunk generated
+logabsent MixinDimensionType
+logabsent MixinMinecraftServer
+logabsent InvalidInjectionException
+logabsent Feature order cycle
+logabsent Legacy 1.16.5 mod byg threw
+logabsent has no 1.21.1 configured feature

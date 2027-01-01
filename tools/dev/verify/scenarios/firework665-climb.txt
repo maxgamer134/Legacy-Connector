@@ -1,0 +1,28 @@
+# #665 MoreFireworks (1.4.7): its rocket in flight. The mod's renderer binds /gui/items.png and draws tile 201 (the rocket) by its position in that sheet.
+# The game is frozen while the rocket climbs. judge (firework665-climb-*): one red and white rocket item, upright, not a group of small icons.
+#   SEARCH_EXTRA=<folder with the jar> tools/dev/verify-client.sh firework665-climb
+mods: 1.4.7 morefireworks
+world: minecraft:flat
+cmd /gamemode creative
+cmd /time set 6000
+cmd /fill -4 148 -4 4 148 4 minecraft:stone
+cmd /tp @s 0.5 149 3.5 180 0
+wait 30
+expect customfireworkrocket :: (function(){var r='GIVE none';server.executeBlocking(function(){try{var I=Java.type('morefireworks.Items'),LS=Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack'),IS=Java.type('net.minecraft.world.item.ItemStack');var W=function(s){if(s==null||s.isEmpty())return '-';var l=LS['mcc$wrap'](s);var t=l==null?null:l.getTagCompound();return s.getCount()+'x'+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(s.getItem()).getPath()+(t==null?'':String(t));};var INV=function(p){var a=[];for(var i=0;i<p.getInventory().getContainerSize();i++){var s=p.getInventory().getItem(i);if(!s.isEmpty())a.push(i+':'+W(s));}return a.join(' | ');};var p=server.getPlayerList().getPlayers().get(0);var CM=Java.type('net.minecraft.world.inventory.CraftingMenu'),CA=Java.type('net.minecraft.world.inventory.ContainerLevelAccess'),BP=Java.type('net.minecraft.core.BlockPos'),IT=Java.type('net.minecraft.world.item.Items');var NBT=Java.type('legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound');var written=p.getInventory().getItem(1).copy();var FE=Java.type('net.minecraft.world.item.component.FireworkExplosion'),DC=Java.type('net.minecraft.core.component.DataComponents');var star=function(){var s=new IS(IT.FIREWORK_STAR);s.set(DC.FIREWORK_EXPLOSION,new FE(FE.Shape.STAR,Java.type('it.unimi.dsi.fastutil.ints.IntList').of(16711680),Java.type('it.unimi.dsi.fastutil.ints.IntList').of(),false,false));return s;};var craft=function(a){var m=new CM(9,p.getInventory(),CA.create(p.level(),new BP(0,150,0)));for(var i=0;i<a.length;i++)if(a[i]!=null)m.getSlot(i+1).set(a[i]);var x=m.getSlot(0).getItem().copy();return x;};var E=function(){return new LS(I.emptyPaper,1,0).mcc$modern();};var c=craft([new IS(IT.PAPER),new IS(IT.GUNPOWDER)]);p.getInventory().clearContent();p.getInventory().setItem(0,c);p.inventoryMenu.broadcastChanges();r='GIVE '+INV(p);}catch(e){r='GIVE err '+e;}});log.info(r);return r;})()
+slot 0
+wait 10
+js (function(){var V=Java.type('net.minecraft.world.phys.Vec3');return 'USE '+mc.gameMode.useItemOn(mc.player,Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,new (Java.type('net.minecraft.world.phys.BlockHitResult'))(new V(0.5,149,0.5),Java.type('net.minecraft.core.Direction').UP,new (Java.type('net.minecraft.core.BlockPos'))(0,148,0),false));})()
+wait 5
+cmd /tick freeze
+wait 3
+cmd /gamemode spectator
+cmd /execute at @e[type=morefireworks:fireworksrocketentity,limit=1] run tp @p ~ ~-1.4 ~1.6 180 0
+wait 10
+expect y=1[5-9][0-9] :: (function(){var r='';mc.level.entitiesForRendering().forEach(function(e){if(String(e.getType()).indexOf('fireworksrocket')>=0)r='CLIMB y='+e.getY().toFixed(1)+' player '+mc.player.getEyeY().toFixed(1);});log.info(r);return r;})()
+shot firework665-climb-front
+cmd /execute at @e[type=morefireworks:fireworksrocketentity,limit=1] run tp @p ~ ~-1.4 ~-1.6 0 0
+wait 10
+wait 1
+shot firework665-climb-back
+cmd /tick unfreeze
+wait 5

@@ -1,0 +1,8 @@
+# A 1.20.1 item's own verifyTagAfterLoad(tag) is asked when a stack is read and when its tag is set: a Tinkers' tool that only names its materials
+# gets its stats there. A copy does not ask it.
+#   SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh tconstruct1201-verify-tag
+mods: 1.20.1 TConstruct-1.20.1
+mods: 1.20.1 Mantle-1.20.1
+world: minecraft:flat
+wait 40
+expect ^VERIFY read=stats set=stats plain=none$ :: (function(){try{var N=Java.type('org.kylebeep.legacyconnector.v1_20_1.migrate.ItemStackNbt'),P=Java.type('net.minecraft.nbt.TagParser'),I=Java.type('net.minecraft.world.item.ItemStack'),R=Java.type('net.minecraft.resources.ResourceLocation'),B=Java.type('net.minecraft.core.registries.BuiltInRegistries');var m='{tic_materials:["tconstruct:iron","tconstruct:wood","tconstruct:wood"]}';function has(s){var t=N.getTag(s);return t!=null&&t.contains('tic_stats')?'stats':'none';}var read=I.parseOptional(mc.level.registryAccess(),P.parseTag('{id:"tconstruct:pickaxe",count:1,components:{"minecraft:custom_data":'+m+'}}'));var set=new I(B.ITEM.get(R.parse('tconstruct:pickaxe')));N.setTag(set,P.parseTag(m));return 'VERIFY read='+has(read)+' set='+has(set)+' plain='+has(new I(B.ITEM.get(R.parse('tconstruct:pickaxe'))));}catch(e){return 'VERIFY '+e;}})()

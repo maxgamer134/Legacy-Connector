@@ -1,0 +1,33 @@
+# Icons in an old screen stay as bright as the game draws them, whatever GL lighting the mod left behind. Ender IO's Slice'n'Splice switches it on for its
+# ghost tools and off only when it greys one out: with axe and shears both in, every icon of the screen went dark.
+# judge: enderio-splice-both: the icons are as bright as in enderio-splice-one.
+#   SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh enderio1122-splice-light
+mods: 1.12.2 EnderCore-1.12.2
+mods: 1.12.2 EnderIO-1.12.2
+cmd /gamemode creative @s
+cmd /fill -6 148 -6 8 148 6 minecraft:smooth_stone
+cmd /setblock 0 149 2 enderio:block_slice_and_splice
+cmd /tp @s 0.5 149 0.5 0 20
+cmd /clear @s
+cmd /item replace entity @s container.9 with minecraft:iron_axe
+cmd /item replace entity @s container.10 with minecraft:shears
+cmd /item replace entity @s container.11 with minecraft:slime_ball 64
+cmd /item replace entity @s container.12 with minecraft:stick
+cmd /item replace entity @s container.13 with minecraft:stone
+cmd /item replace entity @s container.14 with minecraft:diamond_sword
+cmd /item replace entity @s container.15 with minecraft:glass 5
+wait 40
+expect ^clicked$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var P=Java.type('net.minecraft.core.BlockPos'),H=Java.type('net.minecraft.world.phys.BlockHitResult'),V=Java.type('net.minecraft.world.phys.Vec3'),b=new P(0,149,2);mc.gameMode.useItemOn(mc.player,Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,new H(V.atCenterOf(b),Java.type('net.minecraft.core.Direction').NORTH,b,false));return 'clicked';}catch(e){return 'ERR '+e;}}})).get()
+wait 30
+expect ^MOVED 1$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var m=mc.player.containerMenu,n=0;for(var i=0;i<m.slots.size();i++){var s=m.slots.get(i);if(i>=8&&Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(s.getItem().getItem()).toString()=='minecraft:iron_axe'){mc.gameMode.handleInventoryMouseClick(m.containerId,s.index,0,Java.type('net.minecraft.world.inventory.ClickType').QUICK_MOVE,mc.player);n++;break;}}return 'MOVED '+n;}catch(e){return 'ERR '+e;}}})).get()
+mouse 2 2
+wait 20
+expect ^ICONS 5$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var s=mc.screen,k=mc.getWindow().getGuiScale(),im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),o=[],m=s.getMenu();for(var i=0;i<m.slots.size();i++){var sl=m.slots.get(i),id=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(sl.getItem().getItem()).toString();if(i<8||!/slime_ball|:stick|:stone|diamond_sword|:glass$/.test(id))continue;var t=0,c=0;for(var x=0;x<16*k;x++)for(var y=0;y<16*k;y++){var p=im.getPixelRGBA(Math.floor((s.getGuiLeft()+sl.x)*k+x),Math.floor((s.getGuiTop()+sl.y)*k+y));t+=(p&255)+((p>>8)&255)+((p>>16)&255);c+=3;}o.push([id,t/c]);}im.close();slLight=o;return 'ICONS '+o.length;}catch(e){return 'ERR '+e;}}})).get()
+shot enderio-splice-one
+expect ^MOVED 1$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var m=mc.player.containerMenu,n=0;for(var i=0;i<m.slots.size();i++){var s=m.slots.get(i);if(i>=8&&Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(s.getItem().getItem()).toString()=='minecraft:shears'){mc.gameMode.handleInventoryMouseClick(m.containerId,s.index,0,Java.type('net.minecraft.world.inventory.ClickType').QUICK_MOVE,mc.player);n++;break;}}return 'MOVED '+n;}catch(e){return 'ERR '+e;}}})).get()
+wait 20
+expect ^EMPTY 0$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0;mc.player.getInventory().items.forEach(function(s){if(/shears|iron_axe/.test(''+s))n++;});return 'EMPTY '+n;}catch(e){return 'ERR '+e;}}})).get()
+shot enderio-splice-both
+expect ^SAME 5 changed ?$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var s=mc.screen,k=mc.getWindow().getGuiScale(),im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),o=[],m=s.getMenu();for(var i=0;i<m.slots.size();i++){var sl=m.slots.get(i),id=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(sl.getItem().getItem()).toString();if(i<8||!/slime_ball|:stick|:stone|diamond_sword|:glass$/.test(id))continue;var t=0,c=0;for(var x=0;x<16*k;x++)for(var y=0;y<16*k;y++){var p=im.getPixelRGBA(Math.floor((s.getGuiLeft()+sl.x)*k+x),Math.floor((s.getGuiTop()+sl.y)*k+y));t+=(p&255)+((p>>8)&255)+((p>>16)&255);c+=3;}o.push([id,t/c]);}im.close();var bad=[];for(var j=0;j<o.length;j++)if(Math.abs(o[j][1]-slLight[j][1])>1)bad.push(o[j][0]+' '+slLight[j][1].toFixed(1)+'->'+o[j][1].toFixed(1));return 'SAME '+o.length+' changed '+bad.join(', ');}catch(e){return 'ERR '+e;}}})).get()
+close
+logabsent failed and was closed

@@ -1,0 +1,43 @@
+# ChromatiCraft V33a (1.7.10): its tiered plants in the world, in the slot, in the hand and dropped, twice within two seconds (overlay textures move).
+# judge: the Radiance Bush (the fifth plant) is two crossed planes with its berries on both, in a full block's outline.
+# The pod (the sixth) has a small box of its own: the outline of a plant must not be the pod's after the pod was looked at.
+#   SEARCH_EXTRA=<folder with the two jars> tools/dev/verify-client.sh chromaticraft1710-plants
+mods: 1.7.10 ChromatiCraft
+mods: 1.7.10 DragonAPI
+cmd /gamemode creative @s
+cmd /time set noon
+cmd /gamerule doDaylightCycle false
+cmd /weather clear
+cmd /tp @s 0.5 150 -2.5 0 25
+cmd /fill -8 149 -6 8 149 8 minecraft:grass_block
+expect ^granted :: (function(){var cl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader(),EB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge'),PM=cl.loadClass('Reika.ChromatiCraft.Magic.Progression.ProgressionManager'),m=null,ms=PM.getMethods();for(var i=0;i<ms.length;i++)if(ms[i].getName()=='maxPlayerProgression')m=ms[i];return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){m.invoke(PM.getField('instance').get(null),EB.wrap(server.getPlayerList().getPlayers().get(0)),true);return 'granted';}})).get();})()
+wait 60
+expect ^PLANTS \d :: (function(){var BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),S=Java.type('net.minecraft.world.item.ItemStack'),SUP=Java.type('java.util.function.Supplier'),P=Java.type('net.minecraft.core.BlockPos');plants=[];BR.BLOCK.forEach(function(b){if(/chromaticraft.*tieredplant|chromaticraft.*tiered_plant/i.test(String(BR.BLOCK.getKey(b))))plants.push(b);});items=[];BR.ITEM.forEach(function(i){if(/chromaticraft.*tiered_?plant/i.test(String(BR.ITEM.getKey(i))))items.push(i);});if(plants.length==0)return 'none';return server.submit(new SUP({get:function(){var l=server.overworld(),st=plants[0].getStateDefinition().getPossibleStates(),p=server.getPlayerList().getPlayers().get(0),o='';for(var i=0;i<7&&i<st.size();i++){l.setBlock(new P(6-i*2,150,2),st.get(i),2);o+=' '+st.get(i);}for(var i=0;i<items.length&&i<7;i++){p.getInventory().setItem(i,new S(items[i]));var E=new (Java.type('net.minecraft.world.entity.item.ItemEntity'))(l,3-i,150.2,0.3,new S(items[i]));E.setNoGravity(true);E.setDeltaMovement(0,0,0);E.setNeverPickUp();l.addFreshEntity(E);}return 'PLANTS '+plants.length+' items '+items.length+o;}})).get();})()
+expect ^OUTLINES pod 0.5 bush 1 pod 0.5 bush 1$ :: (function(){var C=Java.type('net.minecraft.world.phys.shapes.CollisionContext'),pod=null,bush=null,P=Java.type('net.minecraft.core.BlockPos');for(var x=-8;x<=8;x++)for(var z=-6;z<=8;z++){var q=new P(x,150,z),t=''+mc.level.getBlockState(q);if(t.indexOf('tieredplant')<0)continue;if(t.indexOf('[meta=4')>0)bush=q;if(t.indexOf('[meta=5')>0)pod=q;}var w=function(q){var b=mc.level.getBlockState(q).getShape(mc.level,q,C.of(mc.player)).bounds();return b.maxX-b.minX;};return 'OUTLINES pod '+w(pod)+' bush '+w(bush)+' pod '+w(pod)+' bush '+w(bush);})()
+slot 1
+slot 0
+wait 60
+shot plants-row1
+wait 32
+shot plants-row2
+cmd /tp @s 6.5 149.6 0.3 0 5
+wait 30
+shot plants-close0
+cmd /tp @s 4.5 149.6 0.3 0 5
+slot 1
+wait 30
+shot plants-close1
+cmd /tp @s 2.5 149.6 0.3 0 5
+slot 2
+wait 30
+shot plants-close2
+cmd /tp @s 0.5 149.6 0.3 0 5
+slot 3
+wait 30
+shot plants-close3
+cmd /tp @s -1.5 149.6 0.3 0 5
+slot 4
+wait 30
+shot plants-close4
+wait 32
+shot plants-close4b

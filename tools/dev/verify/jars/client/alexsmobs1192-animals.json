@@ -1,0 +1,6 @@
+{"suite": "alexsmobs1192-animals",
+ "jars": [
+  {"line": ["1.19.2", "alexsmobs-1.21.1"], "file": "alexsmobs-1.21.1.jar", "project": "2cMuAZAp", "version": "BgeYEhGG", "size": 25655463, "sha1": "ce80c8aeed6faa497db2b917da51405c3f273bd8", "sha512": "0aaccaab482ddff6c88835f95b1c17bdef0260266b878f871fecf294f276307cabd8e670adf754faf374e3e900dfc20507a4fb16f6b28df7ee4d7b0b58c2d0f2", "url": "https://cdn.modrinth.com/data/2cMuAZAp/versions/BgeYEhGG/alexsmobs-1.21.1.jar"},
+  {"line": [".", "citadel-2.7.1-1.21.1"], "file": "citadel-2.7.1-1.21.1.jar", "project": "jJfV67b1", "version": "ZkgKf4xj", "size": 3033076, "sha1": "9d7873f74b418f4f83adf2ae41af75d2e8217cd6", "sha512": "e0d1988b9274a43fae5b5c77d022213143d2cb22a8e22caa8e38d13da35d5914cae3c97eefcc1f029afd9481f8db3362bb19ea8bd9ef18b809df15dc37570227", "url": "https://cdn.modrinth.com/data/jJfV67b1/versions/ZkgKf4xj/citadel-2.7.1-1.21.1.jar"}
+ ],
+ "missing": []}

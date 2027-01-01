@@ -7,8 +7,8 @@ function X(f, label) { try { return f(); } catch (e) { var s = ""; try { var st 
 var BR = T("net.minecraft.core.registries.BuiltInRegistries");
 var RL = T("net.minecraft.resources.ResourceLocation");
 var level = server.overworld();
-var WB = T("org.kylepitcock.legacyconnector.v1_12_2.bridge.WorldBridge1122");
-var EB = T("org.kylepitcock.legacyconnector.v1_12_2.bridge.EntityBridge1122");
+var WB = T("org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122");
+var EB = T("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122");
 var LWorld = T("legacyconnector.v1_12_2.net.minecraft.world.World");
 if (typeof G === "undefined") G = { phase: 0, counts: {} };
 var counts = G.counts;
@@ -96,13 +96,13 @@ if (tick == 48) {
   G.sub = new Sub();
   var NBT = T("legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound");
   X(function () {
-    T("org.kylepitcock.legacyconnector.v1_12_2.bridge.TileEntityBridge1122").registerClass(G.sub.getClass(), "r1probe:tile");
+    T("org.kylebeep.legacyconnector.v1_12_2.bridge.TileEntityBridge1122").registerClass(G.sub.getClass(), "r1probe:tile");
     var tag = new NBT();
     tag.setString("id", "r1probe:tile");
     var te = TE.create(G.lw, tag);
     out("TileEntity.create order=" + order.join(",") + " (expect setWorldCreate,readFromNBT) te=" + te);
     order.length = 0;
-    var te2 = T("org.kylepitcock.legacyconnector.v1_12_2.bridge.TileEntityBridge1122").createAndLoad(null, G.lw, null, tag);
+    var te2 = T("org.kylebeep.legacyconnector.v1_12_2.bridge.TileEntityBridge1122").createAndLoad(null, G.lw, null, tag);
     out("createAndLoad order=" + order.join(",") + " te=" + te2);
   }, "create");
 }
@@ -115,7 +115,7 @@ if (tick == 50) {
     level.setBlock(bp0, blk.defaultBlockState(), 3);
     var be = level.getBlockEntity(bp0);
     var te = be.legacy();
-    out("research table tile " + te.getClass().getName() + " overrides setWorldCreate=" + T("org.kylepitcock.legacyconnector.v1_12_2.entity.Hosts1122").overrides(te.getClass(), "setWorldCreate", T("legacyconnector.v1_12_2.net.minecraft.world.World").class));
+    out("research table tile " + te.getClass().getName() + " overrides setWorldCreate=" + T("org.kylebeep.legacyconnector.v1_12_2.entity.Hosts1122").overrides(te.getClass(), "setWorldCreate", T("legacyconnector.v1_12_2.net.minecraft.world.World").class));
     var LIS = T("legacyconnector.v1_12_2.net.minecraft.item.ItemStack");
     var LItem = T("legacyconnector.v1_12_2.net.minecraft.item.Item");
     te.setInventorySlotContents(0, new LIS(LItem.getByNameOrId("minecraft:paper"), 7, 0));
@@ -158,7 +158,7 @@ function runContainer(label, makeContainer) {
     sp.setPos(10, 101, 10);
     var cont = makeContainer(sp);
     if (cont == null) { out(label + ": no container"); return; }
-    T("org.kylepitcock.legacyconnector.v1_12_2.bridge.GuiBridge1122").openManual(sp, 0, cont);
+    T("org.kylebeep.legacyconnector.v1_12_2.bridge.GuiBridge1122").openManual(sp, 0, cont);
     var menu = sp.containerMenu;
     out(label + ": menu " + menu.getClass().getSimpleName() + " slots=" + menu.slots.size());
     var before = census(menu, sp);
@@ -224,9 +224,9 @@ if (tick == 75) runContainer("botania bauble box", function (sp) {
 });
 if (tick == 76 && G.baubleCont) X(function () {
   var cont = G.baubleCont, sp = G.sp;
-  var Hosts = T("org.kylepitcock.legacyconnector.v1_12_2.entity.Hosts1122");
+  var Hosts = T("org.kylebeep.legacyconnector.v1_12_2.entity.Hosts1122");
   out("bauble box overrides setAll=" + Hosts.overrides(cont.getClass(), "setAll", T("java.util.List").class));
-  T("org.kylepitcock.legacyconnector.v1_12_2.bridge.GuiBridge1122").openManual(sp, 0, cont);
+  T("org.kylebeep.legacyconnector.v1_12_2.bridge.GuiBridge1122").openManual(sp, 0, cont);
   var menu = sp.containerMenu;
   var items = new java.util.ArrayList();
   for (var i = 0; i < menu.slots.size(); i++) items.add(i == 3 ? stack("minecraft:stick", 4) : stack("minecraft:air", 1));
@@ -236,7 +236,7 @@ if (tick == 76 && G.baubleCont) X(function () {
   var mk = function (modern) { var l = new java.util.ArrayList(); for (var i = 0; i < menu.slots.size(); i++) l.add(modern ? stack(ids[i % 3], 2 + i % 5) : null); return l; };
   var viaMenu = (function () { var l = mk(true); menu.initializeContents(7, l, stack("minecraft:air", 1)); return snap(cont); })();
   // reset, then the mod's own setAll with the same legacy stacks
-  var LStacks = T("org.kylepitcock.legacyconnector.v1_12_2.bridge.Stacks1122");
+  var LStacks = T("org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122");
   for (var i = 0; i < cont.inventorySlots.size(); i++) cont.getSlot(i).putStack(T("legacyconnector.v1_12_2.net.minecraft.item.ItemStack").EMPTY);
   var direct = (function () { var l = new java.util.ArrayList(); for (var i = 0; i < menu.slots.size(); i++) l.add(LStacks.fromModern(stack(ids[i % 3], 2 + i % 5))); cont.setAll(l); return snap(cont); })();
   out("bauble box setAll: via menu == mod's own setAll: " + (viaMenu == direct) + "; menu=" + viaMenu.substring(0, 160) + " direct=" + direct.substring(0, 160));
@@ -248,9 +248,9 @@ if (tick == 80) {
     var sp = G.sp;
     var te = tileAt("thaumcraft:golem_builder", 26);
     var cont = new (T("thaumcraft.common.container.ContainerGolemBuilder"))(LegacyPlayerInv(sp), te);
-    T("org.kylepitcock.legacyconnector.v1_12_2.bridge.GuiBridge1122").openManual(sp, 0, cont);
+    T("org.kylebeep.legacyconnector.v1_12_2.bridge.GuiBridge1122").openManual(sp, 0, cont);
     var menu = sp.containerMenu;
-    var hooks = T("org.kylepitcock.legacyconnector.v1_12_2.entity.Hosts1122");
+    var hooks = T("org.kylebeep.legacyconnector.v1_12_2.entity.Hosts1122");
     var LIS = T("legacyconnector.v1_12_2.net.minecraft.item.ItemStack");
     out("golem builder overrides putStackInSlot=" + hooks.overrides(cont.getClass(), "putStackInSlot", java.lang.Integer.TYPE, LIS.class));
     var st = stack("minecraft:cobblestone", 5);
@@ -258,7 +258,7 @@ if (tick == 80) {
     out("setItem(0) -> slot0 now " + menu.slots.get(0).getItem() + " legacy slot " + cont.getSlot(0).getStack() + " stateId=" + menu.getStateId());
     // same through a container that does not override it: the player's own slots of a hosted menu
     var cont2 = new (T("thaumcraft.common.container.ContainerArcaneWorkbench"))(LegacyPlayerInv(sp), tileAt("thaumcraft:arcane_workbench", 28));
-    T("org.kylepitcock.legacyconnector.v1_12_2.bridge.GuiBridge1122").openManual(sp, 0, cont2);
+    T("org.kylebeep.legacyconnector.v1_12_2.bridge.GuiBridge1122").openManual(sp, 0, cont2);
     var menu2 = sp.containerMenu;
     out("arcane workbench overrides putStackInSlot=" + hooks.overrides(cont2.getClass(), "putStackInSlot", java.lang.Integer.TYPE, LIS.class));
     menu2.setItem(0, 3, stack("minecraft:stick", 2));

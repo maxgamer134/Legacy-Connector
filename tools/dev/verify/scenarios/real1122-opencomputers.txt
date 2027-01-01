@@ -1,0 +1,49 @@
+# OpenComputers 1.8.10 (1.12.2) as it is played: a creative case with parts and the OpenOS floppy, a screen with a keyboard. The machine boots, the screen shows the prompt, and a
+# command typed on the screen answers.
+# judge: oc1122-world: a screen with text beside a computer case. oc1122-screen: the screen's window with the OpenOS greeting and the line lcworks twice.
+failures: all
+mods: 1.12.2 OpenComputers-MC1.12.2-1.8.10
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+expect ^function$ :: typeof R.client
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -12 148 -12 12 148 12 minecraft:stone
+cmd /fill -12 149 -12 12 162 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /clear @s
+wait 20
+cmd /setblock 0 149 3 minecraft:stone
+cmd /give @s opencomputers:screen2
+slot 0
+look 0 30
+wait 5
+useat 0 149 3
+wait 10
+expect ^Block.*opencomputers:screen2.* Screen$ :: R.block(0, 150, 3)
+js function OC(n){return R.type('li.cil.oc.api.Items').get(n);} function TEXT(p){var b=R.tile(p.serverLevel(),0,150,3).buffer(),t=[];for(var y=0;y<b.getHeight();y++){var l='';for(var x=0;x<b.getWidth();x++)l+=b.get(x,y);l=l.trim();if(l)t.push(l);}return t.join(' | ');} 'ready'
+cmd /setblock 1 150 3 opencomputers:casecreative
+wait 5
+expect ^PARTS ([6-9]|1\d) not$ :: R.onServer(function(p){var c=R.tile(p.serverLevel(),1,150,3),put=0,not=[];['cpu3','ram5','ram5','graphicscard2','hdd1','openos','luabios'].forEach(function(n){var s=OC(n).createItemStack(1);for(var i=0;i<c.getSizeInventory();i++)if(c.getStackInSlot(i).isEmpty()&&c.isItemValidForSlot(i,s)){c.setInventorySlotContents(i,s);put++;return;}not.push(n);});return 'PARTS '+put+' not '+not.join(' ');})
+cmd /clear @s
+cmd /give @s opencomputers:keyboard
+wait 5
+expect ^KEYBOARD .*keyboard :: R.onServer(function(p){var B=Java.type('net.minecraft.core.BlockPos'),D=Java.type('net.minecraft.core.Direction'),V=Java.type('net.minecraft.world.phys.Vec3'),H=Java.type('net.minecraft.world.phys.BlockHitResult');p.gameMode.useItemOn(p,p.serverLevel(),p.getMainHandItem(),Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,new H(new V(0.5,151,3.5),D.UP,new B(0,150,3),false));return 'KEYBOARD '+p.serverLevel().getBlockState(new B(0,151,3));})
+wait 20
+expect ^STARTED true :: R.onServer(function(p){var m=R.tile(p.serverLevel(),1,150,3).machine();return 'STARTED '+m.start()+' '+m.lastError();})
+expect within 60 OpenOS.*# :: R.onServer(function(p){var m=R.tile(p.serverLevel(),1,150,3).machine();return TEXT(p)+' RUNNING '+m.isRunning()+' '+m.lastError();})
+cmd /clear @s
+wait 20
+look 0 0
+wait 5
+shot oc1122-world
+useat 0 150 3
+wait 15
+expect ^OPEN .*Screen :: R.open()
+type echo lcworks
+key 257
+expect within 10 echo lcworks \| lcworks :: R.onServer(TEXT)
+shot oc1122-screen
+close
+logabsent (?i)(exception|failed).{0,60}li\.cil\.oc

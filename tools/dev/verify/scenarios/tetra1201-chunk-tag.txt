@@ -1,0 +1,20 @@
+# Forge 1.20.1 Tetra: a holosphere set without its item (debug world, /setblock) cannot write its update tag (CompoundTag.put with no value). The chunk
+# packet asked for it in the server's tick, which ended the game; the chunk now arrives and the block is there without data (ChunkTagGuard).
+#   SEARCH_EXTRA=<folder with the jar> tools/dev/verify-client.sh tetra1201-chunk-tag
+mods: 1.20.1 tetra-1.20.1
+mods: 1.20.1 mutil-1.20.1
+cmd /gamemode creative @s
+cmd /tp @s 0.5 150 -2.5 0 35
+cmd /fill -6 149 -6 6 149 8 minecraft:stone
+wait 40
+cmd /fill -6 150 6 -6 151 6 minecraft:air
+cmd /setblock 0 150 2 tetra:holosphere
+wait 20
+expect ^block tetra:holosphere :: 'block '+Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(mc.level.getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(0,150,2)).getBlock())
+# away and back: the chunk is sent again, with the block entity in it
+cmd /tp @s 3000.5 150 3000.5
+wait 60
+cmd /tp @s 0.5 150 -2.5 0 35
+wait 100
+expect ^block tetra:holosphere :: 'block '+Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(mc.level.getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(0,150,2)).getBlock())
+shot tetra-holosphere

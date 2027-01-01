@@ -1,0 +1,35 @@
+# 1.7.10 orientCamera hooks that roll the view while the player looks straight up or down. Fisk's Superheroes rolls the camera of a wall crawler (its
+# invert timer, here held at 0.25 = 45 degrees). 1.7.10 applied the roll in front of pitch and yaw, so the view turned by the same 45 degrees at every
+# pitch; folded into roll, pitch and yaw, the yaw has no answer of its own at pitch 90 and -90. Checks that the drawn camera differs from the player's
+# plain view by the same roll at 60, 90 and -90. Judge the shots: camera-down-plain and camera-down-roll show the same blocks, turned by 45 degrees.
+# The first person arm is drawn outside the camera's transform and must not turn with it: the hand in the rolled shots, and the suit's own arm (#151) in
+# camera-roll-suit, stand as in the plain shot.
+mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
+cmd /fill -6 148 -6 6 148 6 minecraft:white_concrete
+cmd /fill -6 160 -6 6 160 6 minecraft:white_concrete
+cmd /fill 0 148 0 0 148 5 minecraft:red_concrete
+cmd /fill 1 148 0 3 148 0 minecraft:blue_concrete
+cmd /time set 6000
+cmd /tp @s 0.5 149 0.5 30 90
+wait 40
+look 30 90
+wait 5
+shot camera-down-plain
+expect ^holding$ :: (function(){var r="none";mc.executeBlocking(function(){try{var B=Java.type("org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge"),V=Java.type("com.fiskmods.heroes.common.data.var.Vars"),E=Java.type("net.neoforged.neoforge.client.event.RenderFrameEvent$Pre"),Cn=Java.type("java.util.function.Consumer");var L=new Cn({accept:function(e){if(mc.player==null)return;var c=V.WALL_CRAWLING.get(B.wrap(mc.player));c.invertTimer=0.25;c.prevInvertTimer=0.25;}});Java.type("net.neoforged.neoforge.common.NeoForge").EVENT_BUS.addListener(Java.type("net.neoforged.bus.api.EventPriority").NORMAL,false,E.class,L);r="holding";}catch(e){r="hold err "+e;}});return r;})()
+look 30 60
+wait 10
+shot camera-slant-roll
+expect ^cam pitch 60 x 0\.00 y 0\.00 roll 45$ :: (function(){var r="cam err";mc.executeBlocking(function(){try{var Q=Java.type("org.joml.Quaternionf"),c=mc.gameRenderer.getMainCamera(),p=mc.player,d=Math.PI/180;var v=new Q(c.rotation()).conjugate(),v0=new Q().rotationYXZ(Math.PI-p.getYRot()*d,-p.getXRot()*d,0);var m=v.mul(v0);if(m.w<0)m.set(-m.x,-m.y,-m.z,-m.w);r="cam pitch "+Math.round(p.getXRot())+" x "+Math.abs(m.x).toFixed(2)+" y "+Math.abs(m.y).toFixed(2)+" roll "+(2*Math.atan2(m.z,m.w)/d).toFixed(0);}catch(e){r="cam err "+e;}});log.info(r);return r;})()
+look 30 90
+wait 10
+shot camera-down-roll
+expect ^cam pitch 90 x 0\.00 y 0\.00 roll 45$ :: (function(){var r="cam err";mc.executeBlocking(function(){try{var Q=Java.type("org.joml.Quaternionf"),c=mc.gameRenderer.getMainCamera(),p=mc.player,d=Math.PI/180;var v=new Q(c.rotation()).conjugate(),v0=new Q().rotationYXZ(Math.PI-p.getYRot()*d,-p.getXRot()*d,0);var m=v.mul(v0);if(m.w<0)m.set(-m.x,-m.y,-m.z,-m.w);r="cam pitch "+Math.round(p.getXRot())+" x "+Math.abs(m.x).toFixed(2)+" y "+Math.abs(m.y).toFixed(2)+" roll "+(2*Math.atan2(m.z,m.w)/d).toFixed(0);}catch(e){r="cam err "+e;}});log.info(r);return r;})()
+look 30 -90
+wait 10
+shot camera-up-roll
+expect ^cam pitch -90 x 0\.00 y 0\.00 roll 45$ :: (function(){var r="cam err";mc.executeBlocking(function(){try{var Q=Java.type("org.joml.Quaternionf"),c=mc.gameRenderer.getMainCamera(),p=mc.player,d=Math.PI/180;var v=new Q(c.rotation()).conjugate(),v0=new Q().rotationYXZ(Math.PI-p.getYRot()*d,-p.getXRot()*d,0);var m=v.mul(v0);if(m.w<0)m.set(-m.x,-m.y,-m.z,-m.w);r="cam pitch "+Math.round(p.getXRot())+" x "+Math.abs(m.x).toFixed(2)+" y "+Math.abs(m.y).toFixed(2)+" roll "+(2*Math.atan2(m.z,m.w)/d).toFixed(0);}catch(e){r="cam err "+e;}});log.info(r);return r;})()
+look 30 60
+expect ^suit 4$ :: (function(){var r='none';server.executeBlocking(function(){try{var cl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader();var EB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge');var H=cl.loadClass('com.fiskmods.heroes.common.hero.Hero');var IA=cl.loadClass('com.fiskmods.heroes.common.hero.ItemHeroArmor');var It=cl.loadClass('legacyconnector.v1_7_10.net.minecraft.item.Item');var h=H.getMethod('getHeroFromName',Java.type('java.lang.String').class).invoke(null,'fiskheroes:falcon');var create=IA.getMethod('create',It,H,Java.type('boolean').class);var p=EB.wrap(server.getPlayerList().getPlayers().get(0));var k=0;for(var i=0;i<4;i++){var it=h.getItem(i);if(it==null)continue;p.setCurrentItemOrArmor(4-i,create.invoke(null,it,h,false));k++;}r='suit '+k;}catch(e){r='err '+e;}});return r;})()
+wait 40
+shot camera-roll-suit
+logabsent A coremod hook failed \((camera orientation|first person arm)

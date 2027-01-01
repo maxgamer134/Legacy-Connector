@@ -1,0 +1,9 @@
+# Connection.doSendPacket took the packet, its listener (netty's up to 1.18.2) and two protocols; Better Statistics Screen notes an arm swing there (1.19.2)
+# Run quiet and off the system drive:
+#   NOPERF=1 SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh sent-packet1192
+mods: 1.19.2 betterstats-2.2.2+1.19.2
+mods: 1.19.2 tcdcommons-2.2+1.19.2
+wait 60
+expect ^false then swung$ :: (function(){var F=Java.type('io.github.thecsdev.betterstats.client.gui_hud.screen.BshsAutoRequest');F.flag_handSwung=false;var b=F.flag_handSwung;mc.execute(function(){mc.player.swing(Java.type('net.minecraft.world.InteractionHand').MAIN_HAND);});return b+' then swung';})()
+expect ^true$ :: ''+Java.type('io.github.thecsdev.betterstats.client.gui_hud.screen.BshsAutoRequest').flag_handSwung
+logabsent InvalidInjectionException|MixinApplyError|InjectionError|ClassCastException|NoSuchMethodError|NoSuchFieldError|Reported exception thrown

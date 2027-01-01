@@ -1,0 +1,8 @@
+# betweenlands316-batches with the two performance mods that change how batches are drawn: ImmediatelyFast has a buffer source of its own, so 'same type' may be
+# missing from its lines. No pin, see there. SEARCH_EXTRA=<test jars>;<run-perfmods> tools/dev/verify-client.sh betweenlands316-batches-perf
+mods: 1.12.2 TheBetweenlands-3.9.6
+mods: . ImmediatelyFast-NeoForge
+mods: . sodium-neoforge
+prop: legacyconnector.memoryLog=true
+prop: legacyconnector.render.uniformCache=true
+steps: betweenlands316-batches

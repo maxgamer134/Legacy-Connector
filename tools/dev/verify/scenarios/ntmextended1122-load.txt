@@ -1,0 +1,9 @@
+# NTM Extended 3.0.3 (1.12.2) starts, opens a world and has its content (reported to die while loading).
+mods: 1.12.2 _NTM-Extended-1.12.2
+world: minecraft:flat
+wait 60
+expect ^CONTENT  :: (function(){var BR=Java.type("net.minecraft.core.registries.BuiltInRegistries"),r=[],ok=true;["hbm"].forEach(function(n){function c(g){var k=0;g.keySet().forEach(function(i){if(String(i.getNamespace())==n)k++;});return k;}var b=c(BR.BLOCK),i=c(BR.ITEM),e=c(BR.ENTITY_TYPE);if(b+i==0)ok=false;r.push(n+" blocks "+b+" items "+i+" entities "+e);});return (ok?"CONTENT ":"MISSING ")+r.join("; ");})()
+inv
+wait 40
+shot ntm-inventory
+logabsent VerifyError|bad StackMapTable|Bad type on operand|StackOverflowError|failed to load|OutOfMemoryError

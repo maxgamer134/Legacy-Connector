@@ -1,0 +1,6 @@
+# Connection.doSendPacket took the packet, its listener (netty's up to 1.18.2) and two protocols; Better Statistics Screen notes an arm swing there (1.18.2)
+# Run quiet and off the system drive:
+#   NOPERF=1 SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh sent-packet1182
+mods: 1.18.2 betterstats-2.2.2+1.18.2
+mods: 1.18.2 tcdcommons-2.2+1.18.2
+steps: sent-packet1192

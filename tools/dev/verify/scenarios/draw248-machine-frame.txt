@@ -1,0 +1,40 @@
+# KyleBeep/Legacy-Connector#248, Thermal Expansion 2.2.2.2 (1.4.7): "In the hand the model" of the Machine Frame "is on the smaller side".
+# The mod draws the frame as a full block from (-0.5, -0.5, -0.5) and asks for Forge's hand helpers (read from its item renderer), so in the first-person hand it is as large as any block of that version.
+# A stone is held in the same picture place for the comparison; both also in third person.
+# judge: -frame1 and -stone1 have the same outline; -frame3 may be smaller than -stone3 (the frame is no block item).
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh draw248-machine-frame
+failures: all
+mods: 1.4.7 thermalexpansion.zip
+mods: 1.4.7 CoFHCore.zip
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -14 148 -6 14 148 14 minecraft:stone
+cmd /fill -14 149 -6 14 156 14 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+wait 60
+js dS=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p.serverLevel(),p));}catch(e){o='error '+e;}});log.info('DRAW '+o);return o;}; 'ready'
+js dReg=Java.type('net.minecraft.core.registries.BuiltInRegistries');dRL=Java.type('net.minecraft.resources.ResourceLocation');dHand=Java.type('net.minecraft.world.InteractionHand').MAIN_HAND;dPos=Java.type('net.minecraft.core.BlockPos');dIds=function(r,re){var l=[];var it=r.keySet().iterator();while(it.hasNext()){var k=String(it.next().toString());if(re.test(k))l.push(k);}l.sort();return l;}; 'ready'
+js dTab=function(re){return String(mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var l=[];try{Java.type('net.minecraft.world.item.CreativeModeTabs').tryRebuildTabContents(mc.level.enabledFeatures(),true,mc.level.registryAccess());var seen={};dReg.CREATIVE_MODE_TAB.forEach(function(t){if(String(t.getType())!='CATEGORY')return;t.getDisplayItems().forEach(function(s){var k=dReg.ITEM.getKey(s.getItem()).toString();if(!re.test(k))return;var c=k+' '+s.getComponentsPatch();if(seen[c])return;seen[c]=1;l.push(s.copy());});});dList=l;return 'LISTED '+l.length;}catch(e){return 'error '+e;}}})).get());}; 'ready'
+expect ^LISTED [1-9][0-9]+ :: dTab(/^thermalexpansion/)
+js dCam=function(n){mc.options.setCameraType(Java.type('net.minecraft.client.CameraType')[n]);return n;}; 'ready'
+js dHeld=function(re){return dS(function(w,p){for(var i=0;i<dList.length;i++)if(re.test(dList[i].getHoverName().getString())){p.setItemInHand(dHand,dList[i].copy());return 'HELD '+dList[i].getHoverName().getString();}return 'NO '+re;});}; 'ready'
+cmd /tp @s 0.5 149 -3 180 0
+expect ^HELD Machine Frame :: dHeld(/^Machine Frame$/)
+wait 40
+shot draw248-frame1
+js dCam('THIRD_PERSON_FRONT')
+wait 10
+shot draw248-frame3
+js dCam('FIRST_PERSON')
+cmd /item replace entity @s weapon.mainhand with minecraft:stone
+wait 40
+shot draw248-stone1
+js dCam('THIRD_PERSON_FRONT')
+wait 10
+shot draw248-stone3
+js dCam('FIRST_PERSON')

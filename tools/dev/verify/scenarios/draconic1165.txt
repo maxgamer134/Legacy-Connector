@@ -19,5 +19,5 @@ expect sent :: (function(){ var N=Java.type('com.brandon3055.brandonscore.networ
 wait 40
 logabsent cannot be cast to class net.minecraft.network.FriendlyByteBuf
 logabsent handlePlaySound
-look 90 30
+look -90 30
 shot draconic1165-blocks

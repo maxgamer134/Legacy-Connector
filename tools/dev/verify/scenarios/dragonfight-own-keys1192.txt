@@ -1,0 +1,22 @@
+# A mod's own keys in the saved dragon fight (1.19.2: EndDragonFight(level, seed, tag) reads them, saveData() adds them) are still there after the world was
+# saved, closed and opened, twice: the second time they come from the loaded fight. YUNG's Better End Island counts the killed dragons in them.
+# Run quiet and off the system drive:
+#   NOPERF=1 SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh dragonfight-own-keys1192
+mods: 1.19.2 YungsBetterEndIsland-1.19.2
+mods: 1.19.2 YungsApi-1.19.2
+wait 60
+# a new world starts at none; the count is set the way a kill would
+expect ^before 0 now 7$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var end=server.getLevel(Java.type('net.minecraft.world.level.Level').END);var f=end.getDragonFight();var b=f['betterendisland$getNumberTimesDragonKilled']();var a=f.getClass().getDeclaredFields();for(var i=0;i<a.length;i++)if((''+a[i].getName()).indexOf('numberTimesDragonKilled')>=0){a[i].setAccessible(true);a[i].setInt(f,7);}return 'before '+b+' now '+f['betterendisland$getNumberTimesDragonKilled']();}catch(e){return 'threw '+e;}}})).get()
+reload
+expect ^fight 7 file 7 first true :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var end=server.getLevel(Java.type('net.minecraft.world.level.Level').END);var f=end.getDragonFight();var P=server.getWorldPath(Java.type('net.minecraft.world.level.storage.LevelResource').ROOT).resolve('level.dat');var t=Java.type('net.minecraft.nbt.NbtIo').readCompressed(P,Java.type('net.minecraft.nbt.NbtAccounter').unlimitedHeap()).getCompound('Data').getCompound('DragonFight');return 'fight '+f['betterendisland$getNumberTimesDragonKilled']()+' file '+t.getInt('NumberTimesDragonKilled')+' first '+t.contains('FirstExitPortalSpawn')+' '+t;}catch(e){return 'threw '+e;}}})).get()
+reload
+expect ^fight 7 file 7 first true :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var end=server.getLevel(Java.type('net.minecraft.world.level.Level').END);var f=end.getDragonFight();var P=server.getWorldPath(Java.type('net.minecraft.world.level.storage.LevelResource').ROOT).resolve('level.dat');var t=Java.type('net.minecraft.nbt.NbtIo').readCompressed(P,Java.type('net.minecraft.nbt.NbtAccounter').unlimitedHeap()).getCompound('Data').getCompound('DragonFight');return 'fight '+f['betterendisland$getNumberTimesDragonKilled']()+' file '+t.getInt('NumberTimesDragonKilled')+' first '+t.contains('FirstExitPortalSpawn')+' '+t;}catch(e){return 'threw '+e;}}})).get()
+# the island itself, with the mod's fight ticking
+cmd /execute in minecraft:the_end run tp @s 30 90 30 135 30
+expect within 60 ^minecraft:the_end$ :: ''+mc.level.dimension().location()
+wait 300
+shot dragonfight-own-keys-island
+reload
+expect ^fight 7 file 7 first true :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var end=server.getLevel(Java.type('net.minecraft.world.level.Level').END);var f=end.getDragonFight();var P=server.getWorldPath(Java.type('net.minecraft.world.level.storage.LevelResource').ROOT).resolve('level.dat');var t=Java.type('net.minecraft.nbt.NbtIo').readCompressed(P,Java.type('net.minecraft.nbt.NbtAccounter').unlimitedHeap()).getCompound('Data').getCompound('DragonFight');return 'fight '+f['betterendisland$getNumberTimesDragonKilled']()+' file '+t.getInt('NumberTimesDragonKilled')+' first '+t.contains('FirstExitPortalSpawn')+' '+t;}catch(e){return 'threw '+e;}}})).get()
+expect ^minecraft:the_end$ :: ''+mc.level.dimension().location()
+logabsent InvalidInjectionException|MixinApplyError|InjectionError|Failed to capture|IllegalAccessError|ClassCastException|NoSuchMethodError|NoSuchFieldError|AbstractMethodError|Reported exception thrown

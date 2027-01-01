@@ -1,0 +1,11 @@
+# Minecraft 1.16.5 structure mods (regression check for the shared old-structure classes, v1_17_1/world/structure). Jars: gitignored test-mods-structs/1.16.5.
+# Copy tools/dev/server-scripts/structures-build-all.js into an empty directory and run
+#   SEARCH_EXTRA=test-mods-structs/1.16.5 GRADLE_EXTRA="-PserverDevScript=<that directory>" tools/dev/verify.sh structures1165
+# then read the "STRUCTURES" lines of run-verify/structures1165/logs/latest.log
+1.16.5 DungeonCrawl-1.16.5-2.3.12.jar
+1.16.5 DungeonsArise-1.16.5-2.1.47-release.jar
+1.16.5 Kobolds-2.0.1.jar
+1.16.5 awesomedungeonocean-forge-1.16.5-3.3.0.jar
+1.16.5 bettervillage-forge-1.16.5-3.3.1.jar
+1.16.5 libraryferret-forge-1.16.5-4.0.0.jar
+1.16.5 repurposed_structures_forge-3.4.7+1.16.5.jar

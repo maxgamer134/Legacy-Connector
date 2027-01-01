@@ -1,0 +1,6 @@
+# Plants placed from Forge's decoration events (#307). Baubles Expanded stands in for Baubles 1.0.1.10, which Botania needs and Modrinth lacks.
+# script: decoration-events 700 100
+# answers: worker-n307-2026-12-21n / flowers-1710
+1.7.10 Botania+r1.8-249.jar
+1.7.10 BaublesExpanded-2.1.4.jar
+1.7.10 ActuallyAdditions-1.7.10-r21.jar

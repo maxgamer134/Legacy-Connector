@@ -43,7 +43,7 @@ function runContainer(label, makeContainer) {
     sp.setPos(10, 101, 10);
     var cont = makeContainer(sp);
     if (cont == null) { out(label + ": no container"); return; }
-    T("org.kylepitcock.legacyconnector.v1_7_10.bridge.GuiBridge").openManual(sp, 0, cont);
+    T("org.kylebeep.legacyconnector.v1_7_10.bridge.GuiBridge").openManual(sp, 0, cont);
     var menu = sp.containerMenu;
     out(label + ": menu " + menu.getClass().getSimpleName() + " slots=" + menu.slots.size());
     var before = census(menu, sp);
@@ -101,15 +101,15 @@ if (tick == 80) {
     var sp = G.sp;
     var te = tileAt("agricraft:seedanalyzer", 26);
     var cont = new (T("com.InfinityRaider.AgriCraft.container.ContainerSeedAnalyzer"))(LegacyPlayerInv(sp), te);
-    T("org.kylepitcock.legacyconnector.v1_7_10.bridge.GuiBridge").openManual(sp, 0, cont);
+    T("org.kylebeep.legacyconnector.v1_7_10.bridge.GuiBridge").openManual(sp, 0, cont);
     var menu = sp.containerMenu;
-    var hooks = T("org.kylepitcock.legacyconnector.v1_7_10.entity.LegacyHosts");
+    var hooks = T("org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHosts");
     var LIS = T("legacyconnector.v1_7_10.net.minecraft.item.ItemStack");
     out("seed analyzer overrides putStackInSlot=" + hooks.overrides(cont.getClass(), "putStackInSlot", java.lang.Integer.TYPE, LIS.class));
     menu.setItem(0, 5, stack("minecraft:cobblestone", 5));
     out("setItem(0) -> slot0 now " + menu.slots.get(0).getItem() + " legacy slot " + cont.getSlot(0).getStack() + " stateId=" + menu.getStateId());
     var cont2 = new (T("appeng.container.implementations.ContainerCellWorkbench"))(LegacyPlayerInv(sp), tileAt("appliedenergistics2:tile.blockcellworkbench", 28));
-    T("org.kylepitcock.legacyconnector.v1_7_10.bridge.GuiBridge").openManual(sp, 0, cont2);
+    T("org.kylebeep.legacyconnector.v1_7_10.bridge.GuiBridge").openManual(sp, 0, cont2);
     var menu2 = sp.containerMenu;
     out("cell workbench overrides putStackInSlot=" + hooks.overrides(cont2.getClass(), "putStackInSlot", java.lang.Integer.TYPE, LIS.class));
     menu2.setItem(0, 3, stack("minecraft:stick", 2));

@@ -1,0 +1,62 @@
+# Aether: Redux on the Aether 1.19.2: shimmercow, mykapod, blightbunny and a mimic are drawn, a shimmercow lives with its AI, blightwillow and cloudcap blocks are drawn, a recipe is there.
+failures: all
+mods: 1.19.2 aether-redux-2.0.17-1.19.2-forge
+mods: 1.19.2 aether-1.19.2-1.5.1-forge
+mods: 1.19.2 aeroblender-1.19.2-1.0.1
+mods: 1.19.2 TerraBlender-forge-1.19.2-2.0.1.166
+mods: 1.19.2 geckolib-forge-1.19-3.1.40
+mods: . curios-neoforge-9.5.1
+world: minecraft:flat
+expect ^LOADED true true$ :: 'LOADED'+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('aether_redux')+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('aether')
+cmd /gamemode creative @s
+cmd /fill -12 148 -12 12 148 12 minecraft:smooth_stone
+cmd /fill -12 149 -12 12 158 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 15
+cmd /clear @s
+wait 20
+cmd /difficulty easy
+expect ^RECIPE aether_redux:blightwillow_planks :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var o=server.getRecipeManager().byKey(Java.type('net.minecraft.resources.ResourceLocation').parse('aether_redux:blightwillow_planks'));return o.isPresent()?'RECIPE aether_redux:blightwillow_planks '+o.get().value().getClass().getSimpleName():'ABSENT';}catch(e){return 'ERR '+e;}}})).get()
+cmd /summon aether_redux:shimmercow -3 149 6.5 {NoAI:1b,Rotation:[180f,0f]}
+wait 30
+expect ^SEEN aether_redux:shimmercow [1-9] :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,i=mc.level.entitiesForRendering().iterator(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');while(i.hasNext())if(''+BR.ENTITY_TYPE.getKey(i.next().getType())=='aether_redux:shimmercow')n++;return 'SEEN aether_redux:shimmercow '+n;}catch(e){return 'ERR '+e;}}})).get()
+cmd /summon aether_redux:mykapod -0.5 149 5.5 {NoAI:1b,Rotation:[180f,0f]}
+wait 30
+expect ^SEEN aether_redux:mykapod [1-9] :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,i=mc.level.entitiesForRendering().iterator(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');while(i.hasNext())if(''+BR.ENTITY_TYPE.getKey(i.next().getType())=='aether_redux:mykapod')n++;return 'SEEN aether_redux:mykapod '+n;}catch(e){return 'ERR '+e;}}})).get()
+cmd /summon aether_redux:blightbunny 1.5 149 5.5 {NoAI:1b,Rotation:[180f,0f]}
+wait 30
+expect ^SEEN aether_redux:blightbunny [1-9] :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,i=mc.level.entitiesForRendering().iterator(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');while(i.hasNext())if(''+BR.ENTITY_TYPE.getKey(i.next().getType())=='aether_redux:blightbunny')n++;return 'SEEN aether_redux:blightbunny '+n;}catch(e){return 'ERR '+e;}}})).get()
+cmd /summon aether_redux:skyroot_mimic 4 149 6.5 {NoAI:1b,Rotation:[180f,0f]}
+wait 30
+expect ^SEEN aether_redux:skyroot_mimic [1-9] :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,i=mc.level.entitiesForRendering().iterator(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');while(i.hasNext())if(''+BR.ENTITY_TYPE.getKey(i.next().getType())=='aether_redux:skyroot_mimic')n++;return 'SEEN aether_redux:skyroot_mimic '+n;}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+shot creatures
+cmd /kill @e[type=!player]
+wait 30
+cmd /kill @e[type=!player]
+wait 10
+cmd /summon aether_redux:shimmercow 0.5 149 6.5 {PersistenceRequired:1b}
+wait 30
+expect ^SEEN aether_redux:shimmercow [1-9] :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,i=mc.level.entitiesForRendering().iterator(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');while(i.hasNext())if(''+BR.ENTITY_TYPE.getKey(i.next().getType())=='aether_redux:shimmercow')n++;return 'SEEN aether_redux:shimmercow '+n;}catch(e){return 'ERR '+e;}}})).get()
+wait 100
+expect ^ALIVE aether_redux:shimmercow :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var i=p.serverLevel().getAllEntities().iterator();while(i.hasNext()){var e=i.next();if(''+BR.ENTITY_TYPE.getKey(e.getType())=='aether_redux:shimmercow')return 'ALIVE aether_redux:shimmercow '+e.getHealth()+' '+e.tickCount;}return 'GONE';}catch(e){return 'ERR '+e;}}})).get()
+cmd /kill @e[type=!player]
+wait 30
+cmd /kill @e[type=!player]
+wait 10
+cmd /setblock -3 149 5 aether_redux:blightwillow_log
+wait 10
+expect ^BLOCK aether_redux:blightwillow_log$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var a='-3 149 5'.split(' ');return 'BLOCK '+BR.BLOCK.getKey(p.serverLevel().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(a[0]|0,a[1]|0,a[2]|0)).getBlock());}catch(e){return 'ERR '+e;}}})).get()
+cmd /setblock -1 149 5 aether_redux:blightmoss_block
+wait 10
+expect ^BLOCK aether_redux:blightmoss_block$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var a='-1 149 5'.split(' ');return 'BLOCK '+BR.BLOCK.getKey(p.serverLevel().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(a[0]|0,a[1]|0,a[2]|0)).getBlock());}catch(e){return 'ERR '+e;}}})).get()
+cmd /setblock 1 149 5 aether_redux:cloud_cap_block
+wait 10
+expect ^BLOCK aether_redux:cloud_cap_block$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var a='1 149 5'.split(' ');return 'BLOCK '+BR.BLOCK.getKey(p.serverLevel().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(a[0]|0,a[1]|0,a[2]|0)).getBlock());}catch(e){return 'ERR '+e;}}})).get()
+cmd /setblock 3 149 5 aether_redux:crystal_planks
+wait 10
+expect ^BLOCK aether_redux:crystal_planks$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var a='3 149 5'.split(' ');return 'BLOCK '+BR.BLOCK.getKey(p.serverLevel().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(a[0]|0,a[1]|0,a[2]|0)).getBlock());}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+shot blocks
+logabsent An exception was thrown in the code of legacy 1.19.2 mod
+logabsent NoSuchFieldError
+logabsent NoSuchMethodError

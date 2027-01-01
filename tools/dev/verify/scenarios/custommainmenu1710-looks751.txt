@@ -1,0 +1,34 @@
+# #751: Custom Main Menu 1.9.2 (1.7.10): its title screen is shown, and its buttons do what its file says (mainmenu_default.json of the jar).
+# The buttons are clicked where the mod put them, through the screen's own click.
+# judge: -title: the mod's menu with its picture, seven buttons and the splash text; -singleplayer, -mods, -options: the screen of that button.
+mods: 1.7.10 CustomMainMenu-MC1.7.10-1.9.2
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/looks751.js").normalize().toAbsolutePath())); "loaded"
+expect ^LOADED 1 OF 1$ :: L751.loaded(["CustomMainMenu"])
+js function menu751() { return mc.screen && mc.screen.legacy ? mc.screen.legacy() : null; } "ok"
+js function press751(re) { var g = menu751(); if (!g) return "NO MENU " + mc.screen; var l = L751.field(g, ["buttonList"]), seen = []; for (var i = 0; i < l.size(); i++) { var b = l.get(i); seen.push(String(b.displayString)); if (re.test(String(b.displayString))) { mc.screen.mouseClicked(b.xPosition + 5, b.yPosition + 5, 0); if (mc.screen) mc.screen.mouseReleased(b.xPosition + 5, b.yPosition + 5, 0); return "CLICKED " + b.displayString; } } return "NOT FOUND in " + seen.join(","); } "ok"
+title
+wait 60
+expect GuiCustom :: String(menu751() == null ? mc.screen : menu751().getClass().getName())
+expect ^BUTTONS 7 :: (function(){var l=L751.field(menu751(),["buttonList"]),r=[];for(var i=0;i<l.size();i++)r.push(l.get(i).displayString+"@"+l.get(i).xPosition+","+l.get(i).yPosition);return "BUTTONS "+l.size()+" "+r.join("; ");})()
+# the language button (left of Options, the globe of the old widgets sheet): blue pixels where it lies
+expect ^GLOBE [2-9]\d$ :: L751.picture(function(at,w,h){var n=0,s=mc.getWindow().getGuiScale(),x0=(mc.getWindow().getGuiScaledWidth()/2-124)*s;for(var x=x0;x<x0+20*s;x++)for(var y=0;y<h;y++){var c=at(x,y);if(c[2]>150&&c[2]>c[0]+60&&c[2]>c[1]+60)n++;}return "GLOBE "+Math.round(n/s/s);})
+shot custommainmenu1710-looks751-title
+expect ^CLICKED :: press751(/Mods/)
+wait 40
+expect ^SCREEN (?!.*GuiCustom) :: "SCREEN " + (menu751() == null ? mc.screen.getClass().getName() : menu751().getClass().getName())
+shot custommainmenu1710-looks751-mods
+key 256
+wait 40
+expect GuiCustom :: String(menu751() == null ? mc.screen : menu751().getClass().getName())
+expect ^CLICKED :: press751(/Options/)
+wait 40
+expect ^SCREEN .*Options :: "SCREEN " + (menu751() == null ? mc.screen.getClass().getName() : menu751().getClass().getName())
+shot custommainmenu1710-looks751-options
+key 256
+wait 40
+expect GuiCustom :: String(menu751() == null ? mc.screen : menu751().getClass().getName())
+expect ^CLICKED :: press751(/Singleplayer/)
+wait 60
+expect ^SCREEN .*(SelectWorld|CreateWorld) :: "SCREEN " + (menu751() == null ? mc.screen.getClass().getName() : menu751().getClass().getName())
+shot custommainmenu1710-looks751-singleplayer
+logabsent NoSuchMethodError|AbstractMethodError

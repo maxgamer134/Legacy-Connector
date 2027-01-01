@@ -1,0 +1,25 @@
+# 1.7.10 mods' own mobs with no player near: a golem and a villager never go, a wild cat and wolf only once they are two minutes old.
+mods: 1.7.10 RunicDungeons
+mods: 1.7.10 witchery
+mods: 1.7.10 twilightforest
+cmd /difficulty normal
+cmd /time set day
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /forceload add 184 -16 216 16
+cmd /fill 190 100 -10 210 100 10 minecraft:stone
+cmd /fill 190 101 -10 210 104 -10 minecraft:glass
+cmd /fill 190 101 10 210 104 10 minecraft:glass
+cmd /fill 190 101 -10 190 104 10 minecraft:glass
+cmd /fill 210 101 -10 210 104 10 minecraft:glass
+cmd /fill 200 101 -10 200 104 10 minecraft:glass
+cmd /fill 190 101 0 210 104 0 minecraft:glass
+cmd /tp @s 0.5 101 0.5
+wait 40
+expect ^SPAWNED 4$ :: (function(){var r="SPAWNED";server.executeBlocking(function(){try{var W=Java.type("legacyconnector.v1_7_10.net.minecraft.world.World").mcc$wrap(server.overworld()),c=["mrcomputerghost.runicdungeons.entity.EntityGuardian","com.emoniph.witchery.entity.EntityVillagerWere","com.emoniph.witchery.entity.EntityWitchCat","twilightforest.entity.EntityTFHostileWolf"],k=0;for(var i=0;i<4;i++){var e=new (Java.type(c[i]))(W);e.setPosition(195+10*(i%2),101,i<2?-5:5);if(W.spawnEntityInWorld(e))k++;}r+=" "+k;}catch(x){r+=" err "+x;}});log.info(r);return r;})()
+wait 100
+expect ^YOUNG guardian=1 villager=1 cat=1 wolf=1$ :: (function(){var r="YOUNG";server.executeBlocking(function(){try{var it=server.overworld().getAllEntities().iterator(),n={};while(it.hasNext()){var m=it.next();if(!/^Legacy/.test(m.getClass().getSimpleName())||m.isRemoved())continue;var l;try{l=m.mcc$legacy();}catch(e){continue;}if(l==null||Math.abs(m.getX()-200)>24)continue;var k=l.getClass().getSimpleName();n[k]=(n[k]||0)+1;}r+=" guardian="+(n.EntityGuardian||0)+" villager="+(n.EntityVillagerWere||0)+" cat="+(n.EntityWitchCat||0)+" wolf="+(n.EntityTFHostileWolf||0);}catch(x){r+=" err "+x;}});log.info(r);return r;})()
+expect ^AGED guardian=1 villager=1 cat=1 wolf=1$ :: (function(){var r="AGED";server.executeBlocking(function(){try{var it=server.overworld().getAllEntities().iterator(),n={};while(it.hasNext()){var m=it.next();if(!/^Legacy/.test(m.getClass().getSimpleName())||m.isRemoved())continue;var l;try{l=m.mcc$legacy();}catch(e){continue;}if(l==null||Math.abs(m.getX()-200)>24)continue;var k=l.getClass().getSimpleName();n[k]=(n[k]||0)+1;Java.type("legacyconnector.v1_7_10.net.minecraft.entity.Entity").mcc$set$ticksExisted(l,2401);}r+=" guardian="+(n.EntityGuardian||0)+" villager="+(n.EntityVillagerWere||0)+" cat="+(n.EntityWitchCat||0)+" wolf="+(n.EntityTFHostileWolf||0);}catch(x){r+=" err "+x;}});log.info(r);return r;})()
+wait 40
+expect ^OLD guardian=1 villager=1 cat=0 wolf=0$ :: (function(){var r="OLD";server.executeBlocking(function(){try{var it=server.overworld().getAllEntities().iterator(),n={};while(it.hasNext()){var m=it.next();if(!/^Legacy/.test(m.getClass().getSimpleName())||m.isRemoved())continue;var l;try{l=m.mcc$legacy();}catch(e){continue;}if(l==null||Math.abs(m.getX()-200)>24)continue;var k=l.getClass().getSimpleName();n[k]=(n[k]||0)+1;}r+=" guardian="+(n.EntityGuardian||0)+" villager="+(n.EntityVillagerWere||0)+" cat="+(n.EntityWitchCat||0)+" wolf="+(n.EntityTFHostileWolf||0);}catch(x){r+=" err "+x;}});log.info(r);return r;})()
+logabsent crashed while ticking|failed while ticking

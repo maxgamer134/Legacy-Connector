@@ -1,0 +1,24 @@
+# The second half of naturesaura1122-crate-items: another start of the game, on the world that one filled.
+mods: 1.12.2 NaturesAura-r17
+mods: . Patchouli-1.21.1-93-NEOFORGE
+mods: . FarmersDelight-1.21.1
+world: minecraft:flat
+wait 60
+expect ^2 stone_stairs, 3 tomato, 4 deepslate_iron_ore, 5 copper_ingot$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var w=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(server.overworld());var s=Java.type('de.ellpeck.naturesaura.api.misc.IWorldData').getOverworldData(w).getEnderStorage('items');var S=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122');var B=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM;var o='';for(var i=0;i<4;i++){var t=S.toModern(s.getStackInSlot(i));o+=(i?', ':'')+t.getCount()+' '+B.getKey(t.getItem()).getPath();}return o;}})).get()
+# judge: the crate's window is open with the four items in its first slots
+cmd /fill -6 148 -6 6 148 6 minecraft:stone
+cmd /fill -6 149 -6 6 156 6 minecraft:air
+cmd /gamemode survival @s
+cmd /time set 6000
+cmd /clear @s
+cmd /give @s naturesaura:ender_crate[minecraft:custom_data={"naturesaura:ender_name":"items"}]
+cmd /tp @s -0.5 149 0.5 180 40
+wait 20
+slot 0
+use
+wait 20
+slot 1
+use
+wait 20
+shot naturesaura1122-crate-items-open
+expect ^2 stone_stairs, 3 tomato, 4 deepslate_iron_ore, 5 copper_ingot$ :: (function(){var m=mc.player.containerMenu;if(m===mc.player.inventoryMenu)return 'no window open';var B=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM;var o='';for(var i=0;i<4;i++){var s=m.getSlot(i).getItem();o+=(i?', ':'')+s.getCount()+' '+B.getKey(s.getItem()).getPath();}return o;})()

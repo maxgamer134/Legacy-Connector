@@ -1,0 +1,15 @@
+# 1.12.2 (Aether grass under an oak sapling): a tree keeps a mod's soil block, as 1.12.2 asked the block (onPlantGrow) instead of writing dirt over
+# it. The sapling is grown with forced bone meal. Under vanilla grass the trunk still leaves dirt.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh aether1122-tree-soil
+mods: 1.12.2 aether-1.12.2
+world: minecraft:flat
+failures: all
+wait 40
+js (function(){var out='none';server.executeBlocking(function(){try{var L=server.overworld();var BP=Java.type('net.minecraft.core.BlockPos');var R=Java.type('net.minecraft.core.registries.BuiltInRegistries');var p=server.getPlayerList().getPlayers().get(0);var Bs=Java.type('net.minecraft.world.level.block.Blocks');var soil=R.BLOCK.get(Java.type('net.minecraft.resources.ResourceLocation').parse('aether_legacy:aether_grass'));var P=java.lang.System.getProperties();var res=[];[[10,soil],[24,Bs.GRASS_BLOCK]].forEach(function(e){var g=new BP(e[0],-61,10),s=new BP(e[0],-60,10);L.setBlockAndUpdate(g,e[1].defaultBlockState());L.setBlockAndUpdate(s,Bs.OAK_SAPLING.defaultBlockState());res.push(L.getBlockState(g).is(Java.type('net.minecraft.tags.BlockTags').DIRT));for(var i=0;i<20&&L.getBlockState(s).getBlock()==Bs.OAK_SAPLING;i++)Bs.OAK_SAPLING.performBonemeal(L,L.random,s,L.getBlockState(s));});P.put('lc.dirtTag',''+res[0]);out='grown';}catch(e){out='err '+e;}});return out;})()
+wait 20
+expect ^MOD trunk=minecraft:oak_log soil=aether_legacy:aether_grass dirtTag=false$ :: (function(){var out='none';server.executeBlocking(function(){try{var L=server.overworld();var BP=Java.type('net.minecraft.core.BlockPos');var R=Java.type('net.minecraft.core.registries.BuiltInRegistries');var p=server.getPlayerList().getPlayers().get(0);var P=java.lang.System.getProperties();out='MOD trunk='+R.BLOCK.getKey(L.getBlockState(new BP(10,-60,10)).getBlock())+' soil='+R.BLOCK.getKey(L.getBlockState(new BP(10,-61,10)).getBlock())+' dirtTag='+P.get('lc.dirtTag');}catch(e){out='err '+e;}});return out;})()
+expect ^VANILLA trunk=minecraft:oak_log soil=minecraft:dirt$ :: (function(){var out='none';server.executeBlocking(function(){try{var L=server.overworld();var BP=Java.type('net.minecraft.core.BlockPos');var R=Java.type('net.minecraft.core.registries.BuiltInRegistries');var p=server.getPlayerList().getPlayers().get(0);var P=java.lang.System.getProperties();out='VANILLA trunk='+R.BLOCK.getKey(L.getBlockState(new BP(24,-60,10)).getBlock())+' soil='+R.BLOCK.getKey(L.getBlockState(new BP(24,-61,10)).getBlock());}catch(e){out='err '+e;}});return out;})()
+cmd /tp @s 10 -57 2 0 20
+wait 40
+shot aether1122-tree-soil
+logabsent Block.onPlantGrow

@@ -1,0 +1,35 @@
+# Inventory Pets 1.5.2 (1.7.10) as it is played: the chicken pet in the hotbar lays an egg when its clock runs out (set close to that here; it takes minutes),
+# the crafting table pet opens a crafting grid.
+# judge: pets-hotbar: two pets with their own icons and an egg in the hotbar. pets-grid: a crafting window with a 3 x 3 grid.
+mods: 1.7.10 inventorypets-1.7.10-1.5.2
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /fill -6 149 -6 8 149 8 minecraft:stone
+cmd /fill -6 150 -6 8 156 8 minecraft:air
+cmd /tp @s 0.5 150 -1.5 0 40
+cmd /clear @s
+wait 20
+js tT=Java.type;tBP=tT('net.minecraft.core.BlockPos');tR=tT('net.minecraft.core.registries.BuiltInRegistries');tIS=tT('net.minecraft.world.item.ItemStack');tTE=tT('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge');tLS=tT('legacyconnector.v1_7_10.net.minecraft.item.ItemStack');tOn=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p,p.serverLevel()));}catch(e){o='error '+e;}});return o;};tId=function(reg,re){var f=null;reg.keySet().forEach(function(k){if(f==null&&re.test((''+k).replace(/_/g,'')))f=k;});if(f==null)throw 'nothing like '+re;return f;};tHand=function(p,re,n){var k=tId(tR.ITEM,re);p.getInventory().selected=0;p.getInventory().setItem(0,new tIS(tR.ITEM.get(k),n));p.connection.send(new (tT('net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket'))(0));return 'HAND '+k;};tTile=function(l,x,y,z){return tTE.viewOf(l.getBlockEntity(new tBP(x,y,z)));};tField=function(o,n){var c=o.getClass();while(c!=null){try{var f=c.getDeclaredField(n);f.setAccessible(true);return f;}catch(e){c=c.getSuperclass();}}throw 'no field '+n;}; 'ready'
+expect ^HAND :: tOn(function(p,l){var k=tHand(p,/inventorypets:.*pet_?craftingtable|inventorypets:.*craftingtable.*pet/i,1);p.getInventory().setItem(1,new tIS(tR.ITEM.get(tId(tR.ITEM,/inventorypets:(.*petchicken|chicken_?pet)$/i))));p.getInventory().setItem(9,new tIS(tT('net.minecraft.world.item.Items').OAK_PLANKS,64));return k;})
+wait 20
+expect ^CLOCK petChicken$ :: tOn(function(p,l){var i=tLS.mcc$wrap(p.getInventory().getItem(1)).getItem();tField(i,'ticktime').setInt(i,40);tClock=i;return 'CLOCK '+i.getClass().getSimpleName();})
+# client and server count the one clock down together (singleplayer, as in 1.7.10), so the server sees every other number: an even and an odd start, one of them meets the 10
+js tOn(function(p,l){tField(tClock,'ticktime').setInt(tClock,20);return 'set';})
+wait 25
+js tOn(function(p,l){tField(tClock,'ticktime').setInt(tClock,21);return 'set';})
+wait 25
+js tOn(function(p,l){tField(tClock,'ticktime').setInt(tClock,20);return 'set';})
+wait 25
+js tOn(function(p,l){tField(tClock,'ticktime').setInt(tClock,21);return 'set';})
+wait 25
+expect within 58 ^EGGS [1-9] :: tOn(function(p,l){return 'EGGS '+p.getInventory().countItem(tT('net.minecraft.world.item.Items').EGG);})
+wait 20
+shot pets-hotbar
+useitem
+wait 20
+expect ^WINDOW [A-Z] :: mc.screen==null?'no window':'WINDOW '+mc.screen.getClass().getSimpleName()+' '+mc.screen.getTitle().getString()
+shot pets-grid
+# the custom pet copies every item's name into an array of its own when its tooltip is first drawn: 500 places were too few for today's items
+expect ^TIP [1-9]\d* FOODS ([5-9]\d\d|\d{4,})$ :: (function(){var T=Java.type,S=T('legacyconnector.v1_7_10.net.minecraft.item.ItemStack'),R=T('net.minecraft.core.registries.BuiltInRegistries'),k=null;R.ITEM.keySet().forEach(function(x){if(/^inventorypets:.*(petcustom|custom_?pet)$/.test((''+x).replace(/_/g,'')))k=x;});if(k==null)return 'no custom pet';var s=S.mcc$wrap(new (T('net.minecraft.world.item.ItemStack'))(R.ITEM.get(k))),l=new (T('java.util.ArrayList'))();s.getItem().addInformation(s,T('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').getMinecraft().thePlayer,l,false);var f=s.getItem().getClass().getDeclaredField('foodList');f.setAccessible(true);var a=f.get(s.getItem()),n=0;while(a[n]!=null)n++;return 'TIP '+l.size()+' FOODS '+n;})()
+logabsent ArrayIndexOutOfBoundsException.*500

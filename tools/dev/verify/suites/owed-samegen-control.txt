@@ -1,0 +1,10 @@
+# What does NeoForge 1.21.1 itself leave to chance? As owed-samegen1122 and owed-samegen1710 (same script, seed and chunks), with no mod at all: what differs
+# here is no legacy mod's doing. Recorded with `python tools/dev/verify/world_compare.py record <metrics.json of the job>` into verify/world-control.json, which
+# the reports of the other two take off.
+# no-mods: yes
+# launches: 2
+# fresh-world: yes
+# script: world-fingerprint 24000 200
+# expect-log: WORLD FINGERPRINT DONE
+# reject-log: WORLD FINGERPRINT STUCK
+# reject-log: SERVERSCRIPT failed

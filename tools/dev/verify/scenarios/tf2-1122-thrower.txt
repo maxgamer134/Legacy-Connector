@@ -10,14 +10,14 @@ cmd /gamemode creative
 cmd /fill -6 148 -6 6 148 6 minecraft:stone
 cmd /fill -6 149 -6 6 156 6 minecraft:air
 cmd /tp @s 0.5 149 0.5 0 0
-expect ^gave rafradek_tf2_weapons:\S+$ :: (function(){var r='none';server.executeBlocking(function(){var CL=Java.type('org.kylepitcock.legacyconnector.v1_12_2.Platform1122').class.getClassLoader();var IF=CL.loadClass('rafradek.TF2weapons.item.ItemFromData');var S=Java.type('org.kylepitcock.legacyconnector.v1_12_2.bridge.Stacks1122');var ms=S.toModern(IF.getMethod('getNewStack',Java.type('java.lang.String').class).invoke(null,'pomson'));server.getPlayerList().getPlayers().get(0).getInventory().setItem(0,ms);r='gave '+ms.getItem();});return r;})()
+expect ^gave rafradek_tf2_weapons:\S+$ :: (function(){var r='none';server.executeBlocking(function(){var CL=Java.type('org.kylebeep.legacyconnector.v1_12_2.Platform1122').class.getClassLoader();var IF=CL.loadClass('rafradek.TF2weapons.item.ItemFromData');var S=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122');var ms=S.toModern(IF.getMethod('getNewStack',Java.type('java.lang.String').class).invoke(null,'pomson'));server.getPlayerList().getPlayers().get(0).getInventory().setItem(0,ms);r='gave '+ms.getItem();});return r;})()
 slot 0
 wait 20
 attack
 wait 4
 shot pomson-trail
-expect ^thrower is the player$ :: (function(){var B=Java.type('org.kylepitcock.legacyconnector.v1_12_2.bridge.EntityBridge1122');var r='no projectile';mc.level.entitiesForRendering().forEach(function(e){var l=B.existing(e);if(l!=null&&l.getClass().getName().indexOf('rafradek.TF2weapons.entity.projectile.')==0&&l.getType()==4){var t=l.getThrower();r=t==null?'thrower none':(t.getEntityId()==mc.player.getId()?'thrower is the player':'thrower '+t.getEntityId());}});return r;})()
+expect ^thrower is the player$ :: (function(){var B=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122');var r='no projectile';mc.level.entitiesForRendering().forEach(function(e){var l=B.existing(e);if(l!=null&&l.getClass().getName().indexOf('rafradek.TF2weapons.entity.projectile.')==0&&l.getType()==4){var t=l.getThrower();r=t==null?'thrower none':(t.getEntityId()==mc.player.getId()?'thrower is the player':'thrower '+t.getEntityId());}});return r;})()
 # the projectile's own client-side spawnParticles (its trail), called in a grid in front of the camera: coloured by the thrower's team
-expect ^drew [0-9]+ :: (function(){var B=Java.type('org.kylepitcock.legacyconnector.v1_12_2.bridge.EntityBridge1122');var n=0;var p=mc.player;mc.level.entitiesForRendering().forEach(function(e){var l=B.existing(e);if(n==0&&l!=null&&l.getClass().getName().indexOf('rafradek.TF2weapons.entity.projectile.')==0&&l.getType()==4){for(var a=-6;a<=6;a++)for(var b=-3;b<=3;b++){l.spawnParticles(p.getX()+a*0.12,p.getEyeY()+b*0.12,p.getZ()+2.5);n++;}}});return 'drew '+n;})()
+expect ^drew [0-9]+ :: (function(){var B=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122');var n=0;var p=mc.player;mc.level.entitiesForRendering().forEach(function(e){var l=B.existing(e);if(n==0&&l!=null&&l.getClass().getName().indexOf('rafradek.TF2weapons.entity.projectile.')==0&&l.getType()==4){for(var a=-6;a<=6;a++)for(var b=-3;b<=3;b++){l.spawnParticles(p.getX()+a*0.12,p.getEyeY()+b*0.12,p.getZ()+2.5);n++;}}});return 'drew '+n;})()
 shot pomson-trail-grid
 logabsent failed to (read|write) its spawn data

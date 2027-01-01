@@ -1,0 +1,6 @@
+{"suite": "forbiddenarcanus1201-eternal",
+ "jars": [
+  {"line": ["1.20.1", "forbidden_arcanus-1.20.1"], "file": "forbidden_arcanus-1.20.1-2.2.6.jar", "project": "MdlnLS7Q", "version": "1GswR5qC", "size": 2783387, "sha1": "eefcb28a80c6a8e42d452b2caf232a49a40f7b3c", "sha512": "7cb486768fac70011c02f3fb2136ae4dd331253edbc70f1240417b22f6daa43e07dd9748b9a92ebe5153cb0d4f397b764e820f8366a6d0f39b9f08e0fbea6388", "url": "https://cdn.modrinth.com/data/MdlnLS7Q/versions/1GswR5qC/forbidden_arcanus-1.20.1-2.2.6.jar"},
+  {"line": ["1.20.1", "valhelsia_core-forge-1.20.1"], "file": "valhelsia_core-forge-1.20.1-1.1.2.jar", "project": "HsdNFinx", "version": "eP3L8E7C", "size": 203313, "sha1": "5e88feef805d15ffbe3c0918f53d6ed213a7dc6a", "sha512": "cf8ab2951432209e83be5ddfd9eddc8c31d9e01b64d66194bb2c9dac0894309075839a7d1f9a9356f8a6f1ca76f4d8d6b3736123767a920f403173c1b7060bbf", "url": "https://cdn.modrinth.com/data/HsdNFinx/versions/eP3L8E7C/valhelsia_core-forge-1.20.1-1.1.2.jar"}
+ ],
+ "missing": []}

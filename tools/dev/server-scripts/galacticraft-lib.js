@@ -1,7 +1,7 @@
 // Helpers for 1.12.2 Galacticraft rigs on a -PserverScript server (submit this file first; globals persist).
 var DM = Java.type("legacyconnector.v1_12_2.net.minecraftforge.common.DimensionManager");
 var CM = Java.type("micdoodle8.mods.galacticraft.core.util.ConfigManagerCore");
-var WB = Java.type("org.kylepitcock.legacyconnector.v1_12_2.bridge.WorldBridge1122");
+var WB = Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122");
 var LW = Java.type("legacyconnector.v1_12_2.net.minecraft.world.World");
 var BR = Java.type("net.minecraft.core.registries.BuiltInRegistries");
 var BP = Java.type("net.minecraft.core.BlockPos");

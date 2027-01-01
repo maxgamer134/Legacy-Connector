@@ -18,7 +18,7 @@ wait 10
 cmd /gamemode survival
 cmd /damage @s 5
 wait 60
-expect ^HEALTH last=1[0-9] display=1[0-9]$ :: (function(){var P=Java.type('org.kylepitcock.legacyconnector.v1_19_2.migrate.PlayerInfo1192');var info=mc.getConnection().getPlayerInfo(mc.player.getUUID());return 'HEALTH last='+P.getLastHealth(info)+' display='+P.getDisplayHealth(info);})()
+expect ^HEALTH last=1[0-9] display=1[0-9]$ :: (function(){var P=Java.type('org.kylebeep.legacyconnector.v1_19_2.migrate.PlayerInfo1192');var info=mc.getConnection().getPlayerInfo(mc.player.getUUID());return 'HEALTH last='+P.getLastHealth(info)+' display='+P.getDisplayHealth(info);})()
 cmd /gamemode creative
 # errors in the mod's code or the layer's getter; the mod's own missing pipe-upgrade model warning (it asks a model for every upgrade type,
 # the valve ships only open/close variants; Forge 1.19.2's model bakery logs the same) is not one

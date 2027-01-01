@@ -1,0 +1,16 @@
+# Forge tags a 1.20.1 pack's KubeJS scripts build in template literals ("#forge:ores/${m}", ATM9's ore processing and unification scripts):
+# the script tag rewriter used to leave every template literal alone. Checks a crushing recipe whose JSON names such a tag, Ingredient.of of one,
+# and a comparison with the c: id the layer's data uses.
+mods: 1.20.1 kubejs-forge-2001.6.5-build.16
+mods: 1.20.1 rhino-forge-2001.2.3-build.10
+mods: 1.20.1 architectury-9.2.14-forge
+mods: 1.20.1 create-1.20.1-6.0.6
+# the zip (not in the repository) holds kubejs/server_scripts/lc_template_tags.js: a create:crushing custom recipe with
+# ingredients [{tag: `forge:raw_materials/${m}`}] (id lctest:tmpl_crushing_iron), then logs whether Ingredient.of(`#forge:raw_materials/${m}`) has items
+# and whether `forge:raw_materials/${m}` equals 'c:raw_materials/iron'. Before the fix the recipe and Ingredient.of already worked (the run-time
+# tag mapping) and only the comparison failed (cmp=forge). Templates nested inside ${...} are not translated (none in ATM9's scripts)
+data: kubejs-template-tags
+cmd /tp @s 0.5 150 0.5
+wait 60
+expect ^crushing raw_iron=true$ :: (function(){try{var RL=Java.type('net.minecraft.resources.ResourceLocation');var r=server.getRecipeManager().byKey(RL.parse('lctest:tmpl_crushing_iron'));if(!r.isPresent())return 'crushing missing';var I=Java.type('net.minecraft.world.item.Items'),S=Java.type('net.minecraft.world.item.ItemStack');return 'crushing raw_iron='+r.get().value().getIngredients().get(0).test(new S(I.RAW_IRON));}catch(x){var e=x;while(e.getCause&&e.getCause()!=null)e=e.getCause();return 'err '+e;}})()
+expect ^lc tmpl of=items cmp=c$ :: (function(){var F=Java.type('java.nio.file.Files'),P=Java.type('java.nio.file.Path');var s=String(F.readString(P.of('logs','latest.log')));var m=s.match(/lc tmpl of=\w+ cmp=\w+/);return m?m[0]:'no log line';})()

@@ -35,19 +35,18 @@ class LockTest(unittest.TestCase):
 
     def test_dead_owner_is_reclaimed(self):
         self.hold("corpus_run_1201 pid %d in /x\n" % dead_pid())
-        self.assertTrue(cr.reclaim_dead(self.slot))
-        self.assertFalse(os.path.exists(self.slot))
+        self.assertTrue(cr.stale_lock(self.slot))
 
     def test_live_owner_is_kept(self):
         self.hold("corpus_run_1201 pid %d in /x\n" % os.getpid())
-        self.assertFalse(cr.reclaim_dead(self.slot))
+        self.assertFalse(cr.stale_lock(self.slot))
         self.assertTrue(os.path.isdir(self.slot))
 
     def test_slot_without_owner_or_of_another_tool_is_kept(self):
         self.hold(None)
-        self.assertFalse(cr.reclaim_dead(self.slot))
+        self.assertFalse(cr.stale_lock(self.slot))
         pathlib.Path(self.slot, "owner").write_text("verify.sh pid %d\n" % dead_pid(), encoding="utf-8")
-        self.assertFalse(cr.reclaim_dead(self.slot))
+        self.assertFalse(cr.stale_lock(self.slot))
         self.assertTrue(os.path.isdir(self.slot))
 
     def test_take_lock_reclaims_a_dead_slot(self):
@@ -61,9 +60,9 @@ class LockTest(unittest.TestCase):
             cr.LOCKS = old
             cr.release_lock()
 
-    def test_pid_alive(self):
-        self.assertTrue(cr.pid_alive(os.getpid()))
-        self.assertFalse(cr.pid_alive(dead_pid()))
+    def test_a_process_that_ended_has_no_start(self):
+        self.assertIsNotNone(cr._process_started(os.getpid()))
+        self.assertIsNone(cr._process_started(dead_pid()))
 
 
 if __name__ == "__main__":

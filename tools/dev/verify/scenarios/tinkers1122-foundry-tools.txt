@@ -1,0 +1,29 @@
+# Tools of a 1.12.2 Tinkers add-on beside Modern Foundry, given by command: the native mod cannot build them (they are in no creative tab), but a tool
+# without parts is not invisible in the original: it is drawn as all the textures of its model file above each other, uncoloured.
+# judge: slot 1 a katana, slot 2 a laser gun, both plain grey; in the item frames too, mirrored (the original has no pose for a frame): left the katana, right the gun.
+# The hand stays empty (of the gun a corner shows): a tool without parts has attack speed 0, and the held item rises with the attack strength, in 1.12.2 as well.
+mods: . ModernFoundry-1.21.1-4.1.6-NeoForge
+mods: . Hilt-1.21.1-1.14
+mods: 1.12.2 TConstruct-1.12.2-2.13.0.183.jar
+mods: 1.12.2 Mantle-1.12-1.3.3.55.jar
+mods: 1.12.2 plustic-9.2.1-original-mc1.12.2.jar
+world: minecraft:flat
+cmd /time set 6000
+cmd /gamerule doDaylightCycle false
+cmd /gamemode creative @s
+cmd /fill -4 149 -2 4 149 6 minecraft:smooth_stone
+cmd /fill -4 150 5 4 154 5 minecraft:smooth_stone
+cmd /tp @s 0.5 150 1.5 0 0
+cmd /clear @s
+wait 20
+cmd /give @s plustic:katana
+cmd /give @s plustic:laser_gun
+cmd /summon minecraft:item_frame 1 151 4 {Facing:2b,Fixed:1b,Item:{id:"plustic:katana",count:1}}
+cmd /summon minecraft:item_frame -1 151 4 {Facing:2b,Fixed:1b,Item:{id:"plustic:laser_gun",count:1}}
+slot 0
+wait 60
+expect ^QUADS katana=[1-9]\d* gun=[1-9]\d*$ :: (function(){var B=Java.type('net.minecraft.core.registries.BuiltInRegistries'),R=Java.type('net.minecraft.resources.ResourceLocation'),I=Java.type('net.minecraft.world.item.ItemStack'),S=Java.type('net.minecraft.util.RandomSource');function q(n){var m=mc.getItemRenderer().getModel(new I(B.ITEM.get(R.parse('plustic:'+n))),mc.level,mc.player,0);return m.getQuads(null,null,S.create()).size();}return 'QUADS katana='+q('katana')+' gun='+q('laser_gun');})()
+shot foundry-tools-katana
+slot 1
+wait 30
+shot foundry-tools-gun

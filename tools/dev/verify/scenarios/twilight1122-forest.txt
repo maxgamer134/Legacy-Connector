@@ -1,0 +1,19 @@
+# Trees of a 1.12.2 dimension stand on soil: the Twilight Forest's birches grew on the tops of other trees, each on a block of dirt of its own, because the
+# modern tree feature leaves the test for soil to its placement. At this place the original server's world of the same seed has none of them.
+#   VERIFY_EXTRA="-PshotSeed=7075129770057340151 -PshotRenderDistance=8" SEARCH_EXTRA=<folder with the Twilight Forest jar for 1.12.2> \
+#     VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh twilight1122-forest
+mods: 1.12.2 twilightforest-1.12.2
+world: minecraft:normal
+cmd /gamerule doMobSpawning false
+cmd /gamemode spectator @s
+cmd /execute in twilightforest:twilight_forest run tp @s -440.5 82 710.5 134 28
+expect within 120 ^GROUND true$ :: (function(){var B=Java.type('net.minecraft.core.BlockPos');if((''+mc.level.dimension().location()).indexOf('twilight')<0)return 'GROUND false';for(var x=-496;x<=-420;x+=16)for(var z=656;z<=716;z+=16)if(mc.level.getBlockState(new B(x,5,z)).isAir()&&mc.level.getBlockState(new B(x,20,z)).isAir())return 'GROUND false';return 'GROUND true';})()
+cmd /effect give @s minecraft:night_vision infinite 0 true
+js mc.options.hideGui=true; "ready"
+wait 100
+shot twilight1122-forest
+cmd /tp @s -462.5 68 689.5 135 20
+wait 60
+shot twilight1122-forest-near
+# birch trunks on dirt that lies on leaves, wood or nothing
+expect ^BIRCHES [1-9][0-9]* ON TREETOPS 0$ :: (function(){var B=Java.type('net.minecraft.core.BlockPos'),all=0,top=0;function n(x,y,z){return ''+mc.level.getBlockState(new B(x,y,z)).getBlock();}for(var x=-496;x<-416;x++)for(var z=656;z<720;z++)for(var y=20;y<110;y++){if(n(x,y,z).indexOf('birch_log')<0)continue;var b=n(x,y-1,z);if(b.indexOf('minecraft:dirt')<0)continue;all++;var u=n(x,y-2,z);if(u.indexOf('leaves')>=0||u.indexOf('log')>=0||u.indexOf('air')>=0)top++;}return 'BIRCHES '+all+' ON TREETOPS '+top;})()

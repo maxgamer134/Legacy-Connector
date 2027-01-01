@@ -1,0 +1,5 @@
+{"suite": "create1182-outlines",
+ "jars": [
+  {"line": ["1.18.2", "create-1.18.2-0.5.1"], "file": "create-1.18.2-0.5.1.i.jar", "project": "LNytGWDc", "version": "7BIftSin", "size": 15517713, "sha1": "e40c46604993ff775cd98dd5eb7c95ec1bfe6893", "sha512": "5b0c5686b043238a10e8bc32e27875da3b478b6c93d33e7086ead7982d1781ec8cdbd99459afdec5f99d1a6336596844f30dc6016fcb56717f1469bfb65de714", "url": "https://cdn.modrinth.com/data/LNytGWDc/versions/7BIftSin/create-1.18.2-0.5.1.i.jar"}
+ ],
+ "missing": []}

@@ -34,7 +34,7 @@ shot ic2-batbox-battery-1
 wait 200
 expect ok :: (function(){server.executeBlocking(function(){var h=server.overworld().getBlockEntity(new (Java.type("net.minecraft.core.BlockPos"))(0,149,0));log.info("IC2E battery-200t "+h.legacy().energy+" active="+h.legacy().active);});return "ok";})()
 shot ic2-batbox-battery-2
-js log.info("IC2ENERGY " + Java.type("org.kylepitcock.legacyconnector.v1_7_10.entity.TileProbe1710").describe(server.overworld(), new (Java.type("net.minecraft.core.BlockPos"))(0, 149, 0), false)); "ok"
+js log.info("IC2ENERGY " + Java.type("org.kylebeep.legacyconnector.v1_7_10.entity.TileProbe1710").describe(server.overworld(), new (Java.type("net.minecraft.core.BlockPos"))(0, 149, 0), false)); "ok"
 expect ok :: (function(){server.executeBlocking(function(){var P=Java.type("net.minecraft.core.BlockPos");[[2,149,0],[-2,149,0],[4,149,0]].forEach(function(c){var t=server.overworld().getBlockEntity(new P(c[0],c[1],c[2])).legacy();log.info("IC2GEO "+c[0]+" fuel="+t.fuel+" active="+t.active+" storage="+t.storage);});});return "ok";})()
 cmd /give @s ic2:rubberleaves
 wait 10

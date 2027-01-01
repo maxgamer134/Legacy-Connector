@@ -1,0 +1,55 @@
+# Ice and Fire on the native Citadel: a grown ice dragon and a cockatrice are drawn, the bestiary opens as a book, the lectern opens its screen.
+failures: all
+mods: 1.19.2 iceandfire-1.19.2-2.1.13-beta-2
+mods: . citadel-2.7.1-1.21.1
+world: minecraft:flat
+expect ^LOADED true true$ :: 'LOADED'+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('iceandfire')+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('citadel')
+cmd /gamemode creative @s
+cmd /fill -12 148 -12 12 148 12 minecraft:smooth_stone
+cmd /fill -12 149 -12 12 158 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 15
+cmd /clear @s
+wait 20
+cmd /summon iceandfire:ice_dragon 0.5 149 11.5 {NoAI:1b,AgeTicks:1200000,AgingDisabled:1b,Rotation:[150f,0f]}
+wait 30
+expect ^SEEN iceandfire:ice_dragon [1-9] :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,i=mc.level.entitiesForRendering().iterator(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');while(i.hasNext())if(''+BR.ENTITY_TYPE.getKey(i.next().getType())=='iceandfire:ice_dragon')n++;return 'SEEN iceandfire:ice_dragon '+n;}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+shot ice-dragon
+cmd /kill @e[type=!player]
+wait 30
+cmd /kill @e[type=!player]
+wait 10
+cmd /summon iceandfire:cockatrice 0.5 149 5.5 {NoAI:1b,Rotation:[180f,0f]}
+wait 30
+expect ^SEEN iceandfire:cockatrice [1-9] :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,i=mc.level.entitiesForRendering().iterator(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');while(i.hasNext())if(''+BR.ENTITY_TYPE.getKey(i.next().getType())=='iceandfire:cockatrice')n++;return 'SEEN iceandfire:cockatrice '+n;}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+shot cockatrice
+cmd /kill @e[type=!player]
+wait 30
+cmd /kill @e[type=!player]
+wait 10
+cmd /give @s iceandfire:bestiary 1
+wait 10
+expect ^HAS iceandfire:bestiary :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var s=mc.player.getInventory(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');for(var i=0;i<s.getContainerSize();i++)if(''+BR.ITEM.getKey(s.getItem(i).getItem())=='iceandfire:bestiary')return 'HAS iceandfire:bestiary '+i;return 'MISSING';}catch(e){return 'ERR '+e;}}})).get()
+slot 0
+useitem
+expect ^GuiBestiary$ :: mc.screen==null?'none':mc.screen.getClass().getSimpleName()
+wait 20
+wait 10
+shot bestiary
+expect ^closed$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{mc.player.closeContainer();mc.setScreen(null);return 'closed';}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+cmd /clear @s
+cmd /setblock 0 149 3 iceandfire:lectern
+wait 10
+expect ^BLOCK iceandfire:lectern$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var a='0 149 3'.split(' ');return 'BLOCK '+BR.BLOCK.getKey(p.serverLevel().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(a[0]|0,a[1]|0,a[2]|0)).getBlock());}catch(e){return 'ERR '+e;}}})).get()
+expect ^used (SUCCESS|CONSUME) :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var a='0 149 3'.split(' '),pos=new (Java.type('net.minecraft.core.BlockPos'))(a[0]|0,a[1]|0,a[2]|0);var hit=new (Java.type('net.minecraft.world.phys.BlockHitResult'))(Java.type('net.minecraft.world.phys.Vec3').atCenterOf(pos),Java.type('net.minecraft.core.Direction').NORTH,pos,false);return 'used '+mc.gameMode.useItemOn(mc.player,Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,hit);}catch(e){return 'ERR '+e;}}})).get()
+expect ^GuiLectern$ :: mc.screen==null?'none':mc.screen.getClass().getSimpleName()
+wait 20
+wait 10
+shot lectern
+expect ^closed$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{mc.player.closeContainer();mc.setScreen(null);return 'closed';}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+logabsent An exception was thrown in the code of legacy 1.19.2 mod
+logabsent NoSuchFieldError
+logabsent NoSuchMethodError

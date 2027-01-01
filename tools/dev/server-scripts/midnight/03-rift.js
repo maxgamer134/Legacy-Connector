@@ -2,7 +2,7 @@
 var out = "";
 sp = realPlayer("Rifter1");
 ow = server.overworld();
-WB = T("org.kylepitcock.legacyconnector.v1_12_2.bridge.WorldBridge1122");
+WB = T("org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122");
 LBP = T("legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos");
 RSH = T("com.mushroom.midnight.common.world.RiftSpawnHandler");
 ER = T("com.mushroom.midnight.common.entity.EntityRift");

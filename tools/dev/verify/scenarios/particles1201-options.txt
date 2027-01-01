@@ -1,0 +1,21 @@
+# Custom particle options of 1.20.1 mods (ATM9 rows G-2/3/15/16): 1.21.1 sends a particle through its type's stream codec, which the layer builds
+# from the type's old codec; the mods' own writeToNetwork is no longer called. Each option round-trips through that stream codec (same class, same
+# bytes when written again, nothing left over), then the server sends five of each to the client, which must stay connected without decode errors.
+# Botania's wisp, AE2's energy and lightning arc, Blue Skies' star flare. (Not Ars Nouveau's coloured particle: its own writeToNetwork writes one
+# field fewer than its deserializer reads, which fails on Forge 1.20.1 too; Ars spawns those particles on the client only.)
+mods: 1.20.1 Botania-1.20.1-450-FORGE
+mods: 1.20.1 Patchouli-1.20.1-84.1-FORGE
+mods: 1.20.1 curios-forge-5.14.1+1.20.1
+mods: 1.20.1 appliedenergistics2-forge-15.4.9
+mods: 1.20.1 guideme-20.1.13
+mods: 1.20.1 blue_skies-1.20.1-1.3.31
+mods: 1.20.1 structure_gel-1.20.1-2.16.2
+wait 40
+expect ^botania true (\d+)=\1 left0 \| ae2energy true (\d+)=\2 left0 \| ae2arc true (\d+)=\3 left0 \| blueskies true (\d+)=\4 left0$ :: (function(){var out=[];var RFB=Java.type('net.minecraft.network.RegistryFriendlyByteBuf');var U=Java.type('io.netty.buffer.Unpooled');var opts=[];function add(n,f){try{opts.push([n,f()]);}catch(x){out.push(n+' make '+x);}}add('botania',function(){return Java.type('vazkii.botania.client.fx.WispParticleData').wisp(0.5,1,0,0);});add('ae2energy',function(){return new (Java.type('appeng.client.render.effects.EnergyParticleData'))(false,Java.type('net.minecraft.core.Direction').UP);});add('ae2arc',function(){return new (Java.type('appeng.client.render.effects.LightningArcParticleData'))(new (Java.type('net.minecraft.world.phys.Vec3'))(1,2,3));});add('blueskies',function(){return new (Java.type('com.legacy.blue_skies.client.particle.data.StarFlareData'))(1.0,0.5,0.2);});for(var i=0;i<opts.length;i++){var n=opts[i][0],o=opts[i][1];try{var b=new RFB(U.buffer(),server.registryAccess());o.getType().streamCodec().encode(b,o);var n1=b.readableBytes();var d=o.getType().streamCodec().decode(b);var b2=new RFB(U.buffer(),server.registryAccess());d.getType().streamCodec().encode(b2,d);out.push(n+' '+(d.getClass()==o.getClass())+' '+n1+'='+b2.readableBytes()+' left'+b.readableBytes());}catch(x){var e=x;while(e.getCause&&e.getCause()!=null)e=e.getCause();out.push(n+' err '+e);}}server.execute(function(){var p=server.getPlayerList().getPlayers().get(0);var l=p.serverLevel();for(var i=0;i<opts.length;i++)l.sendParticles(opts[i][1],p.getX(),p.getY()+1,p.getZ(),5,0.5,0.5,0.5,0);});return out.join(' | ');})()
+wait 40
+expect ^connected$ :: (mc.level!=null&&mc.player!=null&&mc.getConnection()!=null)?'connected':'disconnected'
+shot particles1201-options
+# AE2's energy particle has no codec (only a deserializer and writeToNetwork): /particle's parser reads it from the 1.20.1 command text
+# ({command:"true UP"}, read by the deserializer) and it saves and reads back through the particle codec (its network form as data)
+expect ^cmd ae2:energy_fx EnergyParticleData save true data true$ :: (function(){try{var PA=Java.type('net.minecraft.commands.arguments.ParticleArgument'),SR=Java.type('com.mojang.brigadier.StringReader'),PT=Java.type('net.minecraft.core.particles.ParticleTypes'),NO=Java.type('net.minecraft.nbt.NbtOps'),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');var ra=server.registryAccess();var ops=ra.createSerializationContext(NO.INSTANCE);var p=PA.readParticle(new SR('ae2:energy_fx{command:"true UP"}'),ra);var t1=PT.CODEC.encodeStart(ops,p).getOrThrow();var back=PT.CODEC.parse(ops,t1).getOrThrow();var t2=PT.CODEC.encodeStart(ops,back).getOrThrow();return 'cmd '+BR.PARTICLE_TYPE.getKey(p.getType())+' '+p.getClass().getSimpleName()+' save '+t1.equals(t2)+' data '+t1.contains('data');}catch(e){return 'error '+e;}})()
+logabsent DecoderException|EncoderException|Failed to decode|Error sending packet|Error receiving packet|Disconnected from the server|Particle.*(Exception|Error)

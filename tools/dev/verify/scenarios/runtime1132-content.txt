@@ -1,0 +1,66 @@
+# 1.13.2 in a real client (Forge 25): blocks with models and states, a mob with the mod's own model, an item used and its screen, a block's drop, and the
+# same after the world was closed and opened. The pictures decide about the looks:
+#   runtime1132-blocks    chair, wallpaper, basalt bricks, tiles, wall, metronome, music box: shapes and textures of the mods, no purple
+#   runtime1132-penguin   an Adelie penguin standing, from the front
+#   runtime1132-sheet     the music sheet's own screen, opened by a right click
+#   runtime1132-again     the blocks and the penguin after the world was opened again
+# Run: SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh runtime1132-content
+mods: 1.13.2 embellishcraft-1.13.2
+mods: 1.13.2 xercamusic-1.13.2
+mods: 1.13.2 Waddles-1.13.2
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /weather clear
+wait 40
+cmd /fill -12 149 -10 12 149 4 minecraft:smooth_stone
+cmd /fill -12 150 -10 12 157 4 minecraft:air
+wait 20
+cmd /setblock -6 150 -4 embellishcraft:acacia_chair_block
+cmd /setblock -4 150 -4 embellishcraft:beige_flower_wallpaper_block
+cmd /setblock -2 150 -4 embellishcraft:basalt_brick_block
+cmd /setblock 0 150 -4 embellishcraft:blue_tiles_block
+cmd /setblock 2 150 -4 embellishcraft:marble_brick_wall
+cmd /setblock 4 150 -4 xercamusic:block_metronome
+cmd /setblock 6 150 -4 xercamusic:music_box
+wait 60
+expect ^LOADED all$ :: (function(){var L=Java.type('net.neoforged.fml.ModList').get(),m=['embellishcraft','xercamusic','waddles'].filter(function(i){return !L.isLoaded(i);});return 'LOADED '+(m.length?'without '+m.join(' '):'all');})()
+expect ^BLOCKS ok 7$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var miss=mc.getModelManager().getMissingModel();var bad=[];var B=[[-6,150,-4,'embellishcraft:acacia_chair_block'],[-4,150,-4,'embellishcraft:beige_flower_wallpaper_block'],[-2,150,-4,'embellishcraft:basalt_brick_block'],[0,150,-4,'embellishcraft:blue_tiles_block'],[2,150,-4,'embellishcraft:marble_brick_wall'],[4,150,-4,'xercamusic:block_metronome'],[6,150,-4,'xercamusic:music_box']];B.forEach(function(c){var s=mc.level.getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(c[0],c[1],c[2]));var k=String(Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(s.getBlock()));if(k!=c[3])bad.push(c[3]+' is '+k);else{var m=mc.getBlockRenderer().getBlockModel(s);if(m===miss)bad.push(k+' missing model');var n=0;var R=Java.type('net.minecraft.util.RandomSource').create(1);var D=Java.type('net.minecraft.core.Direction').values();n+=m.getQuads(s,null,R).size();for(var i=0;i<6;i++)n+=m.getQuads(s,D[i],R).size();if(n==0)bad.push(k+' no quads');}});return 'BLOCKS '+(bad.length?bad.join(', '):'ok '+B.length);}catch(e){return 'ERR '+e;}}})).get()
+cmd /tp @s 0 151.5 1 180 20
+wait 40
+shot runtime1132-blocks
+cmd /summon waddles:adelie_penguin 0 150 -2 {Invulnerable:1b,NoAI:1b,Rotation:[0f,0f],PersistenceRequired:1b}
+cmd /tp @s 0 150 0.5 180 15
+wait 40
+expect ^PENGUIN 1$ :: (function(){var n=0;mc.level.entitiesForRendering().forEach(function(e){if(String(e.getEncodeId())=='waddles:adelie_penguin')n++;});return 'PENGUIN '+n;})()
+cmd /tick freeze
+wait 5
+shot runtime1132-penguin
+cmd /tick unfreeze
+# 1.13 mods ship no loot tables: the block drops what its class dropped, here itself
+cmd /setblock 9 150 -4 embellishcraft:basalt_brick_block
+wait 10
+cmd /setblock 9 150 -4 minecraft:air destroy
+wait 20
+expect ^embellishcraft:basalt_brick_block x1$ :: server.submit(new (Java.type('java.util.function.Supplier'))(function(){var o=[];server.overworld().getAllEntities().forEach(function(e){if(String(e.getEncodeId())=='minecraft:item')o.push(Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(e.getItem().getItem())+' x'+e.getItem().getCount());});return o.join(', ');})).get()
+cmd /item replace entity @s weapon.mainhand with xercamusic:music_sheet
+wait 20
+expect ^xercamusic:music_sheet$ :: '' + Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(mc.player.getMainHandItem().getItem())
+cmd /tp @s 0 150 0.5 0 -40
+wait 10
+holduse 2
+wait 20
+expect GuiMusicSheet$ :: '' + (mc.screen == null ? 'no screen' : mc.screen.getClass().getName())
+shot runtime1132-sheet
+js mc.setScreen(null); "closed"
+wait 10
+reload
+wait 60
+expect ^embellishcraft:acacia_chair_block xercamusic:music_box$ :: (function(){var P=Java.type('net.minecraft.core.BlockPos');var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK;return R.getKey(mc.level.getBlockState(new P(-6,150,-4)).getBlock())+' '+R.getKey(mc.level.getBlockState(new P(6,150,-4)).getBlock());})()
+cmd /tp @s 0 151.5 1 180 20
+wait 40
+cmd /tick freeze
+wait 5
+shot runtime1132-again
+cmd /tick unfreeze

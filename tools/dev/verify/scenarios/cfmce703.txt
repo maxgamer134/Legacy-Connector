@@ -1,0 +1,51 @@
+# #703 MrCrayfish's Furniture Mod: Community Edition 1.0.1 (1.8.9): the points still open in the report. The info pencil opens its screen
+# (Item.onItemUseFirst), a potion goes into the bottle block (1.8 potion metadata), the fish tank shows tinted water and a fish.
+# judge (world): the tank has blue water and a fish, the bottle holds red liquid. judge (inventory): each block's icon is its own model at the
+# usual size and angle. The buttons of the pencil's screen open web pages: do not click them.
+#   SEARCH_EXTRA=<folder with the jar> tools/dev/verify-client.sh cfmce703
+mods: 1.8.9 cfmce-1-0-1
+cmd /fill -6 148 -3 6 148 8 minecraft:stone
+cmd /tp @s 0.5 149 -0.5 0 5
+cmd /clear @s
+wait 20
+expect ^PLACED 10$ :: (function(){var r='PLACED none';try{r=server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries');var RL=Java.type('net.minecraft.resources.ResourceLocation');var IS=Java.type('net.minecraft.world.item.ItemStack');var BP=Java.type('net.minecraft.core.BlockPos');var ns=['aquarium','canvas','chimney','spiral_stairs','bear_rug','black_board','office_chair','green_wheelie_bin','coffee_table','bottle'];var p=server.getPlayerList().getPlayers().get(0);var n=0;for(var i=0;i<ns.length;i++){var b=R.BLOCK.getOptional(RL.fromNamespaceAndPath('cfmce',ns[i])).orElse(null);if(b==null)continue;server.overworld().setBlock(new BP(4-2*(i%5),149+2*Math.floor(i/5),5),b.defaultBlockState(),3);p.getInventory().setItem(9+i,new IS(b));n++;}return 'PLACED '+n;}})).get();}catch(x){r='PLACED err '+x;}log.info(r);return r;})()
+wait 40
+shot cfmce703-blocks
+cmd /setblock 0 149 2 cfmce:aquarium
+wait 20
+look 0 35
+wait 10
+shot cfmce703-tank
+cmd /setblock 0 149 2 cfmce:bottle
+cmd /item replace entity @s weapon.mainhand with minecraft:potion[minecraft:potion_contents="minecraft:healing"]
+wait 10
+useat 0 149 2
+wait 20
+expect ^BOTTLE level=1 id=6 colour=[1-9]\d* hand=.*glass_bottle$ :: (function(){var r='BOTTLE none';try{r=server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var BP=Java.type('net.minecraft.core.BlockPos');var t=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.TileEntityBridge1122').legacyAt(server.overworld(),new BP(0,149,2));var p=server.getPlayerList().getPlayers().get(0);return 'BOTTLE level='+t.level+' id='+t.getPotionId()+' colour='+t.getPotionColour()+' hand='+p.getMainHandItem();}})).get();}catch(x){r='BOTTLE err '+x;}log.info(r);return r;})()
+shot cfmce703-bottle
+cmd /item replace entity @s weapon.mainhand with cfmce:item_info_pencil
+wait 10
+useat 0 149 2
+wait 20
+expect ^SCREEN GuiModelInfo$ :: (function(){var s=mc.screen;var r='SCREEN '+(s==null?'none':(s.legacy?s.legacy().getClass().getSimpleName():s.getClass().getSimpleName()));log.info(r);return r;})()
+shot cfmce703-pencil
+js mc.setScreen(null); "closed"
+# the canvas with paintings on it (a tile entity renderer that draws an EntityPainting it made before any world was open), and its feet
+# judge: each canvas shows its own painting, none is a white cube; the wooden feet have no blue pixels.
+cmd /setblock 0 149 2 minecraft:air
+expect ^ARTS 3$ :: (function(){var r='ARTS none';try{r=server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries');var RL=Java.type('net.minecraft.resources.ResourceLocation');var BP=Java.type('net.minecraft.core.BlockPos');var b=R.BLOCK.get(RL.fromNamespaceAndPath('cfmce','canvas'));var B=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.TileEntityBridge1122');var lv=server.overworld();var n=0;[[-3,0],[0,8],[3,20]].forEach(function(a){for(var y=149;y<153;y++)lv.setBlock(new BP(a[0],y,3),Java.type('net.minecraft.world.level.block.Blocks').AIR.defaultBlockState(),3);var p=new BP(a[0],149,3);lv.setBlock(p,b.defaultBlockState(),3);var t=B.legacyAt(lv,p);if(t==null)return;t.art=a[1];t.hasArt=true;t.markDirty();lv.sendBlockUpdated(p,lv.getBlockState(p),lv.getBlockState(p),3);n++;});return 'ARTS '+n;}})).get();}catch(x){r='ARTS err '+x;}log.info(r);return r;})()
+cmd /tp @s 0.5 149 -1 0 0
+wait 40
+shot cfmce703-canvas
+cmd /tp @s 0.5 149 1 0 45
+wait 20
+shot cfmce703-canvas-feet
+cmd /tp @s 0.5 149 6 180 0
+wait 20
+shot cfmce703-canvas-back
+cmd /gamemode survival
+wait 10
+inv
+wait 20
+shot cfmce703-inventory
+close

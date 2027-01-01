@@ -1,0 +1,21 @@
+# A 1.20.1 planter keeps the plant on it in the middle of its block: the mod changes the result of the lambda in which BlockStateBase.getOffset asked for the
+# plant's random offset. 1.21.1 asks in getOffset itself, so the hook ran nowhere and plants stood off their planter. Two rows of eight tall grass, on
+# planters and on dirt: in the middle on every planter, the vanilla offsets on dirt (the upper half looks two blocks down).
+# Run: SEARCH_EXTRA=<folder with the 1.20.1 jars> tools/dev/verify-client.sh planter1201-offset
+mods: 1.20.1 moonlight-1.20
+mods: 1.20.1 supplementaries-1.20
+world: minecraft:flat
+wait 40
+cmd /time set noon
+cmd /fill 0 -58 0 14 -58 4 minecraft:dirt
+cmd /tp @p 7 -56 10 180 25
+wait 20
+expect ^LOADED all$ :: (function(){var L=Java.type('net.neoforged.fml.ModList').get(),m=['moonlight','supplementaries'].filter(function(i){return !L.isLoaded(i);});return 'LOADED '+(m.length?'without '+m.join(' '):'all');})()
+expect ^PLACED 16$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var lv=server.overworld(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation'),BP=Java.type('net.minecraft.core.BlockPos'),D=Java.type('net.minecraft.world.level.block.DoublePlantBlock'),H=Java.type('net.minecraft.world.level.block.state.properties.DoubleBlockHalf');var planter=BR.BLOCK.get(RL.parse('supplementaries:planter')).defaultBlockState(),grass=BR.BLOCK.get(RL.parse('minecraft:tall_grass')).defaultBlockState(),dirt=BR.BLOCK.get(RL.parse('minecraft:dirt')).defaultBlockState(),n=0;for(var i=0;i<8;i++)for(var r=0;r<2;r++){var p=new BP(i*2,-57,r*4);lv.setBlock(p,r===0?dirt:planter,18);lv.setBlock(p.above(),grass.setValue(D.HALF,H.LOWER),18);lv.setBlock(p.above(2),grass.setValue(D.HALF,H.UPPER),18);if(lv.getBlockState(p.above(2)).is(grass.getBlock()))n++;}return 'PLACED '+n;}})).get()
+wait 20
+expect ^OFFSETS planter=0 dirt=(1[0-6]|[5-9])$ :: (function(){var BP=Java.type('net.minecraft.core.BlockPos'),Z=Java.type('net.minecraft.world.phys.Vec3').ZERO,c=[0,0];for(var i=0;i<8;i++)for(var r=0;r<2;r++)for(var h=1;h<3;h++){var p=new BP(i*2,-57+h,r*4);if(!mc.level.getBlockState(p).getOffset(mc.level,p).equals(Z))c[r]++;}return 'OFFSETS planter='+c[1]+' dirt='+c[0];})()
+shot planter1201-front
+cmd /tp @p 7 -48 2.5 180 90
+wait 20
+shot planter1201-above
+logabsent (?i)InvalidInjectionException.*(BlockStateBase|supplementaries)

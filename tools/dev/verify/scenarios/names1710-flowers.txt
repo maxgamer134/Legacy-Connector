@@ -1,0 +1,16 @@
+# A Botania flower (1.7.10) is named by getUnlocalizedNameInefficiently, not by tile.flower.name, which is the game's own ("Poppy"): the first part of
+# names1710-shown with the Botania and Jade that are on Modrinth. Not covered here: names in a font of the mod's own and the colour of an item drawn as a
+# 3D block (both ChromatiCraft, not on Modrinth). Baubles is not needed: the layer's own copy of its API stands in.
+# judge (names1710-flower): Jade names the flower on the grass Mystical Magenta Flower or another magenta one, never Poppy.
+mods: 1.7.10 Botania+r1.8-249.jar
+mods: . jade-15.10.6+neoforge.jar
+cmd /gamemode creative @s
+cmd /time set noon
+cmd /tp @s 0.5 150 -2.5 0 25
+cmd /fill -3 149 -4 3 149 4 minecraft:stone
+wait 20
+expect ^FLOWERS [1-9]\d* poppies 0 raw 0 :: (function(){var B=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,n=0,p=0,r=0,s='';B.forEach(function(b){var id=String(B.getKey(b));if(id.indexOf('botania:')==0&&id.toLowerCase().indexOf('flower')>0){var t=b.getName().getString();n++;if(t=='Poppy')p++;var raw=/^(tile|block|item)\./.test(t);if(raw)r++;if(raw?r<6:n<20)s+=' ['+id+'='+t+']';}});return 'FLOWERS '+n+' poppies '+p+' raw '+r+s;})()
+expect ^PLACED botania: :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var B=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,f=null;B.forEach(function(b){var id=String(B.getKey(b));if(f==null&&/^botania:.*flower/i.test(id)&&/magenta/i.test(b.getName().getString()))f=b;});if(f==null)return 'NO magenta flower';var P=Java.type('net.minecraft.core.BlockPos'),l=server.overworld();l.setBlock(new P(0,149,0),Java.type('net.minecraft.world.level.block.Blocks').GRASS_BLOCK.defaultBlockState(),3);l.setBlock(new P(0,150,0),f.defaultBlockState(),3);return 'PLACED '+B.getKey(f)+' '+f.getName().getString();}})).get();})()
+cmd /tp @s 0.5 150 -1.5 0 45
+wait 40
+shot names1710-flowers

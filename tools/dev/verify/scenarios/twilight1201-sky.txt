@@ -8,8 +8,7 @@ cmd /gamemode creative @s
 cmd /gamerule doMobSpawning false
 wait 40
 cmd /execute in twilightforest:twilight_forest run tp @s 0 120 0
-wait 200
-expect ^level twilightforest:twilight_forest$ :: 'level '+mc.level.dimension().location()
+expect within 25 ^level twilightforest:twilight_forest$ :: 'level '+mc.level.dimension().location()
 expect ^effects twilightforest\.client\.TwilightForestRenderInfo$ :: 'effects '+mc.level.effects().getClass().getName()
 expect ^renderSky 1\.21 [1-9] :: (function(){var c=mc.level.effects().getClass();var n=0;var ms=c.getDeclaredMethods();for(var i=0;i<ms.length;i++){var m=ms[i];if(m.getName()=='renderSky'&&m.getParameterTypes().length>=6&&m.getParameterTypes()[3].getName()=='org.joml.Matrix4f')n++;}return 'renderSky 1.21 '+n;})()
 look 0 -60

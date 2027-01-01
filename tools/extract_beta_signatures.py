@@ -24,7 +24,7 @@ OUT_HIER = os.path.join(ROOT, "loader", "src", "main", "resources", "legacyconne
 # takes a field index or an obfuscated name (src/main/resources/legacyconnector/b1.7.3/field-order.tsv)
 OUT_FIELDS = os.path.join(ROOT, "src", "main", "resources", "legacyconnector", "b1.7.3", "field-order.tsv")
 
-# Must match org.kylepitcock.legacyconnector.loader.BetaJars.MODLOADER_API
+# Must match org.kylebeep.legacyconnector.loader.BetaJars.MODLOADER_API
 MODLOADER_API = {"BaseMod", "ModLoader", "MLProp", "ModTextureStatic", "ModTextureAnimation", "EntityRendererProxy",
                  "BaseModMp", "ModLoaderMp", "ISpawnable", "Packet230ModLoader", "NetClientHandlerEntity", "EntityTrackerEntry2"}
 API_PREFIX = "net/minecraft/src/"

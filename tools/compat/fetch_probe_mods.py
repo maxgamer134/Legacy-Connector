@@ -6,6 +6,10 @@ usage: fetch_probe_mods.py <mc-version> <dest-dir> [--slug name ...] [--limit 20
 --content keeps content mods only: no performance/optimization or library mods, and nothing client-only (a realistic corpus for
 the layer, whose job is content mods); --client-extra N then adds the N most downloaded client-side mods (UI/utility), minus optimization.
 
+For "1.20.1 Fabric" (any Fabric version) the mods are those the lane is for, by tools/compat/fabric_only_mods.py: Fabric files only for that version, no
+build for 1.21.1, not client-only and not performance mods, most downloaded files first; --depth is how many projects it looks at. What is installed for
+1.21.1 beside the set (Fabric API, Kotlin, Cardinal Components) is not downloaded.
+
 Uses Modrinth's public API (search by downloads, newest Forge file of each project, SHA-1 checked). By default every
 required dependency a download declares is fetched too (recursively, up to 3 levels; the version the mod pins, else the newest
 Forge file for the Minecraft version): a mod that needs a library or parent mod would otherwise be reported as missing it,
@@ -14,7 +18,10 @@ temporary folder, never commit or redistribute them. Jars already in the folder 
 Projects listed in tools/compat/probe-exclude.txt are left out of the ranking download (not of --slug).
 """
 import sys as _sys; [_s.reconfigure(encoding="utf-8", errors="replace") for _s in (_sys.stdout, _sys.stderr) if hasattr(_s, "reconfigure")]  # Windows cp1252 consoles
-import argparse, hashlib, json, pathlib, sys, time, urllib.parse, urllib.request
+import argparse, hashlib, json, pathlib, sys, tempfile, time, urllib.parse, urllib.request
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import fabric_only_mods, fabric_probe  # noqa: E402
 
 API = "https://api.modrinth.com/v2"
 UA = {"User-Agent": "KyleBeep/legacy-connector-linkprobe"}
@@ -54,6 +61,43 @@ def for_version(version, mc):
     return mc in (version.get("game_versions") or [])
 
 
+def lane_mods(rows, limit, skip=(), twin=lambda row: ""):
+    """The rows of fabric_only_mods.judge the Fabric probe downloads: content mods and libraries without a build for 1.21 or 1.21.1, by the downloads of
+    their files for the version. twin(row): the project of the same name that has one (the original of a Fabric port): such a mod is left out too."""
+    rows = [r for r in rows if r["kind"] in ("content", "library") and not r["sister"] and r["slug"].lower() not in skip and r["id"] not in fabric_probe.REPLACED_PROJECTS]
+    found = []
+    for r in sorted(rows, key=lambda r: -r["here"]):
+        if len(found) == limit:
+            break
+        if not twin(r):
+            found.append(r)
+    return found
+
+
+def fetch_fabric(a):
+    mc = fabric_probe.game(a.mc)
+    with tempfile.TemporaryDirectory(prefix="fabric-fetch-") as work:
+        cache = fabric_only_mods.Cache(work)
+
+        def twin(row):
+            try:
+                return fabric_only_mods.twin(cache, row, "1.21.1")
+            except Exception as e:
+                print(f"{row['slug']}: {e}", file=sys.stderr)
+                return ""
+        hits, total = fabric_only_mods.search(cache, mc, a.depth)
+        rows, failed = [], 0
+        for h in hits:
+            try:
+                rows.append(fabric_only_mods.judge(cache, h, mc, "1.21.1"))
+            except Exception as e:
+                print(f"{h['slug']}: {e}", file=sys.stderr)
+                failed += 1
+        found = lane_mods([r for r in rows if r], a.limit, excluded_slugs(), twin)
+        print(f"{a.mc}: {len(found)} mod(s) and libraries without another build among the first {len(hits)} of {total} projects" + (f", {failed} not answered" if failed else ""), flush=True)
+        fabric_only_mods.download(cache, found, mc, a.dest, fabric_probe.REPLACED_PROJECTS)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("mc")
@@ -63,7 +107,12 @@ def main():
     ap.add_argument("--content", action="store_true", help="content mods only: exclude optimization and library categories and client-only mods")
     ap.add_argument("--client-extra", type=int, default=0, help="with --content: also fetch this many client-side mods (never optimization)")
     ap.add_argument("--slug", nargs="+", help="fetch these Modrinth projects (slugs) instead of the most downloaded ones")
+    ap.add_argument("--depth", type=int, default=3000, help="Fabric versions: how many projects, by downloads, are looked at for mods without another build")
     a = ap.parse_args()
+    if fabric_probe.is_fabric(a.mc):
+        if a.slug or a.no_deps or a.content or a.client_extra:
+            ap.error("--slug, --no-deps, --content and --client-extra are for Forge versions")
+        return fetch_fabric(a)
     dest = pathlib.Path(a.dest)
     dest.mkdir(parents=True, exist_ok=True)
     stats = {"got": 0, "skipped": 0, "failed": 0, "deps": 0}

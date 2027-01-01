@@ -1,0 +1,5 @@
+{"suite": "fnaf1710",
+ "jars": [
+  {"line": ["1.7.10", "FiveNightsAtFreddies"], "file": "FiveNightsAtFreddies-1.2.2.jar", "project": "oemyyd5k", "version": "C1zu9nso", "size": 10508916, "sha1": "18df908878c3a55985f5421d412bc946672f3cd6", "sha512": "3e733166a13f1aaa2fc2ce3595c568547c96caea5e48fd780b1d03dc1d7df0c62a2212ef012bb49ad46db7bf1021d73a2bc0d9f16968be7fa11c667559b314e7", "url": "https://cdn.modrinth.com/data/oemyyd5k/versions/C1zu9nso/FiveNightsAtFreddies-1.2.2.jar"}
+ ],
+ "missing": []}

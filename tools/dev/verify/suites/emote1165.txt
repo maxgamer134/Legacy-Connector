@@ -1,0 +1,4 @@
+# Emotecraft (Forge 36's empty custom payload packets, ICustomPacket.setName/setData; the packet record's payload accessor mixin) with its library.
+# Jars: gitignored test-mods-1165/, never committed.
+1.16.5 emotecraft-for-MC1.16.5-2.2.7
+1.16.5 player-animation-lib-forge-0.4.0

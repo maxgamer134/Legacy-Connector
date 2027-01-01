@@ -1,0 +1,7 @@
+{"suite": "fam147ccx",
+ "jars": [
+  {"line": ["1.4.7", "CodeChickenCore"], "file": "CodeChickenCore.jar", "project": "AtposSQj", "version": "tHDtt4Mh", "size": 222839, "sha1": "ba0a5da5feee6afca0783ff9f72ec0228780e565", "sha512": "1e8d37a5749dbb91318ae7a846678c3a07bf977ae5a4d212555a6e0a41d0a540ea3441aa63b81cc86ec363f501a668f11a74e87132d68c8afa79a981687edba6", "url": "https://cdn.modrinth.com/data/AtposSQj/versions/tHDtt4Mh/CodeChickenCore%200.8.1.6.jar"},
+  {"line": ["1.4.7", "ChickenChunks 1.3.1.2.jar"], "file": "ChickenChunks 1.3.1.2.jar", "project": "2JkvF271", "version": "uW8FFNi1", "size": 96344, "sha1": "b49c6ca4a340f8f5fffbede0e56d0441ab366499", "sha512": "5308f4e1bcdcdd670eb558aa8655a926062c786f92fdcf9ec290a87181df76d10a64eb1949959676f4a40f3fd6ddd897fd4a0d27c80a6a6beafbeafad0d667d6", "url": "https://cdn.modrinth.com/data/2JkvF271/versions/uW8FFNi1/ChickenChunks%201.3.1.2.jar"},
+  {"line": ["1.4.7", "EnderStorage"], "file": "EnderStorage.jar", "project": "BbrHg80P", "version": "vJ3fsXAv", "size": 104779, "sha1": "2515cce5682fdc70afa91f54772f519702f1ca3d", "sha512": "8c0b7e7590ac757c410ce95545ee321d8bf74d922b6e0cc1581abd50e936c4d16e81ccccfe824cdd2e9682a8e81622ea04f0bfcec5d231472390c01875f1f079", "url": "https://cdn.modrinth.com/data/BbrHg80P/versions/vJ3fsXAv/EnderStorage%201.4.1.5.jar"}
+ ],
+ "missing": []}

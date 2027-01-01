@@ -1,0 +1,82 @@
+# Thermal's bag, lock and energy cell (1.12.2, #311). The bag: hundreds of clicks on a full one while the server runs beside; nothing is lost and nothing
+# stops. JEI finds the recipe of an energy cell as the list shows it. The lock and the multimeter have pictures of their own, not the hammer's.
+mods: 1.12.2 CoFHCore-1.12.2-4.6.6.1
+mods: 1.12.2 CoFHWorld-1.12.2-1.4.0.1
+mods: 1.12.2 CodeChickenLib-1.12.2-3.2.3.358
+mods: 1.12.2 RedstoneFlux-1.12-2.1.1.1
+mods: 1.12.2 ThermalFoundation-1.12.2-2.6.7.1
+mods: 1.12.2 ThermalExpansion-1.12.2-5.5.7.1
+mods: . jei-1.21.1-neoforge-19.76
+mods: . mezz_config-1.21.1-neoforge
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /gamemode survival
+cmd /clear @s
+wait 100
+js T=function(n){return Java.type(n);};BP=T("net.minecraft.core.BlockPos");IS=T("net.minecraft.world.item.ItemStack");R=T("net.minecraft.core.registries.BuiltInRegistries").ITEM;B=T("net.minecraft.world.level.block.Blocks");ID=function(s){return ""+R.getKey(s.getItem());};on=function(f){var o="";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p.serverLevel(),p));}catch(e){o="error "+e;}});return o;};CT=T("net.minecraft.world.inventory.ClickType");"x"
+js cob=function(){return on(function(l,p){var n=0,m=p.containerMenu;for(var s of m.slots)if(/cobblestone$/.test(ID(s.getItem())))n+=s.getItem().getCount();if(/cobblestone$/.test(ID(m.getCarried())))n+=m.getCarried().getCount();return n;});};"x"
+js on(function(l,p){var I=p.getInventory();I.setItem(0,new IS(R.get(T("net.minecraft.resources.ResourceLocation").parse("thermalexpansion:satchel"))));for(var i=1;i<34;i++)I.setItem(i,new IS(T("net.minecraft.world.item.Items").COBBLESTONE,64));I.selected=0;return ID(I.getItem(0));})
+slot 0
+wait 10
+useitem
+wait 20
+expect ^bag open 2112$ :: (mc.screen==null?"no screen":"bag open "+cob())
+shot bag-open
+js burst=function(){var m=mc.player.containerMenu,n=m.slots.size(),r=new (T("java.util.Random"))(cobRound=(typeof cobRound=="undefined"?1:cobRound+1));for(var i=0;i<400;i++){var s=r.nextInt(n),it=m.getSlot(s).getItem();if(it.isEmpty()&&m.getCarried().isEmpty()||/satchel/.test(ID(it)))continue;var k=i%4;mc.gameMode.handleInventoryMouseClick(m.containerId,s,0,k==3?CT.PICKUP_ALL:k==2?CT.QUICK_MOVE:CT.PICKUP,mc.player);}return "burst "+cobRound;};"x"
+js burst()
+wait 3
+js burst()
+wait 3
+js burst()
+wait 3
+js burst()
+wait 3
+js burst()
+wait 3
+js burst()
+wait 3
+js burst()
+wait 3
+js burst()
+wait 3
+js burst()
+wait 3
+js burst()
+wait 3
+js burst()
+wait 3
+js burst()
+wait 3
+wait 20
+expect within 10 ^still 2112$ :: (mc.screen==null?"no screen ":"still ")+cob()
+shot bag-after
+js mc.player.closeContainer();1
+wait 10
+js mc.player.getInventory().selected=0;1
+useitem
+wait 20
+expect ^again 2112$ :: (mc.screen==null?"no screen ":"again ")+cob()
+js mc.player.closeContainer();1
+wait 10
+js rt=T("mezz.jei.common.Internal").getJeiRuntime();VT=T("mezz.jei.api.constants.VanillaTypes");cells=[];for(var s of rt.getIngredientManager().getAllItemStacks())if(/^thermalexpansion:(cell|tank|cache|strongbox)/.test(ID(s)))cells.push(s);""+cells.length
+js has=function(s){var f=rt.getJeiHelpers().getFocusFactory().createFocus(T("mezz.jei.api.recipe.RecipeIngredientRole").OUTPUT,VT.ITEM_STACK,s);return rt.getRecipeManager().createRecipeLookup(T("mezz.jei.api.constants.RecipeTypes").CRAFTING).limitFocus(java.util.List.of(f)).get().count();};out=cells.map(function(s){return ID(s)+" \""+s.getHoverName().getString()+"\" "+has(s);});out.forEach(function(o){log.info("RECIPES "+o);});""+out.length
+expect ^cells [1-9][0-9]* without recipe 0$ :: (function(){var c=out.filter(function(o){return /:cell/.test(o)&&!/Creative/.test(o);});return "cells "+c.length+" without recipe "+c.filter(function(o){return / 0$/.test(o);}).length;})()
+js mc.setScreen(new (T("net.minecraft.client.gui.screens.inventory.InventoryScreen"))(mc.player));1
+wait 10
+js (function(){var b=cells.filter(function(s){return /:cell/.test(ID(s))&&!/Creative/.test(s.getHoverName().getString());})[0];rt.getRecipesGui().show(rt.getJeiHelpers().getFocusFactory().createFocus(T("mezz.jei.api.recipe.RecipeIngredientRole").OUTPUT,VT.ITEM_STACK,b));return b.getHoverName().getString();})()
+wait 20
+shot cell-recipe
+js mc.setScreen(null);1
+js all=[];for(var o of R){var k=""+R.getKey(o);if(/^thermalfoundation:(wrench|meter|security|diagram)/.test(k))all.push(new IS(o));}log.info("TOOLS "+all.map(ID).join(" "));""+all.length
+js chest=function(n){return on(function(l,p){var C=B.CHEST.defaultBlockState(),F=T("net.minecraft.world.level.block.ChestBlock"),D=T("net.minecraft.core.Direction"),Y=T("net.minecraft.world.level.block.state.properties.ChestType");C=C.setValue(F.FACING,D.SOUTH);var a=new BP(30,149,0),b=new BP(31,149,0);l.setBlock(new BP(30,148,0),B.STONE.defaultBlockState(),3);l.setBlock(new BP(30,148,3),B.STONE.defaultBlockState(),3);l.setBlock(a,B.AIR.defaultBlockState(),18);l.setBlock(b,B.AIR.defaultBlockState(),18);l.setBlock(a,C.setValue(F.TYPE,Y.RIGHT),18);l.setBlock(b,C.setValue(F.TYPE,Y.LEFT),18);var m=0;for(var i=0;i<54;i++){var it=all[n*54+i];if(!it)break;(i<27?l.getBlockEntity(b):l.getBlockEntity(a)).setItem(i%27,it.copy());m++;log.info("ITEM "+n+"."+i+" "+ID(it)+" | "+it.getHoverName().getString());}p.connection.teleport(30.5,149,3.5,180,30);return "CHEST "+n+" "+m;});};"chest"
+js chest(0)
+wait 15
+useat 30 149 0
+wait 15
+mouse 5 5
+js mc.getToasts().clear();1
+wait 2
+shot tools-chest
+logabsent ConcurrentModificationException

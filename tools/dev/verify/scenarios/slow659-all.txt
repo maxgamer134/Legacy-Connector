@@ -1,0 +1,9 @@
+# A server that gets slower and slower (#659): the reporter's three mods, Fisk's Superheroes 1.7.10, TF2 Stuff 1.12.2 and Ripples of the Past 1.16.5, with natural spawning; what is measured and judged is said in slow659-nospawn.
+# TF2 Stuff is not on Modrinth: this runs only on a machine that has the jar.
+mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
+mods: 1.12.2 TF2-Stuff-Reloaded-1.12.2-1.7.3a
+mods: 1.16.5 JJBA-RipplesOfThePast-1.16.5-0.2.2.3b
+world: minecraft:normal
+failures: all
+cmd /gamerule doMobSpawning true
+steps: slow659-nospawn

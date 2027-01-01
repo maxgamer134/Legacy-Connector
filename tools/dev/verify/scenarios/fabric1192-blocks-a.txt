@@ -1,0 +1,11 @@
+# Fabric 1.19.2 mods in a client, the mods of the suite fabric1192-a (docs/wiki/Fabric-1.19.2-Estimate.md): small ones that need no other mod.
+mods: fabric-1.19.2 windchimes-1.2.1.jar
+mods: fabric-1.19.2 autotag-2.0.0+1.19.jar
+mods: fabric-1.19.2 Campanion-fabric-1.19.2-4.1.2+fabric.jar
+mods: fabric-1.19.2 ecologics-fabric-1.19.2-2.1.11.jar
+mods: fabric-1.19.2 fabric-seasons-2.3+1.19.jar
+mods: . connector-2.0.0-beta.17+1.21.1-full.jar
+mods: . forgified-fabric-api-0.116.15+2.3.6+1.21.1.jar
+prop: legacyconnector.fabric1192=true
+failures: all
+steps: fabric1201-blocks-a

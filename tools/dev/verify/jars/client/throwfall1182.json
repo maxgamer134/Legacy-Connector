@@ -1,0 +1,5 @@
+{"suite": "throwfall1182",
+ "jars": [
+  {"line": ["1.18.2", "lctestthrow-1.0"], "file": "lctestthrow-1.0.jar", "generator": "gen_throw_mod.py", "sha512": "gen_throw_mod.py"}
+ ],
+ "missing": []}

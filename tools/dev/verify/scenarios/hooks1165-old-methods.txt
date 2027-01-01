@@ -1,0 +1,36 @@
+# Two methods of 1.16.5 the layer puts back when a mod hooks them. End Remastered cancels ChunkGenerator.generateStrongholds() unless its config
+# turns vanilla's strongholds on (default off), and does nothing else against them, so the set stays possible in the biomes but has no places (without the mod: 128); Equipment Compare hooks Screen.renderTooltip(pose, stack, x, y) and draws the worn item's tooltip beside the hovered one's.
+# Run: SEARCH_EXTRA=<1.16.5 test jars> tools/dev/verify-client.sh hooks1165-old-methods
+mods: 1.16.5 endrem-5.0.3
+mods: 1.16.5 EquipmentCompare-1.16.5
+mods: 1.16.5 Iceberg-1.16.5
+world: minecraft:normal
+cmd /difficulty peaceful
+cmd /fill -3 148 -3 3 148 3 minecraft:stone
+cmd /tp @s 0.5 149 0.5
+cmd /clear @s
+wait 20
+
+# --- the vanilla stronghold set has no places
+expect ^places 0$ :: (function(){var out='?';server.executeBlocking(function(){try{var L=server.overworld();var set=L.registryAccess().registryOrThrow(Java.type('net.minecraft.core.registries.Registries').STRUCTURE_SET).getHolderOrThrow(Java.type('net.minecraft.world.level.levelgen.structure.BuiltinStructureSets').STRONGHOLDS);var r=L.getChunkSource().getGeneratorState().getRingPositionsFor(set.value().placement());out='places '+(r===null?'null':r.size());}catch(e){out='ERR '+e;}});return out;})()
+
+# --- iron worn, diamond hovered: both have a tooltip; before the key is held only the hovered one
+cmd /gamemode survival @s
+cmd /item replace entity @s armor.chest with minecraft:iron_chestplate
+cmd /give @s minecraft:diamond_chestplate
+wait 30
+js (function(){var S=Java.type('java.lang.System');S.setProperty('lc.tips','');Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.bus.api.EventPriority').HIGHEST,true,Java.type('net.neoforged.neoforge.client.event.RenderTooltipEvent$Pre').class,new (Java.type('java.util.function.Consumer'))(function(e){var k=String(e.getItemStack().getItem())+' ';if(S.getProperty('lc.tips').indexOf(k)<0)S.setProperty('lc.tips',S.getProperty('lc.tips')+k);}));return 'listening';})()
+inv
+wait 20
+js (function(){var s=mc.screen;var slot=null;s.getMenu().slots.forEach(function(x){if(slot==null&&x.getItem().getItem()==Java.type('net.minecraft.world.item.Items').DIAMOND_CHESTPLATE)slot=x;});if(slot==null)return 'no slot';var w=mc.getWindow(),k=w.getGuiScale();var L=Java.type('java.lang.Long').TYPE,F=Java.type('java.lang.Double').TYPE;var m=Java.type('net.minecraft.client.MouseHandler').class.getDeclaredMethod('onMove',L,F,F);m.setAccessible(true);m.invoke(mc.mouseHandler,w.getWindow(),(s.getGuiLeft()+slot.x+8)*k,(s.getGuiTop()+slot.y+8)*k);return 'hover '+slot.x+' '+slot.y;})()
+wait 20
+shot hooks1165-plain
+expect ^minecraft:diamond_chestplate$ :: Java.type('java.lang.System').getProperty('lc.tips')
+js Java.type('com.anthonyhilyard.equipmentcompare.EquipmentCompare').tooltipActive=true
+wait 20
+shot hooks1165-compare
+expect iron_chestplate :: Java.type('java.lang.System').getProperty('lc.tips')
+js mc.setScreen(null); "closed"
+logabsent InvalidInjectionException
+logabsent ClassCastException
+logabsent (NoSuchMethodError|NoSuchFieldError|AbstractMethodError)

@@ -1,0 +1,59 @@
+# Arcane salvage and arcane debris, which the 1.21.1 build of Iron's Spells 'n Spellbooks dropped, kept for the 1.20.1 add-ons that name them: Create: Enhanced
+# Mastery presses salvage in a real basin, a crafting table turns it into an Atlas Additions bead, and the two slimes of Slimes and
+# Slimebooks that list debris as a food load, spawn and eat it.
+# Run quiet and off the system drive:
+#   NOPERF=1 SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh irons1201-dropped-items
+mods: . irons_spellbooks-1.21.1
+mods: . irons_lib-1.21.1
+mods: . curios-neoforge
+mods: . geckolib__geckolib-neoforge
+mods: . player-animation-lib
+mods: . caelus-neoforge
+mods: . create-1.21.1
+mods: 1.20.1 enhancedmastery
+mods: 1.20.1 atlas_additions
+mods: 1.20.1 splendid_slimes
+mods: 1.20.1 slimes_and_slimebooks-1.0.2
+mods: 1.20.1 Placebo-1.20.1
+wait 40
+cmd /gamemode creative
+cmd /time set noon
+cmd /weather clear
+cmd /difficulty easy
+cmd /gamerule doMobSpawning false
+cmd /tp @s 0.5 -60 0.5 0 15
+wait 20
+# as in 1.20.1: a stack of 64, common, not fireproof
+expect ^irons_spellbooks:arcane_salvage 64 COMMON false, irons_spellbooks:arcane_debris 64 COMMON false$ :: (function(){var r='not run';server.executeBlocking(function(){r=(function(){try{var T=function(n){return Java.type(n);};var BI=T('net.minecraft.core.registries.BuiltInRegistries');var IS=T('net.minecraft.world.item.ItemStack');var RL=T('net.minecraft.resources.ResourceLocation');var it=function(n){return BI.ITEM.get(RL.parse(n));};var id=function(s){return String(BI.ITEM.getKey(s.getItem()));};var p=server.getPlayerList().getPlayers().get(0);var lv=p.serverLevel();var BP=T('net.minecraft.core.BlockPos');var o=[];['salvage','debris'].forEach(function(n){var s=new IS(it('irons_spellbooks:arcane_'+n));o.push(id(s)+' '+s.getMaxStackSize()+' '+s.getRarity()+' '+s.has(T('net.minecraft.core.component.DataComponents').FIRE_RESISTANT));});return o.join(', ');}catch(e){return 'error '+e;}})();});return r;})()
+# the names and models are the ones the installed build still ships
+expect ^Arcane Salvage ok, Arcane Debris ok$ :: (function(){var BI=Java.type('net.minecraft.core.registries.BuiltInRegistries');var IS=Java.type('net.minecraft.world.item.ItemStack');var RL=Java.type('net.minecraft.resources.ResourceLocation');var o=[];['salvage','debris'].forEach(function(n){var s=new IS(BI.ITEM.get(RL.parse('irons_spellbooks:arcane_'+n)));var ms=mc.getItemRenderer().getItemModelShaper();var m=ms.getItemModel(s);o.push(s.getHoverName().getString()+' '+(m==ms.getModelManager().getMissingModel()?'missing':'ok'));});return o.join(', ');})()
+# a heated basin under a mechanical press, fed by dropped items
+cmd /setblock 6 -60 6 create:blaze_burner[blaze=kindled]{fuelLevel:1,burnTimeRemaining:9000}
+cmd /setblock 6 -59 6 create:basin
+cmd /setblock 6 -57 6 create:mechanical_press[facing=east]
+cmd /setblock 7 -57 6 create:creative_motor[facing=west]
+wait 20
+cmd /summon item 6.5 -58.3 6.5 {Item:{id:"irons_spellbooks:arcane_ingot",count:8}}
+cmd /summon item 6.5 -58.3 6.5 {Item:{id:"irons_spellbooks:arcane_essence",count:8}}
+cmd /summon item 6.5 -58.3 6.5 {Item:{id:"minecraft:netherite_scrap",count:2}}
+wait 400
+expect ^salvage=[2-4]$ :: (function(){var r='not run';server.executeBlocking(function(){r=(function(){try{var T=function(n){return Java.type(n);};var BI=T('net.minecraft.core.registries.BuiltInRegistries');var IS=T('net.minecraft.world.item.ItemStack');var RL=T('net.minecraft.resources.ResourceLocation');var it=function(n){return BI.ITEM.get(RL.parse(n));};var id=function(s){return String(BI.ITEM.getKey(s.getItem()));};var p=server.getPlayerList().getPlayers().get(0);var lv=p.serverLevel();var BP=T('net.minecraft.core.BlockPos');var h=lv.getCapability(T('net.neoforged.neoforge.capabilities.Capabilities').ItemHandler.BLOCK,new BP(6,-59,6),null);var n=0,o=[];for(var i=0;i<h.getSlots();i++){var s=h.getStackInSlot(i);if(s.isEmpty())continue;if(id(s)=='irons_spellbooks:arcane_salvage')n+=s.getCount();else o.push(id(s)+'x'+s.getCount());}return 'salvage='+n+(o.length?' '+o.join(' '):'');}catch(e){return 'error '+e;}})();});return r;})()
+# that salvage in a crafting table
+expect ^atlas_additions:blue_wax_bead$ :: (function(){var r='not run';server.executeBlocking(function(){r=(function(){try{var T=function(n){return Java.type(n);};var BI=T('net.minecraft.core.registries.BuiltInRegistries');var IS=T('net.minecraft.world.item.ItemStack');var RL=T('net.minecraft.resources.ResourceLocation');var it=function(n){return BI.ITEM.get(RL.parse(n));};var id=function(s){return String(BI.ITEM.getKey(s.getItem()));};var p=server.getPlayerList().getPlayers().get(0);var lv=p.serverLevel();var BP=T('net.minecraft.core.BlockPos');var h=lv.getCapability(T('net.neoforged.neoforge.capabilities.Capabilities').ItemHandler.BLOCK,new BP(6,-59,6),null);var got=[];for(var i=0;i<h.getSlots()&&got.length<2;i++){while(got.length<2&&id(h.getStackInSlot(i))=='irons_spellbooks:arcane_salvage'){var x=h.extractItem(i,1,false);if(x.isEmpty())break;got.push(x);}}if(got.length<2)return 'got '+got.length;lv.setBlockAndUpdate(new BP(3,-60,6),T('net.minecraft.world.level.block.Blocks').CRAFTING_TABLE.defaultBlockState());var m=new (T('net.minecraft.world.inventory.CraftingMenu'))(1,p.getInventory(),T('net.minecraft.world.inventory.ContainerLevelAccess').create(lv,new BP(3,-60,6)));var d=function(){return new IS(it('minecraft:blue_dye'));};var g=[null,d(),got[0],d(),new IS(it('minecraft:honeycomb')),d(),got[1],d(),null];for(var k=0;k<9;k++)if(g[k])m.getSlot(k+1).set(g[k]);return id(m.getSlot(0).getItem());}catch(e){return 'error '+e;}})();});return r;})()
+# the slimes, hungry, with debris on the ground beside them
+expect ^splendid_slimes:ink:true splendid_slimes:runic:true$ :: (function(){var r='not run';server.executeBlocking(function(){r=(function(){try{var T=function(n){return Java.type(n);};var BI=T('net.minecraft.core.registries.BuiltInRegistries');var IS=T('net.minecraft.world.item.ItemStack');var RL=T('net.minecraft.resources.ResourceLocation');var it=function(n){return BI.ITEM.get(RL.parse(n));};var id=function(s){return String(BI.ITEM.getKey(s.getItem()));};var p=server.getPlayerList().getPlayers().get(0);var lv=p.serverLevel();var BP=T('net.minecraft.core.BlockPos');var R=T('io.github.chakyl.splendidslimes.data.SlimeBreedRegistry').INSTANCE;var ty=BI.ENTITY_TYPE.get(RL.parse('splendid_slimes:splendid_slime'));var o=[];['ink','runic'].forEach(function(b,i){var e=ty.create(lv);e.setPos(-4+i*8,-60,9);e.setSlimeBreed('splendid_slimes:'+b);e.setHunger(0);e.addTag('lc_'+b);lv.addFreshEntity(e);var bound=e.getSlime().isBound();o.push('splendid_slimes:'+b+':'+bound);});return o.join(' ');}catch(e){return 'error '+e;}})();});return r;})()
+wait 20
+shot irons1201-dropped-slimes
+expect ^ink food=true favourite=false; runic food=true favourite=true$ :: (function(){var r='not run';server.executeBlocking(function(){r=(function(){try{var T=function(n){return Java.type(n);};var BI=T('net.minecraft.core.registries.BuiltInRegistries');var IS=T('net.minecraft.world.item.ItemStack');var RL=T('net.minecraft.resources.ResourceLocation');var it=function(n){return BI.ITEM.get(RL.parse(n));};var id=function(s){return String(BI.ITEM.getKey(s.getItem()));};var p=server.getPlayerList().getPlayers().get(0);var lv=p.serverLevel();var BP=T('net.minecraft.core.BlockPos');var d=new IS(it('irons_spellbooks:arcane_debris'));var o=[];['ink','runic'].forEach(function(b){var i=lv.getAllEntities().iterator();while(i.hasNext()){var e=i.next();if(e.getTags().contains('lc_'+b)){o.push(b+' food='+e.isPrimaryFood(d)+' favourite='+e.isFavoriteFood(d.getItem()));e.setHunger(0);var x=new (T('net.minecraft.world.entity.item.ItemEntity'))(lv,e.getX(),e.getY()+0.2,e.getZ(),d.copy());x.setNoPickUpDelay();x.addTag('lc_food');lv.addFreshEntity(x);}}});return o.join('; ');}catch(e){return 'error '+e;}})();});return r;})()
+wait 100
+expect ^left=0 ink=[1-9]\d* runic=[1-9]\d*$ :: (function(){var r='not run';server.executeBlocking(function(){r=(function(){try{var T=function(n){return Java.type(n);};var BI=T('net.minecraft.core.registries.BuiltInRegistries');var IS=T('net.minecraft.world.item.ItemStack');var RL=T('net.minecraft.resources.ResourceLocation');var it=function(n){return BI.ITEM.get(RL.parse(n));};var id=function(s){return String(BI.ITEM.getKey(s.getItem()));};var p=server.getPlayerList().getPlayers().get(0);var lv=p.serverLevel();var BP=T('net.minecraft.core.BlockPos');var left=0,h={};var i=lv.getAllEntities().iterator();while(i.hasNext()){var e=i.next();if(e.getTags().contains('lc_food'))left+=e.getItem().getCount();['ink','runic'].forEach(function(b){if(e.getTags().contains('lc_'+b))h[b]=e.getHunger();});}return 'left='+left+' ink='+h.ink+' runic='+h.runic;}catch(e){return 'error '+e;}})();});return r;})()
+cmd /give @s irons_spellbooks:arcane_salvage 5
+cmd /give @s irons_spellbooks:arcane_debris 5
+cmd /give @s atlas_additions:blue_wax_bead
+wait 20
+inv
+wait 20
+expect ^CreativeModeInventoryScreen$ :: mc.screen == null ? 'none' : mc.screen.getClass().getSimpleName()
+shot irons1201-dropped-items
+close
+logabsent Couldn't parse data file 'splendid_slimes|Adding duplicate key|ClassCastException|NoSuchMethodError|AbstractMethodError|NoSuchFieldError|NoClassDefFoundError|Exception caught during firing event

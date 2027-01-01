@@ -1,0 +1,6 @@
+{"suite": "dragonfight-own-keys1192",
+ "jars": [
+  {"line": ["1.19.2", "YungsBetterEndIsland-1.19.2"], "file": "YungsBetterEndIsland-1.19.2-Forge-1.0.jar", "project": "2BwBOmBQ", "version": "AX0UDNyo", "size": 636740, "sha1": "20d6905ae07c56b8da267b7c8fe126d7a8892693", "sha512": "78ffddeccbb7575c4dfe388dc25efcd25f75fbfa3e394b7a8329fc047048f7c4dd5adab8ecb850b419482e407d1bf0b27e41c654079f6592c5ec6c97909e9568", "url": "https://cdn.modrinth.com/data/2BwBOmBQ/versions/AX0UDNyo/YungsBetterEndIsland-1.19.2-Forge-1.0.jar"},
+  {"line": ["1.19.2", "YungsApi-1.19.2"], "file": "YungsApi-1.19.2-Forge-3.8.10.jar", "project": "Ua7DFN59", "version": "L5GqhLVE", "size": 293336, "sha1": "bdfab32b5bba716dbd969b2a4c34d65c84537d8c", "sha512": "9e19114c7d675a47173f34f6c1c075e573fa54c4ca89c3eb480d3cb3e80bac343491f2829b2dec148e9e0abdaeb7fb5fb2165ea6919f9bc1bb68e757b3d58f7e", "url": "https://cdn.modrinth.com/data/Ua7DFN59/versions/L5GqhLVE/YungsApi-1.19.2-Forge-3.8.10.jar"}
+ ],
+ "missing": []}

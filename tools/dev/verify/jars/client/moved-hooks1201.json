@@ -1,0 +1,6 @@
+{"suite": "moved-hooks1201",
+ "jars": [
+  {"line": ["1.20.1", "rrls-4"], "file": "rrls-4.0.6.1+mc1.20.1-forge.jar", "project": "ZP7xHXtw", "version": "DMHJY7vL", "size": 277896, "sha1": "c8f154b0b03dde15c5e901fc7c0c7c701466211d", "sha512": "825f037e40e904b11f2744e2b6fa2823b7cef41ec9e71c10cf71dd89233ed15a9c4687376af32d9e2ec50be92db3bb0ef818712eb88654489aedf35efd726079", "url": "https://cdn.modrinth.com/data/ZP7xHXtw/versions/DMHJY7vL/rrls-4.0.6.1%2Bmc1.20.1-forge.jar"},
+  {"line": ["1.20.1", "polytone-1.20"], "file": "polytone-1.20-3.5.26.jar", "project": "3qAYkBMB", "version": "keUL5Iuv", "size": 1169185, "sha1": "d5ea70bd8d4a29d436901fd2b6e180147c1bdd2c", "sha512": "574664c5f0aacf2450aae924eab1df9b4b6064ce01ec3f6531740f143e4eb1b5895c4c5e1cc60bc04d8d41af7acd6ba01611e627faf8557eb088f7d28f7ae8a2", "url": "https://cdn.modrinth.com/data/3qAYkBMB/versions/keUL5Iuv/polytone-1.20-3.5.26.jar"}
+ ],
+ "missing": []}

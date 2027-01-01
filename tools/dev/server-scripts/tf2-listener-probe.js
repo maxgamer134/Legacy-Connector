@@ -1,5 +1,5 @@
 // tf2 ammo probe 3: a legacy listener on the player's inventoryContainer must hear about a changed slot within a tick or two (#184).
-var EB = T("org.kylepitcock.legacyconnector.v1_12_2.bridge.EntityBridge1122");
+var EB = T("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122");
 var EP = T("legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer");
 if (typeof SP3 === "undefined") {
   SP3 = realPlayer("Tester");

@@ -1,0 +1,5 @@
+{"suite": "jei1192-vanilla-items",
+ "jars": [
+  {"line": ["1.19.2", "jei-1.19.2-forge"], "file": "jei-1.19.2-forge-11.81.0.1103.jar", "project": "u6dRKJwZ", "version": "oLTnMmIi", "size": 6643518, "sha1": "895dc866b28b3b9101c7caad0b4904dff1a2c4c2", "sha512": "2b9ac9162378dbce1b88c9435ac4b493f65a26993b92f8d7ff8c798f74755ff415e1e9394365ee77287f98cb3b0e534a6c3fae406c2c9a0b639800c8269a4f3a", "url": "https://cdn.modrinth.com/data/u6dRKJwZ/versions/oLTnMmIi/jei-1.19.2-forge-11.81.0.1103.jar"}
+ ],
+ "missing": []}

@@ -18,7 +18,7 @@ if (tick == 1) {
     out.push(id + ": fluid=" + (fl == null ? "null" : fl.getFluid().getName() + "x" + fl.amount) + " empty=" + FCR.isEmptyContainer(ls) + " filled=" + FCR.isFilledContainer(ls) + " drained=" + name(drained) + " cap=" + FCR.getContainerCapacity(ls));
   });
   // an empty bucket filled with the mirrored milk
-  var FB = Java.type("org.kylepitcock.legacyconnector.v1_7_10.bridge.FluidBridge");
+  var FB = Java.type("org.kylebeep.legacyconnector.v1_7_10.bridge.FluidBridge");
   var VF = Java.type("net.minecraft.world.level.material.Fluids");
   out.push("flowing lava -> " + FB.legacyFor(VF.FLOWING_LAVA).getName() + ", flowing water -> " + FB.legacyFor(VF.FLOWING_WATER).getName());
   var mirrored = null;

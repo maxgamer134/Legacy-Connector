@@ -1,0 +1,5 @@
+{"suite": "diet1192-groups",
+ "jars": [
+  {"line": ["1.19.2", "diet-forge-2.0.1+1.19.2"], "file": "diet-forge-2.0.1+1.19.2.jar", "project": "SsIkH9rZ", "version": "CSDmpxxP", "size": 321654, "sha1": "194d477fb1383d1e5cde889ded86b0e276e5fe74", "sha512": "19b5bb0cc0dd8f6ad01fa30a0d358f06e496ce509a91b8bbbb5acdf4cff9c5db71f20f516915f55a6e7bf733d4371a6c3e366f0f766b18b391c3490da90c1087", "url": "https://cdn.modrinth.com/data/SsIkH9rZ/versions/CSDmpxxP/diet-forge-2.0.1%2B1.19.2.jar"}
+ ],
+ "missing": []}

@@ -1,0 +1,21 @@
+# Chat Heads (1.19.2) turns itself off when a server's (or world's) resource pack holds assets/chat_heads/disable: it asks the pack ClientPackSource.setServerPack takes
+# into use. 1.21.1's DownloadedPackSource does that (ServerPack1192). A pack without the file changes nothing.
+# Run: SEARCH_EXTRA=<1.19.2 test jars> tools/dev/verify-client.sh chatheads1192-disable
+mods: 1.19.2 chat_heads-0.15.6-forge
+world: minecraft:flat
+cmd /gamemode creative @s
+wait 20
+js (function(){mc.player.connection.sendChat('hello there');return 'sent';})()
+wait 20
+shot chatheads1192-heads
+js (function(){try{var FO=Java.type('java.io.FileOutputStream'),Z=Java.type('java.util.zip.ZipOutputStream'),E=Java.type('java.util.zip.ZipEntry');var mk=function(n,dis){var p=mc.gameDirectory.toPath().resolve(n);var z=new Z(new FO(p.toFile()));var put=function(k,t){z.putNextEntry(new E(k));z.write(new (Java.type('java.lang.String'))(t).getBytes('UTF-8'));z.closeEntry();};put('pack.mcmeta','{"pack":{"pack_format":34,"description":"hook test"}}');if(dis)put('assets/chat_heads/disable','x');z.close();return p;};mk('lc-on.zip',false);mk('lc-off.zip',true);return 'written';}catch(e){return 'ERR '+e;}})()
+js (function(){var d=mc.getDownloadedPackSource();d.configureForLocalWorld();d.pushLocalPack(Java.type('java.util.UUID').fromString('00000000-0000-0000-0000-000000000001'),mc.gameDirectory.toPath().resolve('lc-on.zip'));return 'pushed';})()
+wait 200
+expect ^disabled false used true$ :: 'disabled '+Java.type('dzwdz.chat_heads.ChatHeads').serverDisabledChatHeads+' used '+(function(){var r=false;mc.getResourceManager().listPacks().forEach(function(p){if(String(p.packId()).indexOf('00000000-0000-0000-0000-000000000001')>=0)r=true;});return r;})()
+js (function(){mc.getDownloadedPackSource().pushLocalPack(Java.type('java.util.UUID').fromString('00000000-0000-0000-0000-000000000002'),mc.gameDirectory.toPath().resolve('lc-off.zip'));return 'pushed';})()
+wait 200
+expect ^disabled true$ :: 'disabled '+Java.type('dzwdz.chat_heads.ChatHeads').serverDisabledChatHeads
+shot chatheads1192-disabled
+logabsent InvalidInjectionException
+logabsent ClassCastException
+logabsent (NoSuchMethodError|NoSuchFieldError|AbstractMethodError)

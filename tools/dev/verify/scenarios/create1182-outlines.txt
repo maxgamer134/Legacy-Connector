@@ -1,0 +1,33 @@
+# Create for 1.18.2 draws outlines, ghost blocks and Ponder scenes through a buffer source of its own (SuperRenderTypeBuffer, MultiBufferSource.immediateWithBuffers
+# with a map of render types); each type of the map keeps its own buffer (ClientCompat.immediateWithBuffers).
+# Run quiet and off the system drive:
+#   NOPERF=1 SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh create1182-outlines
+mods: 1.18.2 create-1.18.2-0.5.1
+wait 40
+cmd /gamemode creative
+cmd /time set noon
+cmd /weather clear
+cmd /gamerule doMobSpawning false
+cmd /fill -2 -60 5 2 -60 5 create:andesite_casing
+cmd /setblock -2 -59 5 create:cogwheel
+cmd /setblock 2 -59 5 create:brass_casing
+cmd /fill 0 -60 0 0 -60 2 minecraft:stone
+cmd /tp @s 0.5 -59 0.5 0 12
+wait 20
+# an outline with two face textures and two ghost blocks of different layers (drawn in the ghosts picture)
+expect ^shown$ :: (function(){try{var T=function(n){return Java.type(n);};var C=T('com.simibubi.create.CreateClient');var B=T('net.minecraft.world.level.block.Blocks');var X=T('com.simibubi.create.AllSpecialTextures');var A=T('net.minecraft.world.phys.AABB');var V=T('net.minecraft.world.phys.Vec3');C.OUTLINER.showAABB('lc1',new A(-2,-60,5,3,-59,6),2000).colored(0x68c586).lineWidth(0.0625).withFaceTextures(X.CHECKERED,X.HIGHLIGHT_CHECKERED);C.GHOST_BLOCKS.showGhostState('lc2',B.GLASS.defaultBlockState(),2000).at(-1,-58,5).alpha(0.75);C.GHOST_BLOCKS.showGhostState('lc3',B.OAK_LOG.defaultBlockState(),2000).at(1,-58,5).alpha(0.75);return 'shown';}catch(e){return String(e);}})()
+wait 20
+shot create1182-outlines
+# ghost blocks fade in only while the placement helper has a target (their alpha is multiplied with it): aim at the cogwheel with one in hand
+cmd /item replace entity @s weapon.mainhand with create:cogwheel
+cmd /tp @s 0.5 -59 2.5 33.7 17.3
+wait 30
+expect ^1(\.0)?$ :: Java.type('com.simibubi.create.foundation.placement.PlacementHelpers').getCurrentAlpha()
+shot create1182-ghosts
+# a Ponder scene
+expect ^PonderUI$ :: (function(){try{var T=function(n){return Java.type(n);};var C=T('com.simibubi.create.CreateClient');var B=T('net.minecraft.world.level.block.Blocks');var I=T('net.minecraft.core.registries.BuiltInRegistries').ITEM.get(T('net.minecraft.resources.ResourceLocation').parse('create:cogwheel'));var P=T('com.simibubi.create.foundation.ponder.ui.PonderUI');mc.setScreen(P.of(new (T('net.minecraft.world.item.ItemStack'))(I)));return mc.screen.getClass().getSimpleName();}catch(e){return String(e);}})()
+wait 160
+shot create1182-ponder
+expect ^PonderUI$ :: mc.screen==null?'closed':mc.screen.getClass().getSimpleName()
+js mc.setScreen(null); "closed"
+logabsent Error uploading pooled models|Missing elements in vertex|Not building|Already building|Reported exception thrown|NoSuchMethodError|AbstractMethodError|NoSuchFieldError

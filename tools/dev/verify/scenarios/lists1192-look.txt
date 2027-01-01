@@ -1,0 +1,18 @@
+# Three 1.19.2 screens: a list with its own renderBackground(pose) (asked before the list's background), a list with setRenderBackground(false) in a world,
+# and a screen with its own renderTooltip(pose, stack, x, y), whose super call must end in the game's tooltip and not in itself.
+#   SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh lists1192-look
+mods: 1.19.2 StructureCompass-1.19.2
+mods: 1.19.2 ImmersiveEngineering-1.19.2
+mods: 1.19.2 configured-2.1.1-1.19.2
+world: minecraft:flat
+wait 40
+expect ^LOADED all$ :: (function(){var L=Java.type('net.neoforged.fml.ModList').get(),m=['structurecompass','immersiveengineering','configured'].filter(function(i){return !L.isLoaded(i);});return 'LOADED '+(m.length?'without '+m.join(' '):'all');})()
+expect ^COMPASS OK$ :: (function(){try{var S=Java.type('com.mrbysco.structurecompass.client.screen.CompassScreen'),H=Java.type('net.minecraft.world.InteractionHand'),I=Java.type('net.minecraft.world.item.ItemStack'),R=Java.type('net.minecraft.resources.ResourceLocation'),A=Java.type('java.util.ArrayList');var l=new A();for(var i=0;i<30;i++)l.add(R.parse('minecraft:village_'+i));mc.setScreen(new S(H.MAIN_HAND,I.EMPTY,l));return 'COMPASS OK';}catch(e){return 'COMPASS '+e;}})()
+wait 20
+expect ^OWN true$ :: (function(){try{var f=mc.screen.getClass().getDeclaredField('structureWidget');f.setAccessible(true);return 'OWN '+(f.get(mc.screen) instanceof Java.type('org.kylebeep.legacyconnector.v1_19_2.migrate.LegacyListBackground1192'));}catch(e){return 'OWN '+e;}})()
+shot compass
+expect ^MANUAL OK$ :: (function(){try{var M=Java.type('blusunrize.immersiveengineering.api.ManualHelper');mc.setScreen(M.getManual().getGui());return 'MANUAL OK';}catch(e){return 'MANUAL '+e;}})()
+wait 20
+expect ^TOOLTIP asked=true drawn$ :: (function(){try{var T=Java.type('org.kylebeep.legacyconnector.v1_16_5.migrate.ItemTooltip1165'),P=Java.type('com.mojang.blaze3d.vertex.PoseStack'),I=Java.type('net.minecraft.world.item.ItemStack'),N=Java.type('net.minecraft.world.item.Items'),n=0;var d=Java.extend(Java.type('org.kylebeep.legacyconnector.v1_16_5.migrate.ItemTooltip1165$Drawing'),{at:function(x,y){n++;}});var st=new I(N.DIAMOND);T.draw(mc.screen,new P(),st,5,5,new d());return 'TOOLTIP asked='+T.asked(mc.screen)+(n===1?' drawn':' drawn '+n+' times');}catch(e){return 'TOOLTIP '+e;}})()
+logabsent StackOverflowError
+logabsent Exception.*(structurecompass|ManualScreen)

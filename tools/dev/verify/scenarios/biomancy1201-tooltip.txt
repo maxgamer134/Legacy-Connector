@@ -1,0 +1,9 @@
+# #728: a percent sign in a translated sentence. Biomancy's Acolyte armor says "+25% Acid Resistance"; the layer's rewrite of old printf translations took "% A" for
+# a conversion without an argument, and the tooltip read "+25NULLcid Resistance" ("% I" and "% R" of the epidermis line in the same way).
+failures: all
+mods: 1.20.1 biomancy-forge-1.20.1-2.9.0.1-alpha.0
+mods: 1.20.1 geckolib-forge-1.20.1-4.8.6
+wait 40
+expect ^\+25% Acid Resistance$ :: Java.type('net.minecraft.network.chat.Component').translatable('ability.biomancy.fleshkin_affinity.desc').getString()
+expect ^\+15% Resistance to harmful Status-Effects \+25% Injection Success -25% Injection Damage$ :: Java.type('net.minecraft.network.chat.Component').translatable('ability.biomancy.bio_alchemical_epidermis.desc').getString().replace(/\s+/g,' ')
+expect ^items=[1-9][0-9]* acid=[1-9][0-9]* broken=0 :: (function(){try{var B=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,S=Java.type('net.minecraft.world.item.ItemStack'),C=Java.type('net.minecraft.world.item.Item$TooltipContext'),F=Java.type('net.minecraft.world.item.TooltipFlag'),n=0,a=0,bad=[],it=B.keySet().iterator();while(it.hasNext()){var k=it.next();if(k.getNamespace()!='biomancy')continue;n++;var l=new S(B.get(k)).getTooltipLines(C.of(mc.level),mc.player,F.NORMAL);for(var i=0;i<l.size();i++){var t=l.get(i).getString();if(t.indexOf('+25% Acid Resistance')>=0)a++;if(/null/i.test(t))bad.push(k.getPath()+': '+t);}}return 'items='+n+' acid='+a+' broken='+bad.length+' '+bad.slice(0,5).join(' | ');}catch(e){return 'ERR '+e;}})()

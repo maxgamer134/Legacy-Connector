@@ -5,7 +5,7 @@ usage: python tools/dev/perf/jfr_report.py <file.jfr> [--top N] [--jfr <path to 
 
 For each thread group (server, render, meshing, worldgen, loading, other) prints
   - top self frames (the method on top of the stack) by CPU samples (jdk.ExecutionSample, plus jdk.NativeMethodSample ignored)
-  - top "first layer frame" (the first frame from the top whose class is in legacyconnector. or org.kylepitcock.legacyconnector.,
+  - top "first layer frame" (the first frame from the top whose class is in legacyconnector. or org.kylebeep.legacyconnector.,
     i.e. who in the layer is on the stack) by CPU samples, and the share of all samples of that group the layer is on the stack
   - the same by allocated bytes (jdk.ObjectAllocationSample weight) plus top allocated classes
   - GC totals (jdk.GarbageCollection sum of pauses, jdk.GCHeapSummary peak), monitor-enter contention (jdk.JavaMonitorEnter) by
@@ -19,7 +19,7 @@ import os
 import subprocess
 import sys
 
-LAYER = ("legacyconnector.", "org.kylepitcock.legacyconnector.")
+LAYER = ("legacyconnector.", "org.kylebeep.legacyconnector.")
 
 GROUPS = [
     ("server", ("Server thread",)),

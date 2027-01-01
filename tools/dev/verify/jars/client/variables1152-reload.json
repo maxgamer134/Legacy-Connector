@@ -1,0 +1,5 @@
+{"suite": "variables1152-reload",
+ "jars": [
+  {"line": ["1.15.2", "minecraft_expansion version 1.5.0"], "file": "minecraft_expansion version 1.5.0.jar", "project": "4R7g6lBU", "version": "ThrlEwLl", "size": 829092, "sha1": "773b97c578d0e07bdbdb5d0d08662ce70bf280fd", "sha512": "6e948ad676c3b2493b1f5989e79c51ac90688425db529acac7417644614e5d1007a62849b703a6b65aed6b5121e4b618d94c192ef086e4a1eadb591a754f5851", "url": "https://cdn.modrinth.com/data/4R7g6lBU/versions/ThrlEwLl/minecraft_expansion%20version%201.5.0.jar"}
+ ],
+ "missing": []}

@@ -1,0 +1,62 @@
+# Three builds made for Minecraft 1.3.1, in a folder of that release: 1.3.1 had other obfuscated names than 1.3.2 (docs/wiki/In-Between-Versions.md). Most 1.3.1 mods
+# are client mods, so this set runs here and not as a server suite. Each mod's main feature: a water creeper that blows up beside a player leaves water; an axe
+# takes the whole tree (mod_Timber's onTickInGame looks at the held item, its block at the logs above); Rei's map is drawn in a corner of the screen.
+# judge: four creepers in their own colours (water blue, fire red, ice pale, earth brown); a map with its frame in one corner, no broken picture over the rest.
+mods: 1.3.1 ElementalCreepers_v2.4_client_sp
+mods: 1.3.1 Timber_1.3.1
+mods: 1.3.1 [1.3.1]ReiMinimap_v3.2_05
+world: minecraft:flat
+wait 100
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set noon
+cmd /weather clear
+cmd /gamemode creative @s
+# the test world is peaceful, where no creeper stays
+cmd /difficulty easy
+# a wide floor: the ground of the flat world lies below y 0, where a map of 1.3 sees nothing
+cmd /fill -60 148 -60 60 148 60 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 5
+wait 20
+js lcT=Java.type; lcBP=lcT("net.minecraft.core.BlockPos"); lcBR=lcT("net.minecraft.core.registries.BuiltInRegistries"); lcOn=function(f){var o="";server.executeBlocking(function(){try{o=String(f(server.getPlayerList().getPlayers().get(0)));}catch(x){o="failed "+x;}});return o;}; lcMob=function(n){var k=lcBR.ENTITY_TYPE.keySet().stream().filter(function(i){return String(i).replace(/[^a-z]/g,"").indexOf(n)>=0&&!/spawn_egg/.test(String(i));}).findFirst().orElse(null);return k==null?null:String(k);}; lcSummon=function(n,at,tag){var k=lcMob(n);if(k==null)return "absent";server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),"summon "+k+" "+at+" "+tag);return "sent";}; "ok"
+expect ^CREEPERS sent sent sent sent$ :: lcOn(function(p){return "CREEPERS "+["watercreeper","firecreeper","icecreeper","earthcreeper"].map(function(n,i){return lcSummon(n,(3.5-i*2)+" 149 5.5","{NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f]}");}).join(" ");})
+wait 60
+expect ^ALIVE 4$ :: (function(){var n=0;mc.level.entitiesForRendering().forEach(function(e){if(/creeper/.test(String(lcBR.ENTITY_TYPE.getKey(e.getType()))))n++;});return "ALIVE "+n;})()
+shot between13-creepers-map
+# the mod's own skins (EntityLiving.texture): water, fire and ice are not the game's green creeper
+expect ^SKINS own own own \d :: (function(){var g=lcT("net.minecraft.client.Screenshot").takeScreenshot(mc.getMainRenderTarget()),s=[];var f=[[166,200],[260,288],[352,380]].map(function(b){var n=0,a=0;for(var x=b[0];x<b[1];x++)for(var y=156;y<230;y++){var c=g.getPixelRGBA(x,y),r=c&255,h=(c>>8)&255,l=(c>>16)&255;a++;if(h>r+20&&h>l+20)n++;}s.push((n/a).toFixed(2));return n/a<0.1?"own":"green";});g.close();return "SKINS "+f.join(" ")+" "+s.join(" ");})()
+wait 100
+# Rei's map: the picture with it and without it, the corner that differs most
+js lcShot=function(){return lcT("net.minecraft.client.Screenshot").takeScreenshot(mc.getMainRenderTarget());}; lcRei=lcT("reifnsk.minimap.ReiMinimap"); lcEnable=lcRei.class.getDeclaredField("enable"); lcEnable.setAccessible(true); lcWas=lcEnable.getBoolean(lcRei.instance); lcWith=lcShot(); lcEnable.setBoolean(lcRei.instance,false); "enabled "+lcWas
+wait 10
+expect ^MAP drawn :: (function(){var now=lcShot(),w=now.getWidth(),h=now.getHeight(),best=0;[[0,0],[0.7,0],[0,0.6],[0.7,0.6]].forEach(function(c){var n=0;for(var x=Math.floor(w*c[0]);x<w*(c[0]+0.3);x++)for(var y=Math.floor(h*c[1]);y<h*(c[1]+0.4);y++)if(now.getPixelRGBA(x,y)!=lcWith.getPixelRGBA(x,y))n++;best=Math.max(best,n/(w*h*0.12));});now.close();lcEnable.setBoolean(lcRei.instance,true);return "MAP "+(best>0.05?"drawn ":"missing ")+best.toFixed(3);})()
+# taken away, not killed: a killed one may leave a ghost creeper, which blows up beside the player
+js lcOn(function(p){var all=[];server.overworld().getAllEntities().forEach(function(e){if(e!=p)all.push(e);});all.forEach(function(e){e.discard();});return "TAKEN "+all.length;})
+wait 30
+# a tree of six logs: the lowest one is taken with an iron axe
+cmd /fill 3 149 3 3 154 3 minecraft:oak_log
+cmd /gamerule doMobSpawning false
+cmd /effect give @s minecraft:resistance 120 4 true
+cmd /gamemode survival @s
+cmd /clear @s
+cmd /item replace entity @s hotbar.0 with minecraft:iron_axe
+slot 0
+wait 20
+# what the mod goes by, for the log: the axe flag of its client tick, the ids it compares, the hook of the game's log
+js (function(){var o=[],t=function(n,f){try{o.push(n+"="+f());}catch(x){o.push(n+"!"+x);}},V="legacyconnector.v1_7_10.net.minecraft.",F="legacyconnector.v1_6_4.facade.net.minecraft.",X="legacyconnector_extra.mod_timber.root.";t("axe",function(){return lcT(X+"BlockTimberTree").isAxe;});t("axes",function(){return lcT(X+"mod_Timber").axes;});t("single",function(){return lcT(V+"client.Minecraft").getMinecraft().isSingleplayer();});t("held",function(){var m=lcT(V+"client.Minecraft");return lcT(F+"item.ItemStack").mcc$get$itemID(m.mcc$get$thePlayer(m.getMinecraft()).getCurrentEquippedItem());});t("key",function(){return lcT("legacyconnector.v1_7_10.org.lwjgl.input.Keyboard").isKeyDown(46);});t("log",function(){return lcT(F+"block.Block").mcc$get$blockID(lcT(V+"init.Blocks").log);});t("methods",function(){var r=[];Java.from(lcT(X+"BlockTimberTree").class.getDeclaredMethods()).forEach(function(m){r.push(m.getName()+"/"+m.getParameterCount());});return r.join(",");});t("world",function(){return lcOn(function(p){var w=lcT(V+"world.World").mcc$wrap(server.overworld());return lcT(F+"world.IBlockAccess").getBlockId(w,3,150,3)+" "+server.overworld().getBlockState(new lcBP(3,150,3));});});log.info("TIMBER "+o.join(" | "));return o.join(" | ");})()
+# felled once and then compared: "expect" asks again until it fits, which would take a second log
+js (function(){lcTree1=lcOn(function(p){var L=server.overworld(),c=function(){var n=0;for(var y=149;y<155;y++)if(!L.getBlockState(new lcBP(3,y,3)).isAir())n++;return n;};var before=c(),b=p.gameMode.destroyBlock(new lcBP(3,149,3));return "LOGS "+before+" "+b+" "+c();});log.info("TREE "+lcTree1);return lcTree1;})()
+expect ^LOGS 6 true 0$ :: lcTree1
+# without an axe only the log that was hit goes
+cmd /fill 3 149 3 3 154 3 minecraft:oak_log
+cmd /clear @s
+wait 20
+js (function(){lcTree2=lcOn(function(p){var L=server.overworld(),c=function(){var n=0;for(var y=149;y<155;y++)if(!L.getBlockState(new lcBP(3,y,3)).isAir())n++;return n;};var before=c(),b=p.gameMode.destroyBlock(new lcBP(3,149,3));return "LOGS "+before+" "+b+" "+c();});log.info("TREE "+lcTree2);return lcTree2;})()
+expect ^LOGS 6 true 5$ :: lcTree2
+cmd /fill 3 149 3 3 154 3 minecraft:air
+# the creeper walks up to a player in survival mode and blows up: water where it stood
+cmd /effect give @s minecraft:resistance 60 4 true
+expect ^WATER 0 sent$ :: lcOn(function(p){var L=server.overworld(),n=0;for(var x=-8;x<9;x++)for(var y=148;y<153;y++)for(var z=-8;z<13;z++)if(!L.getFluidState(new lcBP(x,y,z)).isEmpty())n++;return "WATER "+n+" "+lcSummon("watercreeper","0.5 149 3.5","{PersistenceRequired:1b}");})
+wait 140
+expect ^WATER [1-9]\d* gone$ :: lcOn(function(p){var L=server.overworld(),n=0,e=0;for(var x=-8;x<9;x++)for(var y=148;y<153;y++)for(var z=-8;z<13;z++)if(!L.getFluidState(new lcBP(x,y,z)).isEmpty())n++;L.getAllEntities().forEach(function(m){if(/creeper/.test(String(lcBR.ENTITY_TYPE.getKey(m.getType()))))e++;});return "WATER "+n+(e==0?" gone":" still "+e);})
+shot between13-water

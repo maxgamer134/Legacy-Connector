@@ -50,7 +50,7 @@ if (G.c && (tick == 10 || tick == 340)) {
     var blk = R.BLOCK.get(RL.parse("apocalypse_craft:debuglootspawner"));
     var cl = blk.getClass().getClassLoader();
     log.info("APOC loader " + cl + " blk=" + blk.getClass());
-    var W = Java.type("org.kylepitcock.legacyconnector.v1_12_2.bridge.WorldBridge1122").wrap(lvl);
+    var W = Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122").wrap(lvl);
     var MV = java.lang.Class.forName("apocalypse_craft.ApocalypseCraftVariables$MapVariables", true, cl);
     try { var mv = MV.getMethod("get", W.getClass().getSuperclass() == null ? W.getClass() : java.lang.Class.forName("legacyconnector.v1_12_2.net.minecraft.world.World")).invoke(null, W); log.info("APOC mapvars devmode=" + MV.getField("DevMode").get(mv)); } catch (e) { var ce = e.getCause ? e.getCause() : e; log.info("APOC mapvars failed " + e); if (e.javaException && e.javaException.getCause()) e.javaException.getCause().printStackTrace(); }
   } catch (e) { log.info("APOC loader probe failed " + e); }

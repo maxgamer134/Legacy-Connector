@@ -1,0 +1,23 @@
+# ChromatiCraft's biome painter (1.7.10) draws its map cell by cell: 129 x 129 rectangles a frame once the map is filled, 129 more with every frame
+# after it opens. Consecutive rectangles go to the graphics card together (perf.screenRectangles): the number of draws a frame stays small, and the
+# picture is the one drawn rectangle by rectangle (compare the two shots).
+#   SEARCH_EXTRA=<folder with the two jars> tools/dev/verify-client.sh chromaticraft1710-painter
+mods: 1.7.10 ChromatiCraft
+mods: 1.7.10 DragonAPI
+cmd /gamemode creative @s
+cmd /time set noon
+cmd /gamerule doDaylightCycle false
+cmd /tp @s 0.5 150 -2.5 0 35
+cmd /fill -6 149 -6 6 149 8 minecraft:stone
+wait 100
+expect ^TOOLS :: (function(){T=function(n){try{return Java.type(n);}catch(e){return Java.type('java.lang.Class').forName(n,true,Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader()).static;}};H=function(){var M=Java.type('java.lang.management.ManagementFactory').getPlatformMBeanServer(),O=Java.type('java.lang.Object[]'),S=Java.type('java.lang.String[]'),a=new O(1),s=new S(1);a[0]=new S(0);s[0]='[Ljava.lang.String;';var t=String(M.invoke(new (Java.type('javax.management.ObjectName'))('com.sun.management:type=DiagnosticCommand'),'gcClassHistogram',a,s)),r={};t.split('\n').forEach(function(l){var m=/^\s*\d+:\s+(\d+)\s+(\d+)\s+(\S+)/.exec(l);if(m)r[m[3]]=+m[1];});return r;};D=function(a,b){return Object.keys(b).map(function(k){return [k,b[k]-(a[k]||0)];}).filter(function(x){return x[1]>200&&!/nashorn|java\.lang\.invoke|DirectMethodHandle|LambdaForm/.test(x[0]);}).sort(function(x,y){return y[1]-x[1];}).slice(0,25).map(function(x){return x[0]+' +'+x[1];}).join(', ');};F=function(){var n=mc.getFrameTimeNs();return mc.getFps()+' fps '+Math.round(n/10000)/100+' ms';};h0=H();return 'TOOLS '+Object.keys(h0).length+' classes '+F();})()
+expect ^PAINTER .*Painter :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var w=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(server.overworld()),t=T('Reika.ChromatiCraft.Registry.ChromaTiles').BIOMEPAINTER;w.setBlock(0,150,0,t.getBlock(),t.getBlockMetadata(),3);return 'PAINTER '+w.getTileEntity(0,150,0);}})).get();})()
+wait 40
+expect ^OPEN0 .*GuiBiomeChanger :: (function(){var w=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').getMinecraft();var t=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').mcc$get$theWorld(w).getTileEntity(0,150,0);w.displayGuiScreen(new (T('Reika.ChromatiCraft.GUI.Tile.GuiBiomeChanger'))(Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').mcc$get$thePlayer(w),t));return 'OPEN0 '+Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').mcc$get$currentScreen(w)+' '+F();})()
+wait 400
+expect ^TOGETHER \d{1,3} draws :: 'TOGETHER '+(function(){var D=Java.type('org.kylebeep.legacyconnector.v1_7_10.client.DrawStats').class,g=function(n,o){var f=D.getDeclaredField(n);f.setAccessible(true);return f.get(o);},l=g('LIVE',null);return Math.round(g('uploads',l)/Math.max(1,g('frames',l)))+' draws '+F();})()
+shot painter-together
+expect ^off$ :: (function(){Java.type('org.kylebeep.legacyconnector.v1_7_10.client.GuiHold').on=false;return 'off';})()
+wait 260
+expect ^SINGLE \d{5} draws :: 'SINGLE '+(function(){var D=Java.type('org.kylebeep.legacyconnector.v1_7_10.client.DrawStats').class,g=function(n,o){var f=D.getDeclaredField(n);f.setAccessible(true);return f.get(o);},l=g('LIVE',null);return Math.round(g('uploads',l)/Math.max(1,g('frames',l)))+' draws '+F();})()
+shot painter-single

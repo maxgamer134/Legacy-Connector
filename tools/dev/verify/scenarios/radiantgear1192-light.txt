@@ -1,0 +1,32 @@
+# Radiant Gear with the native Curios and RyoamicLights: a lantern worn in a curio slot (Enigmatic Legacy brings the slot) lights up the player, a stone there does not.
+failures: all
+mods: 1.19.2 radiantgear-forge-2.0.4+1.19.2
+mods: . curios-neoforge-9.5.1
+mods: . RyoamicLights-neoforge-0.2.11+mc1.21.1.jar
+mods: . ObsidianUI-neoforge-0.2.9+mc1.21.1.jar
+mods: 1.19.2 EnigmaticLegacy-2.26.5
+mods: . caelus-neoforge-7.0.1+1.21.1.jar
+mods: . Patchouli-1.21.1-93-NEOFORGE.jar
+world: minecraft:flat
+expect ^LOADED true true true$ :: 'LOADED'+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('radiantgear')+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('curios')+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('ryoamiclights')
+cmd /gamemode creative @s
+cmd /fill -12 148 -12 12 148 12 minecraft:smooth_stone
+cmd /fill -12 149 -12 12 158 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 15
+cmd /clear @s
+wait 20
+cmd /time set midnight
+cmd /curios replace charm 0 @s with minecraft:stone
+wait 20
+expect ^LIGHT 0$ :: 'LIGHT '+Java.type('org.thinkingstudio.ryoamiclights.api.DynamicLightHandlers').getLuminanceFrom(mc.player)
+wait 10
+shot dark
+cmd /curios replace charm 0 @s with minecraft:lantern
+wait 20
+expect ^LIGHT 1[0-5]$ :: 'LIGHT '+Java.type('org.thinkingstudio.ryoamiclights.api.DynamicLightHandlers').getLuminanceFrom(mc.player)
+wait 20
+wait 10
+shot lit
+logabsent An exception was thrown in the code of legacy 1.19.2 mod
+logabsent NoSuchFieldError
+logabsent NoSuchMethodError

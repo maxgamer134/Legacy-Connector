@@ -1,0 +1,16 @@
+# A 1.12.2 teleporter that reads no block: it puts the traveller over land nobody has made, 3000 blocks from the arrival. 1.12.2 loaded the chunk the player
+# stands in after the teleporter (PlayerList.preparePlayer), so the player stands on the ground of the new world and does not fall out of it.
+#   SEARCH_EXTRA=<folder with the Twilight Forest jar for 1.12.2> tools/dev/verify-client.sh teleporter-unread1122
+mods: 1.12.2 twilightforest-1.12.2
+world: minecraft:normal
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /tp @s 0.5 200 0.5 0 0
+wait 60
+expect ^UNREAD twilightforest:twilight_forest at 3000 150 3000 chunk true$ :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),I=Java.type('legacyconnector.v1_12_2.net.minecraftforge.common.util.ITeleporter'),t=new (Java.extend(I))({placeEntity:function(w,e,yaw){e.setLocationAndAngles(3000.5,150,3000.5,yaw,0);},isVanilla:function(){return false;}});Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122').wrap(p).changeDimension(7,t);r='UNREAD '+p.level().dimension().location()+' at '+Math.floor(p.getX())+' '+Math.floor(p.getY())+' '+Math.floor(p.getZ())+' chunk '+(p.serverLevel().getChunkSource().getChunkNow(p.chunkPosition().x,p.chunkPosition().z)!=null);}catch(e){r='UNREAD failed '+e;}});return r;})()
+cmd /effect give @s minecraft:resistance 600 4 true
+cmd /gamemode survival @s
+js LOW=9999; "ready"
+expect within 120 ^STANDS y [1-9][0-9]* low [1-9][0-9]* alive true$ :: (function(){var p=mc.player,s=server.getPlayerList().getPlayers().get(0);if((''+mc.level.dimension().location()).indexOf('twilight')<0)return 'not there';LOW=Math.min(LOW,p.getY(),s.getY());return (mc.screen==null&&(p.onGround()||p.isInWater())&&Math.abs(s.getY()-p.getY())<3?'STANDS':'waiting')+' y '+Math.floor(p.getY())+' low '+Math.floor(LOW)+' alive '+p.isAlive();})()
+shot teleporter-unread1122
+logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|Reported exception thrown)

@@ -1,0 +1,1 @@
+P("horses after restart", function () { var s = ""; var it = level.getAllEntities().iterator(); while (it.hasNext()) { var e = it.next(); if (e.getType() === T("net.minecraft.world.entity.EntityType").HORSE) s += "\n   " + e.getUUID() + " " + e.position() + " " + tol(e); } return s; });

@@ -1,0 +1,6 @@
+{"suite": "thermal1201-fishing-loot",
+ "jars": [
+  {"line": ["1.20.1", "cofh_core-1.20.1-11.0.2"], "file": "cofh_core-1.20.1-11.0.2.56.jar", "project": "OWSRM4vD", "version": "kglS53Hd", "size": 1509649, "sha1": "6f7c0056fece31bf393df450d79482810ed444af", "sha512": "5a62bc6dcaaf3cf77234f3e0559eb6d2ec7db05b39feeba56dbdd46f3378aec6d97bd2078e220fe33891384abc40e1a705affe9d77ae4e35cf60185e07c11a73", "url": "https://cdn.modrinth.com/data/OWSRM4vD/versions/kglS53Hd/cofh_core-1.20.1-11.0.2.56.jar"},
+  {"line": ["1.20.1", "thermal_foundation-1.20.1-11.0.6"], "file": "thermal_foundation-1.20.1-11.0.6.70.jar", "project": "Xvg6q5Wp", "version": "44ilyZbi", "size": 4549423, "sha1": "7c1fbd79c9bda7478560faa886eaadf0dd8d181f", "sha512": "721908e776fa037c6b4e7a229f453b7e50efb62a935bfa67d4ee3ac68fbdf860e615b5cf54b0d2221504dd7c736e3d70659c3ea4a0abaa7e688ce5acdb98f87f", "url": "https://cdn.modrinth.com/data/Xvg6q5Wp/versions/44ilyZbi/thermal_foundation-1.20.1-11.0.6.70.jar"}
+ ],
+ "missing": []}

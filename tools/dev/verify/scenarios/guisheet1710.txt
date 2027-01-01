@@ -1,0 +1,22 @@
+# KyleBeep/Legacy-Connector#797: Spongebob Mod (1.7.10, MCreator). 1. The main menu's buttons were not the mod's: it paints them on its own textures/gui/widgets.png, a sheet the
+# game no longer reads. 2. A flat mob showed its front and its back mixed as a dither. From a test mod of our own with both (tools/dev/verify/gen_gui_sheet_mod.py), as the
+# mod is not on Modrinth.
+# Run: py -3 tools/dev/verify/gen_gui_sheet_mod.py <dir>; SEARCH_EXTRA=<dir> tools/dev/verify-client.sh guisheet1710
+# judge: guisheet-buttons: a menu whose buttons are green on the left half and orange on the right half, wide and narrow ones.
+# judge: guisheet-flatman: an all red flat figure (no blue dots) above a violet hotbar.
+mods: 1.7.10 lctestsheets-1.0
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /time set noon
+cmd /gamemode creative @s
+cmd /tp @s 0.5 -60 0.5 0 10
+expect ^SPRITES 400x40 400x40 16x40 364x44 selection 24$ :: (function(){var R=Java.type('net.minecraft.resources.ResourceLocation'),g=mc.getGuiSprites();function s(n){var c=g.getSprite(R.withDefaultNamespace(n)).contents();return c.width()+'x'+c.height();}return 'SPRITES '+s('widget/button')+' '+s('widget/button_highlighted')+' '+s('widget/slider_handle')+' '+s('hud/hotbar')+' selection '+s('hud/hotbar_selection').split('x')[0];})()
+cmd /summon lctestsheets:flatman 0.5 -60 3.5 {NoAI:1b,Silent:1b,Rotation:[180f,0f]}
+wait 40
+expect ^ONE SIDE true :: (function(){var i=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),r=0,b=0;for(var y=0;y<i.getHeight();y+=1)for(var x=0;x<i.getWidth();x+=1){var c=i.getPixelRGBA(x,y),R=c&255,G=(c>>8)&255,B=(c>>16)&255;if(R>60&&G<20&&B<20)r++;if(B>60&&G<20&&R<20)b++;}i.close();return 'ONE SIDE '+(Math.max(r,b)>1000&&Math.min(r,b)==0)+' red '+r+' blue '+b;})()
+shot guisheet-flatman
+expect ^MENU :: (function(){mc.setScreen(new (Java.type('net.minecraft.client.gui.screens.PauseScreen'))(true));return 'MENU '+(mc.screen!=null);})()
+wait 10
+shot guisheet-buttons
+logabsent legacy mod .* could not be read|NoSuchFieldError|NoSuchMethodError

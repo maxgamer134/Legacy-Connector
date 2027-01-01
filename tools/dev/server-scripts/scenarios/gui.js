@@ -1,9 +1,9 @@
 var Y0 = 150, X0 = 2000, Z0 = 2000;
 var LB = Java.type("legacyconnector.v1_7_10.net.minecraft.init.Blocks");
 var LItems = Java.type("legacyconnector.v1_7_10.net.minecraft.init.Items");
-var GB = Java.type("org.kylepitcock.legacyconnector.v1_7_10.bridge.GuiBridge");
-var LM = Java.type("org.kylepitcock.legacyconnector.v1_7_10.gui.LegacyMenu");
-var EB = Java.type("org.kylepitcock.legacyconnector.v1_7_10.bridge.EntityBridge");
+var GB = Java.type("org.kylebeep.legacyconnector.v1_7_10.bridge.GuiBridge");
+var LM = Java.type("org.kylebeep.legacyconnector.v1_7_10.gui.LegacyMenu");
+var EB = Java.type("org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge");
 var LW = Java.type("legacyconnector.v1_7_10.net.minecraft.world.World");
 var M = Java.type("Reika.RotaryCraft.Registry.MachineRegistry");
 var NAMES = Java.from(M.values()).map(function (m) { return m.name(); });

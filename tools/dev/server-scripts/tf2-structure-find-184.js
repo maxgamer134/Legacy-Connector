@@ -1,6 +1,6 @@
 // #184: where does the TF2 mod's MapGenStructure (MannCoBuilding / TF2 base) start? Calls the generators' own startAt over a chunk grid.
 // usage: LIBS=lib tools/dev/run-server-script.sh tools/dev/server-scripts/tf2-structure-find-184.js 400 100
-var WB = T("org.kylepitcock.legacyconnector.v1_12_2.bridge.WorldBridge1122");
+var WB = T("org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122");
 if (typeof S === "undefined") {
   S = { n: 0 };
   "";
@@ -12,7 +12,7 @@ if (typeof S === "undefined") {
     var CL = null;
     server.overworld().getAllEntities();
     var cls = Java.type("java.lang.Class");
-    var ldr = T("org.kylepitcock.legacyconnector.v1_12_2.bridge.EntityBridge1122").class.getClassLoader();
+    var ldr = T("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122").class.getClassLoader();
     var mod = null;
     var loaders = [ldr, T("java.lang.Thread").currentThread().getContextClassLoader()];
     var TF = null;

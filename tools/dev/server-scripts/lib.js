@@ -23,7 +23,7 @@ function realPlayer(name) {
   server.getPlayerList().placeNewPlayer(conn, sp, cookie);
   return sp;
 }
-function legacy(e) { return T("org.kylepitcock.legacyconnector.v1_7_10.bridge.EntityBridge").wrap(e); }
+function legacy(e) { return T("org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge").wrap(e); }
 function lworld(level) { return T("legacyconnector.v1_7_10.net.minecraft.world.World").mcc$wrap(level); }
 function P(label, fn) {
   try { var r = fn(); return label + ": " + (r === undefined ? "ok" : r) + "\n"; }

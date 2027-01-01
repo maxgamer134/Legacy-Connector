@@ -1,0 +1,31 @@
+# The set of tinkers1122-native-foundry with the original 1.12.2 Tinkers' Construct itself and no native one: it fills its own melting table, so Ender IO's
+# casting is there once, and the layer adds nothing to it. Tool parts are left out of the check for doubles: their material is only in their tag.
+# Two sorts of melting are there twice in the original too: nickel (integrated by Tinkers and by an add-on) and the balls (Tinkers works 30 mB out of the crafting
+# recipe, Ender IO registers its own 30 mB without looking). Nothing else is, and no casting.
+# Run: SEARCH_EXTRA=<folder of these jars> tools/dev/verify-client.sh tinkers1122-original-casting
+mods: 1.12.2 TConstruct-1.12.2-2.13.0.183.jar
+mods: 1.12.2 Mantle-1.12-1.3.3.55.jar
+mods: 1.12.2 plustic-9.2.1-original-mc1.12.2.jar
+mods: 1.12.2 Ceramics-1.12-1.3.7.jar
+mods: 1.12.2 EnderCore-1.12.2-0.5.78.jar
+mods: 1.12.2 EnderIO-1.12.2-5.3.72.jar
+mods: 1.12.2 LucraftCore-1.12.2-2.4.17.jar
+world: minecraft:flat
+wait 40
+expect ^ORIGINAL balls=[1-9]\d* castsMade=[1-9]\d* melting=true twice=(melt nickel \d+ lucraftcore:\w+@0,|melt \w+ 30 enderio:item_alloy_ball@\d,|; )*$ :: (function(){var out='not run';server.executeBlocking(function(){try{var TR=null;for(var n of ['slimeknights.tconstruct.library.TinkerRegistry','legacyconnector_relocated.sbs_1_12_2.slimeknights.tconstruct.library.TinkerRegistry']){try{TR=Java.type(n);break;}catch(x){}} var seen={},twice=[],balls=0,made=0,melt={},m=0; for(var r of TR.getAllTableCastingRecipes()){if(!r.getResult||!r.cast)continue;var o;try{o=r.getResult();}catch(x){continue;}if(o==null||o.isEmpty())continue;var k=String(o.getItem().getRegistryName())+'@'+o.getMetadata(),c=[];for(var i of r.cast.getInputs())c.push(i.getItem().getRegistryName()+'@'+i.getMetadata()); if(/^enderio:.*ball/.test(k))balls++;else if(k=='tconstruct:cast_custom@2'&&/enderio:.*ball/.test(c.join()))made++;else continue;var q=k+' '+c.join()+' '+r.getFluid().getFluid().getName();if(seen[q])twice.push(q);seen[q]=1;} for(var r of TR.getAllMeltingRecipies()){m++;var q=r.output.getFluid().getName()+' '+r.output.amount+' ';var part=false;for(var i of r.input.getInputs()){if(i.hasTagCompound())part=true;q+=i.getItem().getRegistryName()+'@'+i.getMetadata()+',';}if(part)continue;if(melt[q]&&!/ $/.test(q))twice.push('melt '+q);melt[q]=1;} out='ORIGINAL balls='+balls+' castsMade='+made+' melting='+(m>0)+' twice='+twice.join('; ');}catch(e){out='ERR '+e+' '+(e.stack||'').slice(0,300);}});log.info(out);return out;})()
+# cast in Tinkers' own tables: the gem cast and the metal of each recipe, poured through the table's fluid handler
+cmd /fill -5 150 -1 5 150 8 minecraft:smooth_stone
+cmd /fill -5 151 6 5 151 6 tconstruct:casting[meta=0]
+cmd /gamemode creative
+cmd /clear @s
+cmd /tp @s 0.5 153 2.5 0 45
+wait 20
+expect ^POURED 10 of 10 :: (function(){var out='not run';server.executeBlocking(function(){try{var TR=null;for(var n of ['slimeknights.tconstruct.library.TinkerRegistry','legacyconnector_relocated.sbs_1_12_2.slimeknights.tconstruct.library.TinkerRegistry']){try{TR=Java.type(n);break;}catch(x){}} var W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(server.overworld()),BP=Java.type('legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos'),MP=Java.type('net.minecraft.core.BlockPos'); var name=function(i){return i==null||i.isEmpty()?'nothing':String(i.getItem().getRegistryName())+'@'+i.getMetadata();}; var CAP=Java.type('legacyconnector.v1_12_2.net.minecraftforge.fluids.capability.CapabilityFluidHandler').FLUID_HANDLER_CAPABILITY,l=[],ok=0,all=[]; for(var r of TR.getAllTableCastingRecipes()){if(!r.getResult||!r.cast)continue;var o;try{o=r.getResult();}catch(x){continue;}if(/^enderio:.*ball/.test(name(o)))l.push(r);} for(var i=0;i<l.length&&i<11;i++){var T=W.getTileEntity(BP.mcc$of(new MP(-5+i,151,6))),c=null;for(var q of l[i].cast.getInputs()){c=q.copy();break;}T.setInventorySlotContents(0,c);var f=l[i].getFluid().copy(),n=T.getCapability(CAP,null).fill(f,true);if(n==f.amount)ok++;all.push(name(l[i].getResult())+'='+n+'/'+f.amount+' '+f.getFluid().getName()+' in '+name(c));} out='POURED '+ok+' of '+l.length+' '+all.join(', ');}catch(e){out='ERR '+e+' '+(e.stack||'').slice(0,300);}});log.info(out);return out;})()
+wait 10
+shot original-pouring
+expect within 60 ^CASTBALLS 10 kinds=10 castsKept=10 :: (function(){var out='not run';server.executeBlocking(function(){try{var TR=null;for(var n of ['slimeknights.tconstruct.library.TinkerRegistry','legacyconnector_relocated.sbs_1_12_2.slimeknights.tconstruct.library.TinkerRegistry']){try{TR=Java.type(n);break;}catch(x){}} var W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(server.overworld()),BP=Java.type('legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos'),MP=Java.type('net.minecraft.core.BlockPos'); var name=function(i){return i==null||i.isEmpty()?'nothing':String(i.getItem().getRegistryName())+'@'+i.getMetadata();}; var n=0,kept=0,all={};for(var i=0;i<11;i++){var T=W.getTileEntity(BP.mcc$of(new MP(-5+i,151,6))),o=name(T.getStackInSlot(1));if(/^enderio:.*ball/.test(o)){n++;all[o]=1;if(name(T.getStackInSlot(0))=='tconstruct:cast_custom@2')kept++;}} out='CASTBALLS '+n+' kinds='+Object.keys(all).length+' castsKept='+kept+' '+Object.keys(all).join(',');}catch(e){out='ERR '+e+' '+(e.stack||'').slice(0,300);}});log.info(out);return out;})()
+wait 10
+shot original-tinkers
+logabsent The melting table of the Tinkers' Construct 1.12.2 API
+logabsent Item used in (cast|Smeltery) recipe '(?!.*ores=\[\]).*doesn't smelt into a fluid
+logabsent Exception in legacy event handler

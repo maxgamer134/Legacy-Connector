@@ -20,7 +20,7 @@ kinds = args[1:] or ["blocks", "items", "entities", "tiles", "itemblocks", "ench
 show_all = "--all" in sys.argv
 legacy = os.path.join(repo, "loader/src/main/resources/legacyconnector/legacy/1.7.10")
 shimroot = os.path.join(repo, "src/main/java/legacyconnector/v1_7_10")
-bridge = os.path.join(repo, "src/main/java/org/kylepitcock/legacyconnector/v1_7_10/bridge")
+bridge = os.path.join(repo, "src/main/java/org/kylebeep/legacyconnector/v1_7_10/bridge")
 
 IMPORTANT_BLOCK = {
     "getCollisionBoundingBoxFromPool", "getSelectedBoundingBoxFromPool", "isCollidable", "canCollideCheck", "setBlockBoundsBasedOnState",
@@ -166,10 +166,10 @@ def listed(label, files, pattern, pkg, base, real_of=None):
 
 S = "src/main/java/"
 if "tiles" in kinds:
-    listed("tiles", [S + "org/kylepitcock/legacyconnector/v1_7_10/bridge/TileEntityBridge.java"], r"new (?:[\w.]+\.)?(TileEntity\w+)\(",
+    listed("tiles", [S + "org/kylebeep/legacyconnector/v1_7_10/bridge/TileEntityBridge.java"], r"new (?:[\w.]+\.)?(TileEntity\w+)\(",
            "net/minecraft/tileentity/", "net/minecraft/tileentity/TileEntity")
 if "itemblocks" in kinds:
-    listed("itemblocks", [S + "org/kylepitcock/legacyconnector/v1_7_10/bridge/ItemBridge.java"], r"(Item(?:Block|MultiTexture|Cloth|Slab|Leaves|Colored|LilyPad|DoublePlant|AnvilBlock|Piston|Snow|BlockWithMetadata))",
+    listed("itemblocks", [S + "org/kylebeep/legacyconnector/v1_7_10/bridge/ItemBridge.java"], r"(Item(?:Block|MultiTexture|Cloth|Slab|Leaves|Colored|LilyPad|DoublePlant|AnvilBlock|Piston|Snow|BlockWithMetadata))",
            "net/minecraft/item/", "net/minecraft/item/Item")
 if "enchantments" in kinds:
     listed("enchantments", [S + "legacyconnector/v1_7_10/net/minecraft/enchantment/Enchantment.java"], r"new (Enchantment\w+)\(",

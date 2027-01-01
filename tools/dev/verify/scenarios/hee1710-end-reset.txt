@@ -1,0 +1,130 @@
+# Hardcore Ender Expansion 1.8.6 (1.7.10): its temple ritual sends everybody out of the End, has the dimension unloaded, deletes DIM1 and starts
+# over with a new dragon (TempleEvents). legacy.unloadGameDimensions, on by default. The ritual is held as a player does: the item is used with the
+# egg in the inventory, the egg is put on the altar. Only the dragon's death is written into the mod's save instead of a fight.
+#   1. another mod's plain request (DimensionManager.unloadWorld(1)) loses nothing
+#   2. setting off: the item says it is disabled, nothing is used up, and an egg on the altar starts nothing
+#   3. on, with a chunk kept loaded in the End: the End is new, the mod's dragon is alive again, and the new End is saved like any other
+#   4. on, and the world is left while the players are being sent out: the reset goes on when the world is opened again
+mods: 1.7.10 HardcoreEnderExpansion
+wait 60
+cmd /gamemode survival
+cmd /effect give @s minecraft:resistance infinite 255 true
+cmd /effect give @s minecraft:slow_falling infinite 0 true
+cmd /effect give @s minecraft:saturation infinite 0 true
+cmd /gamerule doMobSpawning false
+# 1
+expect ^marked$ :: (function(){var out='not run';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos');var B=Java.type('net.minecraft.world.level.block.Blocks');var END=Java.type('net.minecraft.world.level.Level').END;var MAP=server.forgeGetWorldMap();server.getLevel(END).setBlockAndUpdate(new BP(1608,120,1608),B.DIAMOND_BLOCK.defaultBlockState());out='marked';}catch(e){out='failed '+e;}});return out;})()
+wait 20
+expect ^asked$ :: (function(){var out='not run';server.executeBlocking(function(){try{var DM=Java.type('legacyconnector.v1_7_10.net.minecraftforge.common.DimensionManager');DM.unloadWorld(1);out='asked';}catch(e){out='failed '+e;}});return out;})()
+expect within 40 ^in the map=false getWorld=null$ :: (function(){var out='not run';server.executeBlocking(function(){try{var END=Java.type('net.minecraft.world.level.Level').END;var MAP=server.forgeGetWorldMap();var DM=Java.type('legacyconnector.v1_7_10.net.minecraftforge.common.DimensionManager');out='in the map='+MAP.containsKey(END)+' getWorld='+DM.getWorld(1);}catch(e){out='failed '+e;}});return out;})()
+expect ^there Block\{minecraft:diamond_block\}$ :: (function(){var out='not run';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos');var B=Java.type('net.minecraft.world.level.block.Blocks');var END=Java.type('net.minecraft.world.level.Level').END;var MAP=server.forgeGetWorldMap();var l=server.getLevel(END);l.getChunk(new BP(1608,120,1608));out='there '+l.getBlockState(new BP(1608,120,1608)).getBlock();}catch(e){out='failed '+e;}});return out;})()
+# 2
+expect ^off$ :: (function(){var out='not run';server.executeBlocking(function(){try{var LC=Java.type('org.kylebeep.legacyconnector.core.LegacyConfig');var vm=LC.class.getDeclaredMethod('values');vm.setAccessible(true);var cfg=vm.invoke(null);cfg.setProperty('legacy.unloadGameDimensions','false');out='off';}catch(e){out='failed '+e;}});return out;})()
+expect ^asked$ :: (function(){var out='not run';server.executeBlocking(function(){try{var DM=Java.type('legacyconnector.v1_7_10.net.minecraftforge.common.DimensionManager');DM.unloadWorld(1);out='asked';}catch(e){out='failed '+e;}});return out;})()
+wait 40
+expect ^in the map=true$ :: (function(){var out='not run';server.executeBlocking(function(){try{var END=Java.type('net.minecraft.world.level.Level').END;var MAP=server.forgeGetWorldMap();out='in the map='+MAP.containsKey(END);}catch(e){out='failed '+e;}});return out;})()
+# the platform needs its chunks
+cmd /execute in minecraft:the_end run forceload add 0 0 64 64
+wait 60
+cmd /execute in minecraft:the_end run fill 58 98 58 62 98 62 minecraft:obsidian
+cmd /clear @s
+cmd /give @s hardcoreenderexpansion:temple_caller
+cmd /give @s minecraft:dragon_egg
+expect ^dragon dead true$ :: (function(){var out='not run';server.executeBlocking(function(){try{var cl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader();var DS=cl.loadClass('chylex.hee.system.savedata.types.DragonSavefile');var ds=cl.loadClass('chylex.hee.system.savedata.WorldDataHandler').getMethod('get',Java.type('java.lang.Class').class).invoke(null,DS);ds.setDragonDead(true);out='dragon dead '+ds.isDragonDead();}catch(e){out='failed '+e;}});return out;})()
+cmd /execute in minecraft:the_end run tp @s 60.5 100 60.5
+cmd /setblock 60 99 60 minecraft:obsidian
+slot 0
+wait 60
+useitem
+wait 20
+expect ^chat .*disabled Temple Caller :: (function(){var c=mc.gui.getChat();var f=c.getClass().getDeclaredField('allMessages');f.setAccessible(true);var l=f.get(c);var out=[];for(var i=0;i<l.size()&&i<8;i++)out.push(l.get(i).content().getString());return 'chat '+out.join(' || ');})()
+shot off
+expect ^kept 1 y=(99|100)$ :: (function(){var out='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);out='kept '+p.getInventory().getItem(0).getCount()+' y='+Math.floor(p.getY());}catch(e){out='failed '+e;}});return out;})()
+# somebody already in the temple when the setting was turned off
+expect ^inside$ :: (function(){var out='not run';server.executeBlocking(function(){try{var cl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader();var DS=cl.loadClass('chylex.hee.system.savedata.types.DragonSavefile');var ds=cl.loadClass('chylex.hee.system.savedata.WorldDataHandler').getMethod('get',Java.type('java.lang.Class').class).invoke(null,DS);var p=server.getPlayerList().getPlayers().get(0);var W=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(p);ds.setPlayerIsInTemple(W,true);out='inside';}catch(e){out='failed '+e;}});return out;})()
+cmd /execute in minecraft:the_end run setblock 9 248 6 minecraft:obsidian
+cmd /execute in minecraft:the_end run setblock 9 249 6 minecraft:dragon_egg
+wait 60
+expect ^chat .*The End is not reset :: (function(){var c=mc.gui.getChat();var f=c.getClass().getDeclaredField('allMessages');f.setAccessible(true);var l=f.get(c);var out=[];for(var i=0;i<l.size()&&i<8;i++)out.push(l.get(i).content().getString());return 'chat '+out.join(' || ');})()
+expect ^egg Block\{minecraft:dragon_egg\} stage SILENT$ :: (function(){var out='not run';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos');var B=Java.type('net.minecraft.world.level.block.Blocks');var END=Java.type('net.minecraft.world.level.Level').END;var MAP=server.forgeGetWorldMap();var cl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader();var TE=cl.loadClass('chylex.hee.mechanics.misc.TempleEvents');var fi=TE.getDeclaredField('instance');var fs=TE.getDeclaredField('stage');fi.setAccessible(true);fs.setAccessible(true);var stage=String(fs.get(fi.get(null)));out='egg '+server.getLevel(END).getBlockState(new BP(9,249,6)).getBlock()+' stage '+stage;}catch(e){out='failed '+e;}});return out;})()
+expect ^there Block\{minecraft:diamond_block\}$ :: (function(){var out='not run';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos');var B=Java.type('net.minecraft.world.level.block.Blocks');var END=Java.type('net.minecraft.world.level.Level').END;var MAP=server.forgeGetWorldMap();var l=server.getLevel(END);l.getChunk(new BP(1608,120,1608));out='there '+l.getBlockState(new BP(1608,120,1608)).getBlock();}catch(e){out='failed '+e;}});return out;})()
+cmd /execute in minecraft:the_end run setblock 9 249 6 minecraft:air
+expect ^on$ :: (function(){var out='not run';server.executeBlocking(function(){try{var LC=Java.type('org.kylebeep.legacyconnector.core.LegacyConfig');var vm=LC.class.getDeclaredMethod('values');vm.setAccessible(true);var cfg=vm.invoke(null);cfg.remove('legacy.unloadGameDimensions');out='on';}catch(e){out='failed '+e;}});return out;})()
+# 3
+# the platform needs its chunks
+cmd /execute in minecraft:the_end run forceload add 0 0 64 64
+wait 60
+cmd /execute in minecraft:the_end run fill 58 98 58 62 98 62 minecraft:obsidian
+cmd /clear @s
+cmd /give @s hardcoreenderexpansion:temple_caller
+cmd /give @s minecraft:dragon_egg
+expect ^dragon dead true$ :: (function(){var out='not run';server.executeBlocking(function(){try{var cl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader();var DS=cl.loadClass('chylex.hee.system.savedata.types.DragonSavefile');var ds=cl.loadClass('chylex.hee.system.savedata.WorldDataHandler').getMethod('get',Java.type('java.lang.Class').class).invoke(null,DS);ds.setDragonDead(true);out='dragon dead '+ds.isDragonDead();}catch(e){out='failed '+e;}});return out;})()
+cmd /execute in minecraft:the_end run tp @s 60.5 100 60.5
+cmd /setblock 60 99 60 minecraft:obsidian
+slot 0
+wait 60
+# a new Temple Caller is empty: it works when its damage value has reached the highest (getMaxDamage), as its energy fills it up
+expect ^charged (\d+) of \1$ :: (function(){var out='not run';server.executeBlocking(function(){try{var W=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(server.getPlayerList().getPlayers().get(0));var s=W.getHeldItem();s.setItemDamage(s.getMaxDamage());out='charged '+W.getHeldItem().getItemDamage()+' of '+s.getMaxDamage();}catch(e){out='failed '+e;}});return out;})()
+wait 20
+useitem
+wait 60
+expect within 20 ^in the temple true y=24[78] egg place Block :: (function(){var out='not run';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos');var B=Java.type('net.minecraft.world.level.block.Blocks');var cl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader();var DS=cl.loadClass('chylex.hee.system.savedata.types.DragonSavefile');var ds=cl.loadClass('chylex.hee.system.savedata.WorldDataHandler').getMethod('get',Java.type('java.lang.Class').class).invoke(null,DS);var p=server.getPlayerList().getPlayers().get(0);out='in the temple '+!ds.getPlayersInTemple().isEmpty()+' y='+Math.floor(p.getY())+' egg place '+p.serverLevel().getBlockState(new BP(9,248,6)).getBlock();}catch(e){out='failed '+e;}});return out;})()
+cmd /execute in minecraft:the_end run setblock 9 249 6 minecraft:dragon_egg
+shot temple
+expect within 60 ^dimension minecraft:overworld$ :: (function(){var out='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);out='dimension '+p.serverLevel().dimension().location();}catch(e){out='failed '+e;}});return out;})()
+expect within 60 ^dragon dead false stage SILENT$ :: (function(){var out='not run';server.executeBlocking(function(){try{var cl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader();var DS=cl.loadClass('chylex.hee.system.savedata.types.DragonSavefile');var ds=cl.loadClass('chylex.hee.system.savedata.WorldDataHandler').getMethod('get',Java.type('java.lang.Class').class).invoke(null,DS);var TE=cl.loadClass('chylex.hee.mechanics.misc.TempleEvents');var fi=TE.getDeclaredField('instance');var fs=TE.getDeclaredField('stage');fi.setAccessible(true);fs.setAccessible(true);var stage=String(fs.get(fi.get(null)));out='dragon dead '+ds.isDragonDead()+' stage '+stage;}catch(e){out='failed '+e;}});return out;})()
+expect ^there Block\{minecraft:air\}$ :: (function(){var out='not run';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos');var B=Java.type('net.minecraft.world.level.block.Blocks');var END=Java.type('net.minecraft.world.level.Level').END;var MAP=server.forgeGetWorldMap();var l=server.getLevel(END);l.getChunk(new BP(1608,120,1608));out='there '+l.getBlockState(new BP(1608,120,1608)).getBlock();}catch(e){out='failed '+e;}});return out;})()
+# the player was made anew when the End was emptied: the connection has to serve the new one, or no teleport reaches the client
+expect within 10 ^dimension minecraft:overworld the connection's player true$ :: (function(){var out='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);out='dimension '+p.serverLevel().dimension().location()+" the connection's player "+(p.connection.player==p);}catch(e){out='failed '+e;}});return out;})()
+cmd /effect give @s minecraft:resistance infinite 255 true
+cmd /effect give @s minecraft:slow_falling infinite 0 true
+cmd /effect give @s minecraft:saturation infinite 0 true
+cmd /execute in minecraft:the_end run forceload add 0 0 64 64
+wait 60
+cmd /execute in minecraft:the_end run fill 58 98 58 62 98 62 minecraft:obsidian
+cmd /execute in minecraft:the_end run tp @s 60.5 100 60.5
+wait 200
+expect within 10 ^dimension minecraft:the_end the connection's player true$ :: (function(){var out='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);out='dimension '+p.serverLevel().dimension().location()+" the connection's player "+(p.connection.player==p);}catch(e){out='failed '+e;}});return out;})()
+expect ^the client is in minecraft:the_end$ :: 'the client is in '+mc.level.dimension().location()
+cmd /execute as @s at @s run tp @s ~ ~ ~ facing 0 90 0
+wait 20
+shot new-end
+expect ^fight killed before=false$ :: (function(){var out='not run';server.executeBlocking(function(){try{var END=Java.type('net.minecraft.world.level.Level').END;var MAP=server.forgeGetWorldMap();var f=server.getLevel(END).getDragonFight();out='fight killed before='+(f==null?false:f.hasPreviouslyKilledDragon());}catch(e){out='failed '+e;}});return out;})()
+cmd /execute in minecraft:overworld run fill -2 148 -2 2 148 2 minecraft:obsidian
+cmd /execute in minecraft:overworld run tp @s 0.5 150 0.5
+wait 40
+expect within 10 ^dimension minecraft:overworld the connection's player true$ :: (function(){var out='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);out='dimension '+p.serverLevel().dimension().location()+" the connection's player "+(p.connection.player==p);}catch(e){out='failed '+e;}});return out;})()
+expect ^marked$ :: (function(){var out='not run';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos');var B=Java.type('net.minecraft.world.level.block.Blocks');var END=Java.type('net.minecraft.world.level.Level').END;var MAP=server.forgeGetWorldMap();server.getLevel(END).setBlockAndUpdate(new BP(1608,120,1608),B.GOLD_BLOCK.defaultBlockState());out='marked';}catch(e){out='failed '+e;}});return out;})()
+reload
+expect ^there Block\{minecraft:gold_block\}$ :: (function(){var out='not run';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos');var B=Java.type('net.minecraft.world.level.block.Blocks');var END=Java.type('net.minecraft.world.level.Level').END;var MAP=server.forgeGetWorldMap();var l=server.getLevel(END);l.getChunk(new BP(1608,120,1608));out='there '+l.getBlockState(new BP(1608,120,1608)).getBlock();}catch(e){out='failed '+e;}});return out;})()
+expect ^nothing left 0$ :: (function(){var out='not run';server.executeBlocking(function(){try{var LR=Java.type('net.minecraft.world.level.storage.LevelResource');var fs=server.getWorldPath(LR.ROOT).toFile().list();var n=0;for(var i=0;i<fs.length;i++)if(fs[i].indexOf('legacyconnector-deleted')==0)n++;out='nothing left '+n;}catch(e){out='failed '+e;}});return out;})()
+# 4
+# the platform needs its chunks
+cmd /execute in minecraft:the_end run forceload add 0 0 64 64
+wait 60
+cmd /execute in minecraft:the_end run fill 58 98 58 62 98 62 minecraft:obsidian
+cmd /clear @s
+cmd /give @s hardcoreenderexpansion:temple_caller
+cmd /give @s minecraft:dragon_egg
+expect ^dragon dead true$ :: (function(){var out='not run';server.executeBlocking(function(){try{var cl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader();var DS=cl.loadClass('chylex.hee.system.savedata.types.DragonSavefile');var ds=cl.loadClass('chylex.hee.system.savedata.WorldDataHandler').getMethod('get',Java.type('java.lang.Class').class).invoke(null,DS);ds.setDragonDead(true);out='dragon dead '+ds.isDragonDead();}catch(e){out='failed '+e;}});return out;})()
+cmd /execute in minecraft:the_end run tp @s 60.5 100 60.5
+cmd /setblock 60 99 60 minecraft:obsidian
+slot 0
+wait 60
+# a new Temple Caller is empty: it works when its damage value has reached the highest (getMaxDamage), as its energy fills it up
+expect ^charged (\d+) of \1$ :: (function(){var out='not run';server.executeBlocking(function(){try{var W=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(server.getPlayerList().getPlayers().get(0));var s=W.getHeldItem();s.setItemDamage(s.getMaxDamage());out='charged '+W.getHeldItem().getItemDamage()+' of '+s.getMaxDamage();}catch(e){out='failed '+e;}});return out;})()
+wait 20
+useitem
+wait 60
+expect within 20 ^in the temple true y=24[78] egg place Block :: (function(){var out='not run';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos');var B=Java.type('net.minecraft.world.level.block.Blocks');var cl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader();var DS=cl.loadClass('chylex.hee.system.savedata.types.DragonSavefile');var ds=cl.loadClass('chylex.hee.system.savedata.WorldDataHandler').getMethod('get',Java.type('java.lang.Class').class).invoke(null,DS);var p=server.getPlayerList().getPlayers().get(0);out='in the temple '+!ds.getPlayersInTemple().isEmpty()+' y='+Math.floor(p.getY())+' egg place '+p.serverLevel().getBlockState(new BP(9,248,6)).getBlock();}catch(e){out='failed '+e;}});return out;})()
+cmd /execute in minecraft:the_end run setblock 9 249 6 minecraft:dragon_egg
+expect within 40 ^stage (KICK|UNLOAD|WAIT_FOR_UNLOAD|DELETE)$ :: (function(){var out='not run';server.executeBlocking(function(){try{var cl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader();var TE=cl.loadClass('chylex.hee.mechanics.misc.TempleEvents');var fi=TE.getDeclaredField('instance');var fs=TE.getDeclaredField('stage');fi.setAccessible(true);fs.setAccessible(true);var stage=String(fs.get(fi.get(null)));out='stage '+stage;}catch(e){out='failed '+e;}});return out;})()
+reload
+expect within 60 ^dragon dead false stage SILENT$ :: (function(){var out='not run';server.executeBlocking(function(){try{var cl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader();var DS=cl.loadClass('chylex.hee.system.savedata.types.DragonSavefile');var ds=cl.loadClass('chylex.hee.system.savedata.WorldDataHandler').getMethod('get',Java.type('java.lang.Class').class).invoke(null,DS);var TE=cl.loadClass('chylex.hee.mechanics.misc.TempleEvents');var fi=TE.getDeclaredField('instance');var fs=TE.getDeclaredField('stage');fi.setAccessible(true);fs.setAccessible(true);var stage=String(fs.get(fi.get(null)));out='dragon dead '+ds.isDragonDead()+' stage '+stage;}catch(e){out='failed '+e;}});return out;})()
+expect within 10 ^dimension minecraft:overworld the connection's player true$ :: (function(){var out='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);out='dimension '+p.serverLevel().dimension().location()+" the connection's player "+(p.connection.player==p);}catch(e){out='failed '+e;}});return out;})()
+expect ^there Block\{minecraft:air\}$ :: (function(){var out='not run';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos');var B=Java.type('net.minecraft.world.level.block.Blocks');var END=Java.type('net.minecraft.world.level.Level').END;var MAP=server.forgeGetWorldMap();var l=server.getLevel(END);l.getChunk(new BP(1608,120,1608));out='there '+l.getBlockState(new BP(1608,120,1608)).getBlock();}catch(e){out='failed '+e;}});return out;})()
+expect ^marked$ :: (function(){var out='not run';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos');var B=Java.type('net.minecraft.world.level.block.Blocks');var END=Java.type('net.minecraft.world.level.Level').END;var MAP=server.forgeGetWorldMap();server.getLevel(END).setBlockAndUpdate(new BP(1608,120,1608),B.EMERALD_BLOCK.defaultBlockState());out='marked';}catch(e){out='failed '+e;}});return out;})()
+reload
+wait 200
+expect ^there Block\{minecraft:emerald_block\}$ :: (function(){var out='not run';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos');var B=Java.type('net.minecraft.world.level.block.Blocks');var END=Java.type('net.minecraft.world.level.Level').END;var MAP=server.forgeGetWorldMap();var l=server.getLevel(END);l.getChunk(new BP(1608,120,1608));out='there '+l.getBlockState(new BP(1608,120,1608)).getBlock();}catch(e){out='failed '+e;}});return out;})()
+logabsent Gave up deleting|could not be saved|Could not load dimension

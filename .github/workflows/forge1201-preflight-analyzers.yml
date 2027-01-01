@@ -45,11 +45,11 @@ jobs:
         run: |
           chmod +x ./gradlew
           ./gradlew :loader:test \
-            --tests 'org.kylepitcock.legacyconnector.loader.tools.forge1201.Forge1201ArchiveGraphTest' \
-            --tests 'org.kylepitcock.legacyconnector.loader.tools.forge1201.Forge1201MixinAnalyzerTest' \
-            --tests 'org.kylepitcock.legacyconnector.loader.tools.forge1201.Forge1201AccessTransformerAnalyzerTest' \
-            --tests 'org.kylepitcock.legacyconnector.loader.tools.forge1201.Forge1201CoremodAnalyzerTest' \
-            --tests 'org.kylepitcock.legacyconnector.loader.tools.forge1201.Forge1201PreflightAnalyzerTest' \
+            --tests 'org.kylebeep.legacyconnector.loader.tools.forge1201.Forge1201ArchiveGraphTest' \
+            --tests 'org.kylebeep.legacyconnector.loader.tools.forge1201.Forge1201MixinAnalyzerTest' \
+            --tests 'org.kylebeep.legacyconnector.loader.tools.forge1201.Forge1201AccessTransformerAnalyzerTest' \
+            --tests 'org.kylebeep.legacyconnector.loader.tools.forge1201.Forge1201CoremodAnalyzerTest' \
+            --tests 'org.kylebeep.legacyconnector.loader.tools.forge1201.Forge1201PreflightAnalyzerTest' \
             --no-daemon --stacktrace
 
       - name: Upload test reports

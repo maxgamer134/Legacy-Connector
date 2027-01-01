@@ -1,0 +1,31 @@
+# Scape and Run: Parasites 1.10.9 (1.12.2) alone, a new normal world (#749). Its spawner asks for the height of random chunks in every world tick; the
+# workers making such a chunk waited for the mod's lock that this very tick held: no terrain, and the game could not be left.
+mods: 1.12.2 SRParasites-1.10.9
+world: minecraft:normal
+expect within 60 ^TICKS true :: 'TICKS '+(server.getTickCount()>200)+' '+server.getTickCount()
+expect within 60 ^CHUNKS true :: (function(){var n=0,c=mc.player.chunkPosition();for(var x=-4;x<=4;x++)for(var z=-4;z<=4;z++)if(mc.level.getChunkSource().hasChunk(c.x+x,c.z+z))n++;return 'CHUNKS '+(n==81)+' '+n;})()
+cmd /execute at @s positioned over motion_blocking run tp @s ~ ~6 ~ 45 25
+wait 80
+expect ^GROUND true :: (function(){var l=mc.level,p=mc.player.blockPosition(),B=Java.type('net.minecraft.core.BlockPos'),n=0;for(var x=-24;x<=24;x+=8)for(var z=-24;z<=24;z+=8){for(var y=p.getY()+20;y>-60;y--)if(!l.getBlockState(new B(p.getX()+x,y,p.getZ()+z)).isAir()){n++;break;}}return 'GROUND '+(n==49)+' '+n+' of 49 columns, player at '+p.getY()+' in '+l.getBiome(p).getRegisteredName();})()
+shot srp-world
+cmd /difficulty normal
+js java.lang.System.setProperty("lc.t0", server.getTickCount()+' '+java.lang.System.nanoTime())
+wait 400
+expect ^RATE true :: (function(){var a=String(java.lang.System.getProperty("lc.t0")).split(' ');var r=(server.getTickCount()-a[0])/((java.lang.System.nanoTime()-a[1])/1e9);return 'RATE '+(r>10)+' '+r.toFixed(1)+' ticks per second';})()
+# far away everything is new again
+cmd /tp @s ~600 ~ ~ 45 40
+wait 20
+expect within 90 ^FAR true :: (function(){var n=0,c=mc.player.chunkPosition();for(var x=-3;x<=3;x++)for(var z=-3;z<=3;z++)if(mc.level.getChunkSource().hasChunk(c.x+x,c.z+z))n++;return 'FAR '+(n==49)+' '+n+' '+c;})()
+cmd /execute at @s positioned over motion_blocking run tp @s ~ ~6 ~ 45 25
+wait 80
+expect ^GROUND true :: (function(){var l=mc.level,p=mc.player.blockPosition(),B=Java.type('net.minecraft.core.BlockPos'),n=0;for(var x=-24;x<=24;x+=8)for(var z=-24;z<=24;z+=8){for(var y=p.getY()+20;y>-60;y--)if(!l.getBlockState(new B(p.getX()+x,y,p.getZ()+z)).isAir()){n++;break;}}return 'GROUND '+(n==49)+' '+n+' of 49 columns, player at '+p.getY()+' in '+l.getBiome(p).getRegisteredName();})()
+shot srp-far
+# leave the world and open it again
+js java.lang.System.setProperty("lc.level", String(mc.getLevelSource().getBaseDir().toFile().list()[0]))
+js var G = Java.type("net.minecraft.client.gui.screens.GenericMessageScreen"); var C = Java.type("net.minecraft.network.chat.Component"); var T = Java.type("net.minecraft.client.gui.screens.TitleScreen"); mc.level.disconnect(); mc.disconnect(new G(C.translatable("menu.savingLevel"))); mc.setScreen(new T()); "left"
+expect true :: String(mc.level == null && mc.getSingleplayerServer() == null)
+wait 40
+js mc.createWorldOpenFlows().openWorld(String(java.lang.System.getProperty("lc.level")), function () {})
+expect within 60 ^AGAIN true :: 'AGAIN '+(mc.level != null && mc.player != null && mc.getSingleplayerServer() != null && mc.getSingleplayerServer().getTickCount() > 100)
+wait 60
+shot srp-again

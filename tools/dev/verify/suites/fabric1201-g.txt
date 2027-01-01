@@ -1,0 +1,22 @@
+# Fabric 1.20.1 mods without an official NeoForge 1.21.1 build, set g: content mods that need nothing beyond Fabric API, or GeckoLib, Architectury, Patchouli, Pehkui or Fzzy Config, from the next most downloaded ones after the sets a to f.
+# verify.sh turns the lane on and builds with -PvanillaClean; mods_loaded_fabric / mods_failed_fabric say what Sinytra Connector loaded (docs/wiki/Fabric-1.20.1.md)
+fabric-1.20.1 TheManFromTheFog-1.1.1+fabric.mc.1.20.1.jar
+fabric-1.20.1 nebulus_cherry_blossem_tree-1.0.4.jar
+fabric-1.20.1 pumpkinsAccelerated-1.20.1.jar
+fabric-1.20.1 squish-fabric-1.1+mc1.20.1.jar
+fabric-1.20.1 elysiumcore-8.0.0-1.20.1.jar
+fabric-1.20.1 newblahaj-1.1.1.jar
+fabric-1.20.1 arda-regions-2.0.2.jar
+fabric-1.20.1 villagersffh-0.5.1.jar
+fabric-1.20.1 apocalypse-1.1.1_1.20.1-1.20.2.jar
+fabric-1.20.1 dinos-1.1.0.jar
+lib connector-2.0.0-beta.17+1.21.1-full.jar
+lib forgified-fabric-api-0.116.15+2.3.6+1.21.1.jar
+lib fabric-language-kotlin-1.13.14+kotlin.2.4.20.jar
+lib cardinal-components-api-6.1.3.jar
+lib fzzy_config-0.7.7+1.21.jar
+lib cloth-config-15.0.166-neoforge.jar
+lib geckolib-neoforge-1.21.1-4.9.6.jar
+lib Patchouli-1.21.1-93-NEOFORGE.jar
+lib Pehkui-3.8.3+1.21-neoforge.jar
+lib architectury-13.0.12-neoforge.jar

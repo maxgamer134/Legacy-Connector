@@ -33,7 +33,7 @@ def missing_dependency(fail):
     if not mm:
         return None
     cls = mm.group(1).replace("/", ".")
-    return None if cls.startswith(("net.minecraft", "cpw.", "legacyconnector", "org.kylepitcock", "javax.", "java.", "org.lwjgl", "io.netty")) else cls
+    return None if cls.startswith(("net.minecraft", "cpw.", "legacyconnector", "org.kylebeep", "javax.", "java.", "org.lwjgl", "io.netty")) else cls
 
 
 def rate(m):

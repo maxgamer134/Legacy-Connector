@@ -1,3 +1,15 @@
+# OpenPeripheralCore 1.6.4 on ComputerCraft: its coremod changes the player, its ComputerCraft module and adapters load, its tick handler runs.
+# Items and blocks are all ComputerCraft's (fam164cc: the same jar alone, the one of the two that also runs on public runners)
+# expect: mods_failed == 0
+# expect: content_items == 21
+# expect: content_blocks == 6
+# expect-log: Loading 3 legacy mod\(s\): (?=.*OpenMods)(?=.*ComputerCraft)(?=.*OpenPeripheralCore)
+# expect-log: Legacy coremod openmods\.OpenModsCorePlugin loaded
+# expect-log: Trying to apply movement callback \(class: net\.minecraft\.client\.entity\.EntityPlayerSP\)
+# expect-log: Module loading finished \(enabled: \[ComputerCraft
+# expect-log: AdapterManager\.addAdapter.*Registering wrapped
+# expect-log: tick handler OpenPeripheralCore .*\[SERVER\] fired [1-9]\d*x, 0 error
+# reject-log: tick handler .* fired \d+x, [1-9]\d* error
 1.6.4 ComputerCraft1.62
 1.6.4 OpenPeripheralCore
 1.6.4 OpenModsLib

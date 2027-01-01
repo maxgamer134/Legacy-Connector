@@ -1,0 +1,87 @@
+# portalmod1165-view with the renderers of the performance mods: Sodium keeps section lists of its own (compat/SodiumSecondView.search), Iris without a
+# shader pack keeps the running level render in a field (compat/IrisState.keepLevelRender).
+#   NOPERF=1 SEARCH_EXTRA=<folder with the jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh portalmod1165-view-sodium
+mods: 1.16.5 portalmod-1.3.2-forge-1.16.5
+mods: . sodium-neoforge-0.8.15
+mods: . iris-neoforge-1.8.14
+mods: . ImmediatelyFast-NeoForge-1.6.15
+world: minecraft:flat
+failures: all
+expect ^loaded true true$ :: (function(){var L=Java.type('net.neoforged.fml.ModList').get();return 'loaded '+L.isLoaded('sodium')+' '+L.isLoaded('iris');})()
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set noon
+cmd /tp @s 0.5 -60 0.5 0 0
+wait 40
+cmd /fill -4 -60 8 5 -55 8 portalmod:lunecast
+cmd /fill -4 -60 -20 5 -55 -20 portalmod:lunecast
+cmd /fill 2 -58 7 2 -57 7 minecraft:red_concrete
+slot 0
+cmd /item replace entity @s weapon.mainhand with portalmod:portalgun
+js mc.player.getAbilities().flying=false;mc.player.onUpdateAbilities();"on foot"
+js function lcPortals(l,all){var o=[],it=all.iterator();while(it.hasNext()){var e=it.next();if(''+e.getType()=='entity.portalmod.portal')o.push(e);}return o;}function lcSide(s){return s=='server'?lcPortals(0,server.overworld().getAllEntities()):lcPortals(0,mc.level.entitiesForRendering());}function lcText(e){return e.getEnd().name()+' '+e.getColor()+' '+e.getDirection()+' '+e.getX().toFixed(1)+' '+e.getY().toFixed(1)+' '+e.getZ().toFixed(1);}function lcIs(e,w){return e.getEnd().name()==w[0]&&''+e.getDirection()==w[1]&&Math.abs(e.getX()-w[2])<0.35&&Math.abs(e.getY()-w[3])<0.35&&Math.abs(e.getZ()-w[4])<0.35;}function lcCheck(want){var r=[],ok=true;['server','client'].forEach(function(s){var p=lcSide(s);r.push(s+' ['+p.map(lcText).join('; ')+']');if(p.length!=want.length)ok=false;want.forEach(function(w){if(!p.some(function(e){return lcIs(e,w);}))ok=false;});});var g=mc.player.getMainHandItem();return 'portals '+ok+' '+r.join(' ')+' | gun '+g+' '+g.getComponentsPatch()+' at '+mc.player.position()+' look '+mc.player.getYRot().toFixed(1)+' '+mc.player.getXRot().toFixed(1)+' screen '+mc.screen;}function lcSeen(){var n=[0,0,0,0];mc.executeBlocking(function(){var img=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget());var h=img.getHeight(),w=img.getWidth(),x1=w/2+h*0.2;for(var y=0;y<h;y+=2)for(var x=0;x<x1;x+=2){var c=img.getPixelRGBA(x,y),r=c&255,g=(c>>8)&255,b=(c>>16)&255;if(r>90&&b>85&&g<65&&Math.abs(r-b)<45)n[0]++;else if(r>85&&r<150&&g<50&&b<50)n[1]++;else if(r>80&&r<170&&Math.abs(g-b)<=12&&r-g>0.13*r&&r-g<0.5*r)n[2]++;else if(b>110&&r<64)n[3]++;}var p=img.getPixelRGBA(Math.round(w/2-h*0.55),Math.round(h*0.55));n.push('glass-pixel',p&255,(p>>8)&255,(p>>16)&255,'of',w,h);img.close();});return n;}function lcNested(){var C=Java.type('org.kylebeep.legacyconnector.client.NestedLevelRender');return [C.drawn(),C.failed()];}function lcStage(){var r=[''];mc.executeBlocking(function(){r[0]=''+Java.type('org.kylebeep.legacyconnector.client.NestedLevelRender').stage();});return r[0];}function lcLike(a,b){return a>100&&Math.abs(a-b)<0.2*b;}var lcPlain=[0,0,0,0],lcBase=[0,0,0,0],lcDrawn=0;"helpers"
+wait 10
+look 0 4.73
+wait 5
+button 0
+wait 40
+expect within 10 ^portals true :: lcCheck([['PRIMARY','north',0.5,-59,8]])
+# one portal: no view behind it. The red concrete and the red glass beside it are the frame's own solid and translucent terrain. Counted by lcSeen:
+# magenta, red concrete, red glass, portal blue. The glass texture is (153,51,51) at 40 % (its edge 64 %) over the lunecast wall (200,210,212), both
+# faces at 0.8 light: about (145,116,117), a pale red (red a fifth above the others), not a strong one. Counted without and with the glass
+cmd /tp @s 0.5 -60 4.5 0 10
+look 0 10
+wait 30
+js lcPlain=lcSeen();"plain "+lcPlain.join(" ")
+cmd /fill 2 -60 7 2 -59 7 minecraft:red_stained_glass
+wait 40
+js lcBase=lcSeen();lcDrawn=lcNested()[0];"base "+lcBase.join(" ")+" nested "+lcDrawn
+shot portalmod1165-view-sodium-one
+expect ^base true true 0 :: 'base '+(lcBase[0]<20)+' '+(lcBase[1]>100)+' '+lcDrawn+' seen '+lcBase.join(' ')
+expect ^glass true :: 'glass '+(lcBase[2]-lcPlain[2]>1000)+' without '+lcPlain.join(' ')+' with '+lcBase.join(' ')
+cmd /tp @s 0.5 -60 0.5 180 0
+js mc.player.getAbilities().flying=false;mc.player.onUpdateAbilities();"on foot"
+wait 10
+look 180 1.82
+wait 5
+button 1
+wait 40
+expect within 10 ^portals true :: lcCheck([['PRIMARY','north',0.5,-59,8],['SECONDARY','south',0.5,-59,-19]])
+cmd /tp @s 0.5 -60 4.5 0 10
+look 0 10
+wait 30
+# where a missing view is lost: not called, failed, no sections, no terrain layers, no mask, discarded, overwritten, or shown
+js Java.type('org.kylebeep.legacyconnector.client.NestedLevelRender').probe();"asked"
+wait 10
+expect ^stage-open shown :: 'stage-open '+lcStage()
+shot portalmod1165-view-sodium-open
+expect within 10 ^open true true true true :: (function(){var n=lcSeen(),d=lcNested();return 'open '+(d[0]>lcDrawn&&!d[1])+' '+(n[0]<20)+' '+lcLike(n[1],lcBase[1])+' '+lcLike(n[2],lcBase[2])+' seen '+n.join(' ')+' base '+lcBase.join(' ')+' nested '+d.join(' ');})()
+# the rim is drawn after the view, on the opening, with the mod's own projection: the view's depth must not hide it
+expect within 10 ^rim true :: (function(){var n=lcSeen();return 'rim '+(n[3]>100)+' seen '+n.join(' ');})()
+# the marker stands behind the player, in front of the other portal: only the view through the portal shows it. It is placed now, so the
+# view has to rebuild its section too; the back of the other portal's wall is between the view's camera and it
+cmd /fill -2 -60 -14 3 -54 -14 minecraft:magenta_concrete
+wait 40
+js Java.type('org.kylebeep.legacyconnector.client.NestedLevelRender').probe();"asked"
+wait 10
+expect ^stage-marker shown :: 'stage-marker '+lcStage()
+expect within 15 ^marker true true true true :: (function(){var n=lcSeen(),d=lcNested();return 'marker '+(n[0]>500)+' '+!d[1]+' '+lcLike(n[1],lcBase[1])+' '+lcLike(n[2],lcBase[2])+' seen '+n.join(' ')+' base '+lcBase.join(' ')+' nested '+d.join(' ');})()
+shot portalmod1165-view-sodium-marker
+# gone again when it is taken away
+cmd /fill -2 -60 -14 3 -54 -14 minecraft:air
+wait 40
+expect within 15 ^gone true :: (function(){var n=lcSeen();return 'gone '+(n[0]<20)+' seen '+n.join(' ');})()
+# from the other side, close to the opening
+cmd /fill -2 -60 -14 3 -54 -14 minecraft:magenta_concrete
+cmd /tp @s 0.5 -60 6.5 0 0
+look 0 0
+wait 40
+js Java.type('org.kylebeep.legacyconnector.client.NestedLevelRender').probe();"asked"
+wait 10
+expect ^stage-close shown :: 'stage-close '+lcStage()
+expect within 15 ^close true :: (function(){var n=lcSeen();return 'close '+(n[0]>1500)+' seen '+n.join(' ')+' nested '+lcNested().join(' ');})()
+shot portalmod1165-view-sodium-close
+logabsent VerifyError
+logabsent A level view a mod draws inside the frame failed
+logabsent Sodium.s render lists could not be built
+logabsent Exception in server tick loop

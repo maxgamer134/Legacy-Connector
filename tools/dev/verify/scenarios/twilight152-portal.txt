@@ -1,0 +1,52 @@
+# Twilight Forest 1.18.2 (1.5.2, #751 item 20): an animal, the portal and the forest behind it. Read in the mod: twelve plants around a 2x2 pool in grass and a diamond thrown
+# into the water make the portal (BlockTFPortal.tryToCreatePortal, asked by TFTickHandler for items near a player); walking in leads to the mod's dimension.
+# judge: the wild boar with the mod's own model and skin; the pool with its flowers; the pool as a portal; twilight sky, the mod's tall trees and grass.
+mods: 1.5.2 twilightforest-1.18.2
+world: minecraft:flat
+cmd /difficulty easy
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /fill -8 146 -8 8 148 10 minecraft:grass_block
+cmd /fill -8 149 -8 8 156 10 minecraft:air
+cmd /fill 0 148 2 1 148 3 minecraft:water
+cmd /fill -1 149 1 2 149 4 minecraft:poppy
+cmd /fill 0 149 2 1 149 3 minecraft:air
+cmd /tp @s 0.5 149 -3.5 0 30
+wait 40
+cmd /gamemode survival @s
+cmd /clear @s
+wait 10
+slot 0
+js lcT=Java.type; lcS=lcT("net.minecraft.world.item.ItemStack"); lcI=lcT("net.minecraft.world.item.Items"); lcBP=lcT("net.minecraft.core.BlockPos"); lcBR=lcT("net.minecraft.core.registries.BuiltInRegistries"); lcLS=lcT("legacyconnector.v1_7_10.net.minecraft.item.ItemStack"); lcW=lcT("legacyconnector.v1_7_10.net.minecraft.world.World"); lcDir=lcT("legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection"); lcOn=function(f){var o="";server.executeBlocking(function(){try{o=String(f(server.getPlayerList().getPlayers().get(0)));}catch(x){o="failed "+x;}});return o;}; lcGive=function(p,i,s){p.getInventory().setItem(i,s);p.inventoryMenu.broadcastChanges();return "given "+!s.isEmpty();}; lcTile=function(x,y,z){return lcW.mcc$wrap(server.overworld()).getTileEntity(x,y,z);}; lcId=function(l,x,y,z){return String(lcBR.BLOCK.getKey(l.getBlockState(new lcBP(x,y,z)).getBlock()));}; lcHand=function(p){var s=p.getMainHandItem();return s.isEmpty()?"empty":s.getCount()+" "+lcBR.ITEM.getKey(s.getItem());}; lcTake=function(i){mc.executeBlocking(function(){var m=mc.player.containerMenu;mc.gameMode.handleInventoryMouseClick(m.containerId,i,0,lcT("net.minecraft.world.inventory.ClickType").PICKUP,mc.player);});return "clicked";}; lcBoar=null; lcH=0; lcCount=function(p){var l=p.level(),n=0,o=p.blockPosition();for(var x=-24;x<=24;x++)for(var z=-24;z<=24;z++)for(var y=-10;y<=40;y+=2){var q=o.offset(x,y,z);if(l.isLoaded(q)&&String(lcBR.BLOCK.getKey(l.getBlockState(q).getBlock())).indexOf("twilightforest:")==0)n++;}return n;}; "ready"
+expect ^boar twilightforest:.* health [1-9] :: lcOn(function(p){var l=server.overworld(),w=lcW.mcc$wrap(l),b=new (lcT("twilightforest.entity.passive.EntityTFBoar"))(w);b.setPosition(0.5,149,-1.5);w.spawnEntityInWorld(b);var a=l.getEntitiesOfClass(lcT("net.minecraft.world.entity.LivingEntity").class,new (lcT("net.minecraft.world.phys.AABB"))(-1,148,-3,2,151,0));for(var i=0;i<a.size();i++)if(a.get(i)!=p)lcBoar=a.get(i);if(lcBoar==null)return "none";lcBoar.setNoAi(true);lcBoar.setPersistenceRequired();lcH=lcBoar.getHealth();return "boar "+lcBR.ENTITY_TYPE.getKey(lcBoar.getType())+" health "+lcBoar.getHealth();})
+wait 20
+cmd /tick freeze
+wait 5
+shot twilight152-portal-boar
+cmd /tick unfreeze
+look 0 30
+wait 10
+attack
+wait 20
+expect ^hurt true$ :: lcOn(function(p){return "hurt "+(lcBoar.getHealth()<lcH);})
+expect ^gone$ :: lcOn(function(p){lcBoar.discard();return "gone";})
+cmd /item replace entity @s hotbar.0 with minecraft:diamond
+# close enough that the diamond lands in the middle of the pool, whatever way the throw strays
+cmd /tp @s 1.0 149 1.2 0 30
+wait 20
+shot twilight152-portal-pool
+js mc.executeBlocking(function(){mc.player.drop(false);}); "thrown"
+wait 5
+cmd /tp @s 1.0 149 -2.5 0 30
+expect within 10 ^portal 4$ :: lcOn(function(p){var l=server.overworld(),n=0;for(var x=0;x<2;x++)for(var z=2;z<4;z++)if(/twilightforest:.*portal/i.test(lcId(l,x,148,z)))n++;return "portal "+n;})
+wait 20
+shot twilight152-portal-portal
+walk forward 40
+expect within 180 ^home false$ :: lcOn(function(p){return "home "+(p.level()==server.overworld());})
+wait 300
+expect ^dimension mod true, blocks of the mod [1-9]\d+$ :: lcOn(function(p){var d=lcW.mcc$get$provider(lcW.mcc$wrap(p.level())).dimensionId;return "dimension mod "+(d==lcT("twilightforest.TwilightForestMod").dimensionID)+", blocks of the mod "+lcCount(p);})
+look 45 -10
+wait 40
+shot twilight152-portal-forest
+logabsent NullPointerException

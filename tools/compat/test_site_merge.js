@@ -50,4 +50,9 @@ t("an undated maintainer entry never outranks a dated report", () => {
   const r = row([M("maintainer", "works", undefined)], [R("fails", "2026-11-01")]);
   assert.strictEqual(r.status, "fails");
 });
+t("a crash is shown by when it happens; without that it stays a plain crash", () => {
+  const s = (crash) => row([], [R("crashes", "2026-11-01", crash ? { crash } : {})]).status;
+  assert.deepStrictEqual([s("startup"), s("gameplay"), s()], ["crashes_start", "crashes_play", "crashes"]);
+  assert.strictEqual(row([M("client", "crashes", "2026-11-01", { crash: "gameplay" })], []).status, "crashes_play");
+});
 console.log(n + " merge tests ok");

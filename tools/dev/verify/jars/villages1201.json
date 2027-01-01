@@ -1,0 +1,8 @@
+{"suite": "villages1201",
+ "jars": [
+  {"line": ["1.20.1", "[forge]ctov-3.4.14.jar"], "file": "[forge]ctov-3.4.14.jar", "project": "fgmhI8kH", "version": "o7mg6MeV", "size": 6772753, "sha1": "8fa73fd4c5ae58636e159e54321651adf555ac44", "sha512": "66c5846c0065afb1bad3001bccaa32f58cb8e608c3914d6611a20e30fd145dd0487a6255ee410b72cfee6f28f06c19dda4216459b230ded693c2772b2576b28e", "url": "https://cdn.modrinth.com/data/fgmhI8kH/versions/o7mg6MeV/%5Bforge%5Dctov-3.4.14.jar"},
+  {"line": ["1.20.1", "lithostitched-forge-1.20.1"], "file": "lithostitched-forge-1.20.1-1.4.12.jar", "project": "XaDC71GB", "version": "Uqt1Zm1l", "size": 480788, "sha1": "c8a23f9c1975f11a8d10110aa862251a6043db78", "sha512": "bb96c8518cf0ccfa1210fee4f01ff38cbee09c3b7f82df330cef8fe4d2c8cfca19a1c7d36136fdd3f23804cb814317de99f907cd5880a8bf1229397e0b2ffc25", "url": "https://cdn.modrinth.com/data/XaDC71GB/versions/Uqt1Zm1l/lithostitched-forge-1.20.1-1.4.12.jar"}
+ ],
+ "missing": [
+  {"line": ["1.20.1", "TerraBlender-forge-1.20.1-3.0.1.10"], "file": "TerraBlender-forge-1.20.1-3.0.1.10.jar", "why": "not on Modrinth"}
+ ]}

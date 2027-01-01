@@ -28,6 +28,22 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2   # the commit before: the pull request's base, or master before a push of one commit
+
+      # What the gate below would reject after minutes, in the first one. A push to master is only told (a warning), never failed by it.
+      - name: Quick check
+        continue-on-error: ${{ github.event_name != 'pull_request' }}
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          base=
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            base=$(git rev-parse -q --verify 'HEAD^1') || base=
+          elif [ -n "$BEFORE" ] && git fetch -q --depth=1 origin "$BEFORE"; then
+            base=$BEFORE
+          fi
+          python3 tools/dev/quick_check.py $base
 
       - uses: actions/setup-java@v6
         with:
@@ -41,6 +57,21 @@ jobs:
           chmod +x gradlew
           JAVA_HOME_21="$JAVA_HOME" bash tools/dev/gate.sh
 
+      # tools/dev/shim-members.txt.gz written anew from this build's index, for a commit that takes or moves members on purpose
+      - name: Shim member list of this build
+        if: always()
+        run: |
+          index=build/generated/shimIndex/legacyconnector/shim-index.txt
+          if [ -f "$index" ]; then python3 tools/dev/check_shim_members.py --update --snapshot build/devtools/shim-members.txt.gz; fi
+
+      - name: Upload the shim member list
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shim-members
+          path: build/devtools/shim-members.txt.gz
+          if-no-files-found: ignore
+
       - name: Upload the gate log and test reports
         if: failure()
         uses: actions/upload-artifact@v4
@@ -50,6 +81,35 @@ jobs:
             build/devtools/gate.log
             build/reports/tests
             loader/build/reports/tests
+          if-no-files-found: ignore
+
+  # This comparison builds its own classes and fetches only temporary official jars, so it can run beside the gate.
+  original-check:
+    name: Original API Comparison
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      # The official old jars are fetched for this step alone and deleted afterward: never cached, uploaded, or printed.
+      - name: Original against ours (fetches the official jars, keeps nothing)
+        run: bash tools/dev/original-check/run.sh
+
+      - name: Upload original comparison reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: original-check-reports
+          path: build/devtools/original-check
           if-no-files-found: ignore
 
   server-smoke:
@@ -82,4 +142,34 @@ jobs:
             build/devtools/server-smoke/*/gradle.log
             build/devtools/server-smoke/*/logs/latest.log
             build/devtools/server-smoke/*/crash-reports/
+          if-no-files-found: ignore
+
+  # the jar players get, in a NeoForge server set up by the official installer: the other jobs run from the build folders
+  packaged-smoke:
+    name: Packaged Jar Smoke Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Build the jar, start and stop the server three times
+        env:
+          MINECRAFT_EULA: 'true'
+        run: bash tools/dev/packaged-smoke.sh
+
+      - name: Upload server logs and crash reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: packaged-smoke-reports
+          path: build/devtools/packaged-smoke/*/reports/
           if-no-files-found: ignore

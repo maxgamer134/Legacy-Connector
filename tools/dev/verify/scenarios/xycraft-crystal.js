@@ -18,7 +18,7 @@ function crystalPlace() {
     server.executeBlocking(function () {
         var direction = Java.type("net.minecraft.core.Direction");
         var blocks = Java.type("net.minecraft.world.level.block.Blocks");
-        var meta = Java.type("org.kylepitcock.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter").META;
+        var meta = Java.type("org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter").META;
         var level = server.overworld();
         crystalPositions.forEach(function (p) {
             var pos = new CrystalPos(p[0], p[1], p[2]);

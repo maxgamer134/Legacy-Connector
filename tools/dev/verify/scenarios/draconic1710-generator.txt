@@ -1,0 +1,34 @@
+# Draconic Evolution 1.0.2h (1.7.10) as it is played: a generator burns coal and feeds the energy infuser beside it, which charges a wyvern sword.
+# judge: draconic-machines: a generator and an infuser with a sword over it, both with their textures. draconic-window: the generator's own window with coal and a bar of energy.
+mods: 1.7.10 BrandonsCore-1.0.0.12
+mods: 1.7.10 Draconic-Evolution-1.7.10-1.0.2h
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /fill -6 149 -6 8 149 8 minecraft:stone
+cmd /fill -6 150 -6 8 156 8 minecraft:air
+cmd /tp @s 0.5 150 -1.5 0 40
+cmd /clear @s
+wait 20
+js tT=Java.type;tBP=tT('net.minecraft.core.BlockPos');tR=tT('net.minecraft.core.registries.BuiltInRegistries');tIS=tT('net.minecraft.world.item.ItemStack');tTE=tT('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge');tLS=tT('legacyconnector.v1_7_10.net.minecraft.item.ItemStack');tOn=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p,p.serverLevel()));}catch(e){o='error '+e;}});return o;};tId=function(reg,re){var f=null;reg.keySet().forEach(function(k){if(f==null&&re.test((''+k).replace(/_/g,'')))f=k;});if(f==null)throw 'nothing like '+re;return f;};tHand=function(p,re,n){var k=tId(tR.ITEM,re);p.getInventory().selected=0;p.getInventory().setItem(0,new tIS(tR.ITEM.get(k),n));p.connection.send(new (tT('net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket'))(0));return 'HAND '+k;};tTile=function(l,x,y,z){return tTE.viewOf(l.getBlockEntity(new tBP(x,y,z)));};tField=function(o,n){var c=o.getClass();while(c!=null){try{var f=c.getDeclaredField(n);f.setAccessible(true);return f;}catch(e){c=c.getSuperclass();}}throw 'no field '+n;}; 'ready'
+expect ^HAND :: tOn(function(p,l){return tHand(p,/draconicevolution:generator$/i,1);})
+wait 10
+use
+wait 5
+expect ^HAND :: tOn(function(p,l){return tHand(p,/draconicevolution:energyinfuser$/i,1);})
+cmd /tp @s 1.5 150 -1.5 0 40
+wait 10
+use
+wait 5
+expect ^TILES TileGenerator TileEnergyInfuser$ :: tOn(function(p,l){var g=tTile(l,0,150,0),i=tTile(l,1,150,0);g.setInventorySlotContents(0,tLS.mcc$wrap(new tIS(tT('net.minecraft.world.item.Items').COAL,16)));i.setInventorySlotContents(0,tLS.mcc$wrap(new tIS(tR.ITEM.get(tId(tR.ITEM,/draconicevolution:wyvernsword$/i)))));return 'TILES '+g.getClass().getSimpleName()+' '+i.getClass().getSimpleName();})
+expect within 58 ^BURNS true CHARGED [1-9] :: tOn(function(p,l){var s=tTile(l,1,150,0).getStackInSlot(0);return 'BURNS '+tTile(l,0,150,0).isBurning+' CHARGED '+s.getItem().getEnergyStored(s);})
+cmd /clear @s
+cmd /tp @s 1 151 -2.5 0 35
+wait 20
+shot draconic-machines
+cmd /tp @s 0.5 150 -1.5 0 40
+wait 20
+use
+wait 20
+expect ^WINDOW coal 1[0-5]$ :: tOn(function(p,l){return 'WINDOW '+l.registryAccess().registryOrThrow(tT('net.minecraft.core.registries.Registries').ITEM).getKey(p.containerMenu.getSlot(36).getItem().getItem()).getPath()+' '+p.containerMenu.getSlot(36).getItem().getCount();})
+shot draconic-window

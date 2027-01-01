@@ -1,0 +1,39 @@
+# The Betweenlands 3.9.6 (1.12.2): moving into new land, then leaving the world while it is made.
+# New chunks keep loading while the player moves through a 1.12.2 mod's own dimension, and the world can be left while chunks are being made: a
+# generated block that waited for its neighbour chunk once kept the server thread busy for good, and no chunk was finished any more.
+# judge: swamp or forest ground without missing chunks in the middle of the view, water and plants drawn, a moderate number of creatures.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh betweenlands1122-new-chunks
+mods: 1.12.2 TheBetweenlands
+cmd /gamemode creative @s
+wait 20
+expect ^moved to .*betweenlands :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var it=server.getAllLevels().iterator(),l=null;while(it.hasNext()){var k=it.next();if((''+k.dimension().location()).indexOf('betweenlands')>=0)l=k;}if(l==null)return 'no level';var p=server.getPlayerList().getPlayers().get(0);p.getAbilities().flying=true;p.onUpdateAbilities();p.teleportTo(l,-576.5,160.0,672.5,-90.0,35.0);return 'moved to '+l.dimension().location();}catch(e){return 'error '+e;}}})).get();})()
+expect within 120 ^full :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),cx=p.chunkPosition().x,cz=p.chunkPosition().z,r=Math.min(4,server.getPlayerList().getViewDistance()),n=0,all=0;for(var x=-r;x<=r;x++)for(var z=-r;z<=r;z++){all++;if(l.getChunkSource().getChunkNow(cx+x,cz+z)!=null)n++;}return (n==all?'full ':'missing ')+n+' of '+all;}catch(e){return 'error '+e;}}})).get();})()
+expect within 60 ^client full .*betweenlands :: (function(){var p=mc.player,l=mc.level,n=0,all=0;for(var x=-3;x<=3;x++)for(var z=-3;z<=3;z++){all++;if(l.getChunkSource().hasChunk(p.chunkPosition().x+x,p.chunkPosition().z+z))n++;}return (n==all?'client full ':'client missing ')+n+' of '+all+' in '+l.dimension().location();})()
+wait 60
+shot betweenlands1122-new-chunks-arrival
+# on foot speed there is too little new land in a scripted run: flying, sprinting, straight on
+walk forward 400 sprint
+wait 420
+expect within 90 ^full :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),cx=p.chunkPosition().x,cz=p.chunkPosition().z,r=Math.min(4,server.getPlayerList().getViewDistance()),n=0,all=0;for(var x=-r;x<=r;x++)for(var z=-r;z<=r;z++){all++;if(l.getChunkSource().getChunkNow(cx+x,cz+z)!=null)n++;}return (n==all?'full ':'missing ')+n+' of '+all;}catch(e){return 'error '+e;}}})).get();})()
+expect within 60 ^client full .*betweenlands :: (function(){var p=mc.player,l=mc.level,n=0,all=0;for(var x=-3;x<=3;x++)for(var z=-3;z<=3;z++){all++;if(l.getChunkSource().hasChunk(p.chunkPosition().x+x,p.chunkPosition().z+z))n++;}return (n==all?'client full ':'client missing ')+n+' of '+all+' in '+l.dimension().location();})()
+shot betweenlands1122-new-chunks-flown
+expect ^moved to :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var it=server.getAllLevels().iterator(),l=null;while(it.hasNext()){var k=it.next();if((''+k.dimension().location()).indexOf('betweenlands')>=0)l=k;}if(l==null)return 'no level';var p=server.getPlayerList().getPlayers().get(0);p.getAbilities().flying=true;p.onUpdateAbilities();p.teleportTo(l,-176.5,160.0,672.5,-90.0,35.0);return 'moved to '+l.dimension().location();}catch(e){return 'error '+e;}}})).get();})()
+expect within 120 ^full :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),cx=p.chunkPosition().x,cz=p.chunkPosition().z,r=Math.min(4,server.getPlayerList().getViewDistance()),n=0,all=0;for(var x=-r;x<=r;x++)for(var z=-r;z<=r;z++){all++;if(l.getChunkSource().getChunkNow(cx+x,cz+z)!=null)n++;}return (n==all?'full ':'missing ')+n+' of '+all;}catch(e){return 'error '+e;}}})).get();})()
+expect ^moved to :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var it=server.getAllLevels().iterator(),l=null;while(it.hasNext()){var k=it.next();if((''+k.dimension().location()).indexOf('betweenlands')>=0)l=k;}if(l==null)return 'no level';var p=server.getPlayerList().getPlayers().get(0);p.getAbilities().flying=true;p.onUpdateAbilities();p.teleportTo(l,224.5,160.0,672.5,-90.0,35.0);return 'moved to '+l.dimension().location();}catch(e){return 'error '+e;}}})).get();})()
+expect within 120 ^full :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),cx=p.chunkPosition().x,cz=p.chunkPosition().z,r=Math.min(4,server.getPlayerList().getViewDistance()),n=0,all=0;for(var x=-r;x<=r;x++)for(var z=-r;z<=r;z++){all++;if(l.getChunkSource().getChunkNow(cx+x,cz+z)!=null)n++;}return (n==all?'full ':'missing ')+n+' of '+all;}catch(e){return 'error '+e;}}})).get();})()
+expect ^moved to :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var it=server.getAllLevels().iterator(),l=null;while(it.hasNext()){var k=it.next();if((''+k.dimension().location()).indexOf('betweenlands')>=0)l=k;}if(l==null)return 'no level';var p=server.getPlayerList().getPlayers().get(0);p.getAbilities().flying=true;p.onUpdateAbilities();p.teleportTo(l,624.5,160.0,672.5,-90.0,35.0);return 'moved to '+l.dimension().location();}catch(e){return 'error '+e;}}})).get();})()
+expect within 120 ^full :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),cx=p.chunkPosition().x,cz=p.chunkPosition().z,r=Math.min(4,server.getPlayerList().getViewDistance()),n=0,all=0;for(var x=-r;x<=r;x++)for(var z=-r;z<=r;z++){all++;if(l.getChunkSource().getChunkNow(cx+x,cz+z)!=null)n++;}return (n==all?'full ':'missing ')+n+' of '+all;}catch(e){return 'error '+e;}}})).get();})()
+wait 60
+shot betweenlands1122-new-chunks-far
+# left in the middle of making chunks, then entered again
+expect ^moved to :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var it=server.getAllLevels().iterator(),l=null;while(it.hasNext()){var k=it.next();if((''+k.dimension().location()).indexOf('betweenlands')>=0)l=k;}if(l==null)return 'no level';var p=server.getPlayerList().getPlayers().get(0);p.getAbilities().flying=true;p.onUpdateAbilities();p.teleportTo(l,1824.5,160.0,672.5,-90.0,35.0);return 'moved to '+l.dimension().location();}catch(e){return 'error '+e;}}})).get();})()
+wait 10
+reload
+expect within 120 ^full :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),cx=p.chunkPosition().x,cz=p.chunkPosition().z,r=Math.min(4,server.getPlayerList().getViewDistance()),n=0,all=0;for(var x=-r;x<=r;x++)for(var z=-r;z<=r;z++){all++;if(l.getChunkSource().getChunkNow(cx+x,cz+z)!=null)n++;}return (n==all?'full ':'missing ')+n+' of '+all;}catch(e){return 'error '+e;}}})).get();})()
+expect within 60 ^client full .*betweenlands :: (function(){var p=mc.player,l=mc.level,n=0,all=0;for(var x=-3;x<=3;x++)for(var z=-3;z<=3;z++){all++;if(l.getChunkSource().hasChunk(p.chunkPosition().x+x,p.chunkPosition().z+z))n++;}return (n==all?'client full ':'client missing ')+n+' of '+all+' in '+l.dimension().location();})()
+wait 60
+shot betweenlands1122-new-chunks-after-reload
+logabsent Exception generating new chunk
+logabsent NoSuchMethodError
+logabsent AbstractMethodError
+logabsent Exception ticking world

@@ -1,0 +1,58 @@
+# #785: entities a 1.12.2 mod registers under a name without its id (GVCLib, GVCReversion2: guns shot nothing, spawn items spawned nothing), from a test mod
+# of our own (tools/dev/verify/gen_named_entities_mod.py), as the two mods are not on Modrinth. One entity is not registered at all.
+# Run: py -3 tools/dev/verify/gen_named_entities_mod.py <dir>; SEARCH_EXTRA=<dir> tools/dev/verify-client.sh named-entities1122
+# judge: named-hand: a flat magenta item in the hand. named-mobs: two zombies side by side in front of the player. named-spawner: a spawner with zombies around it. named-inventory: three flat coloured items.
+mods: 1.12.2 lctestbuild-1.0
+mods: 1.12.2 lctestnamed-1.0
+world: minecraft:flat
+failures: all
+wait 40
+cmd /gamemode creative @a
+cmd /gamerule doMobSpawning false
+cmd /difficulty normal
+cmd /time set 18000
+cmd /weather clear
+cmd /tp @a 0.5 -60 0.5 0 0
+cmd /item replace entity @a weapon.mainhand with lctestnamed:gun
+wait 10
+shot named-hand
+look 0 -60
+wait 5
+button 1 2
+wait 5
+expect within 2 ^BULLETS [1-9] :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),n={},it=server.overworld().getAllEntities().iterator();while(it.hasNext()){var e=it.next(),k=''+BR.ENTITY_TYPE.getKey(e.getType());n[k]=(n[k]||0)+1;}return 'BULLETS '+(n['lctestnamed:lcnamedbullet']||0);}})).get()
+wait 100
+cmd /item replace entity @a weapon.mainhand with lctestnamed:spawner
+look 0 0
+wait 5
+button 1 2
+wait 5
+cmd /item replace entity @a weapon.mainhand with lctestnamed:stray
+wait 5
+button 1 2
+wait 40
+expect ^MOBS [1-9] :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),n={},it=server.overworld().getAllEntities().iterator();while(it.hasNext()){var e=it.next(),k=''+BR.ENTITY_TYPE.getKey(e.getType());n[k]=(n[k]||0)+1;}return 'MOBS '+(n['lctestnamed:lcnamedmob']||0);}})).get()
+expect ^STRAYS [1-9] :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),n={},it=server.overworld().getAllEntities().iterator();while(it.hasNext()){var e=it.next(),k=''+BR.ENTITY_TYPE.getKey(e.getType());n[k]=(n[k]||0)+1;}return 'STRAYS '+(n['legacyconnector:legacy1122_monster']||0);}})).get()
+expect ^ALIAS lctestnamed:lcnamedmob$ :: (function(){var BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),R=Java.type('net.minecraft.resources.ResourceLocation');return 'ALIAS '+BR.ENTITY_TYPE.getKey(BR.ENTITY_TYPE.get(R.parse('minecraft:lcnamedmob')));})()
+expect ^NAME Named Mob$ :: (function(){var BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),R=Java.type('net.minecraft.resources.ResourceLocation');return 'NAME '+BR.ENTITY_TYPE.get(R.parse('lctestnamed:lcnamedmob')).getDescription().getString();})()
+shot named-mobs
+cmd /kill @e[type=!player]
+cmd /summon minecraft:lcnamedmob 0.5 -60 4.5
+wait 20
+expect ^MOBS 1$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),n={},it=server.overworld().getAllEntities().iterator();while(it.hasNext()){var e=it.next(),k=''+BR.ENTITY_TYPE.getKey(e.getType());n[k]=(n[k]||0)+1;}return 'MOBS '+(n['lctestnamed:lcnamedmob']||0);}})).get()
+# a spawner of a world of the original 1.12.2 names the mob minecraft:lcnamedmob
+cmd /kill @e[type=!player]
+cmd /setblock 3 -60 6 minecraft:spawner{SpawnData:{entity:{id:"minecraft:lcnamedmob"},custom_spawn_rules:{block_light_limit:[0,15],sky_light_limit:[0,15]}},Delay:20,MinSpawnDelay:20,MaxSpawnDelay:40,SpawnCount:2,SpawnRange:2,MaxNearbyEntities:4,RequiredPlayerRange:16}
+wait 100
+expect ^MOBS [1-9] :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),n={},it=server.overworld().getAllEntities().iterator();while(it.hasNext()){var e=it.next(),k=''+BR.ENTITY_TYPE.getKey(e.getType());n[k]=(n[k]||0)+1;}return 'MOBS '+(n['lctestnamed:lcnamedmob']||0);}})).get()
+shot named-spawner
+cmd /setblock 3 -60 6 minecraft:air
+cmd /give @a lctestnamed:gun
+cmd /give @a lctestnamed:spawner
+cmd /gamemode survival @a
+wait 10
+inv
+wait 20
+shot named-inventory
+close
+logabsent Cannot spawn legacy entity|NoSuchMethodError|AbstractMethodError

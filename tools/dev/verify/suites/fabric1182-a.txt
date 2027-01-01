@@ -1,0 +1,10 @@
+# Fabric 1.18.2 mods, a first set: small ones that need no other mod and have no build for a newer Minecraft (docs/wiki/Fabric-1.18.2.md).
+# All five have no missing reference offline. Simple Life adds loot through the loot API v1. verify.sh turns the lane on; mods_loaded_fabric / mods_failed_fabric
+# say what Sinytra Connector loaded.
+fabric-1.18.2 goldenhoppers-1.3.4.jar
+fabric-1.18.2 golemsgalore-1.2.0+1.18.2.jar
+fabric-1.18.2 Flonters-1.3.1+1.18.2.jar
+fabric-1.18.2 snowy-trees-1.1.0.jar
+fabric-1.18.2 simplelife-1.0.0.jar
+lib connector-2.0.0-beta.17+1.21.1-full.jar
+lib forgified-fabric-api-0.116.15+2.3.6+1.21.1.jar

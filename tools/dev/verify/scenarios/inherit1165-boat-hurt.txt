@@ -1,0 +1,12 @@
+# 1.16.5 mixin repair, a hook inside a method the 1.21.1 class only inherits: a 1.16 mod's @Inject at the remove() call of
+# BoatEntity.attackEntityFrom drops the chain linking the boat to another one. 1.21.1's Boat only inherits VehicleEntity.hurt; the layer gives Boat
+# a copy of that body at run time (InheritedBodies) and an S row moves the point to the body's discard() (creative) and destroy(source) calls.
+# The scenario links two boats through the mod's own chain handler, breaks one as a creative player and expects the mod's chain item to drop.
+#   SEARCH_EXTRA=<folder with the jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh inherit1165-boat-hurt
+mods: 1.16.5 Quark-r2.4-321
+mods: 1.16.5 AutoRegLib-1.6-49
+world: minecraft:flat
+cmd /gamemode creative @s
+wait 60
+expect ^BOAT declared=true chains=[1-9] :: (function(){var r='BOAT not run';server.executeBlocking(function(){r=(function(){try{var L=Java.type('net.minecraft.world.entity.Entity').class.getClassLoader();var Boat=Java.type('net.minecraft.world.entity.vehicle.Boat');var declared=false;var ms=Boat.class.getDeclaredMethods();for(var i=0;i<ms.length;i++)if(ms[i].getName()=='hurt'&&ms[i].getParameterCount()==2)declared=true;var lvl=server.overworld();var sp=server.getPlayerList().getPlayers().get(0);var a=new Boat(lvl,sp.getX()+2,sp.getY(),sp.getZ());var b=new Boat(lvl,sp.getX()+3,sp.getY(),sp.getZ());lvl.addFreshEntity(a);lvl.addFreshEntity(b);var CH=java.lang.Class.forName('vazkii.quark.content.automation.base.ChainHandler',true,L);var set=null;var cm=CH.getMethods();for(var i=0;i<cm.length;i++)if(cm[i].getName()=='setLink')set=cm[i];set.invoke(null,a,b.getUUID(),true);a.hurt(lvl.damageSources().playerAttack(sp),1.0);var items=lvl.getEntitiesOfClass(Java.type('net.minecraft.world.entity.item.ItemEntity').class,a.getBoundingBox().inflate(4.0));var n=0;for(var i=0;i<items.size();i++)if(items.get(i).getItem().is(Java.type('net.minecraft.world.item.Items').CHAIN))n++;return 'BOAT declared='+declared+' chains='+n+' removed='+a.isRemoved();}catch(e){return 'BOAT error '+e;}})();});return r;})()
+logabsent no copy of the inherited hurt

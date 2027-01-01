@@ -7,6 +7,8 @@ old vanilla art inside legacy mod textures. It holds fingerprints only, never pi
   B <legacy> <modern> <fp> an old vanilla block texture that mods paint on (cobblestone, planks, smooth stone...): <fp> is
                            one hex byte per pixel (16x16, row by row) of a position-salted hash of the old pixel; pixels of a
                            mod texture whose fingerprint matches are the old base showing through and take the modern pixel
+  P <host> <bits>          a host rock of ores: one bit per pixel (row by row), set where the old texture is lighter than its average;
+                           recognises an ore painted on a rock in slightly other greys
 
 The hashes (shared with TextureModernizer.java): the exact hash is the first 16 hex digits of SHA-1 over width and height
 (4-byte big endian) and every pixel as big-endian ARGB, fully transparent pixels as 0. The pixel fingerprint is
@@ -340,6 +342,9 @@ def main():
             f.write(f"E {h} {m}\n")
         for b in bases:
             f.write(b + "\n")
+        for host in ("stone", "netherrack", "end_stone"):
+            light = [((p >> 16) & 255) + ((p >> 8) & 255) + (p & 255) for p in old17["blocks/" + host][1]]
+            f.write("P %s %064x\n" % (host, int("".join("1" if v * 256 > sum(light) else "0" for v in light), 2)))
     print(f"{len(exact)} exact, {len(bases)} bases; rejected {len(rejected)}:", file=sys.stderr)
     for r in rejected:
         print("  " + r, file=sys.stderr)

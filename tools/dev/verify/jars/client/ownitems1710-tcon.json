@@ -1,0 +1,6 @@
+{"suite": "ownitems1710-tcon",
+ "jars": [
+  {"line": ["1.7.10", "TConstruct-1.7.10-1.8.8.jar"], "file": "TConstruct-1.7.10-1.8.8.jar", "project": "rxIIYO6c", "version": "qTJGiuCo", "size": 5601409, "sha1": "f41c91344ad8ed5de74b3bbba8c055594887785a", "sha512": "7fc0efac14ef745cceb96d427a9f6c817de6a1f4c789b2aa39a3d7c0cd50eb482f0af77c2464b860af76471344690df63937426e975b25377aa05e418bb616f8", "url": "https://cdn.modrinth.com/data/rxIIYO6c/versions/qTJGiuCo/TConstruct-1.7.10-1.8.8.jar"},
+  {"line": ["1.7.10", "Mantle-1.7.10-0.3.2b.jar"], "file": "Mantle-1.7.10-0.3.2b.jar", "project": "Cg6Uc79H", "version": "QIPKIINd", "size": 202458, "sha1": "56552968dc8df9a3ad0f909024d086f3748844dc", "sha512": "35c8841648a5264e45e52d8191dd0ba357d11764c13563c7596e1ca1c1c42c6184a52d0e1e154341c7ed47d33cdc131434035b0953d981a0528d19e4a44a2e32", "url": "https://cdn.modrinth.com/data/Cg6Uc79H/versions/QIPKIINd/Mantle-1.7.10-0.3.2b.jar"}
+ ],
+ "missing": []}

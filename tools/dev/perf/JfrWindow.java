@@ -50,7 +50,7 @@ public final class JfrWindow {
                 for (String n : seen) inclusive.merge(n, 1L, Long::sum);
                 for (String n : names) {
                     if (!n.startsWith("java.") && !n.startsWith("jdk.") && !n.startsWith("net.minecraft.") && !n.startsWith("net.neoforged.")
-                            && !n.startsWith("legacyconnector.") && !n.startsWith("org.kylepitcock.") && !n.startsWith("com.mojang.")
+                            && !n.startsWith("legacyconnector.") && !n.startsWith("org.kylebeep.") && !n.startsWith("com.mojang.")
                             && !n.startsWith("it.unimi.") && !n.startsWith("sun.") && !n.startsWith("com.google.")) {
                         modFrame.merge(n, 1L, Long::sum);
                         break;

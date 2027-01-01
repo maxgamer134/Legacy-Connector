@@ -1,0 +1,27 @@
+# Chest loot an item rolls itself (Item.getChestGenBase, asked once for each chest). Advanced Lightsabers 1.2.2 (1.7.10) adds eight entries to dungeon chests:
+# three of weight 2, each a part of a random kind (4) of a random hilt, and five crystals of weight 1, for which its own rule only gives magenta and pink here.
+# Every part it can make must turn up and a chest has at most three kinds. 8 draws from 119 + 1 (book) + 6 + 5, less what a later draw put in the same slot
+# of 27 (0.8795 stay), are 0.322 parts and 0.269 crystals a chest. Then a chest of the game with two parts, and the counts once more after a reload.
+mods: 1.7.10 AdvancedLightsabers-1.7.10-1.2.2
+world: minecraft:normal
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /gamemode creative
+wait 40
+js crRoll=function(n,from){var o="none";server.executeBlocking(function(){try{var J=Java.type,l=server.overworld(),V=J("net.minecraft.world.phys.Vec3"),P=J("net.minecraft.world.level.storage.loot.LootParams$Builder"),LP=J("net.minecraft.world.level.storage.loot.parameters.LootContextParams"),S=J("net.minecraft.world.level.storage.loot.parameters.LootContextParamSets"),BR=J("net.minecraft.core.registries.BuiltInRegistries"),t=server.reloadableRegistries().getLootTable(J("net.minecraft.resources.ResourceKey").create(J("net.minecraft.core.registries.Registries").LOOT_TABLE,J("net.minecraft.resources.ResourceLocation").parse("minecraft:chests/simple_dungeon"))),all={},colours={},most=0,parts=0,crystals=0;for(var i=0;i<n;i++){var list=t.getRandomItems(new P(l).withParameter(LP.ORIGIN,new V(0,100,0)).create(S.CHEST),from+i),here={};for(var k=0;k<list.size();k++){var s=list.get(k),id=BR.ITEM.getKey(s.getItem());if(String(id.getPath()).indexOf("lightsaber_crystal")==0){crystals+=s.getCount();colours[id.getPath()+" "+s.getComponentsPatch()]=1;continue;}if(!/^lightsaber_(blade_emitter|switch_module|grip|pommel)$/.test(String(id.getPath())))continue;var kind=id.getPath()+" "+s.getComponentsPatch();parts+=s.getCount();here[kind]=1;all[kind]=(all[kind]||0)+1;}most=Math.max(most,Object.keys(here).length);}cr={kinds:Object.keys(all).length,most:most,rate:parts/n,colours:Object.keys(colours).length,names:Object.keys(colours).join(", "),crystals:crystals/n,all:all};o="chests "+n+" kinds "+cr.kinds+" most in one "+most+" parts a chest "+cr.rate.toFixed(4)+" colours "+cr.colours+" crystals a chest "+cr.crystals.toFixed(4)+" "+cr.names;}catch(e){o="error "+e;}});return o;}; "ready"
+js crAll=function(){var H=Java.type("com.fiskmods.lightsabers.common.hilt.Hilt"),it=H.REGISTRY.iterator(),n=0;while(it.hasNext()){it.next();n++;}return 4*n;}; "parts the mod can make "+crAll()
+expect ^chests 20000 :: crRoll(20000,1)
+expect ^every kind :: (cr.kinds==crAll()?"every kind ":"MISSING KINDS ")+cr.kinds+" of "+crAll()
+expect ^most [23]$ :: "most "+cr.most
+expect ^in range :: (cr.rate>=0.307&&cr.rate<=0.337?"in range ":"OUT OF RANGE ")+cr.rate.toFixed(4)
+expect ^2 colours, in range :: cr.colours+" colours, "+(cr.crystals>=0.255&&cr.crystals<=0.283?"in range ":"OUT OF RANGE ")+cr.crystals.toFixed(4)
+js var o="none";server.executeBlocking(function(){var J=Java.type,l=server.overworld(),p=server.getPlayerList().getPlayers().get(0),pos=p.blockPosition().offset(2,0,0),n=0;l.setBlockAndUpdate(pos,J("net.minecraft.world.level.block.Blocks").CHEST.defaultBlockState());var b=l.getBlockEntity(pos),key=J("net.minecraft.resources.ResourceKey").create(J("net.minecraft.core.registries.Registries").LOOT_TABLE,J("net.minecraft.resources.ResourceLocation").parse("minecraft:chests/simple_dungeon"));for(var seed=1;seed<400&&n<2;seed++){b.clearContent();b.setLootTable(key,seed);b.unpackLootTable(null);n=0;for(var i=0;i<27;i++)if(String(b.getItem(i).getItem()).search(/lightsaber_(blade_emitter|switch_module|grip|pommel)/)>=0)n++;}p.openMenu(b);o="chest with "+n+" parts, seed "+seed;});o
+wait 30
+shot chest-parts
+cmd /reload
+wait 100
+expect ^chests 20000 :: crRoll(20000,50001)
+expect ^every kind :: (cr.kinds==crAll()?"every kind ":"MISSING KINDS ")+cr.kinds+" of "+crAll()
+logabsent getChestGenBase failed

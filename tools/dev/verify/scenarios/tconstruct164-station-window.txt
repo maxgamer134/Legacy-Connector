@@ -1,0 +1,21 @@
+# Tinkers' 1.6.4 tool station brings its own copy of GuiContainer (NewContainerGui): the panels and the hovered slot go by where that copy put itself.
+mods: 1.6.4 TConstruct_mc1.6.4
+cmd /fill -6 148 -4 6 148 8 minecraft:stone
+cmd /fill -6 149 -4 6 158 8 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 30
+cmd /time set 6000
+cmd /gamemode creative
+cmd /clear @s
+expect ^GIVEN tconstruct :: (function(){var r="GIVEN none",all=[];server.executeBlocking(function(){var R=Java.type("net.minecraft.core.registries.BuiltInRegistries");var IS=Java.type("net.minecraft.world.item.ItemStack");var id=null;R.ITEM.keySet().forEach(function(k){if(k.getNamespace()=="tconstruct"&&/station|table/i.test(k.getPath())){all.push(k.getPath());if(/toolstation/i.test(k.getPath())&&id==null)id=k;}});if(id==null){r="GIVEN none of "+all.join(",");return;}server.getPlayerList().getPlayers().get(0).getInventory().setItem(0,new IS(R.ITEM.get(id)));r="GIVEN "+id;});log.info(r);return r;})()
+slot 0
+useat 0 148 3
+wait 10
+cmd /clear @s
+cmd /give @s minecraft:cobblestone 5
+wait 10
+slot 5
+useat 0 149 3
+wait 20
+expect ^ORIGIN same :: (function(){var s=mc.screen;if(s==null||s.getClass().getSimpleName()!="LegacyHostedScreen")return "ORIGIN no hosted screen "+s;var g=s.mcc$hosted();function own(n){for(var c=g.getClass();c!=null;c=c.getSuperclass()){var a=c.getDeclaredFields();for(var i=0;i<a.length;i++)if(a[i].getName()==n){a[i].setAccessible(true);return a[i].getInt(g);}}return -1;}var x=own("guiLeft"),y=own("guiTop");var r="ORIGIN "+(s.getGuiLeft()==x&&s.getGuiTop()==y?"same":"apart")+" "+g.getClass().getSimpleName()+" "+s.getGuiLeft()+","+s.getGuiTop()+" own "+x+","+y+" "+s.getXSize()+"x"+s.getYSize();log.info(r);return r;})()
+shot tconstruct164-station-window
+js mc.setScreen(null); "closed"

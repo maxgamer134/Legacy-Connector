@@ -1,0 +1,28 @@
+# Alfheim 67 with Botania and Thaumcraft (1.7.10): Alfheim's coremod library makes Botania's three helmets of revealing Thaumcraft vis discount gear
+# (thaumcraft.api.IVisDiscountGear). The mod asks for that while it is constructed, and the transformer that does it is registered from a hook into FML's
+# loader. Without the interface every tooltip of the helmets ended in a ClassCastException and they gave no discount.
+# judge: the inventory with the three helmets and the tooltip of one, with its vis discount line.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh alfheim1710-revealing-helmets
+mods: 1.7.10 Baubles-1.7.10
+mods: 1.7.10 gtnhlib-
+mods: 1.7.10 Botania-1.13.7-GTNH
+mods: 1.7.10 Thaumcraft-1.7.10-4.2.3.5
+mods: 1.7.10 1.7.10-ASJCore
+mods: 1.7.10 Alfheim-67
+cmd /gamerule fallDamage false
+cmd /gamemode survival
+wait 20
+expect ^GIVEN 3 :: (function(){var out='not run';server.executeBlocking(function(){try{var BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),IS=Java.type('net.minecraft.world.item.ItemStack');var p=server.getPlayerList().getPlayers().get(0),n=0,k=[],it=BR.ITEM.keySet().iterator();while(it.hasNext()){var id=it.next();if((''+id.getNamespace())!=='botania'||!/helm_?reveal/i.test(''+id.getPath()))continue;for(var i=0;i<9;i++)p.getInventory().setItem(n+3*i,new IS(BR.ITEM.get(id)));p.getInventory().setItem(39,new IS(BR.ITEM.get(id)));n++;k.push(''+id);}out='GIVEN '+n+' '+k;}catch(e){out='error '+e;}});return out;})()
+wait 20
+expect ^GEAR true,true,true$ :: (function(){try{var BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),S=Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack');var V=Java.type('thaumcraft.api.IVisDiscountGear').class,r=[];for(var i=0;i<3;i++)r.push(V.isInstance(S.mcc$wrap(mc.player.getInventory().getItem(i)).getItem()));return 'GEAR '+r;}catch(e){return 'error '+e;}})()
+expect ^TOOLTIPS 3 :: (function(){try{var C=Java.type('net.minecraft.world.item.Item$TooltipContext'),F=Java.type('net.minecraft.world.item.TooltipFlag'),n=0,all=[];for(var i=0;i<3;i++){var l=mc.player.getInventory().getItem(i).getTooltipLines(C.of(mc.level),mc.player,F.NORMAL),t='';for(var k=0;k<l.size();k++)t+=l.get(k).getString()+' / ';if(/discount/i.test(t))n++;all.push(t);}return 'TOOLTIPS '+n+' '+all.join(' || ');}catch(e){return 'error '+e;}})()
+expect ^DISCOUNT 0\.[0-9]*[1-9] :: (function(){var out='not run';server.executeBlocking(function(){try{var p=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(server.getPlayerList().getPlayers().get(0));out='DISCOUNT '+Java.type('thaumcraft.common.items.wands.WandManager').getTotalVisDiscount(p,null);}catch(e){out='error '+e;}});return out;})()
+js mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.inventory.InventoryScreen"))(mc.player)); "inv"
+wait 20
+mouse 320 200
+wait 10
+expect ^OPEN InventoryScreen :: "OPEN " + (mc.screen == null ? "none" : mc.screen.getClass().getSimpleName())
+shot alfheim1710-revealing-helmets
+logabsent cannot be cast to (class )?thaumcraft\.api\.IVisDiscountGear
+logabsent class transformer gloomyfolken\S+ failed on
+logabsent a registration made at construction could not be replayed

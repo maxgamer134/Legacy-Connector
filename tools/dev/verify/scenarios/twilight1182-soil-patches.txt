@@ -1,0 +1,20 @@
+# Twilight Forest 1.18.2's soil patches: a feature type of its own that reads the game's old disk configuration (state, targets) from data. They were left out of
+# the world; the mycelium and uberous soil patches replace the grass and dirt their targets name.
+#   NOPERF=1 SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh twilight1182-soil-patches
+mods: 1.18.2 twilightforest-1.18.2-4.1
+wait 60
+cmd /time set noon
+cmd /tp @s 20.5 -52 10.5 0 45
+wait 20
+cmd /fill 12 -61 12 40 -61 28 minecraft:grass_block
+cmd /place feature twilightforest:mycelium_blob 20 -61 20
+cmd /place feature twilightforest:uberous_soil_patch_big 34 -61 20
+wait 20
+expect ^mycelium [1-9]\d+ uberous 0$ :: (function(){var P=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,m=0,u=0;for(var x=12;x<=40;x++)for(var z=12;z<=28;z++){var n=''+R.getKey(mc.level.getBlockState(new P(x,-61,z)).getBlock());if(n=='minecraft:mycelium')m++;if(n=='twilightforest:uberous_soil')u++;}return 'mycelium '+m+' uberous '+u;})()
+# uberous soil takes dirt, coarse dirt and podzol, not grass
+cmd /fill 27 -61 12 40 -61 28 minecraft:dirt
+cmd /place feature twilightforest:uberous_soil_patch_big 34 -61 20
+wait 20
+expect ^uberous [1-9]\d+$ :: (function(){var P=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,u=0;for(var x=27;x<=40;x++)for(var z=12;z<=28;z++)if((''+R.getKey(mc.level.getBlockState(new P(x,-61,z)).getBlock()))=='twilightforest:uberous_soil')u++;return 'uberous '+u;})()
+shot soil-patches
+logabsent left out data pack entry twilightforest:|AbstractMethodError|NoSuchMethodError|ClassCastException|Reported exception thrown

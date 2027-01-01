@@ -18,12 +18,16 @@ import sys
 # newest first, as everywhere else
 VERSIONS = ["1.20.1", "1.19.2", "1.18.2", "1.17.1", "1.16.5", "1.15.2", "1.14.4", "1.13.2", "1.12.2", "1.11.2", "1.10.2", "1.9.4", "1.8.9",
             "1.7.10", "1.6.4", "1.5.2", "1.4.7", "1.3.2", "1.2.5", "1.1", "1.0", "b1.7.3"]
+# versions whose Fabric mods the layer translates for Sinytra Connector; each has a label of its own ("1.20.1 Fabric")
+FABRIC = ["1.20.1", "1.19.2", "1.18.2", "1.16.5"]
 COLOR = "0e8a16"   # green
 # other spellings -> the version above
 ALIASES = {"1.7.2": "1.7.10", "1.8": "1.8.9", "1.8.8": "1.8.9", "1.9": "1.9.4", "1.9.2": "1.9.4", "1.10": "1.10.2", "1.11": "1.11.2",
            "1.12": "1.12.2", "1.12.1": "1.12.2", "1.16.4": "1.16.5", "1.19": "1.19.2", "1.20": "1.20.1", "1.2.4": "1.2.5", "1.1.0": "1.1", "1.0.0": "1.0"}
 FIELD = re.compile(r"^#{2,3}\s*Legacy Minecraft version of the mod\s*$\s*^(.+?)\s*$", re.M)
 BETA = re.compile(r"\bbeta\s*1\.7\.3\b|\bb1\.7\.3\b", re.I)
+FABRIC_WORD = re.compile(r"\bfabric\b", re.I)
+FORGE_WORD = re.compile(r"\b(?:neo)?forge\b", re.I)
 NUMBER = re.compile(r"(?<![\d.])1\.\d{1,2}(?:\.\d{1,2})?(?![\d.])")
 
 
@@ -39,6 +43,8 @@ def versions_in(text):
         v = ALIASES.get(m.group(0), m.group(0))
         if v in VERSIONS and v not in found:
             found.append(v)
+    if FABRIC_WORD.search(text) and not FORGE_WORD.search(text):   # "Forge/Fabric" says nothing about the jar
+        found = [v + " Fabric" if v in FABRIC else v for v in found]
     return found
 
 
@@ -62,7 +68,7 @@ def label_of(version):
     return "Beta 1.7.3" if version == "b1.7.3" else version
 
 
-VERSION_LABELS = {label_of(v) for v in VERSIONS}
+VERSION_LABELS = {label_of(v) for v in VERSIONS} | {v + " Fabric" for v in FABRIC}
 
 
 def gh(*args):

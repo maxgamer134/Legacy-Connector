@@ -1,0 +1,8 @@
+# Mariculture Deluxe (1.7.10) redoes the surface of every water and beach column in Forge's ReplaceBiomeBlocks with a copy of the old routine, which
+# lays bedrock at y 0 to 4. The world goes down to -64 here: no second bedrock layer in the middle, while the mod's limestone sea bed stays.
+#   SEARCH_EXTRA=<folder with the two jars> tools/dev/verify-client.sh mariculture1710-ocean-floor
+mods: 1.7.10 Mariculture
+mods: 1.7.10 Enchiridion
+world: minecraft:normal
+wait 100
+expect ^BEDROCK middle 0 floor 6400 limestone [1-9] :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var BP=Java.type('net.minecraft.core.BlockPos'),BT=Java.type('net.minecraft.tags.BiomeTags'),l=server.overworld(),B=Java.type('net.minecraft.world.level.block.Blocks'); var at=l.findClosestBiome3d(new (Java.type('java.util.function.Predicate'))({test:function(h){return h.is(BT.IS_OCEAN)||h.is(BT.IS_BEACH);}}),new BP(0,62,0),6400,32,64);if(at==null)return 'no ocean'; var c=at.getFirst(),cx=c.getX()>>4,cz=c.getZ()>>4,mid=0,floor=0,mod=0,q=new (Java.type('net.minecraft.core.BlockPos$MutableBlockPos'))(); for(var a=-2;a<=2;a++)for(var b=-2;b<=2;b++){var k=l.getChunk(cx+a|0,cz+b|0);for(var x=0;x<16;x++)for(var z=0;z<16;z++){var X=(cx+a)*16+x,Z=(cz+b)*16+z;for(var y=0;y<5;y++)if(k.getBlockState(q.set(X|0,y|0,Z|0)).is(B.BEDROCK))mid++; if(k.getBlockState(q.set(X|0,-64,Z|0)).is(B.BEDROCK))floor++;for(var y=20;y<64;y++)if(String(k.getBlockState(q.set(X|0,y|0,Z|0))).indexOf('mariculture')>=0)mod++;}} return 'BEDROCK middle '+mid+' floor '+floor+' limestone '+mod+' at '+c.toShortString()+' ';}catch(e){return 'FAILED '+e;}}})).get();})()

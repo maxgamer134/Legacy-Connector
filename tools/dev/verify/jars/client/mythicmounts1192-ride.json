@@ -1,0 +1,6 @@
+{"suite": "mythicmounts1192-ride",
+ "jars": [
+  {"line": ["1.19.2", "mythicmounts-19.2-7.2.1-forge"], "file": "mythicmounts-19.2-7.2.1-forge.jar", "project": "xP7vOoRA", "version": "rUdDNAKe", "size": 4371070, "sha1": "2d7804ad78899071034896853bef13cbcede0dd3", "sha512": "824ff5e941b45a66f10a4fe969082d13fe3149afd5931091df8abcff0cc136d44926aa3070fe0f1469436120468bb0482edec0763e1316dd274e37bd805ff0dd", "url": "https://cdn.modrinth.com/data/xP7vOoRA/versions/rUdDNAKe/mythicmounts-19.2-7.2.1-forge.jar"},
+  {"line": ["1.19.2", "geckolib-forge-1.19-3.1.40"], "file": "geckolib-forge-1.19-3.1.40.jar", "project": "8BmcQJ2H", "version": "lxzmD9V4", "size": 2938383, "sha1": "92a447e19afe1a23a33219f5428b2198a58094f4", "sha512": "b61c8d9ee01b13bd69bd66378124839a858bdcb25ee3c1c3c415c5f3784e8734943fca46ccebb38465f50ed8c627de75adb931491dbff2aeb9f441dfe2b02985", "url": "https://cdn.modrinth.com/data/8BmcQJ2H/versions/lxzmD9V4/geckolib-forge-1.19-3.1.40.jar"}
+ ],
+ "missing": []}

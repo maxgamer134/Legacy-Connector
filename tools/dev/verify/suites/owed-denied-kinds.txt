@@ -1,0 +1,6 @@
+# Refused dungeon and ice generation (#307): the script refuses, so the mods must not listen for the two kinds themselves. The note's first pair, Serene
+# Seasons, refuses ICE in every chunk and lays ice and snow of its own in the handler.
+# script: denied-kinds 700 100
+# answers: worker-n307-2026-12-21n / denied-kinds
+1.7.10 IronChest-6.2.0.jar
+1.12.2 SpartanWeaponry-1.12.2-1.6.1.jar

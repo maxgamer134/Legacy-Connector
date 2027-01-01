@@ -1,0 +1,60 @@
+# The background of old mods' container screens, one per version, opened by a click on the block. They only open in a world.
+# 1.14.4 to 1.20.1 drew the same behind a screen that asked for its background (read in the bytecode of Screen.renderBackground of each version): with a
+# world loaded a gradient from 0xC0101010 to 0xD0101010 over it, without one the dirt tile at a quarter of its brightness. No blur, no menu texture and no
+# panorama. The colours are read from the drawn picture and compared with the scene without a screen.
+#   NOPERF=1 SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh old-screens-container
+mods: 1.14.4 snowmancy-1.14.4
+mods: 1.15.2 woodenhopper-1.1.0
+mods: 1.16.5 ironfurnaces-1.16.5
+mods: 1.19.2 charginggadgets-1.9.0
+mods: 1.20.1 ironchests-5.0.2
+world: minecraft:flat
+wait 60
+cmd /gamemode creative
+cmd /time set noon
+cmd /weather clear
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /kill @e[type=!player]
+js mc.options.cloudStatus().set(Java.type('net.minecraft.client.CloudStatus').OFF); mc.options.hideGui=true; 'plain scene'
+cmd /tp @s 0.5 -60 0.5 0 20
+cmd /setblock -2 -60 3 snowmancy:snowman_builder
+cmd /setblock -1 -60 3 woodenhopper:wooden_hopper
+cmd /setblock 0 -60 3 ironfurnaces:iron_furnace
+cmd /setblock 1 -60 3 charginggadgets:charging_station
+cmd /setblock 2 -60 3 ironchests:iron_chest
+wait 60
+shot scene
+expect ^SCENE OK$ :: (function(){try{var o='SCENE';mc.executeBlocking(function(){var g=mc.getWindow().getGuiScale(),h=mc.getWindow().getGuiScaledHeight();var im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget());var v=[];for(var i=0;i<40;i++){var y0=Math.floor((h-8)*i/40)+2;var r=0,gr=0,b=0,n=0;for(var y=y0*g;y<(y0+1)*g;y++)for(var x=2*g;x<18*g;x++){var p=im.getPixelRGBA(x,y);r+=p&255;gr+=(p>>8)&255;b+=(p>>16)&255;n++;}v.push([r/n,gr/n,b/n,(y0+0.5)/h]);}im.close();Java.type('java.lang.System').setProperty('lc.scene',JSON.stringify(v));o='SCENE OK';});return o;}catch(e){return 'SCENE '+e;}})()
+expect ^USED Block :: (function(){try{var o='USED';mc.executeBlocking(function(){var P=Java.type('net.minecraft.core.BlockPos'),V=Java.type('net.minecraft.world.phys.Vec3'),D=Java.type('net.minecraft.core.Direction'),H=Java.type('net.minecraft.world.phys.BlockHitResult'),M=Java.type('net.minecraft.world.InteractionHand');var p=new P(-2,-60,3);o='USED '+mc.level.getBlockState(p).getBlock()+' '+mc.gameMode.useItemOn(mc.player,M.MAIN_HAND,new H(V.atCenterOf(p),D.NORTH,p,false));});return o;}catch(e){return 'USED '+e;}})()
+wait 15
+shot container1144-world
+expect ^CONTAINER1144 gradient .*(?<!no screen)$ :: (function(){try{var o='CONTAINER1144';mc.executeBlocking(function(){var g=mc.getWindow().getGuiScale(),h=mc.getWindow().getGuiScaledHeight();var im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget());var v=[];for(var i=0;i<40;i++){var y0=Math.floor((h-8)*i/40)+2;var r=0,gr=0,b=0,n=0;for(var y=y0*g;y<(y0+1)*g;y++)for(var x=2*g;x<18*g;x++){var p=im.getPixelRGBA(x,y);r+=p&255;gr+=(p>>8)&255;b+=(p>>16)&255;n++;}v.push([r/n,gr/n,b/n,(y0+0.5)/h]);}im.close();var s=JSON.parse(Java.type('java.lang.System').getProperty('lc.scene'));var d=0,m=0;for(var i=0;i<v.length;i++)for(var c=0;c<3;c++){var a=(192+16*v[i][3])/255;var e=Math.abs(v[i][c]-(s[i][c]*(1-a)+16*a));d+=e;m=Math.max(m,e);}d/=v.length*3;var f=function(q){return q.slice(0,3).map(function(z){return z.toFixed(0);}).join('/');};o='CONTAINER1144 '+(d<2?'gradient':'other')+' mean off '+d.toFixed(1)+' most '+m.toFixed(1)+' top '+f(v[2])+' bottom '+f(v[36])+' '+(mc.screen==null?'no screen':mc.screen.getClass().getSimpleName());});return o;}catch(e){return 'CONTAINER1144 '+e;}})()
+js mc.player.closeContainer(); 'closed'
+wait 5
+expect ^USED Block :: (function(){try{var o='USED';mc.executeBlocking(function(){var P=Java.type('net.minecraft.core.BlockPos'),V=Java.type('net.minecraft.world.phys.Vec3'),D=Java.type('net.minecraft.core.Direction'),H=Java.type('net.minecraft.world.phys.BlockHitResult'),M=Java.type('net.minecraft.world.InteractionHand');var p=new P(-1,-60,3);o='USED '+mc.level.getBlockState(p).getBlock()+' '+mc.gameMode.useItemOn(mc.player,M.MAIN_HAND,new H(V.atCenterOf(p),D.NORTH,p,false));});return o;}catch(e){return 'USED '+e;}})()
+wait 15
+shot container1152-world
+expect ^CONTAINER1152 gradient .*(?<!no screen)$ :: (function(){try{var o='CONTAINER1152';mc.executeBlocking(function(){var g=mc.getWindow().getGuiScale(),h=mc.getWindow().getGuiScaledHeight();var im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget());var v=[];for(var i=0;i<40;i++){var y0=Math.floor((h-8)*i/40)+2;var r=0,gr=0,b=0,n=0;for(var y=y0*g;y<(y0+1)*g;y++)for(var x=2*g;x<18*g;x++){var p=im.getPixelRGBA(x,y);r+=p&255;gr+=(p>>8)&255;b+=(p>>16)&255;n++;}v.push([r/n,gr/n,b/n,(y0+0.5)/h]);}im.close();var s=JSON.parse(Java.type('java.lang.System').getProperty('lc.scene'));var d=0,m=0;for(var i=0;i<v.length;i++)for(var c=0;c<3;c++){var a=(192+16*v[i][3])/255;var e=Math.abs(v[i][c]-(s[i][c]*(1-a)+16*a));d+=e;m=Math.max(m,e);}d/=v.length*3;var f=function(q){return q.slice(0,3).map(function(z){return z.toFixed(0);}).join('/');};o='CONTAINER1152 '+(d<2?'gradient':'other')+' mean off '+d.toFixed(1)+' most '+m.toFixed(1)+' top '+f(v[2])+' bottom '+f(v[36])+' '+(mc.screen==null?'no screen':mc.screen.getClass().getSimpleName());});return o;}catch(e){return 'CONTAINER1152 '+e;}})()
+js mc.player.closeContainer(); 'closed'
+wait 5
+expect ^USED Block :: (function(){try{var o='USED';mc.executeBlocking(function(){var P=Java.type('net.minecraft.core.BlockPos'),V=Java.type('net.minecraft.world.phys.Vec3'),D=Java.type('net.minecraft.core.Direction'),H=Java.type('net.minecraft.world.phys.BlockHitResult'),M=Java.type('net.minecraft.world.InteractionHand');var p=new P(0,-60,3);o='USED '+mc.level.getBlockState(p).getBlock()+' '+mc.gameMode.useItemOn(mc.player,M.MAIN_HAND,new H(V.atCenterOf(p),D.NORTH,p,false));});return o;}catch(e){return 'USED '+e;}})()
+wait 15
+shot container1165-world
+expect ^CONTAINER1165 gradient .*(?<!no screen)$ :: (function(){try{var o='CONTAINER1165';mc.executeBlocking(function(){var g=mc.getWindow().getGuiScale(),h=mc.getWindow().getGuiScaledHeight();var im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget());var v=[];for(var i=0;i<40;i++){var y0=Math.floor((h-8)*i/40)+2;var r=0,gr=0,b=0,n=0;for(var y=y0*g;y<(y0+1)*g;y++)for(var x=2*g;x<18*g;x++){var p=im.getPixelRGBA(x,y);r+=p&255;gr+=(p>>8)&255;b+=(p>>16)&255;n++;}v.push([r/n,gr/n,b/n,(y0+0.5)/h]);}im.close();var s=JSON.parse(Java.type('java.lang.System').getProperty('lc.scene'));var d=0,m=0;for(var i=0;i<v.length;i++)for(var c=0;c<3;c++){var a=(192+16*v[i][3])/255;var e=Math.abs(v[i][c]-(s[i][c]*(1-a)+16*a));d+=e;m=Math.max(m,e);}d/=v.length*3;var f=function(q){return q.slice(0,3).map(function(z){return z.toFixed(0);}).join('/');};o='CONTAINER1165 '+(d<2?'gradient':'other')+' mean off '+d.toFixed(1)+' most '+m.toFixed(1)+' top '+f(v[2])+' bottom '+f(v[36])+' '+(mc.screen==null?'no screen':mc.screen.getClass().getSimpleName());});return o;}catch(e){return 'CONTAINER1165 '+e;}})()
+js mc.player.closeContainer(); 'closed'
+wait 5
+expect ^USED Block :: (function(){try{var o='USED';mc.executeBlocking(function(){var P=Java.type('net.minecraft.core.BlockPos'),V=Java.type('net.minecraft.world.phys.Vec3'),D=Java.type('net.minecraft.core.Direction'),H=Java.type('net.minecraft.world.phys.BlockHitResult'),M=Java.type('net.minecraft.world.InteractionHand');var p=new P(1,-60,3);o='USED '+mc.level.getBlockState(p).getBlock()+' '+mc.gameMode.useItemOn(mc.player,M.MAIN_HAND,new H(V.atCenterOf(p),D.NORTH,p,false));});return o;}catch(e){return 'USED '+e;}})()
+wait 15
+shot container1192-world
+expect ^CONTAINER1192 gradient .*(?<!no screen)$ :: (function(){try{var o='CONTAINER1192';mc.executeBlocking(function(){var g=mc.getWindow().getGuiScale(),h=mc.getWindow().getGuiScaledHeight();var im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget());var v=[];for(var i=0;i<40;i++){var y0=Math.floor((h-8)*i/40)+2;var r=0,gr=0,b=0,n=0;for(var y=y0*g;y<(y0+1)*g;y++)for(var x=2*g;x<18*g;x++){var p=im.getPixelRGBA(x,y);r+=p&255;gr+=(p>>8)&255;b+=(p>>16)&255;n++;}v.push([r/n,gr/n,b/n,(y0+0.5)/h]);}im.close();var s=JSON.parse(Java.type('java.lang.System').getProperty('lc.scene'));var d=0,m=0;for(var i=0;i<v.length;i++)for(var c=0;c<3;c++){var a=(192+16*v[i][3])/255;var e=Math.abs(v[i][c]-(s[i][c]*(1-a)+16*a));d+=e;m=Math.max(m,e);}d/=v.length*3;var f=function(q){return q.slice(0,3).map(function(z){return z.toFixed(0);}).join('/');};o='CONTAINER1192 '+(d<2?'gradient':'other')+' mean off '+d.toFixed(1)+' most '+m.toFixed(1)+' top '+f(v[2])+' bottom '+f(v[36])+' '+(mc.screen==null?'no screen':mc.screen.getClass().getSimpleName());});return o;}catch(e){return 'CONTAINER1192 '+e;}})()
+js mc.player.closeContainer(); 'closed'
+wait 5
+expect ^USED Block :: (function(){try{var o='USED';mc.executeBlocking(function(){var P=Java.type('net.minecraft.core.BlockPos'),V=Java.type('net.minecraft.world.phys.Vec3'),D=Java.type('net.minecraft.core.Direction'),H=Java.type('net.minecraft.world.phys.BlockHitResult'),M=Java.type('net.minecraft.world.InteractionHand');var p=new P(2,-60,3);o='USED '+mc.level.getBlockState(p).getBlock()+' '+mc.gameMode.useItemOn(mc.player,M.MAIN_HAND,new H(V.atCenterOf(p),D.NORTH,p,false));});return o;}catch(e){return 'USED '+e;}})()
+wait 15
+shot container1201-world
+expect ^CONTAINER1201 gradient .*(?<!no screen)$ :: (function(){try{var o='CONTAINER1201';mc.executeBlocking(function(){var g=mc.getWindow().getGuiScale(),h=mc.getWindow().getGuiScaledHeight();var im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget());var v=[];for(var i=0;i<40;i++){var y0=Math.floor((h-8)*i/40)+2;var r=0,gr=0,b=0,n=0;for(var y=y0*g;y<(y0+1)*g;y++)for(var x=2*g;x<18*g;x++){var p=im.getPixelRGBA(x,y);r+=p&255;gr+=(p>>8)&255;b+=(p>>16)&255;n++;}v.push([r/n,gr/n,b/n,(y0+0.5)/h]);}im.close();var s=JSON.parse(Java.type('java.lang.System').getProperty('lc.scene'));var d=0,m=0;for(var i=0;i<v.length;i++)for(var c=0;c<3;c++){var a=(192+16*v[i][3])/255;var e=Math.abs(v[i][c]-(s[i][c]*(1-a)+16*a));d+=e;m=Math.max(m,e);}d/=v.length*3;var f=function(q){return q.slice(0,3).map(function(z){return z.toFixed(0);}).join('/');};o='CONTAINER1201 '+(d<2?'gradient':'other')+' mean off '+d.toFixed(1)+' most '+m.toFixed(1)+' top '+f(v[2])+' bottom '+f(v[36])+' '+(mc.screen==null?'no screen':mc.screen.getClass().getSimpleName());});return o;}catch(e){return 'CONTAINER1201 '+e;}})()
+js mc.player.closeContainer(); 'closed'
+wait 5
+logabsent NoSuchMethodError
+logabsent AbstractMethodError

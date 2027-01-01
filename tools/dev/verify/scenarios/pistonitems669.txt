@@ -1,0 +1,22 @@
+# #669 More Pistons (1.6.4): its piston items (render type 16) in slots. 1.4.7 to 1.7.10 drew every piston item facing up, whatever the damage.
+# judge (pistonitems669-inv): every piston shows its head (wooden plate, slime on the sticky ones) on top and the side texture with the head at
+#   the upper edge. -vanilla row: the game's own two pistons beside them look alike.
+#   SEARCH_EXTRA=<folder with the two zips> tools/dev/verify-client.sh pistonitems669
+mods: 1.6.4 More_Pistons-1.5.0
+mods: 1.6.4 GollumCoreLib-1.0.0
+world: minecraft:flat
+cmd /gamemode creative
+cmd /fill -6 148 -6 6 148 8 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 35
+wait 20
+cmd /gamemode survival
+cmd /time set 6000
+cmd /clear @s
+cmd /give @s minecraft:piston
+cmd /give @s minecraft:sticky_piston
+wait 10
+expect ^GIVEN [1-9][0-9]* :: (function(){var n=0;server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0);if(p.getInventory().countItem(Java.type('net.minecraft.world.item.Items').PISTON)<1)return;for(var i=2;i<36;i++)p.getInventory().setItem(i,Java.type('net.minecraft.world.item.ItemStack').EMPTY);var it=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.iterator();while(it.hasNext()&&n<34){var x=it.next();var k=String(x.builtInRegistryHolder().key().location());if(k.indexOf('morepistons:')==0&&k.lastIndexOf('piston')>11){p.getInventory().setItem(2+n,x.getDefaultInstance());n++;}}p.inventoryMenu.broadcastChanges();});var r='GIVEN '+n;log.info(r);return r;})()
+wait 10
+inv
+wait 15
+shot pistonitems669-inv

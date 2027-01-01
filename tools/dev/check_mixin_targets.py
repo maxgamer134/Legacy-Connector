@@ -6,7 +6,8 @@ check_mixin_wrap_types.py cannot see that. With --any (what `./gradlew check` ru
 is missing only logs a warning at boot (MixinSelfCheck), and a wrong target of a guard (the model containment) went unnoticed until a client run. Needs the dev jar (`./gradlew compileJava` makes it) and a JDK 21 javap.
 The mixins checked are the classes the mixin configs list (src/main/resources/*.mixins.json: "mixins", "client", "server"), whatever
 their file names and packages; a listed class without a source file is a problem. Targets of a @Pseudo mixin (another mod's classes) are
-not looked for in the game jar, nor are the methods it names (another mod may add them to a game class).
+not looked for in the game jar, nor are the methods it names (another mod may add them to a game class). A handler with require = 0 for the shape a call has in
+another NeoForge build passes when the class also hooks that call of the same method in the shape this jar has.
 Run: py -3 tools/dev/check_mixin_targets.py [--jar <neoforge-<version>.jar or -merged.jar>] [--any] [name-fragment ...]   (exit 1 on a problem)
 """
 import sys as _sys; [_s.reconfigure(encoding="utf-8", errors="replace") for _s in (_sys.stdout, _sys.stderr) if hasattr(_s, "reconfigure")]  # Windows cp1252 consoles
@@ -95,6 +96,7 @@ def listed_mixins():
 
 
 mixins = []
+put_back = collections.defaultdict(set)
 missing = []
 for cfg, cls in listed_mixins():
     fn = cls.rsplit(".", 1)[-1] + ".java"
@@ -133,11 +135,17 @@ for cfg, cls in listed_mixins():
             if t1:
                 tg.append((t1.group(1), int(o1.group(1)) if o1 else -1))
         line = src[:im.start()].count("\n") + 1
-        injs.append((im.group(1), methods, tg, line))
+        injs.append((im.group(1), methods, tg, line, re.search(r"\brequire\s*=\s*0\b", a) is not None))
     mixins.append((fn, targets, injs, pseudo))
+    # methods a mixin of this layer puts back into its target (lc$...): another of its mixins may hook them
+    for nm_ in re.findall(r"^    (?!return\b|new\b)(?:[\w.<>\[\]]+ )+(lc\$\w+)\([^;=]*\{\s*$", src, re.M):
+        for t in targets:
+            put_back[t].add(nm_)
 
 classes = sorted({t for _, ts, _, _ in mixins for t in ts if not t.startswith("?") and t in jar_classes()})
-out = subprocess.run([JAVAP, "-c", "-p", "-s", "-cp", jar] + classes, capture_output=True, text=True, errors="replace").stdout
+# in parts: Windows refuses a command line of more than 32,767 characters
+out = "".join(subprocess.run([JAVAP, "-c", "-p", "-s", "-cp", jar] + classes[i:i + 150], capture_output=True, text=True, errors="replace").stdout
+              for i in range(0, len(classes), 150))
 code = {}   # class -> {method name: [(desc, body)]}
 cur = None
 meth = None
@@ -146,6 +154,7 @@ for line in out.splitlines():
     if m and not line.startswith(" "):
         cur = m.group(1)
         code[cur] = collections.defaultdict(list)
+        meth = None   # else the first field's descriptor becomes that of the last method of the class before
         continue
     if cur is None:
         continue
@@ -171,6 +180,17 @@ for line in out.splitlines():
 problems = 0
 
 
+def referenced(owner, nm, rest, bs):
+    return any(f"{owner}.{nm}:{rest}" in b for b in bs)
+
+
+def other_build(inj, injs, owner, nm, rest, bs):
+    """Whether the injector is for another build's descriptor of a call that a sibling hooks as this jar has it."""
+    kind, methods, _, _, optional = inj
+    return optional and any(k == kind and set(ms or ()) & set(methods or ()) and tgt.startswith(f"L{owner};{nm}") and tgt != f"L{owner};{nm}{rest}"
+                            and referenced(owner, nm, tgt[len(f"L{owner};{nm}"):], bs) for k, ms, tg, _, _ in injs for tgt, _ in tg)
+
+
 def report(msg):
     global problems
     print(msg)
@@ -186,7 +206,8 @@ for fn, targets, injs, pseudo in mixins:
         if t.startswith("?") or t not in code:
             report(f"{fn}: target class not found: {t}")
     known = [t for t in targets if t in code]
-    for kind, methods, tg, line in injs:
+    for inj in injs:
+        kind, methods, tg, line, _ = inj
         # Mixin applies a selector list per target class: each class needs at least one matching selector, and a selector that matches
         # in no target class at all is a mistake; a selector missing from some of the classes is normal for multi-target mixins.
         bodies = {}
@@ -212,6 +233,8 @@ for fn, targets, injs, pseudo in mixins:
                     bodies.setdefault(t, []).extend("\n".join(m[2]) for m in cands)
         for ms in methods or []:
             # a @Pseudo mixin may target a member another mod adds to a game class (it is not in the game jar)
+            if any(re.match(r"[\w$]*", ms).group(0) in put_back[t] for t in known):
+                continue
             if ms not in matched and known and not pseudo:
                 report(f"{fn}:{line} @{kind}: method {ms} not in {', '.join(known)}")
         for t in known:
@@ -228,9 +251,9 @@ for fn, targets, injs, pseudo in mixins:
                 short = needle[len(owner) + 1:]
                 pat = re.escape(needle) + ("|(?:Method|Field) " + re.escape(short) + r"(?=\s|$)" if own else "")
                 n = max(len(re.findall(pat, b)) for b in bs)
-                if n == 0:
+                if n == 0 and not other_build(inj, injs, owner, nm, rest, bs):
                     report(f"{fn}:{line} @{kind} in {methods} of {t}: target {tgt} not referenced")
-                elif ordinal >= 0 and n <= ordinal:
+                elif n and ordinal >= 0 and n <= ordinal:
                     report(f"{fn}:{line} @{kind} in {methods} of {t}: ordinal {ordinal} of {tgt}, only {n} found")
 print(f"{len(mixins)} {'mixins' if any_mixin else 'coremod hook mixins'}, {sum(len(i) for _, _, i, _ in mixins)} injectors, {problems} problems")
 sys.exit(1 if problems else 0)

@@ -1,0 +1,7 @@
+{"suite": "emote1165",
+ "jars": [
+  {"line": ["1.16.5", "player-animation-lib-forge-0.4.0"], "file": "player-animation-lib-forge-0.4.0+1.16.5.jar", "project": "gedNE4y2", "version": "jzuEXFAI", "size": 161419, "sha1": "9789f8fee71abb03520c9a38ac6474262feaafbb", "sha512": "7e9d9e3b8368bc7614b6887dc8bfa10671ad4f1a29187d16e181e47f79646edbb0c426fff0a79dccd300c71e804e3d9833a52e9241fa5581fa03e5b2a640aab5", "url": "https://cdn.modrinth.com/data/gedNE4y2/versions/jzuEXFAI/player-animation-lib-forge-0.4.0%2B1.16.5.jar"}
+ ],
+ "missing": [
+  {"line": ["1.16.5", "emotecraft-for-MC1.16.5-2.2.7"], "file": "", "why": "not on the machine that wrote this"}
+ ]}

@@ -1,0 +1,48 @@
+# Immersive Weathering on Moonlight: leaf piles, ivy, icicles, frost and weathered iron are drawn, copper-like iron rusts by random ticks.
+failures: all
+mods: 1.19.2 immersive_weathering-1.19.2-1.2.10-forge
+mods: 1.19.2 moonlight-1.19.2-2.3.7-forge
+world: minecraft:flat
+expect ^LOADED true true$ :: 'LOADED'+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('immersive_weathering')+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('moonlight')
+cmd /gamemode creative @s
+cmd /fill -12 148 -12 12 148 12 minecraft:smooth_stone
+cmd /fill -12 149 -12 12 158 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 15
+cmd /clear @s
+wait 20
+cmd /setblock -3 149 4 immersive_weathering:oak_leaf_pile[layers=4]
+wait 10
+expect ^BLOCK immersive_weathering:oak_leaf_pile$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var a='-3 149 4'.split(' ');return 'BLOCK '+BR.BLOCK.getKey(p.serverLevel().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(a[0]|0,a[1]|0,a[2]|0)).getBlock());}catch(e){return 'ERR '+e;}}})).get()
+cmd /setblock -1 149 5 immersive_weathering:frosty_glass
+wait 10
+expect ^BLOCK immersive_weathering:frosty_glass$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var a='-1 149 5'.split(' ');return 'BLOCK '+BR.BLOCK.getKey(p.serverLevel().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(a[0]|0,a[1]|0,a[2]|0)).getBlock());}catch(e){return 'ERR '+e;}}})).get()
+cmd /setblock 1 149 5 immersive_weathering:cut_iron
+wait 10
+expect ^BLOCK immersive_weathering:cut_iron$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var a='1 149 5'.split(' ');return 'BLOCK '+BR.BLOCK.getKey(p.serverLevel().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(a[0]|0,a[1]|0,a[2]|0)).getBlock());}catch(e){return 'ERR '+e;}}})).get()
+cmd /setblock 2 149 5 immersive_weathering:rusted_plate_iron
+wait 10
+expect ^BLOCK immersive_weathering:rusted_plate_iron$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var a='2 149 5'.split(' ');return 'BLOCK '+BR.BLOCK.getKey(p.serverLevel().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(a[0]|0,a[1]|0,a[2]|0)).getBlock());}catch(e){return 'ERR '+e;}}})).get()
+cmd /setblock 3 149 4 immersive_weathering:humus
+wait 10
+expect ^BLOCK immersive_weathering:humus$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var a='3 149 4'.split(' ');return 'BLOCK '+BR.BLOCK.getKey(p.serverLevel().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(a[0]|0,a[1]|0,a[2]|0)).getBlock());}catch(e){return 'ERR '+e;}}})).get()
+cmd /setblock 0 149 4 immersive_weathering:fulgurite
+wait 10
+expect ^BLOCK immersive_weathering:fulgurite$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var a='0 149 4'.split(' ');return 'BLOCK '+BR.BLOCK.getKey(p.serverLevel().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(a[0]|0,a[1]|0,a[2]|0)).getBlock());}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+shot weathering
+expect ^RECIPE immersive_weathering:weathered_plate_iron_stairs :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var o=server.getRecipeManager().byKey(Java.type('net.minecraft.resources.ResourceLocation').parse('immersive_weathering:weathered_plate_iron_stairs'));return o.isPresent()?'RECIPE immersive_weathering:weathered_plate_iron_stairs '+o.get().value().getClass().getSimpleName():'ABSENT';}catch(e){return 'ERR '+e;}}})).get()
+cmd /fill -11 149 7 11 149 9 minecraft:water
+cmd /setblock -10 149 8 immersive_weathering:cut_iron
+cmd /setblock -5 149 8 immersive_weathering:cut_iron
+cmd /setblock 0 149 8 immersive_weathering:cut_iron
+cmd /setblock 5 149 8 immersive_weathering:cut_iron
+cmd /setblock 10 149 8 immersive_weathering:cut_iron
+cmd /gamerule randomTickSpeed 3000
+wait 200
+expect ^RUST [1-9] :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var n=0;for(var x=-10;x<11;x+=5)if((''+BR.BLOCK.getKey(p.serverLevel().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(x,149,8)).getBlock()))!='immersive_weathering:cut_iron')n++;return 'RUST '+n;}catch(e){return 'ERR '+e;}}})).get()
+cmd /gamerule randomTickSpeed 3
+wait 10
+shot rusted
+logabsent An exception was thrown in the code of legacy 1.19.2 mod
+logabsent NoSuchFieldError
+logabsent NoSuchMethodError

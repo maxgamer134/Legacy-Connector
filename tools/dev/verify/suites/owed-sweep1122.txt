@@ -1,0 +1,4 @@
+# A weapon mod's own sweep, the note's own jar.
+# script: lib+mod-sweep-1122 400 100
+# answers: worker-nench-b21-2026-12-22 / a weapon mod's own sweep (1.12.2)
+1.12.2 SpartanWeaponry-1.12.2-1.6.1.jar

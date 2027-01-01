@@ -1,0 +1,30 @@
+# 1.12.2 Tinkers add-ons beside Modern Foundry and the original Tinkers' Construct 1.7.10: the native mod answers for Tinkers.
+# Add-ons are told that the materials and smeltery modules run: their materials reach Modern Foundry once each, their recipes come through, and tool types it
+# cannot build are in no creative tab. No add-on is judged for 1.7.10 (the loader's TinkersLoaded1122), and the 1.7.10 route stays off.
+# Run: SEARCH_EXTRA=<folder of these jars> tools/dev/verify-client.sh tinkers1122-native-foundry-1710
+mods: . ModernFoundry-1.21.1-4.1.6-NeoForge
+mods: . Hilt-1.21.1-1.14
+mods: 1.7.10 TConstruct-1.7.10-1.8.8.jar
+mods: 1.7.10 Mantle-1.7.10-0.3.2b.jar
+mods: 1.12.2 TConstruct-1.12.2-2.13.0.183.jar
+mods: 1.12.2 Mantle-1.12-1.3.3.55.jar
+mods: 1.12.2 plustic-9.2.1-original-mc1.12.2.jar
+mods: 1.12.2 Ceramics-1.12-1.3.7.jar
+mods: 1.12.2 EnderCore-1.12.2-0.5.78.jar
+mods: 1.12.2 EnderIO-1.12.2-5.3.72.jar
+mods: 1.12.2 LucraftCore-1.12.2-2.4.17.jar
+world: minecraft:flat
+wait 40
+expect ^NATIVE route=false native=modernfoundry general=true :: (function(){var out='not run';try{server.executeBlocking(function(){try{var K=Java.type('org.kylebeep.legacyconnector.compat.tinkers.Tinkers1122On1710').class,a=K.getDeclaredMethod('active');a.setAccessible(true);var N=Java.type('org.kylebeep.legacyconnector.compat.tinkers.NativeTinkers').class,i=N.getDeclaredMethod('id');i.setAccessible(true);out='NATIVE route='+a.invoke(null)+' native='+i.invoke(null)+' general='+Java.type('legacyconnector.v1_12_2.net.minecraftforge.fml.common.Loader').isModLoaded('tconstruct');}catch(e){out='ERR '+e+' '+(e.stack||'').slice(0,300);}});}catch(e){out='ERR '+e;}return out;})()
+# full ids: saved tools hold them. A material its add-on only queues (LucraftCore) has no owner and keeps the layer's name
+expect (?i)^MATERIALS [1-9]\d* twice= (?=.*dark_?steel)(?=.*soularium)(?=.*\blegacyconnector:vibranium)(?=.*\blegacyconnector:adamantium)(?!.*tconstruct:) :: (function(){var out='not run';try{server.executeBlocking(function(){try{var l=[];for(var k of server.getResourceManager().listResources('tinkering/materials/definition',function(x){return true;}).keySet())l.push(String(k).replace('tinkering/materials/definition/','').replace('.json',''));l.sort();var seen={},d=[],mine=[];for(var k of l){var q=k.split(':')[1].replace(/_/g,'');if(seen[q])d.push(k);seen[q]=1;if(k.indexOf('modernfoundry:')!=0)mine.push(k);}out='MATERIALS '+l.length+' twice='+d.join(',')+' '+mine.join(',');}catch(e){out='ERR '+e+' '+(e.stack||'').slice(0,300);}});}catch(e){out='ERR '+e;}return out;})()
+expect ^RECIPES eio=[1-9]\d* casting=[1-9]\d* melting=[1-9] :: (function(){var out='not run';try{server.executeBlocking(function(){try{var c=0,m=0,a=0,eio=0;for(var r of server.getRecipeManager().getRecipes()){var t=String(Java.type('net.minecraft.core.registries.BuiltInRegistries').RECIPE_TYPE.getKey(r.value().getType()));if(t.indexOf('modernfoundry:')!=0)continue;if(t.indexOf('casting')>=0){c++;try{if(String(r.value().getResultItem(server.registryAccess())).indexOf('enderio:')>=0)eio++;}catch(x){}}else if(t.indexOf('melting')>=0)m++;else if(t.indexOf('alloy')>=0)a++;}out='RECIPES eio='+eio+' casting='+c+' melting='+m+' alloy='+a;}catch(e){out='ERR '+e+' '+(e.stack||'').slice(0,300);}});}catch(e){out='ERR '+e;}return out;})()
+expect ^TOOLS \S*plustic:katana\S* tabs=0 :: (function(){try{var T=Java.type('net.minecraft.world.item.CreativeModeTabs');T.tryRebuildTabContents(mc.player.connection.enabledFeatures(),true,mc.level.registryAccess());var B=Java.type('net.minecraft.core.registries.BuiltInRegistries'),l=[],c=[];for(var k of B.ITEM.keySet())if(/plustic:.*(laser|katana)/.test(String(k)))l.push(String(k));for(var t of B.CREATIVE_MODE_TAB)for(var st of t.getDisplayItems()){var k=String(B.ITEM.getKey(st.getItem()));if(/plustic:(katana|laser_gun)$/.test(k))c.push(k);}return 'TOOLS '+l.join(',')+' tabs='+c.length;}catch(e){return 'ERR '+e;}})()
+cmd /give @s plustic:katana
+cmd /give @s plustic:laser_gun
+wait 10
+shot foundry-tools
+logabsent counts as loaded for this mod
+logabsent does not count as loaded for this mod
+logabsent registrations sent to Tinkers 1.7.10
+logabsent Exception in legacy event handler

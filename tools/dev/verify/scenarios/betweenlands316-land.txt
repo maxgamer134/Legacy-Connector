@@ -1,0 +1,27 @@
+# KyleBeep/Legacy-Connector#316, The Betweenlands 3.9.6 (1.12.2), new land: a Large Spirit Tree Face hangs in each spirit tree of a clearing, fires burn on the
+# peat of a marsh and go on burning, and the reported seed's Sludge Worm Dungeon stands there once (one Beam Origin).
+# judge: -face: a big face on the spirit tree; -marsh: fires on the peat; -dungeon: one tower.
+#   VERIFY_EXTRA=-PshotSeed=7075129770057340151 SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh betweenlands316-land
+mods: 1.12.2 TheBetweenlands-3.9.6
+js load(String((java.lang.System.getenv("LC_REPO_ROOT") ? java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")) : mc.gameDirectory.toPath().resolve("../..")).resolve("tools/dev/verify/scenarios/betweenlands316-world.js").normalize().toAbsolutePath())); "loaded"
+cmd /gamemode creative @s
+cmd /difficulty normal
+cmd /gamerule doMobSpawning false
+wait 20
+expect ^SEED 7075129770057340151$ :: (function(){return 'SEED '+Java.type('java.lang.Long').toString(server.overworld().getSeed());})()
+js BL.on(function(p,l){var b=BL.dimension(),c=BL.find(b,'swamplands_clearing',24);return c==null?'error: no clearing':BL.fly(p,b,c[0]+0.5,150.0,c[1]+0.5,80.0);})
+expect within 180 ^FACE large [1-9] :: BL.on(function(p,l){return 'FACE large '+BL.count(l,'spirit_tree_face_large')+' small '+BL.count(l,'spirit_tree_face_small')+' at '+p.blockPosition();})
+js BL.on(function(p,l){var r='error: no face';l.getAllEntities().forEach(function(e){if(BL.type(e)=='spirit_tree_face_large'){var f=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122').wrap(e).getFacing(),d=Java.type('net.minecraft.core.Direction').byName(String(f)).getNormal();p.getAbilities().flying=true;p.onUpdateAbilities();p.teleportTo(l,e.getX()+d.getX()*7,e.getY(),e.getZ()+d.getZ()*7,0.0,0.0);p.lookAt(Java.type('net.minecraft.commands.arguments.EntityAnchorArgument$Anchor').EYES,e.position().add(0,1,0));r='in front of the face '+e.blockPosition()+' '+f+' yaw '+e.getYRot()+' visible '+!e.isInvisible();}});return r;})
+wait 60
+shot betweenlands316-face
+js BL.on(function(p,l){var c=BL.find(l,'marsh_0',48)||BL.find(l,'marsh_1',48);return c==null?'error: no marsh':BL.fly(p,l,c[0]+0.5,140.0,c[1]+0.5,60.0);})
+expect within 180 ^client full :: (function(){var p=mc.player,l=mc.level,n=0,all=0;for(var x=-4;x<=4;x++)for(var z=-4;z<=4;z++){all++;if(l.getChunkSource().hasChunk(p.chunkPosition().x+x,p.chunkPosition().z+z))n++;}return (n==all?'client full ':'client missing ')+n+' of '+all;})()
+js BLF = BL.on(function(p,l){return BL.blocks(p,l,4,90,140,function(c,m,s){return BL.id(s)=='minecraft:fire'&&BL.id(c.getBlockState(m.below()))=='thebetweenlands:peat';});}); 'MARSH fires '+BLF
+expect ^MARSH fires [1-9] :: 'MARSH fires '+BLF
+wait 700
+expect ^MARSH still true :: BL.on(function(p,l){var n=BL.blocks(p,l,4,90,140,function(c,m,s){return BL.id(s)=='minecraft:fire'&&BL.id(c.getBlockState(m.below()))=='thebetweenlands:peat';});return 'MARSH still '+(n>=0.8*Number(BLF))+' '+n+' of '+BLF;})
+shot betweenlands316-marsh
+js BL.on(function(p,l){return BL.fly(p,l,729.5,175.0,250.5,70.0);})
+expect within 240 ^DUNGEON origins 1$ :: BL.on(function(p,l){var n=0;for(var x=40;x<=50;x++)for(var z=10;z<=21;z++){if(!l.hasChunk(x,z))return 'DUNGEON waits for chunk '+x+' '+z;l.getChunk(x,z).getBlockEntities().forEach(function(k,v){if(BL.at(l,k.getX(),k.getY(),k.getZ()).indexOf('mud_tower_beam_origin')>=0)n++;});}return 'DUNGEON origins '+n;})
+shot betweenlands316-dungeon
+logabsent failed to populate

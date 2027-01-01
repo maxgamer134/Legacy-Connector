@@ -1,0 +1,23 @@
+# Every mob of the game keeps its own hitbox when an old mod sees it: each kind, grown and as a child, slimes and magma cubes of size 1, 2 and 4, looked at through both old versions; server and client.
+mods: 1.12.2 ElectroblobsWizardry
+failures: all
+cmd /gamemode creative @s
+cmd /difficulty normal
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /tick freeze
+wait 20
+js server.executeBlocking(function(){var J=Java.type,p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),R=J('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE,LE=J('net.minecraft.world.entity.LivingEntity'),Mob=J('net.minecraft.world.entity.Mob'),Slime=J('net.minecraft.world.entity.monster.Slime'),n=0,x0=Math.floor(p.getX()),y=Math.floor(p.getY()),z0=Math.floor(p.getZ());function put(t,size,baby,x,z){var e=t.create(l);if(!(e instanceof LE)||e instanceof J('net.minecraft.world.entity.player.Player'))return false;e.moveTo(x,y,z,0,0);e.setNoGravity(true);e.setInvulnerable(true);e.addTag('boxes');if(e instanceof Mob){e.setNoAi(true);e.setPersistenceRequired();if(baby)e.setBaby(true);if(baby&&!e.isBaby())return false;}if(size)e.setSize(size,true);return l.addFreshEntity(e);}R.forEach(function(t){if(R.getKey(t).getNamespace()!='minecraft')return;[false,true].forEach(function(b){if(put(t,0,b,x0+20+(n%10)*7,z0-30+Math.floor(n/10)*7))n++;});});[1,2,4].forEach(function(s,i){put(J('net.minecraft.world.entity.EntityType').SLIME,s,false,x0-3+i*3,z0+7);put(J('net.minecraft.world.entity.EntityType').MAGMA_CUBE,s,false,x0-3+i*3,z0+11);});}); 'spawned'
+wait 100
+js server.executeBlocking(function(){Java.type('java.lang.System').setProperty('lcboxes.server',(function(){var J=Java.type,A=J('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122'),B=J('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge'),n=0,bad=[];server.overworld().getAllEntities().forEach(function(e){if(!e.getTags().contains('boxes'))return;A.wrap(e);B.wrap(e);e.refreshDimensions();var d=e.getDimensions(e.getPose());n++;if(Math.abs(d.width()-e.getBbWidth())>0.001||Math.abs(d.height()-e.getBbHeight())>0.001)bad.push(e.getType().toShortString()+' '+d.width()+'x'+d.height()+' has '+e.getBbWidth()+'x'+e.getBbHeight());});return 'SERVER '+n+' wrong '+bad.length+' '+bad.join('; ');})());}); 'asked'
+expect ^SERVER (9\d|1\d\d) wrong 0 :: Java.type('java.lang.System').getProperty('lcboxes.server')
+wait 40
+expect ^CLIENT \d\d+ wrong 0 :: (function(){var J=Java.type,A=J('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122'),B=J('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge'),LE=J('net.minecraft.world.entity.LivingEntity'),n=0,bad=[];mc.level.entitiesForRendering().forEach(function(e){if(!(e instanceof LE)||e==mc.player)return;A.wrap(e);B.wrap(e);e.refreshDimensions();var d=e.getDimensions(e.getPose());n++;if(Math.abs(d.width()-e.getBbWidth())>0.001||Math.abs(d.height()-e.getBbHeight())>0.001)bad.push(e.getType().toShortString()+' '+d.width()+'x'+d.height()+' has '+e.getBbWidth()+'x'+e.getBbHeight());});return 'CLIENT '+n+' wrong '+bad.length+' '+bad.join('; ');})()
+expect ^SLIMES 0\.52 1\.04 2\.08$ :: (function(){var o=[];mc.level.entitiesForRendering().forEach(function(e){if(e.getType()==Java.type('net.minecraft.world.entity.EntityType').SLIME&&Math.abs(e.getZ()-mc.player.getZ())<9&&Math.abs(e.getX()-mc.player.getX())<9)o.push(e.getBbWidth().toFixed(2));});return 'SLIMES '+o.sort().join(' ');})()
+js mc.execute(function(){mc.getEntityRenderDispatcher().setRenderHitBoxes(true);mc.player.setYRot(0);mc.player.setXRot(12);}); 'boxes on'
+key 290
+wait 40
+shot mob-boxes-slimes
+js server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0);p.getAbilities().flying=true;p.onUpdateAbilities();p.teleportTo(p.serverLevel(),p.getX()+50,p.getY()+22,p.getZ()-52,0,38);}); 'up'
+wait 60
+shot mob-boxes-all

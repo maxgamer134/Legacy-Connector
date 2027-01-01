@@ -1,0 +1,5 @@
+{"suite": "naturescompass1710-finds-forest",
+ "jars": [
+  {"line": ["1.7.10", "NaturesCompass-1.7.10"], "file": "NaturesCompass-1.7.10-1.3.1-forge.jar", "project": "fPetb5Kh", "version": "Oq29B6p7", "size": 162515, "sha1": "470b45aa127e3ff619d4ae2d764613f8d7493c8a", "sha512": "412662569f20ebd4fcd5ddb8bd15df33e68e3d7d7a1cc5d78872827697917aa022810e4816cab5322f04427b255f65d26510c79b52593b7d9f1cd34c144e24c0", "url": "https://cdn.modrinth.com/data/fPetb5Kh/versions/Oq29B6p7/NaturesCompass-1.7.10-1.3.1-forge.jar"}
+ ],
+ "missing": []}

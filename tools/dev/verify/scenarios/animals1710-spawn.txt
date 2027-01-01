@@ -1,0 +1,24 @@
+# A 1.7.10 mod's animals (OreSpawn's cows and others with EntityAnimal's getCanSpawnHere) come with new chunks and, once those are gone, by day. Judged by the server's list, no picture.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh animals1710-spawn
+mods: 1.7.10 OreSpawn
+world: minecraft:normal
+cmd /difficulty peaceful
+cmd /time set noon
+cmd /gamerule doMobSpawning true
+cmd /gamerule doDaylightCycle false
+cmd /weather clear
+cmd /gamemode spectator @s
+cmd /tp @s 1500 120 1500
+wait 300
+js (function(){var out='not run';server.executeBlocking(function(){var m={},bad=[],L=server.overworld();L.getAllEntities().forEach(function(e){if(typeof e.mcc$legacy!='function'||typeof e.getSpawnType!='function')return;var l=e.mcc$legacy();if(!(l instanceof Java.type('legacyconnector.v1_7_10.net.minecraft.entity.passive.EntityAnimal')))return;var t=String(e.getSpawnType())+(e.isAlive()?'':' dead');m[t]=(m[t]||0)+1;m[t+' kinds']=m[t+' kinds']||{};m[t+' kinds'][l.getClass().getSimpleName()]=1;});out='ANIMALS '+Object.keys(m).map(function(k){return k+'='+(typeof m[k]=='object'?Object.keys(m[k]).join(','):Math.round(m[k]));}).join(' ');});return out;})()
+cmd /tp @s 2100 120 1500
+wait 300
+expect CHUNK_GENERATION=\d+ :: (function(){var out='not run';server.executeBlocking(function(){var m={},bad=[],L=server.overworld();L.getAllEntities().forEach(function(e){if(typeof e.mcc$legacy!='function'||typeof e.getSpawnType!='function')return;var l=e.mcc$legacy();if(!(l instanceof Java.type('legacyconnector.v1_7_10.net.minecraft.entity.passive.EntityAnimal')))return;var t=String(e.getSpawnType())+(e.isAlive()?'':' dead');m[t]=(m[t]||0)+1;m[t+' kinds']=m[t+' kinds']||{};m[t+' kinds'][l.getClass().getSimpleName()]=1;});out='ANIMALS '+Object.keys(m).map(function(k){return k+'='+(typeof m[k]=='object'?Object.keys(m[k]).join(','):Math.round(m[k]));}).join(' ');});return out;})()
+# those gone, the daily spawning has room (the game tries animals every 400 ticks)
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /kill @e[type=!player]
+wait 60
+expect ^ANIMALS( \w+ dead=\d+ \w+ dead kinds=\S+)*\s*$ :: (function(){var out='not run';server.executeBlocking(function(){var m={},bad=[],L=server.overworld();L.getAllEntities().forEach(function(e){if(typeof e.mcc$legacy!='function'||typeof e.getSpawnType!='function')return;var l=e.mcc$legacy();if(!(l instanceof Java.type('legacyconnector.v1_7_10.net.minecraft.entity.passive.EntityAnimal')))return;var t=String(e.getSpawnType())+(e.isAlive()?'':' dead');m[t]=(m[t]||0)+1;m[t+' kinds']=m[t+' kinds']||{};m[t+' kinds'][l.getClass().getSimpleName()]=1;});out='ANIMALS '+Object.keys(m).map(function(k){return k+'='+(typeof m[k]=='object'?Object.keys(m[k]).join(','):Math.round(m[k]));}).join(' ');});return out;})()
+cmd /gamerule doMobSpawning true
+expect within 240 NATURAL=\d+ :: (function(){var out='not run';server.executeBlocking(function(){var m={},bad=[],L=server.overworld();L.getAllEntities().forEach(function(e){if(typeof e.mcc$legacy!='function'||typeof e.getSpawnType!='function')return;var l=e.mcc$legacy();if(!(l instanceof Java.type('legacyconnector.v1_7_10.net.minecraft.entity.passive.EntityAnimal')))return;var t=String(e.getSpawnType())+(e.isAlive()?'':' dead');m[t]=(m[t]||0)+1;m[t+' kinds']=m[t+' kinds']||{};m[t+' kinds'][l.getClass().getSimpleName()]=1;});out='ANIMALS '+Object.keys(m).map(function(k){return k+'='+(typeof m[k]=='object'?Object.keys(m[k]).join(','):Math.round(m[k]));}).join(' ');});return out;})()

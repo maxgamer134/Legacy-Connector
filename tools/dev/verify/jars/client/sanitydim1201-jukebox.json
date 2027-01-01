@@ -1,0 +1,6 @@
+{"suite": "sanitydim1201-jukebox",
+ "jars": [
+  {"line": ["1.20.1", "sanitydim-mc1.20-1.1.0"], "file": "sanitydim-mc1.20-1.1.0.jar", "project": "8EwpjZay", "version": "FVCQE08X", "size": 6052841, "sha1": "36397cb9e939df868c5748a19762cbe16424a2ed", "sha512": "5deb42fbf08de0191aec8105f17316cdc2089d0047bfe6bde1b8e9b9bd9d509a0fc62c67ad43b655f874bf65d18af3c64fc3a00096f95181c335e2032411718c", "url": "https://cdn.modrinth.com/data/8EwpjZay/versions/FVCQE08X/sanitydim-mc1.20-1.1.0.jar"},
+  {"line": [".", "geckolib-neoforge-1.21.1-4.9.6.jar"], "file": "geckolib-neoforge-1.21.1-4.9.6.jar", "project": "8BmcQJ2H", "version": "k7D9pAsm", "size": 639024, "sha1": "56a92ca535021e7ebcc55c51617500d708416ca0", "sha512": "71c0a40068fcaeae30d22aae098de107a50d3584aac38f38e0479bd299e7bc1529c8bbdcf1176a7b92ed95fb841e636f07afeb41ab205a5e9ee857231409cf33", "url": "https://cdn.modrinth.com/data/8BmcQJ2H/versions/k7D9pAsm/geckolib-neoforge-1.21.1-4.9.6.jar"}
+ ],
+ "missing": []}

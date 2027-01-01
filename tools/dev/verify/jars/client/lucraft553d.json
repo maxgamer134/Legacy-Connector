@@ -1,0 +1,7 @@
+{"suite": "lucraft553d",
+ "jars": [
+  {"line": ["1.12.2", "LucraftCore-1.12.2"], "file": "LucraftCore-1.12.2-2.4.17.jar", "project": "4h2aTE5G", "version": "6XgUGXC4", "size": 1400633, "sha1": "8bc7f98bc4572da23f36bfa72f44eb389fec860d", "sha512": "35b8ceb30846d23cf864b34ccc7375d25d2ff04f404321a12959b82c9a09aabbb61c0875f7a6199df27ba632b2dca8c0e77294bcecc961f00eb552c50fa2cc12", "url": "https://cdn.modrinth.com/data/4h2aTE5G/versions/6XgUGXC4/LucraftCore-1.12.2-2.4.17.jar"},
+  {"line": ["1.12.2", "SpeedsterHeroes-1.12.2"], "file": "SpeedsterHeroes-1.12.2-2.2.1.jar", "project": "bApyjH1r", "version": "wQrTs4GN", "size": 1298348, "sha1": "34d3fa47c7a8469fe70c54413ab53d5db6aa5007", "sha512": "99a4b1d3ab4764067dfb0c38d215507a202b49fb75c0acc08e879898cc118c25bbc1d51c6ae3179f324602219e28bab021668e675fe7f601bac67ed3c3ff1ab9", "url": "https://cdn.modrinth.com/data/bApyjH1r/versions/wQrTs4GN/SpeedsterHeroes-1.12.2-2.2.1.jar"},
+  {"line": ["1.12.2", "HeroesExpansion-1.12.2"], "file": "HeroesExpansion-1.12.2-1.3.5.jar", "project": "BgGyndL5", "version": "ZZXpAQjP", "size": 2281690, "sha1": "42ad042aee1ea97f1d96681c4221cd1b71577dc1", "sha512": "f36d39ed6469aed0e0ce1d221224f51fe1060dddb13661891d8f87c01f1a3a48288ca986b41fded9cdbbd3fe459f549959995eb6254de516f9ffa8be71a31f87", "url": "https://cdn.modrinth.com/data/BgGyndL5/versions/ZZXpAQjP/HeroesExpansion-1.12.2-1.3.5.jar"}
+ ],
+ "missing": []}

@@ -1,0 +1,26 @@
+# #739 SignPicture 2.8.1 (1.12.2): in its placing mode a placed sign gets the mod's code instead of the game's sign editor, on the server too, and the mod's
+# renderer draws the sign. The picture's address leads nowhere (no download): the mod draws its error picture then. The second sign has no code: the editor opens.
+mods: 1.12.2 SignPicture-1.12.1-2.8.1
+world: minecraft:flat
+cmd /gamemode creative
+cmd /fill -4 148 -4 4 148 8 minecraft:stone
+cmd /fill -4 149 -4 4 153 8 minecraft:air
+cmd /clear @s
+cmd /tp @s 0.5 149 0.5 0 25
+cmd /item replace entity @s weapon.mainhand with minecraft:spruce_sign 4
+wait 30
+expect ^MODE place$ :: (function(){var r='';mc.executeBlocking(function(){try{var M=Java.type('com.kamesuta.mc.signpic.mode.CurrentMode');var E=Java.type('com.kamesuta.mc.signpic.entry.EntryId');M.instance.setEntryId(E.from('#localhost.invalid/a.png{}'));M.instance.setMode(Java.type('com.kamesuta.mc.signpic.mode.CurrentMode$Mode').PLACE);r='MODE place';}catch(e){r='MODE err '+e;}});return r;})()
+useat 0 148 3
+wait 40
+# no editor, and the server's sign holds the code over its lines of 15
+expect ^PLACED screen none text #localhost\.invalid/a\.png\{\}$ :: (function(){var B=Java.type('net.minecraft.core.BlockPos');var s=server.overworld().getBlockEntity(new B(0,149,3));var t='';if(s)for(var i=0;i<4;i++)t+=s.getFrontText().getMessage(i,false).getString();return 'PLACED screen '+(mc.screen==null?'none':mc.screen.getClass().getName())+' text '+t;})()
+expect ^RENDERER .*SignRenderer1122$ :: (function(){var B=Java.type('net.minecraft.core.BlockPos');var s=mc.level.getBlockEntity(new B(0,149,3));return 'RENDERER '+(s?mc.getBlockEntityRenderDispatcher().getRenderer(s).getClass().getName():'no sign');})()
+shot signpic-placed
+# the mode ended with the first sign: the game's own editor again
+useat 2 148 3
+wait 40
+expect ^EDITOR .*SignEditScreen$ :: 'EDITOR '+(mc.screen==null?'none':mc.screen.getClass().getName())
+key 256
+wait 20
+shot signpic-plain
+logabsent rendering tile entity com\.kamesuta

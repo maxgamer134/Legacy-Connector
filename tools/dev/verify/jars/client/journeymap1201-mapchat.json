@@ -1,0 +1,5 @@
+{"suite": "journeymap1201-mapchat",
+ "jars": [
+  {"line": ["1.20.1", "journeymap-1.20.1"], "file": "journeymap-1.20.1-5.10.3-forge.jar", "project": "lfHFW1mp", "version": "r7FWVNCs", "size": 7160406, "sha1": "fdd97a782bdc6d0e28a851a9715abb190df47aa6", "sha512": "9d9892ab5775755fb09cc1fb31d77c712abe781c735bb67642257b4f7aa4607e269a157090d70f8a651d9f5b58ad78afa3b3c9cf30b3745d43f4c0bc7759b990", "url": "https://cdn.modrinth.com/data/lfHFW1mp/versions/r7FWVNCs/journeymap-1.20.1-5.10.3-forge.jar"}
+ ],
+ "missing": []}

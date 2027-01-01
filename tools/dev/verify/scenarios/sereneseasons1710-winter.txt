@@ -1,0 +1,21 @@
+# Serene Seasons 1.2.18 (1.7.10): plains in summer get rain, the same plains in winter get snow that stays. The season is set with the mod's own command.
+# judge: summer: green plains in the rain. winter: the same plains with patches of snow, falling snow and paler grass.
+mods: 1.7.10 SereneSeasons-1.7.10-1.2.18
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /time set noon
+cmd /tp @s 0.5 -56 -12.5 0 20
+cmd /sereneseasons setseason mid_summer
+cmd /weather rain
+wait 600
+expect ^SEASON MID_SUMMER CANSNOW false LAYERS few 0$ :: (function(){var out='not run';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),L=server.overworld(),p=server.getPlayerList().getPlayers().get(0),IS=Java.type('net.minecraft.world.item.ItemStack'),W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World');function find(reg,re){var f=null;reg.keySet().forEach(function(k){if(f==null&&re.test((''+k).replace(/_/g,'')))f=k;});return f;}var T=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge');function te(x,y,z){return T.viewOf(L.getBlockEntity(new BP(x,y,z)));}var w=W.mcc$wrap(L),H=Java.type('java.lang.Class').forName('sereneseasons.api.season.SeasonHelper',true,Java.type('java.lang.Thread').currentThread().getContextClassLoader()),m=null;var ms=H.getMethods();for(var i=0;i<ms.length;i++)if(ms[i].getName()=='getSeasonState')m=ms[i];var s=m.invoke(null,w).getSubSeason();var B=Java.type('net.minecraft.world.level.block.Blocks'),n=0;for(var x=-24;x<24;x++)for(var z=-24;z<24;z++)if(L.getBlockState(new BP(x,-60,z)).is(B.SNOW))n++;out='SEASON '+s+' CANSNOW '+w.canSnowAt(30,-60,30,false)+' LAYERS '+(n>=10?'many':'few')+' '+n;}catch(e){out='error '+e;}});return out;})()
+shot summer
+cmd /sereneseasons setseason mid_winter
+wait 5
+cmd /weather rain
+wait 1200
+expect ^SEASON MID_WINTER CANSNOW true LAYERS many :: (function(){var out='not run';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),L=server.overworld(),p=server.getPlayerList().getPlayers().get(0),IS=Java.type('net.minecraft.world.item.ItemStack'),W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World');function find(reg,re){var f=null;reg.keySet().forEach(function(k){if(f==null&&re.test((''+k).replace(/_/g,'')))f=k;});return f;}var T=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge');function te(x,y,z){return T.viewOf(L.getBlockEntity(new BP(x,y,z)));}var w=W.mcc$wrap(L),H=Java.type('java.lang.Class').forName('sereneseasons.api.season.SeasonHelper',true,Java.type('java.lang.Thread').currentThread().getContextClassLoader()),m=null;var ms=H.getMethods();for(var i=0;i<ms.length;i++)if(ms[i].getName()=='getSeasonState')m=ms[i];var s=m.invoke(null,w).getSubSeason();var B=Java.type('net.minecraft.world.level.block.Blocks'),n=0;for(var x=-24;x<24;x++)for(var z=-24;z<24;z++)if(L.getBlockState(new BP(x,-60,z)).is(B.SNOW))n++;out='SEASON '+s+' CANSNOW '+w.canSnowAt(30,-60,30,false)+' LAYERS '+(n>=10?'many':'few')+' '+n;}catch(e){out='error '+e;}});return out;})()
+shot winter

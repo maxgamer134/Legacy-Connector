@@ -1,0 +1,7 @@
+{"suite": "silentgear1201-login",
+ "jars": [
+  {"line": ["1.20.1", "silent-gear-1.20.1"], "file": "silent-gear-1.20.1-3.6.9.jar", "project": "73mSSnCf", "version": "H6O0cjdY", "size": 2720710, "sha1": "05398dcdf7d9cea1d9b9717b2cb40e0ea3ecf70a", "sha512": "99ee04851b1734849fda14583e5d6b58838d084da329bd3b59a08aa88485b316253353ffe893b3fc10586bc707e1d3fd9a6b75ce3f5af3d217073371a12bcab3", "url": "https://cdn.modrinth.com/data/73mSSnCf/versions/H6O0cjdY/silent-gear-1.20.1-3.6.9.jar"},
+  {"line": ["1.20.1", "silent-lib-1.20.1"], "file": "silent-lib-1.20.1-8.0.0.jar", "project": "BQhuHQo4", "version": "WGt4877n", "size": 225948, "sha1": "62a8a63755a70aba2e8aa047856a4611729ca1b3", "sha512": "6a24bf4a7be495041b6305815e7ffeb8badc4ca3ef8ecb2050a31c85045504df5d7803676138d73a152aa2858821a74bc9b2a09b0ca5dfa9a22288722cd701e7", "url": "https://cdn.modrinth.com/data/BQhuHQo4/versions/WGt4877n/silent-lib-1.20.1-8.0.0.jar"},
+  {"line": ["1.20.1", "curios-forge-5.14.1"], "file": "curios-forge-5.14.1+1.20.1.jar", "project": "vvuO3ImH", "version": "IPQlZkz1", "size": 398066, "sha1": "452175b95ad3db6ff58bb8968f6bf7a9d1e0f480", "sha512": "1373f95fd111c977db2f6adcef8e4eb486a2d926a3e17374692dee4ac3d65857de6446c16922b531aa5ace2c23c666a7fcc28c720b2917c1e04808d15648ba87", "url": "https://cdn.modrinth.com/data/vvuO3ImH/versions/IPQlZkz1/curios-forge-5.14.1%2B1.20.1.jar"}
+ ],
+ "missing": []}

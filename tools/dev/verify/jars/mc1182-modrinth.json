@@ -1,0 +1,6 @@
+{"suite": "mc1182-modrinth",
+ "jars": [
+  {"line": ["1.18.2", "everythingcopper-1.18.2-0.1.1.0.jar"], "file": "everythingcopper-1.18.2-0.1.1.0.jar", "project": "73MCa9Po", "version": "LsmUBkxA", "size": 663597, "sha1": "6abd09df8407839644f138c42d645fcbc4d30887", "sha512": "869df3f8cc2e48231f891ac62385fd3592817b5609db5c48fc355b094e890cf28c330843e68b48975971fb6d168486d7dafc73ccba87a502a14fae3a8cd7b7e8", "url": "https://cdn.modrinth.com/data/73MCa9Po/versions/LsmUBkxA/everythingcopper-1.18.2-0.1.1.0.jar"},
+  {"line": ["1.18.2", "tombstone-1.18.2-7.8.0.jar"], "file": "tombstone-1.18.2-7.8.0.jar", "project": "YT5K34AB", "version": "7lY3xEVw", "size": 1999864, "sha1": "c08146ab44549ddcbbc3bef9a0dbb76e7334755c", "sha512": "e4db7093f03d1bf680bb0b94b4553ccb8ee6808c86e63dbf2d2658199ea77766e4dc45f674f4f4a99d9f9b12ffad28af8743b69ea6603e1ac277ba745d74bbe7", "url": "https://cdn.modrinth.com/data/YT5K34AB/versions/7lY3xEVw/tombstone-1.18.2-7.8.0.jar"}
+ ],
+ "missing": []}

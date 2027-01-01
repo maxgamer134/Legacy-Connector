@@ -1,0 +1,42 @@
+# Xaero's Minimap and World Map 1.12.2, the most downloaded map mods: the minimap in the corner (its own frame buffers and shaders), a waypoint made in its screen, the world map
+# opened with its key.
+# judge: xaero-minimap has the round or square map top left with the terrain in it (not black, not white) and the coordinates under it; xaero-waypoint shows the waypoint's letter in the
+#        world; xaero-worldmap shows the terrain around the player with the arrow in the middle.
+failures: all
+mods: 1.12.2 xaerolib-forge-1.12.2-1.7.3
+mods: 1.12.2 xaerominimap-forge-1.12.2-26.6.0
+mods: 1.12.2 xaeroworldmap-forge-1.12.2-1.47.0
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+expect ^function$ :: typeof R.client
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -12 148 -12 12 148 12 minecraft:stone
+cmd /fill -12 149 -12 12 162 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /clear @s
+wait 20
+cmd /fill -12 148 -12 0 148 12 minecraft:gold_block
+wait 100
+js mc.options.hideGui = false; 'gui'
+expect ^OPEN none :: R.open()
+shot xaero-minimap
+expect ^COLOURS (\d\d+) dark 0\.[0-6] :: R.colours(8, 8, 60, 60)
+holdkey xaero_new_waypoint 3
+wait 10
+expect ^OPEN .*GuiAddWaypoint :: R.open()
+shot xaero-add-waypoint
+expect ^pressed :: R.client(function(){var g=R.gui(),l=g.buttonList;for(var i=0;i<l.size();i++){var b=l.get(i);if(/^(Done|Confirm|OK|gui.done)$/i.test(String(b.displayString)))return R.press(b.x+b.width/2,b.y+b.height/2);}return 'no button in '+l.size();})
+wait 10
+expect ^OPEN none :: R.open()
+holdkey xaero_open_map 3
+wait 40
+expect ^OPEN .*xaero.map.gui.GuiMap :: R.open()
+shot xaero-worldmap
+expect ^COLOURS \d\d+ dark 0\.\d+ :: R.colours(mc.screen.width/2-60, mc.screen.height/2-60, 120, 120)
+close
+cmd /tp @s 0.5 149 -10.5 0 0
+wait 20
+shot xaero-waypoint
+logabsent (?i)(exception|error|failed).{0,80}xaero

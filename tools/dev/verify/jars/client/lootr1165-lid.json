@@ -1,0 +1,5 @@
+{"suite": "lootr1165-lid",
+ "jars": [
+  {"line": ["1.16.5", "lootr-1.16.5-0.2.19.52"], "file": "lootr-1.16.5-0.2.19.52.jar", "project": "EltpO5cN", "version": "msdGS3NS", "size": 377041, "sha1": "c9434069cfbbb033055df896f926ce752ed7c0ed", "sha512": "4fc7ed42d6f53abd862044c597aeb3202f3ee52497667d21957392b0a767cab0b4e62329acc6fcae1184df7dad72b53af95c3a3e4f8eecffea7316ebcce97e9b", "url": "https://cdn.modrinth.com/data/EltpO5cN/versions/msdGS3NS/lootr-1.16.5-0.2.19.52.jar"}
+ ],
+ "missing": []}

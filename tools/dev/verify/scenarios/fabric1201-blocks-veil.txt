@@ -1,0 +1,11 @@
+# Minecraft Backrooms Found Footage in a client: its nested copy of Veil 1.0.0 brings a renderer of its own for 1.20.1 (its shaders in place of the core shaders, a deferred pipeline, ImGui).
+# It was in fabric1201-blocks-f and kept the other nine from being measured. Expected to load, enter a world and have its blocks and items; how its own effects look is not measured here (docs/wiki/Fabric-1.20.1.md).
+mods: fabric-1.20.1 spb-revamped-1.20.1-1.1.8.jar
+mods: . connector-2.0.0-beta.17+1.21.1-full.jar
+mods: . forgified-fabric-api-0.116.15+2.3.6+1.21.1.jar
+mods: . cardinal-components-api-6.1.3.jar
+mods: . geckolib-neoforge-1.21.1-4.9.6.jar
+mods: . voicechat-neoforge-1.21.1-2.6.28.jar
+prop: legacyconnector.fabric1201=true
+failures: all
+steps: fabric1201-blocks-a

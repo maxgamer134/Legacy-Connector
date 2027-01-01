@@ -1,0 +1,17 @@
+# Connected textures by the block state file (1.20.1): Athena hooks the first model the bakery loads to find its "athena:loader" entries, which Chipped's
+# glass carries. The middle pane of a 3x3 wall shows the borderless texture, a single block the framed one.
+# Run quiet and off the system drive:
+#   NOPERF=1 SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh connected-glass1201
+mods: 1.20.1 athena-forge-1.20.1
+mods: 1.20.1 chipped-forge-1.20.1
+mods: 1.20.1 resourcefullib-forge-1.20.1
+wait 60
+cmd /gamemode creative
+cmd /tp @p 0.5 -60 0.5 0 0
+cmd /fill -1 -59 4 1 -57 4 chipped:clear_leaded_glass
+cmd /setblock 4 -59 4 chipped:clear_leaded_glass
+wait 40
+shot connected-glass1201
+expect ^AthenaBakedModel$ :: mc.getBlockRenderer().getBlockModel(mc.level.getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(0,-58,4))).getClass().getSimpleName()
+expect ^middle clear_leaded_glass_ctm/0 single clear_leaded_glass$ :: (function(){var P=Java.type('net.minecraft.core.BlockPos'),D=Java.type('net.minecraft.core.Direction'),M=Java.type('net.neoforged.neoforge.client.model.data.ModelData'),R=Java.type('net.minecraft.util.RandomSource');function f(p){var s=mc.level.getBlockState(p),m=mc.getBlockRenderer().getBlockModel(s),d=m.getModelData(mc.level,p,s,M.EMPTY),r={};var q=m.getQuads(s,D.NORTH,R.create(0),d,null);for(var i=0;i<q.size();i++){var n=''+q.get(i).getSprite().contents().name();r[n.substring(n.indexOf('glass/')+6).replace('ctm/','')]=1;}return Object.keys(r).join('+');}return 'middle '+f(new P(0,-58,4))+' single '+f(new P(4,-59,4));})()
+logabsent InvalidInjectionException|MixinApplyError|InjectionError|ClassCastException|NoSuchMethodError|NoSuchFieldError|AbstractMethodError|Reported exception thrown

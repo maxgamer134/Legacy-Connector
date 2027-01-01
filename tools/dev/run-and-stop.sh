@@ -15,7 +15,7 @@ wait
 L=run-servertest/logs/latest.log
 grep -E "Legacy mods loaded|Done \(|LegacyTest SUMMARY|LegacyConnector/Biomes|layers failed|chunk manager failed|Offering|ENTITY SELF TEST|Spawned .* legacy entities|WORLDGEN SELF TEST" $L | cut -c40-600
 ls run-servertest/crash-reports 2>/dev/null
-echo "decoration failures: $(grep -c 'Legacy biome decoration failed' $L)"
+echo "decoration failures: $(grep -c 'biome decoration failed' $L)"
 awk '/ENTITY SELF TEST/{f=1} f&&/^\[/&&!/ENTITY SELF TEST/{exit} f' $L > build/devtools/entity-selftest.txt
 awk '/BLOCK SELF TEST/{f=1} f&&/^\[/&&!/BLOCK SELF TEST/{exit} f' $L > build/devtools/block-selftest.txt
 echo "block test: $(head -1 build/devtools/block-selftest.txt | sed -E 's/.*BLOCK SELF TEST: //')"

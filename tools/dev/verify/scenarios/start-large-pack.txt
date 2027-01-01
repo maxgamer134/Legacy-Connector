@@ -1,0 +1,67 @@
+# How long a start with a large 1.7.10 pack takes (62 mods with their libraries, a few of them for 1.12.2): from the Java process to the joined world.
+# START line: milliseconds from the JVM start to the first step, the processor time of the whole game and of the render thread until then (the
+# processor times hardly change when the machine has other work, the milliseconds do). tools/dev/perf/start-pair.sh runs it twice, translating
+# the jars the first time and taking them from the cache the second time.
+#   SEARCH_EXTRA=<test jars> bash tools/dev/perf/start-pair.sh start-large-pack
+mods: 1.7.10 1.7.10-ASJCore-1.7.0.3
+mods: 1.7.10 AbyssalCraft-1.7.10-1.9.1.3-FINAL
+mods: 1.7.10 Alfheim-67
+mods: 1.7.10 Artifice-1.7.10-1.1.5R-399
+mods: 1.7.10 BetterStorage-1.7.10-0.13.1.128-api
+mods: 1.7.10 Botania-1.13.7-GTNH-pre
+mods: 1.7.10 CandyCraft-1.3
+mods: 1.7.10 ChromatiCraft 1.7.10 V33a
+mods: 1.7.10 CodeChickenCore-1.5.2
+mods: 1.7.10 CoFHCore-[1.7.10]3.1.4-329
+mods: 1.7.10 DragonAPI 1.7.10 V33b
+mods: 1.7.10 DummyCore-2.0.1710.0A
+mods: 1.7.10 ElectriCraft 1.7.10 V33a
+mods: 1.7.10 Enchiridion 2-1.7.10-2.0.2a
+mods: 1.7.10 EnderCore-1.7.10-0.2.0.40_beta
+mods: 1.7.10 EnhancedPortals_1.7.10-universal-3.0.12
+mods: 1.7.10 Forbidden Magic-1.7.10-0.575
+mods: 1.7.10 Ganys End-1.11.3
+mods: 1.7.10 Ganys Nether-1.8.3
+mods: 1.7.10 Ganys Surface-1.12.8
+mods: 1.7.10 geochests-1.7.10-v1.2.3
+mods: 1.7.10 gtnhlib-0.12.16
+mods: 1.7.10 HardcoreEnderExpansion  MC-1.7.10  v1.8.6
+mods: 1.7.10 LOTRMod v36.15
+mods: 1.7.10 MagicCookies-1.0.7.1
+mods: 1.7.10 Mantle-1.7.10-0.3.2b
+mods: 1.7.10 Mariculture-Deluxe-1.7.10-1.3.0-6
+mods: 1.7.10 Minechem-1.7.10-5.0.5.394
+mods: 1.7.10 MineFactoryReloaded-[1.7.10]2.8.2B1-201
+mods: 1.7.10 natura-1.7.10-2.2.1a2
+mods: 1.7.10 OpenModularTurrets-1.7.10-2.2.11-245
+mods: 1.7.10 qCraft-1.7.10-1.2.2
+mods: 1.7.10 RArm
+mods: 1.7.10 ReactorCraft 1.7.10 V33a
+mods: 1.7.10 RedstoneArsenal-[1.7.10]1.1.2-92
+mods: 1.7.10 rivalrebels-yo-1.7.10Z1
+mods: 1.7.10 RotaryCraft 1.7.10 V33a
+mods: 1.7.10 shadowworld-1.3.3
+mods: 1.7.10 SimplyJetpacks-MC1.7.10-1.5.3
+mods: 1.7.10 solaris-4.0
+mods: 1.7.10 Tainted-Magic-1.7.10-8.1.1
+mods: 1.7.10 TConstruct-1.14.11-GTNH-pre
+mods: 1.7.10 Thaumcraft-1.7.10-4.2.3.5
+mods: 1.7.10 thaumcraftneiplugin-1.7.10-1.7a
+mods: 1.7.10 ThaumicBasesReboot-1.7.10-2.4.8
+mods: 1.7.10 ThaumicExploration-1.7.10-1.1-53
+mods: 1.7.10 ThaumicHorizons-1.8.9
+mods: 1.7.10 ThaumicTinkerer-2.5-1.7.10-164
+mods: 1.7.10 ThermalDynamics-[1.7.10]1.2.1-172
+mods: 1.7.10 ThermalExpansion-[1.7.10]4.1.5-248
+mods: 1.7.10 ThermalFoundation-[1.7.10]1.2.6-118
+mods: 1.7.10 witchery-1.7.10-0.24.1
+mods: 1.7.10 WitcheryPatch-1.7.10-1.0.0
+mods: 1.12.2 ElectroblobsWizardry-4.3.19
+mods: 1.12.2 GravityGun-1.12.2-7.1.0
+mods: 1.12.2 iChunUtil-1.12.2-7.2.2
+mods: 1.12.2 PortalGun-1.12.2-7.1.0
+mods: 1.12.2 TFSpellPack-1.1.2
+mods: 1.12.2 twilightforest-1.12.2-3.11.1021-universal
+expect within 60 ^START wall [0-9]+ cpu [0-9]+ render [0-9]+$ :: (function(){var m=Java.type('java.lang.management.ManagementFactory');var r='START wall '+(java.lang.System.currentTimeMillis()-m.getRuntimeMXBean().getStartTime())+' cpu '+Java.type('java.lang.ProcessHandle').current().info().totalCpuDuration().get().toMillis()+' render '+Math.round(m.getThreadMXBean().getCurrentThreadCpuTime()/1000000);log.info(r);return r;})()
+# a client that is stopped by force writes no flight recording: write it now, if there is one (-Pjfr)
+js (function(){var l=Java.type('jdk.jfr.FlightRecorder').getFlightRecorder().getRecordings();for(var i=0;i<l.size();i++)if(l.get(i).getDestination()!==null)l.get(i).dump(l.get(i).getDestination());return 'recordings '+l.size();})()

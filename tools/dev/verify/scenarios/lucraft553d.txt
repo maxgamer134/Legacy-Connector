@@ -1,5 +1,6 @@
 # #553 Lucraft 1.12.2 after the fixes: Savitar suit blade (ability key 3, first-person hand event), Mjolnir in first person,
-# energy blast survives its first tick, infinity gauntlet keeps its stones, blindness post chain
+# energy blast survives its first tick and hurts what it hits, infinity gauntlet keeps its stones, blindness post chain, the other items the mod
+# draws itself (Ultimate Mjolnir, Stormbreaker) in both views
 mods: 1.12.2 LucraftCore-1.12.2
 mods: 1.12.2 SpeedsterHeroes-1.12.2
 mods: 1.12.2 HeroesExpansion-1.12.2
@@ -16,9 +17,12 @@ cmd /item replace entity @s armor.feet with speedsterheroes:cw_savitar_boots
 cmd /superpower @s speedsterheroes:speedforce
 wait 40
 shot savitar
+expect ^kept :: (function(){ var out='not run'; mc.executeBlocking(function(){ var im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()), w=im.getWidth(), h=im.getHeight(), a=[]; for (var y=0; y<h; y+=4) for (var x=0; x<w; x+=4) a.push(im.getPixelRGBA(x,y)); im.close(); java.lang.System.getProperties().put('lcframe', Java.to(a,'int[]')); out='kept ' + a.length; }); return out; })()
 holdkey lucraftcore.abilitybar.3 6
 wait 30
 shot savitar_key3
+# the report: "when an ability is activated, a gray rectangle appears, covering half the screen"; the blade itself is in the picture
+expect ^covered ([1-9]|[1-3]\d)%$ :: (function(){ var out='not run'; mc.executeBlocking(function(){ var im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()), w=im.getWidth(), h=im.getHeight(), a=java.lang.System.getProperties().get('lcframe'), n=0, d=0; for (var y=0; y<h; y+=4) for (var x=0; x<w; x+=4) { var p=a[n++], q=im.getPixelRGBA(x,y); if (Math.abs((p&255)-(q&255)) + Math.abs(((p>>8)&255)-((q>>8)&255)) + Math.abs(((p>>16)&255)-((q>>16)&255)) > 60) d++; } im.close(); out='covered ' + Math.round(100*d/n) + '%'; }); log.info('PROBE ' + out); return out; })()
 holdkey lucraftcore.abilitybar.2 6
 wait 30
 shot savitar_key2
@@ -48,6 +52,32 @@ expect .* :: (function(){var s="";var l=server.overworld();var it=l.getAllEntiti
 wait 2
 expect .* :: (function(){var s="";var it=mc.level.entitiesForRendering().iterator();while(it.hasNext()){var e=it.next();if(e.getClass().getName().indexOf("Player")<0)s+=e.getClass().getSimpleName()+"@"+e.position()+" t"+e.tickCount+"; ";}return "client "+s;})()
 shot blast
+# a second shot at a zombie: the original blast deals 4
+cmd /fill 6 149 -3 6 151 3 minecraft:air
+cmd /summon minecraft:zombie 8 149 0.5 {NoAI:1b,Tags:["target"]}
+wait 20
+useitem
+expect within 10 ^zombie (gone|hurt) :: (function(){ var z=null, it=server.overworld().getAllEntities().iterator(); while (it.hasNext()) { var e=it.next(); if (e.getTags().contains('target')) z=e; } return z == null ? 'zombie gone' : 'zombie ' + (z.getHealth() < z.getMaxHealth() ? 'hurt ' : 'unhurt ') + z.getHealth(); })()
+cmd /kill @e[type=minecraft:zombie]
+cmd /clear @s
+cmd /give @s heroesexpansion:ultimate_mjolnir
+cmd /give @s heroesexpansion:stormbreaker
+cmd /give @s heroesexpansion:mjolnir
+slot 0
+wait 20
+expect ^heroesexpansion:ultimate_mjolnir$ :: String(Java.type("net.minecraft.core.registries.BuiltInRegistries").ITEM.getKey(mc.player.getMainHandItem().getItem()))
+shot fp_ultimate
+slot 1
+wait 20
+expect ^heroesexpansion:stormbreaker$ :: String(Java.type("net.minecraft.core.registries.BuiltInRegistries").ITEM.getKey(mc.player.getMainHandItem().getItem()))
+shot fp_stormbreaker
+expect .* :: (function(){mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").THIRD_PERSON_FRONT);return "ok";})()
+wait 20
+shot tp_stormbreaker
+slot 2
+wait 10
+shot tp_mjolnir
+expect .* :: (function(){mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").FIRST_PERSON);return "ok";})()
 cmd /clear @s
 cmd /give @s lucraftcore:infinity_gauntlet
 cmd /give @s heroesexpansion:space_stone
@@ -61,7 +91,8 @@ wait 20
 expect .* :: (function(){var p=server.getPlayerList().getPlayers().get(0);return "server-open "+p.getMainHandItem().get(Java.type("net.minecraft.core.component.DataComponents").CUSTOM_DATA);})()
 close
 wait 20
-expect Items :: (function(){var D=Java.type("net.minecraft.core.component.DataComponents").CUSTOM_DATA;var p=server.getPlayerList().getPlayers().get(0);return "server "+p.getMainHandItem().get(D)+" | client "+mc.player.getMainHandItem().get(D);})()
+# both stones are in the gauntlet after it was closed, on the server and on the client
+expect ^server (?=[^|]*space_stone)(?=[^|]*reality_stone)[^|]*\| client (?=.*space_stone)(?=.*reality_stone) :: (function(){var D=Java.type("net.minecraft.core.component.DataComponents").CUSTOM_DATA;var p=server.getPlayerList().getPlayers().get(0);return "server "+p.getMainHandItem().get(D)+" | client "+mc.player.getMainHandItem().get(D);})()
 useitem
 wait 20
 shot gui_reopen
@@ -70,4 +101,5 @@ wait 10
 cmd /superpower @s heroesexpansion:blindness
 wait 100
 shot blind
-expect .* :: (function(){var g=mc.gameRenderer.currentEffect();return "effect "+(g==null?"none":g.getName());})()
+# the shader of the power is on
+expect ^effect .*blindness :: (function(){var g=mc.gameRenderer.currentEffect();return "effect "+(g==null?"none":g.getName());})()

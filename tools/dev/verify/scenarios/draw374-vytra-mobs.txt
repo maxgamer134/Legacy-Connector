@@ -1,0 +1,33 @@
+# KyleBeep/Legacy-Connector#374, Realm of Vytra 1.11 (1.12.2): "mobs render strangely and/or look semi-transparent". Every skin of the mod is fully opaque or fully clear;
+# after each mob its renderer draws a name and a health label (blending on, depth off, then both back).
+# judge: -near and -far: no block behind a mob shows through its body or clothes, each has its two labels; the sheep and the zombie beside them are solid too.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh draw374-vytra-mobs
+failures: all
+mods: 1.12.2 RealmOfVytra-v1.11
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+# the test world is peaceful, which removes every hostile mob in the tick after it is put there
+cmd /difficulty normal
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -14 148 -6 14 148 14 minecraft:stone
+cmd /fill -14 149 -6 14 156 14 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+wait 60
+js dS=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p.serverLevel(),p));}catch(e){o='error '+e;}});log.info('DRAW '+o);return o;}; 'ready'
+js dReg=Java.type('net.minecraft.core.registries.BuiltInRegistries');dRL=Java.type('net.minecraft.resources.ResourceLocation');dHand=Java.type('net.minecraft.world.InteractionHand').MAIN_HAND;dPos=Java.type('net.minecraft.core.BlockPos');dIds=function(r,re){var l=[];var it=r.keySet().iterator();while(it.hasNext()){var k=String(it.next().toString());if(re.test(k))l.push(k);}l.sort();return l;}; 'ready'
+js dMobs=function(re,n){return dS(function(w,p){var l=dIds(dReg.ENTITY_TYPE,re),ok=0;for(var i=0;i<l.length&&i<n;i++){var e=dReg.ENTITY_TYPE.get(dRL.parse(l[i])).create(w);if(e==null)continue;e.moveTo(-4.5+i*3,149,8.5,180,0);try{e.setNoAi(true);}catch(x){}try{e.setPersistenceRequired();}catch(x){}try{e.finalizeSpawn(w,w.getCurrentDifficultyAt(e.blockPosition()),Java.type('net.minecraft.world.entity.MobSpawnType').COMMAND,null);}catch(x){}if(w.addFreshEntity(e))ok++;}return 'MOBS '+ok+' '+l.slice(0,n).join(' ');});}; 'ready'
+cmd /fill -14 149 13 14 156 13 minecraft:red_wool
+expect ^MOBS [1-9] :: dMobs(/^rovytra:.*(mage|elf|adventurer|vravinite)/,6)
+cmd /summon minecraft:sheep 13.5 149 8.5 {NoAI:1b,Rotation:[180f,0f]}
+cmd /summon minecraft:zombie -8 149 8.5 {NoAI:1b,Rotation:[180f,0f]}
+cmd /tp @s 1 150 2.5 0 5
+wait 40
+expect ^ALIVE [1-9] :: dS(function(w,p){var n=0;var it=w.getAllEntities().iterator();while(it.hasNext()){var e=it.next();if(e instanceof Java.type('net.minecraft.world.entity.LivingEntity')&&e!=p&&e.isAlive())n++;}return 'ALIVE '+n;})
+shot draw374-near
+cmd /tp @s 1 150 -5.5 0 3
+wait 20
+shot draw374-far

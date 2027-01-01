@@ -1,0 +1,26 @@
+# TerraFirmaCraft 1.7.23.181 (1.12.2): its horse, donkey and mule are the game's with a model that extends ModelHorse and the game's own skins (RenderHorseTFC, read in
+# the mod), which were 128x128 sheets then and have another layout today.
+# judge: horse, donkey and mule in one piece, each part in its own colour: no stripes of other parts, no see-through gaps, ears and mane where they belong.
+mods: 1.12.2 TerraFirmaCraft-MC1.12.2-1.7.23.181
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /fill -8 148 -8 8 148 8 minecraft:stone
+cmd /fill -8 149 -8 8 156 8 minecraft:air
+cmd /tp @s 0.5 149 -4.5 0 15
+cmd /gamemode creative @s
+wait 40
+cmd /summon tfc:horsetfc -3.5 149 1.5 {NoAI:1b,Invulnerable:1b,PersistenceRequired:1b,Rotation:[90f,0f]}
+cmd /summon tfc:donkeytfc 0.5 149 1.5 {NoAI:1b,Invulnerable:1b,PersistenceRequired:1b,Rotation:[90f,0f]}
+cmd /summon tfc:muletfc 4.5 149 1.5 {NoAI:1b,Invulnerable:1b,PersistenceRequired:1b,Rotation:[90f,0f]}
+wait 40
+expect ^kinds donkeytfc horsetfc muletfc$ :: (function(){var o=[],l=mc.level.entitiesForRendering().iterator();while(l.hasNext()){var k=Java.type("net.minecraft.core.registries.BuiltInRegistries").ENTITY_TYPE.getKey(l.next().getType());if(k.getNamespace()=="tfc")o.push(String(k.getPath()));}return "kinds "+o.sort().join(" ");})()
+cmd /tick freeze
+wait 5
+shot tfc-horses-side
+cmd /tp @s -7.5 149 -1.5 -55 10
+wait 10
+shot tfc-horses-front
+cmd /tick unfreeze
+logabsent crashed while|failed to render

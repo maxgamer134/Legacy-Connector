@@ -235,16 +235,16 @@ def lc_group(name):
     for p, g in (('legacyconnector/v1_7_10/', 'shim 1.7.10'), ('legacyconnector/v1_12_2/', 'shim 1.12.2'),
                  ('legacyconnector/v1_6_4/', 'shim 1.6.4'), ('legacyconnector/vb1_7_3/', 'shim b1.7.3'),
                  ('legacyconnector/v1_20_1/', 'shim 1.20.1'), ('legacyconnector/', 'shim other'),
-                 ('org/kylepitcock/legacyconnector/mixin', 'mixins'),
-                 ('org/kylepitcock/legacyconnector/v1_7_10', 'bridges 1.7.10'),
-                 ('org/kylepitcock/legacyconnector/v1_12_2', 'bridges 1.12.2'),
-                 ('org/kylepitcock/legacyconnector/v1_6_4', 'bridges 1.6.4'),
-                 ('org/kylepitcock/legacyconnector/vb1_7_3', 'bridges b1.7.3'),
-                 ('org/kylepitcock/legacyconnector/v1_20_1', 'bridges 1.20.1'),
-                 ('org/kylepitcock/legacyconnector/core', 'core'),
-                 ('org/kylepitcock/legacyconnector/api', 'addon api'),
-                 ('org/kylepitcock/legacyconnector/compat', 'compat'),
-                 ('org/kylepitcock/legacyconnector/loader', 'loader')):
+                 ('org/kylebeep/legacyconnector/mixin', 'mixins'),
+                 ('org/kylebeep/legacyconnector/v1_7_10', 'bridges 1.7.10'),
+                 ('org/kylebeep/legacyconnector/v1_12_2', 'bridges 1.12.2'),
+                 ('org/kylebeep/legacyconnector/v1_6_4', 'bridges 1.6.4'),
+                 ('org/kylebeep/legacyconnector/vb1_7_3', 'bridges b1.7.3'),
+                 ('org/kylebeep/legacyconnector/v1_20_1', 'bridges 1.20.1'),
+                 ('org/kylebeep/legacyconnector/core', 'core'),
+                 ('org/kylebeep/legacyconnector/api', 'addon api'),
+                 ('org/kylebeep/legacyconnector/compat', 'compat'),
+                 ('org/kylebeep/legacyconnector/loader', 'loader')):
         if n.startswith(p): return g
     return 'runtime other'
 

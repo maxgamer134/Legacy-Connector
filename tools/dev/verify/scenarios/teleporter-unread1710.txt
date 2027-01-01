@@ -1,0 +1,29 @@
+# The same for 1.7.10 (ServerConfigurationManager.func_72375_a loaded the player's chunk after the teleporter): a teleporter that reads no block and puts the
+# traveller over land nobody has made; then the Twilight Forest's own portal, whose teleporter looks for its place.
+#   SEARCH_EXTRA=<folder with the Twilight Forest jar for 1.7.10> tools/dev/verify-client.sh teleporter-unread1710
+mods: 1.7.10 twilightforest-1.7.10-2.3.7
+world: minecraft:normal
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /fill -4 199 -4 5 199 5 minecraft:dirt
+cmd /fill -4 200 -4 5 200 5 minecraft:grass_block
+cmd /tp @s -2.5 201 -2.5 0 0
+wait 60
+expect ^UNREAD twilightforest\S* at 3000 150 3000 chunk true$ :: (function(){var r='';server.executeBlocking(function(){try{var L='legacyconnector.v1_7_10.net.minecraft.',p=server.getPlayerList().getPlayers().get(0),W=Java.type(L+'world.World'),T=Java.extend(Java.type(L+'world.Teleporter')),t=new T(W.mcc$wrap(p.serverLevel()),{placeInPortal:function(e,x,y,z,yaw){e.setLocationAndAngles(3000.5,150,3000.5,yaw,0);}});Java.type(L+'server.MinecraftServer').getServer().getConfigurationManager().transferPlayerToDimension(Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(p),7,t);var d=(''+p.level().dimension().location());r='UNREAD '+d+' at '+Math.floor(p.getX())+' '+Math.floor(p.getY())+' '+Math.floor(p.getZ())+' chunk '+(p.serverLevel().getChunkSource().getChunkNow(p.chunkPosition().x,p.chunkPosition().z)!=null);}catch(e){r='UNREAD failed '+e;}});return r;})()
+cmd /effect give @s minecraft:resistance 600 4 true
+cmd /gamemode survival @s
+js LOW=9999; "ready"
+expect within 120 ^STANDS y [1-9][0-9]* low [1-9][0-9]* alive true$ :: (function(){var p=mc.player,s=server.getPlayerList().getPlayers().get(0);if((''+mc.level.dimension().location()).indexOf('twilight')<0)return 'not there';LOW=Math.min(LOW,p.getY(),s.getY());return (mc.screen==null&&(p.onGround()||p.isInWater())&&Math.abs(s.getY()-p.getY())<3?'STANDS':'waiting')+' y '+Math.floor(p.getY())+' low '+Math.floor(LOW)+' alive '+p.isAlive();})()
+shot teleporter-unread1710
+cmd /gamemode creative @s
+cmd /execute in minecraft:overworld run tp @s -2.5 201 -2.5 0 0
+expect within 60 ^HERE minecraft:overworld null$ :: 'HERE '+mc.level.dimension().location()+' '+mc.screen
+wait 60
+expect ^PORTAL twilightforest:\S+ 4$ :: (function(){var r='';server.executeBlocking(function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,B=Java.type('net.minecraft.core.BlockPos'),ids=[];R.keySet().forEach(function(k){if(/^twilightforest:.*portal$/i.test(''+k))ids.push(k);});if(ids.length!=1){r='PORTAL ids '+ids.join(' ');return;}var l=server.overworld(),b=R.get(ids[0]),n=0;for(var x=0;x<2;x++)for(var z=0;z<2;z++){l.setBlock(new B(x,200,z),b.defaultBlockState(),2);if(l.getBlockState(new B(x,200,z)).getBlock()==b)n++;}r='PORTAL '+ids[0]+' '+n;});return r;})()
+js LOW=9999; "ready"
+cmd /gamemode survival @s
+cmd /tp @s 1 200.2 1
+expect within 180 ^STANDS y [1-9][0-9]* low [1-9][0-9]* alive true$ :: (function(){if((''+mc.level.dimension().location()).indexOf('twilight')<0)return 'not there';var p=mc.player,s=server.getPlayerList().getPlayers().get(0);LOW=Math.min(LOW,p.getY(),s.getY());return (mc.screen==null&&Math.abs(s.getY()-p.getY())<3&&s.getY()<190?'STANDS':'waiting')+' y '+Math.floor(p.getY())+' low '+Math.floor(LOW)+' alive '+p.isAlive();})()
+wait 40
+shot twilight1710-arrival
+logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|Reported exception thrown)

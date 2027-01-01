@@ -1,0 +1,6 @@
+{"suite": "quark1201-chestitems",
+ "jars": [
+  {"line": ["1.20.1", "Zeta-1.0-30"], "file": "Zeta-1.0-30.jar", "project": "MVARlG2f", "version": "boj4QtcB", "size": 1006574, "sha1": "1e87aae038570b8f5864bcdd6ae6dabb30162f2d", "sha512": "c74dc0e007de81a5a4cbcaca0b4699e3a5cbc2fd62f92f5ce66841dbf4b0a9145c6ab79f7c131f72d1406949543fc429f3dc208b0eb0f8f84c12929d3b8d0adf", "url": "https://cdn.modrinth.com/data/MVARlG2f/versions/boj4QtcB/Zeta-1.0-30.jar"},
+  {"line": ["1.20.1", "Quark-4.0-462"], "file": "Quark-4.0-462.jar", "project": "qnQsVE2z", "version": "DijQLauD", "size": 14935230, "sha1": "9b0fb82995622a0070c00827c698c43b49d9d14b", "sha512": "585b182ccd51066e841141c9bc74fe8b820df86119828b7542b56771c3fcaf8bcc92f9d67f4e87736e82a45bb9166f71c015b95e230f964215290707b6475eed", "url": "https://cdn.modrinth.com/data/qnQsVE2z/versions/DijQLauD/Quark-4.0-462.jar"}
+ ],
+ "missing": []}

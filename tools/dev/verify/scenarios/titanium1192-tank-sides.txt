@@ -1,0 +1,7 @@
+# A 1.19.2 tank with its own writeToNBT(tag)/readFromNBT(tag) keeps what it adds when a caller that only knows FluidTank saves it: Titanium's block
+# entities store their tanks that way, and the side settings of a tank were lost at every save.
+#   SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh titanium1192-tank-sides
+mods: 1.19.2 titanium-1.19.2
+world: minecraft:flat
+wait 40
+expect ^SIDES 750/minecraft:water TOP=PUSH$ :: (function(){try{var F=Java.type('net.minecraft.world.level.material.Fluids'),S=Java.type('net.neoforged.neoforge.fluids.FluidStack'),C=Java.type('com.hrznstudio.titanium.component.fluid.SidedFluidTankComponent'),H=Java.type('com.hrznstudio.titanium.nbthandler.data.TankNBTHandler'),D=Java.type('com.hrznstudio.titanium.util.FacingUtil$Sideness'),M=Java.type('com.hrznstudio.titanium.component.sideness.IFacingComponent$FaceMode'),T=Java.type('net.minecraft.nbt.CompoundTag'),B=Java.type('net.minecraft.core.registries.BuiltInRegistries');var a=new C('t',1000,0,0,0),b=new C('t',1000,0,0,0),h=new H(),tag=new T();a.setFluid(new S(F.WATER,750));a.getFacingModes().put(D.valueOf('TOP'),M.valueOf('PUSH'));h.storeToNBT(tag,'t',a);h.readFromNBT(tag,'t',b);var f=b.getFluid();return 'SIDES '+f.getAmount()+'/'+B.FLUID.getKey(f.getFluid())+' TOP='+b.getFacingModes().get(D.valueOf('TOP'));}catch(e){return 'SIDES '+e;}})()

@@ -14,6 +14,8 @@ click 320 14
 wait 10
 shot wt-default
 js var st = mc.screen.getUiState(); var l = st.getNormalPresetList(); var n = l.size(); var i = 0; for (; i < n; i++) { if (String(l.get(i).describePreset().getString()).contains("Plenty")) { st.setWorldType(l.get(i)); break; } } log.info("WT-SELECTED " + String(st.getWorldType().describePreset().getString())); "sel"
+# the button took the choice
+expect Plenty :: String(mc.screen.getUiState().getWorldType().describePreset().getString())
 wait 20
 shot wt-bop-selected
 js var ch = mc.screen.children(); for (var k = 0; k < ch.size(); k++) { var c = ch.get(k); if (c instanceof Java.type("net.minecraft.client.gui.components.Button") && String(c.getMessage().getString()).contains("Create")) { c.onPress(); log.info("WT-PRESSED"); break; } } "pressed"
@@ -21,6 +23,9 @@ wait 300
 expect Player :: mc.player == null ? "none" : "Player"
 wait 200
 expect true :: String(mc.player.onGround() || mc.player.getY() > -64)
+# the world is of the chosen type, and the mod's own generator makes it
+expect ^type BIOMESOP generator ChunkGeneratorOverworldBOP$ :: (function(){ var l=server.overworld(), g=l.getChunkSource().getGenerator(); var G=Java.type('org.kylebeep.legacyconnector.v1_12_2.dimension.LegacyChunkGenerator1122'); var w=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(l); return 'type ' + w.getWorldType().getName() + ' generator ' + (g instanceof G ? g.legacyGenerator().getClass().getSimpleName() : g.getClass().getSimpleName()); })()
+expect ^biomes [1-9]\d* :: (function(){ var l=server.overworld(), s=l.getChunkSource().getGenerator().getBiomeSource(), m=l.getChunkSource().randomState().sampler(), n=0; for (var x=-60;x<60;x+=6) for (var z=-60;z<60;z+=6) if (s.getNoiseBiome(x*8,16,z*8,m).unwrapKey().get().location().getNamespace()=='biomesoplenty') n++; return 'biomes ' + n + ' of 400'; })()
 js log.info("WT-SPAWN " + mc.player.position() + " ground " + mc.player.onGround() + " biome " + mc.level.getBiome(mc.player.blockPosition()).unwrapKey().get().location())
 shot wt-bop-world
 js mc.setScreen(null); "x"
@@ -32,5 +37,7 @@ js mc.createWorldOpenFlows().openWorld(String(java.lang.System.getProperty("lc.l
 wait 300
 expect Player :: mc.player == null ? "none" : "Player"
 wait 100
+# the world keeps after leaving and opening it again the chosen type, and the mod's own generator makes it
+expect ^type BIOMESOP generator ChunkGeneratorOverworldBOP$ :: (function(){ var l=server.overworld(), g=l.getChunkSource().getGenerator(); var G=Java.type('org.kylebeep.legacyconnector.v1_12_2.dimension.LegacyChunkGenerator1122'); var w=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(l); return 'type ' + w.getWorldType().getName() + ' generator ' + (g instanceof G ? g.legacyGenerator().getClass().getSimpleName() : g.getClass().getSimpleName()); })()
 js log.info("WT-RELOAD " + mc.player.position() + " ground " + mc.player.onGround() + " biome " + mc.level.getBiome(mc.player.blockPosition()).unwrapKey().get().location())
 shot wt-reloaded

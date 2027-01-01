@@ -1,0 +1,15 @@
+# Mystcraft ages made while the server runs, and found again after a restart (server-scripts/scenarios/runtime-dimensions.js). The immibis mods: an
+# ordinary mod that registers class transformers while it loads (its tiles' inventories), and a coremod container's init before the mods'.
+# launches: 2
+# script: runtime-dimensions 300 100
+# expect: mods_failed == 0
+# expect: dimensions_empty == 0
+# expect-log: RUNTIME DIMENSIONS 1\.7\.10 .*new mystcraft:myst_\d+ of type .*: PASS
+# expect-log: RUNTIME DIMENSIONS 1\.7\.10 .*restart mystcraft:myst_\d+: the block is still there
+# reject-log: RUNTIME DIMENSIONS .*(WRONG|NO LEVEL|FAILED)
+# reject-log: ^(?!.*without a dimension of its own).*Could not get provider type for dimension
+# reject-log: ClassCastException.*TileChunkLoader
+1.7.2 immibis-core-58.1.4.jar
+1.7.2 immibis-microblocks-58.1.5.jar
+1.7.2 dimensional-anchor-58.1.3.jar
+1.7.2 mystcraft-1.7.2-0.10.15.00.jar

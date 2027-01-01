@@ -1,0 +1,16 @@
+# KyleBeep/Legacy-Connector#316, The Betweenlands 3.9.6 (1.12.2): rune doors of the Sludge Worm Dungeon vanished right after the land was made. The door's
+# centre was written while its chunk still waited, and its onBlockAdded, which builds the other eight blocks, never ran. Six of ten were gone.
+# The dungeon stands where the reported seed puts it, so the world needs it:
+#   VERIFY_EXTRA=-PshotSeed=7075129770057340151 SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh betweenlands316-doors
+# judge: only the check's line; the picture shows the dungeon from above.
+mods: 1.12.2 TheBetweenlands-3.9.6
+cmd /gamemode creative @s
+wait 20
+expect ^SEED 7075129770057340151$ :: (function(){return 'SEED '+Java.type('java.lang.Long').toString(server.overworld().getSeed());})()
+expect ^moved to .*betweenlands :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var it=server.getAllLevels().iterator(),l=null;while(it.hasNext()){var k=it.next();if((''+k.dimension().location()).indexOf('betweenlands')>=0)l=k;}if(l==null)return 'no level';var p=server.getPlayerList().getPlayers().get(0);p.getAbilities().flying=true;p.onUpdateAbilities();p.teleportTo(l,727.5,170.0,250.5,0.0,60.0);return 'moved to '+l.dimension().location();}catch(e){return 'error '+e;}}})).get();})()
+# every door's tile entity looks at its nine blocks each five ticks: well after the chunks are there
+expect within 180 ^client full .*betweenlands :: (function(){var p=mc.player,l=mc.level,n=0,all=0;for(var x=-2;x<=2;x++)for(var z=-2;z<=2;z++){all++;if(l.getChunkSource().hasChunk(p.chunkPosition().x+x,p.chunkPosition().z+z))n++;}return (n==all?'client full ':'client missing ')+n+' of '+all+' in '+l.dimension().location();})()
+wait 200
+# every rune door of the dungeon, wherever this build puts it: connected door blocks, nine to a door (this seed has five; one whose blocks were missing removes itself)
+expect ^DOORS whole ([5-9]|[1-9][0-9]) broken 0$ :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var l=server.getPlayerList().getPlayers().get(0).serverLevel(),P=new (Java.type('net.minecraft.core.BlockPos$MutableBlockPos'))(),left={},whole=0,bad=[];for(var x=700;x<=765;x++)for(var z=225;z<=285;z++)for(var y=80;y<=132;y++)if(String(l.getBlockState(P.set(x,y,z))).indexOf('dungeon_door_runes')>=0)left[x+' '+y+' '+z]=1;for(var k in left){if(!left[k])continue;var todo=[k],n=0;left[k]=0;while(todo.length){var c=todo.pop().split(' ').map(Number);n++;[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]].forEach(function(d){var q=(c[0]+d[0])+' '+(c[1]+d[1])+' '+(c[2]+d[2]);if(left[q]){left[q]=0;todo.push(q);}});}if(n==9)whole++;else bad.push(k+' has '+n);}return 'DOORS whole '+whole+' broken '+bad.length+(bad.length?': '+bad.join('; '):'');}catch(e){return 'error '+e;}}})).get();})()
+shot betweenlands316-doors

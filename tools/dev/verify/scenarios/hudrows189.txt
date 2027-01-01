@@ -1,0 +1,27 @@
+# A 1.8.9 HUD that replaces single rows (Better Armed Bedwars puts its own GuiIngameForge into the game and draws health, armour, food and experience
+# itself in one game mode, else hands on to Forge's).
+# judge (hudrows189-game): the game's hearts, armour, food and experience bar, each once and in their places.
+# judge (hudrows189-own): the mod's rows: hearts at the left, armour where the food was, no food and no experience bar.
+#   SEARCH_EXTRA=<folder with the jars> tools/dev/verify-client.sh hudrows189
+mods: 1.8.9 BetterArmedBedwars-1.0.2
+world: minecraft:flat
+cmd /gamemode creative
+cmd /difficulty peaceful
+cmd /time set 6000
+cmd /fill -6 148 -6 6 148 8 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 35
+cmd /clear @s
+wait 40
+cmd /gamemode survival
+cmd /item replace entity @s armor.chest with minecraft:iron_chestplate
+cmd /xp set @s 5 levels
+cmd /xp set @s 10 points
+wait 40
+expect ^HUD com.github.liamsh.BetterArmedBedwars.gui.Hud$ :: (function(){var M=Java.type("legacyconnector.v1_12_2.net.minecraft.client.Minecraft");var g=M.getMinecraft().ingameGUI;return "HUD "+g.getClass().getName();})()
+shot hudrows189-game
+expect ^MODE BEDWARS :: (function(){var D=Java.type("com.github.liamsh.BetterArmedBedwars.utils.ServerData");D.gameType="BEDWARS_EIGHT_TWO_ARMED";return "MODE "+D.gameType+" "+D.notInArmed();})()
+wait 10
+shot hudrows189-own
+expect ^MODE null true$ :: (function(){var D=Java.type("com.github.liamsh.BetterArmedBedwars.utils.ServerData");D.gameType=null;return "MODE "+D.gameType+" "+D.notInArmed();})()
+expect ^ALIVE true$ :: "ALIVE "+mc.player.isAlive()
+logabsent HUD element .* failed

@@ -1,0 +1,12 @@
+# 1.16.5 mixin repair, BlockEntity load (mixin-targets.tsv M row BlockEntity.load): a 1.16 mod's @Inject at the head of
+# SignTileEntity.read(BlockState, CompoundNBT) (Forge 36 load(BlockState, CompoundTag)) reads a flag its mixin adds to the sign, and its
+# @Inject at the return of save writes it. 1.21.1 loads block entities in loadAdditional(CompoundTag, HolderLookup.Provider), with no state
+# parameter; the row moves the injection there and hands the handler the block entity's own state, which is what 1.16 passed. The scenario sets
+# the flag on a placed sign through the mixin's accessor, saves the sign, loads a new block entity from the saved tag, and reads the flag back.
+#   SEARCH_EXTRA=<folder with the jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh be1165-sign-glow
+mods: 1.16.5 upgrade_aquatic-1.16.5-3.1.2
+mods: 1.16.5 abnormals_core-1.16.5-3.3.1
+world: minecraft:flat
+wait 40
+expect ^SIGN saved=true reloaded=true$ :: (function(){var r='SIGN not run';server.executeBlocking(function(){r=(function(){try{var lvl=server.overworld();var pos=new (Java.type('net.minecraft.core.BlockPos'))(3,-60,3);var st=Java.type('net.minecraft.world.level.block.Blocks').OAK_SIGN.defaultBlockState();lvl.setBlock(pos,st,3);var be=lvl.getBlockEntity(pos);var set=null,get=null;var ms=be.getClass().getMethods();for(var i=0;i<ms.length;i++){if(ms[i].getName()=='setGlowing'&&ms[i].getParameterCount()==1)set=ms[i];if(ms[i].getName()=='isGlowing'&&ms[i].getParameterCount()==0)get=ms[i];}if(set==null||get==null)return 'SIGN no accessors on '+be.getClass().getName();set.invoke(be,true);var reg=lvl.registryAccess();var tag=be.saveWithFullMetadata(reg);var be2=Java.type('net.minecraft.world.level.block.entity.BlockEntity').loadStatic(pos,st,tag,reg);var back=be2!=null&&get.invoke(be2)==true;return 'SIGN saved='+tag.getBoolean('Glowing')+' reloaded='+back;}catch(e){return 'SIGN error '+e;}})();});return r;})()
+logabsent InvalidInjectionException|SignTileEntityMixin.*(failed|dropped)

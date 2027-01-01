@@ -1,0 +1,23 @@
+# KyleBeep/Legacy-Connector#705: crops whose pictures have a few texels up to half opacity. Two fixes for those texels at once had made the whole face
+# vanish without Sodium. Run it with and without the performance mods (NOPERF=1).
+# After a resource reload the same again.
+# judge: in both pictures 21 crops with their leaves and flowers in front of the gold wall
+mods: 1.12.2 MysticalAgriculture-1.12.2
+mods: 1.12.2 Cucumber-1.12.2
+cmd /gamemode creative
+cmd /gamerule randomTickSpeed 0
+cmd /time set 6000
+cmd /fill -8 148 -4 8 148 8 minecraft:stone
+cmd /fill -8 149 8 8 156 8 minecraft:gold_block
+cmd /tp @s 0.5 150 -1.5 0 0
+cmd /clear @s
+wait 60
+expect ^CROPS 4\d faint=0$ :: (function(){try{var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,P=Java.type('java.lang.System').getProperties(),RT=Java.type('net.minecraft.client.renderer.RenderType'),RS=Java.type('net.minecraft.util.RandomSource'),E=Java.type('net.neoforged.neoforge.client.model.data.ModelData').EMPTY,D=[null].concat(Java.from(Java.type('net.minecraft.core.Direction').values()));var all=[],bad=0;Java.from(R.stream().toList().toArray()).forEach(function(b){if(String(R.getKey(b)).indexOf('mysticalagriculture:')!=0)return;var st=null,m=null;Java.from(b.getStateDefinition().getPossibleStates().toArray()).forEach(function(x){var y=mc.getBlockRenderer().getBlockModel(x);if(st==null&&String(y.getClass().getName()).indexOf('HalfAlpha')>=0&&y.getRenderTypes(x,RS.create(1),E).contains(RT.cutout())){st=x;m=y;}});if(st==null)return;all.push(st);D.forEach(function(d){Java.from(m.getQuads(st,d,RS.create(1),E,RT.cutout()).toArray()).forEach(function(q){var i=q.getSprite().contents().getOriginalImage();for(var x=0;x<i.getWidth();x++)for(var y=0;y<i.getHeight();y++){var a=i.getPixelRGBA(x,y)>>>24;if(a>25&&a<=127)bad++;}if(q.getVertices()[3]>>>24!=255)bad++;});});});P.put('lcAll',Java.to(all,'java.lang.Object[]'));var r='CROPS '+all.length+' faint='+bad;log.info(r);return r;}catch(e){log.info('CROPS err '+e);return 'err '+e;}})()
+expect ^PUT \d+$ :: (function(){var A=Java.type('java.lang.System').getProperties().get('lcAll');var r='PUT none';try{r=server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var BP=Java.type('net.minecraft.core.BlockPos');var l=server.overworld(),n=0;for(var i=0;i<A.length&&i<21;i++){try{l.setBlock(new BP(6-2*(i%7),150+2*Math.floor(i/7),5),A[i],2);n++;}catch(e){}}return 'PUT '+n;}})).get();}catch(x){r='PUT err '+x;}log.info(r);return r;})()
+wait 100
+expect ^STAND 21$ :: (function(){var BP=Java.type('net.minecraft.core.BlockPos'),n=0;for(var i=0;i<21;i++)if(!mc.level.getBlockState(new BP(6-2*(i%7),150+2*Math.floor(i/7),5)).isAir())n++;log.info('STAND '+n);return 'STAND '+n;})()
+shot faintcrops705
+js (function(){mc.execute(function(){mc.reloadResourcePacks();});return 'reload';})()
+wait 400
+expect ^CROPS 4\d faint=0$ :: (function(){try{var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,P=Java.type('java.lang.System').getProperties(),RT=Java.type('net.minecraft.client.renderer.RenderType'),RS=Java.type('net.minecraft.util.RandomSource'),E=Java.type('net.neoforged.neoforge.client.model.data.ModelData').EMPTY,D=[null].concat(Java.from(Java.type('net.minecraft.core.Direction').values()));var all=[],bad=0;Java.from(R.stream().toList().toArray()).forEach(function(b){if(String(R.getKey(b)).indexOf('mysticalagriculture:')!=0)return;var st=null,m=null;Java.from(b.getStateDefinition().getPossibleStates().toArray()).forEach(function(x){var y=mc.getBlockRenderer().getBlockModel(x);if(st==null&&String(y.getClass().getName()).indexOf('HalfAlpha')>=0&&y.getRenderTypes(x,RS.create(1),E).contains(RT.cutout())){st=x;m=y;}});if(st==null)return;all.push(st);D.forEach(function(d){Java.from(m.getQuads(st,d,RS.create(1),E,RT.cutout()).toArray()).forEach(function(q){var i=q.getSprite().contents().getOriginalImage();for(var x=0;x<i.getWidth();x++)for(var y=0;y<i.getHeight();y++){var a=i.getPixelRGBA(x,y)>>>24;if(a>25&&a<=127)bad++;}if(q.getVertices()[3]>>>24!=255)bad++;});});});P.put('lcAll',Java.to(all,'java.lang.Object[]'));var r='CROPS '+all.length+' faint='+bad;log.info(r);return r;}catch(e){log.info('CROPS err '+e);return 'err '+e;}})()
+shot faintcrops705-reloaded

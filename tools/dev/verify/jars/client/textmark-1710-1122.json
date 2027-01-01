@@ -1,0 +1,6 @@
+{"suite": "textmark-1710-1122",
+ "jars": [
+  {"line": ["1.7.10", "Notes-1.7.10-1.1.1"], "file": "Notes-1.7.10-1.1.1-forge.jar", "project": "ko8Qabo1", "version": "ZiekRMR7", "size": 66954, "sha1": "0bf9022bf4c3d2b2a8a8c182fcb664abb50d8e5a", "sha512": "d097996e37fae95e787ac3260146409576556e43e2b14771dc7bd9f58190a95e088c4a2b394f3ead0fb88325b34c3ed8664f464f2a4e68e53987266ae0150009", "url": "https://cdn.modrinth.com/data/ko8Qabo1/versions/ZiekRMR7/Notes-1.7.10-1.1.1-forge.jar"},
+  {"line": ["1.12.2", "NaturesCompass-1.12.2-1.8.5-forge"], "file": "NaturesCompass-1.12.2-1.8.5-forge.jar", "project": "fPetb5Kh", "version": "kMPLisZs", "size": 196434, "sha1": "60bcf179cab708f67bbce98d201e82f3e7be9266", "sha512": "add85fc96ff5a6b1624be5d9330ea921bf81061f600b2beef197bb172e44efa51eebf2e1dff90406932577406cc96387d8b30bf3214e11b1f0d60cd400059ec6", "url": "https://cdn.modrinth.com/data/fPetb5Kh/versions/kMPLisZs/NaturesCompass-1.12.2-1.8.5-forge.jar"}
+ ],
+ "missing": []}

@@ -1,0 +1,6 @@
+{"suite": "betterendisland1201-platform",
+ "jars": [
+  {"line": ["1.20.1", "YungsBetterEndIsland-1.20-Forge-2.0.6"], "file": "YungsBetterEndIsland-1.20-Forge-2.0.6.jar", "project": "2BwBOmBQ", "version": "Izqhg3Va", "size": 387111, "sha1": "4e7bf109981593061b8100bc8bf23e1c9bbcbb76", "sha512": "a51b76fc41d19276bea2ebe081b153d3be53c502ef9de93593990f8b7bf644e3e4fd4cff17477abce16692f23aff3077be1762606f10ca1058771741ad652e2e", "url": "https://cdn.modrinth.com/data/2BwBOmBQ/versions/Izqhg3Va/YungsBetterEndIsland-1.20-Forge-2.0.6.jar"},
+  {"line": ["1.20.1", "YungsApi-1.20-Forge-4.0.6"], "file": "YungsApi-1.20-Forge-4.0.6.jar", "project": "Ua7DFN59", "version": "PJOYAmAs", "size": 370524, "sha1": "af584b690f5646c6032002b58abc4591beed3833", "sha512": "7d83d94a90e55a712f6508485c044ff202916e9b9b9166b75177cb8f2eb919543bbbe1547d11c41cfd4763820f934235f47c0b26dd9e89bc1030954afa9fb889", "url": "https://cdn.modrinth.com/data/Ua7DFN59/versions/PJOYAmAs/YungsApi-1.20-Forge-4.0.6.jar"}
+ ],
+ "missing": []}

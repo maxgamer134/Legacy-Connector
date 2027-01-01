@@ -1,0 +1,86 @@
+# Players' land is not built over when the land beside it is made later (#770), worldgen.latePopulation off.
+# A 1.7.10 and a 1.12.2 generator (gen_marks_mod.py) reach one chunk back over the edge of their own chunk, on all sides. Two areas get a gold floor up to the
+# edge of their 5x5 chunks. The world is left; of one area everything but these chunks is deleted from the region files, as map tools do and as a world has whose
+# neighbour chunks were never made. Then the world is opened again and the land on all four sides is made. Every block of the 5x5 chunks is compared (the game's own ore veins, which cross into finished land without any mod, are counted apart).
+# judge: old-land-border-off-*: a square gold floor without a hole or a bookshelf in it; bookshelves in the sky around it.
+mods: 1.7.10 lctestreach1710-1.0
+mods: 1.12.2 lctestreach1122-1.0
+world: minecraft:normal
+failures: all
+cmd /gamerule randomTickSpeed 0
+cmd /gamerule mobGriefing false
+js load(java.lang.System.getenv('LC_REPO_ROOT')+'/tools/dev/verify/scenarios/old-land-border.js'); 'loaded'
+expect ^LATE false$ :: LB.late(false)
+expect ^WENT :: LB.go('whole',0,0)
+wait 20
+expect within 240 ^FULL 49$ :: LB.full()
+wait 200
+expect ^BUILT whole gold 12800 over shelves 450$ :: LB.build('whole')
+expect ^WENT :: LB.go('cut',0,0)
+wait 20
+expect within 240 ^FULL 49$ :: LB.full()
+wait 200
+expect ^BUILT cut gold 12800 over shelves 450$ :: LB.build('cut')
+expect ^WENT :: LB.go('cut',0,40)
+wait 100
+expect ^WORLD true$ :: LB.leave()
+title
+wait 60
+expect ^CUT ring gone, left 25$ :: LB.cut()
+expect ^LATE false$ :: LB.late(false)
+open lcborder
+wait 40
+cmd /gamerule randomTickSpeed 0
+expect ^WENT :: LB.go('cut',0,0)
+wait 20
+expect within 240 ^FULL 49$ :: LB.full()
+expect ^WENT :: LB.go('cut',7,0)
+wait 20
+expect within 240 ^FULL 49$ :: LB.full()
+expect ^WENT :: LB.go('cut',0,7)
+wait 20
+expect within 240 ^FULL 49$ :: LB.full()
+expect ^WENT :: LB.go('cut',-7,0)
+wait 20
+expect within 240 ^FULL 49$ :: LB.full()
+expect ^WENT :: LB.go('cut',0,-7)
+wait 20
+expect within 240 ^FULL 49$ :: LB.full()
+expect ^WENT :: LB.go('cut',0,0)
+wait 20
+expect within 240 ^FULL 49$ :: LB.full()
+wait 200
+# from three chunks north, looking down on the middle: straight down the picture was only sky
+expect ^WENT :: LB.go('cut',0,-3)
+wait 20
+look 0 50
+wait 10
+shot old-land-border-off-cut
+expect ^cut changed 0 generators again 0 enough blocks$ :: LB.compare('cut')
+expect ^LAND cut runs 1 to 1, 32 chunks with 576 shelves$ :: LB.land('cut')
+expect ^WENT :: LB.go('whole',0,0)
+wait 20
+expect within 240 ^FULL 49$ :: LB.full()
+expect ^WENT :: LB.go('whole',7,0)
+wait 20
+expect within 240 ^FULL 49$ :: LB.full()
+expect ^WENT :: LB.go('whole',0,7)
+wait 20
+expect within 240 ^FULL 49$ :: LB.full()
+expect ^WENT :: LB.go('whole',-7,0)
+wait 20
+expect within 240 ^FULL 49$ :: LB.full()
+expect ^WENT :: LB.go('whole',0,-7)
+wait 20
+expect within 240 ^FULL 49$ :: LB.full()
+expect ^WENT :: LB.go('whole',0,0)
+wait 20
+expect within 240 ^FULL 49$ :: LB.full()
+wait 200
+# from three chunks north, looking down on the middle: straight down the picture was only sky
+expect ^WENT :: LB.go('whole',0,-3)
+wait 20
+look 0 50
+wait 10
+shot old-land-border-off-whole
+expect ^whole changed 0 generators again 0 enough blocks$ :: LB.compare('whole')

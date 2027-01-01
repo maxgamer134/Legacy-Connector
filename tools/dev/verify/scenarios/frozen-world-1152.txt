@@ -1,0 +1,19 @@
+# The same for a 1.15.2 mod's dimension (The Midnight): its own tick (Forge 25 to 31 called it from the world's) stands still in /tick freeze.
+failures: all
+mods: 1.15.2 midnight-1.15.2-0.5.13
+world: minecraft:flat
+js lcT=Java.type; lcN=new (lcT("java.util.concurrent.atomic.AtomicInteger"))(); lcOn=function(f){var o="";server.executeBlocking(function(){try{o=String(f());}catch(x){o="failed "+x;}});return o;}; "ready"
+expect ^counting MidnightDimension$ :: lcOn(function(){var L=lcT("org.kylebeep.legacyconnector.v1_15_2.migrate.LegacyDimension1152");for(var l of server.getAllLevels()){var d=L.ofMod(l);if(d==null||d.getClass().getSimpleName()!="MidnightDimension")continue;var M=Java.extend(d.getClass().static);var c=new M(l,d.getType()){tick:function(){lcN.incrementAndGet();}};l.legacyconnector$dimension(c);return "counting "+d.getClass().getSimpleName();}return "no dimension";})
+wait 20
+expect ^counts true$ :: "counts "+(lcN.get()>=10)
+cmd /tick freeze
+wait 10
+js lcWas=lcN.get(); lcWas
+wait 40
+expect ^gained 0$ :: "gained "+(lcN.get()-lcWas)
+cmd /tick step 7
+wait 30
+expect ^gained 7$ :: "gained "+(lcN.get()-lcWas)
+cmd /tick unfreeze
+wait 20
+expect ^goes on true$ :: "goes on "+(lcN.get()-lcWas>=17)

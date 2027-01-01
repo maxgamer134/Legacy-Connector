@@ -28,11 +28,10 @@ cmd /fill ~-6 ~-1 ~10 ~6 ~-1 ~12 minecraft:stone
 cmd /fill ~-52 ~-1 ~-6 ~-40 ~-1 ~6 minecraft:stone
 wait 300
 js var S=Java.type('xaero.map.WorldMapSession');var s=S.getCurrentSession();var G=Java.type('xaero.map.gui.GuiMap');mc.execute(function(){mc.setScreen(new G(null,null,s.getMapProcessor(),mc.getCameraEntity()));});"opened"
-wait 100
-expect ^usable true$ :: (function(){var p=Java.type('xaero.map.WorldMapSession').getCurrentSession().getMapProcessor();return 'usable '+p.isMapWorldUsable();})()
+expect within 20 ^usable true$ :: (function(){var p=Java.type('xaero.map.WorldMapSession').getCurrentSession().getMapProcessor();return 'usable '+p.isMapWorldUsable();})()
 shot xaeromap1165-lit
 expect ^glowstone true grey true \(\d+ \d+\)$ :: (function(){var out='not run';mc.executeBlocking(function(){var img=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget());var W=img.getWidth(),H=img.getHeight();var y0=0,g=0;for(var y=0;y<H;y+=2)for(var x=0;x<W;x+=2){var c=img.getPixelRGBA(x,y);var r=c&255,gg=(c>>8)&255,b=(c>>16)&255;if(r>180&&gg>130&&gg<190&&b<r-60)y0++;else if(Math.abs(r-gg)<16&&Math.abs(gg-b)<16&&r>60&&r<200)g++;}out='glowstone '+(y0>200)+' grey '+(g>400)+' ('+y0+' '+g+')';});return out;})()
-expect ^multi program true$ :: (function(){var F=Java.type('org.kylepitcock.legacyconnector.core.glsl.FixedFunctionPrograms');var f=F.class.getDeclaredField('PROGRAMS');f.setAccessible(true);var m=f.get(null);var any=false;var it=m.keySet().iterator();while(it.hasNext()){if(F.multiTexture(it.next()))any=true;}return 'multi program '+any;})()
+expect ^multi program true$ :: (function(){var F=Java.type('org.kylebeep.legacyconnector.core.glsl.FixedFunctionPrograms');var f=F.class.getDeclaredField('PROGRAMS');f.setAccessible(true);var m=f.get(null);var any=false;var it=m.keySet().iterator();while(it.hasNext()){if(F.multiTexture(it.next()))any=true;}return 'multi program '+any;})()
 logabsent IncompatibleClassChangeError
 logabsent NoSuchMethodError
 logabsent AbstractMethodError

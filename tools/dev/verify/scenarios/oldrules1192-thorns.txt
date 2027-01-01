@@ -1,0 +1,12 @@
+# Up to 1.19.3 a guardian gave no thorns for magic damage (Guardian.hurt asked isMagic()); a mod of 1.19.2 says so on the source, 1.21.1 asks a tag. A mod's
+# magic damage gives none, a plain blow does.
+# Jars: <test jars>.
+mods: . kotlinforforge-5
+mods: 1.19.2 paucal-forge-1.19.2-0.5.0
+mods: 1.19.2 Patchouli-1.19.2-77
+mods: 1.19.2 hexcasting-forge-1.19.2-0.10.3
+wait 40
+cmd /difficulty normal
+wait 5
+expect ^THORNS magic=false blow=true$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var lv=server.overworld();var BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');var RL=Java.type('net.minecraft.resources.ResourceLocation');var RG=Java.type('net.minecraft.core.registries.Registries');var RK=Java.type('net.minecraft.resources.ResourceKey');var DS=Java.type('net.minecraft.world.damagesource.DamageSource');var IS=Java.type('net.minecraft.world.item.ItemStack');var make=function(id,x){var e=BR.ENTITY_TYPE.get(RL.parse(id)).create(lv);e.setPos(x,-60,60.5);return e;};var item=function(id){return new IS(BR.ITEM.get(RL.parse(id)));};var dmg=function(id){return lv.registryAccess().registryOrThrow(RG.DAMAGE_TYPE).getHolderOrThrow(RK.create(RG.DAMAGE_TYPE,RL.parse(id)));};var f2=function(d){return d.toFixed(2);};var p=server.getPlayerList().getPlayers().get(0);var X=Java.type('at.petrak.hexcasting.api.misc.HexDamageSources');var t=function(src){var g=make('minecraft:guardian',30.5),z=make('minecraft:zombie',31.5);g.hurt(src(z),1);return z.getHealth()<z.getMaxHealth();};return 'THORNS magic='+t(function(z){return X.overcastDamageFrom(z);})+' blow='+t(function(z){return lv.damageSources().mobAttack(z);});}catch(e){return 'ERR '+e;}}})).get()
+logabsent (?i)(MixinApplyError|InvalidInjectionException).*legacyconnector\.mixins

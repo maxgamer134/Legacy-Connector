@@ -1,0 +1,28 @@
+# #673: the Tool Forge as an item. The mod answers one model per block the forge was made from, out of an item override list; each is the blockstate
+# variant ("transform": "forge:default-block") retextured and baked by the mod. Those models had lost the variant's display views: face on in a slot,
+# at full size in the hand. FORGE compares the matrix the model answers for each display type with a plain block's (the same numbers), MADEOF checks
+# that it is the gold model and not the untextured one. Construct's Armory's Armor Forge runs the same code (not in this jar set).
+mods: 1.12.2 Mantle-1.12
+mods: 1.12.2 TConstruct-1.12.2
+mods: . jei-1.21.1-neoforge-19.70
+cmd /fill -4 148 -3 4 148 6 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 20
+cmd /gamemode creative
+cmd /clear @s
+cmd /item replace entity @s hotbar.0 with tconstruct:toolforge[custom_data={textureBlock:{id:"minecraft:gold_block",Count:1b,Damage:0s}}]
+cmd /item replace entity @s hotbar.1 with tconstruct:toolforge
+cmd /item replace entity @s hotbar.2 with minecraft:gold_block
+slot 0
+wait 20
+expect ^MADEOF .*block/gold_block :: (function(){try{var s=mc.player.getInventory().getItem(0);var m=mc.getItemRenderer().getModel(s,mc.level,mc.player,0);var RS=Java.type('net.minecraft.util.RandomSource');var D=[null].concat(Java.from(Java.type('net.minecraft.core.Direction').values()));var seen={};D.forEach(function(d){Java.from(m.getQuads(null,d,RS.create(42))).forEach(function(q){seen[String(q.getSprite().contents().name())]=1;});});var r='MADEOF '+Object.keys(seen).join(' ');log.info(r);return r;}catch(e){return 'ERR '+e;}})()
+expect ^FORGE slot0 same=8 of 8 bad= slot1 same=8 of 8 bad=$ :: (function(){try{var PS=Java.type('com.mojang.blaze3d.vertex.PoseStack'),C=Java.type('net.minecraft.world.item.ItemDisplayContext');var types=['THIRD_PERSON_LEFT_HAND','THIRD_PERSON_RIGHT_HAND','FIRST_PERSON_LEFT_HAND','FIRST_PERSON_RIGHT_HAND','HEAD','GUI','GROUND','FIXED'];var view=function(slot,t){var s=mc.player.getInventory().getItem(slot);var m=mc.getItemRenderer().getModel(s,mc.level,mc.player,0);var p=new PS();m.applyTransform(C.valueOf(t),p,t.indexOf('LEFT')>=0);return p.last().pose();};var r='FORGE';[0,1].forEach(function(slot){var ok=0,bad=[];types.forEach(function(t){if(view(slot,t).equals(view(2,t),0.001))ok++;else bad.push(t);});r+=' slot'+slot+' same='+ok+' of 8 bad='+bad.join(',');});log.info(r);return r;}catch(e){return 'ERR '+e;}})()
+# pictures: the slot (hotbar), first person, third person, on the ground
+shot tconstruct1122-forge-item-first
+expect ^cam$ :: (function(){mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_FRONT);return 'cam';})()
+wait 10
+shot tconstruct1122-forge-item-third
+expect ^cam$ :: (function(){mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON);return 'cam';})()
+cmd /summon minecraft:item 0.5 149.2 3.5 {PickupDelay:32767,Item:{id:"tconstruct:toolforge",count:1,components:{"minecraft:custom_data":{textureBlock:{id:"minecraft:gold_block",Count:1b,Damage:0s}}}}}
+wait 20
+shot tconstruct1122-forge-item-ground
+logabsent baking the retextured

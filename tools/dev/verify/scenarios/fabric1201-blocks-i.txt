@@ -1,0 +1,23 @@
+# Fabric 1.20.1 mods in a client, the mods of the suite fabric1201-i (docs/wiki/Fabric-1.20.1.md): small mods of the same ranking: movement, stack sizes, explosions, daggers, wolves, dogs, blocks and two larger content mods, with Cloth Config, M.R.U and Clutter.
+mods: fabric-1.20.1 stacksizeedit-1.0.5-1.20.1-fabric.jar
+mods: fabric-1.20.1 charge_jump-1.2.jar
+mods: fabric-1.20.1 dynamite-1.0.0.jar
+mods: fabric-1.20.1 limitlessstructure-1.0-SNAPSHOT.jar
+mods: fabric-1.20.1 lankerendagger-1.1.2.jar
+mods: fabric-1.20.1 woof-4.0.2+1.20.1.jar
+mods: fabric-1.20.1 BugJump-1.2.0-1.20.1.jar
+mods: fabric-1.20.1 environmentalcreepers-fabric-1.20.1-1.6.0.jar
+mods: fabric-1.20.1 new_soviet-0.4.3.jar
+mods: fabric-1.20.1 Sintel.0.2.1.jar
+mods: fabric-1.20.1 doggo-mod-overhauled-5.3.1.jar
+mods: fabric-1.20.1 simplyfixes-1.0.0.jar
+mods: fabric-1.20.1 more_spawners-1.1.0.jar
+mods: fabric-1.20.1 TameableMossbloom-1.0.jar
+mods: . connector-2.0.0-beta.17+1.21.1-full.jar
+mods: . forgified-fabric-api-0.116.15+2.3.6+1.21.1.jar
+mods: . cloth-config-15.0.166-neoforge.jar
+mods: . mru-1.0.41+1.21.1-neoforge.jar
+mods: . clutter-1.21.1-0.6.7.jar
+prop: legacyconnector.fabric1201=true
+failures: all
+steps: fabric1201-blocks-a

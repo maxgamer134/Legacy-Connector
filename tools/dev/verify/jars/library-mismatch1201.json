@@ -1,0 +1,6 @@
+{"suite": "library-mismatch1201",
+ "jars": [
+  {"line": ["lib", "Mantle-1.21.1-1.12.35.jar"], "file": "Mantle-1.21.1-1.12.35.jar", "project": "Cg6Uc79H", "version": "KmCa1VWK", "size": 1811498, "sha1": "d68d258450e7cc77fd8a16ec50a8433006800e83", "sha512": "c1f7410e5ad75ff215ca08dec7d623c028575bd93f469d25b2101c511382ed86792a2461cf60ada5c0b7f8376d452a409fdf9aca42faff5eb51ea97aa95ffc91", "url": "https://cdn.modrinth.com/data/Cg6Uc79H/versions/KmCa1VWK/Mantle-1.21.1-1.12.35.jar"},
+  {"line": ["1.20.1", "TConstruct-1.20.1-3.12.1.231.jar"], "file": "TConstruct-1.20.1-3.12.1.231.jar", "project": "rxIIYO6c", "version": "Fv0zTUuh", "size": 23870231, "sha1": "8a9a09e625ee106cf8befa953c372af4e955116c", "sha512": "e8b78225f379249b0edf0ddcb2b84aed4bf8712e1fb1a5faae9a17c0ac6ff2c697a684c0dd9b5ea4af1e0e2bfb3eeb206e1c16f4900a38d270592ced6115adea", "url": "https://cdn.modrinth.com/data/rxIIYO6c/versions/Fv0zTUuh/TConstruct-1.20.1-3.12.1.231.jar"}
+ ],
+ "missing": []}

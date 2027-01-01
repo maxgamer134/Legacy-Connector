@@ -1,0 +1,10 @@
+# A 1.20.1 listener of a parent event (LivingEvent) gets the layer's Forge children (LivingTickEvent), as in Forge: Mob Grinding Utils counts the fuse of a
+# chicken fed with its chicken feed on LivingEvent. The count reaches 20 within seconds, the chicken bursts and leaves the fed creature's spawn egg.
+# Without the children the count follows other events of the chicken only and the chicken stays. Jars: <test jars>.
+mods: 1.20.1 mob_grinding_utils
+wait 40
+cmd /gamemode creative
+expect ^fed$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),E=Java.type('net.minecraft.world.entity.EntityType');var c=E.CHICKEN.create(l);c.moveTo(p.getX()+3,p.getY(),p.getZ(),0,0);c.addTag('lc_fuse');var d=c.getPersistentData();d.putBoolean('shouldExplode',true);d.putInt('countDown',0);d.putString('mguMobName','minecraft:zombie');l.addFreshEntity(c);return 'fed';}catch(e){return ''+e;}}})).get()
+wait 100
+expect ^chicken=0 egg=1$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var it=server.overworld().getAllEntities().iterator(),c=0,g=0;while(it.hasNext()){var e=it.next();if(e.getTags().contains('lc_fuse')&&e.isAlive())c++;if(e.getClass().getSimpleName()=='ItemEntity'&&(''+e.getItem()).indexOf('zombie_spawn_egg')>=0)g++;}return 'chicken='+c+' egg='+g;}})).get()
+logabsent Exception in thread

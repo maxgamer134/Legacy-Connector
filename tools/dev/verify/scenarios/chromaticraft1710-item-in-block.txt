@@ -1,0 +1,16 @@
+# ChromatiCraft V33a (1.7.10) replaces World.getCollidingBoundingBoxes and Entity.pushOutOfBlocks. The entity-less block query of an item stuck in a
+# block went through the replaced method with a null entity: "Ticking entity", the server stopped on the first such item. The original's query is a loop
+# of its own. An item inside solid stone has to keep ticking for three seconds.
+#   SEARCH_EXTRA=<folder with the two jars> tools/dev/verify-client.sh chromaticraft1710-item-in-block
+mods: 1.7.10 ChromatiCraft
+mods: 1.7.10 DragonAPI
+cmd /gamemode creative @s
+cmd /tp @s 0.5 150 -4.5 0 10
+wait 20
+cmd /fill -2 149 -2 2 153 2 minecraft:stone
+wait 5
+cmd /summon minecraft:item 0.5 151.2 0.5 {Item:{id:"minecraft:red_mushroom",count:1},Tags:["stuck"],PickupDelay:32767}
+wait 60
+expect ^STUCK ITEM ticked ([4-9]\d|\d{3,}) running true$ :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var l=server.overworld(),n=-1;var it=l.getAllEntities().iterator();while(it.hasNext()){var e=it.next();if(e.getTags().contains('stuck'))n=e.tickCount;}return 'STUCK ITEM ticked '+n+' running '+server.isRunning();}})).get();})()
+logabsent Ticking entity
+shot chromaticraft1710-item-in-block

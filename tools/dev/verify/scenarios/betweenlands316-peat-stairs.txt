@@ -1,0 +1,63 @@
+# KyleBeep/Legacy-Connector#316, The Betweenlands 3.9.6 (1.12.2). Peat lit with flint and steel keeps its fire, and smoulders once the fire goes out.
+# Stairs with a falling block trigger fall when somebody walks under them in survival, the block at the place is gone, and a trigger in the air brings no sand.
+# Sludge Menace: its multipart dummies are not saved, so their number does not grow when the world is opened again.
+# judge: -peat: a fire stands on the peat; -smoulder: smoke instead of the fire; -stairs-before/-after: the row of stairs is gone, no sand on the floor.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh betweenlands316-peat-stairs
+mods: 1.12.2 TheBetweenlands-3.9.6
+js load(String((java.lang.System.getenv("LC_REPO_ROOT") ? java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")) : mc.gameDirectory.toPath().resolve("../..")).resolve("tools/dev/verify/scenarios/betweenlands316-world.js").normalize().toAbsolutePath())); "loaded"
+cmd /gamemode creative @s
+cmd /difficulty normal
+cmd /gamerule doMobSpawning false
+cmd /fill -12 148 -12 40 148 20 minecraft:stone
+cmd /fill -1 149 2 1 149 4 thebetweenlands:peat
+cmd /tp @s 0.5 149 -0.5 0 12
+cmd /item replace entity @s weapon.mainhand with minecraft:flint_and_steel
+wait 40
+use
+expect ^LIT minecraft:fire on thebetweenlands:peat$ :: BL.on(function(p,l){for(var x=-1;x<=1;x++)for(var z=2;z<=4;z++)if(BL.at(l,x,150,z)=='minecraft:fire')return 'LIT minecraft:fire on '+BL.at(l,x,149,z);return 'LIT nothing';})
+# a fire on an ordinary block is out long before this
+wait 700
+shot betweenlands316-peat
+expect ^BURNS [1-9].* smouldering 0$ :: BL.on(function(p,l){var f=0,s=0;for(var x=-1;x<=1;x++)for(var z=2;z<=4;z++){if(BL.at(l,x,150,z)=='minecraft:fire')f++;if(BL.at(l,x,149,z)=='thebetweenlands:peat_smouldering')s++;}return 'BURNS '+f+' smouldering '+s;})
+# taken away as a fire that burns out takes itself away; /fill tells the peat about the air it places, not about the fire
+js BL.on(function(p,l){var P=Java.type('net.minecraft.core.BlockPos'),n=0;for(var x=-1;x<=1;x++)for(var z=2;z<=4;z++)if(BL.at(l,x,150,z)=='minecraft:fire'&&l.removeBlock(new P(x,150,z),false))n++;return 'TAKEN '+n;})
+wait 20
+expect ^OUT fire 0 smouldering [1-9] :: BL.on(function(p,l){var f=0,s=0;for(var x=-1;x<=1;x++)for(var z=2;z<=4;z++){if(BL.at(l,x,150,z)=='minecraft:fire')f++;if(BL.at(l,x,149,z)=='thebetweenlands:peat_smouldering')s++;}return 'OUT fire '+f+' smouldering '+s;})
+shot betweenlands316-smoulder
+# a row of stairs four blocks up, each with its trigger, as the tower has them, and two triggers in the air beside it
+cmd /fill 18 152 6 22 152 6 thebetweenlands:mud_brick_stairs
+cmd /tp @s 20.5 149 1.5 0 -20
+wait 20
+shot betweenlands316-stairs-before
+cmd /summon thebetweenlands:triggered_falling_block 18.5 152 6.5
+cmd /summon thebetweenlands:triggered_falling_block 19.5 152 6.5
+cmd /summon thebetweenlands:triggered_falling_block 20.5 152 6.5
+cmd /summon thebetweenlands:triggered_falling_block 21.5 152 6.5
+cmd /summon thebetweenlands:triggered_falling_block 22.5 152 6.5
+cmd /summon thebetweenlands:triggered_falling_block 20.5 152 8.5
+cmd /summon thebetweenlands:triggered_falling_block 21.5 152 8.5
+wait 20
+expect ^WAITING 5 triggers 7$ :: BL.on(function(p,l){var n=0;for(var x=18;x<=22;x++)if(BL.at(l,x,152,6)=='thebetweenlands:mud_brick_stairs')n++;return 'WAITING '+n+' triggers '+BL.count(l,'triggered_falling_block');})
+cmd /gamemode survival @s
+cmd /effect give @s minecraft:resistance 60 4
+cmd /tp @s 19.5 149 6.5 0 0
+wait 20
+cmd /tp @s 21.5 149 7.5 0 0
+wait 60
+expect ^FALLEN left 0 triggers 0 sand 0$ :: BL.on(function(p,l){var n=0,s=0;for(var x=15;x<=25;x++)for(var z=0;z<=12;z++)for(var y=149;y<=156;y++){var i=BL.at(l,x,y,z);if(y==152&&i.indexOf('stairs')>=0)n++;if(i=='minecraft:sand')s++;}l.getAllEntities().forEach(function(e){if(BL.type(e)=='minecraft:falling_block'&&String(e.getBlockState()).indexOf('sand')>=0)s++;});return 'FALLEN left '+n+' triggers '+BL.count(l,'triggered_falling_block')+' sand '+s;})
+cmd /gamemode creative @s
+cmd /tp @s 20.5 149 1.5 0 10
+wait 20
+shot betweenlands316-stairs-after
+# the Sludge Menace's parts
+cmd /tp @s 0.5 160 -8.5 0 40
+cmd /summon thebetweenlands:sludge_menace 5.5 149 10.5 {NoAI:1b,PersistenceRequired:1b}
+wait 60
+js BLD = Number(BL.on(function(p,l){return BL.count(l,'sludge_menace_multipart_dummy');})); 'DUMMIES '+BLD
+expect ^DUMMIES [1-9] :: 'DUMMIES '+BLD
+reload
+wait 100
+reload
+wait 100
+expect ^STILL true menace 1 :: BL.on(function(p,l){var n=BL.count(l,'sludge_menace_multipart_dummy');return 'STILL '+(n<=BLD)+' menace '+BL.count(l,'sludge_menace')+' dummies '+n+' before '+BLD;})
+shot betweenlands316-menace

@@ -1,0 +1,11 @@
+# All The Trims (1.20.1) adds a trim material per item to the files the registry loader found. 1.21.1 sends only the id of an entry whose pack the client
+# has; the client looks for a file that is not there and nobody can join. Such an entry is sent with its content: the world opens, and the client's registry
+# has as many trim materials as the server's.
+# Run quiet and off the system drive, e.g.
+#   SEARCH_EXTRA="<test jars>" VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh allthetrims1201-join
+mods: 1.20.1 allthetrims-3.4.3-forge+1.20.1
+mods: . architectury-api__architectury-13.0.12-neoforge
+wait 40
+expect ^trims same [1-9][0-9][0-9]+$ :: (function(){ try { var R=Java.type('net.minecraft.core.registries.Registries').TRIM_MATERIAL; var s=server.registryAccess().registryOrThrow(R).size(), c=mc.getConnection().registryAccess().registryOrThrow(R).size(); return 'trims '+(s==c?'same':('client '+c+' server'))+' '+s; } catch (e) { return 'failed: '+e; } })()
+logabsent Failed to load registries
+shot allthetrims1201-join

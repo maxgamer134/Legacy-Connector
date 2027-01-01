@@ -1,4 +1,8 @@
 # Minecraft 1.10.2 (alpha, hosted as 1.12.2 through the forward layer), see docs/wiki/Legacy-1.10.2.md. Test jars: test-mods-1102/, never committed.
+# The blocks_lost of the baseline, by name (the log's "BLOCK SELF TEST GONE"): each one goes in the original too, where the test puts it. Another name is a defect.
+#   botania:bifrost, botania:bifrost#1            TileBifrost starts at 0 ticks, so its first tick sets air; the rod gives it its time
+#   mcmultipart:multipart                         the ticking container removes itself when it holds no part
+#   mysticalagriculture:miners_torch#1            a torch facing a side drops without a full block behind it (BlockTorch of 1.10.2)
 1.10.2 Mekanism-1.10.2
 1.10.2 MekanismGenerators-1.10.2
 1.10.2 CodeChickenLib
@@ -10,5 +14,5 @@
 1.10.2 MysticalAgriculture-
 1.10.2 StorageDrawers
 1.10.2 EnderStorage
-1.10.2 MCMultiPart
+1.10.2 MCMultiPart-1.4.0
 1.10.2 Chameleon

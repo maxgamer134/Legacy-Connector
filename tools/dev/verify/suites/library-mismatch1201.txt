@@ -1,0 +1,14 @@
+# A 1.20.1 mod with the NeoForge 1.21.1 build of its library, which lacks much of what the mod calls (#483): the operator is told which version to
+# install, and handlers whose class can never be initialized are dropped and named once each, while mobs go on jumping. The mod itself registers nothing here.
+# script: jump-handlers 700 200
+# expect: crash_reports == 0
+# expect-log: does not work with the version of a library that is installed\.\n- Tinkers' Construct \(for Minecraft 1\.20\.1\) needs Mantle for Minecraft 1\.20\.1 \(1\.11\.113 or newer\)\. Installed is Mantle 1\.12\.35 for 1\.21\.1
+# expect-log: Remove it and put Mantle for Minecraft 1\.20\.1 \(1\.11\.113 or newer\) into the mods folder instead
+# expect-log: mod tconstruct: its LivingJumpEvent handler \S+ is not called any more, because the class \S+ cannot be initialized
+# expect-log: SERVERSCRIPT: JUMPS 80, failed 0, mobs not ticking 0
+# reject-log: (LoadGuard/\]: Legacy \S+ mod \S+: its [^\n]*? is not called any more)[\s\S]*\1
+# reject-log: SERVERSCRIPT failed|a jump failed|Ticking entity|Exception ticking
+# control-log: Legacy 1\.20\.1 mods: \d+ loaded, \d+ failed
+# expected-failure: tconstruct /IllegalArgumentException/ - the installed Mantle is the 1.21.1 build, which is what this suite is about
+lib Mantle-1.21.1-1.12.35.jar
+1.20.1 TConstruct-1.20.1-3.12.1.231.jar

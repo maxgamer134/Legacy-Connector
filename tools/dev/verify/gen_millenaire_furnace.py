@@ -36,7 +36,9 @@ PROBE = ("expect ^COOKPROBE :: (function(){var r='COOKPROBE';server.executeBlock
          "var BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');var slots=[];"
          "for(var i=0;i<3;i++){var st=fe.getItem(i);slots.push(st.isEmpty()?'-':BR.ITEM.getKey(st.getItem()).getPath()+'x'+st.getCount());}"
          "var miner=L.getEntity(Java.type('java.util.UUID').fromString(String(S.getProperty('millminer'))));var g='gone',glass=-1,sand=-1;"
-         "if(miner!=null){var l=miner.legacy();g=String(m(l,'getGoalLabel',[I(f(l,'goalID'))]));var h=m(l,'getHouse',[]);glass=m(h,'countGoods',[I(20)]);sand=m(h,'countGoods',[I(12)]);}"
+         "if(miner!=null){var l=miner.legacy();g=String(m(l,'getGoalLabel',[I(f(l,'goalID'))]));var h=m(l,'getHouse',[]);glass=m(h,'countGoods',[I(20)]);sand=m(h,'countGoods',[I(12)]);"
+         "var th=m(l,'getTownHall',[]);var can=[];var gs=m(l,'getGoals',[]);for(var i=0;i<gs.length;i++){try{if(gs[i].isPossible(l))can.push(gs[i].name+':'+gs[i].priority(l));}catch(e){can.push(gs[i].name+' '+e);}}"
+         "r+=' active='+(th==null?'noTH':f(th,'isActive'))+' hp='+miner.getHealth()+'/'+miner.getMaxHealth()+' target='+miner.getTarget()+' alive='+miner.isAlive()+' at='+miner.blockPosition().toShortString()+' can='+can.join('|');}"
          "r+=' day='+L.getDayTime()+' goal='+g+' furnace='+slots.join(',')+' houseGlass='+glass+' houseSand='+sand;"
          "if(slots[0]!='-'||slots[1]!='-'||slots[2]!='-'||glass>0){var was=String(S.getProperty('millcooked','')).length>0;if(!was)S.setProperty('millcooked',r);}"
          "if(glass>0)S.setProperty('millglass',String(glass));"
@@ -56,7 +58,7 @@ HOE = ("expect ^HOE \\S+ farmland=true damage=1 :: (function(){var r='HOE none';
        "var hoe=null;for(var i=0;i<Item.ITEMS.length&&hoe==null;i++){var it=Item.ITEMS[i];if(it!=null&&Hoe.class.isInstance(it)&&it.getClass()!=Hoe.class&&String(it.getClass().getName()).indexOf('legacyconnector.vb1_7_3.')!=0)hoe=it;}"
        "if(hoe==null)return;var p=server.getPlayerList().getPlayers().get(0);var L=p.level();var BP=Java.type('net.minecraft.core.BlockPos');var B=Java.type('net.minecraft.world.level.block.Blocks');"
        "var pos=new BP(Math.floor(p.getX())+2,Math.floor(p.getY())+3,Math.floor(p.getZ())+2);L.setBlock(pos,B.GRASS_BLOCK.defaultBlockState(),3);L.setBlock(pos.above(),B.AIR.defaultBlockState(),3);"
-       "var modern=Java.type('org.kylepitcock.legacyconnector.vb1_7_3.StacksB173').modernItem(hoe.id,0);var H=Java.type('net.minecraft.world.InteractionHand');"
+       "var modern=Java.type('org.kylebeep.legacyconnector.vb1_7_3.StacksB173').modernItem(hoe.id,0);var H=Java.type('net.minecraft.world.InteractionHand');"
        "var st=new (Java.type('net.minecraft.world.item.ItemStack'))(modern);p.setItemInHand(H.MAIN_HAND,st);"
        "var hit=new (Java.type('net.minecraft.world.phys.BlockHitResult'))(Java.type('net.minecraft.world.phys.Vec3').atCenterOf(pos).add(0,0.5,0),Java.type('net.minecraft.core.Direction').UP,pos,false);"
        "var GT=Java.type('net.minecraft.world.level.GameType');var mode=p.gameMode.getGameModeForPlayer();p.setGameMode(GT.SURVIVAL);"
@@ -69,16 +71,45 @@ HOE = ("expect ^HOE \\S+ farmland=true damage=1 :: (function(){var r='HOE none';
 LASTHURT = ("expect ^LH 6 6 3$ :: (function(){var r='LH none';server.executeBlocking(function(){try{"
             "var p=server.getPlayerList().getPlayers().get(0);var L=p.level();var pig=Java.type('net.minecraft.world.entity.EntityType').PIG.create(L);"
             "pig.moveTo(p.getX()+3,p.getY()+5,p.getZ());pig.setNoAi(true);L.addFreshEntity(pig);pig.setHealth(10);"
-            "var v=Java.type('org.kylepitcock.legacyconnector.vb1_7_3.EntityViewsB173').wrap(pig);"
+            "var v=Java.type('org.kylebeep.legacyconnector.vb1_7_3.EntityViewsB173').wrap(pig);"
             "v.damage(null,4);var h1=pig.getHealth();v.damage(null,3);var h2=pig.getHealth();Java.type('legacyconnector.vb1_7_3.net.minecraft.entity.LivingEntity').class.getField('prevHealth').setInt(v,0);v.damage(null,3);var h3=pig.getHealth();pig.discard();"
             "r='LH '+Math.round(h1)+' '+Math.round(h2)+' '+Math.round(h3);"
             "}catch(x){r='LH err '+x;}});log.info(r);return r;})()")
 
+# The village the world generator puts near the spawn is drawn by weight, and only the craftsmen's village and one kind of hamlet start with a
+# quarry (the miner's house). Without a miner the mod's own village wand founds a craftsmen's village: used on a lapis block (its spawnBlock)
+# far enough from the first village, up to three places in case the ground there has no room. The mod runs a village only with a player
+# within 300 blocks of its town hall (ActiveRadius), so the player goes to the miner's house before the cooking starts.
+MINER = ("var miner=null;L.getAllEntities().forEach(function(e){if(miner==null&&typeof e.legacy=='function'){var l=e.legacy();if(l!=null&&String(l.getClass().getSimpleName())=='MLEntityMiner')miner=e;}});")
+
+
+def village(x, z):
+    load = ("expect ^VILLAGE (has a miner|loading) :: (function(){var r='VILLAGE none';server.executeBlocking(function(){try{" + F + MINER +
+            "if(miner!=null){r='VILLAGE has a miner';return;}"
+            f"server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),'forceload add {x - 110} {z - 110} {x + 110} {z + 110}');r='VILLAGE loading {x} {z}';"
+            "}catch(x){r='VILLAGE err '+x;}});log.info(r);return r;})()")
+    wand = ("expect ^VILLAGE (has a miner|wand used) :: (function(){var r='VILLAGE none';server.executeBlocking(function(){try{" + F + MINER +
+            "if(miner!=null){r='VILLAGE has a miner';return;}"
+            "var Item=Java.type('legacyconnector.vb1_7_3.net.minecraft.item.Item');var wand=null;"
+            "for(var i=0;i<Item.ITEMS.length&&wand==null;i++){var it=Item.ITEMS[i];if(it!=null&&String(it.getClass().getSimpleName())=='ItemVillageWand')wand=it;}"
+            "if(wand==null){r='VILLAGE no wand';return;}"
+            f"var pos=L.getHeightmapPos(Java.type('net.minecraft.world.level.levelgen.Heightmap$Types').MOTION_BLOCKING_NO_LEAVES,new BP({x},0,{z}));"
+            "L.setBlock(pos,Java.type('net.minecraft.world.level.block.Blocks').LAPIS_BLOCK.defaultBlockState(),3);"
+            "var p=server.getPlayerList().getPlayers().get(0);var H=Java.type('net.minecraft.world.InteractionHand');"
+            "p.setItemInHand(H.MAIN_HAND,new (Java.type('net.minecraft.world.item.ItemStack'))(Java.type('org.kylebeep.legacyconnector.vb1_7_3.StacksB173').modernItem(wand.id,0)));"
+            "var hit=new (Java.type('net.minecraft.world.phys.BlockHitResult'))(Java.type('net.minecraft.world.phys.Vec3').atCenterOf(pos).add(0,0.5,0),Java.type('net.minecraft.core.Direction').UP,pos,false);"
+            "var res=p.getItemInHand(H.MAIN_HAND).useOn(new (Java.type('net.minecraft.world.item.context.UseOnContext'))(p,H.MAIN_HAND,hit));"
+            "r='VILLAGE wand used at '+pos.toShortString()+' '+res;"
+            "}catch(x){r='VILLAGE err '+x;}});log.info(r);return r;})()")
+    return [load, "wait 600", wand, "wait 200"]
+
+
 HEADER = """# Beta 1.7.3 Millénaire 0.9: a miner cooks through a vanilla furnace (Beta TileEntityFurnace view, BlockEntityViewsB173). His house
 # gets a furnace beside its standing point, registered in the house's furnace list as a building plan with a furnace registers it, and
 # sand and logs in its chests; MLGoalMinerCookResources finds the furnace through getBlockTileEntity(...) instanceof TileEntityFurnace,
-# puts sand in and logs under it, and takes the glass home. Also a mod hoe tilling (Millénaire's Norman hoe extends Beta ItemHoe, used
-# through its modern item) and Beta's prevHealth hurt window on a view of a native mob.
+# puts sand in and logs under it, and takes the glass home. Without a miner near the spawn
+# the mod's village wand founds a second village, and the player goes there. Also a mod hoe tilling (Millénaire's Norman hoe extends Beta
+# ItemHoe, used through its modern item) and Beta's prevHealth hurt window on a view of a native mob.
 # Generated by tools/dev/verify/gen_millenaire_furnace.py (edit it there). Jars as for b173-millenaire-village (SEARCH_EXTRA).
 mods: b1.7.3 Millenaire_0.9_b173
 data: Millenaire_0.9_data_b173
@@ -86,7 +117,7 @@ world: minecraft:normal
 wait 100
 """
 
-lines = [SETUP, "cmd /gamerule doDaylightCycle true", HOE, LASTHURT, PROBE]
+lines = village(400, 0) + village(0, 400) + village(-400, 0) + [SETUP, "cmd /gamerule doDaylightCycle true", HOE, LASTHURT, TP_FURNACE, "wait 40", PROBE]
 for _ in range(8):
     lines += ["cmd /tick sprint 3000", "wait 250", PROBE]
 lines += ["cmd /tick sprint stop", TP_FURNACE, "wait 40", "shot millenaire-furnace", VERDICT]

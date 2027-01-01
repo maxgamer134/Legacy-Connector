@@ -1,0 +1,6 @@
+{"suite": "rftools1122",
+ "jars": [
+  {"line": ["1.12.2", "rftools-1.12-7.73.jar"], "file": "rftools-1.12-7.73.jar", "project": "FwyGRcXc", "version": "xRnNLLgU", "size": 2895803, "sha1": "16a4e8c1907bdaac546ab3fd56904d202da427f3", "sha512": "d1e169efd1ace4065f53d3038ced36e5fed881c58513d1692295e823158b3bd4d368386999171c32f6fcc0d3de064af9c7ac5800d48e613c5f26d00d2aae2c05", "url": "https://cdn.modrinth.com/data/FwyGRcXc/versions/xRnNLLgU/rftools-1.12-7.73.jar"},
+  {"line": ["1.12.2", "mcjtylib-1.12-3.5.4"], "file": "mcjtylib-1.12-3.5.4.jar", "project": "1Zu0uTEE", "version": "KOV8fkZb", "size": 544856, "sha1": "8f3e381c4aea651f55ed1cd35fd69613fcd7f9da", "sha512": "74c656fbb4bd589130866756d1dd3b7623f49cc640da11effa6bab0259717fdb37ea3852b074781642762ffc6578ffb111ac75400b0a7d2db7476ef5a5a61a8b", "url": "https://cdn.modrinth.com/data/1Zu0uTEE/versions/KOV8fkZb/mcjtylib-1.12-3.5.4.jar"}
+ ],
+ "missing": []}

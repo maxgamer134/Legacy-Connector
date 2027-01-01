@@ -5,7 +5,7 @@ load(__p.substring(0, __p.lastIndexOf("/") + 1) + "lib-reika.js");
 var X = 100, Y = 60, Z = 100;
 var ENT = Java.type("net.minecraft.core.registries.BuiltInRegistries").ENTITY_TYPE;
 var STOCK = ["tc:5plank", "tc:loco_diesel_shunter", "tc:freight_hopper_us"];
-function legacyOf(e) { return Java.type("org.kylepitcock.legacyconnector.v1_7_10.bridge.EntityBridge").wrap(e); }
+function legacyOf(e) { return Java.type("org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge").wrap(e); }
 function driveLoco(e) {
   var l = legacyOf(e);
   try {

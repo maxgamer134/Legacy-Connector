@@ -1,0 +1,28 @@
+# KyleBeep/Legacy-Connector#732, The Betweenlands 3.9.6 (1.12.2): the volarkite. The player rides the kite; on the ground it leaves and the kite rides the
+# player instead. The kite kept the player as its rider as well, and the two carried each other until the stack overflowed (game crash).
+# judge: the player glides under the kite, then stands on the stone with it
+# SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh betweenlands732-volarkite
+mods: 1.12.2 TheBetweenlands-3.9.6
+cmd /gamerule fallDamage false
+cmd /gamemode survival @s
+cmd /fill -12 148 -12 12 148 12 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 20
+cmd /clear @s
+cmd /give @s thebetweenlands:volarkite
+slot 0
+wait 40
+useitem
+# on the ground the kite changes places within a tick or two
+expect within 10 ^carries 1 rides none kite 0$ :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var v=p.getVehicle(),r=p.getPassengers();return 'carries '+r.size()+' rides '+(v==null?'none':v.getType())+' kite '+(r.size()?r.get(0).getPassengers().size():'?');}catch(e){return 'error '+e;}}})).get();})()
+shot betweenlands732-volarkite-ground
+jump
+wait 40
+cmd /tp @s 0.5 190 0.5 0 20
+wait 30
+shot betweenlands732-volarkite-air
+wait 300
+# no loop anywhere up the chain
+expect ^chain ok :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var n=0,e=p;while(e!=null&&n<20){e=e.getVehicle();n++;}var m=0;e=p;while(e!=null&&m<20){e=e.getPassengers().size()?e.getPassengers().get(0):null;m++;}return (n<20&&m<20?'chain ok ':'chain loops ')+n+' '+m;}catch(e){return 'error '+e;}}})).get();})()
+logabsent StackOverflowError
+logabsent Exception ticking world
+logabsent Ticking entity

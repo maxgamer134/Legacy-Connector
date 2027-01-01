@@ -1,6 +1,6 @@
 # #635/#633 Lucraft 1.12.2 blocks and icons: Speedster Heroes' particle accelerator (3x3x5 multiblock, north facing master at 0 149 0,
 # parts x -1..1, y 149..151, z 0..4) before and after the hammer turns it on, and after the player sits in it ("goes invisible after using
-# it"; the probes read the client level: a server level answers no block entity off its own thread); Heroes Expansion's Captain America and vibranium shields in the inventory ("no icons"); a Heroes Expansion portal (the portal device's entity) moves the player within the dimension and to the Nether.
+# it"; the probes read the client level: a server level answers no block entity off its own thread); Heroes Expansion's Captain America and vibranium shields in the inventory ("no icons"; the Wakandan shield is drawn in code, a builtin/entity model without textures, so it has no icon to look at); a Heroes Expansion portal (the portal device's entity) moves the player within the dimension and to the Nether.
 mods: 1.12.2 LucraftCore-1.12.2
 mods: 1.12.2 SpeedsterHeroes-1.12.2
 mods: 1.12.2 HeroesExpansion-1.12.2
@@ -13,7 +13,7 @@ cmd /clear @s
 cmd /give @s lucraftcore:hammer
 slot 0
 wait 40
-expect ^ACC .*$ :: (function(){var l=mc.level;var be=l.getBlockEntity(new (Java.type("net.minecraft.core.BlockPos"))(0,149,0));return "ACC "+l.getBlockState(new (Java.type("net.minecraft.core.BlockPos"))(0,149,0))+" be="+(be==null?"none":be.getClass().getSimpleName());})()
+expect ^ACC .*speedsterheroes.* be=(?!none) :: (function(){var l=mc.level;var be=l.getBlockEntity(new (Java.type("net.minecraft.core.BlockPos"))(0,149,0));return "ACC "+l.getBlockState(new (Java.type("net.minecraft.core.BlockPos"))(0,149,0))+" be="+(be==null?"none":be.getClass().getSimpleName());})()
 shot acc_off
 useat 0 149 0
 wait 20
@@ -22,7 +22,7 @@ shot acc_on
 cmd /clear @s
 useat 0 149 0
 wait 40
-expect ^RIDE .*$ :: "RIDE "+mc.player.getVehicle()
+expect ^RIDE (?!null) :: "RIDE "+mc.player.getVehicle()
 shot acc_sit
 expect .* :: (function(){mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").THIRD_PERSON_BACK);return "ok";})()
 wait 10
@@ -36,22 +36,23 @@ cmd /give @s heroesexpansion:captain_america_shield
 cmd /give @s heroesexpansion:vibranium_shield
 cmd /give @s heroesexpansion:wakandan_shield
 wait 10
-expect ^ICONS .*$ :: (function(){var r="ICONS";var inv=mc.player.getInventory();for(var i=0;i<9;i++){var s=inv.getItem(i);if(s.isEmpty())continue;var m=mc.getItemRenderer().getModel(s,mc.level,mc.player,0);r+=" "+Java.type("net.minecraft.core.registries.BuiltInRegistries").ITEM.getKey(s.getItem())+"="+(m.getParticleIcon().contents().name());}return r;})()
+expect ^ICONS (?=.*captain_america_shield)(?=.*vibranium_shield)(?=.*wakandan_shield=custom)(?!.*missingno) :: (function(){var r="ICONS";var inv=mc.player.getInventory();for(var i=0;i<9;i++){var s=inv.getItem(i);if(s.isEmpty())continue;var m=mc.getItemRenderer().getModel(s,mc.level,mc.player,0);r+=" "+Java.type("net.minecraft.core.registries.BuiltInRegistries").ITEM.getKey(s.getItem())+"="+(m.isCustomRenderer()?"custom":m.getParticleIcon().contents().name());}return r;})()
 inv
 wait 10
+expect ^CreativeModeInventoryScreen$ :: mc.screen == null ? 'none' : mc.screen.getClass().getSimpleName()
 shot shields_inv
 close
 cmd /kill @e[type=!player]
 cmd /tp @s 0.5 149 -6.5 0 0
 wait 20
-expect ^queued$ :: (function(){var S=Java.type("java.lang.System");server.execute(function(){try{var p=server.getPlayerList().getPlayers().get(0);var lp=Java.type("org.kylepitcock.legacyconnector.v1_12_2.bridge.EntityBridge1122").wrap(p);var W=lp.getEntityWorld();var P=Java.type("lucraft.mods.heroesexpansion.entities.EntityPortal");var V=Java.type("legacyconnector.v1_12_2.net.minecraft.util.math.Vec3d");var e=new P(W,3.0,0,new V(20.5,149.0,-6.5));e.setPosition(p.getX(),p.getY(),p.getZ());S.getProperties().put("lc635p1",""+W.spawnEntity(e));}catch(x){S.getProperties().put("lc635p1","error "+x);}});return "queued";})()
+expect ^queued$ :: (function(){var S=Java.type("java.lang.System");server.execute(function(){try{var p=server.getPlayerList().getPlayers().get(0);var lp=Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122").wrap(p);var W=lp.getEntityWorld();var P=Java.type("lucraft.mods.heroesexpansion.entities.EntityPortal");var V=Java.type("legacyconnector.v1_12_2.net.minecraft.util.math.Vec3d");var e=new P(W,3.0,0,new V(20.5,149.0,-6.5));e.setPosition(p.getX(),p.getY(),p.getZ());S.getProperties().put("lc635p1",""+W.spawnEntity(e));}catch(x){S.getProperties().put("lc635p1","error "+x);}});return "queued";})()
 wait 30
 expect ^PORTAL same=true .*$ :: (function(){var p=mc.player;return "PORTAL same="+(Math.abs(p.getX()-20.5)<1.5)+" "+Java.type("java.lang.System").getProperties().get("lc635p1")+" at "+p.blockPosition()+" in "+p.level().dimension().location();})()
 cmd /kill @e[type=!player]
 cmd /tp @s 0.5 149 -6.5 0 0
 wait 110
 expect ^COOLDOWN 0$ :: "COOLDOWN "+server.getPlayerList().getPlayers().get(0).getPortalCooldown()
-expect ^queued$ :: (function(){var S=Java.type("java.lang.System");server.execute(function(){try{var p=server.getPlayerList().getPlayers().get(0);var lp=Java.type("org.kylepitcock.legacyconnector.v1_12_2.bridge.EntityBridge1122").wrap(p);var W=lp.getEntityWorld();var P=Java.type("lucraft.mods.heroesexpansion.entities.EntityPortal");var V=Java.type("legacyconnector.v1_12_2.net.minecraft.util.math.Vec3d");var e=new P(W,3.0,-1,new V(0.5,70.0,0.5));e.setPosition(p.getX(),p.getY(),p.getZ());S.getProperties().put("lc635p2",""+W.spawnEntity(e));}catch(x){S.getProperties().put("lc635p2","error "+x);}});return "queued";})()
+expect ^queued$ :: (function(){var S=Java.type("java.lang.System");server.execute(function(){try{var p=server.getPlayerList().getPlayers().get(0);var lp=Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122").wrap(p);var W=lp.getEntityWorld();var P=Java.type("lucraft.mods.heroesexpansion.entities.EntityPortal");var V=Java.type("legacyconnector.v1_12_2.net.minecraft.util.math.Vec3d");var e=new P(W,3.0,-1,new V(0.5,70.0,0.5));e.setPosition(p.getX(),p.getY(),p.getZ());S.getProperties().put("lc635p2",""+W.spawnEntity(e));}catch(x){S.getProperties().put("lc635p2","error "+x);}});return "queued";})()
 wait 80
 expect ^PORTAL nether=true .*$ :: (function(){var p=mc.player;return "PORTAL nether="+(String(p.level().dimension().location())=="minecraft:the_nether")+" "+Java.type("java.lang.System").getProperties().get("lc635p2")+" at "+p.blockPosition();})()
 shot portal_nether

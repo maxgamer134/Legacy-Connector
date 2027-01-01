@@ -1,0 +1,24 @@
+# 1.19.2 creature mods, surveyed: every living entity type and every block with a renderer is put in front of the camera; the ones that change nothing,
+# throw or log errors are listed (docs/wiki/Development.md, "Drawing survey").
+failures: all
+mods: 1.19.2 alexsmobs-1.21.1
+mods: . citadel-2.7.1-1.21.1
+mods: 1.19.2 iceandfire-1.19.2-2.1.13-beta-2
+mods: 1.19.2 endergetic-1.19.2-4.0.0
+mods: 1.19.2 blueprint-1.19.2-6.2.0
+mods: 1.19.2 mythicmounts-19.2-7.2.1-forge
+mods: 1.19.2 geckolib-forge-1.19-3.1.40
+mods: 1.19.2 stalwart-dungeons-1.19.2-1.2.8
+mods: 1.19.2 sullysmod-2.4.2-beta
+world: minecraft:flat
+wait 100
+expect ^LOADED true true true true true true$ :: 'LOADED'+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('alexsmobs')+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('iceandfire')+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('endergetic')+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('mythicmounts')+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('stalwart_dungeons')+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('sullysmod')
+# a sprite a mod adds to the chest atlas in TextureStitchEvent.Pre, asking for the atlas with ==
+expect ^GHOST iceandfire:models/ghost/ghost_chest$ :: 'GHOST '+mc.getModelManager().getAtlas(Java.type('net.minecraft.client.renderer.Sheets').CHEST_SHEET).getSprite(Java.type('net.minecraft.resources.ResourceLocation').parse('iceandfire:models/ghost/ghost_chest')).contents().name()
+# the survey hears of a sprite and of a texture that are not there
+expect ^HEARD \[lcsurvey:no/sprite in minecraft:textures/atlas/chest.png, lcsurvey:textures/no.png\]$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var M=Java.type('org.kylebeep.legacyconnector.core.client.MissingTextures'),RL=Java.type('net.minecraft.resources.ResourceLocation');M.watch();mc.getModelManager().getAtlas(Java.type('net.minecraft.client.renderer.Sheets').CHEST_SHEET).getSprite(RL.parse('lcsurvey:no/sprite'));var t=mc.getTextureManager(),n=RL.parse('lcsurvey:textures/no.png');t.getTexture(n);t.getTexture(n);var a='HEARD '+M.take();M.stop();return a;}})).join()
+# known: a part of the anaconda removes itself without the snake, and the spore projectile's texture is void.png, an empty picture
+survey entities known=GONE@alexsmobs:anaconda_part,INVISIBLE@stalwart_dungeons:spore_projectile
+shot survey-mobs1192-end
+survey blocks
+logabsent (Reported exception thrown|Rendering entity in world|Rendering Block Entity)

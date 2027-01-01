@@ -1,0 +1,13 @@
+# The upper half of a 1.12.2 tall plant is the plant it stands on, in whichever order a mod sets the halves (metadata 8 alone read as a peony),
+# and it reads back as an upper half: metadata 8 with the facing, its kind from the block below.
+# judge: plants1122-halves: two rows of the same six tall plants (sunflower, lilac, tall grass, large fern, rose bush, peony), each whole.
+mods: 1.12.2 Baubles-1.12-1.5.2
+world: minecraft:flat
+cmd /gamemode creative @a
+cmd /time set 6000
+cmd /gamerule doMobSpawning false
+cmd /tp @s 5.5 -58 7.5 180 25
+wait 60
+expect ^PLANTS sunflower,lilac,tall_grass,large_fern,rose_bush,peony again sunflower,lilac,tall_grass,large_fern,rose_bush,peony read back right 12$ :: (function(){var r="";server.executeBlocking(function(){try{var J=Java.type,L=server.overworld(),W=J("org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122").wrap(L),P=J("legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos")["(int,int,int)"],D=J("legacyconnector.v1_12_2.net.minecraft.init.Blocks").DOUBLE_PLANT,M=J("net.minecraft.core.BlockPos")["(int,int,int)"],R=J("net.minecraft.core.registries.BuiltInRegistries").BLOCK,H=J("net.minecraft.world.level.block.DoublePlantBlock").HALF,B=J("legacyconnector.v1_12_2.net.minecraft.block.BlockDoublePlant"),rows=[],right=0,odd="";for(var z=0;z<2;z++){var a=[];for(var i=0;i<6;i++){var low=D.getStateFromMeta(i),up=D.getStateFromMeta(8),x=i*2;if(z==0){W.setBlockState(new P(x,-60,0),low,18);W.setBlockState(new P(x,-59,0),up,18);}else{W.setBlockState(new P(x,-59,3),up,18);W.setBlockState(new P(x,-60,3),low,18);}var T=new P(x,-59,z*3),s=W.getBlockState(T),k=W.getBlockState(new P(x,-60,z*3)),t=s.getActualState(W,T);if(String(s.getValue(B.HALF))=="upper"&&(D.getMetaFromState(s)&8)==8&&D.getMetaFromState(k)==i&&String(t.getValue(B.VARIANT))==String(low.getValue(B.VARIANT)))right++;else odd+=" "+i+":"+s+"/"+D.getMetaFromState(s)+"/"+t;var u=L.getBlockState(new M(x,-59,z*3)),l=L.getBlockState(new M(x,-60,z*3));a.push(u.getBlock()===l.getBlock()&&String(u.getValue(H))=="upper"&&String(l.getValue(H))=="lower"?String(R.getKey(l.getBlock()).getPath()):R.getKey(l.getBlock())+"/"+u);}rows.push(a.join(","));}r="PLANTS "+rows.join(" again ")+" read back right "+right+odd;}catch(x){r="error "+x;}});log.info(r);return r;})()
+wait 40
+shot plants1122-halves

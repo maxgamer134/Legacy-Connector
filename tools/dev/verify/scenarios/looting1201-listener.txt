@@ -1,0 +1,10 @@
+# A 1.20.1 LootingLevelEvent listener decides the looting level of a kill. NeoForge posts EnchantedEntityLootEvent since 21.1.263; on an older build the
+# layer's own hooks ask (LootingLevels1201). To test one: -Pneo_version=<build>. AppleSkin is only here because the listeners need a 1.20.1 mod.
+mods: 1.20.1 appleskin-forge-mc1.20.1
+cmd /fill -6 148 -6 6 148 6 minecraft:stone
+cmd /tp @s 0.5 149 4.5 180 20
+cmd /difficulty easy
+cmd /gamerule doMobSpawning false
+wait 20
+expect LOOT asked=([4-9]|[1-9][0-9]+) many=true :: (function(){var r="LOOT";server.executeBlocking(function(){try{var E=Java.type("legacyconnector.v1_20_1.net.minecraftforge.event.entity.living.LootingLevelEvent").class;var asked=0;var P=Java.type("net.neoforged.bus.api.EventPriority");Java.type("net.neoforged.neoforge.common.NeoForge").EVENT_BUS.addListener(P.NORMAL,false,E,function(e){asked++;e.setLootingLevel(40);});var lv=server.overworld();var ET=Java.type("net.minecraft.world.entity.EntityType");var p=server.getPlayerList().getPlayers().get(0);for(var i=0;i<6;i++){var z=ET.ZOMBIE.create(lv);z.setPos(0.5,149,-2.5);lv.addFreshEntity(z);z.hurt(lv.damageSources().playerAttack(p),1000);}var AABB=Java.type("net.minecraft.world.phys.AABB");var n=0;var l=lv.getEntitiesOfClass(Java.type("net.minecraft.world.entity.item.ItemEntity").class,new AABB(-6,145,-8,6,155,4));for(var j=0;j<l.size();j++)if(String(l.get(j).getItem()).indexOf("rotten_flesh")>=0)n+=l.get(j).getItem().getCount();r="LOOT asked="+asked+" many="+(n>20)+" flesh="+n;}catch(x){r="LOOT "+x;}});log.info(r);return r;})()
+shot looting1201-listener

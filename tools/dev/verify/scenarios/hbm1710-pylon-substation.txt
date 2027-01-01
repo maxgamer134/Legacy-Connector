@@ -1,0 +1,75 @@
+# Nuclear Tech Mod X5687 (1.7.10, #751 item 30): two electricity poles and two substations, placed and wired by a player. Read in the mod: ItemWiring remembers the
+# first pole and joins it to the second (same kind, 25 blocks for the pole, 20 for the substation); the two are then one power net. A substation is 5x5 (BlockDummyable)
+# and has its core one block behind the clicked spot.
+# judge: a wire hanging between the two poles; four wires between the two substations, both with the mod's own model and texture.
+mods: 1.7.10 HBM-NTM-[1.0.27_X5687]
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /fill -14 148 -10 14 148 30 minecraft:stone
+cmd /fill -14 149 -10 14 158 30 minecraft:air
+cmd /tp @s 0.5 149 -4.5 0 0
+wait 40
+cmd /gamemode survival @s
+cmd /clear @s
+wait 10
+slot 0
+js lcT=Java.type; lcS=lcT("net.minecraft.world.item.ItemStack"); lcI=lcT("net.minecraft.world.item.Items"); lcBP=lcT("net.minecraft.core.BlockPos"); lcBR=lcT("net.minecraft.core.registries.BuiltInRegistries"); lcLS=lcT("legacyconnector.v1_7_10.net.minecraft.item.ItemStack"); lcW=lcT("legacyconnector.v1_7_10.net.minecraft.world.World"); lcDir=lcT("legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection"); lcOn=function(f){var o="";server.executeBlocking(function(){try{o=String(f(server.getPlayerList().getPlayers().get(0)));}catch(x){o="failed "+x;}});return o;}; lcGive=function(p,i,s){p.getInventory().setItem(i,s);p.inventoryMenu.broadcastChanges();return "given "+!s.isEmpty();}; lcTile=function(x,y,z){return lcW.mcc$wrap(server.overworld()).getTileEntity(x,y,z);}; lcId=function(l,x,y,z){return String(lcBR.BLOCK.getKey(l.getBlockState(new lcBP(x,y,z)).getBlock()));}; lcHand=function(p){var s=p.getMainHandItem();return s.isEmpty()?"empty":s.getCount()+" "+lcBR.ITEM.getKey(s.getItem());}; lcTake=function(i){mc.executeBlocking(function(){var m=mc.player.containerMenu;mc.gameMode.handleInventoryMouseClick(m.containerId,i,0,lcT("net.minecraft.world.inventory.ClickType").PICKUP,mc.player);});return "clicked";}; lcFind=function(n,x0,x1,z){var o=[];for(var x=x0;x<=x1;x++)for(var y=149;y<156;y++)for(var k=z-3;k<=z+3;k++){var t=lcTile(x,y,k);if(t!=null&&String(t.getClass().getSimpleName())==n)o.push(t);}return o;}; lcWire=function(n,z){var a=lcFind(n,-9,-1,z),b=lcFind(n,1,9,z);if(a.length!=1||b.length!=1)return "cores "+a.length+" and "+b.length;a=a[0];b=b[0];var N=lcT("api.hbm.energymk2.Nodespace"),w=a.getWorldObj(),g=function(t){var q=N.getNode(w,t.xCoord,t.yCoord,t.zCoord);return q==null||!q.hasValidNet()?null:q.net;};var i=g(a),j=g(b);return "wires "+a.getConnected().size()+" and "+b.getConnected().size()+", one net "+(i!=null&&i==j);}; "ready"
+expect ^given true$ :: lcOn(function(p){return lcGive(p,0,lcLS.mcc$toModern(new lcLS(lcT("com.hbm.blocks.ModBlocks").red_pylon)));})
+cmd /tp @s -5.5 149 -2.5 0 40
+wait 20
+useat -5 148 2
+wait 20
+expect ^given true$ :: lcOn(function(p){return lcGive(p,0,lcLS.mcc$toModern(new lcLS(lcT("com.hbm.blocks.ModBlocks").red_pylon)));})
+cmd /tp @s 5.5 149 -2.5 0 40
+wait 20
+useat 5 148 2
+wait 20
+expect ^wires 0 and 0, one net false$ :: lcOn(function(p){return lcWire("TileEntityPylon",2);})
+expect ^given true$ :: lcOn(function(p){return lcGive(p,0,lcLS.mcc$toModern(new lcLS(lcT("com.hbm.items.ModItems").wiring_red_copper)));})
+wait 10
+cmd /tp @s 5.5 149 -2.5 0 40
+wait 20
+useat 5 149 2
+wait 20
+cmd /tp @s -5.5 149 -2.5 0 40
+wait 20
+useat -5 149 2
+wait 20
+wait 40
+expect ^wires 1 and 1, one net true$ :: lcOn(function(p){return lcWire("TileEntityPylon",2);})
+cmd /clear @s
+cmd /tp @s 0.5 149 -9.5 0 -8
+wait 40
+shot hbm-poles
+cmd /fill -14 149 -10 14 158 7 minecraft:air
+wait 20
+expect ^given true$ :: lcOn(function(p){return lcGive(p,0,lcLS.mcc$toModern(new lcLS(lcT("com.hbm.blocks.ModBlocks").substation)));})
+cmd /tp @s -5.5 149 16.5 0 40
+wait 20
+useat -5 148 20
+wait 20
+expect ^given true$ :: lcOn(function(p){return lcGive(p,0,lcLS.mcc$toModern(new lcLS(lcT("com.hbm.blocks.ModBlocks").substation)));})
+cmd /tp @s 5.5 149 16.5 0 40
+wait 20
+useat 5 148 20
+wait 20
+expect ^wires 0 and 0, one net false$ :: lcOn(function(p){return lcWire("TileEntitySubstation",20);})
+expect ^given true$ :: lcOn(function(p){return lcGive(p,0,lcLS.mcc$toModern(new lcLS(lcT("com.hbm.items.ModItems").wiring_red_copper)));})
+wait 10
+cmd /tp @s 5.5 149 16.5 0 40
+wait 20
+useat 5 149 20
+wait 20
+cmd /tp @s -5.5 149 16.5 0 40
+wait 20
+useat -5 149 20
+wait 20
+wait 40
+expect ^wires 1 and 1, one net true$ :: lcOn(function(p){return lcWire("TileEntitySubstation",20);})
+cmd /clear @s
+cmd /tp @s 0.5 149 9.5 0 -8
+wait 40
+shot hbm-substations
+logabsent NullPointerException

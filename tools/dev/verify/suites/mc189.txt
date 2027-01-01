@@ -1,4 +1,17 @@
+# entities_alive varies between identical runs, 13 to 16 (thirteen runs); the baseline is the lowest.
 # Minecraft 1.8.9 (alpha, hosted as 1.12.2 through the forward layer), see docs/wiki/Legacy-1.8.9.md. Test jars: test-mods-189/, never committed.
+# Not placed, by name (the log's "1.12.2 item placement: ... failing"): the test puts each on a bare stone, and the original refuses each there too (read in its
+# classes). Another name is a defect, also when the number fits.
+#   biomesoplenty waterlily, lily_small, lily_tiny, lily_flower   only a click on still water places one (ItemBOPLilypad.onItemRightClick)
+#   biomesoplenty flower_vine, ivy, tree_moss                     a full block beside or above it, never the one below (BlockVine.canPlaceBlockOnSide)
+#   rftools machine_frame, machine_base                           never as blocks (their canPlaceBlockAt answers false)
+# xreliquary fertile_lilypad is placed here, though a player only gets it onto still water: the test player looks at no block, so ItemFertileLilyPad.onItemUse goes
+# on to super (with a block in sight TryPlacingLilyPad answers true and super is not called).
+# Gone without a reason the test knows, all for want of the block they hang on, asked for as soon as they are set:
+#   buildcraft_core markerblock, pathmarkerblock, pathmarkerblock#1, buildcraft_builders constructionmarkerblock   these states hang from a block above
+#                                                                 (BlockMarker.dropTorchIfCantStay; a path marker's states come in pairs, lamp off and on)
+#   xreliquary interdiction_torch#1                               a wall to its west (BlockTorch.checkForDrop)
+#   biomesoplenty plant_0, plant_1 (not in every run; blocks_ok varies)   soil below; asked on a random tick (BlockBOPDecoration.updateTick, BlockBOPPlant.canBlockStay)
 1.8.9 Chameleon-1.8.9
 1.8.9 Bookshelf-1.8.9
 1.8.9 BiomesOPlenty-1.8.9
@@ -8,4 +21,4 @@
 1.8.9 rftools-1.8.9
 1.8.9 RebornCore-1.8.9
 1.8.9 TechReborn-1.8.9
-1.8.9 buildcraft-7.2.8
+1.8.9 buildcraft-7.2.8.jar

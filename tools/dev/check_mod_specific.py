@@ -5,7 +5,7 @@ usage: check_mod_specific.py [--update] [--list]
 
 Scans the Java sources (comments ignored) for the names of specific mods (tools/dev/mod-names.txt). Mod-specific code is allowed only in
 the designated places, which are not counted:
-  - any compat/ package (org/kylepitcock/legacyconnector/compat/, v1_7_10/compat/chromaticraft/, mixin/compat/): per-mod and per-library
+  - any compat/ package (org/kylebeep/legacyconnector/compat/, v1_7_10/compat/chromaticraft/, mixin/compat/): per-mod and per-library
                                                    compatibility code (labelled, isolated, easy to remove)
   - legacyconnector/v*/<third-party package>/      the shim of another mod's API (codechicken, cofh, baubles, mcp, thaumcraft, ...): bridging
                                                    an outdated library to its modern replacement is the design, not a mod hack
@@ -26,9 +26,9 @@ GAME_PACKAGES = {"net", "cpw", "org", "com", "java", "javax", "paulscode", "io",
 
 
 def allowed(rel):
-    if re.fullmatch(r"src/main/java/org/kylepitcock/legacyconnector/vb1_7_3/[^/]*SelfTestB173\.java", rel):
+    if re.fullmatch(r"src/main/java/org/kylebeep/legacyconnector/vb1_7_3/[^/]*SelfTestB173\.java", rel):
         return True  # Actual-mod fixtures run only with the development self-test flag; production bridges remain checked.
-    if "/compat/" in "/" + rel:   # org/kylepitcock/legacyconnector/compat/, v1_7_10/compat/chromaticraft/, mixin/compat/, ...
+    if "/compat/" in "/" + rel:   # org/kylebeep/legacyconnector/compat/, v1_7_10/compat/chromaticraft/, mixin/compat/, ...
         return True
     m = re.match(r"src/main/java/legacyconnector/v[0-9_]+/([^/]+)/", rel)
     return bool(m and m.group(1) not in GAME_PACKAGES)
@@ -90,7 +90,7 @@ def main():
     if better:
         print(f"{len(better)} file(s) have fewer mentions than the baseline: run tools/dev/check_mod_specific.py --update to lower it")
     if bad:
-        print("\nMod-specific code belongs under org/kylepitcock/legacyconnector/compat/ (labelled, isolated, keyed by mod id); "
+        print("\nMod-specific code belongs under org/kylebeep/legacyconnector/compat/ (labelled, isolated, keyed by mod id); "
               "everything else stays generic. See CLAUDE.md, 'Fix generically first'.")
         sys.exit(1)
     print(f"ok: {sum(found.values())} baseline mentions in {len(found)} files, none new")

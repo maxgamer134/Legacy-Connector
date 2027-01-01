@@ -23,7 +23,7 @@ cmd /summon minecraft:trident 2.5 150.5 -3.5 {NoGravity:1b,pickup:0b}
 cmd /tp @s 0.5 149 1.5 180 20
 wait 60
 expect ^hooks gui=[1-9][0-9]* level=[1-9][0-9]* bake=[1-9][0-9]* trident=[1-9][0-9]* boat=[1-9][0-9]*$ :: var C=Java.type('java.lang.Class');var L=Java.type('java.lang.Thread').currentThread().getContextClassLoader();function n(c){var ms=C.forName(c,true,L).getDeclaredMethods();var k=0;for(var i=0;i<ms.length;i++)if(ms[i].getName().indexOf('aw2$')>=0)k++;return k;}'hooks gui='+n('net.minecraft.client.gui.GuiGraphics')+' level='+n('net.minecraft.client.multiplayer.ClientLevel$EntityCallbacks')+' bake='+n('net.minecraft.client.renderer.block.model.BlockModel')+' trident='+n('net.minecraft.client.renderer.entity.ThrownTridentRenderer')+' boat='+n('net.minecraft.client.renderer.entity.BoatRenderer')
-expect ^boat model BoatModel$ :: var r=mc.getEntityRenderDispatcher().renderers.get(Java.type('net.minecraft.world.entity.EntityType').BOAT);'boat model '+Java.type('org.kylepitcock.legacyconnector.v1_16_5.migrate.BoatModels1165').model(r).getClass().getSimpleName()
+expect ^boat model BoatModel$ :: var r=mc.getEntityRenderDispatcher().renderers.get(Java.type('net.minecraft.world.entity.EntityType').BOAT);'boat model '+Java.type('org.kylebeep.legacyconnector.v1_16_5.migrate.BoatModels1165').model(r).getClass().getSimpleName()
 shot aw-moved-hooks-world
 # entity clean-up (onEntityRemoved -> onTrackingEnd): when an entity leaves the client world the skin mod clears its render data (its skins),
 # so no ghost skin stays behind. An armor stand holds the saved skin sword; it is found on the client by type and place (tags are server-side).
@@ -38,6 +38,7 @@ wait 20
 expect ^ghost after 0$ :: var D=Java.type('java.lang.Class').forName('moe.plushie.armourers_workshop.core.client.other.EntityRenderData',true,Java.type('java.lang.Thread').currentThread().getContextClassLoader()).static;function skins(d){var f=Java.type('java.lang.Class').forName('moe.plushie.armourers_workshop.core.client.other.EntitySlotsHandler',true,Java.type('java.lang.Thread').currentThread().getContextClassLoader()).getDeclaredField('allSkins');f.setAccessible(true);return f.get(d).size();}var d=D.of(Java.type('java.lang.System').getProperties().get('legacyconnector.test.awghost'),false);'ghost after '+(d==null?0:skins(d))
 inv
 wait 20
+expect ^CreativeModeInventoryScreen$ :: mc.screen == null ? 'none' : mc.screen.getClass().getSimpleName()
 shot aw-moved-hooks-inv
 logabsent Mixin apply for mod armourers_workshop failed
 # rerouted shadows are no loss: the skin mod gets no degraded line

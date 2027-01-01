@@ -1,0 +1,8 @@
+# Cobblemon makes its potted flower with 1.20.1's own factory (an invoker of the private Blocks.flowerPot(plant, flags...), whose shape 1.21.1 changed), while its blocks load.
+# Run: SEARCH_EXTRA=<1.20.1 test jars> tools/dev/verify-client.sh cobblemon1201-pot
+mods: 1.20.1 Cobblemon-forge-1.5.2+1.20.1
+mods: 1.20.1 architectury-9.2.14-forge
+mods: . kotlinforforge-5.13.0-all
+world: minecraft:flat
+expect ^pot true plant cobblemon:pep_up_flower hardness 0 push DESTROY occludes false$ :: (function(){try{var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,RL=Java.type('net.minecraft.resources.ResourceLocation');var b=R.get(RL.parse('cobblemon:potted_pep_up_flower'));var P=Java.type('net.minecraft.world.level.block.FlowerPotBlock');var s=b.defaultBlockState();return 'pot '+(b instanceof P)+' plant '+R.getKey(b.getPotted())+' hardness '+Number(s.getDestroySpeed(mc.level,mc.player.blockPosition()))+' push '+s.getPistonPushReaction().name()+' occludes '+s.canOcclude();}catch(e){return 'ERR '+e;}})()
+logabsent (NoSuchMethodError|NoSuchFieldError|AbstractMethodError)

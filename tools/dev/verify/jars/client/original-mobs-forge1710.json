@@ -1,0 +1,5 @@
+{"suite": "original-mobs-forge1710",
+ "jars": [
+  {"line": ["1.7.10", "DivineRPG-1.4.2.3"], "file": "DivineRPG-1.4.2.3.jar", "project": "F3kLpGw6", "version": "OIxWFruT", "size": 19470306, "sha1": "b5934ae7442782cadfd2520fcdb6eefee50504f8", "sha512": "975bd5de7343dfe303cead9bad9ed77bbd2ec18ed02f22cfe1ae4499e31794bdda1ec273fd0565378dadedb2ab1c05e718e6b7cf08f97d08fbc4946b684792e5", "url": "https://cdn.modrinth.com/data/F3kLpGw6/versions/OIxWFruT/DivineRPG-1.4.2.3.jar"}
+ ],
+ "missing": []}

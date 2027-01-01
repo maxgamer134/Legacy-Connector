@@ -1,0 +1,48 @@
+# KyleBeep/Legacy-Connector#793: Flan's Mod 4.10.0 (1.7.10) with content packs: the packs' items had no texture, their vehicles were invisible, and a key pressed in one crashed the
+# game. The mod adds the packs to the game's class loader by reflection and finds their model classes by name. From a test mod and pack of our own that do the same
+# (tools/dev/verify/gen_content_pack_mod.py), as neither the mod nor a pack is on Modrinth. Beside the pack lies a damaged archive.
+# Run: py -3 tools/dev/verify/gen_content_pack_mod.py <dir>; SEARCH_EXTRA=<dir> tools/dev/verify-client.sh contentpack1710
+# judge: contentpack-item: a flat orange icon in the first hotbar slot and in the hand, not pink and black.
+# judge: contentpack-car: a blue box on two axles on the grass in front of the player.
+# judge: contentpack-drive: the same car seen from behind with the player in it, further from the glass column on the left than it was placed.
+mods: 1.7.10 lctestcars-1.0
+data: lc-carpacks
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /time set noon
+cmd /gamemode creative @s
+cmd /clear @s
+cmd /tp @s 0.5 -60 0.5 0 35
+cmd /fill 3 -60 4 3 -55 4 minecraft:glass
+cmd /give @s lctestcars:packcar
+slot 0
+wait 40
+expect ^PACK 1 failed 0 classes true damaged true :: (function(){var C=Java.type('lctest.cars.LcCars'),G=Java.type('org.kylebeep.legacyconnector.compat.jdk.GameClassPath'),f=''+G.addedFiles();return 'PACK '+C.CARS.size()+' failed '+C.FAILED.size()+' classes '+/Pack\.zip=its classes were translated/.test(f)+' damaged '+/Damaged\.zip=/.test(f)+' '+f;})()
+expect ^NAME Car of the pack$ :: 'NAME '+mc.player.getMainHandItem().getHoverName().getString()
+expect ^ICON lctestcars:\S*iconcar$ :: 'ICON '+mc.getItemRenderer().getModel(mc.player.getMainHandItem(),mc.level,mc.player,0).getParticleIcon().contents().name()
+expect ^SOUND true$ :: 'SOUND '+mc.getSoundManager().getAvailableSounds().contains(Java.type('net.minecraft.resources.ResourceLocation').parse('lctestcars:horn'))
+shot contentpack-item
+useat 0 -61 4
+wait 20
+cmd /clear @s
+wait 20
+expect ^CAR lctest\.cars\.model\.ModelLcCar drawn true$ :: (function(){var R=Java.type('lctest.cars.RenderLcCar');return 'CAR '+R.model+' drawn '+(R.drawn>0);})()
+shot contentpack-car
+cmd /tp @s 0.5 -60 1.5 0 20
+wait 10
+holduse 5
+wait 20
+expect ^IN true screen true$ :: (function(){var v=mc.player.getVehicle(),s=mc.screen;return 'IN '+(v!=null)+' screen '+(s!=null&&Java.type('lctest.cars.GuiLcDrive').ticks>0);})()
+forcekey 17 on
+wait 40
+expect ^DRIVEN true :: (function(){var v=mc.player.getVehicle(),z=v==null?0:v.getZ();return 'DRIVEN '+(z>7)+' z '+z;})()
+expect ^KEYS false :: (function(){var c=[Java.type('net.minecraft.client.CameraType').THIRD_PERSON_BACK];mc.options.setCameraType(c[0]);return 'KEYS '+(Java.type('lctest.cars.GuiLcDrive').others>0);})()
+wait 3
+shot contentpack-drive
+forcekey 17 off
+forcekey 42 on
+wait 20
+forcekey 42 off
+expect ^OUT true$ :: 'OUT '+(mc.player.getVehicle()==null&&mc.screen==null&&mc.player.isAlive())
+logabsent NoSuchFieldError|NoSuchMethodError|LCCARS images of|Unreported exception|Missing sprite.*lctestcars

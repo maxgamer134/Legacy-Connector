@@ -16,7 +16,7 @@ if (typeof DT === "undefined") {
   var Sys = Java.type("java.lang.System");
   var RK = Java.type("net.minecraft.resources.ResourceKey"), RL = Java.type("net.minecraft.resources.ResourceLocation");
   var Reg = Java.type("net.minecraft.core.registries.Registries");
-  var LD = Java.type("org.kylepitcock.legacyconnector.v1_7_10.dimension.LegacyDimensions");
+  var LD = Java.type("org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyDimensions");
   var DM = Java.type("legacyconnector.v1_7_10.net.minecraftforge.common.DimensionManager");
   var BP = Java.type("net.minecraft.core.BlockPos");
   var phase = Sys.getProperty("dimtest.phase", "check"), id = parseInt(Sys.getProperty("dimtest.id", "100"));

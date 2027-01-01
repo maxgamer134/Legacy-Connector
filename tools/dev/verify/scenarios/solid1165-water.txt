@@ -1,0 +1,21 @@
+# Blocks of metal, stone or wood whose shape is small, beside running water: up to 1.19.2 the material said whether a fluid may flow into a block, 1.21.1
+# asks the state's "solid", which it works out from the shape. Takes blocks of the mod that have such a material, are smaller than 1.21.1 calls solid and hold no
+# water themselves; they stand first without water (a block may need a support), then beside a source. A torch in the same place is the counter-check.
+#   NOPERF=1 SEARCH_EXTRA=<test jars>/test-mods-1165/atm6 VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh solid1165-water
+mods: 1.16.5 supplementaries-1.16.5-0.18.0
+mods: 1.16.5 selene-1.16.5-1.9.0
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doTileDrops false
+cmd /time set 6000
+cmd /tp @s 6 -54 -7 0 40
+cmd /fill -3 -60 -3 60 -60 3 minecraft:stone
+cmd /fill -3 -59 -3 60 -56 3 minecraft:air
+wait 40
+expect ^PLACED ([4-9]|1[0-9])$ :: (function(){var r='PLACED not run';server.executeBlocking(function(){r=(function(){try{var P=Java.type('net.minecraft.core.BlockPos'),M=Java.type('org.kylebeep.legacyconnector.v1_19_2.migrate.Materials1192'),E=Java.type('net.minecraft.world.level.EmptyBlockGetter').INSTANCE,B=Java.type('net.minecraft.world.level.block.Blocks');var lvl=server.overworld(),n=0,names='';var it=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.iterator();while(it.hasNext()&&n<12){var b=it.next(),st=b.defaultBlockState(),m=M.given(st);if(m==null||!m.blocksMotion()||b instanceof Java.type('net.minecraft.world.level.block.LiquidBlockContainer')||b instanceof Java.type('net.minecraft.world.level.block.DoorBlock')||!st.getFluidState().isEmpty())continue;var s;try{s=st.getCollisionShape(E,P.ZERO);}catch(e){continue;}if(!s.isEmpty()&&(s.bounds().getSize()>=0.7291666666666666||s.bounds().getYsize()>=1))continue;var p=new P(n*4,-59,0);lvl.setBlock(p,st,18);n++;names+=(names==''?'':',')+Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(b);}lvl.setBlock(new P(52,-59,0),B.TORCH.defaultBlockState(),18);Java.type('java.lang.System').setProperty('lc.solid',names);log.info('solid1165-water: '+names);return 'PLACED '+n;}catch(e){return 'PLACED error '+e;}})();});return r;})()
+wait 40
+expect ^STANDING ([4-9]|1[0-9]) torch$ :: (function(){var r='not run';server.executeBlocking(function(){var P=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,B=Java.type('net.minecraft.world.level.block.Blocks');var lvl=server.overworld(),a=(''+Java.type('java.lang.System').getProperty('lc.solid')).split(','),k=[],n=0;for(var i=0;i<a.length;i++){var ok=''+R.getKey(lvl.getBlockState(new P(i*4,-59,0)).getBlock())==a[i];k.push(ok?a[i]:'-');if(ok){n++;lvl.setBlock(new P(i*4+1,-59,0),B.WATER.defaultBlockState(),3);}}var t=lvl.getBlockState(new P(52,-59,0)).is(B.TORCH);lvl.setBlock(new P(53,-59,0),B.WATER.defaultBlockState(),3);Java.type('java.lang.System').setProperty('lc.solid',k.join(','));r='STANDING '+n+(t?' torch':' no torch');});return r;})()
+wait 100
+shot solid1165-water
+expect ^WASHED none, torch gone$ :: (function(){var r='not run';server.executeBlocking(function(){var P=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,B=Java.type('net.minecraft.world.level.block.Blocks');var lvl=server.overworld(),a=(''+Java.type('java.lang.System').getProperty('lc.solid')).split(','),w=[];for(var i=0;i<a.length;i++){if(a[i]=='-')continue;var now=''+R.getKey(lvl.getBlockState(new P(i*4,-59,0)).getBlock());if(now!=a[i])w.push(a[i]+'->'+now);}r='WASHED '+(w.length==0?'none':w.join(','))+(lvl.getBlockState(new P(52,-59,0)).is(B.TORCH)?', torch there':', torch gone');});return r;})()
+logabsent NoSuchMethodError|NoClassDefFoundError|AbstractMethodError

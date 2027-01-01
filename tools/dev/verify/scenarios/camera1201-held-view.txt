@@ -1,0 +1,23 @@
+# A 1.20.1 mod that holds the view still by cancelling Camera.setRotation(yaw, pitch) (Relics: a stunned player). 1.21.1's setup turns the camera through
+# the overload with the roll and only forwards from the old one, so the hook never ran: the hook follows the called overload (mixin-targets.tsv, uncalled).
+# Run quiet and off the system drive:
+#   NOPERF=1 SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh camera1201-held-view
+mods: 1.20.1 relics-1.20.1
+mods: 1.20.1 OctoLib-FORGE
+mods: . curios-neoforge
+mods: . lhGA9TYQ__architectury
+wait 40
+cmd /gamemode creative
+cmd /tp @s 0.5 -60 0.5 0 5
+wait 20
+expect ^player=0 view=0$ :: (function(){var p=mc.player;return 'player='+Math.round(p.getYRot())+' view='+Math.round(mc.gameRenderer.getMainCamera().getYRot());})()
+cmd /effect give @s relics:stun 60 0 true
+wait 20
+cmd /tp @s 0.5 -60 0.5 90 5
+wait 20
+expect ^player=90 view=0$ :: (function(){var p=mc.player;return 'player='+Math.round(p.getYRot())+' view='+Math.round(mc.gameRenderer.getMainCamera().getYRot());})()
+cmd /effect clear @s relics:stun
+wait 20
+expect ^player=90 view=90$ :: (function(){var p=mc.player;return 'player='+Math.round(p.getYRot())+' view='+Math.round(mc.gameRenderer.getMainCamera().getYRot());})()
+shot camera1201-held-view
+logabsent NoSuchMethodError|NoClassDefFoundError|InvalidInjectionException

@@ -1,0 +1,20 @@
+# Chat Heads (1.18.2) keeps the sender in the GuiMessage its constructor makes, asks for it by drawn and by clicked line and moves the text aside for the head.
+# 1.21.1 keeps GuiMessage$Line records (ChatHud1182): one message stands for each line, made before the one of the whole text, so the first line has the sender.
+# Run: SEARCH_EXTRA=<1.18.2 test jars> tools/dev/verify-client.sh chatheads1182-lines
+mods: 1.18.2 chat_heads-0.6.1-forge
+world: minecraft:flat
+cmd /gamemode creative @s
+wait 20
+js (function(){mc.gui.getChat().clearMessages(true);mc.player.connection.sendChat('hello there, this is a line long enough to be wrapped by the chat window into more than one line of text, so that only its first line may carry the head of the player');return 'sent';})()
+wait 20
+expect ^lines [2-9] first own others none$ :: (function(){try{var v=Java.type('org.kylebeep.legacyconnector.v1_18_2.migrate.ChatHud1182').trimmedMessages(mc.gui.getChat());var n=v.size(),own='none',rest='none';for(var i=0;i<n;i++){var m=v.get(i);var a=m.getClass().getMethod('chatheads$getOwner').invoke(m);if(a!==null){if(i==n-1)own=a.getProfile().getId().equals(mc.player.getUUID())?'own':'other';else rest='some';}}return 'lines '+n+' first '+own+' others '+rest;}catch(e){return 'ERR '+e;}})()
+# drawing reaches the hooks: the offset noted for the line drawn last, and the head
+expect ^drawn true$ :: (function(){try{return 'drawn '+(Java.type('dzwdz.chat_heads.ChatHeads').lastGuiMessage!==null);}catch(e){return 'ERR '+e;}})()
+shot chatheads1182-lines
+# a system message has no sender
+cmd /time set 6000
+wait 20
+expect ^system none$ :: (function(){try{var m=Java.type('org.kylebeep.legacyconnector.v1_18_2.migrate.ChatHud1182').trimmedMessages(mc.gui.getChat()).get(0);return 'system '+(m.getClass().getMethod('chatheads$getOwner').invoke(m)===null?'none':'some');}catch(e){return 'ERR '+e;}})()
+logabsent InvalidInjectionException
+logabsent ClassCastException
+logabsent (NoSuchMethodError|NoSuchFieldError|AbstractMethodError)

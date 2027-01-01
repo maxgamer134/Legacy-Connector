@@ -1,0 +1,16 @@
+# The inventory's drawing of the player by angles (1.19.2: InventoryScreen.renderEntityInInventoryRaw): Yes Steve Model notes its begin and end.
+# Not on Linux: the mod stops there with "Only YSM server is supported on linux".
+# Run quiet and off the system drive:
+#   NOPERF=1 SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh inventory-angle1192
+mods: 1.19.2 yesstevemodel-forge-1.19.2
+wait 60
+# the end: a set note is taken back by one drawn frame of the inventory
+cmd /gamemode survival
+js Java.type('com.elfmcys.yesstevemodel.o0oOoo0oOOOo0O0O0oooO0OO')['O00oOO0OOoOOoo0OOOoOO0OO(boolean)'](true)
+inv
+wait 10
+shot inventory-angle1192
+expect ^drawing false screen InventoryScreen$ :: 'drawing '+Java.type('com.elfmcys.yesstevemodel.o0oOoo0oOOOo0O0O0oooO0OO')['O00oOO0OOoOOoo0OOOoOO0OO()']()+' screen '+mc.screen.getClass().getSimpleName()
+# the begin: a draw that fails right after it (no entity) leaves the note set
+expect ^before false failed true drawing true$ :: (function(){var F=Java.type('com.elfmcys.yesstevemodel.o0oOoo0oOOOo0O0O0oooO0OO');var b=F['O00oOO0OOoOOoo0OOOoOO0OO()']();var g=new (Java.type('net.minecraft.client.gui.GuiGraphics'))(mc,mc.renderBuffers().bufferSource());var x=false;try{Java.type('net.minecraft.client.gui.screens.inventory.InventoryScreen').renderEntityInInventoryFollowsAngle(g,0,0,10,10,5,0,0,0,null);}catch(e){x=true;}var d=F['O00oOO0OOoOOoo0OOOoOO0OO()']();if(x)g.disableScissor();F['O00oOO0OOoOOoo0OOOoOO0OO(boolean)'](false);return 'before '+b+' failed '+x+' drawing '+d;})()
+logabsent InvalidInjectionException|MixinApplyError|InjectionError|ClassCastException|NoSuchMethodError|NoSuchFieldError|AbstractMethodError|Reported exception thrown

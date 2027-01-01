@@ -1,11 +1,15 @@
 #!/usr/bin/env python
 """Ranked suspects from a Legacy Connector bug report bundle or report file.
 
-Usage: python tools/dev/triage_bundle.py <legacyconnector-bundle-*.zip | legacyconnector-degraded.txt | legacyconnector-report.txt> [--top N]
+Usage: python tools/dev/triage_bundle.py <legacyconnector-bundle-*.zip | legacyconnector-degraded.txt | legacyconnector-report.txt> [--top N] [--stubs-only]
 
 Reads the runtime diagnostics ledgers (logs/legacyconnector-degraded.txt, the "Degraded behaviour" summary: swallowed failures, stub and
 miss census, world generation audit, render audit, GL/shader notes) and prints, per legacy mod, a score and the entries that made it, plus the
 "Runtime problems" counts of legacyconnector-report.txt and the probe files of the bundle. Plain text out; no file is written.
+
+With --stubs-only, show recorded runtime stub and default-return hits by owner, ordered by visible hit count. --top limits owners.
+Files that count per stage of the session (loading, opening a world, playing) are ordered by the hits while playing first, and each line says
+how many there were in each stage. Older files have one count per member and are shown as before.
 """
 import sys as _sys; [_s.reconfigure(encoding="utf-8", errors="replace") for _s in (_sys.stdout, _sys.stderr) if hasattr(_s, "reconfigure")]  # Windows cp1252 consoles
 import re
@@ -21,6 +25,7 @@ HEADINGS = [
     ("legacy class lookup by name of an absent class", "class miss", 3, 0.1),
     ("lookup of an absent block, item, entity, sound, fluid or ore name", "name miss", 1, 0.05),
     ("legacy event with subscribers that the layer never posted", "event never posted", 2, 0),
+    ("old event with subscribers that did not come in this session", "event not seen", 0, 0),
     ("legacy network packet dropped", "packet dropped", 6, 1),
     ("world generation: block writes", "generation writes", 0, 0),
     ("world generation: tile entities", "generation tile entities", 0, 0),
@@ -108,6 +113,47 @@ def score(entries):
     return total, per
 
 
+# the counts per stage at the end of an entry; for a member past the limit of its mod only the calls while playing are known
+STAGES = re.compile(r"\[playing (\d+), (?:opening a world (\d+), loading (\d+)|other calls not kept)\]$")
+
+
+def stages(message):
+    """(playing, opening a world, loading) of an entry; the last two None when they were not kept; None for a file without stages."""
+    m = STAGES.search(message)
+    return tuple(None if n is None else int(n) for n in m.groups()) if m else None
+
+
+def print_stub_hits(owners, top, from_summary):
+    ranked = []
+    for owner, entries in owners.items():
+        hits = sorted(((key, count, stages(message)) for heading, key, count, message, _ in entries
+                       if count > 0 and classify(heading)[0] == "stub hit"),
+                      key=lambda hit: (-(hit[2] or (0,))[0], -hit[1], hit[0]))
+        if hits:
+            ranked.append((sum(hit[1] for hit in hits), owner, hits, sum(hit[2][0] for hit in hits if hit[2])))
+    ranked.sort(key=lambda group: (-group[3], -group[0], group[1]))
+    staged = any(hit[2] for group in ranked for hit in group[2])
+
+    print("RECORDED RUNTIME STUB HITS (synthesized APIs or legacy default returns)")
+    if from_summary:
+        print("Report summary may omit entries; totals and ranking use only the visible rows.")
+    if not ranked:
+        print("No stub hits listed in the input. This does not establish that no stubs were called.")
+        return
+    if staged:
+        print("Ordered by the hits while a world was played. A hit does not prove a visible fault.")
+    for total, owner, hits, playing in ranked[:top]:
+        print(f"  {owner}: {total} listed hit(s)" + (f", {playing} while playing" if staged else ""))
+        for key, count, when in hits:
+            if when is None:
+                more = ""
+            elif when[1] is None:
+                more = f"  ({when[0]} while playing; other calls not kept)"
+            else:
+                more = "  (%d while playing, %d opening a world, %d loading)" % when
+            print(f"    {key} x{count}{more}")
+
+
 def main(argv):
     if len(argv) < 2:
         print(__doc__)
@@ -115,21 +161,28 @@ def main(argv):
     top = 12
     if "--top" in argv:
         top = int(argv[argv.index("--top") + 1])
+    stubs_only = "--stubs-only" in argv[2:]
     files = read_text(argv[1])
     degraded = next((t for n, t in files.items() if "degraded" in n), "")
     report = next((t for n, t in files.items() if n.endswith("legacyconnector-report.txt")), "")
     probes = {n: t for n, t in files.items() if "legacyconnector-probe-" in n}
     if argv[1].lower().endswith("legacyconnector-report.txt"):
         report = next(iter(files.values()))
-    if argv[1].lower().endswith(".txt") and "Degraded behaviour" in next(iter(files.values())):
+    if (argv[1].lower().endswith(".txt") and (not stubs_only or not report)
+            and "Degraded behaviour" in next(iter(files.values()))):
         degraded = next(iter(files.values()))
 
+    from_summary = False
     if not degraded and report:
         i = report.find("Runtime diagnostics ledgers")
         j = report.find("\nRuntime problems", i + 1) if i >= 0 else -1
         if i >= 0:
             degraded = report[i:j if j > 0 else len(report)]
+            from_summary = True
     owners = parse_degraded(degraded)
+    if stubs_only:
+        print_stub_hits(owners, top, from_summary)
+        return 0
     ranked = []
     for owner, entries in owners.items():
         total, per = score(entries)

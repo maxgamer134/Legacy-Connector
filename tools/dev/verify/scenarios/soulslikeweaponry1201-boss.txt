@@ -1,0 +1,47 @@
+# Marium's Soulslike Weaponry on GeckoLib: draugr boss, moonknight and withered demon are drawn, a greatsword is held and its recipe book entry is there, a draugr lives with its AI.
+failures: all
+mods: 1.20.1 soulslike-weaponry-1.4.10-1.20.1-forge
+mods: 1.20.1 AttributeFix-Forge-1.20.1-21.0.5
+mods: 1.20.1 ranged_weapon_api-forge-2.3.4+1.20.1
+mods: . geckolib-neoforge-1.21.1-4.9.6.jar
+world: minecraft:flat
+expect ^LOADED true true$ :: 'LOADED'+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('soulsweapons')+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('geckolib')
+cmd /gamemode creative @s
+cmd /fill -12 148 -12 12 148 12 minecraft:smooth_stone
+cmd /fill -12 149 -12 12 158 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 15
+cmd /clear @s
+wait 20
+cmd /difficulty easy
+expect ^RECIPE soulsweapons:altar_block :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var o=server.getRecipeManager().byKey(Java.type('net.minecraft.resources.ResourceLocation').parse('soulsweapons:altar_block'));return o.isPresent()?'RECIPE soulsweapons:altar_block '+o.get().value().getClass().getSimpleName():'ABSENT';}catch(e){return 'ERR '+e;}}})).get()
+cmd /give @s soulsweapons:moonlight_greatsword 1
+wait 10
+expect ^HAS soulsweapons:moonlight_greatsword :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var s=mc.player.getInventory(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');for(var i=0;i<s.getContainerSize();i++)if(''+BR.ITEM.getKey(s.getItem(i).getItem())=='soulsweapons:moonlight_greatsword')return 'HAS soulsweapons:moonlight_greatsword '+i;return 'MISSING';}catch(e){return 'ERR '+e;}}})).get()
+slot 0
+wait 10
+shot greatsword
+cmd /summon soulsweapons:draugr_boss -3.5 149 9.5 {NoAI:1b,Rotation:[180f,0f]}
+wait 30
+expect ^SEEN soulsweapons:draugr_boss [1-9] :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,i=mc.level.entitiesForRendering().iterator(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');while(i.hasNext())if(''+BR.ENTITY_TYPE.getKey(i.next().getType())=='soulsweapons:draugr_boss')n++;return 'SEEN soulsweapons:draugr_boss '+n;}catch(e){return 'ERR '+e;}}})).get()
+cmd /summon soulsweapons:withered_demon 0.5 149 7.5 {NoAI:1b,Rotation:[180f,0f]}
+wait 30
+expect ^SEEN soulsweapons:withered_demon [1-9] :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,i=mc.level.entitiesForRendering().iterator(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');while(i.hasNext())if(''+BR.ENTITY_TYPE.getKey(i.next().getType())=='soulsweapons:withered_demon')n++;return 'SEEN soulsweapons:withered_demon '+n;}catch(e){return 'ERR '+e;}}})).get()
+cmd /summon soulsweapons:moonknight 6.5 149 13.5 {NoAI:1b,Rotation:[180f,0f]}
+wait 30
+expect ^SEEN soulsweapons:moonknight [1-9] :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,i=mc.level.entitiesForRendering().iterator(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');while(i.hasNext())if(''+BR.ENTITY_TYPE.getKey(i.next().getType())=='soulsweapons:moonknight')n++;return 'SEEN soulsweapons:moonknight '+n;}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+shot bosses
+cmd /kill @e[type=!player]
+wait 30
+cmd /kill @e[type=!player]
+wait 10
+cmd /summon soulsweapons:returning_knight 0.5 149 9.5 {PersistenceRequired:1b}
+wait 30
+expect ^SEEN soulsweapons:returning_knight [1-9] :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,i=mc.level.entitiesForRendering().iterator(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');while(i.hasNext())if(''+BR.ENTITY_TYPE.getKey(i.next().getType())=='soulsweapons:returning_knight')n++;return 'SEEN soulsweapons:returning_knight '+n;}catch(e){return 'ERR '+e;}}})).get()
+wait 100
+expect ^ALIVE soulsweapons:returning_knight :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var i=p.serverLevel().getAllEntities().iterator();while(i.hasNext()){var e=i.next();if(''+BR.ENTITY_TYPE.getKey(e.getType())=='soulsweapons:returning_knight')return 'ALIVE soulsweapons:returning_knight '+e.getHealth()+' '+e.tickCount;}return 'GONE';}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+shot knight
+logabsent An exception was thrown in the code of legacy 1.20.1 mod
+logabsent NoSuchFieldError
+logabsent NoSuchMethodError

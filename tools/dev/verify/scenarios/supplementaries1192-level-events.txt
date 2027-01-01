@@ -1,0 +1,42 @@
+# Level events 1.21.1 no longer answers, or reads differently: a mod up to 1.19.2 sends its trapdoor, door and gate sounds, the thrown eye, bone meal
+# particles and a played record as numbered events. Supplementaries 1.19.2: a pancake put on a jukebox plays its record (event 1010 with the disc's
+# item id), the lock block opens and closes with the iron trapdoor's sounds (1037, 1036).
+# Run: SEARCH_EXTRA=<1.19.2 test jars> tools/dev/verify-client.sh supplementaries1192-level-events
+mods: 1.19.2 supplementaries-1.19.2-2.4.20
+mods: 1.19.2 moonlight-1.19.2-2.3.7
+world: minecraft:flat
+cmd /gamemode creative @s
+cmd /fill -6 148 -6 6 148 6 minecraft:stone
+cmd /fill -6 149 -6 6 153 6 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 20
+cmd /setblock 0 149 3 minecraft:jukebox
+wait 40
+js (function(){var S=Java.type('java.lang.System');S.setProperty('lc.heard','');Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.bus.api.EventPriority').LOWEST,true,Java.type('net.neoforged.neoforge.client.event.sound.PlaySoundEvent').class,new (Java.type('java.util.function.Consumer'))(function(e){S.setProperty('lc.heard',S.getProperty('lc.heard')+' '+e.getName());}));return 'listening';})()
+
+# --- the pancake's record
+js (function(){var out='?';server.executeBlocking(function(){try{var P=server.getPlayerList().getPlayers().get(0);var RL=Java.type('net.minecraft.resources.ResourceLocation');var R=Java.type('net.minecraft.core.registries.BuiltInRegistries');var IS=Java.type('net.minecraft.world.item.ItemStack');var H=Java.type('net.minecraft.world.InteractionHand').MAIN_HAND;var BP=Java.type('net.minecraft.core.BlockPos');var p=new BP(0,149,3);P.setItemInHand(H,new IS(R.ITEM.get(RL.parse('supplementaries:pancake')),4));var hit=new (Java.type('net.minecraft.world.phys.BlockHitResult'))(Java.type('net.minecraft.world.phys.Vec3').atCenterOf(p),Java.type('net.minecraft.core.Direction').UP,p,false);out='USE '+P.gameMode.useItemOn(P,P.serverLevel(),P.getItemInHand(H),H,hit);}catch(e){out='ERR '+e;}});log.info(out);return out;})()
+wait 20
+expect ^songs 1$ :: (function(){var f=mc.levelRenderer.getClass().getDeclaredField('playingJukeboxSongs');f.setAccessible(true);return 'songs '+f.get(mc.levelRenderer).size();})()
+expect heard.*pancake :: 'heard'+Java.type('java.lang.System').getProperty('lc.heard')
+shot supplementaries1192-pancake-record
+cmd /setblock 0 149 3 minecraft:air
+wait 10
+expect ^songs 0$ :: (function(){var f=mc.levelRenderer.getClass().getDeclaredField('playingJukeboxSongs');f.setAccessible(true);return 'songs '+f.get(mc.levelRenderer).size();})()
+
+# --- the lock block's own sounds, opening and closing
+js (function(){Java.type('java.lang.System').setProperty('lc.heard','');var out='?';server.executeBlocking(function(){try{var L=server.overworld();var B=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.get(Java.type('net.minecraft.resources.ResourceLocation').parse('supplementaries:lock_block'));var m=null;var C=Java.type('net.mehvahdjukaar.supplementaries.common.block.blocks.LockBlock').class;Java.from(C.getDeclaredMethods()).forEach(function(x){if(x.getName()=='playSound')m=x;});m.setAccessible(true);var p=new (Java.type('net.minecraft.core.BlockPos'))(1,149,2);m.invoke(B,null,L,p,true);m.invoke(B,null,L,p,false);out='LOCK '+B;}catch(e){out='ERR '+e;}});log.info(out);return out;})()
+wait 20
+expect heard.*iron_trapdoor\.open.*iron_trapdoor\.close :: 'heard'+Java.type('java.lang.System').getProperty('lc.heard')
+
+# --- every other number, as a mod's translated call sends it (order kept by a tick between them)
+js (function(){Java.type('java.lang.System').setProperty('lc.heard','');server.executeBlocking(function(){var L=server.overworld();var p=new (Java.type('net.minecraft.core.BlockPos'))(1,149,2);var E=Java.type('org.kylebeep.legacyconnector.v1_20_1.migrate.LevelEvents1201');[1003,1005,1006,1007,1008,1011,1012,1013,1014].forEach(function(n){E.levelEvent(L,n,p,0,1);});});return 'sent';})()
+wait 20
+expect heard .*ender_eye\.launch .*iron_door\.open .*wooden_door\.open .*wooden_trapdoor\.open .*fence_gate\.open .*iron_door\.close .*wooden_door\.close .*wooden_trapdoor\.close .*fence_gate\.close :: 'heard'+Java.type('java.lang.System').getProperty('lc.heard')
+
+# --- growth particles over a block that is no plant (1.21.1's own event shows none there)
+js (function(){mc.particleEngine.setLevel(mc.level);server.executeBlocking(function(){var L=server.overworld();Java.type('org.kylebeep.legacyconnector.v1_20_1.migrate.LevelEvents1201').levelEvent(L,2005,new (Java.type('net.minecraft.core.BlockPos'))(0,148,3),0,1);});return 'sent';})()
+wait 4
+expect ^particles ([1-9][0-9])$ :: 'particles '+mc.particleEngine.countParticles()
+shot supplementaries1192-growth-particles
+logabsent LevelEvents1201[^\n]*(Exception|Error)
+logabsent (NoSuchMethodError|NoSuchFieldError)

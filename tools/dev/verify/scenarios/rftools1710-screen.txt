@@ -1,0 +1,55 @@
+# RFTools 4.23 (1.7.10, #751 item 30): a screen that shows text. Read in the mod: a screen draws its modules only while it has power; the screen controller finds the
+# screens near it with its "Scan" button and powers them while it has energy (a text module costs none). The text and the controller's energy are set by the test.
+# judge: the first picture has the empty dark screen and the controller; the second the controller's screen with Scan, Detach and an energy bar; the third the screen
+# with "HELLO 751" in green, the right way round.
+mods: 1.7.10 rftools-4.23
+mods: 1.7.10 mcjtylib-1.8.1
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /fill -5 148 -6 5 148 6 minecraft:stone
+cmd /fill -5 149 -6 5 154 6 minecraft:air
+cmd /tp @s 0.5 149 -1.5 0 20
+wait 40
+cmd /gamemode survival @s
+cmd /clear @s
+wait 10
+slot 0
+js lcT=Java.type; lcS=lcT("net.minecraft.world.item.ItemStack"); lcI=lcT("net.minecraft.world.item.Items"); lcBP=lcT("net.minecraft.core.BlockPos"); lcBR=lcT("net.minecraft.core.registries.BuiltInRegistries"); lcLS=lcT("legacyconnector.v1_7_10.net.minecraft.item.ItemStack"); lcW=lcT("legacyconnector.v1_7_10.net.minecraft.world.World"); lcDir=lcT("legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection"); lcOn=function(f){var o="";server.executeBlocking(function(){try{o=String(f(server.getPlayerList().getPlayers().get(0)));}catch(x){o="failed "+x;}});return o;}; lcGive=function(p,i,s){p.getInventory().setItem(i,s);p.inventoryMenu.broadcastChanges();return "given "+!s.isEmpty();}; lcTile=function(x,y,z){return lcW.mcc$wrap(server.overworld()).getTileEntity(x,y,z);}; lcId=function(l,x,y,z){return String(lcBR.BLOCK.getKey(l.getBlockState(new lcBP(x,y,z)).getBlock()));}; lcHand=function(p){var s=p.getMainHandItem();return s.isEmpty()?"empty":s.getCount()+" "+lcBR.ITEM.getKey(s.getItem());}; lcTake=function(i){mc.executeBlocking(function(){var m=mc.player.containerMenu;mc.gameMode.handleInventoryMouseClick(m.containerId,i,0,lcT("net.minecraft.world.inventory.ClickType").PICKUP,mc.player);});return "clicked";}; lcState=function(){var t=lcTile(0,149,0);return "connected "+t.isConnected()+" power "+t.isPowerOn();}; "ready"
+expect ^given true$ :: lcOn(function(p){return lcGive(p,0,lcLS.mcc$toModern(new lcLS(lcT("mcjty.rftools.blocks.screens.ScreenSetup").screenBlock)));})
+wait 5
+useat 0 148 0
+wait 10
+expect ^given true$ :: lcOn(function(p){return lcGive(p,0,lcLS.mcc$toModern(new lcLS(lcT("mcjty.rftools.blocks.screens.ScreenSetup").screenControllerBlock)));})
+wait 5
+useat 2 148 0
+wait 20
+expect ^rftools:screenblock rftools:screencontrollerblock connected false power false$ :: lcOn(function(p){var l=server.overworld();return lcId(l,0,149,0).toLowerCase()+" "+lcId(l,2,149,0).toLowerCase()+" "+lcState();})
+shot rft-placed
+expect ^given true$ :: lcOn(function(p){var s=new lcLS(lcT("mcjty.rftools.blocks.screens.ScreenSetup").textModuleItem),n=new (lcT("legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound"))();n.setString("text","HELLO 751");n.setInteger("color",65280);s.setTagCompound(n);return lcGive(p,0,lcLS.mcc$toModern(s));})
+wait 10
+useat 0 149 0
+wait 20
+expect ^slots 47$ :: lcOn(function(p){return "slots "+p.containerMenu.slots.size();})
+js lcTake(38)
+wait 5
+js lcTake(0)
+wait 10
+shot rft-screen-gui
+close
+wait 10
+expect ^module true hand empty$ :: lcOn(function(p){return "module "+(lcTile(0,149,0).getStackInSlot(0)!=null)+" hand "+lcHand(p);})
+expect ^energy [1-9]\d*$ :: lcOn(function(p){var t=lcTile(2,149,0);for(var i=0;i<10;i++)t.receiveEnergy(lcDir.UP,1000,false);return "energy "+t.getEnergyStored(lcDir.UP);})
+useat 2 149 0
+wait 20
+shot rft-controller-gui
+click 285 118
+wait 20
+close
+wait 40
+expect ^connected true power true$ :: lcOn(function(p){return lcState();})
+cmd /tp @s 0.5 149 -0.8 0 25
+wait 40
+shot rft-text
+logabsent NullPointerException

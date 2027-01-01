@@ -1,0 +1,5 @@
+{"suite": "ie1201-vbo",
+ "jars": [
+  {"line": ["1.20.1", "ImmersiveEngineering-1.20.1-10.2.0"], "file": "ImmersiveEngineering-1.20.1-10.2.0-183.jar", "project": "tIm2nV03", "version": "WUzj4tgJ", "size": 12129396, "sha1": "b6e403e0e5be1802268be366ad1a7791f07fb793", "sha512": "fdb52fb1faf5522c97820480e436216114c931672d3b0ff1c26c64a5bfd350d3599df31dcb14a5dba49236d8fac3d99b4bb96b0a84d55443e282754d687536f7", "url": "https://cdn.modrinth.com/data/tIm2nV03/versions/WUzj4tgJ/ImmersiveEngineering-1.20.1-10.2.0-183.jar"}
+ ],
+ "missing": []}

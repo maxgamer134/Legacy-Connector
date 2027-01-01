@@ -1,0 +1,61 @@
+# Thermal Expansion 4.1.5 (1.7.10, #751 item 30): a basic tank and a basic cache with a player's own clicks. Read in the mod: BlockTank.onBlockActivated empties a
+# full container into the tank and fills an empty one from it; BlockCache.onBlockActivated puts the held stack in, with an empty hand all of the stored kind the
+# player carries; onBlockClicked gives one item back, 64 to a sneaking player.
+# judge: the tank with its frame and water inside (one bucket of eight); the cache with cobblestone and its count on the front; both icons in the hotbar in the first.
+mods: 1.7.10 CoFHCore-[1.7.10]3.1.4
+mods: 1.7.10 ThermalFoundation-[1.7.10]1.2.6
+mods: 1.7.10 ThermalExpansion-[1.7.10]4.1.5
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /fill -5 148 -6 5 148 6 minecraft:stone
+cmd /fill -5 149 -6 5 154 6 minecraft:air
+cmd /tp @s 0.5 149 -1.5 0 37
+wait 40
+cmd /gamemode survival @s
+cmd /clear @s
+wait 10
+slot 0
+js lcT=Java.type; lcS=lcT("net.minecraft.world.item.ItemStack"); lcI=lcT("net.minecraft.world.item.Items"); lcBP=lcT("net.minecraft.core.BlockPos"); lcBR=lcT("net.minecraft.core.registries.BuiltInRegistries"); lcLS=lcT("legacyconnector.v1_7_10.net.minecraft.item.ItemStack"); lcW=lcT("legacyconnector.v1_7_10.net.minecraft.world.World"); lcDir=lcT("legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection"); lcOn=function(f){var o="";server.executeBlocking(function(){try{o=String(f(server.getPlayerList().getPlayers().get(0)));}catch(x){o="failed "+x;}});return o;}; lcGive=function(p,i,s){p.getInventory().setItem(i,s);p.inventoryMenu.broadcastChanges();return "given "+!s.isEmpty();}; lcTile=function(x,y,z){return lcW.mcc$wrap(server.overworld()).getTileEntity(x,y,z);}; lcId=function(l,x,y,z){return String(lcBR.BLOCK.getKey(l.getBlockState(new lcBP(x,y,z)).getBlock()));}; lcHand=function(p){var s=p.getMainHandItem();return s.isEmpty()?"empty":s.getCount()+" "+lcBR.ITEM.getKey(s.getItem());}; lcTake=function(i){mc.executeBlocking(function(){var m=mc.player.containerMenu;mc.gameMode.handleInventoryMouseClick(m.containerId,i,0,lcT("net.minecraft.world.inventory.ClickType").PICKUP,mc.player);});return "clicked";}; lcTank=function(){return lcTile(-1,149,0).getTankFluidAmount();}; lcCache=function(){return lcTile(1,149,0).getStoredCount();}; lcCob=function(p){return p.getInventory().countItem(lcI.COBBLESTONE);}; "ready"
+expect ^given true$ :: lcOn(function(p){return lcGive(p,0,lcLS.mcc$toModern(lcT("cofh.thermalexpansion.block.tank.BlockTank").tankBasic.copy()));})
+expect ^given true$ :: lcOn(function(p){return lcGive(p,1,lcLS.mcc$toModern(lcT("cofh.thermalexpansion.block.cache.BlockCache").cacheBasic.copy()));})
+wait 10
+shot te-items
+useat -1 148 0
+slot 1
+wait 5
+useat 1 148 0
+wait 10
+expect ^thermalexpansion:portable_tank thermalexpansion:cache_basic tank 0 cache 0$ :: lcOn(function(p){var l=server.overworld();return lcId(l,-1,149,0).toLowerCase()+" "+lcId(l,1,149,0).toLowerCase()+" tank "+lcTank()+" cache "+lcCache();})
+slot 0
+cmd /item replace entity @s hotbar.0 with minecraft:water_bucket
+wait 10
+useat -1 149 0
+wait 20
+expect ^tank 1000 hand 1 minecraft:bucket$ :: lcOn(function(p){return "tank "+lcTank()+" hand "+lcHand(p);})
+cmd /item replace entity @s hotbar.0 with minecraft:cobblestone 64
+cmd /item replace entity @s hotbar.5 with minecraft:cobblestone 10
+wait 30
+useat 1 149 0
+wait 30
+expect ^cache 64 hand empty carried 10$ :: lcOn(function(p){return "cache "+lcCache()+" hand "+lcHand(p)+" carried "+lcCob(p);})
+useat 1 149 0
+wait 30
+expect ^cache 74 carried 0$ :: lcOn(function(p){return "cache "+lcCache()+" carried "+lcCob(p);})
+shot te-full
+# as the original lit it, by its matrices (CoFHCore's renderItemOnBlockSide: 1/32 across the face, 1/1024 out of it, no GL_RESCALE_NORMAL): top and left at the limit, right 0.56
+expect ^faces top (0\.[89]\d|1\.\d\d) left (0\.[89]\d|1\.\d\d) right 0\.(4[89]|5\d|6[0-2])$ :: (function(){var i=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=i.getWidth(),h=i.getHeight(),f=function(cx,cy,rx,ry){var t=0,n=0;for(var x=Math.floor(w*(cx-rx));x<w*(cx+rx);x+=2)for(var y=Math.floor(h*(cy-ry));y<h*(cy+ry);y+=2){t+=(i.getPixelRGBA(x,y)>>8)&255;n++;}return (t/n/127).toFixed(2);},s='faces top '+f(0.265,0.412,0.018,0.012)+' left '+f(0.254,0.474,0.01,0.02)+' right '+f(0.303,0.475,0.01,0.02);i.close();return s;})()
+cmd /tp @s 1.5 149 -1.5 0 37
+wait 20
+button 0 1
+wait 20
+expect ^cache 73 carried 1$ :: lcOn(function(p){return "cache "+lcCache()+" carried "+lcCob(p);})
+cmd /clear @s
+cmd /item replace entity @s hotbar.0 with minecraft:bucket
+wait 20
+useat -1 149 0
+wait 20
+expect ^tank 0 hand 1 minecraft:water_bucket$ :: lcOn(function(p){return "tank "+lcTank()+" hand "+lcHand(p);})
+shot te-tank-empty
+logabsent NullPointerException

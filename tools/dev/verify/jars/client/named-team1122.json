@@ -1,0 +1,6 @@
+{"suite": "named-team1122",
+ "jars": [
+  {"line": ["1.12.2", "lctestnamed-1.0"], "file": "lctestnamed-1.0.jar", "generator": "gen_named_entities_mod.py", "sha512": "gen_named_entities_mod.py"},
+  {"line": [".", "easy_mob_farm-neoforge-1.21.1-11.2.0"], "file": "easy_mob_farm-neoforge-1.21.1-11.2.0.jar", "project": "crxsDbEo", "version": "kD2icdGb", "size": 923337, "sha1": "dea23def3e8e9c2f96b2018367993b651ea50b42", "sha512": "738ecd4953a344ecfc18d07d8fdb36de9c2d1e72aeb6c3f681ff2acbb43947f5ece993db4ba1acb57c5e6e1092f20ff0e8900ead95dc29d790be7aeae963770c", "url": "https://cdn.modrinth.com/data/crxsDbEo/versions/kD2icdGb/easy_mob_farm-neoforge-1.21.1-11.2.0.jar"}
+ ],
+ "missing": []}

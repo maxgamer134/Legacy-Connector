@@ -20,83 +20,83 @@
       0.8%              14  com.mojang.datafixers.optics.Adapter$$Lambda+0x00000200b409d528.776184473.apply
   layer methods that are the top frame (own cost, no callee):
       1.0%              19  legacyconnector.v1_12_2.net.minecraft.block.state.BlockStateContainer$StateImplementation.link
-      0.1%               1  org.kylepitcock.legacyconnector.loader.transform.Mc1201Hierarchy.minecraftAncestors
-      0.1%               1  org.kylepitcock.legacyconnector.loader.transform.Mc1201Hierarchy.collect
-      0.1%               1  org.kylepitcock.legacyconnector.loader.transform.ForgeApiRewrites1201.apply
-      0.1%               1  org.kylepitcock.legacyconnector.loader.mapping.SrgMojangTable.load
-      0.1%               1  org.kylepitcock.legacyconnector.vb1_7_3.BetaDeferredGenData.entityEntriesAfter
-      0.1%               1  org.kylepitcock.legacyconnector.loader.transform.PalladiumKubeJS1201.rewriteLegacyBuilderApi
-      0.1%               1  org.kylepitcock.legacyconnector.loader.transform.Forge1201Transformer.transform
-      0.1%               1  org.kylepitcock.legacyconnector.loader.transform.Datagen1201.apply
-      0.1%               1  org.kylepitcock.legacyconnector.core.flatten.VanillaFlattening.initBlocks
-      0.1%               1  org.kylepitcock.legacyconnector.core.flatten.VanillaFlattening.initItemIds
-      0.1%               1  org.kylepitcock.legacyconnector.core.flatten.VanillaFlattening.item
-      0.1%               1  org.kylepitcock.legacyconnector.loader.transform.SoftLink1201.resolve
+      0.1%               1  org.kylebeep.legacyconnector.loader.transform.Mc1201Hierarchy.minecraftAncestors
+      0.1%               1  org.kylebeep.legacyconnector.loader.transform.Mc1201Hierarchy.collect
+      0.1%               1  org.kylebeep.legacyconnector.loader.transform.ForgeApiRewrites1201.apply
+      0.1%               1  org.kylebeep.legacyconnector.loader.mapping.SrgMojangTable.load
+      0.1%               1  org.kylebeep.legacyconnector.vb1_7_3.BetaDeferredGenData.entityEntriesAfter
+      0.1%               1  org.kylebeep.legacyconnector.loader.transform.PalladiumKubeJS1201.rewriteLegacyBuilderApi
+      0.1%               1  org.kylebeep.legacyconnector.loader.transform.Forge1201Transformer.transform
+      0.1%               1  org.kylebeep.legacyconnector.loader.transform.Datagen1201.apply
+      0.1%               1  org.kylebeep.legacyconnector.core.flatten.VanillaFlattening.initBlocks
+      0.1%               1  org.kylebeep.legacyconnector.core.flatten.VanillaFlattening.initItemIds
+      0.1%               1  org.kylebeep.legacyconnector.core.flatten.VanillaFlattening.item
+      0.1%               1  org.kylebeep.legacyconnector.loader.transform.SoftLink1201.resolve
     ... with their direct caller:
       1.0%              19  legacyconnector.v1_12_2.net.minecraft.block.state.BlockStateContainer$StateImplementation.link  <-  legacyconnector.v1_12_2.net.minecraft.block.state.BlockStateContainer.<init>
-      0.1%               1  org.kylepitcock.legacyconnector.vb1_7_3.BetaDeferredGenData.entityEntriesAfter  <-  org.kylepitcock.legacyconnector.vb1_7_3.BetaDeferredGenEntities.replay
-      0.1%               1  org.kylepitcock.legacyconnector.loader.transform.PalladiumKubeJS1201.rewriteLegacyBuilderApi  <-  org.kylepitcock.legacyconnector.loader.transform.PalladiumKubeJS1201.apply
-      0.1%               1  org.kylepitcock.legacyconnector.loader.mapping.SrgMojangTable.load  <-  org.kylepitcock.legacyconnector.loader.transform.Forge1201Transformer.<init>
-      0.1%               1  org.kylepitcock.legacyconnector.core.flatten.VanillaFlattening.item  <-  org.kylepitcock.legacyconnector.v1_7_10.bridge.ItemBridge.vanillaItem
-      0.1%               1  org.kylepitcock.legacyconnector.loader.transform.Mc1201Hierarchy.collect  <-  org.kylepitcock.legacyconnector.loader.transform.Mc1201Hierarchy.minecraftAncestors
-      0.1%               1  org.kylepitcock.legacyconnector.loader.transform.Mc1201Hierarchy.minecraftAncestors  <-  org.kylepitcock.legacyconnector.loader.transform.Mc1201Migration.rewriteBody
-      0.1%               1  org.kylepitcock.legacyconnector.loader.transform.Forge1201Transformer.transform  <-  org.kylepitcock.legacyconnector.loader.transform.LegacyJarTransformer.transform
-      0.1%               1  org.kylepitcock.legacyconnector.loader.transform.Datagen1201.apply  <-  org.kylepitcock.legacyconnector.loader.transform.Forge1201Transformer.transform
-      0.1%               1  org.kylepitcock.legacyconnector.loader.transform.SoftLink1201.resolve  <-  org.kylepitcock.legacyconnector.loader.transform.SoftLink1201.fieldMissing
-      0.1%               1  org.kylepitcock.legacyconnector.core.flatten.VanillaFlattening.initItemIds  <-  org.kylepitcock.legacyconnector.core.flatten.VanillaFlattening.itemId
-      0.1%               1  org.kylepitcock.legacyconnector.core.flatten.VanillaFlattening.initBlocks  <-  org.kylepitcock.legacyconnector.core.flatten.VanillaFlattening.blockId
-      0.1%               1  org.kylepitcock.legacyconnector.loader.transform.ForgeApiRewrites1201.apply  <-  org.kylepitcock.legacyconnector.loader.transform.Forge1201Transformer.transform
+      0.1%               1  org.kylebeep.legacyconnector.vb1_7_3.BetaDeferredGenData.entityEntriesAfter  <-  org.kylebeep.legacyconnector.vb1_7_3.BetaDeferredGenEntities.replay
+      0.1%               1  org.kylebeep.legacyconnector.loader.transform.PalladiumKubeJS1201.rewriteLegacyBuilderApi  <-  org.kylebeep.legacyconnector.loader.transform.PalladiumKubeJS1201.apply
+      0.1%               1  org.kylebeep.legacyconnector.loader.mapping.SrgMojangTable.load  <-  org.kylebeep.legacyconnector.loader.transform.Forge1201Transformer.<init>
+      0.1%               1  org.kylebeep.legacyconnector.core.flatten.VanillaFlattening.item  <-  org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge.vanillaItem
+      0.1%               1  org.kylebeep.legacyconnector.loader.transform.Mc1201Hierarchy.collect  <-  org.kylebeep.legacyconnector.loader.transform.Mc1201Hierarchy.minecraftAncestors
+      0.1%               1  org.kylebeep.legacyconnector.loader.transform.Mc1201Hierarchy.minecraftAncestors  <-  org.kylebeep.legacyconnector.loader.transform.Mc1201Migration.rewriteBody
+      0.1%               1  org.kylebeep.legacyconnector.loader.transform.Forge1201Transformer.transform  <-  org.kylebeep.legacyconnector.loader.transform.LegacyJarTransformer.transform
+      0.1%               1  org.kylebeep.legacyconnector.loader.transform.Datagen1201.apply  <-  org.kylebeep.legacyconnector.loader.transform.Forge1201Transformer.transform
+      0.1%               1  org.kylebeep.legacyconnector.loader.transform.SoftLink1201.resolve  <-  org.kylebeep.legacyconnector.loader.transform.SoftLink1201.fieldMissing
+      0.1%               1  org.kylebeep.legacyconnector.core.flatten.VanillaFlattening.initItemIds  <-  org.kylebeep.legacyconnector.core.flatten.VanillaFlattening.itemId
+      0.1%               1  org.kylebeep.legacyconnector.core.flatten.VanillaFlattening.initBlocks  <-  org.kylebeep.legacyconnector.core.flatten.VanillaFlattening.blockId
+      0.1%               1  org.kylebeep.legacyconnector.loader.transform.ForgeApiRewrites1201.apply  <-  org.kylebeep.legacyconnector.loader.transform.Forge1201Transformer.transform
   innermost layer frame:
      86.5%           1,570  (none)
-      7.7%             139  org.kylepitcock.legacyconnector.core.flatten.VanillaFlattening.item
+      7.7%             139  org.kylebeep.legacyconnector.core.flatten.VanillaFlattening.item
       1.7%              31  legacyconnector.v1_12_2.net.minecraft.block.state.BlockStateContainer$StateImplementation.link
       0.6%              11  legacyconnector.v1_12_2.net.minecraft.block.state.BlockStateContainer$StateImplementation.buildPropertyValueTable
-      0.4%               7  org.kylepitcock.legacyconnector.core.flatten.VanillaFlattening.upgrade
-      0.3%               6  org.kylepitcock.legacyconnector.loader.transform.Forge1201Transformer.transform
-      0.3%               5  org.kylepitcock.legacyconnector.v1_12_2.bridge.Spawns1122.mobSettings
-      0.2%               4  org.kylepitcock.legacyconnector.loader.shim.ShimIndex.read
-      0.2%               3  org.kylepitcock.legacyconnector.loader.transform.Datagen1201.datagenName
-      0.2%               3  org.kylepitcock.legacyconnector.loader.mapping.SrgMojangTable.load
-      0.1%               2  org.kylepitcock.legacyconnector.core.DirectMemoryGuard.watch
-      0.1%               2  org.kylepitcock.legacyconnector.loader.transform.Mc1201Hierarchy.collect
-      0.1%               2  org.kylepitcock.legacyconnector.loader.transform.Mc1201Tables.renamedMember
-      0.1%               2  org.kylepitcock.legacyconnector.loader.LegacyModLocator.loadShimIndex
-      0.1%               2  org.kylepitcock.legacyconnector.loader.transform.SoftLink1201.resolve
-      0.1%               1  org.kylepitcock.legacyconnector.core.flatten.VanillaFlattening.modernised
+      0.4%               7  org.kylebeep.legacyconnector.core.flatten.VanillaFlattening.upgrade
+      0.3%               6  org.kylebeep.legacyconnector.loader.transform.Forge1201Transformer.transform
+      0.3%               5  org.kylebeep.legacyconnector.v1_12_2.bridge.Spawns1122.mobSettings
+      0.2%               4  org.kylebeep.legacyconnector.loader.shim.ShimIndex.read
+      0.2%               3  org.kylebeep.legacyconnector.loader.transform.Datagen1201.datagenName
+      0.2%               3  org.kylebeep.legacyconnector.loader.mapping.SrgMojangTable.load
+      0.1%               2  org.kylebeep.legacyconnector.core.DirectMemoryGuard.watch
+      0.1%               2  org.kylebeep.legacyconnector.loader.transform.Mc1201Hierarchy.collect
+      0.1%               2  org.kylebeep.legacyconnector.loader.transform.Mc1201Tables.renamedMember
+      0.1%               2  org.kylebeep.legacyconnector.loader.LegacyModLocator.loadShimIndex
+      0.1%               2  org.kylebeep.legacyconnector.loader.transform.SoftLink1201.resolve
+      0.1%               1  org.kylebeep.legacyconnector.core.flatten.VanillaFlattening.modernised
   outermost layer frame (inclusive entry):
-      8.3%             150  org.kylepitcock.legacyconnector.core.pack.GeneratedPack$1.openFull
-      2.0%              36  org.kylepitcock.legacyconnector.loader.LegacyModLocator.findCandidates
+      8.3%             150  org.kylebeep.legacyconnector.core.pack.GeneratedPack$1.openFull
+      2.0%              36  org.kylebeep.legacyconnector.loader.LegacyModLocator.findCandidates
       0.4%               8  legacyconnector.v1_7_10.net.minecraft.init.Items.<clinit>
       0.4%               8  legacyconnector.v1_7_10.net.minecraft.item.Item.<init>
-      0.4%               7  org.kylepitcock.legacyconnector.core.pack.GeneratedPack.<init>
-      0.3%               5  org.kylepitcock.legacyconnector.v1_7_10.bridge.ItemBridge.legacyDamage
-      0.2%               3  org.kylepitcock.legacyconnector.v1_7_10.bridge.ItemBridge.vanillaItem
-      0.2%               3  org.kylepitcock.legacyconnector.LegacyConnector$$Lambda+0x00000200b3e35e80.131126731.contribute
-      0.2%               3  org.kylepitcock.legacyconnector.v1_7_10.bridge.ItemBridge.initVanilla
-      0.2%               3  org.kylepitcock.legacyconnector.core.flatten.VanillaFlattening.item
-      0.1%               2  org.kylepitcock.legacyconnector.vb1_7_3.SelfTestB173$$Lambda+0x00000200b3e8d740.241499019.accept
-      0.1%               2  org.kylepitcock.legacyconnector.core.DirectMemoryGuard$$Lambda+0x00000200b3d6f680.424048166.run
+      0.4%               7  org.kylebeep.legacyconnector.core.pack.GeneratedPack.<init>
+      0.3%               5  org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge.legacyDamage
+      0.2%               3  org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge.vanillaItem
+      0.2%               3  org.kylebeep.legacyconnector.LegacyConnector$$Lambda+0x00000200b3e35e80.131126731.contribute
+      0.2%               3  org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge.initVanilla
+      0.2%               3  org.kylebeep.legacyconnector.core.flatten.VanillaFlattening.item
+      0.1%               2  org.kylebeep.legacyconnector.vb1_7_3.SelfTestB173$$Lambda+0x00000200b3e8d740.241499019.accept
+      0.1%               2  org.kylebeep.legacyconnector.core.DirectMemoryGuard$$Lambda+0x00000200b3d6f680.424048166.run
       0.1%               2  legacyconnector.v1_7_10.net.minecraft.item.ItemStack.getItemDamage
-      0.1%               2  org.kylepitcock.legacyconnector.LegacyConnector.<init>
-      0.1%               1  org.kylepitcock.legacyconnector.v1_7_10.bridge.OreDictBridge.registerVanillaDefaults
-      0.1%               1  org.kylepitcock.legacyconnector.v1_7_10.bridge.ItemBridge.vanillaReverse
+      0.1%               2  org.kylebeep.legacyconnector.LegacyConnector.<init>
+      0.1%               1  org.kylebeep.legacyconnector.v1_7_10.bridge.OreDictBridge.registerVanillaDefaults
+      0.1%               1  org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge.vanillaReverse
   entry <- caller outside the layer:
-      8.2%             148  org.kylepitcock.legacyconnector.core.pack.GeneratedPack$1.openFull  <-  net.minecraft.server.packs.repository.Pack.open
-      2.0%              36  org.kylepitcock.legacyconnector.loader.LegacyModLocator.findCandidates  <-  net.neoforged.fml.loading.moddiscovery.ModDiscoverer.discoverMods
+      8.2%             148  org.kylebeep.legacyconnector.core.pack.GeneratedPack$1.openFull  <-  net.minecraft.server.packs.repository.Pack.open
+      2.0%              36  org.kylebeep.legacyconnector.loader.LegacyModLocator.findCandidates  <-  net.neoforged.fml.loading.moddiscovery.ModDiscoverer.discoverMods
       0.4%               7  legacyconnector.v1_7_10.net.minecraft.item.Item.<init>  <-  java.lang.invoke.DirectMethodHandle$Holder.newInvokeSpecial
-      0.4%               7  org.kylepitcock.legacyconnector.core.pack.GeneratedPack.<init>  <-  (root)
+      0.4%               7  org.kylebeep.legacyconnector.core.pack.GeneratedPack.<init>  <-  (root)
       0.3%               6  legacyconnector.v1_7_10.net.minecraft.init.Items.<clinit>  <-  java.lang.Class.forName0
-      0.3%               5  org.kylepitcock.legacyconnector.v1_7_10.bridge.ItemBridge.legacyDamage  <-  (root)
-      0.2%               3  org.kylepitcock.legacyconnector.core.flatten.VanillaFlattening.item  <-  (root)
-      0.2%               3  org.kylepitcock.legacyconnector.v1_7_10.bridge.ItemBridge.vanillaItem  <-  (root)
-      0.2%               3  org.kylepitcock.legacyconnector.v1_7_10.bridge.ItemBridge.initVanilla  <-  (root)
-      0.2%               3  org.kylepitcock.legacyconnector.LegacyConnector$$Lambda+0x00000200b3e35e80.131126731.contribute  <-  (root)
-      0.1%               2  org.kylepitcock.legacyconnector.LegacyConnector.<init>  <-  java.lang.invoke.DirectMethodHandle$Holder.newInvokeSpecial
+      0.3%               5  org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge.legacyDamage  <-  (root)
+      0.2%               3  org.kylebeep.legacyconnector.core.flatten.VanillaFlattening.item  <-  (root)
+      0.2%               3  org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge.vanillaItem  <-  (root)
+      0.2%               3  org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge.initVanilla  <-  (root)
+      0.2%               3  org.kylebeep.legacyconnector.LegacyConnector$$Lambda+0x00000200b3e35e80.131126731.contribute  <-  (root)
+      0.1%               2  org.kylebeep.legacyconnector.LegacyConnector.<init>  <-  java.lang.invoke.DirectMethodHandle$Holder.newInvokeSpecial
       0.1%               2  legacyconnector.v1_7_10.net.minecraft.item.ItemStack.getItemDamage  <-  (root)
       0.1%               2  legacyconnector.v1_7_10.net.minecraft.init.Items.<clinit>  <-  (root)
-      0.1%               2  org.kylepitcock.legacyconnector.core.DirectMemoryGuard$$Lambda+0x00000200b3d6f680.424048166.run  <-  java.lang.Thread.runWith
-      0.1%               2  org.kylepitcock.legacyconnector.vb1_7_3.SelfTestB173$$Lambda+0x00000200b3e8d740.241499019.accept  <-  net.neoforged.bus.ConsumerEventHandler.invoke
-      0.1%               2  org.kylepitcock.legacyconnector.core.pack.GeneratedPack$1.openFull  <-  (root)
+      0.1%               2  org.kylebeep.legacyconnector.core.DirectMemoryGuard$$Lambda+0x00000200b3d6f680.424048166.run  <-  java.lang.Thread.runWith
+      0.1%               2  org.kylebeep.legacyconnector.vb1_7_3.SelfTestB173$$Lambda+0x00000200b3e8d740.241499019.accept  <-  net.neoforged.bus.ConsumerEventHandler.invoke
+      0.1%               2  org.kylebeep.legacyconnector.core.pack.GeneratedPack$1.openFull  <-  (root)
 
 ## CPU samples / loading: 553 samples; a layer frame on 42.9% of it
   top self frames:
@@ -118,81 +118,81 @@
       1.1%               6  java.util.function.Function.lambda$compose$0
   layer methods that are the top frame (own cost, no callee):
       3.4%              19  legacyconnector.v1_12_2.net.minecraft.block.state.BlockStateContainer$StateImplementation.link
-      0.2%               1  org.kylepitcock.legacyconnector.loader.transform.Mc1201Hierarchy.minecraftAncestors
-      0.2%               1  org.kylepitcock.legacyconnector.loader.transform.Mc1201Hierarchy.collect
-      0.2%               1  org.kylepitcock.legacyconnector.loader.transform.ForgeApiRewrites1201.apply
-      0.2%               1  org.kylepitcock.legacyconnector.loader.mapping.SrgMojangTable.load
-      0.2%               1  org.kylepitcock.legacyconnector.loader.transform.PalladiumKubeJS1201.rewriteLegacyBuilderApi
-      0.2%               1  org.kylepitcock.legacyconnector.loader.transform.Forge1201Transformer.transform
-      0.2%               1  org.kylepitcock.legacyconnector.loader.transform.Datagen1201.apply
-      0.2%               1  org.kylepitcock.legacyconnector.core.flatten.VanillaFlattening.initBlocks
-      0.2%               1  org.kylepitcock.legacyconnector.core.flatten.VanillaFlattening.initItemIds
-      0.2%               1  org.kylepitcock.legacyconnector.core.flatten.VanillaFlattening.item
-      0.2%               1  org.kylepitcock.legacyconnector.loader.transform.SoftLink1201.resolve
+      0.2%               1  org.kylebeep.legacyconnector.loader.transform.Mc1201Hierarchy.minecraftAncestors
+      0.2%               1  org.kylebeep.legacyconnector.loader.transform.Mc1201Hierarchy.collect
+      0.2%               1  org.kylebeep.legacyconnector.loader.transform.ForgeApiRewrites1201.apply
+      0.2%               1  org.kylebeep.legacyconnector.loader.mapping.SrgMojangTable.load
+      0.2%               1  org.kylebeep.legacyconnector.loader.transform.PalladiumKubeJS1201.rewriteLegacyBuilderApi
+      0.2%               1  org.kylebeep.legacyconnector.loader.transform.Forge1201Transformer.transform
+      0.2%               1  org.kylebeep.legacyconnector.loader.transform.Datagen1201.apply
+      0.2%               1  org.kylebeep.legacyconnector.core.flatten.VanillaFlattening.initBlocks
+      0.2%               1  org.kylebeep.legacyconnector.core.flatten.VanillaFlattening.initItemIds
+      0.2%               1  org.kylebeep.legacyconnector.core.flatten.VanillaFlattening.item
+      0.2%               1  org.kylebeep.legacyconnector.loader.transform.SoftLink1201.resolve
     ... with their direct caller:
       3.4%              19  legacyconnector.v1_12_2.net.minecraft.block.state.BlockStateContainer$StateImplementation.link  <-  legacyconnector.v1_12_2.net.minecraft.block.state.BlockStateContainer.<init>
-      0.2%               1  org.kylepitcock.legacyconnector.loader.transform.PalladiumKubeJS1201.rewriteLegacyBuilderApi  <-  org.kylepitcock.legacyconnector.loader.transform.PalladiumKubeJS1201.apply
-      0.2%               1  org.kylepitcock.legacyconnector.loader.mapping.SrgMojangTable.load  <-  org.kylepitcock.legacyconnector.loader.transform.Forge1201Transformer.<init>
-      0.2%               1  org.kylepitcock.legacyconnector.core.flatten.VanillaFlattening.item  <-  org.kylepitcock.legacyconnector.v1_7_10.bridge.ItemBridge.vanillaItem
-      0.2%               1  org.kylepitcock.legacyconnector.loader.transform.Mc1201Hierarchy.collect  <-  org.kylepitcock.legacyconnector.loader.transform.Mc1201Hierarchy.minecraftAncestors
-      0.2%               1  org.kylepitcock.legacyconnector.loader.transform.Mc1201Hierarchy.minecraftAncestors  <-  org.kylepitcock.legacyconnector.loader.transform.Mc1201Migration.rewriteBody
-      0.2%               1  org.kylepitcock.legacyconnector.loader.transform.Forge1201Transformer.transform  <-  org.kylepitcock.legacyconnector.loader.transform.LegacyJarTransformer.transform
-      0.2%               1  org.kylepitcock.legacyconnector.loader.transform.Datagen1201.apply  <-  org.kylepitcock.legacyconnector.loader.transform.Forge1201Transformer.transform
-      0.2%               1  org.kylepitcock.legacyconnector.loader.transform.SoftLink1201.resolve  <-  org.kylepitcock.legacyconnector.loader.transform.SoftLink1201.fieldMissing
-      0.2%               1  org.kylepitcock.legacyconnector.core.flatten.VanillaFlattening.initItemIds  <-  org.kylepitcock.legacyconnector.core.flatten.VanillaFlattening.itemId
-      0.2%               1  org.kylepitcock.legacyconnector.core.flatten.VanillaFlattening.initBlocks  <-  org.kylepitcock.legacyconnector.core.flatten.VanillaFlattening.blockId
-      0.2%               1  org.kylepitcock.legacyconnector.loader.transform.ForgeApiRewrites1201.apply  <-  org.kylepitcock.legacyconnector.loader.transform.Forge1201Transformer.transform
+      0.2%               1  org.kylebeep.legacyconnector.loader.transform.PalladiumKubeJS1201.rewriteLegacyBuilderApi  <-  org.kylebeep.legacyconnector.loader.transform.PalladiumKubeJS1201.apply
+      0.2%               1  org.kylebeep.legacyconnector.loader.mapping.SrgMojangTable.load  <-  org.kylebeep.legacyconnector.loader.transform.Forge1201Transformer.<init>
+      0.2%               1  org.kylebeep.legacyconnector.core.flatten.VanillaFlattening.item  <-  org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge.vanillaItem
+      0.2%               1  org.kylebeep.legacyconnector.loader.transform.Mc1201Hierarchy.collect  <-  org.kylebeep.legacyconnector.loader.transform.Mc1201Hierarchy.minecraftAncestors
+      0.2%               1  org.kylebeep.legacyconnector.loader.transform.Mc1201Hierarchy.minecraftAncestors  <-  org.kylebeep.legacyconnector.loader.transform.Mc1201Migration.rewriteBody
+      0.2%               1  org.kylebeep.legacyconnector.loader.transform.Forge1201Transformer.transform  <-  org.kylebeep.legacyconnector.loader.transform.LegacyJarTransformer.transform
+      0.2%               1  org.kylebeep.legacyconnector.loader.transform.Datagen1201.apply  <-  org.kylebeep.legacyconnector.loader.transform.Forge1201Transformer.transform
+      0.2%               1  org.kylebeep.legacyconnector.loader.transform.SoftLink1201.resolve  <-  org.kylebeep.legacyconnector.loader.transform.SoftLink1201.fieldMissing
+      0.2%               1  org.kylebeep.legacyconnector.core.flatten.VanillaFlattening.initItemIds  <-  org.kylebeep.legacyconnector.core.flatten.VanillaFlattening.itemId
+      0.2%               1  org.kylebeep.legacyconnector.core.flatten.VanillaFlattening.initBlocks  <-  org.kylebeep.legacyconnector.core.flatten.VanillaFlattening.blockId
+      0.2%               1  org.kylebeep.legacyconnector.loader.transform.ForgeApiRewrites1201.apply  <-  org.kylebeep.legacyconnector.loader.transform.Forge1201Transformer.transform
   innermost layer frame:
      57.1%             316  (none)
-     25.1%             139  org.kylepitcock.legacyconnector.core.flatten.VanillaFlattening.item
+     25.1%             139  org.kylebeep.legacyconnector.core.flatten.VanillaFlattening.item
       5.6%              31  legacyconnector.v1_12_2.net.minecraft.block.state.BlockStateContainer$StateImplementation.link
       2.0%              11  legacyconnector.v1_12_2.net.minecraft.block.state.BlockStateContainer$StateImplementation.buildPropertyValueTable
-      1.3%               7  org.kylepitcock.legacyconnector.core.flatten.VanillaFlattening.upgrade
-      1.1%               6  org.kylepitcock.legacyconnector.loader.transform.Forge1201Transformer.transform
-      0.9%               5  org.kylepitcock.legacyconnector.v1_12_2.bridge.Spawns1122.mobSettings
-      0.7%               4  org.kylepitcock.legacyconnector.loader.shim.ShimIndex.read
-      0.5%               3  org.kylepitcock.legacyconnector.loader.transform.Datagen1201.datagenName
-      0.5%               3  org.kylepitcock.legacyconnector.loader.mapping.SrgMojangTable.load
-      0.4%               2  org.kylepitcock.legacyconnector.loader.transform.Mc1201Hierarchy.collect
-      0.4%               2  org.kylepitcock.legacyconnector.loader.transform.Mc1201Tables.renamedMember
-      0.4%               2  org.kylepitcock.legacyconnector.loader.LegacyModLocator.loadShimIndex
-      0.4%               2  org.kylepitcock.legacyconnector.loader.transform.SoftLink1201.resolve
-      0.2%               1  org.kylepitcock.legacyconnector.core.flatten.VanillaFlattening.modernised
-      0.2%               1  org.kylepitcock.legacyconnector.loader.transform.Mc1201Hierarchy.minecraftAncestors
+      1.3%               7  org.kylebeep.legacyconnector.core.flatten.VanillaFlattening.upgrade
+      1.1%               6  org.kylebeep.legacyconnector.loader.transform.Forge1201Transformer.transform
+      0.9%               5  org.kylebeep.legacyconnector.v1_12_2.bridge.Spawns1122.mobSettings
+      0.7%               4  org.kylebeep.legacyconnector.loader.shim.ShimIndex.read
+      0.5%               3  org.kylebeep.legacyconnector.loader.transform.Datagen1201.datagenName
+      0.5%               3  org.kylebeep.legacyconnector.loader.mapping.SrgMojangTable.load
+      0.4%               2  org.kylebeep.legacyconnector.loader.transform.Mc1201Hierarchy.collect
+      0.4%               2  org.kylebeep.legacyconnector.loader.transform.Mc1201Tables.renamedMember
+      0.4%               2  org.kylebeep.legacyconnector.loader.LegacyModLocator.loadShimIndex
+      0.4%               2  org.kylebeep.legacyconnector.loader.transform.SoftLink1201.resolve
+      0.2%               1  org.kylebeep.legacyconnector.core.flatten.VanillaFlattening.modernised
+      0.2%               1  org.kylebeep.legacyconnector.loader.transform.Mc1201Hierarchy.minecraftAncestors
   outermost layer frame (inclusive entry):
-     27.1%             150  org.kylepitcock.legacyconnector.core.pack.GeneratedPack$1.openFull
-      6.5%              36  org.kylepitcock.legacyconnector.loader.LegacyModLocator.findCandidates
+     27.1%             150  org.kylebeep.legacyconnector.core.pack.GeneratedPack$1.openFull
+      6.5%              36  org.kylebeep.legacyconnector.loader.LegacyModLocator.findCandidates
       1.4%               8  legacyconnector.v1_7_10.net.minecraft.init.Items.<clinit>
       1.4%               8  legacyconnector.v1_7_10.net.minecraft.item.Item.<init>
-      1.3%               7  org.kylepitcock.legacyconnector.core.pack.GeneratedPack.<init>
-      0.9%               5  org.kylepitcock.legacyconnector.v1_7_10.bridge.ItemBridge.legacyDamage
-      0.5%               3  org.kylepitcock.legacyconnector.core.flatten.VanillaFlattening.item
-      0.5%               3  org.kylepitcock.legacyconnector.v1_7_10.bridge.ItemBridge.vanillaItem
-      0.5%               3  org.kylepitcock.legacyconnector.LegacyConnector$$Lambda+0x00000200b3e35e80.131126731.contribute
-      0.5%               3  org.kylepitcock.legacyconnector.v1_7_10.bridge.ItemBridge.initVanilla
+      1.3%               7  org.kylebeep.legacyconnector.core.pack.GeneratedPack.<init>
+      0.9%               5  org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge.legacyDamage
+      0.5%               3  org.kylebeep.legacyconnector.core.flatten.VanillaFlattening.item
+      0.5%               3  org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge.vanillaItem
+      0.5%               3  org.kylebeep.legacyconnector.LegacyConnector$$Lambda+0x00000200b3e35e80.131126731.contribute
+      0.5%               3  org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge.initVanilla
       0.4%               2  legacyconnector.v1_7_10.net.minecraft.item.ItemStack.getItemDamage
-      0.4%               2  org.kylepitcock.legacyconnector.LegacyConnector.<init>
-      0.2%               1  org.kylepitcock.legacyconnector.v1_7_10.bridge.OreDictBridge.registerVanillaDefaults
-      0.2%               1  org.kylepitcock.legacyconnector.v1_7_10.bridge.ItemBridge.vanillaReverse
+      0.4%               2  org.kylebeep.legacyconnector.LegacyConnector.<init>
+      0.2%               1  org.kylebeep.legacyconnector.v1_7_10.bridge.OreDictBridge.registerVanillaDefaults
+      0.2%               1  org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge.vanillaReverse
       0.2%               1  legacyconnector.v1_7_10.net.minecraft.item.ItemSeeds.<init>
-      0.2%               1  org.kylepitcock.legacyconnector.v1_7_10.bridge.RecipeBridge.generateTags
+      0.2%               1  org.kylebeep.legacyconnector.v1_7_10.bridge.RecipeBridge.generateTags
   entry <- caller outside the layer:
-     26.8%             148  org.kylepitcock.legacyconnector.core.pack.GeneratedPack$1.openFull  <-  net.minecraft.server.packs.repository.Pack.open
-      6.5%              36  org.kylepitcock.legacyconnector.loader.LegacyModLocator.findCandidates  <-  net.neoforged.fml.loading.moddiscovery.ModDiscoverer.discoverMods
-      1.3%               7  org.kylepitcock.legacyconnector.core.pack.GeneratedPack.<init>  <-  (root)
+     26.8%             148  org.kylebeep.legacyconnector.core.pack.GeneratedPack$1.openFull  <-  net.minecraft.server.packs.repository.Pack.open
+      6.5%              36  org.kylebeep.legacyconnector.loader.LegacyModLocator.findCandidates  <-  net.neoforged.fml.loading.moddiscovery.ModDiscoverer.discoverMods
+      1.3%               7  org.kylebeep.legacyconnector.core.pack.GeneratedPack.<init>  <-  (root)
       1.3%               7  legacyconnector.v1_7_10.net.minecraft.item.Item.<init>  <-  java.lang.invoke.DirectMethodHandle$Holder.newInvokeSpecial
       1.1%               6  legacyconnector.v1_7_10.net.minecraft.init.Items.<clinit>  <-  java.lang.Class.forName0
-      0.9%               5  org.kylepitcock.legacyconnector.v1_7_10.bridge.ItemBridge.legacyDamage  <-  (root)
-      0.5%               3  org.kylepitcock.legacyconnector.v1_7_10.bridge.ItemBridge.initVanilla  <-  (root)
-      0.5%               3  org.kylepitcock.legacyconnector.LegacyConnector$$Lambda+0x00000200b3e35e80.131126731.contribute  <-  (root)
-      0.5%               3  org.kylepitcock.legacyconnector.core.flatten.VanillaFlattening.item  <-  (root)
-      0.5%               3  org.kylepitcock.legacyconnector.v1_7_10.bridge.ItemBridge.vanillaItem  <-  (root)
-      0.4%               2  org.kylepitcock.legacyconnector.core.pack.GeneratedPack$1.openFull  <-  (root)
-      0.4%               2  org.kylepitcock.legacyconnector.LegacyConnector.<init>  <-  java.lang.invoke.DirectMethodHandle$Holder.newInvokeSpecial
+      0.9%               5  org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge.legacyDamage  <-  (root)
+      0.5%               3  org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge.initVanilla  <-  (root)
+      0.5%               3  org.kylebeep.legacyconnector.LegacyConnector$$Lambda+0x00000200b3e35e80.131126731.contribute  <-  (root)
+      0.5%               3  org.kylebeep.legacyconnector.core.flatten.VanillaFlattening.item  <-  (root)
+      0.5%               3  org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge.vanillaItem  <-  (root)
+      0.4%               2  org.kylebeep.legacyconnector.core.pack.GeneratedPack$1.openFull  <-  (root)
+      0.4%               2  org.kylebeep.legacyconnector.LegacyConnector.<init>  <-  java.lang.invoke.DirectMethodHandle$Holder.newInvokeSpecial
       0.4%               2  legacyconnector.v1_7_10.net.minecraft.item.ItemStack.getItemDamage  <-  (root)
       0.4%               2  legacyconnector.v1_7_10.net.minecraft.init.Items.<clinit>  <-  (root)
       0.2%               1  legacyconnector.v1_20_1.net.minecraftforge.network.event.EventNetworkChannel.registerObject  <-  cofh.lib.common.network.PacketHandler.<init>
-      0.2%               1  org.kylepitcock.legacyconnector.v1_7_10.bridge.OreDictBridge.registerVanillaDefaults  <-  (root)
+      0.2%               1  org.kylebeep.legacyconnector.v1_7_10.bridge.OreDictBridge.registerVanillaDefaults  <-  (root)
 
 ## CPU samples / other: 39 samples; a layer frame on 5.1% of it
   top self frames:
@@ -216,11 +216,11 @@
     ... with their direct caller:
   innermost layer frame:
      94.9%              37  (none)
-      5.1%               2  org.kylepitcock.legacyconnector.core.DirectMemoryGuard.watch
+      5.1%               2  org.kylebeep.legacyconnector.core.DirectMemoryGuard.watch
   outermost layer frame (inclusive entry):
-      5.1%               2  org.kylepitcock.legacyconnector.core.DirectMemoryGuard$$Lambda+0x00000200b3d6f680.424048166.run
+      5.1%               2  org.kylebeep.legacyconnector.core.DirectMemoryGuard$$Lambda+0x00000200b3d6f680.424048166.run
   entry <- caller outside the layer:
-      5.1%               2  org.kylepitcock.legacyconnector.core.DirectMemoryGuard$$Lambda+0x00000200b3d6f680.424048166.run  <-  java.lang.Thread.runWith
+      5.1%               2  org.kylebeep.legacyconnector.core.DirectMemoryGuard$$Lambda+0x00000200b3d6f680.424048166.run  <-  java.lang.Thread.runWith
 
 ## CPU samples / server: 78 samples; a layer frame on 5.1% of it
   top self frames:
@@ -241,23 +241,23 @@
       2.6%               2  net.minecraft.world.level.chunk.PalettedContainer.pack
       2.6%               2  org.objectweb.asm.ClassReader.readCode
   layer methods that are the top frame (own cost, no callee):
-      1.3%               1  org.kylepitcock.legacyconnector.vb1_7_3.BetaDeferredGenData.entityEntriesAfter
+      1.3%               1  org.kylebeep.legacyconnector.vb1_7_3.BetaDeferredGenData.entityEntriesAfter
     ... with their direct caller:
-      1.3%               1  org.kylepitcock.legacyconnector.vb1_7_3.BetaDeferredGenData.entityEntriesAfter  <-  org.kylepitcock.legacyconnector.vb1_7_3.BetaDeferredGenEntities.replay
+      1.3%               1  org.kylebeep.legacyconnector.vb1_7_3.BetaDeferredGenData.entityEntriesAfter  <-  org.kylebeep.legacyconnector.vb1_7_3.BetaDeferredGenEntities.replay
   innermost layer frame:
      94.9%              74  (none)
-      1.3%               1  org.kylepitcock.legacyconnector.vb1_7_3.BetaDeferredGenData.entityEntriesAfter
-      1.3%               1  org.kylepitcock.legacyconnector.compat.b173.BlockFamiliesSelfTest.run
-      1.3%               1  org.kylepitcock.legacyconnector.v1_20_1.Forge1201Runtime.onServerTickPost
-      1.3%               1  org.kylepitcock.legacyconnector.vb1_7_3.SelfTestB173.guis
+      1.3%               1  org.kylebeep.legacyconnector.vb1_7_3.BetaDeferredGenData.entityEntriesAfter
+      1.3%               1  org.kylebeep.legacyconnector.compat.b173.BlockFamiliesSelfTest.run
+      1.3%               1  org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime.onServerTickPost
+      1.3%               1  org.kylebeep.legacyconnector.vb1_7_3.SelfTestB173.guis
   outermost layer frame (inclusive entry):
-      2.6%               2  org.kylepitcock.legacyconnector.vb1_7_3.SelfTestB173$$Lambda+0x00000200b3e8d740.241499019.accept
-      1.3%               1  org.kylepitcock.legacyconnector.vb1_7_3.BetaDeferredGenEntities$$Lambda+0x00000200b3e2e7e0.1235568951.accept
-      1.3%               1  org.kylepitcock.legacyconnector.v1_20_1.Forge1201Runtime$$Lambda+0x00000200b3d62ed0.653802823.accept
+      2.6%               2  org.kylebeep.legacyconnector.vb1_7_3.SelfTestB173$$Lambda+0x00000200b3e8d740.241499019.accept
+      1.3%               1  org.kylebeep.legacyconnector.vb1_7_3.BetaDeferredGenEntities$$Lambda+0x00000200b3e2e7e0.1235568951.accept
+      1.3%               1  org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime$$Lambda+0x00000200b3d62ed0.653802823.accept
   entry <- caller outside the layer:
-      2.6%               2  org.kylepitcock.legacyconnector.vb1_7_3.SelfTestB173$$Lambda+0x00000200b3e8d740.241499019.accept  <-  net.neoforged.bus.ConsumerEventHandler.invoke
-      1.3%               1  org.kylepitcock.legacyconnector.vb1_7_3.BetaDeferredGenEntities$$Lambda+0x00000200b3e2e7e0.1235568951.accept  <-  net.neoforged.bus.ConsumerEventHandler.invoke
-      1.3%               1  org.kylepitcock.legacyconnector.v1_20_1.Forge1201Runtime$$Lambda+0x00000200b3d62ed0.653802823.accept  <-  net.neoforged.bus.ConsumerEventHandler.invoke
+      2.6%               2  org.kylebeep.legacyconnector.vb1_7_3.SelfTestB173$$Lambda+0x00000200b3e8d740.241499019.accept  <-  net.neoforged.bus.ConsumerEventHandler.invoke
+      1.3%               1  org.kylebeep.legacyconnector.vb1_7_3.BetaDeferredGenEntities$$Lambda+0x00000200b3e2e7e0.1235568951.accept  <-  net.neoforged.bus.ConsumerEventHandler.invoke
+      1.3%               1  org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime$$Lambda+0x00000200b3d62ed0.653802823.accept  <-  net.neoforged.bus.ConsumerEventHandler.invoke
 
 ## CPU samples / worker: 1,145 samples; a layer frame on 0.2% of it
   top self frames:
@@ -281,14 +281,14 @@
     ... with their direct caller:
   innermost layer frame:
      99.8%           1,143  (none)
-      0.1%               1  org.kylepitcock.legacyconnector.v1_12_2.bridge.LootTables1122.onLoad
-      0.1%               1  org.kylepitcock.legacyconnector.core.worldgen.InPlaceStructureGuard.boxes
+      0.1%               1  org.kylebeep.legacyconnector.v1_12_2.bridge.LootTables1122.onLoad
+      0.1%               1  org.kylebeep.legacyconnector.core.worldgen.InPlaceStructureGuard.boxes
   outermost layer frame (inclusive entry):
-      0.1%               1  org.kylepitcock.legacyconnector.core.worldgen.LegacyWorldGenFeature.place
-      0.1%               1  org.kylepitcock.legacyconnector.v1_12_2.bridge.LootTables1122$$Lambda+0x00000200b3e02cb8.1062041111.accept
+      0.1%               1  org.kylebeep.legacyconnector.core.worldgen.LegacyWorldGenFeature.place
+      0.1%               1  org.kylebeep.legacyconnector.v1_12_2.bridge.LootTables1122$$Lambda+0x00000200b3e02cb8.1062041111.accept
   entry <- caller outside the layer:
-      0.1%               1  org.kylepitcock.legacyconnector.core.worldgen.LegacyWorldGenFeature.place  <-  net.minecraft.world.level.levelgen.feature.Feature.place
-      0.1%               1  org.kylepitcock.legacyconnector.v1_12_2.bridge.LootTables1122$$Lambda+0x00000200b3e02cb8.1062041111.accept  <-  net.neoforged.bus.ConsumerEventHandler$WithPredicate.invoke
+      0.1%               1  org.kylebeep.legacyconnector.core.worldgen.LegacyWorldGenFeature.place  <-  net.minecraft.world.level.levelgen.feature.Feature.place
+      0.1%               1  org.kylebeep.legacyconnector.v1_12_2.bridge.LootTables1122$$Lambda+0x00000200b3e02cb8.1062041111.accept  <-  net.neoforged.bus.ConsumerEventHandler$WithPredicate.invoke
 
 ## Allocation (sampled weight) / ALL: 16,007,576,136 bytes; a layer frame on 21.5% of it
   top self frames:
@@ -310,71 +310,71 @@
       1.1%     170,015,176  java.util.HashMap.newNode
   layer methods that are the top frame (own cost, no callee):
       0.1%       8,385,648  legacyconnector.v1_12_2.net.minecraft.block.state.BlockStateContainer$StateImplementation.buildPropertyValueTable
-      0.0%       6,288,552  org.kylepitcock.legacyconnector.loader.transform.Mc1201Hierarchy.supers
+      0.0%       6,288,552  org.kylebeep.legacyconnector.loader.transform.Mc1201Hierarchy.supers
       0.0%         827,544  legacyconnector.vb1_7_3.net.minecraft.block.Block.<clinit>
       0.0%           1,448  legacyconnector.v1_12_2.net.minecraft.block.state.BlockStateContainer$StateImplementation.<init>
-      0.0%           1,448  org.kylepitcock.legacyconnector.loader.shim.ClassInfo.<init>
-      0.0%              40  org.kylepitcock.legacyconnector.core.DirectMemoryGuard.watch
+      0.0%           1,448  org.kylebeep.legacyconnector.loader.shim.ClassInfo.<init>
+      0.0%              40  org.kylebeep.legacyconnector.core.DirectMemoryGuard.watch
     ... with their direct caller:
       0.1%       8,385,648  legacyconnector.v1_12_2.net.minecraft.block.state.BlockStateContainer$StateImplementation.buildPropertyValueTable  <-  legacyconnector.v1_12_2.net.minecraft.block.state.BlockStateContainer.<init>
-      0.0%       2,097,448  org.kylepitcock.legacyconnector.loader.transform.Mc1201Hierarchy.supers  <-  org.kylepitcock.legacyconnector.loader.transform.Mc1201Hierarchy.collect
-      0.0%       2,096,576  org.kylepitcock.legacyconnector.loader.transform.Mc1201Hierarchy.supers  <-  org.kylepitcock.legacyconnector.loader.transform.Mc1201Hierarchy.walk
-      0.0%       2,094,528  org.kylepitcock.legacyconnector.loader.transform.Mc1201Hierarchy.supers  <-  org.kylepitcock.legacyconnector.loader.transform.SoftLink1201.resolve
-      0.0%         827,544  legacyconnector.vb1_7_3.net.minecraft.block.Block.<clinit>  <-  org.kylepitcock.legacyconnector.vb1_7_3.StacksB173.modernItem
+      0.0%       2,097,448  org.kylebeep.legacyconnector.loader.transform.Mc1201Hierarchy.supers  <-  org.kylebeep.legacyconnector.loader.transform.Mc1201Hierarchy.collect
+      0.0%       2,096,576  org.kylebeep.legacyconnector.loader.transform.Mc1201Hierarchy.supers  <-  org.kylebeep.legacyconnector.loader.transform.Mc1201Hierarchy.walk
+      0.0%       2,094,528  org.kylebeep.legacyconnector.loader.transform.Mc1201Hierarchy.supers  <-  org.kylebeep.legacyconnector.loader.transform.SoftLink1201.resolve
+      0.0%         827,544  legacyconnector.vb1_7_3.net.minecraft.block.Block.<clinit>  <-  org.kylebeep.legacyconnector.vb1_7_3.StacksB173.modernItem
       0.0%           1,448  legacyconnector.v1_12_2.net.minecraft.block.state.BlockStateContainer$StateImplementation.<init>  <-  legacyconnector.v1_12_2.net.minecraft.block.state.BlockStateContainer.createState
-      0.0%           1,448  org.kylepitcock.legacyconnector.loader.shim.ClassInfo.<init>  <-  org.kylepitcock.legacyconnector.loader.shim.ShimIndex.read
-      0.0%              40  org.kylepitcock.legacyconnector.core.DirectMemoryGuard.watch  <-  org.kylepitcock.legacyconnector.core.DirectMemoryGuard.lambda$start$1
+      0.0%           1,448  org.kylebeep.legacyconnector.loader.shim.ClassInfo.<init>  <-  org.kylebeep.legacyconnector.loader.shim.ShimIndex.read
+      0.0%              40  org.kylebeep.legacyconnector.core.DirectMemoryGuard.watch  <-  org.kylebeep.legacyconnector.core.DirectMemoryGuard.lambda$start$1
   innermost layer frame:
      78.5%  12,560,653,616  (none)
-     13.0%   2,086,542,008  org.kylepitcock.legacyconnector.core.flatten.VanillaFlattening.item
-      2.1%     332,946,136  org.kylepitcock.legacyconnector.core.flatten.VanillaFlattening.upgrade
+     13.0%   2,086,542,008  org.kylebeep.legacyconnector.core.flatten.VanillaFlattening.item
+      2.1%     332,946,136  org.kylebeep.legacyconnector.core.flatten.VanillaFlattening.upgrade
       0.8%     126,214,240  legacyconnector.v1_12_2.net.minecraft.world.Teleporter.<init>
-      0.5%      86,803,440  org.kylepitcock.legacyconnector.loader.transform.Forge1201Transformer.transform
+      0.5%      86,803,440  org.kylebeep.legacyconnector.loader.transform.Forge1201Transformer.transform
       0.5%      83,853,568  legacyconnector.v1_12_2.net.minecraft.block.state.BlockStateContainer$StateImplementation.buildPropertyValueTable
       0.4%      69,176,480  legacyconnector.v1_12_2.net.minecraft.block.state.BlockStateContainer$StateImplementation.link
-      0.4%      62,888,184  org.kylepitcock.legacyconnector.v1_12_2.bridge.Spawns1122.mobSettings
-      0.3%      46,109,160  org.kylepitcock.legacyconnector.loader.shim.ShimIndex.read
-      0.3%      42,447,648  org.kylepitcock.legacyconnector.v1_12_2.bridge.CoremodSites1122.<clinit>
-      0.3%      40,920,632  org.kylepitcock.legacyconnector.loader.mapping.SrgMojangTable.load
-      0.2%      29,288,824  org.kylepitcock.legacyconnector.loader.transform.Forge1201Transformer.scan
-      0.2%      28,574,360  org.kylepitcock.legacyconnector.loader.transform.Mc1201Tables.renamedMember
-      0.2%      27,249,800  org.kylepitcock.legacyconnector.loader.transform.Mc1201Hierarchy.supers
-      0.1%      18,864,880  org.kylepitcock.legacyconnector.loader.transform.SoftLink1201.resolve
-      0.1%      18,309,384  org.kylepitcock.legacyconnector.loader.transform.McMembers1201.lines
+      0.4%      62,888,184  org.kylebeep.legacyconnector.v1_12_2.bridge.Spawns1122.mobSettings
+      0.3%      46,109,160  org.kylebeep.legacyconnector.loader.shim.ShimIndex.read
+      0.3%      42,447,648  org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSites1122.<clinit>
+      0.3%      40,920,632  org.kylebeep.legacyconnector.loader.mapping.SrgMojangTable.load
+      0.2%      29,288,824  org.kylebeep.legacyconnector.loader.transform.Forge1201Transformer.scan
+      0.2%      28,574,360  org.kylebeep.legacyconnector.loader.transform.Mc1201Tables.renamedMember
+      0.2%      27,249,800  org.kylebeep.legacyconnector.loader.transform.Mc1201Hierarchy.supers
+      0.1%      18,864,880  org.kylebeep.legacyconnector.loader.transform.SoftLink1201.resolve
+      0.1%      18,309,384  org.kylebeep.legacyconnector.loader.transform.McMembers1201.lines
   outermost layer frame (inclusive entry):
-     13.0%   2,073,855,160  org.kylepitcock.legacyconnector.core.pack.GeneratedPack$1.openFull
-      2.7%     437,464,048  org.kylepitcock.legacyconnector.loader.LegacyModLocator.findCandidates
+     13.0%   2,073,855,160  org.kylebeep.legacyconnector.core.pack.GeneratedPack$1.openFull
+      2.7%     437,464,048  org.kylebeep.legacyconnector.loader.LegacyModLocator.findCandidates
       1.0%     157,219,016  legacyconnector.v1_7_10.net.minecraft.item.ItemShears.<init>
-      0.8%     126,214,240  org.kylepitcock.legacyconnector.v1_12_2.bridge.WorldEvents1122$$Lambda+0x00000200b3dc92e8.914855268.accept
-      0.3%      54,629,160  org.kylepitcock.legacyconnector.LegacyConnector.<init>
+      0.8%     126,214,240  org.kylebeep.legacyconnector.v1_12_2.bridge.WorldEvents1122$$Lambda+0x00000200b3dc92e8.914855268.accept
+      0.3%      54,629,160  org.kylebeep.legacyconnector.LegacyConnector.<init>
       0.3%      50,313,888  legacyconnector.v1_7_10.net.minecraft.item.Item.<init>
-      0.3%      48,601,504  org.kylepitcock.legacyconnector.v1_12_2.bridge.CoremodSites1122.<clinit>
-      0.3%      43,027,992  org.kylepitcock.legacyconnector.core.pack.GeneratedPack.<init>
-      0.3%      41,927,024  org.kylepitcock.legacyconnector.v1_7_10.bridge.ItemBridge.vanillaItem
+      0.3%      48,601,504  org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSites1122.<clinit>
+      0.3%      43,027,992  org.kylebeep.legacyconnector.core.pack.GeneratedPack.<init>
+      0.3%      41,927,024  org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge.vanillaItem
       0.2%      39,823,776  legacyconnector.v1_7_10.net.minecraftforge.oredict.OreDictionary.<clinit>
-      0.2%      35,533,416  org.kylepitcock.legacyconnector.vb1_7_3.SelfTestB173$$Lambda+0x00000200b3e8d740.241499019.accept
+      0.2%      35,533,416  org.kylebeep.legacyconnector.vb1_7_3.SelfTestB173$$Lambda+0x00000200b3e8d740.241499019.accept
       0.2%      29,350,832  legacyconnector.v1_7_10.net.minecraft.item.ItemStack.getItemDamage
-      0.2%      29,349,040  org.kylepitcock.legacyconnector.v1_7_10.bridge.OreDictBridge.reg
-      0.2%      26,705,808  org.kylepitcock.legacyconnector.v1_7_10.bridge.OreDictBridge.registerVanillaDefaults
-      0.1%      20,963,360  org.kylepitcock.legacyconnector.v1_7_10.bridge.RecipeBridge.generate
+      0.2%      29,349,040  org.kylebeep.legacyconnector.v1_7_10.bridge.OreDictBridge.reg
+      0.2%      26,705,808  org.kylebeep.legacyconnector.v1_7_10.bridge.OreDictBridge.registerVanillaDefaults
+      0.1%      20,963,360  org.kylebeep.legacyconnector.v1_7_10.bridge.RecipeBridge.generate
       0.1%      18,866,256  legacyconnector.v1_7_10.net.minecraft.init.Items.<clinit>
   entry <- caller outside the layer:
-     12.9%   2,057,082,904  org.kylepitcock.legacyconnector.core.pack.GeneratedPack$1.openFull  <-  net.minecraft.server.packs.repository.Pack.open
-      2.7%     437,464,048  org.kylepitcock.legacyconnector.loader.LegacyModLocator.findCandidates  <-  net.neoforged.fml.loading.moddiscovery.ModDiscoverer.discoverMods
+     12.9%   2,057,082,904  org.kylebeep.legacyconnector.core.pack.GeneratedPack$1.openFull  <-  net.minecraft.server.packs.repository.Pack.open
+      2.7%     437,464,048  org.kylebeep.legacyconnector.loader.LegacyModLocator.findCandidates  <-  net.neoforged.fml.loading.moddiscovery.ModDiscoverer.discoverMods
       1.0%     157,219,016  legacyconnector.v1_7_10.net.minecraft.item.ItemShears.<init>  <-  java.lang.invoke.DirectMethodHandle$Holder.newInvokeSpecial
-      0.8%     126,214,240  org.kylepitcock.legacyconnector.v1_12_2.bridge.WorldEvents1122$$Lambda+0x00000200b3dc92e8.914855268.accept  <-  net.neoforged.bus.ConsumerEventHandler.invoke
-      0.3%      54,629,160  org.kylepitcock.legacyconnector.LegacyConnector.<init>  <-  java.lang.invoke.DirectMethodHandle$Holder.newInvokeSpecial
-      0.3%      48,601,504  org.kylepitcock.legacyconnector.v1_12_2.bridge.CoremodSites1122.<clinit>  <-  net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase.handler$zkh000$legacyconnector$coremodCollision
-      0.3%      43,027,992  org.kylepitcock.legacyconnector.core.pack.GeneratedPack.<init>  <-  (root)
-      0.3%      41,927,024  org.kylepitcock.legacyconnector.v1_7_10.bridge.ItemBridge.vanillaItem  <-  (root)
+      0.8%     126,214,240  org.kylebeep.legacyconnector.v1_12_2.bridge.WorldEvents1122$$Lambda+0x00000200b3dc92e8.914855268.accept  <-  net.neoforged.bus.ConsumerEventHandler.invoke
+      0.3%      54,629,160  org.kylebeep.legacyconnector.LegacyConnector.<init>  <-  java.lang.invoke.DirectMethodHandle$Holder.newInvokeSpecial
+      0.3%      48,601,504  org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSites1122.<clinit>  <-  net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase.handler$zkh000$legacyconnector$coremodCollision
+      0.3%      43,027,992  org.kylebeep.legacyconnector.core.pack.GeneratedPack.<init>  <-  (root)
+      0.3%      41,927,024  org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge.vanillaItem  <-  (root)
       0.2%      39,823,776  legacyconnector.v1_7_10.net.minecraftforge.oredict.OreDictionary.<clinit>  <-  (root)
-      0.2%      35,533,416  org.kylepitcock.legacyconnector.vb1_7_3.SelfTestB173$$Lambda+0x00000200b3e8d740.241499019.accept  <-  net.neoforged.bus.ConsumerEventHandler.invoke
+      0.2%      35,533,416  org.kylebeep.legacyconnector.vb1_7_3.SelfTestB173$$Lambda+0x00000200b3e8d740.241499019.accept  <-  net.neoforged.bus.ConsumerEventHandler.invoke
       0.2%      29,350,832  legacyconnector.v1_7_10.net.minecraft.item.ItemStack.getItemDamage  <-  (root)
-      0.2%      29,349,040  org.kylepitcock.legacyconnector.v1_7_10.bridge.OreDictBridge.reg  <-  (root)
+      0.2%      29,349,040  org.kylebeep.legacyconnector.v1_7_10.bridge.OreDictBridge.reg  <-  (root)
       0.2%      27,250,776  legacyconnector.v1_7_10.net.minecraft.item.Item.<init>  <-  java.lang.invoke.DirectMethodHandle$Holder.newInvokeSpecial
-      0.2%      26,705,808  org.kylepitcock.legacyconnector.v1_7_10.bridge.OreDictBridge.registerVanillaDefaults  <-  (root)
+      0.2%      26,705,808  org.kylebeep.legacyconnector.v1_7_10.bridge.OreDictBridge.registerVanillaDefaults  <-  (root)
       0.1%      23,063,112  legacyconnector.v1_7_10.net.minecraft.item.Item.<init>  <-  (root)
-      0.1%      20,963,360  org.kylepitcock.legacyconnector.v1_7_10.bridge.RecipeBridge.generate  <-  (root)
+      0.1%      20,963,360  org.kylebeep.legacyconnector.v1_7_10.bridge.RecipeBridge.generate  <-  (root)
 
 ## Allocation (sampled weight) / loading: 10,671,240,632 bytes; a layer frame on 30.7% of it
   top self frames:
@@ -396,67 +396,67 @@
       1.1%     116,428,312  java.util.LinkedHashMap.newNode
   layer methods that are the top frame (own cost, no callee):
       0.1%       8,385,648  legacyconnector.v1_12_2.net.minecraft.block.state.BlockStateContainer$StateImplementation.buildPropertyValueTable
-      0.1%       6,288,552  org.kylepitcock.legacyconnector.loader.transform.Mc1201Hierarchy.supers
+      0.1%       6,288,552  org.kylebeep.legacyconnector.loader.transform.Mc1201Hierarchy.supers
       0.0%           1,448  legacyconnector.v1_12_2.net.minecraft.block.state.BlockStateContainer$StateImplementation.<init>
-      0.0%           1,448  org.kylepitcock.legacyconnector.loader.shim.ClassInfo.<init>
+      0.0%           1,448  org.kylebeep.legacyconnector.loader.shim.ClassInfo.<init>
     ... with their direct caller:
       0.1%       8,385,648  legacyconnector.v1_12_2.net.minecraft.block.state.BlockStateContainer$StateImplementation.buildPropertyValueTable  <-  legacyconnector.v1_12_2.net.minecraft.block.state.BlockStateContainer.<init>
-      0.0%       2,097,448  org.kylepitcock.legacyconnector.loader.transform.Mc1201Hierarchy.supers  <-  org.kylepitcock.legacyconnector.loader.transform.Mc1201Hierarchy.collect
-      0.0%       2,096,576  org.kylepitcock.legacyconnector.loader.transform.Mc1201Hierarchy.supers  <-  org.kylepitcock.legacyconnector.loader.transform.Mc1201Hierarchy.walk
-      0.0%       2,094,528  org.kylepitcock.legacyconnector.loader.transform.Mc1201Hierarchy.supers  <-  org.kylepitcock.legacyconnector.loader.transform.SoftLink1201.resolve
+      0.0%       2,097,448  org.kylebeep.legacyconnector.loader.transform.Mc1201Hierarchy.supers  <-  org.kylebeep.legacyconnector.loader.transform.Mc1201Hierarchy.collect
+      0.0%       2,096,576  org.kylebeep.legacyconnector.loader.transform.Mc1201Hierarchy.supers  <-  org.kylebeep.legacyconnector.loader.transform.Mc1201Hierarchy.walk
+      0.0%       2,094,528  org.kylebeep.legacyconnector.loader.transform.Mc1201Hierarchy.supers  <-  org.kylebeep.legacyconnector.loader.transform.SoftLink1201.resolve
       0.0%           1,448  legacyconnector.v1_12_2.net.minecraft.block.state.BlockStateContainer$StateImplementation.<init>  <-  legacyconnector.v1_12_2.net.minecraft.block.state.BlockStateContainer.createState
-      0.0%           1,448  org.kylepitcock.legacyconnector.loader.shim.ClassInfo.<init>  <-  org.kylepitcock.legacyconnector.loader.shim.ShimIndex.read
+      0.0%           1,448  org.kylebeep.legacyconnector.loader.shim.ClassInfo.<init>  <-  org.kylebeep.legacyconnector.loader.shim.ShimIndex.read
   innermost layer frame:
      69.3%   7,398,445,576  (none)
-     19.6%   2,086,542,008  org.kylepitcock.legacyconnector.core.flatten.VanillaFlattening.item
-      3.1%     332,946,136  org.kylepitcock.legacyconnector.core.flatten.VanillaFlattening.upgrade
-      0.8%      86,803,440  org.kylepitcock.legacyconnector.loader.transform.Forge1201Transformer.transform
+     19.6%   2,086,542,008  org.kylebeep.legacyconnector.core.flatten.VanillaFlattening.item
+      3.1%     332,946,136  org.kylebeep.legacyconnector.core.flatten.VanillaFlattening.upgrade
+      0.8%      86,803,440  org.kylebeep.legacyconnector.loader.transform.Forge1201Transformer.transform
       0.8%      83,853,568  legacyconnector.v1_12_2.net.minecraft.block.state.BlockStateContainer$StateImplementation.buildPropertyValueTable
       0.6%      69,176,480  legacyconnector.v1_12_2.net.minecraft.block.state.BlockStateContainer$StateImplementation.link
-      0.6%      62,888,184  org.kylepitcock.legacyconnector.v1_12_2.bridge.Spawns1122.mobSettings
-      0.4%      46,109,160  org.kylepitcock.legacyconnector.loader.shim.ShimIndex.read
-      0.4%      42,447,648  org.kylepitcock.legacyconnector.v1_12_2.bridge.CoremodSites1122.<clinit>
-      0.4%      40,920,632  org.kylepitcock.legacyconnector.loader.mapping.SrgMojangTable.load
-      0.3%      29,288,824  org.kylepitcock.legacyconnector.loader.transform.Forge1201Transformer.scan
-      0.3%      28,574,360  org.kylepitcock.legacyconnector.loader.transform.Mc1201Tables.renamedMember
-      0.3%      27,249,800  org.kylepitcock.legacyconnector.loader.transform.Mc1201Hierarchy.supers
-      0.2%      18,864,880  org.kylepitcock.legacyconnector.loader.transform.SoftLink1201.resolve
-      0.2%      18,309,384  org.kylepitcock.legacyconnector.loader.transform.McMembers1201.lines
-      0.2%      16,768,480  org.kylepitcock.legacyconnector.loader.transform.Mc1201Hierarchy.collect
+      0.6%      62,888,184  org.kylebeep.legacyconnector.v1_12_2.bridge.Spawns1122.mobSettings
+      0.4%      46,109,160  org.kylebeep.legacyconnector.loader.shim.ShimIndex.read
+      0.4%      42,447,648  org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSites1122.<clinit>
+      0.4%      40,920,632  org.kylebeep.legacyconnector.loader.mapping.SrgMojangTable.load
+      0.3%      29,288,824  org.kylebeep.legacyconnector.loader.transform.Forge1201Transformer.scan
+      0.3%      28,574,360  org.kylebeep.legacyconnector.loader.transform.Mc1201Tables.renamedMember
+      0.3%      27,249,800  org.kylebeep.legacyconnector.loader.transform.Mc1201Hierarchy.supers
+      0.2%      18,864,880  org.kylebeep.legacyconnector.loader.transform.SoftLink1201.resolve
+      0.2%      18,309,384  org.kylebeep.legacyconnector.loader.transform.McMembers1201.lines
+      0.2%      16,768,480  org.kylebeep.legacyconnector.loader.transform.Mc1201Hierarchy.collect
   outermost layer frame (inclusive entry):
-     19.4%   2,073,855,160  org.kylepitcock.legacyconnector.core.pack.GeneratedPack$1.openFull
-      4.1%     437,464,048  org.kylepitcock.legacyconnector.loader.LegacyModLocator.findCandidates
+     19.4%   2,073,855,160  org.kylebeep.legacyconnector.core.pack.GeneratedPack$1.openFull
+      4.1%     437,464,048  org.kylebeep.legacyconnector.loader.LegacyModLocator.findCandidates
       1.5%     157,219,016  legacyconnector.v1_7_10.net.minecraft.item.ItemShears.<init>
-      0.5%      54,629,160  org.kylepitcock.legacyconnector.LegacyConnector.<init>
+      0.5%      54,629,160  org.kylebeep.legacyconnector.LegacyConnector.<init>
       0.5%      50,313,888  legacyconnector.v1_7_10.net.minecraft.item.Item.<init>
-      0.5%      48,601,504  org.kylepitcock.legacyconnector.v1_12_2.bridge.CoremodSites1122.<clinit>
-      0.4%      43,027,992  org.kylepitcock.legacyconnector.core.pack.GeneratedPack.<init>
-      0.4%      41,927,024  org.kylepitcock.legacyconnector.v1_7_10.bridge.ItemBridge.vanillaItem
+      0.5%      48,601,504  org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSites1122.<clinit>
+      0.4%      43,027,992  org.kylebeep.legacyconnector.core.pack.GeneratedPack.<init>
+      0.4%      41,927,024  org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge.vanillaItem
       0.4%      39,823,776  legacyconnector.v1_7_10.net.minecraftforge.oredict.OreDictionary.<clinit>
       0.3%      29,350,832  legacyconnector.v1_7_10.net.minecraft.item.ItemStack.getItemDamage
-      0.3%      29,349,040  org.kylepitcock.legacyconnector.v1_7_10.bridge.OreDictBridge.reg
-      0.3%      26,705,808  org.kylepitcock.legacyconnector.v1_7_10.bridge.OreDictBridge.registerVanillaDefaults
-      0.2%      20,963,360  org.kylepitcock.legacyconnector.v1_7_10.bridge.RecipeBridge.generate
+      0.3%      29,349,040  org.kylebeep.legacyconnector.v1_7_10.bridge.OreDictBridge.reg
+      0.3%      26,705,808  org.kylebeep.legacyconnector.v1_7_10.bridge.OreDictBridge.registerVanillaDefaults
+      0.2%      20,963,360  org.kylebeep.legacyconnector.v1_7_10.bridge.RecipeBridge.generate
       0.2%      18,866,256  legacyconnector.v1_7_10.net.minecraft.init.Items.<clinit>
-      0.2%      18,863,632  org.kylepitcock.legacyconnector.v1_7_10.bridge.RecipeBridge.generateTags
+      0.2%      18,863,632  org.kylebeep.legacyconnector.v1_7_10.bridge.RecipeBridge.generateTags
       0.1%      12,579,120  legacyconnector.v1_7_10.net.minecraft.item.ItemArmor.<init>
   entry <- caller outside the layer:
-     19.3%   2,057,082,904  org.kylepitcock.legacyconnector.core.pack.GeneratedPack$1.openFull  <-  net.minecraft.server.packs.repository.Pack.open
-      4.1%     437,464,048  org.kylepitcock.legacyconnector.loader.LegacyModLocator.findCandidates  <-  net.neoforged.fml.loading.moddiscovery.ModDiscoverer.discoverMods
+     19.3%   2,057,082,904  org.kylebeep.legacyconnector.core.pack.GeneratedPack$1.openFull  <-  net.minecraft.server.packs.repository.Pack.open
+      4.1%     437,464,048  org.kylebeep.legacyconnector.loader.LegacyModLocator.findCandidates  <-  net.neoforged.fml.loading.moddiscovery.ModDiscoverer.discoverMods
       1.5%     157,219,016  legacyconnector.v1_7_10.net.minecraft.item.ItemShears.<init>  <-  java.lang.invoke.DirectMethodHandle$Holder.newInvokeSpecial
-      0.5%      54,629,160  org.kylepitcock.legacyconnector.LegacyConnector.<init>  <-  java.lang.invoke.DirectMethodHandle$Holder.newInvokeSpecial
-      0.5%      48,601,504  org.kylepitcock.legacyconnector.v1_12_2.bridge.CoremodSites1122.<clinit>  <-  net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase.handler$zkh000$legacyconnector$coremodCollision
-      0.4%      43,027,992  org.kylepitcock.legacyconnector.core.pack.GeneratedPack.<init>  <-  (root)
-      0.4%      41,927,024  org.kylepitcock.legacyconnector.v1_7_10.bridge.ItemBridge.vanillaItem  <-  (root)
+      0.5%      54,629,160  org.kylebeep.legacyconnector.LegacyConnector.<init>  <-  java.lang.invoke.DirectMethodHandle$Holder.newInvokeSpecial
+      0.5%      48,601,504  org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSites1122.<clinit>  <-  net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase.handler$zkh000$legacyconnector$coremodCollision
+      0.4%      43,027,992  org.kylebeep.legacyconnector.core.pack.GeneratedPack.<init>  <-  (root)
+      0.4%      41,927,024  org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge.vanillaItem  <-  (root)
       0.4%      39,823,776  legacyconnector.v1_7_10.net.minecraftforge.oredict.OreDictionary.<clinit>  <-  (root)
       0.3%      29,350,832  legacyconnector.v1_7_10.net.minecraft.item.ItemStack.getItemDamage  <-  (root)
-      0.3%      29,349,040  org.kylepitcock.legacyconnector.v1_7_10.bridge.OreDictBridge.reg  <-  (root)
+      0.3%      29,349,040  org.kylebeep.legacyconnector.v1_7_10.bridge.OreDictBridge.reg  <-  (root)
       0.3%      27,250,776  legacyconnector.v1_7_10.net.minecraft.item.Item.<init>  <-  java.lang.invoke.DirectMethodHandle$Holder.newInvokeSpecial
-      0.3%      26,705,808  org.kylepitcock.legacyconnector.v1_7_10.bridge.OreDictBridge.registerVanillaDefaults  <-  (root)
+      0.3%      26,705,808  org.kylebeep.legacyconnector.v1_7_10.bridge.OreDictBridge.registerVanillaDefaults  <-  (root)
       0.2%      23,063,112  legacyconnector.v1_7_10.net.minecraft.item.Item.<init>  <-  (root)
-      0.2%      20,963,360  org.kylepitcock.legacyconnector.v1_7_10.bridge.RecipeBridge.generate  <-  (root)
-      0.2%      18,863,632  org.kylepitcock.legacyconnector.v1_7_10.bridge.RecipeBridge.generateTags  <-  (root)
-      0.2%      16,772,256  org.kylepitcock.legacyconnector.core.pack.GeneratedPack$1.openFull  <-  (root)
+      0.2%      20,963,360  org.kylebeep.legacyconnector.v1_7_10.bridge.RecipeBridge.generate  <-  (root)
+      0.2%      18,863,632  org.kylebeep.legacyconnector.v1_7_10.bridge.RecipeBridge.generateTags  <-  (root)
+      0.2%      16,772,256  org.kylebeep.legacyconnector.core.pack.GeneratedPack$1.openFull  <-  (root)
 
 ## Allocation (sampled weight) / other: 1,300,361,928 bytes; a layer frame on 0.0% of it
   top self frames:
@@ -477,19 +477,19 @@
       1.1%      14,698,016  java.lang.StringLatin1.newString
       1.0%      13,194,192  java.util.Arrays.copyOfRange
   layer methods that are the top frame (own cost, no callee):
-      0.0%              40  org.kylepitcock.legacyconnector.core.DirectMemoryGuard.watch
+      0.0%              40  org.kylebeep.legacyconnector.core.DirectMemoryGuard.watch
     ... with their direct caller:
-      0.0%              40  org.kylepitcock.legacyconnector.core.DirectMemoryGuard.watch  <-  org.kylepitcock.legacyconnector.core.DirectMemoryGuard.lambda$start$1
+      0.0%              40  org.kylebeep.legacyconnector.core.DirectMemoryGuard.watch  <-  org.kylebeep.legacyconnector.core.DirectMemoryGuard.lambda$start$1
   innermost layer frame:
     100.0%   1,300,236,712  (none)
-      0.0%          48,112  org.kylepitcock.legacyconnector.core.DirectMemoryGuard.watch
-      0.0%              40  org.kylepitcock.legacyconnector.core.ViewSweeper.run
+      0.0%          48,112  org.kylebeep.legacyconnector.core.DirectMemoryGuard.watch
+      0.0%              40  org.kylebeep.legacyconnector.core.ViewSweeper.run
   outermost layer frame (inclusive entry):
-      0.0%          48,112  org.kylepitcock.legacyconnector.core.DirectMemoryGuard$$Lambda+0x00000200b3d6f680.424048166.run
-      0.0%              40  org.kylepitcock.legacyconnector.core.ViewSweeper$$Lambda+0x00000200b3e7f230.1687806647.run
+      0.0%          48,112  org.kylebeep.legacyconnector.core.DirectMemoryGuard$$Lambda+0x00000200b3d6f680.424048166.run
+      0.0%              40  org.kylebeep.legacyconnector.core.ViewSweeper$$Lambda+0x00000200b3e7f230.1687806647.run
   entry <- caller outside the layer:
-      0.0%          48,112  org.kylepitcock.legacyconnector.core.DirectMemoryGuard$$Lambda+0x00000200b3d6f680.424048166.run  <-  java.lang.Thread.runWith
-      0.0%              40  org.kylepitcock.legacyconnector.core.ViewSweeper$$Lambda+0x00000200b3e7f230.1687806647.run  <-  java.lang.Thread.runWith
+      0.0%          48,112  org.kylebeep.legacyconnector.core.DirectMemoryGuard$$Lambda+0x00000200b3d6f680.424048166.run  <-  java.lang.Thread.runWith
+      0.0%              40  org.kylebeep.legacyconnector.core.ViewSweeper$$Lambda+0x00000200b3e7f230.1687806647.run  <-  java.lang.Thread.runWith
 
 ## Allocation (sampled weight) / server: 1,053,972,096 bytes; a layer frame on 16.4% of it
   top self frames:
@@ -512,42 +512,42 @@
   layer methods that are the top frame (own cost, no callee):
       0.1%         827,544  legacyconnector.vb1_7_3.net.minecraft.block.Block.<clinit>
     ... with their direct caller:
-      0.1%         827,544  legacyconnector.vb1_7_3.net.minecraft.block.Block.<clinit>  <-  org.kylepitcock.legacyconnector.vb1_7_3.StacksB173.modernItem
+      0.1%         827,544  legacyconnector.vb1_7_3.net.minecraft.block.Block.<clinit>  <-  org.kylebeep.legacyconnector.vb1_7_3.StacksB173.modernItem
   innermost layer frame:
      83.6%     880,680,288  (none)
      12.0%     126,214,240  legacyconnector.v1_12_2.net.minecraft.world.Teleporter.<init>
-      1.0%      10,166,728  org.kylepitcock.legacyconnector.compat.b173.BlockFamiliesSelfTest.run
-      0.8%       8,025,360  org.kylepitcock.legacyconnector.v1_7_10.bridge.CoremodState.<clinit>
-      0.5%       5,724,112  org.kylepitcock.legacyconnector.vb1_7_3.SelfTestB173.behaviour
-      0.4%       4,324,144  org.kylepitcock.legacyconnector.v1_6_4.bridge.SelfTest164.report
-      0.4%       3,967,896  org.kylepitcock.legacyconnector.vb1_7_3.SelfTestB173.guis
+      1.0%      10,166,728  org.kylebeep.legacyconnector.compat.b173.BlockFamiliesSelfTest.run
+      0.8%       8,025,360  org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodState.<clinit>
+      0.5%       5,724,112  org.kylebeep.legacyconnector.vb1_7_3.SelfTestB173.behaviour
+      0.4%       4,324,144  org.kylebeep.legacyconnector.v1_6_4.bridge.SelfTest164.report
+      0.4%       3,967,896  org.kylebeep.legacyconnector.vb1_7_3.SelfTestB173.guis
       0.2%       2,023,664  legacyconnector.vb1_7_3.net.minecraft.entity.player.PlayerEntity.<init>
-      0.2%       2,014,224  org.kylepitcock.legacyconnector.core.ConfigPacketSizes.report
-      0.1%       1,292,000  org.kylepitcock.legacyconnector.v1_7_10.bridge.EventBridge1710.worldEvent
-      0.1%       1,154,240  org.kylepitcock.legacyconnector.vb1_7_3.RendererSelfTestB173.run
-      0.1%       1,134,888  org.kylepitcock.legacyconnector.vb1_7_3.PlayerViewB173.sync
-      0.1%       1,059,576  org.kylepitcock.legacyconnector.vb1_7_3.BlockHeightmapsB173.lambda$refresh$1
-      0.1%         851,384  org.kylepitcock.legacyconnector.vb1_7_3.MoreCreepsCarrierSyncSelfTestB173.run
-      0.1%         848,584  org.kylepitcock.legacyconnector.core.ConfigPacketSizes.lambda$report$1
+      0.2%       2,014,224  org.kylebeep.legacyconnector.core.ConfigPacketSizes.report
+      0.1%       1,292,000  org.kylebeep.legacyconnector.v1_7_10.bridge.EventBridge1710.worldEvent
+      0.1%       1,154,240  org.kylebeep.legacyconnector.vb1_7_3.RendererSelfTestB173.run
+      0.1%       1,134,888  org.kylebeep.legacyconnector.vb1_7_3.PlayerViewB173.sync
+      0.1%       1,059,576  org.kylebeep.legacyconnector.vb1_7_3.BlockHeightmapsB173.lambda$refresh$1
+      0.1%         851,384  org.kylebeep.legacyconnector.vb1_7_3.MoreCreepsCarrierSyncSelfTestB173.run
+      0.1%         848,584  org.kylebeep.legacyconnector.core.ConfigPacketSizes.lambda$report$1
       0.1%         827,544  legacyconnector.vb1_7_3.net.minecraft.block.Block.<clinit>
   outermost layer frame (inclusive entry):
-     12.0%     126,214,240  org.kylepitcock.legacyconnector.v1_12_2.bridge.WorldEvents1122$$Lambda+0x00000200b3dc92e8.914855268.accept
-      3.4%      35,533,416  org.kylepitcock.legacyconnector.vb1_7_3.SelfTestB173$$Lambda+0x00000200b3e8d740.241499019.accept
-      0.4%       4,324,144  org.kylepitcock.legacyconnector.LegacyConnector$$Lambda+0x00000200b3ea5130.1716107309.accept
-      0.3%       2,862,808  org.kylepitcock.legacyconnector.core.ConfigPacketSizes$$Lambda+0x00000200b3ea42a8.1973076619.accept
-      0.1%       1,292,000  org.kylepitcock.legacyconnector.v1_7_10.bridge.EventBridge1710$$Lambda+0x00000200b3e4fcc0.525328828.accept
-      0.1%       1,154,240  org.kylepitcock.legacyconnector.vb1_7_3.RendererSelfTestB173$$Lambda+0x00000200b3e916e0.389746237.accept
-      0.1%       1,059,576  org.kylepitcock.legacyconnector.vb1_7_3.BlockHeightmapsB173$$Lambda+0x00000200b3ea3c58.1558610027.accept
-      0.1%         851,384  org.kylepitcock.legacyconnector.vb1_7_3.MoreCreepsCarrierSyncSelfTestB173$$Lambda+0x00000200b3e9ae48.1667406040.accept
+     12.0%     126,214,240  org.kylebeep.legacyconnector.v1_12_2.bridge.WorldEvents1122$$Lambda+0x00000200b3dc92e8.914855268.accept
+      3.4%      35,533,416  org.kylebeep.legacyconnector.vb1_7_3.SelfTestB173$$Lambda+0x00000200b3e8d740.241499019.accept
+      0.4%       4,324,144  org.kylebeep.legacyconnector.LegacyConnector$$Lambda+0x00000200b3ea5130.1716107309.accept
+      0.3%       2,862,808  org.kylebeep.legacyconnector.core.ConfigPacketSizes$$Lambda+0x00000200b3ea42a8.1973076619.accept
+      0.1%       1,292,000  org.kylebeep.legacyconnector.v1_7_10.bridge.EventBridge1710$$Lambda+0x00000200b3e4fcc0.525328828.accept
+      0.1%       1,154,240  org.kylebeep.legacyconnector.vb1_7_3.RendererSelfTestB173$$Lambda+0x00000200b3e916e0.389746237.accept
+      0.1%       1,059,576  org.kylebeep.legacyconnector.vb1_7_3.BlockHeightmapsB173$$Lambda+0x00000200b3ea3c58.1558610027.accept
+      0.1%         851,384  org.kylebeep.legacyconnector.vb1_7_3.MoreCreepsCarrierSyncSelfTestB173$$Lambda+0x00000200b3e9ae48.1667406040.accept
   entry <- caller outside the layer:
-     12.0%     126,214,240  org.kylepitcock.legacyconnector.v1_12_2.bridge.WorldEvents1122$$Lambda+0x00000200b3dc92e8.914855268.accept  <-  net.neoforged.bus.ConsumerEventHandler.invoke
-      3.4%      35,533,416  org.kylepitcock.legacyconnector.vb1_7_3.SelfTestB173$$Lambda+0x00000200b3e8d740.241499019.accept  <-  net.neoforged.bus.ConsumerEventHandler.invoke
-      0.4%       4,324,144  org.kylepitcock.legacyconnector.LegacyConnector$$Lambda+0x00000200b3ea5130.1716107309.accept  <-  net.neoforged.bus.ConsumerEventHandler.invoke
-      0.3%       2,862,808  org.kylepitcock.legacyconnector.core.ConfigPacketSizes$$Lambda+0x00000200b3ea42a8.1973076619.accept  <-  net.neoforged.bus.ConsumerEventHandler.invoke
-      0.1%       1,292,000  org.kylepitcock.legacyconnector.v1_7_10.bridge.EventBridge1710$$Lambda+0x00000200b3e4fcc0.525328828.accept  <-  net.neoforged.bus.ConsumerEventHandler.invoke
-      0.1%       1,154,240  org.kylepitcock.legacyconnector.vb1_7_3.RendererSelfTestB173$$Lambda+0x00000200b3e916e0.389746237.accept  <-  net.neoforged.bus.ConsumerEventHandler.invoke
-      0.1%       1,059,576  org.kylepitcock.legacyconnector.vb1_7_3.BlockHeightmapsB173$$Lambda+0x00000200b3ea3c58.1558610027.accept  <-  net.neoforged.bus.ConsumerEventHandler.invoke
-      0.1%         851,384  org.kylepitcock.legacyconnector.vb1_7_3.MoreCreepsCarrierSyncSelfTestB173$$Lambda+0x00000200b3e9ae48.1667406040.accept  <-  net.neoforged.bus.ConsumerEventHandler.invoke
+     12.0%     126,214,240  org.kylebeep.legacyconnector.v1_12_2.bridge.WorldEvents1122$$Lambda+0x00000200b3dc92e8.914855268.accept  <-  net.neoforged.bus.ConsumerEventHandler.invoke
+      3.4%      35,533,416  org.kylebeep.legacyconnector.vb1_7_3.SelfTestB173$$Lambda+0x00000200b3e8d740.241499019.accept  <-  net.neoforged.bus.ConsumerEventHandler.invoke
+      0.4%       4,324,144  org.kylebeep.legacyconnector.LegacyConnector$$Lambda+0x00000200b3ea5130.1716107309.accept  <-  net.neoforged.bus.ConsumerEventHandler.invoke
+      0.3%       2,862,808  org.kylebeep.legacyconnector.core.ConfigPacketSizes$$Lambda+0x00000200b3ea42a8.1973076619.accept  <-  net.neoforged.bus.ConsumerEventHandler.invoke
+      0.1%       1,292,000  org.kylebeep.legacyconnector.v1_7_10.bridge.EventBridge1710$$Lambda+0x00000200b3e4fcc0.525328828.accept  <-  net.neoforged.bus.ConsumerEventHandler.invoke
+      0.1%       1,154,240  org.kylebeep.legacyconnector.vb1_7_3.RendererSelfTestB173$$Lambda+0x00000200b3e916e0.389746237.accept  <-  net.neoforged.bus.ConsumerEventHandler.invoke
+      0.1%       1,059,576  org.kylebeep.legacyconnector.vb1_7_3.BlockHeightmapsB173$$Lambda+0x00000200b3ea3c58.1558610027.accept  <-  net.neoforged.bus.ConsumerEventHandler.invoke
+      0.1%         851,384  org.kylebeep.legacyconnector.vb1_7_3.MoreCreepsCarrierSyncSelfTestB173$$Lambda+0x00000200b3e9ae48.1667406040.accept  <-  net.neoforged.bus.ConsumerEventHandler.invoke
 
 ## Allocation (sampled weight) / worker: 2,982,001,480 bytes; a layer frame on 0.0% of it
   top self frames:
@@ -571,14 +571,14 @@
     ... with their direct caller:
   innermost layer frame:
     100.0%   2,981,291,040  (none)
-      0.0%         629,424  org.kylepitcock.legacyconnector.v1_7_10.bridge.LegacyVillageAdditions.villageType
-      0.0%          81,016  org.kylepitcock.legacyconnector.v1_7_10.bridge.ChestLootBridge1710.lambda$register$0
+      0.0%         629,424  org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyVillageAdditions.villageType
+      0.0%          81,016  org.kylebeep.legacyconnector.v1_7_10.bridge.ChestLootBridge1710.lambda$register$0
   outermost layer frame (inclusive entry):
-      0.0%         629,424  org.kylepitcock.legacyconnector.v1_7_10.bridge.LegacyVillageAdditions.apply
-      0.0%          81,016  org.kylepitcock.legacyconnector.v1_7_10.bridge.ChestLootBridge1710$$Lambda+0x00000200b3ea5560.2100858692.accept
+      0.0%         629,424  org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyVillageAdditions.apply
+      0.0%          81,016  org.kylebeep.legacyconnector.v1_7_10.bridge.ChestLootBridge1710$$Lambda+0x00000200b3ea5560.2100858692.accept
   entry <- caller outside the layer:
-      0.0%         629,424  org.kylepitcock.legacyconnector.v1_7_10.bridge.LegacyVillageAdditions.apply  <-  net.minecraft.world.level.levelgen.structure.structures.JigsawStructure.handler$zlf000$legacyconnector$legacyVillageBuildings
-      0.0%          81,016  org.kylepitcock.legacyconnector.v1_7_10.bridge.ChestLootBridge1710$$Lambda+0x00000200b3ea5560.2100858692.accept  <-  net.neoforged.bus.ConsumerEventHandler$WithPredicate.invoke
+      0.0%         629,424  org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyVillageAdditions.apply  <-  net.minecraft.world.level.levelgen.structure.structures.JigsawStructure.handler$zlf000$legacyconnector$legacyVillageBuildings
+      0.0%          81,016  org.kylebeep.legacyconnector.v1_7_10.bridge.ChestLootBridge1710$$Lambda+0x00000200b3ea5560.2100858692.accept  <-  net.neoforged.bus.ConsumerEventHandler$WithPredicate.invoke
 
 ## Top allocated classes (bytes)
      2,457,213,104  [B
@@ -605,4 +605,4 @@
 
 ## Thread park (ms) by layer frame
    1,467,882  (no layer frame)
-          80  org.kylepitcock.legacyconnector.compat.b173.BlockFamiliesSelfTest.run
+          80  org.kylebeep.legacyconnector.compat.b173.BlockFamiliesSelfTest.run

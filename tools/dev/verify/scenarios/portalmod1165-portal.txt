@@ -1,0 +1,29 @@
+# 1.16.5 PortalMod (maintainer's report on nightly 663): portals did not appear on lunecast, the mod's block for them. That build had no renderer for
+# portalmod:portal (the mod's client set-up class was rejected, see portalmod1165-light). Both shots go through the game's mouse handler, as a click
+# does: two portals must exist on the server and the client, have a renderer, and show the blue and the orange rim.
+#   NOPERF=1 SEARCH_EXTRA=<folder with the PortalMod jar> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh portalmod1165-portal
+mods: 1.16.5 portalmod-1.3.2-forge-1.16.5
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set noon
+cmd /tp @s 0 -60 0 0 0
+cmd /give @s portalmod:portalgun
+wait 40
+cmd /fill -8 -60 8 8 -52 8 portalmod:lunecast
+wait 40
+expect ^tags true true$ :: (function(){var T=Java.type('net.minecraft.tags.TagKey'),R=Java.type('net.minecraft.core.registries.Registries').BLOCK,L=Java.type('net.minecraft.resources.ResourceLocation');var P=Java.type('net.minecraft.core.BlockPos');var w=server.overworld().getBlockState(new P(0,-58,8));var a=server.overworld().getBlockState(new P(0,-58,4));return 'tags '+w.is(T.create(R,L.parse('portalmod:portal/portalable')))+' '+a.is(T.create(R,L.parse('portalmod:portal/portal_nonblocking')));})()
+js mc.player.setYRot(20);mc.player.setXRot(0);"aim left"
+wait 10
+button 0
+wait 40
+js mc.player.setYRot(-20);"aim right"
+wait 10
+button 1
+wait 40
+js mc.player.setYRot(0);"look ahead"
+wait 20
+shot portalmod1165-portal
+expect ^server portals 2$ :: (function(){var n=0,it=server.overworld().getAllEntities().iterator();while(it.hasNext())if(''+it.next().getType()=='entity.portalmod.portal')n++;return 'server portals '+n;})()
+expect ^client portals 2 renderer [A-Za-z]*Portal[A-Za-z]*$ :: (function(){var n=0,r='none',it=mc.level.entitiesForRendering().iterator();while(it.hasNext()){var e=it.next();if(''+e.getType()=='entity.portalmod.portal'){n++;r=mc.getEntityRenderDispatcher().getRenderer(e).getClass().getSimpleName();}}return 'client portals '+n+' renderer '+r;})()
+logabsent VerifyError

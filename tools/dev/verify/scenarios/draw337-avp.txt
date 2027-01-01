@@ -1,0 +1,31 @@
+# KyleBeep/Legacy-Connector#337, Aliens vs Predator 7.0.0.81 (1.12.2): blocks whose blockstate file names no model.
+# judge: -slopes: reflective slopes with their own texture; -fluids: black goo and mist have a surface. No magenta cube.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh draw337-avp
+failures: all
+mods: 1.12.2 aliensvspredator
+mods: 1.12.2 mdxlib
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -14 148 -6 14 148 14 minecraft:stone
+cmd /fill -14 149 -6 14 156 14 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+wait 60
+js dS=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p.serverLevel(),p));}catch(e){o='error '+e;}});log.info('DRAW '+o);return o;}; 'ready'
+js dReg=Java.type('net.minecraft.core.registries.BuiltInRegistries');dRL=Java.type('net.minecraft.resources.ResourceLocation');dHand=Java.type('net.minecraft.world.InteractionHand').MAIN_HAND;dPos=Java.type('net.minecraft.core.BlockPos');dIds=function(r,re){var l=[];var it=r.keySet().iterator();while(it.hasNext()){var k=String(it.next().toString());if(re.test(k))l.push(k);}l.sort();return l;}; 'ready'
+js dRow=function(re,z,n){return dS(function(w,p){var l=dIds(dReg.BLOCK,re);for(var i=0;i<l.length&&i<n;i++)w.setBlock(new dPos(-n+i*2,149,z),dReg.BLOCK.get(dRL.parse(l[i])).defaultBlockState(),3);return 'ROW '+Math.min(n,l.length)+' of '+l.length+' '+l.slice(0,n).join(' ');});}; 'ready'
+# every state of the slope in two rows before the player, not one at the edge of the picture
+js dSlope=function(){return dS(function(w,p){var l=dIds(dReg.BLOCK,/^avp:.*slope/);if(!l.length)return 'SLOPES none';var a=dReg.BLOCK.get(dRL.parse(l[0])).getStateDefinition().getPossibleStates(),n=Math.min(16,a.size());for(var i=0;i<n;i++)w.setBlock(new dPos((i%8)*2-7,149,4+2*Math.floor(i/8)),a.get(i),18);return 'SLOPES '+n+' of '+l.join(' ');});}; 'ready'
+expect ^SLOPES [1-9] :: dSlope()
+wait 30
+look 0 25
+wait 5
+shot draw337-slopes
+cmd /fill -14 149 2 14 151 14 minecraft:air
+expect ^ROW [1-9] :: dRow(/^avp:.*(goo|mist)/,5,2)
+wait 40
+shot draw337-fluids

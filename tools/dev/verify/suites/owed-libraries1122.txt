@@ -1,0 +1,8 @@
+# EnderCore 0.5.78 for 0.5.76: both carry their core as a contained jar, which is what the check unpacks. The others are three of the seven of smoke-small1122;
+# Botania, Baubles, Redstone Flux and CoFH Core are not covered (Botania needs Baubles, which is not on Modrinth).
+# answers: worker-nsec-2026-12-21n / contained-deps-load
+# answers: worker-nench-lanes-2026-12-22 / lanes-smoke-1122
+1.12.2 EnderCore-1.12.2-0.5.78.jar
+1.12.2 CodeChickenLib-1.12.2-3.2.3.358-universal.jar
+1.12.2 Quark-r1.6-179.jar
+1.12.2 AutoRegLib-1.3-32.jar

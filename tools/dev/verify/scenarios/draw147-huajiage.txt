@@ -1,0 +1,48 @@
+# KyleBeep/Legacy-Connector#147, HuajiAge 1.3.6.2 (1.12.2): thrown knives, the road roller and the black car.
+# judge: -car and -roller: the vehicle flies away from the player as the model of its item, not as a white box, a cube of missing texture or nothing.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh draw147-huajiage
+failures: all
+mods: 1.12.2 HuajiAge-InfiniteGalaxy
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+# the test world is peaceful, which removes every hostile mob in the tick after it is put there
+cmd /difficulty normal
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -14 148 -6 14 148 14 minecraft:stone
+cmd /fill -14 149 -6 14 156 14 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+wait 60
+js dS=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p.serverLevel(),p));}catch(e){o='error '+e;}});log.info('DRAW '+o);return o;}; 'ready'
+js dReg=Java.type('net.minecraft.core.registries.BuiltInRegistries');dRL=Java.type('net.minecraft.resources.ResourceLocation');dHand=Java.type('net.minecraft.world.InteractionHand').MAIN_HAND;dPos=Java.type('net.minecraft.core.BlockPos');dIds=function(r,re){var l=[];var it=r.keySet().iterator();while(it.hasNext()){var k=String(it.next().toString());if(re.test(k))l.push(k);}l.sort();return l;}; 'ready'
+js dHold=function(re){return dS(function(w,p){var l=dIds(dReg.ITEM,re);if(!l.length)return 'HELD none';p.setItemInHand(dHand,dReg.ITEM.get(dRL.parse(l[0])).getDefaultInstance());return 'HELD '+l[0]+' of '+l.length;});}; 'ready'
+expect ^HELD huajiage: :: dHold(/^huajiage:.*multi_?knife$/)
+look 0 -5
+wait 10
+useitem
+wait 4
+shot draw147-knife
+expect ^FLYING [1-9] :: dS(function(w,p){var n=0,r='';var it=w.getAllEntities().iterator();while(it.hasNext()){var k=dReg.ENTITY_TYPE.getKey(it.next().getType()).toString();if(/^huajiage/.test(k)){n++;r+=' '+k;}}return 'FLYING '+n+r;})
+cmd /kill @e[type=!player]
+wait 10
+expect ^HELD huajiage: :: dHold(/^huajiage:.*road_?roller$/)
+# steeply up: thrown flat it has landed, and gone as the mod wants, before the picture is taken
+look 0 -60
+wait 10
+useitem
+expect ^FLYING [1-9] :: dS(function(w,p){var n=0,r='';var it=w.getAllEntities().iterator();while(it.hasNext()){var k=dReg.ENTITY_TYPE.getKey(it.next().getType()).toString();if(/^huajiage/.test(k)){n++;r+=' '+k;}}return 'FLYING '+n+r;})
+shot draw147-roller
+cmd /kill @e[type=!player]
+wait 10
+expect ^HELD huajiage: :: dHold(/^huajiage:.*black_?car$/)
+# steeply up: thrown flat it has landed, and gone as the mod wants, before the picture is taken
+look 0 -60
+wait 10
+useitem
+expect ^FLYING [1-9] :: dS(function(w,p){var n=0,r='';var it=w.getAllEntities().iterator();while(it.hasNext()){var k=dReg.ENTITY_TYPE.getKey(it.next().getType()).toString();if(/^huajiage/.test(k)){n++;r+=' '+k;}}return 'FLYING '+n+r;})
+shot draw147-car
+cmd /kill @e[type=!player]
+wait 10

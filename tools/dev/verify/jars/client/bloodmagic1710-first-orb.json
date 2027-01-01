@@ -1,0 +1,5 @@
+{"suite": "bloodmagic1710-first-orb",
+ "jars": [
+  {"line": ["1.7.10", "BloodMagic-1.7.10-1.3.3-17"], "file": "BloodMagic-1.7.10-1.3.3-17.jar", "project": "PbNc6qBY", "version": "zNdLXvCW", "size": 9198412, "sha1": "9b519305b01bc64498f0049d524fe1acf6b3ee76", "sha512": "5d3dd50226f2e08b4e76a672d62f2159bde145af6ded2409c123ba5262354a2999129ece777209a654f35d9c75f7c0a1ab6a1ab9092278bcab6674c4834e9dc4", "url": "https://cdn.modrinth.com/data/PbNc6qBY/versions/zNdLXvCW/BloodMagic-1.7.10-1.3.3-17.jar"}
+ ],
+ "missing": []}

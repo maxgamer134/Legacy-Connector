@@ -1,0 +1,5 @@
+{"suite": "travelersbackpack1201-recipes",
+ "jars": [
+  {"line": ["1.20.1", "travelersbackpack-forge-1.20.1-9.1.44"], "file": "travelersbackpack-forge-1.20.1-9.1.44.jar", "project": "rlloIFEV", "version": "PpjFxlyX", "size": 1276466, "sha1": "85fa58f6443605d9be588bd410dd832f954c781d", "sha512": "49c228cf7e39aab7def5ce67dbe03c772d238b61bacf7f98a51f8a0c74d2e6110e67a5dba1a5ecd4ccf093803936a7395138ead07adffebd07053bf4eb381c12", "url": "https://cdn.modrinth.com/data/rlloIFEV/versions/PpjFxlyX/travelersbackpack-forge-1.20.1-9.1.44.jar"}
+ ],
+ "missing": []}

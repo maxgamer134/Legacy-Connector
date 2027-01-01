@@ -1,0 +1,5 @@
+{"suite": "ie1165-reinforced-crate",
+ "jars": [
+  {"line": ["1.16.5", "ImmersiveEngineering-1.16.5"], "file": "ImmersiveEngineering-1.16.5-5.1.0-148.jar", "project": "tIm2nV03", "version": "4e5ym3hC", "size": 9414280, "sha1": "3264b5e3047575faa32d9a32f70c0d0c8039ad37", "sha512": "32ec77b58de89e0e572240672b1371b03ad3e906b9e2660dafc6fb92f3a7436c0e37f70fc36c1912377fb88b7df3f453dd95c4ea7ca2895f85ef45b20fa8b603", "url": "https://cdn.modrinth.com/data/tIm2nV03/versions/5.1.0-148/ImmersiveEngineering-1.16.5-5.1.0-148.jar"}
+ ],
+ "missing": []}

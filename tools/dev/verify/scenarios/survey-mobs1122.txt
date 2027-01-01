@@ -1,0 +1,14 @@
+# 1.12.2 creature mods, surveyed: every living entity type and every block with a renderer is put in front of the camera; the ones that change nothing,
+# throw or log errors are listed (RemoteControlSurvey), with a contact sheet. docs/wiki/Development.md, "Drawing survey".
+# Run: SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh survey-mobs1122
+mods: 1.12.2 GrimoireOfGaia3-1.12.2-1.7.2
+mods: 1.12.2 SRParasites-1.10.9
+mods: 1.12.2 chococraft_1.12.1-0.9.1.52
+mods: 1.12.2 themidnight-0.3.5
+failures: all
+wait 100
+expect ^LOADED all$ :: (function(){var L=Java.type('net.neoforged.fml.ModList').get(),m=['grimoireofgaia','srparasites','chococraft','midnight'].filter(function(i){return !L.isLoaded(i);});return 'LOADED '+(m.length?'without '+m.join(' '):'all');})()
+survey entities
+shot survey-mobs1122-end
+survey blocks
+logabsent (Reported exception thrown|Rendering entity in world|Rendering Block Entity)

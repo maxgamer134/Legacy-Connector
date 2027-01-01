@@ -1,0 +1,56 @@
+# ProjectE PE1.10.1 (1.7.10, #112): the Red Katar has the axe's and the shears' abilities. Read in the mod: its right-click takes BlockLog and BlockLeaves for the axe's area
+# work (PEToolBase.clearOdAOE), which returns at once when the tool has no charge; a right-click in the air shears the sheep around (shearEntityAOE).
+# judge: first the wall of logs with the katar in the hand; then no logs, the leaves behind them still there; then a shorn sheep.
+mods: 1.7.10 ProjectE-1.7.10
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule randomTickSpeed 0
+cmd /time set 6000
+cmd /fill -6 148 -6 6 148 8 minecraft:stone
+cmd /fill -6 149 -6 6 156 8 minecraft:air
+cmd /fill -2 149 4 2 151 4 minecraft:oak_leaves[persistent=true]
+cmd /fill -2 149 3 2 151 3 minecraft:oak_log
+cmd /tp @s 0.5 149 0.5 0 0
+wait 40
+cmd /gamemode survival @s
+cmd /clear @s
+wait 10
+slot 0
+js lcT=Java.type; lcS=lcT("net.minecraft.world.item.ItemStack"); lcI=lcT("net.minecraft.world.item.Items"); lcBP=lcT("net.minecraft.core.BlockPos"); lcBR=lcT("net.minecraft.core.registries.BuiltInRegistries"); lcLS=lcT("legacyconnector.v1_7_10.net.minecraft.item.ItemStack"); lcW=lcT("legacyconnector.v1_7_10.net.minecraft.world.World"); lcDir=lcT("legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection"); lcOn=function(f){var o="";server.executeBlocking(function(){try{o=String(f(server.getPlayerList().getPlayers().get(0)));}catch(x){o="failed "+x;}});return o;}; lcGive=function(p,i,s){p.getInventory().setItem(i,s);p.inventoryMenu.broadcastChanges();return "given "+!s.isEmpty();}; lcTile=function(x,y,z){return lcW.mcc$wrap(server.overworld()).getTileEntity(x,y,z);}; lcId=function(l,x,y,z){return String(lcBR.BLOCK.getKey(l.getBlockState(new lcBP(x,y,z)).getBlock()));}; lcHand=function(p){var s=p.getMainHandItem();return s.isEmpty()?"empty":s.getCount()+" "+lcBR.ITEM.getKey(s.getItem());}; lcTake=function(i){mc.executeBlocking(function(){var m=mc.player.containerMenu;mc.gameMode.handleInventoryMouseClick(m.containerId,i,0,lcT("net.minecraft.world.inventory.ClickType").PICKUP,mc.player);});return "clicked";}; lcSlot=function(p,i){return p.containerMenu.getSlot(i).getItem();}; lcName=function(s){return s.isEmpty()?"empty":String(lcBR.ITEM.getKey(s.getItem()));}; "ready"
+expect ^given, charge 0$ :: lcOn(function(p){var it=null;for(var k of lcBR.ITEM.keySet())if(/katar$/.test(String(k)))it=lcBR.ITEM.get(k);if(it==null)return "no katar";var s=lcLS.mcc$wrap(new lcS(it));var t=new (lcT("legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound"))();t.setByte("Charge",0);s.setTagCompound(t);p.getInventory().setItem(0,lcLS.mcc$toModern(s));p.inventoryMenu.broadcastChanges();var b=lcLS.mcc$wrap(p.getInventory().getItem(0)).getTagCompound();return "given, charge "+(b==null?"none":b.getByte("Charge"));})
+wait 10
+shot pe1710-katar-before
+look 0 0
+wait 5
+useitem
+wait 20
+# as in the original: no charge, no area work
+expect ^logs 15, leaves 15$ :: lcOn(function(p){var l=0,f=0;for(var x=-2;x<=2;x++)for(var y=149;y<152;y++){if(lcId(server.overworld(),x,y,3)=="minecraft:oak_log")l++;if(lcId(server.overworld(),x,y,4)=="minecraft:oak_leaves")f++;}return "logs "+l+", leaves "+f;})
+expect ^given, charge 2$ :: lcOn(function(p){var it=null;for(var k of lcBR.ITEM.keySet())if(/katar$/.test(String(k)))it=lcBR.ITEM.get(k);if(it==null)return "no katar";var s=lcLS.mcc$wrap(new lcS(it));var t=new (lcT("legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound"))();t.setByte("Charge",2);s.setTagCompound(t);p.getInventory().setItem(0,lcLS.mcc$toModern(s));p.inventoryMenu.broadcastChanges();var b=lcLS.mcc$wrap(p.getInventory().getItem(0)).getTagCompound();return "given, charge "+(b==null?"none":b.getByte("Charge"));})
+wait 10
+look 0 0
+wait 5
+useitem
+wait 20
+expect ^logs 0, leaves 15$ :: lcOn(function(p){var l=0,f=0;for(var x=-2;x<=2;x++)for(var y=149;y<152;y++){if(lcId(server.overworld(),x,y,3)=="minecraft:oak_log")l++;if(lcId(server.overworld(),x,y,4)=="minecraft:oak_leaves")f++;}return "logs "+l+", leaves "+f;})
+shot pe1710-katar-logs
+look 0 0
+wait 5
+useitem
+wait 20
+expect ^logs 0, leaves 0$ :: lcOn(function(p){var l=0,f=0;for(var x=-2;x<=2;x++)for(var y=149;y<152;y++){if(lcId(server.overworld(),x,y,3)=="minecraft:oak_log")l++;if(lcId(server.overworld(),x,y,4)=="minecraft:oak_leaves")f++;}return "logs "+l+", leaves "+f;})
+cmd /summon minecraft:sheep 1.5 149 3.5 {NoAI:1b,Invulnerable:1b,PersistenceRequired:1b,Tags:["lcsheep"]}
+wait 20
+look 0 -60
+useitem
+wait 20
+look 0 20
+wait 10
+# one time in a hundred the katar makes a second sheep
+expect ^shorn [1-9] of [12]$ :: lcOn(function(p){var n=0,s=0;for(var e of server.overworld().getAllEntities())if(e.getTags().contains("lcsheep")){n++;if(e.isSheared())s++;}return "shorn "+s+" of "+n;})
+cmd /tick freeze
+wait 5
+shot pe1710-katar-sheep
+cmd /tick unfreeze
+logabsent NullPointerException

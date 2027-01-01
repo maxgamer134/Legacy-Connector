@@ -1,0 +1,13 @@
+# 1.13.2 creature mods, surveyed: every living entity type and every block with a renderer is put in front of the camera; the ones that change nothing,
+# throw or log errors are listed (RemoteControlSurvey), with a contact sheet. docs/wiki/Development.md, "Drawing survey".
+# Run: SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh survey-mobs1132
+mods: 1.13.2 Waddles-1.13.2-0.7.0
+mods: 1.13.2 snowmancy-1.13.2-v1.0.1
+mods: 1.13.2 horse_colors-1.13.2-1.0.3
+failures: all
+wait 100
+expect ^LOADED all$ :: (function(){var L=Java.type('net.neoforged.fml.ModList').get(),m=['waddles','snowmancy','horse_colors'].filter(function(i){return !L.isLoaded(i);});return 'LOADED '+(m.length?'without '+m.join(' '):'all');})()
+survey entities
+shot survey-mobs1132-end
+survey blocks
+logabsent (Reported exception thrown|Rendering entity in world|Rendering Block Entity)

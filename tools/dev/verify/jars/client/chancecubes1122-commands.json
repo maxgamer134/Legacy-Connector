@@ -1,0 +1,5 @@
+{"suite": "chancecubes1122-commands",
+ "jars": [
+  {"line": ["1.12.2", "ChanceCubes-1.12.2"], "file": "ChanceCubes-1.12.2-5.0.2.385.jar", "project": "ur82ldLX", "version": "2sBrNcVV", "size": 927880, "sha1": "5a6355db124c8f8d82a2a26a5545b4cc41543a0b", "sha512": "8c83e96552a04136cd239e5e8aad32bba8e696a4e994c91c851a6103369d6ca5aaac1dac396401731015f88661ea0e3f0e11144a0278b1a0d6ff85d319c09854", "url": "https://cdn.modrinth.com/data/ur82ldLX/versions/2sBrNcVV/ChanceCubes-1.12.2-5.0.2.385.jar"}
+ ],
+ "missing": []}

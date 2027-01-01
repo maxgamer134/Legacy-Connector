@@ -1,0 +1,15 @@
+# Legacy models that name the water textures without a tint. 1.13 made those textures grey and tints them in code; the layer writes blue copies
+# (legacyconnector:block/water_*_legacy) and points such models at them. IndustrialCraft 2's water sheet item is minecraft:blocks/water_still on a flat
+# item model. Checks that the three copies are blue (they came out grey while the tint was written into the palette of the source image) and that an
+# item of the mod draws the copy. Judge the shot: the item in the frames and in the hand is water blue, not grey; real water beside it.
+mods: 1.12.2 industrialcraft-2-2.8.221-ex112
+cmd /fill -4 148 -4 4 148 4 minecraft:stone
+cmd /fill -2 149 4 2 152 4 minecraft:stone
+cmd /setblock 2 148 2 minecraft:water
+cmd /time set 6000
+cmd /tp @s 0.5 149 0.5 0 15
+wait 60
+expect ^copies water_still blue water_flow blue water_overlay blue$ :: (function(){var r="copies";try{var N=Java.type("com.mojang.blaze3d.platform.NativeImage"),R=Java.type("net.minecraft.resources.ResourceLocation");["water_still","water_flow","water_overlay"].forEach(function(n){var s=mc.getResourceManager().open(R.fromNamespaceAndPath("legacyconnector","textures/block/"+n+"_legacy.png"));var i=N.read(s);s.close();var a=0,g=0,b=0,k=0;for(var x=0;x<i.getWidth();x++)for(var y=0;y<Math.min(16,i.getHeight());y++){var p=i.getPixelRGBA(x,y);a+=p&255;g+=(p>>8)&255;b+=(p>>16)&255;k++;}i.close();r+=" "+n+(b>2*a&&b>g?" blue":" not blue "+Math.round(a/k)+","+Math.round(g/k)+","+Math.round(b/k));});}catch(e){r="copies err "+e;}return r;})()
+expect ^sheet ic2:\S+ of 1$ :: (function(){var r="sheet err";try{var B=Java.type("net.minecraft.core.registries.BuiltInRegistries"),I=Java.type("net.minecraft.world.item.ItemStack"),RS=Java.type("net.minecraft.util.RandomSource"),ids=[];mc.executeBlocking(function(){B.ITEM.keySet().forEach(function(k){if(String(k.getNamespace())!="ic2")return;var m=mc.getItemRenderer().getModel(new I(B.ITEM.get(k)),null,null,0);var q=m.getQuads(null,null,RS.create());if(q.size()>0&&String(q.get(0).getSprite().contents().name())=="legacyconnector:block/water_still_legacy")ids.push(k);});});r="sheet "+ids.join(",")+" of "+ids.length;if(ids.length>0)server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0),st=new I(B.ITEM.get(ids[0]));p.setItemInHand(Java.type("net.minecraft.world.InteractionHand").MAIN_HAND,st);var F=Java.type("net.minecraft.world.entity.decoration.ItemFrame"),P=Java.type("net.minecraft.core.BlockPos"),D=Java.type("net.minecraft.core.Direction");for(var x=-1;x<=1;x++){var f=new F(p.level(),new P(x,150,3),D.NORTH);f.setItem(x==0?st.copy():new I(B.ITEM.get(Java.type("net.minecraft.resources.ResourceLocation").parse(x<0?"minecraft:light_gray_dye":"minecraft:lapis_lazuli"))),false);p.level().addFreshEntity(f);}});}catch(e){r="sheet err "+e;}log.info(r);return r;})()
+wait 40
+shot water-sheet

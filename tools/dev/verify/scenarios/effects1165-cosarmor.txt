@@ -18,16 +18,19 @@ js (function(){ var b=null; mc.screen.children().forEach(function(c){ if (String
 wait 40
 expect GuiCosArmorInventory :: mc.screen == null ? 'none' : mc.screen.getClass().getName()
 wait 10
-expect ^hidden false see true$ :: (function(){ var F=Java.type('org.kylepitcock.legacyconnector.v1_16_5.client.ScreenFields1165'); return 'hidden ' + F.effectsHidden(mc.screen) + ' see ' + mc.screen.canSeeEffects(); })()
+expect ^hidden false see true$ :: (function(){ var F=Java.type('org.kylebeep.legacyconnector.v1_16_5.client.ScreenFields1165'); return 'hidden ' + F.effectsHidden(mc.screen) + ' see ' + mc.screen.canSeeEffects(); })()
 shot effects1165-book-closed
+# the screen's recipe book button blits the old sheet textures/gui/recipe_button.png (LegacySplitSheets): a black square without it
+logabsent Failed to load texture: minecraft:textures/gui/recipe_button.png
+expect ^recipe button colors ([4-9]|[1-9][0-9]+)$ :: (function(){var out='ERR not run';mc.executeBlocking(function(){try{var img=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget());var s=mc.getWindow().getGuiScale();var px=function(x,y){return img.getPixelRGBA(Math.floor((x+0.5)*s),Math.floor((y+0.5)*s));};var B=Java.type('net.minecraft.client.gui.components.ImageButton'),b=null;mc.screen.children().forEach(function(c){if(c instanceof B&&b==null)b=c;});if(b==null)out='no recipe button';else{var seen={};for(var y=0;y<b.getHeight();y++)for(var x=0;x<b.getWidth();x++)seen[px(b.getX()+x,b.getY()+y)]=1;out='recipe button colors '+Object.keys(seen).length;}img.close();}catch(e){out='ERR '+e;}});return out;})()
 # the recipe book button: the screen then writes doRenderEffects = false
 js (function(){ var I=Java.type('net.minecraft.client.gui.components.ImageButton'); var b=null; mc.screen.children().forEach(function(c){ if (c instanceof I && b == null) b=c; }); if (b == null) return 'no recipe button'; b.onPress(); return 'pressed'; })()
 wait 20
-expect ^hidden true see false$ :: (function(){ var F=Java.type('org.kylepitcock.legacyconnector.v1_16_5.client.ScreenFields1165'); return 'hidden ' + F.effectsHidden(mc.screen) + ' see ' + mc.screen.canSeeEffects(); })()
+expect ^hidden true see false$ :: (function(){ var F=Java.type('org.kylebeep.legacyconnector.v1_16_5.client.ScreenFields1165'); return 'hidden ' + F.effectsHidden(mc.screen) + ' see ' + mc.screen.canSeeEffects(); })()
 shot effects1165-book-open
 js (function(){ var I=Java.type('net.minecraft.client.gui.components.ImageButton'); var b=null; mc.screen.children().forEach(function(c){ if (c instanceof I && b == null) b=c; }); if (b != null) b.onPress(); return 'toggled'; })()
 wait 20
-expect ^hidden false see true$ :: (function(){ var F=Java.type('org.kylepitcock.legacyconnector.v1_16_5.client.ScreenFields1165'); return 'hidden ' + F.effectsHidden(mc.screen) + ' see ' + mc.screen.canSeeEffects(); })()
+expect ^hidden false see true$ :: (function(){ var F=Java.type('org.kylebeep.legacyconnector.v1_16_5.client.ScreenFields1165'); return 'hidden ' + F.effectsHidden(mc.screen) + ' see ' + mc.screen.canSeeEffects(); })()
 js mc.setScreen(null); "closed"
 logabsent NoSuchFieldError
 logabsent NoSuchMethodError

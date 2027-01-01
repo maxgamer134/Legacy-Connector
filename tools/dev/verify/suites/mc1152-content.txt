@@ -1,0 +1,17 @@
+# Minecraft 1.15.2 mods with blocks, block entities, entities and menus, plus their libraries (docs/wiki/Legacy-1.15.2.md). Jars: gitignored test-mods-1152/.
+1.15.2 bedspreads-FORGE-1.15.2
+1.15.2 itemcollectors-
+1.15.2 chunkloaders-
+1.15.2 packedup-
+1.15.2 simplemagnets-
+1.15.2 trashcans-
+1.15.2 supermartijn642configlib-
+1.15.2 supermartijn642corelib-
+1.15.2 mcjtylib-1.15
+1.15.2 refinedstorage-1.8.8
+1.15.2 toms_storage-
+1.15.2 TreeChop-1.15.2
+1.15.2 supplementaries-1.15.2
+1.15.2 sit-1.15.2
+1.15.2 roughtweaks-
+1.15.2 mobsunscreen-

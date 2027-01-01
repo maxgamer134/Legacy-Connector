@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Remove rows of the in-place forward tables that a later stage of every chain repeats.
 
-The in-place chain runs a suffix of 1.16.5 -> 1.17.1 -> 1.18.2 -> 1.19.2 -> 1.20.1 (ForwardStage.chainFrom), and every chain that holds a stage holds
+The in-place chain runs a suffix of 1.14.4 -> 1.15.2 -> 1.16.5 -> 1.17.1 -> 1.18.2 -> 1.19.2 -> 1.20.1 (ForwardStage.chainFrom), and every chain that holds a stage holds
 every later one. Mc1201Tables.loadChain merges calls and fields with the EARLIEST stage winning a key, and appends every stage's bridges. So:
 
 * a call or field row is redundant when the NEXT stage that has the same key has the same row: the merged table of every chain is unchanged without it;
@@ -17,12 +17,17 @@ import os
 import sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'loader', 'src', 'main', 'resources', 'legacyconnector', 'forward')
-STAGES = ['1.16.5', '1.17.1', '1.18.2', '1.19.2', '1.20.1']
-PACKAGE = {'1.16.5': 'v1_16_5', '1.17.1': 'v1_17_1', '1.18.2': 'v1_18_2', '1.19.2': 'v1_19_2', '1.20.1': 'v1_20_1'}
+STAGES = ['1.14.4', '1.15.2', 'fabric-1.16.5', '1.16.1', '1.16.5', '1.17.1', 'fabric-1.18.2', '1.18.2', 'fabric-1.19.2', '1.19.2', 'fabric-1.20.1', '1.20.1']  # the order of ForwardStage.ALL
+PACKAGE = {'1.14.4': 'v1_14_4', '1.15.2': 'v1_15_2', '1.16.1': 'v1_16_1', '1.16.5': 'v1_16_5', '1.17.1': 'v1_17_1', '1.18.2': 'v1_18_2', '1.19.2': 'v1_19_2', '1.20.1': 'v1_20_1'}
+
+# side entries (no stage leads into them): only their own jars pass them, so they make no earlier row redundant
+SIDE = {'1.16.1'}
 
 
 def helper_package(stage):
-    return 'org/kylepitcock/legacyconnector/' + PACKAGE[stage] + '/migrate/'
+    if stage.startswith('fabric-'):
+        return 'org/kylebeep/legacyconnector/fabric/v' + stage[7:].replace('.', '_') + '/'
+    return 'org/kylebeep/legacyconnector/' + PACKAGE[stage] + '/migrate/'
 
 
 def norm(kind, stage, f):
@@ -82,7 +87,7 @@ def redundant():
             for key, occ in per[s].items():
                 if len(occ) != 1 or occ[0][0].startswith('lib-'):
                     continue
-                nxt = next((per[t][key] for t in STAGES[si + 1:] if key in per[t]), None)
+                nxt = next((per[t][key] for t in STAGES[si + 1:] if t not in SIDE and key in per[t]), None)
                 if nxt is None:
                     continue
                 if nxt[-1][2] == occ[0][2]:   # the later stage's effective row (last one wins inside a stage)
@@ -95,7 +100,8 @@ def redundant():
             if n[2] in later and not file.startswith('lib-'):
                 drop.setdefault((s, file), set()).add(i)
         for file, i, n in here:
-            later[n[2]] = s
+            if s not in SIDE:
+                later[n[2]] = s
     return drop
 
 

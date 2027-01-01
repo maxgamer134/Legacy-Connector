@@ -1,0 +1,11 @@
+# Builds made for Minecraft 1.8 / 1.8.8 only (no 1.8.9 in their file): the line 1.8.x, and the folders mods/1.8/ and mods/1.8.8/. Jars from Modrinth (jars/mc18.json).
+1.8 platanitos-vintage-1.0.0-mc-1.8.jar
+1.8.9 BiomesOPlenty-1.8-3.0.0.1622-universal.jar
+1.8.9 BadMobs-1.1.0-1.8.jar
+1.8.9 ChocoCraft2-1.8-0.0.2-universal.jar
+1.8.9 CodeChickenCore-1.8-1.0.5.36-universal.jar
+1.8.9 Guide-API-1.8-2.0.0-26.jar
+1.8.9 The Titans MC 1.8 version 0.391.jar
+1.8.9 mcjtylib188-1.8.0beta1.jar
+1.8.9 rftools188-4.13beta1.jar
+1.8.8 morebows-1.8.8-2.1.0.jar

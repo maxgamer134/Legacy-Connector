@@ -34,7 +34,7 @@ if (tick == 10) {
 
     // 2. smelting catalysts: the machines whose tile entity asks the furnace list
     PA("smelters", function () {
-        var CS = Java.type("org.kylepitcock.legacyconnector.v1_7_10.bridge.CraftingStations").class;
+        var CS = Java.type("org.kylebeep.legacyconnector.v1_7_10.bridge.CraftingStations").class;
         var m = CS.getDeclaredMethod("smelts", java.lang.String.class, java.lang.ClassLoader.class);
         m.setAccessible(true);
         var loader = java.lang.Thread.currentThread().getContextClassLoader();

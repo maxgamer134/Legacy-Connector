@@ -18,8 +18,7 @@ expect Signalum :: String(mc.player.getInventory().getItem(1).getHoverName().get
 cmd /clear @s
 cmd /give @s thermalexpansion:capacitor_1[minecraft:custom_data={Energy:50000,Active:1b,Mode:0}]
 slot 0
-wait 100
-expect ^E50000$ :: (function(){var p=server.getPlayerList().getPlayers().get(0);var d=p.getMainHandItem().get(Java.type("net.minecraft.core.component.DataComponents").CUSTOM_DATA);return "E"+(d==null?"none":d.copyTag().getInt("Energy"));})()
+expect within 20 ^E50000$ :: (function(){var p=server.getPlayerList().getPlayers().get(0);var d=p.getMainHandItem().get(Java.type("net.minecraft.core.component.DataComponents").CUSTOM_DATA);return "E"+(d==null?"none":d.copyTag().getInt("Energy"));})()
 cmd /clear @s
 cmd /setblock 0 149 2 thermalexpansion:tank
 cmd /give @s minecraft:water_bucket
@@ -43,5 +42,8 @@ cmd /give @s thermalinnovation:drill_2
 wait 20
 inv
 wait 20
+expect ^CreativeModeInventoryScreen$ :: mc.screen == null ? 'none' : mc.screen.getClass().getSimpleName()
 shot thermal1122-fam-items
+# the 1.12.2 CodeChickenLib runs beside the native one: its blockstate loader and sprite lists draw the tank, the frames and the reservoir
+logabsent ignoredParticleSprites
 logabsent Unable to load model

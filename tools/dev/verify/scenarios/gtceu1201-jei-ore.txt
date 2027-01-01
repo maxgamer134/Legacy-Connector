@@ -6,8 +6,7 @@ mods: 1.20.1 Mekanism-1.20.1-10.4.15
 mods: . jei__jei-1.21.1-neoforge
 mods: . mezzconfig__mezz_config-1.21.1-neoforge
 cmd /tp @s 0.5 150 0.5
-wait 100
-expect ^pages [1-9] :: (function(){var R=Java.type('mezz.jei.common.Internal').getJeiRuntime();var RL=Java.type('net.minecraft.resources.ResourceLocation');var t=R.getJeiHelpers().getRecipeType(RL.parse('gtceu:ore_processing_diagram')).orElse(null);if(t==null)return 'no type';return 'pages '+R.getRecipeManager().createRecipeLookup(t).get().count();})()
+expect within 20 ^pages [1-9] :: (function(){var R=Java.type('mezz.jei.common.Internal').getJeiRuntime();var RL=Java.type('net.minecraft.resources.ResourceLocation');var t=R.getJeiHelpers().getRecipeType(RL.parse('gtceu:ore_processing_diagram')).orElse(null);if(t==null)return 'no type';return 'pages '+R.getRecipeManager().createRecipeLookup(t).get().count();})()
 js (function(){var R=Java.type('mezz.jei.common.Internal').getJeiRuntime();var RL=Java.type('net.minecraft.resources.ResourceLocation');var t=R.getJeiHelpers().getRecipeType(RL.parse('gtceu:ore_processing_diagram')).orElseThrow();R.getRecipesGui().showTypes(Java.type('java.util.List').of(t));return 'shown';})()
 wait 40
 expect (?i)recipesgui :: mc.screen==null?'none':mc.screen.getClass().getName()

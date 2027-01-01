@@ -1,0 +1,6 @@
+{"suite": "evilcraft1192-flyingspeed",
+ "jars": [
+  {"line": ["1.19.2", "EvilCraft-1.19.2"], "file": "EvilCraft-1.19.2-1.2.48.jar", "project": "3ANq2btA", "version": "ZKTV3iRb", "size": 2732278, "sha1": "970837f3921ef60cc3479ce27b57cc21c89491e3", "sha512": "88da04a787fdf40315e27ff4dda30ba7bfdd2853556205e1d09c1655c35740e7fc5fa6078f7ffee22ab481336c26ac7818626ecf3619488d213d58ca8d4ef36e", "url": "https://cdn.modrinth.com/data/3ANq2btA/versions/ZKTV3iRb/EvilCraft-1.19.2-1.2.48.jar"},
+  {"line": ["1.19.2", "CyclopsCore-1.19.2"], "file": "CyclopsCore-1.19.2-1.20.1.jar", "project": "Z9DM0LJ4", "version": "psk3cJFH", "size": 896272, "sha1": "cc9fdbb628bd06c9537baa1e5a2258bed7793643", "sha512": "5b186f03b482f49f7494cfa20f843d9a239f28d5b6ce4323471bb5214d38ff3e0f854dd632bf48474d82b37166cd64589abcaddec03178255ae684efeb5937e9", "url": "https://cdn.modrinth.com/data/Z9DM0LJ4/versions/psk3cJFH/CyclopsCore-1.19.2-1.20.1.jar"}
+ ],
+ "missing": []}

@@ -1,0 +1,48 @@
+# KyleBeep/Legacy-Connector#516 point 17, OreSpawn 20.3 (1.7.10): the Enchanted Golden Apple Cow shows no enchantment glint; an earlier look found the glint drawn but losing the depth test (GL_EQUAL).
+# The glint scrolls, so a cow that stands still changes its colours from frame to frame: MOVING counts the changed pixels in the middle of the picture. DEPTH reads the depth of the
+# middle pixel after the entity pass as a distance in blocks (the cow's flank is about 3 blocks away). WALL: behind stone nothing may move.
+# judge: -near1/-near2: a violet shimmer on the cow that moves between the two; -wall: nothing shines through the stone.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh draw516-cow-glint
+failures: all
+mods: 1.7.10 OreSpawn-1.7.10v20.3
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+# the test world is peaceful, which removes every hostile mob in the tick after it is put there
+cmd /difficulty normal
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -14 148 -6 14 148 14 minecraft:stone
+cmd /fill -14 149 -6 14 156 14 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+wait 60
+js dS=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p.serverLevel(),p));}catch(e){o='error '+e;}});log.info('DRAW '+o);return o;}; 'ready'
+js dReg=Java.type('net.minecraft.core.registries.BuiltInRegistries');dRL=Java.type('net.minecraft.resources.ResourceLocation');dHand=Java.type('net.minecraft.world.InteractionHand').MAIN_HAND;dPos=Java.type('net.minecraft.core.BlockPos');dIds=function(r,re){var l=[];var it=r.keySet().iterator();while(it.hasNext()){var k=String(it.next().toString());if(re.test(k))l.push(k);}l.sort();return l;}; 'ready'
+js dMobs=function(re,n){return dS(function(w,p){var l=dIds(dReg.ENTITY_TYPE,re),ok=0;for(var i=0;i<l.length&&i<n;i++){var e=dReg.ENTITY_TYPE.get(dRL.parse(l[i])).create(w);if(e==null)continue;e.moveTo(-4.5+i*3,149,8.5,180,0);try{e.setNoAi(true);}catch(x){}try{e.setPersistenceRequired();}catch(x){}try{e.finalizeSpawn(w,w.getCurrentDifficultyAt(e.blockPosition()),Java.type('net.minecraft.world.entity.MobSpawnType').COMMAND,null);}catch(x){}if(w.addFreshEntity(e))ok++;}return 'MOBS '+ok+' '+l.slice(0,n).join(' ');});}; 'ready'
+cmd /time set 18000
+js dGrab=function(){return mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var i=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),l=[],w=i.getWidth(),h=i.getHeight();for(var x=Math.floor(w*0.44);x<w*0.56;x+=2)for(var y=Math.floor(h*0.42);y<h*0.58;y+=2)l.push(i.getPixelRGBA(x,y));i.close();return l;}})).get();}; 'ready'
+js dMoving=function(){var a=dGrab();Java.type('java.lang.Thread').sleep(400);var b=dGrab(),n=0;for(var i=0;i<a.length;i++)if(a[i]!=b[i])n++;return 'MOVING '+Math.round(100*n/a.length)+' percent';}; 'ready'
+js dDepth='none';dRead=false;Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.bus.api.EventPriority').LOWEST,false,Java.type('net.neoforged.neoforge.client.event.RenderLevelStageEvent').class,new (Java.type('java.util.function.Consumer'))({accept:function(e){if(!dRead||String(e.getStage())!=String(Java.type('net.neoforged.neoforge.client.event.RenderLevelStageEvent$Stage').AFTER_BLOCK_ENTITIES))return;dRead=false;var t=mc.getMainRenderTarget(),b=Java.type('org.lwjgl.BufferUtils').createFloatBuffer(1);Java.type('org.lwjgl.opengl.GL11').glReadPixels(Math.floor(t.width/2),Math.floor(t.height/2),1,1,6402,5126,b);var p=e.getProjectionMatrix(),z=b.get(0)*2-1;dDepth='DEPTH '+b.get(0)+' distance '+(p.m32()/(z*-1-p.m22())).toFixed(3);}})); 'ready'
+cmd /summon minecraft:cow 6.5 149 4.5 {NoAI:1b,Silent:1b,Rotation:[90f,0f]}
+expect ^MOBS 1 :: dMobs(/^orespawn:.*enchant.*cow/,1)
+expect ^STILL [1-9] :: dS(function(w,p){var n=0;w.getAllEntities().forEach(function(e){if(/orespawn/.test(String(e.getType()))||/cow/i.test(String(e.getType()))){e.setNoAi(true);e.setNoGravity(true);e.teleportTo(e.getX()>4?6.5:0.5,149,4.5);e.setYRot(90);e.setYBodyRot(90);e.setYHeadRot(90);n++;}});return 'STILL '+n;})
+cmd /tp @s 0.5 148.2 0.5 0 0
+cmd /gamemode spectator @s
+cmd /tp @s 0.5 148.2 0.5 0 0
+cmd /effect give @s minecraft:night_vision 600 0 true
+key 290
+wait 60
+expect ^ALIVE [1-9] :: dS(function(w,p){var n=0;var it=w.getAllEntities().iterator();while(it.hasNext()){var e=it.next();if(e instanceof Java.type('net.minecraft.world.entity.LivingEntity')&&e!=p&&e.isAlive())n++;}return 'ALIVE '+n;})
+shot draw516-near1
+wait 15
+shot draw516-near2
+expect ^MOVING ([2-9]|[1-9][0-9]+) percent$ :: dMoving()
+js dRead=true; 'asked'
+wait 10
+expect ^DEPTH :: dDepth
+cmd /fill -2 148 2 2 152 2 minecraft:stone
+wait 40
+shot draw516-wall
+expect ^MOVING [01] percent$ :: dMoving()

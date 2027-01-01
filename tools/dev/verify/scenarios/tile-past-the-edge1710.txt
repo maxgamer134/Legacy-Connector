@@ -1,0 +1,17 @@
+# A 1.7.10 mod asks for the tile entity at a position that has run over (2147483647): World.getTileEntity answered null before it took the
+# chunk. ChromatiCraft's pylon structure block asks so when it is broken with none of its kind beside it. With Lithium, whose Level.getBlockState
+# takes the chunk before it looks at the height, chunk 134217727 134217727 was made, and with a mineshaft near there it never got ready and
+# the server stood still. Whether the chunk was made is looked at in the same server task, so no seed decides the result.
+mods: 1.7.10 DragonAPI
+mods: 1.7.10 ChromatiCraft
+world: minecraft:normal
+failures: all
+wait 40
+js var BP = Java.type('net.minecraft.core.BlockPos'), id = null, made = 'not broken yet'; Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.keySet().forEach(function (k) { if (id == null && String(k).indexOf('chromaticraft:chromaticraft_block_pylonstruct') == 0) id = k; }); String(id)
+js server.execute(function () { server.overworld().setBlock(new BP(4, 150, 4), Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.get(id).defaultBlockState(), 3); }); 'placed'
+expect within 20 chromaticraft_block_pylonstruct :: String(mc.level.getBlockState(new BP(4, 150, 4)))
+js server.execute(function () { var l = server.overworld(); l.removeBlock(new BP(4, 150, 4), false); made = l.getChunkSource().getChunkNow(134217727, 134217727) == null ? 'no far chunk' : 'made a far chunk'; }); 'asked'
+expect within 60 ^no far chunk$ :: made
+expect within 10 minecraft:air :: String(mc.level.getBlockState(new BP(4, 150, 4)))
+js var ticks = server.getTickCount(); 'at ' + ticks
+expect within 30 true :: server.getTickCount() > ticks + 40

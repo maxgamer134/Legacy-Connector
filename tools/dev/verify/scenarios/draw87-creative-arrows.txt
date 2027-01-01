@@ -1,0 +1,41 @@
+# KyleBeep/Legacy-Connector#87 and #91 (1.12.2): with several pages of creative tabs, a click on the arrow on page 2 did not change the page.
+# The arrows and pages are NeoForge's; the scenario clicks them where they are drawn, the way a player does, from the first page to the last and back.
+# judge: -page2 and -last: the number over the tabs is the one of the check, the tabs shown differ from page to page.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh draw87-creative-arrows
+failures: all
+mods: 1.12.2 buildcraft-all-8.0.0
+mods: 1.12.2 TConstruct
+mods: 1.12.2 Mantle
+mods: 1.12.2 Thaumcraft
+mods: 1.12.2 Baubles
+mods: 1.12.2 RealmOfVytra-v1.11
+mods: 1.12.2 RedstoneControl-1.12.2-0.3.1.3
+mods: 1.12.2 CD4017BE_lib-1.12.2-6.5.1
+mods: 1.12.2 thedalekmod-64.1.1
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -14 148 -6 14 148 14 minecraft:stone
+cmd /fill -14 149 -6 14 156 14 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+wait 60
+js dS=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p.serverLevel(),p));}catch(e){o='error '+e;}});log.info('DRAW '+o);return o;}; 'ready'
+js dPages=function(){var c=Java.type('net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen').class.getDeclaredField('pages');c.setAccessible(true);return c.get(mc.screen);}; 'ready'
+js dClick=function(t){var r='no button '+t;mc.executeBlocking(function(){var l=mc.screen.children(),b=null;for(var i=0;i<l.size();i++){var c=l.get(i);if(c instanceof Java.type('net.minecraft.client.gui.components.Button')&&String(c.getMessage().getString())==t)b=c;}if(b==null)return;var x=b.getX()+b.getWidth()/2,y=b.getY()+b.getHeight()/2,h=Java.type('net.neoforged.neoforge.client.ClientHooks');var from=dPages().indexOf(mc.screen.getCurrentPage()),s=mc.screen,took=h.onScreenMouseClickedPre(s,x,y,0);if(!took)took=s.mouseClicked(x,y,0);if(!h.onScreenMouseReleasedPre(s,x,y,0))s.mouseReleased(x,y,0);var to=dPages().indexOf(mc.screen.getCurrentPage());r='PAGE '+(from+1)+' to '+(to+1)+' of '+dPages().size()+(to-from==(t=='>'?1:-1)?' turned':' STUCK');});return r;}; 'ready'
+inv
+wait 20
+expect ^CreativeModeInventoryScreen$ :: mc.screen == null ? 'none' : mc.screen.getClass().getSimpleName()
+shot draw87-page1
+expect ^PAGE 1 to 2 of [3-9] turned$ :: dClick('>')
+wait 5
+shot draw87-page2
+expect ^PAGE 2 to 3 of [3-9] turned$ :: dClick('>')
+wait 5
+shot draw87-last
+expect ^PAGE 3 to 2 of [3-9] turned$ :: dClick('<')
+expect ^PAGE 2 to 1 of [3-9] turned$ :: dClick('<')
+js mc.setScreen(null); 'closed'

@@ -1,0 +1,17 @@
+# 1.19.2 Industrial Foregoing infinity tools: their client-only screen factories (getScreenAddons: lambdas that return a library's screen add-ons)
+# keep their @OnlyIn marker so a dedicated server can create the items; on a client the same factories still have to build the screen.
+# The item asks isCrouching(), which reads the pose, so the step sets the pose. Each tool registers as the mod's own class (no plain stand-in), and sneak + use opens its screen with the add-ons drawn.
+# Run: SEARCH_EXTRA=<atm8 pack mods folder> tools/dev/verify-client.sh industrialforegoing1192-infinityscreen
+mods: 1.19.2 industrial-foregoing-1.19.2
+mods: 1.19.2 titanium-1.19.2
+world: minecraft:flat
+wait 60
+expect ^ITEMS own=4 of 4$ :: (function(){var BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');var RL=Java.type('net.minecraft.resources.ResourceLocation');var ids=['infinity_hammer','infinity_trident','infinity_backpack','infinity_launcher'];var n=0;for(var i=0;i<ids.length;i++){if(String(BR.ITEM.get(RL.parse('industrialforegoing:'+ids[i])).getClass().getName()).indexOf('com.buuz135.')==0)n++;}return 'ITEMS own='+n+' of '+ids.length;})()
+cmd /item replace entity @s weapon.mainhand with industrialforegoing:infinity_hammer
+wait 20
+expect ^USED (CONSUME|SUCCESS).*$ :: (function(){var out='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);var H=Java.type('net.minecraft.world.InteractionHand').MAIN_HAND;var P=Java.type('net.minecraft.world.entity.Pose');p.setPose(P.CROUCHING);out='USED '+p.gameMode.useItem(p,p.serverLevel(),p.getItemInHand(H),H);p.setPose(P.STANDING);}catch(e){out='error '+e;}});return out;})()
+wait 40
+expect ^SCREEN com\.hrznstudio\.titanium\..* addons=[1-9][0-9]*$ :: (function(){var s=mc.screen;if(s==null)return 'SCREEN none';var n=-1;try{n=s.getAddons().size();}catch(e){n='? '+e;}return 'SCREEN '+s.getClass().getName()+' addons='+n;})()
+shot industrialforegoing1192-infinityscreen
+logabsent could not be created on 1\.21\.1
+logabsent An exception was thrown in the code of legacy 1\.19\.2 mod '(industrialforegoing|titanium)'

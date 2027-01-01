@@ -1,0 +1,26 @@
+# #714 Glasscraft 1.10.2: a mod's glass whose blockstate names a vanilla model ("model": "glass") and asks for the cutout layer is see-through,
+# and a block whose mod set a light level gives light (block light beside it, the state's own emission).
+# judge: three glass cubes with the gold block behind them visible through each, and the area around the third (glow glass) lit at night.
+mods: 1.10.2 glasscraft-1.01-1.10.2
+cmd /time set 18000
+cmd /fill -4 148 -3 4 148 8 minecraft:stone
+cmd /fill -4 149 6 4 152 6 minecraft:gold_block
+cmd /tp @s 0.5 149 -1.5 0 10
+cmd /setblock -2 149 3 glasscraftmod:gc_soulglass
+cmd /setblock 0 149 3 glasscraftmod:gc_obsidianglass
+cmd /setblock 2 149 3 glasscraftmod:gc_glowglass
+wait 60
+expect ^GLASS emission=0/0/15 beside=14 layers=cutout/cutout/cutout$ :: (function(){var BP=Java.type('net.minecraft.core.BlockPos');var LL=Java.type('net.minecraft.world.level.LightLayer');var MD=Java.type('net.neoforged.neoforge.client.model.data.ModelData');var RS=Java.type('net.minecraft.util.RandomSource');var l=mc.level;var em=[],la=[];[-2,0,2].forEach(function(x){var p=new BP(x,149,3);var s=l.getBlockState(p);em.push(s.getLightEmission(l,p));var m=mc.getBlockRenderer().getBlockModel(s);var t=[];m.getRenderTypes(s,RS.create(),MD.EMPTY).forEach(function(r){t.push(String(r).replace(/^RenderType\[(\w+):.*$/,'$1'));});la.push(t.join('+'));});var r='GLASS emission='+em.join('/')+' beside='+l.getBrightness(LL.BLOCK,new BP(2,149,2))+' layers='+la.join('/');log.info(r);return r;})()
+shot glasscraft714-night
+cmd /time set 6000
+wait 20
+shot glasscraft714-day
+# the panes as items: 1.12 blended every item, so a stained pane is see-through in the inventory too
+# judge (inventory): the slot's grey shows through every stained pane, also through the flat (horizontal) ones.
+expect ^PANES ([1-9]\d*) blended=[1-9]\d* .*$ :: (function(){var r='PANES';try{var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,IS=Java.type('net.minecraft.world.item.ItemStack');var ks=[];R.keySet().forEach(function(k){if(k.getNamespace()=='glasscraftmod'&&/pane/.test(k.getPath()))ks.push(k);});ks.sort();var b=[],c=[];ks.forEach(function(k){var s=new IS(R.get(k));var m=mc.getItemRenderer().getModel(s,mc.level,mc.player,0);(/translucent/.test(String(m.getRenderTypes(s,false)))?b:c).push(k.getPath());});r+=' '+ks.length+' blended='+b.length+' cut out: '+c.join(',');server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0);p.getInventory().clearContent();for(var i=0;i<ks.length&&i<36;i++)p.getInventory().setItem(i,new IS(R.get(ks[ks.length-1-i])));});}catch(x){r+=' err '+x;}log.info(r);return r;})()
+cmd /gamemode survival
+wait 20
+inv
+wait 20
+shot glasscraft714-panes
+close

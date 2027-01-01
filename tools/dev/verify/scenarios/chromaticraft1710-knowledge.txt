@@ -1,0 +1,34 @@
+# ChromatiCraft V33a (1.7.10): gaining a progress stage draws a full-screen shader and has every chunk drawn again (DragonAPI's
+# rerenderAllChunksLazily: 512 blocks around the player). 1.7.10 worked those chunks off a few per frame; the game must not stand still here either.
+# A thread of the test asks the render thread for a sign of life all the time and notes the longest silences with what the thread was doing.
+#   SEARCH_EXTRA=<folder with the two jars>;<performance mods> tools/dev/verify-client.sh chromaticraft1710-knowledge
+mods: 1.7.10 ChromatiCraft
+mods: 1.7.10 DragonAPI
+mods: . sodium-neoforge
+mods: . iris-neoforge
+mods: . ImmediatelyFast
+world: minecraft:normal
+cmd /gamemode creative @s
+cmd /time set noon
+cmd /gamerule doDaylightCycle false
+js mc.options.renderDistance().set(Java.type('java.lang.Integer').valueOf(12));mc.options.broadcastOptions()
+cmd /tp @s 0.5 110 0.5 0 35
+wait 900
+expect ^TOOLS :: (function(){T=function(n){try{return Java.type(n);}catch(e){return Java.type('java.lang.Class').forName(n,true,Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader()).static;}};RT=Java.type('java.lang.Thread').currentThread();Sys=Java.type('java.lang.System');AL=Java.type('java.util.concurrent.atomic.AtomicLong');SAMPLE=function(ms){var r={gaps:[],at:{},over:false},last=new AL(Sys.nanoTime()),open=new AL(0);var th=new (Java.type('java.lang.Thread'))(new (Java.type('java.lang.Runnable'))({run:function(){try{var end=Sys.nanoTime()+ms*1e6;while(Sys.nanoTime()<end||open.get()!=0){if(open.get()==0){open.set(1);mc.tell(new (Java.type('java.lang.Runnable'))({run:function(){var n=Sys.nanoTime();r.gaps.push((n-last.get())/1e6);last.set(n);open.set(0);}}));}Java.type('java.lang.Thread').sleep(5);if((Sys.nanoTime()-last.get())/1e6>90){var s=RT.getStackTrace(),k=[];for(var i=0;i<s.length&&i<26;i++)k.push(s[i].getClassName().replace(/^.*\./,'')+'.'+s[i].getMethodName()+':'+s[i].getLineNumber());k=k.join(' < ');r.at[k]=(r.at[k]||0)+1;}}}catch(e){r.error=String(e);}r.over=true;}}),'lc-silence');th.setDaemon(true);th.start();return r;};TELL=function(r){var g=r.gaps.slice().sort(function(a,b){return b-a;}),m=0;g.forEach(function(x){m+=x;});return 'over '+r.over+' '+(r.error||'')+' frames '+g.length+' mean '+(m/Math.max(1,g.length)).toFixed(1)+' ms longest '+g.slice(0,6).map(function(x){return x.toFixed(0);}).join('/')+' ms; '+Object.keys(r.at).sort(function(a,b){return r.at[b]-r.at[a];}).slice(0,5).map(function(k){return '\n   '+r.at[k]+'x '+k;}).join('');};return 'TOOLS '+RT.getName();})()
+expect ^start :: (function(){R0=SAMPLE(6000);return 'start';})()
+wait 160
+expect ^IDLE over true :: 'IDLE '+TELL(R0)
+expect ^start :: (function(){R1=SAMPLE(6000);T('Reika.ChromatiCraft.Auxiliary.Render.ChromaOverlays').instance.addProgressionNote(T('Reika.ChromatiCraft.Magic.Progression.ProgressStage').CASTING);return 'start';})()
+wait 25
+shot chromaticraft1710-knowledge
+wait 135
+expect ^NOTE over true :: 'NOTE '+TELL(R1)
+expect ^start :: (function(){R2=SAMPLE(6000);T('Reika.DragonAPI.Libraries.Rendering.ReikaRenderHelper').rerenderAllChunksLazily();return 'start';})()
+wait 160
+expect ^REDRAW over true :: 'REDRAW '+TELL(R2)
+expect ^start :: (function(){R3=SAMPLE(6000);server.execute(new (Java.type('java.lang.Runnable'))({run:function(){try{var a=Sys.nanoTime();T('Reika.ChromatiCraft.Magic.Progression.ProgressionManager').instance.setPlayerStage(Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(server.getPlayerList().getPlayers().get(0)),T('Reika.ChromatiCraft.Magic.Progression.ProgressStage').CRYSTALS,true,true,true);SRV='server '+((Sys.nanoTime()-a)/1e6).toFixed(1)+' ms';}catch(e){SRV='FAILED '+e;}}}));return 'start';})()
+wait 160
+expect ^WHOLE server .* over true :: 'WHOLE '+SRV+' '+TELL(R3)
+expect ^start :: (function(){R4=SAMPLE(6000);server.execute(new (Java.type('java.lang.Runnable'))({run:function(){try{var a=Sys.nanoTime();T('Reika.ChromatiCraft.Magic.Progression.ProgressionManager').instance.setPlayerStage(Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(server.getPlayerList().getPlayers().get(0)),T('Reika.ChromatiCraft.Magic.Progression.ProgressStage').PYLON,true,true,true);SRV='server '+((Sys.nanoTime()-a)/1e6).toFixed(1)+' ms';}catch(e){SRV='FAILED '+e;}}}));return 'start';})()
+wait 160
+expect ^AGAIN server .* over true :: 'AGAIN '+SRV+' '+TELL(R4)

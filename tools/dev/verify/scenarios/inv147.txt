@@ -24,6 +24,8 @@ wait 20
 js mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.inventory.InventoryScreen"))(mc.player)); "inv"
 wait 20
 shot te-inventory
+# all 9 items exist and none has the missing texture
+expect within 20 ^items 9 missing none$ :: (function(){ var n=0, bad=[]; mc.player.getInventory().items.forEach(function(s){ if (s.isEmpty()) return; n++; if (String(mc.getItemRenderer().getModel(s, mc.level, mc.player, 0).getParticleIcon().contents().name()).indexOf('missingno') >= 0) bad.push(String(s.getItem())); }); return 'items ' + n + ' missing ' + (bad.length ? bad.join(', ') : 'none'); })()
 js mc.setScreen(null); "x"
 cmd /clear @s
 cmd /give @s buildcraft_transport:item.buildcraftpipe.pipeitemsclay
@@ -31,26 +33,33 @@ cmd /give @s buildcraft_transport:item.buildcraftpipe.pipeitemsiron
 cmd /give @s buildcraft_transport:item.buildcraftpipe.pipeliquidsgold
 cmd /give @s buildcraft_transport:item.buildcraftpipe.pipepowerstone
 cmd /give @s buildcraft_core:irongearitem
-cmd /give @s buildcraft_core:pipewaterproof
+# which of the BuildCraft modules registers these three is asked, not assumed
+js (function(){ var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM, id='none'; R.keySet().forEach(function(k){ if (k.getPath() == 'pipewaterproof' && k.getNamespace().indexOf('buildcraft') == 0) id=String(k); }); server.executeBlocking(function(){ server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), 'give @a ' + id); }); return 'given ' + id; })()
 cmd /give @s buildcraft_energy:engineblock_1
-cmd /give @s buildcraft_core:redstonechipset_3
-cmd /give @s buildcraft_core:greenpipewire
+js (function(){ var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM, id='none'; R.keySet().forEach(function(k){ if (k.getPath() == 'redstone_diamond_chipset' && k.getNamespace().indexOf('buildcraft') == 0) id=String(k); }); server.executeBlocking(function(){ server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), 'give @a ' + id); }); return 'given ' + id; })()
+js (function(){ var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM, id='none'; R.keySet().forEach(function(k){ if (k.getPath() == 'greenpipewire' && k.getNamespace().indexOf('buildcraft') == 0) id=String(k); }); server.executeBlocking(function(){ server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), 'give @a ' + id); }); return 'given ' + id; })()
 wait 20
 js mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.inventory.InventoryScreen"))(mc.player)); "inv"
 wait 20
 shot bc-inventory
+# all 9 items exist and none has the missing texture
+expect within 20 ^items 9 missing none$ :: (function(){ var n=0, bad=[]; mc.player.getInventory().items.forEach(function(s){ if (s.isEmpty()) return; n++; if (String(mc.getItemRenderer().getModel(s, mc.level, mc.player, 0).getParticleIcon().contents().name()).indexOf('missingno') >= 0) bad.push(String(s.getItem())); }); return 'items ' + n + ' missing ' + (bad.length ? bad.join(', ') : 'none'); })()
 js mc.setScreen(null); "x"
 cmd /clear @s
-cmd /give @s redpowercore:item9259_1
-cmd /give @s redpowercore:item9259_3
-cmd /give @s redpowercore:item9259_8
-cmd /give @s redpowercore:sicklestone
-cmd /give @s redpowercore:paintbrush.lime
-cmd /give @s redpowercore:paintcan.cyan
+cmd /give @s redpowerbase:blue_alloy_ingot
+cmd /give @s redpowerbase:silicon_boule
+cmd /give @s redpowerbase:fine_copper_wire
+cmd /give @s redpowerworld:sicklestone
+cmd /give @s redpowerworld:paintbrush.lime
+cmd /give @s redpowerworld:paintcan.cyan
 cmd /give @s redpowermachine:frame
-cmd /give @s redpowerlighting:ilampon_14
-cmd /give @s redpowercore:rpbag
+cmd /give @s redpowerlighting:ilampon_red
+cmd /give @s redpowerbase:rpbag
 wait 20
 js mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.inventory.InventoryScreen"))(mc.player)); "inv"
 wait 20
 shot rp-inventory
+# all 9 items exist and none has the missing texture
+expect within 20 ^items 9 missing none$ :: (function(){ var n=0, bad=[]; mc.player.getInventory().items.forEach(function(s){ if (s.isEmpty()) return; n++; if (String(mc.getItemRenderer().getModel(s, mc.level, mc.player, 0).getParticleIcon().contents().name()).indexOf('missingno') >= 0) bad.push(String(s.getItem())); }); return 'items ' + n + ' missing ' + (bad.length ? bad.join(', ') : 'none'); })()
+# the renderers the mods registered for their items ran, and none drew nothing or without a texture
+expect ^renderers [1-9]\d* empty none$ :: (function(){ var n=0, bad=[]; Java.type('org.kylebeep.legacyconnector.core.degraded.Degraded').snapshotCounts().keySet().forEach(function(k){ k=String(k); if (k.indexOf('item renderer ') < 0) return; if (/ sampled calls$/.test(k)) n++; else if (/ drew nothing$| drew with texture /.test(k)) bad.push(k); }); return 'renderers ' + n + ' empty ' + (bad.length ? bad.join('; ') : 'none'); })()

@@ -1,0 +1,16 @@
+# #788: a plain falling block of a 1.7.10 mod, a whole block high (Runic Dungeons' chaotic sand): a pillar of three in the air comes down as three, also under
+# a stone, which stays. (The height it starts at does not show here; FallingStartTest reads that.)
+#   tools/dev/verify-client.sh runic1710-falling-sand
+mods: 1.7.10 RunicDungeons-1.1.7b
+cmd /gamemode creative @s
+cmd /time set day
+cmd /tp @s 0 -58 0 0 0
+wait 20
+cmd /setblock 0 -40 8 runicdungeons:tile.chaoticsand
+cmd /fill 4 -45 8 4 -43 8 runicdungeons:tile.chaoticsand
+cmd /setblock 8 -42 8 minecraft:stone
+cmd /fill 8 -45 8 8 -43 8 runicdungeons:tile.chaoticsand
+expect within 20 ^one -60 three -60,-59,-58 capped -60,-59,-58 stone -42 falling 0 items 0$ :: (function(){var R=Java.type("net.minecraft.core.registries.BuiltInRegistries"),B=Java.type("net.minecraft.core.BlockPos"),l=server.overworld(),e=0,i=0;function col(x,id){var a=[];for(var y=-60;y<=-38;y++)if(l.getBlockState(new B(x,y,8)).getBlock()==R.BLOCK.get(Java.type("net.minecraft.resources.ResourceLocation").parse(id)))a.push(y);return a.join(",");}var o="one "+col(0,"runicdungeons:tile.chaoticsand")+" three "+col(4,"runicdungeons:tile.chaoticsand")+" capped "+col(8,"runicdungeons:tile.chaoticsand")+" stone "+col(8,"minecraft:stone"),it=l.getAllEntities().iterator();while(it.hasNext()){var k=""+R.ENTITY_TYPE.getKey(it.next().getType());if(k=="minecraft:falling_block")e++;if(k=="minecraft:item")i++;}return o+" falling "+e+" items "+i;})()
+shot runic1710-falling-sand
+logabsent Exception ticking
+logabsent NoSuchMethodError

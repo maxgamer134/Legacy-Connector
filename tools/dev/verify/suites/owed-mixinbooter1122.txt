@@ -1,0 +1,6 @@
+# The booter of the check with another mod that needs it (Fermium Mixins for So Many Enchantments, which is not on Modrinth): a first launch without a config
+# must keep every mod (#717).
+# launches: 2
+# answers: worker-ntest-2026-12-21n / launch-mixinbooter
+1.12.2 00FermiumBooter-1.7.1.jar
+1.12.2 FermiumMixins-1.0.16.jar
