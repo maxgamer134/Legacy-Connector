@@ -167,7 +167,7 @@ class CoremodTickAndNamePlacesTest {
             TOLD.add("placed " + entity);
         }
 
-        public static boolean kept(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z, legacyconnector.v1_7_10.net.minecraft.entity.Entity entity) {
+        public static boolean keptOut(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z, legacyconnector.v1_7_10.net.minecraft.entity.Entity entity) {
             TOLD.add("portal " + x + " " + y + " " + z);
             return x == 1;
         }
@@ -192,7 +192,7 @@ class CoremodTickAndNamePlacesTest {
             return answer;
         }
 
-        public static float kept(float own, int x, int y, int z, int side, legacyconnector.v1_7_10.net.minecraft.client.multiplayer.PlayerControllerMP controller) {
+        public static float keptDig(float own, int x, int y, int z, int side, legacyconnector.v1_7_10.net.minecraft.client.multiplayer.PlayerControllerMP controller) {
             return -own * side;
         }
 
@@ -241,13 +241,19 @@ class CoremodTickAndNamePlacesTest {
     }
 
     private static String desc(String hook) {
-        for (var m : Hooks.class.getMethods()) if (m.getName().equals(hook)) return org.objectweb.asm.Type.getMethodDescriptor(m);
-        throw new AssertionError(hook);
+        var named = java.util.Arrays.stream(Hooks.class.getMethods()).filter(m -> m.getName().equals(hook)).toList();
+        assertEquals(1, named.size(), "handlers named " + hook);
+        return org.objectweb.asm.Type.getMethodDescriptor(named.get(0));
     }
 
     /** The hook listed at the place while {@code run} runs. */
     @SuppressWarnings("unchecked")
     private static void with(CoremodSites.Site site, String version, String name, Runnable run) throws Exception {
+        with(site, version, name, "", run);
+    }
+
+    /** {@code op}: how the loader lists the hook; {@code CoremodSites.RESULT} is a handler whose answer counts as it is, null too. */
+    private static void with(CoremodSites.Site site, String version, String name, String op, Runnable run) throws Exception {
         var modsField = LegacyMods.class.getDeclaredField("MODS");
         modsField.setAccessible(true);
         var mods = (List<LegacyModRecord>) modsField.get(null);
@@ -262,7 +268,7 @@ class CoremodTickAndNamePlacesTest {
         var any = CoremodSites.Site.class.getDeclaredField("any");
         for (var f : List.of(ready, list, hooks, any)) f.setAccessible(true);
         Object readyBefore = ready.get(null), hooksBefore = hooks.get(site), anyBefore = any.get(site);
-        var listed = new CoremodSites.Listed("test#head", Hooks.class.getName().replace('.', '/'), name, desc(name), "");
+        var listed = new CoremodSites.Listed("test#head", Hooks.class.getName().replace('.', '/'), name, desc(name), op);
         try {
             mods.clear();
             mods.add(rec);
@@ -334,7 +340,7 @@ class CoremodTickAndNamePlacesTest {
     @Test
     void aNetherPortalCanKeepAnEntityOut() throws Exception {
         TOLD.clear();
-        with(CoremodSitesEnds1710.PORTAL_MAY, "1.7.10", "kept", () -> {
+        with(CoremodSitesEnds1710.PORTAL_MAY, "1.7.10", "keptOut", () -> {
             assertTrue(CoremodSitesEnds1710.PORTAL_MAY.cancels(null, null, 1, 64, 3, null));
             assertFalse(CoremodSitesEnds1710.PORTAL_MAY.cancels(null, null, 2, 64, 3, null));
         });
@@ -433,7 +439,7 @@ class CoremodTickAndNamePlacesTest {
             with(CoremodSitesWhole1122.RAY.answers, "1.12.2", "rayInstead", () -> assertEquals(says ? null : hit, CoremodSitesWhole1122.RAY.answer(hit, trace)));
             with(CoremodSitesWhole1122.NEIGHBOUR.leavesOut, "1.12.2", "told", () -> assertEquals(says, CoremodSitesWhole1122.NEIGHBOUR.starts(null, null, null, null)));
         }
-        with(CoremodSitesWhole1122.RAY.changes, "1.12.2", "rayAnswer", () -> assertEquals(null, CoremodSitesWhole1122.RAY.answer(hit, trace)));
+        with(CoremodSitesWhole1122.RAY.changes, "1.12.2", "rayAnswer", CoremodSites.RESULT, () -> assertEquals(null, CoremodSitesWhole1122.RAY.answer(hit, trace)));
         with(CoremodSitesWhole1122.WORLD_TICK.ends, "1.12.2", "ticked", () -> CoremodSitesWhole1122.WORLD_TICK.ends((Object) null));
         with(CoremodSitesWhole1122.FIRE.changes, "1.12.2", "immune", () -> assertEquals(true, CoremodSitesWhole1122.FIRE.answer(false, (Object) null)));
         with(CoremodSitesWhole1122.Client.OUTLINE.answers, "1.12.2", "colour", () -> assertEquals(0x123456, CoremodSitesWhole1122.Client.OUTLINE.answer(0xFFFFFF, null, null)));
@@ -453,7 +459,7 @@ class CoremodTickAndNamePlacesTest {
             with(CoremodSitesClient.BLOCK_LEFT, "1.7.10", "letGo", () -> assertEquals(says, CoremodSitesClient.BLOCK_LEFT.cancels((Object) null)));
         }
         assertEquals(List.of("1 2 3 4", "1 2 3 4"), TOLD);
-        with(CoremodSitesClient.DIG_PROGRESS, "1.7.10", "kept", () -> assertEquals(-1F, CoremodSitesClient.DIG_PROGRESS.modify(0, 0.25F, 1, 2, 3, 4, null)));
+        with(CoremodSitesClient.DIG_PROGRESS, "1.7.10", "keptDig", () -> assertEquals(-1F, CoremodSitesClient.DIG_PROGRESS.modify(0, 0.25F, 1, 2, 3, 4, null)));
     }
 
     @Test
