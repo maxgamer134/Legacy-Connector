@@ -408,7 +408,6 @@
     "SharedZipFileAccessAccess",
     "TextColorValueAccess",
     "TextColorSerializedRgbMixin",
-    "HoverItemOldTagMixin",
     "OversizedCraftingMenuMixin",
     "SlotSyncListsMixin",
     "PlayerStepSoundMixin",
