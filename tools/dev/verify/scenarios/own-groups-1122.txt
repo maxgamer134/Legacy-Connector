@@ -1,0 +1,24 @@
+# Reliable EMI folds the facades of Applied Energistics 2 (1.12.2) into one entry of EMI's list: one item whose stacks differ only in their data. The layer gives it the group as a
+#   file of a resource pack, made when EMI builds its list. Checked: the file, and how many entries the search for "facade" leaves. Whether a group opens is Reliable EMI's own.
+# judge: groups-1122: beside the inventory one folded entry with the group mark for the facades, not rows of them.
+mods: 1.12.2 appliedenergistics2-v1.0.5.jar
+mods: . emi-1.1.24+1.21.1+neoforge.jar
+mods: . remi-neoforge-1.21.1-4.10.0
+mods: . yet_another_config_lib_v3-3.8.2
+failures: all
+world: minecraft:flat
+js gK={};gM=function(f){var o='not run';mc.executeBlocking(function(){try{o=String(f());}catch(e){o='error '+e;}});log.info('GROUPS '+o);return o;}; 'ready'
+js gReady=function(){return gM(function(){return 'loaded '+Java.type('dev.emi.emi.runtime.EmiReloadManager').isLoaded();});}; 'ready'
+expect within 120 ^loaded true$ :: gReady()
+js gK.stacks=gM(function(){var l=Java.type('dev.emi.emi.registry.EmiStackList').stacks,n=0;for(var i=0;i<l.size();i++)if(/facade/i.test(String(l.get(i).getId())))n++;return 'facades '+n;})
+expect ^facades [1-9]\d+$ :: gK.stacks
+js gK.files=gM(function(){var m=mc.getResourceManager().listResources('stack_groups',new (Java.type('java.util.function.Predicate'))({test:function(l){return l.getNamespace()=='legacyconnector';}})),i=m.keySet().iterator(),n=0,f='';while(i.hasNext()){var k=String(i.next());n++;if(/facade/i.test(k))f+=' '+k;}return 'files '+n+' facade'+f;})
+expect ^files [1-9]\d* facade \S*item/\S*facade\S*$ :: gK.files
+inv
+wait 20
+js gM(function(){Java.type('dev.emi.emi.api.EmiApi').setSearchText('facade');return 'searched';})
+wait 60
+js gK.shown=gM(function(){var l=Java.type('dev.emi.emi.search.EmiSearch').stacks,c={};for(var i=0;i<l.size();i++){var n=l.get(i).getClass().getSimpleName();c[n]=(c[n]||0)+1;}return 'shown '+l.size()+' '+JSON.stringify(c);})
+expect ^fewer$ :: (function(){var a=+gK.stacks.substring(8),b=+gK.shown.split(' ')[1];return b>0&&b<a/4?'fewer':gK.stacks+' / '+gK.shown;})()
+shot groups-1122
+logabsent InvalidInjectionException|MixinApplyError|The items of legacy mods are not grouped
