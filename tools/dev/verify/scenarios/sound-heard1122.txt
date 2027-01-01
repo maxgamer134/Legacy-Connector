@@ -1,0 +1,18 @@
+# What a 1.12.2 sound handler is told of a sound of the game's own. Botania's Bergamute puts a sound of its own around each one near it: 0.15 times the volume it
+# answers, and its pitch (BergamuteEventHandler$WrappedSound). In 1.12.2 that answer is what was asked for times the file's own (PositionedSound); the event comes
+# before the file is picked. block.composter.fill: all four files have volume 0.3 and pitch 0.8. Asked at 0.5 and 1.2 that is 0.5 * 0.3 * 0.15 and 1.2 * 0.8.
+mods: 1.12.2 Botania r1.10-364.4
+mods: . curios-neoforge-9.5.1
+cmd /fill -4 148 -4 4 148 4 minecraft:grass_block
+cmd /tp @s 0.5 150 -1.5 0 60
+wait 40
+js play=function(x,y,z,name,v,p){var SM=mc.getSoundManager(),ef=SM.getClass().getDeclaredField("soundEngine");ef.setAccessible(true);var id=Java.type("net.minecraft.resources.ResourceLocation").parse(name);var s=new (Java.type("net.minecraft.client.resources.sounds.SimpleSoundInstance"))(Java.type("net.minecraft.sounds.SoundEvent").createVariableRangeEvent(id),Java.type("net.minecraft.sounds.SoundSource").BLOCKS,v,p,Java.type("net.minecraft.util.RandomSource").create(1),x,y,z);var out=Java.type("net.neoforged.neoforge.client.ClientHooks").playSound(ef.get(SM),s);if(out==null)return 'silent';if(out==s)return 'unchanged';out.resolve(SM);return 'volume '+out.getVolume().toFixed(4)+' pitch '+out.getPitch().toFixed(4);}; 'helper'
+js (function(){var r="GIVE";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);var st=Java.type("vazkii.botania.common.item.block.ItemBlockSpecialFlower").ofType("bergamute");p.setItemInHand(Java.type("net.minecraft.world.InteractionHand").MAIN_HAND,Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122").toModern(st));r+=" "+p.getMainHandItem();}catch(e){r+=" err "+e;}});log.info(r);return r;})()
+wait 10
+use
+wait 60
+expect NEAR .*found=true :: (function(){var r="NEAR";try{var S=Java.type("vazkii.botania.common.block.subtile.functional.SubTileBergamute").class;var f=S.getDeclaredField("existingFlowers");f.setAccessible(true);var m=S.getDeclaredMethod("getBergamuteNearby",Java.type("float").class,Java.type("float").class,Java.type("float").class);m.setAccessible(true);r+=" flowers="+f.get(null).size()+" found="+(m.invoke(null,java.lang.Float.valueOf("0.5"),java.lang.Float.valueOf("149.5"),java.lang.Float.valueOf("0.5"))!=null);}catch(e){r+=" err "+e;}log.info(r);return r;})()
+expect ^volume 0\.0225 pitch 0\.9600$ :: play(0.5,149.5,0.5,'minecraft:block.composter.fill',0.5,1.2)
+# a step on grass, asked as the game asks it: quieter than without the flower, not as loud
+expect ^volume 0\.0225 pitch 1\.0000$ :: play(0.5,149.5,0.5,'minecraft:block.grass.step',0.15,1.0)
+expect ^unchanged$ :: play(0.5,149.5,40.5,'minecraft:block.composter.fill',0.5,1.2)
