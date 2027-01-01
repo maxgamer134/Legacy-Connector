@@ -1,0 +1,35 @@
+# ProjectE PE1.10.1 (1.7.10): the charged hammer digs a box of 5 by 5 by 5 out of the wall it is clicked on and leaves one ball with what was dug. Each condition of its dig is asked first.
+# judge: -hammer: a hole in the wall, the ball in it.
+mods: 1.7.10 ProjectE-1.7.10
+world: minecraft:flat
+failures: all
+player: real
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule randomTickSpeed 0
+cmd /gamerule naturalRegeneration false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -6 148 -6 80 148 10 minecraft:stone
+cmd /fill -6 149 -6 80 156 10 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 20
+wait 40
+js lcT=Java.type;lcBR=lcT('net.minecraft.core.registries.BuiltInRegistries');lcBP=lcT('net.minecraft.core.BlockPos');lcSK=lcT('net.minecraft.world.item.ItemStack');lcHand=lcT('net.minecraft.world.InteractionHand');lcDir=lcT('net.minecraft.core.Direction');lcHit=lcT('net.minecraft.world.phys.BlockHitResult');lcV=lcT('net.minecraft.world.phys.Vec3');lcGT=lcT('net.minecraft.world.level.GameType');lcBlk=lcT('net.minecraft.world.level.block.Blocks');lcIts=lcT('net.minecraft.world.item.Items');lcET=lcT('net.minecraft.world.entity.EntityType');lcItem=function(n,c){var s;if(n.indexOf(':')>0)s=new lcSK(lcBR.ITEM.get(lcT('net.minecraft.resources.ResourceLocation').parse(n)));else{for(var i of lcBR.ITEM){if(String(lcBR.ITEM.getKey(i).getNamespace())=='projecte'&&String(new lcSK(i).getHoverName().getString())==n){s=new lcSK(i);break;}}}if(!s)throw 'no item '+n;s.setCount(c||1);return s;};lcHold=function(p,s){p.setItemInHand(lcHand.MAIN_HAND,s);p.inventoryMenu.broadcastChanges();};lcUseOn=function(p,l,x,y,z){return String(p.gameMode.useItemOn(p,l,p.getMainHandItem(),lcHand.MAIN_HAND,new lcHit(new lcV(x+0.5,y+1,z+0.5),lcDir.UP,new lcBP(x,y,z),false)));};lcPlace=function(p,l,name,x,z){p.teleportTo(x+0.5,149,z-2.5);p.setYRot(0);p.setXRot(30);lcHold(p,lcItem(name));var r=lcUseOn(p,l,x,148,z);lcHold(p,lcSK.EMPTY);return String(l.getBlockState(new lcBP(x,149,z)).getBlock().getName().getString());};lcSlots=function(m,n){var o=[];for(var i=0;i<(n||m.slots.size());i++){var s=m.getSlot(i).getItem();if(!s.isEmpty())o.push(i+':'+String(s.getHoverName().getString())+'x'+s.getCount());}return o.join(' | ');};lcNbt=function(l,x,y,z){var be=l.getBlockEntity(new lcBP(x,y,z));if(be==null)return 'no tile';return String(be.saveWithoutMetadata(server.registryAccess())).substring(0,400);};lcTip=function(s){var o='';mc.executeBlocking(function(){var ls=s.getTooltipLines(lcT('net.minecraft.world.item.Item$TooltipContext').of(mc.level),mc.player,lcT('net.minecraft.world.item.TooltipFlag').NORMAL);for(var i=1;i<ls.size();i++){var t=String(ls.get(i).getString());if(/EMC/i.test(t)){o+=t.replace(/[\s,]/g,'');break;}}});return o;};'ready'
+cmd /gamemode survival @s
+cmd /fill 54 149 3 66 155 9 minecraft:stone
+cmd /tp @s 60.5 149 0.5 0 0
+look 0 0
+expect ^HELD 2$ :: (function(){var r='';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),s=lcItem('Dark Matter Hammer'),t=new (lcT('net.minecraft.nbt.CompoundTag'))();t.putByte('Charge',2);s.set(lcT('net.minecraft.core.component.DataComponents').CUSTOM_DATA,lcT('net.minecraft.world.item.component.CustomData').of(t));lcHold(p,s);r='HELD '+p.getMainHandItem().get(lcT('net.minecraft.core.component.DataComponents').CUSTOM_DATA).copyTag().getByte('Charge');}catch(e){r='error: '+e;}});log.info('[REP] '+r);return r;})()
+wait 20
+js lcAsk=function(n,f){var r='';server.executeBlocking(function(){try{var sp=server.getPlayerList().getPlayers().get(0);r=n+' '+f(lcT('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(sp),lcT('legacyconnector.v1_7_10.net.minecraft.item.ItemStack').mcc$wrap(sp.getMainHandItem()),sp);}catch(e){r=n+' error '+e;}});log.info('[REP] '+r);return r;};'ready'
+expect ^CHARGE 2$ :: lcAsk('CHARGE',function(p,s,sp){return s.getItem().getCharge(s);})
+expect ^HARVEST true$ :: lcAsk('HARVEST',function(p,s,sp){return s.getItem().canHarvestBlock(lcT('legacyconnector.v1_7_10.net.minecraft.init.Blocks').stone,s);})
+expect ^BLOCK .*stone :: lcAsk('BLOCK',function(p,s,sp){var w=p.worldObj;return String(lcBR.BLOCK.getKey(sp.serverLevel().getBlockState(new lcBP(60,150,3)).getBlock()))+' legacy '+w.getBlock(60,150,3);})
+expect ^EDIT true PROTECTED false$ :: lcAsk('EDIT',function(p,s,sp){return p.canPlayerEdit(60,150,3,0,null)+' PROTECTED '+lcT('legacyconnector.v1_7_10.net.minecraft.server.MinecraftServer').getServer().isBlockProtected(p.worldObj,60,150,3,p);})
+expect ^CANCELED false$ :: lcAsk('CANCELED',function(p,s,sp){return lcT('legacyconnector.v1_7_10.net.minecraftforge.common.ForgeHooks').onBlockBreakEvent(p.worldObj,p.theItemInWorldManager.getGameType(),p,60,150,3).isCanceled();})
+expect ^RAY BLOCK 60 150 3 side 2 :: lcAsk('RAY',function(p,s,sp){var k=s.getItem().getClass();while(k!=null){for(var m of Java.from(k.getDeclaredMethods()))if(m.getParameterCount()==3&&String(m.getReturnType().getSimpleName())=='MovingObjectPosition'&&m.getParameterTypes()[2]==lcT('java.lang.Boolean').TYPE){m.setAccessible(true);var h=m.invoke(s.getItem(),p.worldObj,p,false);return h==null?'nothing':h.typeOfHit+' '+h.blockX+' '+h.blockY+' '+h.blockZ+' side '+h.sideHit+' yaw '+sp.getYRot()+' pitch '+sp.getXRot();}k=k.getSuperclass();}return 'no method';})
+holduse 3
+wait 20
+shot hammer
+expect ^DUG 125 balls 1$ :: lcAsk('DUG',function(p,s,sp){var l=sp.serverLevel(),n=0,b=0;for(var x=54;x<=66;x++)for(var y=149;y<=155;y++)for(var z=3;z<=9;z++)if(l.getBlockState(new lcBP(x,y,z)).isAir())n++;for(var e of l.getAllEntities())if(String(lcBR.ENTITY_TYPE.getKey(e.getType())).indexOf('loot')>=0)b++;return n+' balls '+b;})

@@ -1,0 +1,19 @@
+{
+ "suite": "charged-hammer-1710",
+ "jars": [
+  {
+   "line": [
+    "1.7.10",
+    "ProjectE-1.7.10"
+   ],
+   "file": "ProjectE-1.7.10-PE1.10.1.jar",
+   "project": "curseforge",
+   "version": "2340786",
+   "size": 1380486,
+   "sha1": "b1c4927d708447cd8829e06b9fdbc8a2535b1c02",
+   "sha512": "597c63b4f6dbfa14a370ad4e6eac03dbd38fc9720804b5a322dcf63b2abebc71150416edf3aa1acff1db150ab9a11eb1ef110562f77ad602c07d6947ef16eedb",
+   "url": "https://mediafilez.forgecdn.net/files/2340/786/ProjectE-1.7.10-PE1.10.1.jar"
+  }
+ ],
+ "missing": []
+}
