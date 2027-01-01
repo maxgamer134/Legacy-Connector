@@ -1,0 +1,78 @@
+# A player dies with worn baubles and a full bag. Botania's resolute ivy brings a thing back into the bag; an enchantment the pack's Baubles config
+# names (GTNH: 8, Ender IO's Soul Bound) keeps it in its slot; everything else falls to the ground once.
+mods: 1.7.10 +unimixins-all-1.7.10-0.3.1
+mods: 1.7.10 gtnhlib-0.11.60
+mods: 1.7.10 endercore-0.5.16
+mods: 1.7.10 CoFHCore-
+mods: 1.7.10 EnderIO-2.10.56
+mods: 1.7.10 BaublesExpanded-2.2.30-GTNH
+mods: 1.7.10 Botania+r1.8-249
+mods: . curios-neoforge-9.6.1+1.21.1
+world: minecraft:flat
+failures: all
+cmd /gamemode survival @s
+cmd /difficulty peaceful
+cmd /gamerule spawnRadius 0
+cmd /setworldspawn 0 -60 0
+cmd /clear @s
+wait 40
+expect ^number 8$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).soulBoundId('crazypants.enderio.enchantment.EnchantmentSoulBound')
+expect ^kept 8 82$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).keepWorn([8,82])
+# keepInventory off, the bag full
+cmd /gamerule keepInventory false
+cmd /tp @s 30.5 -60 30.5
+wait 30
+expect ^marked botania:icependant ivy$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).putMarked(server,'necklace',0,'botania:icependant','ivy')
+expect ^marked botania:swapring 1$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).putMarked(server,'ring',0,'botania:swapring',8)
+expect ^put botania:reachring$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).put(server,'ring',1,'botania:reachring')
+expect ^marked botania:travelbelt 1$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).putMarked(server,'belt',0,'botania:travelbelt',34)
+expect ^free slot -1$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).fill(server)
+wait 20
+expect ^icependant 1/0/0 swapring 1/0/0 reachring 1/0/0 travelbelt 1/0/0 stone 0/2304/0$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).whereAll(server,['botania:icependant','botania:swapring','botania:reachring','botania:travelbelt','minecraft:stone'])
+expect ^watching$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).watchDeath(['botania:icependant','botania:swapring','botania:reachring','botania:travelbelt'])
+cmd /kill @s
+wait 40
+expect ^first icependant 1/0 swapring 1/0 reachring 1/0 travelbelt 1/0$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).death('first')
+expect ^last icependant 0/0 swapring 1/0 reachring 0/1 travelbelt 0/1$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).death('last')
+js mc.player.respawn(); 1
+wait 40
+expect ^icependant 0/1/0 swapring 1/0/0 reachring 0/0/1 travelbelt 0/0/1 stone 0/0/2304$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).whereAll(server,['botania:icependant','botania:swapring','botania:reachring','botania:travelbelt','minecraft:stone'])
+reload
+wait 60
+expect ^icependant 0/1/0 swapring 1/0/0 reachring 0/0/1 travelbelt 0/0/1 stone 0/0/2304$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).whereAll(server,['botania:icependant','botania:swapring','botania:reachring','botania:travelbelt','minecraft:stone'])
+# keepInventory on: everything stays where it was
+cmd /gamerule keepInventory true
+cmd /clear @s
+cmd /kill @e[type=item]
+wait 20
+cmd /tp @s 30.5 -60 30.5
+wait 30
+expect ^marked botania:icependant ivy$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).putMarked(server,'necklace',0,'botania:icependant','ivy')
+expect ^marked botania:swapring 1$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).putMarked(server,'ring',0,'botania:swapring',8)
+expect ^put botania:reachring$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).put(server,'ring',1,'botania:reachring')
+expect ^marked botania:travelbelt 1$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).putMarked(server,'belt',0,'botania:travelbelt',34)
+expect ^free slot -1$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).fill(server)
+wait 20
+expect ^icependant 1/0/0 swapring 1/0/0 reachring 1/0/0 travelbelt 1/0/0 stone 0/2304/0$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).whereAll(server,['botania:icependant','botania:swapring','botania:reachring','botania:travelbelt','minecraft:stone'])
+cmd /kill @s
+wait 40
+js mc.player.respawn(); 1
+wait 40
+expect ^icependant 1/0/0 swapring 1/0/0 reachring 1/0/0 travelbelt 1/0/0 stone 0/2304/0$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).whereAll(server,['botania:icependant','botania:swapring','botania:reachring','botania:travelbelt','minecraft:stone'])
+# keepInventory off, and a mod of today cancels the drops before the old mods are asked: the baubles stay worn, the bag is that mod's to keep
+cmd /gamerule keepInventory false
+expect ^cancels$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).cancelNextDrops()
+cmd /kill @s
+wait 40
+js mc.player.respawn(); 1
+wait 40
+expect ^cancelled yes$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).death('cancelled')
+expect ^icependant 1/0/0 swapring 1/0/0 reachring 1/0/0 travelbelt 1/0/0 stone 0/0/0$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).whereAll(server,['botania:icependant','botania:swapring','botania:reachring','botania:travelbelt','minecraft:stone'])
+# the next death is an ordinary one: each falls or stays once
+cmd /tp @s 30.5 -60 30.5
+wait 30
+cmd /kill @s
+wait 40
+js mc.player.respawn(); 1
+wait 40
+expect ^icependant 0/1/0 swapring 1/0/0 reachring 0/0/1 travelbelt 0/0/1 stone 0/0/0$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).whereAll(server,['botania:icependant','botania:swapring','botania:reachring','botania:travelbelt','minecraft:stone'])
