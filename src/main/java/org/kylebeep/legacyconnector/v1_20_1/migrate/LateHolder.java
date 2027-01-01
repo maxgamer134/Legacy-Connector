@@ -33,7 +33,8 @@ public final class LateHolder<T> implements Holder<T> {
         if (h == null) {
             T value = supplier.get();
             if (value == null) return null;
-            found = h = registry.wrapAsHolder(value);
+            h = registry.wrapAsHolder(value);
+            if (h.kind() == Kind.REFERENCE) found = h; // not registered yet: asked again at the next use
         }
         return h;
     }
