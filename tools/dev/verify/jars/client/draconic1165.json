@@ -1,0 +1,7 @@
+{"suite": "draconic1165",
+ "jars": [
+  {"line": ["1.16.5", "CodeChickenLib-1.16.5"], "file": "CodeChickenLib-1.16.5-4.0.7.445-universal.jar", "project": "2gq0ALnz", "version": "BqfOof5h", "size": 636499, "sha1": "8e9f473dfb4bf74fab88bc8a0b7eb7a1d365cef4", "sha512": "ddc861c57d91e6266bacaf57a4140be9b31acade33c5ed44b853841553fdd8a3dbad951496e94723a67356348677d37abc2d9ad580cf5c272b25a4e30c815392", "url": "https://cdn.modrinth.com/data/2gq0ALnz/versions/BqfOof5h/CodeChickenLib-1.16.5-4.0.7.445-universal.jar"},
+  {"line": ["1.16.5", "BrandonsCore-1.16.5"], "file": "BrandonsCore-1.16.5-3.0.15.248-universal.jar", "project": "iFDWVIFV", "version": "7Zn24Ipu", "size": 1612309, "sha1": "5b394b059d98736394cfa602c8e5bcb8c9fb58fe", "sha512": "f9196e307af4e9de3cd593d259d5ca3485617f1a858bd4d8a7ddd1d16c6dc1e374b7ec487de6dd9350aacaee1b0006fcf9c64cd5d849d0f8b90b980e77dfec99", "url": "https://cdn.modrinth.com/data/iFDWVIFV/versions/7Zn24Ipu/BrandonsCore-1.16.5-3.0.15.248-universal.jar"},
+  {"line": ["1.16.5", "Draconic-Evolution-1.16.5"], "file": "Draconic-Evolution-1.16.5-3.0.29.518-universal.jar", "project": "nBqivi8H", "version": "CcXWgwLo", "size": 5530255, "sha1": "a8f0dac0f22d197abd1283d2f0c3a9a6c588013d", "sha512": "107512d0c2b9e17529abe5f3fa95bd3bc5eb00006ac2b2cb152328d2ffc109dc3c91bf339ec823870cbc22dbdc5dfa0776a889876946ce123ead0c7ae48d0ea9", "url": "https://cdn.modrinth.com/data/nBqivi8H/versions/CcXWgwLo/Draconic-Evolution-1.16.5-3.0.29.518-universal.jar"}
+ ],
+ "missing": []}

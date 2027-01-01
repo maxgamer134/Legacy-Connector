@@ -36,4 +36,4 @@ A 1.7.10 book stores item stacks with a numeric short ID (`id:2`) and a byte cou
 
 ## Automatic conversion
 
-With FTB Quests installed the layer converts `config/betterquesting/DefaultQuests.json` itself at server start (Java port in `src/main/java/org/kylepitcock/legacyconnector/compat/betterquesting`, see docs/wiki/Bridges.md). These Python tools stay as the reference implementation and as the way to import saved progress.
+With FTB Quests installed the layer converts `config/betterquesting/DefaultQuests.json` itself at server start (Java port in `src/main/java/org/kylebeep/legacyconnector/compat/betterquesting`, see docs/wiki/Bridges.md). These Python tools stay as the reference implementation and as the way to import saved progress.

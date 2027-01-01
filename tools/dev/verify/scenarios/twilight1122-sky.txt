@@ -1,0 +1,24 @@
+# The Twilight Forest 1.12.2 draws its own sky with vanilla's sky meshes, which it reads from RenderGlobal (skyVBO, sky2VBO); they were null, so the sky
+# failed once and the vanilla one was drawn instead ("The legacy sky of dimension ... failed").
+# What the pictures have to show: tf1122-sky-up a dark violet-blue sky full of small stars, no sun and no moon; tf1122-sky-level the same sky down to the
+# horizon with no edge or hole where the upper plane ends. Compare with the original 1.12.2 game before calling it done.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh twilight1122-sky
+mods: 1.12.2 twilightforest-1.12.2
+cmd /gamemode spectator @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set noon
+cmd /weather clear
+expect ^PARTS 676 676 3120 lists -1 -1 -1$ :: (function(){var g=Java.type('legacyconnector.v1_12_2.net.minecraft.client.renderer.RenderGlobal').mcc$instance(),f=Java.type('legacyconnector.v1_12_2.net.minecraft.client.renderer.vertex.VertexBuffer').class.getDeclaredField('count');f.setAccessible(true);return 'PARTS '+f.get(g.skyVBO)+' '+f.get(g.sky2VBO)+' '+f.get(g.starVBO)+' lists '+g.glSkyList+' '+g.glSkyList2+' '+g.starGLCallList})()
+cmd /execute in twilightforest:twilight_forest run tp @s 0 150 0
+expect within 60 ^level twilightforest:twilight_forest$ :: 'level '+mc.level.dimension().location()
+wait 200
+look 0 -70
+wait 40
+shot tf1122-sky-up
+look 0 -10
+wait 40
+shot tf1122-sky-level
+logabsent The legacy sky of dimension .* failed
+logabsent NoSuchFieldError
+logabsent NoSuchMethodError

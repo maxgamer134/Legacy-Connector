@@ -1,0 +1,49 @@
+# 1.20.1 overlay events of the camera layer (OverlayEvents1201, CameraOverlays, GuiCameraOverlaysMixin): Forge 1.20.1 posted a Pre and a Post for the vignette, the
+# spyglass, the helmet, the frost and the portal, each on its own. They are one layer in 1.21.1, where only the vignette had an event.
+# Alex's Mobs draws its full-screen static in the Post of HELMET (ClientEvents.renderStaticScreenFor > 0): without the event nothing is drawn.
+# Look at the shots:
+#   overlays1201-plain          the plain view, with the HUD
+#   overlays1201-static         the mod's static noise over the whole view, HUD on top of it
+#   overlays1201-pumpkin        the carved pumpkin's view
+#   overlays1201-vignette-off   the SAME pumpkin view: a listener cancels the vignette only
+#   overlays1201-helmet-off     no pumpkin although it is worn: a listener cancels the helmet; the frost at the edges is there (feet in powder snow)
+#   overlays1201-order          the pumpkin view with two squares left of the middle: the blue one (drawn in the Pre of the helmet) lies UNDER the pumpkin's
+#                               dark parts, the red one (drawn in the Pre of the frost) lies over them, whole
+# The listeners are generic stand-ins for a mod's (they hear the event a translated listener hears).
+# Run quiet and off the system drive:
+#   NOPERF=1 SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh overlays1201-camera
+mods: 1.20.1 alexsmobs-1.22.9
+mods: 1.20.1 citadel-2.6.3-1.20.1
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -8 148 -8 8 148 8 minecraft:stone
+cmd /tp @s 0.5 149 0.5 180 10
+cmd /gamemode survival @s
+wait 40
+expect ^true$ :: '' + Java.type('net.neoforged.fml.ModList').get().isLoaded('alexsmobs')
+expect ^survival$ :: '' + mc.gameMode.getPlayerMode().getName()
+shot overlays1201-plain
+expect ^400$ :: var L=Java.type('java.lang.Thread').currentThread().getContextClassLoader();var F=Java.type('java.lang.Class').forName('com.github.alexthe666.alexsmobs.client.event.ClientEvents',true,L).getDeclaredField('renderStaticScreenFor');F.setAccessible(true);F.setInt(null,400);'' + F.getInt(null)
+wait 5
+shot overlays1201-static
+expect ^0$ :: var L=Java.type('java.lang.Thread').currentThread().getContextClassLoader();var F=Java.type('java.lang.Class').forName('com.github.alexthe666.alexsmobs.client.event.ClientEvents',true,L).getDeclaredField('renderStaticScreenFor');F.setAccessible(true);F.setInt(null,0);'' + F.getInt(null)
+cmd /item replace entity @s armor.head with minecraft:carved_pumpkin
+wait 20
+shot overlays1201-pumpkin
+expect ^armed$ :: var P=Java.type('net.neoforged.neoforge.client.event.RenderGuiLayerEvent$Pre');var S=Java.type('java.lang.System');S.setProperty('lc.overlay.off','vignette');S.setProperty('lc.overlay.seen','');Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.bus.api.EventPriority').NORMAL,false,P.class,function(e){var n=e.getName().getPath();var s=S.getProperty('lc.overlay.seen');if(('vignette spyglass helmet frostbite portal').indexOf(n)>=0&&s.indexOf(n)<0)S.setProperty('lc.overlay.seen',s+n+' ');if(n==S.getProperty('lc.overlay.off'))e.setCanceled(true);});'armed'
+wait 20
+expect ^vignette spyglass helmet frostbite portal$ :: Java.type('java.lang.System').getProperty('lc.overlay.seen')
+shot overlays1201-vignette-off
+js Java.type('java.lang.System').setProperty('lc.overlay.off','none');
+expect ^drawing$ :: var P=Java.type('net.neoforged.neoforge.client.event.RenderGuiLayerEvent$Pre');var S=Java.type('java.lang.System');S.setProperty('lc.overlay.draw','yes');Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.bus.api.EventPriority').NORMAL,false,P.class,function(e){if(S.getProperty('lc.overlay.draw')!='yes')return;var n=e.getName().getPath();var g=e.getGuiGraphics();if(n=='helmet'){g.fill(4,20,64,80,-16776961);g.flush();}if(n=='frostbite'){g.fill(4,90,64,150,-65536);g.flush();}});'drawing'
+wait 10
+shot overlays1201-order
+js Java.type('java.lang.System').setProperty('lc.overlay.draw','no');
+cmd /setblock 0 149 0 minecraft:powder_snow
+js Java.type('java.lang.System').setProperty('lc.overlay.off','helmet');
+wait 200
+expect ^frozen$ :: mc.player.getTicksFrozen() > 0 ? 'frozen' : 'warm'
+shot overlays1201-helmet-off
+logabsent GuiCameraOverlaysMixin.*(?:failed|error|could not)

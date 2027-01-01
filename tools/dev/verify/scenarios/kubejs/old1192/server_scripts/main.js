@@ -1,0 +1,11 @@
+ServerEvents.recipes(e => {
+  e.remove({ output: 'minecraft:stick' })
+  e.replaceInput({ id: 'minecraft:piston' }, '#forge:cobblestone', 'minecraft:obsidian')
+  e.shaped('2x kubejs:lc_gear', ['II', 'GG'], { I: '#forge:ingots/iron', G: 'minecraft:gold_ingot' }).id('kubejs:lc/gear')
+  e.shapeless(Item.of('minecraft:diamond_sword', '{Damage:5,Enchantments:[{id:"minecraft:sharpness",lvl:2s}]}'), ['kubejs:lc_gear', 'minecraft:stick']).id('kubejs:lc/sword')
+  e.smithing('minecraft:netherite_ingot', 'minecraft:iron_ingot', 'kubejs:lc_gear').id('kubejs:lc/smith')
+  e.custom({ type: 'minecraft:smelting', ingredient: { tag: 'forge:gems/diamond' }, result: 'minecraft:coal', experience: 0.5, cookingtime: 90 }).id('kubejs:lc/custom')
+})
+ServerEvents.tags('item', e => { e.add('forge:gems/check', 'kubejs:lc_gear') })
+PlayerEvents.loggedIn(e => { e.player.addTag('lc_logged_in') })
+ServerEvents.blockLootTables(e => { e.addSimpleBlock('minecraft:hay_block', 'minecraft:diamond') })

@@ -1,0 +1,24 @@
+# The Endergetic Expansion 3.0.2 (1.16.5) with abnormals_core, whose mixins reach game classes 1.21.1 has in another shape, all generic:
+# - TheEndBiomeSource (1.16: getNoiseBiome(x, y, z) answers a biome, fields for each end biome): the mixin moves as a whole to the layer's stand-in,
+#   which the end uses when a mod changed it, so the poise forest is placed on the outer islands;
+# - Advancement.Builder.fromJson (an advancement is read with a codec now): the layer's method of that name is asked for every advancement read;
+# - its loader of advancement changes, put into the resource manager's listener list before the advancements, runs there.
+# Run quiet and off the system drive, e.g.
+#   SEARCH_EXTRA="<test jars>/test-mods-1165/modrinth <test jars>/test-mods-1165/atm6" VERIFY_CLIENT_DIR=<scratch dir> \
+#     tools/dev/verify-client.sh endergetic1165-end
+mods: 1.16.5 abnormals_core-1.16.5-3.3.1
+mods: 1.16.5 endergetic-1.16.5-3.0.2
+world: minecraft:normal
+cmd /gamemode creative @s
+expect within 20 ^end EndBiomeSource1165, poise forest [1-9][0-9]* of [0-9]+$ :: (function(){ var L=Java.type('net.minecraft.world.level.Level'); var cs=server.getLevel(L.END).getChunkSource(); var src=cs.getGenerator().getBiomeSource(); var sampler=cs.randomState().sampler(); var n=0, all=0; for (var x=-1500;x<=1500;x+=20) for (var z=-1500;z<=1500;z+=20) { all++; var k=src.getNoiseBiome(x,16,z,sampler).unwrapKey(); if (k.isPresent() && k.get().location().toString() == 'endergetic:poise_forest') n++; } return 'end ' + src.getClass().getSimpleName() + ', poise forest ' + n + ' of ' + all; })()
+expect within 20 ^centre minecraft:the_end$ :: (function(){ var L=Java.type('net.minecraft.world.level.Level'); var cs=server.getLevel(L.END).getChunkSource(); return 'centre ' + cs.getGenerator().getBiomeSource().getNoiseBiome(0,16,0,cs.randomState().sampler()).unwrapKey().get().location(); })()
+expect within 20 ^balanced diet true$ :: (function(){ var R=Java.type('net.minecraft.resources.ResourceLocation'); var a=server.getAdvancements().get(R.withDefaultNamespace('husbandry/balanced_diet')); return 'balanced diet ' + (a != null && a.value().criteria().containsKey('endergetic:bolloom_fruit')); })()
+cmd /execute in minecraft:the_end run tp @s 1500 90 0
+wait 100
+expect within 60 ^in minecraft:the_end$ :: 'in ' + mc.player.level().dimension().location()
+shot end
+logabsent EndBiomeProviderMixin
+logabsent AdvancementBuilderMixin
+logabsent InvalidInjectionException
+logabsent IndexOutOfBoundsException
+logabsent Unknown end biome id

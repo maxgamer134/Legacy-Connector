@@ -1,0 +1,19 @@
+# Ad Astra's acid clouds (1.20.1): drawn by a hook of LevelRenderer.renderClouds that builds them with the game's own buildClouds, turned with the camera.
+#   NOPERF=1 SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh adastra1201-clouds
+mods: 1.20.1 ad_astra-forge-1.20.1
+mods: 1.20.1 botarium-forge-1.20.1
+mods: 1.20.1 resourcefulconfig-forge-1.20.1
+mods: 1.20.1 resourcefullib-forge-1.20.1
+wait 60
+expect ^clouds [1-9]\d*$ :: (function(){var k=0,a=Java.type('java.lang.Class').forName('net.minecraft.client.renderer.LevelRenderer',false,mc.getClass().getClassLoader()).getDeclaredMethods();for(var i=0;i<a.length;i++)if((''+a[i].getName()).indexOf('adastra$renderClouds')>=0)k++;return 'clouds '+k;})()
+cmd /gamemode spectator
+cmd /execute in ad_astra:venus run tp @s 0 150 0 0 -20
+expect within 60 ^ad_astra:venus$ :: ''+mc.level.dimension().location()
+wait 200
+expect ^acid :: 'acid '+mc.level.getBiome(mc.player.blockPosition()).is(Java.type('earth.terrarium.adastra.common.tags.ModBiomeTags').HAS_ACID_RAIN)+' cloud height '+mc.level.effects().getCloudHeight()+' '+mc.level.getBiome(mc.player.blockPosition()).getRegisteredName()
+shot venus-clouds-south
+cmd /execute in ad_astra:venus run tp @s 0 150 0 120 -20
+wait 60
+# the clouds stay in their place in the world when the camera turns
+shot venus-clouds-turned
+logabsent InvalidInjectionException|MixinApplyError|InjectionError|Failed to capture|IllegalAccessError|ClassCastException|NoSuchMethodError|NoSuchFieldError|AbstractMethodError|Reported exception thrown

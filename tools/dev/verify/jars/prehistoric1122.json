@@ -1,0 +1,10 @@
+{"suite": "prehistoric1122",
+ "jars": [
+  {"line": ["1.12.2", "lepidodendron"], "file": "lepidodendron-1.12.2-63.02.jar", "project": "N388S1KC", "version": "JFuvDC6j", "size": 127227497, "sha1": "b70177c1dc2f87d423075c0a1a942597022dc443", "sha512": "fca28ffcbdf802ddd483e3c2a7f272317e3c0dcf96e7bd3fca4de65c15227f99047104e038a1841c8102c82bbfad73d79a379e5679ce4e5b1e2992529c0e3be7", "url": "https://cdn.modrinth.com/data/N388S1KC/versions/JFuvDC6j/lepidodendron-1.12.2-63.02.jar"},
+  {"line": ["1.12.2", "pnprecambrian"], "file": "pnprecambrian-1.12.2-6.0.jar", "project": "kFLkBAA8", "version": "tSEEFIca", "size": 269929, "sha1": "af17e7eb26d3f5a9b0c8f7dc8ab1cd413f4399e4", "sha512": "de14d1f5645e06cabb7b9b18ba0b5a3a411cfcfa8395e2b32d1cbaf14e3354ab04c67f796126d0c2bff36ad4e304626a326b5bda72ab392c9370eedf4051e972", "url": "https://cdn.modrinth.com/data/kFLkBAA8/versions/tSEEFIca/pnprecambrian-1.12.2-6.0.jar"},
+  {"line": ["1.12.2", "mixinbooter"], "file": "!mixinbooter-11.15.jar", "project": "G1ckZuWK", "version": "F7Q0tK4A", "size": 2449994, "sha1": "c56946517360294673dc3fe30edab90cbdd08da2", "sha512": "aa91f6d7fdeb838b258aa4042f993b3e299d9d13f22d2fd0b346b5615f7fa7dbbed36bd6a29c6fd3a92f0703496e86c5cc70ac87225257ae7a257ab3bcaf8055", "url": "https://cdn.modrinth.com/data/G1ckZuWK/versions/F7Q0tK4A/%21mixinbooter-11.15.jar"},
+  {"line": ["1.12.2", "Patchouli-1.0-23.6"], "file": "Patchouli-1.0-23.6.jar", "project": "nU0bVIaL", "version": "rgxH3b9S", "size": 472464, "sha1": "0febe14bdd007b13f6089a16a57d90e44646f041", "sha512": "d8bba4e3894081436d4d61f79e4238a3ea5da89b9147090f3ae0feeb3b3fa2088053f1f84fe8cb3b9e317546ec3a7298d966c2d15c0b8d6a4fb9e8f9e5dc5969", "url": "https://cdn.modrinth.com/data/nU0bVIaL/versions/1.0-23.6/Patchouli-1.0-23.6.jar"}
+ ],
+ "missing": [
+  {"line": ["1.12.2", "llibrary"], "file": "llibrary-1.7.19-1.12.2.jar", "why": "not on Modrinth"}
+ ]}

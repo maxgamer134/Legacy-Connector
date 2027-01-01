@@ -27,7 +27,7 @@ if (tick == 100 && !ROCKET_DONE) {
     if (ok) {
       var ET = T("net.minecraft.world.entity.EntityType");
       var back = ET.create(tag, lv);
-      L.say("reloaded " + (back.isPresent() ? back.get() + " rocketType=" + T("org.kylepitcock.legacyconnector.v1_12_2.bridge.EntityBridge1122").wrap(back.get()).rocketType : "EMPTY"));
+      L.say("reloaded " + (back.isPresent() ? back.get() + " rocketType=" + T("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122").wrap(back.get()).rocketType : "EMPTY"));
     }
   }
 }

@@ -1,0 +1,24 @@
+# Galacticraft 1.12.2: the sensor glasses draw their overlay over the view while worn (Item.renderHelmetOverlay): its picture has black corners and a clear
+# middle. In front of a white wall the corners of the screen tell: wall without the glasses, black with them, wall again with the HUD hidden (F1).
+# only a picture shows: the turquoise ring and the line of text, right way round.
+mods: 1.12.2 Galacticraft-1.12.2-4.0
+cmd /gamemode creative @s
+cmd /time set noon
+cmd /fill -14 146 -2 14 164 10 minecraft:air
+cmd /fill -14 148 -2 14 148 10 minecraft:white_concrete
+cmd /fill -14 148 6 14 166 6 minecraft:white_concrete
+cmd /tp @s 0.5 152 0.5 0 0
+cmd /fill -1 151 -1 1 151 1 minecraft:white_concrete
+cmd /item replace entity @s armor.head with minecraft:air
+cmd /effect give @s minecraft:night_vision infinite 0 true
+wait 60
+expect ^CORNERS wall centre wall$ :: (function(){var out='not run';mc.executeBlocking(function(){var im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=im.getWidth(),h=im.getHeight();var q=function(x,y){var c=im.getPixelRGBA(Math.floor(w*x),Math.floor(h*y));return ((c&255)+((c>>8)&255)+((c>>16)&255))/3;},o=[q(0.03,0.05),q(0.97,0.05),q(0.03,0.6),q(0.97,0.6)],m=q(0.5,0.35);im.close();out='CORNERS '+(o.every(function(v){return v<40;})?'black':o.every(function(v){return v>90;})?'wall':'mixed '+o.map(Math.round).join(','))+' centre '+(m>90?'wall':'dark '+Math.round(m));});return out;})()
+cmd /item replace entity @s armor.head with galacticraftcore:sensor_glasses
+wait 40
+expect ^CORNERS black centre wall$ :: (function(){var out='not run';mc.executeBlocking(function(){var im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=im.getWidth(),h=im.getHeight();var q=function(x,y){var c=im.getPixelRGBA(Math.floor(w*x),Math.floor(h*y));return ((c&255)+((c>>8)&255)+((c>>16)&255))/3;},o=[q(0.03,0.05),q(0.97,0.05),q(0.03,0.6),q(0.97,0.6)],m=q(0.5,0.35);im.close();out='CORNERS '+(o.every(function(v){return v<40;})?'black':o.every(function(v){return v>90;})?'wall':'mixed '+o.map(Math.round).join(','))+' centre '+(m>90?'wall':'dark '+Math.round(m));});return out;})()
+shot sensor-glasses
+js mc.options.hideGui = true; 'hidden'
+wait 10
+expect ^CORNERS wall centre wall$ :: (function(){var out='not run';mc.executeBlocking(function(){var im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=im.getWidth(),h=im.getHeight();var q=function(x,y){var c=im.getPixelRGBA(Math.floor(w*x),Math.floor(h*y));return ((c&255)+((c>>8)&255)+((c>>16)&255))/3;},o=[q(0.03,0.05),q(0.97,0.05),q(0.03,0.6),q(0.97,0.6)],m=q(0.5,0.35);im.close();out='CORNERS '+(o.every(function(v){return v<40;})?'black':o.every(function(v){return v>90;})?'wall':'mixed '+o.map(Math.round).join(','))+' centre '+(m>90?'wall':'dark '+Math.round(m));});return out;})()
+js mc.options.hideGui = false; 'shown'
+logabsent The helmet overlay of .* failed

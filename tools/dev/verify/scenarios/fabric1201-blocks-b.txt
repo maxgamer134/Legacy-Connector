@@ -1,0 +1,17 @@
+# Fabric 1.20.1 mods in a client, the mods of the suite fabric1201-b (docs/wiki/Fabric-1.20.1.md): the next ones that need no other mod.
+# Without gun-scaling: its tooltip mixin names classes of Soulslike Weaponry without asking for the mod, so every tooltip fails on Fabric too.
+mods: fabric-1.20.1 Couplings-1.9.4+1.20.jar
+mods: fabric-1.20.1 expores-1.0.0+mc1.20.1.jar
+mods: fabric-1.20.1 Pockets-1.20-1.2.0.jar
+mods: fabric-1.20.1 time-and-wind-ct-1.4.8+1.20-1.20.1.jar
+mods: fabric-1.20.1 crop_growth_modifier-1.20.1-1.1.1.jar
+mods: fabric-1.20.1 completeconfig-2.5.2.jar
+mods: fabric-1.20.1 GlassArmor-1.0.0+1.20.x.jar
+mods: fabric-1.20.1 infinite-banner-stack-1.1.0.jar
+mods: fabric-1.20.1 ctov-villagers-plus-compat-2.0.jar
+mods: . connector-2.0.0-beta.17+1.21.1-full.jar
+mods: . forgified-fabric-api-0.116.15+2.3.6+1.21.1.jar
+mods: . cloth-config-15.0.166-neoforge.jar
+prop: legacyconnector.fabric1201=true
+failures: all
+steps: fabric1201-blocks-a

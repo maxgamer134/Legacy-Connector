@@ -1,0 +1,18 @@
+# HBM's Nuclear Tech Mod X5687 (1.7.10, #8): its items are in the creative tabs and in JEI. The reporter saw only the spawn eggs (0.0.8 and 0.0.9).
+# judge: hbm1710-tab shows a creative tab full of HBM's own items; hbm1710-jei shows JEI's list beside the inventory with HBM's items, none purple-black.
+mods: 1.7.10 HBM-NTM-[1.0.27_X5687]
+mods: . jei-1.21.1-neoforge-19.70
+wait 60
+cmd /gamemode creative @s
+js lcTabs=function(){var out="nothing";mc.executeBlocking(function(){try{var J=Java.type,BR=J("net.minecraft.core.registries.BuiltInRegistries"),T=J("net.minecraft.world.item.CreativeModeTabs");T.tryRebuildTabContents(mc.level.enabledFeatures(),true,mc.level.registryAccess());var n=0,empty=[],all={},best=null,most=0;var F=J("org.kylebeep.legacyconnector.v1_7_10.bridge.CreativeTabBridge").class.getDeclaredField("TAB_IDS");F.setAccessible(true);for(var en of Java.from(F.get(null).entrySet().toArray())){if(String(en.getKey().getClass().getName()).indexOf("com.hbm.")!=0)continue;var id=String(en.getValue()),tab=BR.CREATIVE_MODE_TAB.get(en.getValue());if(tab==null){empty.push(id);continue;}n++;var c=0;for(var s of Java.from(tab.getDisplayItems().toArray())){var k=String(BR.ITEM.getKey(s.getItem()));if(k.indexOf("hbm:")!=0)continue;c++;if(k.indexOf("spawn_egg")<0)all[k]=1;}if(c==0)empty.push(id);if(c>most){most=c;best=tab;}}lcBest=best;out="tabs="+n+" empty="+empty.length+" items="+Object.keys(all).length+" "+empty.join(" ");}catch(x){out="failed "+x;}});return out;}; lcBest=null; "x"
+expect ^tabs=([5-9]|[1-9][0-9]+) empty=0 items=[1-9][0-9]{3} :: lcTabs()
+expect ^jei=[1-9][0-9]{3,}$ :: (function(){var out="nothing";mc.executeBlocking(function(){try{var BR=Java.type("net.minecraft.core.registries.BuiltInRegistries"),n=0;for(var s of Java.from(Java.type("mezz.jei.common.Internal").getJeiRuntime().getIngredientManager().getAllItemStacks().toArray()))if(String(BR.ITEM.getKey(s.getItem())).indexOf("hbm:")==0)n++;out="jei="+n;}catch(x){out="failed "+x;}});return out;})()
+expect ^FILTER$ :: (function(){mc.executeBlocking(function(){Java.type("mezz.jei.common.Internal").getJeiRuntime().getIngredientFilter().setFilterText("@hbm");});return "FILTER";})()
+js mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.inventory.InventoryScreen"))(mc.player)); "x"
+wait 40
+shot hbm1710-jei
+js mc.executeBlocking(function(){var C=Java.type("net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen"),s=new C(mc.player,mc.level.enabledFeatures(),true);mc.setScreen(s);for(var m of Java.from(C.class.getDeclaredMethods()))if(m.getName()=="selectTab"){m.setAccessible(true);m.invoke(s,lcBest);}}); "x"
+wait 40
+shot hbm1710-tab
+js mc.setScreen(null); "x"
+logabsent Creative tab .* failed to list items

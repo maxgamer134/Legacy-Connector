@@ -1,0 +1,38 @@
+# KyleBeep/Legacy-Connector#370, The Lord of the Rings Mod v36.15 (1.7.10): "Z-fighting is caused by incoherent rendering at Y-levels <62/63 in the LOTR dimension."
+# No cause is known. The camera stands still over the same place at y 80, at y 61 and under the ground's edge, and is moved by a twentieth of a block between two pictures: surfaces that fight change
+# their pattern between -a and -b, sound ones do not.
+# judge: -80a/-80b beside -61a/-61b: stripes or patches on the ground or water that jump; doubled ground; a plane across the picture at y 62.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh draw370-lotr-below62
+failures: all
+mods: 1.7.10 LOTRMod
+js dS=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p.serverLevel(),p));}catch(e){o='error '+e;}});log.info('DRAW '+o);return o;}; 'ready'
+js dReg=Java.type('net.minecraft.core.registries.BuiltInRegistries');dRL=Java.type('net.minecraft.resources.ResourceLocation');dHand=Java.type('net.minecraft.world.InteractionHand').MAIN_HAND;dPos=Java.type('net.minecraft.core.BlockPos');dIds=function(r,re){var l=[];var it=r.keySet().iterator();while(it.hasNext()){var k=String(it.next().toString());if(re.test(k))l.push(k);}l.sort();return l;}; 'ready'
+cmd /gamemode spectator @s
+cmd /time set 6000
+js dGo=function(x,y,z,yaw,pitch){return dS(function(w,p){var it=server.getAllLevels().iterator(),l=null,all=[];while(it.hasNext()){var k=it.next(),n=String(k.dimension().location());all.push(n);if(/middle|lotr|dim_?100$/i.test(n)&&!/utumno/i.test(n))l=k;}if(l==null)return 'NO LEVEL '+all.join(' ');p.teleportTo(l,x,y,z,yaw,pitch);return 'AT '+l.dimension().location()+' '+y;});}; 'ready'
+js dFull=function(){var p=mc.player,l=mc.level,n=0,all=0;for(var x=-4;x<=4;x++)for(var z=-4;z<=4;z++){all++;if(l.getChunkSource().hasChunk(p.chunkPosition().x+x,p.chunkPosition().z+z))n++;}return (n==all?'FULL ':'missing ')+n+' of '+all+' in '+l.dimension().location();}; 'ready'
+js dWater=function(){return dS(function(w,p){for(var r=0;r<=96;r+=8)for(var x=-r;x<=r;x+=8)for(var z=-r;z<=r;z+=8){if(Math.max(Math.abs(x),Math.abs(z))!=r)continue;var b=new dPos(p.getX()+x,62,p.getZ()+z);if(!w.hasChunkAt(b))continue;for(var y=62;y>=61;y--){var q=new dPos(b.getX(),y,b.getZ());if(!w.getFluidState(q).isEmpty()){dX=q.getX()+0.5;dZ=q.getZ()+0.5;return 'WATER '+q.toShortString();}}}dX=p.getX();dZ=p.getZ();return 'NO WATER near';});}; 'ready'
+expect ^AT :: dGo(0.5,120,0.5,0,60)
+expect within 300 ^FULL :: dFull()
+js dWater()
+js dGo(dX,80,dZ,0,45)
+expect within 180 ^FULL :: dFull()
+key 290
+wait 100
+shot draw370-80a
+js dGo(dX+0.05,80,dZ+0.05,0,45)
+wait 10
+shot draw370-80b
+js dGo(dX,61.5,dZ,0,10)
+wait 60
+shot draw370-61a
+js dGo(dX+0.05,61.5,dZ+0.05,0,10)
+wait 10
+shot draw370-61b
+js dGo(dX,58,dZ,0,-20)
+wait 60
+shot draw370-58a
+js dGo(dX+0.05,58,dZ+0.05,0,-20)
+wait 10
+shot draw370-58b
+key 290

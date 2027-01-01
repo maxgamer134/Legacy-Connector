@@ -1,0 +1,10 @@
+# Fabric 1.16.5 mods in a client, the mods with blocks of the suite fabric1165-a (docs/wiki/Fabric-1.16.5.md): small ones that need no other mod.
+mods: fabric-1.16.5 ninja-hoppers-1.0.2.jar
+mods: fabric-1.16.5 advanced-furnace-mod-1.16-1.1.1.jar
+mods: fabric-1.16.5 Kyanite-1.2.3+1.16.5.jar
+mods: fabric-1.16.5 crumbs-fabric-1.0.7.jar
+mods: . connector-2.0.0-beta.17+1.21.1-full.jar
+mods: . forgified-fabric-api-0.116.15+2.3.6+1.21.1.jar
+prop: legacyconnector.fabric1165=true
+failures: all
+steps: fabric1201-blocks-a

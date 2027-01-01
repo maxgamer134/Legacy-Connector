@@ -1,0 +1,7 @@
+{"suite": "ep1122",
+ "jars": [
+  {"line": ["1.12.2", "Galacticraft-1.12.2-4.0.6"], "file": "Galacticraft-1.12.2-4.0.6.jar", "project": "ZnmdXAk2", "version": "GPQtYzIX", "size": 15682126, "sha1": "425ef01a8625c68452a9ab29873e9252e1089330", "sha512": "eed4e0f5750cdaedf8932a67bb7b24fb0a67822e9e5dbe2482d52264963f7c7b11aafef0cf47be13ccd92ae225140a24885c0dd63232806265b61a72206173b0", "url": "https://cdn.modrinth.com/data/ZnmdXAk2/versions/GPQtYzIX/Galacticraft-1.12.2-4.0.6.jar"},
+  {"line": ["1.12.2", "ExtraPlanets-1.12.2"], "file": "ExtraPlanets-1.12.2-0.8.0.jar", "project": "nGvZ5IQ8", "version": "xeM3lF10", "size": 8765044, "sha1": "58098e1ac6e46e0eedee083649552bacf4f7f0ed", "sha512": "be9c26bce8d26604fa079909e3b6411a4f45da77d543f97242d4f2c8d4df82d6f3190d26dac52863de00d511b3250006c3633441cd023f6388c5da8b2bb79c18", "url": "https://cdn.modrinth.com/data/nGvZ5IQ8/versions/xeM3lF10/ExtraPlanets-1.12.2-0.8.0.jar"},
+  {"line": ["1.12.2", "MJRLegendsLib"], "file": "MJRLegendsLib-1.12.2-1.2.1.jar", "project": "omJo11Ng", "version": "ubBpCptp", "size": 116827, "sha1": "f1ffc295eaf2e22e24673946e46219d4bb4b39b9", "sha512": "b968abf09972db6a51b498bf0744b87de51b82b59923a68421d1473fb8c9c2ef6a8fc7aeebd73eb65987f383f2273bb4bb2bd57ec1dcb5754eb5deb87deddf2d", "url": "https://cdn.modrinth.com/data/omJo11Ng/versions/ubBpCptp/MJRLegendsLib-1.12.2-1.2.1.jar"}
+ ],
+ "missing": []}

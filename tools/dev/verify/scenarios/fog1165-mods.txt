@@ -1,0 +1,49 @@
+# Fog that 1.16.5 mods themselves set (fog1165-exp asks the same with a stand-in listener). Values read from the jars:
+#   Create 0.3.2g, inside honey: colour 0.914 0.680 0.184, density 1.5; inside chocolate: colour 0.383 0.125 0.125, density 5 (EntityViewRenderEvent.FogColors and FogDensity)
+#   Immersive Engineering 5.0.7, effect "flashed": colour white, and the fog ends 1.25 blocks from the eye while the effect is fresh (FogColors and RenderFogEvent)
+# Look at the shots: a row of black blocks starts one block in front of the eye.
+#   fog1165-mods-clear      the black blocks and the white room, no fog
+#   fog1165-mods-honey      amber; only what is nearer than about a block can be made out
+#   fog1165-mods-chocolate  brown all over
+#   fog1165-mods-flashed    white all over, only the very nearest still has a shape
+# Run: SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh fog1165-mods
+mods: 1.16.5 create-mc1.16.5
+mods: 1.16.5 flywheel-1.16
+mods: 1.16.5 ImmersiveEngineering-1.16.5
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /weather clear
+wait 40
+expect ^LOADED true true$ :: (function(){var L=Java.type('net.neoforged.fml.ModList').get();return 'LOADED '+L.isLoaded('create')+' '+L.isLoaded('immersiveengineering');})()
+cmd /fill -4 149 -8 4 155 4 minecraft:white_concrete
+cmd /fill -3 150 -7 3 154 3 minecraft:air
+cmd /fill 0 150 -7 0 151 -2 minecraft:black_concrete
+cmd /setblock -3 154 -7 minecraft:sea_lantern
+cmd /setblock 3 154 3 minecraft:sea_lantern
+cmd /effect give @s minecraft:night_vision 600 0 true
+cmd /tp @s 0.5 150 0.5 180 15
+wait 40
+shot fog1165-mods-clear
+cmd /fill -3 150 -7 3 154 3 create:honey replace minecraft:air
+wait 20
+cmd /tp @s 0.5 150 0.5 180 15
+wait 10
+expect ^FOG 91 68 18$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var F=Java.type('net.minecraft.client.renderer.FogRenderer').class,o='FOG';['fogRed','fogGreen','fogBlue'].forEach(function(n){var f=F.getDeclaredField(n);f.setAccessible(true);o+=' '+Math.round(f.getFloat(null)*100);});return o;}catch(x){return 'js error '+x;}}})).get()
+shot fog1165-mods-honey
+cmd /fill -3 150 -7 3 154 3 minecraft:air replace create:honey
+cmd /fill -3 150 -7 3 154 3 create:chocolate replace minecraft:air
+wait 20
+cmd /tp @s 0.5 150 0.5 180 15
+wait 10
+expect ^FOG 38 13 13$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var F=Java.type('net.minecraft.client.renderer.FogRenderer').class,o='FOG';['fogRed','fogGreen','fogBlue'].forEach(function(n){var f=F.getDeclaredField(n);f.setAccessible(true);o+=' '+Math.round(f.getFloat(null)*100);});return o;}catch(x){return 'js error '+x;}}})).get()
+shot fog1165-mods-chocolate
+cmd /fill -3 150 -7 3 154 3 minecraft:air replace create:chocolate
+wait 20
+cmd /tp @s 0.5 150 0.5 180 15
+cmd /effect give @s immersiveengineering:flashed 30
+wait 20
+expect ^FOG 100 100 100$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var F=Java.type('net.minecraft.client.renderer.FogRenderer').class,o='FOG';['fogRed','fogGreen','fogBlue'].forEach(function(n){var f=F.getDeclaredField(n);f.setAccessible(true);o+=' '+Math.round(f.getFloat(null)*100);});return o;}catch(x){return 'js error '+x;}}})).get()
+shot fog1165-mods-flashed
+logabsent (?i)(?:ClientEvents|ClientEventHandler).*(?:exception|error)

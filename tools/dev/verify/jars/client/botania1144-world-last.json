@@ -1,0 +1,7 @@
+{"suite": "botania1144-world-last",
+ "jars": [
+  {"line": ["1.14.4", "Botania+r1.11"], "file": "Botania+r1.11-379.jar", "project": "pfjLUfGv", "version": "XoXz4jGl", "size": 14584993, "sha1": "26695b040be372d64a95507695988fa23082564c", "sha512": "58b799cc4f528e57a5fa67bf246507d89cafa0089c19b8f654e72860b03a0f938130514b41fb7e49e66aef2733c5423775c3ec290aa3935b2916100e96a1a04e", "url": "https://cdn.modrinth.com/data/pfjLUfGv/versions/1.11-379-forge/Botania%2Br1.11-379.jar"},
+  {"line": ["1.14.4", "Patchouli-1.14.4"], "file": "Patchouli-1.14.4-1.1-26.5.jar", "project": "nU0bVIaL", "version": "pwPPKYN3", "size": 484400, "sha1": "3b0bad141215b673adf66819a70fe48cf228e28b", "sha512": "29759852b3fd9194d2d810bb451821bcee69dab3a8d1c0ce7304bab5a602abfa26d8bc49fe722ec32cc1666988c484c98e6282f4c5898a882f4fbf105ccea727", "url": "https://cdn.modrinth.com/data/nU0bVIaL/versions/1.1-26.5-forge/Patchouli-1.14.4-1.1-26.5.jar"},
+  {"line": ["1.14.4", "curios-FORGE-1.14.4"], "file": "curios-FORGE-1.14.4-1.0.6.1.jar", "project": "vvuO3ImH", "version": "RcA3vNIJ", "size": 183238, "sha1": "617ec3fe2f38604bf1adda881e09610adca0e510", "sha512": "bdbd208ed2a3d66f3f72b26ac4839cb460cdffd895cddf01496a8078518a75316080a5c54c00bd725e662a21613e75a36076b5419d5f08b4ef96dd895e0a9515", "url": "https://cdn.modrinth.com/data/vvuO3ImH/versions/RcA3vNIJ/curios-FORGE-1.14.4-1.0.6.1.jar"}
+ ],
+ "missing": []}

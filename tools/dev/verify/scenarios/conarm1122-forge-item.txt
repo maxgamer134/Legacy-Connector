@@ -1,0 +1,27 @@
+# #673: Construct's Armory's Armor Forge as an item, the same checks as tconstruct1122-forge-item (one model per block it was made from, with the display views of a
+# plain block). Jars: <test jars>.
+mods: 1.12.2 Mantle-1.12
+mods: 1.12.2 TConstruct-1.12.2
+mods: 1.12.2 conarm-1.12.2-1.2.5
+mods: . jei-1.21.1-neoforge-19.70
+cmd /fill -4 148 -3 4 148 6 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 20
+cmd /gamemode creative
+cmd /clear @s
+cmd /item replace entity @s hotbar.0 with conarm:armorforge[custom_data={textureBlock:{id:"minecraft:gold_block",Count:1b,Damage:0s}}]
+cmd /item replace entity @s hotbar.1 with conarm:armorforge
+cmd /item replace entity @s hotbar.2 with minecraft:gold_block
+slot 0
+wait 20
+expect ^MADEOF .*block/gold_block :: (function(){try{var s=mc.player.getInventory().getItem(0);var m=mc.getItemRenderer().getModel(s,mc.level,mc.player,0);var RS=Java.type('net.minecraft.util.RandomSource');var D=[null].concat(Java.from(Java.type('net.minecraft.core.Direction').values()));var seen={};D.forEach(function(d){Java.from(m.getQuads(null,d,RS.create(42))).forEach(function(q){seen[String(q.getSprite().contents().name())]=1;});});var r='MADEOF '+Object.keys(seen).join(' ');log.info(r);return r;}catch(e){return 'ERR '+e;}})()
+expect ^FORGE slot0 same=8 of 8 bad= slot1 same=8 of 8 bad=$ :: (function(){try{var PS=Java.type('com.mojang.blaze3d.vertex.PoseStack'),C=Java.type('net.minecraft.world.item.ItemDisplayContext');var types=['THIRD_PERSON_LEFT_HAND','THIRD_PERSON_RIGHT_HAND','FIRST_PERSON_LEFT_HAND','FIRST_PERSON_RIGHT_HAND','HEAD','GUI','GROUND','FIXED'];var view=function(slot,t){var s=mc.player.getInventory().getItem(slot);var m=mc.getItemRenderer().getModel(s,mc.level,mc.player,0);var p=new PS();m.applyTransform(C.valueOf(t),p,t.indexOf('LEFT')>=0);return p.last().pose();};var r='FORGE';[0,1].forEach(function(slot){var ok=0,bad=[];types.forEach(function(t){if(view(slot,t).equals(view(2,t),0.001))ok++;else bad.push(t);});r+=' slot'+slot+' same='+ok+' of 8 bad='+bad.join(',');});log.info(r);return r;}catch(e){return 'ERR '+e;}})()
+# pictures: the slot (hotbar), first person, third person, on the ground
+shot conarm1122-forge-item-first
+expect ^cam$ :: (function(){mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_FRONT);return 'cam';})()
+wait 10
+shot conarm1122-forge-item-third
+expect ^cam$ :: (function(){mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON);return 'cam';})()
+cmd /summon minecraft:item 0.5 149.2 3.5 {PickupDelay:32767,Item:{id:"conarm:armorforge",count:1,components:{"minecraft:custom_data":{textureBlock:{id:"minecraft:gold_block",Count:1b,Damage:0s}}}}}
+wait 20
+shot conarm1122-forge-item-ground
+logabsent baking the retextured

@@ -28,7 +28,7 @@ if ((SCAN === null || !SCAN.done) && tick >= 150) {
     var ch = level.getChunk(cx, cz, CS.FULL, true);
     var found = 0, mp = new BP.MutableBlockPos();
     for (var x = 0; x < 16; x++) for (var z = 0; z < 16; z++) for (var y = Math.max(-8, level.getMinBuildHeight()); y < 40; y++) {
-      var st = ch.getBlockState(mp.set(cx * 16 + x, y, cz * 16 + z));
+      var st = ch.getBlockState(mp.set((cx * 16 + x) | 0, y | 0, (cz * 16 + z) | 0));
       if (st.isAir()) continue;
       var id = String(BR.BLOCK.getKey(st.getBlock()));
       if (allowed[id]) continue;

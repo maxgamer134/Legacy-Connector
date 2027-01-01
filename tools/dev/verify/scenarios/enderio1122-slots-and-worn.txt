@@ -1,0 +1,33 @@
+# Two things 1.12.2 drew that the layer left out, seen with Ender IO.
+# 1. A slot may show a piece of the mod's own picture sheet while it is empty (Slot.getBackgroundLocation: the capacitor slot). The sheet is no texture
+#    atlas of the game, which threw while the slot was drawn: every machine's screen closed at once.
+# 2. Armour of a mod is drawn on whoever the game draws armour on: armour stands, zombies, skeletons, not only players.
+# judge: enderio-slots-screen: a small capacitor in the empty capacitor slot. enderio-worn: all four wearers in full dark steel armour.
+#   SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh enderio1122-slots-and-worn
+mods: 1.12.2 EnderCore-1.12.2
+mods: 1.12.2 EnderIO-1.12.2
+cmd /difficulty normal
+cmd /time set noon
+cmd /gamemode creative @s
+cmd /fill -6 148 -6 8 148 6 minecraft:smooth_stone
+cmd /setblock 0 149 2 enderio:block_alloy_smelter
+cmd /tp @s 0.5 149 0.5 0 20
+wait 40
+expect ^clicked$ :: (function(){var out='';mc.executeBlocking(function(){try{var P=Java.type('net.minecraft.core.BlockPos'),H=Java.type('net.minecraft.world.phys.BlockHitResult'),V=Java.type('net.minecraft.world.phys.Vec3'),D=Java.type('net.minecraft.core.Direction'),b=new P(0,149,2);mc.gameMode.useItemOn(mc.player,Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,new H(V.atCenterOf(b),D.NORTH,b,false));out='clicked';}catch(e){out='error '+e;}});return out;})()
+wait 30
+expect ^OPEN true$ :: 'OPEN '+(mc.screen!=null&&mc.player.containerMenu!=mc.player.inventoryMenu)
+shot enderio-slots-screen
+expect ^closed$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{mc.player.closeContainer();return 'closed';}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+cmd /summon minecraft:armor_stand -1.5 149 4.5 {ShowArms:1b,Rotation:[180f,0f],ArmorItems:[{id:"enderio:item_dark_steel_boots",count:1},{id:"enderio:item_dark_steel_leggings",count:1},{id:"enderio:item_dark_steel_chestplate",count:1},{id:"enderio:item_dark_steel_helmet",count:1}]}
+cmd /summon minecraft:zombie 0.5 149 4.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Rotation:[180f,0f],ArmorItems:[{id:"enderio:item_dark_steel_boots",count:1},{id:"enderio:item_dark_steel_leggings",count:1},{id:"enderio:item_dark_steel_chestplate",count:1},{id:"enderio:item_dark_steel_helmet",count:1}]}
+cmd /summon minecraft:skeleton 2.5 149 4.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Rotation:[180f,0f],ArmorItems:[{id:"enderio:item_dark_steel_boots",count:1},{id:"enderio:item_dark_steel_leggings",count:1},{id:"enderio:item_dark_steel_chestplate",count:1},{id:"enderio:item_dark_steel_helmet",count:1}]}
+cmd /summon minecraft:zombie_villager 4.5 149 4.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Rotation:[180f,0f],ArmorItems:[{id:"enderio:item_dark_steel_boots",count:1},{id:"enderio:item_dark_steel_leggings",count:1},{id:"enderio:item_dark_steel_chestplate",count:1},{id:"enderio:item_dark_steel_helmet",count:1}]}
+cmd /setblock 0 149 2 minecraft:air
+cmd /tp @s 1.5 149 1 0 10
+wait 30
+expect ^WORN 4$ :: (function(){var n=0,E=Java.type('net.minecraft.world.entity.EquipmentSlot');mc.level.entitiesForRendering().forEach(function(e){try{if(e!=mc.player&&!e.getItemBySlot(E.HEAD).isEmpty()&&!e.getItemBySlot(E.FEET).isEmpty())n++;}catch(x){}});return 'WORN '+n;})()
+shot enderio-worn
+logabsent failed and was closed
+logabsent running the layer
+logabsent Unknown error while fetching texture

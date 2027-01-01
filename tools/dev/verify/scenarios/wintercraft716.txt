@@ -1,0 +1,26 @@
+# #716 Wintercraft 1.1.3 (1.7.10): in December and January (or with its snowAll option) the mod makes vanilla biomes cold at FML init:
+# BiomeGenBase.birchForest.temperature = 0, setEnableSnow(), and the same for more biomes and their mutated variants. In 1.7.10 snow then falls
+# there and grass and leaves take the cold colours. Here the change reaches the game's biome through the layer's legacy_climate biome modifier.
+# Checks the climate on the server and on the client (registry sync), goes to the nearest birch forest, makes it rain (snow) and takes shots
+# (judge: snow falling and lying in the birch forest, grass and leaves in the cold colour, like the reporter's 1.7.10 screenshot).
+# The mod reads the system date: outside December and January nothing changes and CLIMATE fails; run in those months.
+world: minecraft:normal
+mods: 1.7.10 Wintercraft-1.7.10
+wait 60
+expect ^CLIMATE birch_forest t=0(\.0)? p=true .*old_growth_birch_forest t=0(\.0)? p=true :: (function(){var r='CLIMATE';try{var RK=Java.type('net.minecraft.core.registries.Registries');var RL=Java.type('net.minecraft.resources.ResourceLocation');var reg=server.registryAccess().registryOrThrow(RK.BIOME);['birch_forest','old_growth_birch_forest','plains'].forEach(function(n){var b=reg.get(RL.withDefaultNamespace(n));r+=' '+n+' t='+b.getBaseTemperature()+' p='+b.hasPrecipitation();});}catch(x){r='CLIMATE err '+x;}log.info(r);return r;})()
+expect ^GO found :: (function(){var r='GO none';try{r=server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var lv=server.overworld();var p=server.getPlayerList().getPlayers().get(0);var BP=Java.type('net.minecraft.core.BlockPos');var RL=Java.type('net.minecraft.resources.ResourceLocation');var want=RL.withDefaultNamespace('birch_forest');var found=lv.findClosestBiome3d(function(h){return h.unwrapKey().isPresent()&&h.unwrapKey().get().location().equals(want);},p.blockPosition(),6400,32,64);if(found==null)return 'GO none';var pos=found.getFirst();lv.getChunk(pos);var H=Java.type('net.minecraft.world.level.levelgen.Heightmap$Types');var y=lv.getHeight(H.MOTION_BLOCKING_NO_LEAVES,pos.getX(),pos.getZ());p.teleportTo(lv,pos.getX()+0.5,y+1,pos.getZ()+0.5,java.util.Set.of(),0,20);return 'GO found '+pos.getX()+' '+y+' '+pos.getZ();}})).get();}catch(x){r='GO err '+x;}log.info(r);return r;})()
+wait 200
+expect ^CLIENT birch_forest t=0(\.0)? :: (function(){var r='CLIENT';try{var p=mc.player;var b=mc.level.getBiome(p.blockPosition());var BC=Java.type('net.minecraft.client.renderer.BiomeColors');r='CLIENT '+b.unwrapKey().get().location().getPath()+' t='+b.value().getBaseTemperature()+' grass='+java.lang.Integer.toHexString(BC.getAverageGrassColor(mc.level,p.blockPosition()));}catch(x){r='CLIENT err '+x;}log.info(r);return r;})()
+# The snow globe (render type -2: 1.7.10 drew no block model for it, only its tile entity renderer's glass globe with the scene inside)
+# judge: a small glass globe on a base with a tree and a house inside, not a full cube with the item icon on its faces (as in the report)
+expect ^GLOBE \S+ shape=INVISIBLE :: (function(){var r='GLOBE none';try{r=server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var B=Java.type('net.minecraft.core.registries.BuiltInRegistries');var it=B.BLOCK.keySet().iterator();var key=null;while(it.hasNext()){var k=it.next();var pth=k.getPath().toLowerCase();if(pth.indexOf('globe')>=0&&pth.indexOf('corrupt')<0&&k.getNamespace()!='minecraft'){key=k;break;}}if(key==null)return 'GLOBE no block';var lv=server.overworld();var p=server.getPlayerList().getPlayers().get(0);var at=p.blockPosition().south(2);lv.setBlock(at,B.BLOCK.get(key).defaultBlockState(),3);return 'GLOBE '+key+' shape='+lv.getBlockState(at).getRenderShape();}})).get();}catch(x){r='GLOBE err '+x;}log.info(r);return r;})()
+look 0 40
+wait 40
+shot snow-globe
+cmd /time set 6000
+cmd /weather rain
+wait 200
+shot birch-forest-snow
+look 0 30
+wait 20
+shot birch-forest-ground

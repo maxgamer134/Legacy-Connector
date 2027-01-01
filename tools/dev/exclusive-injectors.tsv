@@ -1,0 +1,10 @@
+# The exclusive injectors the layer keeps, with the reason (tools/dev/check_exclusive_injectors.py).
+# mixin class	handler	kind	reason
+GameEventIdentityMixin	equals	Overwrite	The answer is replaced as a whole (identity instead of the record's radius); nothing of the old body is left for another hook to act on.
+GameEventIdentityMixin	hashCode	Overwrite	As equals: both have to change together.
+KubeJSConsoleExecutorShutdownRaceMixin	legacyconnector$executeOrRunAfterShutdown	Redirect	KubeJS' own class: a guard for one version of it; no other mod's hook on this call is known.
+SodiumMeshingLegacyBlockEntityMixin	legacyconnector$legacyBlockEntityStep	Redirect	Sodium's own class: the receiver's type is not on the compile class path (@Coerce, method handle); no other mod's hook on this call is known.
+ThermalDuctSubtypeMixin	legacyconnector$copyForSubtypeProbe	Redirect	A hosted legacy mod's own class; modern mods do not hook it.
+UniDictIeIntegrationGuardMixin	legacyconnector$skipUnsupportedNativeIeRecipeList	Redirect	A hosted legacy mod's own class; modern mods do not hook it.
+UniDictVillagerTradeGuardMixin	legacyconnector$skipUnavailableNativeIeTradeClasses	Redirect	A hosted legacy mod's own class; modern mods do not hook it.
+ZenNativeWrapperCasterMixin	legacyconnector$includeRelocatedMinecraftTypes	Redirect	A hosted legacy mod's own class; modern mods do not hook it.

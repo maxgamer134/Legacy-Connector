@@ -1,0 +1,15 @@
+# ATM7 (1.18.2), small set: a model loader that adds sub-models to Forge 40's ForgeModelBakery.getSpecialModels() while its geometry is read
+# (Integrated Dynamics' variable card: one overlay model per value type). Forge 37-40 handed out the bakery's own set; the layer's is a live view
+# whose add asks for the model (ForgeModelBakery.specialModels), so the sub-models load and the variable model is no empty fallback.
+#   VERIFY_EXTRA=-PembeddedLibs PERFMODS=<run-perfmods> SEARCH_EXTRA=<ATM7 mods folder> tools/dev/verify-client.sh atm7variable1182
+mods: 1.18.2 IntegratedDynamics-1.18.2
+mods: 1.18.2 CyclopsCore-1.18.2
+mods: 1.18.2 CommonCapabilities-1.18.2
+world: minecraft:flat
+wait 100
+expect ^special models [1-9][0-9]* missing 0$ :: (function(){ var FMB=Java.type('legacyconnector.v1_20_1.net.minecraftforge.client.model.ForgeModelBakery'); var MLC=Java.type('org.kylebeep.legacyconnector.v1_20_1.migrate.ModelLocationCompat'); var mm=mc.getModelManager(); var miss=mm.getMissingModel(); var n=0, bad=[]; var it=FMB.specialModels().iterator(); while (it.hasNext()) { var rl=it.next(); if (rl.getNamespace() != 'integrateddynamics') continue; n++; if (mm.getModel(MLC.modern(rl)) === miss) bad.push(String(rl)); } var m='special models ' + n + ' missing ' + bad.length + (bad.length ? ' ' + bad.slice(0, 5).join(',') : ''); log.info(m); return m; })()
+expect ^variable model ok$ :: (function(){ var RL=Java.type('net.minecraft.resources.ResourceLocation'); var MRL=Java.type('net.minecraft.client.resources.model.ModelResourceLocation'); var mm=mc.getModelManager(); var b=mm.getModel(MRL.inventory(RL.parse('integrateddynamics:variable'))); return b === mm.getMissingModel() ? 'variable model missing' : 'variable model ok'; })()
+cmd /give @s integrateddynamics:variable
+wait 20
+shot atm7variable1182
+logabsent (?i)(legacy model loader integrateddynamics:variable failed|exception was thrown in the code of legacy 1\.18\.2 mod 'integrateddynamics')

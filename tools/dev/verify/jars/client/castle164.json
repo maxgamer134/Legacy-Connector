@@ -1,0 +1,5 @@
+{"suite": "castle164",
+ "jars": [
+  {"line": ["1.6.4", "lctestcastle-1.0"], "file": "lctestcastle-1.0.jar", "generator": "gen_castle_mod.py", "sha512": "gen_castle_mod.py"}
+ ],
+ "missing": []}

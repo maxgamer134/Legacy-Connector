@@ -13,7 +13,7 @@ if (KD.stage === 0 && tick >= 50) {
   KD.mob = type.create(lvl);
   KD.mob.moveTo(3.5, 100, 3.5, 0, 0);
   lvl.addFreshEntity(KD.mob);
-  var lp = T("org.kylepitcock.legacyconnector.v1_12_2.bridge.EntityBridge1122").wrap(KD.sp);
+  var lp = T("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122").wrap(KD.sp);
   var lm = KD.mob.mcc$legacy();
   lm.setTamedBy(lp);
   log.info("SERVERSCRIPT: owner=" + lm.getOwner() + " tamed=" + lm.isTamed());

@@ -1,0 +1,26 @@
+# ChromatiCraft V33a (1.7.10): a dye vine is named after the colour it has in the world (every one was called Kuro), and /chromaprog, which offers no
+# completion and names its words nowhere, completes the words its own code takes.
+# judge: two rows of hanging vines in sixteen colours; the lower row plain, the upper one with glowing dots of the same colour.
+#   SEARCH_EXTRA=<folder with the two jars> tools/dev/verify-client.sh chromaticraft1710-vines-command
+mods: 1.7.10 ChromatiCraft
+mods: 1.7.10 DragonAPI
+cmd /gamemode creative @s
+cmd /time set noon
+cmd /gamerule doDaylightCycle false
+cmd /weather clear
+cmd /tp @s 0.5 152 -4.5 0 0
+cmd /fill -9 149 -8 10 149 9 minecraft:white_concrete
+wait 40
+expect ^VINES 32 wrong 0  :: (function(){var L=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader(),T=function(n){return Java.type('java.lang.Class').forName(n,true,L).static;}, CB=T('Reika.ChromatiCraft.Registry.ChromaBlocks'),CE=T('Reika.ChromatiCraft.Registry.CrystalElement'),W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World'),P=Java.type('net.minecraft.core.BlockPos'), HR=Java.type('net.minecraft.world.phys.BlockHitResult'),V=Java.type('net.minecraft.world.phys.Vec3'),D=Java.type('net.minecraft.core.Direction'),I=function(n){return Java.type('java.lang.Integer').valueOf(n|0);}; return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var l=server.overworld(),w=W.mcc$wrap(l),wrong=[],names=[],rows=[CB.DYEVINE,CB.FERTILEDYEVINE]; for(var r=0;r<2;r++)for(var i=0;i<16;i++){var x=8-i,y=152+r*3,z=4+r*2;w.setBlock(I(x),I(y+1),I(z),CB.DYELEAF.getBlockInstance(),I(i),I(2));w.setBlock(I(x),I(y),I(z),rows[r].getBlockInstance(),I(i),I(2)); var p=new P(x,y,z),s=l.getBlockState(p),k=s.getCloneItemStack(new HR(new V(x+0.5,y+0.5,z+0.5),D.NORTH,p,false),l,p,server.getPlayerList().getPlayers().get(0)),n=String(k.getHoverName().getString()),e=String(CE.elements[i].displayName); names.push(n);if(n.indexOf(e)!=0)wrong.push(i+': '+n+' for '+e);} return 'VINES '+names.length+' wrong '+wrong.length+' '+wrong.slice(0,4).join('; ')+' | '+names[16]+' .. '+names[27];}catch(e){return 'FAILED '+e;}}})).get();})()
+wait 60
+shot chromaticraft1710-vines
+cmd /tp @s -2.5 153.4 3.6 0 0
+wait 40
+shot chromaticraft1710-vine-named
+expect ^WORDS (?=.*\bcolor )(?=.*\bdebug )(?=.*\bfragment )(?=.*\bmaximize )(?=.*\bprogress )(?=.*\breset ) :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var d=server.getCommands().getDispatcher(),s=server.getPlayerList().getPlayers().get(0).createCommandSourceStack(), l=d.getCompletionSuggestions(d.parse('chromaprog ',s)).get().getList(),o=[];for(var i=0;i<l.size();i++)o.push(l.get(i).getText());return 'WORDS '+o.sort().join(' ')+' ';}catch(e){return 'FAILED '+e;}}})).get();})()
+expect ^WORDS (?=.*\bBLACK )(?=.*\bYELLOW ) :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var d=server.getCommands().getDispatcher(),s=server.getPlayerList().getPlayers().get(0).createCommandSourceStack(), l=d.getCompletionSuggestions(d.parse('chromaprog color ',s)).get().getList(),o=[];for(var i=0;i<l.size();i++)o.push(l.get(i).getText());return 'WORDS '+o.sort().join(' ')+' ';}catch(e){return 'FAILED '+e;}}})).get();})()
+expect ^WORDS (?=.*\ball )(?=.*\bfragment )(?=.*\blore ) :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var d=server.getCommands().getDispatcher(),s=server.getPlayerList().getPlayers().get(0).createCommandSourceStack(), l=d.getCompletionSuggestions(d.parse('chromaprog reset ',s)).get().getList(),o=[];for(var i=0;i<l.size();i++)o.push(l.get(i).getText());return 'WORDS '+o.sort().join(' ')+' ';}catch(e){return 'FAILED '+e;}}})).get();})()
+expect ^WORDS false true  :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var d=server.getCommands().getDispatcher(),s=server.getPlayerList().getPlayers().get(0).createCommandSourceStack(), l=d.getCompletionSuggestions(d.parse('chromaprog color BLACK ',s)).get().getList(),o=[];for(var i=0;i<l.size();i++)o.push(l.get(i).getText());return 'WORDS '+o.sort().join(' ')+' ';}catch(e){return 'FAILED '+e;}}})).get();})()
+cmd /chromaprog color BLACK true
+wait 40
+shot chromaticraft1710-chromaprog

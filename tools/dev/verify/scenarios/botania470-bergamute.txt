@@ -5,7 +5,7 @@ mods: 1.12.2 Baubles-1.12
 cmd /fill -4 148 -4 4 148 4 minecraft:grass_block
 cmd /tp @s 0.5 150 -1.5 0 60
 wait 40
-expect GIVE :: (function(){var r="GIVE";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);var st=Java.type("vazkii.botania.common.item.block.ItemBlockSpecialFlower").ofType("bergamute");p.setItemInHand(Java.type("net.minecraft.world.InteractionHand").MAIN_HAND,Java.type("org.kylepitcock.legacyconnector.v1_12_2.bridge.Stacks1122").toModern(st));r+=" "+p.getMainHandItem();}catch(e){r+=" err "+e;}});log.info(r);return r;})()
+expect GIVE :: (function(){var r="GIVE";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);var st=Java.type("vazkii.botania.common.item.block.ItemBlockSpecialFlower").ofType("bergamute");p.setItemInHand(Java.type("net.minecraft.world.InteractionHand").MAIN_HAND,Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122").toModern(st));r+=" "+p.getMainHandItem();}catch(e){r+=" err "+e;}});log.info(r);return r;})()
 wait 10
 use
 wait 60

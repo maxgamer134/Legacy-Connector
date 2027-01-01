@@ -1,0 +1,5 @@
+# Factorization 0.8.01 alone: it loads and finds FML's private field by name (worker-nold-2026-12-21n, nold-factorization). The note's content counts are of the
+# whole suite old152c and are not checked here.
+# expect: ledger_miss_reflection == 0
+# expect: content_blocks > 0
+1.5.2 Factorization-0.8.01.jar

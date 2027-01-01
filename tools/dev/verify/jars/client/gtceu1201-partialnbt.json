@@ -1,0 +1,7 @@
+{"suite": "gtceu1201-partialnbt",
+ "jars": [
+  {"line": ["1.20.1", "ldlib-forge-1.20.1-1.0.45"], "file": "ldlib-forge-1.20.1-1.0.45.jar", "project": "B1CBVXHX", "version": "KcZ0P1tR", "size": 3088475, "sha1": "7d774bd9d03b31d582d3c333af93adebee718313", "sha512": "a1a2102ca4cbf18c63f647081e6b1b498ba1ae623820fddd0bb7d558d8ce65b9805b89c5063035ce81f7c672887ebb2869b7b62d3148dda6e66afce140893c6e", "url": "https://cdn.modrinth.com/data/B1CBVXHX/versions/KcZ0P1tR/ldlib-forge-1.20.1-1.0.45.jar"},
+  {"line": ["1.20.1", "configuration-forge-1.20.1-3.1.0"], "file": "configuration-forge-1.20.1-3.1.0.jar", "project": "3WjjSM5O", "version": "h7CBg2Oe", "size": 439661, "sha1": "8757a9f1d47f48463765d1d202cdadc41c84f6b0", "sha512": "444f4e502fec76208a4d1606bf2aedab3999e13171033720ea7fe56a6e2f28c3c817badc5592da17a4925a63e3502155c37ed0a4de2d2789106c72541ca99edf", "url": "https://cdn.modrinth.com/data/3WjjSM5O/versions/h7CBg2Oe/configuration-forge-1.20.1-3.1.0.jar"},
+  {"line": ["1.20.1", "gtceu-1.20.1-7.2.0"], "file": "gtceu-1.20.1-7.2.0.jar", "project": "7tG215v7", "version": "Lnimev8q", "size": 17969208, "sha1": "d41938569195b8b6a971a24f950f7999dfeba852", "sha512": "d683642ee0e85705f606abfcc3ee75da93e48d8326c0654d2b6917529230fb262f9f097a4b014d1f7b81aad0704d968b394eeb5f54f51f3a6da277e36f2363a6", "url": "https://cdn.modrinth.com/data/7tG215v7/versions/Lnimev8q/gtceu-1.20.1-7.2.0.jar"}
+ ],
+ "missing": []}

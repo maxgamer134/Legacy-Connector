@@ -1,0 +1,15 @@
+# #633 HeroesExpansion 1.12.2 with JEI: JEI's ingredient list holds one injection per power (LucraftCore lists them in its creative tab, told apart by
+# their tag only), as JEI 4 listed them; before, the modern JEI folded all of them into one entry.
+# LucraftCore lists the empty injection and one for each registered power; Heroes Expansion 1.3.5 registers 7, so 8 entries, 7 of them different and with data.
+# judge: the shot shows JEI's list filtered to the injections, several entries, each with its own tooltip.
+mods: 1.12.2 LucraftCore-1.12.2
+mods: 1.12.2 HeroesExpansion-1.12.2
+mods: . jei-1.21.1-neoforge-19.76
+mods: . mezz_config-1.21.1-neoforge
+wait 60
+expect ^LIST .*complete=true :: (function(){var r="LIST";mc.executeBlocking(function(){try{var BR=Java.type("net.minecraft.core.registries.BuiltInRegistries"),RL=Java.type("net.minecraft.resources.ResourceLocation");var item=BR.ITEM.get(RL.parse("lucraftcore:injection"));var it=Java.type("mezz.jei.common.Internal").getJeiRuntime().getIngredientManager().getAllItemStacks().iterator();var n=0,tagged=0,kinds={};var f=Java.type("lucraft.mods.lucraftcore.utilities.items.ItemInjection").class.getDeclaredField("injections");f.setAccessible(true);var want=f.get(null).size();while(it.hasNext()){var s=it.next();if(s.getItem()===item){n++;if(!s.getComponentsPatch().isEmpty()){tagged++;kinds[""+s.getComponentsPatch()]=1;}}}r+=" injections="+n+" withData="+tagged+" kinds="+Object.keys(kinds).length+" registered="+want+" complete="+(want>=7&&Object.keys(kinds).length==want&&n>tagged);}catch(x){r+=" err "+x;}});log.info("HE633 "+r);return r;})()
+expect ^FILTER :: (function(){mc.executeBlocking(function(){Java.type("mezz.jei.common.Internal").getJeiRuntime().getIngredientFilter().setFilterText("injection");});return "FILTER";})()
+inv
+wait 20
+expect ^CreativeModeInventoryScreen$ :: mc.screen == null ? 'none' : mc.screen.getClass().getSimpleName()
+shot he633-jei-list

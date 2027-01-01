@@ -1,0 +1,43 @@
+# KyleBeep/Legacy-Connector#316, The Betweenlands 3.9.6 (1.12.2): summoning a Draeton overflowed the client's stack; slabs beside the mod's stairs were
+# almost black; the light beam was missing behind an energy barrier; the item in hand was drawn outside the Beam Origin's mirror.
+# judge: -beam: the beam runs from relay to relay, also behind the barrier in the middle; -slabs: slabs as light as the stairs around them;
+# -mirror-*: the reflection, held item included, stays inside the mirror.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh betweenlands316-looks
+mods: 1.12.2 TheBetweenlands-3.9.6
+cmd /gamemode creative @s
+cmd /time set 6000
+cmd /fill -12 148 -6 40 148 10 minecraft:stone
+cmd /tp @s 0.5 149 -1.5 0 5
+wait 40
+# old vanilla model names a mod's block states may still use (#717)
+expect ^MODELS ok$ :: (function(){var RL=Java.type('net.minecraft.resources.ResourceLocation'),bad=[];['block/magma','block/magma_block'].forEach(function(n){if(!mc.getResourceManager().getResource(RL.parse('minecraft:models/'+n+'.json')).isPresent())bad.push(n);});return 'MODELS '+(bad.length?bad.join(' '):'ok');})()
+# the beam: two relays facing each other's line (meta: facing | 8 = powered), an energy barrier in front of the middle
+cmd /setblock 6 150 4 thebetweenlands:mud_tower_beam_relay[meta=5]
+cmd /setblock -6 150 4 thebetweenlands:mud_tower_beam_relay[meta=13]
+cmd /fill -2 149 3 2 152 3 thebetweenlands:energy_barrier
+wait 100
+expect ^POWERED true$ :: (function(){var BP=Java.type('net.minecraft.core.BlockPos'),s=mc.level.getBlockState(new BP(6,150,4));return 'POWERED '+(String(s).indexOf('meta=13')>=0);})()
+shot betweenlands316-looks-beam
+# stairs around a slab
+cmd /tp @s 14.5 151 0.5 0 45
+cmd /fill 13 149 2 15 149 4 thebetweenlands:smooth_pitstone_stairs
+cmd /setblock 14 149 3 thebetweenlands:smooth_pitstone_slab
+wait 40
+expect ^SHADE 1(\.0)? :: (function(){var BP=Java.type('net.minecraft.core.BlockPos'),p=new BP(13,149,3),s=mc.level.getBlockState(p);return 'SHADE '+s.getShadeBrightness(mc.level,p)+' '+s;})()
+shot betweenlands316-looks-slabs
+# the mirror, with a block and with a flat item in hand
+cmd /setblock 26 149 4 thebetweenlands:mud_tower_beam_origin
+cmd /tp @s 26.5 149 1.5 0 10
+cmd /item replace entity @s weapon.mainhand with minecraft:stone
+wait 60
+shot betweenlands316-looks-mirror-stone
+cmd /item replace entity @s weapon.mainhand with minecraft:diamond_sword
+wait 20
+shot betweenlands316-looks-mirror-sword
+cmd /tp @s 34.5 149 0.5 0 5
+cmd /summon thebetweenlands:draeton 34.5 149 5.5 {NoAI:1b,NoGravity:1b,PersistenceRequired:1b}
+expect within 20 ^DRAETON [1-9] :: (function(){var n=0;mc.level.entitiesForRendering().forEach(function(e){if(String(e.getType()).indexOf('draeton')>=0)n++;});return 'DRAETON '+n;})()
+wait 60
+shot betweenlands316-looks-draeton
+logabsent StackOverflowError
+logabsent LevelRendererSecondViewMixin.*(failed|error)

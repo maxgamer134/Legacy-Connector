@@ -1,0 +1,52 @@
+# Recipes of an old mod that differ only by the upgraded item share one page (recipes.groupPages), in EMI with TooManyRecipeViewers as packs have it: ChromatiCraft's
+# double jump is one casting recipe per pair of boots. Counted with the switch on and off; one pair of boots looked up shows that pair.
+# judge: the boots slot and the result have EMI's group mark and the same kind of boots in every picture; the tooltips show the group's name and all boots;
+# in rg-emi-iron both slots are iron boots.
+mods: 1.7.10 ChromatiCraft 1.7.10
+mods: 1.7.10 DragonAPI 1.7.10
+mods: . emi-1.1.24
+mods: . toomanyrecipeviewers-0.9.4
+cmd /gamemode creative
+cmd /time set 6000
+cmd /gamerule doDaylightCycle false
+cmd /clear @s
+wait 60
+js rgMove=function(x,y){var sc=mc.getWindow().getGuiScale();var m=Java.type("net.minecraft.client.MouseHandler").class.getDeclaredMethod("onMove",java.lang.Long.TYPE,java.lang.Double.TYPE,java.lang.Double.TYPE);m.setAccessible(true);m.invoke(mc.mouseHandler,mc.getWindow().getWindow(),x*sc,y*sc);return "hover "+x+","+y;};rgItem=function(n){return new (Java.type("net.minecraft.world.item.ItemStack"))(Java.type("net.minecraft.core.registries.BuiltInRegistries").ITEM.get(Java.type("net.minecraft.resources.ResourceLocation").parse(n)));};rgSwitch=function(v){Java.type("org.kylebeep.legacyconnector.core.LegacyConfig").save(Java.type("java.util.Map").of("recipes.groupPages",v));return "groupPages "+v;};"ready"
+js rgV=function(r){try{var f=r.getClass().getDeclaredField("recipe");f.setAccessible(true);return f.getType().getSimpleName()=="Recipe"?f.get(r):null;}catch(x){return null;}};rgUses=function(n){var l=Java.type("dev.emi.emi.api.EmiApi").getRecipeManager().getRecipesByInput(Java.type("dev.emi.emi.api.stack.EmiStack").of(rgItem(n)));var o=[];for(var i=0;i<l.size();i++){var v=rgV(l.get(i));if(v!=null)o.push(l.get(i));}return o;};rgCount=function(n){var o=rgUses(n),m=0;for(var i=0;i<o.length;i++){var v=rgV(o[i]).variants();m+=v==null?1:v.members().size();}return n+" pages="+o.length+" recipes="+m;};rgGroup=function(n){var o=rgUses(n);for(var i=0;i<o.length;i++)if(rgV(o[i]).variants()!=null)return o[i];return null;};rgHover=function(k){var s=mc.screen,f=s.getClass().getDeclaredField("currentPage");f.setAccessible(true);var p=f.get(s),q=0;for(var i=0;i<p.size();i++){var g=p.get(i);for(var j=0;j<g.widgets.size();j++){var w=g.widgets.get(j);if(w.getClass().getSimpleName()=="GroupSlot"&&q++==k){var b=w.getBounds();return rgMove(g.x()+b.x()+9,g.y()+b.y()+9);}}}return "no slot";};"ready"
+wait 200
+expect ^LOADED true$ :: (function(){var r="";mc.executeBlocking(function(){try{r="LOADED "+Java.type("dev.emi.emi.runtime.EmiReloadManager").isLoaded();}catch(x){r="error "+x;}});log.info("RG "+r);return r;})()
+expect ^ON minecraft:feather pages=\d+ recipes=\d+ iron pages=[1-9] :: (function(){var r="";mc.executeBlocking(function(){try{r="ON "+rgCount("minecraft:feather")+" iron "+rgCount("minecraft:iron_boots").replace("minecraft:iron_boots ","");}catch(x){r="error "+x;}});log.info("RG "+r);return r;})()
+js (function(){var r="";mc.executeBlocking(function(){try{var l=Java.type("dev.emi.emi.api.EmiApi").getRecipeManager().getRecipes(),t={};for(var i=0;i<l.size();i++){var v=rgV(l.get(i));if(v==null||v.variants()==null)continue;var g=v.variants(),n=Java.type("org.kylebeep.legacyconnector.compat.nei.RecipeGroupName").of(g);r+=" ["+l.get(i).getCategory().getId()+" "+g.members().size()+" out="+g.output()+" name="+n.title().getString()+" tag="+n.tag()+" whole="+n.whole()+"]";}r="GROUPS"+r;}catch(x){r="error "+x;}});log.info("RG "+r);return r;})()
+expect ^GROUP .*RecipeScreen :: (function(){var r="";mc.executeBlocking(function(){try{var A=Java.type("dev.emi.emi.api.EmiApi"),g=rgGroup("minecraft:feather");A.displayUses(Java.type("dev.emi.emi.api.stack.EmiStack").of(rgItem("minecraft:feather")));mc.screen.focusRecipe(g);r="GROUP "+rgV(g).variants().members().size()+" "+mc.screen.getClass().getSimpleName();}catch(x){r="error "+x;}});log.info("RG "+r);return r;})()
+wait 10
+shot rg-emi-group-1
+wait 25
+shot rg-emi-group-2
+js (function(){var r="";mc.executeBlocking(function(){try{r=rgHover(0);}catch(x){r="error "+x;}});log.info("RG "+r);return r;})()
+wait 10
+shot rg-emi-tooltip-item
+js (function(){var r="";mc.executeBlocking(function(){try{r=rgHover(1);}catch(x){r="error "+x;}});log.info("RG "+r);return r;})()
+wait 10
+shot rg-emi-tooltip-result
+js rgMove(1,1)
+expect ^IRON .*RecipeScreen :: (function(){var r="";mc.executeBlocking(function(){try{mc.setScreen(null);var A=Java.type("dev.emi.emi.api.EmiApi"),g=rgGroup("minecraft:iron_boots");A.displayUses(Java.type("dev.emi.emi.api.stack.EmiStack").of(rgItem("minecraft:iron_boots")));mc.screen.focusRecipe(g);r="IRON "+rgV(g).variants().members().size()+" "+mc.screen.getClass().getSimpleName();}catch(x){r="error "+x;}});log.info("RG "+r);return r;})()
+wait 10
+shot rg-emi-iron-1
+wait 30
+shot rg-emi-iron-2
+js rgAll=[];(function(){var r="";mc.executeBlocking(function(){try{var l=Java.type("dev.emi.emi.api.EmiApi").getRecipeManager().getRecipes();for(var i=0;i<l.size();i++){var v=rgV(l.get(i));if(v!=null&&v.variants()!=null&&v.variants().members().size()!=rgV(rgGroup("minecraft:feather")).variants().members().size()){rgAll.push(l.get(i));r+=" ["+v.inputs().get(v.variants().inputs().get(0)).stacks()+" -> "+v.variants().members().get(0).outputs().get(0).stacks().get(0).getComponentsPatch()+"]";}}r="OTHERS"+r;}catch(x){r="error "+x;}});log.info("RG "+r);return r;})()
+js (function(){var r="";mc.executeBlocking(function(){try{mc.setScreen(null);if(rgAll.length>0){Java.type("dev.emi.emi.api.EmiApi").displayRecipe(rgAll[0]);r=rgHover(1);}}catch(x){r="error "+x;}});log.info("RG "+r);return r;})()
+wait 10
+shot rg-emi-other-0
+js (function(){var r="";mc.executeBlocking(function(){try{mc.setScreen(null);if(rgAll.length>1){Java.type("dev.emi.emi.api.EmiApi").displayRecipe(rgAll[1]);r=rgHover(1);}}catch(x){r="error "+x;}});log.info("RG "+r);return r;})()
+wait 10
+shot rg-emi-other-1
+js mc.setScreen(null);rgSwitch("false");Java.type("dev.emi.emi.runtime.EmiReloadManager").reload();"reloading"
+wait 500
+expect ^OFF true minecraft:feather pages=([1-9]\d*) recipes=\1$ :: (function(){var r="";mc.executeBlocking(function(){try{r="OFF "+Java.type("dev.emi.emi.runtime.EmiReloadManager").isLoaded()+" "+rgCount("minecraft:feather");}catch(x){r="error "+x;}});log.info("RG "+r);return r;})()
+js (function(){var r="";mc.executeBlocking(function(){try{Java.type("dev.emi.emi.api.EmiApi").displayUses(Java.type("dev.emi.emi.api.stack.EmiStack").of(rgItem("minecraft:feather")));var o=rgUses("minecraft:feather");mc.screen.focusRecipe(o[o.length-1]);r="before";}catch(x){r="error "+x;}});log.info("RG "+r);return r;})()
+wait 10
+shot rg-emi-off
+js rgSwitch("true")
+logabsent Exception caught during firing event
+logabsent Error loading recipe

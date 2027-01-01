@@ -1,0 +1,27 @@
+# The Midnight 0.3.5 (1.12.2, #134): its rift was not drawn (its shader file draws with the fixed-function matrices, and
+# ShaderUniform.set of four whole numbers on a uniform of one), and its sounds were not found: it
+# registers rifter_ambient and plays midnight.rifter_ambient, the name in its sounds.json (SoundEvent.getSoundName).
+# judge: a dark torn rift with a red glow at its edges, taller than a man, in front of the player.
+mods: 1.12.2 themidnight-0.3.5
+world: minecraft:normal
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule fallDamage false
+cmd /difficulty normal
+cmd /time set 18000
+cmd /fill -14 198 -14 14 198 14 minecraft:stone
+cmd /fill -14 199 -14 14 210 14 minecraft:air
+cmd /tp @s 0.5 199 -8.5 0 15
+wait 60
+js lcT=Java.type; lcR=lcT("net.minecraft.core.registries.BuiltInRegistries"); lcS=lcT("net.minecraft.world.item.ItemStack"); lcBP=lcT("net.minecraft.core.BlockPos"); lcRL=lcT("net.minecraft.resources.ResourceLocation"); lcM="com.mushroom.midnight.common."; lcOn=function(f){var o="";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p,p.serverLevel()));}catch(x){o="failed "+x;}});return o;}; lcId=function(l,x,y,z){return String(lcR.BLOCK.getKey(l.getBlockState(new lcBP(x,y,z)).getBlock()));}; lcMid=function(l,path){for(var e of l.getAllEntities())if(String(lcR.ENTITY_TYPE.getKey(e.getType()))=="midnight:"+path)return e;return null;}; lcMake=function(l,path,x,y,z){return lcR.ENTITY_TYPE.get(lcRL.parse("midnight:"+path)).spawn(l,new lcBP(x,y,z),lcT("net.minecraft.world.entity.MobSpawnType").COMMAND);}; "ready"
+cmd /tp @s 0.5 199 -5.5 0 5
+wait 20
+js lcRift=function(l,x,y,z){var W=lcT("org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122").wrap(l),P=lcT("legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos"),A=lcT(lcM+"entity.RiftAttachment"),m=lcT(lcM+"world.GlobalBridgeManager").getServer(),b=m.createBridge(new A(new P(x,y,z),0.0)),r=new (lcT(lcM+"entity.EntityRift"))(W);r.acceptBridge(b);b.getAttachment().apply(r);m.addBridge(b);return W.spawnEntity(r);}; "ready"
+expect ^rift true$ :: lcOn(function(p,l){return "rift "+lcRift(l,0,199,0);})
+wait 60
+shot midnight1122-rift-seen
+js lcOn(function(p,l){var P=Java.type("com.mushroom.midnight.common.registry.ModSounds");p.playNotifySound(Java.type("org.kylebeep.legacyconnector.v1_12_2.entity.Sounds1122").modern(P.RIFTER_AMBIENT),Java.type("net.minecraft.sounds.SoundSource").HOSTILE,1,1);return "played";})
+wait 20
+expect ^midnight:midnight.rifter_ambient found true$ :: (function(){var s=Java.type("org.kylebeep.legacyconnector.v1_12_2.entity.Sounds1122").modern(Java.type("com.mushroom.midnight.common.registry.ModSounds").RIFTER_AMBIENT).getLocation();return s+" found "+(mc.getSoundManager().getSoundEvent(s)!=null);})()
+logabsent (Unable to play unknown soundEvent: midnight|Legacy rendering failed while running the entity renderer|keeps failing and is disabled)

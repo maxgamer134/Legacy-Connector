@@ -1,5 +1,5 @@
 var res = "";
-EB = T("org.kylepitcock.legacyconnector.v1_12_2.bridge.EntityBridge1122");
+EB = T("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122");
 res += "rift bb " + rift.getBoundingBox() + " player bb " + sp.getBoundingBox() + "\n";
 var r = EB.wrap(rift);
 res += P("pullIntensity", function () { return r.getPullIntensity(); });

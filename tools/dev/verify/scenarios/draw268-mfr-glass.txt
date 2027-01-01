@@ -1,0 +1,59 @@
+# KyleBeep/Legacy-Connector#268, MineFactory Reloaded 2.8 (1.7.10): "Stained glass blocks have z-fighting and looks odd when placed in the world"; the held textures of conveyor, fluid bucket, rubber wood and empty syringe were wrong.
+# The glass draws a tinted face 0.003 inside a face with white streaks (read from its renderer). Layers that change places change the colour of a pane, so the middle of the picture is averaged from nine
+# places a little apart in front of the same pane: SPREAD is the largest difference of a colour channel (0-255). Four panes of different colours stand beside and on each other.
+# judge: -glass and -oblique: every block in its own even colour with thin white streaks, no stripes or triangles in another shade; -held-*: the item's own picture, not one of another texture or magenta and black.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh draw268-mfr-glass
+failures: all
+mods: 1.7.10 MineFactoryReloaded-[1.7.10]
+mods: 1.7.10 CoFHCore-[1.7.10]
+mods: 1.7.10 CoFHLib-[1.7.10]
+mods: 1.7.10 CodeChickenCore-1.7.10
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -14 148 -6 14 148 14 minecraft:stone
+cmd /fill -14 149 -6 14 156 14 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+wait 60
+js dS=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p.serverLevel(),p));}catch(e){o='error '+e;}});log.info('DRAW '+o);return o;}; 'ready'
+js dReg=Java.type('net.minecraft.core.registries.BuiltInRegistries');dRL=Java.type('net.minecraft.resources.ResourceLocation');dHand=Java.type('net.minecraft.world.InteractionHand').MAIN_HAND;dPos=Java.type('net.minecraft.core.BlockPos');dIds=function(r,re){var l=[];var it=r.keySet().iterator();while(it.hasNext()){var k=String(it.next().toString());if(re.test(k))l.push(k);}l.sort();return l;}; 'ready'
+js dTab=function(re){return String(mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var l=[];try{Java.type('net.minecraft.world.item.CreativeModeTabs').tryRebuildTabContents(mc.level.enabledFeatures(),true,mc.level.registryAccess());var seen={};dReg.CREATIVE_MODE_TAB.forEach(function(t){if(String(t.getType())!='CATEGORY')return;t.getDisplayItems().forEach(function(s){var k=dReg.ITEM.getKey(s.getItem()).toString();if(!re.test(k))return;var c=k+' '+s.getComponentsPatch();if(seen[c])return;seen[c]=1;l.push(s.copy());});});dList=l;return 'LISTED '+l.length;}catch(e){return 'error '+e;}}})).get());}; 'ready'
+expect ^LISTED [1-9][0-9]+ :: dTab(/^minefactoryreloaded:/)
+js dNamed=function(re){for(var i=0;i<dList.length;i++)if(re.test(dList[i].getHoverName().getString()))return dList[i].copy();return null;}; 'ready'
+js dPlace=function(re,x,y,z){return dS(function(w,p){var s=dNamed(re);if(s==null)return 'NO '+re;var b=new dPos(x,y-1,z),h=new (Java.type('net.minecraft.world.phys.BlockHitResult'))(Java.type('net.minecraft.world.phys.Vec3').atCenterOf(b).add(0,0.5,0),Java.type('net.minecraft.core.Direction').UP,b,false);s.useOn(new (Java.type('net.minecraft.world.item.context.UseOnContext'))(w,p,dHand,s,h));return 'PLACED '+w.getBlockState(new dPos(x,y,z));});}; 'ready'
+cmd /fill -4 149 7 4 153 7 minecraft:white_concrete
+wait 5
+expect ^PLACED Block.minefactoryreloaded: :: dPlace(/Stained Glass .Red.$/,0,149,4)
+expect ^PLACED Block.minefactoryreloaded: :: dPlace(/Stained Glass .Lime.$/,1,149,4)
+expect ^PLACED Block.minefactoryreloaded: :: dPlace(/Stained Glass .Blue.$/,0,150,4)
+expect ^PLACED Block.minefactoryreloaded: :: dPlace(/Stained Glass .Yellow.$/,1,150,4)
+cmd /effect give @s minecraft:night_vision 600 0 true
+cmd /tp @s 0.5 149 1.5 0 0
+key 290
+wait 60
+shot draw268-glass
+js dAvg=function(){return mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var i=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=i.getWidth(),h=i.getHeight(),r=0,g=0,b=0,n=0;for(var x=Math.floor(w*0.48);x<w*0.52;x++)for(var y=Math.floor(h*0.47);y<h*0.53;y++){var c=i.getPixelRGBA(x,y);r+=c&255;g+=(c>>8)&255;b+=(c>>16)&255;n++;}i.close();return [r/n,g/n,b/n];}})).get();}; 'ready'
+js dSpread=function(){var lo=[255,255,255],hi=[0,0,0];for(var k=0;k<9;k++){var x=0.5+(k%3-1)*0.02,z=1.5+(Math.floor(k/3)-1)*0.05;dS(function(w,p){p.teleportTo(w,x,149,z,0,0);return 'at';});Java.type('java.lang.Thread').sleep(600);var a=dAvg();for(var c=0;c<3;c++){lo[c]=Math.min(lo[c],a[c]);hi[c]=Math.max(hi[c],a[c]);}}return 'SPREAD '+Math.ceil(Math.max(hi[0]-lo[0],hi[1]-lo[1],hi[2]-lo[2]))+' low '+lo.map(Math.round)+' high '+hi.map(Math.round);}; 'ready'
+expect ^SPREAD ([0-9]|1[0-2]) :: dSpread()
+cmd /tp @s -2.5 150 1.5 -45 10
+wait 40
+shot draw268-oblique
+key 290
+js dHeld=function(re){return dS(function(w,p){var s=dNamed(re);if(s==null)return 'NO '+re;p.setItemInHand(dHand,s);return 'HELD '+s.getHoverName().getString();});}; 'ready'
+cmd /tp @s 0.5 149 -3 180 0
+expect ^HELD :: dHeld(/Conveyor Belt .White./)
+wait 30
+shot draw268-held-conveyor
+expect ^HELD :: dHeld(/Rubber Wood/)
+wait 30
+shot draw268-held-wood
+expect ^HELD :: dHeld(/Empty Syringe|Syringe .Empty/)
+wait 30
+shot draw268-held-syringe
+expect ^HELD :: dHeld(/Sewage Bucket|Bucket.*Sewage/)
+wait 30
+shot draw268-held-bucket

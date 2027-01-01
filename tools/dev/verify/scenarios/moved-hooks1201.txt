@@ -1,0 +1,19 @@
+# 1.20.1 hooks whose target 1.21.1 renamed or moved: Remove Reloading Screen's mixin of Forge's loading screen (NeoForgeLoadingOverlay), Polytone's
+# in the drawing of a leash (EntityRenderer; its textured lead is in the picture). Polytone's own set-up fails on a field of Forge's registry class it reads by
+# reflection; the leash does not need it.
+# Run quiet and off the system drive:
+#   NOPERF=1 SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh moved-hooks1201
+mods: 1.20.1 rrls-4
+mods: 1.20.1 polytone-1.20
+wait 40
+expect ^overlay [1-9]\d* leash [1-9]\d*$ :: (function(){function n(c,w){var k=0;var a=Java.type('java.lang.Class').forName(c,false,mc.getClass().getClassLoader()).getDeclaredMethods();for(var i=0;i<a.length;i++)if(a[i].getName().toLowerCase().indexOf(w)>=0)k++;return k;}return 'overlay '+n('net.neoforged.neoforge.client.loading.NeoForgeLoadingOverlay','rrls')+' leash '+n('net.minecraft.client.renderer.entity.EntityRenderer','polytone$modifyleash');})()
+cmd /gamemode creative
+cmd /time set noon
+cmd /tp @s 0.5 -60 0.5 0 15
+cmd /summon cow -2.5 -60 5.5 {NoAI:1b,Tags:["led"],Rotation:[90f,0f]}
+cmd /setblock 2 -60 5 oak_fence
+wait 20
+expect ^leashed$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var lv=server.getPlayerList().getPlayers().get(0).serverLevel();var k=Java.type('net.minecraft.world.entity.decoration.LeashFenceKnotEntity').getOrCreateKnot(lv,new (Java.type('net.minecraft.core.BlockPos'))(2,-60,5));var it=lv.getAllEntities().iterator();while(it.hasNext()){var e=it.next();if(e.getTags().contains('led')){e.setLeashedTo(k,true);return e.isLeashed()?'leashed':'not leashed';}}return 'no cow';}})).get()
+wait 40
+shot moved-hooks1201-leash
+logabsent InvalidInjectionException|MixinApplyError|InjectionError|Failed to capture|IllegalAccessError|ClassCastException

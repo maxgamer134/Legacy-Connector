@@ -1,0 +1,148 @@
+# KyleBeep/Legacy-Connector#751, 1.20.1: the same 45 jars as targets1201 (the All the Mods 9 mods without an official NeoForge 1.21.1 build, and what they need),
+# played in survival with the player's own clicks:
+#   a Thermal dynamo burns coal and feeds a Thermal furnace beside it, which smelts three raw iron; both are filled through their menus
+#   the stone wand of Construction Wand is crafted at a crafting table through the recipe book, taken out, and builds a second layer on a wall from cobblestone
+#   a Blue Skies reindeer is killed with a sword and leaves venison
+#   the world is closed and opened: the iron is still in the furnace and can be taken, the wand is still in the inventory
+# Look at the shots: targets1201-play-dynamo and -furnace (the two screens, the furnace with three iron), -wand (the wall with its new layer), -again.
+# Run: SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh targets1201-play
+mods: . ScalableCatsForce-NeoForge-3.7.1
+mods: 1.20.1 advgenerators-1.6.0.6-mc1.20.1.jar
+mods: 1.20.1 bdlib-1.27.0.8-mc1.20.1.jar
+mods: 1.20.1 bloodmagic-1.20.1-3.3.3-45.jar
+mods: 1.20.1 blue_skies-1.20.1-1.3.31.jar
+mods: 1.20.1 Botania-1.20.1-450-FORGE.jar
+mods: 1.20.1 botarium-forge-1.20.1-2.3.4.jar
+mods: 1.20.1 cfm-forge-1.20.1-7.0.0-pre36.jar
+mods: 1.20.1 cofh_core-1.20.1-11.0.2.56.jar
+mods: 1.20.1 constructionwand-1.20.1-2.11.jar
+mods: 1.20.1 Delightful-1.20.1-3.7.6.jar
+mods: 1.20.1 ensorcellation-1.20.1-5.0.2.24.jar
+mods: 1.20.1 Exchangers-1.20.1-3.5.1.jar
+mods: 1.20.1 GunpowderLib-1.20.2-2.2.2.jar
+mods: 1.20.1 hyperbox-1.20.1-4.0.2.0.jar
+mods: 1.20.1 item-filters-forge-2001.1.0-build.59.jar
+mods: 1.20.1 lost_aether_content-1.20.1-1.2.3.jar
+mods: 1.20.1 MobDespawnTimers-1.20.1-3.0.1.jar
+mods: 1.20.1 MythicBotany-1.20.1-4.0.4.jar
+mods: 1.20.1 nethersdelight-1.20.1-4.0.jar
+mods: 1.20.1 noflyzone-1.20.1-1.1.0.jar
+mods: 1.20.1 rebornstorage-1.20.1-5.0.7.jar
+mods: 1.20.1 redstone_arsenal-1.20.1-8.0.1.24.jar
+mods: 1.20.1 refinedpolymorph-0.1.1-1.20.1.jar
+mods: 1.20.1 refinedstorageaddons-0.10.0.jar
+mods: 1.20.1 Steam_Rails-1.6.13-alpha+forge-mc1.20.1.jar
+mods: 1.20.1 structure_gel-1.20.1-2.16.2.jar
+mods: 1.20.1 TConstruct-1.20.1-3.10.2.92.jar
+mods: 1.20.1 thermal_cultivation-1.20.1-11.0.1.24.jar
+mods: 1.20.1 thermal_dynamics-1.20.1-11.0.1.23.jar
+mods: 1.20.1 thermal_expansion-1.20.1-11.0.1.29.jar
+mods: 1.20.1 thermal_foundation-1.20.1-11.0.6.70.jar
+mods: 1.20.1 thermal_innovation-1.20.1-11.0.1.23.jar
+mods: 1.20.1 thermal_integration-1.20.1-11.0.1.27.jar
+mods: 1.20.1 thermal_locomotion-1.20.1-11.0.1.19.jar
+mods: 1.20.1 ThermalExtra-3.2.7-1.20.1.jar
+mods: 1.20.1 aether-1.20.1-1.5.2-neoforge.jar
+mods: 1.20.1 architectury-9.2.14-forge.jar
+mods: 1.20.1 create-1.20.1-6.0.6.jar
+mods: 1.20.1 curios-forge-5.14.1+1.20.1.jar
+mods: 1.20.1 FarmersDelight-1.20.1-1.2.9.jar
+mods: 1.20.1 LibX-1.20.1-5.0.14.jar
+mods: 1.20.1 Mantle-1.20.1-1.11.79.jar
+mods: 1.20.1 Patchouli-1.20.1-84.1-FORGE.jar
+mods: 1.20.1 polymorph-forge-0.49.10+1.20.1.jar
+mods: 1.20.1 refinedstorage-1.12.4.jar
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /weather clear
+wait 40
+expect ^MODS ok 45$ :: (function(){var L=Java.type('net.neoforged.fml.ModList').get();var bad=['advgenerators','bdlib','bloodmagic','blue_skies','botania','botarium','cfm','cofh_core','constructionwand','delightful','ensorcellation','exchangers','gunpowderlib','hyperbox','itemfilters','lost_aether_content','despawntimers','mythicbotany','nethersdelight','noflyzone','rebornstorage','redstone_arsenal','refinedpolymorph','refinedstorageaddons','railways','structure_gel','tconstruct','thermal_cultivation','thermal_dynamics','thermal_expansion','thermal_foundation','thermal_innovation','thermal_integration','thermal_locomotion','thermal_extra','aether','architectury','create','curios','farmersdelight','libx','mantle','patchouli','polymorph','refinedstorage'].filter(function(i){return !L.isLoaded(i);});return bad.length?'MODS missing '+bad.join(', '):'MODS ok 45';})()
+cmd /fill -10 149 -10 10 149 6 minecraft:smooth_stone
+cmd /fill -10 150 -10 10 157 6 minecraft:air
+cmd /setblock 0 150 -3 thermal:machine_furnace[facing=south]
+cmd /setblock -1 150 -3 thermal:dynamo_stirling[facing=east]
+cmd /setblock 3 150 -3 minecraft:crafting_table
+cmd /fill 5 150 -4 7 151 -4 minecraft:cobblestone
+cmd /clear @s
+cmd /tp @s -0.5 150 -0.8 180 35
+wait 10
+cmd /gamemode survival @s
+cmd /give @s minecraft:coal 8
+cmd /give @s minecraft:raw_iron 3
+cmd /give @s minecraft:cobblestone 16
+cmd /give @s minecraft:stick 2
+cmd /give @s minecraft:iron_sword
+cmd /recipe give @s constructionwand:stone_wand
+wait 20
+expect ^survival$ :: '' + mc.gameMode.getPlayerMode().getName()
+slot 8
+holduse 2
+wait 20
+expect DynamoStirlingScreen$ :: mc.screen == null ? 'no screen' : mc.screen.getClass().getName()
+js mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var m=mc.player.containerMenu,C=Java.type('net.minecraft.world.inventory.ClickType'),v=mc.player.getInventory(),done='no minecraft:coal';for(var j=0;j<m.slots.size();j++){var s=m.slots.get(j);if(s.container.equals(v)&&String(Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(s.getItem().getItem()))=='minecraft:coal'){mc.gameMode.handleInventoryMouseClick(m.containerId,j,0,C.PICKUP,mc.player);mc.gameMode.handleInventoryMouseClick(m.containerId,0,0,C.PICKUP,mc.player);done='put';break;}}return done;}catch(x){return 'js error '+x;}}})).get()
+wait 20
+shot targets1201-play-dynamo
+js mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{mc.player.closeContainer();return 'closed';}catch(x){return 'js error '+x;}}})).get()
+wait 10
+cmd /tp @s 0.5 150 -0.8 180 35
+wait 10
+holduse 2
+wait 20
+expect MachineFurnaceScreen$ :: mc.screen == null ? 'no screen' : mc.screen.getClass().getName()
+js mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var m=mc.player.containerMenu,C=Java.type('net.minecraft.world.inventory.ClickType'),v=mc.player.getInventory(),done='no minecraft:raw_iron';for(var j=0;j<m.slots.size();j++){var s=m.slots.get(j);if(s.container.equals(v)&&String(Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(s.getItem().getItem()))=='minecraft:raw_iron'){mc.gameMode.handleInventoryMouseClick(m.containerId,j,0,C.PICKUP,mc.player);mc.gameMode.handleInventoryMouseClick(m.containerId,0,0,C.PICKUP,mc.player);done='put';break;}}return done;}catch(x){return 'js error '+x;}}})).get()
+expect within 90 ^SLOT minecraft:iron_ingot 3$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var s=mc.player.containerMenu.slots.get(1).getItem();return 'SLOT '+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(s.getItem())+' '+s.getCount();}catch(x){return 'js error '+x;}}})).get()
+shot targets1201-play-furnace
+js mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{mc.player.closeContainer();return 'closed';}catch(x){return 'js error '+x;}}})).get()
+wait 10
+cmd /tp @s 3.5 150 -0.8 180 35
+wait 10
+holduse 2
+wait 20
+expect CraftingScreen$ :: mc.screen == null ? 'no screen' : mc.screen.getClass().getName()
+js mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var m=mc.player.containerMenu,h=mc.level.getRecipeManager().byKey(Java.type('net.minecraft.resources.ResourceLocation').parse('constructionwand:stone_wand'));if(!h.isPresent())return 'no recipe';mc.gameMode.handlePlaceRecipe(m.containerId,h.get(),false);return 'laid out';}catch(x){return 'js error '+x;}}})).get()
+wait 20
+expect ^SLOT constructionwand:stone_wand 1$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var s=mc.player.containerMenu.slots.get(0).getItem();return 'SLOT '+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(s.getItem())+' '+s.getCount();}catch(x){return 'js error '+x;}}})).get()
+js mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var m=mc.player.containerMenu;mc.gameMode.handleInventoryMouseClick(m.containerId,0,0,Java.type('net.minecraft.world.inventory.ClickType').QUICK_MOVE,mc.player);return 'moved';}catch(x){return 'js error '+x;}}})).get()
+wait 10
+js mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{mc.player.closeContainer();return 'closed';}catch(x){return 'js error '+x;}}})).get()
+wait 10
+expect ^HAVE constructionwand:stone_wand 1$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,v=mc.player.getInventory();for(var i=0;i<v.getContainerSize();i++){var s=v.getItem(i);if(String(Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(s.getItem()))=='constructionwand:stone_wand')n+=s.getCount();}return 'HAVE constructionwand:stone_wand '+n;}catch(x){return 'js error '+x;}}})).get()
+expect ^HAVE minecraft:cobblestone 15$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,v=mc.player.getInventory();for(var i=0;i<v.getContainerSize();i++){var s=v.getItem(i);if(String(Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(s.getItem()))=='minecraft:cobblestone')n+=s.getCount();}return 'HAVE minecraft:cobblestone '+n;}catch(x){return 'js error '+x;}}})).get()
+js mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var v=mc.player.getInventory(),C=Java.type('net.minecraft.world.inventory.ClickType'),m=mc.player.inventoryMenu;for(var i=0;i<36;i++)if(String(Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(v.getItem(i).getItem()))=='constructionwand:stone_wand'){mc.gameMode.handleInventoryMouseClick(m.containerId,i<9?36+i:i,8,C.SWAP,mc.player);return 'to slot 8 from '+i;}return 'no wand';}catch(x){return 'js error '+x;}}})).get()
+wait 10
+cmd /tp @s 6.5 150 -0.6 180 8
+slot 8
+wait 10
+expect ^constructionwand:stone_wand$ :: '' + Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(mc.player.getMainHandItem().getItem())
+expect ^WALL 0$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,P=Java.type('net.minecraft.core.BlockPos');for(var x=5;x<8;x++)for(var y=150;y<152;y++)if(String(Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(mc.level.getBlockState(new P(x,y,-3)).getBlock()))=='minecraft:cobblestone')n++;return 'WALL '+n;}catch(x){return 'js error '+x;}}})).get()
+holduse 2
+wait 20
+expect ^WALL [1-6]$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,P=Java.type('net.minecraft.core.BlockPos');for(var x=5;x<8;x++)for(var y=150;y<152;y++)if(String(Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(mc.level.getBlockState(new P(x,y,-3)).getBlock()))=='minecraft:cobblestone')n++;return 'WALL '+n;}catch(x){return 'js error '+x;}}})).get()
+shot targets1201-play-wand
+expect ^BUILT AND PAID true$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,h=0,P=Java.type('net.minecraft.core.BlockPos'),v=mc.player.getInventory();for(var x=5;x<8;x++)for(var y=150;y<152;y++)if(String(Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(mc.level.getBlockState(new P(x,y,-3)).getBlock()))=='minecraft:cobblestone')n++;for(var i=0;i<v.getContainerSize();i++){var s=v.getItem(i);if(String(Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(s.getItem()))=='minecraft:cobblestone')h+=s.getCount();}return 'BUILT AND PAID '+(n>0&&h==15-n)+(n>0&&h==15-n?'':' built '+n+' left '+h);}catch(x){return 'js error '+x;}}})).get()
+cmd /summon blue_skies:reindeer -4.5 150 -2.5 {NoAI:1b,Health:1f,Rotation:[90f,0f]}
+cmd /item replace entity @s hotbar.7 with minecraft:iron_sword
+slot 7
+cmd /tp @s -4.5 150 -0.4 180 20
+wait 40
+attack 4
+wait 40
+expect ^REINDEER 0 VENISON [1-9] :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var d=0,n=0,B=Java.type('net.minecraft.core.registries.BuiltInRegistries');mc.level.entitiesForRendering().forEach(function(e){if(String(B.ENTITY_TYPE.getKey(e.getType()))=='blue_skies:reindeer')d++;if(String(B.ENTITY_TYPE.getKey(e.getType()))=='minecraft:item'&&String(B.ITEM.getKey(e.getItem().getItem()))=='blue_skies:venison')n+=e.getItem().getCount();});var v=mc.player.getInventory();for(var i=0;i<v.getContainerSize();i++){var s=v.getItem(i);if(String(B.ITEM.getKey(s.getItem()))=='blue_skies:venison')n+=s.getCount();}return 'REINDEER '+d+' VENISON '+n;}catch(x){return 'js error '+x;}}})).get()
+reload
+wait 60
+expect ^HAVE constructionwand:stone_wand 1$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,v=mc.player.getInventory();for(var i=0;i<v.getContainerSize();i++){var s=v.getItem(i);if(String(Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(s.getItem()))=='constructionwand:stone_wand')n+=s.getCount();}return 'HAVE constructionwand:stone_wand '+n;}catch(x){return 'js error '+x;}}})).get()
+cmd /tp @s 0.5 150 -0.8 180 35
+slot 6
+wait 20
+holduse 2
+wait 20
+expect MachineFurnaceScreen$ :: mc.screen == null ? 'no screen' : mc.screen.getClass().getName()
+expect ^SLOT minecraft:iron_ingot 3$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var s=mc.player.containerMenu.slots.get(1).getItem();return 'SLOT '+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(s.getItem())+' '+s.getCount();}catch(x){return 'js error '+x;}}})).get()
+shot targets1201-play-again
+js mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var m=mc.player.containerMenu;mc.gameMode.handleInventoryMouseClick(m.containerId,1,0,Java.type('net.minecraft.world.inventory.ClickType').QUICK_MOVE,mc.player);return 'moved';}catch(x){return 'js error '+x;}}})).get()
+wait 10
+js mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{mc.player.closeContainer();return 'closed';}catch(x){return 'js error '+x;}}})).get()
+wait 10
+expect ^HAVE minecraft:iron_ingot 3$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,v=mc.player.getInventory();for(var i=0;i<v.getContainerSize();i++){var s=v.getItem(i);if(String(Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(s.getItem()))=='minecraft:iron_ingot')n+=s.getCount();}return 'HAVE minecraft:iron_ingot '+n;}catch(x){return 'js error '+x;}}})).get()

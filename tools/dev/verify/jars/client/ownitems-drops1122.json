@@ -1,0 +1,7 @@
+{"suite": "ownitems-drops1122",
+ "jars": [
+  {"line": ["1.12.2", "Draconic-Evolution-1.12.2-2.3.28.354-universal.jar"], "file": "Draconic-Evolution-1.12.2-2.3.28.354-universal.jar", "project": "nBqivi8H", "version": "jGfLfP4K", "size": 5708839, "sha1": "aa952832b369ff12a26ef608ee7a001b687ca226", "sha512": "97449748d0840e35aed18ec08a542d782fd105cb0716cb6f7f441f824e7ced216b10f191cf5df2f006cc202ebf386f98fb6cde942aed0a888c39d7363c0e0c13", "url": "https://cdn.modrinth.com/data/nBqivi8H/versions/jGfLfP4K/Draconic-Evolution-1.12.2-2.3.28.354-universal.jar"},
+  {"line": ["1.12.2", "BrandonsCore-1.12.2-2.4.20.162-universal.jar"], "file": "BrandonsCore-1.12.2-2.4.20.162-universal.jar", "project": "iFDWVIFV", "version": "l0FhLr6i", "size": 827900, "sha1": "f6035eb93d9c7b91334ed7bfc17ed36c8c9d86c8", "sha512": "ba3ddb7da216209348766c5d179ca98c34b42b24fc4735bcb2265764ef97e9a46c1d512d8961e6bb8c0935ddf2d4db5b0d052b951e96f71836d490ee36a15fc2", "url": "https://cdn.modrinth.com/data/iFDWVIFV/versions/l0FhLr6i/BrandonsCore-1.12.2-2.4.20.162-universal.jar"},
+  {"line": ["1.12.2", "CodeChickenLib-1.12.2-3.2.3.358-universal.jar"], "file": "CodeChickenLib-1.12.2-3.2.3.358-universal.jar", "project": "2gq0ALnz", "version": "QO8CBeNu", "size": 704330, "sha1": "b6a7e3b889c354216059a3bfad298e30a1e46a2d", "sha512": "7d80d3cd39cb16c0dd16b88a66b809ab60ee468a25ec427ef2f7a8bde1f170a71ddf99b82d44bebeacc6bfa5e76450b18c476e8067fb1f9de35f743b920622ac", "url": "https://cdn.modrinth.com/data/2gq0ALnz/versions/QO8CBeNu/CodeChickenLib-1.12.2-3.2.3.358-universal.jar"}
+ ],
+ "missing": []}

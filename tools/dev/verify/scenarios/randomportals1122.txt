@@ -19,5 +19,5 @@ wait 10
 cmd /setblock -2 149 4 minecraft:fire
 wait 20
 expect netherPortalLateral :: String(server.overworld().getBlockState(new (Java.type("net.minecraft.core.BlockPos"))(-1, 149, 5)).getBlock().getDescriptionId()).replace("block.minecraft.", "")
-expect randomportals :: String(Java.type("org.kylepitcock.legacyconnector.v1_12_2.bridge.VanillaSwap1122").swapOf(Java.type("net.minecraft.world.level.block.Blocks").NETHER_PORTAL).replacement().getClass().getName()).indexOf("randomportals") >= 0 ? "randomportals" : "vanilla"
+expect randomportals :: String(Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.VanillaSwap1122").swapOf(Java.type("net.minecraft.world.level.block.Blocks").NETHER_PORTAL).replacement().getClass().getName()).indexOf("randomportals") >= 0 ? "randomportals" : "vanilla"
 shot randomportals

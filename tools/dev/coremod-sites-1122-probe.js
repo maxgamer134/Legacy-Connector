@@ -201,8 +201,8 @@ if (typeof cm5done === 'undefined') {
         m.invoke(null, lvl5, new BP5(8, 98, 8), 4, ME.REGENERATION, null);
         var r = 'tamed wolf has regeneration=' + wolf.hasEffect(ME.REGENERATION);
         try {
-            var wl = Java.type('org.kylepitcock.legacyconnector.v1_12_2.bridge.EntityBridge1122').wrap(wolf);
-            var W = Java.type('org.kylepitcock.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(lvl5);
+            var wl = Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122').wrap(wolf);
+            var W = Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(lvl5);
             var T = Java.type('legacyconnector.v1_12_2.net.minecraft.entity.passive.EntityTameable');
             var AB = Java.type('legacyconnector.v1_12_2.net.minecraft.util.math.AxisAlignedBB');
             r += ' [view ' + wl.getClass().getName() + ' tamed=' + wl.isTamed() + ' found=' + W.getEntitiesWithinAABB(T.class, new AB(0, 0, 0, 200, 300, 200)).size() + ']';
@@ -234,7 +234,7 @@ if (typeof cm5done === 'undefined') {
         BI.appendHoverTextFromBannerBlockEntityTag(ItemStackOf(Items.WHITE_BANNER), out);
         return 'tooltip lines for a plain banner=' + out.size();
     });
-    step5('mixin handlers merged', function () { return Java.type('org.kylepitcock.legacyconnector.v1_12_2.bridge.CoremodMixinCheck1122').report(false); });
+    step5('mixin handlers merged', function () { return Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodMixinCheck1122').report(false); });
     cm5at = tick;
     for (var j5 = 0; j5 < out5.length; j5++) log.info('CM5 ' + out5[j5]);
 }

@@ -3,7 +3,7 @@
 // (Sync + iChunUtil in run-subtest/mods/1.12.2 for the restart part; run twice, the second run finds run-subtest/chunktest.phase1 and checks the restored ticket).
 // The overworld has no player: NeoForge stops ticking a level 300 ticks after its last player left unless it has forced chunks.
 var CFM = Java.type('legacyconnector.v1_12_2.net.minecraftforge.common.ForgeChunkManager');
-var WB = Java.type('org.kylepitcock.legacyconnector.v1_12_2.bridge.WorldBridge1122');
+var WB = Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122');
 var LPos = Java.type('legacyconnector.v1_12_2.net.minecraft.util.math.ChunkPos');
 var BlockPos = Java.type('net.minecraft.core.BlockPos');
 var Blocks = Java.type('net.minecraft.world.level.block.Blocks');

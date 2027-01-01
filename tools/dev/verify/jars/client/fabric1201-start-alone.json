@@ -1,0 +1,7 @@
+{"suite": "fabric1201-start-alone",
+ "jars": [
+  {"line": ["fabric-1.20.1", "windchimes-1.2.4"], "file": "windchimes-1.2.4+1.20.jar", "project": "iM50gcBD", "version": "JapPN4QV", "size": 1224402, "sha1": "98aa3508f6537ceddba1032812e4625df931f0f8", "sha512": "f58c75e08f6147c51dfeefb8c53e5f0042cfef3acdfcfd2a741e9cc3c46d83642af0705ccf45f1617aa73266ee164b944eaed34d669c22084318afdf5416c52b", "url": "https://cdn.modrinth.com/data/iM50gcBD/versions/JapPN4QV/windchimes-1.2.4%2B1.20.jar"},
+  {"line": [".", "connector-2.0.0"], "file": "connector-2.0.0-beta.17+1.21.1-full.jar", "project": "u58R1TMW", "version": "IITF0PRC", "size": 4573244, "sha1": "15e652d3628b1bcb644b93576fcab154496f770a", "sha512": "cb92b662047208792e61191d372d1e255766200406c35769007101f8c578c1018938610c3b90352afd93ec42d7963acf3607e35c50e669df50ac85d7c5529560", "url": "https://cdn.modrinth.com/data/u58R1TMW/versions/IITF0PRC/connector-2.0.0-beta.17%2B1.21.1-full.jar"},
+  {"line": [".", "forgified-fabric-api-0.116"], "file": "forgified-fabric-api-0.116.15+2.3.6+1.21.1.jar", "project": "Aqlf1Shp", "version": "C4eskNuR", "size": 5612888, "sha1": "1fe1ca9f440cd30c86186e42505694b70ececc11", "sha512": "470ae4e8569484e6942a2f7e09a37ae58a58e0ad44f49f0d483db88024db19d41bfac3c68221c38623829871ade9d89bc5aa31cf0e682e798b2f9029b808011d", "url": "https://cdn.modrinth.com/data/Aqlf1Shp/versions/C4eskNuR/forgified-fabric-api-0.116.15%2B2.3.6%2B1.21.1.jar"}
+ ],
+ "missing": []}

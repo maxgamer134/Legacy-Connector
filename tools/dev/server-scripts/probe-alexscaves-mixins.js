@@ -11,7 +11,7 @@ if (tick == 5) {
   }
   out += P("Frog merged finalizeSpawn handler", function () { return methodsOf("net.minecraft.world.entity.animal.frog.Frog", "ac_finalizeSpawn"); });
   out += P("MapDecoration merged render handler", function () { return methodsOf("net.minecraft.world.level.saveddata.maps.MapDecoration", "ac_render"); });
-  out += P("PotionUtils stand-in merged getColor handler", function () { return methodsOf("org.kylepitcock.legacyconnector.v1_20_1.migrate.LegacyPotionUtils", "ac_getColor"); });
+  out += P("PotionUtils stand-in merged getColor handler", function () { return methodsOf("org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyPotionUtils", "ac_getColor"); });
   out += P("AbstractMinecart merged tick handler", function () { return methodsOf("net.minecraft.world.entity.vehicle.AbstractMinecart", "ac_tick"); });
   out += P("FoodData merged eat handler + put-back", function () { return "ac_eat=" + methodsOf("net.minecraft.world.food.FoodData", "ac_eat") + " eat=" + methodsOf("net.minecraft.world.food.FoodData", "eat"); });
   out += P("ChunkStatus merged generate handler + put-back", function () { return "citadel_fillFromNoise=" + methodsOf("net.minecraft.world.level.chunk.status.ChunkStatus", "citadel_fillFromNoise") + " generate=" + methodsOf("net.minecraft.world.level.chunk.status.ChunkStatus", "generate"); });
@@ -23,7 +23,7 @@ if (tick == 5) {
     return "food level " + fd.getFoodLevel();
   });
   out += P("extension constant", function () {
-    var L = T("org.kylepitcock.legacyconnector.v1_20_1.migrate.LegacyMapDecorationType");
+    var L = T("org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyMapDecorationType");
     var c = L.valueOf("AC_UNDERGROUND_CABIN");
     var holder = c.holder();
     return "ordinal=" + c.ordinal() + " extension=" + c.isExtension() + " frame=" + c.isRenderedOnFrame() + " color=" + c.getMapColor() + " holder=" + holder.unwrapKey().get().location()
@@ -36,7 +36,7 @@ if (tick == 5) {
   out += P("frog variant holder", function () {
     var BR = T("net.minecraft.core.registries.BuiltInRegistries");
     var fv = BR.FROG_VARIANT.get(T("net.minecraft.resources.ResourceLocation").parse("alexscaves:primordial"));
-    var h = T("org.kylepitcock.legacyconnector.v1_20_1.migrate.HolderCompat").holderOf(fv);
+    var h = T("org.kylebeep.legacyconnector.v1_20_1.migrate.HolderCompat").holderOf(fv);
     return "holder=" + h + " bound=" + h.isBound();
   });
   out;

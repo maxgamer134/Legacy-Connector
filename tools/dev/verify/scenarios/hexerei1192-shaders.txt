@@ -3,7 +3,7 @@
 # formats instead of null.
 mods: 1.19.2 hexerei-0.3.3.1
 wait 40
-expect SHADERS block=legacyconnector:block newEntity=legacyconnector:new_entity modCalls=true oldGetter=false :: try{var C=Java.type('org.kylepitcock.legacyconnector.v1_20_1.migrate.RemovedCoreShadersClient1201');var b=C.block();var n=C.newEntity();var cl=Java.type('net.joefoxe.hexerei.data.books.PageDrawing').class.getClassLoader();var s=cl.getResourceAsStream('net/joefoxe/hexerei/data/books/PageDrawing.class');var bytes=s==null?null:s.readAllBytes();var txt=bytes==null?'':new (Java.type('java.lang.String'))(bytes,'ISO-8859-1');'SHADERS block='+b.getName()+' newEntity='+n.getName()+' modCalls='+(txt.indexOf('RemovedCoreShadersClient1201')>=0)+' oldGetter='+(txt.indexOf('getNewEntityShader')>=0||txt.indexOf('m_172826_')>=0);}catch(e){'ERR '+e;}
+expect SHADERS block=legacyconnector:block newEntity=legacyconnector:new_entity modCalls=true oldGetter=false :: try{var C=Java.type('org.kylebeep.legacyconnector.v1_20_1.migrate.RemovedCoreShadersClient1201');var b=C.block();var n=C.newEntity();var cl=Java.type('net.joefoxe.hexerei.data.books.PageDrawing').class.getClassLoader();var s=cl.getResourceAsStream('net/joefoxe/hexerei/data/books/PageDrawing.class');var bytes=s==null?null:s.readAllBytes();var txt=bytes==null?'':new (Java.type('java.lang.String'))(bytes,'ISO-8859-1');'SHADERS block='+b.getName()+' newEntity='+n.getName()+' modCalls='+(txt.indexOf('RemovedCoreShadersClient1201')>=0)+' oldGetter='+(txt.indexOf('getNewEntityShader')>=0||txt.indexOf('m_172826_')>=0);}catch(e){'ERR '+e;}
 # The mod's Book of Shadows altar with the book open: the altar renderer draws the pages' items, bookmarks and fluids with the new_entity program.
 cmd /gamemode creative
 cmd /time set noon

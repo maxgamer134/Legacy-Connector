@@ -1,0 +1,6 @@
+{"suite": "overrides1165",
+ "jars": [
+  {"line": ["1.16.5", "cofh_core-1.16.5"], "file": "cofh_core-1.16.5-1.5.2.22.jar", "project": "OWSRM4vD", "version": "7z9UKZPN", "size": 1443038, "sha1": "908b2a7c1f3f151c1c03c664cfca5fd51bd108d8", "sha512": "e40ec8bdf251affb129a79981b89c7acb4c5aaf6418c053873ed944a29964fead21a98b472b176e8f1e941fd8424017529793e38a2529de8378c8a1a76fc9aed", "url": "https://cdn.modrinth.com/data/OWSRM4vD/versions/7z9UKZPN/cofh_core-1.16.5-1.5.2.22.jar"},
+  {"line": ["1.16.5", "ensorcellation-1.16.5"], "file": "ensorcellation-1.16.5-1.5.0.4.jar", "project": "ImlP9deQ", "version": "fMykGacA", "size": 133555, "sha1": "891dfa27a77418bbf319d653a0bc073ff4b86076", "sha512": "80437d6c884fc99b119e4a4984f29f890a2d9a96c080f9d82d10b346ca3194f08fab7e1bd22465fd8e6a3c85d8e720a2ce90a8433c94fe0d3e8580a982388fc1", "url": "https://cdn.modrinth.com/data/ImlP9deQ/versions/1.5.0/ensorcellation-1.16.5-1.5.0.4.jar"}
+ ],
+ "missing": []}

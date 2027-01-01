@@ -7,7 +7,7 @@ wait 40
 cmd /effect give @s minecraft:speed 600 0
 cmd /effect give @s minecraft:jump_boost 600 0
 wait 20
-js (function(){var ME=Java.type('net.minecraft.world.effect.MobEffects');var e=mc.player.getEffect(ME.MOVEMENT_SPEED);Java.type('org.kylepitcock.legacyconnector.v1_19_2.migrate.Common1192').setNoCounter(e,true);return 'flagged';})()
+js (function(){var ME=Java.type('net.minecraft.world.effect.MobEffects');var e=mc.player.getEffect(ME.MOVEMENT_SPEED);Java.type('org.kylebeep.legacyconnector.v1_19_2.migrate.Common1192').setNoCounter(e,true);return 'flagged';})()
 wait 40
 expect COUNTER flagged=\*\*:\*\* other=\d+:\d+ :: (function(){try{var ME=Java.type('net.minecraft.world.effect.MobEffects');var U=Java.type('net.minecraft.world.effect.MobEffectUtil');var e=mc.player.getEffect(ME.MOVEMENT_SPEED);var other=mc.player.getEffect(ME.JUMP);return 'COUNTER flagged='+U.formatDuration(e,1.0,20.0).getString()+' other='+U.formatDuration(other,1.0,20.0).getString();}catch(x){return 'ERR '+x;}})()
 expect screen=ok :: (function(){mc.setScreen(new (Java.type('net.minecraft.client.gui.screens.inventory.InventoryScreen'))(mc.player));return 'screen=ok';})()

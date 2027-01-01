@@ -1,0 +1,15 @@
+# A 1.7.10 mod's own falling block entity ends itself, and drops its item, once it has fallen for five seconds and floor(posY) < 1: in the old game that was the void, here
+# the ground of a flat world is at -61 (#680, where a crate on a parachute was gone at posY < 0). Village Names' concrete powder is let go at y 200 and lands at -60.
+# judge: falling-below-zero-1710: three red powder blocks standing on the grass, no small item lying about.
+mods: 1.7.10 VillageNames-1.7.10-5.0
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /tp @s 2.5 -60 0.5 0 20
+wait 20
+js server.execute(function(){var W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(server.overworld());var b=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge').byName('VillageNames:concretePowder');for(var x=1;x<4;x++)W.setBlock(x,200,4,b,14,3);}); 'placed'
+wait 20
+expect ^FALLING \S*FallingBlockCP :: (function(){var r='FALLING none';server.executeBlocking(function(){server.overworld().getAllEntities().forEach(function(e){var l=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(e);if(l&&String(l.getClass().getName()).indexOf('FallingBlock')>=0)r='FALLING '+l.getClass().getName();});});return r;})()
+wait 260
+expect ^LANDED concrete,concrete,concrete items 0$ :: (function(){var r=[],n=0;server.executeBlocking(function(){var l=server.overworld();var P=Java.type('net.minecraft.core.BlockPos');for(var x=1;x<4;x++)r.push(String(l.getBlockState(new P(x,-60,4))).toLowerCase().search(/concrete_?powder/)>=0?'concrete':String(l.getBlockState(new P(x,-60,4))));l.getAllEntities().forEach(function(e){if(e instanceof Java.type('net.minecraft.world.entity.item.ItemEntity'))n++;});});return 'LANDED '+r.join(',')+' items '+n;})()
+shot falling-below-zero-1710
+logabsent NoSuchMethodError

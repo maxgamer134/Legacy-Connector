@@ -1,0 +1,15 @@
+# #328 IC2 1.115.231 (1.4.7), "It does change Deepslate variants into Stone variants upon mining": a miner with a chest beside it digs through a deepslate iron,
+# a deepslate gold and a stone iron ore under it. In 1.4.7 those ores were picked up as the block; each must reach the chest as the block that stood there.
+mods: 1.4.7 industrialcraft-2_1.115.231-lf
+cmd /fill -4 -50 -4 4 -31 4 minecraft:deepslate
+cmd /fill -4 -30 -4 4 -20 4 minecraft:air
+cmd /setblock 0 -31 0 minecraft:deepslate_iron_ore
+cmd /setblock 0 -32 0 minecraft:deepslate_gold_ore
+cmd /setblock 0 -33 0 minecraft:iron_ore
+cmd /setblock 1 -30 0 minecraft:chest
+cmd /tp @s 0.5 -28 3.5 180 40
+wait 40
+expect ^MINER operating=true$ :: (function(){var r="MINER";server.executeBlocking(function(){try{var L="legacyconnector.v1_7_10.net.minecraft.",W=Java.type(L+"world.World").mcc$wrap(server.overworld()),B=Java.type(L+"block.Block"),S=Java.type(L+"item.ItemStack"),I=Java.type("ic2.core.Ic2Items");W.setBlock(0,-30,0,B.getBlockFromItem(I.miner.getItem()),I.miner.getItemDamage(),3);var t=W.getTileEntity(0,-30,0);t.setInventorySlotContents(2,new S(I.miningPipe.getItem(),16,I.miningPipe.getItemDamage()));t.setInventorySlotContents(3,I.diamondDrill.copy());t.energy=30000;r="MINER operating="+t.isOperating();}catch(e){r="MINER "+e;}});return r;})()
+wait 60
+shot ic2147-miner
+expect within 60 ^CHEST (.* )?deepslate_gold_orex1 deepslate_iron_orex1 (.* )?iron_orex1$ :: (function(){var r="CHEST";server.executeBlocking(function(){try{var P=Java.type("net.minecraft.core.BlockPos"),K=Java.type("net.minecraft.core.registries.BuiltInRegistries").ITEM,c=server.overworld().getBlockEntity(new P(1,-30,0)),o=[];for(var i=0;i<c.getContainerSize();i++){var s=c.getItem(i);if(!s.isEmpty())o.push(K.getKey(s.getItem()).getPath()+"x"+s.getCount());}o.sort();r="CHEST "+o.join(" ");}catch(e){r="CHEST "+e;}});return r;})()

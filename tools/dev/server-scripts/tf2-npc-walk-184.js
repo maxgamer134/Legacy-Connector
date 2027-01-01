@@ -2,7 +2,7 @@
 // with a 2-block ledge in the middle: they should walk towards each other. Prints positions and path state every 40 ticks.
 // usage: LIBS=lib tools/dev/run-server-script.sh tools/dev/server-scripts/tf2-npc-walk-184.js 700 100 --fresh   (MOBA / MOBB name the mobs)
 var Vec3 = T("net.minecraft.world.phys.Vec3");
-var EB = T("org.kylepitcock.legacyconnector.v1_12_2.bridge.EntityBridge1122");
+var EB = T("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122");
 function cmd(c) { var level = server.overworld(); server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withLevel(level).withPosition(new Vec3(0.5, 150, 0.5)), c); }
 if (typeof F === "undefined") {
   F = { n: 0, mobs: [] };

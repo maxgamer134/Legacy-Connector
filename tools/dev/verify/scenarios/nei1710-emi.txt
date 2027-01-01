@@ -1,0 +1,76 @@
+# What NEI plugins of 1.7.10 mods do beyond their recipe pages, in EMI alone (no JEI, no TooManyRecipeViewers): the fluid of a machine's gauge and of a tank drawn
+# on a page looked up, a recipe moved into a crafting station by the handler its mod registered with NEI, stacks hidden and shown again while playing, further names found by the search.
+# judge: em-gauge: the Fluid Transposer with water in its gauge and EMI's panels clear of its tabs; em-crucible: the page as Thermal draws it, item and tank in place;
+# em-tank: recipes of the fluid that was in the tank; em-station: planks in two cells of the crafting station above each other and sticks as the result.
+mods: 1.7.10 CoFHCore-[1.7.10]3.1.4
+mods: 1.7.10 ThermalFoundation-[1.7.10]1.2.6
+mods: 1.7.10 ThermalExpansion-[1.7.10]4.1.5
+mods: 1.7.10 CodeChickenLib-1.7.10-1.1.3.1
+mods: 1.7.10 TConstruct-1.7.10-1.8.8.jar
+mods: 1.7.10 Mantle-1.7.10-0.3.2b.jar
+mods: . emi-1.1.24
+cmd /fill -6 148 -4 6 148 8 minecraft:stone
+cmd /fill -6 149 -4 6 158 8 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /time set 6000
+cmd /gamerule doDaylightCycle false
+cmd /gamemode creative
+cmd /clear @s
+wait 100
+js rgMove=function(x,y){var sc=mc.getWindow().getGuiScale();var m=Java.type("net.minecraft.client.MouseHandler").class.getDeclaredMethod("onMove",java.lang.Long.TYPE,java.lang.Double.TYPE,java.lang.Double.TYPE);m.setAccessible(true);m.invoke(mc.mouseHandler,mc.getWindow().getWindow(),x*sc,y*sc);return "hover "+x+","+y;};rgItem=function(n){return new (Java.type("net.minecraft.world.item.ItemStack"))(Java.type("net.minecraft.core.registries.BuiltInRegistries").ITEM.get(Java.type("net.minecraft.resources.ResourceLocation").parse(n)));};rgSwitch=function(v){Java.type("org.kylebeep.legacyconnector.core.LegacyConfig").save(Java.type("java.util.Map").of("recipes.groupPages",v));return "groupPages "+v;};"ready"
+js function fld(o,n){var c=o.getClass();while(c!=null){try{var f=c.getDeclaredField(n);f.setAccessible(true);return f.get(o);}catch(e){c=c.getSuperclass();}}return null;} emAsked=function(){var S=Java.type("org.kylebeep.legacyconnector.compat.emi.EmiSteps").class;var a=S.getDeclaredField("ASKED_BY_SCREEN");a.setAccessible(true);var b=S.getDeclaredField("asked");b.setAccessible(true);var v=a.get(null).get(mc.screen);return String(b.get(null))+" / "+String(v);}; emTo=function(gx,gy){var k=mc.getWindow().getGuiScale();rgMove(gx*k,gy*k);}; emKey=function(c,s){var k=mc.keyboardHandler,w=mc.getWindow().getWindow();k.keyPress(w,c,s,1,0);k.keyPress(w,c,s,0,0);}; "ready"
+expect ^LOADED true jei=false$ :: (function(){var r="";mc.executeBlocking(function(){try{r="LOADED "+Java.type("dev.emi.emi.runtime.EmiReloadManager").isLoaded()+" jei="+Java.type("net.neoforged.fml.ModList").get().isLoaded("jei");}catch(x){r="error "+x;}});log.info("EMI1710 "+r);return r;})()
+expect ^GIVEN .*transposer :: (function(){var r="";server.executeBlocking(function(){var R=Java.type("net.minecraft.core.registries.BuiltInRegistries");var IS=Java.type("net.minecraft.world.item.ItemStack");var LS=Java.type("legacyconnector.v1_7_10.net.minecraft.item.ItemStack");var p=server.getPlayerList().getPlayers().get(0);var found=null;R.ITEM.keySet().forEach(function(k){if(found!=null||!/^thermalexpansion:/.test(String(k)))return;var st=new IS(R.ITEM.get(k));var l=LS.mcc$wrap(st);var n=l==null?"":String(l.getUnlocalizedName()).toLowerCase();if(/transposer/.test(n)&&!/augment|item/.test(n))found=[String(k),st,n];});if(found!=null){p.getInventory().setItem(0,found[1]);r="GIVEN "+found[0]+" "+found[2];}else r="GIVEN none";});log.info(r);return r;})()
+slot 0
+useat 0 148 3
+wait 10
+expect ^FILLED [1-9] :: (function(){var r="";server.executeBlocking(function(){var W=Java.type("legacyconnector.v1_7_10.net.minecraft.world.World");var FS=Java.type("legacyconnector.v1_7_10.net.minecraftforge.fluids.FluidStack");var FR=Java.type("legacyconnector.v1_7_10.net.minecraftforge.fluids.FluidRegistry");var FD=Java.type("legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection");var w=W.mcc$wrap(server.overworld());var te=w.getTileEntity(0,149,3);var n=0;if(te!=null){var ds=FD.values();for(var i=0;i<ds.length&&n==0;i++){try{n=te.fill(ds[i],new FS(FR.WATER,4000),true);}catch(e){}}if(n==0){for(var c=te.getClass();c!=null&&n==0;c=c.getSuperclass()){try{var f=c.getDeclaredField("tank");f.setAccessible(true);n=f.get(te).fill(new FS(FR.WATER,4000),true);}catch(e){}}}}r="FILLED "+(te==null?"no-tile":n)+" "+(te==null?"":te.getClass().getSimpleName());});log.info(r);return r;})()
+cmd /clear @s
+slot 0
+look 0 30
+wait 5
+useat 0 149 3
+wait 20
+expect ^UNDER .*water :: (function(){var r="";mc.executeBlocking(function(){try{var T=Java.type("org.kylebeep.legacyconnector.compat.cofh.CofhGuiTanks"),s=mc.screen,g=T.gauges(s.legacy()).get(0),x=s.getGuiLeft()+g.x()+g.width()/2,y=s.getGuiTop()+g.y()+g.height()/2;emTo(x,y);r="UNDER "+Java.type("dev.emi.emi.api.EmiApi").getHoveredStack(x|0,y|0,true).getStack().getEmiStacks().get(0).getId();}catch(x){r="error "+x;}});log.info("EMI1710 "+r);return r;})()
+wait 5
+shot em-gauge
+js mc.setScreen(null)
+wait 5
+expect ^CRUCIBLE .*RecipeScreen :: (function(){var r="";mc.executeBlocking(function(){try{mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.inventory.InventoryScreen"))(mc.player));var c=Java.type("dev.emi.emi.api.EmiApi").getRecipeManager().getCategories(),p=null;for(var i=0;i<c.size();i++)if(String(c.get(i).getName().getString()).indexOf("Magma Crucible")>=0)p=c.get(i);Java.type("dev.emi.emi.api.EmiApi").displayRecipeCategory(p);r="CRUCIBLE "+mc.screen.getClass().getSimpleName();}catch(x){r="error "+x;}});log.info("EMI1710 "+r);return r;})()
+wait 10
+expect ^TANK \d+,\d+ :: (function(){var r="";mc.executeBlocking(function(){try{var w=fld(mc.screen,"currentPage").get(0),x=w.x()+161,y=w.y()+49;emTo(x,y);r="TANK "+x+","+y+" "+fld(w,"recipe").getId();}catch(x){r="error "+x;}});log.info("EMI1710 "+r);return r;})()
+wait 10
+shot em-crucible
+js emKey(82,19);"pressed"
+wait 10
+expect ^ASKED .*(lava|redstone|glowstone|ender|pyrotheum|coal|cryotheum|water|molten) :: (function(){var r="";mc.executeBlocking(function(){try{r="ASKED "+emAsked()+" "+mc.screen.getClass().getSimpleName();}catch(x){r="error "+x;}});log.info("EMI1710 "+r);return r;})()
+shot em-tank
+js mc.setScreen(null)
+# Tinkers' crafting station and its NEI overlay handler
+cmd /setblock 0 149 3 minecraft:air
+expect ^STATION .*:  :: (function(){var r="";server.executeBlocking(function(){try{var R=Java.type("net.minecraft.core.registries.BuiltInRegistries").BLOCK,I=R.keySet().iterator(),id=null;while(I.hasNext()){var k=String(I.next());if(k.toLowerCase().indexOf("craftingstation")>=0)id=k;}var p=server.getPlayerList().getPlayers().get(0);p.serverLevel().setBlockAndUpdate(new (Java.type("net.minecraft.core.BlockPos"))(0,149,3),R.get(Java.type("net.minecraft.resources.ResourceLocation").parse(id)).defaultBlockState());r="STATION "+id+":  ";}catch(x){r="error "+x;}});log.info("EMI1710 "+r);return r;})()
+cmd /gamemode survival
+cmd /give @s minecraft:oak_planks 8
+slot 5
+wait 10
+useat 0 149 3
+wait 20
+expect ^FILL true true :: (function(){var r="";mc.executeBlocking(function(){try{var s=mc.screen,L=Java.type("dev.emi.emi.api.EmiApi").getRecipeManager().getRecipesByOutput(Java.type("dev.emi.emi.api.stack.EmiStack").of(Java.type("net.minecraft.world.item.Items").STICK)),p=null;for(var i=0;i<L.size();i++)if(String(L.get(i).getId())=="minecraft:stick")p=L.get(i);var F=Java.type("dev.emi.emi.registry.EmiRecipeFiller"),h=F.getFirstValidHandler(p,s),C=Java.type("dev.emi.emi.api.recipe.handler.EmiCraftContext");var T=Java.type("dev.emi.emi.api.recipe.handler.EmiCraftContext$Type").FILL_BUTTON,D=Java.type("dev.emi.emi.api.recipe.handler.EmiCraftContext$Destination").NONE;var ok=F.performFill(p,s,T,D,1);r="FILL "+(h!=null&&String(h.getClass().getName()).indexOf("EmiFill")>=0)+" "+ok;}catch(x){r="error "+x;}});log.info("EMI1710 "+r);return r;})()
+wait 20
+expect ^GRID planks=2 sticks=[1-9] :: (function(){var r="";mc.executeBlocking(function(){try{var l=mc.screen.getMenu().slots,n=0,k=0;for(var i=0;i<l.size()-36;i++){var t=String(l.get(i).getItem().getItem());if(t.indexOf("planks")>=0)n++;if(t.indexOf("stick")>=0)k+=l.get(i).getItem().getCount();}r="GRID planks="+n+" sticks="+k;}catch(x){r="error "+x;}});log.info("EMI1710 "+r);return r;})()
+shot em-station
+js mc.setScreen(null)
+# hidden and shown again while the game runs
+js emItem=function(){var L=Java.type("dev.emi.emi.registry.EmiStackList").filteredStacks,n=0;for(var i=0;i<L.size();i++)if(String(L.get(i).getId())==emId)n++;return n;};emS=null;(function(){var r="";mc.executeBlocking(function(){try{var L=Java.type("dev.emi.emi.registry.EmiStackList").filteredStacks;for(var i=0;i<L.size()&&emS==null;i++)if(String(L.get(i).getId()).indexOf("thermalexpansion:")==0){emId=String(L.get(i).getId());emS=Java.type("legacyconnector.v1_7_10.net.minecraft.item.ItemStack").mcc$wrap(L.get(i).getItemStack().copy());}r=emId+" "+emItem();}catch(x){r="error "+x;}});log.info("EMI1710 "+r);return r;})()
+expect ^BEFORE [1-9] :: (function(){var r="";mc.executeBlocking(function(){try{r="BEFORE "+emItem();Java.type("legacyconnector.v1_7_10.codechicken.nei.api.API").hideItem(emS);}catch(x){r="error "+x;}});log.info("EMI1710 "+r);return r;})()
+wait 10
+expect ^HIDDEN 0 :: (function(){var r="";mc.executeBlocking(function(){try{r="HIDDEN "+emItem();Java.type("legacyconnector.v1_7_10.codechicken.nei.api.ItemInfo").hiddenItems.remove(emS);}catch(x){r="error "+x;}});log.info("EMI1710 "+r);return r;})()
+wait 10
+expect ^AGAIN [1-9] :: (function(){var r="";mc.executeBlocking(function(){try{r="AGAIN "+emItem();Java.type("legacyconnector.v1_7_10.codechicken.nei.api.API").setAliases(emS,"zzfurthername");Java.type("dev.emi.emi.runtime.EmiReloadManager").reload();}catch(x){r="error "+x;}});log.info("EMI1710 "+r);return r;})()
+wait 500
+js Java.type("dev.emi.emi.api.EmiApi").setSearchText("zzfurthername");"searched"
+wait 40
+expect ^ALIAS 1 .*thermalexpansion :: (function(){var r="";mc.executeBlocking(function(){try{var l=Java.type("dev.emi.emi.search.EmiSearch").stacks;r="ALIAS "+l.size()+" "+(l.size()>0?l.get(0).getEmiStacks().get(0).getId():"");}catch(x){r="error "+x;}});log.info("EMI1710 "+r);return r;})()
+js Java.type("dev.emi.emi.api.EmiApi").setSearchText("");"cleared"
+logabsent failed on a key or click
+logabsent item list could not follow

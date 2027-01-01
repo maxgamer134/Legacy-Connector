@@ -13,6 +13,7 @@ cmd /gamerule doDaylightCycle false
 cmd /time set 6000
 cmd /weather clear
 wait 40
+expect ^LOADED all$ :: (function(){var L=Java.type('net.neoforged.fml.ModList').get(),m=['codechickenlib','enderstorage'].filter(function(i){return !L.isLoaded(i);});return 'LOADED '+(m.length?'without '+m.join(' '):'all');})()
 expect ^alive$ :: mc.level != null && mc.player != null ? 'alive' : 'gone'
 cmd /fill -20 148 -150 20 148 -100 minecraft:stone
 cmd /fill -20 148 -99 20 148 -50 minecraft:stone
@@ -20,7 +21,12 @@ cmd /fill -20 148 -49 20 148 0 minecraft:stone
 cmd /fill -20 148 1 20 148 6 minecraft:stone
 cmd /tp @s 0.5 150 0.5 180 12
 wait 60
-shot fog1165-default
-expect ^armed$ :: var C=Java.type('java.lang.Class');var L=Java.type('java.lang.Thread').currentThread().getContextClassLoader();var FD=C.forName('org.kylepitcock.legacyconnector.v1_16_5.client.FogDensity1165',true,L);FD.static.install();Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.bus.api.EventPriority').NORMAL,false,FD,function(e){e.setCanceled(true);e.setDensity(0.06);});'armed'
+js var PX={ev:null};(function(){var RL=Java.type('net.neoforged.neoforge.client.event.RenderLevelStageEvent'),M4=Java.type('org.joml.Matrix4f'),V3=Java.type('org.joml.Vector3f');Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.bus.api.EventPriority').LOWEST,false,RL.class,function(e){if(e.getStage()===RL.Stage.AFTER_SKY){var c=e.getCamera().getPosition();PX.ev={m:new M4(e.getProjectionMatrix()).mul(e.getModelViewMatrix()),c:[c.x,c.y,c.z]};}});PX.shot=function(){return mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var i=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget());var r={w:i.getWidth(),h:i.getHeight(),p:i.getPixelsRGBA()};i.close();return r;}})).get();};PX.rgb=function(s,x,y){var v=s.p[y*s.w+x];return [v&255,(v>>8)&255,(v>>16)&255];};PX.ray=function(s,x,y){var inv=new M4(PX.ev.m).invert(),a=2*(x+0.5)/s.w-1,b=1-2*(y+0.5)/s.h,n=inv.transformProject(new V3(a,b,-1)),f=inv.transformProject(new V3(a,b,0.5));return [f.x-n.x,f.y-n.y,f.z-n.z];};PX.at=function(s,p){var c=PX.ev.c,v=PX.ev.m.transformProject(new V3(p[0]-c[0],p[1]-c[1],p[2]-c[2]));return [Math.floor((v.x+1)/2*s.w),Math.floor((1-v.y)/2*s.h)];};mc.options.hideGui=true;})()
 wait 20
+js PX.floor=function(s){var F=Java.type('net.minecraft.client.renderer.FogRenderer').class,o=[];[9,14,30].forEach(function(z){var t=0,n=0;for(var a=-2;a<=2;a+=0.1)for(var b=-1;b<=1;b+=0.1){var q=PX.at(s,[0.5+a,149,0.5-z+b]);if(q[0]>=0&&q[1]>=0&&q[0]<s.w&&q[1]<s.h){var c=PX.rgb(s,q[0],q[1]);t+=c[0]+c[1]+c[2];n++;}}o.push(t/n);});return o;};PX.before=PX.floor(PX.shot())
+shot fog1165-default
+expect ^armed$ :: var C=Java.type('java.lang.Class');var L=Java.type('java.lang.Thread').currentThread().getContextClassLoader();var FD=C.forName('org.kylebeep.legacyconnector.v1_16_5.client.FogDensity1165',true,L);FD.static.install();Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.bus.api.EventPriority').NORMAL,false,FD,function(e){e.setCanceled(true);e.setDensity(0.06);});'armed'
+wait 20
+# the floor 9, 14 and 30 blocks away: what is left of its colour is exp(-(density * distance)^2), measured against the same points before
+expect ^FOG ok$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var a=PX.floor(PX.shot()),F=Java.type('net.minecraft.client.renderer.FogRenderer').class,f=0,o=[],bad=false;['fogRed','fogGreen','fogBlue'].forEach(function(n){var x=F.getDeclaredField(n);x.setAccessible(true);f+=255*x.getFloat(null);});[9,14,30].forEach(function(z,i){var h=PX.ev.c[1]-149,want=Math.exp(-0.0036*(z*z+h*h)),got=(a[i]-f)/(PX.before[i]-f);o.push(z+': '+got.toFixed(2)+' for '+want.toFixed(2));if(!(Math.abs(got-want)<0.12))bad=true;});return bad?'FOG '+o.join(', '):'FOG ok';}catch(e){return 'FOG '+e;}}})).get()
 shot fog1165-exp2

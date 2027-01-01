@@ -1,0 +1,35 @@
+# KyleBeep/Legacy-Connector#531, Wizardry Redux 0.8.11 (1.20.1): the mana a wand has left is not shown on it. The mod keeps mana as the stack's damage.
+# judge: -hotbar and -inventory: the wand's icon has a bar under it, two fifths long, in the mod's own colour (purple 0x8E2EE4: its mixColor clamps the damage to 1).
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh draw531-wand-mana
+failures: all
+mods: 1.20.1 electroblobs-wizardry-redux-0.8.11
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -14 148 -6 14 148 14 minecraft:stone
+cmd /fill -14 149 -6 14 156 14 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+wait 60
+js dS=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p.serverLevel(),p));}catch(e){o='error '+e;}});log.info('DRAW '+o);return o;}; 'ready'
+js dReg=Java.type('net.minecraft.core.registries.BuiltInRegistries');dRL=Java.type('net.minecraft.resources.ResourceLocation');dHand=Java.type('net.minecraft.world.InteractionHand').MAIN_HAND;dPos=Java.type('net.minecraft.core.BlockPos');dIds=function(r,re){var l=[];var it=r.keySet().iterator();while(it.hasNext()){var k=String(it.next().toString());if(re.test(k))l.push(k);}l.sort();return l;}; 'ready'
+js dHold=function(re){return dS(function(w,p){var l=dIds(dReg.ITEM,re);if(!l.length)return 'HELD none';p.setItemInHand(dHand,dReg.ITEM.get(dRL.parse(l[0])).getDefaultInstance());return 'HELD '+l[0]+' of '+l.length;});}; 'ready'
+js dMana=function(cost){return dS(function(w,p){var s=p.getMainHandItem(),i=s.getItem();if(cost>0)i.consumeMana(s,cost,p);return 'MANA '+i.getMana(s)+' of '+i.getManaCapacity(s)+' damage '+s.getDamageValue()+' bar '+s.isBarVisible();});}; 'ready'
+js dBar=function(){return String(mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var s=mc.player.getMainHandItem();return 'BAR '+s.isBarVisible()+' width '+s.getBarWidth()+' damage '+s.getDamageValue()+' of '+s.getMaxDamage();}})).get());}; 'ready'
+slot 0
+expect ^HELD ebwizardry:.*wand :: dHold(/^ebwizardry:.*wand$/)
+wait 10
+expect ^MANA ([1-9][0-9]*) of \1 damage 0 bar false$ :: dMana(0)
+cmd /gamemode survival @s
+wait 5
+expect ^MANA [1-9][0-9]* of [1-9][0-9]* damage [1-9][0-9]* bar true$ :: dS(function(w,p){var s=p.getMainHandItem(),i=s.getItem();i.consumeMana(s,Math.floor(i.getManaCapacity(s)*0.6),p);return 'MANA '+i.getMana(s)+' of '+i.getManaCapacity(s)+' damage '+s.getDamageValue()+' bar '+s.isBarVisible();})
+wait 10
+expect ^BAR true width 5 damage [1-9][0-9]* of [1-9][0-9]*$ :: dBar()
+shot draw531-wand-hotbar
+inv
+wait 10
+shot draw531-wand-inventory
+js mc.setScreen(null); 'closed'

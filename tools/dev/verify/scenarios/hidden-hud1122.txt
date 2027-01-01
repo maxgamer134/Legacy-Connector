@@ -1,0 +1,63 @@
+# 1.12.2: F1 hides the spell display of Electroblob's Wizardry, its blaze lights itself in the dark, and Thaumcraft's slimes, which have the
+# game's loot table, drop slime balls when small and none when big.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh hidden-hud1122
+mods: 1.12.2 ElectroblobsWizardry
+mods: 1.12.2 Baubles-1.12
+mods: 1.12.2 Thaumcraft-1.12.2-6.1
+cmd /difficulty normal
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /weather clear
+cmd /fill -24 148 -24 24 148 24 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 0
+wait 20
+# in the dark: it lights itself
+cmd /gamemode creative @s
+cmd /time set midnight
+js (function(){var out='not run';server.executeBlocking(function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),C=server.createCommandSourceStack(),got=[];R.ENTITY_TYPE.keySet().forEach(function(k){if(k.getNamespace()=='minecraft'||!/blaze_minion/i.test(k.getPath()))return;got.push(String(k));for(var i=0;i<1;i++)server.getCommands().performPrefixedCommand(C,'summon '+k+' '+(i*2-1+got.length*3)+' 149 0 {NoAI:1b}');});out='SUMMONED '+got.join(' ');});return out;})()
+cmd /tp @s 0.5 149 -7.5 0 5
+wait 40
+expect =15728880 :: (function(){var out=[];mc.executeBlocking(function(){var F=Java.type('org.kylebeep.legacyconnector.v1_12_2.entity.HostForwards1122');mc.level.entitiesForRendering().forEach(function(e){if(typeof e.mcc$legacy!='function')return;var l=e.mcc$legacy();out.push(l.getClass().getSimpleName()+'='+F.brightness(l));});});return 'LIGHT '+out.join(' ');})()
+shot hidden-hud1122-dark
+cmd /kill @e[type=!player]
+wait 40
+cmd /kill @e[type=item]
+cmd /time set noon
+js (function(){var out='not run';server.executeBlocking(function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),C=server.createCommandSourceStack(),got=[];R.ENTITY_TYPE.keySet().forEach(function(k){if(k.getNamespace()=='minecraft'||!/(thaum|taint).*slime/i.test(k.getPath()))return;got.push(String(k));for(var i=0;i<6;i++)server.getCommands().performPrefixedCommand(C,'summon '+k+' '+(i*2-6+got.length*3)+' 149 4 {Size:3,NoAI:1b}');});out='SUMMONED '+got.join(' ');});return out;})()
+wait 20
+js (function(){server.executeBlocking(function(){server.overworld().getAllEntities().forEach(function(e){if(typeof e.mcc$legacy=='function')e.kill();});});return 'killed big';})()
+expect ^BIG none$ :: (function(){var n=0;server.executeBlocking(function(){server.overworld().getAllEntities().forEach(function(e){if(e.getClass().getSimpleName()=='ItemEntity'&&String(e.getItem())&&/slime_ball/.test(String(e.getItem())))n++;});});return 'BIG '+(n==0?'none':n);})()
+# the pieces they split into
+wait 40
+cmd /kill @e[type=!player]
+wait 40
+cmd /kill @e[type=!player]
+wait 40
+expect ^LEFT 0$ :: 'LEFT ' + String(mc.level.getEntityCount() - 1).replace(/\..*/, '')
+js (function(){var out='not run';server.executeBlocking(function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),C=server.createCommandSourceStack(),got=[];R.ENTITY_TYPE.keySet().forEach(function(k){if(k.getNamespace()=='minecraft'||!/(thaum|taint).*slime/i.test(k.getPath()))return;got.push(String(k));for(var i=0;i<12;i++)server.getCommands().performPrefixedCommand(C,'summon '+k+' '+(i*2-12+got.length*3)+' 149 4 {Size:0,NoAI:1b}');});out='SUMMONED '+got.join(' ');});return out;})()
+wait 20
+js (function(){server.executeBlocking(function(){server.overworld().getAllEntities().forEach(function(e){if(typeof e.mcc$legacy=='function')e.kill();});});return 'killed small';})()
+wait 30
+# 0 to 2 from each of the twelve
+expect ^SMALL ([1-9]|1\d|2[0-4]) slime :: (function(){var n=0;server.executeBlocking(function(){server.overworld().getAllEntities().forEach(function(e){if(e.getClass().getSimpleName()=='ItemEntity'&&/slime_ball/.test(String(e.getItem())))n+=e.getItem().getCount();});});n=Math.round(n);return n==0?'SMALL none':'SMALL '+String(n).replace(/\..*/,'')+' slime balls';})()
+cmd /tp @s 0.5 149 -7.5 0 25
+wait 10
+shot hidden-hud1122-slime-drops
+cmd /kill @e[type=!player]
+# F1: the sky straight above, nothing else in the picture
+js mc.options.cloudStatus().set(Java.type('net.minecraft.client.CloudStatus').OFF); 'no clouds'
+cmd /time set 1000
+cmd /gamemode survival @s
+cmd /give @s ebwizardry:magic_wand
+slot 0
+look 0 -90
+wait 60
+expect ^PIXELS drawn :: (function(){var out='not run';mc.executeBlocking(function(){var im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=im.getWidth(),h=im.getHeight(),r=im.getPixelRGBA(Math.floor(w*0.5),Math.floor(h*0.3)),n=0;for(var y=0;y<h;y+=2)for(var x=0;x<w;x+=2){var c=im.getPixelRGBA(x,y);if(Math.abs((c&255)-(r&255))+Math.abs(((c>>8)&255)-((r>>8)&255))+Math.abs(((c>>16)&255)-((r>>16)&255))>60)n++;}im.close();out='PIXELS '+(n>200?'drawn ':n<5?'none ':'few ')+Math.round(n);});return out;})()
+shot hidden-hud1122-shown
+js mc.options.hideGui = true; 'hidden'
+wait 20
+shot hidden-hud1122-hidden
+expect ^PIXELS none :: (function(){var out='not run';mc.executeBlocking(function(){var im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=im.getWidth(),h=im.getHeight(),r=im.getPixelRGBA(Math.floor(w*0.5),Math.floor(h*0.3)),n=0;for(var y=0;y<h;y+=2)for(var x=0;x<w;x+=2){var c=im.getPixelRGBA(x,y);if(Math.abs((c&255)-(r&255))+Math.abs(((c>>8)&255)-((r>>8)&255))+Math.abs(((c>>16)&255)-((r>>16)&255))>60)n++;}im.close();out='PIXELS '+(n>200?'drawn ':n<5?'none ':'few ')+Math.round(n);});return out;})()
+js mc.options.hideGui = false; 'shown'
+wait 10
+expect ^PIXELS drawn :: (function(){var out='not run';mc.executeBlocking(function(){var im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=im.getWidth(),h=im.getHeight(),r=im.getPixelRGBA(Math.floor(w*0.5),Math.floor(h*0.3)),n=0;for(var y=0;y<h;y+=2)for(var x=0;x<w;x+=2){var c=im.getPixelRGBA(x,y);if(Math.abs((c&255)-(r&255))+Math.abs(((c>>8)&255)-((r>>8)&255))+Math.abs(((c>>16)&255)-((r>>16)&255))>60)n++;}im.close();out='PIXELS '+(n>200?'drawn ':n<5?'none ':'few ')+Math.round(n);});return out;})()

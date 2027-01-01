@@ -52,7 +52,7 @@ def main():
             continue
         comments = gh(f"repos/{repo}/issues/{n}/comments?per_page=100")
         last_m = next((c for c in reversed(comments) if c["user"]["login"].lower() == owner and FIX.search(c["body"] or "")), None)
-        label = "status: " + form
+        label = br.form_label(sec)
         if not last_m:
             rows.append((n, state, label, "status from the form; no maintainer fix announcement"))
             continue

@@ -1,0 +1,47 @@
+# Forge 1.12.2 blockstate files: the parts (submodels) of a variant turn with it, "normal" says nothing about a state that is named, and a part may be a
+# list of models to pick from.
+# judge: -builder: BuildCraft's four builders, each with its slot on the same side as its front (nothing sticks out elsewhere); -fence: Bewitchment's
+#   fence line, thin posts joined by rails, no pair of posts inside a post; -bush: Rustic's bushes and apple leaves, with berries on the ripe ones; -apples: four leaves, all see-through alike, a red or green apple inside three of them.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh blockstate-parts
+failures: all
+mods: 1.12.2 buildcraft-all-7.99.24.8
+mods: 1.12.2 bewitchment-1.12.2-0.0.22.41
+mods: 1.12.2 rustic-1.2.0
+mods: 1.12.2 Patchouli-1.0-23.6
+mods: 1.12.2 Baubles-1.12-1.5.2
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule randomTickSpeed 0
+cmd /gamerule sendCommandFeedback false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -14 148 -6 14 148 25 minecraft:grass_block
+cmd /fill -14 149 -6 14 156 25 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+wait 60
+js mc.options.hideGui=true; place=function(id,n,x0,z){var o=[];server.executeBlocking(function(){var B=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,b=B.get(Java.type('net.minecraft.resources.ResourceLocation').parse(id)),s=b.getStateDefinition().getPossibleStates(),P=Java.type('net.minecraft.core.BlockPos'),l=server.overworld();for(var i=0;i<n&&i<s.size();i++){var p=new P(x0+2*i,149,z);l.setBlock(p,s.get(i),18);o.push(String(l.getBlockState(p)));}});return id+' '+o.length+' '+o.join(' ');}; 'ready'
+expect ^buildcraftbuilders:builder [4-9] :: place('buildcraftbuilders:builder',4,-3,5)
+wait 60
+shot blockstate-parts-builder
+cmd /fill -14 149 -6 14 156 25 minecraft:air
+cmd /fill -3 149 5 3 149 5 bewitchment:cypress_fence
+cmd /setblock 0 149 4 bewitchment:cypress_fence
+cmd /setblock 5 149 5 bewitchment:cypress_fence
+js server.executeBlocking(function(){var P=Java.type('net.minecraft.core.BlockPos'),l=server.overworld();for(var x=-3;x<=5;x++)for(var z=4;z<6;z++){var p=new P(x,149,z),s=l.getBlockState(p);l.sendBlockUpdated(p,s,s,3);}}); 'updated'
+wait 60
+shot blockstate-parts-fence
+cmd /fill -14 149 -6 14 156 25 minecraft:air
+expect ^rustic:wildberry_bush [2-9] :: place('rustic:wildberry_bush',4,-7,5)
+expect ^rustic:leaves_apple [2-9] :: place('rustic:leaves_apple',8,-7,8)
+wait 60
+shot blockstate-parts-bush
+# the leaves alone and near: meta 0 (right) has no apple, 1-3 a growing one inside the leaves, seen through the holes; drawn solid it cannot be seen
+cmd /fill -14 149 -6 14 156 25 minecraft:air
+expect ^rustic:leaves_apple [2-9] :: place('rustic:leaves_apple',4,-3,4)
+# the part is there at all: an apple on the leaves' own faces, berries on the bush's (a picture alone was passed without them once)
+expect ^PARTS true :: (function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,I=Java.type('net.minecraft.resources.ResourceLocation'),D=Java.type('net.minecraft.core.Direction'),E=Java.type('net.neoforged.neoforge.client.model.data.ModelData').EMPTY,S=Java.type('net.minecraft.util.RandomSource');function n(st){var m=mc.getBlockRenderer().getBlockModel(st),c=m.getQuads(st,null,S.create(1),E,null).size();for(var d of D.values())c+=m.getQuads(st,d,S.create(1),E,null).size();return c;}function of(id){var s=R.get(I.parse(id)).getStateDefinition().getPossibleStates(),o=[];for(var i=0;i<4;i++)o.push(n(s.get(i)));return o;}var a=of('rustic:leaves_apple'),b=of('rustic:wildberry_bush'),r='PARTS '+(a[1]>a[0]&&a[2]>a[0]&&a[3]>a[0]&&Math.max.apply(null,b)>Math.min.apply(null,b))+' faces '+a+' / '+b;log.info(r);return r;})()
+expect ^LAYERS( [0-9]=CUTOUT[A-Z_]*){4}$ :: (function(){var B=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,s=B.get(Java.type('net.minecraft.resources.ResourceLocation').parse('rustic:leaves_apple')).getStateDefinition().getPossibleStates(),o=[];for(var i=0;i<4;i++){var t=mc.getBlockRenderer().getBlockModel(s.get(i)).getRenderTypes(s.get(i),Java.type('net.minecraft.util.RandomSource').create(1),Java.type('net.neoforged.neoforge.client.model.data.ModelData').EMPTY).asList(),n=[];for(var k=0;k<t.size();k++)n.push((''+t.get(k)).replace(/^RenderType.([a-z_]+).*$/,'$1').toUpperCase());o.push(i+'='+n.join('+'));}return 'LAYERS '+o.join(' ');})()
+wait 60
+shot blockstate-parts-apples

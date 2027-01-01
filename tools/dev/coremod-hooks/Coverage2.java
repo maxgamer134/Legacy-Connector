@@ -82,7 +82,7 @@ public final class Coverage2 {
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static void main(String[] args) throws Exception {
         CL = Coverage2.class.getClassLoader();
-        Class<?> cs = Class.forName("org.kylepitcock.legacyconnector.v1_7_10.bridge.CoremodSites", true, CL);
+        Class<?> cs = Class.forName("org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites", true, CL);
         Field sf = cs.getDeclaredField("SITES");
         sf.setAccessible(true);
         SITES = (List<?>) sf.get(null);
@@ -96,8 +96,8 @@ public final class Coverage2 {
             u.putObject(u.staticFieldBase(f), u.staticFieldOffset(f), new Rec(m, name.equals("EXACT")));
         }
         int firstRecorded = SITES.size();
-        List<String> classes = new ArrayList<>(List.of("org.kylepitcock.legacyconnector.v1_7_10.bridge.CoremodSitesWorld",
-                "org.kylepitcock.legacyconnector.v1_12_2.bridge.CoremodSites1122"));
+        List<String> classes = new ArrayList<>(List.of("org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesWorld",
+                "org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSites1122"));
         for (String extra : System.getProperty("extraSites", "").split(",")) if (!extra.isBlank()) classes.add(extra);
         for (String n : classes) {
             try { Class.forName(n, true, CL); } catch (Throwable e) { System.err.println("init " + n + ": " + e); e.printStackTrace(); }
@@ -118,7 +118,7 @@ public final class Coverage2 {
                 sitesOfKeyHook.computeIfAbsent(key + "|" + hook, k -> new HashSet<>()).add(i);
             }
         }
-        Class<?> w = Class.forName("org.kylepitcock.legacyconnector.v1_7_10.bridge.CoremodSitesWorld", true, CL);
+        Class<?> w = Class.forName("org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesWorld", true, CL);
         Method nat = w.getMethod("handledNatively", String.class);
         StringBuilder out = new StringBuilder();
         int site = 0, nat0 = 0, none = 0, listedOnly = 0;

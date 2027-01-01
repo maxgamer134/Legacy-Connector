@@ -1,18 +1,74 @@
-# #335 Management Wanted (1.20.1): its title screen draws as the mod made it, vanilla screens keep their dimmed/blurred background
+# #335 FNAF Management Wanted 1.3.3 (1.20.1). What the report asked for: the title screen as the mod makes it (sharp background, logo, all six buttons, the emerald at
+# "Mods", which is a GIF named .png, and the social icons), the Fazwrench that binds lights to a switch and says how many are selected, the figure on the
+# laptop's screen. And the vanilla screens keep their blurred background. Not covered: the biomes' music.
 mods: 1.20.1 management_wanted
 mods: . geckolib-neoforge-1.21.1
 wait 20
+cmd /fill -10 148 -10 10 148 10 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /clear @s
+# the Fazwrench: two lights, then the switch, then the switch by hand
+cmd /setblock -1 149 4 management_wanted:normal_light
+cmd /setblock 1 149 4 management_wanted:normal_light
+cmd /setblock 3 149 4 management_wanted:light_switch_off
+cmd /give @s management_wanted:fazwrench
+slot 0
+wait 20
+expect ^normal_light normal_light light_switch_off$ :: (function(){ var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK, BP=Java.type('net.minecraft.core.BlockPos'), l=server.overworld(); return [new BP(-1,149,4), new BP(1,149,4), new BP(3,149,4)].map(function(p){ return String(R.getKey(l.getBlockState(p).getBlock()).getPath()); }).join(' '); })()
+useat -1 149 4
+expect ^Light 1(\.0)? \| 1 Light selected$ :: (function(){ var s=server.getPlayerList().getPlayers().get(0).getMainHandItem(), d=s.get(Java.type('net.minecraft.core.component.DataComponents').CUSTOM_DATA), t=d == null ? null : d.copyTag(); var f=mc.gui.getClass().getDeclaredField('overlayMessageString'); f.setAccessible(true); var o=f.get(mc.gui); return (t == null ? 'nothing' : t.getString('MWSubject') + ' ' + t.getDouble('MWLinkCount')) + ' | ' + (o == null ? '' : o.getString().replaceAll('\u00a7.','')); })()
+useat 1 149 4
+expect ^Light 2(\.0)? \| 2 Lights selected$ :: (function(){ var s=server.getPlayerList().getPlayers().get(0).getMainHandItem(), d=s.get(Java.type('net.minecraft.core.component.DataComponents').CUSTOM_DATA), t=d == null ? null : d.copyTag(); var f=mc.gui.getClass().getDeclaredField('overlayMessageString'); f.setAccessible(true); var o=f.get(mc.gui); return (t == null ? 'nothing' : t.getString('MWSubject') + ' ' + t.getDouble('MWLinkCount')) + ' | ' + (o == null ? '' : o.getString().replaceAll('\u00a7.','')); })()
+useat 3 149 4
+wait 10
+shot mw-wrench
+expect ^normal_light normal_light light_switch :: (function(){ var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK, BP=Java.type('net.minecraft.core.BlockPos'), l=server.overworld(); return [new BP(-1,149,4), new BP(1,149,4), new BP(3,149,4)].map(function(p){ return String(R.getKey(l.getBlockState(p).getBlock()).getPath()); }).join(' '); })()
+cmd /clear @s
+wait 10
+useat 3 149 4
+expect ^normal_light_on normal_light_on light_switch_on$ :: (function(){ var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK, BP=Java.type('net.minecraft.core.BlockPos'), l=server.overworld(); return [new BP(-1,149,4), new BP(1,149,4), new BP(3,149,4)].map(function(p){ return String(R.getKey(l.getBlockState(p).getBlock()).getPath()); }).join(' '); })()
+shot mw-lights-on
+# the laptop: its hub draws the animatronic (it was a dot: cut to 2x2 pixels)
+cmd /fill -1 149 4 3 149 4 minecraft:air
+cmd /setblock 0 149 3 management_wanted:laptop
+wait 20
+useat 0 149 3
+wait 40
+shot mw-laptop
+expect ^preview colours ([4-9]\d|\d{3,})$ :: (function(){ var s=mc.screen, out='not run'; if (!/ComputerMainHub/.test(String(s.getClass().getName()))) return 'screen ' + s.getClass().getName(); mc.executeBlocking(function(){ var g=mc.getWindow().getGuiScale(), im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()), c={}, n=0; for (var y=(s.getGuiTop()+110)*g; y<(s.getGuiTop()+172)*g; y++) for (var x=(s.getGuiLeft()+205)*g; x<(s.getGuiLeft()+245)*g; x++) { c[im.getPixelRGBA(Math.floor(x),Math.floor(y))]=1; } for (var k in c) n++; im.close(); out='preview colours ' + n; }); log.info('PROBE ' + out); return out; })()
+close
+cmd /setblock 0 149 3 minecraft:air
+# a striped wall in front of the player: hard edges without a screen, none behind the menus of the game
+cmd /fill -8 149 4 8 153 4 minecraft:black_concrete
+cmd /fill -8 149 4 -8 153 4 minecraft:white_concrete
+cmd /fill -6 149 4 -6 153 4 minecraft:white_concrete
+cmd /fill -4 149 4 -4 153 4 minecraft:white_concrete
+cmd /fill -2 149 4 -2 153 4 minecraft:white_concrete
+cmd /fill 0 149 4 0 153 4 minecraft:white_concrete
+cmd /fill 2 149 4 2 153 4 minecraft:white_concrete
+cmd /fill 4 149 4 4 153 4 minecraft:white_concrete
+cmd /fill 6 149 4 6 153 4 minecraft:white_concrete
+cmd /fill 8 149 4 8 153 4 minecraft:white_concrete
+cmd /tp @s 0.5 149 0.5 0 0
+js mc.options.menuBackgroundBlurriness().set(Java.type('java.lang.Integer').valueOf(5)); 'blur 5'
+wait 20
+expect ^edge (1\d\d|2\d\d)$ :: (function(){ var out='not run'; mc.executeBlocking(function(){ var im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()), w=im.getWidth(), y=Math.floor(im.getHeight()/2), e=0; for (var x=1; x<w*0.18; x++) e=Math.max(e, Math.abs((im.getPixelRGBA(x,y)&255)-(im.getPixelRGBA(x-1,y)&255))); im.close(); out='edge ' + e; }); log.info('PROBE ' + out); return out; })()
 js var S = Java.type("net.minecraft.client.gui.screens.PauseScreen"); mc.setScreen(new S(true)); "pause"
 wait 20
 shot mw-vanilla-pause
+expect ^edge \d{1,2}$ :: (function(){ var out='not run'; mc.executeBlocking(function(){ var im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()), w=im.getWidth(), y=Math.floor(im.getHeight()/2), e=0; for (var x=1; x<w*0.18; x++) e=Math.max(e, Math.abs((im.getPixelRGBA(x,y)&255)-(im.getPixelRGBA(x-1,y)&255))); im.close(); out='edge ' + e; }); log.info('PROBE ' + out); return out; })()
 js var S = Java.type("net.minecraft.client.gui.screens.options.OptionsScreen"); mc.setScreen(new S(mc.screen, mc.options)); "options"
 wait 20
 shot mw-vanilla-options
+expect ^edge \d{1,2}$ :: (function(){ var out='not run'; mc.executeBlocking(function(){ var im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()), w=im.getWidth(), y=Math.floor(im.getHeight()/2), e=0; for (var x=1; x<w*0.18; x++) e=Math.max(e, Math.abs((im.getPixelRGBA(x,y)&255)-(im.getPixelRGBA(x-1,y)&255))); im.close(); out='edge ' + e; }); log.info('PROBE ' + out); return out; })()
 js mc.setScreen(null); "x"
-js var G = Java.type("net.minecraft.client.gui.screens.GenericMessageScreen"); var C = Java.type("net.minecraft.network.chat.Component"); var T = Java.type("net.minecraft.client.gui.screens.TitleScreen"); mc.level.disconnect(); mc.disconnect(new G(C.translatable("menu.savingLevel"))); mc.setScreen(new T()); "left"
-wait 120
-js log.info("MWTITLE " + mc.screen.getClass().getName()); "ok"
+title
+wait 100
+# the mod slides its logo and buttons in, a step per frame
+expect within 120 ^false$ :: (function(){ function fv(n){ var f=mc.screen.getClass().getDeclaredField(n); f.setAccessible(true); return f.get(mc.screen); } return String(fv('isInitialLoad')); })()
 shot mw-title
+expect ^background sharp logo drawn missing textures none buttons Singleplayer, Multiplayer, Minecraft Realms, Mods, Options\.\.\., Quit Game$ :: (function(){ function fv(n){ var f=mc.screen.getClass().getDeclaredField(n); f.setAccessible(true); return f.get(mc.screen); } if (!/CustomMainMenuScreen$/.test(String(mc.screen.getClass().getName()))) return 'screen ' + mc.screen.getClass().getName(); var out='not run'; mc.executeBlocking(function(){ var RL=Java.type('net.minecraft.resources.ResourceLocation'), NI=Java.type('com.mojang.blaze3d.platform.NativeImage'), im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()), w=im.getWidth(), h=im.getHeight(); function tex(rl){ var s=mc.getResourceManager().open(rl), i=NI.read(s); s.close(); return i; } function ch(p){ return [p&255,(p>>8)&255,(p>>16)&255]; } function dist(a,b){ return Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])+Math.abs(a[2]-b[2]); } function err(t){ var sharp=0, soft=0, n=0; for (var y=Math.floor(h*0.15); y<h*0.75; y+=7) for (var x=Math.floor(w*0.45); x<w*0.95; x+=7) { var tx=Math.floor((x+0.5)*1920/w), ty=Math.floor((y+0.5)*1080/h), p=ch(im.getPixelRGBA(x,y)), m=[0,0,0], k=0; for (var i=-24; i<=24; i+=8) for (var j=-24; j<=24; j+=8) { var q=ch(t.getPixelRGBA(tx+i,ty+j)); m[0]+=q[0]; m[1]+=q[1]; m[2]+=q[2]; k++; } sharp+=dist(p,ch(t.getPixelRGBA(tx,ty))); soft+=dist(p,[m[0]/k,m[1]/k,m[2]/k]); n++; } return [sharp/n, soft/n]; } var best=null; ['BACKGROUND_ON','BACKGROUND_OFF','BACKGROUND_OFF2'].forEach(function(n){ var t=tex(fv(n)), e=err(t); t.close(); if (best==null || e[0]<best[0]) best=e; }); var pink=0; for (var y=0; y<h; y+=2) for (var x=0; x<w; x+=2) { var c=ch(im.getPixelRGBA(x,y)); if (c[0]>230 && c[1]<20 && c[2]>230) pink++; } var g=mc.getWindow().getGuiScale(), sw=mc.screen.width, sh=mc.screen.height, lw=Math.max(Math.min(Math.floor(sw/5),152), Math.min(152, Math.floor(sw/3))), lh=Math.floor(lw*50/152), ly=g<=2 ? Math.floor((sh-144)/2)-lh-13 : 30; var t=tex(RL.parse('management_wanted:textures/fnaf_logo.png')), le=0, ln=0; for (var y=0; y<lh*g; y+=2) for (var x=0; x<lw*g; x+=2) { var q=t.getPixelRGBA(Math.floor((x+0.5)*1725/(lw*g)), Math.floor((y+0.5)*558/(lh*g))); if (((q>>24)&255)<250) continue; le+=dist(ch(q), ch(im.getPixelRGBA(Math.floor(20*g+x), Math.floor(ly*g+y)))); ln++; } t.close(); var texts=[]; for (var i=0; i<mc.screen.children().size(); i++) { var b=mc.screen.children().get(i); if (!/TransparentHoverButton$/.test(String(b.getClass().getName()))) continue; var n=0; for (var y=(b.getY()+5)*g; y<(b.getY()+13)*g; y++) for (var x=20*g; x<120*g; x++) if (dist(ch(im.getPixelRGBA(Math.floor(x),Math.floor(y))),[170,170,170])<24) n++; if (n >= 15*g*g) texts.push(String(b.getMessage().getString())); } im.close(); log.info('PROBE title sharp ' + best[0].toFixed(1) + ' soft ' + best[1].toFixed(1) + ' logo ' + (le/ln).toFixed(1) + ' pink ' + pink); out='background ' + (best[0]*2 < best[1] ? 'sharp' : 'not sharp ' + best[0].toFixed(1) + '/' + best[1].toFixed(1)) + ' logo ' + (ln > 100 && le/ln < 60 ? 'drawn' : 'not drawn ' + (le/ln).toFixed(1)) + ' missing textures ' + (pink > 4 ? pink : 'none') + ' buttons ' + texts.join(', '); }); log.info('PROBE ' + out); return out; })()
+expect ^textures missing none$ :: (function(){ var M=Java.type('net.minecraft.client.renderer.texture.MissingTextureAtlasSprite').getTexture(), RL=Java.type('net.minecraft.resources.ResourceLocation'), bad=[], out='not run'; mc.executeBlocking(function(){ ['pixelyt','pixeldiscord','pixeltwitter','pixelyt_hover','pixeldiscord_hover','pixeltwitter_hover','fnaf_logo','emerald_ui','emerald_ui_copy'].forEach(function(n){ if (mc.getTextureManager().getTexture(RL.parse('management_wanted:textures/' + n + '.png')) == M) bad.push(n); }); out='textures missing ' + (bad.length ? bad.join() : 'none'); }); return out; })()
 js var S = Java.type("net.minecraft.client.gui.screens.options.OptionsScreen"); mc.setScreen(new S(mc.screen, mc.options)); "options"
 wait 20
 shot mw-title-options

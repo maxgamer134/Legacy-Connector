@@ -5,7 +5,8 @@
 #   tools/dev/bundle-server.sh <bundle.jar> <jar-dir-or-jar>... [-- <extra grep pattern>]
 # Env: NF_VERSION (default 21.1.268), NF_SERVER_DIR (installed server, default build/devtools/nf-server-$NF_VERSION; installed on first use from
 #      maven.neoforged.net), RUN_DIR (default build/devtools/bundle-run), PORT (default 25590), WAIT_SECONDS (default 420), MODS_SUBDIR (default "";
-#      e.g. 1.16.5 puts the legacy jars in mods/1.16.5), JAVA_HOME (JDK 21).
+#      e.g. 1.16.5 puts the legacy jars in mods/1.16.5), NATIVE_JARS (space separated 1.21.1 jars for mods/ itself; TerraBlender is
+#      optional), JAVA_HOME (JDK 21).
 # Take a server lock slot first (see wiki Development): this script does not.
 # Prints the lines that matter (Done, "failed to load", exceptions) and exits 0 when the server reached "Done" and the log holds no line of the
 # default failure list.
@@ -31,6 +32,7 @@ fi
 
 rm -rf "$RUN_DIR"; mkdir -p "$RUN_DIR/mods/${MODS_SUBDIR:-}"
 cp "$bundle" "$RUN_DIR/mods/"
+for j in ${NATIVE_JARS:-}; do cp "$j" "$RUN_DIR/mods/"; done
 for j in "${jars[@]}"; do
   if [ -d "$j" ]; then cp "$j"/*.jar "$RUN_DIR/mods/${MODS_SUBDIR:-}/"; else cp "$j" "$RUN_DIR/mods/${MODS_SUBDIR:-}/"; fi
 done
@@ -38,10 +40,11 @@ echo "eula=true" > "$RUN_DIR/eula.txt"
 printf 'server-port=%s\nonline-mode=false\nlevel-type=minecraft\\:flat\nview-distance=4\n' "$PORT" > "$RUN_DIR/server.properties"
 
 # the installed server's launch arguments (libraries are referenced relative to the install, the game directory is the run dir)
-args=$(grep -h -v '^#' "$NF_SERVER_DIR/libraries/net/neoforged/neoforge/$NF_VERSION/win_args.txt" 2>/dev/null)
-[ -z "$args" ] && args=$(grep -h -v '^#' "$NF_SERVER_DIR/libraries/net/neoforged/neoforge/$NF_VERSION/unix_args.txt")
+# (the installer writes both files whatever the system is: they differ in the path separator)
+case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) argfile=win_args.txt;; *) argfile=unix_args.txt;; esac
+args=$(grep -h -v '^#' "$NF_SERVER_DIR/libraries/net/neoforged/neoforge/$NF_VERSION/$argfile")
 nfdir=$(cygpath -m "$NF_SERVER_DIR" 2>/dev/null || echo "$NF_SERVER_DIR")
-args=$(printf '%s' "$args" | tr '\n' ' ' | sed -E "s#(^|[ =;])libraries#\1$nfdir/libraries#g")
+args=$(printf '%s' "$args" | tr '\n' ' ' | sed -E "s#(^|[ =;:])libraries#\1$nfdir/libraries#g")
 cd "$RUN_DIR"
 # shellcheck disable=SC2086
 "$JAVA" -Xmx3G $args nogui > "$RUN_DIR/stdout.txt" 2>&1 &

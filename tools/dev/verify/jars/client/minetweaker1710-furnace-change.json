@@ -1,0 +1,5 @@
+{"suite": "minetweaker1710-furnace-change",
+ "jars": [
+  {"line": ["1.7.10", "CraftTweaker-1.7.10-3.0.13"], "file": "CraftTweaker-1.7.10-3.0.13.jar", "project": "Xg35A4rS", "version": "eSLKUUnw", "size": 911030, "sha1": "08b1ef148dbb963646e0d5acd760024cb46a6a07", "sha512": "414aff0de3c517e047130a70cc966de82fe63044a3178879e02628c3fe529dac545e0efd58a371be9cab3be7200a5ee9c59287c32721de8e27ae5067cce3a9d6", "url": "https://cdn.modrinth.com/data/Xg35A4rS/versions/eSLKUUnw/CraftTweaker-1.7.10-3.0.13.jar"}
+ ],
+ "missing": []}

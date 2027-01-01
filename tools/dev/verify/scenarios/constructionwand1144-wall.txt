@@ -1,0 +1,30 @@
+# 1.14.4 in a real client: Construction Wand's own use: clicking a face of a stone wall with the wand in hand places a new layer of stone from the
+# inventory in front of it. COUNT: the blocks in the layer before the wall, none before and several after.
+# Run: SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh constructionwand1144-wall
+mods: 1.14.4 constructionwand-1.14.4-2.4
+failures: all
+cmd /gamerule fallDamage false
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doImmediateRespawn true
+cmd /time set 6000
+cmd /weather clear
+wait 40
+expect ^LOADED all$ :: (function(){var L=Java.type('net.neoforged.fml.ModList').get(),m=['constructionwand'].filter(function(i){return !L.isLoaded(i);});return 'LOADED '+(m.length?'without '+m.join(' '):'all');})()
+cmd /fill -12 149 -12 12 149 12 minecraft:smooth_stone
+cmd /fill -12 150 -12 12 160 12 minecraft:air
+cmd /gamemode survival
+cmd /clear @s
+cmd /fill -2 150 4 2 152 4 minecraft:stone
+cmd /item replace entity @s weapon.mainhand with constructionwand:stone_wand
+cmd /item replace entity @s hotbar.1 with minecraft:stone 64
+cmd /tp @s 0.5 150 1.5 0 0
+wait 40
+expect ^COUNT 0$ :: (function(){var P=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),n=0;server.executeBlocking(function(){var l=server.overworld();for(var x=-2;x<=2;x++)for(var y=150;y<=152;y++)for(var z=3;z<=3;z++)if(''+R.BLOCK.getKey(l.getBlockState(new P(x,y,z)).getBlock())=='minecraft:stone')n++;});return 'COUNT '+n;})()
+use
+wait 30
+expect ^COUNT ([4-9]|1[0-9])$ :: (function(){var P=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),n=0;server.executeBlocking(function(){var l=server.overworld();for(var x=-2;x<=2;x++)for(var y=150;y<=152;y++)for(var z=3;z<=3;z++)if(''+R.BLOCK.getKey(l.getBlockState(new P(x,y,z)).getBlock())=='minecraft:stone')n++;});return 'COUNT '+n;})()
+cmd /tp @s 3.5 151 0.5 30 10
+wait 20
+shot constructionwand1144-wall
+logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|ClassCastException|Reported exception thrown)

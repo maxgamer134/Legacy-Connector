@@ -7,7 +7,7 @@ if (tick === 0) {
   var SetCount = Java.type('net.minecraft.world.level.storage.loot.functions.SetItemCountFunction');
   var RL = Java.type('net.minecraft.resources.ResourceLocation');
   var Sets = Java.type('net.minecraft.world.level.storage.loot.parameters.LootContextParamSets');
-  var Meta = Java.type('org.kylepitcock.legacyconnector.v1_12_2.bridge.LootMetadata1122');
+  var Meta = Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.LootMetadata1122');
   var source = Table.lootTable().setParamSet(Sets.CHEST).setRandomSequence(RL.parse('minecraft:test_sequence'))
       .apply(SetCount.setCount(Constant.exactly(3))).withPool(Pool.lootPool().name('original').add(Empty.emptyItem())).build();
   var replacement = Table.lootTable().withPool(Pool.lootPool().name('replacement').add(Empty.emptyItem())).build();

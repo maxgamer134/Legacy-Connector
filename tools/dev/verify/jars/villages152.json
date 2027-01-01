@@ -1,0 +1,9 @@
+{"suite": "villages152",
+ "jars": [
+  {"line": ["1.5.2", "forestry-2.2.8"], "file": "forestry-2.2.8.4.jar", "project": "MHni9gjy", "version": "oJ4NsVHY", "size": 3064223, "sha1": "08c928e39ba584b4d75960c4d0a25ff81a4c395b", "sha512": "859cbc21a18bf7ce164513cbf1a08c1a0e0b91abfa52a0d40ede244f5ba266aac4936aad44aac01435cc2ba80f772f1ae0d9641ce5d230ad72756b1615b46511", "url": "https://cdn.modrinth.com/data/MHni9gjy/versions/2.2.8.4/forestry-2.2.8.4.jar"},
+  {"line": ["1.5.2", "mystcraft-uni-1.5.2"], "file": "mystcraft-uni-1.5.2-0.10.5.00.zip", "project": "eXgdv1oC", "version": "lpdzFew2", "size": 1661691, "sha1": "de93694b9defcd2baeff0d079913551aa8cab676", "sha512": "b287f542f763a9420154cd0152cf5a3148e6d33eb411c465bd49c52524168155442fac926051ed33f208b8e148edfa4bffc7e16003ed856fdbe2862a720351c1", "url": "https://cdn.modrinth.com/data/eXgdv1oC/versions/lpdzFew2/mystcraft-uni-1.5.2-0.10.5.00.zip"}
+ ],
+ "missing": [
+  {"line": ["1.5.2", "CoFHCore-1.5.2"], "file": "CoFHCore-1.5.2.5.jar", "why": "not on Modrinth"},
+  {"line": ["1.5.2", "MineFactoryReloaded-2.6"], "file": "MineFactoryReloaded-2.6.4-975.jar", "why": "not on Modrinth"}
+ ]}

@@ -1,0 +1,34 @@
+# Better Nether Map: a map used in the Nether draws the real ground (netherrack, lava) and not the noise a vanilla map shows under a ceiling (the mod hooks MapItem.update).
+failures: all
+mods: 1.20.1 betternethermap-1.2-1.20.1
+world: minecraft:flat
+expect ^LOADED true$ :: 'LOADED'+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('betternethermap')
+cmd /gamemode creative @s
+cmd /fill -12 148 -12 12 148 12 minecraft:smooth_stone
+cmd /fill -12 149 -12 12 158 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 15
+cmd /clear @s
+wait 20
+expect ^RECIPE betternethermap:fixedmap :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var o=server.getRecipeManager().byKey(Java.type('net.minecraft.resources.ResourceLocation').parse('betternethermap:fixedmap'));return o.isPresent()?'RECIPE betternethermap:fixedmap '+o.get().value().getClass().getSimpleName():'ABSENT';}catch(e){return 'ERR '+e;}}})).get()
+cmd /execute in minecraft:the_nether run tp @s 0.5 100 0.5 0 0
+wait 60
+cmd /execute in minecraft:the_nether run fill -3 99 -3 3 99 3 minecraft:obsidian
+cmd /execute in minecraft:the_nether run fill -3 100 -3 3 103 3 minecraft:air
+cmd /execute in minecraft:the_nether run tp @s 0.5 100 0.5 0 0
+wait 40
+cmd /clear @s
+cmd /gamemode survival @s
+cmd /give @s minecraft:map 2
+wait 10
+slot 0
+useitem
+wait 10
+slot 1
+wait 200
+expect ^MAP minecraft:filled_map ground=[1-9][0-9]+ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var M=Java.type('net.minecraft.world.item.MapItem'),C=Java.type('net.minecraft.world.level.material.MapColor'),s=null,v=p.getInventory();for(var i=0;i<v.getContainerSize();i++)if(M.getSavedData(v.getItem(i),p.level())!=null)s=v.getItem(i);if(s==null)return 'NO MAP '+p.getMainHandItem();var c=M.getSavedData(s,p.level()).colors,g=0,k={};for(var j=0;j<c.length;j++){var n=(c[j]&255)>>2;k[n]=(k[n]||0)+1;if(n==C.NETHER.id||n==C.FIRE.id)g++;}return 'MAP '+BR.ITEM.getKey(s.getItem())+' ground='+g+' '+JSON.stringify(k);}catch(e){return 'ERR '+e;}}})).get()
+slot 1
+wait 10
+shot nether-map
+logabsent An exception was thrown in the code of legacy 1.20.1 mod
+logabsent NoSuchFieldError
+logabsent NoSuchMethodError

@@ -1,0 +1,22 @@
+# Another 1.20.1 mod whose mixins reach Sodium's real chunk rendering since its classes are mapped to the installed Sodium: its chunk fade must apply, the
+# terrain must be drawn, and nothing may break. The mod requires Embeddium, which is not loaded on 1.21.1 (NeoForge then stops with its
+# missing-dependency screen), so this only happens in a pack that sets mods.alias.embeddium=sodium: the data zip holds just that line, as
+# config/legacyconnector.properties. The mod's pages in Sodium's option screen are not tested. Needs Sodium among the performance mods:
+#   PERFMODS=<folder with sodium-neoforge> SEARCH_EXTRA=<test jars and the zip> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh chloride1201-sodium
+mods: 1.20.1 chloride-FORGE-mc1.20.1
+data: embeddium-is-sodium-config
+wait 40
+expect ^loaded true$ :: 'loaded '+Java.type('net.neoforged.fml.ModList').get().isLoaded('chloride')
+expect ^region true shader true$ :: (function(){ var S='net.caffeinemc.mods.sodium.client.render.chunk.', A='me.srrapero720.chloride.api.'; function has(c,i){ return Java.type(A+i).class.isAssignableFrom(Java.type(S+c).class); } return 'region '+has('region.RenderRegion','IChunkFadeRegion')+' shader '+has('shader.DefaultShaderInterface','IChunkFadeShader'); })()
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /tp @s 5000 -40 5000 0 35
+wait 200
+expect within 30 ^drawn [1-9][0-9]*$ :: 'drawn '+Java.type('net.caffeinemc.mods.sodium.client.render.SodiumWorldRenderer').instance().getVisibleChunkCount()
+shot chloride1201-chunks
+logabsent InvalidInjectionException
+logabsent InvalidMixinException
+logabsent MixinApplyError
+logabsent MixinTransformerError
+logabsent Shader compilation failed
+# not checked: Chloride compares Sodium's terrain shader with the text of Sodium 0.5 and logs "chunk fade stays off" for 0.8's; that is its own version check

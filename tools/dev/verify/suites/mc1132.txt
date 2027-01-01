@@ -1,0 +1,11 @@
+# Minecraft 1.13.2 (Forge 25, in-place pipeline with stage Y0 before 1.14.4's; docs/wiki/Legacy-1.13.2.md): small jars with blocks, items and events that need no
+# other mod. Jars: gitignored test-mods-1132/ (tools/compat/fetch_probe_mods.py 1.13.2 test-mods-1132), never committed. First run 2026-12-23.
+# Expected there: Mo Glowstone is left out (it requires the mod ctdcore, which is not in the suite; it checks that a missing dependency does not stop the game), and
+# scarecrows fails while it loads, as the next line says; any other failing mod, or scarecrows with another cause, fails the suite. The other four load.
+# expected-failure: scarecrows /Attempted to load class net\/minecraft\/client\// - its main class cannot link without the client's Render class, which a Forge 25 dedicated server does not have either
+1.13.2 HealingBed 1.13.2
+1.13.2 Mo Glowstone-1.13.2
+1.13.2 embellishcraft-1.13.2
+1.13.2 scarecrows-1.13.2
+1.13.2 creatureslovebeacons-1.13.2
+1.13.2 xercamusic-1.13.2

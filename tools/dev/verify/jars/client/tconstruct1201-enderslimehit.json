@@ -1,0 +1,6 @@
+{"suite": "tconstruct1201-enderslimehit",
+ "jars": [
+  {"line": ["1.20.1", "TConstruct-1.20.1"], "file": "TConstruct-1.20.1-3.10.2.92.jar", "project": "rxIIYO6c", "version": "FGU09YgL", "size": 19792115, "sha1": "74cc057cc01fdb0186504d71623b5811bbe705f9", "sha512": "a2d2df3e886560f54ec26eb434362a03e5e14cdf50de32ad887d2a661e4ae1571f3a27b7808b5a6c76332a2fb7776040e3efaa8cc955815d68d56ac5ee619588", "url": "https://cdn.modrinth.com/data/rxIIYO6c/versions/FGU09YgL/TConstruct-1.20.1-3.10.2.92.jar"},
+  {"line": ["1.20.1", "Mantle-1.20.1"], "file": "Mantle-1.20.1-1.11.79.jar", "project": "Cg6Uc79H", "version": "ATZFAPLK", "size": 1480444, "sha1": "db1ab527fcc48852775e01f9504c7a3ec3083743", "sha512": "65042445a59c0c439abd7200f81f4f35b1f700969ff0d2665582e8947c7391880cf1ff349375dbeb8d9ed68c8b19baf3c80c89f72327816b42539a5d0b3a237d", "url": "https://cdn.modrinth.com/data/Cg6Uc79H/versions/ATZFAPLK/Mantle-1.20.1-1.11.79.jar"}
+ ],
+ "missing": []}

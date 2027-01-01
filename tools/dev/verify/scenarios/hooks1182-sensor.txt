@@ -1,0 +1,23 @@
+# Wild Backport (1.18.2) hooks the sculk sensor's listener (who made a vibration, and where) and the sensor when the signal arrives, where it sends its own
+# game event with both: the only event its shrieker listens to. 1.21.1's sensor has other methods for the two (SensorListener1182).
+# Run: SEARCH_EXTRA="<1.18.2 test jars>;<TerraBlender for NeoForge 1.21.1>" tools/dev/verify-client.sh hooks1182-sensor
+prop: legacyconnector.loadBackports=wildbackport
+mods: 1.18.2 wildbackport-1.2.4
+mods: 1.18.2 architectury-4.12.94-forge
+mods: . TerraBlender-neoforge-1.21.1
+world: minecraft:flat
+cmd /gamemode creative @s
+cmd /fill -8 148 -8 8 148 8 minecraft:stone
+cmd /fill -8 149 -8 8 154 8 minecraft:air
+cmd /tp @s 0.5 149 -6.5 0 20
+wait 20
+cmd /setblock 0 149 0 minecraft:sculk_sensor
+wait 40
+js (function(){var S=Java.type('java.lang.System');S.setProperty('lc.events','');Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.bus.api.EventPriority').LOWEST,true,Java.type('net.neoforged.neoforge.event.VanillaGameEvent').class,new (Java.type('java.util.function.Consumer'))(function(e){var id=String(e.getVanillaEvent().getRegisteredName());if(id.indexOf('tendrils')<0)return;var p=e.getEventPosition();S.setProperty('lc.events',S.getProperty('lc.events')+' '+id+' by '+(e.getCause()===null?'nobody':'player '+(e.getCause() instanceof Java.type('net.minecraft.server.level.ServerPlayer')))+' at '+Math.floor(p.x)+' '+Math.floor(p.y)+' '+Math.floor(p.z));}));return 'listening';})()
+js (function(){server.executeBlocking(function(){var P=server.getPlayerList().getPlayers().get(0);server.overworld().gameEvent(P,Java.type('net.minecraft.world.level.gameevent.GameEvent').BLOCK_PLACE,new (Java.type('net.minecraft.core.BlockPos'))(4,149,0));});return 'sent';})()
+wait 8
+expect ^events wildbackport:sculk_sensor_tendrils_clicking by player true at 4 149 0 minecraft:sculk_sensor_tendrils_clicking by player true at 0 149 0$ :: 'events'+Java.type('java.lang.System').getProperty('lc.events')
+# the sensor did its own work after the hook
+expect ^phase (ACTIVE|active) power true$ :: (function(){var out='?';server.executeBlocking(function(){var s=server.overworld().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(0,149,0));var B=Java.type('net.minecraft.world.level.block.SculkSensorBlock');out='phase '+s.getValue(B.PHASE)+' power '+(s.getValue(B.POWER)>0);});return out;})()
+logabsent InvalidInjectionException
+logabsent (NoSuchMethodError|NoSuchFieldError)

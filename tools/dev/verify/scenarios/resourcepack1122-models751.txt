@@ -1,0 +1,61 @@
+# #751: a resource pack in 1.12.2's own form (pack_format 3) over the MODEL files of a 1.12.2 mod, changed and taken out again in the running game (Quark's thatch, a plain cube).
+# First the pack replaces models/block/thatch.json with a small cube, then blockstates/thatch.json names the mod's charcoal block, then the pack is taken out. After every change
+# the resources are loaded by the game's own handler of F3+T. The colours are read from the game's screen: in the middle of a block, and where four blocks meet (sky between small cubes).
+# judge: -1-own and -4-own-again: a closed yellow wall and the yellow cube in the hotbar; -2-small: small yellow cubes with sky between, in the hotbar too; -3-state: a closed
+# wall of dark charcoal, the item in the hotbar still yellow (its own model names the block's model file, not the block state).
+mods: 1.12.2 Quark-r1.5-167
+mods: 1.12.2 AutoRegLib-1.3-26
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/looks751.js").normalize().toAbsolutePath())); "loaded"
+expect ^LOADED 1 OF 1$ :: L751.loaded(["quark"])
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /weather clear
+cmd /gamemode creative @s
+cmd /fill -20 148 -20 20 148 20 minecraft:stone
+cmd /fill -20 149 -20 20 156 20 minecraft:air
+cmd /fill -2 149 3 2 153 3 quark:thatch
+cmd /clear @s
+cmd /give @s quark:thatch
+js mc.options.gamma().set(java.lang.Double.valueOf(0)); mc.options.hideGui = false; "ok"
+cmd /tp @s 0.5 150 -0.5 0 0
+slot 1
+wait 60
+js function look751(){var w=mc.getWindow().getWidth(),h=mc.getWindow().getHeight(),k=function(c){return c[2]>c[0]+20?"SKY":c[0]>c[2]+40?"YELLOW":c[0]<70&&c[1]<70&&c[2]<70?"DARK":"OTHER";},m=L751.pixels((w/2+h*0.03)|0,(h/2)|0,4,4),e=L751.pixels((w/2+h*0.102-2)|0,(h/2-h*0.078-2)|0,4,4);return k(m)+" "+k(e)+" middle "+m.join(",")+" corner "+e.join(",");} "ok"
+js function pack751(name,text){var F=java.nio.file.Files,d=mc.getResourcePackDirectory().resolve("lcmodels751"),f=d.resolve("assets/quark/"+name);F.createDirectories(f.getParent());F.write(d.resolve("pack.mcmeta"),java.util.Collections.singletonList('{"pack":{"pack_format":3,"description":"models751"}}'));F.write(f,java.util.Collections.singletonList(text));return "WRITTEN "+name;} "ok"
+js function select751(on) { var r = mc.getResourcePackRepository(); r.reload(); var l = new (Java.type("java.util.ArrayList"))(r.getSelectedIds()); l.remove("file/lcmodels751"); if (on) l.add("file/lcmodels751"); r.setSelected(l); return "SELECTED " + r.getSelectedIds().contains("file/lcmodels751"); } "ok"
+js function f3t751() { var k = mc.keyboardHandler, m = k.getClass().getDeclaredMethod("handleDebugKeys", java.lang.Integer.TYPE); m.setAccessible(true); return "PRESSED " + m.invoke(k, 84 | 0); } "ok"
+expect ^LOOK YELLOW YELLOW :: "LOOK "+look751()
+shot resourcepack1122-models751-1-own
+js L751.keep("own")
+expect ^WRITTEN :: pack751("models/block/thatch.json",'{"textures":{"all":"quark:blocks/thatch","particle":"quark:blocks/thatch"},"elements":[{"from":[4,4,4],"to":[12,12,12],"faces":{"north":{"texture":"#all"},"south":{"texture":"#all"},"east":{"texture":"#all"},"west":{"texture":"#all"},"up":{"texture":"#all"},"down":{"texture":"#all"}}}]}')
+expect ^SELECTED true :: select751(true)
+js L751.mark()
+expect ^PRESSED true :: f3t751()
+wait 20
+expect within 180 ^RELOADED$ :: L751.reloaded()
+wait 60
+expect ^LOOK YELLOW SKY :: "LOOK "+look751()
+shot resourcepack1122-models751-2-small
+expect ^CHANGED ([6-9]|[1-9][0-9]) :: L751.changed("own")
+js java.nio.file.Files.delete(mc.getResourcePackDirectory().resolve("lcmodels751/assets/quark/models/block/thatch.json")); "model file taken out"
+expect ^WRITTEN :: pack751("blockstates/thatch.json",'{"variants":{"normal":{"model":"quark:charcoal_block"}}}')
+js L751.mark()
+expect ^PRESSED true :: f3t751()
+wait 20
+expect within 180 ^RELOADED$ :: L751.reloaded()
+wait 60
+expect ^LOOK DARK DARK :: "LOOK "+look751()
+shot resourcepack1122-models751-3-state
+# the pack's own file, which the game cannot read, is hidden: one in Forge's form would take the whole block with it
+expect ^STACK legacyconnector_chosen_blockstates$ :: "STACK "+Java.from(mc.getResourceManager().getResourceStack(Java.type("net.minecraft.resources.ResourceLocation").parse("quark:blockstates/thatch.json")).toArray()).map(function(r){return r.sourcePackId();}).join(" ")
+expect ^SELECTED false :: select751(false)
+js L751.mark()
+expect ^PRESSED true :: f3t751()
+wait 20
+expect within 180 ^RELOADED$ :: L751.reloaded()
+wait 60
+expect ^LOOK YELLOW YELLOW :: "LOOK "+look751()
+shot resourcepack1122-models751-4-own-again
+expect ^CHANGED [0-5]$ :: L751.changed("own")
+logabsent NoSuchMethodError|AbstractMethodError

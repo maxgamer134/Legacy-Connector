@@ -1,0 +1,14 @@
+# What a 1.20.1 mod answers to EntityMobGriefingEvent counts (The Farlanders: its enderminion may not grief): farmland it falls on stays farmland, and the same
+# fall of a zombie tramples it.
+# Jars: <test jars>.
+mods: 1.20.1 farlanders-1.20.1-1.4.1
+mods: 1.20.1 structure_gel-1.20.1-2.16.2
+failures: all
+wait 40
+cmd /gamerule mobGriefing true
+cmd /tp @a 0.5 -60 0.5 0 0
+wait 10
+expect ^GRIEF zombie=true:dirt enderminion=false:farmland$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var S=Java.type('java.lang.System'),R=S.getProperty('lc.ev.grief');if(R==null){R=''+(function(){var T=function(n){return Java.type('net.minecraft.'+n);},p=server.getPlayerList().getPlayers().get(0),w=p.serverLevel(),P=T('core.BlockPos'),B=T('core.registries.BuiltInRegistries'),RL=T('resources.ResourceLocation'),blk=function(n){return B.BLOCK.get(RL.parse(n)).defaultBlockState();},itm=function(n){return new (T('world.item.ItemStack'))(B.ITEM.get(RL.parse(n)));},mob=function(n,x,z){var e=B.ENTITY_TYPE.get(RL.parse(n)).create(w);e.moveTo(x,-60,z,0,0);e.setNoAi(true);e.setPersistenceRequired();w.addFreshEntity(e);return e;};var K=Java.type('net.neoforged.neoforge.event.EventHooks'),go=function(n,x){var q=new P(x,-61,5),F=T('world.level.block.Blocks').FARMLAND;w.setBlock(q,F.defaultBlockState(),3);var e=mob(n,x+0.5,5.5); F.fallOn(w,w.getBlockState(q),q,e,10.0);return K.canEntityGrief(w,e)+':'+B.BLOCK.getKey(w.getBlockState(q).getBlock()).getPath();}; return 'GRIEF zombie='+go('minecraft:zombie',-2)+' enderminion='+go('farlanders:enderminion',2);})();S.setProperty('lc.ev.grief',R);}return R;}catch(e){return 'ERR '+e+' '+(e.getStackTrace?e.getStackTrace()[0]:'');}}})).get()
+wait 20
+shot events1201-grief
+logabsent (?i)(NoSuchMethodError|AbstractMethodError|VerifyError|ClassCastException).*Grief

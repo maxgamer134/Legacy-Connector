@@ -1,0 +1,42 @@
+# 1.19.2 hooks whose work 1.21.1 does behind another signature or at another place (rows after "hooks the survey found left out" in mixin-targets.tsv), with the
+# real mods that use them: Villager Names (the trade screen's title), Highlighter (a mark on a new item's slot), Enhanced Visuals (drawn after the game),
+# Spartan Weaponry (the damage source of a player's attack), Dynamic FPS (the toasts' queue), Sound Physics (the range a sound is sent to).
+# Run quiet and off the system drive:
+#   NOPERF=1 SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh moved-calls1192
+mods: 1.19.2 villagernames-1.19.2
+mods: 1.19.2 collective-1.19.2
+mods: 1.19.2 Highlighter-1.19.1
+mods: 1.19.2 Iceberg-1.19.2
+mods: 1.19.2 EnhancedVisuals_FORGE_v1.5.11_mc1.19.2
+mods: 1.19.2 CreativeCore_FORGE_v2.11.28_mc1.19.2
+mods: 1.19.2 SpartanWeaponry-1.19.2
+mods: 1.19.2 dynamic-fps-3.11.4+minecraft-1.19.0
+mods: 1.19.2 sound-physics-remastered-forge-1.19.2
+wait 60
+# each class holds its mod's handler
+expect ^merchant [1-9]\d* slot [1-9]\d* frame [1-9]\d* attack [1-9]\d* toasts [1-9]\d* sound [1-9]\d*$ :: (function(){function n(c,w){var k=0;var a=Java.type('java.lang.Class').forName(c,false,mc.getClass().getClassLoader()).getDeclaredMethods();for(var i=0;i<a.length;i++)if((''+a[i].getName()).indexOf('$')>=0&&(''+a[i].getName()).toLowerCase().indexOf(w)>=0)k++;return k;}return 'merchant '+n('net.minecraft.client.gui.screens.inventory.MerchantScreen','renderlabels')+' slot '+n('net.minecraft.client.gui.screens.inventory.AbstractContainerScreen','highlighter')+' frame '+n('net.minecraft.client.Minecraft','enhancedvisuals')+' attack '+n('net.minecraft.world.entity.player.Player','spartanweaponry')+' toasts '+n('net.minecraft.client.gui.components.toasts.ToastComponent','queueisempty')+' sound '+n('net.minecraft.server.level.ServerLevel','sounddistance');})()
+cmd /time set noon
+cmd /tp @s 0.5 -60 0.5 0 15
+wait 40
+cmd /gamemode survival
+# picked up, not given: the mark is for picked-up items
+cmd /summon item 0.5 -59.5 0.5 {Item:{id:"minecraft:diamond",count:3}}
+wait 30
+cmd /give @s iron_sword
+wait 10
+inv
+wait 20
+shot moved-calls1192-slots
+js mc.execute(function(){mc.player.closeContainer();});"closed"
+# an attack goes through with its damage source
+cmd /summon cow 0.5 -60 2.5 {NoAI:1b,Tags:["hit"]}
+wait 20
+expect ^hurt true player$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var p=server.getPlayerList().getPlayers().get(0);var it=p.serverLevel().getAllEntities().iterator();while(it.hasNext()){var e=it.next();if(e.getTags().contains('hit')){var h=e.getHealth();p.attack(e);return 'hurt '+(e.getHealth()<h)+' '+e.getLastDamageSource().getMsgId();}}return 'no cow';}})).get()
+# a named villager's trades
+cmd /summon villager 2.5 -60 2.5 {NoAI:1b,Tags:["trader"],CustomName:'"Ada"',VillagerData:{profession:"minecraft:farmer",level:2,type:"minecraft:plains"}}
+wait 20
+expect ^opened$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var p=server.getPlayerList().getPlayers().get(0);var it=p.serverLevel().getAllEntities().iterator();while(it.hasNext()){var e=it.next();if(e.getTags().contains('trader')){p.interactOn(e,Java.type('net.minecraft.world.InteractionHand').MAIN_HAND);return 'opened';}}return 'no villager';}})).get()
+wait 20
+expect ^screen MerchantScreen$ :: 'screen '+(mc.screen==null?null:mc.screen.getClass().getSimpleName())
+shot moved-calls1192-trades
+logabsent InvalidInjectionException|MixinApplyError|InjectionError|Failed to capture|IllegalAccessError|ClassCastException|Reported exception thrown

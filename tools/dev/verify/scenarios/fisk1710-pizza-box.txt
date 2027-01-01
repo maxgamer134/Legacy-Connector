@@ -1,0 +1,21 @@
+# #151: the pizza box of Fisk's Superheroes (1.7.10) flickered: fine lines over the lid. Every box of its model has no thickness, so its two faces lie in one
+# plane with different parts of the texture; the mod switches GL_CULL_FACE on around the model, which 1.7.10 obeyed and model boxes in the world did not.
+# Checks: the box is drawn with back faces culled. Judge the shots: the open lid is plain on both sides, no line pattern.
+mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
+js function pzRec(){var o={n:0,lo:99,hi:-99,types:{}},vc=null,V3=Java.type('org.joml.Vector3f'),self=function(){return vc;};var C=Java.extend(Java.type('com.mojang.blaze3d.vertex.VertexConsumer'),{addVertex:function(){var a=arguments,y,v;if(typeof a[0]=='number')v=new V3(a[0],a[1],a[2]);else if(a.length==1)v=a[0];else{var m=typeof a[0].pose=='function'?a[0].pose():a[0];v=a.length==2?m.transformPosition(a[1],new V3()):m.transformPosition(a[1],a[2],a[3],new V3());}y=v.y();if(o.each)o.each(v.x(),y,v.z());o.n++;if(y<o.lo)o.lo=y;if(y>o.hi)o.hi=y;return vc;},setColor:self,setUv:self,setUv1:self,setUv2:self,setOverlay:self,setLight:self,setNormal:self});vc=new C();var B=Java.extend(Java.type('net.minecraft.client.renderer.MultiBufferSource'),{getBuffer:function(t){o.types[''+t]=1;return vc;}});o.source=new B();return o;}"recorder"
+cmd /fill -6 148 -6 6 148 6 minecraft:stone
+cmd /fill -6 149 -6 6 154 6 minecraft:air
+cmd /time set noon
+cmd /tp @s 0.5 149 0.5 0 45
+wait 40
+expect ^placed true$ :: (function(){var r='none';server.executeBlocking(function(){try{var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,P=Java.type('net.minecraft.core.BlockPos'),it=R.keySet().iterator(),id=null;while(it.hasNext()){var k=it.next();if(k.getNamespace()=='fiskheroes'&&/pizza_?box|boxed_?pizza/i.test(''+k.getPath()))id=k;}if(id==null){r='no pizza box';return;}var l=server.overworld(),pos=new P(0,149,2);l.setBlockAndUpdate(pos,R.get(id).defaultBlockState());r='placed '+(l.getBlockEntity(pos)!=null);}catch(x){r='err '+x;}});return r;})()
+wait 10
+look 0 37
+wait 5
+use
+wait 30
+shot pizza-box-front
+expect ^pizza box types [1-9]\d* not culled 0 height true$ :: (function(){var o=pzRec(),r='none';mc.executeBlocking(function(){try{var be=mc.level.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(0,149,2));mc.getBlockEntityRenderDispatcher().getRenderer(be).render(be,1.0,new (Java.type('com.mojang.blaze3d.vertex.PoseStack'))(),o.source,15728880,Java.type('net.minecraft.client.renderer.texture.OverlayTexture').NO_OVERLAY);var n=0,b=0;for(var t in o.types)if(t.indexOf('pizza_box')>=0){n++;if(t.indexOf('legacy_cull_')<0)b++;}r='pizza box types '+n+' not culled '+b+' height '+(o.hi>0.5);}catch(x){r='err '+x;}});return r;})()
+cmd /tp @s 0.5 149.5 4.2 180 40
+wait 20
+shot pizza-box-back

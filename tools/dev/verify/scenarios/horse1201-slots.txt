@@ -1,0 +1,73 @@
+# A horse of a mod for 1.20.1 or older keeps the slots of that version (saddle 0, armour 1, chest from 2), while 1.21.1 has the armour in the body slot and
+# the chest from 1; its chest is saved with the numbers of 1.20.1 (from 2), vanilla's from 0. Three animals get a chest from the player's hand, a saddle, armour
+# and a different count of cobblestone in every slot, are saved, taken out of the world and loaded from what was saved, twice: every slot, the armour item and
+# the armour value (diamond: 11 more than without, once and not twice) are as before.
+# - Mythic Mounts (Forge 1.20.1): extends Horse and saves a chest of 54 slots itself;
+# - Prehistoric Dinosaurs (Fabric 1.20.1, through Sinytra Connector): extends AbstractChestedHorse, and both it and the game save the 15 slots;
+# - the donkey of the game: untouched, saved from 0.
+# Save and load are the calls the game makes when it unloads and loads a chunk (Entity.save, EntityType.loadEntityRecursive); no chunk is unloaded here.
+failures: all
+mods: 1.20.1 mythicmounts-20.1-7.4.2-forge.jar
+mods: fabric-1.20.1 dinos-1.1.0.jar
+mods: . connector-2.0.0-beta.17+1.21.1-full.jar
+mods: . forgified-fabric-api-0.116.15+2.3.6+1.21.1.jar
+mods: . geckolib-neoforge-1.21.1-4.9.6.jar
+mods: . Patchouli-1.21.1-93-NEOFORGE.jar
+prop: legacyconnector.fabric1201=true
+wait 40
+cmd /gamemode creative
+cmd /difficulty peaceful
+cmd /gamerule doMobSpawning false
+cmd /time set noon
+cmd /fill -10 148 -4 10 148 14 minecraft:stone
+cmd /fill -10 149 -4 10 156 14 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 10
+wait 20
+js hsM={};hsT=null
+js hsRun=function(f){var o=null;server.executeBlocking(function(){try{o=f(server.getPlayerList().getPlayers().get(0));}catch(x){o='threw '+x;}});return ''+o;}
+js hsStack=function(n,c){var RL=Java.type('net.minecraft.resources.ResourceLocation');var IS=Java.type('net.minecraft.world.item.ItemStack');return new IS(Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.get(RL.parse(n)),c);}
+js hsNew=function(id,dx){return hsRun(function(p){var RL=Java.type('net.minecraft.resources.ResourceLocation');var H=Java.type('net.minecraft.world.InteractionHand').MAIN_HAND;var t=Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE.get(RL.parse(id));var h=t.create(p.serverLevel());h.moveTo(dx+0.5,149,9.5,0,0);h.setNoAi(true);h.setPersistenceRequired();h.setInvulnerable(true);h.setTamed(true);var added=p.serverLevel().addFreshEntity(h);p.setItemInHand(H,hsStack('minecraft:chest',1));h.mobInteract(p,H);p.setItemInHand(H,hsStack('minecraft:air',1));hsM[id]={h:h,base:h.getArmorValue()};return 'new '+added+' chest='+h.hasChest();});}
+# the chest of 1.21.1 begins at slot 1 of the horse's own inventory; the armour is the body slot
+js hsInv=function(h){return h.getInventory();}
+js hsFill=function(id,armour){return hsRun(function(p){var h=hsM[id].h;var c=hsInv(h);var n=c.getContainerSize();c.setItem(0,hsStack('minecraft:saddle',1));for(var i=1;i<n;i++)c.setItem(i,hsStack('minecraft:cobblestone',i));if(armour)h.setBodyArmorItem(hsStack('minecraft:diamond_horse_armor',1));return 'filled '+(n-1);});}
+js hsLook=function(id){return hsRun(function(p){var m=hsM[id];var c=hsInv(m.h);var bad=[];for(var i=1;i<c.getContainerSize();i++){var s=c.getItem(i);if(String(s.getItem())!='minecraft:cobblestone'||s.getCount()!=i)bad.push(i+'='+s);}return (c.getContainerSize()-1)+' slots wrong=['+bad.join(' ')+'] saddle='+c.getItem(0).getItem()+' armour='+m.h.getBodyArmorItem().getItem()+' value=+'+(m.h.getArmorValue()-m.base)+' chest='+m.h.hasChest();});}
+js hsAgain=function(id){return hsRun(function(p){var m=hsM[id];var T=Java.type('net.minecraft.nbt.CompoundTag');var ET=Java.type('net.minecraft.world.entity.EntityType');var tag=new T();var saved=m.h.save(tag);var l=tag.getList('Items',10);var lo=99,hi=-1;for(var i=0;i<l.size();i++){var s=l.getCompound(i).getByte('Slot');lo=Math.min(lo,s);hi=Math.max(hi,s);}m.h.discard();var e=ET.loadEntityRecursive(tag,p.serverLevel(),function(x){return x;});m.h=e;return 'saved '+saved+' slots '+lo+'-'+hi+' added '+p.serverLevel().addFreshEntity(e);});}
+js hsAt=function(id,slots){return hsRun(function(p){var m=hsM[id];var T=Java.type('net.minecraft.nbt.CompoundTag');var ET=Java.type('net.minecraft.world.entity.EntityType');var tag=new T();m.h.save(tag);var l=tag.getList('Items',10);var L=Java.type('net.minecraft.nbt.ListTag');var k=new L();for(var i=0;i<slots.length;i++){var c=l.getCompound(i).copy();c.putByte('Slot',slots[i]);k.add(c);}tag.put('Items',k);var e=ET.loadEntityRecursive(tag,p.serverLevel(),function(x){return x;});var c=hsInv(e);var o=[];for(var i=1;i<c.getContainerSize();i++)if(!c.getItem(i).isEmpty())o.push(i-1);return 'chest '+o.join(',');});}
+expect ^new true chest=true$ :: hsNew('mythicmounts:direwolf',-6)
+wait 10
+expect ^filled 54$ :: hsFill('mythicmounts:direwolf',true)
+wait 10
+expect ^54 slots wrong=\[\] saddle=minecraft:saddle armour=minecraft:diamond_horse_armor value=\+11 chest=true$ :: hsLook('mythicmounts:direwolf')
+expect ^saved true slots 2-55 added true$ :: hsAgain('mythicmounts:direwolf')
+wait 10
+expect ^54 slots wrong=\[\] saddle=minecraft:saddle armour=minecraft:diamond_horse_armor value=\+11 chest=true$ :: hsLook('mythicmounts:direwolf')
+expect ^saved true slots 2-55 added true$ :: hsAgain('mythicmounts:direwolf')
+wait 10
+expect ^54 slots wrong=\[\] saddle=minecraft:saddle armour=minecraft:diamond_horse_armor value=\+11 chest=true$ :: hsLook('mythicmounts:direwolf')
+expect ^new true chest=true$ :: hsNew('dinos:trike',0)
+wait 10
+expect ^filled 15$ :: hsFill('dinos:trike',true)
+wait 10
+expect ^15 slots wrong=\[\] saddle=minecraft:saddle armour=minecraft:diamond_horse_armor value=\+11 chest=true$ :: hsLook('dinos:trike')
+expect ^saved true slots 2-16 added true$ :: hsAgain('dinos:trike')
+wait 10
+expect ^15 slots wrong=\[\] saddle=minecraft:saddle armour=minecraft:diamond_horse_armor value=\+11 chest=true$ :: hsLook('dinos:trike')
+expect ^saved true slots 2-16 added true$ :: hsAgain('dinos:trike')
+wait 10
+expect ^15 slots wrong=\[\] saddle=minecraft:saddle armour=minecraft:diamond_horse_armor value=\+11 chest=true$ :: hsLook('dinos:trike')
+expect ^new true chest=true$ :: hsNew('minecraft:donkey',6)
+wait 10
+expect ^filled 15$ :: hsFill('minecraft:donkey',false)
+wait 10
+expect ^15 slots wrong=\[\] saddle=minecraft:saddle armour=minecraft:air value=\+0 chest=true$ :: hsLook('minecraft:donkey')
+expect ^saved true slots 0-14 added true$ :: hsAgain('minecraft:donkey')
+wait 10
+expect ^15 slots wrong=\[\] saddle=minecraft:saddle armour=minecraft:air value=\+0 chest=true$ :: hsLook('minecraft:donkey')
+expect ^saved true slots 0-14 added true$ :: hsAgain('minecraft:donkey')
+wait 10
+expect ^15 slots wrong=\[\] saddle=minecraft:saddle armour=minecraft:air value=\+0 chest=true$ :: hsLook('minecraft:donkey')
+# lists saved by earlier builds of the layer: without an item in the first two slots they look like lists of 1.20.1 and move to the front, and none is lost
+expect ^chest 0,3,12$ :: hsAt('dinos:trike',[2,5,14])
+expect ^chest 0,5,14$ :: hsAt('minecraft:donkey',[0,5,14])
+shot horse1201_slots
+logabsent ClassCastException|NoSuchMethodError|AbstractMethodError|IncompatibleClassChangeError|Failed to load entity

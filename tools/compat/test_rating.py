@@ -33,14 +33,19 @@ def javac():
 SOURCES = {
     # stand-ins that are compiled against and then left out of the jar: they are the "unresolved" classes
     "net/minecraftforge/fml/common/Mod.java": "package net.minecraftforge.fml.common; public @interface Mod { String value(); }",
-    "net/minecraft/Missing.java": "package net.minecraft; public class Missing { public static void hard() {} public static void dead() {} public static void alive() {} }",
+    "net/minecraft/Missing.java": "package net.minecraft; public class Missing { public static void hard() {} public static void dead() {} public static void alive() {} public static void generated() {} public static void gathered() {} }",
     "other/mod/api/Thing.java": "package other.mod.api; public class Thing { public static void call() {} public static void optional() {} }",
     # the jar: Main (@Mod) -> Used (hard symbol) and -> compat.JeiPlugin (integration class, optional symbol); Orphan nothing reaches
-    "a/Main.java": "package a; @net.minecraftforge.fml.common.Mod(\"a\") public class Main { public void go() { new Used().run(); new a.compat.JeiPlugin().register(); Helper.used(); new Marked().go(); } }",
+    "a/Main.java": "package a; @net.minecraftforge.fml.common.Mod(\"a\") public class Main { public void go() { new Used().run(); new a.compat.JeiPlugin().register(); Helper.used(); new Marked().go(); new Recipes(); new Gather(); } }",
     # Helper is reached, but its static method unused() is called by nothing in the jar: what only it holds sits in dead code
     "a/Helper.java": "package a; public class Helper { public static void unused() { net.minecraft.Missing.dead(); } public static void used() { net.minecraft.Missing.alive(); } }",
     # a translated jar: the layer's stand-in leaves the reference as a marker string ("symbol @ holder") for its runtime
     "a/Marked.java": "package a; public class Marked { public void go() { note(\"net/minecraft/Missing.marked()V @ a/Marked\"); } static void note(String s) {} }",
+    # a data generator the mod class hands to the data event: what only it holds never runs in a game
+    "net/minecraft/data/DataProvider.java": "package net.minecraft.data; public interface DataProvider {}",
+    "a/Recipes.java": "package a; public class Recipes implements net.minecraft.data.DataProvider { public void run() { net.minecraft.Missing.generated(); } }",
+    "net/minecraftforge/data/event/GatherDataEvent.java": "package net.minecraftforge.data.event; public class GatherDataEvent {}",
+    "a/Gather.java": "package a; public class Gather { public void gather(net.minecraftforge.data.event.GatherDataEvent e) { net.minecraft.Missing.gathered(); } }",
     "a/Used.java": "package a; public class Used { public void run() { net.minecraft.Missing.hard(); } }",
     "a/Orphan.java": "package a; public class Orphan { public void run() { other.mod.api.Thing.call(); } }",
     "a/compat/JeiPlugin.java": "package a.compat; public class JeiPlugin { public void register() { other.mod.api.Thing.optional(); } }",
@@ -110,9 +115,26 @@ class Reachability(unittest.TestCase):
         self.assertFalse(e["syms"][0]["dead"])
         self.assertEqual(soft_links.soft_verdict(e)[:2], (False, 1))
 
+    def test_symbol_only_in_a_data_generator_is_soft(self):
+        e = self.entry([("method", "net/minecraft/Missing.generated()V")])
+        self.assertEqual(e["syms"][0]["holderClass"], "a/Recipes")
+        self.assertEqual(soft_links.soft_verdict(e)[:2], (True, 0))
+
+    def test_symbol_only_in_a_data_event_handler_is_soft(self):
+        e = self.entry([("method", "net/minecraft/Missing.gathered()V")])
+        self.assertTrue(e["syms"][0]["dead"])
+        self.assertEqual(soft_links.soft_verdict(e)[:2], (True, 0))
+
     def test_one_hard_symbol_makes_the_jar_hard(self):
         e = self.entry([("method", "other/mod/api/Thing.call()V"), ("method", "net/minecraft/Missing.hard()V")])
         self.assertEqual(soft_links.soft_verdict(e)[:2], (False, 1))
+
+
+class Cause(unittest.TestCase):
+    def test_intermediary_names_in_a_forge_jar_are_not_ours(self):
+        self.assertEqual("gap_mod", probe.cause(["net.minecraft.class_1041"]))
+        self.assertEqual("gap_shim", probe.cause(["net.minecraft.class_1041", "net.minecraft.world.level.Level.gone"]))
+        self.assertEqual("gap_shim", probe.cause(["net.minecraft.class_1041"], fabric=True))
 
 
 class FabricOnlyMixins(unittest.TestCase):
@@ -173,16 +195,65 @@ class Verdict(unittest.TestCase):
         self.assertFalse(soft_links.soft_verdict({"syms": [], "deps": {}})[0])
 
 
+def classes(pkg, count, *marks):
+    return frozenset([f"{pkg}/C{i}.class" for i in range(count)] + list(marks))
+
+
+class Builds(unittest.TestCase):
+    """split_builds: which archives of a folder are builds of one mod, and which of them stands (the shapes of real probe folders)."""
+
+    def test_a_forks_own_version_numbers_do_not_beat_the_mod(self):
+        # the other mods of the set link against the archive that stands: the fork gets its own pass, not the mod
+        kept, older, passes = probe.split_builds({
+            "Reactor-.1.0.27_X53.jar": classes("reactor", 53, "modid:reactor", "modname:reactor"),
+            "Reactor-[1.0.27_X87].jar": classes("reactor", 44, "modid:reactor", "modname:reactor"),
+            "Reactor-[1.0.26].jar": classes("reactor", 60, "modid:reactor", "modname:reactor"),
+            "MY-Reactor-[3.3_X1000].jar": classes("reactor", 40, "modid:reactor", "modname:myreactor"), "user-1.jar": classes("user", 9)}, "1.7.10")
+        self.assertEqual(["Reactor-[1.0.27_X87].jar", "user-1.jar"], kept)
+        self.assertEqual([(["MY-Reactor-[3.3_X1000].jar", "user-1.jar"], ["MY-Reactor-[3.3_X1000].jar"])], passes)
+
+    def test_a_small_library_without_a_new_declared_version(self):
+        self.assertEqual(["Core1.12.2-V1.2.jar"], probe.split_builds({f"Core1.12.2-V1.{i}.jar": classes("core", 4, "modid:core") for i in (1, 2)}, "1.12.2")[0])
+
+    def test_two_mods_with_one_bundled_library_are_no_builds_of_each_other(self):
+        jars = {"campfire-1.jar": classes("scala", 90, "modid:campfire"), "sounds-36.jar": classes("scala", 99, "modid:sounds"),
+                "ChickLib-1.3.jar": classes("chick/lib", 50), "ChickCore-1.5.jar": classes("chick/lib", 60)}
+        self.assertEqual((sorted(jars), {}, []), probe.split_builds(jars, "1.7.10"))
+
+    def test_an_edition_with_its_own_id_and_the_same_name_is_a_build(self):
+        kept, older, passes = probe.split_builds({"Map_FP21.10.40.jar": classes("map", 30, "modid:mapfair", "modname:map"),
+                                                  "Map_21.10.44.jar": classes("map", 30, "modid:map", "modname:map")}, "1.7.10")
+        self.assertEqual(({"Map_FP21.10.40.jar": "Map_21.10.44.jar"}, []), (older, passes))
+
+    def test_a_server_build_never_stands_for_the_client_one(self):
+        for client, server in (("Rails_Client_5.0.zip", "Rails_Server_5.0.zip"), ("EE2ClientV1.4.jar", "EE2ServerV1.4.jar"),
+                               ("trees-client-A-1.4.jar", "trees-server-A-1.4.jar"), ("mod_zSolarPanel_3_0_client.zip", "mod_zSolar_Panel_3_0_bukkit_r2.zip")):
+            self.assertEqual(([client], {server: client}, []), probe.split_builds({client: classes("m", 20), server: classes("m", 21)}, "1.2.5"))
+        self.assertFalse(probe.server_build("serverlistfixer-1.0.jar"))
+
+
 class Kinds(unittest.TestCase):
     def rec(self, **kw):
         r = {"jar": "a.jar", "mc": "1.20.1", "mods": [{"id": "a", "name": "A", "version": "1"}], "result": "links"}
         r.update(kw)
         return r
 
+    def test_an_overridden_final_method_is_not_missing_code_of_another_mod(self):
+        sym = probe.dotted("method", "other/mod/Widget.isFocused()Z<final, overridden by other/mod/Sub>")
+        self.assertEqual(sym, "other.mod.Widget.isFocused<final, overridden by other.mod.Sub>")
+        self.assertEqual(probe.dotted("method", "other/mod/Widget.<final class, extended by other/mod/Sub>"), "other.mod.Widget.<final class, extended by other.mod.Sub>")
+        self.assertEqual(probe.dotted("method", "a/B.<init>(I)V"), "a.B.<init>")
+        rec = self.rec(result="unresolved", unresolved=1, missing=[sym])
+        self.assertEqual(probe.kind(rec), "gap_shim")
+        text = probe.note(rec, "x")
+        self.assertIn("overridden by other.mod.Sub", text)
+        self.assertNotIn("another mod", text)
+
     def test_kind_precedence(self):
         self.assertEqual(probe.kind(self.rec()), "links")
         self.assertEqual(probe.kind(self.rec(result="unresolved", missing=["net.minecraft.X"])), "gap_shim")
         self.assertEqual(probe.kind(self.rec(result="unresolved", missing=["net.minecraft.X"], soft=True)), "soft")
+        self.assertEqual(probe.kind(self.rec(result="unresolved", missing=["other.mod.X.m"])), "gap_mod")
         self.assertEqual(probe.kind(self.rec(result="unresolved", soft=True, hasNative=True)), "soft")   # a native build no longer takes the mod out of the rating
         self.assertEqual(probe.kind(self.rec(result="unresolved", soft=True, hasNative=True, engine="x")), "engine")
         self.assertEqual(probe.kind(self.rec(result="obsolete", hasNative=True, nativeLibrary=True)), "native")   # skipped by the layer itself, nothing to rate
@@ -225,6 +296,17 @@ class Kinds(unittest.TestCase):
                 self.rec(mc="1.7.10", mods=[{"id": "inventorytweaks", "name": "Inventory Tweaks", "version": "1"}])]
         probe.annotate_engine(recs)
         self.assertEqual([bool(r.get("engine")) for r in recs], [True, False, True, False])
+
+    def test_a_backport_is_not_needed_only_in_a_compared_version(self):
+        recs = [self.rec(mc="1.7.10", result="obsolete", mods=[{"id": "backtonew", "name": "Back To New", "version": "r1.0.0"}]),
+                self.rec(mc="1.7.10", mods=[{"id": "backtonew", "name": "Back To New", "version": "99"}]),
+                self.rec(mc="1.20.1", mods=[{"id": "copperandtuffbackport", "name": "x", "version": "1.3.0"}]),
+                self.rec(mc="1.7.10", mods=[{"id": "backtonew", "version": "r1.0.0"}, {"id": "other", "version": "1"}])]
+        probe.annotate_engine(recs)
+        self.assertEqual([bool(r.get("engine")) for r in recs], [True, False, False, False])
+        self.assertEqual(probe.kind(recs[0]), "engine")
+        self.assertIn("mods.loadBackports", probe.note_links(recs[0], ""))
+        self.assertIsNone(engine_mods.find("1.7.10", mod_names=["Back To New"]), "a name does not say which version it is")
 
     def test_an_unresolved_engine_mod_counts_as_engine_in_the_summary(self):
         recs = [self.rec(mc="1.20.1", result="unresolved", missing=["net.minecraft.X"], mods=[{"id": "modernfix", "name": "ModernFix", "version": "5"}]),

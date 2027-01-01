@@ -12,7 +12,7 @@ if (typeof cm6done === 'undefined') {
     for (var i = 0; i < targets.length; i++) {
         (function (n) { step('load ' + n.substring(n.lastIndexOf('.') + 1), function () { Java.type(n); return 'ok'; }); })(targets[i]);
     }
-    step('mixin check', function () { return Java.type('org.kylepitcock.legacyconnector.v1_7_10.bridge.CoremodMixinCheck1710').report(false); });
+    step('mixin check', function () { return Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodMixinCheck1710').report(false); });
     var level = server.overworld();
     level.setChunkForced(0, 0, true);
     var EntityType = Java.type('net.minecraft.world.entity.EntityType');
@@ -30,7 +30,7 @@ if (typeof cm6done === 'undefined') {
         return n + ' shape(s): ' + boxes.join(' ');
     });
     step('collision hook answers (null = no hook ran)', function () {
-        var sites = Java.type('org.kylepitcock.legacyconnector.v1_7_10.bridge.CoremodSites');
+        var sites = Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites');
         var shapes = sites.collisionShapes(level, zombie, zombie.getBoundingBox().inflate(1.0));
         return shapes === null ? 'null' : shapes.size() + ' shape(s)';
     });
@@ -44,7 +44,7 @@ if (typeof cm6done === 'undefined') {
     });
     for (var j = 0; j < out.length; j++) log.info('CM6 ' + out[j]);
     if (Java.type('java.lang.System').getProperty('cm.bench') !== 'false') {
-        var lines = Java.type('org.kylepitcock.legacyconnector.v1_7_10.bridge.CoremodHotPathBench').run(level, 1);
+        var lines = Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodHotPathBench').run(level, 1);
         for (var k = 0; k < lines.size(); k++) log.info('CM6 bench ' + lines.get(k));
     }
 }

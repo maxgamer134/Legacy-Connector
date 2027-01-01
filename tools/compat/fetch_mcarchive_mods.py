@@ -67,7 +67,8 @@ def main():
     cache = pathlib.Path(a.cache) if a.cache else (pathlib.Path(a.dest).parent if a.dest else pathlib.Path(".")) / ".mcarchive-cache"
     cache.mkdir(parents=True, exist_ok=True)
     mods = get(f"{API}/mods/")
-    wanted = [a.mc] + [v.strip() for v in a.also.split(",") if v.strip()]
+    names = {"1.0": ["1.0.0", "1.0.1", "1.0"], "1.1": ["1.1", "1.1.0"]}   # what the archive calls these versions
+    wanted = names.get(a.mc, [a.mc]) + [v.strip() for v in a.also.split(",") if v.strip()]
     counts, done, failed = {}, 0, 0
     dest = pathlib.Path(a.dest) if a.dest else None
     if not a.list:

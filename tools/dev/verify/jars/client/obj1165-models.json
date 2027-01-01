@@ -1,0 +1,7 @@
+{"suite": "obj1165-models",
+ "jars": [
+  {"line": ["1.16.5", "BloodMagic-1.16.4"], "file": "BloodMagic-1.16.4-3.1.7-27.jar", "project": "PbNc6qBY", "version": "VtjGMLY9", "size": 9505713, "sha1": "a2750a50bc95b20432aecefea7a69d975cd452ae", "sha512": "754734e3ad48c4a7c938fa0e4ef18f659a5a4ac667f56e9f8150f83519e6637e1979d99a5d212bf4e5e42771ee671f7a61ecf46ed4d16f5d6e453d10d20b70a6", "url": "https://cdn.modrinth.com/data/PbNc6qBY/versions/VtjGMLY9/BloodMagic-1.16.4-3.1.7-27.jar"},
+  {"line": ["1.16.5", "ImmersiveEngineering-1.16.5"], "file": "ImmersiveEngineering-1.16.5-5.1.0-148.jar", "project": "tIm2nV03", "version": "4e5ym3hC", "size": 9414280, "sha1": "3264b5e3047575faa32d9a32f70c0d0c8039ad37", "sha512": "32ec77b58de89e0e572240672b1371b03ad3e906b9e2660dafc6fb92f3a7436c0e37f70fc36c1912377fb88b7df3f453dd95c4ea7ca2895f85ef45b20fa8b603", "url": "https://cdn.modrinth.com/data/tIm2nV03/versions/5.1.0-148/ImmersiveEngineering-1.16.5-5.1.0-148.jar"},
+  {"line": ["1.16.5", "Patchouli-1.16"], "file": "Patchouli-1.16.4-53.3.jar", "project": "nU0bVIaL", "version": "swxCEODj", "size": 593352, "sha1": "cf7c2efc013a0247be4c2ce3f3d6a553643e00f7", "sha512": "761c1db33d3d81b077c5db9fadda57d213bd4b43e8e0a2678b3a8294ba0fbe5f45cef507c7d4b79d2dd165253925abddf837e7df2ff553d05987b97c4014e7bf", "url": "https://cdn.modrinth.com/data/nU0bVIaL/versions/1.16.4-53.3-forge/Patchouli-1.16.4-53.3.jar"}
+ ],
+ "missing": []}

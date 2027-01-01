@@ -19,8 +19,8 @@ js (function(){ var p=server.getPlayerList().getPlayers().get(0); p.getFoodData(
 look 0 10
 wait 60
 expect ^appleskin$ :: String(Java.type('net.neoforged.fml.ModList').get().getModContainerById('appleskin').map(function(c){ return c.getModId(); }).orElse('missing'))
-expect ^food [5-9] heights [1-9][0-9]* [1-9][0-9]*$ :: 'food ' + mc.player.getFoodData().getFoodLevel() + ' heights ' + Java.type('org.kylepitcock.legacyconnector.v1_16_5.client.gui.IngameGui1165').leftHeight() + ' ' + Java.type('org.kylepitcock.legacyconnector.v1_16_5.client.gui.IngameGui1165').rightHeight()
-expect ^true$ :: String(Java.type('org.kylepitcock.legacyconnector.v1_16_5.client.gui.IngameGui1165').renderFood())
+expect ^food [5-9] heights [1-9][0-9]* [1-9][0-9]*$ :: 'food ' + mc.player.getFoodData().getFoodLevel() + ' heights ' + Java.type('org.kylebeep.legacyconnector.v1_16_5.client.gui.IngameGui1165').leftHeight() + ' ' + Java.type('org.kylebeep.legacyconnector.v1_16_5.client.gui.IngameGui1165').rightHeight()
+expect ^true$ :: String(Java.type('org.kylebeep.legacyconnector.v1_16_5.client.gui.IngameGui1165').renderFood())
 shot appleskin1165-hud
 logabsent Expected static field
 logabsent IncompatibleClassChangeError

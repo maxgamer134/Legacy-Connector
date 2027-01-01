@@ -1,0 +1,31 @@
+# The ground of AbyssalCraft's overworld biomes: the swamp lies half under water, the mountains stand high, as in 1.12.2 (OldGround); numbers and pictures
+mods: 1.12.2 AbyssalCraft
+failures: all
+world: minecraft:normal
+cmd /gamemode spectator @s
+cmd /time set noon
+cmd /gamerule doDaylightCycle false
+cmd /weather clear
+expect ^VIEW 12 :: (function(){mc.getWindow().setWindowed(1280,720);mc.options.renderDistance().set(Java.type('java.lang.Integer').valueOf(12));mc.options.broadcastOptions();mc.options.hideGui=true;return 'VIEW '+mc.options.renderDistance().get();})()
+expect ^PLACE -?\d :: (function(){var out='PLACE none';server.executeBlocking(function(){var J=Java.type,l=server.overworld(),s=l.getChunkSource(),src=s.getGenerator().getBiomeSource(),smp=s.randomState().sampler(),best=null,is=function(x,z){return /abyssalcraft:.*cor.*swamp/.test(String(src.getNoiseBiome(x,16,z,smp).unwrapKey().get().location()));};for(var r=0;r<=60&&best==null;r++)for(var x=-r;x<=r&&best==null;x++)for(var z=-r;z<=r;z+=(Math.abs(x)==r?1:Math.max(1,2*r))){var a=x*48,b=z*48;if(is(a,b)&&is(a+20,b)&&is(a-20,b)&&is(a,b+20)&&is(a,b-20)){best=[a*4,b*4];break;}}if(best==null)return;J('java.lang.System').setProperty('lc.place',best[0]+','+best[1]);out='PLACE '+best[0]+' '+best[1];});return out;})()
+expect ^THERE :: (function(){var a=String(Java.type('java.lang.System').getProperty('lc.place')).split(',');server.executeBlocking(function(){server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(),+a[0]+(0)+0.5,190,+a[1]+(0)+0.5,0,90);});return 'THERE '+a;})()
+wait 500
+expect within 55 ^GROUND columns [1-9]\d* :: (function(){var r='';server.executeBlocking(function(){var J=Java.type,P=J('net.minecraft.core.BlockPos'),T=J('net.minecraft.world.level.levelgen.Heightmap').Types,R=J('net.minecraft.core.registries.BuiltInRegistries'),l=server.overworld(),a=String(J('java.lang.System').getProperty('lc.place')).split(','),cx=+a[0],cz=+a[1],n=0,wet=0,ys=[],plants={};for(var x=cx-120;x<=cx+120;x+=3)for(var z=cz-120;z<=cz+120;z+=3){var f=l.getHeight(T.OCEAN_FLOOR,x,z),y=l.getHeight(T.WORLD_SURFACE,x,z),b=String(l.getBiome(new P(x,y,z)).unwrapKey().get().location());if(!/abyssalcraft:.*cor.*swamp/.test(b))continue;n++;ys.push(f-1);if(!l.getFluidState(new P(x,62,z)).isEmpty())wet++;var t=String(R.BLOCK.getKey(l.getBlockState(new P(x,y-1,z)).getBlock()));plants[t]=(plants[t]||0)+1;}ys.sort(function(p,q){return p-q;});r='GROUND columns '+n+' y '+ys[n/10|0]+' '+ys[n/2|0]+' '+ys[n*9/10|0]+' water at 62 '+(100*wet/Math.max(1,n)).toFixed(1)+' % tops '+JSON.stringify(plants);});return r;})()
+shot swamp-above
+expect ^THERE :: (function(){var a=String(Java.type('java.lang.System').getProperty('lc.place')).split(',');server.executeBlocking(function(){server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(),+a[0]+(0)+0.5,100,+a[1]+(-90)+0.5,0,25);});return 'THERE '+a;})()
+wait 160
+shot swamp-side
+expect ^THERE :: (function(){var a=String(Java.type('java.lang.System').getProperty('lc.place')).split(',');server.executeBlocking(function(){server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(),+a[0]+(0)+0.5,72,+a[1]+(-30)+0.5,0,12);});return 'THERE '+a;})()
+wait 160
+shot swamp-near
+expect ^PLACE -?\d :: (function(){var out='PLACE none';server.executeBlocking(function(){var J=Java.type,l=server.overworld(),s=l.getChunkSource(),src=s.getGenerator().getBiomeSource(),smp=s.randomState().sampler(),best=null,is=function(x,z){return /abyssalcraft:.*darklands.*mountain/.test(String(src.getNoiseBiome(x,16,z,smp).unwrapKey().get().location()));};for(var r=0;r<=60&&best==null;r++)for(var x=-r;x<=r&&best==null;x++)for(var z=-r;z<=r;z+=(Math.abs(x)==r?1:Math.max(1,2*r))){var a=x*48,b=z*48;if(is(a,b)&&is(a+20,b)&&is(a-20,b)&&is(a,b+20)&&is(a,b-20)){best=[a*4,b*4];break;}}if(best==null)return;J('java.lang.System').setProperty('lc.place',best[0]+','+best[1]);out='PLACE '+best[0]+' '+best[1];});return out;})()
+expect ^THERE :: (function(){var a=String(Java.type('java.lang.System').getProperty('lc.place')).split(',');server.executeBlocking(function(){server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(),+a[0]+(0)+0.5,190,+a[1]+(0)+0.5,0,90);});return 'THERE '+a;})()
+wait 500
+expect within 55 ^GROUND columns [1-9]\d* :: (function(){var r='';server.executeBlocking(function(){var J=Java.type,P=J('net.minecraft.core.BlockPos'),T=J('net.minecraft.world.level.levelgen.Heightmap').Types,R=J('net.minecraft.core.registries.BuiltInRegistries'),l=server.overworld(),a=String(J('java.lang.System').getProperty('lc.place')).split(','),cx=+a[0],cz=+a[1],n=0,wet=0,ys=[],plants={};for(var x=cx-120;x<=cx+120;x+=3)for(var z=cz-120;z<=cz+120;z+=3){var f=l.getHeight(T.OCEAN_FLOOR,x,z),y=l.getHeight(T.WORLD_SURFACE,x,z),b=String(l.getBiome(new P(x,y,z)).unwrapKey().get().location());if(!/abyssalcraft:.*darklands.*mountain/.test(b))continue;n++;ys.push(f-1);if(!l.getFluidState(new P(x,62,z)).isEmpty())wet++;var t=String(R.BLOCK.getKey(l.getBlockState(new P(x,y-1,z)).getBlock()));plants[t]=(plants[t]||0)+1;}ys.sort(function(p,q){return p-q;});r='GROUND columns '+n+' y '+ys[n/10|0]+' '+ys[n/2|0]+' '+ys[n*9/10|0]+' water at 62 '+(100*wet/Math.max(1,n)).toFixed(1)+' % tops '+JSON.stringify(plants);});return r;})()
+shot mountains-above
+expect ^THERE :: (function(){var a=String(Java.type('java.lang.System').getProperty('lc.place')).split(',');server.executeBlocking(function(){server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(),+a[0]+(0)+0.5,100,+a[1]+(-90)+0.5,0,25);});return 'THERE '+a;})()
+wait 160
+shot mountains-side
+expect ^THERE :: (function(){var a=String(Java.type('java.lang.System').getProperty('lc.place')).split(',');server.executeBlocking(function(){server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(),+a[0]+(0)+0.5,125,+a[1]+(-30)+0.5,0,12);});return 'THERE '+a;})()
+wait 160
+shot mountains-near

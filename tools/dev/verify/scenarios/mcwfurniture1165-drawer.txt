@@ -1,0 +1,36 @@
+# Macaw's Furniture 1.16.5: about 290 storage blocks share a tile type that lists only the oak wardrobe (see ie1165-reinforced-crate). The oak wardrobe is
+# the control, the spruce drawer one of the others.
+# judge: a wardrobe and a drawer, both drawn
+mods: 1.16.5 mcw-furniture
+cmd /fill -6 148 -6 6 148 6 minecraft:stone
+cmd /fill -6 149 -6 6 156 6 minecraft:air
+cmd /gamemode survival @s
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /clear @s
+cmd /give @s mcwfurnitures:oak_wardrobe
+cmd /give @s mcwfurnitures:spruce_drawer
+cmd /tp @s -0.5 149 0.5 180 40
+wait 20
+slot 0
+use
+wait 10
+cmd /tp @s 1.5 149 0.5 180 40
+wait 20
+slot 1
+use
+wait 20
+expect ^TILES oak_wardrobe:same,level spruce_drawer:same,level$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get: function(){try{var l=server.overworld(),B=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK;var r='TILES';for(var x=-3;x<=3;x++)for(var z=-4;z<=0;z++){var p=new B(x,149,z),s=l.getBlockState(p);if(s.isAir()||String(R.getKey(s.getBlock()).getNamespace())!='mcwfurnitures')continue;var n=R.getKey(s.getBlock()).getPath(),a=l.getBlockEntity(p);var b=l.getBlockEntity(p);r+=' '+n+':'+(a!=null&&a===b?'same':'new')+','+(a!=null&&a.getLevel()!=null?'level':'nolevel');}return r;}catch(e){return 'err '+e;}}})).join()
+expect ^PUT 2$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get: function(){try{var l=server.overworld(),B=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK;var I=Java.type('net.minecraft.world.item.ItemStack'),S=Java.type('net.minecraft.world.item.Items'),c=0;for(var x=-3;x<=3;x++)for(var z=-4;z<=0;z++){var p=new B(x,149,z),s=l.getBlockState(p);if(s.isAir()||String(R.getKey(s.getBlock()).getNamespace())!='mcwfurnitures')continue;var n=R.getKey(s.getBlock()).getPath(),a=l.getBlockEntity(p);a.setItem(0,new I(S.DIAMOND,3));a.setChanged();c++;}return 'PUT '+c;}catch(e){return 'err '+e;}}})).join()
+expect ^HELD oak_wardrobe:3xdiamond spruce_drawer:3xdiamond$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get: function(){try{var l=server.overworld(),B=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK;var r='HELD';for(var x=-3;x<=3;x++)for(var z=-4;z<=0;z++){var p=new B(x,149,z),s=l.getBlockState(p);if(s.isAir()||String(R.getKey(s.getBlock()).getNamespace())!='mcwfurnitures')continue;var n=R.getKey(s.getBlock()).getPath(),a=l.getBlockEntity(p);var t=a.getItem(0);r+=' '+n+':'+t.getCount()+'x'+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(t.getItem()).getPath();}return r;}catch(e){return 'err '+e;}}})).join()
+cmd /fill -3 149 -3 3 149 -3 minecraft:stone keep
+wait 20
+shot mcwfurniture1165-drawer
+reload
+wait 60
+# after leaving the world and coming back
+expect ^HELD oak_wardrobe:3xdiamond spruce_drawer:3xdiamond$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get: function(){try{var l=server.overworld(),B=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK;var r='HELD';for(var x=-3;x<=3;x++)for(var z=-4;z<=0;z++){var p=new B(x,149,z),s=l.getBlockState(p);if(s.isAir()||String(R.getKey(s.getBlock()).getNamespace())!='mcwfurnitures')continue;var n=R.getKey(s.getBlock()).getPath(),a=l.getBlockEntity(p);var t=a.getItem(0);r+=' '+n+':'+t.getCount()+'x'+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(t.getItem()).getPath();}return r;}catch(e){return 'err '+e;}}})).join()
+expect ^TILES oak_wardrobe:same,level spruce_drawer:same,level$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get: function(){try{var l=server.overworld(),B=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK;var r='TILES';for(var x=-3;x<=3;x++)for(var z=-4;z<=0;z++){var p=new B(x,149,z),s=l.getBlockState(p);if(s.isAir()||String(R.getKey(s.getBlock()).getNamespace())!='mcwfurnitures')continue;var n=R.getKey(s.getBlock()).getPath(),a=l.getBlockEntity(p);var b=l.getBlockEntity(p);r+=' '+n+':'+(a!=null&&a===b?'same':'new')+','+(a!=null&&a.getLevel()!=null?'level':'nolevel');}return r;}catch(e){return 'err '+e;}}})).join()
+logabsent Trying to set block entity
+logabsent Exception while updating neighbours
+logabsent Skipping BlockEntity

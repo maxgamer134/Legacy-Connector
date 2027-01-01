@@ -1,0 +1,28 @@
+# KyleBeep/Legacy-Connector#161, SRParasites 1.9.21 (1.12.2): the Feral Wolf has no model, and /kill does not remove it.
+# judge: -wolf: a white box, as in 1.12.2: this version ships no renderer, model or texture for it (1.10.9 does). The KILLED step is the second half.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh draw161-parasites
+failures: all
+mods: 1.12.2 SRParasites-1.12.2v1.9.21
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+# the test world is peaceful, which removes every hostile mob in the tick after it is put there
+cmd /difficulty normal
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -14 148 -6 14 148 14 minecraft:stone
+cmd /fill -14 149 -6 14 156 14 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+wait 60
+js dS=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p.serverLevel(),p));}catch(e){o='error '+e;}});log.info('DRAW '+o);return o;}; 'ready'
+js dReg=Java.type('net.minecraft.core.registries.BuiltInRegistries');dRL=Java.type('net.minecraft.resources.ResourceLocation');dHand=Java.type('net.minecraft.world.InteractionHand').MAIN_HAND;dPos=Java.type('net.minecraft.core.BlockPos');dIds=function(r,re){var l=[];var it=r.keySet().iterator();while(it.hasNext()){var k=String(it.next().toString());if(re.test(k))l.push(k);}l.sort();return l;}; 'ready'
+js dMobs=function(re,n){return dS(function(w,p){var l=dIds(dReg.ENTITY_TYPE,re),ok=0;for(var i=0;i<l.length&&i<n;i++){var e=dReg.ENTITY_TYPE.get(dRL.parse(l[i])).create(w);if(e==null)continue;e.moveTo(-4.5+i*3,149,8.5,180,0);try{e.setNoAi(true);}catch(x){}try{e.setPersistenceRequired();}catch(x){}try{e.finalizeSpawn(w,w.getCurrentDifficultyAt(e.blockPosition()),Java.type('net.minecraft.world.entity.MobSpawnType').COMMAND,null);}catch(x){}if(w.addFreshEntity(e))ok++;}return 'MOBS '+ok+' '+l.slice(0,n).join(' ');});}; 'ready'
+expect ^MOBS [1-9] :: dMobs(/^srparasites:.*(fer_?wolf|sim_?wolf)/,3)
+wait 20
+expect ^ALIVE [1-9] :: dS(function(w,p){var n=0;var it=w.getAllEntities().iterator();while(it.hasNext()){var e=it.next();if(e instanceof Java.type('net.minecraft.world.entity.LivingEntity')&&e!=p&&e.isAlive())n++;}return 'ALIVE '+n;})
+shot draw161-wolf
+cmd /kill @e[type=!player]
+wait 40
+expect ^LEFT 0 :: dS(function(w,p){var n=0,r='';var it=w.getAllEntities().iterator();while(it.hasNext()){var e=it.next(),k=dReg.ENTITY_TYPE.getKey(e.getType()).toString();if(/wolf/.test(k)&&e.isAlive()){n++;r+=' '+k;}}return 'LEFT '+n+r;})

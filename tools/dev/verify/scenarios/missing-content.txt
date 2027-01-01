@@ -1,0 +1,41 @@
+# A world whose mods are gone is asked about before it opens, as Forge did up to 1.15.2 (core/WorldQuestion). Two runs on one kept world, both with
+# VERIFY_EXTRA=-PworldQuestion=ask (test runs answer the question beforehand otherwise):
+#   1. missing-content-save: a world with a chest of Iron Chests (1.7.10) and a drawer of Storage Drawers (1.12.2), saved as "lcgone"
+#   2. copy <game folder of 1>/saves into the game folder of missing-content (both under VERIFY_CLIENT_DIR), then VERIFY_KEEP_SAVES=1 missing-content:
+#      without the two mods
+mods: 1.7.10 Ganys Surface-1.12.8
+world: minecraft:flat
+wait 20
+js var G = Java.type("net.minecraft.client.gui.screens.GenericMessageScreen"); var C = Java.type("net.minecraft.network.chat.Component"); var T = Java.type("net.minecraft.client.gui.screens.TitleScreen"); mc.level.disconnect(); mc.disconnect(new G(C.translatable("menu.savingLevel"))); mc.setScreen(new T()); "left"
+expect true :: String(mc.level == null && mc.getSingleplayerServer() == null)
+wait 40
+js java.lang.System.setProperty("lc.files", (function(){var F=Java.type("java.nio.file.Files"),A=Java.type("java.util.Arrays");var w=mc.getLevelSource().getBaseDir().resolve("lcgone");var s=F.walk(w),n=0,h=0;s.sorted().filter(function(p){return F.isRegularFile(p)&&!String(p.getFileName()).equals("session.lock");}).forEach(function(p){n++;h=(h*31+A.hashCode(F.readAllBytes(p))+p.toString().hashCode())%1000000007;});s.close();return n+"/"+h;})()); java.lang.System.setProperty("lc.zips", String((function(){var f=mc.getLevelSource().getBackupPath().toFile().list();var n=0;if(f!=null)for(var i=0;i<f.length;i++)if(String(f[i]).indexOf("lcgone")>=0)n++;return n;})()))
+js mc.createWorldOpenFlows().openWorld("lcgone", function () { mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.TitleScreen"))()); })
+wait 10
+expect ^WorldQuestionScreen$ :: String(mc.screen==null?"none":mc.screen.getClass().getSimpleName())
+shot missing-question
+js (function(){var b=[];mc.screen.children().forEach(function(c){if(c instanceof Java.type("net.minecraft.client.gui.components.Button"))b.push(c);});b[1].onPress();return "pressed";})()
+wait 10
+expect ^TitleScreen$ :: String(mc.screen==null?"none":mc.screen.getClass().getSimpleName())
+shot missing-cancelled
+# not a byte of the world changed (session.lock is the game's own), no backup, and it is not locked
+expect ^same$ :: (function(){var F=Java.type("java.nio.file.Files"),A=Java.type("java.util.Arrays");var w=mc.getLevelSource().getBaseDir().resolve("lcgone");var s=F.walk(w),n=0,h=0;s.sorted().filter(function(p){return F.isRegularFile(p)&&!String(p.getFileName()).equals("session.lock");}).forEach(function(p){n++;h=(h*31+A.hashCode(F.readAllBytes(p))+p.toString().hashCode())%1000000007;});s.close();return n+"/"+h;})()==java.lang.System.getProperty("lc.files")?"same":"changed"
+expect ^true$ :: String((function(){var f=mc.getLevelSource().getBackupPath().toFile().list();var n=0;if(f!=null)for(var i=0;i<f.length;i++)if(String(f[i]).indexOf("lcgone")>=0)n++;return n;})()==Number(java.lang.System.getProperty("lc.zips")))
+js mc.createWorldOpenFlows().openWorld("lcgone", function () { mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.TitleScreen"))()); })
+wait 10
+expect ^WorldQuestionScreen$ :: String(mc.screen==null?"none":mc.screen.getClass().getSimpleName())
+js (function(){var b=[];mc.screen.children().forEach(function(c){if(c instanceof Java.type("net.minecraft.client.gui.components.Button"))b.push(c);});b[0].onPress();return "pressed";})()
+expect Player :: mc.player == null ? "none" : "Player"
+wait 60
+shot missing-continued
+expect ^true$ :: String((function(){var f=mc.getLevelSource().getBackupPath().toFile().list();var n=0;if(f!=null)for(var i=0;i<f.length;i++)if(String(f[i]).indexOf("lcgone")>=0)n++;return n;})()==Number(java.lang.System.getProperty("lc.zips"))+1)
+expect (?i)^Block.minecraft:air. Block.minecraft:air.$ :: (function(){var out="";server.executeBlocking(function(){var B=Java.type("net.minecraft.core.BlockPos");var l=server.overworld();out=String(l.getBlockState(new B(3,-59,3)).getBlock())+" "+String(l.getBlockState(new B(5,-59,3)).getBlock());});return out;})()
+# asked once
+expect ok :: (server.executeBlocking(function () { server.saveEverything(false, true, true); }), "ok")
+js var G = Java.type("net.minecraft.client.gui.screens.GenericMessageScreen"); var C = Java.type("net.minecraft.network.chat.Component"); var T = Java.type("net.minecraft.client.gui.screens.TitleScreen"); mc.level.disconnect(); mc.disconnect(new G(C.translatable("menu.savingLevel"))); mc.setScreen(new T()); "left"
+expect true :: String(mc.level == null && mc.getSingleplayerServer() == null)
+wait 40
+js mc.createWorldOpenFlows().openWorld("lcgone", function () { mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.TitleScreen"))()); })
+expect Player :: mc.player == null ? "none" : "Player"
+wait 20
+shot missing-again

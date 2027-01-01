@@ -1,0 +1,40 @@
+# Meet Your Fight: using the fossil bait up summons Swampjaw with its boss bar; Bellringer and Dame Fortuna are drawn.
+failures: all
+mods: 1.20.1 meetyourfight-1.20.1-1.6.2
+mods: . curios-neoforge-9.5.1
+world: minecraft:flat
+expect ^LOADED true true$ :: 'LOADED'+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('meetyourfight')+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('curios')
+cmd /gamemode creative @s
+cmd /fill -12 148 -12 12 148 12 minecraft:smooth_stone
+cmd /fill -12 149 -12 12 158 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 15
+cmd /clear @s
+wait 20
+cmd /difficulty easy
+cmd /time set midnight
+cmd /give @s meetyourfight:fossil_bait 1
+wait 10
+expect ^HAS meetyourfight:fossil_bait :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var s=mc.player.getInventory(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');for(var i=0;i<s.getContainerSize();i++)if(''+BR.ITEM.getKey(s.getItem(i).getItem())=='meetyourfight:fossil_bait')return 'HAS meetyourfight:fossil_bait '+i;return 'MISSING';}catch(e){return 'ERR '+e;}}})).get()
+slot 0
+holduse 40
+wait 40
+expect ^ALIVE meetyourfight:swampjaw :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var i=p.serverLevel().getAllEntities().iterator();while(i.hasNext()){var e=i.next();if(''+BR.ENTITY_TYPE.getKey(e.getType())=='meetyourfight:swampjaw')return 'ALIVE meetyourfight:swampjaw '+e.getHealth()+' '+e.tickCount;}return 'GONE';}catch(e){return 'ERR '+e;}}})).get()
+expect ^BARS [1-9] :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{function f(o,n){for(var t=o.getClass();t!=null;t=t.getSuperclass()){try{var x=t.getDeclaredField(n);x.setAccessible(true);return x.get(o);}catch(e){}}throw 'no field '+n;}return 'BARS '+f(mc.gui.getBossOverlay(),'events').size();}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+shot swampjaw
+cmd /kill @e[type=!player]
+wait 40
+cmd /summon meetyourfight:bellringer -1.5 149 5.5 {NoAI:1b,Rotation:[180f,0f]}
+wait 30
+expect ^SEEN meetyourfight:bellringer [1-9] :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,i=mc.level.entitiesForRendering().iterator(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');while(i.hasNext())if(''+BR.ENTITY_TYPE.getKey(i.next().getType())=='meetyourfight:bellringer')n++;return 'SEEN meetyourfight:bellringer '+n;}catch(e){return 'ERR '+e;}}})).get()
+cmd /summon meetyourfight:dame_fortuna 2.5 149 5.5 {NoAI:1b,Rotation:[180f,0f]}
+wait 30
+expect ^SEEN meetyourfight:dame_fortuna [1-9] :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var n=0,i=mc.level.entitiesForRendering().iterator(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');while(i.hasNext())if(''+BR.ENTITY_TYPE.getKey(i.next().getType())=='meetyourfight:dame_fortuna')n++;return 'SEEN meetyourfight:dame_fortuna '+n;}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+shot bellringer-fortuna
+cmd /give @s meetyourfight:cocktail_cutlass 1
+wait 10
+expect ^HAS meetyourfight:cocktail_cutlass :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var s=mc.player.getInventory(),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');for(var i=0;i<s.getContainerSize();i++)if(''+BR.ITEM.getKey(s.getItem(i).getItem())=='meetyourfight:cocktail_cutlass')return 'HAS meetyourfight:cocktail_cutlass '+i;return 'MISSING';}catch(e){return 'ERR '+e;}}})).get()
+logabsent An exception was thrown in the code of legacy 1.20.1 mod
+logabsent NoSuchFieldError
+logabsent NoSuchMethodError

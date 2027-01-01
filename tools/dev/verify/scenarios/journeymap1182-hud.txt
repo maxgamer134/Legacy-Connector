@@ -1,0 +1,13 @@
+# 1.18.2 HUD layer events name one vanilla element each: JourneyMap moves the potion icons beside its minimap (a translated pose between the layer's
+# pre and post event) and once moved the whole HUD, because every vanilla element was the same object.
+# judge: crosshair and hotbar in the middle, the minimap in the top right corner, the speed icon left of it.
+mods: 1.18.2 journeymap-1.18.2
+wait 60
+cmd /gamemode creative @s
+cmd /fill -6 148 -6 6 148 6 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /effect give @s minecraft:speed 300
+expect ^listening$ :: (function(){ var r='?'; mc.executeBlocking(function(){ try { var m=new (Java.type('java.util.LinkedHashMap'))(); Java.type('java.lang.System').getProperties().put('lc.hud', m); var C=Java.type('java.util.function.Consumer'), P=Java.type('net.neoforged.bus.api.EventPriority'), bus=Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS; function off(e){ var p=e.getGuiGraphics().pose().last().pose(); return p.m30().toFixed(0)+','+p.m31().toFixed(0); } function add(cls, n, pr){ bus.addListener(pr, true, Java.type(cls).class, new C(function(e){ var k=n+(e.getName?' '+e.getName().getPath():''); if (e.isCanceled && e.isCanceled()) k+=' CANCELLED'; m.put(k, off(e)); })); } add('net.neoforged.neoforge.client.event.RenderGuiEvent$Pre','guiPre0',P.HIGHEST); add('net.neoforged.neoforge.client.event.RenderGuiEvent$Pre','guiPre9',P.LOWEST); add('net.neoforged.neoforge.client.event.RenderGuiLayerEvent$Pre','pre0',P.HIGHEST); add('net.neoforged.neoforge.client.event.RenderGuiLayerEvent$Pre','pre9',P.LOWEST); add('net.neoforged.neoforge.client.event.RenderGuiLayerEvent$Post','post9',P.LOWEST); add('net.neoforged.neoforge.client.event.RenderGuiEvent$Post','guiPost9',P.LOWEST); r='listening'; } catch (x) { r='err '+x; } }); return r; })()
+wait 40
+expect ^moved effects$ :: (function(){ var m=Java.type('java.lang.System').getProperties().get('lc.hud'); var out=[]; m.forEach(function(k, v){ if (k.indexOf('pre9 ') == 0 && v != '0,0') out.push(k.substring(5)); }); log.info('HUD ' + m); return 'moved ' + out.join(' '); })()
+shot journeymap1182-hud

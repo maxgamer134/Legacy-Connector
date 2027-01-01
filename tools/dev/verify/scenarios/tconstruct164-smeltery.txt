@@ -1,0 +1,66 @@
+# Tinkers' Construct EX.30 (1.6.4, #751 item 19): a smeltery from bricks to a cast ingot. Read in the mod: SmelteryLogic wants nine seared bricks as its floor and twelve
+# blocks around an empty 3x3 (the corners do not count), a tank among them; an ore melts into two ingots (288); a faucet moves 144 at a time into the table below it,
+# which makes an ingot in the ingot cast (metalPattern 0). Every block is placed by the player's own use of the item; the ore goes in through the smeltery's screen. The faucet
+# is hung on the drain's side: used on the casting table it would be laid on the table.
+# judge: the smeltery with its front, tank and drain; its screen with the ore and the fuel bar; molten iron inside the smeltery; an iron ingot on the casting table.
+mods: 1.6.4 TConstruct_mc1.6.4_EX.30
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /fill -6 146 -6 6 148 8 minecraft:stone
+cmd /fill -6 149 -6 6 156 8 minecraft:air
+cmd /fill -1 148 1 1 148 3 minecraft:air
+cmd /setblock -1 148 -1 minecraft:air
+cmd /tp @s 0.5 149 -3.5 0 37
+wait 40
+cmd /gamemode survival @s
+cmd /clear @s
+wait 10
+slot 0
+js lcT=Java.type; lcS=lcT("net.minecraft.world.item.ItemStack"); lcI=lcT("net.minecraft.world.item.Items"); lcBP=lcT("net.minecraft.core.BlockPos"); lcBR=lcT("net.minecraft.core.registries.BuiltInRegistries"); lcLS=lcT("legacyconnector.v1_7_10.net.minecraft.item.ItemStack"); lcW=lcT("legacyconnector.v1_7_10.net.minecraft.world.World"); lcDir=lcT("legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection"); lcOn=function(f){var o="";server.executeBlocking(function(){try{o=String(f(server.getPlayerList().getPlayers().get(0)));}catch(x){o="failed "+x;}});return o;}; lcGive=function(p,i,s){p.getInventory().setItem(i,s);p.inventoryMenu.broadcastChanges();return "given "+!s.isEmpty();}; lcTile=function(x,y,z){return lcW.mcc$wrap(server.overworld()).getTileEntity(x,y,z);}; lcId=function(l,x,y,z){return String(lcBR.BLOCK.getKey(l.getBlockState(new lcBP(x,y,z)).getBlock()));}; lcHand=function(p){var s=p.getMainHandItem();return s.isEmpty()?"empty":s.getCount()+" "+lcBR.ITEM.getKey(s.getItem());}; lcTake=function(i){mc.executeBlocking(function(){var m=mc.player.containerMenu;mc.gameMode.handleInventoryMouseClick(m.containerId,i,0,lcT("net.minecraft.world.inventory.ClickType").PICKUP,mc.player);});return "clicked";}; lcPut=function(p,f,m,x,y,z){var l=server.overworld(),H=lcT("net.minecraft.world.InteractionHand").MAIN_HAND,s=lcLS.mcc$toModern(new lcLS(lcT("tconstruct.common.TContent").class.getField(f).get(null),1,m)),on=new lcBP(x,y-1,z);if(l.getBlockState(on).isAir())on=null;if(on==null)return false;p.setItemInHand(H,s);p.gameMode.useItemOn(p,l,s,H,new (lcT("net.minecraft.world.phys.BlockHitResult"))(new (lcT("net.minecraft.world.phys.Vec3"))(x+0.5,y,z+0.5),lcT("net.minecraft.core.Direction").UP,on,false));return lcId(l,x,y,z).indexOf("tconstruct:")==0;}; lcFaucet=function(p){var l=server.overworld(),H=lcT("net.minecraft.world.InteractionHand").MAIN_HAND,s=lcLS.mcc$toModern(new lcLS(lcT("tconstruct.common.TContent").class.getField("searedBlock").get(null),1,1)),on=new lcBP(-1,149,0);p.setItemInHand(H,s);p.gameMode.useItemOn(p,l,s,H,new (lcT("net.minecraft.world.phys.BlockHitResult"))(new (lcT("net.minecraft.world.phys.Vec3"))(-0.5,149.5,0),lcT("net.minecraft.core.Direction").NORTH,on,false));return lcId(l,-1,149,-1).indexOf("tconstruct:")==0;}; lcCtl=function(){return lcTile(0,149,0);}; lcMolten=function(){var o=[],m=lcCtl().moltenMetal;for(var i=0;i<m.size();i++)o.push(m.get(i).getFluid().getName()+" "+m.get(i).amount);return o.length==0?"nothing":o.join(", ");}; "ready"
+expect ^bricks 18 of 18$ :: lcOn(function(p){var b=[[-1,148,1],[-1,148,2],[-1,148,3],[0,148,1],[0,148,2],[0,148,3],[1,148,1],[1,148,2],[1,148,3],[-1,149,4],[0,149,4],[1,149,4],[-2,149,1],[-2,149,2],[-2,149,3],[2,149,1],[2,149,2],[2,149,3]],n=0;for(var i=0;i<b.length;i++)if(lcPut(p,"smeltery",2,b[i][0],b[i][1],b[i][2]))n++;return "bricks "+n+" of "+b.length;})
+expect ^drain true tank true table true faucet true controller true$ :: lcOn(function(p){return "drain "+lcPut(p,"smeltery",1,-1,149,0)+" tank "+lcPut(p,"lavaTank",0,1,149,0)+" table "+lcPut(p,"searedBlock",0,-1,148,-1)+" faucet "+lcFaucet(p)+" controller "+lcPut(p,"smeltery",0,0,149,0);})
+cmd /clear @s
+wait 5
+cmd /item replace entity @s hotbar.0 with minecraft:lava_bucket
+wait 10
+useat 1 149 0
+wait 10
+cmd /item replace entity @s hotbar.0 with minecraft:lava_bucket
+wait 10
+useat 1 149 0
+wait 60
+expect ^valid true layers 1 hand 1 minecraft:bucket$ :: lcOn(function(p){return "valid "+lcCtl().validStructure+" layers "+lcCtl().layers+" hand "+lcHand(p);})
+shot tc164-smeltery
+cmd /item replace entity @s hotbar.0 with minecraft:iron_ore
+wait 10
+useat 0 149 0
+wait 20
+expect ^slots 45$ :: lcOn(function(p){return "slots "+p.containerMenu.slots.size();})
+js lcTake(36)
+wait 5
+js lcTake(0)
+wait 20
+shot tc164-smeltery-gui
+close
+expect within 300 ^iron.molten 288$ :: lcOn(function(p){return lcMolten();})
+cmd /tp @s 0.5 152 -0.5 0 60
+cmd /setblock 0 151 -1 minecraft:glass
+wait 20
+shot tc164-molten
+cmd /tp @s -0.5 149 -3.5 0 25
+wait 20
+expect ^given true$ :: lcOn(function(p){return lcGive(p,0,lcLS.mcc$toModern(new lcLS(lcT("tconstruct.common.TContent").metalPattern,1,0)));})
+wait 5
+useat -1 148 -1
+wait 10
+expect ^cast in true hand empty$ :: lcOn(function(p){return "cast in "+(lcTile(-1,148,-1).getStackInSlot(0)!=null)+" hand "+lcHand(p);})
+useat -1 149 -1
+wait 200
+expect ^iron.molten 144, table 1 iron_ingot$ :: lcOn(function(p){var s=lcTile(-1,148,-1).getStackInSlot(1),m=s==null?null:lcLS.mcc$toModern(s);return lcMolten()+", table "+(m==null?"empty":m.getCount()+" "+lcBR.ITEM.getKey(m.getItem()).getPath());})
+shot tc164-cast
+useat -1 148 -1
+wait 20
+expect ^ingots 1$ :: lcOn(function(p){return "ingots "+p.getInventory().countItem(lcI.IRON_INGOT);})
+logabsent NullPointerException

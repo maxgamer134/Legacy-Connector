@@ -12,7 +12,16 @@ cmd /summon tconstruct:terracube 0.5 149 4.5 {NoAI:1b,Size:1}
 cmd /setblock 2 149 3 minecraft:skeleton_skull
 wait 40
 expect ^terracube$ :: (function(){ var it = mc.level.entitiesForRendering().iterator(); while (it.hasNext()) { var e = it.next(); if (String(Java.type('net.minecraft.world.entity.EntityType').getKey(e.getType())) == 'tconstruct:terracube') return 'terracube'; } return 'none'; })()
+cmd /gamemode survival
+wait 20
 shot tconstruct1165-render
+# Mantle draws the player's hearts itself in the HEALTH event, from the icon sheet Forge 36 had bound before it posted the event
+# (LegacyHudIcons): ten full red hearts; cells of another texture without it
+expect ^red hearts 10$ :: (function(){var out='ERR not run';mc.executeBlocking(function(){try{var img=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget());var s=mc.getWindow().getGuiScale();var px=function(x,y){return img.getPixelRGBA(Math.floor((x+0.5)*s),Math.floor((y+0.5)*s));};var w=mc.getWindow().getGuiScaledWidth(),h=mc.getWindow().getGuiScaledHeight(),n=0;for(var i=0;i<10;i++){var ok=true;[[2,3],[4,4],[4,6]].forEach(function(p){var c=px(Math.floor(w/2)-91+i*8+p[0],h-39+p[1]);if((c&255)<150||((c>>8)&255)>90||((c>>16)&255)>90)ok=false;});if(ok)n++;}out='red hearts '+n;img.close();}catch(e){out='ERR '+e;}});return out;})()
+# Forge 36 posted the hearts event only where it drew hearts: none in creative
+cmd /gamemode creative
+wait 10
+expect ^red hearts 0$ :: (function(){var out='ERR not run';mc.executeBlocking(function(){try{var img=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget());var s=mc.getWindow().getGuiScale();var px=function(x,y){return img.getPixelRGBA(Math.floor((x+0.5)*s),Math.floor((y+0.5)*s));};var w=mc.getWindow().getGuiScaledWidth(),h=mc.getWindow().getGuiScaledHeight(),n=0;for(var i=0;i<10;i++){var ok=true;[[2,3],[4,4],[4,6]].forEach(function(p){var c=px(Math.floor(w/2)-91+i*8+p[0],h-39+p[1]);if((c&255)<150||((c>>8)&255)>90||((c>>16)&255)>90)ok=false;});if(ok)n++;}out='red hearts '+n;img.close();}catch(e){out='ERR '+e;}});return out;})()
 logabsent No model for layer
 logabsent threw in its FMLClientSetupEvent handler
 logabsent renderer factory for

@@ -1,0 +1,5 @@
+{"suite": "framedblocks1192-plates",
+ "jars": [
+  {"line": ["1.19.2", "FramedBlocks-6.8.6"], "file": "FramedBlocks-6.8.6.jar", "project": "wbgfS34j", "version": "6MJCf25K", "size": 2875336, "sha1": "5376aeefe2c736dcae7f3ba6d641580b8f49c4f3", "sha512": "0fb2ee16cd1c672f5f8d8281021c750b0d25d10435098d8d6b2a6fe0b9ca0061e019e147d04faf0d2e6407b3d401d9017d480a5fef439b8799aee9e440cf4ed4", "url": "https://cdn.modrinth.com/data/wbgfS34j/versions/6MJCf25K/FramedBlocks-6.8.6.jar"}
+ ],
+ "missing": []}

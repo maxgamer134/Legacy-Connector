@@ -1,0 +1,7 @@
+{"suite": "unidict1122-villager-trades",
+ "jars": [
+  {"line": ["1.12.2", "UniDict-1.12.2-3.0.10"], "file": "UniDict-1.12.2-3.0.10.jar", "project": "deXLECwV", "version": "ZSlQ1mMH", "size": 225385, "sha1": "2b72e49682aca50fa55522c5080f2ba20173c565", "sha512": "68673583b44dc7287ea35c83202908b87d346fa31ca18c9e351f0b928e8fc7a55b664c0c18f7c6847a7d27040207993ba9d7a44ec274aaf4bfe73ac2c679c502", "url": "https://cdn.modrinth.com/data/deXLECwV/versions/ZSlQ1mMH/UniDict-1.12.2-3.0.10.jar"},
+  {"line": ["1.12.2", "WanionLib-1.12.2"], "file": "WanionLib-1.12.2-2.91.jar", "project": "U90pf4L4", "version": "3a3PhVbx", "size": 223035, "sha1": "68196be7d926aee4fe8b5c0d535909c5b2ce3f2c", "sha512": "887255944be7b87939c7e77efbe445caf9a36ddf74c5cde0bb8837956d442e7e315b79c2d7537c4c247b4390e42ec19405f6e81cfabbeadcb507077f47a91ef5", "url": "https://cdn.modrinth.com/data/U90pf4L4/versions/3a3PhVbx/WanionLib-1.12.2-2.91.jar"},
+  {"line": [".", "ImmersiveEngineering-1.21.1"], "file": "ImmersiveEngineering-1.21.1-12.4.2-194.jar", "project": "tIm2nV03", "version": "uNRARSH2", "size": 14232121, "sha1": "a4e90c2df8009040f6d022433c5d76635944dd59", "sha512": "862523e84747a8b7eaa65f9b3c337fa832ef9efd0545c27f68e350e01f482c7a1242d0e4bdc2caff3d7eb033508b43a353fcd7150c9b544d0c05765ca2a551b3", "url": "https://cdn.modrinth.com/data/tIm2nV03/versions/uNRARSH2/ImmersiveEngineering-1.21.1-12.4.2-194.jar"}
+ ],
+ "missing": []}

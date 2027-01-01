@@ -1,0 +1,24 @@
+# A 1.12.2 item with an entity of its own (Item.createEntity: Draconic Evolution's persistent items): dropped it is that one entity, and lava does not hurt it.
+# judge (ownitems-drops1122): an item lies in the lava pit.
+# No Redstone Flux jar: the layer never loads it, its own copy of that API stands in. Exact files: Draconic Evolution wants BrandonsCore 2.4.19 or later.
+mods: 1.12.2 Draconic-Evolution-1.12.2-2.3.28.354-universal.jar
+mods: 1.12.2 BrandonsCore-1.12.2-2.4.20.162-universal.jar
+mods: 1.12.2 CodeChickenLib-1.12.2-3.2.3.358-universal.jar
+cmd /gamerule fallDamage false
+cmd /gamerule doMobSpawning false
+cmd /gamerule doFireTick false
+cmd /fill -8 148 -8 8 148 8 minecraft:stone
+cmd /fill -8 149 -8 8 155 8 minecraft:air
+cmd /fill 2 149 2 4 151 4 minecraft:stone
+cmd /fill 3 149 3 3 151 3 minecraft:air
+cmd /setblock 3 149 3 minecraft:lava
+cmd /tp @s 0.5 152 -6.5 0 25
+wait 20
+# the item says it has an entity of its own: the dropped stack is replaced by exactly one, which lava does not hurt; the stick beside it burns
+expect ^DROP true true$ :: (function(){var r="DROP";server.executeBlocking(function(){try{var W2=function(e){return Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122").wrap(e);};var R=Java.type("net.minecraft.core.registries.BuiltInRegistries").ITEM,S=Java.type("net.minecraft.world.item.ItemStack"),it=R.iterator(),st=null;while(it.hasNext()&&st==null){var i=it.next();if(R.getKey(i).getNamespace()!="draconicevolution")continue;var s=new S(i),l=Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122").fromModern(s);if(l==null||!l.getItem().hasCustomEntity(l))continue;var L=new (Java.type("net.minecraft.world.entity.item.ItemEntity"))(server.overworld(),0,300,0,s);var made=l.getItem().createEntity(Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122").wrap(server.overworld()),W2(L),l);if(made!=null&&made.getClass().getSimpleName()=="EntityPersistentItem")st=s;}var IE=Java.type("net.minecraft.world.entity.item.ItemEntity");if(st==null)r+=" none";else{st.setCount(1);var a=new IE(server.overworld(),3.5,150.5,3.5,st);a.setDeltaMovement(0,0,0);var b=new IE(server.overworld(),3.5,150.5,3.5,new S(Java.type("net.minecraft.world.item.Items").STICK,2));b.setDeltaMovement(0,0,0);r+=" "+server.overworld().addFreshEntity(b);server.overworld().addFreshEntity(a);r+=" "+a.isRemoved();}}catch(x){r+=" err "+x;}});log.info(r);return r;})()
+wait 10
+expect ^OWN own=1 plain=0 EntityPersistentItem n=1$ :: (function(){var r="OWN";server.executeBlocking(function(){try{var W2=null,it=server.overworld().getAllEntities().iterator(),own=0,plain=0,stick=0,k="";while(it.hasNext()){var m=it.next();if(!(m instanceof (Java.type("net.minecraft.world.entity.item.ItemEntity"))))continue;if(m.getClass().getSimpleName()=="ItemHost1122"){own++;k=" "+m.mcc$legacy().getClass().getSimpleName()+" n="+m.getItem().getCount();}else if(m.getItem().getItem()==Java.type("net.minecraft.world.item.Items").STICK)stick++;else plain++;}r+=" own="+own+" plain="+plain+k;}catch(x){r+=" err "+x;}});log.info(r);return r;})()
+wait 200
+expect ^LAVA own=1 plain=0 stick=0 EntityPersistentItem n=1$ :: (function(){var r="LAVA";server.executeBlocking(function(){try{var W2=null,it=server.overworld().getAllEntities().iterator(),own=0,plain=0,stick=0,k="";while(it.hasNext()){var m=it.next();if(!(m instanceof (Java.type("net.minecraft.world.entity.item.ItemEntity"))))continue;if(m.getClass().getSimpleName()=="ItemHost1122"){own++;k=" "+m.mcc$legacy().getClass().getSimpleName()+" n="+m.getItem().getCount();}else if(m.getItem().getItem()==Java.type("net.minecraft.world.item.Items").STICK)stick++;else plain++;}r+=" own="+own+" plain="+plain+" stick="+stick+k;}catch(x){r+=" err "+x;}});log.info(r);return r;})()
+shot ownitems-drops1122
+logabsent crashed while ticking|failed while ticking|custom item entity .* (failed|could not)

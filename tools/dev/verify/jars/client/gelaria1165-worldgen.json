@@ -1,0 +1,19 @@
+{
+ "suite": "gelaria1165-worldgen",
+ "jars": [
+  {
+   "line": [
+    "1.16.5",
+    "gelaria-2.0.45"
+   ],
+   "file": "Gelaria-2.0.45-1.16.5.jar",
+   "project": "EkWTDWYp",
+   "version": "BAQ8W74e",
+   "size": 2657744,
+   "sha1": "72290560f7686dfe52a55371308972b211113fdf",
+   "sha512": "49f03a46b2101f8d9091efa4d019e9563c96a588b08348c6d68dd4c7d4d28c0f7c364fc46ae4fab48903046bdfa5b16f9b03b056d70d23e6b686bb7d01af145b",
+   "url": "https://cdn.modrinth.com/data/EkWTDWYp/versions/BAQ8W74e/Gelaria-2.0.45-1.16.5.jar"
+  }
+ ],
+ "missing": []
+}

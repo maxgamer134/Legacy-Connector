@@ -1,0 +1,6 @@
+{"suite": "contentpack1710",
+ "jars": [
+  {"line": ["1.7.10", "lctestcars-1.0"], "file": "lctestcars-1.0.jar", "generator": "gen_content_pack_mod.py", "sha512": "gen_content_pack_mod.py"}
+ ],
+ "data": [{"file": "lc-carpacks.zip", "generator": "gen_content_pack_mod.py"}],
+ "missing": []}

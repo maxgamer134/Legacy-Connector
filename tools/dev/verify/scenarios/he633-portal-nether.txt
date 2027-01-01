@@ -1,0 +1,25 @@
+# #633 HeroesExpansion 1.12.2: the portal device's own portal, leading to another dimension. The device opens its portal 20 blocks above itself; the
+# player who enters it must stand at the destination in the Nether on the server AND on the client (Forge's ITeleporter only moves the player on the
+# server: without the sync the client's confirmation put the player back at the old coordinates in the new dimension).
+# The device closes its portal on its next tick unless it holds a space stone (slot 1) and at least 100 energy, of which it uses 100 a tick: both are
+# given, and DEVICE20 checks 20 ticks later that the portal is still there (the first run of this scenario had neither, so the player fell through air).
+# The traveller is sent back by the partner portal after 100 ticks, as in the original: the answers have to come before that.
+mods: 1.12.2 LucraftCore-1.12.2
+mods: 1.12.2 HeroesExpansion-1.12.2
+cmd /gamemode creative
+cmd /execute in minecraft:the_nether run forceload add 96 96
+wait 60
+cmd /execute in minecraft:the_nether run fill 98 99 98 103 99 103 minecraft:stone
+cmd /execute in minecraft:the_nether run fill 98 100 98 103 104 103 minecraft:air
+cmd /fill -4 148 -4 4 148 4 minecraft:stone
+cmd /setblock 0 149 0 heroesexpansion:portal_device
+cmd /tp @s 3.5 149 3.5 0 10
+wait 40
+expect ^DEVICE stone=true energy=100000 .*portal=true :: (function(){var r="DEVICE";server.executeBlocking(function(){try{var V=Java.type("legacyconnector.v1_12_2.net.minecraft.util.math.Vec3d"),BP=Java.type("legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos");var D=Java.type("lucraft.mods.heroesexpansion.tileentities.TileEntityPortalDevice$EnumPortalDeviceDestination");var w=Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122").wrap(server.overworld());var te=w.getTileEntity(new BP(0,149,0));te.destination=D.POSITION;te.destinationDim=-1;te.destinationPos=new V(100.5,100,100.5);var I=Java.type("legacyconnector.v1_12_2.net.minecraft.item.Item"),IS=Java.type("legacyconnector.v1_12_2.net.minecraft.item.ItemStack");var stone=new IS(I.getByNameOrId("heroesexpansion:space_stone"));te.setInventorySlotContents(1,stone);te.energyStorage.receiveEnergy(100000,false);r+=" stone="+te.isItemValidForSlot(1,te.getStackInSlot(1))+" energy="+te.energyStorage.getEnergyStored();te.openPortal();var n=0,at="";var it=server.overworld().getAllEntities().iterator();while(it.hasNext()){var e=it.next();if((""+e.getType()).indexOf("heroesexpansion")>=0&&(""+e.getType()).indexOf("portal")>=0){n++;at=" at "+e.position()+" box="+e.getBoundingBox();}}r+=at+" portal="+(n>0);}catch(x){r+=" err "+x;}});log.info(r);return r;})()
+wait 20
+expect ^DEVICE20 opened=true energy=[1-9]\d* portal=true :: (function(){var r="DEVICE20";server.executeBlocking(function(){try{var BP=Java.type("legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos");var te=Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122").wrap(server.overworld()).getTileEntity(new BP(0,149,0));var n=0;var it=server.overworld().getAllEntities().iterator();while(it.hasNext())if((""+it.next().getType()).indexOf("heroesexpansion.portal")>=0)n++;r+=" opened="+te.isPortalOpened()+" energy="+te.energyStorage.getEnergyStored()+" portal="+(n>0);}catch(x){r+=" err "+x;}});log.info(r);return r;})()
+cmd /tp @s 0.5 169.2 0.5 0 10
+wait 40
+expect ^SERVER .*the_nether.*near=true :: (function(){var r="SERVER";server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0);r+=" "+p.level().dimension().location()+" at "+p.position()+" near="+(Math.abs(p.getX()-100.5)<3&&Math.abs(p.getY()-100)<4&&Math.abs(p.getZ()-100.5)<3);});log.info(r);return r;})()
+expect ^CLIENT .*the_nether.*near=true :: (function(){var p=mc.player;var r="CLIENT "+p.level().dimension().location()+" at "+p.position()+" near="+(Math.abs(p.getX()-100.5)<3&&Math.abs(p.getY()-100)<4&&Math.abs(p.getZ()-100.5)<3);log.info(r);return r;})()
+logabsent failed to place

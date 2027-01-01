@@ -73,7 +73,7 @@ function blCounts() {
   } catch (e) { spawner = "unreadable " + e; }
   var listed = "?";
   try {
-    var WB = Java.type("org.kylepitcock.legacyconnector.v1_12_2.bridge.WorldBridge1122");
+    var WB = Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122");
     var LW = Java.type("legacyconnector.v1_12_2.net.minecraft.world.World");
     var w = WB.wrap(lvl);
     var lst = LW.mcc$get$loadedEntityList(w);

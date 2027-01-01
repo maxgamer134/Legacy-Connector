@@ -1,0 +1,5 @@
+{"suite": "real1122-epic-fight",
+ "jars": [
+  {"line": ["1.12.2", "EpicFightMod-1.12.2-2.2.8"], "file": "EpicFightMod-1.12.2-2.2.8.jar", "project": "vu3NZ5Ma", "version": "gDDYyt4W", "size": 2380118, "sha1": "8bea869c6b4d4b965574eafbc52916d9163a5989", "sha512": "efaac6725b90eb7bcde6d139d90d8ee15dc3fa7516e9ba13396b3752a4f11f25f052b06a505954f675154f026e97747a427cb2e51b031ae42fe46e5fad580bf1", "url": "https://cdn.modrinth.com/data/vu3NZ5Ma/versions/gDDYyt4W/EpicFightMod-1.12.2-2.2.8.jar"}
+ ],
+ "missing": []}

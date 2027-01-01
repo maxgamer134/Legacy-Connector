@@ -1,0 +1,1281 @@
+# Members whose shim body was compared with the original by reading both (tools/dev/shim_bodies.py leaves them out).
+# version	Class.method/parameters	verdict (ok, differs = on purpose, fixed)	note
+1.12.2	Container.addSlotToContainer/1	ok	matches, or the modern game does the same
+1.12.2	Container.detectAndSendChanges/0	ok	matches, or the modern game does the same
+1.12.2	Container.mergeItemStack/4	ok	matches, or the modern game does the same
+1.12.2	Container.onContainerClosed/1	ok	matches, or the modern game does the same
+1.12.2	Entity.entityDropItem/2	ok	matches, or the modern game does the same
+1.12.2	Entity.getEntityData/0	ok	matches, or the modern game does the same
+1.12.2	Entity.getEyeHeight/0	ok	matches, or the modern game does the same
+1.12.2	Entity.getHorizontalFacing/0	ok	matches, or the modern game does the same
+1.12.2	Entity.getLookVec/0	ok	matches, or the modern game does the same
+1.12.2	Entity.getName/0	ok	matches, or the modern game does the same
+1.12.2	Entity.getPosition/0	ok	matches, or the modern game does the same
+1.12.2	Entity.isInWater/0	ok	matches, or the modern game does the same
+1.12.2	Entity.isRiding/0	ok	matches, or the modern game does the same
+1.12.2	Entity.isSneaking/0	ok	matches, or the modern game does the same
+1.12.2	Entity.setDead/0	ok	matches, or the modern game does the same
+1.12.2	Entity.setFire/1	ok	matches, or the modern game does the same
+1.12.2	Entity.setLocationAndAngles/5	ok	matches, or the modern game does the same
+1.12.2	Entity.setPosition/3	ok	matches, or the modern game does the same
+1.12.2	Entity.setSize/2	ok	matches, or the modern game does the same
+1.12.2	EntityLivingBase.addPotionEffect/1	ok	matches, or the modern game does the same
+1.12.2	EntityLivingBase.isEntityAlive/0	ok	matches, or the modern game does the same
+1.12.2	EntityLivingBase.setHealth/1	ok	matches, or the modern game does the same
+1.12.2	EntityLivingBase.setHeldItem/2	ok	matches, or the modern game does the same
+1.12.2	EntityLivingBase.swingArm/1	ok	matches, or the modern game does the same
+1.12.2	EntityPlayer.addStat/1	ok	matches, or the modern game does the same
+1.12.2	EntityPlayer.addStat/2	ok	matches, or the modern game does the same
+1.12.2	EntityPlayer.canPlayerEdit/3	ok	matches, or the modern game does the same
+1.12.2	EntityPlayer.dropItem/2	ok	matches, or the modern game does the same
+1.12.2	EntityPlayer.getEyeHeight/0	differs	the modern pose height
+1.12.2	EntityPlayer.getItemStackFromSlot/1	ok	matches, or the modern game does the same
+1.12.2	EntityPlayer.getName/0	ok	matches, or the modern game does the same
+1.12.2	EntityPlayer.sendStatusMessage/2	ok	matches, or the modern game does the same
+1.12.2	InventoryPlayer.addItemStackToInventory/1	ok	matches, or the modern game does the same
+1.12.2	InventoryPlayer.setInventorySlotContents/2	ok	matches, or the modern game does the same
+1.12.2	ItemStack.areItemStackTagsEqual/2	ok	matches, or the modern game does the same
+1.12.2	ItemStack.areItemsEqual/2	ok	matches, or the modern game does the same
+1.12.2	ItemStack.copy/0	ok	matches, or the modern game does the same
+1.12.2	ItemStack.damageItem/2	differs	a held stack wears through the modern hurtAndBreak
+1.12.2	ItemStack.getDisplayName/0	ok	matches, or the modern game does the same
+1.12.2	ItemStack.getItemDamage/0	ok	matches, or the modern game does the same
+1.12.2	ItemStack.getMaxStackSize/0	ok	matches, or the modern game does the same
+1.12.2	ItemStack.getMetadata/0	fixed	asks Item.getMetadata(stack) where a mod class declares it; the layer reads the stored value through mcc$rawDamage()
+1.12.2	ItemStack.grow/1	ok	matches, or the modern game does the same
+1.12.2	ItemStack.isEmpty/0	ok	matches, or the modern game does the same
+1.12.2	ItemStack.isItemEqual/1	ok	matches, or the modern game does the same
+1.12.2	ItemStack.isStackable/0	ok	matches, or the modern game does the same
+1.12.2	ItemStack.setCount/1	ok	matches, or the modern game does the same
+1.12.2	ItemStack.setItemDamage/1	ok	matches, or the modern game does the same
+1.12.2	ItemStack.setStackDisplayName/1	ok	matches, or the modern game does the same
+1.12.2	ItemStack.shrink/1	ok	matches, or the modern game does the same
+1.12.2	ItemStack.splitStack/1	ok	matches, or the modern game does the same
+1.12.2	World.destroyBlock/2	ok	matches, or the modern game does the same
+1.12.2	World.getBiome/1	ok	matches, or the modern game does the same
+1.12.2	World.getEntitiesWithinAABB/2	ok	matches, or the modern game does the same
+1.12.2	World.getSeed/0	fixed	asked the provider's own version
+1.12.2	World.getTileEntity/1	ok	matches, or the modern game does the same
+1.12.2	World.getWorldTime/0	fixed	asked the provider's own version
+1.12.2	World.isAirBlock/1	ok	matches, or the modern game does the same
+1.12.2	World.isBlockLoaded/1	ok	matches, or the modern game does the same
+1.12.2	World.isBlockLoaded/2	ok	matches, or the modern game does the same
+1.12.2	World.isBlockPowered/1	ok	matches, or the modern game does the same
+1.12.2	World.isRaining/0	ok	matches, or the modern game does the same
+1.12.2	World.markBlockRangeForRenderUpdate/2	ok	matches, or the modern game does the same
+1.12.2	World.notifyBlockUpdate/4	ok	matches, or the modern game does the same
+1.12.2	World.notifyNeighborsOfStateChange/3	ok	matches, or the modern game does the same
+1.12.2	World.playEvent/3	ok	matches, or the modern game does the same
+1.12.2	World.playEvent/4	ok	matches, or the modern game does the same
+1.12.2	World.playSound/6	ok	matches, or the modern game does the same
+1.12.2	World.playSound/8	ok	matches, or the modern game does the same
+1.12.2	World.rayTraceBlocks/5	ok	matches, or the modern game does the same
+1.12.2	World.removeTileEntity/1	ok	matches, or the modern game does the same
+1.12.2	World.setBlockState/3	ok	matches, or the modern game does the same
+1.12.2	World.setBlockToAir/1	ok	matches, or the modern game does the same
+1.12.2	World.setWorldTime/1	fixed	asked the provider's own version
+1.12.2	World.spawnEntity/1	ok	matches, or the modern game does the same
+1.12.2	World.spawnParticle/8	ok	matches, or the modern game does the same
+1.12.2	World.updateComparatorOutputLevel/2	ok	matches, or the modern game does the same
+1.7.10	AxisAlignedBB.expand/3	ok	matches, or the modern game does the same
+1.7.10	AxisAlignedBB.intersectsWith/1	ok	matches, or the modern game does the same
+1.7.10	AxisAlignedBB.isVecInside/1	ok	matches, or the modern game does the same
+1.7.10	Block.breakBlock/6	ok	matches, or the modern game does the same
+1.7.10	Block.canBlockStay/4	ok	matches, or the modern game does the same
+1.7.10	Block.canPlaceBlockAt/4	ok	matches, or the modern game does the same
+1.7.10	Block.collisionRayTrace/6	ok	matches, or the modern game does the same
+1.7.10	Block.damageDropped/1	ok	matches, or the modern game does the same
+1.7.10	Block.dropBlockAsItem/5	ok	matches, or the modern game does the same
+1.7.10	Block.dropBlockAsItem/6	ok	matches, or the modern game does the same
+1.7.10	Block.getBlockHardness/4	ok	matches, or the modern game does the same
+1.7.10	Block.getDrops/6	ok	matches, or the modern game does the same
+1.7.10	Block.getItemDropped/3	ok	matches, or the modern game does the same
+1.7.10	Block.harvestBlock/6	ok	matches, or the modern game does the same
+1.7.10	Block.hasTileEntity/0	ok	matches, or the modern game does the same
+1.7.10	Block.hasTileEntity/1	ok	matches, or the modern game does the same
+1.7.10	Block.isAir/4	ok	matches, or the modern game does the same
+1.7.10	Block.isLeaves/4	ok	matches, or the modern game does the same
+1.7.10	Block.isReplaceable/4	ok	matches, or the modern game does the same
+1.7.10	Block.isSideSolid/5	ok	matches, or the modern game does the same
+1.7.10	Block.onBlockActivated/9	ok	matches, or the modern game does the same
+1.7.10	Block.onBlockPlacedBy/6	ok	matches, or the modern game does the same
+1.7.10	Block.removedByPlayer/5	ok	matches, or the modern game does the same
+1.7.10	Block.removedByPlayer/6	ok	matches, or the modern game does the same
+1.7.10	Block.setHardness/1	ok	matches, or the modern game does the same
+1.7.10	Block.setHarvestLevel/2	ok	matches, or the modern game does the same
+1.7.10	Block.setHarvestLevel/3	ok	matches, or the modern game does the same
+1.7.10	Block.setLightOpacity/1	ok	matches, or the modern game does the same
+1.7.10	Block.setResistance/1	ok	matches, or the modern game does the same
+1.7.10	Block.setStepSound/1	ok	matches, or the modern game does the same
+1.7.10	Container.addCraftingToCrafters/1	ok	matches, or the modern game does the same
+1.7.10	Container.addSlotToContainer/1	ok	matches, or the modern game does the same
+1.7.10	Container.detectAndSendChanges/0	ok	matches, or the modern game does the same
+1.7.10	Container.getSlot/1	ok	matches, or the modern game does the same
+1.7.10	Container.mergeItemStack/4	ok	matches, or the modern game does the same
+1.7.10	Container.onContainerClosed/1	ok	matches, or the modern game does the same
+1.7.10	DataWatcher.addObject/2	ok	matches, or the modern game does the same
+1.7.10	DataWatcher.updateObject/2	fixed	the entity is told of its own change
+1.7.10	Entity.addChatMessage/1	ok	matches, or the modern game does the same
+1.7.10	Entity.attackEntityFrom/2	ok	matches, or the modern game does the same
+1.7.10	Entity.entityDropItem/2	fixed	fixed after the comparison
+1.7.10	Entity.getCommandSenderName/0	ok	matches, or the modern game does the same
+1.7.10	Entity.getDistanceSq/3	ok	matches, or the modern game does the same
+1.7.10	Entity.getEntityData/0	ok	matches, or the modern game does the same
+1.7.10	Entity.getEyeHeight/0	ok	matches, or the modern game does the same
+1.7.10	Entity.isBurning/0	ok	matches, or the modern game does the same
+1.7.10	Entity.isEntityAlive/0	ok	matches, or the modern game does the same
+1.7.10	Entity.isInWater/0	ok	matches, or the modern game does the same
+1.7.10	Entity.isSneaking/0	ok	matches, or the modern game does the same
+1.7.10	Entity.playSound/3	ok	matches, or the modern game does the same
+1.7.10	Entity.setDead/0	ok	matches, or the modern game does the same
+1.7.10	Entity.setFire/1	ok	matches, or the modern game does the same
+1.7.10	Entity.setLocationAndAngles/5	ok	matches, or the modern game does the same
+1.7.10	Entity.setPosition/3	ok	matches, or the modern game does the same
+1.7.10	Entity.setSize/2	ok	matches, or the modern game does the same
+1.7.10	EntityAIBase.setMutexBits/1	ok	matches, or the modern game does the same
+1.7.10	EntityAITasks.addTask/2	ok	matches, or the modern game does the same
+1.7.10	EntityAITasks.onUpdateTasks/0	ok	matches, or the modern game does the same
+1.7.10	EntityLivingBase.addPotionEffect/1	ok	matches, or the modern game does the same
+1.7.10	EntityLivingBase.getEquipmentInSlot/1	ok	matches, or the modern game does the same
+1.7.10	EntityLivingBase.getHeldItem/0	ok	matches, or the modern game does the same
+1.7.10	EntityLivingBase.getItemIcon/2	ok	matches, or the modern game does the same
+1.7.10	EntityLivingBase.getMaxHealth/0	ok	matches, or the modern game does the same
+1.7.10	EntityLivingBase.setCurrentItemOrArmor/2	ok	matches, or the modern game does the same
+1.7.10	EntityLivingBase.setPositionAndUpdate/3	ok	matches, or the modern game does the same
+1.7.10	EntityLivingBase.swingItem/0	ok	matches, or the modern game does the same
+1.7.10	EntityPlayer.playSound/3	fixed	fixed after the comparison
+1.7.10	FluidContainerRegistry.fillFluidContainer/2	ok	matches, or the modern game does the same
+1.7.10	FluidContainerRegistry.getFluidForFilledItem/1	ok	matches, or the modern game does the same
+1.7.10	FluidStack.copy/0	ok	matches, or the modern game does the same
+1.7.10	FluidStack.isFluidEqual/1	fixed	a container item is asked what it holds
+1.7.10	FluidStack.loadFluidStackFromNBT/1	ok	matches, or the modern game does the same
+1.7.10	FluidStack.writeToNBT/1	ok	matches, or the modern game does the same
+1.7.10	FluidTank.getFluidAmount/0	ok	matches, or the modern game does the same
+1.7.10	FurnaceRecipes.smelting/0	ok	matches, or the modern game does the same
+1.7.10	InventoryCrafting.getStackInSlot/1	ok	matches, or the modern game does the same
+1.7.10	InventoryPlayer.addItemStackToInventory/1	ok	matches, or the modern game does the same
+1.7.10	InventoryPlayer.getCurrentItem/0	ok	matches, or the modern game does the same
+1.7.10	InventoryPlayer.getItemStack/0	ok	matches, or the modern game does the same
+1.7.10	InventoryPlayer.getSizeInventory/0	ok	matches, or the modern game does the same
+1.7.10	InventoryPlayer.getStackInSlot/1	ok	matches, or the modern game does the same
+1.7.10	InventoryPlayer.setInventorySlotContents/2	ok	matches, or the modern game does the same
+1.7.10	Item.getContainerItem/0	ok	matches, or the modern game does the same
+1.7.10	Item.getContainerItem/1	ok	matches, or the modern game does the same
+1.7.10	Item.getItemFromBlock/1	ok	matches, or the modern game does the same
+1.7.10	Item.getMaxDamage/0	ok	matches, or the modern game does the same
+1.7.10	Item.getMaxDamage/1	ok	matches, or the modern game does the same
+1.7.10	Item.getMaxItemUseDuration/1	ok	matches, or the modern game does the same
+1.7.10	Item.getMetadata/1	ok	matches, or the modern game does the same
+1.7.10	Item.hasContainerItem/0	ok	matches, or the modern game does the same
+1.7.10	Item.hasContainerItem/1	ok	matches, or the modern game does the same
+1.7.10	Item.onItemUse/10	ok	matches, or the modern game does the same
+1.7.10	Item.setHasSubtypes/1	ok	matches, or the modern game does the same
+1.7.10	Item.setMaxDamage/1	ok	matches, or the modern game does the same
+1.7.10	Item.setMaxStackSize/1	ok	matches, or the modern game does the same
+1.7.10	ItemBlock.placeBlockAt/11	ok	matches, or the modern game does the same
+1.7.10	ItemStack.areItemStackTagsEqual/2	ok	matches, or the modern game does the same
+1.7.10	ItemStack.areItemStacksEqual/2	ok	matches, or the modern game does the same
+1.7.10	ItemStack.attemptDamageItem/2	ok	matches, or the modern game does the same
+1.7.10	ItemStack.copy/0	ok	matches, or the modern game does the same
+1.7.10	ItemStack.damageItem/2	ok	matches, or the modern game does the same
+1.7.10	ItemStack.getDisplayName/0	ok	matches, or the modern game does the same
+1.7.10	ItemStack.getHasSubtypes/0	ok	matches, or the modern game does the same
+1.7.10	ItemStack.getMaxDamage/0	ok	matches, or the modern game does the same
+1.7.10	ItemStack.getMaxStackSize/0	ok	matches, or the modern game does the same
+1.7.10	ItemStack.getUnlocalizedName/0	ok	matches, or the modern game does the same
+1.7.10	ItemStack.hasDisplayName/0	ok	matches, or the modern game does the same
+1.7.10	ItemStack.isItemEqual/1	ok	matches, or the modern game does the same
+1.7.10	ItemStack.isItemStackDamageable/0	fixed	fixed after the comparison
+1.7.10	ItemStack.isStackable/0	ok	matches, or the modern game does the same
+1.7.10	ItemStack.onCrafting/3	ok	matches, or the modern game does the same
+1.7.10	ItemStack.setItemDamage/1	ok	matches, or the modern game does the same
+1.7.10	ItemStack.splitStack/1	ok	matches, or the modern game does the same
+1.7.10	MathHelper.clamp_int/3	ok	matches, or the modern game does the same
+1.7.10	MathHelper.floor_double/1	ok	matches, or the modern game does the same
+1.7.10	MathHelper.sin/1	ok	matches, or the modern game does the same
+1.7.10	NBTTagCompound.copy/0	ok	matches, or the modern game does the same
+1.7.10	NBTTagCompound.getBoolean/1	ok	matches, or the modern game does the same
+1.7.10	NBTTagCompound.getCompoundTag/1	ok	matches, or the modern game does the same
+1.7.10	NBTTagCompound.getIntArray/1	ok	matches, or the modern game does the same
+1.7.10	NBTTagCompound.getInteger/1	ok	matches, or the modern game does the same
+1.7.10	NBTTagCompound.getString/1	ok	matches, or the modern game does the same
+1.7.10	NBTTagCompound.getTagList/2	ok	matches, or the modern game does the same
+1.7.10	NBTTagList.appendTag/1	ok	matches, or the modern game does the same
+1.7.10	NBTTagList.getCompoundTagAt/1	ok	matches, or the modern game does the same
+1.7.10	OreDictionary.getOreIDs/1	ok	matches, or the modern game does the same
+1.7.10	OreDictionary.getOreName/1	ok	matches, or the modern game does the same
+1.7.10	OreDictionary.getOres/1	ok	matches, or the modern game does the same
+1.7.10	OreDictionary.getOres/2	ok	matches, or the modern game does the same
+1.7.10	OreDictionary.registerOre/2	ok	matches, or the modern game does the same
+1.7.10	TileEntity.getBlockMetadata/0	ok	matches, or the modern game does the same
+1.7.10	TileEntity.getBlockType/0	ok	matches, or the modern game does the same
+1.7.10	TileEntity.invalidate/0	ok	matches, or the modern game does the same
+1.7.10	TileEntity.markDirty/0	ok	matches, or the modern game does the same
+1.7.10	TileEntity.readFromNBT/1	ok	matches, or the modern game does the same
+1.7.10	TileEntity.writeToNBT/1	ok	matches, or the modern game does the same
+1.7.10	Vec3.addVector/3	ok	matches, or the modern game does the same
+1.7.10	Vec3.distanceTo/1	ok	matches, or the modern game does the same
+1.7.10	World.blockExists/3	ok	matches, or the modern game does the same
+1.7.10	World.canBlockSeeTheSky/3	ok	matches, or the modern game does the same
+1.7.10	World.checkChunksExist/6	ok	matches, or the modern game does the same
+1.7.10	World.getBiomeGenForCoords/2	ok	matches, or the modern game does the same
+1.7.10	World.getBlockLightValue/3	ok	matches, or the modern game does the same
+1.7.10	World.getEntitiesWithinAABB/2	ok	matches, or the modern game does the same
+1.7.10	World.getEntitiesWithinAABBExcludingEntity/2	ok	matches, or the modern game does the same
+1.7.10	World.getEntityByID/1	ok	matches, or the modern game does the same
+1.7.10	World.getGameRules/0	ok	matches, or the modern game does the same
+1.7.10	World.getTotalWorldTime/0	ok	matches, or the modern game does the same
+1.7.10	World.getWorldTime/0	fixed	fixed after the comparison
+1.7.10	World.isAirBlock/3	ok	matches, or the modern game does the same
+1.7.10	World.isBlockIndirectlyGettingPowered/3	ok	matches, or the modern game does the same
+1.7.10	World.markBlockForUpdate/3	ok	matches, or the modern game does the same
+1.7.10	World.notifyBlocksOfNeighborChange/4	ok	matches, or the modern game does the same
+1.7.10	World.playAuxSFX/5	ok	matches, or the modern game does the same
+1.7.10	World.playSoundAtEntity/4	ok	matches, or the modern game does the same
+1.7.10	World.playSoundEffect/6	ok	matches, or the modern game does the same
+1.7.10	World.setBlockToAir/3	ok	matches, or the modern game does the same
+1.7.10	World.setWorldTime/1	fixed	fixed after the comparison
+1.7.10	World.spawnParticle/7	ok	matches, or the modern game does the same
+1.12.2	EntityDataManager.set/2	fixed	tells the entity (notifyDataManagerChange) of a changed value on the side that sets it
+1.7.10	Explosion.doExplosionA/0	ok	matches, or the modern game does the same
+1.7.10	Explosion.doExplosionB/1	ok	matches, or the modern game does the same
+1.7.10	ForgeDirection.getOrientation/1	ok	matches, or the modern game does the same
+1.7.10	ForgeDirection.getRotation/1	ok	matches, or the modern game does the same
+1.7.10	Block.setBlockBounds/6	ok	matches, or the modern game does the same
+1.7.10	NBTTagCompound.setTag/2	ok	matches, or the modern game does the same
+1.7.10	NBTTagCompound.setByteArray/2	ok	matches, or the modern game does the same
+1.7.10	ForgeHooks.canHarvestBlock/3	ok	matches, or the modern game does the same
+1.7.10	ForgeHooks.canToolHarvestBlock/3	ok	matches, or the modern game does the same
+1.7.10	ForgeHooks.blockStrength/6	ok	matches, or the modern game does the same
+1.7.10	Block.canSustainPlant/6	ok	matches, or the modern game does the same
+1.7.10	Block.canPlaceTorchOnTop/4	ok	matches, or the modern game does the same
+1.7.10	Block.isNormalCube/0	ok	matches, or the modern game does the same
+1.7.10	Block.isNormalCube/4	ok	matches, or the modern game does the same
+1.7.10	Block.getPlayerRelativeBlockHardness/5	ok	matches, or the modern game does the same
+1.7.10	Block.canPlaceBlockOnSide/5	ok	matches, or the modern game does the same
+1.7.10	Item.isRepairable/0	ok	matches, or the modern game does the same
+1.7.10	Item.setNoRepair/0	ok	matches, or the modern game does the same
+1.7.10	Item.isValidArmor/3	ok	matches, or the modern game does the same
+1.7.10	FluidTank.writeToNBT/1	ok	matches, or the modern game does the same
+1.7.10	OreDictionary.itemMatches/3	ok	matches, or the modern game does the same
+1.7.10	Block.canHarvestBlock/2	ok	matches, or the modern game does the same
+1.7.10	Block.isWood/4	ok	matches, or the modern game does the same
+1.7.10	Block.canSilkHarvest/6	ok	matches, or the modern game does the same
+1.7.10	Block.canSilkHarvest/0	ok	matches, or the modern game does the same
+1.7.10	Block.canBeReplacedByLeaves/4	ok	matches, or the modern game does the same
+1.7.10	Block.canCreatureSpawn/5	ok	matches, or the modern game does the same
+1.7.10	Block.isBed/5	ok	matches, or the modern game does the same
+1.7.10	Block.getLightOpacity/0	ok	matches, or the modern game does the same
+1.7.10	Block.getLightOpacity/4	ok	matches, or the modern game does the same
+1.7.10	Block.dropBlockAsItemWithChance/7	ok	matches, or the modern game does the same
+1.7.10	Block.getDamageValue/4	ok	matches, or the modern game does the same
+1.7.10	Block.getPickBlock/5	ok	matches, or the modern game does the same
+1.7.10	Block.getPickBlock/6	ok	matches, or the modern game does the same
+1.7.10	Block.onBlockExploded/5	ok	matches, or the modern game does the same
+1.7.10	Block.createStackedBlock/1	ok	matches, or the modern game does the same
+1.7.10	Block.getCollisionBoundingBoxFromPool/4	ok	matches, or the modern game does the same
+1.7.10	Block.addCollisionBoxesToList/7	ok	matches, or the modern game does the same
+1.7.10	Block.getSelectedBoundingBoxFromPool/4	ok	matches, or the modern game does the same
+1.7.10	Block.setBlockBoundsBasedOnState/4	ok	matches, or the modern game does the same
+1.7.10	Block.canCollideCheck/2	ok	matches, or the modern game does the same
+1.7.10	TileEntity.validate/0	ok	matches, or the modern game does the same
+1.7.10	MathHelper.cos/1	ok	matches, or the modern game does the same
+1.7.10	MathHelper.wrapAngleTo180_float/1	ok	matches, or the modern game does the same
+1.7.10	MathHelper.getRandomIntegerInRange/3	ok	matches, or the modern game does the same
+1.7.10	MathHelper.ceiling_float_int/1	ok	matches, or the modern game does the same
+1.7.10	FluidTank.fill/2	differs	no FluidFillingEvent is posted; no 1.7.10 audit jar subscribes
+1.7.10	FluidTank.drain/2	differs	no FluidDrainingEvent is posted; no 1.7.10 audit jar subscribes
+1.4.7	AxisAlignedBB.addCoord/3	ok	the forward layer, the shim or the modern game does the same
+1.4.7	AxisAlignedBB.contract/3	ok	the forward layer, the shim or the modern game does the same
+1.4.7	AxisAlignedBB.copy/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	AxisAlignedBB.expand/3	ok	the forward layer, the shim or the modern game does the same
+1.4.7	AxisAlignedBB.getOffsetBoundingBox/3	ok	the forward layer, the shim or the modern game does the same
+1.4.7	BiomeGenBase.canSpawnLightningBolt/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	BiomeGenBase.decorate/4	ok	the forward layer, the shim or the modern game does the same
+1.4.7	BiomeGenBase.getEnableSnow/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	BiomeGenBase.getRandomWorldGenForGrass/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	BiomeGenBase.setColor/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Chunk.addEntity/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Chunk.enqueueRelightChecks/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Chunk.fillChunk/4	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Chunk.generateSkylightMap/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Chunk.getBiomeGenForWorldCoords/3	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Chunk.getEntitiesOfTypeWithinAAAB/4	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Chunk.getEntitiesWithinAABBForEntity/3	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Chunk.getPrecipitationHeight/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Chunk.onChunkLoad/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Chunk.setBlockMetadata/4	ok	the forward layer, the shim or the modern game does the same
+1.4.7	ChunkProviderGenerate.getPossibleCreatures/4	ok	the forward layer, the shim or the modern game does the same
+1.4.7	ChunkProviderGenerate.populate/3	ok	the forward layer, the shim or the modern game does the same
+1.4.7	ChunkProviderGenerate.provideChunk/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Container.mergeItemStack/4	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Container.onContainerClosed/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Container.slotClick/4	ok	the forward layer, the shim or the modern game does the same
+1.4.7	CraftingManager.addRecipe/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	CraftingManager.addShapelessRecipe/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	CraftingManager.findMatchingRecipe/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	DataWatcher.updateObject/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	DataWatcher.updateWatchedObjectsFromList/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EnchantmentHelper.addRandomEnchantment/3	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EnchantmentHelper.getEnchantmentLevel/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EnchantmentHelper.getEnchantmentModifierLiving/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EnchantmentHelper.getEnchantments/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EnchantmentHelper.mapEnchantmentData/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EnchantmentHelper.setEnchantments/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Entity.addEntityCrashInfo/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Entity.entityDropItem/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Entity.getPortalCooldown/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Entity.handleWaterMovement/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Entity.isBurning/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Entity.isEntityInsideOpaqueBlock/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Entity.isInsideOfMaterial/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Entity.isRiding/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Entity.mountEntity/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Entity.moveEntity/3	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Entity.newDoubleNBTList/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Entity.onEntityUpdate/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Entity.readFromNBT/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Entity.setSize/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Entity.travelToDimension/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Entity.updateRidden/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Entity.updateRiderPosition/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Entity.writeToNBT/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Entity.writeToNBTOptional/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityAnimal.attackEntity/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityAnimal.attackEntityFrom/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityAnimal.findPlayerToAttack/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityAnimal.getBlockPathWeight/3	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityAnimal.getCanSpawnHere/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityAnimal.interact/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityAnimal.isBreedingItem/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityAnimal.procreate/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityArrow.onUpdate/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityArrow.readEntityFromNBT/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityArrow.setThrowableHeading/5	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityArrow.writeEntityToNBT/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityCreature.updateEntityActionState/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityFireball.attackEntityFrom/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityFireball.onUpdate/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityFireball.readEntityFromNBT/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityFireball.writeEntityToNBT/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityItem.attackEntityFrom/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityItem.combineItems/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityItem.getEntityItem/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityItem.onCollideWithPlayer/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityItem.onUpdate/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityItem.readEntityFromNBT/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityItem.searchForOtherItemsNearby/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityItem.writeEntityToNBT/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityList.createEntityByID/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityList.createEntityByName/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityList.createEntityFromNBT/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityList.getStringFromID/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityLiving.addPotionEffect/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityLiving.addRandomArmor/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityLiving.applyArmorCalculations/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityLiving.applyPotionDamageCalculations/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityLiving.attackEntityAsMob/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityLiving.attackEntityFrom/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityLiving.canAttackClass/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityLiving.canEntityBeSeen/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityLiving.damageEntity/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityLiving.despawnEntity/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityLiving.dropFewItems/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityLiving.enchantEquipment/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityLiving.entityInit/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityLiving.faceEntity/3	fixed	the middle of a target that is not living
+1.4.7	EntityLiving.fall/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityLiving.getAIMoveSpeed/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityLiving.getArmorItemForSlot/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityLiving.getArmorPosition/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityLiving.getArrowCountInEntity/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityLiving.getDeathSound/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityLiving.getHurtSound/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityLiving.getItemIcon/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityLiving.getLook/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityLiving.getMaxSafePointTries/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityLiving.getPosition/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityLiving.getTotalArmorValue/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityLiving.handleHealthUpdate/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityLiving.heal/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityLiving.isEntityAlive/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityLiving.isMovementBlocked/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityLiving.isOnLadder/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityLiving.knockBack/4	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityLiving.moveEntityWithHeading/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityLiving.onChangedPotionEffect/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityLiving.onDeath/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityLiving.onDeathUpdate/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityLiving.onEntityUpdate/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityLiving.onFinishedPotionEffect/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityLiving.onItemPickup/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityLiving.onLivingUpdate/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityLiving.onNewPotionEffect/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityLiving.onUpdate/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityLiving.rayTrace/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityLiving.readEntityFromNBT/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityLiving.renderBrokenItemStack/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityLiving.setAIMoveSpeed/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityLiving.setArrowCountInEntity/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityLiving.setHealth/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityLiving.setRevengeTarget/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityLiving.swingItem/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityLiving.updateEntityActionState/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityLiving.updateFallState/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityLiving.updatePotionEffects/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityLiving.updateRidden/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityLiving.writeEntityToNBT/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityMob.attackEntityAsMob/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityMob.getCanSpawnHere/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityMob.onUpdate/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityPlayer.addMountedMovementStat/3	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityPlayer.addToPlayerScore/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityPlayer.applyPotionDamageCalculations/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityPlayer.attackEntityFrom/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityPlayer.attackTargetEntityWithCurrentItem/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityPlayer.clonePlayer/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityPlayer.damageEntity/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityPlayer.dropOneItem/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityPlayer.dropPlayerItemWithRandomChoice/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityPlayer.getCommandSenderName/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityPlayer.getItemIcon/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityPlayer.interactWith/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityPlayer.isBlocking/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityPlayer.isCurrentToolAdventureModeExempt/3	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityPlayer.isInBed/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityPlayer.isMovementBlocked/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityPlayer.onDeath/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityPlayer.onKillEntity/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityPlayer.onLivingUpdate/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityPlayer.readEntityFromNBT/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityPlayer.shouldHeal/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityPlayer.sleepInBedAt/3	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityPlayer.updateEntityActionState/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityPlayer.updateItemUse/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityPlayer.updateRidden/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityPlayer.verifyRespawnCoordinates/3	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityPlayer.wakeUpPlayer/3	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityPlayerMP.addStat/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityPlayerMP.attackEntityFrom/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityPlayerMP.canCommandSenderUseCommand/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityPlayerMP.closeScreen/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityPlayerMP.displayGUIAnvil/3	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityPlayerMP.displayGUIChest/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityPlayerMP.displayGUIEnchantment/3	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityPlayerMP.displayGUIMerchant/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityPlayerMP.displayGUIWorkbench/3	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityPlayerMP.mountEntity/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityPlayerMP.mountEntityAndWakeUp/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityPlayerMP.onChangedPotionEffect/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityPlayerMP.onCriticalHit/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityPlayerMP.onDeath/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityPlayerMP.onEnchantmentCritical/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityPlayerMP.onFinishedPotionEffect/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityPlayerMP.onItemUseFinish/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityPlayerMP.onNewPotionEffect/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityPlayerMP.onUpdate/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityPlayerMP.onUpdateEntity/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityPlayerMP.readEntityFromNBT/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityPlayerMP.sendContainerAndContentsToPlayer/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityPlayerMP.sendPlayerAbilities/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityPlayerMP.sendProgressBarUpdate/3	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityPlayerMP.sendSlotContents/3	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityPlayerMP.setGameType/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityPlayerMP.setItemInUse/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityPlayerMP.sleepInBedAt/3	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityPlayerMP.travelToDimension/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityPlayerMP.updateHeldItem/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityPlayerMP.wakeUpPlayer/3	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityTameable.getOwner/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityTameable.readEntityFromNBT/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityTameable.writeEntityToNBT/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityThrowable.onUpdate/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityThrowable.readEntityFromNBT/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	EntityThrowable.writeEntityToNBT/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Explosion.doExplosionA/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Explosion.doExplosionB/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	FontRenderer.drawString/5	ok	the forward layer, the shim or the modern game does the same
+1.4.7	FontRenderer.getCharWidth/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	FontRenderer.loadGlyphTexture/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	FontRenderer.renderCharAtPos/3	ok	the forward layer, the shim or the modern game does the same
+1.4.7	FontRenderer.renderDefaultChar/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	FontRenderer.renderString/5	ok	the forward layer, the shim or the modern game does the same
+1.4.7	FontRenderer.renderStringAtPos/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	FontRenderer.renderUnicodeChar/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	FoodStats.onUpdate/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	FoodStats.readNBT/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Gui.drawGradientRect/6	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Gui.drawRect/5	ok	the forward layer, the shim or the modern game does the same
+1.4.7	GuiContainer.drawScreen/3	ok	the forward layer, the shim or the modern game does the same
+1.4.7	GuiContainer.keyTyped/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	GuiContainer.mouseClicked/3	ok	the forward layer, the shim or the modern game does the same
+1.4.7	GuiScreen.drawScreen/3	ok	the forward layer, the shim or the modern game does the same
+1.4.7	GuiScreen.mouseClicked/3	ok	the forward layer, the shim or the modern game does the same
+1.4.7	InventoryPlayer.addItemStackToInventory/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	InventoryPlayer.damageArmor/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	InventoryPlayer.dropAllItems/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	InventoryPlayer.getTotalArmorValue/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	InventoryPlayer.readFromNBT/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Item.getItemStackDisplayName/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Item.getMovingObjectPositionFromPlayer/3	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Item.getUnlocalizedName/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Item.getUnlocalizedName/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Item.setUnlocalizedName/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	ItemArmor.func_82813_b/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	ItemArmor.getColor/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	ItemArmor.getIconFromDamageForRenderPass/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	ItemArmor.getIsRepairable/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	ItemArmor.hasColor/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	ItemBlock.getCreativeTab/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	ItemBlock.getUnlocalizedName/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	ItemBlock.getUnlocalizedName/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	ItemBlock.onItemUse/10	ok	the forward layer, the shim or the modern game does the same
+1.4.7	ItemBucket.onItemRightClick/3	ok	the forward layer, the shim or the modern game does the same
+1.4.7	ItemBucket.tryPlaceContainedLiquid/7	ok	the forward layer, the shim or the modern game does the same
+1.4.7	ItemStack.addEnchantment/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	ItemStack.copy/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	ItemStack.damageItem/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	ItemStack.getDisplayName/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	ItemStack.getEnchantmentTagList/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	ItemStack.getHasSubtypes/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	ItemStack.getItem/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	ItemStack.getMaxDamage/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	ItemStack.getRepairCost/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	ItemStack.getTooltip/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	ItemStack.getUnlocalizedName/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	ItemStack.hasDisplayName/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	ItemStack.hitEntity/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	ItemStack.isItemEnchanted/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	ItemStack.isItemEqual/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	ItemStack.isItemStackDamageable/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	ItemStack.isItemStackEqual/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	ItemStack.onCrafting/3	ok	the forward layer, the shim or the modern game does the same
+1.4.7	ItemStack.readFromNBT/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	ItemStack.setItemDamage/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	ItemStack.splitStack/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	ItemStack.tryPlaceItemIntoWorld/9	ok	the forward layer, the shim or the modern game does the same
+1.4.7	ItemStack.updateAnimation/4	ok	the forward layer, the shim or the modern game does the same
+1.4.7	ItemStack.writeToNBT/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	ItemSword.getIsRepairable/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	ItemSword.getItemEnchantability/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	ItemTool.getIsRepairable/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	MapGenStructure.generateStructuresInChunk/4	ok	the forward layer, the shim or the modern game does the same
+1.4.7	MapGenStructure.hasStructureAt/3	ok	the forward layer, the shim or the modern game does the same
+1.4.7	NBTTagCompound.copy/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	NBTTagCompound.getByte/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	NBTTagCompound.getByteArray/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	NBTTagCompound.getDouble/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	NBTTagCompound.getFloat/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	NBTTagCompound.getIntArray/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	NBTTagCompound.getInteger/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	NBTTagCompound.getLong/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	NBTTagCompound.getShort/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	NBTTagCompound.getString/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	NBTTagCompound.setTag/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	NBTTagList.appendTag/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	NBTTagList.copy/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	PathNavigate.getPathToEntityLiving/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	PathNavigate.getPathToXYZ/3	ok	the forward layer, the shim or the modern game does the same
+1.4.7	PlayerCapabilities.readCapabilitiesFromNBT/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Potion.affectEntity/4	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Potion.getDurationString/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Potion.isReady/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Potion.performEffect/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	PotionEffect.readCustomPotionEffectFromNBT/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	RenderItem.doRender/6	ok	the forward layer, the shim or the modern game does the same
+1.4.7	RenderItem.renderItemAndEffectIntoGUI/5	ok	the forward layer, the shim or the modern game does the same
+1.4.7	RenderItem.renderItemIntoGUI/5	ok	the forward layer, the shim or the modern game does the same
+1.4.7	RenderItem.renderItemOverlayIntoGUI/5	ok	the forward layer, the shim or the modern game does the same
+1.4.7	RenderLiving.doRender/6	ok	the forward layer, the shim or the modern game does the same
+1.4.7	RenderLiving.passSpecialRender/4	ok	the forward layer, the shim or the modern game does the same
+1.4.7	RenderLiving.renderArrowsStuckInEntity/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	RenderLiving.renderModel/7	ok	the forward layer, the shim or the modern game does the same
+1.4.7	RenderLiving.rotateCorpse/4	ok	the forward layer, the shim or the modern game does the same
+1.4.7	ShapedRecipes.checkMatch/4	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Slot.getBackgroundIconIndex/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Slot.onSlotChange/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	SlotCrafting.onCrafting/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	SlotCrafting.onPickupFromSlot/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	StringTranslate.translateKey/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	StringTranslate.translateKeyFormat/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	StructureComponent.clearCurrentPositionBlocksUpwards/5	ok	the forward layer, the shim or the modern game does the same
+1.4.7	StructureComponent.fillWithAir/8	ok	the forward layer, the shim or the modern game does the same
+1.4.7	StructureComponent.fillWithRandomizedBlocks/11	ok	the forward layer, the shim or the modern game does the same
+1.4.7	StructureComponent.generateStructureChestContents/8	ok	the forward layer, the shim or the modern game does the same
+1.4.7	StructureComponent.isLiquidInStructureBoundingBox/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	StructureComponent.placeDoorAtCurrentPosition/7	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Teleporter.makePortal/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Teleporter.placeInExistingPortal/5	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Teleporter.placeInPortal/5	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Tessellator.addVertex/3	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Tessellator.draw/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	TileEntity.markDirty/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	TileEntityFurnace.isUseableByPlayer/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Vec3.addVector/3	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Vec3.createVectorHelper/3	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Vec3.crossProduct/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Vec3.getIntermediateWithXValue/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Vec3.getIntermediateWithYValue/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Vec3.getIntermediateWithZValue/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Vec3.normalize/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Vec3.rotateAroundX/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Vec3.rotateAroundY/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Vec3.rotateAroundZ/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	Vec3.subtract/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	World.canBlockFreeze/4	ok	the forward layer, the shim or the modern game does the same
+1.4.7	World.canLightningStrikeAt/3	ok	the forward layer, the shim or the modern game does the same
+1.4.7	World.checkBlockCollision/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	World.countEntities/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	World.extinguishFire/5	ok	the forward layer, the shim or the modern game does the same
+1.4.7	World.getBiomeGenForCoords/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	World.getBlockDensity/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	World.getBlockLightValue_do/4	ok	the forward layer, the shim or the modern game does the same
+1.4.7	World.getChunkHeightMapMinimum/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	World.getCloudColour/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	World.getCollidingBoundingBoxes/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	World.getCurrentDate/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	World.getEntitiesWithinAABBExcludingEntity/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	World.getEntityPathToXYZ/9	ok	the forward layer, the shim or the modern game does the same
+1.4.7	World.getHeightValue/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	World.getIndirectPowerLevelTo/4	ok	the forward layer, the shim or the modern game does the same
+1.4.7	World.getPathEntityToEntity/7	ok	the forward layer, the shim or the modern game does the same
+1.4.7	World.getPlayerEntityByName/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	World.getSkyBlockTypeBrightness/4	ok	the forward layer, the shim or the modern game does the same
+1.4.7	World.getSkyColor/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	World.getTopSolidOrLiquidBlock/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	World.handleMaterialAcceleration/3	ok	the forward layer, the shim or the modern game does the same
+1.4.7	World.isAABBInMaterial/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	World.isAnyLiquid/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	World.isBlockNormalCube/3	fixed	without 1.5's canProvidePower rule (Redirects147)
+1.4.7	World.isBlockProvidingPowerTo/4	ok	the forward layer, the shim or the modern game does the same
+1.4.7	World.isMaterialInBB/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	World.rayTraceBlocks/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	World.rayTraceBlocks/3	ok	the forward layer, the shim or the modern game does the same
+1.4.7	World.removeEntity/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	World.removePlayerEntityDangerously/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	World.setActivePlayerChunksAndCheckLight/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	World.setBlockMetadataWithNotify/4	fixed	answers whether the metadata changed
+1.4.7	World.spawnEntityInWorld/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	World.updateEntities/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	World.updateWeather/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	WorldGenMinable.generate/5	ok	the forward layer, the shim or the modern game does the same
+1.4.7	WorldProvider.canCoordinateBeSpawn/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	WorldProvider.getFogColor/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	WorldProvider.getMoonPhase/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	WorldProvider.registerWorldChunkManager/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	WorldServer.canMineBlock/4	ok	the forward layer, the shim or the modern game does the same
+1.4.7	WorldServer.createSpawnPosition/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	WorldServer.getPendingBlockUpdates/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	WorldServer.newExplosion/7	ok	the forward layer, the shim or the modern game does the same
+1.4.7	WorldServer.onEntityAdded/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	WorldServer.onEntityRemoved/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	WorldServer.saveAllChunks/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	WorldServer.setEntityState/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	WorldServer.setSpawnLocation/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	WorldServer.tick/0	ok	the forward layer, the shim or the modern game does the same
+1.4.7	WorldServer.tickUpdates/1	ok	the forward layer, the shim or the modern game does the same
+1.4.7	WorldServer.updateEntityWithOptionalForce/2	ok	the forward layer, the shim or the modern game does the same
+1.4.7	WorldServer.updateWeather/0	ok	the forward layer, the shim or the modern game does the same
+b1.7.3	Block.addIntersectingBoundingBox/6	ok	matches, or the modern game does the same
+b1.7.3	Block.afterBreak/6	ok	matches, or the modern game does the same
+b1.7.3	Block.applyVelocity/6	ok	matches, or the modern game does the same
+b1.7.3	Block.canEmitRedstonePower/0	ok	matches, or the modern game does the same
+b1.7.3	Block.canGrow/4	ok	matches, or the modern game does the same
+b1.7.3	Block.canPlaceAt/4	ok	matches, or the modern game does the same
+b1.7.3	Block.canPlaceAt/5	ok	matches, or the modern game does the same
+b1.7.3	Block.canTransferPowerInDirection/5	ok	matches, or the modern game does the same
+b1.7.3	Block.disableTrackingStatistics/0	ok	matches, or the modern game does the same
+b1.7.3	Block.dropStack/5	ok	matches, or the modern game does the same
+b1.7.3	Block.dropStacks/5	ok	matches, or the modern game does the same
+b1.7.3	Block.dropStacks/6	ok	matches, or the modern game does the same
+b1.7.3	Block.getBlastResistance/1	ok	matches, or the modern game does the same
+b1.7.3	Block.getBoundingBox/4	ok	matches, or the modern game does the same
+b1.7.3	Block.getCollisionShape/4	ok	matches, or the modern game does the same
+b1.7.3	Block.getColor/1	ok	matches, or the modern game does the same
+b1.7.3	Block.getColorMultiplier/4	ok	matches, or the modern game does the same
+b1.7.3	Block.getDroppedItemCount/1	ok	matches, or the modern game does the same
+b1.7.3	Block.getDroppedItemId/2	ok	matches, or the modern game does the same
+b1.7.3	Block.getDroppedItemMeta/1	ok	matches, or the modern game does the same
+b1.7.3	Block.getHardness/0	ok	matches, or the modern game does the same
+b1.7.3	Block.getLuminance/4	ok	matches, or the modern game does the same
+b1.7.3	Block.getRenderType/0	ok	matches, or the modern game does the same
+b1.7.3	Block.getTexture/1	ok	matches, or the modern game does the same
+b1.7.3	Block.getTexture/2	ok	matches, or the modern game does the same
+b1.7.3	Block.getTextureId/5	ok	matches, or the modern game does the same
+b1.7.3	Block.getTickRate/0	ok	matches, or the modern game does the same
+b1.7.3	Block.getTranslationKey/0	ok	matches, or the modern game does the same
+b1.7.3	Block.hasCollision/2	ok	matches, or the modern game does the same
+b1.7.3	Block.ignoreMetaUpdates/0	ok	matches, or the modern game does the same
+b1.7.3	Block.isEmittingRedstonePowerInDirection/5	ok	matches, or the modern game does the same
+b1.7.3	Block.isFullCube/0	ok	matches, or the modern game does the same
+b1.7.3	Block.isOpaque/0	ok	matches, or the modern game does the same
+b1.7.3	Block.isSideVisible/5	ok	matches, or the modern game does the same
+b1.7.3	Block.neighborUpdate/5	ok	matches, or the modern game does the same
+b1.7.3	Block.onBlockAction/6	ok	matches, or the modern game does the same
+b1.7.3	Block.onBlockBreakStart/5	ok	matches, or the modern game does the same
+b1.7.3	Block.onBreak/4	ok	matches, or the modern game does the same
+b1.7.3	Block.onDestroyedByExplosion/4	ok	matches, or the modern game does the same
+b1.7.3	Block.onMetadataChange/5	ok	matches, or the modern game does the same
+b1.7.3	Block.onPlaced/4	ok	matches, or the modern game does the same
+b1.7.3	Block.onPlaced/5	ok	matches, or the modern game does the same
+b1.7.3	Block.onTick/5	ok	matches, or the modern game does the same
+b1.7.3	Block.onUse/5	ok	matches, or the modern game does the same
+b1.7.3	Block.raycast/6	ok	matches, or the modern game does the same
+b1.7.3	Block.setBoundingBox/6	ok	matches, or the modern game does the same
+b1.7.3	Block.setHardness/1	ok	matches, or the modern game does the same
+b1.7.3	Block.setLuminance/1	ok	matches, or the modern game does the same
+b1.7.3	Block.setOpacity/1	ok	matches, or the modern game does the same
+b1.7.3	Block.setResistance/1	ok	matches, or the modern game does the same
+b1.7.3	Block.setSoundGroup/1	ok	matches, or the modern game does the same
+b1.7.3	Block.setTickRandomly/1	ok	matches, or the modern game does the same
+b1.7.3	Block.setTranslationKey/1	ok	matches, or the modern game does the same
+b1.7.3	Block.setUnbreakable/0	ok	matches, or the modern game does the same
+b1.7.3	Block.setupRenderBoundingBox/0	ok	matches, or the modern game does the same
+b1.7.3	Block.updateBoundingBox/4	ok	matches, or the modern game does the same
+b1.7.3	Entity.baseTick/0	ok	matches, or the modern game does the same
+b1.7.3	Entity.changeLookDirection/2	fixed	was missing
+b1.7.3	Entity.checkWaterCollisions/0	ok	matches, or the modern game does the same
+b1.7.3	Entity.damage/2	ok	matches, or the modern game does the same
+b1.7.3	Entity.dropItem/2	ok	matches, or the modern game does the same
+b1.7.3	Entity.getBoundingBox/0	ok	matches, or the modern game does the same
+b1.7.3	Entity.getBrightnessAtEyes/1	fixed	at two thirds of the body, not below minBrightness
+b1.7.3	Entity.getCollisionAgainstShape/1	ok	matches, or the modern game does the same
+b1.7.3	Entity.getDistance/1	ok	matches, or the modern game does the same
+b1.7.3	Entity.getDistance/3	ok	matches, or the modern game does the same
+b1.7.3	Entity.getEntitiesInside/3	ok	matches, or the modern game does the same
+b1.7.3	Entity.getEyeHeight/0	ok	matches, or the modern game does the same
+b1.7.3	Entity.getSquaredDistance/1	ok	matches, or the modern game does the same
+b1.7.3	Entity.getSquaredDistance/3	ok	matches, or the modern game does the same
+b1.7.3	Entity.getTargetingMargin/0	ok	matches, or the modern game does the same
+b1.7.3	Entity.interact/1	ok	matches, or the modern game does the same
+b1.7.3	Entity.isAlive/0	ok	matches, or the modern game does the same
+b1.7.3	Entity.isCollidable/0	ok	matches, or the modern game does the same
+b1.7.3	Entity.isInFluid/1	ok	matches, or the modern game does the same
+b1.7.3	Entity.isInsideWall/0	ok	matches, or the modern game does the same
+b1.7.3	Entity.isOnFire/0	ok	matches, or the modern game does the same
+b1.7.3	Entity.isPushable/0	ok	matches, or the modern game does the same
+b1.7.3	Entity.isSneaking/0	ok	matches, or the modern game does the same
+b1.7.3	Entity.isSubmergedInWater/0	ok	matches, or the modern game does the same
+b1.7.3	Entity.isTouchingLava/0	ok	matches, or the modern game does the same
+b1.7.3	Entity.markDead/0	ok	matches, or the modern game does the same
+b1.7.3	Entity.move/3	ok	matches, or the modern game does the same
+b1.7.3	Entity.moveNonSolid/3	ok	matches, or the modern game does the same
+b1.7.3	Entity.onCollision/1	ok	matches, or the modern game does the same
+b1.7.3	Entity.onKilledOther/1	ok	matches, or the modern game does the same
+b1.7.3	Entity.onLanding/1	ok	matches, or the modern game does the same
+b1.7.3	Entity.onPlayerInteraction/1	ok	matches, or the modern game does the same
+b1.7.3	Entity.onStruckByLightning/1	ok	matches, or the modern game does the same
+b1.7.3	Entity.processServerEntityStatus/1	ok	matches, or the modern game does the same
+b1.7.3	Entity.read/1	ok	matches, or the modern game does the same
+b1.7.3	Entity.scheduleVelocityUpdate/0	ok	matches, or the modern game does the same
+b1.7.3	Entity.setBoundingBoxSpacing/2	ok	matches, or the modern game does the same
+b1.7.3	Entity.setPosition/3	ok	matches, or the modern game does the same
+b1.7.3	Entity.setPositionAndAngles/5	ok	matches, or the modern game does the same
+b1.7.3	Entity.setPositionAndAnglesKeepPrevAngles/5	ok	matches, or the modern game does the same
+b1.7.3	Entity.setRotation/2	ok	matches, or the modern game does the same
+b1.7.3	Entity.setVehicle/1	ok	matches, or the modern game does the same
+b1.7.3	Entity.setVelocityClient/3	ok	matches, or the modern game does the same
+b1.7.3	Entity.tick/0	ok	matches, or the modern game does the same
+b1.7.3	Entity.tickRiding/0	ok	matches, or the modern game does the same
+b1.7.3	Entity.updateKilledAchievement/2	ok	matches, or the modern game does the same
+b1.7.3	Entity.write/1	ok	matches, or the modern game does the same
+b1.7.3	Item.getColorMultiplier/1	ok	matches, or the modern game does the same
+b1.7.3	Item.getCraftingReturnItem/0	ok	matches, or the modern game does the same
+b1.7.3	Item.getMaxCount/0	ok	matches, or the modern game does the same
+b1.7.3	Item.getMaxDamage/0	ok	matches, or the modern game does the same
+b1.7.3	Item.getMiningSpeedMultiplier/2	ok	matches, or the modern game does the same
+b1.7.3	Item.getPlacementMetadata/1	ok	matches, or the modern game does the same
+b1.7.3	Item.getTextureId/1	ok	matches, or the modern game does the same
+b1.7.3	Item.getTranslationKey/0	ok	matches, or the modern game does the same
+b1.7.3	Item.getTranslationKey/1	ok	matches, or the modern game does the same
+b1.7.3	Item.hasCraftingReturnItem/0	ok	matches, or the modern game does the same
+b1.7.3	Item.isDamageable/0	ok	matches, or the modern game does the same
+b1.7.3	Item.isHandheld/0	ok	matches, or the modern game does the same
+b1.7.3	Item.isHandheldRod/0	ok	matches, or the modern game does the same
+b1.7.3	Item.setCraftingReturnItem/1	ok	matches, or the modern game does the same
+b1.7.3	Item.setHandheld/0	ok	matches, or the modern game does the same
+b1.7.3	Item.setHasSubtypes/1	ok	matches, or the modern game does the same
+b1.7.3	Item.setMaxCount/1	ok	matches, or the modern game does the same
+b1.7.3	Item.setMaxDamage/1	ok	matches, or the modern game does the same
+b1.7.3	Item.setTextureId/1	ok	matches, or the modern game does the same
+b1.7.3	Item.setTexturePosition/2	ok	matches, or the modern game does the same
+b1.7.3	Item.setTranslationKey/1	ok	matches, or the modern game does the same
+b1.7.3	ItemStack.copy/0	ok	matches, or the modern game does the same
+b1.7.3	ItemStack.damage/2	fixed	a negative amount repairs; counts what broke
+b1.7.3	ItemStack.getDamage/0	ok	matches, or the modern game does the same
+b1.7.3	ItemStack.getDamage2/0	ok	matches, or the modern game does the same
+b1.7.3	ItemStack.getItem/0	ok	matches, or the modern game does the same
+b1.7.3	ItemStack.getMaxCount/0	ok	matches, or the modern game does the same
+b1.7.3	ItemStack.getMaxDamage/0	ok	matches, or the modern game does the same
+b1.7.3	ItemStack.getTextureId/0	ok	matches, or the modern game does the same
+b1.7.3	ItemStack.getTranslationKey/0	ok	matches, or the modern game does the same
+b1.7.3	ItemStack.isDamageable/0	ok	matches, or the modern game does the same
+b1.7.3	ItemStack.isDamaged/0	ok	matches, or the modern game does the same
+b1.7.3	ItemStack.isItemEqual/1	ok	matches, or the modern game does the same
+b1.7.3	ItemStack.onRemoved/1	ok	matches, or the modern game does the same
+b1.7.3	ItemStack.postHit/2	fixed	was missing
+b1.7.3	ItemStack.postMine/5	fixed	was missing
+b1.7.3	ItemStack.setDamage/1	ok	matches, or the modern game does the same
+b1.7.3	ItemStack.split/1	ok	matches, or the modern game does the same
+b1.7.3	ItemStack.useOnEntity/1	ok	matches, or the modern game does the same
+b1.7.3	ItemStack.writeNbt/1	ok	matches, or the modern game does the same
+b1.7.3	LivingEntity.animateSpawn/0	ok	matches, or the modern game does the same
+b1.7.3	LivingEntity.applyDamage/1	ok	matches, or the modern game does the same
+b1.7.3	LivingEntity.applyKnockback/4	ok	matches, or the modern game does the same
+b1.7.3	LivingEntity.beforeRemove/0	ok	matches, or the modern game does the same
+b1.7.3	LivingEntity.canBreatheInWater/0	ok	matches, or the modern game does the same
+b1.7.3	LivingEntity.canDespawn/0	ok	matches, or the modern game does the same
+b1.7.3	LivingEntity.canSee/1	ok	matches, or the modern game does the same
+b1.7.3	LivingEntity.canSpawn/0	ok	matches, or the modern game does the same
+b1.7.3	LivingEntity.damage/2	ok	matches, or the modern game does the same
+b1.7.3	LivingEntity.dropItems/0	ok	matches, or the modern game does the same
+b1.7.3	LivingEntity.getDeathSound/0	fixed	random.hurt
+b1.7.3	LivingEntity.getDroppedItemId/0	ok	matches, or the modern game does the same
+b1.7.3	LivingEntity.getEyeHeight/0	ok	matches, or the modern game does the same
+b1.7.3	LivingEntity.getHurtSound/0	fixed	random.hurt
+b1.7.3	LivingEntity.getItemStackTextureId/1	fixed	was missing
+b1.7.3	LivingEntity.getLookVector/1	fixed	turns between ticks
+b1.7.3	LivingEntity.getMaxLookPitchChange/0	ok	matches, or the modern game does the same
+b1.7.3	LivingEntity.getMinAmbientSoundDelay/0	ok	matches, or the modern game does the same
+b1.7.3	LivingEntity.getPosition/1	ok	matches, or the modern game does the same
+b1.7.3	LivingEntity.getRandomSound/0	ok	matches, or the modern game does the same
+b1.7.3	LivingEntity.getSoundVolume/0	ok	matches, or the modern game does the same
+b1.7.3	LivingEntity.getTexture/0	ok	matches, or the modern game does the same
+b1.7.3	LivingEntity.heal/1	fixed	no longer makes it invulnerable for twice as long
+b1.7.3	LivingEntity.initDataTracker/0	ok	matches, or the modern game does the same
+b1.7.3	LivingEntity.isAlive/0	ok	matches, or the modern game does the same
+b1.7.3	LivingEntity.isImmobile/0	ok	matches, or the modern game does the same
+b1.7.3	LivingEntity.isOnLadder/0	ok	matches, or the modern game does the same
+b1.7.3	LivingEntity.isSleeping/0	fixed	was missing
+b1.7.3	LivingEntity.jump/0	ok	matches, or the modern game does the same
+b1.7.3	LivingEntity.lookAt/3	fixed	the middle of a target that is not living
+b1.7.3	LivingEntity.makeSound/0	fixed	was missing
+b1.7.3	LivingEntity.onKilledBy/1	ok	matches, or the modern game does the same
+b1.7.3	LivingEntity.onLanding/1	ok	matches, or the modern game does the same
+b1.7.3	LivingEntity.raycast/2	fixed	was missing
+b1.7.3	LivingEntity.readNbt/1	ok	matches, or the modern game does the same
+b1.7.3	LivingEntity.setBoundingBoxSpacing/2	ok	matches, or the modern game does the same
+b1.7.3	LivingEntity.tick/0	ok	matches, or the modern game does the same
+b1.7.3	LivingEntity.tickLiving/0	ok	matches, or the modern game does the same
+b1.7.3	LivingEntity.tickMovement/0	ok	matches, or the modern game does the same
+b1.7.3	LivingEntity.travel/2	ok	matches, or the modern game does the same
+b1.7.3	LivingEntity.tryDespawn/0	ok	matches, or the modern game does the same
+b1.7.3	LivingEntity.writeNbt/1	ok	matches, or the modern game does the same
+b1.7.3	PlayerEntity.attack/1	ok	matches, or the modern game does the same
+b1.7.3	PlayerEntity.canHarvest/1	ok	matches, or the modern game does the same
+b1.7.3	PlayerEntity.clearStackInHand/0	ok	matches, or the modern game does the same
+b1.7.3	PlayerEntity.closeHandledScreen/0	ok	matches, or the modern game does the same
+b1.7.3	PlayerEntity.damage/2	ok	matches, or the modern game does the same
+b1.7.3	PlayerEntity.dropItem/1	ok	matches, or the modern game does the same
+b1.7.3	PlayerEntity.dropItem/2	ok	matches, or the modern game does the same
+b1.7.3	PlayerEntity.getBlockBreakingSpeed/1	ok	matches, or the modern game does the same
+b1.7.3	PlayerEntity.getEyeHeight/0	ok	matches, or the modern game does the same
+b1.7.3	PlayerEntity.getHand/0	ok	matches, or the modern game does the same
+b1.7.3	PlayerEntity.increaseStat/2	ok	matches, or the modern game does the same
+b1.7.3	PlayerEntity.incrementStat/1	ok	matches, or the modern game does the same
+b1.7.3	PlayerEntity.isSleeping/0	ok	matches, or the modern game does the same
+b1.7.3	PlayerEntity.jump/0	ok	matches, or the modern game does the same
+b1.7.3	PlayerEntity.markDead/0	ok	matches, or the modern game does the same
+b1.7.3	PlayerEntity.openChestScreen/1	ok	matches, or the modern game does the same
+b1.7.3	PlayerEntity.sendMessage/1	ok	matches, or the modern game does the same
+b1.7.3	PlayerEntity.setSpawnPos/1	ok	matches, or the modern game does the same
+b1.7.3	PlayerEntity.tick/0	ok	matches, or the modern game does the same
+b1.7.3	PlayerEntity.wakeUp/3	ok	matches, or the modern game does the same
+b1.7.3	PlayerInventory.addStack/1	ok	matches, or the modern game does the same
+b1.7.3	PlayerInventory.damageArmor/1	fixed	was missing
+b1.7.3	PlayerInventory.dropInventory/0	fixed	was missing
+b1.7.3	PlayerInventory.getArmorStack/1	ok	matches, or the modern game does the same
+b1.7.3	PlayerInventory.getAttackDamage/1	fixed	was missing
+b1.7.3	PlayerInventory.getCursorStack/0	ok	matches, or the modern game does the same
+b1.7.3	PlayerInventory.getSelectedItem/0	ok	matches, or the modern game does the same
+b1.7.3	PlayerInventory.getStack/1	ok	matches, or the modern game does the same
+b1.7.3	PlayerInventory.getStrengthOnBlock/1	ok	matches, or the modern game does the same
+b1.7.3	PlayerInventory.getTotalArmorDurability/0	ok	matches, or the modern game does the same
+b1.7.3	PlayerInventory.inventoryTick/0	ok	matches, or the modern game does the same
+b1.7.3	PlayerInventory.isUsingEffectiveTool/1	fixed	was missing
+b1.7.3	PlayerInventory.readNbt/1	fixed	was missing
+b1.7.3	PlayerInventory.remove/1	ok	matches, or the modern game does the same
+b1.7.3	PlayerInventory.removeStack/2	ok	matches, or the modern game does the same
+b1.7.3	PlayerInventory.setCursorStack/1	ok	matches, or the modern game does the same
+b1.7.3	PlayerInventory.setStack/2	ok	matches, or the modern game does the same
+b1.7.3	PlayerInventory.size/0	ok	matches, or the modern game does the same
+b1.7.3	PlayerInventory.writeNbt/1	fixed	was missing
+b1.7.3	World.addParticle/7	ok	matches, or the modern game does the same
+b1.7.3	World.blockUpdate/4	ok	matches, or the modern game does the same
+b1.7.3	World.blockUpdateEvent/3	ok	matches, or the modern game does the same
+b1.7.3	World.broadcastEntityEvent/2	ok	matches, or the modern game does the same
+b1.7.3	World.canInteract/4	ok	matches, or the modern game does the same
+b1.7.3	World.canMonsterSpawn/0	ok	matches, or the modern game does the same
+b1.7.3	World.canPlace/6	fixed	refuses a spot where an entity stands
+b1.7.3	World.canSpawnEntity/1	ok	matches, or the modern game does the same
+b1.7.3	World.canTransferPower/3	ok	matches, or the modern game does the same
+b1.7.3	World.collectEntitiesByClass/2	ok	matches, or the modern game does the same
+b1.7.3	World.createExplosion/5	ok	matches, or the modern game does the same
+b1.7.3	World.findPath/3	ok	matches, or the modern game does the same
+b1.7.3	World.getBlockEntity/3	ok	matches, or the modern game does the same
+b1.7.3	World.getBlockId/3	ok	matches, or the modern game does the same
+b1.7.3	World.getBlockMeta/3	ok	matches, or the modern game does the same
+b1.7.3	World.getBrightness/3	ok	matches, or the modern game does the same
+b1.7.3	World.getBrightness/4	ok	matches, or the modern game does the same
+b1.7.3	World.getChunk/2	ok	matches, or the modern game does the same
+b1.7.3	World.getChunkFromPos/2	ok	matches, or the modern game does the same
+b1.7.3	World.getChunkSource/0	ok	matches, or the modern game does the same
+b1.7.3	World.getClosestPlayer/2	ok	matches, or the modern game does the same
+b1.7.3	World.getCloudColor/1	ok	matches, or the modern game does the same
+b1.7.3	World.getEntities/0	ok	matches, or the modern game does the same
+b1.7.3	World.getEntities/2	ok	matches, or the modern game does the same
+b1.7.3	World.getEntityCollisions/2	ok	matches, or the modern game does the same
+b1.7.3	World.getFogColor/1	fixed	was missing
+b1.7.3	World.getLightLevel/3	ok	matches, or the modern game does the same
+b1.7.3	World.getMaterial/3	ok	matches, or the modern game does the same
+b1.7.3	World.getRainGradient/1	fixed	was missing
+b1.7.3	World.getSpawnPos/0	ok	matches, or the modern game does the same
+b1.7.3	World.getThunderGradient/1	fixed	was missing
+b1.7.3	World.getTime/0	ok	matches, or the modern game does the same
+b1.7.3	World.getTime/1	fixed	was missing
+b1.7.3	World.getTopSolidBlockY/2	ok	matches, or the modern game does the same
+b1.7.3	World.getVisibilityRatio/2	ok	matches, or the modern game does the same
+b1.7.3	World.hasSkyLight/3	ok	matches, or the modern game does the same
+b1.7.3	World.isAir/3	ok	matches, or the modern game does the same
+b1.7.3	World.isBoxSubmergedInFluid/1	ok	matches, or the modern game does the same
+b1.7.3	World.isEmittingRedstonePower/3	ok	matches, or the modern game does the same
+b1.7.3	World.isPosLoaded/3	ok	matches, or the modern game does the same
+b1.7.3	World.isRaining/3	ok	matches, or the modern game does the same
+b1.7.3	World.isRegionLoaded/6	ok	matches, or the modern game does the same
+b1.7.3	World.method_1781/0	ok	matches, or the modern game does the same
+b1.7.3	World.method_1782/3	fixed	through the dimension's brightness table
+b1.7.3	World.method_1783/3	ok	matches, or the modern game does the same
+b1.7.3	World.notifyEntityAdded/1	ok	matches, or the modern game does the same
+b1.7.3	World.notifyNeighbors/4	ok	matches, or the modern game does the same
+b1.7.3	World.playSound/4	fixed	from the feet of the entity
+b1.7.3	World.playSound/6	ok	matches, or the modern game does the same
+b1.7.3	World.raycast/2	ok	matches, or the modern game does the same
+b1.7.3	World.scheduleBlockUpdate/5	ok	matches, or the modern game does the same
+b1.7.3	World.setBlock/4	ok	matches, or the modern game does the same
+b1.7.3	World.setBlock/5	ok	matches, or the modern game does the same
+b1.7.3	World.setBlockEntity/4	ok	matches, or the modern game does the same
+b1.7.3	World.setBlockMeta/4	ok	matches, or the modern game does the same
+b1.7.3	World.setBlockMetaWithoutNotifyingNeighbors/4	ok	matches, or the modern game does the same
+b1.7.3	World.setBlockWithoutNotifyingNeighbors/4	ok	matches, or the modern game does the same
+b1.7.3	World.setBlockWithoutNotifyingNeighbors/5	ok	matches, or the modern game does the same
+b1.7.3	World.setBlocksDirty/6	ok	matches, or the modern game does the same
+b1.7.3	World.shouldSuffocate/3	fixed	a mod's block by its material and isFullCube
+b1.7.3	World.spawnEntity/1	ok	matches, or the modern game does the same
+b1.7.3	World.spawnGlobalEntity/1	ok	matches, or the modern game does the same
+1.12.2	TileEntity.getPos/0	ok	matches, or the modern game does the same
+1.12.2	TileEntity.getWorld/0	ok	matches, or the modern game does the same
+1.12.2	TileEntity.writeToNBT/1	ok	matches, or the modern game does the same
+1.12.2	TileEntity.readFromNBT/1	ok	matches, or the modern game does the same
+1.12.2	TileEntity.markDirty/0	ok	matches, or the modern game does the same
+1.12.2	TileEntity.getCapability/2	ok	matches, or the modern game does the same
+1.12.2	TileEntity.hasCapability/2	ok	matches, or the modern game does the same
+1.12.2	FluidStack.getFluid/0	ok	matches, or the modern game does the same
+1.12.2	ItemBlock.getBlock/0	ok	matches, or the modern game does the same
+1.12.2	OreDictionary.getOres/1	ok	matches, or the modern game does the same
+1.12.2	Block.breakBlock/3	ok	matches, or the modern game does the same
+1.12.2	Block.isReplaceable/2	ok	matches, or the modern game does the same
+1.12.2	OreDictionary.getOreIDs/1	ok	matches, or the modern game does the same
+1.12.2	TileEntity.getBlockType/0	ok	matches, or the modern game does the same
+1.12.2	GameRegistry.registerTileEntity/2	ok	matches, or the modern game does the same
+1.12.2	TileEntity.getUpdateTag/0	ok	matches, or the modern game does the same
+1.12.2	Block.isAir/3	ok	matches, or the modern game does the same
+1.12.2	TileEntity.isInvalid/0	ok	matches, or the modern game does the same
+1.12.2	Block.onBlockPlacedBy/5	ok	matches, or the modern game does the same
+1.12.2	Block.onBlockActivated/9	ok	matches, or the modern game does the same
+1.12.2	OreDictionary.registerOre/2	ok	matches, or the modern game does the same
+1.12.2	FluidStack.copy/0	ok	matches, or the modern game does the same
+1.12.2	OreDictionary.getOreName/1	ok	matches, or the modern game does the same
+1.12.2	Ingredient.getMatchingStacks/0	fixed	a wildcard is listed as the subtypes; the layer reads mcc$listedStacks()
+1.12.2	TileEntity.invalidate/0	ok	matches, or the modern game does the same
+1.12.2	Block.canPlaceBlockAt/2	ok	matches, or the modern game does the same
+1.12.2	FluidStack.getLocalizedName/0	ok	matches, or the modern game does the same
+1.12.2	Block.removedByPlayer/5	ok	matches, or the modern game does the same
+1.12.2	Block.harvestBlock/6	ok	matches, or the modern game does the same
+1.12.2	Block.getPickBlock/5	ok	matches, or the modern game does the same
+1.12.2	Block.getStateId/1	ok	matches, or the modern game does the same
+1.12.2	Item.getItemStackDisplayName/1	ok	matches, or the modern game does the same
+1.12.2	Block.spawnAsEntity/3	ok	matches, or the modern game does the same
+1.12.2	FluidStack.isFluidEqual/1	ok	matches, or the modern game does the same
+1.12.2	Block.damageDropped/1	ok	matches, or the modern game does the same
+1.12.2	Ingredient.fromStacks/1	ok	matches, or the modern game does the same
+1.12.2	Block.hasTileEntity/1	ok	matches, or the modern game does the same
+1.12.2	Item.onItemRightClick/3	ok	matches, or the modern game does the same
+1.12.2	Block.getActualState/3	ok	matches, or the modern game does the same
+1.12.2	Block.dropBlockAsItem/4	ok	matches, or the modern game does the same
+1.12.2	CapabilityManager.register/3	ok	matches, or the modern game does the same
+1.12.2	Item.getContainerItem/1	ok	matches, or the modern game does the same
+1.12.2	Block.shouldSideBeRendered/4	ok	matches, or the modern game does the same
+1.12.2	TileEntity.getBlockMetadata/0	ok	matches, or the modern game does the same
+1.12.2	DamageSource.getTrueSource/0	ok	matches, or the modern game does the same
+1.12.2	FluidStack.writeToNBT/1	ok	matches, or the modern game does the same
+1.12.2	FluidStack.loadFluidStackFromNBT/1	ok	matches, or the modern game does the same
+1.12.2	FluidTank.getFluid/0	ok	matches, or the modern game does the same
+1.12.2	Block.getSoundType/4	ok	matches, or the modern game does the same
+1.12.2	ItemStackHandler.getStackInSlot/1	ok	matches, or the modern game does the same
+1.12.2	ItemStackHandler.deserializeNBT/1	ok	matches, or the modern game does the same
+1.12.2	TileEntity.onChunkUnload/0	ok	matches, or the modern game does the same
+1.12.2	Block.getStateForPlacement/9	ok	matches, or the modern game does the same
+1.12.2	ItemStackHandler.serializeNBT/0	ok	matches, or the modern game does the same
+1.12.2	FluidTank.getCapacity/0	ok	matches, or the modern game does the same
+1.12.2	FluidTank.writeToNBT/1	ok	matches, or the modern game does the same
+1.12.2	TileEntity.validate/0	ok	matches, or the modern game does the same
+1.12.2	FluidTank.readFromNBT/1	ok	matches, or the modern game does the same
+1.12.2	ItemBlock.placeBlockAt/9	ok	matches, or the modern game does the same
+1.12.2	FluidTank.getFluidAmount/0	ok	matches, or the modern game does the same
+1.12.2	Ingredient.apply/1	fixed	compares the metadata the items answer
+1.12.2	Block.neighborChanged/5	ok	matches, or the modern game does the same
+1.12.2	PlayerList.getPlayers/0	ok	matches, or the modern game does the same
+1.12.2	Block.getDrops/5	ok	matches, or the modern game does the same
+1.12.2	Block.canSustainPlant/5	ok	matches, or the modern game does the same
+1.12.2	ItemStackHandler.setStackInSlot/2	ok	matches, or the modern game does the same
+1.12.2	Item.hasContainerItem/1	ok	matches, or the modern game does the same
+1.12.2	Block.isLeaves/3	ok	matches, or the modern game does the same
+1.12.2	Block.onBlockAdded/3	ok	matches, or the modern game does the same
+1.12.2	Block.getDrops/4	ok	matches, or the modern game does the same
+1.12.2	TileEntity.onDataPacket/2	ok	matches, or the modern game does the same
+1.12.2	WorldServer.getPlayerChunkMap/0	ok	matches, or the modern game does the same
+1.12.2	Item.getByNameOrId/1	ok	matches, or the modern game does the same
+1.12.2	Block.rotateBlock/3	ok	matches, or the modern game does the same
+1.12.2	GameRegistry.registerWorldGenerator/2	ok	matches, or the modern game does the same
+1.12.2	Item.onItemUse/8	ok	matches, or the modern game does the same
+1.12.2	FluidUtil.getFluidHandler/1	ok	matches, or the modern game does the same
+1.12.2	OreDictionary.itemMatches/3	fixed	compares the metadata the items answer; still lenient: wildcard with strict, wildcard on the input side
+1.12.2	ItemStackHandler.insertItem/3	ok	matches, or the modern game does the same
+1.12.2	OreDictionary.doesOreNameExist/1	ok	matches, or the modern game does the same
+1.12.2	OreDictionary.getOreID/1	ok	matches, or the modern game does the same
+1.12.2	TileEntity.hasWorld/0	ok	matches, or the modern game does the same
+1.12.2	ItemStackHandler.getSlots/0	ok	matches, or the modern game does the same
+1.12.2	Block.updateTick/4	ok	matches, or the modern game does the same
+1.12.2	Block.getSoundType/0	ok	matches, or the modern game does the same
+1.12.2	FluidTank.fill/2	ok	matches, or the modern game does the same
+1.12.2	Block.getBlockHardness/3	ok	matches, or the modern game does the same
+1.12.2	ItemBlock.getTranslationKey/0	ok	matches, or the modern game does the same
+1.12.2	FluidTank.drain/2	ok	matches, or the modern game does the same
+1.12.2	OreDictionary.getOreNames/0	ok	matches, or the modern game does the same
+1.12.2	Block.getMaterial/1	ok	matches, or the modern game does the same
+1.12.2	ItemBlock.getTranslationKey/1	ok	matches, or the modern game does the same
+1.12.2	DamageSource.setDamageBypassesArmor/0	ok	matches, or the modern game does the same
+1.12.2	GameRegistry.addSmelting/3	ok	matches, or the modern game does the same
+1.12.2	EntityAITasks.addTask/2	ok	matches, or the modern game does the same
+1.12.2	Item.rayTrace/3	ok	matches, or the modern game does the same
+1.12.2	Item.getToolClasses/1	ok	matches, or the modern game does the same
+1.12.2	Block.getBoundingBox/3	ok	matches, or the modern game does the same
+1.12.2	TileEntity.setPos/1	ok	matches, or the modern game does the same
+1.12.2	FluidTank.setFluid/1	ok	matches, or the modern game does the same
+1.12.2	FluidUtil.getFluidContained/1	ok	matches, or the modern game does the same
+1.12.2	Item.isDamageable/0	differs	1.12 also counts an item with subtypes that stacks to one; the shim says no. Subtype mapping reads this
+1.12.2	Block.onPlayerDestroy/3	ok	matches, or the modern game does the same
+1.12.2	TileEntity.setWorld/1	ok	matches, or the modern game does the same
+1.12.2	Block.getExplosionResistance/4	ok	matches, or the modern game does the same
+1.12.2	TileEntity.receiveClientEvent/2	ok	matches, or the modern game does the same
+1.12.2	WorldServer.addScheduledTask/1	ok	matches, or the modern game does the same
+1.12.2	FluidUtil.getFilledBucket/1	ok	matches, or the modern game does the same
+1.12.2	Item.onUpdate/5	ok	matches, or the modern game does the same
+1.12.2	Block.getHarvestLevel/1	ok	matches, or the modern game does the same
+1.12.2	ItemBlock.addInformation/4	ok	matches, or the modern game does the same
+1.12.2	WorldServer.getChunkProvider/0	ok	matches, or the modern game does the same
+1.12.2	DamageSource.causePlayerDamage/1	ok	matches, or the modern game does the same
+1.12.2	Block.onBlockHarvested/4	ok	matches, or the modern game does the same
+1.12.2	TileEntity.onLoad/0	ok	matches, or the modern game does the same
+1.12.2	Item.getDamage/1	ok	matches, or the modern game does the same
+1.12.2	TileEntity.handleUpdateTag/1	ok	matches, or the modern game does the same
+1.12.2	Block.tickRate/1	ok	matches, or the modern game does the same
+1.12.2	Block.getStateForPlacement/8	ok	matches, or the modern game does the same
+1.12.2	OreDictionary.getOres/2	ok	matches, or the modern game does the same
+1.12.2	ItemStackHandler.extractItem/3	ok	matches, or the modern game does the same
+1.12.2	Block.collisionRayTrace/5	ok	matches, or the modern game does the same
+1.12.2	Item.getDurabilityForDisplay/1	ok	matches, or the modern game does the same
+1.12.2	Block.canSilkHarvest/4	fixed	the block's own canSilkHarvest() decides alone
+1.12.2	Block.onEntityCollision/4	ok	matches, or the modern game does the same
+1.12.2	CraftingManager.findMatchingRecipe/2	ok	matches, or the modern game does the same
+1.12.2	Block.eventReceived/5	ok	matches, or the modern game does the same
+1.12.2	Block.getLightValue/3	ok	matches, or the modern game does the same
+1.12.2	Block.canHarvestBlock/3	ok	matches, or the modern game does the same
+1.12.2	Block.getWeakPower/4	ok	matches, or the modern game does the same
+1.12.2	WorldServer.spawnEntity/1	ok	matches, or the modern game does the same
+1.12.2	ItemStackHandler.onContentsChanged/1	ok	matches, or the modern game does the same
+1.12.2	Block.getItem/3	ok	matches, or the modern game does the same
+1.12.2	Block.dropBlockAsItemWithChance/5	ok	matches, or the modern game does the same
+1.12.2	WorldServer.spawnParticle/10	ok	matches, or the modern game does the same
+1.12.2	Item.isValidArmor/3	ok	matches, or the modern game does the same
+1.12.2	Item.showDurabilityBar/1	ok	matches, or the modern game does the same
+1.12.2	PlayerList.getPlayerByUUID/1	ok	matches, or the modern game does the same
+1.12.2	Block.isWood/2	ok	matches, or the modern game does the same
+1.12.2	Block.onNeighborChange/3	ok	matches, or the modern game does the same
+1.12.2	TileEntity.getUpdatePacket/0	ok	matches, or the modern game does the same
+1.12.2	DamageSource.getImmediateSource/0	ok	matches, or the modern game does the same
+1.12.2	WorldServer.getMinecraftServer/0	ok	matches, or the modern game does the same
+1.12.2	Block.createTileEntity/2	ok	matches, or the modern game does the same
+1.12.2	Block.quantityDropped/1	ok	matches, or the modern game does the same
+1.12.2	Block.isSideSolid/4	fixed	the faces of mods' stairs, slabs, snow, farmland, hoppers
+1.12.2	EntityAIBase.setMutexBits/1	ok	matches, or the modern game does the same
+1.12.2	DamageSource.causeThrownDamage/2	ok	matches, or the modern game does the same
+1.12.2	Block.quantityDropped/3	ok	matches, or the modern game does the same
+1.12.2	DamageSource.causeMobDamage/1	ok	matches, or the modern game does the same
+1.12.2	Block.canPlaceBlockOnSide/3	ok	matches, or the modern game does the same
+1.12.2	Block.dropXpOnBlockBreak/3	ok	matches, or the modern game does the same
+1.12.2	DamageSource.getDamageType/0	ok	matches, or the modern game does the same
+1.12.2	Item.getHarvestLevel/4	ok	matches, or the modern game does the same
+1.12.2	TileEntity.updateContainingBlockInfo/0	ok	matches, or the modern game does the same
+1.12.2	TileEntity.getRenderBoundingBox/0	ok	matches, or the modern game does the same
+1.12.2	GameRegistry.findRegistry/1	ok	matches, or the modern game does the same
+1.12.2	Block.onBlockExploded/3	ok	matches, or the modern game does the same
+1.12.2	CraftingManager.findMatchingResult/2	ok	matches, or the modern game does the same
+1.12.2	DamageSource.isUnblockable/0	ok	matches, or the modern game does the same
+1.12.2	Block.getStateById/1	ok	matches, or the modern game does the same
+1.12.2	Block.onBlockClicked/3	ok	matches, or the modern game does the same
+1.12.2	Item.getNBTShareTag/1	ok	matches, or the modern game does the same
+1.12.2	Item.getMaxItemUseDuration/1	ok	matches, or the modern game does the same
+1.12.2	FluidTank.fillInternal/2	ok	matches, or the modern game does the same
+1.12.2	Block.getDefaultState/0	ok	matches, or the modern game does the same
+1.12.2	NBTTagCompound.hasKey/1	ok	matches, or the modern game does the same
+1.12.2	NBTTagCompound.setTag/2	ok	matches, or the modern game does the same
+1.12.2	NBTTagCompound.getInteger/1	ok	matches, or the modern game does the same
+1.12.2	NBTTagCompound.setInteger/2	ok	matches, or the modern game does the same
+1.12.2	NBTTagCompound.getCompoundTag/1	ok	matches, or the modern game does the same
+1.12.2	Item.getItemFromBlock/1	ok	matches, or the modern game does the same
+1.12.2	NBTTagCompound.setString/2	ok	matches, or the modern game does the same
+1.12.2	NBTTagCompound.getString/1	ok	matches, or the modern game does the same
+1.12.2	Item.setCreativeTab/1	ok	matches, or the modern game does the same
+1.12.2	BlockPos.offset/1	ok	matches, or the modern game does the same
+1.12.2	Item.setTranslationKey/1	ok	matches, or the modern game does the same
+1.12.2	NBTTagCompound.setBoolean/2	ok	matches, or the modern game does the same
+1.12.2	NBTTagCompound.getBoolean/1	ok	matches, or the modern game does the same
+1.12.2	Block.setHardness/1	ok	matches, or the modern game does the same
+1.12.2	Block.setTranslationKey/1	ok	matches, or the modern game does the same
+1.12.2	Block.setCreativeTab/1	ok	matches, or the modern game does the same
+1.12.2	NBTTagCompound.getTagList/2	ok	matches, or the modern game does the same
+1.12.2	NBTTagList.appendTag/1	ok	matches, or the modern game does the same
+1.12.2	NonNullList.get/1	ok	matches, or the modern game does the same
+1.12.2	NBTTagList.tagCount/0	ok	matches, or the modern game does the same
+1.12.2	Block.getMetaFromState/1	ok	matches, or the modern game does the same
+1.12.2	NonNullList.size/0	ok	matches, or the modern game does the same
+1.12.2	Item.setMaxStackSize/1	ok	matches, or the modern game does the same
+1.12.2	NBTTagList.getCompoundTagAt/1	ok	matches, or the modern game does the same
+1.12.2	Block.getStateFromMeta/1	ok	matches, or the modern game does the same
+1.12.2	BlockPos.add/3	ok	matches, or the modern game does the same
+1.12.2	Item.setHasSubtypes/1	ok	matches, or the modern game does the same
+1.12.2	Block.setDefaultState/1	ok	matches, or the modern game does the same
+1.12.2	NBTTagCompound.getTag/1	ok	matches, or the modern game does the same
+1.12.2	NonNullList.set/2	ok	matches, or the modern game does the same
+1.12.2	NonNullList.create/0	ok	matches, or the modern game does the same
+1.12.2	NBTTagCompound.setByte/2	ok	matches, or the modern game does the same
+1.12.2	BlockPos.up/0	ok	matches, or the modern game does the same
+1.12.2	Item.setMaxDamage/1	ok	matches, or the modern game does the same
+1.12.2	NBTTagCompound.getByte/1	ok	matches, or the modern game does the same
+1.12.2	NBTTagCompound.removeTag/1	ok	matches, or the modern game does the same
+1.12.2	Block.setResistance/1	ok	matches, or the modern game does the same
+1.12.2	NBTTagCompound.hasKey/2	ok	matches, or the modern game does the same
+1.12.2	Block.setSoundType/1	ok	matches, or the modern game does the same
+1.12.2	BlockPos.down/0	ok	matches, or the modern game does the same
+1.12.2	Item.isInCreativeTab/1	ok	matches, or the modern game does the same
+1.12.2	NBTTagCompound.setLong/2	ok	matches, or the modern game does the same
+1.12.2	NBTTagCompound.getLong/1	ok	matches, or the modern game does the same
+1.12.2	NonNullList.withSize/2	ok	matches, or the modern game does the same
+1.12.2	Vec3d.add/3	ok	matches, or the modern game does the same
+1.12.2	Block.getBlockFromItem/1	ok	matches, or the modern game does the same
+1.12.2	Block.getTranslationKey/0	ok	matches, or the modern game does the same
+1.12.2	NBTTagCompound.getShort/1	ok	matches, or the modern game does the same
+1.12.2	Item.getTranslationKey/0	ok	matches, or the modern game does the same
+1.12.2	NBTTagCompound.setShort/2	ok	matches, or the modern game does the same
+1.12.2	NBTTagCompound.getKeySet/0	ok	matches, or the modern game does the same
+1.12.2	NBTTagCompound.setFloat/2	ok	matches, or the modern game does the same
+1.12.2	NBTTagCompound.isEmpty/0	ok	matches, or the modern game does the same
+1.12.2	NBTTagCompound.copy/0	ok	matches, or the modern game does the same
+1.12.2	Item.addInformation/4	ok	matches, or the modern game does the same
+1.12.2	NBTTagCompound.getFloat/1	ok	matches, or the modern game does the same
+1.12.2	NBTTagCompound.setDouble/2	ok	matches, or the modern game does the same
+1.12.2	NBTTagCompound.setIntArray/2	ok	matches, or the modern game does the same
+1.12.2	Block.setHarvestLevel/2	ok	matches, or the modern game does the same
+1.12.2	Item.getSubItems/2	ok	matches, or the modern game does the same
+1.12.2	Block.getBlockState/0	ok	matches, or the modern game does the same
+1.12.2	NBTTagCompound.getIntArray/1	ok	matches, or the modern game does the same
+1.12.2	NBTTagCompound.getDouble/1	ok	matches, or the modern game does the same
+1.12.2	AxisAlignedBB.expand/3	ok	matches, or the modern game does the same
+1.12.2	Item.getTranslationKey/1	ok	matches, or the modern game does the same
+1.12.2	Block.setLightLevel/1	ok	matches, or the modern game does the same
+1.12.2	AxisAlignedBB.offset/1	ok	matches, or the modern game does the same
+1.12.2	BlockPos.offset/2	ok	matches, or the modern game does the same
+1.12.2	BlockPos.up/1	ok	matches, or the modern game does the same
+1.12.2	Vec3d.normalize/0	ok	matches, or the modern game does the same
+1.12.2	Block.setTickRandomly/1	ok	matches, or the modern game does the same
+1.12.2	BlockPos.toLong/0	ok	matches, or the modern game does the same
+1.12.2	BlockPos.east/0	ok	matches, or the modern game does the same
+1.12.2	BlockPos.west/0	ok	matches, or the modern game does the same
+1.12.2	AxisAlignedBB.offset/3	ok	matches, or the modern game does the same
+1.12.2	BlockPos.north/0	ok	matches, or the modern game does the same
+1.12.2	NBTTagCompound.equals/1	ok	matches, or the modern game does the same
+1.12.2	BlockPos.south/0	ok	matches, or the modern game does the same
+1.12.2	NBTTagCompound.toString/0	ok	matches, or the modern game does the same
+1.12.2	AxisAlignedBB.grow/1	ok	matches, or the modern game does the same
+1.12.2	Item.getIdFromItem/1	ok	matches, or the modern game does the same
+1.12.2	BlockPos.fromLong/1	ok	matches, or the modern game does the same
+1.12.2	Block.setLightOpacity/1	ok	matches, or the modern game does the same
+1.12.2	AxisAlignedBB.grow/3	ok	matches, or the modern game does the same
+1.12.2	Vec3d.distanceTo/1	ok	matches, or the modern game does the same
+1.12.2	NBTTagCompound.getByteArray/1	ok	matches, or the modern game does the same
+1.12.2	NonNullList.clear/0	ok	matches, or the modern game does the same
+1.12.2	Block.getLocalizedName/0	ok	matches, or the modern game does the same
+1.12.2	AxisAlignedBB.calculateIntercept/2	ok	matches, or the modern game does the same
+1.12.2	Vec3d.scale/1	ok	matches, or the modern game does the same
+1.12.2	Vec3d.squareDistanceTo/1	ok	matches, or the modern game does the same
+1.12.2	Block.getBlockFromName/1	ok	matches, or the modern game does the same
+1.12.2	NBTTagCompound.setByteArray/2	ok	matches, or the modern game does the same
+1.12.2	Item.getHasSubtypes/0	ok	matches, or the modern game does the same
+1.12.2	AxisAlignedBB.intersects/1	ok	matches, or the modern game does the same
+1.12.2	Block.getItemDropped/3	ok	matches, or the modern game does the same
+1.12.2	Block.getExtendedState/3	ok	matches, or the modern game does the same
+1.12.2	BlockPos.add/1	ok	matches, or the modern game does the same
+1.12.2	Vec3d.add/1	ok	matches, or the modern game does the same
+1.12.2	AxisAlignedBB.contains/1	ok	matches, or the modern game does the same
+1.12.2	NBTTagList.getStringTagAt/1	ok	matches, or the modern game does the same
+1.12.2	Block.addCollisionBoxToList/4	ok	matches, or the modern game does the same
+1.12.2	NBTTagList.get/1	ok	matches, or the modern game does the same
+1.12.2	BlockPos.down/1	ok	matches, or the modern game does the same
+1.12.2	BlockPos.subtract/1	ok	matches, or the modern game does the same
+1.12.2	Vec3d.subtract/1	ok	matches, or the modern game does the same
+1.12.2	Block.canRenderInLayer/2	ok	matches, or the modern game does the same
+1.12.2	Item.getMetadata/1	ok	matches, or the modern game does the same
+1.12.2	Item.getCreativeTab/0	ok	matches, or the modern game does the same
+1.12.2	Block.getSubBlocks/2	ok	matches, or the modern game does the same
+1.12.2	Item.setNoRepair/0	ok	matches, or the modern game does the same
+1.12.2	Block.getIdFromBlock/1	ok	matches, or the modern game does the same
+1.12.2	Block.addInformation/4	ok	matches, or the modern game does the same
+1.12.2	Item.addPropertyOverride/2	ok	matches, or the modern game does the same
+1.12.2	Item.getFontRenderer/1	ok	matches, or the modern game does the same
+1.12.2	NBTTagCompound.setUniqueId/2	ok	matches, or the modern game does the same
+1.12.2	NBTTagList.isEmpty/0	ok	matches, or the modern game does the same
+1.12.2	Block.setBlockUnbreakable/0	ok	matches, or the modern game does the same
+1.12.2	Item.getItemById/1	ok	matches, or the modern game does the same
+1.12.2	NBTTagCompound.getUniqueId/1	ok	matches, or the modern game does the same
+1.12.2	Vec3d.dotProduct/1	ok	matches, or the modern game does the same
+1.12.2	NBTTagList.iterator/0	ok	matches, or the modern game does the same
+1.12.2	BlockPos.getAllInBox/2	ok	matches, or the modern game does the same
+1.12.2	Block.addCollisionBoxToList/7	ok	matches, or the modern game does the same
+1.12.2	NBTTagCompound.hashCode/0	ok	matches, or the modern game does the same
+1.12.2	Block.getRenderLayer/0	ok	matches, or the modern game does the same
+1.12.2	Vec3d.length/0	ok	matches, or the modern game does the same
+1.12.2	BlockPos.getAllInBoxMutable/2	ok	matches, or the modern game does the same
+1.12.2	Block.getHarvestTool/1	ok	matches, or the modern game does the same
+1.12.2	Item.setHarvestLevel/2	ok	matches, or the modern game does the same
+1.12.2	NBTTagCompound.merge/1	ok	matches, or the modern game does the same
+1.12.2	Item.getAttributeModifiers/2	ok	matches, or the modern game does the same
+1.12.2	Block.getBlockById/1	ok	matches, or the modern game does the same
+1.12.2	Vec3d.crossProduct/1	ok	matches, or the modern game does the same
+1.12.2	Item.setContainerItem/1	ok	matches, or the modern game does the same
+1.12.2	NBTTagCompound.getSize/0	ok	matches, or the modern game does the same
+1.12.2	NBTTagList.removeTag/1	ok	matches, or the modern game does the same
+1.12.2	Vec3d.subtract/3	ok	matches, or the modern game does the same
+1.12.2	Block.randomDisplayTick/4	ok	matches, or the modern game does the same
+1.12.2	AxisAlignedBB.union/1	ok	matches, or the modern game does the same
+1.12.2	Item.getCreativeTabs/0	ok	matches, or the modern game does the same
+1.12.2	Block.getSelectedBoundingBox/3	ok	matches, or the modern game does the same
+1.12.2	Block.rayTrace/4	ok	matches, or the modern game does the same
+1.12.2	Item.onItemUseFirst/8	ok	matches, or the modern game does the same
+1.12.2	Container.transferStackInSlot/2	ok	EMPTY on purpose: the original's slot stack loops for ever on shift-click
+1.12.2	Chunk.generateSkylightMap/0	ok	the modern light engine does it
+1.12.2	Chunk.getPos/0	ok	matches
+1.12.2	Block.isToolEffective/2	fixed	redstone ore and obsidian are left out for pickaxes
+1.12.2	ForgeHooks.getContainerItem/1	fixed	a worn-out container posts PlayerDestroyItemEvent
+1.12.2	ItemBlock.onItemUse/8	fixed	places getMetadata(stack.getMetadata())
+1.7.10	ShapelessRecipes.matches/2	ok	matches

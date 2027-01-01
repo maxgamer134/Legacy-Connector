@@ -1,0 +1,6 @@
+{"suite": "biomancy1201-bioforge",
+ "jars": [
+  {"line": ["1.20.1", "biomancy-forge-1.20.1-2.9.0.1-alpha.0"], "file": "biomancy-forge-1.20.1-2.9.0.1-alpha.0.jar", "project": "uAAuyU4M", "version": "AkCSiK30", "size": 5830129, "sha1": "d673eb0bc72c4e229657f9bafcb3777e8bcbcecc", "sha512": "ca130cb1bf44a2aca66060ac9f2de9d42dd050b5b9deac5560dab7f95e69b509ac07e69ae0e75f43f67ae0498fd78e63c793a136e1f4a9d62cf5192539d5e6cf", "url": "https://cdn.modrinth.com/data/uAAuyU4M/versions/AkCSiK30/biomancy-forge-1.20.1-2.9.0.1-alpha.0.jar"},
+  {"line": ["1.20.1", "geckolib-forge-1.20.1-4.8.6"], "file": "geckolib-forge-1.20.1-4.8.6.jar", "project": "8BmcQJ2H", "version": "l8N3pwg6", "size": 1045192, "sha1": "ca68c29d37e658d25e4281194b2b94d980268d89", "sha512": "48492c749e3ef4ed12ee4211430e51b67c4aa05ac022fe18b498686769b430b2de925966b6739d6f277fa8c25dc92028892e4e4259d90f1816ce1415cd37113e", "url": "https://cdn.modrinth.com/data/8BmcQJ2H/versions/l8N3pwg6/geckolib-forge-1.20.1-4.8.6.jar"}
+ ],
+ "missing": []}

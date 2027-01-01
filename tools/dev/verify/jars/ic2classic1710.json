@@ -1,0 +1,5 @@
+{"suite": "ic2classic1710",
+ "jars": [
+  {"line": ["1.7.10", "IC2Classic-1.7.10"], "file": "IC2Classic-1.7.10-1.2.6.jar", "project": "nIaMQHTd", "version": "2fYENSXl", "size": 3867669, "sha1": "4d067a48c68d4b9a0ac86ce60799bdbff2d430a4", "sha512": "f9ddf68ebaa6253bfd3162fbee27f89f4f402636f345761515fbb026f3d0bbf2a56b7d6b553e45b00b8084dc9af45d2786019450e52de130f90bfaf8ee326b68", "url": "https://cdn.modrinth.com/data/nIaMQHTd/versions/2fYENSXl/IC2Classic-1.7.10-1.2.6.jar"}
+ ],
+ "missing": []}

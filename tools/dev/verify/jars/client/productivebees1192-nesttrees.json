@@ -1,0 +1,5 @@
+{"suite": "productivebees1192-nesttrees",
+ "jars": [
+  {"line": ["1.19.2", "productivebees-1.19.2"], "file": "productivebees-1.19.2-0.10.7.2.jar", "project": "jH6iiqkd", "version": "rh3ZCQky", "size": 3130347, "sha1": "e2f9a98243766b581c611c3ce18e7a702810005a", "sha512": "84956fd096980b4f5e37433dd4be75f77e0c97f5e15d59dafb95e60cba0faba5caabd65da4ff2ef4ca0592e3efbcc65203a0260f5e932f69d9e1147fd3b9883c", "url": "https://cdn.modrinth.com/data/jH6iiqkd/versions/rh3ZCQky/productivebees-1.19.2-0.10.7.2.jar"}
+ ],
+ "missing": []}

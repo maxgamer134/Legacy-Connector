@@ -6,30 +6,30 @@
 
 | Class | Issues | Numbers | Versions | Generic fix and where |
 |---|---|---|---|---|
-| model-loader | 15 | #89, #125, #158, #162, #163, #164, #165, #166, #169, #170, #171, #172, #173, #174, #252 | 1.12.2 | One 1.12.2 bridge for ICustomModelLoader, ModelBakeEvent, state mappers and code-made sprites, probed offline by ResourceCheck (`src/main/java/org/kylepitcock/legacyconnector/v1_12_2/client/Models1122.java, bridge/StatesBridge1122.java, v1_12_2/Assets1122.java`) |
-| item-render | 11 | #121, #132, #144, #145, #168, #184, #185, #193, #194, #197, #217 | 1.12.2, 1.4.7, 1.5.2, 1.5.2/1.6.4, 1.7.10 | Item renderers get damage/NBT; block items without icons use fallbacks; one per-stack model path (`src/main/java/org/kylepitcock/legacyconnector/v1_7_10/client/LegacyItemRenderer.java, v1_12_2/client/Models1122.java`) |
+| model-loader | 15 | #89, #125, #158, #162, #163, #164, #165, #166, #169, #170, #171, #172, #173, #174, #252 | 1.12.2 | One 1.12.2 bridge for ICustomModelLoader, ModelBakeEvent, state mappers and code-made sprites, probed offline by ResourceCheck (`src/main/java/org/kylebeep/legacyconnector/v1_12_2/client/Models1122.java, bridge/StatesBridge1122.java, v1_12_2/Assets1122.java`) |
+| item-render | 11 | #121, #132, #144, #145, #168, #184, #185, #193, #194, #197, #217 | 1.12.2, 1.4.7, 1.5.2, 1.5.2/1.6.4, 1.7.10 | Item renderers get damage/NBT; block items without icons use fallbacks; one per-stack model path (`src/main/java/org/kylebeep/legacyconnector/v1_7_10/client/LegacyItemRenderer.java, v1_12_2/client/Models1122.java`) |
 | load-failure | 6 | #92, #105, #111, #114, #202, #245 | 1.12.2, 1.7.10 | Shim the reflected vanilla internals/registries; extend checkLegacyMod probes (`loader/src/main/java/.../transform, shims v1_7_10 and v1_12_2`) |
-| entity-ai-spawn | 5 | #75, #105, #113, #167, #178 | 1.12.2, 1.7.10 | Verify AI hooks, getCanSpawnHere and move controls through the entity bridge (`src/main/java/org/kylepitcock/legacyconnector/v1_7_10/bridge/EntityBridge.java, v1_12_2/bridge/EntityBridge1122.java, v1_12_2/entity/EntityHost1122.java`) |
+| entity-ai-spawn | 5 | #75, #105, #113, #167, #178 | 1.12.2, 1.7.10 | Verify AI hooks, getCanSpawnHere and move controls through the entity bridge (`src/main/java/org/kylebeep/legacyconnector/v1_7_10/bridge/EntityBridge.java, v1_12_2/bridge/EntityBridge1122.java, v1_12_2/entity/EntityHost1122.java`) |
 | tracker | 4 | #64, #133, #135, #136 | 1.12.2, 1.7.10 | one-off, see rows (`-`) |
 | entity-render | 4 | #107, #110, #154, #190 | 1.12.2, 1.6.4/1.7.10, 1.7.10 | one-off, see rows (`-`) |
-| gui-sync | 4 | #125, #150, #181, #248 | 1.12.2, 1.4.7, 1.7.10 | Mirror runtime slot/container changes and progress-bar data into the modern menu (`src/main/java/org/kylepitcock/legacyconnector/v1_7_10/bridge/GuiBridge.java, v1_12_2/bridge/GuiBridge1122.java`) |
-| migration-1201 | 4 | #198, #205, #218, #250 | 1.20.1 | Migration-table rules and soft-link policy for 1.20.1 signature changes (`loader/.../transform/SoftLink1201.java, Mc1201Tables.java, src/main/java/org/kylepitcock/legacyconnector/v1_20_1/migrate`) |
-| world-height | 3 | #78, #82, #134 | 1.12.2, 1.7.10 | Handle legacy 0..255 heights against -64..320 once (clamps, deep pass) (`src/main/java/org/kylepitcock/legacyconnector/v1_12_2/bridge/WorldGenBridge1122.java, 1.7.10 worldgen shim`) |
-| gui-draw | 3 | #82, #87, #143 | 1.12.2, 1.7.10 | Legacy screen GL state, fonts and draw helpers (`src/main/java/org/kylepitcock/legacyconnector/v1_7_10/client/ClientGui.java, LegacyContainerScreen.java`) |
+| gui-sync | 4 | #125, #150, #181, #248 | 1.12.2, 1.4.7, 1.7.10 | Mirror runtime slot/container changes and progress-bar data into the modern menu (`src/main/java/org/kylebeep/legacyconnector/v1_7_10/bridge/GuiBridge.java, v1_12_2/bridge/GuiBridge1122.java`) |
+| migration-1201 | 4 | #198, #205, #218, #250 | 1.20.1 | Migration-table rules and soft-link policy for 1.20.1 signature changes (`loader/.../transform/SoftLink1201.java, Mc1201Tables.java, src/main/java/org/kylebeep/legacyconnector/v1_20_1/migrate`) |
+| world-height | 3 | #78, #82, #134 | 1.12.2, 1.7.10 | Handle legacy 0..255 heights against -64..320 once (clamps, deep pass) (`src/main/java/org/kylebeep/legacyconnector/v1_12_2/bridge/WorldGenBridge1122.java, 1.7.10 worldgen shim`) |
+| gui-draw | 3 | #82, #87, #143 | 1.12.2, 1.7.10 | Legacy screen GL state, fonts and draw helpers (`src/main/java/org/kylebeep/legacyconnector/v1_7_10/client/ClientGui.java, LegacyContainerScreen.java`) |
 | not-layer | 3 | #110, #177, #189 | 1.12.2, 1.12.2/1.7.10, 1.6.4 | one-off, see rows (`-`) |
-| recipe-data | 3 | #113, #148, #183 | 1.12.2 | Lang, recipe and enchantment conversion at load (`loader transform; src/main/java/org/kylepitcock/legacyconnector/v1_12_2/bridge/RecipeBridge1122.java`) |
+| recipe-data | 3 | #113, #148, #183 | 1.12.2 | Lang, recipe and enchantment conversion at load (`loader transform; src/main/java/org/kylebeep/legacyconnector/v1_12_2/bridge/RecipeBridge1122.java`) |
 | needs-info | 3 | #128, #201, #219 | 1.20.1, 1.7.10 | one-off, see rows (`-`) |
-| tesr-render-state | 3 | #152, #221, #234 | 1.7.10 | Compare each GL default with 1.7.10 once (cull face, depth, texgen) and emulate in one place (`src/main/java/org/kylepitcock/legacyconnector/v1_7_10/client/RenderContext.java`) |
+| tesr-render-state | 3 | #152, #221, #234 | 1.7.10 | Compare each GL default with 1.7.10 once (cull face, depth, texgen) and emulate in one place (`src/main/java/org/kylebeep/legacyconnector/v1_7_10/client/RenderContext.java`) |
 | interop-modern-mod | 2 | #10, #156 | 1.21.1 pack, 1.7.10 | one-off, see rows (`-`) |
-| item-hooks | 2 | #78, #112 | 1.7.10 | Call item/block hooks NeoForge dropped (onBlockStartBreak, ISpecialArmor, IShearable) (`src/main/java/org/kylepitcock/legacyconnector/v1_7_10/bridge/EventBridge1710.java`) |
-| coremod-hooks | 2 | #103, #106 | 1.7.10 | Hook bridges (mixins on modern equivalents) per popular mod, under compat/ (`src/main/java/org/kylepitcock/legacyconnector/mixin/, loader/.../compat/`) |
+| item-hooks | 2 | #78, #112 | 1.7.10 | Call item/block hooks NeoForge dropped (onBlockStartBreak, ISpecialArmor, IShearable) (`src/main/java/org/kylebeep/legacyconnector/v1_7_10/bridge/EventBridge1710.java`) |
+| coremod-hooks | 2 | #103, #106 | 1.7.10 | Hook bridges (mixins on modern equivalents) per popular mod, under compat/ (`src/main/java/org/kylebeep/legacyconnector/mixin/, loader/.../compat/`) |
 | worldgen | 2 | #106, #124 | 1.7.10 | one-off, see rows (`-`) |
-| player-ability | 2 | #118, #151 | 1.7.10 | Key/packet/capability plumbing for player abilities (`src/main/java/org/kylepitcock/legacyconnector/v1_7_10/bridge/EventBridge1710.java`) |
+| player-ability | 2 | #118, #151 | 1.7.10 | Key/packet/capability plumbing for player abilities (`src/main/java/org/kylebeep/legacyconnector/v1_7_10/bridge/EventBridge1710.java`) |
 | module-conflict | 2 | #147, #203 | 1.12.2 | Strip/merge META-INF/services of jars whose packages move to the shared jar (`loader/.../SplitPackageResolver.java, BundledLibraries.java`) |
-| block-render | 2 | #176, #192 | 1.6.4, 1.7.10 | Real light/biome data for ISBRH meshes; placeholder icon fallbacks (`src/main/java/org/kylepitcock/legacyconnector/v1_7_10/client/RenderContext.java`) |
+| block-render | 2 | #176, #192 | 1.6.4, 1.7.10 | Real light/biome data for ISBRH meshes; placeholder icon fallbacks (`src/main/java/org/kylebeep/legacyconnector/v1_7_10/client/RenderContext.java`) |
 | crash | 2 | #179, #215 | 1.12.2 | one-off, see rows (`-`) |
 | performance | 2 | #188, #191 | 1.6.4, 1.7.10 | Profile per mod with spark; cache shim lookups (`docs/wiki/Performance.md`) |
-| fluid | 2 | #247, #253 | 1.12.2 | Mod fluids as real fluids with buckets; water-material blocks hold water (`src/main/java/org/kylepitcock/legacyconnector/v1_12_2/bridge/FluidBridge1122.java`) |
+| fluid | 2 | #247, #253 | 1.12.2 | Mod fluids as real fluids with buckets; water-material blocks hold water (`src/main/java/org/kylebeep/legacyconnector/v1_12_2/bridge/FluidBridge1122.java`) |
 | sound | 1 | #195 | 1.5.2 | one-off, see rows (`-`) |
 | block-tick-update | 1 | #200 | 1.4.7 | one-off, see rows (`-`) |
 

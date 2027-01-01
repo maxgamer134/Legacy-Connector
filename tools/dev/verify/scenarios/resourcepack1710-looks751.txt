@@ -1,0 +1,58 @@
+# #751: a resource pack over a 1.7.10 mod's block (Thermal Foundation's copper block), changed and taken out again in the running game.
+# A resource pack replaces one texture of the mod with plain red, then with plain blue in the same pack, then the pack is taken out. After every change the
+# resources are loaded by the game's own handler of F3+T (KeyboardHandler.handleDebugKeys; the key F3 itself is asked of the real keyboard). The colours are read from the game's screen where the block stands.
+# judge: -1-own and -4-own-again: the mod's own texture, alike; -2-red and -3-blue: the block and the item in the hotbar in that colour, no old one left.
+mods: 1.7.10 CoFHCore-[1.7.10]3.1.4
+mods: 1.7.10 ThermalFoundation-[1.7.10]1.2.6
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/looks751.js").normalize().toAbsolutePath())); "loaded"
+expect ^LOADED 2 OF 2$ :: L751.loaded(["CoFHCore", "ThermalFoundation"])
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /weather clear
+cmd /gamemode creative @s
+cmd /fill -20 148 -20 20 148 20 minecraft:stone
+cmd /fill -20 149 -20 20 156 20 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+js mc.options.gamma().set(java.lang.Double.valueOf(0)); mc.options.hideGui = false; "ok"
+expect ^FOUND :: (function(){var f=L751.find("thermalfoundation", /:storage\b.*Copper/);return f.length?"FOUND "+L751.label(f[0]):"none";})()
+expect ^WALL 25 :: (function(){var n=0;for(var x=-2;x<3;x++)for(var y=149;y<154;y++)if(!/minecraft:air|^error/.test(L751.use(L751.find("thermalfoundation", /:storage\b.*Copper/)[0],x,y,3,0)))n++;return "WALL "+n;})()
+expect ^PAGE 0 HAS 1 :: L751.onServer(function(p){p.getInventory().clearContent();p.getInventory().setItem(0,L751.find("thermalfoundation", /:storage\b.*Copper/)[0].copy());p.inventoryMenu.broadcastChanges();return "PAGE 0 HAS 1";})
+cmd /tp @s 0.5 150 -0.5 0 0
+slot 1
+wait 40
+js function centre751() { var w = mc.getWindow().getWidth(), h = mc.getWindow().getHeight(); var c = L751.pixels((w / 2 + 14) | 0, (h / 2 + 14) | 0, 20, 20); return (c[0] > 60 && c[1] < 20 && c[2] < 20 ? "RED " : c[2] > 60 && c[0] < 20 && c[1] < 20 ? "BLUE " : "OTHER ") + c.join(","); } "ok"
+js function pack751(rgb) { var F = java.nio.file.Files, dir = mc.getResourcePackDirectory().resolve("lclooks751"), png = dir.resolve("assets/thermalfoundation/textures/blocks/storage/block_copper.png"); F.createDirectories(png.getParent()); F.write(dir.resolve("pack.mcmeta"), java.util.Collections.singletonList('{"pack":{"pack_format":34,"description":"looks751"}}')); var B = Java.type("java.awt.image.BufferedImage"), i = new B(16, 16, 2); for (var x = 0; x < 16; x++) for (var y = 0; y < 16; y++) i.setRGB(x, y, (0xFF000000 | rgb) | 0); Java.type("javax.imageio.ImageIO").write(i, "png", png.toFile()); return "WRITTEN"; } "ok"
+js function select751(on) { var r = mc.getResourcePackRepository(); r.reload(); var l = new (Java.type("java.util.ArrayList"))(r.getSelectedIds()); l.remove("file/lclooks751"); if (on) l.add("file/lclooks751"); r.setSelected(l); return "SELECTED " + r.getSelectedIds().contains("file/lclooks751"); } "ok"
+js function f3t751() { var k = mc.keyboardHandler, m = k.getClass().getDeclaredMethod("handleDebugKeys", java.lang.Integer.TYPE); m.setAccessible(true); return "PRESSED " + m.invoke(k, 84 | 0); } "ok"
+expect ^OWN (?!RED|BLUE) :: "OWN " + centre751()
+shot resourcepack1710-looks751-1-own
+js L751.keep("own")
+expect ^WRITTEN :: pack751(0xFF0000)
+expect ^SELECTED true :: select751(true)
+js L751.mark()
+expect ^PRESSED true :: f3t751()
+wait 20
+expect within 180 ^RELOADED$ :: L751.reloaded()
+wait 60
+expect ^RED :: centre751()
+shot resourcepack1710-looks751-2-red
+expect ^CHANGED ([6-9]|[1-9][0-9]) :: L751.changed("own")
+expect ^WRITTEN :: pack751(0x0000FF)
+js L751.mark()
+expect ^PRESSED true :: f3t751()
+wait 20
+expect within 180 ^RELOADED$ :: L751.reloaded()
+wait 60
+expect ^BLUE :: centre751()
+shot resourcepack1710-looks751-3-blue
+expect ^SELECTED false :: select751(false)
+js L751.mark()
+expect ^PRESSED true :: f3t751()
+wait 20
+expect within 180 ^RELOADED$ :: L751.reloaded()
+wait 60
+expect ^OWN (?!RED|BLUE) :: "OWN " + centre751()
+shot resourcepack1710-looks751-4-own-again
+expect ^CHANGED [0-5]$ :: L751.changed("own")
+logabsent NoSuchMethodError|AbstractMethodError

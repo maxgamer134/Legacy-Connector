@@ -1,0 +1,19 @@
+# Screens of 1.12.2 that mods extend: the anvil with its name field, its price and its crossed arrow, the villager's window, the chat of a sleeping player,
+# and a config factory that only makes the screen (Chisels & Bits), for which the mod list shows its Config button.
+# judge: -anvil: the old anvil window with a sword in the first slot, its name in the field; -anvil-named: the new name in the field; -sleep: a chat line at
+#        the bottom and a "Leave Bed" button over it.
+mods: 1.12.2 chiselsandbits
+cmd /gamemode creative @s
+cmd /time set noon
+cmd /item replace entity @s hotbar.0 with minecraft:iron_sword
+wait 60
+expect ^FACTORY true$ :: (function(){T=function(n){return Java.type('java.lang.Class').forName(n,true,Java.type('legacyconnector.v1_12_2.net.minecraft.client.Minecraft').class.getClassLoader()).static;};M=Java.type('legacyconnector.v1_12_2.net.minecraft.client.Minecraft');W=function(){return M.mcc$get$currentScreen(M.getMinecraft());};return 'FACTORY '+new (T('mod.chiselsandbits.client.gui.ModConfigGuiFactory'))().hasConfigGui();})()
+expect ^OPEN .*GuiRepair$ :: (function(){var w=M.getMinecraft(),p=M.mcc$get$player(w),I=T('legacyconnector.v1_12_2.net.minecraft.init.Items'),S=T('legacyconnector.v1_12_2.net.minecraft.item.ItemStack');G=new (T('legacyconnector.v1_12_2.net.minecraft.client.gui.GuiRepair'))(T('legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer').mcc$get$inventory(p),M.mcc$get$world(w));w.displayGuiScreen(G);G.inventorySlots.getSlot(0).putStack(new S(I.IRON_SWORD));G.inventorySlots.detectAndSendChanges();return 'OPEN '+W().getClass().getName();})()
+wait 20
+shot own-anvil
+expect ^NAME Iron SwordX :: (function(){var f=G.getClass().getDeclaredField('nameField');f.setAccessible(true);f.get(G).setFocused(true);var k=G.getClass().getDeclaredMethod('keyTyped',Java.type('java.lang.Character').TYPE,Java.type('java.lang.Integer').TYPE);k.setAccessible(true);k.invoke(G,Java.type('java.lang.Character').valueOf('X'),Java.type('java.lang.Integer').valueOf(45));return 'NAME '+f.get(G).getText()+' cost '+G.inventorySlots.maximumCost+' result '+G.inventorySlots.getSlot(2).getStack().getDisplayName();})()
+wait 20
+shot own-anvil-named
+expect ^SLEEP .*S$ :: (function(){var w=M.getMinecraft();w.displayGuiScreen(new (Java.extend(T('legacyconnector.v1_12_2.net.minecraft.client.gui.GuiSleepMP'),{}))());return 'SLEEP '+W().getClass().getName()+' S';})()
+wait 20
+shot own-sleep

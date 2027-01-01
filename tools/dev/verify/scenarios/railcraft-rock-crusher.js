@@ -10,8 +10,8 @@ var crusherRecipes = crusherManager.createRecipeLookup(crusherCategory.getRecipe
 var crusherRare = new java.util.ArrayList();
 var crusherOrdinary = new java.util.ArrayList();
 var crusherRegistry = Java.type("net.minecraft.core.registries.BuiltInRegistries");
-var crusherBridge = Java.type("org.kylepitcock.legacyconnector.compat.nei.NeiBridge");
-var crusherType = Java.type("org.kylepitcock.legacyconnector.compat.mods.railcraft.RailcraftNei");
+var crusherBridge = Java.type("org.kylebeep.legacyconnector.compat.nei.NeiBridge");
+var crusherType = Java.type("org.kylebeep.legacyconnector.compat.mods.railcraft.RailcraftNei");
 var crusherManagerField = crusherType.class.getDeclaredField("MANAGER");
 crusherManagerField.setAccessible(true);
 var crusherLegacyManager = crusherManagerField.get(null).getField("rockCrusher").get(null);

@@ -6,11 +6,11 @@
 # (one pack, no filter button) stays a notch.
 mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
 wait 40
-expect ^places true true true$ :: (function(){var C=Java.type("org.kylepitcock.legacyconnector.v1_7_10.bridge.CoremodSites$Client"),G=Java.type("org.kylepitcock.legacyconnector.v1_7_10.bridge.CoremodSitesClientGui");return "places "+C.ATTACK_KEY.active()+" "+C.USE_KEY.active()+" "+G.CREATIVE_SCROLL.active();})()
-expect ^swapped true true plain true true$ :: (function(){var r="";mc.executeBlocking(function(){try{var C=Java.type("org.kylepitcock.legacyconnector.v1_7_10.bridge.CoremodSites$Client"),F=Java.type("com.fiskmods.heroes.asm.ASMHooksClient");var o=mc.options;F.invertMouseKeys=true;var a=C.clickKey(C.ATTACK_KEY,o.keyAttack)===o.keyUse,b=C.clickKey(C.USE_KEY,o.keyUse)===o.keyAttack;F.invertMouseKeys=false;var c=C.clickKey(C.ATTACK_KEY,o.keyAttack)===o.keyAttack,d=C.clickKey(C.USE_KEY,o.keyUse)===o.keyUse;r="swapped "+a+" "+b+" plain "+c+" "+d;}catch(e){r="keys error "+e;}});return r;})()
+expect ^places true true true$ :: (function(){var C=Java.type("org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites$Client"),G=Java.type("org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesClientGui");return "places "+C.ATTACK_KEY.active()+" "+C.USE_KEY.active()+" "+G.CREATIVE_SCROLL.active();})()
+expect ^swapped true true plain true true$ :: (function(){var r="";mc.executeBlocking(function(){try{var C=Java.type("org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites$Client"),F=Java.type("com.fiskmods.heroes.asm.ASMHooksClient");var o=mc.options;F.invertMouseKeys=true;var a=C.clickKey(C.ATTACK_KEY,o.keyAttack)===o.keyUse,b=C.clickKey(C.USE_KEY,o.keyUse)===o.keyAttack;F.invertMouseKeys=false;var c=C.clickKey(C.ATTACK_KEY,o.keyAttack)===o.keyAttack,d=C.clickKey(C.USE_KEY,o.keyUse)===o.keyUse;r="swapped "+a+" "+b+" plain "+c+" "+d;}catch(e){r="keys error "+e;}});return r;})()
 expect ^opened$ :: (function(){mc.executeBlocking(function(){mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen"))(mc.player,mc.player.connection.enabledFeatures(),false));});return "opened";})()
 wait 10
-expect ^scroll 1\.00$ :: (function(){var r="";mc.executeBlocking(function(){try{var G=Java.type("org.kylepitcock.legacyconnector.v1_7_10.bridge.CoremodSitesClientGui");r="scroll "+G.creativeScroll(mc.screen,1.0).toFixed(2);}catch(e){r="scroll error "+e;}});return r;})()
+expect ^scroll 1\.00$ :: (function(){var r="";mc.executeBlocking(function(){try{var G=Java.type("org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesClientGui");r="scroll "+G.creativeScroll(mc.screen,1.0).toFixed(2);}catch(e){r="scroll error "+e;}});return r;})()
 shot fisk-creative
 expect ^closed$ :: (function(){mc.executeBlocking(function(){mc.setScreen(null);});return "closed";})()
 logabsent A coremod hook failed \((attack key|use key|creative inventory mouse wheel)

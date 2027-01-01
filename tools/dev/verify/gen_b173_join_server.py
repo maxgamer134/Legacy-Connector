@@ -36,7 +36,7 @@ REI = client_probe("REI", "REI ready=true commands=[1-9]",
 # turns it on as that key does (TMIConfig.setEnabled, then TMIUtils.savePreferences: TMI reloads its preferences file on its first frame),
 # and checks it reads multiplayer.
 TMI_ON = client_probe("TMION", "TMION mp=true enabled=true",
-                      "var T=Java.type('org.kylepitcock.legacyconnector.vb1_7_3.ContentB173').class.getDeclaredField('TICK_HOOKS');T.setAccessible(true);var cfg=null;"
+                      "var T=Java.type('org.kylebeep.legacyconnector.vb1_7_3.ContentB173').class.getDeclaredField('TICK_HOOKS');T.setAccessible(true);var cfg=null;"
                       "var it=T.get(null).keySet().iterator();while(it.hasNext()){var k=it.next();var n=String(k.getClass().getName());"
                       "if(n.substring(n.lastIndexOf('.')+1)=='mod_TooManyItems')cfg=Cl.forName(n.substring(0,n.lastIndexOf('.')+1)+'TMIConfig',true,k.getClass().getClassLoader());}"
                       "if(cfg==null)return 'TMION none';try{var c=cfg.getMethod('getInstance').invoke(null);c.getClass().getMethod('setEnabled',Java.type('boolean').class).invoke(c,true);var pre=cfg.getName().substring(0,cfg.getName().lastIndexOf('.')+1);Cl.forName(pre+'TMIUtils',true,cfg.getClassLoader()).getMethod('savePreferences',cfg).invoke(null,c);"

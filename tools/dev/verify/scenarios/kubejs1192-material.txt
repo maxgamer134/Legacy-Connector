@@ -1,0 +1,9 @@
+# KubeJS 1.19.2: a script that changes a block writes its material on the block and on every state (kjs$setMaterialRaw, kjs$setMaterial). What 1.21.1 keeps of a
+# material in the state follows: a stone block turned to wood sounds like a bass and burns next to lava, one turned to a plant is replaced and pushed away; back to stone, all is as before.
+# Run: SEARCH_EXTRA=<1.19.2 test jars> tools/dev/verify-client.sh kubejs1192-material
+mods: 1.19.2 kubejs-forge-1902.6.2
+mods: 1.19.2 rhino-forge-1902.2.3
+mods: 1.19.2 architectury-6.6.92-forge
+world: minecraft:flat
+expect ^before BASEDRUM false false NORMAL true wood BASS true false NORMAL true plant HARP true true DESTROY false after BASEDRUM false false NORMAL true same true$ :: (function(){try{var M=Java.type('org.kylebeep.legacyconnector.v1_19_2.migrate.LegacyMaterial1192'),T=Java.type('org.kylebeep.legacyconnector.v1_19_2.migrate.Materials1192'),b=Java.type('net.minecraft.world.level.block.Blocks').SMOOTH_STONE,s=b.defaultBlockState();var look=function(){return s.instrument().name()+' '+s.ignitedByLava()+' '+s.canBeReplaced()+' '+s.getPistonPushReaction().name()+' '+s.isSolid();};var set=function(m){b['kjs$setMaterialRaw'](m);s['kjs$setMaterial'](m);};var out='before '+look();set(M.WOOD);out+=' wood '+look();var same=T.getMaterial(s)==M.WOOD&&T.material(b)==M.WOOD;set(M.REPLACEABLE_PLANT);out+=' plant '+look();set(M.STONE);return out+' after '+look()+' same '+same;}catch(e){return 'ERR '+e;}})()
+logabsent (NoSuchMethodError|NoSuchFieldError|AbstractMethodError)

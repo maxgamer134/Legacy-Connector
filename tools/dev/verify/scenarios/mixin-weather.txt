@@ -1,0 +1,60 @@
+# Handlers of a mod's mixins on Minecraft 1.12.2's EntityRenderer and RenderGlobal run at the same places of the modern game (VanillaMixinHooks): the
+# blizzard of Scape and Run: Parasites 1.10.9 (a cold star and a thunderstorm) is drawn at the end of renderRainSnow, sets the fog at the end of setupFog, takes
+# the biome's own rain and snow away and hides the sunrise and sunset glow.
+# judge: -clear: a clear day; -rain: ordinary rain; -storm, -storm-up: blowing snow and a near fog, no rain streaks; -glow: the sunset's glow in the west;
+#   -glow-storm: none, the storm's fog instead; -after: as -clear again.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh mixin-weather
+failures: all
+mods: 1.12.2 SRParasites-1.10.9
+js mc.options.renderDistance().set(8); 'view 8'
+# 1.12.2 starts at the darkest brightness, this game in the middle: the same light as in the original's pictures
+js mc.options.gamma().set(java.lang.Double.valueOf(0)); 'gamma '+mc.options.gamma().get()
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /time set 6000
+cmd /weather clear
+cmd /tp @s 0.5 149 0.5 0 0
+wait 40
+cmd /fill -20 148 -20 20 148 20 minecraft:stone
+cmd /fill -2 149 12 2 153 12 minecraft:red_wool
+cmd /tp @s 0.5 149 0.5 0 0
+wait 40
+js W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesWeather1122'); star=function(n){Java.type('com.dhanantry.scapeandrunparasites.client.world.SRPClientStarWorldState').setStarType(n);return 'star '+n;}; 'ready'
+expect ^PLACES true true true true true :: 'PLACES '+W.RAIN_DRAWN.active()+' '+W.FOG_SET.active()+' '+W.BIOME_RAINS.active()+' '+W.BIOME_SNOWS.active()+' '+W.SUNRISE.active()
+shot mixin-weather-clear
+cmd /weather rain
+wait 200
+expect ^RAIN 1 :: 'RAIN '+mc.level.getRainLevel(1)
+shot mixin-weather-rain
+# the storm blows with the thunder: SRPBlizzardClient.getIntensity asks for func_72819_i, the thunder strength
+cmd /weather thunder
+js star(1)
+wait 200
+expect ^ASKED cold true star 1 dimension 0 rain 1 :: (function(){var K='com.dhanantry.scapeandrunparasites.client.',B=Java.type(K+'weather.SRPBlizzardClient'),S=Java.type(K+'world.SRPClientStarWorldState'),w=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(mc.level),r='ASKED cold '+B.isColdWorld()+' star '+S.getStarType()+' dimension '+Java.type('legacyconnector.v1_12_2.net.minecraft.world.World').mcc$get$provider(w).getDimension()+' rain '+w.getRainStrength(1);log.info(r);return r;})()
+expect ^STORM 1 :: 'STORM '+Java.type('com.dhanantry.scapeandrunparasites.client.weather.SRPBlizzardClient').getIntensity(1)
+# flakes fly in front of the ground too: drawn from the camera instead of the feet they ended at the horizon
+expect ^FLAKES true :: (function(){var r='';mc.executeBlocking(function(){var i=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=i.getWidth(),h=i.getHeight(),n=0;for(var y=Math.floor(h*0.6);y<h*0.7;y++)for(var x=1;x<w*0.68;x++)if((i.getPixelRGBA(x,y)>>8&255)-(i.getPixelRGBA(x-1,y)>>8&255)>28)n++;i.close();r=(n>200)+' '+Math.round(n);});log.info('FLAKES '+r);return 'FLAKES '+r;})()
+shot mixin-weather-storm
+cmd /tp @s 0.5 149 0.5 0 -40
+wait 20
+shot mixin-weather-storm-up
+js star(0)
+cmd /weather clear
+cmd /time set 12700
+cmd /tp @s 0.5 149 0.5 90 -5
+wait 200
+shot mixin-weather-glow
+js star(1)
+cmd /weather thunder
+wait 200
+shot mixin-weather-glow-storm
+js star(0)
+cmd /weather clear
+cmd /time set 6000
+cmd /tp @s 0.5 149 0.5 0 0
+wait 200
+shot mixin-weather-after
+expect ^FAILURES 0 :: 'FAILURES '+(W.RAIN_DRAWN.failureCount()+W.FOG_SET.failureCount()+W.BIOME_RAINS.failureCount()+W.BIOME_SNOWS.failureCount()+W.SUNRISE.failureCount())

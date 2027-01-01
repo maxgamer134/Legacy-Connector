@@ -1,0 +1,5 @@
+{"suite": "elevator1122-old-names",
+ "jars": [
+  {"line": ["1.12.2", "ElevatorMod-1.12.2"], "file": "ElevatorMod-1.12.2-1.4.2.jar", "project": "hi2dSXTu", "version": "sqiXnhC5", "size": 114056, "sha1": "2aef30c410cecc38be91c822d1b37ca74bcce57e", "sha512": "cb12044ee1551aa42b788960dce5d3bceebeacab5fd7f5a734bb694ea00e15497978973ab3f17855eafc914a0ef11968fa22740780dff65468670173063ebf28", "url": "https://cdn.modrinth.com/data/hi2dSXTu/versions/sqiXnhC5/ElevatorMod-1.12.2-1.4.2.jar"}
+ ],
+ "missing": []}

@@ -1,0 +1,29 @@
+# A living mount of a 1.16.5 mod lets its rider go when the rider's head goes under water, as the game did up to 1.19.2 (WaterMounts1192). An iron golem of the
+# game keeps the rider: 1.21.1's own rule is not touched. The basin around the mount is filled and emptied with commands.
+mods: 1.16.5 alexsmobs-1.12
+mods: 1.16.5 citadel-1.8.1-1.16.5
+cmd /gamemode creative @s
+cmd /difficulty easy
+cmd /gamerule doMobSpawning false
+cmd /fill -5 148 -5 5 148 5 minecraft:stone
+cmd /fill -4 149 -4 4 158 4 minecraft:glass hollow
+cmd /fill -3 149 -3 3 158 3 minecraft:air
+cmd /tp @s 0.5 149 2.5 180 0
+wait 40
+expect ^MOUNT true$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),B=Java.type('net.minecraft.core.BlockPos');var L=Java.type('net.minecraft.resources.ResourceLocation'),T=Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE.get(L.parse('alexsmobs:grizzly_bear')),e=T.create(l);var old=[];l.getAllEntities().forEach(function(o){if(o.getTags().contains('lcmount'))old.push(o);});old.forEach(function(o){o.discard();});p.stopRiding();e.setNoAi(true);e.setPersistenceRequired();e.addTag('lcmount');e.moveTo(0.5,149,0.5,0,0);l.addFreshEntity(e);return 'MOUNT '+p.startRiding(e,true);}catch(e){return 'error '+e;}}})).join()
+wait 30
+expect ^RIDING true eyes in water=false$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),B=Java.type('net.minecraft.core.BlockPos');return 'RIDING '+(p.getVehicle()!=null)+' eyes in water='+p.isEyeInFluid(Java.type('net.minecraft.tags.FluidTags').WATER);}catch(e){return 'error '+e;}}})).join()
+cmd /fill -3 149 -3 3 157 3 minecraft:water
+wait 40
+expect ^RIDING false eyes in water=true$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),B=Java.type('net.minecraft.core.BlockPos');return 'RIDING '+(p.getVehicle()!=null)+' eyes in water='+p.isEyeInFluid(Java.type('net.minecraft.tags.FluidTags').WATER);}catch(e){return 'error '+e;}}})).join()
+cmd /fill -3 149 -3 3 157 3 minecraft:air
+wait 20
+expect ^MOUNT true$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),B=Java.type('net.minecraft.core.BlockPos');var L=Java.type('net.minecraft.resources.ResourceLocation'),T=Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE.get(L.parse('minecraft:iron_golem')),e=T.create(l);var old=[];l.getAllEntities().forEach(function(o){if(o.getTags().contains('lcmount'))old.push(o);});old.forEach(function(o){o.discard();});p.stopRiding();e.setNoAi(true);e.setPersistenceRequired();e.addTag('lcmount');e.moveTo(0.5,149,0.5,0,0);l.addFreshEntity(e);return 'MOUNT '+p.startRiding(e,true);}catch(e){return 'error '+e;}}})).join()
+wait 30
+expect ^RIDING true eyes in water=false$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),B=Java.type('net.minecraft.core.BlockPos');return 'RIDING '+(p.getVehicle()!=null)+' eyes in water='+p.isEyeInFluid(Java.type('net.minecraft.tags.FluidTags').WATER);}catch(e){return 'error '+e;}}})).join()
+cmd /fill -3 149 -3 3 157 3 minecraft:water
+wait 40
+expect ^RIDING true eyes in water=true$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),B=Java.type('net.minecraft.core.BlockPos');return 'RIDING '+(p.getVehicle()!=null)+' eyes in water='+p.isEyeInFluid(Java.type('net.minecraft.tags.FluidTags').WATER);}catch(e){return 'error '+e;}}})).join()
+cmd /fill -3 149 -3 3 157 3 minecraft:air
+wait 20
+logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|ClassCastException|Reported exception thrown)

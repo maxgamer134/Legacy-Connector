@@ -1,0 +1,7 @@
+{"suite": "kubejs1182-reload",
+ "jars": [
+  {"line": ["1.18.2", "kubejs-forge-1802"], "file": "kubejs-forge-1802.5.5-build.569.jar", "project": "umyGl7zF", "version": "MngQb49Q", "size": 1072633, "sha1": "ee9bf64beb6ccde483b76147399dd4aae64b631a", "sha512": "96f75202c917069e8217bfdf90e19d246230eab8138bb3116c42caec9d8cd4c2b8d21002359def25c202322105335d3a457884e47108b7ff14cacd2925184372", "url": "https://cdn.modrinth.com/data/umyGl7zF/versions/MngQb49Q/kubejs-forge-1802.5.5-build.569.jar"},
+  {"line": ["1.18.2", "rhino-forge-1802"], "file": "rhino-forge-1802.2.1-build.255.jar", "project": "sk9knFPE", "version": "N59eFKIq", "size": 1687288, "sha1": "75416af83d41e260a0d5a1e9789ba1914ac0bd1b", "sha512": "074768b8ff6bcb33feeadbee3068be755c05a6dd70b24d2380d0d706258945dcb62273ae16340830637cc7920b19233d4750b43218ccffd7131253419012a839", "url": "https://cdn.modrinth.com/data/sk9knFPE/versions/N59eFKIq/rhino-forge-1802.2.1-build.255.jar"},
+  {"line": ["1.18.2", "architectury-4"], "file": "architectury-4.12.94-forge.jar", "project": "lhGA9TYQ", "version": "3ChyUkZQ", "size": 552356, "sha1": "a6705e4ae7acb91870cdb63bc86dadf3dd97ec08", "sha512": "c6e57cb00b5a05fec9ac621a2da49ae755586e48b3ad4d20538b247f843c3accf52adf8f9cf4b66b330c8170c8b1d1b31f949157952da86c12289263ae71d099", "url": "https://cdn.modrinth.com/data/lhGA9TYQ/versions/3ChyUkZQ/architectury-4.12.94-forge.jar"}
+ ],
+ "missing": []}

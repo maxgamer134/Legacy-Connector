@@ -1,0 +1,67 @@
+# The model loaders of Forge 40 (1.18.2) that 1.21.1 has under another name, in another form or not at all, each with a mod that uses it (read from the jars):
+#   forge:obj                   Blood Magic's altar, Immersive Engineering's engineer's workbench
+#   forge:multi-layer           Blue Skies' cinderstone (a glowing layer over the stone), Immersive Engineering's charging station (glass over an OBJ model)
+#   a mod's own loader          Immersive Engineering's conveyor
+#   forge:composite             Flux Networks' plug and point as items: a middle part and six connections, five of them turned and moved
+#   forge:item-layers           Blue Skies' cherry spear, whose second layer (the glow) is fullbright
+#   forge:separate-perspective  Artifacts' umbrella (flat in the inventory and in a frame's slot, a model in the hand), Mekanism's Meka-Tool
+#   forge:bucket                Immersive Engineering's creosote bucket (the fluid's texture in the bucket)
+# Look at the shots: models1182-blocks, -items (frames on the wall), -hand (umbrella open in the hand, all six in the hotbar), -night (only the glowing parts are light).
+# Run: SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh models1182-forge40 (with the performance mods; NOPERF=1 for a second run without them)
+mods: 1.18.2 BloodMagic-1.18.2
+mods: 1.18.2 Patchouli-1.18.2
+mods: 1.18.2 ImmersiveEngineering-1.18.2
+mods: 1.18.2 blue_skies-1.18.2
+mods: 1.18.2 structure_gel-1.18.2
+mods: 1.18.2 FluxNetworks-1.18.2
+mods: 1.18.2 artifacts-1.18.2
+mods: 1.18.2 curios-forge-1.18.2
+mods: 1.18.2 expandability
+mods: 1.18.2 Mekanism-1.18.2
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /weather clear
+wait 40
+cmd /fill -12 149 -10 12 149 4 minecraft:smooth_stone
+cmd /fill -12 150 -10 12 157 4 minecraft:air
+wait 20
+cmd /setblock -6 150 -4 bloodmagic:altar
+cmd /setblock -3 150 -4 immersiveengineering:craftingtable
+cmd /setblock 0 150 -4 blue_skies:cinderstone
+cmd /setblock 3 150 -4 immersiveengineering:charging_station
+cmd /setblock 6 150 -4 immersiveengineering:conveyor_basic
+wait 60
+expect ^LOADED all$ :: (function(){var L=Java.type('net.neoforged.fml.ModList').get(),m=['bloodmagic','patchouli','immersiveengineering','blue_skies','structure_gel','fluxnetworks','artifacts','curios','expandability','mekanism'].filter(function(i){return !L.isLoaded(i);});return 'LOADED '+(m.length?'without '+m.join(' '):'all');})()
+expect ^BLOCKS ok 5$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var miss=mc.getModelManager().getMissingModel();var bad=[];var B=[[-6,150,-4,'bloodmagic:altar'],[-3,150,-4,'immersiveengineering:craftingtable'],[0,150,-4,'blue_skies:cinderstone'],[3,150,-4,'immersiveengineering:charging_station'],[6,150,-4,'immersiveengineering:conveyor_basic']];B.forEach(function(c){var s=mc.level.getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(c[0],c[1],c[2]));var k=String(Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(s.getBlock()));if(k!=c[3])bad.push(c[3]+' is '+k);else{var m=mc.getBlockRenderer().getBlockModel(s);if(m===miss)bad.push(k+' missing model');var n=0;var R=Java.type('net.minecraft.util.RandomSource').create(1);var D=Java.type('net.minecraft.core.Direction').values();n+=m.getQuads(s,null,R).size();for(var i=0;i<6;i++)n+=m.getQuads(s,D[i],R).size();if(n==0)bad.push(k+' no quads');}});return 'BLOCKS '+(bad.length?bad.join(', '):'ok '+B.length);}catch(e){return 'ERR '+e;}}})).get()
+cmd /tp @s 0 152 1 180 25
+wait 40
+shot models1182-blocks
+cmd /fill -7 150 -6 7 154 -6 minecraft:smooth_stone
+cmd /summon minecraft:item_frame -5 152 -5 {Facing:3b,Fixed:1b,Item:{id:"fluxnetworks:flux_plug",count:1}}
+cmd /summon minecraft:item_frame -3 152 -5 {Facing:3b,Fixed:1b,Item:{id:"blue_skies:cherry_spear",count:1}}
+cmd /summon minecraft:item_frame -1 152 -5 {Facing:3b,Fixed:1b,Item:{id:"artifacts:umbrella",count:1}}
+cmd /summon minecraft:item_frame 1 152 -5 {Facing:3b,Fixed:1b,Item:{id:"mekanism:meka_tool",count:1}}
+cmd /summon minecraft:item_frame 3 152 -5 {Facing:3b,Fixed:1b,Item:{id:"immersiveengineering:creosote_bucket",count:1}}
+cmd /summon minecraft:item_frame 5 152 -5 {Facing:3b,Fixed:1b,Item:{id:"fluxnetworks:flux_point",count:1}}
+cmd /fill -7 150 -4 7 150 -4 minecraft:air
+cmd /tp @s 0 151 -1.5 180 5
+wait 40
+expect ^frames 6$ :: (function(){var n=0;mc.level.entitiesForRendering().forEach(function(e){if(String(e.getEncodeId())=='minecraft:item_frame'&&!e.getItem().isEmpty())n++;});return 'frames '+n;})()
+shot models1182-items
+cmd /item replace entity @s hotbar.0 with fluxnetworks:flux_plug
+cmd /item replace entity @s hotbar.1 with blue_skies:cherry_spear
+cmd /item replace entity @s hotbar.2 with artifacts:umbrella
+cmd /item replace entity @s hotbar.3 with mekanism:meka_tool
+cmd /item replace entity @s hotbar.4 with immersiveengineering:creosote_bucket
+cmd /item replace entity @s hotbar.5 with fluxnetworks:flux_point
+wait 10
+slot 2
+wait 30
+expect ^artifacts:umbrella$ :: '' + Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(mc.player.getMainHandItem().getItem())
+shot models1182-hand
+cmd /setblock 0 150 -4 blue_skies:cinderstone
+cmd /time set 18000
+wait 40
+shot models1182-night

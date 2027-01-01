@@ -1,0 +1,16 @@
+# Forestry's backpack (1.7.10): it stows an item on the ground itself and answers ALLOW to the pickup event, which gave the items to the player a second time.
+mods: 1.7.10 forestry_1.7.10-4
+cmd /difficulty peaceful
+cmd /tp @s 0.5 -60 0.5
+wait 20
+cmd /gamemode survival @s
+wait 40
+# Forestry's digger's backpack in the hotbar, 10 dirt on the ground, picked up by the game itself
+js (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var p=server.getPlayerList().getPlayers().get(0),B=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,k=null,it=B.keySet().iterator();while(it.hasNext()){var n=it.next();if(n.getNamespace()=='forestry'&&/digger/i.test(n.getPath()))k=n;}p.getInventory().clearContent();if(k!=null)p.getInventory().setItem(0,new (Java.type('net.minecraft.world.item.ItemStack'))(B.get(k)));p.inventoryMenu.broadcastChanges();return 'BAG '+k;}})).get();})()
+wait 10
+cmd /execute at @s run summon minecraft:item ~ ~ ~ {Item:{id:"minecraft:dirt",count:10}}
+wait 60
+expect ^STOWED bag=true dirt=0 ground=0 held=10$ :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var p=server.getPlayerList().getPlayers().get(0),v=p.getInventory(),M=Java.type('net.minecraft.world.item.Items'),s=v.getItem(0),t=Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack')['mcc$wrap'],q=t(s),tag=q==null||q.getTagCompound()==null?'':''+q.getTagCompound(),m=/Count:(\d+)b/.exec(tag);log.info('BAG TAG '+tag);var g=p.level().getEntitiesOfClass(Java.type('net.minecraft.world.entity.item.ItemEntity').class,p.getBoundingBox().inflate(8)).size();return 'STOWED bag='+!s.isEmpty()+' dirt='+v.countItem(M.DIRT)+' ground='+g+' held='+(m==null?'none':m[1]);}})).get();})()
+inv
+wait 20
+shot pickup1710-bag

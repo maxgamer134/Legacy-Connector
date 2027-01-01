@@ -8,12 +8,10 @@ cmd /gamerule doMobSpawning false
 wait 40
 expect ^overworld net\.minecraft\. :: (function(){return 'overworld '+mc.level.effects().getClass().getName();})()
 cmd /execute in twilightforest:twilight_forest run tp @s 0 120 0
-wait 200
-expect ^twilight twilightforest: :: (function(){return 'twilight '+mc.level.dimension().location();})()
+expect within 25 ^twilight twilightforest: :: (function(){return 'twilight '+mc.level.dimension().location();})()
 expect ^effects twilightforest\. :: (function(){return 'effects '+mc.level.effects().getClass().getName();})()
 look 0 25
 wait 200
 shot dimfx1182-twilight
 cmd /execute in minecraft:overworld run tp @s 0 160 0
-wait 120
-expect ^back minecraft:overworld net\.minecraft\. :: (function(){return 'back '+mc.level.dimension().location()+' '+mc.level.effects().getClass().getName();})()
+expect within 21 ^back minecraft:overworld net\.minecraft\. :: (function(){return 'back '+mc.level.dimension().location()+' '+mc.level.effects().getClass().getName();})()

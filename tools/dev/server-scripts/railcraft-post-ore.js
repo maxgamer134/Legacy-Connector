@@ -52,7 +52,7 @@ if (tick == 40) {
         if (id.indexOf("rcmetalpostblock") > 0 && typeof gonce === 'undefined') {
           gonce = true;
           try {
-            var A = Java.type("org.kylepitcock.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter").class;
+            var A = Java.type("org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter").class;
             var wm = A.getDeclaredMethod("world", Java.type("net.minecraft.world.level.LevelAccessor").class); wm.setAccessible(true);
             var lf = A.getDeclaredField("legacy"); lf.setAccessible(true);
             var legacy = lf.get(b); var w = wm.invoke(null, lvl);

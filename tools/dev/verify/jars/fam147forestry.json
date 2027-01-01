@@ -1,0 +1,5 @@
+{"suite": "fam147forestry",
+ "jars": [
+  {"line": ["1.4.7", "forestry-A-2.0"], "file": "forestry-A-2.0.0.11.jar", "project": "MHni9gjy", "version": "oCKQY1wF", "size": 2212626, "sha1": "609c6dd05bca76a064324ffc5e071039b5454b38", "sha512": "ac6809f9be9f6486c5bc7988b916e68d0f01ef64cb1f58b0773ee0bb5b96d01a2ffbbe3060845b988fae5556f4639bca58b1d972790fc644eda54f524b393eb0", "url": "https://cdn.modrinth.com/data/MHni9gjy/versions/oCKQY1wF/forestry-A-2.0.0.11.jar"}
+ ],
+ "missing": []}

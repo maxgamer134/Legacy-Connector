@@ -1,0 +1,28 @@
+# 1.15.2 in a real client: Rings of Ascension's fire resistance ring, right-clicked into its Curios slot, gives the effect while worn.
+# Run: SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh rings1152-effect
+mods: 1.15.2 RingsOfAscension-1.15.2-1.5.6
+mods: 1.15.2 curios-FORGE-1.15.2-2.0.2.7
+failures: all
+cmd /gamerule fallDamage false
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doImmediateRespawn true
+cmd /time set 6000
+cmd /weather clear
+wait 40
+expect ^LOADED all$ :: (function(){var L=Java.type('net.neoforged.fml.ModList').get(),m=['ringsofascension','curios'].filter(function(i){return !L.isLoaded(i);});return 'LOADED '+(m.length?'without '+m.join(' '):'all');})()
+cmd /fill -12 149 -12 12 149 12 minecraft:smooth_stone
+cmd /fill -12 150 -12 12 160 12 minecraft:air
+cmd /gamemode survival
+cmd /clear @s
+cmd /tp @s 0.5 150 0.5 0 0
+cmd /item replace entity @s weapon.mainhand with ringsofascension:ring_fire_resistance
+wait 30
+shot rings1152-hand
+holduse 5
+wait 80
+expect ^FIRE true$ :: (function(){var o='';server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0);o='FIRE '+p.hasEffect(Java.type('net.minecraft.world.effect.MobEffects').FIRE_RESISTANCE)+' hand='+p.getMainHandItem();});return o.split(' hand=')[0];})()
+cmd /setblock 0 150 2 minecraft:fire
+wait 10
+shot rings1152-worn
+logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|ClassCastException|Reported exception thrown)

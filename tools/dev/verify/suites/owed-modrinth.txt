@@ -1,0 +1,8 @@
+# Jars of the notes' owed `jar:` checks whose exact files are on Modrinth, in one game (as tools/dev/owed_checks.py groups them), for GitHub's runners:
+# tools/dev/verify/ci_suite.py judges every owed check whose jars are all here. No baseline.
+1.16.5 JJBA-RipplesOfThePast-1.16.5-0.2.2.3b.jar
+1.12.2 lycanitesmobs-1.12.2-2.0.8.10.jar
+1.13.2 xcraft-2.2.0-forge+1.13.2.jar
+1.16.5 curios-forge-1.16.5-4.1.0.0.jar
+1.7.10 Mekanism-1.7.10-9.1.1.1031.jar
+1.7.10 ForgeMultipart-1.7.10-1.2.0.345-universal.jar

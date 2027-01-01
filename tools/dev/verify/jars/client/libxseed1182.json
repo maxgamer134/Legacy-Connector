@@ -1,0 +1,5 @@
+{"suite": "libxseed1182",
+ "jars": [
+  {"line": ["1.18.2", "LibX-1.18.2-3.2.19"], "file": "LibX-1.18.2-3.2.19.jar", "project": "qEH6GYul", "version": "Rw7rEJk3", "size": 878620, "sha1": "18584a3cdbd95caf5c4b1fc1389647f193f15f74", "sha512": "02f5315416122503f32bab399a66336149fd2f1ce808a57bc1d2d9ff78d540a2a3ddeef346c10284cfd6c54aec53338fc534c58eee2a475b50fa0df4cee0f1bf", "url": "https://cdn.modrinth.com/data/qEH6GYul/versions/1.18.2-3.2.19/LibX-1.18.2-3.2.19.jar"}
+ ],
+ "missing": []}

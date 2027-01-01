@@ -15,18 +15,24 @@ When the missing symbols are members of another mod's classes (a method a librar
 one whose classes declare them (pick_build), the newest when none does; a kept build replaces the folder's other build of that mod
 (renamed *.superseded, out of the probe set).
 
+For a Fabric version ("1.20.1 Fabric") the candidates are Fabric files, and a jar answers to the ids of its fabric.mod.json and of the jars in it. What the
+native mods beside the set answer (Fabric API, Kotlin, Cardinal Components: fabric_probe.py) is never looked for.
+
 Prints `resolved <n>` as the last line (n = jars added to the folder); probe.py --resolve-deps re-runs the probe when n > 0.
 The jars are only for the offline link probe: never commit or redistribute them.
 """
 import sys as _sys; [_s.reconfigure(encoding="utf-8", errors="replace") for _s in (_sys.stdout, _sys.stderr) if hasattr(_s, "reconfigure")]  # Windows cp1252 consoles
 import argparse, hashlib, io, json, pathlib, re, sys, time, urllib.parse, urllib.request, zipfile
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import fabric_probe  # noqa: E402
+
 API = "https://api.modrinth.com/v2"
 UA = {"User-Agent": "KyleBeep/legacy-connector-linkprobe"}
 # names that are never "another mod": Java, libraries, Minecraft/Forge and the APIs the layer bridges itself (same lists as probe.py's cause())
 NOT_A_MOD = ("java.", "javax.", "sun.", "jdk.", "com.sun.", "com.google.", "org.apache.", "org.objectweb.", "org.lwjgl.", "io.netty.",
              "joptsimple.", "org.spongepowered.", "com.mojang.", "org.slf4j.", "gnu.", "paulscode.", "org.w3c.", "org.xml.", "kotlin.", "kotlinx.", "scala.",
-             "legacyconnector.", "org.kylepitcock.legacyconnector.", "net.minecraft.", "net.minecraftforge.", "net.neoforged.", "cpw.mods.",
+             "legacyconnector.", "org.kylebeep.legacyconnector.", "net.minecraft.", "net.minecraftforge.", "net.neoforged.", "cpw.mods.",
              "codechicken.nei.", "codechicken.lib.", "baubles.", "mcp.mobius.waila.")
 # ids FML or the layer answers itself: never a download
 NOT_AN_ID = {"forge", "fml", "minecraft", "mcp", "minecraftforge", "neoforge", "java", "*"}
@@ -51,7 +57,7 @@ def norm(s):
     return re.sub(r"[^a-z0-9]", "", (s or "").lower())
 
 
-def wanted_ids(records):
+def wanted_ids(records, fabric=False):
     """Mod ids of 'missing-dependency' records: 'Name requires <id> (range), ...' (the text LegacyDependencies writes)."""
     ids = {}
     for r in records:
@@ -59,7 +65,7 @@ def wanted_ids(records):
             if " requires " not in m:
                 continue
             dep = m.split(" requires ", 1)[1].split(",", 1)[0].split(" (", 1)[0].strip()
-            if dep and dep.lower() not in NOT_AN_ID:
+            if dep and dep.lower() not in NOT_AN_ID and not (fabric and fabric_probe.ANSWERED_ID.fullmatch(dep)):
                 ids.setdefault(dep, set()).add(r.get("jar", ""))
     return ids
 
@@ -131,7 +137,7 @@ def jar_packages(path):
     return out
 
 
-def wanted_packages(records, own=None):
+def wanted_packages(records, own=None, fabric=False):
     """Packages of other mods that unresolved records name, grouped under a root (the first segments up to the distinctive one + one more).
     own(jar name) gives the packages of that jar: a symbol in one of them is the jar's own (an accessor whose target the game dropped, a
     class it shades), which no other mod's download supplies."""
@@ -141,8 +147,10 @@ def wanted_packages(records, own=None):
             continue
         mine = own(r.get("jar", "")) if own else set()
         for sym in r.get("missing") or []:
+            if "<final" in sym:   # the class is there; no other jar supplies anything
+                continue
             pkg = package_of(sym)
-            if not pkg or "." not in pkg or (pkg + ".").startswith(NOT_A_MOD):
+            if not pkg or "." not in pkg or (pkg + ".").startswith(NOT_A_MOD + (("net.fabricmc.",) if fabric else ())):
                 continue
             if pkg in mine:
                 continue
@@ -187,6 +195,12 @@ def id_match(data, mod_id):
     except Exception:
         return 0
     return 0
+
+
+def fabric_id_match(data, mod_id):
+    """id_match for a Fabric jar: 2 = it is that mod or provides it, 1 = a jar in it is, 0 = not it ("-" and "_" are the same, as for Connector)."""
+    same = lambda ids: mod_id.lower().replace("-", "_") in {i.lower().replace("-", "_") for i in ids}
+    return 2 if same(fabric_probe.own_ids(data)) else 1 if same(fabric_probe.ids(data)[0]) else 0
 
 
 def declares_id(data, mod_id):
@@ -282,6 +296,76 @@ def holds_members(data, symbols):
         return 0
 
 
+def class_references(data):
+    """What a class file (bytes) uses of other classes: {(class path, member name or None)}; empty when it cannot be read."""
+    import struct
+    try:
+        if data[:4] != b"\xca\xfe\xba\xbe":
+            return set()
+        count, pool, i, k = struct.unpack(">H", data[8:10])[0], {}, 10, 1
+        while k < count:
+            tag = data[i]
+            if tag == 1:
+                n = struct.unpack(">H", data[i + 1:i + 3])[0]
+                pool[k] = (1, data[i + 3:i + 3 + n].decode("utf-8", "replace"))
+                i += 3 + n
+            elif tag in (7, 8, 16, 19, 20):
+                pool[k] = (tag, struct.unpack(">H", data[i + 1:i + 3])[0])
+                i += 3
+            elif tag == 15:
+                i += 4
+            elif tag in (3, 4, 9, 10, 11, 12, 17, 18):
+                pool[k] = (tag, *struct.unpack(">HH", data[i + 1:i + 5]))
+                i += 5
+            elif tag in (5, 6):
+                i += 9
+                k += 1   # long and double take two entries
+            else:
+                return set()
+            k += 1
+        text = lambda n: pool[n][1]
+        out = {(text(e[1]), None) for e in pool.values() if e[0] == 7}
+        out |= {(text(pool[e[1]][1]), text(pool[e[2]][1])) for e in pool.values() if e[0] in (9, 10, 11)}
+        return out
+    except Exception:
+        return set()
+
+
+def jar_supplies(data):
+    """{class path: names it declares} of a jar (bytes)."""
+    out = {}
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as z:
+            for n in z.namelist():
+                if n.endswith(".class"):
+                    out[n[:-6]] = class_members(z.read(n)) or set()
+    except Exception:
+        pass
+    return out
+
+
+def swap_effect(current, candidate, jars):
+    """(jars that lose, jars that gain) something they use when the folder's build of a library (bytes) gives way to another build. One add-on made
+    for an old Create once replaced Create 6 for the whole probe set, and eleven add-ons that need Create 6 were rated as broken (2026-12-22)."""
+    a, b = jar_supplies(current), jar_supplies(candidate)
+    def has(build, cls, member):
+        return cls in build and (member is None or member in build[cls])
+    lose = gain = 0
+    for data in jars:
+        refs = set()
+        try:
+            with zipfile.ZipFile(io.BytesIO(data)) as z:
+                for n in z.namelist():
+                    if n.endswith(".class"):
+                        refs |= {r for r in class_references(z.read(n)) if r[0] in a or r[0] in b}
+        except Exception:
+            continue
+        # a member neither build declares in that class is inherited or missing from both: no difference
+        lose += any(has(a, *r) and not has(b, *r) for r in refs)
+        gain += any(has(b, *r) and not has(a, *r) for r in refs)
+    return lose, gain
+
+
 def pick_build(builds, symbols):
     """Index of the build to keep among a project's builds (bytes, newest first) that all are the wanted mod: the newest that supplies
     every missing symbol, else the one that supplies most of them (newest on a tie), else the newest. A mod built against an older
@@ -306,6 +390,10 @@ def main():
     a = ap.parse_args()
     dest = pathlib.Path(a.dest)
     records = json.loads(pathlib.Path(a.records).read_text(encoding="utf-8"))
+    fabric, mc = fabric_probe.is_fabric(a.mc), fabric_probe.game(a.mc)
+    loaders = ["fabric", "quilt"] if fabric else ["forge"]
+    match = fabric_id_match if fabric else id_match
+    declared = fabric_probe.own_ids if fabric else lambda data: toml_ids(data)[0]
     cache = {}
     def own(jar):
         if jar not in cache:
@@ -314,8 +402,8 @@ def main():
     def jar_bytes(jar):
         f = dest / jar
         return f.read_bytes() if jar and f.is_file() else None
-    ids, roots = wanted_ids(records), wanted_packages(records, own)
-    for dep, jars in declared_dependencies(records, jar_bytes).items():
+    ids, roots = wanted_ids(records, fabric), wanted_packages(records, own, fabric)
+    for dep, jars in ({} if fabric else declared_dependencies(records, jar_bytes)).items():   # the Fabric check writes missingDependencies itself
         ids.setdefault(dep, set()).update(jars)
     print(f"missing: {len(ids)} mod id(s), {len(roots)} package root(s) of other mods")
     if a.dry_run:
@@ -328,7 +416,7 @@ def main():
     seen_file = dest / ".resolve-tried.json"   # project ids that were not the answer: not downloaded again in a later round
     tried = set(json.loads(seen_file.read_text(encoding="utf-8"))) if seen_file.exists() else set()
     state = {"tries": 0, "added": 0}
-    facets = json.dumps([[f"versions:{a.mc}"], ["categories:forge"], ["project_type:mod"]])
+    facets = json.dumps([[f"versions:{mc}"], [f"categories:{loader}" for loader in loaders], ["project_type:mod"]])
 
     def search(term, limit=6):
         q = urllib.parse.urlencode({"query": term, "facets": facets, "limit": limit})
@@ -339,7 +427,7 @@ def main():
             return []
 
     def builds(project_id):
-        q = urllib.parse.urlencode({"game_versions": json.dumps([a.mc]), "loaders": json.dumps(["forge"])})
+        q = urllib.parse.urlencode({"game_versions": json.dumps([mc]), "loaders": json.dumps(loaders)})
         try:
             return json.loads(get(f"{API}/project/{project_id}/version?{q}"))   # newest first
         except Exception:
@@ -367,11 +455,11 @@ def main():
 
     def supersede(name, data):
         """A kept build of a mod the folder already has in another build: the other build leaves the probe set (renamed, not deleted)."""
-        ids = toml_ids(data)[0]
+        ids = declared(data)
         if not ids:
             return
         for other in dest.glob("*.jar"):
-            if other.name != name and toml_ids(other.read_bytes())[0] & ids:
+            if other.name != name and declared(other.read_bytes()) & ids:
                 other.rename(other.with_name(other.name + ".superseded"))
                 print(f"  - {other.name}  (superseded by {name})")
 
@@ -393,7 +481,7 @@ def main():
         if depth >= 2:
             return
         for dep in version.get("dependencies", []):   # what Modrinth lists as required for the kept jar
-            if dep.get("dependency_type") != "required" or not dep.get("project_id"):
+            if dep.get("dependency_type") != "required" or not dep.get("project_id") or fabric and dep["project_id"] in fabric_probe.REPLACED_PROJECTS:
                 continue
             try:
                 v = json.loads(get(f"{API}/version/{dep['version_id']}")) if dep.get("version_id") else newest(dep["project_id"])
@@ -436,6 +524,8 @@ def main():
             hits.sort(key=lambda h: 0 if norm(h.get("slug")) == norm(exact) or norm(h.get("title")) == norm(exact) else 1)
         weak = None
         for h in hits:
+            if fabric and h["project_id"] in fabric_probe.REPLACED_PROJECTS:
+                continue
             if h["project_id"] in tried or state["tries"] >= a.max_tries:
                 continue
             v = newest(h["project_id"])
@@ -455,6 +545,13 @@ def main():
                 older = older_build(h["project_id"], symbols, data)
                 if older:
                     o = file_of(older[0])["filename"]
+                    lose, gain = swap_effect(data, older[1], (f.read_bytes() for f in dest.glob("*.jar") if f.name not in (name, o)))
+                    if lose >= gain:
+                        print(f"  {h.get('slug')}: {older[0].get('version_number')} has the missing members, but {lose} mod(s) use what only {name} has"
+                              f" ({gain} need the older one): the folder keeps {name}")
+                        tried.add(h["project_id"])
+                        lacking.add(h["project_id"])
+                        continue
                     keep(o, older[1], why + f" (build {older[0].get('version_number')}: the members the newest build lacks)", older[0])
                     supersede(o, older[1])
                     return True
@@ -482,7 +579,7 @@ def main():
 
     unresolved, lacking = [], set()
     for mod_id, jars in sorted(ids.items()):
-        if not resolve([mod_id], lambda d, i=mod_id: id_match(d, i), f"mod id {mod_id}, required by {sorted(jars)[0]}", exact=mod_id):
+        if not resolve([mod_id], lambda d, i=mod_id: match(d, i), f"mod id {mod_id}, required by {sorted(jars)[0]}", exact=mod_id):
             unresolved.append(f"id {mod_id}")
     for root, w in sorted(roots.items()):
         pk = w["packages"]

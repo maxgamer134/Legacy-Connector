@@ -2,6 +2,17 @@
 # Locale's map by field type, and SoundManager.loaded (fixed 15be25d5d, beb93e6ab): IC2 failed preInit there and was disabled, which a server run
 # cannot show. Checks that no IC2 load phase or Localization reload failed, that its items exist, and draws a machine a player placed: ic2:te holds
 # all machines in a property the metadata does not hold, over a thousand models (they all drew the missing texture past the old cap of 512).
+# Then the reporter's 2026-12-21 list (#504):
+# - two Matter Fabricators side by side reloaded from their data: each one's readFromNBT reads its redstone input, which asked the other,
+#   whose creation asked back (StackOverflowError); now the tile entity being created is not there yet, as in 1.12
+# - a machine GUI (IC2 opens it with its own packet and builds the screen a tick later): the screen takes the server menu and shows the
+#   machine's contents (a macerator holding cobblestone)
+# - electric items set their durability after registering (setMaxDamage(27) in the subclass constructor): the modern item has 28
+# - block items name themselves through the block's overridden getTranslationKey ("ic2." keys), not tile.*
+# - item models: the machines' item (ic2:te_N) draws the block state its mesh definition names, and the universal fluid cell the model of
+#   IC2's own loader (ic2:cell/fluid_cell#normal has no blockstate file, so Forge loaded models/item/cell/fluid_cell): none missing or built-in
+# - fluid blocks as items (forge:fluid variants of fluid.json): one flat quad of the fluid's still texture, tinted with the fluid's colour as
+#   Forge's ModelFluid drew them
 mods: 1.12.2 industrialcraft-2-2.8.221-ex112
 wait 60
 logabsent Legacy mod ic2 .* failed during
@@ -22,3 +33,74 @@ use
 wait 20
 expect ^tile ic2\..+$ :: (function(){var BP=Java.type('net.minecraft.core.BlockPos');var l=server.overworld();var p=new BP(0,149,1);var be=l.getChunk(p).getBlockEntity(p);var st=l.getBlockState(p);return be==null?'no tile at '+st:'tile '+be.legacy().getClass().getName();})()
 shot ic2-placed-machine
+cmd /clear @s
+cmd /fill -6 148 -6 6 148 6 minecraft:stone
+cmd /fill -6 149 -6 6 156 6 minecraft:air
+cmd /tp @s 0.5 149 4.5 180 30
+wait 10
+expect ^ELECTRIC bad=0 .*$ :: (function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries');var DC=Java.type('net.minecraft.core.component.DataComponents');var L=Java.type('org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122Item');var n=0,bad=0,ex=[];R.ITEM.forEach(function(it){if(!(it instanceof L))return;var leg=it.legacy();if(String(R.ITEM.getKey(it).getNamespace())!='ic2')return;var m=leg.getMaxDamage();if(m!=27||!leg.isDamageable())return;n++;var have=it.components().get(DC.MAX_DAMAGE);if(have==null||have!=28){bad++;if(ex.length<5)ex.push(R.ITEM.getKey(it)+'='+have);}});var r='ELECTRIC bad='+bad+' of '+n+' '+ex;log.info(r);return r;})()
+expect ^NAMES tile=0 .*$ :: (function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries');var B=Java.type('net.minecraft.world.item.BlockItem');var n=0,tile=0,ex=[];R.ITEM.forEach(function(it){if(String(R.ITEM.getKey(it).getNamespace())!='ic2'||!(it instanceof B))return;n++;var s=String(new (Java.type('net.minecraft.world.item.ItemStack'))(it).getHoverName().getString());if(s.indexOf('tile.')==0){tile++;if(ex.length<5)ex.push(R.ITEM.getKey(it)+'='+s);}});var r='NAMES tile='+tile+' of '+n+' '+ex;log.info(r);return r;})()
+expect ^MODELS bad=0 .*$ :: (function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries');var RL=Java.type('net.minecraft.resources.ResourceLocation');var MRL=Java.type('net.minecraft.client.resources.model.ModelResourceLocation');var ms=mc.getModelManager();var bad=0,r='';var I=Java.type('legacyconnector.v1_12_2.net.minecraft.item.Item');var B=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.ItemBridge1122');var te=I.getByNameOrId('ic2:te');var ids=[1,47,61].map(function(m){return String(R.ITEM.getKey(B.modern(te,m)));});ids.push('ic2:fluid_cell');ids.forEach(function(p){var m=ms.getModel(MRL.inventory(RL.parse(p)));var b=m==ms.getMissingModel()||m.isCustomRenderer();if(b)bad++;r+=' '+p+'='+(m==ms.getMissingModel()?'missing':m.isCustomRenderer()?'builtin':m.getClass().getSimpleName());});var s='MODELS bad='+bad+r;log.info(s);return s;})()
+cmd /clear @s
+cmd /give @s ic2:te_1
+cmd /give @s ic2:te_47
+cmd /give @s ic2:te_61
+cmd /give @s ic2:fluid_cell
+expect ^FLUIDITEMS n=[1-9]\d* bad=0 .*$ :: (function(){var B=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.ItemBridge1122');var A=Java.type('org.kylebeep.legacyconnector.v1_12_2.Assets1122');var ML=Java.type('legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader');var R=Java.type('net.minecraft.core.registries.BuiltInRegistries');var MRL=Java.type('net.minecraft.client.resources.model.ModelResourceLocation');var RS=Java.type('net.minecraft.util.RandomSource');var IS=Java.type('net.minecraft.world.item.ItemStack');var ms=mc.getModelManager();var n=0,bad=0,r='',give=[];B.modItems().forEach(function(it){B.variants(it).keySet().forEach(function(meta){if(A.fluidOfItemLocation(ML.mcc$model(it,meta))==null)return;var mod=B.modern(it,meta);if(mod==null)return;n++;var key=R.ITEM.getKey(mod);var m=ms.getModel(MRL.inventory(key));var q=m==ms.getMissingModel()?0:m.getQuads(null,null,RS.create()).size();if(q==0||m.isCustomRenderer()){bad++;r+=' bad:'+key;}if(give.length<4){give.push(mod);r+=' '+key+'=#'+java.lang.Integer.toHexString(mc.getItemColors().getColor(new IS(mod),0));}});});var p=server.getPlayerList().getPlayers().get(0);server.executeBlocking(function(){give.forEach(function(g){p.getInventory().add(new IS(g));});});var s='FLUIDITEMS n='+n+' bad='+bad+r;log.info(s);return s;})()
+wait 5
+shot ic2-504-item-models
+cmd /setblock 0 149 0 minecraft:air
+cmd /gamemode survival
+cmd /clear @s
+cmd /give @s ic2:te_61 2
+slot 0
+look 180 55
+wait 3
+use
+wait 10
+cmd /tp @s 1.5 149 4.5 180 30
+wait 5
+look 180 55
+wait 3
+use
+wait 20
+expect ^RELOAD .*ok$ :: (function(){var S=Java.type('java.lang.System');server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos');var l=server.overworld();var ps=[];for(var x=-4;x<=4;x++)for(var z=-4;z<=7;z++){var q=new BP(x,149,z);var b=l.getBlockEntity(q);if(b!=null&&b.legacy&&b.mcc$legacyIfPresent()!=null&&String(b.mcc$legacyIfPresent().getClass().getSimpleName())=='TileEntityMatter')ps.push(q);}if(ps.length<2){S.getProperties().put('lc504r','RELOAD found '+ps);return;}var tags=[],states=[];for(var i=0;i<2;i++){var be=l.getBlockEntity(ps[i]);if(be==null){S.getProperties().put('lc504r','RELOAD no tile at '+ps[i]+' '+l.getBlockState(ps[i]));return;}tags.push(be.saveWithFullMetadata(l.registryAccess()));states.push(l.getBlockState(ps[i]));}var BE=Java.type('net.minecraft.world.level.block.entity.BlockEntity');var made=[];for(var i=0;i<2;i++){var nb=BE.loadStatic(ps[i],states[i],tags[i],l.registryAccess());made.push(nb);}for(var i=0;i<2;i++){l.getChunkAt(ps[i]).setBlockEntity(made[i]);}var t=made[0].legacy();var u=made[1].legacy();S.getProperties().put('lc504r','RELOAD '+(t==null?'null':t.getClass().getSimpleName())+' '+(u==null?'null':u.getClass().getSimpleName())+' ok');}catch(x){S.getProperties().put('lc504r','RELOAD error '+x);}});return String(S.getProperties().get('lc504r'));})()
+logabsent StackOverflowError
+cmd /fill -4 149 -4 4 149 7 minecraft:air
+cmd /clear @s
+cmd /give @s ic2:te_47
+cmd /tp @s 0.5 149 4.5 180 30
+wait 5
+slot 0
+look 180 55
+wait 3
+use
+wait 20
+expect ^FILL .*$ :: (function(){var r='';server.executeBlocking(function(){var BP=Java.type('net.minecraft.core.BlockPos');var l=server.overworld();var ps=[];for(var x=-4;x<=4;x++)for(var z=-4;z<=7;z++){var q=new BP(x,149,z);var b=l.getBlockEntity(q);if(b!=null&&b.legacy&&b.mcc$legacyIfPresent()!=null&&String(b.mcc$legacyIfPresent().getClass().getSimpleName())=='TileEntityMacerator')ps.push(q);}var te=ps.length==0?null:l.getBlockEntity(ps[0]).legacy();if(te==null){r='FILL no tile';return;}var IS=Java.type('legacyconnector.v1_12_2.net.minecraft.item.ItemStack');var I=Java.type('legacyconnector.v1_12_2.net.minecraft.item.Item');var st=new IS(I.getByNameOrId('minecraft:cobblestone'),7);try{te.inputSlot.put(st);}catch(x){te.setInventorySlotContents(0,st);}r='FILL '+te.getClass().getSimpleName()+' at '+ps[0];});log.info(r);return r;})()
+cmd /gamemode creative
+look 180 55
+wait 3
+use
+wait 20
+expect ^GUI menu [1-9][0-9]* .*cobblestone.*$ :: (function(){var m=mc.player.containerMenu;var s='';for(var i=0;i<m.slots.size();i++){var st=m.slots.get(i).getItem();if(!st.isEmpty()&&String(st.getItem()).indexOf('cobblestone')>=0)s+=' slot'+i+'='+st.getCount()+'x'+st.getItem();}var r='GUI menu '+m.containerId+' screen '+(mc.screen==null?'none':mc.screen.getClass().getSimpleName())+s;log.info(r);return r;})()
+shot ic2-504-macerator-gui
+expect CLOSE :: (function(){mc.execute(function(){mc.player.closeContainer();});return "CLOSE";})()
+wait 5
+cmd /fill -4 149 -4 4 149 7 minecraft:air
+cmd /clear @s
+cmd /give @s ic2:te_1
+cmd /tp @s 0.5 149 4.5 180 30
+wait 5
+slot 0
+look 180 55
+wait 3
+use
+wait 10
+cmd /give @s minecraft:flint_and_steel
+slot 1
+look 180 55
+wait 3
+use
+wait 15
+expect ^ITNT .*$ :: (function(){var n=0;mc.level.entitiesForRendering().forEach(function(e){if(String(e.getType()).indexOf('ic2')>=0||String(e.getClass().getSimpleName()).indexOf('Legacy')>=0)n++;});var r='ITNT entities '+n;log.info(r);return r;})()
+shot ic2-504-itnt-lit

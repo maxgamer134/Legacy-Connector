@@ -1,0 +1,16 @@
+# KyleBeep/Legacy-Connector#316, The Betweenlands 3.9.6 (1.12.2): the models of 51 items come from the mod's own model loader (block states name files under
+# internal/ that the jar does not have) and were the missing model in nightlies up to 670. Native 1.12.2 misses one item's texture, the fishing rod's.
+# judge: barrels, loot pots, urns, lanterns, roofs and plants in the inventory, nothing purple and black
+mods: 1.12.2 TheBetweenlands-3.9.6
+cmd /gamemode creative @s
+cmd /fill -4 148 -4 4 148 4 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 20
+cmd /gamemode survival @s
+cmd /time set 6000
+wait 60
+expect ^ITEMS 1[23]\d\d missing=1 thebetweenlands:weedwood_fishing_rod$ :: (function(){try{var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,IS=Java.type('net.minecraft.world.item.ItemStack'),RS=Java.type('net.minecraft.util.RandomSource'),D=[null].concat(Java.from(Java.type('net.minecraft.core.Direction').values()));var gone=mc.getModelManager().getMissingModel(),n=0,bad=[];Java.from(R.stream().toList().toArray()).forEach(function(it){var k=R.getKey(it);if(k.getNamespace()!='thebetweenlands')return;n++;var m=mc.getItemRenderer().getModel(new IS(it),mc.level,mc.player,0),b=m==gone;if(!b)D.forEach(function(d){Java.from(m.getQuads(null,d,RS.create(1)).toArray()).forEach(function(q){if(String(q.getSprite().contents().name())=='minecraft:missingno')b=true;});});if(b)bad.push(String(k));});var r='ITEMS '+n+' missing='+bad.length+' '+bad.join(' ');log.info(r);return r;}catch(e){log.info('ITEMS err '+e);return 'err '+e;}})()
+expect ^GIVEN 3\d$ :: (function(){var r='GIVEN';server.executeBlocking(function(){try{var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,IS=Java.type('net.minecraft.world.item.ItemStack'),p=server.getPlayerList().getPlayers().get(0),kinds=['barrel','loot_pot','loot_urn','simulacrum','lantern','roof','mossbed','plant','root','mushroom'],by=kinds.map(function(){return [];});Java.from(R.stream().toList().toArray()).forEach(function(it){var k=R.getKey(it);if(k.getNamespace()!='thebetweenlands')return;for(var i=0;i<kinds.length;i++)if(String(k.getPath()).indexOf(kinds[i])>=0){by[i].push(it);break;}});var n=0;for(var j=0;n<36&&j<36;j++)for(var i=0;i<by.length&&n<36;i++)if(by[i][j])p.getInventory().setItem(n++,new IS(by[i][j]));r+=' '+n;}catch(e){r+=' err '+e;}});log.info(r);return r;})()
+wait 20
+inv
+wait 20
+shot betweenlands316-items

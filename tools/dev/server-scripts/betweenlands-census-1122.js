@@ -66,8 +66,8 @@ if ((tick == 600 || tick == 1200) && blPlayer != null) blRun("census", blCensus)
 // class), whether the bridge's object is the very one the mod registered (identity), and the mod's own provider's answer for the same column.
 function blBiomeAudit() {
   var lvl = blLevel(), p = blPlayer.blockPosition();
-  var WB = Java.type("org.kylepitcock.legacyconnector.v1_12_2.bridge.WorldBridge1122");
-  var BB = Java.type("org.kylepitcock.legacyconnector.v1_12_2.bridge.BiomeBridge1122");
+  var WB = Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122");
+  var BB = Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.BiomeBridge1122");
   var LBP = Java.type("legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos");
   var LW = Java.type("legacyconnector.v1_12_2.net.minecraft.world.World");
   var w = WB.wrap(lvl);

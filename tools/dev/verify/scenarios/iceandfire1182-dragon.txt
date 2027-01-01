@@ -1,0 +1,7 @@
+# Ice and Fire: the bestiary opens its screen; a summoned fire dragon lives, ticks and is drawn.
+# Run: SEARCH_EXTRA=<folder with the jars> tools/dev/verify-client.sh iceandfire1182-dragon
+mods: 1.18.2 iceandfire-2.1.13
+mods: 1.18.2 citadel-1.11.3
+world: minecraft:flat
+failures: all
+steps: iceandfire1165-dragon

@@ -1,0 +1,26 @@
+# The Betweenlands 3.9.6 (1.12.2): its block states name the same model files over and over, with weighted alternatives (pots, urns, pebbles, mushrooms) and
+# submodels (alcoves, walls). What every state of the mod draws is written to control/out/looks.txt, to be compared between two builds.
+# The placed alcoves differ from run to run: the mod gives each its candles, cobwebs and urn at random.
+# judge: -pots, -plants, -walls: every column shows a pot, urn, alcove, plant or wall; neighbours of one row differ in shape or turn.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh betweenlands316-state-looks
+mods: 1.12.2 TheBetweenlands-3.9.6
+world: minecraft:flat
+js function ST751(b){var o=[],it=b.getStateDefinition().getPossibleStates().iterator();while(it.hasNext())o.push(it.next());return o;} function QH751(s,rand,data){var m=mc.getBlockRenderer().getBlockModel(s),D=Java.type('net.minecraft.core.Direction').values(),h=0,n=0,x=function(v){h=(((h<<5)-h)+(v|0))|0;};for(var d=0;d<=6;d++){var r=rand(),q=m.getQuads(s,d<6?D[d]:null,r,data,null);for(var i=0;i<q.size();i++){var k=q.get(i),v=k.getVertices();n++;x(d);x(k.getTintIndex());x((''+k.getSprite().contents().name()).hashCode?Java.type('java.util.Objects').hashCode(''+k.getSprite().contents().name()):0);for(var j=0;j<v.length;j++)if(j%8!=4&&j%8!=5)x(v[j]);}}return n+':'+h;} function RND751(seed){return function(){return Java.type('net.minecraft.util.RandomSource').create(seed);};} "ready"
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule randomTickSpeed 0
+cmd /time set 6000
+cmd /tick freeze
+cmd /tp @s 7.5 156 -3.5 0 40
+wait 60
+expect ^PLACED [1-9]\d+ missing 0 .*0:.*alcove.* 1:.* 2:.* :: (function(){var R=[];server.executeBlocking(function(){var l=server.overworld(),BP=Java.type('net.minecraft.core.BlockPos'),RL=Java.type('net.minecraft.resources.ResourceLocation'),G=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,n=0,miss=0,air=Java.type('net.minecraft.world.level.block.Blocks').AIR;var ids=[],it=G.iterator(),names=[];while(it.hasNext()){var q=''+G.getKey(it.next());if(q.indexOf('thebetweenlands:')==0)ids.push(q.substring(16));}ids.sort();[/^(mud_brick_alcove|loot_pot.*|loot_urn.*|.*pebble_pile)$/,/^(black_hat_mushroom|bulb_capped_mushroom|flat_head_mushroom|fungus_crop|middle_fruit_bush|fallen_leaves|swamp_plant|volarpad)$/,/^(betweenstone_wall|mud_brick_wall|limestone_brick_wall|log_weedwood|edge_leaf|edge_moss|edge_shroom|poison_ivy)$/].forEach(function(page,p){ids.filter(function(k){return page.test(k);}).slice(0,8).forEach(function(name,row){var b=G.get(RL.parse('thebetweenlands:'+name));names.push(p+':'+name);var s=ST751(b);for(var c=0;c<16;c++){var P=new BP(p*40+c,149,row*2);l.setBlock(P.below(),Java.type('net.minecraft.world.level.block.Blocks').STONE.defaultBlockState(),18);l.setBlock(P,s[c%s.length],18);if(''+G.getKey(l.getBlockState(P).getBlock())!='thebetweenlands:'+name)miss++;else n++;}});});R.push('PLACED '+n+' missing '+miss+' '+names.join(' '));});return R[0];})()
+wait 100
+shot betweenlands316-state-looks-pots
+cmd /tp @s 47.5 156 -3.5 0 40
+wait 100
+shot betweenlands316-state-looks-plants
+cmd /tp @s 87.5 156 -3.5 0 40
+wait 100
+shot betweenlands316-state-looks-walls
+expect ^LOOKS [1-9]\d{2,} states, failed 0 :: (function(){var out=[],bad=0,E=Java.type('net.neoforged.neoforge.client.model.data.ModelData').EMPTY,G=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,it=G.iterator(),n=0,w='';while(it.hasNext()){var b=it.next(),id=''+G.getKey(b);if(id.indexOf('thebetweenlands:')!=0)continue;ST751(b).forEach(function(s){n++;var a=[];for(var k=0;k<4;k++)try{a.push(QH751(s,RND751(k*7919+3),E));}catch(e){bad++;w=''+e+' '+s;a.push('error');}out.push(s+' '+a.join(' '));});}var BP=Java.type('net.minecraft.core.BlockPos');for(var p=0;p<3;p++)for(var z=0;z<16;z+=2)for(var c=0;c<16;c++){var P=new BP(p*40+c,149,z),s=mc.level.getBlockState(P);if(s.isAir())continue;try{var m=mc.getBlockRenderer().getBlockModel(s);out.push('placed '+P.toShortString()+' '+s+' '+QH751(s,RND751(s.getSeed(P)),m.getModelData(mc.level,P,s,E)));}catch(e){bad++;w=''+e+' '+s;}}out.sort();var F=Java.type('java.nio.file.Files');F.writeString(mc.gameDirectory.toPath().resolve('control/out/looks.txt'),Java.type('java.lang.String').join('\n',Java.to(out,'java.lang.String[]')));return 'LOOKS '+n+' states, failed '+bad+' '+w;})()
+logabsent Could not bake the loader model

@@ -27,7 +27,7 @@ jobs:
         if: >-
           github.event_name == 'issues' &&
           (github.event.action == 'opened' || github.event.action == 'edited') &&
-          contains(github.event.issue.labels.*.name, 'compatibility')
+          (contains(github.event.issue.labels.*.name, 'compatibility') || contains(github.event.issue.labels.*.name, 'bug'))
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -42,16 +42,16 @@ jobs:
           labels = {l.get("name", "") for l in issue.get("labels", [])}
           if any(l in br.LABELS for l in labels):
               sys.exit(0)
-          status = br.form_status(br.sections(issue.get("body") or ""))
-          if not status:
-              sys.exit(0)
-          label = f"status: {status}"
+          label = br.form_label(br.sections(issue.get("body") or ""))   # a bug report only gets one when it is a crash
           if label not in br.LABELS:
               sys.exit(0)
           subprocess.run(["gh", "issue", "edit", str(issue["number"]), "--add-label", label], check=True)
           PY
       - name: Newest data
         run: bash tools/compat/site_data.sh pull
+      # a version the site knows and the report scripts do not would show its reports under the wrong version
+      - name: Report rules
+        run: python3 -I tools/compat/test_report_names.py || echo "::warning::tools/compat/test_report_names.py fails, see this step's log"
       - name: Build reports.json
         env:
           GH_TOKEN: ${{ github.token }}

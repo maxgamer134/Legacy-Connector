@@ -1,0 +1,63 @@
+# 1.20.1 add-ons of Iron's Spells 'n Spellbooks on its native 1.21.1 build: the attributes an add-on's staff, sword and robes give, a spell book worn in its
+# Curios slot, a spell learned and cast from it, a summoned mob and an armour set drawn. Jars: <test jars> (add-ons and native libraries).
+mods: . irons_spellbooks-1.21.1
+mods: . irons_lib-1.21.1
+mods: . curios-neoforge
+mods: . geckolib__geckolib-neoforge
+mods: . player-animation-lib
+mods: . caelus-neoforge
+mods: . farmers-delight__
+mods: 1.20.1 cataclysm_spellbooks
+mods: 1.20.1 L_Enders_Cataclysm-3.16
+mods: 1.20.1 lionfishapi
+mods: 1.20.1 azurelib-neo
+mods: 1.20.1 alshanex_familiars
+mods: 1.20.1 farmers_spell
+mods: 1.20.1 wind_spellbooks
+mods: 1.20.1 paladin_spells
+wait 40
+cmd /gamemode creative
+cmd /time set noon
+cmd /weather clear
+cmd /tp @s 0.5 -60 0.5 0 5
+wait 20
+expect ^native 1\.21\.1-3\.16 :: (function(){return 'native '+Java.type('net.neoforged.fml.ModList').get().getModContainerById('irons_spellbooks').get().getModInfo().getVersion();})()
+expect ^items=\d+ modifiers=\d+$ :: (function(){var r='not run';server.executeBlocking(function(){r=(function(){try{var BI=Java.type('net.minecraft.core.registries.BuiltInRegistries');var IS=Java.type('net.minecraft.world.item.ItemStack');var CA=Java.type('top.theillusivec4.curios.api.CuriosApi');var SC=Java.type('top.theillusivec4.curios.api.SlotContext');var RL=Java.type('net.minecraft.resources.ResourceLocation');var p=server.getPlayerList().getPlayers().get(0);var ns=['cataclysm_spellbooks','wind_spellbooks','alshanex_familiars','paladin_spells','farmers_spell'];var n=0,a=0;var it=BI.ITEM.iterator();while(it.hasNext()){var i=it.next();var id=BI.ITEM.getKey(i);if(ns.indexOf(String(id.getNamespace()))<0)continue;var st=new IS(i);var l=[];var ms=st.getAttributeModifiers().modifiers();for(var k=0;k<ms.size();k++){var m=ms.get(k);l.push(m.attribute().getRegisteredName()+' '+m.modifier().amount().toFixed(3)+' '+m.modifier().operation()+' '+m.slot());}['spellbook','ring','necklace','belt','sheath','charm'].forEach(function(s){try{var cm=CA.getAttributeModifiers(new SC(s,p,0,false,true),RL.parse('lc:probe'),st);var ci=cm.entries().iterator();while(ci.hasNext()){var c=ci.next();l.push('curio '+s+' '+c.getKey().getRegisteredName()+' '+c.getValue().amount().toFixed(3)+' '+c.getValue().operation());}}catch(e){l.push('curio '+s+' ERR '+e);}});n++;a+=l.length;l.sort();log.info('LCATTR '+id+' dur='+st.getMaxDamage()+' stack='+st.getMaxStackSize()+' rar='+st.getRarity()+' ench='+i.getEnchantmentValue(st)+' | '+l.join(' ; '));}return 'items='+n+' modifiers='+a;}catch(e){return 'ERR '+e;}})();});return r;})()
+# a staff and a sword, as the same add-on has them with the 1.20.1 build of the library
+expect ^cooldown_reduction 0\.250, ender_spell_power 0\.250, generic\.attack_damage 3\.000, generic\.attack_speed -3\.000$ :: (function(){var r='not run';server.executeBlocking(function(){r=(function(){try{var IS=Java.type('net.minecraft.world.item.ItemStack');var it=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.get(Java.type('net.minecraft.resources.ResourceLocation').parse('cataclysm_spellbooks:void_staff'));var ms=new IS(it).getAttributeModifiers().modifiers();var l=[];for(var k=0;k<ms.size();k++){var m=ms.get(k);l.push(m.attribute().getRegisteredName().split(':')[1]+' '+m.modifier().amount().toFixed(3));}l.sort();return l.join(', ');}catch(e){return 'ERR '+e;}})();});return r;})()
+expect ^blood_spell_power 0\.150, cooldown_reduction 0\.100, generic\.attack_damage 14\.500, generic\.attack_speed -1\.300, technomancy_spell_power 0\.200$ :: (function(){var r='not run';server.executeBlocking(function(){r=(function(){try{var IS=Java.type('net.minecraft.world.item.ItemStack');var it=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.get(Java.type('net.minecraft.resources.ResourceLocation').parse('cataclysm_spellbooks:murasama_blade'));var ms=new IS(it).getAttributeModifiers().modifiers();var l=[];for(var k=0;k<ms.size();k++){var m=ms.get(k);l.push(m.attribute().getRegisteredName().split(':')[1]+' '+m.modifier().amount().toFixed(3));}l.sort();return l.join(', ');}catch(e){return 'ERR '+e;}})();});return r;})()
+expect ^book=true spells=\d learned=true$ :: (function(){var r='not run';server.executeBlocking(function(){r=(function(){try{var p=server.getPlayerList().getPlayers().get(0);var U=Java.type('io.redspace.ironsspellbooks.api.util.Utils');var MD=Java.type('io.redspace.ironsspellbooks.api.magic.MagicData');var SR=Java.type('io.redspace.ironsspellbooks.api.registry.SpellRegistry');var SCo=Java.type('io.redspace.ironsspellbooks.api.spells.ISpellContainer');var RL=Java.type('net.minecraft.resources.ResourceLocation');var BI=Java.type('net.minecraft.core.registries.BuiltInRegistries');var IS=Java.type('net.minecraft.world.item.ItemStack');var sp=SR.getSpell(RL.parse('wind_spellbooks:wind_blade'));var st=new IS(BI.ITEM.get(RL.parse('wind_spellbooks:wind_spell_book')));var m=SCo.getOrCreate(st).mutableCopy();m.addSpell(sp,1,false);SCo.set(st,m.toImmutable());U.setPlayerSpellbookStack(p,st);var d=MD.getPlayerMagicData(p);d.setMana(500);d.getSyncedData().learnSpell(sp);return 'book='+!U.getPlayerSpellbookStack(p).isEmpty()+' spells='+SCo.get(U.getPlayerSpellbookStack(p)).getActiveSpellCount()+' learned='+d.getSyncedData().isSpellLearned(sp);}catch(e){return 'ERR '+e;}})();});return r;})()
+# the way an add-on's own code adds a spell (its calls run through these methods): one of two copies gets it, the other and a later copy stay as they were
+expect ^one=\+1 two=\+0 then=\+1 fresh=\+0$ :: (function(){var r='not run';server.executeBlocking(function(){r=(function(){try{var SR=Java.type('io.redspace.ironsspellbooks.api.registry.SpellRegistry');var SCo=Java.type('io.redspace.ironsspellbooks.api.spells.ISpellContainer');var C=Java.type('org.kylebeep.legacyconnector.v1_20_1.compat.ironsspells.IronsSpellsCompat');var RL=Java.type('net.minecraft.resources.ResourceLocation');var BI=Java.type('net.minecraft.core.registries.BuiltInRegistries');var IS=Java.type('net.minecraft.world.item.ItemStack');var sp=SR.getSpell(RL.parse('wind_spellbooks:wind_blade'));var item=BI.ITEM.get(RL.parse('wind_spellbooks:wind_spell_book'));var n=function(s){var c=SCo.get(s);return c===null?0:c.getActiveSpellCount();};var one=new IS(item);C.setContainer(one,C.containerOrNew(one));var two=one.copy();var n0=n(one);C.addSpell(C.container(one),sp,1,false,one);var t='one=+'+(n(one)-n0)+' two=+'+(n(two)-n0);C.addSpell(C.container(two),sp,1,false,two);t+=' then=+'+(n(two)-n0);var f=new IS(item);C.setContainer(f,C.containerOrNew(f));return t+' fresh=+'+(n(f)-n0);}catch(e){return 'ERR '+e;}})();});return r;})()
+cmd /gamemode survival
+wait 20
+expect ^slot=\d+ cast=true$ :: (function(){var r='not run';server.executeBlocking(function(){r=(function(){try{var p=server.getPlayerList().getPlayers().get(0);var U=Java.type('io.redspace.ironsspellbooks.api.util.Utils');var MD=Java.type('io.redspace.ironsspellbooks.api.magic.MagicData');var SR=Java.type('io.redspace.ironsspellbooks.api.registry.SpellRegistry');var SCo=Java.type('io.redspace.ironsspellbooks.api.spells.ISpellContainer');var RL=Java.type('net.minecraft.resources.ResourceLocation');var BI=Java.type('net.minecraft.core.registries.BuiltInRegistries');var IS=Java.type('net.minecraft.world.item.ItemStack');var sp=SR.getSpell(RL.parse('wind_spellbooks:wind_blade'));var c=SCo.get(U.getPlayerSpellbookStack(p));var l=c.getActiveSpells();var i=-1;for(var k=0;k<l.size();k++)if(l.get(k).getSpell()===sp||l.get(k).getSpell().equals(sp))i=k;return 'slot='+i+' cast='+U.serverSideInitiateQuickCast(p,i);}catch(e){return 'ERR '+e;}})();});return r;})()
+wait 3
+# the blade cools down for one second only, so this comes before the picture
+expect cooldown=true :: (function(){var r='not run';server.executeBlocking(function(){r=(function(){try{var p=server.getPlayerList().getPlayers().get(0);var U=Java.type('io.redspace.ironsspellbooks.api.util.Utils');var MD=Java.type('io.redspace.ironsspellbooks.api.magic.MagicData');var SR=Java.type('io.redspace.ironsspellbooks.api.registry.SpellRegistry');var SCo=Java.type('io.redspace.ironsspellbooks.api.spells.ISpellContainer');var RL=Java.type('net.minecraft.resources.ResourceLocation');var BI=Java.type('net.minecraft.core.registries.BuiltInRegistries');var IS=Java.type('net.minecraft.world.item.ItemStack');var sp=SR.getSpell(RL.parse('wind_spellbooks:wind_blade'));var d=MD.getPlayerMagicData(p);return 'cooldown='+d.getPlayerCooldowns().isOnCooldown(sp)+' mana='+d.getMana()+' casting='+d.isCasting();}catch(e){return 'ERR '+e;}})();});return r;})()
+shot irons1201-cast
+cmd /gamemode creative
+cmd /cast @s cataclysm_spellbooks:conjure_coralssus 1
+wait 140
+expect ^summoned=[1-9] :: (function(){var r='not run';server.executeBlocking(function(){r=(function(){try{var p=server.getPlayerList().getPlayers().get(0);var n=0,o='';var it=p.serverLevel().getAllEntities().iterator();while(it.hasNext()){var e=it.next();if(e instanceof Java.type('io.redspace.ironsspellbooks.entity.mobs.IMagicSummon')){n++;o+=e.getType()+' of '+(e.getSummoner()===null?'nobody':e.getSummoner().getScoreboardName())+' ';}}return 'summoned='+n+' '+o;}catch(e){return 'ERR '+e;}})();});return r;})()
+shot irons1201-summon
+cmd /kill @e[type=cataclysm_spellbooks:summoned_coralssus]
+wait 30
+cmd /item replace entity @s armor.head with cataclysm_spellbooks:abyssal_warlock_helmet
+cmd /item replace entity @s armor.chest with cataclysm_spellbooks:abyssal_warlock_chestplate
+cmd /item replace entity @s armor.legs with cataclysm_spellbooks:abyssal_warlock_leggings
+cmd /item replace entity @s armor.feet with cataclysm_spellbooks:abyssal_warlock_boots
+cmd /item replace entity @s weapon.mainhand with cataclysm_spellbooks:void_staff
+cmd /item replace entity @s weapon.offhand with cataclysm_spellbooks:murasama_blade
+expect ^cam$ :: (function(){mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_FRONT);return 'cam';})()
+wait 30
+shot irons1201-armour
+expect ^cam$ :: (function(){mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_BACK);return 'cam';})()
+cmd /item replace entity @s armor.head with wind_spellbooks:aeromancer_helmet
+cmd /item replace entity @s armor.chest with wind_spellbooks:aeromancer_chestplate
+cmd /item replace entity @s armor.legs with wind_spellbooks:aeromancer_leggings
+cmd /item replace entity @s armor.feet with wind_spellbooks:aeromancer_boots
+cmd /item replace entity @s weapon.mainhand with wind_spellbooks:wind_staff
+wait 30
+shot irons1201-armour-back
+logabsent Exception caught during firing event|NoSuchMethodError|AbstractMethodError|NoSuchFieldError|IncompatibleClassChangeError|NoClassDefFoundError|Error rendering entity|Rendering entity in world

@@ -67,7 +67,8 @@ def mod_meta(path):
             names = z.namelist()
             toml = tomllib.loads(z.read("META-INF/mods.toml").decode("utf-8", "replace")) if "META-INF/mods.toml" in names else {}
             ntoml = "META-INF/neoforge.mods.toml" in names
-            fabric = "fabric.mod.json" in names and "META-INF/mods.toml" not in names
+            # a mods.toml marked "connector:placeholder" is no Forge part (loader ConnectorPlaceholder)
+            fabric = "fabric.mod.json" in names and ("META-INF/mods.toml" not in names or toml.get("properties", {}).get("connector:placeholder") is True)
             cfgs = [m.get("config") for m in toml.get("mixins", []) if m.get("config")]
             cfgs += [n for n in names if re.search(r"mixins?[^/]*\.json$", n, re.I) and "/" not in n and n not in cfgs]
             if fabric:
@@ -99,7 +100,7 @@ def mod_meta(path):
             if d.get("modId") not in BUILTIN_DEPS and d.get("mandatory", d.get("type") == "required") not in (False, "optional"):
                 deps.append(d["modId"])
     return {"modId": mid, "version": ver, "deps": sorted(set(deps)), "mixinConfigs": len(seen), "mixins": n_mixin, "classes": classes,
-            "fabric": fabric or "connectormod" in deps, "neoforgeToml": ntoml}
+            "fabric": fabric, "neoforgeToml": ntoml}
 
 
 def other_ports(title, slug):

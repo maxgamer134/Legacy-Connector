@@ -1,0 +1,21 @@
+# Beta 1.7.3 blocks in slots stand as Beta stood them: the front (side 3) on the left, side 5 on the right, lit by Beta's slot lights; a mod's own
+# RenderInvBlock at the same angle.
+# judge (b173-item-shapes): the machines show their fronts on the left, no black or missing icon, the left side brighter than the right one. The purple square is IndustrialCraft's
+# own: the block of its reinforced door, whose item takes Beta's iron door number (98), an unused purple tile in the mod's sheet.
+#   SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh b173-item-shapes
+mods: b1.7.3 IndustrialCraft__v1.00
+mods: b1.7.3 ModEqEx3.55forge
+wait 40
+expect ^FILLED [1-9]\d* :: (function(){var BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),BI=Java.type('org.kylebeep.legacyconnector.vb1_7_3.LegacyB173BlockItem').class,IS=Java.type('net.minecraft.world.item.ItemStack');var all=[];BR.ITEM.forEach(function(i){if(BI.isInstance(i))all.push(i);});var n=Math.min(36,all.length);server.executeBlocking(function(){var inv=server.getPlayerList().getPlayers().get(0).getInventory();for(var k=0;k<n;k++)inv.setItem(k,new IS(all[k]));});for(var k=0;k<n;k++)log.info('B173ITEM '+k+' '+BR.ITEM.getKey(all[k]));return 'FILLED '+n;})()
+wait 20
+cmd /fill -4 148 -4 4 148 4 minecraft:stone
+cmd /tp @s 0.5 149 0.5
+wait 5
+cmd /gamemode survival
+js (function(){ mc.options.guiScale().set(2); mc.resizeDisplay(); return 'gui scale ' + mc.getWindow().getGuiScale(); })()
+wait 20
+inv
+wait 20
+shot b173-item-shapes
+expect ^MODELS wrong=0 blocks=[1-9]\d* :: (function(){var BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),BI=Java.type('org.kylebeep.legacyconnector.vb1_7_3.LegacyB173BlockItem').class,IS=Java.type('net.minecraft.world.item.ItemStack'),G=Java.type('net.minecraft.world.item.ItemDisplayContext').GUI;var wrong=0,blocks=0;BR.ITEM.forEach(function(i){if(!BI.isInstance(i))return;var m=mc.getItemRenderer().getModel(new IS(i),null,null,0);if(!m.isGui3d()&&!m.isCustomRenderer())return;blocks++;var y=m.getTransforms().getTransform(G).rotation.y;if(y!==315){wrong++;log.info('B173ANGLE '+BR.ITEM.getKey(i)+' '+y);}});return 'MODELS wrong='+wrong+' blocks='+blocks;})()
+logabsent Original Beta inventory block renderer failed

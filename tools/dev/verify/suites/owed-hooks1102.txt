@@ -1,0 +1,13 @@
+# mc1102 without MCMultiPart, which is not on Modrinth, and without Mekanism 9.2.4, whose cables are MCMultiPart parts and which does not start
+# without it (in Forge either): their old hooks are not covered.
+# answers: worker-n714-2026-12-21n / n714-old-hooks-mc1102
+1.10.2 CodeChickenLib-1.10.2-2.5.9.320-universal.jar
+1.10.2 CodeChickenCore-1.10.2-2.4.1.102-universal.jar
+1.10.2 BiomesOPlenty-1.10.2-5.0.0.2290-universal.jar
+1.10.2 Botania+r1.9-341.jar
+1.10.2 Bookshelf-1.10.2-1.4.4.final.1.jar
+1.10.2 BrandonsCore-1.10.2-2.1.14.137-universal.jar
+1.10.2 MysticalAgriculture-1.10.2-1.5.10.jar
+1.10.2 StorageDrawers-1.10.2-3.7.10.jar
+1.10.2 EnderStorage-1.10.2-2.2.1.106-universal.jar
+1.10.2 Chameleon-1.10.2-2.3.0.jar

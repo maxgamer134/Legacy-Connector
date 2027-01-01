@@ -3,7 +3,7 @@
 var __p = String(java.lang.System.getProperty("legacyconnector.serverTickScript")).split("\\").join("/");
 load(__p.substring(0, __p.lastIndexOf("/") + 1) + "lib-reika.js");
 var WB = { wrap: function (l) { return Java.type("legacyconnector.v1_7_10.net.minecraft.world.World").mcc$wrap(l); } };
-var EB = Java.type("org.kylepitcock.legacyconnector.v1_7_10.bridge.EntityBridge");
+var EB = Java.type("org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge");
 var LB = Java.type("legacyconnector.v1_7_10.net.minecraft.init.Blocks");
 var X = 200, Z = 200;
 function chk(name, fn, want) {

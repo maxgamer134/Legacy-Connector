@@ -6,8 +6,7 @@
 #   NOPERF=1 SEARCH_EXTRA=<test jars>/test-mods-1165/modrinth VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh aoa1165-content
 mods: 1.16.5 AoA3-1.16.5
 cmd /gamemode creative @s
-wait 100
-expect ^aoa3 biomes [1-9][0-9] :: (function(){ return server.submit(new (Java.type('java.util.function.Supplier'))({ get: function(){ var R=Java.type('net.minecraft.core.registries.Registries'); var n=0; var it=server.registryAccess().registryOrThrow(R.BIOME).keySet().iterator(); while (it.hasNext()) { if (String(it.next().getNamespace()) == 'aoa3') n++; } return 'aoa3 biomes ' + n; } })).get(); })()
+expect within 20 ^aoa3 biomes [1-9][0-9] :: (function(){ return server.submit(new (Java.type('java.util.function.Supplier'))({ get: function(){ var R=Java.type('net.minecraft.core.registries.Registries'); var n=0; var it=server.registryAccess().registryOrThrow(R.BIOME).keySet().iterator(); while (it.hasNext()) { if (String(it.next().getNamespace()) == 'aoa3') n++; } return 'aoa3 biomes ' + n; } })).get(); })()
 # one AoA mob summoned in front of the player: it exists and renders (shot)
 cmd /difficulty easy
 cmd /tp @s ~ ~ ~ 0 20

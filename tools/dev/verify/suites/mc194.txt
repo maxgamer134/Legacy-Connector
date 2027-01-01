@@ -1,4 +1,10 @@
 # Minecraft 1.9.4 (alpha, hosted as 1.12.2 through the forward layer), see docs/wiki/Legacy-1.9.4.md. Test jars: test-mods-194/1.9.4/, never committed.
+# Not placed, by name (the log's "1.12.2 item placement: ... failing"): the test puts each on a bare stone, and the original refuses each there too (read in its
+# classes). Another name is a defect, also when the number fits.
+#   biomesoplenty waterlily, lily_small, lily_tiny, lily_flower   only a click on still water places one (ItemBOPLilypad.onItemRightClick)
+#   biomesoplenty flower_vine, ivy, tree_moss                     a full block beside or above it, never the one below (BlockVine.canPlaceBlockOnSide)
+# Gone without a reason the test knows: reborncore_mcmultipart multipart, both states. A container without parts removes itself in its first tick
+# (TileMultipartContainer.Ticking.update).
 1.9.4 CodeChickenLib-1.9.4
 1.9.4 CodeChickenCore-1.9.4
 1.9.4 BiomesOPlenty-1.9.4

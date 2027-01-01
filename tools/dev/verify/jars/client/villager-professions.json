@@ -1,0 +1,5 @@
+{"suite": "villager-professions",
+ "jars": [
+  {"line": ["1.12.2", "SRParasites-1.10.9"], "file": "SRParasites-1.10.9.jar", "project": "MJX7HTHx", "version": "GqXT1zbV", "size": 116798138, "sha1": "5d5ce93c51cbd91b048e25d97463583e83709789", "sha512": "09e13c8da73c4226f885ac0e08becd00115eb4ec9f664feab761f2ce32f2f576049717c67b31c653c9203e361ead1916919d9ba33875b178c986dcc72e3b2e5a", "url": "https://cdn.modrinth.com/data/MJX7HTHx/versions/GqXT1zbV/SRParasites-1.10.9.jar"}
+ ],
+ "missing": []}

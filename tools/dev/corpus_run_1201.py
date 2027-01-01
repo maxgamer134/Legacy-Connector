@@ -628,7 +628,7 @@ def native_packages(j):
     return NATIVE_PKGS[j]
 
 
-VANILLA_PREFIXES = ("net/minecraft/", "com/mojang/", "net/neoforged/", "java/", "javax/", "jdk/", "sun/", "org/kylepitcock/", "legacyconnector/")
+VANILLA_PREFIXES = ("net/minecraft/", "com/mojang/", "net/neoforged/", "java/", "javax/", "jdk/", "sun/", "org/kylebeep/", "legacyconnector/")
 
 
 def blamed_natives(trace, native_of):
@@ -787,7 +787,7 @@ def missing_in_native(lib_jar, native_jars, users, renames=None, handled=frozens
                         if "/client/" in c or n.find("/client/") >= 0:
                             continue   # client code: a dedicated server never loads it (the layer leaves such a reference soft); a client test judges it
                         to = renames.get(c, c)
-                        if to != c and to.startswith(("org/kylepitcock/", "legacyconnector/")):
+                        if to != c and to.startswith(("org/kylebeep/", "legacyconnector/")):
                             continue   # the table moves it onto a class of the layer (Architectury's EventBuses): the layer provides it
                         if to not in have:
                             miss.add(c)
@@ -1157,6 +1157,8 @@ def report_blocks(path):
     for l in path.read_text(encoding="utf-8", errors="replace").splitlines():
         if l and not l[0].isspace() and ".jar" in l and "[" in l:
             cur = out.setdefault(l.split("  [")[0].strip(), {"unresolved": 0, "notes": []})
+        elif l.startswith("Unfinished API called while playing"):   # the first section after the jars: its member names (dropItem) are no jar's notes
+            cur = None
         elif l.startswith("Runtime problems"):
             cur = None
             tail = []

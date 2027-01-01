@@ -1,0 +1,19 @@
+# Items of 1.7.10 blocks with a render type below -1 and no item renderer of their own are drawn as their flat 2D icon (RenderItem:
+# renderItemIn3d is false for them). Wintercraft 1.1.3 (#716) uses type -2. The other mods with such blocks (rendertype-negative-1710) register item
+# renderers, which come first and hide this path.
+# The ornaments and the snowman head have item renderers of the mod, so they are not counted; candles, snow globes and the fireplace have none.
+# FLATICON: every other item's gui model is flat and has quads. judge (inventory): each item as a flat picture, no cube with the icon on its faces.
+#   SEARCH_EXTRA=<folder with the jar> tools/dev/verify-client.sh wintercraft716-icon
+mods: 1.7.10 Wintercraft-1.7.10
+cmd /fill -4 148 -4 4 148 6 minecraft:stone
+cmd /tp @s 0.5 149 -2.5 0 10
+cmd /gamemode survival
+wait 20
+expect ^ICONS [1-9]\d* .*$ :: (function(){var r='ICONS none';try{r=server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var B=Java.type('net.minecraft.core.registries.BuiltInRegistries');var BB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge');var IS=Java.type('net.minecraft.world.item.ItemStack');var AIR=Java.type('net.minecraft.world.item.Items').AIR;var BP=Java.type('net.minecraft.core.BlockPos');var p=server.getPlayerList().getPlayers().get(0);p.getInventory().clearContent();var s=0,names=[];var it=B.BLOCK.entrySet().iterator();while(it.hasNext()){var e=it.next();var k=e.getKey().location();if(k.getNamespace()=='minecraft')continue;var b=e.getValue();var lb=null;try{lb=BB.legacyBlock(b.defaultBlockState());}catch(x){}if(lb==null)continue;var rt=0;try{rt=lb.getRenderType();}catch(x){continue;}if(rt>=-1||b.asItem()==AIR||s>=36)continue;p.getInventory().setItem((s+9)%36,new IS(b.asItem()));server.overworld().setBlock(new BP(3-2*(s%4),149,2+2*Math.floor(s/4)),b.defaultBlockState(),3);names.push(k+'('+rt+')');s++;}return 'ICONS '+s+' '+names.join(' ');}})).get();}catch(x){r='ICONS err '+x;}log.info(r);return r;})()
+wait 40
+expect ^FLATICON n=([1-9]\d*) flat=\1( .*)?$ :: (function(){var r='FLATICON';try{var n=0,f=0,t='';var RS=Java.type('net.minecraft.util.RandomSource');var inv=mc.player.getInventory();for(var i=0;i<36;i++){var st=inv.getItem(i);if(st.isEmpty()||/wintercraft:(ornament|snowmanhead)/.test(String(st)))continue;n++;var m=mc.getItemRenderer().getModel(st,mc.level,mc.player,0);var q=0;try{q=m.getQuads(null,null,RS.create()).size();}catch(x){}if(!m.isGui3d()&&!m.isCustomRenderer()&&q>0)f++;t+=' '+st+':3d='+m.isGui3d()+',custom='+m.isCustomRenderer()+',quads='+q;}r+=' n='+n+' flat='+f+t;}catch(x){r+=' err '+x;}log.info(r);return r;})()
+shot wintercraft716-blocks
+inv
+wait 20
+shot wintercraft716-inventory
+close

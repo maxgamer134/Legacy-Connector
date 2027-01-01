@@ -1,0 +1,5 @@
+{"suite": "cpm1710-model-parts",
+ "jars": [
+  {"line": ["1.7.10", "CustomPlayerModels-1.7.10-0.6.28a"], "file": "CustomPlayerModels-1.7.10-0.6.28a.jar", "project": "h1E7sQNL", "version": "nGvZKDTa", "size": 3146478, "sha1": "ff29776525689e072e652d4a77e65ffb4d1be3bf", "sha512": "a2bdfd1f4aa8f79d95ad0bdc006448bb3a487d1221a0bbccaaf8e100285f82dd6f595808644898ce0465b4c0c2baa0122b49031cb8967d4a08356fa10a1926aa", "url": "https://cdn.modrinth.com/data/h1E7sQNL/versions/nGvZKDTa/CustomPlayerModels-1.7.10-0.6.28a.jar"}
+ ],
+ "missing": []}

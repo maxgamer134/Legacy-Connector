@@ -7,8 +7,8 @@ mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
 cmd /fill -4 148 -4 4 148 8 minecraft:stone
 cmd /tp @s 0.5 149 0.5 0 0
 wait 40
-expect ^place true$ :: "place "+Java.type("org.kylepitcock.legacyconnector.v1_7_10.bridge.CoremodSites$Client").INVENTORY_ENTITY_LIFT.active()
-expect ^player yOffset 1\.62 lift 0\.00 pig -1\.62$ :: (function(){var r="";mc.executeBlocking(function(){try{var K=Java.type("org.kylepitcock.legacyconnector.v1_7_10.bridge.CoremodSites$Client"),B=Java.type("org.kylepitcock.legacyconnector.v1_7_10.bridge.EntityBridge"),T=Java.type("net.minecraft.world.entity.EntityType");var pig=T.PIG.create(mc.level);r="player yOffset "+B.wrap(mc.player).yOffset.toFixed(2)+" lift "+K.inventoryLift(mc.player,100,120).toFixed(2)+" pig "+K.inventoryLift(pig,100,120).toFixed(2);}catch(e){r="player error "+e;}});return r;})()
+expect ^place true$ :: "place "+Java.type("org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites$Client").INVENTORY_ENTITY_LIFT.active()
+expect ^player yOffset 1\.62 lift 0\.00 pig -1\.62$ :: (function(){var r="";mc.executeBlocking(function(){try{var K=Java.type("org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites$Client"),B=Java.type("org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge"),T=Java.type("net.minecraft.world.entity.EntityType");var pig=T.PIG.create(mc.level);r="player yOffset "+B.wrap(mc.player).yOffset.toFixed(2)+" lift "+K.inventoryLift(mc.player,100,120).toFixed(2)+" pig "+K.inventoryLift(pig,100,120).toFixed(2);}catch(e){r="player error "+e;}});return r;})()
 cmd /gamemode survival
 wait 10
 inv

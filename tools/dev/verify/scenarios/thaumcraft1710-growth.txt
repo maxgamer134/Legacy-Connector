@@ -1,0 +1,68 @@
+# Thaumcraft 4.2.3.5 for 1.7.10: the Hoe of Growth makes a tree of a greatwood and of a silverwood sapling (ItemElementalHoe.onItemUse, five uses each), the Lamp
+# of Growth grows wheat (it schedules the crop's own update; random ticks are off here) and the Lamp of Fertility makes two cows breed (func_146082_f without a player).
+# The lamps get their charges by hand: essentia supply is not what is looked at.
+mods: 1.7.10 Baubles-1.7.10-1.0.1.10
+mods: 1.7.10 Thaumcraft-1.7.10-4.2.3.5
+cmd /gamerule randomTickSpeed 0
+cmd /gamerule doMobSpawning false
+cmd /time set noon
+cmd /fill -12 149 -12 12 149 12 minecraft:grass_block
+cmd /tp @s 0.5 150 0.5
+wait 40
+cmd /gamemode creative
+cmd /clear @s
+cmd /give @s thaumcraft:itemhoeelemental
+slot 0
+expect ^set$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(server.overworld());var B=Java.type('thaumcraft.common.config.ConfigBlocks');W.setBlock(0,150,3,B.blockCustomPlant,0,3);return W.getBlock(0,150,3)==B.blockCustomPlant&&W.getBlockMetadata(0,150,3)==0?'set':'not set';}})).get()
+look 0 22
+use
+wait 10
+use
+wait 10
+use
+wait 20
+shot tc4-greatwood
+expect ^greatwood logs [1-9][0-9]*$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(server.overworld());var B=Java.type('thaumcraft.common.config.ConfigBlocks');var n=0;for(var x=-12;x<=12;x++)for(var y=150;y<185;y++)for(var z=-9;z<=15;z++)if(W.getBlock(x,y,z)==B.blockMagicalLog&&(W.getBlockMetadata(x,y,z)&3)==0)n++;return 'greatwood logs '+n;}})).get()
+cmd /tp @s 100.5 150 0.5
+cmd /fill 88 149 -12 112 149 12 minecraft:grass_block
+wait 60
+expect ^set$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(server.overworld());var B=Java.type('thaumcraft.common.config.ConfigBlocks');W.setBlock(100,150,3,B.blockCustomPlant,1,3);return W.getBlock(100,150,3)==B.blockCustomPlant&&W.getBlockMetadata(100,150,3)==1?'set':'not set';}})).get()
+look 0 22
+use
+wait 10
+use
+wait 10
+use
+wait 20
+shot tc4-silverwood
+expect ^silverwood logs [1-9][0-9]*$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(server.overworld());var B=Java.type('thaumcraft.common.config.ConfigBlocks');var n=0;for(var x=88;x<=112;x++)for(var y=150;y<185;y++)for(var z=-9;z<=15;z++)if(W.getBlock(x,y,z)==B.blockMagicalLog&&(W.getBlockMetadata(x,y,z)&3)==1)n++;return 'silverwood logs '+n;}})).get()
+cmd /tp @s 200.5 152 -8.5
+cmd /fill 190 149 -10 210 149 10 minecraft:stone
+cmd /fill 197 149 -3 203 149 3 minecraft:farmland[moisture=7]
+wait 60
+cmd /fill 197 150 -3 203 150 3 minecraft:wheat[age=0]
+cmd /setblock 200 149 0 minecraft:stone
+expect ^lamp true$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(server.overworld());var B=Java.type('thaumcraft.common.config.ConfigBlocks');W.setBlock(200,150,0,B.blockMetalDevice,8,3);var t=W.getTileEntity(200,150,0);if(t!=null)t.charges=30000;return 'lamp '+(t!=null&&String(t.getClass().getName()).indexOf('LampGrowth')>=0);}})).get()
+wait 1200
+shot tc4-lamp-growth
+expect ^wheat of 48, grown ([1-9]|[1-4][0-9])$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var L=server.overworld();var P=Java.type('net.minecraft.core.BlockPos');var C=Java.type('net.minecraft.world.level.block.CropBlock');var n=0,g=0;for(var x=197;x<=203;x++)for(var z=-3;z<=3;z++){var s=L.getBlockState(new P(x,150,z));if(s.getBlock() instanceof C){n++;if(s.getValue(C.AGE)>0)g++;}}return 'wheat of '+n+', grown '+g;}})).get()
+cmd /fill 197 150 -3 203 150 3 minecraft:air
+cmd /fill 197 149 -3 203 149 3 minecraft:stone
+cmd /summon minecraft:cow 202.5 150 0.5
+cmd /summon minecraft:cow 202.5 150 2.5
+wait 20
+expect ^lamp true$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(server.overworld());var B=Java.type('thaumcraft.common.config.ConfigBlocks');W.setBlock(200,150,0,B.blockMetalDevice,13,3);var t=W.getTileEntity(200,150,0);if(t!=null)t.charges=4;return 'lamp '+(t!=null&&String(t.getClass().getName()).indexOf('LampFertility')>=0);}})).get()
+wait 400
+shot tc4-lamp-fertility
+expect ^cows [3-9] calves [1-9]$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var A=Java.type('net.minecraft.world.phys.AABB');var K=Java.type('net.minecraft.world.entity.animal.Cow');var l=server.overworld().getEntitiesOfClass(K.class,new A(185,145,-15,215,160,15));var b=0;for(var i=0;i<l.size();i++)if(l.get(i).isBaby())b++;return 'cows '+l.size()+' calves '+b;}})).get()
+cmd /difficulty normal
+cmd /tp @s 300.5 152 0.5
+cmd /fill 285 149 -15 315 149 15 minecraft:stone
+wait 60
+# every spawn egg of the mod (F152-5: the angry zombie's and the pech's did nothing): what ItemSpawnerEgg.spawnCreature returns, and whether it stands in the world
+expect ^eggs [1-9][0-9] missing:\s*$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(server.overworld());var I=Java.type('thaumcraft.common.entities.ItemSpawnerEgg');var f=I.class.getDeclaredField('spawnList');f.setAccessible(true);var l=f.get(null);var m='';for(var i=0;i<l.size();i++){var g=l.get(i).getClass().getDeclaredField('name');g.setAccessible(true);var n=String(g.get(l.get(i)));var e=I.spawnCreature(W,i,288+2*(i%12),150,-6+4*Math.floor(i/12));if(e==null||e.mcc$entity==null||!e.mcc$entity.isAddedToLevel())m+=n+' ';else e.mcc$entity.setNoAi(true);}return 'eggs '+l.size()+' missing: '+m;}})).get()
+wait 40
+look 180 20
+shot tc4-eggs
+# 1.7.10 had an item for lava: the infernal furnace's page shows it in the middle (F152-2)
+expect ^(?!air$).+$ :: (function(){var S=Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack');var B=Java.type('legacyconnector.v1_7_10.net.minecraft.init.Blocks');return String(new S(B.lava).getDisplayName()).toLowerCase();})()

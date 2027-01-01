@@ -1,0 +1,6 @@
+{"suite": "enderstorage1165-portal",
+ "jars": [
+  {"line": ["1.16.5", "CodeChickenLib-1.16.5"], "file": "CodeChickenLib-1.16.5-4.0.7.445-universal.jar", "project": "2gq0ALnz", "version": "BqfOof5h", "size": 636499, "sha1": "8e9f473dfb4bf74fab88bc8a0b7eb7a1d365cef4", "sha512": "ddc861c57d91e6266bacaf57a4140be9b31acade33c5ed44b853841553fdd8a3dbad951496e94723a67356348677d37abc2d9ad580cf5c272b25a4e30c815392", "url": "https://cdn.modrinth.com/data/2gq0ALnz/versions/BqfOof5h/CodeChickenLib-1.16.5-4.0.7.445-universal.jar"},
+  {"line": ["1.16.5", "EnderStorage-1.16.5"], "file": "EnderStorage-1.16.5-2.8.0.170-universal.jar", "project": "BbrHg80P", "version": "ZdVszA3A", "size": 214789, "sha1": "a1efddbb49c2e6d54d67d77508f151869a33865d", "sha512": "a5449e9d3feea5de565d31b9e46e2286943fe1c4ae3d0b7e7339de9e609f06076e7c8b3d148e5c39c6b5c3e65f2f672d9291647867bbce177bc27f802b374dea", "url": "https://cdn.modrinth.com/data/BbrHg80P/versions/ZdVszA3A/EnderStorage-1.16.5-2.8.0.170-universal.jar"}
+ ],
+ "missing": []}

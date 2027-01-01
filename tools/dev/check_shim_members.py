@@ -12,12 +12,15 @@ Without --update: compares the index (written by ./gradlew generateShimIndex) wi
 field or a public/protected method of the snapshot is gone (also not inherited from a shim super class or interface). Additions are fine
 (run --update to record them). With --update: accepts the current state as the new snapshot, which is how an INTENDED removal is
 approved: say so in the commit message. Private, synthetic and mcc$ (layer-internal) members are not part of the contract.
+Anonymous classes are not either.
 """
 import sys as _sys; [_s.reconfigure(encoding="utf-8", errors="replace") for _s in (_sys.stdout, _sys.stderr) if hasattr(_s, "reconfigure")]  # Windows cp1252 consoles
-import argparse, gzip, pathlib, sys
+import argparse, gzip, pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 ACC_PUBLIC, ACC_PROTECTED, ACC_STATIC, ACC_SYNTHETIC = 0x1, 0x4, 0x8, 0x1000
+# anonymous and local classes: no mod can name one, and javac numbers them anew when one before them goes
+UNNAMED = re.compile(r"\$\d")
 
 
 def load_index(path):
@@ -91,6 +94,8 @@ def main():
     snap = read_snapshot(snap_path)
     missing, added = [], 0
     for cls, members in sorted(snap.items()):
+        if UNNAMED.search(cls):
+            continue
         if cls not in classes:
             missing.append(f"class {cls} (removed)")
             continue

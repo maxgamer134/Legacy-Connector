@@ -1,4 +1,6 @@
 # Spawn two fallback hosts at nonzero X/Z. Compare matching client/server IDs and the rendered scene.
 # Place a camp marker without onPlace in a disposable chunk, load it and check the resulting blocks.
+# The blocks gone after 60 ticks are the mod's building blocks (BlockBuildingReader): onBlockAdded sets up the building and ends with air in the block's own place.
+# In the log's "Blocks gone after 60 ticks" they are 61 blocks, two states each, and no building block stays; another name there is a defect, also when the number fits.
 1.12.2 GVCLib__1.12.2
 1.12.2 GVCReversion2__1.12.2

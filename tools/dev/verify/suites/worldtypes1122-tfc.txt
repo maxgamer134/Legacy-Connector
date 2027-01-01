@@ -1,3 +1,12 @@
 # level-type: tfc:tfc_classic
 # a 1.12 generator that builds its chunk from a primer and reads its own chunk capability at once (issue 340)
+# Which rocks fall: FallingBlockManager.checkFalling lets a block fall only while everything within 32 blocks of it is loaded, and the test's field reaches
+# past that. So of the 21 rocks of a falling kind (cobble, dirt, clay, sand, gravel, grass, farmland, path, ...) 13 fall and 8 neighbours in the row stay.
+# The field lies around the spawn, which the mod chooses: x 252 and x 248 in two runs of the same code (2026-12-25). One rock takes 4 blocks of the field,
+# so every kind kept the 8 neighbours one rock further on: the names in the list differ, their number does not. The two runs kept 5266 and 5267 blocks; the one more is tfc:wood_pressure_plate_acacia,
+# which lost its support in the lower run only (cause not shown). Both were made with another build of the mod; the baseline is now
+# the pinned build 1.7.23.181 on GitHub (4315 blocks kept, 4316 on the master before), which registers 2388 blocks, not 2864.
+# Blocks lost "without a reason": the rock kinds that fall by the mod's own rule (Rock$Type), which the test does not know, and tfc:torch#1. Value 1 is
+# a torch facing east: BlockTorch.checkForDrop asks canPlaceAt for that facing only, so for the block to its west. The test gives it a floor, no wall, so
+# it drops, as in 1.12.2; canPlaceBlockAt accepts any side, the floor too, and so the test finds no reason. tfc:torch (value 0, standing) stays.
 1.12.2 TerraFirmaCraft-MC1.12.2

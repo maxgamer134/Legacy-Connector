@@ -17,6 +17,7 @@ reachable from the load roots, i.e. code that runs while the game starts and so 
 """
 import sys as _sys; [_s.reconfigure(encoding="utf-8", errors="replace") for _s in (_sys.stdout, _sys.stderr) if hasattr(_s, "reconfigure")]  # Windows cp1252 consoles
 import collections, re, struct, sys, zipfile
+import fabric_probe
 
 REGISTRY_EVENT = re.compile(r"(Register|Setup|InterMod|Config|ReloadListener|Registry|CreativeModeTab|EntityAttribute|ParticleFactory|"
                             r"ModelEvent|TextureStitch|ColorHandler|Lifecycle|DataPack|CommandsEvent|ServerStarting|ServerAboutToStart|LoadComplete|"
@@ -214,7 +215,20 @@ def parse_class(b):
     return {"name": this, "sup": sup, "ifs": [x for x in ifs if x], "mod": mod, "methods": methods, "fdescs": fdescs, "strings": strings}
 
 
-def load_jar(path):
+def load_jar(path, fabric=False):
+    if fabric:   # a translated Fabric jar: its classes and those of the jars in it; "starts" holds the entry methods fabric.mod.json names
+        out = {}
+        with zipfile.ZipFile(path) as z:
+            starts = fabric_probe.entries(z)[0]
+            for _, data in fabric_probe.class_files(z):
+                try:
+                    r = parse_class(data)
+                except Exception:
+                    r = None
+                if r and r["name"] not in out:
+                    r["mod"], r["starts"] = r["name"] in starts, starts.get(r["name"], set())
+                    out[r["name"]] = r
+        return out
     out, services = {}, set()
     with zipfile.ZipFile(path) as z:
         for n in z.namelist():
@@ -239,9 +253,11 @@ def alt(o):
     return {o, o.replace("net/neoforged/neoforge/", "net/minecraftforge/"), o.replace("net/neoforged/", "net/minecraftforge/")}
 
 
-def analyse_load_path(jar_path, symbols):
-    """symbols: iterable of (kind, symbol) with symbol `owner.name(desc)ret`, `owner.name:desc` or a class name. Returns (verdicts, holders)."""
-    cl = load_jar(jar_path)
+def analyse_load_path(jar_path, symbols, fabric=False):
+    """symbols: iterable of (kind, symbol) with symbol `owner.name(desc)ret`, `owner.name:desc` or a class name. Returns (verdicts, holders).
+    fabric: the roots are the entry points of fabric.mod.json, and a lambda or method reference is not followed: a Fabric mod hands Fabric API's events
+    their listeners in its entry point, and those run in the game, not while it loads."""
+    cl = load_jar(jar_path, fabric)
     supers = {}
 
     def sup_closure(c, seen=None):
@@ -269,7 +285,7 @@ def analyse_load_path(jar_path, symbols):
     roots = []
     for c, d in cl.items():
         for (nm, ds), m in d["methods"].items():
-            if d["mod"] and nm in ("<clinit>", "<init>"):
+            if d["mod"] and (nm in ("<clinit>", "<init>") or nm in d.get("starts", ()) or None in d.get("starts", ()) and nm.startswith("on")):
                 roots.append((c, nm, ds))
             elif m["subscribe"] and any(REGISTRY_EVENT.search(e.rsplit("/", 1)[-1]) for e in m["events"]):
                 roots.append((c, nm, ds))
@@ -283,7 +299,7 @@ def analyse_load_path(jar_path, symbols):
         for kind, o, mn, md in m["refs"]:
             if kind == "method":
                 nxt += targets(o, mn, md)
-        for o, mn, md in m["handles"]:
+        for o, mn, md in m["handles"] if not fabric else ():
             nxt += targets(o, mn, md)
         for o in m["news"]:
             if o in cl and ("<clinit>", "()V") in cl[o]["methods"]:
@@ -327,7 +343,7 @@ ACC_STATIC = 0x0008
 def dead_symbols(jar_path, symbols, cl=None):
     """The symbols that sit only in dead code: every method of the jar holding one is a static method (not a class initializer) that no method of the jar
     calls or references (invoke, method handle). Nothing in the jar can run it; another jar or reflection still could, so this is a structural verdict
-    like the rest of the rating. A symbol no method holds is not in the result."""
+    like the rest of the rating. A method that takes the data generator's event is dead too. A symbol no method holds is not in the result."""
     cl = cl if cl is not None else load_jar(jar_path)
     subs = collections.defaultdict(set)
     for c, d in cl.items():
@@ -354,7 +370,9 @@ def dead_symbols(jar_path, symbols, cl=None):
 
     def dead(c, nm, ds):
         m = cl[c]["methods"].get((nm, ds))
-        return m is not None and m["access"] & ACC_STATIC and nm != "<clinit>" and not referenced(c, nm, ds)
+        if m is not None and "GatherDataEvent;" in ds:   # a handler of the data generator's event, which no game posts
+            return True
+        return m is not None and m["access"] & ACC_STATIC and nm != "<clinit>" and nm not in cl[c].get("starts", ()) and not referenced(c, nm, ds)
     out = set()
     for kind, sym in symbols:
         if kind == "class":

@@ -1,0 +1,13 @@
+# Bewitchment, CraftTweaker and Placebo (1.12.2) start together and have their content (reported: bad StackMapTable, a null in Placebo).
+mods: 1.12.2 bewitchment-1.12.2
+mods: 1.12.2 Baubles-1.12
+mods: 1.12.2 Patchouli-1.0
+mods: 1.12.2 CraftTweaker2-1.12
+mods: 1.12.2 Placebo-1.12.2
+world: minecraft:flat
+wait 60
+expect ^CONTENT  :: (function(){var BR=Java.type("net.minecraft.core.registries.BuiltInRegistries"),r=[],ok=true;["bewitchment","baubles"].forEach(function(n){function c(g){var k=0;g.keySet().forEach(function(i){if(String(i.getNamespace())==n)k++;});return k;}var b=c(BR.BLOCK),i=c(BR.ITEM),e=c(BR.ENTITY_TYPE);if(b+i==0)ok=false;r.push(n+" blocks "+b+" items "+i+" entities "+e);});return (ok?"CONTENT ":"MISSING ")+r.join("; ");})()
+inv
+wait 40
+shot bewitchment-inventory
+logabsent VerifyError|bad StackMapTable|Bad type on operand|StackOverflowError|failed to load|OutOfMemoryError

@@ -1,0 +1,17 @@
+# ChromatiCraft V33a (1.7.10): names the mod builds in code. A tool that reads an item's or block's translation key finds a key with the name's text (the one
+# of the mod's own lang file where there is one), and Jade names a block that gives no item when picked (the structure controller) as Waila did.
+# judge: the tooltip reads "Structure Controller".
+#   SEARCH_EXTRA=<folder with the jars> tools/dev/verify-client.sh chromaticraft1710-real-names
+mods: 1.7.10 ChromatiCraft
+mods: 1.7.10 DragonAPI
+mods: . jade-15.10.6
+cmd /gamemode creative @s
+cmd /time set noon
+cmd /fill -3 149 -4 3 149 4 minecraft:stone
+cmd /tp @s 0.5 150 -0.5 0 20
+wait 40
+expect ^NAME Structure Controller key 5 :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{ var L=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader(),CB=Java.type('java.lang.Class').forName('Reika.ChromatiCraft.Registry.ChromaBlocks',true,L).static,I=function(n){return Java.type('java.lang.Integer').valueOf(n|0);}, w=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(server.overworld()),b=CB.PYLON.getBlockInstance();w.setBlock(I(0),I(150),I(2),b,I(5),I(3)); return 'NAME '+Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.ShownNames1710').byCode(b,I(w.getBlockMetadata(0,150,2)))+' key '+w.getBlockMetadata(0,150,2);}catch(e){return 'FAILED '+e;}}})).get();})()
+wait 40
+shot chromaticraft1710-controller
+expect ^ITEMS [1-9]\d* without text 0 :: (function(){var I18=Java.type('net.minecraft.client.resources.language.I18n'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,S=Java.type('net.minecraft.world.item.ItemStack'), LT=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyText'),n=0,none=[],other=[],own=0;R.forEach(function(i){var id=R.getKey(i);if(String(id.getNamespace())!='chromaticraft')return;n++;var s=new S(i),k=String(s.getDescriptionId()),t=String(I18.get(k)),name=s.getHoverName(); if(LT.fontKeyText(name)!=null)return;if(t==k)none.push(id.getPath()+'='+k);else{if(k.indexOf('item.chromaticraft.')==0||k.indexOf('block.chromaticraft.')==0)own++;if(t!=String(name.getString()))other.push(id.getPath()+'='+t+'|'+name.getString());}}); return 'ITEMS '+n+' without text '+none.length+' own keys '+own+' other text '+other.length+' :: '+none.slice(0,12).join(', ')+' :: '+other.slice(0,12).join(', ');})()
+expect ^BLOCKS [1-9]\d* without text 0 :: (function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,I18=Java.type('net.minecraft.client.resources.language.I18n'),n=0,none=[];R.forEach(function(b){if(String(R.getKey(b).getNamespace())!='chromaticraft')return;n++;var k=String(b.getDescriptionId());if(String(I18.get(k))==k)none.push(R.getKey(b).getPath()+'='+k);});return 'BLOCKS '+n+' without text '+none.length+' :: '+none.slice(0,20).join(', ');})()

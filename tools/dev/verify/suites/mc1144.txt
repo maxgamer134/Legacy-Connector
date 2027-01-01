@@ -1,0 +1,11 @@
+# Minecraft 1.14.4 (Forge 28, in-place pipeline with stage Z0 before 1.15.2's; docs/wiki/Legacy-1.14.4.md): small jars with blocks, items, paintings and
+# events that need no other mod. Jars: gitignored test-mods-1144/ (tools/compat/fetch_probe_mods.py 1.14.4 test-mods-1144), never committed.
+# Better Melon's six recipes for carved melons with a soul torch, soul lantern and shroomlight (carved_[glistering_]melon_soul_torch, _soul_lantern, _with_shroom)
+# are refused: the mod's files name minecraft:air as the second ingredient. 1.14.4 kept such a recipe, but nobody could craft it: ShapelessRecipe.matches wants as
+# many stacks in the grid as there are ingredients, and no stack is air. A seventh refused recipe is a defect.
+1.14.4 absentbydesign-1.14.4-1.0.7
+1.14.4 JapanProps_1.14.4_0.0.3
+1.14.4 qa_better_melon-2.10.1144
+1.14.4 TexelsPaintings-forge-1.14.4
+1.14.4 BetterBurning-1.14.4
+1.14.4 coalexplosion_1.14.4

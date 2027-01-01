@@ -13,7 +13,7 @@ if (KO.stage === 0 && tick >= 50) {
   KO.mob = type.create(lvl);
   KO.mob.moveTo(3.5, 100, 3.5, 0, 0);
   lvl.addFreshEntity(KO.mob);
-  var lp = T("org.kylepitcock.legacyconnector.v1_12_2.bridge.EntityBridge1122").wrap(KO.sp);
+  var lp = T("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122").wrap(KO.sp);
   KO.mob.mcc$legacy().setTamedBy(lp);
   log.info("KO owner(legacy)=" + KO.mob.mcc$legacy().getOwner() + " ownerUUID(modern)=" + KO.mob.getOwnerUUID() + " player=" + KO.sp.getUUID());
 }

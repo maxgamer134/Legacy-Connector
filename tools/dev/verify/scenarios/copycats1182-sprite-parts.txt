@@ -1,0 +1,24 @@
+# Create: Copycats+ 2.2.2 (1.18.2, with its own Create 0.5.1) marks each quad of a block made of several materials with a copy of its sprite that names the
+# part. It builds the copy from what a hook in TextureAtlasSprite's old constructor kept (info, mip level, image); 1.19.3's constructor takes the sprite's
+# contents, and the hook gets the old values read back from them. Every block sprite has them, and a copy lies where its sprite does in the atlas.
+# Run quiet and off the system drive, e.g.
+#   SEARCH_EXTRA="<test jars>" VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh copycats1182-sprite-parts
+mods: 1.18.2 copycats-2.2.2+mc.1.18.2-forge
+mods: 1.18.2 create-1.18.2-0.5.1.i
+wait 40
+expect ^sprites [1-9][0-9]+ without 0 copy same$ :: (function(){ try { var A=Java.type('net.minecraft.client.renderer.texture.TextureAtlas').LOCATION_BLOCKS; var atlas=mc.getModelManager().getAtlas(A); var it=atlas.getTextures().values().iterator(); var n=0, bad=0, one=null; while (it.hasNext()) { var s=it.next(); n++; if (s['copycats$info']()==null || s['copycats$nativeImage']()==null) bad++; else if (String(s.contents().name())=='minecraft:block/stone') one=s; } var M=Java.type('com.copycatsplus.copycats.foundation.copycat.multistate.MultiStateTextureAtlasSprite'); var c=new M('part', one); var same=Math.abs(c.getU0()-one.getU0())<1e-6 && Math.abs(c.getV1()-one.getV1())<1e-6 && String(c.getProperty())=='part'; return 'sprites '+n+' without '+bad+' copy '+(same?'same':('differs '+c.getU0()+' '+one.getU0()+' '+c.getV1()+' '+one.getV1())); } catch (e) { return 'failed: '+e; } })()
+expect ^blocks [1-9] :: (function(){ try { var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK; var it=R.iterator(); var o=[]; while (it.hasNext()) { var b=it.next(); var k=R.getKey(b); if (String(k.getNamespace())=='copycats' && /MultiState/.test(String(b.getClass().getSuperclass().getName())+b.getClass().getInterfaces().length+String(b.getClass().getSuperclass().getSuperclass().getName()))) o.push(k.getPath()); } return 'blocks '+o.length+' '+o.join(' '); } catch (e) { return 'failed: '+e; } })()
+# a slab of stone below and gold above, seen from the side
+cmd /gamemode creative @s
+cmd /time set 6000
+cmd /fill -4 148 -4 4 148 4 minecraft:smooth_stone
+cmd /setblock 0 149 3 copycats:copycat_slab[type=double]
+cmd /tp @s 0.5 149 0.5 0 25
+wait 40
+expect ^materials 2 of 2$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){ try { var P=Java.type('net.minecraft.core.BlockPos'); var B=Java.type('net.minecraft.world.level.block.Blocks'); var l=server.overworld(), p=new P(0,149,3); var e=l.getBlockEntity(p); e.setMaterial('bottom', B.STONE.defaultBlockState()); e.setMaterial('top', B.GOLD_BLOCK.defaultBlockState()); l.sendBlockUpdated(p, e.getBlockState(), e.getBlockState(), 3); return 'materials '+e.getMaterialItemStorage().getAllMaterials().size()+' of 2'; } catch (x) { return 'failed: '+x; } }})).join()
+wait 60
+# its model draws both materials from the data the block entity merged
+expect ^quads [1-9][0-9]* of blocks/gold_block blocks/stone$ :: (function(){ try { var P=Java.type('net.minecraft.core.BlockPos'), D=Java.type('net.minecraft.core.Direction'); var p=new P(0,149,3), s=mc.level.getBlockState(p), m=mc.getBlockRenderer().getBlockModel(s); var d=m.getModelData(mc.level, p, s, mc.level.getModelDataManager().getAt(p)); var r=Java.type('net.minecraft.util.RandomSource').create(42); var n=0, o={}; var sides=[null].concat(Java.from(D.values())); for (var i=0;i<sides.length;i++) { var q=m.getQuads(s, sides[i], r, d, null); for (var j=0;j<q.size();j++) { n++; o[String(q.get(j).getSprite().contents().name().getPath()).replace('block/','blocks/')]=1; } } return 'quads '+n+' of '+Object.keys(o).sort().join(' '); } catch (x) { return 'failed: '+x; } })()
+logabsent Legacy 1.18.2 mod copycats cannot run here
+logabsent InvalidInjectionException
+shot copycats1182-sprite-parts

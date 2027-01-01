@@ -1,0 +1,5 @@
+{"suite": "owed-factorization152",
+ "jars": [
+  {"line": ["1.5.2", "Factorization-0.8.01.jar"], "file": "Factorization-0.8.01.jar", "project": "XmseIqaa", "version": "45BguMor", "size": 959352, "sha1": "33856791238b33128283afeeeffa78b62e4f689f", "sha512": "b1550f9a3286f749f16ace25d0d4f3e4bc1856adacf9ecf36f6c5a0d38deec882ae3adef2b5b4ce44b4a90393ad7beee68ec929184555f8da8f3a61c4a670981", "url": "https://cdn.modrinth.com/data/XmseIqaa/versions/0.8.01/Factorization-0.8.01.jar"}
+ ],
+ "missing": []}

@@ -1,0 +1,13 @@
+# #736: Lethality's slashes and thrown weapons turn their model to the entity's motion in applyRotations(entity, pose, age, yaw, partialTick) of their GeckoLib 4.8
+# renderers. GeckoLib 4.9 calls a form with the scale, so the old override was never run and every slash was drawn at one world angle. Each renderer is asked,
+# through the method GeckoLib itself calls, for four headings: the model has to turn by the same quarter as the motion. Needs the native GeckoLib (a hosted 4.8
+# still calls the old form). The issue has Lethality 0.4.1, Modrinth only 0.1: the same renderer code, without the Meowrasama slash. The swing of a sword itself
+# (the packet that gives the client the motion) is not covered: look at it once in a game.
+failures: all
+mods: 1.20.1 lethality-0.1-1.20.1-all
+mods: 1.20.1 terramity-0.9.8-forge-1.20.1
+mods: 1.20.1 curios-forge-5.14.1+1.20.1
+mods: . geckolib-neoforge-1.21.1-4.9.6.jar
+wait 40
+expect ^turned=6 fixed=0 missing=0 :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var B=Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE,R=Java.type('net.minecraft.resources.ResourceLocation'),V=Java.type('org.joml.Vector3f'),F=Java.type('java.lang.Float'),P=Java.type('com.mojang.blaze3d.vertex.PoseStack'),G=Java.type('software.bernie.geckolib.renderer.GeoEntityRenderer').class,m=null,ms=G.getDeclaredMethods();for(var i=0;i<ms.length;i++)if(ms[i].getName()=='applyRotations'&&ms[i].getParameterCount()==6)m=ms[i];m.setAccessible(true);var ids=['real_slash','acidic_slash','gael_skull','pickle_ball','starlight_stab','devils_pitchfork'],ok=0,fixed=[],missing=[];for(var q=0;q<ids.length;q++){var id=R.parse('lethality:'+ids[q]);if(!B.containsKey(id)){missing.push(ids[q]);continue;}var e=B.get(id).create(mc.level),r=mc.getEntityRenderDispatcher().getRenderer(e),a=[];for(var h=0;h<4;h++){var w=h*Math.PI/2;e.setDeltaMovement(Math.sin(w),0,Math.cos(w));var p=new P();m.invoke(r,Java.to([e,p,F.valueOf('0'),F.valueOf('0'),F.valueOf('0'),F.valueOf('1')],'java.lang.Object[]'));var v=p.last().pose().transformDirection(new V(0,0,1));a.push(Math.atan2(v.x(),v.z())-w);}var same=true;for(var h=1;h<4;h++)same=same&&Math.cos(a[h]-a[0])>0.99;if(same)ok++;else fixed.push(ids[q]);}return 'turned='+ok+' fixed='+fixed.length+' missing='+missing.length+' '+fixed.concat(missing).join(' ');}catch(e){return 'ERR '+e;}}})).get()
+logabsent An exception was thrown in the code of legacy 1\.20\.1 mod 'lethality'

@@ -6,8 +6,7 @@
 mods: 1.18.2 allthemodium-1.9.6-1.18.2-40.1.51
 mods: 1.18.2 geckolib-forge-1.18-3.0.57
 world: minecraft:normal
-wait 100
-expect ^allthemodium$ :: Java.type('net.neoforged.fml.ModList').get().isLoaded('allthemodium') ? 'allthemodium' : 'missing'
+expect within 20 ^allthemodium$ :: Java.type('net.neoforged.fml.ModList').get().isLoaded('allthemodium') ? 'allthemodium' : 'missing'
 # sixteen chunks far from spawn, generated now; the cave air the carvers left in them
 expect ^cave air [1-9][0-9]*$ :: (function(){ var lvl=server.overworld(); var B=Java.type('net.minecraft.world.level.block.Blocks'); var P=Java.type('net.minecraft.core.BlockPos$MutableBlockPos'); var p=new P(); var n=0; for (var cx=40; cx<44; cx++) for (var cz=40; cz<44; cz++) { var c=lvl.getChunk(cx, cz); for (var x=0; x<16; x++) for (var z=0; z<16; z++) for (var y=-58; y<64; y++) { p.set((cx<<4)+x, y, (cz<<4)+z); if (c.getBlockState(p).is(B.CAVE_AIR)) n++; } } return 'cave air ' + n; })()
 logabsent Unable to locate field replaceableBlocks

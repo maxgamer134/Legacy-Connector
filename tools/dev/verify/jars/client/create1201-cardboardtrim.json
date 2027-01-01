@@ -1,0 +1,5 @@
+{"suite": "create1201-cardboardtrim",
+ "jars": [
+  {"line": ["1.20.1", "create-1.20.1-6"], "file": "create-1.20.1-6.0.8.jar", "project": "LNytGWDc", "version": "8amzvn9x", "size": 19170905, "sha1": "b13d912b9247a38d66d11598c121442585a1c1e9", "sha512": "5b51f5d31437d9bfbf221b67459abd87260d284874e1e23b7ed1d522b23a48059a3b1d2c1c541428da35dc6be15561b4f3c7f36aac6df3a0e8db6a278f6b0316", "url": "https://cdn.modrinth.com/data/LNytGWDc/versions/8amzvn9x/create-1.20.1-6.0.8.jar"}
+ ],
+ "missing": []}

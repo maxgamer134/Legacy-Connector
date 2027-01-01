@@ -1,0 +1,16 @@
+# Nuclear Tech Mod for 1.7.10 gives a zombie its gear in LivingSpawnEvent, which is also the parent of AllowDespawn: Forge posted that one at most every 32 ticks and
+# never near a player. Ten zombies in reach of the player keep what they have on for ten seconds.
+mods: 1.7.10 HBM-NTM-.1.0.27_X5853_H261
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /difficulty normal
+cmd /time set midnight
+cmd /fill -12 149 -12 12 149 12 minecraft:stone
+cmd /tp @s 0.5 150 0.5
+wait 40
+cmd /gamemode creative
+expect ^zombies 10$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var L=server.overworld();var E=Java.type('net.minecraft.world.entity.EntityType');var S=Java.type('net.minecraft.world.entity.EquipmentSlot');var I=Java.type('net.minecraft.world.item.ItemStack');var T=Java.type('net.minecraft.world.item.Items');var n=0;for(var i=0;i<10;i++){var z=E.ZOMBIE.create(L);z.moveTo(-8+1.6*i,150,6,180,0);z.setItemSlot(S.HEAD,new I(T.IRON_HELMET));z.setItemSlot(S.CHEST,new I(T.IRON_CHESTPLATE));z.setItemSlot(S.LEGS,new I(T.IRON_LEGGINGS));z.setItemSlot(S.FEET,new I(T.IRON_BOOTS));z.setItemSlot(S.MAINHAND,new I(T.IRON_SWORD));if(L.addFreshEntity(z))n++;}return 'zombies '+n;}})).get()
+wait 200
+shot hbm-gear
+expect ^10 zombies, 50 of 50 pieces kept$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var L=server.overworld();var A=Java.type('net.minecraft.world.phys.AABB');var K=Java.type('net.minecraft.world.entity.monster.Zombie');var S=Java.type('net.minecraft.world.entity.EquipmentSlot');var R=Java.type('net.minecraft.core.registries.BuiltInRegistries');var l=L.getEntitiesOfClass(K.class,new A(-40,140,-40,40,170,40));var s=[S.HEAD,S.CHEST,S.LEGS,S.FEET,S.MAINHAND];var k=0;for(var i=0;i<l.size();i++)for(var j=0;j<s.length;j++)if(String(R.ITEM.getKey(l.get(i).getItemBySlot(s[j]).getItem())).indexOf('minecraft:iron_')==0)k++;return l.size()+' zombies, '+k+' of '+5*l.size()+' pieces kept';}})).get()
+logabsent legacy mod\(s\) failed to load

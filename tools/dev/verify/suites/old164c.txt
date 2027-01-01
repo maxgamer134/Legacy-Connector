@@ -4,7 +4,15 @@
 1.6.4 PowerCrystalsCore
 1.6.4 Minor_Alchemy
 1.6.4 ElementsOfAlchemy
-1.6.4 Growthcraft
+1.6.4 growthcraft-core-1.6.4
+1.6.4 growthcraft-cellar-1.6.4
+1.6.4 growthcraft-apples-1.6.4
+1.6.4 growthcraft-bamboo-1.6.4
+1.6.4 growthcraft-bees-1.6.4
+1.6.4 growthcraft-fishtrap-1.6.4
+1.6.4 growthcraft-grapes-1.6.4
+1.6.4 growthcraft-hops-1.6.4
+1.6.4 growthcraft-rice-1.6.4
 1.6.4 booze
 1.6.4 alchemymod
 1.6.4 Raycraft

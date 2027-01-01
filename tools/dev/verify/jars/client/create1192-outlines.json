@@ -1,0 +1,5 @@
+{"suite": "create1192-outlines",
+ "jars": [
+  {"line": ["1.19.2", "create-1.19.2-0.5.1"], "file": "create-1.19.2-0.5.1.i.jar", "project": "LNytGWDc", "version": "tJVykywJ", "size": 15531765, "sha1": "3df3c0df1b675d7230a7303e37c53c9fdc3d2294", "sha512": "12df2737a9f118966a880b7d3929607deaf00a6ae23d97bf5ed060b76bd2b438a5a8f04ced42a49312e5d6a1790149116e113e5120069d13a544801e30dc2da4", "url": "https://cdn.modrinth.com/data/LNytGWDc/versions/tJVykywJ/create-1.19.2-0.5.1.i.jar"}
+ ],
+ "missing": []}

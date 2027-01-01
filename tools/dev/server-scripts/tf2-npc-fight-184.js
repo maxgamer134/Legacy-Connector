@@ -2,7 +2,7 @@
 // usage: LIBS=lib tools/dev/run-server-script.sh tools/dev/server-scripts/tf2-npc-fight-184.js 500 100   (TF2 Stuff Reloaded in run-subtest/mods/1.12.2)
 // MOBA / MOBB (globals before the script) pick the entity names, default soldier vs soldier.
 var Vec3 = T("net.minecraft.world.phys.Vec3");
-var EB = T("org.kylepitcock.legacyconnector.v1_12_2.bridge.EntityBridge1122");
+var EB = T("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122");
 function cmd(c) { var level = server.overworld(); server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withLevel(level).withPosition(new Vec3(0.5, 150, 0.5)), c); }
 if (typeof F === "undefined") {
   F = { n: 0, mobs: [] };

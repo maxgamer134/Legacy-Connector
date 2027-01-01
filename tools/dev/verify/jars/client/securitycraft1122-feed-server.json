@@ -1,0 +1,5 @@
+{"suite": "securitycraft1122-feed-server",
+ "jars": [
+  {"line": ["1.12.2", "[1.12.2] SecurityCraft"], "file": "[1.12.2] SecurityCraft v1.10.1.jar", "project": "v8jzRtAt", "version": "S5V33aWc", "size": 4265305, "sha1": "47532d6720f2309b815253936d79c1f29986de19", "sha512": "920efb65c6c3462cc541a0559eae97a086b1938aa5eab8fdbd5bdc8da7c41f6949c16514b88451c5a0d4a9765973d0dae6dfc32681193ba143ad3752a2a1ec7d", "url": "https://cdn.modrinth.com/data/v8jzRtAt/versions/S5V33aWc/%5B1.12.2%5D%20SecurityCraft%20v1.10.1.jar"}
+ ],
+ "missing": []}

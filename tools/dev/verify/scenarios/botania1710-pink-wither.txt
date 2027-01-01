@@ -1,0 +1,29 @@
+# Botania r1.8-249 (1.7.10): the mod's Pink Wither extends the game's wither and switches its new AI off (isAIEnabled false, read in the mod), so in 1.7.10 the side heads' search and
+# their skulls (EntityWither.updateAITasks) never ran for it: it stays harmless. A wither that changes nothing (made here from the game's class) flies at its target and shoots.
+# judge: first the pink wither among untouched cows; then a wither in the air and holes or smoke by the golem.
+mods: 1.7.10 Botania+r1.8-249
+mods: 1.7.10 Baubles
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule fallDamage false
+cmd /difficulty normal
+cmd /time set 6000
+cmd /fill -14 148 -6 14 148 14 minecraft:obsidian
+cmd /fill -14 149 -6 14 162 14 minecraft:air
+cmd /tp @s 0.5 149 -3.5 0 15
+wait 40
+js lcT=Java.type; lcL="legacyconnector.v1_7_10.net.minecraft."; lcR=lcT("net.minecraft.core.registries.BuiltInRegistries"); lcE=lcT("net.minecraft.world.effect.MobEffects"); lcW=lcT(lcL+"world.World"); lcBP=lcT("net.minecraft.core.BlockPos"); lcEB=lcT("org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge"); lcOn=function(f){var o="";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p,p.serverLevel(),lcW.mcc$wrap(p.serverLevel())));}catch(x){o="failed "+x;}});return o;}; lcTag=function(l,t){for(var e of l.getAllEntities())if(e.getTags().contains(t))return e;return null;}; lcDur=function(l,t,k){var e=lcTag(l,t);if(e==null)return -1;var m=e.getEffect(k);return m==null?0:m.getDuration();}; lcId=function(l,x,y,z){return String(lcR.BLOCK.getKey(l.getBlockState(new lcBP(x,y,z)).getBlock()));}; lcCount=function(l,c){var n=0;for(var e of l.getAllEntities()){var v=lcEB.wrap(e);if(v!=null&&v instanceof c)n++;}return n;}; "ready"
+cmd /summon minecraft:cow -3.5 149 5.5 {NoAI:1b,Tags:["lccow"]}
+expect ^pink true$ :: lcOn(function(p,l,w){for(var k of lcR.ENTITY_TYPE.keySet())if(/botania/i.test(k.getNamespace())&&/pink_?wither/i.test(k.getPath())){var e=lcR.ENTITY_TYPE.get(k).spawn(l,new lcBP(0,149,6),lcT("net.minecraft.world.entity.MobSpawnType").COMMAND);if(e==null)return "none made";e.addTag("lcpink");return "pink true";}return "no such mob";})
+wait 300
+expect ^skulls 0, cow whole, pink there$ :: lcOn(function(p,l,w){var c=lcTag(l,"lccow");return "skulls "+lcCount(l,lcT(lcL+"entity.projectile.EntityWitherSkull"))+", cow "+(c!=null&&c.getHealth()==c.getMaxHealth()?"whole":"hurt")+", pink "+(lcTag(l,"lcpink")!=null?"there":"gone");})
+shot bot1710-pink
+expect ^cleared$ :: lcOn(function(p,l,w){for(var t of ["lcpink","lccow"]){var e=lcTag(l,t);if(e!=null)e.discard();}return "cleared";})
+cmd /summon minecraft:iron_golem 0.5 149 11.5 {NoAI:1b,Tags:["lcgolem"]}
+wait 10
+expect ^wither true$ :: lcOn(function(p,l,w){var X=Java.extend(lcT(lcL+"entity.boss.EntityWither"),{});var b=new X(w);b.setLocationAndAngles(0.5,152.0,2.5,0.0,0.0);var ok=w.spawnEntityInWorld(b);b.mcc$entity.addTag("lcwither");return "wither "+ok;})
+expect within 40 ^golem hurt and withered$ :: lcOn(function(p,l,w){var g=lcTag(l,"lcgolem");return g==null?"golem gone":"golem "+(g.getHealth()<g.getMaxHealth()?"hurt":"whole")+" and "+(lcDur(l,"lcgolem",lcE.WITHER)>0?"withered":"not withered")+(lcTag(l,"lcwither")==null?", no wither":"");})
+shot bot1710-wither
+logabsent NullPointerException

@@ -1,0 +1,8 @@
+# A 1.7.10 mod whose mixins put its own interface on BiomeGenBase, alone (owed-seasons-both runs it beside its 1.12.2 build): the interface arrives,
+# its coremod plugin gets through injectData, no handler fails each chunk.
+# expect: mods_failed == 0
+# expect: blocks_problems == 0
+# expect-log: applying \d+ legacy coremod class transformer\(s\): .*SereneSeasons-1\.7\.10
+# reject-log: ClassCastException|keeps failing|coremod plugin \S+ of \S+ failed
+# control-log: Loading 1 legacy mod
+1.7.10 SereneSeasons-1.7.10-1.2.18.jar

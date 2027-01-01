@@ -1,0 +1,34 @@
+# ComputerCraft 1.75 (1.7.10) as it is played: a computer placed by hand starts with a right click, CraftOS answers, and a program typed on it runs. The text is
+# read on both sides: the server runs the computer, the client gets the screen over the network.
+# judge: computer-screen: the computer's window, a dark screen in a light frame, with CraftOS 1.7, the lua prompt and the line 4242. computer-block: the computer block with a lit front.
+mods: 1.7.10 ComputerCraft1.75
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /time set noon
+cmd /fill -6 149 -6 8 149 8 minecraft:stone
+cmd /fill -6 150 -6 8 156 8 minecraft:air
+cmd /tp @s 0.5 150 -1.5 0 40
+cmd /gamemode survival
+cmd /clear @s
+wait 20
+expect ^HAND computercraft\w*: :: (function(){var out='not run';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),L=server.overworld(),p=server.getPlayerList().getPlayers().get(0),IS=Java.type('net.minecraft.world.item.ItemStack'),W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World');function find(reg,re){var f=null;reg.keySet().forEach(function(k){if(f==null&&re.test((''+k).replace(/_/g,'')))f=k;});return f;}var T=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge');function te(x,y,z){return T.viewOf(L.getBlockEntity(new BP(x,y,z)));}var k=find(R.ITEM,/^computercraft(legacy)?:cc-?computer$/);if(k==null)out='no item';else{p.getInventory().selected=0;p.getInventory().setItem(0,new IS(R.ITEM.get(k),1));p.connection.send(new (Java.type('net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket'))(0));out='HAND '+k;}}catch(e){out='error '+e;}});return out;})()
+wait 10
+use
+wait 10
+cmd /clear @s
+wait 5
+use
+expect within 30 CraftOS 1\.\d.*> :: (function(){var out='not run';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),L=server.overworld(),p=server.getPlayerList().getPlayers().get(0),IS=Java.type('net.minecraft.world.item.ItemStack'),W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World');function find(reg,re){var f=null;reg.keySet().forEach(function(k){if(f==null&&re.test((''+k).replace(/_/g,'')))f=k;});return f;}var T=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge');function te(x,y,z){return T.viewOf(L.getBlockEntity(new BP(x,y,z)));}var t=te(0,150,0);var c=t.getTerminal().getTerminal(),a=[];for(var y=0;y<c.getHeight();y++){var l=(''+c.getLine(y)).trim();if(l)a.push(l);}out=a.join(' | ');}catch(e){out='error '+e;}});return out;})()
+wait 10
+type lua
+key 257
+expect within 15 lua> :: (function(){var out='not run';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),L=server.overworld(),p=server.getPlayerList().getPlayers().get(0),IS=Java.type('net.minecraft.world.item.ItemStack'),W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World');function find(reg,re){var f=null;reg.keySet().forEach(function(k){if(f==null&&re.test((''+k).replace(/_/g,'')))f=k;});return f;}var T=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge');function te(x,y,z){return T.viewOf(L.getBlockEntity(new BP(x,y,z)));}var t=te(0,150,0);var c=t.getTerminal().getTerminal(),a=[];for(var y=0;y<c.getHeight();y++){var l=(''+c.getLine(y)).trim();if(l)a.push(l);}out=a.join(' | ');}catch(e){out='error '+e;}});return out;})()
+type print(42*101)
+key 257
+expect within 15 print\(42\*101\) \| 4242 :: (function(){var out='not run';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),L=server.overworld(),p=server.getPlayerList().getPlayers().get(0),IS=Java.type('net.minecraft.world.item.ItemStack'),W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World');function find(reg,re){var f=null;reg.keySet().forEach(function(k){if(f==null&&re.test((''+k).replace(/_/g,'')))f=k;});return f;}var T=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge');function te(x,y,z){return T.viewOf(L.getBlockEntity(new BP(x,y,z)));}var t=te(0,150,0);var c=t.getTerminal().getTerminal(),a=[];for(var y=0;y<c.getHeight();y++){var l=(''+c.getLine(y)).trim();if(l)a.push(l);}out=a.join(' | ');}catch(e){out='error '+e;}});return out;})()
+wait 10
+expect print\(42\*101\) \| 4242 :: (function(){var out='not run';try{var t=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge').viewOf(mc.level.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(0,150,0)));var c=t.getTerminal().getTerminal(),a=[];for(var y=0;y<c.getHeight();y++){var l=(''+c.getLine(y)).trim();if(l)a.push(l);}out=a.join(' | ');}catch(e){out='error '+e;}return out;})()
+shot computer-screen
+close
+wait 10
+shot computer-block

@@ -1,0 +1,6 @@
+{"suite": "commands1165",
+ "jars": [
+  {"line": ["1.16.5", "cc-tweaked-1.16.5"], "file": "cc-tweaked-1.16.5-1.101.3.jar", "project": "gu7yAYhd", "version": "szgGZGGC", "size": 2022341, "sha1": "a68f206b625c7ee9b5fe01abaf1d48fe38d13bab", "sha512": "210d0f6fafc68a7136954e1cace4c2fae56191322ef6681db45084a914239dd62d7827c8c48fc48dcc159580afe51f57ea507d217166a0da080e25f355f1eaca", "url": "https://cdn.modrinth.com/data/gu7yAYhd/versions/szgGZGGC/cc-tweaked-1.16.5-1.101.3.jar"},
+  {"line": ["1.16.5", "curios-forge-1.16.5"], "file": "curios-forge-1.16.5-4.1.0.0.jar", "project": "vvuO3ImH", "version": "5qPuCFYD", "size": 291897, "sha1": "5e2259e45877f3102a581b4b97a65355a0f9b36c", "sha512": "05adb1e0a1ae2a8b904577aa7432019c45a39aee0fc06a73eb091a6e852ec4a40d1416140344c9c106a1919d305d99f783296ccec2c20d8b7ccb5f020ad70d33", "url": "https://cdn.modrinth.com/data/vvuO3ImH/versions/5qPuCFYD/curios-forge-1.16.5-4.1.0.0.jar"}
+ ],
+ "missing": []}

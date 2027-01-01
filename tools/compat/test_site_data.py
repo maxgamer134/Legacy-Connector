@@ -35,8 +35,13 @@ check(len(set(supported) & set(planned)) == 0, "a version is both SUPPORTED and 
 mods_mc = {e.get("mc", "1.7.10") for e in mods["mods"]}
 probe_mc = {r["mc"] for r in probe["runs"]}
 
+# hosted on the shim of another version: the site shows and files it there (site.js mcOf)
+SHOWN_AS = {"1.7.2": "1.7.10"}
+
 for v in sorted(mods_mc | probe_mc):
-    check(v in known, f"version {v} has data but is not in SUPPORTED/PLANNED of site.js (a report could not be filed under it)")
+    check(SHOWN_AS.get(v, v) in known, f"version {v} has data but is not in SUPPORTED/PLANNED of site.js (a report could not be filed under it)")
+for v, home in SHOWN_AS.items():
+    check(f'indexOf("{v}") >= 0) return "{home}"' in js, f"site.js no longer files {v} under {home}")
 for v in supported:
     check(v in mods_mc, f"supported version {v} has no entry in mods.json")
     check(v in probe_mc, f"supported version {v} has no run in probe.json")
@@ -63,12 +68,12 @@ for v in ("1.2.5",):
 tpl = (ROOT / ".github" / "ISSUE_TEMPLATE" / "compatibility_report.yml").read_text(encoding="utf-8")
 options = re.findall(r'^\s*- "([^"]+)"', tpl, re.M)
 for v in sorted(mods_mc | probe_mc):
-    bare = v[1:] if v.startswith("b") else v
+    bare = v[1:] if v.startswith("b") else SHOWN_AS.get(v, v).replace(" Fabric", " (Fabric")   # the form says "1.20.1 (Fabric, via Sinytra Connector)"
     check(any(bare in o for o in options), f"issue template dropdown has no option for {v}")
 
 # the weekly probe workflow probes every version of the probe history that is fetched from Modrinth or MCArchive
 wf = (ROOT / ".github" / "workflows" / "probe.yml").read_text(encoding="utf-8")
-for v in ("1.7.10", "1.12.2", "1.6.4", "1.5.2", "1.4.7", "b1.7.3", "1.20.1", "1.2.5"):
+for v in ("1.7.10", "1.12.2", "1.6.4", "1.5.2", "1.4.7", "b1.7.3", "1.20.1", "1.2.5", "1.13.2", "1.20.1 Fabric", "1.19.2 Fabric"):
     check(v in wf, f"probe.yml does not mention {v}")
 
 # player reports: resolved names, normalised versions, only text fields (the site renders them as text)
@@ -77,6 +82,7 @@ for r in reports:
     check(r.get("mod") and not re.search(r"[<>]", r["mod"]), f"report #{r.get('issue')}: bad mod name {r.get('mod')!r}")
     check(r.get("mc") in known or r.get("mc") == "?", f"report #{r.get('issue')}: mc {r.get('mc')!r} is not a version the site knows")
     check(r.get("status") in ("works", "partial", "loads", "fails", "crashes"), f"report #{r.get('issue')}: status {r.get('status')!r}")
+    check(r.get("crash") in (None, "startup", "gameplay") and (r.get("status") == "crashes" or "crash" not in r), f"report #{r.get('issue')}: crash {r.get('crash')!r}")
     check(r.get("basis") in ("label", "closed", "form"), f"report #{r.get('issue')}: basis {r.get('basis')!r}")
 check(len({r["issue"] for r in reports}) == len(reports), "reports.json lists an issue twice")
 check("innerHTML" not in js, "site.js uses innerHTML: issue text must be rendered as text")

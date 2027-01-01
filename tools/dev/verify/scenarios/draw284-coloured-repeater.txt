@@ -1,0 +1,60 @@
+# KyleBeep/Legacy-Connector#284, Colored Redstone 1.3.2 (1.12.2): a coloured repeater placed where it already has power turned into a red one; a change of its delay
+# or a new login put it right, a lock from the side did not.
+# The colour lives in the tile entity alone, and the client dropped that at the powered swap: what is drawn is asked, not only what the server has.
+# judge: -powered: three repeaters of three different colours, none red, each with lit torches; -locked: the right one shows the bar of a locked repeater in place of
+#   its movable torch, still in its colour; -locked-input-off: the same after its input went off (a locked repeater keeps its state).
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh draw284-coloured-repeater
+failures: all
+mods: 1.12.2 ColoredRedstone-1.3.2
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -14 148 -6 14 148 14 minecraft:stone
+cmd /fill -14 149 -6 14 156 14 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+wait 60
+js dS=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p.serverLevel(),p));}catch(e){o='error '+e;}});log.info('DRAW '+o);return o;}; 'ready'
+js dLooks=function(){var P=Java.type('net.minecraft.core.BlockPos'),D=Java.type('net.neoforged.neoforge.client.model.data.ModelData'),R=Java.type('net.minecraft.util.RandomSource'),V=Java.type('net.minecraft.core.Direction'),r='LOOKS';[-2,0,2].forEach(function(x){var q=new P(x|0,149,3),s=mc.level.getBlockState(q),m=mc.getBlockRenderer().getBlockModel(s),d=m.getModelData(mc.level,q,s,D.EMPTY),k={};[null].concat(Java.from(V.values())).forEach(function(f){Java.from(m.getQuads(s,f,R.create(1),d,null)).forEach(function(b){var t=/repeater_top_(on|off)_?(.*)$/.exec(String(b.getSprite().contents().name()));if(t)k[t[1]+'/'+t[2]]=1;});});r+=' '+x+' '+(Object.keys(k).join('+')||'plain');});log.info(r);return r;}; 'ready'
+js dReg=Java.type('net.minecraft.core.registries.BuiltInRegistries');dRL=Java.type('net.minecraft.resources.ResourceLocation');dHand=Java.type('net.minecraft.world.InteractionHand').MAIN_HAND;dPos=Java.type('net.minecraft.core.BlockPos');dIds=function(r,re){var l=[];var it=r.keySet().iterator();while(it.hasNext()){var k=String(it.next().toString());if(re.test(k))l.push(k);}l.sort();return l;}; 'ready'
+js dUse=function(x,y,z){return String(mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var pos=new dPos(x,y,z);var hit=new (Java.type('net.minecraft.world.phys.BlockHitResult'))(Java.type('net.minecraft.world.phys.Vec3').atCenterOf(pos).add(0,0.5,0),Java.type('net.minecraft.core.Direction').UP,pos,false);return 'USED '+mc.gameMode.useItemOn(mc.player,dHand,hit);}})).get());}; 'ready'
+js dNth=function(re,n){return dS(function(w,p){var l=dIds(dReg.ITEM,re);if(l.length<=n)return 'HELD none of '+l.length+' '+dIds(dReg.ITEM,/^coloredredstone:.*repeater/).slice(0,20).join(' ');p.setItemInHand(dHand,dReg.ITEM.get(dRL.parse(l[n])).getDefaultInstance());return 'HELD '+l[n]+' of '+l.length;});}; 'ready'
+js dPut=function(x){return dS(function(w,p){var e=w.getBlockEntity(new dPos(x,149,3));return 'AT '+dReg.BLOCK.getKey(w.getBlockState(new dPos(x,149,3)).getBlock())+' tile '+(e!=null)+' '+(e==null?'':String(e.saveWithoutMetadata(w.registryAccess())));});}; 'ready'
+cmd /setblock -2 149 2 minecraft:redstone_block
+cmd /setblock 0 149 2 minecraft:redstone_block
+cmd /setblock 2 149 2 minecraft:redstone_block
+expect ^HELD coloredredstone: :: dNth(/^coloredredstone:(unpowered_)?colored_redstone_repeater(_[0-9]+)?$/,3)
+wait 10
+expect ^USED SUCCESS|^USED CONSUME :: dUse(-2,148,3)
+wait 10
+expect ^AT coloredredstone:powered_.* tile true :: dPut(-2)
+expect ^HELD coloredredstone: :: dNth(/^coloredredstone:(unpowered_)?colored_redstone_repeater(_[0-9]+)?$/,7)
+wait 10
+expect ^USED SUCCESS|^USED CONSUME :: dUse(0,148,3)
+wait 10
+expect ^AT coloredredstone:powered_.* tile true :: dPut(0)
+expect ^HELD coloredredstone: :: dNth(/^coloredredstone:(unpowered_)?colored_redstone_repeater(_[0-9]+)?$/,11)
+wait 10
+expect ^USED SUCCESS|^USED CONSUME :: dUse(2,148,3)
+wait 10
+expect ^AT coloredredstone:powered_.* tile true :: dPut(2)
+cmd /item replace entity @s weapon.mainhand with minecraft:air
+cmd /tp @s 0.5 151 6.0 180 50
+wait 20
+expect ^LOOKS -2 on/magenta 0 on/blue 2 on/gray$ :: dLooks()
+shot draw284-powered
+cmd /setblock 3 149 3 minecraft:repeater[facing=east]
+cmd /setblock 4 149 3 minecraft:redstone_block
+wait 20
+expect ^LOCKER true :: dS(function(w,p){return 'LOCKER '+w.getBlockState(new dPos(3,149,3)).getValue(Java.type('net.minecraft.world.level.block.state.properties.BlockStateProperties').POWERED);})
+wait 10
+expect ^LOOKS -2 on/magenta 0 on/blue 2 on/gray$ :: dLooks()
+shot draw284-locked
+cmd /setblock 2 149 2 minecraft:air
+wait 20
+expect ^AT coloredredstone:powered_.* tile true :: dPut(2)
+expect ^LOOKS -2 on/magenta 0 on/blue 2 on/gray$ :: dLooks()
+shot draw284-locked-input-off

@@ -1,0 +1,59 @@
+# KyleBeep/Legacy-Connector#491, The Mists of RioV (1.7.10 build 2.2.3; the report is of 2.1.9 for 1.6.4): bows and mobs' weapons sit in the hand.
+# judge: -wurtun, -vravinite: the bow stands upright in the player's fist, its string toward the player, pulled back in the -draw picture;
+#   -mob: the same bow in a zombie's hand is held as a mob holds a bow; -riov: weapons of the mod's own mobs sit in their hands. No shield: 2.2.3 has none.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh draw491-riov-bows
+failures: all
+mods: 1.7.10 The Mists of RioV
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+# the test world is peaceful, which removes every hostile mob in the tick after it is put there
+cmd /difficulty normal
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -14 148 -6 14 148 14 minecraft:stone
+cmd /fill -14 149 -6 14 156 14 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+wait 60
+js dS=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p.serverLevel(),p));}catch(e){o='error '+e;}});log.info('DRAW '+o);return o;}; 'ready'
+js dReg=Java.type('net.minecraft.core.registries.BuiltInRegistries');dRL=Java.type('net.minecraft.resources.ResourceLocation');dHand=Java.type('net.minecraft.world.InteractionHand').MAIN_HAND;dPos=Java.type('net.minecraft.core.BlockPos');dIds=function(r,re){var l=[];var it=r.keySet().iterator();while(it.hasNext()){var k=String(it.next().toString());if(re.test(k))l.push(k);}l.sort();return l;}; 'ready'
+js dHold=function(re){return dS(function(w,p){var l=dIds(dReg.ITEM,re);if(!l.length)return 'HELD none';p.setItemInHand(dHand,dReg.ITEM.get(dRL.parse(l[0])).getDefaultInstance());return 'HELD '+l[0]+' of '+l.length;});}; 'ready'
+js dMobs=function(re,n){return dS(function(w,p){var l=dIds(dReg.ENTITY_TYPE,re),ok=0;for(var i=0;i<l.length&&i<n;i++){var e=dReg.ENTITY_TYPE.get(dRL.parse(l[i])).create(w);if(e==null)continue;e.moveTo(-4.5+i*3,149,8.5,180,0);e.setYBodyRot(180);e.setYHeadRot(180);try{e.setNoAi(true);}catch(x){}try{e.setPersistenceRequired();}catch(x){}try{e.finalizeSpawn(w,w.getCurrentDifficultyAt(e.blockPosition()),Java.type('net.minecraft.world.entity.MobSpawnType').COMMAND,null);}catch(x){}if(w.addFreshEntity(e))ok++;}return 'MOBS '+ok+' '+l.slice(0,n).join(' ');});}; 'ready'
+js dCam=function(n){mc.options.setCameraType(Java.type('net.minecraft.client.CameraType')[n]);return n;}; 'ready'
+# holduse lets go before the next line runs: the key stays down over the picture here
+js dUse=function(on){if(on)Java.type('net.minecraft.client.KeyMapping').click(mc.options.keyUse.getKey());mc.options.keyUse.setDown(on);return 'use '+on;}; 'ready'
+js dCam('THIRD_PERSON_FRONT')
+expect ^HELD riov: :: dHold(/^riov:bow_?of_?wur.?tun$/)
+cmd /give @s minecraft:arrow 64
+wait 20
+shot draw491-wurtun
+js dUse(true)
+wait 25
+expect ^DRAWING true :: (function(){var r='DRAWING '+mc.player.isUsingItem()+' '+mc.player.getTicksUsingItem();log.info(r);return r;})()
+shot draw491-wurtun-draw
+js dUse(false)
+wait 25
+expect ^HELD riov: :: dHold(/^riov:vravinite_?bow$/)
+cmd /give @s minecraft:arrow 64
+wait 20
+shot draw491-vravinite
+js dUse(true)
+wait 25
+expect ^DRAWING true :: (function(){var r='DRAWING '+mc.player.isUsingItem()+' '+mc.player.getTicksUsingItem();log.info(r);return r;})()
+shot draw491-vravinite-draw
+js dUse(false)
+wait 25
+js dCam('FIRST_PERSON')
+expect ^ARMED :: dS(function(w,p){var e=dReg.ENTITY_TYPE.get(dRL.parse('minecraft:zombie')).create(w);e.moveTo(0.5,149,4.5,180,0);e.setYBodyRot(180);e.setYHeadRot(180);e.setNoAi(true);e.setItemInHand(dHand,dReg.ITEM.get(dRL.parse(dIds(dReg.ITEM,/^riov:bow_?of_?wur.?tun$/)[0])).getDefaultInstance());w.addFreshEntity(e);return 'ARMED '+e.getMainHandItem();})
+cmd /time set 18000
+cmd /effect give @s minecraft:night_vision 600 0 true
+wait 20
+expect ^ALIVE [1-9] :: dS(function(w,p){var n=0;var it=w.getAllEntities().iterator();while(it.hasNext()){var e=it.next();if(e instanceof Java.type('net.minecraft.world.entity.LivingEntity')&&e!=p&&e.isAlive())n++;}return 'ALIVE '+n;})
+shot draw491-mob
+cmd /kill @e[type=!player]
+expect ^MOBS [1-9] :: dMobs(/^riov:.*(elf|orc|adventurer|tef)/,4)
+wait 20
+expect ^ALIVE [1-9] :: dS(function(w,p){var n=0;var it=w.getAllEntities().iterator();while(it.hasNext()){var e=it.next();if(e instanceof Java.type('net.minecraft.world.entity.LivingEntity')&&e!=p&&e.isAlive())n++;}return 'ALIVE '+n;})
+shot draw491-riov

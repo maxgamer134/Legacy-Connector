@@ -21,7 +21,7 @@ if (tick == 0) {
   out("setup done");
 }
 if (tick == 5) {
-  var EB = T("org.kylepitcock.legacyconnector.v1_12_2.bridge.EntityBridge1122");
+  var EB = T("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122");
   step("legacy player", function () { G.lp = EB.wrap(G.fp); G.lw = G.lp.getEntityWorld(); return G.lp + " " + G.lw; });
   var ids = [];
   BR.ITEM.keySet().forEach(function (k) { if (("" + k).indexOf("abyssalcraft:") == 0) ids.push(("" + k).substring(13)); });

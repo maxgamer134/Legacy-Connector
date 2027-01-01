@@ -1,7 +1,7 @@
 # 1.20.1 selection lists that draw their own background, in a real client: 1.20.1's AbstractSelectionList called renderBackground(GuiGraphics)
-# before its rows and lists that draw their own background overrode it; 1.21.1's hook is renderListBackground, and the translation renames the
-# override. Using a Structure Compass while sneaking opens its compass screen with its structure list: the list class must have the renamed override (so the
-# game calls it) and the screen must draw (shot: the list's own background, not the menu list texture). Run quiet and off the system drive, e.g.
+# before its rows and its dirt; 1.21.1 has no such hook, and the layer asks the
+# override, then draws the dirt. Using a Structure Compass while sneaking opens its compass screen with its structure list: the list class must keep its override (so the
+# layer calls it) and the screen must draw (shot: the dirt, not the menu list texture). Run quiet and off the system drive, e.g.
 #   NOPERF=1 SEARCH_EXTRA=<folder with the ATM 9 1.20.1 jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh structurecompass1201-list
 mods: 1.20.1 StructureCompass-1.20.1-2.2.0
 cmd /fill -6 148 -6 6 148 6 minecraft:stone
@@ -19,7 +19,9 @@ wait 30
 expect ^released$ :: (function(){mc.executeBlocking(function(){mc.options.keyShift.setDown(false);});return 'released';})()
 shot structurecompass1201-list
 expect ^screen CompassScreen list StructureListWidget rows [1-9][0-9]*$ :: (function(){var s=mc.screen;if(s==null)return 'screen none';var L=Java.type('net.minecraft.client.gui.components.AbstractSelectionList');var l=null;var it=s.children().iterator();while(it.hasNext()){var c=it.next();if(c instanceof L){l=c;break;}}return 'screen '+s.getClass().getSimpleName()+' list '+(l==null?'none':l.getClass().getSimpleName()+' rows '+l.children().size());})()
-expect ^override renderListBackground$ :: (function(){var s=mc.screen;var L=Java.type('net.minecraft.client.gui.components.AbstractSelectionList');var it=s.children().iterator();while(it.hasNext()){var c=it.next();if(c instanceof L){var ms=c.getClass().getDeclaredMethods();var o=[];for(var i=0;i<ms.length;i++){var n=ms[i].getName();if(n=='renderListBackground'||n=='renderBackground')o.push(n);}return 'override '+o.join(' ');}}return 'no list';})()
+expect ^override renderBackground$ :: (function(){var s=mc.screen;var L=Java.type('net.minecraft.client.gui.components.AbstractSelectionList');var it=s.children().iterator();while(it.hasNext()){var c=it.next();if(c instanceof L){var ms=c.getClass().getDeclaredMethods();var o=[];for(var i=0;i<ms.length;i++){var n=ms[i].getName();if(n=='renderListBackground'||n=='renderBackground')o.push(n);}return 'override '+o.join(' ');}}return 'no list';})()
+# the list ends above the search box: its 1.20.1 constructor names top and bottom, and the screen's height is not the list's
+expect ^list ends above the search box$ :: (function(){var s=mc.screen;var L=Java.type('net.minecraft.client.gui.components.AbstractSelectionList');var E=Java.type('net.minecraft.client.gui.components.EditBox');var l=null,e=null;var it=s.children().iterator();while(it.hasNext()){var c=it.next();if(c instanceof L)l=c;if(c instanceof E)e=c;}if(l==null||e==null)return 'list '+l+' box '+e;return l.getBottom()<=e.getY()&&l.getHeight()>50?'list ends above the search box':'list '+l.getY()+'..'+l.getBottom()+' box '+e.getY();})()
 close
 logabsent NoSuchMethodError
 logabsent AbstractMethodError

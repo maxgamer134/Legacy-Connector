@@ -1,0 +1,20 @@
+# Wintercraft 1.1.3 (1.7.10, #716): the desert in December. The mod sets the temperature of desert, desert hills and desert M to 0 and calls
+# setEnableSnow() on them, as for the other biomes; 1.7.10's desert is a biome without rain, so this one also needs its precipitation turned on. The
+# game's desert must be cold on the server and the client, and snow must be able to settle on its sand.
+# judge: snow falling over the desert, snow layers on the sand (in patches), no rain.
+# The mod reads the system date: outside December and January nothing changes and DESERT fails; run in those months.
+world: minecraft:normal
+mods: 1.7.10 Wintercraft-1.7.10
+wait 60
+cmd /time set 6000
+cmd /weather rain
+expect ^GO found :: (function(){var r='GO none';try{r=server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var lv=server.overworld();var p=server.getPlayerList().getPlayers().get(0);var BP=Java.type('net.minecraft.core.BlockPos');var RL=Java.type('net.minecraft.resources.ResourceLocation');var want=RL.withDefaultNamespace('desert');var found=lv.findClosestBiome3d(function(h){return h.unwrapKey().isPresent()&&h.unwrapKey().get().location().equals(want);},p.blockPosition(),6400,32,64);if(found==null)return 'GO none';var pos=null,f=found.getFirst();var D=function(x,z){var h=lv.getUncachedNoiseBiome(x>>2,17,z>>2);return h.unwrapKey().get().location().equals(want);};for(var r1=0;r1<=3072&&pos==null;r1+=48)for(var ax=-r1;ax<=r1&&pos==null;ax+=48)for(var az=-r1;az<=r1&&pos==null;az+=48){if(Math.max(Math.abs(ax),Math.abs(az))!=r1)continue;var x0=f.getX()+ax,z0=f.getZ()+az;if(D(x0,z0)&&D(x0-24,z0)&&D(x0+24,z0)&&D(x0,z0-24)&&D(x0,z0+24))pos=new BP(x0,64,z0);}if(pos==null)return 'GO none, only the edge';lv.getChunk(pos);var H=Java.type('net.minecraft.world.level.levelgen.Heightmap$Types');var y=lv.getHeight(H.MOTION_BLOCKING_NO_LEAVES,pos.getX(),pos.getZ());p.teleportTo(lv,pos.getX()+0.5,y+1,pos.getZ()+0.5,java.util.Set.of(),0,20);return 'GO found '+pos.getX()+' '+y+' '+pos.getZ();}})).get();}catch(x){r='GO err '+x;}log.info(r);return r;})()
+wait 200
+expect ^DESERT server t=0(\.0)? precipitation=true .*snows=true sand=true client t=0(\.0)? falls=SNOW$ :: (function(){var r='DESERT';try{r=server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var lv=server.overworld();var p=server.getPlayerList().getPlayers().get(0);var BP=Java.type('net.minecraft.core.BlockPos');var H=Java.type('net.minecraft.world.level.levelgen.Heightmap$Types');var SA=Java.type('net.minecraft.world.level.block.Blocks').SAND;var b=lv.getBiome(p.blockPosition());var o='DESERT server t='+b.value().getBaseTemperature()+' precipitation='+b.value().hasPrecipitation()+' biome='+b.unwrapKey().get().location().getPath();var snows=false,sand=false;for(var dx=-6;dx<=6;dx++)for(var dz=-6;dz<=6;dz++){var q=lv.getHeightmapPos(H.MOTION_BLOCKING,p.blockPosition().offset(dx,0,dz));var bb=lv.getBiome(q);if(!bb.unwrapKey().get().location().getPath().equals('desert'))continue;if(lv.getBlockState(q.below()).is(SA)){sand=true;if(bb.value().shouldSnow(lv,q)||lv.getBlockState(q).is(Java.type('net.minecraft.world.level.block.Blocks').SNOW))snows=true;}}return o+' snows='+snows+' sand='+sand;}})).get();var cb=mc.level.getBiome(mc.player.blockPosition()).value();r+=' client t='+cb.getBaseTemperature()+' falls='+cb.getPrecipitationAt(mc.player.blockPosition());}catch(x){r='DESERT err '+x;}log.info(r);return r;})()
+wait 400
+look 0 20
+wait 20
+shot desert-december
+look 90 40
+wait 20
+shot desert-december-ground

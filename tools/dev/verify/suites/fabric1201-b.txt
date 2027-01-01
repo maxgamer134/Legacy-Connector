@@ -1,0 +1,15 @@
+# Fabric 1.20.1 mods without an official NeoForge 1.21.1 build, set b: the next ones that need no other mod.
+# verify.sh turns the lane on and builds with -PvanillaClean; mods_loaded_fabric / mods_failed_fabric say what Sinytra Connector loaded (docs/wiki/Fabric-1.20.1.md)
+fabric-1.20.1 Couplings-1.9.4+1.20.jar
+fabric-1.20.1 expores-1.0.0+mc1.20.1.jar
+fabric-1.20.1 Pockets-1.20-1.2.0.jar
+fabric-1.20.1 time-and-wind-ct-1.4.8+1.20-1.20.1.jar
+fabric-1.20.1 crop_growth_modifier-1.20.1-1.1.1.jar
+fabric-1.20.1 completeconfig-2.5.2.jar
+fabric-1.20.1 GlassArmor-1.0.0+1.20.x.jar
+fabric-1.20.1 infinite-banner-stack-1.1.0.jar
+fabric-1.20.1 ctov-villagers-plus-compat-2.0.jar
+fabric-1.20.1 gun-scaling-2.1.0.jar
+lib connector-2.0.0-beta.17+1.21.1-full.jar
+lib forgified-fabric-api-0.116.15+2.3.6+1.21.1.jar
+lib cloth-config-15.0.166-neoforge.jar

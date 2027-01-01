@@ -1,0 +1,46 @@
+# Runic Dungeons 1.1.7b (1.7.10, #751 item 30): the portal made, used and used back. Read in the mod: ItemMagicalStaff on a chiseled stone brick with eight plain stone
+# bricks around it turns them into the portal, runic bricks and a circle above, and is used up (ItemMagicalStaff.genPortal; the chalk does the same only with allowChalk on, which is off by default); the portal sends the player to 7, 3 + the
+# bedrock layers, 7 of the mod's dimension and remembers the block above it, where the portal there brings them back (BlockRunicPortal.onBlockActivated).
+# judge: the brick pattern; the portal with the runic bricks and one drawn circle over the bricks, as wide as they are or wider; a room of the dungeon (night vision is on for the picture); the portal again.
+mods: 1.7.10 RunicDungeons-1.1.7b
+world: minecraft:flat
+cmd /difficulty peaceful
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /fill -5 148 -6 5 148 6 minecraft:stone
+cmd /fill -5 149 -6 5 154 6 minecraft:air
+cmd /fill -1 148 -1 1 148 1 minecraft:stone_bricks
+cmd /setblock 0 148 0 minecraft:chiseled_stone_bricks
+cmd /tp @s 0.5 149 -3.5 0 45
+wait 40
+cmd /gamemode survival @s
+cmd /clear @s
+wait 10
+slot 0
+js lcT=Java.type; lcS=lcT("net.minecraft.world.item.ItemStack"); lcI=lcT("net.minecraft.world.item.Items"); lcBP=lcT("net.minecraft.core.BlockPos"); lcBR=lcT("net.minecraft.core.registries.BuiltInRegistries"); lcLS=lcT("legacyconnector.v1_7_10.net.minecraft.item.ItemStack"); lcW=lcT("legacyconnector.v1_7_10.net.minecraft.world.World"); lcDir=lcT("legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection"); lcOn=function(f){var o="";server.executeBlocking(function(){try{o=String(f(server.getPlayerList().getPlayers().get(0)));}catch(x){o="failed "+x;}});return o;}; lcGive=function(p,i,s){p.getInventory().setItem(i,s);p.inventoryMenu.broadcastChanges();return "given "+!s.isEmpty();}; lcTile=function(x,y,z){return lcW.mcc$wrap(server.overworld()).getTileEntity(x,y,z);}; lcId=function(l,x,y,z){return String(lcBR.BLOCK.getKey(l.getBlockState(new lcBP(x,y,z)).getBlock()));}; lcHand=function(p){var s=p.getMainHandItem();return s.isEmpty()?"empty":s.getCount()+" "+lcBR.ITEM.getKey(s.getItem());}; lcTake=function(i){mc.executeBlocking(function(){var m=mc.player.containerMenu;mc.gameMode.handleInventoryMouseClick(m.containerId,i,0,lcT("net.minecraft.world.inventory.ClickType").PICKUP,mc.player);});return "clicked";}; lcAt=function(p){var d=lcT("mrcomputerghost.runicdungeons.RunicDungeons");return "home "+(p.level()==server.overworld())+" at "+Math.round(p.getX())+" "+Math.round(p.getY()-(p.level()==server.overworld()?0:d.bedrockLayers))+" "+Math.round(p.getZ());}; "ready"
+expect ^given true$ :: lcOn(function(p){return lcGive(p,0,lcLS.mcc$toModern(new lcLS(lcT("mrcomputerghost.runicdungeons.items.RunicItems").magicalStaff)));})
+wait 10
+shot runic-pattern
+useat 0 148 0
+wait 20
+expect ^runicdungeons:.*portal.* around 8 hand empty$ :: lcOn(function(p){var l=server.overworld(),n=0,b=lcId(l,1,148,0);for(var x=-1;x<2;x++)for(var z=-1;z<2;z++)if((x!=0||z!=0)&&b.indexOf("runicdungeons:")==0&&lcId(l,x,148,z)==b)n++;return lcId(l,0,148,0).toLowerCase()+" around "+n+" hand "+lcHand(p);})
+shot runic-portal
+useat 0 148 0
+wait 200
+# the player falls the block down to the floor
+expect ^home false at 7 [23] 7$ :: lcOn(function(p){return lcAt(p);})
+cmd /effect give @s minecraft:night_vision 60 0 true
+look 45 0
+wait 40
+shot runic-dungeon
+look 0 90
+wait 10
+expect ^portal below true$ :: lcOn(function(p){return "portal below "+/portal/.test(lcId(p.level(),Math.floor(p.getX()),Math.floor(p.getY()-0.1),Math.floor(p.getZ())).toLowerCase());})
+use
+wait 100
+expect ^home true at 0 149 0$ :: lcOn(function(p){return lcAt(p);})
+cmd /tp @s 0.5 149 -3.5 0 45
+wait 20
+shot runic-back
+logabsent NullPointerException

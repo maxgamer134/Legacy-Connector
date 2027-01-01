@@ -1,0 +1,54 @@
+# What was an enum in the mod's version is one in the layer: Tinkers With Enchants collects a tool's enchantment categories in an EnumSet. With a class as
+# EnchantmentCategory that threw in the anvil (the game stopped) and on the server while the enchanting table made its offers (costs without an enchantment).
+# The table offers the pickaxe an enchantment and gives it; the anvil takes an Efficiency book on it and refuses a Sharpness book (a pickaxe is no weapon).
+failures: all
+mods: 1.20.1 TConstruct-1.20.1-3.12.1.231
+mods: 1.20.1 Mantle-1.20.1-1.11.128
+mods: 1.20.1 tinkerswithenchants-1.0.2
+world: minecraft:flat
+expect ^LOADED true true$ :: 'LOADED'+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('tinkerswithenchants')+' '+Java.type('net.neoforged.fml.ModList').get().isLoaded('tconstruct')
+cmd /gamemode creative @s
+cmd /fill -12 148 -12 12 148 12 minecraft:smooth_stone
+cmd /fill -12 149 -12 12 158 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 15
+cmd /clear @s
+wait 20
+cmd /gamemode survival @s
+cmd /experience add @s 60 levels
+cmd /fill -2 149 5 2 150 5 minecraft:bookshelf
+cmd /fill -2 149 2 -2 150 4 minecraft:bookshelf
+cmd /fill 2 149 2 2 150 4 minecraft:bookshelf
+cmd /setblock 0 149 3 minecraft:enchanting_table
+wait 10
+expect ^BLOCK minecraft:enchanting_table$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var a='0 149 3'.split(' ');return 'BLOCK '+BR.BLOCK.getKey(p.serverLevel().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(a[0]|0,a[1]|0,a[2]|0)).getBlock());}catch(e){return 'ERR '+e;}}})).get()
+expect ^used (SUCCESS|CONSUME) :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var a='0 149 3'.split(' '),pos=new (Java.type('net.minecraft.core.BlockPos'))(a[0]|0,a[1]|0,a[2]|0);var hit=new (Java.type('net.minecraft.world.phys.BlockHitResult'))(Java.type('net.minecraft.world.phys.Vec3').atCenterOf(pos),Java.type('net.minecraft.core.Direction').NORTH,pos,false);return 'used '+mc.gameMode.useItemOn(mc.player,Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,hit);}catch(e){return 'ERR '+e;}}})).get()
+expect ^EnchantmentScreen$ :: mc.screen==null?'none':mc.screen.getClass().getSimpleName()
+wait 20
+expect ^PUT tconstruct:pickaxe$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');function tool(){var q='slimeknights.tconstruct.library.';return Java.type(q+'tools.helper.ToolBuildHandler').createSingleMaterial(BR.ITEM.get(RL.parse('tconstruct:pickaxe')),Java.type(q+'materials.definition.MaterialVariant').of(Java.type(q+'materials.definition.MaterialVariantId').parse('tconstruct:iron')));}var m=p.containerMenu,t=tool();m.getSlot(1).set(new (Java.type('net.minecraft.world.item.ItemStack'))(Java.type('net.minecraft.world.item.Items').LAPIS_LAZULI,12));m.getSlot(0).set(t);m.broadcastChanges();return 'PUT '+BR.ITEM.getKey(m.getSlot(0).getItem().getItem());}catch(e){return 'ERR '+e;}}})).get()
+wait 40
+expect ^OFFERS( [0-9]+/[0-9]+){3}$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var m=mc.player.containerMenu;var o='OFFERS';for(var i=0;i<3;i++)o+=' '+m.costs[i]+'/'+m.enchantClue[i];return o;}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+shot table-offers
+expect ^CHOSEN true$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var m=mc.player.containerMenu;var ok=m.clickMenuButton(mc.player,2);mc.gameMode.handleInventoryButtonClick(m.containerId,2);return 'CHOSEN '+ok;}catch(e){return 'ERR '+e;}}})).get()
+wait 20
+expect ^TOOL minecraft:[a-z_]+=[1-9] :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');function enc(s){var o=[],i=s.getEnchantments().entrySet().iterator();while(i.hasNext()){var e=i.next();o.push(e.getKey().getRegisteredName()+'='+e.getIntValue());}o.sort();return o.join(',');}return 'TOOL '+enc(p.containerMenu.getSlot(0).getItem());}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+shot table-enchanted
+expect ^closed$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{mc.player.closeContainer();mc.setScreen(null);return 'closed';}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+wait 20
+cmd /setblock 0 149 3 minecraft:anvil
+wait 10
+expect ^BLOCK minecraft:anvil$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');var a='0 149 3'.split(' ');return 'BLOCK '+BR.BLOCK.getKey(p.serverLevel().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(a[0]|0,a[1]|0,a[2]|0)).getBlock());}catch(e){return 'ERR '+e;}}})).get()
+expect ^used (SUCCESS|CONSUME) :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var a='0 149 3'.split(' '),pos=new (Java.type('net.minecraft.core.BlockPos'))(a[0]|0,a[1]|0,a[2]|0);var hit=new (Java.type('net.minecraft.world.phys.BlockHitResult'))(Java.type('net.minecraft.world.phys.Vec3').atCenterOf(pos),Java.type('net.minecraft.core.Direction').NORTH,pos,false);return 'used '+mc.gameMode.useItemOn(mc.player,Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,hit);}catch(e){return 'ERR '+e;}}})).get()
+expect ^AnvilScreen$ :: mc.screen==null?'none':mc.screen.getClass().getSimpleName()
+wait 20
+expect ^ANVIL minecraft:efficiency=3 cost [1-9] :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');function tool(){var q='slimeknights.tconstruct.library.';return Java.type(q+'tools.helper.ToolBuildHandler').createSingleMaterial(BR.ITEM.get(RL.parse('tconstruct:pickaxe')),Java.type(q+'materials.definition.MaterialVariant').of(Java.type(q+'materials.definition.MaterialVariantId').parse('tconstruct:iron')));}function enc(s){var o=[],i=s.getEnchantments().entrySet().iterator();while(i.hasNext()){var e=i.next();o.push(e.getKey().getRegisteredName()+'='+e.getIntValue());}o.sort();return o.join(',');}function book(n,l){var K=Java.type('net.minecraft.core.registries.Registries').ENCHANTMENT;var h=server.registryAccess().registryOrThrow(K).getHolderOrThrow(Java.type('net.minecraft.resources.ResourceKey').create(K,RL.parse(n)));return Java.type('net.minecraft.world.item.EnchantedBookItem').createForEnchantment(new (Java.type('net.minecraft.world.item.enchantment.EnchantmentInstance'))(h,l));}var m=p.containerMenu;m.getSlot(0).set(tool());m.getSlot(1).set(book('minecraft:efficiency',3));m.broadcastChanges();return 'ANVIL '+enc(m.getSlot(2).getItem())+' cost '+m.getCost();}catch(e){return 'ERR '+e;}}})).get()
+wait 20
+wait 10
+shot anvil-efficiency
+expect ^ANVIL empty=true$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation');function book(n,l){var K=Java.type('net.minecraft.core.registries.Registries').ENCHANTMENT;var h=server.registryAccess().registryOrThrow(K).getHolderOrThrow(Java.type('net.minecraft.resources.ResourceKey').create(K,RL.parse(n)));return Java.type('net.minecraft.world.item.EnchantedBookItem').createForEnchantment(new (Java.type('net.minecraft.world.item.enchantment.EnchantmentInstance'))(h,l));}var m=p.containerMenu;m.getSlot(1).set(book('minecraft:sharpness',3));m.broadcastChanges();return 'ANVIL empty='+m.getSlot(2).getItem().isEmpty();}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+wait 10
+shot anvil-sharpness
+logabsent not an enum

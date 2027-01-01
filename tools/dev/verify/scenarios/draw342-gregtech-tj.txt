@@ -1,0 +1,40 @@
+# KyleBeep/Legacy-Connector#342, GregTech TJ fork 1.18.8 (1.12.2): surface rocks, frames and machines were invisible in the world and as items.
+# judge: -rocks: a small rock on each block of stone; -frames: open metal frames standing on the ground, in their materials' colours; -machines: machine casings
+#   with a texture. No magenta, no empty places in the rows; -items: the same in the hotbar.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh draw342-gregtech-tj
+failures: all
+mods: 1.12.2 gregtech_tj_fork
+mods: 1.12.2 CodeChickenLib-1.12.2
+mods: 1.12.2 appliedenergistics2-rv6
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -14 148 -6 14 148 14 minecraft:stone
+cmd /fill -14 149 -6 14 156 14 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+wait 60
+js dS=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p.serverLevel(),p));}catch(e){o='error '+e;}});log.info('DRAW '+o);return o;}; 'ready'
+js dReg=Java.type('net.minecraft.core.registries.BuiltInRegistries');dRL=Java.type('net.minecraft.resources.ResourceLocation');dHand=Java.type('net.minecraft.world.InteractionHand').MAIN_HAND;dPos=Java.type('net.minecraft.core.BlockPos');dIds=function(r,re){var l=[];var it=r.keySet().iterator();while(it.hasNext()){var k=String(it.next().toString());if(re.test(k))l.push(k);}l.sort();return l;}; 'ready'
+js dRow=function(re,z,n){return dS(function(w,p){var l=dIds(dReg.BLOCK,re);for(var i=0;i<l.length&&i<n;i++)w.setBlock(new dPos(-n+i*2,149,z),dReg.BLOCK.get(dRL.parse(l[i])).defaultBlockState(),3);return 'ROW '+Math.min(n,l.length)+' of '+l.length+' '+l.slice(0,n).join(' ');});}; 'ready'
+expect ^ROW [1-9] :: dRow(/^gregtech:.*surface_rock/,4,6)
+expect ^ROW [1-9] :: dRow(/^gregtech:.*frame/,7,6)
+expect ^ROW [1-9] :: dRow(/^gregtech:machine/,10,6)
+# frames and ores take their blockstate from a file the mod writes at run time: none may draw as the missing model
+expect ^MISSING 0 of [1-9] :: (function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,m=mc.getModelManager(),miss=m.getMissingModel(),bad=[],n=0;R.forEach(function(b){var k=String(R.getKey(b));if(!/^gregtech:(frame_|ore_)/.test(k))return;n++;if(m.getBlockModelShaper().getBlockModel(b.defaultBlockState())==miss)bad.push(k);});var r='MISSING '+bad.length+' of '+n+' '+bad.slice(0,5).join(' ');log.info(r);return r;})()
+# and none of their faces may show the missing texture (a tinted checkerboard): the model alone does not tell
+expect ^SPRITES 0 of [1-9] :: (function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,M=mc.getModelManager(),D=Java.type('net.minecraft.core.Direction'),rnd=Java.type('net.minecraft.util.RandomSource').create(1),RL=Java.type('net.minecraft.resources.ResourceLocation'),bad=[],n=0;R.forEach(function(b){var k=String(R.getKey(b));if(!/^gregtech:(frame_|ore_)/.test(k))return;n++;var m=M.getBlockModelShaper().getBlockModel(b.defaultBlockState()),q=[];q=q.concat(Java.from(m.getQuads(b.defaultBlockState(),null,rnd)));Java.from(D.values()).forEach(function(d){q=q.concat(Java.from(m.getQuads(b.defaultBlockState(),d,rnd)));});if(q.length==0||q.some(function(x){return /missingno/.test(String(x.getSprite().contents().name()));}))bad.push(k+'/'+q.length);});var at=M.getAtlas(RL.parse('minecraft:textures/atlas/blocks.png')),t=['shiny/frame_side','dull/frame_side','metallic/frame_top','dull/ore'].map(function(x){var id=RL.parse('gregtech:blocks/material_sets/'+x);return x+'='+at.getSprite(id).contents().name()+(mc.getResourceManager().getResource(RL.parse('gregtech:textures/'+id.getPath()+'.png')).isPresent()?' file':' no file');});var r='SPRITES '+Math.round(bad.length)+' of '+Math.round(n)+' '+bad.slice(0,5).join(' ')+' | '+t.join(', ');log.info(r);return r;})()
+logabsent .*Exception loading blockstate definition: .gregtech:.*
+wait 40
+look 0 25
+wait 5
+shot draw342-all
+expect ^STAND [1-9] [1-9] [1-9]$ :: dS(function(w,p){var r='STAND';[4,7,10].forEach(function(z){var n=0;for(var x=-6;x<=6;x++)if(!w.getBlockState(new dPos(x,149,z)).isAir())n++;r+=' '+n;});return r;})
+expect ^ITEMS [1-9] :: dS(function(w,p){var l=dIds(dReg.ITEM,/^gregtech:.*(surface_rock|frame|machine)/);for(var i=0;i<9;i++)p.getInventory().setItem(i,i<l.length?dReg.ITEM.get(dRL.parse(l[Math.floor(i*l.length/9)])).getDefaultInstance():Java.type('net.minecraft.world.item.ItemStack').EMPTY);return 'ITEMS '+l.length;})
+wait 10
+shot draw342-items
+# a frame can be dyed: its item has the material's colour when plain (white) and the dye's otherwise, and the name never tells the dye
+expect ^BAR gregtech: :: (function(){var r='BAR',R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM;for(var i=0;i<9;i++){var s=mc.player.getInventory().getItem(i);r+=(i?' | ':' ')+R.getKey(s.getItem())+' '+s.getHoverName().getString()+' '+Java.type('java.lang.Integer').toHexString(mc.getItemColors().getColor(s,0));}log.info(r);return r;})()

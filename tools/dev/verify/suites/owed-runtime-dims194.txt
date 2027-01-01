@@ -1,0 +1,8 @@
+# Dimensions made while the server runs on the 1.12.2 layer (server-scripts/scenarios/runtime-dimensions.js), with the provider type of RFTools Dimensions:
+# two of one type have their id in the key, are given free ids and answer under them.
+# script: runtime-dimensions 300 100
+# expect-log: RUNTIME DIMENSIONS 1\.12\.2 .*new \S+_\d+ of type .*: PASS
+# reject-log: RUNTIME DIMENSIONS 1\.12\.2 .*(WRONG|NO LEVEL|FAILED)
+1.9.4 mcjtylib-1.10-1.9.9.jar
+1.9.4 rftools-1.9.4-5.07b.jar
+1.9.4 rftoolsdim-1.9.4-4.30beta46.jar

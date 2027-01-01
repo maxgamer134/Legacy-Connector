@@ -1,0 +1,7 @@
+# A server that gets slower and slower (#659): TF2 Stuff 1.12.2 alone, with natural spawning; what is measured and judged is said in slow659-nospawn.
+# TF2 Stuff is not on Modrinth: this runs only on a machine that has the jar.
+mods: 1.12.2 TF2-Stuff-Reloaded-1.12.2-1.7.3a
+world: minecraft:normal
+failures: all
+cmd /gamerule doMobSpawning true
+steps: slow659-nospawn

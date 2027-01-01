@@ -1,0 +1,88 @@
+# ChromatiCraft V33a (1.7.10): its shaders and the biome painter must not get slower the more they are used. Every shader is asked for many times, its
+# list of places must be empty again afterwards, and the biome painter is opened over and over; frame time, GL object ids and the classes with the most
+# new objects are compared before and after.
+#   SEARCH_EXTRA=<folder with the two jars> tools/dev/verify-client.sh chromaticraft1710-shader-load
+mods: 1.7.10 ChromatiCraft
+mods: 1.7.10 DragonAPI
+cmd /gamemode creative @s
+cmd /time set noon
+cmd /gamerule doDaylightCycle false
+cmd /tp @s 0.5 150 -2.5 0 35
+cmd /fill -6 149 -6 6 149 8 minecraft:stone
+wait 100
+expect ^TOOLS :: (function(){T=function(n){try{return Java.type(n);}catch(e){return Java.type('java.lang.Class').forName(n,true,Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader()).static;}};H=function(){var M=Java.type('java.lang.management.ManagementFactory').getPlatformMBeanServer(),O=Java.type('java.lang.Object[]'),S=Java.type('java.lang.String[]'),a=new O(1),s=new S(1);a[0]=new S(0);s[0]='[Ljava.lang.String;';var t=String(M.invoke(new (Java.type('javax.management.ObjectName'))('com.sun.management:type=DiagnosticCommand'),'gcClassHistogram',a,s)),r={};t.split('\n').forEach(function(l){var m=/^\s*\d+:\s+(\d+)\s+(\d+)\s+(\S+)/.exec(l);if(m)r[m[3]]=+m[1];});return r;};D=function(a,b){return Object.keys(b).map(function(k){return [k,b[k]-(a[k]||0)];}).filter(function(x){return x[1]>200&&!/nashorn|java\.lang\.invoke|DirectMethodHandle|LambdaForm/.test(x[0]);}).sort(function(x,y){return y[1]-x[1];}).slice(0,25).map(function(x){return x[0]+' +'+x[1];}).join(', ');};F=function(){var n=mc.getFrameTimeNs();return mc.getFps()+' fps '+Math.round(n/10000)/100+' ms';};h0=H();return 'TOOLS '+Object.keys(h0).length+' classes '+F();})()
+expect ^SHADERS 29 :: (function(){var S=T('Reika.ChromatiCraft.Registry.ChromaShaders').values(),n=0,s='';for(var i=0;i<S.length;i++){n++;if(S[i].getShader()==null)s+=' '+S[i];}return 'SHADERS '+n+' missing'+s+' '+F();})()
+expect ^USED :: (function(){var S=T('Reika.ChromatiCraft.Registry.ChromaShaders').values();for(var i=0;i<S.length;i++){var p=S[i].getShader();S[i].refresh();S[i].setIntensity(1.0);for(var k=0;k<20;k++)p.addFocus(0.5+k,151.5,3.5);}return 'USED '+S.length;})()
+wait 40
+expect ^LEFT :: (function(){var S=T('Reika.ChromatiCraft.Registry.ChromaShaders').values(),s='';for(var i=0;i<S.length;i++){var p=S[i].getShader(),f=p.getClass().getDeclaredField('compoundLocation');f.setAccessible(true);var l=f.get(p);s+=' '+S[i]+'='+(l==null?0:l.size())+'/'+S[i].getIntensity();}return 'LEFT '+F()+s;})()
+wait 200
+expect ^LATER :: (function(){var S=T('Reika.ChromatiCraft.Registry.ChromaShaders').values(),s='';for(var i=0;i<S.length;i++){var p=S[i].getShader(),f=p.getClass().getDeclaredField('compoundLocation');f.setAccessible(true);var l=f.get(p);if(l!=null)s+=' '+S[i]+'='+l.size();}return 'LATER '+F()+s;})()
+expect ^GROWN1 :: (function(){h1=H();return 'GROWN1 '+D(h0,h1);})()
+expect ^PAINTER .*Painter :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var w=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(server.overworld()),t=T('Reika.ChromatiCraft.Registry.ChromaTiles').BIOMEPAINTER;w.setBlock(0,150,0,t.getBlock(),t.getBlockMetadata(),3);return 'PAINTER '+w.getTileEntity(0,150,0);}})).get();})()
+wait 40
+expect ^OPEN0 .*GuiBiomeChanger :: (function(){var w=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').getMinecraft();var t=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').mcc$get$theWorld(w).getTileEntity(0,150,0);w.displayGuiScreen(new (T('Reika.ChromatiCraft.GUI.Tile.GuiBiomeChanger'))(Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').mcc$get$thePlayer(w),t));return 'OPEN0 '+Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').mcc$get$currentScreen(w)+' '+F();})()
+wait 40
+expect ^RATE0 :: 'RATE0 '+F()
+expect ^closed$ :: (function(){Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').getMinecraft().displayGuiScreen(null);return 'closed';})()
+wait 5
+expect ^OPEN1 .*GuiBiomeChanger :: (function(){var w=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').getMinecraft();var t=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').mcc$get$theWorld(w).getTileEntity(0,150,0);w.displayGuiScreen(new (T('Reika.ChromatiCraft.GUI.Tile.GuiBiomeChanger'))(Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').mcc$get$thePlayer(w),t));return 'OPEN1 '+Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').mcc$get$currentScreen(w)+' '+F();})()
+wait 40
+expect ^RATE1 :: 'RATE1 '+F()
+shot chromaticraft1710-painter
+expect ^MARK :: (function(){h2=H();return 'MARK';})()
+expect ^closed$ :: (function(){Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').getMinecraft().displayGuiScreen(null);return 'closed';})()
+wait 5
+expect ^OPEN2 .*GuiBiomeChanger :: (function(){var w=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').getMinecraft();var t=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').mcc$get$theWorld(w).getTileEntity(0,150,0);w.displayGuiScreen(new (T('Reika.ChromatiCraft.GUI.Tile.GuiBiomeChanger'))(Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').mcc$get$thePlayer(w),t));return 'OPEN2 '+Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').mcc$get$currentScreen(w)+' '+F();})()
+wait 40
+expect ^RATE2 :: 'RATE2 '+F()
+expect ^closed$ :: (function(){Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').getMinecraft().displayGuiScreen(null);return 'closed';})()
+wait 5
+expect ^OPEN3 .*GuiBiomeChanger :: (function(){var w=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').getMinecraft();var t=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').mcc$get$theWorld(w).getTileEntity(0,150,0);w.displayGuiScreen(new (T('Reika.ChromatiCraft.GUI.Tile.GuiBiomeChanger'))(Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').mcc$get$thePlayer(w),t));return 'OPEN3 '+Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').mcc$get$currentScreen(w)+' '+F();})()
+wait 40
+expect ^RATE3 :: 'RATE3 '+F()
+expect ^closed$ :: (function(){Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').getMinecraft().displayGuiScreen(null);return 'closed';})()
+wait 5
+expect ^OPEN4 .*GuiBiomeChanger :: (function(){var w=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').getMinecraft();var t=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').mcc$get$theWorld(w).getTileEntity(0,150,0);w.displayGuiScreen(new (T('Reika.ChromatiCraft.GUI.Tile.GuiBiomeChanger'))(Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').mcc$get$thePlayer(w),t));return 'OPEN4 '+Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').mcc$get$currentScreen(w)+' '+F();})()
+wait 40
+expect ^RATE4 :: 'RATE4 '+F()
+expect ^closed$ :: (function(){Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').getMinecraft().displayGuiScreen(null);return 'closed';})()
+wait 5
+expect ^OPEN5 .*GuiBiomeChanger :: (function(){var w=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').getMinecraft();var t=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').mcc$get$theWorld(w).getTileEntity(0,150,0);w.displayGuiScreen(new (T('Reika.ChromatiCraft.GUI.Tile.GuiBiomeChanger'))(Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').mcc$get$thePlayer(w),t));return 'OPEN5 '+Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').mcc$get$currentScreen(w)+' '+F();})()
+wait 40
+expect ^RATE5 :: 'RATE5 '+F()
+expect ^closed$ :: (function(){Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').getMinecraft().displayGuiScreen(null);return 'closed';})()
+wait 5
+expect ^OPEN6 .*GuiBiomeChanger :: (function(){var w=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').getMinecraft();var t=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').mcc$get$theWorld(w).getTileEntity(0,150,0);w.displayGuiScreen(new (T('Reika.ChromatiCraft.GUI.Tile.GuiBiomeChanger'))(Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').mcc$get$thePlayer(w),t));return 'OPEN6 '+Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').mcc$get$currentScreen(w)+' '+F();})()
+wait 40
+expect ^RATE6 :: 'RATE6 '+F()
+expect ^closed$ :: (function(){Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').getMinecraft().displayGuiScreen(null);return 'closed';})()
+wait 5
+expect ^OPEN7 .*GuiBiomeChanger :: (function(){var w=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').getMinecraft();var t=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').mcc$get$theWorld(w).getTileEntity(0,150,0);w.displayGuiScreen(new (T('Reika.ChromatiCraft.GUI.Tile.GuiBiomeChanger'))(Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').mcc$get$thePlayer(w),t));return 'OPEN7 '+Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').mcc$get$currentScreen(w)+' '+F();})()
+wait 40
+expect ^RATE7 :: 'RATE7 '+F()
+expect ^closed$ :: (function(){Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').getMinecraft().displayGuiScreen(null);return 'closed';})()
+wait 5
+expect ^OPEN8 .*GuiBiomeChanger :: (function(){var w=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').getMinecraft();var t=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').mcc$get$theWorld(w).getTileEntity(0,150,0);w.displayGuiScreen(new (T('Reika.ChromatiCraft.GUI.Tile.GuiBiomeChanger'))(Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').mcc$get$thePlayer(w),t));return 'OPEN8 '+Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').mcc$get$currentScreen(w)+' '+F();})()
+wait 40
+expect ^RATE8 :: 'RATE8 '+F()
+expect ^closed$ :: (function(){Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').getMinecraft().displayGuiScreen(null);return 'closed';})()
+wait 5
+expect ^OPEN9 .*GuiBiomeChanger :: (function(){var w=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').getMinecraft();var t=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').mcc$get$theWorld(w).getTileEntity(0,150,0);w.displayGuiScreen(new (T('Reika.ChromatiCraft.GUI.Tile.GuiBiomeChanger'))(Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').mcc$get$thePlayer(w),t));return 'OPEN9 '+Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').mcc$get$currentScreen(w)+' '+F();})()
+wait 40
+expect ^RATE9 :: 'RATE9 '+F()
+expect ^closed$ :: (function(){Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').getMinecraft().displayGuiScreen(null);return 'closed';})()
+wait 5
+expect ^OPEN10 .*GuiBiomeChanger :: (function(){var w=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').getMinecraft();var t=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').mcc$get$theWorld(w).getTileEntity(0,150,0);w.displayGuiScreen(new (T('Reika.ChromatiCraft.GUI.Tile.GuiBiomeChanger'))(Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').mcc$get$thePlayer(w),t));return 'OPEN10 '+Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').mcc$get$currentScreen(w)+' '+F();})()
+wait 40
+expect ^RATE10 :: 'RATE10 '+F()
+expect ^closed$ :: (function(){Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').getMinecraft().displayGuiScreen(null);return 'closed';})()
+wait 5
+expect ^OPEN11 .*GuiBiomeChanger :: (function(){var w=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').getMinecraft();var t=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').mcc$get$theWorld(w).getTileEntity(0,150,0);w.displayGuiScreen(new (T('Reika.ChromatiCraft.GUI.Tile.GuiBiomeChanger'))(Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').mcc$get$thePlayer(w),t));return 'OPEN11 '+Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').mcc$get$currentScreen(w)+' '+F();})()
+wait 40
+expect ^RATE11 :: 'RATE11 '+F()
+expect ^GROWN2 :: (function(){h3=H();return 'GROWN2 '+D(h2,h3);})()
+wait 600
+expect ^LONG :: (function(){return 'LONG '+F()+' '+D(h3,H());})()
+expect ^PROFILE :: (function(){var R=Java.type('jdk.jfr.Recording');rec=new R(Java.type('jdk.jfr.Configuration').getConfiguration('profile'));rec.start();return 'PROFILE';})()
+wait 300
+expect ^DUMPED :: (function(){rec.dump(Java.type('java.nio.file.Path').of('control/out/painter.jfr'));rec.stop();return 'DUMPED '+F();})()

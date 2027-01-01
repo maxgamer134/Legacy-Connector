@@ -1,0 +1,13 @@
+# A mod's own buffer source keeps a buffer per render type of its map (ClientCompat.immediateWithBuffers): Xaero's Minimap for 1.20.1 draws its compass letters,
+# each a background and a text, into two consumers it holds at once. With one shared buffer the second background ended the game ("Missing elements in vertex").
+#   NOPERF=1 SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh xaerominimap1201-compass
+mods: 1.20.1 xaerominimap-forge-1.20.1
+wait 40
+cmd /gamemode creative
+cmd /time set noon
+cmd /weather clear
+cmd /tp @s 0.5 -60 0.5 0 5
+wait 100
+expect ^drawing true$ :: (function(){return 'drawing '+(mc.player!=null&&mc.level!=null&&mc.screen==null);})()
+shot xaerominimap1201-compass
+logabsent Missing elements in vertex|Not building|Already building|Reported exception thrown

@@ -1,0 +1,34 @@
+# KyleBeep/Legacy-Connector#103: Legends 8.6.2 (1.7.10), an Iron Man suit. 1. Its thruster flames were black squares: the mod gives its particles layer 8 of a patched EffectRenderer
+# and draws them from the game's particle sheet. 2. Space did nothing after the first ascent until the player landed: the suit adds to the motion every tick space is held, and
+# holds the height by setting the motion to 0. Checked with the first ascent, a hover, and a second ascent from the hover;
+# then the mod's own rocket flight, the one that spawns the flames (plain flight has none).
+# judge: legends-thrusters: the armored player hangs in the air seen from behind, bright yellow and orange flames (not black squares) at the hands and boots.
+mods: 1.7.10 1Legends-1.7.10-8.6.2
+world: minecraft:flat
+failures: all
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /time set noon
+cmd /tp @s 0.5 -60 0.5 0 0
+wait 20
+cmd /gamemode survival @s
+expect ^WORN true$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var M=Java.type('com.tihyo.superheroes.characters.ironman.Mark3'),S=Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack'),E=Java.type('net.minecraft.world.entity.EquipmentSlot'),p=server.getPlayerList().getPlayers().get(0);p.setItemSlot(E.HEAD,new S(M.ironManHelmet).mcc$modern());p.setItemSlot(E.CHEST,new S(M.ironManChest).mcc$modern());p.setItemSlot(E.LEGS,new S(M.ironManLegs).mcc$modern());p.setItemSlot(E.FEET,new S(M.ironManBoots).mcc$modern());return 'WORN '+!p.getItemBySlot(E.CHEST).isEmpty();}})).get()
+wait 100
+expect within 60 ^FLIGHT true grounded false energy [1-9]\d+ :: (function(){var P=Java.type('com.tihyo.legends.management.PlayerHelper'),I=Java.type('com.tihyo.superheroes.management.ironman.IronMan'),v=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(mc.player);return 'FLIGHT '+P.hasFlight(v)+' grounded '+P.isGrounded(v)+' energy '+I.getEnergy(v,v.getCurrentArmor(2));})()
+forcekey 57 on
+jump 30
+expect ^FIRST true :: (function(){var y=mc.player.getY()+60;return 'FIRST '+(y>8)+' height '+y;})()
+forcekey 57 off
+wait 60
+expect ^HOVER true :: (function(){var y=mc.player.getY()+60,o=mc.player.getDeltaMovement().y;Java.type('java.lang.System').setProperty('lc.hover',''+y);return 'HOVER '+(y>6)+' height '+y+' motion '+o;})()
+forcekey 57 on
+jump 20
+expect ^SECOND true :: (function(){var P=Java.type('com.tihyo.legends.management.PlayerHelper'),H=Java.type('com.tihyo.legends.management.LegendsHelper'),v=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(mc.player),K=Java.type('legacyconnector.v1_7_10.org.lwjgl.input.Keyboard'),y=mc.player.getY()+60,h=Number(Java.type('java.lang.System').getProperty('lc.hover'));return 'SECOND '+(y>h+5)+' height '+y+' from '+h+' motion '+mc.player.getDeltaMovement().y+' ground '+mc.player.onGround()+' space '+K.isKeyDown(57)+' menu '+!H.isNotInMenu()+' flight '+P.hasFlight(v)+' grounded '+P.isGrounded(v)+' gliding '+P.isGliding(v)+' cantMove '+P.cantMove(v)+' slow '+Java.type('com.tihyo.legends.effects.LegendsEffects').hasSlowness(v)+' flying '+mc.player.getAbilities().flying;})()
+forcekey 57 off
+expect ^VIEW :: (function(){mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_BACK);mc.options.hideGui=true;return 'VIEW '+mc.options.getCameraType();})()
+expect ^ROCKET true$ :: (function(){var v=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(mc.player);Java.type('com.tihyo.legends.handlers.PowersHandler').rocketFlight(v,5);return 'ROCKET '+(Number(Java.type('com.tihyo.legends.management.properties.LegendsProperties').ROCKET_FLIGHT.get(v))>0);})()
+wait 15
+expect ^FLAMES true :: (function(){var l=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').getMinecraft().effectRenderer.fxLayers,n=[];for(var i=0;i<l.length;i++)n.push(l[i].size());return 'FLAMES '+(l.length>8&&n[8]>0)+' layers '+n;})()
+expect ^ORANGE true :: (function(){var i=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),n=0;for(var y=0;y<i.getHeight();y++)for(var x=0;x<i.getWidth();x++){var c=i.getPixelRGBA(x,y);if((c&255)>240&&((c>>8)&255)>90&&((c>>16)&255)<30)n++;}i.close();return 'ORANGE '+(n>20)+' pixels '+n;})()
+shot legends-thrusters
+logabsent A coremod hook failed \(particle

@@ -1,0 +1,38 @@
+# KyleBeep/Legacy-Connector#190, Twilight Forest 1.20.3 (1.6.4): with Iris and Complementary a large green box stood over the sky while a Naga was near; it was only rechecked without a pack.
+# The first pack of the game directory's shaderpacks folder is switched on; GREEN counts green pixels in the upper half of the picture, before and with the Naga.
+# judge: -before and -naga: sky without a green box; the Naga is a body of segments, its boss bar at the top.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh draw190-naga-shaderpack
+failures: all
+mods: 1.6.4 twilightforest-1.20.3
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+# the test world is peaceful, which removes every hostile mob in the tick after it is put there
+cmd /difficulty normal
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -14 148 -6 14 148 14 minecraft:stone
+cmd /fill -14 149 -6 14 156 14 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+wait 60
+js dS=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p.serverLevel(),p));}catch(e){o='error '+e;}});log.info('DRAW '+o);return o;}; 'ready'
+js dReg=Java.type('net.minecraft.core.registries.BuiltInRegistries');dRL=Java.type('net.minecraft.resources.ResourceLocation');dHand=Java.type('net.minecraft.world.InteractionHand').MAIN_HAND;dPos=Java.type('net.minecraft.core.BlockPos');dIds=function(r,re){var l=[];var it=r.keySet().iterator();while(it.hasNext()){var k=String(it.next().toString());if(re.test(k))l.push(k);}l.sort();return l;}; 'ready'
+js dMobs=function(re,n){return dS(function(w,p){var l=dIds(dReg.ENTITY_TYPE,re),ok=0;for(var i=0;i<l.length&&i<n;i++){var e=dReg.ENTITY_TYPE.get(dRL.parse(l[i])).create(w);if(e==null)continue;e.moveTo(-4.5+i*3,149,8.5,180,0);try{e.setNoAi(true);}catch(x){}try{e.setPersistenceRequired();}catch(x){}try{e.finalizeSpawn(w,w.getCurrentDifficultyAt(e.blockPosition()),Java.type('net.minecraft.world.entity.MobSpawnType').COMMAND,null);}catch(x){}if(w.addFreshEntity(e))ok++;}return 'MOBS '+ok+' '+l.slice(0,n).join(' ');});}; 'ready'
+cmd /time set 6000
+expect ^PACK on true :: (function(){var r='NOPACK';mc.executeBlocking(function(){try{var I=Java.type('net.irisshaders.iris.Iris'),d=new (Java.type('java.io.File'))(mc.gameDirectory,'shaderpacks').list();var z=[];for(var i=0;d!=null&&i<d.length;i++)if(/\.zip$/.test(d[i]))z.push(d[i]);if(z.length){var c=I.getIrisConfig();c.setShaderPackName(z[0]);c.setShadersEnabled(true);c.save();I.reload();r='PACK on '+I.isPackInUseQuick()+' '+z[0];}}catch(e){r='NOPACK '+e;}});log.info(r);return r;})()
+js dGreen=function(){return mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var i=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=i.getWidth(),h=i.getHeight(),n=0,a=0;for(var x=0;x<w;x+=3)for(var y=0;y<h*0.45;y+=3){var c=i.getPixelRGBA(x,y),r=c&255,g=c>>8&255,b=c>>16&255;a++;if(g>r+25&&g>b+25)n++;}i.close();return 'GREEN '+Math.round(100*n/a)+' percent';}})).get();}; 'ready'
+cmd /tp @s 0.5 149 -6 0 -5
+wait 200
+expect ^GREEN [0-2] percent$ :: dGreen()
+shot draw190-before
+expect ^MOBS 1 :: dMobs(/^twilightforest:.*naga/,1)
+wait 60
+expect ^ALIVE [1-9] :: dS(function(w,p){var n=0;var it=w.getAllEntities().iterator();while(it.hasNext()){var e=it.next();if(e instanceof Java.type('net.minecraft.world.entity.LivingEntity')&&e!=p&&e.isAlive())n++;}return 'ALIVE '+n;})
+shot draw190-naga
+expect ^GREEN ([0-9]|1[0-9]) percent$ :: dGreen()
+cmd /tp @s 0.5 149 -14 0 -5
+wait 40
+shot draw190-naga-far
+expect ^GREEN [0-9] percent$ :: dGreen()

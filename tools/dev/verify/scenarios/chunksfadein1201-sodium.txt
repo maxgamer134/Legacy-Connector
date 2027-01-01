@@ -1,0 +1,22 @@
+# A 1.20.1 mod that mixes into Sodium's own chunk rendering (a section fades in: a field on RenderSection, a uniform buffer per region, lines added to
+# the chunk shaders), on the Sodium of this version: its mixins must reach Sodium's real classes. The fade is slowed to 10 s, the player goes to
+# new chunks, a drawn section is seen part of the way, and later every section in
+# Sodium's render lists is complete (one outside the picture waits, as it is not drawn; isSectionVisible also counts neighbours of the drawn ones). The mod stops
+# counting a fade once its curve rounds to 1, from about 0.995 on, so 0.99 is complete here. The mod's page in Sodium's option screen is not tested (that screen was
+# rewritten; the mod's settings are in its config file). Needs Sodium among the performance mods:
+#   PERFMODS=<folder with sodium-neoforge> SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh chunksfadein1201-sodium
+mods: 1.20.1 chunksfadein-forge-3.0.30-1.20
+wait 40
+expect ^applied section=true manager=true shader=true$ :: (function(){ var S='net.caffeinemc.mods.sodium.client.render.', E='com.koteinik.chunksfadein.compat.sodium.ext.'; function has(c,e){ return Java.type(E+e).class.isAssignableFrom(Java.type(S+c).class); } return 'applied section='+has('chunk.RenderSection','RenderSectionExt')+' manager='+has('chunk.RenderSectionManager','RenderSectionManagerExt')+' shader='+has('chunk.shader.DefaultShaderInterface','ChunkShaderInterfaceExt'); })()
+expect ^slow$ :: (function(){ var C=Java.type('com.koteinik.chunksfadein.config.Config'); C.setBoolean(C.FADE_ENABLED_KEY, true); C.fadeChangePerMs=0.0001; return 'slow'; })()
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /tp @s 5000 -40 5000 0 35
+expect within 30 ^fading [1-9][0-9]*$ :: (function(){ var m=Java.type('net.caffeinemc.mods.sodium.client.render.SodiumWorldRenderer').instance().getRenderSectionManager(); var n=0, cx=mc.player.chunkPosition().x, cz=mc.player.chunkPosition().z; for (var x=-6;x<=6;x++) for (var z=-6;z<=6;z++) { var f=m.getFadeCoeff(cx+x,-4,cz+z); if (f>0.02 && f<0.98) n++; } return 'fading '+n; })()
+shot chunksfadein1201-fading
+expect ^fast$ :: (function(){ var C=Java.type('com.koteinik.chunksfadein.config.Config'); C.fadeChangePerMs=0.01; return 'fast'; })()
+expect within 60 ^drawn [1-9][0-9]* part 0$ :: (function(){ var B='net.caffeinemc.mods.sodium.client.render.', m=Java.type(B+'SodiumWorldRenderer').instance().getRenderSectionManager(), I=Java.type(B+'chunk.LocalSectionIndex'), n=0, p=0, w=''; for (var l=m.getRenderLists().iterator(false); l.hasNext(); ) { var c=l.next(), r=c.getRegion(), s=c.sectionsWithGeometryIterator(false); while (s!=null && s.hasNext()) { var k=s.nextByteAsInt(), x=r.getChunkX()+I.unpackX(k), y=r.getChunkY()+I.unpackY(k), z=r.getChunkZ()+I.unpackZ(k), f=m.getFadeCoeff(x,y,z); n++; if (f<0.99) { p++; if (p<6) w+=' '+[x,y,z]+'='+f; } } } return 'drawn '+n+' part '+p+' '+w; })()
+shot chunksfadein1201-done
+logabsent InvalidInjectionException
+logabsent InvalidMixinException
+logabsent Shader compilation failed

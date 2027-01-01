@@ -14,7 +14,7 @@ IDENTITIES = re.compile(r'\b(?:aether|nethercraft|portalgun|minefactory|minefact
 
 def main():
     paths = list((ROOT / 'src/main/java/legacyconnector/vb1_7_3').rglob('*.java'))
-    paths += list((ROOT / 'src/main/java/org/kylepitcock/legacyconnector/vb1_7_3').rglob('*.java'))
+    paths += list((ROOT / 'src/main/java/org/kylebeep/legacyconnector/vb1_7_3').rglob('*.java'))
     paths += list((ROOT / 'loader/src/main/java').rglob('*Beta*.java'))
     findings, checked = [], 0
     for path in paths:

@@ -1,0 +1,6 @@
+{"suite": "elementalcraft1192-infusion-tabhealth",
+ "jars": [
+  {"line": ["1.19.2", "elementalcraft-1.19.2"], "file": "elementalcraft-1.19.2-5.8.5.jar", "project": "o51LXm0t", "version": "moeqOp7l", "size": 2627579, "sha1": "77d5a8e9534c7f74b03852b11941e6d6f995cce1", "sha512": "bb95de4233403080ce48ff89645f39d0e9fb37371a56b351f71bd0f052a29e2b7dc187cf11eaa04b2530680bc1f142f2cacbaee8f078b50af843628aa0bf487f", "url": "https://cdn.modrinth.com/data/o51LXm0t/versions/moeqOp7l/elementalcraft-1.19.2-5.8.5.jar"},
+  {"line": ["1.19.2", "dpanvil-1.19.2"], "file": "dpanvil-1.19.2-4.4.0.jar", "project": "7zu3jG0v", "version": "dqWAHRoG", "size": 112778, "sha1": "c19623c00a7272e30d18181ea50605c00cd04580", "sha512": "0eb819111627864ffd8d4c25ef1c2a0de8798e2b76a1a12a5202458f939a87b2e7f12c58a8921e70ca337d66bcecc745fab5290ff23432200c81ff8897ce8559", "url": "https://cdn.modrinth.com/data/7zu3jG0v/versions/dqWAHRoG/dpanvil-1.19.2-4.4.0.jar"}
+ ],
+ "missing": []}

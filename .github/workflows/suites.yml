@@ -1,0 +1,120 @@
+name: Regression suites
+
+# The server regression suites (tools/dev/verify.sh) on GitHub's runners, started by hand. Every mod jar is downloaded at run time from Modrinth (else MCArchive or CurseForge) as the
+# exact file named in tools/dev/verify/jars/<suite>.json (version id, SHA-512), lives only on the runner, and is neither cached nor uploaded.
+# (A failed suite's whole game log is uploaded for a few days; logs only.) A suite with
+# jars that have no such source says so and is not compared with its baseline. docs/wiki/Development.md, "Suites on GitHub's runners".
+on:
+  workflow_dispatch:
+    inputs:
+      suites:
+        description: "Suite names (spaces or commas); 'default' = tools/dev/verify/jars/default.txt, 'owed' = all owed-* suites"
+        default: "default"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: suites-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      count: ${{ steps.plan.outputs.count }}
+      left_out: ${{ steps.plan.outputs.left_out }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Check the suite names and manifests
+        id: plan
+        env:
+          SUITES: ${{ inputs.suites }}
+        run: |
+          python3 tools/dev/verify/suite_jars.py check || echo "::warning::a manifest does not fit; a suite of this run with that problem is left out"
+          python3 tools/dev/verify/suite_jars.py matrix >> "$GITHUB_OUTPUT"
+
+  suite:
+    name: ${{ matrix.suite }}
+    needs: plan
+    if: needs.plan.outputs.count != '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      # the dependencies other workflows cached are read; nothing of a job that held mod jars is ever saved
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: true
+
+      # Sinytra Connector (suites with Fabric mods) needs Minecraft without NeoForge's patches
+      - name: Build the game this commit makes
+        env:
+          SUITE: ${{ matrix.suite }}
+        run: |
+          chmod +x gradlew
+          clean=(); if grep -q '^fabric-' "tools/dev/verify/suites/$SUITE.txt"; then clean=(-PvanillaClean); fi
+          python3 tools/dev/verify/ci_build.py writeServerSubTestLaunch "${clean[@]}"
+
+      - name: Run the suite
+        env:
+          MINECRAFT_EULA: 'true'
+          SUITE: ${{ matrix.suite }}
+          SUITE_TIMEOUT: '1800'
+        run: python3 tools/dev/verify/ci_suite.py "$SUITE"
+
+      - name: Upload metrics, report and trimmed log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: suite-${{ matrix.suite }}
+          path: |
+            build/ci/${{ matrix.suite }}/metrics.json
+            build/ci/${{ matrix.suite }}/report.md
+            build/ci/${{ matrix.suite }}/log.txt
+          if-no-files-found: ignore
+          retention-days: 30
+
+      # the trimmed log drops what a cause often needs; a failed suite keeps the game's whole output for a few days
+      - name: Upload the whole log of a failed suite
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: suite-${{ matrix.suite }}-full-log
+          path: build/ci/${{ matrix.suite }}/full/*.gz
+          if-no-files-found: ignore
+          retention-days: 5
+
+  # a wrong name costs the others nothing, but the run is not green
+  left-out:
+    name: Names left out
+    needs: [plan, suite]
+    if: always() && needs.plan.outputs.left_out != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Say what did not run
+        env:
+          LEFT_OUT: ${{ needs.plan.outputs.left_out }}
+        run: |
+          echo "::error::Not run: $LEFT_OUT"
+          printf '## Not run\n\n%s\n' "$LEFT_OUT" >> "$GITHUB_STEP_SUMMARY"
+          exit 1

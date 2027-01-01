@@ -1,0 +1,7 @@
+# Minecraft 1.1 (alpha, hosted through the 1.4.7 layer like 1.2.5); -Pmappings125 is added by verify.sh, see docs/wiki/Legacy-1.1.md
+1.1 Backpack_CLIENT_1-1-0_v2-2.zip
+1.1 SmokingChimney_1-1-0.zip
+1.1 CraftSpawners_1-8_1-1-0_into_mods.zip
+1.1 Crossbows-0.2a.zip
+1.1 CustomRecipes_v3-3_1-1-0.zip
+1.1 Timber.zip

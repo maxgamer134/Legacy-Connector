@@ -1,0 +1,31 @@
+# KyleBeep/Legacy-Connector#732, The Betweenlands 3.9.6 (1.12.2): the amate map, a mod's own map item. It was a flat item in the hand and in an item frame:
+# its data never left the server, nothing drew the terrain into it, and only the modern map item is drawn as a map.
+# judge: hand shots: a parchment map in both hands with coloured land on it and a player marker; with the torch the map small in one hand; frame shot: the
+#   map fills the wide frame, no flat item
+# SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh betweenlands732-amatemap
+mods: 1.12.2 TheBetweenlands-3.9.6
+cmd /gamerule fallDamage false
+cmd /gamemode survival @s
+wait 20
+expect ^moved :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var it=server.getAllLevels().iterator(),b=null;while(it.hasNext()){var k=it.next();if((''+k.dimension().location()).indexOf('betweenlands')>=0)b=k;}if(b==null)return 'no level';var B=Java.type('net.minecraft.world.level.block.Blocks'),P=Java.type('net.minecraft.core.BlockPos');b.getChunk(0,0);for(var x=-4;x<=4;x++)for(var z=-4;z<=4;z++)b.setBlockAndUpdate(new P(x,170,z),B.STONE.defaultBlockState());for(var x=-2;x<=2;x++)for(var y=171;y<174;y++)b.setBlockAndUpdate(new P(x,y,4),B.STONE.defaultBlockState());p.teleportTo(b,0.5,171.0,0.5,0.0,20.0);return 'moved';}catch(e){return 'error '+e;}}})).get();})()
+wait 100
+cmd /clear @s
+expect ^given amate_map$ :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,A=Java.type('thebetweenlands.common.item.misc.ItemAmateMap'),W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122'),S=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122');p.getInventory().setItem(0,S.toModern(A.setupNewMap(W.wrap(l),p.getX(),p.getZ(),4,true,false)));return 'given '+R.getKey(p.getInventory().getItem(0).getItem()).getPath();}catch(e){return 'error '+e;}}})).get();})()
+slot 0
+expect within 30 ^painted [1-9] :: (function(){try{var M=Java.type('legacyconnector.v1_12_2.net.minecraft.client.Minecraft'),I=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.Maps1122'),S=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122');var st=mc.player.getMainHandItem(),i=I.mapItem(st);if(i==null)return 'no map item';var d=i.getMapData(S.view(st),M.mcc$get$world(M.getMinecraft()));if(d==null)return 'no data';var n=0;for(var k=0;k<d.colors.length;k++)if(d.colors[k]!=0)n++;return 'painted '+n+' icons '+d.mapDecorations.size();}catch(e){return 'js error '+e;}})()
+wait 40
+look 0 60
+wait 5
+shot betweenlands732-amatemap-hands
+cmd /item replace entity @s weapon.offhand with minecraft:torch
+wait 20
+shot betweenlands732-amatemap-one-hand
+expect ^framed$ :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var F=Java.type('net.minecraft.world.entity.decoration.ItemFrame'),P=Java.type('net.minecraft.core.BlockPos'),D=Java.type('net.minecraft.core.Direction'),f=new F(l,new P(0,172,3),D.NORTH);f.setItem(p.getInventory().getItem(0).copy());return l.addFreshEntity(f)?'framed':'not added';}catch(e){return 'error '+e;}}})).get();})()
+slot 5
+look 0 0
+wait 40
+shot betweenlands732-amatemap-frame
+logabsent drawing a held map
+logabsent drawing a map in an item frame
+logabsent drawing a mod's map
+logabsent InvalidInjectionException

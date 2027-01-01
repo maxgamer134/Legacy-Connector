@@ -1,0 +1,35 @@
+# A 1.7.10 mod's own subclass of EntityItem in the world: ownitems1710 with Tinkers' Construct's FancyEntityItem, as Applied Energistics for 1.7.10 is not on
+# Modrinth. Hosted by a modern item entity, it merges, is still that class after the world was saved and opened again, goes into a hopper and is picked up.
+# Not covered here: an onUpdate of the entity's own (the growing crystal's; this one overrides only its damage).
+# judge (ownitems1710-tcon): the dropped sticks lie on the stone, bobbing and turning like any dropped item.
+mods: 1.7.10 TConstruct-1.7.10-1.8.8.jar
+mods: 1.7.10 Mantle-1.7.10-0.3.2b.jar
+cmd /gamerule fallDamage false
+cmd /gamemode survival
+cmd /gamerule doMobSpawning false
+cmd /fill -6 148 -6 6 148 6 minecraft:stone
+cmd /fill -6 149 -6 6 153 6 minecraft:air
+cmd /tp @s 0.5 149 -4.5 0 25
+wait 20
+expect ^SPAWN true LegacyItemHost$ :: (function(){var r="SPAWN";server.executeBlocking(function(){try{var W=Java.type("legacyconnector.v1_7_10.net.minecraft.world.World").mcc$wrap(server.overworld());var IS=Java.type("legacyconnector.v1_7_10.net.minecraft.item.ItemStack"),I=Java.type("legacyconnector.v1_7_10.net.minecraft.init.Items"),C=Java.type("tconstruct.tools.entity.FancyEntityItem");var e=new C(W,0.5,149.5,1.5,new IS(I.stick,3));r+=" "+W.spawnEntityInWorld(e)+" "+e.mcc$entity().getClass().getSimpleName();}catch(x){r+=" err "+x;}});log.info(r);return r;})()
+wait 40
+expect ^LIVES FancyEntityItem n=3 falls=true age=true$ :: (function(){var r="LIVES";server.executeBlocking(function(){try{var it=server.overworld().getAllEntities().iterator();while(it.hasNext()){var m=it.next();if(m.getClass().getSimpleName()!="LegacyItemHost")continue;var e=m.mcc$legacy();r+=" "+e.getClass().getSimpleName()+" n="+m.getItem().getCount()+" falls="+(m.getY()<149.3)+" age="+(m.getAge()>20);}}catch(x){r+=" err "+x;}});log.info(r);return r;})()
+expect ^CLIENT FancyEntityItem minecraft:stick n=3 near=true$ :: (function(){var r="CLIENT";try{var it=mc.level.entitiesForRendering().iterator();while(it.hasNext()){var m=it.next();if(m.getClass().getSimpleName()!="LegacyItemHost")continue;r+=" "+m.mcc$legacy().getClass().getSimpleName()+" "+m.getItem().getItem()+" n="+m.getItem().getCount()+" near="+(Math.abs(m.getX()-0.5)<1.5&&m.getY()<149.4);}}catch(x){r+=" err "+x;}log.info(r);return r;})()
+shot ownitems1710-tcon
+# a second one beside it: they become one (1.7.10 looked every 25 ticks)
+expect ^SECOND true$ :: (function(){var r="SECOND";server.executeBlocking(function(){try{var W=Java.type("legacyconnector.v1_7_10.net.minecraft.world.World").mcc$wrap(server.overworld());var IS=Java.type("legacyconnector.v1_7_10.net.minecraft.item.ItemStack"),I=Java.type("legacyconnector.v1_7_10.net.minecraft.init.Items"),C=Java.type("tconstruct.tools.entity.FancyEntityItem");var it=server.overworld().getAllEntities().iterator();var at=null;while(it.hasNext()){var m=it.next();if(m.getClass().getSimpleName()=="LegacyItemHost")at=m;}var e=new C(W,at.getX(),at.getY()+0.2,at.getZ(),new IS(I.stick,2));var E=Java.type("legacyconnector.v1_7_10.net.minecraft.entity.Entity");E.mcc$set$motionX(e,0);E.mcc$set$motionY(e,0);E.mcc$set$motionZ(e,0);r+=" "+W.spawnEntityInWorld(e);}catch(x){r+=" err "+x;}});log.info(r);return r;})()
+expect within 20 ^MERGED 5$ :: (function(){var r="MERGED";server.executeBlocking(function(){var it=server.overworld().getAllEntities().iterator();while(it.hasNext()){var m=it.next();if(m.getClass().getSimpleName()=="LegacyItemHost")r+=" "+m.getItem().getCount();}});log.info(r);return r;})()
+reload
+wait 40
+expect ^RELOADED FancyEntityItem n=5 old=true$ :: (function(){var r="RELOADED";server.executeBlocking(function(){try{var it=server.overworld().getAllEntities().iterator();while(it.hasNext()){var m=it.next();if(m.getClass().getSimpleName()!="LegacyItemHost")continue;r+=" "+m.mcc$legacy().getClass().getSimpleName()+" n="+m.getItem().getCount()+" old="+(m.getAge()>60);}}catch(x){r+=" err "+x;}});log.info(r);return r;})()
+# walking over it: the five sticks arrive once
+cmd /clear @s
+expect ^TO ok$ :: (function(){var r="TO";server.executeBlocking(function(){var it=server.overworld().getAllEntities().iterator();while(it.hasNext()){var m=it.next();if(m.getClass().getSimpleName()=="LegacyItemHost"){server.getPlayerList().getPlayers().get(0).teleportTo(m.getX(),m.getY(),m.getZ());r+=" ok";}}});log.info(r);return r;})()
+expect within 10 ^PICKED sticks=5 left=0$ :: (function(){var r="PICKED";server.executeBlocking(function(){var n=0,it=server.overworld().getAllEntities().iterator();while(it.hasNext())if(it.next().getClass().getSimpleName()=="LegacyItemHost")n++;r+=" sticks="+server.getPlayerList().getPlayers().get(0).getInventory().countItem(Java.type("net.minecraft.world.item.Items").STICK)+" left="+n;});log.info(r);return r;})()
+# a hopper under one takes it
+cmd /tp @s 0.5 149 -4.5 0 25
+cmd /setblock 4 149 4 minecraft:hopper
+wait 10
+expect ^OVER true$ :: (function(){var r="OVER";server.executeBlocking(function(){try{var W=Java.type("legacyconnector.v1_7_10.net.minecraft.world.World").mcc$wrap(server.overworld());var IS=Java.type("legacyconnector.v1_7_10.net.minecraft.item.ItemStack"),I=Java.type("legacyconnector.v1_7_10.net.minecraft.init.Items"),C=Java.type("tconstruct.tools.entity.FancyEntityItem"),E=Java.type("legacyconnector.v1_7_10.net.minecraft.entity.Entity");var e=new C(W,4.5,150.3,4.5,new IS(I.diamond,4));E.mcc$set$motionX(e,0);E.mcc$set$motionZ(e,0);r+=" "+W.spawnEntityInWorld(e);}catch(x){r+=" err "+x;}});log.info(r);return r;})()
+expect within 15 ^HOPPER diamonds=4 left=0$ :: (function(){var r="HOPPER";server.executeBlocking(function(){var n=0,it=server.overworld().getAllEntities().iterator();while(it.hasNext())if(it.next().getClass().getSimpleName()=="LegacyItemHost")n++;r+=" diamonds="+server.overworld().getBlockEntity(new (Java.type("net.minecraft.core.BlockPos"))(4,149,4)).countItem(Java.type("net.minecraft.world.item.Items").DIAMOND)+" left="+n;});log.info(r);return r;})()
+logabsent crashed while ticking|failed while ticking|handler failed for tconstruct

@@ -1,0 +1,6 @@
+{"suite": "mysticalagriculture1192-fertilizer",
+ "jars": [
+  {"line": ["1.19.2", "MysticalAgriculture-1.19.2"], "file": "MysticalAgriculture-1.19.2-6.0.17.jar", "project": "C95ReXie", "version": "3K5fUGlj", "size": 2101528, "sha1": "7c5b01095179e68febba5cadd37f54a10562c376", "sha512": "ace3bd08ece12aa8811fba84482f2f81a6624e61461e564f162a8554a7c0095f3048c4410eabf8a095472c1efb5726a9906ec716d457b816bba7e764edf0d31b", "url": "https://cdn.modrinth.com/data/C95ReXie/versions/3K5fUGlj/MysticalAgriculture-1.19.2-6.0.17.jar"},
+  {"line": ["1.19.2", "Cucumber-1.19.2"], "file": "Cucumber-1.19.2-6.0.11.jar", "project": "Rw1NrDzF", "version": "dvkVwxka", "size": 193558, "sha1": "a9a9ff82a47cc5f576b2832cda80c64817802aa7", "sha512": "acba3fb409bd7e074ea48320fb1e1e4b6c80415ec045251a16eaacdd53f6621d50a5a7ed1cdabfa961a25abba5f858efc6544fe740e48927b7e7276655124095", "url": "https://cdn.modrinth.com/data/Rw1NrDzF/versions/dvkVwxka/Cucumber-1.19.2-6.0.11.jar"}
+ ],
+ "missing": []}

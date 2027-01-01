@@ -22,6 +22,6 @@ shot gc1710-rocket-held-first
 expect CAM :: (function(){var C=Java.type("net.minecraft.client.CameraType");mc.execute(function(){mc.options.setCameraType(C.THIRD_PERSON_FRONT);});return "CAM ok";})()
 wait 30
 shot gc1710-rocket-held
-expect CAPE hasCape=true :: (function(){var lp=Java.type("org.kylepitcock.legacyconnector.v1_7_10.bridge.EntityBridge").wrap(mc.player);var RL=Java.type("legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation");lp.onSkinAvailable(Java.type("com.mojang.authlib.minecraft.MinecraftProfileTexture$Type").CAPE,new RL("textures/block/red_wool.png"));var C=Java.type("net.minecraft.client.CameraType");mc.execute(function(){mc.options.setCameraType(C.THIRD_PERSON_BACK);});var r="CAPE hasCape="+lp.hasCape();log.info(r);return r;})()
+expect CAPE hasCape=true :: (function(){var lp=Java.type("org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge").wrap(mc.player);var RL=Java.type("legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation");lp.onSkinAvailable(Java.type("com.mojang.authlib.minecraft.MinecraftProfileTexture$Type").CAPE,new RL("textures/block/red_wool.png"));var C=Java.type("net.minecraft.client.CameraType");mc.execute(function(){mc.options.setCameraType(C.THIRD_PERSON_BACK);});var r="CAPE hasCape="+lp.hasCape();log.info(r);return r;})()
 wait 30
 shot gc1710-rocket-cape

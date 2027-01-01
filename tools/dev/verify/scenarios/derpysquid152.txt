@@ -1,0 +1,47 @@
+# #733 The Derpy Squid Mod 1.3.0 (1.5.2, the zip as downloaded): blocks and items that register no icon draw textures/{blocks,items}/<unlocalized name>.png
+# from the root of the archive, vanilla ice keeps its own texture although the zip holds an ice.png, and the armor uses the file its
+# IArmorTextureProvider names. The tower of the mod's dimension is searched too (about one in 150 chunks).
+# Not on Modrinth, so there is no jar pin: CurseForge project 59657, file 712649.
+# judge (derpysquid152-*): -blocks: six textured blocks and an ordinary ice block; -armor: the player wears squid armor, not iron or leather.
+#   SEARCH_EXTRA=<folder with the zip> tools/dev/verify-client.sh derpysquid152
+mods: 1.5.2 Derpy_Squid_Universal
+world: minecraft:flat
+cmd /gamemode creative
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /fill -4 148 -4 4 148 4 minecraft:stone
+cmd /tp @s 0.5 149 4.5 180 10
+wait 20
+expect ^ICONS bad=0 :: (function(){var BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation'),IS=Java.type('net.minecraft.world.item.ItemStack');var bad='',n=0;['goldsquid','squiddiamond','squidstatue','squidstone'].forEach(function(b){var s=mc.getBlockRenderer().getBlockModel(BR.BLOCK.get(RL.parse('derpysquid:'+b)).defaultBlockState()).getParticleIcon().contents().name().toString();if(s!='minecraft:blocks/'+b){n++;bad+=' '+b+'='+s;}});['squidgun','squidwing','squidraw','derpysword','derpyboots','derpyhelm'].forEach(function(i){var s=mc.getItemRenderer().getModel(new IS(BR.ITEM.get(RL.parse('derpysquid:'+i))),null,null,0).getParticleIcon().contents().name().toString();if(s!='minecraft:items/'+i){n++;bad+=' '+i+'='+s;}});var r='ICONS bad='+n+bad;log.info(r);return r;})()
+expect ^ICE minecraft:block/ice$ :: 'ICE '+mc.getBlockRenderer().getBlockModel(Java.type('net.minecraft.world.level.block.Blocks').ICE.defaultBlockState()).getParticleIcon().contents().name()
+cmd /setblock -2 149 0 derpysquid:goldsquid
+cmd /setblock -1 149 0 derpysquid:squiddiamond
+cmd /setblock 0 149 0 derpysquid:squidstatue
+cmd /setblock 1 149 0 derpysquid:squidstone
+cmd /setblock 2 149 0 minecraft:ice
+wait 20
+shot derpysquid152-blocks
+cmd /item replace entity @s armor.head with derpysquid:derpyhelm
+cmd /item replace entity @s armor.chest with derpysquid:derpychest
+cmd /item replace entity @s armor.legs with derpysquid:derpylegs
+cmd /item replace entity @s armor.feet with derpysquid:derpyboots
+wait 10
+cmd /gamemode survival @s
+wait 10
+inv
+wait 10
+mouse 2 2
+expect ^InventoryScreen$ :: mc.screen == null ? 'none' : mc.screen.getClass().getSimpleName()
+shot derpysquid152-armor
+logabsent names the class path file /resinresin/
+cmd /gamemode spectator
+cmd /execute in derpysquid:squid run tp @s 0 120 0
+wait 600
+cmd /execute in derpysquid:squid run tp @s 600 120 0
+wait 600
+cmd /execute in derpysquid:squid run tp @s 1200 120 0
+wait 600
+cmd /execute in derpysquid:squid run locate structure derpysquid:derpy_squid
+wait 40
+expect ^TOWER found :: (function(){var t=Java.type('java.nio.file.Files').readString(mc.gameDirectory.toPath().resolve('logs/latest.log'),Java.type('java.nio.charset.StandardCharsets').ISO_8859_1);return /The nearest derpysquid:derpy_squid/.test(t)?'TOWER found':'TOWER none in the chunks visited';})()
+logabsent (?i)(derpysquid|resinresin).*(NullPointer|failed to)

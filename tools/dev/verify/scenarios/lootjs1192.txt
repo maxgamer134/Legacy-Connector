@@ -1,0 +1,33 @@
+# LootJS changes the loot the game itself rolls (1.19.2): its hook in the old LootContext.Builder.create marks every context, without which it leaves the loot alone.
+# One block's drop is replaced by a script, another block's stays.
+# Run quiet and off the system drive:
+#   NOPERF=1 SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh lootjs1192
+mods: 1.19.2 lootjs-forge-1.19.2
+mods: 1.19.2 kubejs-forge-1902
+mods: 1.19.2 rhino-forge-1902
+mods: 1.19.2 architectury-6
+wait 60
+# survival ends the flight at y 150 the client starts with: without this the fall kills the player, and a dead player keeps no loot
+cmd /gamerule fallDamage false
+cmd /gamemode survival
+cmd /clear
+# the sand needs a block under it, or it falls before the next command
+cmd /setblock 0 99 0 minecraft:stone
+cmd /setblock 0 100 0 minecraft:sand
+cmd /setblock 2 100 0 minecraft:dirt
+# without a script both blocks drop themselves, rolled directly (an exception of the roll is in the answer; a command only says "failed") and by the command
+expect ^block\.minecraft\.sand \[1 minecraft:sand\] block\.minecraft\.dirt \[1 minecraft:dirt\]$ :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get: function(){try{var l=server.overworld(),B=Java.type('net.minecraft.core.BlockPos'),P=Java.type('net.minecraft.world.level.storage.loot.parameters.LootContextParams'),S=Java.type('net.minecraft.world.item.ItemStack'),L=Java.type('net.minecraft.world.level.storage.loot.LootParams$Builder');function r(x){var p=new B(x,100,0),s=l.getBlockState(p);return s.getBlock().getDescriptionId()+' '+s.getDrops(new L(l).withParameter(P.ORIGIN,p.getCenter()).withParameter(P.BLOCK_STATE,s).withParameter(P.TOOL,S.EMPTY)).toString();}return r(0)+' '+r(2);}catch(e){var t=e,o='error '+e;while(t.getCause&&t.getCause())t=t.getCause();if(t.getStackTrace)o+=' '+t+' at '+Java.from(t.getStackTrace()).slice(0,8).join(' < ');return o;}}})).join();})()
+cmd /loot give @s mine 0 100 0
+cmd /loot give @s mine 2 100 0
+expect within 10 ^sand 1 diamond 0 dirt 1$ :: 'sand '+mc.player.getInventory().countItem(Java.type('net.minecraft.world.item.Items').SAND)+' diamond '+mc.player.getInventory().countItem(Java.type('net.minecraft.world.item.Items').DIAMOND)+' dirt '+mc.player.getInventory().countItem(Java.type('net.minecraft.world.item.Items').DIRT)
+js (function(){var F=java.nio.file.Files,P=java.nio.file.Paths;F.createDirectories(P.get('kubejs/server_scripts'));F.write(P.get('kubejs/server_scripts/lc_loot.js'),new java.lang.String("LootJS.modifiers(function (event) { event.addBlockLootModifier('minecraft:sand').removeLoot('minecraft:sand').addLoot(['minecraft:diamond']); });").getBytes());return 'script written';})()
+cmd /reload
+wait 200
+expect within 30 ^rules 1$ :: (function(){try{var f=Java.type('com.almostreliable.lootjs.LootModificationsAPI').class.getDeclaredField('actions');f.setAccessible(true);return 'rules '+f.get(null).size();}catch(e){return 'error '+e;}})()
+cmd /clear
+expect ^block\.minecraft\.sand \[1 minecraft:diamond\] block\.minecraft\.dirt \[1 minecraft:dirt\]$ :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get: function(){try{var l=server.overworld(),B=Java.type('net.minecraft.core.BlockPos'),P=Java.type('net.minecraft.world.level.storage.loot.parameters.LootContextParams'),S=Java.type('net.minecraft.world.item.ItemStack'),L=Java.type('net.minecraft.world.level.storage.loot.LootParams$Builder');function r(x){var p=new B(x,100,0),s=l.getBlockState(p);return s.getBlock().getDescriptionId()+' '+s.getDrops(new L(l).withParameter(P.ORIGIN,p.getCenter()).withParameter(P.BLOCK_STATE,s).withParameter(P.TOOL,S.EMPTY)).toString();}return r(0)+' '+r(2);}catch(e){var t=e,o='error '+e;while(t.getCause&&t.getCause())t=t.getCause();if(t.getStackTrace)o+=' '+t+' at '+Java.from(t.getStackTrace()).slice(0,8).join(' < ');return o;}}})).join();})()
+cmd /loot give @s mine 0 100 0
+cmd /loot give @s mine 2 100 0
+expect within 10 ^sand 0 diamond 1 dirt 1$ :: 'sand '+mc.player.getInventory().countItem(Java.type('net.minecraft.world.item.Items').SAND)+' diamond '+mc.player.getInventory().countItem(Java.type('net.minecraft.world.item.Items').DIAMOND)+' dirt '+mc.player.getInventory().countItem(Java.type('net.minecraft.world.item.Items').DIRT)
+logabsent InvalidInjectionException|MixinApplyError|InjectionError|ClassCastException|NoSuchMethodError|NoSuchFieldError|AbstractMethodError|Reported exception thrown
+logabsent LootContext has no data

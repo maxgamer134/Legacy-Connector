@@ -1,0 +1,63 @@
+# ReactorCraft's manual (1.7.10): the machines drawn on its pages.
+# judge: no machine shows the inside of its rear walls; a machine may still lose its rear corner to the page, as on 1.7.10 (drawn at the page's depth).
+#   SEARCH_EXTRA=<folder with the jars> tools/dev/verify-client.sh reactorcraft1710-manual
+mods: 1.7.10 ReactorCraft
+mods: 1.7.10 RotaryCraft
+mods: 1.7.10 DragonAPI
+cmd /gamemode creative @s
+expect ^HELD :: (function(){var BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),S=Java.type('net.minecraft.world.item.ItemStack'),SUP=Java.type('java.util.function.Supplier'),it=null;BR.ITEM.forEach(function(i){if(String(BR.ITEM.getKey(i))=='reactorcraft:reactorcraft_item_book')it=i;});turn=function(name){var g=mc.screen.legacy(),c=g.getClass(),b=null;var B=c.getClassLoader().loadClass('Reika.ReactorCraft.Registry.ReactorBook');for each(var v in B.getEnumConstants())if(v.name()==name)b=v;while(c.getSimpleName()!='GuiHandbook')c=c.getSuperclass();var set=function(n,v){var f=c.getDeclaredField(n);f.setAccessible(true);f.setInt(g,v);};set('screen',b.getScreen());set('page',b.getPage());set('subpage',0);return 'PAGE '+name+' '+b.getScreen()+' '+b.getPage();};server.submit(new SUP({get:function(){server.getPlayerList().getPlayers().get(0).getInventory().setItem(0,new S(it));return 1;}})).get();return 'HELD '+it;})()
+slot 0
+wait 10
+useitem
+wait 12
+expect ^LegacyScreen|^LegacyHostedScreen :: mc.screen.getClass().getSimpleName()
+expect ^PAGE :: turn('HEATEXCHANGER')
+wait 8
+shot manual-heatexchanger
+expect ^PAGE :: turn('PUMP')
+wait 8
+shot manual-pump
+expect ^PAGE :: turn('TURBINE')
+wait 8
+shot manual-turbine
+expect ^PAGE :: turn('CENTRIFUGE')
+wait 8
+shot manual-centrifuge
+expect ^PAGE :: turn('ELECTROLYZER')
+wait 8
+shot manual-electrolyzer
+expect ^PAGE :: turn('GENERATOR')
+wait 8
+shot manual-generator
+expect ^PAGE :: turn('SOLENOID')
+wait 8
+shot manual-solenoid
+expect ^PAGE :: turn('TOROID')
+wait 8
+shot manual-toroid
+expect ^PAGE :: turn('STEAMGRATE')
+wait 8
+shot manual-steamgrate
+expect ^PAGE :: turn('WASTECONTAINER')
+wait 8
+shot manual-wastecontainer
+expect ^PAGE :: turn('SOLARTOP')
+wait 8
+shot manual-solartop
+# only the tower's thin pipes are black outside a world, not its column
+expect ^TOWER textured :: (function(){var N=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=N.getWidth(),h=N.getHeight(),lit=0,all=0;for(var x=Math.floor(w*0.545);x<w*0.58;x++)for(var y=Math.floor(h*0.23);y<h*0.33;y++){var c=N.getPixelRGBA(x,y);all++;if((c&255)+(c>>8&255)+(c>>16&255)>60)lit++;}N.close();return 'TOWER '+(lit*4>all?'textured':'black')+' '+lit+' of '+all;})()
+expect ^PAGE :: turn('FLYWHEEL')
+wait 8
+shot manual-flywheel
+expect ^PAGE :: turn('GASCOLLECTOR')
+wait 8
+shot manual-gascollector
+expect ^PAGE :: turn('PROCESSOR')
+wait 8
+shot manual-processor
+expect ^PAGE :: turn('FUSIONHEATER')
+wait 8
+shot manual-fusionheater
+expect ^PAGE :: turn('CONDENSER')
+wait 8
+shot manual-condenser

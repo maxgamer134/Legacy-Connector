@@ -1,0 +1,6 @@
+{"suite": "railways1192-conductor-chunks",
+ "jars": [
+  {"line": ["1.19.2", "Steam_Rails-1.5.3"], "file": "Steam_Rails-1.5.3+forge-mc1.19.2.jar", "project": "ZzjhlDgM", "version": "HqoPLNmf", "size": 6673556, "sha1": "251f4ccf297c49e0a5554a6e0bafbd58eb355608", "sha512": "53e8893f7b0c9441b5d000dece307e55b2d339dde5b21f57aaa369a61a9f4b8c665a104eda667917c9570fe8d692c52684e4b7525180ed604ebd0a7f4b888a80", "url": "https://cdn.modrinth.com/data/ZzjhlDgM/versions/HqoPLNmf/Steam_Rails-1.5.3%2Bforge-mc1.19.2.jar"},
+  {"line": ["1.19.2", "create-1.19.2-0.5.1.f"], "file": "create-1.19.2-0.5.1.f.jar", "project": "LNytGWDc", "version": "Vfzp1Xaz", "size": 14913092, "sha1": "cd0a7b8135060565c0c86a70027768190789312e", "sha512": "ceb5b658bf187ff84ddfd8d8559604eacc9891990059ff986646e9743c551608c857cc6388f742e4c5ab0bff0f1871975580f04f78a964c5c1897e04895143b5", "url": "https://cdn.modrinth.com/data/LNytGWDc/versions/Vfzp1Xaz/create-1.19.2-0.5.1.f.jar"}
+ ],
+ "missing": []}

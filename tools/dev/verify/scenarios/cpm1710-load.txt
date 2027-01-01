@@ -8,7 +8,7 @@ mods: 1.7.10 CustomPlayerModels-1.7.10-0.6.28a
 cmd /fill -4 148 -4 4 148 8 minecraft:stone
 cmd /tp @s 0.5 149 0.5 180 0
 wait 40
-expect ^failed none$ :: (function(){var L=Java.type("org.kylepitcock.legacyconnector.core.LegacyLifecycle");var f=L.failures();return "failed "+(f.isEmpty()?"none":f.keySet().toString());})()
+expect ^failed none$ :: (function(){var L=Java.type("org.kylebeep.legacyconnector.core.LegacyLifecycle");var f=L.failures();return "failed "+(f.isEmpty()?"none":f.keySet().toString());})()
 expect ^api true true$ :: (function(){var a=Java.type("com.tom.cpm.CustomPlayerModels").api;return "api "+(a!=null)+" "+(a!=null&&a.clientApi()!=null);})()
 cmd /gamemode survival
 cmd /effect give @s minecraft:night_vision 600 0 true
@@ -17,8 +17,8 @@ inv
 wait 10
 shot cpm-inventory
 wait 40
-expect ^places true true true true$ :: (function(){ var S=Java.type('org.kylepitcock.legacyconnector.v1_7_10.bridge.CoremodSites'); var C=Java.type('org.kylepitcock.legacyconnector.v1_7_10.bridge.CoremodSites$Client'); return 'places '+S.SERVER_PAYLOAD.active()+' '+C.CUSTOM_PAYLOAD.active()+' '+C.WORLD_CHANGE.active()+' '+C.SKIN_LOAD.active(); })()
-expect ^net client true server true$ :: (function(){ var c='?', sv='?'; mc.executeBlocking(function(){ try { var h=Java.type('legacyconnector.v1_7_10.net.minecraft.client.network.NetHandlerPlayClient').INSTANCE; c=''+h.getClass().getMethod('cpm$hasMod').invoke(h); } catch (ex) { c='error '+ex; } }); sv=server.submit(new (Java.type('java.util.function.Supplier'))({get: function(){ try { var p=server.getPlayerList().getPlayers().get(0); var lp=Java.type('org.kylepitcock.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(p); var h=Java.type('legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayerMP').mcc$get$playerNetServerHandler(lp); return ''+h.getClass().getMethod('cpm$hasMod').invoke(h); } catch (ex) { return 'error '+ex; } }})).get(); return 'net client '+c+' server '+sv; })()
+expect ^places true true true true$ :: (function(){ var S=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites'); var C=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites$Client'); return 'places '+S.SERVER_PAYLOAD.active()+' '+C.CUSTOM_PAYLOAD.active()+' '+C.WORLD_CHANGE.active()+' '+C.SKIN_LOAD.active(); })()
+expect ^net client true server true$ :: (function(){ var c='?', sv='?'; mc.executeBlocking(function(){ try { var h=Java.type('legacyconnector.v1_7_10.net.minecraft.client.network.NetHandlerPlayClient').INSTANCE; c=''+h.getClass().getMethod('cpm$hasMod').invoke(h); } catch (ex) { c='error '+ex; } }); sv=server.submit(new (Java.type('java.util.function.Supplier'))({get: function(){ try { var p=server.getPlayerList().getPlayers().get(0); var lp=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(p); var h=Java.type('legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayerMP').mcc$get$playerNetServerHandler(lp); return ''+h.getClass().getMethod('cpm$hasMod').invoke(h); } catch (ex) { return 'error '+ex; } }})).get(); return 'net client '+c+' server '+sv; })()
 logabsent Exception in legacy event handler com\.tom\.cpm
 logabsent cpm_net:hello' that no mod registered
 logabsent A coremod hook failed

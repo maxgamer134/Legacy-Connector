@@ -1,0 +1,27 @@
+# KyleBeep/Legacy-Connector#316, The Betweenlands 3.9.6 (1.12.2): the items that hold a small animal. The mod bakes the models their overrides name itself
+# and puts each one the model registry does not have. With ModernFix's dynamic resources every name was answered by the missing model, so it put none, and
+# a dropped sludge worm egg sac was a purple and black cube. Run it with those resources on (DYNRES=1, what the runner does by default) and off (DYNRES=0).
+# An empty critter item has no picture in the original either (critter.mlmeta only names one per animal), so each holds one here.
+# judge: betweenlands316-mob-items and -dropped: every item has its own picture, nothing purple and black
+mods: 1.12.2 TheBetweenlands-3.9.6
+failures: all
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /fill -6 148 -4 6 148 10 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 30
+cmd /time set 6000
+cmd /clear @s
+wait 40
+js mobItems=['critter=gecko','critter=firefly','critter=dragonfly','critter=mire_snail','critter=cave_fish','critter=olm','sludge_worm_egg_sac','tiny_sludge_worm','tiny_sludge_worm_helper','anadia','jellyfish','silt_crab','bubbler_crab','freshwater_urchin','chiromaw_egg','chiromaw_egg_lightning','chiromaw_tame','chiromaw_tame_lightning']; 'ready'
+expect ^GIVEN 18 absent$ :: (function(){var n=0,absent=[];server.executeBlocking(function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,RL=Java.type('net.minecraft.resources.ResourceLocation'),IS=Java.type('net.minecraft.world.item.ItemStack'),IE=Java.type('net.minecraft.world.entity.item.ItemEntity'),p=server.getPlayerList().getPlayers().get(0);mobItems.forEach(function(name){var k=name.split('=')[0],mob=name.split('=')[1],id=RL.parse('thebetweenlands:'+k);if(!R.containsKey(id)){absent.push(k);return;}var i=R.get(id),stack=function(){var s=new IS(i);if(mob){var C=Java.type('net.minecraft.nbt.CompoundTag'),own=new C(),e=new C();e.putString('id','thebetweenlands:'+mob);own.put('Entity',e);s.set(Java.type('net.minecraft.core.component.DataComponents').CUSTOM_DATA,Java.type('net.minecraft.world.item.component.CustomData').of(own));}return s;};p.getInventory().add(stack());var e=new IE(p.serverLevel(),0.5+((n%7)-3)*0.7,149.1,3.2+Math.floor(n/7)*1.2,stack(),0,0,0);e.setNeverPickUp();e.setUnlimitedLifetime();p.serverLevel().addFreshEntity(e);n++;});});return 'GIVEN '+n+' absent '+absent.join(',');})()
+wait 60
+expect ^MODELS missing 0$ :: (function(){var gone=mc.getModelManager().getMissingModel(),bad=[];Java.from(mc.player.getInventory().items).forEach(function(s){if(!s.isEmpty()&&mc.getItemRenderer().getModel(s,mc.level,mc.player,0)===gone)bad.push(String(s.getItem()));});return 'MODELS missing '+bad.length+' '+bad.join(',');})()
+shot betweenlands316-mob-items-dropped
+cmd /gamemode survival @s
+wait 10
+inv
+wait 20
+shot betweenlands316-mob-items
+close
+# every item of the mod, as it is without data
+expect ^ALL [1-9][0-9]+ missing 0$ :: (function(){var n=0,bad=[];mc.executeBlocking(function(){var gone=mc.getModelManager().getMissingModel(),IS=Java.type('net.minecraft.world.item.ItemStack');Java.from(Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.entrySet().toArray()).forEach(function(e){if(String(e.getKey().location().getNamespace())!=='thebetweenlands')return;n++;if(mc.getItemRenderer().getModel(new IS(e.getValue()),mc.level,mc.player,0)===gone)bad.push(String(e.getKey().location().getPath()));});});var r='ALL '+n+' missing '+bad.length+' '+bad.join(',');log.info(r);return r;})()

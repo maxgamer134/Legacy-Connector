@@ -1,0 +1,69 @@
+# Hooks of 1.19.2 mods in game code 1.21.1 dropped, which the layer keeps for them: a mod's own jump effect in the fall damage, the empty block between
+# an enchanting table and a shelf, the step sound that looks at the block above, the entities on a pressure plate, a mod's sign texture.
+# Run: SEARCH_EXTRA=<1.19.2 test jars> tools/dev/verify-client.sh hooks1192-old-bodies
+mods: 1.19.2 letsdo-vinery-forge-1.3.12
+mods: 1.19.2 doapi-1.1.1_forge
+mods: 1.19.2 architectury-6.6.92-forge
+mods: 1.19.2 EasyMagic-v4.3.3-1.19.2
+mods: 1.19.2 PuzzlesLib-v4.4.3-1.19.2
+mods: 1.19.2 supplementaries-1.19.2-2.4.20
+mods: 1.19.2 moonlight-1.19.2-2.3.7
+mods: 1.19.2 open-parties-and-claims-forge-1.19.2-0.34.1
+world: minecraft:flat
+cmd /gamemode creative @s
+cmd /fill -8 148 -8 8 148 8 minecraft:stone
+cmd /fill -8 149 -8 8 154 8 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 20
+wait 40
+
+# --- a fall of 9 blocks: 6 damage, 2 with jump boost IV or with the mod's own jump effect IV (1.19.2: 9 - 3 - 4)
+expect ^fall 6$ :: (function(){var out='?';server.executeBlocking(function(){try{var L=server.overworld();var z=Java.type('net.minecraft.world.entity.EntityType').ZOMBIE.create(L);var m=Java.type('net.minecraft.world.entity.LivingEntity').class.getDeclaredMethod('calculateFallDamage',Java.type('java.lang.Float').TYPE,Java.type('java.lang.Float').TYPE);m.setAccessible(true);out='fall '+m.invoke(z,Java.type('java.lang.Float').valueOf('9'),Java.type('java.lang.Float').valueOf('1'));}catch(e){out='ERR '+e;}});return out;})()
+expect ^fall 2$ :: (function(){var out='?';server.executeBlocking(function(){try{var L=server.overworld();var z=Java.type('net.minecraft.world.entity.EntityType').ZOMBIE.create(L);z.addEffect(new (Java.type('net.minecraft.world.effect.MobEffectInstance'))(Java.type('net.minecraft.core.registries.BuiltInRegistries').MOB_EFFECT.getHolder(Java.type('net.minecraft.resources.ResourceLocation').parse('minecraft:jump_boost')).get(),600,3));var m=Java.type('net.minecraft.world.entity.LivingEntity').class.getDeclaredMethod('calculateFallDamage',Java.type('java.lang.Float').TYPE,Java.type('java.lang.Float').TYPE);m.setAccessible(true);out='fall '+m.invoke(z,Java.type('java.lang.Float').valueOf('9'),Java.type('java.lang.Float').valueOf('1'));}catch(e){out='ERR '+e;}});return out;})()
+expect ^fall 2$ :: (function(){var out='?';server.executeBlocking(function(){try{var L=server.overworld();var z=Java.type('net.minecraft.world.entity.EntityType').ZOMBIE.create(L);z.addEffect(new (Java.type('net.minecraft.world.effect.MobEffectInstance'))(Java.type('net.minecraft.core.registries.BuiltInRegistries').MOB_EFFECT.getHolder(Java.type('net.minecraft.resources.ResourceLocation').parse('vinery:improved_jump_boost')).get(),600,3));var m=Java.type('net.minecraft.world.entity.LivingEntity').class.getDeclaredMethod('calculateFallDamage',Java.type('java.lang.Float').TYPE,Java.type('java.lang.Float').TYPE);m.setAccessible(true);out='fall '+m.invoke(z,Java.type('java.lang.Float').valueOf('9'),Java.type('java.lang.Float').valueOf('1'));}catch(e){out='ERR '+e;}});return out;})()
+
+# --- a carpet between table and shelf (the mod's lenient rule, on by default: any block that is not a full one), then a full block
+cmd /setblock 0 149 6 minecraft:enchanting_table
+cmd /setblock 2 149 6 minecraft:bookshelf
+expect ^shelf true$ :: (function(){var out='?';server.executeBlocking(function(){try{var L=server.overworld();out='shelf '+Java.type('net.minecraft.world.level.block.EnchantingTableBlock').isValidBookShelf(L,new (Java.type('net.minecraft.core.BlockPos'))(0,149,6),new (Java.type('net.minecraft.core.BlockPos'))(2,0,0));}catch(e){out='ERR '+e;}});return out;})()
+cmd /setblock 1 149 6 minecraft:white_carpet
+expect ^shelf true$ :: (function(){var out='?';server.executeBlocking(function(){try{var L=server.overworld();out='shelf '+Java.type('net.minecraft.world.level.block.EnchantingTableBlock').isValidBookShelf(L,new (Java.type('net.minecraft.core.BlockPos'))(0,149,6),new (Java.type('net.minecraft.core.BlockPos'))(2,0,0));}catch(e){out='ERR '+e;}});return out;})()
+cmd /setblock 1 149 6 minecraft:stone
+expect ^shelf false$ :: (function(){var out='?';server.executeBlocking(function(){try{var L=server.overworld();out='shelf '+Java.type('net.minecraft.world.level.block.EnchantingTableBlock').isValidBookShelf(L,new (Java.type('net.minecraft.core.BlockPos'))(0,149,6),new (Java.type('net.minecraft.core.BlockPos'))(2,0,0));}catch(e){out='ERR '+e;}});return out;})()
+
+# --- Supplementaries hooks 1.19.2's step sound with the block stood on: a rope makes no sound while it is climbed, and its own sound otherwise
+cmd /setblock 9 149 3 minecraft:ladder[facing=north]
+# (a rope hangs from a block)
+cmd /setblock 13 150 3 minecraft:stone
+cmd /setblock 13 149 3 supplementaries:rope
+wait 5
+expect ^on supplementaries:rope$ :: 'on '+Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(mc.level.getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(13,149,3)).getBlock())
+js (function(){var S=Java.type('java.lang.System');S.setProperty('lc.heard','');Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.bus.api.EventPriority').LOWEST,true,Java.type('net.neoforged.neoforge.client.event.sound.PlaySoundEvent').class,new (Java.type('java.util.function.Consumer'))(function(e){S.setProperty('lc.heard',S.getProperty('lc.heard')+' '+e.getName());}));return 'listening';})()
+js (function(){Java.type('java.lang.System').setProperty('lc.heard','');var P=Java.type('net.minecraft.world.entity.Entity').class.getDeclaredMethod('playStepSound',Java.type('net.minecraft.core.BlockPos').class,Java.type('net.minecraft.world.level.block.state.BlockState').class);P.setAccessible(true);var B=Java.type('net.minecraft.core.BlockPos');var x=mc.player.getX(),y=mc.player.getY(),z=mc.player.getZ();mc.player.setPos(9.5,149.0,3.5);var c=mc.player.onClimbable();P.invoke(mc.player,new B(13,149,3),mc.level.getBlockState(new B(13,149,3)));mc.player.setPos(x,y,z);return 'climbing '+c;})()
+wait 5
+expect ^heard$ :: 'heard'+Java.type('java.lang.System').getProperty('lc.heard')
+js (function(){Java.type('java.lang.System').setProperty('lc.heard','');var P=Java.type('net.minecraft.world.entity.Entity').class.getDeclaredMethod('playStepSound',Java.type('net.minecraft.core.BlockPos').class,Java.type('net.minecraft.world.level.block.state.BlockState').class);P.setAccessible(true);var B=Java.type('net.minecraft.core.BlockPos');var x=mc.player.getX(),y=mc.player.getY(),z=mc.player.getZ();mc.player.setPos(11.5,149.0,3.5);var c=mc.player.onClimbable();P.invoke(mc.player,new B(13,149,3),mc.level.getBlockState(new B(13,149,3)));mc.player.setPos(x,y,z);return 'climbing '+c;})()
+wait 5
+expect ^heard .+\.step :: 'heard'+Java.type('java.lang.System').getProperty('lc.heard')
+
+# --- a pig on a stone plate (between glass; a pig without AI never moves, so it presses nothing), items on a wooden one, items on a stone one
+cmd /setblock -3 149 3 minecraft:stone_pressure_plate
+cmd /setblock -5 149 3 minecraft:oak_pressure_plate
+cmd /setblock -7 149 3 minecraft:stone_pressure_plate
+cmd /setblock -4 149 3 minecraft:glass
+cmd /setblock -2 149 3 minecraft:glass
+cmd /setblock -3 149 2 minecraft:glass
+cmd /setblock -3 149 4 minecraft:glass
+cmd /summon minecraft:pig -2.5 149.1 3.5
+cmd /summon minecraft:item -4.5 149.5 3.5 {Item:{id:"minecraft:stick",count:1},PickupDelay:32767}
+cmd /summon minecraft:item -6.5 149.5 3.5 {Item:{id:"minecraft:stick",count:1},PickupDelay:32767}
+wait 40
+expect ^plates true true false$ :: (function(){var out='?';server.executeBlocking(function(){try{var L=server.overworld();var P=Java.type('net.minecraft.world.level.block.PressurePlateBlock').POWERED;var a=[-3,-5,-7].map(function(x){return L.getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(x,149,3)).getValue(P);});out='plates '+a.join(' ');}catch(e){out='ERR '+e;}});return out;})()
+
+# --- the mod's sign beside an oak one
+cmd /setblock 0 149 3 vinery:cherry_sign
+cmd /setblock 2 149 3 minecraft:oak_sign
+cmd /tp @s 1.5 149 5.5 180 25
+wait 20
+shot hooks1192-signs
+logabsent (Mixin apply for mod|InvalidInjectionException|InjectionError)[^\n]*
+logabsent (NoSuchMethodError|NoSuchFieldError|AbstractMethodError)

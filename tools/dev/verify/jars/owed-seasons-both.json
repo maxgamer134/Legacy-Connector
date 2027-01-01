@@ -1,0 +1,6 @@
+{"suite": "owed-seasons-both",
+ "jars": [
+  {"line": ["1.7.10", "SereneSeasons-1.7.10-1.2.18.jar"], "file": "SereneSeasons-1.7.10-1.2.18.jar", "project": "e0bNACJD", "version": "NoGF2P4Y", "size": 1072534, "sha1": "290c63a61afc6fd5e19ee56f0710d69c21084f96", "sha512": "a7daccc0f2d11fbab03758ec57f97278a6be6a3329a286ff946a9eec03108ac750ad18048f29a4aea5215f35a4e029a9a7d5e0de7dae6e215f8166398c3ce06d", "url": "https://cdn.modrinth.com/data/e0bNACJD/versions/NoGF2P4Y/SereneSeasons-1.7.10-1.2.18.jar"},
+  {"line": ["1.12.2", "SereneSeasons-1.12.2-1.2.18-universal.jar"], "file": "SereneSeasons-1.12.2-1.2.18-universal.jar", "project": "e0bNACJD", "version": "BMsrDMPq", "size": 185187, "sha1": "05acc4faf6f5ca31215599c0ebf778ba18a9121b", "sha512": "94e4bf115a8cf30204fa2d195548532ea6fed0c264405b1cb832a735821288f87aa3dcae5925ab2d38a40576555c7da611115e58604e5ff1bcd23392447a6d1a", "url": "https://cdn.modrinth.com/data/e0bNACJD/versions/BMsrDMPq/SereneSeasons-1.12.2-1.2.18-universal.jar"}
+ ],
+ "missing": []}

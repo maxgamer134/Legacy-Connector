@@ -1,0 +1,6 @@
+{"suite": "owed-mixinbooter1122",
+ "jars": [
+  {"line": ["1.12.2", "00FermiumBooter-1.7.1.jar"], "file": "00FermiumBooter-1.7.1.jar", "project": "e00stJKZ", "version": "lcWZKcqL", "size": 2642629, "sha1": "724efa9cacbae7c11881eebecb3c23fc67b362bb", "sha512": "68adf40c005c3a0969e9a3c28fd31e814eb103c68c1ee2a8de11cef695f0d9e8d956a3562fd04439ba3a8cb3a9bfce158899a3f7fd922a21196e32c3909352f8", "url": "https://cdn.modrinth.com/data/e00stJKZ/versions/lcWZKcqL/00FermiumBooter-1.7.1.jar"},
+  {"line": ["1.12.2", "FermiumMixins-1.0.16.jar"], "file": "FermiumMixins-1.0.16.jar", "project": "rv2W9b0O", "version": "XR1BRi1N", "size": 886779, "sha1": "8dc2fa358f25b40ebc821c6cdbd27cc520015f44", "sha512": "571adf6ca6380324ad21a291a08e5ae1e35279eb30b5a5a7cbe381fbeb3519944c4d57a60a28a49695cb42a7e138b67e152041338e54755bd80c93a7719c6a02", "url": "https://cdn.modrinth.com/data/rv2W9b0O/versions/XR1BRi1N/FermiumMixins-1.0.16.jar"}
+ ],
+ "missing": []}

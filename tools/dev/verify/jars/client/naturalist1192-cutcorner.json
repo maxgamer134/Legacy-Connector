@@ -1,0 +1,6 @@
+{"suite": "naturalist1192-cutcorner",
+ "jars": [
+  {"line": ["1.19.2", "naturalist-forge-4.0.3-1.19.2"], "file": "naturalist-forge-4.0.3-1.19.2.jar", "project": "F8BQNPWX", "version": "YjWRWE02", "size": 3472590, "sha1": "ae25d47fe399a2560128d3c85ea1e4dba5be3c05", "sha512": "f843dc63edae5f1cb444d19b1b8ec3595aca7697e303ea70d0c7d4e16723fc7b330498fddc4a7a8a04243ee3778f2ed518c3b6e67bb2eff40e40373c18f0a720", "url": "https://cdn.modrinth.com/data/F8BQNPWX/versions/YjWRWE02/naturalist-forge-4.0.3-1.19.2.jar"},
+  {"line": ["1.19.2", "geckolib-forge-1.19-3.1.40"], "file": "geckolib-forge-1.19-3.1.40.jar", "project": "8BmcQJ2H", "version": "lxzmD9V4", "size": 2938383, "sha1": "92a447e19afe1a23a33219f5428b2198a58094f4", "sha512": "b61c8d9ee01b13bd69bd66378124839a858bdcb25ee3c1c3c415c5f3784e8734943fca46ccebb38465f50ed8c627de75adb931491dbff2aeb9f441dfe2b02985", "url": "https://cdn.modrinth.com/data/8BmcQJ2H/versions/lxzmD9V4/geckolib-forge-1.19-3.1.40.jar"}
+ ],
+ "missing": []}

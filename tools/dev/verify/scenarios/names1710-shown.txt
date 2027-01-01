@@ -1,0 +1,33 @@
+# Names and colours as 1.7.10 showed them (ChromatiCraft V33a, DragonAPI V33b, Botania 1.13.7, with Jade):
+#  - a Botania flower is named by getUnlocalizedNameInefficiently, not by tile.flower.name, which is the game's own ("Poppy");
+#  - a name in a font of the mod's own (an undiscovered ChromatiCraft element) is drawn in that font over the hotbar and in Jade too;
+#  - an item drawn as a 3D block has the colour of Block.getRenderColor (the rainbow leaf).
+#   SEARCH_EXTRA=<folder with the jars> tools/dev/verify-client.sh names1710-shown
+mods: 1.7.10 ChromatiCraft
+mods: 1.7.10 DragonAPI
+mods: 1.7.10 Botania-1.13.7
+mods: 1.7.10 gtnhlib
+mods: 1.7.10 Baubles
+mods: . jade-15.10.6
+cmd /gamemode creative @s
+cmd /time set noon
+cmd /tp @s 0.5 150 -2.5 0 25
+cmd /fill -3 149 -4 3 149 4 minecraft:stone
+wait 20
+expect ^FLOWERS [1-9]\d* poppies 0 raw 0 :: (function(){var B=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,n=0,p=0,r=0,s='';B.forEach(function(b){var id=String(B.getKey(b));if(id.indexOf('botania:')==0&&id.toLowerCase().indexOf('flower')>0){var t=b.getName().getString();n++;if(t=='Poppy')p++;var raw=/^(tile|block|item)\./.test(t);if(raw)r++;if(raw?r<6:n<20)s+=' ['+id+'='+t+']';}});return 'FLOWERS '+n+' poppies '+p+' raw '+r+s;})()
+expect ^PLACED botania: :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var B=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,f=null;B.forEach(function(b){var id=String(B.getKey(b));if(f==null&&/^botania:.*flower/i.test(id)&&/magenta/i.test(b.getName().getString()))f=b;});if(f==null)return 'NO magenta flower';var P=Java.type('net.minecraft.core.BlockPos'),l=server.overworld();l.setBlock(new P(0,149,0),Java.type('net.minecraft.world.level.block.Blocks').GRASS_BLOCK.defaultBlockState(),3);l.setBlock(new P(0,150,0),f.defaultBlockState(),3);return 'PLACED '+B.getKey(f)+' '+f.getName().getString();}})).get();})()
+cmd /tp @s 0.5 150 -1.5 0 45
+wait 40
+shot names1710-flower
+expect ^HIDDEN [1-9]\d* own font true$ :: (function(){var L=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyText'),K=Java.type('org.kylebeep.legacyconnector.v1_7_10.client.LegacyFontLines'),I=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,S=Java.type('net.minecraft.world.item.ItemStack'),n=0,ok=true;I.forEach(function(i){if(String(I.getKey(i)).indexOf('chromaticraft:')!=0)return;var name=new S(i).getHoverName();if(L.fontKeyText(name)==null)return;n++;if(K.width(mc.font,name.getVisualOrderText())==null)ok=false;});return 'HIDDEN '+n+' own font '+ok;})()
+expect ^PICKED chromaticraft: :: (function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),L=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyText'),S=Java.type('net.minecraft.world.item.ItemStack');hid=null;R.ITEM.forEach(function(i){if(hid==null&&i instanceof Java.type('net.minecraft.world.item.BlockItem')&&String(R.ITEM.getKey(i)).indexOf('chromaticraft:')==0&&L.fontKeyText(new S(i).getHoverName())!=null)hid=i;});return hid==null?'NO hidden block':'PICKED '+R.ITEM.getKey(hid);})()
+expect ^GIVEN$ :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var P=Java.type('net.minecraft.core.BlockPos'),S=Java.type('net.minecraft.world.item.ItemStack');server.overworld().setBlock(new P(0,150,0),hid.getBlock().defaultBlockState(),2);server.getPlayerList().getPlayers().get(0).getInventory().setItem(0,new S(hid));return 'GIVEN';}})).get();})()
+slot 1
+wait 4
+slot 0
+wait 10
+shot names1710-hidden
+expect ^LEAF [1-9]\d* grey 0$ :: (function(){var I=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,S=Java.type('net.minecraft.world.item.ItemStack'),n=0,g=0;I.forEach(function(i){var id=String(I.getKey(i));if(id.indexOf('chromaticraft:')!=0||id.indexOf('rainbowleaf')<0)return;n++;var c=mc.getItemColors().getColor(new S(i),0),r=c>>16&255,q=c>>8&255,b=c&255;if(Math.max(r,q,b)-Math.min(r,q,b)<40)g++;});return 'LEAF '+n+' grey '+g;})()
+expect ^LEAVES [1-9] :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),S=Java.type('net.minecraft.world.item.ItemStack'),P=Java.type('net.minecraft.core.BlockPos'),n=0,l=server.overworld(),inv=server.getPlayerList().getPlayers().get(0).getInventory();R.ITEM.forEach(function(i){var id=String(R.ITEM.getKey(i));if(id.indexOf('chromaticraft:')!=0||id.indexOf('rainbowleaf')<0||n>4)return;inv.setItem(n,new S(i));l.setBlock(new P(n-2,150,0),i.getBlock().defaultBlockState(),2);n++;});return 'LEAVES '+n;}})).get();})()
+wait 30
+shot names1710-leaf

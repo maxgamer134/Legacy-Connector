@@ -1,4 +1,5 @@
 # 1.8 mods of the #706/#707 reports (Paint This, Subway 2.0): tab listing, titles, block render types
+# TooMuchTNT is expected to fail (modF 1): its block constructors ask for the client's RenderItem, so it never ran on a dedicated server
 1.8.9 paintthis-0.0.3-1.8.9
 1.8.9 Subway_2.0
 1.8.9 cfm-4.0.1

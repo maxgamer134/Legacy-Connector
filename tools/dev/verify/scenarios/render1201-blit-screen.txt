@@ -4,5 +4,5 @@
 # Any 1.20.1 mod enables the 1.20.1 client hooks. Jars: <test jars>.
 mods: 1.20.1 citadel-2.6.3-1.20.1
 wait 40
-expect ^blit=Blending attrs=\[Position, UV, Color\] own=true$ :: (function(){try{var B=Java.type('org.kylepitcock.legacyconnector.v1_20_1.migrate.BlitScreenClient1201');var sh=B.blitShader(mc.gameRenderer);return 'blit='+sh.getClass().getSimpleName()+' attrs='+sh.getVertexFormat().getElementAttributeNames()+' own='+(sh!==mc.gameRenderer.blitShader);}catch(e){return 'error '+e;}})()
+expect ^blit=Blending attrs=\[Position, UV, Color\] own=true$ :: (function(){try{var B=Java.type('org.kylebeep.legacyconnector.v1_20_1.migrate.BlitScreenClient1201');var sh=B.blitShader(mc.gameRenderer);return 'blit='+sh.getClass().getSimpleName()+' attrs='+sh.getVertexFormat().getElementAttributeNames()+' own='+(sh!==mc.gameRenderer.blitShader);}catch(e){return 'error '+e;}})()
 logabsent Could not load the 1.20.1 blit_screen shader

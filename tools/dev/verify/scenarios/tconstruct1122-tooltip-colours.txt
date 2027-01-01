@@ -1,0 +1,28 @@
+# KyleBeep/Legacy-Connector#673, Tinkers' Construct 1.12.2: a tool's mining level and modifiers are written in full colours, which its own font reads from
+# three special characters. The layer turned them into a text colour and gave the font no code for it: every such line was white.
+# judge: the tooltip of the pickaxe: the modifier names each in a colour of their own; -shift, with Shift held: the mining level's name in its colour; no boxes.
+#   SEARCH_EXTRA=<folder with TConstruct-1.12.2-2.13.0.183.jar and Mantle-1.12-1.3.3.55.jar> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh tconstruct1122-tooltip-colours
+mods: 1.12.2 Mantle-1.12
+mods: 1.12.2 TConstruct-1.12.2
+# the player starts in the air: without this the picture shows the death screen
+cmd /gamerule fallDamage false
+cmd /gamemode survival
+wait 20
+expect ^GIVEN 36 :: (function(){var out='not run';server.executeBlocking(function(){try{var TR=Java.type('slimeknights.tconstruct.library.TinkerRegistry');var TH=Java.type('slimeknights.tconstruct.tools.harvest.TinkerHarvestTools');var S=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122');var L=Java.type('java.util.List');var iron=TR.getMaterial('iron'),cobalt=TR.getMaterial('cobalt'),tool=TH.pickaxe.buildItem(L.of(iron,cobalt,iron));var p=server.getPlayerList().getPlayers().get(0);for(var i=0;i<36;i++)p.getInventory().setItem(i,S.toModern(tool));out='GIVEN '+i;}catch(e){out='error '+e;}});return out;})()
+wait 20
+# what the item's font is asked to draw: the colours without a code are runs of their own
+expect ^COLOURED [2-9] :: (function(){var out='not run';mc.executeBlocking(function(){try{var F=Java.type('org.kylebeep.legacyconnector.v1_12_2.client.LegacyFont1122'),R=Java.type('org.kylebeep.legacyconnector.core.FontRuns'),s=mc.player.getInventory().getItem(9),n=0,own=F.forItem(s)!=null;Java.type('net.minecraft.client.gui.screens.Screen').getTooltipFromItem(mc,s).forEach(function(c){if(R.of(c.getVisualOrderText()).stream().anyMatch(function(r){return r.rgb()!=null;}))n++;});out='COLOURED '+n+' own font '+own;}catch(e){out='error '+e;}});log.info(out);return out;})()
+js mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.inventory.InventoryScreen"))(mc.player)); "inv"
+wait 20
+mouse 320 200
+wait 10
+expect ^OPEN InventoryScreen :: "OPEN " + (mc.screen == null ? "none" : mc.screen.getClass().getSimpleName())
+shot tconstruct1122-tooltip-colours
+# the letters are drawn with GL lighting off as in the old game (#293: at 55 % of their colour): the brightest grey beside the tooltip's own background
+expect ^LETTERS (24\d|25\d) :: (function(){var best=0,n=0;mc.executeBlocking(function(){var im=Java.type("net.minecraft.client.Screenshot").takeScreenshot(mc.getMainRenderTarget()),w=im.getWidth(),h=im.getHeight();for(var y=0;y<h;y++){var back=-9;for(var x=0;x<w;x++){var c=im.getPixelRGBA(x,y),r=c&255,g=(c>>8)&255,b=(c>>16)&255;if(g<8&&r>7&&r<34&&Math.abs(r-b)<8)back=x;else if(x-back<4&&Math.abs(r-g)<4&&Math.abs(g-b)<4){n++;if(r>best)best=r;}}}im.close();});var out="LETTERS "+best+" of "+n;log.info(out);return out;})()
+# the stats, with the mining level's name, show while Shift is held
+forcekey 42 on
+wait 10
+shot tconstruct1122-tooltip-colours-shift
+forcekey 42 off
+logabsent A legacy item font .* failed

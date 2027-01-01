@@ -1,0 +1,47 @@
+# The game's own packets built by a mod with 1.12.2's and 1.8.9's constructors, sent by the server and by the client, and what the other end makes of them.
+# Better Chat (1.12.2) is there as a mod with a chat of its own.
+# judge (packets1122-chat): the two lines stand at the lower left above the hotbar, each once, on Better Chat's lighter ground without the game's bar
+#   at the left edge; (packets1122-open): the chat screen with the same lines above the input line.
+#   SEARCH_EXTRA=<folder with the jar> tools/dev/verify-client.sh packets1122-built
+mods: 1.12.2 betterchat-1.5
+world: minecraft:flat
+cmd /gamemode creative
+cmd /difficulty peaceful
+cmd /fill -6 148 -6 6 148 8 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 35
+cmd /clear @s
+wait 40
+expect ^SENT team$ :: (function(){try{var P="legacyconnector.v1_12_2.net.minecraft.";var SB=Java.type(P+"scoreboard.Scoreboard");var sb=new SB();var t=sb.createTeam("lcteam");t.setPrefix("P ");t.setDisplayName("Shown");var L=new (Java.type("java.util.ArrayList"))();L.add("a");L.add("b");var T=Java.type(P+"network.play.server.SPacketTeams");var c=Java.type(P+"entity.player.EntityPlayerMP").mcc$get$connection(Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122").wrap(server.getPlayerList().getPlayers().get(0)));c.sendPacket(new T(t,0));c.sendPacket(new T(t,L,3));return "SENT team";}catch(e){return "ERR "+e;}})()
+wait 10
+expect ^TEAM P Shown 2$ :: (function(){var t=mc.level.getScoreboard().getPlayerTeam("lcteam");return t==null?"TEAM none":"TEAM "+t.getPlayerPrefix().getString().trim()+" "+t.getDisplayName().getString()+" "+t.getPlayers().size();})()
+expect ^SENT xp$ :: (function(){try{var P="legacyconnector.v1_12_2.net.minecraft.";var c=Java.type(P+"entity.player.EntityPlayerMP").mcc$get$connection(Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122").wrap(server.getPlayerList().getPlayers().get(0)));var X=Java.type(P+"network.play.server.SPacketSetExperience");c.sendPacket(new X(0.5,10,7));return "SENT xp";}catch(e){return "ERR "+e;}})()
+wait 5
+expect ^XP 7 0.5$ :: "XP "+mc.player.experienceLevel+" "+mc.player.experienceProgress
+expect ^PIG [0-9]+$ :: (function(){var r="PIG none";server.executeBlocking(function(){var l=server.overworld();var pig=Java.type("net.minecraft.world.entity.EntityType").PIG.create(l);pig.moveTo(0.5,149.0,3.5);pig.setNoAi(true);l.addFreshEntity(pig);r="PIG "+pig.getId();});return r;})()
+wait 20
+expect ^SENT teleport$ :: (function(){try{var P="legacyconnector.v1_12_2.net.minecraft.";var c=Java.type(P+"entity.player.EntityPlayerMP").mcc$get$connection(Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122").wrap(server.getPlayerList().getPlayers().get(0)));var T=Java.type(P+"network.play.server.SPacketEntityTeleport");var id=-1;mc.level.entitiesForRendering().forEach(function(e){if(e.getType().toString().indexOf("pig")>=0)id=e.getId();});c.sendPacket(new T(id,80,4768,112,0,0,true));return "SENT teleport";}catch(e){return "ERR "+e;}})()
+wait 8
+expect ^PIGAT 2.5 149 3.5$ :: (function(){var r="PIGAT none";mc.level.entitiesForRendering().forEach(function(e){if(e.getType().toString().indexOf("pig")>=0)r="PIGAT "+Number(e.getX())+" "+Number(e.getY())+" "+Number(e.getZ());});return r;})()
+expect ^SENT attack$ :: (function(){try{var P="legacyconnector.v1_12_2.net.minecraft.";var U=Java.type(P+"network.play.client.CPacketUseEntity");var A=Java.type(P+"network.play.client.CPacketUseEntity$Action");var pig=null;mc.level.entitiesForRendering().forEach(function(e){if(e.getType().toString().indexOf("pig")>=0)pig=e;});var M=Java.type(P+"client.Minecraft");M.getMinecraft().getConnection().sendPacket(new U(Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122").wrap(pig),A.ATTACK));return "SENT attack";}catch(e){return "ERR "+e;}})()
+wait 10
+expect ^HURT true$ :: (function(){var r="HURT none";server.executeBlocking(function(){server.overworld().getAllEntities().forEach(function(e){if(e.getType().toString().indexOf("pig")>=0)r="HURT "+(e.getHealth()<e.getMaxHealth());});});return r;})()
+expect ^SENT destroy$ :: (function(){try{var P="legacyconnector.v1_12_2.net.minecraft.";var c=Java.type(P+"entity.player.EntityPlayerMP").mcc$get$connection(Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122").wrap(server.getPlayerList().getPlayers().get(0)));var id=-1;mc.level.entitiesForRendering().forEach(function(e){if(e.getType().toString().indexOf("pig")>=0)id=e.getId();});var D=Java.type(P+"network.play.server.SPacketDestroyEntities");c.sendPacket(new D(Java.to([id],"int[]")));return "SENT destroy";}catch(e){return "ERR "+e;}})()
+wait 8
+expect ^PIGS 0$ :: (function(){var n=0;mc.level.entitiesForRendering().forEach(function(e){if(e.getType().toString().indexOf("pig")>=0)n++;});return "PIGS "+n;})()
+expect ^SENT window$ :: (function(){try{var P="legacyconnector.v1_12_2.net.minecraft.";var c=Java.type(P+"entity.player.EntityPlayerMP").mcc$get$connection(Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122").wrap(server.getPlayerList().getPlayers().get(0)));var O=Java.type(P+"network.play.server.SPacketOpenWindow");var T=Java.type(P+"util.text.TextComponentString");c.sendPacket(new O(77,"minecraft:chest",new T("Two rows"),18));var S=Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122");var IS=Java.type("net.minecraft.world.item.ItemStack");var I=Java.type("net.minecraft.world.item.Items");var L=new (Java.type("java.util.ArrayList"))();L.add(null);L.add(S.fromModern(new IS(I.DIAMOND,3)));var W=Java.type(P+"network.play.server.SPacketWindowItems");var k=W.class.getConstructor(Java.type("java.lang.Integer").TYPE,Java.type("java.util.List").class);c.sendPacket(k.newInstance(Java.type("java.lang.Integer").valueOf(77),L));return "SENT window";}catch(e){return "ERR "+e;}})()
+wait 10
+expect ^WINDOW 77 54 Two rows 0 minecraft:air 3 minecraft:diamond$ :: (function(){var m=mc.player.containerMenu;return "WINDOW "+m.containerId+" "+m.slots.size()+" "+(mc.screen==null?"none":mc.screen.getTitle().getString())+" "+m.getSlot(0).getItem()+" "+m.getSlot(1).getItem();})()
+shot packets1122-window
+js (function(){mc.player.closeContainer();return 'closed';})()
+wait 10
+cmd /say one line
+cmd /say another line
+wait 10
+expect ^OWN com.llamalad7.betterchat.gui.GuiBetterChat [1-9] :: (function(){var M=Java.type("legacyconnector.v1_12_2.net.minecraft.client.Minecraft");var c=M.getMinecraft().ingameGUI.getChatGUI();var f=c.getClass().getDeclaredField("chatLines");f.setAccessible(true);return "OWN "+c.getClass().getName()+" "+f.get(c).size();})()
+shot packets1122-chat chat
+wait 10
+js (function(){mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.ChatScreen"))(""));return 'open';})()
+wait 10
+shot packets1122-open chat
+js (function(){mc.setScreen(null);return 'closed';})()
+logabsent the game's chat is used instead

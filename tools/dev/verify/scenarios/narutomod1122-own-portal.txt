@@ -1,0 +1,28 @@
+# NarutoMod 0.3.1 beta (1.12.2): its portal block has a tile entity of its own that extends the game's end portal and binds no renderer. 1.12.2's TileEntityRendererDispatcher
+# (read in the original) drew it with the end portal's renderer, on the one side the tile entity names: the star field on an upright wall. Without that renderer nothing is there.
+# judge: an upright square of three by three blocks with the dark star field of an end portal, white floor in front of it, sky around it.
+mods: 1.12.2 NarutoMod-1.12.2-0.3.1.beta
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /time set 6000
+cmd /fill -8 148 -6 8 148 8 minecraft:white_concrete
+cmd /fill -8 149 -6 8 158 8 minecraft:air
+# a white wall behind, so that nothing drawn is white and the portal is dark
+cmd /fill -3 149 5 3 154 5 minecraft:white_concrete
+cmd /gamemode creative @s
+cmd /tp @s 0.5 149 -1.5 0 0
+wait 40
+js lcT=Java.type; "ready"
+# lcDark: the share, in percent, of the points around the picture's middle that are darker than the white wall
+js lcDark=function(){var o=-1;mc.executeBlocking(function(){var i=lcT("net.minecraft.client.Screenshot").takeScreenshot(mc.getMainRenderTarget());try{var w=i.getWidth(),h=i.getHeight(),n=0,s=0;for(var x=-6;x<=6;x++)for(var y=-6;y<=6;y++){if(x==0||y==0)continue;var c=i.getPixelRGBA(Math.floor(w/2+x*h/80),Math.floor(h/2+y*h/80));n++;if((c&255)+((c>>8)&255)+((c>>16)&255)<330)s++;}o=Math.round(100*s/n);}finally{i.close();}});return o;}; "ready"
+expect ^wall$ :: lcDark()<10?"wall":"dark "+lcDark()
+# frozen: the block's own tick would close a portal without a pair
+cmd /tick freeze
+cmd /fill -1 149 3 1 151 3 narutomod:portalblock[meta=2]
+wait 30
+expect ^portal$ :: lcDark()>=80?"portal":"dark "+lcDark()
+shot narutomod1122-own-portal
+cmd /tick unfreeze
+logabsent Legacy renderer .* failed

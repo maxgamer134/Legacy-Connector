@@ -1,0 +1,41 @@
+# Ore Stages (1.12.2) puts its own model into the game's list of block models: a player without the stage sees stone where coal ore stands, one with it sees the ore.
+# In the same client: BuildCraft's own resource folders are no broken packs, and Streams' river blocks have a look.
+# judge: -hidden: two stone blocks and no ore in front of the player; -seen: coal ore at the left; -river: a channel of water, no magenta.
+mods: 1.12.2 Bookshelf-1.12.2-2.3.581
+mods: 1.12.2 GameStages-1.12.2-2.0.123
+mods: 1.12.2 OreStages-1.12.2-2.0.37
+mods: 1.12.2 CraftTweaker2-1.12-4.1.20.574
+mods: 1.12.2 buildcraft-core-7.99.24.1
+mods: 1.12.2 buildcraft-transport-7.99.24.1
+mods: 1.12.2 Streams-1.12-0.4.9
+mods: 1.12.2 Farseek-1.12-2.5.1
+world: minecraft:flat
+failures: all
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /fill -12 148 -4 12 148 12 minecraft:smooth_stone
+cmd /tp @s 0.5 149 0.5 0 25
+cmd /setblock 1 149 3 minecraft:coal_ore
+cmd /setblock -1 149 3 minecraft:stone
+wait 40
+expect ^MODS true true true true true$ :: (function(){var L=Java.type('legacyconnector.v1_12_2.net.minecraftforge.fml.common.Loader');return 'MODS '+['gamestages','orestages','buildcraftcore','streams','farseek'].map(function(i){return L.isModLoaded(i)}).join(' ')})()
+js face=function(){var B=Java.type('net.minecraft.world.level.block.Blocks'),s=B.COAL_ORE.defaultBlockState(),r='none';mc.executeBlocking(function(){var q=mc.getBlockRenderer().getBlockModel(s).getQuads(s,Java.type('net.minecraft.core.Direction').NORTH,Java.type('net.minecraft.util.RandomSource').create(0),Java.type('net.neoforged.neoforge.client.model.data.ModelData').EMPTY,null);if(q.size()>0)r=''+q.get(0).getSprite().contents().name()});return r}; 'ready'
+expect ^BEFORE minecraft:block/coal_ore$ :: 'BEFORE '+face()
+js (function(){var A=Java.type('net.darkhax.orestages.api.OreTiersAPI'),B=Java.type('legacyconnector.v1_12_2.net.minecraft.init.Blocks'),f=null;Java.from(A.class.getMethods()).forEach(function(m){if(m.getName()=='addReplacement'&&m.getParameterCount()==4&&m.getParameterTypes()[1].getSimpleName()=='Block')f=m});f.invoke(null,'miner',B.COAL_ORE,B.STONE,false);mc.execute(function(){mc.reloadResourcePacks()});return 'asked'})()
+wait 300
+expect within 60 ^WITHOUT minecraft:block/stone$ :: 'WITHOUT '+face()
+wait 60
+shot stages1122-ores-hidden
+cmd /gamestage add @s miner
+wait 60
+expect within 20 ^WITH minecraft:block/coal_ore$ :: 'WITH '+face()
+shot stages1122-ores-seen
+expect ^RIVERS [1-9]\d* placed$ :: (function(){var P=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),n=0;server.executeBlocking(function(){var x=-10;R.BLOCK.keySet().forEach(function(k){if(k.getNamespace()=='streams'){if(x<=10){server.overworld().setBlock(new P(x,148,7),R.BLOCK.get(k).defaultBlockState(),18);x+=2}n++}})});return 'RIVERS '+n+' placed'})()
+cmd /tp @s 0.5 150 4.5 0 45
+wait 60
+shot stages1122-river
+logabsent as a separate file system
+logabsent bakedModelStore
+logabsent NoSuchMethodError|NoSuchFieldError|AbstractMethodError|StackOverflowError

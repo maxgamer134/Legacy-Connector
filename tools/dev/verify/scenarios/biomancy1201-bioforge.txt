@@ -1,0 +1,64 @@
+# #728: opening Biomancy's Bio-Forge. Its screen fills the recipe book's collections itself (RecipeCollection.getRecipes, accessors of craftable and
+# fitsDimensions, getDisplayRecipes, isCraftable); 1.21.1's hold RecipeHolders, so the first cast threw inside init() and the next frame threw on the
+# controller init() never set. The screen opens and draws, lists recipes, marks the ones the inventory pays for, searches, and a clicked recipe reaches the
+# server's menu; then the mod's other container screens open and draw.
+failures: all
+mods: 1.20.1 biomancy-forge-1.20.1-2.9.0.1-alpha.0
+mods: 1.20.1 geckolib-forge-1.20.1-4.8.6
+wait 40
+cmd /clear @s
+expect ^placed biomancy:bio_forge$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);var BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');var RL=Java.type('net.minecraft.resources.ResourceLocation');var pos=p.blockPosition().offset(0,0,2);p.serverLevel().setBlockAndUpdate(pos,BR.BLOCK.get(RL.parse('biomancy:bio_forge')).defaultBlockState());return 'placed '+BR.BLOCK.getKey(p.serverLevel().getBlockState(pos).getBlock());}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+expect ^used (SUCCESS|CONSUME) :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var H=Java.type('net.minecraft.world.InteractionHand');var pos=mc.player.blockPosition().offset(0,0,2);var hit=new (Java.type('net.minecraft.world.phys.BlockHitResult'))(Java.type('net.minecraft.world.phys.Vec3').atCenterOf(pos),Java.type('net.minecraft.core.Direction').UP,pos,false);return 'used '+mc.gameMode.useItemOn(mc.player,H.MAIN_HAND,hit);}catch(e){return 'ERR '+e;}}})).get()
+expect ^BioForgeScreen$ :: mc.screen==null?'none':mc.screen.getClass().getSimpleName()
+wait 20
+expect ^recipes=[1-9][0-9]* craftable=0 first=BioForgingRecipe$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{function g(o,n){var f=o.getClass().getDeclaredField(n);f.setAccessible(true);return f.get(o);}var c=g(mc.screen,'recipeBook');var n=0,l=g(c,'shownRecipes');for(var i=0;i<l.size();i++)if(l.get(i).hasCraftable())n++;return 'recipes='+l.size()+' craftable='+n+' first='+Java.type('org.kylebeep.legacyconnector.v1_20_1.migrate.RecipeCollections1201').getRecipes(l.get(0),false).get(0).getClass().getSimpleName();}catch(e){return 'ERR '+e;}}})).get()
+shot bioforge
+cmd /give @s biomancy:living_flesh 1
+cmd /give @s biomancy:flesh_bits 8
+cmd /give @s biomancy:bone_fragments 5
+cmd /give @s biomancy:elastic_fibers 5
+cmd /give @s biomancy:mineral_fragment 8
+wait 20
+expect ^craftable=[1-9][0-9]* same=true$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{function k(o,n,a){for(var t=o.getClass();t!=null;t=t.getSuperclass()){var ms=t.getDeclaredMethods();for(var q=0;q<ms.length;q++)if(ms[q].getName()==n&&ms[q].getParameterCount()==a.length){ms[q].setAccessible(true);return ms[q].invoke(o,Java.to(a,'java.lang.Object[]'));}}throw 'no '+n;}function g(o,n){var f=o.getClass().getDeclaredField(n);f.setAccessible(true);return f.get(o);}var c=g(mc.screen,'recipeBook');var n=0,same=true,l=g(c,'shownRecipes');for(var i=0;i<l.size();i++){var x=l.get(i);if(!x.hasCraftable())continue;n++;var r=k(c,'getOrderedRecipes',[x]).get(0),any=false,hs=x.getRecipes();for(var j=0;j<hs.size();j++)any=any||(hs.get(j).value()===r&&x.isCraftable(hs.get(j)));same=same&&any;}return 'craftable='+n+' same='+same;}catch(e){return 'ERR '+e;}}})).get()
+# the controller searches with the text of the call before, so the word is set twice
+expect ^found=[1-9][0-9]* fewer=true$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{function k(o,n,a){for(var t=o.getClass();t!=null;t=t.getSuperclass()){var ms=t.getDeclaredMethods();for(var q=0;q<ms.length;q++)if(ms[q].getName()==n&&ms[q].getParameterCount()==a.length){ms[q].setAccessible(true);return ms[q].invoke(o,Java.to(a,'java.lang.Object[]'));}}throw 'no '+n;}function g(o,n){var f=o.getClass().getDeclaredField(n);f.setAccessible(true);return f.get(o);}var c=g(mc.screen,'recipeBook');var a=g(c,'shownRecipes').size();k(c,'updateSearchString',['decomposer']);k(c,'updateSearchString',['decomposer ']);var b=g(c,'shownRecipes').size();k(c,'updateSearchString',['']);k(c,'updateSearchString',[' ']);return 'found='+b+' fewer='+(b<a);}catch(e){return 'ERR '+e;}}})).get()
+expect ^selected$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{function k(o,n,a){for(var t=o.getClass();t!=null;t=t.getSuperclass()){var ms=t.getDeclaredMethods();for(var q=0;q<ms.length;q++)if(ms[q].getName()==n&&ms[q].getParameterCount()==a.length){ms[q].setAccessible(true);return ms[q].invoke(o,Java.to(a,'java.lang.Object[]'));}}throw 'no '+n;}function g(o,n){var f=o.getClass().getDeclaredField(n);f.setAccessible(true);return f.get(o);}var c=g(mc.screen,'recipeBook');var m=c.getClass().getDeclaredMethod('setSelectedRecipe',Java.type('java.lang.Integer').TYPE);m.setAccessible(true);m.invoke(c,Java.type('java.lang.Integer').valueOf(0));return k(c,'hasSelectedRecipe',[])?'selected':'none';}catch(e){return 'ERR '+e;}}})).get()
+wait 20
+expect ^server BioForgingRecipe$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var r=server.getPlayerList().getPlayers().get(0).containerMenu.getSelectedRecipe();return 'server '+(r==null?'none':r.getClass().getSimpleName());}catch(e){return 'ERR '+e;}}})).get()
+shot bioforge-selected
+expect ^closed$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{mc.player.closeContainer();return 'closed';}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+expect ^placed biomancy:decomposer$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);var BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');var RL=Java.type('net.minecraft.resources.ResourceLocation');var pos=p.blockPosition().offset(0,0,2);p.serverLevel().setBlockAndUpdate(pos,BR.BLOCK.get(RL.parse('biomancy:decomposer')).defaultBlockState());return 'placed '+BR.BLOCK.getKey(p.serverLevel().getBlockState(pos).getBlock());}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+expect ^used (SUCCESS|CONSUME) :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var H=Java.type('net.minecraft.world.InteractionHand');var pos=mc.player.blockPosition().offset(0,0,2);var hit=new (Java.type('net.minecraft.world.phys.BlockHitResult'))(Java.type('net.minecraft.world.phys.Vec3').atCenterOf(pos),Java.type('net.minecraft.core.Direction').UP,pos,false);return 'used '+mc.gameMode.useItemOn(mc.player,H.MAIN_HAND,hit);}catch(e){return 'ERR '+e;}}})).get()
+expect ^DecomposerScreen$ :: mc.screen==null?'none':mc.screen.getClass().getSimpleName()
+wait 20
+shot decomposer
+expect ^closed$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{mc.player.closeContainer();return 'closed';}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+expect ^placed biomancy:digester$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);var BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');var RL=Java.type('net.minecraft.resources.ResourceLocation');var pos=p.blockPosition().offset(0,0,2);p.serverLevel().setBlockAndUpdate(pos,BR.BLOCK.get(RL.parse('biomancy:digester')).defaultBlockState());return 'placed '+BR.BLOCK.getKey(p.serverLevel().getBlockState(pos).getBlock());}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+expect ^used (SUCCESS|CONSUME) :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var H=Java.type('net.minecraft.world.InteractionHand');var pos=mc.player.blockPosition().offset(0,0,2);var hit=new (Java.type('net.minecraft.world.phys.BlockHitResult'))(Java.type('net.minecraft.world.phys.Vec3').atCenterOf(pos),Java.type('net.minecraft.core.Direction').UP,pos,false);return 'used '+mc.gameMode.useItemOn(mc.player,H.MAIN_HAND,hit);}catch(e){return 'ERR '+e;}}})).get()
+expect ^DigesterScreen$ :: mc.screen==null?'none':mc.screen.getClass().getSimpleName()
+wait 20
+shot digester
+expect ^closed$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{mc.player.closeContainer();return 'closed';}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+expect ^placed biomancy:bio_lab$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);var BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');var RL=Java.type('net.minecraft.resources.ResourceLocation');var pos=p.blockPosition().offset(0,0,2);p.serverLevel().setBlockAndUpdate(pos,BR.BLOCK.get(RL.parse('biomancy:bio_lab')).defaultBlockState());return 'placed '+BR.BLOCK.getKey(p.serverLevel().getBlockState(pos).getBlock());}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+expect ^used (SUCCESS|CONSUME) :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var H=Java.type('net.minecraft.world.InteractionHand');var pos=mc.player.blockPosition().offset(0,0,2);var hit=new (Java.type('net.minecraft.world.phys.BlockHitResult'))(Java.type('net.minecraft.world.phys.Vec3').atCenterOf(pos),Java.type('net.minecraft.core.Direction').UP,pos,false);return 'used '+mc.gameMode.useItemOn(mc.player,H.MAIN_HAND,hit);}catch(e){return 'ERR '+e;}}})).get()
+expect ^BioLabScreen$ :: mc.screen==null?'none':mc.screen.getClass().getSimpleName()
+wait 20
+shot bio-lab
+expect ^closed$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{mc.player.closeContainer();return 'closed';}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+expect ^placed biomancy:storage_sac$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);var BR=Java.type('net.minecraft.core.registries.BuiltInRegistries');var RL=Java.type('net.minecraft.resources.ResourceLocation');var pos=p.blockPosition().offset(0,0,2);p.serverLevel().setBlockAndUpdate(pos,BR.BLOCK.get(RL.parse('biomancy:storage_sac')).defaultBlockState());return 'placed '+BR.BLOCK.getKey(p.serverLevel().getBlockState(pos).getBlock());}catch(e){return 'ERR '+e;}}})).get()
+wait 10
+expect ^used (SUCCESS|CONSUME) :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var H=Java.type('net.minecraft.world.InteractionHand');var pos=mc.player.blockPosition().offset(0,0,2);var hit=new (Java.type('net.minecraft.world.phys.BlockHitResult'))(Java.type('net.minecraft.world.phys.Vec3').atCenterOf(pos),Java.type('net.minecraft.core.Direction').UP,pos,false);return 'used '+mc.gameMode.useItemOn(mc.player,H.MAIN_HAND,hit);}catch(e){return 'ERR '+e;}}})).get()
+expect ^StorageSacScreen$ :: mc.screen==null?'none':mc.screen.getClass().getSimpleName()
+wait 20
+shot storage-sac
+expect ^closed$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{mc.player.closeContainer();return 'closed';}catch(e){return 'ERR '+e;}}})).get()
+logabsent RecipeHolder cannot be cast
+logabsent An exception was thrown in the code of legacy 1.20.1 mod 'biomancy'

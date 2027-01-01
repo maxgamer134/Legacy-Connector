@@ -1,0 +1,6 @@
+{"suite": "supplementaries1201-quiverreload",
+ "jars": [
+  {"line": ["1.20.1", "moonlight-1.20-2.16.14-forge"], "file": "moonlight-1.20-2.16.14-forge.jar", "project": "twkfQtEc", "version": "vtXrnGIc", "size": 1333892, "sha1": "d08b26bb219c2eeff5d3dfd30b38dbbc682c0348", "sha512": "41ef25433a505e55515b3d12cf503c01d63a631717115b200e7abe2dd06a6b39f5f2e408c7f3149ea1e81f19ab749d571598026396036dd22bf040290581a820", "url": "https://cdn.modrinth.com/data/twkfQtEc/versions/vtXrnGIc/moonlight-1.20-2.16.14-forge.jar"},
+  {"line": ["1.20.1", "supplementaries-1.20-3.1.40"], "file": "supplementaries-1.20-3.1.40.jar", "project": "fFEIiSDQ", "version": "WO9WawL8", "size": 13649917, "sha1": "bd6e8152f01d7278fbafd41941592e42faf3f69b", "sha512": "dd604361c90c7137d33bd66a52d72299bc4ffc2c3bc85db23492094c4533fb2364b40d0d7c44e0bed15fdbf6b789abb80a76f36117a557a5021168ce0aca096c", "url": "https://cdn.modrinth.com/data/fFEIiSDQ/versions/WO9WawL8/supplementaries-1.20-3.1.40.jar"}
+ ],
+ "missing": []}

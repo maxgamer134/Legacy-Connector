@@ -1,0 +1,17 @@
+# The 1.7.10 renderer of a block a piston moves (TileEntityRendererPiston), which older mods fetch from the tile entity dispatcher to draw a piston
+# caught halfway on a ship or in a schematic. Four moving pistons whose updateEntity does nothing stay at 0.4 of their move; as subclasses of the
+# vanilla tile entity they are drawn through the legacy dispatcher (LegacyMovingPiston1710), not by the modern renderer. Any 1.7.10 mod will do.
+# judge: left to right a gold block pushed east and a log pushed up, both 0.6 of a block short of the next cell; a piston pulling its head in from
+# the east and a sticky one from above, each with its base in the cell, the head and its rod apart from it, normal textures, nothing black or magenta.
+mods: 1.7.10 AbyssalCraft-1.7.10-1.9.1.3
+wait 40
+cmd /time set 6000
+cmd /tp @s ~ ~ ~ 0 0
+wait 20
+expect ^PISTON hosted=4 renderer=TileEntityRendererPiston field0=RenderBlocks :: (function(){var out='ERR not run';mc.executeBlocking(function(){out=(function(){var r='PISTON none';try{var T=Java.type;var BP=T('net.minecraft.core.BlockPos');var MB=T('net.minecraft.world.level.block.Blocks');var D=T('net.minecraft.core.Direction');var BD=T('net.minecraft.world.level.block.DirectionalBlock');var LB=T('legacyconnector.v1_7_10.net.minecraft.init.Blocks');var TP=T('legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityPiston');var NBT=T('legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound');var W=T('legacyconnector.v1_7_10.net.minecraft.world.World');var TB=T('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge');var DR=T('legacyconnector.v1_7_10.net.minecraft.client.renderer.tileentity.TileEntityRendererDispatcher');var Frozen=Java.extend(TP,{updateEntity:function(){}});var w=W.mcc$wrap(mc.level);var base=mc.player.blockPosition();var n=0;var rows=[[LB.gold_block,0,true,false,D.EAST],[LB.log,0,true,false,D.UP],[LB.piston,5,false,true,D.EAST],[LB.sticky_piston,1,false,true,D.UP]];for(var i=0;i<rows.length;i++){var q=rows[i];var at=base.offset(-5+3*i,1,6);mc.level.setBlock(at,MB.MOVING_PISTON.defaultBlockState().setValue(BD.FACING,q[4]),2);var te=new Frozen(q[0],q[1],q[4].get3DDataValue(),q[2],q[3]);var t=new NBT();te.writeToNBT(t);t.setFloat('progress',0.4);te.readFromNBT(t);var f=TP.class.getDeclaredField('shouldHeadBeRendered');f.setAccessible(true);f.setBoolean(te,q[3]);TB.setAt(w,at,te);var be=mc.level.getBlockEntity(at);if(be!=null&&be.legacy&&be.legacy()==te)n++;}var rd=DR.instance.getSpecialRendererByClass(TP.class);r='PISTON hosted='+n+' renderer='+(rd==null?'none':rd.getClass().getSimpleName())+' field0='+(rd==null?'-':rd.getClass().getDeclaredFields()[0].getType().getSimpleName());}catch(x){r='PISTON err '+x;}log.info(r);return r;})();});return out;})()
+wait 20
+shot piston-tile-front
+look 25 20
+wait 10
+shot piston-tile-side
+logabsent TileEntityRendererPiston.*failed

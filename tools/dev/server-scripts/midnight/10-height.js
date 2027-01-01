@@ -1,5 +1,5 @@
 var res = "";
-WB = T("org.kylepitcock.legacyconnector.v1_12_2.bridge.WorldBridge1122");
+WB = T("org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122");
 LBP = T("legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos");
 function lbp(a, b, c) { var I = Java.type("int").class; return LBP.class.getConstructor(I, I, I).newInstance(java.lang.Integer.valueOf(a), java.lang.Integer.valueOf(b), java.lang.Integer.valueOf(c)); }
 var md = null;

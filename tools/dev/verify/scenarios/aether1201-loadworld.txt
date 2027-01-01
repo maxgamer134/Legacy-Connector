@@ -1,0 +1,10 @@
+# The Aether 1.20.1 hooks WorldSelectionList$WorldListEntry.loadWorld() (HEAD): when its title-screen world preview shows the world being opened,
+# it closes the preview first. 1.21.1 has no loadWorld (joinWorld opens the world itself), so the handler had no target and was dropped. The layer
+# puts loadWorld back (empty) and asks it right before joinWorld's WorldOpenFlows.openWorld call: the Aether's handler is merged into the class again.
+mods: 1.20.1 aether-1.20.1-1.5.2-neoforge
+mods: 1.20.1 curios-forge-5.14.1
+title
+wait 20
+expect ^put back private void loadWorld\(\)$ :: (function(){var m=Java.type('net.minecraft.client.gui.screens.worldselection.WorldSelectionList$WorldListEntry').class.getDeclaredMethod('loadWorld');return 'put back '+Java.type('java.lang.reflect.Modifier').toString(m.getModifiers())+' void '+m.getName()+'()';})()
+expect ^handlers layer=1 aether=1$ :: (function(){var ms=Java.type('net.minecraft.client.gui.screens.worldselection.WorldSelectionList$WorldListEntry').class.getDeclaredMethods();var l=0,a=0;for(var i=0;i<ms.length;i++){var n=ms[i].getName();if(/beforeOpenWorld$/.test(n))l++;else if(/\$loadWorld$/.test(n))a++;}return 'handlers layer='+l+' aether='+a;})()
+logabsent WorldListEntry.*(InvalidInjectionException|InvalidMixinException|no target|not found)|loadWorld\(\)V.*(drop|missing)

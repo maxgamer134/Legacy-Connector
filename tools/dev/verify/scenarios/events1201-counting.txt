@@ -1,0 +1,253 @@
+# The events of the Forge 1.20.1 API, counted per side by a test mod of our own built on the runner (tools/dev/verify/gen_events_mod.py), against what Forge posted.
+# judge: the player rides a pig in the riding picture.
+mods: 1.20.1 lctestevents1201-1.0
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /fill -20 149 -20 20 149 8 minecraft:stone
+cmd /fill -6 150 -6 6 156 6 minecraft:air
+cmd /tp @s 0.5 150 -1.5 0 0
+wait 40
+cmd /gamemode survival @s
+cmd /clear @s
+wait 10
+slot 0
+js lcT=Java.type; lcSY=lcT("java.lang.System"); lcClear=function(){lcSY.clearProperty("lcev");lcSY.clearProperty("lcexp");lcSY.clearProperty("lcallow");["lcspeed","lcharvest","lccancel","lcfuel","lchide"].forEach(function(k){lcSY.clearProperty(k);});return 1;}; lcOn=function(f){var o="";server.executeBlocking(function(){try{o=String(f(server.getPlayerList().getPlayers().get(0)));}catch(x){o="failed "+x;}});return o;}; lcPick=function(re){var p=new RegExp(re),m={};String(lcSY.getProperty("lcev","")).split(";").forEach(function(s){if(s&&p.test(s))m[s]=(m[s]||0)+1;});return "EV "+Object.keys(m).sort().map(function(k){return k+"="+m[k];}).join(" ");}; "ready"
+# tick events: each phase of each kind, on the sides Forge 1.20.1 posted them
+js lcSY.clearProperty("lcev"); 1
+wait 30
+expect ^EV C:ClientTick\.END=1 C:ClientTick\.START=1 C:LevelTick\.END=1 C:LevelTick\.START=1 C:PlayerTick\.END=1 C:PlayerTick\.START=1 C:RenderTick\.END=1 C:RenderTick\.START=1 S:LevelTick\.END=1 S:LevelTick\.START=1 S:PlayerTick\.END=1 S:PlayerTick\.START=1 S:ServerTick\.END=1 S:ServerTick\.START=1$ :: lcPick("Tick")
+# right clicks on a block that takes nothing, then into the air
+cmd /setblock 0 151 0 minecraft:obsidian
+cmd /item replace entity @s weapon.mainhand with minecraft:air
+cmd /item replace entity @s weapon.offhand with minecraft:air
+wait 10
+js lcSY.clearProperty("lcev"); 1
+button 1 2
+wait 30
+expect ^EV C:RightBlock=2 S:RightBlock=2$ :: lcPick("Right|Left")
+cmd /item replace entity @s weapon.mainhand with minecraft:stick
+cmd /item replace entity @s weapon.offhand with minecraft:air
+wait 10
+js lcSY.clearProperty("lcev"); 1
+button 1 2
+wait 30
+expect ^EV C:RightBlock=2 C:RightItem=1 S:RightBlock=2 S:RightItem=1$ :: lcPick("Right|Left")
+cmd /setblock 0 151 0 minecraft:air
+look 0 -80
+cmd /item replace entity @s weapon.mainhand with minecraft:air
+cmd /item replace entity @s weapon.offhand with minecraft:air
+wait 10
+js lcSY.clearProperty("lcev"); 1
+button 1 2
+wait 30
+expect ^EV C:RightEmpty=2$ :: lcPick("Right|Left")
+cmd /item replace entity @s weapon.mainhand with minecraft:stick
+cmd /item replace entity @s weapon.offhand with minecraft:air
+wait 10
+js lcSY.clearProperty("lcev"); 1
+button 1 2
+wait 30
+expect ^EV C:RightEmpty=1 C:RightItem=1 S:RightItem=1$ :: lcPick("Right|Left")
+# a block broken by holding: the experience is the block's, and the one a subscriber sets is dropped
+look 0 0
+cmd /setblock 0 151 0 minecraft:diamond_ore
+cmd /item replace entity @s weapon.mainhand with minecraft:iron_pickaxe
+cmd /item replace entity @s weapon.offhand with minecraft:air
+wait 10
+js lcOn(function(p){p.totalExperience=0;return 1;})
+js lcSY.clearProperty("lcev"); 1
+js lcSY.setProperty("lcexp","40"); 1
+button 0 40
+wait 30
+expect ^EV S:Break\.xp=1$ :: lcPick("Break\\.")
+wait 80
+expect ^XP 40 air true$ :: lcOn(function(p){return "XP "+p.totalExperience+" air "+server.overworld().getBlockState(new (lcT("net.minecraft.core.BlockPos"))(0,151,0)).isAir();})
+js lcClear()
+# riders get their living tick
+cmd /tp @s 0.5 150 -1.5 0 20
+cmd /clear @s
+wait 20
+js lcSY.clearProperty("lcev"); 1
+cmd /summon minecraft:pig 0.5 150 3 {NoAI:1b,Passengers:[{id:"minecraft:pig",NoAI:1b}]}
+wait 30
+expect ^EV C:Rider=1 S:Rider=1$ :: lcPick("Rider")
+cmd /kill @e[type=!player]
+cmd /summon minecraft:pig 0.5 150 0 {NoAI:1b}
+wait 20
+js lcSY.clearProperty("lcev"); 1
+cmd /ride @s mount @e[type=minecraft:pig,limit=1]
+wait 30
+expect ^EV C:PlayerRider=1 S:PlayerRider=1$ :: lcPick("PlayerRider")
+shot events1201-counting-riding
+cmd /ride @s dismount
+cmd /kill @e[type=!player]
+cmd /tp @s 0.5 150 -1.5 0 20
+wait 60
+# hits, death, drops, join, pickup
+js lcSY.clearProperty("lcev"); 1
+cmd /summon minecraft:pig 0.5 150 3 {NoAI:1b}
+wait 30
+expect ^EV C:Join=1 S:Join=1$ :: lcPick(".:Join$")
+js lcSY.clearProperty("lcev"); 1
+expect ^PIG$ :: lcOn(function(p){var r="none";server.overworld().getAllEntities().forEach(function(e){if(String(e.getType()).indexOf("pig")>=0){e.hurt(e.damageSources().generic(),3);e.hurt(e.damageSources().generic(),3);e.hurt(e.damageSources().generic(),5);r="PIG";}});return r;})
+wait 30
+expect ^EV S:Attack=3 S:Hurt\.2=1 S:Hurt\.3=1$ :: lcPick("^S:(Attack|Hurt)")
+js lcSY.clearProperty("lcev"); 1
+expect ^PIG$ :: lcOn(function(p){var r="none";server.overworld().getAllEntities().forEach(function(e){if(String(e.getType()).indexOf("pig")>=0){e.hurt(e.damageSources().generic(),100);r="PIG";}});return r;})
+wait 60
+expect ^EV C:Death=1 S:Death=1 S:Drops=1$ :: lcPick("Death|Drops")
+cmd /clear @s
+js lcSY.clearProperty("lcev"); 1
+cmd /summon minecraft:item 0.5 150 -1.5 {Item:{id:"minecraft:dirt",count:5},PickupDelay:0s}
+wait 30
+expect ^EV S:AskPickup=1 S:Pickup=1$ :: lcPick("Pickup")
+# crafting and smelting
+cmd /clear @s
+cmd /give @s minecraft:oak_log 2
+wait 20
+js var c=mc.player.containerMenu.containerId,CT=lcT("net.minecraft.world.inventory.ClickType");mc.gameMode.handleInventoryMouseClick(c,36,0,CT.PICKUP,mc.player); 1
+wait 5
+js var c=mc.player.containerMenu.containerId,CT=lcT("net.minecraft.world.inventory.ClickType");mc.gameMode.handleInventoryMouseClick(c,1,0,CT.PICKUP,mc.player); 1
+wait 20
+js lcSY.clearProperty("lcev"); 1
+js var c=mc.player.containerMenu.containerId,CT=lcT("net.minecraft.world.inventory.ClickType");mc.gameMode.handleInventoryMouseClick(c,0,0,CT.QUICK_MOVE,mc.player); 1
+wait 30
+expect ^EV C:Crafted=1 S:Crafted=2$ :: lcPick("Crafted")
+# an ingot taken out of a furnace by a click
+cmd /clear @s
+cmd /setblock 0 150 1 minecraft:furnace{Items:[{Slot:2b,id:"minecraft:iron_ingot",count:3}]}
+cmd /tp @s 0.5 150 -1.5 0 30
+wait 20
+button 1 2
+wait 20
+expect Furnace :: "screen "+(mc.screen==null?"none":mc.screen.getClass().getSimpleName())+" menu "+mc.player.containerMenu.getClass().getSimpleName()+" at "+mc.hitResult.getLocation()
+js lcSY.clearProperty("lcev"); 1
+js var c=mc.player.containerMenu.containerId,CT=lcT("net.minecraft.world.inventory.ClickType");mc.gameMode.handleInventoryMouseClick(c,2,0,CT.PICKUP,mc.player); 1
+wait 30
+expect ^EV C:Smelted=1 S:Smelted=1$ :: lcPick("Smelted")
+js mc.player.closeContainer(); 1
+cmd /setblock 0 150 1 minecraft:air
+# death, respawn and a dimension change
+cmd /gamerule keepInventory true
+cmd /give @s minecraft:dirt 3
+wait 20
+js lcSY.clearProperty("lcev"); 1
+cmd /kill @s
+wait 40
+js mc.player.respawn(); 1
+wait 80
+expect ^EV S:Clone=1 S:Death=1 S:Drops=1 S:JoinPlayer=1 S:Respawn=1$ :: lcPick("^S:(Clone|Death|JoinPlayer|Respawn|Drops)")
+js lcSY.clearProperty("lcev"); 1
+cmd /gamemode creative @s
+cmd /execute in minecraft:the_nether run tp @s 0 100 0
+wait 100
+expect ^EV S:Changed=1 S:JoinPlayer=1$ :: lcPick("^S:(Changed|JoinPlayer|Respawn|Clone)")
+cmd /execute in minecraft:overworld run tp @s 0.5 150 -1.5 0 0
+wait 100
+# bone meal (ALLOW: the handler did the work, one item is used all the same) and bucket
+cmd /gamemode survival @s
+cmd /fill -6 150 -6 6 156 6 minecraft:air
+cmd /fill -20 149 -20 20 149 8 minecraft:stone
+cmd /tp @s 0.5 150 -1.5 0 40
+cmd /clear @s
+wait 30
+cmd /setblock 0 149 0 minecraft:farmland
+cmd /setblock 0 150 0 minecraft:wheat
+cmd /item replace entity @s weapon.mainhand with minecraft:bone_meal 5
+cmd /item replace entity @s weapon.offhand with minecraft:air
+wait 10
+js lcSY.clearProperty("lcev"); 1
+js lcSY.setProperty("lcallow","1"); 1
+button 1 2
+wait 30
+expect ^EV C:Bonemeal=1 S:Bonemeal=1$ :: lcPick("Bonemeal")
+expect ^held 4$ :: lcOn(function(p){return "held "+p.getMainHandItem().getCount();})
+js lcClear()
+cmd /setblock 0 150 0 minecraft:air
+cmd /setblock 0 149 0 minecraft:water
+cmd /item replace entity @s weapon.mainhand with minecraft:bucket
+cmd /item replace entity @s weapon.offhand with minecraft:air
+wait 10
+js lcSY.clearProperty("lcev"); 1
+button 1 2
+wait 30
+expect ^EV C:Bucket=1 S:Bucket=1$ :: lcPick("Bucket")
+# break speed and harvest check: a subscriber's values reach the block (both sides ask the speed)
+cmd /setblock 0 149 0 minecraft:stone
+cmd /tp @s 0.5 150 -1.5 0 0
+cmd /setblock 0 151 0 minecraft:obsidian
+cmd /item replace entity @s weapon.mainhand with minecraft:air
+cmd /item replace entity @s weapon.offhand with minecraft:air
+wait 10
+js lcSY.clearProperty("lcev"); 1
+js lcSY.setProperty("lcspeed","10000"); 1
+button 0 8
+wait 30
+expect ^EV C:BreakSpeed=1 S:BreakSpeed=1$ :: lcPick("BreakSpeed")
+expect ^air true$ :: lcOn(function(p){return "air "+server.overworld().getBlockState(new (lcT("net.minecraft.core.BlockPos"))(0,151,0)).isAir();})
+cmd /kill @e[type=!player]
+cmd /clear @s
+cmd /setblock 0 151 0 minecraft:diamond_ore
+js lcSY.clearProperty("lcev"); 1
+js lcSY.setProperty("lcharvest","1"); 1
+button 0 8
+wait 60
+expect ^EV S:Harvest=1$ :: lcPick("^S:Harvest")
+expect ^air true$ :: lcOn(function(p){return "air "+server.overworld().getBlockState(new (lcT("net.minecraft.core.BlockPos"))(0,151,0)).isAir();})
+expect ^diamonds 1$ :: lcOn(function(p){var n=0;p.getInventory().items.forEach(function(s){if(String(s.getItem())=="minecraft:diamond")n+=s.getCount();});server.overworld().getAllEntities().forEach(function(e){if(String(e.getType()).indexOf("item")>=0&&String(e.getItem().getItem())=="minecraft:diamond")n+=e.getItem().getCount();});return "diamonds "+n;})
+js lcClear()
+# a placed block a subscriber cancels stays away and in the hand; the next one is placed
+cmd /tp @s 0.5 150 -1.5 0 50
+wait 20
+cmd /item replace entity @s weapon.mainhand with minecraft:stone 5
+cmd /item replace entity @s weapon.offhand with minecraft:air
+wait 10
+js lcSY.clearProperty("lcev"); 1
+js lcSY.setProperty("lccancel","1"); 1
+button 1 2
+wait 30
+expect ^EV S:Place=1$ :: lcPick("Place")
+expect ^held 5$ :: lcOn(function(p){return "held "+p.getMainHandItem().getCount();})
+js lcClear()
+js lcSY.clearProperty("lcev"); 1
+button 1 2
+wait 30
+expect ^EV S:Place=1$ :: lcPick("Place")
+expect ^held 4$ :: lcOn(function(p){return "held "+p.getMainHandItem().getCount();})
+# fuel burn time set by a subscriber, and Forge's name of the dungeon chest table's first pool
+js lcSY.setProperty("lcfuel","1234"); 1
+expect ^burn 1234$ :: lcOn(function(p){return "burn "+new (lcT("net.minecraft.world.item.ItemStack"))(lcT("net.minecraft.world.item.Items").STICK).getBurnTime(lcT("net.minecraft.world.item.crafting.RecipeType").SMELTING);})
+js lcClear()
+expect ^main$ :: String(lcSY.getProperty("lcloot"))
+# client events: keys, mouse buttons, screens (a closing screen has its event up to 1.18.2)
+cmd /tp @s 0.5 150 -1.5 0 0
+wait 20
+js lcSY.clearProperty("lcev"); 1
+holdkey key.jump 3
+wait 30
+expect ^EV C:Key\.0=1 C:Key\.1=1$ :: lcPick("Key")
+js lcSY.clearProperty("lcev"); 1
+button 2 2
+wait 30
+expect ^EV C:Mouse\.0=1 C:Mouse\.1=1$ :: lcPick("Mouse")
+js lcSY.clearProperty("lcev"); 1
+inv
+wait 10
+close
+wait 30
+expect ^EV C:Draw=1 C:Init=1 C:Open\.screen=1$ :: lcPick("Open|Init|Draw")
+# the HUD elements a subscriber is asked about, then the experience element cancelled: its bar and its number are gone
+cmd /xp set @s 27 levels
+cmd /xp set @s 5 points
+wait 30
+js lcSY.clearProperty("lcev"); 1
+wait 20
+js lcPick("^C:Hud")
+js lcPick("Stage|WorldLast")
+shot events1201-counting-hud
+js lcSY.setProperty("lchide","minecraft:experience_bar"); 1
+wait 20
+shot events1201-counting-hud-no-experience
+js lcClear()

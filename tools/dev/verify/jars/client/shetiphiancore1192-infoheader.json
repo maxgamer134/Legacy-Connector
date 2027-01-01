@@ -1,0 +1,5 @@
+{"suite": "shetiphiancore1192-infoheader",
+ "jars": [
+  {"line": ["1.19.2", "shetiphiancore-forge-1.19"], "file": "shetiphiancore-forge-1.19-3.11.13.jar", "project": "oX7uP2kS", "version": "Y6RCpl7B", "size": 368780, "sha1": "3e92ebdbdefdd38e0ac8b0f74f0f944490d85f94", "sha512": "b12b5ca5dbe1aaa8cce7b00b733ba4a7f226dad4a7248113cf4d52d54d9e96a6e606a492eec41eb4f282b359a605f4424eb5d4b4bbf97e745d5eeba910a6621e", "url": "https://cdn.modrinth.com/data/oX7uP2kS/versions/Y6RCpl7B/shetiphiancore-forge-1.19-3.11.13.jar"}
+ ],
+ "missing": []}

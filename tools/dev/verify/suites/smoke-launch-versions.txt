@@ -1,0 +1,24 @@
+# STARTUP SMOKE (d): one small mod per mods/<version>/ folder, put directly into mods/ (the layer sorts them) and started twice on the same folder.
+# Catches a folder the scan does not read after sorting (mods/1.15.2 before 0.6.1) and anything that differs between a first and a second launch.
+# The jars are pinned; they lie in the gitignored test-mods-launch/ of the main checkout. 1.7.2 is never sorted: verify.sh puts it into mods/1.7.2.
+# launches: 2
+# place: root
+1.2.5 Backpack_SERVER_1-2-5.zip
+1.3.2 Timber_1.3.2.zip
+1.4.7 Drogtor-1.4-1.0.jar
+1.5.2 More_Swords_Mod_2.4.4_For_1.5.2.jar
+1.6.4 Evoc_1.0.0a.jar
+1.7.2 SimpleRecycling-1.7.2-58.0.0.jar
+1.7.10 IronChest-6.2.0.jar
+1.8.9 Chameleon-1.8.9-1.1.5.jar
+1.9.4 Bookshelf-1.9.4-1.2.3.279.jar
+1.10.2 MCMultiPart-1.4.0-universal.jar
+1.11.2 ToughAsNails-1.11.2-2.1.0.65-universal.jar
+1.12.2 AutoRegLib-1.3-32.jar
+1.15.2 BetterBurning-1.15.2-1.3.4.jar
+1.16.5 simplylight-1.16.5-1.4.0-build.24.jar
+1.17.1 fullstackwatchdog-1.0.1+1.19.2-forge.jar
+1.18.2 everythingcopper-1.18.2-0.1.1.0.jar
+1.19.2 mcore-1.19.2-1.0.3.1.jar
+1.20.1 [1.20.1][forge47.1.0]mod_StorageBox_v3.2.5.jar
+b1.7.3 glowstone_seeds_1-0_1-7-3_into_mods_folder.zip

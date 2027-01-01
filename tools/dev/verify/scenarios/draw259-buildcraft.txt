@@ -1,0 +1,40 @@
+# KyleBeep/Legacy-Connector#259, BuildCraft 8.0.0 (1.12.2): the filter items have missing textures; the placed creative engine shows a command block's texture.
+# judge: -items: no magenta slot, the filters and engines each have their own picture; -engines: the creative engine has an orange base and a black trunk, the others a blue striped trunk.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh draw259-buildcraft
+failures: all
+mods: 1.12.2 buildcraft-all-8.0.0
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -14 148 -6 14 148 14 minecraft:stone
+cmd /fill -14 149 -6 14 156 14 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+wait 60
+js dS=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p.serverLevel(),p));}catch(e){o='error '+e;}});log.info('DRAW '+o);return o;}; 'ready'
+js dReg=Java.type('net.minecraft.core.registries.BuiltInRegistries');dRL=Java.type('net.minecraft.resources.ResourceLocation');dHand=Java.type('net.minecraft.world.InteractionHand').MAIN_HAND;dPos=Java.type('net.minecraft.core.BlockPos');dIds=function(r,re){var l=[];var it=r.keySet().iterator();while(it.hasNext()){var k=String(it.next().toString());if(re.test(k))l.push(k);}l.sort();return l;}; 'ready'
+js dRow=function(re,z,n){return dS(function(w,p){var l=dIds(dReg.BLOCK,re);for(var i=0;i<l.length&&i<n;i++)w.setBlock(new dPos(-n+i*2,149,z),dReg.BLOCK.get(dRL.parse(l[i])).defaultBlockState(),3);return 'ROW '+Math.min(n,l.length)+' of '+l.length+' '+l.slice(0,n).join(' ');});}; 'ready'
+js dTab=function(re){return String(mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var l=[];try{Java.type('net.minecraft.world.item.CreativeModeTabs').tryRebuildTabContents(mc.level.enabledFeatures(),true,mc.level.registryAccess());var seen={};dReg.CREATIVE_MODE_TAB.forEach(function(t){if(String(t.getType())!='CATEGORY')return;t.getDisplayItems().forEach(function(s){var k=dReg.ITEM.getKey(s.getItem()).toString();if(!re.test(k))return;var c=k+' '+s.getComponentsPatch();if(seen[c])return;seen[c]=1;l.push(s.copy());});});dList=l;return 'LISTED '+l.length;}catch(e){return 'error '+e;}}})).get());}; 'ready'
+js dMiss=function(){return String(mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){var ds=[null].concat(Java.from(Java.type('net.minecraft.core.Direction').values())),R=Java.type('net.minecraft.util.RandomSource'),F=Java.type('java.lang.Float'),ms=mc.getModelManager().getMissingModel().getParticleIcon(),bad=[],own=0,none=0;var miss=function(q){var v=q.getVertices(),w=v.length/4,u=0,t=0;for(var c=0;c<4;c++){u+=F.intBitsToFloat(v[c*w+4])/4;t+=F.intBitsToFloat(v[c*w+5])/4;}return u>=ms.getU0()&&u<=ms.getU1()&&t>=ms.getV0()&&t<=ms.getV1();};dList.forEach(function(s){var name=dReg.ITEM.getKey(s.getItem())+' '+s.getHoverName().getString();try{var m=mc.getItemRenderer().getModel(s,mc.level,mc.player,0);if(m.isCustomRenderer()){own++;return;}var n=0,b=false;ds.forEach(function(d){var it=m.getQuads(null,d,R.create(1)).iterator();while(it.hasNext()){n++;if(miss(it.next()))b=true;}});if(n==0)none++;if(b)bad.push(name);if(n==0)bad.push(name+' (no quads)');}catch(e){bad.push(name+' '+e);}});log.info('DRAW missing: '+bad.slice(0,120).join(', '));return 'CHECKED '+dList.length+' missing '+bad.length+' own renderer '+own+' '+bad.slice(0,8).join(', ');}})).get());}; 'ready'
+js dFill=function(){return dS(function(w,p){var n=Math.min(36,dList.length);for(var i=0;i<36;i++)p.getInventory().setItem(i,i<n?dList[Math.floor(i*dList.length/n)].copy():Java.type('net.minecraft.world.item.ItemStack').EMPTY);return 'FILLED '+n;});}; 'ready'
+expect ^LISTED [1-9][0-9]+ :: dTab(/^buildcraft[a-z]*:/)
+expect ^CHECKED [1-9][0-9]* missing 0 :: dMiss()
+expect ^LISTED [1-9][0-9]* :: dTab(/^buildcraft[a-z]*:.*(filter|lens|engine|gate|wrench)/)
+expect ^CHECKED [1-9][0-9]* missing 0 :: dMiss()
+expect ^FILLED [1-9] :: dFill()
+wait 10
+cmd /gamemode survival @s
+wait 5
+inv
+wait 20
+shot draw259-items
+js mc.setScreen(null); 'closed'
+cmd /gamemode creative @s
+expect ^ENGINES [3-9] :: dS(function(w,p){var b=dReg.BLOCK.get(dRL.parse('buildcraftcore:engine')),n=0,ps=b.getStateDefinition().getProperty('meta');for(var i=0;i<4;i++){var st=b.defaultBlockState();if(ps!=null)st=st.setValue(ps,Java.type('java.lang.Integer').valueOf(i));if(w.setBlock(new dPos(-3+i*2,149,5),st,3))n++;}return 'ENGINES '+n;})
+wait 20
+cmd /tp @s 0.5 150 1.5 0 20
+wait 20
+shot draw259-engines

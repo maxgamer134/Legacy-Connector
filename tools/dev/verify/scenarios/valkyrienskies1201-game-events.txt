@@ -1,0 +1,21 @@
+# Valkyrien Skies 2.4.11 (1.20.1) wraps the whole of GameEventDispatcher.post (@WrapMethod) so that the listeners on ships hear game events. The method
+# takes the event's holder since 1.20.5: the handler gets the event out of it and its Operation call gives the holder back. Both the handler and the
+# wrapper of the new parameters are in the game's class, and a sculk sensor of the world still hears an event that goes through them.
+# Not covered: a sensor on a ship. kff-open-reflect is Kotlin for Forge 5.13.0 whose kotlin-reflect exports its internal package (the mod does not start
+# with the released jar).
+# Run quiet and off the system drive, e.g.
+#   SEARCH_EXTRA="<test jars>" VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh valkyrienskies1201-game-events
+mods: 1.20.1 valkyrienskies-120-2.4.11
+mods: . kff-open-reflect
+wait 40
+cmd /gamemode creative @s
+cmd /tp @s 0 151 -4
+cmd /setblock 0 150 -4 minecraft:stone
+cmd /setblock 0 150 0 minecraft:sculk_sensor
+wait 40
+expect ^wrapped [2-9]$ :: (function(){ try { var ms=Java.type('java.lang.Class').forName('net.minecraft.world.level.gameevent.GameEventDispatcher').getDeclaredMethods(); var n=0; for (var i=0;i<ms.length;i++) if (String(ms[i].getName()).indexOf('visitShipListeners')>=0 && String(ms[i].getName()).indexOf('lambda')<0) n++; return 'wrapped '+n; } catch (e) { return 'failed: '+e; } })()
+expect ^fired$ :: (function(){ try { var P=Java.type('net.minecraft.core.BlockPos'); server.execute(function(){ server.overworld().gameEvent(null, Java.type('net.minecraft.world.level.gameevent.GameEvent').BLOCK_PLACE, new P(3,150,0)); }); return 'fired'; } catch (e) { return 'failed: '+e; } })()
+expect within 5 ^sensor (active|cooldown)$ :: (function(){ try { var P=Java.type('net.minecraft.core.BlockPos'); return 'sensor '+String(server.overworld().getBlockState(new P(0,150,0)).getValue(Java.type('net.minecraft.world.level.block.SculkSensorBlock').PHASE)).toLowerCase(); } catch (e) { return 'failed: '+e; } })()
+logabsent InvalidInjectionException
+logabsent MixinTransformerError
+shot valkyrienskies1201-game-events

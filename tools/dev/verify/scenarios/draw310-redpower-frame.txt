@@ -1,0 +1,54 @@
+# KyleBeep/Legacy-Connector#310, RedPower 2.0pr6 (1.4.7): after a few moves of a frame the cobblestone covers show dirt on top, in the world and the inventory; frame motors are seen twice while moving.
+# A motor pushes a frame that carries a second motor and cobblestone, four times to and fro, by the motor's own pickFrame; the moved blocks are counted on both sides.
+# judge: -before, -moving and -after: two motors on the ground and one on the frame, never a fourth; -moving stands between two cells, nothing is left in the cell it came from. -after looks like -before. Side 4 is x-1, side 5 is x+1.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh draw310-redpower-frame
+failures: all
+mods: 1.4.7 RedPowerCore-2.0pr6
+mods: 1.4.7 RedPowerMechanical-2.0pr6
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -14 148 -6 14 148 14 minecraft:stone
+cmd /fill -14 149 -6 14 156 14 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+wait 60
+js dPos=Java.type('net.minecraft.core.BlockPos'); 'ready'
+js dS=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p.serverLevel(),p));}catch(e){o='error '+e;}});log.info('DRAW '+o);return o;}; 'ready'
+js dMotor=function(p){var T=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge');return T.viewOf(p);}; 'ready'
+js dField=function(t,n,v){var c=t.getClass();while(c!=null){try{var f=c.getDeclaredField(n);f.setAccessible(true);if(v!==undefined)f.set(t,v);return f.get(t);}catch(e){c=c.getSuperclass();}}return 'none';}; 'ready'
+js dMove=function(r,x){return dS(function(w,p){var t=dMotor(w.getBlockEntity(new dPos(x,149,6)));if(t==null)return 'NO MOTOR';var I=Java.type('java.lang.Integer'),B=Java.type('java.lang.Boolean');dField(t,'Rotation',I.valueOf(r));var m=t.getClass().getDeclaredMethod('pickFrame');m.setAccessible(true);m.invoke(t);dField(t,'Active',B.TRUE);t.updateBlock();return 'MOVE '+dField(t,'MovePos')+' side '+dField(t,'MoveDir');});}; 'ready'
+js dCount=function(){var f=function(w){var n={m:0,f:0,c:0,v:0};for(var x=-5;x<=5;x++)for(var y=149;y<=153;y++)for(var z=2;z<=9;z++){var s=String(w.getBlockState(new dPos(x,y,z)));if(/redpowermachine:machine/.test(s))n.m++;else if(/redpowermachine:frame.*meta=1[^0-9]/.test(s))n.v++;else if(/redpowermachine:frame/.test(s))n.f++;else if(/cobblestone/.test(s))n.c++;}return 'motors '+n.m+' frames '+n.f+' stones '+n.c+' moving '+n.v;};var a=dS(function(w,p){return f(w);}),b='';mc.executeBlocking(function(){b=f(mc.level);});return a==b?'SAME '+a:'DIFFER server '+a+' client '+b;}; 'ready'
+cmd /setblock 0 149 6 redpowermachine:machine[meta=7]
+cmd /setblock 0 150 6 redpowermachine:frame[meta=0]
+cmd /setblock 0 151 6 redpowermachine:machine[meta=7]
+cmd /setblock 0 150 5 minecraft:cobblestone
+cmd /tp @s 0.5 151 1.5 0 15
+wait 40
+cmd /setblock -1 149 6 redpowermachine:machine[meta=7]
+wait 20
+expect ^SAME motors 3 frames 1 stones 1 moving 0 :: dCount()
+shot draw310-before
+expect ^MOVE :: dMove(0,0)
+wait 8
+shot draw310-moving
+js dCount()
+wait 40
+expect ^SAME motors 3 frames 1 stones 1 moving 0 :: dCount()
+expect ^MOVE :: dMove(2,-1)
+wait 8
+wait 40
+expect ^SAME motors 3 frames 1 stones 1 moving 0 :: dCount()
+expect ^MOVE :: dMove(0,0)
+wait 8
+wait 40
+expect ^SAME motors 3 frames 1 stones 1 moving 0 :: dCount()
+expect ^MOVE :: dMove(2,-1)
+wait 8
+shot draw310-moving4
+wait 40
+expect ^SAME motors 3 frames 1 stones 1 moving 0 :: dCount()
+shot draw310-after

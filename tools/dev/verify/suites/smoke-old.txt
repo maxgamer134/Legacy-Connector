@@ -1,10 +1,10 @@
 # STARTUP SMOKE (b): one small set per old version (1.6.4, 1.5.2, 1.4.7, 1.2.5); every mod must load (the 0.5.7 alias loop that disabled The Ether 1.6.4, issue 540).
 # 1.2.5 jars need -Pmappings125 (verify.sh adds it); that run goes through Gradle.
-1.6.4 CodeChickenCore-1.6.4-0.9.0.9
-1.6.4 CodeChickenLib-universal-1.6.4-1.0.0.62
-1.6.4 CoFHCore-2.0.0.5
+# Left out since 2026-12-24: CodeChickenLib 1.6.4-1.0.0.62 is not obtainable any more (its download page is gone, no other 1.6.4 build is published),
+# and with it the 1.6.4 mods that call it: CodeChickenCore 0.9.0.9, CoFHCore 2.0.0.5 and EnderStorage 1.4.3.6. Put the four back if the jar turns up.
+# No missing method is accepted here (the baseline alone lets two pass): 1.2.5 mods ask for ItemInWorldManager.getGameMode, which the layer has to answer.
+# expect: ledger_stub_hit == 0
 1.6.4 BiomesOPlenty-universal-1.6.4-1.2.1.416
-1.6.4 EnderStorage-1.6.4-1.4.3.6
 1.6.4 Natura_mc1.6.X_2.1.14
 1.5.2 CodeChickenCore 0.8.7.3.jar
 1.5.2 Natura_1.5.2_2.1.5.1

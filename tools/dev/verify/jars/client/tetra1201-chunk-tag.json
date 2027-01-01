@@ -1,0 +1,6 @@
+{"suite": "tetra1201-chunk-tag",
+ "jars": [
+  {"line": ["1.20.1", "tetra-1.20.1"], "file": "tetra-1.20.1-6.17.0.jar", "project": "YP9DjOvN", "version": "voxpV4mH", "size": 4109300, "sha1": "3161d9dfbf0911d7896dd63b736befbc14767553", "sha512": "7396891f0c7446ab93c714a15a404211e26756b7d316c198f2f3ce2cf89bdee0bec789a64bd647cf5cd6c21ba5be09dc67193d0a90a311ee53e55c7ea4dcf558", "url": "https://cdn.modrinth.com/data/YP9DjOvN/versions/voxpV4mH/tetra-1.20.1-6.17.0.jar"},
+  {"line": ["1.20.1", "mutil-1.20.1"], "file": "mutil-1.20.1-6.3.0.jar", "project": "HWHl8Evb", "version": "ls59E7KT", "size": 100449, "sha1": "29a233bbe5b156f16bfe67e402681a490c843062", "sha512": "c66851d7a1b8ae8faed39fb2974e126433db3ca107ead21edae99788cd335700073812920648bcc2b0d30ef1712697ded050c2e0c314484c6f420d5150a0bdeb", "url": "https://cdn.modrinth.com/data/HWHl8Evb/versions/ls59E7KT/mutil-1.20.1-6.3.0.jar"}
+ ],
+ "missing": []}

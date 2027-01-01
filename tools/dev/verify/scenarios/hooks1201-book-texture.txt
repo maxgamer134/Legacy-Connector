@@ -1,0 +1,19 @@
+# 1.20.1's book screen and page buttons drew from one book texture, which a mod changes for a book with antique ink; 1.21.1 draws the arrows from sprites.
+# Run: SEARCH_EXTRA=<1.20.1 test jars> tools/dev/verify-client.sh hooks1201-book-texture
+mods: 1.20.1 supplementaries-1.20-3.1.45
+mods: 1.20.1 moonlight-1.20-2.16.40
+world: minecraft:flat
+cmd /gamemode creative @s
+cmd /fill -8 148 -8 8 148 8 minecraft:stone
+cmd /fill -8 149 -8 8 154 8 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 20
+wait 40
+
+expect ^open$ :: (function(){try{var IS=Java.type('net.minecraft.world.item.ItemStack');var C=Java.type('net.minecraft.network.chat.Component');var A=Java.type('net.minecraft.client.gui.screens.inventory.BookViewScreen$BookAccess');var a=new A(Java.type('java.util.List').of(C.literal('First page'),C.literal('Second page'),C.literal('Third page')));if(false)a['supp$setAntiqueInk'](true);var s=new (Java.type('net.minecraft.client.gui.screens.inventory.BookViewScreen'))(a);mc.setScreen(s);s.setPage(1);return 'open';}catch(e){return 'ERR '+e;}})()
+wait 10
+shot hooks1201-book
+expect ^open$ :: (function(){try{var IS=Java.type('net.minecraft.world.item.ItemStack');var C=Java.type('net.minecraft.network.chat.Component');var A=Java.type('net.minecraft.client.gui.screens.inventory.BookViewScreen$BookAccess');var a=new A(Java.type('java.util.List').of(C.literal('First page'),C.literal('Second page'),C.literal('Third page')));if(true)a['supp$setAntiqueInk'](true);var s=new (Java.type('net.minecraft.client.gui.screens.inventory.BookViewScreen'))(a);mc.setScreen(s);s.setPage(1);return 'open';}catch(e){return 'ERR '+e;}})()
+wait 10
+shot hooks1201-book-antique
+logabsent (Mixin apply for mod|InvalidInjectionException|InjectionError)[^\n]*
+logabsent (NoSuchMethodError|NoSuchFieldError|AbstractMethodError)

@@ -6,6 +6,6 @@ mods: 1.20.1 guideme-20.1.13
 mods: 1.20.1 SecurityCraft v1.10.0.1
 mods: . nvQzSEkH__Jade-1.21.1-NeoForge-15.11.0
 wait 60
-expect FORMAT \u00a79\u00a7o%s :: 'FORMAT '+Java.type('org.kylepitcock.legacyconnector.v1_20_1.migrate.JadeCompat').modNameFormat(Java.type('snownee.jade.api.config.IWailaConfig').get().getFormatting())
+expect FORMAT \u00a79\u00a7o%s :: 'FORMAT '+Java.type('org.kylebeep.legacyconnector.v1_20_1.migrate.JadeCompat').modNameFormat(Java.type('snownee.jade.api.config.IWailaConfig').get().getFormatting())
 logabsent IConfigFormatting.getModName
 logabsent Tooltip\$Line.getAlignedElements

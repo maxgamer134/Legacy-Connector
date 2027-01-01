@@ -1,0 +1,13 @@
+# KyleBeep/Legacy-Connector#316, The Betweenlands 3.9.6 (1.12.2): the Beam Origin's mirror draws its reflection inside a stencil mask. With Iris
+# installed, also without a shader pack, the reflection (burning braziers, the player) was drawn outside the mirror. Run it with and without NOPERF=1.
+# judge: a burning brazier shows inside the black mirror and nothing burns beside it; betweenlands316-looks has places where the mirror is only black.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh betweenlands316-mirror
+mods: 1.12.2 TheBetweenlands-3.9.6
+cmd /gamemode creative @s
+cmd /time set 6000
+cmd /fill 10 148 -10 44 148 18 minecraft:stone
+cmd /setblock 26 151 4 thebetweenlands:mud_tower_beam_origin
+cmd /tp @s 28.5 149 2 facing 26.5 152.2 4.5
+wait 60
+expect ^MIRROR true$ :: (function(){var BP=Java.type('net.minecraft.core.BlockPos'),s=mc.level.getBlockState(new BP(26,151,4));return 'MIRROR '+(String(s).indexOf('mud_tower_beam_origin')>=0);})()
+shot betweenlands316-mirror

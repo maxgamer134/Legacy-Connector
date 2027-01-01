@@ -9,7 +9,7 @@ import re
 import sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
-MIXINS = os.path.join(ROOT, 'src/main/java/org/kylepitcock/legacyconnector/mixin')
+MIXINS = os.path.join(ROOT, 'src/main/java/org/kylebeep/legacyconnector/mixin')
 PRIM = {'Z': 'boolean', 'I': 'int', 'J': 'long', 'F': 'float', 'D': 'double', 'V': 'void', 'B': 'byte', 'S': 'short', 'C': 'char'}
 ANN = re.compile(r'@(WrapOperation|Redirect)\s*\((.*?)\)\s*(?:@\w+(?:\([^)]*\))?\s*)*(?:private|public|protected)\s+(?:static\s+)?([\w.<>\[\], ?]+?)\s+[\w$]+\s*\(', re.S)
 

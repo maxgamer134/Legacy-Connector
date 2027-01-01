@@ -1,0 +1,79 @@
+# #751: Applied Energistics 2 rv6 (1.12.2): custom models (cables and their parts, controller, glass, drive), made when the models are baked, also after a second loading of the resources.
+# judge: -items-N: every item has its own picture, none purple and black, no plain cube where the mod has a shape; -blocks: the placed blocks like their items;
+#        -items-again and -blocks-again, after the resources were loaded again (F3+T): the same as before.
+# MISSING is a lookup of the models; the pictures decide.
+mods: 1.12.2 appliedenergistics2-rv6-stable-7
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/looks751.js").normalize().toAbsolutePath())); "loaded"
+expect ^LOADED 1 OF 1$ :: L751.loaded(["appliedenergistics2"])
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /weather clear
+cmd /gamemode creative @s
+cmd /fill -20 148 -20 20 148 20 minecraft:stone
+cmd /fill -20 149 -20 20 156 20 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+js mc.options.gamma().set(java.lang.Double.valueOf(0)); mc.options.hideGui = false; "ok"
+expect ^MISSING 0 OF [1-9] :: L751.missing("appliedenergistics2")
+expect ^PAGE 0 HAS [1-9] :: L751.fill(L751.stacks("appliedenergistics2"), 0)
+cmd /gamemode survival @s
+wait 20
+inv
+mouse 2 2
+wait 20
+shot ae2-1122-looks751-items-0
+js L751.keep("items")
+expect ^DRAWN .* ALL$ :: L751.drawn()
+close
+cmd /gamemode creative @s
+expect ^PAGE 1 HAS [1-9] :: L751.fill(L751.stacks("appliedenergistics2"), 1)
+cmd /gamemode survival @s
+wait 20
+inv
+mouse 2 2
+wait 20
+shot ae2-1122-looks751-items-1
+expect ^DRAWN .* ALL$ :: L751.drawn()
+close
+cmd /gamemode creative @s
+expect ^PAGE 2 HAS [1-9] :: L751.fill(L751.stacks("appliedenergistics2"), 2)
+cmd /gamemode survival @s
+wait 20
+inv
+mouse 2 2
+wait 20
+shot ae2-1122-looks751-items-2
+expect ^DRAWN .* ALL$ :: L751.drawn()
+close
+cmd /gamemode creative @s
+cmd /clear @s
+expect ^PLACED 9 OF 9 :: L751.row("appliedenergistics2", [/ME Controller/, /ME Controller/, /ME Controller/, /ME Drive/, /[|]ME Interface/, /[|]Quartz Glass/, /Vibrant Quartz Glass/, /[|]Charger/, /ME Security Terminal/], -4, 149, 4, 1, 0)
+expect ^PLACED 5 OF 5 :: L751.row("appliedenergistics2", [/ME Glass Cable/, /ME Covered Cable/, /ME Smart Cable/, /ME Dense Covered Cable/, /ME Dense Smart Cable/], -4, 149, 1, 2, 0)
+expect ^PLACED 6 OF 6 :: L751.row("appliedenergistics2", [/ME Glass Cable/, /ME Glass Cable/, /ME Glass Cable/, /ME Smart Cable/, /ME Smart Cable/, /ME Smart Cable/], -3, 149, 3, 1, 0)
+cmd /tp @s 0.5 151 -2.5 0 35
+wait 80
+shot ae2-1122-looks751-blocks
+js L751.keep("blocks")
+expect ^PURPLE \d{1,2}$ :: L751.pink()
+js L751.mark()
+js (function(){mc.execute(function(){mc.reloadResourcePacks();});return "reloading";})()
+wait 60
+expect within 180 ^RELOADED$ :: L751.reloaded()
+wait 60
+shot ae2-1122-looks751-blocks-again
+expect ^CHANGED [0-5]$ :: L751.changed("blocks")
+expect ^PURPLE \d{1,2}$ :: L751.pink()
+expect ^MISSING 0 OF [1-9] :: L751.missing("appliedenergistics2")
+expect ^PAGE 0 HAS [1-9] :: L751.fill(L751.stacks("appliedenergistics2"), 0)
+cmd /gamemode survival @s
+wait 20
+inv
+mouse 2 2
+wait 20
+shot ae2-1122-looks751-items-again
+expect ^CHANGED [0-5]$ :: L751.changed("items")
+expect ^DRAWN .* ALL$ :: L751.drawn()
+close
+cmd /gamemode creative @s
+logabsent NoSuchMethodError|AbstractMethodError
+logabsent Unable to load model: '?appliedenergistics2:

@@ -1,0 +1,105 @@
+# #705 MrCrayfish's Furniture Mod (1.8.9; 4.0.1 is reported, 3.6.1 is the one CurseForge has): slot clicks in the oven (its container only looks at
+# a click and hands it on), one armour piece per slot in the washing machine, the mod's sounds, its achievements' icons, its creative tab, the mirror.
+# judge (furniture705-tab): the tab has the mod's own coloured background. judge (furniture705-achievements): every icon is an item. One is purple by the mod's own fault: the money
+# item's model names a picture the jar does not have (itemmoney; it ships money.png).
+# judge (furniture705-mirror): the mirror shows the world behind the player. judge (furniture705-blocks): the oven's door is a window: its trays show behind it.
+#   SEARCH_EXTRA=<folder with the jar> tools/dev/verify-client.sh furniture705
+mods: 1.8.9 MrCrayfishFurntiureModv3.6.1
+world: minecraft:flat
+cmd /gamemode creative
+cmd /fill -6 148 -6 6 148 8 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 35
+wait 20
+cmd /gamemode survival
+cmd /time set 6000
+cmd /fill -6 148 -6 6 148 8 minecraft:stone
+cmd /fill -4 149 5 4 152 5 minecraft:oak_planks
+cmd /clear @s
+cmd /tp @s 0.5 149 0.5 0 35
+cmd /setblock 0 149 2 cfm:oven
+cmd /give @s minecraft:beef 8
+cmd /give @s minecraft:iron_helmet[damage=20]
+cmd /give @s minecraft:iron_chestplate[damage=20]
+cmd /give @s minecraft:iron_leggings[damage=20]
+cmd /give @s minecraft:iron_boots[damage=20]
+wait 30
+useat 0 149 2
+wait 20
+js (function(){try{var r='';mc.gameMode.handleInventoryMouseClick(mc.player.containerMenu.containerId,35,0,Java.type('net.minecraft.world.inventory.ClickType').PICKUP,mc.player);r='CLICK 35 carried='+mc.player.containerMenu.getCarried();log.info(r);return r;}catch(e){log.info('CFM err '+e);return 'CFM err '+e;}})()
+wait 6
+js (function(){try{var r='';mc.gameMode.handleInventoryMouseClick(mc.player.containerMenu.containerId,0,0,Java.type('net.minecraft.world.inventory.ClickType').PICKUP,mc.player);r='CLICK 0 carried='+mc.player.containerMenu.getCarried();log.info(r);return r;}catch(e){log.info('CFM err '+e);return 'CFM err '+e;}})()
+wait 6
+expect ^OVEN 0=8 minecraft:beef 35=0 minecraft:air carried=0 minecraft:air$ :: (function(){try{var r='';r='OVEN';[0,35].forEach(function(i){r+=' '+i+'='+mc.player.containerMenu.getSlot(i).getItem();});r+=' carried='+mc.player.containerMenu.getCarried();log.info(r);return r;}catch(e){log.info('CFM err '+e);return 'CFM err '+e;}})()
+js (function(){try{var r='';mc.gameMode.handleInventoryMouseClick(mc.player.containerMenu.containerId,0,0,Java.type('net.minecraft.world.inventory.ClickType').PICKUP,mc.player);r='CLICK 0 carried='+mc.player.containerMenu.getCarried();log.info(r);return r;}catch(e){log.info('CFM err '+e);return 'CFM err '+e;}})()
+wait 6
+js (function(){try{var r='';mc.gameMode.handleInventoryMouseClick(mc.player.containerMenu.containerId,35,0,Java.type('net.minecraft.world.inventory.ClickType').PICKUP,mc.player);r='CLICK 35 carried='+mc.player.containerMenu.getCarried();log.info(r);return r;}catch(e){log.info('CFM err '+e);return 'CFM err '+e;}})()
+wait 6
+expect ^BACK 0=0 minecraft:air 35=8 minecraft:beef carried=0 minecraft:air$ :: (function(){try{var r='';r='BACK';[0,35].forEach(function(i){r+=' '+i+'='+mc.player.containerMenu.getSlot(i).getItem();});r+=' carried='+mc.player.containerMenu.getCarried();log.info(r);return r;}catch(e){log.info('CFM err '+e);return 'CFM err '+e;}})()
+shot furniture705-oven
+js (function(){mc.player.closeContainer();return 'closed';})()
+cmd /setblock 0 149 2 cfm:washing_machine
+wait 15
+useat 0 149 2
+wait 20
+js (function(){try{var r='';mc.gameMode.handleInventoryMouseClick(mc.player.containerMenu.containerId,33,0,Java.type('net.minecraft.world.inventory.ClickType').PICKUP,mc.player);r='CLICK 33 carried='+mc.player.containerMenu.getCarried();log.info(r);return r;}catch(e){log.info('CFM err '+e);return 'CFM err '+e;}})()
+wait 6
+js (function(){try{var r='';mc.gameMode.handleInventoryMouseClick(mc.player.containerMenu.containerId,0,0,Java.type('net.minecraft.world.inventory.ClickType').PICKUP,mc.player);r='CLICK 0 carried='+mc.player.containerMenu.getCarried();log.info(r);return r;}catch(e){log.info('CFM err '+e);return 'CFM err '+e;}})()
+wait 6
+js (function(){try{var r='';mc.gameMode.handleInventoryMouseClick(mc.player.containerMenu.containerId,34,0,Java.type('net.minecraft.world.inventory.ClickType').PICKUP,mc.player);r='CLICK 34 carried='+mc.player.containerMenu.getCarried();log.info(r);return r;}catch(e){log.info('CFM err '+e);return 'CFM err '+e;}})()
+wait 6
+js (function(){try{var r='';mc.gameMode.handleInventoryMouseClick(mc.player.containerMenu.containerId,1,0,Java.type('net.minecraft.world.inventory.ClickType').PICKUP,mc.player);r='CLICK 1 carried='+mc.player.containerMenu.getCarried();log.info(r);return r;}catch(e){log.info('CFM err '+e);return 'CFM err '+e;}})()
+wait 6
+js (function(){try{var r='';mc.gameMode.handleInventoryMouseClick(mc.player.containerMenu.containerId,35,0,Java.type('net.minecraft.world.inventory.ClickType').PICKUP,mc.player);r='CLICK 35 carried='+mc.player.containerMenu.getCarried();log.info(r);return r;}catch(e){log.info('CFM err '+e);return 'CFM err '+e;}})()
+wait 6
+js (function(){try{var r='';mc.gameMode.handleInventoryMouseClick(mc.player.containerMenu.containerId,2,0,Java.type('net.minecraft.world.inventory.ClickType').PICKUP,mc.player);r='CLICK 2 carried='+mc.player.containerMenu.getCarried();log.info(r);return r;}catch(e){log.info('CFM err '+e);return 'CFM err '+e;}})()
+wait 6
+js (function(){try{var r='';mc.gameMode.handleInventoryMouseClick(mc.player.containerMenu.containerId,36,0,Java.type('net.minecraft.world.inventory.ClickType').PICKUP,mc.player);r='CLICK 36 carried='+mc.player.containerMenu.getCarried();log.info(r);return r;}catch(e){log.info('CFM err '+e);return 'CFM err '+e;}})()
+wait 6
+js (function(){try{var r='';mc.gameMode.handleInventoryMouseClick(mc.player.containerMenu.containerId,3,0,Java.type('net.minecraft.world.inventory.ClickType').PICKUP,mc.player);r='CLICK 3 carried='+mc.player.containerMenu.getCarried();log.info(r);return r;}catch(e){log.info('CFM err '+e);return 'CFM err '+e;}})()
+wait 6
+expect ^WASH 0=1 minecraft:iron_helmet 1=1 minecraft:iron_chestplate 2=1 minecraft:iron_leggings 3=1 minecraft:iron_boots carried=0 minecraft:air$ :: (function(){try{var r='';r='WASH';[0,1,2,3].forEach(function(i){r+=' '+i+'='+mc.player.containerMenu.getSlot(i).getItem();});r+=' carried='+mc.player.containerMenu.getCarried();log.info(r);return r;}catch(e){log.info('CFM err '+e);return 'CFM err '+e;}})()
+js (function(){try{var r='';mc.gameMode.handleInventoryMouseClick(mc.player.containerMenu.containerId,0,0,Java.type('net.minecraft.world.inventory.ClickType').PICKUP,mc.player);r='CLICK 0 carried='+mc.player.containerMenu.getCarried();log.info(r);return r;}catch(e){log.info('CFM err '+e);return 'CFM err '+e;}})()
+wait 6
+js (function(){try{var r='';mc.gameMode.handleInventoryMouseClick(mc.player.containerMenu.containerId,1,0,Java.type('net.minecraft.world.inventory.ClickType').PICKUP,mc.player);r='CLICK 1 carried='+mc.player.containerMenu.getCarried();log.info(r);return r;}catch(e){log.info('CFM err '+e);return 'CFM err '+e;}})()
+wait 6
+expect ^WRONG 0=1 minecraft:iron_chestplate|^WRONG 0=0 minecraft:air 1=1 minecraft:iron_chestplate carried=1 minecraft:iron_helmet$ :: (function(){try{var r='';r='WRONG';[0,1].forEach(function(i){r+=' '+i+'='+mc.player.containerMenu.getSlot(i).getItem();});r+=' carried='+mc.player.containerMenu.getCarried();log.info(r);return r;}catch(e){log.info('CFM err '+e);return 'CFM err '+e;}})()
+js (function(){try{var r='';mc.gameMode.handleInventoryMouseClick(mc.player.containerMenu.containerId,0,0,Java.type('net.minecraft.world.inventory.ClickType').PICKUP,mc.player);r='CLICK 0 carried='+mc.player.containerMenu.getCarried();log.info(r);return r;}catch(e){log.info('CFM err '+e);return 'CFM err '+e;}})()
+wait 6
+shot furniture705-washing
+js (function(){mc.player.closeContainer();return 'closed';})()
+expect ^SOUNDS 5\s*$ :: (function(){try{var r='';var RL=Java.type('net.minecraft.resources.ResourceLocation');var bad=[],n=0;['doorbell','channel_1','flush','washing_machine','microwave_finish'].forEach(function(k){var e=mc.getSoundManager().getSoundEvent(RL.parse('cfm:'+k));if(e==null){bad.push(k+' unknown');return;}var s=e.getSound(Java.type('net.minecraft.util.RandomSource').create());if(!mc.getResourceManager().getResource(s.getPath()).isPresent())bad.push(k+' -> '+s.getPath());else n++;});r='SOUNDS '+n+' '+bad.join(', ');log.info(r);return r;}catch(e){log.info('CFM err '+e);return 'CFM err '+e;}})()
+expect ^ICONS [1-9]\d* barriers=0\s*$ :: (function(){try{var n=0,b=[];Java.from(server.getAdvancements().getAllAdvancements().toArray()).forEach(function(h){if(String(h.id()).indexOf('legacyconnector:achievements/')!=0||!h.value().display().isPresent())return;n++;var i=String(h.value().display().get().getIcon());if(i.indexOf('barrier')>=0)b.push(String(h.id()));});var r='ICONS '+n+' barriers='+b.length+' '+b.join(' ');log.info(r);return r;}catch(e){log.info('ICONS err '+e);return 'ICONS err '+e;}})()
+cmd /setblock 0 149 2 cfm:oven
+cmd /setblock 2 149 2 cfm:cookie_jar
+cmd /setblock -2 149 2 cfm:tv
+cmd /gamemode creative
+cmd /item replace entity @s weapon.mainhand with cfm:cookie_jar
+cmd /tp @s 0.5 149 0.2 180 0
+wait 10
+cmd /tp @s 0.5 149 0.2 0 25
+wait 20
+expect ^OVEN glass=1 alpha=255 holed=true$ :: (function(){try{var B=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,RL=Java.type('net.minecraft.resources.ResourceLocation'),RT=Java.type('net.minecraft.client.renderer.RenderType');var st=B.get(RL.parse('cfm:oven')).defaultBlockState();var m=mc.getBlockRenderer().getBlockModel(st);var E=Java.type('net.neoforged.neoforge.client.model.data.ModelData').EMPTY;var c=0,a=0,h=false;[null].concat(Java.from(Java.type('net.minecraft.core.Direction').values())).forEach(function(d){Java.from(m.getQuads(st,d,Java.type('net.minecraft.util.RandomSource').create(42),E,RT.cutout()).toArray()).forEach(function(b){if(String(b.getSprite().contents().name()).indexOf('glass')>=0){c++;a=b.getVertices()[3]>>>24;h=String(b.getSprite().contents().name()).indexOf('legacyconnector:holed/')==0;}});});var r='OVEN glass='+c+' alpha='+a+' holed='+h;log.info(r);return r;}catch(e){log.info('OVEN err '+e);return 'OVEN err '+e;}})()
+shot furniture705-blocks
+cmd /setblock 0 150 4 cfm:mirror[meta=0]
+wait 10
+cmd /setblock 0 150 -4 minecraft:gold_block
+cmd /setblock 0 149 2 minecraft:air
+cmd /tp @s 0.5 149 1.5 0 0
+wait 60
+expect ^MIRROR live=1 of 1 yaw=true$ :: (function(){try{var f=Java.type('com.mrcrayfish.furniture.render.tileentity.MirrorRenderer').class.getDeclaredField('registerMirrors');f.setAccessible(true);var n=0,live=0,yaw=true;Java.from(f.get(null).keySet().toArray()).forEach(function(e){var c=e.getClass();while(c.getSimpleName()!='Entity')c=c.getSuperclass();var h=c.getDeclaredField('mcc$entity');h.setAccessible(true);var m=h.get(e);n++;if(m!=null&&!m.isRemoved()&&m.tickCount>5)live++;if(Math.abs(((m.getYRot()%360)+360)%360-180)>60)yaw=false;});var r='MIRROR live='+live+' of '+n+' yaw='+yaw;log.info(r);return r;}catch(e){log.info('MIRROR err '+e);return 'MIRROR err '+e;}})()
+shot furniture705-mirror
+cmd /advancement grant @s everything
+wait 40
+js (function(){try{var r='';mc.setScreen(new (Java.type('net.minecraft.client.gui.screens.advancements.AdvancementsScreen'))(mc.player.connection.getAdvancements()));r='ADV';log.info(r);return r;}catch(e){log.info('CFM err '+e);return 'CFM err '+e;}})()
+wait 10
+js (function(){try{var r='';var s=mc.screen,F=function(b,n){for(var c=b.getClass();c!=null;c=c.getSuperclass()){try{var f=c.getDeclaredField(n);f.setAccessible(true);return f.get(b);}catch(x){}}return null;};var out=[],sel=null;F(s,'tabs').forEach(function(h,t){var ti=t.getTitle().getString();out.push(ti+'='+F(t,'icon'));if(String(h).indexOf('urniture')>=0||String(h).indexOf('cfm')>=0||ti.indexOf('urniture')>=0)sel=h;});if(sel!=null)s.onSelectedTabChanged(sel);var w=[];if(sel!=null)F(F(s,'selectedTab'),'widgets').forEach(function(h,x){w.push(String(h.id())+' '+F(x,'display').getIcon());});r='TABS '+out.join(' ; ')+' WIDGETS '+w.join(' ; ');log.info(r);return r;}catch(e){log.info('CFM err '+e);return 'CFM err '+e;}})()
+wait 10
+shot furniture705-achievements
+js (function(){mc.setScreen(null);return 'closed';})()
+wait 5
+inv
+wait 20
+expect ^CreativeModeInventoryScreen$ :: mc.screen == null ? 'none' : mc.screen.getClass().getSimpleName()
+expect ^TAB minecraft:textures/gui/container/creative_inventory/tab_furniture\.png$ :: (function(){try{var r='';var s=mc.screen;var tab=null;Java.type('net.minecraft.core.registries.BuiltInRegistries').CREATIVE_MODE_TAB.entrySet().forEach(function(e){if(String(e.getKey().location()).indexOf('legacyconnector:legacy12_')==0&&tab==null)tab=e.getValue();});var m=null;for(var c=s.getClass();c!=null&&m==null;c=c.getSuperclass())Java.from(c.getDeclaredMethods()).forEach(function(q){if(String(q.getName())=='selectTab')m=q;});m.setAccessible(true);m.invoke(s,tab);r='TAB '+tab.getBackgroundTexture();log.info(r);return r;}catch(e){log.info('CFM err '+e);return 'CFM err '+e;}})()
+wait 15
+shot furniture705-tab

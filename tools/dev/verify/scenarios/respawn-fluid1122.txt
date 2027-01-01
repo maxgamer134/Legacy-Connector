@@ -1,0 +1,25 @@
+# 1.12.2's EntityPlayerSP.respawnPlayer (mods with their own death screen call it) brings a dead player back, and Forge's FluidUtil moves the fluid of held
+# containers exactly once: a bucket into a tank and back, a stack of buckets one at a time; getFluidHandler(stack) works on the stack it was given.
+mods: 1.12.2 industrialcraft-2-2.8.222-ex112.jar
+cmd /gamerule fallDamage false
+cmd /gamemode survival
+cmd /gamerule doImmediateRespawn false
+wait 20
+cmd /kill @s
+expect within 10 ^DEAD true DeathScreen$ :: (function(){var r="DEAD "+mc.player.isDeadOrDying()+" "+(mc.screen==null?"none":mc.screen.getClass().getSimpleName());log.info(r);return r;})()
+js Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122").wrap(mc.player).respawnPlayer(); "asked"
+expect within 10 ^ALIVE true health=20$ :: (function(){var r="ALIVE "+(mc.player.isAlive()&&server.getPlayerList().getPlayers().get(0).isAlive())+" health="+Math.round(mc.player.getHealth());log.info(r);return r;})()
+js mc.setScreen(null); "closed"
+cmd /clear @s
+cmd /item replace entity @s weapon.mainhand with minecraft:water_bucket
+wait 10
+expect ^BUCKET tank=1000 hand=minecraft:bucket again=false back=true tank=0 hand=minecraft:water_bucket$ :: (function(){var r="BUCKET";server.executeBlocking(function(){try{var F=Java.type("legacyconnector.v1_12_2.net.minecraftforge.fluids.FluidUtil"),T=Java.type("legacyconnector.v1_12_2.net.minecraftforge.fluids.FluidTank"),H=Java.type("legacyconnector.v1_12_2.net.minecraft.util.EnumHand").MAIN_HAND,H2=Java.type("legacyconnector.v1_12_2.net.minecraft.util.EnumHand").OFF_HAND;var p=server.getPlayerList().getPlayers().get(0);var lp=Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122").wrap(p);var t=new T(8000);F.interactWithFluidHandler(lp,H,t);r+=" tank="+t.getFluidAmount()+" hand="+p.getMainHandItem().getItem();r+=" again="+F.interactWithFluidHandler(lp,H2,t);r+=" back="+F.interactWithFluidHandler(lp,H,t)+" tank="+t.getFluidAmount()+" hand="+p.getMainHandItem().getItem();}catch(x){r+=" err "+x;}});r=r.replace(/hand=(?!minecraft:)/g,"hand=minecraft:");log.info(r);return r;})()
+cmd /clear @s
+cmd /item replace entity @s weapon.mainhand with minecraft:bucket 4
+wait 10
+expect ^STACK buckets=3 water=1 tank=2000$ :: (function(){var r="STACK";server.executeBlocking(function(){try{var F=Java.type("legacyconnector.v1_12_2.net.minecraftforge.fluids.FluidUtil"),T=Java.type("legacyconnector.v1_12_2.net.minecraftforge.fluids.FluidTank"),S=Java.type("legacyconnector.v1_12_2.net.minecraftforge.fluids.FluidStack"),W=Java.type("legacyconnector.v1_12_2.net.minecraftforge.fluids.FluidRegistry").WATER,H=Java.type("legacyconnector.v1_12_2.net.minecraft.util.EnumHand").MAIN_HAND,I=Java.type("net.minecraft.world.item.Items");var p=server.getPlayerList().getPlayers().get(0);var lp=Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122").wrap(p);var t=new T(new S(W,3000),8000);F.interactWithFluidHandler(lp,H,t);r+=" buckets="+p.getInventory().countItem(I.BUCKET)+" water="+p.getInventory().countItem(I.WATER_BUCKET)+" tank="+t.getFluidAmount();}catch(x){r+=" err "+x;}});log.info(r);return r;})()
+# the mod's own fluid cell: filled through the handler of the stack in the hand, and seen there
+cmd /clear @s
+cmd /give @s ic2:fluid_cell
+wait 10
+expect ^CELL filled=1000 held=1000 emptied=1000 held=0$ :: (function(){var r="CELL";server.executeBlocking(function(){try{var F=Java.type("legacyconnector.v1_12_2.net.minecraftforge.fluids.FluidUtil"),S=Java.type("legacyconnector.v1_12_2.net.minecraftforge.fluids.FluidStack"),W=Java.type("legacyconnector.v1_12_2.net.minecraftforge.fluids.FluidRegistry").WATER,V=Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122");var p=server.getPlayerList().getPlayers().get(0);var held=function(){V.flushViews();var f=F.getFluidContained(V.fromModern(p.getInventory().getItem(0)));return f==null?0:f.amount;};r+=" filled="+F.getFluidHandler(V.view(p.getInventory().getItem(0))).fill(new S(W,1000),true)+" held="+held();r+=" emptied="+F.getFluidHandler(V.view(p.getInventory().getItem(0))).drain(1000,true).amount+" held="+held();}catch(x){r+=" err "+x;}});log.info(r);return r;})()

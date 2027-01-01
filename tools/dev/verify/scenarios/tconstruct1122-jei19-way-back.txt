@@ -1,0 +1,23 @@
+# #673, the other JEI: the modern JEI shows the recipe page of a Tinkers' item, opened from the creative inventory; Escape goes back to it. The modern page keeps
+# the game's own screen as its way back, never a legacy stand-in; collections in between as in tconstruct1122-jei4-way-back.
+mods: 1.12.2 Mantle-1.12
+mods: 1.12.2 TConstruct-1.12.2
+mods: . jei-1.21.1-neoforge-19.70
+cmd /gamemode creative
+cmd /clear @s
+cmd /item replace entity @s hotbar.0 with tconstruct:pattern
+cmd /item replace entity @s hotbar.1 with tconstruct:tooltables
+cmd /item replace entity @s hotbar.2 with tconstruct:toolforge
+wait 200
+creative
+expect ^OPEN CreativeModeInventoryScreen$ :: "OPEN " + (mc.screen == null ? "none" : mc.screen.getClass().getSimpleName())
+expect ^PAGE mezz.jei.gui.recipes.RecipesGui item [0-2]$ :: (function(){var out='not run';mc.executeBlocking(function(){try{var rt=Java.type('mezz.jei.common.Internal').getJeiRuntime(),R=Java.type('mezz.jei.api.recipe.RecipeIngredientRole'),V=Java.type('mezz.jei.api.constants.VanillaTypes'),N='mezz.jei.gui.recipes.RecipesGui';var used=-1;for(var i=0;i<3&&mc.screen.getClass().getName()!=N;i++){var s=mc.player.getInventory().getItem(i);if(s.isEmpty())continue;rt.getRecipesGui().show(rt.getJeiHelpers().getFocusFactory().createFocus(R.OUTPUT,V.ITEM_STACK,s));used=i;}out='PAGE '+mc.screen.getClass().getName()+' item '+used;}catch(e){out='ERR '+e;}});log.info(out);return out;})()
+wait 20
+shot tconstruct1122-jei19-page
+expect ^GC$ :: (function(){var S=Java.type('java.lang.System');for(var i=0;i<4;i++)S.gc();return 'GC';})()
+wait 20
+expect ^GC$ :: (function(){var S=Java.type('java.lang.System');for(var i=0;i<4;i++)S.gc();return 'GC';})()
+key 256
+wait 10
+expect ^BACK CreativeModeInventoryScreen$ :: "BACK " + (mc.screen == null ? "none" : mc.screen.getClass().getSimpleName())
+shot tconstruct1122-jei19-way-back

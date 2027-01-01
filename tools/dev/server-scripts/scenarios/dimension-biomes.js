@@ -7,7 +7,7 @@ if (typeof DB === "undefined") {
 (function () {
   DB.tick++;
   if (DB.tick != 5) return;
-  var LD = Java.type("org.kylepitcock.legacyconnector.v1_7_10.dimension.LegacyDimensions");
+  var LD = Java.type("org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyDimensions");
   var DM = Java.type("legacyconnector.v1_7_10.net.minecraftforge.common.DimensionManager");
   var out = [];
   var ids = DM.mcc$modDimensions().keySet().iterator();

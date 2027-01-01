@@ -1,0 +1,5 @@
+{"suite": "b173-howmanyitems",
+ "jars": [
+  {"line": ["b1.7.3", "HowManyItems"], "file": "b1.7.3 HowManyItems PRE c27.zip", "project": "O7kbdPha", "version": "HtlbuzVh", "size": 118080, "sha1": "d0de47496b5513597c0e614f16fb1ad130d41654", "sha512": "c45d59db77c93fdd14449aa105d4a59acf8aaf82afc2dc1714d079a3af8bb0cefb374a5d94ea0230c281a9b3518fe362f1ad26691e9794b6f21e259c5b5348e1", "url": "https://cdn.modrinth.com/data/O7kbdPha/versions/HtlbuzVh/b1.7.3%20HowManyItems%20PRE%20c27.zip"}
+ ],
+ "missing": []}

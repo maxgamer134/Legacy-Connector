@@ -1,0 +1,3 @@
+# The LivingPackSizeEvent half of the check (this jar is the one that uses it). StartupQuery is used by Farseek only, which is not on Modrinth: not covered.
+# answers: worker-ntc3-2026-12-22b / ntc3-1710-shim
+1.7.10 etfuturum-2.6.2.jar

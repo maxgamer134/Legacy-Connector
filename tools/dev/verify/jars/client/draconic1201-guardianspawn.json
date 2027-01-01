@@ -1,0 +1,7 @@
+{"suite": "draconic1201-guardianspawn",
+ "jars": [
+  {"line": ["1.20.1", "Draconic-Evolution-1.20.1-3.1.2"], "file": "Draconic-Evolution-1.20.1-3.1.2.621-universal.jar", "project": "nBqivi8H", "version": "YR33MHbk", "size": 5934411, "sha1": "8abd0ee849f9654ec91d3ecbd115e2c296f08c73", "sha512": "202d3a0147f7a0614ab1fabf7c5795451f0f2fef91cf1cbd6dff3447c3d41ce8a62a43d8e8836ba80ef76752c46851f03390c32dee6a7a073803ebea8e5aec9a", "url": "https://cdn.modrinth.com/data/nBqivi8H/versions/YR33MHbk/Draconic-Evolution-1.20.1-3.1.2.621-universal.jar"},
+  {"line": ["1.20.1", "BrandonsCore-1.20.1-3.2.1"], "file": "BrandonsCore-1.20.1-3.2.1.302-universal.jar", "project": "iFDWVIFV", "version": "qFTHdrDH", "size": 1358270, "sha1": "1378ba5f84267c18f945c52d787ac86e40d6c241", "sha512": "5cdf22a6343dcc5c3e59d622344120e4314cce0be98ee9c865c69c333b8bd449812de380b8142065ab7bf873a51607995b5f2d83f69212f285f14f774ea16d8a", "url": "https://cdn.modrinth.com/data/iFDWVIFV/versions/qFTHdrDH/BrandonsCore-1.20.1-3.2.1.302-universal.jar"},
+  {"line": ["1.20.1", "CodeChickenLib-1.20.1-4.4.0"], "file": "CodeChickenLib-1.20.1-4.4.0.538-universal.jar", "project": "2gq0ALnz", "version": "mHnsOw3Y", "size": 1473563, "sha1": "a1ecc58b2e7d0425f8a7bb6e941bea73f0f0463d", "sha512": "869b93c3bba1e9ce4bbe2ae81676599f5f2e0cbb7b318d06fea19bd4f119eccfb9ecbbcb0e01d655609884833559b008bf9733e92ad0fb45d8e545eb89c13fe6", "url": "https://cdn.modrinth.com/data/2gq0ALnz/versions/mHnsOw3Y/CodeChickenLib-1.20.1-4.4.0.538-universal.jar"}
+ ],
+ "missing": []}

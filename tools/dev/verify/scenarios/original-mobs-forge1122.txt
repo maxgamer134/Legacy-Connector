@@ -1,0 +1,80 @@
+# A mob of a 1.12.2 mod (Techguns' army soldier) moves and is hurt as on the original Forge server: that server drops, drowns, burns, floats and seats the same mob first
+# (original_world.py "watch", spec forge1122mobs) and its numbers are compared. Blows, the jump, the ladder and the wall are 1.12.2's numbers from the bytecode.
+# judge: mobs-water: a soldier in each glass basin. mobs-seat: one soldier on the shoulders of another. mobs-over: a soldier beyond the low stone wall.
+mods: 1.12.2 techguns-2.2.0.1
+failures: all
+original: forge1122mobs
+wait 40
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/mobrules.js").normalize().toAbsolutePath())); "loaded"
+expect ^function$ :: typeof M.compare
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /time set 18000
+cmd /weather clear
+cmd /difficulty normal
+cmd /gamemode creative
+cmd /fill -2 149 -2 17 149 26 minecraft:stone
+cmd /fill -2 150 -2 17 165 26 minecraft:air
+cmd /fill 1 150 1 4 160 4 minecraft:glass
+cmd /fill 2 150 2 3 157 3 minecraft:water
+cmd /fill 2 158 2 3 160 3 minecraft:air
+cmd /fill 6 150 1 9 154 4 minecraft:glass
+cmd /fill 7 150 2 8 153 3 minecraft:water
+cmd /tp @s 8 153 14 180 10
+cmd /effect give @s minecraft:night_vision infinite 0 true
+wait 20
+expect ^SUMMONED :: M.summon('techguns:armysoldier','swim',3,150.2,3)
+expect ^SUMMONED :: M.summon('techguns:armysoldier','drown',8,151,3)
+expect ^SUMMONED :: M.summon('techguns:armysoldier','drop',12.5,160,3.5)
+wait 60
+shot mobs-water
+expect ^SAME :: M.compare('drop','drop',0.01)
+wait 420
+expect ^SAME :: M.compare('drown','drown',0.3)
+js M.log.refill=[]; M.onServer(function(){M.find('m_drown').addTag('m_refill');return 'tagged';})
+cmd /fill 7 150 2 8 153 3 minecraft:air
+wait 20
+expect ^SAME :: M.measure('refill','refill',300,0)
+expect ^SAME :: M.compare('refill','refill',0)
+expect ^SAME :: M.compare('float','swim',0.2)
+expect ^CLIMBS :: M.climb('swim',10)
+wait 1200
+expect ^SAME :: M.measure('rise','swim',0.06,0.015)
+expect ^SUMMONED :: M.summon('techguns:armysoldier','burn',12.5,150,8.5)
+js M.onServer(function(){M.find('m_burn').setRemainingFireTicks(100);return 'FIRE';})
+wait 140
+expect ^SAME :: M.compare('burn','burn',0.01)
+expect ^SUMMONED :: M.summon('techguns:armysoldier','mount',3.5,150,10.5)
+expect ^SUMMONED :: M.summon('techguns:armysoldier','rider',3.5,150,10.5)
+js M.onServer(function(){return 'RIDES '+M.find('m_rider').startRiding(M.find('m_mount'),true);})
+wait 20
+expect ^SAME :: M.seat(0.02)
+cmd /tp @s 3.5 150 15 180 5
+wait 10
+shot mobs-seat
+expect ^SUMMONED :: M.summon('techguns:armysoldier','blow',8.5,150,9.5)
+wait 20
+expect ^BLOW ground -0\.40/0\.40 air -0\.40/-0\.50 resisting half or nothing weakened 0$ :: M.blows('blow')
+wait 40
+js M.jump('blow')
+wait 30
+expect ^APEX 1\.25$ :: M.apex('blow')
+cmd /fill 12 150 12 12 162 12 minecraft:stone
+cmd /fill 12 150 13 12 162 13 minecraft:ladder[facing=south]
+wait 5
+expect ^SUMMONED :: M.summon('techguns:armysoldier','climb',12.5,161,13.5)
+wait 60
+expect ^DOWN 0\.15$ :: M.fastest('climb',2,9)
+cmd /fill -2 150 20 17 150 20 minecraft:stone
+expect ^SUMMONED :: M.summon('techguns:armysoldier','over',8.5,150,22.5)
+wait 20
+js M.go('over',8.5,17.5)
+wait 20
+js M.go('over',8.5,17.5)
+wait 60
+expect ^BEYOND :: M.beyond('over',19.5)
+cmd /tp @s 3 152 24 -135 15
+wait 10
+shot mobs-over
+logabsent NoSuchMethodError
+logabsent AbstractMethodError

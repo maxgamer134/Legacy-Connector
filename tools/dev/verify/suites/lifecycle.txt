@@ -1,0 +1,7 @@
+# Lifecycle handlers and superclasses: a Scala object that only inherits them (Farseek), one that overrides them (Streams), base classes that annotate
+# handlers the mod overrides (Ancient Warfare, CyclopsCore's ModBase). FML asked the mod class only; every mod must load, each handler runs once.
+1.7.10 Farseek-1.0.8
+1.7.10 Streams-0.1.4
+1.6.4 AW-1.1.047-beta-MC164
+1.12.2 CyclopsCore-1.12.2-1.6.7
+1.12.2 EvilCraft-1.12.2-0.10.78

@@ -1,0 +1,4 @@
+# Minecraft 1.3.2 (alpha, hosted through the 1.4.7 layer); -Pmappings125 is added by verify.sh, see docs/wiki/Legacy-1.3.2.md
+1.3.2 ElementalCreepers_v2.5_forge_MC1.3.2.zip
+1.3.2 BiomesOPlenty.zip
+1.3.2 twilightforest-1.11.11.zip

@@ -1,0 +1,10 @@
+# Minecraft 1.0: the server builds of the big mods of 1.0: RedPower, Forestry, ComputerCraft (docs/wiki/Legacy-1.1.md); -Pmappings125 is added by verify.sh
+1.0 RedPowerCore-Server-2.0pr4c.zip
+1.0 RedPowerWorld-Server-2.0pr4.zip
+1.0 RedPowerWiring-Server-2.0pr4.zip
+1.0 RedPowerLogic-Server-2.0pr4.zip
+1.0 RedPowerMachine-Server-2.0pr4.zip
+1.0 RedPowerLighting-Server-2.0pr4.zip
+1.0 RedPowerArray-Server-2.0pr4.zip
+1.0 forestry-server-A-1.2.6.3.jar
+1.0 ComputerCraftServer-1.11_1.0.zip

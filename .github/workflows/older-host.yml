@@ -1,0 +1,61 @@
+name: Older NeoForge builds
+
+# Does the layer still fit the older NeoForge builds players have (tools/dev/check_older_host.py, docs/wiki/Development.md, "Older NeoForge builds")?
+# No game is started and no mod is needed. Weekly, and by hand before a release or for another version.
+on:
+  schedule:
+    - cron: "41 4 * * 3"
+  workflow_dispatch:
+    inputs:
+      versions:
+        description: "NeoForge versions, separated by spaces (empty: neo_versions_checked of gradle.properties)"
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: older-host-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Check the layer against the older builds
+        env:
+          VERSIONS: ${{ inputs.versions }}
+        run: |
+          chmod +x gradlew
+          read -r -a versions <<< "$VERSIONS"
+          for v in "${versions[@]}"; do [[ $v =~ ^21\.1\.[0-9]+$ ]] || { echo "::error::not a NeoForge 21.1 version: $v"; exit 2; }; done
+          python3 tools/dev/check_older_host.py "${versions[@]}" 2>&1 | tee older-host.txt
+          code=${PIPESTATUS[0]}
+          { echo '```'; grep -E $'^(21\\.|note:|check_older_host)' older-host.txt || tail -20 older-host.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit "$code"
+
+      - name: Upload the reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: older-host-reports
+          path: |
+            older-host.txt
+            build/older-host/**/*.txt
+            build/older-host/**/*.tsv
+            build/older-host/**/*.log
+          if-no-files-found: ignore
+          retention-days: 14

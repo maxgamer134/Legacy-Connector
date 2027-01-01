@@ -1,0 +1,57 @@
+# What GTNH's NEI added and mods use, in a game: Tinkers' Construct (GTNH) moves a recipe from the chest beside its Crafting Station into the grid through
+# JEI's transfer handler (its overlay handler calls NEI's transferRecipe), and GTNHLib's RenderTooltipEvent is posted for an item's tooltip: a handler's
+# colours show, a handler's own drawing replaces the tooltip, a cancelled one is not drawn. NEI's version answers 2.7.8-GTNH.
+mods: 1.7.10 TConstruct-1.14.11-GTNH
+mods: 1.7.10 Mantle-1.7.10-0.3.2b
+mods: 1.7.10 gtnhlib-0.12.16
+mods: . jei-1.21.1-neoforge-19.76
+mods: . mezz_config-1.21.1-neoforge-0.7.5
+cmd /fill -6 148 -4 6 148 8 minecraft:stone
+cmd /fill -6 149 -4 6 158 8 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 30
+cmd /time set 6000
+cmd /gamerule doDaylightCycle false
+cmd /gamemode creative
+cmd /clear @s
+expect ^2\.7\.8-GTNH$ :: Java.type("legacyconnector.v1_7_10.cpw.mods.fml.common.Loader").instance().getIndexedModList().get("NotEnoughItems").getVersion()
+expect ^PLACED .*crafting :: (function(){var r="PLACED none";server.executeBlocking(function(){var R=Java.type("net.minecraft.core.registries.BuiltInRegistries");var P=Java.type("net.minecraft.core.BlockPos");var w=server.overworld();var id=null;R.BLOCK.keySet().forEach(function(k){if(/^tconstruct:.*craftingstation/i.test(String(k))&&id==null)id=k;});if(id==null)return;w.setBlock(new P(0,149,3),R.BLOCK.get(id).defaultBlockState(),3);w.setBlock(new P(1,149,3),Java.type("net.minecraft.world.level.block.Blocks").CHEST.defaultBlockState(),3);var IS=Java.type("net.minecraft.world.item.ItemStack");w.getBlockEntity(new P(1,149,3)).setItem(4,new IS(Java.type("net.minecraft.world.item.Items").IRON_INGOT,10));r="PLACED "+id;});log.info(r);return r;})()
+wait 10
+useat 0 149 3
+wait 20
+shot nei1710-station
+expect ^SCREEN .*CraftingStationGui :: (function(){var s=mc.screen;var r="SCREEN "+(s==null?"none":s.legacy?s.legacy().getClass().getName():s.getClass().getName());log.info(r);return r;})()
+# with a chest beside it the station moves its window to the left (guiLeft, xSize in initGui): the slots go with it
+expect ^ORIGIN moved same :: (function(){var s=mc.screen;var g=s.legacy();var r="ORIGIN "+(g.mcc$guiLeft()<(s.width-176)/2?"moved":"centred")+" "+(s.getGuiLeft()==g.mcc$guiLeft()&&s.getGuiTop()==g.mcc$guiTop()?"same":"apart")+" "+s.getGuiLeft()+","+s.getGuiTop();log.info(r);return r;})()
+# one craft of a bucket (three ingots), then as many as fit
+js (function(){var rt=Java.type("mezz.jei.common.Internal").getJeiRuntime();var T=Java.type("mezz.jei.api.constants.RecipeTypes").CRAFTING;var cat=rt.getRecipeManager().getRecipeCategory(T);var h=rt.getRecipeTransferManager().getRecipeTransferHandler(mc.player.containerMenu,cat);if(!h.isPresent())return "TRANSFER no handler";var rec=mc.level.getRecipeManager().byKey(Java.type("net.minecraft.resources.ResourceLocation").parse("minecraft:bucket")).get();var e=h.get().transferRecipe(mc.player.containerMenu,rec,null,mc.player,false,true);var r="TRANSFER one "+(e==null?"ok":String(e));log.info(r);return r;})()
+wait 20
+expect ^GRID 1,1,1 CHEST 7$ :: (function(){var r="";server.executeBlocking(function(){var I=Java.type("net.minecraft.world.item.Items").IRON_INGOT;var P=Java.type("net.minecraft.core.BlockPos");var c=server.overworld().getBlockEntity(new P(1,149,3));var n=0;for(var i=0;i<27;i++)if(c.getItem(i).is(I))n+=c.getItem(i).getCount();var te=Java.type("legacyconnector.v1_7_10.net.minecraft.world.World").mcc$wrap(server.overworld()).getTileEntity(0,149,3);var g=[];for(var j=0;j<te.getSizeInventory();j++){var s=te.getStackInSlot(j);if(s!=null&&s.mcc$modern().is(I))g.push(s.mcc$modern().getCount());}r="GRID "+g.join(",")+" CHEST "+n;});log.info(r);return r;})()
+shot nei1710-transfer-one
+js (function(){var rt=Java.type("mezz.jei.common.Internal").getJeiRuntime();var T=Java.type("mezz.jei.api.constants.RecipeTypes").CRAFTING;var cat=rt.getRecipeManager().getRecipeCategory(T);var h=rt.getRecipeTransferManager().getRecipeTransferHandler(mc.player.containerMenu,cat);if(!h.isPresent())return "TRANSFER no handler";var rec=mc.level.getRecipeManager().byKey(Java.type("net.minecraft.resources.ResourceLocation").parse("minecraft:bucket")).get();var e=h.get().transferRecipe(mc.player.containerMenu,rec,null,mc.player,true,true);var r="TRANSFER all "+(e==null?"ok":String(e));log.info(r);return r;})()
+wait 20
+expect ^GRID 3,3,3 LEFT 1$ :: (function(){var r="";server.executeBlocking(function(){var I=Java.type("net.minecraft.world.item.Items").IRON_INGOT;var P=Java.type("net.minecraft.core.BlockPos");var c=server.overworld().getBlockEntity(new P(1,149,3));var n=0;for(var i=0;i<27;i++)if(c.getItem(i).is(I))n+=c.getItem(i).getCount();var inv=server.getPlayerList().getPlayers().get(0).getInventory();for(var q=0;q<36;q++)if(inv.getItem(q).is(I))n+=inv.getItem(q).getCount();var te=Java.type("legacyconnector.v1_7_10.net.minecraft.world.World").mcc$wrap(server.overworld()).getTileEntity(0,149,3);var g=[];for(var j=0;j<te.getSizeInventory();j++){var s=te.getStackInSlot(j);if(s!=null&&s.mcc$modern().is(I))g.push(s.mcc$modern().getCount());}r="GRID "+g.join(",")+" LEFT "+n;});log.info(r);return r;})()
+shot nei1710-transfer-all
+js mc.player.closeContainer(); "closed"
+wait 10
+cmd /clear @s
+cmd /give @s minecraft:diamond_sword
+wait 10
+# a handler of the event on the legacy bus; what it does is read from a property
+js (function(){var S=Java.type("java.lang.System");S.setProperty("lc.tip","color");S.setProperty("lc.tip.n","0");S.setProperty("lc.tip.lines","");var T=Java.type("com.gtnewhorizon.gtnhlib.client.event.RenderTooltipEvent");var bus=Java.type("legacyconnector.v1_7_10.net.minecraftforge.common.MinecraftForge").EVENT_BUS;var L=Java.type("legacyconnector.v1_7_10.cpw.mods.fml.common.eventhandler.IEventListener");var P=Java.type("legacyconnector.v1_7_10.cpw.mods.fml.common.eventhandler.EventPriority").NORMAL;var C=Java.type("java.util.function.Consumer");var G=Java.type("legacyconnector.v1_7_10.net.minecraft.client.gui.Gui");var probe=new T(null,null,0,0,0,0,0,0,null);probe.getListenerList().register(bus.mcc$busId(),P,new L(function(ev){S.setProperty("lc.tip.n",String(parseInt(S.getProperty("lc.tip.n"))+1));var m=S.getProperty("lc.tip");if(m=="color"){ev.setBackground(0xF0600000|0);ev.borderStart=0xFFFFFF00|0;ev.calculateBorderEnd();}else if(m=="cancel"){ev.setCanceled(true);}else if(m=="draw"){ev.alternativeRenderer=new C(function(lines){S.setProperty("lc.tip.lines",String(lines.get(0))+"|"+lines.size());G.drawRect(ev.x+8,ev.y-16,ev.x+120,ev.y+10,0xFF007700|0);ev.font.drawStringWithShadow("drawn by the mod",ev.x+14,ev.y-8,0xFFFFFF);});}}));return "listening";})()
+inv
+wait 20
+js (function(){var s=mc.screen;var slot=null;s.getMenu().slots.forEach(function(x){if(slot==null&&x.getItem().is(Java.type("net.minecraft.world.item.Items").DIAMOND_SWORD))slot=x;});if(slot==null)return "no sword slot";var sc=mc.getWindow().getGuiScale();var m=Java.type("net.minecraft.client.MouseHandler").class.getDeclaredMethod("onMove",java.lang.Long.TYPE,java.lang.Double.TYPE,java.lang.Double.TYPE);m.setAccessible(true);m.invoke(mc.mouseHandler,mc.getWindow().getWindow(),(s.getGuiLeft()+slot.x+8)*sc,(s.getGuiTop()+slot.y+8)*sc);return "hover";})()
+wait 20
+shot nei1710-tooltip-color
+expect ^EVENTS [1-9] :: "EVENTS "+Java.type("java.lang.System").getProperty("lc.tip.n")
+js Java.type("java.lang.System").setProperty("lc.tip","draw"); "draw"
+wait 20
+shot nei1710-tooltip-own-drawing
+expect Diamond Sword\|[1-9] :: Java.type("java.lang.System").getProperty("lc.tip.lines")
+js Java.type("java.lang.System").setProperty("lc.tip","cancel"); "cancel"
+wait 20
+shot nei1710-tooltip-cancelled
+js mc.setScreen(null); "closed"
+logabsent The tooltip event of a legacy mod failed
+logabsent Exception caught during firing event
+logabsent to old to support

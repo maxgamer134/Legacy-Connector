@@ -1,0 +1,37 @@
+# A world saved with Et Futurum's copies on, opened with them off: the same places before and after. Two runs on one kept world:
+#   1. JAVA_TOOL_OPTIONS=-Dlegacyconnector.disableBackportCopies=false VERIFY_EXTRA="-PshotLoadWorld=etfold" bash tools/dev/verify-client.sh etfuturum1710-old-world
+#   2. VERIFY_KEEP_SAVES=1 VERIFY_EXTRA="-PshotLoadWorld=etfold" bash tools/dev/verify-client.sh etfuturum1710-old-world
+# The first builds one of every block of the table, notes what stands and fills the inventory and the ender chest; the second counts what is not the game's now.
+# Banners 2 to 5 hang on a wall, the others stand; their turn is compared too.
+# Frosted ice is left out: it melts by itself, and its water washes the plants beside it away.
+# Compare the pictures of both runs side by side. The world edits run on the server thread (C2ME checks that).
+mods: 1.7.10 etfuturum-2.6.2.jar
+world: minecraft:flat
+wait 40
+expect ^OLDWORLD (built \d+ carried \d+|blocks of [1-9]\d+ ok=\d+ wrong=0 .*items ok=[1-9]\d* wrong=0( |$)) :: (function(){var r="OLDWORLD";try{var J=Java.type,BR=J("net.minecraft.core.registries.BuiltInRegistries"),RL=J("net.minecraft.resources.ResourceLocation"),BP=J("net.minecraft.core.BlockPos"),MS=J("net.minecraft.world.item.ItemStack"); var IDS=J("org.kylebeep.legacyconnector.compat.backport.BackportIds"),WLD=J("org.kylebeep.legacyconnector.compat.backport.BackportWorlds"); var LI=J("legacyconnector.v1_7_10.net.minecraft.item.Item"),LS=J("legacyconnector.v1_7_10.net.minecraft.item.ItemStack"),LB=J("legacyconnector.v1_7_10.net.minecraft.block.Block"),LW=J("legacyconnector.v1_7_10.net.minecraft.world.World"); var rows=String(new (J("java.lang.String"))(IDS.class.getResourceAsStream("/legacyconnector/compat/backport/ids.tsv").readAllBytes(),"UTF-8")).split(/\r?\n/).filter(function(l){return /^(block|item)\t/.test(l);}).map(function(l){return l.split("\t");}); function first(r){return r[3]=="*"?0:parseInt(r[3]);}var on=String(J("java.lang.System").getProperty("legacyconnector.disableBackportCopies"))=="false"; server.executeBlocking(function(){var lvl=server.overworld(),w=LW.mcc$wrap(lvl),p=server.getPlayerList().getPlayers().get(0),ok=0,bad=[],io=0,ib=[],i=0,n=0,F=J("java.nio.file.Files"),rec=server.getWorldPath(J("net.minecraft.world.level.storage.LevelResource").ROOT).resolve("etf-placed.json"),was=on?{}:JSON.parse(String(F.readString(rec)));function at(k){return String(BR.BLOCK.getKey(lvl.getBlockState(new BP(3+(k%24)*2,-60,3+Math.floor(k/24)*2)).getBlock()));} ["randomTickSpeed 0","doDaylightCycle false","doMobSpawning false","doFireTick false"].forEach(function(g){server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),"gamerule "+g);});lvl.setDayTime(6000); rows.forEach(function(r){if(r[0]!="block")return;var k=i,x=3+(i%24)*2,z=3+Math.floor(i/24)*2,name=r[1]+":"+r[2],m=first(r);i++; if(on){var b=LB.getBlockFromName(name);if(b!=null&&!/frosted_ice/.test(name)){if(/chorus/.test(name))lvl.setBlock(new BP(x,-61,z),BR.BLOCK.get(RL.parse("minecraft:end_stone")).defaultBlockState(),2);w.setBlock(x,-60,z,b,m,2);if(name=="etfuturum:banner"&&(m<2||m>5)){w.getTileEntity(x,-60,z).isStanding=true;w.markBlockForUpdate(x,-60,z);}n++;}return;} if(!was[k])return;var to=WLD.idOf(true,name,m),want=to==null?was[k]:String(to),is=at(k);if(name=="etfuturum:banner"){want=(m<2||m>5?"minecraft:white_banner rotation="+m:"minecraft:white_wall_banner facing="+["north","south","west","east"][m-2]);var st=String(lvl.getBlockState(new BP(x,-60,z)));is+=" "+st.substring(st.indexOf("[")+1,st.length-1);}if(is.replace("wall_","")==want.replace("wall_",""))ok++;else bad.push(name+":"+m+"="+is+" not "+want);});if(on){for(var q=0;q<i;q++){var b=at(q);if(b!="minecraft:air")was[q]=b;}F.writeString(rec,JSON.stringify(was));n=Object.keys(was).length;} var it=rows.filter(function(r){return r[0]=="item";}); var had=on?{}:was.items,got={},carried=0;for(var k=0;k<it.length&&k<62;k++){var inv=k<35?p.getInventory():p.getEnderChestInventory(),slot=k<35?k+1:k-35,nm=it[k][1]+":"+it[k][2],m=first(it[k]); if(on){var o=LI.itemRegistry.getObject(nm);if(o!=null){inv.setItem(slot,new LS(o,1,m).mcc$modern().copy());got[k]=1;carried++;}continue;} if(!had[k])continue; var t=WLD.idOf(false,nm,m),s=inv.getItem(slot);if(t==null||String(BR.ITEM.getKey(s.getItem()))==String(t))io++;else ib.push(nm+"="+s);} if(on){was.items=got;F.writeString(rec,JSON.stringify(was));} r+=on?" built "+n+" carried "+carried:" blocks of "+(Object.keys(was).length-1)+" ok="+ok+" wrong="+bad.length+" "+bad.slice(0,30)+" items ok="+io+" wrong="+ib.length+" "+ib.slice(0,30);server.saveEverything(false,true,true);});}catch(x){r+=" err "+x;}log.info(r);return r;})()
+cmd /gamemode spectator
+cmd /tp @s 14 -50 4 0 55
+wait 40
+shot etf-area-1
+cmd /tp @s 38 -50 4 0 55
+wait 40
+shot etf-area-2
+cmd /tp @s 14 -50 20 0 55
+wait 40
+shot etf-area-3
+cmd /tp @s 38 -50 20 0 55
+wait 40
+shot etf-area-4
+cmd /gamemode creative
+cmd /gamemode survival @s
+wait 10
+inv
+wait 10
+mouse 2 2
+expect ^InventoryScreen$ :: mc.screen == null ? 'none' : mc.screen.getClass().getSimpleName()
+expect ^SLOTS [1-3]\d$ :: (function(){var n=0,l=mc.screen.getMenu().slots;for(var i=9;i<45;i++)if(!l.get(i|0).getItem().isEmpty())n++;return 'SLOTS '+n;})()
+shot etf-inventory
+close
+cmd /gamemode creative
+logabsent Unknown registry key
+logabsent Recoverable errors when loading section

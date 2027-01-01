@@ -1,0 +1,24 @@
+{
+ "mc": "1.12.2",
+ "forge": "1.12.2-14.23.5.2860",
+ "level-type": "FLAT",
+ "seed": 1234,
+ "spawn": [
+  8,
+  4,
+  8
+ ],
+ "commands": [],
+ "player": {
+  "name": "Alex",
+  "commands": [
+   "give Alex aether_legacy:life_shard 2",
+   "use",
+   "give Alex mekanism:ingot 3 1", "replaceitem entity Alex slot.enderchest.0 mekanism:ingot 4 2",
+   "give Alex aether_legacy:holystone 5",
+   "give Alex minecraft:diamond 3",
+   "xp 7L Alex",
+   "effect Alex speed 1000"
+  ]
+ }
+}

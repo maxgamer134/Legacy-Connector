@@ -4,11 +4,11 @@ var __p = String(java.lang.System.getProperty("legacyconnector.serverTickScript"
 load(__p.substring(0, __p.lastIndexOf("/") + 1) + "lib-reika.js");
 var ENT = Java.type("net.minecraft.core.registries.BuiltInRegistries").ENTITY_TYPE;
 var X = 100, Y = 60, Z = 100;
-function legacyOf(e) { return Java.type("org.kylepitcock.legacyconnector.v1_7_10.bridge.EntityBridge").wrap(e); }
+function legacyOf(e) { return Java.type("org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge").wrap(e); }
 function colorOf(e) { try { return String(legacyOf(e).getColor()); } catch (ex) { return "?" + ex; } }
 function tryUse(e, id) {
   var p = fp();
-  p.getInventory().setItem(p.getInventory().selected, modItem(id, 4));
+  p.getInventory().setItem(Java.type('net.minecraft.world.entity.player.Inventory').class.getField('selected').getInt(p.getInventory()), modItem(id, 4));
   var before = colorOf(e);
   var r = "?";
   try { r = String(p.interactOn(e, Hand.MAIN_HAND)); } catch (ex) { r = "threw " + ex; }
@@ -37,10 +37,10 @@ if (tick == 0) {
   // direct: what does the mod's own interactFirst answer, and what does it see (item class, damage, world side)
   var out2 = [];
   var lg2 = legacyOf(CART);
-  var P = Java.type("org.kylepitcock.legacyconnector.v1_7_10.bridge.EntityBridge");
+  var P = Java.type("org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge");
   ["minecraft:red_dye", "minecraft:blue_dye", "minecraft:coal", "minecraft:lava_bucket"].forEach(function (id) {
     var p = fp();
-    p.getInventory().setItem(p.getInventory().selected, modItem(id, 4));
+    p.getInventory().setItem(Java.type('net.minecraft.world.entity.player.Inventory').class.getField('selected').getInt(p.getInventory()), modItem(id, 4));
     var pl = P.wrap(p);
     var cur = pl.inventory.getCurrentItem();
     var r;

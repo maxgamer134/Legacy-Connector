@@ -1,0 +1,13 @@
+# slow659-nospawn (#659) with a player who really gets view distance 12. The server takes over the option by itself, but sends each player chunks only up to
+# the distance the player's client asked for, and that changes only when the client sends its options: slow659-nospawn does not, so its player may have stayed
+# at the distance of the login. Compare this one's figures with its own kind only.
+# judge: "asked for 12" before and after the ten periods; then the periods as in slow659-nospawn.
+mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
+mods: 1.16.5 JJBA-RipplesOfThePast-1.16.5-0.2.2.3b
+world: minecraft:normal
+failures: all
+expect ^login asked for \d+ :: (function(){var r='';server.executeBlocking(function(){r='login asked for '+server.getPlayerList().getPlayers().get(0).requestedViewDistance()+', server allows '+server.getPlayerList().getViewDistance();});return r;})()
+expect ^sent 12$ :: (function(){var I=Java.type('java.lang.Integer');mc.options.renderDistance().set(I.valueOf(12));mc.options.simulationDistance().set(I.valueOf(12));mc.options.broadcastOptions();return 'sent '+mc.options.renderDistance().get();})()
+expect within 30 ^asked for 12, server allows 12$ :: (function(){var r='';server.executeBlocking(function(){r='asked for '+server.getPlayerList().getPlayers().get(0).requestedViewDistance()+', server allows '+server.getPlayerList().getViewDistance();});return r;})()
+steps: slow659-nospawn
+expect ^asked for 12, server allows 12, client holds \d+ chunks$ :: (function(){var r='';server.executeBlocking(function(){r='asked for '+server.getPlayerList().getPlayers().get(0).requestedViewDistance()+', server allows '+server.getPlayerList().getViewDistance();});return r+', client holds '+mc.level.getChunkSource().getLoadedChunksCount()+' chunks';})()

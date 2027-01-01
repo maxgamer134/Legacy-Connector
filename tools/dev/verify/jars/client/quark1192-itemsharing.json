@@ -1,0 +1,6 @@
+{"suite": "quark1192-itemsharing",
+ "jars": [
+  {"line": ["1.19.2", "Quark-3.4-418"], "file": "Quark-3.4-418.jar", "project": "qnQsVE2z", "version": "8po5DGR8", "size": 15024651, "sha1": "3d4bf7bf166b3f30f74100e91d6760fbd93e660f", "sha512": "716a0b27b62c8870aceb11ef3c5a44d479d700b14163e6f5e52d3e4d380659e49d07971d4502f68f20fc0477cb5bb94f69abab0ca862b6952d9e58985b7ca953", "url": "https://cdn.modrinth.com/data/qnQsVE2z/versions/8po5DGR8/Quark-3.4-418.jar"},
+  {"line": ["1.19.2", "AutoRegLib-1.8.2-55"], "file": "AutoRegLib-1.8.2-55.jar", "project": "NvZ9ZhwE", "version": "pwEa2yJ2", "size": 45741, "sha1": "342cac5511fe7009a260bc0a25fee777179ba530", "sha512": "3673c1b43dfc666ad5ee276d7f4653642111c3b0f75d084666fdaa1c860b6edf9e9e907763b507dab679f7022acd5a7125be4031a7e9e7e486ef1a4d9b0ad0b2", "url": "https://cdn.modrinth.com/data/NvZ9ZhwE/versions/pwEa2yJ2/AutoRegLib-1.8.2-55.jar"}
+ ],
+ "missing": []}

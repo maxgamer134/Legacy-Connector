@@ -1,0 +1,23 @@
+# A block of several parts is told that it goes while it still stands (1.7.10 Block.onBlockPreDestroy, called by the chunk before it writes). The Twilight Forest's
+# giant block asks there whether all 64 blocks of it stand and clears the others only when it is not complete: the first block taken out leaves 63, the second
+# clears the rest. Called after the write, as the layer did before, the block found itself incomplete at once and the first block took all 64 with it.
+#   SEARCH_EXTRA=<folder with the Twilight Forest jar for 1.7.10> tools/dev/verify-client.sh twilight1710-giant-block-parts
+mods: 1.7.10 twilightforest-1.7.10-2.3.7
+world: minecraft:flat
+failures: all
+cmd /gamemode spectator @s
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /tp @s 3.5 -52 3.5 -45 25
+wait 40
+js GIANT=null; COUNT=function(){var L=server.overworld(),B=Java.type('net.minecraft.core.BlockPos'),n=0;for(var x=8;x<12;x++)for(var y=-56;y<-52;y++)for(var z=8;z<12;z++)if(L.getBlockState(new B(x,y,z)).is(GIANT))n++;return n;}; TAKE=function(x,y,z){var o='not run';server.executeBlocking(function(){try{var B=Java.type('net.minecraft.core.BlockPos'),A=Java.type('net.minecraft.world.level.block.Blocks').AIR;server.overworld().setBlock(new B(x,y,z),A.defaultBlockState(),3);o='LEFT '+COUNT();}catch(e){o='failed '+e;}});log.info(o);return o;}; 'ready'
+expect ^PLACED twilightforest:\S+ 64$ :: (function(){var o='not run';server.executeBlocking(function(){try{var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,it=R.iterator(),B=Java.type('net.minecraft.core.BlockPos'),id='none';while(it.hasNext()){var b=it.next(),k=''+R.getKey(b);if(/^twilightforest:.*giant_?cobble/i.test(k)){GIANT=b;id=k;break;}}if(GIANT!=null)for(var x=8;x<12;x++)for(var y=-56;y<-52;y++)for(var z=8;z<12;z++)server.overworld().setBlock(new B(x,y,z),GIANT.defaultBlockState(),2);o='PLACED '+id+' '+(GIANT==null?0:COUNT());}catch(e){o='failed '+e;}});log.info(o);return o;})()
+wait 20
+shot giant-block-whole
+expect ^LEFT 63$ :: TAKE(8,-53,8)
+wait 20
+shot giant-block-one-taken
+expect ^LEFT 0$ :: TAKE(9,-53,8)
+wait 20
+shot giant-block-second-taken
+logabsent (onBlockPreDestroy|NoSuchMethodError|NoSuchFieldError|AbstractMethodError|Reported exception thrown)

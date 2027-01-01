@@ -1,0 +1,19 @@
+# Biomes O' Plenty 1.2.1.416 (1.6.4): a crop names its seed and its crop by id (BlockCrops.getSeedItem, getCropItem). Broken young it drops its own seeds,
+# ripe its own turnip (and maybe seeds), and the middle click gives its seeds. Before, all three were the game's wheat.
+# Run: SEARCH_EXTRA=<folder of this jar> tools/dev/verify-client.sh biomesoplenty164-turnip
+mods: 1.6.4 BiomesOPlenty-universal-1.6.4-1.2.1.416
+world: minecraft:flat
+wait 40
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /fill -4 149 -4 4 149 4 minecraft:stone
+cmd /setblock 0 149 3 minecraft:farmland[moisture=7]
+cmd /setblock 1 149 3 minecraft:farmland[moisture=7]
+cmd /tp @s 0.5 150 0.5 0 30
+cmd /gamemode survival
+cmd /clear @s
+wait 20
+expect ^placed 0 7$ :: (function(){var out='not run';server.executeBlocking(function(){try{var W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(server.overworld()),B=Java.type('legacyconnector.v1_7_10.net.minecraft.block.Block'),t=B.getBlockFromName('biomesoplenty:bop.turnip');W.setBlock(0,150,3,t,0,2);W.setBlock(1,150,3,t,7,2);out='placed '+W.getBlockMetadata(0,150,3)+' '+W.getBlockMetadata(1,150,3);}catch(e){out='ERR '+e+' '+(e.stack||'').slice(0,300);}});return out;})()
+wait 10
+shot bop164-turnips
+expect ^TURNIP pick=(biomesoplenty:\S+) young=\1 ripe=(?=\S*biomesoplenty:)(?!\1(,\1)*$)(?!\S*minecraft:)\S+$ :: (function(){var out='not run';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,AABB=Java.type('net.minecraft.world.phys.AABB'),IE=Java.type('net.minecraft.world.entity.item.ItemEntity').class,L=server.overworld(),p=server.getPlayerList().getPlayers().get(0); function name(s){return String(R.getKey(s.getItem()));} function broken(x){var at=new BP(x,150,3);p.gameMode.destroyBlock(at);var l=[];for(var e of L.getEntitiesOfClass(IE,new AABB(at).inflate(1.5))){for(var i=0;i<e.getItem().getCount();i++)l.push(name(e.getItem()));e.discard();}l.sort();return l.join(',')||'nothing';} var at=new BP(0,150,3),hit=new (Java.type('net.minecraft.world.phys.BlockHitResult'))(Java.type('net.minecraft.world.phys.Vec3').atCenterOf(at),Java.type('net.minecraft.core.Direction').UP,at,false); var pick=name(L.getBlockState(at).getCloneItemStack(hit,L,at,p)); out='TURNIP pick='+pick+' young='+broken(0)+' ripe='+broken(1);}catch(e){out='ERR '+e+' '+(e.stack||'').slice(0,300);}});log.info(out);return out;})()

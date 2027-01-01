@@ -1,0 +1,17 @@
+# 1.20.1 F3 text drawn by a mod in its own size: it pushes the pose at the head of DebugScreenOverlay.render, scales it at the start of the lambda that
+# draws the texts and pops it after the right column. That lambda is another one in 1.21.1, so neither the scale nor the pop ran: the text kept its
+# size, its right column (placed for the smaller size) stood off the edge, and each frame left one pose on the stack. The scenario draws the screen
+# once more on a graphics object of its own and asks whether its stack is empty afterwards; the second shot shows both columns smaller, the right one
+# at the right edge.
+# Run: SEARCH_EXTRA=<folder with the 1.20.1 jars> tools/dev/verify-client.sh betterf31201-f3text
+mods: 1.20.1 cloth-config-11
+mods: 1.20.1 BetterF3-7
+world: minecraft:flat
+wait 40
+expect ^F3 loaded=true shown=true$ :: (function(){var o=mc.getDebugOverlay();if(!o.showDebugScreen())o.toggleOverlay();var g=Java.type('me.cominixo.betterf3.config.GeneralOptions');g.enableAnimations=false;g.fontScale=1.0;return 'F3 loaded='+Java.type('net.neoforged.fml.ModList').get().isLoaded('betterf3')+' shown='+o.showDebugScreen();})()
+wait 10
+shot betterf31201-full
+expect ^F3 scale before=true after=true hooks=[2-9].*$ :: (function(){Java.type('me.cominixo.betterf3.config.GeneralOptions').fontScale=0.5;var o=mc.getDebugOverlay();var n=0,names=[];var ms=o.getClass().getDeclaredMethods();for(var i=0;i<ms.length;i++){var m=ms[i].getName();if(m.indexOf('renderFontScaleBefore')>=0||m.indexOf('renderFontScaleRightAfter')>=0){n++;names.push(m);}}var G=Java.type('net.minecraft.client.gui.GuiGraphics');var g=new G(mc,mc.renderBuffers().bufferSource());var b=g.pose().clear();o.render(g);return 'F3 scale before='+b+' after='+g.pose().clear()+' hooks='+n+' ~ '+names.join(',');})()
+wait 20
+shot betterf31201-half
+logabsent (?i)Exception.*betterf3|InvalidInjectionException.*DebugScreenOverlay

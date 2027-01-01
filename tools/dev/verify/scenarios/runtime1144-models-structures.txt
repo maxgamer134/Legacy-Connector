@@ -1,0 +1,41 @@
+# 1.14.4 in a real client: an OBJ block model (Benched), a mob with the mod's own model (Illagers+), then a structure of Illagers+ as the world itself
+# generates it (found as /locate finds it, its chunks generated, the player above it). The pictures decide about the looks.
+# Run: SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh runtime1144-models-structures
+world: minecraft:normal
+mods: 1.14.4 benched-1.2.2-forge-mc1.14.jar
+mods: 1.14.4 supermartijn642corelib-1.1.29-forge-mc1.14.jar
+mods: 1.14.4 supermartijn642configlib-1.1.8-forge-mc1.14.jar
+mods: 1.14.4 illagers_plus-2.1
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /weather clear
+wait 40
+cmd /fill -12 149 -10 12 149 4 minecraft:smooth_stone
+cmd /fill -12 150 -10 12 157 4 minecraft:air
+wait 20
+cmd /setblock -4 150 -4 benched:bench
+cmd /setblock -1 150 -4 benched:acacia_bench
+wait 60
+expect ^LOADED all$ :: (function(){var L=Java.type('net.neoforged.fml.ModList').get(),m=['benched','supermartijn642corelib','supermartijn642configlib','illagers_plus'].filter(function(i){return !L.isLoaded(i);});return 'LOADED '+(m.length?'without '+m.join(' '):'all');})()
+expect ^BLOCKS ok 2$ :: mc.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var miss=mc.getModelManager().getMissingModel();var bad=[];var B=[[-4,150,-4,'benched:bench'],[-1,150,-4,'benched:acacia_bench']];B.forEach(function(c){var s=mc.level.getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(c[0],c[1],c[2]));var k=String(Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(s.getBlock()));if(k!=c[3])bad.push(c[3]+' is '+k);else{var m=mc.getBlockRenderer().getBlockModel(s);if(m===miss)bad.push(k+' missing model');var n=0;var R=Java.type('net.minecraft.util.RandomSource').create(1);var D=Java.type('net.minecraft.core.Direction').values();n+=m.getQuads(s,null,R).size();for(var i=0;i<6;i++)n+=m.getQuads(s,D[i],R).size();if(n==0)bad.push(k+' no quads');}});return 'BLOCKS '+(bad.length?bad.join(', '):'ok '+B.length);}catch(e){return 'ERR '+e;}}})).get()
+cmd /tp @s -2 151 -1 180 25
+wait 40
+shot runtime1144-bench
+# the test world is peaceful, where a hostile mob is taken out of the world at once
+cmd /difficulty easy
+cmd /summon illagers_plus:black_iron_golem 5 150 -4 {Invulnerable:1b,PersistenceRequired:1b,NoAI:1b,Rotation:[0f,0f]}
+cmd /tp @s 5 151 0.5 180 5
+wait 40
+expect ^GOLEM 1$ :: (function(){var n=0;mc.level.entitiesForRendering().forEach(function(e){if(String(e.getEncodeId())=='illagers_plus:black_iron_golem')n++;});return 'GOLEM '+n;})()
+cmd /tick freeze
+wait 5
+shot runtime1144-golem
+cmd /tick unfreeze
+expect ^found illagers_plus:[a-z_0-9/]+ in :: (function(){ return server.submit(new (Java.type('java.util.function.Supplier'))(function(){ try { var Reg=Java.type('net.minecraft.core.registries.Registries'); var AL=Java.type('java.util.ArrayList'); var HS=Java.type('net.minecraft.core.HolderSet'); var BP=Java.type('net.minecraft.core.BlockPos'); var notes=[]; var withBiomes=0; var total=0; var all=[]; server.getAllLevels().forEach(function(l){ all.push(l.dimension().location() + '=' + l.getChunkSource().getGenerator().getBiomeSource().possibleBiomes().size()); }); var levels=server.getAllLevels().iterator(); while (levels.hasNext()) { var lvl=levels.next(); var possible=lvl.getChunkSource().getGenerator().getBiomeSource().possibleBiomes(); var R=lvl.registryAccess().registryOrThrow(Reg.STRUCTURE); var mine=new AL(); var it=R.holders().iterator(); withBiomes=0; total=0; while (it.hasNext()) { var h=it.next(); var hns=h.key().location().getNamespace(); if (hns == 'illagers_plus') { total++; if (h.value().biomes().size() > 0) withBiomes++; } if (hns != 'illagers_plus') continue; var bi=h.value().biomes().iterator(); var hit=false; while (bi.hasNext() && !hit) if (possible.contains(bi.next())) hit=true; if (hit) mine.add(h); } if (mine.isEmpty()) continue; var r=lvl.getChunkSource().getGenerator().findNearestMapStructure(lvl, HS.direct(mine), BP.ZERO, 40, false); notes.push(lvl.dimension().location() + ':' + mine.size()); if (r == null) continue; var p=r.getFirst(); var key=r.getSecond().unwrapKey().get().location(); Java.type('java.lang.System').setProperty('lc.found.illagers_plus', lvl.dimension().location() + ',' + p.getX() + ',' + p.getZ() + ',' + key); return 'found ' + key + ' in ' + lvl.dimension().location() + ' at ' + p.getX() + ',' + p.getZ(); } return 'none; levels with illagers_plus structures in their biomes: [' + notes.join(',') + ']; structures ' + total + ', with biomes ' + withBiomes + '; levels ' + all.join(' '); } catch (x) { return 'js error ' + x; } })).get(); })()
+expect ^pieces [1-9][0-9]* .* solid [1-9][0-9]* :: (function(){ return server.submit(new (Java.type('java.util.function.Supplier'))(function(){ try { var f=String(Java.type('java.lang.System').getProperty('lc.found.illagers_plus')).split(','); var lvl=null; server.getAllLevels().forEach(function(l){ if (String(l.dimension().location()) == f[0]) lvl=l; }); if (lvl == null) return 'no level ' + f[0]; var x=parseInt(f[1]); var z=parseInt(f[2]); var Reg=Java.type('net.minecraft.core.registries.Registries'); var RL=Java.type('net.minecraft.resources.ResourceLocation'); var s=lvl.registryAccess().registryOrThrow(Reg.STRUCTURE).get(RL.parse(f[3])); var BP=Java.type('net.minecraft.core.BlockPos'); var start=lvl.getChunk(x >> 4, z >> 4).getStartForStructure(s); if (start == null || !start.isValid()) return 'no start in its chunk'; var box=start.getBoundingBox(); var c0x=Math.max(box.minX() >> 4, (x >> 4) - 4), c1x=Math.min(box.maxX() >> 4, (x >> 4) + 4), c0z=Math.max(box.minZ() >> 4, (z >> 4) - 4), c1z=Math.min(box.maxZ() >> 4, (z >> 4) + 4); for (var cx=c0x; cx<=c1x; cx++) for (var cz=c0z; cz<=c1z; cz++) lvl.getChunk(cx, cz); var BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'); var mod=0, solid=0, seen=0; var pi=start.getPieces().iterator(); while (pi.hasNext() && seen < 400000) { var b=pi.next().getBoundingBox(); for (var px=Math.max(b.minX(), c0x << 4); px<=Math.min(b.maxX(), (c1x << 4) + 15); px++) for (var pz=Math.max(b.minZ(), c0z << 4); pz<=Math.min(b.maxZ(), (c1z << 4) + 15); pz++) for (var py=b.minY(); py<=b.maxY(); py++) { seen++; var st=lvl.getBlockState(new BP(px, py, pz)); if (!st.isAir()) solid++; if (BR.BLOCK.getKey(st.getBlock()).getNamespace() == 'illagers_plus') mod++; } } var c=box.getCenter(); var pl=server.getPlayerList().getPlayers().get(0); pl.teleportTo(lvl, c.getX() + 0.5, box.maxY() + 24, c.getZ() + 0.5, 0, 90); return 'pieces ' + start.getPieces().size() + ' box ' + box + ' illagers_plus blocks ' + mod + ' solid ' + solid; } catch (x) { return 'js error ' + x; } })).get(); })()
+wait 240
+shot runtime1144-structure-above
+cmd /tp @s ~24 ~-14 ~24 135 25
+wait 120
+shot runtime1144-structure-side

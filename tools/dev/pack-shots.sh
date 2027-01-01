@@ -107,7 +107,7 @@ props=(-Xmx"$HEAP" -Xms"${HEAP_MIN:-1G}" "${gc[@]}"
   -Dlegacyconnector.screenshotTest=true -Dlegacyconnector.shotScenario="${SCENARIO:-full}" -Dlegacyconnector.shotWorldType="${WORLD:-minecraft:flat}"
   -Dlegacyconnector.shotTour="${TOUR:-0}" -Dlegacyconnector.shotRenderDistance="${RD:-4}" -Dlegacyconnector.shotBlocksPerMod="${BLOCKS:-6}"
   -Dlegacyconnector.shotItemsPerMod="${ITEMS:-6}" -Dlegacyconnector.shotStandsPerMod="${STANDS:-6}" -Dlegacyconnector.shotPace="${PACE:-ready}" -Dlegacyconnector.shotSeed="${SEED:-20241022}"
-  -Dlegacyconnector.shotLoadWorld="$world" -Dlegacyconnector.sharedCache="$sc")
+  -Dfml.queryResult=confirm -Dfml.doNotBackup=true -Dlegacyconnector.shotLoadWorld="$world" -Dlegacyconnector.sharedCache="$sc")
 [ -n "${MODS:-}" ] && props+=(-Dlegacyconnector.shotMods="$MODS")
 [ -n "${SKIP:-}" ] && props+=(-Dlegacyconnector.shotSkip="$SKIP")
 [ -n "${SKIP_BLOCKS:-}" ] && props+=(-Dlegacyconnector.shotSkipBlocks="$SKIP_BLOCKS")

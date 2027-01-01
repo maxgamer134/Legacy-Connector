@@ -1,0 +1,6 @@
+{"suite": "forestry147-jei",
+ "jars": [
+  {"line": ["1.4.7", "forestry"], "file": "forestry-A-2.0.0.11.jar", "project": "MHni9gjy", "version": "oCKQY1wF", "size": 2212626, "sha1": "609c6dd05bca76a064324ffc5e071039b5454b38", "sha512": "ac6809f9be9f6486c5bc7988b916e68d0f01ef64cb1f58b0773ee0bb5b96d01a2ffbbe3060845b988fae5556f4639bca58b1d972790fc644eda54f524b393eb0", "url": "https://cdn.modrinth.com/data/MHni9gjy/versions/oCKQY1wF/forestry-A-2.0.0.11.jar"},
+  {"line": ["1.4.7", "CodeChickenCore"], "file": "CodeChickenCore 0.8.1.6.jar", "project": "AtposSQj", "version": "tHDtt4Mh", "size": 222839, "sha1": "ba0a5da5feee6afca0783ff9f72ec0228780e565", "sha512": "1e8d37a5749dbb91318ae7a846678c3a07bf977ae5a4d212555a6e0a41d0a540ea3441aa63b81cc86ec363f501a668f11a74e87132d68c8afa79a981687edba6", "url": "https://cdn.modrinth.com/data/AtposSQj/versions/tHDtt4Mh/CodeChickenCore%200.8.1.6.jar"}
+ ],
+ "missing": []}

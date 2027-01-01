@@ -1,0 +1,16 @@
+# The suites of an empty input (suites.yml): every jar on Modrinth, and named by an owed check of docs/agent-notes.
+owed-modrinth
+mc189
+mc194
+mc1112
+mc1132
+mc1144
+mc1144b
+mc1152
+mc1152-content
+mc172
+old147a
+old147b
+owed-solidity1144
+ic2classic1710
+worldtypes189-bop

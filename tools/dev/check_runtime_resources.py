@@ -7,6 +7,11 @@ processResources in build.gradle). A development classpath sees both, so such a 
 
 Checks (1) every string literal "legacyconnector/....<tsv|txt|csv|json|png|properties>" in the runtime sources (shim excluded) and (2) a list of the tables whose names
 are built at run time. Run after processResources (the check task does): files are looked up in build/resources/main and src/main/resources.
+
+--before-build (quick_check.py): build/resources/main may be older than the sources, so a file also counts when processResources will bring it with a
+folder it copies whole: a from(...projectDirectory.dir('X')) { into 'Y' } of build.gradle with nothing but the into. A file a task makes counts when
+processResources takes that task's folder whole, from(...buildDirectory.dir('X')), and the build file of X's project declares the file in it: X.map { it.file('...') }.
+Without --before-build (the gate) only what was really copied counts.
 """
 import os
 import re
@@ -39,7 +44,51 @@ def exists(path):
     return any(os.path.isfile(os.path.join(d, path)) for d in RESOURCE_DIRS)
 
 
-def main():
+def process_resources(gradle):
+    """The processResources block of a build file, without comment lines."""
+    code = re.sub(r"^\s*//.*$", '', gradle, flags=re.M)
+    start = re.search(r"^tasks\.named\('processResources'\)\s*\{", code, re.M)
+    if not start:
+        return ''
+    end = re.compile(r'^\}', re.M).search(code, start.end())
+    return code[start.end():end.start() if end else len(code)]
+
+
+def whole_folder_copies(gradle):
+    """(source folder, target folder) of the folders processResources copies without a choice of files (include, exclude, filter, rename)."""
+    block = process_resources(gradle)
+    copy = re.compile(r"\bfrom\(\s*(?:project\('((?::[\w\-]+)+)'\)\.)?layout\.projectDirectory\.dir\('([^']+)'\)\s*\)\s*\{\s*into\s+'([^']+)'\s*\}")
+    return [((project or '').strip(':').replace(':', '/') + '/' + folder if project else folder, target) for project, folder, target in copy.findall(block)]
+
+
+def generated_folders(gradle):
+    """(build file of the project, folder below its build directory) of the generated folders processResources copies whole."""
+    copy = re.compile(r"\bfrom\(\s*(?:project\('((?::[\w\-]+)+)'\)\.)?layout\.buildDirectory\.dir\('([^']+)'\)\s*\)(?!\s*\{)")
+    return [('/'.join((project or '').strip(':').split(':') + ['build.gradle']).lstrip('/'), folder) for project, folder in copy.findall(process_resources(gradle))]
+
+
+def will_be_generated(path, folders):
+    for build_file, folder in folders:
+        with open(os.path.join(ROOT, build_file), encoding='utf-8') as f:
+            code = re.sub(r"^\s*//.*$", '', f.read(), flags=re.M)
+        # <folder>.map { it.file('<path>') }, the folder written out or as the variable that holds it
+        source = r"layout\.buildDirectory\.dir\('%s'\)" % re.escape(folder)
+        names = [source] + [re.escape(n) + r'\b' for n in re.findall(r'\bdef (\w+) = ' + source + r'\s*$', code, re.M)]
+        if re.search(r"(?:%s)\.map \{ it\.file\('%s'\) \}" % ('|'.join(names), re.escape(path)), code):
+            return True
+    return False
+
+
+def will_be_copied(path, copies):
+    return any(path.startswith(target + '/') and os.path.isfile(os.path.join(ROOT, folder, path[len(target) + 1:])) for folder, target in copies)
+
+
+def main(args=()):
+    copies, generated = [], []
+    if '--before-build' in args:
+        with open(os.path.join(ROOT, 'build.gradle'), encoding='utf-8') as f:
+            gradle = f.read()
+        copies, generated = whole_folder_copies(gradle), generated_folders(gradle)
     refs = {}
     pat = re.compile(r'"/?((?:legacyconnector|META-INF/legacyconnector)/[A-Za-z0-9_.\-]+(?:/[A-Za-z0-9_.\-]+)*\.(?:tsv|txt|csv|json|png|properties|index))"')
     java = os.path.join(ROOT, 'src', 'main', 'java')
@@ -51,12 +100,14 @@ def main():
         for f in files:
             if not f.endswith('.java'):
                 continue
-            text = open(os.path.join(base, f), encoding='utf-8', errors='replace').read()
+            with open(os.path.join(base, f), encoding='utf-8', errors='replace') as src:
+                text = src.read()
             for m in pat.finditer(text):
                 refs.setdefault(m.group(1), f)
     for p in DYNAMIC + FORCED:
         refs.setdefault(p, '(table list)')
-    missing = sorted((p, f) for p, f in refs.items() if p not in IGNORE and not exists(p))
+    missing = sorted((p, f) for p, f in refs.items() if p not in IGNORE and not exists(p) and not will_be_copied(p, copies)
+                     and not will_be_generated(p, generated))
     if missing:
         print('The runtime reads resources that the runtime jar does not hold (copy them in build.gradle processResources):')
         for p, f in missing:
@@ -67,4 +118,4 @@ def main():
 
 
 if __name__ == '__main__':
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))

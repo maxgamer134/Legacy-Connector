@@ -1,0 +1,58 @@
+# Item data a 1.7.10 mod writes into a stack's tag, looked at in a client: names, lore, dye, enchantments, books, rocket, potion and head in the
+# tooltips, on the icons and in the anvil and book screens. The real mod: Thaumcraft 4 (its robes are dyed through display.color, its own sword).
+mods: 1.7.10 Thaumcraft-1.7.10-4.2.3.5
+mods: 1.7.10 Baubles-1.7.10
+cmd /fill -6 148 -12 6 148 6 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 20
+cmd /gamemode survival @s
+wait 20
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/itemdata-look.js").normalize().toAbsolutePath())); "loaded"
+expect ^given 9$ :: give("1.7.10", [["thaumcraft:itemchestplaterobe", 0, '{display:{color:2121983,Name:"\u00a76Robe of Tests",Lore:["one","\u00a7atwo"]}}'], ["leather_chestplate", 0, '{display:{color:16711680,Name:"Red"}}'], ["thaumcraft:itemswordthaumium", 0, '{display:{Name:"\u00a7bKeen"},ench:[{id:16s,lvl:3s}],Unbreakable:1b}'], ["enchanted_book", 0, '{StoredEnchantments:[{id:16s,lvl:4s},{id:34s,lvl:2s}]}'], ["written_book", 0, BOOK], ["fireworks", 0, ROCKET], ["potionitem", 0, '{CustomPotionEffects:[{Id:1b,Amplifier:1b,Duration:600,Ambient:0b}]}'], ["skull", 3, HEAD], ["diamond_sword", 0, '{AttributeModifiers:[{UUIDMost:1L,UUIDLeast:2L,Name:"m",Amount:9.0d,Operation:0,AttributeName:"generic.attackDamage"}]}']])
+wait 10
+js tips(9, 9)
+inv
+expect ^Robe of Tests \|.*one \| two :: tip(9)
+expect ^on slot$ :: hover(9)
+wait 5
+shot robe
+expect ^Red \| :: tip(10)
+expect ^on slot$ :: hover(10)
+wait 5
+shot leather
+expect ^Keen \|.*Sharpness III.*Unbreakable :: tip(11)
+expect ^on slot$ :: hover(11)
+wait 5
+shot sword
+expect Sharpness IV.*Unbreaking II :: tip(12)
+expect ^on slot$ :: hover(12)
+wait 5
+shot book-enchanted
+expect ^Old Tales \| by Mod :: tip(13)
+expect Flight Duration: 2.*Large Ball.*Custom.*Trail :: tip(14)
+expect ^on slot$ :: hover(14)
+wait 5
+shot rocket
+expect Speed II \(00:30\) :: tip(15)
+expect ^Someone.s Head :: tip(16)
+expect 9 Attack Damage :: tip(17)
+expect ^on slot$ :: hover(17)
+wait 5
+shot modifiers
+close
+expect ^open$ :: anvil(9)
+wait 10
+expect Robe of Tests$ :: mc.screen.getMenu().getSlot(0).getItem().getHoverName().getString()
+shot anvil
+expect ^made Renamed$ :: rename(9, "Renamed")
+close
+wait 5
+expect ^Renamed \|.*one \| two :: tip(9)
+expect ^held$ :: hold(13)
+slot 0
+wait 5
+useitem
+wait 10
+expect BookViewScreen :: mc.screen == null ? "none" : mc.screen.getClass().getName()
+shot book-signed
+close
+logabsent Reported exception|item renderer .* failed

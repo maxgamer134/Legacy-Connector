@@ -1,0 +1,27 @@
+# Ender Storage 1.4.7.37 (1.7.10) as it is played: two chests of one colour share what is in them, a third of another colour does not.
+# judge: ender-chests: three ender chests with coloured buttons on their lids. ender-window: a chest window with three diamonds in the first slot.
+mods: 1.7.10 CodeChickenCore-1.7.10-1.0.7.48
+mods: 1.7.10 EnderStorage-1.7.10-1.4.7.37
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /fill -6 149 -6 8 149 8 minecraft:stone
+cmd /fill -6 150 -6 8 156 8 minecraft:air
+cmd /tp @s 0.5 150 -1.5 0 40
+cmd /clear @s
+wait 20
+js (function(){var out='not run';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),L=server.overworld(),p=server.getPlayerList().getPlayers().get(0),IS=Java.type('net.minecraft.world.item.ItemStack'),W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World');function find(reg,re){var f=null;reg.keySet().forEach(function(k){if(f==null&&re.test((''+k).replace(/_/g,'')))f=k;});return f;}var k=find(R.ITEM,/enderstorage:enderchest$/);if(k==null)out='no item';else{p.getInventory().selected=0;p.getInventory().setItem(0,new IS(R.ITEM.get(k),3));p.connection.send(new (Java.type('net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket'))(0));out='HAND '+k;}}catch(e){out='error '+e;}});return out;})()
+wait 10
+use
+wait 5
+expect ^CHESTS TileEnderChest 291 TileEnderChest 291 TileEnderChest 801$ :: (function(){var out='not run';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),L=server.overworld(),p=server.getPlayerList().getPlayers().get(0),IS=Java.type('net.minecraft.world.item.ItemStack'),W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World');function find(reg,re){var f=null;reg.keySet().forEach(function(k){if(f==null&&re.test((''+k).replace(/_/g,'')))f=k;});return f;}var T=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge');function te(x,y,z){return T.viewOf(L.getBlockEntity(new BP(x,y,z)));}var w=W.mcc$wrap(L),b=w.getBlock(0,150,0),d=[];[[-2,0x123],[0,0x123],[2,0x321]].forEach(function(f){if(f[0]!=0)w.setBlock(f[0],150,0,b,0,3);var t=te(f[0],150,0);t.setFreq(f[1]);d.push(t.getClass().getSimpleName()+' '+t.freq);});te(-2,150,0).setInventorySlotContents(0,Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack').mcc$wrap(new IS(Java.type('net.minecraft.world.item.Items').DIAMOND,3)));out='CHESTS '+d.join(' ');}catch(e){out='error '+e;}});return out;})()
+expect ^SHARED 3 OTHER 0$ :: (function(){var out='not run';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),L=server.overworld(),p=server.getPlayerList().getPlayers().get(0),IS=Java.type('net.minecraft.world.item.ItemStack'),W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World');function find(reg,re){var f=null;reg.keySet().forEach(function(k){if(f==null&&re.test((''+k).replace(/_/g,'')))f=k;});return f;}var T=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge');function te(x,y,z){return T.viewOf(L.getBlockEntity(new BP(x,y,z)));}function n(x){var s=te(x,150,0).getStackInSlot(0);return s==null?0:s.mcc$modern().getCount();}out='SHARED '+n(0)+' OTHER '+n(2);}catch(e){out='error '+e;}});return out;})()
+cmd /clear @s
+cmd /tp @s 0.5 151 -2.5 0 35
+wait 20
+shot ender-chests
+cmd /tp @s 0.5 150 -1.5 0 40
+wait 20
+use
+wait 20
+expect ^MENU 3$ :: (function(){var out='not run';server.executeBlocking(function(){try{var BP=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),L=server.overworld(),p=server.getPlayerList().getPlayers().get(0),IS=Java.type('net.minecraft.world.item.ItemStack'),W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World');function find(reg,re){var f=null;reg.keySet().forEach(function(k){if(f==null&&re.test((''+k).replace(/_/g,'')))f=k;});return f;}out='MENU '+p.containerMenu.getSlot(0).getItem().getCount();}catch(e){out='error '+e;}});return out;})()
+shot ender-window

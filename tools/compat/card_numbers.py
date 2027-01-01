@@ -3,7 +3,7 @@
 
 usage: card_numbers.py [--mods docs/data/mods.json] [--json]
 
-Per Minecraft version: mods counted (everything except native/engine), "% start and run" (loads, partial, works, playable, perfect over the counted mods),
+Per Minecraft version: mods counted (everything except native/engine), "% translate without missing parts" (loads, partial, works, playable, perfect over the counted mods),
 confirmed working (works, playable, perfect), and the numbers left out of the card: native, engine.  Tier order as the site: community (not in mods.json), maintainer,
 client, corpus, probe; the status of a mod is the most common one of its winning tier (client tier: the best), ties go to the newest, then to the better rating;
 an `engine` entry wins over a probe/corpus result, but not over a better-sourced rating that says the mod runs.

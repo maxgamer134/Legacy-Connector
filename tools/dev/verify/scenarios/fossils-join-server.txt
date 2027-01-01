@@ -1,0 +1,24 @@
+# #315: Fossils 8.0.6 (1.12.2) on a DEDICATED server, joined twice and stayed on for longer than the keepalive timeout (30 s) each time. The report:
+# about 965 generated data files while joining and a timeout. The client built both generated data packs in full on every join; now it builds
+# neither, the test client's singleplayer world having built the recipes before. The second join is made as by a client that never had a world.
+mods: 1.12.2 fossilsarcheology-8.0.6
+mods: 1.12.2 llibrary-1.7.20-1.12.2
+world: minecraft:flat
+server:
+connect
+wait 700
+expect ^remote=true level=true player=true$ :: "remote="+(mc.getSingleplayerServer()==null)+" level="+(mc.level!=null)+" player="+(mc.player!=null&&mc.getConnection()!=null&&mc.getConnection().getConnection().isConnected())
+expect ^fossil recipes=[1-9][0-9]* items=[1-9][0-9]*$ :: (function(){var n=0,i=0,it=mc.level.getRecipeManager().getRecipes().iterator();while(it.hasNext())if(/^fossil/.test(String(it.next().id().getNamespace())))n++;it=Java.type("net.minecraft.core.registries.BuiltInRegistries").ITEM.keySet().iterator();while(it.hasNext())if(/^fossil/.test(String(it.next().getNamespace())))i++;return "fossil recipes="+n+" items="+i;})()
+serverexpect ^players=1$ :: "players="+server.getPlayerList().getPlayerCount()
+shot fossils-server-first
+title
+wait 60
+expect ^built=false$ :: (function(){try{var f=Java.type("org.kylebeep.legacyconnector.core.pack.GeneratedPack").class.getDeclaredField("recipesBuilt");f.setAccessible(true);f.setBoolean(null,false);return "built="+f.getBoolean(null);}catch(e){return "no such field";}})()
+connect
+wait 700
+expect ^remote=true level=true player=true$ :: "remote="+(mc.getSingleplayerServer()==null)+" level="+(mc.level!=null)+" player="+(mc.player!=null&&mc.getConnection()!=null&&mc.getConnection().getConnection().isConnected())
+expect ^built=true$ :: (function(){try{var f=Java.type("org.kylebeep.legacyconnector.core.pack.GeneratedPack").class.getDeclaredField("recipesBuilt");f.setAccessible(true);return "built="+f.getBoolean(null);}catch(e){return "no such field";}})()
+serverexpect ^players=1$ :: "players="+server.getPlayerList().getPlayerCount()
+shot fossils-server-second
+serverlogabsent Timed out|Internal Exception
+logabsent Timed out|Internal Exception

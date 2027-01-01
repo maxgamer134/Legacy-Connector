@@ -1,0 +1,117 @@
+# 1.16.5 Ripples of the Past (#659, retest on nightly 701): Gold Experience was invisible (its renderer was built twice, the second model had no name in
+# the mod's registry), the guard pose stood too high, The World stayed away after its Time Breaker, the "choose lifeform" screen ended the game, the Polaroid was pink and black. The Stand is
+# summoned and used through the mod's own power object on the server. "model" lines are measured by drawing the entity into a recorder: the number of
+# vertices and the lowest and highest one above the Stand's feet. The time stop is jojo1165-timestop.
+#   NOPERF=1 SEARCH_EXTRA=<folder with the jar> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh jojo1165-stands
+mods: 1.16.5 JJBA-RipplesOfThePast-1.16.5-0.2.2.3b.jar
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /weather clear
+cmd /time set noon
+cmd /kill @e[type=!minecraft:player]
+cmd /tp @s 0.5 -60 0.5 0 0
+js mc.player.getAbilities().flying=false;mc.player.onUpdateAbilities();"on foot"
+js function jjPower(s){var I=Java.type('com.github.standobyte.jojo.power.impl.stand.IStandPower'),p=s=='server'?server.getPlayerList().getPlayers().get(0):mc.player,ms=I.class.getMethods();for(var i=0;i<ms.length;i++)if(ms[i].getName()=='getPlayerStandPower')return ms[i].invoke(null,p);return null;}function jjStand(s){return jjPower(s).getStandManifestation();}function jjServer(f){var r='not run';server.executeBlocking(function(){try{r=f(server.getPlayerList().getPlayers().get(0),jjPower('server'));}catch(e){r='error '+e;}});return r;}function jjInit(){return Java.type('com.github.standobyte.jojo.init.power.stand.ModStandsInit');}function jjEmpty(){return Java.type('com.github.standobyte.jojo.action.ActionTarget').EMPTY;}"helpers"
+js function jjSnap(x0,x1,y0,y1){var o=[];mc.executeBlocking(function(){var img=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget());var w=img.getWidth(),h=img.getHeight();for(var y=Math.floor(h*y0);y<h*y1;y+=4)for(var x=Math.floor(w*x0);x<w*x1;x+=4)o.push(img.getPixelRGBA(x,y));img.close();});return o;}function jjDiff(a,b){if(a.length!=b.length)return -1;var n=0;for(var i=0;i<a.length;i++){var p=a[i],q=b[i];if(Math.abs((p&255)-(q&255))+Math.abs(((p>>8)&255)-((q>>8)&255))+Math.abs(((p>>16)&255)-((q>>16)&255))>30)n++;}return n;}"pixels"
+js function jjRec(){var o={n:0,lo:99,hi:-99,types:{}},vc=null,V3=Java.type('org.joml.Vector3f'),self=function(){return vc;};var C=Java.extend(Java.type('com.mojang.blaze3d.vertex.VertexConsumer'),{addVertex:function(){var a=arguments,y,v;if(typeof a[0]=='number')v=new V3(a[0],a[1],a[2]);else if(a.length==1)v=a[0];else{var m=typeof a[0].pose=='function'?a[0].pose():a[0];v=a.length==2?m.transformPosition(a[1],new V3()):m.transformPosition(a[1],a[2],a[3],new V3());}y=v.y();if(o.each)o.each(v.x(),y,v.z());o.n++;if(y<o.lo)o.lo=y;if(y>o.hi)o.hi=y;return vc;},setColor:self,setUv:self,setUv1:self,setUv2:self,setOverlay:self,setLight:self,setNormal:self});vc=new C();var B=Java.extend(Java.type('net.minecraft.client.renderer.MultiBufferSource'),{getBuffer:function(t){o.types[''+t]=1;return vc;}});o.source=new B();return o;}"recorder"
+js function jjModel(e){var o=jjRec();mc.executeBlocking(function(){mc.getEntityRenderDispatcher().getRenderer(e).render(e,e.getYRot(),1.0,new (Java.type('com.mojang.blaze3d.vertex.PoseStack'))(),o.source,15728880);});return o;}function jjText(o){return 'model '+o.n+' vertices, '+o.lo.toFixed(2)+' to '+o.hi.toFixed(2);}function jjItem(id){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),L=Java.type('net.minecraft.resources.ResourceLocation'),D=Java.type('net.minecraft.world.item.ItemDisplayContext'),i=R.ITEM.get(L.parse('jojo:'+id)),s=new (Java.type('net.minecraft.world.item.ItemStack'))(i),r=mc.getItemRenderer(),o=jjRec();var missing=r.getModel(s,mc.level,mc.player,0)==mc.getModelManager().getMissingModel();mc.executeBlocking(function(){r.renderStatic(s,D.THIRD_PERSON_RIGHT_HAND,15728880,Java.type('net.minecraft.client.renderer.texture.OverlayTexture').NO_OVERLAY,new (Java.type('com.mojang.blaze3d.vertex.PoseStack'))(),o.source,mc.level,0);});var t=Object.keys(o.types).join(' ');return id+' '+(!missing&&o.n>0&&t.indexOf('textures/item/'+id+'.png')>=0)+' missing model '+missing+' '+jjText(o)+' drawn with '+t;}"models"
+js mc.options.hideGui=true;mc.options.cloudStatus().set(Java.type('net.minecraft.client.CloudStatus').OFF);mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_FRONT);"camera"
+wait 60
+# the two items, drawn as in a hand: the mod's own model with the mod's own texture
+expect ^polaroid true :: jjItem('polaroid')
+expect ^tommy_gun true :: jjItem('tommy_gun')
+# the picture without a Stand, and what the player's own movement changes in it
+js var jjBase=jjSnap(0.2,0.8,0.1,0.95);"base "+jjBase.length
+wait 20
+js var jjNoise=jjDiff(jjBase,jjSnap(0.2,0.8,0.1,0.95));"noise "+jjNoise
+cmd /stand give @s jojo:gold_experience
+wait 10
+expect ^summoned true :: jjServer(function(p,w){if(!w.isActive())w.toggleSummon();return 'summoned '+w.isActive()+' '+w.getName().getString();})
+wait 60
+expect ^gold experience true :: (function(){var s=jjStand('client');if(s==null)return 'no Stand on the client';var o=jjModel(s);return 'gold experience '+(o.n>200&&o.hi>1.4&&o.hi<3)+' '+jjText(o);})()
+expect ^on screen true :: (function(){var d=jjDiff(jjBase,jjSnap(0.2,0.8,0.1,0.95));return 'on screen '+(d-jjNoise>120)+' changed '+d+' of '+jjBase.length+', without a Stand '+jjNoise;})()
+shot jojo1165-gold-experience
+js var jjFirst=jjModel(jjStand('client'));jjText(jjFirst)
+# F3+T, twice: the same model and still on the screen
+js mc.reloadResourcePacks();"reload 1"
+expect within 180 ^idle$ :: mc.getOverlay()==null?'idle':'loading'
+wait 60
+js mc.reloadResourcePacks();"reload 2"
+expect within 180 ^idle$ :: mc.getOverlay()==null?'idle':'loading'
+wait 100
+expect ^same model true :: (function(){var o=jjModel(jjStand('client'));return 'same model '+(o.n==jjFirst.n&&Math.abs(o.lo-jjFirst.lo)<0.2&&Math.abs(o.hi-jjFirst.hi)<0.2)+' '+jjText(o)+', before '+jjText(jjFirst);})()
+expect ^on screen true :: (function(){var d=jjDiff(jjBase,jjSnap(0.2,0.8,0.1,0.95));return 'on screen '+(d-jjNoise>120)+' changed '+d+' of '+jjBase.length+', without a Stand '+jjNoise;})()
+expect ^polaroid true :: jjItem('polaroid')
+expect ^tommy_gun true :: jjItem('tommy_gun')
+shot jojo1165-gold-experience-reloaded
+# Gold Experience's "choose lifeform" screens (the grid and the list): a group of radio buttons with nothing to narrate is one of their listeners, and
+# opening one ended the game (ClassCastException, nightly 706). The radio buttons get their clicks: "favourites", then "all" again.
+js function jjRadio(){var c=mc.screen==null?null:mc.screen.children();for(var i=0;c!=null&&i<c.size();i++)if(c.get(i).getClass().getSimpleName()=='RadioButtonsList')return c.get(i);return null;}function jjPick(i){var b=jjRadio().children().get(i),r='';mc.executeBlocking(function(){r=''+mc.screen.mouseClicked(b.getX()+5,b.getY()+5,0);mc.screen.mouseReleased(b.getX()+5,b.getY()+5,0);});return 'picked '+r+' '+jjRadio().getSelectedValue();}"radio"
+js var jjGe='com.github.standobyte.jojo.client.ui.screen.stand.ge.';mc.executeBlocking(function(){Java.type(jjGe+'ChooseLifeformScreen').openWindowOnClick();});"lifeforms"
+wait 40
+expect ^lifeform grid true :: 'lifeform grid '+(mc.screen!=null&&mc.screen.getClass().getSimpleName()=='ChooseLifeformGridScreen'&&jjRadio()!=null&&jjRadio().children().size()==3)+' '+mc.screen
+shot jojo1165-lifeform-grid
+expect ^picked true FAVORITES$ :: jjPick(1)
+expect ^picked true ALL$ :: jjPick(2)
+js mc.executeBlocking(function(){mc.setScreen(new (Java.type(jjGe+'ChooseLifeformListScreen'))(null));});"list"
+wait 40
+expect ^lifeform list true :: 'lifeform list '+(mc.screen!=null&&mc.screen.getClass().getSimpleName()=='ChooseLifeformListScreen'&&jjRadio()!=null)+' '+mc.screen
+shot jojo1165-lifeform-list
+js mc.executeBlocking(function(){mc.setScreen(null);});"closed"
+wait 10
+# The World: the guard pose, 0.2 above the user's feet as at rest
+cmd /stand clear @s
+wait 10
+cmd /stand give @s jojo:the_world
+wait 10
+expect ^summoned true :: jjServer(function(p,w){w.skipProgression();if(!w.isActive())w.toggleSummon();return 'summoned '+w.isActive()+' '+w.getName().getString();})
+wait 60
+js var jjIdle=jjModel(jjStand('client'));"at rest "+jjText(jjIdle)+" feet "+(jjStand('client').getY()-mc.player.getY()).toFixed(2)
+expect ^guard set true :: jjServer(function(p,w){return 'guard set '+w.getStandManifestation().setTask(jjInit().THE_WORLD_BLOCK.get(),400,Java.type('com.github.standobyte.jojo.action.stand.StandEntityAction$Phase').PERFORM,jjEmpty());})
+wait 30
+expect within 10 ^guard true :: (function(){var s=jjStand('client'),o=jjModel(s),y=s.getY()-mc.player.getY(),n=s.getStandPose().getName();return 'guard '+(n=='block'&&Math.abs(y-0.2)<0.15&&o.n>200&&o.lo>-0.6&&o.hi>1.2&&o.hi<jjIdle.hi+0.4)+' pose '+n+' feet '+y.toFixed(2)+' above the user, '+jjText(o)+', at rest '+jjText(jjIdle);})()
+shot jojo1165-guard
+expect ^guard ended$ :: jjServer(function(p,w){w.getStandManifestation().stopTask(true);return 'guard ended';})
+# Time Breaker: The World goes to its target and comes back beside the user
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON);"first person"
+cmd /summon minecraft:iron_golem 0.5 -60 5.5 {NoAI:1b,Silent:1b}
+look 0 0
+wait 40
+js var jjFar=0;Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.bus.api.EventPriority').LOWEST,true,Java.type('net.neoforged.neoforge.client.event.RenderFrameEvent$Post').class,new (Java.type('java.util.function.Consumer'))(function(e){try{var s=jjStand('client');if(s!=null)jjFar=Math.max(jjFar,s.distanceTo(mc.player));}catch(x){}}));"watching"
+wait 5
+js jjServer(function(p,w){return 'time breaker '+w.clickAction(jjInit().THE_WORLD_TS_PUNCH.get(),false,jjEmpty(),null);})
+wait 60
+expect within 15 ^back true :: (function(){var c=jjStand('client'),s=jjStand('server');if(c==null||s==null)return 'back false, client '+c+' server '+s;var a=c.distanceTo(mc.player),b=s.distanceTo(s.getUser());return 'back '+(jjFar>2.5&&a<2.5&&b<2.5&&!s.getCurrentTask().isPresent())+' farthest '+jjFar.toFixed(2)+' now client '+a.toFixed(2)+' server '+b.toFixed(2)+' task '+s.getCurrentTaskAction()+' following '+s.isFollowingUser()+' retracted '+s.isBeingRetracted();})()
+shot jojo1165-the-world-back
+# Star Platinum's Star Finger, seen by its user: every frame the finger is drawn into the recorder and its corners are measured from the camera
+# (ahead, right, up in blocks). It starts at the Stand's hand, in front of the user, and goes straight ahead.
+cmd /kill @e[type=minecraft:iron_golem]
+cmd /stand clear @s
+wait 10
+cmd /stand give @s jojo:star_platinum
+wait 10
+expect ^summoned true :: jjServer(function(p,w){w.skipProgression();if(!w.isActive())w.toggleSummon();return 'summoned '+w.isActive()+' '+w.getName().getString();})
+look 0 0
+wait 80
+js var jjFinger={frames:0,n:0,shown:0,poses:{},lo:[99,99,99],hi:[-99,-99,-99],reach:0,error:''};function jjFingerFrame(){var it=mc.level.entitiesForRendering().iterator(),f=null;while(it.hasNext()){var e=it.next();if(Java.type('net.minecraft.world.entity.EntityType').getKey(e.getType()).toString()=='jojo:sp_star_finger')f=e;}if(f==null)return;var g=jjFinger,t=mc.getTimer().getGameTimeDeltaPartialTick(false),c=mc.gameRenderer.getMainCamera(),p=c.getPosition(),a=c.getLookVector(),u=c.getUpVector(),l=c.getLeftVector(),x=f.xOld+(f.getX()-f.xOld)*t-p.x,y=f.yOld+(f.getY()-f.yOld)*t-p.y,z=f.zOld+(f.getZ()-f.zOld)*t-p.z,o=jjRec();var far=-99,near=99;o.each=function(i,j,k){i+=x;j+=y;k+=z;var v=[i*a.x()+j*a.y()+k*a.z(),-(i*l.x()+j*l.y()+k*l.z()),i*u.x()+j*u.y()+k*u.z()];far=Math.max(far,v[0]);near=Math.min(near,v[0]);for(var q=0;q<3;q++){if(v[q]<g.lo[q])g.lo[q]=v[q];if(v[q]>g.hi[q])g.hi[q]=v[q];}};mc.getEntityRenderDispatcher().getRenderer(f).render(f,f.getYRot(),t,new (Java.type('com.mojang.blaze3d.vertex.PoseStack'))(),o.source,15728880);g.frames++;g.n=Math.max(g.n,o.n);g.reach=Math.max(g.reach,far-near);var s=jjStand('client');if(s!=null)g.poses[s.getStandPose().getName()]=1;if(g.reach>1&&!g.snap)g.snap=jjSnap(0.2,0.8,0.1,0.95);}"finger"
+js Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.bus.api.EventPriority').LOWEST,true,Java.type('net.neoforged.neoforge.client.event.RenderFrameEvent$Post').class,new (Java.type('java.util.function.Consumer'))(function(e){try{jjFingerFrame();}catch(x){jjFinger.error=''+x;}}));Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.bus.api.EventPriority').LOWEST,true,Java.type('net.neoforged.neoforge.client.event.RenderLivingEvent$Pre').class,new (Java.type('java.util.function.Consumer'))(function(e){try{if(e.getEntity()==jjStand('client'))jjFinger.shown++;}catch(x){}}));"watching the finger"
+js jjBase=jjSnap(0.2,0.8,0.1,0.95);"base "+jjBase.length
+wait 5
+js jjFinger.shown=0;jjServer(function(p,w){return 'star finger '+w.clickAction(jjInit().STAR_PLATINUM_STAR_FINGER.get(),false,jjEmpty(),null);})
+wait 10
+shot jojo1165-star-finger
+wait 40
+expect within 10 ^finger true :: (function(){var g=jjFinger,d=g.snap?jjDiff(jjBase,g.snap):-1,r=function(q){return g.lo[q].toFixed(2)+' to '+g.hi[q].toFixed(2);};return 'finger '+(g.error==''&&g.frames>3&&g.n>0&&g.shown>0&&('starFinger' in g.poses)&&g.reach>1&&g.lo[0]>-0.5&&g.lo[0]<3&&Math.abs(g.lo[1])<1.5&&Math.abs(g.hi[1])<1.5&&Math.abs(g.lo[2])<1.5&&Math.abs(g.hi[2])<1.5&&d>20)+' frames '+g.frames+', '+g.n+' vertices, longest '+g.reach.toFixed(2)+', ahead '+r(0)+', right '+r(1)+', up '+r(2)+', Stand drawn '+g.shown+' times, poses '+Object.keys(g.poses).join(' ')+', screen changed '+d+' of '+jjBase.length+(g.error?', error '+g.error:'');})()
+# Star Platinum's time stop, by holding a key as a player does (40 ticks); The World's is in jojo1165-timestop
+js function jjHold(name){var A=Java.type('com.github.standobyte.jojo.client.ui.actionshud.ActionsOverlayGui').getInstance(),r='';jjServer(function(p,w){w.resetCooldowns();return 'ready';});mc.executeBlocking(function(){var k=mc.options.keyPickItem,t=A.onActionClick(jjPower('client'),jjInit()[name].get(),false,k);k.setDown(true);r='held '+(t!=null&&t.wentOff)+' '+jjPower('client').getHeldAction();});return r;}"hold"
+expect ^held true :: jjHold('STAR_PLATINUM_TIME_STOP')
+expect within 15 ^by key true :: 'by key '+Java.type('com.github.standobyte.jojo.client.ClientTimeStopHandler').getInstance().isTimeStopped()+', held '+jjPower('client').getHeldActionTicks()+' ticks, server '+jjPower('server').getHeldActionTicks()
+shot jojo1165-star-platinum-timestop
+js mc.options.keyPickItem.setDown(false);"released"
+js mc.options.hideGui=false;"shown"
+logabsent Using duplicate id jojo:
+logabsent VerifyError
+logabsent Exception in server tick loop
+logabsent cannot be cast to class net.minecraft.client.gui.narration.NarratableEntry

@@ -1,0 +1,26 @@
+# Realm of Vytra 1.11 (1.12.2, #374): the Ender Staff's ball "cannot collide with anything". Read from the mod: the ball flies through blocks and mobs, does no
+# damage, and throws every mob on its way up by one block a tick. So a cow in front of the player goes up, and the wall behind her stays whole.
+# judge: the shot shows the cow in the air above the green place, the wall behind it whole.
+mods: 1.12.2 RealmOfVytra-v1.11
+cmd /gamerule doMobSpawning false
+cmd /difficulty peaceful
+cmd /gamerule fallDamage false
+cmd /fill -6 148 -4 6 148 20 minecraft:stone
+cmd /fill -6 149 -4 6 175 20 minecraft:air
+cmd /fill -4 149 18 4 153 18 minecraft:red_wool
+cmd /setblock 0 148 10 minecraft:lime_wool
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /gamemode survival @s
+cmd /clear @s
+wait 40
+js lcS=function(f){return String(server.submit(new (Java.type("java.util.function.Supplier"))({get:function(){return f(server.getPlayerList().getPlayers().get(0));}})).get());}; "x"
+expect ^STAFF rovytra: :: lcS(function(p){var R=Java.type("net.minecraft.core.registries.BuiltInRegistries").ITEM,S=Java.type("net.minecraft.world.item.ItemStack");for(var k of Java.from(R.keySet().toArray()))if(/^rovytra:.*ender.*(staff|wand)/i.test(String(k))){p.getInventory().setItem(0,new S(R.get(k)));p.inventoryMenu.broadcastChanges();return "STAFF "+k;}return "no staff";})
+cmd /summon minecraft:cow 0.5 149 10.5 {NoAI:0b,Rotation:[90f,0f],Tags:["target"],attributes:[{id:"minecraft:generic.movement_speed",base:0.0d}]}
+js lcTop=0;lcCow=function(){return Number(lcS(function(p){for(var e of Java.from(p.serverLevel().getEntitiesOfClass(Java.type("net.minecraft.world.entity.animal.Cow").class,p.getBoundingBox().inflate(40)).toArray()))return e.getY();return -1;}));}; "x"
+slot 0
+wait 20
+expect ^cow at 149$ :: "cow at "+Math.round(lcCow())
+useitem
+expect ^THROWN [1-9] :: (function(){var top=0;for(var i=0;i<60;i++){top=Math.max(top,lcCow());if(top>151.5)break;Java.type("java.lang.Thread").sleep(50);}return "THROWN "+Math.floor(top-149);})()
+shot vytra1122-ender-staff
+expect ^wall whole$ :: lcS(function(p){var n=0,B=Java.type("net.minecraft.core.BlockPos");for(var x=-4;x<5;x++)for(var y=149;y<154;y++)if(p.serverLevel().getBlockState(new B(x,y,18)).isAir())n++;return n==0?"wall whole":n+" gone";})

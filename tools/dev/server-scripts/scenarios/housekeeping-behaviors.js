@@ -5,7 +5,7 @@
 // run: LIBS="lib-rotary lib" tools/dev/run-server-script.sh housekeeping-behaviors 300 100 --fresh   (scenario ticks count from the first script run)
 // prints "PASS|FAIL <name> [info]" lines (SERVERSCRIPT output).
 var EQ = Java.type("net.minecraft.world.entity.EquipmentSlot");
-var LIB = Java.type("org.kylepitcock.legacyconnector.v1_7_10.bridge.ItemBridge");
+var LIB = Java.type("org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge");
 function reg(name) { return L.R.ITEM.get(L.RL.parse(name)); }
 function listItems(ns, frag) {
   var o = [], it = L.R.ITEM.iterator();
@@ -95,7 +95,7 @@ function armor() {
     var item = reg(k);
     var cls = item.getClass().getName();
     var slot = /boot/.test(k) ? EQ.FEET : /legg/.test(k) ? EQ.LEGS : /chest|exo.*body|rein/.test(k) ? EQ.CHEST : EQ.HEAD;
-    var adapter = Java.type("org.kylepitcock.legacyconnector.v1_7_10.adapter.LegacyItemAdapter");
+    var adapter = Java.type("org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyItemAdapter");
     if (!(item instanceof adapter)) return;
     var li = item.legacyItem();
     var isArmor = Java.type("legacyconnector.v1_7_10.net.minecraft.item.ItemArmor").class.isInstance(li);

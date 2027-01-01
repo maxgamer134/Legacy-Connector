@@ -1,22 +1,35 @@
-# #553 Lucraft: Core + Speedster Heroes + Heroes Expansion 1.12.2: ability overlay (grey rectangle), first-person item renders, speedster effects
+# #553 Lucraft: Core + Speedster Heroes + Heroes Expansion 1.12.2, points 3 and 9 of the report: an ability covers no part of the screen, and a running speedster
+# draws lightning. The mod draws the lightning in third person only (TrailRendererLightnings), so a first-person picture proves nothing. At night over black
+# ground: the speed force's lightning is (255, 191, 0).
 mods: 1.12.2 LucraftCore-1.12.2
 mods: 1.12.2 SpeedsterHeroes-1.12.2
 mods: 1.12.2 HeroesExpansion-1.12.2
 wait 20
-cmd /fill -8 148 -8 8 148 8 minecraft:stone
-cmd /tp @s 0.5 150 0.5
+cmd /fill -8 148 -8 8 148 60 minecraft:black_concrete
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /clear @s
 cmd /gamemode survival
-wait 20
-shot base
 cmd /superpower @s speedsterheroes:speedforce
-wait 40
+wait 60
 shot power
+expect ^super speed off$ :: (function(){ var it=Java.type('lucraft.mods.lucraftcore.superpowers.abilities.Ability').getAbilities(Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122').wrap(mc.player)).iterator(), r='missing'; while (it.hasNext()) { var a=it.next(); if (/AbilitySuperSpeed$/.test(String(a.getClass().getName()))) r=a.isEnabled() ? 'on' : 'off'; } return 'super speed ' + r; })()
+expect ^kept :: (function(){ var out='not run'; mc.executeBlocking(function(){ var im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()), w=im.getWidth(), h=im.getHeight(), a=[]; for (var y=0; y<h; y+=4) for (var x=0; x<w; x+=4) a.push(im.getPixelRGBA(x,y)); im.close(); java.lang.System.getProperties().put('lcframe', Java.to(a,'int[]')); out='kept ' + a.length; }); return out; })()
 holdkey lucraftcore.abilitybar.1 6
 wait 40
 shot ability1
-holdkey lucraftcore.abilitybar.2 6
+expect ^super speed on$ :: (function(){ var it=Java.type('lucraft.mods.lucraftcore.superpowers.abilities.Ability').getAbilities(Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122').wrap(mc.player)).iterator(), r='missing'; while (it.hasNext()) { var a=it.next(); if (/AbilitySuperSpeed$/.test(String(a.getClass().getName()))) r=a.isEnabled() ? 'on' : 'off'; } return 'super speed ' + r; })()
+# the report: "a gray rectangle appears, covering half the screen"
+expect ^covered (\d|1\d|2[0-4])%$ :: (function(){ var out='not run'; mc.executeBlocking(function(){ var im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()), w=im.getWidth(), h=im.getHeight(), a=java.lang.System.getProperties().get('lcframe'), n=0, d=0; for (var y=0; y<h; y+=4) for (var x=0; x<w; x+=4) { var p=a[n++], q=im.getPixelRGBA(x,y); if (Math.abs((p&255)-(q&255)) + Math.abs(((p>>8)&255)-((q>>8)&255)) + Math.abs(((p>>16)&255)-((q>>16)&255)) > 60) d++; } im.close(); out='covered ' + Math.round(100*d/n) + '%'; }); log.info('PROBE ' + out); return out; })()
+cmd /time set 18000
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_BACK); 'camera'
 wait 40
-shot ability2
-walk forward 30 sprint
+shot standing
+# standing still there is no lightning, and nothing else in the picture has its colour (left out: the yellow speed bar at the right edge, the ability icons at the left one, and the bottom with the hunger icons, whose colour counts as yellow)
+expect ^trail [01] yellow \d$ :: (function(){ var n=Java.type('lucraft.mods.lucraftcore.superpowers.SuperpowerHandler').getSuperpowerCapability(Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122').wrap(mc.player)).getTrailEntities().size(), out='not run'; mc.executeBlocking(function(){ var im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()), w=im.getWidth(), h=im.getHeight(), c=0; for (var y=0; y<h*0.85; y++) for (var x=Math.ceil(w*0.1); x<w*0.9; x++) { var p=im.getPixelRGBA(x,y), r=p&255, g=(p>>8)&255, b=(p>>16)&255; if (r > 120 && g > 80 && b*2 < r) c++; } im.close(); out='trail ' + (n > 1 ? 'some' : n) + ' yellow ' + c; }); log.info('PROBE ' + out + ' (' + n + ')'); return out; })()
+js mc.options.keyUp.setDown(true); mc.options.keySprint.setDown(true); 'runs'
+wait 12
+expect within 4 ^trail some yellow ([4-9]\d|\d{3,})$ :: (function(){ var n=Java.type('lucraft.mods.lucraftcore.superpowers.SuperpowerHandler').getSuperpowerCapability(Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122').wrap(mc.player)).getTrailEntities().size(), out='not run'; mc.executeBlocking(function(){ var im=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()), w=im.getWidth(), h=im.getHeight(), c=0; for (var y=0; y<h*0.85; y++) for (var x=Math.ceil(w*0.1); x<w*0.9; x++) { var p=im.getPixelRGBA(x,y), r=p&255, g=(p>>8)&255, b=(p>>16)&255; if (r > 120 && g > 80 && b*2 < r) c++; } im.close(); out='trail ' + (n > 1 ? 'some' : n) + ' yellow ' + c; }); log.info('PROBE ' + out + ' (' + n + ')'); return out; })()
 shot running
+js mc.options.keyUp.setDown(false); mc.options.keySprint.setDown(false); 'stands'
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON); 'camera'
 cmd /gamemode creative

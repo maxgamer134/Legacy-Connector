@@ -1,7 +1,7 @@
 # Layer hot spots (JFR, headless server self test, 2026-11-17)
 
 Source: `tools/dev/perf/baselines/2026-11-17-*.txt` (made by `tools/dev/perf/JfrLayer.java` from `-Pjfr` recordings of `tools/dev/verify.sh mixed`; see
-`docs/wiki/Performance.md`, "Measuring" and "Baselines"). "Layer" = frames under `legacyconnector.` or `org.kylepitcock.legacyconnector.`.
+`docs/wiki/Performance.md`, "Measuring" and "Baselines"). "Layer" = frames under `legacyconnector.` or `org.kylebeep.legacyconnector.`.
 The self test is not a game session: the server thread runs 700 ticks of self tests with hundreds of 1.12.2 / 1.7.10 mobs in a few seconds, so ranks
 describe what a pack with many hosted legacy mobs pays, not an idle world. The machine was shared with other workers (timings are noisy, sample
 shares and allocation are not).
@@ -27,7 +27,7 @@ Pehkui scale lookups, pathfinding) under the hosts.
 | # | Layer frame | CPU share of loading | Note |
 |---|---|---|---|
 | 1 | `LegacyModLocator.findCandidates` (translation: ASM `ClassReader.readCode` 22% self; `LegacyCoreModTransformers.apply` 14%, `LegacyJarTransformer.transform` 16%, `LegacyRemapper.map` 6%) | 32% | 19 s of the 50 s cold start for 6 jars (Traincraft alone 11 s); once per jar content, cached afterwards |
-| 2 | `VanillaFlattening.item` (data fixers per (name, damage)) | 13% | already cached in `.legacyconnector/vanilla-items-*.txt`; the cold run pays it once (Thaumcraft preInit 6.4 s) |
+| 2 | `VanillaFlattening.item` (data fixers per (name, damage)) | 13% | gone since 2026-12-23: a table answers, the data fixers are not asked |
 | 3 | `LegacyCoreModTransformers.applyToVanilla` | 5% | runs even warm: re-reads vanilla classes to apply coremod patches; candidate for caching the patched result per mod set |
 | 4 | `GeneratedPack$1.openFull` | 5.7% | building the generated pack |
 

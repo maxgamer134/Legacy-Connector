@@ -3,9 +3,11 @@
 # dimensions its config lists, the overworld by default). The handler set on the level's effects must be the one getSkyRenderHandler answers
 # afterwards, the level renderer must run it instead of the vanilla sky (night shot: the mod's constellations and its own star field), and the
 # nether's effects, which the mod's config does not list, must keep no handler.
-# Open gap (2026-12-21, not a handler fault): the night shot shows the mod's moon but none of its stars or sky dome. Those come from the mod's own
-# 1.16 VertexBuffers (position format, built once, drawn with draw(matrix, GL_QUADS) in the sky pass outside any render state, Vertex1165.draw); the
-# moon is drawn through the Tessellator and shows. Vanilla's stars do not show either, so the handler did replace the vanilla sky.
+# The mod's star field and sky dome are its own 1.16 VertexBuffers drawn with its own textures. It registers each texture lazily: it asks
+# TextureManager.getTexture(key) and, when that answers null (Forge 36: a plain map lookup), registers a SimpleTexture of the real file under a
+# made-up key. 1.17+ getTexture loads a SimpleTexture of the key itself instead of answering null, so the made-up key was read as a missing file
+# and every star quad sampled an empty texture (ClientCalls1165.getTexture keeps the 1.16 lookup). STARTEX: the first star list's texture is
+# registered under its key and holds the mod's file, not the key.
 #   SEARCH_EXTRA=<folder with the three jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh sky1165-astral
 mods: 1.16.5 astralsorcery-1.16-1.16.5-1.13.12
 mods: 1.16.5 observerlib-1.16.5
@@ -16,7 +18,8 @@ cmd /gamerule doDaylightCycle false
 cmd /weather clear
 look 0 -80
 wait 100
-expect ^SKY overworld handler=[a-z.]*ChainingSkyRenderer$ :: (function(){try{var S=Java.type('org.kylepitcock.legacyconnector.v1_16_5.client.Sky1165');var h=S.getSkyRenderHandler(mc.level.effects());return 'SKY overworld handler='+(h==null?'none':h.getClass().getName());}catch(x){return 'err '+x;}})()
-expect ^NETHER handler=none$ :: (function(){try{var S=Java.type('org.kylepitcock.legacyconnector.v1_16_5.client.Sky1165');var E=Java.type('net.minecraft.client.renderer.DimensionSpecialEffects');var R=Java.type('net.minecraft.resources.ResourceLocation');var n=null;var m=E.class.getDeclaredField('EFFECTS');m.setAccessible(true);n=m.get(null).get(R.withDefaultNamespace('the_nether'));var h=S.getSkyRenderHandler(n);return 'NETHER handler='+(h==null?'none':h.getClass().getName());}catch(x){return 'err '+x;}})()
+expect ^SKY overworld handler=[a-z.]*ChainingSkyRenderer$ :: (function(){try{var S=Java.type('org.kylebeep.legacyconnector.v1_16_5.client.Sky1165');var h=S.getSkyRenderHandler(mc.level.effects());return 'SKY overworld handler='+(h==null?'none':h.getClass().getName());}catch(x){return 'err '+x;}})()
+expect ^NETHER handler=none$ :: (function(){try{var S=Java.type('org.kylebeep.legacyconnector.v1_16_5.client.Sky1165');var E=Java.type('net.minecraft.client.renderer.DimensionSpecialEffects');var R=Java.type('net.minecraft.resources.ResourceLocation');var n=null;var m=E.class.getDeclaredField('EFFECTS');m.setAccessible(true);n=m.get(null).get(R.withDefaultNamespace('the_nether'));var h=S.getSkyRenderHandler(n);return 'NETHER handler='+(h==null?'none':h.getClass().getName());}catch(x){return 'err '+x;}})()
+expect ^STARTEX registered=true file=astralsorcery:textures/ :: (function(){try{var L=Java.type('net.minecraft.world.entity.Entity').class.getClassLoader();var A=java.lang.Class.forName('hellfirepvp.astralsorcery.client.sky.astral.AstralSkyRenderer',true,L);var inst=A.getField('INSTANCE').get(null);function fld(o,n){var c=o.getClass();while(c!=null){try{var f=c.getDeclaredField(n);f.setAccessible(true);return f.get(o);}catch(e){}c=c.getSuperclass();}return null;}var tex=fld(fld(inst,'starLists').get(0),'texture');var key=tex.getKey();var t=mc.getTextureManager().getTexture(key,null);var loc=t==null?null:fld(t,'location');return 'STARTEX registered='+(t!=null)+' file='+loc+' key='+key;}catch(x){return 'err '+x;}})()
 shot sky1165-astral-night
-logabsent LevelRendererHandlers1165|Exception rendering sky|ChainingSkyRenderer.*Exception
+logabsent Failed to load texture: astralsorcery|LevelRendererHandlers1165|Exception rendering sky|ChainingSkyRenderer.*Exception

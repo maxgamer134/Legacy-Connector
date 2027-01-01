@@ -34,7 +34,7 @@ HOE = step("HOE", "HOE \\S+ farmland=true damage=1", PRELUDE +
            "var Item=Java.type('legacyconnector.vb1_7_3.net.minecraft.item.Item');var Hoe=Java.type('legacyconnector.vb1_7_3.net.minecraft.item.HoeItem');"
            "var hoe=null;for(var i=0;i<Item.ITEMS.length&&hoe==null;i++){var it=Item.ITEMS[i];if(it!=null&&Hoe.class.isInstance(it)&&it.getClass()!=Hoe.class&&String(it.getClass().getName()).indexOf('legacyconnector.vb1_7_3.')!=0)hoe=it;}"
            "if(hoe==null)return;var pos=new BP(px+2,py+3,pz+2);L.setBlock(pos,B.GRASS_BLOCK.defaultBlockState(),3);L.setBlock(pos.above(),B.AIR.defaultBlockState(),3);"
-           "var modern=Java.type('org.kylepitcock.legacyconnector.vb1_7_3.StacksB173').modernItem(hoe.id,0);var H=Java.type('net.minecraft.world.InteractionHand');"
+           "var modern=Java.type('org.kylebeep.legacyconnector.vb1_7_3.StacksB173').modernItem(hoe.id,0);var H=Java.type('net.minecraft.world.InteractionHand');"
            "p.setItemInHand(H.MAIN_HAND,new (Java.type('net.minecraft.world.item.ItemStack'))(modern));"
            "var hit=new (Java.type('net.minecraft.world.phys.BlockHitResult'))(Java.type('net.minecraft.world.phys.Vec3').atCenterOf(pos).add(0,0.5,0),Java.type('net.minecraft.core.Direction').UP,pos,false);"
            "var GT=Java.type('net.minecraft.world.level.GameType');var mode=p.gameMode.getGameModeForPlayer();p.setGameMode(GT.SURVIVAL);"
@@ -61,7 +61,7 @@ GLOW = step("GLOW", "GLOW \\S+ cluster=(?:[2-9]|\\d\\d+)", PRELUDE +
 STEW = step("STEW", "STEW \\S+ bowl=281", PRELUDE +
             "var Item=Java.type('legacyconnector.vb1_7_3.net.minecraft.item.Item');var Stew=Java.type('legacyconnector.vb1_7_3.net.minecraft.item.MushroomStewItem');"
             "var stew=null;for(var i=0;i<Item.ITEMS.length&&stew==null;i++){var it=Item.ITEMS[i];if(it!=null&&it.id!=282&&Stew.class.isInstance(it))stew=it;}"
-            "if(stew==null)return;var view=Java.type('org.kylepitcock.legacyconnector.vb1_7_3.PlayerViewB173').of(p);"
+            "if(stew==null)return;var view=Java.type('org.kylebeep.legacyconnector.vb1_7_3.PlayerViewB173').of(p);"
             "var S=Java.type('legacyconnector.vb1_7_3.net.minecraft.item.ItemStack');var left=stew.use(new S(stew,1),Java.type('legacyconnector.vb1_7_3.net.minecraft.world.World').mcc$wrap(L),view);"
             "r='STEW '+stew.id+' bowl='+left.itemId;")
 
@@ -73,7 +73,7 @@ DOOR = step("DOOR", "DOOR \\S+ both=true used=1", PRELUDE +
             "var Item=Java.type('legacyconnector.vb1_7_3.net.minecraft.item.Item');var Door=Java.type('legacyconnector.vb1_7_3.net.minecraft.item.DoorItem');"
             "var door=null;for(var i=0;i<Item.ITEMS.length&&door==null;i++){var it=Item.ITEMS[i];if(it!=null&&Door.class.isInstance(it)&&String(it.getClass().getName()).indexOf('legacyconnector.vb1_7_3.')!=0)door=it;}"
             "if(door==null)return;var pos=new BP(px-3,py+2,pz+2);L.setBlock(pos,B.STONE.defaultBlockState(),3);L.setBlock(pos.above(),B.AIR.defaultBlockState(),3);L.setBlock(pos.above(2),B.AIR.defaultBlockState(),3);"
-            "var modern=Java.type('org.kylepitcock.legacyconnector.vb1_7_3.StacksB173').modernItem(door.id,0);var H=Java.type('net.minecraft.world.InteractionHand');"
+            "var modern=Java.type('org.kylebeep.legacyconnector.vb1_7_3.StacksB173').modernItem(door.id,0);var H=Java.type('net.minecraft.world.InteractionHand');"
             "p.setItemInHand(H.MAIN_HAND,new (Java.type('net.minecraft.world.item.ItemStack'))(modern,2));"
             "var hit=new (Java.type('net.minecraft.world.phys.BlockHitResult'))(Java.type('net.minecraft.world.phys.Vec3').atCenterOf(pos).add(0,0.5,0),Java.type('net.minecraft.core.Direction').UP,pos,false);"
             "var GT=Java.type('net.minecraft.world.level.GameType');var mode=p.gameMode.getGameModeForPlayer();p.setGameMode(GT.SURVIVAL);"
@@ -108,9 +108,9 @@ FIGHT_CHECK = step("FIGHT", "FIGHT alive=\\d hurt=true", PRELUDE + SOLDIERS +
 
 # Client mods: frame commands the Beta hooks drew (ModTicksClientB173.display), raw textures the capture snapshotted (RawGlB173).
 def client_probe(tag, pattern, body):
-    return ("expect ^%s :: (function(){var r='%s none';try{var Cl=Java.type('java.lang.Class');var L0=Java.type('org.kylepitcock.legacyconnector.vb1_7_3.ContentB173').class.getClassLoader();"
-            "var M=Cl.forName('org.kylepitcock.legacyconnector.vb1_7_3.client.ModTicksClientB173',false,L0);var d=M.getDeclaredField('display');d.setAccessible(true);var drawn=d.get(null).size();"
-            "var G=Cl.forName('org.kylepitcock.legacyconnector.vb1_7_3.RawGlB173',false,L0);var sn=G.getDeclaredField('SNAPSHOTS');sn.setAccessible(true);var raw=sn.get(null).size();"
+    return ("expect ^%s :: (function(){var r='%s none';try{var Cl=Java.type('java.lang.Class');var L0=Java.type('org.kylebeep.legacyconnector.vb1_7_3.ContentB173').class.getClassLoader();"
+            "var M=Cl.forName('org.kylebeep.legacyconnector.vb1_7_3.client.ModTicksClientB173',false,L0);var d=M.getDeclaredField('display');d.setAccessible(true);var drawn=d.get(null).size();"
+            "var G=Cl.forName('org.kylebeep.legacyconnector.vb1_7_3.RawGlB173',false,L0);var sn=G.getDeclaredField('SNAPSHOTS');sn.setAccessible(true);var raw=sn.get(null).size();"
             "var screen=mc.screen==null?'none':mc.screen.getClass().getSimpleName();" % (pattern, tag)
             + body + "}catch(x){r='%s err '+x;}log.info(r);return r;})()" % tag)
 
@@ -118,8 +118,8 @@ REI = client_probe("REI", "REI drawn=[1-9]\\d* raw=[1-9]", "r='REI drawn='+drawn
 # TooManyItems' ModLoader hook must run with the inventory open and stay registered (it used to fail on Minecraft.class's field "a"); its
 # item panel is TMI's own controller, called by compat/b173/TooManyItemsPanelB173 (its GuiContainer copy is a dropped base class edit).
 TMI = client_probe("TMI", "TMI panel=true hook=true screen=InventoryScreen",
-                   "var P=Cl.forName('org.kylepitcock.legacyconnector.compat.b173.TooManyItemsPanelB173',false,L0);var panel=P.getMethod('active').invoke(null);"
-                   "var T=Java.type('org.kylepitcock.legacyconnector.vb1_7_3.ContentB173').class.getDeclaredField('TICK_HOOKS');T.setAccessible(true);var hooks=T.get(null);var on=null;"
+                   "var P=Cl.forName('org.kylebeep.legacyconnector.compat.b173.TooManyItemsPanelB173',false,L0);var panel=P.getMethod('active').invoke(null);"
+                   "var T=Java.type('org.kylebeep.legacyconnector.vb1_7_3.ContentB173').class.getDeclaredField('TICK_HOOKS');T.setAccessible(true);var hooks=T.get(null);var on=null;"
                    "var it=hooks.entrySet().iterator();while(it.hasNext()){var e=it.next();if(e.getKey().getClass().getSimpleName()=='mod_TooManyItems')on=e.getValue()[0];}"
                    "r='TMI panel='+panel+' hook='+on+' screen='+screen+' drawn='+drawn;")
 
@@ -130,7 +130,7 @@ TMI_CLICK = ["mouse 424 44", "wait 10", "click 424 44"]
 TMI_GIVEN = step("TMI", "TMI given=[1-9]", PRELUDE +
                  "var inv=p.getInventory();var I=Java.type('net.minecraft.world.item.Items');var n=0,sig='';"
                  "for(var i=0;i<36;i++){var s=inv.getItem(i);if(s.isEmpty()||s.getItem()==I.COBBLESTONE||s.getItem()==I.DIRT)continue;n++;sig+=' '+i+':'+s.getItem()+'x'+s.getCount();}"
-                 "var v=Java.type('org.kylepitcock.legacyconnector.vb1_7_3.PlayerViewB173').existing(p);var leg='';if(v!=null){var li=v.inventory;for(var j=0;j<li.main.length;j++){var q=li.main[j];if(q!=null)leg+=' '+j+':'+q.itemId+'x'+q.count;}leg+=' cursor='+(li.getCursorStack()==null?'-':li.getCursorStack().itemId);}"
+                 "var v=Java.type('org.kylebeep.legacyconnector.vb1_7_3.PlayerViewB173').existing(p);var leg='';if(v!=null){var li=v.inventory;for(var j=0;j<li.main.length;j++){var q=li.main[j];if(q!=null)leg+=' '+j+':'+q.itemId+'x'+q.count;}leg+=' cursor='+(li.getCursorStack()==null?'-':li.getCursorStack().itemId);}"
                  "r='TMI given='+n+' |'+sig+' | legacy'+leg+' carried='+p.containerMenu.getCarried();")
 
 INVT_SETUP = step("INVT", "INVT ready", PRELUDE +

@@ -7,7 +7,7 @@ cmd /tp @s 0.5 149 0.5 0 20
 cmd /give @s botania:lexicon
 cmd /give @s botania:lexicon
 wait 40
-expect ^ELVEN .*elven=true :: (function(){var r="ELVEN";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);var S=Java.type("org.kylepitcock.legacyconnector.v1_12_2.bridge.Stacks1122");var modern=p.getInventory().getItem(1);var st=S.fromModern(modern);var api=Java.type("vazkii.botania.api.BotaniaAPI");st.getItem().unlockKnowledge(st,api.elvenKnowledge);p.getInventory().setItem(1,S.toModern(st));r+=" elven="+st.getItem().isElvenItem(st);}catch(e){r+=" err "+e;}});log.info(r);return r;})()
+expect ^ELVEN .*elven=true :: (function(){var r="ELVEN";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);var S=Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122");var modern=p.getInventory().getItem(1);var st=S.fromModern(modern);var api=Java.type("vazkii.botania.api.BotaniaAPI");st.getItem().unlockKnowledge(st,api.elvenKnowledge);p.getInventory().setItem(1,S.toModern(st));r+=" elven="+st.getItem().isElvenItem(st);}catch(e){r+=" err "+e;}});log.info(r);return r;})()
 wait 20
 # the sprite of the first quad of each book's model as the inventory (GUI) draws it
 expect ^GUI default=botania:items/lexicon_default elven=botania:items/lexicon_elven$ :: (function(){var r="GUI";try{var ctx=Java.type("net.minecraft.world.item.ItemDisplayContext").GUI;var PS=Java.type("com.mojang.blaze3d.vertex.PoseStack");var RS=Java.type("net.minecraft.util.RandomSource");var names=["default","elven"];for(var i=0;i<2;i++){var stack=mc.player.getInventory().getItem(i);var m=mc.getItemRenderer().getModel(stack,mc.level,mc.player,0);m=m.applyTransform(ctx,new PS(),false);var q=m.getQuads(null,null,RS.create(0));r+=" "+names[i]+"="+(q.isEmpty()?"none":q.get(0).getSprite().contents().name());}}catch(e){r+=" err "+e;}log.info(r);return r;})()
@@ -15,5 +15,6 @@ cmd /tp @s 0.5 149 0.5 0 90
 wait 10
 inv
 wait 20
+expect ^CreativeModeInventoryScreen$ :: mc.screen == null ? 'none' : mc.screen.getClass().getSimpleName()
 shot botania470-elvenlexica-inventory
 logabsent resolving a legacy item mesh

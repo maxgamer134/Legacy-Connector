@@ -1,0 +1,6 @@
+{"suite": "alexscaves1201-hologram-native-citadel",
+ "jars": [
+  {"line": ["1.20.1", "alexscaves-2.0.2"], "file": "alexscaves-2.0.2.jar", "project": "U6GY0xp0", "version": "lC8HHXOF", "size": 74871657, "sha1": "a1e5c7b7c7eadda4c8e954acbcbaf75a7b500d53", "sha512": "d23092cf507f4cf66ead45d7b393393ea83a9002056962ee6c341e91323ae39e10f2aefbbbc9f5e54409eb3ee522ad0c2dd5661077b09f1e37d034cfdd4333a0", "url": "https://cdn.modrinth.com/data/U6GY0xp0/versions/lC8HHXOF/alexscaves-2.0.2.jar"},
+  {"line": [".", "citadel-2.7.1-1.21.1"], "file": "citadel-2.7.1-1.21.1.jar", "project": "jJfV67b1", "version": "ZkgKf4xj", "size": 3033076, "sha1": "9d7873f74b418f4f83adf2ae41af75d2e8217cd6", "sha512": "e0d1988b9274a43fae5b5c77d022213143d2cb22a8e22caa8e38d13da35d5914cae3c97eefcc1f029afd9481f8db3362bb19ea8bd9ef18b809df15dc37570227", "url": "https://cdn.modrinth.com/data/jJfV67b1/versions/ZkgKf4xj/citadel-2.7.1-1.21.1.jar"}
+ ],
+ "missing": []}

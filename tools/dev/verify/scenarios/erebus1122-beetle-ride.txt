@@ -1,0 +1,38 @@
+# Erebus 1.0.32 (1.12.2): the rhinoceros beetle with a riding kit (tameState 2) is mounted with an empty hand and steered by its rider. In its
+# bytecode canBeSteered asks for a living controlling passenger and travel takes the rider's look and forward input; 1.12.2 let the rider's
+# client move such a mount. The walk key is held for a second: the beetle goes where the player looks, on the client and on the server.
+# Before that it is sent to a place behind a wall and must find its way round it, with the navigation the layer gives it (its follow range is 8). As in
+# 1.12.2 a mob 2.3 wide stands 1.5 beyond the corner of the place its path ends at, and is there within half its width: 39.5, 31.5 for 38.5, 30.5.
+mods: 1.12.2 Erebus-1.0.32
+cmd /time set 6000
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /difficulty easy
+cmd /gamemode creative
+cmd /clear @s
+cmd /fill 20 148 20 60 148 40 minecraft:stone
+cmd /fill 20 149 20 60 156 40 minecraft:air
+cmd /tp @s 30.5 149 30.5 -90 10
+wait 40
+cmd /gamemode survival
+wait 40
+cmd /fill 35 149 28 35 151 33 minecraft:oak_planks
+cmd /summon erebus:erebus.rhino_beetle 32.5 149 30.5 {tameState:2b}
+wait 30
+expect ^ROUND THE WALL .*HostNavigations1122 :: (function(){var BR=Java.type("net.minecraft.core.registries.BuiltInRegistries");var BP=Java.type("net.minecraft.core.BlockPos");function find(re){var f=null;BR.BLOCK.keySet().forEach(function(k){if(f==null&&re.test(String(k)))f=BR.BLOCK.get(k);});return f;}var r="";server.executeBlocking(function(){var lv=server.overworld();var p=server.getPlayerList().getPlayers().get(0);var b=null;lv.getAllEntities().forEach(function(e){if(b==null&&/^erebus:.*rhino/.test(String(BR.ENTITY_TYPE.getKey(e.getType()))))b=e;});if(b==null){r="no beetle";return;}var n=b.getNavigation();var there=Math.abs(b.getX()-39.5)<=1.2&&Math.abs(b.getZ()-31.5)<=1.2;var ok="";if(there)r="ROUND THE WALL "+b.getX().toFixed(1)+" "+b.getZ().toFixed(1)+" "+n.getClass().getName();else{ok=b.mcc$legacy().getNavigator().tryMoveToXYZ(38.5,149,30.5,0.5);r="on its way "+b.getX().toFixed(1)+" "+b.getZ().toFixed(1)+" path="+ok+" "+n.getClass().getName();}});log.info(r);return r;})()
+shot beetle-behind-wall
+cmd /fill 35 149 28 35 151 33 minecraft:air
+cmd /tp @e[type=erebus:erebus.rhino_beetle] 32.5 149 30.5
+wait 10
+expect ^CLICK true  :: (function(){var BR=Java.type("net.minecraft.core.registries.BuiltInRegistries");var BP=Java.type("net.minecraft.core.BlockPos");function find(re){var f=null;BR.BLOCK.keySet().forEach(function(k){if(f==null&&re.test(String(k)))f=BR.BLOCK.get(k);});return f;}var b=null;mc.level.entitiesForRendering().forEach(function(e){if(b==null&&/^erebus:.*rhino/.test(String(BR.ENTITY_TYPE.getKey(e.getType()))))b=e;});var r="CLICK "+(b!=null)+" ";if(b!=null)r+=mc.gameMode.interact(mc.player,b,Java.type("net.minecraft.world.InteractionHand").MAIN_HAND);log.info(r);return r;})()
+wait 20
+expect ^RIDES erebus:.*rhino :: (function(){var BR=Java.type("net.minecraft.core.registries.BuiltInRegistries");var BP=Java.type("net.minecraft.core.BlockPos");function find(re){var f=null;BR.BLOCK.keySet().forEach(function(k){if(f==null&&re.test(String(k)))f=BR.BLOCK.get(k);});return f;}var v=mc.player.getVehicle();var r="RIDES "+(v==null?"none":BR.ENTITY_TYPE.getKey(v.getType()));log.info(r);return r;})()
+expect ^MARK :: (function(){var BR=Java.type("net.minecraft.core.registries.BuiltInRegistries");var BP=Java.type("net.minecraft.core.BlockPos");function find(re){var f=null;BR.BLOCK.keySet().forEach(function(k){if(f==null&&re.test(String(k)))f=BR.BLOCK.get(k);});return f;}mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").THIRD_PERSON_BACK);mc.player.setYRot(-90);mc.player.setXRot(20);var v=mc.player.getVehicle();var S=Java.type("java.lang.System");S.setProperty("lc.x0",""+v.getX());S.setProperty("lc.z0",""+v.getZ());var r="MARK "+v.getX().toFixed(2);log.info(r);return r;})()
+wait 5
+shot beetle-mounted
+walk forward 20
+expect ^MOVED far  :: (function(){var BR=Java.type("net.minecraft.core.registries.BuiltInRegistries");var BP=Java.type("net.minecraft.core.BlockPos");function find(re){var f=null;BR.BLOCK.keySet().forEach(function(k){if(f==null&&re.test(String(k)))f=BR.BLOCK.get(k);});return f;}var v=mc.player.getVehicle();var S=Java.type("java.lang.System");var r="MOVED none";if(v!=null){var dx=v.getX()-parseFloat(S.getProperty("lc.x0"));var dz=v.getZ()-parseFloat(S.getProperty("lc.z0"));r="MOVED "+(dx>=2&&Math.abs(dz)<1?"far":"wrong")+" dx="+dx.toFixed(2)+" dz="+dz.toFixed(2);}log.info(r);return r;})()
+wait 10
+expect ^SERVER rides=true apart=0\.[0-4] :: (function(){var BR=Java.type("net.minecraft.core.registries.BuiltInRegistries");var BP=Java.type("net.minecraft.core.BlockPos");function find(re){var f=null;BR.BLOCK.keySet().forEach(function(k){if(f==null&&re.test(String(k)))f=BR.BLOCK.get(k);});return f;}var r="";server.executeBlocking(function(){var lv=server.overworld();var p=server.getPlayerList().getPlayers().get(0);var v=p.getVehicle();var c=mc.player.getVehicle();r="SERVER rides="+(v!=null)+" apart="+(v==null||c==null?"none":Math.sqrt(Math.pow(v.getX()-c.getX(),2)+Math.pow(v.getZ()-c.getZ(),2)).toFixed(2));});log.info(r);return r;})()
+shot beetle-ridden
+expect ^FIRST :: (function(){var BR=Java.type("net.minecraft.core.registries.BuiltInRegistries");var BP=Java.type("net.minecraft.core.BlockPos");function find(re){var f=null;BR.BLOCK.keySet().forEach(function(k){if(f==null&&re.test(String(k)))f=BR.BLOCK.get(k);});return f;}mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").FIRST_PERSON);var r="FIRST";log.info(r);return r;})()

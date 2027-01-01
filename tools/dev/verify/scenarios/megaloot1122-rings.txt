@@ -1,0 +1,36 @@
+# Mega Loot 0.2.40 (1.12.2, #391): rings from a case read "Mega Loot Bauble" and hit hard in the main hand. Both are the mod's own: MLItem.getItemStackDisplayName only
+# colours the item's name for a ring (the sword, bow, tools and armour ask for "loot_name", a ring does not), the case writes "damage" (9 to 15 for a rare one) into whatever
+# it rolls, and MLItem.getAttributeModifiers adds that number in the main hand. A ring has no malus to its attack speed, so it beats the mod's swords.
+# judge: the ring in the hand and its tooltip name "Mega Loot Bauble"; the golem stands still.
+mods: 1.12.2 megaloot-1.12.2-0.2.40
+mods: . curios-neoforge-9.5.1
+cmd /gamerule doMobSpawning false
+cmd /fill -6 148 -6 6 148 6 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 10
+cmd /summon minecraft:iron_golem 0.5 149 3.5 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
+js lcR=Java.type("net.minecraft.core.registries.BuiltInRegistries");lcC=Java.type("net.minecraft.core.component.DataComponents");lcOn=function(f){var o="";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p,p.serverLevel()));}catch(x){o="failed "+x;}});return o;}; "x"
+js lcHit=function(){return lcOn(function(p,l){var g=null;for(var e of l.getAllEntities())if(String(e.getType()).indexOf("iron_golem")>=0)g=e;g.setHealth(100);g.invulnerableTime=0;p.attack(g);return "lost "+Math.round((100-g.getHealth())*10)/10;});}; "x"
+cmd /gamemode survival @s
+cmd /clear @s
+wait 40
+expect ^lost 1$ :: lcHit()
+cmd /item replace entity @s hotbar.0 with megaloot:baublering[custom_data={MegaLoot:{damage:9}}]
+cmd /item replace entity @s hotbar.1 with megaloot:baublering
+slot 0
+wait 40
+# one of the hand and nine of the tag
+expect ^lost 10$ :: lcHit()
+shot megaloot1122-ring-in-hand
+slot 1
+wait 40
+expect ^lost 1$ :: lcHit()
+# rings as the case rolls them (LootItemHelper.getRandomLoot gives a common case none)
+cmd /clear @s
+cmd /gamemode creative @s
+cmd /item replace entity @s hotbar.0 with megaloot:weaponcase_rare 64
+slot 0
+wait 20
+js lcRolled=lcOn(function(p,l){var H=Java.type("net.minecraft.world.InteractionHand").MAIN_HAND,n=0,bad=[],all=0;for(var k=0;k<200;k++){p.setItemInHand(H,new (Java.type("net.minecraft.world.item.ItemStack"))(lcR.ITEM.get(Java.type("net.minecraft.resources.ResourceLocation").parse("megaloot:weaponcase_rare"))));p.gameMode.useItem(p,l,p.getItemInHand(H),H);}for(var e of l.getAllEntities()){if(String(e.getType()).indexOf("entity.minecraft.item")<0)continue;all++;var s=e.getItem();if(String(lcR.ITEM.getKey(s.getItem()))!="megaloot:baublering")continue;n++;var d=s.get(lcC.CUSTOM_DATA).copyTag().getCompound("MegaLoot").getInt("damage"),t=String(s.getHoverName().getString()).replace(/\u00a7./g,"");if(d<9||d>15||t!="Mega Loot Bauble")bad.push(d+" "+t);}return "rings "+n+" of "+all+", bad "+bad.length+" "+bad.slice(0,3).join(" | ");}); lcRolled
+expect ^rings [1-9][0-9]* of [0-9]+, bad 0 :: lcRolled
+cmd /kill @e[type=minecraft:item]
+logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError)

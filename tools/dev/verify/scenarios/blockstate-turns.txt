@@ -1,0 +1,47 @@
+# Forge 1.12.2 blockstate files: a state's variant has one turn (never a sum of several), and a simple submodel keeps all of its own.
+# Blood Magic's routing nodes have an arm on each side with a full block, two of them turned about z; Twilight Forest's castle stairs name the turns of
+# single states under full keys beside the tables that already turn them.
+# judge: -nodes: every node has its arm on the side where the stone is; the one between six stones has arms on all six; -stairs: the castle stairs (near row)
+#   stand as the oak stairs behind them do, upside down ones too; -corners: the same for the corner shapes.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh blockstate-turns
+failures: all
+mods: 1.12.2 BloodMagic-1.12.2-2.4.3
+mods: 1.12.2 Guide-API-1.12-2.1.8
+mods: 1.12.2 twilightforest-1.12.2-3.11.1021
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -14 148 -6 14 148 25 minecraft:stone
+cmd /fill -14 149 -6 14 156 25 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+wait 60
+js dS=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p.serverLevel(),p));}catch(e){o='error '+e;}});log.info('DRAW '+o);return o;}; 'ready'
+js dReg=Java.type('net.minecraft.core.registries.BuiltInRegistries');dRL=Java.type('net.minecraft.resources.ResourceLocation');dPos=Java.type('net.minecraft.core.BlockPos');dDir=Java.type('net.minecraft.core.Direction');dB=function(n){return dReg.BLOCK.get(dRL.parse(n));}; 'ready'
+js dQuads=function(p,f){var D=Java.type('net.minecraft.core.Direction').values(),RS=Java.type('net.minecraft.util.RandomSource'),F=Java.type('java.lang.Float'),st=mc.level.getBlockState(p),m=mc.getBlockRenderer().getBlockModel(st),md=m.getModelData(mc.level,p,st,mc.level.getModelData(p));[null].concat(Java.from(D)).forEach(function(d){Java.from(m.getQuads(st,d,RS.create(1),md,null).toArray()).forEach(function(q){var v=q.getVertices(),w=v.length/4;for(var k=0;k<4;k++)f(F.intBitsToFloat(v[k*w]),F.intBitsToFloat(v[k*w+1]),F.intBitsToFloat(v[k*w+2]));});});}; 'ready'
+js dNode=function(i){return new dPos(-10+i*4,152,8);}; 'ready'
+expect ^NODES 7 :: dS(function(w,p){var D=dDir.values(),n=dB('bloodmagic:item_routing_node').defaultBlockState(),s=dB('minecraft:stone').defaultBlockState(),c=0;for(var i=0;i<7;i++){for(var k=0;k<6;k++)if(i==6||i==k)w.setBlock(dNode(i).relative(D[k]),s,3);w.setBlock(dNode(i),n,3);if(String(dReg.BLOCK.getKey(w.getBlockState(dNode(i)).getBlock()))=='bloodmagic:item_routing_node')c++;}return 'NODES '+c;})
+wait 40
+js dArms=function(){var D=dDir.values(),ok=0,o=[];for(var i=0;i<7;i++){var lo=[9,9,9],hi=[-9,-9,-9];dQuads(dNode(i),function(x,y,z){[x,y,z].forEach(function(f,a){lo[a]=Math.min(lo[a],f);hi[a]=Math.max(hi[a],f);});});var seen=[];for(var k=0;k<6;k++){var a=D[k].getAxis().ordinal(),up=D[k].getAxisDirection().getStep()>0;if(up?Math.abs(hi[a]-1)<0.02:Math.abs(lo[a])<0.02)seen.push(D[k].getName());}var want=i==6?'down up north south west east':D[i].getName();if(seen.join(' ')==want)ok++;o.push('['+want+': '+seen.join(' ')+' '+lo.map(function(f){return f.toFixed(2);}).join('/')+' to '+hi.map(function(f){return f.toFixed(2);}).join('/')+']');}var r='ARMS '+ok+' of 7 '+o.join(' ');log.info(r);return r;}; 'ready'
+expect ^ARMS 7 of 7 :: dArms()
+shot blockstate-nodes
+cmd /fill -14 149 1 14 156 25 minecraft:air
+# 8 straight stairs of each kind, by the metadata 1.12.2 gave them (east, west, south, north; 4 and up: upside down)
+js dStairs=function(old,meta){var W=['east','west','south','north'],b=dB(old?'twilightforest:castle_stairs_brick':'minecraft:oak_stairs').defaultBlockState();var set=function(st,n,v){var it=st.getProperties().iterator();while(it.hasNext()){var q=it.next();if(String(q.getName())==n){var x=q.getValue(String(v));if(x.isPresent())return st.setValue(q,x.get());}}throw 'no '+n+'='+v+' in '+st;};return old?set(b,'meta',meta):set(set(b,'facing',W[meta%4]),'half',meta>3?'top':'bottom');}; 'ready'
+js dShape=function(p){var s={};dQuads(p,function(x,y,z){s[[x,y,z].map(function(f){return (Math.round(f*16)/16).toFixed(2);}).join('/')]=1;});return Object.keys(s).sort().join(' ');}; 'ready'
+js dSame=function(name,cells){var ok=0,o=[];cells.forEach(function(c){var a=dShape(c[0]),b=dShape(c[1]);if(a.length>0&&a==b)ok++;else if(o.length<6)o.push('['+c[2]+' ours '+a+' oak '+b+']');});var r=name+' '+(ok==cells.length)+' '+ok+' of '+cells.length+' '+o.join(' ');log.info(r);return r;}; 'ready'
+js dRow=[0,1,2,3,4,5,6,7].map(function(i){return [new dPos(-7+i*2,150,6),new dPos(-7+i*2,152,9),'meta '+i];}); 'ready'
+expect ^PLACED 8 :: dS(function(w,p){dRow.forEach(function(c,i){w.setBlock(c[0],dStairs(true,i),3);w.setBlock(c[1],dStairs(false,i),3);});return 'PLACED '+dRow.length;})
+wait 40
+expect ^STRAIGHT true :: dSame('STRAIGHT',dRow)
+shot blockstate-stairs
+cmd /fill -14 149 1 14 156 25 minecraft:air
+# corners: a stair with a second one before or behind it, turned to either side
+js dCorner=[];[0,1,2,3,4,5,6,7].forEach(function(m){[0,1].forEach(function(back){[0,1].forEach(function(t){var n=dCorner.length,x=-12+(n%8)*3,y=150+Math.floor(n/8)*2;dCorner.push([new dPos(x,y,6),new dPos(x,y,16),'meta '+m+' back '+back+' turn '+t,m,back,t]);});});}); 'ready'
+expect ^PLACED 32 :: dS(function(w,p){var F=[dDir.EAST,dDir.WEST,dDir.SOUTH,dDir.NORTH];dCorner.forEach(function(c){[0,1].forEach(function(k){var f=F[c[3]%4],g=c[5]?f.getClockWise():f.getCounterClockWise(),gm=F.indexOf(g)+(c[3]>3?4:0);w.setBlock(c[k],dStairs(k==0,c[3]),3);w.setBlock(c[k].relative(c[4]?f.getOpposite():f),dStairs(k==0,gm),3);});});return 'PLACED '+dCorner.length;})
+wait 40
+expect ^CORNERS true :: dSame('CORNERS',dCorner)
+shot blockstate-corners

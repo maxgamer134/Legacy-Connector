@@ -1,0 +1,7 @@
+{"suite": "atm7variable1182",
+ "jars": [
+  {"line": ["1.18.2", "IntegratedDynamics-1.18.2"], "file": "IntegratedDynamics-1.18.2-1.17.5.jar", "project": "yYzdQHJI", "version": "orW9jQa8", "size": 3269301, "sha1": "185d0e30dc516ab025173056e55b5e69699d5e31", "sha512": "a88da786e01c837e03eef96522715df1df9f7252bee4cc5c093e5aaa592afd6fc22c632b3f60fe775fb4e22b4010635666bd8658fa1eca00e210c8e12b645de8", "url": "https://cdn.modrinth.com/data/yYzdQHJI/versions/orW9jQa8/IntegratedDynamics-1.18.2-1.17.5.jar"},
+  {"line": ["1.18.2", "CyclopsCore-1.18.2"], "file": "CyclopsCore-1.18.2-1.17.10.jar", "project": "Z9DM0LJ4", "version": "nTP9IfzD", "size": 875956, "sha1": "81c5d39c093fc002b24eae7f282d47173e8a6f5a", "sha512": "2f029511d4e72e4afdd2ff4c5f2c02998204d33e971681c76670c93bc1ff70263da1aecd208c8881d2a68aed22c604beda6fce424deb3ce1876df183c28a94a6", "url": "https://cdn.modrinth.com/data/Z9DM0LJ4/versions/nTP9IfzD/CyclopsCore-1.18.2-1.17.10.jar"},
+  {"line": ["1.18.2", "CommonCapabilities-1.18.2"], "file": "CommonCapabilities-1.18.2-2.9.1.jar", "project": "oFXrCkDI", "version": "1NcPejMt", "size": 244531, "sha1": "af8c0485d75ca54beea7f9edd4b688211cedbeab", "sha512": "2b77d6e1d2797bbf701653d99be84773e7a42f89448214246ca3efac2e57cffcb981de1dbc85c614c7ea588b64d108007a3dfcda82d343156fd9b3ac0c904a0c", "url": "https://cdn.modrinth.com/data/oFXrCkDI/versions/1NcPejMt/CommonCapabilities-1.18.2-2.9.1.jar"}
+ ],
+ "missing": []}

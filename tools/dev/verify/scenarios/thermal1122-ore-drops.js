@@ -4,9 +4,9 @@ var thermalOreAabb = Java.type("net.minecraft.world.phys.AABB");
 var thermalOreRegistry = Java.type("net.minecraft.core.registries.BuiltInRegistries");
 var thermalOreId = Java.type("net.minecraft.resources.ResourceLocation");
 var thermalOrePos = Java.type("net.minecraft.core.BlockPos");
-var thermalOreStates = Java.type("org.kylepitcock.legacyconnector.v1_12_2.bridge.StatesBridge1122");
-var thermalOreWorld = Java.type("org.kylepitcock.legacyconnector.v1_12_2.bridge.WorldBridge1122");
-var thermalOrePlayers = Java.type("org.kylepitcock.legacyconnector.v1_12_2.bridge.EntityBridge1122");
+var thermalOreStates = Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122");
+var thermalOreWorld = Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122");
+var thermalOrePlayers = Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122");
 var thermalOreEnchants = Java.type("net.minecraft.world.item.enchantment.Enchantments");
 var thermalOreRegistries = Java.type("net.minecraft.core.registries.Registries");
 var thermalOreBounds = new thermalOreAabb(-4, 147, -2, 5, 157, 8);
@@ -126,7 +126,7 @@ function thermalOreLegacyDrops() {
         level.setBlock(pos.mcc$modern(), cache.defaultBlockState(), 3);
         cache.setPlacedBy(level, pos.mcc$modern(), level.getBlockState(pos.mcc$modern()), player.mcc$player(), new (Java.type("net.minecraft.world.item.ItemStack"))(cache));
         var host = level.getBlockEntity(pos.mcc$modern());
-        host.legacy().insertItem(Java.type("org.kylepitcock.legacyconnector.v1_12_2.bridge.Stacks1122").fromModern(new (Java.type("net.minecraft.world.item.ItemStack"))(Java.type("net.minecraft.world.item.Items").DIAMOND, 3)), false);
+        host.legacy().insertItem(Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122").fromModern(new (Java.type("net.minecraft.world.item.ItemStack"))(Java.type("net.minecraft.world.item.Items").DIAMOND, 3)), false);
         if (host.legacy().getStoredCount() !== 3) throw new Error("Cache fixture did not store its items");
         var cacheState = thermalOreStates.toLegacy(level.getBlockState(pos.mcc$modern()));
         var custom = cacheState.getBlock();
@@ -143,7 +143,7 @@ function thermalOreLegacyDrops() {
         var captured = Java.type("legacyconnector.v1_12_2.net.minecraft.block.Block").mcc$captureSpawns(new (Java.type("java.lang.Runnable"))(function () {
             state.getBlock().harvestBlock(world, player, pos, state, null, player.getHeldItemMainhand());
         }));
-        if (captured.size() !== 1 || captured.get(0).getCount() !== 1 || String(thermalOreRegistry.ITEM.getKey(Java.type("org.kylepitcock.legacyconnector.v1_12_2.bridge.Stacks1122").toModern(captured.get(0)).getItem())) !== "minecraft:raw_iron") throw new Error("Native drops escaped legacy capture: " + captured);
+        if (captured.size() !== 1 || captured.get(0).getCount() !== 1 || String(thermalOreRegistry.ITEM.getKey(Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122").toModern(captured.get(0)).getItem())) !== "minecraft:raw_iron") throw new Error("Native drops escaped legacy capture: " + captured);
     });
     return "legacy drops and removal isolation passed";
 }

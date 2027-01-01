@@ -1,0 +1,5 @@
+{"suite": "worldtypes1122-tfc",
+ "jars": [
+  {"line": ["1.12.2", "TerraFirmaCraft-MC1.12.2"], "file": "TerraFirmaCraft-MC1.12.2-1.7.23.181.jar", "project": "JaCEZUhg", "version": "k4rM7PTU", "size": 28094769, "sha1": "02572c98137f42c8e35bc5a74a7a78699bbad373", "sha512": "69ce7d6e7236769d8db6d48fbb0b9ccb4fc1afceb50bfb7bb3330251bf4817421239dc107a98547a378e0f526b79bd288086243a5b7d258bc139a28cc9754c0f", "url": "https://cdn.modrinth.com/data/JaCEZUhg/versions/k4rM7PTU/TerraFirmaCraft-MC1.12.2-1.7.23.181.jar"}
+ ],
+ "missing": []}

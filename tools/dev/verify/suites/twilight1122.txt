@@ -1,1 +1,9 @@
+# Twilight Forest 1.12.2. The 12 blocks of the baseline's placement_total that are not placed, by name (the log's "1.12.2 item placement: ... failing"):
+# the test puts each on top of a bare stone, and the original refuses each there too (read in its classes). Another name is a defect, also when the number fits.
+#   giant_cobblestone, giant_log, giant_leaves, giant_obsidian   all 64 places of the 4x4x4 cell must be free, and the test's stone is in it (ItemTFGiantBlock)
+#   twilight_plant_7 (torch berries), twilight_plant_8 (root strand)   earth, grass, a root or a root strand above (BlockTFPlant.canPlaceRootAt)
+#   trollvidr, unripe_trollber, trollber          rock or another of the three above (BlockTFTrollRoot.canPlaceRootBelow)
+#   thorn_rose                                    a block beside it that sustains leaves, such as a log (BlockTFThornRose.canBlockStay)
+#   huge_lilypad                                  still water below (BlockTFHugeLilyPad.canPlaceBlockAt)
+#   iron_ladder                                   a wall beside it (vanilla's BlockLadder)
 1.12.2 twilightforest-1.12.2

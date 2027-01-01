@@ -1,0 +1,78 @@
+# Forge 1.12.2 blockstate files with simple submodels that take their textures from the variant: Refined Storage's cables and the machines on them.
+# judge: -cables: one cable with an arm to each of its six neighbours, a line of cables beside it, all grey with the cable's texture, nothing magenta;
+#   -machines: ten kinds of machine (left to right) facing north, south, west, east (near to far): each row is the same machines turned, faces and parts
+#   turn together, no part inside or beside its block.
+#   SEARCH_EXTRA=<test jars> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh submodel-textures
+failures: all
+mods: 1.12.2 refinedstorage-1.6.14
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /time set 6000
+cmd /weather clear
+cmd /fill -14 148 -6 14 148 25 minecraft:smooth_stone
+cmd /fill -14 149 -6 14 156 25 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+js mc.options.hideGui=true; 'hidden'
+cmd /setblock 0 151 4 refinedstorage:cable
+cmd /setblock 1 151 4 refinedstorage:cable
+cmd /setblock -1 151 4 refinedstorage:cable
+cmd /setblock 0 152 4 refinedstorage:cable
+cmd /setblock 0 150 4 refinedstorage:cable
+cmd /setblock 0 151 5 refinedstorage:cable
+cmd /setblock 0 151 3 refinedstorage:cable
+cmd /setblock 3 150 5 refinedstorage:cable
+cmd /setblock 4 150 5 refinedstorage:cable
+cmd /setblock 5 150 5 refinedstorage:cable
+cmd /setblock 6 150 5 refinedstorage:cable
+wait 40
+expect ^CABLES [1-9] :: (function(){var P=Java.type('net.minecraft.core.BlockPos'),n=0;for(var x=-1;x<=6;x++)for(var y=150;y<=152;y++)for(var z=3;z<=5;z++)if(String(mc.level.getBlockState(new P(x,y,z))).indexOf('refinedstorage:cable')>=0)n++;return 'CABLES '+n;})()
+shot submodel-textures-cables
+cmd /fill -14 149 -6 14 156 25 minecraft:air
+cmd /setblock 9 149 5 refinedstorage:importer{Direction:2}
+cmd /setblock 7 149 5 refinedstorage:exporter{Direction:2}
+cmd /setblock 5 149 5 refinedstorage:constructor{Direction:2}
+cmd /setblock 3 149 5 refinedstorage:destructor{Direction:2}
+cmd /setblock 1 149 5 refinedstorage:external_storage{Direction:2}
+cmd /setblock -1 149 5 refinedstorage:disk_drive{Direction:2}
+cmd /setblock -3 149 5 refinedstorage:grid{Direction:2}
+cmd /setblock -5 149 5 refinedstorage:crafter{Direction:2}
+cmd /setblock -7 149 5 refinedstorage:reader{Direction:2}
+cmd /setblock -9 149 5 refinedstorage:detector{Direction:2}
+cmd /setblock 9 149 8 refinedstorage:importer{Direction:3}
+cmd /setblock 7 149 8 refinedstorage:exporter{Direction:3}
+cmd /setblock 5 149 8 refinedstorage:constructor{Direction:3}
+cmd /setblock 3 149 8 refinedstorage:destructor{Direction:3}
+cmd /setblock 1 149 8 refinedstorage:external_storage{Direction:3}
+cmd /setblock -1 149 8 refinedstorage:disk_drive{Direction:3}
+cmd /setblock -3 149 8 refinedstorage:grid{Direction:3}
+cmd /setblock -5 149 8 refinedstorage:crafter{Direction:3}
+cmd /setblock -7 149 8 refinedstorage:reader{Direction:3}
+cmd /setblock -9 149 8 refinedstorage:detector{Direction:3}
+cmd /setblock 9 149 11 refinedstorage:importer{Direction:4}
+cmd /setblock 7 149 11 refinedstorage:exporter{Direction:4}
+cmd /setblock 5 149 11 refinedstorage:constructor{Direction:4}
+cmd /setblock 3 149 11 refinedstorage:destructor{Direction:4}
+cmd /setblock 1 149 11 refinedstorage:external_storage{Direction:4}
+cmd /setblock -1 149 11 refinedstorage:disk_drive{Direction:4}
+cmd /setblock -3 149 11 refinedstorage:grid{Direction:4}
+cmd /setblock -5 149 11 refinedstorage:crafter{Direction:4}
+cmd /setblock -7 149 11 refinedstorage:reader{Direction:4}
+cmd /setblock -9 149 11 refinedstorage:detector{Direction:4}
+cmd /setblock 9 149 14 refinedstorage:importer{Direction:5}
+cmd /setblock 7 149 14 refinedstorage:exporter{Direction:5}
+cmd /setblock 5 149 14 refinedstorage:constructor{Direction:5}
+cmd /setblock 3 149 14 refinedstorage:destructor{Direction:5}
+cmd /setblock 1 149 14 refinedstorage:external_storage{Direction:5}
+cmd /setblock -1 149 14 refinedstorage:disk_drive{Direction:5}
+cmd /setblock -3 149 14 refinedstorage:grid{Direction:5}
+cmd /setblock -5 149 14 refinedstorage:crafter{Direction:5}
+cmd /setblock -7 149 14 refinedstorage:reader{Direction:5}
+cmd /setblock -9 149 14 refinedstorage:detector{Direction:5}
+cmd /tp @s 0.5 154 -1 0 32
+cmd /fill -2 153 -2 2 153 -1 minecraft:barrier
+wait 40
+expect ^MACHINES [1-9] :: (function(){var P=Java.type('net.minecraft.core.BlockPos'),n=0,d={};for(var x=-9;x<=9;x+=2)for(var z=5;z<=14;z+=3){var p=new P(x,149,z);if(String(mc.level.getBlockState(p)).indexOf('refinedstorage:')<0)continue;n++;try{d[String(mc.level.getBlockEntity(p).legacy().getDirection())]=1;}catch(e){d['?']=1;}}var r='MACHINES '+n+' facing '+Object.keys(d).join(' ');log.info(r);return r;})()
+shot submodel-textures-machines

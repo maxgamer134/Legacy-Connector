@@ -1,0 +1,31 @@
+# Twilight Forest 1.12.2: a sapling and the block's own rule where it may stand. 1.12.2 asked the block for every ItemBlock (ItemBlock.onItemUse and
+# World.mayPlace); a player could plant a Twilight sapling on bare stone, where it popped off later. Refused on stone, planted on grass, and it stays.
+# Run: SEARCH_EXTRA=<folder of the jar> tools/dev/verify-client.sh twilight1122-sapling-soil
+mods: 1.12.2 twilightforest-1.12.2-3.11.1021
+world: minecraft:flat
+cmd /fill -4 150 -4 4 150 4 minecraft:smooth_stone
+cmd /fill 0 150 2 0 150 2 minecraft:grass_block
+cmd /fill -4 151 -4 4 154 4 minecraft:air
+cmd /gamemode survival
+cmd /tp @s 0.5 151 -0.5 0 60
+cmd /clear @s
+cmd /give @s twilightforest:twilight_sapling 5
+slot 0
+wait 20
+# on the stone in front
+look 0 58
+wait 5
+use
+wait 20
+expect ^STONE planted=0 left=5$ :: (function(){var out='not run';server.executeBlocking(function(){try{var L=server.overworld(),BP=Java.type('net.minecraft.core.BlockPos'),B=Java.type('net.minecraft.core.registries.BuiltInRegistries'),n=0;for(var x=-4;x<5;x++)for(var z=-4;z<5;z++)if(/twilight_sapling/.test(String(B.BLOCK.getKey(L.getBlockState(new BP(x,151,z)).getBlock()))))n++;out='STONE planted='+n+' left='+server.getPlayerList().getPlayers().get(0).getInventory().getItem(0).getCount();}catch(e){out='ERR '+e;}});log.info(out);return out;})()
+expect ^AIM minecraft:smooth_stone$ :: (function(){var h=mc.hitResult;return 'AIM '+Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(mc.level.getBlockState(h.getBlockPos()).getBlock());})()
+shot sapling-refused-on-stone
+# on the grass further on
+look 0 30
+wait 5
+expect ^AIM minecraft:grass_block$ :: (function(){var h=mc.hitResult;return 'AIM '+Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(mc.level.getBlockState(h.getBlockPos()).getBlock());})()
+use
+wait 200
+expect ^GRASS twilightforest:twilight_sapling\S* left=4$ :: (function(){var out='not run';server.executeBlocking(function(){try{var L=server.overworld(),BP=Java.type('net.minecraft.core.BlockPos'),B=Java.type('net.minecraft.core.registries.BuiltInRegistries');out='GRASS '+B.BLOCK.getKey(L.getBlockState(new BP(0,151,2)).getBlock())+' left='+server.getPlayerList().getPlayers().get(0).getInventory().getItem(0).getCount();}catch(e){out='ERR '+e;}});log.info(out);return out;})()
+shot sapling-stays-on-grass
+logabsent canPlaceBlockOnSide failed

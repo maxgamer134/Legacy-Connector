@@ -38,6 +38,8 @@ MANUAL = {
     M + "server/management/ServerConfigurationManager": M + "server/management/PlayerList",
     M + "server/dedicated/DedicatedPlayerList": M + "server/dedicated/DedicatedPlayerList",
     M + "world/biome/BiomeGenBase": M + "world/biome/Biome",
+    M + "world/IWorldAccess": M + "world/IWorldEventListener",
+    M + "client/gui/GuiSelectWorld": M + "client/gui/GuiWorldSelection",
     M + "world/biome/BiomeGenBase$SpawnListEntry": M + "world/biome/Biome$SpawnListEntry",
     M + "world/biome/BiomeGenBase$TempCategory": M + "world/biome/Biome$TempCategory",
     M + "world/biome/BiomeGenBase$Height": M + "world/biome/Biome$BiomeProperties",
@@ -54,7 +56,12 @@ MANUAL = {
     M + "client/particle/EffectRenderer": M + "client/particle/ParticleManager",
     M + "client/particle/EntityFX": M + "client/particle/Particle",
     M + "block/Block$SoundType": M + "block/SoundType",
+    # 1.9 gave the name to a new class for all six sides
+    M + "block/BlockDirectional": M + "block/BlockHorizontal",
+    M + "item/ItemEditableBook": M + "item/ItemWrittenBook",
+    M + "entity/ai/attributes/ServersideAttributeMap": M + "entity/ai/attributes/AttributeMap",
     M + "client/renderer/entity/RendererLivingEntity": M + "client/renderer/entity/RenderLivingBase",
+    M + "inventory/IInvBasic": M + "inventory/IInventoryChangedListener",
     M + "inventory/ICrafting": M + "inventory/IContainerListener",
     M + "server/management/ItemInWorldManager": M + "server/management/PlayerInteractionManager",
     M + "entity/ai/attributes/BaseAttributeMap": M + "entity/ai/attributes/AbstractAttributeMap",
@@ -66,6 +73,11 @@ MANUAL = {
     M + "client/resources/model/IBakedModel": M + "client/renderer/block/model/IBakedModel",
     M + "client/renderer/entity/RenderItem": M + "client/renderer/RenderItem",
     M + "client/gui/achievement/GuiAchievement": M + "client/gui/toasts/GuiToast",
+    M + "scoreboard/GoalColor": M + "scoreboard/ScoreCriteriaColored",
+    M + "scoreboard/IScoreObjectiveCriteria": M + "scoreboard/IScoreCriteria",
+    M + "scoreboard/IScoreObjectiveCriteria$EnumRenderType": M + "scoreboard/IScoreCriteria$EnumRenderType",
+    M + "scoreboard/ScoreDummyCriteria": M + "scoreboard/ScoreCriteria",
+    M + "scoreboard/ScoreHealthCriteria": M + "scoreboard/ScoreCriteriaHealth",
     M + "stats/StatFileWriter": M + "stats/StatisticsManager",
     M + "stats/StatisticsFile": M + "stats/StatisticsManagerServer",
     M + "command/server/CommandBlockLogic": M + "tileentity/CommandBlockBaseLogic",
@@ -86,28 +98,32 @@ MANUAL = {
     M + "network/play/server/S29PacketSoundEffect": M + "network/play/server/SPacketCustomSound",
     M + "network/play/server/S3FPacketCustomPayload": M + "network/play/server/SPacketCustomPayload",
     M + "network/play/client/C17PacketCustomPayload": M + "network/play/client/CPacketCustomPayload",
+    # 1.8 numbered the inner packets too, and called the state of the status packet EnumState
+    M + "network/play/client/C03PacketPlayer$C04PacketPlayerPosition": M + "network/play/client/CPacketPlayer$Position",
+    M + "network/play/client/C03PacketPlayer$C05PacketPlayerLook": M + "network/play/client/CPacketPlayer$Rotation",
+    M + "network/play/client/C03PacketPlayer$C06PacketPlayerPosLook": M + "network/play/client/CPacketPlayer$PositionRotation",
+    M + "network/play/client/C16PacketClientStatus$EnumState": M + "network/play/client/CPacketClientStatus$State",
+    # an icon on a map: type, x, z, rotation
+    M + "util/Vec4b": M + "world/storage/MapDecoration",
     "net/minecraftforge/common/ChestGenHooks": "net/minecraftforge/common/ChestGenHooks",
     "net/minecraftforge/fluids/FluidContainerRegistry": "net/minecraftforge/fluids/FluidContainerRegistry",
     "net/minecraftforge/client/ClientCommandHandler": "net/minecraftforge/client/ClientCommandHandler",
-    "net/minecraftforge/client/model/IFlexibleBakedModel": M + "client/renderer/block/model/IBakedModel",
-    "net/minecraftforge/client/model/ISmartBlockModel": M + "client/renderer/block/model/IBakedModel",
-    "net/minecraftforge/client/model/ISmartItemModel": M + "client/renderer/block/model/IBakedModel",
     "net/minecraftforge/client/model/IPerspectiveAwareModel": M + "client/renderer/block/model/IBakedModel",
     "net/minecraftforge/client/model/IPerspectiveAwareModel$MapWrapper": "net/minecraftforge/client/model/PerspectiveMapWrapper",
     "net/minecraftforge/fml/common/registry/FMLControlledNamespacedRegistry": "net/minecraftforge/fml/common/registry/FMLControlledNamespacedRegistry",
     "net/minecraftforge/fml/common/registry/RegistryDelegate": "net/minecraftforge/registries/IRegistryDelegate",
     "net/minecraftforge/fml/common/registry/IForgeRegistryEntry": "net/minecraftforge/registries/IForgeRegistryEntry",
     "net/minecraftforge/fml/common/registry/IForgeRegistryEntry$Impl": "net/minecraftforge/registries/IForgeRegistryEntry$Impl",
-    "net/minecraftforge/event/entity/player/PlayerUseItemEvent$Finish": "net/minecraftforge/event/entity/living/LivingEntityUseItemEvent$Finish",
-    "net/minecraftforge/event/entity/player/PlayerUseItemEvent$Start": "net/minecraftforge/event/entity/living/LivingEntityUseItemEvent$Start",
-    "net/minecraftforge/event/entity/player/PlayerUseItemEvent$Tick": "net/minecraftforge/event/entity/living/LivingEntityUseItemEvent$Tick",
-    "net/minecraftforge/event/entity/player/PlayerUseItemEvent$Stop": "net/minecraftforge/event/entity/living/LivingEntityUseItemEvent$Stop",
-    "net/minecraftforge/event/entity/player/PlayerUseItemEvent": "net/minecraftforge/event/entity/living/LivingEntityUseItemEvent",
-    "net/minecraftforge/event/terraingen/ChunkProviderEvent": "net/minecraftforge/event/terraingen/ChunkGeneratorEvent",
-    "net/minecraftforge/event/terraingen/ChunkProviderEvent$InitNoiseField": "net/minecraftforge/event/terraingen/ChunkGeneratorEvent$InitNoiseField",
-    "net/minecraftforge/event/terraingen/ChunkProviderEvent$ReplaceBiomeBlocks": "net/minecraftforge/event/terraingen/ChunkGeneratorEvent$ReplaceBiomeBlocks",
     "net/minecraftforge/fml/common/gameevent/PlayerEvent": "net/minecraftforge/fml/common/gameevent/PlayerEvent",
 }
+# Forge's own classes are not in the SRG list (only Minecraft's are): these rows are written as they stand
+FORGE = {"net/minecraftforge/client/model/IFlexibleBakedModel": M + "client/renderer/block/model/IBakedModel"}
+# renamed between 1.8.9 and 1.9 under another SRG name, so the class list does not pair them
+FORGE.update({M + "entity/player/EntityPlayer$EnumStatus": M + "entity/player/EntityPlayer$SleepResult",
+              M + "server/management/PlayerManager": M + "server/management/PlayerChunkMap",
+              M + "server/management/PlayerManager$PlayerInstance": M + "server/management/PlayerChunkMapEntry"})
+FORGE.update({"net/minecraftforge/client/model/" + c: "net/minecraftforge/common/model/" + c for c in ("IModelPart", "IModelState", "ITransformation", "TRSRTransformation")})
+FORGE.update({"net/minecraftforge/event/terraingen/ChunkProviderEvent" + c: "net/minecraftforge/event/terraingen/ChunkGeneratorEvent" + c for c in ("", "$InitNoiseField", "$ReplaceBiomeBlocks")})
 # particles whose 1.9 name is not Entity<X>FX -> Particle<X> (their inner factories follow the outer class)
 P = M + "client/particle/"
 PARTICLES = {P + a: P + b for a, b in {
@@ -118,6 +134,14 @@ PARTICLES = {P + a: P + b for a, b in {
     "EntitySmokeFX": "ParticleSmokeNormal", "EntitySpellParticleFX": "ParticleSpell", "MobAppearance": "ParticleMobAppearance"}.items()}
 MANUAL.update({P + "EntityFirework$SparkFX": P + "ParticleFirework$Spark", P + "EntityFirework$OverlayFX": P + "ParticleFirework$Overlay",
                P + "EntityFirework$StarterFX": P + "ParticleFirework$Starter"})
+# client classes 1.9 renamed under another simple name (a sound event's entry, the two halves of a block definition)
+MANUAL.update({M + "client/" + a: M + "client/" + b for a, b in {
+    "resources/data/IMetadataSerializer": "resources/data/MetadataSerializer",
+    "audio/SoundPoolEntry": "audio/Sound",
+    "renderer/entity/ArmorStandRenderer": "renderer/entity/RenderArmorStand",
+    "renderer/block/model/ModelBlockDefinition$Variants": "renderer/block/model/VariantList",
+    "renderer/block/model/ModelBlockDefinition$Variant": "renderer/block/model/Variant",
+    "renderer/block/model/ModelBlockDefinition$Variant$Deserializer": "renderer/block/model/Variant$Deserializer"}.items()})
 # 1.8.9 classes whose 1.12.2 equivalents do not exist (removed or reshaped): never paired by simple name, left to the shim and the synthesizer
 NO_PAIR = {M + "util/MathHelper$1", "net/minecraftforge/fml/common/event/FMLMissingMappingsEvent"}
 
@@ -277,6 +301,8 @@ def main():
                  "# (hand table + packet / BiomeGen / FX rules + unique simple names). Targets are checked against legacy/1.12.2/hierarchy.txt by Mc189JarsTest. Classes 1.12 removed are not listed:",
                  "# the shim (ChestGenHooks, FluidContainerRegistry, DataWatcher facade, ...) or the synthesizer stands in for them. Applied after the 1.11.2/1.10.2/1.9.4 tables, which map the older names they know."]
         lines += [f"{k}\t{v}" for k, v in sorted(out.items())]
+        lines.append("# Forge's own classes are not in the SRG list; these are the hand rows of tools/gen_forward_189.py (FORGE)")
+        lines += [f"{k}\t{v}" for k, v in sorted(FORGE.items())]
         OUT.parent.mkdir(parents=True, exist_ok=True)
         OUT.write_text("\n".join(lines) + "\n", encoding="utf-8")
         print(f"wrote {OUT} ({len(out)} rows)")

@@ -18,7 +18,7 @@ function dump(cx, cy, cz) {
 }
 // numeric ids the layer gave the mod's items: must be the same after a restart
 function ids(prefix) {
-  var R = Java.type("net.minecraft.core.registries.BuiltInRegistries").ITEM; var IB = Java.type("org.kylepitcock.legacyconnector.v1_7_10.bridge.ItemBridge"); var s = [];
+  var R = Java.type("net.minecraft.core.registries.BuiltInRegistries").ITEM; var IB = Java.type("org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge"); var s = [];
   for (var k of R.keySet().toArray()) { var n = String(k); if (n.indexOf(prefix) === 0) { var li = IB.legacyItemOf(new (Java.type("net.minecraft.world.item.ItemStack"))(R.get(k))); s.push(n + "=" + (li ? Java.type("legacyconnector.v1_7_10.net.minecraft.item.Item").getIdFromItem(li) : "?")); } }
   s.sort(); return s.join(" ");
 }

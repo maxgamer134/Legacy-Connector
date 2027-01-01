@@ -24,6 +24,6 @@ cmd /damage @s 5
 wait 20
 expect ^HP .*$ :: (function(){var sp=server.getPlayerList().getPlayers().get(0);var r='HP client='+mc.player.getHealth()+'/'+mc.player.getMaxHealth()+' server='+sp.getHealth()+'/'+sp.getMaxHealth()+' mode='+sp.gameMode.getGameModeForPlayer()+' dead='+sp.isDeadOrDying();log.info('SCENARIO '+r);return r;})()
 wait 60
-expect ^HEALTH .*$ :: (function(){var P=Java.type('org.kylepitcock.legacyconnector.v1_19_2.migrate.PlayerInfo1192');var info=mc.getConnection().getPlayerInfo(mc.player.getUUID());var e=info==null?null:mc.level.getPlayerByUUID(info.getProfile().getId());var r='HEALTH info='+(info!=null)+' entity='+(e!=null)+' hp='+mc.player.getHealth()+' last='+(info==null?'-':P.getLastHealth(info))+' display='+(info==null?'-':P.getDisplayHealth(info));log.info('SCENARIO '+r);return r;})()
+expect ^HEALTH .*$ :: (function(){var P=Java.type('org.kylebeep.legacyconnector.v1_19_2.migrate.PlayerInfo1192');var info=mc.getConnection().getPlayerInfo(mc.player.getUUID());var e=info==null?null:mc.level.getPlayerByUUID(info.getProfile().getId());var r='HEALTH info='+(info!=null)+' entity='+(e!=null)+' hp='+mc.player.getHealth()+' last='+(info==null?'-':P.getLastHealth(info))+' display='+(info==null?'-':P.getDisplayHealth(info));log.info('SCENARIO '+r);return r;})()
 cmd /gamemode creative
 logabsent (Exception|Error)[^\n]*(ifPart2|appendEnchantmentNames|getStandingEyeHeight|EyeHeight1192|Bundle1192)

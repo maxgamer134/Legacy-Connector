@@ -1,0 +1,12 @@
+# 1.12.2: a machine puts its own output into a slot that takes nothing from players (ItemStackHandler.insertItem never asked isItemValid): Bewitchment's oven.
+mods: 1.12.2 Baubles-1.12
+mods: 1.12.2 Patchouli-1.0-23.6
+mods: 1.12.2 bewitchment-1.12.2
+cmd /fill -4 149 -4 8 149 8 minecraft:stone
+cmd /tp @s 0.5 150 0.5 -45 20
+cmd /setblock 3 150 3 bewitchment:witches_oven
+wait 10
+expect ^FILLED 2$ :: (function(){var r="FILLED";server.executeBlocking(function(){try{var W=Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122").wrap(server.overworld()),P=Java.type("legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos"),X=Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122"),S=Java.type("net.minecraft.world.item.ItemStack"),I=Java.type("net.minecraft.world.item.Items"),inv=W.getTileEntity(new P(3,150,3)).getInventories();inv[0].setStackInSlot(0,X.fromModern(new S(I.COAL,1)));inv[0].setStackInSlot(2,X.fromModern(new S(I.SAND,2)));r+=" "+inv[0].getStackInSlot(2).getCount();}catch(x){r+=" err "+x;}});log.info(r);return r;})()
+wait 420
+expect within 20 ^OUT sand=0 glass=2$ :: (function(){var r="OUT";server.executeBlocking(function(){try{var W=Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122").wrap(server.overworld()),P=Java.type("legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos"),X=Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122"),S=Java.type("net.minecraft.world.item.ItemStack"),I=Java.type("net.minecraft.world.item.Items"),inv=W.getTileEntity(new P(3,150,3)).getInventories();var o=X.toModern(inv[1].getStackInSlot(0));r+=" sand="+inv[0].getStackInSlot(2).getCount()+" glass="+(o.getItem()==I.GLASS?o.getCount():0);}catch(x){r+=" err "+x;}});log.info(r);return r;})()
+shot oven1122

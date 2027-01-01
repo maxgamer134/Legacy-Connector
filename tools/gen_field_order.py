@@ -17,7 +17,13 @@ classes whole (build/devtools/mcp/forge147-universal.zip, forge152-universal.zip
 names come from the loader's legacy/<version>/notch.txt (C and F lines: notch name to the MCP class and the SRG field id), the classes are
 keyed by their 1.7.10 shim names through the forward layer's flat names and class renames.
 
-usage: tools/gen_field_order.py [1.4.7|1.5.2|1.6.4|1.7.10|1.12.2] [--jdk8 <home>]   (needs build/devtools/mcp/client<V>.jar or
+1.2.5 (1.2.5 mods count the fields of 1.2.5's classes, which 1.3 to 1.4.7 rewrote: InventoryPlayer, RenderEngine, RenderGlobal,
+EntityLiving, Minecraft's static instance as field 1...): Forge 1.2.5's client zip (build/devtools/mcp/forge125-client.zip, patched classes
+whole) laid over build/devtools/mojang/client-1.2.5.jar, the classes and fields named through the loader's 1.2.5 -> 1.4.7 join table
+(loader/build/generated/mappings125/.../notch-to-147.tsv: ./gradlew :loader:genMappings125 -Pmappings125) and then as 1.4.7's. A field
+1.4.7 no longer has keeps the name mcc125$<owner>$<name> (a stand-in of its kind).
+
+usage: tools/gen_field_order.py [1.2.5|1.4.7|1.5.2|1.6.4|1.7.10|1.12.2] [--jdk8 <home>]   (needs build/devtools/mcp/client<V>.jar or
        build/devtools/mojang/client-<version>.jar, srg<V>.zip, and mcp_stable-12-1.7.10.zip / mcp_stable-39-1.12.zip or the
        loader's generated fields.csv (./gradlew :loader:processResources): tools/fetch_devtools.sh)"""
 import csv, glob, io, lzma, os, struct, subprocess, sys, tempfile, zipfile
@@ -31,7 +37,7 @@ if "--jdk8" in args:
 version = args[0] if args else "1.7.10"
 # 1.6.4 takes its field names from 1.7.10's MCP list: the SRG ids carry over, and 1.6.4 mods run on the 1.7.10 shim (a field 1.7.10 has no
 # name for keeps its SRG name and becomes a stand-in)
-V = {"1.4.7": ("147", "mcp_stable-12-1.7.10.zip"), "1.5.2": ("152", "mcp_stable-12-1.7.10.zip"),
+V = {"1.2.5": ("125", "mcp_stable-12-1.7.10.zip"), "1.4.7": ("147", "mcp_stable-12-1.7.10.zip"), "1.5.2": ("152", "mcp_stable-12-1.7.10.zip"),
      "1.6.4": ("164", "mcp_stable-12-1.7.10.zip"), "1.7.10": ("1710", "mcp_stable-12-1.7.10.zip"),
      "1.12.2": ("1122", "mcp_stable-39-1.12.zip")}[version]
 
@@ -45,16 +51,29 @@ def first(*paths):
 
 
 classes, fields_srg = {}, {}
-OLD = version in ("1.4.7", "1.5.2")  # names from the loader's notch table, Forge's classes whole in its universal zip
+OLD = version in ("1.2.5", "1.4.7", "1.5.2")  # names from the loader's notch table, Forge's classes whole in its universal zip
+NAMES_OF = "1.4.7" if version == "1.2.5" else version  # 1.2.5 names its classes and fields through 1.4.7's
 legacy_res = os.path.join(root, "loader", "src", "main", "resources", "legacyconnector")
 if OLD:
-    with open(os.path.join(legacy_res, "legacy", version, "notch.txt"), encoding="utf-8") as f:
+    with open(os.path.join(legacy_res, "legacy", NAMES_OF, "notch.txt"), encoding="utf-8") as f:
         for line in f:
             p = line.split()
             if len(p) >= 3 and p[0] == "C":
                 classes[p[1]] = p[2]
             elif len(p) >= 4 and p[0] == "F":
                 fields_srg[(p[1], p[2])] = p[3]
+    if version == "1.2.5":
+        # the 1.2.5 -> 1.4.7 join table: C c <1.2.5> <1.4.7>, F c <owner> <name> <desc> <1.4.7 owner> <1.4.7 name> <desc>
+        join = os.path.join(root, "loader", "build", "generated", "mappings125", "legacyconnector", "mappings", "1.2.5", "notch-to-147.tsv")
+        c147, f147 = classes, fields_srg
+        classes, fields_srg = {}, {}
+        with open(join, encoding="utf-8") as f:
+            for line in f:
+                p = line.rstrip("\n").split("\t")
+                if p[0] == "C" and p[1] == "c" and p[3] in c147:
+                    classes[p[2]] = c147[p[3]]
+                elif p[0] == "F" and p[1] == "c" and len(p) >= 7 and (p[5], p[6]) in f147:
+                    fields_srg[(p[2], p[3])] = f147[(p[5], p[6])]
 else:
     with zipfile.ZipFile(os.path.join(mcp, "srg" + V[0] + ".zip")) as z:
         if version in ("1.6.4", "1.7.10"):
@@ -80,13 +99,13 @@ if os.path.exists(mcp_zip):
         fields_csv = z.read("fields.csv").decode()
 else:
     fields_csv = open(os.path.join(root, "loader", "build", "generated", "mappings", "legacyconnector", "mappings",
-                                   "1.7.10" if version in ("1.4.7", "1.5.2", "1.6.4") else version,
+                                   "1.7.10" if version in ("1.2.5", "1.4.7", "1.5.2", "1.6.4") else version,
                                    "fields.csv"), encoding="utf-8").read()
 names = {r["searge"]: r["name"] for r in csv.DictReader(io.StringIO(fields_csv))}
 if OLD:
     # a field 1.7.10 no longer has keeps the name of its own version (StringTranslate.translateTable): the loader's
     # legacy/<version>/fields.txt, "srg owner name descriptor static"; 1.7.10's name wins, the shim declares those
-    with open(os.path.join(legacy_res, "legacy", version, "fields.txt"), encoding="utf-8") as f:
+    with open(os.path.join(legacy_res, "legacy", NAMES_OF, "fields.txt"), encoding="utf-8") as f:
         for line in f:
             p = line.split()
             if len(p) >= 3 and p[0].startswith("field_"):
@@ -204,7 +223,7 @@ def jdk_unpack200():
     return None
 
 
-universal = os.path.join(mcp, "forge" + V[0] + ("-universal.zip" if OLD else "-universal.jar"))
+universal = os.path.join(mcp, "forge" + V[0] + ("-client.zip" if version == "1.2.5" else "-universal.zip" if OLD else "-universal.jar"))
 whole = {}  # 1.5.2/1.4.7: Forge's patched game classes as they are in its universal zip (notch name -> class file)
 if OLD and os.path.exists(universal):
     with zipfile.ZipFile(universal) as z:
@@ -231,9 +250,9 @@ def read_tsv(path, into):
                     into[p[0]] = p[1].strip()
 
 
-for table in {"1.6.4": ["1.6.4"], "1.5.2": ["1.6.4", "1.5.2"], "1.4.7": ["1.6.4", "1.5.2", "1.4.7"]}.get(version, []):
+for table in {"1.6.4": ["1.6.4"], "1.5.2": ["1.6.4", "1.5.2"], "1.4.7": ["1.6.4", "1.5.2", "1.4.7"]}.get(NAMES_OF, []):
     read_tsv(os.path.join(legacy_res, "forward", table, "class-renames.tsv"), renames)
-if version == "1.4.7":
+if NAMES_OF == "1.4.7":
     read_tsv(os.path.join(legacy_res, "forward", "1.4.7", "flat-names.tsv"), flat)
 
 
@@ -263,8 +282,12 @@ with zipfile.ZipFile(first(os.path.join(mcp, "client" + V[0] + ".jar"),
             data = gdiff(data, patches[obf])
         # name:K, K the type's first descriptor letter ('[' as L), with s appended for a static field: the shim stands in for a field it
         # lacks with a field of that kind (LegacyFieldOrder)
-        order = ["%s:%s%s" % (names.get(fields_srg.get((obf, f), f), fields_srg.get((obf, f), f)), "L" if d[0] == "[" else d[0],
-                              "s" if a & 0x0008 else "") for f, d, a in field_names(data)]
+        def field_name(f):
+            srg = fields_srg.get((obf, f))
+            if srg is None and version == "1.2.5":
+                return "mcc125$%s$%s" % (deobf.rsplit("/", 1)[-1], f)  # gone by 1.4.7: a stand-in of its kind keeps the slot
+            return names.get(srg or f, srg or f)
+        order = ["%s:%s%s" % (field_name(f), "L" if d[0] == "[" else d[0], "s" if a & 0x0008 else "") for f, d, a in field_names(data)]
         if order:
             lines.append(renamed(deobf) + " " + " ".join(order))
 os.makedirs(os.path.dirname(out), exist_ok=True)

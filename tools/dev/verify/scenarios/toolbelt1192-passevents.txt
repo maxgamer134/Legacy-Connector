@@ -5,7 +5,7 @@
 # the key does not reach the hotbar.
 mods: 1.19.2 ToolBelt-1.19.2
 wait 40
-expect ^BELT pass=true :: (function(){var P=mc.player.getInventory();Java.type('net.minecraft.world.entity.player.Inventory').class.getField('selected').setInt(P,0);var S=Java.type('dev.gigaherz.toolbelt.common.BeltSlotScreen');var C=Java.type('dev.gigaherz.toolbelt.common.BeltSlotContainer');var s=new S(new C(0,P),P,Java.type('net.minecraft.network.chat.Component').literal('belt'));mc.setScreen(s);return 'BELT pass='+Java.type('org.kylepitcock.legacyconnector.v1_16_5.client.ScreenFields1165').passEvents(s);})()
+expect ^BELT pass=true :: (function(){var P=mc.player.getInventory();Java.type('net.minecraft.world.entity.player.Inventory').class.getField('selected').setInt(P,0);var S=Java.type('dev.gigaherz.toolbelt.common.BeltSlotScreen');var C=Java.type('dev.gigaherz.toolbelt.common.BeltSlotContainer');var s=new S(new C(0,P),P,Java.type('net.minecraft.network.chat.Component').literal('belt'));mc.setScreen(s);return 'BELT pass='+Java.type('org.kylebeep.legacyconnector.v1_16_5.client.ScreenFields1165').passEvents(s);})()
 expect ^KEYS screen=BeltSlotScreen :: (function(){var w=mc.getWindow().getWindow();var k=mc.keyboardHandler;k.keyPress(w,50,0,1,0);k.keyPress(w,50,0,0,0);return 'KEYS screen='+mc.screen.getClass().getSimpleName();})()
 wait 10
 expect ^SLOT 1$ :: (function(){return 'SLOT '+Java.type('net.minecraft.world.entity.player.Inventory').class.getField('selected').getInt(mc.player.getInventory());})()

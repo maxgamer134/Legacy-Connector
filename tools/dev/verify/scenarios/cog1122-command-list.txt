@@ -1,0 +1,17 @@
+# CustomOreGen 1.8.1 (1.12.2, #82 asked it of 1.7.10): its other commands may be used only in debug mode. 1.7.10 and 1.12.2 asked every command at each
+# Tab, so they were offered as soon as /cogEnableDebugging ran; here the list a player got at joining stayed.
+# judge: the shot shows the chat line "/cog" with a list of several cog... commands above it.
+mods: 1.12.2 CustomOreGen-1.12-1.8.1
+wait 40
+js lcCog=function(){var l=[];for(var c of Java.from(mc.getConnection().getCommands().getRoot().getChildren().toArray()))if(String(c.getName()).toLowerCase().indexOf("cog")==0)l.push(String(c.getName()));l.sort();return "cog="+l.length+" "+l.join(" ");}; "x"
+expect ^(?!.*Wireframe)cog=[1-9] .*cogEnableDebugging :: lcCog()
+cmd /cogEnableDebugging true
+wait 20
+expect ^cog=[1-9][0-9] .*cogWireframeMode :: lcCog()
+js mc.executeBlocking(function(){var s=new (Java.type("net.minecraft.client.gui.screens.ChatScreen"))("/co");mc.setScreen(s);s.charTyped("g".charCodeAt(0),0);}); "x"
+wait 20
+shot cog1122-command-list
+js mc.setScreen(null); "x"
+cmd /cogEnableDebugging false
+wait 20
+expect ^(?!.*Wireframe)cog=[1-9] .*cogEnableDebugging :: lcCog()
