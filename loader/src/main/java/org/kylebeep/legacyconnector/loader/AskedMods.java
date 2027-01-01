@@ -28,11 +28,7 @@ import net.neoforged.neoforgespi.coremod.ICoreMod;
 import net.neoforged.neoforgespi.language.IModFileInfo;
 import net.neoforged.neoforgespi.language.IModInfo;
 import net.neoforged.neoforgespi.locating.IModFile;
-import org.kylebeep.legacyconnector.loader.meta.ModMetadataGenerator;
 import org.objectweb.asm.ClassReader;
-import org.objectweb.asm.ClassVisitor;
-import org.objectweb.asm.MethodVisitor;
-import org.objectweb.asm.Opcodes;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -41,7 +37,7 @@ import org.slf4j.LoggerFactory;
  * mod hosted for another Minecraft version has the same id as the release the asker was written with: a 1.20.1 mod that asks for a mod which is here as
  * its 1.12.2 release went on to use classes that exist nowhere, and failed. The mods of 1.12.2 and older ask the shims' own loader, which already tells the
  * versions apart ({@code LegacyMods.crossVersionLinkable}); this is for those that ask FML itself: the mods translated in place (1.13 to 1.20.1) and
- * native ones. (An old mod whose id a native jar of the mods folder declares as a dependency gets another FML id altogether, {@code quark_legacy}.)
+ * native ones.
  *
  * <p>The evidence is the asker's own code. Of the classes it names, those in a package named after the asked mod ({@link #owner}) have to be in some
  * installed file. When one is in none, its integration is for another release, and the asker (no other mod) hears that the mod is absent. An asker that names
@@ -140,7 +136,7 @@ public final class AskedMods implements ICoreMod {
         if (hosted.isEmpty()) return List.of();
         Map<String, Map<String, String>> askedBy = new HashMap<>(); // an asker's family -> plain name of a mod of another family -> its id
         List<List<Absent>> found = jars.parallelStream().map(j -> {
-            if (isOurs(j) || j.ids().isEmpty() || !j.family().isEmpty() && !j.family().equals(LegacyVersion.V1_20_1.id())) return List.<Absent>of();
+            if (j.ids().isEmpty() || !j.family().isEmpty() && !j.family().equals(LegacyVersion.V1_20_1.id())) return List.<Absent>of();
             Map<String, String> names;
             synchronized (askedBy) {
                 names = askedBy.computeIfAbsent(j.family(), f -> otherFamilies(hosted, f));
@@ -157,11 +153,6 @@ public final class AskedMods implements ICoreMod {
             return out;
         }).toList();
         return found.stream().flatMap(List::stream).toList();
-    }
-
-    /** The layer itself and its addons: they mean the hosted mods, and ask for them by what they know of every release. */
-    private static boolean isOurs(Jar j) {
-        return j.ids().contains(ModMetadataGenerator.RUNTIME_MOD_ID) || j.family().isEmpty() && j.required().contains(ModMetadataGenerator.RUNTIME_MOD_ID);
     }
 
     private static Map<String, String> otherFamilies(Map<String, String> hosted, String family) {
@@ -265,12 +256,7 @@ public final class AskedMods implements ICoreMod {
         private static final Set<String> HANDS_ON = Set.of("legacyconnector.v1_20_1.Early1201", "legacyconnector.v1_20_1.ForgeApiTail1201",
                 "org.kylebeep.legacyconnector.v1_16_5.migrate.EarlyMods1165", "org.kylebeep.legacyconnector.compat.architectury.EarlyArchitectury");
 
-        /** Modules whose code calls into a mod but asks for no other one. */
-        private static final Set<String> GAME = Set.of("minecraft", "neoforge", ModMetadataGenerator.RUNTIME_MOD_ID);
-
         private final Map<String, V> all;
-        /** Whether a method that takes text names the id itself. */
-        private final Map<String, Boolean> naming = new ConcurrentHashMap<>();
         /** Mod id to the modules, and to the mod ids, of those it is absent for. */
         private final Map<String, Set<String>> modules, askers;
         private final Function<Class<?>, String> moduleOf;
@@ -324,55 +310,28 @@ public final class AskedMods implements ICoreMod {
         private boolean absent(Object id) {
             Set<String> from = id == null ? null : modules.get(id);
             return from != null && STACK.walk(frames -> {
-                boolean helper = false; // the asker's own isModLoaded(String) is on the way, and may have been called for somebody else
                 for (var it = frames.iterator(); it.hasNext(); ) {
                     StackWalker.StackFrame f = it.next();
-                    Class<?> c = f.getDeclaringClass();
-                    String name = c.getName();
-                    if (c == Answers.class || name.startsWith("java.") || name.startsWith("jdk.") || name.startsWith("net.neoforged.fml.") || HANDS_ON.contains(name)) continue;
-                    String module = moduleOf.apply(c);
-                    boolean its = from.contains(module) || mixedIn(f.getMethodName(), askers.get(id));
-                    if (handsOn(f, (String) id)) helper |= its;
-                    else return its || helper && (module == null || GAME.contains(module));
+                    Boolean answer = asks(f, from, askers.get(id));
+                    if (answer != null) return answer;
                 }
-                return helper;
+                return false;
             });
         }
 
-        /** A mixin's method runs in the class it was put into; Mixin writes the mod id into its name ({@code handler$zza000$aether$render}). */
-        private static boolean mixedIn(String method, Set<String> ids) {
+        /** Whether the frame is the asker's (true) or somebody else's (false); null: it only hands the question on. */
+        private Boolean asks(StackWalker.StackFrame f, Set<String> from, Set<String> ids) {
+            Class<?> c = f.getDeclaringClass();
+            String name = c.getName();
+            if (c == Answers.class || name.startsWith("java.") || name.startsWith("jdk.") || name.startsWith("net.neoforged.fml.")) return null;
+            String module = moduleOf.apply(c);
+            if (from.contains(module)) return true;
+            // a mixin's method runs in the class it was put into; Mixin writes the mod id into its name (handler$zza000$aether$render)
+            String method = f.getMethodName();
             if (method.indexOf('$') >= 0) for (String part : method.split("\\$")) if (ids.contains(part)) return true;
-            return false;
-        }
-
-        /** Whether the method only asks for the id it was given, as a library's {@code isModLoaded(String)} does: it takes text and does not name the mod itself. */
-        private boolean handsOn(StackWalker.StackFrame f, String id) {
-            var takes = f.getMethodType().parameterList();
-            if (!takes.contains(String.class) && !takes.contains(String[].class)) return false;
-            return !naming.computeIfAbsent(f.getDeclaringClass().getName() + "." + f.getMethodName() + f.getDescriptor() + " " + id,
-                    k -> names(f.getDeclaringClass(), f.getMethodName(), f.getDescriptor(), id));
-        }
-
-        private static boolean names(Class<?> c, String method, String descriptor, String id) {
-            boolean[] found = new boolean[1];
-            try (InputStream in = c.getResourceAsStream(c.getName().substring(c.getName().lastIndexOf('.') + 1) + ".class")) {
-                if (in == null) return false;
-                new ClassReader(in).accept(new ClassVisitor(Opcodes.ASM9) {
-                    @Override
-                    public MethodVisitor visitMethod(int access, String name, String desc, String signature, String[] exceptions) {
-                        if (!name.equals(method) || !desc.equals(descriptor)) return null;
-                        return new MethodVisitor(Opcodes.ASM9) {
-                            @Override
-                            public void visitLdcInsn(Object value) {
-                                if (id.equals(value)) found[0] = true;
-                            }
-                        };
-                    }
-                }, ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
-            } catch (IOException | RuntimeException e) {
-                return false;
-            }
-            return found[0];
+            if ("legacyconnector".equals(module)) return HANDS_ON.contains(name) ? null : false;
+            // a library's isModLoaded(String)
+            return f.getMethodType().parameterList().contains(String.class) ? null : false;
         }
     }
 
