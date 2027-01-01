@@ -10,12 +10,13 @@ import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 import java.util.concurrent.atomic.AtomicLong;
-import java.util.function.Supplier;
+import java.util.function.IntFunction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.GenerationChunkHolder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.WorldGenRegion;
+import net.minecraft.util.StaticCache2D;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.chunk.ChunkAccess;
@@ -165,9 +166,14 @@ public final class LatePopulation {
      * Runs what still waits for a chunk that is about to get its light. All chunks beside it have their features by then, and the last of them took what
      * waited, so this is a chunk the game closed on without saving: an unfinished chunk is written only when it is let go, and the ones beside it can have
      * been written with their features before. No features step comes here again, and the chunk would stay without anything of the old mods. Up to 1.12 the
-     * chunk said itself that it was not populated, and was when it was loaded again. {@code around} makes the region of the chunk's own features step.
+     * chunk said itself that it was not populated, and was when it was loaded again. The step holds this chunk alone: see {@link LateRegion#alone}.
      */
-    public static void leftOver(Object generator, ServerLevel level, ChunkAccess chunk, Supplier<WorldGenRegion> around) {
+    public static void leftOver(Object generator, ServerLevel level, StaticCache2D<GenerationChunkHolder> cache, ChunkAccess chunk) {
+        leftOver(generator, level, chunk, stood -> LateRegion.alone(level, cache, chunk, stood));
+    }
+
+    /** @param around the region to populate in, for {@link Waiting#stood} */
+    static void leftOver(Object generator, ServerLevel level, ChunkAccess chunk, IntFunction<WorldGenRegion> around) {
         // a finished chunk comes through the step again when it is loaded
         if (type == null || !chunk.hasData(type) || chunk.getPersistedStatus().isOrAfter(ChunkStatus.LIGHT)) return;
         Waiting waiting;
@@ -179,7 +185,7 @@ public final class LatePopulation {
         }
         try {
             LEFT.incrementAndGet();
-            LegacyGeneratorSteps.run(generator, "applyBiomeDecoration", () -> populate(around.get(), chunk.getPos(), waiting));
+            LegacyGeneratorSteps.run(generator, "applyBiomeDecoration", () -> populate(around.apply(waiting.stood), chunk.getPos(), waiting));
         } finally {
             ChunkMarks.setPopulating(chunk, false);
         }

@@ -306,15 +306,15 @@ class MadeEarlier1122Test {
             World world = WorldBridge1122.wrap(region);
             assertFalse(world.isChunkGeneratedAt(-2, 0));
             back.setPersistedStatus(ChunkStatus.INITIALIZE_LIGHT);
-            LatePopulation.leftOver(new Object(), region.getLevel(), back, () -> region);
+            LatePopulation.leftOver(new Object(), region.getLevel(), back, stood -> region);
             assertEquals(List.of("-2,0 running"), ran);
             assertTrue(world.isChunkGeneratedAt(-2, 0));
-            LatePopulation.leftOver(new Object(), region.getLevel(), back, () -> region);
+            LatePopulation.leftOver(new Object(), region.getLevel(), back, stood -> region);
             assertEquals(1, ran.size(), "once");
             // one that is finished comes through the step each time it is loaded, over neighbours that may not be there
             back.setData(type, waiting());
             back.setPersistedStatus(ChunkStatus.FULL);
-            LatePopulation.leftOver(new Object(), region.getLevel(), back, () -> region);
+            LatePopulation.leftOver(new Object(), region.getLevel(), back, stood -> region);
             assertEquals(1, ran.size());
         });
     }
