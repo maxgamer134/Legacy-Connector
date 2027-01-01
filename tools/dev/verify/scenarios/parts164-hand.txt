@@ -1,0 +1,78 @@
+# ForgeMultipart (1.6.4): a player lays microblocks of stone with the mouse: a face, a hollow face, a corner and an edge, each on a place of its own, and a second
+# click on each. Nothing catches an error of the mod here but the game itself.
+# The edge is aimed at the side of a block: in its middle the mod lays posts, and those only in even sizes.
+# judge: a slab, a hollow frame, corners and an edge of stone, and the same after the second start.
+mods: 1.6.4 ForgeMultipart-universal-1.6.4-1.0.1.268.jar
+mods: 1.6.4 CodeChickenCore-1.6.4-0.9.0.9-universal.jar
+world: minecraft:flat
+failures: all
+cmd /difficulty peaceful
+cmd /gamerule doDaylightCycle false
+cmd /time set noon
+cmd /fill -4 149 -4 24 149 8 minecraft:smooth_stone
+cmd /gamemode creative @s
+js load(String((java.lang.System.getenv("LC_REPO_ROOT") ? java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")) : mc.gameDirectory.toPath().resolve("../..")).resolve("tools/dev/verify/scenarios/parts-all.js")))
+js paOld=true; phPieces=function(pl){var B=paT("net.minecraft.core.registries.BuiltInRegistries").ITEM,MS=paT("net.minecraft.world.item.ItemStack"),out=[],it=B.iterator();while(it.hasNext()){var s=new MS(it.next());if(s.isEmpty())continue;var l=paT("legacyconnector.v1_7_10.net.minecraft.item.ItemStack").mcc$wrap(s),i=l==null?null:l.getItem();if(i==null||!/ItemMicroPart$/.test(i.getClass().getName()))continue;var list=new (paT("java.util.ArrayList"))();i.getSubItems(i,i.getCreativeTab(),list);for(var n=0;n<list.size();n++){var q=list.get(n),t=q.getTagCompound();if(t!=null&&String(t.getString("mat"))==="tile.stone"&&(q.getItemDamage()&255)===1)out.push(q);}if(out.length)break;}return out;}; "ready"
+js phHold=function(n){return paOn(function(pl,l){var all=phPieces(pl);if(n>=all.length)return "only "+all.length;pl.getInventory().selected=0;pl.getInventory().setItem(0,paT("legacyconnector.v1_7_10.net.minecraft.item.ItemStack").mcc$toModern(all[n]));pl.inventoryMenu.broadcastChanges();return "holds "+all.length+" "+all[n].getItemDamage();});}; "ready"
+js phHas=function(){return paOn(function(pl,l){var o=[];for(var n=0;n<4;n++)o.push(paText(l,new paBP(5*n,150,2),false));return o.join(" | ");});}; "ready"
+cmd /tp @s 0.5 150 0.5 0 50
+wait 10
+expect ^holds 4 \d+$ :: phHold(0)
+wait 20
+look 0 42
+wait 5
+use
+wait 20
+look 0 39
+use
+wait 20
+cmd /tp @s 5.5 150 0.5 0 50
+wait 10
+expect ^holds 4 \d+$ :: phHold(1)
+wait 20
+look 0 42
+wait 5
+use
+wait 20
+look 0 39
+use
+wait 20
+cmd /tp @s 10.5 150 0.5 0 50
+wait 10
+expect ^holds 4 \d+$ :: phHold(2)
+wait 20
+look 0 42
+wait 5
+use
+wait 20
+look 0 39
+use
+wait 20
+cmd /tp @s 15.9 150 0.5 0 50
+wait 10
+expect ^holds 4 \d+$ :: phHold(3)
+wait 20
+look 0 42
+wait 5
+use
+wait 20
+look 0 39
+use
+wait 20
+expect ^[1-9] .* \| [1-9] .* \| [1-9] .* \| [1-9] .*$ :: phHas()
+js paOn(function(pl){pl.getPersistentData().putString("phSaw",phHas.saw=phHas());return pl.getPersistentData().getString("phSaw");})
+cmd /gamemode spectator @s
+cmd /tp @s 8 154 7.5 180 50
+wait 20
+shot parts164-hand-laid
+restart
+wait 60
+js load(String((java.lang.System.getenv("LC_REPO_ROOT") ? java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")) : mc.gameDirectory.toPath().resolve("../..")).resolve("tools/dev/verify/scenarios/parts-all.js")))
+js paOld=true
+js phHas=function(){return paOn(function(pl,l){var o=[];for(var n=0;n<4;n++)o.push(paText(l,new paBP(5*n,150,2),false));return o.join(" | ");});}; "ready"
+expect ^[1-9] .* \| [1-9] .* \| [1-9] .* \| [1-9] .*$ :: phHas()
+expect ^the same$ :: paOn(function(pl,l){var o=[];for(var n=0;n<4;n++)o.push(paText(l,new paBP(5*n,150,2),false));o=o.join(" | ");var w=String(pl.getPersistentData().getString("phSaw"));return o===w?"the same":w+" is "+o;})
+cmd /gamemode spectator @s
+cmd /tp @s 8 154 7.5 180 50
+wait 20
+shot parts164-hand-again
