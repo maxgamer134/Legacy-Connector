@@ -1050,6 +1050,7 @@
     "LegacyCameraPickMixin",
     "LegacyCameraHudMixin",
     "GlStateManagerClearMixin",
+    "GlStateManagerAttachedMixin",
     "GlStateManagerOldTexturesMixin",
     "Am2PlayerModelMixin",
     "ClientLevelSkyColorMixin", "FogRendererVoidFactorMixin",

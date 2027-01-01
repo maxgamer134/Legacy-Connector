@@ -308,7 +308,9 @@ public class GL30 extends org.lwjgl.opengl.GL30 {
     }
 
     public static void glFramebufferTexture2D(int p0, int p1, int p2, int p3, int p4) {
-        if (RenderSystem.isOnRenderThread()) org.lwjgl.opengl.GL30.glFramebufferTexture2D(p0, p1, p2, p3, p4);
+        if (RenderSystem.isOnRenderThread()) {
+            com.mojang.blaze3d.platform.GlStateManager._glFramebufferTexture2D(p0, p1, p2, p3, p4);
+        }
     }
 
     public static void glFramebufferTexture3D(int p0, int p1, int p2, int p3, int p4, int p5) {
