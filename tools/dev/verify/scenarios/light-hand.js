@@ -17,10 +17,10 @@ var HAND = (function () {
             if (stand.light) {
                 var t = Java.type('legacyconnector.v1_7_10.net.minecraft.client.renderer.Tessellator').instance;
                 C.bindTexture(Java.type('net.minecraft.resources.ResourceLocation').parse('minecraft:textures/block/white_concrete.png'));
-                C.setBlend(true); C.setDepthWrite(false); C.setLighting(false);
-                t.startDrawingQuads(); t.setColorRGBA(62, 163, 255, 128);
-                t.addVertexWithUV(0.6, 1.0, 0.9, 0, 1); t.addVertexWithUV(1.3, 1.0, 0.9, 1, 1); t.addVertexWithUV(1.3, 1.4, 0.9, 1, 0); t.addVertexWithUV(0.6, 1.4, 0.9, 0, 0);
-                t.draw(); C.setDepthWrite(true); C.setBlend(false);
+                C.setBlend(true); C.setBlendFunc(770, 1); C.setDepthWrite(false); C.setLighting(false); // added light: the kind a collecting mod draws last
+                t.startDrawingQuads(); t.setColorRGBA(20, 50, 80, 255); // added to the white block it stays under full white
+                t.addVertexWithUV(0.5, 1.0, 0.9, 0, 1); t.addVertexWithUV(1.3, 1.0, 0.9, 1, 1); t.addVertexWithUV(1.3, 1.4, 0.9, 1, 0); t.addVertexWithUV(0.5, 1.4, 0.9, 0, 0);
+                t.draw(); C.setDepthWrite(true); C.setBlendFunc(770, 771); C.setBlend(false); C.setLighting(true);
             }
             pose.pushPose(); pose.translate(1.3, 1.2, 0.0); pose.scale(1.6, 1.6, 1.6);
             mc.getItemRenderer().renderStatic(stand.block, Java.type('net.minecraft.world.item.ItemDisplayContext').FIXED, e.getPackedLight(), none, pose, C.buffers(), mc.level, 0);
