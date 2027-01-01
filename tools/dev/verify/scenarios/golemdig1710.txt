@@ -1,0 +1,38 @@
+# Gadomancy's golem with the breaking core (1.7.10) digs with a player of its own that the mod never moves: it stands at 0 0 0, far from the block. 1.7.10 checks the
+# reach where a player's packet arrives (NetHandlerPlayServer), not in ItemInWorldManager.onBlockClicked, so the golem digs wherever it is.
+# Read in the mod: the tool comes from the chest at home; each click is updateBlockRemoving, then onBlockClicked, and uncheckedTryHarvestBlock from stage 9 on.
+# judge: -start: a golem before its chest and three stones; -end: the stones gone, the golem has the pickaxe.
+mods: 1.7.10 Thaumcraft-1.7.10-4.2.3.5
+mods: 1.7.10 gadomancy-1.7.10
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /weather clear
+cmd /time set 6000
+cmd /fill 2 146 -2 16 148 12 minecraft:stone
+cmd /fill 2 149 -2 16 158 12 minecraft:air
+cmd /gamemode creative @s
+cmd /tp @s 12.5 150 1.5 35 25
+wait 40
+cmd /setblock 9 149 3 minecraft:chest
+cmd /setblock 8 149 7 minecraft:stone
+cmd /setblock 9 149 7 minecraft:stone
+cmd /setblock 10 149 7 minecraft:stone
+wait 10
+js lcT=Java.type; lcBP=lcT("net.minecraft.core.BlockPos"); lcI=lcT("net.minecraft.world.item.Items"); lcE=lcT("org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge"); lcW=function(){return lcT("legacyconnector.v1_7_10.net.minecraft.world.World").mcc$wrap(server.overworld());}; lcG=null; lcOn=function(f){var o="";server.executeBlocking(function(){try{o=String(f(server.getPlayerList().getPlayers().get(0)));}catch(x){o="failed "+x;}});return o;}; lcStones=function(){var n=0;for(var x=8;x<11;x++)if(!server.overworld().getBlockState(new lcBP(x,149,7)).isAir())n++;return n;}; "ready"
+expect ^chest 1$ :: lcOn(function(p){var c=server.overworld().getBlockEntity(new lcBP(9,149,3));c.setItem(0,new (lcT("net.minecraft.world.item.ItemStack"))(lcI.IRON_PICKAXE,1));return "chest "+c.countItem(lcI.IRON_PICKAXE);})
+js lcR=lcOn(function(p){var C=lcT("thaumcraft.common.config.ConfigItems").itemGolemPlacer,S=new (lcT("legacyconnector.v1_7_10.net.minecraft.item.ItemStack"))(C,1,5),ok=C.spawnCreature(lcW(),9.5,149,4.5,3,S,lcE.wrap(p)),n=0;for(var e of server.overworld().getAllEntities()){var g=lcE.wrap(e);if(g instanceof lcT("thaumcraft.common.entities.golems.EntityGolemBase")){n++;lcG=g;}}return "placed "+ok+" golems "+n;}); lcR
+expect ^placed true golems 1$ :: lcR
+js lcR=lcOn(function(p){var A=lcT("makeo.gadomancy.api.GadomancyApi"),core=null;for(var c of A.getAdditionalGolemCores())if(c instanceof lcT("makeo.gadomancy.common.entities.golems.cores.BreakGolemCore"))core=c;A.setAdditionalGolemCore(lcG,core);var M=lcT("thaumcraft.common.entities.golems.Marker"),a=new (lcT("java.util.ArrayList"))();for(var x=8;x<11;x++)a.add(new M(x,149,7,0,2,-1));lcG.setMarkers(a);return "core "+(A.getAdditionalGolemCore(lcG)===core)+" markers "+lcG.getMarkers().size()+" stones "+lcStones();}); lcR
+expect ^core true markers 3 stones 3$ :: lcR
+wait 10
+shot golemdig-start
+expect within 90 ^stones 0$ :: lcOn(function(p){return "stones "+lcStones();})
+wait 20
+# each stone costs the pickaxe one use and drops one cobblestone
+expect ^pickaxe item.pickaxeIron damage 3, cobblestone 3$ :: lcOn(function(p){var s=lcG.getCarried(),n=0;for(var e of server.overworld().getAllEntities())if(e instanceof lcT("net.minecraft.world.entity.item.ItemEntity")&&e.getItem().is(lcI.COBBLESTONE))n+=e.getItem().getCount();return "pickaxe "+(s==null?"none":s.getUnlocalizedName()+" damage "+s.getItemDamage())+", cobblestone "+n;})
+shot golemdig-end
+logabsent (AIBreakBlock|GolemFakePlayer).*(Exception|Error)
