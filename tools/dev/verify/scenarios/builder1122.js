@@ -40,6 +40,7 @@ B12 = (function () {
     function shifts(level) {
         for (var i = 0; i < 4; i++) {
             var q = builder(level, i);
+            if (member(q, 'projDx').getInt(q) === 0) member(q, 'calculateBox', 1).invoke(q); // not saved
             shift[i] = ['projDx', 'projDy', 'projDz'].map(function (f) { return member(q, f).getInt(q); });
         }
     }
