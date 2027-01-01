@@ -32,7 +32,7 @@ expect ^frozen false runs true$ :: uK.time
 cmd /tp @s 3000.5 151 2996.5 0 35
 wait 60
 cmd /fill 2992 149 2992 3012 149 3012 minecraft:stone
-js uK.set=uS(function(l,p){var I=Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack'),B=Java.type('legacyconnector.v1_7_10.net.minecraft.init.Blocks');[3000,3004].forEach(function(x){l.setBlockAndUpdate(uP(x),uFind('machine_electric_furnace_off').defaultBlockState());var t=uTile(l,x);t.setInventorySlotContents(1,new I(B.iron_ore,16));t.setStoredEnergyQuanta(1280000);});return uTile(l,3000).getClass().getSimpleName()+' set';})
+js uK.set=uS(function(l,p){var I=Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack'),B=Java.type('legacyconnector.v1_7_10.net.minecraft.init.Blocks');[3000,3004].forEach(function(x){l.setBlockAndUpdate(uP(x),uFind('machine_electric_furnace_off').defaultBlockState());l.setBlockAndUpdate(uP(x),l.getBlockState(uP(x)).setValue(Java.type('org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter').META,Java.type('java.lang.Integer').valueOf(2)));var t=uTile(l,x);t.setInventorySlotContents(1,new I(B.iron_ore,16));t.setStoredEnergyQuanta(1280000);});return uTile(l,3000).getClass().getSimpleName()+' set';})
 expect ^TileEntityMachineElectricFurnace set$ :: uK.set
 wait 180
 js uLook('lit')
