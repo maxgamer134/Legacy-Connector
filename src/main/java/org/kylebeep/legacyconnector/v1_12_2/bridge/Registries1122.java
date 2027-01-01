@@ -870,8 +870,8 @@ public final class Registries1122 {
             // registry's lock, adopting takes Vanilla1122's, which registering holds before this one
             if (type == Item.class && value instanceof Item item && !containsValue(value)) Vanilla1122.adoptStandIn(item);
             int id = game == null ? numberOf(value) : gameNumberOf(value);
-            if (id < 0 && mcc$defaultKey != null) {
-                V fallback = defaultValue();
+            if (id < 0) {
+                V fallback = mcc$defaultKey != null ? defaultValue() : this == BLOCKS ? find(AIR) : this == POTION_TYPES ? find(EMPTY) : null;
                 if (fallback != null && fallback != value) return game == null ? numberOf(fallback) : gameNumberOf(fallback);
             }
             return id;
