@@ -120,6 +120,15 @@ public class PlayerList {
         return packetIn == null ? null : packetIn.mcc$modern();
     }
 
+    /**
+     * Sends a mod's packet to one player. The packet of a tile entity does not know its level, so it is made for the one the player is in
+     * (see {@code NetHandlerPlayServer.sendPacket}); mods send it to everybody too, such as The Aether when a treasure chest is unlocked.
+     */
+    private static void send(net.minecraft.server.level.ServerPlayer player, Packet<?> legacy, net.minecraft.network.protocol.Packet<?> modern) {
+        if (modern == null && legacy instanceof legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketUpdateTileEntity tile) modern = tile.mcc$modern(player.level());
+        if (modern != null) player.connection.send(modern);
+    }
+
     public MinecraftServer getServerInstance() {
         return server;
     }
@@ -310,26 +319,27 @@ public class PlayerList {
     public void sendPacketToAllPlayers(Packet<?> packetIn) {
         var m = modern();
         var packet = packet(packetIn);
-        if (m != null && packet != null) m.broadcastAll(packet);
+        if (m == null || packetIn == null) return;
+        for (var p : m.getPlayers()) send(p, packetIn, packet);
     }
 
     public void sendPacketToAllPlayersInDimension(Packet<?> packetIn, int dimension) {
         var m = modern();
         var packet = packet(packetIn);
-        if (m == null || packet == null) return;
+        if (m == null || packetIn == null) return;
         for (var p : m.getPlayers()) {
-            if (org.kylebeep.legacyconnector.v1_12_2.bridge.EventBridge1122.dimensionId(p.level().dimension()) == dimension) p.connection.send(packet);
+            if (org.kylebeep.legacyconnector.v1_12_2.bridge.EventBridge1122.dimensionId(p.level().dimension()) == dimension) send(p, packetIn, packet);
         }
     }
 
     public void sendToAllNearExcept(EntityPlayer except, double x, double y, double z, double radius, int dimension, Packet<?> packetIn) {
         var m = modern();
         var packet = packet(packetIn);
-        if (m == null || packet == null) return;
+        if (m == null || packetIn == null) return;
         var skip = except == null ? null : except.mcc$player();
         for (var p : m.getPlayers()) {
             if (p == skip || org.kylebeep.legacyconnector.v1_12_2.bridge.EventBridge1122.dimensionId(p.level().dimension()) != dimension) continue;
-            if (p.distanceToSqr(x, y, z) < radius * radius) p.connection.send(packet);
+            if (p.distanceToSqr(x, y, z) < radius * radius) send(p, packetIn, packet);
         }
     }
 
