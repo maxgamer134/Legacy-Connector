@@ -251,10 +251,10 @@ public class ChunkGeneratorHell implements IChunkGenerator {
 
     /** The density noise of the nether: two blended octave noises, closed towards the floor and the ceiling. */
     private double[] getHeights(double[] field, int x, int y, int z, int sx, int sy, int sz) {
+        if (field == null) field = new double[sx * sy * sz]; // before the event, unlike in the End: a handler may fill it
         var event = new ChunkGeneratorEvent.InitNoiseField(this, field, x, y, z, sx, sy, sz);
         MinecraftForge.EVENT_BUS.post(event);
         if (event.getResult() == Event.Result.DENY) return event.getNoisefield();
-        if (field == null) field = new double[sx * sy * sz];
         double horizontal = 684.412D;
         double vertical = 2053.236D;
         this.noiseData4 = this.scaleNoise.generateNoiseOctaves(this.noiseData4, x, y, z, sx, 1, sz, 1.0D, 0.0D, 1.0D);

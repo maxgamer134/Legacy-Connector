@@ -36,7 +36,25 @@ public final class NeighbourNotices1122 {
 
     private static final ThreadLocal<Call> RUNNING = new ThreadLocal<>();
 
+    /** Whether {@link WorldEvents1122} listens, so a game without 1.12.2 mods looks at one field per changed block. */
+    private static volatile boolean listening;
+
     private NeighbourNotices1122() {}
+
+    static void listening() {
+        listening = true;
+    }
+
+    /** {@code tell}: what the game does for a block that was set with its neighbours to be told. 1.12.2's World.markAndNotifyBlock asked for the observers too. */
+    public static void changed(BlockPos pos, Runnable tell) {
+        if (!listening || !EventBridge1122.wants(legacyconnector.v1_12_2.net.minecraftforge.event.world.BlockEvent.NeighborNotifyEvent.class)) {
+            tell.run();
+            return;
+        }
+        try (var call = calling(pos, true)) {
+            tell.run();
+        }
+    }
 
     public static Call calling(BlockPos pos, boolean observers) {
         return new Call(pos, observers);

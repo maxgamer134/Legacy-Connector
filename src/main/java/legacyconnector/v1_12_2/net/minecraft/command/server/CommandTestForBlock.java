@@ -19,6 +19,11 @@ public class CommandTestForBlock extends ServerCommandDelegate {
     }
 
     @Override
+    public boolean mcc$runsHere() {
+        return true;
+    }
+
+    @Override
     public void execute(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
         if (args.length < 4) throw new WrongUsageException("commands.testforblock.usage");
         sender.setCommandStat(CommandResultStats.Type.AFFECTED_BLOCKS, 0);

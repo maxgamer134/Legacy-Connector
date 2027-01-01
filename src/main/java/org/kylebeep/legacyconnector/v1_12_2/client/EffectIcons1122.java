@@ -43,8 +43,9 @@ public final class EffectIcons1122 {
         event.registerMobEffect(new IClientMobEffectExtensions() {
             @Override
             public boolean isVisibleInInventory(MobEffectInstance instance) {
+                // not listed(..), which asks here for an effect that is no mod potion's
                 Potion potion = Effects1122.legacy(instance.getEffect().value());
-                return potion == null || safe(() -> potion.shouldRender(PotionEffect.mcc$fromModern(instance)), true);
+                return potion == null || listed(instance);
             }
 
             @Override
@@ -65,8 +66,7 @@ public final class EffectIcons1122 {
             @Override
             public boolean renderInventoryText(MobEffectInstance instance, EffectRenderingInventoryScreen<?> screen, GuiGraphics graphics, int x, int y,
                     int blitOffset) {
-                Potion potion = Effects1122.legacy(instance.getEffect().value());
-                return potion != null && !safe(() -> potion.shouldRenderInvText(PotionEffect.mcc$fromModern(instance)), true);
+                return !hasText(instance);
             }
 
             @Override
@@ -76,6 +76,32 @@ public final class EffectIcons1122 {
                 return true;
             }
         }, effects.toArray(new MobEffect[0]));
+    }
+
+    /** Whether the inventory lists an effect, as 1.12.2 had it: its potion says so (shouldRender); hidden particles hide it in the world only. */
+    public static boolean listed(MobEffectInstance instance) {
+        Potion potion = Effects1122.legacy(instance.getEffect().value());
+        if (potion == null) return net.neoforged.neoforge.client.ClientHooks.shouldRenderEffect(instance);
+        return safe(() -> potion.shouldRender(PotionEffect.mcc$fromModern(instance)), true);
+    }
+
+    /** Whether the player has an effect the inventory lists. */
+    public static boolean anyListed(net.minecraft.world.entity.player.Player player) {
+        if (player != null) for (var effect : player.getActiveEffects()) if (listed(effect)) return true;
+        return false;
+    }
+
+    /** A mod potion's picture and own drawing in the panel at x, y; false for any other effect, whose picture is the game's. */
+    public static boolean inPanel(MobEffectInstance instance, GuiGraphics graphics, int x, int y) {
+        if (Effects1122.legacy(instance.getEffect().value()) == null) return false;
+        draw(instance, graphics, x + 6, y + 7, 1.0F, false, x, y, 0);
+        return true;
+    }
+
+    /** Whether the panel shows the effect's name and time. */
+    public static boolean hasText(MobEffectInstance instance) {
+        Potion potion = Effects1122.legacy(instance.getEffect().value());
+        return potion == null || safe(() -> potion.shouldRenderInvText(PotionEffect.mcc$fromModern(instance)), true);
     }
 
     private static boolean safe(java.util.function.BooleanSupplier test, boolean fallback) {

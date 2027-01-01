@@ -488,9 +488,10 @@ public final class ScreenEvents1122 {
         }
         if (adopted != null) addAdoptedButtons(e, screen, adopted);
         applyWorldTypeSelection(screen);
+        boolean shifts = shiftAsked(screen);
         // a listener of Pre or Post does not count as one of the base class
         GuiScreen twin = twinOf(screen);
-        if (twin == null && !wants(GuiScreenEvent.InitGuiEvent.Pre.class) && !wants(GuiScreenEvent.InitGuiEvent.Post.class)
+        if (!shifts && twin == null && !wants(GuiScreenEvent.InitGuiEvent.Pre.class) && !wants(GuiScreenEvent.InitGuiEvent.Post.class)
                 && (adopted != null || !org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodAsked1122.Client.anyScreen() || org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodAsked1122.Client.screen(legacyOf(screen)).isEmpty())) {
             // setWorldAndResolution emptied the list before initGui: what a tick handler added is placed anew for this size
             GuiScreen view = adopted != null ? null : org.kylebeep.legacyconnector.core.client.LegacyScreenView.existing(screen, GuiScreen.class);
@@ -538,6 +539,12 @@ public final class ScreenEvents1122 {
         });
     }
 
+    /** InventoryEffectRenderer.initGui of an inventory the game draws itself: with an effect to show, mods were asked whether the inventory moves aside for it. */
+    static boolean shiftAsked(Screen screen) {
+        if (!(screen instanceof net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen<?>) || !wants(GuiScreenEvent.PotionShiftEvent.class)) return false;
+        return EffectIcons1122.anyListed(net.minecraft.client.Minecraft.getInstance().player);
+    }
+
     private record Placed(GuiScreen view, List<GuiButton> added) {}
 
     /** Posts the InitGuiEvents for a game screen at its current size: the buttons the handlers added, placed. */
@@ -550,6 +557,7 @@ public final class ScreenEvents1122 {
         // as in 1.12 the list is empty for Pre (a listener of the base InitGuiEvent gets Pre and Post and would add its buttons twice); the screen's own buttons come after
         if (view.mcc$preInit) view.mcc$preInit = false;
         else initPre(view);
+        if (shiftAsked(screen)) post(new GuiScreenEvent.PotionShiftEvent(view)); // its answer moves nothing: the game lists the effects where there is room
         // a coremod's hooks in initGui itself: before the screen's own buttons, and with them there
         var hooked = org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodAsked1122.Client.screen(view);
         GuiScreen self = hooked.isEmpty() ? view : made(screen, view);

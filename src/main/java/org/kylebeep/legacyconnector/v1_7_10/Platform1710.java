@@ -131,6 +131,7 @@ public final class Platform1710 implements LegacyPlatform {
             } else {
                 mod.instance = create(mod.mainClass);
             }
+            legacyconnector.v1_7_10.cpw.mods.fml.common.network.NetworkRegistry.INSTANCE.registry().get(container).mcc$ownCheck(mod.mainClass);
             violation = checkFingerprint(mod, loader);
             injectInstanceAndMetadata(mod, container);
             injectProxies(mod, loader, adapter);

@@ -22,6 +22,7 @@ class CoremodEnds1122MixinTest {
     @Test
     void thePlacesAreInTheGamesMethods(@TempDir Path dir) throws Exception {
         everyReturn(dir, "KeyMappingDownHook1122Mixin", "net.minecraft.client.KeyMapping", "isDown", "coremodKeyDown");
+        everyReturn(dir, "KeyMappingDownHook1122Mixin", "net.minecraft.client.ToggleKeyMapping", "isDown", "coremodKeyDown"); // sneak, sprint
         everyReturn(dir, "BiomeRainHook1122Mixin", "net.minecraft.world.level.biome.Biome", "getPrecipitationAt", "coremodRains");
         assertEquals(1, calls(dir, "FunctionManagerTickHook1122Mixin", "net.minecraft.server.ServerFunctionManager", "tick", "coremodTickStart")[0]);
         everyReturn(dir, "FunctionManagerTickHook1122Mixin", "net.minecraft.server.ServerFunctionManager", "tick", "coremodTickEnd");
@@ -32,6 +33,12 @@ class CoremodEnds1122MixinTest {
     void theLoomsMenuAndItsScreenAskForTheLayers(@TempDir Path dir) throws Exception {
         assertEquals(1, calls(dir, "LoomLayersHookMixin", "net.minecraft.world.inventory.LoomMenu", "slotsChanged", "coremodBannerLayers")[0]);
         assertEquals(1, calls(dir, "LoomScreenLayersHookMixin", "net.minecraft.client.gui.screens.inventory.LoomScreen", "containerChanged", "coremodBannerLayers")[0]);
+    }
+
+    @Test
+    void theGameTellsOfChangedBlocksAndEarnedAdvancements(@TempDir Path dir) throws Exception {
+        assertEquals(1, calls(dir, "LevelChangedNeighbours1122Mixin", "net.minecraft.world.level.Level", "markAndNotifyBlock", "tellNeighbours")[0]);
+        assertEquals(1, calls(dir, "PlayerAdvancementsEarnedMixin", "net.minecraft.server.PlayerAdvancements", "award", "earnedUnseen")[0]);
     }
 
     /** One call at each way out; how many there are differs between the game as released and as built from its sources. */

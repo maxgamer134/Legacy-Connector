@@ -66,6 +66,36 @@ class ShotAndCatch1122Test {
         org.kylebeep.legacyconnector.core.data.TestComponents.bindLegacyMeta();
     }
 
+    public static final class Keeps {
+        final List<ItemStack> bows = new ArrayList<>();
+
+        @SubscribeEvent
+        public void shot(ArrowLooseEvent event) {
+            bows.add(event.getBow());
+            event.setCanceled(true);
+        }
+    }
+
+    /** A mod lets the game's own bow go: the game shoots with a stack of its own, and the event is about the one in the hand. */
+    @Test
+    void theGamesBowToo() throws ReflectiveOperationException {
+        var source = AServerPlayer.source(BlocksLevel.of(Map.of()).withServer().withWorldData());
+        var creative = new net.minecraft.world.entity.player.Abilities();
+        creative.instabuild = true; // has an arrow without the item tags, which no test has
+        org.kylebeep.legacyconnector.Allocated.set(source, net.minecraft.world.entity.player.Player.class, "abilities", creative);
+        var player = (EntityPlayer) EntityBridge1122.wrap(source);
+        var bow = new ItemStack(Items.BOW);
+        var mod = new Keeps();
+        MinecraftForge.EVENT_BUS.register(mod);
+        try (var events = new GameEvents().through(ForgeEvents1122::register, net.neoforged.neoforge.event.entity.player.ArrowLooseEvent.class)) {
+            bow.getItem().onPlayerStoppedUsing(bow, player.getEntityWorld(), player, bow.getMaxItemUseDuration() - 5);
+        } finally {
+            MinecraftForge.EVENT_BUS.unregister(mod);
+        }
+        assertEquals(1, mod.bows.size());
+        assertSame(bow, mod.bows.get(0));
+    }
+
     @Test
     void theEventHasTheCallersBow() throws ReflectiveOperationException {
         var player = (EntityPlayer) EntityBridge1122.wrap(AServerPlayer.source(BlocksLevel.of(Map.of()).withServer().withWorldData()));

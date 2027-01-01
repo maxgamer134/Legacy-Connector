@@ -49,6 +49,11 @@ public abstract class ServerCommandDelegate extends CommandBase {
         return usage;
     }
 
+    /** Whether the command runs here: the game no longer has it, so the line must not go there. */
+    public boolean mcc$runsHere() {
+        return false;
+    }
+
     /** The line the game runs: the name and the arguments, translated from the old form when it runs. */
     public String mcc$line(String[] args) {
         args = mcc$translateArguments(args);

@@ -62,6 +62,29 @@ class TestForBlock1710Test {
         }
     };
 
+    /** The way a mod or a command block takes: the server's command handler, whose other commands of the game go to the game. */
+    @Test
+    void theServersHandlerRunsItHere() throws ReflectiveOperationException {
+        world.setBlock(3, 64, 3, Blocks.stone, 0, 2);
+        var server = org.kylebeep.legacyconnector.BlocksLevel.of(java.util.Map.of()).withServer().getServer();
+        var players = org.kylebeep.legacyconnector.Allocated.of(net.minecraft.server.dedicated.DedicatedPlayerList.class);
+        org.kylebeep.legacyconnector.Allocated.set(players, net.minecraft.server.players.PlayerList.class, "playersView", List.of());
+        org.kylebeep.legacyconnector.Allocated.set(server, net.minecraft.server.MinecraftServer.class, "playerList", players);
+        org.kylebeep.legacyconnector.Allocated.set(server, net.minecraft.server.MinecraftServer.class, "serverThread", Thread.currentThread());
+        var handler = new Handler(server);
+        assertEquals(1, handler.executeCommand(sender, "/testforblock 3 64 3 stone"));
+        assertEquals(List.of("commands.testforblock.success"), told);
+        assertEquals(0, handler.executeCommand(sender, "testforblock 3 64 3 dirt"));
+        assertEquals("commands.testforblock.failed.tile", told.get(1));
+    }
+
+    private static final class Handler extends legacyconnector.v1_7_10.net.minecraft.command.CommandHandler {
+        Handler(net.minecraft.server.MinecraftServer server) {
+            super(server);
+            mcc$addView(new CommandTestForBlock());
+        }
+    }
+
     private String refused(String... words) {
         return assertThrows(CommandException.class, () -> new CommandTestForBlock().processCommand(sender, words)).getMessage();
     }

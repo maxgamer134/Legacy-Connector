@@ -40,6 +40,18 @@ public enum NetworkRegistry {
         return created;
     }
 
+    private final Map<Object, legacyconnector.v1_7_10.cpw.mods.fml.common.network.internal.NetworkModHolder> registry = new ConcurrentHashMap<>() {
+        @Override
+        public legacyconnector.v1_7_10.cpw.mods.fml.common.network.internal.NetworkModHolder get(Object key) {
+            return key == null ? null : computeIfAbsent(key, mod -> new legacyconnector.v1_7_10.cpw.mods.fml.common.network.internal.NetworkModHolder(
+                    mod instanceof legacyconnector.v1_7_10.cpw.mods.fml.common.ModContainer c ? c : null));
+        }
+    };
+
+    public Map<Object, legacyconnector.v1_7_10.cpw.mods.fml.common.network.internal.NetworkModHolder> registry() {
+        return registry;
+    }
+
     /** The pipeline of a channel created with newChannel (null when there is none). */
     public FMLEmbeddedChannel getChannel(String name, Side source) {
         return FmlChannelBridge.channel(name, source);

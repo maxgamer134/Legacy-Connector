@@ -22,6 +22,11 @@ public class CommandTestForBlock extends ServerCommandDelegate {
     }
 
     @Override
+    public boolean mcc$runsHere() {
+        return true;
+    }
+
+    @Override
     public void processCommand(ICommandSender sender, String[] args) {
         if (args.length < 4) throw new WrongUsageException("commands.testforblock.usage");
         var at = sender.getPlayerCoordinates();
