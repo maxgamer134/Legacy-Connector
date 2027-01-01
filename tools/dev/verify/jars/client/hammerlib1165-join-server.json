@@ -1,0 +1,19 @@
+{
+ "suite": "hammerlib1165-join-server",
+ "jars": [
+  {
+   "line": [
+    "1.16.5",
+    "HammerLib-1.16.5-16.3.27"
+   ],
+   "file": "HammerLib-1.16.5-16.3.27.jar",
+   "project": "curseforge",
+   "version": "3541718",
+   "size": 646510,
+   "sha1": "5e8578c8c16ae0fd3be8c34d220b822e3d4d03b5",
+   "sha512": "8c536f2140bf1ad2154013500438a170a7fadb174870fe90b94c4ebf7d45f1229d6a746cfd3385dd625f27bbae58aaa8c42b64b217e36d8f53ea7d909040e31d",
+   "url": "https://mediafilez.forgecdn.net/files/3541/718/HammerLib-1.16.5-16.3.27.jar"
+  }
+ ],
+ "missing": []
+}
