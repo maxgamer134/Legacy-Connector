@@ -334,6 +334,90 @@ class GuestTiles1122Test {
         assertSame(game, GuestDispenser.in(java.util.Optional.of(game), level, AT, BlockEntityType.DISPENSER).orElseThrow());
     }
 
+    /** Two blocks in one id, as mods of 1.12.2 had them: the metadata names the machine. */
+    public static class Machine extends legacyconnector.v1_12_2.net.minecraft.block.Block {
+        static final legacyconnector.v1_12_2.net.minecraft.block.properties.PropertyInteger KIND =
+                legacyconnector.v1_12_2.net.minecraft.block.properties.PropertyInteger.create("kind", 0, 3);
+        final net.minecraft.world.level.block.Block host;
+
+        Machine(String name) {
+            super(legacyconnector.v1_12_2.net.minecraft.block.material.Material.ROCK);
+            setRegistryName(new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation("legacytest", name));
+            host = new org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122EntityBlock(this, net.minecraft.world.level.block.state.BlockBehaviour.Properties.of());
+            mcc$modern = host;
+        }
+
+        @Override
+        public legacyconnector.v1_12_2.net.minecraft.block.state.BlockStateContainer createBlockState() {
+            return new legacyconnector.v1_12_2.net.minecraft.block.state.BlockStateContainer(this, KIND);
+        }
+
+        @Override
+        public legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState getStateFromMeta(int meta) {
+            return getDefaultState().withProperty(KIND, meta & 3);
+        }
+
+        @Override
+        public int getMetaFromState(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state) {
+            return state.getValue(KIND);
+        }
+
+        @Override
+        public boolean hasTileEntity(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state) {
+            return true;
+        }
+
+        @Override
+        public TileEntity createTileEntity(World world, legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state) {
+            return state.getValue(KIND) < 2 ? new ModFurnace() : new ModDispenser();
+        }
+    }
+
+    /** {@code Chunk.setBlockState} while a chunk is made: another block has its own tile entity, and so has another machine of the same block. */
+    @Test
+    void aMachineGeneratedOverAnotherOneHasItsOwnTile() throws Exception {
+        ((net.minecraft.core.MappedRegistry<?>) BuiltInRegistries.BLOCK).unfreeze();
+        Machine first = new Machine("first"), second = new Machine("second");
+        Object hosting = type.get(null);
+        type.set(null, BlockEntityType.Builder.of(Legacy1122BlockEntity::new, first.host, second.host).build(null));
+        try {
+            World world = WorldBridge1122.wrap(org.kylebeep.legacyconnector.GenRegionForTests.empty().withTiles());
+            world.setBlockState(at(), first.getStateFromMeta(0), 2);
+            var old = assertInstanceOf(ModFurnace.class, world.getTileEntity(at()));
+            old.mark = 9;
+            world.setBlockState(at(), second.getStateFromMeta(0), 2);
+            var now = assertInstanceOf(ModFurnace.class, world.getTileEntity(at()));
+            assertEquals(0, now.mark);
+            assertSame(second, now.getBlockType());
+            now.mark = 7;
+            world.setBlockState(at(), second.getStateFromMeta(1), 2); // turned, or lit: the same machine
+            assertSame(now, world.getTileEntity(at()));
+            world.setBlockState(at(), second.getStateFromMeta(2), 2);
+            assertInstanceOf(ModDispenser.class, world.getTileEntity(at()));
+            assertTrue(now.isInvalid());
+        } finally {
+            type.set(null, hosting);
+        }
+    }
+
+    /** {@code BlockChest.getComparatorInputOverride} read the whole double chest, whichever half the comparator stands at. */
+    @Test
+    void aComparatorReadsBothHalves() throws Exception {
+        var chest = Blocks.CHEST.defaultBlockState();
+        BlockState left = chest.setValue(net.minecraft.world.level.block.ChestBlock.TYPE, net.minecraft.world.level.block.state.properties.ChestType.LEFT);
+        var beside = AT.relative(net.minecraft.world.level.block.ChestBlock.getConnectedDirection(left));
+        BlockState right = chest.setValue(net.minecraft.world.level.block.ChestBlock.TYPE, net.minecraft.world.level.block.state.properties.ChestType.RIGHT);
+        var level = BlocksLevel.withTiles(Map.of(AT, left, beside, right), false);
+        assertEquals(-1, GuestTiles1122.signal(left, level, AT), "the game's own affair");
+        var tile = new ModChest();
+        for (int slot = 0; slot < 27; slot++) tile.setInventorySlotContents(slot, Stacks1122.fromModern(new ItemStack(Items.IRON_ORE, 64)));
+        WorldBridge1122.wrap((Level) level).setTileEntity(BlockPos.mcc$of(beside), tile);
+        assertEquals(8, GuestTiles1122.signal(right, level, beside));
+        assertEquals(8, GuestTiles1122.signal(left, level, AT));
+    }
+
+    public static class ModChest extends legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntityChest {}
+
     @Test
     void aHostCountsOnlyInItsOwnBlock() {
         var host = new Legacy1122BlockEntity(AT, furnace(false));

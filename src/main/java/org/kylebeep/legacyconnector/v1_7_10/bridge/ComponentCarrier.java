@@ -4,20 +4,17 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
-import java.util.concurrent.atomic.AtomicInteger;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.PotionItem;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.component.CustomData;
-import org.slf4j.LoggerFactory;
+import org.kylebeep.legacyconnector.core.data.PatchTags;
 
 /**
  * A legacy stack is its id, damage and NBT tag, and that is all a legacy storage keeps (Applied Energistics' disks, a mod's own inventory
@@ -35,7 +32,6 @@ public final class ComponentCarrier {
             DataComponents.BUNDLE_CONTENTS, DataComponents.FIREWORKS, DataComponents.FIREWORK_EXPLOSION, DataComponents.CHARGED_PROJECTILES,
             DataComponents.SUSPICIOUS_STEW_EFFECTS, DataComponents.TRIM, DataComponents.PROFILE, DataComponents.BLOCK_ENTITY_DATA,
             DataComponents.ENTITY_DATA, DataComponents.REPAIR_COST, DataComponents.UNBREAKABLE, DataComponents.ATTRIBUTE_MODIFIERS);
-    private static final AtomicInteger FAILURES = new AtomicInteger();
 
     /** Whether a component holds what a 1.7.10 stack kept in its tag (the vanilla components carried or mirrored there, or the custom data). */
     static boolean fromLegacyTag(DataComponentType<?> type) {
@@ -120,43 +116,24 @@ public final class ComponentCarrier {
         return again.is(stack.getItem()) && Objects.equals(again.get(DataComponents.POTION_CONTENTS), contents);
     }
 
-    @SuppressWarnings("unchecked")
-    static <T> void set(DataComponentPatch.Builder builder, DataComponentType<T> type, Object value) {
-        builder.set(type, (T) value);
+    static void set(DataComponentPatch.Builder builder, DataComponentType<?> type, Object value) {
+        PatchTags.set(builder, type, value);
     }
 
     public static Tag encode(DataComponentPatch patch) {
         try {
             patch = EnchantmentTags.onlyUnnamed(patch);
-            return org.kylebeep.legacyconnector.v1_20_1.migrate.MigrateContext.encode(DataComponentPatch.CODEC, patch).getOrThrow();
         } catch (RuntimeException e) {
-            failed("write", e);
-            return patch.size() < 2 ? null : encodeEach(patch);
+            PatchTags.failed("write the enchantments of", e);
         }
-    }
-
-    /** One component that cannot be written does not take the others with it. Null when none can. */
-    private static Tag encodeEach(DataComponentPatch patch) {
-        var out = new net.minecraft.nbt.CompoundTag();
-        for (var e : patch.entrySet()) {
-            DataComponentPatch.Builder one = DataComponentPatch.builder();
-            if (e.getValue().isEmpty()) one.remove(e.getKey());
-            else set(one, e.getKey(), e.getValue().get());
-            try {
-                if (org.kylebeep.legacyconnector.v1_20_1.migrate.MigrateContext.encode(DataComponentPatch.CODEC, one.build()).getOrThrow()
-                        instanceof net.minecraft.nbt.CompoundTag written) out.merge(written);
-            } catch (RuntimeException unwritable) {
-                failed("write " + e.getKey() + " of", unwritable);
-            }
-        }
-        return out.isEmpty() ? null : out;
+        return PatchTags.write(patch);
     }
 
     /** Puts carried components back on the stack. @return what was put there */
     public static DataComponentPatch apply(ItemStack stack, Tag encoded) {
         if (stack.isEmpty() || encoded == null) return DataComponentPatch.EMPTY;
         try {
-            DataComponentPatch patch = read(encoded);
+            DataComponentPatch patch = PatchTags.read(encoded);
             stack.applyComponents(patch);
             // an item that wears only through a durability of its own stack was made before it had that: its damage value was taken for a metadata value
             var meta = org.kylebeep.legacyconnector.core.data.CompatComponents.legacyMeta();
@@ -164,40 +141,8 @@ public final class ComponentCarrier {
             if (damage != null && damage.isPresent() && damage.get().equals(stack.get(meta))) stack.remove(meta);
             return patch;
         } catch (RuntimeException e) {
-            failed("read", e);
+            PatchTags.failed("read", e);
             return DataComponentPatch.EMPTY;
         }
-    }
-
-    /** The components in the tag; one that cannot be read (of a mod that is gone) does not take the others with it. */
-    private static DataComponentPatch read(Tag encoded) {
-        var ops = registries().createSerializationContext(NbtOps.INSTANCE);
-        try {
-            return DataComponentPatch.CODEC.parse(ops, encoded).getOrThrow();
-        } catch (RuntimeException e) {
-            if (!(encoded instanceof net.minecraft.nbt.CompoundTag all) || all.size() < 2) throw e;
-            failed("read", e);
-            DataComponentPatch.Builder out = DataComponentPatch.builder();
-            for (String key : all.getAllKeys()) {
-                var one = new net.minecraft.nbt.CompoundTag();
-                one.put(key, all.get(key));
-                DataComponentPatch.CODEC.parse(ops, one).resultOrPartial(why -> failed("read " + key + " of", new IllegalStateException(why))).ifPresent(part -> {
-                    for (var c : part.entrySet()) {
-                        if (c.getValue().isEmpty()) out.remove(c.getKey());
-                        else set(out, c.getKey(), c.getValue().get());
-                    }
-                });
-            }
-            return out.build();
-        }
-    }
-
-    private static void failed(String what, RuntimeException e) {
-        if (FAILURES.incrementAndGet() <= 5) LoggerFactory.getLogger("LegacyConnector/Items").warn("Could not {} the components of a legacy stack: {}", what, e.toString());
-    }
-
-    /** The registries of the side this thread runs on, the same ones the enchantment lists use ({@code EnchantmentLists}). */
-    private static HolderLookup.Provider registries() {
-        return org.kylebeep.legacyconnector.v1_20_1.migrate.MigrateContext.registries();
     }
 }

@@ -14,8 +14,21 @@ public interface LeftHost {
     /** Whether {@code be} is the host of the block that stood here before, and {@code now} is one of the game's. Heads of two kinds were one block. */
     static boolean left(BlockEntity be, BlockState now) {
         if (!(be instanceof LeftHost)) return false;
+        return BuiltInRegistries.BLOCK.getKey(now.getBlock()).getNamespace().equals("minecraft") && replaced(be, now);
+    }
+
+    /**
+     * Whether {@code be} is the host of another block than {@code now}, a mod's too. For a block that a generator writes: the old chunk broke the block before,
+     * which took its tile entity along. In a running level the blocks see to that themselves.
+     */
+    static boolean replaced(BlockEntity be, BlockState now) {
+        if (!(be instanceof LeftHost host)) return false;
         Block before = be.getBlockState().getBlock(), block = now.getBlock();
-        return before != block && BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals("minecraft")
-                && !(before instanceof AbstractSkullBlock && block instanceof AbstractSkullBlock);
+        return before != block && !host.mcc$sameBlock(before, block) && !(before instanceof AbstractSkullBlock && block instanceof AbstractSkullBlock);
+    }
+
+    /** Whether two blocks of today were one block of the host's version, of another metadata. */
+    default boolean mcc$sameBlock(Block before, Block now) {
+        return before == now;
     }
 }

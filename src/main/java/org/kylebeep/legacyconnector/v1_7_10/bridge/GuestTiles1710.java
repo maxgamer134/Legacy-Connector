@@ -197,8 +197,7 @@ public final class GuestTiles1710 {
     /** The block's click: 1.7.10's blocks showed the tile entity when it was of their class. False: nothing of a mod's is opened here. */
     public static boolean opened(BlockState state, Level level, BlockPos pos, net.minecraft.world.entity.player.Player by) {
         TileEntity tile = in(state, level, pos);
-        if (tile == null && !(state.getBlock() instanceof ChestBlock && state.hasProperty(ChestBlock.TYPE) && state.getValue(ChestBlock.TYPE) != ChestType.SINGLE
-                && in(level.getBlockState(half(state, pos)), level, half(state, pos)) != null)) return false;
+        if (tile == null && !guestBeside(state, level, pos)) return false;
         if (!(EntityBridge.wrap(by) instanceof EntityPlayer player)) return false;
         if (state.getBlock() instanceof ChestBlock) {
             IInventory chest = chest(state, level, pos);
@@ -227,6 +226,12 @@ public final class GuestTiles1710 {
         return pos.relative(ChestBlock.getConnectedDirection(chest));
     }
 
+    /** Whether the other half of this double chest holds a mod's tile entity. */
+    private static boolean guestBeside(BlockState state, Level level, BlockPos pos) {
+        return state.getBlock() instanceof ChestBlock && state.hasProperty(ChestBlock.TYPE) && state.getValue(ChestBlock.TYPE) != ChestType.SINGLE
+                && in(level.getBlockState(half(state, pos)), level, half(state, pos)) != null;
+    }
+
     /** {@code BlockChest.func_149951_m}: both halves of a double chest, null for one that cannot be opened. */
     private static IInventory chest(BlockState state, Level level, BlockPos pos) {
         World world = World.mcc$wrap(level);
@@ -252,6 +257,7 @@ public final class GuestTiles1710 {
     /** What a comparator reads, -1 for what 1.7.10 did not ask the contents for. */
     public static int signal(BlockState state, Level level, BlockPos pos) {
         TileEntity tile = in(state, level, pos);
+        if (tile == null && guestBeside(state, level, pos)) return Container.calcRedstoneFromInventory(chest(state, level, pos));
         if (!(tile instanceof IInventory inventory) || tile instanceof TileEntityBeacon) return -1;
         return Container.calcRedstoneFromInventory(state.getBlock() instanceof ChestBlock ? chest(state, level, pos) : inventory);
     }

@@ -187,6 +187,9 @@ public interface INetHandlerPlayClient extends INetHandler {
     default void handleSpawnPosition(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketSpawnPosition packet) {
     }
 
+    default void handleServerDifficulty(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketServerDifficulty packet) {
+    }
+
     default void handleStatistics(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketStatistics packet) {
     }
 

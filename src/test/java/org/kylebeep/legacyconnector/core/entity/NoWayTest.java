@@ -79,6 +79,7 @@ class NoWayTest {
         GameForTests.boot();
         walker = Allocated.of(Walker.class);
         Allocated.set(walker, Entity.class, "dimensions", EntityDimensions.fixed(0.6F, 1.8F));
+        Allocated.set(walker, Entity.class, "position", net.minecraft.world.phys.Vec3.ZERO);
     }
 
     @BeforeEach

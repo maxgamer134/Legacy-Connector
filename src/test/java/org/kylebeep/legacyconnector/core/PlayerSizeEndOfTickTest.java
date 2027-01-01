@@ -49,7 +49,7 @@ class PlayerSizeEndOfTickTest {
 
                 @Override
                 public double getValue(Holder<Attribute> attribute) {
-                    return told;
+                    return attribute == SizeAttributes.HEIGHT ? told : attribute.value().getDefaultValue();
                 }
 
                 @Override
