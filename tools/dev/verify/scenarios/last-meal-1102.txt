@@ -1,0 +1,37 @@
+# The last one in the hand for a 1.10.2 mod (Actually Additions r105), eaten by the player's own click: the food counts itself down in the game's own part
+# (super.onItemUseFinish) and the mod gives the bottle or the bowl after. Up to 1.10.2 the used-up stack kept its slot until the click was over, so that went
+# beside it; since 1.11 the slot is free at once, and what went there was written over by the used-up food.
+# judge: last-drink-1102, last-soup-1102: an empty hand, the bottle and the bowl in the second slot.
+mods: 1.10.2 ActuallyAdditions-1.10.2-r105
+world: minecraft:flat
+failures: all
+cmd /gamemode survival @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set noon
+cmd /fill -2 120 -6 10 120 8 minecraft:stone
+cmd /tp @s 1.5 121 3.5 180 -60
+wait 40
+slot 0
+js lcST=Java.type('net.minecraft.world.item.ItemStack');lcIT=Java.type('net.minecraft.world.item.Items');lcA=Java.type('net.minecraft.world.phys.AABB');lcDrop=Java.type('net.minecraft.world.entity.item.ItemEntity');lcS=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(server.overworld(),server.getPlayerList().getPlayers().get(0)));}catch(e){o='error '+e;}});log.info('MEAL '+o);return o;};lcAll=function(l){var r=[];l.getEntities(null,new lcA(-3,118,-7,11,126,9)).forEach(function(e){if(e instanceof lcDrop)r.push(e);});return r;};'ready'
+js lcFood=function(k){var F=Java.type('de.ellpeck.actuallyadditions.mod.items.metalists.TheFoods'),I=Java.type('de.ellpeck.actuallyadditions.mod.items.InitItems').itemFoods,a=F.values();for(var i=0;i<a.length;i++)if(a[i].name()==k)return Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122').toModern(new (Java.type('legacyconnector.v1_12_2.net.minecraft.item.ItemStack'))(I,1,i));return null;};lcName=function(s){return s.isEmpty()?'-':String(Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(s.getItem()))+' x'+s.getCount();};lcGive=function(k,full){return lcS(function(l,p){var v=p.getInventory();lcAll(l).forEach(function(e){e.discard();});v.clearContent();v.selected=0;if(full)for(var i=1;i<36;i++)v.setItem(i,new lcST(lcIT.STONE,64));v.setItem(0,lcFood(k));p.getFoodData().setFoodLevel(4);p.getFoodData().setSaturation(0);return 'GAVE '+lcName(v.getItem(0));});};lcWhat=function(k){return lcS(function(l,p){var r=[],v=p.getInventory();for(var i=0;i<36;i++){var n=lcName(v.getItem(i));if(n!='-'&&n!='minecraft:stone x64')r.push(i+' '+n);}var d=[];lcAll(l).forEach(function(e){d.push(lcName(e.getItem()));});return k+' has ['+r.join(', ')+'] ground ['+d.join(', ')+'] food '+(p.getFoodData().getFoodLevel()>4?'eaten':'not eaten');});};'ready'
+expect ^GAVE actuallyadditions: :: lcGive('CARROT_JUICE',false)
+wait 10
+holduse 45
+wait 60
+expect ^DRINK has \[1 minecraft:glass_bottle x1\] ground \[\] food eaten$ :: lcWhat('DRINK')
+shot last-drink-1102
+expect ^GAVE actuallyadditions: :: lcGive('PUMPKIN_STEW',false)
+wait 10
+holduse 45
+wait 60
+expect ^SOUP has \[1 minecraft:bowl x1\] ground \[\] food eaten$ :: lcWhat('SOUP')
+shot last-soup-1102
+# no other slot free: the bottle drops beside the player, who picks it up into the hand, free by then
+expect ^GAVE actuallyadditions: :: lcGive('CARROT_JUICE',true)
+wait 10
+holduse 45
+wait 60
+expect ^FULLDRINK has \[(0 minecraft:glass_bottle x1)?\] ground \[(minecraft:glass_bottle x1)?\] food eaten$ :: lcWhat('FULLDRINK')
+expect ^ONE bottle$ :: lcS(function(l,p){var n=0;for(var i=0;i<36;i++)if(p.getInventory().getItem(i).is(lcIT.GLASS_BOTTLE))n++;lcAll(l).forEach(function(e){if(e.getItem().is(lcIT.GLASS_BOTTLE))n++;});return n==1?'ONE bottle':'bottles '+n;})
+logabsent NoSuchMethodError
