@@ -57,7 +57,7 @@ public class BlockBush extends Block implements IPlantable {
     }
 
     protected void checkAndDropBlock(World worldIn, BlockPos pos, IBlockState state) {
-        if (!canBlockStay(worldIn, pos, state)) {
+        if (!canBlockStay(worldIn, pos, state) && !mcc$standsToday(worldIn, pos)) {
             dropBlockAsItem(worldIn, pos, state, 0);
             worldIn.setBlockState(pos, legacyconnector.v1_12_2.net.minecraft.init.Blocks.AIR.getDefaultState(), 3);
         }

@@ -43,7 +43,8 @@ public class BlockBush extends legacyconnector.v1_7_10.net.minecraft.block.Block
     @Override
     public boolean canPlaceBlockAt(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z) {
         // 1.7.10 asks canBlockStay, which a plant may answer itself; for 1.6.4 and older mods the soil alone is asked, not the light
-        return super.canPlaceBlockAt(world, x, y, z) && (NEEDS_LIGHT.get(getClass()) ? soilHolds(world, x, y, z) : canBlockStay(world, x, y, z));
+        // (the game's own plants too: the modern block would add its own soils' tag and a crop's light)
+        return mcc$spotFree(world, x, y, z) && (NEEDS_LIGHT.get(getClass()) ? soilHolds(world, x, y, z) : canBlockStay(world, x, y, z));
     }
 
     /**
@@ -93,7 +94,7 @@ public class BlockBush extends legacyconnector.v1_7_10.net.minecraft.block.Block
     }
 
     protected void checkAndDropBlock(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z) {
-        if (!canBlockStay(world, x, y, z)) {
+        if (!canBlockStay(world, x, y, z) && !mcc$standsToday(world, x, y, z)) {
             dropBlockAsItem(world, x, y, z, world.getBlockMetadata(x, y, z), 0);
             world.setBlock(x, y, z, legacyconnector.v1_7_10.net.minecraft.init.Blocks.air, 0, 2);
         }

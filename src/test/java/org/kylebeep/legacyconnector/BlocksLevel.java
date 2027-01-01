@@ -627,10 +627,19 @@ public final class BlocksLevel extends ServerLevel implements org.kylebeep.legac
         return true;
     }
 
-    /** Nothing keeps the light out. */
+    /** The light everywhere, where a test says it; null: what the light engine has. */
+    public Integer light;
+    /** Whether the sky is seen; null: nothing keeps the light out. */
+    public Boolean sky;
+
     @Override
     public boolean canSeeSky(BlockPos pos) {
-        return true;
+        return sky == null || sky;
+    }
+
+    @Override
+    public int getRawBrightness(BlockPos pos, int darker) {
+        return light != null ? Math.max(0, light - darker) : super.getRawBrightness(pos, darker);
     }
 
     /** Nobody listens. */

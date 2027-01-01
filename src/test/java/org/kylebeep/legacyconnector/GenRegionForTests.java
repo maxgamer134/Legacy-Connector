@@ -124,6 +124,18 @@ public class GenRegionForTests extends WorldGenRegion {
         return this;
     }
 
+    /** Its dimension has no sky, so nothing is lit but by lamps. */
+    public GenRegionForTests unlit() {
+        var d = dimensionType();
+        try {
+            Allocated.set(this, WorldGenRegion.class, "dimensionType", new net.minecraft.world.level.dimension.DimensionType(d.fixedTime(), false, d.hasCeiling(), d.ultraWarm(), d.natural(),
+                    d.coordinateScale(), d.bedWorks(), d.respawnAnchorWorks(), d.minY(), d.height(), d.logicalHeight(), d.infiniburn(), d.effectsLocation(), d.ambientLight(), d.monsterSettings()));
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+        return this;
+    }
+
     /** Puts {@code chunk} in its place in the region. */
     public GenRegionForTests with(ChunkAccess chunk) {
         chunks.put(chunk.getPos(), chunk);

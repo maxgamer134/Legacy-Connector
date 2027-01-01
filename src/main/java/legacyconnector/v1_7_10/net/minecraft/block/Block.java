@@ -1635,8 +1635,23 @@ public class Block {
         return took[0];
     }
 
+    /** All that 1.7.10's own Block.canPlaceBlockAt asked; for the classes that have their old rule here and need no answer of the modern block. */
+    protected final boolean mcc$spotFree(World world, int x, int y, int z) {
+        return world.getBlock(x, y, z).isReplaceable(world, x, y, z);
+    }
+
+    /**
+     * Whether this is the game's own plant and the game lets it stand where it does. An old mod may tick such a plant itself (a growth accelerator), and the old
+     * code then drops it from every ground the old game did not know; what a player planted on one of those stays, as it does at the game's own updates.
+     */
+    public final boolean mcc$standsToday(World world, int x, int y, int z) {
+        if (world == null || !mcc$vanillaShell() || world.getBlock(x, y, z) != this) return false;
+        var state = mcc$shellState(world, x, y, z);
+        return state != null && world.mcc$blockGetter() instanceof net.minecraft.world.level.LevelReader reader && state.canSurvive(reader, new net.minecraft.core.BlockPos(x, y, z));
+    }
+
     public boolean canPlaceBlockAt(World world, int x, int y, int z) {
-        if (!world.getBlock(x, y, z).isReplaceable(world, x, y, z)) return false;
+        if (!mcc$spotFree(world, x, y, z)) return false;
         // a vanilla block whose class does not answer itself (a door, a crop, redstone wire...): whether its modern block survives there
         Boolean survives = mcc$shellSurvives(world, x, y, z);
         return survives == null || survives;
@@ -1660,7 +1675,9 @@ public class Block {
     }
 
     public boolean canBlockStay(World world, int x, int y, int z) {
-        // a vanilla block whose class does not answer itself (cake, cocoa...): the modern block at the position, as it stands there
+        // 1.7.10's own answer is yes; the blocks with a rule (plants, cake, carpet, repeaters...) have it in their class
+        if (mcc$vanilla == null || mcc$vanilla.legacyId() >= 0) return true;
+        // a block the old game did not have: the modern block at the position, as it stands there
         var state = mcc$shellState(world, x, y, z);
         if (state != null && world.mcc$blockGetter() instanceof net.minecraft.world.level.LevelReader reader) {
             try {

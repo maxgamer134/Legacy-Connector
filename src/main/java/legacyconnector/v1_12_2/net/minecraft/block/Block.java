@@ -589,6 +589,16 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
         return org.kylebeep.legacyconnector.core.GameBlockCalls.reachable(level) && world.getBlockState(pos).getBlock() == this ? level : null;
     }
 
+    /**
+     * Whether this is the game's own plant and the game lets it stand where it does. An old mod may tick such a plant itself (a growth accelerator), and the old
+     * code then drops it from every ground the old game did not know; what a player planted on one of those stays, as it does at the game's own updates.
+     */
+    protected final boolean mcc$standsToday(legacyconnector.v1_12_2.net.minecraft.world.World world, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos) {
+        if (world == null || pos == null || mcc$vanilla == null || !getClass().getName().startsWith("legacyconnector.v1_12_2.net.minecraft.") || world.getBlockState(pos).getBlock() != this) return false;
+        var at = pos.mcc$modern();
+        return world.mcc$access() instanceof net.minecraft.world.level.LevelReader reader && reader.getBlockState(at).canSurvive(reader, at);
+    }
+
     public void neighborChanged(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state, legacyconnector.v1_12_2.net.minecraft.world.World world, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, Block block, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos fromPos) {
         if (mcc$tellGame(world, pos, block, fromPos)) return;
         if (org.kylebeep.legacyconnector.v1_12_2.bridge.VanillaSwap1122.superToVanilla(this)) return; // a swapped vanilla block's super call

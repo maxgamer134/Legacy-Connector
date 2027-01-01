@@ -54,8 +54,9 @@ public class BlockReed extends Block implements IPlantable {
     @Override
     public boolean canPlaceBlockAt(World worldIn, BlockPos pos) {
         IBlockState below = worldIn.getBlockState(pos.down());
+        if (below.getBlock().canSustainPlant(below, worldIn, pos.down(), EnumFacing.UP, this)) return true;
         if (below.getBlock() == this) return true;
-        if (!below.getBlock().canSustainPlant(below, worldIn, pos.down(), EnumFacing.UP, this)) return false;
+        if (!Block.mcc$named(below.getBlock(), "grass", "dirt", "sand")) return false;
         for (EnumFacing f : EnumFacing.Plane.HORIZONTAL) {
             IBlockState side = worldIn.getBlockState(pos.offset(f).down());
             if (side.getMaterial() == Material.WATER || Block.mcc$named(side.getBlock(), "frosted_ice")) return true;
@@ -70,7 +71,7 @@ public class BlockReed extends Block implements IPlantable {
     }
 
     protected final boolean checkForDrop(World worldIn, BlockPos pos, IBlockState state) {
-        if (canBlockStay(worldIn, pos)) return true;
+        if (canBlockStay(worldIn, pos) || mcc$standsToday(worldIn, pos)) return true;
         dropBlockAsItem(worldIn, pos, state, 0);
         worldIn.setBlockToAir(pos);
         return false;

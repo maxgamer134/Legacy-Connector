@@ -31,6 +31,11 @@ public class WorldGenBigTree extends WorldGenAbstractTree {
 
     @Override
     public boolean generate(World world, Random random, int x, int y, int z) {
+        if (org.kylebeep.legacyconnector.api.internal.GeneratorAnswers.answered() && mcc$tallest == 12 && mcc$width == 1.0D && mcc$density == 1.0D && LegacyFeatures.sustainsTree(world, x, y - 1, z)) {
+            Boolean answered = org.kylebeep.legacyconnector.api.internal.GeneratorAnswers.oak1710(this, world, random, x, y, z, (wx, wy, wz) -> isReplaceable(world, wx, wy, wz),
+                    (wx, wy, wz, block, meta) -> setBlockAndNotifyAdequately(world, wx, wy, wz, block, meta));
+            if (answered != null) return answered;
+        }
         // as 1.7.10: one number of the mod's random, also when the tree finds no place; the shape comes from a random of the tree's own
         Random own = new Random(random.nextLong());
         synchronized (this) { // chunks are made on several threads

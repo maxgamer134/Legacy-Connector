@@ -1237,6 +1237,10 @@ the one a mod was seen reading):
   answer vanilla's values too. `tools/dev/scan_vanilla_overrides.py .` lists the queries 1.7.10's vanilla classes override
   that neither the shim class nor this rule answers. Left: redstone ore's and tripwire's entity callbacks (the modern blocks run
   them natively for every entity) and the cake's item-render bounds (the cake item is a flat icon).
+- **Where plants may stand (1.7.10, 1.12.2):** the game's own bushes, crops, reeds, cactus, cocoa, vines, snow, fire and torches answer a mod that asks (`canPlaceBlockAt`,
+  `canBlockStay`, `canPlaceBlockOn` or `canSustainBush`) by the old game's rule, not by today's soils (a 1.7.10 dead bush: sand and clay, not grass; test `GroundRulesTest`,
+  answers of the original classes). One difference to the original: a plant of the game that a mod ticks itself falls only where today's game would not let it stand either,
+  so a growth accelerator does not break a flower on moss.
 - **What 1.7.10's registration gave each object:** a vanilla block shell takes 1.7.10's own values: hardness, resistance, light, opacity,
   slipperiness, step sound, material, creative tab, neighbour brightness, random ticks, and per metadata the map colour, dropped item
   and damage, and the usual quantity. A vanilla item takes its creative tab, 3D rendering, enchantability and rarity per metadata.
