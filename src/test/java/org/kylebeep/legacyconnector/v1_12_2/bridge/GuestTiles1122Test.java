@@ -204,10 +204,10 @@ class GuestTiles1122Test {
             host = new Legacy1122BlockEntity(AT, furnace(false));
             host.loadWithComponents(taken, level.registryAccess());
             host.setLevel(level);
-            var left = assertInstanceOf(TileEntityFurnace.class, host.legacy());
-            assertSame(TileEntityFurnace.class, left.getClass());
-            assertTrue(left.getStackInSlot(0).isEmpty(), "the ore would be there twice");
-            assertEquals(9, host.saveWithoutMetadata(level.registryAccess()).getCompound("mcc$unknown").getInt("Mark"));
+            tile = assertInstanceOf(ModFurnace.class, host.legacy());
+            assertTrue(tile.getStackInSlot(0).isEmpty(), "the ore would be there twice");
+            assertEquals(9, tile.mark, "what the game's furnace could not show");
+            assertFalse(host.saveWithoutMetadata(level.registryAccess()).contains("mcc$unknown"));
         } finally {
             byName.remove("legacytest:guest_away");
         }
@@ -444,5 +444,101 @@ class GuestTiles1122Test {
         assertEquals(5, ore);
         TileEntity left = tile;
         assertTrue(((TileEntityFurnace) left).isEmpty());
+    }
+
+    /** With a slot past the game's three. */
+    public static class RoomyFurnace extends ModFurnace {
+        legacyconnector.v1_12_2.net.minecraft.item.ItemStack tenth;
+
+        @Override
+        public void readFromNBT(NBTTagCompound tag) {
+            super.readFromNBT(tag);
+            var items = tag.getTagList("Items", 10);
+            for (int i = 0; i < items.tagCount(); i++) {
+                if (items.getCompoundTagAt(i).getByte("Slot") == 10) tenth = new legacyconnector.v1_12_2.net.minecraft.item.ItemStack(items.getCompoundTagAt(i));
+            }
+        }
+    }
+
+    private static Legacy1122BlockEntity read(BlocksLevel level, net.minecraft.nbt.CompoundTag saved) {
+        var host = new Legacy1122BlockEntity(AT, furnace(false));
+        host.loadWithComponents(saved, level.registryAccess());
+        level.setBlockEntity(host);
+        host.setLevel(level);
+        return host;
+    }
+
+    /** The game's furnace for a mod's that is away, which had five ore in its first slot and seven gold in its tenth. */
+    private static Legacy1122BlockEntity away(BlocksLevel level, String id) {
+        put(level);
+        var saved = level.getBlockEntity(AT).saveWithoutMetadata(level.registryAccess());
+        var stack = Stacks1122.fromModern(new ItemStack(Items.GOLD_INGOT, 7)).writeToNBT(new NBTTagCompound()).mcc$modern();
+        stack.putByte("Slot", (byte) 10);
+        saved.getCompound("legacy").getList("Items", 10).add(stack);
+        saved.getCompound("legacy").putString("id", id);
+        var host = read(level, saved);
+        assertSame(TileEntityFurnace.class, host.legacy().getClass());
+        return host;
+    }
+
+    private static void nextTick(BlocksLevel level) throws Exception {
+        var tasks = net.minecraft.util.thread.BlockableEventLoop.class.getDeclaredField("pendingRunnables");
+        tasks.setAccessible(true);
+        var queue = (java.util.Queue<?>) tasks.get(level.getServer());
+        for (Object task = queue.poll(); task != null; task = queue.poll()) ((Runnable) task).run();
+    }
+
+    private static int lying(BlocksLevel level, net.minecraft.world.item.Item kind) {
+        int count = 0;
+        for (var e : level.added) if (e instanceof net.minecraft.world.entity.item.ItemEntity item && item.getItem().is(kind)) count += item.getItem().getCount();
+        return count;
+    }
+
+    @Test
+    void theModGetsBackWhatTheGamesFurnaceNeverShowed() throws Exception {
+        var level = withRecipes().withWorldData();
+        var host = away(level, "legacytest:away_back");
+        var games = (TileEntityFurnace) host.legacy();
+        games.setInventorySlotContents(0, Stacks1122.fromModern(new ItemStack(Items.IRON_ORE, 2))); // three were taken
+        games.setInventorySlotContents(1, Stacks1122.fromModern(new ItemStack(Items.COAL)));
+        var used = host.saveWithoutMetadata(level.registryAccess());
+
+        var names = TileEntityBridge1122.class.getDeclaredField("BY_NAME");
+        names.setAccessible(true);
+        @SuppressWarnings("unchecked")
+        var byName = (Map<String, Class<? extends TileEntity>>) names.get(null);
+        byName.put("legacytest:away_back", RoomyFurnace.class);
+        try {
+            host = read(level, used);
+            var tile = assertInstanceOf(RoomyFurnace.class, host.legacy());
+            assertEquals(2, tile.getStackInSlot(0).getCount());
+            assertTrue(tile.getStackInSlot(1).isEmpty(), "its data had none there");
+            assertEquals(7, tile.tenth.getCount());
+            assertEquals(9, tile.mark);
+            var saved = host.saveWithoutMetadata(level.registryAccess());
+            assertFalse(saved.contains("mcc$unknown"));
+            assertTrue(saved.contains("mcc$left"), "the coal waits for the next tick, also over a save");
+
+            host.onLoad();
+            nextTick(level);
+            assertEquals(1, lying(level, Items.COAL), "once");
+            assertEquals(0, lying(level, Items.IRON_ORE) + lying(level, Items.GOLD_INGOT));
+            assertFalse(host.saveWithoutMetadata(level.registryAccess()).contains("mcc$left"));
+        } finally {
+            byName.remove("legacytest:away_back");
+        }
+    }
+
+    @Test
+    void itFallsOutWhenTheBlockGoesBeforeTheModIsBack() throws Exception {
+        var level = withRecipes().withWorldData();
+        var host = away(level, "legacytest:away_broken");
+        ((TileEntityFurnace) host.legacy()).setInventorySlotContents(0, Stacks1122.fromModern(new ItemStack(Items.IRON_ORE, 2)));
+        GuestTiles1122.broken(level, AT, host.legacy());
+        assertEquals(2, lying(level, Items.IRON_ORE));
+        assertEquals(7, lying(level, Items.GOLD_INGOT));
+        assertFalse(host.saveWithoutMetadata(level.registryAccess()).contains("mcc$unknown"));
+        GuestTiles1122.broken(level, AT, host.legacy());
+        assertEquals(7, lying(level, Items.GOLD_INGOT), "once");
     }
 }
