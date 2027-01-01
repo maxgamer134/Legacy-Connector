@@ -293,16 +293,6 @@ public final class CheckJar {
                     return result;
                 }
             });
-            // and the mods' own code answers which of its mixins it wants, as in the game
-            transformer.mixinDecisions((jar, mods) -> {
-                synchronized (loaded) {
-                    var t = loaded.computeIfAbsent(jar.version, a -> org.kylebeep.legacyconnector.loader.transform.LegacyCoreModTransformers.load(
-                            coremodJars, coremodDir, coremodDir, "CLIENT", null, a));
-                    if (jar.version != LegacyVersion.V1_7_10) return t.mixinQueue() == null ? null : t.mixinQueue().decide(jar.existing(), mods);
-                    return t.lateMixins() == null ? null : t.lateMixins().decide(jar.existing(), jar.coreModClass,
-                            coremodJars.stream().filter(j -> j.version == LegacyVersion.V1_7_10 && j.coreModClass != null).map(j -> j.coreModClass.trim()).toList(), mods, "CLIENT");
-                }
-            });
         }
         Map<LegacyVersion, java.util.Set<String>> peerNames = new EnumMap<>(LegacyVersion.class);
         for (LegacyJar jar : jars) {
@@ -404,7 +394,6 @@ public final class CheckJar {
                     + result.links.stubbedMembers.size() + " synthesized members");
             if (jar.coreModClass != null) System.out.println("  coremod: " + jar.coreModClass + " (not executed)");
             for (String note : result.notes) System.out.println("  note: " + note);
-            for (String handler : result.mixinsInPlace) System.out.println("  mixin handler: " + handler); // tab-separated: handler, kind, classes, methods, verdict
             for (String w : result.links.missingClassAssign) System.out.println("  warning: " + w);
             if (!result.links.missingClassAssign.isEmpty()) { JsonArray wl = new JsonArray(); result.links.missingClassAssign.forEach(wl::add); rec.add("missingClassAssign", wl); }
             if (!"-q".equals(LoaderFlags.CHECK_QUIET.get(""))) System.out.print(result.links.render());

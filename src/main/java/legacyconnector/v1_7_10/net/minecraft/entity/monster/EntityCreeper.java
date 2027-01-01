@@ -113,9 +113,7 @@ public class EntityCreeper extends EntityMob {
             lastActiveTime = timeSinceIgnited;
             if (func_146078_ca()) setCreeperState(1);
             int state = getCreeperState();
-            if (state > 0 && timeSinceIgnited == 0 && !org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesMobs.creeperPrimed(this, 1.0F, 0.5F)) {
-                playSound("creeper.primed", 1.0F, 0.5F);
-            }
+            if (state > 0 && timeSinceIgnited == 0) playSound("creeper.primed", 1.0F, 0.5F);
             timeSinceIgnited += state;
             if (timeSinceIgnited < 0) timeSinceIgnited = 0;
             if (timeSinceIgnited >= fuseTime) {

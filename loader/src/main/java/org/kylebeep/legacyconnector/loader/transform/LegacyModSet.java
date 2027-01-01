@@ -16,8 +16,6 @@ public final class LegacyModSet {
 
     private final Predicate<String> present;
     private final Map<String, Known> known = new HashMap<>();
-    /** The installed mods' ids as they write them. */
-    private final java.util.Set<String> ids = new java.util.TreeSet<>();
 
     private LegacyModSet(Predicate<String> present) {
         this.present = present;
@@ -31,11 +29,7 @@ public final class LegacyModSet {
             out.known.put("forge", new Known("Minecraft Forge", null));
             out.known.put("fml", new Known("Forge Mod Loader", null));
         }
-        for (LegacyModDecl m : mods) {
-            if (m.legacyId == null) continue;
-            out.known.putIfAbsent(key(m.legacyId), new Known(m.name, m.version));
-            if (present.test(m.legacyId)) out.ids.add(m.legacyId);
-        }
+        for (LegacyModDecl m : mods) if (m.legacyId != null) out.known.putIfAbsent(key(m.legacyId), new Known(m.name, m.version));
         return out;
     }
 
@@ -45,7 +39,6 @@ public final class LegacyModSet {
     LegacyModSet recorded() {
         LegacyModSet out = new LegacyModSet(present);
         out.known.putAll(known);
-        out.ids.addAll(ids);
         out.recorded = true;
         return out;
     }
@@ -54,11 +47,6 @@ public final class LegacyModSet {
     String answer(String id) {
         Known k = known.get(id);
         return present(id) + (k == null ? "" : "/" + k.name + "/" + k.version);
-    }
-
-    /** The ids of the installed mods whose jars are known (a mod the layer satisfies in another way only answers {@link #present}). */
-    java.util.Set<String> ids() {
-        return ids;
     }
 
     private static String key(String id) {

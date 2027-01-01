@@ -176,95 +176,6 @@ class VanillaMixinHooksTest implements Opcodes {
         assertEquals(list(rows, Set.of(MIXIN)), list(rows, Set.of()));
     }
 
-    /** A handler that answers another value than it is given; {@code self}: it also looks at the patched object. */
-    private void changing(String name, String desc, AnnotationNode a, boolean self) {
-        MethodNode h = handler(name, desc, a);
-        if (self) {
-            h.visitVarInsn(ALOAD, 0);
-            h.visitMethodInsn(INVOKESTATIC, "mod/Storm", "keep", "(Ljava/lang/Object;)V", false);
-        }
-        Type t = Type.getReturnType(desc);
-        h.visitVarInsn(t.getOpcode(ILOAD), 1);
-        h.visitInsn(t.getOpcode(IRETURN));
-        h.visitMaxs(2, 1 + t.getSize());
-    }
-
-    @Test
-    void aChangedResultConstantOrParameterIsAHook() throws Exception {
-        jar.version = LegacyVersion.V1_7_10;
-        AnnotationNode head = annotation(M + "injection/At;", "value", "HEAD"), end = annotation(M + "injection/At;", "value", "RETURN");
-        changing("result", "(I)I", annotation("Lcom/llamalad7/mixinextras/injector/ModifyReturnValue;", "method", List.of("func_1_()I"), "at", List.of(end)), true);
-        changing("far", "(F)F", annotation(M + "injection/ModifyConstant;", "method", List.of("renderRainSnow(F)V"), "constant",
-                List.of(annotation(M + "injection/Constant;", "floatValue", 0.5F))), true);
-        changing("partial", "(F)F", annotation(M + "injection/ModifyVariable;", "method", List.of("renderRainSnow(F)V"), "at", head, "argsOnly", true), false);
-        var rows = extract();
-        for (var r : rows) assertEquals(null, r.reason(), r.name());
-        assertEquals(List.of(ER + ".func_1_()I#tail (IL" + ER + ";)I result", ER + ".func_78474_d(F)V#const:0.5 (L" + ER + ";)F ", ER + ".func_78474_d(F)V#head-variable (F)F "),
-                rows.stream().map(r -> r.site() + " " + r.desc() + " " + r.op()).toList());
-        for (String c : classes.keySet()) {
-            if (!c.startsWith(VanillaMixinHooks.PACKAGE)) continue;
-            ClassNode n = new ClassNode();
-            new ClassReader(classes.get(c)).accept(n, 0);
-            for (MethodNode m : n.methods) new Analyzer<>(new BasicVerifier()).analyze(n.name, m);
-        }
-    }
-
-    @Test
-    void theOtherVersionsReportSuchAHandler() {
-        changing("far", "(F)F", annotation(M + "injection/ModifyConstant;", "method", List.of("renderRainSnow(F)V")), false);
-        refused(extract(), "@ModifyConstant");
-    }
-
-    @Test
-    void whichParameterIsMeantMustBeCertain() {
-        jar.version = LegacyVersion.V1_7_10;
-        changing("partial", "(F)F", annotation(M + "injection/ModifyVariable;", "method", List.of("func_2_(FF)V"), "at", annotation(M + "injection/At;", "value", "HEAD"), "argsOnly", true), false);
-        refused(extract(), "one of several parameters");
-    }
-
-    /** A hook nobody would call is named instead of being listed, however many there are. */
-    @Test
-    void aHandlerWithoutAPlaceIsNamed() {
-        drawing("RETURN");
-        var rows = extract();
-        Map<String, byte[]> out = new HashMap<>();
-        var notes = VanillaMixinHooks.finish(rows, out, Set.of(MIXIN), UnaryOperator.identity(), new LinkReport(), Set.of("net/minecraft/A.a()V#head"), null, Map.of());
-        assertEquals(List.of("1 mixin handler(s) on Minecraft's own classes are not carried over: RainMixin.storm$draw (no such place in the modern game)"), notes);
-        assertEquals(Map.of(), out);
-        VanillaMixinHooks.finish(rows, out, Set.of(MIXIN), UnaryOperator.identity(), new LinkReport(), Set.of(rows.get(0).site()), null, Map.of());
-        assertTrue(out.containsKey(VanillaMixinHooks.RESOURCE));
-    }
-
-    /** A mod that writes the game's names itself often names the method alone: the one place of that method and call is meant. */
-    @Test
-    void aMethodNamedWithoutItsDescriptorIsFoundByItsPlace() {
-        jar.version = LegacyVersion.V1_7_10;
-        changing("partial", "(F)F", annotation(M + "injection/ModifyVariable;", "method", List.of("func_2_"), "at", annotation(M + "injection/At;", "value", "HEAD"), "argsOnly", true, "ordinal", 0), false);
-        changing("dry", "(I)I", annotation(M + "injection/Redirect;", "method", List.of("func_3_"),
-                "at", annotation(M + "injection/At;", "value", "INVOKE", "target", "L" + BIOME + ";func_4_(I)I")), false);
-        var rows = extract();
-        String variable = ER + ".func_2_(F)V#head-variable", call = ER + ".func_3_(II)V#replace:func_4_(I)I";
-        Map<String, byte[]> out = new HashMap<>();
-        VanillaMixinHooks.finish(rows, out, Set.of(MIXIN), UnaryOperator.identity(), new LinkReport(), Set.of(variable, call, ER + ".func_3_(II)V#head"), null, Map.of());
-        String list = new String(out.get(VanillaMixinHooks.RESOURCE), StandardCharsets.UTF_8);
-        assertEquals(List.of(variable, call), list.lines().map(l -> l.split("\t")[0]).toList());
-        assertEquals(Set.of(MIXIN + ".partial", MIXIN + ".dry"), VanillaMixinHooks.placed(rows, Set.of(variable, call), UnaryOperator.identity()));
-        assertEquals(Set.of(), VanillaMixinHooks.placed(rows, Set.of(call, ER + ".func_3_(I)V#replace:func_4_(I)I"), UnaryOperator.identity()), "two methods with that call");
-        out.clear();
-        VanillaMixinHooks.finish(rows, out, Set.of(MIXIN), UnaryOperator.identity());
-        assertEquals(Map.of(), out, "without the list of places no method is guessed");
-    }
-
-    @Test
-    void aConfigRegisteredWithoutConditionIsKnown() {
-        extract();
-        assertEquals(Set.of("storm.json"), jar.mixinConfigsAlways);
-        jar.mixinConfigsAlways.clear();
-        registration(true);
-        extract();
-        assertEquals(Set.of(), jar.mixinConfigsAlways);
-    }
-
     @Test
     void anAppliedMixinIsNotListedTwice() {
         drawing("RETURN");
@@ -449,7 +360,7 @@ class VanillaMixinHooksTest implements Opcodes {
                 + "RainMixin.storm$draw"), VanillaMixinHooks.finish(rows, new HashMap<>(), Set.of(), UnaryOperator.identity()));
     }
 
-    /** A late loader's handlers have no place at the run time (it asks early loaders only), and a config plugin decides on its own. */
+    /** Nobody asks a late loader, and a config plugin decides on its own. */
     @Test
     void aListNobodyAsksForIsNotGuessed() {
         drawing("RETURN");

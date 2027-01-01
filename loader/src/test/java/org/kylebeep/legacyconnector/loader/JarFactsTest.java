@@ -28,7 +28,6 @@ class JarFactsTest {
             ((Collection<Object>) all).add(more);
         } else if (f.getType() == String.class) f.set(of, "changed");
         else if (f.getType() == boolean.class) f.setBoolean(of, !f.getBoolean(of));
-        else if (f.getType() == int.class) f.setInt(of, f.getInt(of) + 1);
         else if (f.getType() == char.class) f.setChar(of, 's');
         else if (f.getType() == LegacyVersion.class) f.set(of, LegacyVersion.V1_12_2);
         else if (f.getType() == LegacyModDecl.class) f.set(of, new LegacyModDecl());

@@ -19,8 +19,8 @@ Per-mod results are on the [compatibility site](https://kylebeep.github.io/Legac
 | 1.3.2 | **Alpha.** Selected ModLoader / Forge 4 samples ran on a test server; no documented client playthrough ([results](Legacy-1.3.2.md)). |
 | b1.7.3 | **Alpha (server-tested).** Beta 1.7.3 ModLoader / Forge 1.0 mods in `mods/b1.7.3/` (jars or zips) are translated and their blocks, items and recipes load with their own textures, the blocks' own behaviour (placing, ticks, clicks, redstone), their tile entities and their GUIs (machines, furnaces, crafting tables as modern menus), one creative tab per mod (IndustrialCraft 2, NetherCraft, Portal Gun, RedPower, Minefactory Renewed); no entities or world generation yet ([details](Legacy-b1.7.3.md)). |
 
-Not supported (and likely never fully; the hooks of many coremods are replayed at modern places, and in 1.7.10 the mixin changes that hold whatever code a method has are applied to the layer's classes, see [Coremods](Coremods.md)): coremod transformers and mixins that patch legacy Minecraft code itself,
-the tweakers 1.12.2 manifests name. They are reported, and the rest of the mod still loads. Where a coremod only exists to change
+Not supported (and likely never fully; the hooks of many coremods are replayed at modern places, see [Coremods](Coremods.md)): coremod transformers and mixins that patch legacy Minecraft code itself,
+LaunchWrapper tweakers. They are reported, and the rest of the mod still loads. Where a coremod only exists to change
 engine behaviour that has a modern equivalent, the layer bridges the behaviour instead (Galacticraft's gravity and
 silent space are applied per dimension, see *Dimension physics* in [Bridges](Bridges.md)).
 

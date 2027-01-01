@@ -47,8 +47,6 @@ public final class MixinToggleConfigs {
     private static final String CONFIG_TOGGLES_SUFFIX = "fermiumbooter/annotations/MixinConfig$ConfigToggleContainer;";
     private static final byte[] MARKER = "fermiumbooter/annotations/MixinConfig".getBytes(StandardCharsets.US_ASCII);
     private static final byte[] QUEUE = "fermiumbooter/FermiumRegistryAPI".getBytes(StandardCharsets.US_ASCII);
-    private static final byte[] LATE_LIST = LateMixinLists1710.LOADER.getBytes(StandardCharsets.US_ASCII);
-    private static final byte[] EARLY_LIST = LateMixinLists1710.EARLY.getBytes(StandardCharsets.US_ASCII);
 
     private static volatile Path configDir;
     private static final Map<String, JarScan> JAR_SCANS = new ConcurrentHashMap<>();
@@ -59,8 +57,6 @@ public final class MixinToggleConfigs {
      */
     private static final Map<String, List<String>> TEXTS = new ConcurrentHashMap<>();
     private static final Map<String, ForgeConfigText> VALUES = new ConcurrentHashMap<>();
-    /** By jar: {@link #ownFiles} as first read in this launch, for the same reason. */
-    private static final Map<String, String> OWN_FILES = new ConcurrentHashMap<>();
 
     private MixinToggleConfigs() {}
 
@@ -74,9 +70,8 @@ public final class MixinToggleConfigs {
     record ClassToggle(String file, String category, String name, boolean defaultEnabled, String condition, String toCompare) {}
 
     /** What of a jar depends on config files: its toggle groups, its mixin classes' toggles, and the files read by code that queues configs. */
-    /** {@code names}: the short texts in the code of a jar with a mixin loader of its own, which name its config files among others. */
-    private record JarScan(List<Group> groups, List<ClassToggle> classes, List<String> queueFiles, java.util.Set<String> names) {
-        static final JarScan NONE = new JarScan(List.of(), List.of(), List.of(), java.util.Set.of());
+    private record JarScan(List<Group> groups, List<ClassToggle> classes, List<String> queueFiles) {
+        static final JarScan NONE = new JarScan(List.of(), List.of(), List.of());
     }
 
     /** One toggled field: the mixin configs it switches, and the {@code condition} its value has to meet ({@code TRUE} unless the mod names another). */
@@ -91,7 +86,6 @@ public final class MixinToggleConfigs {
         JAR_SCANS.clear();
         TEXTS.clear();
         VALUES.clear();
-        OWN_FILES.clear();
     }
 
     /** The toggle groups declared by the given classes. */
@@ -220,52 +214,7 @@ public final class MixinToggleConfigs {
             sb.append("|queue ").append(file);
             lines(file).stream().map(String::trim).filter(l -> !l.isEmpty() && !l.startsWith("#") && !l.startsWith("~")).sorted().forEach(l -> sb.append('\n').append(l));
         }
-        if (!scan.names.isEmpty()) sb.append(OWN_FILES.computeIfAbsent(jar.toAbsolutePath().toString(), k -> ownFiles(scan.names)));
         md.update(sb.toString().getBytes(StandardCharsets.UTF_8));
-    }
-
-    /**
-     * What an early or late mixin loader ({@link LateMixinLists1710}) can read before it answers: the files under {@code config/} whose name its jar's code
-     * has, with every line that sets something.
-     */
-    private static String ownFiles(java.util.Set<String> names) {
-        Path dir = configDir;
-        if (dir == null || !Files.isDirectory(dir)) return "";
-        StringBuilder sb = new StringBuilder();
-        List<Path> files;
-        try (var walk = Files.walk(dir, 3)) {
-            files = walk.filter(p -> {
-                String file = p.getFileName().toString();
-                int dot = file.lastIndexOf('.');
-                return dot > 0 && List.of("cfg", "conf", "properties", "json", "toml", "txt").contains(file.substring(dot + 1))
-                        && (names.contains(file) || names.contains(file.substring(0, dot))) && Files.isRegularFile(p) && p.toFile().length() < 512 * 1024;
-            }).sorted().toList();
-        } catch (IOException | RuntimeException e) {
-            return ""; // an unreadable folder: as without files
-        }
-        for (Path p : files) {
-            sb.append("|list ").append(dir.relativize(p).toString().replace('\\', '/'));
-            readLines(p).stream().map(String::trim).filter(l -> !l.isEmpty() && !l.startsWith("#") && !l.startsWith("~")).sorted().forEach(l -> sb.append('\n').append(l));
-        }
-        return sb.toString();
-    }
-
-    /** The texts of a class's constants that can be the name of a file (its last part). */
-    private static void fileNames(byte[] bytes, java.util.Set<String> out) {
-        ClassReader reader;
-        try {
-            reader = new ClassReader(bytes);
-        } catch (RuntimeException e) {
-            return; // no class file this reader knows: nothing of the mod's own list
-        }
-        char[] buffer = new char[reader.getMaxStringLength()];
-        for (int i = 1; i < reader.getItemCount(); i++) {
-            int at = reader.getItem(i);
-            if (at == 0 || reader.readByte(at - 1) != 8) continue; // CONSTANT_String
-            String s = reader.readUTF8(at, buffer);
-            s = s.substring(Math.max(s.lastIndexOf('/'), s.lastIndexOf('\\')) + 1);
-            if (s.length() > 1 && s.length() <= 64) out.add(s);
-        }
     }
 
     private static JarScan scanJar(Path jar) {
@@ -273,8 +222,7 @@ public final class MixinToggleConfigs {
             boolean rootJson = zip.stream().anyMatch(e -> !e.isDirectory() && e.getName().indexOf('/') < 0 && e.getName().endsWith(".json"));
             if (!rootJson) return JarScan.NONE;
             List<ClassNode> nodes = new ArrayList<>();
-            boolean queues = false, lists = false;
-            java.util.Set<String> names = new java.util.HashSet<>();
+            boolean queues = false;
             for (var it = zip.entries().asIterator(); it.hasNext(); ) {
                 ZipEntry e = it.next();
                 if (e.isDirectory() || !e.getName().endsWith(".class") || e.getSize() > 4 * 1024 * 1024) continue;
@@ -283,8 +231,6 @@ public final class MixinToggleConfigs {
                     bytes = in.readAllBytes();
                 }
                 if (!queues && !e.getName().startsWith("fermiumbooter/") && contains(bytes, QUEUE)) queues = true;
-                if (!lists && !e.getName().startsWith("com/gtnewhorizon/gtnhmixins/")) lists = contains(bytes, EARLY_LIST) || contains(bytes, LATE_LIST);
-                fileNames(bytes, names); // (only jars with a mixin config beside their packages come here)
                 if (!contains(bytes, MARKER)) continue;
                 ClassNode node = new ClassNode();
                 new ClassReader(bytes).accept(node, ClassReader.SKIP_CODE | ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
@@ -298,8 +244,7 @@ public final class MixinToggleConfigs {
                 if (queues && config != null && value(config, "name") instanceof String s && !files.contains(s)) files.add(s);
             }
             List<Group> groups = scan(nodes);
-            return groups.isEmpty() && classes.isEmpty() && files.isEmpty() && !lists ? JarScan.NONE
-                    : new JarScan(groups, classes, files, lists ? names : java.util.Set.of());
+            return groups.isEmpty() && classes.isEmpty() && files.isEmpty() ? JarScan.NONE : new JarScan(groups, classes, files);
         } catch (IOException | RuntimeException e) {
             return JarScan.NONE;
         }

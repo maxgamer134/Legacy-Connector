@@ -76,13 +76,9 @@ public final class LegacyCoreModTransformers {
     }
 
     private MixinQueue mixinQueue;
-    private LateMixinLists1710 lateMixins;
 
     /** Asks the mods of this set which of their mixins apply; null for an empty set and versions other than 1.12.2. */
     public MixinQueue mixinQueue() { return mixinQueue; }
-
-    /** Asks 1.7.10 mods' late mixin loaders; null for another API flavour, or when nothing of the set runs before the translation. */
-    public LateMixinLists1710 lateMixins() { return lateMixins; }
 
     /** The classes this set's frame computations merge (its own launch class loader); null for an empty set. */
     private CompatClassWriter.Frames frames;
@@ -297,13 +293,8 @@ public final class LegacyCoreModTransformers {
             List<StaticRegistration> found = staticTransformerRegistrations(j.path);
             if (!found.isEmpty()) selfRegistered.put(j, found);
         }
-        // tweakers the manifests name, in FML's order: by TweakOrder, else as the jars were found
-        List<LegacyJar> tweaked = legacy.stream().filter(j -> j.ownTweaker() != null).sorted(Comparator.comparingInt(j -> j.tweakOrder)).toList();
-        // jars that need the class loader only: the code that lists their mixins is asked over it
-        LegacyJar asking = !coremods.isEmpty() || !tweaked.isEmpty() || !selfRegistered.isEmpty() || api != LegacyVersion.V1_7_10 ? null
-                : legacy.stream().filter(j -> j.version == api && LateMixinLists1710.asks(j.path)).findFirst().orElse(null);
-        if (coremods.isEmpty() && tweaked.isEmpty() && selfRegistered.isEmpty() && asking == null) return empty();
-        LegacyVersion lead = (!coremods.isEmpty() ? coremods.get(0) : !tweaked.isEmpty() ? tweaked.get(0) : asking != null ? asking : selfRegistered.keySet().iterator().next()).version;
+        if (coremods.isEmpty() && selfRegistered.isEmpty()) return empty();
+        LegacyVersion lead = (coremods.isEmpty() ? selfRegistered.keySet().iterator().next() : coremods.get(0)).version;
         LegacyStdout.install(); // their raw prints become log lines, as under FML (launchers read the console as log events)
         try {
             Path apiJar = cacheDir.resolve(apiJarName(api));
@@ -324,7 +315,6 @@ public final class LegacyCoreModTransformers {
             if (fml instanceof ShimLoader shim) {
                 java.util.Set<Path> running = new java.util.LinkedHashSet<>();
                 for (LegacyJar j : coremods) running.add(j.path);
-                for (LegacyJar j : tweaked) running.add(j.path);
                 for (LegacyJar j : selfRegistered.keySet()) running.add(j.path);
                 shim.modJars = List.copyOf(running);
             }
@@ -541,29 +531,6 @@ public final class LegacyCoreModTransformers {
                     for (Transformer transformer : l.transformers()) bootstrapAdd.invoke(lcl, transformer.instance());
                 } else bootstrapCancel.invoke(lcl, bootstrapPermit);
             }
-            for (LegacyJar jar : tweaked) {
-                String tweakerClass = jar.ownTweaker();
-                var permit = new java.util.concurrent.atomic.AtomicBoolean(true);
-                Loaded l = timed(tweakerClass, jar, lcl, () -> {
-                    bootstrapBegin.invoke(lcl, permit);
-                    Map<Object, Object> properties = new HashMap<>(System.getProperties());
-                    try {
-                        runTweaker(Class.forName(tweakerClass, true, lcl).getDeclaredConstructor().newInstance(), gameDir, lcl);
-                        List<Transformer> created = new ArrayList<>();
-                        for (Object instance : newlyRegistered(registered, lcl, collected)) {
-                            created.add(new Transformer(instance.getClass().getName(), instance, jar.tweakOrder > 1000, jar.version.id(), jar.path, srgSources.get(jar), mcpSources.get(jar), false));
-                        }
-                        return new Loaded(jar.fileName(), created);
-                    } finally {
-                        forgetProperties(properties, tweakerClass);
-                        bootstrapEnd.invoke(lcl);
-                    }
-                });
-                if (l != null) {
-                    loaded.add(l);
-                    for (Transformer transformer : l.transformers()) bootstrapAdd.invoke(lcl, transformer.instance());
-                } else bootstrapCancel.invoke(lcl, permit);
-            }
             // This bootstrap reproduces the 1.7.10 AE2 rv3 integration transformer's
             // pre-init config, not the unrelated 1.12.2 AE2 coremod API.
             if (api == LegacyVersion.V1_7_10) Ae2CoremodConfig.prepare(lcl, gameDir);
@@ -661,10 +628,6 @@ public final class LegacyCoreModTransformers {
                 @SuppressWarnings("unchecked")
                 UnaryOperator<byte[]> definer = (UnaryOperator<byte[]>) lclClass.getField("mcc$definer").get(null);
                 result.mixinQueue = new MixinQueue(lcl, (name, bytes) -> definer.apply(result.apply(name.replace('.', '/'), bytes)));
-            } else if (api == LegacyVersion.V1_7_10) {
-                @SuppressWarnings("unchecked")
-                UnaryOperator<byte[]> definer = (UnaryOperator<byte[]>) lclClass.getField("mcc$definer").get(null);
-                result.lateMixins = new LateMixinLists1710(lcl, (name, bytes) -> definer.apply(result.apply(name.replace('.', '/'), bytes)));
             }
             result.handedOut = handedOut;
             result.mixed132 = mixed132(legacy);
@@ -744,20 +707,6 @@ public final class LegacyCoreModTransformers {
             m.setAccessible(true);
             m.invoke(tweaker, loader);
             return;
-        }
-    }
-
-    /**
-     * Takes back the system properties a tweaker's own package names (they start with it): it is run a second time for the running game
-     * ({@code CoreModPlugins}), and must find the state it found in the original.
-     */
-    private static void forgetProperties(Map<Object, Object> before, String tweaker) {
-        int dot = tweaker.lastIndexOf('.');
-        if (dot <= 0) return;
-        for (String name : System.getProperties().stringPropertyNames()) {
-            if (!name.startsWith(tweaker.substring(0, dot + 1))) continue;
-            if (before.get(name) instanceof String old) System.setProperty(name, old);
-            else System.clearProperty(name);
         }
     }
 

@@ -85,14 +85,6 @@ class CoremodSitesHeadsTest {
             return amount * 2;
         }
 
-        public static void primed(legacyconnector.v1_7_10.net.minecraft.entity.monster.EntityCreeper creeper, String sound, float volume, float pitch, EntityLivingBase self) {
-            TOLD.add("primed " + sound + " " + volume + " " + pitch + " " + (creeper == self));
-        }
-
-        public static float healedAlone(float amount) {
-            return amount * 3;
-        }
-
         public static boolean stays(World world, int x, int y, int z) {
             return y == 70;
         }
@@ -283,18 +275,6 @@ class CoremodSitesHeadsTest {
     void theAmountHealedIsTheHooks() throws Exception {
         with(CoremodSitesHeads.HEAL_AMOUNT, "heal", "(Lnet/minecraft/entity/EntityLivingBase;F)F", "",
                 () -> assertEquals(6F, CoremodSitesHeads.HEAL_AMOUNT.modify(2, null, null, 3F)));
-        with(CoremodSitesHeads.HEAL_AMOUNT, "healedAlone", "(F)F", "", () -> assertEquals(9F, CoremodSitesHeads.HEAL_AMOUNT.modify(2, null, null, 3F)));
-    }
-
-    /** A mixin's replacement of the call gets the call's values, then the object it is made in. */
-    @Test
-    void theFuseSoundIsTheHooks() throws Exception {
-        var creeper = org.kylebeep.legacyconnector.Allocated.of(legacyconnector.v1_7_10.net.minecraft.entity.monster.EntityCreeper.class);
-        String type = "Lnet/minecraft/entity/monster/EntityCreeper;";
-        with(CoremodSitesMobs.CREEPER_PRIMED, "primed", "(" + type + "Ljava/lang/String;FFLnet/minecraft/entity/EntityLivingBase;)V", "",
-                () -> assertTrue(CoremodSitesMobs.CREEPER_PRIMED.stands(creeper, "creeper.primed", 1F, 0.5F, creeper)));
-        assertEquals(List.of("primed creeper.primed 1.0 0.5 true"), TOLD);
-        assertFalse(CoremodSitesMobs.creeperPrimed(creeper, 1F, 0.5F), "without a hook the game's sound is played");
     }
 
     @Test
