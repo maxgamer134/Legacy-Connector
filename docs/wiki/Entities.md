@@ -213,6 +213,12 @@ loading. A capability entry counts as a missing mod's when nothing is attached u
 no namespaced names: the layer notes which keys each id wrote, so data saved before the layer noted them is not put aside. A copy put aside is dropped
 as soon as the property is there and saves (a property registered late, on join or first use, is never read back, as in Forge).
 
+An entity of a 1.7.10 or 1.12.2 mod whose tick fails 200 times in a row on the server is not removed: it stands still for the rest of the session and is tried
+again at the next start (`core/StoppedTicks`; one line in the log and in the report with mod, kind and place). Meanwhile no code of the mod runs in its tick: it
+does not move, go through portals or update its boss bar. It is saved as ever, can be hit, dies, and despawns by its usual rules. A shot that stands still goes
+after 1200 ticks. A block entity that fails stops ticking too and keeps its data. An entity of 1.12.2 whose `entityInit` failed is saved as it was loaded until
+it has ticked once without a failure (`UnreadEntityNbt`).
+
 Block entities, chunks and item stacks live on as one object: what they read for a missing mod is written again with the rest. Levels keep every entry.
 Not covered: the player hook data of 1.6.4 and older, and whole blocks, items and entities of a missing mod (NeoForge drops unknown registry entries;
 for 1.7.10 to 1.15.2 mods the player is asked before the world opens, see `WorldQuestion`).

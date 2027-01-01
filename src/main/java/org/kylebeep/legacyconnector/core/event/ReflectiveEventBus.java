@@ -654,6 +654,11 @@ public final class ReflectiveEventBus {
         return l.owner instanceof Class<?> c ? c : l.owner.getClass();
     }
 
+    /** Whose data a listener reads from and writes into a chunk; one of the layer's own listeners stands for several mods. */
+    private static String saverName(Listener l) {
+        return l.owner == null || DeadClass.layer(ownerClass(l).getName()) ? "a mod of an older version" : org.kylebeep.legacyconnector.core.degraded.DegradedOwners.of(ownerClass(l));
+    }
+
     /** Runs one listener, the {@code index}th of the event's {@code targets}; {@code hud} is the hook for an event of the screen, else null. */
     private void dispatch(Listener l, List<Listener> targets, int index, Object event, Class<?> eventClass, HudHook hud, boolean canceledBefore) {
         Object previousOwner = l.ownerToken == null ? null : adapter.enter(l.ownerToken, l.eventType, event);
@@ -663,6 +668,8 @@ public final class ReflectiveEventBus {
             if (TRACE_HANDLERS != null && l.name.contains(TRACE_HANDLERS) && traceCount++ < 60) {
                 LOG.info("[{}] Legacy handler {} runs for {}", name, l.name, eventClass.getName());
             }
+            if (event instanceof org.kylebeep.legacyconnector.core.ChunkReadGuard.Writes) org.kylebeep.legacyconnector.core.ChunkReadGuard.turn(saverName(l));
+            if (event instanceof org.kylebeep.legacyconnector.core.ChunkReadGuard.Reads) org.kylebeep.legacyconnector.core.ChunkReadGuard.asks();
             l.handle.invoke(event);
             if (!STREAKS.isEmpty()) {
                 var streak = STREAKS.get(l.name);
@@ -683,6 +690,8 @@ public final class ReflectiveEventBus {
             if (own != null) own.failed(event, targets.stream().map(ReflectiveEventBus::view).toList(), index, t);
             // A handler that fails every tick would flood the log (and the disk) in seconds: say so a few times.
             org.kylebeep.legacyconnector.core.degraded.Ledgers.swallowed("legacy event handler " + l.name + " for " + eventClass.getSimpleName(), l.owner, t);
+            // never taken off the list: its mod would go on saving, and write an empty start over the data of every chunk after that
+            if (event instanceof org.kylebeep.legacyconnector.core.ChunkReadGuard.Reads && org.kylebeep.legacyconnector.core.ChunkReadGuard.failed(saverName(l), l.owner != null && !DeadClass.layer(ownerClass(l).getName()), t)) return;
             String dead = DeadClass.of(t);
             // a listener of the layer may serve several mods (world extensions, ModLoaderMP): it goes by the rule for repeated failures below
             if (dead != null && !(l.owner != null && DeadClass.layer(ownerClass(l).getName()))) {

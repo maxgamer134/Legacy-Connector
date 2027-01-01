@@ -22,6 +22,21 @@ public final class InPlaceMods {
         return org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime.modIds().contains(namespace);
     }
 
+    /** {@link #isInPlaceNamespace}, and the namespace of the content of a mod whose own id is another one here (one that is renamed because its id is reserved). */
+    public static boolean isContentNamespace(String namespace) {
+        if (isInPlaceNamespace(namespace)) return true;
+        java.util.Set<String> all = contentNamespaces;
+        if (all == null) {
+            var mods = net.neoforged.fml.ModList.get();
+            if (mods == null) return false; // not known yet: do not keep the answer
+            contentNamespaces = all = org.kylebeep.legacyconnector.v1_20_1.migrate.MissingMappings1201.contentNamespaces(
+                    org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime.modIds(), legacyconnector.v1_20_1.ForgeApi1201::originalNamespace, mods::isLoaded);
+        }
+        return all.contains(namespace);
+    }
+
+    private static volatile java.util.Set<String> contentNamespaces;
+
     public static boolean isInPlace(ResourceLocation id) {
         return id != null && isInPlaceNamespace(id.getNamespace());
     }

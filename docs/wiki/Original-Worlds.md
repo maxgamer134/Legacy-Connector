@@ -142,8 +142,9 @@ Written, as it was, to `legacyconnector/original-kept/<namespace>/<dimension>/c.
 when its conversion failed.
 
 **Installing the missing mod later** gives a chunk back its kept blocks, with their block entities, where the place is still air, and its kept
-entities (`core/original/OriginalKept`). That happens as the chunk is read; once it has loaded it is saved and the entries move to `restored` in the
-kept file, so they come back once. A block whose place has been built on stays in the file.
+entities (`core/original/OriginalKept`). That happens as the chunk is read. An entry moves to `restored` in the kept file only once the world has it on
+disk, so it comes back exactly once, also when the game stops in between: a chunk carries the number of the last giving it was saved with (attachment
+`kept_given`), and an entity counts from the first save that holds it, or the first save after it was gone. A block whose place has been built on stays in the file.
 
 **Items** stay in the world: a stack with no item here is a `legacyconnector:original_item` holding the whole old stack (`MissingModItem`), wherever
 it is moved. It becomes the mod's item when the player, entity or chunk that holds it is loaded with the mod installed.
