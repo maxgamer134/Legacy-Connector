@@ -25,7 +25,7 @@ wait 40
 expect ^recipes true true$ :: (function(){var M=Java.type('com.supermartijn642.rechiseled.chiseling.ChiselingRecipeManagerImpl');var n=function(client){try{return ''+(M.get(client).getAllRecipes().size()>20);}catch(e){return 'none';}};return 'recipes '+n(false)+' '+n(true);})()
 expect ^places true true$ :: (function(){var L=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesLimits1122').REGISTRIES_POSTED,C=Java.type('org.kylebeep.legacyconnector.v1_12_2.client.CoremodClientTicks1122').WORLD_SET;return 'places '+(L.active()&&L.failureCount()==0)+' '+(C.active()&&C.failureCount()==0);})()
 expect ^held true true 0$ :: (function(){var H=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesJoin').HELD_1122;return 'held '+H.listed()+' '+H.active()+' '+H.failureCount();})()
-use
+useitem
 wait 20
 js (function(){LCIN=function(){var i=mc.player.containerMenu.slots.get(0).getItem();return 'in the window '+i.getCount()+' '+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(i.getItem());};LCMOVE=function(what){mc.executeBlocking(function(){var m=mc.player.containerMenu,n=-1;for(var i=0;i<m.slots.size();i++){var t=m.slots.get(i).getItem();if(n<0&&!t.isEmpty()&&(what==null?i==0:Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(t.getItem()).toString()==what))n=i;}if(n>=0)mc.gameMode.handleInventoryMouseClick(m.containerId,n,0,Java.type('net.minecraft.world.inventory.ClickType').QUICK_MOVE,mc.player);});return 'moved';};LCMOVE('minecraft:stone');return 'ready';})()
 wait 20
@@ -39,7 +39,7 @@ js LCID=String(LCIN()).split(' ')[4]; LCMOVE(null)
 wait 20
 js mc.setScreen(null); mc.player.closeContainer()
 cmd /tp @s 0.5 -60 0.5 0 35
-js (function(){var inv=mc.player.getInventory();for(var i=0;i<9;i++)if(Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(inv.getItem(i).getItem()).toString()==LCID)inv.selected=i;return LCID+' in hand '+inv.selected;})()
+js (function(){var inv=mc.player.getInventory();for(var i=35;i>=0;i--)if(Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(inv.getItem(i).getItem()).toString()==LCID){if(i<9)inv.selected=i;else mc.gameMode.handlePickItem(i);break;}return LCID+' in hand '+inv.selected;})()
 wait 10
 useat 0 -61 3
 wait 20
@@ -56,7 +56,7 @@ cmd /item replace entity @s hotbar.1 with minecraft:stone 16
 cmd /tp @s 0.5 -60 0.5 0 -40
 slot 0
 wait 20
-use
+useitem
 wait 20
 js LCMOVE('minecraft:stone')
 wait 20
