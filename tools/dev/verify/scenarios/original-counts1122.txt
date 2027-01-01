@@ -14,8 +14,7 @@ wait 200
 open counts-made
 wait 60
 expect ^COUNTS magicmap 1 mazemap 1 map 1$ :: C63.counts("original-forge1122counts")
-cmd /gamemode creative @s
-cmd /tp @s 8192 150 8
+expect ^AT 8192$ :: C63.go(8192)
 wait 80
 js C63.hold("magicmap")
 slot 0
@@ -38,6 +37,6 @@ expect ^MADE map 2 new$ :: C63.made("map")
 shot original-counts1122-made
 reload
 wait 60
-expect ^KEPT magicmap 3 of 3 apart true as noted true$ :: C63.kept("magicmap",3)
-expect ^KEPT mazemap 3 of 3 apart true as noted true$ :: C63.kept("mazemap",3)
-expect ^KEPT map 3 of 3 apart true as noted true$ :: C63.kept("map",3)
+expect ^KEPT magicmap 3 of 3: 0 0, 4096 0, others as noted true$ :: C63.kept("magicmap",3)
+expect ^KEPT mazemap 3 of 3: 0 0, 4096 0, others as noted true$ :: C63.kept("mazemap",3)
+expect ^KEPT map 3 of 3: 0 0, 4096 0, others as noted true$ :: C63.kept("map",3)

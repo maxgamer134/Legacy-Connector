@@ -6,8 +6,7 @@ failures: all
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/counts063.js").normalize().toAbsolutePath())); C63.v="1.12.2"; "loaded"
 wait 40
 expect ^CAME true$ :: C63.came()
-cmd /gamemode creative @s
-cmd /tp @s 20480 150 8
+expect ^AT 20480$ :: C63.go(20480)
 wait 80
 js C63.hold("magicmap")
 slot 0
@@ -27,13 +26,13 @@ wait 5
 useitem
 wait 20
 expect ^MADE map 5 new$ :: C63.made("map")
-expect ^KEPT magicmap 6 of 6 apart true as noted true$ :: C63.kept("magicmap",6)
-expect ^KEPT mazemap 6 of 6 apart true as noted true$ :: C63.kept("mazemap",6)
-expect ^KEPT map 6 of 6 apart true as noted true$ :: C63.kept("map",6)
+expect ^KEPT magicmap 6 of 6: 0 0, 4096 0, others as noted true$ :: C63.kept("magicmap",6)
+expect ^KEPT mazemap 6 of 6: 0 0, 4096 0, others as noted true$ :: C63.kept("mazemap",6)
+expect ^KEPT map 6 of 6: 0 0, 4096 0, others as noted true$ :: C63.kept("map",6)
 shot counts1122-made-again
 restart
 wait 40
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/counts063.js").normalize().toAbsolutePath())); C63.v="1.12.2"; "loaded"
-expect ^KEPT magicmap 6 of 6 apart true as noted true$ :: C63.kept("magicmap",6)
-expect ^KEPT mazemap 6 of 6 apart true as noted true$ :: C63.kept("mazemap",6)
-expect ^KEPT map 6 of 6 apart true as noted true$ :: C63.kept("map",6)
+expect ^KEPT magicmap 6 of 6: 0 0, 4096 0, others as noted true$ :: C63.kept("magicmap",6)
+expect ^KEPT mazemap 6 of 6: 0 0, 4096 0, others as noted true$ :: C63.kept("mazemap",6)
+expect ^KEPT map 6 of 6: 0 0, 4096 0, others as noted true$ :: C63.kept("map",6)

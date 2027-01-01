@@ -107,21 +107,26 @@ C63 = (function () {
             return 'MADE ' + key + ' ' + n + (o.had[n] ? ' A SECOND TIME' : ' new');
         });
     };
-    /** Every map from number 0 on is there, each with a place of its own, and those that were noted have the place they were made with. */
+    /** Every map from number 0 on is there: the original's two where it made them, and those that were noted with the place they were made with. */
     o.kept = function (key, count) {
         return call(function () {
-            var seen = {}, there = 0, apart = true, same = true, c = notes(), all = [];
+            var there = 0, same = true, c = notes(), all = [];
             for (var n = 0; n < count; n++) {
                 var at = centre(key, n);
-                all.push(n + ': ' + at);
-                if (at === null) continue;
-                there++;
-                if (seen[at]) apart = false;
-                seen[at] = true;
-                if (c[key + '_' + n] !== undefined && c[key + '_' + n] !== at) same = false;
+                all.push(at);
+                if (at !== null) there++;
+                if (n > 1 && (c[key + '_' + n] === undefined || c[key + '_' + n] !== at)) same = false;
             }
             log.info('C63 ' + key + ' ' + all.join(', '));
-            return 'KEPT ' + key + ' ' + there + ' of ' + count + ' apart ' + apart + ' as noted ' + same;
+            return 'KEPT ' + key + ' ' + there + ' of ' + count + ': ' + all[0] + ', ' + all[1] + ', others as noted ' + same;
+        });
+    };
+    /** An original world allows no commands. */
+    o.go = function (x) {
+        return call(function (p) {
+            p.setGameMode(Java.type('net.minecraft.world.level.GameType').CREATIVE);
+            p.teleportTo(x + 0.5, 150, 8.5);
+            return 'AT ' + p.getBlockX();
         });
     };
     /** World data named after a class of the game, as release 0.6.3 stored it: under the name the class has in this layer. */

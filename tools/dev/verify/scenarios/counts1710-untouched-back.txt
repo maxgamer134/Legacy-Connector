@@ -6,8 +6,7 @@ failures: all
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/counts063.js").normalize().toAbsolutePath())); C63.v="1.7.10"; "loaded"
 wait 40
 expect ^CAME true$ :: C63.came()
-cmd /gamemode creative @s
-cmd /tp @s 12288 150 8
+expect ^AT 12288$ :: C63.go(12288)
 wait 80
 js C63.hold("magicmap")
 slot 0
@@ -31,8 +30,7 @@ expect ^LATER 200$ :: C63.later()
 restart
 wait 40
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/counts063.js").normalize().toAbsolutePath())); C63.v="1.7.10"; "loaded"
-cmd /gamemode creative @s
-cmd /tp @s 16384 150 8
+expect ^AT 16384$ :: C63.go(16384)
 wait 80
 js C63.hold("magicmap")
 slot 0

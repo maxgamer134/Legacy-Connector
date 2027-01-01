@@ -9,8 +9,7 @@ js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenari
 wait 40
 expect ^CAME true$ :: C63.came()
 expect ^PLACES 200 original 100$ :: C63.places()
-cmd /gamemode creative @s
-cmd /tp @s 20480 150 8
+expect ^AT 20480$ :: C63.go(20480)
 wait 80
 js C63.hold("magicmap")
 slot 0
@@ -30,9 +29,9 @@ wait 5
 useitem
 wait 20
 expect ^MADE map 4 new$ :: C63.made("map")
-expect ^KEPT magicmap 5 of 5 apart true as noted true$ :: C63.kept("magicmap",5)
-expect ^KEPT mazemap 5 of 5 apart true as noted true$ :: C63.kept("mazemap",5)
-expect ^KEPT map 5 of 5 apart true as noted true$ :: C63.kept("map",5)
+expect ^KEPT magicmap 5 of 5: 0 0, 4096 0, others as noted true$ :: C63.kept("magicmap",5)
+expect ^KEPT mazemap 5 of 5: 10 10, 4106 10, others as noted true$ :: C63.kept("mazemap",5)
+expect ^KEPT map 5 of 5: 0 0, 4096 0, others as noted true$ :: C63.kept("map",5)
 shot counts1710-untouched-again
 expect ^PACK$ :: C63.pack()
 reload
@@ -44,7 +43,7 @@ expect ^COPY game 64 mod 30016 examplemod:caves more false$ :: C63.shown()
 restart
 wait 40
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/counts063.js").normalize().toAbsolutePath())); C63.v="1.7.10"; "loaded"
-expect ^KEPT magicmap 5 of 5 apart true as noted true$ :: C63.kept("magicmap",5)
-expect ^KEPT mazemap 5 of 5 apart true as noted true$ :: C63.kept("mazemap",5)
-expect ^KEPT map 5 of 5 apart true as noted true$ :: C63.kept("map",5)
+expect ^KEPT magicmap 5 of 5: 0 0, 4096 0, others as noted true$ :: C63.kept("magicmap",5)
+expect ^KEPT mazemap 5 of 5: 10 10, 4106 10, others as noted true$ :: C63.kept("mazemap",5)
+expect ^KEPT map 5 of 5: 0 0, 4096 0, others as noted true$ :: C63.kept("map",5)
 expect ^COPY game 64 mod 30016 examplemod:caves more false$ :: C63.shown()
