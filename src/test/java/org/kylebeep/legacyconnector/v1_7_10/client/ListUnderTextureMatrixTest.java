@@ -42,6 +42,7 @@ class ListUnderTextureMatrixTest {
             RenderContext.matrixMode(GL_TEXTURE);
             RenderContext.pop();
             RenderContext.matrixMode(GL_MODELVIEW);
+            renderThreadField().set(null, renderThread); // the end of a frame sets real GL state on that thread, and there is no context
             RenderContext.end();
         } finally {
             renderThreadField().set(null, renderThread);
