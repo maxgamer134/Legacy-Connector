@@ -136,3 +136,4 @@ lucraft635-accelerator
 lucraft635-blade-jei
 unreadchunk1144-land
 unreadchunk1122-seals
+coloured-names
