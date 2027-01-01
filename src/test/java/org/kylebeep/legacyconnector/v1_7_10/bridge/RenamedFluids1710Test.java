@@ -1,5 +1,6 @@
 package org.kylebeep.legacyconnector.v1_7_10.bridge;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
@@ -21,6 +22,17 @@ class RenamedFluids1710Test {
         FluidBridge.RENAMED.remove("sap");
         FluidBridge.RENAMED.remove("lava");
         FluidBridge.RENAMED.remove("gone");
+    }
+
+    /** Asked before the fluids register (a mod's own start, or a game whose only old jar is a library). */
+    @Test
+    void waterAndLavaAreThemselvesFromTheStart() {
+        var water = legacyconnector.v1_7_10.net.minecraftforge.fluids.FluidRegistry.WATER;
+        assertSame(water, FluidBridge.legacyFor(Fluids.WATER));
+        assertSame(legacyconnector.v1_7_10.net.minecraftforge.fluids.FluidRegistry.LAVA, FluidBridge.legacyFor(Fluids.LAVA));
+        var modern = FluidBridge.toModern(new legacyconnector.v1_7_10.net.minecraftforge.fluids.FluidStack(water, 250));
+        assertSame(Fluids.WATER, modern.getFluid());
+        assertEquals(250, modern.getAmount());
     }
 
     @Test

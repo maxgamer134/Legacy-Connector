@@ -61,6 +61,12 @@ public final class FluidBridge {
     /** The legacy name of each modern fluid in {@link #MODERN} (the first one registered under it). */
     private static final Map<Fluid, String> NAMES = new java.util.IdentityHashMap<>();
 
+    // the game's own two are known from the start: a mod that asks for water while it loads, before register(), would otherwise get a second fluid for it
+    static {
+        MODERN.put("water", net.minecraft.world.level.material.Fluids.WATER);
+        MODERN.put("lava", net.minecraft.world.level.material.Fluids.LAVA);
+    }
+
     private FluidBridge() {}
 
     /** The modern fluid of every registered legacy fluid, by legacy name (a copy). */
@@ -72,14 +78,6 @@ public final class FluidBridge {
     public static synchronized void register() {
         for (var e : FluidRegistry.getRegisteredFluids().entrySet()) {
             String name = e.getKey();
-            if (name.equals("water")) {
-                MODERN.put(name, net.minecraft.world.level.material.Fluids.WATER);
-                continue;
-            }
-            if (name.equals("lava")) {
-                MODERN.put(name, net.minecraft.world.level.material.Fluids.LAVA);
-                continue;
-            }
             if (MODERN.containsKey(name)) continue;
             try {
                 var legacy = e.getValue();
