@@ -224,23 +224,26 @@ public final class Harvest1165 {
     }
 
     /**
-     * Forge 36's {@code ForgeHooks.canHarvestBlock} for the held stack's own {@code getHarvestLevel} override: on a block that requires a tool and has a
-     * harvest tool, a level of 0 or more decides against the block's harvest level. Null when that rule does not decide (no override, no harvest tool, a
-     * negative level): the item's correct-tool answer stays, as Forge 36 fell back to {@code canHarvestBlock(stack, state)}.
+     * Forge 36's {@code ForgeHooks.canHarvestBlock} for a stack that has tool types or a {@code getHarvestLevel} of its own: on a block that requires a tool
+     * and has a harvest tool (of the game or a mod's own type, which no mining tag stands for), a level of 0 or more decides against the block's harvest
+     * level, and the item is not asked whether it is the correct tool. Null when that rule does not decide (no such item, no harvest tool, a negative
+     * level): the item's correct-tool answer stays, as Forge 36 fell back to {@code canHarvestBlock(stack, state)}.
      */
-    static Boolean ownLevelHarvests(ItemStack stack, Player player, BlockState state) {
+    static Boolean levelHarvests(ItemStack stack, Player player, BlockState state) {
         if (stack.isEmpty() || !state.requiresCorrectToolForDrops()) return null;
         Item item = stack.getItem();
-        if (override(item.getClass(), "getHarvestLevel", int.class, ItemStack.class, ToolType1165.class, Player.class, BlockState.class) == null) return null;
+        if (tools(item) == null && override(item.getClass(), "getHarvestLevel", int.class, ItemStack.class, ToolType1165.class, Player.class, BlockState.class) == null) return null;
         ToolType1165 tool = getHarvestTool(state);
         if (tool == null) return null;
         int level = getHarvestLevel(item, stack, tool, player, state);
-        return level < 0 ? null : level >= getHarvestLevel(state);
+        if (level < 0) return null;
+        // a block that names no level has tier tags, and those know tiers above 1.16's
+        return level >= getHarvestLevel(state) && (harvest(state.getBlock()) != null || answersByState(state.getBlock()) || !state.is(incorrectFor(level)));
     }
 
     /** Game bus listener of the runtime, first in line: other mods' listeners see Forge 36's answer, as they did there. */
     public static void onHarvestCheck(net.neoforged.neoforge.event.entity.player.PlayerEvent.HarvestCheck event) {
-        Boolean own = ownLevelHarvests(event.getEntity().getMainHandItem(), event.getEntity(), event.getTargetBlock());
+        Boolean own = levelHarvests(event.getEntity().getMainHandItem(), event.getEntity(), event.getTargetBlock());
         if (own == null) own = stateHarvests(event.getEntity().getMainHandItem(), event.getEntity(), event.getTargetBlock(), event.canHarvest());
         if (own != null) event.setCanHarvest(own);
     }
@@ -253,6 +256,17 @@ public final class Harvest1165 {
                     || override(type, "isToolEffective", boolean.class, BlockState.class, ToolType1165.class) != null;
         }
     };
+
+    /** Whether the block names a tool type of a mod's own, which has no mining tag; its tools are found by asking. */
+    private static boolean namesOwnType(Block block) {
+        Harvest h = harvest(block);
+        return h != null && h.tool() != null && mineable(h.tool()) == null;
+    }
+
+    /** {@link #stateSpeed} where the tags cannot say it: {@link #answersByState}, or a tool type of a mod's own. */
+    public static float speed(ItemStack stack, BlockState state, float now) {
+        return answersByState(state.getBlock()) || namesOwnType(state.getBlock()) ? stateSpeed(stack, state, now) : now;
+    }
 
     /** Whether the block's class answers its tool, its level or {@code isToolEffective} itself: by the state, which the mining tags cannot say. */
     public static boolean answersByState(Block block) {
@@ -292,7 +306,7 @@ public final class Harvest1165 {
     }
 
     /**
-     * Forge 36's {@code ToolItem.getDestroySpeed} for a block that {@link #answersByState}: the tier's speed when one of the stack's types is effective on
+     * Forge 36's {@code ToolItem.getDestroySpeed} for a block the tags do not describe ({@link #speed}): the tier's speed when one of the stack's types is effective on
      * the state, when the block is in the item's set, or for the material a pickaxe or an axe digs anyway; else 1. {@code now} stays for an item without
      * tool types and for one that answers its speed itself.
      */

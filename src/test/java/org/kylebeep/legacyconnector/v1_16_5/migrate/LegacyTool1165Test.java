@@ -65,11 +65,14 @@ class LegacyTool1165Test {
 
     /** An item outside registration: the item registry is open only for the constructor call, then is as it was. */
     private static <T extends Item> T item(java.util.function.Supplier<T> make) throws Exception {
+        return made(BuiltInRegistries.ITEM, make);
+    }
+
+    private static <T> T made(net.minecraft.core.Registry<?> items, java.util.function.Supplier<T> make) throws Exception {
         java.lang.reflect.Field frozen = net.minecraft.core.MappedRegistry.class.getDeclaredField("frozen");
         frozen.setAccessible(true);
         java.lang.reflect.Field intrusive = net.minecraft.core.MappedRegistry.class.getDeclaredField("unregisteredIntrusiveHolders");
         intrusive.setAccessible(true);
-        var items = BuiltInRegistries.ITEM;
         boolean wasFrozen = frozen.getBoolean(items);
         Object before = intrusive.get(items);
         frozen.setBoolean(items, false);
@@ -109,12 +112,12 @@ class LegacyTool1165Test {
     @Test
     void aToolsOwnHarvestLevelDecidesByStack() throws Exception {
         HeadedTool tool = item(HeadedTool::new);
-        assertEquals(Boolean.TRUE, Harvest1165.ownLevelHarvests(stack(tool, 2), null, Blocks.STONE.defaultBlockState()));
-        assertEquals(Boolean.FALSE, Harvest1165.ownLevelHarvests(stack(tool, 2), null, Blocks.OBSIDIAN.defaultBlockState()), "level 2 is below obsidian's 3");
-        assertEquals(Boolean.TRUE, Harvest1165.ownLevelHarvests(stack(tool, 3), null, Blocks.OBSIDIAN.defaultBlockState()));
-        assertEquals(null, Harvest1165.ownLevelHarvests(stack(tool, 1), null, Blocks.STONE.defaultBlockState()), "a negative level leaves the item's own answer");
-        assertEquals(null, Harvest1165.ownLevelHarvests(stack(tool, 2), null, Blocks.OAK_LOG.defaultBlockState()), "a log requires no tool");
-        assertEquals(null, Harvest1165.ownLevelHarvests(stack(Items.STICK, 2), null, Blocks.STONE.defaultBlockState()), "no override");
+        assertEquals(Boolean.TRUE, Harvest1165.levelHarvests(stack(tool, 2), null, Blocks.STONE.defaultBlockState()));
+        assertEquals(Boolean.FALSE, Harvest1165.levelHarvests(stack(tool, 2), null, Blocks.OBSIDIAN.defaultBlockState()), "level 2 is below obsidian's 3");
+        assertEquals(Boolean.TRUE, Harvest1165.levelHarvests(stack(tool, 3), null, Blocks.OBSIDIAN.defaultBlockState()));
+        assertEquals(null, Harvest1165.levelHarvests(stack(tool, 1), null, Blocks.STONE.defaultBlockState()), "a negative level leaves the item's own answer");
+        assertEquals(null, Harvest1165.levelHarvests(stack(tool, 2), null, Blocks.OAK_LOG.defaultBlockState()), "a log requires no tool");
+        assertEquals(null, Harvest1165.levelHarvests(stack(Items.STICK, 2), null, Blocks.STONE.defaultBlockState()), "no override");
     }
 
     private static net.minecraft.world.item.ItemStack stack(Item item, int count) {
@@ -137,6 +140,42 @@ class LegacyTool1165Test {
         assertEquals(Tiers.DIAMOND.getSpeed(), tool.getMiningSpeed(Blocks.STONE.defaultBlockState()));
         assertEquals(1.0F, tool.getMiningSpeed(Blocks.OBSIDIAN.defaultBlockState()), "Forge 36's isToolEffective: never the pickaxe on obsidian");
         assertTrue(tool.isCorrectForDrops(Blocks.OBSIDIAN.defaultBlockState()), "the level decides drops");
+    }
+
+    /** A tool type of a mod's own has no mining tag: block and tool find each other by the type alone, for the drops and for the speed. */
+    @Test
+    void aModsOwnToolType() throws Exception {
+        ToolType1165 cutter = ToolType1165.get("cutter");
+        var of = Harvest1165.harvestLevel(Harvest1165.harvestTool(net.minecraft.world.level.block.state.BlockBehaviour.Properties.of().requiresCorrectToolForDrops(), cutter), 1);
+        var glue = made(BuiltInRegistries.BLOCK, () -> new Block(of)).defaultBlockState();
+        Item blunt = typed(cutter, 0), sharp = typed(cutter, 1), pick = typed(ToolType1165.PICKAXE, 3);
+        assertEquals(Boolean.TRUE, Harvest1165.levelHarvests(stack(sharp, 1), null, glue));
+        assertEquals(Boolean.FALSE, Harvest1165.levelHarvests(stack(blunt, 1), null, glue), "level 0 for a block of level 1");
+        assertEquals(null, Harvest1165.levelHarvests(stack(pick, 1), null, glue), "has no such type: the item's own answer stays");
+        assertEquals(null, Harvest1165.levelHarvests(stack(Items.IRON_PICKAXE, 1), null, glue));
+
+        Item.Properties props = Harvest1165.addToolType(new Item.Properties(), cutter, 1);
+        PickaxeItem digger = item(() -> new PickaxeItem(Tiers.IRON, props));
+        Harvest1165.itemMade(digger, props);
+        assertEquals(Tiers.IRON.getSpeed(), Harvest1165.speed(stack(digger, 1), glue, 1.0F));
+        assertEquals(1.0F, Harvest1165.speed(stack(Items.IRON_SHOVEL, 1), glue, 1.0F));
+        assertEquals(1.0F, Harvest1165.speed(stack(digger, 1), Blocks.DIRT.defaultBlockState(), 1.0F), "a block the tags describe");
+    }
+
+    /** The level decides before the item is asked: an item whose own canHarvestBlock says no (or knows other blocks only) still gets the snow with its shovel type. */
+    @Test
+    void theLevelDecidesForTheGamesBlocksToo() throws Exception {
+        assertEquals(Boolean.TRUE, Harvest1165.levelHarvests(stack(typed(ToolType1165.SHOVEL, 0), 1), null, Blocks.SNOW.defaultBlockState()));
+        assertEquals(Boolean.TRUE, Harvest1165.levelHarvests(stack(typed(ToolType1165.PICKAXE, 1), 1), null, Blocks.IRON_ORE.defaultBlockState()));
+        assertEquals(Boolean.FALSE, Harvest1165.levelHarvests(stack(typed(ToolType1165.PICKAXE, 1), 1), null, Blocks.DIAMOND_ORE.defaultBlockState()));
+        assertEquals(null, Harvest1165.levelHarvests(net.minecraft.world.item.ItemStack.EMPTY, null, Blocks.SNOW.defaultBlockState()));
+    }
+
+    private static Item typed(ToolType1165 type, int level) throws Exception {
+        Item.Properties props = Harvest1165.addToolType(new Item.Properties(), type, level);
+        Item item = item(() -> new Item(props));
+        Harvest1165.itemMade(item, props);
+        return item;
     }
 
     @Test
