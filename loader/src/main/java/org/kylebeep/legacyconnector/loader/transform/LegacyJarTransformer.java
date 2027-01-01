@@ -1416,6 +1416,7 @@ public final class LegacyJarTransformer {
             BetaMLPropEarly.apply(node,version);
             // after every pass that reads a method's code: where one structure's building begins and ends
             BuildingMarks.apply(node, hierarchy, version);
+            result.compatRedirects += GameClassCompares.apply(node, version);
             // last: every pass before this one knows the game's classes by their relocated names
             result.compatRedirects += GameClassNames.apply(node, version, shim);
             dropFramesOfOldClasses(node);

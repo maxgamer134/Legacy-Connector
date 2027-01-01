@@ -197,6 +197,13 @@ public class ModernContainer1122 extends Container implements ModernMenuView1122
         }
     }
 
+    /** The view of a slot that was of a subclass of {@code Slot} in 1.12.2 (armour, fuel, a furnace's output): mods that ask for exactly {@code Slot} leave it out. */
+    static final class SpecialSlot extends ViewSlot implements org.kylebeep.legacyconnector.compat.jdk.GameClasses.Subclass {
+        SpecialSlot(net.minecraft.world.inventory.Slot modern, legacyconnector.v1_12_2.net.minecraft.inventory.IInventory own, int index) {
+            super(modern, own, index);
+        }
+    }
+
     /** A modern slot as a 1.12.2 slot: its stack (a live view), validity, limits and the background sprite of empty armour slots. */
     public static class ViewSlot extends Slot {
         private final net.minecraft.world.inventory.Slot modern;

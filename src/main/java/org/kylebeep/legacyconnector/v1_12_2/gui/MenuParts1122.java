@@ -107,6 +107,11 @@ final class MenuParts1122 {
         }
     }
 
+    /** Whether 1.12.2 had a {@code Slot} there and no subclass. The game's menus agree with its containers, save for the anvil's two inputs. */
+    private static boolean plain(AbstractContainerMenu menu, Slot slot, int index) {
+        return slot.getClass() == Slot.class || menu instanceof net.minecraft.world.inventory.AnvilMenu && index < 2;
+    }
+
     /** Adds the views of slots the menu has and the container does not; {@code own} is the inventory of the slots that are not the player's. */
     static void addSlots(Container view, AbstractContainerMenu menu, IInventory own) {
         InventoryCrafting grid = view instanceof ContainerWorkbench w ? w.craftMatrix : view instanceof ContainerPlayer p ? p.craftMatrix : null;
@@ -118,7 +123,9 @@ final class MenuParts1122 {
                 continue;
             }
             boolean mine = own != null && !(slot.container instanceof Inventory) && i < own.getSizeInventory();
-            view.mcc$addSlot(mine ? new ModernContainer1122.ViewSlot(slot, own, i) : new ModernContainer1122.ViewSlot(slot));
+            IInventory inventory = mine ? own : slotInventory(slot.container);
+            int index = mine ? i : slot.getContainerSlot();
+            view.mcc$addSlot(plain(menu, slot, i) ? new ModernContainer1122.ViewSlot(slot, inventory, index) : new ModernContainer1122.SpecialSlot(slot, inventory, index));
         }
     }
 

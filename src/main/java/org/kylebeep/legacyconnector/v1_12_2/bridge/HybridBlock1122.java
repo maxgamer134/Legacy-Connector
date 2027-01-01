@@ -14,7 +14,7 @@ import org.kylebeep.legacyconnector.core.crossversion.Hybrid;
  * through its own version ({@link Hybrid.Host}), and the view then stands for the block's modern block (states, item blocks, world reads),
  * while a cast to the add-on's class gives the block back.
  */
-public final class HybridBlock1122 extends Block implements Hybrid.View {
+public final class HybridBlock1122 extends Block implements Hybrid.View, org.kylebeep.legacyconnector.compat.jdk.GameClasses.Subclass {
     private static final Map<net.minecraft.world.level.block.Block, HybridBlock1122> BY_MODERN = new IdentityHashMap<>();
     private final Object hybrid;
 

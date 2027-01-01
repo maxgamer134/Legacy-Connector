@@ -105,7 +105,7 @@ public final class Dispensers1122 {
      * A modern dispenser behaviour as a legacy one: runs on the real dispenser at the source's position. A {@code BehaviorDefaultDispenseItem}, as all but the
      * two potions' of those 1.12.2 registered were (Bootstrap): mods may cast to it.
      */
-    public static final class ModernBehavior extends BehaviorDefaultDispenseItem {
+    public static final class ModernBehavior extends BehaviorDefaultDispenseItem implements org.kylebeep.legacyconnector.compat.jdk.GameClasses.Subclass {
         final DispenseItemBehavior modern;
 
         ModernBehavior(DispenseItemBehavior modern) {

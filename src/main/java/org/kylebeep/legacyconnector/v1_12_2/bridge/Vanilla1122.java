@@ -1422,7 +1422,7 @@ public final class Vanilla1122 {
     }
 
     /** A block that stands for one of the game and has no class of 1.12.2's own. */
-    public interface StandIn {}
+    public interface StandIn extends org.kylebeep.legacyconnector.compat.jdk.GameClasses.Subclass {}
 
     /** Leaves 1.12.2 never had (cherry, mangrove, a modern mod's): shears and mowers take them as they took the old ones. */
     private static final class LaterLeaves extends VanillaBlock implements legacyconnector.v1_12_2.net.minecraftforge.common.IShearable {
@@ -1730,8 +1730,8 @@ public final class Vanilla1122 {
         }
     }
 
-    /** A vanilla item as a legacy object. */
-    public static final class VanillaItem extends Item {
+    /** A vanilla item as a legacy object. Many of these were a plain {@code Item}, others (coal, a clock) of a class of their own: it does not say which. */
+    public static final class VanillaItem extends Item implements org.kylebeep.legacyconnector.compat.jdk.GameClasses.Subclass {
     }
 
     /**

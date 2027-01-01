@@ -125,6 +125,12 @@ final class MenuParts1710 {
         }
     }
 
+    /** Whether 1.7.10 had a {@code Slot} there and no subclass. The game's menus agree with its containers, save for the anvil's two inputs and a furnace's fuel. */
+    private static boolean plain(AbstractContainerMenu menu, Slot slot, int index) {
+        return slot.getClass() == Slot.class || slot.getClass() == net.minecraft.world.inventory.FurnaceFuelSlot.class
+                || menu instanceof net.minecraft.world.inventory.AnvilMenu && index < 2;
+    }
+
     /** Adds the views of slots the menu has and the container does not; {@code own} is the inventory of the slots that are not the player's. */
     static void addSlots(Container view, AbstractContainerMenu menu, IInventory own) {
         addSlots(view, menu, own, menu.slots.size());
@@ -141,7 +147,9 @@ final class MenuParts1710 {
                 continue;
             }
             boolean mine = own != null && !(slot.container instanceof Inventory) && i < own.getSizeInventory();
-            view.mcc$addSlot(mine ? new ViewSlot(slot, own, i) : new ViewSlot(slot, slotInventory(slot.container), slot.getContainerSlot()));
+            IInventory inventory = mine ? own : slotInventory(slot.container);
+            int index = mine ? i : slot.getContainerSlot();
+            view.mcc$addSlot(plain(menu, slot, i) ? new ViewSlot(slot, inventory, index) : new SpecialSlot(slot, inventory, index));
         }
     }
 
@@ -316,8 +324,15 @@ final class MenuParts1710 {
         }
     }
 
+    /** The view of a slot that was of a subclass of {@code Slot} in 1.7.10 (armour, a furnace's output): mods that ask for exactly {@code Slot} leave it out. */
+    static final class SpecialSlot extends ViewSlot implements org.kylebeep.legacyconnector.compat.jdk.GameClasses.Subclass {
+        SpecialSlot(Slot modern, IInventory inventory, int index) {
+            super(modern, inventory, index);
+        }
+    }
+
     /** A modern slot as a 1.7.10 slot: its stack, validity and limits. */
-    static final class ViewSlot extends legacyconnector.v1_7_10.net.minecraft.inventory.Slot {
+    static class ViewSlot extends legacyconnector.v1_7_10.net.minecraft.inventory.Slot {
         private final Slot modern;
 
         ViewSlot(Slot modern, IInventory inventory, int index) {

@@ -91,7 +91,7 @@ public final class LegacyConfigScreens {
     }
 
     /** A legacy stand-in for a modern screen: displaying it shows the modern screen again. */
-    public static class ModernParent extends GuiScreen {
+    public static class ModernParent extends GuiScreen implements org.kylebeep.legacyconnector.compat.jdk.GameClasses.Subclass {
         private final Screen modern;
 
         public ModernParent(Screen modern) {

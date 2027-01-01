@@ -6,7 +6,6 @@ package org.kylebeep.legacyconnector.compat.jdk;
  * the game (the wrapper of a modern item or block) answers with the game class it extends. Any other class answers as itself.
  */
 public final class LegacyClassNames {
-    private static final String LAYER = "org.kylebeep.legacyconnector.";
     private static final java.util.regex.Pattern IN_TEXT = java.util.regex.Pattern.compile("legacyconnector(?:_synth)?\\.v[0-9_]+\\.(?=net\\.minecraft|cpw\\.mods\\.fml)");
 
     private LegacyClassNames() {}
@@ -41,13 +40,8 @@ public final class LegacyClassNames {
 
     /** The nearest game class above one of the layer's own; every other class itself. */
     private static Class<?> shown(Class<?> c) {
-        if (!c.getName().startsWith(LAYER)) return c;
-        for (Class<?> up = c.getSuperclass(); up != null; up = up.getSuperclass()) if (isGame(up.getName())) return up;
-        return c;
-    }
-
-    private static boolean isGame(String name) {
-        return name.startsWith("legacyconnector.v") || name.startsWith("legacyconnector_synth.v");
+        Class<?> game = GameClasses.nearest(c);
+        return game == null ? c : game;
     }
 
     /** A class or package name (or an array's) as the old game had it; a name that is not one of the game's as it is. */
@@ -56,9 +50,9 @@ public final class LegacyClassNames {
         char first = name.charAt(0);
         if (first == '[') {
             int at = name.indexOf('L');
-            return at > 0 && name.endsWith(";") && isGame(name.substring(at + 1)) ? name.substring(0, at + 1) + original(name.substring(at + 1)) : name;
+            return at > 0 && name.endsWith(";") && GameClasses.isGame(name.substring(at + 1)) ? name.substring(0, at + 1) + original(name.substring(at + 1)) : name;
         }
-        if (first != 'l' || !isGame(name)) return name;
+        if (first != 'l' || !GameClasses.isGame(name)) return name;
         int version = name.indexOf('.') + 1, at = name.indexOf('.', version) + 1;
         return at > 0 && (name.startsWith("net.minecraft", at) || name.startsWith("cpw.mods.fml", at)) ? name.substring(at) : name;
     }
