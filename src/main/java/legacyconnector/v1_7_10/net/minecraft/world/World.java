@@ -771,7 +771,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     private static final ThreadLocal<java.util.Map<BlockPos, Object[]>> DEEP_REFUSED = new ThreadLocal<>();
 
     private static void mcc$deepRefused(BlockPos p, BlockState state) {
-        if (!inDeepPass() || !state.hasBlockEntity()) return;
+        if (!inDeepPass() || !org.kylebeep.legacyconnector.core.worldgen.InPlaceStructureGuard.holdsBlockEntity(state)) return;
         java.util.Map<BlockPos, Object[]> refused = DEEP_REFUSED.get();
         if (refused == null) DEEP_REFUSED.set(refused = new java.util.HashMap<>());
         if (refused.size() < 4096) refused.put(p.immutable(), new Object[] {state, null});
@@ -896,7 +896,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
 
     /** Notes a block the running generator writes, whether it is kept or not. */
     private static void mcc$builds(org.kylebeep.legacyconnector.core.worldgen.StructureWalls walls, BlockPos p, BlockState state) {
-        if (state.hasBlockEntity()) walls.opened(p);
+        if (org.kylebeep.legacyconnector.core.worldgen.InPlaceStructureGuard.holdsBlockEntity(state)) walls.opened(p);
         else if (!state.is(net.neoforged.neoforge.common.Tags.Blocks.ORES)) walls.block(p);
     }
 
@@ -988,7 +988,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         // a block with a tile entity is a structure piece (a controller, chest or spawner set into rock), never an ore: refused as
         // one, its generator found no tile entity where it had just placed the block and gave up the structure
         boolean ore = !state.isAir() && current.is(net.minecraft.tags.BlockTags.BASE_STONE_OVERWORLD)
-                && !state.is(net.minecraft.tags.BlockTags.BASE_STONE_OVERWORLD) && !state.hasBlockEntity();
+                && !state.is(net.minecraft.tags.BlockTags.BASE_STONE_OVERWORLD) && !org.kylebeep.legacyconnector.core.worldgen.InPlaceStructureGuard.holdsBlockEntity(state);
         // A bedrock ore (bedrock replaced by a solid block: HBM's bedrock ore and the depth rock around it, #380) belongs to the floor of
         // the world, which only the deep pass reaches: it is kept there whole and refused by the normal pass (no cell split). It was
         // refused by both, and the generator then failed on the missing tile entity of the refused ore, losing the rest of its chunk.
@@ -1033,7 +1033,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
             }
         }
         BlockState state = BlockBridge.toModern(block, meta);
-        if (state == null || state.isAir() || state.hasBlockEntity() || org.kylebeep.legacyconnector.api.internal.LegacyPlacements.replaced(state)
+        if (state == null || state.isAir() || org.kylebeep.legacyconnector.core.worldgen.InPlaceStructureGuard.holdsBlockEntity(state) || org.kylebeep.legacyconnector.api.internal.LegacyPlacements.replaced(state)
                 || org.kylebeep.legacyconnector.core.worldgen.GenAudit.active()) return MCC_WRITES;
         int pass = org.kylebeep.legacyconnector.core.worldgen.OreSpread.passIndex(shift, min, passes);
         if (org.kylebeep.legacyconnector.core.worldgen.OreSpread.veinPass(x0, y0, z0, passes, this::mcc$ground) == pass) return MCC_WRITES;
@@ -1627,7 +1627,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         // run's, and the repeat replaced the filled chests by empty ones (Advanced Lightsabers' Sith tomb). Only plain full blocks that are
         // ores are queued by it: any other full block a generator spills past its region (a cloud in the sky) was queued again by every
         // shifted run, each copy a fixed distance lower and cut off at the region's edge.
-        boolean ore = state != null && !state.isAir() && !(state.getBlock() instanceof net.minecraft.world.level.block.EntityBlock)
+        boolean ore = state != null && !state.isAir() && !org.kylebeep.legacyconnector.core.worldgen.InPlaceStructureGuard.holdsBlockEntity(state)
                 && state.isCollisionShapeFullBlock(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO) && mcc$oreLike(state);
         // the split deep pass refuses the same past the region as inside it: a building's rooms and wooden parts went into the deep layer from here
         if ((shiftedPass() || inDeepPass() && state != null) && !ore) return;
@@ -1827,10 +1827,10 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         if (walls != null) {
             if (state.isAir()) {
                 mcc$opens(p, false);
-            } else if (state.hasBlockEntity() || !state.is(net.neoforged.neoforge.common.Tags.Blocks.ORES)) {
+            } else if (org.kylebeep.legacyconnector.core.worldgen.InPlaceStructureGuard.holdsBlockEntity(state) || !state.is(net.neoforged.neoforge.common.Tags.Blocks.ORES)) {
                 stood = genLevel.getBlockState(p);
                 // the floor of the world has a rule of its own (a bedrock ore may have a tile entity)
-                if (!state.hasBlockEntity() || !mcc$worldFloor(stood, p)) mcc$builds(walls, p, state);
+                if (!org.kylebeep.legacyconnector.core.worldgen.InPlaceStructureGuard.holdsBlockEntity(state) || !mcc$worldFloor(stood, p)) mcc$builds(walls, p, state);
                 asks = org.kylebeep.legacyconnector.core.worldgen.StructureWalls.veinOrWall(state, stood);
             }
             // a deep pass keeps its record: what it wrote stands until it is taken back, whatever was refused there since

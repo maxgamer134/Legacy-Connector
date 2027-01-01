@@ -529,7 +529,7 @@
     "FoodDataExhaustionHookMixin",
     "PlayerCanEatHookMixin",
     "LightningFireHookMixin",
-    "PistonPushHookMixin", "PistonPlacedHardnessMixin",
+    "PistonPushHookMixin", "PistonPlacedHardnessMixin", "PistonTileOfStateMixin",
     "BucketPlaceHookMixin",
     "BaseSpawnerSpawnedHookMixin", "BaseSpawnerActiveHook1122Mixin",
     "NaturalSpawnerHeightHookMixin", "NaturalSpawnerPackSizeMixin", "MobCategoryCapMixin",

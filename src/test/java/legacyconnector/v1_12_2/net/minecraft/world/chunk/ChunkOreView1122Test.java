@@ -105,6 +105,51 @@ class ChunkOreView1122Test {
         assertEquals(true, partition.invoke(null, bedrock, spawner, true));
     }
 
+    /** Has a tile entity below 10. */
+    private static final class SomeTiles extends legacyconnector.v1_12_2.net.minecraft.block.Block {
+        static final legacyconnector.v1_12_2.net.minecraft.block.properties.PropertyInteger KIND =
+                legacyconnector.v1_12_2.net.minecraft.block.properties.PropertyInteger.create("kind", 0, 15);
+
+        SomeTiles() {
+            super(legacyconnector.v1_12_2.net.minecraft.block.material.Material.ROCK);
+        }
+
+        @Override public legacyconnector.v1_12_2.net.minecraft.block.state.BlockStateContainer createBlockState() {
+            return new legacyconnector.v1_12_2.net.minecraft.block.state.BlockStateContainer(this, KIND);
+        }
+
+        @Override public int getMetaFromState(IBlockState state) {
+            return state.getValue(KIND);
+        }
+
+        @Override public IBlockState getStateFromMeta(int meta) {
+            return getDefaultState().withProperty(KIND, meta);
+        }
+
+        @Override public boolean hasTileEntity(IBlockState state) {
+            return state.getValue(KIND) < 10;
+        }
+    }
+
+    @Test void onlyAStateWithATileEntityIsNoOre() throws Exception {
+        var partition = World.class.getDeclaredMethod("mcc$refuseOrePartition", net.minecraft.world.level.block.state.BlockState.class,
+                net.minecraft.world.level.block.state.BlockState.class, boolean.class);
+        partition.setAccessible(true);
+        var old = new SomeTiles();
+        old.setRegistryName(new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation("ores", "some"));
+        var host = new org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122EntityBlock(old, net.minecraft.world.level.block.state.BlockBehaviour.Properties.of());
+        old.mcc$modern = host;
+        var meta = org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockCore.META;
+        var with = host.defaultBlockState().setValue(meta, 3);
+        var without = host.defaultBlockState().setValue(meta, 12);
+        assertTrue(without.hasBlockEntity(), "its class has tile entities");
+        var bedrock = net.minecraft.world.level.block.Blocks.BEDROCK.defaultBlockState();
+        assertEquals(false, partition.invoke(null, bedrock, with, false));
+        assertEquals(true, partition.invoke(null, bedrock, with, true));
+        assertEquals(true, partition.invoke(null, bedrock, without, false), "an ore of the floor");
+        assertEquals(false, partition.invoke(null, bedrock, without, true));
+    }
+
     @Test void ordinaryAndPrimerReadsDoNotUseGeneratorView() {
         var world = new TrackingWorld(null);
         var chunk = Chunk.mcc$of(world, nativeChunk());
