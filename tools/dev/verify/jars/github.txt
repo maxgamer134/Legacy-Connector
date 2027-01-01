@@ -1,2 +1,6 @@
 # Release assets on github.com for the jars that no other source has (suite_jars.py): <sha1> <owner>/<repo>/<tag> <asset name>
 da52a4fa47185895d0ee301d98e89e9803111248 Coldobird/swiftboot/0.5.42 swiftboot-0.5.42+neoforge.1.21.1.jar
+098b543143e2bf43452a446c83d5db7d4a7cf40c GTNewHorizons/ModularUI2/2.3.99-1.7.10 modularui2-2.3.99-1.7.10.jar
+29d0c494b4034ab8210a03fc2e7a52dfb9f6efc9 GTNewHorizons/AppleCore/3.3.13 AppleCore-3.3.13.jar
+db10814e5e87424dbb3a4396dd631ac42e15870b GTNewHorizons/Nutrition/1.0.3 nutrition-1.0.3.jar
+5b508755482eca7cf698ef54dd796d2744716cd2 GTNewHorizons/GTNHLib/0.12.27 gtnhlib-0.12.27.jar

@@ -211,7 +211,7 @@ public final class Forward164 {
             in.readFully(bytes);
             if (stack != null) {
                 net.minecraft.nbt.CompoundTag tag = org.kylebeep.legacyconnector.core.network.PeerNbt.readCompressed(bytes);
-                stack.setTagCompound(new NBTTagCompound(tag));
+                org.kylebeep.legacyconnector.v1_7_10.bridge.SentStacks1710.readCounted(stack, new NBTTagCompound(tag));
             }
         }
         return stack;
@@ -224,9 +224,10 @@ public final class Forward164 {
             return;
         }
         out.writeShort(legacyconnector.v1_6_4.net.minecraft.util.Ids.itemId(item));
-        out.writeByte(legacyconnector.v1_7_10.net.minecraft.item.ItemStack.mcc$get$stackSize(stack));
+        int count = legacyconnector.v1_7_10.net.minecraft.item.ItemStack.mcc$get$stackSize(stack);
+        out.writeByte(count);
         out.writeShort(stack.getItemDamage());
-        NBTTagCompound tag = org.kylebeep.legacyconnector.v1_7_10.bridge.ShareTags1710.sentTag(stack);
+        NBTTagCompound tag = org.kylebeep.legacyconnector.v1_7_10.bridge.SentStacks1710.withCount(org.kylebeep.legacyconnector.v1_7_10.bridge.ShareTags1710.sentTag(stack), count);
         if (tag == null) {
             out.writeShort(-1);
             return;

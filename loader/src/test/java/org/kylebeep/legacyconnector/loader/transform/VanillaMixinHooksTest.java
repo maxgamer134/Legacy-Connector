@@ -176,6 +176,23 @@ class VanillaMixinHooksTest implements Opcodes {
         assertEquals(list(rows, Set.of(MIXIN)), list(rows, Set.of()));
     }
 
+    /** The two calls of a screen's input method: the handlers become hooks at the places the layer's screens ask. */
+    @Test
+    void redirectsInAScreensInputBecomeHooks() throws Exception {
+        String screen = "net/minecraft/client/gui/GuiScreen";
+        mixin.invisibleAnnotations = new ArrayList<>(List.of(annotation(M + "Mixin;", "value", List.of(Type.getObjectType(screen)))));
+        other.put("storm.refmap.json", ("{\"mappings\":{\"" + MIXIN + "\":{\"handleInput()V\":\"L" + screen + ";func_146269_k()V\",\"L" + screen + ";handleMouseInput()V\":\"L"
+                + screen + ";func_146274_d()V\"}}}").getBytes(StandardCharsets.UTF_8));
+        MethodNode h = handler("storm$mouse", "(L" + screen + ";)V", annotation(M + "injection/Redirect;", "method", List.of("handleInput()V"),
+                "at", annotation(M + "injection/At;", "value", "INVOKE", "target", "L" + screen + ";handleMouseInput()V")));
+        h.visitVarInsn(ALOAD, 1);
+        h.visitMethodInsn(INVOKEVIRTUAL, screen, "func_146274_d", "()V", false);
+        h.visitInsn(RETURN);
+        h.visitMaxs(1, 2);
+        String rows = list(extract(), Set.of(MIXIN));
+        assertTrue(rows.startsWith(screen + ".func_146269_k()V#replace:func_146274_d()V\t" + copied().name + "\tstorm$mouse\t"), rows);
+    }
+
     /** A handler that answers another value than it is given; {@code self}: it also looks at the patched object. */
     private void changing(String name, String desc, AnnotationNode a, boolean self) {
         MethodNode h = handler(name, desc, a);

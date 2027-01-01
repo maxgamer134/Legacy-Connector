@@ -8,6 +8,8 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import org.kylebeep.legacyconnector.compat.nei.TransferAreas;
+import org.kylebeep.legacyconnector.util.MergedHandlers;
+import org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesInput;
 import org.kylebeep.legacyconnector.v1_7_10.gui.LegacyMenu;
 
 /**
@@ -65,6 +67,7 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
     /** The old screen asked itself whether the mouse is over a slot: one that covers slots or moves them answers for them. */
     @Override
     protected boolean isHovering(int x, int y, int w, int h, double mouseX, double mouseY) {
+        if (chosen != null && w == 16 && h == 16) return x == chosen.x && y == chosen.y;
         boolean plain = super.isHovering(x, y, w, h, mouseX, mouseY);
         if (legacy == null || failed) return plain;
         if (ownRegion == null) ownRegion = ClientGui.overrides(legacy, "isPointInRegion", int.class, int.class, int.class, int.class, int.class, int.class)
@@ -73,6 +76,24 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
         boolean[] over = {plain};
         ask(() -> over[0] = legacy.mcc$pointInRegion(x, y, w, h, (int) mouseX, (int) mouseY));
         return over[0];
+    }
+
+    /** The slot the press or release under way is for, when the window named another than the first under the pointer ({@link GuiContainer#mcc$chosen}). */
+    private net.minecraft.world.inventory.Slot chosen;
+
+    /** The host's own click, on the slot the window named. */
+    private boolean onChosen(java.util.function.BooleanSupplier click) {
+        if (legacy != null && !failed && legacy.mcc$chosen != null) {
+            for (var slot : menu.slots) {
+                if (slot.isActive() && slot instanceof org.kylebeep.legacyconnector.v1_7_10.gui.LegacySlot own && own.legacy() == legacy.mcc$chosen) chosen = slot;
+            }
+        }
+        try {
+            return click.getAsBoolean();
+        } finally {
+            chosen = null;
+            if (legacy != null) legacy.mcc$chosen = null;
+        }
     }
 
     /** Whether the GUI has gradients or a background of its own; found out at the first question. */
@@ -472,7 +493,7 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
                 return true;
             }
         }
-        return super.mouseClicked(x, y, button);
+        return onChosen(() -> super.mouseClicked(x, y, button));
     }
 
     /** The slot id the host's own click at this position has: a slot's, -999 outside the window, else none. */
@@ -513,7 +534,7 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
                 return true;
             }
         }
-        return super.mouseReleased(x, y, button);
+        return onChosen(() -> super.mouseReleased(x, y, button));
     }
 
     /** Every movement, with a button held or without: the game calls this once for each, and {@link #mouseDragged} after it for the same one. */
@@ -541,10 +562,25 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
         if (!failed) failed = !ScreenGuard.run(this, () -> legacy.mcc$keyTyped(c, legacyKey));
     }
 
+    /** The GUI handles keys itself, or a mod changed what 1.7.10 did with the keys of every screen: both get them as 1.7.10 gave them. */
+    private boolean legacyKeys() {
+        return !failed && legacy != null && (customKeys || patchedKeys());
+    }
+
+    /** A mod's hook or mixin in the base classes, which 1.7.10 ran for every screen's keys. */
+    private static boolean patchedKeys() {
+        return CoremodSitesInput.KEY.active() || MergedHandlers.in(legacyconnector.v1_7_10.net.minecraft.client.gui.GuiScreen.class) || MergedHandlers.in(GuiContainer.class);
+    }
+
     @Override
     public boolean keyPressed(int key, int scanCode, int modifiers) {
-        if (customKeys && !failed) {
+        if (legacyKeys()) {
             int legacyKey = LegacyKeys.toLegacy(key);
+            if (legacyKey != 0 && patchedKeys()) {
+                // the whole key is the old screen's, Escape too: the mod closes a part of its window with it, or lets GuiContainer.keyTyped close the window
+                if (!keyPairing.press(key, legacyKey, modifiers, this::sendKey)) sendKey(org.kylebeep.legacyconnector.core.input.KeyCharacters.control(key), legacyKey);
+                if (!failed) return true;
+            }
             // held until its character arrives, so the GUI's own text elements see 'e' before the inventory key check does
             if (keyPairing.press(key, legacyKey, modifiers, this::sendKey)) return true;
             if (legacyKey != 0 && legacyKey != 1) {
@@ -556,7 +592,7 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
             }
         }
         // a GUI with keys of its own gets them through GuiContainer.keyTyped, which asks the transfer areas itself
-        if (!customKeys && legacy != null && !failed && TransferAreas.key(legacy, LegacyKeys.toLegacy(key))) return true;
+        if (!legacyKeys() && legacy != null && !failed && TransferAreas.key(legacy, LegacyKeys.toLegacy(key))) return true;
         return super.keyPressed(key, scanCode, modifiers);
     }
 
@@ -566,7 +602,7 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
      */
     @Override
     public boolean keyReleased(int key, int scanCode, int modifiers) {
-        if (customKeys && !failed) {
+        if (legacyKeys()) {
             keyPairing.flush(this::sendKey); // a press that waits for its character comes before the release
             int legacyKey = LegacyKeys.toLegacy(key);
             if (legacyKey != 0) failed = !ScreenGuard.run(this, () -> legacy.mcc$keyReleased(legacyKey));
@@ -576,7 +612,7 @@ public class LegacyContainerScreen extends AbstractContainerScreen<LegacyMenu> {
 
     @Override
     public boolean charTyped(char c, int modifiers) {
-        if (customKeys && !failed) {
+        if (legacyKeys()) {
             keyPairing.character(c, this::sendKey);
             return true;
         }

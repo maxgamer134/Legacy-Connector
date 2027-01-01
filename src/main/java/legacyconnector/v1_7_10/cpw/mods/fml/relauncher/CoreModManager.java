@@ -37,6 +37,15 @@ public class CoreModManager {
         }
     };
 
+    /**
+     * FML's private way to add one more plugin, which a plugin calls by reflection for another one of its jar. In the loader, where the plugins run, it loads it;
+     * here, where such a class is read again in the game, the plugin has run already: null, FML's answer for one it does not add.
+     */
+    @SuppressWarnings("unused")
+    private static FMLPluginWrapper loadCoreMod(LaunchClassLoader classLoader, String coreModClass, File location) {
+        return null;
+    }
+
     /** FML's wrapper around a loading plugin: its shape (fields, constructor, tweaker methods) for plugins that inject further plugins reflectively. */
     public static class FMLPluginWrapper implements ITweaker {
         public final String name;

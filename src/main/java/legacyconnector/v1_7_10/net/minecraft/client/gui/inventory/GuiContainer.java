@@ -68,11 +68,25 @@ public abstract class GuiContainer extends GuiScreen {
     @Override
     protected void mouseClicked(int mouseX, int mouseY, int button) {
         mcc$clicks.reached();
+        mcc$choose(mouseX, mouseY);
         if (org.kylebeep.legacyconnector.compat.nei.TransferAreas.click(this, mouseX, mouseY, button)) mcc$areaClicked = true;
         else {
             super.mouseClicked(mouseX, mouseY, button);
             if (mcc$clicksItself()) mcc$press(mouseX, mouseY, button);
         }
+    }
+
+    /**
+     * The slot this press or release is for, when it is another than the first one under the pointer: a mod whose windows lie over each other answers
+     * {@code getSlotAtPosition} with the one on top. The hosting screen clicks that one; null where the pointer alone decides.
+     */
+    public Slot mcc$chosen;
+
+    private void mcc$choose(int x, int y) {
+        mcc$chosen = null;
+        if (inventorySlots == null || !mcc$clicks.asking()) return;
+        Slot slot = getSlotAtPosition(x, y);
+        if (slot != null && slot != mcc$firstAt(x, y)) mcc$chosen = slot;
     }
 
     /** The hosting screen clicks the slots, when a press or release comes this far. */
@@ -81,6 +95,7 @@ public abstract class GuiContainer extends GuiScreen {
     @Override
     protected void mouseMovedOrUp(int mouseX, int mouseY, int which) {
         mcc$clicks.reached();
+        mcc$choose(mouseX, mouseY);
         super.mouseMovedOrUp(mouseX, mouseY, which);
         if (mcc$clicksItself()) mcc$release(mouseX, mouseY, which);
         else {
@@ -122,10 +137,10 @@ public abstract class GuiContainer extends GuiScreen {
         return settings != null && button == settings.keyBindPickBlock.getKeyCode() + 100;
     }
 
-    /** The slot number a click there has: -999 beside the window, -1 on no slot. */
+    /** The slot number a click there has: -999 beside the window, -1 on no slot. A slot beside the window is a slot (1.7.10 threw the stack; the game does not any more). */
     private int mcc$clickedId(Slot slot, int x, int y) {
-        if (x < guiLeft || y < guiTop || x >= guiLeft + xSize || y >= guiTop + ySize) return -999;
-        return slot == null ? -1 : slot.slotNumber;
+        if (slot != null) return slot.slotNumber;
+        return x < guiLeft || y < guiTop || x >= guiLeft + xSize || y >= guiTop + ySize ? -999 : -1;
     }
 
     private static boolean mcc$shiftHeld() {
@@ -319,6 +334,10 @@ public abstract class GuiContainer extends GuiScreen {
     }
 
     protected Slot getSlotAtPosition(int x, int y) {
+        return mcc$firstAt(x, y);
+    }
+
+    private Slot mcc$firstAt(int x, int y) {
         for (Object o : inventorySlots.inventorySlots) {
             Slot s = (Slot) o;
             if (isMouseOverSlot(s, x, y)) return s;
