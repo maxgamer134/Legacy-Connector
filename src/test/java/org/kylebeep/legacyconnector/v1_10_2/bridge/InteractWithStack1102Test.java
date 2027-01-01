@@ -121,6 +121,7 @@ class InteractWithStack1102Test {
         var versions = (java.util.Map<Object, String>) builtBy.get(null);
         versions.put(food, version);
         try {
+            game.getInventory().clearContent();
             var last = new net.minecraft.world.item.ItemStack(Items.COOKIE);
             game.getInventory().items.set(0, last);
             ItemStack view = Stacks1122.view(last);
