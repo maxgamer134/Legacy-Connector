@@ -1,0 +1,94 @@
+# ForgeMultipart 2.6.2.83 (1.12.2): covers in a world that is saved, and the GAME started again. The mod has the tiles it makes while the game runs saved under one id,
+# which a class of its own reads; on Forge's ChunkDataEvent.Load it puts the real tiles into the chunk.
+# judge: the same covers on the floor in all three pictures.
+mods: 1.12.2 ForgeMultipart-1.12.2-2.6.2.83-universal
+mods: 1.12.2 CodeChickenLib-1.12.2-3.2.3.358-universal
+world: minecraft:flat
+failures: all
+cmd /difficulty peaceful
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set noon
+cmd /fill -3 149 -6 12 149 6 minecraft:smooth_stone
+cmd /fill -3 150 -6 12 155 6 minecraft:air
+cmd /gamemode creative @s
+cmd /clear @s
+slot 0
+wait 20
+js load(String((java.lang.System.getenv("LC_REPO_ROOT") ? java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")) : mc.gameDirectory.toPath().resolve("../..")).resolve("tools/dev/verify/scenarios/multipart-saved.js")))
+cmd /tp @s 0.5 151 0.5 0 90
+wait 10
+expect ^given true$ :: msCover(1,"minecraft:stone")
+wait 5
+use
+wait 10
+js msNow=msServer(0)
+expect ^1 parts ccmb:mcr_ :: msNow
+cmd /tp @s 1.5 151 0.5 0 90
+wait 10
+expect ^given true$ :: msCover(258,"minecraft:planks")
+wait 5
+use
+wait 10
+js msNow=msServer(1)
+expect ^1 parts ccmb:mcr_ :: msNow
+js msNow=msDisk(0)
+expect ^disk \{.*id:"?ccmp:saved_multipart :: msNow
+cmd /clear @s
+cmd /tp @s 4.5 151 -4.5 0 35
+wait 40
+shot multipart1122-before
+expect ^kept 2$ :: msKeep([0,1])
+restart
+wait 60
+js load(String((java.lang.System.getenv("LC_REPO_ROOT") ? java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")) : mc.gameDirectory.toPath().resolve("../..")).resolve("tools/dev/verify/scenarios/multipart-saved.js")))
+js msNow=msSame(0)
+expect ^the same 1 parts ccmb:mcr_ :: msNow
+js msNow=msClient(0)
+expect ^client 1 parts ccmb:mcr_ :: msNow
+js msNow=msDisk(0)
+expect ^disk \{.*id:"?ccmp:saved_multipart :: msNow
+js msNow=msSame(1)
+expect ^the same 1 parts ccmb:mcr_ :: msNow
+js msNow=msClient(1)
+expect ^client 1 parts ccmb:mcr_ :: msNow
+js msNow=msDisk(1)
+expect ^disk \{.*id:"?ccmp:saved_multipart :: msNow
+cmd /clear @s
+cmd /tp @s 4.5 151 -4.5 0 35
+wait 40
+shot multipart1122-started-again
+cmd /tp @s 3.5 151 0.5 0 90
+wait 10
+expect ^given true$ :: msCover(1,"minecraft:stone")
+wait 5
+use
+wait 10
+js msNow=msServer(3)
+expect ^1 parts ccmb:mcr_ :: msNow
+expect ^kept 3$ :: msKeep([0,1,3])
+restart
+wait 60
+js load(String((java.lang.System.getenv("LC_REPO_ROOT") ? java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")) : mc.gameDirectory.toPath().resolve("../..")).resolve("tools/dev/verify/scenarios/multipart-saved.js")))
+js msNow=msSame(0)
+expect ^the same 1 parts ccmb:mcr_ :: msNow
+js msNow=msClient(0)
+expect ^client 1 parts ccmb:mcr_ :: msNow
+js msNow=msDisk(0)
+expect ^disk \{.*id:"?ccmp:saved_multipart :: msNow
+js msNow=msSame(1)
+expect ^the same 1 parts ccmb:mcr_ :: msNow
+js msNow=msClient(1)
+expect ^client 1 parts ccmb:mcr_ :: msNow
+js msNow=msDisk(1)
+expect ^disk \{.*id:"?ccmp:saved_multipart :: msNow
+js msNow=msSame(3)
+expect ^the same 1 parts ccmb:mcr_ :: msNow
+js msNow=msClient(3)
+expect ^client 1 parts ccmb:mcr_ :: msNow
+js msNow=msDisk(3)
+expect ^disk \{.*id:"?ccmp:saved_multipart :: msNow
+cmd /clear @s
+cmd /tp @s 4.5 151 -4.5 0 35
+wait 40
+shot multipart1122-second-time
