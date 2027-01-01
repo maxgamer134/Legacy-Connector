@@ -84,10 +84,8 @@ def main(old_path, new_path):
         "mc-defaults.tsv": lambda f: False,
         "mc-overrides.tsv": lambda f: gone(f[0], f[1], f[2]),
     }
-    # biomes had numbers of their own, and the names 1.18 changed, up to 1.17.1 only
-    ended = ("newbiome/LegacyBiomeIds1165", "world/BiomeNames1165\t", "migrate/LinkGaps1165\tregistryKeyById")
     for name, test in keep.items():
-        out = [r for r in rows(os.path.join(SOURCE, name)) if not any(e in r for e in ended) and test(r.split("\t"))]
+        out = [r for r in rows(os.path.join(SOURCE, name)) if test(r.split("\t"))]
         total = len(rows(os.path.join(SOURCE, name)))
         out += rows(os.path.join(OUT, name.replace(".tsv", ".hand.tsv")))
         if name == "mc-fields.tsv":

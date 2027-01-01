@@ -70,9 +70,3 @@ version	event	jars	how	original	ours	verdict
 1.14.4-1.20.1	InputEvent$Key/MouseButton	128	code	client, press and release	NeoForge's events	ok; counted in game 1.16.5 and 1.20.1
 1.14.4-1.20.1	ScreenEvent$Init/Render	79	code	client, per screen and per frame	NeoForge's events	ok; counted in game 1.16.5 and 1.20.1
 1.16.5-1.20.1	RenderWorldLastEvent/RenderLevelStageEvent	130	code	client, once per frame and stage	NeoForge's RenderLevelStageEvent	ok; counted in game 1.16.5 and 1.20.1
-1.7.10	PlayerWakeUpEvent	5	bytecode	first in EntityPlayer.wakeUpPlayer, with its three answers, on both sides	NeoForge PlayerWakeUpEvent	fixed: never posted
-1.8.9-1.12.2	PlayerEvent$HarvestCheck	13	bytecode	EntityPlayer.canHarvestBlock, for a block that needs a tool	NeoForge HarvestCheck	fixed: never posted, a mod's own rule for its drops had no effect
-1.7.10	PlayerEvent$HarvestCheck	12	bytecode	EntityPlayer.canHarvestBlock	NeoForge HarvestCheck	fixed: not posted when a mod asked the player itself
-1.7.10, 1.12.2	FluidEvent$FluidFillingEvent/FluidDrainingEvent	0	bytecode	a FluidTank with a tile entity, after the change	the shim's tank	fixed: never posted (named by 19 jars, no listener found)
-1.7.10, 1.12.2	FluidEvent$FluidMotionEvent/FluidSpilledEvent	1	bytecode	Forge posts neither, mods do	the mods' own posts	ok
-1.7.10-1.12.2	EntityEvent$CanUpdate	12	bytecode	an entity with an unloaded chunk within 32 blocks, every tick; the answer lets it go on	never posted	open: today an entity outside the ticking chunks is not in the tick list at all; the meteors, bullets and airships of the 4 mods read wait there until a player comes near

@@ -35,8 +35,8 @@ if "--jdk8" in args:
     jdk8 = args[i + 1]
     del args[i:i + 2]
 version = args[0] if args else "1.7.10"
-# 1.6.4 takes its field names from 1.7.10's MCP list: the SRG ids carry over, and 1.6.4 mods run on the 1.7.10 shim. A field 1.7.10 has no
-# name for keeps 1.6.4's (the facades of 1.6.4 and older mods' classes declare those: the static Block.stone, which 1.7 moved to Blocks)
+# 1.6.4 takes its field names from 1.7.10's MCP list: the SRG ids carry over, and 1.6.4 mods run on the 1.7.10 shim (a field 1.7.10 has no
+# name for keeps its SRG name and becomes a stand-in)
 V = {"1.2.5": ("125", "mcp_stable-12-1.7.10.zip"), "1.4.7": ("147", "mcp_stable-12-1.7.10.zip"), "1.5.2": ("152", "mcp_stable-12-1.7.10.zip"),
      "1.6.4": ("164", "mcp_stable-12-1.7.10.zip"), "1.7.10": ("1710", "mcp_stable-12-1.7.10.zip"),
      "1.12.2": ("1122", "mcp_stable-39-1.12.zip")}[version]
@@ -102,7 +102,7 @@ else:
                                    "1.7.10" if version in ("1.2.5", "1.4.7", "1.5.2", "1.6.4") else version,
                                    "fields.csv"), encoding="utf-8").read()
 names = {r["searge"]: r["name"] for r in csv.DictReader(io.StringIO(fields_csv))}
-if OLD or version == "1.6.4":
+if OLD:
     # a field 1.7.10 no longer has keeps the name of its own version (StringTranslate.translateTable): the loader's
     # legacy/<version>/fields.txt, "srg owner name descriptor static"; 1.7.10's name wins, the shim declares those
     with open(os.path.join(legacy_res, "legacy", NAMES_OF, "fields.txt"), encoding="utf-8") as f:
@@ -284,13 +284,10 @@ with zipfile.ZipFile(first(os.path.join(mcp, "client" + V[0] + ".jar"),
         # lacks with a field of that kind (LegacyFieldOrder)
         def field_name(f):
             srg = fields_srg.get((obf, f))
-            if srg is None and version == "1.2.5" and len(f) <= 3:  # longer: a field Forge added, never obfuscated
+            if srg is None and version == "1.2.5":
                 return "mcc125$%s$%s" % (deobf.rsplit("/", 1)[-1], f)  # gone by 1.4.7: a stand-in of its kind keeps the slot
             return names.get(srg or f, srg or f)
         order = ["%s:%s%s" % (field_name(f), "L" if d[0] == "[" else d[0], "s" if a & 0x0008 else "") for f, d, a in field_names(data)]
-        # 1.2.5 had four player controllers where one is left; a mod that counts the fields of the one for servers must find that one's
-        if renamed(deobf).endswith("/PlayerControllerMP") and not deobf.endswith("/PlayerControllerMP"):
-            continue
         if order:
             lines.append(renamed(deobf) + " " + " ".join(order))
 os.makedirs(os.path.dirname(out), exist_ok=True)
