@@ -1,0 +1,39 @@
+# Blue Skies 1.16.5 registers each point of interest under the name it made the type with (type.toString()). Its portals are found by them: a player goes through
+# one and comes back out of the portal they left by. Blood Magic 1.16.5 looks its sprites up before the block atlas is first stitched.
+mods: 1.16.5 blue_skies-1.16.5-1.1.3
+mods: 1.16.5 structure_gel-1.16.5-1.7.8
+mods: 1.16.5 BloodMagic-1.16.4-3.1.13-39
+mods: 1.16.5 Patchouli-1.16.4-53.3
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /gamemode creative
+cmd /fill -6 200 -6 6 200 6 minecraft:stone
+cmd /tp @s 0.5 201 -3.5 0 5
+js T=Java.type;N=function(n){return T('net.minecraft.'+n);};L=N('resources.ResourceLocation');BP=N('core.BlockPos');RG=N('core.registries.BuiltInRegistries'); SV=function(f){return server.submit(new (T('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);return ''+f(p.serverLevel(),p);}catch(e){return ''+e;}}})).get();}; 1
+expect ^12 points star_emitter true keystone true$ :: (function(){var n=0,i=RG.POINT_OF_INTEREST_TYPE.keySet().iterator();while(i.hasNext())if(i.next().getNamespace()=='blue_skies')n++;var h=function(s){return RG.POINT_OF_INTEREST_TYPE.containsKey(L.parse('blue_skies:'+s));};return n+' points star_emitter '+h('star_emitter')+' keystone '+h('keystone');})()
+js PORTAL=function(l,x,y,z,r){var n=0;for(var a=x-r;a<=x+r;a++)for(var b=y-r;b<=y+r;b++)for(var c=z-r;c<=z+r;c++)if(RG.BLOCK.getKey(l.getBlockState(new BP(a,b,c)).getBlock()).toString()=='blue_skies:everbright_portal')n++;return n;}; 1
+js SV(function(lv,p){var b=RG.BLOCK.get(L.parse('blue_skies:everbright_portal')),at=new BP(0,202,2),s=b.defaultBlockState();lv.setBlockAndUpdate(at,s);b.setPlacedBy(lv,at,s,p,N('world.item.ItemStack').EMPTY);return 'placed '+PORTAL(lv,0,202,2,5);})
+wait 20
+js BEFORE=SV(function(lv,p){return PORTAL(lv,0,202,2,8);}); BEFORE
+expect ^true$ :: BEFORE*1>=6
+shot portal-overworld
+cmd /tp @s 0.5 202 2.5
+wait 400
+expect ^blue_skies:everbright portal near true$ :: SV(function(lv,p){var b=p.blockPosition();return lv.dimension().location()+' portal near '+(PORTAL(lv,b.getX(),b.getY(),b.getZ(),5)>=6);})
+shot everbright
+# out of the portal, and in again once its waiting time is over: the same portal in the overworld, no second one
+js IN=SV(function(lv,p){var b=p.blockPosition();for(var x=-5;x<=5;x++)for(var y=-5;y<=5;y++)for(var z=-5;z<=5;z++){var q=b.offset(x,y,z);if(RG.BLOCK.getKey(lv.getBlockState(q).getBlock()).toString()=='blue_skies:everbright_portal')return q.getX()+' '+q.getY()+' '+q.getZ();}return 'none';}); IN
+js SV(function(lv,p){var q=IN.split(' ');p.teleportTo(q[0]*1+0.5,q[1]*1+30,q[2]*1+0.5);p.getAbilities().flying=true;p.onUpdateAbilities();return 'above';})
+wait 320
+js SV(function(lv,p){var q=IN.split(' ');p.teleportTo(q[0]*1+0.5,q[1]*1+0.1,q[2]*1+0.5);return 'in';})
+wait 400
+expect ^minecraft:overworld at home true$ :: SV(function(lv,p){var b=p.blockPosition();return lv.dimension().location()+' at home '+(Math.abs(b.getX())<6&&Math.abs(b.getZ()-2)<6&&Math.abs(b.getY()-202)<6);})
+expect ^true$ :: SV(function(lv,p){return PORTAL(lv,0,202,2,16);})*1==BEFORE*1
+shot home-again
+logabsent (blue_skies|bloodmagic|structure_gel) threw
+logabsent atlas is not initialized
+logabsent InvalidInjectionException
+logabsent MixinApplyError
+logabsent Error loading class: .*legacyconnector
