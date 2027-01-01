@@ -115,6 +115,7 @@ public final class EffectIcons1122 {
             if (hud) potion.renderHUDEffect(effect, mc.ingameGUI, cornerX, cornerY, z, alpha);
             else potion.renderInventoryEffect(effect, mc.ingameGUI, cornerX, cornerY, z);
         } catch (RuntimeException | LinkageError e) {
+            RenderContext.failed();
             RenderErrors1122.report("drawing the status icon of potion " + potion.getClass().getName(), e);
         } finally {
             RenderContext.end();

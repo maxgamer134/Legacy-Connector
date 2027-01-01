@@ -306,18 +306,32 @@ public class Tessellator {
         vertices.cancel();
     }
 
-    /** The translation this thread draws with now, for {@link #mcc$takeBack}. */
-    public static double[] mcc$shift() {
-        LegacyVertices v = mcc$get$instance().v();
-        return new double[] {v.mcc$tx(), v.mcc$ty(), v.mcc$tz()};
-    }
+    static {
+        org.kylebeep.legacyconnector.core.client.SharedTessellators.add(new org.kylebeep.legacyconnector.core.client.SharedTessellators.Shared() {
+            @Override
+            public boolean atRest() {
+                Tessellator t = mcc$get$instance();
+                LegacyVertices v = t.v();
+                return !t.isDrawing && v.mcc$tx() == 0 && v.mcc$ty() == 0 && v.mcc$tz() == 0;
+            }
 
-    /**
-     * A legacy renderer threw between its setTranslation and the one that takes it back: the translation is again what it was before the renderer. 1.7.10
-     * ended with such an error; here the game goes on, and everything drawn later (every block in a slot) stood that far beside its place.
-     */
-    public static void mcc$takeBack(double[] shift) {
-        mcc$get$instance().v().translation(shift[0], shift[1], shift[2]);
+            @Override
+            public double[] now() {
+                Tessellator t = mcc$get$instance();
+                LegacyVertices v = t.v();
+                return new double[] {v.mcc$tx(), v.mcc$ty(), v.mcc$tz(), t.isDrawing ? 1.0D : 0.0D};
+            }
+
+            @Override
+            public void translation(double x, double y, double z) {
+                mcc$get$instance().v().translation(x, y, z);
+            }
+
+            @Override
+            public void drop() {
+                mcc$get$instance().mcc$reset();
+            }
+        });
     }
 
     /** Drops what was recorded since the last draw (GTNH's and later Forge's {@code reset()}); an unfinished draw is abandoned. */

@@ -132,6 +132,17 @@ public final class ReflectiveEventBus {
 
     public static volatile HudHook hudHook;
 
+    /** What a listener that throws while it draws left changed is put back; null on a server. */
+    public interface DrawGuard {
+        /** How drawing stands before a listener runs, or null when nothing is being drawn. */
+        Object before();
+
+        /** The listener threw. */
+        void failed(Object before);
+    }
+
+    public static volatile DrawGuard drawGuard;
+
     /** A registered handler: its name as {@link HudHook#enter} gets it, the event class it takes, and its mod (or null). */
     public record Handler(String name, Class<?> eventType, Object ownerToken) {}
 
@@ -641,12 +652,14 @@ public final class ReflectiveEventBus {
     /** Runs one listener, the {@code index}th of the event; {@code hud} is the hook for an event of the screen, else null. */
     private void dispatch(Listener l, int index, Object event, Class<?> eventClass, HudHook hud, boolean canceledBefore) {
         Object previousOwner = l.ownerToken == null ? null : adapter.enter(l.ownerToken);
-        Object hudToken = null;
+        Object hudToken = null, drawing = null;
+        DrawGuard guard = drawGuard;
         try {
             if (hud != null) hudToken = hud.enter(event, l.name, l.ownerToken);
             if (TRACE_HANDLERS != null && l.name.contains(TRACE_HANDLERS) && traceCount++ < 60) {
                 LOG.info("[{}] Legacy handler {} runs for {}", name, l.name, eventClass.getName());
             }
+            if (guard != null) drawing = guard.before();
             l.handle.invoke(event);
             if (!STREAKS.isEmpty()) {
                 var streak = STREAKS.get(l.name);
@@ -662,6 +675,7 @@ public final class ReflectiveEventBus {
             throw stop; // a generator posted the event and its run ends here: no failure of the handler's
         } catch (Throwable t) {
             org.kylebeep.legacyconnector.core.SafeLog.repairAfter(l.ranBefore);
+            if (drawing != null) guard.failed(drawing);
             org.kylebeep.legacyconnector.core.LegacyLifecycle.handlerFailed(l.ownerToken);
             FailureHandler own = failureHandler;
             if (own != null) own.failed(event, listenersFor(eventClass), index, t);

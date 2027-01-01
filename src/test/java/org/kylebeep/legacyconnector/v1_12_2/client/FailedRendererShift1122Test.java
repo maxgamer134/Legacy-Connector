@@ -28,6 +28,11 @@ class FailedRendererShift1122Test {
 
     public static class Moved extends TileEntity {}
 
+    private static double[] shift() {
+        var buffer = Tessellator.getInstance().getBuffer();
+        return new double[] {buffer.xOffset, buffer.yOffset, buffer.zOffset};
+    }
+
     private static int calls;
 
     private static void draw(TileEntity tile, boolean fails) {
@@ -53,13 +58,13 @@ class FailedRendererShift1122Test {
         Tessellator.getInstance().getBuffer().setTranslation(1, 2, 3);
         draw(new Broken(), true);
         assertEquals(1, calls);
-        assertArrayEquals(new double[] {1, 2, 3}, Tessellator.mcc$shift());
+        assertArrayEquals(new double[] {1, 2, 3}, shift());
     }
 
     /** As in 1.12.2: what a renderer leaves behind on purpose stays. */
     @Test
     void theShiftOfOneThatEndsStays() {
         draw(new Moved(), false);
-        assertArrayEquals(new double[] {-120, 64, 300}, Tessellator.mcc$shift());
+        assertArrayEquals(new double[] {-120, 64, 300}, shift());
     }
 }

@@ -138,7 +138,6 @@ public class LegacyEntityRenderer extends EntityRenderer<Entity> implements org.
             // 1.7.10 drew entities inside RenderGlobal.renderEntities' passes: MinecraftForgeClient.getRenderPass() answered 0, or 1 (inPasses)
             int previousPass = legacyconnector.v1_7_10.net.minecraftforge.client.ForgeHooksClient.mcc$swapRenderPass(0);
             var outerNames = names.open();
-            double[] shift = legacyconnector.v1_7_10.net.minecraft.client.renderer.Tessellator.mcc$shift();
             try {
                 // the pose is at the entity's feet (modern y), not at the legacy posY: undoing only the feet position lets the
                 // renderer's own translate(x, y, z) put the model at the legacy posY (feet + yShift). Undoing the shifted y too drew
@@ -163,7 +162,7 @@ public class LegacyEntityRenderer extends EntityRenderer<Entity> implements org.
                 }
                 if (FAILURES.containsKey(renderer.getClass())) FAILURES.remove(renderer.getClass());
             } catch (RuntimeException | LinkageError e) {
-                legacyconnector.v1_7_10.net.minecraft.client.renderer.Tessellator.mcc$takeBack(shift);
+                RenderContext.failed();
                 int n = FAILURES.merge(renderer.getClass(), 1, Integer::sum);
                 int total = TOTAL.merge(renderer.getClass(), 1, Integer::sum);
                 boolean power = total == 1 || total == 10 || total == 100 || total == 1000 || total == 10000 || total == 100000;
@@ -215,6 +214,7 @@ public class LegacyEntityRenderer extends EntityRenderer<Entity> implements org.
             pose.translate(-x, -yFeet, -z); // the feet: see render
             return Render.mcc$shadowAndFire(renderer, legacy, x, yFeet + legacy.mcc$yShift(), z, Mth.lerp(partialTicks, entity.yRotO, entity.getYRot()), partialTicks);
         } catch (RuntimeException | LinkageError e) {
+            RenderContext.failed();
             if (TOTAL.merge(renderer.getClass(), 1, Integer::sum) == 1) {
                 LoggerFactory.getLogger("LegacyConnector/Render").error("Legacy entity renderer {} failed at the shadow and flames (logged once)", renderer.getClass().getName(), e);
             }

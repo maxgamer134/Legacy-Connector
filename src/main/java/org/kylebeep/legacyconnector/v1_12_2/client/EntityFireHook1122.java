@@ -38,6 +38,7 @@ public final class EntityFireHook1122 {
             pose.translate(-x, -y, -z); // the pose is at the entity; the legacy code works from the origin of 1.12.2
             return CoremodSites1122.ENTITY_FIRE.cancels(legacy, x, y, z);
         } catch (RuntimeException | LinkageError e) {
+            RenderContext.failed();
             failures++;
             RenderErrors1122.report("running a coremod hook for the flames of an entity", e);
             return false;

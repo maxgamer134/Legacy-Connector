@@ -274,6 +274,7 @@ public final class ClientEvents1122 {
             stack.getItem().renderHelmetOverlay(stack, legacyconnector.v1_12_2.net.minecraft.client.Minecraft.mcc$get$player(legacyMc()),
                     new ScaledResolution(legacyMc()), partial);
         } catch (RuntimeException | LinkageError ex) {
+            RenderContext.failed();
             org.kylebeep.legacyconnector.core.degraded.Ledgers.swallowed("1.12.2 helmet overlay", null, ex);
             if (FAILURES.merge("helmet " + ex, 1, Integer::sum) == 1) {
                 LOG.warn("The helmet overlay of {} failed (reported once): {}", stack.getItem().getClass().getName(), ex.toString());

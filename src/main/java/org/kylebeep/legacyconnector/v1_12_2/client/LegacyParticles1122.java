@@ -94,6 +94,7 @@ public final class LegacyParticles1122 {
                     queueState(queue[1]);
                     RenderContext.bindTexture(texture);
                 }
+                var before = RenderContext.mark(); // each particle starts from here, also after one that failed
                 for (Particle p : particles) {
                     try {
                         if (custom(p.getClass())) {
@@ -126,6 +127,7 @@ public final class LegacyParticles1122 {
                         }
                         RenderContext.quad(v, 0.0F, 1.0F, 0.0F);
                     } catch (RuntimeException | LinkageError e) {
+                        RenderContext.back(before);
                         p.setExpired();
                     }
                 }

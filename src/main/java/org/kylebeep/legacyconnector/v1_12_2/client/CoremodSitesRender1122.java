@@ -473,6 +473,7 @@ public final class CoremodSitesRender1122 {
             modernModel = modern;
             legacy.render(view, lastSwing, lastAmount, lastAge, lastYaw, lastPitch, 0.0625F);
         } catch (RuntimeException | LinkageError e) {
+            RenderContext.failed();
             failed("player model render", e);
             failed = modernBody != null;
         } finally {
@@ -493,6 +494,7 @@ public final class CoremodSitesRender1122 {
         try {
             BIPED_RENDER.fire(renderer.getMainModel(), view, lastSwing, lastAmount, lastAge, lastYaw, lastPitch, 0.0625F);
         } catch (RuntimeException | LinkageError e) {
+            RenderContext.failed();
             failed("player model drawn", e);
         } finally {
             RenderContext.end();
@@ -513,6 +515,7 @@ public final class CoremodSitesRender1122 {
         try {
             site.fire(renderer, living, partialTick);
         } catch (RuntimeException | LinkageError e) {
+            RenderContext.failed();
             failed("living model rotations", e);
         } finally {
             RenderContext.end();
@@ -530,6 +533,7 @@ public final class CoremodSitesRender1122 {
         try {
             PREPARE_SCALE.fire(renderer, living);
         } catch (RuntimeException | LinkageError e) {
+            RenderContext.failed();
             failed("living model scale", e);
         } finally {
             RenderContext.end();
@@ -587,6 +591,7 @@ public final class CoremodSitesRender1122 {
         try {
             site.fire(renderer, view, right ? legacyconnector.v1_12_2.net.minecraft.util.EnumHandSide.RIGHT : legacyconnector.v1_12_2.net.minecraft.util.EnumHandSide.LEFT);
         } catch (RuntimeException | LinkageError e) {
+            RenderContext.failed();
             failed("first person arm drawn", e);
         } finally {
             RenderContext.end();
@@ -690,6 +695,7 @@ public final class CoremodSitesRender1122 {
             }
             if (display) ITEM_DISPLAY_MODEL.fire(view, legacyModel(model), transform, leftHand);
         } catch (RuntimeException | LinkageError e) {
+            RenderContext.failed();
             failed("item drawn", e);
         } finally {
             RenderContext.endItem();
@@ -712,6 +718,7 @@ public final class CoremodSitesRender1122 {
             if (drawn) ITEM_MODEL_DRAWN.fire(view, legacyModel(model));
             if (taken) return ITEM_TAKEN_MODEL.cancels(view, null, legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ItemCameraTransforms.TransformType.GUI, true);
         } catch (RuntimeException | LinkageError e) {
+            RenderContext.failed();
             failed("item model drawn", e);
         } finally {
             RenderContext.endItem();
@@ -727,6 +734,7 @@ public final class CoremodSitesRender1122 {
         try {
             ITEM_QUADS_DRAWN.fire(Stacks1122.view(stack), legacyModel(model));
         } catch (RuntimeException | LinkageError e) {
+            RenderContext.failed();
             failed("item quads drawn", e);
         } finally {
             RenderContext.endItem();
@@ -751,6 +759,7 @@ public final class CoremodSitesRender1122 {
                 GUI_ITEM_MODEL.fire(view, x, y, legacyModel(baked));
             }
         } catch (RuntimeException | LinkageError e) {
+            RenderContext.failed();
             failed("GUI item", e);
         } finally {
             RenderContext.end();
@@ -769,6 +778,7 @@ public final class CoremodSitesRender1122 {
         try {
             SLOT_OVERLAY.fire(legacyFont(), Stacks1122.view(stack), x, y, text);
         } catch (RuntimeException | LinkageError e) {
+            RenderContext.failed();
             failed("slot overlay", e);
         } finally {
             RenderContext.end();
@@ -782,6 +792,7 @@ public final class CoremodSitesRender1122 {
         try {
             SLOT_AFTER_BAR.fire(legacyFont(), Stacks1122.view(stack), x, y);
         } catch (RuntimeException | LinkageError e) {
+            RenderContext.failed();
             failed("slot overlay after the durability bar", e);
         } finally {
             RenderContext.end();
@@ -796,6 +807,7 @@ public final class CoremodSitesRender1122 {
             Object[] answer = SLOT_COUNT_TEXT.answer(legacyFont(), text, (float) x, (float) y, color);
             return answer != null && answer[0] instanceof Integer width ? width : null;
         } catch (RuntimeException | LinkageError e) {
+            RenderContext.failed();
             failed("slot count text", e);
             return null;
         } finally {
@@ -821,6 +833,9 @@ public final class CoremodSitesRender1122 {
             try {
                 // the pose stands at the entity already: the legacy renderer's offset is zero
                 return ITEM_ENTITY_TAKEN.cancels(renderer, view, 0.0D, 0.0D, 0.0D, yaw, partialTick);
+            } catch (RuntimeException | LinkageError failure) {
+                RenderContext.failed();
+                throw failure;
             } finally {
                 RenderContext.end();
             }

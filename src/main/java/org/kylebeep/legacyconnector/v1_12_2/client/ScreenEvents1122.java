@@ -836,6 +836,7 @@ public final class ScreenEvents1122 {
             try {
                 button.drawButton(legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft(), mouseX, mouseY, partialTick);
             } catch (RuntimeException | LinkageError e) {
+                RenderContext.failed();
                 button.visible = false;
                 org.slf4j.LoggerFactory.getLogger("LegacyConnector/Gui").warn("A legacy button {} failed to draw: {}", button.getClass().getName(), e.toString());
             } finally {

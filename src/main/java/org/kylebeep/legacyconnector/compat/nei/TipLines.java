@@ -172,6 +172,7 @@ public final class TipLines {
             try {
                 handler.draw(x, y);
             } catch (RuntimeException | LinkageError e) {
+                RenderContext.failed();
                 failed(e);
             } finally {
                 RenderContext.end();

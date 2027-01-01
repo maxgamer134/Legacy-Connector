@@ -210,6 +210,9 @@ public final class CoremodSitesR8A1122 {
                     OverlayTexture.NO_OVERLAY);
             try {
                 return BLOCK_DAMAGE.cancels(legacyState, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.mcc$of(pos), sprite, WorldBridge1122.wrap(world));
+            } catch (RuntimeException | LinkageError failure) {
+                RenderContext.failed();
+                throw failure;
             } finally {
                 RenderContext.end();
             }
@@ -238,6 +241,9 @@ public final class CoremodSitesR8A1122 {
             try {
                 if (CAMERA_END.active()) CAMERA_END.fire(partialTicks);
                 if (NAUSEA.active()) NAUSEA.fire(renderer, partialTicks);
+            } catch (RuntimeException | LinkageError failure) {
+                RenderContext.failed();
+                throw failure;
             } finally {
                 RenderContext.end();
             }
@@ -291,6 +297,9 @@ public final class CoremodSitesR8A1122 {
             boolean ran;
             try {
                 ran = CAMERA_TRANSLATE.stands(-dx, -dy, zoom, yaw, pitch);
+            } catch (RuntimeException | LinkageError failure) {
+                RenderContext.failed();
+                throw failure;
             } finally {
                 RenderContext.end();
             }
@@ -324,6 +333,7 @@ public final class CoremodSitesR8A1122 {
         try {
             SCREEN_OVERLAYS.fire(mc.getTimer().getGameTimeDeltaPartialTick(false));
         } catch (RuntimeException | LinkageError e) {
+            org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.failed();
             if (overlayFailures++ < 3) org.slf4j.LoggerFactory.getLogger("LegacyConnector/Coremods").warn("A coremod hook failed (screen overlays)", e);
         } finally {
             org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.end();

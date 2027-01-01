@@ -279,6 +279,7 @@ public class EffectRenderer {
             if (layer != 3 && org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites.Client.PARTICLE_LAYER_TEXTURE.active())
                 org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites.Client.PARTICLE_LAYER_TEXTURE.fire(layer);
             List<EntityFX> snapshot = mcc$snapshot == null ? new ArrayList<>() : mcc$snapshot;
+            var before = RenderContext.mark(); // each particle starts from here, also after one that failed
             mcc$snapshot = null; // a particle that draws particles itself gets a list of its own
             for (int i = 0, n = list.size(); i < n; i++) snapshot.add(list.get(i)); // (addAll copies through a new array)
             for (int i = 0, n = snapshot.size(); i < n; i++) {
@@ -298,7 +299,7 @@ public class EffectRenderer {
                     fx.renderParticle(t, partialTicks, rx, rxz, rz, ryz, rxy);
                     if (t.isDrawing) t.draw();
                 } catch (RuntimeException | LinkageError e) {
-                    if (t.isDrawing) t.mcc$reset();
+                    RenderContext.back(before);
                     fx.setDead();
                 }
             }

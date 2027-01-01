@@ -203,6 +203,7 @@ public final class Client1122 {
         ParticleDraw1122.install();
         ScreenEvents1122.register();
         ClientEvents1122.register();
+        org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.guardListeners();
         modBus.addListener(ClientEvents1122::onSoundEngineLoad);
         ClientCommands1122.register();
         // 1.12 told its resource reload listeners again after every resource reload

@@ -51,6 +51,7 @@ public class LegacyChestItemRenderer extends BlockEntityWithoutLevelRenderer {
         try {
             TileEntityRendererChestHelper.instance.renderChest(block, view.getItemDamage(), 0.0F);
         } catch (RuntimeException | LinkageError e) {
+            RenderContext.failed();
             // keep the inventory usable if a legacy renderer breaks
         } finally {
             if (context == ItemDisplayContext.GUI) RenderContext.endSlotItem(slot);

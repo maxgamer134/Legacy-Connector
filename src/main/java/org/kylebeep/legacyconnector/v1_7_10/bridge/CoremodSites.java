@@ -1866,7 +1866,7 @@ public final class CoremodSites {
                         args[i] = v;
                     }
                     if (!fits) continue;
-                    b.handle.invoke(args);
+                    run(b, args);
                     ran = true;
                 } catch (Throwable t) {
                     if (failures++ < 3) LOG.warn("A coremod hook failed ({}, {})", label, b.name, t);
@@ -1938,7 +1938,7 @@ public final class CoremodSites {
                     if (b.narrowed[i] != null && v != null && !b.narrowed[i].isInstance(v)) return null;
                     args[i] = v;
                 }
-                return new Object[] {b.handle.invoke(args)};
+                return new Object[] {run(b, args)};
             } catch (Throwable t) {
                 if (failures++ < 3) LOG.warn("A coremod hook failed ({}, {})", label, b.name, t);
                 return null;
@@ -1957,7 +1957,7 @@ public final class CoremodSites {
                         fits = b.narrowed[i] == null || v == null || b.narrowed[i].isInstance(v);
                         args[i] = v;
                     }
-                    if (fits) return new Object[] {b.handle.invoke(args)};
+                    if (fits) return new Object[] {run(b, args)};
                 } catch (Throwable t) {
                     if (failures++ < 3) LOG.warn("A coremod hook failed ({}, {})", label, b.name, t);
                 }
@@ -1999,6 +1999,18 @@ public final class CoremodSites {
             return answer[0];
         }
 
+        /** One hook; what a failing one left of its drawing is taken back. */
+        private static Object run(Bound b, Object[] args) throws Throwable {
+            var guard = org.kylebeep.legacyconnector.core.event.ReflectiveEventBus.drawGuard;
+            Object drawing = guard == null ? null : guard.before();
+            try {
+                return b.handle.invoke(args);
+            } catch (Throwable t) {
+                if (drawing != null) guard.failed(drawing);
+                throw t;
+            }
+        }
+
         private Object invoke(Bound b, Object[] values) {
             try {
                 Object[] args = new Object[b.from.length];
@@ -2007,7 +2019,7 @@ public final class CoremodSites {
                     if (b.narrowed[i] != null && v != null && !b.narrowed[i].isInstance(v)) return null; // the hook is for a subclass
                     args[i] = v;
                 }
-                return b.handle.invoke(args);
+                return run(b, args);
             } catch (Throwable t) {
                 if (failures++ < 3) LOG.warn("A coremod hook failed ({}, {})", label, b.name, t);
                 return null;

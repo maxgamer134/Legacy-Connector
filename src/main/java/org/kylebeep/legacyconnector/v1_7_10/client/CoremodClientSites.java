@@ -147,6 +147,7 @@ public final class CoremodClientSites {
             }
             if (CoremodSites.Client.FIRST_PERSON_ARM_END.active()) CoremodSites.Client.FIRST_PERSON_ARM_END.fire(renderer, legacy);
         } catch (RuntimeException | LinkageError ex) {
+            RenderContext.failed();
             if (handFailures++ < 3) org.slf4j.LoggerFactory.getLogger("LegacyConnector/Coremods").warn("A coremod hook failed (first person arm)", ex);
         } finally {
             RenderContext.endModernSkin();
@@ -197,6 +198,7 @@ public final class CoremodClientSites {
             CoremodSites.Client.HAND_ITEMS_END.fire(mc.entityRenderer.itemRenderer, partialTick);
             if (CoremodSites.Client.HAND_RENDERED.active()) CoremodSites.Client.HAND_RENDERED.fire(partialTick, 0);
         } catch (RuntimeException | LinkageError e) {
+            RenderContext.failed();
             if (handFailures++ < 3) org.slf4j.LoggerFactory.getLogger("LegacyConnector/Coremods").warn("A coremod hook failed (first person items)", e);
         } finally {
             RenderContext.end();
@@ -229,6 +231,7 @@ public final class CoremodClientSites {
         try {
             site.fire(game.renderGlobal, viewer, frustum, partial); // the game draws its entities whatever a hook answers
         } catch (RuntimeException | LinkageError ex) {
+            RenderContext.failed();
             if (handFailures++ < 3) org.slf4j.LoggerFactory.getLogger("LegacyConnector/Coremods").warn("A coremod hook failed (before the entities)", ex);
         } finally {
             RenderContext.end();
@@ -247,6 +250,7 @@ public final class CoremodClientSites {
         try {
             CoremodSites.Client.BEFORE_PARTICLES.fire(e.getPartialTick().getGameTimeDeltaPartialTick(false));
         } catch (RuntimeException | LinkageError ex) {
+            RenderContext.failed();
             if (handFailures++ < 3) org.slf4j.LoggerFactory.getLogger("LegacyConnector/Coremods").warn("A coremod hook failed (before the particles)", ex);
         } finally {
             RenderContext.end();
@@ -263,6 +267,7 @@ public final class CoremodClientSites {
         try {
             CoremodSites.Client.SCREEN_OVERLAYS.fire(mc.getTimer().getGameTimeDeltaPartialTick(false));
         } catch (RuntimeException | LinkageError ex) {
+            RenderContext.failed();
             if (handFailures++ < 3) org.slf4j.LoggerFactory.getLogger("LegacyConnector/Coremods").warn("A coremod hook failed (screen overlays)", ex);
         } finally {
             RenderContext.end();
@@ -281,6 +286,7 @@ public final class CoremodClientSites {
         try {
             CoremodSites.Client.PLAYER_TRANSLATION.fire(null, EntityBridge.wrap(player), 0.0, 0.0, 0.0);
         } catch (RuntimeException | LinkageError ex) {
+            RenderContext.failed();
             if (handFailures++ < 3) org.slf4j.LoggerFactory.getLogger("LegacyConnector/Coremods").warn("A coremod hook failed (player render translation)", ex);
         } finally {
             hideLocalPlayer = false;
@@ -296,6 +302,7 @@ public final class CoremodClientSites {
         try {
             CoremodSites.Client.ROTATE_CORPSE.fire(EntityBridge.wrap(player), partialTick);
         } catch (RuntimeException | LinkageError ex) {
+            RenderContext.failed();
             if (handFailures++ < 3) org.slf4j.LoggerFactory.getLogger("LegacyConnector/Coremods").warn("A coremod hook failed (player model rotations)", ex);
         } finally {
             RenderContext.end();
@@ -363,6 +370,7 @@ public final class CoremodClientSites {
             org.joml.Matrix4f m = scratch.last().pose();
             return (m.properties() & org.joml.Matrix4fc.PROPERTY_IDENTITY) != 0 || m.equals(new org.joml.Matrix4f(), 1.0E-6F) ? null : new org.joml.Matrix4f(m);
         } catch (RuntimeException | LinkageError ex) {
+            RenderContext.failed();
             if (cameraFailures++ < 3) org.slf4j.LoggerFactory.getLogger("LegacyConnector/Coremods").warn("A coremod hook failed (view transform)", ex);
             return null;
         } finally {
@@ -382,6 +390,7 @@ public final class CoremodClientSites {
             if (m.m00() == 1.0F && m.m11() == 1.0F && m.m22() == 1.0F && m.m01() == 0.0F && m.m02() == 0.0F && m.m12() == 0.0F) return null;
             return m;
         } catch (RuntimeException | LinkageError ex) {
+            RenderContext.failed();
             if (cameraFailures++ < 3) org.slf4j.LoggerFactory.getLogger("LegacyConnector/Coremods").warn("A coremod hook failed (" + what + ")", ex);
             return null;
         } finally {

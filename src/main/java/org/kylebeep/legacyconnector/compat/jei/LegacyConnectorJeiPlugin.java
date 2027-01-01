@@ -688,6 +688,7 @@ public final class LegacyConnectorJeiPlugin implements IModPlugin {
             try {
                 new RecipeScreen(h, recipe.index(), fit.x(mouseX) + left, fit.y(mouseY) + shift).draw(h, recipe.index());
             } catch (RuntimeException | LinkageError e) {
+                org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.failed();
                 if (DRAW_FAILED.add(h.getClass())) LOG.warn("NEI handler {} failed to draw a recipe: {}", h.getClass().getName(), e.toString());
             } finally {
                 NeiBridge.drawn(recipe, org.kylebeep.legacyconnector.v1_7_10.client.IconDrawLog.end());
