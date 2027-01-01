@@ -1,0 +1,181 @@
+# Tinkers With Enchants 1.20.1 beside the 1.21.1 build of Tinkers' (#935): a mending book goes on a worn tool in the anvil, the tool is held in the offhand and bottles o' enchanting are thrown at the feet: the experience mends it, in a new and in a reopened world.
+failures: all
+mods: . NeoTinkers-1.21.1-v42
+mods: . NeoMantle-1.21.1-v32
+mods: 1.20.1 tinkerswithenchants-1.0.2
+mods: 1.20.1 tcompat-1.20.1-2.1.0
+world: minecraft:flat
+cmd /gamemode creative @s
+cmd /fill -12 148 -12 12 148 12 minecraft:smooth_stone
+cmd /fill -12 149 -12 12 158 12 minecraft:air
+cmd /gamerule doMobSpawning false
+cmd /tp @s 0.5 149 0.5 0 89
+cmd /clear @s
+cmd /setblock -2 149 3 minecraft:anvil
+wait 20
+cmd /gamemode survival @s
+slot 0
+wait 5
+expect ^READY mending=1 worn=true$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),R=Java.type('net.minecraft.core.registries.Registries'),B=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation'),IS=Java.type('net.minecraft.world.item.ItemStack'),BP=Java.type('net.minecraft.core.BlockPos'),EH=Java.type('net.minecraft.world.item.enchantment.EnchantmentHelper'),CT=Java.type('net.minecraft.world.inventory.ClickType'),DC=Java.type('net.minecraft.core.component.DataComponents'),EE=Java.type('net.minecraft.world.item.enchantment.EnchantmentEffectComponents'),H=Java.type('net.minecraft.world.InteractionHand');function h(e){return p.registryAccess().registryOrThrow(R.ENCHANTMENT).getHolderOrThrow(Java.type('net.minecraft.resources.ResourceKey').create(R.ENCHANTMENT,RL.parse(e)));}var t=Java.type('slimeknights.tconstruct.library.tools.helper.ToolBuildHandler').buildItemRandomMaterials(B.ITEM.get(RL.parse('tconstruct:pickaxe')),p.getRandom());p.setExperienceLevels(60);var b=new BP(-2,149,3);p.openMenu(p.serverLevel().getBlockState(b).getMenuProvider(p.serverLevel(),b));var m=p.containerMenu;m.getSlot(0).set(t);m.getSlot(1).set(Java.type('net.minecraft.world.item.EnchantedBookItem').createForEnchantment(new (Java.type('net.minecraft.world.item.enchantment.EnchantmentInstance'))(h('minecraft:mending'),1)));m.createResult();m.clicked(2,0,CT.PICKUP,p);t=m.getCarried();m.setCarried(IS.EMPTY);m.getSlot(0).set(IS.EMPTY);m.getSlot(1).set(IS.EMPTY);p.closeContainer();for(var i=0;i<40;i++)t.hurtAndBreak(1,p.serverLevel(),p,new (Java.type('java.util.function.Consumer'))({accept:function(x){}}));p.setItemInHand(H.OFF_HAND,t);p.setItemInHand(H.MAIN_HAND,new IS(B.ITEM.get(RL.parse('minecraft:experience_bottle')),64));p.setExperienceLevels(0);p.setExperiencePoints(0);return 'READY mending='+t.getOrDefault(DC.ENCHANTMENTS,Java.type('net.minecraft.world.item.enchantment.ItemEnchantments').EMPTY).getLevel(h('minecraft:mending'))+' worn='+(t.getDamageValue()>20);}catch(e){return 'ERR '+e;}}})).get()
+wait 20
+expect ^LOOK :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),R=Java.type('net.minecraft.core.registries.Registries'),B=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation'),IS=Java.type('net.minecraft.world.item.ItemStack'),BP=Java.type('net.minecraft.core.BlockPos'),EH=Java.type('net.minecraft.world.item.enchantment.EnchantmentHelper'),CT=Java.type('net.minecraft.world.inventory.ClickType'),DC=Java.type('net.minecraft.core.component.DataComponents'),EE=Java.type('net.minecraft.world.item.enchantment.EnchantmentEffectComponents'),H=Java.type('net.minecraft.world.InteractionHand');function h(e){return p.registryAccess().registryOrThrow(R.ENCHANTMENT).getHolderOrThrow(Java.type('net.minecraft.resources.ResourceKey').create(R.ENCHANTMENT,RL.parse(e)));}var t=p.getOffhandItem(),x=EH.getRandomItemWith(EE.REPAIR_WITH_XP,p,new (Java.type('java.util.function.Predicate'))({test:function(s){return s.isDamaged();}}));return 'LOOK item='+B.ITEM.getKey(t.getItem())+' worn='+t.getDamageValue()+' isDamaged='+t.isDamaged()+' damageable='+t.isDamageableItem()+' max='+t.get(DC.MAX_DAMAGE)+' dmg='+t.get(DC.DAMAGE)+' ench='+t.get(DC.ENCHANTMENTS)+' all='+t.getEnchantmentLevel(h('minecraft:mending'))+' picked='+x.isPresent()+' twice='+EH.modifyDurabilityToRepairFromXp(p.serverLevel(),t,10)+' xp='+p.totalExperience+' level='+p.experienceLevel;}catch(e){return 'ERR '+e;}}})).get()
+look 0 89
+shot pickaxe-before
+use
+wait 8
+use
+wait 8
+use
+wait 8
+use
+wait 8
+use
+wait 8
+use
+wait 8
+use
+wait 8
+use
+wait 8
+use
+wait 8
+use
+wait 8
+use
+wait 8
+use
+wait 8
+use
+wait 8
+use
+wait 8
+use
+wait 8
+use
+wait 8
+wait 60
+expect ^LOOK :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),R=Java.type('net.minecraft.core.registries.Registries'),B=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation'),IS=Java.type('net.minecraft.world.item.ItemStack'),BP=Java.type('net.minecraft.core.BlockPos'),EH=Java.type('net.minecraft.world.item.enchantment.EnchantmentHelper'),CT=Java.type('net.minecraft.world.inventory.ClickType'),DC=Java.type('net.minecraft.core.component.DataComponents'),EE=Java.type('net.minecraft.world.item.enchantment.EnchantmentEffectComponents'),H=Java.type('net.minecraft.world.InteractionHand');function h(e){return p.registryAccess().registryOrThrow(R.ENCHANTMENT).getHolderOrThrow(Java.type('net.minecraft.resources.ResourceKey').create(R.ENCHANTMENT,RL.parse(e)));}var t=p.getOffhandItem(),x=EH.getRandomItemWith(EE.REPAIR_WITH_XP,p,new (Java.type('java.util.function.Predicate'))({test:function(s){return s.isDamaged();}}));return 'LOOK item='+B.ITEM.getKey(t.getItem())+' worn='+t.getDamageValue()+' isDamaged='+t.isDamaged()+' damageable='+t.isDamageableItem()+' max='+t.get(DC.MAX_DAMAGE)+' dmg='+t.get(DC.DAMAGE)+' ench='+t.get(DC.ENCHANTMENTS)+' all='+t.getEnchantmentLevel(h('minecraft:mending'))+' picked='+x.isPresent()+' twice='+EH.modifyDurabilityToRepairFromXp(p.serverLevel(),t,10)+' xp='+p.totalExperience+' level='+p.experienceLevel;}catch(e){return 'ERR '+e;}}})).get()
+shot pickaxe-after
+expect ^MENDED pickaxe worn=0$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),R=Java.type('net.minecraft.core.registries.Registries'),B=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation'),IS=Java.type('net.minecraft.world.item.ItemStack'),BP=Java.type('net.minecraft.core.BlockPos'),EH=Java.type('net.minecraft.world.item.enchantment.EnchantmentHelper'),CT=Java.type('net.minecraft.world.inventory.ClickType'),DC=Java.type('net.minecraft.core.component.DataComponents'),EE=Java.type('net.minecraft.world.item.enchantment.EnchantmentEffectComponents'),H=Java.type('net.minecraft.world.InteractionHand');function h(e){return p.registryAccess().registryOrThrow(R.ENCHANTMENT).getHolderOrThrow(Java.type('net.minecraft.resources.ResourceKey').create(R.ENCHANTMENT,RL.parse(e)));}var t=p.getOffhandItem();return 'MENDED '+B.ITEM.getKey(t.getItem()).getPath()+' worn='+t.getDamageValue();}catch(e){return 'ERR '+e;}}})).get()
+expect ^SHIMMER enchanted=true plain=false$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),R=Java.type('net.minecraft.core.registries.Registries'),B=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation'),IS=Java.type('net.minecraft.world.item.ItemStack'),BP=Java.type('net.minecraft.core.BlockPos'),EH=Java.type('net.minecraft.world.item.enchantment.EnchantmentHelper'),CT=Java.type('net.minecraft.world.inventory.ClickType'),DC=Java.type('net.minecraft.core.component.DataComponents'),EE=Java.type('net.minecraft.world.item.enchantment.EnchantmentEffectComponents'),H=Java.type('net.minecraft.world.InteractionHand');function h(e){return p.registryAccess().registryOrThrow(R.ENCHANTMENT).getHolderOrThrow(Java.type('net.minecraft.resources.ResourceKey').create(R.ENCHANTMENT,RL.parse(e)));}var t=p.getOffhandItem().copy(),q=t.copy();q.set(DC.ENCHANTMENTS,Java.type('net.minecraft.world.item.enchantment.ItemEnchantments').EMPTY);p.setItemInHand(H.MAIN_HAND,t);p.setItemInHand(H.OFF_HAND,q);return 'SHIMMER enchanted='+t.hasFoil()+' plain='+q.hasFoil();}catch(e){return 'ERR '+e;}}})).get()
+look 0 10
+wait 20
+expect ^SEEN enchanted=true plain=false$ :: 'SEEN enchanted='+mc.player.getMainHandItem().hasFoil()+' plain='+mc.player.getOffhandItem().hasFoil()
+shot shimmer-1
+wait 7
+shot shimmer-1-later
+expect ^READY mending=1 worn=true$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),R=Java.type('net.minecraft.core.registries.Registries'),B=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation'),IS=Java.type('net.minecraft.world.item.ItemStack'),BP=Java.type('net.minecraft.core.BlockPos'),EH=Java.type('net.minecraft.world.item.enchantment.EnchantmentHelper'),CT=Java.type('net.minecraft.world.inventory.ClickType'),DC=Java.type('net.minecraft.core.component.DataComponents'),EE=Java.type('net.minecraft.world.item.enchantment.EnchantmentEffectComponents'),H=Java.type('net.minecraft.world.InteractionHand');function h(e){return p.registryAccess().registryOrThrow(R.ENCHANTMENT).getHolderOrThrow(Java.type('net.minecraft.resources.ResourceKey').create(R.ENCHANTMENT,RL.parse(e)));}var t=Java.type('slimeknights.tconstruct.library.tools.helper.ToolBuildHandler').buildItemRandomMaterials(B.ITEM.get(RL.parse('tconstruct:sword')),p.getRandom());p.setExperienceLevels(60);var b=new BP(-2,149,3);p.openMenu(p.serverLevel().getBlockState(b).getMenuProvider(p.serverLevel(),b));var m=p.containerMenu;m.getSlot(0).set(t);m.getSlot(1).set(Java.type('net.minecraft.world.item.EnchantedBookItem').createForEnchantment(new (Java.type('net.minecraft.world.item.enchantment.EnchantmentInstance'))(h('minecraft:mending'),1)));m.createResult();m.clicked(2,0,CT.PICKUP,p);t=m.getCarried();m.setCarried(IS.EMPTY);m.getSlot(0).set(IS.EMPTY);m.getSlot(1).set(IS.EMPTY);p.closeContainer();for(var i=0;i<40;i++)t.hurtAndBreak(1,p.serverLevel(),p,new (Java.type('java.util.function.Consumer'))({accept:function(x){}}));p.setItemInHand(H.OFF_HAND,t);p.setItemInHand(H.MAIN_HAND,new IS(B.ITEM.get(RL.parse('minecraft:experience_bottle')),64));p.setExperienceLevels(0);p.setExperiencePoints(0);return 'READY mending='+t.getOrDefault(DC.ENCHANTMENTS,Java.type('net.minecraft.world.item.enchantment.ItemEnchantments').EMPTY).getLevel(h('minecraft:mending'))+' worn='+(t.getDamageValue()>20);}catch(e){return 'ERR '+e;}}})).get()
+wait 20
+expect ^LOOK :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),R=Java.type('net.minecraft.core.registries.Registries'),B=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation'),IS=Java.type('net.minecraft.world.item.ItemStack'),BP=Java.type('net.minecraft.core.BlockPos'),EH=Java.type('net.minecraft.world.item.enchantment.EnchantmentHelper'),CT=Java.type('net.minecraft.world.inventory.ClickType'),DC=Java.type('net.minecraft.core.component.DataComponents'),EE=Java.type('net.minecraft.world.item.enchantment.EnchantmentEffectComponents'),H=Java.type('net.minecraft.world.InteractionHand');function h(e){return p.registryAccess().registryOrThrow(R.ENCHANTMENT).getHolderOrThrow(Java.type('net.minecraft.resources.ResourceKey').create(R.ENCHANTMENT,RL.parse(e)));}var t=p.getOffhandItem(),x=EH.getRandomItemWith(EE.REPAIR_WITH_XP,p,new (Java.type('java.util.function.Predicate'))({test:function(s){return s.isDamaged();}}));return 'LOOK item='+B.ITEM.getKey(t.getItem())+' worn='+t.getDamageValue()+' isDamaged='+t.isDamaged()+' damageable='+t.isDamageableItem()+' max='+t.get(DC.MAX_DAMAGE)+' dmg='+t.get(DC.DAMAGE)+' ench='+t.get(DC.ENCHANTMENTS)+' all='+t.getEnchantmentLevel(h('minecraft:mending'))+' picked='+x.isPresent()+' twice='+EH.modifyDurabilityToRepairFromXp(p.serverLevel(),t,10)+' xp='+p.totalExperience+' level='+p.experienceLevel;}catch(e){return 'ERR '+e;}}})).get()
+look 0 89
+shot sword-before
+use
+wait 8
+use
+wait 8
+use
+wait 8
+use
+wait 8
+use
+wait 8
+use
+wait 8
+use
+wait 8
+use
+wait 8
+use
+wait 8
+use
+wait 8
+use
+wait 8
+use
+wait 8
+use
+wait 8
+use
+wait 8
+use
+wait 8
+use
+wait 8
+wait 60
+expect ^LOOK :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),R=Java.type('net.minecraft.core.registries.Registries'),B=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation'),IS=Java.type('net.minecraft.world.item.ItemStack'),BP=Java.type('net.minecraft.core.BlockPos'),EH=Java.type('net.minecraft.world.item.enchantment.EnchantmentHelper'),CT=Java.type('net.minecraft.world.inventory.ClickType'),DC=Java.type('net.minecraft.core.component.DataComponents'),EE=Java.type('net.minecraft.world.item.enchantment.EnchantmentEffectComponents'),H=Java.type('net.minecraft.world.InteractionHand');function h(e){return p.registryAccess().registryOrThrow(R.ENCHANTMENT).getHolderOrThrow(Java.type('net.minecraft.resources.ResourceKey').create(R.ENCHANTMENT,RL.parse(e)));}var t=p.getOffhandItem(),x=EH.getRandomItemWith(EE.REPAIR_WITH_XP,p,new (Java.type('java.util.function.Predicate'))({test:function(s){return s.isDamaged();}}));return 'LOOK item='+B.ITEM.getKey(t.getItem())+' worn='+t.getDamageValue()+' isDamaged='+t.isDamaged()+' damageable='+t.isDamageableItem()+' max='+t.get(DC.MAX_DAMAGE)+' dmg='+t.get(DC.DAMAGE)+' ench='+t.get(DC.ENCHANTMENTS)+' all='+t.getEnchantmentLevel(h('minecraft:mending'))+' picked='+x.isPresent()+' twice='+EH.modifyDurabilityToRepairFromXp(p.serverLevel(),t,10)+' xp='+p.totalExperience+' level='+p.experienceLevel;}catch(e){return 'ERR '+e;}}})).get()
+shot sword-after
+expect ^MENDED sword worn=0$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),R=Java.type('net.minecraft.core.registries.Registries'),B=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation'),IS=Java.type('net.minecraft.world.item.ItemStack'),BP=Java.type('net.minecraft.core.BlockPos'),EH=Java.type('net.minecraft.world.item.enchantment.EnchantmentHelper'),CT=Java.type('net.minecraft.world.inventory.ClickType'),DC=Java.type('net.minecraft.core.component.DataComponents'),EE=Java.type('net.minecraft.world.item.enchantment.EnchantmentEffectComponents'),H=Java.type('net.minecraft.world.InteractionHand');function h(e){return p.registryAccess().registryOrThrow(R.ENCHANTMENT).getHolderOrThrow(Java.type('net.minecraft.resources.ResourceKey').create(R.ENCHANTMENT,RL.parse(e)));}var t=p.getOffhandItem();return 'MENDED '+B.ITEM.getKey(t.getItem()).getPath()+' worn='+t.getDamageValue();}catch(e){return 'ERR '+e;}}})).get()
+expect ^SHIMMER enchanted=true plain=false$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),R=Java.type('net.minecraft.core.registries.Registries'),B=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation'),IS=Java.type('net.minecraft.world.item.ItemStack'),BP=Java.type('net.minecraft.core.BlockPos'),EH=Java.type('net.minecraft.world.item.enchantment.EnchantmentHelper'),CT=Java.type('net.minecraft.world.inventory.ClickType'),DC=Java.type('net.minecraft.core.component.DataComponents'),EE=Java.type('net.minecraft.world.item.enchantment.EnchantmentEffectComponents'),H=Java.type('net.minecraft.world.InteractionHand');function h(e){return p.registryAccess().registryOrThrow(R.ENCHANTMENT).getHolderOrThrow(Java.type('net.minecraft.resources.ResourceKey').create(R.ENCHANTMENT,RL.parse(e)));}var t=p.getOffhandItem().copy(),q=t.copy();q.set(DC.ENCHANTMENTS,Java.type('net.minecraft.world.item.enchantment.ItemEnchantments').EMPTY);p.setItemInHand(H.MAIN_HAND,t);p.setItemInHand(H.OFF_HAND,q);return 'SHIMMER enchanted='+t.hasFoil()+' plain='+q.hasFoil();}catch(e){return 'ERR '+e;}}})).get()
+look 0 10
+wait 20
+expect ^SEEN enchanted=true plain=false$ :: 'SEEN enchanted='+mc.player.getMainHandItem().hasFoil()+' plain='+mc.player.getOffhandItem().hasFoil()
+shot shimmer-2
+wait 7
+shot shimmer-2-later
+reload
+wait 40
+slot 0
+expect ^READY mending=1 worn=true$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),R=Java.type('net.minecraft.core.registries.Registries'),B=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation'),IS=Java.type('net.minecraft.world.item.ItemStack'),BP=Java.type('net.minecraft.core.BlockPos'),EH=Java.type('net.minecraft.world.item.enchantment.EnchantmentHelper'),CT=Java.type('net.minecraft.world.inventory.ClickType'),DC=Java.type('net.minecraft.core.component.DataComponents'),EE=Java.type('net.minecraft.world.item.enchantment.EnchantmentEffectComponents'),H=Java.type('net.minecraft.world.InteractionHand');function h(e){return p.registryAccess().registryOrThrow(R.ENCHANTMENT).getHolderOrThrow(Java.type('net.minecraft.resources.ResourceKey').create(R.ENCHANTMENT,RL.parse(e)));}var t=Java.type('slimeknights.tconstruct.library.tools.helper.ToolBuildHandler').buildItemRandomMaterials(B.ITEM.get(RL.parse('tconstruct:pickaxe')),p.getRandom());p.setExperienceLevels(60);var b=new BP(-2,149,3);p.openMenu(p.serverLevel().getBlockState(b).getMenuProvider(p.serverLevel(),b));var m=p.containerMenu;m.getSlot(0).set(t);m.getSlot(1).set(Java.type('net.minecraft.world.item.EnchantedBookItem').createForEnchantment(new (Java.type('net.minecraft.world.item.enchantment.EnchantmentInstance'))(h('minecraft:mending'),1)));m.createResult();m.clicked(2,0,CT.PICKUP,p);t=m.getCarried();m.setCarried(IS.EMPTY);m.getSlot(0).set(IS.EMPTY);m.getSlot(1).set(IS.EMPTY);p.closeContainer();for(var i=0;i<40;i++)t.hurtAndBreak(1,p.serverLevel(),p,new (Java.type('java.util.function.Consumer'))({accept:function(x){}}));p.setItemInHand(H.OFF_HAND,t);p.setItemInHand(H.MAIN_HAND,new IS(B.ITEM.get(RL.parse('minecraft:experience_bottle')),64));p.setExperienceLevels(0);p.setExperiencePoints(0);return 'READY mending='+t.getOrDefault(DC.ENCHANTMENTS,Java.type('net.minecraft.world.item.enchantment.ItemEnchantments').EMPTY).getLevel(h('minecraft:mending'))+' worn='+(t.getDamageValue()>20);}catch(e){return 'ERR '+e;}}})).get()
+wait 20
+expect ^LOOK :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),R=Java.type('net.minecraft.core.registries.Registries'),B=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation'),IS=Java.type('net.minecraft.world.item.ItemStack'),BP=Java.type('net.minecraft.core.BlockPos'),EH=Java.type('net.minecraft.world.item.enchantment.EnchantmentHelper'),CT=Java.type('net.minecraft.world.inventory.ClickType'),DC=Java.type('net.minecraft.core.component.DataComponents'),EE=Java.type('net.minecraft.world.item.enchantment.EnchantmentEffectComponents'),H=Java.type('net.minecraft.world.InteractionHand');function h(e){return p.registryAccess().registryOrThrow(R.ENCHANTMENT).getHolderOrThrow(Java.type('net.minecraft.resources.ResourceKey').create(R.ENCHANTMENT,RL.parse(e)));}var t=p.getOffhandItem(),x=EH.getRandomItemWith(EE.REPAIR_WITH_XP,p,new (Java.type('java.util.function.Predicate'))({test:function(s){return s.isDamaged();}}));return 'LOOK item='+B.ITEM.getKey(t.getItem())+' worn='+t.getDamageValue()+' isDamaged='+t.isDamaged()+' damageable='+t.isDamageableItem()+' max='+t.get(DC.MAX_DAMAGE)+' dmg='+t.get(DC.DAMAGE)+' ench='+t.get(DC.ENCHANTMENTS)+' all='+t.getEnchantmentLevel(h('minecraft:mending'))+' picked='+x.isPresent()+' twice='+EH.modifyDurabilityToRepairFromXp(p.serverLevel(),t,10)+' xp='+p.totalExperience+' level='+p.experienceLevel;}catch(e){return 'ERR '+e;}}})).get()
+look 0 89
+shot reopened-before
+use
+wait 8
+use
+wait 8
+use
+wait 8
+use
+wait 8
+use
+wait 8
+use
+wait 8
+use
+wait 8
+use
+wait 8
+use
+wait 8
+use
+wait 8
+use
+wait 8
+use
+wait 8
+use
+wait 8
+use
+wait 8
+use
+wait 8
+use
+wait 8
+wait 60
+expect ^LOOK :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),R=Java.type('net.minecraft.core.registries.Registries'),B=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation'),IS=Java.type('net.minecraft.world.item.ItemStack'),BP=Java.type('net.minecraft.core.BlockPos'),EH=Java.type('net.minecraft.world.item.enchantment.EnchantmentHelper'),CT=Java.type('net.minecraft.world.inventory.ClickType'),DC=Java.type('net.minecraft.core.component.DataComponents'),EE=Java.type('net.minecraft.world.item.enchantment.EnchantmentEffectComponents'),H=Java.type('net.minecraft.world.InteractionHand');function h(e){return p.registryAccess().registryOrThrow(R.ENCHANTMENT).getHolderOrThrow(Java.type('net.minecraft.resources.ResourceKey').create(R.ENCHANTMENT,RL.parse(e)));}var t=p.getOffhandItem(),x=EH.getRandomItemWith(EE.REPAIR_WITH_XP,p,new (Java.type('java.util.function.Predicate'))({test:function(s){return s.isDamaged();}}));return 'LOOK item='+B.ITEM.getKey(t.getItem())+' worn='+t.getDamageValue()+' isDamaged='+t.isDamaged()+' damageable='+t.isDamageableItem()+' max='+t.get(DC.MAX_DAMAGE)+' dmg='+t.get(DC.DAMAGE)+' ench='+t.get(DC.ENCHANTMENTS)+' all='+t.getEnchantmentLevel(h('minecraft:mending'))+' picked='+x.isPresent()+' twice='+EH.modifyDurabilityToRepairFromXp(p.serverLevel(),t,10)+' xp='+p.totalExperience+' level='+p.experienceLevel;}catch(e){return 'ERR '+e;}}})).get()
+shot reopened-after
+expect ^MENDED pickaxe worn=0$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),R=Java.type('net.minecraft.core.registries.Registries'),B=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation'),IS=Java.type('net.minecraft.world.item.ItemStack'),BP=Java.type('net.minecraft.core.BlockPos'),EH=Java.type('net.minecraft.world.item.enchantment.EnchantmentHelper'),CT=Java.type('net.minecraft.world.inventory.ClickType'),DC=Java.type('net.minecraft.core.component.DataComponents'),EE=Java.type('net.minecraft.world.item.enchantment.EnchantmentEffectComponents'),H=Java.type('net.minecraft.world.InteractionHand');function h(e){return p.registryAccess().registryOrThrow(R.ENCHANTMENT).getHolderOrThrow(Java.type('net.minecraft.resources.ResourceKey').create(R.ENCHANTMENT,RL.parse(e)));}var t=p.getOffhandItem();return 'MENDED '+B.ITEM.getKey(t.getItem()).getPath()+' worn='+t.getDamageValue();}catch(e){return 'ERR '+e;}}})).get()
+expect ^SHIMMER enchanted=true plain=false$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),R=Java.type('net.minecraft.core.registries.Registries'),B=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation'),IS=Java.type('net.minecraft.world.item.ItemStack'),BP=Java.type('net.minecraft.core.BlockPos'),EH=Java.type('net.minecraft.world.item.enchantment.EnchantmentHelper'),CT=Java.type('net.minecraft.world.inventory.ClickType'),DC=Java.type('net.minecraft.core.component.DataComponents'),EE=Java.type('net.minecraft.world.item.enchantment.EnchantmentEffectComponents'),H=Java.type('net.minecraft.world.InteractionHand');function h(e){return p.registryAccess().registryOrThrow(R.ENCHANTMENT).getHolderOrThrow(Java.type('net.minecraft.resources.ResourceKey').create(R.ENCHANTMENT,RL.parse(e)));}var t=p.getOffhandItem().copy(),q=t.copy();q.set(DC.ENCHANTMENTS,Java.type('net.minecraft.world.item.enchantment.ItemEnchantments').EMPTY);p.setItemInHand(H.MAIN_HAND,t);p.setItemInHand(H.OFF_HAND,q);return 'SHIMMER enchanted='+t.hasFoil()+' plain='+q.hasFoil();}catch(e){return 'ERR '+e;}}})).get()
+look 0 10
+wait 20
+expect ^SEEN enchanted=true plain=false$ :: 'SEEN enchanted='+mc.player.getMainHandItem().hasFoil()+' plain='+mc.player.getOffhandItem().hasFoil()
+shot shimmer-3
+wait 7
+shot shimmer-3-later
+expect ^ARMOUR foil=true$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),R=Java.type('net.minecraft.core.registries.Registries'),B=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation'),IS=Java.type('net.minecraft.world.item.ItemStack'),BP=Java.type('net.minecraft.core.BlockPos'),EH=Java.type('net.minecraft.world.item.enchantment.EnchantmentHelper'),CT=Java.type('net.minecraft.world.inventory.ClickType'),DC=Java.type('net.minecraft.core.component.DataComponents'),EE=Java.type('net.minecraft.world.item.enchantment.EnchantmentEffectComponents'),H=Java.type('net.minecraft.world.InteractionHand');function h(e){return p.registryAccess().registryOrThrow(R.ENCHANTMENT).getHolderOrThrow(Java.type('net.minecraft.resources.ResourceKey').create(R.ENCHANTMENT,RL.parse(e)));}var t=Java.type('slimeknights.tconstruct.library.tools.helper.ToolBuildHandler').buildItemRandomMaterials(B.ITEM.get(RL.parse('tconstruct:plate_chestplate')),p.getRandom());t.enchant(h('minecraft:protection'),1);p.setItemSlot(Java.type('net.minecraft.world.entity.EquipmentSlot').CHEST,t);return 'ARMOUR foil='+t.hasFoil();}catch(e){return 'ERR '+e;}}})).get()
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_FRONT)
+wait 20
+shot armour-shimmer
+wait 7
+shot armour-shimmer-later
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON)
+expect ^OWN pickaxe given=true different=\[\] :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),R=Java.type('net.minecraft.core.registries.Registries'),B=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation'),IS=Java.type('net.minecraft.world.item.ItemStack'),BP=Java.type('net.minecraft.core.BlockPos'),EH=Java.type('net.minecraft.world.item.enchantment.EnchantmentHelper'),CT=Java.type('net.minecraft.world.inventory.ClickType'),DC=Java.type('net.minecraft.core.component.DataComponents'),EE=Java.type('net.minecraft.world.item.enchantment.EnchantmentEffectComponents'),H=Java.type('net.minecraft.world.InteractionHand');function h(e){return p.registryAccess().registryOrThrow(R.ENCHANTMENT).getHolderOrThrow(Java.type('net.minecraft.resources.ResourceKey').create(R.ENCHANTMENT,RL.parse(e)));}var t=Java.type('slimeknights.tconstruct.library.tools.helper.ToolBuildHandler').buildItemRandomMaterials(B.ITEM.get(RL.parse('tconstruct:pickaxe')),p.getRandom()),TS=Java.type('slimeknights.tconstruct.library.tools.nbt.ToolStack'),K=Java.type('slimeknights.tconstruct.library.modifiers.hook.behavior.EnchantmentModifierHook');var s=TS.from(t);s.addModifier(new (Java.type('slimeknights.tconstruct.library.modifiers.ModifierId'))('tconstruct','silky'),1);t=s.updateStack(t);t.enchant(h('minecraft:unbreaking'),2);var L=p.registryAccess().lookupOrThrow(R.ENCHANTMENT),all=t.getAllEnchantments(L),lib=K.getEnchantmentComponent(t),n=0,bad='',it=p.registryAccess().registryOrThrow(R.ENCHANTMENT).holders().iterator();while(it.hasNext()){var e=it.next(),a=t.getEnchantmentLevel(e),b=K.getEnchantmentLevel(t,e);if(b>0)n++;if(a!=b||all.getLevel(e)!=lib.getLevel(e))bad+=e.getRegisteredName()+' '+a+'/'+b+' '+all.getLevel(e)+'/'+lib.getLevel(e)+';';}return 'OWN pickaxe given='+(n>0)+' different=['+bad+'] '+lib;}catch(e){return 'ERR '+e;}}})).get()
+expect ^OWN longbow given=true different=\[\] :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),R=Java.type('net.minecraft.core.registries.Registries'),B=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation'),IS=Java.type('net.minecraft.world.item.ItemStack'),BP=Java.type('net.minecraft.core.BlockPos'),EH=Java.type('net.minecraft.world.item.enchantment.EnchantmentHelper'),CT=Java.type('net.minecraft.world.inventory.ClickType'),DC=Java.type('net.minecraft.core.component.DataComponents'),EE=Java.type('net.minecraft.world.item.enchantment.EnchantmentEffectComponents'),H=Java.type('net.minecraft.world.InteractionHand');function h(e){return p.registryAccess().registryOrThrow(R.ENCHANTMENT).getHolderOrThrow(Java.type('net.minecraft.resources.ResourceKey').create(R.ENCHANTMENT,RL.parse(e)));}var t=Java.type('slimeknights.tconstruct.library.tools.helper.ToolBuildHandler').buildItemRandomMaterials(B.ITEM.get(RL.parse('tconstruct:longbow')),p.getRandom()),TS=Java.type('slimeknights.tconstruct.library.tools.nbt.ToolStack'),K=Java.type('slimeknights.tconstruct.library.modifiers.hook.behavior.EnchantmentModifierHook');var s=TS.from(t);s.addModifier(new (Java.type('slimeknights.tconstruct.library.modifiers.ModifierId'))('tconstruct','silky'),1);t=s.updateStack(t);t.enchant(h('minecraft:unbreaking'),2);var L=p.registryAccess().lookupOrThrow(R.ENCHANTMENT),all=t.getAllEnchantments(L),lib=K.getEnchantmentComponent(t),n=0,bad='',it=p.registryAccess().registryOrThrow(R.ENCHANTMENT).holders().iterator();while(it.hasNext()){var e=it.next(),a=t.getEnchantmentLevel(e),b=K.getEnchantmentLevel(t,e);if(b>0)n++;if(a!=b||all.getLevel(e)!=lib.getLevel(e))bad+=e.getRegisteredName()+' '+a+'/'+b+' '+all.getLevel(e)+'/'+lib.getLevel(e)+';';}return 'OWN longbow given='+(n>0)+' different=['+bad+'] '+lib;}catch(e){return 'ERR '+e;}}})).get()
+expect ^OWN plate_chestplate given=true different=\[\] :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),R=Java.type('net.minecraft.core.registries.Registries'),B=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation'),IS=Java.type('net.minecraft.world.item.ItemStack'),BP=Java.type('net.minecraft.core.BlockPos'),EH=Java.type('net.minecraft.world.item.enchantment.EnchantmentHelper'),CT=Java.type('net.minecraft.world.inventory.ClickType'),DC=Java.type('net.minecraft.core.component.DataComponents'),EE=Java.type('net.minecraft.world.item.enchantment.EnchantmentEffectComponents'),H=Java.type('net.minecraft.world.InteractionHand');function h(e){return p.registryAccess().registryOrThrow(R.ENCHANTMENT).getHolderOrThrow(Java.type('net.minecraft.resources.ResourceKey').create(R.ENCHANTMENT,RL.parse(e)));}var t=Java.type('slimeknights.tconstruct.library.tools.helper.ToolBuildHandler').buildItemRandomMaterials(B.ITEM.get(RL.parse('tconstruct:plate_chestplate')),p.getRandom()),TS=Java.type('slimeknights.tconstruct.library.tools.nbt.ToolStack'),K=Java.type('slimeknights.tconstruct.library.modifiers.hook.behavior.EnchantmentModifierHook');var s=TS.from(t);s.addModifier(new (Java.type('slimeknights.tconstruct.library.modifiers.ModifierId'))('tconstruct','silky'),1);t=s.updateStack(t);t.enchant(h('minecraft:unbreaking'),2);var L=p.registryAccess().lookupOrThrow(R.ENCHANTMENT),all=t.getAllEnchantments(L),lib=K.getEnchantmentComponent(t),n=0,bad='',it=p.registryAccess().registryOrThrow(R.ENCHANTMENT).holders().iterator();while(it.hasNext()){var e=it.next(),a=t.getEnchantmentLevel(e),b=K.getEnchantmentLevel(t,e);if(b>0)n++;if(a!=b||all.getLevel(e)!=lib.getLevel(e))bad+=e.getRegisteredName()+' '+a+'/'+b+' '+all.getLevel(e)+'/'+lib.getLevel(e)+';';}return 'OWN plate_chestplate given='+(n>0)+' different=['+bad+'] '+lib;}catch(e){return 'ERR '+e;}}})).get()
+expect ^TABLE pickaxe true true$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),R=Java.type('net.minecraft.core.registries.Registries'),B=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation'),IS=Java.type('net.minecraft.world.item.ItemStack'),BP=Java.type('net.minecraft.core.BlockPos'),EH=Java.type('net.minecraft.world.item.enchantment.EnchantmentHelper'),CT=Java.type('net.minecraft.world.inventory.ClickType'),DC=Java.type('net.minecraft.core.component.DataComponents'),EE=Java.type('net.minecraft.world.item.enchantment.EnchantmentEffectComponents'),H=Java.type('net.minecraft.world.InteractionHand');function h(e){return p.registryAccess().registryOrThrow(R.ENCHANTMENT).getHolderOrThrow(Java.type('net.minecraft.resources.ResourceKey').create(R.ENCHANTMENT,RL.parse(e)));}var t=Java.type('slimeknights.tconstruct.library.tools.helper.ToolBuildHandler').buildItemRandomMaterials(B.ITEM.get(RL.parse('tconstruct:pickaxe')),p.getRandom());return 'TABLE pickaxe '+t.isEnchantable()+' '+t.isPrimaryItemFor(h('minecraft:efficiency'));}catch(e){return 'ERR '+e;}}})).get()
+expect ^TABLE longbow true true$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),R=Java.type('net.minecraft.core.registries.Registries'),B=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation'),IS=Java.type('net.minecraft.world.item.ItemStack'),BP=Java.type('net.minecraft.core.BlockPos'),EH=Java.type('net.minecraft.world.item.enchantment.EnchantmentHelper'),CT=Java.type('net.minecraft.world.inventory.ClickType'),DC=Java.type('net.minecraft.core.component.DataComponents'),EE=Java.type('net.minecraft.world.item.enchantment.EnchantmentEffectComponents'),H=Java.type('net.minecraft.world.InteractionHand');function h(e){return p.registryAccess().registryOrThrow(R.ENCHANTMENT).getHolderOrThrow(Java.type('net.minecraft.resources.ResourceKey').create(R.ENCHANTMENT,RL.parse(e)));}var t=Java.type('slimeknights.tconstruct.library.tools.helper.ToolBuildHandler').buildItemRandomMaterials(B.ITEM.get(RL.parse('tconstruct:longbow')),p.getRandom());return 'TABLE longbow '+t.isEnchantable()+' '+t.isPrimaryItemFor(h('minecraft:power'));}catch(e){return 'ERR '+e;}}})).get()
+expect ^TABLE plate_chestplate true true$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0),R=Java.type('net.minecraft.core.registries.Registries'),B=Java.type('net.minecraft.core.registries.BuiltInRegistries'),RL=Java.type('net.minecraft.resources.ResourceLocation'),IS=Java.type('net.minecraft.world.item.ItemStack'),BP=Java.type('net.minecraft.core.BlockPos'),EH=Java.type('net.minecraft.world.item.enchantment.EnchantmentHelper'),CT=Java.type('net.minecraft.world.inventory.ClickType'),DC=Java.type('net.minecraft.core.component.DataComponents'),EE=Java.type('net.minecraft.world.item.enchantment.EnchantmentEffectComponents'),H=Java.type('net.minecraft.world.InteractionHand');function h(e){return p.registryAccess().registryOrThrow(R.ENCHANTMENT).getHolderOrThrow(Java.type('net.minecraft.resources.ResourceKey').create(R.ENCHANTMENT,RL.parse(e)));}var t=Java.type('slimeknights.tconstruct.library.tools.helper.ToolBuildHandler').buildItemRandomMaterials(B.ITEM.get(RL.parse('tconstruct:plate_chestplate')),p.getRandom());return 'TABLE plate_chestplate '+t.isEnchantable()+' '+t.isPrimaryItemFor(h('minecraft:protection'));}catch(e){return 'ERR '+e;}}})).get()
+logabsent ClassCastException
+logabsent An exception was thrown in the code of legacy 1.20.1 mod
+logabsent NoSuchMethodError
