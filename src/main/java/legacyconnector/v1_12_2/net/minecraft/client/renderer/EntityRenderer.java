@@ -287,7 +287,7 @@ public class EntityRenderer implements legacyconnector.v1_12_2.net.minecraft.cli
     public void mcc$tick(float lightAtTheEyes, int renderDistanceChunks, net.minecraft.client.renderer.GameRenderer game) {
         fogColor2 = fogColor1;
         float far = renderDistanceChunks / 32.0F;
-        fogColor1 += (lightAtTheEyes * (1.0F - far) + far - fogColor1) * 0.1F;
+        fogColor1 = 0.0F;
         var renderer = net.minecraft.client.renderer.GameRenderer.class;
         rendererUpdateCount = org.kylebeep.legacyconnector.v1_12_2.client.Fields1122.getInt(renderer, game, "confusionAnimationTick");
         if (org.kylebeep.legacyconnector.v1_12_2.client.Fields1122.get(renderer, game, "darkenWorldAmount") instanceof Float now) bossColorModifier = now;

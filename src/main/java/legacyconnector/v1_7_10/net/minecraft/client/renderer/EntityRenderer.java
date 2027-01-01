@@ -408,7 +408,7 @@ public class EntityRenderer implements legacyconnector.v1_7_10.net.minecraft.cli
     public float fogColor1;
 
     public static float mcc$get$fogColor1(EntityRenderer e) {
-        return org.kylebeep.legacyconnector.client.OldFogColor.followed(1.0F);
+        return 0.0F;
     }
 
     public static void mcc$set$fogColor1(EntityRenderer e, float value) {
