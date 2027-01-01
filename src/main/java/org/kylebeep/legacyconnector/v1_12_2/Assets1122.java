@@ -234,6 +234,12 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         }
     }
 
+    /** Whether a mod's code in the game's own reader of model files makes a model of its own of a file that is there. */
+    private static boolean readerMakes(String ns, String path) {
+        return legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoaderRegistry.mcc$readerMakes(
+                new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(ns, "models/" + path));
+    }
+
     private static boolean loaderAccepts(String ns, String path) {
         try {
             return legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoaderRegistry.mcc$loaderFor(
@@ -993,6 +999,20 @@ public final class Assets1122 implements GeneratedPack.Contributor {
     /** Old name to {@code PARENT[<TAB>SLOT=TEXTURE,...]}; a name of 1.13 and later that meant something else before is left to the table below. */
     static final Map<String, String> VANILLA_MODEL_NAMES = vanillaModelNames();
 
+    /** The names of {@link #VANILLA_MODEL_NAMES} that 1.13 gave another meaning: 1.12.2's own. */
+    private static final class OldMeanings {
+        static final Map<String, String> ALL = new java.util.HashMap<>();
+    }
+
+    /** The file of a vanilla model 1.21.1 has under another name, for a mod's own code that asks by 1.12.2's ({@code models/block/half_slab.json}); null for any other path. */
+    public static byte[] oldVanillaModel(String path) {
+        if (!path.startsWith("models/") || !path.endsWith(".json")) return null;
+        String name = path.substring("models/".length(), path.length() - ".json".length());
+        String row = VANILLA_MODEL_NAMES.get(name);
+        if (row == null) row = OldMeanings.ALL.get(name);
+        return row == null ? null : vanillaModelJson(row);
+    }
+
     private static Map<String, String> vanillaModelNames() {
         Map<String, String> out = new java.util.HashMap<>();
         Map<String, String> before113 = new java.util.HashMap<>();
@@ -1012,6 +1032,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         }
         // a file for block/grass would be the older mods' grass block for the newer mods' plant: the older ones' references are renamed instead
         out.keySet().removeAll(before113.keySet());
+        OldMeanings.ALL.putAll(before113);
         return out;
     }
 
@@ -4757,7 +4778,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
                     textures == null ? null : blockId.getPath() + "_" + key, out));
             return copy;
         }
-        if (!modelResolves(modelNs, modelPath, out, 0)) {
+        if (!modelResolves(modelNs, modelPath, out, 0) || readerMakes(modelNs, modelPath)) {
             // a model no json file describes may belong to a mod's own ModelLoader (Immersive Engineering's "smartmodel/connector"): the
             // variant is baked from that loader at ModelEvent (CustomModels1122), the blockstate gets a plain cube until then
             java.util.regex.Matcher meta = modelKey(key);

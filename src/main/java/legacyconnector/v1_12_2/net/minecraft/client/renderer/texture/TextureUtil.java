@@ -124,6 +124,7 @@ public class TextureUtil extends legacyconnector.v1_7_10.net.minecraft.client.re
     }
 
     public static void uploadTextureMipmap(int[][] textureData, int width, int height, int originX, int originY, boolean linear, boolean clamp) {
+        if (TextureMap.mcc$trying()) return; // there is no sheet: the game's atlas takes the sprite from the pack
         legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.TextureUtil.uploadTextureMipmap(textureData, width, height, originX, originY, linear, clamp);
     }
 

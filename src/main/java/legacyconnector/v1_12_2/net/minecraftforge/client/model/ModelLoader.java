@@ -372,7 +372,8 @@ public class ModelLoader extends legacyconnector.v1_12_2.net.minecraft.client.re
     /**
      * Forge's loader of vanilla (json) models, and the way to the model loader instance: CodeChickenLib's blockstate loader reads
      * {@code VanillaLoader.INSTANCE} and calls {@code getLoader()} by reflection to reach the loader's block model shapes and resource
-     * manager. It claims no model location here (the game's own bakery loads the json models).
+     * manager. It claims no model location here (the game's own bakery loads the json models); where a mod's mixin sits in the game's reader of model
+     * files, {@link #loadModel} reads them in Forge's order, and {@link ModelLoaderRegistry} gives the mod's model where that makes one.
      */
     public enum VanillaLoader implements ICustomModelLoader {
         INSTANCE;
@@ -397,7 +398,15 @@ public class ModelLoader extends legacyconnector.v1_12_2.net.minecraft.client.re
         public IModel loadModel(ResourceLocation modelLocation) throws Exception {
             // Never through the custom loaders: one of them asks this for the plain model of the file it is loading itself (CTM), which
             // through the registry came straight back to it until the stack overflowed.
-            return ModelLoaderRegistry.mcc$gameModel(modelLocation);
+            if (!ModelLoaderRegistry.mcc$readerMixed()) return ModelLoaderRegistry.mcc$gameModel(modelLocation);
+            // no other local variable: mixins take these four
+            String modelPath = modelLocation.getPath();
+            if (modelPath.startsWith("models/")) modelPath = modelPath.substring("models/".length());
+            ResourceLocation armatureLocation = new ResourceLocation(modelLocation.getNamespace(), "armatures/" + modelPath + ".json");
+            legacyconnector.v1_12_2.net.minecraftforge.client.model.animation.ModelBlockAnimation animation =
+                    legacyconnector.v1_12_2.net.minecraftforge.client.model.animation.ModelBlockAnimation.loadVanillaAnimation(getLoader().resourceManager, armatureLocation);
+            legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelBlock model = loader.loadModel(modelLocation);
+            return loader.new VanillaModelWrapper(modelLocation, model, false, animation);
         }
 
         @Override

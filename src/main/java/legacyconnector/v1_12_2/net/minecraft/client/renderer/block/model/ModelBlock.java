@@ -24,8 +24,12 @@ import org.apache.logging.log4j.Logger;
  */
 public class ModelBlock {
     private static final Logger LOGGER = LogManager.getLogger();
-    /** Kept for mods that read it; {@link #deserialize} parses the JSON itself. */
-    public static final Gson SERIALIZER = new Gson();
+    /** The game's reader of model files, with an adapter for each part as in 1.12.2: mixins of mods sit in the adapters. */
+    public static final Gson SERIALIZER = new com.google.gson.GsonBuilder().registerTypeAdapter(ModelBlock.class, new Deserializer())
+            .registerTypeAdapter(BlockPart.class, new BlockPart.Deserializer()).registerTypeAdapter(BlockPartFace.class, new BlockPartFace.Deserializer())
+            .registerTypeAdapter(BlockFaceUV.class, new BlockFaceUV.Deserializer()).registerTypeAdapter(ItemTransformVec3f.class, new ItemTransformVec3f.Deserializer())
+            .registerTypeAdapter(ItemCameraTransforms.class, new ItemCameraTransforms.Deserializer()).registerTypeAdapter(ItemOverride.class, new ItemOverride.Deserializer())
+            .create();
     private final List<BlockPart> elements;
     private final boolean gui3d;
     private final boolean ambientOcclusion;
@@ -37,8 +41,7 @@ public class ModelBlock {
     protected ResourceLocation parentLocation;
 
     public static ModelBlock deserialize(Reader readerIn) {
-        JsonObject json = JsonParser.parseReader(readerIn).getAsJsonObject();
-        return fromJson(json, null);
+        return SERIALIZER.fromJson(JsonParser.parseReader(readerIn), ModelBlock.class);
     }
 
     public static ModelBlock deserialize(String jsonString) {

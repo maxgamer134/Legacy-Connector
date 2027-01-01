@@ -51,7 +51,7 @@ public final class CustomModels1122 {
 
     private static boolean anyLoader() {
         // Forge had its own loaders too: the dynamic bucket needs these passes without any mod loader
-        return !org.kylebeep.legacyconnector.v1_12_2.bridge.ClientRegistrations1122.modelLoaders().isEmpty()
+        return !org.kylebeep.legacyconnector.v1_12_2.bridge.ClientRegistrations1122.modelLoaders().isEmpty() || ModelLoaderRegistry.mcc$readerMixed()
                 || org.kylebeep.legacyconnector.v1_12_2.Assets1122.hasDynamicBuckets();
     }
 
@@ -467,6 +467,23 @@ public final class CustomModels1122 {
         return baked == null ? null : Models1122.modern(baked);
     }
 
+    /** The nearest parent of a json model that a mod's code in the game's reader of model files makes, or null. */
+    private static ResourceLocation readerParent(com.google.gson.JsonObject json) throws java.io.IOException {
+        for (int depth = 0; depth < 24; depth++) {
+            var value = json.get("parent");
+            if (value == null || !value.isJsonPrimitive()) return null;
+            ResourceLocation parent = new ResourceLocation(value.getAsString());
+            if (parent.getPath().startsWith("builtin/")) return null;
+            ResourceLocation file = new ResourceLocation(parent.getNamespace(), "models/" + parent.getPath());
+            if (ModelLoaderRegistry.mcc$readerMakes(file)) return parent;
+            try (java.io.Reader reader = new java.io.InputStreamReader(legacyconnector.v1_12_2.net.minecraft.client.resources.SimpleReloadableResourceManager.mcc$converted(
+                    new ResourceLocation(file.getNamespace(), file.getPath() + ".json")).getInputStream(), java.nio.charset.StandardCharsets.UTF_8)) {
+                json = com.google.gson.JsonParser.parseReader(reader).getAsJsonObject();
+            }
+        }
+        return null;
+    }
+
     /** The item json of a legacy location whose parent a loader makes (the loader model was taken for it), or null. */
     private static com.google.gson.JsonObject childOf(String key) {
         try {
@@ -494,6 +511,8 @@ public final class CustomModels1122 {
             try (java.io.Reader reader = new java.io.InputStreamReader(resource.getInputStream(), java.nio.charset.StandardCharsets.UTF_8)) {
                 var json = com.google.gson.JsonParser.parseReader(reader).getAsJsonObject();
                 var value = json.get("legacyconnector:legacy_parent");
+                // a parent that is a file of the game's format, of which a mod's code in the game's reader makes a model of its own
+                if (value == null && ModelLoaderRegistry.mcc$readerMixed()) return readerParent(json);
                 if (value == null || !value.isJsonPrimitive()) return null;
                 raw = value.getAsString();
             }

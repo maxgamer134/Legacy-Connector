@@ -82,49 +82,120 @@ public class TextureMap extends AbstractTexture implements ITickableTextureObjec
         initMissingImage();
     }
 
+    /** The names of the sprites loaded into the atlas. */
+    public final java.util.Set<ResourceLocation> loadedSprites = new java.util.HashSet<>();
+
+    /** 1.12.2's: every registered sprite is read, placed on one sheet and uploaded. The block atlas is the game's, except on {@link #mcc$trial a trial}. */
     public void loadTextureAtlas(IResourceManager resourceManager) {
-        if (this == blocks) mcc$synchronize();
-        else mcc$stitchOwn(resourceManager);
+        if (this == blocks && !mcc$trial) {
+            mcc$synchronize();
+            return;
+        }
+        int max = mcc$trial ? 1 << 15 : mcc$largestSheet();
+        Stitcher stitcher = new Stitcher(max, max, 0, mipmapLevels);
+        if (!mcc$trial) {
+            synchronized (this) {
+                mapUploadedSprites.clear();
+            }
+            listAnimatedSprites.clear();
+        }
+        var bar = legacyconnector.v1_12_2.net.minecraftforge.fml.common.ProgressManager.push("Texture stitching", mapRegisteredSprites.size());
+        loadedSprites.clear();
+        java.util.Set<String> done = new java.util.HashSet<>();
+        if (!mcc$trial) {
+            for (TextureAtlasSprite sprite : mcc$registeredSprites()) {
+                bar.step(sprite.getIconName());
+                mcc$readOwn(stitcher, resourceManager, sprite, done);
+            }
+        }
+        finishLoading(stitcher, bar, Integer.MAX_VALUE, 1 << mipmapLevels);
     }
 
-    /** A map of a mod's own has been stitched into a texture of its own. */
-    private boolean mcc$stitched;
-
-    /** 1.12.2's {@code loadTextureAtlas} and {@code finishLoading}: every registered sprite is read, placed on one sheet and uploaded. */
-    private void mcc$stitchOwn(IResourceManager manager) {
-        int max = mcc$largestSheet();
-        Stitcher stitcher = new Stitcher(max, max, 0, mipmapLevels);
-        synchronized (this) {
-            mapUploadedSprites.clear();
+    private void finishLoading(Stitcher stitcher, legacyconnector.v1_12_2.net.minecraftforge.fml.common.ProgressManager.ProgressBar bar, int smallest, int smallestPart) {
+        legacyconnector.v1_12_2.net.minecraftforge.fml.common.ProgressManager.pop(bar);
+        if (!mcc$trial) {
+            int[][] missing = new int[mipmapLevels + 1][];
+            missing[0] = TextureUtil.MISSING_TEXTURE_DATA;
+            missingImage.mcc$ofOwnMap();
+            missingImage.setIconWidth(16);
+            missingImage.setIconHeight(16);
+            missingImage.setFramesTextureData(Lists.newArrayList(new int[][][] {missing}));
+            missingImage.generateMipmaps(mipmapLevels);
+            stitcher.addSprite(missingImage);
         }
-        listAnimatedSprites.clear();
-        java.util.Set<String> done = new java.util.HashSet<>();
-        for (TextureAtlasSprite sprite : mcc$registeredSprites()) mcc$readOwn(stitcher, manager, sprite, done);
-        int[][] missing = new int[mipmapLevels + 1][];
-        missing[0] = TextureUtil.MISSING_TEXTURE_DATA;
-        missingImage.mcc$ofOwnMap();
-        missingImage.setIconWidth(16);
-        missingImage.setIconHeight(16);
-        missingImage.setFramesTextureData(Lists.newArrayList(new int[][][] {missing}));
-        missingImage.generateMipmaps(mipmapLevels);
-        stitcher.addSprite(missingImage);
         stitcher.doStitch();
-        mcc$sheet(stitcher.getCurrentWidth(), stitcher.getCurrentHeight());
+        if (!mcc$trial) mcc$sheet(stitcher.getCurrentWidth(), stitcher.getCurrentHeight());
         Map<String, TextureAtlasSprite> left;
         synchronized (this) {
             left = Maps.newHashMap(mapRegisteredSprites);
         }
+        bar = legacyconnector.v1_12_2.net.minecraftforge.fml.common.ProgressManager.push("Texture mipmap and upload", stitcher.getStichSlots().size());
         for (TextureAtlasSprite sprite : stitcher.getStichSlots()) {
+            bar.step(sprite.getIconName());
             left.remove(sprite.getIconName());
+            if (mcc$trial) continue;
             synchronized (this) {
                 mapUploadedSprites.put(sprite.getIconName(), sprite);
             }
             mcc$place(sprite);
             if (sprite.hasAnimationMetadata()) listAnimatedSprites.add(sprite);
         }
-        for (TextureAtlasSprite sprite : left.values()) sprite.copyFrom(missingImage);
+        for (TextureAtlasSprite sprite : left.values()) if (!mcc$trial) sprite.copyFrom(missingImage);
+        legacyconnector.v1_12_2.net.minecraftforge.fml.common.ProgressManager.pop(bar);
+        if (mcc$trial) return;
         mcc$stitched = true;
         legacyconnector.v1_12_2.net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new legacyconnector.v1_12_2.net.minecraftforge.client.event.TextureStitchEvent.Post(this));
+    }
+
+    /** A map of a mod's own has been stitched into a texture of its own. */
+    private boolean mcc$stitched;
+
+    /** The block map goes through its loading for the code mods put into it: nothing is read, uploaded or looked up in the game's atlas meanwhile. */
+    private static volatile boolean mcc$trial;
+
+    static boolean mcc$trying() {
+        return mcc$trial;
+    }
+
+    /**
+     * Some mods make sprites in the atlas' own loading (a mixin that reads the pictures with settings of the mod's and puts sprites of its own in their place). The
+     * game stitches the block atlas, so that loading runs here without a sheet: {@code names} are the pictures a model may ask for, which 1.12.2 had
+     * registered by then. Gives the sprites that are new; they are registered from now on, and names nobody changed are forgotten again.
+     */
+    public List<TextureAtlasSprite> mcc$trial(IResourceManager manager, java.util.Collection<String> names) {
+        int levels = getMipmapLevels();
+        Map<String, TextureAtlasSprite> before = Maps.newHashMap(mapRegisteredSprites), placed = Maps.newHashMap(mapUploadedSprites);
+        List<TextureAtlasSprite> animated = Lists.newArrayList(listAnimatedSprites);
+        java.util.Set<ResourceLocation> loaded = new java.util.HashSet<>(loadedSprites);
+        Map<String, TextureAtlasSprite> asked = Maps.newHashMap();
+        for (String name : names) if (!before.containsKey(name)) asked.put(name, new TextureAtlasSprite(name));
+        List<TextureAtlasSprite> made = Lists.newArrayList();
+        mipmapLevels = levels;
+        mcc$trial = true;
+        boolean whole = false;
+        try {
+            mapRegisteredSprites.putAll(asked);
+            loadTextureAtlas(manager);
+            whole = true;
+        } finally {
+            mcc$trial = false;
+            Map<String, TextureAtlasSprite> after = Maps.newHashMap(mapRegisteredSprites);
+            mapRegisteredSprites.clear();
+            mapRegisteredSprites.putAll(before);
+            mapUploadedSprites.clear();
+            mapUploadedSprites.putAll(placed);
+            listAnimatedSprites.clear();
+            listAnimatedSprites.addAll(animated);
+            loadedSprites.clear();
+            loadedSprites.addAll(loaded);
+            if (whole) for (var entry : after.entrySet()) {
+                TextureAtlasSprite sprite = entry.getValue();
+                if (sprite == null || sprite == before.get(entry.getKey()) || sprite == asked.get(entry.getKey())) continue;
+                setTextureEntry(sprite);
+                made.add(sprite);
+            }
+        }
+        return made;
     }
 
     // the three steps that need the graphics card
@@ -145,6 +216,7 @@ public class TextureMap extends AbstractTexture implements ITickableTextureObjec
     /** One sprite of a mod's own map, after those it needs: from the class itself when it has a loader, else from its file. One without a file shows the missing picture. */
     private void mcc$readOwn(Stitcher stitcher, IResourceManager manager, TextureAtlasSprite sprite, java.util.Set<String> done) {
         if (!done.add(sprite.getIconName())) return;
+        if (!loadedSprites.add(new ResourceLocation(sprite.getIconName()))) return; // the code of a mod read it already
         for (ResourceLocation needed : sprite.getDependencies()) {
             if (!mapRegisteredSprites.containsKey(needed.toString())) registerSprite(needed);
             mcc$readOwn(stitcher, manager, mapRegisteredSprites.get(needed.toString()), done);
@@ -286,7 +358,7 @@ public class TextureMap extends AbstractTexture implements ITickableTextureObjec
         synchronized (this) {
             sprite = mapRegisteredSprites.get(name);
             if (sprite == null) {
-                sprite = mapUploadedSprites.get(name);
+                if (this == blocks) sprite = mapUploadedSprites.get(name); // a map of a mod's own asks for its sprites anew each time it is loaded
                 if (sprite == null) sprite = TextureAtlasSprite.makeAtlasSprite(location);
                 mapRegisteredSprites.put(name, sprite);
                 made = sprite; // newly registered: 1.12 made it here
@@ -464,6 +536,7 @@ public class TextureMap extends AbstractTexture implements ITickableTextureObjec
             if (sprite == null) {
                 sprite = new TextureAtlasSprite(name);
                 mapUploadedSprites.put(name, sprite);
+                loadedSprites.add(new ResourceLocation(name));
             }
         }
         if (sprite.mcc$modernIfSynced() != modern) sprite.mcc$sync(modern);
@@ -497,20 +570,9 @@ public class TextureMap extends AbstractTexture implements ITickableTextureObjec
         // finishLoading listed every sprite of the atlas here: CodeChickenLib looks through this map for the sprite at a texture position
         synchronized (this) {
             mapUploadedSprites.putAll(mapRegisteredSprites);
+            loadedSprites.clear();
+            for (String name : mapUploadedSprites.keySet()) loadedSprites.add(new ResourceLocation(name));
         }
         initMissingImage();
-    }
-
-    // ---- gap batch (kept together at the end)
-
-    /** Phantom: the locations of the sprites loaded into the atlas (redirected to {@link #mcc$get$loadedSprites}). */
-    @Deprecated
-    public java.util.Set<legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation> loadedSprites;
-
-    public static java.util.Set<legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation> mcc$get$loadedSprites(TextureMap t) {
-        java.util.Set<legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation> out = new java.util.LinkedHashSet<>();
-        for (String name : t.mapUploadedSprites.keySet()) out.add(new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(name));
-        for (String name : t.mapRegisteredSprites.keySet()) out.add(new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(name));
-        return out;
     }
 }

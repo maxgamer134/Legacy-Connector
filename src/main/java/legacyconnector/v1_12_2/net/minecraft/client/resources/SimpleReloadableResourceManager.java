@@ -229,7 +229,14 @@ public class SimpleReloadableResourceManager implements IReloadableResourceManag
         java.util.Collections.reverse(out); // asked from the top, listed from the bottom
         if (client) Client.find(location, out, first, fromGame);
         if (client && !first) Client.chosen(location, ns, lower, out, false);
+        if (out.isEmpty() && ns.equals("minecraft")) oldName(location, lower, out);
         return out;
+    }
+
+    /** A vanilla model by its 1.12 name: the layer's pack holds these files, and mods' models are read while that pack is still being made. */
+    static void oldName(ResourceLocation location, String path, List<IResource> out) {
+        byte[] old = org.kylebeep.legacyconnector.v1_12_2.Assets1122.oldVanillaModel(path);
+        if (old != null) out.add(new Resource(location, old, null, "vanilla"));
     }
 
     /**

@@ -79,6 +79,7 @@ public final class JavaCompatRedirects {
         // shim classes of game classes list their fields in the legacy (Forge-patched) class's order (mods take fields by position); the forward
         // pipeline reaches the same method through Early1201.classGetDeclaredFields (forge-call-rewrites.tsv)
         virtualToStatic("java/lang/Class", "getDeclaredFields", "()[Ljava/lang/reflect/Field;", COMPAT + "ReflectionCompat");
+        virtualToStatic("java/lang/Class", "getDeclaredClasses", "()[Ljava/lang/Class;", COMPAT + "ReflectionCompat");
         virtualToStatic("java/lang/Class", "getMethod", "(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;", COMPAT + "ReflectionCompat");
         // Class names put together at run time are still the legacy ones (literals were relocated): looked up in the legacy API when absent.
         // an agent transformer a coremod registers is scoped to legacy class loaders (InstrumentationCompat: it would otherwise hook the whole JVM)

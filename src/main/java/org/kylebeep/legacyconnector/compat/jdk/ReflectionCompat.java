@@ -846,6 +846,11 @@ public final class ReflectionCompat {
         return withMovedRegistryFields(owner, LegacyFieldOrder.declaredFields(owner));
     }
 
+    /** {@code owner.getDeclaredClasses()}; a Forge class of the shim answers in Forge's order ({@link LegacyNestedOrder}). */
+    public static Class<?>[] getDeclaredClasses(Class<?> owner) {
+        return LegacyNestedOrder.declaredClasses(owner);
+    }
+
     private static volatile Field[] movedRegistryFields;
 
     public static Field[] withMovedRegistryFields(Class<?> owner, Field[] own) {
