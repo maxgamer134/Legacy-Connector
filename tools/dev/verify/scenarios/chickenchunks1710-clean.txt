@@ -1,0 +1,12 @@
+# Chicken Chunks 1.3.4.19 (1.7.10) tidies the chunks nobody needs every 1200 ticks (its option cleanuptime): the world has to go on afterwards, and the player keeps the land in view.
+mods: 1.7.10 CodeChickenCore-1.7.10-1.0.7.48
+mods: 1.7.10 ChickenChunks-1.7.10-1.3.4.19
+failures: all
+cmd /gamerule doMobSpawning false
+js cT=function(){return server.overworld().getGameTime();}; cF=Java.type('codechicken.chunkloader.ChunkLoaderManager').class.getDeclaredField('cleanupTicks'); cF.setAccessible(true);
+expect ^EVERY 1200 frozen false$ :: 'EVERY '+cF.get(null)+' frozen '+server.tickRateManager().isFrozen()
+wait 100
+js cAt=(Math.floor(cT()/1200)+1)*1200; cSeen=mc.level.getChunkSource().getLoadedChunksCount(); log.info('CLEAN next at '+cAt+', now '+cT()+', chunks the client has '+cSeen);
+expect within 110 ^PAST :: cT()>cAt+60?'PAST the first by '+(cT()-cAt):'at '+cT()+' of '+cAt
+expect within 110 ^PAST :: cT()>cAt+1260?'PAST the second by '+(cT()-cAt-1200):'at '+cT()+' of '+(cAt+1200)
+expect ^SAME [1-9] :: (mc.level.getChunkSource().getLoadedChunksCount()==cSeen?'SAME ':'OTHER than '+cSeen+': ')+mc.level.getChunkSource().getLoadedChunksCount()
