@@ -11,6 +11,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122;
@@ -18,8 +19,8 @@ import org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge;
 
 /**
  * The public contract of {@link LegacyBlocks#readAs}, seen through the reads and writes legacy code goes through: the named version family
- * reads the other state, writes keep the state they were given, the first pairing wins and pairings do not chain. The table is global and is
- * never emptied, so every test uses states of its own, ones no other test reads (waterlogged stairs).
+ * reads the other state, writes keep the state they were given, the first pairing wins and pairings do not chain. The table is global and the
+ * game never empties it: every test uses states of its own, and its pairings are taken out again for the tests that read every state after it.
  */
 class LegacyBlocksReadAsTest {
     @BeforeAll
@@ -32,13 +33,12 @@ class LegacyBlocksReadAsTest {
         net.minecraft.server.Bootstrap.bootStrap();
     }
 
-    /** The pairings are the whole JVM's: the next test reads the blocks as they are. */
-    @org.junit.jupiter.api.AfterAll
-    static void noPairings() throws Exception {
-        for (String field : List.of("V1710", "V1122")) {
-            var pairs = org.kylebeep.legacyconnector.api.internal.BlockReadAs.class.getDeclaredField(field);
-            pairs.setAccessible(true);
-            ((java.util.Map<?, ?>) pairs.get(null)).clear();
+    @AfterEach
+    void noPairingStays() throws Exception {
+        for (var field : org.kylebeep.legacyconnector.api.internal.BlockReadAs.class.getDeclaredFields()) {
+            field.setAccessible(true);
+            if (field.getType() == boolean.class) field.setBoolean(null, false); // any1710, any1122
+            else ((java.util.Map<?, ?>) field.get(null)).clear(); // V1710, V1122
         }
     }
 

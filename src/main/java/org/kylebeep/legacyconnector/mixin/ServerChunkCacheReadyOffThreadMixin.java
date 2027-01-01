@@ -40,6 +40,11 @@ public abstract class ServerChunkCacheReadyOffThreadMixin {
         if (status != ChunkStatus.FULL) return;
         var cache = (ServerChunkCache) (Object) this;
         if (Thread.currentThread() == this.mainThread) {
+            var land = load ? org.kylebeep.legacyconnector.core.ArrivingChunks.instead(level, x, z) : null;
+            if (land != null) {
+                cir.setReturnValue(land);
+                return;
+            }
             if (load && WaitingBlockReach.active(level) && cache.getChunkNow(x, z) == null) WaitingBlockReach.missing(level, x, z);
             return;
         }

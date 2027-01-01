@@ -9,6 +9,8 @@ package org.kylebeep.legacyconnector.compat.jdk;
 public final class LegacyPrefixes {
     public static final String[] API_1710 = {"legacyconnector.v1_7_10.", "legacyconnector_synth.v1_7_10.", "legacyconnector_synth.v1_6_4.",
             "legacyconnector_synth.v1_5_2."};
+    /** The same for 1.12.2, which also hosts 1.8.9 to 1.11.2. */
+    public static final String[] API_1122 = {"legacyconnector.v1_12_2.", "legacyconnector_synth.v1_12_2."};
 
     private LegacyPrefixes() {}
 

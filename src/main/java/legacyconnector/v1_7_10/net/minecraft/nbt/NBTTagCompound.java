@@ -40,6 +40,21 @@ public class NBTTagCompound extends NBTBase {
         this.mcc$tag = tag;
     }
 
+    /** The key an entry is under: that of an earlier build where a mod asks by the name of a class of the game ({@code SavedNameKeys}). */
+    private String mcc$key(String key) {
+        return org.kylebeep.legacyconnector.compat.jdk.SavedNameKeys.stored(mcc$tag, key, org.kylebeep.legacyconnector.compat.jdk.LegacyPrefixes.API_1710);
+    }
+
+    /** After a write or a removal. */
+    private void mcc$replaced(String key) {
+        org.kylebeep.legacyconnector.compat.jdk.SavedNameKeys.replaced(mcc$tag, key, org.kylebeep.legacyconnector.compat.jdk.LegacyPrefixes.API_1710);
+    }
+
+    private Set<String> mcc$names() {
+        Set<String> names = org.kylebeep.legacyconnector.compat.jdk.SavedNameKeys.names(mcc$tag, org.kylebeep.legacyconnector.compat.jdk.LegacyPrefixes.API_1710);
+        return names == null ? mcc$tag.getAllKeys() : names;
+    }
+
     @Override
     public CompoundTag mcc$modern() {
         return mcc$tag;
@@ -51,7 +66,8 @@ public class NBTTagCompound extends NBTBase {
     }
 
     public Set<String> getKeySet() {
-        return mcc$tag.getAllKeys();
+        Set<String> names = mcc$names(), keys = mcc$tag.getAllKeys();
+        return names == keys || names.equals(keys) ? keys : mcc$get$tagMap(this).keySet(); // live, too
     }
 
     /** Phantom field: accesses are redirected to {@link #mcc$get$tagMap} (mods made it public to walk or edit the tags). */
@@ -66,12 +82,12 @@ public class NBTTagCompound extends NBTBase {
                 return new java.util.AbstractSet<>() {
                     @Override
                     public int size() {
-                        return c.mcc$tag.size();
+                        return c.mcc$names().size();
                     }
 
                     @Override
                     public java.util.Iterator<Map.Entry<String, NBTBase>> iterator() {
-                        java.util.Iterator<String> keys = new java.util.ArrayList<>(c.mcc$tag.getAllKeys()).iterator();
+                        java.util.Iterator<String> keys = new java.util.ArrayList<>(c.mcc$names()).iterator();
                         return new java.util.Iterator<>() {
                             private String last;
 
@@ -110,7 +126,7 @@ public class NBTTagCompound extends NBTBase {
 
             @Override
             public boolean containsKey(Object key) {
-                return key instanceof String k && c.mcc$tag.contains(k);
+                return key instanceof String k && c.mcc$tag.contains(c.mcc$key(k));
             }
 
             @Override
@@ -160,59 +176,69 @@ public class NBTTagCompound extends NBTBase {
                 mcc$tag.put(key, l.mcc$modern());
             }
         }
+        mcc$replaced(key);
         mcc$markDirty();
     }
 
     public void setByte(String key, byte value) {
         mcc$drop(key);
         mcc$tag.putByte(key, value);
+        mcc$replaced(key);
         mcc$markDirty();
     }
 
     public void setShort(String key, short value) {
         mcc$drop(key);
         mcc$tag.putShort(key, value);
+        mcc$replaced(key);
         mcc$markDirty();
     }
 
     public void setInteger(String key, int value) {
         mcc$drop(key);
         mcc$tag.putInt(key, value);
+        mcc$replaced(key);
         mcc$markDirty();
     }
 
     public void setLong(String key, long value) {
         mcc$drop(key);
         mcc$tag.putLong(key, value);
+        mcc$replaced(key);
         mcc$markDirty();
     }
 
     public void setFloat(String key, float value) {
         mcc$drop(key);
         mcc$tag.putFloat(key, value);
+        mcc$replaced(key);
         mcc$markDirty();
     }
 
     public void setDouble(String key, double value) {
         mcc$drop(key);
         mcc$tag.putDouble(key, value);
+        mcc$replaced(key);
         mcc$markDirty();
     }
 
     public void setString(String key, String value) {
         // a null string was storable in 1.7.10 (an unset owner name); the modern tag rejects it, which crashed the server on the next sync
         mcc$tag.putString(key, value == null ? "" : value);
+        mcc$replaced(key);
         mcc$markDirty();
     }
 
     /** A null array was storable in 1.7.10; the modern tags cannot write one (the chunk save fails), so it becomes empty. */
     public void setByteArray(String key, byte[] value) {
         mcc$tag.putByteArray(key, value == null ? new byte[0] : value);
+        mcc$replaced(key);
         mcc$markDirty();
     }
 
     public void setIntArray(String key, int[] value) {
         mcc$tag.putIntArray(key, value == null ? new int[0] : value);
+        mcc$replaced(key);
         mcc$markDirty();
     }
 
@@ -220,9 +246,10 @@ public class NBTTagCompound extends NBTBase {
         setByte(key, (byte) (value ? 1 : 0));
     }
 
-    public NBTBase getTag(String key) {
-        NBTPrimitive own = mcc$own(key);
+    public NBTBase getTag(String name) {
+        NBTPrimitive own = mcc$own(name);
         if (own != null) return own;
+        String key = mcc$key(name);
         NBTBase child = mcc$children.get(key);
         if (child != null && mcc$tag.get(key) == child.mcc$modern()) return child;
         Tag tag = mcc$tag.get(key);
@@ -233,60 +260,60 @@ public class NBTTagCompound extends NBTBase {
     }
 
     public byte getTagId(String key) {
-        Tag tag = mcc$tag.get(key);
+        Tag tag = mcc$tag.get(mcc$key(key));
         return tag == null ? 0 : tag.getId();
     }
 
     public boolean hasKey(String key) {
-        return mcc$tag.contains(key);
+        return mcc$tag.contains(mcc$key(key));
     }
 
     public boolean hasKey(String key, int type) {
-        return mcc$tag.contains(key, type);
+        return mcc$tag.contains(mcc$key(key), type);
     }
 
     public byte getByte(String key) {
         NBTPrimitive own = mcc$own(key);
-        return own != null ? own.getByte() : mcc$tag.getByte(key);
+        return own != null ? own.getByte() : mcc$tag.getByte(mcc$key(key));
     }
 
     public short getShort(String key) {
         NBTPrimitive own = mcc$own(key);
-        return own != null ? own.getShort() : mcc$tag.getShort(key);
+        return own != null ? own.getShort() : mcc$tag.getShort(mcc$key(key));
     }
 
     public int getInteger(String key) {
         NBTPrimitive own = mcc$own(key);
-        return own != null ? own.getInt() : mcc$tag.getInt(key);
+        return own != null ? own.getInt() : mcc$tag.getInt(mcc$key(key));
     }
 
     public long getLong(String key) {
         NBTPrimitive own = mcc$own(key);
-        return own != null ? own.getLong() : mcc$tag.getLong(key);
+        return own != null ? own.getLong() : mcc$tag.getLong(mcc$key(key));
     }
 
     public float getFloat(String key) {
         NBTPrimitive own = mcc$own(key);
-        return own != null ? own.getFloat() : mcc$tag.getFloat(key);
+        return own != null ? own.getFloat() : mcc$tag.getFloat(mcc$key(key));
     }
 
     public double getDouble(String key) {
         NBTPrimitive own = mcc$own(key);
-        return own != null ? own.getDouble() : mcc$tag.getDouble(key);
+        return own != null ? own.getDouble() : mcc$tag.getDouble(mcc$key(key));
     }
 
     public String getString(String key) {
         // a tag of another kind gives its text, as in 1.7.10 ("17L")
-        Tag tag = mcc$tag.get(key);
+        Tag tag = mcc$tag.get(mcc$key(key));
         return tag == null ? "" : tag instanceof net.minecraft.nbt.StringTag ? org.kylebeep.legacyconnector.compat.jdk.LegacyClassNames.saved(tag.getAsString()) : NBTBase.mcc$text(tag);
     }
 
     public byte[] getByteArray(String key) {
-        return mcc$tag.get(key) instanceof ByteArrayTag b ? b.getAsByteArray() : new byte[0];
+        return mcc$tag.get(mcc$key(key)) instanceof ByteArrayTag b ? b.getAsByteArray() : new byte[0];
     }
 
     public int[] getIntArray(String key) {
-        return mcc$tag.get(key) instanceof IntArrayTag i ? i.getAsIntArray() : new int[0];
+        return mcc$tag.get(mcc$key(key)) instanceof IntArrayTag i ? i.getAsIntArray() : new int[0];
     }
 
     /** Returns a live view; a missing key yields a detached empty compound, as in 1.7.10. */
@@ -309,6 +336,7 @@ public class NBTTagCompound extends NBTBase {
         mcc$drop(key);
         mcc$children.remove(key);
         mcc$tag.remove(key);
+        mcc$replaced(key);
         mcc$markDirty();
     }
 

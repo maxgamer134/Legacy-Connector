@@ -22,10 +22,11 @@ public final class LegacyChunkRead {
 
     private LegacyChunkRead() {}
 
-    /** Whether the chunk of the column is there, after waiting for it. False where that wait could not end ({@link LegacyModLocks#waitForRead}). */
+    /** Whether the chunk of the column is there, after waiting for it. False where that wait could not end ({@link LegacyModLocks#waitForRead}, {@link ArrivingChunks}). */
     public static boolean ready(ServerLevel level, int x, int z) {
         int cx = x >> 4, cz = z >> 4;
-        return ReadyChunks.ready(level, cx, cz) || waited(level, x, z, () -> level.getChunk(cx, cz));
+        if (ReadyChunks.ready(level, cx, cz)) return true;
+        return !ArrivingChunks.never(level, cx, cz) && waited(level, x, z, () -> level.getChunk(cx, cz));
     }
 
     /**

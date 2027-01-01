@@ -341,7 +341,7 @@ public final class ReflectionCompat {
     }
 
     private static final String[] LEGACY_ROOTS = {"net.minecraft.", "net.minecraftforge.", "cpw.mods.fml."};
-    private static final String[] API_1122 = {"legacyconnector.v1_12_2.", "legacyconnector_synth.v1_12_2."};
+    private static final String[] API_1122 = LegacyPrefixes.API_1122;
 
     /**
      * {@code Class.forName} of a legacy mod. Class names in string constants were relocated by the loader; a name put together at run time (read from the

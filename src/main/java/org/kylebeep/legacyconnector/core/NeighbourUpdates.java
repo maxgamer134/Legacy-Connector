@@ -276,7 +276,7 @@ public final class NeighbourUpdates {
         }
         atEdge++;
         try {
-            handlers.run();
+            ArrivingChunks.telling(level, handlers);
         } finally {
             atEdge--;
         }

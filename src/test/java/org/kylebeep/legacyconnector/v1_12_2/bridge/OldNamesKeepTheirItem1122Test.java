@@ -3,7 +3,6 @@ package org.kylebeep.legacyconnector.v1_12_2.bridge;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.ArrayList;
-import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import legacyconnector.v1_12_2.net.minecraft.item.Item;
@@ -55,11 +54,16 @@ class OldNamesKeepTheirItem1122Test {
         var key = new ResourceLocation("minecraft", name);
         var reverse = wrappers("ITEM_REVERSE");
         var standIns = wrappers("STAND_INS");
-        var reverseBefore = new IdentityHashMap<>(reverse);
-        var standInsBefore = new IdentityHashMap<>(standIns);
+        // only these two items: others may be wrapped for the first time in between, and the registry keeps those
+        var maps = List.of(reverse, standIns);
+        List<Item> todayBefore = new ArrayList<>(), oldBefore = new ArrayList<>();
+        for (var map : maps) {
+            todayBefore.add(map.get(today));
+            oldBefore.add(map.get(old));
+        }
         Item before = Registries1122.ITEMS.remove(key);
         try {
-            for (var map : List.of(reverse, standIns)) {
+            for (var map : maps) {
                 map.remove(today);
                 map.remove(old);
             }
@@ -75,11 +79,16 @@ class OldNamesKeepTheirItem1122Test {
             return tag.hasKey(SavedItems1122.WAS) ? "a saved stack of the old one is marked" : null;
         } finally {
             Registries1122.ITEMS.remove(key);
-            reverse.clear();
-            reverse.putAll(reverseBefore);
-            standIns.clear();
-            standIns.putAll(standInsBefore);
+            for (int i = 0; i < maps.size(); i++) {
+                putBack(maps.get(i), today, todayBefore.get(i));
+                putBack(maps.get(i), old, oldBefore.get(i));
+            }
             if (before != null) Registries1122.ITEMS.mcc$registerAs(name, before);
         }
+    }
+
+    private static void putBack(Map<net.minecraft.world.item.Item, Item> map, net.minecraft.world.item.Item modern, Item before) {
+        if (before == null) map.remove(modern);
+        else map.put(modern, before);
     }
 }

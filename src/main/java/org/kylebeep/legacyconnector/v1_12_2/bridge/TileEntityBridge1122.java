@@ -56,6 +56,8 @@ public final class TileEntityBridge1122 {
     public static synchronized Class<? extends TileEntity> classOf(String name) {
         var c = BY_NAME.get(name);
         if (c == null && name != null && name.indexOf(':') < 0) c = BY_NAME.get("minecraft:" + OLD_IDS.getOrDefault(name, name));
+        // named after a class of the game, and saved before mods were told its original name
+        if (c == null && name != null && name.contains("legacyconnector")) c = BY_NAME.get(org.kylebeep.legacyconnector.compat.jdk.LegacyClassNames.withoutRoots(name));
         return c;
     }
 
@@ -100,7 +102,8 @@ public final class TileEntityBridge1122 {
         TileEntity te = null;
         if (block != null && block.hasTileEntity(state)) te = block.createTileEntity(world, state);
         if (te == null && tag.hasKey("id")) {
-            Class<? extends TileEntity> cls = BY_NAME.get(tag.getString("id"));
+            String id = tag.getString("id");
+            Class<? extends TileEntity> cls = BY_NAME.get(BY_NAME.containsKey(id) ? id : org.kylebeep.legacyconnector.compat.jdk.LegacyClassNames.withoutRoots(id));
             if (cls != null) {
                 try {
                     var ctor = cls.getDeclaredConstructor();
