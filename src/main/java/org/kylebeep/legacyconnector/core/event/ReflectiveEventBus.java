@@ -653,6 +653,7 @@ public final class ReflectiveEventBus {
                 LOG.info("[{}] Legacy handler {} runs for {}", name, l.name, eventClass.getName());
             }
             if (event instanceof org.kylebeep.legacyconnector.core.ChunkReadGuard.Writes) org.kylebeep.legacyconnector.core.ChunkReadGuard.turn(saverName(l));
+            if (event instanceof org.kylebeep.legacyconnector.core.ChunkReadGuard.Reads) org.kylebeep.legacyconnector.core.ChunkReadGuard.asks();
             l.handle.invoke(event);
             if (!STREAKS.isEmpty()) {
                 var streak = STREAKS.get(l.name);
@@ -674,7 +675,7 @@ public final class ReflectiveEventBus {
             // A handler that fails every tick would flood the log (and the disk) in seconds: say so a few times.
             org.kylebeep.legacyconnector.core.degraded.Ledgers.swallowed("legacy event handler " + l.name + " for " + eventClass.getSimpleName(), l.owner, t);
             // never taken off the list: its mod would go on saving, and write an empty start over the data of every chunk after that
-            if (event == null && org.kylebeep.legacyconnector.core.ChunkReadGuard.failed(saverName(l), t)) return;
+            if (event == null && org.kylebeep.legacyconnector.core.ChunkReadGuard.failed(saverName(l), l.owner != null && !DeadClass.layer(ownerClass(l).getName()), t)) return;
             String dead = DeadClass.of(t);
             // a listener of the layer may serve several mods (world extensions, ModLoaderMP): it goes by the rule for repeated failures below
             if (dead != null && !(l.owner != null && DeadClass.layer(ownerClass(l).getName()))) {

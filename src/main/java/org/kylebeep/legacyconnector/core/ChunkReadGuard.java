@@ -1,6 +1,7 @@
 package org.kylebeep.legacyconnector.core;
 
 import com.google.common.collect.MapMaker;
+import java.lang.ref.WeakReference;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -11,12 +12,14 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Predicate;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ImposterProtoChunk;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.level.ChunkDataEvent;
+import net.neoforged.neoforge.event.level.ChunkEvent;
 import org.kylebeep.legacyconnector.api.internal.InPlaceMods;
 import org.kylebeep.legacyconnector.core.problems.LegacyProblems;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.EventBuses1201;
@@ -31,8 +34,10 @@ import org.slf4j.LoggerFactory;
  * as it was; hosted, such a mod would start empty and write that over its data. A modern mod's exception would cost the land as well, so it is treated
  * alike, after the bus's own handler had it; its {@code Error} stays the server's end, which loses nothing.
  *
- * <p>So what mods had saved in the chunk is written again in place of what the mod that failed writes, until that mod has something new there. The old data
- * is set aside under {@link #ASIDE} then and stays in the save. A key another mod writes is that mod's, which has read its data: nothing is kept of it.
+ * <p>So the data of the mod that failed is written again in place of its empty start, until it has something new there. The old data is set aside under
+ * {@link #ASIDE} then and stays in the save. Its data is what its listener asked for, and what it writes itself. Of a chunk whose mods all read well, and of
+ * what another mod asked for, nothing is kept: that mod may have taken its last thing away. What both asked for, or nobody asked for, and nobody writes again (a second entry
+ * the failed mod did not come to) is set aside as well: it is not lost, and does not come back to the game by itself.
  */
 public final class ChunkReadGuard {
     /** A hosted version's event of a chunk that is read, or written. */
@@ -48,45 +53,119 @@ public final class ChunkReadGuard {
         private final Tag saved;
         private Tag now;
         private boolean asked;
-        private String mod;
+        private Claim claim = Claim.NONE;
 
         private Kept(Tag saved) {
             this.saved = saved;
         }
     }
 
+    /** Whose saved data is: {@code MAYBE} when the listener that broke off asks for several mods, as a library's does, or another one asked for it too. */
+    private enum Claim { NONE, MAYBE, FAILED }
+
     private static final class OfChunk {
         private final Set<String> failed = new HashSet<>();
-        /** Mods through whose listener the failed one was asked, a library's event: what is written through them may be its, or another mod's. */
-        private final Set<String> between = new HashSet<>();
         private final Map<String, Kept> kept = new HashMap<>();
         private CompoundTag aside;
+        /** The chunk as it is now: an unfinished one becomes another object when it is finished. Once it is gone, so is the need for this. */
+        private WeakReference<ChunkAccess> chunk;
     }
 
-    private record Reading(ChunkAccess chunk, Map<String, Tag> saved) {}
+    /** The event of a chunk that is read, and what the listener whose turn it is has asked the data for. */
+    private static final class Reading {
+        private final Object level;
+        private final ChunkAccess chunk;
+        private final Map<String, Tag> saved;
+        private final Set<String> asked = ConcurrentHashMap.newKeySet();
+        /** What listeners asked for that read well. */
+        private final Set<String> others = new HashSet<>();
+        private volatile boolean over;
+
+        private Reading(Object level, ChunkAccess chunk, Map<String, Tag> saved) {
+            this.level = level;
+            this.chunk = chunk;
+            this.saved = saved;
+        }
+
+        private void next() {
+            others.addAll(asked);
+            asked.clear();
+        }
+    }
+
+    /** The entries of the event's data, which tell what is asked for. */
+    private static final class Entries extends HashMap<String, Tag> {
+        private final transient Reading reading;
+        private final String in;
+
+        private Entries(Map<String, Tag> entries, Reading reading, String in) {
+            super(entries);
+            this.reading = reading;
+            this.in = in;
+        }
+
+        private void asked(Object key) {
+            if (reading != null && !reading.over && reading.saved.containsKey(in + key)) reading.asked.add(in + key);
+        }
+
+        @Override
+        public Tag get(Object key) {
+            asked(key);
+            return super.get(key);
+        }
+
+        @Override
+        public boolean containsKey(Object key) {
+            asked(key);
+            return super.containsKey(key);
+        }
+
+        @Override
+        public Tag remove(Object key) {
+            asked(key);
+            return super.remove(key);
+        }
+    }
+
+    private static final class Watched extends CompoundTag {
+        private Watched(Map<String, Tag> entries) {
+            super(entries);
+        }
+
+        /** {@code root} with the same entries; what a listener puts into it or takes out is seen by the next one, as ever. */
+        private static CompoundTag of(CompoundTag root, Reading reading) {
+            Entries entries = new Entries(root.tags, reading, "");
+            if (root.tags.get(ChunkLevelTag.LEVEL) instanceof CompoundTag level) {
+                entries.put(ChunkLevelTag.LEVEL, new Watched(new Entries(level.tags, reading, ChunkLevelTag.LEVEL + '/')));
+            }
+            return new Watched(entries);
+        }
+    }
 
     private static final class Saving {
         private final OfChunk chunk;
         private final ChunkDataEvent.Save event;
         private final CompoundTag root;
         private final Set<String> written = new HashSet<>();
-        private Map<String, Tag> seen;
+        private Map<String, Tag> seen = Map.of();
         private String mod;
 
         private Saving(OfChunk chunk, ChunkDataEvent.Save event) {
             this.chunk = chunk;
             this.event = event;
             this.root = event.getData();
-            this.seen = ofMods(root);
         }
     }
 
-    private static final Map<ChunkAccess, OfChunk> KEPT = new MapMaker().weakKeys().makeMap();
+    /** Who broke off; {@code own}: in a listener of its own. */
+    private record Who(String mod, boolean own) {}
+
+    /** The chunks a mod failed in, by level and place. */
+    private static final Map<Object, Map<Long, OfChunk>> KEPT = new MapMaker().weakKeys().makeMap();
+    private static int sweepAt = 256;
     private static final Map<String, AtomicLong> FAILURES = new ConcurrentHashMap<>();
-    /** Whose a key is, as far as the saves of kept chunks told. */
-    private static final Map<String, String> OWNERS = new ConcurrentHashMap<>();
-    /** The mod of a listener that threw: the JVM leaves the stack out of an exception it has thrown often. */
-    private static final Map<String, String> THREW = new ConcurrentHashMap<>();
+    /** Who threw in a listener: the JVM leaves the stack out of an exception it has thrown often. */
+    private static final Map<String, Who> THREW = new ConcurrentHashMap<>();
     private static final ThreadLocal<Reading> READING = new ThreadLocal<>();
     private static final ThreadLocal<Saving> SAVING = new ThreadLocal<>();
     /** The mods whose old data was set aside since the start of the game. */
@@ -95,78 +174,115 @@ public final class ChunkReadGuard {
 
     private ChunkReadGuard() {}
 
-    /** Posts the event of a chunk that was read, as the bus does. */
-    public static void post(IEventBus bus, ChunkDataEvent.Load event) {
-        post(bus, event, module -> InPlaceMods.versionOfNamespace(module).isPresent());
+    private static synchronized OfChunk find(Object level, ChunkAccess chunk) {
+        Map<Long, OfChunk> there = level == null ? null : KEPT.get(level);
+        OfChunk found = there == null ? null : there.get(chunk.getPos().toLong());
+        if (found != null) found.chunk = new WeakReference<>(chunk);
+        return found;
     }
 
-    static void post(IEventBus bus, ChunkDataEvent.Load event, Predicate<String> hosted) {
+    private static synchronized OfChunk make(Object level, ChunkAccess chunk) {
+        OfChunk found = find(level, chunk);
+        if (found != null) return found;
+        int all = 0;
+        for (Map<Long, OfChunk> there : KEPT.values()) all += there.size();
+        if (all >= sweepAt) { // chunks that went out of the world, whose data is in the save
+            all = 0;
+            for (Map<Long, OfChunk> there : KEPT.values()) {
+                there.values().removeIf(c -> c.chunk.get() == null);
+                all += there.size();
+            }
+            sweepAt = Math.max(256, all * 2);
+        }
+        OfChunk made = new OfChunk();
+        made.chunk = new WeakReference<>(chunk);
+        KEPT.computeIfAbsent(level, k -> new HashMap<>()).put(chunk.getPos().toLong(), made);
+        return made;
+    }
+
+    private static synchronized void forget(Object level, ChunkAccess chunk) {
+        Map<Long, OfChunk> there = KEPT.get(level);
+        if (there != null) there.remove(chunk.getPos().toLong());
+    }
+
+    /** Posts the event of a chunk that was read in {@code level}, as the bus does. */
+    public static void post(IEventBus bus, ChunkDataEvent.Load event, Level level) {
+        post(bus, event, level, module -> InPlaceMods.versionOfNamespace(module).isPresent());
+    }
+
+    static void post(IEventBus bus, ChunkDataEvent.Load event, Level level, Predicate<String> hosted) {
         CompoundTag data = event.getData();
+        if (!KEPT.isEmpty()) forget(level, event.getChunk()); // it is read anew, and with it what was kept
         if (data.get(ASIDE) instanceof CompoundTag aside && !aside.isEmpty()) {
-            KEPT.computeIfAbsent(event.getChunk(), k -> new OfChunk()).aside = aside.copy();
+            make(level, event.getChunk()).aside = aside.copy();
             listen();
         }
         Map<String, Tag> saved = ofMods(data);
         saved.replaceAll((key, tag) -> tag.copy()); // now: a listener may take its part out, or change it, before it fails
-        Reading before = READING.get();
-        READING.set(new Reading(event.getChunk(), saved));
+        Reading reading = new Reading(level, event.getChunk(), saved), before = READING.get();
+        ChunkDataEvent.Load asked = saved.isEmpty() ? event : new ChunkDataEvent.Load(event.getChunk(), Watched.of(data, reading), event.getType());
+        READING.set(reading);
         try {
             // the bus's own list: the same listeners in the same order, each with the bus's own rule about cancelled events
-            EventBuses1201.post(bus, event, (listener, e) -> {
+            EventBuses1201.post(bus, asked, (listener, e) -> {
                 try {
                     listener.invoke(e);
                 } catch (Throwable t) {
-                    String name = listener.toString(), mod = mod(t, hosted);
-                    if (mod != null) THREW.put(name, mod);
-                    else if (t.getStackTrace().length == 0) mod = THREW.get(name);
-                    if (mod == null && t instanceof Exception) {
-                        mod = modern(t, name);
-                        LOG.error("{} threw while a chunk was read", name, t);
-                    }
-                    if (mod == null || !mod.isEmpty()) throw t;
-                    between(event.getChunk(), mod, t);
+                    String name = listener.toString();
+                    Who who = who(t, hosted);
+                    if (who != null) THREW.put(name, who);
+                    else if (t.getStackTrace().length == 0) who = THREW.get(name);
+                    if (who == null && t instanceof Exception) who = new Who(modern(t, name), true);
+                    if (who == null || !who.mod.isEmpty()) throw t;
                 }
+                reading.next();
             });
         } finally {
+            reading.over = true;
             if (before == null) READING.remove();
             else READING.set(before);
-        }
-    }
-
-    private static void between(ChunkAccess of, String mod, Throwable e) {
-        OfChunk chunk = KEPT.get(of);
-        if (chunk == null) return;
-        synchronized (chunk) {
-            for (StackTraceElement frame : e.getStackTrace()) {
-                if (frame.getClassName().equals(ChunkReadGuard.class.getName())) break;
-                String module = module(frame);
-                if (!module.equals(mod)) chunk.between.add(module);
+            OfChunk kept = KEPT.isEmpty() ? null : find(level, event.getChunk());
+            if (kept != null) synchronized (kept) {
+                for (String key : reading.others) {
+                    Kept of = kept.kept.get(key);
+                    if (of == null) continue;
+                    if (of.claim == Claim.NONE) kept.kept.remove(key);
+                    else of.claim = Claim.MAYBE; // both asked for it
+                }
             }
         }
     }
 
-    /** The hosted mod whose code threw, or null. Only the frames above the listener's call count: below may stand who asked for the chunk. */
-    static String mod(Throwable e, Predicate<String> hosted) {
+    /** The hosted mod whose code threw, or null. Its listener is the last of a mod's frames above the call from here; below may stand who asked for the chunk. */
+    static Who who(Throwable e, Predicate<String> hosted) {
         int depth = 0;
         for (Throwable t = e; t != null && depth < 16; t = t.getCause(), depth++) {
+            String mod = null, listener = null;
             for (StackTraceElement frame : t.getStackTrace()) {
                 if (frame.getClassName().equals(ChunkReadGuard.class.getName())) break;
                 String module = frame.getModuleName();
-                if (module != null && hosted.test(module)) return module;
-                String mod = ModOwners1201.of(frame);
-                if (mod != null) return mod;
+                String of = module != null && hosted.test(module) ? module : ModOwners1201.of(frame);
+                if (of == null) of = modsModule(module);
+                else if (mod == null) mod = of;
+                if (of != null) listener = of;
             }
+            if (mod != null) return new Who(mod, mod.equals(listener));
         }
         return null;
+    }
+
+    /** {@code module} when it is a mod's or a library's. */
+    private static String modsModule(String module) {
+        return module == null || module.startsWith("java.") || module.startsWith("jdk.") || module.equals("minecraft") || module.equals("neoforge") || module.equals("legacyconnector")
+                || module.startsWith("net.neoforged.") ? null : module;
     }
 
     /** Whose modern listener threw, by the module of its code; the listener itself when that is not known. */
     private static String modern(Throwable e, String listener) {
         for (StackTraceElement frame : e.getStackTrace()) {
             if (frame.getClassName().equals(ChunkReadGuard.class.getName())) break;
-            String module = frame.getModuleName();
-            if (module != null && !module.startsWith("java.") && !module.startsWith("jdk.") && !module.equals("minecraft") && !module.equals("neoforge")
-                    && !module.startsWith("net.neoforged.")) return module;
+            String module = modsModule(frame.getModuleName());
+            if (module != null) return module;
         }
         return listener;
     }
@@ -176,15 +292,27 @@ public final class ChunkReadGuard {
         return e instanceof VirtualMachineError && !(e instanceof StackOverflowError) || e instanceof ThreadDeath || e instanceof org.kylebeep.legacyconnector.core.worldgen.StoppedRun;
     }
 
-    /** A listener of {@code mod} threw in the event of the chunk this thread is reading. False: there is none, or it must go on. */
-    public static boolean failed(String mod, Throwable e) {
+    /** In the event of a chunk that is read: the next listener's turn. */
+    public static void asks() {
+        Reading reading = READING.get();
+        if (reading != null) reading.next();
+    }
+
+    /** A listener of {@code mod} threw in the event of the chunk this thread is reading; {@code own}: it is that mod's alone. False: there is no such event, or it must go on. */
+    public static boolean failed(String mod, boolean own, Throwable e) {
         Reading reading = READING.get();
         if (reading == null || mustGoOn(e)) return false;
-        OfChunk chunk = KEPT.computeIfAbsent(reading.chunk, k -> new OfChunk());
+        OfChunk chunk = make(reading.level, reading.chunk);
         synchronized (chunk) {
             chunk.failed.add(mod);
             reading.saved.forEach((key, tag) -> chunk.kept.putIfAbsent(key, new Kept(tag)));
+            Claim claim = own ? Claim.FAILED : Claim.MAYBE;
+            for (String key : reading.asked) {
+                Kept kept = chunk.kept.get(key);
+                if (kept != null && kept.claim.compareTo(claim) < 0) kept.claim = claim;
+            }
         }
+        reading.asked.clear();
         listen();
         report(mod, reading.chunk, e);
         return true;
@@ -224,15 +352,24 @@ public final class ChunkReadGuard {
             if (listening) return;
             NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, ChunkReadGuard::begin);
             NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ChunkReadGuard::end);
+            NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, ChunkReadGuard::finished);
             listening = true;
         }
     }
 
+    /** A chunk comes into the world: one that was read unfinished is another object from now on. */
+    static void finished(ChunkEvent.Load event) {
+        if (!KEPT.isEmpty()) find(event.getLevel(), event.getChunk());
+    }
+
     static void begin(ChunkDataEvent.Save event) {
         ChunkAccess chunk = event.getChunk() instanceof ImposterProtoChunk p ? p.getWrapped() : event.getChunk();
-        OfChunk kept = KEPT.get(chunk);
-        if (kept == null) SAVING.remove(); // also one whose event broke off
-        else SAVING.set(new Saving(kept, event));
+        OfChunk kept = KEPT.isEmpty() ? null : find(event.getLevel(), chunk);
+        SAVING.remove(); // also one whose event broke off
+        if (kept == null) return;
+        Saving saving = new Saving(kept, event);
+        settle(saving); // what stands there before any listener was asked, from a mod's hook in the game's writing
+        SAVING.set(saving);
     }
 
     /** From {@code ChunkDataEvent.getData()}: what is written from now on is the caller's. */
@@ -269,36 +406,33 @@ public final class ChunkReadGuard {
 
     private static void wrote(Saving saving, String key, Tag value) {
         OfChunk chunk = saving.chunk;
-        if (saving.mod != null) OWNERS.put(key, saving.mod);
         Kept kept = chunk.kept.get(key);
         if (kept == null) return;
         saving.written.add(key);
-        if (saving.mod == null || !chunk.failed.contains(saving.mod)) {
-            if (chunk.between.contains(saving.mod) && !value.equals(kept.saved)) aside(saving, chunk.failed.iterator().next(), key, kept.saved);
+        if (saving.mod == null || !chunk.failed.contains(saving.mod)) { // another mod's, or the failed one's by another way
+            if (kept.claim != Claim.NONE && !value.equals(kept.saved)) aside(saving, key, kept.saved);
             chunk.kept.remove(key);
-        }
-        else if (!kept.asked) {
+        } else if (!kept.asked) {
             kept.asked = true;
             kept.now = value.copy();
-            kept.mod = saving.mod;
         } else if (!value.equals(kept.now)) {
-            aside(saving, saving.mod, key, kept.saved);
+            aside(saving, key, kept.saved);
             chunk.kept.remove(key);
         }
     }
 
-    private static void aside(Saving saving, String mod, String key, Tag saved) {
+    private static void aside(Saving saving, String key, Tag saved) {
         OfChunk chunk = saving.chunk;
         if (chunk.aside == null) chunk.aside = new CompoundTag();
-        String name = key;
+        String name = key, mod = String.join(", ", new java.util.TreeSet<>(chunk.failed));
         for (int i = 2; chunk.aside.contains(name); i++) name = key + '~' + i;
         chunk.aside.put(name, saved);
-        if (!TOLD.add(String.valueOf(mod))) return;
+        if (!TOLD.add(mod)) return;
         var pos = saving.event.getChunk().getPos();
-        String where = (saving.event.getLevel() instanceof net.minecraft.world.level.Level level ? level.dimension().location() + ", " : "") + "chunk " + pos.x + " " + pos.z + ", region/r."
+        String where = (saving.event.getLevel() instanceof Level level ? level.dimension().location() + ", " : "") + "chunk " + pos.x + " " + pos.z + ", region/r."
                 + pos.getRegionX() + "." + pos.getRegionZ() + ".mca, tag " + ASIDE + " > " + name;
-        LOG.warn("{} could not read its data of a chunk and has saved something new there. Its old data is still in the save: {} (told once for a mod)", mod, where);
-        LegacyProblems.record(LegacyProblems.Kind.NBT_FAILURE, String.valueOf(mod), "old chunk data set aside", where);
+        LOG.warn("{} could not read its data of a chunk, which is saved without it now. The old data is set aside in the save: {} (told once for a mod)", mod, where);
+        LegacyProblems.record(LegacyProblems.Kind.NBT_FAILURE, mod, "old chunk data set aside", where);
     }
 
     /** After the mods have written theirs. */
@@ -313,13 +447,8 @@ public final class ChunkReadGuard {
                 Map.Entry<String, Kept> entry = i.next();
                 Kept kept = entry.getValue();
                 if (!saving.written.contains(entry.getKey())) {
-                    String owner = OWNERS.get(entry.getKey());
-                    if (owner != null && !chunk.failed.contains(owner)) { // it read its data, and has none here any more
-                        i.remove();
-                        continue;
-                    }
-                    if (kept.asked && kept.now != null) {
-                        aside(saving, kept.mod, entry.getKey(), kept.saved);
+                    if (kept.claim != Claim.FAILED && !kept.asked || kept.now != null) { // not known to be the failed mod's, or it has written it before and does not now
+                        aside(saving, entry.getKey(), kept.saved);
                         i.remove();
                         continue;
                     }

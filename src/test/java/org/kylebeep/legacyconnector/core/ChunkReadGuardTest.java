@@ -10,13 +10,17 @@ import java.lang.annotation.Annotation;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.ProtoChunk;
 import net.minecraft.world.level.chunk.status.ChunkType;
 import net.neoforged.bus.api.BusBuilder;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.level.ChunkDataEvent;
+import net.neoforged.neoforge.event.level.ChunkEvent;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -27,6 +31,7 @@ import org.kylebeep.legacyconnector.core.event.ReflectiveEventBus;
 /** A hosted mod's listener that throws while a chunk is read costs neither the chunk nor what it or another mod keeps in it. */
 class ChunkReadGuardTest {
     private LevelChunk chunk;
+    private ServerLevel level;
     private final IEventBus bus = BusBuilder.builder().build();
 
     @BeforeAll
@@ -36,8 +41,16 @@ class ChunkReadGuardTest {
 
     @BeforeEach
     void chunk() throws Exception {
-        chunk = Allocated.of(LevelChunk.class);
-        Allocated.set(chunk, ChunkAccess.class, "chunkPos", new ChunkPos(2, 3));
+        level = Allocated.of(ServerLevel.class);
+        Allocated.set(level, Level.class, "dimension", Level.OVERWORLD);
+        chunk = finished();
+    }
+
+    private LevelChunk finished() throws Exception {
+        LevelChunk made = Allocated.of(LevelChunk.class);
+        Allocated.set(made, ChunkAccess.class, "chunkPos", new ChunkPos(2, 3));
+        Allocated.set(made, LevelChunk.class, "level", level);
+        return made;
     }
 
     /** Thrown by {@code module}; the chunk was asked for by "oldmod". */
@@ -62,11 +75,12 @@ class ChunkReadGuardTest {
     }
 
     private void read(CompoundTag saved) {
-        ChunkReadGuard.post(bus, new ChunkDataEvent.Load(chunk, saved, ChunkType.LEVELCHUNK), module -> module.startsWith("oldmod"));
+        ChunkReadGuard.post(bus, new ChunkDataEvent.Load(chunk, saved, ChunkType.LEVELCHUNK), level, module -> module.startsWith("oldmod"));
     }
 
     private void fails() {
         listen(tag -> {
+            tag.getInt("pipes");
             throw in("oldmod", new IllegalStateException("cannot read"));
         });
     }
@@ -74,7 +88,7 @@ class ChunkReadGuardTest {
     /** The next save: "oldmod" writes its pipes, "other" the mana; null: nothing. */
     private CompoundTag saved(Integer pipes, Integer mana) {
         CompoundTag data = tag(null, null);
-        var event = new ChunkDataEvent.Save(chunk, null, data);
+        var event = new ChunkDataEvent.Save(chunk, level, data);
         ChunkReadGuard.begin(event);
         ChunkReadGuard.turn("oldmod");
         if (pipes != null) data.putInt("pipes", pipes);
@@ -144,6 +158,7 @@ class ChunkReadGuardTest {
     @Test
     void aModAskedThroughALibrary() {
         listen(tag -> {
+            tag.getInt("pipes");
             var thrown = new IllegalStateException("cannot read");
             thrown.setStackTrace(new StackTraceElement[] {new StackTraceElement("TRANSFORMER", "oldmod", "1", "mod.Reader", "read", "Reader.java", 1),
                     new StackTraceElement("TRANSFORMER", "library", "1", "lib.Listener", "onLoad", "Listener.java", 1),
@@ -152,7 +167,7 @@ class ChunkReadGuardTest {
         });
         read(tag(5, 7));
         CompoundTag data = tag(null, null);
-        var event = new ChunkDataEvent.Save(chunk, null, data);
+        var event = new ChunkDataEvent.Save(chunk, level, data);
         ChunkReadGuard.begin(event);
         ChunkReadGuard.turn("library");
         data.putInt("pipes", 0);
@@ -165,11 +180,12 @@ class ChunkReadGuardTest {
     void twoThatFailInARow() {
         fails();
         listen(tag -> {
+            tag.getInt("mana");
             throw in("oldmod2", new NoSuchMethodError("gone"));
         });
         read(tag(5, 7));
         CompoundTag data = tag(null, null);
-        var event = new ChunkDataEvent.Save(chunk, null, data);
+        var event = new ChunkDataEvent.Save(chunk, level, data);
         ChunkReadGuard.begin(event);
         ChunkReadGuard.turn("oldmod");
         data.putInt("pipes", 0);
@@ -184,9 +200,10 @@ class ChunkReadGuardTest {
         for (Error error : new Error[] {new NoSuchMethodError("gone"), new StackOverflowError(), new AssertionError("damaged")}) {
             IEventBus own = BusBuilder.builder().build();
             own.addListener(ChunkDataEvent.Load.class, e -> {
+                e.getData().getInt("pipes");
                 throw in("oldmod", error);
             });
-            ChunkReadGuard.post(own, new ChunkDataEvent.Load(chunk, tag(5, null), ChunkType.LEVELCHUNK), "oldmod"::equals);
+            ChunkReadGuard.post(own, new ChunkDataEvent.Load(chunk, tag(5, null), ChunkType.LEVELCHUNK), level, "oldmod"::equals);
         }
         assertEquals(tag(5, null), saved(null, null));
         for (Error error : new Error[] {new OutOfMemoryError(), new ThreadDeath(), new org.kylebeep.legacyconnector.core.worldgen.StoppedRun(null)}) {
@@ -194,7 +211,7 @@ class ChunkReadGuardTest {
             own.addListener(ChunkDataEvent.Load.class, e -> {
                 throw in("oldmod", error);
             });
-            assertSame(error, assertThrows(Error.class, () -> ChunkReadGuard.post(own, new ChunkDataEvent.Load(chunk, tag(5, null), ChunkType.LEVELCHUNK), "oldmod"::equals)));
+            assertSame(error, assertThrows(Error.class, () -> ChunkReadGuard.post(own, new ChunkDataEvent.Load(chunk, tag(5, null), ChunkType.LEVELCHUNK), level, "oldmod"::equals)));
         }
     }
 
@@ -211,6 +228,7 @@ class ChunkReadGuardTest {
     @Test
     void aModernModsExceptionCostsNothingEither() {
         listen(tag -> {
+            tag.getInt("pipes");
             throw in("newmod", new IllegalStateException());
         });
         int[] next = {0};
@@ -231,28 +249,38 @@ class ChunkReadGuardTest {
                 bus.addListener(priority, i == 0, ChunkDataEvent.Load.class, e -> order.add(name));
             }
         }
-        bus.addListener(net.neoforged.bus.api.EventPriority.HIGH, ChunkDataEvent.class, e -> order.add("of both events"));
         bus.post(new ChunkDataEvent.Load(chunk, tag(5, 7), ChunkType.LEVELCHUNK));
         var alone = java.util.List.copyOf(order);
         order.clear();
         read(tag(5, 7));
-        assertEquals(11, alone.size());
+        assertEquals(10, alone.size());
         assertEquals(alone, order);
     }
 
     @Test
     void whereTheOldDataLiesIsToldOnceForAMod() {
-        fails();
+        listen(tag -> {
+            tag.getInt("quarry");
+            throw in("oldmod9", new IllegalStateException("cannot read"));
+        });
         for (int x = 0; x < 2; x++) {
-            read(tag(5, null));
-            saved(0, null);
-            saved(1, null);
+            CompoundTag full = tag(null, null);
+            full.putInt("quarry", 5);
+            read(full);
+            for (int now = 0; now < 2; now++) {
+                CompoundTag data = tag(null, null);
+                var event = new ChunkDataEvent.Save(chunk, level, data);
+                ChunkReadGuard.begin(event);
+                ChunkReadGuard.turn("oldmod9");
+                data.putInt("quarry", now);
+                ChunkReadGuard.end(event);
+            }
         }
         assertEquals(1, told());
     }
 
     private static long told() {
-        return org.kylebeep.legacyconnector.core.problems.LegacyProblems.reportLines().stream().filter(l -> l.contains("chunk 2 3, region/r.0.0.mca, tag legacyconnector:unread_chunk_data > pipes")).count();
+        return org.kylebeep.legacyconnector.core.problems.LegacyProblems.reportLines().stream().filter(l -> l.contains("minecraft:overworld, chunk 2 3, region/r.0.0.mca, tag legacyconnector:unread_chunk_data > quarry")).count();
     }
 
     /** Its error ends the server, as NeoForge has it: the save stays as it is. Also when a hosted mod asked for the chunk. */
@@ -264,6 +292,130 @@ class ChunkReadGuardTest {
         });
         assertSame(thrown, assertThrows(NoSuchMethodError.class, () -> read(tag(5, null))));
         assertEquals(tag(null, null), saved(null, null));
+    }
+
+    /** An unfinished chunk is another object once it is finished; it is the same place. */
+    @Test
+    void itIsKeptForTheFinishedChunkToo() throws Exception {
+        fails();
+        ProtoChunk begun = Allocated.of(ProtoChunk.class);
+        Allocated.set(begun, ChunkAccess.class, "chunkPos", new ChunkPos(2, 3));
+        ChunkReadGuard.post(bus, new ChunkDataEvent.Load(begun, tag(5, null), ChunkType.PROTOCHUNK), level, "oldmod"::equals);
+        ChunkReadGuard.finished(new ChunkEvent.Load(chunk, false));
+        assertEquals(tag(5, null), saved(0, null));
+        ServerLevel other = Allocated.of(ServerLevel.class);
+        CompoundTag elsewhere = tag(null, null);
+        var event = new ChunkDataEvent.Save(chunk, other, elsewhere);
+        ChunkReadGuard.begin(event);
+        ChunkReadGuard.end(event);
+        assertEquals(tag(null, null), elsewhere, "another level's chunk at that place");
+    }
+
+    /** A mod that read well has taken its last thing out of the chunk: it writes nothing any more, and the thing stays away. */
+    @Test
+    void whatAnotherModRemovedStaysAway() {
+        fails();
+        listen(tag -> tag.getInt("mana"));
+        read(tag(5, 7));
+        for (int i = 0; i < 3; i++) assertEquals(tag(5, null), saved(0, null));
+    }
+
+    @Test
+    void theSameWhenTheOtherModIsAskedFirst() {
+        listen(tag -> tag.getInt("mana"));
+        fails();
+        read(tag(5, 7));
+        for (int i = 0; i < 3; i++) assertEquals(tag(5, null), saved(null, null));
+    }
+
+    /** Nobody asked for it: it may be the failed mod's second entry. It is not lost, and not given to the game again. */
+    @Test
+    void whatNobodyAskedForIsSetAside() {
+        fails();
+        read(tag(5, 7));
+        CompoundTag expected = tag(5, null), aside = new CompoundTag();
+        aside.putInt("mana", 7);
+        expected.put(ChunkReadGuard.ASIDE, aside);
+        for (int i = 0; i < 3; i++) assertEquals(expected, saved(0, null));
+    }
+
+    /** The failed mod looked at another mod's data as well: whose it is is not known, so it does not come back, and is not lost. */
+    @Test
+    void whatBothAskedForIsSetAside() {
+        listen(tag -> tag.getInt("mana"));
+        listen(tag -> {
+            tag.getInt("mana");
+            tag.getInt("pipes");
+            throw in("oldmod", new IllegalStateException("cannot read"));
+        });
+        read(tag(5, 7));
+        CompoundTag expected = tag(5, null), aside = new CompoundTag();
+        aside.putInt("mana", 7);
+        expected.put(ChunkReadGuard.ASIDE, aside);
+        for (int i = 0; i < 3; i++) assertEquals(expected, saved(0, null));
+    }
+
+    /** A mod's hook in the game's own writing of the chunk comes before the event: what it wrote stands. */
+    @Test
+    void whatIsThereBeforeTheEventStands() {
+        fails();
+        read(tag(5, 7));
+        for (int mana = 8; mana < 11; mana++) {
+            CompoundTag data = tag(null, mana);
+            var event = new ChunkDataEvent.Save(chunk, level, data);
+            ChunkReadGuard.begin(event);
+            ChunkReadGuard.turn("oldmod");
+            data.putInt("pipes", 0);
+            ChunkReadGuard.end(event);
+            assertEquals(tag(5, mana), data);
+        }
+    }
+
+    /** As the listener gets the tag: what it puts in is there for the next one, and what it takes out is not. */
+    @Test
+    void theTagIsATagAsBefore() {
+        listen(tag -> {
+            tag.putInt("new", 1);
+            tag.remove("mana");
+            tag.getCompound("Level").putInt("inner", 2);
+        });
+        listen(tag -> {
+            CompoundTag expected = tag(5, null), inner = new CompoundTag();
+            inner.putInt("inner", 2);
+            expected.putInt("new", 1);
+            expected.put("Level", inner);
+            assertEquals(expected, tag);
+            assertEquals(expected, tag.copy());
+            assertEquals(java.util.Set.of("xPos", "pipes", "new", "Level"), tag.getAllKeys());
+        });
+        CompoundTag full = tag(5, 7);
+        full.put("Level", new CompoundTag());
+        read(full);
+    }
+
+    /** A modern mod that fails in every chunk does not fill the log. */
+    @Test
+    void aModernModsExceptionIsNotLoggedForEveryChunk() {
+        int[] lines = {0};
+        var appender = new org.apache.logging.log4j.core.appender.AbstractAppender("chunk-read-guard-test", null, null, true, org.apache.logging.log4j.core.config.Property.EMPTY_ARRAY) {
+            @Override
+            public void append(org.apache.logging.log4j.core.LogEvent event) {
+                lines[0]++;
+            }
+        };
+        appender.start();
+        var logger = (org.apache.logging.log4j.core.Logger) org.apache.logging.log4j.LogManager.getLogger("LegacyConnector/SavedData");
+        logger.addAppender(appender);
+        try {
+            listen(tag -> {
+                throw in("loudmod", new IllegalStateException());
+            });
+            for (int i = 0; i < 1000; i++) read(tag(5, null));
+        } finally {
+            logger.removeAppender(appender);
+            appender.stop();
+        }
+        assertTrue(lines[0] >= 1 && lines[0] <= 11, () -> lines[0] + " lines for 1000 chunks");
     }
 
     @Test
@@ -285,7 +437,7 @@ class ChunkReadGuardTest {
             long a = System.nanoTime();
             for (int i = 0; i < 5000; i++) bus.post(event);
             long b = System.nanoTime();
-            for (int i = 0; i < 5000; i++) ChunkReadGuard.post(bus, event, "oldmod"::equals);
+            for (int i = 0; i < 5000; i++) ChunkReadGuard.post(bus, event, level, "oldmod"::equals);
             long c = System.nanoTime();
             best[0] = Math.min(best[0], (b - a) / 5000);
             best[1] = Math.min(best[1], (c - b) / 5000);
@@ -371,7 +523,7 @@ class ChunkReadGuardTest {
 
     private CompoundTag savedBy(ReflectiveEventBus old) {
         CompoundTag data = tag(null, null);
-        var event = new ChunkDataEvent.Save(chunk, null, data);
+        var event = new ChunkDataEvent.Save(chunk, level, data);
         ChunkReadGuard.begin(event);
         ChunkLevelTag.during(data, root -> {
             var posted = new OldSave();

@@ -29,11 +29,12 @@ public final class UnreadHosted1201Run {
         ((MappedRegistry<?>) BuiltInRegistries.STRUCTURE_PIECE).unfreeze();
         ((MappedRegistry<?>) BuiltInRegistries.ENTITY_TYPE).unfreeze();
         for (String mod : new String[] {"oldmod", "newmod"}) {
+            // each names its mod: the registry takes one object once
             StructurePieceType throwing = (context, tag) -> {
-                throw new IllegalStateException("cannot read");
+                throw new IllegalStateException(mod + " cannot read");
             };
             StructurePieceType unlinked = (context, tag) -> {
-                throw new NoSuchMethodError("gone");
+                throw new NoSuchMethodError(mod + " gone");
             };
             Registry.register(BuiltInRegistries.STRUCTURE_PIECE, id(mod, "throwing"), throwing);
             Registry.register(BuiltInRegistries.STRUCTURE_PIECE, id(mod, "unlinked"), unlinked);
