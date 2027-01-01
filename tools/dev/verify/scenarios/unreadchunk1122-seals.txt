@@ -1,0 +1,55 @@
+# A 1.12.2 mod that cannot read its data of a chunk must not write its empty start over it. Forge 1.12.2 stopped the server there and the save stayed.
+#   Thaumcraft 6 keeps the golem seals of a chunk with it, each with its side as a number. One of two gets a side that does not exist in the saved file, as a damaged file
+#   has it: SealEntity.readNBT throws. Both must still be in the save after the chunk was written again, in the mod's data or beside it. The land stays in any case.
+# Control: the build without the guard: ON DISK 0.
+#   NOPERF=1 tools/dev/verify-client.sh unreadchunk1122-seals
+mods: 1.12.2 Thaumcraft-1.12.2-6.1
+mods: 1.12.2 Baubles-1.12
+failures: all
+world: minecraft:flat
+js uS=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(server.overworld(),server.getPlayerList().getPlayers().get(0)));}catch(e){o='error '+e;}});log.info('UNREAD '+o);return o;}; 'ready'
+js uP=function(){return new (Java.type('net.minecraft.world.level.ChunkPos'))(40,40);}; 'ready'
+js uGo=function(c){return uS(function(l,p){p.teleportTo(l,c*16+8,-54,c*16+2,0,40);return 'WENT '+c;});}; 'ready'
+js uHere=function(){return uS(function(l,p){return l.getChunkSource().getChunkNow(40,40)!=null?'HERE':'missing';});}; 'ready'
+js uHeld=function(){return uS(function(l,p){var m=l.getChunkSource().chunkMap,k=uP().toLong();return m.getVisibleChunkIfPresent(k)==null&&m.getUpdatingChunkIfPresent(k)==null?'LET GO':'held';});}; 'ready'
+js uDisk=function(){return Java.type('net.minecraft.nbt.CompoundTag').class.cast(server.overworld().getChunkSource().chunkMap.read(uP()).join().get());}; 'ready'
+# what is built there: nine gold blocks on the ground and a hole of nine down to the bedrock
+js uBlocks=function(f){var B=Java.type('net.minecraft.core.BlockPos');for(var x=0;x<3;x++)for(var z=0;z<3;z++){f(new B(644+x,-60,646+z),new B(649+x,-61,646+z));}}; 'ready'
+js uBuild=function(){return uS(function(l,p){var K=Java.type('net.minecraft.world.level.block.Blocks');uBlocks(function(g,h){l.setBlockAndUpdate(g,K.GOLD_BLOCK.defaultBlockState());for(var y=0;y<3;y++)l.setBlockAndUpdate(h.below(y),K.AIR.defaultBlockState());});return 'BUILT';});}; 'ready'
+js uLand=function(){return uS(function(l,p){var K=Java.type('net.minecraft.world.level.block.Blocks'),n=0,o=0;uBlocks(function(g,h){if(l.getBlockState(g).is(K.GOLD_BLOCK))n++;if(l.getBlockState(h).isAir()&&l.getBlockState(h.below()).isAir())o++;});return 'LAND gold '+n+' hole '+o;});}; 'ready'
+js uTouch=function(){return uS(function(l,p){l.getChunkSource().getChunkNow(40,40).setUnsaved(true);return 'TOUCHED';});}; 'ready'
+js uCount=function(w){return uS(function(l,p){return 'ON DISK '+(String(uDisk()).split(w).length-1);});}; 'ready'
+expect ^WENT :: uGo(40)
+expect within 120 ^HERE :: uHere()
+expect ^BUILT :: uBuild()
+js uSeals=function(){var H=Java.type('thaumcraft.common.golems.seals.SealHandler').sealEntities.get(Java.type('java.lang.Integer').valueOf(0)),n=0;if(H!=null)H.keySet().forEach(function(k){if(k.pos.getX()>>4==40&&k.pos.getZ()>>4==40)n++;});return n;}; 'ready'
+expect ^SEALS 2$ :: uS(function(l,p){var N='legacyconnector.v1_12_2.net.minecraft.util.',B=Java.type(N+'math.BlockPos'),F=Java.type(N+'EnumFacing'),G='thaumcraft.common.golems.seals.',H=Java.type(G+'SealHandler'),W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(l);for(var i=0;i<2;i++)H.addSealEntity(W,new (Java.type(G+'SealEntity'))(W,new (Java.type('thaumcraft.api.golems.seals.SealPos'))(new B(644+2*i,-60,646),F.UP),H.getSeal('thaumcraft:guard').getClass().getDeclaredConstructor().newInstance()));return 'SEALS '+uSeals();})
+expect ^LAND gold 9 hole 9$ :: uLand()
+expect ^WENT :: uGo(400)
+expect within 200 ^LET GO :: uHeld()
+wait 60
+expect ^ON DISK 2$ :: uCount('thaumcraft:guard')
+expect ^DAMAGED 9$ :: uS(function(l,p){var g=function(t){return (t.contains('Thaumcraft')?t:t.getCompound('Level')).getCompound('Thaumcraft').getList('seals',10).getCompound(0);},t=uDisk();g(t).putByte('face',9);l.getChunkSource().chunkMap.write(uP(),t).join();return 'DAMAGED '+g(uDisk()).getByte('face');})
+reload
+wait 40
+# the world was closed and opened: the mod reads the chunk
+expect ^WENT :: uGo(40)
+expect within 120 ^HERE :: uHere()
+wait 40
+expect ^LAND gold 9 hole 9$ :: uLand()
+shot back
+# it is written again, twice
+expect ^TOUCHED :: uTouch()
+expect ^WENT :: uGo(400)
+expect within 200 ^LET GO :: uHeld()
+wait 60
+expect ^ON DISK 2$ :: uCount('thaumcraft:guard')
+expect ^WENT :: uGo(40)
+expect within 120 ^HERE :: uHere()
+wait 60
+expect ^LAND gold 9 hole 9$ :: uLand()
+expect ^TOUCHED :: uTouch()
+expect ^WENT :: uGo(400)
+expect within 200 ^LET GO :: uHeld()
+wait 60
+expect ^ON DISK 2$ :: uCount('thaumcraft:guard')
