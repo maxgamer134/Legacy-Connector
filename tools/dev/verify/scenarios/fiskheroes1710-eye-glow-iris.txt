@@ -20,6 +20,8 @@ cmd /fill -8 100 -4 8 106 -4 minecraft:black_concrete
 cmd /tp @s 0.0 100 0.5 0 0
 wait 20
 js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_FRONT); 'view'
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/looks751.js").normalize().toAbsolutePath())); "loaded"
+js lcAt=function(x,y){return L751.picture(function(at,w,h){var p=[0,0,0];for(var i=-1;i<2;i++)for(var k=-1;k<2;k++){var c=at(w*x+i,h*y+k);p[0]+=c[0];p[1]+=c[1];p[2]+=c[2];}return p.map(function(v){return Math.round(v/9);});});}; 'measure'
 expect ^suit reverse_flash 4$ :: (function(){var r='none';server.executeBlocking(function(){try{var cl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader();var E=cl.loadClass('com.fiskmods.heroes.pack.HeroPackEngine');var eng=E.getField('INSTANCE').get(null);var Str=Java.type('java.lang.String');var H=cl.loadClass('com.fiskmods.heroes.common.hero.Hero');var IA=cl.loadClass('com.fiskmods.heroes.common.hero.ItemHeroArmor');var It=cl.loadClass('legacyconnector.v1_7_10.net.minecraft.item.Item');var h=H.getMethod('getHeroFromName',Str.class).invoke(null,'fiskheroes:reverse_flash');var create=IA.getMethod('create',It,H,Java.type('boolean').class);var p=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(server.getPlayerList().getPlayers().get(0));var k=0;for(var i=0;i<4;i++){var it=h.getItem(i);if(it==null)continue;p.setCurrentItemOrArmor(4-i,create.invoke(null,it,h,false));k++;}r='suit reverse_flash '+k;}catch(e){r='err '+e;}});return r;})()
 wait 25
 js server.executeBlocking(function(){Java.type('com.fiskmods.heroes.common.data.var.Vars').MASK_OPEN.set(Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(server.getPlayerList().getPlayers().get(0)),false);}); Java.type('com.fiskmods.heroes.common.data.var.Vars').MASK_OPEN.set(Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(mc.player),false); 'set'
@@ -28,25 +30,15 @@ expect ^mask false$ :: (function(){return 'mask '+Java.type('com.fiskmods.heroes
 look 0 0
 wait 10
 shot reverse-flash-mask-plain
+js lcBare=lcAt(0.4746,0.475); 'bare '+lcBare
 js server.executeBlocking(function(){Java.type('com.fiskmods.heroes.common.data.var.Vars').MASK_OPEN.set(Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(server.getPlayerList().getPlayers().get(0)),true);}); Java.type('com.fiskmods.heroes.common.data.var.Vars').MASK_OPEN.set(Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(mc.player),true); 'set'
 wait 40
 expect ^mask true$ :: (function(){return 'mask '+Java.type('com.fiskmods.heroes.common.data.var.Vars').MASK_OPEN.get(Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(mc.player));})()
 look 0 0
 wait 10
 shot reverse-flash-mask-glow
-expect ^suit zoom_concept 4$ :: (function(){var r='none';server.executeBlocking(function(){try{var cl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader();var E=cl.loadClass('com.fiskmods.heroes.pack.HeroPackEngine');var eng=E.getField('INSTANCE').get(null);var Str=Java.type('java.lang.String');var H=cl.loadClass('com.fiskmods.heroes.common.hero.Hero');var IA=cl.loadClass('com.fiskmods.heroes.common.hero.ItemHeroArmor');var It=cl.loadClass('legacyconnector.v1_7_10.net.minecraft.item.Item');var h=H.getMethod('getHeroFromName',Str.class).invoke(null,'fiskheroes:zoom_concept');var create=IA.getMethod('create',It,H,Java.type('boolean').class);var p=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(server.getPlayerList().getPlayers().get(0));var k=0;for(var i=0;i<4;i++){var it=h.getItem(i);if(it==null)continue;p.setCurrentItemOrArmor(4-i,create.invoke(null,it,h,false));k++;}r='suit zoom_concept '+k;}catch(e){r='err '+e;}});return r;})()
-wait 25
-js server.executeBlocking(function(){Java.type('com.fiskmods.heroes.common.data.var.Vars').MASK_OPEN.set(Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(server.getPlayerList().getPlayers().get(0)),false);}); Java.type('com.fiskmods.heroes.common.data.var.Vars').MASK_OPEN.set(Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(mc.player),false); 'set'
-wait 40
-expect ^mask false$ :: (function(){return 'mask '+Java.type('com.fiskmods.heroes.common.data.var.Vars').MASK_OPEN.get(Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(mc.player));})()
-look 0 0
-wait 10
-shot zoom-concept-mask-plain
-js server.executeBlocking(function(){Java.type('com.fiskmods.heroes.common.data.var.Vars').MASK_OPEN.set(Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(server.getPlayerList().getPlayers().get(0)),true);}); Java.type('com.fiskmods.heroes.common.data.var.Vars').MASK_OPEN.set(Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(mc.player),true); 'set'
-wait 40
-expect ^mask true$ :: (function(){return 'mask '+Java.type('com.fiskmods.heroes.common.data.var.Vars').MASK_OPEN.get(Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(mc.player));})()
-look 0 0
-wait 10
-shot zoom-concept-mask-glow
+# A texel of 10 per cent above the eye: the suit shows through, a little redder than without the glow. Drawn solid it is pure red.
+expect ^FAINT .* :: (function(){var p=lcAt(0.4746,0.475),b=lcBare,r=p[0]/Math.max(1,p[1]),q=b[0]/Math.max(1,b[1]);return (p[1]>60&&r>q*1.1&&r<3?'FAINT ':'NOT FAINT ')+p+' bare '+b;})()
+expect ^EYE .* :: (function(){var p=lcAt(0.469,0.503);return (p[0]>200&&p[1]<140?'EYE ':'NO EYE ')+p;})()
 cmd /clear @s
 wait 10
