@@ -187,11 +187,12 @@ public abstract class EntityThrowable extends Entity implements IProjectile {
         if (target != null) hit = new net.minecraft.world.phys.EntityHitResult(target);
         if (hit != null) {
             RayTraceResult result = RayTraceResult.mcc$of(hit);
-            if (!org.kylebeep.legacyconnector.v1_12_2.entity.ProjectileEvents1122.impact(this, result)) {
+            if (hit instanceof net.minecraft.world.phys.BlockHitResult b && level.getBlockState(b.getBlockPos()).is(net.minecraft.world.level.block.Blocks.NETHER_PORTAL)) {
+                setPortal(result.getBlockPos());
+            } else if (!org.kylebeep.legacyconnector.v1_12_2.entity.ProjectileEvents1122.impact(this, result)) {
                 onImpact(result);
             }
         }
-        org.kylebeep.legacyconnector.core.entity.ThrownIntoPortals.enter(self);
         double nx = mcc$x() + mcc$get$motionX(this);
         double ny = mcc$y() + mcc$get$motionY(this);
         double nz = mcc$z() + mcc$get$motionZ(this);
