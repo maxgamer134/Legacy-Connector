@@ -205,6 +205,38 @@ class LibraryFallbackTest {
         assertTrue(note.contains("native build of Framework do not link"), note);
     }
 
+    /** #659: the library's old API is bridged for 1.16.5 mods, whose jar has MCP's class names; the check asked the 1.20.1 tables and names. */
+    @Test
+    void theNativeBuildIsHeldAgainstTheTablesAndNamesOfTheModsOwnVersion(@TempDir Path dir) throws IOException {
+        String lib = "dev/kosmx/playerAnim/", registry = lib + "minecraftApi/Registry";
+        ClassWriter own = new ClassWriter(0);
+        own.visit(Opcodes.V21, Opcodes.ACC_PUBLIC, registry, null, "java/lang/Object", null);
+        own.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC | Opcodes.ACC_NATIVE, "load", "(Lnet/minecraft/resources/ResourceLocation;)V", null, null).visitEnd();
+        own.visitEnd();
+        NativeClasses1201.setJars(List.of(jar(dir, "native-anim.jar", new TreeMap<>(Map.of(registry + ".class", own.toByteArray(), lib + "impl/Helper.class",
+                cls(lib + "impl/Helper", List.of("x"), List.of()))))));
+        String toml = "[[mods]]\nmodId=\"dep\"\n[[dependencies.dep]]\nmodId=\"playeranimator\"\nmandatory=false\n";
+        ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        cw.visit(Opcodes.V1_8, Opcodes.ACC_PUBLIC, "dep/Dep", null, "java/lang/Object", null);
+        MethodVisitor mv = cw.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "run", "()V", null, null);
+        mv.visitCode();
+        mv.visitInsn(Opcodes.ACONST_NULL);
+        mv.visitTypeInsn(Opcodes.CHECKCAST, lib + "impl/IBendHelper");
+        mv.visitInsn(Opcodes.POP);
+        mv.visitInsn(Opcodes.ACONST_NULL);
+        mv.visitMethodInsn(Opcodes.INVOKESTATIC, registry, "load", "(Lnet/minecraft/util/ResourceLocation;)V", false);
+        mv.visitInsn(Opcodes.RETURN);
+        mv.visitMaxs(0, 0);
+        mv.visitEnd();
+        cw.visitEnd();
+        LegacyJar dep = legacy(jar(dir, "dep.jar", new TreeMap<>(Map.of("dep/Dep.class", cw.toByteArray(), "META-INF/mods.toml", toml.getBytes(StandardCharsets.UTF_8)))), "dep");
+        dep.sourceVersion = LegacyVersion.V1_16_5;
+        assertNull(SideBySidePlanner.plan(List.of(dep), Set.of("playeranimator"), new Properties(), List.of()).notes().get(dep));
+        dep.sourceVersion = LegacyVersion.V1_18_2; // no row from there on: the library itself has no such class since 1.0
+        String note = String.valueOf(SideBySidePlanner.plan(List.of(dep), Set.of("playeranimator"), new Properties(), List.of()).notes().get(dep));
+        assertTrue(note.contains("IBendHelper") && note.contains("installing the 1.18.2 copy"), note);
+    }
+
     @Test
     void absentCopyNoteIgnoresClassesOfTheAuthorsOtherMods(@TempDir Path dir) throws IOException {
         // the native library lives in net/example/kuma/api; the dependent's own classes and an optional add-on's sit next to it (net/example/kuma/<mod>)

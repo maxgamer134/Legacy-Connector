@@ -59,7 +59,7 @@ public final class LibraryFallbackSurvey1201 {
             Set<String> classes = classesOf(e.getKey().existing());
             for (LegacyJar dep : legacy) {
                 if (dep == e.getKey() || !dependsOn(dep, e.getValue())) continue;
-                Set<String> un = LibraryApiCheck1201.unresolved(dep.existing(), classes::contains);
+                Set<String> un = LibraryApiCheck1201.unresolved(dep.existing(), (dep.sourceVersion == null ? dep.version : dep.sourceVersion).id(), classes::contains);
                 System.out.println("API\t" + e.getValue() + "\t" + dep.fileName() + "\t" + un.size() + "\t" + String.join(" | ", un));
             }
         }

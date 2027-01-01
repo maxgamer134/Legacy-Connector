@@ -12,8 +12,8 @@ import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
 
 /**
- * Offline link check of a 1.20.1 mod jar's references into one library against the installed NATIVE 1.21.1 build, before translation: a reference is
- * unresolved when the class is gone (after the {@code mc-classes}/{@code lib-classes} renames) or the method is not declared on the class or a native supertype
+ * Offline link check of a mod jar's (1.20.1 or an older version of its pipeline) references into one library against the installed NATIVE 1.21.1 build, before translation: a reference is
+ * unresolved when the class is gone (after the {@code mc-classes}/{@code lib-classes} renames of the jar's own version) or the method is not declared on the class or a native supertype
  * (unless a table row handles it: call, member rename). Fields and descriptors that name Forge classes (renamed later) are not judged, so the answer errs
  * towards "resolved". Used by {@code SideBySidePlanner} to decide that a code-only library runs as its own 1.20.1 copy.
  */
@@ -23,18 +23,21 @@ public final class LibraryApiCheck1201 {
     private static final int CAP = 40;
 
     /**
-     * @param owner picks the references to judge (the library's classes, 1.20.1 names)
+     * @param source the Minecraft version the jar was made for: its tables hold the bridges of that version's library API, and up to 1.16.5 its names are MCP's
+     * @param owner  picks the references to judge (the library's classes, under the library's own names)
      * @return up to 40 descriptions ({@code class a/B}, {@code method a/B.m(desc)}) of references into those classes that the native build does not have
      */
-    public static Set<String> unresolved(Path jar, Predicate<String> owner) {
+    public static Set<String> unresolved(Path jar, String source, Predicate<String> owner) {
         Set<String> out = new TreeSet<>();
-        Mc1201Tables t = Mc1201Tables.get();
+        Mc1201Tables t = Mc1201Tables.forSource(source);
+        Mcp1165Names names = Mcp1165Names.of(source);
         try (ZipFile zip = new ZipFile(jar.toFile())) {
             for (var en = zip.entries(); en.hasMoreElements() && out.size() < CAP; ) {
                 var e = en.nextElement();
                 if (!e.getName().endsWith(".class") || e.getName().startsWith("META-INF/")) continue;
                 byte[] bytes = zip.getInputStream(e).readAllBytes();
                 try {
+                    if (names != null) bytes = names.renameClass(bytes);
                     new ClassReader(bytes).accept(new ClassVisitor(Opcodes.ASM9) {
                         @Override
                         public MethodVisitor visitMethod(int access, String name, String desc, String sig, String[] ex) {
@@ -69,6 +72,7 @@ public final class LibraryApiCheck1201 {
     private static void judge(Mc1201Tables t, Predicate<String> ownerFilter, String owner, String name, String desc, Set<String> out) {
         if (owner == null || owner.startsWith("[") || out.size() >= CAP || !ownerFilter.test(owner)) return;
         String cls = t.classes.getOrDefault(owner, owner);
+        if (cls.startsWith("org/kylebeep/legacyconnector/")) return; // a row names a class of the layer for it
         NativeClasses1201.Info info = NativeClasses1201.info(cls);
         if (info == null) {
             if (Boolean.FALSE.equals(NativeClasses1201.presence(cls))) out.add("class " + owner);
