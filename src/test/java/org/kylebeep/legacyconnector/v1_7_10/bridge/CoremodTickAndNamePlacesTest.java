@@ -492,7 +492,7 @@ class CoremodTickAndNamePlacesTest {
         assertEquals(1, uses("Minecraft", "../client/", "handleKeybinds", "cycle"));
         assertEquals(1, uses("MouseHandler", "../client/", "turnPlayer", "turn"));
         assertEquals(1, uses("GameRenderer", "../client/renderer/", "renderLevel", "bobHurt"));
-        assertEquals(1, uses("GameRenderer", "../client/renderer/", "renderLevel", "bobView"));
+        assertEquals(2, uses("GameRenderer", "../client/renderer/", "renderLevel", "bobView"), "the option and the method");
         assertEquals(1, uses("ServerPlayer", "../server/level/", "tick", "absMoveTo"));
         assertEquals(1, uses("ChunkMap$TrackedEntity", "../server/level/", "updatePlayer", "broadcastToPlayer"));
     }

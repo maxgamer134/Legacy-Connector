@@ -532,11 +532,8 @@ class LegacyMixinConfigsTest implements Opcodes {
             LegacyMixinConfigs.apply(jar, files, new HashMap<>(Map.of(mx.name, mx)), new Hierarchy(index, null, Map.of(), LegacyVersion.V1_12_2), dropped,
                     java.util.function.UnaryOperator.identity(), LegacyModSet.of(id -> false, List.of(), null), null, changed, result);
             assertEquals(java.util.Set.of(), dropped);
-            assertEquals(keeps ? List.of("first", "last") : List.of("last"), mx.methods.stream().map(m -> m.name).filter(n -> !n.startsWith("<")).toList());
-            if (keeps) {
-                assertFalse(changed.contains(mx.name), "the handlers may share the field");
-                continue;
-            }
+            assertEquals(List.of("last"), mx.methods.stream().map(m -> m.name).filter(n -> !n.startsWith("<")).toList());
+            assertEquals(keeps, mx.fields != null && mx.fields.stream().anyMatch(f -> f.name.equals("mine")), "a field stays with the mixin, both handlers use it there");
             assertTrue(changed.contains(mx.name));
             List<String> notes = VanillaMixinHooks.finish(jar.mixinHooks, files, changed, java.util.function.UnaryOperator.identity(),
                     new LinkReport(), index.placesFor1122(), result, Map.of());
