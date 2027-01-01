@@ -458,6 +458,12 @@ public final class BlocksLevel extends ServerLevel implements org.kylebeep.legac
         return added.add(entity);
     }
 
+    /** One that comes from another level. */
+    @Override
+    public void addDuringTeleport(net.minecraft.world.entity.Entity entity) {
+        added.add(entity);
+    }
+
     @Override
     public net.minecraft.core.RegistryAccess registryAccess() {
         return registries != null ? registries : net.minecraft.core.RegistryAccess.fromRegistryOfRegistries(net.minecraft.core.registries.BuiltInRegistries.REGISTRY);

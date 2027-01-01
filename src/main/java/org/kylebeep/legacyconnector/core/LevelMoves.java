@@ -32,7 +32,40 @@ public final class LevelMoves {
     public static void arrive(Level level, Entity moved) {
         if (level == null || moved == null || !LEFT.remove(moved) || moved.getRemovalReason() != Entity.RemovalReason.CHANGED_DIMENSION) return;
         moved.revive();
+        settle(moved, level);
+    }
+
+    /**
+     * The old {@code transferEntityToWorld} moved the very object into the other world, and the mod went on with it. So does the modern entity that runs an old
+     * mod's one; the game's own way makes another object and leaves the mod with a removed one. Answers null when somebody refused the journey.
+     */
+    public static Entity carry(Entity moved, ServerLevel target, net.minecraft.world.phys.Vec3 at) {
+        if (moved.isRemoved() || !net.neoforged.neoforge.common.CommonHooks.onTravelToDimension(moved, target.dimension())) return null;
+        var from = moved.level();
+        moved.unRide();
+        if (moved instanceof net.minecraft.world.entity.Leashable tied) tied.dropLeash(true, false);
+        LEFT.remove(moved);
+        if (moved.isAddedToLevel()) {
+            moved.remove(Entity.RemovalReason.CHANGED_DIMENSION); // drops nothing of what it carries
+            moved.revive();
+        }
+        settle(moved, target);
+        moved.moveTo(at.x, at.y, at.z, moved.getYRot(), moved.getXRot());
+        target.addDuringTeleport(moved);
+        if (from instanceof ServerLevel left) left.resetEmptyTime();
+        target.resetEmptyTime();
+        return moved;
+    }
+
+    /** The entity is in that level, and so is what it finds its way with. */
+    private static void settle(Entity moved, Level level) {
         moved.level = level;
+        if (moved instanceof net.minecraft.world.entity.Mob mob && mob.getNavigation() != null) {
+            mob.getNavigation().stop();
+            mob.getNavigation().level = level;
+        }
+        var parts = moved.getParts();
+        if (parts != null) for (var part : parts) if (part != null) part.level = level;
     }
 
     static boolean leaves(Level level, Entity moved) {
