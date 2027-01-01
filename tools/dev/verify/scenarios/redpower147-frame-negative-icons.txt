@@ -1,10 +1,11 @@
 # KyleBeep/Legacy-Connector#889, RedPower 2.0pr6 (1.4.7): one Support Frame on a motor at x=-9 y=-20 z=-7, all three below 0, moves there and back.
 # Two complaints of the report in one place: frames at negative coordinates stay where they are, and after a move the pictures of blocks in slots are gone
 # until one of them is placed and broken. Nothing else that the same renderer draws moves along, so nothing puts a drawing position left behind back to 0.
-# judge: -moving: the frame stands between two cells; -slots-after: the page and the hotbar show every block, as in -slots-before.
+# judge: -moving: the frame stands between two cells; -slots-after, -jei-after and -recipe-after: every block shows, as in the same picture with -before.
 failures: all
 mods: 1.4.7 RedPowerCore-2.0pr6
 mods: 1.4.7 RedPowerMechanical-2.0pr6
+mods: . jei-1.21.1-neoforge-19.76
 cmd /gamemode creative @s
 cmd /gamerule doMobSpawning false
 cmd /gamerule doDaylightCycle false
@@ -20,11 +21,14 @@ js dOn=function(x,y,z,r){return dS(function(w,p){var t=dTB.viewOf(w.getBlockEnti
 js dOff=function(x,y,z){return dS(function(w,p){var q=new dPos(x,y,z-1),s=w.getBlockState(q);if(!/lever.*powered=true/.test(String(s)))return 'LEVER '+s;s.getBlock().pull(s,w,q,p);return 'OFF '+dField(dTB.viewOf(w.getBlockEntity(new dPos(x,y,z))),'Powered');});}; 'ready'
 js dShift=function(){var o='';mc.executeBlocking(function(){var a=Java.type('legacyconnector.v1_7_10.net.minecraft.client.renderer.Tessellator').mcc$get$instance(),f=a.getClass().getDeclaredField('vertices');f.setAccessible(true);var v=f.get(a);o='SHIFT '+v.mcc$tx()+' '+v.mcc$ty()+' '+v.mcc$tz();});return o;}; 'ready'
 js dTab=function(re){var o='NO TAB';mc.executeBlocking(function(){try{var T=Java.type('net.minecraft.world.item.CreativeModeTabs').allTabs();for(var k=0;k<T.size();k++){var t=T.get(k);if(re.test(String(t.getDisplayName().getString()))&&t.getDisplayItems().size()>0){var m=mc.screen.getClass().getDeclaredMethod('selectTab',Java.type('net.minecraft.world.item.CreativeModeTab').class);m.setAccessible(true);m.invoke(mc.screen,t);o='TAB '+t.getDisplayName().getString()+' '+t.getDisplayItems().size();break;}}}catch(e){o='error '+e;}});log.info('ICONS '+o);return o;}; 'ready'
+js dJei=function(){return Java.type('mezz.jei.common.Internal').getJeiRuntime();}; 'ready'
+js dRecipe=function(){var o='';mc.executeBlocking(function(){try{var I=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,R=Java.type('net.minecraft.resources.ResourceLocation'),S=Java.type('net.minecraft.world.item.ItemStack'),rt=dJei();rt.getRecipesGui().show(rt.getJeiHelpers().getFocusFactory().createFocus(Java.type('mezz.jei.api.recipe.RecipeIngredientRole').OUTPUT,Java.type('mezz.jei.api.constants.VanillaTypes').ITEM_STACK,new S(I.get(R.parse('redpowermachine:frame')))));o='RECIPE '+mc.screen.getClass().getSimpleName();}catch(e){o='error '+e;}});return o;}; 'ready'
 cmd /tp @s -7.5 -14 -12.5 0 0
 wait 40
 cmd /fill -14 -23 -14 -2 -15 -4 minecraft:air
 cmd /fill -10 -22 -14 -7 -22 -12 minecraft:stone
 cmd /tp @s -8.5 -21 -11.5 0 0
+cmd /setblock -7 -21 -11 minecraft:crafting_table
 cmd /setblock -9 -20 -7 redpowermachine:machine[meta=7]
 cmd /setblock -9 -20 -8 minecraft:lever[face=wall,facing=north]
 cmd /setblock -9 -19 -7 redpowermachine:frame[meta=0]
@@ -42,6 +46,17 @@ wait 10
 shot redpower147-frame-negative-icons-slots-before
 js mc.execute(function(){mc.setScreen(null);}); 'closed'
 wait 10
+useat -7 -21 -11
+wait 20
+expect within 60 ^JEI ready$ :: dJei()!=null?'JEI ready':'no'
+expect ^FILTER CraftingScreen$ :: (function(){var o='';mc.executeBlocking(function(){try{dJei().getIngredientFilter().setFilterText('@redpowermachine');o='FILTER '+mc.screen.getClass().getSimpleName();}catch(e){o='error '+e;}});return o;})()
+wait 30
+shot redpower147-frame-negative-icons-jei-before
+expect ^RECIPE RecipesGui$ :: dRecipe()
+wait 20
+shot redpower147-frame-negative-icons-recipe-before
+js mc.execute(function(){mc.setScreen(null);}); 'closed'
+wait 10
 shot redpower147-frame-negative-icons-start
 expect ^SHIFT 0(\.0)? 0(\.0)? 0(\.0)?$ :: dShift()
 expect ^MOVING [1-9]\d* 0$ :: dOn(-9, -20, -7,0)
@@ -56,6 +71,17 @@ expect ^CreativeModeInventoryScreen$ :: mc.screen == null ? 'none' : mc.screen.g
 expect ^TAB .*Machine.* [1-9][0-9]*$ :: dTab(/RedPower.*Machine/)
 wait 10
 shot redpower147-frame-negative-icons-slots-after
+js mc.execute(function(){mc.setScreen(null);}); 'closed'
+wait 10
+useat -7 -21 -11
+wait 20
+expect within 60 ^JEI ready$ :: dJei()!=null?'JEI ready':'no'
+expect ^FILTER CraftingScreen$ :: (function(){var o='';mc.executeBlocking(function(){try{dJei().getIngredientFilter().setFilterText('@redpowermachine');o='FILTER '+mc.screen.getClass().getSimpleName();}catch(e){o='error '+e;}});return o;})()
+wait 30
+shot redpower147-frame-negative-icons-jei-after
+expect ^RECIPE RecipesGui$ :: dRecipe()
+wait 20
+shot redpower147-frame-negative-icons-recipe-after
 js mc.execute(function(){mc.setScreen(null);}); 'closed'
 wait 10
 shot redpower147-frame-negative-icons-moved
