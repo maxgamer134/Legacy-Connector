@@ -1,0 +1,31 @@
+# Draconic Evolution's armour: every part is a display list compiled once, and the list itself binds the part's texture (1.7.10, by name).
+# judge: -worn, -close: the left stand wears the wyvern set, the right one the draconic set, every part in its own colours and without a break in the pattern.
+#   Wrong: a part in the colours of another part, of plain leather or iron, or in scraps of unrelated pictures. -replayed looks the same as -close.
+mods: 1.7.10 BrandonsCore-1.0.0.12
+mods: 1.7.10 Draconic-Evolution-1.7.10-1.0.2h
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /weather clear
+cmd /difficulty peaceful
+cmd /gamemode creative @s
+cmd /tp @s 0.5 -60 -2.2 0 12
+js lcSet=function(tier,x){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,IS=Java.type('net.minecraft.world.item.ItemStack'),E=Java.type('net.minecraft.world.entity.EquipmentSlot'),Z=[E.HEAD,E.CHEST,E.LEGS,E.FEET],N=['helm','chest','leg','boot'],l=server.getPlayerList().getPlayers().get(0).serverLevel(),a=new (Java.type('net.minecraft.world.entity.decoration.ArmorStand'))(l,x,-60,0.5),n=0,it=R.iterator();a.setYRot(180);a.yBodyRot=180;a.yHeadRot=180;a.setNoGravity(true);a.setInvulnerable(true);while(it.hasNext()){var i=it.next(),k=String(R.getKey(i)).toLowerCase();for(var j=0;j<4;j++)if(new RegExp('^draconicevolution:'+tier+'_?'+N[j]+'[a-z]*$').test(k)){a.setItemSlot(Z[j],new IS(i));n++;}}l.addFreshEntity(a);return tier+' '+n;}catch(e){return 'ERR '+e;}}})).get();}; lcDL=Java.type('org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists'); lcNum=function(w){return parseInt(new RegExp('(\\d+) '+w).exec(lcDL.bakeStats())[1]);}; 'ready'
+js lcWyvern=lcSet('wyvern',1.4); lcDraconic=lcSet('draconic',-0.4); 'dressed'
+expect ^SETS wyvern 4 draconic 4$ :: 'SETS '+lcWyvern+' '+lcDraconic
+wait 60
+shot list-binds1710-worn
+cmd /tp @s 1.4 -60 -1.1 0 12
+wait 30
+shot list-binds1710-close
+cmd /tp @s -0.4 -60 -1.1 0 12
+wait 30
+shot list-binds1710-close2
+expect ^BAKED true DRAWN true :: 'BAKED '+(lcNum('bakes')>0)+' DRAWN '+(lcNum('draws')>0)+' '+lcDL.bakeStats()
+js lcDL.setBake(false); 'written out'
+wait 20
+shot list-binds1710-replayed
+js lcDL.setBake(true); 'on again'
+logabsent NoSuchMethodError|AbstractMethodError
