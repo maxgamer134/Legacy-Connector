@@ -1,0 +1,83 @@
+# claude/gaps-mob-hooks d6203b59c5 (control 1fce4a028f), 1.12.2: what an old mob's dropLoot decides.
+# A (GUARD, passes on the control too): Quark's frog has a loot table and its dropLoot calls super: the table once (one frog leg), the held item once.
+# B: Bewitchment's Baphomet has a loot table (one caduceus) and its own dropLoot without super (one caduceus, one demon heart): only that method's drops.
+# MUST FAIL on 1fce4a028f: "B caduceus=1,heart=1,held=0,other=0 entities=2 dead=true" (expected there: caduceus=2,heart=1,held=1, entities=4:
+# the game rolled the table before dropLoot and the equipment was dropped after it) and, for the same reason, "LATE items=4" (there 6).
+# The held item is named "held" and its drop chance set to 1 (Baphomet's own class sets 0), so a held drop is certain where it happens at all.
+# Kill: a creative player's attack on the server thread (sets recentlyHit), which A's held=1 proves; the counts are read in the same server task.
+mods: 1.12.2 Quark-r1.6-179
+mods: 1.12.2 AutoRegLib-1.3-32
+mods: 1.12.2 bewitchment-1.12.2-0.0.22.41
+mods: 1.12.2 Baubles-1.12-1.5.2
+mods: 1.12.2 Patchouli-1.0-20
+world: minecraft:flat
+failures: all
+
+wait 5
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doMobLoot true
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule sendCommandFeedback false
+# the Baphomet is a monster: it must not be removed as in a peaceful world
+cmd /difficulty normal
+cmd /weather clear
+cmd /time set day
+cmd /clear @s
+cmd /tp @s 0.0 -60 -5.0 0 15
+wait 20
+cmd /kill @e[type=!minecraft:player]
+wait 40
+
+js ON=function(f){return ''+server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{return ''+f();}catch(e){return 'ERR '+e;}}})).get();}; 'ready'
+js R=Java.type('net.minecraft.core.registries.BuiltInRegistries'); RL=Java.type('net.minecraft.resources.ResourceLocation'); BP=Java.type('net.minecraft.core.BlockPos'); AB=Java.type('net.minecraft.world.phys.AABB'); IE=Java.type('net.minecraft.world.entity.item.ItemEntity'); IS=Java.type('net.minecraft.world.item.ItemStack'); ES=Java.type('net.minecraft.world.entity.EquipmentSlot'); DC=Java.type('net.minecraft.core.component.DataComponents'); TXT=Java.type('net.minecraft.network.chat.Component'); 'ready'
+js MS=Java.type('net.minecraft.world.entity.MobSpawnType'); LT=Java.type('net.minecraft.world.level.storage.loot.LootTable'); MOB={}; 'ready'
+
+# A mob at block x, z=3, with a named item in its main hand and drop chance 1 for it.
+js SPAWN=function(id,x,held){return ON(function(){var key=RL.parse(id), item=RL.parse(held); if(!R.ENTITY_TYPE.containsKey(key)) return 'no mob '+id; if(!R.ITEM.containsKey(item)) return 'no item '+held; var m=R.ENTITY_TYPE.get(key).spawn(server.overworld(), new BP(x,-60,3), MS.COMMAND); if(m==null) return 'not spawned '+id; m.setNoAi(true); var s=new IS(R.ITEM.get(item)); s.set(DC.CUSTOM_NAME, TXT.literal('held')); m.setItemSlot(ES.MAINHAND, s); m.setDropChance(ES.MAINHAND, 1.0); MOB[x]=m; var t=m.getLootTable(); return 'mob '+R.ENTITY_TYPE.getKey(m.getType())+' baby='+m.isBaby()+' hand='+R.ITEM.getKey(m.getMainHandItem().getItem())+' table='+t.location()+' known='+(server.reloadableRegistries().getLootTable(t)!=LT.EMPTY);});}; 'ready'
+
+# The player kills it; what lies around the spot is counted by item (the held one by its name). names = {label: item id}.
+js KILL=function(x,names){return ON(function(){var l=server.overworld(), p=server.getPlayerList().getPlayers().get(0), m=MOB[x], box=new AB(new BP(x,-60,3)).inflate(1.0); var old=l.getEntitiesOfClass(IE.class, box); for(var i=0;i<old.size();i++) old.get(i).discard(); m.invulnerableTime=0; m.hurt(p.damageSources().playerAttack(p), 100000.0); var found=l.getEntitiesOfClass(IE.class, box), n={}, held=0, other=[]; for(var k in names) n[k]=0; for(var i=0;i<found.size();i++){var s=found.get(i).getItem(), id=''+R.ITEM.getKey(s.getItem()); if(s.has(DC.CUSTOM_NAME) && ''+s.getHoverName().getString()=='held'){held+=s.getCount(); continue;} var hit=false; for(var k in names){if(names[k]==id){n[k]+=s.getCount(); hit=true;}} if(!hit) other.push(id+' x'+s.getCount());} var out=[]; for(var k in names) out.push(k+'='+n[k]); log.info('drops at '+x+': entities='+found.size()+' other='+other.join(';')); return out.join(',')+',held='+held+',other='+other.length+' entities='+found.size()+' dead='+m.isDeadOrDying();});}; 'ready'
+
+# A: Quark's frog, holding a stick
+js SA=SPAWN('quark:frog', -2, 'minecraft:stick'); SA
+expect ^mob quark:frog baby=false hand=minecraft:stick table=quark:entities/frog known=true$ :: SA
+# B: Baphomet, holding a caduceus
+js SB=SPAWN('bewitchment:baphomet', 1, 'bewitchment:caduceus'); SB
+expect ^mob bewitchment:baphomet baby=false hand=bewitchment:caduceus table=bewitchment:entities/baphomet known=true$ :: SB
+wait 20
+
+js KA='A '+KILL(-2, {table:'quark:frog_leg'}); log.info(KA); KA
+expect ^A table=1,held=1,other=0 entities=2 dead=true$ :: KA
+js KB='B '+KILL(1, {caduceus:'bewitchment:caduceus', heart:'bewitchment:demon_heart'}); log.info(KB); KB
+expect ^B caduceus=1,heart=1,held=0,other=0 entities=2 dead=true$ :: KB
+
+# past both death animations: nothing came late and nothing was picked up
+wait 60
+expect ^LATE items=4$ :: 'LATE '+ON(function(){var f=server.overworld().getEntitiesOfClass(IE.class, new AB(new BP(0,-60,3)).inflate(8.0)), n=0; for(var i=0;i<f.size();i++) n+=f.get(i).getItem().getCount(); return 'items='+n;})
+
+# looking south: the Baphomet's spot (x 1.5) is on the LEFT of the picture, the frog's (x -1.5) on the RIGHT
+cmd /tp @s 0.0 -60 0.8 0 32
+wait 30
+# judge: on the grass, LEFT: exactly two items, one caduceus and one demon heart. RIGHT: exactly two items, one frog leg and one stick.
+# judge: wrong: a second or third caduceus on the left (the control has three), a doubled frog leg or stick, a missing item, purple/black textures.
+shot mobdrops1122-drops
+# what the client has there, by whom it is drawn, and the same view without the mod's own drawing of dropped items, then with a stick from a command
+js EB=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122'); EI=Java.type('legacyconnector.v1_12_2.net.minecraft.entity.item.EntityItem'); RM=Java.type('legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.RenderManager'); 'ready'
+js SEEN=function(){var l=mc.level.getEntitiesOfClass(IE.class, new AB(-4,-61,-1,5,-57,7)), o=[]; for(var i=0;i<l.size();i++){var m=l.get(i), v=EB.wrap(m); o.push(''+m.getItem()+' age='+v.getAge()+' life='+EI.mcc$get$lifespan(v)+' ticks='+m.tickCount+' as='+v.getClass().getSimpleName()+' own='+RM.mcc$instance().mcc$replacement(v.getClass())+' by='+mc.getEntityRenderDispatcher().getRenderer(m).getClass().getSimpleName()+' invisible='+m.isInvisible());} return o.join(' | ');}; 'ready'
+js W='ITEMS '+SEEN(); log.info(W); W
+js MAP=RM.mcc$instance().entityRenderMap; OLD=MAP.remove(EI.class); 'taken out '+OLD
+wait 10
+shot mobdrops1122-game
+js MAP.put(EI.class, OLD); 'back'
+cmd /summon minecraft:item 0.5 -60 3.0 {Item:{id:"minecraft:stick",count:1},PickupDelay:32767,Motion:[0.0,0.0,0.0]}
+wait 15
+shot mobdrops1122-stick
+js W='ITEMS '+SEEN(); log.info(W); W
+
+# Patchouli finds the books of the mods (CraftingHelper.findFiles gives paths from the root of the jar). MUST FAIL without claude/gaps-book-paths: book=false
+js BOOKS='books='+Java.type('vazkii.patchouli.common.book.BookRegistry').INSTANCE.books.keySet(); log.info(BOOKS); BOOKS
+expect bewitchment:book_of_shadows :: BOOKS
+logabsent Error iterating the files of
+logabsent dropping its loot

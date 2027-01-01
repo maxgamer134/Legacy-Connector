@@ -1,0 +1,33 @@
+# claude/gaps-view-data 8f53345d4a. Quark r1.2-93b (1.11.2) keeps a boat's banner in the boat's data manager. The player right-clicks the boat
+# on the server only (Player.interactOn from the server thread: what every OTHER player sees), so this client gets the banner from the server or not at all.
+# MUST FAIL on cefbaf7da2: "server=set,client=set" (control: client=empty).
+mods: 1.11.2 Quark-r1.2-93b
+mods: 1.11.2 AutoRegLib-1.1-4
+world: minecraft:flat
+failures: all
+
+wait 5
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule sendCommandFeedback false
+cmd /time set day
+wait 3
+
+js ON=function(f){return ''+server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{return ''+f();}catch(e){return 'ERR '+e;}}})).get();}; SP=function(){return server.getPlayerList().getPlayers().get(0);}; R=Java.type('net.minecraft.core.registries.BuiltInRegistries'); 'ready'
+js EB=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122'); BS=Java.type('vazkii.quark.vanity.feature.BoatSails'); BOAT=function(l){var it=(l=='c'?mc.level.entitiesForRendering():server.overworld().getAllEntities()).iterator(); while(it.hasNext()){var e=it.next(); if(''+R.ENTITY_TYPE.getKey(e.getType())=='minecraft:boat') return e;} return null;}; BANNER=function(e){if(e==null) return 'noboat'; var s=BS.getBanner(EB.wrap(e)); return s.isEmpty()?'empty':'set';}; BOTH=function(){return 'server='+ON(function(){return BANNER(BOAT('s'));})+',client='+BANNER(BOAT('c'));}; 'ready'
+cmd /kill @e[type=minecraft:boat]
+cmd /clear @s
+slot 0
+cmd /summon minecraft:boat 0.5 -60 3.0 {Rotation:[90f,0f]}
+cmd /tp @s 0.5 -60 0.5 0 25
+wait 20
+expect ^server=empty,client=empty$ :: BOTH()
+cmd /item replace entity @s weapon.mainhand with minecraft:white_banner
+wait 10
+js ON(function(){return SP().interactOn(BOAT('s'),Java.type('net.minecraft.world.InteractionHand').MAIN_HAND);})
+wait 20
+expect ^server=set,client=set$ :: BOTH()
+cmd /clear @s
+wait 10
+# judge: a white banner standing on the boat. Wrong: a bare boat. (The picture also needs Quark's render hook; the expect line is the repair's.)
+shot viewdata1112-banner

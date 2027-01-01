@@ -1,0 +1,10 @@
+# Two answers of Forge 1.12.2 that were empty: FluidUtil.tryPlaceFluid with the container as an item, and the search trees the client fills (CraftTweaker asks for them).
+mods: 1.12.2 supermartijn642s-core-lib
+mods: 1.12.2 wormhole
+mods: 1.12.2 wireless-chargers
+cmd /time set noon
+cmd /tp @s 0.5 -60 0.5 0 20
+wait 20
+expect ^placed true left minecraft:bucket block minecraft:water$ :: (function(){var out='not run';server.executeBlocking(function(){try{var V='legacyconnector.v1_12_2.net.',L=server.overworld(),w=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(L),P=Java.type(V+'minecraft.util.math.BlockPos'),S=Java.type(V+'minecraft.item.ItemStack'),I=Java.type(V+'minecraft.init.Items'),F=Java.type(V+'minecraftforge.fluids.FluidRegistry'),K=Java.type(V+'minecraftforge.fluids.FluidStack'),U=Java.type(V+'minecraftforge.fluids.FluidUtil'),B=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK;var r=U.tryPlaceFluid(null,w,new P(0,-60,3),new S(I.WATER_BUCKET),new K(F.WATER,1000));out='placed '+r.isSuccess()+' left '+r.getResult().getItem().getRegistryName()+' block '+R.getKey(L.getBlockState(new B(0,-60,3)).getBlock());}catch(e){out='ERR '+e;}});return out;})()
+shot answers1122-client-water
+expect ^stone true nothing 0$ :: (function(){var out='not run';mc.executeBlocking(function(){try{var V='legacyconnector.v1_12_2.net.minecraft.client.',M=Java.type(V+'Minecraft').getMinecraft(),T=Java.type(V+'util.SearchTreeManager'),t=M.getSearchTreeManager().get(T.ITEMS);out='stone '+(t.search('stone').size()>0)+' nothing '+t.search('zzqqxx').size();}catch(e){out='ERR '+e;}});return out;})()

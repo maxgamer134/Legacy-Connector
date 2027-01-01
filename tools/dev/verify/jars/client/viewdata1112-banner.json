@@ -1,0 +1,6 @@
+{"suite": "viewdata1112-banner",
+ "jars": [
+  {"line": ["1.11.2", "Quark-r1.2-93b"], "file": "Quark-r1.2-93b.jar", "project": "qnQsVE2z", "version": "z07wlDPM", "size": 1553829, "sha1": "1a3648894c10faee5240f503aaaa81f64d5f168e", "sha512": "eae3faafa9ae9a209fe5da9ee1dc67c7d1db1fe33e36bdae177a73db93f6fe0d5422b30d3f7becd619f3d63fb7e69d42a6a427f45c5d0234bea10a32f34354fe", "url": "https://cdn.modrinth.com/data/qnQsVE2z/versions/z07wlDPM/Quark-r1.2-93b.jar"},
+  {"line": ["1.11.2", "AutoRegLib-1.1-4"], "file": "AutoRegLib-1.1-4.jar", "project": "curseforge", "version": "2363585", "size": 56170, "sha1": "e06c5debd75a9bdc58a36f83f136d8af81aad42b", "sha512": "c337001d9e00d300f1f96b764e7015fe7ef0545527645b21c92dbd3e4ff60698674ca36c674fe05b73e0f609ec8a47f509bfb958870f551b6776a045b2b4639c", "url": "https://mediafilez.forgecdn.net/files/2363/585/AutoRegLib-1.1-4.jar"}
+ ],
+ "missing": []}

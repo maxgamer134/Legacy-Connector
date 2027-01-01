@@ -1,0 +1,31 @@
+# claude/gaps-view-data 8f53345d4a. Balkon's WeaponMod 1.26.0: "flail thrown" is a player data watcher value set on the server only; the client picks the
+# held flail's icon from it. The mod's own ItemFlail.setThrown is called for the server player (a real throw comes back within a few ticks).
+# MUST FAIL on cefbaf7da2: "server=true,client=true" (control: client=false).
+mods: 1.7.10 weaponmod-forge-1.7.10-1.26.0
+world: minecraft:flat
+failures: all
+
+wait 5
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule sendCommandFeedback false
+cmd /time set day
+wait 3
+
+js ON=function(f){return ''+server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{return ''+f();}catch(e){return 'ERR '+e;}}})).get();}; SP=function(){return server.getPlayerList().getPlayers().get(0);}; R=Java.type('net.minecraft.core.registries.BuiltInRegistries'); 'ready'
+js J=function(n){return Java.type('legacyconnector.v1_7_10.'+n);}; EB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge'); G=J('cpw.mods.fml.common.registry.GameRegistry'); IT=G.findItem('weaponmod','flail.wood'); CV=EB.wrap(mc.player); THROWN=function(){return 'server='+ON(function(){return IT.isThrown(EB.wrap(SP()));})+',client='+IT.isThrown(CV);}; 'ready'
+cmd /clear @s
+slot 0
+js ON(function(){var s=new (J('net.minecraft.item.ItemStack'))(IT).mcc$modern(); SP().setItemInHand(Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,s); return ''+s;})
+cmd /tp @s 0.5 -60 0.5 0 0
+wait 20
+expect ^server=false,client=false$ :: THROWN()
+# judge: a wooden flail in the hand, WITH its head. Wrong: empty hand or missing texture.
+shot viewdata1710-flail-held
+js ON(function(){IT.setThrown(EB.wrap(SP()),true); return 'thrown';})
+wait 10
+expect ^server=true,client=true$ :: THROWN()
+# judge: only the handle and chain in the hand (the "flail-thrown" icon). Wrong: the head is still on it.
+shot viewdata1710-flail-thrown
+js ON(function(){IT.setThrown(EB.wrap(SP()),false); return 'back';})
+expect ^server=false,client=false$ :: THROWN()
