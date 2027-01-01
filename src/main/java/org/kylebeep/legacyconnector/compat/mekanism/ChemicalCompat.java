@@ -3,6 +3,7 @@ package org.kylebeep.legacyconnector.compat.mekanism;
 import legacyconnector.v1_20_1.net.minecraftforge.registries.ForgeRegistry;
 import legacyconnector.v1_20_1.net.minecraftforge.registries.ForgeRegistryWrapper;
 import legacyconnector.v1_20_1.net.minecraftforge.registries.IForgeRegistry;
+import mekanism.api.Action;
 import mekanism.api.MekanismAPI;
 import mekanism.api.chemical.Chemical;
 import mekanism.api.chemical.ChemicalBuilder;
@@ -72,6 +73,26 @@ public final class ChemicalCompat {
 
     public static boolean isTypeEqual(ChemicalStack stack, Chemical chemical) {
         return chemical(stack) == chemical;
+    }
+
+    /** {@code ChemicalUtils.insert} of 10.4 over a handler's tanks: those that hold the chemical first, then the empty ones; {@code empty} when all of it went in. */
+    public static ChemicalStack insert(ChemicalStack stack, Action action, ChemicalStack empty, java.util.function.IntSupplier tanks,
+            it.unimi.dsi.fastutil.ints.Int2ObjectFunction<ChemicalStack> inTank, InsertChemical insert) {
+        int count = tanks.getAsInt();
+        if (count == 1) return insert.insert(0, stack, action);
+        var order = new it.unimi.dsi.fastutil.ints.IntArrayList();
+        int same = 0;
+        for (int tank = 0; tank < count; tank++) {
+            ChemicalStack there = inTank.get(tank);
+            if (there.isEmpty()) order.add(tank);
+            else if (isTypeEqual(there, stack)) order.add(same++, tank);
+        }
+        ChemicalStack left = stack;
+        for (int tank : order) {
+            left = insert.insert(tank, left, action);
+            if (left.isEmpty()) return empty;
+        }
+        return left;
     }
 
     public static ChemicalStack emptyStack(IChemicalHandler handler) {

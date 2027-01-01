@@ -284,6 +284,16 @@ class MekanismBridge1201Test implements Opcodes {
     }
 
     @Test
+    void insertingIntoTanksGoesToTheHelper() {
+        String stack = "Lmekanism/api/chemical/ChemicalStack;", helper = "org/kylebeep/legacyconnector/compat/mekanism/InsertChemical";
+        assertEquals(helper, Mc1201Tables.load().classes.get("mekanism/api/chemical/ChemicalUtils$InsertChemical"));
+        String desc = "(" + stack + "Lmekanism/api/Action;" + stack + "Ljava/util/function/IntSupplier;Lit/unimi/dsi/fastutil/ints/Int2ObjectFunction;L" + helper + ";)" + stack;
+        assertEquals(java.util.List.of("ChemicalCompat.insert" + desc), calls(body(modClass("mod/L"), "()V", new InsnNode(ACONST_NULL), new InsnNode(ACONST_NULL),
+                new InsnNode(ACONST_NULL), new InsnNode(ACONST_NULL), new InsnNode(ACONST_NULL), new InsnNode(ACONST_NULL),
+                new MethodInsnNode(INVOKESTATIC, "mekanism/api/chemical/ChemicalUtils", "insert", desc, false), new InsnNode(POP), new InsnNode(RETURN))));
+    }
+
+    @Test
     void theStrictEnergyCapabilityAndTheRenamedTurbineFieldsAreFound() {
         String cap = "Llegacyconnector/v1_20_1/net/minecraftforge/common/capabilities/Capability;";
         assertEquals(java.util.List.of("EnergyCapability.strictEnergy()" + cap), calls(body(modClass("mod/K"), "()V",
