@@ -2404,6 +2404,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     }
 
     public int getLight(BlockPos pos, boolean checkNeighbors) {
+        if (!checkNeighbors && mcc$full() != null && !(acc() instanceof net.minecraft.server.level.WorldGenRegion)) return mcc$full().getMaxLocalRawBrightness(modern(pos));
         if (!checkNeighbors) return getLight(pos);
         return getLightFromNeighbors(pos);
     }
