@@ -3,7 +3,7 @@
 var SS = (function () {
   var T = Java.type, S = T('net.minecraft.world.item.ItemStack'), I = T('net.minecraft.world.item.Items'), D = T('net.minecraft.core.component.DataComponents');
   var C = T('net.minecraft.network.chat.Component'), R = T('net.minecraft.core.registries.Registries'), E = T('net.minecraft.world.item.enchantment.Enchantments');
-  var BP = T('net.minecraft.core.BlockPos'), BR = T('net.minecraft.core.registries.BuiltInRegistries'), AT = new BP(0, -60, 2), N = 5;
+  var BP = T('net.minecraft.core.BlockPos'), BR = T('net.minecraft.core.registries.BuiltInRegistries'), AT = new BP(0, -60, 2), N = 7;
   var WM = 'com.minecraftserverzone.weaponmaster.setup.';
   function text(s, access) {
     if (s == null || s.isEmpty()) return '-';
@@ -24,7 +24,9 @@ var SS = (function () {
     var b = named(e(new S(I.MACE), E.DENSITY, 3), 'Heavy'); b.setDamageValue(12);
     var d = e(new S(I.NETHERITE_PICKAXE), E.EFFICIENCY, 4); d.setDamageValue(200);
     d.set(D.LORE, new (T('net.minecraft.world.item.component.ItemLore'))(T('java.util.List').of(C.literal('one line'))));
-    return [a, b, new S(I.COBBLESTONE, 17), d, T('net.minecraft.world.item.alchemy.PotionContents').createItemStack(I.POTION, T('net.minecraft.world.item.alchemy.Potions').STRONG_SWIFTNESS)];
+    // what no tag of the old version says: a stack size of its own, a name in red
+    var f = new S(I.ECHO_SHARD, 7); f.set(D.CUSTOM_NAME, C.literal('Red').withStyle(T('net.minecraft.ChatFormatting').RED)); f.set(D.MAX_STACK_SIZE, T('java.lang.Integer').valueOf(16));
+    return [a, b, new S(I.COBBLESTONE, 17), d, f, new S(I.DEEPSLATE_IRON_ORE, 2), T('net.minecraft.world.item.alchemy.PotionContents').createItemStack(I.POTION, T('net.minecraft.world.item.alchemy.Potions').STRONG_SWIFTNESS)];
   }
   function weapons(player) { return T(WM + 'helper.ServerHelper').getPlayerData(T('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(player)).inventory; }
   function modern1710(s) { return s == null ? null : s['mcc$modern'](); }
@@ -47,7 +49,13 @@ var SS = (function () {
     // client: two stacks of another name go up in the mod's own message
     up: function () {
       return onClient(function () {
-        for (var i = 11; i < 13; i++) T(WM + 'networking.Networking').sendToServer(new (T(WM + 'networking.server.ItemStackSPacket'))(T('legacyconnector.v1_7_10.net.minecraft.item.ItemStack')['mcc$wrap'](named(mc.player.getInventory().getItem(i).copy(), 'Sent up')), i));
+        // the mod's own constructor always sends its empty stack (it asks its field before it is set), so the field is set here
+        var M = T(WM + 'networking.server.ItemStackSPacket'), value = M.class.getDeclaredField('value'); value.setAccessible(true);
+        for (var i = 11; i < 13; i++) {
+          var message = new M(null, i);
+          value.set(message, T('legacyconnector.v1_7_10.net.minecraft.item.ItemStack')['mcc$wrap'](named(mc.player.getInventory().getItem(i).copy(), 'Sent up')));
+          T(WM + 'networking.Networking').sendToServer(message);
+        }
         return 'sent 2';
       });
     },
