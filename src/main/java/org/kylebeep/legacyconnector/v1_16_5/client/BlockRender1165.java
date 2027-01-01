@@ -221,6 +221,27 @@ public final class BlockRender1165 {
         return passes;
     }
 
+    /**
+     * NeoForge {@code getRenderPasses} of a mod's {@code BakedModelWrapper}. NeoForge's answers the wrapped model's passes, so an item was drawn from the
+     * wrapped model and never from the quads the wrapper makes. Up to Forge 40 the item renderer drew the wrapper itself: {@code isLayered} was not handed
+     * on. A wrapper that leaves the quads alone keeps the wrapped model's passes: the picture is the same, each pass with its own render type.
+     */
+    public static List<BakedModel> wrapperPasses(Object model, ItemStack stack, boolean fabulous) {
+        if (LAYER_MODELS.get(model.getClass()) != null || OWN_QUADS.get(model.getClass())) return renderPasses(model, stack, fabulous);
+        return ((org.kylebeep.legacyconnector.mixin.WrappedModelAccessor1182) model).legacyconnector$wrapped().getRenderPasses(stack, fabulous);
+    }
+
+    /** Whether a class below NeoForge's wrapper has a {@code getQuads} of its own, in the old or the new form. */
+    private static final ClassValue<Boolean> OWN_QUADS = new ClassValue<>() {
+        @Override
+        protected Boolean computeValue(Class<?> type) {
+            for (Class<?> c = type; c != null && c != net.neoforged.neoforge.client.model.BakedModelWrapper.class; c = c.getSuperclass()) {
+                for (java.lang.reflect.Method m : c.getDeclaredMethods()) if (m.getName().equals("getQuads")) return true;
+            }
+            return false;
+        }
+    };
+
     /** One pair of Forge 36's {@code getLayerModels}: the model, drawn with the pair's render type. */
     private static final class LayerPass extends net.neoforged.neoforge.client.model.BakedModelWrapper<BakedModel> {
         private final List<RenderType> type;

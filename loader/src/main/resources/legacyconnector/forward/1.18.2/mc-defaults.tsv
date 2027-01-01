@@ -9,3 +9,5 @@ net/minecraft/world/level/Level	playSeededSound	(Lnet/minecraft/world/entity/pla
 net/minecraft/world/level/Level	playSeededSound	(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/entity/Entity;Lnet/minecraft/core/Holder;Lnet/minecraft/sounds/SoundSource;FFJ)V	org/kylebeep/legacyconnector/v1_16_5/migrate/OwnLevelGaps1165.playSeededSound	-
 # --- a mod's own cart: 1.19 asks what it drops, before that every cart without its own destroy() dropped a minecart
 net/minecraft/world/entity/vehicle/VehicleEntity	getDropItem	()Lnet/minecraft/world/item/Item;	org/kylebeep/legacyconnector/v1_18_2/migrate/AbstractGaps1182.cartDrop	-
+# --- a mod's model around another one: up to Forge 40 an item was drawn from the wrapper's own quads, NeoForge asks the wrapped model for the passes
+net/neoforged/neoforge/client/model/BakedModelWrapper	getRenderPasses	(Lnet/minecraft/world/item/ItemStack;Z)Ljava/util/List;	org/kylebeep/legacyconnector/v1_16_5/client/BlockRender1165.wrapperPasses	-
