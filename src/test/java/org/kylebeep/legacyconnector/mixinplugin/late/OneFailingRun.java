@@ -71,6 +71,9 @@ final class OneFailingRun {
             List<PlacementModifier> modifiers = ore.getKey().equals("b_modifier") ? List.of(new Broken()) : List.of();
             ores.addFeature(GenerationStep.Decoration.UNDERGROUND_ORES, add(placed, ore.getKey(), new PlacedFeature(feature, modifiers)));
         }
+        // as a 1.16.5 mod gives one to a biome: in no registry
+        ores.addFeature(GenerationStep.Decoration.UNDERGROUND_ORES, Holder.direct(new PlacedFeature(Holder.direct(
+                new ConfiguredFeature<>(new Ore(Blocks.REDSTONE_ORE, true), NoneFeatureConfiguration.INSTANCE)), List.of())));
         var biomes = registry(Registries.BIOME);
         var biome = biomes.register(net.minecraft.world.level.biome.Biomes.PLAINS, new Biome.BiomeBuilder().hasPrecipitation(false).temperature(1).downfall(0).mobSpawnSettings(MobSpawnSettings.EMPTY)
                 .specialEffects(new BiomeSpecialEffects.Builder().fogColor(0).waterColor(0).waterFogColor(0).skyColor(0).build()).generationSettings(ores.build()).build(), RegistrationInfo.BUILT_IN);

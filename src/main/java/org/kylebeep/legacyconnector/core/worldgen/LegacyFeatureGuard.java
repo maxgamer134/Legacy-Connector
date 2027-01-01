@@ -156,6 +156,15 @@ public final class LegacyFeatureGuard {
         }
     }
 
+    /** What the log calls a placed feature: its id, else that of the feature it places (a mod of 1.16.5 gives a biome such ones), else that one's class. */
+    public static String name(net.minecraft.world.level.LevelReader level, net.minecraft.world.level.levelgen.placement.PlacedFeature placed) {
+        String id = id(level, net.minecraft.core.registries.Registries.PLACED_FEATURE, placed);
+        if (id != null) return id;
+        var places = placed.feature().value();
+        id = id(level, net.minecraft.core.registries.Registries.CONFIGURED_FEATURE, places);
+        return id != null ? id : places.feature().getClass().getName();
+    }
+
     /**
      * Places one structure start or one placed feature of a chunk that is being made ({@code StructureStartGuardMixin}, {@code PlacedFeatureGuardMixin}).
      * While legacy mods are hosted one that throws ends with what it placed, and the chunk's next ones still come: the game gives every structure and
