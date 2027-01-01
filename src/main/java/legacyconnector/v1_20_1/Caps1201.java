@@ -539,7 +539,8 @@ public final class Caps1201 {
 
     /**
      * What the event is for, as Forge typed it (28 to 47): each game class that held capabilities named itself to {@code CapabilityProvider}, so a player's
-     * event is one of {@code Entity} and mods compare {@code getGenericType()} with that. An object of a mod's own is typed with its class.
+     * event is one of {@code Entity} and mods compare {@code getGenericType()} with that. An object of a mod's own is typed with
+     * the class it names there, or with its class.
      */
     static Class<?> baseClass(Object object) {
         return object instanceof net.minecraft.world.entity.Entity ? net.minecraft.world.entity.Entity.class
@@ -547,6 +548,7 @@ public final class Caps1201 {
                 : object instanceof net.minecraft.world.level.block.entity.BlockEntity ? net.minecraft.world.level.block.entity.BlockEntity.class
                 : object instanceof net.minecraft.world.level.Level ? net.minecraft.world.level.Level.class
                 : object instanceof net.minecraft.world.level.chunk.LevelChunk ? net.minecraft.world.level.chunk.LevelChunk.class
+                : object instanceof legacyconnector.v1_20_1.net.minecraftforge.common.capabilities.CapabilityProvider<?> own ? own.mcc$baseClass()
                 : object.getClass();
     }
 
