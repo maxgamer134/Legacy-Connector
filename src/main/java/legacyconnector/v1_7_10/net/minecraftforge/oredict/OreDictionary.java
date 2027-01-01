@@ -30,6 +30,10 @@ public class OreDictionary {
     public static final int WILDCARD_VALUE = Short.MAX_VALUE;
     private static final List<String> idToName = new ArrayList<>();
     private static final Map<String, Integer> nameToId = new HashMap<>();
+    /** Names that have a number only because a modern item's tag says so and an old mod asked for that item's names as it loaded. */
+    private static final java.util.Set<String> ONLY_TAGS = new java.util.HashSet<>();
+    /** The lists of {@link #mcc$old$getOres}, by ore id. */
+    private static final Map<Integer, ArrayList<ItemStack>> OLD_VIEWS = new HashMap<>();
     private static final List<ArrayList<ItemStack>> idToStack = new ArrayList<>() {
         @Override
         public ArrayList<ItemStack> set(int id, ArrayList<ItemStack> list) {
@@ -167,7 +171,73 @@ public class OreDictionary {
         VANILLA_ENTRIES = List.copyOf(registeredCount);
     }
 
+    /** The number of a name a modern item's tag gives. */
+    private static synchronized int idOfTag(String name) {
+        Integer id = nameToId.get(name);
+        if (id != null) return id;
+        int made = getOreID(name);
+        if (org.kylebeep.legacyconnector.core.tags.StartTags.answering()) ONLY_TAGS.add(name);
+        return made;
+    }
+
+    /**
+     * {@link #getOres(String)} for a mod that registers its own block or item when the name has none (the loader sends those questions here,
+     * {@code OreRegistrationQuestions}): while old mods load, without what modern mods' tag files say, so the block a world already holds stays registered
+     * beside a modern mod with the same metal. Once the tags are bound the list has the modern items like any other.
+     */
+    public static ArrayList<ItemStack> mcc$old$getOres(String name) {
+        if (!org.kylebeep.legacyconnector.core.tags.StartTags.answering()) return getOres(name);
+        drainPending();
+        synchronized (OreDictionary.class) {
+            int id = listOf(getOreID(name));
+            return OLD_VIEWS.computeIfAbsent(id, i -> new UnmodifiableArrayList(idToName.get(i), idToStack.get(i), true));
+        }
+    }
+
+    public static ArrayList<ItemStack> mcc$old$getOres(String name, boolean alwaysCreateEntry) {
+        if (!org.kylebeep.legacyconnector.core.tags.StartTags.answering()) return getOres(name, alwaysCreateEntry);
+        if (alwaysCreateEntry || name == null || numberOf(name) != null) return mcc$old$getOres(name);
+        ArrayList<ItemStack> others = new ArrayList<>();
+        org.kylebeep.legacyconnector.v1_7_10.bridge.CrossVersion1710.addForeignOres(name, others);
+        return others.isEmpty() ? EMPTY_LIST : new UnmodifiableArrayList(others);
+    }
+
+    public static ArrayList<ItemStack> mcc$old$getOres(Integer id) {
+        String name;
+        synchronized (OreDictionary.class) {
+            name = id >= 0 && id < idToName.size() ? idToName.get(id) : null;
+        }
+        return name != null ? mcc$old$getOres(name) : EMPTY_LIST;
+    }
+
+    public static boolean mcc$old$doesOreNameExist(String name) {
+        if (!org.kylebeep.legacyconnector.core.tags.StartTags.answering()) return doesOreNameExist(name);
+        synchronized (OreDictionary.class) {
+            if (nameToId.containsKey(name) && !ONLY_TAGS.contains(name)) return true;
+        }
+        return org.kylebeep.legacyconnector.v1_7_10.bridge.CrossVersion1710.foreignOreNames().contains(name);
+    }
+
+    public static String[] mcc$old$getOreNames() {
+        String[] all = getOreNames();
+        if (!org.kylebeep.legacyconnector.core.tags.StartTags.answering()) return all;
+        synchronized (OreDictionary.class) {
+            return ONLY_TAGS.isEmpty() ? all : java.util.Arrays.stream(all).filter(n -> !ONLY_TAGS.contains(n)).toArray(String[]::new);
+        }
+    }
+
+    public static int[] mcc$old$getOreIDs(ItemStack stack) {
+        if (!org.kylebeep.legacyconnector.core.tags.StartTags.answering()) return getOreIDs(stack);
+        return stack == null || stack.getItem() == null ? new int[0] : findIds(stack, false);
+    }
+
+    public static int mcc$old$getOreID(ItemStack stack) {
+        int[] ids = mcc$old$getOreIDs(stack);
+        return ids.length == 0 ? -1 : ids[0];
+    }
+
     public static synchronized int getOreID(String name) {
+        ONLY_TAGS.remove(name); // somebody uses the name itself
         Integer id = nameToId.get(name);
         if (id == null) {
             idToName.add(name);
@@ -246,6 +316,10 @@ public class OreDictionary {
     }
 
     private static int[] findIds(ItemStack stack) {
+        return findIds(stack, true);
+    }
+
+    private static int[] findIds(ItemStack stack, boolean tags) {
         drainPending(); // registrations made before their block had an item (Forestry's ores) count too
         java.util.TreeSet<Integer> found = new java.util.TreeSet<>();
         Item item = stack.getItem();
@@ -283,8 +357,8 @@ public class OreDictionary {
         // Names from the modern item's tags (a modern mod's or vanilla's copper in c:ingots/copper). Tags cannot tell metadata apart: a
         // name this item was registered under at some metadata is in the tag of the whole item (Mariculture's materials item carried every
         // one of its subtypes' names, dyes included, on each subtype), and the metadata-exact entries above have already answered for it.
-        for (String name : OreDictBridge.modernNamesFor(stack)) {
-            int id = getOreID(name);
+        if (tags) for (String name : OreDictBridge.modernNamesFor(stack)) {
+            int id = idOfTag(name);
             if (own.contains(id) || tookOut(id, stack)) continue;
             if (!out.contains(id)) out.add(id);
         }
@@ -375,8 +449,8 @@ public class OreDictionary {
      * Adds what modern tags and other legacy versions have under {@code name} after the registered stacks. False when one of those has no stack yet and
      * the name is to be asked again.
      */
-    private static boolean addOthers(String name, List<ItemStack> out) {
-        List<ItemStack> modern = OreDictBridge.modernItemsCached(name);
+    private static boolean addOthers(String name, List<ItemStack> out, boolean old) {
+        List<ItemStack> modern = old && org.kylebeep.legacyconnector.core.tags.StartTags.answering() ? List.of() : OreDictBridge.modernItemsCached(name);
         // what other legacy versions registered under the name (CrossOreDict), as 1.7.10 stacks
         boolean settled = org.kylebeep.legacyconnector.v1_7_10.bridge.CrossVersion1710.addForeignOres(name, out);
         addModern(out, modern);
@@ -421,6 +495,8 @@ public class OreDictionary {
         private final ArrayList<ItemStack> list;
         /** The name whose tags and other versions' stacks the view shows too; null for a fixed list. */
         final String oreName;
+        /** Whether modern mods' tags are left out while old mods load ({@link #mcc$old$getOres}). */
+        private final boolean old;
         private int seenVersion = -1;
         private long seenStamp;
         /** When the entries are looked over again although no number moved (other versions' items that had no stack yet), or 0. */
@@ -434,6 +510,11 @@ public class OreDictionary {
         }
 
         UnmodifiableArrayList(String oreName, ArrayList<ItemStack> list) {
+            this(oreName, list, false);
+        }
+
+        UnmodifiableArrayList(String oreName, ArrayList<ItemStack> list, boolean old) {
+            this.old = old;
             this.oreName = oreName;
             this.list = list;
         }
@@ -457,7 +538,7 @@ public class OreDictionary {
             expires = 0;
             if (oreName != null) {
                 int own = now.size();
-                boolean settled = addOthers(oreName, now);
+                boolean settled = addOthers(oreName, now, old);
                 if (takenOut != null) now.subList(own, now.size()).removeIf(this::takenOut);
                 int id = getOreID(oreName);
                 if (TAKEN_OUT.containsKey(id)) now.subList(own, now.size()).removeIf(o -> tookOut(id, o));

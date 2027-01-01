@@ -24,14 +24,27 @@ public final class OreList1122 extends NonNullList<ItemStack> {
     private final String name;
     private final List<ItemStack> registered;
     /** Stacks of other versions or modern tags (item, metadata) that a mod took out. */
-    private final Set<Object> takenOut = ConcurrentHashMap.newKeySet();
+    private final Set<Object> takenOut;
+    /** Whether modern mods' tags are left out while old mods load (see {@link #old()}). */
+    private final boolean old;
     private volatile Seen seen;
 
     /** @param registered the stacks registered in this version, written through to */
     public OreList1122(String name, List<ItemStack> registered) {
+        this(name, registered, ConcurrentHashMap.newKeySet(), false);
+    }
+
+    private OreList1122(String name, List<ItemStack> registered, Set<Object> takenOut, boolean old) {
         super(List.of(), null);
         this.name = name;
         this.registered = registered;
+        this.takenOut = takenOut;
+        this.old = old;
+    }
+
+    /** The same list as a mod sees it that registers its own item when the name has none: without modern mods' items while old mods load. */
+    public OreList1122 old() {
+        return new OreList1122(name, registered, takenOut, true);
     }
 
     /** What this version registered in a list of the dictionary; hold the dictionary's lock. */
@@ -64,7 +77,8 @@ public final class OreList1122 extends NonNullList<ItemStack> {
             for (ItemStack s : registered) if (s != null && !s.isEmpty()) live.add(s);
         }
         int stamp = CrossOreDict.stamp();
-        List<?> tagged = name == null ? List.of() : ModernOres1122.tagged(name);
+        boolean without = old && org.kylebeep.legacyconnector.core.tags.StartTags.answering();
+        List<?> tagged = name == null || without ? List.of() : ModernOres1122.tagged(name);
         Seen known = seen;
         if (known != null && known.stamp == stamp && known.tagged == tagged && System.nanoTime() - known.at < KEEP_NANOS
                 && same(known.registered, live) && nonEmpty(known.all)) return known.all;
@@ -73,7 +87,7 @@ public final class OreList1122 extends NonNullList<ItemStack> {
         NonNullList<ItemStack> all = NonNullList.create();
         all.addAll(live);
         CrossVersion1122.addForeignOres(name, all);
-        ModernOres1122.addTagged(name, all);
+        if (!without) ModernOres1122.addTagged(name, all);
         List<ItemStack> out = new ArrayList<>(live);
         for (ItemStack s : all.subList(own.length, all.size())) if (!tookOut(s)) out.add(before(known, s));
         ItemStack[] answer = out.toArray(new ItemStack[0]);

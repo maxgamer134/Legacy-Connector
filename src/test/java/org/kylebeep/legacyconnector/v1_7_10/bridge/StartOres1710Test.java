@@ -173,6 +173,41 @@ class StartOres1710Test {
         }
     }
 
+    /** A mod that registers its own item when a name has none is asked about the time before modern mods: see OreRegistrationQuestions in the loader. */
+    @Test
+    void aModThatBringsItsOwnWhenThereIsNoneStillDoes() {
+        String name = "ingotStartTestOld", tagged = "ingotStartTestOldTagged";
+        var packs = List.of(pack("mod", "c/tags/item/ingots/start_test_old.json", "{\"values\": [\"minecraft:netherite_scrap\"]}",
+                "c/tags/item/ingots/start_test_old_tagged.json", "{\"values\": [\"minecraft:amethyst_shard\"]}"));
+        StartTags.begin(() -> packs);
+        List<ItemStack> full = OreDictionary.getOres(name), old = OreDictionary.mcc$old$getOres(name);
+        assertEquals(List.of(Items.NETHERITE_SCRAP), items(full));
+        assertTrue(old.isEmpty());
+        assertEquals(0, old.size());
+        assertFalse(old.iterator().hasNext());
+
+        assertTrue(names(stack(Items.AMETHYST_SHARD)).contains(tagged), "the question gives the name a number");
+        assertEquals(0, OreDictionary.mcc$old$getOreIDs(stack(Items.AMETHYST_SHARD)).length);
+        assertTrue(OreDictionary.doesOreNameExist(tagged));
+        assertFalse(OreDictionary.mcc$old$doesOreNameExist(tagged));
+        assertTrue(Arrays.asList(OreDictionary.getOreNames()).contains(tagged));
+        assertFalse(Arrays.asList(OreDictionary.mcc$old$getOreNames()).contains(tagged));
+        assertTrue(OreDictionary.mcc$old$getOres(tagged, false).isEmpty());
+
+        OreDictionary.registerOre(name, stack(Items.STICK));
+        assertEquals(List.of(Items.STICK), items(old), "what old mods register is there");
+        assertTrue(OreDictionary.mcc$old$doesOreNameExist(name));
+        assertEquals(List.of(Items.STICK, Items.NETHERITE_SCRAP), items(full));
+        try (var tags = new BoundItemTags(Map.of(OreDictBridge.tagFor(name), List.of(Items.NETHERITE_SCRAP, Items.STICK)))) {
+            StartTags.end();
+            OreDictBridge.tagsChanged();
+            assertEquals(List.of(Items.STICK, Items.NETHERITE_SCRAP), items(old), "a list kept from then is like any other in the game");
+            assertEquals(items(full), items(OreDictionary.mcc$old$getOres(name)));
+        } finally {
+            OreDictBridge.tagsChanged();
+        }
+    }
+
     private static List<String> names(ItemStack stack) {
         return Arrays.stream(OreDictionary.getOreIDs(stack)).mapToObj(OreDictionary::getOreName).toList();
     }

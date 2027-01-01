@@ -1322,6 +1322,11 @@ public final class LegacyJarTransformer {
         for (ClassNode node : nodes.values()) absent += AbsentDependencyStubber.apply(node, hierarchy, result.links);
         if (absent > 0) result.notes.add(absent + " method(s) use mods that are not installed; they throw NoClassDefFoundError if called");
         BetaCombatProvenance.apply(nodes,hierarchy,version,result.notes);
+        if (version == LegacyVersion.V1_12_2 || version == LegacyVersion.V1_7_10 || version.forward() == LegacyVersion.V1_7_10) {
+            var ores = OreRegistrationQuestions.apply(nodes.values(), version.linkPrefix(), version.numericIds(), hierarchy::isSubclassOf);
+            if (!ores.places().isEmpty()) result.notes.add(ores.places().size() + " of " + ores.questions() + " question(s) for ore names decide what the mod registers: answered without modern mods' items while mods load ("
+                    + ores.unsure() + " could not be followed): " + String.join(", ", ores.places().subList(0, Math.min(6, ores.places().size()))));
+        }
         // enum lookups by name that must also reach the shim's class-backed enums (EnumLookups)
         result.compatRedirects += EnumLookups.apply(nodes);
         int buildHeightChecks = 0;

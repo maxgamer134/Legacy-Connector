@@ -1,0 +1,13 @@
+# A 1.6.4 library that brings copper and tin ore, ingots, plates and dusts when nobody else has them (ResonantEngine.requestBlock and requestItem ask
+# OreDictionary.getOres(name).size()), beside a modern mod that has them in tag files (#838): its blocks and items
+# stay registered. Its ores are not looked for in new land: its own setting for them (Ore_Generation) is off unless the player turns it on.
+mods: 1.6.4 Resonant-Engine-1.2.0.349
+mods: 1.6.4 Universal-Electricity-3.0.0.1
+# Minechem carries the later Universal Electricity classes the library links to
+mods: 1.6.4 Minechem-1.6.4-5.0.5
+mods: . Mekanism-1.21.1-10.7
+world: minecraft:flat
+js lcN=function(){var I=Java.type("net.minecraft.core.registries.BuiltInRegistries"),a=[];[["b",I.BLOCK],["i",I.ITEM]].forEach(function(r){var it=r[1].keySet().iterator();while(it.hasNext()){var k=it.next();if(/^(resonantengine|resonant.*|calclavia.*)$/.test(k.getNamespace()))a.push(r[0]+" "+k.getNamespace().slice(0,2)+":"+k.getPath());}});a.sort();return a;}; "x"
+# what 0.6.3 registered with these jars, before old mods found modern items as they load
+js lcW="b re:multipart,b re:orecopper,b re:orecopper_deepslate,b re:oretin,b re:oretin_deepslate,i re:circuitadvanced,i re:circuitbasic,i re:circuitelite,i re:dustbronze,i re:duststeel,i re:ingotbronze,i re:ingotcopper,i re:ingotsteel,i re:ingottin,i re:motor,i re:multipart,i re:orecopper,i re:orecopper_deepslate,i re:oretin,i re:oretin_deepslate,i re:platebronze,i re:platecopper,i re:plategold,i re:plateiron,i re:platesteel,i re:platetin,i re:wrench".split(","); "x"
+expect ^SAME 27 missing 0 more 0 ?$ :: (function(){var n=lcN(),m=lcW.filter(function(x){return n.indexOf(x)<0;}),o=n.filter(function(x){return lcW.indexOf(x)<0;});return "SAME "+(n.length-o.length)+" missing "+m.length+" more "+o.length+" "+m.concat(o).join(",");})()

@@ -21,6 +21,10 @@ public class OreDictionary {
 
     private static final List<String> ID_TO_NAME = new ArrayList<>();
     private static final Map<String, Integer> NAME_TO_ID = new HashMap<>();
+    /** Names that have a number only because a modern item's tag says so and an old mod asked for that item's names as it loaded. */
+    private static final java.util.Set<String> ONLY_TAGS = new java.util.HashSet<>();
+    /** The lists of {@link #mcc$old$getOres}, by the list they stand for. */
+    private static final Map<NonNullList<ItemStack>, NonNullList<ItemStack>> OLD_VIEWS = new java.util.IdentityHashMap<>();
     /** Index = ore id, like Forge's field of the same name (mods remove an ore by reflection: RebornCore's OreUtil.remove replaces the list at the id). */
     private static final List<NonNullList<ItemStack>> idToStack = new org.kylebeep.legacyconnector.v1_12_2.bridge.OreIndex1122();
     /** Forge's second table of the same lists, and its other names of the two maps (CraftTweaker reads them by reflection, #393). */
@@ -84,7 +88,63 @@ public class OreDictionary {
         return out;
     }
 
+    /** The number of a name a modern item's tag gives. */
+    private static synchronized int mcc$idOfTag(String name) {
+        Integer id = NAME_TO_ID.get(name);
+        if (id != null) return id;
+        int made = getOreID(name);
+        if (org.kylebeep.legacyconnector.core.tags.StartTags.answering()) ONLY_TAGS.add(name);
+        return made;
+    }
+
+    /**
+     * {@link #getOres(String)} for a mod that registers its own block or item when the name has none (the loader sends those questions here,
+     * {@code OreRegistrationQuestions}): while old mods load, without what modern mods' tag files say, so the block a world already holds stays registered
+     * beside a modern mod with the same metal. Once the tags are bound the list has the modern items like any other.
+     */
+    public static NonNullList<ItemStack> mcc$old$getOres(String name) {
+        return mcc$old$getOres(name, true);
+    }
+
+    public static NonNullList<ItemStack> mcc$old$getOres(String name, boolean alwaysCreateEntry) {
+        if (!org.kylebeep.legacyconnector.core.tags.StartTags.answering()) return getOres(name, alwaysCreateEntry);
+        synchronized (OreDictionary.class) {
+            Integer id = alwaysCreateEntry ? Integer.valueOf(getOreID(name)) : NAME_TO_ID.get(name);
+            return mcc$oldView(id != null ? mcc$list(id) : new OreList1122(name, new ArrayList<>()));
+        }
+    }
+
+    public static NonNullList<ItemStack> mcc$old$getOres(Integer id) {
+        NonNullList<ItemStack> list = getOres(id);
+        return list == EMPTY_LIST || !org.kylebeep.legacyconnector.core.tags.StartTags.answering() ? list : mcc$oldView(list);
+    }
+
+    private static synchronized NonNullList<ItemStack> mcc$oldView(NonNullList<ItemStack> list) {
+        return list instanceof OreList1122 own ? OLD_VIEWS.computeIfAbsent(list, l -> own.old()) : list;
+    }
+
+    public static boolean mcc$old$doesOreNameExist(String name) {
+        if (!org.kylebeep.legacyconnector.core.tags.StartTags.answering()) return doesOreNameExist(name);
+        synchronized (OreDictionary.class) {
+            if (NAME_TO_ID.containsKey(name) && !ONLY_TAGS.contains(name)) return true;
+        }
+        return org.kylebeep.legacyconnector.v1_12_2.bridge.CrossVersion1122.foreignOreNames().contains(name);
+    }
+
+    public static String[] mcc$old$getOreNames() {
+        String[] all = getOreNames();
+        if (!org.kylebeep.legacyconnector.core.tags.StartTags.answering()) return all;
+        synchronized (OreDictionary.class) {
+            return ONLY_TAGS.isEmpty() ? all : java.util.Arrays.stream(all).filter(n -> !ONLY_TAGS.contains(n)).toArray(String[]::new);
+        }
+    }
+
+    public static int[] mcc$old$getOreIDs(ItemStack stack) {
+        return getOreIDs(stack, !org.kylebeep.legacyconnector.core.tags.StartTags.answering());
+    }
+
     public static synchronized int getOreID(String name) {
+        ONLY_TAGS.remove(name); // somebody uses the name itself
         Integer id = NAME_TO_ID.get(name);
         if (id == null) {
             id = ID_TO_NAME.size();
@@ -120,15 +180,19 @@ public class OreDictionary {
     }
 
     public static int[] getOreIDs(ItemStack stack) {
+        return getOreIDs(stack, true);
+    }
+
+    private static int[] getOreIDs(ItemStack stack, boolean tags) {
         int[] own = ownOreIDs(stack);
         if (stack == null || stack.isEmpty()) return own;
         java.util.Set<String> foreign = new java.util.LinkedHashSet<>(org.kylebeep.legacyconnector.v1_12_2.bridge.CrossVersion1122.foreignOreNames(stack));
         // the names of the item's modern tags (a modern mod's copper ingot in c:ingots/copper is ingotCopper), as the 1.7.10 dictionary has it
-        foreign.addAll(org.kylebeep.legacyconnector.v1_12_2.bridge.ModernOres1122.namesOf(stack));
+        if (tags) foreign.addAll(org.kylebeep.legacyconnector.v1_12_2.bridge.ModernOres1122.namesOf(stack));
         if (foreign.isEmpty()) return own;
         java.util.LinkedHashSet<Integer> ids = new java.util.LinkedHashSet<>();
         for (int id : own) ids.add(id);
-        for (String name : foreign) if (!mcc$tookOut(name, stack)) ids.add(getOreID(name));
+        for (String name : foreign) if (!mcc$tookOut(name, stack)) ids.add(mcc$idOfTag(name));
         return ids.stream().mapToInt(Integer::intValue).toArray();
     }
 
