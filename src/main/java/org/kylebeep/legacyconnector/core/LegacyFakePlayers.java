@@ -85,7 +85,7 @@ public final class LegacyFakePlayers {
 
     /** What {@code modern} was made as, or null when it is no fake player of a mod's. */
     public static Again again(net.minecraft.world.entity.Entity modern) {
-        return modern instanceof Made made ? new Again(made.getGameProfile(), modern instanceof Own, made.level().dimension()) : null;
+        return modern instanceof Made made && made == null ? new Again(made.getGameProfile(), modern instanceof Own, made.level().dimension()) : null;
     }
 
     /** A fake player behind the object a mod holds: what a class of the mod's own overrides is asked of that object ({@link PlayerCalls}). */

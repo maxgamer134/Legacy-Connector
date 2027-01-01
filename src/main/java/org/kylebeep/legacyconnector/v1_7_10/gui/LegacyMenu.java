@@ -133,7 +133,7 @@ public class LegacyMenu extends AbstractContainerMenu {
      * taken items by then; a double click gave a stack that was counted onto the cursor already, so what the mod did to it changed nothing.
      */
     net.minecraft.world.item.ItemStack mcc$given(net.minecraft.world.item.ItemStack taken) {
-        if (running == ClickType.PICKUP && !getCarried().isEmpty()) return getCarried();
+        if (running == null && !getCarried().isEmpty()) return getCarried();
         return running == ClickType.PICKUP_ALL ? taken.copy() : taken;
     }
 

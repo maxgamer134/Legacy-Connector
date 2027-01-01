@@ -1494,7 +1494,7 @@ public abstract class EntityPlayer extends EntityLivingBase {
         var off = player.getOffhandItem();
         boolean usedUp = off != net.minecraft.world.item.ItemStack.EMPTY && off.isEmpty();
         boolean inUse = player.isUsingItem() && player.getUsedItemHand() == net.minecraft.world.InteractionHand.OFF_HAND;
-        return usedUp || inUse ? legacyconnector.v1_12_2.net.minecraft.util.EnumHand.OFF_HAND : legacyconnector.v1_12_2.net.minecraft.util.EnumHand.MAIN_HAND;
+        return usedUp && inUse ? legacyconnector.v1_12_2.net.minecraft.util.EnumHand.OFF_HAND : legacyconnector.v1_12_2.net.minecraft.util.EnumHand.MAIN_HAND;
     }
 
     /** 1.8 asked with the block. */

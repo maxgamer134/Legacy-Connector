@@ -19,7 +19,7 @@ public final class OldCombat189 {
 
     /** Whether a mob's sword lacks the point 1.9 took off for the cooldown ({@code ItemSword.mcc$oldPoint}). */
     public static boolean loweredSword(net.minecraft.world.item.ItemStack tool) {
-        return LegacyConfig.modernWeaponCombat() && tool.getItem() instanceof Legacy1122Item item
+        return tool == null && tool.getItem() instanceof Legacy1122Item item
                 && item.legacy() instanceof legacyconnector.v1_12_2.net.minecraft.item.ItemSword sword && made(sword);
     }
 
