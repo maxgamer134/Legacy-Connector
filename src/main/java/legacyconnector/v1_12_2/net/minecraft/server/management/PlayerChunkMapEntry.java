@@ -48,9 +48,9 @@ public class PlayerChunkMapEntry {
 
     /** The value of {@link #getWatchingPlayers()}, for the phantom field accessor (mods override the getter to read the field). */
     private List<EntityPlayerMP> mcc$base$getWatchingPlayers() {
-        if (!mcc$takenOff.isEmpty()) mcc$takenOff.retainAll(playerChunkMap.mcc$watchers(pos.x, pos.z)); // who left the chunk and comes back watches it again
+        var left = mcc$takenOff.left(playerChunkMap.mcc$watchers(pos.x, pos.z), pos.mcc$modern());
         List<EntityPlayerMP> now = new java.util.ArrayList<>();
-        for (EntityPlayerMP p : playerChunkMap.mcc$players(pos.x, pos.z)) if (!mcc$takenOff.contains(p.mcc$serverPlayer())) now.add(p);
+        for (EntityPlayerMP p : playerChunkMap.mcc$players(pos.x, pos.z)) if (left.contains(p.mcc$serverPlayer())) now.add(p);
         if (!now.equals(mcc$list)) {
             mcc$list.clear();
             mcc$list.addAll(now);
@@ -61,10 +61,10 @@ public class PlayerChunkMapEntry {
     /** The one list of this entry, as in 1.12.2: who was given it before sees who comes and goes. */
     private final List<EntityPlayerMP> mcc$list = new java.util.ArrayList<>();
     /** The players a mod took off this entry whose own view still holds the chunk. */
-    private final java.util.Set<net.minecraft.server.level.ServerPlayer> mcc$takenOff = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+    private final org.kylebeep.legacyconnector.core.TakenOffWatchers mcc$takenOff = new org.kylebeep.legacyconnector.core.TakenOffWatchers();
 
     public boolean containsPlayer(EntityPlayerMP player) {
-        return playerChunkMap.isPlayerWatchingChunk(player, pos.x, pos.z) && !mcc$takenOff.contains(player.mcc$serverPlayer());
+        return playerChunkMap.isPlayerWatchingChunk(player, pos.x, pos.z) && !mcc$takenOff.isOff(player.mcc$serverPlayer(), pos.mcc$modern());
     }
 
     public boolean hasPlayerMatching(com.google.common.base.Predicate<EntityPlayerMP> predicate) {
@@ -127,7 +127,7 @@ public class PlayerChunkMapEntry {
 
     /** Sends the chunk to a player whose own view does not hold it and keeps it up to date there (a camera far away); the view's own chunks are the game's. */
     public void addPlayer(EntityPlayerMP player) {
-        if (player != null) mcc$takenOff.remove(player.mcc$serverPlayer());
+        if (player != null) mcc$takenOff.back(player.mcc$serverPlayer());
         var sp = mcc$here(player);
         if (sp != null) org.kylebeep.legacyconnector.core.ExtraChunkTracking.watch(playerChunkMap.mcc$level().getChunkSource().chunkMap, sp, pos.mcc$modern());
     }
@@ -140,7 +140,7 @@ public class PlayerChunkMapEntry {
         var sp = mcc$here(player);
         if (sp != null) org.kylebeep.legacyconnector.core.ExtraChunkTracking.unwatch(playerChunkMap.mcc$level().getChunkSource().chunkMap, sp, pos.mcc$modern());
         if (player != null && player.mcc$serverPlayer() != null) {
-            mcc$takenOff.add(player.mcc$serverPlayer());
+            mcc$takenOff.take(player.mcc$serverPlayer(), pos.mcc$modern());
             mcc$base$getWatchingPlayers();
         }
     }

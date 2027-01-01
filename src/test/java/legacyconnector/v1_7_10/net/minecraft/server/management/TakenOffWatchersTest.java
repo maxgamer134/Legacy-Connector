@@ -133,4 +133,34 @@ class TakenOffWatchersTest {
         map.removeEntry(entry);
         assertEquals(0, entry.getWatchingPlayers().size());
     }
+
+    /** In the originals a player came onto the list with the chunk's entry into the square of the view distance, whoever had taken him off at its border. */
+    @Test
+    void oneChunkNearerAndHeWatchesAgain() throws ReflectiveOperationException {
+        var level = seenBy(2);
+        var players = ((Seen) level.getChunkSource().chunkMap).players;
+        for (var p : players) p.setChunkTrackingView(net.minecraft.server.level.ChunkTrackingView.of(new ChunkPos(5, 4), 10)); // the chunk lies 11 away: the border
+        var watcher = new PlayerManager(level).getOrCreateChunkWatcher(5, -7, true);
+        var entry = new legacyconnector.v1_12_2.net.minecraft.server.management.PlayerChunkMap(level).getOrCreateEntry(5, -7);
+        var list = PlayerManager.PlayerInstance.mcc$get$playersWatchingChunk(watcher);
+        var other = list.get(1);
+        var first = entry.getWatchingPlayers().get(0);
+        watcher.removePlayer((legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayerMP) list.get(0));
+        entry.removePlayer(first);
+        assertEquals(List.of(other), PlayerManager.PlayerInstance.mcc$get$playersWatchingChunk(watcher)); // nobody else is touched
+        assertEquals(1, entry.getWatchingPlayers().size());
+        assertFalse(entry.containsPlayer(first));
+        players.get(0).setChunkTrackingView(net.minecraft.server.level.ChunkTrackingView.of(new ChunkPos(5, 3), 10));
+        assertEquals(2, PlayerManager.PlayerInstance.mcc$get$playersWatchingChunk(watcher).size());
+        assertEquals(2, entry.getWatchingPlayers().size());
+        assertTrue(entry.containsPlayer(first));
+        // taken off inside the square he stays off there, until he has been outside it
+        entry.removePlayer(first);
+        assertEquals(1, entry.getWatchingPlayers().size());
+        assertEquals(1, entry.getWatchingPlayers().size());
+        players.get(0).setChunkTrackingView(net.minecraft.server.level.ChunkTrackingView.of(new ChunkPos(5, 4), 10));
+        assertEquals(1, entry.getWatchingPlayers().size());
+        players.get(0).setChunkTrackingView(net.minecraft.server.level.ChunkTrackingView.of(new ChunkPos(5, 3), 10));
+        assertEquals(2, entry.getWatchingPlayers().size());
+    }
 }

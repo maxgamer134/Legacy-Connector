@@ -34,6 +34,24 @@ js dAt=(Math.floor(server.overworld().getGameTime()/1200)+1)*1200; dSeen=mc.leve
 expect within 110 ^PAST :: (server.overworld().getGameTime()>dAt+40?'PAST ':'NOT YET ')+server.overworld().getGameTime()+' of '+dAt
 expect ^GOES ON :: dGoes()
 expect ^SAME [1-9] :: (mc.level.getChunkSource().getLoadedChunksCount()==dSeen?'SAME ':'OTHER than '+dSeen+': ')+mc.level.getChunkSource().getLoadedChunksCount()
+# a player taken off the watchers of a chunk at the border of his view: the loop of the mod ends, a block that changes there still reaches him, and one chunk nearer he is on the list again
+js dB=Java.type('net.minecraft.core.BlockPos'); dO=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p.serverLevel(),p));}catch(e){o='error '+e;}});return o;}; dX=0; 'ready'
+js dO(function(w,p){dX=p.chunkPosition().x+server.getPlayerList().getViewDistance()+1;dW=new (Java.type('legacyconnector.v1_7_10.net.minecraft.server.management.PlayerManager'))(w).getOrCreateChunkWatcher(dX,0,true);return 'BORDER '+dX;})
+expect ^LISTED 1$ :: dO(function(w,p){return 'LISTED '+Java.type('legacyconnector.v1_7_10.net.minecraft.server.management.PlayerManager$PlayerInstance').mcc$get$playersWatchingChunk(dW).size();})
+js dO(function(w,p){var n=0;while(Java.type('legacyconnector.v1_7_10.net.minecraft.server.management.PlayerManager$PlayerInstance').mcc$get$playersWatchingChunk(dW).size()>0&&n<50){dW.removePlayer(Java.type('legacyconnector.v1_7_10.net.minecraft.server.management.PlayerManager$PlayerInstance').mcc$get$playersWatchingChunk(dW).get(0));n++;}return 'TAKEN OFF '+n;})
+expect ^LISTED 0$ :: dO(function(w,p){return 'LISTED '+Java.type('legacyconnector.v1_7_10.net.minecraft.server.management.PlayerManager$PlayerInstance').mcc$get$playersWatchingChunk(dW).size();})
+js dO(function(w,p){w.setBlock(new dB(dX*16+8,150,8),Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.get(Java.type('net.minecraft.resources.ResourceLocation').parse('redpowermachine:frame')).defaultBlockState(),3);return 'SET';})
+wait 20
+expect ^CLIENT .*(redpower|diamond) :: 'CLIENT '+mc.level.getBlockState(new dB(dX*16+8,150,8))
+cmd /tp @s 24.5 149 0.5 -90 0
+wait 60
+expect ^LISTED 1$ :: dO(function(w,p){return 'LISTED '+Java.type('legacyconnector.v1_7_10.net.minecraft.server.management.PlayerManager$PlayerInstance').mcc$get$playersWatchingChunk(dW).size();})
+js dO(function(w,p){w.setBlock(new dB(dX*16+9,150,8),Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.get(Java.type('net.minecraft.resources.ResourceLocation').parse('redpowermachine:frame')).defaultBlockState(),3);return 'SET';})
+wait 20
+expect ^CLIENT .*(redpower|diamond) :: 'CLIENT '+mc.level.getBlockState(new dB(dX*16+9,150,8))
+cmd /tp @s 0.5 149 0.5 0 0
+wait 40
+expect ^GOES ON :: dGoes()
 js dTake(0,/^redpower.*=Frame Motor$/)
 js dTake(1,/^redpower.*=Battery Box$/)
 js dTake(2,/^redpower.*=Support Frame$/)

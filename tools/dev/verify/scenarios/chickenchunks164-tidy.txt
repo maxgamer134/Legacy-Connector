@@ -1,0 +1,25 @@
+# KyleBeep/Legacy-Connector#889: Chicken Chunks 1.3.3.4 (1.6.4) tidies the chunks beyond the view distance every 1200 ticks, and the world goes on; so it does when it was saved and opened again.
+failures: all
+mods: 1.6.4 CodeChickenCore-1.6.4-0.9.0.9-universal
+mods: 1.6.4 ChickenChunks-1.6.4-1.3.3.4-universal
+cmd /gamerule doMobSpawning false
+cmd /gamerule sendCommandFeedback false
+js dPos=Java.type('net.minecraft.core.BlockPos'); dThread=Java.type('java.lang.Thread'); 'ready'
+js dStacks=function(){var all=Java.type('java.lang.management.ManagementFactory').getThreadMXBean().dumpAllThreads(true,true),o=[];for(var i=0;i<all.length;i++){var t=all[i],s=t.getStackTrace(),x=[];if(t.getThreadName()!='Server thread'&&String(t.getThreadState())!='BLOCKED')continue;for(var k=0;k<s.length&&k<60;k++)x.push(s[k].getClassName().replace(/^.*\./,'')+'.'+s[k].getMethodName()+':'+s[k].getLineNumber());o.push(t.getThreadName()+' '+t.getThreadState()+' waits for '+t.getLockName()+' of '+t.getLockOwnerName()+': '+x.join(' < '));}return o.join(' || ');}; 'ready'
+js dGoes=function(){var a=server.getTickCount(),f=new (Java.type('java.util.concurrent.atomic.AtomicBoolean'))(false),r='',n;server.execute(function(){f.set(true);});dThread.sleep(2000);if(server.getTickCount()-a>=5&&f.get())return 'GOES ON '+(server.getTickCount()-a);for(n=0;n<3;n++){r=dStacks();log.info('STANDS STILL ticks '+(server.getTickCount()-a)+' answered '+f.get()+' alive '+server.getRunningThread().isAlive()+' '+r);dThread.sleep(1000);}return 'STANDS STILL ticks '+(server.getTickCount()-a)+' answered '+f.get()+' alive '+server.getRunningThread().isAlive()+' '+r.substring(0,1500);}; 'ready'
+cmd /fill -8 148 -4 40 148 12 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 0
+wait 100
+js dAt=(Math.floor(server.overworld().getGameTime()/1200)+1)*1200; dSeen=mc.level.getChunkSource().getLoadedChunksCount(); 'the mod tidies at '+dAt+', now '+server.overworld().getGameTime()+', chunks of the client '+dSeen+' frozen '+server.tickRateManager().isFrozen()
+expect within 110 ^PAST :: (server.overworld().getGameTime()>dAt+40?'PAST ':'NOT YET ')+server.overworld().getGameTime()+' of '+dAt
+expect ^GOES ON :: dGoes()
+expect ^SAME [1-9] :: (mc.level.getChunkSource().getLoadedChunksCount()==dSeen?'SAME ':'OTHER than '+dSeen+': ')+mc.level.getChunkSource().getLoadedChunksCount()
+reload
+wait 100
+js dPos=Java.type('net.minecraft.core.BlockPos'); dThread=Java.type('java.lang.Thread'); 'ready'
+js dStacks=function(){var all=Java.type('java.lang.management.ManagementFactory').getThreadMXBean().dumpAllThreads(true,true),o=[];for(var i=0;i<all.length;i++){var t=all[i],s=t.getStackTrace(),x=[];if(t.getThreadName()!='Server thread'&&String(t.getThreadState())!='BLOCKED')continue;for(var k=0;k<s.length&&k<60;k++)x.push(s[k].getClassName().replace(/^.*\./,'')+'.'+s[k].getMethodName()+':'+s[k].getLineNumber());o.push(t.getThreadName()+' '+t.getThreadState()+' waits for '+t.getLockName()+' of '+t.getLockOwnerName()+': '+x.join(' < '));}return o.join(' || ');}; 'ready'
+js dGoes=function(){var a=server.getTickCount(),f=new (Java.type('java.util.concurrent.atomic.AtomicBoolean'))(false),r='',n;server.execute(function(){f.set(true);});dThread.sleep(2000);if(server.getTickCount()-a>=5&&f.get())return 'GOES ON '+(server.getTickCount()-a);for(n=0;n<3;n++){r=dStacks();log.info('STANDS STILL ticks '+(server.getTickCount()-a)+' answered '+f.get()+' alive '+server.getRunningThread().isAlive()+' '+r);dThread.sleep(1000);}return 'STANDS STILL ticks '+(server.getTickCount()-a)+' answered '+f.get()+' alive '+server.getRunningThread().isAlive()+' '+r.substring(0,1500);}; 'ready'
+js dAt=(Math.floor(server.overworld().getGameTime()/1200)+1)*1200; dSeen=mc.level.getChunkSource().getLoadedChunksCount(); 'the mod tidies at '+dAt+', now '+server.overworld().getGameTime()+', chunks of the client '+dSeen+' frozen '+server.tickRateManager().isFrozen()
+expect within 110 ^PAST :: (server.overworld().getGameTime()>dAt+40?'PAST ':'NOT YET ')+server.overworld().getGameTime()+' of '+dAt
+expect ^GOES ON :: dGoes()
+expect ^SAME [1-9] :: (mc.level.getChunkSource().getLoadedChunksCount()==dSeen?'SAME ':'OTHER than '+dSeen+': ')+mc.level.getChunkSource().getLoadedChunksCount()

@@ -87,18 +87,17 @@ public class PlayerManager {
         /** The one list of this watcher, as in 1.7.10: who was given it before sees who comes and goes. */
         private final List<EntityPlayerMP> mcc$list = new ArrayList<>();
         /** The players a mod took off this watcher whose own view still holds the chunk. */
-        private final java.util.Set<net.minecraft.server.level.ServerPlayer> mcc$takenOff = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        private final org.kylebeep.legacyconnector.core.TakenOffWatchers mcc$takenOff = new org.kylebeep.legacyconnector.core.TakenOffWatchers();
 
         /**
          * Everybody who has the chunk. That is one chunk more on each side than 1.7.10's square of the view distance: the client holds that border today, and what a mod
          * sends to this list has to reach it.
          */
         public static List mcc$get$playersWatchingChunk(PlayerInstance instance) {
-            var watching = instance.mcc$level().getChunkSource().chunkMap.getPlayers(new ChunkPos(instance.chunkX, instance.chunkZ), false);
-            if (!instance.mcc$takenOff.isEmpty()) instance.mcc$takenOff.retainAll(watching); // who left the chunk and comes back watches it again
+            var pos = new ChunkPos(instance.chunkX, instance.chunkZ);
             List<EntityPlayerMP> now = new ArrayList<>();
-            for (var p : watching) {
-                if (!instance.mcc$takenOff.contains(p)) now.add((EntityPlayerMP) EntityBridge.wrap(p));
+            for (var p : instance.mcc$takenOff.left(instance.mcc$level().getChunkSource().chunkMap.getPlayers(pos, false), pos)) {
+                now.add((EntityPlayerMP) EntityBridge.wrap(p));
             }
             if (!now.equals(instance.mcc$list)) {
                 instance.mcc$list.clear();
@@ -141,7 +140,7 @@ public class PlayerManager {
 
         /** Sends the chunk to a player whose own view does not hold it and keeps it up to date there (a camera far away); the view's own chunks are the game's. */
         public void addPlayer(EntityPlayerMP player) {
-            if (player != null) mcc$takenOff.remove(player.mcc$serverPlayer());
+            if (player != null) mcc$takenOff.back(player.mcc$serverPlayer());
             var here = mcc$here(player);
             if (here != null) org.kylebeep.legacyconnector.core.ExtraChunkTracking.watch(level.getChunkSource().chunkMap, here, new ChunkPos(chunkX, chunkZ));
         }
@@ -154,7 +153,7 @@ public class PlayerManager {
             var here = mcc$here(player);
             if (here != null) org.kylebeep.legacyconnector.core.ExtraChunkTracking.unwatch(level.getChunkSource().chunkMap, here, new ChunkPos(chunkX, chunkZ));
             if (player != null && player.mcc$serverPlayer() != null) {
-                mcc$takenOff.add(player.mcc$serverPlayer());
+                mcc$takenOff.take(player.mcc$serverPlayer(), new ChunkPos(chunkX, chunkZ));
                 mcc$get$playersWatchingChunk(this);
             }
         }
