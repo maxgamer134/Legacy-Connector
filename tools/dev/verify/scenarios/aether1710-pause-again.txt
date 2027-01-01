@@ -1,0 +1,13 @@
+# 1.7.10: a mod that opens new GuiIngameMenu() sees the game's pause screen; its setWorldAndResolution has that screen set up again, and mods hear of it as in the old game.
+# judge: the pause screen, whole, after it was set up again.
+mods: 1.7.10 aether-1.7.10
+world: minecraft:flat
+failures: all
+wait 40
+expect ^LISTENING$ :: (function(){var r='none';mc.executeBlocking(function(){try{var J=Java.type,P=J('java.lang.System').getProperties();var b=J('legacyconnector.v1_7_10.net.minecraftforge.common.MinecraftForge').EVENT_BUS,id=(function(b){return b.mcc$busId();})(b),N=new (J('java.util.ArrayList'))();P.put('lc.inits',N);var IL=J('legacyconnector.v1_7_10.cpw.mods.fml.common.eventhandler.IEventListener'),PR=J('legacyconnector.v1_7_10.cpw.mods.fml.common.eventhandler.EventPriority').NORMAL;var s=new (J('legacyconnector.v1_7_10.net.minecraftforge.client.event.GuiScreenEvent$InitGuiEvent$Post'))(new (J('legacyconnector.v1_7_10.net.minecraft.client.gui.GuiIngameMenu'))(),new (J('java.util.ArrayList'))());s.getListenerList().register(id,PR,new IL({invoke:function(e){N.add(''+e.buttonList.size());}}));r='LISTENING';}catch(e){r='failed '+e;}});return r;})()
+expect ^OPENED PauseScreen$ :: (function(){var r='none';mc.executeBlocking(function(){try{var J=Java.type,P=J('java.lang.System').getProperties();var M=J('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').getMinecraft(),g=new (J('legacyconnector.v1_7_10.net.minecraft.client.gui.GuiIngameMenu'))();P.put('lc.menu',g);M.displayGuiScreen(g);r='OPENED '+(mc.screen==null?'none':mc.screen.getClass().getSimpleName());}catch(e){r='failed '+e;}});return r;})()
+wait 10
+expect ^AGAIN told 1 buttons [4-9]$ :: (function(){var r='none';mc.executeBlocking(function(){try{var J=Java.type,P=J('java.lang.System').getProperties();var M=J('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').getMinecraft(),N=P.get('lc.inits'),n=N.size();P.get('lc.menu').setWorldAndResolution(M,mc.getWindow().getGuiScaledWidth(),mc.getWindow().getGuiScaledHeight());r='AGAIN told '+(N.size()-n)+' buttons '+(N.isEmpty()?'none':N.get(N.size()-1));}catch(e){r='failed '+e;}});return r;})()
+wait 10
+shot aether1710-pause-again
+expect ^STILL PauseScreen$ :: (function(){return 'STILL '+(mc.screen==null?'none':mc.screen.getClass().getSimpleName());})()
