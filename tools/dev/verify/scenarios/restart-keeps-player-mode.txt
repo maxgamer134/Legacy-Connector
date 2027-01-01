@@ -1,0 +1,29 @@
+# The test tool itself: after `restart` the player takes harm and falls as the header says. The new game protects its test player until it is told.
+# Control: client.py without the player's mode after a restart (the health stays as it was after it, and the player hovers).
+mods: 1.12.2 HammerCore-1.12.2
+world: minecraft:flat
+player: real
+failures: all
+cmd /difficulty easy
+cmd /gamerule doMobSpawning false
+cmd /gamerule naturalRegeneration false
+cmd /tp @s 0.5 -60 0.5
+wait 20
+cmd /gamemode survival @s
+wait 100
+expect ^health 20 flying false$ :: var p=server.getPlayerList().getPlayers().get(0);"health "+Math.round(p.getHealth())+" flying "+p.getAbilities().flying
+cmd /damage @s 4
+expect ^health 16 flying false$ :: var p=server.getPlayerList().getPlayers().get(0);"health "+Math.round(p.getHealth())+" flying "+p.getAbilities().flying
+wait 20
+cmd /tp @s ~ ~6 ~
+wait 60
+expect ^health 1[234] flying false$ :: var p=server.getPlayerList().getPlayers().get(0);"health "+Math.round(p.getHealth())+" flying "+p.getAbilities().flying
+restart
+wait 100
+expect ^health 1[234] flying false$ :: var p=server.getPlayerList().getPlayers().get(0);"health "+Math.round(p.getHealth())+" flying "+p.getAbilities().flying
+cmd /damage @s 4
+expect ^health ([89]|10) flying false$ :: var p=server.getPlayerList().getPlayers().get(0);"health "+Math.round(p.getHealth())+" flying "+p.getAbilities().flying
+wait 20
+cmd /tp @s ~ ~6 ~
+wait 60
+expect ^health [4567] flying false$ :: var p=server.getPlayerList().getPlayers().get(0);"health "+Math.round(p.getHealth())+" flying "+p.getAbilities().flying
