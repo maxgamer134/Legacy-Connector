@@ -1,0 +1,25 @@
+# Modern Warfare Cubed (1.12.2): looking through a gun's optical scope. The mod has the whole world drawn into the scope's own framebuffer at the start of the
+# render tick, and the gun shows that picture in its lens. The first gun and optical scope by name are taken; what the gun carries there by default comes off first. the picture must hold more than a few colours.
+mods: 1.12.2 Modern-Warfare-Cubed
+mods: 1.12.2 Red-Core-MC-1.7-1.12-0.5.1
+failures: all
+prop: legacyconnector.memoryLog=true
+world: minecraft:flat
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /fill -6 148 -6 6 148 6 minecraft:stone
+cmd /fill -6 149 20 -3 156 20 minecraft:red_concrete
+cmd /fill -2 149 20 1 156 20 minecraft:lime_concrete
+cmd /fill 2 149 20 6 156 20 minecraft:blue_concrete
+cmd /tp @s 0.5 149 0.5 0 0
+js (function () { var S = Java.type('java.lang.System'); if (S.getProperty('lc.glCount')) return 'counting already'; S.setProperty('lc.glCount', '1'); var R = Java.type('org.lwjgl.opengl.GL11'), F = Java.type('org.lwjgl.opengl.GL30'), B = Java.type('org.lwjgl.opengl.GL15'), N = Java.type('net.neoforged.neoforge.common.NeoForge'), P = Java.type('net.neoforged.bus.api.EventPriority'), due = 0; N.EVENT_BUS.addListener(P.LOWEST, false, Java.type('net.neoforged.neoforge.client.event.RenderFrameEvent$Post').class, function (e) { var now = S.currentTimeMillis(); if (now < due) return; due = now + 60000; var t = 0, f = 0, b = 0; for (var i = 1; i < 65536; i++) { if (R.glIsTexture(i)) t++; if (F.glIsFramebuffer(i)) f++; if (B.glIsBuffer(i)) b++; } log.info('GL objects: textures ' + t + ', framebuffers ' + f + ', buffers ' + b); }); return 'counting'; })()
+cmd /clear @s
+slot 0
+wait 40
+js var S = {}; (function () { var L = Java.type('legacyconnector.v1_12_2.net.minecraft.client.Minecraft').class.getClassLoader(), P = 'com.paneedah.weaponlib.', C = function (n) { return Java.type('java.lang.Class').forName(P + n, true, L); }; var of = function (o, c, n) { var f = C(c).getDeclaredField(n); f.setAccessible(true); return f.get(o); }; var list = new (Java.type('java.util.TreeMap'))(), St = Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122'), MS = Java.type('net.minecraft.world.item.ItemStack'), R = Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM; var W = C('Weapon'), O = C('ItemScope'); R.keySet().forEach(function (k) { if (k.getNamespace() != 'mwc') return; var i = St.fromModern(new MS(R.get(k))).getItem(); if (!W.isInstance(i)) return; i.getCompatibleAttachments().keySet().forEach(function (a) { if (O.isInstance(a) && a.isOptical()) list.put(k.toString() + ' ' + a.getTranslationKey(), a); }); }); S.count = list.size(); S.name = list.isEmpty() ? 'none' : list.firstKey(); S.scope = list.isEmpty() ? null : list.firstEntry().getValue(); S.gun = S.name.split(' ')[0]; S.give = function () { var I = Java.type('net.minecraft.world.item.ItemStack'); server.execute(function () { server.getPlayerList().getPlayers().get(0).getInventory().setItem(0, new I(R.get(Java.type('net.minecraft.resources.ResourceLocation').parse(S.gun)))); }); return S.name + ' of ' + S.count; }; S.held = function () { return of(null, 'ClientModContext', 'currentContext').getMainHeldWeapon(); }; S.aim = function () { var h = S.held(), m = null; if (h == null) return 'AIM no gun'; var all = C('WeaponAttachmentAspect').getDeclaredMethods(); for (var i = 0; i < all.length; i++) if (all[i].getName() == 'addAttachment') m = all[i]; h.getActiveAttachmentIds()[S.scope.getCategory().ordinal()] = 0; m.invoke(null, S.scope, h); h.getWeapon().toggleAiming(); return 'AIM ' + h.isAimed() + ' scope ' + (h.getScope() != null); }; var G = Java.type('org.lwjgl.opengl.GL11'), BU = Java.type('org.lwjgl.BufferUtils'); S.say = function () { var v = of(of(null, 'ClientModContext', 'currentContext').getViewManager(), 'perspective.PerspectiveManager', 'currentPerspective'); if (v == null) return 'SCOPE no picture'; var t = of(v, 'perspective.Perspective', 'framebuffer'), w = t.framebufferWidth, h = t.framebufferHeight; t.bindFramebuffer(true); var p = BU.createByteBuffer(w * h * 4); G.glReadPixels(0, 0, w, h, 6408, 5121, p); mc.getMainRenderTarget().bindWrite(true); var n = [0, 0, 0]; for (var i = 0; i < w * h; i++) { var r = p.get(i * 4) & 255, g = p.get(i * 4 + 1) & 255, b = p.get(i * 4 + 2) & 255; if (r > 2 * g && r > 2 * b && r > 60) n[0]++; else if (g > 1.5 * r && g > 2 * b && g > 60) n[1]++; else if (b > 1.5 * r && b > 1.5 * g && b > 60) n[2]++; } return 'SCOPE red ' + n[0] + ' green ' + n[1] + ' blue ' + n[2] + ' of ' + w + 'x' + h + ' ' + v.getClass().getSimpleName(); }; })(); S.give()
+wait 100
+expect ^AIM true scope true$ :: S.aim()
+wait 60
+expect ^SCOPE red \d+ green [1-9]\d* blue \d+ of \d+x\d+ OpticalScopePerspective$ :: S.say()
+shot mwcubed-scope

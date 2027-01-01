@@ -1,0 +1,6 @@
+{"suite": "mwcubed1122-detector",
+ "jars": [
+  {"line": ["1.12.2", "Modern-Warfare-Cubed"], "file": "Modern-Warfare-Cubed-0.1.9.jar", "project": "i7UykFeR", "version": "HVxrWgYn", "size": 26889156, "sha1": "d43407afa689311d689d21690870b2eae257dcd9", "sha512": "b0cac6cc13335e47dabb9b50c16ace1bc737c4c64ac3e15a5d2cff36725656eec491598916ff7bafa295b9778c83bca21906bcd24fa5dea03bc74adc7e762f39", "url": "https://cdn.modrinth.com/data/i7UykFeR/versions/HVxrWgYn/Modern-Warfare-Cubed-0.1.9.jar"},
+  {"line": ["1.12.2", "Red-Core-MC-1.7-1.12-0.5.1"], "file": "!Red-Core-MC-1.7-1.12-0.5.1.jar", "project": "iRzbJEus", "version": "EgeSQe7e", "size": 130772, "sha1": "7b948311155c1ba8d3f2b1a18a1caa751f1925d0", "sha512": "af65b6d31dbcd6acedc9d82b85b0536faf1355d58ecef9d9dbd4f04b231b8d5b00963390a6a69f13e69da44a052350fcdd3ecb885dbbb7f5d16e0193256c6b13", "url": "https://cdn.modrinth.com/data/iRzbJEus/versions/EgeSQe7e/%21Red-Core-MC-1.7-1.12-0.5.1.jar"}
+ ],
+ "missing": []}
