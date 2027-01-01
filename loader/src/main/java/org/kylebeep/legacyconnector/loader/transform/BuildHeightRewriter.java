@@ -13,9 +13,12 @@ import org.objectweb.asm.tree.FieldInsnNode;
 import org.objectweb.asm.tree.InsnList;
 import org.objectweb.asm.tree.IntInsnNode;
 import org.objectweb.asm.tree.JumpInsnNode;
+import org.objectweb.asm.tree.LabelNode;
 import org.objectweb.asm.tree.LdcInsnNode;
+import org.objectweb.asm.tree.LookupSwitchInsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
+import org.objectweb.asm.tree.TableSwitchInsnNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
 /**
@@ -332,20 +335,21 @@ public final class BuildHeightRewriter {
      */
     private static int positionY(MethodNode m, java.util.function.Predicate<String> isWorld, String helperArg) {
         InsnList insns = m.instructions;
+        java.util.Set<LabelNode> joins = joins(m);
         Map<String, List<AbstractInsnNode>> worldOf = new HashMap<>();
         java.util.Set<String> marks = new java.util.HashSet<>();
         for (AbstractInsnNode insn = insns.getFirst(); insn != null; insn = insn.getNext()) {
-            FieldInsnNode x = intFieldOfLocal(insn);
+            FieldInsnNode x = intFieldOfLocal(insn, joins);
             if (x == null) continue;
-            AbstractInsnNode after = real(x.getNext());
+            AbstractInsnNode after = real(x.getNext(), joins);
             if (after != null && after.getOpcode() >= Opcodes.IFLT && after.getOpcode() <= Opcodes.IFLE) marks.add(key(insn, x));
-            FieldInsnNode y = after == null ? null : intFieldOfLocal(after);
-            AbstractInsnNode third = y == null ? null : real(y.getNext());
-            FieldInsnNode z = third == null ? null : intFieldOfLocal(third);
+            FieldInsnNode y = after == null ? null : intFieldOfLocal(after, joins);
+            AbstractInsnNode third = y == null ? null : real(y.getNext(), joins);
+            FieldInsnNode z = third == null ? null : intFieldOfLocal(third, joins);
             if (z == null || !x.owner.equals(y.owner) || !y.owner.equals(z.owner) || x.name.equals(y.name) || y.name.equals(z.name) || x.name.equals(z.name)) continue;
             int local = ((VarInsnNode) insn).var;
             if (((VarInsnNode) after).var != local || ((VarInsnNode) third).var != local) continue;
-            List<AbstractInsnNode> world = worldBefore(m, insn, isWorld);
+            List<AbstractInsnNode> world = worldBefore(m, insn, isWorld, joins);
             if (world == null) continue;
             worldOf.putIfAbsent(key(insn, y), world);
             marks.add("x " + key(insn, y) + " " + key(insn, x));
@@ -354,20 +358,20 @@ public final class BuildHeightRewriter {
         if (worldOf.isEmpty()) return 0;
         int n = 0;
         for (AbstractInsnNode insn = insns.getFirst(); insn != null; insn = insn.getNext()) {
-            FieldInsnNode y = intFieldOfLocal(insn);
+            FieldInsnNode y = intFieldOfLocal(insn, joins);
             List<AbstractInsnNode> world = y == null ? null : worldOf.get(key(insn, y));
             if (world == null) continue;
             String prefix = "x " + key(insn, y) + " ";
             if (marks.stream().anyMatch(s -> s.startsWith(prefix) && marks.contains(s.substring(prefix.length())))) continue;
-            AbstractInsnNode next = real(y.getNext());
-            if (next == null) break;
+            AbstractInsnNode next = real(y.getNext(), joins);
+            if (next == null) continue; // another way joins between the height and its test: (c ? 5 : pos.y) < 0
             int op = next.getOpcode();
             String name;
             if (op >= Opcodes.IFLT && op <= Opcodes.IFLE) {
                 name = "bottom";
                 ((JumpInsnNode) next).setOpcode(op - Opcodes.IFLT + Opcodes.IF_ICMPLT);
             } else {
-                AbstractInsnNode jump = op == Opcodes.SIPUSH ? real(next.getNext()) : null;
+                AbstractInsnNode jump = op == Opcodes.SIPUSH ? real(next.getNext(), joins) : null;
                 int limit = op == Opcodes.SIPUSH ? ((IntInsnNode) next).operand : 0;
                 if (limit != 255 && limit != 256 || jump == null || jump.getOpcode() < Opcodes.IF_ICMPEQ || jump.getOpcode() > Opcodes.IF_ICMPLE) continue;
                 name = limit == 256 ? "top" : "lastY";
@@ -384,9 +388,9 @@ public final class BuildHeightRewriter {
     }
 
     /** {@code aload p; getfield owner.f : I} of a local other than {@code this}, from its load; else null. */
-    private static FieldInsnNode intFieldOfLocal(AbstractInsnNode load) {
+    private static FieldInsnNode intFieldOfLocal(AbstractInsnNode load, java.util.Set<LabelNode> joins) {
         if (load.getOpcode() != Opcodes.ALOAD || ((VarInsnNode) load).var == 0) return null;
-        return real(load.getNext()) instanceof FieldInsnNode f && f.getOpcode() == Opcodes.GETFIELD && f.desc.equals("I") ? f : null;
+        return real(load.getNext(), joins) instanceof FieldInsnNode f && f.getOpcode() == Opcodes.GETFIELD && f.desc.equals("I") ? f : null;
     }
 
     private static String key(AbstractInsnNode load, FieldInsnNode f) {
@@ -394,10 +398,11 @@ public final class BuildHeightRewriter {
     }
 
     /** The load of a world directly before {@code insn}: a parameter that is never stored to, or a world field of {@code this}; else null. */
-    private static List<AbstractInsnNode> worldBefore(MethodNode m, AbstractInsnNode insn, java.util.function.Predicate<String> isWorld) {
-        AbstractInsnNode before = realBefore(insn.getPrevious());
+    private static List<AbstractInsnNode> worldBefore(MethodNode m, AbstractInsnNode insn, java.util.function.Predicate<String> isWorld,
+                                                      java.util.Set<LabelNode> joins) {
+        AbstractInsnNode before = realBefore(insn.getPrevious(), joins);
         if (before instanceof FieldInsnNode f && f.getOpcode() == Opcodes.GETFIELD && f.desc.startsWith("L") && isWorld.test(f.desc.substring(1, f.desc.length() - 1))) {
-            AbstractInsnNode self = realBefore(f.getPrevious());
+            AbstractInsnNode self = realBefore(f.getPrevious(), joins);
             boolean ofThis = (m.access & Opcodes.ACC_STATIC) == 0 && self != null && self.getOpcode() == Opcodes.ALOAD && ((VarInsnNode) self).var == 0;
             return ofThis ? List.of(self, f) : null;
         }
@@ -412,14 +417,32 @@ public final class BuildHeightRewriter {
         return null;
     }
 
-    /** The instruction itself or the first real one after it (no label, line number or frame). */
-    private static AbstractInsnNode real(AbstractInsnNode insn) {
-        while (insn != null && insn.getOpcode() < 0) insn = insn.getNext();
+    /** The labels some jump, switch or exception handler leads to: another way reaches the code there, with a stack of its own. */
+    private static java.util.Set<LabelNode> joins(MethodNode m) {
+        java.util.Set<LabelNode> out = new java.util.HashSet<>();
+        for (AbstractInsnNode insn = m.instructions.getFirst(); insn != null; insn = insn.getNext()) {
+            if (insn instanceof JumpInsnNode j) out.add(j.label);
+            if (insn instanceof TableSwitchInsnNode t) {
+                out.add(t.dflt);
+                out.addAll(t.labels);
+            }
+            if (insn instanceof LookupSwitchInsnNode l) {
+                out.add(l.dflt);
+                out.addAll(l.labels);
+            }
+        }
+        if (m.tryCatchBlocks != null) m.tryCatchBlocks.forEach(t -> out.add(t.handler));
+        return out;
+    }
+
+    /** The instruction itself or the first real one after it (no label, line number or frame); null when another way joins before it. */
+    private static AbstractInsnNode real(AbstractInsnNode insn, java.util.Set<LabelNode> joins) {
+        while (insn != null && insn.getOpcode() < 0) insn = joins.contains(insn) ? null : insn.getNext();
         return insn;
     }
 
-    private static AbstractInsnNode realBefore(AbstractInsnNode insn) {
-        while (insn != null && insn.getOpcode() < 0) insn = insn.getPrevious();
+    private static AbstractInsnNode realBefore(AbstractInsnNode insn, java.util.Set<LabelNode> joins) {
+        while (insn != null && insn.getOpcode() < 0) insn = joins.contains(insn) ? null : insn.getPrevious();
         return insn;
     }
 

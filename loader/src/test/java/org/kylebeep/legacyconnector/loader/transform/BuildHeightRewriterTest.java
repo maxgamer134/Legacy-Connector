@@ -584,6 +584,60 @@ class BuildHeightRewriterTest implements Opcodes {
         }
     }
 
+    /**
+     * {@code (c ? 5 : pos.y) < 0} and {@code (c ? 5 : pos.y) > 255}: the other way reaches the test without the position's height, so the test belongs to both and
+     * stays. With a limit put in before the place where the ways join, that way would come to a test of two numbers with one, and the class would not load.
+     */
+    @Test
+    void aTestAnotherWayLeadsToStays() {
+        for (boolean below : new boolean[] {true, false}) {
+            ClassNode n = node();
+            MethodNode m = method(n, ACC_PUBLIC, "(L" + COORD + ";L" + WORLD + ";Z)V");
+            m.maxStack = 4;
+            Label height = new Label(), test = new Label(), out = new Label();
+            m.visitVarInsn(ILOAD, 3);
+            m.visitJumpInsn(IFEQ, height);
+            m.visitInsn(ICONST_5);
+            m.visitJumpInsn(GOTO, test);
+            m.visitLabel(height);
+            position(m, 1, "y");
+            m.visitLabel(test);
+            if (!below) m.visitIntInsn(SIPUSH, 255);
+            m.visitJumpInsn(below ? IFLT : IF_ICMPGT, out);
+            m.visitVarInsn(ALOAD, 2);
+            position(m, 1, "x", "y", "z");
+            m.visitMethodInsn(INVOKEVIRTUAL, WORLD, "getBlockId", "(III)I", false);
+            m.visitInsn(POP);
+            m.visitLabel(out);
+            m.visitInsn(RETURN);
+            List<String> before = ops(m);
+
+            assertEquals(0, BuildHeightRewriter.apply(n, hierarchy(), LegacyVersion.V1_7_10), "below: " + below);
+            assertEquals(before, ops(m));
+        }
+    }
+
+    /** A label no jump leads to (a line number's) between the height and its test is no other way: the test still asks the world. */
+    @Test
+    void aLabelOfALineNumberDoesNotHideTheTest() {
+        ClassNode n = node();
+        MethodNode m = method(n, ACC_PUBLIC, "(L" + COORD + ";L" + WORLD + ";)V");
+        m.maxStack = 4;
+        Label line = new Label(), out = new Label();
+        position(m, 1, "y");
+        m.visitLabel(line);
+        m.visitLineNumber(7, line);
+        m.visitJumpInsn(IFLT, out);
+        m.visitVarInsn(ALOAD, 2);
+        position(m, 1, "x", "y", "z");
+        m.visitMethodInsn(INVOKEVIRTUAL, WORLD, "getBlockId", "(III)I", false);
+        m.visitInsn(POP);
+        m.visitLabel(out);
+        m.visitInsn(RETURN);
+
+        assertEquals(1, BuildHeightRewriter.apply(n, hierarchy(), LegacyVersion.V1_7_10));
+    }
+
     /** Starminer's burning screen: {@code double y = player.getPosition(f).yCoord; if (y < -20.0D) draw red}: the threshold counts from the bottom of the viewed world. */
     @Test
     void voidThresholdOnTheCameraPositionHeightIsShifted() {
