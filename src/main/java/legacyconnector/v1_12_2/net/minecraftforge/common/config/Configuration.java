@@ -403,7 +403,8 @@ public class Configuration {
         prop.setMaxValue(maxValue);
         try {
             float v = Float.parseFloat(prop.getString());
-            return Math.max(minValue, Math.min(maxValue, v));
+            // limits the wrong way round were refused (Guava's constrainToRange), which gave the default
+            return minValue <= maxValue ? Math.min(Math.max(v, minValue), maxValue) : defaultValue;
         } catch (NumberFormatException e) {
             return defaultValue;
         }

@@ -111,8 +111,9 @@ public abstract class FluidRegistry {
         return f == null ? null : f.getName();
     }
 
+    /** Null for a fluid that is not the registered one of its name (never registered, or another mod was first). */
     public static String getFluidName(Fluid fluid) {
-        return fluid == null ? null : fluid.getName();
+        return fluid != null && registered(fluid.getName()) == fluid ? fluid.getName() : null;
     }
 
     public static String getFluidName(FluidStack stack) {
@@ -140,8 +141,8 @@ public abstract class FluidRegistry {
 
     public static synchronized Fluid lookupFluidForBlock(Block block) {
         if (block == null) return null;
-        if (block == Blocks.water || block == Blocks.flowing_water) return WATER;
-        if (block == Blocks.lava || block == Blocks.flowing_lava) return LAVA;
+        if (block == Blocks.water) return WATER;
+        if (block == Blocks.lava) return LAVA; // not the flowing ones, which 1.12's Forge was the first to take for these
         return BY_BLOCK.get(block);
     }
 

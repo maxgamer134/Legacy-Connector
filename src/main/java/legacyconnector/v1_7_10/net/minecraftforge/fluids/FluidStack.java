@@ -58,7 +58,7 @@ public class FluidStack {
     }
 
     public NBTTagCompound writeToNBT(NBTTagCompound nbt) {
-        nbt.setString("FluidName", FluidRegistry.getFluidName(getFluid()));
+        nbt.setString("FluidName", getFluid().getName());
         nbt.setInteger("Amount", amount);
         if (tag != null) nbt.setTag("Tag", tag);
         return nbt;
