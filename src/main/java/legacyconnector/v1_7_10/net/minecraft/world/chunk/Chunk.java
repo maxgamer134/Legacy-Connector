@@ -31,7 +31,7 @@ public class Chunk implements legacyconnector.v1_7_10.com.falsepattern.endlessid
     /** What {@code isTerrainPopulated} was set to; null while nobody has set it. */
     private Boolean mcc$populated;
     public boolean isLightPopulated = true;
-    /** Phantom: redirected to {@link #mcc$get$isModified}/{@link #mcc$set$isModified} (setting it saves edited biomes). */
+    /** Phantom: redirected to {@link #mcc$get$isModified}/{@link #mcc$set$isModified} (of a chunk of the world it is the game's own mark). */
     @Deprecated
     public boolean isModified;
     private boolean mcc$modified;
@@ -309,14 +309,26 @@ public class Chunk implements legacyconnector.v1_7_10.com.falsepattern.endlessid
         c.mcc$populated = populated;
     }
 
+    /** As in 1.7.10 also true after a change of the game's own, until the chunk is saved. */
     public static boolean mcc$get$isModified(Chunk c) {
-        return c.mcc$modified;
+        return c.modern == null ? c.mcc$modified : c.mcc$unsaved();
     }
 
-    /** Mods edit {@code getBiomeArray()} in place and then set {@code isModified} (Biome Wand): the edits reach the world here. */
+    /**
+     * 1.7.10 saved a chunk because of this flag, and mods that change something without telling the chunk (a stack in a chest) set it themselves. Mods also edit
+     * {@code getBiomeArray()} in place and then set it (Biome Wand): the edits reach the world here. Taken away it is only from a chunk that a mod built:
+     * the game's mark also stands for changes the mod knows nothing of.
+     */
     public static void mcc$set$isModified(Chunk c, boolean modified) {
         c.mcc$modified = modified;
-        if (modified) c.mcc$flushBiomes();
+        if (!modified) return;
+        if (c.modern != null) c.modern.setUnsaved(true);
+        c.mcc$flushBiomes();
+    }
+
+    /** The game's mark; the chunk as the chunk source hands it out ({@code ImposterProtoChunk}) always says no. */
+    private boolean mcc$unsaved() {
+        return mcc$source().isUnsaved();
     }
 
     /** While set on a thread, {@code new Chunk(world, x, z)} builds a detached array chunk (a generator's new chunk). */
@@ -1093,7 +1105,7 @@ public class Chunk implements legacyconnector.v1_7_10.com.falsepattern.endlessid
     }
 
     public boolean needsSaving(boolean all) {
-        return modern != null && modern.isUnsaved();
+        return modern != null && mcc$unsaved();
     }
 
     private legacyconnector.v1_7_10.net.minecraft.world.chunk.storage.ExtendedBlockStorage[] mcc$storage;

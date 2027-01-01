@@ -1,0 +1,29 @@
+# 1.7.10: a mod changes a stack in a chest and only sets Chunk.isModified; the original saved the chunk because of that flag.
+# Two chests in two chunks, both changed the same way after everything was saved: A's chunk gets the flag, B's does not, so B shows that nothing else saves it.
+failures: all
+mods: 1.7.10 lctestbag-1.0
+world: minecraft:flat
+wait 60
+cmd /gamemode creative @s
+cmd /tp @s 8.5 150 8.5
+wait 40
+cmd /setblock 8 148 10 minecraft:chest{Items:[{Slot:0b,id:"minecraft:diamond",count:5}]}
+cmd /setblock 56 148 10 minecraft:chest{Items:[{Slot:0b,id:"minecraft:diamond",count:5}]}
+wait 20
+js dPos=Java.type('net.minecraft.core.BlockPos'); dQ=function(f){var o='not run';server.executeBlocking(function(){try{var E=Java.type('legacyconnector.v1_7_10.net.minecraft.entity.Entity'),B=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge');o=String(f(E['mcc$get$worldObj'](B.wrap(server.getPlayerList().getPlayers().get(0)))));}catch(e){o='error '+e;}});return o;}; 'ready'
+js dSaved=function(){return dQ(function(w){var l=server.overworld();return 'MARK A '+l.getChunk(0,0).isUnsaved()+' B '+l.getChunk(3,0).isUnsaved();});}; 'ready'
+js dCount=function(){return dQ(function(w){var l=server.overworld();return 'HOLDS A '+l.getBlockEntity(new dPos(8,148,10)).getItem(0)+' B '+l.getBlockEntity(new dPos(56,148,10)).getItem(0);});}; 'ready'
+expect ^HOLDS A 5 minecraft:diamond B 5 minecraft:diamond$ :: dCount()
+cmd /save-all flush
+wait 40
+expect within 20 ^MARK A false B false$ :: dSaved()
+js dQ(function(w){var S=Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack');S['mcc$set$stackSize'](w.getTileEntity(8,148,10).getStackInSlot(0),3);S['mcc$set$stackSize'](w.getTileEntity(56,148,10).getStackInSlot(0),3);return 'CHANGED';})
+expect ^HOLDS A 3 minecraft:diamond B 3 minecraft:diamond$ :: dCount()
+js dQ(function(w){Java.type('legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk')['mcc$set$isModified'](w.getChunkFromBlockCoords(8,10),true);return 'FLAG SET';})
+expect ^MARK A true B false$ :: dSaved()
+reload
+wait 60
+js dPos=Java.type('net.minecraft.core.BlockPos'); dQ=function(f){var o='not run';server.executeBlocking(function(){try{var E=Java.type('legacyconnector.v1_7_10.net.minecraft.entity.Entity'),B=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge');o=String(f(E['mcc$get$worldObj'](B.wrap(server.getPlayerList().getPlayers().get(0)))));}catch(e){o='error '+e;}});return o;}; 'ready'
+js dSaved=function(){return dQ(function(w){var l=server.overworld();return 'MARK A '+l.getChunk(0,0).isUnsaved()+' B '+l.getChunk(3,0).isUnsaved();});}; 'ready'
+js dCount=function(){return dQ(function(w){var l=server.overworld();return 'HOLDS A '+l.getBlockEntity(new dPos(8,148,10)).getItem(0)+' B '+l.getBlockEntity(new dPos(56,148,10)).getItem(0);});}; 'ready'
+expect ^HOLDS A 3 minecraft:diamond B 5 minecraft:diamond$ :: dCount()
