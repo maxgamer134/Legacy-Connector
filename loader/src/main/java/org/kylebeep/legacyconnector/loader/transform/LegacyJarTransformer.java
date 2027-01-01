@@ -1349,6 +1349,7 @@ public final class LegacyJarTransformer {
             // a 1.11.2 jar reads the tables of its own source version on top of the 1.12.2 pipeline
             LegacyVersion tables = jar.sourceVersion != null && jar.sourceVersion.isSourceOn1122() && version == LegacyVersion.V1_12_2 ? jar.sourceVersion : version;
             if (jar.sourceVersion == LegacyVersion.V1_7_2) result.compatRedirects += Mc172Calls.apply(node);
+            if (OldClockPass.handles(version)) result.compatRedirects += OldClockPass.apply(node, hierarchy, jar.sourceVersion != null && jar.sourceVersion.isPre13());
             result.compatRedirects += ForwardRedirects.apply(node, tables, hierarchy);
             result.compatRedirects += Horses1102.apply(node, hierarchy, tables);
             if (MergedTypes.apply(node) > 0) hierarchy.addLocal(ClassInfo.of(node));

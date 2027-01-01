@@ -426,6 +426,7 @@ public final class LegacyConnector {
         modBus.addListener(LegacyNetwork::onRegisterPayloads);
         modBus.addListener(org.kylebeep.legacyconnector.core.numbers.NumbersSync::onRegisterPayloads);
         modBus.addListener(org.kylebeep.legacyconnector.core.numbers.NumbersSync::onConfigurationTasks);
+        modBus.addListener(org.kylebeep.legacyconnector.v1_6_4.bridge.OldClock::onRegisterPayloads);
         modBus.addListener(org.kylebeep.legacyconnector.compat.backport.BackportHandshake::onRegisterPayloads);
         modBus.addListener(org.kylebeep.legacyconnector.compat.backport.BackportHandshake::onConfigurationTasks);
         org.kylebeep.legacyconnector.core.network.LightRecheck.install();
@@ -517,6 +518,7 @@ public final class LegacyConnector {
         org.kylebeep.legacyconnector.core.save.SaveVersion.check();
         org.kylebeep.legacyconnector.core.LevelUnloads.register(game);
         org.kylebeep.legacyconnector.core.DimensionWeather.register(game);
+        org.kylebeep.legacyconnector.v1_6_4.bridge.OldClock.register(game);
         org.kylebeep.legacyconnector.core.SeenEffects.register(game);
         org.kylebeep.legacyconnector.core.pack.LegacyRecipeSync.register(game);
         org.kylebeep.legacyconnector.core.recipe.SameGridRecipes.register(game);

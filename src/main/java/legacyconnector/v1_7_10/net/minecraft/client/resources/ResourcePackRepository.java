@@ -25,7 +25,7 @@ public class ResourcePackRepository {
 
     public final IResourcePack rprDefaultResourcePack = DefaultResourcePack.mcc$INSTANCE;
     public final legacyconnector.v1_7_10.net.minecraft.client.resources.data.IMetadataSerializer rprMetadataSerializer =
-            new legacyconnector.v1_7_10.net.minecraft.client.resources.data.IMetadataSerializer();
+            legacyconnector.v1_7_10.net.minecraft.client.resources.data.IMetadataSerializer.mcc$GAME;
     private List repositoryEntriesAll = new ArrayList();
     private List repositoryEntries = new ArrayList();
     /** True once a mod set the active entries. */

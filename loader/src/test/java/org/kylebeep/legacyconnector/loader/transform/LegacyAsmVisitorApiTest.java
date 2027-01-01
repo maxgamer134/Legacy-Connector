@@ -111,4 +111,56 @@ class LegacyAsmVisitorApiTest implements Opcodes {
             assertEquals(java.util.List.of("a/Super.<init> false", "x/Hook.after false", "a/Iface.of true"), calls, "version " + version);
         }
     }
+
+    /** {@code new MethodNode(4, access, ...)} and {@code new MethodVisitor(4) {}}: the plain version, which ASM 4.0 took without a look. */
+    private static byte[] plainVersions() {
+        ClassWriter w = new ClassWriter(0);
+        w.visit(V1_6, ACC_PUBLIC, "fixture/Transformer", null, "java/lang/Object", null);
+        MethodVisitor m = w.visitMethod(ACC_PUBLIC | ACC_STATIC, "node", "()Ljava/lang/Object;", null, null);
+        m.visitCode();
+        m.visitTypeInsn(NEW, "org/objectweb/asm/tree/MethodNode"); m.visitInsn(DUP);
+        m.visitInsn(ICONST_4); m.visitInsn(ICONST_1); m.visitLdcInsn("added"); m.visitLdcInsn("()V"); m.visitInsn(ACONST_NULL); m.visitInsn(ACONST_NULL);
+        m.visitMethodInsn(INVOKESPECIAL, "org/objectweb/asm/tree/MethodNode", "<init>",
+                "(IILjava/lang/String;Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;)V", false);
+        m.visitInsn(ARETURN); m.visitMaxs(8, 0); m.visitEnd();
+        // the constructor without a version: its first number is the access
+        m = w.visitMethod(ACC_PUBLIC | ACC_STATIC, "access", "()Ljava/lang/Object;", null, null);
+        m.visitCode();
+        m.visitTypeInsn(NEW, "org/objectweb/asm/tree/MethodNode"); m.visitInsn(DUP);
+        m.visitInsn(ICONST_4); m.visitLdcInsn("added"); m.visitLdcInsn("()V"); m.visitInsn(ACONST_NULL); m.visitInsn(ACONST_NULL);
+        m.visitMethodInsn(INVOKESPECIAL, "org/objectweb/asm/tree/MethodNode", "<init>",
+                "(ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;)V", false);
+        m.visitInsn(ARETURN); m.visitMaxs(7, 0); m.visitEnd(); w.visitEnd();
+        return w.toByteArray();
+    }
+
+    @Test void namesALevelGivenAsAPlainVersion() throws Exception {
+        class FixtureLoader extends ClassLoader {
+            FixtureLoader() { super(LegacyAsmVisitorApiTest.class.getClassLoader()); }
+            Class<?> define(byte[] b) { return defineClass("fixture.Transformer", b, 0, b.length); }
+        }
+        var refused = assertThrows(java.lang.reflect.InvocationTargetException.class,
+                () -> new FixtureLoader().define(plainVersions()).getMethod("node").invoke(null));
+        assertEquals("Unsupported api 4", refused.getCause().getMessage());
+        byte[] upgraded = LegacyAsmVisitorApi.upgrade(plainVersions());
+        assertSame(upgraded, LegacyAsmVisitorApi.upgrade(upgraded));
+        Class<?> transformer = new FixtureLoader().define(upgraded);
+        var node = (org.objectweb.asm.tree.MethodNode) transformer.getMethod("node").invoke(null);
+        assertEquals(1, node.access);
+        assertEquals("added", node.name);
+        assertEquals(4, ((org.objectweb.asm.tree.MethodNode) transformer.getMethod("access").invoke(null)).access);
+    }
+
+    /** A visitor of the mod's own that says 4 is raised with the others. */
+    @Test void raisesAVisitorWithAPlainVersion() throws Exception {
+        ClassWriter w = new ClassWriter(0);
+        w.visit(V1_6, ACC_PUBLIC, "fixture/OldVisitor", null, "org/objectweb/asm/ClassVisitor", null);
+        MethodVisitor m = w.visitMethod(ACC_PUBLIC, "<init>", "(Lorg/objectweb/asm/ClassVisitor;)V", null, null);
+        m.visitCode(); m.visitVarInsn(ALOAD, 0); m.visitInsn(ICONST_4); m.visitVarInsn(ALOAD, 1);
+        m.visitMethodInsn(INVOKESPECIAL, "org/objectweb/asm/ClassVisitor", "<init>", "(ILorg/objectweb/asm/ClassVisitor;)V", false);
+        m.visitInsn(RETURN); m.visitMaxs(3, 2); m.visitEnd(); w.visitEnd();
+        byte[] record = new ClassReader(Example.class.getName()).b;
+        byte[] upgraded = LegacyAsmVisitorApi.upgrade(w.toByteArray());
+        assertDoesNotThrow(() -> new ClassReader(record).accept(instantiate(upgraded), 0));
+    }
 }

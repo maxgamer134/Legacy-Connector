@@ -54,6 +54,16 @@ public final class LegacyCallers {
         }
     }
 
+    /** The provenance file of the translated jar a class is from, or null. Reads the file: keep the answer. */
+    public static com.google.gson.JsonObject provenance(Class<?> c) {
+        if (c == null || !fromTranslatedJar(c)) return null;
+        try (java.io.InputStream in = c.getModule().getResourceAsStream(PROVENANCE)) {
+            return in == null ? null : com.google.gson.JsonParser.parseReader(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+        } catch (java.io.IOException | RuntimeException e) {
+            return null;
+        }
+    }
+
     private static final java.util.Map<Module, String> SOURCE_VERSIONS = new java.util.concurrent.ConcurrentHashMap<>();
 
     /**

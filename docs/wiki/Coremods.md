@@ -268,7 +268,8 @@ replays what the patch did instead. State: experimental; it is keyed by Minecraf
    **ASM4 visitors** (`LegacyAsmVisitorApi`): coremod visitors are raised to the host's ASM9 so they pass newer class features on. A method visitor
    written for ASM4 that overrides the old 4-argument `visitMethodInsn` would then never see a method call (ASM5+ calls the 5-argument form); it gets
    a 5-argument override that calls its own, and its `super` calls of the old form go to the new one. Before this, Player API's constructor visitor
-   lost its insertion after the super call without a trace.
+   lost its insertion after the super call without a trace. A level given as the plain number (`new MethodNode(4, access, ...)`) is `Opcodes.ASM4`, as
+   ASM 4.0 took it without a look; later versions of ASM refuse it ("Unsupported api 4"), and the whole transformer was lost.
    **In-place swaps** (`CoremodInPlaceSwaps`, both shims): a transformer that *replaced* a method the shim class declares, rather than inserting a call
    into it, is applied in the same mixin. Player API turns `EntityPlayerSP.onUpdate()` into `ClientPlayerAPI.onUpdate(this)` and keeps the original body
    as an added `localOnUpdate()`. The shim method gets a HEAD injection that runs the transformer's new body (copied as `mcc$api$<name>`) and returns its

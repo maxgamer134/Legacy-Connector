@@ -301,7 +301,25 @@ Items with behaviour of their own stay the mod's. 1.2.5 to 1.7.10: `v1_7_10/brid
 1.12.2: `v1_12_2/bridge/LaterVanilla1122`; Beta: `vb1_7_3/LaterVanillaB173`; shared rule `core/LaterVanillaItems`. 1.20.1 mods are modern
 items already.
 
+## The time of worlds before 1.6
+
+Up to 1.5.2 `World.getWorldTime()` was a clock that never stood: the world counted it up each tick, and `doDaylightCycle` came with 1.6. Mods read the time of day from it and also used it as a tick
+counter (RedPower's conductors work out their voltage when it has changed; where the day stood still the currents went on without that, and batteries ran empty). So the loader (`OldClockPass`) looks at
+what a 1.4.7 or 1.5.2 mod does with the number:
+
+- divided by a day's length, or handed to `setWorldTime`, `calculateCelestialAngle` or `getMoonPhase`: the time of day, which is the game's. A stopped day stands for these mods too, as in the sky;
+- everything else (every so many ticks, times kept for later, the question for one moment such as `time % 24000 == 1000`), and a number used for both: `OldClock`, the time of day plus the ticks the day stood still.
+
+Nothing of this changes the game's own day. While the day runs the two are equal. When it runs again after it stood, the clock goes forward to the next moment that shows the same time of day, as over a
+night slept through, and never back. What it is ahead is saved in `data/legacyconnector_old_clock.dat` and told to the clients. A dimension or world info of a mod that tells its own time keeps doing so.
+
+1.2.5 and older had one number for the world's age and its time. It is the age here, which always runs; only uses as the time of day get the sky's.
+
 ## Mods of different legacy versions together
+
+A block or item number means something else to each version's mods, so a call is answered from the table of the mod whose code asks, found by its module. Jars of one family often share the package of their
+main classes, and the loader then keeps all of it in one of the jars; the code of the others is known by the provenance file of its jar. Before, it got the numbers of whichever version came first, and a
+renderer that finds itself by `block.blockID` drew nothing beside a mod of another version.
 
 Every legacy version runs on its own shim, so a 1.12.2 stack is a `legacyconnector.v1_12_2...ItemStack` and a 1.7.10 one a
 `legacyconnector.v1_7_10...ItemStack`, both views of a modern stack. Mods of all versions (Beta 1.7.3, 1.2.5 to 1.7.10, 1.12.2, and 1.20.1

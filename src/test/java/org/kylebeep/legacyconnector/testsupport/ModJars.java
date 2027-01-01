@@ -23,7 +23,12 @@ public final class ModJars {
     }
 
     public static ModJars hostedAs(Path dir, String legacyVersion) throws IOException, ReflectiveOperationException {
-        String name = "modprobes" + legacyVersion.replace(".", "");
+        return hostedAs(dir, legacyVersion, null);
+    }
+
+    /** @param sourceVersion the release the jar is for when it is hosted as another, else null */
+    public static ModJars hostedAs(Path dir, String legacyVersion, String sourceVersion) throws IOException, ReflectiveOperationException {
+        String name = "modprobes" + legacyVersion.replace(".", "") + (sourceVersion == null ? "" : "for" + sourceVersion.replace(".", ""));
         Path jar = dir.resolve(name + ".jar");
         ClassLoader parent = ModProbes.class.getClassLoader();
         try (ZipOutputStream out = new ZipOutputStream(Files.newOutputStream(jar))) {
@@ -35,7 +40,7 @@ public final class ModJars {
                 }
             }
             out.putNextEntry(new ZipEntry("META-INF/legacyconnector/provenance.json"));
-            out.write(("{\"legacyVersion\": \"" + legacyVersion + "\"}").getBytes(StandardCharsets.UTF_8));
+            out.write(("{\"legacyVersion\": \"" + legacyVersion + (sourceVersion == null ? "" : "\", \"sourceVersion\": \"" + sourceVersion) + "\"}").getBytes(StandardCharsets.UTF_8));
         }
         var configuration = ModuleLayer.boot().configuration().resolve(ModuleFinder.of(jar), ModuleFinder.of(), List.of(name));
         var layer = ModuleLayer.defineModulesWithOneLoader(configuration, List.of(ModuleLayer.boot()), parent);

@@ -12,6 +12,9 @@ import java.util.List;
  * class they named, as 1.7.10 did.
  */
 public class IMetadataSerializer {
+    /** The game's one reader: {@code Minecraft.metadataSerializer_} and {@code ResourcePackRepository.rprMetadataSerializer} are this object, as in 1.7.10. */
+    public static final IMetadataSerializer mcc$GAME = new IMetadataSerializer();
+
     /** Section name -> the serializer and the class it makes. */
     private final java.util.Map<String, Object[]> registered = new java.util.concurrent.ConcurrentHashMap<>();
 
@@ -58,11 +61,16 @@ public class IMetadataSerializer {
         return new TextureMetadataSection(mcc$bool(body, "blur"), mcc$bool(body, "clamp"), mcc$mipmaps(body));
     }
 
-    /** A section of raw .mcmeta bytes (not a 1.7.10 method). */
+    /** A section of raw .mcmeta bytes as the game's reader reads it, with the sections mods registered (not a 1.7.10 method). */
     public static IMetadataSection mcc$parse(byte[] mcmeta, String section) {
+        return mcc$parse(mcc$GAME, mcmeta, section);
+    }
+
+    /** A section of raw .mcmeta bytes as {@code reader} reads it, the game's for null. */
+    public static IMetadataSection mcc$parse(IMetadataSerializer reader, byte[] mcmeta, String section) {
         try {
             JsonElement root = com.google.gson.JsonParser.parseString(new String(mcmeta, java.nio.charset.StandardCharsets.UTF_8));
-            return root.isJsonObject() ? new IMetadataSerializer().parseMetadataSection(section, root.getAsJsonObject()) : null;
+            return root.isJsonObject() ? (reader == null ? mcc$GAME : reader).parseMetadataSection(section, root.getAsJsonObject()) : null;
         } catch (RuntimeException e) {
             return null;
         }

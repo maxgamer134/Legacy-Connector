@@ -3,6 +3,7 @@ package legacyconnector.v1_7_10.net.minecraft.client.renderer.texture;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
+import legacyconnector.v1_7_10.net.minecraft.client.resources.IResource;
 import legacyconnector.v1_7_10.net.minecraft.client.resources.IResourceManager;
 import legacyconnector.v1_7_10.net.minecraft.client.resources.data.AnimationMetadataSection;
 import legacyconnector.v1_7_10.net.minecraft.util.IIcon;
@@ -121,14 +122,38 @@ public class TextureAtlasSprite implements IIcon {
             for (Class<?> k = type; k != null && k != TextureAtlasSprite.class; k = k.getSuperclass()) {
                 if (k.getName().startsWith("legacyconnector.")) return false;
                 if (org.kylebeep.legacyconnector.util.OwnMethods.declares(k, "load", IResourceManager.class, ResourceLocation.class)) return true;
+                // 1.6.4's load() read the file through this one, which a sprite could replace alone
+                if (mcc$loadsFile(k) && org.kylebeep.legacyconnector.util.OwnMethods.declares(k, "loadSprite", IResource.class)) return true;
             }
             return false;
         }
     };
 
-    /** Forge: produces {@link #framesTextureData}; returns false when it loaded the sprite (true: skip it). */
-    public boolean load(IResourceManager manager, ResourceLocation location) {
+    /**
+     * Forge: produces {@link #framesTextureData}; returns false when it loaded the sprite (true: skip it). Forge for 1.6.4 had the opposite answer and a
+     * body: it read the file, answered true, and a missing file was the {@link java.io.FileNotFoundException} a sprite of its own caught to make its
+     * pixels from something else (a part of a sheet). With the later body such a sprite stayed empty: {@code super.load} always seemed to have worked.
+     */
+    public boolean load(IResourceManager manager, ResourceLocation location) throws java.io.IOException {
+        if (mcc$loadsFile(getClass())) loadSprite(manager.getResource(location));
         return true;
+    }
+
+    /** Whether the class is a 1.6.4 mod's, where {@link #load} reads the file. */
+    private static boolean mcc$loadsFile(Class<?> type) {
+        return "1.6.4".equals(legacyconnector.v1_6_4.net.minecraft.util.Ids.versionOf(type));
+    }
+
+    /** 1.6.4's loading of a sprite from its file ({@code func_130100_a}); 1.7.10 handed the pictures to {@link #loadSprite(BufferedImage[], AnimationMetadataSection, boolean)}. */
+    public void loadSprite(IResource resource) throws java.io.IOException {
+        resetSprite();
+        AnimationMetadataSection animation = (AnimationMetadataSection) resource.getMetadata("animation");
+        BufferedImage image;
+        try (java.io.InputStream in = resource.getInputStream()) {
+            image = javax.imageio.ImageIO.read(in);
+        }
+        if (animation == null && image.getHeight() != image.getWidth()) throw new RuntimeException("broken aspect ratio and not an animation");
+        mcc$loadSprite(new BufferedImage[] {image}, animation);
     }
 
     /** Takes the frames of an already read texture (vanilla's loader hands every frame/mipmap image here). */

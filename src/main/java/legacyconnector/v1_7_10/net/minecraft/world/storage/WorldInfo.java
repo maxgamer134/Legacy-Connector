@@ -94,6 +94,11 @@ public class WorldInfo {
         return world == null ? mcc$nbt : null;
     }
 
+    /** The level whose time {@link #getWorldTime} is, or null for a read info and for one that answers itself. */
+    public Level mcc$timeOf() {
+        return getClass() != WorldInfo.class || saved() != null ? null : level();
+    }
+
     private Level level() {
         return world == null ? null : world.mcc$homeLevel();
     }

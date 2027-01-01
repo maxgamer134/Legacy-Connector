@@ -1,0 +1,63 @@
+# KyleBeep/Legacy-Connector#889 (the pack of the report): MiscPeripherals 3.1c (1.4.7) reads a setting it made with a decimal default as a whole number. Forge up to
+# 1.6.4 answered -1 for that; the layer threw, the mod did not load, and a world's blocks and items of it were gone. Every block of it is placed, items are carried, and
+# the world and the settings file (which then holds the decimal) are read again.
+# The blocks are compared as the mod sees them, its own block and metadata: when land is read, blockalpha[meta=1] becomes the subtype's own block (wiki Bridges, flattening).
+# Its transformer makes its methods with the plain ASM version (new MethodNode(4, ...)), which ASM 4.0 took: ComputerCraft's turtles lacked them.
+# judge: -placed and -reopened show the same row of blocks.
+failures: all
+mods: 1.4.7 ComputerCraft1.5.zip
+mods: 1.4.7 miscperipherals-3.1
+cmd /gamemode creative @s
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /gamerule sendCommandFeedback false
+cmd /time set 6000
+cmd /clear @s
+cmd /fill -12 148 -2 12 148 12 minecraft:stone
+cmd /fill -12 149 -2 12 153 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 15
+wait 20
+js dPos=Java.type('net.minecraft.core.BlockPos'); dTB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge'); dR=Java.type('net.minecraft.core.registries.BuiltInRegistries'); 'ready'
+js dS=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p.serverLevel(),p));}catch(e){o='error '+e;}});log.info('MISC '+o);return o;}; 'ready'
+js dEach=function(w,f){var it=dR.BLOCK.iterator();while(it.hasNext()){var b=it.next();if(/^miscperipherals:/.test(String(dR.BLOCK.getKey(b))))f(b);}}; 'ready'
+js dTile=function(w,q){var e=w.getBlockEntity(q);return e==null?null:dTB.viewOf(e);}; 'ready'
+js dRange=function(){return dS(function(w,p){var it=dR.BLOCK.iterator(),c=null;while(it.hasNext()&&c==null){var b=it.next();if(/^miscperipherals:/.test(String(dR.BLOCK.getKey(b))))for(var x=-11;x<=11&&c==null;x++){var t=dTile(w,new dPos(x,149,8));if(t!=null)c=t.getClass().getClassLoader().loadClass('miscperipherals.core.MiscPeripherals');}}if(c==null)return 'NO MOD';return 'RANGE '+c.getField('chatReadRange').get(c.getField('instance').get(null));});}; 'ready'
+js dEvery=function(w,f){for(var y=149;y<=151;y+=2)for(var x=-11;x<=11;x++){var q=new dPos(x,y,8);if(!w.getBlockState(q).isAir())f(q,x+' '+y);}}; 'ready'
+js dParts={blocks:function(w,p){var o=[];dEvery(w,function(q,n){var z=w.getBlockState(q),B=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge'),l=B.legacyBlock(z);o.push(n+' '+(l==null?'none':l.getClass().getSimpleName()+' '+l.getUnlocalizedName())+' '+B.legacyMeta(z));});return o;},tiles:function(w,p){var o=[];dEvery(w,function(q,n){var t=dTile(w,q);o.push(n+' '+(t==null?'none':t.getClass().getSimpleName()));});return o;},contents:function(w,p){var o=[];dEvery(w,function(q,n){var c=w.getCapability(Java.type('net.neoforged.neoforge.capabilities.Capabilities').ItemHandler.BLOCK,q,null);if(c!=null)for(var i=0;i<c.getSlots();i++)if(!c.getStackInSlot(i).isEmpty())o.push(n+' slot '+i+' '+c.getStackInSlot(i));});return o;},carried:function(w,p){var o=[];for(var i=0;i<p.getInventory().getContainerSize();i++){var s=p.getInventory().getItem(i);if(!s.isEmpty())o.push(i+' '+s.getCount()+' '+dR.ITEM.getKey(s.getItem()));}return o;},data:function(w,p){var o=[];dEvery(w,function(q,n){var b=w.getBlockEntity(q);if(b!=null)o.push(n+' '+String(b.saveWithoutMetadata(w.registryAccess())));});return o;}}; 'ready'
+js dFile=function(k){return server.getWorldPath(Java.type('net.minecraft.world.level.storage.LevelResource').ROOT).resolve('lc889-misc-'+k+'.txt');}; 'ready'
+js dKeep=function(k){return dS(function(w,p){var o=dParts[k](w,p);Java.type('java.nio.file.Files').writeString(dFile(k),o.join('\n'));return 'KEPT '+k+' '+o.length;});}; 'ready'
+js dSame=function(k){return dS(function(w,p){var s=String(Java.type('java.nio.file.Files').readString(dFile(k))),A=s===''?[]:s.split('\n'),B=dParts[k](w,p),G=A.filter(function(x){return B.indexOf(x)<0;}),N=B.filter(function(x){return A.indexOf(x)<0;});return (G.length+N.length?'DIFFERENT ':'SAME ')+k+' '+A.length+' '+B.length+(G.length+N.length?' gone '+G.length+': '+G.slice(0,2).join(' / ').slice(0,110)+' new '+N.length+': '+N.slice(0,2).join(' / ').slice(0,110):'');});}; 'ready'
+expect ^PLACED [1-9].* ITEMS [1-9] :: dS(function(w,p){var n=0;dEach(w,function(b){var S=b.getStateDefinition().getPossibleStates();for(var i=0;i<S.size()&&n<46;i++){var q=new dPos(-11+(n%23),149+2*Math.floor(n/23),8);w.setBlock(q,S.get(i),3);if(dTile(w,q)==null)w.removeBlock(q,false);else n++;}});var k=0,it=dR.ITEM.iterator();while(it.hasNext()&&k<8){var x=it.next();if(/^miscperipherals:/.test(String(dR.ITEM.getKey(x)))&&!(x instanceof Java.type('net.minecraft.world.item.BlockItem')))p.getInventory().setItem(9+k++,new (Java.type('net.minecraft.world.item.ItemStack'))(x,k+1));}return 'PLACED '+n+' ITEMS '+k;})
+# the setting keeps the mod's own meaning: -1, no limit
+expect ^RANGE -1(\.0)?$ :: dRange()
+wait 40
+expect ^FILLED [0-9]+$ :: dS(function(w,p){var n=0;dEvery(w,function(q){var c=w.getCapability(Java.type('net.neoforged.neoforge.capabilities.Capabilities').ItemHandler.BLOCK,q,null);if(c!=null&&c.getSlots()>0&&c.insertItem(0,new (Java.type('net.minecraft.world.item.ItemStack'))(Java.type('net.minecraft.world.item.Items').APPLE,1+n%5),false).isEmpty())n++;});return 'FILLED '+n;})
+wait 20
+expect ^KEPT blocks [1-9][0-9]*$ :: dKeep('blocks')
+expect ^KEPT tiles [1-9][0-9]*$ :: dKeep('tiles')
+expect ^KEPT contents [0-9]+$ :: dKeep('contents')
+expect ^KEPT carried [1-9][0-9]*$ :: dKeep('carried')
+expect ^KEPT data [0-9]+$ :: dKeep('data')
+shot miscperipherals147-loads-placed
+restart
+wait 60
+js dPos=Java.type('net.minecraft.core.BlockPos'); dTB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge'); dR=Java.type('net.minecraft.core.registries.BuiltInRegistries'); 'ready'
+js dS=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p.serverLevel(),p));}catch(e){o='error '+e;}});log.info('MISC '+o);return o;}; 'ready'
+js dEach=function(w,f){var it=dR.BLOCK.iterator();while(it.hasNext()){var b=it.next();if(/^miscperipherals:/.test(String(dR.BLOCK.getKey(b))))f(b);}}; 'ready'
+js dTile=function(w,q){var e=w.getBlockEntity(q);return e==null?null:dTB.viewOf(e);}; 'ready'
+js dRange=function(){return dS(function(w,p){var it=dR.BLOCK.iterator(),c=null;while(it.hasNext()&&c==null){var b=it.next();if(/^miscperipherals:/.test(String(dR.BLOCK.getKey(b))))for(var x=-11;x<=11&&c==null;x++){var t=dTile(w,new dPos(x,149,8));if(t!=null)c=t.getClass().getClassLoader().loadClass('miscperipherals.core.MiscPeripherals');}}if(c==null)return 'NO MOD';return 'RANGE '+c.getField('chatReadRange').get(c.getField('instance').get(null));});}; 'ready'
+js dEvery=function(w,f){for(var y=149;y<=151;y+=2)for(var x=-11;x<=11;x++){var q=new dPos(x,y,8);if(!w.getBlockState(q).isAir())f(q,x+' '+y);}}; 'ready'
+js dParts={blocks:function(w,p){var o=[];dEvery(w,function(q,n){var z=w.getBlockState(q),B=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge'),l=B.legacyBlock(z);o.push(n+' '+(l==null?'none':l.getClass().getSimpleName()+' '+l.getUnlocalizedName())+' '+B.legacyMeta(z));});return o;},tiles:function(w,p){var o=[];dEvery(w,function(q,n){var t=dTile(w,q);o.push(n+' '+(t==null?'none':t.getClass().getSimpleName()));});return o;},contents:function(w,p){var o=[];dEvery(w,function(q,n){var c=w.getCapability(Java.type('net.neoforged.neoforge.capabilities.Capabilities').ItemHandler.BLOCK,q,null);if(c!=null)for(var i=0;i<c.getSlots();i++)if(!c.getStackInSlot(i).isEmpty())o.push(n+' slot '+i+' '+c.getStackInSlot(i));});return o;},carried:function(w,p){var o=[];for(var i=0;i<p.getInventory().getContainerSize();i++){var s=p.getInventory().getItem(i);if(!s.isEmpty())o.push(i+' '+s.getCount()+' '+dR.ITEM.getKey(s.getItem()));}return o;},data:function(w,p){var o=[];dEvery(w,function(q,n){var b=w.getBlockEntity(q);if(b!=null)o.push(n+' '+String(b.saveWithoutMetadata(w.registryAccess())));});return o;}}; 'ready'
+js dFile=function(k){return server.getWorldPath(Java.type('net.minecraft.world.level.storage.LevelResource').ROOT).resolve('lc889-misc-'+k+'.txt');}; 'ready'
+js dKeep=function(k){return dS(function(w,p){var o=dParts[k](w,p);Java.type('java.nio.file.Files').writeString(dFile(k),o.join('\n'));return 'KEPT '+k+' '+o.length;});}; 'ready'
+js dSame=function(k){return dS(function(w,p){var s=String(Java.type('java.nio.file.Files').readString(dFile(k))),A=s===''?[]:s.split('\n'),B=dParts[k](w,p),G=A.filter(function(x){return B.indexOf(x)<0;}),N=B.filter(function(x){return A.indexOf(x)<0;});return (G.length+N.length?'DIFFERENT ':'SAME ')+k+' '+A.length+' '+B.length+(G.length+N.length?' gone '+G.length+': '+G.slice(0,2).join(' / ').slice(0,110)+' new '+N.length+': '+N.slice(0,2).join(' / ').slice(0,110):'');});}; 'ready'
+expect ^RANGE -1(\.0)?$ :: dRange()
+expect ^SAME blocks :: dSame('blocks')
+expect ^SAME tiles :: dSame('tiles')
+expect ^SAME contents :: dSame('contents')
+expect ^SAME carried :: dSame('carried')
+# what the tile entities save, their running values (a charge) too: shown, not judged
+expect ^(SAME|DIFFERENT) data :: dSame('data')
+shot miscperipherals147-loads-reopened
+logabsent Legacy mod MiscPeripherals .* failed|NumberFormatException|Missing from this world.*MiscPeripherals
+logabsent Unsupported api [0-9]|Could not transform class

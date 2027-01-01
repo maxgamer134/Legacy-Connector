@@ -43,6 +43,11 @@ public final class DimensionTime1710 {
 
     private DimensionTime1710() {}
 
+    /** Whether the game itself asks a mod's dimension or world info for the time its sky shows, on this thread now. */
+    public static boolean asking() {
+        return ACTIVE.get();
+    }
+
     /** Whether a provider class (below the shim's own WorldProvider) declares this method. */
     static boolean declares(Class<?> type, String name, Class<?>... params) {
         for (Class<?> k = type; k != null && k != WorldProvider.class && k != Object.class; k = k.getSuperclass()) {

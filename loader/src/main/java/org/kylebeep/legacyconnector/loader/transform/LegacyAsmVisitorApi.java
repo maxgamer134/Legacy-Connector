@@ -4,16 +4,23 @@ import java.util.Set;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.Type;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.Label;
 import org.objectweb.asm.tree.InsnNode;
+import org.objectweb.asm.tree.IntInsnNode;
 import org.objectweb.asm.tree.JumpInsnNode;
 import org.objectweb.asm.tree.LabelNode;
 import org.objectweb.asm.tree.LdcInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.VarInsnNode;
+import org.objectweb.asm.tree.analysis.Analyzer;
+import org.objectweb.asm.tree.analysis.AnalyzerException;
+import org.objectweb.asm.tree.analysis.Frame;
+import org.objectweb.asm.tree.analysis.SourceInterpreter;
+import org.objectweb.asm.tree.analysis.SourceValue;
 
 /** Lets legacy coremod visitors forward post-1.12 class features through the host ASM. */
 final class LegacyAsmVisitorApi {
@@ -32,6 +39,11 @@ final class LegacyAsmVisitorApi {
 
     /** Also upgrade visitors in translated mod jars, whose transformers may run again at runtime. */
     static boolean upgrade(ClassNode node) {
+        boolean named = nameLevels(node);
+        return upgradeVisitor(node) | named;
+    }
+
+    private static boolean upgradeVisitor(ClassNode node) {
         if (node.superName == null || !node.superName.startsWith("org/objectweb/asm/")
                 || !VISITORS.contains(node.superName.substring("org/objectweb/asm/".length()))) return false;
         boolean changed = false, fromAsm4 = false;
@@ -65,6 +77,73 @@ final class LegacyAsmVisitorApi {
         }
         if (fromAsm4 && node.superName.equals(METHOD_VISITOR)) bridgeOldMethodInsn(node);
         return changed;
+    }
+
+    private static final String ASM = "org/objectweb/asm/";
+    private static final String CV = "Lorg/objectweb/asm/ClassVisitor;", MV = "Lorg/objectweb/asm/MethodVisitor;", S = "Ljava/lang/String;",
+            REMAPPER = "Lorg/objectweb/asm/commons/Remapper;";
+
+    /**
+     * The constructors of ASM 4 whose first number is the API level (read from asm-all 4.0). The same classes have constructors that begin with an
+     * access flag or an opcode ({@code new MethodNode(access, name, ...)}), so the whole descriptor counts.
+     */
+    private static final Set<String> TAKES_LEVEL = Set.of(
+            "AnnotationVisitor(I)V", "AnnotationVisitor(ILorg/objectweb/asm/AnnotationVisitor;)V", "ClassVisitor(I)V", "ClassVisitor(I" + CV + ")V",
+            "FieldVisitor(I)V", "FieldVisitor(ILorg/objectweb/asm/FieldVisitor;)V", "MethodVisitor(I)V", "MethodVisitor(I" + MV + ")V",
+            "commons/AdviceAdapter(I" + MV + "I" + S + S + ")V", "commons/AnalyzerAdapter(I" + S + "I" + S + S + MV + ")V",
+            "commons/CodeSizeEvaluator(I" + MV + ")V", "commons/GeneratorAdapter(I" + MV + "I" + S + S + ")V", "commons/InstructionAdapter(I" + MV + ")V",
+            "commons/JSRInlinerAdapter(I" + MV + "I" + S + S + S + "[" + S + ")V", "commons/LocalVariablesSorter(II" + S + MV + ")V",
+            "commons/RemappingAnnotationAdapter(ILorg/objectweb/asm/AnnotationVisitor;" + REMAPPER + ")V", "commons/RemappingClassAdapter(I" + CV + REMAPPER + ")V",
+            "commons/RemappingFieldAdapter(ILorg/objectweb/asm/FieldVisitor;" + REMAPPER + ")V", "commons/RemappingMethodAdapter(II" + S + MV + REMAPPER + ")V",
+            "commons/RemappingSignatureAdapter(ILorg/objectweb/asm/signature/SignatureVisitor;" + REMAPPER + ")V", "commons/SerialVersionUIDAdder(I" + CV + ")V",
+            "commons/StaticInitMerger(I" + S + CV + ")V", "commons/TryCatchBlockSorter(I" + MV + "I" + S + S + S + "[" + S + ")V", "signature/SignatureVisitor(I)V",
+            "tree/AnnotationNode(I" + S + ")V", "tree/ClassNode(I)V", "tree/FieldNode(II" + S + S + S + "Ljava/lang/Object;)V", "tree/MethodNode(I)V",
+            "tree/MethodNode(II" + S + S + S + "[" + S + ")V", "tree/analysis/BasicInterpreter(I)V", "tree/analysis/BasicVerifier(I)V",
+            "tree/analysis/Interpreter(I)V", "tree/analysis/SourceInterpreter(I)V", "util/ASMifier(I" + S + "I)V", "util/CheckClassAdapter(I" + CV + "Z)V",
+            "util/CheckFieldAdapter(ILorg/objectweb/asm/FieldVisitor;)V", "util/CheckMethodAdapter(I" + MV + "Ljava/util/Map;)V",
+            "util/CheckSignatureAdapter(IILorg/objectweb/asm/signature/SignatureVisitor;)V", "util/Printer(I)V", "util/Textifier(I)V");
+
+    /**
+     * ASM 4.0 kept whatever number a visitor or node was given as its API level and never looked at it: {@code new MethodNode(4, access, name, ...)}, the
+     * plain version, worked as {@code Opcodes.ASM4} (4 &lt;&lt; 16) did. Later versions of ASM refuse it ("Unsupported api 4"), which ended the whole
+     * transformer, and the methods it gives a game class were missing. A number below ASM4 becomes ASM4, the only level there was.
+     */
+    private static boolean nameLevels(ClassNode node) {
+        boolean changed = false;
+        for (MethodNode method : node.methods) {
+            java.util.List<MethodInsnNode> calls = new java.util.ArrayList<>();
+            for (AbstractInsnNode n : method.instructions) {
+                if (n instanceof MethodInsnNode call && call.getOpcode() == Opcodes.INVOKESPECIAL && call.name.equals("<init>") && call.owner.startsWith(ASM)
+                        && TAKES_LEVEL.contains(call.owner.substring(ASM.length()) + call.desc)) calls.add(call);
+            }
+            if (calls.isEmpty()) continue;
+            Frame<SourceValue>[] frames;
+            try {
+                frames = new Analyzer<>(new SourceInterpreter()).analyze(node.name, method);
+            } catch (AnalyzerException | RuntimeException e) {
+                continue;
+            }
+            Set<AbstractInsnNode> levels = new java.util.LinkedHashSet<>();
+            for (MethodInsnNode call : calls) {
+                Frame<SourceValue> frame = frames[method.instructions.indexOf(call)];
+                if (frame != null) levels.addAll(frame.getStack(frame.getStackSize() - Type.getArgumentTypes(call.desc).length).insns);
+            }
+            for (AbstractInsnNode level : levels) {
+                int number = number(level);
+                if (number < 0 || number >= Opcodes.ASM4) continue;
+                method.instructions.set(level, new LdcInsnNode(Opcodes.ASM4));
+                changed = true;
+            }
+        }
+        return changed;
+    }
+
+    /** The number an instruction pushes, -1 for none or a negative one. */
+    private static int number(AbstractInsnNode n) {
+        int op = n.getOpcode();
+        if (op >= Opcodes.ICONST_0 && op <= Opcodes.ICONST_5) return op - Opcodes.ICONST_0;
+        if (n instanceof IntInsnNode push && op != Opcodes.NEWARRAY) return push.operand;
+        return n instanceof LdcInsnNode literal && literal.cst instanceof Integer i ? i : -1;
     }
 
     private static final String METHOD_VISITOR = "org/objectweb/asm/MethodVisitor";

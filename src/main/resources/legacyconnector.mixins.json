@@ -5,7 +5,7 @@
   "compatibilityLevel": "JAVA_21",
   "plugin": "org.kylebeep.legacyconnector.mixinplugin.LegacyMixinPlugin",
   "mixins": [
-    "ServerLevelTellsMixin", "ServerLevelKnownStartsMixin", "HoverItemOldFormsMixin",
+    "ServerLevelOldClockMixin", "ServerLevelTellsMixin", "ServerLevelKnownStartsMixin", "HoverItemOldFormsMixin",
     "EntityOwnSoundMixin", "PlayerOwnSoundMixin",
     "ServerItemRefusedMixin", "ServerToolRefusedMixin",
     "BlockableEventLoopReceiverTasksMixin", "PackFilterSectionMixin", "WorldGenSettingsStableLegacy1182Mixin", "WorldDimensionsStableLegacy1182Mixin", "DustParticleOptionsColorAccess", "DustColorTransitionOptionsColorAccess", "PlayerDisplayNameAccess",
@@ -784,7 +784,7 @@
     "ClipContextRayPassedMixin", "ServerSneakBypass1122Mixin"
   ],
   "client": [
-    "ClientLevelTellsMixin", "ClientSentSoundsMixin",
+    "ClientLevelOldClockMixin", "ClientLevelTellsMixin", "ClientSentSoundsMixin",
     "ClientLevelOldRemove1165Mixin",
     "TextureAtlasParticleNamesMixin", "ExtendedButtonShortLabelMixin", "MaterialUnknownAtlasMixin",
     "ClientItemMinedMixin", "BlockFaceAsked1122Mixin",

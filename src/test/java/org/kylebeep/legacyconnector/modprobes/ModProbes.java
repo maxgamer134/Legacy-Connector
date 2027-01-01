@@ -202,4 +202,37 @@ public final class ModProbes {
             asked.add("exploded");
         }
     }
+
+    /** Asks as a mod's own code whose numbers it is to be given. */
+    public static class NumberAsker implements java.util.function.Supplier<String> {
+        @Override
+        public String get() {
+            return legacyconnector.v1_6_4.net.minecraft.util.Ids.modVersionOnStack() + " " + legacyconnector.v1_6_4.net.minecraft.util.Ids.sourceVersionOnStack() + " "
+                    + legacyconnector.v1_6_4.net.minecraft.util.Ids.releaseOnStack();
+        }
+    }
+
+    /** A sprite that is a file of its own or, without one, a part of a sheet, as Forge for 1.6.4 let a mod write it. */
+    public static class SheetSprite extends legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.TextureAtlasSprite {
+        public boolean cut;
+
+        public SheetSprite() {
+            super("example:wire!cross");
+        }
+
+        @Override
+        @SuppressWarnings("unchecked")
+        public boolean load(legacyconnector.v1_7_10.net.minecraft.client.resources.IResourceManager manager, legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation location)
+                throws java.io.IOException {
+            try {
+                super.load(manager, location);
+            } catch (java.io.FileNotFoundException e) {
+                cut = true;
+                setIconWidth(16);
+                setIconHeight(16);
+                framesTextureData.add(new int[256]);
+            }
+            return true;
+        }
+    }
 }

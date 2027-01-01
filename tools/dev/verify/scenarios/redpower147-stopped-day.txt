@@ -1,0 +1,68 @@
+# Up to 1.5.2 the world's time was a clock no rule could stop, and mods count by it. With doDaylightCycle off, RedPower 2.0pr6 (1.4.7) never worked its voltage out again while the
+# currents went on, and its battery boxes ran empty or filled from nothing, by the way the current ran when the day stopped. Here the day stands still, is set, stands again and runs
+# again; the boxes keep what they hold and the sky stays where it is put.
+# Factorization 0.8.01 (1.5.2) stands beside it. Its barrel takes two clicks within ten ticks for a double click; with a stopped clock every second click was one. And the numbers of
+# its version are not RedPower's: the motor and the frame drew nothing, as the code of RedPower's jars without a main class of their own got them.
+# judge: the motor shows its own sides and the yellow frame stands on it, in both pictures; the sun stands at noon.
+failures: all
+mods: 1.4.7 RedPowerCore-2.0pr6
+mods: 1.4.7 RedPowerMechanical-2.0pr6
+mods: 1.4.7 RedPowerDigital-2.0pr6
+mods: 1.4.7 RedPowerCompat-2.0pr6
+mods: 1.5.2 Factorization-0.8.01.jar
+cmd /gamemode survival @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /gamerule doDaylightCycle true
+cmd /time set 6000
+cmd /clear @s
+cmd /fill -8 148 -2 8 148 12 minecraft:stone
+cmd /fill -8 149 -2 8 156 12 minecraft:air
+cmd /setblock 4 149 7 minecraft:stone
+cmd /tp @s 0.5 149 3.2 0 12
+cmd /setblock -4 149 6 redpowermachine:machine[meta=6]
+cmd /setblock 0 149 6 redpowermachine:machine[meta=7]
+cmd /setblock 1 149 6 redpowermachine:machine[meta=6]
+cmd /setblock 0 150 6 redpowermachine:frame[meta=0]
+wait 40
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/redpower147-stopped-day.js").normalize().toAbsolutePath())); "loaded"
+expect ^ready$ :: D.ready
+expect ^RENDERER blockMachine Render :: D.renderer('blockMachine',7)
+expect ^RENDERER blockFrame Render :: D.renderer('blockFrame',0)
+shot redpower147-stopped-day-motor
+expect ^FILLING$ :: D.battery(true)
+expect within 60 ^FULL true :: D.full()
+wait 40
+expect ^ALONE$ :: D.battery(false)
+wait 200
+expect ^KEPT :: D.keep()
+cmd /gamerule doDaylightCycle false
+cmd /time set noon
+wait 200
+expect ^SAME true .* day 6000 :: D.same()
+cmd /time set noon
+wait 200
+expect ^SAME true .* day 6000 :: D.same()
+expect ^SIDES true server [1-9][0-9]{2,} :: D.sides()
+expect ^BARREL TileEntityBarrel$ :: D.barrel()
+wait 20
+expect ^BARREL HOLDS 16 pocket 7 :: D.put()
+wait 40
+expect ^BARREL HOLDS 32 pocket 7 :: D.put()
+restart
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/redpower147-stopped-day.js").normalize().toAbsolutePath())); "loaded"
+expect ^ready$ :: D.ready
+wait 200
+expect ^SAME true .* day 6000 :: D.same()
+expect ^SIDES true server [1-9][0-9]{2,} :: D.sides()
+cmd /time set noon
+wait 200
+expect ^SAME true .* day 6000 :: D.same()
+expect ^BARREL HOLDS 48 pocket 7 :: D.put()
+expect ^RENDERER blockMachine Render :: D.renderer('blockMachine',7)
+expect ^RENDERER blockFrame Render :: D.renderer('blockFrame',0)
+shot redpower147-stopped-day-opened
+cmd /gamerule doDaylightCycle true
+wait 200
+expect ^SAME true .* clock ahead 24000$ :: D.same()

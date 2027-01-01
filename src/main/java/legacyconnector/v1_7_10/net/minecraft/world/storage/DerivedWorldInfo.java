@@ -76,6 +76,11 @@ public class DerivedWorldInfo extends WorldInfo {
     }
 
     @Override
+    public net.minecraft.world.level.Level mcc$timeOf() {
+        return getClass() == DerivedWorldInfo.class ? theWorldInfo.mcc$timeOf() : null;
+    }
+
+    @Override
     public long getWorldTime() {
         return theWorldInfo.getWorldTime();
     }

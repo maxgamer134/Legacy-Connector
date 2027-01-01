@@ -45,7 +45,7 @@ public class SimpleResource implements IResource {
                 }
             }
         }
-        return mcmeta == null ? null : IMetadataSerializer.mcc$parse(mcmeta, section);
+        return mcmeta == null ? null : IMetadataSerializer.mcc$parse(srMetadataSerializer, mcmeta, section);
     }
 
     @Override

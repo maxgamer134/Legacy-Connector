@@ -557,15 +557,27 @@ public final class LegacySprites {
             byte[] png = png(made);
             out.putIfAbsent(to, () -> png);
             if (animation != null && animation.getFrameCount() > 0) {
-                StringBuilder frames = new StringBuilder();
-                for (int i = 0; i < animation.getFrameCount(); i++) {
-                    frames.append(i == 0 ? "" : ",").append("{\"index\":").append(animation.getFrameIndex(i)).append(",\"time\":").append(animation.getFrameTimeSingle(i)).append('}');
-                }
-                byte[] meta = ("{\"animation\":{\"frames\":[" + frames + "]}}").getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                byte[] meta = order(animation).getBytes(java.nio.charset.StandardCharsets.UTF_8);
                 out.putIfAbsent(to + ".mcmeta", () -> meta);
             }
         }
         if (animation == null) sprite.clearFramesTextureData(); // 1.7.10 kept the pixels of moving icons only
+    }
+
+    /** The .mcmeta that plays the frames of a strip in the order and for the times of the animation. */
+    private static String order(legacyconnector.v1_7_10.net.minecraft.client.resources.data.AnimationMetadataSection animation) {
+        StringBuilder frames = new StringBuilder();
+        for (int i = 0; i < animation.getFrameCount(); i++) {
+            frames.append(i == 0 ? "" : ",").append("{\"index\":").append(animation.getFrameIndex(i)).append(",\"time\":").append(animation.getFrameTimeSingle(i)).append('}');
+        }
+        return "{\"animation\":{\"frames\":[" + frames + "]}}";
+    }
+
+    /** {@link #order} of the animation a sprite's own loader set, null when it set none or one that names a frame the sprite does not have. */
+    static String order(legacyconnector.v1_7_10.net.minecraft.client.resources.data.AnimationMetadataSection animation, int frames) {
+        if (animation == null || animation.getFrameCount() <= 0) return null;
+        for (int i = 0; i < animation.getFrameCount(); i++) if (animation.getFrameIndex(i) < 0 || animation.getFrameIndex(i) >= frames) return null;
+        return order(animation);
     }
 
     private static boolean same(BufferedImage a, BufferedImage b) {
@@ -653,7 +665,9 @@ public final class LegacySprites {
                 String file = "assets/" + id.substring(0, idColon) + "/textures/" + id.substring(idColon + 1) + ".png";
                 built[0]++;
                 out.putIfAbsent(file, () -> bytes);
-                byte[] meta = frames > 1 ? ("{\"animation\":{\"frametime\":" + (own152 ? 1 : 2) + "}}").getBytes(java.nio.charset.StandardCharsets.UTF_8) : null;
+                String order = frames > 1 && !own152 ? order(sprite.mcc$animation(), frames) : null;
+                byte[] meta = order != null ? order.getBytes(java.nio.charset.StandardCharsets.UTF_8)
+                        : frames > 1 ? ("{\"animation\":{\"frametime\":" + (own152 ? 1 : 2) + "}}").getBytes(java.nio.charset.StandardCharsets.UTF_8) : null;
                 if (meta != null) out.putIfAbsent(file + ".mcmeta", () -> meta);
                 done.put(sprite, new Built(bytes, meta));
             } catch (IOException | RuntimeException | LinkageError e) {

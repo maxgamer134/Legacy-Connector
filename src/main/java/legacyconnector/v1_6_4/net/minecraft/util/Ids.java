@@ -113,9 +113,13 @@ public final class Ids {
                 .map(f -> {
                     Class<?> c = f.getDeclaringClass();
                     Object key = spaceKey(c);
-                    if (key == null || !LOADER_VERSION.containsKey(key)) return null;
-                    String source = own.get(key);
-                    return source != null ? source : LOADER_VERSION.get(key);
+                    if (key == null) return null;
+                    if (LOADER_VERSION.containsKey(key)) {
+                        String source = own.get(key);
+                        return source != null ? source : LOADER_VERSION.get(key);
+                    }
+                    OldJar jar = oldJar(c);
+                    return jar.hosted() == null ? null : own == SOURCE_VERSION ? jar.source() : jar.release();
                 }).filter(java.util.Objects::nonNull).findFirst().orElse(null));
     }
 
@@ -132,7 +136,7 @@ public final class Ids {
 
     /** Whether a class belongs to a mod with a numeric id space (1.6.4 and older; 1.7.10 mods have none). */
     public static boolean idEraClass(Class<?> cls) {
-        return cls.getClassLoader() != null && LOADER_VERSION.containsKey(spaceKey(cls));
+        return cls.getClassLoader() != null && versionOfClass(cls) != null;
     }
 
     /** The legacy version ("1.6.4", "1.5.2", "1.4.7") of the mod a class belongs to, null for any other class. */
@@ -160,6 +164,7 @@ public final class Ids {
         if (SOURCE_VERSION.isEmpty()) return false;
         Object key = spaceKey(content.getClass());
         String own = key == null ? null : SOURCE_VERSION.get(key);
+        if (own == null && key != null && !LOADER_VERSION.containsKey(key)) own = oldJar(content.getClass()).source();
         if (own != null) return "1.2.5".equals(own);
         var mod = constructedBy(content);
         if (mod == null) mod = constructedIn(content);
@@ -193,7 +198,41 @@ public final class Ids {
     /** The version of the mod a class belongs to, null for any other class (JDK frames have no class loader: the map takes no null key). */
     private static String versionOfClass(Class<?> cls) {
         Object key = spaceKey(cls);
-        return key == null ? null : LOADER_VERSION.get(key);
+        if (key == null) return null;
+        String known = LOADER_VERSION.get(key);
+        return known != null ? known : oldJar(cls).hosted();
+    }
+
+    /**
+     * What a translated jar says of itself: the version it is hosted as when that is one with numbers, the version its own code counted with
+     * ({@link #sourceVersionOnStack}) and the release it is for ({@link #releaseOnStack}). All null for every other class.
+     */
+    private record OldJar(String hosted, String source, String release) {
+        static final OldJar NONE = new OldJar(null, null, null);
+    }
+
+    private static final java.util.Map<Module, OldJar> OLD_JARS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * The jar of a class whose module no main class is in. Jars of one family often put their main classes into one package ({@code com.example} of
+     * {@code example-core.jar} and {@code example-machines.jar}); two modules cannot share it, so the loader keeps it in one of the jars and the others'
+     * own packages are in modules without a main class. Their code was taken for that of no mod: its block numbers came from the table of whichever
+     * version was asked first, so beside a mod of another version a renderer that looks itself up by {@code block.blockID} found nothing to draw.
+     */
+    private static OldJar oldJar(Class<?> cls) {
+        Module m = cls.getModule();
+        if (!m.isNamed()) return OldJar.NONE;
+        OldJar known = OLD_JARS.get(m);
+        if (known == null) OLD_JARS.put(m, known = readOldJar(org.kylebeep.legacyconnector.util.LegacyCallers.provenance(cls)));
+        return known;
+    }
+
+    private static OldJar readOldJar(com.google.gson.JsonObject jar) {
+        String hosted = jar == null || !jar.has("legacyVersion") ? null : jar.get("legacyVersion").getAsString();
+        if (!"1.6.4".equals(hosted) && !"1.5.2".equals(hosted) && !"1.4.7".equals(hosted)) return OldJar.NONE;
+        String release = jar.has("sourceVersion") ? jar.get("sourceVersion").getAsString() : hosted;
+        // as the mod records say it (LegacyLifecycle): one source version for the releases before 1.3, the hosted one for the others
+        return new OldJar(hosted, org.kylebeep.legacyconnector.core.LegacyMods.isPre13(release) ? "1.2.5" : hosted, release);
     }
 
     /** The key a mod's classes are found by: their named module (one per translated jar), else the class loader. */

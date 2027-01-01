@@ -4119,6 +4119,19 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         return p != null && org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHosts.overrides(p.getClass(), "getWorldTime") ? p.getWorldTime() : mcc$levelTime();
     }
 
+    /** Whether the game's own clock tells this world's time: no provider, world info or world class of a mod answers, and a level is behind it ({@code OldClock}). */
+    public boolean mcc$gameTime() {
+        if (!(mcc$levelObject() instanceof net.minecraft.world.level.Level) || mcc$modInfo() != null) return false;
+        if (org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHosts.overrides(getClass(), "getWorldTime")) return false;
+        var p = mcc$get$provider(this);
+        return p == null || !org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHosts.overrides(p.getClass(), "getWorldTime");
+    }
+
+    /** Whether {@link #mcc$levelTime} is the time of a level of the game, not of a world info a mod put in place. */
+    public boolean mcc$gameLevelTime() {
+        return mcc$levelObject() instanceof net.minecraft.world.level.Level && mcc$modInfo() == null;
+    }
+
     /** The time of the level itself (what the shim's default {@code WorldProvider.getWorldTime} returns). */
     public long mcc$levelTime() {
         var info = mcc$modInfo();

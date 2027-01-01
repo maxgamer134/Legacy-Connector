@@ -1,0 +1,41 @@
+# RedLogic 56.1.1 (1.6.2): in between-in-a-world three of its blocks were gone after reopening. That scene sets every block down without its item. Here every wire kind is also
+# set down by a player's click with its item; each block is named by its place and kind before and after (log lines WIRES).
+# Its pictures are cut out of sheets by the mod's own sprites, which waited for Forge's load() to say that there is no such file.
+# judge: wires-before and wires-after show the same wires on the stone.
+failures: all
+mods: 1.4.5 buildcraft-A-3.2.2
+mods: 1.5.1 Factorization-0.7.22
+mods: 1.6.2 immibis-core-56.0.5
+mods: 1.6.2 redlogic-56.1.1
+mods: 1.6.1 EnchantingPlus-1.16
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /gamemode creative @s
+cmd /fill -2 149 -2 60 149 30 minecraft:stone
+cmd /tp @s 19 155 16 0 50
+wait 20
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/redlogic162-wires.js").normalize().toAbsolutePath())); "loaded"
+expect ^ready$ :: W.ready
+expect ^without [1-9][0-9]*$ :: W.without()
+expect ^clicked ([1-9][0-9]*) of \1$ :: W.clicked()
+wait 60
+expect ^before: with item ([1-9][0-9]*) of \1, without [1-9][0-9]* of [0-9]+$ :: W.before()
+expect ^sprites [1-9][0-9]+ missing 0$ :: W.sprites()
+shot wires-before
+cmd /tp @s 5 152 22.5 180 55
+wait 10
+shot wires-before-close
+restart
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/redlogic162-wires.js").normalize().toAbsolutePath())); "loaded"
+expect ^ready$ :: W.ready
+wait 60
+expect ^after: with item ([1-9][0-9]*) of \1 gone 0 other 0, without [1-9][0-9]* of [0-9]+ gone [0-9]+ other 0$ :: W.after()
+expect ^sprites [1-9][0-9]+ missing 0$ :: W.sprites()
+cmd /tp @s 19 155 16 0 50
+wait 10
+shot wires-after
+cmd /tp @s 5 152 22.5 180 55
+wait 10
+shot wires-after-close
