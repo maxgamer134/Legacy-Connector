@@ -46,4 +46,28 @@ class ResourceReadRows1201Test implements Opcodes {
         MethodInsnNode stack = translate(rm, "getResourceStack", "Ljava/util/List;", true);
         assertEquals("(Lnet/minecraft/server/packs/resources/ResourceManager;" + RL + ")Ljava/util/List;", stack.desc);
     }
+
+    @Test
+    void aTagLoaderOfTheModsOwnIsMadeForTodaysFolder() {
+        String loader = "net/minecraft/tags/TagLoader", desc = "(Ljava/util/function/Function;Ljava/lang/String;)V";
+        ClassNode c = new ClassNode();
+        c.version = V17;
+        c.access = ACC_PUBLIC;
+        c.name = "test/Mod";
+        c.superName = "java/lang/Object";
+        MethodNode m = new MethodNode(ACC_PUBLIC | ACC_STATIC, "make", "(Ljava/util/function/Function;Ljava/lang/String;)L" + loader + ";", null, null);
+        m.instructions.add(new org.objectweb.asm.tree.TypeInsnNode(NEW, loader));
+        m.instructions.add(new InsnNode(DUP));
+        m.instructions.add(new VarInsnNode(ALOAD, 0));
+        m.instructions.add(new VarInsnNode(ALOAD, 1));
+        m.instructions.add(new MethodInsnNode(INVOKESPECIAL, loader, "<init>", desc, false));
+        m.instructions.add(new InsnNode(ARETURN));
+        c.methods.add(m);
+        Mc1201Hierarchy h = new Mc1201Hierarchy();
+        h.add(c);
+        Mc1201Migration.apply(c, h);
+        java.util.List<String> calls = new java.util.ArrayList<>();
+        for (var in : m.instructions) if (in instanceof MethodInsnNode call) calls.add(call.owner.substring(call.owner.lastIndexOf('/') + 1) + "." + call.name + call.desc);
+        assertEquals(java.util.List.of("PackPaths1201.modernFolder(Ljava/lang/String;)Ljava/lang/String;", "TagLoader.<init>" + desc), calls);
+    }
 }
