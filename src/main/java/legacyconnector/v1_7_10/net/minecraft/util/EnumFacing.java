@@ -12,6 +12,9 @@ public enum EnumFacing {
     EAST(4, 5, -1, 0, 0),
     WEST(5, 4, 1, 0, 0);
 
+    /** By the side number. */
+    private static final EnumFacing[] faceList = values();
+
     private final int order_a;
     private final int order_b;
     private final int frontOffsetX;

@@ -19,7 +19,13 @@ import org.kylebeep.legacyconnector.core.ReloadRecipes;
  * table asks the modern recipes), so {@link #matches} is false.
  */
 public final class GameRecipe1122 extends IForgeRegistryEntry.Impl<IRecipe> implements IRecipe {
-    private static final Map<RecipeHolder<?>, GameRecipe1122> VIEWS = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+    /** By the recipe's id: the game's holders of one id are equal whatever recipe they hold, so the view's own holder tells whether it is still this one. */
+    private static final Map<net.minecraft.resources.ResourceLocation, GameRecipe1122> VIEWS = new ConcurrentHashMap<>();
+
+    static {
+        org.kylebeep.legacyconnector.core.WorldStateReset.onWorldLeft(VIEWS::clear);
+    }
+
     private final RecipeHolder<?> holder;
 
     private GameRecipe1122(RecipeHolder<?> holder) {
@@ -44,7 +50,8 @@ public final class GameRecipe1122 extends IForgeRegistryEntry.Impl<IRecipe> impl
 
     /** The view of the recipe: the same one each time. */
     static GameRecipe1122 view(RecipeHolder<?> holder) {
-        return VIEWS.computeIfAbsent(holder, GameRecipe1122::new);
+        RecipeHolder<?> now = holder;
+        return VIEWS.compute(holder.id(), (k, view) -> view != null && view.holder == now ? view : new GameRecipe1122(now));
     }
 
     /**

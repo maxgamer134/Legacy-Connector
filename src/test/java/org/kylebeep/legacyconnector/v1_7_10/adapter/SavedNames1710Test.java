@@ -251,7 +251,14 @@ class SavedNames1710Test {
         assertEquals(41, assertInstanceOf(Store.class, read(Blocks.COMMAND_BLOCK, run).legacy()).stored);
 
         host = read(Blocks.COMMAND_BLOCK, taken);
-        assertInstanceOf(legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityCommandBlock.class, host.legacy(), "it would be there twice");
-        assertEquals("", saved(host).getCompound("legacy").getString("Command"));
+        assertEquals(41, assertInstanceOf(Store.class, host.legacy()).stored, "what the game's tile could not show");
+        assertFalse(saved(host).contains("mcc$unknown"));
+
+        CompoundTag named = away.copy();
+        named.getCompound("legacy").putString("CustomName", "mine"); // the mod's data have none: nothing says that it would keep it
+        host = read(Blocks.COMMAND_BLOCK, named);
+        assertInstanceOf(legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityCommandBlock.class, host.legacy());
+        assertEquals("mine", saved(host).getCompound("legacy").getString("CustomName"));
+        assertEquals(41, saved(host).getCompound("mcc$unknown").getInt("stored"), "and nothing is thrown away");
     }
 }

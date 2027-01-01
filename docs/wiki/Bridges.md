@@ -1376,6 +1376,9 @@ changed, and taking a key or the tag away brings back what the item has by itsel
   effect id nobody registered, a player name longer than the game can save, a mod's own keys inside `Fireworks`. It is shown as long as the component
   still says what the mod wrote; once the game has changed that, the tag shows the game's value.
 - An unbreakable tool keeps the damage it had, and takes none.
+- 1.12.2: a shulker box saved by version 0.6.3 or earlier holds a mark of the layer beside an item the old game did not have. It goes when the box is read, so
+  the box lies with today's equal ones. Limit: a mark inside custom data a mod gave the box goes only when the box was written once more, so until then a
+  storage may keep the two apart. Nothing in the box is lost.
 
 Code: `core/itemdata` (`TagPart` holds the rules for one key, `PlainItemData` the keys), `v1_7_10/bridge/ItemTags1710` and
 `v1_12_2/bridge/ItemTags1122` (the lists of the versions). The game ignores a container's `CustomName` in `BlockEntityTag`: it takes the
@@ -1814,6 +1817,22 @@ ingredients, the fill button, click areas, areas EMI keeps clear, ingredients un
 - EMI's repair pages choose their damage at random, so a plugin that hides one of JEI 4's repair recipes finds none to hide.
 - EMI has no edit mode: `Config.isEditModeEnabled` stays false.
 
+### Item groups in EMI (Reliable EMI)
+
+Reliable EMI folds a group of items into one entry of EMI's list; its groups are JSON files of a resource pack. With EMI and Reliable EMI installed, the
+layer adds such a pack for the groups the old side names, when EMI builds its list (`compat/emi/ItemGroupsPack`):
+
+- `config/NEI/collapsibleitems.cfg` in the format of the later NEI versions: one filter per line, `; {"unlocalizedName": ...}` before a line names its group, `#`
+  starts a comment. The filters follow NEI's parser (`ItemStackFilterParser`): it cuts a line at every `|`, also inside an `r/.../` pattern. A filter that
+  cannot be used, or that asks for a place a list does not have, costs only its own group.
+- groups a 1.7.10 mod registers through `codechicken.nei.CollapsibleItems`.
+
+The layer finds no groups by itself: without these, EMI's list shows every item, as JEI's does. An addon can find more (`LegacyItemGroups`, see
+[Addon API](Addon-API.md)); Legacy Connector Extras does, as `item_groups`.
+
+Reliable EMI matches items by id and not by their data, so all stacks of one item go into the same group. A player can turn each group off in Reliable EMI's
+settings. Without Reliable EMI nothing of this is added. JEI has no such groups.
+
 ## Add-ons of one version on a mod of another
 
 An add-on made for 1.12.2 can run on the 1.7.10 build of its mod (and the other way round) when every member it calls is there in some shape
@@ -1874,6 +1893,11 @@ the Twitch screens are left out.
 - **Own content on a copy's switch:** with Biomes O' Plenty or Witchery the switches of stripped logs, fences, doors, signs, boats and so on also add the
   mod's forms of those woods, and the barrel's adds the cooper's mallet and, with Iron Chest, metal barrels. There the loader leaves the switch on
   (`backport-own.tsv`) and the mod's copies stand for the game's blocks. Mallet and barrel upgrade work on the game's barrel (`BackportBarrels`).
+- The thirteen blocks 1.12.2 made of its class `Block` itself (gold block, cobblestone, end stone...) have one state without a property (`Vanilla1122.PLAIN`), so a state's text is the
+  bare name (`minecraft:gold_block`), as mods save it and packs write it. Forge Multipart's parts saved with an
+  earlier text (`minecraft:glass[meta=0]`, up to 0.6.3 that of most vanilla blocks) are read on as the state of that metadata (`MultipartSaves1122`). The same holds for
+  states mods keep through `NBTUtil` (painted blocks, facades), in structure templates, and for mods that ask the block's container for each saved property by its name (Chisels & Bits): `EarlierMeta1122`.
+  A part whose material no mod knows looks like the first material, as in the old mod, but keeps its name through saves (1.7.10 and 1.12.2, `MultipartUnknownMaterials`).
 - **Server and client** compare the key while connecting; when it differs the player reads which key it is and the server's value.
 
 Limits:

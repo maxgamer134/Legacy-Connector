@@ -223,12 +223,14 @@ public final class OwnMethods {
         }
     }
 
+    static boolean isPublic(Sig s, String name, Class<?>... params) {
+        if (!Modifier.isPublic(s.access) || !s.name.equals(name) || s.count() != params.length) return false;
+        for (int i = 0; i < params.length; i++) if (!s.takes(i, params[i])) return false;
+        return true;
+    }
+
     private static boolean declaresPublic(Class<?> owner, boolean instanceOnly, String name, Class<?>... params) {
-        Predicate<Sig> wanted = s -> {
-            if (!Modifier.isPublic(s.access) || instanceOnly && s.isStatic() || !s.name.equals(name) || s.count() != params.length) return false;
-            for (int i = 0; i < params.length; i++) if (!s.takes(i, params[i])) return false;
-            return true;
-        };
+        Predicate<Sig> wanted = s -> !(instanceOnly && s.isStatic()) && isPublic(s, name, params);
         // the class file first: reflection would ask the loader for the type that failed again (a second line of the loader's in the log). Reflection
         // then finds what a mixin added
         for (Sig s : ofFile(owner)) if (wanted.test(s)) return true;

@@ -230,7 +230,12 @@ public final class LegacyFormatPacks {
 
         private static void add(Map<String, String> out, String raw) {
             String modern = modernAssetPath(raw);
-            if (modern != null) out.putIfAbsent(modern, raw);
+            if (modern == null) return;
+            out.putIfAbsent(modern, raw);
+            // a folder with a dot is served under both names, as the mod's own files are (the loader's LegacyResourceConverter.plainFolder)
+            int end = modern.indexOf('/', "assets/".length());
+            String ns = modern.substring("assets/".length(), end);
+            if (ns.indexOf('.') >= 0) out.putIfAbsent("assets/" + ns.replace('.', '_') + modern.substring(end), raw);
         }
 
         private synchronized ZipFile zip() throws IOException {

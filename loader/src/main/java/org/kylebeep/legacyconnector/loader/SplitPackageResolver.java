@@ -91,11 +91,12 @@ public final class SplitPackageResolver {
         Set<String> out = new HashSet<>();
         for (Path archive : nativeModArchives) {
             try (ZipFile zip = new ZipFile(archive.toFile())) {
+                ZipEntry carried = CarriedMods.entry(zip); // the mod itself, where the archive only wraps it
                 Enumeration<? extends ZipEntry> entries = zip.entries();
                 while (entries.hasMoreElements()) {
                     ZipEntry e = entries.nextElement();
                     String n = e.getName();
-                    if (!n.endsWith(".jar") || !(n.startsWith("META-INF/jarjar/") || n.startsWith("META-INF/jars/"))) continue;
+                    if (!n.endsWith(".jar") || !(n.startsWith("META-INF/jarjar/") || n.startsWith("META-INF/jars/") || carried != null && n.equals(carried.getName()))) continue;
                     try (var in = new java.util.zip.ZipInputStream(zip.getInputStream(e))) {
                         nestedPackages(in, out, 0);
                     }

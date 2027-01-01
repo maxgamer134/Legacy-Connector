@@ -31,6 +31,11 @@ final class IsbrhQuads {
 
     /** The quads {@code from} (inclusive) to {@code to} (exclusive) only: quads of several blocks in one capture. */
     static List<BakedQuad> bake(RenderContext.Capture capture, int from, int to, int bx, int by, int bz, TextureAtlasSprite sprite) {
+        return bake(capture, from, to, bx, by, bz, sprite, true);
+    }
+
+    /** {@code sheets}: whether a quad's UVs may lie in a 1.4.7 sprite sheet. Those of cracks do not, whatever sheet is bound, and the game lays its own over them. */
+    static List<BakedQuad> bake(RenderContext.Capture capture, int from, int to, int bx, int by, int bz, TextureAtlasSprite sprite, boolean sheets) {
         LAST.set(capture);
         List<BakedQuad> out = new ArrayList<>(to - from);
         for (int q = from; q < to; q++) {
@@ -38,7 +43,7 @@ final class IsbrhQuads {
             // 1.4.7: the renderer bound a sprite sheet image and its UVs are positions in that image; they go to the tile the pack cut from it
             TextureAtlasSprite quadSprite = sprite;
             float[] tile = null; // {column, row, tile sprite u0, u1, v0, v1}
-            String sheet = capture.sheet(q);
+            String sheet = sheets ? capture.sheet(q) : null;
             if (sheet != null) {
                 if (UNMAPPED.add("sheet:" + sheet)) org.slf4j.LoggerFactory.getLogger("LegacyConnector/ISBRH").info("A renderer draws quads with the 1.4.7 sheet {}", sheet);
                 var whole = wholeSprite(sheet);
@@ -268,12 +273,13 @@ final class IsbrhQuads {
 
     /**
      * The light baked into a corner of brightness {@code light}. {@code world}: it is the world's own light passed through
-     * (getMixedBrightnessForBlock); {@code inside}: the renderer drew the face itself and it does not lie on the block's side; {@code flat}: it drew the
+     * (getMixedBrightnessForBlock); none at all (a lamp without power) is a light of the renderer's own like any other dim one.
+     * {@code inside}: the renderer drew the face itself and it does not lie on the block's side; {@code flat}: it drew the
      * face itself, so its light is no mix of the places around.
      */
     static int cornerLight(int light, boolean world, boolean inside, boolean flat) {
         // a light of the renderer's own, short of full and without the sky's: 1.7.10 drew the face with that alone, by day too
-        if (flat && !world && light > 0 && light < 0xF0 && (inside || light >= 0xA0)) return OwnLight.of(light);
+        if (flat && !world && light >= 0 && light < 0xF0 && (inside || light >= 0xA0 || light == 0)) return OwnLight.of(light);
         // the modern pipeline lights only a face on the block's side with the light of the place in front of it. One inside the block gets the light of
         // the block's own place, which is none in an opaque block: the uneven stone rim of ChromatiCraft's geode ores was black, where 1.7.10 drew it
         // with the light of the place beside, which its renderer had set

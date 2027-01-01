@@ -1307,12 +1307,12 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     }
 
     /**
-     * Waits for a chunk that a tile entity reads in its own tick, where {@link org.kylebeep.legacyconnector.v1_7_10.bridge.TileTickReads} says so. False
+     * Waits for a chunk that a tile entity reads in its own tick, where {@link org.kylebeep.legacyconnector.core.TileTickReads} says so. False
      * when this read does not wait; the chunk is not ready then.
      */
     private static boolean mcc$tileWaits(ServerLevel sl, int cx, int cz) {
-        if (!org.kylebeep.legacyconnector.v1_7_10.bridge.TileTickReads.waits(sl, cx, cz)) return false;
-        return org.kylebeep.legacyconnector.v1_7_10.bridge.TileTickReads.await(cx, cz, () -> mcc$loadNow(sl, cx, cz) != null);
+        if (!org.kylebeep.legacyconnector.core.TileTickReads.waits(sl, cx, cz)) return false;
+        return org.kylebeep.legacyconnector.core.TileTickReads.await(sl, cx, cz, () -> mcc$loadNow(sl, cx, cz) != null);
     }
 
     /** Whether a chunk can be read, after waiting for it if this is a tile entity's own tick and the chunk is one it waits for. */
@@ -1564,7 +1564,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         if (y < level.getMinBuildHeight() || !level.getServer().isSameThread()) return null;
         var chunk = org.kylebeep.legacyconnector.core.ReadyChunks.now(level, x >> 4, z >> 4); // looked up once: the level's own read would ask for it again
         if (chunk == null) {
-            if (MCC_LOAD_ON_READ.get() == Boolean.TRUE || org.kylebeep.legacyconnector.v1_7_10.bridge.TileTickReads.waits(level, x >> 4, z >> 4)) return null;
+            if (MCC_LOAD_ON_READ.get() == Boolean.TRUE || org.kylebeep.legacyconnector.core.TileTickReads.waits(level, x >> 4, z >> 4)) return null;
             chunk = org.kylebeep.legacyconnector.core.ReadyChunks.atHand(level, x >> 4, z >> 4); // one that is on its way out, or only read yet, is read where it is
             if (chunk == null) return Blocks.AIR.defaultBlockState();
         }

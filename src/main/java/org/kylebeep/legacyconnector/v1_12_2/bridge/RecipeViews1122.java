@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Set;
 import legacyconnector.v1_12_2.net.minecraft.item.crafting.IRecipe;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
 import org.kylebeep.legacyconnector.core.Ids;
@@ -39,6 +40,27 @@ public final class RecipeViews1122 {
         if (name == null || !out.isEmpty()) return out;
         add(out, UnitIds1122.modernModId(name.getNamespace()), Ids.normalizePath(name.getPath()).replace('/', '_') + "_code");
         add(out, UnitIds1122.own(name.getNamespace()), name.getPath());
+        return out;
+    }
+
+    /** The recipe as the running game has it, or null: one made in code has another name there than in the 1.12.2 registry. */
+    public static RecipeHolder<?> holder(RecipeManager manager, IRecipe recipe) {
+        if (manager == null || recipe == null) return null;
+        for (ResourceLocation id : idsOf(recipe)) {
+            var holder = manager.byKey(id).orElse(null);
+            if (holder != null) return holder;
+        }
+        return null;
+    }
+
+    /** {@link #holder} of each; what the game does not have is left out. */
+    public static List<RecipeHolder<?>> holders(RecipeManager manager, Iterable<? extends IRecipe> recipes) {
+        List<RecipeHolder<?>> out = new ArrayList<>();
+        if (recipes == null) return out;
+        for (IRecipe recipe : recipes) {
+            var holder = holder(manager, recipe);
+            if (holder != null) out.add(holder);
+        }
         return out;
     }
 
