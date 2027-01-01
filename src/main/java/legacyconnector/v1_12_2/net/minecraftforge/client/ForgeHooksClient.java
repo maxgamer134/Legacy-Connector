@@ -400,8 +400,16 @@ public class ForgeHooksClient {
     }
 
     public static boolean shouldCauseBlockBreakReset(legacyconnector.v1_12_2.net.minecraft.item.ItemStack from, legacyconnector.v1_12_2.net.minecraft.item.ItemStack to) {
-        if (from == null || to == null || from.isEmpty() || to.isEmpty()) return from != to;
-        return from.getItem() != to.getItem() || from.mcc$rawDamage() != to.mcc$rawDamage();
+        return from.getItem().shouldCauseBlockBreakReset(from, to);
+    }
+
+    /** Whether the first person hand goes down for a changed stack ({@code slot} -1: the off hand): the question the game's own hand renderer asks. */
+    public static boolean shouldCauseReequipAnimation(legacyconnector.v1_12_2.net.minecraft.item.ItemStack from, legacyconnector.v1_12_2.net.minecraft.item.ItemStack to, int slot) {
+        var shown = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.toModernLive(from);
+        var held = from == to ? shown : org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.toModernLive(to);
+        Boolean said = org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesR8A1122.REEQUIP.listed()
+                ? org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesR8A1122.reequip(shown, held, slot) : null;
+        return said != null ? said : net.neoforged.neoforge.client.ClientHooks.shouldCauseReequipAnimation(shown, held, slot);
     }
 
     // ------------------------------------------------------------------ area R2b: hooks that post Forge's client events

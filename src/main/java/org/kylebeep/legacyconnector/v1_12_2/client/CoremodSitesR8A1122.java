@@ -134,6 +134,30 @@ public final class CoremodSitesR8A1122 {
         }
     }
 
+    /**
+     * ForgeHooksClient.shouldCauseReequipAnimation, its whole body replaced: the hooks answer whether a hand goes down (true) or comes up. The other half of
+     * {@link #EMPTY_HAND}: a mod that lets an empty off hand be drawn keeps it lowered here until it is wanted (Forge's own answer for two empty stacks is
+     * false, the hand comes up). Listed by the first call left out, {@code getItem} of the shown stack. 1.21: the two questions of ItemInHandRenderer.tick.
+     * Values: the stack shown, the stack held, the slot (-1 for the off hand).
+     */
+    public static final Site REEQUIP = CoremodSites.site("first person hand lowered (1.12.2)", new Class<?>[] {ITEM_STACK, ITEM_STACK, int.class},
+            "net/minecraftforge/client/ForgeHooksClient.shouldCauseReequipAnimation(Lnet/minecraft/item/ItemStack;Lnet/minecraft/item/ItemStack;I)Z"
+                    + "#replace:func_77973_b()Lnet/minecraft/item/Item;").returns(boolean.class);
+
+    /** {@link #REEQUIP}: the hooks' answer, or null when none answered (the game's own method is asked then). */
+    public static Boolean reequip(net.minecraft.world.item.ItemStack shown, net.minecraft.world.item.ItemStack held, int slot) {
+        if (!REEQUIP.active()) return null;
+        try {
+            return REEQUIP.answersOr(said -> said, org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.view(shown),
+                    org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.view(held), slot);
+        } catch (RuntimeException | LinkageError e) {
+            failed("first person hand lowered", e);
+            return null;
+        } finally {
+            org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.flushViews();
+        }
+    }
+
     /** GuiSleepMP.wakeFromSleep, last thing (the leave-bed request was sent): the hooks run. No values. */
     public static final Site SLEEP_CANCELLED = CoremodSites.site("leave bed button (1.12.2)", new Class<?>[0], MC + "client/gui/GuiSleepMP.func_146418_g()V#tail");
 

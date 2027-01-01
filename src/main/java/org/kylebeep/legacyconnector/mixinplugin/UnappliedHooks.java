@@ -56,6 +56,37 @@ final class UnappliedHooks {
         return null;
     }
 
+    /**
+     * Whether the run time calls the handler at the same place of the modern game ({@code mixin-hooks.txt}, written by the loader's VanillaMixinHooks). A hook
+     * on a call an old class of the layer no longer makes, such as the sky, the rain and the snow of 1.12.2's renderers, is asked there, and only there.
+     * {@code rows}: that list's lines.
+     */
+    static boolean carried(String[] hook, java.util.Collection<String> rows) {
+        String mixin = hook[1].replace('.', '/'), named = plain(hook[3]);
+        for (String row : rows) {
+            String[] columns = row.split("\t", -1);
+            if (columns.length < 3 || !columns[1].equals(mixin)) continue;
+            String handler = plain(columns[2].startsWith("at$") ? columns[2].substring(3) : columns[2]);
+            if (named.equals(handler) || named.endsWith("$" + handler)) return true; // Mixin puts the mod's id before the name
+        }
+        return false;
+    }
+
+    /** The lines of this launch's {@code mixin-hooks.txt}. */
+    static List<String> carriedRows() {
+        List<String> rows = new ArrayList<>();
+        for (String file : System.getProperty("legacyconnector.coremodHooks", "").split(java.util.regex.Pattern.quote(java.io.File.pathSeparator))) {
+            if (!file.endsWith("mixin-hooks.txt")) continue;
+            try {
+                var path = java.nio.file.Path.of(file);
+                if (java.nio.file.Files.isRegularFile(path)) rows.addAll(java.nio.file.Files.readAllLines(path));
+            } catch (java.io.IOException | java.nio.file.InvalidPathException e) {
+                // not readable: every hook without a caller stays counted
+            }
+        }
+        return rows;
+    }
+
     /** The handler's name without what the layer's wrappers add to it. */
     static String plain(String handler) {
         int at = handler.indexOf("$mcc");

@@ -671,7 +671,9 @@ public final class LegacyMixinPlugin implements IMixinConfigPlugin {
                     ids == null || ids.isEmpty() ? hook[1] : new java.util.TreeSet<>(ids).first(), hook[1] + ": " + hook[2],
                     "the lambda cannot be told from the others in this NeoForge build");
         }
+        List<String> carried = UnappliedHooks.LOST.isEmpty() ? List.of() : UnappliedHooks.carriedRows();
         for (String[] hook; (hook = UnappliedHooks.LOST.poll()) != null; ) {
+            if (UnappliedHooks.carried(hook, carried)) continue;
             URL url = contextClassLoader().getResource(hook[0]);
             Set<String> ids = url == null ? null : Extension.modIdsByRoot.get(root(url.toString(), hook[0]));
             String owner = ids == null || ids.isEmpty() ? hook[1] : new java.util.TreeSet<>(ids).first();

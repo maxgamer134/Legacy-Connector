@@ -63,6 +63,18 @@ class CoremodPlaces1122Test {
         check((CoremodSites.Site) org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesPictures1122.class.getField(site).get(null), key, offered, answer);
     }
 
+    /** Whether a hand goes down is asked of the hook in ForgeHooksClient, and whether an empty one is drawn of the hook in ItemRenderer: the two belong together. */
+    @org.junit.jupiter.api.Test
+    void theHandPlacesTakeTheHooks() throws Exception {
+        var place = org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesR8A1122.REEQUIP;
+        assertEquals(List.of("net/minecraftforge/client/ForgeHooksClient.shouldCauseReequipAnimation(Lnet/minecraft/item/ItemStack;Lnet/minecraft/item/ItemStack;I)Z"
+                + "#replace:func_77973_b()Lnet/minecraft/item/Item;"), Arrays.asList((String[]) read(place, "keys")));
+        assertEquals(List.of("ItemStack", "ItemStack", "int"), Arrays.stream((Class<?>[]) read(place, "offered")).map(Class::getSimpleName).toList());
+        assertEquals(boolean.class, read(place, "result"));
+        check(org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesR8A1122.EMPTY_HAND, "client/renderer/ItemRenderer.func_187457_a(Lnet/minecraft/client/entity/"
+                + "AbstractClientPlayer;FFLnet/minecraft/util/EnumHand;FLnet/minecraft/item/ItemStack;F)V#after:iload 8", "boolean ItemStack", "boolean");
+    }
+
     /** A hook that keeps a slot locked is asked for the clicks in the game's own windows and for the drop key too. */
     @ParameterizedTest
     @CsvSource(delimiter = '|', value = {
