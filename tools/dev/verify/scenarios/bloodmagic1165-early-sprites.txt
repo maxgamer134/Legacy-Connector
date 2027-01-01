@@ -1,5 +1,6 @@
 # Blood Magic for 1.16 asks the block atlas for its sprites in TextureStitchEvent.Pre, on the first load before the atlas is stitched. Up to 1.20.1 the answer
-# was null there and the handler went on; the next stitch gave it the sprites.
+# was null there and the handler went on. It asks the atlas of every stitch event, and the old loop posted the block atlas first and the chests', beds' and signs' after
+# it, which do not have these sprites: on a reload the mod is left with the missing sprite, as in the original (StitchOrder1182).
 mods: 1.16.5 BloodMagic-1.16.4-3.1.13-39
 mods: 1.16.5 Patchouli-1.16.4-53.3
 world: minecraft:flat
@@ -17,7 +18,7 @@ wait 60
 shot altar-and-runes
 js mc.reloadResourcePacks(); 1
 wait 200
-expect within 60 ^beacon minecraft:block/beacon glowstone minecraft:block/glowstone$ :: (function(){var C=Java.type('wayoftime.bloodmagic.util.handler.event.ClientHandler');function n(s){return s==null?'none':''+s.contents().name();}return 'beacon '+n(C.beacon)+' glowstone '+n(C.glowstone);})()
+expect within 60 ^beacon minecraft:missingno glowstone minecraft:missingno$ :: (function(){var C=Java.type('wayoftime.bloodmagic.util.handler.event.ClientHandler');function n(s){return s==null?'none':''+s.contents().name();}return 'beacon '+n(C.beacon)+' glowstone '+n(C.glowstone);})()
 shot after-the-reload
 reload
 wait 60
