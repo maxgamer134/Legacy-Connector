@@ -165,6 +165,30 @@ class SimpleChannelLoginTest {
         assertArrayEquals(wire, ((RawChannels.WireBytes) packet.payload()).wireBytes());
     }
 
+    /**
+     * A mod that splits large messages gives the encoder a buffer with a number of its own in front; the encoder takes that number away, writes the message
+     * and reads the index back from the front, to write the header of the first part.
+     */
+    @Test
+    void anEncoderFindsTheIndexInFrontOfItsMessage() {
+        SimpleChannel ch = channel("split");
+        int[] read = new int[2];
+        ch.messageBuilder(Sync.class, 7).encoder((m, b) -> {
+            read[0] = b.readInt();
+            b.discardReadBytes();
+            b.writeInt(m.value);
+            read[1] = b.readUnsignedByte();
+            b.setIndex(0, 0);
+            b.writeByte(read[1]);
+            b.writeShort(2);
+        }).decoder(b -> new Sync(b.readInt())).consumerMainThread(SimpleChannelLoginTest::noop).add();
+        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+        buf.writeInt(1234);
+        ch.encodeMessage(new Sync(5), buf);
+        assertArrayEquals(new int[] {1234, 7}, read);
+        assertArrayEquals(new byte[] {7, 0, 2}, ((RawChannels.WireBytes) RawChannels.fromWire(ch.getName(), buf)).wireBytes());
+    }
+
     @Test
     void encodeMessageAnswersTheLoginIndex() {
         SimpleChannel ch = channel("encoded_login");
