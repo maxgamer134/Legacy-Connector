@@ -1085,7 +1085,7 @@ public final class CoremodSitesWorld {
         if (legacy == null) return true;
         var updated = legacyconnector.v1_7_10.net.minecraft.server.management.PlayerManager.MCC_UPDATED;
         updated.set(Boolean.FALSE);
-        Object[] a = PLAYER_CHUNKS.answer(new legacyconnector.v1_7_10.net.minecraft.server.management.PlayerManager(level), legacy);
+        Object[] a = PLAYER_CHUNKS.answer(((legacyconnector.v1_7_10.net.minecraft.world.WorldServer) legacyconnector.v1_7_10.net.minecraft.world.World.mcc$wrap(level)).getPlayerManager(), legacy);
         boolean ran = updated.get();
         updated.set(Boolean.FALSE);
         return a == null || ran;

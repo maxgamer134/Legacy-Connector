@@ -11,7 +11,7 @@ import net.minecraft.world.item.ItemStack;
  */
 public final class ActingHand {
     /** {@code slot}: the one selected when the code began; a mod may select another. */
-    private record Acting(Player player, InteractionHand hand, int slot) {}
+    private record Acting(Player player, InteractionHand hand, int slot, boolean oneHanded) {}
 
     private static final ThreadLocal<Acting> NOW = new ThreadLocal<>();
 
@@ -20,7 +20,7 @@ public final class ActingHand {
     /** Runs an item's own code, called for what {@code player} holds in {@code hand}. */
     public static <T> T with(Player player, InteractionHand hand, Supplier<T> code) {
         Acting before = NOW.get();
-        NOW.set(new Acting(player, hand, player == null ? -1 : player.getInventory().selected));
+        NOW.set(new Acting(player, hand, player == null ? -1 : player.getInventory().selected, false));
         try {
             return code.get();
         } finally {
@@ -32,6 +32,11 @@ public final class ActingHand {
     /** The hand that holds this very stack; the main hand when it is in neither. */
     public static InteractionHand holding(Player player, ItemStack stack) {
         return player.getMainHandItem() != stack && player.getOffhandItem() == stack ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
+    }
+
+    /** The hand of the item {@code player} uses for a while (a bow, food); at the very start the one that holds {@code stack}. */
+    public static InteractionHand using(Player player, ItemStack stack) {
+        return player.isUsingItem() ? player.getUsedItemHand() : holding(player, stack);
     }
 
     /** The hand a mod means that empties the hand of {@code player}; {@code usedUp} is the stack it is about, null when the mod does not say. */
@@ -53,6 +58,34 @@ public final class ActingHand {
     public static int offSlot(Player player) {
         Acting now = NOW.get();
         return now != null && player != null && now.player() == player && now.hand() == InteractionHand.OFF_HAND ? now.slot() : -1;
+    }
+
+    /** Whether the code of this thread runs for an item in the off hand. */
+    public static boolean offHandActs() {
+        Acting now = NOW.get();
+        return now != null && now.hand() == InteractionHand.OFF_HAND;
+    }
+
+    /**
+     * A handler of a mod that knows one hand (1.8.9) begins in an event about the off hand's item; handlers of 1.9 and newer get the same event and know both.
+     *
+     * @return what {@link #leaveOneHanded} takes back, null when the event is about no item in the off hand
+     */
+    public static Object enterOneHanded() {
+        Acting now = NOW.get();
+        if (now == null || now.slot() > -2) return null;
+        NOW.set(new Acting(now.player(), now.hand(), now.slot(), true));
+        return now;
+    }
+
+    public static void leaveOneHanded(Object entered) {
+        NOW.set((Acting) entered);
+    }
+
+    /** {@link #offSlot} for the 1.12.2 classes, which mods of both kinds use: only while a handler of a mod that knows one hand runs. */
+    public static int oneHandedSlot(Player player) {
+        Acting now = NOW.get();
+        return now != null && now.oneHanded() ? offSlot(player) : -1;
     }
 
     /** Whether the held item of {@code player} is the off hand's now ({@link #offSlot}). */

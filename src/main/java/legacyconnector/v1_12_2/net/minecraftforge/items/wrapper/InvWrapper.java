@@ -40,6 +40,10 @@ public class InvWrapper implements IItemHandlerModifiable {
     @Override
     public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
         if (stack.isEmpty()) return ItemStack.EMPTY;
+        if (inv instanceof legacyconnector.v1_12_2.net.minecraft.entity.player.InventoryPlayer player) {
+            ItemStack rest = player.mcc$insertUsedUp(slot, stack, simulate);
+            if (rest != null) return rest;
+        }
         ItemStack inSlot = inv.getStackInSlot(slot);
         if (!inSlot.isEmpty()) {
             if (inSlot.getCount() >= Math.min(inSlot.getMaxStackSize(), getSlotLimit(slot))) return stack;
