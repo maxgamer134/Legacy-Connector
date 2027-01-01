@@ -51,6 +51,29 @@ var FV = (function () {
         } catch (e) { return "unknown " + e; }
     }
     function light(H) { return H.lastBrightnessX + "/" + H.lastBrightnessY + " unit " + H.lightmapTexUnit; }
+    // the light's tile once more, and the light set back only when everything is drawn
+    function drawLate(gui) {
+        var RC = Java.type("org.kylebeep.legacyconnector.v1_7_10.client.RenderContext"), G = Java.type("legacyconnector.v1_7_10.org.lwjgl.opengl.GL11");
+        var H = Java.type("legacyconnector.v1_7_10.net.minecraft.client.renderer.OpenGlHelper"), x = H.lastBrightnessX, y = H.lastBrightnessY;
+        gui.flush();
+        RC.beginGui(gui);
+        try {
+            [0x0B71, 0x0B44, 0x0B50, 0x0B60, 0x0BC0, 0x0BE2].forEach(function (c) { G.glDisable(c); });
+            G.glEnable(0x0DE1);
+            H.setLightmapTextureCoords(H.lightmapTexUnit, 120, 60);
+            LP.use(programs.old[2]);
+            G.glBegin(7);
+            G.glVertex3f(128, 60, 0); G.glVertex3f(128, 92, 0); G.glVertex3f(160, 92, 0); G.glVertex3f(160, 60, 0);
+            G.glEnd();
+            gui.flush();
+            told += ", late " + light(H);
+        } finally {
+            LP.use(0);
+            RC.end();
+            gui.flush();
+            H.setLightmapTextureCoords(H.lightmapTexUnit, x, y);
+        }
+    }
     function drawOld(gui) {
         var RC = Java.type("org.kylebeep.legacyconnector.v1_7_10.client.RenderContext"), G = Java.type("legacyconnector.v1_7_10.org.lwjgl.opengl.GL11");
         var H = Java.type("legacyconnector.v1_7_10.net.minecraft.client.renderer.OpenGlHelper"), x = H.lastBrightnessX, y = H.lastBrightnessY;
@@ -93,6 +116,7 @@ var FV = (function () {
             gui.flush();
             drawNew(w, h);
             drawOld(gui);
+            drawLate(gui);
             target.bindWrite(true);
             var im = Java.type("net.minecraft.client.Screenshot").takeScreenshot(target);
             var say = function (x, y) { var c = im.getPixelRGBA(x | 0, y | 0); return (c & 255) + " " + ((c >> 8) & 255) + " " + ((c >> 16) & 255); };
@@ -100,7 +124,7 @@ var FV = (function () {
                 out = ["new", "old"].map(function (kind, k) {
                     return kind + " " + READS.map(function (r, i) { return r[0] + " " + (k ? say((24 + i * 40) * scale, 76 * scale) : say(24 + i * 40, h - 25)); }).join(", ");
                 }).join("; ");
-                Java.type("org.slf4j.LoggerFactory").getLogger("FirstValues").info(out + "; " + told);
+                told += ", late tile " + say(144 * scale, 76 * scale);
                 var dir = mc.gameDirectory.toPath().resolve("control/out");
                 if (Java.type("java.nio.file.Files").isDirectory(dir)) im.writeToFile(dir.resolve("first-values.png"));
             } finally { im.close(); }
@@ -108,5 +132,5 @@ var FV = (function () {
     }
     Java.type("net.neoforged.neoforge.common.NeoForge").EVENT_BUS.addListener(Java.type("net.neoforged.bus.api.EventPriority").LOWEST, false,
             Java.type("net.neoforged.neoforge.client.event.RenderGuiEvent$Post").class, function (e) { if (asked && out == "not run") step(e.getGuiGraphics()); });
-    return { read: function () { asked = true; return out; }, again: function () { out = "not run"; asked = false; return "again"; } };
+    return { told: function () { return "TOLD " + told; }, read: function () { asked = true; return out; }, again: function () { out = "not run"; asked = false; return "again"; } };
 })();
