@@ -1,0 +1,7 @@
+{"suite": "waveb-tc-drive",
+ "jars": [
+  {"line": ["1.7.10", "Traincraft-4.4.1_020-CE_7.1"], "file": "Traincraft-4.4.1_020-CE_7.1.jar", "project": "curseforge", "version": "5083289", "size": 147988475, "sha1": "ddd8b1ca9ebf8d3b9f28926f6c24357756986de6", "sha512": "ed605f303f8490d44bc4b501dc36f2e2398d4d0302399cc5d0b458902e6d5844b1c6a914ca846a34a7f66af8ba466aa661c36caa47d33bb0a5987269ae952d8b", "url": "https://mediafilez.forgecdn.net/files/5083/289/Traincraft-4.4.1_020-CE_7.1.jar"},
+  {"line": [".", "jei-1.21.1-neoforge-19.76"], "file": "jei-1.21.1-neoforge-19.76.1.484.jar", "project": "u6dRKJwZ", "version": "Eynzc0hl", "size": 7104181, "sha1": "fddcd847175d82282d6f406c9efa3ff1a95b71de", "sha512": "ba1534370217b888f4cec4381139029745ff99339fe8b0a787c10d9aa1544d178fa621766a26b01a4ea6503a249e1a3ae20275de5787aa107dff4ac007d9a9e8", "url": "https://cdn.modrinth.com/data/u6dRKJwZ/versions/Eynzc0hl/jei-1.21.1-neoforge-19.76.1.484.jar"},
+  {"line": [".", "mezz_config-1.21.1-neoforge-0.7.5"], "file": "mezz_config-1.21.1-neoforge-0.7.5-standalone.jar", "project": "7tEfOcA7", "version": "sCHar43R", "size": 347842, "sha1": "1f009379db13587a1532bef8c2b5cd50dd36d593", "sha512": "e5fb93eee880265336bfc5335aaf1cb85b190ec2f968410fdc0b16734cced01dc4952a7cbbeb41009a287eaf43d1587c63f13dde5dab24d9ba3151c011a3fb5a", "url": "https://cdn.modrinth.com/data/7tEfOcA7/versions/sCHar43R/mezz_config-1.21.1-neoforge-0.7.5-standalone.jar"}
+ ],
+ "missing": []}

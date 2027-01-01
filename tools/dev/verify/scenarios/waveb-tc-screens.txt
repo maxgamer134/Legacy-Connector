@@ -1,0 +1,119 @@
+# #105: car screens, the track builder, jukebox, generators, furnaces and workbenches, JEI's recipes and fluids.
+# judge: every screen is whole; JEI's fluids have textures.
+failures: all
+mods: 1.7.10 Traincraft-4.4.1_020-CE_7.1
+mods: . jei-1.21.1-neoforge-19.76
+mods: . mezz_config-1.21.1-neoforge-0.7.5
+world: minecraft:flat
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /gamerule doWeatherCycle false
+cmd /time set 6000
+cmd /gamemode creative @s
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/waveb-tc.js").normalize().toAbsolutePath())); "loaded"
+expect ^LOADED 1 OF 1$ :: L751.loaded(["tc"])
+expect ^NS [a-z] :: "NS "+TC.ns()+" items "+L751.stacks(TC.ns()).length
+cmd /tp @s 0.5 -60 -6 0 20
+expect ^CLEARED :: TC.srv(function(){TC.clear(-14,-8,40,40);return "CLEARED";})
+wait 20
+expect ^LINE 12 :: TC.line(0, 0, 2)
+expect ^SPAWN .* 1 :: TC.spawnOn("Freight Car", 0, 4)
+wait 20
+expect ^CLICK :: TC.click(TC.srv(function(){var a=TC.entities();return String(TC.legacy(a[a.length-1]).getClass().getSimpleName());}), null)
+wait 30
+expect ^SCREEN (?!NONE) :: "SCREEN "+TC.screenName()
+shot gui-freight
+close
+expect ^OFF :: TC.off()
+wait 10
+expect ^LINE 12 :: TC.line(6, 0, 2)
+expect ^SPAWN .* 1 :: TC.spawnOn("Heavy Tender", 6, 4)
+wait 20
+expect ^CLICK :: TC.click(TC.srv(function(){var a=TC.entities();return String(TC.legacy(a[a.length-1]).getClass().getSimpleName());}), null)
+wait 30
+expect ^SCREEN (?!NONE) :: "SCREEN "+TC.screenName()
+shot gui-tender
+close
+expect ^OFF :: TC.off()
+wait 10
+expect ^LINE 12 :: TC.line(12, 0, 2)
+expect ^SPAWN .* 1 :: TC.spawnOn("Tank Wagon", 12, 4)
+wait 20
+expect ^CLICK :: TC.click(TC.srv(function(){var a=TC.entities();return String(TC.legacy(a[a.length-1]).getClass().getSimpleName());}), null)
+wait 30
+expect ^SCREEN (?!NONE) :: "SCREEN "+TC.screenName()
+shot gui-tank
+close
+expect ^OFF :: TC.off()
+wait 10
+expect ^LINE 12 :: TC.line(18, 0, 2)
+expect ^SPAWN .* 1 :: TC.spawnOn("Jukebox", 18, 4)
+wait 20
+expect ^CLICK :: TC.click(TC.srv(function(){var a=TC.entities();return String(TC.legacy(a[a.length-1]).getClass().getSimpleName());}), null)
+wait 30
+expect ^SCREEN (?!NONE) :: "SCREEN "+TC.screenName()
+shot gui-jukebox
+close
+expect ^OFF :: TC.off()
+wait 10
+expect ^LINE 12 :: TC.line(24, 0, 2)
+expect ^SPAWN .* 1 :: TC.spawnOn("Tracks Builder", 24, 4)
+wait 20
+expect ^CLICK :: TC.click(TC.srv(function(){var a=TC.entities();return String(TC.legacy(a[a.length-1]).getClass().getSimpleName());}), null)
+wait 30
+expect ^SCREEN (?!NONE) :: "SCREEN "+TC.screenName()
+shot gui-builder
+close
+expect ^OFF :: TC.off()
+wait 10
+cmd /tp @s -8.5 -60 10 0 20
+expect ^PUT (?!NOITEM|Block.minecraft:air) :: TC.srv(function(){return "PUT "+TC.use("Train Workbench",-12,-60,16,180);})
+expect ^PUT (?!NOITEM|Block.minecraft:air) :: TC.srv(function(){return "PUT "+TC.use("Hearth Furnace",-9,-60,16,180);})
+expect ^PUT (?!NOITEM|Block.minecraft:air) :: TC.srv(function(){return "PUT "+TC.use("Distill",-6,-60,16,180);})
+expect ^PUT (?!NOITEM|Block.minecraft:air) :: TC.srv(function(){return "PUT "+TC.use("Diesel Generator",-3,-60,16,180);})
+expect ^PUT (?!NOITEM|Block.minecraft:air) :: TC.srv(function(){return "PUT "+TC.use("Water Wheel",0,-60,16,180);})
+expect ^PUT (?!NOITEM|Block.minecraft:air) :: TC.srv(function(){return "PUT "+TC.use("Windmill",3,-60,16,180);})
+wait 40
+cmd /tp @s -4.5 -57 9 0 30
+wait 20
+shot tc-blocks
+expect ^OPEN :: TC.srv(function(p){var H=Java.type("net.minecraft.world.InteractionHand").MAIN_HAND,X=-12,V=Java.type("net.minecraft.world.phys.Vec3");p.teleportTo(X+0.5,-60,14);p.setItemInHand(H,Java.type("net.minecraft.world.item.ItemStack").EMPTY);return "OPEN "+p.gameMode.useItemOn(p,p.serverLevel(),p.getItemInHand(H),H,new (Java.type("net.minecraft.world.phys.BlockHitResult"))(new V(X+0.5,-59.5,16),Java.type("net.minecraft.core.Direction").NORTH,new (Java.type("net.minecraft.core.BlockPos"))(X,-60,16),false));})
+wait 30
+shot gui-workbench
+close
+expect ^OPEN :: TC.srv(function(p){var H=Java.type("net.minecraft.world.InteractionHand").MAIN_HAND,X=-9,V=Java.type("net.minecraft.world.phys.Vec3");p.teleportTo(X+0.5,-60,14);p.setItemInHand(H,Java.type("net.minecraft.world.item.ItemStack").EMPTY);return "OPEN "+p.gameMode.useItemOn(p,p.serverLevel(),p.getItemInHand(H),H,new (Java.type("net.minecraft.world.phys.BlockHitResult"))(new V(X+0.5,-59.5,16),Java.type("net.minecraft.core.Direction").NORTH,new (Java.type("net.minecraft.core.BlockPos"))(X,-60,16),false));})
+wait 30
+shot gui-hearth
+close
+expect ^OPEN :: TC.srv(function(p){var H=Java.type("net.minecraft.world.InteractionHand").MAIN_HAND,X=-6,V=Java.type("net.minecraft.world.phys.Vec3");p.teleportTo(X+0.5,-60,14);p.setItemInHand(H,Java.type("net.minecraft.world.item.ItemStack").EMPTY);return "OPEN "+p.gameMode.useItemOn(p,p.serverLevel(),p.getItemInHand(H),H,new (Java.type("net.minecraft.world.phys.BlockHitResult"))(new V(X+0.5,-59.5,16),Java.type("net.minecraft.core.Direction").NORTH,new (Java.type("net.minecraft.core.BlockPos"))(X,-60,16),false));})
+wait 30
+shot gui-distil
+close
+expect ^OPEN :: TC.srv(function(p){var H=Java.type("net.minecraft.world.InteractionHand").MAIN_HAND,X=-3,V=Java.type("net.minecraft.world.phys.Vec3");p.teleportTo(X+0.5,-60,14);p.setItemInHand(H,Java.type("net.minecraft.world.item.ItemStack").EMPTY);return "OPEN "+p.gameMode.useItemOn(p,p.serverLevel(),p.getItemInHand(H),H,new (Java.type("net.minecraft.world.phys.BlockHitResult"))(new V(X+0.5,-59.5,16),Java.type("net.minecraft.core.Direction").NORTH,new (Java.type("net.minecraft.core.BlockPos"))(X,-60,16),false));})
+wait 30
+shot gui-dieselgen
+close
+inv
+wait 10
+expect ^JEI [1-9] :: (function(){var rt=Java.type("mezz.jei.common.Internal").getJeiRuntime(),o=[];rt.getRecipeManager().createRecipeCategoryLookup().get().toList().forEach(function(c){if(String(c.getRecipeType().getUid()).indexOf("minecraft:")!==0)o.push(String(c.getTitle().getString())+"="+rt.getRecipeManager().createRecipeLookup(c.getRecipeType()).get().count());});TC.say("JEICATS "+o.join("; "));return "JEI "+o.length;})()
+expect ^FOCUSED :: (function(){var rt=Java.type("mezz.jei.common.Internal").getJeiRuntime(),R=Java.type("mezz.jei.api.recipe.RecipeIngredientRole"),T=Java.type("mezz.jei.api.constants.VanillaTypes").ITEM_STACK;var s=TC.one("Diesel Canister");rt.getRecipesGui().show(rt.getJeiHelpers().getFocusFactory().createFocus(R.OUTPUT,T,s));return "FOCUSED";})()
+wait 30
+shot jei-diesel
+expect ^FOCUSED :: (function(){var rt=Java.type("mezz.jei.common.Internal").getJeiRuntime(),R=Java.type("mezz.jei.api.recipe.RecipeIngredientRole"),T=Java.type("mezz.jei.api.constants.VanillaTypes").ITEM_STACK;var s=TC.one("Small Steam Locomotive");var l=rt.getRecipesGui();l.show(rt.getJeiHelpers().getFocusFactory().createFocus(R.OUTPUT,T,s));return "FOCUSED";})()
+wait 30
+shot jei-loco
+close
+expect ^SHOWN :: (function(){var rt=Java.type("mezz.jei.common.Internal").getJeiRuntime(),p=null;rt.getRecipeManager().createRecipeCategoryLookup().get().toList().forEach(function(c){if(String(c.getTitle().getString()).indexOf("Workbench")>=0)p=c;});if(p===null)return "NOCAT Workbench";rt.getRecipesGui().showTypes(java.util.Arrays.asList(p.getRecipeType()));return "SHOWN "+p.getTitle().getString();})()
+wait 30
+shot jei-workbench
+expect ^SHOWN :: (function(){var rt=Java.type("mezz.jei.common.Internal").getJeiRuntime(),p=null;rt.getRecipeManager().createRecipeCategoryLookup().get().toList().forEach(function(c){if(String(c.getTitle().getString()).indexOf("Hearth")>=0)p=c;});if(p===null)return "NOCAT Hearth";rt.getRecipesGui().showTypes(java.util.Arrays.asList(p.getRecipeType()));return "SHOWN "+p.getTitle().getString();})()
+wait 30
+shot jei-hearth
+expect ^SHOWN :: (function(){var rt=Java.type("mezz.jei.common.Internal").getJeiRuntime(),p=null;rt.getRecipeManager().createRecipeCategoryLookup().get().toList().forEach(function(c){if(String(c.getTitle().getString()).indexOf("Distill")>=0)p=c;});if(p===null)return "NOCAT Distill";rt.getRecipesGui().showTypes(java.util.Arrays.asList(p.getRecipeType()));return "SHOWN "+p.getTitle().getString();})()
+wait 30
+shot jei-distill
+expect ^SHOWN :: (function(){var rt=Java.type("mezz.jei.common.Internal").getJeiRuntime(),p=null;rt.getRecipeManager().createRecipeCategoryLookup().get().toList().forEach(function(c){if(String(c.getTitle().getString()).indexOf("Assembly")>=0)p=c;});if(p===null)return "NOCAT Assembly";rt.getRecipesGui().showTypes(java.util.Arrays.asList(p.getRecipeType()));return "SHOWN "+p.getTitle().getString();})()
+wait 30
+shot jei-assembly
+close
+logabsent NoSuchMethodError|AbstractMethodError|NoSuchFieldError

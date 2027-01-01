@@ -1,0 +1,186 @@
+# #105: every item as the inventory draws it; every piece of rolling stock places.
+# judge: every slot shows its own icon or model; none empty, purple or out of the slot.
+failures: all
+mods: 1.7.10 Traincraft-4.4.1_020-CE_7.1
+mods: . jei-1.21.1-neoforge-19.76
+mods: . mezz_config-1.21.1-neoforge-0.7.5
+world: minecraft:flat
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doMobSpawning false
+cmd /gamerule doWeatherCycle false
+cmd /time set 6000
+cmd /gamemode creative @s
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/waveb-tc.js").normalize().toAbsolutePath())); "loaded"
+expect ^LOADED 1 OF 1$ :: L751.loaded(["tc"])
+expect ^NS [a-z] :: "NS "+TC.ns()+" items "+L751.stacks(TC.ns()).length
+cmd /tp @s 30.5 -60 -6 0 20
+expect ^CLEARED :: TC.srv(function(){TC.clear(20,-8,40,20);return "CLEARED";})
+wait 20
+expect ^LINE 12 :: TC.line(30, 0, 2)
+expect ^STOCK :: TC.everyStock(0, 100)
+expect ^STOCK :: TC.everyStock(100, 100)
+expect ^STOCK :: TC.everyStock(200, 100)
+expect ^STOCK :: TC.everyStock(300, 100)
+expect ^STOCK :: TC.everyStock(400, 100)
+expect ^STOCK :: TC.everyStock(500, 100)
+cmd /gamemode creative @s
+expect ^PAGE :: L751.fill(L751.stacks(TC.ns()), 0)
+cmd /gamemode survival @s
+wait 5
+inv
+mouse 2 2
+wait 20
+shot items00
+expect ^DRAWN .* ALL$ :: L751.drawn()
+close
+cmd /gamemode creative @s
+expect ^PAGE :: L751.fill(L751.stacks(TC.ns()), 1)
+cmd /gamemode survival @s
+wait 5
+inv
+mouse 2 2
+wait 20
+shot items01
+expect ^DRAWN .* ALL$ :: L751.drawn()
+close
+cmd /gamemode creative @s
+expect ^PAGE :: L751.fill(L751.stacks(TC.ns()), 2)
+cmd /gamemode survival @s
+wait 5
+inv
+mouse 2 2
+wait 20
+shot items02
+expect ^DRAWN .* ALL$ :: L751.drawn()
+close
+cmd /gamemode creative @s
+expect ^PAGE :: L751.fill(L751.stacks(TC.ns()), 3)
+cmd /gamemode survival @s
+wait 5
+inv
+mouse 2 2
+wait 20
+shot items03
+expect ^DRAWN .* ALL$ :: L751.drawn()
+close
+cmd /gamemode creative @s
+expect ^PAGE :: L751.fill(L751.stacks(TC.ns()), 4)
+cmd /gamemode survival @s
+wait 5
+inv
+mouse 2 2
+wait 20
+shot items04
+expect ^DRAWN .* ALL$ :: L751.drawn()
+close
+cmd /gamemode creative @s
+expect ^PAGE :: L751.fill(L751.stacks(TC.ns()), 5)
+cmd /gamemode survival @s
+wait 5
+inv
+mouse 2 2
+wait 20
+shot items05
+expect ^DRAWN .* ALL$ :: L751.drawn()
+close
+cmd /gamemode creative @s
+expect ^PAGE :: L751.fill(L751.stacks(TC.ns()), 6)
+cmd /gamemode survival @s
+wait 5
+inv
+mouse 2 2
+wait 20
+shot items06
+expect ^DRAWN .* ALL$ :: L751.drawn()
+close
+cmd /gamemode creative @s
+expect ^PAGE :: L751.fill(L751.stacks(TC.ns()), 7)
+cmd /gamemode survival @s
+wait 5
+inv
+mouse 2 2
+wait 20
+shot items07
+expect ^DRAWN .* ALL$ :: L751.drawn()
+close
+cmd /gamemode creative @s
+expect ^PAGE :: L751.fill(L751.stacks(TC.ns()), 8)
+cmd /gamemode survival @s
+wait 5
+inv
+mouse 2 2
+wait 20
+shot items08
+expect ^DRAWN .* ALL$ :: L751.drawn()
+close
+cmd /gamemode creative @s
+expect ^PAGE :: L751.fill(L751.stacks(TC.ns()), 9)
+cmd /gamemode survival @s
+wait 5
+inv
+mouse 2 2
+wait 20
+shot items09
+expect ^DRAWN .* ALL$ :: L751.drawn()
+close
+cmd /gamemode creative @s
+expect ^PAGE :: L751.fill(L751.stacks(TC.ns()), 10)
+cmd /gamemode survival @s
+wait 5
+inv
+mouse 2 2
+wait 20
+shot items10
+expect ^DRAWN .* ALL$ :: L751.drawn()
+close
+cmd /gamemode creative @s
+expect ^PAGE :: L751.fill(L751.stacks(TC.ns()), 11)
+cmd /gamemode survival @s
+wait 5
+inv
+mouse 2 2
+wait 20
+shot items11
+expect ^DRAWN .* ALL$ :: L751.drawn()
+close
+cmd /gamemode creative @s
+expect ^PAGE :: L751.fill(L751.stacks(TC.ns()), 12)
+cmd /gamemode survival @s
+wait 5
+inv
+mouse 2 2
+wait 20
+shot items12
+expect ^DRAWN .* ALL$ :: L751.drawn()
+close
+cmd /gamemode creative @s
+expect ^PAGE :: L751.fill(L751.stacks(TC.ns()), 13)
+cmd /gamemode survival @s
+wait 5
+inv
+mouse 2 2
+wait 20
+shot items13
+expect ^DRAWN .* ALL$ :: L751.drawn()
+close
+cmd /gamemode creative @s
+expect ^PAGE :: L751.fill(L751.stacks(TC.ns()), 14)
+cmd /gamemode survival @s
+wait 5
+inv
+mouse 2 2
+wait 20
+shot items14
+expect ^DRAWN .* ALL$ :: L751.drawn()
+close
+cmd /gamemode creative @s
+expect ^PAGE :: L751.fill(L751.stacks(TC.ns()), 15)
+cmd /gamemode survival @s
+wait 5
+inv
+mouse 2 2
+wait 20
+shot items15
+expect ^DRAWN .* ALL$ :: L751.drawn()
+close
+logabsent NoSuchMethodError|AbstractMethodError|NoSuchFieldError
