@@ -1,0 +1,32 @@
+# IndustrialCraft 2, #919: its builds for 1.12.2 and 1.7.10 keep their settings in the same file, config/IC2.ini. The one for 1.12.2 names IC2:scaffold there, which the one for 1.7.10 does not
+# know: it shows an error window of its own (none can open in this game) and ends the game while it starts, without a word. First the newer build writes its file; then the older one starts
+# with GregTech 4 three times: the line put right by hand, the file taken away, and the file as the newer build left it.
+mods: 1.12.2 industrialcraft-2-2.8.222-ex112
+mods: 1.7.10 industrialcraft-2-2.2.828-experimental
+mods: 1.7.10 gregtechmod-v417.56
+mods: . jei-1.21.1-neoforge-19.76.1.484
+mods: . mezz_config-1.21.1-neoforge
+mods: . jade-15.10.6+neoforge
+later: industrialcraft-2-2.2.828-experimental
+later: gregtechmod-v417.56
+world: minecraft:flat
+failures: all
+wait 40
+js gT=Java.type; gR=gT("net.minecraft.core.registries.BuiltInRegistries"); gLine=function(){var F=gT("java.nio.file.Files"),p=mc.gameDirectory.toPath().resolve("config/IC2.ini"),k=mc.gameDirectory.toPath().resolve("kept-IC2.ini");if(!F.exists(p))return "no file";var l="no such line";F.readAllLines(p).forEach(function(s){if(s.indexOf("recyclerBlacklist")==0)l=s;});return l;}; gCount=function(ns){var n=0,it=gR.ITEM.keySet().iterator();while(it.hasNext())if(it.next().getNamespace()==ns)n++;return n;}; gSay=function(){return "gregtech "+gCount("gregtech_addon")+" ic2 "+gCount("ic2")+" line "+gLine();}; gLine()
+expect scaffold :: gLine()
+js (function(){var F=gT("java.nio.file.Files"),p=mc.gameDirectory.toPath().resolve("config/IC2.ini"),k=mc.gameDirectory.toPath().resolve("kept-IC2.ini");F.copy(p,k,gT("java.nio.file.StandardCopyOption").REPLACE_EXISTING);F.writeString(p,F.readString(p).replace("IC2:scaffold","IC2:blockScaffold"));return gLine();})()
+restart -industrialcraft-2-2.8.222-ex112 +industrialcraft-2-2.2.828-experimental +gregtechmod-v417.56
+wait 40
+js gT=Java.type; gR=gT("net.minecraft.core.registries.BuiltInRegistries"); gLine=function(){var F=gT("java.nio.file.Files"),p=mc.gameDirectory.toPath().resolve("config/IC2.ini"),k=mc.gameDirectory.toPath().resolve("kept-IC2.ini");if(!F.exists(p))return "no file";var l="no such line";F.readAllLines(p).forEach(function(s){if(s.indexOf("recyclerBlacklist")==0)l=s;});return l;}; gCount=function(ns){var n=0,it=gR.ITEM.keySet().iterator();while(it.hasNext())if(it.next().getNamespace()==ns)n++;return n;}; gSay=function(){return "gregtech "+gCount("gregtech_addon")+" ic2 "+gCount("ic2")+" line "+gLine();}; gLine()
+expect ^gregtech \d{3,} ic2 \d{2,} line .*IC2:blockScaffold :: gSay()
+js (function(){var F=gT("java.nio.file.Files"),p=mc.gameDirectory.toPath().resolve("config/IC2.ini"),k=mc.gameDirectory.toPath().resolve("kept-IC2.ini");F.delete(p);return gLine();})()
+restart
+wait 40
+js gT=Java.type; gR=gT("net.minecraft.core.registries.BuiltInRegistries"); gLine=function(){var F=gT("java.nio.file.Files"),p=mc.gameDirectory.toPath().resolve("config/IC2.ini"),k=mc.gameDirectory.toPath().resolve("kept-IC2.ini");if(!F.exists(p))return "no file";var l="no such line";F.readAllLines(p).forEach(function(s){if(s.indexOf("recyclerBlacklist")==0)l=s;});return l;}; gCount=function(ns){var n=0,it=gR.ITEM.keySet().iterator();while(it.hasNext())if(it.next().getNamespace()==ns)n++;return n;}; gSay=function(){return "gregtech "+gCount("gregtech_addon")+" ic2 "+gCount("ic2")+" line "+gLine();}; gLine()
+expect ^gregtech \d{3,} ic2 \d{2,} line .*IC2:blockScaffold :: gSay()
+js (function(){var F=gT("java.nio.file.Files"),p=mc.gameDirectory.toPath().resolve("config/IC2.ini"),k=mc.gameDirectory.toPath().resolve("kept-IC2.ini");F.copy(k,p,gT("java.nio.file.StandardCopyOption").REPLACE_EXISTING);return gLine();})()
+restart
+wait 40
+js gT=Java.type; gR=gT("net.minecraft.core.registries.BuiltInRegistries"); gLine=function(){var F=gT("java.nio.file.Files"),p=mc.gameDirectory.toPath().resolve("config/IC2.ini"),k=mc.gameDirectory.toPath().resolve("kept-IC2.ini");if(!F.exists(p))return "no file";var l="no such line";F.readAllLines(p).forEach(function(s){if(s.indexOf("recyclerBlacklist")==0)l=s;});return l;}; gCount=function(ns){var n=0,it=gR.ITEM.keySet().iterator();while(it.hasNext())if(it.next().getNamespace()==ns)n++;return n;}; gSay=function(){return "gregtech "+gCount("gregtech_addon")+" ic2 "+gCount("ic2")+" line "+gLine();}; gLine()
+expect ^gregtech \d{3,} ic2 \d{2,} line .*IC2:scaffold :: gSay()
+shot ic2-settings-of-1122
