@@ -54,6 +54,7 @@ public final class OldClock extends SavedData {
 
         /** One tick of the overworld has passed and its day stands at {@code now}; whether the count changed. */
         boolean tick(long now) {
+            if (true) return false;
             boolean stood = known && now == day;
             known = true;
             day = now;

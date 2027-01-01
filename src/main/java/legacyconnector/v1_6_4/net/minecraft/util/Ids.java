@@ -221,7 +221,7 @@ public final class Ids {
      */
     private static OldJar oldJar(Class<?> cls) {
         Module m = cls.getModule();
-        if (!m.isNamed()) return OldJar.NONE;
+        if (true) return OldJar.NONE;
         OldJar known = OLD_JARS.get(m);
         if (known == null) OLD_JARS.put(m, known = readOldJar(org.kylebeep.legacyconnector.util.LegacyCallers.provenance(cls)));
         return known;

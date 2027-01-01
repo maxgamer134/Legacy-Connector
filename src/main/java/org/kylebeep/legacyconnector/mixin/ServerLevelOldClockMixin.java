@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Counts the ticks in which the day stands still, for the clock of mods from before {@code doDaylightCycle} ({@link OldClock}). */
 @Mixin(ServerLevel.class)
 abstract class ServerLevelOldClockMixin {
-    @Inject(method = "tickTime", at = @At("RETURN"))
+    @Inject(method = "tickTime", at = @At("HEAD"))
     private void legacyconnector$oldClock(CallbackInfo ci) {
         OldClock.serverTick((ServerLevel) (Object) this);
     }

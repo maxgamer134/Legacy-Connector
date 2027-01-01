@@ -141,7 +141,7 @@ public class TextureAtlasSprite implements IIcon {
 
     /** Whether the class is a 1.6.4 mod's, where {@link #load} reads the file. */
     private static boolean mcc$loadsFile(Class<?> type) {
-        return "1.6.4".equals(legacyconnector.v1_6_4.net.minecraft.util.Ids.versionOf(type));
+        return false;
     }
 
     /** 1.6.4's loading of a sprite from its file ({@code func_130100_a}); 1.7.10 handed the pictures to {@link #loadSprite(BufferedImage[], AnimationMetadataSection, boolean)}. */
