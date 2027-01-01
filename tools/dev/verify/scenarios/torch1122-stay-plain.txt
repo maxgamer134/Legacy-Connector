@@ -40,7 +40,7 @@ cmd /gamemode survival
 cmd /clear @s
 wait 100
 js T=function(n){return Java.type(n);};IS=T("net.minecraft.world.item.ItemStack");ITEMS=T("net.minecraft.world.item.Items");R=T("net.minecraft.core.registries.BuiltInRegistries").ITEM;BP=T("net.minecraft.core.BlockPos");RL=T("net.minecraft.resources.ResourceLocation");CT=T("net.minecraft.world.inventory.ClickType");CAP=T("net.neoforged.neoforge.capabilities.Capabilities$ItemHandler");ID=function(s){return ""+R.getKey(s.getItem());};FIRST="";SEEN=[0,0];CONT=[[0,149,2],[2,149,0],[-2,150,0],[-2,149,0],[-2,148,0],[-2,150,-2],[-2,149,-2],[-2,148,-2],[1,149,-3],[-1,149,-3]];"ok"
-js look1=function(where,s){if(s.isEmpty()||ID(s)!="minecraft:torch")return;SEEN[0]++;SEEN[1]+=s.getCount();if(!s.getComponentsPatch().isEmpty()&&BAD.length<4)BAD.push(where+" x"+s.getCount()+" "+s.getComponentsPatch().toString());};"ok"
+js look1=function(where,s){if(s.isEmpty()||ID(s)!="minecraft:torch")return;SEEN[0]++;SEEN[1]+=s.getCount();if((!s.getComponentsPatch().isEmpty()||s.getComponents().size()!=new IS(ITEMS.TORCH).getComponents().size())&&BAD.length<4)BAD.push(where+" x"+s.getCount()+" "+s.getComponentsPatch().toString()+" all "+s.getComponents().keySet().toString());};"ok"
 js lookP=function(side,p){var I=p.getInventory();for(var i=0;i<I.getContainerSize();i++)look1(side+" inventory "+i,I.getItem(i));var m=p.containerMenu;for(var i=0;i<m.slots.size();i++)look1(side+" menu "+i,m.slots.get(i).getItem());look1(side+" cursor",m.getCarried());};"ok"
 js lookW=function(){var l=server.overworld();var p=server.getPlayerList().getPlayers().get(0);lookP("server",p);for(var k=0;k<CONT.length;k++){var c=CONT[k],h=l.getCapability(CAP.BLOCK,new BP(c[0],c[1],c[2]),null);if(h!=null)for(var i=0;i<h.getSlots();i++)look1("block "+c+" slot "+i,h.getStackInSlot(i));}var es=l.getEntitiesOfClass(T("net.minecraft.world.entity.item.ItemEntity").class,p.getBoundingBox().inflate(24));for(var i=0;i<es.size();i++)look1("on the ground",es.get(i).getItem());};"ok"
 js chk=function(a){BAD=[];SEEN=[0,0];server.executeBlocking(function(){try{lookW();}catch(e){BAD.push("error "+e);}});lookP("client",mc.player);if(BAD.length==0)return "CLEAN "+SEEN[0]+" stacks "+SEEN[1]+" torches after "+a;var d="DIFF after "+a+": "+BAD.join(" | ");if(FIRST==""){FIRST=d;log.info("TORCH311 FIRST "+d);}return d;};"ok"
@@ -52,7 +52,10 @@ js named=function(ns,name){var it=R.keySet().iterator();while(it.hasNext()){var 
 js put=function(slot,stack){server.executeBlocking(function(){server.getPlayerList().getPlayers().get(0).getInventory().setItem(slot,stack.copy());});};"ok"
 js aim=function(x,y,z){mc.player.lookAt(T("net.minecraft.commands.arguments.EntityAnchorArgument$Anchor").EYES,new (T("net.minecraft.world.phys.Vec3"))(x,y,z));};"ok"
 expect ^true true true :: ""+(named("thermaldynamics","Itemduct")!=null)+" "+(named("thermaldynamics","Servo")!=null)+" "+(""+R.getKey(R.get(RL.parse("thermalexpansion:satchel")))=="thermalexpansion:satchel")
-expect ^BAG :: (function(){var ns=["redpowerworld","redpowercore","redpowerbase","redpowerlighting","redpower"];var it=R.keySet().iterator();var f=[];while(it.hasNext()){var k=it.next();var n=""+new IS(R.get(k)).getHoverName().getString();if(n=="Canvas Bag"){BAGITEM=R.get(k);f.push(""+k);}}return "BAG "+f.join(",");})()
+js BAGITEM=null;FRESHN=0;"ok"
+expect ^BAG\smod_redpower :: (function(){var it=R.keySet().iterator();var f=[];while(it.hasNext()){var k=it.next();if((""+k.getNamespace()).indexOf("redpower")<0)continue;var n=""+new IS(R.get(k)).getHoverName().getString();if((/canvas ?bag/i).test(n)){if(BAGITEM==null)BAGITEM=R.get(k);f.push(k+"="+n);}}return "BAG "+f.join(",");})()
+expect ^REDPOWER :: (function(){var it=R.keySet().iterator();var f=[];while(it.hasNext()){var k=it.next();if((""+k.getNamespace()).indexOf("redpower")<0)continue;var n=""+new IS(R.get(k)).getHoverName().getString();if((/bag/i).test(n+" "+k))f.push(k+"="+n);}return "REDPOWER bags: "+f.join(",");})()
+expect ^FRESH :: "FRESH "+new IS(ITEMS.TORCH).getComponents().size()+" "+new IS(ITEMS.TORCH).getComponents().keySet().toString()
 cmd /give @s minecraft:torch 64
 cmd /give @s minecraft:coal 8
 cmd /give @s minecraft:stick 8
@@ -236,6 +239,7 @@ wait 100
 expect ^CLEAN [1-9] :: chk('factory hopper running')
 wait 100
 expect ^CLEAN [1-9] :: chk('factory hopper running')
+expect ^HOP :: "HOP "+T("net.minecraft.core.registries.BuiltInRegistries").BLOCK.getKey(mc.level.getBlockState(new BP(-2,149,-2)).getBlock())+" entity "+mc.level.getBlockEntity(new BP(-2,149,-2))
 expect ^TOP :: "TOP "+cnt(-2,150,-2)+" IN HOPPER "+cnt(-2,149,-2)+" BOTTOM "+cnt(-2,148,-2)
 cmd /setblock -3 149 -2 minecraft:redstone_block
 wait 200
@@ -300,7 +304,7 @@ wait 10
 js shift(false);"ok"
 wait 10
 close
-js put(8,new IS(BAGITEM));"ok"
+js if(BAGITEM!=null)put(8,new IS(BAGITEM));"ok"
 slot 8
 wait 10
 useitem
@@ -966,3 +970,9 @@ expect ^CLEAN [1-9] :: chk('idle 1195 s')
 wait 100
 expect ^CLEAN [1-9] :: chk('idle 1200 s')
 expect ^NO DIFFERENCE$ :: (FIRST==""?"NO DIFFERENCE":FIRST)
+close
+cmd /clear @s
+wait 20
+cmd /give @s minecraft:torch[minecraft:custom_data={control:1}] 1
+wait 20
+expect ^DIFF.*custom_data :: chk("control: a torch given with custom data")
