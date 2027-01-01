@@ -336,6 +336,7 @@ public final class LegacyConnector {
         // dimension types and dimensions 1.18.2 mods add in code, written as data (a mod's mixins of the 1.18.2 methods run there)
         org.kylebeep.legacyconnector.v1_18_2.world.ModDimensions1182.install();
         org.kylebeep.legacyconnector.v1_16_5.world.TwinOres1165.register(modBus);
+        org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyRarityNames.register(modBus); // the ids earlier builds made of a rarity's name
         org.kylebeep.legacyconnector.v1_17_1.world.structure.Structures1171.install();   // 1.17 structure sets from code (forward stage A2)   // 1.17 decorated features and patches (forward stage A2)
         org.kylebeep.legacyconnector.v1_17_1.world.structure.Structures1171.registerTypes(modBus);   // the feature grid placement (1.16 features that pick their own chunk)
         CHUNK_GENERATORS.register(modBus);
