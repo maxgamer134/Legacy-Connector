@@ -201,6 +201,11 @@ class BridgeHostsTest {
         assertEquals(limits, LibraryBridges.withoutOutgrown(List.of(library, other), limits, (v, c) -> true));
         assertEquals(List.of(), LibraryBridges.withoutOutgrown(List.of(other), limits, (v, c) -> true));
         assertEquals(limits.getFirst(), LibraryBridges.bridgedBy(library, limits), "the jar itself is not loaded");
+        String own = limits.getFirst().taggedId();
+        assertEquals(List.of(own, own + "_biome", own + "_blockitem", own + "_datawatcher", own + "_enchantment", own + "_potion"),
+                org.kylebeep.legacyconnector.loader.compat.CompatLibraryBridges.taggedIds(limits.getFirst()).toList(), "and a mod for each limit");
+        LibraryBridges.Bridge plain = LibraryBridges.KNOWN.stream().filter(b -> "chunkapi".equals(b.configKey())).findFirst().orElseThrow();
+        assertEquals(List.of(plain.taggedId()), org.kylebeep.legacyconnector.loader.compat.CompatLibraryBridges.taggedIds(plain).toList());
     }
 
     @Test

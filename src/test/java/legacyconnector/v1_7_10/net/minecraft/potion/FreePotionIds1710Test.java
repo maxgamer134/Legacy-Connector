@@ -27,4 +27,41 @@ class FreePotionIds1710Test {
         assertEquals(128, Potion.mcc$firstFreeId(new Potion[128]));
         assertEquals(128, Potion.mcc$firstFreeId(new Potion[32]));
     }
+
+    /** The table of a pack with EndlessIDs: still the ids a byte holds first. */
+    @org.junit.jupiter.api.Test
+    void aWideTableGivesTheSmallIdsFirst() {
+        Potion[] table = new Potion[65536];
+        assertEquals(255, Potion.mcc$firstFreeId(table));
+        java.util.Arrays.fill(table, 0, 256, Potion.poison);
+        assertEquals(256, Potion.mcc$firstFreeId(table));
+        table[256] = Potion.poison;
+        assertEquals(257, Potion.mcc$firstFreeId(table));
+    }
+
+    /** An id above 255 was saved as its lowest byte: another potion, or none. */
+    @org.junit.jupiter.api.Test
+    void anIdThatAByteCannotHoldIsSavedWhole() {
+        Potion[] before = Potion.potionTypes;
+        try {
+            Potion.potionTypes = java.util.Arrays.copyOf(before, Math.max(before.length, 301));
+            Potion.potionTypes[300] = Potion.poison;
+            var tag = new PotionEffect(300, 77, 2, true).writeCustomPotionEffectToNBT(new legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound());
+            assertEquals(-1, tag.getByte("Id"), "as EndlessIDs writes it");
+            var read = PotionEffect.readCustomPotionEffectFromNBT(tag);
+            assertEquals(300, read.getPotionID());
+            assertEquals(77, read.getDuration());
+            assertEquals(2, read.getAmplifier());
+        } finally {
+            Potion.potionTypes = before;
+        }
+    }
+
+    @org.junit.jupiter.api.Test
+    void aSmallIdIsSavedAsTheGameDoes() {
+        var tag = new PotionEffect(Potion.poison.getId(), 77, 2).writeCustomPotionEffectToNBT(new legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound());
+        assertEquals(19, tag.getByte("Id"));
+        org.junit.jupiter.api.Assertions.assertFalse(tag.hasKey("IdExtended"));
+        org.junit.jupiter.api.Assertions.assertFalse(PotionEffect.mcc$wide(255));
+    }
 }

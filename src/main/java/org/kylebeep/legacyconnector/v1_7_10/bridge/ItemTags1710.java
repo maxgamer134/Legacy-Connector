@@ -68,7 +68,9 @@ public final class ItemTags1710 {
                 int id = PotionBridge.idOf(e.getEffect());
                 if (id < 0) continue;
                 CompoundTag c = new CompoundTag();
-                c.putByte("Id", (byte) id);
+                boolean wide = legacyconnector.v1_7_10.net.minecraft.potion.PotionEffect.mcc$wide(id);
+                if (wide) c.putInt("IdExtended", id);
+                c.putByte("Id", wide ? -1 : (byte) id);
                 c.putByte("Amplifier", (byte) e.getAmplifier());
                 c.putInt("Duration", e.getDuration());
                 c.putBoolean("Ambient", e.isAmbient());
@@ -83,7 +85,7 @@ public final class ItemTags1710 {
             List<MobEffectInstance> effects = new ArrayList<>();
             for (int i = 0; i < list.size(); i++) {
                 CompoundTag c = list.getCompound(i);
-                var effect = PotionBridge.effectOrNull(c.getByte("Id") & 0xFF);
+                var effect = PotionBridge.effectOrNull(c.contains("IdExtended") ? c.getInt("IdExtended") : c.getByte("Id") & 0xFF);
                 if (effect != null) effects.add(new MobEffectInstance(effect, c.getInt("Duration"), c.getByte("Amplifier"), c.getBoolean("Ambient"), true));
             }
             Brewing1710.customEffects(stack, effects);

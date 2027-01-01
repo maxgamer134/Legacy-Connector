@@ -134,17 +134,24 @@ public class PotionEffect {
     // ------------------------------------------------------------------ NBT
 
     public NBTTagCompound writeCustomPotionEffectToNBT(NBTTagCompound tag) {
-        tag.setByte("Id", (byte) potionID);
+        boolean wide = mcc$wide(potionID);
+        if (wide) tag.setInteger("IdExtended", potionID);
+        tag.setByte("Id", wide ? -1 : (byte) potionID);
         tag.setByte("Amplifier", (byte) amplifier);
         tag.setInteger("Duration", duration);
         tag.setBoolean("Ambient", isAmbient);
         return tag;
     }
 
+    /** Whether an id is saved as EndlessIDs saves it, in a number of its own: those above 127 in a pack with it, and everywhere those a byte cannot hold. */
+    public static boolean mcc$wide(int id) {
+        return id > (org.kylebeep.legacyconnector.v1_7_10.compat.ids.WideIds1710.ON ? 127 : 255);
+    }
+
     /** The effect saved in {@code tag}, or null when its potion does not exist. */
     public static PotionEffect readCustomPotionEffectFromNBT(NBTTagCompound tag) {
-        int id = tag.getByte("Id") & 0xFF;
-        if (id < Potion.potionTypes.length && Potion.potionTypes[id] != null) {
+        int id = tag.hasKey("IdExtended") ? tag.getInteger("IdExtended") : tag.getByte("Id") & 0xFF;
+        if (id >= 0 && id < Potion.potionTypes.length && Potion.potionTypes[id] != null) {
             return new PotionEffect(id, tag.getInteger("Duration"), tag.getByte("Amplifier"), tag.getBoolean("Ambient"));
         }
         return null;
