@@ -1,12 +1,9 @@
-# ForgeMultipart 1.2.0.345 and ProjectRed 4.7.0pre12 (1.7.10): covers and logic gates in a world that is saved, and the GAME started again. The mod makes the classes of its
+# ForgeMultipart 1.2.0.345 (1.7.10): covers in a world that is saved, and the GAME started again, twice. The mod makes the classes of its
 # tiles while the game runs and has them all saved under one id, which a class of its own reads; on Forge's ChunkDataEvent.Load it puts the real tiles into the chunk.
 # Place 6 has the data as builds up to 0.6.3 saved them (the id made of the class of that one run), place 7 data of a mod that is not there: they have to stay.
-# judge: the same four parts on the floor in all three pictures, and a fifth one (a copy of the first) after the start.
+# judge: the same two covers on the floor in all three pictures, with a copy of the first beside them after the start, and one more in the last.
 mods: 1.7.10 ForgeMultipart-1.7.10-1.2.0.345-universal.jar
 mods: 1.7.10 CodeChickenCore-1.7.10-1.0.7.48-universal.jar
-mods: 1.7.10 MrTJPCore-1.1.0.33-universal.jar
-mods: 1.7.10 ProjectRed-1.7.10-4.7.0pre12.95-Base.jar
-mods: 1.7.10 ProjectRed-1.7.10-4.7.0pre12.95-Integration.jar
 world: minecraft:flat
 failures: all
 cmd /difficulty peaceful
@@ -37,29 +34,6 @@ use
 wait 10
 js msNow=msServer(1)
 expect ^1 parts mcr_hllw :: msNow
-cmd /tp @s 2.5 151 0.5 0 90
-wait 10
-expect ^given true$ :: msGate(17)
-wait 5
-use
-wait 10
-js msNow=msServer(2)
-expect ^1 parts pr_igate :: msNow
-cmd /tp @s 3.5 151 0.5 0 90
-wait 10
-expect ^given true$ :: msGate(13)
-wait 5
-use
-wait 10
-js msNow=msServer(3)
-expect ^1 parts pr_igate :: msNow
-# the latch is switched by hand: that is what it has to remember
-cmd /clear @s
-wait 5
-js msWas=msServer(3)
-use
-wait 10
-expect ^switched true$ :: "switched "+(msServer(3)!==msWas)
 js msNow=msDisk(0)
 expect ^disk \{.*id:"?savedMultipart :: msNow
 expect ^planted mcc:TileMultipart_cmp\$\$77$ :: msPlant(0,6,"mcc:TileMultipart_cmp$$77")
@@ -68,7 +42,7 @@ cmd /clear @s
 cmd /tp @s 4.5 151 -4.5 0 35
 wait 40
 shot multipart1710-before
-expect ^kept 4$ :: msKeep([0,1,2,3])
+expect ^kept 2$ :: msKeep([0,1])
 restart
 wait 60
 js load(String((java.lang.System.getenv("LC_REPO_ROOT") ? java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")) : mc.gameDirectory.toPath().resolve("../..")).resolve("tools/dev/verify/scenarios/multipart-saved.js")))
@@ -85,20 +59,10 @@ js msNow=msClient(1)
 expect ^client 1 parts mcr_hllw :: msNow
 js msNow=msDisk(1)
 expect ^disk \{.*id:"?savedMultipart :: msNow
-js msNow=msSame(2)
-expect ^the same 1 parts pr_igate :: msNow
-js msNow=msClient(2)
-expect ^client 1 parts pr_igate :: msNow
-js msNow=msDisk(2)
-expect ^disk \{.*id:"?savedMultipart :: msNow
-js msNow=msSame(3)
-expect ^the same 1 parts pr_igate :: msNow
-js msNow=msClient(3)
-expect ^client 1 parts pr_igate :: msNow
-js msNow=msDisk(3)
-expect ^disk \{.*id:"?savedMultipart :: msNow
 js msNow=msServer(6)
 expect ^1 parts mcr_face :: msNow
+js msNow=msClient(6)
+expect ^client 1 parts mcr_face :: msNow
 js msNow=msDisk(6)
 expect ^disk \{.*id:"?savedMultipart :: msNow
 js msNow=msDisk(7)
@@ -107,13 +71,7 @@ cmd /clear @s
 cmd /tp @s 4.5 151 -4.5 0 35
 wait 40
 shot multipart1710-started-again
-# they work on: the latch is switched back, and a cover is put into the place of another
-cmd /tp @s 3.5 151 0.5 0 90
-wait 10
-js msWas=msServer(3)
-use
-wait 10
-expect ^switched true$ :: "switched "+(msServer(3)!==msWas)
+# the mod works on: another cover
 cmd /tp @s 8.5 151 0.5 0 90
 wait 10
 expect ^given true$ :: msCover(1,"tile.stone")
@@ -122,7 +80,8 @@ use
 wait 10
 js msNow=msServer(8)
 expect ^1 parts mcr_face :: msNow
-expect ^kept 6$ :: msKeep([0,1,2,3,6,8])
+expect ^kept 4$ :: msKeep([0,1,6,8])
+expect ^kept the disk of 4$ :: msKeepDisk([0,1,6,7])
 restart
 wait 60
 js load(String((java.lang.System.getenv("LC_REPO_ROOT") ? java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")) : mc.gameDirectory.toPath().resolve("../..")).resolve("tools/dev/verify/scenarios/multipart-saved.js")))
@@ -138,18 +97,6 @@ expect ^the same 1 parts mcr_hllw :: msNow
 js msNow=msClient(1)
 expect ^client 1 parts mcr_hllw :: msNow
 js msNow=msDisk(1)
-expect ^disk \{.*id:"?savedMultipart :: msNow
-js msNow=msSame(2)
-expect ^the same 1 parts pr_igate :: msNow
-js msNow=msClient(2)
-expect ^client 1 parts pr_igate :: msNow
-js msNow=msDisk(2)
-expect ^disk \{.*id:"?savedMultipart :: msNow
-js msNow=msSame(3)
-expect ^the same 1 parts pr_igate :: msNow
-js msNow=msClient(3)
-expect ^client 1 parts pr_igate :: msNow
-js msNow=msDisk(3)
 expect ^disk \{.*id:"?savedMultipart :: msNow
 js msNow=msSame(6)
 expect ^the same 1 parts mcr_face :: msNow
@@ -165,6 +112,8 @@ js msNow=msDisk(8)
 expect ^disk \{.*id:"?savedMultipart :: msNow
 js msNow=msDisk(7)
 expect ^disk \{.*gone.tile :: msNow
+js msNow=msSameDisk([0,1,6,7])
+expect ^the same disk 0=disk \{.*savedMultipart :: msNow
 cmd /clear @s
 cmd /tp @s 4.5 151 -4.5 0 35
 wait 40

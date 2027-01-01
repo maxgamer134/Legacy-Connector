@@ -45,6 +45,19 @@ function msSame(x) {
         return (was !== '' && was === now ? 'the same' : 'was [' + was + '] and is') + ' ' + now;
     });
 }
+// what the disk gets for the untouched places after one start has to be what it gets after the next
+function msDisks(places) { return places.map(function(x) { return x + '=' + msDisk(x); }).join(' '); }
+function msKeepDisk(places) {
+    var now = msDisks(places);
+    return msOn(function(p) { p.getPersistentData().putString('msDisk', now); return 'kept the disk of ' + places.length; });
+}
+function msSameDisk(places) {
+    var now = msDisks(places);
+    return msOn(function(p) {
+        var was = String(p.getPersistentData().getString('msDisk'));
+        return was !== '' && was === now ? 'the same disk ' + now : 'the disk was [' + was + '] and is ' + now;
+    });
+}
 function msGive(stack) {
     return msOn(function(p) {
         p.getInventory().setItem(0, stack);
@@ -58,11 +71,11 @@ function msCover(shape, material) { // 1: a thin cover, 2: a panel, 4: a slab; +
     var all = msT('codechicken.microblock.MicroMaterialRegistry').getIdMap(), id = -1;
     for (var i = 0; i < all.length; i++) if (id < 0 && String(all[i]._1()).indexOf(material) >= 0) id = i;
     if (id < 0) return 'no material ' + material;
-    return msGive(msT('legacyconnector.v1_12_2.net.minecraft.item.ItemStack').mcc$toModern(maker.create(shape, String(all[id]._1()))));
+    return msGive(msT('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122').toModern(maker.create(shape, String(all[id]._1()))));
 }
 function msGate(kind) {
     var IS = msT('legacyconnector.v1_7_10.net.minecraft.item.ItemStack');
-    return msGive(IS.mcc$toModern(new IS(msT('mrtjp.projectred.ProjectRedIntegration').itemPartGate(), 1, kind)));
+    return msGive(IS.mcc$toModern(new IS(msT('mrtjp.projectred.ProjectRedIntegration').itemPartGate2(), 1, kind)));
 }
 // the same parts at another place as an earlier build has them on the disk, or under an id no mod here has
 function msPlant(from, to, id) {
