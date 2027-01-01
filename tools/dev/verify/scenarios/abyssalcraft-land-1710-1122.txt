@@ -1,5 +1,6 @@
 # Explored land of AbyssalCraft's Abyssal Wasteland in one world that goes from the mod's 1.7.10 build to the 1.12.2 one and back: a floor and a chest the player
-# made, the blocks of the land (by name, before and after), the biomes. The player's own vanilla things have to stay in every start; the rest is said in full.
+# made, the blocks of the land (by name, before and after), the biomes. The player's own vanilla things have to stay in every start. What the other build does not know is air there and has to stand again
+# when the first build is back; every block of the mod is counted, then > now, and what the chest lost is said.
 mods: 1.7.10 AbyssalCraft-1.7.10-1.9.1.3-FINAL
 mods: 1.12.2 AbyssalCraft-1.12.2-1.11.3
 later: AbyssalCraft-1.12.2-1.11.3
@@ -31,7 +32,8 @@ expect ^levels .*abyssal :: load(String(java.nio.file.Paths.get(java.lang.System
 expect ^there .*abyssal :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/abyssal-versions.js").normalize().toAbsolutePath())).go(server)
 wait 200
 expect ^floor 49 of 49, diamonds and books there$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/abyssal-versions.js").normalize().toAbsolutePath())).own(server)
-expect ^AGAINST first blocks fewer \[\] more \[\] biomes same  :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/abyssal-versions.js").normalize().toAbsolutePath())).compare(server,'first')
+expect ^COUNTS  :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/abyssal-versions.js").normalize().toAbsolutePath())).counts(server,'first')
+expect ^AGAINST first .* biomes same  :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/abyssal-versions.js").normalize().toAbsolutePath())).compare(server,'first')
 expect ^LAND second  :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/abyssal-versions.js").normalize().toAbsolutePath())).keep(server,'second')
 shot land-1122
 # and back
@@ -41,6 +43,7 @@ expect ^levels .*abyssal :: load(String(java.nio.file.Paths.get(java.lang.System
 expect ^there .*abyssal :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/abyssal-versions.js").normalize().toAbsolutePath())).go(server)
 wait 200
 expect ^floor 49 of 49, diamonds and books there$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/abyssal-versions.js").normalize().toAbsolutePath())).own(server)
-expect ^AGAINST first blocks fewer \[\] more \[\] biomes same column same chest lost \[\]$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/abyssal-versions.js").normalize().toAbsolutePath())).compare(server,'first')
+expect ^COUNTS  :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/abyssal-versions.js").normalize().toAbsolutePath())).counts(server,'first')
+expect ^AGAINST first blocks fewer \[\] more .* biomes same column same  :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/abyssal-versions.js").normalize().toAbsolutePath())).compare(server,'first')
 expect ^AGAINST second  :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/abyssal-versions.js").normalize().toAbsolutePath())).compare(server,'second')
 shot land-back

@@ -4,6 +4,7 @@
     var J = Java.type, R = J('net.minecraft.core.registries.BuiltInRegistries'), BP = J('net.minecraft.core.BlockPos'), F = J('java.nio.file.Files'), S = J('java.lang.String');
     var Blocks = J('net.minecraft.world.level.block.Blocks'), Items = J('net.minecraft.world.item.Items'), IS = J('net.minecraft.world.item.ItemStack');
     var ROOT = J('net.minecraft.world.level.storage.LevelResource').ROOT, AT = 200, Y = 100;
+    function I(v) { return J('java.lang.Integer').valueOf(v | 0); }
     function on(server, f) { return String(server.submit(new (J('java.util.function.Supplier'))({get: function () { try { return f(); } catch (e) { return 'error ' + e; } }})).get()); }
     function level(server) { var out = null, it = server.getAllLevels().iterator(); while (it.hasNext()) { var l = it.next(); if (/abyssal_?wasteland/i.test(String(l.dimension().location()))) out = l; } return out; }
     function file(server, name) { return server.getWorldPath(ROOT).resolve('lc-land-' + name + '.json').normalize(); }
@@ -11,12 +12,12 @@
     function look(server) {
         var l = level(server), blocks = {}, biomes = {}, land = [], chest = [], p = new (BP.MutableBlockPos || J('net.minecraft.core.BlockPos$MutableBlockPos'))();
         for (var x = AT - 16; x < AT + 32; x++) for (var z = AT - 16; z < AT + 32; z++) for (var y = l.getMinBuildHeight(); y < 128; y++) {
-            var s = l.getBlockState(p.set(x, y, z));
+            var s = l.getBlockState(p.set(I(x), I(y), I(z)));
             if (s.isAir()) continue;
             var n = String(R.BLOCK.getKey(s.getBlock())); blocks[n] = (blocks[n] || 0) + 1;
             if (x == AT + 9 && z == AT + 9) land.push(y + ' ' + String(s));
         }
-        for (x = AT - 16; x < AT + 32; x += 4) for (z = AT - 16; z < AT + 32; z += 4) { n = String(l.getBiome(p.set(x, 60, z)).getRegisteredName()); biomes[n] = (biomes[n] || 0) + 1; }
+        for (x = AT - 16; x < AT + 32; x += 4) for (z = AT - 16; z < AT + 32; z += 4) { n = String(l.getBiome(p.set(I(x), I(60), I(z))).getRegisteredName()); biomes[n] = (biomes[n] || 0) + 1; }
         var be = l.getBlockEntity(new BP(AT, Y + 1, AT));
         for (var i = 0; i < 27; i++) if (be != null && be.getItem) { var st = be.getItem(i); if (!st.isEmpty()) chest.push(String(R.ITEM.getKey(st.getItem())) + ' x' + st.getCount()); }
         return {name: String(l.dimension().location()), blocks: blocks, biomes: biomes, column: land, chest: be == null ? ['no chest'] : chest};
@@ -47,6 +48,14 @@
                 var lost = was.chest.filter(function (c) { return now.chest.indexOf(c) < 0; });
                 return 'AGAINST ' + name + ' blocks fewer [' + gone.join(', ') + '] more [' + more.join(', ') + '] biomes ' + (text(was.biomes) == text(now.biomes) ? 'same' : text(was.biomes) + ' > ' + text(now.biomes))
                         + ' column ' + (was.column.join() == now.column.join() ? 'same' : 'other') + ' chest lost [' + lost.join(', ') + ']';
+            });
+        },
+        // each block of the mod, by name: then > now
+        counts: function (server, name) {
+            return on(server, function () {
+                var was = JSON.parse(new S(F.readAllBytes(file(server, name)))).blocks, now = look(server).blocks, all = {}, k;
+                for (k in was) all[k] = 1; for (k in now) all[k] = 1;
+                return 'COUNTS ' + Object.keys(all).filter(function (n) { return n.indexOf('abyssalcraft:') == 0; }).sort().map(function (n) { return n.substring(13) + ' ' + (was[n] || 0) + '>' + (now[n] || 0); }).join(', ');
             });
         },
         // the vanilla things alone

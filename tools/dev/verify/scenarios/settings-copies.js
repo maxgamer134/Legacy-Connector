@@ -37,7 +37,9 @@
         // the player puts a copied file back
         back: function (version, name) { F.copy(before.resolve(version).resolve('config').resolve(name), game.resolve('config').resolve(name), J('java.nio.file.StandardCopyOption').REPLACE_EXISTING); return 'put back ' + name; },
         away: function (name) { F.move(game.resolve('config').resolve(name), game.resolve('moved-away.json'), J('java.nio.file.StandardCopyOption').REPLACE_EXISTING); return 'moved away ' + name; },
-        same: function (name, file) { var was = JSON.parse(String(new S(F.readAllBytes(note(name)), L1)))[file], now = files(game.resolve('config'), true)[file]; return file + ' as remembered: ' + (was === now); },
+        same: function (name, file) { var was = JSON.parse(String(new S(F.readAllBytes(note(name)), L1)))[file], now = files(game.resolve('config'), true)[file];
+            function plain(t) { return t == null ? null : t.split(/\r?\n/).filter(function (l) { return !/^\s*#/.test(l); }).join('\n'); } // a mod may reword its comments
+            return file + ' as remembered: ' + (plain(was) === plain(now)); },
         failed: function () { return 'failed ' + String(J('org.kylebeep.legacyconnector.core.LegacyLifecycle').failures()).replace(/\s+/g, ' ').substring(0, 1500); }
     };
 })()

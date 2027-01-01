@@ -22,27 +22,27 @@ expect ^copies none$ :: load(String(java.nio.file.Paths.get(java.lang.System.get
 expect ^turned [1-9]\d* in Waila\.cfg$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/settings-copies.js").normalize().toAbsolutePath())).turn('Waila.cfg',4)
 expect ^turned [1-9]\d* in forestry/common\.cfg$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/settings-copies.js").normalize().toAbsolutePath())).turn('forestry/common.cfg',3)
 expect ^written beekeeper/my flowers\.txt$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/settings-copies.js").normalize().toAbsolutePath())).write('beekeeper/my flowers.txt','rose\ntulip\n')
-expect ^remembered [1-9]\d files$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/settings-copies.js").normalize().toAbsolutePath())).remember('a')
+expect ^remembered [1-9]\d+ files$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/settings-copies.js").normalize().toAbsolutePath())).remember('a')
 # second start: the 1.12.2 builds
 restart +forestry_1.12.2-5.8.2.427 +appliedenergistics2-rv6-stable-7 +Hwyla-1.8.26-B41_1.12.2 +EnderCore-1.12.2-0.5.76 -forestry_1.7.10-4.2.16.64 -appliedenergistics2-rv3-beta-6 -Waila-1.5.10_1.7.10 -EnderCore-1.7.10-0.2.0.40_beta
 wait 40
-expect ^copy of 1\.7\.10 missing 0 other 0 of [1-9]\d, changed by this start: .*Waila\.cfg :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/settings-copies.js").normalize().toAbsolutePath())).copy('a','1.7.10')
+expect ^copy of 1\.7\.10 missing 0 other 0 of [1-9]\d+, changed by this start: .*Facades\.cfg :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/settings-copies.js").normalize().toAbsolutePath())).copy('a','1.7.10')
 expect ^copies 1\.7\.10$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/settings-copies.js").normalize().toAbsolutePath())).versions()
 expect ^keys true$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/settings-copies.js").normalize().toAbsolutePath())).keys('1.7.10')
 expect ^1 lines .*build of .*endercore.*forestry.*waila may read the settings of the 1\.7\.10 build :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/settings-copies.js").normalize().toAbsolutePath())).log(/may read the settings of the/)
 expect ^failed \{\}$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/settings-copies.js").normalize().toAbsolutePath())).failed()
 expect ^written endercore/cropConfig\.json$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/settings-copies.js").normalize().toAbsolutePath())).write('endercore/cropConfig.json',(function(){var F=java.nio.file.Files,p=mc.gameDirectory.toPath().resolve('config/endercore/cropconfig.json');return String(F.readString(p));})())
-expect ^remembered [1-9]\d files$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/settings-copies.js").normalize().toAbsolutePath())).remember('b')
+expect ^remembered [1-9]\d+ files$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/settings-copies.js").normalize().toAbsolutePath())).remember('b')
 # third start, the same builds: nothing is copied
 restart
 wait 40
 expect ^0 lines :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/settings-copies.js").normalize().toAbsolutePath())).log(/may read the settings of the/)
 expect ^copies 1\.7\.10$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/settings-copies.js").normalize().toAbsolutePath())).versions()
-expect ^remembered [1-9]\d files$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/settings-copies.js").normalize().toAbsolutePath())).remember('b')
+expect ^remembered [1-9]\d+ files$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/settings-copies.js").normalize().toAbsolutePath())).remember('b')
 # fourth start: back to 1.7.10
 restart +forestry_1.7.10-4.2.16.64 +appliedenergistics2-rv3-beta-6 +Waila-1.5.10_1.7.10 +EnderCore-1.7.10-0.2.0.40_beta -forestry_1.12.2-5.8.2.427 -appliedenergistics2-rv6-stable-7 -Hwyla-1.8.26-B41_1.12.2 -EnderCore-1.12.2-0.5.76
 wait 40
-expect ^copy of 1\.12\.2 missing 0 other 0 of [1-9]\d, :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/settings-copies.js").normalize().toAbsolutePath())).copy('b','1.12.2')
+expect ^copy of 1\.12\.2 missing 0 other 0 of [1-9]\d+, :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/settings-copies.js").normalize().toAbsolutePath())).copy('b','1.12.2')
 expect ^copies 1\.12\.2 1\.7\.10$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/settings-copies.js").normalize().toAbsolutePath())).versions()
 expect ^failed .*(?i:endercore).*Minecraft 1\.12\.2 build of this mod used the same config folder before.*config-before/1\.12\.2 :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/settings-copies.js").normalize().toAbsolutePath())).failed()
 expect ^moved away endercore/cropConfig\.json$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/settings-copies.js").normalize().toAbsolutePath())).away('endercore/cropConfig.json')
