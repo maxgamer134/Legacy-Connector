@@ -216,3 +216,7 @@ Which release a jar is for, in this order:
 4. Else the supported release. 1.4.6 and 1.4.7, and 1.6.3 and 1.6.4, differ in so few letters that most jars are the same in both.
 
 Members the supported release no longer has stay unresolved under their SRG id and are reported. Limits: a class that extends a game class through another jar's class keeps its letters, and coremods see the jar unrenamed.
+
+## Known limits
+
+- **With the daylight cycle switched off, RedPower's power stands still.** Its wires, batteries and motors count by the time of day, which always ran in 1.4.7. Today the game rule `doDaylightCycle` can stop it, and then nothing charges. Switch the rule on again, or keep the time with `/time set` while it runs.
