@@ -858,7 +858,7 @@
     "BoatRendererHookRender1122bMixin",
     "BoatRendererLegacyModelMixin",
     "LegacyItemStackRendererMixin",
-    "ItemRendererLegacyGetterMixin",
+    "ItemRendererLegacyGetterMixin", "BlockEntityWithoutLevelRendererOldModels1165Mixin",
     "PlayerTabOverlayVisibilityMixin", "ToastComponentLegacySlotsMixin",
     "SelectionListRenderAccess", "WidgetPlaceAccess",
     "ButtonRenderBg1165Mixin",
