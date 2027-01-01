@@ -14,6 +14,7 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.kylebeep.legacyconnector.AClientLevel;
 import org.kylebeep.legacyconnector.Allocated;
 import org.kylebeep.legacyconnector.EmptiedForTest;
 import org.kylebeep.legacyconnector.GameForTests;
@@ -23,10 +24,13 @@ import org.kylebeep.legacyconnector.mixin.LivingEntityTickEffectsInvoker;
 import org.kylebeep.legacyconnector.mixin.LocalPlayerPushOutInvoker;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.PlayerSwaps1122;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.PlayerSwaps1710;
+import testmod1122.SwappedPlayers1122;
+import testmod1710.SwappedPlayers1710;
 
 /**
  * The game calls a method of its player: a mod's override of the old method runs in its place, and its {@code super} call is the game's own code, once. The
- * stand-in players ask at the start of each method what the {@code PlayerSwap*Mixin}s ask there (no mixin is applied in a unit test).
+ * stand-in players ask at the start of each method what the {@code PlayerSwap*Mixin}s ask there (no mixin is applied in a unit test). The mods' player classes are in
+ * packages of their own: a view class of the layer's package is never taken for a mod's.
  */
 class PlayerSlotDispatchTest {
     private static final List<String> LOG = new ArrayList<>();
@@ -42,6 +46,8 @@ class PlayerSlotDispatchTest {
         ClassSwaps.read("1.12.2", List.of("inplace\tnet/minecraft/entity/player/EntityPlayerMP\t-\tnothing/9\t-"));
         ClassSwaps.read("1.7.10", List.of("inplace\tnet/minecraft/entity/player/EntityPlayerMP\t-\tnothing/9\t-"));
         ClassSwaps.activate();
+        SwappedPlayers1122.log = LOG;
+        SwappedPlayers1710.log = LOG;
         for (Class<?> swaps : new Class<?>[] {PlayerSwaps1122.class, PlayerSwaps1710.class}) {
             var instance = swaps.getDeclaredField("INSTANCE");
             instance.setAccessible(true);
@@ -214,156 +220,6 @@ class PlayerSlotDispatchTest {
         }
     }
 
-    static class Mod1122 extends legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayerMP {
-        Mod1122() {
-            super((ServerPlayer) null);
-        }
-
-        @Override
-        public void travel(float strafe, float vertical, float forward) {
-            LOG.add("mod travel");
-            super.travel(strafe, vertical, forward);
-        }
-
-        @Override
-        public void jump() {
-            LOG.add("mod jump");
-            super.jump();
-        }
-
-        @Override
-        public void updateEntityActionState() {
-            LOG.add("mod action");
-            super.updateEntityActionState();
-        }
-
-        @Override
-        public void addExhaustion(float amount) {
-            LOG.add("mod exhaustion");
-            super.addExhaustion(amount);
-        }
-
-        @Override
-        public void addMovementStat(double x, double y, double z) {
-            LOG.add("mod moved");
-            super.addMovementStat(x, y, z);
-        }
-
-        @Override
-        public boolean isOnLadder() {
-            return !super.isOnLadder();
-        }
-
-        @Override
-        public boolean isSprinting() {
-            return !super.isSprinting();
-        }
-
-        @Override
-        public void updatePotionEffects() {
-            LOG.add("mod effects");
-            super.updatePotionEffects();
-        }
-
-        @Override
-        public int getSleepTimer() {
-            LOG.add("mod sleep, drawing " + (HudAsks.graphics() != null));
-            return super.getSleepTimer() + 1;
-        }
-
-        @Override
-        public boolean canTriggerWalking() {
-            return !super.canTriggerWalking();
-        }
-    }
-
-    static class Mod1710 extends legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayerMP {
-        Mod1710() {
-            super((ServerPlayer) null);
-        }
-
-        @Override
-        public void moveEntityWithHeading(float strafe, float forward) {
-            LOG.add("mod travel");
-            super.moveEntityWithHeading(strafe, forward);
-        }
-
-        @Override
-        public void jump() {
-            LOG.add("mod jump");
-            super.jump();
-        }
-
-        @Override
-        public void updateEntityActionState() {
-            LOG.add("mod action");
-            super.updateEntityActionState();
-        }
-
-        @Override
-        public void addExhaustion(float amount) {
-            LOG.add("mod exhaustion");
-            super.addExhaustion(amount);
-        }
-
-        @Override
-        public void addMovementStat(double x, double y, double z) {
-            LOG.add("mod moved");
-            super.addMovementStat(x, y, z);
-        }
-
-        @Override
-        public boolean isOnLadder() {
-            return !super.isOnLadder();
-        }
-
-        @Override
-        public boolean isSprinting() {
-            return !super.isSprinting();
-        }
-
-        @Override
-        public void updatePotionEffects() {
-            LOG.add("mod effects");
-            super.updatePotionEffects();
-        }
-
-        @Override
-        public int getSleepTimer() {
-            LOG.add("mod sleep, drawing " + (HudAsks.graphics() != null));
-            return super.getSleepTimer() + 1;
-        }
-
-        @Override
-        public boolean canTriggerWalking() {
-            return !super.canTriggerWalking();
-        }
-    }
-
-    static class Push1122 extends legacyconnector.v1_12_2.net.minecraft.client.entity.EntityPlayerSP {
-        Push1122() {
-            super(null);
-        }
-
-        @Override
-        public boolean pushOutOfBlocks(double x, double y, double z) {
-            LOG.add("mod push " + x + " " + y + " " + z);
-            return super.pushOutOfBlocks(x, y, z);
-        }
-    }
-
-    static class Push1710 extends legacyconnector.v1_7_10.net.minecraft.client.entity.EntityPlayerSP {
-        Push1710() {
-            super(null);
-        }
-
-        @Override
-        public boolean pushOutOfBlocks(double x, double y, double z) {
-            LOG.add("mod push " + x + " " + y + " " + z);
-            return super.pushOutOfBlocks(x, y, z);
-        }
-    }
-
     private static final List<String> EACH_ONCE = List.of("mod travel", "game travel 0.5 0.25 -1.0", "mod jump", "game jump", "mod action", "game action",
             "mod exhaustion", "game exhaustion 0.5", "mod moved", "game moved 1.0 2.0 3.0", "mod effects", "game effects", "mod sleep, drawing false", "game sleep");
 
@@ -378,7 +234,7 @@ class PlayerSlotDispatchTest {
     @Test
     void anOverrideOf1122RunsInTheGamesPlaceAndItsSuperCallIsTheGame() throws ReflectiveOperationException {
         var player = Allocated.of(Modern.class);
-        var view = Allocated.of(Mod1122.class);
+        var view = Allocated.of(SwappedPlayers1122.Mod1122.class);
         view.mcc$entity = player;
         player.legacyconnector$setSlot1122(view);
         player.gameCallsAll();
@@ -389,7 +245,7 @@ class PlayerSlotDispatchTest {
     @Test
     void anOverrideOf1710RunsInTheGamesPlaceAndItsSuperCallIsTheGame() throws ReflectiveOperationException {
         var player = Allocated.of(Modern.class);
-        var view = Allocated.of(Mod1710.class);
+        var view = Allocated.of(SwappedPlayers1710.Mod1710.class);
         view.mcc$entity = player;
         player.legacyconnector$setSlot1710(view);
         player.gameCallsAll();
@@ -401,7 +257,7 @@ class PlayerSlotDispatchTest {
     @Test
     void aCallFromOldCodeRunsTheOverrideOnce() throws ReflectiveOperationException {
         var player = Allocated.of(Modern.class);
-        var view = Allocated.of(Mod1122.class);
+        var view = Allocated.of(SwappedPlayers1122.Mod1122.class);
         view.mcc$entity = player;
         player.legacyconnector$setSlot1122(view);
         view.travel(1.0F, 0.0F, 2.0F);
@@ -415,13 +271,14 @@ class PlayerSlotDispatchTest {
         for (boolean old : new boolean[] {true, false}) {
             LOG.clear();
             var player = Allocated.of(Local.class);
+            Allocated.set(player, net.minecraft.world.entity.Entity.class, "level", AClientLevel.of());
             player.setBoundingBox(new AABB(0, 64, 0, 1, 66, 1));
             if (old) {
-                var view = Allocated.of(Push1710.class);
+                var view = Allocated.of(SwappedPlayers1710.Push1710.class);
                 view.mcc$entity = player;
                 player.legacyconnector$setSlot1710(view);
             } else {
-                var view = Allocated.of(Push1122.class);
+                var view = Allocated.of(SwappedPlayers1122.Push1122.class);
                 view.mcc$entity = player;
                 player.legacyconnector$setSlot1122(view);
             }
