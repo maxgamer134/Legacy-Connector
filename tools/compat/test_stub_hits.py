@@ -24,6 +24,10 @@ class StubHits(unittest.TestCase):
         got = stub_hits.read_ledger(LEDGER)
         self.assertEqual({"net.minecraft.world.World.foo(I)V": (10, {"alpha", "beta"}), "net.minecraft.item.Item.bar()I": (1, {"alpha"})}, got)
 
+    def test_ledger_with_counts_per_stage(self):
+        text = LEDGER.replace("foo(I)V x8", "foo(I)V x8: [playing 5, opening a world 0, loading 3]").replace("bar()I x1: first call", "bar()I x1: [playing 1, other calls not kept]")
+        self.assertEqual(stub_hits.read_ledger(LEDGER), stub_hits.read_ledger(text))
+
     def test_more_runs_come_before_more_calls(self):
         rows = stub_hits.rank([("a", LEDGER), ("b", LOG)])
         self.assertEqual(["net.minecraft.item.Item.bar()I", "net.minecraft.world.World.foo(I)V"], [r[2] for r in rows])

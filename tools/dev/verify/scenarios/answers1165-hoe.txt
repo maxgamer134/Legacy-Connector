@@ -1,0 +1,25 @@
+# A hoe on a soil that a 1.16.5 mod entered in the game's own table of the hoe (HoeItem's map of blocks to farmland): Thermal Cultivation's phyto-soil becomes tilled.
+mods: 1.16.5 cofh_core-1.16.5-1.5.2.22
+mods: 1.16.5 thermal_foundation-1.16.5-1.5.2.30
+mods: 1.16.5 thermal_cultivation-1.16.5-1.5.0.4
+world: minecraft:flat
+failures: all
+cmd /gamemode survival @s
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+js T=Java.type;N=function(n){return T('net.minecraft.'+n);};BP=N('core.BlockPos');BR=N('core.registries.BuiltInRegistries');RG=N('core.registries.Registries');RL=N('resources.ResourceLocation');CP=N('world.level.ChunkPos');BB=N('world.level.levelgen.structure.BoundingBox'); SV=function(f){return server.submit(new (T('java.util.function.Supplier'))({get:function(){try{return ''+f(server.overworld());}catch(e){return 'threw '+e;}}})).join();}; ID=function(st){return ''+BR.BLOCK.getKey(st.getBlock());};
+cmd /tp @s 0.5 101 -1.5 0 45
+cmd /fill -4 100 -4 4 100 4 minecraft:stone
+cmd /fill -4 101 -4 4 104 4 minecraft:air
+cmd /setblock 0 100 0 thermal:phytosoil
+cmd /setblock 1 100 0 minecraft:dirt
+cmd /item replace entity @s hotbar.0 with minecraft:diamond_hoe
+slot 0
+wait 20
+expect ^thermal:phytosoil minecraft:dirt$ :: SV(function(lv){return ID(lv.getBlockState(new BP(0,100,0)))+' '+ID(lv.getBlockState(new BP(1,100,0)));})
+useat 0 100 0
+useat 1 100 0
+expect ^thermal:phytosoil_tilled minecraft:farmland$ :: SV(function(lv){return ID(lv.getBlockState(new BP(0,100,0)))+' '+ID(lv.getBlockState(new BP(1,100,0)));})
+look 0 45
+shot hoe-on-phytosoil
+logabsent NoSuchFieldError

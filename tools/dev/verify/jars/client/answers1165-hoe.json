@@ -1,0 +1,7 @@
+{"suite": "answers1165-hoe",
+ "jars": [
+  {"line": ["1.16.5", "cofh_core-1.16.5-1.5.2.22"], "file": "cofh_core-1.16.5-1.5.2.22.jar", "project": "OWSRM4vD", "version": "7z9UKZPN", "size": 1443038, "sha1": "908b2a7c1f3f151c1c03c664cfca5fd51bd108d8", "sha512": "e40ec8bdf251affb129a79981b89c7acb4c5aaf6418c053873ed944a29964fead21a98b472b176e8f1e941fd8424017529793e38a2529de8378c8a1a76fc9aed", "url": "https://cdn.modrinth.com/data/OWSRM4vD/versions/7z9UKZPN/cofh_core-1.16.5-1.5.2.22.jar"},
+  {"line": ["1.16.5", "thermal_foundation-1.16.5-1.5.2.30"], "file": "thermal_foundation-1.16.5-1.5.2.30.jar", "project": "Xvg6q5Wp", "version": "XxyOlxMS", "size": 5038968, "sha1": "9cfdbd34a21cdd0eae6be454caf622a8e469c21e", "sha512": "46e703cb38baa636a84fc338f03a753e09aca3480bda69aa8b003334548f84dd628bdfc3d26bf11d1a794751874bef8115525e9f389600264c01a3bead2471ef", "url": "https://cdn.modrinth.com/data/Xvg6q5Wp/versions/XxyOlxMS/thermal_foundation-1.16.5-1.5.2.30.jar"},
+  {"line": ["1.16.5", "thermal_cultivation-1.16.5-1.5.0.4"], "file": "thermal_cultivation-1.16.5-1.5.0.4.jar", "project": "5beJoehw", "version": "3LcrVX3k", "size": 663253, "sha1": "b3cb2313b7bfe05474052ab01507f2910bc69aa3", "sha512": "353418496f7646ba156cab2cd118b6b0bce141ef163a65bbdc12d68d3fb39508f6e2eaf6289c953275ebc3bd0135b7fae0628886ecfb550fe1b4fcc5f2b91072", "url": "https://cdn.modrinth.com/data/5beJoehw/versions/1.5.0/thermal_cultivation-1.16.5-1.5.0.4.jar"}
+ ],
+ "missing": []}
