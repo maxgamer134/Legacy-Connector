@@ -47,7 +47,11 @@ public final class ThrownItems1201 {
 
     static ItemStack raw(ItemStack stored, Supplier<Item> defaultItem) {
         if (stored.isEmpty() || !stored.isComponentsPatchEmpty()) return stored;
-        Item item = defaultItem.get();
-        return item != null && stored.is(item) ? ItemStack.EMPTY : stored;
+        return isDefault(stored, defaultItem.get()) ? ItemStack.EMPTY : stored;
+    }
+
+    /** What {@code setItem} of 1.16.5 to 1.20.1 left out: a stack of the default item with no data of its own. */
+    public static boolean isDefault(ItemStack stack, Item defaultItem) {
+        return defaultItem != null && stack.is(defaultItem) && stack.isComponentsPatchEmpty();
     }
 }

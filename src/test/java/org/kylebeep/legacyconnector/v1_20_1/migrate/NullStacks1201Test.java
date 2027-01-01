@@ -1,6 +1,7 @@
 package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -59,7 +60,37 @@ class NullStacks1201Test {
         ItemStack named = plain.copy();
         named.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal("x"));
         assertSame(named, ThrownItems1201.raw(named, () -> Items.SNOWBALL));
+        assertTrue(ThrownItems1201.isDefault(plain, Items.SNOWBALL), "setItem leaves it out");
+        assertFalse(ThrownItems1201.isDefault(plain, Items.EGG));
+        assertFalse(ThrownItems1201.isDefault(plain, null));
+        assertFalse(ThrownItems1201.isDefault(named, Items.SNOWBALL), "it has data of its own");
         assertTrue(ThrownItems1201.raw(ItemStack.EMPTY, () -> { throw new AssertionError("asked for nothing"); }).isEmpty());
+    }
+
+    /** {@code copy_name} asked {@code hasCustomName()} and took {@code getDisplayName()}, whatever {@code getCustomName()} says. */
+    @Test
+    void theNameTheLootTableCopies() {
+        var own = net.minecraft.network.chat.Component.literal("own");
+        var shown = net.minecraft.network.chat.Component.literal("shown");
+        for (boolean has : new boolean[] {true, false}) {
+            net.minecraft.world.Nameable named = new net.minecraft.world.Nameable() {
+                @Override
+                public net.minecraft.network.chat.Component getName() {
+                    return shown;
+                }
+
+                @Override
+                public net.minecraft.network.chat.Component getCustomName() {
+                    return own;
+                }
+
+                @Override
+                public boolean hasCustomName() {
+                    return has;
+                }
+            };
+            assertSame(has ? shown : null, CopiedNames1201.name(named));
+        }
     }
 
     /** A chest boat without a loot table answers null, not a key without an id (which could not be saved). */
