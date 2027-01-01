@@ -1,0 +1,52 @@
+# Two of Gadomancy's golems with the breaking core (1.7.10) dig at the same time. The mod makes a player for each of them, all of one profile (AdvancedFakePlayer's
+# own id); in Forge each new FakePlayer is a player of its own, with its own digging and its own tool.
+# Read in the mod: without a filter the golem digs with its bare hand (AIBreakBlock.isValidTool).
+# The game shows one crack for each player that digs, so two at one moment need two players: one player's crack only changes its place.
+# A bare hand needs minutes for a block of iron, so both golems are at their first one at the same time however long they took to walk there; then dirt takes the iron's
+# place and they finish.
+# judge: -start: two golems, each before its chest and three blocks of iron; -digging: a cracked block before each golem; -end: all six gone.
+mods: 1.7.10 Thaumcraft-1.7.10-4.2.3.5
+mods: 1.7.10 gadomancy-1.7.10
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /weather clear
+cmd /time set 6000
+cmd /fill 2 146 -2 22 148 12 minecraft:stone
+cmd /fill 2 149 -2 22 158 12 minecraft:air
+cmd /gamemode creative @s
+cmd /tp @s 12.5 151 -0.5 0 25
+wait 40
+cmd /setblock 9 149 3 minecraft:chest
+cmd /setblock 16 149 3 minecraft:chest
+cmd /setblock 8 149 7 minecraft:iron_block
+cmd /setblock 9 149 7 minecraft:iron_block
+cmd /setblock 10 149 7 minecraft:iron_block
+cmd /fill 15 149 7 17 149 7 minecraft:iron_block
+wait 10
+js lcT=Java.type; lcBP=lcT("net.minecraft.core.BlockPos"); lcI=lcT("net.minecraft.world.item.Items"); lcE=lcT("org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge"); lcW=function(){return lcT("legacyconnector.v1_7_10.net.minecraft.world.World").mcc$wrap(server.overworld());}; lcG=[]; lcOn=function(f){var o="";server.executeBlocking(function(){try{o=String(f(server.getPlayerList().getPlayers().get(0)));}catch(x){o="failed "+x;}});return o;}; lcStones=function(){var n=0;for(var x of [8,9,10,15,16,17])if(!server.overworld().getBlockState(new lcBP(x,149,7)).isAir())n++;return n;}; "ready"
+expect ^chests 2$ :: lcOn(function(p){var n=0;for(var x of [9,16]){var c=server.overworld().getBlockEntity(new lcBP(x,149,3));c.setItem(0,new (lcT("net.minecraft.world.item.ItemStack"))(lcI.IRON_PICKAXE,1));n+=c.countItem(lcI.IRON_PICKAXE);}return "chests "+n;})
+js lcR=lcOn(function(p){var C=lcT("thaumcraft.common.config.ConfigItems").itemGolemPlacer,S=new (lcT("legacyconnector.v1_7_10.net.minecraft.item.ItemStack"))(C,2,5),ok=C.spawnCreature(lcW(),9.5,149,4.5,3,S,lcE.wrap(p))&&C.spawnCreature(lcW(),16.5,149,4.5,3,S,lcE.wrap(p)),n=0;for(var e of server.overworld().getAllEntities()){var g=lcE.wrap(e);if(g instanceof lcT("thaumcraft.common.entities.golems.EntityGolemBase")){n++;lcG.push(g);}}return "placed "+ok+" golems "+n;}); lcR
+expect ^placed true golems 2$ :: lcR
+js lcMost=0;lcNow=0;lcF=mc.levelRenderer.getClass().getDeclaredField("destroyingBlocks");lcF.setAccessible(true);lcT("net.neoforged.neoforge.common.NeoForge").EVENT_BUS["addListener(net.neoforged.bus.api.EventPriority,boolean,java.lang.Class,java.util.function.Consumer)"](lcT("net.neoforged.bus.api.EventPriority").LOWEST,false,lcT("net.neoforged.neoforge.client.event.ClientTickEvent$Post").class,function(e){var seen=new (lcT("java.util.HashSet"))();for(var d of lcF.get(mc.levelRenderer).values())if(d.getPos().getY()==149&&d.getPos().getZ()==7)seen.add(d.getPos());lcNow=seen.size();if(lcNow>lcMost)lcMost=lcNow;});"listening"
+js lcR=lcOn(function(p){var A=lcT("makeo.gadomancy.api.GadomancyApi"),core=null;for(var c of A.getAdditionalGolemCores())if(c instanceof lcT("makeo.gadomancy.common.entities.golems.cores.BreakGolemCore"))core=c;var n=0;for(var g of lcG){A.setAdditionalGolemCore(g,core);var M=lcT("thaumcraft.common.entities.golems.Marker"),a=new (lcT("java.util.ArrayList"))(),h=Math.floor(g.mcc$entity.getX());for(var x=h-1;x<h+2;x++)a.add(new M(x,149,7,0,2,-1));g.setMarkers(a);if(A.getAdditionalGolemCore(g)===core)for(var m of g.getMarkers())if(!server.overworld().getBlockState(new lcBP(m.x,m.y,m.z)).isAir())n++;}return "markers on blocks "+n+" stones "+lcStones();}); lcR
+expect ^markers on blocks 6 stones 6$ :: lcR
+js lcD=lcT("org.kylebeep.legacyconnector.core.DiggingState"); lcHands=function(){return lcOn(function(p){var ids=[],dig=0;for(var g of lcG)for(var t of g.tasks.taskEntries)if(t.action!=null&&t.action.getClass().getName().endsWith("AIBreakBlock")){var f=t.action.getClass().getDeclaredField("player");f.setAccessible(true);var m=f.get(t.action).mcc$entity;ids.push(m.getId());if(lcD.read(m,lcD.DESTROYING,false)==true)dig++;}return "golems' hands "+ids.length+" digging "+dig+(ids.length==2&&ids[0]!=ids[1]?" of two players":" of one player");});}; "ready"
+wait 10
+shot golemdigtwo-start
+expect within 120 ^golems' hands 2 digging 2 :: lcHands()
+expect ^golems' hands 2 digging 2 of two players$ :: lcHands()
+expect within 20 ^most cracks at once 2$ :: "most cracks at once "+lcMost
+expect ^stones 6$ :: lcOn(function(p){return "stones "+lcStones();})
+shot golemdigtwo-digging
+cmd /fill 8 149 7 10 149 7 minecraft:dirt
+cmd /fill 15 149 7 17 149 7 minecraft:dirt
+expect within 240 ^stones 0$ :: lcOn(function(p){return "stones "+lcStones();})
+wait 20
+# a bare hand gets dirt: one from each block
+expect ^dirt 6$ :: lcOn(function(p){var n=0;for(var e of server.overworld().getAllEntities())if(e instanceof lcT("net.minecraft.world.entity.item.ItemEntity")&&e.getItem().is(lcI.DIRT))n+=e.getItem().getCount();return "dirt "+n;})
+shot golemdigtwo-end
+logabsent (AIBreakBlock|GolemFakePlayer).*(Exception|Error)

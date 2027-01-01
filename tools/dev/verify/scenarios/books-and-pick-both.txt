@@ -1,0 +1,101 @@
+# A mod's book screen in 1.7.10 and 1.12.2. A mod opens GuiScreenBook with a copy of the book, or a class of its own made from it; the screen shows the pages the mod gave, and what is
+# written there goes into the book and quill the player holds, also when the server sends the held book again in between (NetHandlerPlayServer, MC|BEdit: the held stack gets the pages
+# when it is the same item). 1.12.2 with a book in each hand: the text of the other hand's book stays out of the main hand's.
+# 1.7.10's creative pick (InventoryPlayer.func_146030_a, func_70439_a): a held tool that could be enchanted stays, other things are replaced or trade places.
+# judge: -copy1710 and -own1122: the book with the text "mine and more"; -sign1710: the signing page with the title "Log"
+mods: 1.7.10 IronChest-6.2.0
+mods: 1.12.2 ElevatorMod-1.12.2
+failures: all
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+cmd /gamemode survival @s
+cmd /clear @s
+cmd /item replace entity @s hotbar.0 with minecraft:writable_book[minecraft:writable_book_content={pages:["old"]}]
+slot 0
+wait 20
+js OldStack=Java.type("legacyconnector.v1_7_10.net.minecraft.item.ItemStack"); OldTag=Java.type("legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound"); OldList=Java.type("legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagList"); OldText=Java.type("legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagString"); OldBook=Java.type("legacyconnector.v1_7_10.net.minecraft.client.gui.GuiScreenBook"); OldMc=Java.type("legacyconnector.v1_7_10.net.minecraft.client.Minecraft"); OldEntity=Java.type("org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge"); ModernStack=Java.type("net.minecraft.world.item.ItemStack"); ModernItems=Java.type("net.minecraft.world.item.Items"); "ready"
+js MidStack=Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122"); MidTag=Java.type("legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound"); MidList=Java.type("legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagList"); MidText=Java.type("legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagString"); MidBook=Java.type("legacyconnector.v1_12_2.net.minecraft.client.gui.GuiScreenBook"); MidMc=Java.type("legacyconnector.v1_12_2.net.minecraft.client.Minecraft"); MidEntity=Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122"); "ready"
+# the pages of the books in both hands, as the server has them
+js HELD=function(){return R.onServer(function(p){var say=function(s){if(s.isEmpty())return "nothing";var C=Java.type("net.minecraft.core.component.DataComponents"),w=s.get(C.WRITABLE_BOOK_CONTENT),d=s.get(C.WRITTEN_BOOK_CONTENT),out=[];if(w!=null)w.getPages(false).forEach(function(x){out.push(String(x));});if(d!=null){d.getPages(false).forEach(function(x){out.push(x.getString());});return R.id(s)+" "+out.join("/")+" called "+d.title().raw()+" by "+(d.author()==p.getGameProfile().getName()?"the player":d.author());}return R.id(s)+" "+out.join("/");};return say(p.getMainHandItem())+" and "+say(p.getOffhandItem());});}; "ready"
+js AGAIN=function(){return R.onServer(function(p){p.containerMenu.sendAllDataToRemote();return "sent";});}; "ready"
+js WRITE=function(t){return R.client(function(){t.split("").forEach(function(c){mc.screen.charTyped(c,0);});return "typed "+t;});}; "ready"
+js PRESS=function(x,y){return R.client(function(){return R.press(x,y);});}; "ready"
+expect ^minecraft:writable_book old and nothing$ :: HELD()
+# 1.7.10: a copy with other pages
+js R.client(function(){var s=OldStack.mcc$wrap(new ModernStack(ModernItems.WRITABLE_BOOK)),t=new OldTag(),l=new OldList();l.appendTag(new OldText("mine"));t.setTag("pages",l);s.setTagCompound(t);OldMc.getMinecraft().displayGuiScreen(new OldBook(OldEntity.wrap(mc.player),s,true));return "opened";})
+wait 10
+expect ^OPEN legacyconnector\.v1_7_10\.net\.minecraft\.client\.gui\.GuiScreenBook :: R.open()
+expect ^page mine$ :: "page "+R.field(R.gui(),"bookPages").getStringTagAt(0)
+js AGAIN()
+wait 10
+js WRITE(" and more")
+expect ^page mine and more$ :: "page "+R.field(R.gui(),"bookPages").getStringTagAt(0)
+shot copy1710
+# Done stands at the middle + 2, 196, 98 wide
+js PRESS(mc.screen.width/2+51,206)
+wait 10
+expect ^OPEN none :: R.open()
+expect ^minecraft:writable_book mine and more and nothing$ :: HELD()
+# 1.7.10: signed from a copy
+js R.client(function(){var s=OldStack.mcc$wrap(new ModernStack(ModernItems.WRITABLE_BOOK)),t=new OldTag(),l=new OldList();l.appendTag(new OldText("day one"));t.setTag("pages",l);s.setTagCompound(t);OldMc.getMinecraft().displayGuiScreen(new OldBook(OldEntity.wrap(mc.player),s,true));return "opened";})
+wait 10
+js PRESS(mc.screen.width/2-51,206)
+js AGAIN()
+wait 10
+js WRITE("Log")
+shot sign1710
+js PRESS(mc.screen.width/2-51,206)
+wait 10
+expect ^OPEN none :: R.open()
+expect ^minecraft:written_book day one called Log by the player and nothing$ :: HELD()
+# 1.12.2: the plain screen with a copy
+cmd /item replace entity @s hotbar.0 with minecraft:writable_book[minecraft:writable_book_content={pages:["main"]}]
+wait 10
+js MID=function(text){var s=MidStack.fromModern(new ModernStack(ModernItems.WRITABLE_BOOK)),t=new MidTag(),l=new MidList();l.appendTag(new MidText(text));t.setTag("pages",l);s.setTagCompound(t);return s;}; "ready"
+js R.client(function(){MidMc.getMinecraft().displayGuiScreen(new MidBook(MidEntity.wrap(mc.player),MID("given"),true));return "opened";})
+wait 10
+expect ^OPEN net\.minecraft\.client\.gui\.screens\.inventory\.BookEditScreen :: R.open()
+js AGAIN()
+wait 10
+js WRITE("!")
+js R.client(function(){var b=null;mc.screen.children().forEach(function(c){if(c.getMessage&&c.getMessage().getString()==Java.type("net.minecraft.network.chat.CommonComponents").GUI_DONE.getString())b=c;});return b==null?"no button":R.press(b.getX()+5,b.getY()+5);})
+wait 10
+expect ^minecraft:writable_book given! and nothing$ :: HELD()
+# 1.12.2: a mod's own book screen made from the game's, with a copy
+js OwnBook=Java.extend(MidBook,{}); "made"
+js R.client(function(){MidMc.getMinecraft().displayGuiScreen(new OwnBook(MidEntity.wrap(mc.player),MID("mine"),true));return "opened";})
+wait 10
+expect ^own screen true page mine$ :: "own screen "+(R.gui() instanceof MidBook&&R.gui().getClass()!=MidBook.class)+" page "+R.field(R.gui(),"bookPages").getStringTagAt(0)
+js AGAIN()
+wait 10
+js WRITE(" and more")
+shot own1122
+js PRESS(mc.screen.width/2+51,206)
+wait 10
+expect ^OPEN none :: R.open()
+expect ^minecraft:writable_book mine and more and nothing$ :: HELD()
+# 1.12.2: a book in each hand, the other hand's is opened
+cmd /item replace entity @s hotbar.0 with minecraft:writable_book[minecraft:writable_book_content={pages:["main"]}]
+cmd /item replace entity @s weapon.offhand with minecraft:writable_book[minecraft:writable_book_content={pages:["off"]}]
+wait 10
+js R.client(function(){var p=MidEntity.wrap(mc.player);MidMc.getMinecraft().displayGuiScreen(new OwnBook(p,p.getHeldItemOffhand(),true));return "opened";})
+wait 10
+js AGAIN()
+wait 10
+js WRITE(" hand")
+js PRESS(mc.screen.width/2+51,206)
+wait 10
+expect ^minecraft:writable_book main and minecraft:writable_book off hand$ :: HELD()
+# 1.7.10's pick: slot 1 is held, the hotbar is full of other things
+cmd /clear @s
+cmd /gamemode creative @s
+js BAR=function(first){return R.onServer(function(p){var v=p.getInventory();v.clearContent();for(var i=0;i<9;i++)v.setItem(i,new ModernStack(ModernItems.BRICK,i+2));v.setItem(0,new ModernStack(first));v.selected=0;return "set";});}; "ready"
+js PICK=function(what){return R.onServer(function(p){var v=R.field(OldEntity.wrap(p),"inventory"),want=OldStack.mcc$wrap(new ModernStack(what)).getItem();v.setCurrentItem(want,0,true,true);var i=p.getInventory();return "selected "+i.selected+" holds "+R.id(i.getItem(0))+" "+i.getItem(0).getCount()+", bag "+R.id(i.getItem(20))+" "+i.getItem(20).getCount();});}; "ready"
+js BAR(ModernItems.DIAMOND_PICKAXE)
+expect ^selected 0 holds minecraft:diamond_pickaxe 1, bag minecraft:air 0$ :: PICK(ModernItems.COBBLESTONE)
+js BAR(ModernItems.BONE)
+expect ^selected 0 holds minecraft:cobblestone 1, bag minecraft:air 0$ :: PICK(ModernItems.COBBLESTONE)
+js BAR(ModernItems.BONE)
+js R.onServer(function(p){var v=p.getInventory();for(var i=9;i<36;i++)v.setItem(i,new ModernStack(ModernItems.BRICK,i));v.setItem(20,new ModernStack(ModernItems.COBBLESTONE,7));return "set";})
+js PICKED=PICK(ModernItems.COBBLESTONE)
+expect ^selected 0 holds minecraft:cobblestone 7, bag minecraft:bone 1$ :: PICKED
+logabsent NoSuchMethodError

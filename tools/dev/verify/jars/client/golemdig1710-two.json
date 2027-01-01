@@ -1,0 +1,6 @@
+{"suite": "golemdig1710-two",
+ "jars": [
+  {"line": ["1.7.10", "Thaumcraft-1.7.10-4.2.3.5"], "file": "Thaumcraft-1.7.10-4.2.3.5.jar", "project": "curseforge", "version": "2227552", "size": 12565807, "sha1": "3f51b473f9ef7a94d1a9e01f6784af1cfd811649", "sha512": "7702c1d4a7fc47031c9daf6aa1edd5972f46ac5fb8b4289ed7ae7c45a3c95070c97e4eeb76c3bf9c14bd95f91575997521249f1c3a64130365dff92a0b766ff3", "url": "https://mediafilez.forgecdn.net/files/2227/552/Thaumcraft-1.7.10-4.2.3.5.jar"},
+  {"line": ["1.7.10", "gadomancy-1.7.10"], "file": "gadomancy-1.7.10-1.0.7.3.jar", "project": "curseforge", "version": "2338768", "size": 7239945, "sha1": "7d897c6a50b6381ea294dfbec74911f23f924a39", "sha512": "b8c2c63bc62c3cfc5492a7bd493297b546b2e19e9c88ebacac30e03897534b4f85f673375230b772ad7c830e483ccdb6a3abd97ccd07198a492059552000b292", "url": "https://mediafilez.forgecdn.net/files/2338/768/gadomancy-1.7.10-1.0.7.3.jar"}
+ ],
+ "missing": []}

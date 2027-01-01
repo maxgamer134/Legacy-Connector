@@ -1,0 +1,45 @@
+# A player on a dedicated server has no server in their own game. What a 1.16.5 mod asks of the world's biomes, maps and banners there must come from what the server sent,
+# not from the entries built into the game: the objects differ, and The Bumblezone's biomes are in the server's only.
+# The banner of the raiders is then given to the server by a creative player: a pattern that is not the server's cannot be sent at all.
+# judge: -banner: the raiders' banner with its face in the player's hand, before and after the server was started again.
+mods: 1.16.5 the_bumblezone_forge-3.2.1
+world: minecraft:flat
+server:
+failures: all
+js G=Java.type("net.minecraft.core.registries.Registries"); ON=function(f){var r="not run";mc.executeBlocking(function(){try{r=String(f());}catch(e){r="failed "+e;}});return r;}; SENT=function(){return mc.level.registryAccess().registryOrThrow(G.BIOME);}; BEES=function(reg){var o=[];for(var it=reg.keySet().iterator();it.hasNext();){var k=it.next();if(k.getNamespace()=="the_bumblezone")o.push(k);}return o;}; "ready"
+js PROTO=function(){return ON(function(){return "chunk of the server's biomes "+(Java.type("org.kylebeep.legacyconnector.v1_16_5.world.Chunks1165").protoBiomes()===SENT());});}; "ready"
+js MAPS=function(){return ON(function(){var m=Java.type("org.kylebeep.legacyconnector.v1_16_5.migrate.MapData1165").class.getDeclaredMethod("registries");m.setAccessible(true);return "map of the server's entries "+(m.invoke(null).lookup(G.BIOME).isPresent());});}; "ready"
+js NAMES=function(){return ON(function(){var reg=SENT(),b=BEES(reg),n=0,N=Java.type("org.kylebeep.legacyconnector.v1_18_2.migrate.RegistryNames1182");for(var i=0;i<b.length;i++)if(String(N.getRegistryName(reg.get(b[i])))==String(b[i]))n++;return "biomes "+(b.length>0)+" without a name "+(b.length-n);});}; "ready"
+js BANNER=function(){return Java.type("org.kylebeep.legacyconnector.v1_16_5.migrate.LinkGaps1165").leaderBanner();}; LAYERS=function(s){return s.get(Java.type("net.minecraft.core.component.DataComponents").BANNER_PATTERNS).layers();}; PATTERNS=function(){return ON(function(){var l=LAYERS(BANNER()),own=mc.level.registryAccess().registryOrThrow(G.BANNER_PATTERN).holderOwner(),n=0;for(var i=0;i<l.size();i++)if(l.get(i).pattern().canSerializeIn(own))n++;return "patterns "+l.size()+" of the server "+n;});}; "ready"
+js GIVE=function(){return ON(function(){mc.gameMode.handleCreativeModeItemAdd(BANNER(),36);return "given";});}; "ready"
+connect
+wait 100
+expect ^REMOTE true$ :: "REMOTE "+(mc.getSingleplayerServer()==null&&mc.player!=null)
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /clear @s
+slot 0
+wait 20
+expect ^chunk of the server's biomes true$ :: PROTO()
+expect ^map of the server's entries true$ :: MAPS()
+expect ^biomes true without a name 0$ :: NAMES()
+expect ^patterns 8 of the server 8$ :: PATTERNS()
+serverexpect ^held air$ :: "held "+Java.type("net.minecraft.core.registries.BuiltInRegistries").ITEM.getKey(server.getPlayerList().getPlayers().get(0).getMainHandItem().getItem()).getPath()
+js GIVE()
+wait 20
+expect ^REMOTE true$ :: "REMOTE "+(mc.getSingleplayerServer()==null&&mc.player!=null)
+serverexpect ^held white_banner 8$ :: (function(){var s=server.getPlayerList().getPlayers().get(0).getMainHandItem(),c=s.get(Java.type("net.minecraft.core.component.DataComponents").BANNER_PATTERNS);return "held "+Java.type("net.minecraft.core.registries.BuiltInRegistries").ITEM.getKey(s.getItem()).getPath()+" "+(c==null?0:c.layers().size());})()
+shot registries1165-banner
+# the server starts again with the same world
+serverrestart
+wait 100
+expect ^REMOTE true$ :: "REMOTE "+(mc.getSingleplayerServer()==null&&mc.player!=null)
+serverexpect ^held white_banner 8$ :: (function(){var s=server.getPlayerList().getPlayers().get(0).getMainHandItem(),c=s.get(Java.type("net.minecraft.core.component.DataComponents").BANNER_PATTERNS);return "held "+Java.type("net.minecraft.core.registries.BuiltInRegistries").ITEM.getKey(s.getItem()).getPath()+" "+(c==null?0:c.layers().size());})()
+expect ^chunk of the server's biomes true$ :: PROTO()
+expect ^map of the server's entries true$ :: MAPS()
+expect ^biomes true without a name 0$ :: NAMES()
+expect ^patterns 8 of the server 8$ :: PATTERNS()
+shot registries1165-banner-after
+logabsent (NoSuchMethodError|NoSuchFieldError|AbstractMethodError)

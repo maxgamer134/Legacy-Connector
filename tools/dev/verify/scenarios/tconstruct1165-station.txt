@@ -1,0 +1,79 @@
+# Tinkers' Construct (1.16.5): its crafting station gives recipes a grid of its own class, which keeps the stacks in the block (CraftingInventoryWrapper). Up to 1.20.1
+# a recipe asked such a grid slot by slot; today's game reads the grid's list, which is empty in a class like that, so that the station never showed a result.
+# Read in the mod: takeResult walks over what the recipe leaves behind slot by slot of the grid, so the empty bottle must come back to the slot of the full one.
+# judge: -planks: a log in the middle slot, four planks in the result slot; -bottle: the empty bottle in the last slot of the grid, sugar at the pointer.
+mods: 1.16.5 TConstruct-1.16.5
+mods: 1.16.5 Mantle-1.16.5
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /time set 6000
+cmd /gamemode survival @s
+cmd /tp @s 0.5 -60 0.5 0 30
+cmd /clear @s
+cmd /setblock 0 -60 2 tconstruct:crafting_station
+wait 20
+js lcId=function(s){return s.isEmpty()?'nothing':s.getCount()+' '+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(s.getItem()).getPath();}; lcServer=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(server.getPlayerList().getPlayers().get(0).containerMenu));}catch(e){o='error '+e;}});return o;}; lcBoth=function(n){var f=function(m){return lcId(m.getSlot(n).getItem());};return 'server '+lcServer(f)+', client '+f(mc.player.containerMenu);}; lcClick=function(n,b){mc.executeBlocking(function(){mc.gameMode.handleInventoryMouseClick(mc.player.containerMenu.containerId,n,b,Java.type('net.minecraft.world.inventory.ClickType').PICKUP,mc.player);});return 'clicked '+n;}; lcFind=function(name){var m=mc.player.containerMenu;for(var i=10;i<m.slots.size();i++){var s=m.getSlot(i).getItem();if(name==''?s.isEmpty():lcId(s).endsWith(' '+name))return i;}return -1;}; lcHeld=function(){return 'server '+lcServer(function(m){return lcId(m.getCarried());})+', client '+lcId(mc.player.containerMenu.getCarried());}; 'ready'
+useat 0 -60 2
+expect within 20 ^CraftingStationContainer$ :: mc.player.containerMenu.getClass().getSimpleName()
+cmd /item replace entity @s hotbar.0 with minecraft:oak_log 2
+cmd /item replace entity @s hotbar.1 with minecraft:honey_bottle 1
+wait 20
+# two logs into the middle slot
+js lcClick(lcFind('oak_log'),0)
+js lcClick(4,0)
+wait 10
+expect ^server 2 oak_log, client 2 oak_log$ :: lcBoth(4)
+expect ^server 4 oak_planks, client 4 oak_planks$ :: lcBoth(9)
+shot tconstruct1165-planks
+# taking the result uses one log; the next planks come from the second
+js lcClick(9,0)
+wait 10
+expect ^server 4 oak_planks, client 4 oak_planks$ :: lcHeld()
+expect ^server 1 oak_log, client 1 oak_log$ :: lcBoth(4)
+js lcClick(9,0)
+wait 10
+expect ^server 8 oak_planks, client 8 oak_planks$ :: lcHeld()
+expect ^server nothing, client nothing$ :: lcBoth(4)
+expect ^server nothing, client nothing$ :: lcBoth(9)
+js lcClick(lcFind(''),0)
+wait 5
+# the empty bottle stays where the full one lay
+js lcClick(lcFind('honey_bottle'),0)
+js lcClick(8,0)
+wait 10
+expect ^server 3 sugar, client 3 sugar$ :: lcBoth(9)
+js lcClick(9,0)
+wait 10
+expect ^server 3 sugar, client 3 sugar$ :: lcHeld()
+expect ^server 1 glass_bottle, client 1 glass_bottle$ :: lcBoth(8)
+expect ^server nothing, client nothing$ :: lcBoth(0)
+shot tconstruct1165-bottle
+# logs left in the station give planks after the world was closed and opened again
+js lcClick(lcFind(''),0)
+js lcClick(8,0)
+js lcClick(lcFind(''),0)
+cmd /item replace entity @s hotbar.0 with minecraft:oak_log 3
+wait 20
+js lcClick(lcFind('oak_log'),0)
+js lcClick(4,0)
+wait 10
+expect ^server 3 oak_log, client 3 oak_log$ :: lcBoth(4)
+expect ^server 4 oak_planks, client 4 oak_planks$ :: lcBoth(9)
+close
+wait 10
+reload
+wait 60
+useat 0 -60 2
+expect within 20 ^CraftingStationContainer$ :: mc.player.containerMenu.getClass().getSimpleName()
+wait 10
+expect ^server 3 oak_log, client 3 oak_log$ :: lcBoth(4)
+expect ^server 4 oak_planks, client 4 oak_planks$ :: lcBoth(9)
+js lcClick(9,0)
+wait 10
+expect ^server 4 oak_planks, client 4 oak_planks$ :: lcHeld()
+expect ^server 2 oak_log, client 2 oak_log$ :: lcBoth(4)
+shot tconstruct1165-reopened
+logabsent (NoSuchMethodError|NoSuchFieldError|AbstractMethodError|ClassCastException)

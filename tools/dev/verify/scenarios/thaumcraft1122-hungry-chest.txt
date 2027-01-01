@@ -1,0 +1,75 @@
+# Thaumcraft 6's hungry chest is a tile of its own with a window of the game's (displayGUIChest): what is put into it stays, however it gets there.
+# Container.mergeItemStack of 1.12.2 sets the count of the stack that lies in the slot: 40 stone shift-clicked onto 40 stone give 64 and 16.
+# The chest eats what falls on it and joins it to an equal stack. 1.12.2 had no lodestone and no armour trim; the game of today takes two compasses for two places
+#   as two kinds of item, so they stay two stacks, each with its place, also after the world was saved and opened, and the chestplate keeps its trim.
+# judge: the window shows 64 stone, 16 stone, two glinting compasses and an iron chestplate with a red pattern; the same after the reload.
+mods: 1.12.2 Thaumcraft-1.12.2-6.1
+mods: 1.12.2 Baubles-1.12
+failures: all
+world: minecraft:flat
+js CH=function(){var s=mc.screen,m=s==null?null:mc.player.containerMenu;if(m==null||m.slots.size()<63)return 'no window';var D=Java.type('net.minecraft.core.component.DataComponents'),o=[];for(var i=0;i<27;i++){var t=m.getSlot(i).getItem();if(t.isEmpty())continue;var l=t.get(D.LODESTONE_TRACKER),r=t.get(D.TRIM);o.push(t.getCount()+' '+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(t.getItem()).getPath()+(l!=null&&l.target().isPresent()?' to '+l.target().get().pos().getX():'')+(r!=null?' '+r.material().getRegisteredName()+' '+r.pattern().getRegisteredName():''));}return 'holds '+o.join(', ');}
+js SHIFT=function(i){mc.executeBlocking(function(){var m=mc.player.containerMenu;mc.gameMode.handleInventoryMouseClick(m.containerId,i,0,Java.type('net.minecraft.world.inventory.ClickType').QUICK_MOVE,mc.player);});return 'clicked';}
+cmd /gamemode survival @s
+cmd /effect give @s minecraft:resistance infinite 4 true
+cmd /fill -4 148 -4 4 148 4 minecraft:stone
+cmd /fill -4 149 -4 4 153 4 minecraft:air
+cmd /tp @s 0.5 149 -1.5 0 20
+wait 20
+cmd /clear @s
+cmd /setblock 0 149 1 thaumcraft:hungry_chest
+cmd /item replace entity @s hotbar.0 with minecraft:stone 40
+slot 4
+wait 20
+useat 0 149 1
+wait 20
+js SHIFT(54)
+wait 10
+expect ^holds 40 stone$ :: CH()
+close
+wait 10
+cmd /item replace entity @s hotbar.0 with minecraft:stone 40
+wait 10
+useat 0 149 1
+wait 20
+js SHIFT(54)
+wait 10
+close
+wait 10
+useat 0 149 1
+wait 20
+expect ^holds 64 stone, 16 stone$ :: CH()
+close
+wait 10
+# what falls on it: two compasses for two places, one after the other, and a third for the first place
+cmd /summon minecraft:item 0.5 150.2 1.5 {PickupDelay:200,Item:{id:"minecraft:compass",count:1,components:{"minecraft:lodestone_tracker":{target:{dimension:"minecraft:overworld",pos:[I;111,64,5]},tracked:0b}}}}
+wait 30
+cmd /summon minecraft:item 0.5 150.2 1.5 {PickupDelay:200,Item:{id:"minecraft:compass",count:1,components:{"minecraft:lodestone_tracker":{target:{dimension:"minecraft:overworld",pos:[I;222,64,5]},tracked:0b}}}}
+wait 30
+cmd /summon minecraft:item 0.5 150.2 1.5 {PickupDelay:200,Item:{id:"minecraft:compass",count:1,components:{"minecraft:lodestone_tracker":{target:{dimension:"minecraft:overworld",pos:[I;111,64,5]},tracked:0b}}}}
+wait 30
+cmd /summon minecraft:item 0.5 150.2 1.5 {PickupDelay:200,Item:{id:"minecraft:iron_chestplate",count:1,components:{"minecraft:trim":{material:"minecraft:redstone",pattern:"minecraft:sentry"}}}}
+wait 30
+useat 0 149 1
+wait 20
+expect ^holds 64 stone, 16 stone, 2 compass to 111, 1 compass to 222, 1 iron_chestplate minecraft:redstone minecraft:sentry$ :: CH()
+shot hungry-chest
+close
+wait 10
+# the chest as an earlier build saved it: the lodestones and the trim beside each item's old tag. It is read, and they are in the tags again
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+js EARLIER=function(){return R.onServer(function(p){var t=R.tile(p.serverLevel(),0,149,1),N=R.type("legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound"),all=t.writeToNBT(new N()),list=all.mcc$modern().getList("Items",10),K="mcc$components",moved=0,inside=0;for(var i=0;i<list.size();i++){var e=list.getCompound(i);if(!e.contains("tag")||!e.getCompound("tag").contains(K))continue;e.put(K,e.getCompound("tag").get(K));e.getCompound("tag").remove(K);if(e.getCompound("tag").isEmpty())e.remove("tag");moved++;}t.readFromNBT(all);t.markDirty();for(var i=0;i<27;i++){var s=t.getStackInSlot(i);if(!s.isEmpty()&&s.hasTagCompound()&&s.getTagCompound().hasKey(K))inside++;}return "moved "+moved+" of "+list.size()+", read into "+inside;});}; "ready"
+js READ=EARLIER(); READ
+expect ^moved 3 of 5, read into 3$ :: READ
+useat 0 149 1
+wait 20
+expect ^holds 64 stone, 16 stone, 2 compass to 111, 1 compass to 222, 1 iron_chestplate minecraft:redstone minecraft:sentry$ :: CH()
+close
+wait 10
+reload
+wait 100
+useat 0 149 1
+wait 20
+expect ^holds 64 stone, 16 stone, 2 compass to 111, 1 compass to 222, 1 iron_chestplate minecraft:redstone minecraft:sentry$ :: CH()
+shot hungry-chest-after-reload
+close
+logabsent NoSuchMethodError

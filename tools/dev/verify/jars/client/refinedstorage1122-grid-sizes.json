@@ -1,0 +1,5 @@
+{"suite": "refinedstorage1122-grid-sizes",
+ "jars": [
+  {"line": ["1.12.2", "refinedstorage-1.6.16"], "file": "refinedstorage-1.6.16.jar", "project": "KDvYkUg3", "version": "wEzhu0F6", "size": 1912377, "sha1": "007c8fb5bcc2bb99b7bbb055440e20b276251d77", "sha512": "5322690fa9382d1a8254e7123473124ec0e2193ae822df76e924a3701c88059b4ffc820a35a5229d5b32def5e5d88f3bbb183945d1f68c9fb8dee5fc2881853b", "url": "https://cdn.modrinth.com/data/KDvYkUg3/versions/wEzhu0F6/refinedstorage-1.6.16.jar"}
+ ],
+ "missing": []}
