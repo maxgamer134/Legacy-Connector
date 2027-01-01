@@ -922,6 +922,8 @@
     "BufferUploaderLegacyProgramMixin",
     "VertexBufferPackStateMixin",
     "RenderSystemGameLightsMixin",
+    "RenderSystemBlendAsked1201Mixin",
+    "BlendModeValues1201Mixin",
     "RenderSystemCurrentColourMixin",
     "BlockRenderDispatcherLiquidMixin", "BlockRenderDispatcherNoLayer1182Mixin",
     "ClientExtensionsManagerAccess",
