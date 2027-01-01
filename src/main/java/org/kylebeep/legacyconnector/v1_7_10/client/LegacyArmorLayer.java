@@ -69,6 +69,8 @@ public class LegacyArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
         if (failures > 20) return;
         var handled = entity instanceof net.minecraft.world.entity.player.Player && passFailures <= 20 && ClientEvents1710.wantsArmorPasses()
                 && EntityBridge.wrap(entity) instanceof legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer p ? p : null;
+        pose.pushPose();
+        org.kylebeep.legacyconnector.client.ScreenLayering.armor(pose.last().pose(), com.mojang.blaze3d.systems.RenderSystem.getProjectionMatrix());
         for (int slot = 0; slot < 4; slot++) {
             var stack = entity.getItemBySlot(SLOTS[slot]);
             if (handled != null && passAnswered(handled, slot, stack, entity, pose, buffers, light,
@@ -153,6 +155,7 @@ public class LegacyArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
                 RenderContext.end();
             }
         }
+        pose.popPose();
     }
 
     private boolean passAnswered(legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer player, int slot, net.minecraft.world.item.ItemStack stack, T entity,

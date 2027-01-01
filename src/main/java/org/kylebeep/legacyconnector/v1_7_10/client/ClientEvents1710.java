@@ -397,7 +397,8 @@ public final class ClientEvents1710 {
      */
     private static void onArm(net.neoforged.neoforge.client.event.RenderArmEvent e) {
         var player = e.getPlayer();
-        if (drawingArm || player != net.minecraft.client.Minecraft.getInstance().player || e.getArm() != net.minecraft.world.entity.HumanoidArm.RIGHT) return;
+        if (drawingArm || legacyconnector.v1_7_10.net.minecraft.client.renderer.entity.RenderPlayer.mcc$drawingGameArm
+                || player != net.minecraft.client.Minecraft.getInstance().player || e.getArm() != net.minecraft.world.entity.HumanoidArm.RIGHT) return;
         if (!(LegacyPlayerRendererOverride.registered(player) instanceof legacyconnector.v1_7_10.net.minecraft.client.renderer.entity.RenderPlayer renderer) || !ownArm(renderer)
                 || !(EntityBridge.wrap(player) instanceof legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer legacy)) return;
         RenderContext.beginWorld(e.getPoseStack(), e.getMultiBufferSource(), e.getPackedLight(), OverlayTexture.NO_OVERLAY);

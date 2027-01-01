@@ -3673,3 +3673,5 @@ net/minecraft/world/level/block/entity/PotDecorations	right	()Lnet/minecraft/wor
 net/minecraft/world/level/block/entity/PotDecorations	front	()Lnet/minecraft/world/item/Item;	DroppedMembers1201	potFront	-
 net/minecraft/world/level/block/entity/PotDecorations	sorted	()Ljava/util/stream/Stream;	DroppedMembers1201	potSides	-
 net/minecraft/network/chat/HoverEvent	serialize	()Lcom/google/gson/JsonObject;	DroppedMembers1201	hoverToJson	-
+# 1.21 removed the "super secret settings" shader cycle
+net/minecraft/client/renderer/GameRenderer	cycleEffect	()V	SuperSecretClient1201	cycleEffect	-

@@ -105,55 +105,105 @@ public record ForwardStage(String source, String target, String dir, String help
      */
     public static final ForwardStage F_1165 = new ForwardStage("fabric-1.16.5", "1.16.5", "fabric-1.16.5", "org/kylebeep/legacyconnector/fabric/v1_16_5/");
 
+    /*
+     * The stages of 1.20.2 to 1.20.6 jars (Mc120xJars, docs/wiki/In-Between-Versions.md), to the host in one step. They read stage D's tables: a row keyed on a
+     * member a later release had already changed names something such a jar cannot reference and never matches. Behind them come the folders of what Forge and
+     * NeoForge changed after the release, each {@code changed-<release>} read by every stage of an older release; the stage's own folder last.
+     */
+    public static final ForwardStage G_1206 = later("1.20.6", "changed-1.21");
+    public static final ForwardStage G_1205 = later("1.20.5", "changed-1.21");
+    public static final ForwardStage G_1204 = later("1.20.4", "changed-1.21,changed-1.20.5");
+    public static final ForwardStage G_1203 = later("1.20.3", "changed-1.21,changed-1.20.5");
+    public static final ForwardStage G_1202 = later("1.20.2", "changed-1.21,changed-1.20.5,changed-1.20.3");
+
+    private static ForwardStage later(String release, String changes) {
+        return new ForwardStage(release, "1.21.1", release, D_1201.helperPackage, D_1201.dir + "," + changes);
+    }
+
     private static final String FABRIC = "fabric-";
 
     /** All known stages, oldest first. */
-    public static final List<ForwardStage> ALL = List.of(Y0_1132, Z0_1144, A0_1152, F_1165, A01_1161, A1_1165, A2_1171, B0_1181, F_1182, B_1182, F_1192, C_1192, E_1193, E_1194, F_1201, D_1201);
+    public static final List<ForwardStage> ALL = List.of(Y0_1132, Z0_1144, A0_1152, F_1165, A01_1161, A1_1165, A2_1171, B0_1181, F_1182, B_1182, F_1192, C_1192, E_1193, E_1194, F_1201, D_1201,
+            G_1202, G_1203, G_1204, G_1205, G_1206);
 
     /** Resource path of a table file of this stage, e.g. {@code legacyconnector/forward/1.20.1/mc-classes.tsv}. */
     public String resource(String file) {
         return "legacyconnector/forward/" + dir + "/" + file;
     }
 
+    /** Whether the stage reads the tables of the folder {@code other}, as its own or shared. */
+    public boolean reads(String other) {
+        return dir.equals(other) || shared != null && List.of(shared.split(",")).contains(other);
+    }
+
     /** Opens a table file of this stage, or null when the stage has none. */
     public InputStream open(String file) {
         InputStream own = ForwardStage.class.getClassLoader().getResourceAsStream(resource(file));
         if (shared == null) return own;
-        InputStream base = ForwardStage.class.getClassLoader().getResourceAsStream("legacyconnector/forward/" + shared + "/" + file);
-        if (base != null) base = without(base, excludes());
-        if (base == null || own == null) return base != null ? base : own;
+        // a compressed index has no rows to append: the first shared folder's is the host's
+        if (file.endsWith(".gz")) return own != null ? own : ForwardStage.class.getClassLoader().getResourceAsStream("legacyconnector/forward/" + shared.split(",")[0] + "/" + file);
+        InputStream all = null;
+        for (String folder : shared.split(",")) {
+            InputStream base = ForwardStage.class.getClassLoader().getResourceAsStream("legacyconnector/forward/" + folder + "/" + file);
+            if (base == null) continue;
+            base = without(base, excludes());
+            all = all == null ? base : append(all, base);
+        }
         // the shared rows first, this stage's own after them: where both have a row for one key, its own wins
-        return new SequenceInputStream(new SequenceInputStream(base, new ByteArrayInputStream(new byte[] {'\n'})), own);
+        return all == null ? own : own == null ? all : append(all, own);
     }
 
-    /** The classes whose rows of the shared tables do not apply to this stage's jars ({@code shared-excludes.txt}): they changed shape before its release. */
+    private static InputStream append(InputStream first, InputStream second) {
+        return new SequenceInputStream(new SequenceInputStream(first, new ByteArrayInputStream(new byte[] {'\n'})), second);
+    }
+
+    /**
+     * The rows of the shared tables that do not apply to this stage's jars, each line the first columns of the rows (a class, or a class and a member): they
+     * changed shape before its release. Lines of the stage's {@code shared-excludes.txt}; for the stages of 1.20.2 and later also those of stage D's
+     * {@code changed-in-<release>.txt} files up to their own release.
+     */
     private Set<String> excludes() {
-        try (InputStream in = ForwardStage.class.getClassLoader().getResourceAsStream(resource("shared-excludes.txt"))) {
+        Set<String> out = new java.util.HashSet<>(lines(resource("shared-excludes.txt")));
+        if (org.kylebeep.legacyconnector.loader.Mc120xJars.isRelease(source)) {
+            for (String release : org.kylebeep.legacyconnector.loader.Mc120xJars.RELEASES) {
+                if (release.compareTo(source) <= 0) out.addAll(lines("legacyconnector/forward/" + D_1201.dir + "/changed-in-" + release + ".txt"));
+            }
+        }
+        return out;
+    }
+
+    private static Set<String> lines(String resource) {
+        try (InputStream in = ForwardStage.class.getClassLoader().getResourceAsStream(resource)) {
             if (in == null) return Set.of();
             return new String(in.readAllBytes(), StandardCharsets.UTF_8).lines().map(String::strip).filter(l -> !l.isEmpty() && !l.startsWith("#"))
                     .collect(Collectors.toSet());
         } catch (IOException e) {
-            throw new IllegalStateException("Corrupt table " + resource("shared-excludes.txt"), e);
+            throw new IllegalStateException("Corrupt table " + resource, e);
         }
     }
 
-    /** {@code table} without the rows whose first column is one of {@code classes}. */
-    private InputStream without(InputStream table, Set<String> classes) {
-        if (classes.isEmpty()) return table;
+    /** {@code table} without the rows that begin with the columns of one of {@code excluded}. */
+    private InputStream without(InputStream table, Set<String> excluded) {
+        if (excluded.isEmpty()) return table;
         try (table) {
-            String kept = new String(table.readAllBytes(), StandardCharsets.UTF_8).lines().filter(l -> {
-                int tab = l.indexOf('\t');
-                return !classes.contains(tab < 0 ? l.strip() : l.substring(0, tab));
-            }).collect(Collectors.joining("\n"));
+            String kept = new String(table.readAllBytes(), StandardCharsets.UTF_8).lines()
+                    .filter(l -> !excluded(l.strip(), excluded)).collect(Collectors.joining("\n"));
             return new ByteArrayInputStream(kept.getBytes(StandardCharsets.UTF_8));
         } catch (IOException e) {
             throw new IllegalStateException("Corrupt table of stage " + source, e);
         }
     }
 
+    private static boolean excluded(String row, Set<String> excluded) {
+        for (int end = row.indexOf('\t'); ; end = row.indexOf('\t', end + 1)) {
+            if (excluded.contains(end < 0 ? row : row.substring(0, end))) return true;
+            if (end < 0) return false;
+        }
+    }
+
     /** Whether a chain reads stage C's tables, and so needs what stage C does in code besides its rows. */
     static boolean reads1192(List<ForwardStage> chain) {
-        return chain.stream().anyMatch(s -> "1.19.2".equals(s.dir) || "1.19.2".equals(s.shared));
+        return chain.stream().anyMatch(s -> s.reads("1.19.2"));
     }
 
     /** The whole file, or null when absent. */

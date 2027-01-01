@@ -139,6 +139,9 @@ wait 4
 js rsc.put(23)
 wait 30
 expect ^placed placed=24 of 24 mismatch=0 portsOutsideModel=0$ :: rsc.dump('placed',24)
+# why a wall gate keeps its ports in orientation N (a floor gate takes its block's): what the tile entity itself reads, and whether asking again changes it
+js rsc.why=function(l,p){var be=l.getBlockEntity(p);if(be==null)return 'no tile';var t=be.legacy(),r='';var say=function(n,f){try{r+=' '+n+'='+f();}catch(e){r+=' '+n+'=error '+e;}};say('orient',function(){return t.getOrientation();});say('own',function(){return t.getBlockState();});say('type',function(){return t.getBlockType();});say('world',function(){return t.getWorld().getBlockState(t.getPos());});say('chunk',function(){return t.getWorld().getChunk(t.getPos()).getBlockState(t.getPos());});say('again',function(){t.updateContainingBlockInfo();return t.getOrientation();});say('ownAfter',function(){return t.getBlockState();});return r;}; 'ready'
+js for(var i=0;i<24;i+=4){var p=rsc.gate(i);log.info('RSC why #'+i+' '+rsc.srv(function(l){return rsc.why(l,p);}));} 'asked'
 cmd /tp @s 5.00 162.38 0.50 0 90
 wait 20
 shot rsctr-up

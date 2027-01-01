@@ -275,7 +275,9 @@ class LegacyJarInspectorForge1201Test {
         LegacyJar hosted = LegacyJarInspector.inspect(twoBuilds(dir, toml("[47,)", "forge", "[47,)", "[1.20.1]"), neo, modClass("multi/Entry", "Lnet/minecraftforge/fml/common/Mod;", "net/minecraftforge/common/MinecraftForge")));
         assertNotNull(hosted);
         assertEquals(LegacyVersion.V1_20_1, hosted.version);
-        assertNull(LegacyJarInspector.inspect(twoBuilds(dir, toml("[47,)", "forge", "[47,)", "[1.20.1]"), neo, modClass("multi/Entry", "Lnet/neoforged/fml/common/Mod;", "net/neoforged/neoforge/common/NeoForge"))));
+        // with a NeoForge entry class the code is the 1.20.6 NeoForge mod the file names
+        LegacyJar neoForge = LegacyJarInspector.inspect(twoBuilds(dir, toml("[47,)", "forge", "[47,)", "[1.20.1]"), neo, modClass("multi/Entry", "Lnet/neoforged/fml/common/Mod;", "net/neoforged/neoforge/common/NeoForge")));
+        assertEquals("1.20.6", neoForge.release);
     }
 
     // --- a Forge jar that packs the NeoForge metadata template unfilled (Neruina 2.1.2 for 1.18.2) ---
@@ -360,8 +362,8 @@ class LegacyJarInspectorForge1201Test {
     }
 
     @Test
-    void neoForge20ModsTomlWithAnyMinecraftVersionIsNotTaken(@TempDir Path dir) throws Exception {
-        assertEquals(null, inspectToml(dir, toml("[2,)", "neoforge", "[20.4,)", "*")));
+    void neoForge20ModsTomlWithAnyMinecraftVersionGoesByItsNeoForgeBound(@TempDir Path dir) throws Exception {
+        assertEquals("1.20.4", inspectToml(dir, toml("[2,)", "neoforge", "[20.4,)", "*")).release);
     }
 
     @Test
