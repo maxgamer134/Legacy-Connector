@@ -764,6 +764,11 @@ public final class Forge1201Transformer {
         return n -> n.startsWith("m_") && table != null ? table.get(n) : null;
     }
 
+    /** What the game this jar was built for declared under SRG ids ({@link SelfCallCollisions}), or null when the build has no table. */
+    private OldGameMethods oldGame(Mcp1165Names mcp) {
+        return OldGameMethods.of(source, srgIds(mcp), mcp == null ? java.util.function.UnaryOperator.identity() : c -> mcp.classes.getOrDefault(c, c));
+    }
+
     /** The Mojang name of an SRG field id of this jar's version, or null. */
     private java.util.function.Function<String, String> srgFieldIds(Mcp1165Names mcp) {
         if (mcp != null) return n -> n.startsWith("field_") ? mcp.members.get(n) : null;
@@ -899,12 +904,14 @@ public final class Forge1201Transformer {
                 }
             }
             // the methods its translation renames apart from a game method (SelfCallCollisions), published for the jars that call or override them
-            SelfCallCollisions.Result selfCalls = SelfCallCollisions.apply(raw, srgIds(mcp), Forge1201Transformer::srgSideType);
+            Map<String, byte[]> original = Map.copyOf(raw);
+            OldGameMethods game = oldGame(mcp);
+            SelfCallCollisions.Result selfCalls = SelfCallCollisions.apply(raw, srgIds(mcp), Forge1201Transformer::srgSideType, null, game);
             for (var c : raw.entrySet()) {
                 try {
                     byte[] data = c.getValue();
                     var info = peerInfo(mcp != null ? mcp.renameClass(data) : data, mapper, watched, olderSource() ? source : null, this::peerMixinStandIns);
-                    if (!selfCalls.renamed().isEmpty()) info.selfCallRenamed.addAll(selfCalls.renamedIn(c.getKey()));
+                    SelfCallCollisions.publish(info, original.get(c.getKey()), selfCalls, srgIds(mcp), game);
                     out.add(info);
                 } catch (RuntimeException ex) {
                     // reported when the jar itself is translated
@@ -1106,9 +1113,14 @@ public final class Forge1201Transformer {
             if (replacedByNative(classes.keySet())) continue;
             if (watched == null) watched = Mc1201Tables.get().watchedMethodNames();
             Mapper mapper = new Mapper(classes.keySet());
+            Mcp1165Names mcp = mcpNames();
+            OldGameMethods game = oldGame(mcp);
+            // its own translation renames these: the calls of the jar around it follow
+            SelfCallCollisions.Result selfCalls = SelfCallCollisions.apply(new HashMap<>(classes), srgIds(mcp), Forge1201Transformer::srgSideType, null, game);
             for (byte[] data : classes.values()) {
                 try {
                     var info = peerInfo(data, mapper, watched, olderSource() ? source : null, this::peerMixinStandIns);
+                    SelfCallCollisions.publish(info, data, selfCalls, srgIds(mcp), game);
                     if (!PeerClasses.renamedOntoJdk(info.name)) out.putIfAbsent(info.name, info);
                 } catch (RuntimeException ex) {
                     // reported when the nested jar is translated
@@ -1394,15 +1406,22 @@ public final class Forge1201Transformer {
         // (also a method another jar of the set renamed so: this jar's calls and overrides follow it; each peer lookup is a recorded question)
         final Map<String, org.kylebeep.legacyconnector.loader.shim.ClassInfo> setPeers0 = peers;
         SelfCallCollisions.Result selfCalls = SelfCallCollisions.apply(classes, srgIds(mcp), Forge1201Transformer::srgSideType,
-                setPeers0 == null ? null : setPeers0::get);
+                setPeers0 == null ? null : setPeers0::get, oldGame(mcp),
+                () -> org.kylebeep.legacyconnector.loader.transform.mixin1201.Refmaps.parseNames(other));
         int hidden = HidingFields.apply(classes, srgFieldIds(mcp));
         if (hidden > 0) result.notes.add("Accesses to a game field moved past a field of the mod that has the same name once the SRG id is renamed: " + hidden);
-        if (!selfCalls.renamed().isEmpty()) result.notes.add("Methods renamed with " + SelfCallCollisions.SUFFIX + " because the class calls the game method of"
-                + " the same name and descriptor by its SRG id (one method once renamed; it would call itself): " + new java.util.TreeSet<>(selfCalls.renamed()));
+        if (!selfCalls.renamed().isEmpty()) result.notes.add("Methods renamed with " + SelfCallCollisions.SUFFIX + " because a game method above the"
+                + " class has the same name and descriptor once its SRG id is renamed (one method then; on Forge they were two): " + new java.util.TreeSet<>(selfCalls.renamed()));
         if (!selfCalls.reflected().isEmpty()) result.notes.add("String constants naming a method renamed with " + SelfCallCollisions.SUFFIX + " (reflection by"
                 + " that name now finds the game's method, not the mod's): " + new java.util.TreeSet<>(selfCalls.reflected()));
-        if (!selfCalls.kept().isEmpty()) result.notes.add("Methods that collide with a game method the class calls by SRG id but also implement a type outside"
-                + " the jar and the game, so they keep their name (the SRG call reaches the mod's method): " + new java.util.TreeSet<>(selfCalls.kept()));
+        if (!selfCalls.kept().isEmpty()) result.notes.add("Methods that collide with a game method of an SRG id but also implement a type outside"
+                + " the jar and the game (or one of Forge's), so they keep their name (calls of the game method reach the mod's): " + new java.util.TreeSet<>(selfCalls.kept()));
+        if (!selfCalls.absent().isEmpty()) {
+            String absent = "Methods that may override a game method by accident, kept because a type they may belong to is in no installed jar: "
+                    + new java.util.TreeSet<>(selfCalls.absent());
+            result.notes.add(absent);
+            AT_LOG.warn("Legacy Connector: {}: {}", jar.fileName(), absent);
+        }
         if (mcp != null) {
             // a Forge 1.16.5 jar: MCP class names and func_/field_ ids become Mojang's 1.16.5 names first; stage A1's rows are keyed by those
             int renamed = mcp.renameJar(classes, other);
