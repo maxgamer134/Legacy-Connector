@@ -34,6 +34,7 @@ public final class DimensionHooks1710 {
 
     public static void register(IEventBus gameBus) {
         gameBus.addListener(DimensionHooks1710::onRespawnPosition);
+        ChanceTicks1710.register(gameBus);
         org.kylebeep.legacyconnector.core.SpawnPoints.register(gameBus, location -> org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyDimensions.idOf(location) != null);
         gameBus.addListener(net.neoforged.bus.api.EventPriority.LOWEST, org.kylebeep.legacyconnector.core.AskedRespawn::place);
         gameBus.addListener((LevelTickEvent.Post e) -> {
