@@ -54,7 +54,8 @@ class RegisteredFeature1165Test {
         Object before = field.get(null);
         field.set(null, java.util.Map.of("builtinold", "1.16.5", "builtinlater", "1.19.2"));
         try (var running = new FakeRunningServer1122()) {
-            running.set("registries", RegistryLayer.createRegistryAccess().replaceFrom(RegistryLayer.WORLDGEN,
+            // without the game's own registries: taking them along freezes them, and another test may have left a block there unregistered
+            running.set("registries", new net.minecraft.core.LayeredRegistryAccess<>(List.of(RegistryLayer.values())).replaceFrom(RegistryLayer.WORLDGEN,
                     new RegistryAccess.ImmutableRegistryAccess(List.of(world)).freeze()));
             assertNotSame(own, decoded);
             assertSame(own, builtin.get(old));
