@@ -29,8 +29,12 @@ class EnchantmentIds1710Test {
         EnchantmentRules1710Test.bootstrap();
     }
 
+    /** The numbers from 200 on are this test's: other tests make enchantments too. */
+    private final org.kylebeep.legacyconnector.EmptiedForTest free = new org.kylebeep.legacyconnector.EmptiedForTest().from(Enchantment.enchantmentsList, 200);
+
     @AfterEach
     void leave() {
+        free.close();
         EnchantmentWorld.leave();
     }
 

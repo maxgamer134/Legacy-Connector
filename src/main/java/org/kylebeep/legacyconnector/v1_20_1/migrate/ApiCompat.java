@@ -450,6 +450,18 @@ public final class ApiCompat {
         if (type != null && deserializer instanceof LegacyParticleDeserializer<?> d) PARTICLE_DESERIALIZERS.put(type, d);
     }
 
+    /**
+     * The options of a particle whose type was made with a mod's deserializer, as the command text after the particle's name has them: up to 1.20.1 the
+     * deserializer read that text. Null for every other type, and for 1.21.1's form of the options (<code>{...}</code>), which the codec reads.
+     */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static net.minecraft.core.particles.ParticleOptions particleFromCommand(net.minecraft.core.particles.ParticleType<?> type, com.mojang.brigadier.StringReader reader)
+            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        LegacyParticleDeserializer own = PARTICLE_DESERIALIZERS.get(type);
+        if (own == null || reader.canRead() && reader.peek() == '{') return null;
+        return own.fromCommand(type, reader);
+    }
+
     /** One map codec per legacy particle type built from its reader and writer (the type answers the same codec each time). */
     private static final java.util.Map<Object, com.mojang.serialization.MapCodec<?>> PARTICLE_MAP_CODECS =
             java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());

@@ -14,6 +14,8 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 /** Vanilla shaped-recipe data and behavior, matching the authored orientation only. */
 public final class StrictShapedRecipe extends ShapedRecipe {
     public static final DeferredRegister<RecipeSerializer<?>> REGISTER = DeferredRegister.create(Registries.RECIPE_SERIALIZER, "legacyconnector");
+    /** The type in recipe files. */
+    public static final String TYPE = "legacyconnector:strict_shaped";
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<StrictShapedRecipe>> SERIALIZER =
             REGISTER.register("strict_shaped", () -> new RecipeSerializer<>() {
                 @Override public MapCodec<StrictShapedRecipe> codec() { return CODEC; }

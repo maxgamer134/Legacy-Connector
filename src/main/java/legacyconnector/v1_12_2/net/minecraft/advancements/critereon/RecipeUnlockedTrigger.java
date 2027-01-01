@@ -40,7 +40,8 @@ public class RecipeUnlockedTrigger implements ICriterionTrigger<RecipeUnlockedTr
         var sp = player == null ? null : player.mcc$serverPlayer();
         if (sp == null) return;
         if (recipe == null || recipe.getRegistryName() == null) return;
-        sp.server.getRecipeManager().byKey(recipe.getRegistryName().mcc$modern()).ifPresent(r -> net.minecraft.advancements.CriteriaTriggers.RECIPE_UNLOCKED.trigger(sp, r));
+        var modern = org.kylebeep.legacyconnector.v1_12_2.bridge.RecipeViews1122.holder(sp.server.getRecipeManager(), recipe);
+        if (modern != null) net.minecraft.advancements.CriteriaTriggers.RECIPE_UNLOCKED.trigger(sp, modern);
     }
 
     public static class Instance extends AbstractCriterionInstance {

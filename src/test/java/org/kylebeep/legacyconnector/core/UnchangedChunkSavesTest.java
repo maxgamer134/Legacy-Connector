@@ -141,6 +141,7 @@ class UnchangedChunkSavesTest {
             chunk = bare(LevelChunk.class);
             set(LevelChunk.class, "level", chunk, bare(ServerLevel.class));
             set(net.minecraft.world.level.chunk.ChunkAccess.class, "chunkPos", chunk, new net.minecraft.world.level.ChunkPos(3, 4));
+            set(net.minecraft.world.level.chunk.ChunkAccess.class, "blockEntities", chunk, new java.util.HashMap<>()); // the layer looks for its own at the unload
             chunk.loaded = true;
             shut = shutdown().getBoolean(NeoForge.EVENT_BUS);
             NeoForge.EVENT_BUS.start();

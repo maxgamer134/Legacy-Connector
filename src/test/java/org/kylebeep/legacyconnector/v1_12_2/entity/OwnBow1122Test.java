@@ -113,6 +113,41 @@ class OwnBow1122Test {
         assertEquals(2, bow.quiver.getCount());
     }
 
+    /** How a bow's model is told that it is drawn, when only the mod knows it: an entity of the client alone never gets the server's word. */
+    @Test
+    void drawnByAnEntityThatSaysSoItself() throws Exception {
+        var modern = AServerPlayer.of(level, net.minecraft.world.level.GameType.SURVIVAL);
+        var item = variants().get(bow).get(0);
+        modern.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(item));
+        modern.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, new net.minecraft.world.item.ItemStack(item));
+        var holder = new legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayerMP(modern) {
+            @Override
+            public boolean isHandActive() {
+                return !legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase.mcc$get$activeItemStack(this).isEmpty();
+            }
+        };
+        var main = holder.getHeldItem(legacyconnector.v1_12_2.net.minecraft.util.EnumHand.MAIN_HAND);
+        var off = holder.getHeldItem(legacyconnector.v1_12_2.net.minecraft.util.EnumHand.OFF_HAND);
+        assertEquals(0.0F, ask("pulling", main, holder), "at rest");
+        assertEquals(0.0F, ask("pull", main, holder), "at rest");
+        holder.setActiveHand(legacyconnector.v1_12_2.net.minecraft.util.EnumHand.OFF_HAND);
+        var flag = net.minecraft.world.entity.LivingEntity.class.getDeclaredMethod("setLivingEntityFlag", int.class, boolean.class);
+        flag.setAccessible(true);
+        flag.invoke(modern, 1, false); // as on a client the server tells nothing
+        assertEquals(false, modern.isUsingItem());
+        legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase.mcc$set$activeItemStackUseCount(holder, bow.getMaxItemUseDuration(off) - 15);
+        assertSame(off, holder.getActiveItemStack());
+        assertEquals(1.0F, ask("pulling", off, holder), "the bow in use");
+        assertEquals(0.75F, ask("pull", off, holder), "15 of 20 ticks");
+        assertEquals(0.0F, ask("pulling", main, holder), "the other bow");
+        holder.resetActiveHand();
+        assertEquals(0.0F, ask("pulling", off, holder), "let go");
+    }
+
+    private static float ask(String property, ItemStack stack, legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase holder) {
+        return bow.getPropertyGetter(new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(property)).apply(stack, null, holder);
+    }
+
     @Test
     void withoutAmmunitionNothingFlies() {
         bow.quiver = ItemStack.EMPTY;

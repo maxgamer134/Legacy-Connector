@@ -24,6 +24,7 @@ import legacyconnector.v1_12_2.net.minecraftforge.common.crafting.CompoundIngred
 import net.minecraft.core.registries.BuiltInRegistries;
 import org.kylebeep.legacyconnector.core.Ids;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.OreDictBridge;
+import org.kylebeep.legacyconnector.core.recipe.StrictShapedRecipe;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -317,7 +318,8 @@ public final class RecipeBridge1122 {
     }
 
     private static JsonObject shaped(IRecipe r, ListedGrid1122 s) {
-        return pattern(r, "minecraft:crafting_shaped", s.mcc$width(), s.mcc$height(), s.mcc$items(), r.getRecipeOutput());
+        boolean oneWay = r instanceof legacyconnector.v1_12_2.net.minecraftforge.oredict.ShapedOreRecipe ore && !ore.mcc$mirrored();
+        return pattern(r, oneWay ? StrictShapedRecipe.TYPE : "minecraft:crafting_shaped", s.mcc$width(), s.mcc$height(), s.mcc$items(), r.getRecipeOutput());
     }
 
     /** {@code owner}: the crafting recipe a mod's own ingredient is asked through ({@link #ingredient(IRecipe, List, int)}), or null. */
