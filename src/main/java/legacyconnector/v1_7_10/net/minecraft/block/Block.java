@@ -699,6 +699,18 @@ public class Block {
     }
 
     public TileEntity createTileEntity(World world, int metadata) {
+        TileEntity made = mcc$factoryTile(world, metadata);
+        // a block of the game's, or of a modern mod, holds its own block entity; who asks the block for a tile entity (to know how to draw or carry it) gets one all the same
+        return made != null || !mcc$games() || !hasTileEntity(metadata) ? made : org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge.answer(this);
+    }
+
+    /** {@link #createTileEntity} for the layer itself: null where the block entity is the game's, and the answer above would only stand in for it. */
+    public final TileEntity mcc$ownTile(World world, int metadata) {
+        TileEntity made = createTileEntity(world, metadata);
+        return made != null && made.mcc$answer ? null : made;
+    }
+
+    private TileEntity mcc$factoryTile(World world, int metadata) {
         if (!(this instanceof ITileEntityProvider provider)) return null;
         try {
             // Forge 1.x to 3.x asked the block by metadata; a block with such a method may refuse the plain factory (UnsupportedOperationException)
