@@ -860,6 +860,11 @@ public final class ModernViews1710 {
         return new Plain(s);
     }
 
+    /** The list of mods, when a coremod hooks the end of FML's initGui: that hook runs although no mod listens to the events. */
+    private static boolean modList(Screen s) {
+        return org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.Client.MOD_LIST.listed() && s instanceof net.neoforged.neoforge.client.gui.ModListScreen;
+    }
+
     /**
      * ScreenEvent.Init.Post of a game screen: posts the legacy InitGuiEvents with a stand-in, and the buttons the handlers added
      * become widgets of the screen. Legacy-hosted screens post their own events (ScreenEvents1710).
