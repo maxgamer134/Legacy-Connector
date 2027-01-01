@@ -1,0 +1,25 @@
+# The six mods by Reika (1.7.10, V34a) beside the usual performance mods: a world opens and no mod failed.
+mods: 1.7.10 DragonAPI-1.7.10-V34a.jar
+mods: 1.7.10 RotaryCraft-1.7.10-V34a.jar
+mods: 1.7.10 ReactorCraft-1.7.10-V34a.jar
+mods: 1.7.10 ElectriCraft-1.7.10-V34a.jar
+mods: 1.7.10 GeoStrata-1.7.10-V34a.jar
+mods: 1.7.10 ChromatiCraft-1.7.10-V34a.jar
+mods: . sodium-neoforge-0.8.15+mc1.21.1.jar
+mods: . iris-neoforge-1.8.14-beta.1+mc1.21.1.jar
+mods: . ferritecore-7.0.3-neoforge.jar
+mods: . modernfix-neoforge-5.28.0+mc1.21.1.jar
+mods: . ImmediatelyFast-NeoForge-1.6.15+1.21.1.jar
+mods: . entityculling-neoforge-1.12.3-mc1.21.1.jar
+mods: . moreculling-neoforge-1.21.1-1.0.11.jar
+mods: . cloth-config-15.0.140-neoforge.jar
+mods: . BadOptimizations-3.0.1-1.20.6-1.21.8.jar
+mods: . c2me-neoforge-mc1.21.1-0.4.0-alpha.0.124.jar
+mods: . Clumps-neoforge-1.21.1-19.0.0.1.jar
+world: minecraft:flat
+wait 100
+expect ^alive$ :: mc.level != null && mc.player != null ? 'alive' : 'gone'
+shot reika1710-perfmods
+logabsent VerifyError
+logabsent APIMismatchException
+logabsent failed during (preInit|init|postInit|construction)

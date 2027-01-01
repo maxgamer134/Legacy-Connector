@@ -1,0 +1,43 @@
+# KyleBeep/Legacy-Connector#662, Alien Evolution 1.1.3: "after transforming into a Kineceleran he keeps waving his hand". The mod switches view bobbing off while
+# the alien is on (a client script that keeps a flag in the player's saved data) and back on afterwards; twice in a row, with the swing state of every tick standing still.
+# judge: -on: the hand at rest in first person. BOB lines: option false while the alien is on, true again after it; SWING: swinging 0 of 40 ticks.
+mods: 1.20.1 AlienEvo-1.1.3-forge
+mods: 1.20.1 palladium-4.5.10+1.20.1-forge
+mods: 1.20.1 geckolib-forge-1.20.1-4.8.6
+mods: . kubejs-neoforge-2101.7.2
+mods: . rhino-2101.2.8
+mods: . architectury-13.0.12
+mods: . Pehkui-3.8.3
+failures: all
+wait 60
+cmd /gamerule fallDamage false
+cmd /fill -12 148 -12 12 148 12 minecraft:smooth_stone
+cmd /tp @s 0.5 149 0.5 0 10
+cmd /gamemode survival @s
+cmd /clear @s
+js mc.options.bobView().set(true); 'bobbing on before'
+js lcRL=function(s){return Java.type('net.minecraft.resources.ResourceLocation').parse(s);}; lcTry=function(f){try{return String(f());}catch(e){return 'error('+e+')';}}; lcSide=function(p){var o=[]; o.push('powers='+lcTry(function(){var h=Java.type('net.threetag.palladium.power.PowerManager').getPowerHandler(p);return h.isPresent()?h.get().getPowerHolders().keySet():'-';})); o.push('props='+lcTry(function(){var h=Java.type('net.threetag.palladium.util.property.EntityPropertyHandler').getHandler(p);if(!h.isPresent())return '-';var it=h.get().values().entrySet().iterator(),r=[];while(it.hasNext()){var e=it.next(),k=String(e.getKey().getKey());if(/watch|omnitrix|alien/.test(k))r.push(k+':'+e.getValue());}return r.sort().join(',');})); o.push('timer='+lcTry(function(){var sb=p.level().getScoreboard(),ob=sb.getObjective('AlienEvo.Timer');if(ob===null)return 'noobj';var s=sb.getPlayerScoreInfo(p,ob);return s===null?'none':s.value();})); o.push('enabled='+lcTry(function(){var A=Java.type('net.threetag.palladium.power.ability.AbilityUtil'),r=[];['activate','transform','transform_function','timeout_function'].forEach(function(a){var P=lcRL('alienevo:prototype_omnitrix');r.push(a+':'+(A.isEnabled(p,P,a)?'on':'off')+(A.isUnlocked(p,P,a)?'':'/locked'));});return r.join(',');})); o.push('data='+lcTry(function(){var t=p['kjs$getPersistentData'](),it=t.getAllKeys().iterator(),r=[];while(it.hasNext()){var k=String(it.next());if(/alien|playlist|bobbing|camera|omnitrix/.test(k))r.push(k+':'+t.get(k));}return r.sort().join(',');})); return o.join(' ');}; lcState=function(label){var s='';server.executeBlocking(function(){s=lcSide(server.getPlayerList().getPlayers().get(0));});return 'STATE '+label+' bobView='+mc.options.bobView().get()+' client{'+lcSide(mc.player)+'} server{'+s+'}';}; "defined"
+js lcOut=[];lcOn=false; Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.bus.api.EventPriority').LOWEST,false,Java.type('net.neoforged.neoforge.client.event.ClientTickEvent$Post').class,new (Java.type('java.util.function.Consumer'))({accept:function(e){if(!lcOn||mc.player===null||lcOut.length>=400)return;var p=mc.player,s=server.getPlayerList().getPlayers().get(0);lcOut.push({x:p.getX(),y:p.getY(),z:p.getZ(),sx:s.getX(),sy:s.getY(),sz:s.getZ(),sw:p.swinging?1:0,st:p.swingTime,aa:p.attackAnim,bob:p.bob,fly:p.getAbilities().flying?1:0,g:p.onGround()?1:0,vy:p.getDeltaMovement().y});}})); lcStart=function(){lcOut=[];lcOn=true;return 'sampling';}; lcF=function(v){return (Math.round(v*100)/100).toString();}; "sampler"
+js lcBob=function(l){var t=mc.player['kjs$getPersistentData']();return 'BOB '+l+' option='+mc.options.bobView().get()+' saved='+t.get('bobbing_saved')+' original='+t.get('original_bobbing');}; lcSwing=function(l){var n=0,a=0;lcOut.forEach(function(r){n+=r.sw;if(r.aa>a)a=r.aa;});return 'SWING '+l+' ticks='+lcOut.length+' swinging='+n+' maxAttackAnim='+lcF(a)+' bobFrom='+lcF(lcOut[0].bob)+' bobTo='+lcF(lcOut[lcOut.length-1].bob);}; "ok"
+expect ^BOB before option=true :: lcBob('before')
+cmd /superpower add alienevo_aliens:kineceleran @s
+wait 40
+expect ^BOB first-on option=false :: lcBob('first-on')
+js lcStart()
+wait 40
+expect ^SWING first-standing .*swinging=0  :: lcSwing('first-standing')
+shot alienevo1201-kineceleran-on
+cmd /superpower remove alienevo_aliens:kineceleran @s
+wait 30
+expect ^BOB first-off option=true :: lcBob('first-off')
+cmd /superpower add alienevo_aliens:kineceleran @s
+wait 40
+expect ^BOB second-on option=false :: lcBob('second-on')
+js lcStart()
+walk forward 20
+wait 40
+expect ^SWING second-after-walking  :: lcSwing('second-after-walking')
+cmd /superpower remove alienevo_aliens:kineceleran @s
+wait 30
+expect ^BOB second-off option=true :: lcBob('second-off')
+logabsent KubeJS.*(TypeError|ReferenceError|EvaluatorException)

@@ -1,0 +1,103 @@
+# #233, IC2 Classic 1.5.15: a rubber boat on water is mounted, driven, left, stood on and walked off; the same boat on land is walked into; dynamite thrown on a platform.
+# judge (log, tag IC2): at rest the boat's server and client positions agree (drift below 0.5) and its legacy box is the game's box; the crosshair aimed at the drawn
+#   boat finds it; a player dropped on it rests at its top on both sides (on the boat: onGround=true, y near box maxY). `dynamite` prints the height of the sprite's
+#   visible pixels above the floor as 1.12.2 draws it (entity y + 0.25 - row/32, RenderFlyingItem: scale 0.5, FIXED transform) and the model transform in use.
+#   SEARCH_EXTRA=<test jars> tools/dev/verify-client.sh ic2classic1122-boat
+mods: 1.12.2 IC2Classic-1.12.2-1.5.15
+world: minecraft:flat
+failures: all
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule mobGriefing false
+cmd /time set 6000
+cmd /difficulty peaceful
+cmd /fill -6 147 -5 6 148 34 minecraft:stone
+cmd /fill -4 148 -1 4 148 32 minecraft:water
+cmd /tp @s 0.5 149 -1.8 0 32
+wait 30
+js ic={};ic.J=Java.type;ic.MAIN=ic.J('net.minecraft.world.InteractionHand').MAIN_HAND;ic.REG=ic.J('net.minecraft.core.registries.BuiltInRegistries');ic.STACK=ic.J('net.minecraft.world.item.ItemStack');ic.item=function(name){var it=ic.REG.ITEM.iterator();while(it.hasNext()){var i=it.next();if(ic.REG.ITEM.getKey(i).getNamespace()=='ic2'&&new ic.STACK(i).getHoverName().getString()==name)return i;}return null;};ic.srv=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p.serverLevel(),p));}catch(e){o='error '+e;}});return o;};ic.give=function(name){return ic.srv(function(l,p){var i=ic.item(name);if(i==null)return 'no item named '+name;p.setItemInHand(ic.MAIN,new ic.STACK(i,16));p.inventoryMenu.broadcastChanges();return ic.REG.ITEM.getKey(i);});}; 'ready'
+js ic.is=function(e,re){var c=e['mcc$legacy']?e['mcc$legacy']():null;return c!=null&&re.test(c.getClass().getSimpleName());};ic.sv=function(re){var r=null;server.overworld().getAllEntities().forEach(function(e){if(r==null&&ic.is(e,re))r=e;});return r;};ic.cl=function(re){var r=null;mc.level.entitiesForRendering().forEach(function(e){if(r==null&&ic.is(e,re))r=e;});return r;};ic.f=function(v){return v.toFixed(3);};ic.pos=function(e){var b=e.getBoundingBox(),l=e['mcc$legacy'](),c=l.getCollisionBoundingBox();return 'pos='+ic.f(e.getX())+','+ic.f(e.getY())+','+ic.f(e.getZ())+' yaw='+e.getYRot().toFixed(0)+' box=x'+ic.f(b.minX)+'..'+ic.f(b.maxX)+' y'+ic.f(b.minY)+'..'+ic.f(b.maxY)+' z'+ic.f(b.minZ)+'..'+ic.f(b.maxZ)+' legacy='+l.getEntityBoundingBox()+' collision='+(c==null?'none':c)+' solid='+e.canBeCollidedWith();}; 'ready'
+js ic.boat=function(tag){var s=ic.srv(function(l,p){var e=ic.sv(/Boat/);ic.s=e==null?null:[e.getX(),e.getY(),e.getZ()];return e==null?'no boat':ic.pos(e)+' riders='+e.getPassengers().size();});var e=ic.cl(/Boat/),c=e==null?'no boat':ic.pos(e)+' riders='+e.getPassengers().size();var d=(e==null||ic.s==null)?99:Math.sqrt(Math.pow(e.getX()-ic.s[0],2)+Math.pow(e.getY()-ic.s[1],2)+Math.pow(e.getZ()-ic.s[2],2));log.info('IC2 '+tag+' server '+s);log.info('IC2 '+tag+' client '+c);var r=tag+' drift='+d.toFixed(2)+' z='+(e==null?'-':e.getZ().toFixed(1))+' vehicle='+(mc.player.getVehicle()!=null);log.info('IC2 '+r);return r;}; 'ready'
+js ic.me=function(tag){var s=ic.srv(function(l,p){return 'pos='+ic.f(p.getX())+','+ic.f(p.getY())+','+ic.f(p.getZ())+' onGround='+p.onGround()+' inWater='+p.isInWater();});var p=mc.player,e=ic.cl(/Boat/);var r=tag+' player server '+s+' | client pos='+ic.f(p.getX())+','+ic.f(p.getY())+','+ic.f(p.getZ())+' onGround='+p.onGround()+(e==null?'':' | above boat top by '+ic.f(p.getY()-e.getBoundingBox().maxY)+', from boat '+ic.f(Math.sqrt(Math.pow(p.getX()-e.getX(),2)+Math.pow(p.getZ()-e.getZ(),2))));log.info('IC2 '+r);return r;}; 'ready'
+js ic.aimboat=function(){var e=ic.cl(/Boat/);if(e==null)return 'no boat';var p=mc.player,dx=e.getX()-p.getX(),dy=(e.getBoundingBox().minY+e.getBoundingBox().maxY)/2-p.getEyeY(),dz=e.getZ()-p.getZ();p.setYRot(Math.atan2(-dx,dz)*180/Math.PI);p.setXRot(-Math.atan2(dy,Math.sqrt(dx*dx+dz*dz))*180/Math.PI);return 'aimed';}; 'ready'
+js ic.give('Rubber Boat')
+wait 10
+useitem
+wait 40
+expect ^placed drift=0\.[0-4] :: ic.boat('placed')
+shot ic2boat-placed
+js ic.srv(function(l,p){p.setItemInHand(ic.MAIN,ic.STACK.EMPTY);p.inventoryMenu.broadcastChanges();return 'empty hand';})
+wait 10
+js String(mc.gameMode.interact(mc.player,ic.cl(/Boat/),ic.MAIN))
+wait 10
+expect ^mounted .*vehicle=true$ :: ic.boat('mounted')
+look 0 20
+walk forward 30
+js ic.boat('driving1')
+walk forward 30
+js ic.boat('driving2')
+walk forward 30
+js ic.boat('driving3')
+walk forward 30
+js ic.boat('driving4')
+wait 60
+expect ^driven drift=0\.[0-4] :: ic.boat('driven')
+shot ic2boat-driven
+sneak 5
+wait 40
+expect ^left drift=0\.[0-4] .*vehicle=false$ :: ic.boat('left')
+js ic.me('left')
+wait 60
+expect ^rested drift=0\.[0-4] :: ic.boat('rested')
+js ic.aimboat()
+wait 5
+expect ^CROSSHAIR boat$ :: (function(){var h=mc.hitResult,r='CROSSHAIR '+(h!=null&&h.getEntity!==undefined&&ic.is(h.getEntity(),/Boat/)?'boat':String(h==null?'nothing':h.getType()));log.info('IC2 '+r+' distance to boat '+mc.player.distanceTo(ic.cl(/Boat/)).toFixed(2));return r;})()
+js ic.srv(function(l,p){var e=ic.sv(/Boat/);p.getAbilities().flying=false;p.onUpdateAbilities();p.connection.teleport(e.getX(),e.getBoundingBox().maxY+0.6,e.getZ(),0,40);return 'dropped on the boat';})
+wait 40
+js ic.me('stood')
+js ic.boat('stood')
+shot ic2boat-stood
+walk forward 12
+wait 20
+js ic.me('walked off')
+js ic.boat('walked-off')
+cmd /kill @e[type=!player]
+cmd /clear @s
+cmd /fill -6 150 40 6 150 52 minecraft:stone
+cmd /tp @s 0.5 151 42.5 0 45
+wait 20
+js ic.give('Rubber Boat')
+wait 10
+useitem
+wait 40
+expect ^land drift=0\.[0-4] :: ic.boat('land')
+js ic.srv(function(l,p){var e=ic.sv(/Boat/);p.connection.teleport(e.getX()-3,151,e.getZ(),-90,0);return 'west of the boat';})
+wait 20
+walk forward 25
+wait 10
+js ic.me('walked into')
+js ic.boat('walked-into')
+js ic.srv(function(l,p){var e=ic.sv(/Boat/);p.connection.teleport(e.getX(),e.getBoundingBox().maxY+0.6,e.getZ(),0,40);return 'dropped on the boat';})
+wait 40
+js ic.me('stood on land')
+shot ic2boat-land
+cmd /kill @e[type=!player]
+cmd /fill -2 151 61 2 151 75 minecraft:smooth_stone
+cmd /fill 0 151 58 0 151 59 minecraft:stone
+cmd /tp @s 0.5 152 59.2 0 20
+wait 20
+js ic.give('Dynamite')
+wait 10
+useitem
+wait 30
+cmd /tick freeze
+wait 10
+js ic.dyn=function(){var s=ic.srv(function(l,p){var e=ic.sv(/Dynamite/);ic.d=e;return e==null?'no dynamite':'pos='+ic.f(e.getX())+','+ic.f(e.getY())+','+ic.f(e.getZ())+' above floor '+ic.f(e.getY()-152);});var e=ic.cl(/Dynamite/);if(e==null){log.info('IC2 dynamite server '+s+' | client none');return 'no dynamite on the client';}var st=new ic.STACK(ic.item('Dynamite')),m=mc.getItemRenderer().getModel(st,mc.level,mc.player,0),t=m.getTransforms().getTransform(ic.J('net.minecraft.world.item.ItemDisplayContext').FIXED),sp=m.getParticleIcon().contents(),top=-1,bottom=-1;for(var y=0;y<sp.height();y++)for(var x=0;x<sp.width();x++){var clear=true;try{clear=sp.isTransparent(0,x,y);}catch(ex){}if(!clear){if(top<0)top=y;bottom=y;}}var dy=e.getY()-152,h=sp.height();var hi=dy+0.25-top*0.5/h,lo=dy+0.25-(bottom+1)*0.5/h;log.info('IC2 dynamite server '+s);log.info('IC2 dynamite client pos='+ic.f(e.getX())+','+ic.f(e.getY())+','+ic.f(e.getZ())+' above floor '+ic.f(dy)+' renderer='+mc.getEntityRenderDispatcher().getRenderer(e).getClass().getName()+' model='+m.getClass().getSimpleName()+' custom='+m.isCustomRenderer()+' sprite='+sp.name()+' '+sp.width()+'x'+h+' opaque rows '+top+'..'+bottom);log.info('IC2 dynamite FIXED translation='+t.translation+' scale='+t.scale+' rotation='+t.rotation);var r='dynamite 1.12.2 draws it from '+ic.f(lo)+' to '+ic.f(hi)+' blocks above the floor: top '+(hi*16).toFixed(1)+' of 16';log.info('IC2 '+r);return r;}; 'ready'
+expect ^dynamite 1 :: ic.dyn()
+js ic.srv(function(l,p){var e=ic.d;p.getAbilities().flying=true;p.onUpdateAbilities();p.connection.teleport(e.getX(),152-1.62+0.2,e.getZ()-2,0,0);return 'level with the platform';})
+wait 20
+shot ic2-dynamite
+cmd /kill @e[type=!player]
+cmd /tick unfreeze
+logabsent the renderer \S+ failed

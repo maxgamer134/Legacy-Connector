@@ -1,0 +1,116 @@
+# KyleBeep/Legacy-Connector#103, koonfam's points of 2026-12-27 and 12-29, Legends 8.6.2 (1.7.10), measured: 1. eye height with and without a suit (server, client,
+# camera); 2. first person while a repulsor aims: which arm events fire and how the legacy arm parts are set (a third and fourth arm); 3. suits that hide the
+# wearer (Mark 5, Mark 21) in the inventory: what of the player draws; 4. the light the mod's mobs are drawn with, beside a vanilla zombie.
+# A measurement: every number is in the "-> " lines of the run's log. The expects only say what the reporter expects; a failure is a finding, and the run goes on.
+# judge: legends103-eye: third person, the camera level with the head; legends103-aim-right and -both: two arms at most; legends103-inv-mark5/21: no bare player
+# skin sticking out of the suit; legends103-mobs: at midnight the four mobs about as dark as the zombie.
+mods: 1.7.10 1Legends-1.7.10-8.6.2
+world: minecraft:flat
+failures: all
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /time set noon
+cmd /tp @s 0.5 -60 0.5 0 0
+wait 40
+js lcV=function(){return Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(mc.player);}; lcSrv=function(f){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){return f(server.getPlayerList().getPlayers().get(0));}})).get();}; lcWear=function(n){return lcSrv(function(p){var E=Java.type('net.minecraft.world.entity.EquipmentSlot'),S=Java.type('legacyconnector.v1_7_10.net.minecraft.item.ItemStack'),M=n?Java.type('com.tihyo.superheroes.characters.ironman.'+n):null,s=[E.HEAD,E.CHEST,E.LEGS,E.FEET],f=['ironManHelmet','ironManChest','ironManLegs','ironManBoots'];for(var i=0;i<4;i++)p.setItemSlot(s[i],M?new S(M[f[i]]).mcc$modern():Java.type('net.minecraft.world.item.ItemStack').EMPTY);p.inventoryMenu.broadcastChanges();return 'WORN '+(n||'nothing')+' '+p.getItemBySlot(E.CHEST);});}; 'ok'
+js lcEye=function(){var P=Java.type('legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer'),v=lcV(),c=mc.gameRenderer.getMainCamera().getPosition(),s=lcSrv(function(p){var q=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(p);return 'server '+p.getEyeHeight()+' serverLegacy '+P.mcc$get$eyeHeight(q)+' serverDefault '+q.getDefaultEyeHeight();});return 'client '+mc.player.getEyeHeight()+' clientLegacy '+P.mcc$get$eyeHeight(v)+' clientDefault '+v.getDefaultEyeHeight()+' yOffset '+v.yOffset+' '+s+' cameraAboveFeet '+(c.y-mc.player.getY())+' view '+mc.options.getCameraType()+' pitch '+mc.player.getXRot()+' ground '+mc.player.onGround();}; 'ok'
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON); mc.player.getAbilities().flying=false; 'view'
+wait 30
+js 'EYE bare FIRST_PERSON '+lcEye()
+expect within 20 ^CAM\strue :: (function(){var c=mc.gameRenderer.getMainCamera().getPosition().y-mc.player.getY(),e=mc.player.getEyeHeight();return 'CAM '+(Math.abs(e-1.62)<0.1&&Math.abs(c-1.62)<0.1)+' bare eye '+e+' camera '+c;})()
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_BACK); mc.player.getAbilities().flying=false; 'view'
+wait 30
+js 'EYE bare THIRD_PERSON_BACK '+lcEye()
+shot legends103-eye-bare
+js lcWear('Mark3')
+wait 100
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON); mc.player.getAbilities().flying=false; 'view'
+wait 30
+js 'EYE mark3 FIRST_PERSON '+lcEye()
+expect within 20 ^CAM\strue :: (function(){var c=mc.gameRenderer.getMainCamera().getPosition().y-mc.player.getY(),e=mc.player.getEyeHeight();return 'CAM '+(Math.abs(e-1.62)<0.1&&Math.abs(c-1.62)<0.1)+' mark3 eye '+e+' camera '+c;})()
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_BACK); mc.player.getAbilities().flying=false; 'view'
+wait 30
+js 'EYE mark3 THIRD_PERSON_BACK '+lcEye()
+shot legends103-eye-mark3
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON); 'first'
+js lcArm=[]; lcP=Java.type('net.neoforged.bus.api.EventPriority'); lcC=Java.type('java.util.function.Consumer'); lcBus=Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS; lcOn=function(cls,f){lcBus.addListener(lcP.LOWEST,true,Java.type(cls).class,new lcC({accept:f}));}; lcOn('net.neoforged.neoforge.client.event.RenderArmEvent',function(e){lcArm.push('arm:'+e.getArm()+(e.isCanceled()?':canceled':''));}); lcOn('net.neoforged.neoforge.client.event.RenderHandEvent',function(e){lcArm.push('hand:'+e.getHand()+':'+(e.getItemStack().isEmpty()?'empty':String(e.getItemStack().getItem()))+(e.isCanceled()?':canceled':''));}); 'listening'
+js lcPart=function(p){return p==null?'-':(p.showModel&&!p.isHidden?'1':'0');}; lcLegacy=function(m){return m==null?'none':'head'+lcPart(m.bipedHead)+' hat'+lcPart(m.bipedHeadwear)+' body'+lcPart(m.bipedBody)+' rarm'+lcPart(m.bipedRightArm)+' larm'+lcPart(m.bipedLeftArm)+' rleg'+lcPart(m.bipedRightLeg)+' lleg'+lcPart(m.bipedLeftLeg);}; lcModels=function(){var R=Java.type('legacyconnector.v1_7_10.net.minecraft.client.renderer.entity.RenderManager'),H=Java.type('com.tihyo.legends.handlers.LegendsClientEventHandler').INSTANCE.renderHand;return 'playerRenderer['+lcLegacy(R.instance.mcc$playerRenderer().modelBipedMain)+'] legendsHand['+(H==null?'none':lcLegacy(H.modelBipedMain))+']';}; lcFrames=function(){var s={};for(var i=0;i<lcArm.length;i++)s[lcArm[i]]=(s[lcArm[i]]||0)+1;var o=[];for(var k in s)o.push(k+' x'+s[k]);lcArm=[];return o.join(' ');}; 'ok'
+wait 20
+js lcArm=[]; 'reset'
+wait 20
+js (function(){var L=Java.type('com.tihyo.legends.management.properties.LegendsProperties'),v=lcV();return 'ARMS idle in 20 ticks: '+lcFrames()+' | aiming right '+L.AIMING_RIGHT.get(v)+' left '+L.AIMING_LEFT.get(v)+' both '+L.AIMING_BOTH.get(v)+' | '+lcModels();})()
+shot legends103-aim-idle
+js lcSrv(function(p){var q=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(p);Java.type('com.tihyo.legends.handlers.PowersHandler').aimingRightArm(q,30,1);return 'aiming';})
+wait 20
+js lcArm=[]; 'reset'
+wait 20
+js (function(){var L=Java.type('com.tihyo.legends.management.properties.LegendsProperties'),v=lcV();return 'ARMS right in 20 ticks: '+lcFrames()+' | aiming right '+L.AIMING_RIGHT.get(v)+' left '+L.AIMING_LEFT.get(v)+' both '+L.AIMING_BOTH.get(v)+' | '+lcModels();})()
+shot legends103-aim-right
+wait 620
+js lcSrv(function(p){var q=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(p);Java.type('com.tihyo.legends.handlers.PowersHandler').aimingBothArms(q,30,1);return 'aiming';})
+wait 20
+js lcArm=[]; 'reset'
+wait 20
+js (function(){var L=Java.type('com.tihyo.legends.management.properties.LegendsProperties'),v=lcV();return 'ARMS both in 20 ticks: '+lcFrames()+' | aiming right '+L.AIMING_RIGHT.get(v)+' left '+L.AIMING_LEFT.get(v)+' both '+L.AIMING_BOTH.get(v)+' | '+lcModels();})()
+shot legends103-aim-both
+wait 620
+js lcBody={pre:0,canceled:0,living:0,parts:'never drawn'}; lcOn('net.neoforged.neoforge.client.event.RenderPlayerEvent$Pre',function(e){if(e.getEntity()!=mc.player)return;lcBody.pre++;if(e.isCanceled())lcBody.canceled++;}); lcOn('net.neoforged.neoforge.client.event.RenderLivingEvent$Post',function(e){if(e.getEntity()!=mc.player)return;lcBody.living++;var m=e.getRenderer().getModel(),n=['head','hat','body','jacket','rightArm','rightSleeve','leftArm','leftSleeve','rightLeg','rightPants','leftLeg','leftPants'],o=[];for(var i=0;i<n.length;i++)o.push(n[i]+(m[n[i]].visible?'1':'0'));lcBody.parts=o.join(' ')+' renderer '+e.getRenderer().getClass().getSimpleName();}); 'listening'
+js lcWear('Mark3')
+wait 60
+inv
+wait 20
+js lcBody.pre=0;lcBody.canceled=0;lcBody.living=0;lcBody.parts='never drawn'; 'reset'
+wait 20
+js 'BODY Mark3 inventory: pre '+lcBody.pre+' canceled '+lcBody.canceled+' drawn '+lcBody.living+' | modern '+lcBody.parts+' | '+lcModels()
+shot legends103-inv-mark3
+js mc.setScreen(null); 'closed'
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_FRONT); 'front'
+wait 20
+js lcBody.pre=0;lcBody.canceled=0;lcBody.living=0;lcBody.parts='never drawn'; 'reset'
+wait 10
+js 'BODY Mark3 world: pre '+lcBody.pre+' canceled '+lcBody.canceled+' drawn '+lcBody.living+' | modern '+lcBody.parts+' | '+lcModels()
+shot legends103-front-mark3
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON); 'first'
+js lcWear('Mark5')
+wait 60
+inv
+wait 20
+js lcBody.pre=0;lcBody.canceled=0;lcBody.living=0;lcBody.parts='never drawn'; 'reset'
+wait 20
+js 'BODY Mark5 inventory: pre '+lcBody.pre+' canceled '+lcBody.canceled+' drawn '+lcBody.living+' | modern '+lcBody.parts+' | '+lcModels()
+shot legends103-inv-mark5
+js mc.setScreen(null); 'closed'
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_FRONT); 'front'
+wait 20
+js lcBody.pre=0;lcBody.canceled=0;lcBody.living=0;lcBody.parts='never drawn'; 'reset'
+wait 10
+js 'BODY Mark5 world: pre '+lcBody.pre+' canceled '+lcBody.canceled+' drawn '+lcBody.living+' | modern '+lcBody.parts+' | '+lcModels()
+shot legends103-front-mark5
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON); 'first'
+js lcWear('Mark21')
+wait 60
+inv
+wait 20
+js lcBody.pre=0;lcBody.canceled=0;lcBody.living=0;lcBody.parts='never drawn'; 'reset'
+wait 20
+js 'BODY Mark21 inventory: pre '+lcBody.pre+' canceled '+lcBody.canceled+' drawn '+lcBody.living+' | modern '+lcBody.parts+' | '+lcModels()
+shot legends103-inv-mark21
+js mc.setScreen(null); 'closed'
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_FRONT); 'front'
+wait 20
+js lcBody.pre=0;lcBody.canceled=0;lcBody.living=0;lcBody.parts='never drawn'; 'reset'
+wait 10
+js 'BODY Mark21 world: pre '+lcBody.pre+' canceled '+lcBody.canceled+' drawn '+lcBody.living+' | modern '+lcBody.parts+' | '+lcModels()
+shot legends103-front-mark21
+js mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON); 'first'
+js lcWear(null)
+cmd /time set midnight
+wait 40
+js lcLight={}; lcOn('net.neoforged.neoforge.client.event.RenderLivingEvent$Pre',function(e){if(e.getEntity()==mc.player)return;var l=e.getPackedLight();lcLight[String(e.getEntity().getType())]='event block '+((l>>4)&15)+' sky '+((l>>20)&15);}); 'listening'
+js lcMobs=lcSrv(function(p){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),ids=['minecraft:zombie'],o=[];R.ENTITY_TYPE.keySet().forEach(function(k){if(k.getNamespace()!='minecraft'&&/(drowned|husk|stray|pigman)/i.test(k.getPath()))ids.push(String(k));});for(var i=0;i<ids.length;i++){var t=R.ENTITY_TYPE.get(Java.type('net.minecraft.resources.ResourceLocation').parse(ids[i])),m=t.create(server.overworld());m.setNoAi(true);m.moveTo(-5+2*i,-60,6,180,0);server.overworld().addFreshEntity(m);o.push(ids[i]);}return o.join(' ');}); 'MOBS '+lcMobs
+wait 60
+js (function(){var it=mc.level.entitiesForRendering().iterator(),B=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge'),o=[];while(it.hasNext()){var e=it.next();if(e==mc.player)continue;var l=mc.getEntityRenderDispatcher().getPackedLightCoords(e,1),v=B.wrap(e),b='';try{b=' legacyBrightness '+v.getBrightness(1)+' forRender '+v.getBrightnessForRender(1)+' '+e.getClass().getSimpleName();}catch(x){b=' legacy '+x;}o.push(String(e.getType())+': dispatcher block '+((l>>4)&15)+' sky '+((l>>20)&15)+' '+lcLight[String(e.getType())]+b);}return 'LIGHT '+o.join(' ; ');})()
+shot legends103-mobs

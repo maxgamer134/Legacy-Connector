@@ -1,4 +1,6 @@
 # A target parameter that keeps its erased type but holds other values on the host (HandlerArgs): the @Inject handler starts with arg = helper(arg).
-# target class	method	parameter index	parameter descriptor	helper class	helper method (descriptor (parameter)parameter)
+# target class	method	parameter index	parameter descriptor	helper class	helper method (descriptor (parameter)parameter)	[the type 1.21.1 passes, where the parameter's class became one of the layer: (that type)parameter]
 # 1.19.3 ClientLanguage.loadFrom takes the language codes; 1.19.2 took the LanguageInfos
 net/minecraft/client/resources/language/ClientLanguage	loadFrom	1	Ljava/util/List;	org/kylebeep/legacyconnector/v1_19_2/migrate/ClientMisc1192	languageInfos
+# the creative screen hands out 1.21.1 tabs
+net/minecraft/client/gui/screens/inventory/CreativeModeInventoryScreen	selectTab	0	Lorg/kylebeep/legacyconnector/v1_19_2/migrate/LegacyCreativeModeTab1192;	org/kylebeep/legacyconnector/v1_19_2/migrate/Tabs1192	legacyOf	Lnet/minecraft/world/item/CreativeModeTab;

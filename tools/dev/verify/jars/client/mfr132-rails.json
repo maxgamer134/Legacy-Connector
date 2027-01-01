@@ -1,0 +1,5 @@
+{"suite": "mfr132-rails",
+ "jars": [
+  {"line": ["1.3.2", "MineFactoryReloaded v1.5.4"], "file": "MineFactoryReloaded v1.5.4.zip", "project": "mcarchive", "version": "be74283c5d4f9b9dfb260ce09a9bcb0b62d8acbe5fde5f0ea4bc9423f3c91c50", "size": 434081, "sha1": "ed7681302bf4dae3cb64031b010307cf82bafa45", "sha512": "ffbe169895010f695e1b99afdb73031ba240b72f96e1f926bca442a689325e21132039c0f845eb85efcfedd4f01085f97c153dfc589463e6a40adaf9fb80d180", "url": "https://b2.mcarchive.net/file/mcarchive/be74283c5d4f9b9dfb260ce09a9bcb0b62d8acbe5fde5f0ea4bc9423f3c91c50/MineFactoryReloaded%20v1.5.4.zip"}
+ ],
+ "missing": []}

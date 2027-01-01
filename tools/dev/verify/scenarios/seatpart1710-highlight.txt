@@ -1,0 +1,40 @@
+# KyleBeep/Legacy-Connector#787 (JointBlock, reporter's build: boarded but could not get off; no outline while carving). The real mod is on no host a
+# runner may download from, so gen_seatparts_mod.py's mod stands in: sit on the seat part, get off with the sneak key; then its DrawBlockHighlightEvent
+# handler draws a red outline round the block looked at (lines, as JointBlock's drawJBCarvedBoundingBox) and cancels the game's. Printed: who rides on
+# both sides, the red pixels of the frame, the layer's line naming who cancelled, and whether Minecraft.ingameGUI passed as a GuiIngameForge
+# (JointBlock's panel failed every frame on that cast before 748c450ae1).
+#   SEARCH_EXTRA=<test jars dir> tools/dev/verify-client.sh seatpart1710-highlight
+mods: 1.7.10 lctestseat-1.0
+world: minecraft:flat
+failures: all
+wait 100
+cmd /gamerule doMobSpawning false
+cmd /time set noon
+cmd /weather clear
+cmd /gamemode creative @s
+cmd /fill -4 149 -4 4 149 6 minecraft:smooth_stone
+cmd /tp @s 0.5 150 0.5 0 0
+wait 20
+expect ^HANDLER true$ :: 'HANDLER '+mc.getConnection().getConnection().channel().pipeline().names().contains('lctestseat')
+expect ^SPAWNED true$ :: (function(){var out=false;server.executeBlocking(function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),k=R.ENTITY_TYPE.keySet().stream().filter(function(i){return String(i).indexOf('lctestseat')>=0;}).findFirst().orElse(null);if(k==null)return;var e=R.ENTITY_TYPE.get(k).create(server.overworld());e.setPos(0.5,150,3.5);out=server.overworld().addFreshEntity(e);});return 'SPAWNED '+out;})()
+wait 40
+holduse 5
+wait 40
+expect ^SERVER EntityLcSeatPart$ :: (function(){var out='none';server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0),E=Java.type('legacyconnector.v1_7_10.net.minecraft.entity.Entity'),B=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge'),v=E['mcc$get$ridingEntity'](B.wrap(p));out=v==null?'none':v.getClass().getSimpleName();});return 'SERVER '+out;})()
+expect ^CLIENT EntityLcSeatPart$ :: (function(){var E=Java.type('legacyconnector.v1_7_10.net.minecraft.entity.Entity'),B=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge'),v=E['mcc$get$ridingEntity'](B.wrap(mc.player));return 'CLIENT '+(v==null?'none':v.getClass().getSimpleName());})()
+shot seatpart1710-highlight-seated
+expect ^SEATED server=EntityLcSeatPart client=EntityLcSeatPart :: (function(){var E=Java.type('legacyconnector.v1_7_10.net.minecraft.entity.Entity'),B=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge');var name=function(v){return v==null?'none':v.getClass().getSimpleName();};var s='?';server.executeBlocking(function(){s=name(E['mcc$get$ridingEntity'](B.wrap(server.getPlayerList().getPlayers().get(0))));});var o='SEATED server='+s+' client='+name(E['mcc$get$ridingEntity'](B.wrap(mc.player)))+' sneaking='+mc.player.isShiftKeyDown()+' passenger='+mc.player.isPassenger()+' y='+mc.player.getY().toFixed(2);log.info(o);return o;})()
+sneak 10
+wait 30
+expect ^SNEAKED server=none client=none :: (function(){var E=Java.type('legacyconnector.v1_7_10.net.minecraft.entity.Entity'),B=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge');var name=function(v){return v==null?'none':v.getClass().getSimpleName();};var s='?';server.executeBlocking(function(){s=name(E['mcc$get$ridingEntity'](B.wrap(server.getPlayerList().getPlayers().get(0))));});var o='SNEAKED server='+s+' client='+name(E['mcc$get$ridingEntity'](B.wrap(mc.player)))+' sneaking='+mc.player.isShiftKeyDown()+' passenger='+mc.player.isPassenger()+' y='+mc.player.getY().toFixed(2);log.info(o);return o;})()
+cmd /kill @e[type=!minecraft:player]
+cmd /tp @s 0.5 150 0.5 0 0
+cmd /setblock 0 151 3 minecraft:stone
+look 0 0
+wait 40
+expect ^OUTLINE redPixels=[1-9][0-9]{2,} of [0-9]+ target=BLOCK 0, 151, 3 :: (function(){var S=Java.type('net.minecraft.client.Screenshot');var im=S.takeScreenshot(mc.getMainRenderTarget()),w=im.getWidth(),h=im.getHeight(),n=0;for(var x=0;x<w;x++)for(var y=0;y<h;y++){var p=im.getPixelRGBA(x,y);if((p&255)>200&&((p>>8)&255)<40&&((p>>16)&255)<40)n++;}im.close();var t=mc.hitResult;var o='OUTLINE redPixels='+n+' of '+(w*h)+' target='+t.getType()+' '+(t.getType().toString()=='BLOCK'?t.getBlockPos().toShortString():'-');log.info(o);return o;})()
+shot seatpart1710-highlight-outline
+expect ^LOG .*outline\ drawn :: (function(){var F=Java.type('java.nio.file.Files');var s=String(new (Java.type('java.lang.String'))(F.readAllBytes(mc.gameDirectory.toPath().resolve('logs/latest.log')),'UTF-8'));var l=s.split('\n').filter(function(x){return /lctestseat (outline|hud)|cancels .*DrawBlockHighlightEvent|DrawBlockHighlightEvent handler failed/.test(x);}).map(function(x){return x.replace(/^.*?\]: /,'').trim();});var o='LOG '+l.join(' || ');log.info(o);return o;})()
+expect ^LOG .*cancels.*DrawBlockHighlightEvent :: (function(){var F=Java.type('java.nio.file.Files');var s=String(new (Java.type('java.lang.String'))(F.readAllBytes(mc.gameDirectory.toPath().resolve('logs/latest.log')),'UTF-8'));var l=s.split('\n').filter(function(x){return /lctestseat (outline|hud)|cancels .*DrawBlockHighlightEvent|DrawBlockHighlightEvent handler failed/.test(x);}).map(function(x){return x.replace(/^.*?\]: /,'').trim();});var o='LOG '+l.join(' || ');log.info(o);return o;})()
+expect ^LOG .*hud\ is\ a\ GuiIngameForge :: (function(){var F=Java.type('java.nio.file.Files');var s=String(new (Java.type('java.lang.String'))(F.readAllBytes(mc.gameDirectory.toPath().resolve('logs/latest.log')),'UTF-8'));var l=s.split('\n').filter(function(x){return /lctestseat (outline|hud)|cancels .*DrawBlockHighlightEvent|DrawBlockHighlightEvent handler failed/.test(x);}).map(function(x){return x.replace(/^.*?\]: /,'').trim();});var o='LOG '+l.join(' || ');log.info(o);return o;})()
+logabsent (ClassCastException|DrawBlockHighlightEvent handler failed|Exception in legacy event handler lctest)

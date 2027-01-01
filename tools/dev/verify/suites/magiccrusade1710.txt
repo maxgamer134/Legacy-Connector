@@ -1,0 +1,5 @@
+# Magic Crusade RPG (1.7.10) needs Player API, whose add-on interface is the layer's own (#848).
+# expect: mods_failed == 0
+# expect-log: Player hook API: MC \(ServerPlayerBaseMagic\)
+# reject-log: NoClassDefFoundError: \S*api/player
+1.7.10 magiccrusade-1.0.jar

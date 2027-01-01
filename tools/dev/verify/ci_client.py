@@ -178,21 +178,7 @@ def sections(output):
     return dict(zip(parts[1::2], parts[2::2]))
 
 
-def dump_threads(path, after):
-    """The threads of every Java process, appended to {@code path}: a run that stalls says where. Never raises."""
-    try:
-        home = os.environ.get("JAVA_HOME", "")
-        jcmd = os.path.join(home, "bin", "jcmd") if home else "jcmd"
-        listed = subprocess.run([jcmd, "-l"], capture_output=True, text=True, timeout=60).stdout.splitlines()
-        with open(path, "a", encoding="utf-8") as out:
-            for line in listed:
-                pid = line.split()[0]
-                if "jdk.jcmd" in line:
-                    continue
-                out.write("=== after %d s: %s\n" % (after, line[:300]))
-                out.write(subprocess.run([jcmd, pid, "Thread.print"], capture_output=True, text=True, timeout=60).stdout)
-    except (OSError, subprocess.SubprocessError, IndexError) as e:
-        print("no thread dump: %s" % e)
+dump_threads = ci_suite.dump_threads
 
 
 def judge(name, sc, code, output, results, log, limit=RUN_TIMEOUT):

@@ -5,7 +5,6 @@
 # A flying player sees 1.1 times as wide, then as now, so the player stands: flying is asked for and ruled out first.
 player: falls
 # The mod puts a notice that it has no content pack over the middle every 100 ticks; the scene takes it away in each frame so that the gold block can be seen.
-# Its CreativeScreenMixin (side tabs in the creative inventory) is not applied, with and without this repair; the last line looks at the mixins of the view.
 failures: all
 mods: 1.16.5 Immersive-Vehicles-1.16.5-25.0.0
 world: minecraft:flat
@@ -60,4 +59,4 @@ wait 30
 expect ^reopened, put back 70\.0 degrees, the mod reads 70\.0, the setting 70$ :: lcSay('reopened, put back ')
 shot end
 expect ^true null$ :: (lcN>50)+' '+lcErr
-logabsent (NoSuchMethodError|MixinApplyError|Mixin apply for mod mts failed mts\.mixins\.json:client\.(GameRenderer|WorldRenderer|RenderInfo|EntityRenderer|Minecraft))
+logabsent (NoSuchMethodError|MixinApplyError|InvalidInjectionException)

@@ -52,6 +52,37 @@ class Judge(unittest.TestCase):
         self.assertEqual("NOT RUN", verdict(doc=PART, checks=[check])[3][0][2])
 
 
+class Hang(unittest.TestCase):
+    """A fake verify.sh and clock: the process ends after {@code polls} looks, {@code grow} is the number of looks that add output."""
+
+    def run_watch(self, polls, grow, write=True):
+        with tempfile.TemporaryDirectory() as d:
+            log, now, looks, calls = os.path.join(d, "gradle.log"), [0], [0], []
+            proc = mock.Mock()
+            proc.poll.side_effect = lambda: None if looks[0] < polls else 0
+
+            def sleep(seconds):
+                now[0] += seconds
+                looks[0] += 1
+                if write and looks[0] <= grow:
+                    with open(log, "a") as f:
+                        f.write("x")
+
+            hangs = ci_suite.watch(proc, lambda: [log] if os.path.exists(log) else [], lambda after: calls.append("dump"), lambda: calls.append("stop"),
+                                   quiet=60, clock=lambda: now[0], sleep=sleep)
+        return hangs, calls
+
+    def test_a_silent_server_is_dumped_and_stopped_once(self):
+        hangs, calls = self.run_watch(polls=20, grow=3)
+        self.assertEqual(1, len(hangs))
+        self.assertGreaterEqual(hangs[0], 60)
+        self.assertEqual(["dump"] * ci_suite.DUMPS + ["stop"], calls)
+
+    def test_a_writing_server_and_a_build_without_a_game_are_left_alone(self):
+        self.assertEqual(([], []), self.run_watch(polls=100, grow=100))
+        self.assertEqual(([], []), self.run_watch(polls=100, grow=0, write=False))
+
+
 class Headers(unittest.TestCase):
     def test_a_check_answered_with_other_jars_and_the_suites_own(self):
         with tempfile.TemporaryDirectory() as d:

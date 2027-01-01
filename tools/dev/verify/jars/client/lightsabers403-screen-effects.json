@@ -1,0 +1,5 @@
+{"suite": "lightsabers403-screen-effects",
+ "jars": [
+  {"line": ["1.7.10", "AdvancedLightsabers-1.7.10-1.2.2"], "file": "AdvancedLightsabers-1.7.10-1.2.2.jar", "project": "curseforge", "version": "2839089", "size": 7207839, "sha1": "7890de246018dac161aca305fc7ad3b081f14a80", "sha512": "e8c0b99ba9d096ac10960bbb3e329e060fa7cc73384f6b02f32291b9f35ebed2faddd467f77aef6f57d575acee868993272141c0ca5fb7b56e690983ea7d2663", "url": "https://mediafilez.forgecdn.net/files/2839/89/AdvancedLightsabers-1.7.10-1.2.2.jar"}
+ ],
+ "missing": []}

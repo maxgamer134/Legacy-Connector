@@ -63,6 +63,24 @@ class HandlerArgsTest {
     }
 
     @Test
+    void aHandlerOfTheCreativeScreenTakesTodaysTabAndReadsTheOldOne() {
+        String screen = "net/minecraft/client/gui/screens/inventory/CreativeModeInventoryScreen", migrate = "org/kylebeep/legacyconnector/v1_19_2/migrate/";
+        String old = "L" + migrate + "LegacyCreativeModeTab1192;", now = "Lnet/minecraft/world/item/CreativeModeTab;";
+        String callback = "Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V";
+        ClassNode node = mixin("selectTab", Opcodes.ACC_PRIVATE);
+        ((List<Object>) (List<?>) node.invisibleAnnotations.get(0).values).set(1, List.of(Type.getObjectType(screen)));
+        MethodNode m = node.methods.get(0);
+        m.desc = "(" + old + callback;
+        assertEquals(1, HandlerArgs.apply(node, "1.16.5"), "the row of the 1.19.2 stage");
+        assertEquals("(" + now + callback, m.desc);
+        AbstractInsnNode first = m.instructions.getFirst();
+        assertEquals(1, ((VarInsnNode) first).var);
+        MethodInsnNode call = (MethodInsnNode) first.getNext();
+        assertEquals(migrate + "Tabs1192.legacyOf(" + now + ")" + old, call.owner + "." + call.name + call.desc);
+        assertEquals(1, ((VarInsnNode) call.getNext()).var);
+    }
+
+    @Test
     void otherMethodsAreLeftAlone() {
         ClassNode node = mixin("getOrDefault", Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC);
         assertEquals(0, HandlerArgs.apply(node, rows()));

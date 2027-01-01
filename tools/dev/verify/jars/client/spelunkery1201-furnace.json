@@ -1,0 +1,6 @@
+{"suite": "spelunkery1201-furnace",
+ "jars": [
+  {"line": ["1.20.1", "spelunkery-1.20.1-0.3.16-forge"], "file": "spelunkery-1.20.1-0.3.16-forge.jar", "project": "krskFMfA", "version": "jW8j0zdc", "size": 2754568, "sha1": "d6de614c207775d0522e53d88dea75226e34955b", "sha512": "ad89ff6fc6f3734725fedef065b43bda848766fe5ea5cde83149e3f47421f653f64e9eaececcbc79e25587a4e01523062ccc7dbcdaaf1a15f20c0aa1a8f3b8ab", "url": "https://cdn.modrinth.com/data/krskFMfA/versions/jW8j0zdc/spelunkery-1.20.1-0.3.16-forge.jar"},
+  {"line": ["1.20.1", "moonlight-1.20-2.16.41-forge"], "file": "moonlight-1.20-2.16.41-forge.jar", "project": "twkfQtEc", "version": "BNR06GEA", "size": 1426999, "sha1": "20d25f57785273b9aaf8f63b6b84b650a8ae0ffc", "sha512": "f28538909671e15c318e1056d6d489ca69c9c5ba172be70ae44e620d6281567df7e724cf0c136147ee811f187d916b40d15e02e86c218380fcfa558ddaa564c4", "url": "https://cdn.modrinth.com/data/twkfQtEc/versions/BNR06GEA/moonlight-1.20-2.16.41-forge.jar"}
+ ],
+ "missing": []}

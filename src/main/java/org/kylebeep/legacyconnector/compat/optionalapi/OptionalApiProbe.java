@@ -48,6 +48,34 @@ public final class OptionalApiProbe {
     }
 
     /**
+     * {@code ModList.isLoaded(id)} for a mod of an older version (1.17.1 to 1.19.2) in a pack with side-by-side copies; the loader passes the mod's
+     * version. Unchanged unless that version's copy of a listed library runs without its player mixin: then the library reads as absent.
+     */
+    public static boolean olderModListIsLoaded(net.neoforged.fml.ModList list, String modId, String version) {
+        Probe probe = modId == null ? null : PROBES.get(modId);
+        if (probe != null && list != null) {
+            try {
+                if (!olderCopyWorks(modId, probe, version, (mod, path) -> {
+                    var info = list.getModFileById(mod);
+                    return info == null ? null : Files.exists(info.getFile().findResource(path.split("/")));
+                }, duck -> mixedIn(duck, net.minecraft.world.entity.player.Player.class))) return false;
+            } catch (RuntimeException | LinkageError e) {
+                // not answerable: the mod list's answer stands
+            }
+        }
+        return legacyconnector.v1_20_1.Early1201.modListIsLoaded(list, modId);
+    }
+
+    /** False when the copy of {@code version} is installed, has the duck interface and the player does not carry it. */
+    static boolean olderCopyWorks(String id, Probe probe, String version, java.util.function.BiFunction<String, String, Boolean> holds,
+            java.util.function.Predicate<String> live) {
+        String suffix = version.replaceAll("[^A-Za-z0-9]", "_");
+        String duck = "legacyconnector_relocated/sbs_" + suffix + "/" + probe.playerDuck();
+        if (!Boolean.TRUE.equals(holds.apply(id + "_l" + suffix.replace("_", ""), duck + ".class"))) return true;
+        return live.test(duck);
+    }
+
+    /**
      * {@code holds}: whether the file of the mod has the resource, null when no such mod is installed. {@code live}: whether the player carries the
      * interface of that internal name.
      */
