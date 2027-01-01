@@ -1,0 +1,73 @@
+# The same with the switch off.
+# Legacy Connector Extras, pehkui_speedup: Pehkui's sizes are answered from a cached value. A scaled mob and a scaled player are found and hit at their size, and at
+# the old size again after the scale is taken back. No speed is measured.
+mods: . Pehkui-3.8.3+1.21-neoforge.jar
+extras: 24954904d21bf9c26ee2bb8c5132981cbd572956 -pehkui_speedup
+failures: all
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /gamerule naturalRegeneration false
+cmd /difficulty normal
+cmd /fill -8 148 -8 8 148 12 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /gamemode survival @s
+cmd /clear @s
+wait 40
+js pS=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(server.getPlayerList().getPlayers().get(0),server.overworld()));}catch(e){o='error '+e;}});log.info('PEHKUI '+o);return o;};pB=Java.type('net.minecraft.world.phys.AABB');pPig=function(l){var a=l.getEntitiesOfClass(Java.type('net.minecraft.world.entity.animal.Pig').class,new pB(-60,100,-60,60,200,60));return a.isEmpty()?null:a.get(0);}; 'ready'
+# what the crosshair is on: the mob or nothing
+js pAim=function(){var h=mc.hitResult;return h==null?'nothing':String(h.getType())=='ENTITY'?'pig '+(h.getEntity() instanceof Java.type('net.minecraft.world.entity.animal.Pig')):String(h.getType()).toLowerCase();}; 'ready'
+# is it found by a search of the air two blocks up, its size, and what the switch has stored (NaN: nothing)
+js pFound=function(){return pS(function(p,l){var g=pPig(l),b=g.getBoundingBox();return 'above '+l.getEntities(null,new pB(0.3,151,4.3,0.7,151.5,4.7)).contains(g)+' high '+(b.maxY-b.minY).toFixed(1);});}; 'ready'
+js pKept=function(){return pS(function(p,l){var g=pPig(l);Java.type('virtuoel.pehkui.util.ScaleUtils').getInteractionBoxWidthScale(g,1.0);return 'kept '+Number(g.legacyconnector_extras$boxScale(false)).toFixed(1);});}; 'ready'
+expect ^installed true active false$ :: pS(function(){return 'installed '+Java.type('net.neoforged.fml.ModList').get().isLoaded('pehkui')+' active '+Java.type('org.kylebeep.legacyconnector.extras.Features').active('pehkui_speedup');})
+cmd /summon minecraft:pig 0.5 149 4.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Rotation:[90f,0f]}
+wait 20
+look 0 0
+wait 5
+expect ^above false high 0.9$ :: pFound()
+expect ^miss$ :: pAim()
+cmd /scale set pehkui:base 4 @e[type=minecraft:pig]
+wait 60
+expect ^above true high 3.6$ :: pFound()
+expect ^pig true$ :: pAim()
+shot pehkui-large-off
+js pS(function(p,l){pH=pPig(l).getHealth();return 'health '+pH;})
+button 0
+wait 5
+expect ^hurt true$ :: pS(function(p,l){return 'hurt '+(pPig(l).getHealth()<pH);})
+# back to its own size: the search and the crosshair must not remember the large one
+cmd /scale set pehkui:base 1 @e[type=minecraft:pig]
+wait 60
+cmd /tp @e[type=minecraft:pig] 0.5 149 4.5
+wait 5
+expect ^above false high 0.9$ :: pFound()
+expect ^miss$ :: pAim()
+# the box for aiming alone, the value the switch stores for each entity
+cmd /scale set pehkui:interaction_box_width 5 @e[type=minecraft:pig]
+cmd /scale set pehkui:interaction_box_height 5 @e[type=minecraft:pig]
+wait 60
+expect ^pig true$ :: pAim()
+expect ^kept NaN$ :: pKept()
+cmd /scale set pehkui:interaction_box_width 1 @e[type=minecraft:pig]
+cmd /scale set pehkui:interaction_box_height 1 @e[type=minecraft:pig]
+wait 60
+expect ^miss$ :: pAim()
+expect ^kept NaN$ :: pKept()
+cmd /kill @e[type=minecraft:pig]
+wait 30
+# a player: an arrow four blocks above the ground goes over one of common size and hits one three times as tall
+js pArrow=function(){return pS(function(p,l){pH=p.getHealth();var a=new (Java.type('net.minecraft.world.entity.projectile.Arrow'))(Java.type('net.minecraft.world.entity.EntityType').ARROW,l);a.setNoGravity(true);a.setPos(0.5,153,5.5);a.setDeltaMovement(0,0,-1);l.addFreshEntity(a);return 'shot';});}; 'ready'
+js pArrow()
+wait 30
+expect ^player hurt false high 1.8$ :: pS(function(p,l){return 'player hurt '+(p.getHealth()<pH)+' high '+p.getBoundingBox().getYsize().toFixed(1);})
+cmd /scale set pehkui:base 3 @s
+wait 60
+js pArrow()
+wait 30
+expect ^player hurt true high 5.4$ :: pS(function(p,l){return 'player hurt '+(p.getHealth()<pH)+' high '+p.getBoundingBox().getYsize().toFixed(1);})
+cmd /scale set pehkui:base 1 @s
+wait 60
+js pArrow()
+wait 30
+expect ^player hurt false high 1.8$ :: pS(function(p,l){return 'player hurt '+(p.getHealth()<pH)+' high '+p.getBoundingBox().getYsize().toFixed(1);})
+logabsent InvalidInjectionException|MixinApplyError

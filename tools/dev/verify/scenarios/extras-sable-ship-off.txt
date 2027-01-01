@@ -1,0 +1,36 @@
+# The same with the switch off.
+# Legacy Connector Extras, sable_save_lock: a Sable ship is assembled, saved and there again after the world is opened anew. The last part uses Sable's ship storage from
+# two threads at once, on a folder of its own: that is the fault the lock is for. The freeze of a whole game, which needs an add-on that saves on a thread of its own, is not made to happen.
+mods: . sable-neoforge-1.21.1-2.0.7.jar
+extras: 24954904d21bf9c26ee2bb8c5132981cbd572956 -sable_save_lock
+failures: all
+world: minecraft:flat
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /gamemode creative @s
+cmd /fill -12 148 -12 12 148 14 minecraft:stone
+cmd /fill -1 149 4 2 149 7 minecraft:oak_planks
+cmd /fill -1 150 4 2 150 4 minecraft:red_wool
+cmd /setblock 0 150 6 minecraft:chest{Items:[{Slot:0b,id:"minecraft:diamond",count:7}]}
+cmd /tp @s 0.5 152 -1.5 0 30
+wait 40
+js sS=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(server.overworld()));}catch(e){o='error '+e;}});log.info('SABLE '+o);return o;};sC=function(l){return Java.type('dev.ryanhcode.sable.api.sublevel.SubLevelContainer')['getContainer(net.minecraft.server.level.ServerLevel)'](l);}; 'ready'
+js sShip=function(){return sS(function(l){var a=sC(l).getAllSubLevels(),o='ships '+a.size();for(var i=0;i<a.size();i++){var s=a.get(i),b=s.getPlot().getBoundingBox(),n={},d=0;for(var x=b.minX();x<=b.maxX();x++)for(var y=b.minY();y<=b.maxY();y++)for(var z=b.minZ();z<=b.maxZ();z++){var q=new (Java.type('net.minecraft.core.BlockPos'))(x,y,z),t=l.getBlockState(q);if(t.isAir())continue;var k=String(Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(t.getBlock())).replace('minecraft:','');n[k]=(n[k]||0)+1;if(k=='chest')d=l.getBlockEntity(q).getItem(0).getCount();}o+=' planks '+(n.oak_planks||0)+' wool '+(n.red_wool||0)+' chest '+(n.chest||0)+' diamonds '+d;sId=String(s.getUniqueId());}return o;});}; 'ready'
+expect ^installed true active false$ :: sS(function(){return 'installed '+Java.type('net.neoforged.fml.ModList').get().isLoaded('sable')+' active '+Java.type('org.kylebeep.legacyconnector.extras.Features').active('sable_save_lock');})
+expect ^ships 0$ :: sShip()
+cmd /sable assemble area -1 149 4 2 150 7
+wait 60
+expect ^ships 1 planks 16 wool 4 chest 1 diamonds 7$ :: sShip()
+js sFirst=sId
+shot sable-ship-off
+reload
+wait 60
+expect ^ships 1 planks 16 wool 4 chest 1 diamonds 7$ :: sShip()
+expect ^same ship true$ :: 'same ship '+(sId==sFirst)
+shot sable-ship-again-off
+# two threads in one storage for five seconds: what fails, and whether both come back
+js sTwo=function(ms){var S=Java.type('dev.ryanhcode.sable.sublevel.storage.serialization.SubLevelStorage'),F=Java.type('java.nio.file.Files'),C=Java.type('net.minecraft.world.level.ChunkPos'),T=Java.type('java.lang.Thread'),st=new S(F.createTempDirectory('ships')),bad=new (Java.type('java.util.concurrent.ConcurrentHashMap'))(),n=new (Java.type('java.util.concurrent.atomic.AtomicInteger'))(),end=java.lang.System.currentTimeMillis()+ms,ts=[];for(var i=0;i<2;i++){(function(seed){var t=new T(new (Java.type('java.lang.Runnable'))({run:function(){var r=new (Java.type('java.util.Random'))(seed);while(java.lang.System.currentTimeMillis()<end){try{st.attemptLoadHoldingChunk(new C(r.nextInt(40)*512,0));n.incrementAndGet();}catch(e){bad.put(String(e).split(':')[0],1);}}}}));t.setDaemon(true);ts.push(t);})(i+1);}ts.forEach(function(t){t.start();});ts.forEach(function(t){t.join(ms+10000);});var stuck=ts.filter(function(t){return t.isAlive();}).length,r='looked up '+(n.get()>1000)+' failed '+bad.keySet()+' stuck '+stuck;log.info('SABLE '+r+' '+n.get());return r;}; 'ready'
+js sR=sTwo(5000)
+# without the lock the two threads get in each other's way: exceptions, or a thread that never comes back
+expect ^looked up \w+ failed (\[\S.*\] stuck \d|\[\] stuck [12])$ :: sR
+logabsent InvalidInjectionException|MixinApplyError

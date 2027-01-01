@@ -1,0 +1,97 @@
+# Legacy Connector Extras, enderio_merge and tinkers_smeltery_merge: what the 1.12.2 machines answer for the input of every recipe they know (log lines X...), to compare the
+# switches on and off, and a recipe only the
+# 1.7.10 mod has, made by hand in the SAG Mill, the Alloy Smelter and on the casting table. Power and metal come from the script; items go in and out the way a player moves them.
+mods: 1.7.10 EnderCore-1.7.10-0.2.0.39_beta.jar
+mods: 1.7.10 EnderIO-1.7.10-2.3.0.429_beta.jar
+mods: 1.12.2 EnderCore-1.12.2-0.5.78.jar
+mods: 1.12.2 EnderIO-1.12.2-5.3.72.jar
+mods: 1.7.10 Mantle-1.7.10-0.3.2b.jar
+mods: 1.7.10 TConstruct-1.7.10-1.8.8.jar
+mods: 1.12.2 Mantle-1.12-1.3.3.55.jar
+mods: 1.12.2 TConstruct-1.12.2-2.13.0.183.jar
+extras: 24954904d21bf9c26ee2bb8c5132981cbd572956 -machine_recipes
+world: minecraft:flat
+failures: all
+js xS=Java.type('org.kylebeep.legacyconnector.extras.legacy.SideBySide');xM=Java.type('org.kylebeep.legacyconnector.extras.legacy.Mc');xL=Java.type('org.kylebeep.legacyconnector.api.LegacyAccess');xN='crazypants.enderio.base.recipe.';xOn=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f());}catch(e){o='error '+e+' '+(e.stack||'');}});log.info('XP '+o);return o;};xR=Java.type('net.minecraft.core.registries.BuiltInRegistries');xI=function(s){if(s==null)return 'null';var m=xM.modern(s);return m.isEmpty()?'empty':m.getCount()+' '+xR.ITEM.getKey(m.getItem())+(m.getComponentsPatch().isEmpty()?'':String(m.getComponentsPatch()));};xF=function(s){return s==null?'null':xS.amount(s)+' ~'+xS.fluidName(s);};xArr=function(a){var o=[];if(a==null)return o;if(a.iterator){var i=a.iterator();while(i.hasNext())o.push(i.next());}else for(var k=0;k<a.length;k++)o.push(a[k]);return o;}; 'ready'
+js xOut=function(r){if(r==null)return 'nothing';return xArr(xL.invoke(r,'getOutputs')).map(function(o){return xL.invoke(o,'isFluid')?xF(xL.invoke(o,'getFluidOutput')):xI(xL.invoke(o,'getOutput'))+' @'+xL.invoke(o,'getChance');}).join(' + ')+' rf '+xL.invoke(r,'getEnergyRequired');};xIg=xArr(xS.newer(xN+'RecipeLevel').getEnumConstants()).filter(function(c){return String(c.name())=='IGNORE';})[0];xMan=function(n){return xL.invokeStatic(xS.newer(xN+n),'getInstance');}; 'ready'
+expect ^sag recipes [1-9]\d* inputs [1-9]\d*$ :: xOn(function(){var m=xMan('sagmill.SagMillRecipeManager'),rs=xArr(xL.invoke(m,'getRecipes')),n=0;rs.forEach(function(r,i){xArr(xArr(xL.invoke(r,'getInputStackAlternatives'))[0]).forEach(function(s){n++;log.info('XSAG '+i+' '+xI(s)+' => '+xOut(xL.invoke(m,'getRecipeForInput',xIg,s)));});});return 'sag recipes '+rs.length+' inputs '+n;})
+js xMany=function(n,tag){return xOn(function(){var m=xMan(n),rs=xArr(xL.invoke(m,'getRecipes')),L=xS.newer('com.enderio.core.common.util.NNList'),I=xS.newer(xN+'MachineRecipeInput');rs.forEach(function(r,i){var A=xArr(xL.invoke(r,'getInputStackAlternatives')).map(xArr);A.forEach(function(w,q){w.forEach(function(v,n){if(q>0&&n==0)return;var p=xL.newInstance(L),k=[];A.forEach(function(a,j){var s=j==q?v:a[0];k.push(xI(s));p.add(xL.newInstance(I,java.lang.Integer.valueOf(j),s));});log.info(tag+' '+i+' '+k.join(' + ')+' => '+xOut(xL.invoke(m,'getRecipeForInputs',xIg,p)));});});});return tag+' recipes '+rs.length;});}; 'ready'
+expect ^XALLOY recipes [1-9]\d*$ :: xMany('alloysmelter.AlloyRecipeManager','XALLOY')
+expect ^XSPLICE recipes [1-9]\d*$ :: xMany('slicensplice.SliceAndSpliceRecipeManager','XSPLICE')
+expect ^vat [1-9]\d*$ :: xOn(function(){var rs=xArr(xL.invoke(xMan('vat.VatRecipeManager'),'getRecipes'));rs.forEach(function(r,i){log.info('XVAT '+i+' '+xArr(xL.invoke(r,'getInputFluidStacks')).map(xF).join(' + ')+' => '+xOut(r));});return 'vat '+rs.length;})
+expect ^ender true tinkers true$ :: 'ender '+Java.type('org.kylebeep.legacyconnector.extras.Features').active('enderio_merge')+' tinkers '+Java.type('org.kylebeep.legacyconnector.extras.Features').active('tinkers_smeltery_merge')
+js xT=xS.newer('slimeknights.tconstruct.library.TinkerRegistry');xG=function(n){return xArr(xL.invokeStatic(xT,n));}; 'ready'
+expect ^melting [1-9]\d* inputs [1-9]\d*$ :: xOn(function(){var rs=xG('getAllMeltingRecipies'),n=0;rs.forEach(function(r,i){xArr(xL.invoke(xM.get(r,'input'),'getInputs')).forEach(function(s){n++;var g=xL.invokeStatic(xT,'getMelting',s);log.info('XMELT '+i+' '+xI(s)+' => '+(g==null?'nothing':xF(xL.invoke(g,'getResult'))+' at '+xL.invoke(g,'getTemperature')));});});return 'melting '+rs.length+' inputs '+n;})
+js xCast=function(a,g,tag){return xOn(function(){var rs=xG(a),E=xM.V1_12_2.stat('net.minecraft.item.ItemStack','EMPTY');rs.forEach(function(r,i){try{var c=xM.get(r,'cast'),a=c==null?[E]:xArr(xL.invoke(c,'getInputs')),f=xL.invoke(r,'getFluid');if(!a.length)a=[E];a.forEach(function(s){var h=xL.invokeStatic(xT,g,s,xL.invoke(f,'getFluid'));log.info(tag+' '+i+' '+xI(s)+' + '+xF(f)+' => '+(h==null?'nothing':xI(xL.invoke(h,'getResult'))+' time '+xL.invoke(h,'getTime')));});}catch(e){log.info(tag+' '+i+' '+r.getClass().getSimpleName()+' not read '+e);}});return tag+' '+rs.length;});}; 'ready'
+expect ^XTABLE [1-9]\d*$ :: xCast('getAllTableCastingRecipes','getTableCasting','XTABLE')
+expect ^XBASIN [1-9]\d*$ :: xCast('getAllBasinCastingRecipes','getBasinCasting','XBASIN')
+expect ^alloys [1-9]\d*$ :: xOn(function(){var rs=xG('getAlloys');rs.forEach(function(r,i){log.info('XTALLOY '+i+' '+xArr(xL.invoke(r,'getFluids')).map(xF).join(' + ')+' => '+xF(xL.invoke(r,'getResult')));});return 'alloys '+rs.length;})
+expect ^fuels [1-9]\d*$ :: xOn(function(){var rs=xG('getSmelteryFuels');rs.forEach(function(r,i){log.info('XFUEL '+i+' '+xF(r));});return 'fuels '+rs.length;})
+js xOn(function(){var o=[],i=xR.BLOCK.keySet().iterator();while(i.hasNext()){var k=String(i.next());if(/sag|alloy_sm|smeltery|faucet|casting|seared|drain|tank/i.test(k))o.push(k);}return o.join(' ');})
+wait 20
+wait 20
+cmd /fill -6 148 -6 8 148 8 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 20
+cmd /gamemode survival @s
+cmd /setblock 0 149 3 enderio:block_simple_sag_mill
+cmd /setblock 2 149 3 tconstruct:casting
+cmd /setblock -2 149 3 enderio:block_simple_alloy_smelter
+wait 40
+js xB=Java.type('org.kylebeep.legacyconnector.api.LegacyBlocks');xP=Java.type('net.minecraft.core.BlockPos');xTile=function(x,y,z){return xB.legacyTile(server.overworld(),new xP(x,y,z)).orElse(null);};xPl=function(){return server.getPlayerList().getPlayers().get(0);};xHas=function(){var v=xPl().getInventory(),o=[];for(var i=0;i<v.getContainerSize();i++){var t=v.getItem(i);if(!t.isEmpty())o.push(i+':'+t.getCount()+' '+xR.ITEM.getKey(t.getItem()));}return 'player '+o.join(', ');}; 'ready'
+js xS7=Java.type('org.kylebeep.legacyconnector.extras.legacy.SideBySide');xAlt=function(o){var out=[],e=xArr(xL.invoke(o,'getEquivelentInputs'));function add(t,any){if(t==null)return;if(any)xArr(xS.newerOfAnyDamage(t)).forEach(function(n){out.push(n);});else{var n=xS.newerStack(t);if(n!=null)out.push(n);}}if(e.length){e.forEach(function(t){if(t!=null)add(t,xS.anyDamage(t));});return out;}var one=xL.invoke(o,'getInput');add(one,one!=null&&!xM.getBool(o,'useMeta'));return out;}; 'ready'
+# the first 1.7.10 recipe the 1.12.2 mod has nothing for by itself (the merge adds its recipes at the end of the list and logs how many), with a sure first product
+js xPick=function(older,neu,name,many){return xOn(function(){var m=xMan(neu),rs=xArr(xL.invoke(m,'getRecipes')),own=rs.length-xAdded(name),L=xS.newer('com.enderio.core.common.util.NNList'),I=xS.newer(xN+'MachineRecipeInput'),old=xArr(xL.invoke(xL.invokeStatic(xS.older('crazypants.enderio.machine.'+older),'getInstance'),'getRecipes')),none=0,free=0;xPk=null;old.forEach(function(r){var ins=xArr(xL.invoke(r,'getInputs')).map(xAlt);if(!ins.length||ins.some(function(a){return !a.length;})){none++;return;}var st=ins.map(function(a){return a[0];}),p=xL.newInstance(L);st.forEach(function(t,j){p.add(xL.newInstance(I,java.lang.Integer.valueOf(j),t));});var g=many?xL.invoke(m,'getRecipeForInputs',xIg,p):xL.invoke(m,'getRecipeForInput',xIg,st[0]);var at=-1;if(g!=null)for(var k=0;k<rs.length;k++)if(rs[k]===g||rs[k].equals(g))at=k;if(g!=null&&at<own)return;var o=xArr(xL.invoke(r,'getOutputs'))[0],n=o==null?null:xS.newerStack(xL.invoke(o,'getOutput'));if(n==null||xL.invoke(o,'getChance')<1){none++;return;}free++;log.info('XFREE '+older+' '+st.map(xI).join(' + ')+' should make '+xI(n)+' => '+xOut(g)+' at '+at);if(xPk==null&&st.every(function(t){return xM.modern(t).getComponentsPatch().isEmpty();}))xPk={in:st,out:xI(n)};});return older+' 1.7.10 recipes '+old.length+' free '+free+' without a form '+none+' newer list '+rs.length+(xPk==null?' NONE':' picked '+xPk.in.map(xI).join(' + ')+' for '+xPk.out);});}; 'ready'
+js xAdded=function(name){var F=Java.type('java.nio.file.Files'),t=String(F.readString(mc.gameDirectory.toPath().resolve('logs/latest.log'),Java.type('java.nio.charset.StandardCharsets').ISO_8859_1)),r=new RegExp('Ender IO 1.7.10 '+name+' recipes merged into 1.12.2: ([0-9]+) added').exec(t);return r==null?0:parseInt(r[1]);}; 'ready'
+expect ^added true$ :: (function(){var a=xAdded('SAG Mill'),b=xAdded('Alloy Smelter');log.info('XP added sag mill '+a+' alloy smelter '+b);return 'added '+(a>0&&b>0);})()
+js xSlots=function(x){var t=xTile(x,149,3),o=[];for(var i=0;i<xL.invoke(t,'getSizeInventory');i++)o.push(xI(xL.invoke(t,'getStackInSlot',java.lang.Integer.valueOf(i))));return o.join(', ');};xGive=function(){return xOn(function(){var v=xPl().getInventory();v.clearContent();if(xPk!=null)xPk.in.forEach(function(t,i){v.setItem(i,xM.modern(t).copy());});return 'given '+xHas();});};xPut=function(){var o='not run';mc.executeBlocking(function(){var m=mc.player.containerMenu,T=Java.type('net.minecraft.world.inventory.ClickType'),n=0;for(var i=0;i<m.slots.size();i++){var t=m.slots.get(i);if(t.container===mc.player.getInventory()&&!t.getItem().isEmpty())n++;if(t.container===mc.player.getInventory()&&!t.getItem().isEmpty())mc.gameMode.handleInventoryMouseClick(m.containerId,i,0,T.QUICK_MOVE,mc.player);}o='screen '+(mc.screen==null?'none':'open')+' moved '+n;});log.info('XP '+o);return o;}; 'ready'
+js xRun=function(x){var a='',n=0;for(;n<500;n++){server.executeBlocking(function(){var t=xTile(x,149,3);xL.invoke(t,'receiveEnergy',null,java.lang.Integer.valueOf(1000),java.lang.Boolean.FALSE);a=xSlots(x);});if(xPk==null||a.indexOf(xPk.out)>=0)break;java.lang.Thread.sleep(40);}log.info('XP ran '+n+' rounds, slots '+a);return (xPk!=null&&a.indexOf(xPk.out)>=0?'made ':'not made ')+a;};xTake=function(){var o='nothing';mc.executeBlocking(function(){var m=mc.player.containerMenu,T=Java.type('net.minecraft.world.inventory.ClickType');for(var i=0;i<m.slots.size();i++){var t=m.slots.get(i);if(t.container===mc.player.getInventory()||t.getItem().isEmpty())continue;var k=t.getItem().getCount()+' '+xR.ITEM.getKey(t.getItem().getItem());mc.gameMode.handleInventoryMouseClick(m.containerId,i,0,T.QUICK_MOVE,mc.player);o=k;}});return o;};xGot=function(){var h='';server.executeBlocking(function(){h=xHas();});log.info('XP got '+h);return (xPk!=null&&h.indexOf(xPk.out)>=0?'has it ':'has it not ')+h;}; 'ready'
+js xPick('crusher.CrusherRecipeManager','sagmill.SagMillRecipeManager','SAG Mill',false)
+expect ^picked true$ :: 'picked '+(xPk!=null)
+js xGive()
+cmd /tp @s 0.5 149 0.5 0 20
+wait 10
+useat 0 149 3
+wait 20
+js xPut()
+wait 10
+expect ^made  :: xRun(0)
+shot sag-mill-made
+js xTake()
+wait 10
+expect ^has it  :: xGot()
+close
+wait 10
+js xPick('alloy.AlloyRecipeManager','alloysmelter.AlloyRecipeManager','Alloy Smelter',true)
+js xGive()
+cmd /tp @s -1.5 149 0.5 0 20
+wait 10
+useat -2 149 3
+wait 20
+js xPut()
+wait 10
+js xRun(-2)
+shot alloy-smelter-made
+js xTake()
+wait 10
+js xGot()
+close
+wait 10
+# the casting table: the 1.7.10 mod's tool rod cast, made of 1.7.10's own iron tool rod and aluminium brass
+js xTab=function(){return xOn(function(){var t=xTile(2,149,3);return 'table '+xI(xM.call(t,'getStackInSlot',java.lang.Integer.valueOf(0)))+' | '+xI(xM.call(t,'getStackInSlot',java.lang.Integer.valueOf(1)))+' '+xHas();});}; 'ready'
+cmd /clear @s
+cmd /give @s tconstruct_l1710:iron 1
+cmd /tp @s 2.5 149 0.5 0 20
+slot 0
+wait 10
+useat 2 149 3
+wait 10
+expect ^table 1 tconstruct_l1710:iron \| empty player $ :: xTab()
+expect ^filled 144$ :: xOn(function(){var t=xTile(2,149,3),f=xS.newerFluidStack(xS.newerFluid(Java.type('java.util.List').of('alubrass')),144);return 'filled '+xL.invoke(xL.getField(t,'fluidHandler'),'fill',f,java.lang.Boolean.TRUE);})
+wait 100
+shot casting-table
+slot 4
+useat 2 149 3
+wait 10
+expect ^table 1 tconstruct_l1710:tool_rod_cast \| (empty|1 tconstruct_l1710:iron) player .*$ :: xTab()
+shot casting-table-taken
+logabsent InvalidInjectionException|MixinApplyError|legacy mod\(s\) failed to load
