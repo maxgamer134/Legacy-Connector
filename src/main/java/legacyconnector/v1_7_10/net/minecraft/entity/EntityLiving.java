@@ -457,7 +457,7 @@ public abstract class EntityLiving extends EntityLivingBase {
         World world = mcc$world();
         if (world == null || !(world.mcc$level() instanceof net.minecraft.world.level.ServerLevelAccessor level)
                 || level instanceof net.minecraft.server.level.ServerLevel live && !live.getServer().isSameThread()) return false;
-        modern.finalizeSpawn(level, level.getCurrentDifficultyAt(modern.blockPosition()), reason, null);
+        modern.finalizeSpawn(level, org.kylebeep.legacyconnector.core.LocalDifficulty.at(level, modern.blockPosition()), reason, null);
         return true;
     }
 

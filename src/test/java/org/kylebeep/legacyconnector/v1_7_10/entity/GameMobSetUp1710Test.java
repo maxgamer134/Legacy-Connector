@@ -32,6 +32,7 @@ class GameMobSetUp1710Test {
     /** Stands for any mob of the game and writes down how it was set up. */
     public static class Modern extends Zombie {
         List<MobSpawnType> setUp;
+        DifficultyInstance at;
 
         public Modern() {
             super(null, null);
@@ -40,6 +41,7 @@ class GameMobSetUp1710Test {
         @Override
         public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, SpawnGroupData data) {
             setUp.add(reason);
+            at = difficulty;
             return data;
         }
     }
@@ -109,18 +111,33 @@ class GameMobSetUp1710Test {
     }
 
     private static List<MobSpawnType> of(Class<? extends EntityLiving> type, boolean older) throws ReflectiveOperationException {
-        var at = new DifficultyInstance(Difficulty.NORMAL, 0L, 0L, 0.0F);
+        return setUp(type, older, true).setUp;
+    }
+
+    /** {@code inside}: whether the level holds the chunk the mob stands in; one that does not throws like the game's generation region. */
+    private static Modern setUp(Class<? extends EntityLiving> type, boolean older, boolean inside) throws ReflectiveOperationException {
+        var at = new DifficultyInstance(Difficulty.HARD, 100L * 24000L, 3600000L, 1.0F);
         Here world = Allocated.of(Here.class);
         world.level = (LevelAccessor) Proxy.newProxyInstance(ServerLevelAccessor.class.getClassLoader(), new Class<?>[] {ServerLevelAccessor.class},
-                (proxy, method, args) -> method.getReturnType() == DifficultyInstance.class ? at : null);
+                (proxy, method, args) -> switch (method.getName()) {
+                    case "hasChunk" -> inside;
+                    case "getDifficulty" -> Difficulty.HARD;
+                    case "dayTime" -> 100L * 24000L;
+                    case "getCurrentDifficultyAt" -> {
+                        if (!inside) throw new RuntimeException("We are asking a region for a chunk out of bound");
+                        yield at;
+                    }
+                    default -> null;
+                });
         here = world;
         Modern modern = Allocated.of(Modern.class);
         modern.setUp = new ArrayList<>();
+        Allocated.set(modern, net.minecraft.world.entity.Entity.class, "blockPosition", net.minecraft.core.BlockPos.ZERO);
         EntityLiving mob = Allocated.of(type);
         mob.mcc$entity = modern;
         if (older) mob.initCreature();
         else mob.onSpawnWithEgg(null);
-        return modern.setUp;
+        return modern;
     }
 
     @Test
@@ -129,6 +146,17 @@ class GameMobSetUp1710Test {
         assertEquals(once, of(AZombie.class, false));
         assertEquals(once, of(ASpider.class, false));
         assertEquals(once, of(ASheep.class, false));
+    }
+
+    /** A generator sets a mob up before it gives it its place, far from the region: 1.7.10 left out the chunk's time and the moon, and the setup ran. */
+    @Test
+    void aMobOutsideTheRegionIsSetUpToo() throws Exception {
+        Modern modern = setUp(AZombie.class, false, false);
+        assertEquals(List.of(MobSpawnType.MOB_SUMMONED), modern.setUp);
+        assertEquals(new DifficultyInstance(Difficulty.HARD, 100L * 24000L, 0L, 0.0F).getEffectiveDifficulty(), modern.at.getEffectiveDifficulty());
+        // where the chunk is there, its time and the moon count as before
+        assertEquals(new DifficultyInstance(Difficulty.HARD, 100L * 24000L, 3600000L, 1.0F).getEffectiveDifficulty(),
+                setUp(AZombie.class, false, true).at.getEffectiveDifficulty());
     }
 
     @Test
