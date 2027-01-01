@@ -27,6 +27,10 @@ expect ^wand minecraft:carpet\[color=red\] 14 minecraft:hay_block\[axis=z\] 0$ :
 expect ^changes minecraft:hay_block\[axis=x\] minecraft:black_glazed_terracotta\[facing=west\]$ :: srChanges()
 cmd /tp @s 2.5 154 -3.5 0 45
 wait 40
+expect ^client minecraft:hay_block\[axis=x\] minecraft:carpet\[color=red\] minecraft:black_glazed_terracotta\[facing=west\]$ :: srClient([0,2,4])
+# Forge 1.12.2 draws nothing anew here: the mod only reads the packet, and a block set to the state it has already draws nothing. So the pieces are drawn again by hand.
+expect ^redrawn$ :: (function(){mc.executeBlocking(function(){mc.levelRenderer.allChanged();});return 'redrawn';})()
+wait 100
 shot savedreaders1122
 restart
 wait 100

@@ -90,4 +90,44 @@ function srRts(type, method, name, meta) {
         return 'rts ' + r;
     });
 }
+// Modular Machinery: a machine of a file in config, whose bonus block is a hay bale lying on its side (x), above the controller
+function srMachineFile() {
+    var F = srT('java.nio.file.Files'), dir = srMc.gameDirectory.toPath().resolve('config/modularmachinery/machinery');
+    F.createDirectories(dir);
+    F.writeString(dir.resolve('bale_press.json'), JSON.stringify({ registryname: 'bale_press', localizedname: 'Bale Press',
+        modifiers: [{ elements: 'minecraft:hay_block@4', x: 0, y: 1, z: 0, description: 'A bale on its side', modifier: { io: 'output', target: 'item', operation: 1, multiplier: 2.0 } }],
+        parts: [{ x: 0, y: -1, z: 0, elements: 'modularmachinery:blockcasing@0' }, { x: 0, y: 1, z: 0, elements: 'modularmachinery:blockcasing@0' }] }));
+    return 'written';
+}
+function srMachineBuild() {
+    return srOn(function(l) {
+        var w = srWorld(l), B = srT('hellfirepvp.modularmachinery.common.lib.BlocksMM');
+        w.setBlockState(new srBP(0, 150, 0), B.blockCasing.getStateFromMeta(0), 3);
+        w.setBlockState(new srBP(0, 152, 0), srBlock.getBlockFromName('minecraft:hay_block').getStateFromMeta(4), 3);
+        w.setBlockState(new srBP(0, 151, 0), B.blockController.getDefaultState(), 3);
+        return 'built ' + w.getBlockState(new srBP(0, 152, 0));
+    });
+}
+function srBonuses(tile) {
+    var f = srT('hellfirepvp.modularmachinery.common.tiles.TileMachineController').class.getDeclaredField('foundModifiers'), n = 0;
+    f.setAccessible(true);
+    f.get(tile).values().forEach(function(list) { n += list.size(); });
+    return n;
+}
+function srMachine() {
+    return srOn(function(l) {
+        var t = srTile(l, 0, 0), m = t.getFoundMachine();
+        return 'machine ' + (m == null ? 'none' : m.getRegistryName()) + ' bonuses ' + srBonuses(t);
+    });
+}
+// what the controller's own saved tag says, and the same tag with the bale as an earlier build of the layer saved it, each read by a new controller
+function srMachineEarlier(meta) {
+    return srOn(function(l) {
+        var C = srT('hellfirepvp.modularmachinery.common.tiles.TileMachineController'), tag = srTile(l, 0, 0).writeToNBT(new srNBT()), now = new C(), earlier = new C();
+        now.readFromNBT(tag.copy());
+        tag.getTagList('modifierOffsets', 10).getCompoundTagAt(0).setTag('state', srAstral('minecraft:hay_block', meta));
+        earlier.readFromNBT(tag);
+        return 'now ' + srBonuses(now) + ' earlier ' + srBonuses(earlier);
+    });
+}
 'saved readers'
