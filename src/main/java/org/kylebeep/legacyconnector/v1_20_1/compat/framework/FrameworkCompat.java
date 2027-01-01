@@ -1,6 +1,8 @@
 package org.kylebeep.legacyconnector.v1_20_1.compat.framework;
 
 import io.netty.buffer.Unpooled;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodType;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -19,6 +21,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
+import org.kylebeep.legacyconnector.util.OwnMethods;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.Round3Compat;
 
 /**
@@ -46,8 +49,8 @@ public final class FrameworkCompat {
     private static Object register(Object builder, Class<?> type, PacketFlow flow) {
         PlayMessage prototype = prototype(type);
         StreamCodec<FriendlyByteBuf, Object> codec = StreamCodec.of((buffer, message) -> prototype.encode(message, buffer), prototype::decode);
-        Method handle = handler(type);
-        BiConsumer<Object, Object> handler = (message, context) -> invoke(handle, prototype, message, context);
+        MethodHandle handle = handler(type);
+        BiConsumer<Object, Object> handler = (message, context) -> handle(handle, prototype, message, context);
         Class<?> api = api(builder, "FrameworkNetworkBuilder");
         return invoke(method(api, "registerPlayMessage", String.class, Class.class, StreamCodec.class, BiConsumer.class, PacketFlow.class),
                 builder, messageName(type), type, codec, handler, flow);
@@ -74,15 +77,27 @@ public final class FrameworkCompat {
     }
 
     /** The mod's {@code handle(T, MessageContext)}: the bridge method taking any object where the compiler wrote one. */
-    static Method handler(Class<?> type) {
-        Method found = null;
-        for (Method m : type.getMethods()) {
-            if (!m.getName().equals("handle") || m.getParameterCount() != 2 || !m.getParameterTypes()[1].getName().equals(NETWORK + "MessageContext")) continue;
-            if (found == null || m.getParameterTypes()[0] == Object.class) found = m;
+    static MethodHandle handler(Class<?> type) {
+        MethodHandle found = null;
+        // only the methods of that name are looked at: a server cannot load a client class another method of the message names
+        for (Class<?> c = type; c != null && c != Object.class; c = c.getSuperclass()) {
+            for (OwnMethods.Shape m : OwnMethods.named(c, "handle")) {
+                MethodType shape = m.type();
+                if (m.sig().isStatic() || shape.parameterCount() != 2 || !shape.parameterType(1).getName().equals(NETWORK + "MessageContext")) continue;
+                if (shape.parameterType(0) == Object.class) return m.handle();
+                if (found == null) found = m.handle();
+            }
         }
         if (found == null) throw new IllegalArgumentException("The message " + type.getName() + " has no handle(message, MessageContext)");
-        found.setAccessible(true); // the class itself may be package private
         return found;
+    }
+
+    private static void handle(MethodHandle handle, Object prototype, Object message, Object context) {
+        try {
+            handle.invoke(prototype, message, context);
+        } catch (Throwable e) {
+            throw sneaky(e);
+        }
     }
 
     /** {@code MessageContext.execute(task)}: answered a future of the task on the game thread, the new one answers nothing. */
