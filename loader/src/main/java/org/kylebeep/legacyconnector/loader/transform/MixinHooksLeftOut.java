@@ -21,10 +21,11 @@ import org.objectweb.asm.tree.MethodNode;
  * others apply. The mixin stays out as a whole when that could leave half of something that belongs together:
  * <ul>
  * <li>an {@code @Overwrite} without its method, a hook the mod marks as required ({@code require}) or puts in a {@code @Group};</li>
- * <li>a hook without its method that sets a field of the mixin the rest reads, shares an object in such a field with the rest, or is called by the rest;</li>
+ * <li>a hook without its method that sets a field of the mod the rest reads, shares an object in a field of the mixin with the rest, or is called by the rest;</li>
  * <li>a hook without its method that opens or closes something without doing the other itself (matrix, attribute and profiler stacks).</li>
  * </ul>
- * Two hooks that work together only through a class of the mod's own are not recognised.
+ * What the hooks run is followed through the mod's own classes and the interfaces the mixin adds. Not recognised: hooks of two mixins that belong together, and
+ * an object of another class that both change.
  */
 final class MixinHooksLeftOut {
     private static final String GROUP = "Lorg/spongepowered/asm/mixin/injection/Group;";
@@ -35,15 +36,18 @@ final class MixinHooksLeftOut {
             "startSection", "endSection");
 
     private final ClassNode mixin;
+    /** All classes of the jar, by name. */
+    private final Map<String, ClassNode> classes;
     private final Set<String> shadowed = new HashSet<>();
 
-    private MixinHooksLeftOut(ClassNode mixin) {
+    private MixinHooksLeftOut(ClassNode mixin, Map<String, ClassNode> classes) {
         this.mixin = mixin;
+        this.classes = classes;
         for (var f : mixin.fields) if (has(f.visibleAnnotations, f.invisibleAnnotations, SHADOW)) shadowed.add(f.name);
     }
 
     /** Takes the hooks without a method out of the (translated) mixin and names them; empty, with the mixin unchanged, when it has none or must stay whole. */
-    static List<String> take(ClassNode mixin, Hierarchy hierarchy) {
+    static List<String> take(ClassNode mixin, Hierarchy hierarchy, Map<String, ClassNode> classes) {
         List<String> targets = MixinInterfaceParts.targets(mixin);
         if ((mixin.access & Opcodes.ACC_INTERFACE) != 0 || targets.size() != 1 || !hierarchy.isShim(targets.get(0))) return List.of();
         ClassInfo target = hierarchy.find(targets.get(0));
@@ -59,7 +63,7 @@ final class MixinHooksLeftOut {
             if (has(m.visibleAnnotations, m.invisibleAnnotations, OVERWRITE) || has(m.visibleAnnotations, m.invisibleAnnotations, GROUP) || required(m)) return List.of();
             out.add(m);
         }
-        if (out.isEmpty() || !stays || !new MixinHooksLeftOut(mixin).standsWithout(out)) return List.of();
+        if (out.isEmpty() || !stays || !new MixinHooksLeftOut(mixin, classes).standsWithout(out)) return List.of();
         List<String> names = new ArrayList<>();
         for (MethodNode m : out) names.add(m.name + " (" + LegacyMixinConfigs.missingTarget(m, target) + ")");
         mixin.methods.removeAll(out);
@@ -67,20 +71,22 @@ final class MixinHooksLeftOut {
     }
 
     private boolean standsWithout(List<MethodNode> out) {
-        // what only the hooks left out run goes with them; a helper the rest calls too counts on both sides
-        Set<MethodNode> rest = new HashSet<>();
-        for (MethodNode m : mixin.methods) if (!out.contains(m) && !m.name.startsWith("<") && ((m.access & Opcodes.ACC_PRIVATE) == 0 || LegacyMixinConfigs.changes(m))) rest.add(m);
-        rest = reached(rest);
-        Set<MethodNode> gone = reached(new HashSet<>(out));
-        for (MethodNode m : out) if (rest.contains(m)) return false;
-        Set<String> restReads = new HashSet<>(), goneWrites = new HashSet<>(), goneShares = new HashSet<>();
-        fields(rest, restReads, null, null);
-        fields(gone, null, goneWrites, goneShares);
-        for (String f : restReads) if (goneWrites.contains(f) || goneShares.contains(f)) return false;
-        for (MethodNode m : out) {
+        List<Code> gone = new ArrayList<>(), rest = new ArrayList<>();
+        for (MethodNode m : out) gone.add(new Code(mixin, m));
+        // private methods that are no hooks run only when one of the others calls them
+        for (MethodNode m : mixin.methods) {
+            if (!out.contains(m) && !m.name.startsWith("<") && ((m.access & Opcodes.ACC_PRIVATE) == 0 || LegacyMixinConfigs.changes(m))) rest.add(new Code(mixin, m));
+        }
+        Set<Code> restRuns = reached(rest), goneRuns = reached(gone);
+        for (Code c : gone) if (restRuns.contains(c)) return false;
+        Set<String> restReads = new HashSet<>(), goneWrites = new HashSet<>();
+        for (Code c : restRuns) fields(c, restReads, null);
+        for (Code c : goneRuns) fields(c, null, goneWrites);
+        for (String f : restReads) if (goneWrites.contains(f)) return false;
+        for (Code c : gone) {
             Map<String, Integer> open = new java.util.HashMap<>();
-            for (MethodNode r : reached(new HashSet<>(Set.of(m)))) {
-                for (var insn : r.instructions) {
+            for (Code r : reached(List.of(c))) {
+                for (var insn : r.method.instructions) {
                     if (!(insn instanceof MethodInsnNode call)) continue;
                     if (PAIRS.containsKey(call.name)) open.merge(call.name, 1, Integer::sum);
                     for (var p : PAIRS.entrySet()) if (p.getValue().equals(call.name)) open.merge(p.getKey(), -1, Integer::sum);
@@ -91,36 +97,50 @@ final class MixinHooksLeftOut {
         return true;
     }
 
-    /** The methods and every method of the mixin their code runs. */
-    private Set<MethodNode> reached(Set<MethodNode> from) {
-        Set<MethodNode> seen = new HashSet<>(from);
+    private record Code(ClassNode in, MethodNode method) {}
+
+    /** The methods and every method of the mixin and of the mod's other classes their code runs. */
+    private Set<Code> reached(List<Code> from) {
+        Set<Code> seen = new java.util.LinkedHashSet<>(from);
         var todo = new java.util.ArrayDeque<>(from);
         while (!todo.isEmpty()) {
-            for (var insn : todo.poll().instructions) {
-                if (insn instanceof MethodInsnNode call && call.owner.equals(mixin.name)) add(call.name + call.desc, seen, todo);
+            for (var insn : todo.poll().method.instructions) {
+                if (insn instanceof MethodInsnNode call) add(call.owner, call.name + call.desc, seen, todo);
                 else if (insn instanceof InvokeDynamicInsnNode dynamic) {
-                    for (Object arg : dynamic.bsmArgs) if (arg instanceof Handle h && h.getOwner().equals(mixin.name)) add(h.getName() + h.getDesc(), seen, todo);
+                    for (Object arg : dynamic.bsmArgs) if (arg instanceof Handle h && h.getTag() > Opcodes.H_PUTSTATIC) add(h.getOwner(), h.getName() + h.getDesc(), seen, todo);
                 }
             }
         }
         return seen;
     }
 
-    private void add(String key, Set<MethodNode> seen, java.util.Deque<MethodNode> todo) {
-        for (MethodNode m : mixin.methods) if ((m.name + m.desc).equals(key) && seen.add(m)) todo.add(m);
+    private void add(String owner, String key, Set<Code> seen, java.util.Deque<Code> todo) {
+        Set<String> walked = new HashSet<>();
+        // a call through an interface the mixin adds runs the mixin's method
+        for (String c = mixin.interfaces.contains(owner) ? mixin.name : owner; c != null && walked.add(c); ) {
+            ClassNode node = c.equals(mixin.name) ? mixin : classes.get(c);
+            if (node == null) return;
+            for (MethodNode m : node.methods) {
+                if (!key.equals(m.name + m.desc)) continue;
+                Code code = new Code(node, m);
+                if (seen.add(code)) todo.add(code);
+                return;
+            }
+            c = node.superName;
+        }
     }
 
-    /** The mixin's own fields the code reads, writes, and those that hold an object it uses. */
-    private void fields(Set<MethodNode> code, Set<String> reads, Set<String> writes, Set<String> objects) {
-        for (MethodNode m : code) {
-            for (var insn : m.instructions) {
-                if (!(insn instanceof FieldInsnNode f) || !f.owner.equals(mixin.name) || shadowed.contains(f.name)) continue;
-                boolean read = f.getOpcode() == Opcodes.GETFIELD || f.getOpcode() == Opcodes.GETSTATIC;
-                if (read && reads != null) reads.add(f.name);
-                if (!read && writes != null) writes.add(f.name);
-                int sort = Type.getType(f.desc).getSort();
-                if (objects != null && (sort == Type.OBJECT || sort == Type.ARRAY) && !f.desc.equals("Ljava/lang/String;")) objects.add(f.name);
-            }
+    /** The fields of the mixin and of the mod's classes the code reads, and those it writes; an object of the mixin's own that it uses counts as written. */
+    private void fields(Code code, Set<String> reads, Set<String> writes) {
+        for (var insn : code.method.instructions) {
+            if (!(insn instanceof FieldInsnNode f)) continue;
+            boolean own = f.owner.equals(mixin.name);
+            if (own ? shadowed.contains(f.name) : !classes.containsKey(f.owner)) continue;
+            boolean read = f.getOpcode() == Opcodes.GETFIELD || f.getOpcode() == Opcodes.GETSTATIC;
+            int sort = Type.getType(f.desc).getSort();
+            boolean shared = own && (sort == Type.OBJECT || sort == Type.ARRAY) && !f.desc.equals("Ljava/lang/String;");
+            if (read && reads != null) reads.add(f.owner + "." + f.name);
+            if ((!read || shared) && writes != null) writes.add(f.owner + "." + f.name);
         }
     }
 

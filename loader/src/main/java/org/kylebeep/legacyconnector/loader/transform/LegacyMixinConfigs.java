@@ -179,7 +179,7 @@ final class LegacyMixinConfigs {
                             continue;
                         }
                         // a hook whose method the API class lacks is left out, the mixin's others apply (1.7.10 decides hook by hook below)
-                        List<String> without = shimTargets ? MixinHooksLeftOut.take(node, hierarchy) : List.of();
+                        List<String> without = shimTargets ? MixinHooksLeftOut.take(node, hierarchy, nodes) : List.of();
                         if (!without.isEmpty()) {
                             ok.add(cls);
                             leftOut.put(m.getAsString(), without);

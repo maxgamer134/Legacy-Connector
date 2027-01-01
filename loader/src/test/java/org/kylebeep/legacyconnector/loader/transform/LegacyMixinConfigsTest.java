@@ -370,23 +370,37 @@ class LegacyMixinConfigsTest implements Opcodes {
         Hierarchy h = hierarchy();
         // the missing hook sets what the other reads
         ClassNode state = twoHooks(m -> field(m, GETFIELD, "count", "I"), m -> field(m, PUTFIELD, "count", "I"));
-        assertEquals(List.of(), MixinHooksLeftOut.take(state, h));
+        assertEquals(List.of(), MixinHooksLeftOut.take(state, h, Map.of()));
         assertEquals(2, state.methods.size());
         // both use one list
-        assertEquals(List.of(), MixinHooksLeftOut.take(twoHooks(m -> field(m, GETFIELD, "list", "Ljava/util/List;"), m -> field(m, GETFIELD, "list", "Ljava/util/List;")), h));
+        assertEquals(List.of(), MixinHooksLeftOut.take(twoHooks(m -> field(m, GETFIELD, "list", "Ljava/util/List;"), m -> field(m, GETFIELD, "list", "Ljava/util/List;")), h, Map.of()));
         // one opens, the other closes
-        assertEquals(List.of(), MixinHooksLeftOut.take(twoHooks(m -> call(m, "popMatrix"), m -> call(m, "pushMatrix")), h));
+        assertEquals(List.of(), MixinHooksLeftOut.take(twoHooks(m -> call(m, "popMatrix"), m -> call(m, "pushMatrix")), h, Map.of()));
         // the other calls it
         assertEquals(List.of(), MixinHooksLeftOut.take(twoHooks(m -> {
             m.visitVarInsn(ALOAD, 0);
             m.visitMethodInsn(INVOKESPECIAL, "mod/mixin/Two", "missing", "()V", false);
-        }, m -> {}), h));
+        }, m -> {}), h, Map.of()));
         // a balanced one, and one that only reads what the other sets, can go
         assertEquals(1, MixinHooksLeftOut.take(twoHooks(m -> {}, m -> {
             call(m, "pushMatrix");
             call(m, "popMatrix");
-        }), h).size());
-        assertEquals(1, MixinHooksLeftOut.take(twoHooks(m -> field(m, PUTFIELD, "count", "I"), m -> field(m, GETFIELD, "count", "I")), h).size());
+        }), h, Map.of()).size());
+        assertEquals(1, MixinHooksLeftOut.take(twoHooks(m -> field(m, PUTFIELD, "count", "I"), m -> field(m, GETFIELD, "count", "I")), h, Map.of()).size());
+        // the missing hook sets a field of another class of the mod through a helper, the other reads it there
+        ClassNode helper = plain("mod/State");
+        helper.fields.add(new FieldNode(ACC_STATIC, "on", "I", null, null));
+        MethodNode set = new MethodNode(ACC_PUBLIC | ACC_STATIC, "begin", "()V", null, null);
+        set.visitInsn(ICONST_1);
+        set.visitFieldInsn(PUTSTATIC, "mod/State", "on", "I");
+        set.visitInsn(RETURN);
+        helper.methods.add(set);
+        java.util.function.Consumer<MethodNode> begins = m -> m.visitMethodInsn(INVOKESTATIC, "mod/State", "begin", "()V", false);
+        assertEquals(List.of(), MixinHooksLeftOut.take(twoHooks(m -> {
+            m.visitFieldInsn(GETSTATIC, "mod/State", "on", "I");
+            m.visitInsn(POP);
+        }, begins), h, Map.of(helper.name, helper)));
+        assertEquals(1, MixinHooksLeftOut.take(twoHooks(m -> {}, begins), h, Map.of(helper.name, helper)).size());
     }
 
     @Test
@@ -396,18 +410,18 @@ class LegacyMixinConfigsTest implements Opcodes {
         var inject = required.methods.get(1).visibleAnnotations.get(0);
         inject.values.add("require");
         inject.values.add(1);
-        assertEquals(List.of(), MixinHooksLeftOut.take(required, h));
+        assertEquals(List.of(), MixinHooksLeftOut.take(required, h, Map.of()));
         ClassNode overwrite = twoHooks(m -> {}, m -> {});
         overwrite.methods.remove(1);
         MethodNode o = new MethodNode(ACC_PUBLIC, "noSuchMethod", "()V", null, null);
         o.visitAnnotation("Lorg/spongepowered/asm/mixin/Overwrite;", true).visitEnd();
         o.visitInsn(RETURN);
         overwrite.methods.add(o);
-        assertEquals(List.of(), MixinHooksLeftOut.take(overwrite, h));
+        assertEquals(List.of(), MixinHooksLeftOut.take(overwrite, h, Map.of()));
         // nothing but the missing hook: nothing to apply
         ClassNode only = mixin("mod/mixin/Only", "java/lang/Object", SHIM_ENTITY);
         inject(only, "missing", "renderWorldPass");
-        assertEquals(List.of(), MixinHooksLeftOut.take(only, h));
+        assertEquals(List.of(), MixinHooksLeftOut.take(only, h, Map.of()));
     }
 
     /** Serene Seasons 1.7.10: its winter is an @Overwrite of World's rule for snow. */
