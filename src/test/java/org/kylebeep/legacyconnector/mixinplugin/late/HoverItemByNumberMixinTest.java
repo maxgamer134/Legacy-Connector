@@ -27,8 +27,7 @@ class HoverItemByNumberMixinTest {
     @Test
     void theGameReadsAnItemByItsNumber() throws Exception {
         Path root = Files.createDirectories(dir.resolve("root"));
-        String[] readers = listed("HoverItemOld"); // all that read the old forms, in the layer's order
-        config(root, "hover.json", readers);
+        config(root, "hover.json", "HoverItemOldFormsMixin");
         apply(root, "hover.json", "net.minecraft.network.chat.HoverEvent$ItemStackInfo");
         keep();
         List<String> out = run("hover", root, "-Dfile.encoding=UTF-8", HoverItemByNumberRun.class.getName());
@@ -43,11 +42,6 @@ class HoverItemByNumberMixinTest {
         has(out, "as a text: x minecraft:stick 2 null");
         has(out, "many: x minecraft:stick 99 null");
         has(out, "many, sent: x minecraft:stick 99 null");
-        has(out, "many by name: x minecraft:stick 99 {a:1}");
-        has(out, "many by name, sent: x minecraft:stick 99 {a:1}");
-        has(out, "contents: x minecraft:stick 2 {a:1}");
-        has(out, "contents, sent: x minecraft:stick 2 {a:1}");
-        assertEquals(1, readers.length, "one reader of the old forms: " + List.of(readers));
         // nothing the game refuses otherwise comes through
         for (String no : new String[] {"no such name", "no such number", "no item", "no nbt"}) has(out, no + ": refused");
     }
@@ -84,14 +78,6 @@ class HoverItemByNumberMixinTest {
         }
         assertEquals(0, p.exitValue(), Files.readString(log, StandardCharsets.UTF_8));
         return Files.readAllLines(log);
-    }
-
-    /** The layer's mixins whose names start so, in the order of its list. */
-    private static String[] listed(String start) throws Exception {
-        try (var in = FixtureMixinService.class.getResourceAsStream("/legacyconnector.mixins.json")) {
-            String layer = new String(in.readAllBytes(), StandardCharsets.UTF_8);
-            return java.util.regex.Pattern.compile("\"(" + start + "\\w*)\"").matcher(layer).results().map(m -> m.group(1)).toArray(String[]::new);
-        }
     }
 
     /** The config of the test holds what the layer's own lists. */

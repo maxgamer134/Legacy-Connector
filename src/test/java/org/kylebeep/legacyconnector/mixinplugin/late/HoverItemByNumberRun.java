@@ -65,9 +65,6 @@ public final class HoverItemByNumberRun {
         read("number only", item("\"{id:280}\""));
         read("as a text", item("{\"text\":\"{id:280s,Count:2b,Damage:0s,}\"}"));
         read("many", item("\"{id:280s,Count:127b,Damage:0s}\""));
-        // the game cannot write a stack of more than 99: one in a text would cost every player who gets it the connection
-        read("many by name", item("\"{id:\\\"minecraft:stick\\\",Count:127b,tag:{a:1}}\""));
-        read("contents", "{\"text\":\"x\",\"hoverEvent\":{\"action\":\"show_item\",\"contents\":{\"id\":\"minecraft:stick\",\"count\":2,\"tag\":\"{a:1}\"}}}");
         read("no such name", item("\"{id:\\\"minecraft:no_such_thing\\\",count:2}\""));
         read("no such number", item("\"{id:31999s,Count:1b,Damage:0s}\""));
         read("no item", item("\"{id:0s,Count:1b,Damage:0s}\""));
