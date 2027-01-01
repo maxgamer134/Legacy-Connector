@@ -25,8 +25,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.kylebeep.legacyconnector.Allocated;
 import org.kylebeep.legacyconnector.BlocksLevel;
 import org.kylebeep.legacyconnector.GameForTests;
+import org.kylebeep.legacyconnector.core.LeftHost;
 import org.kylebeep.legacyconnector.core.data.TestComponents;
 import org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockEntity;
 
@@ -121,7 +123,7 @@ class TileOnGameBlock1710Test {
         return legacyconnector.v1_7_10.net.minecraft.item.ItemStack.mcc$wrap(new ItemStack(Items.IRON_ORE, count));
     }
 
-    /** A world saved while the mod's furnace was dropped: the player's ore is in the game's one. */
+    /** The game's furnace with the player's ore in it. */
     private static FurnaceBlockEntity filled(BlocksLevel level, int count) {
         var game = assertInstanceOf(FurnaceBlockEntity.class, level.getBlockEntity(AT));
         game.setItem(0, new ItemStack(Items.IRON_ORE, count));
@@ -129,13 +131,13 @@ class TileOnGameBlock1710Test {
     }
 
     @Test
-    void whatTheGamesFurnaceHeldGoesOverIntoAnEmptyOne() throws Exception {
+    void whatTheGamesFurnaceHeldDoesNotGoOverByItself() throws Exception {
         var level = level();
         filled(level, 7);
         var tile = new ModFurnace();
         world(level).setTileEntity(1, 64, 2, tile);
-        assertEquals(7, tile.getStackInSlot(0).mcc$count());
-        assertNull(tile.getStackInSlot(1));
+        assertSame(tile, world(level).getTileEntity(1, 64, 2));
+        for (int slot = 0; slot < 3; slot++) assertNull(tile.getStackInSlot(slot)); // a mod that dropped the contents has them twice otherwise
     }
 
     /** The mod reads the old one first and writes the same slots after it has set its own: nothing is there twice. */
@@ -165,10 +167,13 @@ class TileOnGameBlock1710Test {
     void theGamesOwnClassBringsTheGamesBlockEntityBack() throws Exception {
         var level = level();
         var guest = put(level);
+        var held = guest.getStackInSlot(0); // the mod moves the contents itself
         var plain = new TileEntityFurnace();
         world(level).setTileEntity(1, 64, 2, plain);
         var game = assertInstanceOf(FurnaceBlockEntity.class, level.getBlockEntity(AT));
         assertTrue(guest.isInvalid());
+        assertTrue(game.getItem(0).isEmpty(), "nothing goes over by itself");
+        plain.setInventorySlotContents(0, held);
         assertEquals(5, game.getItem(0).getCount());
         assertSame(plain, world(level).getTileEntity(1, 64, 2));
         plain.setInventorySlotContents(0, ore(3));
@@ -218,6 +223,75 @@ class TileOnGameBlock1710Test {
             var level = BlocksLevel.withTiles(Map.of(AT, state), false);
             world(level).setTileEntity(1, 64, 2, new ModFurnace());
             assertFalse(level.getBlockEntity(AT) instanceof LegacyBlockEntity, state.toString());
+        }
+    }
+
+    private static void generated(net.minecraft.server.level.WorldGenRegion region, BlockState state) throws Exception {
+        region.setBlock(AT, state, 2);
+        var ensure = World.class.getDeclaredMethod("ensureGeneratedBlockEntity", net.minecraft.server.level.WorldGenRegion.class, BlockPos.class, BlockState.class);
+        ensure.setAccessible(true);
+        ensure.invoke(null, region, AT, state);
+    }
+
+    /** A generator puts a chest where a mod's machine stood in the chunk it is making: the chest has its own tile entity, the furnace set again keeps the mod's. */
+    @Test
+    void aChestGeneratedOverAHostIsAChest() throws Exception {
+        var region = org.kylebeep.legacyconnector.GenRegionForTests.empty().withTiles();
+        generated(region, Blocks.FURNACE.defaultBlockState());
+        var chunk = region.getChunk(AT);
+        assertInstanceOf(FurnaceBlockEntity.class, chunk.getBlockEntity(AT));
+        var host = new LegacyBlockEntity(AT, Blocks.FURNACE.defaultBlockState());
+        chunk.setBlockEntity(host);
+        generated(region, Blocks.FURNACE.defaultBlockState().setValue(net.minecraft.world.level.block.FurnaceBlock.LIT, true));
+        assertSame(host, chunk.getBlockEntity(AT));
+        generated(region, Blocks.CHEST.defaultBlockState());
+        assertInstanceOf(net.minecraft.world.level.block.entity.ChestBlockEntity.class, chunk.getBlockEntity(AT));
+    }
+
+    @Test
+    void aHostCountsOnlyInItsOwnBlock() {
+        var host = new LegacyBlockEntity(AT, Blocks.FURNACE.defaultBlockState());
+        assertFalse(LeftHost.left(host, Blocks.FURNACE.defaultBlockState().setValue(net.minecraft.world.level.block.FurnaceBlock.LIT, true)));
+        assertTrue(LeftHost.left(host, Blocks.CHEST.defaultBlockState()));
+        assertFalse(LeftHost.left(new FurnaceBlockEntity(AT, Blocks.FURNACE.defaultBlockState()), Blocks.CHEST.defaultBlockState()), "the game asks its type");
+        assertFalse(LeftHost.left(new LegacyBlockEntity(AT, Blocks.SKELETON_SKULL.defaultBlockState()), Blocks.ZOMBIE_HEAD.defaultBlockState()), "one block in 1.7.10");
+    }
+
+    /** A mod replaces a whole section: a chest where a host stood has a chest's block entity at the end of the tick, a furnace left alone keeps its host. */
+    @Test
+    void aChestInAWholeNewSectionIsAChest() throws Exception {
+        var level = BlocksLevel.of(Map.of()).withServer().withWorldData();
+        var biomes = new net.minecraft.core.MappedRegistry<net.minecraft.world.level.biome.Biome>(net.minecraft.core.registries.Registries.BIOME, com.mojang.serialization.Lifecycle.stable());
+        biomes.register(net.minecraft.world.level.biome.Biomes.PLAINS, Allocated.of(net.minecraft.world.level.biome.Biome.class), net.minecraft.core.RegistrationInfo.BUILT_IN);
+        var all = new java.util.ArrayList<net.minecraft.core.Registry<?>>();
+        BuiltInRegistries.REGISTRY.forEach(all::add);
+        all.add(biomes.freeze());
+        Allocated.set(level, BlocksLevel.class, "registries", new net.minecraft.core.RegistryAccess.ImmutableRegistryAccess(all));
+        Allocated.set(level, net.minecraft.server.level.ServerLevel.class, "capListenerHolder", new net.neoforged.neoforge.capabilities.CapabilityListenerHolder());
+        var chunk = new net.minecraft.world.level.chunk.LevelChunk(level, new net.minecraft.world.level.ChunkPos(0, 0));
+        var furnace = Blocks.FURNACE.defaultBlockState();
+        var section = chunk.getSection(chunk.getSectionIndex(64));
+        BlockPos other = new BlockPos(3, 70, 5);
+        section.setBlockState(1, 0, 2, furnace, false);
+        section.setBlockState(3, 6, 5, furnace, false);
+        var hosts = Map.of(AT, new LegacyBlockEntity(AT, furnace), other, new LegacyBlockEntity(other, furnace));
+        chunk.getBlockEntities().putAll(hosts);
+        chunk.loaded = true;
+        try {
+            RawStorageWrites.writeSection(level, chunk, 64, i -> i == (2 << 4 | 1) ? Blocks.CHEST.defaultBlockState()
+                    : i == (6 << 8 | 5 << 4 | 3) ? furnace.setValue(net.minecraft.world.level.block.FurnaceBlock.LIT, true) : Blocks.AIR.defaultBlockState());
+            var flush = RawStorageWrites.class.getDeclaredMethod("flushBlockEntities");
+            flush.setAccessible(true);
+            flush.invoke(null);
+            assertInstanceOf(net.minecraft.world.level.block.entity.ChestBlockEntity.class, chunk.getBlockEntities().get(AT));
+            assertSame(hosts.get(other), chunk.getBlockEntities().get(other));
+        } finally {
+            for (String name : new String[] {"LIGHT", "CHANGES", "BLOCK_ENTITIES", "SKY"}) {
+                var field = RawStorageWrites.class.getDeclaredField(name);
+                field.setAccessible(true);
+                if (field.get(null) instanceof Map<?, ?> map) map.clear();
+                else ((java.util.Collection<?>) field.get(null)).clear();
+            }
         }
     }
 

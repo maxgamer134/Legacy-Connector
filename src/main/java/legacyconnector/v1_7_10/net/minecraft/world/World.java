@@ -2128,7 +2128,10 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     private static void ensureGeneratedBlockEntity(net.minecraft.server.level.WorldGenRegion region, BlockPos p, BlockState state) {
         if (!state.hasBlockEntity()) return;
         var chunk = region.getChunk(p);
-        if (chunk.getBlockEntity(p) != null) return;
+        // an unfinished chunk keeps the block entity of the block that stood here before; 1.7.10 made a new one for the new block
+        var stale = chunk.getBlockEntity(p);
+        if (stale != null && stale.getType().isValid(state) && !org.kylebeep.legacyconnector.core.LeftHost.left(stale, state)) return;
+        if (stale != null) chunk.removeBlockEntity(p);
         var be = org.kylebeep.legacyconnector.core.SwappedTiles.make(p, state);
         if (be != null) chunk.setBlockEntity(be);
     }

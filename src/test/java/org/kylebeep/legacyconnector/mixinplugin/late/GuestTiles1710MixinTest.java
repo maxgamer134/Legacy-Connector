@@ -14,7 +14,8 @@ import org.objectweb.asm.tree.MethodInsnNode;
 /** The places in the game's classes where the layer asks for a mod's tile entity in a block of the game. */
 class GuestTiles1710MixinTest {
     private static final Map<String, String> TARGETS = Map.of("GuestTilesState1710Mixin", "net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase",
-            "GuestTileShown1710Mixin", "net.minecraft.network.protocol.game.ClientboundLevelChunkPacketData$BlockEntityInfo");
+            "GuestTileShown1710Mixin", "net.minecraft.network.protocol.game.ClientboundLevelChunkPacketData$BlockEntityInfo",
+            "LeftHostRegionMixin", "net.minecraft.server.level.WorldGenRegion", "LeftHostChunkMixin", "net.minecraft.world.level.chunk.LevelChunk");
 
     @TempDir
     static Path dir;
@@ -52,5 +53,12 @@ class GuestTiles1710MixinTest {
     @Test
     void aChunkTellsOfTheGamesBlockEntity() {
         asks("GuestTileShown1710Mixin", "create", "guestShown1710");
+    }
+
+    @Test
+    void aChunkLetsNoHostOfTheOldBlockIntoAGamesBlock() {
+        asks("LeftHostRegionMixin", "setBlock", "leftHost");
+        asks("LeftHostChunkMixin", "setBlockEntity", "leftHost");
+        asks("LeftHostChunkMixin", "setBlockState", "leftHostInPlace");
     }
 }
