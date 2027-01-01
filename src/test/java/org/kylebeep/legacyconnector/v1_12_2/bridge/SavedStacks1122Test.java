@@ -121,6 +121,27 @@ class SavedStacks1122Test {
         assertTrue(ItemStack.areItemStackTagsEqual(plain, plain.copy()));
     }
 
+    /** As a chest of a mod takes what falls on it, and as an open window asks whether a slot is to be sent again. */
+    @Test
+    void aChestOfAModKeepsThemApart() {
+        var inventory = new legacyconnector.v1_12_2.net.minecraft.inventory.InventoryBasic("chest", false, 4);
+        var chest = new legacyconnector.v1_12_2.net.minecraftforge.items.wrapper.InvWrapper(inventory);
+        for (int place : new int[] {1, 2, 1}) {
+            assertTrue(legacyconnector.v1_12_2.net.minecraftforge.items.ItemHandlerHelper
+                    .insertItemStacked(chest, Stacks1122.fromModern(compass(place)), false).isEmpty());
+        }
+        assertEquals(2, inventory.getStackInSlot(0).getCount());
+        assertEquals(1, inventory.getStackInSlot(1).getCount());
+        assertTrue(inventory.getStackInSlot(2).isEmpty());
+        assertTrue(net.minecraft.world.item.ItemStack.matches(compass(1).copyWithCount(2), Stacks1122.toModern(inventory.getStackInSlot(0))));
+        assertTrue(net.minecraft.world.item.ItemStack.matches(compass(2), Stacks1122.toModern(inventory.getStackInSlot(1))));
+        assertFalse(chest.insertItem(0, Stacks1122.fromModern(compass(2)), true).isEmpty());
+
+        ItemStack one = Stacks1122.fromModern(compass(1));
+        assertTrue(ItemStack.areItemStacksEqualUsingNBTShareTag(one, Stacks1122.fromModern(compass(1))));
+        assertFalse(ItemStack.areItemStacksEqualUsingNBTShareTag(one, Stacks1122.fromModern(compass(2))));
+    }
+
     /** What the tag says itself is asked by making a stack of it; when that fails, nothing is left out. */
     @Test
     void aTagThatCannotBeAskedTakesNothing() {
