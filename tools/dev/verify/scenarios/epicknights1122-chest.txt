@@ -1,0 +1,17 @@
+# Epic Knights 6.2 (1.12.2) writes its chest tables with entry types as today's game names them ("minecraft:item"). A player opens a chest with one of them.
+# judge: the chest window shows two to four pieces of horse armour of the mod.
+mods: 1.12.2 Epic-Knights-Armor-and-Weapons-6.2v
+cmd /gamemode creative @s
+cmd /fill ~-3 ~-1 ~-3 ~3 ~-1 ~4 minecraft:stone
+cmd /fill ~-3 ~ ~-3 ~3 ~3 ~4 minecraft:air
+cmd /tp @s ~ ~ ~ 0 30
+wait 20
+cmd /setblock ~ ~ ~2 minecraft:chest[facing=north]{LootTable:"magistuarmory:chests/desert_pyramid",LootTableSeed:1711L}
+wait 20
+expect ^waits magistuarmory:chests/desert_pyramid :: (function(){var S=Java.type('java.util.function.Supplier');return server.submit(new S({get:function(){var p=server.getPlayerList().getPlayers().get(0),b=p.serverLevel().getBlockEntity(p.blockPosition().south(2));return b==null?'no chest':'waits '+(b.getLootTable()==null?'nothing':b.getLootTable().location());}})).get();})()
+use
+wait 30
+expect within 20 ^items [1-9][0-9]* other 0 :: (function(){var s=mc.screen,m=s==null?null:mc.player.containerMenu;if(m==null)return 'no window';var n=0,o=0,k=[],R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM;for(var i=0;i<27;i++){var t=m.getSlot(i).getItem();if(!t.isEmpty()){var d=''+R.getKey(t.getItem());n++;if(d.indexOf('magistuarmory:')!=0)o++;k.push(d);}}return 'items '+n+' other '+o+' '+k;})()
+shot epicknights1122-chest-open
+expect ^tables 8 empty 0 :: (function(){var S=Java.type('java.util.function.Supplier');return server.submit(new S({get:function(){var J=Java.type,K=J('net.minecraft.resources.ResourceKey'),R=J('net.minecraft.core.registries.Registries').LOOT_TABLE,L=J('net.minecraft.resources.ResourceLocation'),P=J('net.minecraft.world.level.storage.loot.LootParams$Builder'),C=J('net.minecraft.world.level.storage.loot.parameters.LootContextParams'),T=J('net.minecraft.world.level.storage.loot.parameters.LootContextParamSets').CHEST,p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel(),a=['desert_pyramid','end_city_treasure','jungle_temple','nether_bridge','ruined_portal','simple_dungeon','stronghold_corridor','village/village_weaponsmith'],e=0,o=[];a.forEach(function(n){var t=server.reloadableRegistries().getLootTable(K.create(R,L.parse('magistuarmory:chests/'+n))),c=0;for(var i=0;i<100;i++)c+=t.getRandomItems(new P(l).withParameter(C.ORIGIN,p.position()).create(T)).size();if(c==0)e++;o.push(n+' '+c);});return 'tables '+a.length+' empty '+e+' '+o;}})).get();})()
+logabsent Cannot parse the 1.12.2 loot table magistuarmory
