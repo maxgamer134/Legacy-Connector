@@ -1,6 +1,7 @@
 # The last one in the hand for a 1.10.2 mod (Actually Additions r105), eaten by the player's own click: the food counts itself down in the game's own part
 # (super.onItemUseFinish) and the mod gives the bottle or the bowl after. Up to 1.10.2 the used-up stack kept its slot until the click was over, so that went
 # beside it; since 1.11 the slot is free at once, and what went there was written over by the used-up food.
+# At last two stacks used up at once, a broken tool, the same item given with no slot free, and the world opened again.
 # judge: last-drink-1102, last-soup-1102: an empty hand, the bottle and the bowl in the second slot.
 mods: 1.10.2 ActuallyAdditions-1.10.2-r105
 world: minecraft:flat
@@ -34,4 +35,17 @@ holduse 45
 wait 60
 expect ^FULLDRINK has \[(0 minecraft:glass_bottle x1)?\] ground \[(minecraft:glass_bottle x1)?\] food eaten$ :: lcWhat('FULLDRINK')
 expect ^ONE bottle$ :: lcS(function(l,p){var n=0;for(var i=0;i<36;i++)if(p.getInventory().getItem(i).is(lcIT.GLASS_BOTTLE))n++;lcAll(l).forEach(function(e){if(e.getItem().is(lcIT.GLASS_BOTTLE))n++;});return n==1?'ONE bottle':'bottles '+n;})
+# the same calls a mod makes (as they are translated), in the running world. Two stacks used up before the gift, both cleared after it
+cmd /kill @e[type=item]
+js lcN2=function(s){return s.isEmpty()?'-':String(Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(s.getItem()))+' x'+s.getCount();};lcHas=function(v){var r=[];for(var i=0;i<36;i++){var n=lcN2(v.getItem(i));if(n!='-'&&n!='minecraft:stone x64')r.push(i+' '+n);}return '['+r.join(', ')+']';};lcB='org.kylebeep.legacyconnector.';lcLN='legacyconnector.v1_12_2.net.minecraft.';lcLS=Java.type(lcLN+'item.ItemStack');lcLI=Java.type(lcLN+'item.Item');lcRd=Java.type(lcB+'v1_10_2.bridge.Redirects1102');lcInv=function(p){return Java.type(lcLN+'entity.player.EntityPlayer').mcc$get$inventory(Java.type(lcB+'v1_12_2.bridge.EntityBridge1122').wrap(p));};lcNew=function(n,c){return new lcLS(lcLI.getByNameOrId('minecraft:'+n),c);};lcNone=lcLS.EMPTY;'ready'
+expect ^TWO added true has \[2 minecraft:diamond x3\]$ :: lcS(function(l,p){var v=lcInv(p),g=p.getInventory();g.clearContent();g.selected=0;g.setItem(0,new lcST(lcIT.GLASS_BOTTLE,1));g.setItem(1,new lcST(lcIT.PAPER,1));lcRd.setStackSize(v.getStackInSlot(0),0);lcRd.setStackSize(v.getStackInSlot(1),0);var a=v.addItemStackToInventory(lcNew('diamond',3));v.setInventorySlotContents(0,lcNone);v.setInventorySlotContents(1,lcNone);return 'TWO added '+a+' has '+lcHas(g);})
+# the last use of one of the game's tools: it breaks in the hand, what the mod gives goes beside it
+expect ^BROKEN added true has \[1 minecraft:diamond x3\]$ :: lcS(function(l,p){var v=lcInv(p),g=p.getInventory();g.clearContent();g.setItem(0,new lcST(lcIT.WOODEN_SHOVEL,1));var e=Java.type(lcB+'v1_12_2.bridge.EntityBridge1122').wrap(p),t=v.getStackInSlot(0);if(lcRd.damageItem)lcRd.damageItem(t,1000,e);else t.damageItem(1000,e);var a=v.addItemStackToInventory(lcNew('diamond',3));v.setInventorySlotContents(0,lcNone);return 'BROKEN added '+a+' has '+lcHas(g);})
+# a full inventory and the same item given: it goes onto the used-up stack, which the mod then finds filled and leaves in the hand
+expect ^SAME added true size 1 has \[0 minecraft:glass_bottle x1\]$ :: lcS(function(l,p){var v=lcInv(p),g=p.getInventory();g.clearContent();for(var i=1;i<36;i++)g.setItem(i,new lcST(lcIT.STONE,64));g.setItem(0,new lcST(lcIT.GLASS_BOTTLE,1));var h=v.getStackInSlot(0);lcRd.setStackSize(h,0);var a=v.addItemStackToInventory(lcNew('glass_bottle',1)),n=lcRd.getStackSize(h);if(n<=0)v.setInventorySlotContents(0,lcNone);return 'SAME added '+a+' size '+n+' has '+lcHas(g);})
+# saved and opened again: the bottle is there
+wait 20
+restart
+wait 40
+expect ^AFTER 0 minecraft:glass_bottle x1$ :: (function(){var r=[];server.executeBlocking(function(){var v=server.getPlayerList().getPlayers().get(0).getInventory();for(var i=0;i<36;i++){var s=v.getItem(i);if(!s.isEmpty()&&s.getCount()<64)r.push(i+' '+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(s.getItem())+' x'+s.getCount());}});return 'AFTER '+r.join(', ');})()
 logabsent NoSuchMethodError

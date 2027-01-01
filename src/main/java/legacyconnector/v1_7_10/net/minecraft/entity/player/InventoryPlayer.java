@@ -163,7 +163,8 @@ public class InventoryPlayer implements IInventory {
 
     public boolean addItemStackToInventory(ItemStack stack) {
         if (stack == null) return false;
-        return org.kylebeep.legacyconnector.core.UsedUpHand.keeping(mcc$inv, () -> mcc$inv.add(stack.mcc$modern()));
+        var modern = stack.mcc$modern();
+        return org.kylebeep.legacyconnector.core.UsedUpHand.giving(mcc$inv, modern, false, () -> mcc$inv.add(modern));
     }
 
     /** {@code canHarvestBlock}: a block that needs no tool, else what the held stack says (nothing with an empty hand). */

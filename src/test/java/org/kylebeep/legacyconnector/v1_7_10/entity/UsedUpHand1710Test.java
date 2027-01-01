@@ -95,10 +95,69 @@ class UsedUpHand1710Test {
         assertTrue(inventory.getStackInSlot(0).mcc$modern().is(net.minecraft.world.item.Items.DIAMOND));
     }
 
+    private ItemStack usedUpIn(int slot, legacyconnector.v1_7_10.net.minecraft.item.Item item) {
+        inventory.setInventorySlotContents(slot, new ItemStack(item, 1));
+        ItemStack stack = inventory.getStackInSlot(slot);
+        ItemStack.mcc$set$stackSize(stack, 0);
+        return stack;
+    }
+
+    /** 1.7.10 looked for a slot without a stack: one of 0 is a stack in any slot, and the mod clears each of them after the gift. */
     @Test
-    void anotherSlotUsedUpIsFree() {
-        inventory.setInventorySlotContents(1, new ItemStack(Items.glass_bottle, 1));
-        ItemStack.mcc$set$stackSize(inventory.getStackInSlot(1), 0);
+    void everyUsedUpStackKeepsItsSlot() {
+        usedUpIn(0, Items.glass_bottle);
+        usedUpIn(1, Items.paper);
+        usedUpIn(2, Items.paper);
+        assertEquals(3, inventory.getFirstEmptyStack());
+        assertTrue(inventory.addItemStackToInventory(new ItemStack(Items.diamond, 3)));
+        for (int i = 0; i < 3; i++) inventory.setInventorySlotContents(i, null);
+        assertEquals(3, count(inventory, net.minecraft.world.item.Items.DIAMOND));
+        assertEquals(0, count(inventory, net.minecraft.world.item.Items.BARRIER));
         assertEquals(0, inventory.getFirstEmptyStack());
+    }
+
+    @Test
+    void aUsedUpStackBesideTheHandKeepsItsSlot() {
+        inventory.setInventorySlotContents(0, new ItemStack(Items.glass_bottle, 1));
+        usedUpIn(1, Items.paper);
+        assertEquals(2, inventory.getFirstEmptyStack());
+    }
+
+    /** The same item goes onto the used-up stack (1.7.10's storeItemStack asks for room, not for a size), so it has room in a full inventory. */
+    @Test
+    void theSameItemGoesOntoTheUsedUpStack() throws Exception {
+        ownedBySurvivalPlayer();
+        for (int i = 1; i < 36; i++) inventory.setInventorySlotContents(i, new ItemStack(Items.paper, 64));
+        ItemStack held = usedUpIn(0, Items.glass_bottle);
+        assertFalse(inventory.addItemStackToInventory(new ItemStack(Items.diamond, 3)));
+        ItemStack given = new ItemStack(Items.glass_bottle, 2);
+        assertTrue(inventory.addItemStackToInventory(given));
+        assertEquals(0, given.mcc$count());
+        assertEquals(2, ItemStack.mcc$get$stackSize(held), "the mod's stack is the one in the slot");
+        assertSame(held.mcc$modern(), inventory.getStackInSlot(0).mcc$modern());
+        assertEquals(2, count(inventory, net.minecraft.world.item.Items.GLASS_BOTTLE));
+    }
+
+    /** More than one stack takes: the first from the left is filled first. */
+    @Test
+    void theFirstStackFromTheLeftIsFilledFirst() {
+        inventory.setInventorySlotContents(0, new ItemStack(Items.paper, 1));
+        inventory.setInventorySlotContents(2, new ItemStack(Items.glass_bottle, 62));
+        ItemStack used = usedUpIn(5, Items.glass_bottle);
+        assertTrue(inventory.addItemStackToInventory(new ItemStack(Items.glass_bottle, 5)));
+        assertEquals(64, inventory.getStackInSlot(2).mcc$count());
+        assertEquals(3, used.mcc$count());
+        assertEquals(1, inventory.getFirstEmptyStack());
+    }
+
+    /** What is not the same goes beside it: here another name. */
+    @Test
+    void anotherNameIsAnotherStack() {
+        ItemStack used = usedUpIn(0, Items.glass_bottle);
+        ItemStack named = new ItemStack(Items.glass_bottle, 1);
+        named.setStackDisplayName("Named");
+        assertTrue(inventory.addItemStackToInventory(named));
+        assertEquals(0, used.mcc$count());
+        assertEquals(1, inventory.getStackInSlot(1).mcc$count());
     }
 }

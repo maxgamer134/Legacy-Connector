@@ -342,7 +342,7 @@ public class InventoryPlayer implements IInventory {
         if (own() != null) return mcc$addOwn(stack);
         LiveStacks1122.flushAll(); // what a mod just took from a slot makes room there
         var modern = Stacks1122.toModern(stack);
-        boolean added = org.kylebeep.legacyconnector.v1_12_2.entity.LentHand.withHeld(inv(), () -> org.kylebeep.legacyconnector.core.UsedUpHand.keeping(inv(), () -> inv().add(modern)));
+        boolean added = org.kylebeep.legacyconnector.v1_12_2.entity.LentHand.withHeld(inv(), () -> org.kylebeep.legacyconnector.core.UsedUpHand.giving(inv(), modern, true, () -> inv().add(modern)));
         // vanilla shrank the passed stack by what fitted
         stack.setCount(modern.getCount());
         return added;

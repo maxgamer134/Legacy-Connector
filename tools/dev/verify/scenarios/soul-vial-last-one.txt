@@ -3,6 +3,7 @@
 # judge: soul-vial-caught: a filled vial in the second slot, no cow. soul-vial-released: the cow "Bess" stands there again.
 # Then what other mods give for the last one in the hand, by the player's own clicks (Actually Additions: the food counts itself down in the game's own part and
 # gives the bottle or the bowl after; BuildCraft: the bucket): a drink, a soup, the drink with no other slot free, an oil bucket poured out and filled again.
+# At last two stacks used up at once, the same item given with no slot free, and the world opened again.
 # judge: last-drink, last-soup: an empty hand, the bottle and the bowl in the second slot. last-bucket: oil in the hole, an empty bucket in the hand.
 mods: 1.7.10 EnderCore-1.7.10-0.2.0.39
 mods: 1.7.10 EnderIO-1.7.10-2.3.0.429
@@ -81,4 +82,16 @@ js mc.gameMode.useItem(mc.player,lcHand); 'clicked'
 wait 20
 expect ^FILLED has \[0 buildcraft[a-z]*:[a-zA-Z_]* x1\] ground \[\] :: lcWhat('FILLED')
 expect ^HOLE .*air :: lcS(function(l,p){return 'HOLE '+l.getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(1,120,2));})
+# the same calls a mod makes, in the running world. Two stacks used up before the gift (the hand and a slot beside it), both cleared after it
+cmd /kill @e[type=item]
+js lcN2=function(s){return s.isEmpty()?'-':String(Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(s.getItem()))+' x'+s.getCount();};lcHas=function(v){var r=[];for(var i=0;i<36;i++){var n=lcN2(v.getItem(i));if(n!='-'&&n!='minecraft:stone x64')r.push(i+' '+n);}return '['+r.join(', ')+']';};lcE=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge');lcInv=function(p){return lcE.wrap(p).inventory;};lcIt=Java.type(lcN+'init.Items');lcUse=function(v,i){var s=v.getStackInSlot(i);lcSt.mcc$set$stackSize(s,0);return s;};'ready'
+expect ^TWO added true has \[2 minecraft:diamond x3\]$ :: lcS(function(l,p){var v=lcInv(p);p.getInventory().clearContent();p.getInventory().selected=0;v.setInventorySlotContents(0,new lcSt(lcIt.glass_bottle,1));v.setInventorySlotContents(1,new lcSt(lcIt.paper,1));lcUse(v,0);lcUse(v,1);var a=v.addItemStackToInventory(new lcSt(lcIt.diamond,3));v.setInventorySlotContents(0,null);v.setInventorySlotContents(1,null);return 'TWO added '+a+' has '+lcHas(p.getInventory());})
+# a full inventory and the same item given: it goes onto the used-up stack, which the mod then finds filled and leaves in the hand
+expect ^SAME added true size 1 has \[0 minecraft:glass_bottle x1\]$ :: lcS(function(l,p){var v=lcInv(p),g=p.getInventory();g.clearContent();for(var i=1;i<36;i++)g.setItem(i,new (Java.type('net.minecraft.world.item.ItemStack'))(Java.type('net.minecraft.world.item.Items').STONE,64));v.setInventorySlotContents(0,new lcSt(lcIt.glass_bottle,1));var h=lcUse(v,0),a=v.addItemStackToInventory(new lcSt(lcIt.glass_bottle,1)),n=lcSt.mcc$get$stackSize(h);if(n<=0)v.setInventorySlotContents(0,null);return 'SAME added '+a+' size '+n+' has '+lcHas(g);})
+# saved and opened again: a vial and the bottle are there
+js lcR9=lcS(function(l,p){p.getInventory().setItem(3,new lcSt(lcI,1,0).mcc$modern());return 'KEPT '+lcHas(p.getInventory());})
+wait 20
+restart
+wait 40
+expect ^AFTER 0 minecraft:glass_bottle x1, 3 enderio:[a-zA-Z_]* x1$ :: (function(){var r=[],o='';server.executeBlocking(function(){var v=server.getPlayerList().getPlayers().get(0).getInventory();for(var i=0;i<36;i++){var s=v.getItem(i);if(!s.isEmpty()&&s.getCount()<64)r.push(i+' '+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(s.getItem())+' x'+s.getCount());}});return 'AFTER '+r.join(', ');})()
 logabsent NoSuchMethodError
