@@ -1,0 +1,32 @@
+{
+ "suite": "boat-pet1710",
+ "jars": [
+  {
+   "line": [
+    "1.7.10",
+    "twilightforest-1.7.10-2.3.7"
+   ],
+   "file": "twilightforest-1.7.10-2.3.7.jar",
+   "project": "curseforge",
+   "version": "2238492",
+   "size": 3682125,
+   "sha1": "80b3f24487fca03f659909adfc235512f6a60d97",
+   "sha512": "cf5c6809e496f0081b692078dbc6cd7984153ede76082c322d434ef7e0500369cc9eeec96e991619763e2bf9ee8df7fa71e5692ab2883b56d705116dd8104b2e",
+   "url": "https://mediafilez.forgecdn.net/files/2238/492/twilightforest-1.7.10-2.3.7.jar"
+  },
+  {
+   "line": [
+    "1.7.10",
+    "industrialcraft-2-2.2.828-experimental"
+   ],
+   "file": "industrialcraft-2-2.2.828-experimental.jar",
+   "project": "mcarchive",
+   "version": "de1d4597972be036eccd1c3b37e9980c3c9d9cdb92f52df2bf470971873893f6",
+   "size": 5633947,
+   "sha1": "64f71495feddba295ed4392797d48d7dcfcfc779",
+   "sha512": "655f1100c9b7ea96139c0125ff046d293b170f03639fba0c3ad2fad6665e42ef94ccfb354d347d5c1b316d87e904d53e6a60bcb852fb831d76dc79d5bbe1769a",
+   "url": "https://b2.mcarchive.net/file/mcarchive/de1d4597972be036eccd1c3b37e9980c3c9d9cdb92f52df2bf470971873893f6/industrialcraft-2-2.2.828-experimental.jar"
+  }
+ ],
+ "missing": []
+}
