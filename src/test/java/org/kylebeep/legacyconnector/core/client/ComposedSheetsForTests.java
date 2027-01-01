@@ -11,10 +11,6 @@ public final class ComposedSheetsForTests {
         if (LegacySplitSheets.sheets().containsKey(name)) return true;
         if (LegacyChestSheets.DOUBLES.stream().anyMatch(n -> name.equals("entity/chest/" + n + "_double"))) return true;
         if (LegacyChestSheets.SINGLES.stream().anyMatch(n -> name.equals(LegacyChestSheets.SINGLE + n))) return true;
-        // whatever else LegacySplitSheets really puts into the generated pack (the old glint picture)
-        var made = new java.util.HashMap<String, java.util.function.Supplier<byte[]>>();
-        LegacySplitSheets.contribute(made);
-        if (made.containsKey(LegacySplitSheets.file(name))) return true;
         // made on demand by the lookups (LegacyCreativeTabs, LegacyParticleSheets, MapIcons1122, LegacyMapIconSheet)
         return java.util.Set.of("gui/container/creative_inventory/tabs", "entity/explosion", "particle/footprint", "particle/particles",
                 "map/legacy/map_icons_4x4", "map/legacy/map_icons_1710",
