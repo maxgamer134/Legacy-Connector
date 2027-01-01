@@ -84,12 +84,26 @@ public class PlayerManager {
             this.chunkZ = chunkZ;
         }
 
+        /** The one list of this watcher, as in 1.7.10: who was given it before sees who comes and goes. */
+        private final List<EntityPlayerMP> mcc$list = new ArrayList<>();
+        /** The players a mod took off this watcher whose own view still holds the chunk. */
+        private final org.kylebeep.legacyconnector.core.TakenOffWatchers mcc$takenOff = new org.kylebeep.legacyconnector.core.TakenOffWatchers();
+
+        /**
+         * Everybody who has the chunk. That is one chunk more on each side than 1.7.10's square of the view distance: the client holds that border today, and what a mod
+         * sends to this list has to reach it.
+         */
         public static List mcc$get$playersWatchingChunk(PlayerInstance instance) {
-            List<EntityPlayerMP> out = new ArrayList<>();
-            for (var p : instance.mcc$level().getChunkSource().chunkMap.getPlayers(new ChunkPos(instance.chunkX, instance.chunkZ), false)) {
-                out.add((EntityPlayerMP) EntityBridge.wrap(p));
+            var pos = new ChunkPos(instance.chunkX, instance.chunkZ);
+            List<EntityPlayerMP> now = new ArrayList<>();
+            for (var p : instance.mcc$takenOff.left(instance.mcc$level().getChunkSource().chunkMap.getPlayers(pos, false), pos)) {
+                now.add((EntityPlayerMP) EntityBridge.wrap(p));
             }
-            return out;
+            if (!now.equals(instance.mcc$list)) {
+                instance.mcc$list.clear();
+                instance.mcc$list.addAll(now);
+            }
+            return instance.mcc$list;
         }
 
         ServerLevel mcc$level() {
@@ -126,14 +140,22 @@ public class PlayerManager {
 
         /** Sends the chunk to a player whose own view does not hold it and keeps it up to date there (a camera far away); the view's own chunks are the game's. */
         public void addPlayer(EntityPlayerMP player) {
+            if (player != null) mcc$takenOff.back(player.mcc$serverPlayer());
             var here = mcc$here(player);
             if (here != null) org.kylebeep.legacyconnector.core.ExtraChunkTracking.watch(level.getChunkSource().chunkMap, here, new ChunkPos(chunkX, chunkZ));
         }
 
-        /** Takes a chunk of {@link #addPlayer} back; a chunk of the player's own view stays. */
+        /**
+         * Takes a chunk of {@link #addPlayer} back; a chunk of the player's own view stays with the game and its client. As in the original (read in 1.4.7 and 1.7.10) the
+         * player is off this watcher's list afterwards: a mod that clears a chunk takes off the first one until nobody is left.
+         */
         public void removePlayer(EntityPlayerMP player) {
             var here = mcc$here(player);
             if (here != null) org.kylebeep.legacyconnector.core.ExtraChunkTracking.unwatch(level.getChunkSource().chunkMap, here, new ChunkPos(chunkX, chunkZ));
+            if (player != null && player.mcc$serverPlayer() != null) {
+                mcc$takenOff.take(player.mcc$serverPlayer(), new ChunkPos(chunkX, chunkZ));
+                mcc$get$playersWatchingChunk(this);
+            }
         }
 
         private net.minecraft.server.level.ServerPlayer mcc$here(EntityPlayerMP player) {
