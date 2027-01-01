@@ -1,9 +1,12 @@
 package org.kylebeep.legacyconnector.v1_16_5.migrate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -23,6 +26,19 @@ class BuildHeight1165Test {
         assertEquals(-64, BuildHeight1165.bottom(view));
         assertEquals(320, BuildHeight1165.top(view));
         assertEquals(319, BuildHeight1165.lastY(view));
+    }
+
+    @Test
+    void codeWithoutALevelAsksTheOneItRunsFor() throws Exception {
+        Level player = org.kylebeep.legacyconnector.Allocated.of(net.minecraft.server.level.ServerLevel.class);
+        Level overworld = org.kylebeep.legacyconnector.Allocated.of(net.minecraft.server.level.ServerLevel.class);
+        assertSame(player, BuildHeight1165.current(true, () -> player, () -> overworld));
+        assertSame(overworld, BuildHeight1165.current(false, () -> player, () -> overworld));
+        assertSame(player, BuildHeight1165.current(false, () -> player, () -> null), "a client on a far server");
+        assertSame(overworld, BuildHeight1165.current(true, () -> null, () -> overworld));
+        assertNull(BuildHeight1165.current(true, () -> null, () -> null));
+        assertEquals(0, BuildHeight1165.bottom((Object) null));
+        assertEquals(256, BuildHeight1165.top((Object) null));
     }
 
     @Test
