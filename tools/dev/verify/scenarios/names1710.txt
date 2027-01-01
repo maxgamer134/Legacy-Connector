@@ -15,7 +15,6 @@ mods: 1.7.10 Railcraft_1.7.10-9.12.2.0
 mods: 1.7.10 OpenBlocks-1.7.10-1.6
 mods: 1.7.10 OpenModsLib-1.7.10-0.10.1
 world: minecraft:flat
-failures: any
 wait 40
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/names.js").normalize().toAbsolutePath())); "loaded"
 expect ^NAMED [1-9]\d*$ :: NM.dump()

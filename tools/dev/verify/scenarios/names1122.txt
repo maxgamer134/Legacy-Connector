@@ -14,7 +14,6 @@ mods: 1.12.2 twilightforest-1.12.2-3.11.1021-universal
 mods: 1.12.2 ElectroblobsWizardry-4.3.20
 mods: 1.12.2 aether-1.12.2-v1.5.4.1
 world: minecraft:flat
-failures: any
 wait 40
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/names.js").normalize().toAbsolutePath())); "loaded"
 expect ^NAMED [1-9]\d*$ :: NM.dump()
