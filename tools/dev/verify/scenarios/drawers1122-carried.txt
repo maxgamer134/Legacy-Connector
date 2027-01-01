@@ -1,6 +1,8 @@
 # What a 1.12.2 tag had no place for (a horn's tune, a nest's bees, the targets of two compasses, a stack size of its own, a box's contents, a chestplate's trim)
 # in a 1.12.2 mod's drawers, which save the thing with ItemStack.writeToNBT: it comes out as it went in, also after the world was left and entered again;
 # equal things still lie together, different ones do not.
+# The same for the drawers of a world of version 0.6.3.
+# judge: -of-063: a second row of ten drawers with a horn, a nest, a compass, paper, a shulker box, a sword, cobblestone, a horn, a chestplate and a compass.
 # judge: carried-in-drawers1122: ten drawers in a row with a horn, a nest, a compass, paper, a shulker box, a sword, cobblestone, a horn, a trimmed chestplate and a compass.
 failures: all
 mods: 1.12.2 StorageDrawers-1.12.2-5.3.8
@@ -26,3 +28,17 @@ expect ^counts 2 1 2 32 1 2 128 1 2 1$ :: CP.counts()
 expect ^held 10 of 10 same$ :: CP.held()
 js CP.take()
 expect ^taken 10 of 10 same$ :: CP.taken()
+# the drawers of a world of version 0.6.3: everything is still there, equal things still join it, others do not, and it comes out as it is
+js CP.load063()
+wait 10
+expect ^counts .* as saved$ :: CP.counts063()
+expect ^held 10 of 10 same$ :: CP.held063()
+expect ^same 1 1 1 1 1, others 0 0 0 0$ :: CP.joins063()
+cmd /tp @s 1.0 150 1.0 0 30
+wait 20
+shot carried-in-drawers1122-of-063
+reload
+wait 40
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/drawers1122-carried.js").normalize().toAbsolutePath())); "loaded"
+expect ^held 10 of 10 same$ :: CP.held063()
+expect ^taken 10 of 10 same$ :: CP.take063()
