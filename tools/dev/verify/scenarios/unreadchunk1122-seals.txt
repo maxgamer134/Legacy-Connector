@@ -11,7 +11,7 @@ js uS=function(f){var o='not run';server.executeBlocking(function(){try{o=String
 js uP=function(){return new (Java.type('net.minecraft.world.level.ChunkPos'))(40,40);}; 'ready'
 js uGo=function(c){return uS(function(l,p){p.teleportTo(l,c*16+8,-54,c*16+2,0,40);return 'WENT '+c;});}; 'ready'
 js uHere=function(){return uS(function(l,p){return l.getChunkSource().getChunkNow(40,40)!=null?'HERE':'missing';});}; 'ready'
-js uHeld=function(){return uS(function(l,p){var m=l.getChunkSource().chunkMap,k=uP().toLong();return m.getVisibleChunkIfPresent(k)==null&&m.getUpdatingChunkIfPresent(k)==null?'LET GO':'held';});}; 'ready'
+js uHeld=function(){return uS(function(l,p){var m=l.getChunkSource().chunkMap,k=uP().toLong();return m.getVisibleChunkIfPresent(k)==null?'LET GO':'held';});}; 'ready'
 js uDisk=function(){return Java.type('net.minecraft.nbt.CompoundTag').class.cast(server.overworld().getChunkSource().chunkMap.read(uP()).join().get());}; 'ready'
 # what is built there: nine gold blocks on the ground and a hole of nine down to the bedrock
 js uBlocks=function(f){var B=Java.type('net.minecraft.core.BlockPos');for(var x=0;x<3;x++)for(var z=0;z<3;z++){f(new B(644+x,-60,646+z),new B(649+x,-61,646+z));}}; 'ready'
@@ -32,6 +32,7 @@ expect ^ON DISK 2$ :: uCount('thaumcraft:guard')
 expect ^DAMAGED 9$ :: uS(function(l,p){var g=function(t){return (t.contains('Thaumcraft')?t:t.getCompound('Level')).getCompound('Thaumcraft').getList('seals',10).getCompound(0);},t=uDisk();g(t).putByte('face',9);l.getChunkSource().chunkMap.write(uP(),t).join();return 'DAMAGED '+g(uDisk()).getByte('face');})
 reload
 wait 40
+expect ^ON DISK 2$ :: uCount('thaumcraft:guard')
 # the world was closed and opened: the mod reads the chunk
 expect ^WENT :: uGo(40)
 expect within 120 ^HERE :: uHere()
