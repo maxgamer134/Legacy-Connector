@@ -1,0 +1,25 @@
+# The numbers a 1.12.2 mod gets for the dimensions of other mods (here the Undergarden and Blue Skies) stay the same when a mod with one more dimension
+# is added to the world: a mod saves such a number in its items and machines.
+# With 1.12.2 mods installed.
+failures: all
+mods: 1.12.2 Quark-r1.6-179
+mods: 1.12.2 AutoRegLib-1.3-32
+mods: 1.20.1 The_Undergarden-1.20.1
+mods: 1.20.1 blue_skies-1.20.1
+mods: 1.20.1 structure_gel-1.20.1
+mods: 1.20.1 aether-1.20.1-1.5.2-neoforge
+mods: 1.20.1 curios-forge-5.14.1
+later: aether-1.20.1-1.5.2-neoforge
+world: minecraft:flat
+wait 60
+js lcT=Java.type; lcD=lcT("legacyconnector.v1_12_2.net.minecraftforge.common.DimensionManager"); lcE=lcT("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122"); lcNote=lcT("net.minecraft.resources.ResourceLocation").parse("lcscene:dimension_numbers"); lcOn=function(f){var o="";server.executeBlocking(function(){try{o=String(f(server.getPlayerList().getPlayers().get(0)));}catch(x){o="failed "+x;}});return o;}; lcLevels=function(n){var o=[];server.getAllLevels().forEach(function(l){if(n.indexOf(String(l.dimension().location().getNamespace()))>=0)o.push(l);});return o;}; lcOld=["undergarden","blue_skies"]; "ready"
+expect ^DIMENSIONS 3 aether 0$ :: lcOn(function(p){return "DIMENSIONS "+lcLevels(lcOld).length+" aether "+lcLevels(["aether"]).length;})
+expect ^NUMBERS 3 of 3 lead there, wrong:$ :: lcOn(function(p){var s=lcE.wrap(p).getServer(),ok=0,wrong="",a=lcLevels(lcOld);for(var i=0;i<a.length;i++){var l=a[i],n=lcD.mcc$idOf(l.dimension());if(lcD.isDimensionRegistered(n)&&s.getWorld(n).mcc$level()==l)ok++;else wrong+=" "+l.dimension().location()+"="+n;}return "NUMBERS "+ok+" of "+a.length+" lead there, wrong:"+wrong;})
+expect ^NOTED 3  :: lcOn(function(p){var t=new (lcT("net.minecraft.nbt.CompoundTag"))(),a=lcLevels(lcOld);for(var i=0;i<a.length;i++)t.putInt(String(a[i].dimension().location()),lcD.mcc$idOf(a[i].dimension()));server.getCommandStorage().set(lcNote,t);return "NOTED "+t.size()+" "+t;})
+# the Aether's name sorts before the names of the other two
+restart +aether-1.20.1-1.5.2-neoforge
+wait 60
+js lcT=Java.type; lcD=lcT("legacyconnector.v1_12_2.net.minecraftforge.common.DimensionManager"); lcE=lcT("org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122"); lcNote=lcT("net.minecraft.resources.ResourceLocation").parse("lcscene:dimension_numbers"); lcOn=function(f){var o="";server.executeBlocking(function(){try{o=String(f(server.getPlayerList().getPlayers().get(0)));}catch(x){o="failed "+x;}});return o;}; lcLevels=function(n){var o=[];server.getAllLevels().forEach(function(l){if(n.indexOf(String(l.dimension().location().getNamespace()))>=0)o.push(l);});return o;}; lcOld=["undergarden","blue_skies"]; "ready"
+expect ^KEPT 3 of 3, moved: aether has its own$ :: lcOn(function(p){var t=server.getCommandStorage().get(lcNote),a=lcLevels(lcOld),ok=0,moved="";for(var i=0;i<a.length;i++){var k=String(a[i].dimension().location()),n=lcD.mcc$idOf(a[i].dimension());if(t.contains(k)&&t.getInt(k)==n)ok++;else moved+=" "+k+" "+t.getInt(k)+"->"+n;}var e=lcLevels(["aether"]),x=e.length==1?lcD.mcc$idOf(e[0].dimension()):-9,free=true;t.getAllKeys().forEach(function(k){if(t.getInt(k)==x)free=false;});return "KEPT "+ok+" of "+t.size()+", moved:"+moved+" aether "+(e.length!=1?"missing":free?"has its own":"took "+x);})
+expect ^NUMBERS 3 of 3 lead there, wrong:$ :: lcOn(function(p){var s=lcE.wrap(p).getServer(),ok=0,wrong="",a=lcLevels(lcOld);for(var i=0;i<a.length;i++){var l=a[i],n=lcD.mcc$idOf(l.dimension());if(lcD.isDimensionRegistered(n)&&s.getWorld(n).mcc$level()==l)ok++;else wrong+=" "+l.dimension().location()+"="+n;}return "NUMBERS "+ok+" of "+a.length+" lead there, wrong:"+wrong;})
+logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IllegalAccessError|Reported exception thrown)
