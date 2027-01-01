@@ -1,6 +1,7 @@
 # Railcraft 5.0.0 (Minecraft 1.2.5) asks in its own constructor whether it is loaded. A yes means to it that two versions of it are installed, and it did not start.
 # Checked: it starts and its own recipes are there. Its ModuleCore takes the game's recipes of the carts and the rails out of the recipe list; no other is gone.
-# It says nothing about recipes without a result in that list: it passes with them too.
+# ModuleCore reads the number of every recipe's result without asking whether there is one: 1.2.5 had no recipe without. Places left empty for recipes of
+# later things have to answer a stack of nothing; with null there the mod stops while it starts.
 # judge: no picture to judge, the recipes are asked.
 mods: 1.2.5 Railcraft_Client_5.0.0
 world: minecraft:flat
