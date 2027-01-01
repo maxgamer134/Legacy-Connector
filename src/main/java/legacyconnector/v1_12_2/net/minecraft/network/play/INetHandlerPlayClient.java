@@ -58,6 +58,9 @@ public interface INetHandlerPlayClient extends INetHandler {
     default void handleBlockBreakAnim(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketBlockBreakAnim packet) {
     }
 
+    default void handleServerDifficulty(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketServerDifficulty packet) {
+    }
+
     default void handleBlockChange(legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketBlockChange packet) {
     }
 

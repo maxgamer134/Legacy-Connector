@@ -32,6 +32,16 @@ class LegacyBlocksReadAsTest {
         net.minecraft.server.Bootstrap.bootStrap();
     }
 
+    /** The pairings are the whole JVM's: the next test reads the blocks as they are. */
+    @org.junit.jupiter.api.AfterAll
+    static void noPairings() throws Exception {
+        for (String field : List.of("V1710", "V1122")) {
+            var pairs = org.kylebeep.legacyconnector.api.internal.BlockReadAs.class.getDeclaredField(field);
+            pairs.setAccessible(true);
+            ((java.util.Map<?, ?>) pairs.get(null)).clear();
+        }
+    }
+
     private static BlockState wet(Block stairs) {
         return stairs.defaultBlockState().setValue(StairBlock.WATERLOGGED, true);
     }
