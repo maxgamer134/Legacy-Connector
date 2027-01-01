@@ -39,10 +39,10 @@ js mc.options.hideGui=false; 'shown'
 js cells=function(){var o=[];hosted().forEach(function(h){if(h[1].defaultBlockState().hasBlockEntity())return;var s=h[1].getStateDefinition().getPossibleStates();for(var i=0;i<s.size();i++)if(!s.get(i).hasBlockEntity())o.push(s.get(i));});return o.slice(0,16384);};place=function(l,i){return new BP(32+(i&15),160+(i>>8),32+(i>>4&15));}; 'defined'
 js on(function(l,p){l.setChunkForced(2,2,true);var c=l.getChunk(2,2),all=cells();all.forEach(function(s,i){var a=place(l,i);c.getSection(c.getSectionIndex(a.getY())).setBlockState(a.getX()&15,a.getY()&15,a.getZ()&15,s);});c.setUnsaved(true);return 'wrote '+all.length+' states';})
 js kept=function(){return on(function(l,p){var all=cells(),bad=[];all.forEach(function(s,i){var C=T('org.kylebeep.legacyconnector.v1_12_2.bridge.SubtypeBlocks1122'),t=l.getBlockState(place(l,i));if(C.canonical(t)!=C.canonical(s))bad.push(s+' is '+t);});return 'kept '+(all.length-bad.length)+' of '+all.length+' '+bad.slice(0,10).join(', ');});}; kept()
-expect ^kept ([1-9]\d\d+) of \1 $ :: kept()
+expect ^kept ([1-9]\d\d+) of \1$ :: kept()
 reload
 wait 40
-expect ^kept ([1-9]\d\d+) of \1 $ :: kept()
+expect ^kept ([1-9]\d\d+) of \1$ :: kept()
 js on(function(l,p){l.save(null,true,false);var t=l.getChunkSource().chunkMap.read(new (T('net.minecraft.world.level.ChunkPos'))(2,2)).join().get(),n=0,without=0,o=[],secs=t.getList('sections',10);for(var i=0;i<secs.size();i++){var y=secs.getCompound(i).getByte('Y');if(y<10)continue;var q=secs.getCompound(i).getCompound('block_states').getList('palette',10);for(var j=0;j<q.size();j++){var e=String(q.getCompound(j));if(e.indexOf('minecraft:air')>=0)continue;n++;if(e.indexOf('meta:')<0)without++;o.push(y+e);}}o.sort();return saved='saved '+n+' states, without a data value '+without+', sum '+T('java.util.UUID').nameUUIDFromBytes(new (T('java.lang.String'))(o.join()).getBytes('UTF-8'));})
 expect ^saved [1-9]\d\d+ states, without a data value 0, sum  :: saved
 expect ^crystals 1 1 1 1$ :: on(function(l,p){return 'crystals '+[0,2,3,4].map(function(x){return meta(l.getBlockState(new BP(x,100,-4)));}).join(' ');})
