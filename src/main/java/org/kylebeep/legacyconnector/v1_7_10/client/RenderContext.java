@@ -1559,6 +1559,7 @@ public final class RenderContext {
         s.g = green;
         s.b = blue;
         s.a = alpha;
+        mcc$glyphsDone();
         GuiGraphics gui = gui(s);
         if (gui != null) gui.setColor(red, green, blue, alpha);
     }
@@ -1797,6 +1798,21 @@ public final class RenderContext {
         mcc$fill(gui, 0, 0, width, height, argb());
         pose.popPose();
         return true;
+    }
+
+    /** A screen whose letters, drawn one by one from a font's own sheet, wait to be drawn in the colour now set. Render thread only. */
+    private static GuiGraphics glyphs;
+
+    public static void mcc$glyphsWait(GuiGraphics gui) {
+        glyphs = gui;
+    }
+
+    /** Draws them: before the colour changes, and at the end of their text. */
+    public static void mcc$glyphsDone() {
+        GuiGraphics gui = glyphs;
+        if (gui == null || !RenderSystem.isOnRenderThread()) return;
+        glyphs = null;
+        gui.flush();
     }
 
     /**
