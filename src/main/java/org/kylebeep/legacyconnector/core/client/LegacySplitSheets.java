@@ -366,6 +366,7 @@ public final class LegacySplitSheets {
         });
         LegacyChestSheets.contribute(out);
         LegacyHorseSheets.contribute(out);
+        LegacyGlintPicture.contribute(out);
     }
 
     /** 1.20.1's dark tile behind the tabs of a menu: the dirt block at 30 percent. */
