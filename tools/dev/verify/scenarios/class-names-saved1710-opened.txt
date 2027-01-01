@@ -49,3 +49,14 @@ reload
 wait 60
 expect ^COWS 1 Berta 10(\.0)?$ :: nuCows()
 expect ^KEY 5 of 1$ :: nuKey('net.minecraft.entity.passive.EntityCow')
+# both names side by side, as builds of 31 December could leave them: the original name's entry counts, it shows once, and the next write leaves it alone
+js nuOn(function(p){var s=nuOld(p.getInventory().getItem(1)),t=s.getTagCompound(),c=t.mcc$modern().getCompound('seen'),o=c.getCompound('net.minecraft.entity.passive.EntityCow').copy();o.putByte('Count',17);c.put('legacyconnector.v1_7_10.net.minecraft.entity.passive.EntityCow',o);s.setTagCompound(t);p.getInventory().setItem(1,nuNew(s));return 'both';})
+js nuShown=function(){return nuOn(function(p){var c=nuOld(p.getInventory().getItem(1)).getTagCompound().getCompoundTag('seen');return 'SHOWN '+c.getKeySet().size()+' stored '+c.mcc$modern().size();});}; 'nuShown'
+reload
+wait 60
+expect ^SHOWN 1 stored 2$ :: nuShown()
+expect ^KEY 5 of 2$ :: nuKey('net.minecraft.entity.passive.EntityCow')
+expect ^SET 6$ :: nuSet('net.minecraft.entity.passive.EntityCow',6)
+wait 5
+expect ^SHOWN 1 stored 1$ :: nuShown()
+expect ^KEY 6 of 1$ :: nuKey('net.minecraft.entity.passive.EntityCow')
