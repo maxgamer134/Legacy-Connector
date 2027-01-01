@@ -76,7 +76,7 @@ public final class DamageRules1201 {
     @Nullable
     public static double[] pushedFrom(LivingEntity victim, DamageSource source) {
         Entity attacker = source.getEntity();
-        if (attacker == null || !(source instanceof HostedDamageSource) && !old(source)) return null;
+        if (attacker == null || !old(source)) return null;
         double x = attacker.getX() - victim.getX();
         double z = attacker.getZ() - victim.getZ();
         while (x * x + z * z < 1.0E-4D) {
