@@ -1,0 +1,36 @@
+# The Aether (1.12.2): what a client knows of a treasure chest after the world was opened again. In the original, TileEntity.getUpdateTag holds only
+# the name and the place; the chest has no tag of its own, so its kind comes with the mod's own packet when the chest is opened (openInventory).
+# Control: a build whose getUpdateTag writes the whole tile entity: the client has kind 1 and the lock right after the world was opened.
+# judge: two closed chests before, one open window after.
+mods: 1.12.2 aether-1.12.2
+world: minecraft:flat
+failures: all
+wait 40
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /tp @s 0.5 -60 0.5 0 35
+cmd /setblock 0 -60 3 aether_legacy:treasure_chest
+cmd /setblock 3 -60 3 aether_legacy:treasure_chest
+wait 20
+# the first one is opened with the key of the second dungeon, which sends the mod's packet; the second one stays locked
+expect ^kinds 1 0 locked false true$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var L=server.overworld();var a=L.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(0,-60,3)).legacy(),b=L.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(3,-60,3)).legacy();a.unlock(1);return 'kinds '+a.getKind()+' '+b.getKind()+' locked '+a.isLocked()+' '+b.isLocked();}catch(e){return 'error '+e;}}})).get()
+wait 20
+expect ^client kinds 1 0 locked false true$ :: (function(){var L=mc.level;var a=L.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(0,-60,3)).legacy(),b=L.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(3,-60,3)).legacy();return 'client kinds '+a.getKind()+' '+b.getKind()+' locked '+a.isLocked()+' '+b.isLocked();})()
+shot aether1122-treasure-before
+reload
+wait 100
+# the server has all of it
+expect within 30 ^kinds 1 0 locked false true$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var L=server.overworld();var a=L.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(0,-60,3)).legacy(),b=L.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(3,-60,3)).legacy();return 'kinds '+a.getKind()+' '+b.getKind()+' locked '+a.isLocked()+' '+b.isLocked();}catch(e){return 'error '+e;}}})).get()
+# the client has what the original sent with the chunk: nothing of the chest's own
+expect within 30 ^client kinds 0 0 locked false false$ :: (function(){var L=mc.level;var a=L.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(0,-60,3)).legacy(),b=L.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(3,-60,3)).legacy();return 'client kinds '+a.getKind()+' '+b.getKind()+' locked '+a.isLocked()+' '+b.isLocked();})()
+cmd /tp @s 0.5 -60 0.5 0 35
+wait 20
+use
+wait 30
+# opening sends the mod's own packet
+expect within 10 ^client kinds 1 0 locked false false$ :: (function(){var L=mc.level;var a=L.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(0,-60,3)).legacy(),b=L.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(3,-60,3)).legacy();return 'client kinds '+a.getKind()+' '+b.getKind()+' locked '+a.isLocked()+' '+b.isLocked();})()
+expect ^window true$ :: 'window '+(mc.screen!=null)
+shot aether1122-treasure-open
+close
+logabsent NoSuchMethodError
+logabsent Exception ticking world
