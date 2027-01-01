@@ -37,6 +37,7 @@ public final class LootTables1122 {
     public static synchronized void register() {
         if (registered) return;
         registered = true;
+        WorldLoot1122.register();
         GeneratedPack.addRecipeContributor(LootTables1122::contribute);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, LootTables1122::onLoad);
     }
