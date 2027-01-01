@@ -512,6 +512,11 @@ reported and not run. In 1.7.10 `@ModifyReturnValue`, a `@ModifyConstant` of one
   of a helper overrides. `checkLegacyMod -Pcoremods=true` prints a line per
   handler (`mixin handler:`, with kind, class, method and verdict), so two builds can be compared over real jars. An `@Inject` handler that fails on something the shim object lacks is
   logged once (`MixinFaults`) and the method goes on.
+- **What does nothing is named at every start (1.7.10, 1.12.2).** The translation writes each injection of a mod's mixin that changes nothing into the jar
+  (`META-INF/legacyconnector/mixins-lost.txt`, `LostMixins`), and the log has a line per change at every start, also with translated files from before: mod, mixin,
+  method, kind of point and the reason. A mixin left out as a whole names the method it fell for. An injection the mod marks as optional (`require = 0`)
+  is an information line, the others are warnings. Mixins on other mods' classes are judged once the class is loaded (`UnappliedHooks`: a merged handler
+  that nothing calls).
 - **The server's loop.** `CoremodSitesServer.SERVER_RUN`, `SERVER_RUN_END` and `SERVER_LEVELS` are the first and the last thing of `MinecraftServer.run` on the server
   thread and the first thing of `updateTimeLightAndEntities` (1.21.1: `runServer` and `tickChildren`). Library mods keep the server and run the tasks other
   threads left for it there.

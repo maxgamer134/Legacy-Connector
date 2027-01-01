@@ -38,6 +38,24 @@ class UnappliedHooksTest {
         return c;
     }
 
+    /** The line in the log names the method and the kind of point, read from the mixin as its author wrote it. */
+    @Test
+    void theLogNamesTheMethodAndTheKindOfPoint() {
+        ClassNode mixin = new ClassNode();
+        MethodNode m = new MethodNode(Opcodes.ACC_PRIVATE, "examplemod$faster", "()V", null, null);
+        AnnotationNode at = new AnnotationNode("Lorg/spongepowered/asm/mixin/injection/At;");
+        at.values = new ArrayList<>(List.of("value", "INVOKE", "target", "Lnet/minecraft/world/level/Level;getBlock(III)V"));
+        AnnotationNode a = new AnnotationNode("Lorg/spongepowered/asm/mixin/injection/Redirect;");
+        a.values = new ArrayList<>(List.of("method", List.of("Lexample/Bow;use(I)V", "draw"), "at", at));
+        m.visibleAnnotations = new ArrayList<>(List.of(a));
+        mixin.methods.add(m);
+        assertArrayEquals(new String[] {"use, draw", "@Redirect at INVOKE getBlock", ""}, UnappliedHooks.point(mixin, "examplemod$faster"));
+        a.values.addAll(List.of("expect", 2));
+        assertEquals("", UnappliedHooks.point(mixin, "examplemod$faster")[2], "what the author counts on is not optional");
+        a.values.addAll(List.of("require", 0));
+        assertEquals("optional", UnappliedHooks.point(mixin, "examplemod$faster")[2]);
+    }
+
     @Test
     void aMergedHandlerNothingCallsIsLost() {
         List<String[]> lost = UnappliedHooks.lost(bow(), Map.of("examplemod.mixin.BowMixin", "examplemod.mixins.json"));

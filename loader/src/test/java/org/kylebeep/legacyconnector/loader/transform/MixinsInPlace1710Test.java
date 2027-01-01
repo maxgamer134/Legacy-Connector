@@ -41,6 +41,7 @@ public class MixinsInPlace1710Test implements Opcodes {
     private final LegacyJar jar = new LegacyJar(Path.of("mod.jar"));
     private final MixinsInPlace1710.Result result = new MixinsInPlace1710.Result();
     private MixinQueue.Decisions own;
+    private LostMixins told;
     private String extra = "";
     private boolean secondConstructor;
     /** The mod's classes beside the mixin. */
@@ -108,11 +109,12 @@ public class MixinsInPlace1710Test implements Opcodes {
         Set<String> reduced = new HashSet<>();
         Map<String, ClassNode> nodes = new HashMap<>(others);
         nodes.put(MIXIN, mixin);
+        told = new LostMixins("cows (cows.jar)", nodes.values());
         LegacyMixinConfigs.apply(jar, files, nodes, h, new HashSet<>(), UnaryOperator.identity(), LegacyModSet.of(id -> false, List.of(), "1.7.10"), own, reduced, result);
         // (a class whose changes were all taken back at the end stays in the config and changes nothing)
         if (!result.applied.isEmpty()) assertTrue(reduced.contains(MIXIN), "a changed mixin class is written anew");
         assertEquals(reduced.contains(MIXIN), !jar.mixinConfigResources.isEmpty());
-        return VanillaMixinHooks.finish(List.of(), new HashMap<>(), Set.of(), UnaryOperator.identity(), new LinkReport(), Set.of("net/minecraft/A.a()V#head"), result, Map.of());
+        return VanillaMixinHooks.finish(List.of(), new HashMap<>(), Set.of(), UnaryOperator.identity(), new LinkReport(), Set.of("net/minecraft/A.a()V#head"), result, Map.of(), told);
     }
 
     private void assertApplied(String... names) {
@@ -164,6 +166,56 @@ public class MixinsInPlace1710Test implements Opcodes {
         assertEquals(1, notes.size(), notes.toString());
         assertTrue(notes.get(0).startsWith("10 mixin handler(s) on Minecraft's own classes are not carried over: "), notes.get(0));
         for (MethodNode m : mixin.methods) assertTrue(notes.get(0).contains("CowMixin." + m.name + " ("), m.name + " in " + notes.get(0));
+    }
+
+    /** Every change that does nothing is told at each start, those the mod allows to fail more quietly; what is applied is not. */
+    @Test
+    void whatDoesNothingIsToldAtEveryStart(@org.junit.jupiter.api.io.TempDir Path dir) throws Exception {
+        String inject = M + "injection/Inject;";
+        handler("applied", "(L" + CI + ";)V", on(inject, "heal", new ArrayList<>(List.of(at("HEAD")))));
+        handler("atCall", "(L" + CI + ";)V", on(inject, "heal(F)V", new ArrayList<>(List.of(at("INVOKE", "target", "La/B;graze(I)V")))));
+        AnnotationNode maybe = on(M + "injection/Redirect;", "heal", at("INVOKE", "target", "La/B;moo()V"));
+        maybe.values.addAll(List.of("require", 0));
+        handler("maybe", "()V", maybe);
+        AnnotationNode expecting = annotation(M + "injection/ModifyConstant;", "method", new ArrayList<>(List.of("heal")), "expect", 2);
+        handler("expecting", "(I)I", expecting);
+        AnnotationNode needed = annotation(M + "injection/ModifyConstant;", "method", new ArrayList<>(List.of("heal")), "expect", 2, "require", 1);
+        handler("needed", "(I)I", needed);
+        apply();
+        assertApplied("applied");
+        Map<String, byte[]> files = new HashMap<>();
+        told.write(files);
+        Path jar = dir.resolve("cows.jar");
+        try (var zip = new java.util.zip.ZipOutputStream(java.nio.file.Files.newOutputStream(jar))) {
+            zip.putNextEntry(new java.util.zip.ZipEntry(LostMixins.RESOURCE));
+            zip.write(files.get(LostMixins.RESOURCE));
+        }
+        List<LostMixins.Lost> lost = LostMixins.read(jar);
+        assertEquals(told.all(), lost);
+        assertEquals(List.of("atCall false", "expecting false", "maybe true", "needed false"), lost.stream().map(l -> l.handler() + " " + l.optional()).toList());
+        assertEquals("cows (cows.jar): mixin mod.mixins.CowMixin does not change EntityCow.heal (@Inject at INVOKE graze, handler atCall): a place at INVOKE", lost.get(0).text());
+    }
+
+    /** One method the class does not have keeps the whole mixin out: each of its changes names that method, but for those the run time calls and those the mod refuses. */
+    @Test
+    void aMixinLeftOutAsAWholeNamesTheMethodItFellFor() {
+        handler("colour", "(L" + CI + ";)V", on(M + "injection/Inject;", "heal", new ArrayList<>(List.of(at("HEAD")))));
+        handler("pass", "(L" + CI + ";)V", on(M + "injection/Inject;", "renderPass", new ArrayList<>(List.of(at("HEAD")))));
+        handler("placed", "(L" + CI + ";)V", on(M + "injection/Inject;", "heal", new ArrayList<>(List.of(at("TAIL")))));
+        ClassInfo cow = new ClassInfo(COW, "java/lang/Object", List.of(), ACC_PUBLIC);
+        cow.methods.put("heal(F)V", ACC_PUBLIC);
+        Hierarchy h = new Hierarchy(new ShimIndex(new HashMap<>(Map.of(COW, cow))), null, Map.of(), LegacyVersion.V1_12_2);
+        Map<String, ClassNode> nodes = Map.of(MIXIN, mixin);
+        LostMixins all = new LostMixins("cows", nodes.values());
+        all.runs(MIXIN, "placed");
+        all.lost(MIXIN, "pass", "no such place");
+        all.leftOut(nodes, Set.of("mod.mixins.CowMixin"), h, true, m -> false);
+        String why = "the whole mixin is left out: EntityCow has no method renderPass (handler pass)";
+        assertEquals(List.of("colour: " + why, "pass: no such place; " + why), all.all().stream().map(l -> l.handler() + ": " + l.reason()).toList());
+        LostMixins refused = new LostMixins("cows", nodes.values());
+        refused.leftOut(nodes, Set.of("mod.mixins.CowMixin"), h, true, m -> true);
+        refused.leftOut(nodes, Set.of("mod.mixins.CowMixin"), h, false, m -> false);
+        assertEquals(List.of(), refused.all());
     }
 
     /** The layer keeps the entity's state in the modern entity: a replacement over the game's own field would undo that. */

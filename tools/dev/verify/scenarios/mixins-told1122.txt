@@ -1,0 +1,34 @@
+# 1.12.2 (Rechiseled with SuperMartijn642's Core Lib and Fusion): each change of their mixins that does nothing is named in the log, at the first start and at one that finds the translated files.
+#   A Rechiseled block is placed, the world is saved, opened again, and opened by a second start.
+# Control: the build before writes no such line.
+mods: 1.12.2 rechiseled-1.3.0
+mods: 1.12.2 supermartijn642corelib-1.1.29
+mods: 1.12.2 fusion-1.3.18
+failures: all
+world: minecraft:flat
+wait 40
+js mS=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(server.overworld(),server.getPlayerList().getPlayers().get(0)));}catch(e){o='error '+e;}});log.info('TOLD '+o);return o;}; mK={}; 'ready'
+js mLines=function(part){var a=Java.type('java.nio.file.Files').readAllLines(mc.gameDirectory.toPath().resolve('logs/latest.log'),Java.type('java.nio.charset.StandardCharsets').ISO_8859_1),n=0;for(var i=0;i<a.size();i++){var l=a.get(i);if(l.indexOf(' does not change ')>0&&l.indexOf(part)>0)n++;}return n;}; 'ready'
+js mAt=function(x){var B=Java.type('net.minecraft.core.BlockPos');return new B(x,-60,3);}; 'ready'
+js mThere=function(){return mS(function(l,p){return 'there '+Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(l.getBlockState(mAt(0)).getBlock());});}; 'ready'
+js log.info('TOLD lines core lib '+mLines('com.supermartijn642.core')+' fusion '+mLines('com.supermartijn642.fusion')+' rechiseled '+mLines('com.supermartijn642.rechiseled')); 'told'
+expect ^true$ :: mLines('core.mixin.LocaleMixin')>=3 && mLines('ClientPlayerEntityMixin')>=1
+expect ^true$ :: mLines('fusion.mixin.TextureAtlasMixin')>=4
+js mK.put=mS(function(l,p){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,it=R.keySet().iterator(),n=[];while(it.hasNext()){var k=it.next();if(k.getNamespace()=='rechiseled'&&/^acacia_planks_beams$/.test(k.getPath()))n.push(k);}l.setBlockAndUpdate(mAt(0),R.get(n[0]).defaultBlockState());return 'put '+n[0];})
+expect ^put rechiseled:acacia_planks_beams$ :: mK.put
+cmd /time set noon
+cmd /tp @s 0.5 -60 0.5 0 25
+wait 40
+shot rechiseled
+reload
+expect ^there rechiseled:acacia_planks_beams$ :: mThere()
+restart
+js mS=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(server.overworld(),server.getPlayerList().getPlayers().get(0)));}catch(e){o='error '+e;}});log.info('TOLD '+o);return o;}; mK={}; 'ready'
+js mLines=function(part){var a=Java.type('java.nio.file.Files').readAllLines(mc.gameDirectory.toPath().resolve('logs/latest.log'),Java.type('java.nio.charset.StandardCharsets').ISO_8859_1),n=0;for(var i=0;i<a.size();i++){var l=a.get(i);if(l.indexOf(' does not change ')>0&&l.indexOf(part)>0)n++;}return n;}; 'ready'
+js mAt=function(x){var B=Java.type('net.minecraft.core.BlockPos');return new B(x,-60,3);}; 'ready'
+js mThere=function(){return mS(function(l,p){return 'there '+Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(l.getBlockState(mAt(0)).getBlock());});}; 'ready'
+js log.info('TOLD lines core lib '+mLines('com.supermartijn642.core')+' fusion '+mLines('com.supermartijn642.fusion')+' rechiseled '+mLines('com.supermartijn642.rechiseled')); 'told'
+expect ^true$ :: mLines('core.mixin.LocaleMixin')>=3 && mLines('ClientPlayerEntityMixin')>=1
+expect ^true$ :: mLines('fusion.mixin.TextureAtlasMixin')>=4
+expect ^there rechiseled:acacia_planks_beams$ :: mThere()
+shot rechiseled-second-start
