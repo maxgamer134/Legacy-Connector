@@ -582,6 +582,23 @@ def write_config(spec, folder):
             f.write("\n".join(lines) + "\n")
 
 
+def starts(folder, jar, java, plan):
+    """Starts the original server several times and counts the lines of its debug.log that match: does the original itself come to the same result each time?"""
+    seen = []
+    for n in range(plan["count"]):
+        server = start(folder, jar, None, java)
+        stop(server)
+        with open(os.path.join(folder, "logs", "debug.log"), encoding="utf-8", errors="replace") as f:
+            found = [m for m in (re.search(plan["line"], line) for line in f) if m]
+        seen.append({(m.group(1), m.group(2)) for m in found})
+        kinds = collections.Counter(m.group(2) for m in found)
+        print("original_world: start %d: %d lines, %s" % (n + 1, len(found), sorted(kinds.items())), flush=True)
+    for n, other in enumerate(seen[1:], 2):
+        print("original_world: start %d against 1: %d only in 1 %s, %d only in %d %s" % (n, len(seen[0] - other), sorted(seen[0] - other)[:40], len(other - seen[0]), n,
+                                                                                        sorted(other - seen[0])[:40]), flush=True)
+    raise SystemExit("original_world: measured, nothing more to do")
+
+
 def build(spec, destination, jars):
     if os.environ.get("MINECRAFT_EULA") != "true":
         raise SystemExit("original_world: the original server needs MINECRAFT_EULA=true (https://aka.ms/MinecraftEULA)")
@@ -595,6 +612,8 @@ def build(spec, destination, jars):
     write_config(spec, folder)
     world = os.path.join(folder, "world")
     java = java_for(plan["mc"])
+    if "starts" in plan:
+        return starts(folder, jar, java, plan["starts"])
     server = start(folder, jar, None, java)
     try:
         if "spawn" in plan:

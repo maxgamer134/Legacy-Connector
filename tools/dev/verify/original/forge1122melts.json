@@ -1,0 +1,11 @@
+{
+ "mc": "1.12.2",
+ "forge": "1.12.2-14.23.5.2860",
+ "level-type": "FLAT",
+ "seed": 838,
+ "starts": {
+  "count": 5,
+  "line": "Added automatic melting recipe for (\\S+) \\(\\S+ (\\S+)\\)"
+ },
+ "commands": []
+}
