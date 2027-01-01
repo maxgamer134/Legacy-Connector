@@ -70,6 +70,13 @@ public final class FluidBridge1122 {
     private static final Map<String, Fluid> MODERN = new HashMap<>();
     /** Modern fluid (source and flowing) -> legacy fluid name. */
     private static final Map<Fluid, String> NAMES = new IdentityHashMap<>();
+
+    // the game's own two are known from the start: a mod that holds water while it loads, before register(), would otherwise get a stand-in for it
+    static {
+        MODERN.put("water", net.minecraft.world.level.material.Fluids.WATER);
+        MODERN.put("lava", net.minecraft.world.level.material.Fluids.LAVA);
+        for (var e : MODERN.entrySet()) NAMES.put(e.getValue(), e.getKey());
+    }
     /** Legacy fluid name -> its bucket item (generated or the mod's own). */
     private static final Map<String, net.minecraft.world.item.Item> BUCKETS = new HashMap<>();
     /** Bucket item -> legacy fluid name (generated buckets and the mods' own). */
