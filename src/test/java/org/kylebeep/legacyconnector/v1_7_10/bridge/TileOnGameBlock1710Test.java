@@ -262,9 +262,13 @@ class TileOnGameBlock1710Test {
         }
     }
 
+    private static int machines;
+
     private static Machine machine() {
         var block = new Machine();
-        block.mcc$modern = org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter.create(block).block();
+        // under a mod's name: a block without one counts as the game's (minecraft:air)
+        block.mcc$modern = net.minecraft.core.Registry.register(BuiltInRegistries.BLOCK, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("machines", "machine" + machines++),
+                org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter.create(block).block());
         return block;
     }
 
