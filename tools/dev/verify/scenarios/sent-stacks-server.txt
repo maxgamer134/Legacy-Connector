@@ -1,0 +1,34 @@
+# Stacks in mods' own messages between a client and a DEDICATED server: enchantments, names, damage, lore, a potion and an item the old version had not arrive
+# unchanged. YDM's Weapon Master (1.7.10) tells every client what the player carries and takes a stack sent up; Tinkers' Construct (1.12.2) tells the clients
+# each slot of a crafting station that changes, and its window shows the same five.
+failures: all
+mods: 1.7.10 weaponmaster_ydm-forge-1.7.10-4.2.4
+mods: 1.12.2 TConstruct-1.12.2-2.13.0.183
+mods: 1.12.2 Mantle-1.12-1.3.3.55
+world: minecraft:flat
+server:
+connect
+wait 100
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /tp @s 0.5 -60 0.5 0 30
+wait 20
+js load(String(mc.gameDirectory.toPath().toAbsolutePath().resolve("../../tools/dev/verify/scenarios/sent-stacks-server.js").normalize())); "loaded"
+serverexpect ^given 5$ :: load(String(server.getServerDirectory().toAbsolutePath().resolve("../../tools/dev/verify/scenarios/sent-stacks-server.js").normalize())); SS.give()
+wait 20
+expect within 30 ^1\.7\.10 server to client 5 of 5 same$ :: SS.told()
+expect ^sent 2$ :: SS.up()
+wait 20
+serverexpect within 30 ^1\.7\.10 client to server 2 of 2 same$ :: load(String(server.getServerDirectory().toAbsolutePath().resolve("../../tools/dev/verify/scenarios/sent-stacks-server.js").normalize())); SS.arrived()
+expect within 30 ^1\.7\.10 and back 2 of 2 same$ :: SS.back()
+serverexpect ^station TileCraftingStation$ :: load(String(server.getServerDirectory().toAbsolutePath().resolve("../../tools/dev/verify/scenarios/sent-stacks-server.js").normalize())); SS.station()
+wait 20
+serverexpect ^laid 5$ :: load(String(server.getServerDirectory().toAbsolutePath().resolve("../../tools/dev/verify/scenarios/sent-stacks-server.js").normalize())); SS.lay()
+wait 20
+expect within 30 ^1\.12\.2 server to client 5 of 5 same$ :: SS.laid()
+use
+wait 20
+expect within 30 ^window open 5 of 5 same$ :: SS.window()
+shot sent-stacks-window
+logabsent Network Protocol Error|Internal Exception|Legacy .*(message|channel) .*failed
+serverlogabsent Internal Exception|Legacy .*(message|channel) .*failed|Exception ticking world
