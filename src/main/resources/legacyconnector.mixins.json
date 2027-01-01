@@ -135,7 +135,7 @@
     "IngredientSerializerLegacy1201Mixin",
     "ServerPlayerExitPortalLegacy1201Mixin", "ServerPlayerTravelEventLegacy1201Mixin",
     "ServerLevelChunkPosLegacy1165Mixin", "EntitySectionCallbackLegacy1165Mixin",
-    "ServerLevelEntityRemovedLegacy1165Mixin", "PersistentEntitySectionManagerUnsavedLegacy1165Mixin", "ServerEntityCallbacksLegacy1165Mixin",
+    "ServerLevelEntityRemovedLegacy1165Mixin", "PersistentEntitySectionManagerUnsavedLegacy1165Mixin", "ServerEntityCallbacksLegacy1165Mixin", "ServerEntityFirstData1201Mixin",
     "BaseContainerCapabilitiesLegacy1201Mixin",
     "FurnaceCapabilitiesLegacy1201Mixin",
     "BlockSoilLegacy1201Mixin", "BlockStateSoilLegacy1201Mixin",
