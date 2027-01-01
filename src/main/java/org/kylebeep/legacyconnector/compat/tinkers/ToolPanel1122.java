@@ -28,10 +28,10 @@ public final class ToolPanel1122 {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/Tinkers1122On1710");
     private static final String API = "legacyconnector_relocated.sbs_1_12_2.slimeknights.tconstruct.";
     private static final AtomicBoolean FAILED = new AtomicBoolean();
-    /** The 1.7.10 panel: its text is 115 wide (the screen's own wrap width), its lines 10 apart from y 28, and 16 fit above its lower edge. */
-    private static final int WIDTH = 115, LINES = 16;
+    /** The 1.7.10 panel: its text is 115 wide (the screen's own wrap width), its lines 10 apart from y 28, and its lower edge begins at y 169. */
+    private static final int WIDTH = 115, HEIGHT = 169 - 28;
     /** The sizes of the text; the first in which the list fits is taken. */
-    private static final float[] SIZES = {1, 0.75F, 0.5F};
+    private static final float[] SIZES = {1, 0.75F, 0.5F, 0.4F};
 
     /** What the open screen shows: worked out when the tool changes, as the 1.12.2 station does, and not in every frame. */
     private static net.minecraft.world.item.ItemStack shownTool = net.minecraft.world.item.ItemStack.EMPTY;
@@ -113,14 +113,19 @@ public final class ToolPanel1122 {
         return new Content(title, information, I18n.translateToLocal("gui.toolstation.traits"), traits);
     }
 
+    /** How many lines of this size stand above the lower edge; the last needs its letters only, which are 8 high. */
+    private static int room(float size) {
+        return (int) ((HEIGHT / size + 2) / 10);
+    }
+
     /** The list in the largest size in which all of it fits. */
     static Text fit(Content content, BiFunction<String, Integer, List<String>> wrap) {
         for (float size : SIZES) {
             List<String> all = lines(content, line -> wrap.apply(line, (int) (WIDTH / size)), Integer.MAX_VALUE);
-            if (all.size() <= (int) (LINES / size)) return new Text(size, all);
+            if (all.size() <= room(size)) return new Text(size, all);
         }
         float size = SIZES[SIZES.length - 1];
-        return new Text(size, lines(content, line -> wrap.apply(line, (int) (WIDTH / size)), (int) (LINES / size)));
+        return new Text(size, lines(content, line -> wrap.apply(line, (int) (WIDTH / size)), room(size)));
     }
 
     /** The wrapped lines under the title; what is over the limit is cut, and the last line then says so. */
