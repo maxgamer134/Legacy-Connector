@@ -288,13 +288,15 @@ public final class BlockEntity1165 {
     private static final ClassValue<Boolean> OWN_TICK = new ClassValue<>() {
         @Override
         protected Boolean computeValue(Class<?> type) {
-            try {
-                return !java.lang.reflect.Modifier.isAbstract(type.getMethod("tick").getModifiers());
-            } catch (NoSuchMethodException e) {
-                return false;
-            }
+            return ownTick(type);
         }
     };
+
+    /** Only {@code tick} is looked at: {@code getMethod} would load the types of every method, and a server has no client classes. */
+    static boolean ownTick(Class<?> type) {
+        var tick = org.kylebeep.legacyconnector.util.OwnMethods.find(type, "tick", java.lang.invoke.MethodType.methodType(void.class));
+        return tick != null && !org.kylebeep.legacyconnector.util.OwnMethods.declaresAny(tick.declaredBy(), m -> m.name().equals("tick") && m.desc().equals("()V") && m.isAbstract());
+    }
 
     /** Whether the block entity, or its type, was made by a mod for 1.13.2 to 1.16.5. */
     private static boolean writtenUpTo1165(BlockEntity be) {

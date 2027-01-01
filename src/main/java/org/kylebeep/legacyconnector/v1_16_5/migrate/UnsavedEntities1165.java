@@ -44,15 +44,13 @@ public final class UnsavedEntities1165 {
     };
 
     static boolean ownSave(Class<?> type) {
-        try {
-            return !gameClass(type.getMethod("save", CompoundTag.class)) || !gameClass(type.getMethod("saveAsPassenger", CompoundTag.class));
-        } catch (NoSuchMethodException | LinkageError e) {
-            return false;
-        }
+        return ownSave(type, "save") || ownSave(type, "saveAsPassenger");
     }
 
-    private static boolean gameClass(java.lang.reflect.Method m) {
-        return m.getDeclaringClass().getName().startsWith("net.minecraft.");
+    /** Only the one method is looked at: {@code getMethod} would load the types of every method, and a server has no client classes. */
+    private static boolean ownSave(Class<?> type, String name) {
+        var save = org.kylebeep.legacyconnector.util.OwnMethods.find(type, name, java.lang.invoke.MethodType.methodType(boolean.class, CompoundTag.class));
+        return save != null && !save.declaredBy().getName().startsWith("net.minecraft.");
     }
 
     /**
