@@ -75,6 +75,7 @@ if [ -n "${LAUNCH_FILE:-}" ] && [ -s "$LAUNCH_FILE" ]; then
       cmd+=("$a")
     done
     [ "$winhost" = 1 ] && cmd[0]="$(cygpath -u "${cmd[0]}")"
+    python3 tools/dev/verify/released.py || exit 1   # the client plays the public jar, not this checkout
     echo "starting java directly in $GAME_DIR (launch $LAUNCH_FILE)"
     cd "$GAME_DIR" || exit 1
     if [ -n "${LAUNCH_ENV:-}" ] && [ -f "$LAUNCH_ENV" ]; then while IFS= read -r kv; do [ -n "$kv" ] && export "$kv"; done < <(tr -d '\r' < "$LAUNCH_ENV"); fi
