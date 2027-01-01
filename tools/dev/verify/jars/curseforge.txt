@@ -64,3 +64,5 @@ bc1698fbce79e6769d6c5f395fe692de3ce642b4 2221721 AnimationAPI-1.7.10-1.2.4.jar
 d9bb85ab05463f4a9db728c17abc3bc3a31a6584 9857445 OpenTerrainGenerator-1.12.2-v9.10.jar
 96bcccff798c14ec66b5354feb9dd927ef640a89 3341828 [BETA]dannys_expansion1.16.5-1.0.9.1.jar
 25dea11b15da9f1417b9d7a6dde6b46b136a9a41 3575220 twilightforest-1.16.5-4.0.870-universal.jar
+5b32b0310d037deed14200e3b748bd02d46d9471 3536025 create-mc1.16.5_v0.3.2g.jar
+30dbb119ce3d455bee065c0bef04a00827b3a5b3 3535459 flywheel-1.16-0.2.5.jar
