@@ -485,17 +485,21 @@ reported and not run. In 1.7.10 `@ModifyReturnValue`, a `@ModifyConstant` of one
   `super` call, or a member the shim does not have or only has as a placeholder (it would run half); the translation report says which.
 - **A list in code.** GTNH's `IEarlyMixinLoader.getMixins` picks the mixins at every start, by side, config file and the other coremods. The run time asks the
   coremod for that list anyway (`CoreModPlugins.askForMixins`), so the hook list names the config and the mixin of such a handler (eighth column), and a place calls
-  it only when this start's answer has that mixin. The lists of config plugins are not asked for.
+  it only when this start's answer has that mixin.
 - **Late loaders.** A 1.7.10 mod's `@LateMixin` class (`ILateMixinLoader`) picks its mixins on other mods' classes by the installed mods, the side and its settings.
   `LateMixinLists1710` (loader) asks it before the translation, with stand-ins for the library's API, and puts the named mixins into the config's list; the early
   list is asked there too, for the next point. The lines of the mod's own config files that its code names are part of the translation cache key. A loader that
   fails is named in the report.
+- **Config plugins (1.7.10).** A config's `IMixinConfigPlugin` is asked in the same place and over the same stand-ins (`ConfigPlugins`): `onLoad`,
+  `getRefMapperConfig`, `shouldApplyMixin` for each listed mixin and target, `acceptTargets`, `getMixins`. It learns the real side, mods folder, settings and installed
+  mods. What it refuses stays out, what it adds is listed without a question, as Mixin does; a plugin that throws is named in the report and decides nothing. `preApply` and `postApply` are not
+  called: they edit the patched class, and the layer's class is another one.
 - **Applied to the layer's class (1.7.10).** The shim index lists the run time's places (`H` lines, read from the string constants of the runtime's classes). A
   handler without a place can still be applied by Mixin to the shim class when it means the same whatever code the method has (`MixinsInPlace1710`): `@Overwrite`,
   `@WrapMethod`, `@Inject` at `HEAD`, `RETURN` or `TAIL`, `@ModifyReturnValue`, `@ModifyVariable` of an argument at `HEAD`. Mods' calls and mods' own subclasses
   run it there; the modern game's own code does not go through these methods. Not applied, and named with the reason in the report: every point inside a method (calls,
   constants, locals, ordinals, slices), a method the shim class does not declare itself, an `@Overwrite` that works on a field of the class (the layer keeps that state in the modern
-  object), and all handlers of a config whose choice is not known (a config plugin, a condition). A mod can move state of the game into fields of its mixins, so
+  object), and all handlers of a config whose choice is not known (a config plugin that fails, a condition). A mod can move state of the game into fields of its mixins, so
   `MixinState1710` also leaves out a handler that only throws, one that empties a field of the class when it is made, handlers that share a mixin field with one that is
   not applied (together or not at all), and one that calls an interface which its mixin did not get onto the class. It follows calls through the
   mod's own helper classes, and applies what a mixin saves and what it loads together or not at all. Limit: state in a static field of a helper class is not followed

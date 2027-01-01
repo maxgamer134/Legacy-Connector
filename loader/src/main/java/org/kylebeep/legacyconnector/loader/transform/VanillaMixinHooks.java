@@ -108,6 +108,9 @@ public final class VanillaMixinHooks {
     /** What is known about the config of a mixin: why its choice is not known (or ""), and its {@link Row#listing} (or ""). */
     private record Listed(String reason, String listing) {}
 
+    /** Begins the {@link Row#listing} of a mixin whose config has a plugin: asked once, before the translation ({@link ConfigPlugins}), not at every start. */
+    private static final String PLUGIN = "plugin:";
+
     private static final String EARLY_LOADER = "com/gtnewhorizon/gtnhmixins/IEarlyMixinLoader";
 
     /** Thrown for a handler that cannot be carried over; the message says why. */
@@ -125,6 +128,7 @@ public final class VanillaMixinHooks {
         if (jar.sourceVersion != null && jar.sourceVersion != jar.version) return List.of(); // other names and shapes than the places are keyed by
         Map<String, Listed> configOf = new java.util.TreeMap<>(); // by mixin class
         Set<String> early = jar.version == LegacyVersion.V1_7_10 ? earlyConfigs(classes) : Set.of();
+        Map<String, String> pluginConfigs = new HashMap<>(); // package -> the config with a plugin
         Map<String, String> inCode = new HashMap<>(); // package -> the config a coremod lists the mixins of
         for (var e : other.entrySet()) {
             if (!e.getKey().endsWith(".json") || e.getValue().length > 512 * 1024) continue;
@@ -133,11 +137,19 @@ public final class VanillaMixinHooks {
             String reason = null;
             String pkg = cfg.get("package").getAsString().replace('.', '/') + "/";
             if (early.contains(e.getKey()) && !cfg.has("plugin")) inCode.put(pkg, e.getKey());
+            if (cfg.has("plugin")) {
+                pluginConfigs.put(pkg, e.getKey());
+                if (registeredUnconditionally(jar, e.getKey(), classes)) jar.mixinConfigsAlways.add(e.getKey());
+            }
             for (String section : List.of("mixins", "client", "server")) {
                 if (!cfg.has(section) || !cfg.get(section).isJsonArray()) continue;
                 for (JsonElement m : cfg.getAsJsonArray(section)) {
                     if (!m.isJsonPrimitive()) continue;
-                    if (reason == null) reason = cfg.has("plugin") ? "its config has a plugin that decides" : registeredUnconditionally(jar, e.getKey(), classes) ? "" : "its config is registered under a condition";
+                    if (cfg.has("plugin")) {
+                        configOf.put(pkg + m.getAsString().replace('.', '/'), new Listed("", PLUGIN + e.getKey() + " " + m.getAsString()));
+                        continue;
+                    }
+                    if (reason == null) reason = registeredUnconditionally(jar, e.getKey(), classes) ? "" : "its config is registered under a condition";
                     if (reason.isEmpty()) jar.mixinConfigsAlways.add(e.getKey());
                     configOf.put(pkg + m.getAsString().replace('.', '/'), new Listed(reason, ""));
                 }
@@ -146,6 +158,12 @@ public final class VanillaMixinHooks {
         if (!inCode.isEmpty()) for (var c : classes.entrySet()) inCode.forEach((pkg, config) -> {
             if (c.getKey().startsWith(pkg) && AccessorCalls.mentionsMixin(c.getValue())) {
                 configOf.putIfAbsent(c.getKey(), new Listed("", config + " " + c.getKey().substring(pkg.length()).replace('/', '.')));
+            }
+        });
+        // (those the plugin adds are known when it is asked)
+        if (!pluginConfigs.isEmpty()) for (var c : classes.entrySet()) pluginConfigs.forEach((pkg, config) -> {
+            if (c.getKey().startsWith(pkg) && AccessorCalls.mentionsMixin(c.getValue())) {
+                configOf.putIfAbsent(c.getKey(), new Listed("", PLUGIN + config + " " + c.getKey().substring(pkg.length()).replace('/', '.')));
             }
         });
         if (configOf.isEmpty()) return List.of();
@@ -233,12 +251,15 @@ public final class VanillaMixinHooks {
      */
     static List<String> finish(List<Row> rows, Map<String, byte[]> resources, Set<String> notApplied, UnaryOperator<String> classMap, LinkReport links, Set<String> places,
             MixinsInPlace1710.Result inPlace, Map<String, Set<String>> named) {
-        return finish(rows, resources, notApplied, classMap, links, places, inPlace, named, new LostMixins("", List.of()));
+        return finish(rows, resources, notApplied, classMap, links, places, inPlace, named, new LostMixins("", List.of()), c -> false);
     }
 
-    /** As above; {@code told}: takes every handler that is not carried over, for the log of each start. */
+    /**
+     * As above; {@code told}: takes every handler that is not carried over, for the log of each start; {@code registered}: whether the mod is known to register
+     * the config.
+     */
     static List<String> finish(List<Row> rows, Map<String, byte[]> resources, Set<String> notApplied, UnaryOperator<String> classMap, LinkReport links, Set<String> places,
-            MixinsInPlace1710.Result inPlace, Map<String, Set<String>> named, LostMixins told) {
+            MixinsInPlace1710.Result inPlace, Map<String, Set<String>> named, LostMixins told, java.util.function.Predicate<String> registered) {
         java.util.function.BiConsumer<Row, String> tell = (r, why) -> told.lost(classMap.apply(r.mixin), method(r), why);
         Set<String> placed = placed(rows, places, classMap);
         Set<String> placeholders = new HashSet<>();
@@ -250,11 +271,26 @@ public final class VanillaMixinHooks {
             // a replaced call: the shim's method need not make it (RenderGlobal.renderSky does nothing there, the modern game draws the sky), so the place gets it too
             boolean call = r.reason == null && r.site.contains("#replace:");
             // (of the mixins a coremod lists in code only accessors and added interfaces are applied, LegacyMixinConfigs.addCodeListed)
-            if (!call && r.listing.isEmpty() && !out.contains(r.mixin) && !out.contains(classMap.apply(r.mixin))) continue;
+            String plugin = r.listing.startsWith(PLUGIN) ? r.listing.substring(PLUGIN.length()) : null, listing = plugin != null ? "" : r.listing;
+            if (!call && listing.isEmpty() && !out.contains(r.mixin) && !out.contains(classMap.apply(r.mixin))) continue;
             String handler = r.mixin.substring(r.mixin.lastIndexOf('/') + 1) + "." + (r.name.startsWith("at$") ? r.name.substring(3) : r.name);
             if (inPlace != null && inPlace.applied.contains(classMap.apply(r.mixin) + "." + method(r))) continue; // it runs there, and only there
-            int config = r.listing.indexOf(' ');
-            boolean leftOut = config > 0 && named.containsKey(r.listing.substring(0, config)) && !named.get(r.listing.substring(0, config)).contains(r.listing.substring(config + 1));
+            if (plugin != null) {
+                Set<String> wanted = named.get(plugin.substring(0, plugin.indexOf(' ')));
+                boolean no = wanted != null && !wanted.contains(plugin.substring(plugin.indexOf(' ') + 1));
+                String why = wanted == null ? "its config has a plugin that decides" : registered.test(plugin.substring(0, plugin.indexOf(' '))) ? null
+                        : "it is not known whether the mod registers its config";
+                if (no || why != null) {
+                    if (!no) {
+                        lost.add(handler + " (" + why + ")");
+                        tell.accept(r, why);
+                    }
+                    if (r.reason == null && r.object) placeholders.add(classMap.apply(r.owner).replace('/', '.'));
+                    continue;
+                }
+            }
+            int config = listing.indexOf(' ');
+            boolean leftOut = config > 0 && named.containsKey(listing.substring(0, config)) && !named.get(listing.substring(0, config)).contains(listing.substring(config + 1));
             if (r.reason != null) {
                 if (!leftOut) {
                     lost.add(handler + " (" + r.reason + ")");
@@ -281,9 +317,9 @@ public final class VanillaMixinHooks {
                 continue;
             }
             text.append(site).append('\t').append(owner).append('\t').append(r.name).append('\t').append(r.desc).append('\t').append(r.op());
-            if (!r.listing.isEmpty()) text.append("\t\t\t").append(r.listing);
+            if (!listing.isEmpty()) text.append("\t\t\t").append(listing);
             text.append('\n');
-            (r.listing.isEmpty() ? carried : asked).add(handler);
+            (listing.isEmpty() ? carried : asked).add(handler);
             told.runs(classMap.apply(r.mixin), method(r));
         }
         if (inPlace != null) {

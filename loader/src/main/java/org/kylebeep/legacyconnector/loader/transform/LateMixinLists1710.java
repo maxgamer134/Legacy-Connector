@@ -44,6 +44,7 @@ public final class LateMixinLists1710 {
     static final String EARLY = API + "IEarlyMixinLoader";
     private static final String LATE = "L" + API + "LateMixin;";
     private static final String FML = "cpw/mods/fml/";
+    private static final String PLUGIN = "org/spongepowered/asm/mixin/extensibility/IMixinConfigPlugin";
     private static final String SELF = "org/kylebeep/legacyconnector/loader/transform/LateMixinLists1710";
     private static final Map<String, String> STAND_INS = Map.ofEntries(
             Map.entry(LOADER, SELF + "$Late"),
@@ -60,12 +61,20 @@ public final class LateMixinLists1710 {
             Map.entry(API + "builders/ITargetMod$Predicates", SELF + "$Predicates"),
             Map.entry(API + "builders/TargetModBuilder", SELF + "$TargetBuilder"),
             Map.entry("org/spongepowered/asm/mixin/MixinEnvironment", SELF + "$Environment"),
-            Map.entry("org/spongepowered/asm/mixin/MixinEnvironment$Side", SELF + "$EnvironmentSide"));
+            Map.entry("org/spongepowered/asm/mixin/MixinEnvironment$Side", SELF + "$EnvironmentSide"),
+            Map.entry("org/spongepowered/asm/mixin/MixinEnvironment$Phase", SELF + "$EnvironmentPhase"),
+            Map.entry("org/spongepowered/asm/mixin/Mixins", SELF + "$Configs"),
+            Map.entry("org/spongepowered/asm/launch/MixinBootstrap", SELF + "$Bootstrap"),
+            Map.entry("ru/timeconqueror/spongemixins/MinecraftURLClassPath", SELF + "$ClassPath"),
+            Map.entry(PLUGIN, "org/kylebeep/legacyconnector/loader/transform/MixinQueue$Plugin"),
+            Map.entry("org/spongepowered/asm/service/MixinService", "org/kylebeep/legacyconnector/loader/transform/MixinQueue$Service"),
+            Map.entry("org/spongepowered/asm/service/IMixinService", "org/kylebeep/legacyconnector/loader/transform/MixinQueue$Service"),
+            Map.entry("org/spongepowered/asm/service/IClassBytecodeProvider", "org/kylebeep/legacyconnector/loader/transform/MixinQueue$Service"));
     /** The original answered while the game started; a loader that hangs must not stop that. */
     private static final long LIMIT_MILLIS = 30_000;
 
     /** What the stand-ins answer from; one jar is asked at a time. */
-    private record Asked(LegacyModSet mods, Own classes, boolean client) {}
+    private record Asked(LegacyModSet mods, Own classes, boolean client, Set<String> registered, String[] phase) {}
     private static volatile Asked asked;
 
     private final ClassLoader coremods;
@@ -77,15 +86,20 @@ public final class LateMixinLists1710 {
         this.prepare = prepare;
     }
 
-    /** Whether the jar has a late mixin loader; a jar without a mixin config beside its packages is not read. */
+    /** Whether the jar has a late mixin loader or a mixin config with a plugin; a jar without a mixin config beside its packages is not read. */
     static boolean asks(Path jar) {
         try (java.util.zip.ZipFile zip = new java.util.zip.ZipFile(jar.toFile())) {
             if (zip.stream().noneMatch(e -> e.getName().indexOf('/') < 0 && e.getName().endsWith(".json") && e.getName().contains("mixin"))) return false;
             for (var en = zip.entries(); en.hasMoreElements(); ) {
                 var e = en.nextElement();
-                if (!e.getName().endsWith(".class") || e.getName().startsWith(API)) continue;
+                boolean config = e.getName().indexOf('/') < 0 && e.getName().endsWith(".json");
+                if (!config && !e.getName().endsWith(".class") || e.getName().startsWith(API)) continue;
                 try (InputStream in = zip.getInputStream(e)) {
                     byte[] b = in.readAllBytes();
+                    if (config) {
+                        if (ConfigPlugins.read(e.getName(), b) != null) return true;
+                        continue;
+                    }
                     if (has(b, LOADER) && !late(b).isEmpty()) return true;
                 }
             }
@@ -120,12 +134,16 @@ public final class LateMixinLists1710 {
      */
     public MixinQueue.Decisions decide(Path jar, String plugin, java.util.Collection<String> plugins, LegacyModSet mods, String side) {
         Map<String, byte[]> classes = new HashMap<>();
+        List<ConfigPlugins.Config> configs = new ArrayList<>();
         try (java.util.zip.ZipFile zip = new java.util.zip.ZipFile(jar.toFile())) {
             for (var en = zip.entries(); en.hasMoreElements(); ) {
                 var e = en.nextElement();
-                if (!e.getName().endsWith(".class")) continue;
+                boolean config = e.getName().endsWith(".json") && !e.getName().startsWith("assets/") && !e.getName().startsWith("data/");
+                if (!config && !e.getName().endsWith(".class")) continue;
                 try (InputStream in = zip.getInputStream(e)) {
-                    classes.put(e.getName(), in.readAllBytes());
+                    byte[] b = in.readAllBytes();
+                    if (!config) classes.put(e.getName(), b);
+                    else if (ConfigPlugins.read(e.getName(), b) instanceof ConfigPlugins.Config c) configs.add(c);
                 }
             }
         } catch (IOException | RuntimeException e) {
@@ -133,10 +151,10 @@ public final class LateMixinLists1710 {
         }
         Set<String> coreMods = new LinkedHashSet<>(plugins);
         if (coremods.getResource("codechicken/lib/asm/ModularASMTransformer.class") != null) coreMods.add("codechicken.lib"); // as the library named it
-        return decide(classes, plugin, coreMods, mods, !"SERVER".equals(side));
+        return decide(classes, configs, plugin, coreMods, mods, !"SERVER".equals(side));
     }
 
-    MixinQueue.Decisions decide(Map<String, byte[]> classes, String plugin, Set<String> coreMods, LegacyModSet mods, boolean client) {
+    private MixinQueue.Decisions decide(Map<String, byte[]> classes, List<ConfigPlugins.Config> configs, String plugin, Set<String> coreMods, LegacyModSet mods, boolean client) {
         List<String> loaders = new ArrayList<>();
         for (var e : classes.entrySet()) {
             if (!e.getKey().startsWith(API) && has(e.getValue(), LOADER)) loaders.add(late(e.getValue()));
@@ -144,13 +162,17 @@ public final class LateMixinLists1710 {
         loaders.removeIf(String::isEmpty);
         byte[] core = plugin == null || plugin.isBlank() ? null : classes.get(plugin.trim().replace('.', '/') + ".class");
         boolean early = core != null && has(core, EARLY);
-        if (loaders.isEmpty() && !early) return MixinQueue.Decisions.NONE;
+        if (loaders.isEmpty() && !early && configs.isEmpty()) return MixinQueue.Decisions.NONE;
+        configs.sort(java.util.Comparator.comparing(ConfigPlugins.Config::name));
+        Map<String, Set<String>> refused = new TreeMap<>();
+        Set<String> registered = java.util.Collections.synchronizedSet(new TreeSet<>());
         java.util.Collections.sort(loaders);
         Map<String, Set<String>> listed = new TreeMap<>();
         List<String> notes = new ArrayList<>();
         synchronized (LateMixinLists1710.class) {
             Own own = new Own(classes);
-            asked = new Asked(mods, own, client);
+            String[] phase = {"DEFAULT"};
+            asked = new Asked(mods, own, client, registered, phase);
             try {
                 if (core != null) {
                     Object[] answer = new Object[2];
@@ -179,11 +201,26 @@ public final class LateMixinLists1710 {
                     Set<String> names = listed.computeIfAbsent(config, k -> new TreeSet<>());
                     if (answer[1] instanceof List<?> l) for (Object o : l) if (o instanceof String s) names.add(s);
                 }
+                for (ConfigPlugins.Config config : configs) {
+                    phase[0] = config.phase();
+                    Object[] answer = new Object[1];
+                    Throwable failed = run(own, () -> {
+                        if (!(instance(Class.forName(config.plugin(), true, own)) instanceof MixinQueue.Plugin p)) throw new ClassCastException(config.plugin() + " is no config plugin");
+                        answer[0] = ConfigPlugins.ask(config, p, classes);
+                    });
+                    if (failed != null || !(answer[0] instanceof ConfigPlugins.Answer a)) {
+                        notes.add("Mixin config " + config.name() + ": its plugin " + config.plugin() + " could not be asked which mixins apply (" + (failed == null ? "no answer" : reason(failed))
+                                + "); those on other mods' classes apply where their target fits, those on Minecraft's own classes do not");
+                        continue;
+                    }
+                    listed.computeIfAbsent(config.name(), k -> new TreeSet<>()).addAll(a.wanted());
+                    if (!a.refused().isEmpty()) refused.put(config.name(), a.refused());
+                }
             } finally {
                 asked = null;
             }
         }
-        return new MixinQueue.Decisions(Set.of(), Map.of(), notes, listed);
+        return new MixinQueue.Decisions(Set.of(), refused, notes, listed, new TreeSet<>(registered));
     }
 
     /** The coremod plugin's constructor and its own (early) list, which the library asked for before the late ones. */
@@ -279,14 +316,14 @@ public final class LateMixinLists1710 {
                 Class<?> known = findLoadedClass(name);
                 if (known != null) return known;
                 String path = name.replace('.', '/');
-                if (path.startsWith(SELF)) return Class.forName(name, false, LateMixinLists1710.class.getClassLoader());
+                if (path.startsWith(SELF) || path.startsWith("org/kylebeep/legacyconnector/loader/transform/MixinQueue$")) return Class.forName(name, false, LateMixinLists1710.class.getClassLoader());
                 byte[] bytes = files.get(path + ".class");
                 if (bytes == null) {
                     byte[] other = path.startsWith("java/") || path.startsWith("net/minecraft") || path.startsWith(FML) || path.startsWith("org/") ? null : find(path);
-                    if (other == null || !has(other, API)) return super.loadClass(name, resolve);
+                    if (other == null || !has(other, API) && !has(other, PLUGIN)) return super.loadClass(name, resolve);
                     bytes = other;
                 }
-                byte[] b = standIns(prepare.apply(name, bytes));
+                byte[] b = standIns(prepare.apply(name, registrations(bytes)));
                 return defineClass(name, b, 0, b.length);
             }
         }
@@ -301,6 +338,27 @@ public final class LateMixinLists1710 {
                 return null;
             }
         }
+    }
+
+    /** The configs a coremod registers by itself: taken here before {@link CoremodMixinBootstrap} empties the calls, as it does for the coremods that really run. */
+    private static byte[] registrations(byte[] bytes) {
+        String mixins = "org/spongepowered/asm/mixin/Mixins";
+        if (!has(bytes, mixins)) return bytes;
+        ClassReader reader = new ClassReader(bytes);
+        ClassWriter writer = new ClassWriter(0);
+        reader.accept(new org.objectweb.asm.ClassVisitor(Opcodes.ASM9, writer) {
+            @Override
+            public MethodVisitor visitMethod(int access, String name, String desc, String signature, String[] exceptions) {
+                return new MethodVisitor(Opcodes.ASM9, super.visitMethod(access, name, desc, signature, exceptions)) {
+                    @Override
+                    public void visitMethodInsn(int opcode, String owner, String method, String d, boolean itf) {
+                        boolean here = owner.equals(mixins) && Set.of("addConfiguration(Ljava/lang/String;)V", "addConfigurations([Ljava/lang/String;)V").contains(method + d);
+                        super.visitMethodInsn(opcode, here ? SELF + "$Configs" : owner, method, d, itf);
+                    }
+                };
+            }
+        }, 0);
+        return writer.toByteArray();
     }
 
     private static byte[] standIns(byte[] bytes) {
@@ -324,6 +382,8 @@ public final class LateMixinLists1710 {
                         } else if (owner.equals(FML + "common/FMLCommonHandler") && (method.equals("getSide") || method.equals("getEffectiveSide"))) {
                             super.visitInsn(Opcodes.POP);
                             super.visitMethodInsn(Opcodes.INVOKESTATIC, FML + "relauncher/FMLLaunchHandler", "side", d, false);
+                        } else if (owner.equals("java/lang/Class") && method.equals("getClassLoader")) {
+                            super.visitMethodInsn(Opcodes.INVOKESTATIC, SELF, "loader", "(Ljava/lang/Class;)Ljava/lang/ClassLoader;", false);
                         } else {
                             super.visitMethodInsn(opcode, owner, method, d, itf);
                         }
@@ -341,6 +401,15 @@ public final class LateMixinLists1710 {
         if (BUILT_IN.contains(id)) return true;
         for (String own : List.of("Minecraft", "mcp", "FML", "Forge")) if (own.equalsIgnoreCase(id)) return false; // ids are told apart by case
         return mods.present(id);
+    }
+
+    /**
+     * {@code Class.getClassLoader} of the classes asked here: LaunchWrapper's loader, as the original had. Campfire Backport casts its own to that while it looks for
+     * the mods its mixins change, and took a failed cast for "not there".
+     */
+    public static ClassLoader loader(Class<?> type) {
+        ClassLoader l = type.getClassLoader();
+        return l instanceof Own own ? own.getParent() : l;
     }
 
     /** {@code Loader.isModLoaded} of the classes asked here. */
@@ -655,6 +724,67 @@ public final class LateMixinLists1710 {
         public EnvironmentSide getSide() {
             return client() ? EnvironmentSide.CLIENT : EnvironmentSide.SERVER;
         }
+
+        public EnvironmentPhase getPhase() {
+            Asked a = asked;
+            return EnvironmentPhase.of(a == null ? "DEFAULT" : a.phase[0]);
+        }
+
+        public Environment setSide(EnvironmentSide side) {
+            return this;
+        }
+
+        public Environment addConfiguration(String config) {
+            Configs.addConfiguration(config);
+            return this;
+        }
+    }
+
+    /** The phase a config is chosen in: the one it names, else the last. */
+    public static final class EnvironmentPhase {
+        public static final EnvironmentPhase PREINIT = new EnvironmentPhase("PREINIT"), INIT = new EnvironmentPhase("INIT"), DEFAULT = new EnvironmentPhase("DEFAULT");
+        private final String name;
+
+        private EnvironmentPhase(String name) {
+            this.name = name;
+        }
+
+        static EnvironmentPhase of(String name) {
+            return name.equals("PREINIT") ? PREINIT : name.equals("INIT") ? INIT : DEFAULT;
+        }
+
+        @Override
+        public String toString() {
+            return name;
+        }
+    }
+
+    /** Takes the configs a coremod registers while it is made: under a condition of its own or not, here they are. */
+    public static final class Configs {
+        private Configs() {}
+
+        public static void addConfiguration(String config) {
+            Asked a = asked;
+            if (a != null && config != null) a.registered.add(config);
+        }
+
+        public static void addConfigurations(String... configs) {
+            for (String c : configs) addConfiguration(c);
+        }
+    }
+
+    /** Mixin libraries let a plugin put another mod's jar on the class path before its mixins; here the whole set is known from the start. */
+    public static final class ClassPath {
+        private ClassPath() {}
+
+        public static void addJar(java.io.File jar) {}
+    }
+
+    /** Mixin is there already. */
+    public static final class Bootstrap {
+        private Bootstrap() {}
+
+        public static void init() {}
     }
 
     public enum EnvironmentSide { UNKNOWN, CLIENT, SERVER }

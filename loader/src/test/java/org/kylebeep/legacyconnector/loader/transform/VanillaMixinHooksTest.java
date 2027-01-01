@@ -229,7 +229,7 @@ class VanillaMixinHooksTest implements Opcodes {
         var rows = extract();
         Map<String, byte[]> out = new HashMap<>();
         var told = new LostMixins("storms (storms.jar)", List.of(mixin));
-        var notes = VanillaMixinHooks.finish(rows, out, Set.of(MIXIN), UnaryOperator.identity(), new LinkReport(), Set.of("net/minecraft/A.a()V#head"), null, Map.of(), told);
+        var notes = VanillaMixinHooks.finish(rows, out, Set.of(MIXIN), UnaryOperator.identity(), new LinkReport(), Set.of("net/minecraft/A.a()V#head"), null, Map.of(), told, c -> false);
         assertEquals(List.of("no such place in the modern game"), told.all().stream().map(LostMixins.Lost::reason).toList());
         assertEquals(List.of("1 mixin handler(s) on Minecraft's own classes are not carried over: RainMixin.storm$draw (no such place in the modern game)"), notes);
         assertEquals(Map.of(), out);
@@ -451,14 +451,32 @@ class VanillaMixinHooksTest implements Opcodes {
                 + "RainMixin.storm$draw"), VanillaMixinHooks.finish(rows, new HashMap<>(), Set.of(), UnaryOperator.identity()));
     }
 
-    /** A late loader's handlers have no place at the run time (it asks early loaders only), and a config plugin decides on its own. */
+    /** A late loader's handlers have no place at the run time (it asks early loaders only). */
     @Test
     void aListNobodyAsksForIsNotGuessed() {
         drawing("RETURN");
         listedInCode("com/gtnewhorizon/gtnhmixins/ILateMixinLoader", "");
         assertEquals(List.of(), extract());
-        listedInCode(EARLY, "\"plugin\":\"mod.Plugin\",");
-        assertEquals(List.of(), extract());
+    }
+
+    /** The config's plugin was asked before the translation: what it names runs, what it leaves out does not, and without an answer nothing does. */
+    @Test
+    void aConfigsPluginDecides() throws Exception {
+        drawing("RETURN");
+        config("\"plugin\":\"mod.Plugin\",");
+        String file = "storm.json", mixinName = "RainMixin";
+        assertEquals("", answered(Map.of(file, Set.of("Another")), true));
+        assertEquals("", answered(Map.of(), true));
+        assertEquals("", answered(Map.of(file, Set.of(mixinName)), false), "nobody registers the config");
+        String line = answered(Map.of(file, Set.of(mixinName)), true);
+        assertTrue(line.startsWith(ER + ".func_78474_d(F)V#tail\t") && !line.contains("plugin:"), line);
+    }
+
+    private String answered(Map<String, Set<String>> named, boolean registered) {
+        Map<String, byte[]> out = new HashMap<>();
+        VanillaMixinHooks.finish(extract(), out, Set.of(MIXIN), UnaryOperator.identity(), new LinkReport(), Set.of(), new MixinsInPlace1710.Result(), named, new LostMixins("", List.of()), c -> registered);
+        byte[] list = out.get(VanillaMixinHooks.RESOURCE);
+        return list == null ? "" : new String(list, StandardCharsets.UTF_8);
     }
 
     /** A handler that calls {@code owner.open()}; the class and the method have the given access. */

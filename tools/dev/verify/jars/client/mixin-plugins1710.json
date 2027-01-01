@@ -1,0 +1,6 @@
+{"suite": "mixin-plugins1710",
+ "jars": [
+  {"line": ["1.7.10", "CustomNPC-Plus-1.11.1"], "file": "CustomNPC-Plus-1.11.1.jar", "project": "dXMq6syh", "version": "RtMxVKPM", "size": 17834817, "sha1": "d89d75727efd9ea843ab1c22bddf2c808d2cc5c9", "sha512": "472b30eab7b4fbf098b72e30740b7e87cddb2a3355dfb55a481b6bfef6bd594d66827adb21ffc8adb1548768f8ca6877aaf415dfc9dec320f83c8fcd321667f1", "url": "https://cdn.modrinth.com/data/dXMq6syh/versions/RtMxVKPM/CustomNPC-Plus-1.11.1.jar"},
+  {"line": ["1.7.10", "CatFrame-0.11.1"], "file": "CatFrame-0.11.1.jar", "project": "lSH4nVom", "version": "Oz2Ufjtd", "size": 1693268, "sha1": "d8038be11a35b9bb7ac812ffd80e225593a8b88f", "sha512": "a01926ae91ae266ff1ec31093b460b6c67a1fc961e25120955917ac6ac11fd419bc16aa9efca073c94c986253d57b6604a7c63b52d6bb6265438d2454cab41a5", "url": "https://cdn.modrinth.com/data/lSH4nVom/versions/Oz2Ufjtd/CatFrame-0.11.1.jar"}
+ ],
+ "missing": []}

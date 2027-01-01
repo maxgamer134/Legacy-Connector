@@ -114,7 +114,7 @@ public class MixinsInPlace1710Test implements Opcodes {
         // (a class whose changes were all taken back at the end stays in the config and changes nothing)
         if (!result.applied.isEmpty()) assertTrue(reduced.contains(MIXIN), "a changed mixin class is written anew");
         assertEquals(reduced.contains(MIXIN), !jar.mixinConfigResources.isEmpty());
-        return VanillaMixinHooks.finish(List.of(), new HashMap<>(), Set.of(), UnaryOperator.identity(), new LinkReport(), Set.of("net/minecraft/A.a()V#head"), result, Map.of(), told);
+        return VanillaMixinHooks.finish(List.of(), new HashMap<>(), Set.of(), UnaryOperator.identity(), new LinkReport(), Set.of("net/minecraft/A.a()V#head"), result, Map.of(), told, c -> false);
     }
 
     private void assertApplied(String... names) {
@@ -484,11 +484,41 @@ public class MixinsInPlace1710Test implements Opcodes {
         assertEquals(Map.of("CowMixin.healed", "its config has a plugin that decides"), result.lost);
     }
 
+    private void pluginAnswers(Set<String> mixins, Set<String> registered) {
+        onHeal();
+        extra = "\"plugin\":\"mod.Plugin\",";
+        jar.mixinConfigsAlways.clear();
+        own = new MixinQueue.Decisions(Set.of(), Map.of(), List.of(), Map.of(CONFIG, mixins), registered);
+    }
+
+    @Test
+    void aMixinTheConfigsPluginLetsThroughApplies() {
+        pluginAnswers(Set.of("CowMixin"), Set.of(CONFIG));
+        apply();
+        assertApplied("healed");
+    }
+
+    @Test
+    void oneThePluginLeavesOutChangesNothing() {
+        pluginAnswers(Set.of("Another"), Set.of(CONFIG));
+        apply();
+        assertApplied();
+        assertEquals(Map.of(), result.lost);
+    }
+
+    @Test
+    void aPluginsAnswerDoesNotRegisterTheConfig() {
+        pluginAnswers(Set.of("CowMixin"), Set.of());
+        apply();
+        assertApplied();
+        assertEquals(Map.of("CowMixin.healed", "it is not known whether the mod registers its config"), result.lost);
+    }
+
     @Test
     void theModsOwnListDecides() {
         onHeal();
         jar.mixinConfigsAlways.clear();
-        own = new MixinQueue.Decisions(Set.of(), Map.of(), List.of(), Map.of(CONFIG, Set.of("CowMixin")));
+        own = new MixinQueue.Decisions(Set.of(), Map.of(), List.of(), Map.of(CONFIG, Set.of("CowMixin")), Set.of());
         apply();
         assertApplied("healed");
     }
@@ -496,7 +526,7 @@ public class MixinsInPlace1710Test implements Opcodes {
     @Test
     void aMixinTheModLeavesOutIsNeitherAppliedNorReported() {
         onHeal();
-        own = new MixinQueue.Decisions(Set.of(), Map.of(), List.of(), Map.of(CONFIG, Set.of("Another")));
+        own = new MixinQueue.Decisions(Set.of(), Map.of(), List.of(), Map.of(CONFIG, Set.of("Another")), Set.of());
         assertEquals(List.of(), apply());
         assertApplied();
     }

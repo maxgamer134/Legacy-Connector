@@ -55,13 +55,13 @@ public final class MixinQueue {
 
     /**
      * {@code off}: configs whose conditions do not hold; {@code refused}: config to the mixins (as the config lists them) its plugin does not apply;
-     * {@code listed}: config to the mixins the mod's code adds to it ({@link LateMixinLists1710}).
+     * {@code listed}: config to the mixins the mod's code adds to it ({@link LateMixinLists1710}); {@code registered}: the configs the mod's coremod registers itself.
      */
-    public record Decisions(Set<String> off, Map<String, Set<String>> refused, List<String> notes, Map<String, Set<String>> listed) {
+    public record Decisions(Set<String> off, Map<String, Set<String>> refused, List<String> notes, Map<String, Set<String>> listed, Set<String> registered) {
         static final Decisions NONE = new Decisions(Set.of(), Map.of(), List.of());
 
         Decisions(Set<String> off, Map<String, Set<String>> refused, List<String> notes) {
-            this(off, refused, notes, Map.of());
+            this(off, refused, notes, Map.of(), Set.of());
         }
     }
 
@@ -384,7 +384,17 @@ public final class MixinQueue {
     public interface Plugin {
         default void onLoad(String mixinPackage) {}
 
+        default String getRefMapperConfig() {
+            return null;
+        }
+
         boolean shouldApplyMixin(String targetClassName, String mixinClassName);
+
+        default void acceptTargets(Set<String> myTargets, Set<String> otherTargets) {}
+
+        default List<String> getMixins() {
+            return null;
+        }
     }
 
     /** The booter's config plugin: the toggles and compat handlings on the mixin class. */
