@@ -81,9 +81,10 @@ B17 = (function () {
             for (var i = 0; i < 4; i++) {
                 var q = builder(level, i);
                 q.modifyEnergyStored(1000000);
-                level.setBlock(at(i).below(), BLOCKS.REDSTONE_BLOCK.defaultBlockState(), 3);
+                // it asks for strong power, which 1.7.10 has from a lever on the block itself and not from a redstone block beside it
+                level.setBlock(at(i).below(), Java.type('net.minecraft.commands.arguments.blocks.BlockStateParser').parseForBlock(level.holderLookup(Java.type('net.minecraft.core.registries.Registries').BLOCK), 'minecraft:lever[face=ceiling,powered=true]', false).blockState(), 3);
             }
-            return 'RUN with ' + member(builder(level, 0), 'storage').get(builder(level, 0)).getEnergyStored();
+            return 'RUN with ' + member(builder(level, 0), 'storage').get(builder(level, 0)).getEnergyStored() + ' powered ' + member(builder(level, 0), 'powered').getInt(builder(level, 0));
         });
     };
     /** What stands in the chamber and beside the builder now. This look loads the land. */

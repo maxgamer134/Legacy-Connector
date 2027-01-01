@@ -21,7 +21,7 @@ expect ^PREPARED far$ :: B17.prepare()
 wait 300
 expect ^CHAMBERS away away away away$ :: B17.chambers()
 shot builder1710-before
-expect ^RUN with [1-9]\d* :: B17.run()
+expect ^RUN with [1-9]\d* powered 15$ :: B17.run()
 wait 300
 shot builder1710-after
 expect ^COUNTS .* :: B17.counts()
