@@ -2,6 +2,7 @@ package legacyconnector.v1_7_10.net.minecraft.client.gui;
 
 import java.util.HashMap;
 import java.util.Map;
+import legacyconnector.v1_7_10.net.minecraft.client.renderer.OpenGlHelper;
 import legacyconnector.v1_7_10.net.minecraft.client.renderer.Tessellator;
 import legacyconnector.v1_7_10.net.minecraft.client.renderer.texture.TextureManager;
 import legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation;
@@ -89,6 +90,9 @@ public class MapItemRenderer {
             if (location == null) return;
             Tessellator t = Tessellator.mcc$get$instance();
             RenderContext.bindTexture(location);
+            // what nobody mapped yet is nearly see-through black
+            GL11.glEnable(GL11.GL_BLEND);
+            OpenGlHelper.glBlendFunc(1, 771, 0, 1);
             GL11.glDisable(GL11.GL_ALPHA_TEST);
             t.startDrawingQuads();
             t.addVertexWithUV(0.0D, 128.0D, -0.01D, 0.0D, 1.0D);
@@ -97,6 +101,7 @@ public class MapItemRenderer {
             t.addVertexWithUV(0.0D, 0.0D, -0.01D, 0.0D, 0.0D);
             t.draw();
             GL11.glEnable(GL11.GL_ALPHA_TEST);
+            GL11.glDisable(GL11.GL_BLEND);
             int k = 0;
             for (Object o : data.playersVisibleOnMap.values()) {
                 if (!(o instanceof MapData.MapCoord coord)) continue;
