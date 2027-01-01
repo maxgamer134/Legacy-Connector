@@ -94,7 +94,8 @@ public final class CapabilityDispatcher implements INBTSerializable<NBTTagCompou
      */
     public Throwable mcc$load(NBTTagCompound nbt) {
         Throwable first = null;
-        var others = org.kylebeep.legacyconnector.core.AbsentModData.unattached(nbt.mcc$modern(), java.util.Arrays.asList(names));
+        var attached = java.util.Arrays.stream(names).map(n -> org.kylebeep.legacyconnector.compat.jdk.SavedNameKeys.stored(nbt.mcc$modern(), n, org.kylebeep.legacyconnector.compat.jdk.LegacyPrefixes.API_1122)).toList();
+        var others = org.kylebeep.legacyconnector.core.AbsentModData.unattached(nbt.mcc$modern(), attached);
         mcc$absent = others.isEmpty() ? null : others;
         for (int x = 0; x < writers.length; x++) {
             if (!nbt.hasKey(names[x])) {

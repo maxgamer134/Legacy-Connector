@@ -148,6 +148,7 @@ public final class TileEntityBridge {
         Class<? extends TileEntity> cls;
         synchronized (TileEntityBridge.class) {
             cls = BY_ID.get(id);
+            if (cls == null) cls = BY_ID.get(asWritten(id)); // named after a class of the game, and saved before mods were told its original name
         }
         if (cls == null) cls = resolveFallback(id);
         if (cls == null) {

@@ -84,12 +84,14 @@ public abstract class NBTBase {
 
     @Override
     public boolean equals(Object o) {
-        return o instanceof NBTBase other && mcc$modern().equals(other.mcc$modern());
+        if (!(o instanceof NBTBase other)) return false;
+        Tag mine = mcc$modern(), others = other.mcc$modern();
+        return mine.equals(others) || org.kylebeep.legacyconnector.compat.jdk.SavedNameKeys.alike(mine, others);
     }
 
     @Override
     public int hashCode() {
-        return mcc$hash(mcc$modern());
+        return mcc$hash(org.kylebeep.legacyconnector.compat.jdk.SavedNameKeys.plain(mcc$modern())); // equal tags, equal hashes
     }
 
     /** 1.7.10's: the kind of a tag is a part of it. */
