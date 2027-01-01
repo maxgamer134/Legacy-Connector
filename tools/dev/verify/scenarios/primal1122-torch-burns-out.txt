@@ -1,0 +1,31 @@
+# PrimalCore registers its own minecraft:torch, which goes out in the rain. Today a torch on a wall is another block than one on the floor: the mod's runs in both.
+# judge: -lit: one torch on the floor, two on the stones, burning. -out: the same three places hold unlit torches, no gray cube.
+mods: 1.12.2 PrimalCore-1.12.2-0.6.104
+world: minecraft:flat
+failures: all
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule randomTickSpeed 0
+cmd /time set noon
+cmd /weather clear
+cmd /gamemode creative @s
+cmd /tp @s 2.5 -60 0.5 0 10
+wait 40
+expect ^floor VanillaTorchBlock ticks, wall VanillaTorchBlock ticks$ :: (function(){var S=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.VanillaSwap1122'),B=Java.type('net.minecraft.world.level.block.Blocks');function n(b){var s=S.swapOf(b,b.defaultBlockState());return s==null?'nobody':String(s.replacement().getClass().getSimpleName())+(b.defaultBlockState().isRandomlyTicking()?' ticks':' still')}return 'floor '+n(B.TORCH)+', wall '+n(B.WALL_TORCH)})()
+cmd /setblock 2 -59 4 minecraft:stone
+cmd /setblock 4 -59 4 minecraft:stone
+cmd /setblock 0 -60 3 minecraft:torch
+cmd /setblock 2 -59 3 minecraft:wall_torch[facing=north]
+cmd /setblock 4 -59 3 minecraft:wall_torch[facing=north]
+wait 20
+expect ^lit minecraft:torch, minecraft:wall_torch north, minecraft:wall_torch north$ :: (function(){var P=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,l=server.overworld();return 'lit '+[[0,-60,3],[2,-59,3],[4,-59,3]].map(function(p){var s=l.getBlockState(new P(p[0],p[1],p[2]));return String(R.getKey(s.getBlock()))+(s.hasProperty(Java.type('net.minecraft.world.level.block.WallTorchBlock').FACING)?' '+s.getValue(Java.type('net.minecraft.world.level.block.WallTorchBlock').FACING):'')}).join(', ')})()
+shot primal1122-torch-burns-out-lit
+cmd /weather rain
+wait 120
+cmd /gamerule randomTickSpeed 2000
+wait 300
+cmd /gamerule randomTickSpeed 0
+expect ^out (primal:[a-z_]+)(, primal:[a-z_]+){2}$ :: (function(){var P=Java.type('net.minecraft.core.BlockPos'),R=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,l=server.overworld();return 'out '+[[0,-60,3],[2,-59,3],[4,-59,3]].map(function(p){var s=l.getBlockState(new P(p[0],p[1],p[2]));return String(R.getKey(s.getBlock()))+(s.hasProperty(Java.type('net.minecraft.world.level.block.WallTorchBlock').FACING)?' '+s.getValue(Java.type('net.minecraft.world.level.block.WallTorchBlock').FACING):'')}).join(', ')})()
+cmd /weather clear
+wait 60
+shot primal1122-torch-burns-out-out

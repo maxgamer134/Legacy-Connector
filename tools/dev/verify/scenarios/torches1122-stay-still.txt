@@ -1,0 +1,11 @@
+# No mod here has a torch of its own: the game's torches ask for no random ticks, and a section of nothing but torches gets none.
+mods: 1.12.2 chiselsandbits-14.33
+world: minecraft:flat
+failures: all
+cmd /tp @s 2.5 -40 0.5 0 60
+wait 20
+expect ^chiselsandbits there$ :: Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.keySet().stream().anyMatch(function(k){return k.getNamespace()=='chiselsandbits'})?'chiselsandbits there':'missing'
+cmd /fill 0 -32 0 15 -32 15 minecraft:glass
+cmd /fill 0 -31 0 15 -31 15 minecraft:torch
+wait 20
+expect ^floor nobody still, wall nobody still, 256 torches, section still$ :: (function(){var S=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.VanillaSwap1122'),B=Java.type('net.minecraft.world.level.block.Blocks'),P=Java.type('net.minecraft.core.BlockPos'),l=server.overworld();function n(b){var s=S.swapOf(b,b.defaultBlockState());return (s==null?'nobody':String(s.replacement().getClass().getSimpleName()))+(b.defaultBlockState().isRandomlyTicking()?' ticks':' still')}var c=l.getChunk(0,0),k=0;for(var x=0;x<16;x++)for(var z=0;z<16;z++)if(l.getBlockState(new P(x,-31,z)).is(B.TORCH))k++;return 'floor '+n(B.TORCH)+', wall '+n(B.WALL_TORCH)+', '+k+' torches, section '+(c.getSection(c.getSectionIndex(-31)).isRandomlyTicking()?'ticks':'still')})()
