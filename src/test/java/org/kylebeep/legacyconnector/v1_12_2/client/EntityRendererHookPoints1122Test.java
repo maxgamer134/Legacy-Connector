@@ -33,6 +33,14 @@ class EntityRendererHookPoints1122Test {
         assertEquals(1, calls);
     }
 
+    /** As in the original's renderWorldPass: first the colour, then the world. */
+    @Test
+    void aSecondViewBeginsWithItsFogColour() throws java.io.IOException {
+        var calls = new java.util.ArrayList<String>();
+        for (var insn : method("renderWorld", "(FJ)V").instructions) if (insn instanceof MethodInsnNode m) calls.add(m.name);
+        assertEquals(java.util.List.of("superWorld", "updateFogColor", "renderWorld"), calls);
+    }
+
     /** SecurityCraft's camera zoom changes the constant 1.0F: a second one would be changed too. */
     @Test
     void theZoomStartsFromTheOnlyOne() throws java.io.IOException {
