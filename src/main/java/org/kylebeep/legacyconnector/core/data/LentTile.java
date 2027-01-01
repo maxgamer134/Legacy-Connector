@@ -22,6 +22,9 @@ public final class LentTile {
 
     /** Who and where it is, and the versions of the mods that wrote it (1.12.2). */
     private static final Set<String> PLACE = Set.of("id", "x", "y", "z", "ForgeDataVersion");
+
+    /** What Minecraft and Forge save of a stack. */
+    private static final Set<String> STACK = Set.of("Slot", "id", "Count", "Damage", "tag", "ForgeCaps");
     private static final String ITEMS = "Items";
 
     private LentTile() {}
@@ -80,7 +83,7 @@ public final class LentTile {
                 continue;
             }
             int at = shown(mods, slot);
-            if (at < 0) return false;
+            if (at < 0 || more(mods.getCompound(at), before)) return false;
             int more = unseen(mods.getCompound(at), before);
             if (more < 0) return false;
             if (more > 0) { // the mod had more than the game's tile entity can count: that part nobody could take
@@ -103,6 +106,18 @@ public final class LentTile {
     private static int unseen(CompoundTag mods, CompoundTag shown) {
         int seen = Math.max(0, shown.getInt("Count"));
         return mods.contains("Count", Tag.TAG_ANY_NUMERIC) ? mods.getInt("Count") - seen : 0;
+    }
+
+    /**
+     * Whether the mod saved something of its own with the stack that the game's tile entity did not take over ({@code shown}, null when it has no such stack):
+     * the real count of a large one, say. What it means only the mod knows.
+     */
+    private static boolean more(CompoundTag mods, CompoundTag shown) {
+        for (String key : mods.getAllKeys()) {
+            if (key.startsWith("mcc") || (shown == null ? STACK.contains(key) : shown.contains(key))) continue; // "mcc": written by this layer
+            if (!(mods.get(key) instanceof CompoundTag tag && tag.isEmpty())) return true;
+        }
+        return false;
     }
 
     private static CompoundTag kind(CompoundTag stack) {
@@ -135,7 +150,7 @@ public final class LentTile {
 
     /**
      * The stacks of the usual list that lie in no slot of the game's tile entity, or the part of one that it did not show; and all other data it did not take over,
-     * which only the mod can read.
+     * which only the mod can read. A stack with something of the mod's own beside it is among those too.
      */
     public static Hidden hidden(CompoundTag away, CompoundTag lent) {
         List<CompoundTag> stacks = new ArrayList<>();
@@ -148,16 +163,15 @@ public final class LentTile {
             ListTag unread = new ListTag();
             for (int i = 0; i < mods.size(); i++) {
                 if (!(mods.get(i) instanceof CompoundTag stack)) continue;
-                CompoundTag shown = seen.get(stack.getByte("Slot"));
+                CompoundTag shown = shown(mods, stack.getByte("Slot")) == i ? seen.get(stack.getByte("Slot")) : null;
                 boolean counted = stack.contains("Count", Tag.TAG_ANY_NUMERIC);
-                int more = shown != null && shown(mods, stack.getByte("Slot")) == i ? unseen(stack, shown) : counted ? stack.getInt("Count") : 1;
+                int more = shown != null ? unseen(stack, shown) : counted ? stack.getInt("Count") : 1;
                 if (more > 0) {
                     CompoundTag part = stack.copy();
                     if (counted) count(part, more);
                     stacks.add(part);
-                } else if (more < 0) {
-                    unread.add(stack.copy());
                 }
+                if (more < 0 || more(stack, shown)) unread.add(stack.copy());
             }
             if (unread.isEmpty()) rest.remove(ITEMS);
             else rest.put(ITEMS, unread);

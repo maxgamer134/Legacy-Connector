@@ -147,6 +147,43 @@ class LentTileTest {
         assertEquals(java.util.List.of(300), LentTile.hidden(many(300), holding()).stacks().stream().map(s -> s.getInt("Count")).toList());
     }
 
+    /** A mod's stack in the first slot, and what it saved beside it under names of its own. */
+    private static CompoundTag beside(CompoundTag tag, String key, net.minecraft.nbt.Tag value) {
+        ((ListTag) tag.get("Items")).getCompound(0).put(key, value);
+        return tag;
+    }
+
+    /** CodeChickenLib 1.12.2 saves 300 of something as Count 44 and Quantity 300. */
+    @Test
+    void aCountUnderANameOfTheMods() {
+        var quantity = net.minecraft.nbt.IntTag.valueOf(300);
+        var away = beside(mods(0, "stone", 44, 2, "iron", 5), "Quantity", quantity);
+        var shown = holding(0, "stone", 44, 2, "iron", 5);
+        assertNull(LentTile.back(holding(0, "stone", 10, 2, "iron", 5), shown, away), "some taken");
+        assertNull(LentTile.back(holding(2, "iron", 5), shown, away), "all taken");
+        assertEquals(beside(mods(0, "stone", 44, 2, "iron", 1), "Quantity", quantity), LentTile.back(holding(0, "stone", 44, 2, "iron", 1), shown, away).data(),
+                "another slot was used");
+
+        var hidden = LentTile.hidden(away, shown);
+        assertTrue(hidden.stacks().isEmpty());
+        assertEquals(beside(holding(0, "stone", 44), "Quantity", quantity).get("Items"), hidden.rest().get("Items"), "the log tells of it");
+        hidden = LentTile.hidden(away, holding(2, "iron", 5)); // a slot the game's tile entity does not have
+        assertEquals(java.util.List.of(44), hidden.stacks().stream().map(s -> s.getInt("Count")).toList());
+        assertEquals(beside(holding(0, "stone", 44), "Quantity", quantity).get("Items"), hidden.rest().get("Items"));
+    }
+
+    /** What Minecraft, Forge or this layer writes is no name of the mod's, and nothing in it is nothing. */
+    @Test
+    void theUsualNamesOfAStack() {
+        var away = beside(beside(mods(0, "stone", 3), "tag", new CompoundTag()), "mcc:item", net.minecraft.nbt.StringTag.valueOf("minecraft:stone"));
+        assertEquals(mods(0, "stone", 1), LentTile.back(holding(0, "stone", 1), holding(0, "stone", 3), away).data());
+        var written = new CompoundTag();
+        written.putInt("charge", 5);
+        var hidden = LentTile.hidden(beside(beside(mods(0, "stone", 3), "tag", written), "ForgeCaps", written.copy()), holding());
+        assertEquals(1, hidden.stacks().size());
+        assertFalse(hidden.rest().contains("Items"));
+    }
+
     /** All of it lies there as stacks of its size, up to a bound; one of the absent mod's is only told of. */
     @Test
     void whatLiesThere() throws Exception {
