@@ -731,6 +731,7 @@
     "VanillaSwapEntityB173Mixin",
     "VanillaSwapBreakB173Mixin",
     "VanillaSwapResistanceMixin",
+    "BlockWentMixin",
     "OwnRemovalTells1201Mixin",
     "ServerMainFailedStartMixin",
     "MinecraftServerSpinMixin",
