@@ -168,9 +168,7 @@ public final class VanillaBlockRenderers {
     static ISimpleBlockRenderingHandler inFront(Block block, int renderType) {
         if (renderType == 0 && StateShapes1710.iconsByPlace(block)) return OTHER_ICONS;
         // a coremod may still draw it (1.7.10 asked in front of every render type but -1)
-        if (renderType == -1) return null;
-        // or draw something of its own beside it
-        return org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesBlockRender.BLOCK_DRAWN.active() || org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesBlockRender.drawsLast(block) ? DISPATCH : null;
+        return renderType != -1 && org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesBlockRender.BLOCK_DRAWN.active() ? DISPATCH : null;
     }
 
     /** Whether the handler goes through 1.7.10's dispatcher itself, with the coremod places in it. */

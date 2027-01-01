@@ -100,26 +100,6 @@ public final class CoremodSitesBlockRender {
         return a == null ? null : Boolean.TRUE.equals(a[0]);
     }
 
-    /**
-     * RenderBlocks.renderBlockByRenderType, the last thing at each of its returns: the hook may draw more at the block's place (covers, parts beside the block's own)
-     * and says whether it did. Values: renderer, block, x, y, z, whether anything is drawn. The shim's dispatcher runs the hook itself; this place is for the blocks
-     * the layer draws without it.
-     */
-    public static final Site BLOCK_DRAWN_LAST = CoremodSites.site("block drawn, last thing",
-            new Class<?>[] {RENDER_BLOCKS, BLOCK, int.class, int.class, int.class, boolean.class},
-            "net/minecraft/client/renderer/RenderBlocks.func_147805_b(Lnet/minecraft/block/Block;III)Z#every-return").returns(boolean.class).besideShim();
-
-    /** {@link #BLOCK_DRAWN_LAST}: whether a hook may draw something at this block (not when each starts by leaving blocks of other classes alone). */
-    public static boolean drawsLast(legacyconnector.v1_7_10.net.minecraft.block.Block block) {
-        return BLOCK_DRAWN_LAST.listed() && BLOCK_DRAWN_LAST.active() && BLOCK_DRAWN_LAST.mayAct(block);
-    }
-
-    /** {@link #BLOCK_DRAWN_LAST}, for a block {@link #drawsLast} let through: whether anything is drawn now. Only while a legacy renderer is captured. */
-    public static boolean drawnLast(legacyconnector.v1_7_10.net.minecraft.client.renderer.RenderBlocks renderer, legacyconnector.v1_7_10.net.minecraft.block.Block block,
-            int x, int y, int z, boolean drawn) {
-        return Boolean.TRUE.equals(BLOCK_DRAWN_LAST.modify(5, renderer, block, x, y, z, drawn));
-    }
-
     /** ChunkCache.getLightBrightnessForSkyBlocks, last thing: the hook answers the packed light. Values: light, world, x, y, z, sky light, block light. */
     public static final Site LIGHT_MIXED = CoremodSites.site("render cache light", new Class<?>[] {int.class, ACCESS, int.class, int.class, int.class, int.class, int.class},
             "net/minecraft/world/ChunkCache.func_72802_i(IIII)I#tail").returns(int.class);

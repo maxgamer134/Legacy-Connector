@@ -1906,8 +1906,8 @@ public final class CoremodSites {
         }
 
         /**
-         * Whether a call with this entity (a legacy view, or null; the block at a place without an entity) can do anything: false when every hook here starts by
-         * leaving such a one alone (see {@link CoremodHookGuard}); asked before the other values are built. Only for places whose hooks answer a boolean.
+         * Whether a call with this entity (a legacy view, or null) can do anything: false when every hook here starts by leaving such an entity alone (see
+         * {@link CoremodHookGuard}); asked before the other values are built. Only for places whose hooks answer a boolean.
          */
         public boolean mayAct(Object entity) {
             for (Bound b : bound()) {
@@ -2069,12 +2069,10 @@ public final class CoremodSites {
         return space < 0 ? "" : op.substring(space + 1);
     }
 
-    /** The guard of a hook on its entity parameter (the one the place fills from its entity value), at a place without an entity on its block; or null. */
+    /** The guard of a hook on its entity parameter (the one the place fills from its entity value), or null. */
     private static CoremodHookGuard guardOf(Class<?> owner, OwnMethods.Sig method, int[] from, Class<?>[] offered) {
-        String on = ".net.minecraft.block.Block";
-        for (Class<?> c : offered) if (c.getName().endsWith(".net.minecraft.entity.Entity")) on = ".net.minecraft.entity.Entity";
         for (int i = 0; i < from.length; i++) {
-            if (from[i] >= 0 && offered[from[i]].getName().endsWith(on)) return CoremodHookGuard.of(owner, method, i);
+            if (from[i] >= 0 && offered[from[i]].getName().endsWith(".net.minecraft.entity.Entity")) return CoremodHookGuard.of(owner, method, i);
         }
         return null;
     }
@@ -2277,7 +2275,6 @@ public final class CoremodSites {
             CoremodSitesSprite.touch();
             CoremodSitesHeads.Client.touch();
             CoremodSitesEdits.Client.touch();
-            CoremodSitesBreaking.Client.touch();
             org.kylebeep.legacyconnector.v1_12_2.client.CoremodLightmap1122.touch(); // the lightmap places, shared with 1.12.2
         } // registers the client places too (their classes initialise on first use)
         CoremodSitesWorld.touch(); // the second part of the catalog
@@ -2287,7 +2284,6 @@ public final class CoremodSites {
         CoremodSitesFood.touch(); // hunger, eating, the peaceful heal
         CoremodSitesEdits.touch(); // saved data, a player's damage, explosions, anvil, enchanting, crafting, leaves, trapdoors, slabs, fluids, temperature
         CoremodSitesHeads.touch(); // the heads of short methods, for both versions
-        CoremodSitesBreaking.touch(); // a player's block removed and harvested
         CoremodSitesCollision.touch(); // block ray trace, extra collision boxes, placement and block change vetoes
         CoremodSitesServer.touch(); // biome mutation, zombie data, server loop, crafting table
         CoremodSitesNet.touch(); // the play connection: world info, join, close, block and chunk packets, respawn, model parts

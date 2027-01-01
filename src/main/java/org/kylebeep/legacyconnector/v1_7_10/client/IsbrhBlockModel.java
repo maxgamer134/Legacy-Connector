@@ -29,8 +29,6 @@ public class IsbrhBlockModel extends BakedModelWrapper<BakedModel> {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/ISBRH");
     private static final ModelProperty<List<BakedQuad>> QUADS = new ModelProperty<>();
     private static final ModelProperty<List<BakedQuad>> TRANSLUCENT_QUADS = new ModelProperty<>();
-    /** The quads are what a coremod added at the block; its generated model is shown as well. */
-    private static final ModelProperty<Boolean> BESIDE = new ModelProperty<>();
     private static final java.util.Set<String> FAILED = java.util.concurrent.ConcurrentHashMap.newKeySet();
     /** Block classes whose handler threw: given up only after many failures in a row, a passing one leaves the next mesh to the handler. */
     private static final org.kylebeep.legacyconnector.core.client.ConsecutiveFailures<String> BROKEN =
@@ -66,8 +64,6 @@ public class IsbrhBlockModel extends BakedModelWrapper<BakedModel> {
     private final boolean leavesBounds;
     /** A 1.6.4 or older mod's block: see {@link org.kylebeep.legacyconnector.core.client.FrontmostLayer}. */
     private final boolean frontmost;
-    /** A coremod may draw something more at this block ({@code CoremodSitesBlockRender.BLOCK_DRAWN_LAST}). */
-    private final boolean drawsLast;
     private static final ChunkRenderTypeSet BOTH = ChunkRenderTypeSet.of(net.minecraft.client.renderer.RenderType.cutout(),
             net.minecraft.client.renderer.RenderType.translucent());
 
@@ -80,7 +76,6 @@ public class IsbrhBlockModel extends BakedModelWrapper<BakedModel> {
         this.block = block;
         this.renderId = renderId;
         this.builtIn = builtIn;
-        this.drawsLast = org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesBlockRender.drawsLast(block);
         boolean p0 = true, p1 = false;
         try {
             p0 = block.canRenderInPass(0);
@@ -121,11 +116,9 @@ public class IsbrhBlockModel extends BakedModelWrapper<BakedModel> {
             if (cracked != null) return base.derive().with(QUADS, cracked).with(TRANSLUCENT_QUADS, List.of()).build();
         }
         List<BakedQuad> solid = pass0 ? capture(handler, level, pos, 0) : List.of();
-        if (solid == null || solid == NOBODY && !(pass1 && drawsLast)) return base;
+        if (solid == null || solid == NOBODY) return base;
         List<BakedQuad> translucent = pass1 ? capture(handler, level, pos, 1) : List.of();
-        if (translucent == null) return base;
-        if (solid instanceof Beside || translucent instanceof Beside) return base.derive().with(QUADS, solid).with(TRANSLUCENT_QUADS, translucent).with(BESIDE, true).build();
-        if (solid == NOBODY || translucent == NOBODY) return base;
+        if (translucent == null || translucent == NOBODY) return base;
         // a full cube left to its tile entity's special renderer draws nothing here; 1.7.10 filled no face in
         if (opaqueCube && !(solid.isEmpty() && translucent.isEmpty() && hasTileRenderer(level, pos))) {
             List<BakedQuad> filled = fillMissingFaces(level, pos, state, solid, translucent);
@@ -295,18 +288,6 @@ public class IsbrhBlockModel extends BakedModelWrapper<BakedModel> {
     /** The answer of {@link #capture} for a block no coremod drew in the dispatcher: its generated model shows it. */
     private static final List<BakedQuad> NOBODY = new java.util.ArrayList<>(0);
 
-    /** What a coremod drew at a block its generated model shows. */
-    private static final class Beside extends java.util.ArrayList<BakedQuad> {
-        Beside(List<BakedQuad> quads) {
-            super(quads);
-        }
-    }
-
-    /** Whether what the data holds belongs beside the generated model, not in its place. */
-    static boolean beside(ModelData data) {
-        return Boolean.TRUE.equals(data.get(BESIDE));
-    }
-
     /** Whether the data holds what a legacy renderer drew. */
     static boolean drew(ModelData data) {
         return data.get(QUADS) != null;
@@ -341,7 +322,7 @@ public class IsbrhBlockModel extends BakedModelWrapper<BakedModel> {
         // keeps the pass it is told by canRenderInPass in a field (ChromatiCraft's ISBRH.setRenderPass): two threads meshing blocks of
         // the same handler would draw each other's pass (the overlay twice and the stone never: a see-through block). The legacy
         // client had one render thread, so the calls of one handler are made one at a time (different handlers still run in parallel).
-        if (builtIn != null && !drawsLast) return captureLocked(handler, level, pos, pass, cracks);
+        if (builtIn != null) return captureLocked(handler, level, pos, pass, cracks);
         // the capture lock first, then the handler's monitor: the order every thread uses (RenderContext.holdItemLock)
         RenderContext.holdCaptureLock();
         try {
@@ -356,7 +337,6 @@ public class IsbrhBlockModel extends BakedModelWrapper<BakedModel> {
     /** {@code cracks}: the picture of the cracks when those are drawn, else null. They are drawn outside the two world passes, whose number is -1 then. */
     private List<BakedQuad> captureLocked(ISimpleBlockRenderingHandler handler, BlockAndTintGetter level, BlockPos pos, int pass,
             legacyconnector.v1_7_10.net.minecraft.util.IIcon cracks) {
-        boolean beside = false;
         int ox = relocation(pos.getX()), oz = relocation(pos.getZ());
         RenderContext.Capture capture = RenderContext.beginCapture();
         // 1.7.10's chunk renderer had the Tessellator drawing already when it called the handlers.
@@ -400,15 +380,9 @@ public class IsbrhBlockModel extends BakedModelWrapper<BakedModel> {
             Boolean drawn = VanillaBlockRenderers.dispatches(handler) || handler instanceof MissingFaces ? null
                     : org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesBlockRender.drawnInstead(renderBlocks, block, pos.getX() - ox, pos.getY(), pos.getZ() - oz, type);
             if (drawn == null) {
-                beside = handler == VanillaBlockRenderers.DISPATCH
-                        || handler == VanillaBlockRenderers.OTHER_ICONS && !StateShapes1710.otherIcons(block, access, pos.getX() - ox, pos.getY(), pos.getZ() - oz);
-                // the cracks of such a block are those of its generated model
-                if (beside && (!drawsLast || cracks != null)) return NOBODY;
-                drawn = beside || handler.renderWorldBlock(access, pos.getX() - ox, pos.getY(), pos.getZ() - oz, block, type, renderBlocks);
-            }
-            // the dispatcher's last thing for coremods; a handler that goes through the dispatcher met it there
-            if (drawsLast && !VanillaBlockRenderers.dispatches(handler) && !(handler instanceof MissingFaces)) {
-                org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesBlockRender.drawnLast(renderBlocks, block, pos.getX() - ox, pos.getY(), pos.getZ() - oz, drawn);
+                if (handler == VanillaBlockRenderers.DISPATCH) return NOBODY;
+                if (handler == VanillaBlockRenderers.OTHER_ICONS && !StateShapes1710.otherIcons(block, access, pos.getX() - ox, pos.getY(), pos.getZ() - oz)) return NOBODY;
+                handler.renderWorldBlock(access, pos.getX() - ox, pos.getY(), pos.getZ() - oz, block, type, renderBlocks);
             }
             if (leavesBounds) org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockCore.settleBounds(block);
             if (cracks == null) BROKEN.succeeded(block.getClass().getName());
@@ -441,9 +415,7 @@ public class IsbrhBlockModel extends BakedModelWrapper<BakedModel> {
                 }
             }
         }
-        if (beside && capture.size() == 0) return NOBODY;
-        List<BakedQuad> quads = IsbrhQuads.bake(capture, 0, capture.size(), pos.getX() - ox, pos.getY(), pos.getZ() - oz, getParticleIcon(ModelData.EMPTY), cracks == null);
-        return beside ? new Beside(quads) : quads;
+        return IsbrhQuads.bake(capture, 0, capture.size(), pos.getX() - ox, pos.getY(), pos.getZ() - oz, getParticleIcon(ModelData.EMPTY), cracks == null);
     }
 
     /** Null outside a world. */
