@@ -1,0 +1,38 @@
+# A cover of ForgeMultipart (1.12.2) is looked at: its handler of the highlight event casts the hit to a class of its own, which only the block's trace makes.
+# judge: the thin cover lies on the floor and has the black outline of a cover, not of a whole block; the second picture is from the side.
+mods: 1.12.2 ForgeMultipart-1.12.2-2.6.2.83-universal
+mods: 1.12.2 CodeChickenLib-1.12.2-3.2.3.358-universal
+world: minecraft:flat
+failures: all
+cmd /difficulty peaceful
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set noon
+cmd /fill -3 149 -6 12 149 6 minecraft:smooth_stone
+cmd /fill -3 150 -6 12 155 6 minecraft:air
+cmd /gamemode creative @s
+cmd /clear @s
+slot 0
+wait 20
+js load(String((java.lang.System.getenv("LC_REPO_ROOT") ? java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")) : mc.gameDirectory.toPath().resolve("../..")).resolve("tools/dev/verify/scenarios/multipart-saved.js")))
+cmd /tp @s 0.5 151 0.5 0 90
+wait 10
+expect ^given true$ :: msCover(1,"minecraft:stone")
+wait 5
+use
+wait 20
+expect ^1 parts :: msServer(0)
+cmd /clear @s
+wait 20
+js msHit=function(){var h=Java.type('legacyconnector.v1_12_2.net.minecraft.client.Minecraft').mcc$get$objectMouseOver(Java.type('legacyconnector.v1_12_2.net.minecraft.client.Minecraft').getMinecraft());return 'hit '+h.getClass().getSimpleName()};1
+expect ^hit PartRayTraceResult$ :: msHit()
+shot cover-outline1122-from-above
+cmd /tp @s 0.5 150 -2.5 0 27
+wait 20
+expect ^hit PartRayTraceResult$ :: msHit()
+shot cover-outline1122-from-the-side
+attack
+wait 10
+expect ^no tile$ :: msServer(0)
+logabsent cannot be cast to class codechicken
+logabsent scala.MatchError
