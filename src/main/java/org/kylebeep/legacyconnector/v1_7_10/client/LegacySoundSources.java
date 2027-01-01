@@ -23,7 +23,7 @@ import org.slf4j.LoggerFactory;
 
 /**
  * The named sources of 1.7.10's paulscode {@code SoundSystem} (IC2's machine sounds) on the modern sound engine: each
- * source plays an OGG file by URL on a channel of the engine's static pool (so the engine's limits, pausing and listener
+ * source plays a file by URL on a channel of the engine's static pool (so the engine's limits, pausing and listener
  * apply), with paulscode's linear or roll-off attenuation ({@link SourceFalloff}), looping, volume and pitch. Decoded files are cached; the
  * OpenAL buffers are rebuilt after the engine reloads.
  */
@@ -110,6 +110,18 @@ public final class LegacySoundSources {
         }
     }
 
+    /** The whole file, by the codec a mod registered for it, or by the game's decoder (null). */
+    private static Decoded decode(URL url, java.util.function.Supplier<legacyconnector.v1_7_10.paulscode.sound.ICodec> codecs) throws java.io.IOException {
+        if (codecs != null) {
+            try (var stream = new org.kylebeep.legacyconnector.core.client.CodecStream(codecs, url, true, false)) {
+                return new Decoded(stream.readAll(), stream.getFormat());
+            }
+        }
+        try (InputStream in = url.openStream(); JOrbisAudioStream stream = new JOrbisAudioStream(in)) {
+            return new Decoded(stream.readAll(), stream.getFormat());
+        }
+    }
+
     /** The OpenAL buffer of a file (sound thread): decoded once, uploaded once per engine load. */
     private static SoundBuffer buffer(URL url, String identifier) {
         String key = url.toString();
@@ -118,15 +130,16 @@ public final class LegacySoundSources {
         if (cached != null) return cached;
         Decoded decoded = DECODED.get(key);
         if (decoded == null) {
-            if (identifier != null && !identifier.toLowerCase(java.util.Locale.ROOT).endsWith(".ogg") && !key.toLowerCase(java.util.Locale.ROOT).endsWith(".ogg")) {
+            var codecs = org.kylebeep.legacyconnector.core.client.LegacyCodecs.ofAMod(identifier != null ? identifier : key);
+            if (codecs == null && identifier != null && !identifier.toLowerCase(java.util.Locale.ROOT).endsWith(".ogg") && !key.toLowerCase(java.util.Locale.ROOT).endsWith(".ogg")) {
                 FAILED.add(key);
-                LOG.warn("Only OGG files can be played; {} is skipped", identifier);
+                LOG.warn("No codec is registered for {}; it is skipped", identifier);
                 return null;
             }
-            try (InputStream in = url.openStream(); JOrbisAudioStream stream = new JOrbisAudioStream(in)) {
-                decoded = new Decoded(stream.readAll(), stream.getFormat());
+            try {
+                decoded = decode(url, codecs);
                 DECODED.put(key, decoded);
-            } catch (Exception e) {
+            } catch (Exception | LinkageError e) {
                 FAILED.add(key);
                 LOG.warn("Cannot decode sound {}: {}", key, e.toString());
                 return null;
