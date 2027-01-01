@@ -4,7 +4,6 @@ import java.util.BitSet;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -27,8 +26,8 @@ public final class Chunks1165 {
     }
 
     /**
-     * 1.16's {@code new ProtoChunk(pos, upgradeData)}: a proto chunk of 1.16's height (0 to 256) over the server's biomes (the layer's built-in ones
-     * when no server runs).
+     * 1.16's {@code new ProtoChunk(pos, upgradeData)}: a proto chunk of 1.16's height (0 to 256) over the world's biomes (on a server's player
+     * those the server sent; the layer's built-in ones without a world).
      */
     public static ProtoChunk protoChunk(ChunkPos pos, UpgradeData upgrade) {
         return new ProtoChunk(pos, upgrade, LevelHeightAccessor.create(0, 256), biomes(), null);
@@ -51,8 +50,8 @@ public final class Chunks1165 {
     }
 
     static Registry<Biome> biomes() {
-        MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
-        if (server != null) return server.registryAccess().registryOrThrow(Registries.BIOME);
+        var world = org.kylebeep.legacyconnector.v1_19_2.migrate.BuiltinRegistries1192.worldAccess();
+        if (world != null) return world.registryOrThrow(Registries.BIOME);
         return Generators1165.builtin().registryOrThrow(Registries.BIOME);
     }
 

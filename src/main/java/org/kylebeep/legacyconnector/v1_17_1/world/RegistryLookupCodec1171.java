@@ -11,8 +11,8 @@ import net.minecraft.resources.ResourceKey;
 
 /**
  * 1.16/1.17's {@code RegistryLookupCodec} (1.18 replaced it with {@code RegistryOps.retrieveRegistry}, 1.19.3 with holder getters): a map codec that
- * writes nothing and reads the registry of the running game (chunk generators kept their biome registry this way). The registry comes from the running
- * server, else from the static registries, else (while the data pack loads, before the server has registries) from the decoding ops' registry.
+ * writes nothing and reads the registry of the running game (chunk generators kept their biome registry this way). The registry comes from the
+ * world (on a server's player what the server sent), else from the static registries, else (while the data pack loads, before the server has registries) from the decoding ops' registry.
  */
 public final class RegistryLookupCodec1171<E> extends MapCodec<Registry<E>> {
     private final ResourceKey<? extends Registry<E>> key;
@@ -28,8 +28,8 @@ public final class RegistryLookupCodec1171<E> extends MapCodec<Registry<E>> {
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
     public <T> DataResult<Registry<E>> decode(DynamicOps<T> ops, MapLike<T> input) {
-        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
-        Registry<E> r = server != null ? server.registryAccess().registry(key).orElse(null) : null;
+        var world = org.kylebeep.legacyconnector.v1_19_2.migrate.BuiltinRegistries1192.worldAccess();
+        Registry<E> r = world != null ? world.registry(key).orElse(null) : null;
         if (r == null) r = (Registry<E>) net.minecraft.core.registries.BuiltInRegistries.REGISTRY.get(((ResourceKey) key).location());
         if (r == null && ops instanceof net.minecraft.resources.RegistryOps<?> registryOps) r = fromOwner(registryOps.owner((ResourceKey) key).orElse(null));
         if (r != null && net.minecraft.core.registries.Registries.BIOME.equals(key)) {
