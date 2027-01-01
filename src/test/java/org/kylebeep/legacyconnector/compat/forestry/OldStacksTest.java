@@ -32,6 +32,12 @@ class OldStacksTest {
         GameForTests.boot();
         org.kylebeep.legacyconnector.core.data.TestComponents.bindLegacyMeta();
         registries = RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
+        var standIn = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("legacyconnector", "original_item");
+        if (!BuiltInRegistries.ITEM.containsKey(standIn)) { // no unit test loads the mod that registers it
+            ((net.minecraft.core.MappedRegistry<?>) BuiltInRegistries.ITEM).unfreeze();
+            net.minecraft.core.Registry.register(BuiltInRegistries.ITEM, standIn,
+                    new org.kylebeep.legacyconnector.core.original.MissingModItem(new net.minecraft.world.item.Item.Properties()));
+        }
         CompoundTag root = new CompoundTag(), fml = new CompoundTag();
         ListTag names = new ListTag();
         names.add(named("\u0002Forestry:oldBagOfTest", 5000));

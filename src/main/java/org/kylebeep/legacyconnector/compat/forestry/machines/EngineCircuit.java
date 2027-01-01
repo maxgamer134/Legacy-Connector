@@ -51,9 +51,8 @@ enum EngineCircuit implements ICircuit {
 
     /** The board of an item if it fits the engine, else null. */
     static ICircuitBoard board(ItemStack stack) {
-        var manager = IForestryApi.INSTANCE.getCircuitManager();
-        if (stack.isEmpty() || !manager.isCircuitBoard(stack)) return null;
-        ICircuitBoard board = manager.getCircuitBoard(stack);
+        if (!(stack.getItem() instanceof forestry.core.engine.circuits.ItemCircuitBoard)) return null;
+        ICircuitBoard board = IForestryApi.INSTANCE.getCircuitManager().getCircuitBoard(stack);
         return board != null && SOCKET.equals(board.getSocketType()) ? board : null;
     }
 

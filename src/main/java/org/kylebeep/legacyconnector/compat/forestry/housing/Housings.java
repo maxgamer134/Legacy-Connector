@@ -7,11 +7,12 @@ import forestry.api.core.TemperatureType;
 import forestry.api.core.genetics.IGenome;
 import forestry.api.core.genetics.IMutation;
 import forestry.api.apiculture.genetics.IBeeSpecies;
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
+import java.util.function.Supplier;
 import legacyconnector.v1_7_10.forestry.api.apiculture.IBeeGenome;
 import legacyconnector.v1_7_10.forestry.api.apiculture.IBeeHousing;
 import legacyconnector.v1_7_10.forestry.api.apiculture.IBeeHousingInventory;
@@ -59,20 +60,30 @@ import org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyBiomes;
 public final class Housings {
     private Housings() {}
 
-    private static final Map<Object, forestry.api.apiculture.IBeeHousing> MODERN = Collections.synchronizedMap(new WeakHashMap<>());
-    private static final Map<Object, IBeeHousing> LEGACY = Collections.synchronizedMap(new WeakHashMap<>());
+    /** The views in use. A view knows its housing, so it is held weakly as well: else neither would ever go. */
+    private static final Map<Object, WeakReference<forestry.api.apiculture.IBeeHousing>> MODERN = new WeakHashMap<>();
+    private static final Map<Object, WeakReference<IBeeHousing>> LEGACY = new WeakHashMap<>();
+
+    private static <V> V view(Map<Object, WeakReference<V>> views, Object of, Supplier<V> make) {
+        synchronized (views) {
+            WeakReference<V> known = views.get(of);
+            V view = known == null ? null : known.get();
+            if (view == null) views.put(of, new WeakReference<>(view = make.get()));
+            return view;
+        }
+    }
 
     public static forestry.api.apiculture.IBeeHousing modern(IBeeHousing legacy) {
         if (legacy == null) return null;
         if (legacy instanceof LegacyView v) return v.modern;
         if (legacy instanceof HousingTile tile) return tile.modern();
-        return MODERN.computeIfAbsent(legacy, k -> new ModernView(legacy));
+        return view(MODERN, legacy, () -> new ModernView(legacy));
     }
 
     public static IBeeHousing legacy(forestry.api.apiculture.IBeeHousing modern) {
         if (modern == null) return null;
         if (modern instanceof ModernView v) return v.legacy;
-        return LEGACY.computeIfAbsent(modern, k -> new LegacyView(modern));
+        return view(LEGACY, modern, () -> new LegacyView(modern));
     }
 
     /** What houses bees at a place, a legacy mod's own housing included (an alveary's place is that of one of its blocks, which answer for all); else null. */

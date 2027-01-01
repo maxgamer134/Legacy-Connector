@@ -36,6 +36,23 @@ class SmallTerritory1710Test {
         assertEquals(Vec3i.ZERO, Housings.modernModifier(shrink(0)).modifyTerritory(null, new Vec3i(9, 6, 9)), "no territory stays none");
     }
 
+    /** A housing that is gone from the world takes the view made of it along. */
+    @Test
+    void aHousingIsNotHeldByItsView() throws InterruptedException {
+        var housing = new org.kylebeep.legacyconnector.compat.forestry.base.IBeeHousingBase() {};
+        var view = Housings.modern(housing);
+        org.junit.jupiter.api.Assertions.assertSame(view, Housings.modern(housing));
+        org.junit.jupiter.api.Assertions.assertSame(housing, Housings.legacy(view));
+        var gone = new java.lang.ref.WeakReference<>(housing);
+        housing = null;
+        view = null;
+        for (int i = 0; i < 100 && gone.get() != null; i++) {
+            System.gc();
+            Thread.sleep(20);
+        }
+        org.junit.jupiter.api.Assertions.assertNull(gone.get());
+    }
+
     private static IBeeModifierBase shrink(float factor) {
         return new IBeeModifierBase() {
             @Override
