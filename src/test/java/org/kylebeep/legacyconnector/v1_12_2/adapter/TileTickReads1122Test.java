@@ -257,6 +257,38 @@ class TileTickReads1122Test {
         assertFalse(org.kylebeep.legacyconnector.core.TileTickReads.refuses(level, new BlockPos(100, 64, 5)), "the tick is over");
     }
 
+    /** What a machine has taken away for a write that is refused is said with its place. */
+    @Test
+    void aRefusedWriteSaysWhatWasTakenAway() throws Exception {
+        bound(0);
+        reads(16, 64, 5);
+        var said = new java.util.ArrayList<String>();
+        var log = (org.apache.logging.log4j.core.Logger) org.apache.logging.log4j.LogManager.getLogger("LegacyConnector/TileEntity");
+        var heard = new org.apache.logging.log4j.core.appender.AbstractAppender("heard", null, null, true, org.apache.logging.log4j.core.config.Property.EMPTY_ARRAY) {
+            @Override
+            public void append(org.apache.logging.log4j.core.LogEvent event) {
+                said.add(event.getMessage().getFormattedMessage());
+            }
+        };
+        heard.start();
+        log.addAppender(heard);
+        try {
+            tile.first = () -> {
+                world.isAirBlock(new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(1600, 64, 5));
+                world.isAirBlock(new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(100, 64, 5));
+                org.kylebeep.legacyconnector.core.TileTickReads.refuses(level, new BlockPos(3, 70, 4)); // the write that takes the block away
+                assertFalse(world.setBlockState(new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(100, 64, 5), Blocks.STONE.getDefaultState(), 3));
+                for (int i = 0; i < 40; i++) org.kylebeep.legacyconnector.core.TileTickReads.refuses(level, new BlockPos(100, 65 + i, 5));
+            };
+            host.tick();
+        } finally {
+            log.removeAppender(heard);
+        }
+        var refused = said.stream().filter(line -> line.contains("is refused.")).toList();
+        assertEquals(20, refused.size(), "bounded in one tick");
+        assertTrue(refused.get(0).contains("100, 64, 5") && refused.get(0).contains("from 3, 70, 4") && refused.get(0).contains("minecraft:stone"), refused.get(0));
+    }
+
     /** Under a monitor that generation takes the land cannot even be looked at: neither the read nor the write loads it. */
     @Test
     void underAMonitorOfGenerationNeitherReadNorWriteLoads() {
