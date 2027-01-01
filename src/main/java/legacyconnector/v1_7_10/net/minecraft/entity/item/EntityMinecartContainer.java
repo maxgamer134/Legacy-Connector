@@ -35,7 +35,7 @@ public abstract class EntityMinecartContainer extends EntityMinecart implements 
     @Override
     public ItemStack getStackInSlot(int slot) {
         var container = mcc$container();
-        if (container != null) return slot >= 0 && slot < container.getContainerSize() ? ItemStack.mcc$wrap(container.getItem(slot)) : null;
+        if (container != null) return slot >= 0 && slot < container.getContainerSize() ? ItemStack.mcc$inSlot(container.getItem(slot)) : null;
         return slot >= 0 && slot < minecartContainerItems.length ? minecartContainerItems[slot] : null;
     }
 

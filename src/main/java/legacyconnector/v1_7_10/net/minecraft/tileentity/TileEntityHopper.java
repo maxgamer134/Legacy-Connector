@@ -68,7 +68,7 @@ public class TileEntityHopper extends TileEntity implements IHopper {
 
     @Override
     public ItemStack getStackInSlot(int slot) {
-        if (mcc$hopper != null) return ItemStack.mcc$wrap(mcc$hopper.getItem(slot));
+        if (mcc$hopper != null) return ItemStack.mcc$inSlot(mcc$hopper.getItem(slot));
         return slot >= 0 && slot < field_145900_a.length ? field_145900_a[slot] : null;
     }
 

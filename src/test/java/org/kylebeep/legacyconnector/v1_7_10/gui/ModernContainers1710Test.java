@@ -36,8 +36,9 @@ import org.kylebeep.legacyconnector.GameForTests;
 /** {@code player.openContainer} of a 1.7.10 mod while one of the game's windows is open. */
 class ModernContainers1710Test {
     @BeforeAll
-    static void boot() {
+    static void boot() throws Exception {
         GameForTests.boot();
+        org.kylebeep.legacyconnector.core.data.TestComponents.bindLegacyMeta();
     }
 
     private static <T extends Container> T view(Class<T> type, AbstractContainerMenu menu, int slots) {
@@ -86,6 +87,50 @@ class ModernContainers1710Test {
             assertNull(old.getStackInSlot(1), old.getClass().getName());
             assertNull(old.decrStackSize(1, 1));
         }
+    }
+
+    /** A hopper or a furnace of the game leaves a stack of 0 in the slot it emptied; old code that had looked at the slot before finds nothing there, as in 1.7.10. */
+    @Test
+    void nothingStaysWhereTheGameTookTheLast() {
+        var chest = new net.minecraft.world.inventory.PlayerEnderChestContainer();
+        for (legacyconnector.v1_7_10.net.minecraft.inventory.IInventory old : List.of(ModernInventory1710.of(chest), new org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaInventoryTile(chest),
+                new legacyconnector.v1_7_10.net.minecraft.inventory.InventoryEnderChest(chest))) {
+            chest.setItem(1, new ItemStack(Items.STICK, 2));
+            assertEquals(2, old.getStackInSlot(1).mcc$count());
+            chest.removeItem(1, 2); // what a hopper does
+            assertNull(old.getStackInSlot(1), old.getClass().getName());
+            chest.setItem(1, new ItemStack(Items.COAL, 1));
+            assertEquals(1, old.getStackInSlot(1).mcc$count());
+            chest.getItem(1).shrink(1); // what a furnace does with its fuel
+            assertNull(old.getStackInSlot(1), old.getClass().getName());
+        }
+    }
+
+    /** A stack old code counts down itself stays in the slot until it is taken out: mods ask for it again and look whether its size is 0. */
+    @Test
+    void aStackOldCodeUsesUpIsStillThere() {
+        SimpleContainer chest = new SimpleContainer(3);
+        var old = ModernInventory1710.of(chest);
+        chest.setItem(1, new ItemStack(Items.STICK, 1));
+        legacyconnector.v1_7_10.net.minecraft.item.ItemStack.mcc$set$stackSize(old.getStackInSlot(1), 0);
+        assertEquals(0, old.getStackInSlot(1).mcc$count());
+        legacyconnector.v1_7_10.net.minecraft.item.ItemStack.mcc$set$stackSize(old.getStackInSlot(1), 4);
+        assertEquals(4, old.getStackInSlot(1).mcc$count());
+        chest.removeItem(1, 4);
+        assertNull(old.getStackInSlot(1));
+    }
+
+    /** The player's slots: one the game used up is empty, the held stack is still there for the use that is going on. */
+    @Test
+    void aSlotOfThePlayerTheGameUsedUpIsEmpty() {
+        var old = new legacyconnector.v1_7_10.net.minecraft.entity.player.InventoryPlayer(null);
+        for (int slot : new int[] {0, 5}) {
+            old.setInventorySlotContents(slot, legacyconnector.v1_7_10.net.minecraft.item.ItemStack.mcc$wrap(new ItemStack(Items.STICK, 1)));
+            legacyconnector.v1_7_10.net.minecraft.item.ItemStack.mcc$toModern(old.getStackInSlot(slot)).shrink(1);
+        }
+        assertEquals(0, old.getStackInSlot(0).mcc$count());
+        assertNull(old.getStackInSlot(5));
+        assertNull(legacyconnector.v1_7_10.net.minecraft.entity.player.InventoryPlayer.mcc$get$mainInventory(old)[5]);
     }
 
     /** A player object without a world: the furnace's menu asks its player for one. */

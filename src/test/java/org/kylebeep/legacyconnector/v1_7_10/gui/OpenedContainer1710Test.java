@@ -70,6 +70,7 @@ class OpenedContainer1710Test {
     }
 
     private final List<String> asked = new ArrayList<>();
+    private boolean refuses;
 
     private final class Asking extends Slot {
         final int limit;
@@ -88,7 +89,7 @@ class OpenedContainer1710Test {
         @Override
         public boolean isItemValid(ItemStack stack) {
             asked.add("valid");
-            return true;
+            return !refuses;
         }
 
         @Override
@@ -257,5 +258,72 @@ class OpenedContainer1710Test {
         }
         assertEquals(10, size(box.inside.getStackInSlot(0)));
         assertEquals(1, menu.getCarried().getCount());
+    }
+
+    /** The modern game does the click of a container that is not the open window; the slot still gets the whole cursor, not the part that was taken. */
+    @Test
+    void takingOntoTheSameItemGivesTheWholeCursor() {
+        player.containerMenu = new LegacyMenu(null, 8, player.getInventory(), new Box((EntityPlayer) EntityBridge.wrap(player)), null);
+        fill(0, Items.coal, 10);
+        refuses = true;
+        menu.setCarried(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COAL, 4));
+        asked.clear();
+        menu.clicked(0, 0, ClickType.PICKUP, player);
+        assertEquals(14, menu.getCarried().getCount());
+        assertEquals("pickup 14", asked.get(asked.size() - 1));
+    }
+
+    /** 1.7.10 left nothing where the game used a stack up; one old code counted down stays until that code clears the slot. */
+    @Test
+    void onlyOldCodeLeavesAStackOfNone() {
+        var chest = new net.minecraft.world.SimpleContainer(3);
+        for (legacyconnector.v1_7_10.net.minecraft.inventory.IInventory old : List.of(ModernInventory1710.of(chest),
+                new org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaInventoryTile(chest))) {
+            for (int i = 0; i < 2; i++) old.setInventorySlotContents(i, new ItemStack(Items.coal, 2, 0));
+            assertEquals(2, size(old.getStackInSlot(0)));
+            assertEquals(2, size(old.getStackInSlot(1)));
+            chest.getItem(0).shrink(2);
+            old.getStackInSlot(1).splitStack(2);
+            assertNull(old.getStackInSlot(0), old.getClass().getName());
+            org.junit.jupiter.api.Assertions.assertNotNull(old.getStackInSlot(1), old.getClass().getName());
+        }
+        var mine = player.getInventory();
+        var his = ((EntityPlayer) EntityBridge.wrap(player)).inventory;
+        mine.selected = 2;
+        for (int slot : new int[] {2, 5, 38}) {
+            mine.setItem(slot, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COAL, 1));
+            assertEquals(1, size(his.getStackInSlot(slot)));
+            mine.getItem(slot).shrink(1);
+        }
+        assertEquals(0, size(his.getStackInSlot(2)));
+        org.junit.jupiter.api.Assertions.assertNotNull(his.getCurrentItem(), "its own code may still read the item in use");
+        assertNull(his.getStackInSlot(5));
+        assertNull(his.armorItemInSlot(2));
+        ItemStack seen = ItemStack.mcc$wrap(mine.getItem(5));
+        if (seen != null) ItemStack.mcc$set$stackSize(seen, 0);
+        assertNull(his.getStackInSlot(5), "the game used it up, not the code that writes 0 to it afterwards");
+        mine.selected = 3;
+        assertNull(his.getStackInSlot(2));
+        org.junit.jupiter.api.Assertions.assertFalse(his.hasItemStack(new ItemStack(Items.coal, 1, 0)), "none of the slots has coal any more");
+        // what a hopper and a furnace do
+        chest.setItem(2, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STICK, 2));
+        for (legacyconnector.v1_7_10.net.minecraft.inventory.IInventory old : List.of(ModernInventory1710.of(chest), new org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaInventoryTile(chest))) {
+            org.junit.jupiter.api.Assertions.assertNotNull(old.getStackInSlot(2));
+        }
+        chest.removeItem(2, 2);
+        assertNull(ModernInventory1710.of(chest).getStackInSlot(2));
+    }
+
+    /** Modern code shrinks a stack of a mod's inventory itself and then says that the container changed. */
+    @Test
+    void theModsOwnInventoryIsEmptiedToo() {
+        var inside = new InventoryBasic("Bag", true, 2);
+        for (int i = 0; i < 2; i++) inside.setInventorySlotContents(i, new ItemStack(Items.coal, 2, 0));
+        var view = LegacyInventoryContainer.of(inside);
+        view.getItem(0).shrink(2);
+        inside.getStackInSlot(1).splitStack(2);
+        view.setChanged();
+        assertNull(inside.getStackInSlot(0));
+        org.junit.jupiter.api.Assertions.assertNotNull(inside.getStackInSlot(1), "the mod counted that one down itself");
     }
 }

@@ -34,6 +34,15 @@ public class CooldownTracker {
         modern = last;
     }
 
+    /** Another player of the game stands behind the object again: its table takes what cools down. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public final void mcc$entered(net.minecraft.world.item.ItemCooldowns game) {
+        if (modern == null) return;
+        ((java.util.Map) game.cooldowns).putAll(modern.cooldowns);
+        game.tickCount = modern.tickCount;
+        modern = game;
+    }
+
     private static net.minecraft.world.item.Item modernItem(Item item) {
         return org.kylebeep.legacyconnector.v1_12_2.bridge.ItemBridge1122.modern(item, 0);
     }

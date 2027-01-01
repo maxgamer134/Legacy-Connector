@@ -34,4 +34,24 @@ public final class Tools1710 {
             super(material);
         }
     }
+
+    /** Stays in the grid and wears by one; up to 3. */
+    public static class File extends Item {
+        public File() {
+            setMaxDamage(3);
+            setMaxStackSize(1);
+        }
+
+        @Override
+        public boolean hasContainerItem(legacyconnector.v1_7_10.net.minecraft.item.ItemStack stack) {
+            return true;
+        }
+
+        @Override
+        public legacyconnector.v1_7_10.net.minecraft.item.ItemStack getContainerItem(legacyconnector.v1_7_10.net.minecraft.item.ItemStack stack) {
+            var worn = stack.copy();
+            worn.setItemDamage(stack.getItemDamage() + 1);
+            return worn;
+        }
+    }
 }

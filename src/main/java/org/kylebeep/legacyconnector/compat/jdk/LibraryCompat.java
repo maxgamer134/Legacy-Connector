@@ -231,6 +231,17 @@ public final class LibraryCompat {
         return aggregator;
     }
 
+    /**
+     * Netty 4.0's {@code ByteBuf.readBytes(int)}: always a heap buffer ({@code Unpooled.buffer(length, maxCapacity)}), so {@code readBytes(n).array()} works.
+     * 4.1 asks the buffer's allocator, which prefers direct memory: no array there.
+     */
+    public static io.netty.buffer.ByteBuf readBytes(io.netty.buffer.ByteBuf buf, int length) {
+        if (length <= 0 || buf.readableBytes() < length) return buf.readBytes(length); // the empty buffer, or the exception
+        io.netty.buffer.ByteBuf out = io.netty.buffer.Unpooled.buffer(length, Math.max(length, buf.maxCapacity()));
+        buf.readBytes(out, length);
+        return out;
+    }
+
     /** Netty 4.0's {@code ByteBuf.forEachByte(ByteBufProcessor)} (4.1 takes the {@code ByteProcessor} it extends). */
     public static int forEachByte(io.netty.buffer.ByteBuf buf, io.netty.buffer.ByteBufProcessor processor) {
         return buf.forEachByte(processor);

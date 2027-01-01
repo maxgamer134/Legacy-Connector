@@ -45,7 +45,7 @@ public class InventoryBasic implements IInventory {
     @Override
     public ItemStack getStackInSlot(int slot) {
         var live = mcc$live();
-        if (live != null) return slot >= 0 && slot < live.getContainerSize() ? ItemStack.mcc$wrap(live.getItem(slot)) : null;
+        if (live != null) return slot >= 0 && slot < live.getContainerSize() ? ItemStack.mcc$inSlot(live.getItem(slot)) : null;
         return slot >= 0 && slot < inventoryContents.length ? inventoryContents[slot] : null;
     }
 

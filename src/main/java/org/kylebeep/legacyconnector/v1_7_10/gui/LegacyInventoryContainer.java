@@ -90,9 +90,18 @@ public final class LegacyInventoryContainer implements net.minecraft.world.World
         return inv == null ? 64 : inv.getInventoryStackLimit();
     }
 
+    /**
+     * The modern game and modern mods take from a stack itself and then say that the container changed, where old code asked for {@code decrStackSize}. That put
+     * nothing into a slot it emptied; the mod's own inventory would still hold a stack of 0.
+     */
     @Override
     public void setChanged() {
-        if (inv != null) inv.markDirty();
+        if (inv == null) return;
+        for (int i = 0, n = inv.getSizeInventory(); i < n; i++) {
+            ItemStack there = inv.getStackInSlot(i);
+            if (there != null && there.mcc$usedUpByGame()) inv.setInventorySlotContents(i, null);
+        }
+        inv.markDirty();
     }
 
     @Override

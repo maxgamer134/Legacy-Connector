@@ -52,7 +52,7 @@ public class InventoryCrafting implements IInventory {
     @Override
     public ItemStack getStackInSlot(int slot) {
         if (slot < 0 || slot >= getSizeInventory()) return null;
-        return stackList != null ? stackList[slot] : ItemStack.mcc$wrap(mcc$grid.getItem(slot));
+        return stackList != null ? stackList[slot] : ItemStack.mcc$inSlot(mcc$grid.getItem(slot));
     }
 
     public ItemStack getStackInRowAndColumn(int row, int column) {

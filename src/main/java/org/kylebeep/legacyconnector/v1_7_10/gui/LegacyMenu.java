@@ -115,6 +115,28 @@ public class LegacyMenu extends AbstractContainerMenu {
         return stack != net.minecraft.world.item.ItemStack.EMPTY && stack.isEmpty();
     }
 
+    /** The click the modern game runs now; null outside of one. */
+    private ClickType running;
+
+    private void mcc$clicked(int slotId, int button, ClickType type, Player player) {
+        ClickType outer = running;
+        running = type;
+        try {
+            super.clicked(slotId, button, type, player);
+        } finally {
+            running = outer;
+        }
+    }
+
+    /**
+     * What a slot's {@code onPickupFromSlot} gets for a stack the modern click took. 1.7.10's slotClick: a plain click gave the stack on the cursor, which has the
+     * taken items by then; a double click gave a stack that was counted onto the cursor already, so what the mod did to it changed nothing.
+     */
+    net.minecraft.world.item.ItemStack mcc$given(net.minecraft.world.item.ItemStack taken) {
+        if (running == ClickType.PICKUP && !getCarried().isEmpty()) return getCarried();
+        return running == ClickType.PICKUP_ALL ? taken.copy() : taken;
+    }
+
     /** The button of a modern swap with the offhand (the swap-hands key over a slot). */
     static final int OFFHAND_SWAP_BUTTON = 40;
 
@@ -126,7 +148,7 @@ public class LegacyMenu extends AbstractContainerMenu {
                 && slot.isAm2SpellBook() && swapAm2SpellBook(slot, button, type, player)) return;
         if (legacy instanceof ModernMenuView1710 || inSlotClick || mustRunModern(preDragEra, type)) {
             if (type == ClickType.QUICK_MOVE && legacyQuickMove(slotId, button, player)) return;
-            super.clicked(slotId, button, type, player);
+            mcc$clicked(slotId, button, type, player);
             return;
         }
         inSlotClick = true;
@@ -259,7 +281,7 @@ public class LegacyMenu extends AbstractContainerMenu {
         if (mcc$runsOldClicks()) return mode == 0 && (button == 0 || button == 1) && stackedOn(slotId, button);
         if (mode == 1 && legacyQuickMove(slotId, button, player)) return true;
         var types = ClickType.values();
-        super.clicked(slotId, button, mode >= 0 && mode < types.length ? types[mode] : ClickType.PICKUP, player);
+        mcc$clicked(slotId, button, mode >= 0 && mode < types.length ? types[mode] : ClickType.PICKUP, player);
         return true;
     }
 
