@@ -138,3 +138,6 @@ unreadchunk1144-land
 unreadchunk1122-seals
 tinkers1122-classic
 jojo1165-playeranim
+hammerlib1165-language-file
+vampirism1165-minion-inventory
+bloodmagic1165-early-sprites

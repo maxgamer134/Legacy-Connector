@@ -714,6 +714,17 @@ Suite `mc1161` (server: 8 mods load, blocks placed), client scenario `mc1161-con
   ids (`func_`/`field_`, already Mojang names after A1) and many-to-one guesses (removed `ElementType` constants paired with `LAYER`) are dropped.
   109 Forge 36 classes have no Forge 37 counterpart (the script's "gone" list); the ones mods use are hand rows or stand-ins.
 
+### Values old code takes for something else (2027-01-01)
+
+- **A resource can be closed** (1.13.2 to 1.18.2): `Resource` is a `Closeable` again for a mod that puts it in a list of things to close; closing it does nothing, as
+  1.21.1 opens a stream only when one is asked for (`ResourceCloseable1182Mixin`). HammerLib's language file is read through such a list.
+- **A command's item filters stacks** (to 1.20.1): `ItemInput` was a predicate: the same item, and everything its tag says is in the stack's. Calls of `test` and
+  places that take a predicate get that answer (`Round13Compat.testItemInput`). Vampirism's `modifyMinionInventory ... remove` ended in an error.
+- **A registry as a codec** (1.16 to 1.17.1, `RegistryCodec1165Pass`): a registry held or passed where a codec goes; 1.17.1 mods get it too.
+- **A text as the list of its parts** (1.13.2 to 1.15.2): a text handed over as an `Iterable` gives its parts.
+- **A sprite asked for before the atlas is stitched** (to 1.20.1): the answer in `TextureStitchEvent.Pre` of the first load is null, as it was, and no error that ends the
+  mod's handler. Blood Magic asks that way.
+
 ## Link numbers (ATM 6, 350 jars with code)
 
 Offline link check: `./gradlew gap1165 -Pgap.translate=true -PgapJars=<ATM 6 jars> -PtargetJars=@<list> -PgapReport=<report>`. "Link" = no

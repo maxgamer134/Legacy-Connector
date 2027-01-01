@@ -74,10 +74,17 @@ public final class BakeTextures {
      * {@code atlas.getSprite(name)}: during a bake handler, the bake's sprite of that atlas (IE's wire feedthroughs look their texture up through
      * {@code getModelManager().getAtlas(blocks)} in the bake event, before 1.21.1 installs the atlas); the atlas's own otherwise. A null name is the
      * missing sprite, as 1.16's atlas answered it (a hash map lookup that found nothing; a mod asks for {@code getSprite(null)} to get the missing
-     * sprite to compare quads with): 1.21.1's atlas keeps its sprites in an immutable map, which throws on a null key.
+     * sprite to compare quads with): 1.21.1's atlas keeps its sprites in an immutable map, which throws on a null key. An atlas that was not stitched yet
+     * answered null up to 1.20.1; 1.21.1's throws.
      */
     public static TextureAtlasSprite atlasSprite(net.minecraft.client.renderer.texture.TextureAtlas atlas, net.minecraft.resources.ResourceLocation name) {
-        return atlasSprite(atlas.location(), name, atlas::getSprite);
+        return atlasSprite(atlas.location(), name, n -> {
+            try {
+                return atlas.getSprite(n);
+            } catch (IllegalStateException notStitched) {
+                return null;
+            }
+        });
     }
 
     static TextureAtlasSprite atlasSprite(net.minecraft.resources.ResourceLocation atlas, net.minecraft.resources.ResourceLocation name,

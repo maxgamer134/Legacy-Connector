@@ -3676,3 +3676,6 @@ net/minecraft/world/level/block/entity/PotDecorations	sorted	()Ljava/util/stream
 net/minecraft/network/chat/HoverEvent	serialize	()Lcom/google/gson/JsonObject;	DroppedMembers1201	hoverToJson	-
 # 1.21 removed the "super secret settings" shader cycle
 net/minecraft/client/renderer/GameRenderer	cycleEffect	()V	SuperSecretClient1201	cycleEffect	-
+
+# up to 1.20.1 a sprite lookup on an atlas not stitched yet answered null (TextureStitchEvent.Pre); 1.20.2 throws
+net/minecraft/client/renderer/texture/TextureAtlas	getSprite	(Lnet/minecraft/resources/ResourceLocation;)Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;	org/kylebeep/legacyconnector/v1_19_2/migrate/ClientGaps1192	getSprite	-
