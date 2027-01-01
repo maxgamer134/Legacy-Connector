@@ -3,7 +3,7 @@
 # judge: furnaces between glass walls; items lie in the second pen after the mod is back.
 mods: 1.12.2 enderutilities-1.12.2-0.7.15.jar
 mods: 1.12.2 CodeChickenLib-1.12.2-3.2.3.358-universal.jar
-mods: 1.12.2 ForgeMultipart-1.12.2-2.6.2.83-universal
+mods: 1.12.2 ForgeMultipart-1.12.2-2.6.2.83-universal.jar
 world: minecraft:flat
 failures: all
 cmd /difficulty peaceful
