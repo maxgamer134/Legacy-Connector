@@ -1,8 +1,4 @@
-# Two 1.12.2 mods whose mixins run at the end of a method the game or Forge has once. Rechiseled reads its chiseling recipes at the end of Forge's
-# GameData.fireRegistryEvents and sends them to a player who joins, right before the held slot is told: its window offers the variants of stone and a click turns the stones in it into another block. JourneyMap makes its block
-# colours again at the end of Minecraft.loadWorld.
-# judge: window: stone in the large slot and many variants in the list; changed: another variant in the large slot; placed: that block on the grass. The small
-# map at the top right shows green ground and the grey stone floor.
+# Where Rechiseled's recipes get lost on the way to the client (a look, not a check).
 mods: 1.12.2 rechiseled-1.3.0
 mods: 1.12.2 supermartijn642corelib
 mods: 1.12.2 supermartijn642configlib
@@ -11,38 +7,17 @@ mods: 1.12.2 !mixinbooter
 mods: 1.12.2 journeymap-forge-1.12.2
 world: minecraft:flat
 failures: all
-cmd /gamerule doMobSpawning false
-cmd /gamerule doDaylightCycle false
-cmd /time set 6000
 cmd /gamemode creative @s
-cmd /clear @s
-cmd /fill -12 -61 8 12 -61 16 minecraft:stone
-cmd /tp @s 0.5 -60 0.5 0 -40
-slot 0
-cmd /item replace entity @s hotbar.0 with rechiseled:chisel 1
-cmd /item replace entity @s hotbar.1 with minecraft:stone 16
 wait 40
-expect ^recipes true true$ :: (function(){var M=Java.type('com.supermartijn642.rechiseled.chiseling.ChiselingRecipeManagerImpl');var n=function(client){try{return ''+(M.get(client).getAllRecipes().size()>20);}catch(e){return 'none';}};return 'recipes '+n(false)+' '+n(true);})()
-expect ^places true true$ :: (function(){var L=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodSitesLimits1122').REGISTRIES_POSTED,C=Java.type('org.kylebeep.legacyconnector.v1_12_2.client.CoremodClientTicks1122').WORLD_SET;return 'places '+(L.active()&&L.failureCount()==0)+' '+(C.active()&&C.failureCount()==0);})()
-use
+js LCM=Java.type('com.supermartijn642.rechiseled.chiseling.ChiselingRecipeManagerImpl'); LCN=function(c){try{return ''+LCM.get(c).getAllRecipes().size();}catch(e){return 'none';}}; 'ready'
+expect ^held true true 0$ :: (function(){var H=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesJoin').HELD_1122;return 'held '+H.listed()+' '+H.active()+' '+H.failureCount();})()
+expect ^recipes \d+ \d+$ :: 'recipes '+LCN(false)+' '+LCN(true)
+expect ^never$ :: (function(){var L=Java.type('java.nio.file.Files').readAllLines(Java.type('java.nio.file.Path').of('logs/latest.log')),o='';for(var i=0;i<L.size();i++){var s=''+L.get(i);if(/Legacy message|hook.*fail|joins|PlayerList|chiseling recipe|InternalPacket|Packet.*(fail|threw)|CoremodSites|logged in with/i.test(s)&&!/Failed to load model/.test(s))o+=' | '+s.substring(0,400);}return 'log'+o.substring(0,6000);})()
+js (function(){LCS='not asked';var S=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesJoin');server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);LCS='answered '+S.beforeHeld(p.connection.getConnection(),p);}catch(e){LCS='threw '+e;}});return LCS;})()
 wait 20
-js (function(){LCIN=function(){var i=mc.player.containerMenu.slots.get(0).getItem();return 'in the window '+i.getCount()+' '+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(i.getItem());};LCMOVE=function(what){mc.executeBlocking(function(){var m=mc.player.containerMenu,n=-1;for(var i=0;i<m.slots.size();i++){var t=m.slots.get(i).getItem();if(n<0&&!t.isEmpty()&&(what==null?i==0:Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(t.getItem()).toString()==what))n=i;}if(n>=0)mc.gameMode.handleInventoryMouseClick(m.containerId,n,0,Java.type('net.minecraft.world.inventory.ClickType').QUICK_MOVE,mc.player);});return 'moved';};LCMOVE('minecraft:stone');return 'ready';})()
+expect ^never$ :: 'place asked again: '+LCS+', recipes '+LCN(false)+' '+LCN(true)+', failures '+Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesJoin').HELD_1122.failureCount()
+js (function(){LCS='not asked';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),P=Java.type('com.supermartijn642.rechiseled.chiseling.PacketUpdateChiselingRecipes');var v=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122').wrap(p);Java.type('com.supermartijn642.rechiseled.Rechiseled').CHANNEL.sendToPlayer(v,new P(LCM.get(false).getAllRecipes()));LCS='sent';}catch(e){LCS='threw '+e;}});return LCS;})()
 wait 20
-expect ^in the window 16 minecraft:stone$ :: LCIN()
-shot chisel-recipes1122-window
-js mc.executeBlocking(function(){var s=mc.screen,x=s.getGuiLeft()+9+2*20+10,y=s.getGuiTop()+34+11;s.mouseMoved(x,y);s.mouseClicked(x,y,0);s.mouseReleased(x,y,0);})
-wait 20
-expect ^in the window 16 (?!minecraft:stone$)\S+$ :: LCIN()
-shot chisel-recipes1122-changed
-js LCID=String(LCIN()).split(' ')[4]; LCMOVE(null)
-wait 20
-js mc.setScreen(null); mc.player.closeContainer()
-cmd /tp @s 0.5 -60 0.5 0 35
-js (function(){var inv=mc.player.getInventory();for(var i=0;i<9;i++)if(Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(inv.getItem(i).getItem()).toString()==LCID)inv.selected=i;return LCID+' in hand '+inv.selected;})()
-wait 10
-useat 0 -61 3
-wait 20
-expect ^placed true$ :: (function(){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries'),b=server.overworld().getBlockState(new (Java.type('net.minecraft.core.BlockPos'))(0,-60,3)).getBlock();return 'placed '+(R.ITEM.getKey(b.asItem()).toString()==LCID);})()
-shot chisel-recipes1122-placed
-logabsent VerifyError
-logabsent NoSuchMethodError
+expect ^never$ :: 'sent by hand: '+LCS+', recipes '+LCN(false)+' '+LCN(true)
+expect ^never$ :: (function(){try{var B=Java.type('legacyconnector.v1_12_2.net.minecraft.network.PacketBuffer'),P=Java.type('com.supermartijn642.rechiseled.chiseling.PacketUpdateChiselingRecipes');var b=new B(Java.type('io.netty.buffer.Unpooled').buffer());new P(LCM.get(false).getAllRecipes()).write(b);var n=b.readableBytes();var q=new P();q.read(b);return 'bytes '+n+' left '+b.readableBytes();}catch(e){var s=''+e;if(e.getStackTrace)for(var i=0;i<8;i++)s+=' < '+e.getStackTrace()[i];return 'write or read threw '+s;}})()
+expect ^never$ :: (function(){var L=Java.type('java.nio.file.Files').readAllLines(Java.type('java.nio.file.Path').of('logs/latest.log')),o='',on=0;for(var i=0;i<L.size();i++){var s=''+L.get(i);if(/Legacy message|hook.*fail|chiseling recipe|InternalPacket|CoremodSites/i.test(s)&&!/Failed to load model/.test(s))on=14;if(on-->0)o+=' | '+s.substring(0,260);}return 'log'+o.substring(0,9000);})()
