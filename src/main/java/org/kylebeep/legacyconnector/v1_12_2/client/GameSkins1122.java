@@ -7,8 +7,6 @@ import java.util.WeakHashMap;
 import java.util.function.Function;
 import legacyconnector.v1_12_2.net.minecraft.client.renderer.ThreadDownloadImageData;
 import net.minecraft.client.renderer.texture.AbstractTexture;
-import net.minecraft.client.renderer.texture.HttpTexture;
-import org.kylebeep.legacyconnector.mixin.HttpTextureLegacySkinAccess;
 
 /**
  * Skins the game downloads, as 1.12.2's texture manager handed them out: a {@link ThreadDownloadImageData} whose image is not there until the download is
@@ -18,13 +16,19 @@ import org.kylebeep.legacyconnector.mixin.HttpTextureLegacySkinAccess;
 public final class GameSkins1122 {
     private GameSkins1122() {}
 
+    /** A texture the game downloads (its {@code HttpTexture}). */
+    public interface Download {
+        /** Whether the downloaded picture is there; before, the texture holds the default skin. */
+        boolean legacyconnector$arrived();
+    }
+
     private record Waiting(Skin skin, Function<AbstractTexture, BufferedImage> pixels) {}
 
     private static final Map<AbstractTexture, Waiting> WAITING = Collections.synchronizedMap(new WeakHashMap<>());
 
     /** The legacy object of a skin; null when its picture cannot be read. {@code pixels} reads what a texture holds. */
     public static ThreadDownloadImageData of(AbstractTexture texture, Function<AbstractTexture, BufferedImage> pixels) {
-        return of(texture, pixels, !(texture instanceof HttpTexture) || ((HttpTextureLegacySkinAccess) texture).legacyconnector$uploaded());
+        return of(texture, pixels, !(texture instanceof Download download) || download.legacyconnector$arrived());
     }
 
     static ThreadDownloadImageData of(AbstractTexture texture, Function<AbstractTexture, BufferedImage> pixels, boolean there) {

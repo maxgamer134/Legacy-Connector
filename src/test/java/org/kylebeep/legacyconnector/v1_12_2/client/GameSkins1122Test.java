@@ -45,6 +45,29 @@ class GameSkins1122Test {
         assertSame(own, image(skin), "in the object the mod has");
     }
 
+    /** The texture as the mixin makes it. */
+    private static final class Downloading extends HttpTexture implements GameSkins1122.Download {
+        boolean arrived;
+
+        Downloading() {
+            super(null, "nowhere", ResourceLocation.withDefaultNamespace("missingno"), true, null);
+        }
+
+        @Override
+        public boolean legacyconnector$arrived() {
+            return arrived;
+        }
+    }
+
+    @Test
+    void theTextureSaysWhetherItsPictureIsThere() throws ReflectiveOperationException {
+        BufferedImage picture = new BufferedImage(64, 64, BufferedImage.TYPE_INT_ARGB);
+        Downloading texture = new Downloading();
+        assertNull(image(GameSkins1122.of(texture, t -> picture)));
+        texture.arrived = true;
+        assertSame(picture, image(GameSkins1122.of(texture, t -> picture)));
+    }
+
     @Test
     void aSkinThatIsThereIsReadAtOnce() throws ReflectiveOperationException {
         BufferedImage own = new BufferedImage(64, 64, BufferedImage.TYPE_INT_ARGB);
