@@ -10,7 +10,9 @@ import legacyconnector.v1_7_10.net.minecraft.util.IIcon;
 
 /** Sandstone (1.7.10 {@code BlockSandStone}): metadata 0 plain, 1 chiseled, 2 smooth; one top and one bottom texture for all three. */
 public class BlockSandStone extends Block {
-    public static final String[] field_150157_a = {"normal", "carved", "smooth"};
+    /** What the kinds are called, and what their textures are. */
+    public static final String[] field_150157_a = {"default", "chiseled", "smooth"};
+    private static final String[] field_150156_b = {"normal", "carved", "smooth"};
     private IIcon[] field_150158_M;
     private IIcon field_150159_N;
     private IIcon field_150160_O;
@@ -54,8 +56,8 @@ public class BlockSandStone extends Block {
 
     @Override
     public void registerBlockIcons(IIconRegister register) {
-        field_150158_M = new IIcon[field_150157_a.length];
-        for (int i = 0; i < field_150158_M.length; i++) field_150158_M[i] = register.registerIcon(getTextureName() + "_" + field_150157_a[i]);
+        field_150158_M = new IIcon[field_150156_b.length];
+        for (int i = 0; i < field_150158_M.length; i++) field_150158_M[i] = register.registerIcon(getTextureName() + "_" + field_150156_b[i]);
         field_150159_N = register.registerIcon(getTextureName() + "_top");
         field_150160_O = register.registerIcon(getTextureName() + "_bottom");
     }

@@ -49,6 +49,7 @@ public final class Numbers1710 implements SavedNumbers.Lane {
         IdCache.invalidate();
         // Forge's own answer to its event, before the mods'
         legacyconnector.v1_7_10.net.minecraftforge.oredict.OreDictionary.rebakeMap();
+        legacyconnector.v1_7_10.net.minecraft.stats.StatList.mcc$fill();
         if (!tell) return;
         Map<String, Integer[]> moved = new HashMap<>();
         if (tables != null) {

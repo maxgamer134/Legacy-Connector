@@ -641,6 +641,7 @@ public final class Platform1710 implements LegacyPlatform {
         step("the coremods' mob hooks", () -> org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesMobs.afterPostInit()); // coremod hooks that add eggs or change effect amounts
         step("the mobs registered by name only", () -> org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHosts.registerMapped());
         step("the spawn eggs", () -> org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHosts.registerMissingEggs());
+        step("the statistics per block and item", () -> legacyconnector.v1_7_10.net.minecraft.stats.StatList.mcc$fill());
         step("the creative tabs", () -> CreativeTabBridge.registerTabs());
         step("the Baubles items", () -> {
             if (org.kylebeep.legacyconnector.core.NativeMods.isLoaded("curios")) {

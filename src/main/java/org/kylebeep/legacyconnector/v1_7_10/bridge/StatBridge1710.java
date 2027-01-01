@@ -72,33 +72,35 @@ public final class StatBridge1710 {
     }
 
     /** The modern stat a legacy stat counts in, or null. */
-    public static Stat<ResourceLocation> modern(StatBase stat) {
+    public static Stat<?> modern(StatBase stat) {
         if (stat == null || stat.statId == null) return null;
+        Stat<?> bound = stat.mcc$modern(); // the figures per block and item
+        if (bound != null) return bound;
         ResourceLocation vanilla = VANILLA.get(stat.statId);
         if (vanilla != null) return Stats.CUSTOM.get(vanilla);
         return STATS.get(stat.statId);
     }
 
     public static void award(ServerPlayer player, StatBase stat, int amount) {
-        Stat<ResourceLocation> modern = modern(stat);
+        Stat<?> modern = modern(stat);
         if (modern != null && amount != 0) player.awardStat(modern, amount);
     }
 
     /** The player's value of the stat, or -1 when it has no modern stat. */
     public static int value(ServerPlayer player, StatBase stat) {
-        Stat<ResourceLocation> modern = modern(stat);
+        Stat<?> modern = modern(stat);
         return modern == null ? -1 : player.getStats().getValue(modern);
     }
 
     /** On a client of another server: the local player's value as that server last sent it, or -1. */
     public static int clientValue(java.util.UUID player, StatBase stat) {
-        Stat<ResourceLocation> modern = modern(stat);
+        Stat<?> modern = modern(stat);
         return modern == null || !net.neoforged.fml.loading.FMLEnvironment.dist.isClient() ? -1 : Client.value(player, modern);
     }
 
     /** Loaded on a client only. */
     private static final class Client {
-        static int value(java.util.UUID id, Stat<ResourceLocation> stat) {
+        static int value(java.util.UUID id, Stat<?> stat) {
             var player = net.minecraft.client.Minecraft.getInstance().player;
             return player == null || !player.getUUID().equals(id) ? -1 : player.getStats().getValue(stat);
         }

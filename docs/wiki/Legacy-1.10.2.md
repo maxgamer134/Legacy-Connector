@@ -29,6 +29,7 @@ The rule chosen: **inside a 1.10.2 mod, empty is null. Inside the shim, empty is
 | a call into the shim that returns `ItemStack` | `out`: null stays null, `EMPTY` and a zero-size stack become null |
 | a call between the mod's own methods that returns `ItemStack` | `own`: only `EMPTY` becomes null. A stack of size 0 the mod made keeps its item, as up to 1.10.2 (Storage Drawers keeps one as the kind of thing a drawer holds) |
 | `getItem`, `copy`, `splitStack`, `isItemEqual`, `areItemsEqual`, `areItemStackTagsEqual`, `areItemStacksEqual`, `OreDictionary.getOreIDs` | call redirects that answer for a stack of size 0 by its item, as up to 1.10.2 |
+| the other questions to a stack (`getMetadata`, `hasTagCompound`, `getDisplayName` and more) | the same: a used-up stack still answers as the item it was. 1.11 and 1.12.2 mods get air |
 | a call into the shim that returns an `Item` | `noAir`: the air item becomes null (1.11 added it) |
 | a call that returns `ActionResult` | `outResult`: the same for the stack the result carries |
 | the `ItemStack` arguments of a call into the shim (the owner is a shim class, or the first class up the hierarchy that declares the method is) | `in`: null becomes `EMPTY`. Calls between the mod's own classes pass the values as they are |

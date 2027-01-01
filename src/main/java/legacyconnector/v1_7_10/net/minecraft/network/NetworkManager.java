@@ -90,7 +90,7 @@ public class NetworkManager {
     }
 
     public boolean isChannelOpen() {
-        return mcc$connection == null || mcc$connection.isConnected();
+        return mcc$connection != null && mcc$connection.isConnected();
     }
 
     public java.net.SocketAddress getSocketAddress() {

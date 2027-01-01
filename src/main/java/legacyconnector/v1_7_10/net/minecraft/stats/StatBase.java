@@ -13,6 +13,7 @@ public class StatBase {
     public boolean isIndependent;
     private final IStatType type;
     private Class<?> field_150956_d;
+    private java.util.function.Supplier<net.minecraft.stats.Stat<?>> mcc$modern;
 
     public static final NumberFormat numberFormat = NumberFormat.getIntegerInstance(java.util.Locale.US);
     public static final DecimalFormat decimalFormat = new DecimalFormat("########0.00");
@@ -36,6 +37,17 @@ public class StatBase {
         this(id, name, simpleStatType);
     }
 
+    /** Counts in this modern statistic (looked up when asked). */
+    public StatBase mcc$bind(java.util.function.Supplier<net.minecraft.stats.Stat<?>> modern) {
+        this.mcc$modern = modern;
+        return this;
+    }
+
+    /** What {@link #mcc$bind} gave, or null. */
+    public net.minecraft.stats.Stat<?> mcc$modern() {
+        return mcc$modern == null ? null : mcc$modern.get();
+    }
+
     public StatBase initIndependentStat() {
         this.isIndependent = true;
         return this;
@@ -57,9 +69,14 @@ public class StatBase {
     }
 
     /** A copy of the name, grey and with the stat's tooltip. */
+    protected IChatComponent mcc$plainName() {
+        return statName;
+    }
+
     public IChatComponent getStatName() {
-        if (statName == null) return null;
-        IChatComponent name = statName.createCopy();
+        IChatComponent plain = mcc$plainName();
+        if (plain == null) return null;
+        IChatComponent name = plain.createCopy();
         name.getChatStyle().setColor(legacyconnector.v1_7_10.net.minecraft.util.EnumChatFormatting.GRAY);
         name.getChatStyle().setChatHoverEvent(new legacyconnector.v1_7_10.net.minecraft.event.HoverEvent(
                 legacyconnector.v1_7_10.net.minecraft.event.HoverEvent.Action.SHOW_ACHIEVEMENT, new legacyconnector.v1_7_10.net.minecraft.util.ChatComponentText(statId)));

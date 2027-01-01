@@ -7,6 +7,7 @@ import legacyconnector.v1_7_10.net.minecraft.world.World;
 
 /** A disc of clay under shallow water; the decorator's {@code clayGen}. */
 public class WorldGenClay extends WorldGenerator {
+    private legacyconnector.v1_7_10.net.minecraft.block.Block field_150546_a = Blocks.clay;
     private final int numberOfBlocks;
 
     public WorldGenClay(int numberOfBlocks) {
@@ -24,7 +25,7 @@ public class WorldGenClay extends WorldGenerator {
                 if (dx * dx + dz * dz > r * r) continue;
                 for (int py = y - 1; py <= y + 1; py++) {
                     var b = world.getBlock(px, py, pz);
-                    if (b == Blocks.dirt || b == Blocks.clay) world.setBlock(px, py, pz, Blocks.clay, 0, 2);
+                    if (b == Blocks.dirt || b == Blocks.clay) world.setBlock(px, py, pz, field_150546_a, 0, 2);
                 }
             }
         }

@@ -8,7 +8,7 @@ package legacyconnector.v1_7_10.net.minecraft.block;
 public class BlockChest extends legacyconnector.v1_7_10.net.minecraft.block.BlockContainer {
     public BlockChest(org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaInfo info) {
         super(info);
-        this.chestType = "trapped_chest".equals(info.legacyName()) ? 1 : 0;
+        this.chestType = "minecraft:trapped_chest".equals(info.legacyName()) ? 1 : 0;
     }
 
     protected BlockChest(legacyconnector.v1_7_10.net.minecraft.block.material.Material material) {

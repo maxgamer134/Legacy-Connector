@@ -1024,6 +1024,7 @@ public class Item {
         private final int enchantability;
         /** Forge: repair item of mod materials. */
         public Item customCraftingMaterial = null;
+        private ItemStack repairMaterial;
 
         ToolMaterial(int harvestLevel, int maxUses, float efficiency, float damage, int enchantability) {
             this.harvestLevel = harvestLevel;
@@ -1054,15 +1055,18 @@ public class Item {
         }
 
         public ToolMaterial setRepairItem(ItemStack stack) {
-            if (customCraftingMaterial != null) throw new RuntimeException("Repair material has already been set");
+            if (repairMaterial != null || customCraftingMaterial != null) throw new RuntimeException("Can not change already set repair material");
+            if (this == WOOD || this == STONE || this == IRON || this == EMERALD || this == GOLD) throw new RuntimeException("Can not change vanilla tool repair materials");
+            repairMaterial = stack;
             customCraftingMaterial = stack.getItem();
             return this;
         }
 
-        /** The stack that repairs tools of this tier. */
+        /** The stack that repairs tools of this tier: the one that was set, else the tier's item with any damage (32767), so every kind of plank counts. */
         public ItemStack getRepairItemStack() {
+            if (repairMaterial != null) return repairMaterial;
             Item item = getBaseItemForRepair();
-            return item == null ? null : new ItemStack(item, 1, 0);
+            return item == null ? null : (repairMaterial = new ItemStack(item, 1, 32767));
         }
 
         public Item getBaseItemForRepair() {

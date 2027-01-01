@@ -226,7 +226,7 @@ public class GameRegistry {
         if (itemName == null) throw new IllegalArgumentException("The itemName cannot be null");
         Item item = ItemBridge.byName(itemName);
         if (item == null) return null;
-        ItemStack stack = new ItemStack(item, stackSize, meta);
+        ItemStack stack = new ItemStack(item, 1, meta); // FML never used the size it was given
         if (nbtString != null && !nbtString.isEmpty()) {
             legacyconnector.v1_7_10.net.minecraft.nbt.NBTBase tag;
             try {

@@ -112,13 +112,18 @@ public class Property {
         this.values = Arrays.copyOf(values, values.length);
         this.wasRead = read;
         this.isList = true;
-        this.defaultValue = "";
+        this.defaultValue = listed(values);
         this.defaultValues = Arrays.copyOf(values, values.length);
         this.validValues = validValues;
         this.langKey = langKey;
         this.minValue = String.valueOf(Integer.MIN_VALUE);
         this.maxValue = String.valueOf(Integer.MAX_VALUE);
         this.comment = "";
+    }
+
+    /** What {@code getDefault} says of a list. */
+    private static String listed(String[] values) {
+        return Arrays.stream(values).map(v -> "[" + v + "]").collect(java.util.stream.Collectors.joining(", "));
     }
 
     public boolean isDefault() {
@@ -200,8 +205,8 @@ public class Property {
     }
 
     public Property setDefaultValues(String[] v) {
-        defaultValue = "";
         defaultValues = v == null ? new String[0] : Arrays.copyOf(v, v.length); // (a mod may pass no defaults)
+        defaultValue = listed(defaultValues);
         return this;
     }
 
@@ -272,12 +277,13 @@ public class Property {
         return value;
     }
 
+    /** The value, else the default; an exception when neither is a number. */
     public int getInt() {
-        return getInt(parseInt(defaultValue, 0));
+        return isIntValue() ? Integer.parseInt(value) : Integer.parseInt(defaultValue);
     }
 
     public int getInt(int fallback) {
-        return parseInt(value, fallback);
+        return isIntValue() ? Integer.parseInt(value) : fallback;
     }
 
     public boolean isIntValue() {
@@ -318,8 +324,9 @@ public class Property {
         }
     }
 
+    /** The value, else the default; an exception when neither is a number. */
     public double getDouble() {
-        return getDouble(defaultValue.isEmpty() ? 0 : Double.parseDouble(defaultValue));
+        return isDoubleValue() ? Double.parseDouble(value) : Double.parseDouble(defaultValue);
     }
 
     public String[] getStringList() {
@@ -330,7 +337,7 @@ public class Property {
         List<Integer> out = new ArrayList<>();
         for (String s : values) {
             try {
-                out.add(Integer.parseInt(s.trim()));
+                out.add(Integer.parseInt(s));
             } catch (NumberFormatException ignored) {
             }
         }
@@ -350,7 +357,7 @@ public class Property {
 
     public boolean[] getBooleanList() {
         boolean[] out = new boolean[values.length];
-        for (int i = 0; i < values.length; i++) out[i] = Boolean.parseBoolean(values[i].trim());
+        for (int i = 0; i < values.length; i++) out[i] = Boolean.parseBoolean(values[i]);
         return out;
     }
 
@@ -363,7 +370,7 @@ public class Property {
         List<Double> out = new ArrayList<>();
         for (String s : values) {
             try {
-                out.add(Double.parseDouble(s.trim()));
+                out.add(Double.parseDouble(s));
             } catch (NumberFormatException ignored) {
             }
         }
@@ -526,14 +533,6 @@ public class Property {
 
     public Class<? extends legacyconnector.v1_7_10.cpw.mods.fml.client.config.GuiEditArrayEntries.IArrayEntry> getArrayEntryClass() {
         return arrayEntryClass;
-    }
-
-    private static int parseInt(String s, int fallback) {
-        try {
-            return Integer.parseInt(s.trim());
-        } catch (NumberFormatException | NullPointerException e) {
-            return fallback;
-        }
     }
 
     /** Forge: a single value that was read or not, with its language key. */

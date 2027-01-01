@@ -1241,6 +1241,14 @@ the one a mod was seen reading):
 - **Locked slots:** a coremod's question at the start of `Container.slotClick` or `EntityPlayer.dropItem(boolean)` is asked for every window, the
   player's inventory included, and for the drop key (`CoremodSitesClicks`).
 
+- **A used-up stack** answers as air for 1.11.2 and 1.12.2 mods (`getItem`, `getRarity`, `hasTagCompound` and more), as Minecraft did from 1.11 on. Older mods get
+  the item it was ([1.10.2](Legacy-1.10.2.md)).
+- **`splitStack` of more than there is (1.7.10), a deliberate difference:** the original answers a stack of the asked size and leaves a negative one, so items
+  come from nothing. Here it gives what there is.
+- **Statistics per block and item (1.7.10):** `StatList.mineBlockStatArray`, `objectUseStats`, `objectCraftStats` and `objectBreakStats` are filled by number
+  after the mods have loaded, and again when a world changes the numbers. They count in the modern statistics of the same block or item. Every item has a
+  "crafted" figure (the original made one for what a recipe makes), because recipes are read later here.
+
 ## Enchantments in a stack's NBT
 
 The modern ids of the mods' enchantments: [Name mappings](Name-Mappings.md#enchantments).
@@ -1803,6 +1811,9 @@ Forge let an item decide what of a stack's data a client gets. 1.21.1 sends the 
 item's own override where the network form of a stack is written (`ItemStack.OPTIONAL_STREAM_CODEC`, which every packet with a stack uses: slots,
 containers, entity data, equipment, recipes). The vanilla codec has no hook, so it is a mixin (`ItemStackShareTag1122Mixin`). Only items whose class
 declares the method are asked; every other stack costs one class lookup.
+
+A stack a mod writes into a message of its own (`PacketBuffer`, 1.7.10's `ByteBufUtils`) has the original's bytes first, so a mod that reads them by hand
+finds what it expects. What the old form cannot hold follows in our form, and both readers understand both (`SentStacks1710`, `SentStacks1122`).
 
 | Mods | Asked | Where |
 | --- | --- | --- |

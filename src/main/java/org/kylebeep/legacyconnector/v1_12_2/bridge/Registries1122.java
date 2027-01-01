@@ -1219,6 +1219,7 @@ public final class Registries1122 {
                 if (aliased != null && !aliased.equals(key)) v = find(aliased);
             }
             if (v == null && mcc$defaultKey != null) return defaultValue();
+            if (v == null && key != null && this == POTION_TYPES) return find(EMPTY); // the other registry of the game with a default
             return v == null && key != null && type == Block.class ? find(new ResourceLocation("minecraft", "air")) : v;
         }
 

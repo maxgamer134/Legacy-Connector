@@ -227,8 +227,8 @@ public class ItemTool extends Item {
 
     @Override
     public boolean getIsRepairable(ItemStack toRepair, ItemStack material) {
-        Item repair = toolMaterial.getBaseItemForRepair();
-        return repair != null && material != null && material.getItem() == repair || super.getIsRepairable(toRepair, material);
+        ItemStack repair = toolMaterial.getRepairItemStack();
+        return repair != null && legacyconnector.v1_7_10.net.minecraftforge.oredict.OreDictionary.itemMatches(repair, material, false) || super.getIsRepairable(toRepair, material);
     }
 
     /** Also in place of the class the kind of tool gives it. */

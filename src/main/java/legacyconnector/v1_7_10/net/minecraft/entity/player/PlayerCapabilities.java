@@ -17,6 +17,8 @@ public class PlayerCapabilities {
     public boolean allowEdit;
     @Deprecated
     public float walkSpeed;
+    @Deprecated
+    public float flySpeed;
 
     private final net.minecraft.world.entity.player.Player mcc$player;
 
@@ -35,6 +37,14 @@ public class PlayerCapabilities {
 
     private Abilities a() {
         return mcc$player != null ? mcc$player.getAbilities() : mcc$own;
+    }
+
+    public static float mcc$get$flySpeed(PlayerCapabilities c) {
+        return c.a().getFlyingSpeed();
+    }
+
+    public static void mcc$set$flySpeed(PlayerCapabilities c, float v) {
+        c.a().setFlyingSpeed(v);
     }
 
     public static float mcc$get$walkSpeed(PlayerCapabilities c) {
