@@ -22,3 +22,9 @@ expect ^broken true$ :: gmBreak(0)
 expect ^lies diamond=3 iron_ingot=5\.$ :: gmLies(0)
 wait 5
 shot gone1122-broken
+restart
+wait 60
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/gone-mod.js").normalize().toAbsolutePath())); gmOld=false; "loaded"
+expect ^minecraft:air nothing$ :: gmHas(0)
+expect ^minecraft:air nothing$ :: gmHas(2)
+expect ^lies diamond=3 iron_ingot=5\.$ :: gmLies(0)
