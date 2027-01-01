@@ -80,5 +80,24 @@ function ceLandSum() {
 }
 // the rider of 1.7.10 stays behind when the mount goes (at 0) and follows when he has fallen below -12, as the mod's player does it
 function ceFall() { return ceOn(function(s, p) { p.getAbilities().flying = false; p.onUpdateAbilities(); return 'falls from ' + Math.round(p.getY()) + ' in ' + p.serverLevel().dimension().location().getPath(); }); }
+// what both sides think of the player who is to fall
+function ceWhere() {
+    function side(p) {
+        var v = p.getVehicle(), m = p.getDeltaMovement(), b = p.getAbilities();
+        return p.level().dimension().location().getPath() + ' y ' + p.getY().toFixed(2) + ' moves ' + m.y.toFixed(3) + ' flying ' + b.flying + ' mayfly ' + b.mayfly + ' ground ' + p.onGround() + ' gravity ' + !p.isNoGravity() + ' noPhysics ' + p.noPhysics
+            + ' rides ' + (v == null ? 'nothing' : ceReg.getKey(v.getType()) + (v.isRemoved() ? ' (removed)' : ''));
+    }
+    return 'client ' + side(ceMc.player) + ' | server ' + ceOn(function(s, p) { return side(p); });
+}
+// the same fall without a mount, in survival if told
+function ceDrop(survival) {
+    return ceOn(function(s, p) {
+        p.stopRiding();
+        p.setGameMode(ceT('net.minecraft.world.level.GameType')[survival ? 'SURVIVAL' : 'CREATIVE']);
+        p.teleportTo(ceAether(s), 4.5, -1.0, 4.5, 0.0, 0.0);
+        p.getAbilities().flying = false; p.onUpdateAbilities();
+        return 'dropped';
+    });
+}
 function ceSave() { return ceOn(function(s) { s.saveEverything(false, true, false); return 'saved'; }); }
 'carried entity helpers'
