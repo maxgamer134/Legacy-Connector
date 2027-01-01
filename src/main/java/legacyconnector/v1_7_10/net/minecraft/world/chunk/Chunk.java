@@ -239,7 +239,10 @@ public class Chunk implements legacyconnector.v1_7_10.com.falsepattern.endlessid
     public boolean isGapLightingUpdated;
     public int queuedLightChecks = 4096;
     public long lastSaveTime;
+    /** Phantom: redirected to {@link #mcc$get$inhabitedTime}/{@link #mcc$set$inhabitedTime} (of a chunk of the world the game counts it). */
+    @Deprecated
     public long inhabitedTime;
+    private long mcc$inhabited;
 
     /** Phantom: redirected to {@link #mcc$get$storageArrays}. */
     @Deprecated
@@ -324,6 +327,19 @@ public class Chunk implements legacyconnector.v1_7_10.com.falsepattern.endlessid
         if (!modified) return;
         if (c.modern != null) c.modern.setUnsaved(true);
         c.mcc$flushBiomes();
+    }
+
+    /** How long players were in the chunk, which the game counts and saves. */
+    public static long mcc$get$inhabitedTime(Chunk c) {
+        return c.modern == null ? c.mcc$inhabited : c.mcc$source().getInhabitedTime();
+    }
+
+    /** The old game wrote every chunk at its unload, so what a mod sets here was kept; today only a marked chunk is written. */
+    public static void mcc$set$inhabitedTime(Chunk c, long time) {
+        c.mcc$inhabited = time;
+        if (c.modern == null || c.mcc$source().getInhabitedTime() == time) return;
+        c.mcc$source().setInhabitedTime(time);
+        c.modern.setUnsaved(true);
     }
 
     /** The game's mark; the chunk as the chunk source hands it out ({@code ImposterProtoChunk}) always says no. */

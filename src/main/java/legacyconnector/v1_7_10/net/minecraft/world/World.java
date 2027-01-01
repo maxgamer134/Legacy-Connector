@@ -4644,6 +4644,8 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         boolean hard = difficulty == net.minecraft.world.Difficulty.HARD;
         float f = 0.0F;
         var chunk = mcc$chunkAccess(x >> 4, z >> 4);
+        // the chunk source hands a finished chunk out wrapped, and the wrapper's own time stays 0
+        if (chunk instanceof net.minecraft.world.level.chunk.ImposterProtoChunk imposter) chunk = imposter.getWrapped();
         if (chunk != null) {
             f += clamp01(chunk.getInhabitedTime() / 3600000.0F) * (hard ? 1.0F : 0.75F);
             f += getCurrentMoonPhaseFactor() * 0.25F;
