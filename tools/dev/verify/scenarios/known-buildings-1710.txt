@@ -1,0 +1,26 @@
+# A 1.7.10 mod reads the village and temple finders out of the overworld's generator and asks for the nearest one (OpenModsLib's and Village Names' way). The old game answered
+# from the buildings laid out so far, and kept them over a restart. The game's own search lays some out first; then the finders must name exactly such a building, without a search
+# of their own, and name the same one after the world was left and opened again.
+#   NOPERF=1 tools/dev/verify-client.sh known-buildings-1710
+mods: 1.7.10 Thaumcraft-1.7.10
+mods: 1.7.10 Baubles-1.7.10
+failures: all
+world: minecraft:normal
+cmd /gamemode spectator @s
+js kJ=Java.type;kS=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(server.overworld(),server.getPlayerList().getPlayers().get(0)));}catch(e){o='error '+e;}});log.info('KNOWN '+o);return o;}; 'ready'
+js kAsk=function(l,field){var w=kJ('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(l),C=kJ('legacyconnector.v1_7_10.net.minecraft.world.gen.ChunkProviderServer'),g=C.mcc$get$currentChunkProvider(w.getChunkProvider());var f=kJ('legacyconnector.v1_7_10.net.minecraft.world.gen.ChunkProviderGenerate').class.getField(field).get(g);if(f==null)return 'no finder';var p=f.getNearestInstance(w,0,64,0);return p==null?'none known':p.chunkPosX+' '+p.chunkPosY+' '+p.chunkPosZ;}; 'ready'
+js kFile=function(){return server.getWorldPath(kJ('net.minecraft.world.level.storage.LevelResource').ROOT).resolve('known-buildings.txt');}; 'ready'
+js kLay=function(ids){return kS(function(l,p){var R=kJ('net.minecraft.core.registries.Registries').STRUCTURE,g=l.registryAccess().registryOrThrow(R),n=0;for(var i=0;i<ids.length;i++){var a=new(kJ('java.util.ArrayList'))();a.add(g.getHolderOrThrow(kJ('net.minecraft.resources.ResourceKey').create(R,kJ('net.minecraft.resources.ResourceLocation').withDefaultNamespace(ids[i]))));var at=l.getChunkSource().getGenerator().findNearestMapStructure(l,kJ('net.minecraft.core.HolderSet').direct(a),new(kJ('net.minecraft.core.BlockPos'))(0,64,0),60,false);if(at!=null)n++;}return 'LAID OUT '+n;});}; 'ready'
+js kIsOne=function(field,ids){return kS(function(l,p){var s=kAsk(l,field),q=s.split(' ');if(q.length!=3||s=='none known')return field+' '+s;var B=kJ('net.minecraft.core.BlockPos'),g=l.registryAccess().registryOrThrow(kJ('net.minecraft.core.registries.Registries').STRUCTURE),c=null;for(var x=-2;x<=2;x++)for(var z=-2;z<=2;z++){var h=l.getChunk((Number(q[0])>>4)+x,(Number(q[2])>>4)+z,kJ('net.minecraft.world.level.chunk.status.ChunkStatus').STRUCTURE_STARTS),it=h.getAllStarts().values().iterator();while(it.hasNext()){var t=it.next();if(!t.isValid())continue;var id=String(g.getKey(t.getStructure())).split(':')[1];if(ids.indexOf(id)<0)continue;var m=t.getPieces().get(0).getLocatorPosition();if(m.getX()==Number(q[0])&&m.getZ()==Number(q[2]))c=id;}}return c==null?field+' names '+s+' where none stands':field+' RIGHT '+c+' '+s;});}; 'ready'
+js kV=['village_plains','village_desert','village_savanna','village_snowy','village_taiga'];kT=['desert_pyramid','jungle_pyramid','swamp_hut']; 'ready'
+expect ^LAID OUT [1-9] :: kLay(kV)
+expect ^LAID OUT [1-9] :: kLay(kT)
+expect ^villageGenerator RIGHT :: kIsOne('villageGenerator',kV)
+expect ^scatteredFeatureGenerator RIGHT :: kIsOne('scatteredFeatureGenerator',kT)
+js kS(function(l,p){var s=kAsk(l,'villageGenerator')+'|'+kAsk(l,'scatteredFeatureGenerator');kJ('java.nio.file.Files').writeString(kFile(),s);return 'KEPT '+s;})
+restart
+js kJ=Java.type;kS=function(f){var o='not run';server.executeBlocking(function(){try{o=String(f(server.overworld(),server.getPlayerList().getPlayers().get(0)));}catch(e){o='error '+e;}});log.info('KNOWN '+o);return o;}; 'ready'
+js kAsk=function(l,field){var w=kJ('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(l),C=kJ('legacyconnector.v1_7_10.net.minecraft.world.gen.ChunkProviderServer'),g=C.mcc$get$currentChunkProvider(w.getChunkProvider());var f=kJ('legacyconnector.v1_7_10.net.minecraft.world.gen.ChunkProviderGenerate').class.getField(field).get(g);if(f==null)return 'no finder';var p=f.getNearestInstance(w,0,64,0);return p==null?'none known':p.chunkPosX+' '+p.chunkPosY+' '+p.chunkPosZ;}; 'ready'
+js kFile=function(){return server.getWorldPath(kJ('net.minecraft.world.level.storage.LevelResource').ROOT).resolve('known-buildings.txt');}; 'ready'
+expect ^SAME :: kS(function(l,p){var was=String(kJ('java.nio.file.Files').readString(kFile())),now=kAsk(l,'villageGenerator')+'|'+kAsk(l,'scatteredFeatureGenerator');return (was==now&&was.indexOf('none')<0&&was.indexOf('no finder')<0?'SAME ':'NOT THE SAME '+was+' NOW ')+now;})
+logabsent NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError
