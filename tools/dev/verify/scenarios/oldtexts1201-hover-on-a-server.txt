@@ -1,0 +1,33 @@
+# Chat texts with an item to hover over in old forms, sent by a dedicated server, which has to write them for the player: the item of 1.12.2 with its kind as a
+# damage value, and a stack of 127, which the game of today cannot write. The text must arrive and the player must stay on the server.
+# judge: the two words in the chat.
+mods: 1.20.1 appleskin-forge-mc1.20.1
+mods: 1.12.2 AutoRegLib-1.3-32
+world: minecraft:flat
+server:
+failures: all
+wait 40
+expect ^loaded true true$ :: (function(){var M=Java.type('net.neoforged.fml.ModList').get();return 'loaded '+M.isLoaded('appleskin')+' '+M.isLoaded('autoreglib');})()
+connect
+wait 100
+expect ^connected true$ :: 'connected '+(mc.getSingleplayerServer()==null&&mc.player!=null&&mc.level!=null&&mc.getConnection()!=null&&mc.getConnection().getConnection().isConnected())
+js lcShown=function(name){var r='not run';mc.executeBlocking(function(){try{var F=Java.type('net.minecraft.client.gui.components.ChatComponent').class.getDeclaredField('allMessages');F.setAccessible(true);var l=F.get(mc.gui.getChat()),o=[];for(var i=0;i<l.size();i++){var c=l.get(i).content();if(String(c.getString())!=name)continue;var h=c.getStyle().getHoverEvent(),v=h==null?null:h.getValue(Java.type('net.minecraft.network.chat.HoverEvent').Action.SHOW_ITEM);if(v==null){o.push('no item');continue;}var t=v.getItemStack();o.push(Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(t.getItem()).getPath()+' x'+t.getCount());}r=name+' '+(o.length?o[0]+' of '+o.length:'never came');}catch(e){r='error '+e;}});return r;}; 'ready'
+serverexpect ^SENT WOOL$ :: (function(){var t={text:'WOOL',hoverEvent:{action:'show_item',value:'{id:"minecraft:wool",Count:1b,Damage:14s}'}};server.executeBlocking(function(){server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),'tellraw @a '+JSON.stringify(t));});return 'SENT WOOL';})()
+wait 20
+expect ^WOOL red_wool x1 of 1$ :: lcShown('WOOL')
+expect ^connected true$ :: 'connected '+(mc.getSingleplayerServer()==null&&mc.player!=null&&mc.level!=null&&mc.getConnection()!=null&&mc.getConnection().getConnection().isConnected())
+# a stack of 127: shown as 99, and nobody loses the connection
+serverexpect ^SENT MANY$ :: (function(){var t={text:'MANY',hoverEvent:{action:'show_item',value:'{id:"minecraft:stick",Count:127b,tag:{mine:5}}'}};server.executeBlocking(function(){server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),'tellraw @a '+JSON.stringify(t));});return 'SENT MANY';})()
+wait 40
+expect ^connected true$ :: 'connected '+(mc.getSingleplayerServer()==null&&mc.player!=null&&mc.level!=null&&mc.getConnection()!=null&&mc.getConnection().getConnection().isConnected())
+expect ^MANY stick x99 of 1$ :: lcShown('MANY')
+shot oldhover-on-a-server chat
+# the server stopped and started again
+serverrestart
+wait 100
+js lcShown=function(name){var r='not run';mc.executeBlocking(function(){try{var F=Java.type('net.minecraft.client.gui.components.ChatComponent').class.getDeclaredField('allMessages');F.setAccessible(true);var l=F.get(mc.gui.getChat()),o=[];for(var i=0;i<l.size();i++){var c=l.get(i).content();if(String(c.getString())!=name)continue;var h=c.getStyle().getHoverEvent(),v=h==null?null:h.getValue(Java.type('net.minecraft.network.chat.HoverEvent').Action.SHOW_ITEM);if(v==null){o.push('no item');continue;}var t=v.getItemStack();o.push(Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(t.getItem()).getPath()+' x'+t.getCount());}r=name+' '+(o.length?o[0]+' of '+o.length:'never came');}catch(e){r='error '+e;}});return r;}; 'ready'
+serverexpect ^SENT MANY$ :: (function(){var t={text:'MANY',hoverEvent:{action:'show_item',value:'{id:"minecraft:stick",Count:127b,tag:{mine:5}}'}};server.executeBlocking(function(){server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),'tellraw @a '+JSON.stringify(t));});return 'SENT MANY';})()
+wait 40
+expect ^connected true$ :: 'connected '+(mc.getSingleplayerServer()==null&&mc.player!=null&&mc.level!=null&&mc.getConnection()!=null&&mc.getConnection().getConnection().isConnected())
+expect ^MANY stick x99 of \d+$ :: lcShown('MANY')
+logabsent EncoderException
