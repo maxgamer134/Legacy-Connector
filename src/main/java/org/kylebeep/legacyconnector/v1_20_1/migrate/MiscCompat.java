@@ -1968,7 +1968,7 @@ public final class MiscCompat {
     }
 
     public static net.minecraft.world.level.material.Fluid bucketFluid(net.minecraft.world.item.BucketItem bucket) {
-        return bucket.content;
+        return LiquidBlocks1201.fluidOf(bucket);
     }
 
     /** {@code MobEffectInstance.save(CompoundTag)}: writes the effect into the tag and returns it (1.21.1 encodes with a codec). */

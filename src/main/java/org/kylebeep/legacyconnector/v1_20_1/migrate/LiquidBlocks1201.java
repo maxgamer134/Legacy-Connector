@@ -43,6 +43,10 @@ public final class LiquidBlocks1201 {
 
     /** The argument of {@code new BucketItem(Supplier, Properties)} (stage D row, through {@code EntityCompat.bucketFluid}) and of a mob bucket. */
     public static Fluid bucketFluid(Supplier<? extends Fluid> fluid) {
+        if (fluidsPending()) { // as for a block: a supplier that remembers its first answer would keep the missing fluid
+            UNRESOLVED.set(fluid);
+            return net.minecraft.world.level.material.Fluids.WATER;
+        }
         return LiquidBlocks1201.<Fluid>resolveOr(fluid, () -> net.minecraft.world.level.material.Fluids.WATER);
     }
 
@@ -114,6 +118,20 @@ public final class LiquidBlocks1201 {
             for (Object[] p : PENDING) if (p[0] == block) return (Supplier<?>) p[1];
         }
         return () -> block.fluid;
+    }
+
+    /** {@code bucket.getFluid()}: Forge asked the supplier at each call, so a bucket that still waits asks its own; the fluid it has when that has no answer. */
+    public static Fluid fluidOf(BucketItem bucket) {
+        Supplier<?> waiting = null;
+        synchronized (PENDING) {
+            for (Object[] p : PENDING) if (p[0] == bucket) waiting = (Supplier<?>) p[1];
+        }
+        if (waiting == null) return bucket.content;
+        try {
+            return waiting.get() instanceof Fluid f ? f : bucket.content;
+        } catch (RuntimeException e) {
+            return bucket.content; // not registered yet
+        }
     }
 
     /** Writes the fluid of every waiting block and bucket whose supplier answers now; the others wait for the next call. */
