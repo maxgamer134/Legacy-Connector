@@ -1,0 +1,34 @@
+{
+ "main": [
+  "OwnWear1122MixinTest",
+  "LiveStacks1122Test",
+  "HeldGun1122Test",
+  "HeldEgg1122Test",
+  "OldStackAnswers1122Test",
+  "ItemStackTooltip1122Test",
+  "OrbMending1122Test",
+  "CraftTweakerStacks1122Test",
+  "InteractWithStack1102Test",
+  "UsedUpStacks1102Test",
+  "LostDefaults1122Test",
+  "StandInDamage1122Test",
+  "WornBaubles1122Test",
+  "ExtremeRecipesTest",
+  "StoppedServerViewsTest",
+  "RegionViewKeepsNothingTest",
+  "MobGearTest",
+  "SentStacks1122Test",
+  "*Stacks1122*"
+ ],
+ "loader": [],
+ "controls": [
+  {
+   "name": "before",
+   "patch": "tools/dev/gh-tests/control1.patch",
+   "main": [
+    "OwnWear1122MixinTest"
+   ],
+   "loader": []
+  }
+ ]
+}

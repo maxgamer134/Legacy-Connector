@@ -1,0 +1,207 @@
+diff --git a/src/main/java/legacyconnector/v1_12_2/net/minecraft/item/ItemStack.java b/src/main/java/legacyconnector/v1_12_2/net/minecraft/item/ItemStack.java
+index 247928b828..3d54620209 100644
+--- a/src/main/java/legacyconnector/v1_12_2/net/minecraft/item/ItemStack.java
++++ b/src/main/java/legacyconnector/v1_12_2/net/minecraft/item/ItemStack.java
+@@ -127,27 +127,6 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
+         this.mcc$seenStored = backing.get(org.kylebeep.legacyconnector.v1_12_2.bridge.StoredEnchantments1122.typeFor(backing));
+         this.mcc$seenBook = backing.get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT);
+         this.mcc$seenTag = stackTagCompound == null ? null : stackTagCompound.mcc$modern().copy();
+-        mcc$sawNumber(backing);
+-    }
+-
+-    /** What the modern stack said about the metadata when this view last read or wrote it: its item (the subtype) and the value beside it. */
+-    private net.minecraft.world.item.Item mcc$numberItem;
+-    private Object mcc$numberValue;
+-
+-    private void mcc$sawNumber(net.minecraft.world.item.ItemStack b) {
+-        mcc$numberItem = b.getItem();
+-        mcc$numberValue = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.numberValue(b);
+-    }
+-
+-    /**
+-     * Two views of one modern stack (the one a mod was handed, the one of the slot) were one stack in 1.12.2: what was written through the other one counts
+-     * here too. Only a change is taken over, so a number the modern stack has no place for (the wildcard) stays with the view it was set on.
+-     */
+-    private void mcc$followNumber(net.minecraft.world.item.ItemStack b) {
+-        if (b.getItem() == mcc$numberItem && java.util.Objects.equals(org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.numberValue(b), mcc$numberValue)) return;
+-        mcc$sawNumber(b);
+-        int now = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.storedNumber(item, b);
+-        if (now >= 0) itemDamage = now;
+     }
+ 
+     /** The tag as last read or written, so an unchanged tag is not written back. */
+@@ -521,7 +500,7 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
+         getItem().setDamage(this, damage);
+     }
+ 
+-    /** The stored damage/metadata value (read through to a view's modern stack). */
++    /** The stored damage/metadata value (read through to a view's modern stack for damageable items). */
+     public int mcc$rawDamage() {
+         if (item != null && item.mcc$stackView != null && getTagCompound() != null) {
+             int shown = item.mcc$stackView.damage(stackTagCompound.mcc$modern());
+@@ -529,7 +508,6 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
+         }
+         var b = mcc$backing;
+         if (b != null && (mcc$worn(b) || mcc$stackDurability())) itemDamage = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.storedDamage(b);
+-        else if (b != null && item != null && !b.isEmpty()) mcc$followNumber(b);
+         return itemDamage;
+     }
+ 
+@@ -553,10 +531,7 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
+         mcc$changed();
+         var b = mcc$backing;
+         if (b != null && (mcc$worn(b) || mcc$stackDurability())) org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.storeDamage(b, Math.max(0, damage));
+-        else if (b != null && !b.isEmpty() && item != null) {
+-            org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.followSubtype(this, b, damage);
+-            mcc$sawNumber(b);
+-        }
++        else if (b != null && !b.isEmpty() && item != null) org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.followSubtype(this, b, damage);
+     }
+ 
+     public int getMaxStackSize() {
+@@ -1103,7 +1078,6 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
+         mcc$bind(modern);
+         mcc$seenData = this; // nothing the stack holds: it is read again before the next use
+         mcc$seenPatch = null;
+-        mcc$numberItem = null;
+     }
+ 
+     /** The provider {@code Item.initCapabilities} and {@code AttachCapabilitiesEvent<ItemStack>} attach to the stack, made once per stack as Forge did. */
+@@ -1271,7 +1245,7 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
+     }
+ 
+     public boolean isItemEqual(ItemStack other) {
+-        return !other.isEmpty() && item == other.item && mcc$rawDamage() == other.mcc$rawDamage();
++        return !other.isEmpty() && item == other.item && itemDamage == other.itemDamage;
+     }
+ 
+     public static boolean areItemsEqual(ItemStack a, ItemStack b) {
+@@ -1299,13 +1273,13 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
+      * (recipes accept it), but it must not stack onto the stone one. Asked wherever stacks are compared for merging, with the tags.
+      */
+     public static boolean mcc$sameVariant(ItemStack a, ItemStack b) {
+-        return a.mcc$deepslate == b.mcc$deepslate || a.item != b.item || a.mcc$rawDamage() != b.mcc$rawDamage()
++        return a.mcc$deepslate == b.mcc$deepslate || a.item != b.item || a.itemDamage != b.itemDamage
+                 || org.kylebeep.legacyconnector.core.flatten.RecipeCallers.matching();
+     }
+ 
+     public static boolean areItemStacksEqual(ItemStack a, ItemStack b) {
+         if (a.isEmpty() && b.isEmpty()) return true;
+-        return !a.isEmpty() && !b.isEmpty() && a.stackSize == b.stackSize && a.item == b.item && a.mcc$rawDamage() == b.mcc$rawDamage() && areItemStackTagsEqual(a, b);
++        return !a.isEmpty() && !b.isEmpty() && a.stackSize == b.stackSize && a.item == b.item && a.itemDamage == b.itemDamage && areItemStackTagsEqual(a, b);
+     }
+ 
+     public String getUnlocalizedName() {
+@@ -1340,7 +1314,7 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
+         tag.setString("id", name == null ? "minecraft:air" : name.toString());
+         org.kylebeep.legacyconnector.v1_12_2.bridge.SavedItems1122.write(tag, item);
+         tag.setByte("Count", (byte) (this == EMPTY ? 1 : stackSize)); // the original's was made with 1
+-        tag.setShort("Damage", (short) mcc$rawDamage());
++        tag.setShort("Damage", (short) itemDamage);
+         if (stackTagCompound != null) tag.setTag("tag", stackTagCompound);
+         NBTTagCompound caps = mcc$capsToNbt();
+         if (caps != null) tag.setTag("ForgeCaps", caps);
+diff --git a/src/main/java/org/kylebeep/legacyconnector/v1_12_2/bridge/Stacks1122.java b/src/main/java/org/kylebeep/legacyconnector/v1_12_2/bridge/Stacks1122.java
+index ef7cde42fb..69ae0abde4 100644
+--- a/src/main/java/org/kylebeep/legacyconnector/v1_12_2/bridge/Stacks1122.java
++++ b/src/main/java/org/kylebeep/legacyconnector/v1_12_2/bridge/Stacks1122.java
+@@ -337,24 +337,20 @@ public final class Stacks1122 {
+         return backing;
+     }
+ 
++    /**
++     * A legacy mod that sets the damage of a stack of a subtype item (IC2 Classic's mower and Nano saber switch on and off that way) selects
++     * another subtype, which is another modern item: the stack the view stands for becomes that item in place (1.12 changed the stack
++     * the slot held, and the modern stack's item is final, so it goes through the accessor, as 1.7.10's ItemStack.setItem does).
++     */
+     /** The legacy-meta component type, or null while the registry is not bound (unit tests, early loading). */
+     private static net.minecraft.core.component.DataComponentType<Integer> legacyMetaType() {
+         var holder = org.kylebeep.legacyconnector.core.data.CompatComponents.LEGACY_META;
+         return holder.isBound() ? holder.get() : null;
+     }
+ 
+-    /**
+-     * A legacy mod that sets the damage of a stack of a subtype item (IC2 Classic's mower and Nano saber switch on and off that way) selects
+-     * another subtype, which is another modern item: the stack the view stands for becomes that item in place (1.12 changed the stack
+-     * the slot held, and the modern stack's item is final, so it goes through the accessor, as 1.7.10's ItemStack.setItem does).
+-     */
+     public static void followSubtype(ItemStack view, net.minecraft.world.item.ItemStack backing, int meta) {
+         Item item = view.getItem();
+-        if (item == null || item.isDamageable() || item.getMaxDamage() > 0) return;
+-        if (item.mcc$vanillaModern != null) {
+-            followVanillaSubtype(item, backing, meta);
+-            return;
+-        }
++        if (item == null || item.mcc$vanillaModern != null || item.isDamageable() || item.getMaxDamage() > 0) return;
+         var meta$ = legacyMetaType();
+         if (meta$ == null) return;
+         if (!ItemBridge1122.hasVariant(item, meta)) {
+@@ -364,51 +360,11 @@ public final class Stacks1122 {
+         }
+         backing.remove(meta$);
+         net.minecraft.world.item.Item variant = ItemBridge1122.modern(item, meta);
+-        if (variant != null && variant != backing.getItem()) become(backing, variant);
+-    }
+-
+-    /** The same for the game's own items (white wool set to 14 is red wool) and the number of a map. A value no item of today stands for changes nothing. */
+-    private static void followVanillaSubtype(Item item, net.minecraft.world.item.ItemStack backing, int meta) {
+-        if (meta < 0 || meta == Short.MAX_VALUE) return;
+-        if (backing.is(net.minecraft.world.item.Items.FILLED_MAP)) {
+-            backing.set(DataComponents.MAP_ID, new net.minecraft.world.level.saveddata.maps.MapId(meta));
+-            return;
+-        }
+-        var variant = Vanilla1122.modernVariant(item, meta);
+-        if (variant != backing.getItem() && vanillaNumber(item, variant) == meta) become(backing, variant);
+-    }
+-
+-    /** Makes a modern stack another item in place, with its own components kept. */
+-    private static void become(net.minecraft.world.item.ItemStack stack, net.minecraft.world.item.Item item) {
+-        var patch = stack.getComponentsPatch();
+-        var access = (org.kylebeep.legacyconnector.mixin.ItemStackItemAccess) (Object) stack;
+-        access.legacyconnector$setItem(item);
+-        access.legacyconnector$setComponents(net.minecraft.core.component.PatchedDataComponentMap.fromPatch(item.components(), patch));
+-    }
+-
+-    /** What a modern stack keeps beside its item that a view reads as metadata: a value no subtype stands for, or the number of a map. Null for neither. */
+-    public static Object numberValue(net.minecraft.world.item.ItemStack stack) {
+-        var type = legacyMetaType();
+-        Object value = type == null ? null : stack.get(type);
+-        return value != null ? value : stack.get(DataComponents.MAP_ID);
+-    }
+-
+-    /** The metadata a modern stack stands for as a stack of this legacy item without durability, as {@link #fromModern} reads it; -1 when it says nothing. */
+-    public static int storedNumber(Item item, net.minecraft.world.item.ItemStack stack) {
+-        if (item.isDamageable() || item.getMaxDamage() > 0 || legacyOf(stack.getItem()) != item) return -1;
+-        var type = legacyMetaType();
+-        Integer value = type == null ? null : stack.get(type);
+-        if (value != null && value > 0) return value;
+-        var map = stack.get(DataComponents.MAP_ID);
+-        if (map != null) return map.id();
+-        int variant = variantMeta(stack.getItem());
+-        return variant >= 0 ? variant : vanillaNumber(item, stack.getItem());
+-    }
+-
+-    /** The metadata under which a modern item is the legacy one, -1 when it is another item's or no subtype. */
+-    private static int vanillaNumber(Item item, net.minecraft.world.item.Item modern) {
+-        Object[] variant = Vanilla1122.legacyVariant(modern);
+-        return variant != null && variant[0] == item ? (Integer) variant[1] : -1;
++        if (variant == null || variant == backing.getItem()) return;
++        var patch = backing.getComponentsPatch();
++        var access = (org.kylebeep.legacyconnector.mixin.ItemStackItemAccess) (Object) backing;
++        access.legacyconnector$setItem(variant);
++        access.legacyconnector$setComponents(net.minecraft.core.component.PatchedDataComponentMap.fromPatch(variant.components(), patch));
+     }
+ 
+     /**
+@@ -423,7 +379,10 @@ public final class Stacks1122 {
+             if (backing.isEmpty()) return;
+             net.minecraft.world.item.ItemStack now = toModern(new ItemStack(view.getItem(), 1, view.mcc$rawDamage()));
+             if (now.isEmpty() || now.getItem() == backing.getItem()) return;
+-            become(backing, now.getItem());
++            var patch = backing.getComponentsPatch();
++            var access = (org.kylebeep.legacyconnector.mixin.ItemStackItemAccess) (Object) backing;
++            access.legacyconnector$setItem(now.getItem());
++            access.legacyconnector$setComponents(net.minecraft.core.component.PatchedDataComponentMap.fromPatch(now.getItem().components(), patch));
+             var meta = legacyMetaType();
+             if (meta != null) {
+                 Integer value = now.get(meta);
