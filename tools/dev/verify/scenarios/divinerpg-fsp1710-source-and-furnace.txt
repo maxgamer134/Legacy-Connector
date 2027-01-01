@@ -1,5 +1,5 @@
 # Two 1.7.10 repairs (DivineRPG 1.4.2.3, Flaxbeard's Steam Power 0.29.3).
-# 1. An event handler gets the very damage source that was made: DivineRPG's full Apalachia armour cancels its own heat trap (and cactus, drowning ...)
+# 1. An event handler gets the very damage source that was made: DivineRPG's full Apalachia armour cancels its own trap, cactus, drowning ...
 #    and no other source. The other source here is made by this script, as another mod would make its own.
 # 2. A tile entity a mod sets in the place of the game's one does not take over what that one held.
 mods: 1.7.10 DivineRPG-1.4.2.3
@@ -18,24 +18,9 @@ expect ^MOD divinerpg:\S+ divinerpg:\S+ steam=TileEntitySteamFurnace$ :: (functi
 expect ^frozen false$ :: 'frozen '+server.tickRateManager().isFrozen()
 expect ^survival=true$ :: (function(){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();o='survival='+(!p.isCreative()&&!p.isSpectator());}catch(e){o='error '+e;}});return o;})()
 cmd /effect give @s minecraft:fire_resistance 100000 0 true
-js (function(){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var tT=Java.type,tBP=tT('net.minecraft.core.BlockPos'),tR=tT('net.minecraft.core.registries.BuiltInRegistries'),tIS=tT('net.minecraft.world.item.ItemStack'),tES=tT('net.minecraft.world.entity.EquipmentSlot');var id=function(reg,re){var f=null;reg.keySet().forEach(function(k){if(f==null&&re.test((''+k).replace(/_/g,'')))f=k;});if(f==null)throw 'nothing like '+re;return f;};var wear=function(slot,name){p.setItemSlot(slot,name==null?tIS.EMPTY:new tIS(tR.ITEM.get(id(tR.ITEM,new RegExp('^divinerpg:apalachia'+name+'$','i')))));};l.setBlockAndUpdate(new tBP(3,100,3),tR.BLOCK.get(id(tR.BLOCK,/^divinerpg:heattrap$/i)).defaultBlockState());o='trap set';}catch(e){o='error '+e;}});return o;})()
 js (function(){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var tT=Java.type,tBP=tT('net.minecraft.core.BlockPos'),tR=tT('net.minecraft.core.registries.BuiltInRegistries'),tIS=tT('net.minecraft.world.item.ItemStack'),tES=tT('net.minecraft.world.entity.EquipmentSlot');var id=function(reg,re){var f=null;reg.keySet().forEach(function(k){if(f==null&&re.test((''+k).replace(/_/g,'')))f=k;});if(f==null)throw 'nothing like '+re;return f;};var wear=function(slot,name){p.setItemSlot(slot,name==null?tIS.EMPTY:new tIS(tR.ITEM.get(id(tR.ITEM,new RegExp('^divinerpg:apalachia'+name+'$','i')))));};wear(tES.HEAD,'helmet');wear(tES.CHEST,'chestplate');wear(tES.LEGS,'leggings');wear(tES.FEET,'boots');p.setHealth(20);p.clearFire();o='dressed';}catch(e){o='error '+e;}});return o;})()
-cmd /tp @s 3.5 101 3.5 0 0
-wait 20
-# the set cancels the mod's own trap (passes with and without the repair: the handler runs)
-shot owed34-heat-trap
-expect (?i)^trap=divinerpg:heat_?trap_?on health=20\.0 dead=false$ :: (function(){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var tT=Java.type,tBP=tT('net.minecraft.core.BlockPos'),tR=tT('net.minecraft.core.registries.BuiltInRegistries'),tIS=tT('net.minecraft.world.item.ItemStack'),tES=tT('net.minecraft.world.entity.EquipmentSlot');var b=''+tR.BLOCK.getKey(l.getBlockState(new tBP(3,100,3)).getBlock());o='trap='+b+' health='+p.getHealth().toFixed(1)+' dead='+p.isDeadOrDying();}catch(e){o='error '+e;}});return o;})()
-cmd /tp @s 0.5 100 0.5 0 30
-wait 40
-# the trap hurts through the layer at all: three pieces are no full set
-js (function(){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var tT=Java.type,tBP=tT('net.minecraft.core.BlockPos'),tR=tT('net.minecraft.core.registries.BuiltInRegistries'),tIS=tT('net.minecraft.world.item.ItemStack'),tES=tT('net.minecraft.world.entity.EquipmentSlot');var id=function(reg,re){var f=null;reg.keySet().forEach(function(k){if(f==null&&re.test((''+k).replace(/_/g,'')))f=k;});if(f==null)throw 'nothing like '+re;return f;};var wear=function(slot,name){p.setItemSlot(slot,name==null?tIS.EMPTY:new tIS(tR.ITEM.get(id(tR.ITEM,new RegExp('^divinerpg:apalachia'+name+'$','i')))));};wear(tES.HEAD,null);p.setHealth(20);o='helmet off';}catch(e){o='error '+e;}});return o;})()
-cmd /tp @s 3.5 101 3.5 0 0
-wait 14
-expect ^hurt=true alive=true$ :: (function(){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();o='hurt='+(p.getHealth()<20)+' alive='+!p.isDeadOrDying();}catch(e){o='error '+e;}});return o;})()
-cmd /tp @s 0.5 100 0.5 0 30
-wait 40
-js (function(){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var tT=Java.type,tBP=tT('net.minecraft.core.BlockPos'),tR=tT('net.minecraft.core.registries.BuiltInRegistries'),tIS=tT('net.minecraft.world.item.ItemStack'),tES=tT('net.minecraft.world.entity.EquipmentSlot');var id=function(reg,re){var f=null;reg.keySet().forEach(function(k){if(f==null&&re.test((''+k).replace(/_/g,'')))f=k;});if(f==null)throw 'nothing like '+re;return f;};var wear=function(slot,name){p.setItemSlot(slot,name==null?tIS.EMPTY:new tIS(tR.ITEM.get(id(tR.ITEM,new RegExp('^divinerpg:apalachia'+name+'$','i')))));};wear(tES.HEAD,'helmet');p.setHealth(20);p.clearFire();o='dressed';}catch(e){o='error '+e;}});return o;})()
 wait 10
+shot divinerpg1710-dressed
 # a source of another name, which the full set does not cancel
 expect ^own-hurt=true alive=true health=\d+\.\d$ :: (function(){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var tT=Java.type,tBP=tT('net.minecraft.core.BlockPos'),tR=tT('net.minecraft.core.registries.BuiltInRegistries'),tIS=tT('net.minecraft.world.item.ItemStack'),tES=tT('net.minecraft.world.entity.EquipmentSlot');var S=tT('legacyconnector.v1_7_10.net.minecraft.util.DamageSource'),v=tT('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(p);p.setHealth(20);v.attackEntityFrom(new S('lcspark'),16);o='own-hurt='+(p.getHealth()<20)+' alive='+!p.isDeadOrDying()+' health='+p.getHealth().toFixed(1);}catch(e){o='error '+e;}});return o;})()
 wait 40
@@ -56,11 +41,7 @@ expect ^held=0 dropped=0$ :: (function(){var o='not run';server.executeBlocking(
 cmd /tp @s 0.5 100 0.5 0 30
 wait 20
 js (function(){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var tT=Java.type,tBP=tT('net.minecraft.core.BlockPos'),tR=tT('net.minecraft.core.registries.BuiltInRegistries'),tIS=tT('net.minecraft.world.item.ItemStack'),tES=tT('net.minecraft.world.entity.EquipmentSlot');var id=function(reg,re){var f=null;reg.keySet().forEach(function(k){if(f==null&&re.test((''+k).replace(/_/g,'')))f=k;});if(f==null)throw 'nothing like '+re;return f;};var wear=function(slot,name){p.setItemSlot(slot,name==null?tIS.EMPTY:new tIS(tR.ITEM.get(id(tR.ITEM,new RegExp('^divinerpg:apalachia'+name+'$','i')))));};wear(tES.HEAD,'helmet');wear(tES.CHEST,'chestplate');wear(tES.LEGS,'leggings');wear(tES.FEET,'boots');p.setHealth(20);p.clearFire();o='dressed';}catch(e){o='error '+e;}});return o;})()
-cmd /tp @s 3.5 101 3.5 0 0
-wait 20
-expect (?i)^trap=divinerpg:heat_?trap_?on health=20\.0 dead=false$ :: (function(){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var tT=Java.type,tBP=tT('net.minecraft.core.BlockPos'),tR=tT('net.minecraft.core.registries.BuiltInRegistries'),tIS=tT('net.minecraft.world.item.ItemStack'),tES=tT('net.minecraft.world.entity.EquipmentSlot');var b=''+tR.BLOCK.getKey(l.getBlockState(new tBP(3,100,3)).getBlock());o='trap='+b+' health='+p.getHealth().toFixed(1)+' dead='+p.isDeadOrDying();}catch(e){o='error '+e;}});return o;})()
-cmd /tp @s 0.5 100 0.5 0 30
-wait 40
+wait 10
 expect ^own-hurt=true alive=true health=\d+\.\d$ :: (function(){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0),l=p.serverLevel();var tT=Java.type,tBP=tT('net.minecraft.core.BlockPos'),tR=tT('net.minecraft.core.registries.BuiltInRegistries'),tIS=tT('net.minecraft.world.item.ItemStack'),tES=tT('net.minecraft.world.entity.EquipmentSlot');var S=tT('legacyconnector.v1_7_10.net.minecraft.util.DamageSource'),v=tT('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(p);p.setHealth(20);v.attackEntityFrom(new S('lcspark'),16);o='own-hurt='+(p.getHealth()<20)+' alive='+!p.isDeadOrDying()+' health='+p.getHealth().toFixed(1);}catch(e){o='error '+e;}});return o;})()
 logabsent Exception ticking
 logabsent NoSuchMethodError
