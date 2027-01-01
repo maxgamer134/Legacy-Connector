@@ -113,7 +113,7 @@ public final class LegacyModPacks extends AbstractPackResources {
     public static final String CONTAINERS_ID = "legacyconnector_mod_packs";
 
     /** What one of these packs serves. */
-    private enum Kind {
+    enum Kind {
         /** Custom packs of mod containers. */
         CONTAINERS(CONTAINERS_ID, "legacy mod packs", Pack.Position.BOTTOM),
         /** Packs mods added at run time. */
@@ -147,7 +147,7 @@ public final class LegacyModPacks extends AbstractPackResources {
 
     private final Kind kind;
 
-    private LegacyModPacks(PackLocationInfo location, Kind kind) {
+    LegacyModPacks(PackLocationInfo location, Kind kind) {
         super(location);
         this.kind = kind;
     }
