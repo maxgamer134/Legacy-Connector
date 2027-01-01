@@ -1,0 +1,39 @@
+# TerraFirmaCraft (1.12.2) chooses its own world type before the create-world screen is built (InitGuiEvent.Pre, GuiCreateWorld.selectedIndex): the screen has to come up with it
+# on every tab, and the world made with the screen's own button has to be of that type, also after it was left and opened again.
+failures: all
+mods: 1.12.2 TerraFirmaCraft-MC1.12.2-1.7.23.181
+world: minecraft:flat
+wait 40
+js CW={};CW.leave=function(){mc.level.disconnect();mc.disconnect(new (Java.type("net.minecraft.client.gui.screens.GenericMessageScreen"))(Java.type("net.minecraft.network.chat.Component").literal("x")));mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.TitleScreen"))());return "left";};CW.type=function(){return "SCREEN TYPE "+mc.screen.getUiState().getWorldType().describePreset().getString();};CW.tab=function(i){new (Java.type("java.util.ArrayList"))(mc.screen.children()).forEach(function(c){if(c instanceof Java.type("net.minecraft.client.gui.components.tabs.TabNavigationBar"))c.selectTab(i,false);});return "TAB "+i;};CW.world=function(){var r="";server.executeBlocking(function(){var l=server.overworld(),g=l.getChunkSource().getGenerator();r="WORLD "+Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122").wrap(l).getWorldType().getClass().getSimpleName()+" "+(g instanceof Java.type("org.kylebeep.legacyconnector.v1_12_2.dimension.LegacyChunkGenerator1122")?g.legacyGenerator().getClass().getSimpleName():g.getClass().getSimpleName());});log.info("CW "+r);return r;};"ready"
+js CW.leave()
+expect true :: String(mc.level == null && mc.getSingleplayerServer() == null)
+wait 40
+js Java.type("net.minecraft.client.gui.screens.worldselection.CreateWorldScreen").openFresh(mc, mc.screen); "opening"
+expect within 30 ^CreateWorldScreen$ :: String(mc.screen.getClass().getSimpleName())
+wait 20
+expect (?i)^SCREEN TYPE .*(tfc|terrafirma) :: CW.type()
+shot tfc-create-game
+js CW.tab(1)
+wait 10
+expect (?i)^SCREEN TYPE .*(tfc|terrafirma) :: CW.type()
+shot tfc-create-world
+js CW.tab(2)
+wait 10
+shot tfc-create-more
+js CW.tab(0)
+wait 10
+expect (?i)^SCREEN TYPE .*(tfc|terrafirma) :: CW.type()
+js (function(){var C=Java.type("net.minecraft.network.chat.Component").translatable("selectWorld.create").getString(),r="none";new (Java.type("java.util.ArrayList"))(mc.screen.children()).forEach(function(c){if(r=="none"&&c instanceof Java.type("net.minecraft.client.gui.components.Button")&&c.getMessage().getString()==C){r="pressed";c.onPress();}});return r;})()
+expect within 55 Player :: mc.player == null ? "none" : "Player"
+wait 200
+expect ^WORLD WorldTypeTFC ChunkGenTFC$ :: CW.world()
+shot tfc-new-world
+expect ^NAME . :: "NAME "+(CW.name=String(server.getWorldPath(Java.type("net.minecraft.world.level.storage.LevelResource").ROOT).toAbsolutePath().normalize().getFileName()))
+js CW.leave()
+expect true :: String(mc.level == null && mc.getSingleplayerServer() == null)
+wait 40
+js mc.createWorldOpenFlows().openWorld(CW.name, function () { mc.setScreen(new (Java.type("net.minecraft.client.gui.screens.TitleScreen"))()); })
+expect within 55 Player :: mc.player == null ? "none" : "Player"
+wait 100
+expect ^WORLD WorldTypeTFC ChunkGenTFC$ :: CW.world()
+shot tfc-reopened
