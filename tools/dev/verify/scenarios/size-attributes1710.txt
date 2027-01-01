@@ -2,6 +2,7 @@
 # the client, exactly, holds while sneaking (1.7.10: the same size in every pose), goes away with the default size, and is not saved. A zombie's too, whose
 # size follows the pose (1.12.2). /attribute scales the hitbox alone. No Pehkui installed. The last part: Fisk's own giant size on both sides, on and off.
 mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
+web: raw.githubusercontent.com
 cmd /fill -4 148 -4 4 148 8 minecraft:stone
 cmd /tp @s 0.5 149 0.5 0 0
 cmd /difficulty normal

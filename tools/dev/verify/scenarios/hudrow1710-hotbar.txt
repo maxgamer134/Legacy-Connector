@@ -5,6 +5,7 @@
 # the bottom edge (hearts end at 39): without armour it lies in the armour row (41..49), with armour one row higher (51..59), above the icons, and a
 # player without the suit has none. Judge the shots: the bar covers neither the hearts nor the armour icons.
 mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
+web: raw.githubusercontent.com
 cmd /fill -4 148 -4 4 148 4 minecraft:stone
 cmd /time set 6000
 cmd /gamerule doDaylightCycle false
