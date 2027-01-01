@@ -1,0 +1,7 @@
+{"suite": "answers1122-client",
+ "jars": [
+  {"line": ["1.12.2", "supermartijn642s-core-lib"], "file": "supermartijn642s-core-lib.jar", "project": "rOUBggPv", "version": "ZIFu2l0m", "size": 692061, "sha1": "bbab2769123b4dc7cdac451c7f2864bc8cdd423f", "sha512": "0c6a898d4047110e2e28642ba87426904d1604c28225d05b74467e83bb3c54fd4d98ab5cac85b23757ef7f0475322563257d4e7aec1690e4e53ee58787f30f3b", "url": "https://cdn.modrinth.com/data/rOUBggPv/versions/ZIFu2l0m/supermartijn642corelib-1.1.30-forge-mc1.12.jar"},
+  {"line": ["1.12.2", "wormhole"], "file": "wormhole.jar", "project": "6nHZTTjQ", "version": "g1JJgfQT", "size": 1324847, "sha1": "4eb53f6435e9c0bbdbe545d5eab2b8446c11794d", "sha512": "f3d1c9e0942de00c9af431cafa91192d688bc713f1d58dcc6514a639491e957f8dd8d46840c79a41ef2fa1c652e3d929946d5772a0e1f7b572691c6481300e07", "url": "https://cdn.modrinth.com/data/6nHZTTjQ/versions/g1JJgfQT/wormhole-1.2.1-forge-mc1.12.jar"},
+  {"line": ["1.12.2", "wireless-chargers"], "file": "wireless-chargers.jar", "project": "nCk7Sfz8", "version": "CARYoXux", "size": 318625, "sha1": "ec77659289ee162fa5ae81395da41c49eeed5864", "sha512": "06650f9609d25341834a3afddaac6730dc56266e1952644c1911408d59dd452ddb62940aa443303f502304c1ff1d990218aa39a5dbe232de739b75655658a8c3", "url": "https://cdn.modrinth.com/data/nCk7Sfz8/versions/CARYoXux/wirelesschargers-1.1.0-forge-mc1.12.jar"}
+ ],
+ "missing": []}
