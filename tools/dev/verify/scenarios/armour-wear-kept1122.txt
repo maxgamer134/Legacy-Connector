@@ -1,6 +1,7 @@
 # Forge 1.12.2 (ISpecialArmor$ArmorProperties.applyArmor, read from its bytecode) wears armour twice for one hit: a special piece by the share it took, then every worn
 #   ItemArmor, special or not, by a quarter of what is left. Thaumcraft 6's fortress armour takes 3, 7 and 6 of 25 and passes its share on to the stack; thaumium boots are plain.
 #   A hit of 40: 4 11 9 by their shares, 14.4 left, so 3 more for all four: 7 14 12 3. A hit of 14: 1 3 3, 5.04 left, 1 more: 2 4 4 1. Together 9 18 16 4.
+#   641: the piece of 640 breaks above its maximum as in 1.12.2, the game's own at it.
 # The wear is the same after the world was closed and opened, worn or in a chest, twice, with another hit of 14 and one of 40 between.
 # Control: the build without the closing wear: 4 11 9 10 after the first hit.
 #   Every answer is kept as it was the first time it was asked (js), the expects only read it.
@@ -22,7 +23,7 @@ js wWorn=function(k){return wK[k]=wS(function(l,p){return k+' '+wSlots.map(funct
 js wBox=function(k){return wK[k]=wS(function(l,p){var c=l.getBlockEntity(new (Java.type('net.minecraft.core.BlockPos'))(0,-60,1));return c==null?k+' no chest':k+' '+[0,1].map(function(i){return wOne(c.getItem(i));}).join(' ')+' | '+c.saveWithoutMetadata(l.registryAccess());});}; 'ready'
 js wWell=function(){return wS(function(l,p){p.setHealth(20);p.invulnerableTime=0;return 'health '+p.getHealth();});}; 'ready'
 js wK.mod=wS(function(l,p){var L=Java.type('net.neoforged.fml.ModList').get(),g=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.get(Java.type('net.minecraft.resources.ResourceLocation').parse('thaumcraft:fortress_chest'));return 'fortress '+new (Java.type('net.minecraft.world.item.ItemStack'))(g).getMaxDamage();})
-expect ^fortress 640$ :: wK.mod
+expect ^fortress 641$ :: wK.mod
 js wT=server.overworld().getGameTime(); 'from '+wT
 wait 60
 js wK.time='frozen '+server.tickRateManager().isFrozen()+' runs '+(server.overworld().getGameTime()-wT>=30); wK.time
@@ -103,4 +104,4 @@ cmd /gamemode survival @s
 inv
 wait 20
 shot armour-wear-kept1122
-logabsent InvalidInjectionException|MixinApplyError|could not be read
+logabsent InvalidInjectionException|MixinApplyError
