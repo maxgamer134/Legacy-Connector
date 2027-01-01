@@ -194,7 +194,7 @@ public final class InPlaceStructureGuard {
 
     private static void stopPicture(BlockState next) {
         Object run = PICTURE.get();
-        if (run != null && next != null && next.hasBlockEntity()) throw new StoppedRun(run);
+        if (run != null && next != null && holdsBlockEntity(next)) throw new StoppedRun(run);
     }
 
     /** As {@link #run}, for a body with a result (false when the call was undone). */
