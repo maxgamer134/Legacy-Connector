@@ -1,8 +1,8 @@
 # A 1.20.1 mod's shape that is compared with the whole crafting grid, empty rows and columns included (GregTech CEu's extruder shapes and casting molds): every
 # one is made in the table, its tools come back to their slots, a step to the side it is not made; the other shapes go in any corner of the table and of the
 # player's own grid; the game's
-# crafter and Ender IO's make it, a bucket used in Immersive Engineering's torch stays in its slot, and the "+" of JEI and of EMI lays it out.
-# judge: a crafting table with an extruder shape's recipe laid out by JEI, then by EMI: tools in their corners and the shape as the result.
+# crafter and Ender IO's make it, a bucket used in Immersive Engineering's torch stays in its slot, and the "+" of EMI lays it out (JEI's: gtceu1201-grid-jei).
+# judge: a crafting table with an extruder shape's recipe laid out by EMI: tools in their corners and the shape as the result.
 failures: all
 mods: 1.20.1 gtceu-1.20.1-7.2.0
 mods: 1.20.1 ldlib-forge-1.20.1-1.0.45
@@ -22,30 +22,26 @@ cmd /effect give @s minecraft:resistance infinite 5
 cmd /tp @s 1.5 149 -1.5 0 25
 wait 20
 expect ^MADE 89 OF 89$ :: GD.made()
-expect ^TOOK shape_extruder_ingot of shape_extruder_ingot, tools [1-9], left in place, strict$ :: GG.take('shape_extruder_ingot')
-expect ^TOOK shape_extruder_gear of shape_extruder_gear, tools [1-9], left in place, strict$ :: GG.take('shape_extruder_gear')
-expect ^TOOK shape_mold_ball of shape_mold_ball, tools [1-9], left in place, strict$ :: GG.take('shape_mold_ball')
+expect ^TOOK ingot_extruder_mold of ingot_extruder_mold, tools [1-9], left in place, strict$ :: GG.take('shape_extruder_ingot')
+expect ^TOOK gear_extruder_mold of gear_extruder_mold, tools [1-9], left in place, strict$ :: GG.take('shape_extruder_gear')
+expect ^TOOK ball_casting_mold of ball_casting_mold, tools [1-9], left in place, strict$ :: GG.take('shape_mold_ball')
 expect ^SHIFTED gives -$ :: GG.shifted('shape_extruder_block')
 expect ^CORNERS right, recipes [1-9][0-9]*, by hand [1-9][0-9]*$ :: GG.corners()
 expect ^crafter filled$ :: GG.crafter('shape_mold_ball')
 wait 30
-expect ^CRAFTER threw (\S+ )*shape_mold_ball( \S+)*$ :: GG.crafted()
+expect ^CRAFTER threw (\S+ )*ball_casting_mold( \S+)*$ :: GG.crafted()
 expect ^TOOK 12 minecraft:torch, left minecraft:bucket in 1$ :: GG.bucket(0)
 expect ^TOOK 12 minecraft:torch, left minecraft:bucket in 4$ :: GG.bucket(1)
-expect ^ENDER shows shape_mold_ball$ :: GG.enderFill('shape_mold_ball')
+expect ^ENDER shows ball_casting_mold$ :: GG.enderFill('shape_mold_ball')
 wait 60
-expect ^ENDER made shape_mold_ball$ :: GG.enderTake()
+expect ^STATE slot \d+ has \S+, installed true .* can act true :: GG.enderState()
+expect ^ENDER made ball_casting_mold$ :: GG.enderTake()
 wait 20
 expect ^ENDER made \S*(hammer|wrench|screwdriver|file|saw|knife|wire_cutter|crowbar|mallet)\S*$ :: GG.enderTake()
-expect ^ready$ :: GG.ready('shape_extruder_ingot')
-wait 20
-expect ^JEI filled$ :: GG.jei('shape_extruder_ingot')
-wait 20
-expect ^GRID as the recipe, gives shape_extruder_ingot$ :: GG.filled('shape_extruder_ingot')
-shot gtceu1201-grid-jei
 expect ^ready$ :: GG.ready('shape_extruder_gear')
 wait 20
+expect ^SAME :: GG.held()
 expect ^EMI filled$ :: GG.emi('shape_extruder_gear')
 wait 20
-expect ^GRID as the recipe, gives shape_extruder_gear$ :: GG.filled('shape_extruder_gear')
+expect ^GRID as the recipe, gives gear_extruder_mold$ :: GG.filled('shape_extruder_gear')
 shot gtceu1201-grid-emi

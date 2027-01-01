@@ -1,0 +1,23 @@
+# The "+" of JEI lays out a GregTech CEu shape that is compared with the whole crafting grid. Without EMI, which leaves JEI's own handlers out.
+# judge: a crafting table with an extruder shape's recipe laid out: the tool in its corner, the empty mold in the middle, the shape as the result.
+failures: all
+mods: 1.20.1 gtceu-1.20.1-7.2.0
+mods: 1.20.1 ldlib-forge-1.20.1-1.0.45
+mods: 1.20.1 configuration-forge-1.20.1-3.1.0
+mods: . jei-1.21.1-neoforge-19.76.1.484
+mods: . mezz_config-1.21.1-neoforge-0.7.6
+world: minecraft:flat
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/gtceu1201-drops.js").normalize().toAbsolutePath())); load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/gtceu1201-grid.js").normalize().toAbsolutePath())); "loaded"
+expect ^object object$ :: typeof GD + ' ' + typeof GG
+cmd /gamerule doMobSpawning false
+cmd /fill -6 148 -4 9 148 8 minecraft:stone
+cmd /gamemode survival @s
+cmd /effect give @s minecraft:resistance infinite 5
+cmd /tp @s 1.5 149 -1.5 0 25
+wait 20
+expect ^ready$ :: GG.ready('shape_extruder_ingot')
+wait 20
+expect ^JEI filled$ :: GG.jei('shape_extruder_ingot')
+wait 20
+expect ^GRID as the recipe, gives ingot_extruder_mold$ :: GG.filled('shape_extruder_ingot')
+shot gtceu1201-grid-jei
