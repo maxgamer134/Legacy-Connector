@@ -1,0 +1,6 @@
+{"suite": "view-writes-1122",
+ "jars": [
+  {"line": ["1.12.2", "astralsorcery-1.12.2-1.10.27"], "file": "astralsorcery-1.12.2-1.10.27.jar", "project": "curseforge", "version": "3044416", "size": 25028160, "sha1": "9fa8c82a06e0a1320087f5fa4a5ac48b6ddb75c4", "sha512": "a54b060f24e6d57f33e03ef18e86943ca3d9e7c4215b3f45bd86743ac1ca3ee9b949388e9d0efe0fae2a9f92a0a377d00021206c50ba848151b9cd5426be4d4b", "url": "https://mediafilez.forgecdn.net/files/3044/416/astralsorcery-1.12.2-1.10.27.jar"},
+  {"line": ["1.12.2", "Baubles-1.12"], "file": "Baubles-1.12-1.5.2.jar", "project": "curseforge", "version": "2518667", "size": 108450, "sha1": "cb13fcfb18a9cb0cbd825fd5fe8d813c77368549", "sha512": "cbabe9cdfa7e818b279713b7bcef4cb4b185d0e837ee66e445f52fa0200cfe116977c6cec794d18b87657f282f8089bbb6d350f66b7a33c06f0a2d3d4d4e54d1", "url": "https://mediafilez.forgecdn.net/files/2518/667/Baubles-1.12-1.5.2.jar"}
+ ],
+ "missing": []}
