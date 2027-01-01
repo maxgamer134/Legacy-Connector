@@ -55,7 +55,8 @@ public final class TreeHooks {
         for (EnumTreeChromosome c : TreeAlleles.OWN) {
             IChromosome<?> mine = ModernTrees.modern(c);
             IAllele a = template == null ? null : template[c.ordinal()];
-            out.computeIfAbsent(mine, m -> AllelePair.both(a == null ? karyotype.getDefaultAllele(m) : Allele.of(a.getUID(), a.isDominant())));
+            Allele<?> gene = a == null ? karyotype.getDefaultAllele(mine) : Allele.of(a.getUID(), a.isDominant());
+            out.putIfAbsent(mine, AllelePair.both(gene));
         }
         return out;
     }
