@@ -1,0 +1,118 @@
+# Everything srparasites registers: the screen of every block that has a block entity. Only the lines starting with WD and the pictures are judged, by eye.
+failures: all
+mods: 1.12.2 SRParasites-1.10.9
+world: minecraft:flat
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule mobGriefing false
+cmd /gamerule doTileDrops false
+cmd /time set 6000
+cmd /weather clear
+cmd /difficulty normal
+js load(String((java.lang.System.getenv("LC_REPO_ROOT") ? java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")) : mc.gameDirectory.toPath().resolve("../..")).resolve("tools/dev/verify/scenarios/wd-sweep.js")));
+expect ^wd :: typeof wd=="object"?"wd":"no"
+cmd /gamemode survival @s
+js mc.options.guiScale().set(java.lang.Integer.valueOf(2)); mc.resizeDisplay(); "scale"
+js wd.use("srparasites",0)
+wait 20
+js wd.screen(0)
+shot wd-srp-tile-00
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("srparasites",1)
+wait 20
+js wd.screen(1)
+shot wd-srp-tile-01
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("srparasites",2)
+wait 20
+js wd.screen(2)
+shot wd-srp-tile-02
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("srparasites",3)
+wait 20
+js wd.screen(3)
+shot wd-srp-tile-03
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("srparasites",4)
+wait 20
+js wd.screen(4)
+shot wd-srp-tile-04
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("srparasites",5)
+wait 20
+js wd.screen(5)
+shot wd-srp-tile-05
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("srparasites",6)
+wait 20
+js wd.screen(6)
+shot wd-srp-tile-06
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("srparasites",7)
+wait 20
+js wd.screen(7)
+shot wd-srp-tile-07
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("srparasites",8)
+wait 20
+js wd.screen(8)
+shot wd-srp-tile-08
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("srparasites",9)
+wait 20
+js wd.screen(9)
+shot wd-srp-tile-09
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("srparasites",10)
+wait 20
+js wd.screen(10)
+shot wd-srp-tile-10
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("srparasites",11)
+wait 20
+js wd.screen(11)
+shot wd-srp-tile-11
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("srparasites",12)
+wait 20
+js wd.screen(12)
+shot wd-srp-tile-12
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("srparasites",13)
+wait 20
+js wd.screen(13)
+shot wd-srp-tile-13
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("srparasites",14)
+wait 20
+js wd.screen(14)
+shot wd-srp-tile-14
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("srparasites",15)
+wait 20
+js wd.screen(15)
+shot wd-srp-tile-15
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("srparasites",16)
+wait 20
+js wd.screen(16)
+shot wd-srp-tile-16
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("srparasites",17)
+wait 20
+js wd.screen(17)
+shot wd-srp-tile-17
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("srparasites",18)
+wait 20
+js wd.screen(18)
+shot wd-srp-tile-18
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+js wd.use("srparasites",19)
+wait 20
+js wd.screen(19)
+shot wd-srp-tile-19
+js if(mc.screen!=null){mc.player.closeContainer();mc.setScreen(null);} "closed"
+expect ^SEEN :: "SEEN"

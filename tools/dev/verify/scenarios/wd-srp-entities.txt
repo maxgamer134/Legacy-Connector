@@ -1,0 +1,164 @@
+# Everything srparasites registers: every entity, five at a time. Only the lines starting with WD and the pictures are judged, by eye.
+failures: all
+mods: 1.12.2 SRParasites-1.10.9
+world: minecraft:flat
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule mobGriefing false
+cmd /gamerule doTileDrops false
+cmd /time set 6000
+cmd /weather clear
+cmd /difficulty normal
+js load(String((java.lang.System.getenv("LC_REPO_ROOT") ? java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")) : mc.gameDirectory.toPath().resolve("../..")).resolve("tools/dev/verify/scenarios/wd-sweep.js")));
+expect ^wd :: typeof wd=="object"?"wd":"no"
+js mc.options.hideGui=true; "hidden"
+cmd /fill -14 149 8 14 149 16 minecraft:smooth_stone
+cmd /tp @s 0.5 152 -1.5 0 10
+wait 40
+js wd.row("srparasites","mob",0,5)
+wait 40
+shot wd-srp-mobs-00
+js wd.alive()
+js wd.row("srparasites","mob",1,5)
+wait 40
+shot wd-srp-mobs-01
+js wd.alive()
+js wd.row("srparasites","mob",2,5)
+wait 40
+shot wd-srp-mobs-02
+js wd.alive()
+js wd.row("srparasites","mob",3,5)
+wait 40
+shot wd-srp-mobs-03
+js wd.alive()
+js wd.row("srparasites","mob",4,5)
+wait 40
+shot wd-srp-mobs-04
+js wd.alive()
+js wd.row("srparasites","mob",5,5)
+wait 40
+shot wd-srp-mobs-05
+js wd.alive()
+js wd.row("srparasites","mob",6,5)
+wait 40
+shot wd-srp-mobs-06
+js wd.alive()
+js wd.row("srparasites","mob",7,5)
+wait 40
+shot wd-srp-mobs-07
+js wd.alive()
+js wd.row("srparasites","mob",8,5)
+wait 40
+shot wd-srp-mobs-08
+js wd.alive()
+js wd.row("srparasites","mob",9,5)
+wait 40
+shot wd-srp-mobs-09
+js wd.alive()
+js wd.row("srparasites","mob",10,5)
+wait 40
+shot wd-srp-mobs-10
+js wd.alive()
+js wd.row("srparasites","mob",11,5)
+wait 40
+shot wd-srp-mobs-11
+js wd.alive()
+js wd.row("srparasites","mob",12,5)
+wait 40
+shot wd-srp-mobs-12
+js wd.alive()
+js wd.row("srparasites","mob",13,5)
+wait 40
+shot wd-srp-mobs-13
+js wd.alive()
+js wd.row("srparasites","mob",14,5)
+wait 40
+shot wd-srp-mobs-14
+js wd.alive()
+js wd.row("srparasites","mob",15,5)
+wait 40
+shot wd-srp-mobs-15
+js wd.alive()
+js wd.row("srparasites","mob",16,5)
+wait 40
+shot wd-srp-mobs-16
+js wd.alive()
+js wd.row("srparasites","mob",17,5)
+wait 40
+shot wd-srp-mobs-17
+js wd.alive()
+js wd.row("srparasites","mob",18,5)
+wait 40
+shot wd-srp-mobs-18
+js wd.alive()
+js wd.row("srparasites","mob",19,5)
+wait 40
+shot wd-srp-mobs-19
+js wd.alive()
+js wd.row("srparasites","mob",20,5)
+wait 40
+shot wd-srp-mobs-20
+js wd.alive()
+js wd.row("srparasites","mob",21,5)
+wait 40
+shot wd-srp-mobs-21
+js wd.alive()
+js wd.row("srparasites","mob",22,5)
+wait 40
+shot wd-srp-mobs-22
+js wd.alive()
+js wd.row("srparasites","mob",23,5)
+wait 40
+shot wd-srp-mobs-23
+js wd.alive()
+js wd.row("srparasites","mob",24,5)
+wait 40
+shot wd-srp-mobs-24
+js wd.alive()
+js wd.row("srparasites","mob",25,5)
+wait 40
+shot wd-srp-mobs-25
+js wd.alive()
+js wd.row("srparasites","mob",26,5)
+wait 40
+shot wd-srp-mobs-26
+js wd.alive()
+js wd.row("srparasites","mob",27,5)
+wait 40
+shot wd-srp-mobs-27
+js wd.alive()
+js wd.row("srparasites","mob",28,5)
+wait 40
+shot wd-srp-mobs-28
+js wd.alive()
+js wd.row("srparasites","mob",29,5)
+wait 40
+shot wd-srp-mobs-29
+js wd.alive()
+js wd.row("srparasites","other",0,5)
+wait 15
+shot wd-srp-other-00
+js wd.row("srparasites","other",1,5)
+wait 15
+shot wd-srp-other-01
+js wd.row("srparasites","other",2,5)
+wait 15
+shot wd-srp-other-02
+js wd.row("srparasites","other",3,5)
+wait 15
+shot wd-srp-other-03
+js wd.row("srparasites","other",4,5)
+wait 15
+shot wd-srp-other-04
+js wd.row("srparasites","other",5,5)
+wait 15
+shot wd-srp-other-05
+js wd.row("srparasites","other",6,5)
+wait 15
+shot wd-srp-other-06
+js wd.row("srparasites","other",7,5)
+wait 15
+shot wd-srp-other-07
+expect ^SEEN :: "SEEN"

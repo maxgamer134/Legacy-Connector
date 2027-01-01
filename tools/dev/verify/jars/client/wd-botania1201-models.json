@@ -1,0 +1,7 @@
+{"suite": "wd-botania1201-models",
+ "jars": [
+  {"line": ["1.20.1", "Botania-1.20.1-456"], "file": "Botania-1.20.1-456-FORGE.jar", "project": "pfjLUfGv", "version": "npY4sRWF", "size": 12226445, "sha1": "17e0cab4160e86f434cd137a60faeb2594ae4e15", "sha512": "43b82e3e101bcd2f1441be5e1cf16c4631e497c7cd50abd8bdc87701281e512673a420cec16e0529a6ed6936aa2d545398e9fe39ed9a8f3d0d26601f940327fa", "url": "https://cdn.modrinth.com/data/pfjLUfGv/versions/npY4sRWF/Botania-1.20.1-456-FORGE.jar"},
+  {"line": [".", "Patchouli-1.21.1"], "file": "Patchouli-1.21.1-93-NEOFORGE.jar", "project": "nU0bVIaL", "version": "BIogJv2D", "size": 646777, "sha1": "5413bb9b8fc35ebe46b06b48bf9afafbd8471140", "sha512": "0b5c172db9a6eeecb5ca44b359a83548c3a60be7ff313959acdfc1e5b8039736c18e57e947d435b52d06da31159d2d02ea36e5742668dbc826308a4c99e4039f", "url": "https://cdn.modrinth.com/data/nU0bVIaL/versions/BIogJv2D/Patchouli-1.21.1-93-NEOFORGE.jar"},
+  {"line": [".", "curios-neoforge-9.6.1"], "file": "curios-neoforge-9.6.1+1.21.1.jar", "project": "vvuO3ImH", "version": "8lywiRts", "size": 411934, "sha1": "0655348ff267e114dff016332ea7ed4527b43284", "sha512": "da2b98fac6c9c01cddbc37e35392f9ba4ef430b580549297bfbff2f04632d31b63da66f5db281e28bc7828f7a0f31672c0a71008ac8f2f530fe43e78ae0c4bc0", "url": "https://cdn.modrinth.com/data/vvuO3ImH/versions/8lywiRts/curios-neoforge-9.6.1%2B1.21.1.jar"}
+ ],
+ "missing": []}

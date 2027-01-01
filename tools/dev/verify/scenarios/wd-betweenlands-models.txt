@@ -1,0 +1,109 @@
+# Everything thebetweenlands registers: names, models, data, item pages, block sheets. Only the lines starting with WD and the pictures are judged, by eye.
+failures: all
+mods: 1.12.2 TheBetweenlands-3.9.6
+world: minecraft:flat
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule mobGriefing false
+cmd /gamerule doTileDrops false
+cmd /time set 6000
+cmd /weather clear
+cmd /difficulty normal
+js load(String((java.lang.System.getenv("LC_REPO_ROOT") ? java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")) : mc.gameDirectory.toPath().resolve("../..")).resolve("tools/dev/verify/scenarios/wd-sweep.js")));
+expect ^wd :: typeof wd=="object"?"wd":"no"
+js wd.items("thebetweenlands")
+js wd.blocks("thebetweenlands")
+js wd.data("thebetweenlands")
+cmd /tp @s 1.0 100 0.5 0 20
+wait 20
+js wd.chest()
+js mc.options.guiScale().set(java.lang.Integer.valueOf(2)); mc.resizeDisplay(); "scale"
+js wd.page("thebetweenlands",0)
+wait 30
+shot wd-betweenlands-items-00
+js wd.page("thebetweenlands",1)
+wait 30
+shot wd-betweenlands-items-01
+js wd.page("thebetweenlands",2)
+wait 30
+shot wd-betweenlands-items-02
+js wd.page("thebetweenlands",3)
+wait 30
+shot wd-betweenlands-items-03
+js wd.page("thebetweenlands",4)
+wait 30
+shot wd-betweenlands-items-04
+js wd.page("thebetweenlands",5)
+wait 30
+shot wd-betweenlands-items-05
+js wd.page("thebetweenlands",6)
+wait 30
+shot wd-betweenlands-items-06
+js wd.page("thebetweenlands",7)
+wait 30
+shot wd-betweenlands-items-07
+js wd.page("thebetweenlands",8)
+wait 30
+shot wd-betweenlands-items-08
+js wd.page("thebetweenlands",9)
+wait 30
+shot wd-betweenlands-items-09
+js wd.page("thebetweenlands",10)
+wait 30
+shot wd-betweenlands-items-10
+js wd.page("thebetweenlands",11)
+wait 30
+shot wd-betweenlands-items-11
+js wd.page("thebetweenlands",12)
+wait 30
+shot wd-betweenlands-items-12
+js wd.page("thebetweenlands",13)
+wait 30
+shot wd-betweenlands-items-13
+js wd.page("thebetweenlands",14)
+wait 30
+shot wd-betweenlands-items-14
+js wd.page("thebetweenlands",15)
+wait 30
+shot wd-betweenlands-items-15
+js mc.player.closeContainer(); mc.options.hideGui=true; "closed"
+cmd /tp @s 7.5 129 -5.5 0 45
+wait 20
+js wd.sheet("thebetweenlands",0)
+wait 40
+shot wd-betweenlands-blocks-00
+js wd.sheet("thebetweenlands",1)
+wait 40
+shot wd-betweenlands-blocks-01
+js wd.sheet("thebetweenlands",2)
+wait 40
+shot wd-betweenlands-blocks-02
+js wd.sheet("thebetweenlands",3)
+wait 40
+shot wd-betweenlands-blocks-03
+js wd.sheet("thebetweenlands",4)
+wait 40
+shot wd-betweenlands-blocks-04
+js wd.sheet("thebetweenlands",5)
+wait 40
+shot wd-betweenlands-blocks-05
+js wd.sheet("thebetweenlands",6)
+wait 40
+shot wd-betweenlands-blocks-06
+js wd.sheet("thebetweenlands",7)
+wait 40
+shot wd-betweenlands-blocks-07
+js wd.sheet("thebetweenlands",8)
+wait 40
+shot wd-betweenlands-blocks-08
+js wd.sheet("thebetweenlands",9)
+wait 40
+shot wd-betweenlands-blocks-09
+js wd.sheet("thebetweenlands",10)
+wait 40
+shot wd-betweenlands-blocks-10
+js wd.useItems("thebetweenlands",0,920)
+wait 100
+expect ^SEEN :: "SEEN"

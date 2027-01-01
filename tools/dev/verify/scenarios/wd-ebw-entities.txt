@@ -1,0 +1,94 @@
+# Everything ebwizardry registers: every entity, five at a time. Only the lines starting with WD and the pictures are judged, by eye.
+failures: all
+mods: 1.12.2 ElectroblobsWizardry-4.3.19
+world: minecraft:flat
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule mobGriefing false
+cmd /gamerule doTileDrops false
+cmd /time set 6000
+cmd /weather clear
+cmd /difficulty normal
+js load(String((java.lang.System.getenv("LC_REPO_ROOT") ? java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")) : mc.gameDirectory.toPath().resolve("../..")).resolve("tools/dev/verify/scenarios/wd-sweep.js")));
+expect ^wd :: typeof wd=="object"?"wd":"no"
+js mc.options.hideGui=true; "hidden"
+cmd /fill -14 149 8 14 149 16 minecraft:smooth_stone
+cmd /tp @s 0.5 152 -1.5 0 10
+wait 40
+js wd.row("ebwizardry","mob",0,5)
+wait 40
+shot wd-ebw-mobs-00
+js wd.alive()
+js wd.row("ebwizardry","mob",1,5)
+wait 40
+shot wd-ebw-mobs-01
+js wd.alive()
+js wd.row("ebwizardry","mob",2,5)
+wait 40
+shot wd-ebw-mobs-02
+js wd.alive()
+js wd.row("ebwizardry","mob",3,5)
+wait 40
+shot wd-ebw-mobs-03
+js wd.alive()
+js wd.row("ebwizardry","mob",4,5)
+wait 40
+shot wd-ebw-mobs-04
+js wd.alive()
+js wd.row("ebwizardry","mob",5,5)
+wait 40
+shot wd-ebw-mobs-05
+js wd.alive()
+js wd.row("ebwizardry","mob",6,5)
+wait 40
+shot wd-ebw-mobs-06
+js wd.alive()
+js wd.row("ebwizardry","mob",7,5)
+wait 40
+shot wd-ebw-mobs-07
+js wd.alive()
+js wd.row("ebwizardry","other",0,5)
+wait 15
+shot wd-ebw-other-00
+js wd.row("ebwizardry","other",1,5)
+wait 15
+shot wd-ebw-other-01
+js wd.row("ebwizardry","other",2,5)
+wait 15
+shot wd-ebw-other-02
+js wd.row("ebwizardry","other",3,5)
+wait 15
+shot wd-ebw-other-03
+js wd.row("ebwizardry","other",4,5)
+wait 15
+shot wd-ebw-other-04
+js wd.row("ebwizardry","other",5,5)
+wait 15
+shot wd-ebw-other-05
+js wd.row("ebwizardry","other",6,5)
+wait 15
+shot wd-ebw-other-06
+js wd.row("ebwizardry","other",7,5)
+wait 15
+shot wd-ebw-other-07
+js wd.row("ebwizardry","other",8,5)
+wait 15
+shot wd-ebw-other-08
+js wd.row("ebwizardry","other",9,5)
+wait 15
+shot wd-ebw-other-09
+js wd.row("ebwizardry","other",10,5)
+wait 15
+shot wd-ebw-other-10
+js wd.row("ebwizardry","other",11,5)
+wait 15
+shot wd-ebw-other-11
+js wd.row("ebwizardry","other",12,5)
+wait 15
+shot wd-ebw-other-12
+js wd.row("ebwizardry","other",13,5)
+wait 15
+shot wd-ebw-other-13
+expect ^SEEN :: "SEEN"

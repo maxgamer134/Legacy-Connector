@@ -1,0 +1,98 @@
+# Everything botania registers: names, models, data, item pages, block sheets. Only the lines starting with WD and the pictures are judged, by eye.
+failures: all
+mods: 1.12.2 Botania r1.10-364
+mods: 1.12.2 Baubles-1.12
+world: minecraft:flat
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule mobGriefing false
+cmd /gamerule doTileDrops false
+cmd /time set 6000
+cmd /weather clear
+cmd /difficulty normal
+js load(String((java.lang.System.getenv("LC_REPO_ROOT") ? java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")) : mc.gameDirectory.toPath().resolve("../..")).resolve("tools/dev/verify/scenarios/wd-sweep.js")));
+expect ^wd :: typeof wd=="object"?"wd":"no"
+js wd.items("botania")
+js wd.blocks("botania")
+js wd.data("botania")
+cmd /tp @s 1.0 100 0.5 0 20
+wait 20
+js wd.chest()
+js mc.options.guiScale().set(java.lang.Integer.valueOf(2)); mc.resizeDisplay(); "scale"
+js wd.page("botania",0)
+wait 30
+shot wd-botania1122-items-00
+js wd.page("botania",1)
+wait 30
+shot wd-botania1122-items-01
+js wd.page("botania",2)
+wait 30
+shot wd-botania1122-items-02
+js wd.page("botania",3)
+wait 30
+shot wd-botania1122-items-03
+js wd.page("botania",4)
+wait 30
+shot wd-botania1122-items-04
+js wd.page("botania",5)
+wait 30
+shot wd-botania1122-items-05
+js wd.page("botania",6)
+wait 30
+shot wd-botania1122-items-06
+js wd.page("botania",7)
+wait 30
+shot wd-botania1122-items-07
+js wd.page("botania",8)
+wait 30
+shot wd-botania1122-items-08
+js wd.page("botania",9)
+wait 30
+shot wd-botania1122-items-09
+js wd.page("botania",10)
+wait 30
+shot wd-botania1122-items-10
+js wd.page("botania",11)
+wait 30
+shot wd-botania1122-items-11
+js wd.page("botania",12)
+wait 30
+shot wd-botania1122-items-12
+js mc.player.closeContainer(); mc.options.hideGui=true; "closed"
+cmd /tp @s 7.5 129 -5.5 0 45
+wait 20
+js wd.sheet("botania",0)
+wait 40
+shot wd-botania1122-blocks-00
+js wd.sheet("botania",1)
+wait 40
+shot wd-botania1122-blocks-01
+js wd.sheet("botania",2)
+wait 40
+shot wd-botania1122-blocks-02
+js wd.sheet("botania",3)
+wait 40
+shot wd-botania1122-blocks-03
+js wd.sheet("botania",4)
+wait 40
+shot wd-botania1122-blocks-04
+js wd.sheet("botania",5)
+wait 40
+shot wd-botania1122-blocks-05
+js wd.sheet("botania",6)
+wait 40
+shot wd-botania1122-blocks-06
+js wd.sheet("botania",7)
+wait 40
+shot wd-botania1122-blocks-07
+js wd.sheet("botania",8)
+wait 40
+shot wd-botania1122-blocks-08
+js wd.sheet("botania",9)
+wait 40
+shot wd-botania1122-blocks-09
+js wd.useItems("botania",0,760)
+wait 100
+expect ^SEEN :: "SEEN"
