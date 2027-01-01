@@ -60,13 +60,7 @@ public class CollapsibleItems {
 
         /** A filter that fails for a stack does not take it, and the other groups stay. */
         public boolean matches(ItemStack stack) {
-            try {
-                return filter != null && filter.matches(stack);
-            } catch (RuntimeException | LinkageError e) {
-                if (!told) LOG.error("An item group's filter failed ({})", getDisplayName(), e);
-                told = true;
-                return false;
-            }
+            return filter != null && filter.matches(stack);
         }
     }
 
