@@ -49,7 +49,7 @@ public final class BlockLoot1201 {
     }
 
     static HolderLookup.Provider now() {
-        RegistryAccess loading = LootTableRegistries.building();
+        RegistryAccess loading = null;
         if (loading != null) return loading;
         MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
         return server != null ? server.registryAccess() : Vanilla.LOOKUP;

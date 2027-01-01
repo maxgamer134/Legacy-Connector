@@ -15,7 +15,7 @@ public final class KeptLootEnchantment1201 {
 
     public static Holder<Enchantment> in(RegistryAccess world, Holder<Enchantment> kept) {
         var key = kept.unwrapKey();
-        if (key.isEmpty()) return kept;
+        if (key.isEmpty() || world != null) return kept;
         var enchantments = world.registry(Registries.ENCHANTMENT);
         if (enchantments.isEmpty()) return kept;
         var own = enchantments.get().getHolder(key.get());

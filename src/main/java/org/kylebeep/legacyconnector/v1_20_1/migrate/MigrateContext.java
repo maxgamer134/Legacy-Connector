@@ -161,7 +161,7 @@ public final class MigrateContext {
      * brings are no RegistryAccess, so {@link #registries()} did not see them.)
      */
     private static RegistryAccess firstLoad() {
-        RegistryAccess loading = LootTableRegistries.building();
+        RegistryAccess loading = null;
         return loading != null && ServerLifecycleHooks.getCurrentServer() == null ? loading : null;
     }
 
