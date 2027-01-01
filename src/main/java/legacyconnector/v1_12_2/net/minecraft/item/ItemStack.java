@@ -824,7 +824,8 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
     public static boolean areItemStacksEqualUsingNBTShareTag(ItemStack a, ItemStack b) {
         if (a.isEmpty() && b.isEmpty()) return true;
         return !a.isEmpty() && !b.isEmpty() && a.getCount() == b.getCount() && a.getItem() == b.getItem() && a.getItemDamage() == b.getItemDamage()
-                && mcc$sameVariant(a, b) && areItemStackShareTagsEqual(a, b);
+                && mcc$sameVariant(a, b) && areItemStackShareTagsEqual(a, b)
+                && org.kylebeep.legacyconnector.v1_12_2.bridge.SentStacks1122.sameUnsaid(a, b);
     }
 
     /**
@@ -1283,15 +1284,17 @@ public final class ItemStack implements legacyconnector.v1_12_2.net.minecraftfor
         if (a.isEmpty() || b.isEmpty()) return false;
         if (!mcc$sameVariant(a, b)) return false;
         if (!(a.stackTagCompound == null ? b.stackTagCompound == null : a.stackTagCompound.equals(b.stackTagCompound))) return false;
-        return mcc$sameCaps(a, b) && org.kylebeep.legacyconnector.v1_12_2.bridge.SentStacks1122.sameUnsaid(a, b);
+        return mcc$sameCaps(a, b);
     }
 
     /**
      * {@link #areCapsCompatible} without making the providers of stacks known to have nothing to save. 1.8.9 did not compare the capabilities and merged two
-     * bags into one: its mods get the later rule, which loses nothing.
+     * bags into one: its mods get the later rule, which loses nothing. The parts of a modern item no tag of the old game has a place for count too, so
+     * that two compasses for different places do not become two for one.
      */
     public static boolean mcc$sameCaps(ItemStack a, ItemStack b) {
-        return !a.mcc$mayKeepCaps() && !b.mcc$mayKeepCaps() || a.areCapsCompatible(b);
+        return (!a.mcc$mayKeepCaps() && !b.mcc$mayKeepCaps() || a.areCapsCompatible(b))
+                && org.kylebeep.legacyconnector.v1_12_2.bridge.SentStacks1122.sameUnsaid(a, b);
     }
 
     /**
