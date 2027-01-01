@@ -665,21 +665,26 @@ public class ForgeHooks {
     public static legacyconnector.v1_12_2.net.minecraft.world.storage.loot.LootTable loadLootTable(com.google.gson.Gson gson,
             legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation name, String data, boolean custom,
             legacyconnector.v1_12_2.net.minecraft.world.storage.loot.LootTableManager lootTableManager) {
-        var tables = lootContext.get();
-        if (tables == null) lootContext.set(tables = new java.util.ArrayDeque<>());
-        tables.push(new LootTableContext(name, custom));
-        legacyconnector.v1_12_2.net.minecraft.world.storage.loot.LootTable ret;
-        try {
-            ret = gson.fromJson(data, legacyconnector.v1_12_2.net.minecraft.world.storage.loot.LootTable.class);
-        } finally {
-            tables.pop();
-        }
+        var ret = mcc$readLootTable(gson, name, data, custom);
         if (!custom) {
             var event = new legacyconnector.v1_12_2.net.minecraftforge.event.LootTableLoadEvent(name, ret, lootTableManager);
             ret = mcc$bus().post(event) ? legacyconnector.v1_12_2.net.minecraft.world.storage.loot.LootTable.EMPTY_LOOT_TABLE : event.getTable();
         }
         if (ret != null) ret.freeze();
         return ret;
+    }
+
+    /** The reading half of {@link #loadLootTable}, without the event: pools and entries get their names, and a table Forge refused throws. */
+    public static legacyconnector.v1_12_2.net.minecraft.world.storage.loot.LootTable mcc$readLootTable(com.google.gson.Gson gson,
+            legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation name, String data, boolean custom) {
+        var tables = lootContext.get();
+        if (tables == null) lootContext.set(tables = new java.util.ArrayDeque<>());
+        tables.push(new LootTableContext(name, custom));
+        try {
+            return gson.fromJson(data, legacyconnector.v1_12_2.net.minecraft.world.storage.loot.LootTable.class);
+        } finally {
+            tables.pop();
+        }
     }
 
     /** The name of a loot entry being read: its own, else what it gives; the second of a name in a pool of the game's gets a number. */

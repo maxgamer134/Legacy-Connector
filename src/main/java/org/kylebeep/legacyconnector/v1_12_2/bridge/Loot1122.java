@@ -305,13 +305,19 @@ public final class Loot1122 {
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOW, (net.neoforged.neoforge.event.LootTableLoadEvent e) -> {
             var bus = legacyconnector.v1_12_2.net.minecraftforge.common.MinecraftForge.EVENT_BUS;
             if (!bus.mcc$hasListeners(legacyconnector.v1_12_2.net.minecraftforge.event.LootTableLoadEvent.class)) return;
-            try {
-                var result = mcc$applyLegacyEvent(e.getTable(), e.getName(), bus::post);
-                if (result != null) e.setTable(result);
-            } catch (RuntimeException | LinkageError ex) {
-                failed(ex);
-            }
+            loaded(e, bus::post);
         });
+    }
+
+    static void loaded(net.neoforged.neoforge.event.LootTableLoadEvent e,
+            java.util.function.Predicate<legacyconnector.v1_12_2.net.minecraftforge.event.LootTableLoadEvent> dispatch) {
+        if (LootTables1122.refused(e.getName())) return; // 1.12 posted no event for a table it could not read
+        try {
+            var result = mcc$applyLegacyEvent(e.getTable(), e.getName(), dispatch);
+            if (result != null) e.setTable(result);
+        } catch (RuntimeException | LinkageError ex) {
+            failed(ex);
+        }
     }
     /** The original table and the pools legacy listeners added, or null when they cannot stand together (a name that is taken). */
     private static net.minecraft.world.level.storage.loot.LootTable withAdditions(net.minecraft.world.level.storage.loot.LootTable original,

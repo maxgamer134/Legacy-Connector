@@ -30,6 +30,8 @@ public final class LootTables1122 {
     private static final byte[] PLACEHOLDER = ("{\"pools\":[{\"name\":\"" + PLACEHOLDER_POOL + "\",\"rolls\":0,\"entries\":[]}]}").getBytes(StandardCharsets.UTF_8);
     /** {@code mod:path} of a table to the 1.12 JSON of the mod's jar. */
     private static final Map<String, String> LEGACY = new ConcurrentHashMap<>();
+    /** Tables of {@link #LEGACY} that Forge 1.12.2 could not read either: empty, and never shown to mods' load handlers. */
+    private static final java.util.Set<String> REFUSED = ConcurrentHashMap.newKeySet();
     private static boolean registered;
 
     private LootTables1122() {}
@@ -44,6 +46,7 @@ public final class LootTables1122 {
     private static void contribute(PackType type, Map<String, Supplier<byte[]>> out) {
         if (type != PackType.SERVER_DATA) return;
         LEGACY.clear();
+        REFUSED.clear();
         int[] count = {0};
         for (LegacyModRecord mod : LegacyMods.all()) {
             if (!"1.12.2".equals(mod.version)) continue;
@@ -69,12 +72,37 @@ public final class LootTables1122 {
         String json = LEGACY.get(e.getName().toString());
         if (json == null || e.getTable().getPool(PLACEHOLDER_POOL) == null) return; // not a legacy table, or a data pack replaced it
         try {
-            var legacy = legacyconnector.v1_12_2.net.minecraft.world.storage.loot.LootTableManager.GSON_INSTANCE.fromJson(json,
-                    legacyconnector.v1_12_2.net.minecraft.world.storage.loot.LootTable.class);
-            if (legacy != null) e.setTable(named(legacy.mcc$modern(), e.getName()));
+            e.setTable(named(modern(e.getName(), json), e.getName()));
         } catch (RuntimeException | LinkageError ex) {
             LOG.warn("Cannot parse the 1.12.2 loot table {}: {}", e.getName(), ex.toString());
         }
+    }
+
+    /**
+     * The table a mod's JSON gives, or null (an empty one) where Forge 1.12.2 refused it and the mod gave nothing there either: a pool without a
+     * {@code name}, or a pool with two entries of one name (ForgeHooks.readPoolName and validateEntryName, the same since 1.9.4).
+     */
+    static net.minecraft.world.level.storage.loot.LootTable modern(net.minecraft.resources.ResourceLocation id, String json) {
+        REFUSED.remove(id.toString());
+        try {
+            var legacy = read(id.toString(), json);
+            return legacy == null ? null : legacy.mcc$modern();
+        } catch (com.google.gson.JsonParseException ex) {
+            REFUSED.add(id.toString());
+            LOG.warn("The 1.12.2 loot table {} cannot be read and stays empty, as such a table did in 1.12.2: {}", id, ex.getMessage());
+            return null;
+        }
+    }
+
+    /** Whether the table was one Forge 1.12.2 could not read: it posted no load event for it. */
+    static boolean refused(net.minecraft.resources.ResourceLocation id) {
+        return REFUSED.contains(id.toString());
+    }
+
+    private static legacyconnector.v1_12_2.net.minecraft.world.storage.loot.LootTable read(String id, String json) {
+        return legacyconnector.v1_12_2.net.minecraftforge.common.ForgeHooks.mcc$readLootTable(
+                legacyconnector.v1_12_2.net.minecraft.world.storage.loot.LootTableManager.GSON_INSTANCE,
+                new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(id), json, false);
     }
 
     /** A fresh legacy table of the 1.12 JSON a mod's jar holds under {@code mod:path}, or null. */
@@ -82,8 +110,7 @@ public final class LootTables1122 {
         String json = LEGACY.get(org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.ownName(id));
         if (json == null) return null;
         try {
-            return legacyconnector.v1_12_2.net.minecraft.world.storage.loot.LootTableManager.GSON_INSTANCE.fromJson(json,
-                    legacyconnector.v1_12_2.net.minecraft.world.storage.loot.LootTable.class);
+            return read(id, json);
         } catch (RuntimeException | LinkageError e) {
             LOG.warn("Cannot parse the 1.12.2 loot table {}: {}", id, e.toString());
             return null;
