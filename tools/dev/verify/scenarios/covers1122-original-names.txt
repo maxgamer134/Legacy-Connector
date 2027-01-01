@@ -36,9 +36,9 @@ restart
 wait 100
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/covers-saved.js").normalize().toAbsolutePath())); msOld=false; "loaded"
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/covers-names.js").normalize().toAbsolutePath())); msOld=false; "loaded"
-expect ^shown minecraft:gold_block minecraft:glass minecraft:obsidian minecraft:glass minecraft:iron_ore minecraft:purpur_pillar\[axis=y\] minecraft:stone\[variant=stone\]$ :: mnShown([1,2,3,4,5,6,7])
-expect ^client minecraft:gold_block minecraft:glass minecraft:obsidian minecraft:glass minecraft:iron_ore minecraft:purpur_pillar\[axis=y\] minecraft:stone\[variant=stone\]$ :: mnClient([1,2,3,4,5,6,7])
-expect ^saved minecraft:gold_block minecraft:glass minecraft:obsidian minecraft:glass minecraft:iron_ore minecraft:purpur_pillar\[axis=y\] gonemod:marble\[kind=3\]$ :: mnSaved([1,2,3,4,5,6,7])
+expect ^shown minecraft:gold_block minecraft:glass minecraft:obsidian minecraft:glass minecraft:iron_ore minecraft:purpur_pillar\[axis=x\] minecraft:stone\[variant=stone\]$ :: mnShown([1,2,3,4,5,6,7])
+expect ^client minecraft:gold_block minecraft:glass minecraft:obsidian minecraft:glass minecraft:iron_ore minecraft:purpur_pillar\[axis=x\] minecraft:stone\[variant=stone\]$ :: mnClient([1,2,3,4,5,6,7])
+expect ^saved minecraft:gold_block minecraft:glass minecraft:obsidian minecraft:glass minecraft:iron_ore minecraft:purpur_pillar\[axis=x\] gonemod:marble\[kind=3\]$ :: mnSaved([1,2,3,4,5,6,7])
 cmd /clear @s
 cmd /tp @s 3.5 153 -2.5 0 50
 wait 40
@@ -47,9 +47,9 @@ restart
 wait 100
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/covers-saved.js").normalize().toAbsolutePath())); msOld=false; "loaded"
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/covers-names.js").normalize().toAbsolutePath())); msOld=false; "loaded"
-expect ^shown minecraft:gold_block minecraft:glass minecraft:obsidian minecraft:glass minecraft:iron_ore minecraft:purpur_pillar\[axis=y\] minecraft:stone\[variant=stone\]$ :: mnShown([1,2,3,4,5,6,7])
-expect ^client minecraft:gold_block minecraft:glass minecraft:obsidian minecraft:glass minecraft:iron_ore minecraft:purpur_pillar\[axis=y\] minecraft:stone\[variant=stone\]$ :: mnClient([1,2,3,4,5,6,7])
-expect ^saved minecraft:gold_block minecraft:glass minecraft:obsidian minecraft:glass minecraft:iron_ore minecraft:purpur_pillar\[axis=y\] gonemod:marble\[kind=3\]$ :: mnSaved([1,2,3,4,5,6,7])
+expect ^shown minecraft:gold_block minecraft:glass minecraft:obsidian minecraft:glass minecraft:iron_ore minecraft:purpur_pillar\[axis=x\] minecraft:stone\[variant=stone\]$ :: mnShown([1,2,3,4,5,6,7])
+expect ^client minecraft:gold_block minecraft:glass minecraft:obsidian minecraft:glass minecraft:iron_ore minecraft:purpur_pillar\[axis=x\] minecraft:stone\[variant=stone\]$ :: mnClient([1,2,3,4,5,6,7])
+expect ^saved minecraft:gold_block minecraft:glass minecraft:obsidian minecraft:glass minecraft:iron_ore minecraft:purpur_pillar\[axis=x\] gonemod:marble\[kind=3\]$ :: mnSaved([1,2,3,4,5,6,7])
 cmd /clear @s
 cmd /tp @s 3.5 153 -2.5 0 50
 wait 40

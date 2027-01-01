@@ -1,5 +1,5 @@
-# 1.7.10: a cover of a mod that is not there looks like stone, as in 1.7.10, and keeps its name when it is saved.
-# judge: an oak plank cover and a stone one beside it, the same in both pictures.
+# 1.7.10: a cover of a mod that is not there looks like the first material of the mod's list, a bookshelf, as in 1.7.10, and keeps its name when it is saved.
+# judge: an oak plank cover and a bookshelf one beside it, the same in both pictures.
 mods: 1.7.10 ForgeMultipart-1.7.10-1.2.0.345-universal.jar
 mods: 1.7.10 CodeChickenCore-1.7.10-1.0.7.48-universal.jar
 world: minecraft:flat
@@ -28,8 +28,8 @@ restart
 wait 100
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/covers-saved.js").normalize().toAbsolutePath())); msOld=true; "loaded"
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/covers-names.js").normalize().toAbsolutePath())); msOld=true; "loaded"
-expect ^shown tile\.stone$ :: mnShown([1])
-expect ^client tile\.stone$ :: mnClient([1])
+expect ^shown minecraft:bookshelf$ :: mnShown([1])
+expect ^client minecraft:bookshelf$ :: mnClient([1])
 expect ^saved tile\.gonemod_marble_3$ :: mnSaved([1])
 cmd /clear @s
 cmd /tp @s 3.5 153 -2.5 0 50
@@ -39,8 +39,8 @@ restart
 wait 100
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/covers-saved.js").normalize().toAbsolutePath())); msOld=true; "loaded"
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/covers-names.js").normalize().toAbsolutePath())); msOld=true; "loaded"
-expect ^shown tile\.stone$ :: mnShown([1])
-expect ^client tile\.stone$ :: mnClient([1])
+expect ^shown minecraft:bookshelf$ :: mnShown([1])
+expect ^client minecraft:bookshelf$ :: mnClient([1])
 expect ^saved tile\.gonemod_marble_3$ :: mnSaved([1])
 cmd /clear @s
 cmd /tp @s 3.5 153 -2.5 0 50
