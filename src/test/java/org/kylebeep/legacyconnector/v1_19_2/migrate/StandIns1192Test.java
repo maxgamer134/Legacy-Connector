@@ -239,6 +239,30 @@ class StandIns1192Test {
         }
     }
 
+    /** A mod's question about an item of the game, through the rows of its version, agrees with the tab {@code getItemCategory} names. */
+    @Test
+    void theOtherTabQuestionsAgree() {
+        var stick = net.minecraft.world.item.Items.STICK;
+        var materials = LegacyCreativeModeTab1192.TAB_MATERIALS;
+        String item = "net/minecraft/world/item/Item", tab = "Lorg/kylebeep/legacyconnector/v1_19_2/migrate/LegacyCreativeModeTab1192;";
+        for (String version : new String[] {"1.19.2", "1.18.2", "1.16.5", "1.15.2"}) {
+            java.util.function.BiFunction<net.minecraft.world.item.Item, LegacyCreativeModeTab1192, Integer> listed = (i, t) -> {
+                var out = net.minecraft.core.NonNullList.<net.minecraft.world.item.ItemStack>create();
+                org.kylebeep.legacyconnector.loader.transform.OneCall1201.virtual(version, item, "fillItemCategory", "(" + tab + "Lnet/minecraft/core/NonNullList;)V", i, t, out);
+                return out.size();
+            };
+            assertEquals(java.util.List.of(materials), org.kylebeep.legacyconnector.loader.transform.OneCall1201.virtual(version, item, "getCreativeTabs", "()Ljava/util/Collection;", stick), version);
+            assertEquals(1, listed.apply(stick, materials), version);
+            assertEquals(1, listed.apply(stick, LegacyCreativeModeTab1192.TAB_SEARCH), version);
+            assertEquals(0, listed.apply(stick, LegacyCreativeModeTab1192.TAB_FOOD), version);
+            assertEquals(0, listed.apply(net.minecraft.world.item.Items.DRAGON_EGG, materials), version);
+        }
+        var composter = net.minecraft.world.item.Items.COMPOSTER;
+        assertEquals(true, Tabs1192.allowedInAsked1165(composter, LegacyCreativeModeTab1192.TAB_DECORATIONS));
+        assertEquals(true, Tabs1192.allowedInAsked1152(composter, LegacyCreativeModeTab1192.TAB_MISC));
+        assertEquals(java.util.List.of(), Tabs1192.getCreativeTabs(stick), "the layer, which fills the tabs, sees none");
+    }
+
     @Test
     void aModMayMoveAGamesItem() {
         var hide = net.minecraft.world.item.Items.RABBIT_HIDE;

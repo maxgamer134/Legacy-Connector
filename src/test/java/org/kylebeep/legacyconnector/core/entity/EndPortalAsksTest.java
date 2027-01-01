@@ -219,6 +219,44 @@ class EndPortalAsksTest {
         assertEquals(WAIT, stand.getPortalCooldown());
     }
 
+    /** An old mod is told where the end portal led in its version: 1 for 1.12.2 on both sides, the overworld from the End for the later ones. */
+    @Test
+    void theWayOutOfTheEndNamesTheOldDimension() throws ReflectiveOperationException {
+        var inTheEnd = new ArmorStand(EntityType.ARMOR_STAND, BlocksLevel.of(Map.of()));
+        org.kylebeep.legacyconnector.Allocated.set(inTheEnd.level(), Level.class, "dimension", Level.END);
+        var events = new java.util.ArrayList<EntityTravelToDimensionEvent>();
+        handlePortal(Blocks.END_PORTAL, inTheEnd, () -> null, false, () -> {
+            var event = new EntityTravelToDimensionEvent(inTheEnd, Level.NETHER);
+            var inner = new EntityTravelToDimensionEvent(inTheEnd, Level.NETHER); // a listener sends the entity somewhere else meanwhile
+            events.add(event);
+            assertEquals(Level.OVERWORLD, asked(event));
+            assertEquals(true, EndPortalAsks.throughEndPortal(inTheEnd, event));
+            assertEquals(Level.NETHER, asked(inner));
+            assertEquals(false, EndPortalAsks.throughEndPortal(inTheEnd, inner));
+            return null;
+        });
+        assertEquals(Level.NETHER, asked(events.getFirst()), "the journey is over");
+        EndPortalAsks.mayLeaveEnd(inTheEnd, true, () -> {
+            assertEquals(Level.OVERWORLD, asked(new EntityTravelToDimensionEvent(inTheEnd, Level.NETHER)));
+            return true;
+        });
+        // into the End, and a nether portal
+        handlePortal(Blocks.END_PORTAL, stand, () -> null, false, () -> {
+            assertEquals(Level.END, asked(new EntityTravelToDimensionEvent(stand, Level.END)));
+            return null;
+        });
+        handlePortal(Blocks.NETHER_PORTAL, inTheEnd, () -> null, false, () -> {
+            assertEquals(Level.NETHER, asked(new EntityTravelToDimensionEvent(inTheEnd, Level.NETHER)));
+            return null;
+        });
+    }
+
+    /** {@code event.getDimension()} as a 1.16.5 mod's translated code calls it. */
+    private static Object asked(EntityTravelToDimensionEvent event) {
+        return org.kylebeep.legacyconnector.loader.transform.OneCall1201.forge("1.16.5", "net/neoforged/neoforge/event/entity/EntityTravelToDimensionEvent", "getDimension",
+                "()Lnet/minecraft/resources/ResourceKey;", event);
+    }
+
     /** What happens to a player who leaves the End: {@code answer} is what the event does, true in the result when the credits are shown. */
     private boolean credits(boolean oldModsListen, java.util.function.BooleanSupplier answer) {
         return EndPortalAsks.mayLeaveEnd(stand, oldModsListen, answer);

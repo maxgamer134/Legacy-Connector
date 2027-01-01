@@ -60,4 +60,14 @@ class CauldronLevel1165Test {
         assertNull(CauldronLevel1165.asCauldron(null));
         assertThrows(ClassCastException.class, () -> CauldronLevel1165.asCauldron(Blocks.STONE));
     }
+
+    @Test
+    void theFilledOneIsTheSameBlock() {
+        org.junit.jupiter.api.Assertions.assertEquals(true, CauldronLevel1165.sameBlock(net.minecraft.world.level.block.Blocks.CAULDRON, net.minecraft.world.level.block.Blocks.WATER_CAULDRON));
+        org.junit.jupiter.api.Assertions.assertEquals(true, CauldronLevel1165.equalBlocks(net.minecraft.world.level.block.Blocks.WATER_CAULDRON, net.minecraft.world.level.block.Blocks.CAULDRON));
+        org.junit.jupiter.api.Assertions.assertEquals(true, CauldronLevel1165.sameBlock(net.minecraft.world.level.block.Blocks.STONE, net.minecraft.world.level.block.Blocks.STONE));
+        org.junit.jupiter.api.Assertions.assertEquals(false, CauldronLevel1165.sameBlock(net.minecraft.world.level.block.Blocks.CAULDRON, net.minecraft.world.level.block.Blocks.STONE));
+        org.junit.jupiter.api.Assertions.assertEquals(false, CauldronLevel1165.equalBlocks(net.minecraft.world.level.block.Blocks.CAULDRON, null));
+        org.junit.jupiter.api.Assertions.assertEquals(true, CauldronLevel1165.sameBlock(null, null));
+    }
 }

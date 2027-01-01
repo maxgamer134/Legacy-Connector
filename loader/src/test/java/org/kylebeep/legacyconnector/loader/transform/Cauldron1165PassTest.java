@@ -51,6 +51,32 @@ class Cauldron1165PassTest implements Opcodes {
     }
 
     @Test
+    void theOtherOrderAndEqualsAreAskedTheSame() {
+        String same = "CauldronLevel1165.sameBlock(Ljava/lang/Object;Ljava/lang/Object;)Z", equal = "CauldronLevel1165.equalBlocks(Ljava/lang/Object;Ljava/lang/Object;)Z";
+        assertEquals(List.of("CAULDRON", same, String.valueOf(IFEQ)), after(m -> {
+            Label end = new Label();
+            cauldron(m);
+            m.visitVarInsn(ALOAD, 0);
+            m.visitJumpInsn(IF_ACMPNE, end);
+            m.visitLabel(end);
+        }));
+        assertEquals(List.of("CAULDRON", equal), after(m -> {
+            m.visitVarInsn(ALOAD, 0);
+            cauldron(m);
+            m.visitMethodInsn(INVOKEVIRTUAL, "java/lang/Object", "equals", "(Ljava/lang/Object;)Z", false);
+            m.visitInsn(POP);
+        }));
+        // a method that does not name the cauldron compares as before
+        assertEquals(List.of(String.valueOf(IF_ACMPEQ)), after(m -> {
+            Label end = new Label();
+            m.visitVarInsn(ALOAD, 0);
+            m.visitVarInsn(ALOAD, 0);
+            m.visitJumpInsn(IF_ACMPEQ, end);
+            m.visitLabel(end);
+        }));
+    }
+
+    @Test
     void theBlockIsAskedByTheLayer() {
         String is = "CauldronLevel1165.isCauldron(Ljava/lang/Object;)Z";
         assertEquals(List.of(is, String.valueOf(IFNE)), after(m -> compared(m, IF_ACMPEQ)));

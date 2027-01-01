@@ -157,6 +157,65 @@ public final class Tabs1192 {
         else ITEM_TABS.remove(item);
     }
 
+    // What a mod asks about any item, the game's own included; the layer itself, which fills the tabs, asks the methods without a version.
+
+    public static Collection<?> creativeTabsAsked(Item item) {
+        return tabsOf(item, OldTabs1192.V1_19_2);
+    }
+
+    public static Collection<?> creativeTabsAsked1165(Item item) {
+        return tabsOf(item, OldTabs1192.V1_16_5);
+    }
+
+    public static Collection<?> creativeTabsAsked1152(Item item) {
+        return tabsOf(item, OldTabs1192.V1_15_2);
+    }
+
+    public static boolean allowedInAsked(Item item, LegacyCreativeModeTab1192 tab) {
+        return allowedIn(item, tab, OldTabs1192.V1_19_2);
+    }
+
+    public static boolean allowedInAsked1165(Item item, LegacyCreativeModeTab1192 tab) {
+        return allowedIn(item, tab, OldTabs1192.V1_16_5);
+    }
+
+    public static boolean allowedInAsked1152(Item item, LegacyCreativeModeTab1192 tab) {
+        return allowedIn(item, tab, OldTabs1192.V1_15_2);
+    }
+
+    public static void fillAsked(Item item, LegacyCreativeModeTab1192 tab, NonNullList<ItemStack> items) {
+        fill(item, tab, items, OldTabs1192.V1_19_2);
+    }
+
+    public static void fillAsked1165(Item item, LegacyCreativeModeTab1192 tab, NonNullList<ItemStack> items) {
+        fill(item, tab, items, OldTabs1192.V1_16_5);
+    }
+
+    public static void fillAsked1152(Item item, LegacyCreativeModeTab1192 tab, NonNullList<ItemStack> items) {
+        fill(item, tab, items, OldTabs1192.V1_15_2);
+    }
+
+    /** The old tab of an item of the game no mod gave one; null for every other item, whose own answers count. */
+    @Nullable
+    private static LegacyCreativeModeTab1192 gamesTab(Item item, int version) {
+        return ownCategory(item) != null || TAKEN_OUT.contains(item) ? null : OldTabs1192.of(item, version);
+    }
+
+    private static Collection<?> tabsOf(Item item, int version) {
+        LegacyCreativeModeTab1192 tab = gamesTab(item, version);
+        return tab != null ? Collections.singletonList(tab) : dispatchCreativeTabs(item);
+    }
+
+    private static boolean allowedIn(Item item, LegacyCreativeModeTab1192 tab, int version) {
+        LegacyCreativeModeTab1192 own = gamesTab(item, version);
+        return own != null ? tab == own || tab == LegacyCreativeModeTab1192.TAB_SEARCH : dispatchAllowedIn(item, tab);
+    }
+
+    private static void fill(Item item, LegacyCreativeModeTab1192 tab, NonNullList<ItemStack> items, int version) {
+        if (gamesTab(item, version) == null) dispatchFill(item, tab, items);
+        else if (allowedIn(item, tab, version)) stacks(item, tab, items);
+    }
+
     /** Forge's {@code IForgeItem.getCreativeTabs()} default: the item's category, if it has one. */
     public static Collection<LegacyCreativeModeTab1192> getCreativeTabs(Item item) {
         LegacyCreativeModeTab1192 tab = ownCategory(item);
@@ -184,7 +243,10 @@ public final class Tabs1192 {
             }
             return;
         }
-        if (!dispatchAllowedIn(item, tab)) return;
+        if (dispatchAllowedIn(item, tab)) stacks(item, tab, items);
+    }
+
+    private static void stacks(Item item, LegacyCreativeModeTab1192 tab, NonNullList<ItemStack> items) {
         if (item instanceof BlockItem blockItem) {
             // a block item whose block never came (its registration was dropped: a left-out mod, an entry replaced by a stand-in) lists nothing;
             // 1.19.2 called the block's fill and would have failed the same way, but there such an item could not exist

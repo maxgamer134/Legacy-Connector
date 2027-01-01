@@ -1537,6 +1537,11 @@ public final class ForgeApi1201 {
                 : event instanceof net.neoforged.neoforge.event.entity.item.ItemExpireEvent e && org.kylebeep.legacyconnector.core.ItemExpiry.canceled(e);
     }
 
+    /** {@code EntityTravelToDimensionEvent.getDimension()}. */
+    public static net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> travelDimension(net.neoforged.neoforge.event.entity.EntityTravelToDimensionEvent event) {
+        return org.kylebeep.legacyconnector.core.entity.EndPortalAsks.dimensionAsked(event);
+    }
+
     /** {@code ItemExpireEvent.getExtraLife()}: the item's own lifespan until a handler says otherwise. */
     public static int itemExpireExtraLife(net.neoforged.neoforge.event.entity.item.ItemExpireEvent event) {
         return org.kylebeep.legacyconnector.core.ItemExpiry.extraLife(event);

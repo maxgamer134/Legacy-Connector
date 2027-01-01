@@ -33,6 +33,16 @@ public final class CauldronLevel1165 {
         return n == 0 ? Blocks.CAULDRON.defaultBlockState() : Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, n);
     }
 
+    /** {@code a == b} where one may be {@code Blocks.CAULDRON}: the filled cauldron was the same block. */
+    public static boolean sameBlock(Object a, Object b) {
+        return a == b || isCauldron(a) && isCauldron(b);
+    }
+
+    /** {@code a.equals(b)} there. */
+    public static boolean equalBlocks(Object a, Object b) {
+        return a.equals(b) || isCauldron(a) && isCauldron(b);
+    }
+
     /** {@code block == Blocks.CAULDRON}. */
     public static boolean isCauldron(Object block) {
         return block == Blocks.CAULDRON || block == Blocks.WATER_CAULDRON;

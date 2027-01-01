@@ -46,6 +46,8 @@ public final class EndPortalAsks {
         /** The event let the entity go; somebody who is no old mod refused. */
         boolean allowed, otherRefused;
         boolean withinLevel;
+        /** The event that asks about this journey: the first one for the entity. A journey a listener starts meanwhile has an event of its own. */
+        Object event;
 
         Journey(Entity entity, Journey outer, Runnable again) {
             this.again = again;
@@ -152,6 +154,7 @@ public final class EndPortalAsks {
     private static final class Leaving {
         final Entity player;
         boolean refused;
+        Object event;
 
         Leaving(Entity player) {
             this.player = player;
@@ -185,6 +188,27 @@ public final class EndPortalAsks {
     public static boolean leavesEnd(Entity entity) {
         Leaving leaving = LEAVING.get();
         return leaving != null && leaving.player == entity;
+    }
+
+    /** Whether the event asks about a journey through an end portal, the way out of the End through the credits included. */
+    public static boolean throughEndPortal(Entity entity, Object event) {
+        if (leavesEnd(entity)) {
+            Leaving leaving = LEAVING.get();
+            if (leaving.event == null) leaving.event = event;
+            return leaving.event == event;
+        }
+        Journey journey = of(entity);
+        if (journey == null) return false;
+        if (journey.event == null) journey.event = event;
+        return journey.event == event;
+    }
+
+    /**
+     * {@code EntityTravelToDimensionEvent.getDimension()} for a mod of 1.13.2 to 1.20.1: the end portal in the End led to the overworld then, and the respawn
+     * place was looked for afterwards. 1.21.1 names the level of the respawn place at once (the Nether for a player with a respawn anchor).
+     */
+    public static net.minecraft.resources.ResourceKey<Level> dimensionAsked(net.neoforged.neoforge.event.entity.EntityTravelToDimensionEvent event) {
+        return event.getEntity().level().dimension() == Level.END && throughEndPortal(event.getEntity(), event) ? Level.OVERWORLD : event.getDimension();
     }
 
     /** Mods of 1.13.2 to 1.20.1 listen to the game's event itself, those of 1.12.2 through the layer's; 1.7.10 had no such event. */

@@ -4,9 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.StringTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeMap;
@@ -25,25 +22,28 @@ public final class ModBaseValues {
 
     /** On {@link AttributeInstance}. */
     public interface Mark {
-        boolean legacyconnector$ofOldMod();
+        /** The base value before an old mod first changed it; null when the value is not an old mod's. */
+        Double legacyconnector$beforeOldMod();
 
-        void legacyconnector$ofOldMod(boolean mark);
+        void legacyconnector$beforeOldMod(Double base);
     }
 
     private static final String TAG = "legacyconnector:old_mod_base_values";
 
     /** {@code AttributeInstance.setBaseValue(double)} in an old mod. */
     public static void set(AttributeInstance instance, double value) {
+        Double before = before(instance);
+        if (before == null) before = instance.getBaseValue();
         instance.setBaseValue(value);
-        mark(instance, true);
+        mark(instance, before);
     }
 
-    static boolean marked(AttributeInstance instance) {
-        return instance instanceof Mark mark && mark.legacyconnector$ofOldMod();
+    private static Double before(AttributeInstance instance) {
+        return instance instanceof Mark mark ? mark.legacyconnector$beforeOldMod() : null;
     }
 
-    private static void mark(AttributeInstance instance, boolean marked) {
-        if (instance instanceof Mark mark) mark.legacyconnector$ofOldMod(marked);
+    private static void mark(AttributeInstance instance, Double before) {
+        if (instance instanceof Mark mark) mark.legacyconnector$beforeOldMod(before);
     }
 
     /** All attributes an entity has an instance of. */
@@ -56,22 +56,23 @@ public final class ModBaseValues {
         java.util.Collection<AttributeInstance> legacyconnector$instances();
     }
 
-    /** {@code game} copies the base values of a player who is gone into those of the new one; marked ones are as the new player had them afterwards. */
+    /** {@code game} copies the base values of a player who is gone into those of the new one; of marked ones it gets
+     * the value from before the old mod, unless an old mod has given the new player one already. */
     public static void carryOver(AttributeMap fresh, AttributeMap gone, Runnable game) {
         carryOver(fresh, all(gone), game);
     }
 
     static void carryOver(AttributeMap fresh, Iterable<AttributeInstance> gone, Runnable game) {
-        record Kept(AttributeInstance instance, double base, boolean marked) {}
+        record Kept(AttributeInstance instance, double base, Double before) {}
         List<Kept> kept = new ArrayList<>();
         for (AttributeInstance old : gone) {
-            AttributeInstance now = marked(old) ? fresh.getInstance(old.getAttribute()) : null;
-            if (now != null) kept.add(new Kept(now, now.getBaseValue(), marked(now)));
+            AttributeInstance now = before(old) != null ? fresh.getInstance(old.getAttribute()) : null;
+            if (now != null) kept.add(before(now) != null ? new Kept(now, now.getBaseValue(), before(now)) : new Kept(now, before(old), null));
         }
         game.run();
         for (Kept k : kept) {
             k.instance.setBaseValue(k.base);
-            mark(k.instance, k.marked);
+            mark(k.instance, k.before);
         }
     }
 
@@ -80,21 +81,21 @@ public final class ModBaseValues {
     }
 
     static void save(Iterable<AttributeInstance> attributes, CompoundTag player) {
-        ListTag ids = new ListTag();
+        CompoundTag values = new CompoundTag();
         for (AttributeInstance a : attributes) {
-            if (marked(a)) a.getAttribute().unwrapKey().ifPresent(key -> ids.add(StringTag.valueOf(key.location().toString())));
+            if (before(a) != null) a.getAttribute().unwrapKey().ifPresent(key -> values.putDouble(key.location().toString(), before(a)));
         }
-        if (!ids.isEmpty()) player.put(TAG, ids);
+        if (!values.isEmpty()) player.put(TAG, values);
     }
 
     /** After the attributes themselves were read. */
     public static void load(AttributeMap attributes, CompoundTag player) {
-        ListTag ids = player.getList(TAG, Tag.TAG_STRING);
-        for (int i = 0; i < ids.size(); i++) {
-            ResourceLocation id = ResourceLocation.tryParse(ids.getString(i));
+        CompoundTag values = player.getCompound(TAG);
+        for (String key : values.getAllKeys()) {
+            ResourceLocation id = ResourceLocation.tryParse(key);
             var attribute = id == null ? null : BuiltInRegistries.ATTRIBUTE.getHolder(id).orElse(null);
             AttributeInstance instance = attribute == null ? null : attributes.getInstance(attribute);
-            if (instance != null) mark(instance, true);
+            if (instance != null) mark(instance, values.getDouble(key));
         }
     }
 }

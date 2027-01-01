@@ -1,7 +1,6 @@
 package org.kylebeep.legacyconnector.core;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
@@ -25,25 +24,25 @@ class ModBaseValuesTest {
 
     /** The game's class with what {@code AttributeInstanceModBaseMixin} adds. */
     private static final class Marked extends AttributeInstance implements ModBaseValues.Mark {
-        private boolean mark;
+        private Double mark;
 
         Marked(Holder<Attribute> attribute) {
             super(attribute, changed -> {});
         }
 
         @Override
-        public boolean legacyconnector$ofOldMod() {
+        public Double legacyconnector$beforeOldMod() {
             return mark;
         }
 
         @Override
-        public void legacyconnector$ofOldMod(boolean mark) {
+        public void legacyconnector$beforeOldMod(Double mark) {
             this.mark = mark;
         }
 
         @Override
         public void setBaseValue(double value) {
-            mark = false;
+            mark = null;
             super.setBaseValue(value);
         }
     }
@@ -85,7 +84,7 @@ class ModBaseValuesTest {
         Body back = after(gone);
         assertEquals(0, back.resistance.getBaseValue());
         assertEquals(0.1, back.speed.getBaseValue());
-        assertFalse(back.resistance.mark);
+        assertEquals(null, back.resistance.mark);
     }
 
     @Test
@@ -102,6 +101,25 @@ class ModBaseValuesTest {
         assertEquals(0.3, back.speed.getBaseValue());
     }
 
+    /** A command or a modern mod set 30, old mods raised it twice: the new player has the 30 again, as the game carries it over. */
+    @Test
+    void whatItWasBeforeTheOldModComesAlong() {
+        Body gone = new Body();
+        gone.luck.setBaseValue(30);
+        ModBaseValues.set(gone.luck, 40);
+        ModBaseValues.set(gone.luck, 50);
+        CompoundTag saved = new CompoundTag();
+        ModBaseValues.save(gone.all(), saved);
+        Body again = new Body();
+        again.luck.setBaseValue(50);
+        ModBaseValues.load(again, saved);
+        for (Body player : List.of(gone, again)) {
+            Body back = after(player);
+            assertEquals(30, back.luck.getBaseValue());
+            assertEquals(null, back.luck.mark);
+        }
+    }
+
     /** An old mod that already gave the new player something keeps that, and it is the mod's. */
     @Test
     void whatTheNewPlayerGotAlreadyStays() {
@@ -110,7 +128,7 @@ class ModBaseValuesTest {
         ModBaseValues.set(fresh.luck, 1);
         carry(fresh, gone);
         assertEquals(1, fresh.luck.getBaseValue());
-        assertTrue(fresh.luck.mark);
+        assertEquals(0, fresh.luck.mark);
     }
 
     @Test
@@ -137,7 +155,7 @@ class ModBaseValuesTest {
     void theStepHeightAndReachOfOldModsAreMarked() {
         Marked reach = new Marked(Attributes.BLOCK_INTERACTION_RANGE);
         org.kylebeep.legacyconnector.core.host.BlockReach.setBase(reach, 9);
-        assertTrue(reach.mark);
+        assertTrue(reach.mark != null);
         assertEquals(9, org.kylebeep.legacyconnector.core.host.BlockReach.base(reach));
     }
 }

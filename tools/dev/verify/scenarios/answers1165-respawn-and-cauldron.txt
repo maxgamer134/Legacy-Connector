@@ -73,7 +73,7 @@ cmd /gamemode creative @s
 wait 5
 useitem
 expect within 300 ^knockback 1(\.0)? health 30(\.0)?$ :: BASES()
-expect ^saved \["minecraft:generic.knockback_resistance"\]$ :: SAVED()
+expect ^saved \{"minecraft:generic.knockback_resistance":0\.0d\}$ :: SAVED()
 cmd /gamemode survival @s
 wait 5
 js SV(function(lv,p){p.setHealth(0);p.die(p.damageSources().genericKill());return 'dead';})

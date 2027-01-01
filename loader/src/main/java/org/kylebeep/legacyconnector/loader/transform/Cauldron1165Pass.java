@@ -25,6 +25,7 @@ final class Cauldron1165Pass {
     static int apply(ClassNode node) {
         int changed = 0;
         for (MethodNode method : node.methods) {
+            boolean elsewhere = false;
             for (AbstractInsnNode in = method.instructions.getFirst(); in != null; in = in.getNext()) {
                 AbstractInsnNode now = null;
                 if (in instanceof TypeInsnNode type && type.desc.equals(CAULDRON)) {
@@ -40,11 +41,33 @@ final class Cauldron1165Pass {
                         now = helper("isCauldronState", "(L" + STATE + ";)Z");
                     }
                 }
-                if (now == null) continue;
+                if (now == null) {
+                    elsewhere |= in instanceof FieldInsnNode field && field.name.equals("CAULDRON") && field.owner.equals("net/minecraft/world/level/block/Blocks");
+                    continue;
+                }
                 method.instructions.set(in, now);
                 in = now;
                 changed++;
             }
+            if (elsewhere) changed += comparisons(method);
+        }
+        return changed;
+    }
+
+    /** {@code Blocks.CAULDRON == block}, {@code block.equals(Blocks.CAULDRON)} and the other way round: what such a method compares, the layer compares, to which the two cauldrons are one. */
+    private static int comparisons(MethodNode method) {
+        int changed = 0;
+        for (AbstractInsnNode in : method.instructions.toArray()) {
+            if (in instanceof JumpInsnNode jump && (jump.getOpcode() == Opcodes.IF_ACMPEQ || jump.getOpcode() == Opcodes.IF_ACMPNE)) {
+                method.instructions.insertBefore(jump, helper("sameBlock", "(Ljava/lang/Object;Ljava/lang/Object;)Z"));
+                jump.setOpcode(jump.getOpcode() == Opcodes.IF_ACMPEQ ? Opcodes.IFNE : Opcodes.IFEQ);
+            } else if (in instanceof MethodInsnNode call && call.getOpcode() == Opcodes.INVOKEVIRTUAL && call.name.equals("equals") && call.desc.equals("(Ljava/lang/Object;)Z")
+                    && (call.owner.equals("java/lang/Object") || call.owner.startsWith("net/minecraft/world/level/block/"))) {
+                method.instructions.set(call, helper("equalBlocks", "(Ljava/lang/Object;Ljava/lang/Object;)Z"));
+            } else {
+                continue;
+            }
+            changed++;
         }
         return changed;
     }

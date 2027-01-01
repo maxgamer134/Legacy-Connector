@@ -57,6 +57,8 @@ net/neoforged/bus/api/IEventBus.addGenericListener(Ljava/lang/Class;Lnet/neoforg
 @event.setCanceled(Z)V	eventSetCanceled
 @event.isCanceled()Z	eventIsCanceled
 @event.isCancelable()Z	eventIsCancelable
+# the end portal in the End led to the overworld, whatever the respawn place
+net/neoforged/neoforge/event/entity/EntityTravelToDimensionEvent.getDimension()Lnet/minecraft/resources/ResourceKey;	travelDimension
 # Forge's ItemExpireEvent used its extra life only when it was cancelled, and began with the item's lifespan
 net/neoforged/neoforge/event/entity/item/ItemExpireEvent.getExtraLife()I	itemExpireExtraLife
 net/neoforged/neoforge/event/entity/item/ItemExpireEvent.setExtraLife(I)V	itemExpireSetExtraLife

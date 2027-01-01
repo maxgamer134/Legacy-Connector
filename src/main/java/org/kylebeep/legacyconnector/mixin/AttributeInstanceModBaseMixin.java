@@ -12,25 +12,25 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(AttributeInstance.class)
 public abstract class AttributeInstanceModBaseMixin implements ModBaseValues.Mark {
     @Unique
-    private boolean legacyconnector$ofOldMod;
+    private Double legacyconnector$beforeOldMod;
 
     @Override
-    public boolean legacyconnector$ofOldMod() {
-        return legacyconnector$ofOldMod;
+    public Double legacyconnector$beforeOldMod() {
+        return legacyconnector$beforeOldMod;
     }
 
     @Override
-    public void legacyconnector$ofOldMod(boolean mark) {
-        legacyconnector$ofOldMod = mark;
+    public void legacyconnector$beforeOldMod(Double base) {
+        legacyconnector$beforeOldMod = base;
     }
 
     @Inject(method = "setBaseValue", at = @At("HEAD"))
     private void legacyconnector$setBySomebody(double value, CallbackInfo ci) {
-        legacyconnector$ofOldMod = false;
+        legacyconnector$beforeOldMod = null;
     }
 
     @Inject(method = "replaceFrom", at = @At("TAIL"))
     private void legacyconnector$replaced(AttributeInstance other, CallbackInfo ci) {
-        legacyconnector$ofOldMod = ((ModBaseValues.Mark) other).legacyconnector$ofOldMod();
+        legacyconnector$beforeOldMod = ((ModBaseValues.Mark) other).legacyconnector$beforeOldMod();
     }
 }
