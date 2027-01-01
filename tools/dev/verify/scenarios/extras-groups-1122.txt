@@ -1,0 +1,30 @@
+# Legacy Connector Extras, whose item_groups folds the cable facades of an old mod into one entry. The entry itself is not opened.
+mods: 1.12.2 appliedenergistics2-v1.0.5.jar
+mods: . emi-1.1.24+1.21.1+neoforge.jar
+mods: . remi-neoforge-1.21.1-4.10.0
+mods: . yet_another_config_lib_v3-3.8.2
+extras: 74ebff814dd94ec452d20b2c4bdec4d8e3c5c770
+failures: all
+world: minecraft:flat
+js gK={};gM=function(f){var o='not run';mc.executeBlocking(function(){try{o=String(f());}catch(e){o='error '+e;}});log.info('GROUPS '+o);return o;}; 'ready'
+js gReady=function(){return gM(function(){return 'loaded '+Java.type('dev.emi.emi.runtime.EmiReloadManager').isLoaded();});}; 'ready'
+js gFiles=function(){return gM(function(){var m=mc.getResourceManager().listResources('stack_groups',new (Java.type('java.util.function.Predicate'))({test:function(l){return l.getNamespace()=='legacyconnector';}})),i=m.keySet().iterator(),a=[];while(i.hasNext())a.push(String(i.next()).replace(/^.*stack_groups./,''));a.sort();return 'files '+a.length+(a.length?' '+a.slice(0,30).join(' '):'');});}; 'ready'
+js gFind=function(t){return gM(function(){Java.type('dev.emi.emi.api.EmiApi').setSearchText(t);return 'searched '+t;});}; 'ready'
+# what the search shows: folded entries, single ones, and all items in both; and whether a stack named so is among them
+js gShown=function(w){return gM(function(){var l=Java.type('com.evandev.remi.integration.emi.StackManager').displayedStacks,g=0,p=0,a=0,f=0;var look=function(s){a++;if(w&&String(s.getItemStack().getHoverName().getString())==w)f++;};for(var i=0;i<l.size();i++){var s=l.get(i);if(s.getClass().getSimpleName()=='EmiGroupStack'){g++;var m=s.getItems();for(var j=0;j<m.size();j++)look(m.get(j));}else{p++;look(s);}}return 'folded '+g+' single '+p+' items '+a+(w?' named '+(f>0):'');});}; 'ready'
+expect within 120 ^loaded true$ :: gReady()
+expect ^installed true active true$ :: gM(function(){return 'installed '+Java.type('net.neoforged.fml.ModList').get().isLoaded('legacyconnector_extras')+' active '+Java.type('org.kylebeep.legacyconnector.extras.Features').active('item_groups');})
+js gK.stacks=gM(function(){var l=Java.type('dev.emi.emi.registry.EmiStackList').stacks,n=0,names=[];for(var i=0;i<l.size();i++)if(/facade/i.test(String(l.get(i).getId()))){n++;names.push(String(l.get(i).getItemStack().getHoverName().getString()));}gK.n=n;gK.one=names[Math.floor(n/2)];return 'facades '+n+' one '+gK.one;})
+expect ^facades [1-9]\d+ one .+$ :: gK.stacks
+inv
+wait 20
+expect ^files [1-9]\d* .*item/\S*facade\S*.*$ :: gFiles()
+js gFind('facade')
+wait 60
+expect ^all in one$ :: (function(){var s=gShown();return s=='folded 1 single 0 items '+gK.n?'all in one':s+' of '+gK.n;})()
+shot extras-groups-1122
+# the search still finds each of the folded items by its own name (one that is found alone stands alone)
+js gFind('"'+gK.one+'"')
+wait 60
+expect ^folded (1 single 0|0 single 1) items \d+ named true$ :: gShown(gK.one)
+logabsent InvalidInjectionException|MixinApplyError|The items of legacy mods are not grouped|item groups of .* are left out
