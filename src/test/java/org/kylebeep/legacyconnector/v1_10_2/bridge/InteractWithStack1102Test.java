@@ -82,6 +82,17 @@ class InteractWithStack1102Test {
     void whatForgeGivesForTheLastOneGoesBesideItToo() throws Exception {
         Allocated.set(game, net.minecraft.world.entity.Entity.class, "level", org.kylebeep.legacyconnector.BlocksLevel.of(java.util.Map.of()));
         Allocated.set(game, net.minecraft.world.entity.Entity.class, "position", net.minecraft.world.phys.Vec3.ZERO);
+        Allocated.set(game, net.minecraft.world.entity.player.Player.class, "containerMenu", new net.minecraft.world.inventory.AbstractContainerMenu(null, 0) {
+            @Override
+            public net.minecraft.world.item.ItemStack quickMoveStack(net.minecraft.world.entity.player.Player who, int slot) {
+                return net.minecraft.world.item.ItemStack.EMPTY;
+            }
+
+            @Override
+            public boolean stillValid(net.minecraft.world.entity.player.Player who) {
+                return true;
+            }
+        });
         Redirects1102.setStackSize(player.getHeldItem(EnumHand.MAIN_HAND), 0);
         legacyconnector.v1_12_2.net.minecraftforge.items.ItemHandlerHelper.giveItemToPlayer(player, apples(2), 0);
         assertTrue(inHand().isEmpty());
