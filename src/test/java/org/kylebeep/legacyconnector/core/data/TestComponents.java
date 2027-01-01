@@ -27,6 +27,12 @@ public final class TestComponents {
         bind(CompatComponents.LEGACY_META, LEGACY_META_STAND_IN);
     }
 
+    /** The same, and registers it: for a test that has the game write a stack. */
+    public static synchronized void registerLegacyMeta() {
+        bindLegacyMeta();
+        register(CompatComponents.LEGACY_META, LEGACY_META_STAND_IN);
+    }
+
     /** Binds {@link CompatComponents#FORGE_CAPS} unless something bound it already. */
     public static synchronized void bindForgeCaps() {
         bind(CompatComponents.FORGE_CAPS, FORGE_CAPS_STAND_IN);
