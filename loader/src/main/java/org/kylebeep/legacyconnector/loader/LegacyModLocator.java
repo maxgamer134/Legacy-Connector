@@ -1857,6 +1857,7 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
             }
             phases.end("shared packages");
             org.kylebeep.legacyconnector.loader.transform.VanillaMixinHooks.writeList(translated, mixinHooks);
+            org.kylebeep.legacyconnector.loader.transform.LostMixins.log(translated);
             if (captureThaumcraftFix && reusedProofOwner != null && coremods.get(LegacyVersion.V1_12_2) == null) {
                 org.kylebeep.legacyconnector.loader.transform.compat.ThaumcraftFixCoreEvidence.bindNotification(reusedProofOwner);
                 LoaderFlags.COREMOD_TRANSFORM_EVIDENCE.set(coremodEvidence.toAbsolutePath().normalize().toString());
