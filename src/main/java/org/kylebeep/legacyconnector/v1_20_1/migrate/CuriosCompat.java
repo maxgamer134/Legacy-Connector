@@ -243,6 +243,11 @@ public final class CuriosCompat {
         return dropLooting(event.getEntity(), event.getSource());
     }
 
+    /** The looting level a worn item's {@code getDropRule} is given ({@code CurioDropRules1201}). */
+    public static int ruleLooting(SlotContext context, DamageSource source, int given) {
+        return given != 0 ? given : dropLooting(context.entity(), source);
+    }
+
     private static int dropLooting(LivingEntity dead, DamageSource source) {
         return legacyconnector.v1_20_1.ForgeApiTail1201.commonHooksLootingLevel(dead, source == null ? null : source.getEntity(), source);
     }

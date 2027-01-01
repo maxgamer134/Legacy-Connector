@@ -221,4 +221,21 @@ class CuriosRows1201Test implements Opcodes {
             assertEquals(HELPER + ".lootingLevel(L" + owner + ";)I", call.owner + "." + call.name + call.desc);
         }
     }
+
+    /** Curios 9 hands {@code getDropRule} a looting level of 0: the method works it out before the mod's code reads it. */
+    @Test
+    void aDropRuleIsGivenTheLootingLevel() {
+        String given = "(" + CONTEXT + "Lnet/minecraft/world/damagesource/DamageSource;I", rule = ")Ltop/theillusivec4/curios/api/type/capability/ICurio$DropRule;";
+        for (String desc : List.of(given + "Z" + STACK + rule, given + "Z" + rule)) {
+            ClassNode ring = cls("test/RuleRing");
+            MethodNode m = new MethodNode(ACC_PUBLIC, "getDropRule", desc, null, null);
+            m.instructions.add(new InsnNode(ACONST_NULL));
+            m.instructions.add(new InsnNode(ARETURN));
+            m.maxStack = 1;
+            m.maxLocals = 6;
+            ring.methods.add(m);
+            migrate(ring);
+            assertEquals("CuriosCompat.ruleLooting", answer(ring, "getDropRule", desc));
+        }
+    }
 }
