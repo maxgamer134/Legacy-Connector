@@ -2,7 +2,6 @@ package org.kylebeep.legacyconnector.v1_12_2.client;
 
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -63,7 +62,9 @@ public final class Models1122 {
         synchronized (MODERN) {
             MODERN.clear();
         }
-        BLOCK_ONLY.clear();
+        synchronized (BLOCK_ONLY) {
+            BLOCK_ONLY.clear();
+        }
     }
 
     private record LocationIndex(Map<String, List<net.minecraft.client.resources.model.ModelResourceLocation>> modern,
@@ -146,7 +147,7 @@ public final class Models1122 {
     }
 
     private static final ThreadLocal<java.util.Set<Object>> BLOCK_ONLY_ACTIVE = ThreadLocal.withInitial(java.util.HashSet::new);
-    private static final Map<IBakedModel, IBakedModel> BLOCK_ONLY = Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<IBakedModel, WeakReference<IBakedModel>> BLOCK_ONLY = new WeakHashMap<>();
 
     /**
      * A mod's own model as the model of a block state its metadata cannot hold, with no item overrides. In 1.12 such a state (a
@@ -157,7 +158,7 @@ public final class Models1122 {
      */
     public static IBakedModel withoutOverrides(IBakedModel model) {
         if (model == null || model instanceof LegacyView) return model;
-        return BLOCK_ONLY.computeIfAbsent(model, BlockOnlyView::new);
+        return wrapper(BLOCK_ONLY, model, BlockOnlyView::new);
     }
 
     /** A mod model whose item overrides are none (see {@link #withoutOverrides}). */
