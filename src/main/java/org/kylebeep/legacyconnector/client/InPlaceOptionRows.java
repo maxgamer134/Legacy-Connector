@@ -42,13 +42,13 @@ public final class InPlaceOptionRows {
         }
     }
 
-    /** What came before the list, for each screen: forgotten when the screen is made anew. */
+    /** What came before the list, for the screen being made alone: a button may hold its screen. */
     private static final Map<Screen, List<Early>> EARLY = new WeakHashMap<>();
 
     private InPlaceOptionRows() {}
 
     public static void register() {
-        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, ScreenEvent.Init.Pre.class, e -> EARLY.remove(e.getScreen()));
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, ScreenEvent.Init.Pre.class, e -> EARLY.clear());
         // before any mod adds more, so that the rows keep the order of the buttons
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, ScreenEvent.Init.Post.class, InPlaceOptionRows::listMade);
     }
