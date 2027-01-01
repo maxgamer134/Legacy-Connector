@@ -24,7 +24,7 @@ class EntityRules1710Test {
         org.kylebeep.legacyconnector.GameForTests.living();
     }
 
-    private static net.minecraft.world.entity.Entity host() {
+    private static net.minecraft.world.entity.Entity host() throws Exception {
         return new net.minecraft.world.entity.Marker(net.minecraft.world.entity.EntityType.MARKER,
                 org.kylebeep.legacyconnector.BlocksLevel.of(java.util.Map.of()).withWorldData().withServer());
     }
