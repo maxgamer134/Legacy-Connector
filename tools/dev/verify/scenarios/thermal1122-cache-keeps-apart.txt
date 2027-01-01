@@ -117,6 +117,17 @@ expect ^from the cell: 1 compass to 222, 2 compass to 111$ :: CELLOUT
 expect ^cell: $ :: CELL()
 expect ^caches: 2 compass to 111, 1 goat_horn ponder_goat_horn, 1 iron_chestplate trimmed sentry, 1 stick named Edge, 2 compass to 111$ :: CACHES()
 expect ^player: 1 compass to 222, 1 goat_horn sing_goat_horn, 1 iron_chestplate, 1 stick$ :: MINE()
+# the other compass and the other horn are refused in the reopened world too: an item new to the old game is then known by a number, as the old ones are
+slot 0
+wait 10
+useat -3 149 2
+wait 30
+slot 1
+wait 10
+useat -1 149 2
+wait 30
+expect ^caches: 2 compass to 111, 1 goat_horn ponder_goat_horn, 1 iron_chestplate trimmed sentry, 1 stick named Edge, 2 compass to 111$ :: CACHES()
+expect ^player: 1 compass to 222, 1 goat_horn sing_goat_horn, 1 iron_chestplate, 1 stick$ :: MINE()
 # out again, one with each click, beside the others in the inventory
 slot 8
 js TAKE(0)
