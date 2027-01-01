@@ -1,0 +1,28 @@
+# A rat of Rats for 1.12.2 reads and writes its own name. What it shows is the name it was given, without quotes, and the colour stays; also after the world was loaded
+# again and after the game was closed.
+mods: 1.12.2 rats-3.2.14-1.12.2
+mods: 1.12.2 llibrary-1.7.20-1.12.2
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /time set day
+cmd /fill -8 100 -8 8 100 12 minecraft:stone
+cmd /tp @s 0.5 101 0.5 0 15
+wait 20
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/named-rat1122.js").normalize().toAbsolutePath())); "loaded"
+cmd /summon rats:rat 0.5 101 3.5 {CustomName:'{"text":"Big Remy","color":"red"}',CustomNameVisible:1b,NoAI:1b,PersistenceRequired:1b}
+wait 20
+expect ^NAME Big Remy colour red$ :: R12.name()
+shot named-rat1122-summoned
+reload
+wait 60
+expect ^NAME Big Remy colour red$ :: R12.name()
+restart
+wait 60
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/named-rat1122.js").normalize().toAbsolutePath())); "loaded"
+expect ^NAME Big Remy colour red$ :: R12.name()
+shot named-rat1122-restarted
+expect ^RENAMED$ :: R12.rename("[Guard]")
+reload
+wait 60
+expect ^NAME \[Guard\] colour none$ :: R12.name()
