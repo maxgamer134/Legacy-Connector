@@ -1,0 +1,18 @@
+# A 1.12.2 player renderer that a mod put into skinMap and that throws in the middle of its drawing: the game draws its own player instead, where it
+# stands, and the shared buffer keeps no translation for whatever old mods draw next. The mod is only there so that 1.12.2's side runs.
+# judge: the player stands on the stone, seen from behind, whole and in the middle of the picture.
+mods: 1.12.2 AppleSkin-mc1.12
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /time set noon
+cmd /fill -6 148 -6 6 148 6 minecraft:stone
+cmd /fill -6 149 -6 6 156 6 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+wait 20
+js lcP="legacyconnector.v1_12_2.net.minecraft.client.renderer.";lcB=function(){return Java.type(lcP+"Tessellator").getInstance().getBuffer();};lcN=0;"ready"
+expect ^offset 0$ :: "offset "+lcB().yOffset
+js lcM=Java.type(lcP+"entity.RenderManager").mcc$instance();lcBad=Java.extend(Java.type(lcP+"entity.RenderPlayer"),{doRender:function(e,x,y,z,yaw,t){lcN++;lcB().setTranslation(0,3,0);throw new (Java.type("java.lang.IllegalStateException"))("thrown by the scene");}});lcR=new lcBad(lcM,false);lcM.getSkinMap().put("default",lcR);lcM.getSkinMap().put("slim",lcR);mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").THIRD_PERSON_BACK);"put"
+wait 40
+expect ^asked true$ :: "asked "+(lcN>5)
+expect ^offset 0$ :: "offset "+lcB().yOffset
+shot failed-player-renderer1122

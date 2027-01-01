@@ -921,7 +921,12 @@ public final class ClientEvents1122 {
         if (!(EntityBridge1122.wrap(e.getEntity()) instanceof legacyconnector.v1_12_2.net.minecraft.client.entity.AbstractClientPlayer player)) return false;
         float partial = e.getPartialTick();
         LegacyEntityRenderer1122.updateView(manager, partial);
-        float yaw = net.minecraft.util.Mth.lerp(partial, e.getEntity().yRotO, e.getEntity().getYRot());
+        return drawByMod(renderer, player, preDone, at, net.minecraft.util.Mth.lerp(partial, e.getEntity().yRotO, e.getEntity().getYRot()), partial);
+    }
+
+    static boolean drawByMod(legacyconnector.v1_12_2.net.minecraft.client.renderer.entity.RenderPlayer renderer,
+            legacyconnector.v1_12_2.net.minecraft.client.entity.AbstractClientPlayer player, boolean preDone, double[] at, float yaw, float partial) {
+        var before = RenderContext.mark();
         try {
             legacyconnector.v1_12_2.net.minecraft.client.renderer.Tessellator.mcc$reset();
             legacyconnector.v1_12_2.net.minecraftforge.client.ForgeHooksClient.setRenderPass(0);
@@ -929,6 +934,7 @@ public final class ClientEvents1122 {
             else renderer.doRender(player, at[0], at[1], at[2], yaw, partial);
             return true;
         } catch (RuntimeException | LinkageError ex) {
+            RenderContext.back(before); // the game's own player is drawn next
             RenderErrors1122.report("running the player renderer " + renderer.getClass().getName(), ex);
             return false;
         } finally {

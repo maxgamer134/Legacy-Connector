@@ -271,6 +271,30 @@ class FailedDraw1710Test {
         assertEquals(before, pose.last().pose());
     }
 
+    // ---- a mod's version of a game screen
+
+    private static final class BrokenScreen extends legacyconnector.v1_7_10.net.minecraft.client.gui.GuiScreen {
+        @Override
+        public void drawScreen(int mouseX, int mouseY, float partialTicks) {
+            breakDown();
+        }
+    }
+
+    /** The game's own screen is drawn next, where the mod's would have been. */
+    @Test
+    void aScreenThatFailsLeavesTheGamesWhereItBelongs() {
+        begin();
+        tessellator().setTranslation(1, 2, 3);
+        RenderContext.bindTexture(MINE);
+        Seen before = seen();
+        assertFalse(ModernViews1710.compose(new BrokenScreen(), () -> {}, 0, 0, 0));
+        Seen after = seen();
+        assertEquals(before.shift(), after.shift());
+        assertFalse(after.drawing());
+        assertEquals(before.pose(), after.pose());
+        assertEquals(MINE, RenderContext.state().texture);
+    }
+
     // ---- event handlers
 
     public static class Drawn extends Event {}

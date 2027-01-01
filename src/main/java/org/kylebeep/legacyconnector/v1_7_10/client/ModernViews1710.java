@@ -716,11 +716,13 @@ public final class ModernViews1710 {
     static boolean compose(GuiScreen view, Runnable game, int mouseX, int mouseY, float partialTick) {
         composing = view;
         gamePart = game;
+        var before = RenderContext.mark();
         try {
             view.drawScreen(mouseX, mouseY, LegacyScreen.partialTicks(partialTick));
             return true;
         } catch (RuntimeException | LinkageError ex) {
             if (ex == gameFault) throw ex;
+            RenderContext.back(before); // the game's own screen may be drawn next
             LoggerFactory.getLogger("LegacyConnector/Gui").warn("{} failed to draw, the game's own screen is shown: {}", view.getClass().getName(), ex.toString());
             synchronized (ModernViews1710.class) {
                 if (slotView == view) slotDraws = false;
