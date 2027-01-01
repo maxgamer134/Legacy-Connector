@@ -294,8 +294,12 @@ public class SoundHandler implements legacyconnector.v1_7_10.net.minecraft.clien
 
     /** The legacy sound a modern instance plays, or a positioned record standing in for a modern sound. */
     public ISound mcc$legacy(SoundInstance instance) {
+        // a hook in the engine's own code asks by the sound inside the layer's fall-off, a source event by the one around it
+        SoundInstance itself = org.kylebeep.legacyconnector.v1_7_10.client.LegacyAttenuation.inner(instance);
         synchronized (playing) {
-            for (var e : playing.entrySet()) if (e.getValue() == instance) return e.getKey();
+            for (var e : playing.entrySet()) {
+                if (org.kylebeep.legacyconnector.v1_7_10.client.LegacyAttenuation.inner(e.getValue()) == itself) return e.getKey();
+            }
         }
         var location = instance.getLocation();
         return PositionedSoundRecord.mcc$view(new legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation(location.getNamespace(),

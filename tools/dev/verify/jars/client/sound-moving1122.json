@@ -1,0 +1,19 @@
+{
+ "suite": "sound-moving1122",
+ "jars": [
+  {
+   "line": [
+    "1.12.2",
+    "lycanitesmobs-1.12.2-2.0.8.10.jar"
+   ],
+   "file": "lycanitesmobs-1.12.2-2.0.8.10.jar",
+   "project": "kESMTJSz",
+   "version": "K4pmQow9",
+   "size": 94188882,
+   "sha1": "56c49cf01d62ee0715cc38b7d784165bcc1339d0",
+   "sha512": "1edc0c33bb03bf1a270ebd7041e27d183e860259baea14b7082aee5af1fd16164a53747c982144974d4a2232d436ef30e4f3d8ba72d08eb7da17630cbd2cf072",
+   "url": "https://cdn.modrinth.com/data/kESMTJSz/versions/K4pmQow9/lycanitesmobs-1.12.2-2.0.8.10.jar"
+  }
+ ],
+ "missing": []
+}
