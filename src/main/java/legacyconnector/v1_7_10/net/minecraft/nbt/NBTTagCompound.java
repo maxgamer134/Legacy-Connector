@@ -247,9 +247,9 @@ public class NBTTagCompound extends NBTBase {
     }
 
     public NBTBase getTag(String name) {
-        NBTPrimitive own = mcc$own(name);
-        if (own != null) return own;
         String key = mcc$key(name);
+        NBTPrimitive own = mcc$own(key);
+        if (own != null) return own;
         NBTBase child = mcc$children.get(key);
         if (child != null && mcc$tag.get(key) == child.mcc$modern()) return child;
         Tag tag = mcc$tag.get(key);
@@ -273,32 +273,32 @@ public class NBTTagCompound extends NBTBase {
     }
 
     public byte getByte(String key) {
-        NBTPrimitive own = mcc$own(key);
+        NBTPrimitive own = mcc$own(mcc$key(key));
         return own != null ? own.getByte() : mcc$tag.getByte(mcc$key(key));
     }
 
     public short getShort(String key) {
-        NBTPrimitive own = mcc$own(key);
+        NBTPrimitive own = mcc$own(mcc$key(key));
         return own != null ? own.getShort() : mcc$tag.getShort(mcc$key(key));
     }
 
     public int getInteger(String key) {
-        NBTPrimitive own = mcc$own(key);
+        NBTPrimitive own = mcc$own(mcc$key(key));
         return own != null ? own.getInt() : mcc$tag.getInt(mcc$key(key));
     }
 
     public long getLong(String key) {
-        NBTPrimitive own = mcc$own(key);
+        NBTPrimitive own = mcc$own(mcc$key(key));
         return own != null ? own.getLong() : mcc$tag.getLong(mcc$key(key));
     }
 
     public float getFloat(String key) {
-        NBTPrimitive own = mcc$own(key);
+        NBTPrimitive own = mcc$own(mcc$key(key));
         return own != null ? own.getFloat() : mcc$tag.getFloat(mcc$key(key));
     }
 
     public double getDouble(String key) {
-        NBTPrimitive own = mcc$own(key);
+        NBTPrimitive own = mcc$own(mcc$key(key));
         return own != null ? own.getDouble() : mcc$tag.getDouble(mcc$key(key));
     }
 
