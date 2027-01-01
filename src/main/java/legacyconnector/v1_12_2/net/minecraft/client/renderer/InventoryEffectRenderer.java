@@ -23,9 +23,7 @@ public abstract class InventoryEffectRenderer extends GuiContainer {
     }
 
     protected void updateActivePotionEffects() {
-        var player = net.minecraft.client.Minecraft.getInstance().player;
-        boolean visible = false;
-        if (player != null) for (var e : player.getActiveEffects()) if (e.isVisible()) visible = true;
+        boolean visible = org.kylebeep.legacyconnector.v1_12_2.client.EffectIcons1122.anyListed(net.minecraft.client.Minecraft.getInstance().player);
         boolean stays = !visible || legacyconnector.v1_12_2.net.minecraftforge.common.MinecraftForge.EVENT_BUS
                 .post(new legacyconnector.v1_12_2.net.minecraftforge.client.event.GuiScreenEvent.PotionShiftEvent(this));
         guiLeft = stays ? (width - xSize) / 2 : 160 + (width - xSize - 200) / 2;
@@ -45,13 +43,18 @@ public abstract class InventoryEffectRenderer extends GuiContainer {
         if (gui == null || mc.player == null) return;
         int x = guiLeft - (org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122b.EFFECT_OFFSET.listed() ? org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122b.intValue(org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122b.EFFECT_OFFSET, 124) : 124); // coremod hook site (no-op unless listed)
         if (x < 0) return;
-        var effects = mc.player.getActiveEffects().stream().filter(net.minecraft.world.effect.MobEffectInstance::isVisible).sorted().toList();
+        var effects = mc.player.getActiveEffects().stream().sorted().toList();
         if (effects.isEmpty()) return;
         int step = effects.size() > 5 ? 132 / (effects.size() - 1) : 33;
         int y = guiTop;
         for (var effect : effects) {
+            if (!org.kylebeep.legacyconnector.v1_12_2.client.EffectIcons1122.listed(effect)) continue;
             gui.blitSprite(net.minecraft.resources.ResourceLocation.withDefaultNamespace("container/inventory/effect_background_large"), x, y, 120, 32);
-            gui.blit(x + 6, y + 7, 0, 18, 18, mc.getMobEffectTextures().get(effect.getEffect()));
+            if (!org.kylebeep.legacyconnector.v1_12_2.client.EffectIcons1122.inPanel(effect, gui, x, y)) gui.blit(x + 6, y + 7, 0, 18, 18, mc.getMobEffectTextures().get(effect.getEffect()));
+            if (!org.kylebeep.legacyconnector.v1_12_2.client.EffectIcons1122.hasText(effect)) {
+                y += step;
+                continue;
+            }
             var name = effect.getEffect().value().getDisplayName().copy();
             if (effect.getAmplifier() >= 1 && effect.getAmplifier() <= 9) {
                 name.append(net.minecraft.network.chat.CommonComponents.SPACE).append(net.minecraft.network.chat.Component.translatable("enchantment.level." + (effect.getAmplifier() + 1)));

@@ -542,9 +542,7 @@ public final class ScreenEvents1122 {
     /** InventoryEffectRenderer.initGui of an inventory the game draws itself: with an effect to show, mods were asked whether the inventory moves aside for it. */
     static boolean shiftAsked(Screen screen) {
         if (!(screen instanceof net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen<?>) || !wants(GuiScreenEvent.PotionShiftEvent.class)) return false;
-        var player = net.minecraft.client.Minecraft.getInstance().player;
-        if (player != null) for (var effect : player.getActiveEffects()) if (effect.isVisible()) return true;
-        return false;
+        return EffectIcons1122.anyListed(net.minecraft.client.Minecraft.getInstance().player);
     }
 
     private record Placed(GuiScreen view, List<GuiButton> added) {}
