@@ -1,0 +1,42 @@
+# What two 1.12.2 mods ask for that used to answer nothing: a loom of a mod whose pattern is chosen with the enchanting table's button packet, and a crossbow
+# the mod draws itself in first person, at the place ItemRenderer gives a held thing.
+# judge: loom-chosen: the mod's loom with a banner, red dye and a striped banner as the result. crossbow-held: a crossbow low at the right, pointing ahead, not in
+# the middle of the view. crossbow-left: the same at the left.
+failures: all
+mods: 1.12.2 patternbanners-1.2.2
+mods: 1.12.2 Crossbow-v1.2.0-mc1.12.2
+mods: 1.12.2 assetmover-3.0.1
+mods: 1.12.2 mixinbooter-12.8
+mods: 1.12.2 configanytime-3.0
+world: minecraft:flat
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/silent-members1122.js").normalize().toAbsolutePath())); "loaded"
+cmd /gamerule doMobSpawning false
+cmd /gamemode survival @s
+cmd /time set noon
+cmd /fill -5 149 -5 6 149 6 minecraft:stone
+cmd /tp @s 0.5 150 -0.5 0 20
+wait 40
+expect ^placed patternbanners:\S*loom\S*$ :: SM.place()
+wait 10
+useat 0 150 2
+wait 20
+expect ^filled minecraft:white_banner minecraft:red_dye$ :: SM.fill()
+wait 10
+expect ^result - layers 0$ :: SM.result()
+js SM.choose()
+wait 20
+expect ^result minecraft:white_banner layers 1$ :: SM.result()
+shot loom-chosen
+close
+cmd /setblock 0 150 2 minecraft:air
+expect ^holds \S+crossbow$ :: SM.hold()
+slot 0
+look 0 0
+wait 40
+shot crossbow-held
+cmd /item replace entity @s weapon.offhand from entity @s weapon.mainhand
+cmd /clear @s minecraft:arrow
+slot 1
+cmd /item replace entity @s hotbar.0 with minecraft:air
+wait 40
+shot crossbow-left
