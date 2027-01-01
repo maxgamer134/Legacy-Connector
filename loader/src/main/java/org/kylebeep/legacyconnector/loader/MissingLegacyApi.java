@@ -124,8 +124,26 @@ final class MissingLegacyApi {
 
     /** The classes the jar uses but does not hold whose package names the mod ({@code com/x/<id>legacy/...}). */
     static Set<String> named(Path jar, String id) {
-        Set<String> used = new TreeSet<>(), own = new HashSet<>();
         String want = plain(id);
+        return used(jar, n -> {
+            int slash = n.lastIndexOf('/');
+            return slash > 0 && plain(n.substring(0, slash)).contains(want);
+        });
+    }
+
+    /** The classes of the library's jar that the other jar uses and does not hold itself, whatever their package is called. */
+    static Set<String> ofLibrary(Path jar, Path library) {
+        Set<String> held = new HashSet<>();
+        try (ZipFile zip = new ZipFile(library.toFile())) {
+            zip.stream().map(ZipEntry::getName).filter(n -> n.endsWith(".class")).forEach(n -> held.add(n.substring(0, n.length() - 6)));
+        } catch (IOException e) {
+            return new TreeSet<>();
+        }
+        return used(jar, held::contains);
+    }
+
+    private static Set<String> used(Path jar, Predicate<String> wanted) {
+        Set<String> used = new TreeSet<>(), own = new HashSet<>();
         try (ZipFile zip = new ZipFile(jar.toFile())) {
             for (ZipEntry e : zip.stream().filter(n -> n.getName().endsWith(".class")).toList()) {
                 own.add(e.getName().substring(0, e.getName().length() - 6));
@@ -136,9 +154,7 @@ final class MissingLegacyApi {
                         int at = r.getItem(i);
                         if (at == 0 || r.readByte(at - 1) != 7) continue; // CONSTANT_Class
                         String n = r.readUTF8(at, buf);
-                        if (n == null || n.startsWith("[")) continue;
-                        int slash = n.lastIndexOf('/');
-                        if (slash > 0 && plain(n.substring(0, slash)).contains(want)) used.add(n);
+                        if (n != null && !n.startsWith("[") && wanted.test(n)) used.add(n);
                     }
                 } catch (RuntimeException bad) {
                     // a class file ASM cannot read: the translator reports it

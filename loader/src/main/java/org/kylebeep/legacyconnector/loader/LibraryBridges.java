@@ -748,14 +748,17 @@ public final class LibraryBridges {
         out.removeIf(b -> org.kylebeep.legacyconnector.loader.compat.CompatLibraryBridges.ONLY_INSTALLED.contains(b.configKey)
                 && legacy.stream().noneMatch(j -> bridgedBy(j, List.of(b)) != null));
         for (Bridge b : active) {
-            if (!b.part || legacy.stream().noneMatch(j -> bridgedBy(j, List.of(b)) != null)) continue;
+            LegacyJar library = b.part ? legacy.stream().filter(j -> bridgedBy(j, List.of(b)) != null).findFirst().orElse(null) : null;
+            if (library == null) continue;
             for (LegacyJar j : legacy) {
                 if (j.path == null || !b.serves(j.version) || bridgedBy(j, List.of(b)) != null || !requires(j, b.legacyModId)) continue;
                 Set<String> missing = MissingLegacyApi.named(j.existing(), b.legacyModId.toLowerCase(Locale.ROOT));
+                if (library.path != null) missing.addAll(MissingLegacyApi.ofLibrary(j.existing(), library.existing()));
                 missing.removeIf(c -> shim.test(b.host, c));
                 if (missing.isEmpty()) continue;
-                j.notes.add("uses " + missing.size() + " classes of " + b.legacyModId + " that its bridge to the modern mod does not have (such as "
-                        + missing.iterator().next().replace('/', '.') + "): the bridge is off and the installed " + b.legacyModId + " jar serves its add-ons itself");
+                String note = "uses " + missing.size() + " classes of " + b.legacyModId + " that its bridge to the modern mod does not have (such as "
+                        + missing.iterator().next().replace('/', '.') + "): the bridge is off and the installed " + b.legacyModId + " jar serves its add-ons itself";
+                if (!j.notes.contains(note)) j.notes.add(note); // a bridge of several rows
                 out.remove(b);
                 break;
             }

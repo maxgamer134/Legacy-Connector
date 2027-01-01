@@ -52,9 +52,10 @@ public final class CompatLibraryBridges {
             // Player API (1.7.10, mod id PlayerAPI): a coremod that patches the player classes, which 1.21.1 does not have in that shape. Its add-on API
             // (shim legacyconnector/v1_7_10/api/player, run by v1_6_4/bridge/PlayerHooks) stands in whether or not the jar is there. Exact classes: "api/player"
             // alone could be another mod's own package. Toggle bridges.playerapi.enabled.
+            // A part of the API (it has more: IClientPlayer, the hook sorting): with the jar installed and an add-on that asks for the rest, the jar is loaded.
             java.util.stream.Stream.of("server/ServerPlayerAPI", "server/ServerPlayerBase", "server/IServerPlayerAPI",
                     "client/ClientPlayerAPI", "client/ClientPlayerBase", "client/IClientPlayerAPI")
-                    .map(c -> new Bridge("PlayerAPI", "api/player/" + c, null, "playerapi", LegacyVersion.V1_7_10))),
+                    .map(c -> new Bridge("PlayerAPI", "api/player/" + c, null, "playerapi", LegacyVersion.V1_7_10, true))),
             // Forestry 4 internals that add-ons extend or call (Magic Bees' magic apiary and effect ring): exact classes, re-implemented in
             // the shim (legacyconnector/v1_7_10/forestry); the rest of Forestry's internals is not bridged.
             java.util.stream.Stream.of("apiculture/IApiary", "apiculture/inventory/IApiaryInventory", "apiculture/ApiaryBeeListener",
