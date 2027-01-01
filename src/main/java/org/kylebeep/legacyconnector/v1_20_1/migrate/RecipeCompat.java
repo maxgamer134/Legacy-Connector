@@ -56,6 +56,11 @@ public final class RecipeCompat {
             int slot = (cut.top() + i / columns) * grid.getWidth() + cut.left() + i % columns;
             if (slot < size) whole.set(slot, left.get(i));
         }
+        // slots a mod's grid has beyond its width and height are in no input; every slot of the container was asked
+        for (int slot = grid.getWidth() * grid.getHeight(); slot < size; slot++) {
+            ItemStack in = container.getItem(slot);
+            if (in.hasCraftingRemainingItem()) whole.set(slot, in.getCraftingRemainingItem());
+        }
         return whole;
     }
 

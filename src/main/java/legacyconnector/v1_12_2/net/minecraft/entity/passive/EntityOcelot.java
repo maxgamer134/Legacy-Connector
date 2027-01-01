@@ -29,7 +29,10 @@ public class EntityOcelot extends EntityTameable {
         return mcc$entity instanceof net.minecraft.world.entity.animal.Ocelot m ? m : null;
     }
 
-    private static final DataParameter<Integer> OCELOT_VARIANT = EntityDataManager.createKey(EntityOcelot.class, DataSerializers.VARINT);
+    private static final DataParameter<Integer> OCELOT_VARIANT =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.game(EntityOcelot.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.VARINT, net.minecraft.world.entity.animal.Animal.class,
+                    (v, m) -> v.getTameSkin(),
+                    (v, m, value) -> v.setTameSkin(value));
 
     /** Two times in three; the light and the biome do not matter to it, the ground does in {@link #isNotColliding()}. */
     @Override
@@ -79,13 +82,49 @@ public class EntityOcelot extends EntityTameable {
         getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).setBaseValue(0.30000001192092896D);
     }
 
+    /** One of the game's own ocelots and cats, not a mod's animal. */
+    private boolean mcc$gameAnimal() {
+        return org.kylebeep.legacyconnector.core.entity.CatSkins.is(mcc$entity) && !mcc$hosted();
+    }
+
     public int getTameSkin() {
+        if (mcc$gameAnimal()) return org.kylebeep.legacyconnector.core.entity.CatSkins.of(mcc$entity);
         Integer v = dataManager.get(OCELOT_VARIANT);
         return v == null ? 0 : v;
     }
 
     public void setTameSkin(int skin) {
-        dataManager.set(OCELOT_VARIANT, skin);
+        if (!mcc$gameAnimal()) {
+            dataManager.set(OCELOT_VARIANT, skin);
+            return;
+        }
+        var owner = getOwnerId();
+        boolean tamed = isTamed(), sitting = isSitting();
+        org.kylebeep.legacyconnector.core.entity.CatSkins.set(mcc$entity, skin, e -> mcc$turned(e, owner, tamed, sitting));
+    }
+
+    /** The game's ocelot and its cat are two animals: the other one takes this one's place and keeps what was said about it. */
+    private void mcc$turned(net.minecraft.world.entity.Entity e, java.util.UUID owner, boolean tamed, boolean sitting) {
+        org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122.bind(this, e);
+        if (owner != null) setOwnerId(owner);
+        if (tamed && !isTamed()) super.setTamed(true);
+        if (sitting) setSitting(true);
+    }
+
+    /** A tamed ocelot was the cat; taming alone changed no skin. */
+    @Override
+    public void setTamed(boolean tamed) {
+        if (!tamed || !mcc$gameAnimal() || !(mcc$entity instanceof net.minecraft.world.entity.animal.Ocelot)) {
+            super.setTamed(tamed);
+            return;
+        }
+        int skin = getTameSkin();
+        var owner = getOwnerId();
+        boolean sitting = isSitting();
+        org.kylebeep.legacyconnector.core.EntityKinds.become(mcc$entity, net.minecraft.world.entity.EntityType.CAT, e -> {
+            mcc$turned(e, owner, true, sitting);
+            org.kylebeep.legacyconnector.core.entity.CatSkins.wear(e, skin);
+        });
     }
 
     @Override

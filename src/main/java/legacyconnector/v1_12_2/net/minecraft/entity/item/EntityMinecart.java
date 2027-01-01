@@ -17,16 +17,33 @@ public abstract class EntityMinecart extends Entity implements legacyconnector.v
             return MathHelper.clamp(v, lo, hi);
         }
     }
+    private static final org.kylebeep.legacyconnector.core.entity.GameData<Integer> MCC$SHOWN =
+            new org.kylebeep.legacyconnector.core.entity.GameData<>(net.minecraft.world.entity.vehicle.AbstractMinecart.class, "DATA_ID_DISPLAY_BLOCK");
     // 1.12.2's synced data: a hosted cart's wobble, damage and shown block reach the clients through them (a game cart has the modern ones)
-    private static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Integer> ROLLING_AMPLITUDE = mcc$key(legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.VARINT);
-    private static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Integer> ROLLING_DIRECTION = mcc$key(legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.VARINT);
-    private static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Float> DAMAGE = mcc$key(legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.FLOAT);
-    private static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Integer> DISPLAY_TILE = mcc$key(legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.VARINT);
-    private static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Integer> DISPLAY_TILE_OFFSET = mcc$key(legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.VARINT);
-    private static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Boolean> SHOW_BLOCK = mcc$key(legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.BOOLEAN);
+    private static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Integer> ROLLING_AMPLITUDE =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.same(EntityMinecart.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.VARINT, net.minecraft.world.entity.vehicle.VehicleEntity.class, "DATA_ID_HURT");
+    private static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Integer> ROLLING_DIRECTION =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.same(EntityMinecart.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.VARINT, net.minecraft.world.entity.vehicle.VehicleEntity.class, "DATA_ID_HURTDIR");
+    private static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Float> DAMAGE =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.same(EntityMinecart.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.FLOAT, net.minecraft.world.entity.vehicle.VehicleEntity.class, "DATA_ID_DAMAGE");
+    private static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Integer> DISPLAY_TILE =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.game(EntityMinecart.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.VARINT, net.minecraft.world.entity.vehicle.AbstractMinecart.class,
+                    (v, m) -> mcc$tile(MCC$SHOWN.get(m)),
+                    (v, m, value) -> MCC$SHOWN.set(m, mcc$shown(value)));
+    private static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Integer> DISPLAY_TILE_OFFSET =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.same(EntityMinecart.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.VARINT, net.minecraft.world.entity.vehicle.AbstractMinecart.class, "DATA_ID_DISPLAY_OFFSET");
+    private static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Boolean> SHOW_BLOCK =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.same(EntityMinecart.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.BOOLEAN, net.minecraft.world.entity.vehicle.AbstractMinecart.class, "DATA_ID_CUSTOM_DISPLAY");
 
-    private static <T> legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<T> mcc$key(legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializer<T> kind) {
-        return legacyconnector.v1_12_2.net.minecraft.network.datasync.EntityDataManager.createKey(EntityMinecart.class, kind);
+    /** The block shown, in 1.12.2's number of a state (Block.getStateId) and in the game's. */
+    private static int mcc$tile(int modern) {
+        var state = org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.toLegacy(net.minecraft.world.level.block.Block.stateById(modern));
+        return state == null ? 0 : legacyconnector.v1_12_2.net.minecraft.block.Block.getStateId(state);
+    }
+
+    private static int mcc$shown(int legacy) {
+        var state = legacyconnector.v1_12_2.net.minecraft.block.Block.getStateById(legacy);
+        return state == null ? 0 : net.minecraft.world.level.block.Block.getId(org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.toModern(state));
     }
 
     public EntityMinecart(World world) {
@@ -265,7 +282,7 @@ public abstract class EntityMinecart extends Entity implements legacyconnector.v
         if (c == null) {
             // as the game's own number of the state, which server and client agree on; 0 is air in both versions
             getDataManager().set(DISPLAY_TILE, net.minecraft.world.level.block.Block.getId(org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.toModern(displayTile)));
-        } else if (displayTile != null) {
+        } else if (displayTile != null && !(c.hasCustomDisplay() && displayTile.equals(getDisplayTile()))) {
             var modern = org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.toModern(displayTile);
             if (modern != null) c.setDisplayBlockState(modern);
         }

@@ -139,7 +139,7 @@ public class BlockPortal extends BlockBreakable {
      * The portal around the position as a pattern: its corner, which way is out (the side with more air in front of it) and its size. One block looking
      * north when there is no portal.
      */
-    public static BlockPattern.PatternHelper createPatternHelper(World worldIn, BlockPos p_181089_1_) {
+    public BlockPattern.PatternHelper createPatternHelper(World worldIn, BlockPos p_181089_1_) {
         EnumFacing.Axis across = EnumFacing.Axis.Z;
         Size size = new Size(worldIn, p_181089_1_, EnumFacing.Axis.X);
         var cache = BlockPattern.createLoadingCache(worldIn, true);

@@ -30,6 +30,15 @@ public class EnchantmentLevelLoop1122Test {
         return map;
     }
 
+    static final List<String> STARTS = new ArrayList<>();
+
+    /** At the start of the method: told what is asked, answers nothing. */
+    public static void start(legacyconnector.v1_12_2.net.minecraft.enchantment.Enchantment enchantment, ItemStack stack) {
+        STARTS.add(enchantment + " " + stack.getItem().getClass().getSimpleName());
+        // a question of its own does not come back
+        if (STARTS.size() < 5) CoremodSitesResults1122.legacyLevel(1, enchantment, stack);
+    }
+
     @BeforeAll
     static void boot() {
         GameForTests.boot();
@@ -48,21 +57,25 @@ public class EnchantmentLevelLoop1122Test {
         });
     }
 
+    private static void with(CoremodSites.Site site, String method, String desc, Class<?>[] offered, Runnable run) throws Exception {
+        with(EnchantmentLevelLoop1122Test.class, site, method, desc, offered, run);
+    }
+
     /** Runs with the hook bound to the site, as a jar's coremod would be, and takes it away again. */
     @SuppressWarnings("unchecked")
-    private static void with(CoremodSites.Site site, String method, String desc, Class<?>[] offered, Runnable run) throws Exception {
+    static void with(Class<?> hooksOf, CoremodSites.Site site, String method, String desc, Class<?>[] offered, Runnable run) throws Exception {
         var modsField = LegacyMods.class.getDeclaredField("MODS");
         modsField.setAccessible(true);
         var mods = (List<LegacyModRecord>) modsField.get(null);
         var previous = new ArrayList<>(mods);
         var meta = new com.google.gson.JsonObject();
         meta.addProperty("modernId", "test");
-        var rec = new LegacyModRecord("1.12.2", "test", EnchantmentLevelLoop1122Test.class.getName(), null, null, meta);
-        rec.mainClass = EnchantmentLevelLoop1122Test.class;
+        var rec = new LegacyModRecord("1.12.2", "test", hooksOf.getName(), null, null, meta);
+        rec.mainClass = hooksOf;
         Class<?> listedType = Class.forName(CoremodSites.class.getName() + "$Listed");
         var make = listedType.getDeclaredConstructors()[0];
         make.setAccessible(true);
-        Object listed = make.newInstance("x#head", EnchantmentLevelLoop1122Test.class.getName().replace('.', '/'), method, desc, "");
+        Object listed = make.newInstance("x#head", hooksOf.getName().replace('.', '/'), method, desc, "");
         var bind = CoremodSites.class.getDeclaredMethod("bind", listedType, Class[].class, boolean.class, Class.class, String.class);
         bind.setAccessible(true);
         var list = CoremodSites.Site.class.getDeclaredField("listed");
@@ -92,6 +105,24 @@ public class EnchantmentLevelLoop1122Test {
     private static void ask() {
         CoremodSitesResults1122.levels(new GetEnchantmentLevelEvent(new net.minecraft.world.item.ItemStack(Items.IRON_SWORD),
                 new ItemEnchantments.Mutable(ItemEnchantments.EMPTY), null, null));
+    }
+
+    /** A hook that only wants to know that a level is asked for runs once for each question and leaves the level as it is. */
+    @Test
+    void theStartOfTheLevelQuestionIsTold() throws Exception {
+        STARTS.clear();
+        ItemStack sword = new ItemStack(legacyconnector.v1_12_2.net.minecraft.init.Items.IRON_SWORD);
+        assertEquals(3, CoremodSitesResults1122.legacyLevel(3, null, sword), "no hook");
+        with(CoremodSitesResults1122.ENCHANTMENT_LEVEL_START, "start",
+                "(Llegacyconnector/v1_12_2/net/minecraft/enchantment/Enchantment;Llegacyconnector/v1_12_2/net/minecraft/item/ItemStack;)V",
+                new Class<?>[] {legacyconnector.v1_12_2.net.minecraft.enchantment.Enchantment.class, ItemStack.class}, () -> {
+                    assertEquals(3, CoremodSitesResults1122.legacyLevel(3, null, sword));
+                    assertEquals(1, STARTS.size(), STARTS.toString());
+                    CoremodSitesResults1122.legacyLevel(0, null, sword);
+                    assertEquals(2, STARTS.size(), STARTS.toString());
+                });
+        CoremodSitesResults1122.legacyLevel(3, null, sword);
+        assertEquals(2, STARTS.size(), "taken away again");
     }
 
     private static void hooked(Runnable run) throws Exception {

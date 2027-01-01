@@ -245,7 +245,7 @@ public class EntityVillager extends EntityAgeable implements legacyconnector.v1_
      */
     private void addDefaultEquipmentAndRecipies(int count) {
         var v = villager();
-        if (v != null && !v.level().isClientSide()) v.updateTrades();
+        if (v != null && !v.level().isClientSide()) VillagerBridge.addTrades(v, count);
         if (!mcc$hosted()) return;
         field_82191_bN = mcc$added == null ? 0.0F : MathHelper.sqrt_float(mcc$added.size()) * 0.2F;
         MerchantRecipeList list = new MerchantRecipeList();
@@ -365,7 +365,7 @@ public class EntityVillager extends EntityAgeable implements legacyconnector.v1_
 
     public int getProfession() {
         var v = villager();
-        return v == null ? mcc$own() ? dataWatcher.getWatchableObjectInt(16) : 0 : VillagerBridge.idOf(v.getVillagerData().getProfession());
+        return v == null && !mcc$own() ? 0 : dataWatcher.getWatchableObjectInt(16);
     }
 
     public void setProfession(int id) {
@@ -374,10 +374,20 @@ public class EntityVillager extends EntityAgeable implements legacyconnector.v1_
             if (mcc$own()) dataWatcher.updateObject(16, Integer.valueOf(id));
             return;
         }
+        // a new villager is a farmer unless told otherwise; one of the game's without work reads as one, and stays without when told the number it reads as
+        if (v.getVillagerData().getProfession() == net.minecraft.world.entity.npc.VillagerProfession.NONE
+                && org.kylebeep.legacyconnector.core.EntityKinds.unspawned(v)) mcc$employ(v, id);
+        // a number no profession has stays in the watcher, as in 1.7.10
+        dataWatcher.updateObject(16, Integer.valueOf(id));
+    }
+
+    /** Gives one of the game's villagers the profession of a 1.7.10 number; false when none has it. */
+    public static boolean mcc$employ(net.minecraft.world.entity.npc.Villager villager, int id) {
         var profession = VillagerBridge.professionOf(id);
-        if (profession == null) return;
-        v.setVillagerData(v.getVillagerData().setProfession(profession));
-        org.kylebeep.legacyconnector.core.entity.LegacyProfessions.keep(v);
+        if (profession == null) return false;
+        villager.setVillagerData(villager.getVillagerData().setProfession(profession));
+        org.kylebeep.legacyconnector.core.entity.LegacyProfessions.keep(villager);
+        return true;
     }
 
     public MerchantRecipeList getRecipes(EntityPlayer player) {
@@ -424,12 +434,9 @@ public class EntityVillager extends EntityAgeable implements legacyconnector.v1_
         if (v == null || recipe == null) return;
         recipe.incrementToolUses();
         var sell = legacyconnector.v1_7_10.net.minecraft.item.ItemStack.mcc$toModern(recipe.getItemToSell());
-        for (var offer : v.getOffers()) {
-            if (sell != null && net.minecraft.world.item.ItemStack.isSameItemSameComponents(offer.getResult(), sell)) {
-                v.notifyTrade(offer);
-                return;
-            }
-        }
+        var buy = legacyconnector.v1_7_10.net.minecraft.item.ItemStack.mcc$toModern(recipe.getItemToBuy());
+        var offer = org.kylebeep.legacyconnector.core.entity.OffersFound.of(v.getOffers(), buy, sell);
+        if (offer != null) v.notifyTrade(offer);
     }
 
     public void verifySellingItem(legacyconnector.v1_7_10.net.minecraft.item.ItemStack stack) {

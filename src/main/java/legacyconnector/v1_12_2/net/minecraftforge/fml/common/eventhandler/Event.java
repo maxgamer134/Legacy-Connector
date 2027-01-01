@@ -33,7 +33,7 @@ public class Event {
 
     public void setCanceled(boolean cancel) {
         if (!isCancelable()) {
-            throw new IllegalArgumentException("Attempted to cancel a uncancelable event");
+            throw new UnsupportedOperationException("Not a cancelable event: " + getClass().getCanonicalName()); // 1.7.10 threw an IllegalArgumentException
         }
         isCanceled = cancel;
     }

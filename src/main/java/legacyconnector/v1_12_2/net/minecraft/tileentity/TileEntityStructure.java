@@ -411,6 +411,11 @@ public class TileEntityStructure extends TileEntity {
     }
 
     @Override
+    public legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound getUpdateTag() {
+        return writeToNBT(new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound());
+    }
+
+    @Override
     public legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketUpdateTileEntity getUpdatePacket() {
         return new legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketUpdateTileEntity(pos, 7, getUpdateTag());
     }

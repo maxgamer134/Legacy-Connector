@@ -55,6 +55,31 @@ A portal touched while a movement packet is handled is not covered: `handleMoveP
 A 1.12.2 teleporter may ask for every block column around the arrival whether its chunk was made before (`isChunkGeneratedAt`). The answer comes from the table of the region file, as then (`SavedChunks`);
 a chunk 1.21.1 has saved half made counts as not made, since a mod told otherwise asks for it. Of a saved chunk only that state is read, once for each time it was saved.
 
+## Where a player comes back after a death
+
+First the way of 1.21.1: a valid bed, a charged respawn anchor or a point set by `/spawnpoint` counts in whatever dimension it is, also for a player who
+died in a dimension of a 1.7.10 or 1.12.2 mod (and of the older versions hosted on them). Only when the game finds none, the rule of the old mod's
+dimension he died in decides: `canRespawnHere` and `getRespawnDimension` of its `WorldProvider` name the dimension, and he appears at the point he has
+there, else at its spawn place. Otherwise he appears at the world spawn. A missing or blocked bed counts as none; the game's message about it is still
+shown. The way back through the End's portal and the dimensions of modern mods are 1.21.1's alone.
+
+This differs from the original on purpose: up to 1.12.2 a bed in another dimension did not count, so a player with a bed at home who died in a dimension
+that allows respawning came back there.
+
+A mod that makes the player anew itself (`respawnPlayer`, `recreatePlayerEntity`) names the dimension: there only the point the player has in that
+dimension counts, not a bed elsewhere.
+
+The old game kept one spawn point per dimension, and mods still read and set them so (`getBedLocation(dimension)`, `setSpawnChunk`; `core/SpawnPoints`).
+The bed slept in last is the game's one point. A point a mod sets for its own dimension without a bed (a portal's arrival place) is kept for that
+dimension alone and does not take the bed at home away.
+
+## What mods keep per chunk
+
+1.7.10 and 1.12.2 had a chunk in the world as soon as its land was made, and decorated it when its neighbours were there. 1.21.1 saves and drops chunks that are not finished without telling a mod. For those chunks a mod of either
+version gets `ChunkDataEvent.Save` and `Load` from the step on that ends their land (`UnfinishedChunks`; a mark in the saved chunk says that the mods had it), and `ChunkEvent.Unload` when a chunk goes that they know from its load event or
+from their saved data. A chunk with land is then written also when nothing changed in it, since the mod's data may have. C2ME's chunk system drops chunks by itself and has hooks of its own for this; with its asynchronous saving the unload
+event follows the save, as for finished chunks.
+
 ## Eyes of ender and `/locate` in mod dimensions
 
 In 1.7.10 an eye of ender asked `World.findClosestStructure("Stronghold", ...)`, which asked the dimension's chunk provider; a mod
@@ -311,7 +336,8 @@ type (portals, the scale of 8, height 0 to 255), and nothing of the mod is writt
 
 When a 1.7.10 mod and a 1.12.2 mod both bring a Nether, the 1.12.2 one makes the land.
 
-The mod's land stays block for block what its generator makes. On top of it comes what the Nether of the mod's version did not have:
+The mod's land stays block for block what its generator makes. On top of it comes what the Nether of the mod's version did not have
+(`dimensions.replacedNetherAdditions = false` leaves all of it out):
 
 | Added to the mod's land | Left out, and why |
 |---|---|
@@ -320,7 +346,9 @@ The mod's land stays block for block what its generator makes. On top of it come
 | bastions, ruined portals and structures of modern mods that may stand in `nether_wastes`, with their mobs | the game's fortress: the mod builds its own. Where the game would choose one its place stays empty, so bastions are as rare as in the game |
 | | the other modern Nether biomes, and what belongs to them alone (nether fossils, basalt, the fungus forests): they cannot stand beside the mod's own biomes |
 
-Which mobs walk in the open land is the mod's decision too, so the game's own newer ones (piglins, striders) are in bastions only. That is a choice, not a limit.
+The mod's lists of mobs stay as they are. The game's own newer ones join them with the weights they have in `nether_wastes`: piglins and striders, and endermen for
+1.7.10, whose Nether did not list them. A mob the mod lists itself keeps the mod's entry. Where the mod's generator answers with a list of its own
+(inside its fortress, or everywhere) nothing joins. Striders come with the normal spawning, not already when a chunk is made.
 
 A feature stands where the block tags let it: ancient debris needs a block of `minecraft:base_stone_nether` (netherrack, basalt, blackstone). In land that a mod makes
 of blocks of its own that are not in the tag there is none. The additions of a chunk are made after every old population that builds in it, with random numbers of

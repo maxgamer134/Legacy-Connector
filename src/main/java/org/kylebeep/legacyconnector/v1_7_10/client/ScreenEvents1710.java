@@ -81,8 +81,8 @@ public final class ScreenEvents1710 {
         RenderContext.beginGui(e.getGuiGraphics());
         try {
             int x = e.getMouseX() - dx, y = e.getMouseY();
-            return MinecraftForge.EVENT_BUS.post(before ? new GuiScreenEvent.DrawScreenEvent.Pre(legacy, x, y, e.getPartialTick())
-                    : new GuiScreenEvent.DrawScreenEvent.Post(legacy, x, y, e.getPartialTick()));
+            return MinecraftForge.EVENT_BUS.post(before ? new GuiScreenEvent.DrawScreenEvent.Pre(legacy, x, y, LegacyScreen.partialTicks(e.getPartialTick()))
+                    : new GuiScreenEvent.DrawScreenEvent.Post(legacy, x, y, LegacyScreen.partialTicks(e.getPartialTick())));
         } finally {
             RenderContext.end();
             pose.popPose();

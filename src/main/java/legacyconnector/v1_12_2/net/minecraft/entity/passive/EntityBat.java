@@ -40,7 +40,8 @@ public class EntityBat extends EntityAmbientCreature {
         return mcc$entity instanceof net.minecraft.world.entity.ambient.Bat m ? m : null;
     }
 
-    private static final DataParameter<Byte> HANGING = EntityDataManager.createKey(EntityBat.class, DataSerializers.BYTE);
+    private static final DataParameter<Byte> HANGING =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.same(EntityBat.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.BYTE, net.minecraft.world.entity.ambient.Bat.class, "DATA_ID_FLAGS");
 
     @Override
     protected void entityInit() {

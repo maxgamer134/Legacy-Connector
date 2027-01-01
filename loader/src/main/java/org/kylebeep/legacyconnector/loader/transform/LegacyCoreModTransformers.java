@@ -82,6 +82,13 @@ public final class LegacyCoreModTransformers {
 
     /** The classes this set's frame computations merge (its own launch class loader); null for an empty set. */
     private CompatClassWriter.Frames frames;
+    private CoremodStatics statics = new CoremodStatics();
+
+    /** What the coremods' classes hold in their static fields. */
+    CoremodStatics statics() {
+        return statics;
+    }
+
 
     /** This set's frames, for a caller that runs other sets' coremods on a class of this set ({@link CompatClassWriter#within}). */
     public CompatClassWriter.Frames frames() {
@@ -333,8 +340,12 @@ public final class LegacyCoreModTransformers {
                 byte[] transformed = HookReplacerChecks.lenient(
                         CoremodPresenceProbe.rewrite(forwardRenames(modernizeApi(DependencyLoaderStubs.applyToBytes(b)), renameVersion)));
                 if (captureMixinRequests && captureClass.test(new ClassReader(transformed).getClassName())) transformed = StagedMixinRegistrations.redirect(transformed);
-                return api == LegacyVersion.V1_12_2 ? MixinQueue.answers(CoremodMixinBootstrap.quiet(transformed)) : transformed;
+                transformed = CoremodMixinBootstrap.quiet(transformed);
+                return api == LegacyVersion.V1_12_2 ? MixinQueue.answers(transformed) : transformed;
             });
+            CoremodStatics statics = new CoremodStatics();
+            lclClass.getField("mcc$marker").set(null, (UnaryOperator<byte[]>) CoremodStatics::mark);
+            lclClass.getField("mcc$onInitialised").set(null, (java.util.function.Consumer<Class<?>>) statics::initialised);
             Class<?> lclImpl = api == LegacyVersion.V1_6_4 ? apiLoader.loadClass("cpw.mods.fml.relauncher.RelaunchClassLoader") : lclClass;
             URLClassLoader lcl = (URLClassLoader) lclImpl.getConstructor(URL[].class, ClassLoader.class)
                     .newInstance(urls.toArray(URL[]::new), fml);
@@ -609,6 +620,7 @@ public final class LegacyCoreModTransformers {
             LegacyCoreModTransformers result = new LegacyCoreModTransformers(out, exclusions, transform);
             result.mixinRequests = List.copyOf(requests);
             result.frames = frames;
+            result.statics = statics;
             result.gameUrls = apiLoader;
             result.fmlRemapper = apiLoader.loadClass(remapperClass(api));
             result.shimClasses = fml instanceof ShimLoader shim ? shim : null;
@@ -1198,6 +1210,9 @@ public final class LegacyCoreModTransformers {
         return true;
     }
 
+    /** Used under this object's lock only ({@link #applyToVanilla}). */
+    private final SourceCoremodView.Views sourceViews = new SourceCoremodView.Views();
+
     /**
      * Shows a source version's coremod the class under that version's names ({@link SourceCoremodView}): its class names and SRG ids, or its MCP names when it
      * was told that it runs in a development environment. Of the latter only patches that keep the game's code are taken: they add to the class, or move a
@@ -1209,7 +1224,7 @@ public final class LegacyCoreModTransformers {
         boolean mcp = t.srgSource == null;
         LegacyVersion source = mcp ? t.mcpSource : t.srgSource;
         String internal = transformedName.replace('.', '/');
-        SourceCoremodView view = SourceCoremodView.of(source, internal, bytes, mcp);
+        SourceCoremodView view = sourceViews.of(source, internal, bytes, mcp);
         for (String shown : view.names) {
             String as = shown.replace('/', '.');
             byte[] next;

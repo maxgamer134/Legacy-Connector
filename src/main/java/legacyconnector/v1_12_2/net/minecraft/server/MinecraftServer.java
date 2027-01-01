@@ -450,6 +450,11 @@ public class MinecraftServer implements legacyconnector.v1_12_2.net.minecraft.co
 
     // ------------------------------------------------------------------ the start of the server
 
+    /** The thread the server ticks on: mods compare it with their own before they touch a world. */
+    public Thread getServerThread() {
+        return mcc$get$serverThread(this);
+    }
+
     public static Thread mcc$get$serverThread(MinecraftServer s) {
         var m = modern();
         return m == null ? null : m.getRunningThread();

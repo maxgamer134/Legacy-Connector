@@ -98,6 +98,14 @@ class CommandResults1201Test {
     }
 
     @Test
+    void aParsedCommandRunTwiceAnswersTwiceAndKeepsItsSource() {
+        var parsed = dispatcher.parse("each twelve", source);
+        assertEquals(3, CommandResults1201.performCommand(commands, parsed, "each twelve"));
+        assertEquals(3, CommandResults1201.performCommand(commands, parsed, "each twelve"));
+        org.junit.jupiter.api.Assertions.assertSame(source, parsed.getContext().getSource());
+    }
+
+    @Test
     void aFailedOrUnknownCommandAnswersNothing() {
         assertEquals(0, run("fail"));
         assertEquals(0, run("crash"));

@@ -26,6 +26,8 @@ public class BlockModelShapes {
     }
 
     public IBakedModel getModelForState(IBlockState state) {
+        IBakedModel placed = org.kylebeep.legacyconnector.v1_12_2.client.PlacedModels1122.get(state);
+        if (placed != null) return placed;
         return org.kylebeep.legacyconnector.v1_12_2.client.AnimatedVariants1122.of(state, stillModel(state));
     }
 
@@ -49,9 +51,10 @@ public class BlockModelShapes {
         return modelManager;
     }
 
-    /** Vanilla re-cached state models here; the game's model manager caches its own. */
+    /** Every state's model anew from the manager's registry: a mod that changed the registry later calls this to have it drawn. */
     public void reloadModels() {
         Models1122.invalidate();
+        org.kylebeep.legacyconnector.v1_12_2.client.PlacedModels1122.reload();
     }
 
     public void registerBlockWithStateMapper(Block assoc, IStateMapper stateMapper) {
@@ -64,11 +67,18 @@ public class BlockModelShapes {
 
     private final legacyconnector.v1_12_2.net.minecraft.client.renderer.block.statemap.BlockStateMapper blockStateMapper =
             new legacyconnector.v1_12_2.net.minecraft.client.renderer.block.statemap.BlockStateMapper();
-    /** Vanilla's state-to-model cache; filled on demand from the game's models (states asked for so far). */
+    /** Vanilla's state-to-model cache: answers the game's models, and draws what a mod puts ({@link org.kylebeep.legacyconnector.v1_12_2.client.PlacedModels1122}). */
     public final java.util.Map<IBlockState, IBakedModel> bakedModelStore = new java.util.AbstractMap<>() {
         @Override
         public IBakedModel get(Object key) {
             return key instanceof IBlockState state ? getModelForState(state) : null;
+        }
+
+        @Override
+        public IBakedModel put(IBlockState state, IBakedModel model) {
+            IBakedModel before = get(state);
+            org.kylebeep.legacyconnector.v1_12_2.client.PlacedModels1122.put(state, model);
+            return before;
         }
 
         @Override

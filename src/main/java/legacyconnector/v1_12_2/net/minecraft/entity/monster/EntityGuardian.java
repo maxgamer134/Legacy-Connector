@@ -282,11 +282,9 @@ public class EntityGuardian extends EntityMob {
     }
 
     private static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Boolean> MOVING =
-            legacyconnector.v1_12_2.net.minecraft.network.datasync.EntityDataManager.createKey(EntityGuardian.class,
-                    legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.BOOLEAN);
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.same(EntityGuardian.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.BOOLEAN, net.minecraft.world.entity.monster.Guardian.class, "DATA_ID_MOVING");
     private static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Integer> TARGET_ENTITY =
-            legacyconnector.v1_12_2.net.minecraft.network.datasync.EntityDataManager.createKey(EntityGuardian.class,
-                    legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.VARINT);
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.same(EntityGuardian.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.VARINT, net.minecraft.world.entity.monster.Guardian.class, "DATA_ID_ATTACK_TARGET");
     private EntityLivingBase targetedEntity;
     private boolean mcc$touchedGround;
 

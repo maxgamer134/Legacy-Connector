@@ -82,6 +82,7 @@ public final class DepthBlits {
         if ((mask & both) == 0 || failed || sx0 == sx1 || sy0 == sy1 || dx0 == dx1 || dy0 == dy1) return 0;
         int read = GL11C.glGetInteger(GL30C.GL_READ_FRAMEBUFFER_BINDING), draw = GL11C.glGetInteger(GL30C.GL_DRAW_FRAMEBUFFER_BINDING);
         if (read == 0 || draw == 0) return 0; // the window: neither the game nor an old mod reaches it (framebuffer 0 is the main target for those)
+        asked++;
         Storage from = storage(GL30C.GL_READ_FRAMEBUFFER), to = storage(GL30C.GL_DRAW_FRAMEBUFFER);
         int what = drawn(mask, filter, from, has(GL30C.GL_READ_FRAMEBUFFER, GL30C.GL_STENCIL_ATTACHMENT), to, has(GL30C.GL_DRAW_FRAMEBUFFER, GL30C.GL_STENCIL_ATTACHMENT));
         if (what == 0) return 0;
@@ -109,6 +110,16 @@ public final class DepthBlits {
         }
         return mask & both;
     }
+
+    /** Whether the driver copies depth (and stencil) between the framebuffers bound now. The questions make some drivers wait: for a pair that stays, asked once. */
+    static boolean driverCopies(int mask) {
+        asked++;
+        return drawn(mask, GL11C.GL_NEAREST, storage(GL30C.GL_READ_FRAMEBUFFER), has(GL30C.GL_READ_FRAMEBUFFER, GL30C.GL_STENCIL_ATTACHMENT), storage(GL30C.GL_DRAW_FRAMEBUFFER),
+                has(GL30C.GL_DRAW_FRAMEBUFFER, GL30C.GL_STENCIL_ATTACHMENT)) == 0;
+    }
+
+    /** How often a pair of framebuffers was asked for its formats, for client scenarios. */
+    static int asked;
 
     private static boolean has(int target, int attachment) {
         return attached(target, attachment, GL30C.GL_FRAMEBUFFER_ATTACHMENT_OBJECT_TYPE) != GL11C.GL_NONE;

@@ -34,6 +34,11 @@ public final class EntityKinds {
         if (modern instanceof Mob) UNSPAWNED.put(modern, Boolean.TRUE);
     }
 
+    /** Whether a mod's constructor made it and nothing has added it to a level yet. */
+    public static boolean unspawned(Entity modern) {
+        return UNSPAWNED.containsKey(modern);
+    }
+
     /** The entity is about to be added to the level. */
     public static void spawning(Entity modern) {
         if (modern instanceof Mob) UNSPAWNED.remove(modern);
@@ -48,12 +53,13 @@ public final class EntityKinds {
     /**
      * Turns {@code old} into an entity of {@code type}; {@code then} gets the entity that takes its place (the caller binds the legacy object to it).
      * At once for a mob no level has yet and for one in a server level; after the current tick for one the game is just adding (a mod changing the
-     * kind in a spawn or join event). A client's copy of a server entity stays: the server sends the new one.
+     * kind in a spawn or join event), and then for every change asked for until then, in their order. A client's copy of a server entity stays: the server sends the new one.
      */
     public static void become(Entity old, EntityType<? extends Mob> type, Consumer<Entity> then) {
         if (!(old instanceof Mob mob) || mob.isRemoved()) return;
-        if (PENDING.containsKey(old)) {
-            PENDING.put(old, new Change(type, then));
+        Change waiting = PENDING.get(old);
+        if (waiting != null) {
+            PENDING.put(old, new Change(type, waiting.then.andThen(then)));
             return;
         }
         if (old.getType() == type) {
@@ -81,33 +87,44 @@ public final class EntityKinds {
         }
     }
 
+    /** In the old game it stayed one animal: what the old one has, holds and is held by is the new one's. */
     private static void convert(Mob old, EntityType<? extends Mob> type, Consumer<Entity> then) {
-        float health = old.getHealth();
-        boolean full = health >= old.getMaxHealth();
         var target = old.getTarget();
-        Mob fresh = old.convertTo(type, true);
+        Mob fresh = remade(old, type);
         if (fresh == null) return;
-        copyBaseValues(old, fresh);
-        fresh.setHealth(full ? fresh.getMaxHealth() : Math.min(health, fresh.getMaxHealth()));
+        // the old one is gone before the level gets the new one: they have the same UUID
+        replaceInSaddle(old, fresh, () -> old.level().addFreshEntity(fresh));
         if (target != null) fresh.setTarget(target);
         then.accept(fresh);
     }
 
-    /** A new entity of the type with the old one's saved data (position, equipment, name, persistent data) and changed attributes. */
+    /** {@link #remade} for a mob no level has. */
     private static Mob copy(Mob old, EntityType<? extends Mob> type) {
+        Mob fresh = remade(old, type);
+        if (fresh != null) replaceInSaddle(old, fresh);
+        return fresh;
+    }
+
+    /** A new entity of the type with the old one's saved data (UUID, position, equipment, name, effects, persistent data), attributes, health and lead. */
+    private static Mob remade(Mob old, EntityType<? extends Mob> type) {
         try {
             Mob fresh = type.create(old.level());
             if (fresh == null) return null;
-            boolean full = old.getHealth() >= old.getMaxHealth();
+            float health = old.getHealth();
+            boolean full = health >= old.getMaxHealth();
             CompoundTag tag = old.saveWithoutId(new CompoundTag());
             tag.remove("attributes");
             fresh.load(tag);
-            copyBaseValues(old, fresh);
-            if (full) fresh.setHealth(fresh.getMaxHealth());
-            replaceInSaddle(old, fresh);
+            copyAttributes(old, fresh);
+            fresh.setHealth(full ? fresh.getMaxHealth() : Math.min(health, fresh.getMaxHealth()));
+            Entity holder = old.getLeashHolder();
+            if (holder != null) {
+                old.dropLeash(false, false); // else the old one's end would drop a lead
+                fresh.setLeashedTo(holder, false);
+            }
             return fresh;
         } catch (RuntimeException | LinkageError e) {
-            LoggerFactory.getLogger("LegacyConnector/Entities").warn("A {} a legacy mod made could not become a {}", old.getType(), type, e);
+            LoggerFactory.getLogger("LegacyConnector/Entities").warn("A {} could not become the {} a legacy mod made it", old.getType(), type, e);
             return null;
         }
     }
@@ -117,22 +134,30 @@ public final class EntityKinds {
      * stand in the level, and that waits for ever for the chunk a generator is making.
      */
     static void replaceInSaddle(Entity old, Entity fresh) {
+        replaceInSaddle(old, fresh, () -> {});
+    }
+
+    /** {@code between}: once the old one is gone, before anything mounts. */
+    private static void replaceInSaddle(Entity old, Entity fresh, Runnable between) {
         Entity vehicle = old.getVehicle();
         var riders = java.util.List.copyOf(old.getPassengers());
         old.discard();
+        between.run();
         if (vehicle != null) fresh.startRiding(vehicle, true);
         for (Entity rider : riders) rider.startRiding(fresh, true);
     }
 
-    /** The attribute base values a mod changed; the others stay those of the new type. */
-    private static void copyBaseValues(LivingEntity old, LivingEntity fresh) {
+    /** All modifiers (load brings the effects without theirs), and the base values a mod changed; the other bases stay those of the new type. */
+    private static void copyAttributes(LivingEntity old, LivingEntity fresh) {
         @SuppressWarnings("unchecked")
         var defaults = DefaultAttributes.getSupplier((EntityType<? extends LivingEntity>) old.getType());
         BuiltInRegistries.ATTRIBUTE.holders().forEach(attribute -> {
             var from = old.getAttribute(attribute);
             var to = fresh.getAttribute(attribute);
             if (from == null || to == null) return;
-            if (!defaults.hasAttribute(attribute) || from.getBaseValue() != defaults.getBaseValue(attribute)) to.setBaseValue(from.getBaseValue());
+            double own = to.getBaseValue();
+            to.replaceFrom(from);
+            if (defaults.hasAttribute(attribute) && from.getBaseValue() == defaults.getBaseValue(attribute)) to.setBaseValue(own);
         });
     }
 }

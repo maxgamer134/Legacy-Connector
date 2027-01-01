@@ -155,6 +155,61 @@ public final class SlotExtras {
         return out;
     }
 
+    /** {@link #tooltip(NeiBridge.Recipe, NeiBridge.Slot)} and what the handler adds to the tooltip of the item the slot shows ({@code handleItemTooltip}). */
+    public static List<String> tooltip(NeiBridge.Recipe recipe, NeiBridge.Slot slot, net.minecraft.world.item.ItemStack shown) {
+        List<String> of = tooltip(recipe, slot), added = itemLines(recipe, slot, shown);
+        if (added.isEmpty()) return of;
+        List<String> out = new ArrayList<>(of);
+        out.addAll(added);
+        return out;
+    }
+
+    /**
+     * The lines a handler adds to an item's tooltip. The viewer has made the tooltip already, so the handler gets the item's own lines and what is
+     * new in its answer is added below; a line it takes away stays. The mouse is in the middle of the slot.
+     */
+    private static List<String> itemLines(NeiBridge.Recipe recipe, NeiBridge.Slot slot, net.minecraft.world.item.ItemStack shown) {
+        TemplateRecipeHandler handler = recipe.handler();
+        if (handler == null || recipe.index() < 0 || slot.from() < 0 || !RecipeScreen.tellsOfItems(handler)) return List.of();
+        Found found = at(recipe, slot);
+        if (found == null) return List.of();
+        try {
+            ItemStack stack = shown == null || shown.isEmpty() ? found.stack.item : ItemStack.mcc$wrap(shown.copy());
+            if (stack == null) return List.of();
+            List<String> before = legacyconnector.v1_7_10.codechicken.nei.guihook.GuiContainerManager.itemDisplayNameMultiline(stack, null, true);
+            List<String> after = new RecipeScreen(handler, recipe.index(), found.stack.relx + 8, found.stack.rely + 8)
+                    .getItemTooltip(handler, stack, before, recipe.index());
+            return added(before, after);
+        } catch (RuntimeException | LinkageError e) {
+            failed(recipe, e);
+            return List.of();
+        }
+    }
+
+    /** The lines of {@code after} that {@code before} has not, each as often as it is new. */
+    static List<String> added(List<String> before, List<String> after) {
+        List<String> left = new ArrayList<>(before), out = new ArrayList<>();
+        for (String line : after) if (line != null && !left.remove(line)) out.add(line);
+        return out;
+    }
+
+    /** What a page says at a place without an item: the handler's own lines there, asked as NEI asked (handleTooltip, then handleItemTooltip with no stack). */
+    public static List<String> pageTooltip(NeiBridge.Recipe recipe, int x, int y) {
+        TemplateRecipeHandler handler = recipe.handler();
+        RecipeScreen screen = new RecipeScreen(handler, recipe.index(), x, y);
+        List<String> tips = screen.getTooltip(handler, recipe.index());
+        if (tips != null && !tips.isEmpty()) return tips;
+        if (recipe.index() >= 0 && RecipeScreen.tellsOfItems(handler)) {
+            try {
+                tips = screen.getItemTooltip(handler, null, List.of(), recipe.index());
+                if (!tips.isEmpty()) return tips;
+            } catch (RuntimeException | LinkageError e) {
+                failed(recipe, e);
+            }
+        }
+        return NeiBridge.fluidTooltip(recipe, x, y);
+    }
+
     /** What the slots of a recipe say besides their items: recipes that differ in it are not shown as one. */
     static String signature(NeiBridge.Recipe recipe) {
         TemplateRecipeHandler handler = recipe.handler();

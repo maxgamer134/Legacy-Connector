@@ -90,6 +90,9 @@ public final class Client1710 {
             });
         }
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> IsbrhBlockModel.drawFailedAgain());
+        LoadingScreens1710.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST,
+                (net.neoforged.neoforge.client.event.ClientTickEvent.Pre e) -> ReplacedKeys1710.tick());
         WorldScreenshotTest.register();
         ScreenEvents1710.register();
         org.kylebeep.legacyconnector.core.client.TooltipOnTop.register();
@@ -122,8 +125,11 @@ public final class Client1710 {
         modBus.addListener(Client1710::onRegisterItemColors);
         modBus.addListener(Client1710::onRegisterBlockColors);
         modBus.addListener(Client1710::onModifyBaking);
+        modBus.addListener(LateHeldDisplay::onModifyBaking);
         SharedItemModels.register(modBus);
         modBus.addListener(Client1710::onAddLayers);
+        // after the mods that add layers to the game's renderers
+        modBus.addListener(net.neoforged.bus.api.EventPriority.LOWEST, VanillaOverrides1710::onAddLayers);
     }
 
     /** Legacy armor is drawn by its own layer on players and humanoid mobs. */
@@ -197,7 +203,41 @@ public final class Client1710 {
                 replaced++;
             }
         }
+        for (var entry : org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaSwap1710.ownLooks().entrySet()) {
+            Block block = entry.getKey();
+            int renderId = block.getRenderType();
+            // render type -1: 1.7.10 drew nothing in the chunk, the tile entity's renderer draws the block
+            boolean handled = legacyconnector.v1_7_10.cpw.mods.fml.client.registry.RenderingRegistry.mcc$blockHandler(renderId) != null;
+            if (!handled && renderId >= 0) continue;
+            for (var state : entry.getValue()) {
+                var location = net.minecraft.client.renderer.block.BlockModelShaper.stateToModelLocation(state);
+                var original = models.get(location);
+                if (original == null || original instanceof IsbrhBlockModel || original instanceof DrawnElsewhere) continue;
+                models.put(location, handled ? IsbrhBlockModel.create(original, block, renderId, null) : new DrawnElsewhere(original));
+                replaced++;
+            }
+        }
         if (replaced > 0) org.slf4j.LoggerFactory.getLogger("LegacyConnector/ISBRH").info("{} block states are drawn by legacy block renderers", replaced);
+    }
+
+    /** The model of a block its tile entity's renderer draws: no faces, the particles of the one it wraps. */
+    private static final class DrawnElsewhere extends net.neoforged.neoforge.client.model.BakedModelWrapper<net.minecraft.client.resources.model.BakedModel> {
+        DrawnElsewhere(net.minecraft.client.resources.model.BakedModel original) {
+            super(original);
+        }
+
+        @Override
+        public java.util.List<net.minecraft.client.renderer.block.model.BakedQuad> getQuads(net.minecraft.world.level.block.state.BlockState state,
+                net.minecraft.core.Direction side, net.minecraft.util.RandomSource random) {
+            return java.util.List.of();
+        }
+
+        @Override
+        public java.util.List<net.minecraft.client.renderer.block.model.BakedQuad> getQuads(net.minecraft.world.level.block.state.BlockState state,
+                net.minecraft.core.Direction side, net.minecraft.util.RandomSource random, net.neoforged.neoforge.client.model.data.ModelData data,
+                net.minecraft.client.renderer.RenderType type) {
+            return java.util.List.of();
+        }
     }
 
     /** Blocks that colour themselves (leaves, grass, anything overriding colorMultiplier/getRenderColor) tint index 0 of their model. */

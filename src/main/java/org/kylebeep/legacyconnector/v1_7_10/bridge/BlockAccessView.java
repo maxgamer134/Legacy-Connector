@@ -15,6 +15,16 @@ import org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockEntity;
  * full {@link World} view when the getter is a level.
  */
 public final class BlockAccessView implements IBlockAccess {
+    /** A view of another class that reads through one of these. */
+    public interface Over {
+        IBlockAccess mcc$view();
+    }
+
+    /** The view behind {@code access}, or {@code access} itself. */
+    static IBlockAccess behind(IBlockAccess access) {
+        return access instanceof Over over ? over.mcc$view() : access;
+    }
+
     private final BlockGetter getter;
     /** Added to every x / z the legacy code passes in (see {@link #shifted}); 0 normally. */
     private final int dx, dz;
@@ -133,7 +143,9 @@ public final class BlockAccessView implements IBlockAccess {
         var state = getter.getBlockState(pos);
         if (!(state.getBlock() instanceof org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyEntityHost host) || !state.hasBlockEntity()) return null;
         BlockPos key = pos.immutable();
-        var world = ClientAccess.level() instanceof net.minecraft.world.level.LevelAccessor level ? World.mcc$wrap(level) : null;
+        LevelAccessor level = org.kylebeep.legacyconnector.core.LightViews.ownLevel(getter);
+        if (level == null && ClientAccess.level() instanceof LevelAccessor client) level = client;
+        var world = level == null ? null : World.mcc$wrap(level);
         var known = DETACHED.get(key);
         if (known != null && known.getKey() == state && known.getValue().worldObj == world) return known.getValue();
         TileEntity te = detached(host, key, state, world);
@@ -226,7 +238,9 @@ public final class BlockAccessView implements IBlockAccess {
 
     @Override
     public boolean isAirBlock(int x, int y, int z) {
-        return getter.getBlockState(at(x, y, z)).isAir();
+        var state = getter.getBlockState(at(x, y, z));
+        if (!(state.getBlock() instanceof org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockAdapter)) return state.isAir();
+        return getBlock(x, y, z).isAir(this, x, y, z); // a mod's block says itself whether it is air
     }
 
     @Override

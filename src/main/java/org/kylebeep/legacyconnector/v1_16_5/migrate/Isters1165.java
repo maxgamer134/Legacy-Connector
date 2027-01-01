@@ -25,6 +25,19 @@ public final class Isters1165 {
         return p;
     }
 
+    /** A read of Forge's private {@code Item.Properties.ister}. */
+    @SuppressWarnings("rawtypes")
+    public static Supplier propertiesIster(Item.Properties p) {
+        return PROPERTIES.get(p);
+    }
+
+    /** A write of it: null takes the renderer away. */
+    @SuppressWarnings("rawtypes")
+    public static void setPropertiesIster(Item.Properties p, Supplier ister) {
+        if (ister == null) PROPERTIES.remove(p);
+        else setISTER(p, ister);
+    }
+
     /** Called when an item is built ({@code Item} constructor, through {@link Harvest1165#itemMade}). */
     static void itemMade(Item item, Item.Properties p) {
         if (PROPERTIES.isEmpty()) return;

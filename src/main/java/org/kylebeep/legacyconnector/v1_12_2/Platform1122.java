@@ -60,6 +60,7 @@ public final class Platform1122 implements LegacyPlatform {
         org.kylebeep.legacyconnector.v1_12_2.entity.ModAttributeSync1122.install();
         org.kylebeep.legacyconnector.v1_12_2.entity.ModStats1122.install();
         org.kylebeep.legacyconnector.v1_12_2.bridge.TileViewData1122.install();
+        org.kylebeep.legacyconnector.v1_8_9.bridge.TileDescriptions189.install();
         org.kylebeep.legacyconnector.v1_12_2.advancement.AdvancementDisplays1122.install();
         org.kylebeep.legacyconnector.core.FarChunks.install();
         org.kylebeep.legacyconnector.v1_12_2.bridge.RecipeTransfer1122.install();
@@ -104,14 +105,12 @@ public final class Platform1122 implements LegacyPlatform {
     private static void dispatchAll(LoaderState state, java.util.function.Supplier<FMLEvent> event) {
         Object[] data = state == LoaderState.SERVER_ABOUT_TO_START || state == LoaderState.SERVER_STARTING
                 ? new Object[] {legacyconnector.v1_12_2.net.minecraft.server.MinecraftServer.mcc$instance()} : new Object[0];
-        Loader.mcc$serverStep(state, () -> {
-            for (LegacyModRecord mod : LegacyMods.ordered()) {
-                if (!running(mod)) continue;
-                try {
-                    dispatch(mod, event.get());
-                } catch (Exception | LinkageError e) {
-                    LOG.error("{} failed handling a server lifecycle event", mod.legacyId, e);
-                }
+        Loader.mcc$serverStep(state, LegacyMods.ordered(), mod -> {
+            if (!running(mod)) return;
+            try {
+                dispatch(mod, event.get());
+            } catch (Exception | LinkageError e) {
+                LOG.error("{} failed handling a server lifecycle event", mod.legacyId, e);
             }
         }, data);
     }

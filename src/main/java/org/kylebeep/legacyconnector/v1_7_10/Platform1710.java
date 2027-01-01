@@ -444,12 +444,21 @@ public final class Platform1710 implements LegacyPlatform {
     public static void dispatchAll(Function<LegacyModRecord, FMLEvent> factory) {
         for (LegacyModRecord mod : legacyconnector.v1_7_10.cpw.mods.fml.common.LoadController.mcc$eventOrder(LegacyMods.ordered())) {
             if (!LegacyMods.family(mod.version).equals("1.7.10") || mod.instance == null || org.kylebeep.legacyconnector.core.LegacyLifecycle.hasFailed(mod)) continue;
+            FMLEvent event;
             try {
-                dispatch(mod, factory.apply(mod));
-            } catch (Exception | LinkageError e) {
-                // A mod that failed to link (a missing optional API such as ComputerCraft's turtle API) must not end the server.
+                event = factory.apply(mod);
+            } catch (RuntimeException | LinkageError e) {
                 LOG.error("{} failed handling a server lifecycle event", mod.legacyId, e);
+                continue;
             }
+            legacyconnector.v1_7_10.cpw.mods.fml.common.Loader.mcc$withLand(mod.legacyId, event, () -> {
+                try {
+                    dispatch(mod, event);
+                } catch (Exception | LinkageError e) {
+                    // A mod that failed to link (a missing optional API such as ComputerCraft's turtle API) must not end the server.
+                    LOG.error("{} failed handling a server lifecycle event", mod.legacyId, e);
+                }
+            });
         }
     }
 
@@ -492,7 +501,10 @@ public final class Platform1710 implements LegacyPlatform {
         // FML put the coremods' containers first in its mod list: a mod's init uses what a container's init did (Immibis Core hands out the ids
         // that the container of Immibis's Microblocks asks for). FML's own bus passed the event on to the mods, so what listens there comes after them.
         if (phase.equals("init") || phase.equals("initDone")) {
-            if (phase.equals("init")) legacyconnector.v1_7_10.cpw.mods.fml.common.Loader.mcc$setState(legacyconnector.v1_7_10.cpw.mods.fml.common.LoaderState.INITIALIZATION);
+            if (phase.equals("init")) {
+                legacyconnector.v1_7_10.cpw.mods.fml.common.Loader.mcc$setState(legacyconnector.v1_7_10.cpw.mods.fml.common.LoaderState.INITIALIZATION);
+                legacyconnector.v1_7_10.baubles.common.BaublesConfig.mcc$read(net.neoforged.fml.loading.FMLPaths.CONFIGDIR.get().resolve("Baubles.cfg").toFile());
+            }
             legacyconnector.v1_7_10.cpw.mods.fml.common.Loader.mcc$postToCoreModBuses(new FMLInitializationEvent(), phase.equals("initDone"));
             return;
         }
@@ -637,7 +649,10 @@ public final class Platform1710 implements LegacyPlatform {
             if (org.kylebeep.legacyconnector.core.NativeMods.isLoaded("curios")) {
                 org.kylebeep.legacyconnector.compat.curios.CuriosBaubles.registerItems();
                 // not with the bridge switched off: the real Baubles has the same channel and numbers
-                if (org.kylebeep.legacyconnector.core.LegacyMods.isBridged("Baubles", "1.7.10")) legacyconnector.v1_7_10.baubles.common.network.PacketHandler.init();
+                if (org.kylebeep.legacyconnector.core.LegacyMods.isBridged("Baubles", "1.7.10")) {
+                    legacyconnector.v1_7_10.baubles.common.network.PacketHandler.init();
+                    if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) org.kylebeep.legacyconnector.compat.curios.BaublesClient.register();
+                }
             }
         });
         step("the Waila registrations", () -> org.kylebeep.legacyconnector.compat.waila.WailaBridge.processRegistrations());

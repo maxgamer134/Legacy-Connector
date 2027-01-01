@@ -13,7 +13,9 @@ import legacyconnector.v1_7_10.net.minecraft.util.StatCollector;
  * register here like before; 1.21's data-driven enchantments are not generated from them yet.
  */
 public class Enchantment {
-    public static final Enchantment[] enchantmentsList = new Enchantment[256];
+    public static final Enchantment[] enchantmentsList = new Enchantment[org.kylebeep.legacyconnector.v1_7_10.compat.ids.WideIds1710.ENCHANTMENTS];
+    /** How many were made: with it a table is known unchanged without a look at all its places. */
+    public static volatile int mcc$made;
     public static final Enchantment[] enchantmentsBookList;
     public static final Enchantment protection = new EnchantmentProtection(0, 10, 0);
     public static final Enchantment fireProtection = new EnchantmentProtection(1, 5, 1);
@@ -75,6 +77,7 @@ public class Enchantment {
         this.weight = weight;
         this.type = type;
         enchantmentsList[id] = this;
+        mcc$made++;
     }
 
     private static Enchantment vanilla(int id, int weight, EnumEnchantmentType type, String name, int maxLevel, int base, int perLevel, int span) {

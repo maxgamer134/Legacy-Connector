@@ -39,7 +39,7 @@ if (tick == 60 && nbPlayer != null) nbRun("toss", function () {
   stack.set(Java.type("net.minecraft.core.component.DataComponents").CUSTOM_NAME, Java.type("net.minecraft.network.chat.Component").literal("Netherbane"));
   nbT0 = tick;
   var inv = nbPlayer.getInventory();
-  inv.setItem(inv.selected, stack);
+  inv.setItem(Java.type('net.minecraft.world.entity.player.Inventory').class.getField('selected').getInt(inv), stack);
   var item = nbPlayer.drop(true); // the Q key: ServerPlayer.drop(boolean) posts ItemTossEvent (CommonHooks.onPlayerTossEvent)
   nbOut("drop returned " + item + (item ? " legacy: " + nbLegacy(item) : ""));
 });

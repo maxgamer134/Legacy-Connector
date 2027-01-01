@@ -14,8 +14,14 @@ public final class Minecraft1122 {
     }
 
     public static legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult objectMouseOver() {
-        var hit = mc().hitResult;
-        return hit == null ? null : legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult.mcc$of(hit);
+        return hit(mc().hitResult);
+    }
+
+    private static final org.kylebeep.legacyconnector.core.client.LastHit<legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult> HIT = new org.kylebeep.legacyconnector.core.client.LastHit<>();
+
+    /** The one 1.12.2 object for a result of the game's. */
+    static legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult hit(net.minecraft.world.phys.HitResult hit) {
+        return HIT.of(hit, legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult::mcc$of);
     }
 
     public static void setObjectMouseOver(legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult result) {
@@ -114,6 +120,13 @@ public final class Minecraft1122 {
     private static legacyconnector.v1_12_2.net.minecraft.world.WorldProvider provider(net.minecraft.world.level.Level level) {
         var world = org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122.wrap(level);
         return world == null ? null : legacyconnector.v1_12_2.net.minecraft.world.World.mcc$get$provider(world);
+    }
+
+    /** Whether the player is in no world or in one whose provider is the game's (a modern dimension has such a one too). */
+    public static boolean inGamesDimension() {
+        var level = mc().level;
+        var provider = level == null ? null : provider(level);
+        return provider == null || provider.getClass().getName().startsWith("legacyconnector.");
     }
 
     /**

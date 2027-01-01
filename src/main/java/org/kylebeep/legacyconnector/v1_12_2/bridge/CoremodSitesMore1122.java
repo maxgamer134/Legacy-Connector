@@ -110,18 +110,27 @@ public final class CoremodSitesMore1122 {
     // ---- mob spawners
 
     /**
-     * MobSpawnerBaseLogic.isActivated, the player test of every spawner (block and minecart): the hooks answer whether it works. 1.21: BaseSpawner.isNearPlayer.
-     * Values: the game's answer, the spawner.
+     * MobSpawnerBaseLogic.isActivated, the player test of every spawner (block and minecart), first thing: a hook after which the method returns decides whether
+     * the spawner works; after any other the game looks for a player. 1.21: BaseSpawner.isNearPlayer. Values: the spawner.
      */
+    public static final Site SPAWNER_ASKED = CoremodSites.site("mob spawner asked", new Class<?>[] {SPAWNER},
+            CoremodSites.withSwapped(SPAWNER_ACTIVE_KEY + "head-cancel", SPAWNER_ACTIVE_KEY + "head", SPAWNER_ACTIVE_KEY + "after:aload 0")).returns(boolean.class);
+
+    /** MobSpawnerBaseLogic.isActivated, last thing: a hook changes the answer. Values: the answer, the spawner. */
     public static final Site SPAWNER_ACTIVE = CoremodSites.site("mob spawner near a player", new Class<?>[] {boolean.class, SPAWNER},
-            CoremodSites.withSwapped(SPAWNER_ACTIVE_KEY + "head-cancel", SPAWNER_ACTIVE_KEY + "head", SPAWNER_ACTIVE_KEY + "tail")).returns(boolean.class);
+            CoremodSites.withSwapped(SPAWNER_ACTIVE_KEY + "tail")).returns(boolean.class);
+
+    /** Whether a coremod hooks MobSpawnerBaseLogic.isActivated. */
+    public static boolean spawnerHooked() {
+        return SPAWNER_ASKED.listed() || SPAWNER_ACTIVE.listed();
+    }
 
     /**
-     * {@link #SPAWNER_ACTIVE}: the hooks' answer, or the game's. {@code cartView}: where the spawner keeps the view of a minecart's spawner (one element);
+     * {@link #SPAWNER_ASKED} and {@link #SPAWNER_ACTIVE}: the hooks' answer, or the game's. {@code cartView}: where the spawner keeps the view of a minecart's spawner (one element);
      * a block's spawner is that of its tile entity.
      */
     public static boolean spawnerActive(net.minecraft.world.level.BaseSpawner spawner, Object[] cartView, net.minecraft.world.level.Level level, BlockPos pos, boolean near) {
-        if (!SPAWNER_ACTIVE.active()) return near;
+        if (!SPAWNER_ASKED.active() && !SPAWNER_ACTIVE.active()) return near;
         try {
             var world = WorldBridge1122.wrap(level);
             var legacyPos = legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.mcc$of(pos);
@@ -133,10 +142,17 @@ public final class CoremodSitesMore1122 {
                 if (cartView[0] == null) cartView[0] = new CartSpawner(spawner, owner.right().get());
                 logic = (CartSpawner) cartView[0];
             }
-            return logic != null && SPAWNER_ACTIVE.modify(0, near, logic) instanceof Boolean b ? b : near;
+            return logic == null ? near : spawnerActive(logic, near);
         } catch (RuntimeException | LinkageError e) {
             return near;
         }
+    }
+
+    /** The method: what it returned because of a hook at its start, or else the game's answer {@code near} with what the hooks at its end make of it. */
+    static boolean spawnerActive(legacyconnector.v1_12_2.net.minecraft.tileentity.MobSpawnerBaseLogic logic, boolean near) {
+        Boolean asked = SPAWNER_ASKED.active() ? SPAWNER_ASKED.answers(logic) : null;
+        if (asked != null) return asked;
+        return SPAWNER_ACTIVE.active() && SPAWNER_ACTIVE.modify(0, near, logic) instanceof Boolean b ? b : near;
     }
 
     /** The view of a minecart's spawner: at the cart, in its world. */
@@ -250,15 +266,19 @@ public final class CoremodSitesMore1122 {
         }
     }
 
-    /** World.mayPlace, first thing: false keeps a block from being placed there. Values: world, block, position. */
+    /** World.mayPlace, first thing: what the method returns there is whether the block may be placed. Values: world, block, position. */
     public static final Site MAY_PLACE = CoremodSites.site("block may be placed", new Class<?>[] {WORLD, BLOCK, BLOCK_POS},
             MC + "world/World.func_190527_a(Lnet/minecraft/block/Block;Lnet/minecraft/util/math/BlockPos;ZLnet/minecraft/util/EnumFacing;Lnet/minecraft/entity/Entity;)Z#after:aload 2")
             .returns(boolean.class);
 
-    public static boolean mayPlace(Level level, net.minecraft.world.level.block.state.BlockState state, BlockPos pos) {
-        if (!MAY_PLACE.listed() || !MAY_PLACE.active()) return true;
-        Object[] a = MAY_PLACE.answer(WorldBridge1122.wrap(level), StatesBridge1122.legacyBlock(state), legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.mcc$of(pos));
-        return a == null || !Boolean.FALSE.equals(a[0]);
+    /** {@link #MAY_PLACE}, or null when the game decides. */
+    public static Boolean mayPlace(Level level, net.minecraft.world.level.block.state.BlockState state, BlockPos pos) {
+        if (!MAY_PLACE.listed() || !MAY_PLACE.active()) return null;
+        return mayPlace(WorldBridge1122.wrap(level), StatesBridge1122.legacyBlock(state), legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.mcc$of(pos));
+    }
+
+    static Boolean mayPlace(Object world, Object block, Object pos) {
+        return MAY_PLACE.answersOr(said -> said ? null : false, world, block, pos);
     }
 
     // ---- world rules with a season: the hooks take a state object of their own, answered by a hook of the same coremod in the same method
@@ -366,14 +386,15 @@ public final class CoremodSitesMore1122 {
         if (legacy != null) INSIDE_BLOCK.fire(legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.mcc$of(pos.immutable()), legacy);
     }
 
-    /** EntityItem.attackEntityFrom, first thing: true cancels the damage. Values: the item entity, source, amount. */
+    /** EntityItem.attackEntityFrom, first thing: a hook after which the method returns ends the damage with that answer. Values: the item entity, source, amount. */
     public static final Site ITEM_ENTITY_HURT = CoremodSites.site("item entity damaged", new Class<?>[] {ENTITY_ITEM, DAMAGE, float.class},
             ITEM_HURT + "#after:aload 1", ITEM_HURT + "#after:aload 0", ITEM_HURT + "#head").returns(boolean.class);
 
-    public static boolean itemEntityHurtCancelled(net.minecraft.world.entity.item.ItemEntity item, net.minecraft.world.damagesource.DamageSource source, float amount) {
-        if (!ITEM_ENTITY_HURT.listed() || !ITEM_ENTITY_HURT.active()) return false;
-        if (!(EntityBridge1122.wrap(item) instanceof legacyconnector.v1_12_2.net.minecraft.entity.item.EntityItem legacy)) return false;
-        return ITEM_ENTITY_HURT.cancels(legacy, legacyconnector.v1_12_2.net.minecraft.util.DamageSource.mcc$of(source), amount);
+    /** {@link #ITEM_ENTITY_HURT}: what the method returned because of a hook, or null when the game goes on. */
+    public static Boolean itemEntityHurt(net.minecraft.world.entity.item.ItemEntity item, net.minecraft.world.damagesource.DamageSource source, float amount) {
+        if (!ITEM_ENTITY_HURT.listed() || !ITEM_ENTITY_HURT.active()) return null;
+        if (!(EntityBridge1122.wrap(item) instanceof legacyconnector.v1_12_2.net.minecraft.entity.item.EntityItem legacy)) return null;
+        return ITEM_ENTITY_HURT.answers(legacy, legacyconnector.v1_12_2.net.minecraft.util.DamageSource.mcc$of(source), amount);
     }
 
     /** EntityItemFrame.processInitialInteract, first thing. Values: player, hand. */
@@ -725,6 +746,7 @@ public final class CoremodSitesMore1122 {
         if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
             Client.touch();
             CoremodAsked1122.Client.touch();
+            CoremodEnds1122.Client.touch();
             // the other client site classes of 1.12.2 (initialised here so the start report sees their keys)
             org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122.touch();
             org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122b.touch();
@@ -737,6 +759,8 @@ public final class CoremodSitesMore1122 {
         }
         org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesHeads.touch(); // shared with 1.7.10
         CoremodAsked1122.touch();
+        CoremodSitesClicks.touch();
+        CoremodEnds1122.touch();
         CoremodSitesModern1122.touch();
         CoremodSitesGame1122.touch();
         CoremodSitesGame1122b.touch();

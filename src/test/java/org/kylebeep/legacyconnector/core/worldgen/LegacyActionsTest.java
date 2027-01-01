@@ -22,6 +22,19 @@ class LegacyActionsTest {
         assertFalse(LegacySearches.inAction());
     }
 
+    /** What a mod finds when the server starts must not depend on how fast the machine is. */
+    @Test
+    void noClockEndsAStartHandler() {
+        assertEquals(Long.MAX_VALUE, Action.START.millis);
+        assertFalse(LegacySearches.starting());
+        LegacySearches.starting("clock", () -> {
+            assertTrue(LegacySearches.starting());
+            LegacySearches.action(Action.REQUEST, () -> assertTrue(LegacySearches.starting(), "a command it executes"));
+            LegacySearches.suspended(() -> assertFalse(LegacySearches.starting()));
+        });
+        assertFalse(LegacySearches.starting());
+    }
+
     @Test
     void aTeleportInsideAPacketHasItsOwnBound() {
         LegacySearches.action(Action.REQUEST, () -> {

@@ -81,6 +81,43 @@ class OwnWorlds1710Test {
     }
 
     @Test
+    void aNormalCubeIsReadFromItsChunks() {
+        var world = new OwnWorld1710.Building();
+        world.setBlock(1, 5, 1, Blocks.stone, 0, 2);
+        world.setBlock(2, 5, 1, Blocks.glass, 0, 2);
+        assertTrue(world.isBlockNormalCubeDefault(1, 5, 1, false));
+        assertFalse(world.isBlockNormalCubeDefault(2, 5, 1, true));
+        assertFalse(world.isBlockNormalCubeDefault(1, 6, 1, true));
+        assertTrue(world.isBlockNormalCubeDefault(30000000, 5, 1, true), "out of the world the asker's answer holds");
+        var up = legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection.UP;
+        assertTrue(world.isSideSolid(1, 5, 1, up, false));
+        assertFalse(world.isSideSolid(1, 6, 1, up, true));
+        assertTrue(world.isBlockFullCube(1, 5, 1));
+        assertFalse(world.isBlockFullCube(1, 6, 1));
+        assertTrue(world.checkChunksExist(0, 0, 0, 15, 255, 15));
+        assertFalse(world.checkChunksExist(0, 0, 0, 16, 255, 15));
+        assertFalse(world.checkChunksExist(0, 256, 0, 1, 300, 1));
+        var none = new OwnWorld1710.Fake();
+        assertTrue(none.isBlockNormalCubeDefault(1, 5, 1, true));
+        assertTrue(none.isSideSolid(1, 5, 1, up, true));
+    }
+
+    /** The game's own blocks have their tile entities there too. */
+    @Test
+    void aChestHoldsThings() {
+        var world = new OwnWorld1710.Building();
+        world.setBlock(1, 5, 1, Blocks.chest, 0, 2);
+        var chest = (legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityChest) world.getTileEntity(1, 5, 1);
+        chest.setInventorySlotContents(3, new legacyconnector.v1_7_10.net.minecraft.item.ItemStack(Blocks.stone, 5));
+        assertSame(chest, world.getTileEntity(1, 5, 1));
+        assertSame(world, chest.getWorldObj());
+        assertEquals(5, legacyconnector.v1_7_10.net.minecraft.item.ItemStack.mcc$get$stackSize(chest.getStackInSlot(3)));
+        world.setBlock(2, 5, 1, Blocks.mob_spawner, 0, 2);
+        assertNotNull(world.getTileEntity(2, 5, 1));
+        assertNull(world.getTileEntity(3, 5, 1));
+    }
+
+    @Test
     void aWorldWithoutAProviderIsEmptyAndRefuses() {
         for (World world : new World[] {new OwnWorld1710.Fake(), new OwnWorld1710.Broken()}) {
             assertSame(Blocks.air, world.getBlock(0, 64, 0));

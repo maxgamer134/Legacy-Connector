@@ -92,7 +92,7 @@ public class RenderCreeper extends RenderLiving {
 
     @Override
     protected int inheritRenderPass(EntityLivingBase entity, int pass, float partialTicks) {
-        return -1;
+        return entity instanceof EntityCreeper creeper ? inheritRenderPass(creeper, pass, partialTicks) : -1;
     }
 
     protected ResourceLocation getEntityTexture(EntityCreeper creeper) {

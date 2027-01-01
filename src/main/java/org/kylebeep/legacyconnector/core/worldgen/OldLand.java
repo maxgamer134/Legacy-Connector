@@ -99,6 +99,14 @@ public final class OldLand {
 
     private OldLand() {}
 
+    /**
+     * Whether this thread shapes such land now. It reads the biomes the generator names then, as a worker does that makes the chunk, whichever thread it is and
+     * whatever chunks are loaded: the land a question finds must not depend on who asks.
+     */
+    public static boolean shaping() {
+        return BUSY.get() != null;
+    }
+
     /** The old code that shapes land in a level, in the order it runs over a chunk. */
     public static List<Shaper> of(ServerLevel level) {
         return SHAPERS.stream().filter(s -> s.wanted(level)).toList();

@@ -20,7 +20,7 @@ public abstract class VanillaSwapEntity1122Mixin {
     private void legacyconnector$swapStepOn(Block block, Level level, BlockPos pos, BlockState state, Entity entity, Operation<Void> original) {
         var old = VanillaSwap1710.swapOf(block, state);
         if (old != null && VanillaSwap1710.stepOn(old, level, pos, entity, () -> original.call(block, level, pos, state, entity))) return;
-        var s = VanillaSwap1122.swapOf(block);
+        var s = VanillaSwap1122.swapOf(block, state);
         if (s == null || !VanillaSwap1122.stepOn(s, level, pos, entity, () -> original.call(block, level, pos, state, entity))) {
             original.call(block, level, pos, state, entity);
         }
@@ -36,7 +36,7 @@ public abstract class VanillaSwapEntity1122Mixin {
     private void legacyconnector$swapFallOn(Block block, Level level, BlockState state, BlockPos pos, Entity entity, float distance, Operation<Void> original) {
         var old = VanillaSwap1710.swapOf(block, state);
         if (old != null && VanillaSwap1710.fallOn(old, level, pos, entity, distance, () -> original.call(block, level, state, pos, entity, distance))) return;
-        var s = VanillaSwap1122.swapOf(block);
+        var s = VanillaSwap1122.swapOf(block, state);
         if (s == null || !VanillaSwap1122.fallOn(s, level, pos, entity, distance, () -> original.call(block, level, state, pos, entity, distance))) {
             original.call(block, level, state, pos, entity, distance);
         }

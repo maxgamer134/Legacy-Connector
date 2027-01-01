@@ -168,9 +168,9 @@ public class TileEntityFurnace extends TileEntityLockable implements ITickable, 
         if (compound.getInteger("CookTimeTotal") > 0) setField(3, compound.getInteger("CookTimeTotal"));
         var level = mcc$furnace.getLevel();
         if (level == null || level.isClientSide) return;
-        var state = level.getBlockState(mcc$furnace.getBlockPos());
+        var state = org.kylebeep.legacyconnector.core.worldgen.KeptLand.at(level, mcc$furnace.getBlockPos()).getBlockState(mcc$furnace.getBlockPos());
         var lit = net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT;
-        if (state.hasProperty(lit) && state.getValue(lit) != burn > 0) level.setBlock(mcc$furnace.getBlockPos(), state.setValue(lit, burn > 0), 3);
+        if (state.hasProperty(lit) && state.getValue(lit) != burn > 0) org.kylebeep.legacyconnector.core.LateWrites.set(level, mcc$furnace.getBlockPos(), state.setValue(lit, burn > 0), 3);
         mcc$furnace.setChanged();
     }
 

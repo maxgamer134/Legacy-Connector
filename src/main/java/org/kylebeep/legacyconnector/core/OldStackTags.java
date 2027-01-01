@@ -11,6 +11,7 @@ import net.minecraft.world.entity.animal.horse.AbstractChestedHorse;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.trading.MerchantOffers;
+import org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122;
 
 /**
  * Item stacks in the data of the game's own entities, for old mods that load one from a tag of the shape their version wrote ({@code id}, {@code Count},
@@ -29,6 +30,32 @@ public final class OldStackTags {
         if (given != null) return ItemStack.parseOptional(registries.get(), given);
         if (tag.contains("Count") || !tag.contains("count") && !tag.contains("components")) return null;
         return ItemStack.parseOptional(registries.get(), tag);
+    }
+
+    /**
+     * A stack the layer wrote for a mod of ANOTHER version than the reader's, which would find one item, none, or not all of it: read by the writer's own
+     * reader. The writers leave their marks: 1.7.10 the item's name under a key of the layer's beside the number, 1.12.2 the components its form has no
+     * place for, 1.13 to 1.20.1 today's keys beside {@code Count}. Null when the entry has no such mark or is the reader's own.
+     *
+     * @param own the reader's version: 1.7.10, 1.12.2, 1.20.1, or empty for the present game
+     */
+    public static ItemStack foreign(CompoundTag tag, String own) {
+        if (!tag.contains("Count", Tag.TAG_ANY_NUMERIC) || OldPlayerTags.given(tag)) return null;
+        if (tag.contains("mcc:item", Tag.TAG_STRING)) {
+            if (own.equals("1.7.10")) return null;
+            var read = org.kylebeep.legacyconnector.v1_7_10.bridge.ItemBridge.readLegacyNBT(new legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound(tag.copy()));
+            return read == null ? null : read.mcc$modern();
+        }
+        // beside the tag for a mod's item, in it for one of the game's; with a number for a name it is what a mod of 1.7.10 wrote itself
+        boolean marked = tag.contains(Stacks1122.COMPONENTS) || tag.contains("id", Tag.TAG_STRING) && tag.getCompound("tag").contains(Stacks1122.COMPONENTS);
+        if (tag.contains("Damage")) return !own.equals("1.12.2") && marked ? of1122(tag) : null;
+        if (own.equals("1.20.1") || !tag.contains("count") && !tag.contains("components")) return null;
+        return org.kylebeep.legacyconnector.v1_20_1.migrate.ItemStackNbt.of(tag);
+    }
+
+    /** A stack in 1.12.2's form ({@code Damage} beside the name) as its mods read it. */
+    static ItemStack of1122(CompoundTag tag) {
+        return Stacks1122.toModern(new legacyconnector.v1_12_2.net.minecraft.item.ItemStack(new legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound(tag.copy())));
     }
 
     /**

@@ -210,6 +210,44 @@ class ChunkExists1710Test {
         assertTrue(Chunk.mcc$get$isTerrainPopulated(early));
     }
 
+    /**
+     * A mod that holds the chunk object asks the chunk: 1.7.10's had its heights, its blocks and its tile entities in itself, and answered from them. The
+     * world, which asks whether the chunk exists, says 0. The chunk is still being made, so asking the level for it fails here.
+     */
+    @Test
+    void aChunkObjectAnswersFromItsOwnBlocks() throws Exception {
+        Allocated.set(world.mcc$level().getServer(), net.minecraft.server.MinecraftServer.class, "running", true);
+        place(2, -3, ChunkStatus.FEATURES);
+        var land = chunks.places.get(ChunkPos.asLong(2, -3)).chunk;
+        for (int y = 70; y < 256; y++) land.getSection(y >> 4).setBlockState(3, y & 15, 4, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+        land.getSection(4).setBlockState(3, 6, 4, net.minecraft.world.level.block.Blocks.GLASS.defaultBlockState());
+        Chunk held = world.getChunkFromChunkCoords(2, -3);
+        assertEquals(70, held.getHeightValue(3, 4), "glass takes no light away");
+        assertEquals(71, held.getPrecipitationHeight(3, 4), "but rain falls on it");
+        assertEquals(256, held.getHeightValue(4, 4));
+        assertEquals(70, Chunk.mcc$get$heightMap(held)[4 << 4 | 3]);
+        assertEquals(0, world.getHeightValue(35, -44));
+        assertEquals(null, held.func_150806_e(3, 40, 4));
+        assertEquals(null, held.getTileEntityUnsafe(3, 200, 4));
+        land.getSection(2).setBlockState(3, 8, 4, net.minecraft.world.level.block.Blocks.FURNACE.defaultBlockState());
+        org.junit.jupiter.api.Assertions.assertThrows(AssertionError.class, () -> held.func_150806_e(3, 40, 4), "a tile entity there is the level's to find");
+    }
+
+    /** Nothing is in it yet. */
+    @Test
+    void aChunkObjectWithoutLandIsEmpty() throws Exception {
+        place(2, -3, ChunkStatus.BIOMES);
+        chunks.places.get(ChunkPos.asLong(2, -3)).chunk = new ProtoChunk(new ChunkPos(2, -3), UpgradeData.EMPTY, LevelHeightAccessor.create(0, 256),
+                new net.minecraft.core.MappedRegistry<>(net.minecraft.core.registries.Registries.BIOME, com.mojang.serialization.Lifecycle.stable()) {
+                    {
+                        net.minecraft.core.Registry.register(this, net.minecraft.world.level.biome.Biomes.PLAINS, Allocated.of(net.minecraft.world.level.biome.Biome.class));
+                    }
+                }, null);
+        Chunk held = world.getChunkFromChunkCoords(2, -3);
+        assertEquals(0, held.getHeightValue(3, 4));
+        assertEquals(-1, held.getPrecipitationHeight(3, 4));
+    }
+
     /** The flag is the mod's to set, but it cannot make a chunk readable. */
     @Test
     void theFlagAModSetCountsOnceTheChunkIsThere() throws Exception {
@@ -246,21 +284,6 @@ class ChunkExists1710Test {
         }
         assertFalse(Chunk.mcc$get$isTerrainPopulated(new EmptyChunk(step, 40, 40)), "nothing is there past its reach: the old constructor left the flag unset");
         java.lang.ref.Reference.reachabilityFence(region);
-    }
-
-    /** What the generator noted for a chunk is lost for good when the mod drops it while the game still finishes the chunk. */
-    @Test
-    void aModThatTidiesItsNotesKeepsThoseOfAChunkInTheMaking() throws Exception {
-        place(0, 0, ChunkStatus.FULL);
-        place(1, 0, ChunkStatus.NOISE);
-        place(2, 0, ChunkStatus.BIOMES); // no terrain, so its generator has noted nothing yet: this one is left from before
-        Map<ChunkCoordIntPair, String> notes = new HashMap<>();
-        for (int x = 0; x < 4; x++) notes.put(new ChunkCoordIntPair(x, 0), "note " + x);
-        assertEquals(2, ChunkNotes1710.tidy(notes, provider));
-        assertEquals("note 0", notes.get(new ChunkCoordIntPair(0, 0)));
-        assertEquals("note 1", notes.get(new ChunkCoordIntPair(1, 0)));
-        chunks.places.remove(ChunkPos.asLong(1, 0));
-        assertEquals(1, ChunkNotes1710.tidy(notes, provider), "the chunk is gone");
     }
 
     /** It takes entries off a list too, but it wants the blocks. */

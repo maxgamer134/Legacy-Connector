@@ -106,16 +106,6 @@ public class LegacyChunkGenerator extends ChunkGenerator
         return asked.size() == 0 ? null : super.findNearestMapStructure(level, asked, pos, radius, skipKnown);
     }
 
-    /**
-     * Whether a chunk of a legacy-generated level is in memory with its legacy terrain, full or not: once {@code provideChunk} ran, what a mod noted
-     * for the chunk belongs to it and is saved with it. Not whether the chunk can be read, which {@code World.chunkExists} says.
-     */
-    public static boolean generatedInMemory(net.minecraft.world.level.Level level, int chunkX, int chunkZ) {
-        if (!(level instanceof net.minecraft.server.level.ServerLevel server) || !isLegacy(server)) return false;
-        var holder = org.kylebeep.legacyconnector.core.ReadyChunks.holder(server, chunkX, chunkZ);
-        return holder != null && holder.getChunkIfPresentUnchecked(net.minecraft.world.level.chunk.status.ChunkStatus.NOISE) != null;
-    }
-
     /** Whether a level's terrain comes from a legacy chunk provider. */
     public static boolean isLegacy(net.minecraft.server.level.ServerLevel level) {
         ChunkGenerator generator = level.getChunkSource().getGenerator();
@@ -321,8 +311,9 @@ public class LegacyChunkGenerator extends ChunkGenerator
         org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge.intoChunk(chunk, generated);
         if (chunk instanceof net.minecraft.world.level.chunk.ProtoChunk proto) org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge.intoChunk(proto, generated);
         if (!additive && getBiomeSource() instanceof LegacyBiomeSource source) {
-            source.rememberGenerated(cx, cz, generated.mcc$ownBiomes());
-            source.placeGenerated(chunk, generated.mcc$ownBiomes());
+            int[] biomes = generated.mcc$ownBiomeIds();
+            source.rememberGenerated(cx, cz, biomes);
+            source.placeGenerated(chunk, biomes, generated.mcc$ownWholeIds());
         }
         return chunk;
     }
@@ -416,18 +407,19 @@ public class LegacyChunkGenerator extends ChunkGenerator
         // a preview has no neighbours of the level to be populated with
         if (!(level instanceof net.minecraft.server.level.WorldGenRegion region) || org.kylebeep.legacyconnector.core.worldgen.RegionChunks.inPreview()) {
             populate(level, chunk, true);
-        } else if (!org.kylebeep.legacyconnector.core.worldgen.PopulationOrder.populate(this,
-                org.kylebeep.legacyconnector.core.worldgen.PopulationOrder.Game.V1_7_10, region, chunk, (own, c) -> populate(own, c, true),
-                populated -> {
-                    if (additions != null) additions.step(region, this, structures, chunk, populated);
-                })) {
-            // populated with a neighbour already; what other chunks have put into it since goes in now
-            LevelAccessor previous = World.mcc$enterRegion(level);
-            try {
-                org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites.applyDuringGeneration(level, chunk.getPos().x, chunk.getPos().z);
-            } finally {
-                World.mcc$leaveRegion(previous);
-            }
+        } else {
+            org.kylebeep.legacyconnector.core.worldgen.PopulationOrder.populate(this,
+                    org.kylebeep.legacyconnector.core.worldgen.PopulationOrder.Game.V1_7_10, region, chunk, (own, c) -> populate(own, c, true), () -> {
+                        // populated with a neighbour already; what other chunks have put into it since goes in now
+                        LevelAccessor previous = World.mcc$enterRegion(level);
+                        try {
+                            org.kylebeep.legacyconnector.v1_7_10.bridge.DeferredGenWrites.applyDuringGeneration(level, chunk.getPos().x, chunk.getPos().z);
+                        } finally {
+                            World.mcc$leaveRegion(previous);
+                        }
+                    }, populated -> {
+                        if (additions != null) additions.step(region, this, structures, chunk, populated);
+                    });
         }
     }
 

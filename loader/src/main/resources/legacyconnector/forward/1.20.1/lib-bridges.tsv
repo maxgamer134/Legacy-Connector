@@ -468,3 +468,8 @@ io/redspace/ironsspellbooks/entity/spells/AbstractMagicProjectile	doImpactSound	
 io/redspace/ironsspellbooks/item/armor/UpgradeType	getAttribute	()Lnet/minecraft/world/entity/ai/attributes/Attribute;	getAttribute	()Lnet/minecraft/core/Holder;	-	org/kylebeep/legacyconnector/v1_20_1/compat/ironsspells/IronsSpellsCompat.attributeHolder	-
 # Trinkets 3.8 (Fabric only): a trinket is given the id of its slot, not a UUID, and answers with attribute holders
 dev/emi/trinkets/api/Trinket	getModifiers	(Lnet/minecraft/world/item/ItemStack;Ldev/emi/trinkets/api/SlotReference;Lnet/minecraft/world/entity/LivingEntity;Ljava/util/UUID;)Lcom/google/common/collect/Multimap;	getModifiers	(Lnet/minecraft/world/item/ItemStack;Ldev/emi/trinkets/api/SlotReference;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/resources/ResourceLocation;)Lcom/google/common/collect/Multimap;	0,1,2,AccessoryModifiers.uuid@3	AccessoryModifiers.holderKeys	-
+# Mekanism 10.4 to 10.7: a mod's class that implements the handler of any kind (a base of its four) under the old names
+mekanism/api/chemical/IChemicalHandler	getTanks	()I	getChemicalTanks	()I	-	-	-
+mekanism/api/chemical/IChemicalHandler	getTankCapacity	(I)J	getChemicalTankCapacity	(I)J	-	-	-
+# Farmer's Delight: rollResults took no inventory in the earlier 1.20.1 builds
+vectorwing/farmersdelight/common/crafting/CuttingBoardRecipe	rollResults	(Lnet/minecraft/util/RandomSource;I)Ljava/util/List;	rollResults	(Lnet/minecraft/util/RandomSource;ILnet/neoforged/neoforge/items/wrapper/RecipeWrapper;)Ljava/util/List;	0,1	-	-

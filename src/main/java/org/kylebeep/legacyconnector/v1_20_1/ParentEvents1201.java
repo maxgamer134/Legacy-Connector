@@ -12,6 +12,7 @@ import java.util.Set;
 import net.neoforged.bus.api.Event;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.event.IModBusEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import org.objectweb.asm.Type;
 
 /**
@@ -34,6 +35,7 @@ public final class ParentEvents1201 {
             "net.neoforged.neoforge.event.entity.living.EffectParticleModificationEvent",
             "net.neoforged.neoforge.event.entity.living.MobDespawnEvent",
             "net.neoforged.neoforge.event.enchanting.EnchantedEntityLootEvent",
+            "net.neoforged.neoforge.event.entity.player.PlayerEvent$LoadFromFile",
             "net.neoforged.neoforge.event.entity.player.CanPlayerSleepEvent",
             "net.neoforged.neoforge.event.entity.player.CanContinueSleepingEvent",
             "net.neoforged.neoforge.event.level.BlockGrowFeatureEvent",
@@ -115,8 +117,8 @@ public final class ParentEvents1201 {
             if (c == base || c.isInterface() || !base.isAssignableFrom(c) || Modifier.isAbstract(c.getModifiers())) continue;
             // a mod bus event is never posted on the bus of a game bus parent, and that bus refuses it
             if (IModBusEvent.class.isAssignableFrom(c) && !IModBusEvent.class.isAssignableFrom(base)) continue;
-            // a listener of the NeoForge event's own two-part parent (LivingDamageEvent of 1.21.1) names it and gets it
-            if (NOT_IN_FORGE.contains(c.getName()) && c.getDeclaringClass() != base) continue;
+            // a listener of the NeoForge event's own two-part parent (LivingDamageEvent of 1.21.1) names it and gets it; PlayerEvent is Forge's parent too
+            if (NOT_IN_FORGE.contains(c.getName()) && (c.getDeclaringClass() != base || base == PlayerEvent.class)) continue;
             if (!accepted(c)) continue;
             boolean passedOn = false;
             for (Class<?> p = c.getSuperclass(); p != null && p != base; p = p.getSuperclass()) passedOn |= !Modifier.isAbstract(p.getModifiers());

@@ -85,7 +85,7 @@ public class GenRegionForTests extends WorldGenRegion {
         var dependencies = new net.minecraft.world.level.chunk.status.ChunkDependencies(com.google.common.collect.ImmutableList.of(ChunkStatus.CARVERS, ChunkStatus.CARVERS));
         Allocated.set(region, WorldGenRegion.class, "generatingStep",
                 new net.minecraft.world.level.chunk.status.ChunkStep(ChunkStatus.FEATURES, dependencies, dependencies, 1, (context, step, cache, chunk) -> null));
-        Allocated.set(region, WorldGenRegion.class, "cache", net.minecraft.util.StaticCache2D.create(0, 0, 1, (x, z) -> new Holder(region.getChunk(x, z))));
+        Allocated.set(region, WorldGenRegion.class, "cache", net.minecraft.util.StaticCache2D.create(0, 0, 2, (x, z) -> new Holder(region.getChunk(x, z))));
         region.level = Allocated.of(ServerLevel.class);
         Allocated.set(region.level, net.minecraft.world.level.Level.class, "dimension", net.minecraft.world.level.Level.END); // its sea level needs no generator
         Allocated.set(region.level, ServerLevel.class, "server", Allocated.of(net.minecraft.server.dedicated.DedicatedServer.class));
@@ -164,7 +164,13 @@ public class GenRegionForTests extends WorldGenRegion {
         return empty(64);
     }
 
-    @Override public boolean addFreshEntity(net.minecraft.world.entity.Entity entity) { return entities.add(entity); }
+    /** Whether its chunks save an entity the moment it is spawned, as in the game. */
+    public boolean saves;
+
+    @Override public boolean addFreshEntity(net.minecraft.world.entity.Entity entity) {
+        if (saves) getChunk(entity.blockPosition()).addEntity(entity);
+        return entities.add(entity);
+    }
     @Override public net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> getBiome(BlockPos pos) { return biome; }
     @Override public ChunkPos getCenter() { return new ChunkPos(0, 0); }
     @Override public boolean hasChunk(int x, int z) { return true; }
@@ -207,7 +213,11 @@ public class GenRegionForTests extends WorldGenRegion {
         return true;
     }
     @Override public boolean setBlock(BlockPos pos, BlockState state, int flags) { return setBlock(pos, state, flags, 512); }
+    @Override public void scheduleTick(BlockPos pos, net.minecraft.world.level.material.Fluid fluid, int delay) {
+        ticks.add(pos.getX() + " " + pos.getY() + " " + pos.getZ() + " " + net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(fluid).getPath() + " " + delay);
+    }
     @Override public void scheduleTick(BlockPos pos, Block block, int delay) {
         ticks.add(pos.getX() + " " + pos.getY() + " " + pos.getZ() + " " + (block == getBlockState(pos).getBlock() ? "itself" : block) + " " + delay);
     }
+    @Override public void scheduleTick(BlockPos pos, Block block, int delay, net.minecraft.world.ticks.TickPriority priority) { scheduleTick(pos, block, delay); }
 }

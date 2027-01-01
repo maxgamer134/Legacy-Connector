@@ -43,6 +43,20 @@ class CoremodPlaces1122Test {
         check((CoremodSites.Site) CoremodSitesRender1122.class.getField(site).get(null), key, offered, answer);
     }
 
+    /** A hook that keeps a slot locked is asked for the clicks in the game's own windows and for the drop key too. */
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+        "SLOT_CLICK|inventory/Container.func_184996_a(IILnet/minecraft/inventory/ClickType;Lnet/minecraft/entity/player/EntityPlayer;)Lnet/minecraft/item/ItemStack;#head"
+                + "|Container int int ClickType EntityPlayer|boolean",
+        "DROP_HELD|entity/player/EntityPlayer.func_71040_bB(Z)Lnet/minecraft/entity/item/EntityItem;#after:aload 0|EntityPlayer boolean|boolean",
+    })
+    void theClickPlaceTakesTheHook(String site, String key, String offered, String answer) throws Exception {
+        check((CoremodSites.Site) CoremodSitesClicks.class.getField(site).get(null), key, offered, answer);
+        if (site.equals("DROP_HELD")) {
+            check(org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesWorld.DROP_HELD, key, offered, answer);
+        }
+    }
+
     private static void check(CoremodSites.Site s, String key, String offered, String answer) throws Exception {
         String[] keys = (String[]) read(s, "keys");
         assertTrue(Arrays.asList(keys).contains("net/minecraft/" + key), () -> Arrays.toString(keys));

@@ -83,6 +83,11 @@ public abstract class LegacyGuiComponent {
         Gui1192.innerBlit(m, x1, x2, y1, y2, z, u0, u1, v0, v1);
     }
 
+    /** The private one with the pose stack, {@code (matrix, x1, x2, y1, y2, z, width, height, u, v, textureWidth, textureHeight)}: mods look it up by name. */
+    public static void innerBlit(PoseStack ps, int x1, int x2, int y1, int y2, int z, int width, int height, float u, float v, int textureWidth, int textureHeight) {
+        innerBlit(ps.last().pose(), x1, x2, y1, y2, z, (u + 0.0F) / textureWidth, (u + width) / textureWidth, (v + 0.0F) / textureHeight, (v + height) / textureHeight);
+    }
+
     public static void drawCenteredString(PoseStack ps, Font font, String text, int x, int y, int color) {
         Gui1192.drawCenteredString(ps, font, text, x, y, color);
     }

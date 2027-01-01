@@ -225,6 +225,10 @@ public final class ReflectionCompat {
      * class bytes they generated (AE2's multipart layers); the modern loader has no such method, so ours stands in.
      */
     public static java.lang.reflect.Method getDeclaredMethod(Class<?> owner, String name, Class<?>... types) throws NoSuchMethodException {
+        if (owner == org.spongepowered.asm.mixin.Mixins.class && name.startsWith("addConfiguration") && legacyApiOf(Reflection.getCallerClass(2)).length > 0) {
+            // as for the direct call: the translation registered the config, Mixin would take the untranslated one
+            return org.kylebeep.legacyconnector.mixinplugin.LegacyMixinRegistration.class.getMethod(name, types);
+        }
         try {
             return owner.getDeclaredMethod(name, types);
         } catch (NoSuchMethodException e) {
@@ -357,6 +361,37 @@ public final class ReflectionCompat {
         return inGame(name, find(name, initialize, loader, caller));
     }
 
+    /** {@code ClassLoader.loadClass} of a legacy mod, for the same names. */
+    public static Class<?> loadClass(ClassLoader loader, String name) throws ClassNotFoundException {
+        if (name != null && isLegacyRoot(name)) {
+            Class<?> game = ofGame(name, false, legacyApiOf(Reflection.getCallerClass(2)));
+            if (game != null) return inGame(name, game);
+        }
+        return loader.loadClass(name);
+    }
+
+    /** The class the API under {@code prefixes} has for a name the old game used, or null. */
+    private static Class<?> ofGame(String name, boolean initialize, String[] prefixes) {
+        for (String prefix : prefixes) {
+            try {
+                return Class.forName(prefix + name, initialize, ReflectionCompat.class.getClassLoader());
+            } catch (ClassNotFoundException | LinkageError ignored) {
+                // not under this root
+            }
+        }
+        return null;
+    }
+
+    /** For the 1.7.10 API's own lookups ({@code ReflectionHelper.getClass}, the class loaders): null when the name is not one of that game's classes. */
+    public static Class<?> gameClass1710(String name) {
+        return name != null && isLegacyRoot(name) ? ofGame(name, false, LegacyPrefixes.API_1710) : null;
+    }
+
+    /** {@link #gameClass1710} for 1.12.2. */
+    public static Class<?> gameClass1122(String name) {
+        return name != null && isLegacyRoot(name) ? ofGame(name, false, API_1122) : null;
+    }
+
     /** A class synthesized only so that another loader's or version's code links ({@code NeverInGame}) was not there to be found by name. */
     public static Class<?> inGame(String name, Class<?> found) throws ClassNotFoundException {
         if (found.getName().startsWith("legacyconnector_synth.")
@@ -462,6 +497,9 @@ public final class ReflectionCompat {
 
     /** The package roots of the legacy API the calling mod class was translated against (none for a version that keeps Minecraft's own names). */
     static String[] legacyApiOf(Class<?> caller) {
+        // the jar itself says which game it was written for
+        String written = org.kylebeep.legacyconnector.util.LegacyCallers.writtenFor(caller);
+        if (LegacyClassNames.toldOriginals(written)) return written.startsWith("1.7") ? LegacyPrefixes.API_1710 : API_1122;
         String family = null;
         boolean has1710 = false, has1122 = false;
         java.security.CodeSource source = caller == null ? null : caller.getProtectionDomain().getCodeSource();
@@ -773,6 +811,10 @@ public final class ReflectionCompat {
     }
 
     public static java.lang.reflect.Method getMethod(Class<?> owner, String name, Class<?>... types) throws NoSuchMethodException {
+        if (owner == org.spongepowered.asm.mixin.Mixins.class && name.startsWith("addConfiguration") && legacyApiOf(Reflection.getCallerClass(2)).length > 0) {
+            // as for the direct call: the translation registered the config, Mixin would take the untranslated one
+            return org.kylebeep.legacyconnector.mixinplugin.LegacyMixinRegistration.class.getMethod(name, types);
+        }
         try {
             return owner.getMethod(name, types);
         } catch (NoSuchMethodException e) {

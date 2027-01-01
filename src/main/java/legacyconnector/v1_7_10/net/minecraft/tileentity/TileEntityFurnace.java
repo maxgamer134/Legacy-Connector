@@ -84,9 +84,9 @@ public class TileEntityFurnace extends TileEntity implements ISidedInventory, le
         var level = mcc$furnace.getLevel();
         if (level != null && !mcc$furnace.isRemoved()) {
             var pos = mcc$furnace.getBlockPos();
-            var state = level.getBlockState(pos);
+            var state = org.kylebeep.legacyconnector.core.worldgen.KeptLand.at(level, pos).getBlockState(pos);
             var lit = net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT;
-            if (state.hasProperty(lit) && state.getValue(lit) != furnaceBurnTime > 0) level.setBlock(pos, state.setValue(lit, furnaceBurnTime > 0), 3);
+            if (state.hasProperty(lit) && state.getValue(lit) != furnaceBurnTime > 0) org.kylebeep.legacyconnector.core.LateWrites.set(level, pos, state.setValue(lit, furnaceBurnTime > 0), 3);
         }
         mcc$furnace.setChanged();
     }

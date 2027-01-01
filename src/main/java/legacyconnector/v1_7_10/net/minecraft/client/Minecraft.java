@@ -294,6 +294,11 @@ public class Minecraft {
         return page != null ? page : ClientGui.currentLegacyScreen();
     }
 
+    /** Mods assign the field to show or close a screen without the open/close callbacks; showing it properly is the closest. */
+    public static void mcc$set$currentScreen(Minecraft m, GuiScreen screen) {
+        if (screen != mcc$get$currentScreen(m)) ClientGui.assigned(screen);
+    }
+
     /** The entity the camera follows (the local player unless a mod/spectating changed it). */
     public static legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase mcc$get$renderViewEntity(Minecraft m) {
         var camera = mc().getCameraEntity();
@@ -331,8 +336,11 @@ public class Minecraft {
     }
 
     public static legacyconnector.v1_7_10.net.minecraft.util.MovingObjectPosition mcc$get$objectMouseOver(Minecraft m) {
-        var hit = mc().hitResult;
-        if (hit == null || hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS) return null;
+        return org.kylebeep.legacyconnector.v1_7_10.client.LegacyHits.of(mc().hitResult);
+    }
+
+    /** The old object for what the crosshair is on; {@code LegacyHits} keeps one for each result. */
+    public static legacyconnector.v1_7_10.net.minecraft.util.MovingObjectPosition mcc$hit(net.minecraft.world.phys.HitResult hit) {
         var at = hit.getLocation();
         var vec = legacyconnector.v1_7_10.net.minecraft.util.Vec3.createVectorHelper(at.x, at.y, at.z);
         if (hit instanceof net.minecraft.world.phys.EntityHitResult e) {
@@ -661,10 +669,20 @@ public class Minecraft {
         return renderer == null ? "" : renderer.getSectionStatistics();
     }
 
-    /** 1.2.5 {@code getEntityDebug()}: the entity statistics line of the renderer ("E: 5/20, B: 0, ..."). */
+    /** The entity statistics line of the renderer, in 1.7.10's form ("E: 5/20. B: 0, I: 15"): information panels cut their numbers out of it. */
     public String getEntityDebug() {
         var renderer = mc().levelRenderer;
-        return renderer == null ? "" : renderer.getEntityStatistics();
+        return renderer == null ? "" : mcc$entityLine(renderer.getEntityStatistics());
+    }
+
+    private static final java.util.regex.Pattern MODERN_ENTITY_LINE = java.util.regex.Pattern.compile("E: (\\d+)/(\\d+), B: (\\d+)");
+
+    /** "E: rendered/total. B: hidden, I: the rest" from the modern "E: rendered/total, B: hidden, SD: distance". */
+    static String mcc$entityLine(String modern) {
+        var m = MODERN_ENTITY_LINE.matcher(modern);
+        if (!m.lookingAt()) return modern;
+        int rendered = Integer.parseInt(m.group(1)), total = Integer.parseInt(m.group(2)), hidden = Integer.parseInt(m.group(3));
+        return "E: " + rendered + "/" + total + ". B: " + hidden + ", I: " + (total - hidden - rendered);
     }
 
     /** 1.2.5 {@code debugInfoEntities()}: "P: particles. T: entities of the world". */

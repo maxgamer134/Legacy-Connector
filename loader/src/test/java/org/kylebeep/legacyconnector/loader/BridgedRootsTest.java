@@ -47,6 +47,14 @@ class BridgedRootsTest {
     }
 
     @Test
+    void bukkitsLibraryNamesStayMissing() {
+        for (String cls : List.of("net/minecraft/util/com/google/gson/Gson", "net/minecraft/util/io/netty/buffer/ByteBuf", "net/minecraft/util/org/apache/commons/io/IOUtils"))
+            assertFalse(LegacyVersion.isRelocatedRoot(cls), cls);
+        for (String cls : List.of("net/minecraft/util/ResourceLocation", "net/minecraft/util/CombatTracker", "net/minecraft/util/math/BlockPos", "net/minecraft/util/text/ITextComponent"))
+            assertTrue(LegacyVersion.isRelocatedRoot(cls), cls);
+    }
+
+    @Test
     void onlyLwjgl2sUtilPackagesAreRelocated() {
         for (String cls : List.of("org/lwjgl/util/Color", "org/lwjgl/util/glu/Project", "org/lwjgl/util/glu/tessellation/GLUtessellatorImpl", "org/lwjgl/util/vector/Vector3f"))
             assertTrue(LegacyVersion.isRelocatedRoot(cls), cls);

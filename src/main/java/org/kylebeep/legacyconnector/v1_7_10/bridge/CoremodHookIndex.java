@@ -23,6 +23,9 @@ import java.util.Set;
  * <p>The ninth column holds the constants the transformer passes for the hook's last parameters ({@link CoremodSites.Listed#pushed}).
  */
 final class CoremodHookIndex {
+    /** In front of a place's key: only hooks listed under it now, none whose earlier key it was (the loader found that they stand elsewhere in the method). */
+    static final String REAL_KEY_ONLY = "^";
+
     /** Key without the {@code @n} of repeats to the hooks there. */
     final Map<String, List<CoremodSites.Listed>> listed = new HashMap<>();
     /** The same with the {@code @n} kept (the first occurrence has none): a place key written {@code =site@3} asks for that occurrence only. */
@@ -55,7 +58,8 @@ final class CoremodHookIndex {
      */
     List<CoremodSites.Listed> take(String[] keys, Set<CoremodSites.Listed> viaEarlier) {
         Map<String, CoremodSites.Listed> once = new LinkedHashMap<>(); // several legacy places can be one modern place: each hook method once
-        for (String key : keys) {
+        for (String asked : keys) {
+            String key = asked.startsWith(REAL_KEY_ONLY) ? asked.substring(REAL_KEY_ONLY.length()) : asked;
             List<CoremodSites.Listed> found = key.startsWith("=") ? exact.getOrDefault(key.substring(1), List.of()) : listed.getOrDefault(key, List.of());
             for (CoremodSites.Listed l : found) {
                 String method = l.owner() + "." + l.name() + l.desc();
@@ -66,6 +70,7 @@ final class CoremodHookIndex {
             }
         }
         for (String key : keys) {
+            if (key.startsWith(REAL_KEY_ONLY)) continue;
             List<CoremodSites.Listed> found = key.startsWith("=") ? earlierExact.getOrDefault(key.substring(1), List.of()) : earlier.getOrDefault(key, List.of());
             for (CoremodSites.Listed l : found) {
                 if (once.putIfAbsent(l.owner() + "." + l.name() + l.desc(), l) == null) viaEarlier.add(l);
@@ -83,5 +88,19 @@ final class CoremodHookIndex {
     /** Whether a place may call this hook: not when it has it by its earlier key only and another place took it by its real key. */
     boolean usable(CoremodSites.Listed l, Set<CoremodSites.Listed> viaEarlier) {
         return !(viaEarlier.contains(l) && claimed.contains(l));
+    }
+
+    /**
+     * The keys of a hook in front of everything a method does. The loader takes an argument that the method itself loads first for the method's own, so such a
+     * hook may be listed {@code after:} one of the {@code loads}, the instructions the method starts with. Only by its real key: a hook whose earlier key was one
+     * of these stands further down.
+     */
+    static String[] heads(String method, String... loads) {
+        List<String> keys = new ArrayList<>(List.of(method + "#head", method + "#head-cancel"));
+        for (String load : loads) {
+            keys.add(REAL_KEY_ONLY + method + "#after:" + load);
+            keys.add(REAL_KEY_ONLY + method + "#cancel-after:" + load);
+        }
+        return keys.toArray(new String[0]);
     }
 }

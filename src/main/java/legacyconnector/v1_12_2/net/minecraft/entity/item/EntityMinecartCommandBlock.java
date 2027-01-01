@@ -35,8 +35,14 @@ public class EntityMinecartCommandBlock extends EntityMinecart {
         return Type.COMMAND_BLOCK;
     }
 
-    private static final DataParameter<String> COMMAND = EntityDataManager.createKey(EntityMinecartCommandBlock.class, DataSerializers.STRING);
-    private static final DataParameter<ITextComponent> LAST_OUTPUT = EntityDataManager.createKey(EntityMinecartCommandBlock.class, DataSerializers.TEXT_COMPONENT);
+    private static final org.kylebeep.legacyconnector.core.entity.GameData<net.minecraft.network.chat.Component> MCC$SAID =
+            new org.kylebeep.legacyconnector.core.entity.GameData<>(net.minecraft.world.entity.vehicle.MinecartCommandBlock.class, "DATA_ID_LAST_OUTPUT");
+    private static final DataParameter<String> COMMAND =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.same(EntityMinecartCommandBlock.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.STRING, net.minecraft.world.entity.vehicle.MinecartCommandBlock.class, "DATA_ID_COMMAND_NAME");
+    private static final DataParameter<ITextComponent> LAST_OUTPUT =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.game(EntityMinecartCommandBlock.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.TEXT_COMPONENT, net.minecraft.world.entity.vehicle.MinecartCommandBlock.class,
+                    (v, m) -> org.kylebeep.legacyconnector.v1_12_2.bridge.Texts1122.legacy(MCC$SAID.get(m)),
+                    (v, m, value) -> MCC$SAID.set(m, value.mcc$modern()));
     private CommandBlockBaseLogic commandBlockLogic;
     private int activatorRailCooldown;
 

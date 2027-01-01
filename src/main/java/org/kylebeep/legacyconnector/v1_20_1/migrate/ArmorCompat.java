@@ -193,7 +193,22 @@ public final class ArmorCompat {
         LegacyArmorMaterial back = BACK.get(value);
         if (back != null) return back;
         for (LegacyArmorMaterials v : LegacyArmorMaterials.values()) if (v.holder.value() == value) return v;
-        return new Wrapped(value, h.unwrapKey().map(k -> k.location().getPath()).orElse("unknown"));
+        return new Wrapped(value, viewName(value, h.unwrapKey().map(k -> k.location()).orElse(null)));
+    }
+
+    /**
+     * The name of a material of the game or a modern mod. 1.20.1 made the texture's path of it ({@code <namespace>:textures/models/armor/<name>_layer_1.png},
+     * the namespace being the part before a colon, else minecraft), and so do mods that make the path themselves: it names the material's first layer.
+     */
+    private static String viewName(ArmorMaterial material, ResourceLocation entry) {
+        ResourceLocation id = entry;
+        if (!material.layers().isEmpty()) {
+            ResourceLocation texture = material.layers().get(0).texture(false);
+            String path = texture.getPath(), folder = "textures/models/armor/";
+            int end = path.lastIndexOf("_layer_1");
+            if (path.startsWith(folder) && end > folder.length()) id = texture.withPath(path.substring(folder.length(), end));
+        }
+        return id == null ? "unknown" : id.getNamespace().equals("minecraft") ? id.getPath() : id.toString();
     }
 
     /** {@code ArmorItem.getEquipSound()}. */

@@ -27,6 +27,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import org.kylebeep.legacyconnector.core.commands.NativeCommands;
 import org.kylebeep.legacyconnector.core.commands.OldCommandLine;
+import org.kylebeep.legacyconnector.core.commands.OldGameRules;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.MigrateContext;
 
 /** Command lines 1.12.2 mods run through the command manager, for commands the game or another mod has. */
@@ -43,7 +44,7 @@ public final class OldCommands1122 {
         var server = ServerLifecycleHooks.getCurrentServer();
         if (server == null) return 0;
         String translated = NativeCommands.downfall(translate("/" + line), server.overworld().getLevelData().isRaining()), name = translated.split(" ", 2)[0];
-        if (sender == null) return atLeast == 0 ? 0 : NativeCommands.run(server.createCommandSourceStack(), translated);
+        if (sender == null) return atLeast == 0 ? 0 : OldGameRules.adding("1.12.2", () -> NativeCommands.run(server.createCommandSourceStack(), translated));
         var world = sender.getEntityWorld();
         var level = world != null && world.mcc$level() instanceof net.minecraft.server.level.ServerLevel l ? l : server.overworld();
         var entity = sender.getCommandSenderEntity();
@@ -67,9 +68,9 @@ public final class OldCommands1122 {
         if (experience != null) sender.setCommandStat(CommandResultStats.Type.QUERY_RESULT, experience);
         int done = 0;
         if (refused != null) sender.sendMessage(OldAnswers1122.failure(refused));
-        else done = NativeCommands.run(source, translated, result -> {
+        else done = OldGameRules.adding("1.12.2", () -> NativeCommands.run(source, translated, result -> {
             if (counted != null) sender.setCommandStat(counted, result);
-        });
+        }));
         if (atLeast == 0) sender.setCommandStat(CommandResultStats.Type.SUCCESS_COUNT, done); // the command handler's, not the command's own
         return done;
     }

@@ -26,6 +26,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.minecraft.world.level.storage.DimensionDataStorage;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -38,6 +39,12 @@ import org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122;
 class WorldUpkeep1122Test {
     @TempDir
     java.nio.file.Path dir;
+
+    /** Reading a file queues a clean-up of the folder too: it fails once the folder is gone, in whichever test waits for the IO worker next. */
+    @AfterEach
+    void finishFileWork() {
+        net.neoforged.neoforge.common.IOUtilities.waitUntilIOWorkerComplete();
+    }
 
     @BeforeAll
     static void boot() {

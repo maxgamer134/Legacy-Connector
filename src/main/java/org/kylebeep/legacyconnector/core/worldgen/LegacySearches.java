@@ -27,6 +27,8 @@ import org.slf4j.LoggerFactory;
 public final class LegacySearches {
     static final int MAX_CHUNKS = 64;
     static final long SLOW_MILLIS = 5_000;
+    /** After so many chunks for one handler of the server's start the log names the mod. */
+    static final int MANY_AT_START = 100;
     /** A remembered answer serves a question from no further than this away: the walk to the place where the next eye is thrown. */
     static final int NEAR = 256;
 
@@ -55,6 +57,9 @@ public final class LegacySearches {
         /** What the searches of the outermost action have loaded together. */
         int searched;
         int loaded;
+        /** The mod whose handler for the server's start it is, and every chunk that one waited for: those it read, those it wrote into and those of a command it ran. */
+        String mod;
+        int waited;
         boolean refused;
 
         Budget(int maxChunks) {
@@ -165,7 +170,12 @@ public final class LegacySearches {
         /** A teleporter placing a traveller: the old game's portal search looked 128 blocks around (17 by 17 chunks), mods' own up to 200 (26 by 26). */
         ARRIVAL(700, 30_000),
         /** A mod reading back what it saved by position ({@link ReloadWindow}): every loader of a world at once. */
-        RELOAD(700, 30_000);
+        RELOAD(700, 30_000),
+        /**
+         * The handler of one mod for one of the server's start events ({@link #starting}). No clock: a slow machine must give the mod the land a fast one does.
+         * The number only ends a scan of the whole world; the others' handlers have theirs.
+         */
+        START(700, Long.MAX_VALUE);
 
         final int chunks;
         final long millis;
@@ -183,8 +193,14 @@ public final class LegacySearches {
 
     /** An action inside one of a player's (the command or the teleporter a packet runs) counts as the player's too. */
     static <T> T action(Action kind, PlayerLoads player, Supplier<T> work) {
+        return action(kind, player, null, work);
+    }
+
+    /** @param mod whose handler it is, for {@link Action#START} */
+    private static <T> T action(Action kind, PlayerLoads player, String mod, Supplier<T> work) {
         Budget outer = ACTION.get();
         Budget budget = new Budget(kind.chunks, kind.millis, kind, player != null || outer == null ? player : outer.player, outer);
+        budget.mod = mod;
         ACTION.set(budget);
         try {
             return work.get();
@@ -194,7 +210,12 @@ public final class LegacySearches {
             if (kind == Action.RELOAD && budget.loaded > 0) {
                 LOG.info("Legacy code read back what it saved by position: {} chunk(s) loaded in {} ms", budget.loaded, budget.millis());
             }
-            if (budget.refused && REPORTED.add("action:" + kind)) {
+            if (mod != null) {
+                if (budget.waited > 0) LOG.info("{} used land nobody had loaded while the server started: {} chunk(s) loaded or made in {} ms", mod, budget.waited, budget.millis());
+                if (budget.refused && REPORTED.add("start:" + mod)) {
+                    LOG.warn("{} read more unloaded chunks in one of the server's start events than it may load ({}); the others read as empty", mod, budget.loaded);
+                }
+            } else if (budget.refused && REPORTED.add("action:" + kind)) {
                 LOG.warn("Legacy code run for one {} read more unloaded chunks than it may load ({} loaded, {} ms); the others read as empty",
                         kind.name().toLowerCase(java.util.Locale.ROOT), budget.loaded, budget.millis());
             }
@@ -206,6 +227,27 @@ public final class LegacySearches {
             work.run();
             return null;
         });
+    }
+
+    /**
+     * A mod's own handler for the server's start (FML's about-to-start, starting and started events). It runs once, on the server thread, before the first tick,
+     * and the old game loaded or made every chunk it read. One call for each mod: what one loads is not taken from the next.
+     */
+    public static void starting(String mod, Runnable handler) {
+        action(Action.START, null, mod, () -> {
+            handler.run();
+            return null;
+        });
+    }
+
+    /** Whether this thread runs such a handler, or an action inside one (a command it executes); not while it waits for a chunk. */
+    public static boolean starting() {
+        return startHandler() != null;
+    }
+
+    private static Budget startHandler() {
+        for (Budget b = ACTION.get(); b != null; b = b.outer) if (b.kind == Action.START) return b;
+        return null;
     }
 
     /** A packet or command of a player: what it loads counts in the player's window. */
@@ -261,8 +303,33 @@ public final class LegacySearches {
     public static boolean loadForAction(ServerLevel level, int chunkX, int chunkZ) {
         Budget budget = ACTION.get();
         if (budget == null || !level.getServer().isSameThread() || !level.getServer().isRunning() || !mayLoad(level, chunkX, chunkZ)) return false;
+        return waitFor(level, chunkX, chunkZ);
+    }
+
+    /**
+     * The chunk that a write inside an action goes into. The level loads it for the write in any case, but with the action still on, and what runs in between
+     * would load chunks in turn. It is not counted: a write is never left out.
+     */
+    public static void loadForWrite(ServerLevel level, int chunkX, int chunkZ) {
+        if (ACTION.get() == null || !level.getServer().isSameThread() || !level.getServer().isRunning() || ReadyChunks.ready(level, chunkX, chunkZ)
+                || GenerationMonitors.heldHere()) return;
+        waitFor(level, chunkX, chunkZ);
+    }
+
+    /** Waits for the chunk with the action suspended, and says whether it is there now ({@code LegacyChunkRead}). */
+    public static boolean waitFor(ServerLevel level, int chunkX, int chunkZ) {
         boolean[] there = new boolean[1];
         suspended(() -> there[0] = org.kylebeep.legacyconnector.core.LegacyChunkRead.ready(level, chunkX << 4, chunkZ << 4));
+        // the watchdog runs already, and all start handlers together are one tick to it: only a chunk that never comes may meet it
+        Budget start = startHandler();
+        if (start != null) {
+            org.kylebeep.legacyconnector.core.TickClock.restart(level.getServer());
+            // said while it goes on, for whoever wonders why the server is not up yet
+            if (++start.waited == MANY_AT_START) {
+                LOG.info("{} uses much land nobody had loaded while the server starts: {} chunks loaded or made in {} ms, and it goes on. The start takes longer for it",
+                        start.mod, start.waited, start.millis());
+            }
+        }
         return there[0];
     }
 

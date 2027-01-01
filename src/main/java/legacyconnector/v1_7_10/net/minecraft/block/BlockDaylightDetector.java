@@ -40,17 +40,17 @@ public class BlockDaylightDetector extends BlockContainer {
 
     @Override
     public int isProvidingWeakPower(IBlockAccess world, int x, int y, int z, int side) {
-        return mcc$vanilla != null ? super.isProvidingWeakPower(world, x, y, z, side) : world.getBlockMetadata(x, y, z);
+        return mcc$games() ? super.isProvidingWeakPower(world, x, y, z, side) : world.getBlockMetadata(x, y, z);
     }
 
     @Override
     public boolean canProvidePower() {
-        return mcc$vanilla == null || super.canProvidePower();
+        return !mcc$games() || super.canProvidePower();
     }
 
     /** Sets the signal from the sky light and the sun's height; the tile entity asks once a second. The game's own sensor does this itself. */
     public void func_149957_e(World world, int x, int y, int z) {
-        if (mcc$vanilla != null || World.mcc$get$provider(world).hasNoSky) return;
+        if (mcc$games() || World.mcc$get$provider(world).hasNoSky) return;
         int meta = world.getBlockMetadata(x, y, z);
         int light = world.getSavedLightValue(EnumSkyBlock.Sky, x, y, z) - World.mcc$get$skylightSubtracted(world);
         int signal = mcc$power(light, world.getCelestialAngleRadians(1.0F));
@@ -66,12 +66,12 @@ public class BlockDaylightDetector extends BlockContainer {
     @Override
     public TileEntity createNewTileEntity(World world, int meta) {
         TileEntity own = super.createNewTileEntity(world, meta); // an older mod's factory without the metadata
-        return own != null || mcc$vanilla != null ? own : new TileEntityDaylightDetector();
+        return own != null || mcc$games() ? own : new TileEntityDaylightDetector();
     }
 
     @Override
     public IIcon getIcon(int side, int meta) {
-        return mcc$vanilla != null ? super.getIcon(side, meta) : field_149958_a[side == 1 ? 0 : 1];
+        return mcc$games() ? super.getIcon(side, meta) : field_149958_a[side == 1 ? 0 : 1];
     }
 
     @Override

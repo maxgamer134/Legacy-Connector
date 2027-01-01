@@ -78,13 +78,16 @@ public class BlockSlab extends legacyconnector.v1_7_10.net.minecraft.block.Block
     public void setBlockBoundsBasedOnState(legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess world, int x, int y, int z) {
         if (!mcc$slab) {
             super.setBlockBoundsBasedOnState(world, x, y, z);
-        } else if (isFullBlock) {
+            return;
+        }
+        if (isFullBlock) {
             setBlockBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
         } else if ((world.getBlockMetadata(x, y, z) & 8) != 0) {
             setBlockBounds(0.0F, 0.5F, 0.0F, 1.0F, 1.0F, 1.0F);
         } else {
             setBlockBounds(0.0F, 0.0F, 0.0F, 1.0F, 0.5F, 1.0F);
         }
+        if (org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.SLAB_BOUNDS.listed()) org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.slabBounds(this, world, x, y, z);
     }
 
     @Override

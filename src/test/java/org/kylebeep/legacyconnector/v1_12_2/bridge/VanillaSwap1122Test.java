@@ -208,13 +208,20 @@ class VanillaSwap1122Test {
     }
 
     @Test
-    void aBlockWhoseTileIsTheModsOwnIsNotSwappedIntoAVanillaBlockEntity() {
-        // the vanilla comparator has a block entity, but it holds vanilla data: the mod's tile (its colour) would be lost
+    void aBlockWhoseTileIsTheModsOwnKeepsItInTheVanillaBlock() {
+        // the vanilla comparator's own block entity holds vanilla data: the mod's tile (its colour) is there in its place
         var comparator = new ColouredComparator();
         comparator.setRegistryName("minecraft", "unpowered_comparator");
         var vanilla = Registries1122.BLOCKS.getValue(new ResourceLocation("minecraft", "unpowered_comparator"));
-        assertFalse(VanillaSwap1122.adoptBlock(vanilla, comparator));
-        assertNull(VanillaSwap1122.swapOf((net.minecraft.world.level.block.Block) vanilla.mcc$modern));
+        var modern = (net.minecraft.world.level.block.Block) vanilla.mcc$modern;
+        assertTrue(VanillaSwap1122.adoptBlock(vanilla, comparator));
+        try {
+            assertSame(comparator, VanillaSwap1122.swapOf(modern).replacement());
+            assertNotNull(org.kylebeep.legacyconnector.core.SwappedTiles.of(modern.defaultBlockState()));
+        } finally {
+            VanillaSwap1122.forget(modern);
+        }
+        assertNull(org.kylebeep.legacyconnector.core.SwappedTiles.of(modern.defaultBlockState()));
     }
 
     /** A mod's saturation, ticking on its own schedule. */

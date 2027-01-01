@@ -462,7 +462,7 @@ public final class ScreenEvents1122 {
         // a listener of Pre or Post does not count as one of the base class
         GuiScreen twin = twinOf(screen);
         if (twin == null && !wants(GuiScreenEvent.InitGuiEvent.Pre.class) && !wants(GuiScreenEvent.InitGuiEvent.Post.class)
-                && (adopted != null || !org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodAsked1122.Client.anyScreen() || org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodAsked1122.Client.screen(legacyOf(screen)) == null)) {
+                && (adopted != null || !org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodAsked1122.Client.anyScreen() || org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodAsked1122.Client.screen(legacyOf(screen)).isEmpty())) {
             // setWorldAndResolution emptied the list before initGui: what a tick handler added is placed anew for this size
             GuiScreen view = adopted != null ? null : org.kylebeep.legacyconnector.core.client.LegacyScreenView.existing(screen, GuiScreen.class);
             if (view != null) view.mcc$buttons().clear();
@@ -474,8 +474,8 @@ public final class ScreenEvents1122 {
         for (GuiButton b : placed.added()) {
             ButtonWidget widget = new ButtonWidget(placed.view(), b);
             widgets.add(widget);
-            e.addListener(widget);
         }
+        org.kylebeep.legacyconnector.client.OptionRows.place(screen, widgets, e::addListener);
         org.kylebeep.legacyconnector.client.ResizedScreens.watch(screen, resized -> replaceButtons(resized, widgets));
         followRecipeBook(screen);
         applyWorldTypeSelection(screen); // a handler of the InitGuiEvents may have picked the world type
@@ -523,7 +523,7 @@ public final class ScreenEvents1122 {
         else initPre(view);
         // a coremod's hooks in initGui itself: before the screen's own buttons, and with them there
         var hooked = org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodAsked1122.Client.screen(view);
-        if (hooked != null) hooked.start(view);
+        org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodAsked1122.Client.start(hooked, view);
         // the screen's own buttons, as GuiButtons, so handlers can find "Mods", place theirs beside it, move or remove vanilla ones
         List<Mirror> mirrors = new ArrayList<>();
         int index = 0;
@@ -535,7 +535,7 @@ public final class ScreenEvents1122 {
             }
         }
         nameButtons(view, mirrors);
-        if (hooked != null) hooked.end(view);
+        org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodAsked1122.Client.end(hooked, view);
         post(new GuiScreenEvent.InitGuiEvent.Post(view, buttons));
         List<int[]> taken = new ArrayList<>();
         for (Mirror m : mirrors) {
@@ -801,6 +801,13 @@ public final class ScreenEvents1122 {
             return view;
         }
 
+        private boolean inRow;
+
+        @Override
+        public void mcc$inRow() {
+            inRow = true;
+        }
+
         ButtonWidget(GuiScreen view, GuiButton button) {
             this(view, button, false);
         }
@@ -814,6 +821,10 @@ public final class ScreenEvents1122 {
 
         @Override
         protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+            if (inRow) {
+                button.x = getX();
+                button.y = getY();
+            }
             setX(button.x);
             setY(button.y);
             setWidth(button.width);

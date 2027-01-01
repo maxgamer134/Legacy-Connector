@@ -56,6 +56,7 @@ import org.slf4j.LoggerFactory;
  *     {@link BaseFlowingFluid}, and its block ({@link Legacy1122FluidBlock}) holds their states, so rendering, swimming, pushing and buckets go
  *     through vanilla code; the legacy block keeps flowing by its own ticks (the modern fluid never ticks), so mods' flow rules, displacement
  *     and {@code onEntityCollision} effects still run. Fluids without a block get a source-only fluid for tanks and pipes;</li>
+ *     <li>a mod's {@code BlockLiquid} that no fluid names holds the game's own water or lava ({@link org.kylebeep.legacyconnector.core.OwnLiquid});</li>
  *     <li>a fluid with a block or a universal bucket ({@code FluidRegistry.addBucketForFluid}) gets a bucket: the mod's own filled bucket
  *     ({@code new ItemBucket(fluidBlock)}) when it has one, else a modern {@link Legacy1122BucketItem} ({@code <namespace>:<fluid>_bucket}).
  *     Legacy code sees that bucket as Forge's universal bucket with the fluid in its tag ({@link #legacyFilledBucket}).</li>
@@ -186,6 +187,7 @@ public final class FluidBridge1122 {
             NAMES.put(modern, name);
         }
         bindSharedBlocks();
+        bindGameLiquids();
         registered = true;
         LOG.info("Registered {} 1.12.2 fluid(s) as modern fluids ({} placed in the world as fluids, {} with buckets)", MODERN.size(), flowing, buckets);
     }
@@ -212,6 +214,38 @@ public final class FluidBridge1122 {
             }
         }
         if (shared > 0) LOG.info("{} 1.12.2 fluid block(s) hold the fluid of another block of theirs", shared);
+    }
+
+    /** The mods' liquid blocks that no Forge fluid names: water or lava by their material. */
+    private static void bindGameLiquids() {
+        int bound = 0;
+        for (var block : BlockBridge1122.modBlocks()) {
+            try {
+                if (block instanceof legacyconnector.v1_12_2.net.minecraft.block.BlockLiquid liquid && BlockBridge1122.modern(block) instanceof Legacy1122FluidBlock modern
+                        && bindGame(liquid, modern)) bound++;
+            } catch (RuntimeException | LinkageError e) {
+                LOG.warn("Could not make {} the game's water or lava", block, e);
+            }
+        }
+        if (bound > 0) LOG.info("{} 1.12.2 liquid block(s) without a fluid of their own hold the game's water or lava", bound);
+    }
+
+    /** False when it holds a fluid already, is neither water nor lava, or is not drawn as a liquid (the fluid would be drawn over its model). */
+    static boolean bindGame(legacyconnector.v1_12_2.net.minecraft.block.BlockLiquid legacy, Legacy1122FluidBlock modern) {
+        if (modern.mcc$fluid() != null || modern.mcc$holdsGameFluid()) return false;
+        var material = legacy.getMaterialLegacy();
+        boolean lava = material == legacyconnector.v1_12_2.net.minecraft.block.material.Material.LAVA;
+        if (!lava && material != legacyconnector.v1_12_2.net.minecraft.block.material.Material.WATER) return false;
+        if (legacy.getRenderType(legacy.getDefaultState()) != legacyconnector.v1_12_2.net.minecraft.util.EnumBlockRenderType.LIQUID) return false;
+        var source = lava ? net.minecraft.world.level.material.Fluids.LAVA : net.minecraft.world.level.material.Fluids.WATER;
+        var flowing = lava ? net.minecraft.world.level.material.Fluids.FLOWING_LAVA : net.minecraft.world.level.material.Fluids.FLOWING_WATER;
+        FluidState[] byMeta = new FluidState[16];
+        for (int meta = 0; meta < 16; meta++) {
+            int level = Binding.level(legacy, meta);
+            byMeta[meta] = level == 0 ? source.getSource(false) : level < 8 ? flowing.getFlowing(8 - level, false) : flowing.getFlowing(8, true);
+        }
+        modern.mcc$bindGame(byMeta);
+        return true;
     }
 
     /** Whether the legacy fluid is lava in 1.12 terms: its block's material is {@code Material.LAVA} (what burns, slows and lights entities there). */
@@ -1078,9 +1112,29 @@ public final class FluidBridge1122 {
         }
     }
 
+    /**
+     * Whether the game's water or lava flows into the fluid block, the rest being the block's own say ({@code FluidProof}). Lava goes into the water
+     * material: down it makes stone there, and what meets it beside hardens first ({@code LavaOnOldWater}).
+     */
+    static boolean givesWay(legacyconnector.v1_12_2.net.minecraft.block.material.Material material, Fluid fluid) {
+        if (material == legacyconnector.v1_12_2.net.minecraft.block.material.Material.LAVA) return false;
+        return net.minecraft.world.level.material.Fluids.LAVA.isSame(fluid)
+                || material != legacyconnector.v1_12_2.net.minecraft.block.material.Material.WATER && net.minecraft.world.level.material.Fluids.WATER.isSame(fluid);
+    }
+
+    /** {@link #givesWay(legacyconnector.v1_12_2.net.minecraft.block.material.Material, Fluid)} of a mod's block; it stays when its own code fails. */
+    static boolean givesWay(legacyconnector.v1_12_2.net.minecraft.block.Block block, Fluid fluid) {
+        try {
+            return givesWay(block.getDefaultState().getMaterial(), fluid);
+        } catch (RuntimeException | LinkageError e) {
+            org.kylebeep.legacyconnector.core.degraded.LegacyCall.failed("getMaterial", block, e, null);
+            return false;
+        }
+    }
+
     /*
      * The source and flowing fluid of a legacy fluid block: the legacy block flows by its own ticks, so the modern fluid never ticks or
-     * spreads, and no modern fluid replaces it (1.12's liquids did not flow into each other's blocks either).
+     * spreads. The game's own liquids take its place where BlockDynamicLiquid.canFlowInto let them ({@link #givesWay}); no other modern fluid does.
      */
     private static final class LegacySource extends BaseFlowingFluid.Source {
         private final Binding binding;
@@ -1096,7 +1150,7 @@ public final class FluidBridge1122 {
 
         @Override
         protected boolean canBeReplacedWith(FluidState state, BlockGetter level, BlockPos pos, Fluid fluid, Direction direction) {
-            return false;
+            return givesWay(binding.block.legacy(), fluid);
         }
 
         @Override
@@ -1133,7 +1187,7 @@ public final class FluidBridge1122 {
 
         @Override
         protected boolean canBeReplacedWith(FluidState state, BlockGetter level, BlockPos pos, Fluid fluid, Direction direction) {
-            return false;
+            return givesWay(binding.block.legacy(), fluid);
         }
 
         @Override

@@ -735,11 +735,17 @@ public final class LibraryBridges {
     /**
      * The bridges without those that offer only a part of an API ({@link Bridge#part}) when the library's own jar is installed and a mod that requires it uses
      * classes the shim lacks: that jar then serves its add-ons itself, as it does for a native mod no bridge exists for ({@link NativeSuccessorApis1122}).
+     * Also without the bridges that count only beside the library's own jar ({@code CompatLibraryBridges.ONLY_INSTALLED}) when no jar of the set is that library.
      *
      * @param shim whether the shim of the bridge's host has a class (internal name without the shim prefix)
      */
     static List<Bridge> withoutOutgrown(List<LegacyJar> legacy, List<Bridge> active, java.util.function.BiPredicate<LegacyVersion, String> shim) {
         List<Bridge> out = new ArrayList<>(active);
+        out.removeIf(b -> b.legacyModId != null && org.kylebeep.legacyconnector.loader.compat.CompatLibraryBridges.ONLY_WHEN_ASKED.contains(b.legacyModId)
+                && legacy.stream().noneMatch(j -> requires(j, b.legacyModId) || j.mods.stream().anyMatch(m -> m.legacyId.equalsIgnoreCase(b.legacyModId))
+                        || j.containerModIds.stream().anyMatch(b.legacyModId::equalsIgnoreCase)));
+        out.removeIf(b -> org.kylebeep.legacyconnector.loader.compat.CompatLibraryBridges.ONLY_INSTALLED.contains(b.configKey)
+                && legacy.stream().noneMatch(j -> bridgedBy(j, List.of(b)) != null));
         for (Bridge b : active) {
             if (!b.part || legacy.stream().noneMatch(j -> bridgedBy(j, List.of(b)) != null)) continue;
             for (LegacyJar j : legacy) {

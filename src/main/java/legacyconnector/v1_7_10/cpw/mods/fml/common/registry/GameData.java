@@ -11,6 +11,9 @@ public class GameData {
     static final com.google.common.collect.Table<String, String, legacyconnector.v1_7_10.net.minecraft.item.ItemStack> customItemStacks =
             com.google.common.collect.Tables.synchronizedTable(com.google.common.collect.HashBasedTable.create());
 
+    /** FML's owners of entries registered under another mod's name; mods add to it by reflection. */
+    private static java.util.Map<GameRegistry.UniqueIdentifier, ModContainer> customOwners = new java.util.HashMap<>();
+
     public static void mcc$customItemStack(String modId, String name, legacyconnector.v1_7_10.net.minecraft.item.ItemStack stack) {
         customItemStacks.put(modId, name, stack);
     }
@@ -115,6 +118,8 @@ public class GameData {
 
     /** Owner of a "modid:name" registry name. */
     public static ModContainer findModOwner(String name) {
+        ModContainer own = customOwners.get(new GameRegistry.UniqueIdentifier(name));
+        if (own != null) return own;
         int colon = name.indexOf(':');
         String mod = colon < 0 ? "minecraft" : name.substring(0, colon);
         return Loader.instance().getIndexedModList().get(mod);

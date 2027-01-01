@@ -70,7 +70,7 @@ class MarkedTiles1122Test {
     private void place() throws ReflectiveOperationException {
         host = new Legacy1122BlockEntity(AT, Blocks.STONE.defaultBlockState());
         host.mcc$setLegacy(machine);
-        var level = BlocksLevel.of(Map.of(AT, Blocks.STONE.defaultBlockState())).withWorldData().writable();
+        var level = BlocksLevel.of(Map.of(AT, Blocks.STONE.defaultBlockState())).withServer().withWorldData().writable();
         level.tiles = new HashMap<>(Map.of(AT, host));
         level.writes = true; // the level answers with its tiles
         world = WorldBridge1122.wrap(level);

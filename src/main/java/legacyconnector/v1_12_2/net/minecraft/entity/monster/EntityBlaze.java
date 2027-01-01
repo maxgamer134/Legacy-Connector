@@ -67,7 +67,8 @@ public class EntityBlaze extends EntityMob {
         else e.mcc$local_heightOffsetUpdateTime = v;
     }
 
-    private static final DataParameter<Byte> ON_FIRE = EntityDataManager.createKey(EntityBlaze.class, DataSerializers.BYTE);
+    private static final DataParameter<Byte> ON_FIRE =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.same(EntityBlaze.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.BYTE, net.minecraft.world.entity.monster.Blaze.class, "DATA_FLAGS_ID");
 
     @Override
     protected void entityInit() {

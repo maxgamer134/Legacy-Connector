@@ -33,6 +33,12 @@ public class AdvancementManager {
         ServerAdvancementList.read(into);
     }
 
+    /** What the jars of the mods brought ({@code ForgeHooks.loadAdvancements}). */
+    public static void mcc$readMods(java.util.Map<ResourceLocation, Advancement.Builder> into) {
+        var mods = net.neoforged.fml.ModList.get();
+        if (mods != null) ServerAdvancementList.read(into, namespace -> !namespace.equals("minecraft") && mods.isLoaded(namespace));
+    }
+
     /** 1.12's constructor (the advancements folder): the data packs of the server are used, not this folder. */
     public AdvancementManager(java.io.File advancementsFolder) {
         reload();

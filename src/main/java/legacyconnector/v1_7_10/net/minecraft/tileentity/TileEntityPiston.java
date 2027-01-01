@@ -172,7 +172,7 @@ public class TileEntityPiston extends TileEntity {
         tag.setInteger("blockId", Block.getIdFromBlock(getStoredBlockID()));
         tag.setInteger("blockData", getBlockMetadata());
         tag.setInteger("facing", getPistonOrientation());
-        tag.setFloat("progress", lastProgress);
+        tag.setFloat("progress", func_145860_a(0.0F)); // the last tick's
         tag.setBoolean("extending", isExtending());
     }
 

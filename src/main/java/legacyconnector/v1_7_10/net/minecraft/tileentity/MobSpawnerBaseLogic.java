@@ -188,9 +188,9 @@ public class MobSpawnerBaseLogic {
     public void setEntityName(String name) {
         this.entityTypeName = name == null ? "" : name;
         EntityType<?> type = typeFor(entityTypeName);
-        if (host == null) return;
+        if (host == null || getRandomEntity() != null) return; // an entry goes before the name
         if (type != null) host.setEntityId(type, RandomSource.create());
-        else if (getRandomEntity() == null) mcc$nobody(); // an entry goes before the name
+        else mcc$nobody();
     }
 
     private void mcc$nobody() {
@@ -270,7 +270,9 @@ public class MobSpawnerBaseLogic {
     }
 
     public void setRandomEntity(WeightedRandomMinecart entity) {
+        boolean hadOne = randomEntity != null;
         this.randomEntity = entity;
+        if (entity == null && hadOne) setEntityName(entityTypeName);
         // the modern spawner holds the mob in its own spawn data; a legacy spawn entry (Roguelike Dungeons sets one right after the name) must leave it with an id
         if (entity != null && host != null) {
             EntityType<?> type = typeFor(entity.entityTypeName);
@@ -323,6 +325,10 @@ public class MobSpawnerBaseLogic {
 
     /** Whether a player is within the activation range (16 blocks by default). */
     public boolean isActivated() {
+        if (org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.SPAWNER_ACTIVE.listed()) { // coremod place at its head
+            Boolean answer = org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesWorld.spawnerAnswer(this);
+            if (answer != null) return answer;
+        }
         if (host != null) {
             var level = host.getLevel();
             BlockPos p = host.getBlockPos();

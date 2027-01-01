@@ -69,8 +69,11 @@ public class EntityEnderman extends EntityMob {
     private static final legacyconnector.v1_12_2.net.minecraft.entity.ai.attributes.AttributeModifier ATTACKING_SPEED_BOOST =
             new legacyconnector.v1_12_2.net.minecraft.entity.ai.attributes.AttributeModifier(ATTACKING_SPEED_BOOST_ID, "Attacking speed boost", 0.15000000596046448D, 0).setSaved(false);
     private static final DataParameter<com.google.common.base.Optional<legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState>> CARRIED_BLOCK =
-            EntityDataManager.createKey(EntityEnderman.class, DataSerializers.OPTIONAL_BLOCK_STATE);
-    private static final DataParameter<Boolean> SCREAMING = EntityDataManager.createKey(EntityEnderman.class, DataSerializers.BOOLEAN);
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.game(EntityEnderman.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.OPTIONAL_BLOCK_STATE, net.minecraft.world.entity.monster.EnderMan.class,
+                    (v, m) -> com.google.common.base.Optional.fromNullable(v.getHeldBlockState()),
+                    (v, m, value) -> v.setHeldBlockState(value.orNull()));
+    private static final DataParameter<Boolean> SCREAMING =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.same(EntityEnderman.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.BOOLEAN, net.minecraft.world.entity.monster.EnderMan.class, "DATA_CREEPY");
 
     public static void setCarriable(legacyconnector.v1_12_2.net.minecraft.block.Block block, boolean canCarry) {
         org.kylebeep.legacyconnector.v1_12_2.bridge.RuntimeApis1122.mcc$setCarriable(block, canCarry);
@@ -113,6 +116,7 @@ public class EntityEnderman extends EntityMob {
 
     public void setHeldBlockState(legacyconnector.v1_12_2.net.minecraft.block.state.IBlockState state) {
         var m = mcc$self();
+        if (m != null && state != null && state.equals(getHeldBlockState())) return;
         if (m != null) m.setCarriedBlock(state == null ? null : org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122.toModern(state));
         else dataManager.set(CARRIED_BLOCK, com.google.common.base.Optional.fromNullable(state));
     }

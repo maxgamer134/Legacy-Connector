@@ -289,8 +289,11 @@ class OldAnswers1201Test implements Opcodes {
     @Test
     void aParsedCommandAnswersItsResult() throws Exception {
         server();
-        assertEquals(7, run("1.20.1", COMMANDS, "performCommand", "(Lcom/mojang/brigadier/ParseResults;Ljava/lang/String;)I", commands,
-                commands.getDispatcher().parse("seven", source), "seven"));
+        var parsed = commands.getDispatcher().parse("seven", source);
+        for (int i = 0; i < 2; i++) {
+            assertEquals(7, run("1.20.1", COMMANDS, "performCommand", "(Lcom/mojang/brigadier/ParseResults;Ljava/lang/String;)I", commands, parsed, "seven"));
+            assertEquals(source, parsed.getContext().getSource(), "the caller's is as it was");
+        }
     }
 
     /** Brigadier counted the runs that succeeded as soon as a redirect might split the command. */

@@ -16,12 +16,14 @@ import org.objectweb.asm.tree.MethodNode;
  * Coremods that start Mixin themselves ({@code MixinBootstrap.init()}, {@code Mixins.addConfiguration(...)} in the plugin's constructor or {@code injectData}):
  * where the plugins run, before the translation, there is no Mixin to start. A jar's own copy refused its class loader ("wrong classloader") and a jar without
  * a copy lacked the class; either way the plugin failed and its transformers were lost. These calls do nothing here: the configs a jar carries are found and
- * registered by its translation ({@link LegacyMixinConfigs}), as for the mods whose booter library calls Mixin for them.
+ * registered by its translation ({@link LegacyMixinConfigs}), as for the mods whose booter library calls Mixin for them. A plugin that reaches
+ * {@code Mixins} by reflection (it runs without Mixin too) finds {@link StagedMixins} under that name: Mixin itself would register the untranslated config.
  */
 final class CoremodMixinBootstrap {
     private static final String BOOTSTRAP = "org/spongepowered/asm/launch/MixinBootstrap";
     private static final String EXTRAS = "com/llamalad7/mixinextras/MixinExtrasBootstrap";
     private static final String MIXINS = "org/spongepowered/asm/mixin/Mixins";
+    private static final String MIXINS_BY_NAME = "org.spongepowered.asm.mixin.Mixins";
     private static final String ENVIRONMENT = "org/spongepowered/asm/mixin/MixinEnvironment";
     private static final String LAUNCH_SERVICE = "org/spongepowered/asm/service/mojang/MixinServiceLaunchWrapper";
     private static final String SOURCE = "Lorg/spongepowered/asm/mixin/extensibility/IMixinConfigSource;";
@@ -32,7 +34,7 @@ final class CoremodMixinBootstrap {
 
     static byte[] quiet(byte[] bytes) {
         String text = new String(bytes, StandardCharsets.ISO_8859_1);
-        if (!text.contains(BOOTSTRAP) && !text.contains(EXTRAS) && !text.contains(MIXINS) && !text.contains(ENVIRONMENT) && !text.contains(LAUNCH_SERVICE)) return bytes;
+        if (!text.contains(BOOTSTRAP) && !text.contains(EXTRAS) && !text.contains(MIXINS) && !text.contains(MIXINS_BY_NAME) && !text.contains(ENVIRONMENT) && !text.contains(LAUNCH_SERVICE)) return bytes;
         ClassReader reader = new ClassReader(bytes);
         String own = reader.getClassName();
         boolean service = own.equals(LAUNCH_SERVICE);
@@ -60,6 +62,10 @@ final class CoremodMixinBootstrap {
     private static boolean quiet(MethodNode method) {
         boolean changed = false;
         for (AbstractInsnNode insn : method.instructions.toArray()) {
+            if (insn instanceof LdcInsnNode text && MIXINS_BY_NAME.equals(text.cst)) {
+                text.cst = StagedMixins.class.getName();
+                changed = true;
+            }
             if (!(insn instanceof MethodInsnNode call)) continue;
             int pops;
             if (call.getOpcode() == Opcodes.INVOKESTATIC && call.name.equals("init") && call.desc.equals("()V") && (call.owner.equals(BOOTSTRAP) || call.owner.equals(EXTRAS))) {

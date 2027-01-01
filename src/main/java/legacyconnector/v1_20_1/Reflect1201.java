@@ -24,6 +24,14 @@ public final class Reflect1201 {
     /** the stand-ins of 1.19.2-only members (forward stage C), called the same way */
     private static final String ADAPTERS_1192 = "org.kylebeep.legacyconnector.v1_19_2.migrate.ReflectiveAdapters1192";
 
+    private static final String CALL_ROWS = "org.kylebeep.legacyconnector.v1_20_1.migrate.CallRows1201";
+
+    /** Whether a method or constructor is a marker of {@code CallRows1201}, which calls the row it stands for. */
+    public static boolean isCallRow(java.lang.reflect.Member member) {
+        String n = member.getDeclaringClass().getName();
+        return n.startsWith(CALL_ROWS) && (n.length() == CALL_ROWS.length() || n.endsWith("$Built"));
+    }
+
     /** Whether a method came from a stand-in class: static, the receiver of an instance method first. Compared by name, so no adapter class loads early. */
     public static boolean isAdapter(Method method) {
         String n = method.getDeclaringClass().getName();
@@ -83,6 +91,7 @@ public final class Reflect1201 {
      * {@link org.kylebeep.legacyconnector.v1_20_1.migrate.ReflectiveAdapters1201} is static and takes the receiver of an instance method as its first argument.
      */
     public static Object methodInvoke(Method method, Object target, Object... args) throws IllegalAccessException, InvocationTargetException {
+        if (isCallRow(method)) return org.kylebeep.legacyconnector.v1_20_1.migrate.CallRows1201.invoke(method, target, args);
         if (isAdapter(method)) {
             String missing = org.kylebeep.legacyconnector.v1_20_1.migrate.ReflectiveAdapters1201.missingSymbol(method);
             if (missing != null) throw new InvocationTargetException(org.kylebeep.legacyconnector.v1_20_1.migrate.SoftLink1201Runtime.unresolved(missing));

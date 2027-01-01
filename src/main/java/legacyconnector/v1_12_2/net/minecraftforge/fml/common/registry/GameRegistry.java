@@ -150,7 +150,9 @@ public class GameRegistry {
     }
 
     public static void addShapedRecipe(ResourceLocation name, ResourceLocation group, legacyconnector.v1_12_2.net.minecraft.item.ItemStack output, Object... params) {
-        var recipe = new legacyconnector.v1_12_2.net.minecraftforge.oredict.ShapedOreRecipe(group, output, params);
+        // the game's class, though it reads ore names too
+        var primer = legacyconnector.v1_12_2.net.minecraftforge.common.crafting.CraftingHelper.parseShaped(params);
+        var recipe = new legacyconnector.v1_12_2.net.minecraft.item.crafting.ShapedRecipes(group == null ? "" : group.toString(), primer.width, primer.height, primer.input, output);
         recipe.setRegistryName(name);
         ForgeRegistries.RECIPES.register(recipe);
     }

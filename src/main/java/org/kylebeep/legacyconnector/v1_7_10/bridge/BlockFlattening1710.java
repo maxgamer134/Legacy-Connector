@@ -45,7 +45,8 @@ import org.slf4j.LoggerFactory;
  *     block entity check accept any member).</li>
  *     <li>Saved worlds: states of the base block with a metadata a member now owns are moved into the member when their chunk loads
  *     (and back when {@code blocks.flattenSubtypes} is false; the members are registered either way, so no saved block is lost).</li>
- *     <li>Cost: at most 16 extra block states per legacy block (members split the 16 metadata values), one block per placed subtype.</li>
+ *     <li>Metadata above 15 exists in packs with raised limits only ({@code compat.ids.WideIds1710}); such a value always has a member.</li>
+ *     <li>Cost: without them at most 16 extra block states per legacy block (members split the 16 metadata values), one block per placed subtype.</li>
  * </ul>
  */
 public final class BlockFlattening1710 {
@@ -99,26 +100,23 @@ public final class BlockFlattening1710 {
         }
         if (itemsByMeta.isEmpty()) return List.of();
         // which subtype each metadata value is: its own if an item places it, else the subtype it drops as, else the base
-        int[] owner = new int[16];
-        for (int m = 1; m < 16; m++) {
-            if (itemsByMeta.containsKey(m)) {
-                owner[m] = m;
-                continue;
-            }
-            int dropped;
-            try {
-                dropped = placedMeta(ib, block.damageDropped(m));
-            } catch (RuntimeException | LinkageError e) {
-                dropped = 0;
-            }
-            owner[m] = dropped > 0 && itemsByMeta.containsKey(dropped) ? dropped : 0;
-        }
+        // with raised limits (above 15 only where an item places one) the values a subtype drops from are looked for in all 16 bits: GregTech's natural
+        // ore 8012 drops as 12
+        int limit = java.util.Collections.max(itemsByMeta.keySet()) > 15 ? org.kylebeep.legacyconnector.v1_7_10.compat.ids.WideIds1710.METADATA + 1 : 16;
+        int[] owner = owners(itemsByMeta.keySet(), limit, m -> placedMeta(ib, block.damageDropped(m)));
         ResourceLocation baseId = BuiltInRegistries.BLOCK.getKey(base.block());
-        LegacyBlockAdapter[] byMeta = new LegacyBlockAdapter[16];
+        Map<Integer, List<Integer>> metasOf = new java.util.HashMap<>();
+        int highest = 15;
+        for (int m = 1; m < limit; m++) {
+            if (owner[m] == 0) continue;
+            metasOf.computeIfAbsent(owner[m], k -> new ArrayList<>()).add(m);
+            highest = Math.max(highest, m);
+        }
+        LegacyBlockAdapter[] byMeta = new LegacyBlockAdapter[highest + 1];
         List<LegacyBlockAdapter> members = new ArrayList<>();
         for (var e : itemsByMeta.entrySet()) {
             int key = e.getKey();
-            int[] metas = java.util.stream.IntStream.range(1, 16).filter(m -> owner[m] == key).toArray();
+            int[] metas = metasOf.get(key).stream().mapToInt(Integer::intValue).toArray();
             // the subtype's own name (core/NameMappings), <base>_<key> only without one; a renamed one keeps <derived base>_<key> as an alias
             // the same id as the subtype's item (asked first, memoised by NameMappings); a block without one is named the same way
             ResourceLocation id = org.kylebeep.legacyconnector.core.NameMappings.subtype(
@@ -157,17 +155,49 @@ public final class BlockFlattening1710 {
         }
         base.linkMembers(members, enabled ? byMeta : null);
         List<LegacyBlockAdapter> made = new ArrayList<>(members);
-        if (base.deepVariant() != null) made.addAll(flattenDeep(base.deepVariant(), members, ib));
+        if (base.deepVariant() != null) made.addAll(flattenDeep(base, members));
         return made;
     }
 
     /**
-     * The deepslate twin's subtype blocks, one per subtype block of the ore ({@code mod:name_deepslate_N}): a block tag names whole
-     * blocks, so deepslate tin and deepslate copper can only be told apart when they are two.
+     * Which subtype each metadata value below {@code limit} is: its own if an item places it, else the subtype it drops as, else 0 (the base).
+     *
+     * @param dropped the metadata that the item dropped from a metadata value places
      */
-    private static List<LegacyBlockAdapter> flattenDeep(LegacyBlockAdapter deep, List<LegacyBlockAdapter> like, ItemBlock ib) {
+    static int[] owners(java.util.Set<Integer> placed, int limit, java.util.function.IntUnaryOperator dropped) {
+        int[] owner = new int[limit];
+        for (int m = 1; m < limit; m++) {
+            if (placed.contains(m)) {
+                owner[m] = m;
+                continue;
+            }
+            int from;
+            try {
+                from = dropped.applyAsInt(m);
+            } catch (RuntimeException | LinkageError e) {
+                from = 0;
+            }
+            owner[m] = from > 0 && placed.contains(from) ? from : 0;
+        }
+        return owner;
+    }
+
+    /**
+     * The deepslate twin's subtype blocks, one per subtype block of the ore ({@code mod:name_deepslate_N}): a block tag names whole
+     * blocks, so deepslate tin and deepslate copper can only be told apart when they are two. An ore of another rock gets none, whichever of its
+     * metadata values is placed.
+     */
+    private static List<LegacyBlockAdapter> flattenDeep(LegacyBlockAdapter base, List<LegacyBlockAdapter> subtypes) {
+        LegacyBlockAdapter deep = base.deepVariant();
+        List<LegacyBlockAdapter> like = new ArrayList<>();
+        for (LegacyBlockAdapter other : subtypes) {
+            if (!base.inOwnRock(other.keyMeta())) like.add(other);
+            else for (int m : other.ownMetas()) base.sitsInOwnRock(m);
+        }
         ResourceLocation deepId = BuiltInRegistries.BLOCK.getKey(deep.block());
-        LegacyBlockAdapter[] byMeta = new LegacyBlockAdapter[16];
+        int highest = 15;
+        for (LegacyBlockAdapter other : like) for (int m : other.ownMetas()) highest = Math.max(highest, m);
+        LegacyBlockAdapter[] byMeta = new LegacyBlockAdapter[highest + 1];
         List<LegacyBlockAdapter> members = new ArrayList<>();
         for (LegacyBlockAdapter other : like) {
             ResourceLocation id = ResourceLocation.fromNamespaceAndPath(deepId.getNamespace(), deepId.getPath() + "_" + other.keyMeta());
@@ -202,10 +232,10 @@ public final class BlockFlattening1710 {
         }
     }
 
-    /** The metadata a subtype item places ({@code ItemBlock.getMetadata}, 4 bits as the 1.7.10 chunk stores it), -1 when it throws. */
+    /** The metadata a subtype item places ({@code ItemBlock.getMetadata}, with the bits a chunk keeps: 4 in 1.7.10), -1 when it throws. */
     private static int placedMeta(ItemBlock ib, int damage) {
         try {
-            return ib.getMetadata(damage) & 15;
+            return org.kylebeep.legacyconnector.v1_7_10.compat.ids.WideIds1710.meta(ib.getMetadata(damage));
         } catch (RuntimeException | LinkageError e) {
             return -1;
         }

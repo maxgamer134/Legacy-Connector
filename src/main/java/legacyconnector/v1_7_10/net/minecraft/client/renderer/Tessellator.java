@@ -197,6 +197,10 @@ public class Tessellator {
         if (org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.on) org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.op("T7.draw", this);
         Tessellator target = mcc$target();
         if (target != this) return target.draw();
+        if (org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.Client.TESSELLATOR.listed()) { // coremod place at its head
+            Integer answer = org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.Client.tessellatorDraws(this);
+            if (answer != null) return answer;
+        }
         if (!isDrawing) throw new IllegalStateException("Not tesselating!");
         mcc$applyRaw();
         isDrawing = false;
@@ -209,7 +213,13 @@ public class Tessellator {
             return draw.vertices().size() * 32;
         }
         // 1.7.10 returns the bytes drawn: eight ints a vertex
-        return vertices.end() * 32;
+        if (!org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.seeThroughParticle(drawMode, vertices.mcc$vertices())) return vertices.end() * 32;
+        org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.setDepthWrite(false);
+        try {
+            return vertices.end() * 32;
+        } finally {
+            org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.setDepthWrite(true);
+        }
     }
 
     /** Whether a draw begun now would hold nothing but what is added to it, so what it drew may be kept and drawn again ({@code GroupObject}). */
@@ -537,7 +547,8 @@ public class Tessellator {
             raw[o + 7] = (int) v[6]; // 6 holds the normal
             color |= v.length > 7 && v[7] != 0.0D;
         }
-        var state = new legacyconnector.v1_7_10.net.minecraft.client.shader.TesselatorVertexState(raw, raw.length, list.size(), true, true, false, color);
+        var state = new legacyconnector.v1_7_10.net.minecraft.client.shader.TesselatorVertexState(raw, raw.length, list.size(), mcc$target().hasTexture, mcc$target().hasBrightness,
+                mcc$target().hasNormals, color);
         // copies: the draw's own vertex arrays are reused by the next draws
         java.util.List<double[]> kept = new java.util.ArrayList<>(list.size());
         for (double[] v : list) kept.add(v.clone());

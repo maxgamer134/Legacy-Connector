@@ -25,7 +25,7 @@ import org.slf4j.LoggerFactory;
  * is pre-translated by the inverse. Name tags, shadows and flames are drawn by the modern renderer,
  * unless the legacy one draws them or leaves them out.
  */
-public class LegacyEntityRenderer extends EntityRenderer<Entity> implements org.kylebeep.legacyconnector.client.OwnShadowAndFire {
+public class LegacyEntityRenderer extends EntityRenderer<Entity> implements org.kylebeep.legacyconnector.client.ReplacedLivingRenderer.Old {
     private static final ResourceLocation NONE = ResourceLocation.withDefaultNamespace("textures/misc/white.png");
     private static final java.util.Map<Class<?>, Integer> FAILURES = new ConcurrentHashMap<>();
     private static final int MAX_FAILURES = 20;
@@ -68,11 +68,24 @@ public class LegacyEntityRenderer extends EntityRenderer<Entity> implements org.
     /** {@code isInRangeToRender3d} is how a legacy entity hides itself (invisible helper entities answer false). */
     @Override
     public boolean shouldRender(Entity entity, net.minecraft.client.renderer.culling.Frustum frustum, double camX, double camY, double camZ) {
-        if (entity instanceof LegacyHost h) {
-            var legacy = h.mcc$legacy();
-            if (legacy != null && OWN_RANGE.get(legacy.getClass()) && !legacy.isInRangeToRender3d(camX, camY, camZ)) return false;
-        }
+        var legacy = legacy(entity);
+        if (legacy != null && OWN_RANGE.get(legacy.getClass()) && !legacy.isInRangeToRender3d(camX, camY, camZ)) return false;
         return super.shouldRender(entity, frustum, camX, camY, camZ);
+    }
+
+    /** The 1.7.10 entity that is drawn for this one, or null. */
+    protected legacyconnector.v1_7_10.net.minecraft.entity.Entity legacy(Entity entity) {
+        return entity instanceof LegacyHost h ? h.mcc$legacy() : null;
+    }
+
+    /** Runs the 1.7.10 renderer. */
+    protected void draw(Entity entity, Runnable doRender) {
+        doRender.run();
+    }
+
+    /** Whether the renderer kept failing and is not asked again. */
+    static boolean disabled(Render renderer) {
+        return FAILURES.getOrDefault(renderer.getClass(), 0) >= MAX_FAILURES;
     }
 
     private static final java.util.Set<Class<?>> SIZE_FAILED = ConcurrentHashMap.newKeySet();
@@ -93,15 +106,16 @@ public class LegacyEntityRenderer extends EntityRenderer<Entity> implements org.
 
     @Override
     public void render(Entity entity, float yaw, float partialTicks, PoseStack pose, MultiBufferSource buffers, int light) {
-        boolean ownTag = false;
+        boolean ownTag = false, ownLead = false;
         boolean[] later = {false};
-        var legacy = entity instanceof LegacyHost h ? h.mcc$legacy() : null;
-        Render renderer = legacy == null ? null : RenderManager.instance.getEntityRenderObject(legacy);
+        org.kylebeep.legacyconnector.client.HostedNames names = null;
+        var legacy = legacy(entity);
+        Render renderer = legacy == null ? null : RenderManager.instance.mcc$drawing(legacy);
         if (renderer instanceof legacyconnector.v1_7_10.net.minecraft.client.renderer.entity.RenderModernEntity) renderer = null;
         if (renderer == null && legacy != null && NO_RENDERER.add(legacy.getClass())) {
             LoggerFactory.getLogger("LegacyConnector/Render").info("{} (legacy entity {}) has no legacy renderer registered: nothing is drawn for it", entity.getType(), legacy.getClass().getName());
         }
-        if (renderer != null && FAILURES.getOrDefault(renderer.getClass(), 0) < MAX_FAILURES) {
+        if (renderer != null && !disabled(renderer)) {
             // 1.7.10 Render.renderShadow: shadowSize, times an EntityLiving's getRenderSizeModifier(), halved for a child; shadowOpaque
             this.shadowRadius = legacyShadowRadius(renderer.mcc$shadowSize(), legacy);
             this.shadowStrength = renderer.mcc$shadowOpaque();
@@ -119,9 +133,11 @@ public class LegacyEntityRenderer extends EntityRenderer<Entity> implements org.
             Integer own = org.kylebeep.legacyconnector.v1_7_10.entity.HostForwards1710.brightness(legacy, partialTicks);
             RenderContext.beginWorld(pose, buffers, own == null ? light : own, overlay);
             RenderContext.startCulled(); // a living entity's renderer switches it off
+            names = org.kylebeep.legacyconnector.client.HostedNames.of(entity, this, pose, buffers, light, partialTicks);
             pose.pushPose();
             // 1.7.10 drew entities inside RenderGlobal.renderEntities' passes: MinecraftForgeClient.getRenderPass() answered 0, or 1 (inPasses)
             int previousPass = legacyconnector.v1_7_10.net.minecraftforge.client.ForgeHooksClient.mcc$swapRenderPass(0);
+            var outerNames = names.open();
             try {
                 // the pose is at the entity's feet (modern y), not at the legacy posY: undoing only the feet position lets the
                 // renderer's own translate(x, y, z) put the model at the legacy posY (feet + yShift). Undoing the shifted y too drew
@@ -134,7 +150,8 @@ public class LegacyEntityRenderer extends EntityRenderer<Entity> implements org.
                         || !org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesRender.legacyEntity(renderer, legacy, x, y, z, legacyYaw, partialTicks)) {
                     Render drawing = renderer;
                     ownTag = Render.mcc$drawsOwnTag(legacy, () -> later[0] = inPasses(legacy, LatePasses.defers(buffers),
-                            () -> drawing.doRender(legacy, x, y, z, legacyYaw, partialTicks)));
+                            () -> draw(entity, () -> drawing.doRender(legacy, x, y, z, legacyYaw, partialTicks))));
+                    ownLead = Render.mcc$takeOwnLead();
                 }
                 if (org.kylebeep.legacyconnector.core.degraded.RenderAudit.sampling(renderer.getClass())) org.kylebeep.legacyconnector.core.degraded.RenderAudit.sampled("entity", renderer.getClass(), RenderContext.quadCount() - quadsBefore, RenderContext.drawCount() - drawsBefore, RenderContext.texture());
                 int logged = LOGGED.merge(renderer.getClass(), 1, Integer::sum);
@@ -153,6 +170,7 @@ public class LegacyEntityRenderer extends EntityRenderer<Entity> implements org.
                             total > 1 ? ", later failures are not logged" : "", n >= MAX_FAILURES ? "; it keeps failing and is disabled" : "", total == 1 ? e : null);
                 }
             } finally {
+                org.kylebeep.legacyconnector.client.HostedNames.close(outerNames);
                 legacyconnector.v1_7_10.net.minecraftforge.client.ForgeHooksClient.mcc$set$renderPass(previousPass);
                 pose.popPose();
                 RenderContext.end();
@@ -160,11 +178,17 @@ public class LegacyEntityRenderer extends EntityRenderer<Entity> implements org.
         } else if (renderer != null && NO_RENDERER.add(renderer.getClass())) {
             LoggerFactory.getLogger("LegacyConnector/Render").warn("Legacy entity renderer {} is disabled after repeated failures", renderer.getClass().getName());
         }
-        if (later[0]) LatePasses.add(entity, pose, (p, b) -> render(entity, yaw, partialTicks, p, b, light));
+        var asked = names;
+        if (later[0]) LatePasses.add(entity, pose, (p, b) -> org.kylebeep.legacyconnector.client.HostedNames.again(asked, () -> render(entity, yaw, partialTicks, p, b, light)));
         if (LatePasses.running()) return; // the name tag and the lead were drawn with the first pass
-        tagTaken = ownTag;
+        // a mod's own lead takes the place of the game's (and nothing is left to do: the name was the renderer's too)
+        if (ownLead && ownTag && entity instanceof net.minecraft.world.entity.Leashable held && held.getLeashHolder() != null) {
+            names.ask(); // unless the name step did
+            return;
+        }
+        tagTaken = ownTag || asked != null && asked.asked();
         try {
-            super.render(entity, yaw, partialTicks, pose, buffers, light);
+            org.kylebeep.legacyconnector.client.HostedNames.afterwards(asked, () -> super.render(entity, yaw, partialTicks, pose, buffers, light));
         } finally {
             tagTaken = false;
         }
@@ -172,10 +196,10 @@ public class LegacyEntityRenderer extends EntityRenderer<Entity> implements org.
 
     @Override
     public boolean mcc$shadowAndFire(Entity entity, float partialTicks, PoseStack pose, MultiBufferSource buffers, int light) {
-        var legacy = entity instanceof LegacyHost h ? h.mcc$legacy() : null;
-        Render renderer = legacy == null ? null : RenderManager.instance.getEntityRenderObject(legacy);
+        var legacy = legacy(entity);
+        Render renderer = legacy == null ? null : RenderManager.instance.mcc$drawing(legacy);
         if (renderer == null || renderer instanceof legacyconnector.v1_7_10.net.minecraft.client.renderer.entity.RenderModernEntity
-                || !Render.mcc$ownShadowAndFire(renderer) || FAILURES.getOrDefault(renderer.getClass(), 0) >= MAX_FAILURES) return true;
+                || !Render.mcc$ownShadowAndFire(renderer) || disabled(renderer)) return true;
         Vec3 origin = RenderEvents1710.legacyOrigin(partialTicks);
         updateRenderManager(origin, entity);
         double x = Mth.lerp(partialTicks, entity.xOld, entity.getX()) - origin.x;
@@ -197,6 +221,16 @@ public class LegacyEntityRenderer extends EntityRenderer<Entity> implements org.
             pose.popPose();
             RenderContext.end();
         }
+    }
+
+    @Override
+    public float mcc$shadowRadius(Entity entity) {
+        return getShadowRadius(entity);
+    }
+
+    @Override
+    public float mcc$shadowStrength() {
+        return shadowStrength;
     }
 
     /** The legacy renderer drew a label of its own over the entity being drawn. */
@@ -224,6 +258,7 @@ public class LegacyEntityRenderer extends EntityRenderer<Entity> implements org.
         RenderManager.renderPosX = origin.x;
         RenderManager.renderPosY = origin.y;
         RenderManager.renderPosZ = origin.z;
+        rm.field_147941_i = mc.crosshairPickEntity == null ? null : EntityBridge.wrap(mc.crosshairPickEntity);
         if (mc.level != null) rm.worldObj = World.mcc$wrap(mc.level);
         if (mc.player != null && EntityBridge.wrap(mc.player) instanceof legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase p) rm.livingPlayer = p;
         // renderers read the view settings through it (Fisk's Heroes' web lines start at the hand in first person)

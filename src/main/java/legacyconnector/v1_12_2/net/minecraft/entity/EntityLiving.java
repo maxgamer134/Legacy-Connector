@@ -24,6 +24,15 @@ import org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122;
  * and jump controls stand behind the legacy helpers unless a mod replaces them.
  */
 public abstract class EntityLiving extends EntityLivingBase {
+    /** No AI (1) and left-handed (2). */
+    private static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Byte> AI_FLAGS = org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.of(11,
+            legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.BYTE, EntityLiving.class, (byte) 0,
+            e -> (byte) ((e.isAIDisabled() ? 1 : 0) | (e.isLeftHanded() ? 2 : 0)),
+            (e, flags) -> {
+                e.setNoAI((flags & 1) != 0);
+                e.setLeftHanded((flags & 2) != 0);
+            });
+
     /** Where a creature type spawns (1.12's {@code EntityLiving.SpawnPlacementType}). */
     public enum SpawnPlacementType {
         ON_GROUND(null), IN_AIR(null), IN_WATER(null);

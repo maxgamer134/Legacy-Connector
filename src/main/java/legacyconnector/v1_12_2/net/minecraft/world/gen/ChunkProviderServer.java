@@ -84,8 +84,47 @@ public class ChunkProviderServer implements IChunkProvider {
     }
 
     private net.minecraft.world.level.LevelAccessor access() {
-        return mcc$world.mcc$access();
+        return mcc$world == null ? null : mcc$world.mcc$access();
     }
+
+    /** The chunks a mod's own chunk storage gave, which the game knows nothing of (1.12.2 kept them with all the others). */
+    private final it.unimi.dsi.fastutil.longs.Long2ObjectMap<Chunk> mcc$ofLoader = new it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap<>();
+
+    /** Whether the storage is a mod's own: the provider then asks it, as 1.12.2's did; the game's saves are the game's. */
+    private boolean mcc$ownLoader() {
+        return chunkLoader != null && !chunkLoader.getClass().getName().startsWith("legacyconnector.");
+    }
+
+    /** {@code loadChunk} over a mod's own storage: a chunk that is not loaded comes from it, or there is none. */
+    private Chunk mcc$fromLoader(int x, int z) {
+        Chunk chunk = getLoadedChunk(x, z);
+        if (chunk == null) chunk = mcc$told(x, z); // 1.12.2 put a chunk into its table right after the event of its data, and asks a loader only without one
+        if (chunk != null) return chunk;
+        try {
+            chunk = chunkLoader.loadChunk(mcc$world, x, z);
+            if (chunk != null) {
+                if (mcc$world != null) chunk.setLastSaveTime(mcc$world.getTotalWorldTime());
+                if (mcc$generator != null) mcc$generator.recreateStructures(chunk, x, z);
+            }
+        } catch (Exception e) {
+            LOG.error("Couldn't load chunk", e);
+            chunk = null;
+        }
+        if (chunk == null) return null;
+        synchronized (mcc$ofLoader) {
+            mcc$ofLoader.put(legacyconnector.v1_12_2.net.minecraft.util.math.ChunkPos.asLong(x, z), chunk);
+        }
+        chunk.onLoad();
+        if (mcc$generator != null) chunk.populate(this, mcc$generator);
+        return chunk;
+    }
+
+    /** Whether {@link #loadChunk} reads a mod's storage; one that extends the game's is read by the game, as its folder is the game's. */
+    private boolean mcc$asksLoader() {
+        return mcc$ownLoader() && !(chunkLoader instanceof legacyconnector.v1_12_2.net.minecraft.world.chunk.storage.AnvilChunkLoader);
+    }
+
+    private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger("LegacyConnector/1.12.2");
 
     @Override
     public Chunk getLoadedChunk(int x, int z) {
@@ -95,7 +134,17 @@ public class ChunkProviderServer implements IChunkProvider {
             org.kylebeep.legacyconnector.v1_12_2.bridge.WorldEvents1122.refused(region.getLevel(), x, z);
             return null;
         }
-        return mcc$chunkInView(x, z);
+        Chunk chunk = mcc$chunkInView(x, z);
+        if (chunk != null || !mcc$asksLoader()) return chunk;
+        synchronized (mcc$ofLoader) {
+            return mcc$ofLoader.get(legacyconnector.v1_12_2.net.minecraft.util.math.ChunkPos.asLong(x, z));
+        }
+    }
+
+    /** The chunk a late generator works on: read from the disk and not in the world yet. */
+    private Chunk mcc$told(int x, int z) {
+        var read = access() instanceof net.minecraft.server.level.ServerLevel sl ? org.kylebeep.legacyconnector.core.ReadyChunks.told(sl, x, z) : null;
+        return read == null ? null : Chunk.mcc$of(mcc$world, read);
     }
 
     /** The chunk if this thread's level can serve it, in a generation region also one that has no terrain yet. */
@@ -103,7 +152,7 @@ public class ChunkProviderServer implements IChunkProvider {
         var access = access();
         if (access == null) return null;
         if (access instanceof net.minecraft.server.level.ServerLevel sl) {
-            var chunk = sl.getChunkSource().getChunkNow(x, z);
+            var chunk = org.kylebeep.legacyconnector.core.ReadyChunks.whole(sl, x, z);
             return chunk == null ? null : Chunk.mcc$of(mcc$world, chunk);
         }
         // a generation region throws for a chunk outside of it even when told not to require it; mods (structure planners) probe far around
@@ -115,13 +164,19 @@ public class ChunkProviderServer implements IChunkProvider {
     /**
      * The chunk if it is loaded, else an empty chunk view. 1.12 loaded and generated any chunk here; a synchronous load from a legacy
      * tick handler never completed on the modern server (even for chunks it was already generating) and froze it for good
-     * (SRParasites' spawner picks random chunks around players every tick). Inside one explicit action it is loaded ({@link World#mcc$loadForAction}).
+     * (SRParasites' spawner picks random chunks around players every tick). Inside one explicit action it is loaded ({@link World#mcc$loadForAction}), and one
+     * that a tick handler fetches in every tick is loaded and kept ({@link org.kylebeep.legacyconnector.core.ExplicitLoads#fetched}).
      */
     @Override
     public Chunk provideChunk(int x, int z) {
-        if (access() instanceof net.minecraft.server.level.ServerLevel sl) World.mcc$loadForAction(sl, x, z);
+        if (access() instanceof net.minecraft.server.level.ServerLevel sl) {
+            World.mcc$loadForAction(sl, x, z);
+            if (World.mcc$notGenerating() && World.mcc$inChunkLoad.get() == null) org.kylebeep.legacyconnector.core.ExplicitLoads.fetched(sl, x, z);
+        }
         Chunk loaded = mcc$chunkInView(x, z);
         if (loaded != null) return loaded;
+        if ((loaded = mcc$told(x, z)) != null) return loaded;
+        if (mcc$asksLoader() && (loaded = mcc$fromLoader(x, z)) != null) return loaded;
         // Mods probe the same unloaded chunks again and again (an explosion that walks a whole radius asks per block), and a mod that writes into a
         // stand-in reads its blocks back: the most recent ones are kept. One nobody wrote to has no block buffer.
         long key = legacyconnector.v1_12_2.net.minecraft.util.math.ChunkPos.asLong(x, z);
@@ -153,10 +208,14 @@ public class ChunkProviderServer implements IChunkProvider {
      * loaded at once is asked for and there a little later ({@link org.kylebeep.legacyconnector.core.ExplicitLoads}).
      */
     public Chunk loadChunk(int x, int z) {
+        if (mcc$asksLoader()) return mcc$fromLoader(x, z);
         if (access() instanceof net.minecraft.server.level.ServerLevel sl) {
-            World.mcc$loadForAction(sl, x, z);
-            if (World.mcc$notGenerating() && !org.kylebeep.legacyconnector.core.ExplicitLoads.now(sl, x, z, World.mcc$inChunkLoad.get() != null)
-                    && org.kylebeep.legacyconnector.core.SavedChunks.has(sl, x, z)) org.kylebeep.legacyconnector.core.ExplicitLoads.ask(sl, x, z);
+            // an action loads it too, but not one that was never made: loadChunk answered null for that, provideChunk made it
+            if (org.kylebeep.legacyconnector.core.worldgen.LegacySearches.inAction() && org.kylebeep.legacyconnector.core.SavedChunks.has(sl, x, z)) World.mcc$loadForAction(sl, x, z);
+            if (World.mcc$notGenerating()) {
+                if (org.kylebeep.legacyconnector.core.ExplicitLoads.now(sl, x, z, World.mcc$inChunkLoad.get() != null)) org.kylebeep.legacyconnector.core.ExplicitLoads.whileStarting(sl, x, z);
+                else if (org.kylebeep.legacyconnector.core.SavedChunks.has(sl, x, z)) org.kylebeep.legacyconnector.core.ExplicitLoads.ask(sl, x, z);
+            }
         }
         return mcc$chunkInView(x, z);
     }
@@ -234,11 +293,27 @@ public class ChunkProviderServer implements IChunkProvider {
     public void queueUnloadAll() {
     }
 
+    /** The game saves its chunks itself; a mod's own storage is given them as 1.12.2 did, those that need it, 24 at a time unless all are asked for. */
     public boolean saveChunks(boolean all) {
+        if (!mcc$ownLoader()) return true;
+        List<Chunk> chunks = new java.util.ArrayList<>(getLoadedChunks());
+        synchronized (mcc$ofLoader) {
+            chunks.addAll(mcc$ofLoader.values());
+        }
+        int saved = 0;
+        for (Chunk chunk : chunks) {
+            if (all) saveChunkExtraData(chunk);
+            if (!chunk.needsSaving(all)) continue;
+            saveChunkData(chunk);
+            // the game's own chunk stays marked: the game has yet to save it
+            if (++saved == 24 && !all) return false;
+        }
         return true;
     }
 
     public void flushToDisk() {
+        if (mcc$ownLoader()) chunkLoader.flush();
+        if (mcc$world == null) return;
         if (mcc$world.mcc$liveLevel() instanceof net.minecraft.server.level.ServerLevel level) {
             // Wait for pending chunk IO without scheduling a second full chunk save.
             level.getChunkSource().chunkMap.flushWorker();
@@ -247,15 +322,35 @@ public class ChunkProviderServer implements IChunkProvider {
 
     /** Writes a chunk to disk (mods call it by reflection after they replaced chunk data): the chunk is marked for the next save. */
     private void saveChunkData(Chunk chunk) {
-        if (chunk != null) chunk.setModified(true);
+        if (chunk == null) return;
+        if (!mcc$ownLoader()) {
+            chunk.setModified(true);
+            return;
+        }
+        try {
+            if (mcc$world != null) chunk.setLastSaveTime(mcc$world.getTotalWorldTime());
+            chunkLoader.saveChunk(mcc$world, chunk);
+        } catch (java.io.IOException e) {
+            LOG.error("Couldn't save chunk", e);
+        } catch (legacyconnector.v1_12_2.net.minecraft.world.MinecraftException e) {
+            LOG.error("Couldn't save chunk; already in use by another instance of Minecraft?", e);
+        }
     }
 
     /** The extra data of a chunk (empty in the anvil format): saved with the chunk. */
     private void saveChunkExtraData(Chunk chunk) {
+        if (chunk == null || !mcc$ownLoader()) return;
+        try {
+            chunkLoader.saveExtraChunkData(mcc$world, chunk);
+        } catch (Exception e) {
+            LOG.error("Couldn't save entities", e);
+        }
     }
 
     @Override
     public boolean tick() {
+        if (mcc$ownLoader() && !(mcc$world instanceof legacyconnector.v1_12_2.net.minecraft.world.WorldServer server
+                && legacyconnector.v1_12_2.net.minecraft.world.WorldServer.mcc$get$disableLevelSaving(server))) chunkLoader.chunkTick();
         return false;
     }
 
@@ -296,13 +391,14 @@ public class ChunkProviderServer implements IChunkProvider {
 
     public boolean chunkExists(int x, int z) {
         var access = access();
-        if (access instanceof net.minecraft.server.level.ServerLevel sl) return sl.getChunkSource().getChunkNow(x, z) != null;
+        if (access instanceof net.minecraft.server.level.ServerLevel sl) return org.kylebeep.legacyconnector.core.ReadyChunks.whole(sl, x, z) != null;
         return org.kylebeep.legacyconnector.core.worldgen.RegionChunks.generatedBefore(access, x, z);
     }
 
     @Override
     public boolean isChunkGeneratedAt(int x, int z) {
         if (chunkExists(x, z)) return true;
+        if (mcc$ownLoader()) return mcc$asksLoader() && getLoadedChunk(x, z) != null || chunkLoader.isChunkGeneratedAt(x, z);
         return access() instanceof net.minecraft.server.level.ServerLevel sl && org.kylebeep.legacyconnector.core.SavedChunks.has(sl, x, z);
     }
 }

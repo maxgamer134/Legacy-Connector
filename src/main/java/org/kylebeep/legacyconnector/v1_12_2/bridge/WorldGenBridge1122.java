@@ -65,7 +65,7 @@ public final class WorldGenBridge1122 {
         if (hooked) return;
         hooked = true;
         if (TIMING) Runtime.getRuntime().addShutdownHook(new Thread(WorldGenBridge1122::logTimes));
-        LegacyWorldGenFeature.addDecorator((level, chunkX, chunkZ, seed) -> decorate(level, chunkX, chunkZ, seed, false));
+        LegacyWorldGenFeature.addDecorator((level, chunkX, chunkZ, seed) -> decorate(level, chunkX, chunkZ, false));
         org.kylebeep.legacyconnector.core.worldgen.DeniedKinds.addSource(TerrainEvents1122.KINDS);
         org.kylebeep.legacyconnector.core.worldgen.LegacyGenerators.addObservableSource(WorldGenBridge1122::features);
         // the structure classes inside those generators are structures of their own (/locate tells them apart, /place builds them)
@@ -143,7 +143,7 @@ public final class WorldGenBridge1122 {
             try {
                 // what the generator builds in place is recorded as a locatable structure, and a call that builds into a modern structure is undone
                 org.kylebeep.legacyconnector.core.worldgen.InPlaceStructureGuard.run(level, g,
-                        () -> runOne(world, chunkX, chunkZ, g, new Random(chunkSeed(level.getSeed(), chunkX, chunkZ)), world.getChunkProvider()));
+                        () -> runOne(world, chunkX, chunkZ, g, new Random(chunkSeed(org.kylebeep.legacyconnector.core.worldgen.DimensionSeed.of(level, world::getSeed), chunkX, chunkZ)), world.getChunkProvider()));
             } finally {
                 if (shifted) World.mcc$setRefuseOres(false);
                 legacyconnector.v1_12_2.net.minecraft.world.chunk.Chunk.mcc$endPopulating();
@@ -162,7 +162,7 @@ public final class WorldGenBridge1122 {
             legacyconnector.v1_12_2.net.minecraft.world.chunk.Chunk.mcc$beginPopulating(chunkX, chunkZ);
             World.mcc$enterShifted(bottomY);
             try {
-                runOne(world, chunkX, chunkZ, g, new Random(chunkSeed(level.getSeed(), chunkX, chunkZ)), world.getChunkProvider());
+                runOne(world, chunkX, chunkZ, g, new Random(chunkSeed(org.kylebeep.legacyconnector.core.worldgen.DimensionSeed.of(level, world::getSeed), chunkX, chunkZ)), world.getChunkProvider());
             } finally {
                 World.mcc$leaveShifted();
                 legacyconnector.v1_12_2.net.minecraft.world.chunk.Chunk.mcc$endPopulating();
@@ -203,10 +203,10 @@ public final class WorldGenBridge1122 {
 
     /** The mods' IWorldGenerators for a chunk of a mod dimension (1.12 ran them in every dimension after the provider's populate). */
     public static void decorateModDimension(WorldGenLevel level, int chunkX, int chunkZ) {
-        decorate(level, chunkX, chunkZ, level.getSeed(), true);
+        decorate(level, chunkX, chunkZ, true);
     }
 
-    private static void decorate(WorldGenLevel level, int chunkX, int chunkZ, long worldSeed, boolean modDimension) {
+    private static void decorate(WorldGenLevel level, int chunkX, int chunkZ, boolean modDimension) {
         List<IWorldGenerator> gens = legacyconnector.v1_12_2.net.minecraftforge.fml.common.registry.GameRegistry.mcc$worldGenerators();
         // in ordinary dimensions the generators with a placed feature of their own run from it (after this one, in legacy order)
         if (!modDimension) gens.removeIf(g -> org.kylebeep.legacyconnector.core.worldgen.LegacyGenerators.covered(level, g));
@@ -214,7 +214,8 @@ public final class WorldGenBridge1122 {
         boolean events = !modDimension && TerrainEvents1122.wanted();
         if (gens.isEmpty() && !events) return;
         try (var step = WorldBridge1122.generation(level)) {
-            decorate(level, chunkX, chunkZ, worldSeed, modDimension, gens, events, step.world());
+            World world = step.world();
+            decorate(level, chunkX, chunkZ, org.kylebeep.legacyconnector.core.worldgen.DimensionSeed.of(level, world::getSeed), modDimension, gens, events, world);
         }
     }
 

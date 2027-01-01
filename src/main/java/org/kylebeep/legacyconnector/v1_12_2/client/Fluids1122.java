@@ -207,6 +207,7 @@ public final class Fluids1122 {
                 density = waterDensity(living.hasEffect(net.minecraft.world.effect.MobEffects.WATER_BREATHING),
                         living.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.OXYGEN_BONUS));
             }
+            org.kylebeep.legacyconnector.v1_7_10.client.LegacyFog.inFluid(density);
             float[] range = org.kylebeep.legacyconnector.core.glsl.ExpFogSource.range(false, density);
             com.mojang.blaze3d.systems.RenderSystem.setShaderFogStart(range[0]);
             com.mojang.blaze3d.systems.RenderSystem.setShaderFogEnd(range[1]);

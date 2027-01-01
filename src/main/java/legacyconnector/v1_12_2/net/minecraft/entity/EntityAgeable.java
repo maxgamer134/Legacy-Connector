@@ -12,7 +12,8 @@ import net.minecraft.world.entity.AgeableMob;
  * keeps its own and sends the child flag to clients through its data.
  */
 public abstract class EntityAgeable extends EntityCreature {
-    private static final DataParameter<Boolean> BABY = EntityDataManager.createKey(EntityAgeable.class, DataSerializers.BOOLEAN);
+    private static final DataParameter<Boolean> BABY =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.same(EntityAgeable.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.BOOLEAN, net.minecraft.world.entity.AgeableMob.class, "DATA_BABY_ID");
     protected int growingAge;
     protected int forcedAge;
     protected int forcedAgeTimer;

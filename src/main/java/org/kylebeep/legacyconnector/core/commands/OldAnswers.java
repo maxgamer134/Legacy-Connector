@@ -184,6 +184,11 @@ public abstract class OldAnswers<T> {
     private T old(TranslatableContents said, boolean failed) {
         String key = said.getKey();
         Object[] now = said.getArgs();
+        if (words[0].equals("gamerule")) {
+            if (key.equals("commands.gamerule.query") && now.length == 2) return asItIs(Component.literal(now[0] + " = " + now[1]));
+            if (key.equals("command.unknown.argument") && (words.length == 2 || words.length == 3)) return text("commands.gamerule.norule", failed, words[1]);
+            if (key.equals("parsing.bool.invalid") && words.length > 2) return text("commands.generic.boolean.invalid", failed, words[2]);
+        }
         if (key.startsWith("command.unknown.") || key.startsWith("command.expected.") || key.startsWith("parsing."))
             return withUsage().contains(words[0]) ? text("commands.generic.usage", failed, text("commands." + words[0] + ".usage", false)) : null;
         if (key.equals("argument.pos.unloaded") || key.equals("argument.pos.outofworld"))

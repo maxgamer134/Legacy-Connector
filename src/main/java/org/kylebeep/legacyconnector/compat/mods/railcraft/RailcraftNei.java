@@ -297,7 +297,7 @@ public final class RailcraftNei {
 
         private static void put(List<PositionedStack> in, Object ingredient, int x, int y) {
             if (ingredient == null) return;
-            PositionedStack p = new PositionedStack(ingredient, 25 + x * 18, 6 + y * 18, false);
+            PositionedStack p = new PositionedStack(legacyconnector.v1_7_10.codechicken.nei.NEIServerUtils.mcc$stacks(ingredient), 25 + x * 18, 6 + y * 18, false);
             if (p.items != null && p.items.length > 0) in.add(p);
             else in.add(null); // an ingredient nothing provides (an ore name of a mod that is absent): the recipe cannot be made, it is dropped
         }

@@ -220,6 +220,7 @@ public class BlockLiquid extends legacyconnector.v1_7_10.net.minecraft.block.Blo
 
     /** Lava touching water hardens: a source into obsidian, flowing lava (level 4 or less) into cobblestone. */
     private void func_149805_n(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z) {
+        if (org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.LIQUID_MIX.listed() && org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.liquidKept(this, world, x, y, z)) return;
         if (world.getBlock(x, y, z) != this || blockMaterial != legacyconnector.v1_7_10.net.minecraft.block.material.Material.lava) return;
         legacyconnector.v1_7_10.net.minecraft.block.material.Material water = legacyconnector.v1_7_10.net.minecraft.block.material.Material.water;
         boolean touches = world.getBlock(x, y, z - 1).getMaterial() == water || world.getBlock(x, y, z + 1).getMaterial() == water

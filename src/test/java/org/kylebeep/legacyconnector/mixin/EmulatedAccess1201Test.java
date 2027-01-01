@@ -52,7 +52,7 @@ class EmulatedAccess1201Test {
                 for (String flag : f[i].trim().split(" ")) {
                     if (flag.equals("static")) isStatic = true;
                     else if (flag.startsWith("source=")) source = flag.substring("source=".length());
-                    else if (!flag.isEmpty()) access = flag;
+                    else if (!flag.isEmpty() && !flag.equals("override")) access = flag;
                 }
             }
             out.add(new Row(f[1], f[2], f[3].trim(), isStatic, access, source == null ? access : source));

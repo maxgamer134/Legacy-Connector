@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.regex.Pattern;
+import org.kylebeep.legacyconnector.loader.transform.mixin1201.TargetRemap;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassVisitor;
 import org.objectweb.asm.FieldVisitor;
@@ -40,6 +41,11 @@ import org.objectweb.asm.tree.VarInsnNode;
  * {@code @Invoker} of the jar's other mixins on the same class. A method the mixin adds for an interface of the mod (a "duck" interface) is called through
  * that interface: the interface gets the new name as a default method that calls the old one, so its other implementors and the callers in other jars keep
  * working, and the jar's own calls take the new name.
+ *
+ * <p>A method the layer puts back on the target ({@code E} rows of {@code mixin-targets.tsv}: one Forge had to 1.20.1) counts as well when the mixin brings
+ * its own copy of it, plain or {@code @Unique}. In the mod's own version the copy replaced Forge's and did the same; here it takes the put-back's place, which
+ * the game asks for modern content too (a copy of the armor layer's {@code getArmorResource} named every modern armour's texture). It is taken for a copy
+ * when the jar itself calls it; one that nothing in the jar calls can only be meant to replace the method, and so is an {@code @Overwrite}: both stay.
  *
  * <p>An override the mod meant is left alone. Its name tells: a member of the game carries its SRG id in a Forge jar, so a method with a plain name is the
  * mod's own, unless Forge itself added the method (it then sits in a NeoForge interface). A plain public method that only clashes with a name the source
@@ -205,10 +211,12 @@ final class MixinAddedMembers1201 {
             // in a jar of Mojang's names a private copy of the target's own private method may be an overwrite without the annotation
             if (!unique && !raw.srgNamed() && targets(n).stream().anyMatch(t -> declares(t, key, true))) return;
             String at = clash(n, key, true, false);
+            if (at == null) at = putBack(n, m, unique, false);
             if (at != null) rename(n, key, m.name + "$lc$" + simple(n.name), at);
             return;
         }
-        String at = clash(n, key, true, true);
+        String at = clash(n, key, true, true), copied = putBack(n, m, unique, true);
+        if (at == null) at = copied;
         if (at == null) return;
         Set<String> interfaces = new LinkedHashSet<>();
         if (!jarInterfaces(n, interfaces)) {
@@ -223,7 +231,7 @@ final class MixinAddedMembers1201 {
         if (!unique) {
             // plain in a jar of SRG names: not an override of a method the source version's game had
             if (!raw.srgNamed()) return;
-            if (duck.isEmpty() && !isGameName(m.name)) {
+            if (duck.isEmpty() && copied == null && !isGameName(m.name)) {
                 notes.add("Mixin " + n.name + ": its method " + key + " has the name of one of " + at + "; whether it means that one is not known, left as it is");
                 return;
             }
@@ -326,6 +334,52 @@ final class MixinAddedMembers1201 {
             if (subs != null) for (String s : subs) if (declares(s, key, method)) return s;
         }
         return null;
+    }
+
+    /**
+     * The game class on which the layer puts back the method the mixin brings its own copy of, or null. A {@code @Unique} one is the mod's own also when the
+     * put-back is on a class above or ({@code below}) below the target; a plain one only on the target itself, when the jar calls it.
+     */
+    private String putBack(ClassNode n, MethodNode m, boolean unique, boolean below) {
+        if (!unique && !raw.srgNamed()) return null;
+        for (String target : targets(n)) {
+            if (isPutBack(target, m) && (unique || !TargetRemap.emulatedOverride(target, m.name, m.desc) && called(n, m))) return target;
+            if (!unique) continue;
+            for (String s : Mc1201Hierarchy.minecraftSupersOf(target)) if (isPutBack(s, m)) return s;
+            Set<String> subs = below ? Mc1201Hierarchy.minecraftSubtypes(target, ALL) : null;
+            if (subs != null) for (String s : subs) if (isPutBack(s, m)) return s;
+        }
+        return null;
+    }
+
+    private static boolean isPutBack(String type, MethodNode m) {
+        return TargetRemap.emulated(type, m.name).contains(m.desc);
+    }
+
+    /** Whether the jar calls the mixin's method (other than from itself): through the mixin or one that extends it, or through an interface of the jar. */
+    private boolean called(ClassNode n, MethodNode added) {
+        String key = added.name + added.desc;
+        Set<String> interfaces = new LinkedHashSet<>();
+        jarInterfaces(n, interfaces);
+        for (String i : interfaces) if (jar.containsKey(i) && declaresMethod(jar.get(i), key)) return true;
+        for (ClassNode c : mixins.values()) {
+            if (!extendsOrIs(c, n)) continue;
+            for (MethodNode m : c.methods) {
+                if (m == added || m.instructions == null) continue;
+                for (AbstractInsnNode in : m.instructions) {
+                    if (in instanceof MethodInsnNode i && (i.name + i.desc).equals(key) && extendsOrIs(mixins.get(i.owner), n)) return true;
+                    if (!(in instanceof InvokeDynamicInsnNode d) || d.bsmArgs == null) continue;
+                    for (Object a : d.bsmArgs) if (a instanceof Handle x && (x.getName() + x.getDesc()).equals(key) && extendsOrIs(mixins.get(x.getOwner()), n)) return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private boolean extendsOrIs(ClassNode c, ClassNode n) {
+        Set<String> seen = new HashSet<>();
+        for (; c != null && seen.add(c.name); c = mixins.get(c.superName)) if (c == n) return true;
+        return false;
     }
 
     private static boolean isUnique(ClassNode n, String key) {

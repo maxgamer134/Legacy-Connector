@@ -1,0 +1,36 @@
+# Thaumcraft 6 (1.12.2) makes the aura of a chunk when it decorates it, writes it with the chunk and drops it at the save of a chunk that is not loaded any more
+#   (it has no handler for the unload event). It knows nothing else of the aura after a restart: a chunk that comes back without its data gets a new random one.
+# Round the edge of the made land stand chunks that are decorated and not finished. Each gets an aura base of its own (the mod never changes a base), they are let
+#   go, the world is closed and opened, and new land beside them finishes some: each has its base.
+# Control: the build before the repair of the unfinished chunks (without their aura is not 0).
+#   NOPERF=1 tools/dev/verify-client.sh thaumcraft1122-aura-kept
+mods: 1.12.2 Thaumcraft-1.12.2-6.1
+mods: 1.12.2 Baubles-1.12
+failures: all
+world: minecraft:normal
+cmd /gamemode spectator @s
+js mc.options.renderDistance().set(Java.type('java.lang.Integer').valueOf(5));mc.options.broadcastOptions();'view'
+js aS=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(server.overworld(),p));}catch(e){o='error '+e;}});log.info('AURA '+o);return o;}; 'ready'
+js aGo=function(dx){return aS(function(l,p){p.teleportTo(l,(62+dx)*16+8,200,8,0,60);return 'WENT '+dx;});}; 'ready'
+js aFull=function(dx){return aS(function(l,p){var n=0,a=0;for(var x=-4;x<=4;x++)for(var z=-4;z<=4;z++){a++;if(l.getChunkSource().getChunkNow(62+dx+x,z)!=null)n++;}return (n==a?'FULL ':'missing ')+n+' of '+a;});}; 'ready'
+js aOf=function(x,z){return Java.type('thaumcraft.common.world.aura.AuraHandler').getAuraChunk(0,x,z);}; 'ready'
+# the decorated, unfinished chunks with an aura: each gets a base of its own from 1 on
+js aBegin=function(){return aS(function(l,p){aWas={};var n=0,P=Java.type('net.minecraft.world.level.ChunkPos'),S=Java.type('net.minecraft.world.level.chunk.status.ChunkStatus');for(var x=62-30;x<=62+30;x++)for(var z=-30;z<=30;z++){var h=l.getChunkSource().getVisibleChunkIfPresent(P.asLong(x,z)),a=h==null?null:h.getLatestChunk();if(a==null||a.getPersistedStatus().isOrAfter(S.FULL)||!a.getPersistedStatus().isOrAfter(S.FEATURES))continue;var u=aOf(x,z);if(u==null)continue;n++;u.setBase(n);aWas[x+' '+z]=n;}return 'BEGUN '+n;});}; 'ready'
+js aHeld=function(){return aS(function(l,p){var h=0,m=0;for(var k in aWas){var c=k.split(' ');if(l.getChunkSource().getVisibleChunkIfPresent(Java.type('net.minecraft.world.level.ChunkPos').asLong(+c[0],+c[1]))!=null)h++;if(aOf(+c[0],+c[1])!=null)m++;}return 'HELD '+h+' aura in memory '+m;});}; 'ready'
+# what the disk has of them: their last finished step
+js aDisk=function(){return aS(function(l,p){var P=Java.type('net.minecraft.world.level.ChunkPos'),n=0,u=0,by={};for(var k in aWas){var c=k.split(' '),t=l.getChunkSource().chunkMap.read(new P(+c[0],+c[1])).join();if(!t.isPresent())continue;n++;var s=String(t.get().getString('Status'));by[s]=(by[s]||0)+1;if(s!='minecraft:full')u++;}return 'ON DISK '+n+' unfinished '+u+' | '+JSON.stringify(by);});}; 'ready'
+js aDone=function(){return aS(function(l,p){var n=0,g=[],all=[];for(var k in aWas){var c=k.split(' ');if(l.getChunkSource().getChunkNow(+c[0],+c[1])==null)continue;n++;var u=aOf(+c[0],+c[1]),b=u==null?'none':u.getBase();all.push(k+'='+b);if(b!=aWas[k])g.push(k+' had '+aWas[k]+' has '+b);}return 'FINISHED '+n+' without their aura '+g.length+' | '+g.join(', ')+' | all: '+all.join(', ');});}; 'ready'
+expect ^WENT :: aGo(0)
+expect within 400 ^FULL :: aFull(0)
+wait 60
+expect ^BEGUN [1-9] :: aBegin()
+expect ^WENT :: aGo(400)
+# let go: the mod drops the aura it has written
+expect within 400 ^HELD 0 aura in memory 0 :: aHeld()
+expect within 200 ^ON DISK [1-9]\d* unfinished [1-9] :: aDisk()
+reload
+wait 60
+expect ^WENT :: aGo(14)
+expect within 400 ^FULL :: aFull(14)
+expect ^FINISHED [1-9]\d* without their aura 0 :: aDone()
+logabsent NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError

@@ -33,6 +33,30 @@ public final class ChunkNotes1710 {
         return seen;
     }
 
+    /** Takes chunks off its list and has other code of the mod do something there. */
+    public static int build(List<ChunkCoordIntPair> list, World world, IChunkProvider chunks) {
+        int built = 0;
+        for (ChunkCoordIntPair at : new ArrayList<>(list)) {
+            if (!chunks.chunkExists(at.chunkXPos, at.chunkZPos)) continue;
+            list.remove(at);
+            built += house(world, at);
+        }
+        return built;
+    }
+
+    private static int house(World world, ChunkCoordIntPair at) {
+        return 1;
+    }
+
+    /** The same with a lambda. */
+    public static void later(List<ChunkCoordIntPair> list, List<Runnable> jobs, World world, IChunkProvider chunks) {
+        for (ChunkCoordIntPair at : new ArrayList<>(list)) {
+            if (!chunks.chunkExists(at.chunkXPos, at.chunkZPos)) continue;
+            list.remove(at);
+            jobs.add(() -> house(world, at));
+        }
+    }
+
     public static boolean there(IChunkProvider chunks, int x, int z) {
         return chunks.chunkExists(x, z);
     }

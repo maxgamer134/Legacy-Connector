@@ -106,6 +106,10 @@ public class ContainerRepair extends Container {
     }
 
     /** How many of the right-hand items the result uses up (Forge's {@code AnvilUpdateEvent.materialCost}). */
+    public int mcc$materialCost() {
+        return stackSizeToBeUsedInRepair;
+    }
+
     public void mcc$setMaterialCost(int count) {
         stackSizeToBeUsedInRepair = count;
     }
@@ -122,6 +126,11 @@ public class ContainerRepair extends Container {
 
     /** 1.7.10's own rules, step by step as in its bytecode; {@code baseCost} is what earlier work and the enchantments on the result add to the work done now. */
     public void updateRepairOutput() {
+        mcc$repairOutput();
+        if (org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.ANVIL.listed() && org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.ANVIL.active()) org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.ANVIL.fire(this); // coremod place at each of its ends
+    }
+
+    private void mcc$repairOutput() {
         ItemStack input = inputSlots.getStackInSlot(0);
         maximumCost = 0;
         int cost = 0;

@@ -147,7 +147,8 @@ public final class ForgeRegistryWrapper<V> extends ForgeRegistry<V> {
     /** Handles of one registry are equal (mods key maps by registry handle: SuperMartijn642 corelib's {@code Registries.fromUnderlying}; RegisterEvent.getForgeRegistry creates a new handle per call). */
     @Override
     public boolean equals(Object o) {
-        return o instanceof ForgeRegistryWrapper<?> w && w.key.equals(key);
+        // two views of one registry are two registries (a library's four that became one)
+        return o instanceof ForgeRegistryWrapper<?> w && w.key.equals(key) && (view == null || w.view == null || view == w.view);
     }
 
     @Override

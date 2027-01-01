@@ -39,6 +39,20 @@ class OwnLightOpacity1710Test {
         @Override public int getLightOpacity(IBlockAccess world, int x, int y, int z) { return 2; }
     }
 
+    /** A cable that takes light once its tile entity holds foam. */
+    private static class Cable extends legacyconnector.v1_7_10.net.minecraft.block.BlockContainer {
+        int asked;
+        Cable() { super(Material.iron); }
+        @Override public boolean isOpaqueCube() { return false; }
+        @Override public legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntity createNewTileEntity(legacyconnector.v1_7_10.net.minecraft.world.World world, int meta) {
+            return new legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntity();
+        }
+        @Override public int getLightOpacity(IBlockAccess world, int x, int y, int z) {
+            asked++;
+            return 255;
+        }
+    }
+
     private static class Slab extends BlockSlab {
         Slab(boolean full) { super(full, Material.rock); }
         @Override public String func_150002_b(int meta) { return "slab"; }
@@ -59,6 +73,17 @@ class OwnLightOpacity1710Test {
         assertEquals(0, light(new Cube().setLightOpacity(0)));
         assertEquals(15, light(new Cube().setLightOpacity(255)));
         assertEquals(2, light(new ByPlace()));
+    }
+
+    /** Without a world there is no tile entity to look at, so the block is not asked by place; the light engine's question goes past the kept number. */
+    @Test
+    void aBlockWithATileEntityIsAskedAtItsPlaceOnly() {
+        var cable = new Cable();
+        BlockState state = state(cable);
+        assertEquals(0, ((org.kylebeep.legacyconnector.core.PlacedOpacity) state.getBlock()).mcc$opacityByPlace(state) ? 0 : 1);
+        assertEquals(0, light(cable));
+        assertEquals(0, cable.asked);
+        assertFalse(((org.kylebeep.legacyconnector.core.PlacedOpacity) state(new ByPlace()).getBlock()).mcc$opacityByPlace(state(new ByPlace())), "by metadata only");
     }
 
     @Test

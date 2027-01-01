@@ -167,8 +167,12 @@ start() {
   summary=$(sed -n 's/.*LegacyTest SUMMARY: //p' "$kept" | head -n 1)
   result="start $n: $(((done_at - begun) / 1000)).$(printf %03d $(((done_at - begun) % 1000))) s until \"Done\"; runtime ${unpacked:+unpacked in }${unpacked:-kept}; fixture self test: ${summary:-no summary}"
   echo "$result"
-  # for information: the test checks that the mod runs, not each of its checks
-  grep -o 'LegacyTest FAIL .*' "$kept" | sed 's/^/  /' || true
+  if grep -o 'LegacyTest FAIL .*' "$kept" | sed 's/^/  /' >&2 || [[ ! $summary =~ ^[1-9][0-9]*\ passed,\ 0\ failed ]]; then
+    fail "start $n: the fixture's self test did not pass (${summary:-no summary})"
+  fi
+  # the fixture writes a block into land nobody has loaded in both start events, and looks for those of the earlier starts
+  [[ $(grep -c "LegacyTest PASS far land in the [a-z]* event ($((n - 1)) written by earlier starts)" "$kept") == 2 ]] \
+    || fail "start $n: the fixture did not find what it wrote into far land at the $((n - 1)) earlier starts"
 }
 
 prepare "$server"

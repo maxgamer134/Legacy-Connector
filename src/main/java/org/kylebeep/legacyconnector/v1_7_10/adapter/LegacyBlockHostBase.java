@@ -68,6 +68,8 @@ public interface LegacyBlockHostBase {
 
     net.minecraft.world.level.pathfinder.PathType mcc$super$getBlockPathType(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos, @javax.annotation.Nullable net.minecraft.world.entity.Mob mob);
 
+    boolean mcc$super$isPathfindable(BlockState state, net.minecraft.world.level.pathfinder.PathComputationType type);
+
     boolean mcc$super$canBeReplaced(BlockState state, net.minecraft.world.item.context.BlockPlaceContext context);
 
     boolean mcc$super$isFertile(BlockState state, BlockGetter level, BlockPos pos);
@@ -305,6 +307,11 @@ public interface LegacyBlockHostBase {
 
     default BlockState stateForMeta(int meta) {
         return mcc$core().stateForMeta(meta);
+    }
+
+    default boolean opacityByPlace(BlockState state) {
+        LegacyBlockCore c = mcc$core();
+        return c != null && c.opacityByPlace(state);
     }
 
     default boolean dynamicLight() {

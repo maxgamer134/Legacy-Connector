@@ -309,7 +309,7 @@ public final class LegacyDimensions {
         if (id != null) {
             Class<?> cls = id == 1 ? ReplacedEnd.provider() : id == 0 ? ReplacedOverworld.provider() : id == -1 ? ReplacedNether.provider()
                     : DimensionManager.mcc$modDimensions().get(id);
-            if (cls != null) {
+            if (cls != null && !(PLACEHOLDERS.contains(id) && placeholderId(id))) {
                 try {
                     var ctor = Declared.constructor(cls);
                     ctor.setAccessible(true);
@@ -317,7 +317,7 @@ public final class LegacyDimensions {
                     p.setDimension(id);
                     return p;
                 } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
-                    LOG.error("Could not create the world provider {} of dimension {}", cls.getName(), id, e);
+                    if (!placeholderFailed(id, e)) LOG.error("Could not create the world provider {} of dimension {}", cls.getName(), id, e);
                 }
             }
         }
@@ -372,7 +372,7 @@ public final class LegacyDimensions {
                 WorldProvider p = (WorldProvider) ctor.newInstance();
                 sky = p.hasNoSky ? 0.0F : 1.0F;
                 ambient = p.mcc$ambientLight();
-                respawn = p.canRespawnHere() ? 1.0F : 0.0F;
+                respawn = org.kylebeep.legacyconnector.core.worldgen.WorldlessAnswers.yes(p::canRespawnHere) ? 1.0F : 0.0F;
             } catch (ReflectiveOperationException | RuntimeException | LinkageError ex) {
                 // the overworld-like defaults stay, and the dimension (a save may hold its chunks); newProvider asks again when the world opens
                 Throwable cause = ex instanceof java.lang.reflect.InvocationTargetException && ex.getCause() != null ? ex.getCause() : ex;

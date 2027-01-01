@@ -100,6 +100,7 @@ public final class Structures1171 {
 
     /** A structure set per 1.17 configured structure registered in code whose feature has a placement grid (1.17 placed no structure without one). */
     private static void structureSets(Map<String, Supplier<byte[]>> out) {
+        UnregisteredStructures1171.name();
         for (Map.Entry<ResourceLocation, Object> e : WorldgenData1192.recorded(Registries.STRUCTURE).entrySet()) {
             if (!(e.getValue() instanceof ConfiguredStructureFeature1171<?> c)) continue;
             // a structure of a vanilla feature: the world's own sets place that feature (the defaults are for generators that place structures themselves)
@@ -189,12 +190,24 @@ public final class Structures1171 {
     private static final Map<ChunkGenerator, StructureSettings1171> OWN = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
 
     /**
-     * {@code generator.getSettings()}: the settings a mod gave this generator ({@link #setSettings}), else one shared instance (see
-     * {@link StructureSettings1171}).
+     * The settings of the generators of one noise settings object. In 1.16.5 and 1.17.1 such a generator answered {@code noiseSettings.structureSettings()},
+     * so a mod that took its structure out of the map (or wrote another map into the settings) while a level loaded changed the dimensions with these noise
+     * settings and no other. By identity, weak: a server reads its noise settings anew.
+     */
+    private static final Map<net.minecraft.world.level.levelgen.NoiseGeneratorSettings, StructureSettings1171> BY_NOISE =
+            new com.google.common.collect.MapMaker().weakKeys().makeMap();
+
+    /**
+     * {@code generator.getSettings()}: the settings a mod gave this generator ({@link #setSettings}); a noise generator's, one for each noise settings
+     * object, made from the shared ones when first asked for; else the shared instance (see {@link StructureSettings1171}).
      */
     public static StructureSettings1171 settings(ChunkGenerator generator) {
         StructureSettings1171 own = generator == null ? null : OWN.get(generator);
         if (own != null) return own;
+        if (generator instanceof net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator noise) {
+            StructureSettings1171 from = settings((ChunkGenerator) null);
+            return BY_NOISE.computeIfAbsent(noise.generatorSettings().value(), k -> new StructureSettings1171(Optional.ofNullable(from.stronghold()), from.structureConfig));
+        }
         StructureSettings1171 s = shared;
         if (s == null) {
             synchronized (Structures1171.class) {
@@ -218,12 +231,40 @@ public final class Structures1171 {
 
     /**
      * 1.16's and 1.17's {@code ChunkGenerator.createStructures}: a structure feature starts only where the generator's settings give it a grid. A
-     * generator a mod gave its own settings ({@link #setSettings}) places the 1.16/1.17 structures its map has; every other generator places all of them
+     * generator a mod gave its own settings ({@link #setSettings}), or a noise generator whose settings a mod asked for, places the 1.16/1.17 structures
+     * its map has; every other generator places all of them
      * (the shared settings are every generator's, and the layer writes a structure set only for a feature with a grid).
      */
     public static boolean places(ChunkGenerator generator, StructureFeature1171<?> feature) {
         StructureSettings1171 own = generator == null ? null : OWN.get(generator);
+        if (own == null && generator instanceof net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator noise) own = BY_NOISE.get(noise.generatorSettings().value());
         return own == null || own.structureConfig == null || own.structureConfig.get(feature) != null;
+    }
+
+    /** A grid a mod's code gave a vanilla feature; {@code everywhere}: its {@code getConfig} answers it, whatever a dimension's settings hold. */
+    public record CodeGrid(StructureFeatureConfiguration1171 grid, boolean everywhere) {}
+
+    /**
+     * The vanilla features a mod's code spaced otherwise than 1.16.5 and 1.17.1 did, by 1.16 name ({@code minecraft:village}), read the way the old
+     * {@code ChunkGenerator.createStructures} read them ({@code settings.getConfig(feature)}, its numbers through the grid's own methods): a grid
+     * written into the built-in noise settings before a world exists, or one a mixin of {@code getConfig} answers for every dimension.
+     */
+    public static Map<String, CodeGrid> vanillaGrids() {
+        if (shared == null && !hostsStructureSettings(org.kylebeep.legacyconnector.core.flags.Flags.FORGE1201_SOURCES.get(""))) return Map.of();
+        StructureSettings1171 settings = settings((ChunkGenerator) null);
+        if (settings.structureConfig == null) return Map.of();
+        Map<String, CodeGrid> out = new java.util.LinkedHashMap<>();
+        StructureSettings1171.VANILLA.forEach((feature, game) -> {
+            StructureFeatureConfiguration1171 grid = settings.getConfig(feature);
+            if (grid == null || grid.spacing() == game.spacing() && grid.separation() == game.separation() && grid.salt() == game.salt()) return;
+            out.put("minecraft:" + ((VanillaStructureFeature1171) feature).viewName(), new CodeGrid(grid, grid != settings.structureConfig.get(feature)));
+        });
+        return out;
+    }
+
+    /** Whether a mod of a version with structure settings in code (1.16 to 1.18.1) is hosted ({@code id=version,...}). */
+    static boolean hostsStructureSettings(String sources) {
+        return sources.contains("=1.16") || sources.contains("=1.17") || sources.contains("=1.18");
     }
 
     private static volatile net.minecraft.world.level.levelgen.NoiseGeneratorSettings bootstrapSettings;
@@ -273,6 +314,7 @@ public final class Structures1171 {
     /** The biome loads for another world: what mods did to it for the last one is asked again. */
     public static void loadsAgain(ResourceLocation biome) {
         for (Set<ResourceLocation> s : TAKEN_OUT.values()) s.remove(biome);
+        UnregisteredStructures1171.loadsAgain(biome);
         Set<StructureFeature1171<?>> added = LOADED.remove(biome);
         if (added != null) for (StructureFeature1171<?> f : added) if (BIOMES.get(f) != null) BIOMES.get(f).remove(biome);
         RESOLVED.clear();
@@ -286,6 +328,7 @@ public final class Structures1171 {
             org.kylebeep.legacyconnector.v1_16_5.world.BiomeStarts1165.change(vanilla, biome, in);
             return;
         }
+        UnregisteredStructures1171.inBiome(c, biome, in);
         if (in) {
             if (BIOMES.computeIfAbsent(f, k -> ConcurrentHashMap.newKeySet()).add(biome)) LOADED.computeIfAbsent(biome, k -> ConcurrentHashMap.newKeySet()).add(f);
             Set<ResourceLocation> out = TAKEN_OUT.get(c);
@@ -319,6 +362,7 @@ public final class Structures1171 {
             org.kylebeep.legacyconnector.v1_16_5.world.StructureFeatures1165.addBiome(vanilla, biome);
             return;
         }
+        UnregisteredStructures1171.inBiome(c, biome, true);
         BIOMES.computeIfAbsent(f, k -> ConcurrentHashMap.newKeySet()).add(biome);
         RESOLVED.clear();
     }
@@ -329,7 +373,6 @@ public final class Structures1171 {
      * {@code <mod>:has_structure/<name>}, the name of the configured structure).
      */
     static HolderSet<Biome> biomes(StructureFeature1171<?> feature, ConfiguredStructureFeature1171<?> structure) {
-        Set<ResourceLocation> ids = BIOMES.get(feature);
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server == null) return null;
         RegistryAccess access = server.registryAccess();
@@ -346,6 +389,7 @@ public final class Structures1171 {
         HolderSet<Biome> known = RESOLVED.get(structure);
         if (known != null) return known;
         ResourceLocation key = access.registryOrThrow(Registries.STRUCTURE).getKey(structure);
+        Set<ResourceLocation> ids = UnregisteredStructures1171.biomes(key, BIOMES.get(feature));
         java.util.Optional<HolderSet.Named<Biome>> started = key == null ? java.util.Optional.empty()
                 : registry.getTag(net.minecraft.tags.TagKey.create(Registries.BIOME, key.withPrefix("has_structure/")));
         if (ids == null && started.isEmpty()) return null;
@@ -384,7 +428,8 @@ public final class Structures1171 {
 
     /**
      * 1.17's {@code JigsawPlacement.addPieces(registries, config, factory, generator, templates, pos, pieces, random, expansionHack, project, level)}: the
-     * 1.18.2 assembly in the generation context of the start being generated; the pieces go to the start (or the accessor given).
+     * 1.18.2 assembly in the generation context of the start being generated, without 1.18's question for the biome at the start piece (the feature asked its
+     * biome before); the pieces go to the start (or the accessor given).
      */
     public static void addPieces(RegistryAccess registries, JigsawConfiguration1182 config, JigsawPlacement1182.PieceFactory factory, ChunkGenerator generator,
             StructureTemplateManager templates, BlockPos pos, StructurePieceAccessor pieces, Random random, boolean expansionHack, boolean projectToHeightmap,
@@ -400,7 +445,8 @@ public final class Structures1171 {
         PieceGeneratorSupplier1182.Context<JigsawConfiguration1182> jigsaw = new PieceGeneratorSupplier1182.Context<>(context.chunkGenerator(),
                 context.biomeSource(), context.seed(), context.chunkPos(), config, context.heightAccessor(), context.validBiome(), context.structureManager(),
                 context.registryAccess(), context.generation());
-        Optional<PieceGenerator1182<JigsawConfiguration1182>> made = JigsawPlacement1182.addPieces(jigsaw, factory, pos, expansionHack, projectToHeightmap);
+        Optional<PieceGenerator1182<JigsawConfiguration1182>> made = JigsawPlacement1182.addPieces(jigsaw, factory, pos, expansionHack, projectToHeightmap,
+                false);
         if (made.isEmpty()) return;
         StructurePiecesBuilder builder = new StructurePiecesBuilder();
         made.get().generatePieces(builder, null);

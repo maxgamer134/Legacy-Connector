@@ -97,4 +97,16 @@ class LegacyItemStackCodecTest {
         assertTrue(LegacyItemStackCodec.legacyCodec().encodeStart(JsonOps.INSTANCE, ItemStack.EMPTY).isSuccess());
         assertTrue(LegacyItemStackCodec.legacyCodec().parse(JsonOps.INSTANCE, JsonParser.parseString("{\"id\":\"nomod:gone\",\"Count\":1}")).isError());
     }
+
+    /** Under the registry's default name it would be saved as air, over what the mod had there. */
+    @Test
+    void anItemNeverRegisteredIsAnErrorToWrite() throws Exception {
+        var open = org.kylebeep.legacyconnector.util.OpenItemRegistry.open();
+        var never = new net.minecraft.world.item.Item(new net.minecraft.world.item.Item.Properties());
+        open.restore();
+        ItemStack s = new ItemStack(never, 2);
+        assertTrue(LegacyItemStackCodec.legacyCodec().encodeStart(NbtOps.INSTANCE, s).result().isEmpty());
+        s.set(DataComponents.MAX_STACK_SIZE, 16);
+        assertTrue(LegacyItemStackCodec.legacyCodec().encodeStart(NbtOps.INSTANCE, s).result().isEmpty());
+    }
 }

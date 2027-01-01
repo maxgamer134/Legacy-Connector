@@ -13,6 +13,11 @@ import org.kylebeep.legacyconnector.v1_12_2.bridge.StatesBridge1122;
  * subclass is hosted: it falls, lands, drops and hurts by 1.12.2's rules here.
  */
 public class EntityFallingBlock extends Entity {
+    protected static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos> ORIGIN = org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.of(6,
+            legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.BLOCK_POS, EntityFallingBlock.class, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.ORIGIN,
+            e -> e.getOrigin(),
+            (e, pos) -> e.setOrigin(pos));
+
     @Deprecated
     public int fallTime;
     @Deprecated

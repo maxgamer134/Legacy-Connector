@@ -26,6 +26,11 @@ public class SoundEventAccessor implements ISoundEventAccessor<Sound> {
         return modern == null ? null : new SoundEventAccessor(location, modern);
     }
 
+    /** The game's sound event behind this view; one without sounds, with the subtitle alone, for a mod's own. */
+    public net.minecraft.client.sounds.WeighedSoundEvents mcc$modern(net.minecraft.resources.ResourceLocation id) {
+        return modern != null ? modern : new net.minecraft.client.sounds.WeighedSoundEvents(id, null);
+    }
+
     @Override
     public int getWeight() {
         if (modern != null) return modern.getWeight();

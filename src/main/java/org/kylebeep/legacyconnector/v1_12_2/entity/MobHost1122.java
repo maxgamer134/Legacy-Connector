@@ -362,6 +362,14 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, org.ky
         }
     }
 
+    /** The modern update walks to the target the mob's fields name: its own setPositionAndRotationDirect may only write them, without a super call. */
+    @Override
+    public void mcc$walkToOwnTarget() {
+        if (!(legacy instanceof EntityLiving l) || l.mcc$interpolationSteps <= 0 || !HookState1122.customLerp(legacy)) return;
+        double[] to = l.mcc$interpolationTarget;
+        super.lerpTo(to[0], to[1], to[2], (float) to[3], (float) to[4], l.mcc$interpolationSteps--);
+    }
+
     @Override
     public void mcc$superAiStep() {
         super.aiStep();

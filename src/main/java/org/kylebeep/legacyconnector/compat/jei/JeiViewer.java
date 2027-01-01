@@ -22,15 +22,21 @@ final class JeiViewer implements NeiViewer {
     private final IJeiRuntime runtime;
     /** The category of a handler that has recipes, null for the others. */
     private final Function<TemplateRecipeHandler, RecipeType<?>> categoryOf;
+    /** The categories of the handlers by their key names. */
+    private final java.util.function.Supplier<java.util.Map<String, RecipeType<?>>> handled;
+    /** Those that were taken out of NEI's lists. */
+    private final Set<String> away = new HashSet<>();
     /** Hidden besides what NEI's plugins hide. */
     private final List<ItemStack> alwaysHidden;
     /** What the last hiding took out of JEI's list: put back before the next one. */
     private List<ItemStack> gone = List.of();
     private Method mouseOver;
 
-    JeiViewer(IJeiRuntime runtime, Function<TemplateRecipeHandler, RecipeType<?>> categoryOf, List<ItemStack> alwaysHidden) {
+    JeiViewer(IJeiRuntime runtime, Function<TemplateRecipeHandler, RecipeType<?>> categoryOf,
+            java.util.function.Supplier<java.util.Map<String, RecipeType<?>>> handled, List<ItemStack> alwaysHidden) {
         this.runtime = runtime;
         this.categoryOf = categoryOf;
+        this.handled = handled;
         this.alwaysHidden = alwaysHidden;
         try {
             // the API only tells of an ingredient under the mouse, NEI's panel counted the gaps between its slots too
@@ -70,6 +76,28 @@ final class JeiViewer implements NeiViewer {
         return overlay.getIngredientUnderMouse().isPresent();
     }
 
+    /** JEI answers for the mouse as it is now. */
+    @Override
+    public ItemStack listItem(int x, int y) {
+        return overList(x, y) ? runtime.getIngredientListOverlay().getIngredientUnderMouse(VanillaTypes.ITEM_STACK) : null;
+    }
+
+    private static boolean noSwitch;
+
+    /** JEI's own switch (Ctrl+O), which its API does not name; on where it is not found. */
+    @Override
+    public boolean listOn() {
+        if (noSwitch) return true;
+        try {
+            Object state = Class.forName("mezz.jei.common.Internal").getMethod("getClientToggleState").invoke(null);
+            return (Boolean) Class.forName("mezz.jei.common.config.IClientToggleState").getMethod("isOverlayEnabled").invoke(state);
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            noSwitch = true;
+            org.slf4j.LoggerFactory.getLogger("LegacyConnector/NEI").debug("JEI does not say whether its list is on: {}", e.toString());
+            return true;
+        }
+    }
+
     @Override
     public boolean open(List<TemplateRecipeHandler> handlers, String vanilla, boolean probe) {
         List<RecipeType<?>> types = new ArrayList<>();
@@ -89,6 +117,19 @@ final class JeiViewer implements NeiViewer {
         if (types.isEmpty()) return false;
         if (!probe) runtime.getRecipesGui().showTypes(types);
         return true;
+    }
+
+    /** JEI cannot take a new category while it is up: a handler that comes later than JEI is shown after its next start. */
+    @Override
+    public void refreshHandlers() {
+        Set<String> there = NeiBridge.handlerKeys();
+        handled.get().forEach((key, type) -> {
+            if (there.contains(key)) {
+                if (away.remove(key)) runtime.getRecipeManager().unhideRecipeCategory(type);
+            } else if (away.add(key)) {
+                runtime.getRecipeManager().hideRecipeCategory(type);
+            }
+        });
     }
 
     @Override

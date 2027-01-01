@@ -63,13 +63,7 @@ public class Potion {
     protected Potion(int id, boolean isBadEffect, int liquidColor) {
         if (id >= 0 && id < potionTypes.length && potionTypes[id] != null) {
             // 1.7.10 let the later mod overwrite the slot (and checkers such as DragonAPI's then aborted the game); a free id keeps both
-            int free = Math.max(potionTypes.length, 32);
-            for (int i = 32; i < potionTypes.length; i++) {
-                if (potionTypes[i] == null) {
-                    free = i;
-                    break;
-                }
-            }
+            int free = mcc$firstFreeId();
             org.slf4j.LoggerFactory.getLogger("LegacyConnector/Potions").warn(
                     "Potion id {} of {} is already used by {}; using {} instead (change one of the ids in the mods' configs)", id,
                     getClass().getName(), potionTypes[id].getClass().getName(), free);
@@ -89,7 +83,7 @@ public class Potion {
 
     /**
      * The 1.8-style constructor ({@code new Potion(name, bad, color)}) that backports and 1.7.10 forks with named effects call: the potion has no
-     * numeric id of its own, so it takes the first free slot from 32 up (the array grows as needed).
+     * numeric id of its own, so it takes a free slot from 128 up (the array grows as needed).
      */
     protected Potion(legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation name, boolean isBadEffect, int liquidColor) {
         this(mcc$firstFreeId(), isBadEffect, liquidColor);
@@ -105,7 +99,7 @@ public class Potion {
 
     /**
      * A 1.7.10 potion standing for a modern effect no 1.7.10 mod made (another legacy version's mod potion seen by 1.7.10 code), with a free
-     * id from 32 up; {@code PotionBridge.standInId} binds the id to that effect, nothing is registered.
+     * id from 128 up; {@code PotionBridge.standInId} binds the id to that effect, nothing is registered.
      */
     public static Potion mcc$standIn(net.minecraft.world.effect.MobEffect effect) {
         Potion p = new Potion(mcc$firstFreeId(), effect.getCategory() == net.minecraft.world.effect.MobEffectCategory.HARMFUL, effect.getColor()) {
@@ -118,9 +112,17 @@ public class Potion {
         return p;
     }
 
+    /**
+     * An id no mod's config names and none finds by looking for the first free slot: a low one moved the next mod whose config asks for it, and so on
+     * through the pack. Mods refuse or warn about ids above 127, so configs leave those out; a table without them grows.
+     */
     private static int mcc$firstFreeId() {
-        for (int i = 32; i < potionTypes.length; i++) if (potionTypes[i] == null) return i;
-        return Math.max(potionTypes.length, 32);
+        return mcc$firstFreeId(potionTypes);
+    }
+
+    static int mcc$firstFreeId(Potion[] potionTypes) {
+        for (int i = potionTypes.length - 1; i >= 128; i--) if (potionTypes[i] == null) return i;
+        return Math.max(potionTypes.length, 128);
     }
 
     public int getId() {

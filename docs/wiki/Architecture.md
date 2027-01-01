@@ -102,11 +102,15 @@ and isolated (today: the DragonAPI crafting/smelting hooks in `CoremodHooks`).
   `xyz.wagyourtail.jvmdg.j21.stub.java_base.J_U_List`, e.g. GTNH builds) without its runtime: `JvmDowngraderStubs` turns each stub call
   (and method reference) back into the Java 21 method it replaced (the stub's package letters and class name name the JDK class; an
   instance method's receiver is the stub's first argument), before absent classes are stubbed out.
+- Names of the game's classes (1.7.2 to 1.12.2 mods, `GameClassNames` and the runtime's `LegacyClassNames`): `getName`, `getSimpleName`, `getCanonicalName` and `toString` of a class of the
+  game answer the name the old version had, the constants a mod compares them with are the old names too, and a lookup by such a name finds the shim's class. Relocated names from
+  older saves and configs are read as the old ones. Not covered: names put together by `"" + clazz` or `Object.toString`, files a mod reads itself, classes that work on byte code (they get the
+  real names), and mods for 1.6.4 and older.
 - Access transformers: the shim is public and non-final throughout, as mods compiled against AT-widened Minecraft.
 - What a 1.12.2 or older jar carries beside its own classes: a jar under `lib/`, `libs/` or `libraries/` is unpacked into the mod and stays a file. Of a
   multi-release jar (`Multi-Release: true` in its manifest) the copy under `META-INF/versions/N/` with the highest N up to the running Java is the class, as Java itself picks it; without the
   line those copies are files only. Of a bundled library the game ships too (Guava, Gson, Netty, commons, ...) the game's copy is used, and only classes that copy lacks and the mod
-  names are kept, in a package of the jar's own (`legacyconnector_extra/<mod>/`), because two modules cannot share a package. Classes of a mod in `net.minecraft` or Forge packages move there
+  names are kept (all of them from a jar that adds classes to the library without having it: another jar may name them), in a package of the jar's own (`legacyconnector_extra/<mod>/`), because two modules cannot share a package. Classes of a mod in `net.minecraft` or Forge packages move there
   too, and every jar of the set that names one finds it.
 - FML's Scala language adapter (`object` mods) and the libraries 1.7.10 shipped: Scala 2.11, Trove, vecmath.
 - The release contains no jar inside the jar. The runtime mod, the legacy libraries and the coremod API jars are stored as plain entries with an

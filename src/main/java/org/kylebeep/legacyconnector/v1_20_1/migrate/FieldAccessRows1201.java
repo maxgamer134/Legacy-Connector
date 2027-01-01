@@ -43,6 +43,9 @@ public final class FieldAccessRows1201 {
             new String[] {"fabric-1.20.1", "org.kylebeep.legacyconnector.fabric.v1_20_1."},
             new String[] {"1.20.1", "org.kylebeep.legacyconnector.v1_20_1.migrate."});
 
+    /** The last stage whose Forge had {@code ForgeRegistryEntry}; its members are rows on {@code Object}. */
+    static final int LAST_REGISTRY_ENTRIES = stageOf("1.18.2");
+
     /** A field's helpers: class and method names, and the method descriptor when the row gives one (null: by name and argument count). */
     record Row(String owner, String getterClass, String getter, String getterDesc, String setterClass, String setter, String setterDesc, String oldType) {
         Row(String owner, String getterClass, String getter, String getterDesc, String setterClass, String setter, String setterDesc) {
@@ -95,10 +98,27 @@ public final class FieldAccessRows1201 {
     /** The helper package of {@code mc-fields.tsv} rows of every stage: the last stage's ({@code Mc1201Tables.HELPER_PACKAGE}). */
     static final String FIELD_HELPERS = "org.kylebeep.legacyconnector.v1_20_1.migrate.";
 
-    /** Fields that kept their erased type while their elements changed: the type says nothing, the caller's version decides (the loader's {@code Mixin1201.REKEYED_FIELDS}). */
+    /** Fields that kept their erased type while their elements changed: the type says nothing, the caller's version decides (the loader's {@code Mixin1201.REKEYED_FIELDS}).
+     * Also fields 1.21.1 kept but no longer reads ({@code DimensionSpecialEffects.EFFECTS}): what a mod puts there must reach what the game asks now. */
     static final java.util.Set<String> REKEYED = java.util.Set.of("net/minecraft/server/level/ChunkMap$TrackedEntity.seenBy",
             "net/minecraft/client/renderer/MultiBufferSource$BufferSource.fixedBuffers",
-            "net/minecraft/world/item/HoeItem.TILLABLES"); // block to state up to 1.16.5; its accessors go by the mc-fields and $put$ rows
+            "net/minecraft/world/item/HoeItem.TILLABLES", // block to state up to 1.16.5; its accessors go by the mc-fields and $put$ rows
+            "net/minecraft/client/renderer/DimensionSpecialEffects.EFFECTS",
+            "net/minecraft/client/color/block/BlockColors.blockColors",
+            "net/minecraft/client/color/item/ItemColors.itemColors",
+            "net/minecraft/client/gui/screens/recipebook/RecipeCollection.recipes",
+            "net/minecraft/client/gui/screens/recipebook/RecipeCollection.craftable",
+            "net/minecraft/client/gui/screens/recipebook/RecipeCollection.fitsDimensions",
+            "net/minecraft/client/gui/screens/recipebook/RecipeCollection.known",
+            "net/minecraft/client/renderer/entity/EntityRenderDispatcher.renderers",
+            "net/minecraft/client/renderer/entity/EntityRenderDispatcher.playerRenderers",
+            "net/minecraft/client/renderer/texture/TextureAtlas.animatedTextures",
+            "net/minecraft/client/gui/components/ChatComponent.trimmedMessages",
+            "net/minecraft/client/resources/model/ModelManager.bakedRegistry",
+            "net/minecraft/client/resources/model/ModelBakery.topLevelModels",
+            "net/minecraft/world/entity/LivingEntity.activeEffects",
+            "net/minecraft/world/entity/ai/attributes/AttributeSupplier.instances",
+            "net/minecraft/world/level/biome/BiomeGenerationSettings.features");
 
     private static volatile Map<String, Row[]> rows;
     private static final Map<String, java.util.Optional<Accessor>> ACCESSORS = new java.util.concurrent.ConcurrentHashMap<>();
@@ -112,6 +132,16 @@ public final class FieldAccessRows1201 {
      */
     public static Accessor find(Class<?> owner, String name) {
         return find(owner, name, callerStage());
+    }
+
+    /** The accessor of a public field of {@code ForgeRegistryEntry} ({@code delegate}), looked up on a class that extended it in the caller's version; else null. */
+    public static Accessor ofRegistryEntry(Class<?> owner, String name) {
+        int stage = callerStage();
+        if (stage > LAST_REGISTRY_ENTRIES || !rows().containsKey("java/lang/Object." + name)
+                || !org.kylebeep.legacyconnector.v1_18_2.migrate.RegistryEntryClasses1182.isEntry(owner)) return null;
+        String key = "java/lang/Object." + name;
+        Row row = rows().get(key)[LAST_REGISTRY_ENTRIES];
+        return row == null ? null : ACCESSORS.computeIfAbsent(key, k -> java.util.Optional.ofNullable(accessor(key, row))).orElse(null);
     }
 
     static Accessor find(Class<?> owner, String name, int fromStage) {
@@ -156,9 +186,10 @@ public final class FieldAccessRows1201 {
         for (int stage = fromStage; stage < staged.length; stage++) {
             Row row = staged[stage];
             if (row == null) continue;
-            if (row.getter == null || row.oldType == null || row.oldType.length() == 1 || !REKEYED.contains(key) && fits(real.getType(), row.oldType)) return null;
+            // a REKEYED field's type says nothing (and the row of a static field, from mc-fields.tsv, carries none)
+            if (row.getter == null || !REKEYED.contains(key) && (row.oldType == null || row.oldType.length() == 1 || fits(real.getType(), row.oldType))) return null;
             // loot lists that were arrays: Early1201.fieldGet/fieldSet convert those on the real field, by what the calling mod's Forge had there
-            if (row.oldType.startsWith("[") && real.getType() == List.class && row.owner.startsWith("net/minecraft/world/level/storage/loot/")) return null;
+            if (row.oldType != null && row.oldType.startsWith("[") && real.getType() == List.class && row.owner.startsWith("net/minecraft/world/level/storage/loot/")) return null;
             Accessor a = ACCESSORS.computeIfAbsent(key + "#" + stage, k -> java.util.Optional.ofNullable(accessor(key, row))).orElse(null);
             return a == null || a.getter() == null ? null : a;
         }
@@ -176,7 +207,7 @@ public final class FieldAccessRows1201 {
     }
 
     /** The class, its super classes, then the interfaces of all of them (a 1.16 class that became an interface plus an implementation keeps its row on the interface). */
-    private static List<Class<?>> withSupers(Class<?> owner) {
+    static List<Class<?>> withSupers(Class<?> owner) {
         List<Class<?>> out = new java.util.ArrayList<>();
         for (Class<?> c = owner; c != null && c != Object.class; c = c.getSuperclass()) out.add(c);
         for (int i = 0; i < out.size(); i++) {
@@ -288,6 +319,7 @@ public final class FieldAccessRows1201 {
     static Map<String, Row[]> rows() {
         Map<String, Row[]> r = rows;
         if (r != null) return r;
+        int unread = unread();
         Map<String, Row[]> map = new HashMap<>();
         for (int i = 0; i < STAGES.size(); i++) {
             String[] stage = STAGES.get(i);
@@ -313,7 +345,7 @@ public final class FieldAccessRows1201 {
                         REKEYED.contains(key) ? p[2] : null);
             }
         }
-        rows = map;
+        if (unread == unread()) rows = map;
         return map;
     }
 
@@ -322,19 +354,41 @@ public final class FieldAccessRows1201 {
         return name.contains("/") ? name.replace('/', '.') : stagePackage + name;
     }
 
-    private static List<String[]> table(String dir, String file) {
-        List<String[]> out = new java.util.ArrayList<>();
+    /** How many reads of a table have failed so far: rows gathered while this grew are not whole and are not kept. */
+    private static final java.util.concurrent.atomic.AtomicInteger UNREAD = new java.util.concurrent.atomic.AtomicInteger();
+    private static final java.util.Set<String> TOLD = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    static int unread() {
+        return UNREAD.get();
+    }
+
+    static List<String[]> table(String dir, String file) {
+        return table(FieldAccessRows1201.class.getClassLoader(), dir, file);
+    }
+
+    /** The rows of a table; none when the stage has no such table. One that is there and cannot be read is reported and counted in {@link #unread}. */
+    static List<String[]> table(ClassLoader loader, String dir, String file) {
         // the runtime's own copy first (the shipped runtime cannot see the loader's tables), the loader's tables on a development classpath
-        InputStream own = FieldAccessRows1201.class.getClassLoader().getResourceAsStream("legacyconnector/access-rows/" + dir + "/" + file);
-        try (InputStream in = own != null ? own : FieldAccessRows1201.class.getClassLoader().getResourceAsStream("legacyconnector/forward/" + dir + "/" + file)) {
-            if (in == null) return out;
-            for (String l : new String(in.readAllBytes(), StandardCharsets.UTF_8).split("\\R")) {
-                if (l.isBlank() || l.startsWith("#")) continue;
-                out.add(l.split("\t"));
+        for (String folder : new String[] {"legacyconnector/access-rows/", "legacyconnector/forward/"}) {
+            String path = folder + dir + "/" + file;
+            try (InputStream in = loader.getResourceAsStream(path)) {
+                if (in == null) {
+                    if (loader.getResource(path) == null) continue;
+                    throw new IOException("the file is there but cannot be opened");
+                }
+                List<String[]> out = new java.util.ArrayList<>();
+                for (String l : new String(in.readAllBytes(), StandardCharsets.UTF_8).split("\\R")) {
+                    if (l.isBlank() || l.startsWith("#")) continue;
+                    out.add(l.split("\t"));
+                }
+                return out;
+            } catch (IOException e) {
+                UNREAD.incrementAndGet();
+                if (TOLD.add(path)) org.slf4j.LoggerFactory.getLogger("LegacyConnector/AccessRows")
+                        .error("The table {} could not be read; old names it lists are not found until it can be", path, e);
+                return List.of();
             }
-        } catch (IOException e) {
-            // no table: no rows from it
         }
-        return out;
+        return List.of();
     }
 }

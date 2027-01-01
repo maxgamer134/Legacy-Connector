@@ -6,7 +6,8 @@ import org.kylebeep.legacyconnector.v1_7_10.client.RenderContext;
 
 /**
  * 1.12.2's container screen that lists the player's active effects to the left of the GUI (the survival and creative inventories and the
- * mods' inventory screens extend it). The modern game no longer moves the GUI right for them: the list is drawn where there is room.
+ * mods' inventory screens extend it). The GUI moves right for them unless a mod cancels {@code PotionShiftEvent}; the survival inventory then goes back to
+ * where its recipe book leaves it.
  */
 public abstract class InventoryEffectRenderer extends GuiContainer {
     protected boolean hasActivePotionEffects;
@@ -25,7 +26,9 @@ public abstract class InventoryEffectRenderer extends GuiContainer {
         var player = net.minecraft.client.Minecraft.getInstance().player;
         boolean visible = false;
         if (player != null) for (var e : player.getActiveEffects()) if (e.isVisible()) visible = true;
-        guiLeft = (width - xSize) / 2;
+        boolean stays = !visible || legacyconnector.v1_12_2.net.minecraftforge.common.MinecraftForge.EVENT_BUS
+                .post(new legacyconnector.v1_12_2.net.minecraftforge.client.event.GuiScreenEvent.PotionShiftEvent(this));
+        guiLeft = stays ? (width - xSize) / 2 : 160 + (width - xSize - 200) / 2;
         hasActivePotionEffects = visible;
     }
 

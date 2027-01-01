@@ -21,7 +21,8 @@ import net.minecraft.world.item.ItemStack;
  * <p>
  * Reading takes both forms (the old one when the map has {@code Count} or {@code tag}). Writing gives the old one, which the mod may look into; a stack with
  * something the old form has no place for (a newer mod's component) gets 1.21.1's {@code components} beside it, and is read from them with the old
- * {@code Count} and {@code tag} as they are then. An empty stack is allowed both ways, as 1.20.1 allowed air.
+ * {@code Count} and {@code tag} as they are then. An empty stack is allowed both ways, as 1.20.1 allowed air. An item
+ * that was never registered is an error to write, as it was: under the name of air it would replace what the mod had saved before.
  */
 public final class LegacyItemStackCodec {
     private LegacyItemStackCodec() {}
@@ -45,6 +46,9 @@ public final class LegacyItemStackCodec {
         private static final Codec<ItemStack> CODEC = Codec.of(new Encoder<>() {
             @Override
             public <T> DataResult<T> encode(ItemStack stack, DynamicOps<T> ops, T prefix) {
+                // only here: the game saves chunks, memories and villagers by the registries' own codec, where one error would cost all the rest
+                if (!stack.isEmpty() && BuiltInRegistries.ITEM.getResourceKey(stack.getItem()).isEmpty())
+                    return DataResult.error(() -> "Unregistered item " + stack.getItem().getClass().getName());
                 DataResult<T> old = WRITTEN.encode(stack, ops, prefix);
                 if (stack.isEmpty() || ItemStack.isSameItemSameComponents(stack, stack(stack.getItem(), 1, tag(stack)))) return old;
                 DynamicOps<T> today = withRegistries(ops);
@@ -54,6 +58,12 @@ public final class LegacyItemStackCodec {
         }, new Decoder<>() {
             @Override
             public <T> DataResult<Pair<ItemStack, T>> decode(DynamicOps<T> ops, T input) {
+                // today's keys beside the old ones, or written for a mod of 1.12.2 or older; ItemStack.of reads the number as a byte, this codec did not
+                if (input instanceof CompoundTag c && c.contains("Count")
+                        && (c.contains("count") || c.contains("Damage") || c.contains("components") && c.getInt("Count") <= Byte.MAX_VALUE)) {
+                    ItemStack whole = ItemStackNbt.of(c);
+                    if (!whole.isEmpty()) return DataResult.success(Pair.of(whole, input));
+                }
                 boolean old = ops.getMap(input).result().map(m -> m.get("Count") != null || m.get("tag") != null).orElse(false);
                 if (!old) return ItemStack.OPTIONAL_CODEC.decode(ops, input);
                 DataResult<Pair<ItemStack, T>> read = OLD.decode(ops, input);

@@ -40,6 +40,21 @@ class EnchantmentIdsTest {
         return EnchantmentIds.assign(List.of(e)).now().get(e.former()).toString();
     }
 
+    /** CoFH Core's enchantments were Thermal Expansion's or Redstone Arsenal's in the starts that listed one of these first. */
+    @Test
+    void theIdsOfAFormerOwnerLeadToTheEnchantment() {
+        Unnamed core = old("CoFHCore", "enchantment.enchant.cofh.holding", Map.of()), other = old("Expansion", "enchantment.enchant.cofh.holding", Map.of());
+        Unnamed taken = old("Expansion", "enchantment.taken", Map.of()), wanted = old("CoFHCore", "enchantment.wanted", Map.of());
+        var ids = EnchantmentIds.assign(List.of(core, taken, wanted));
+        var all = EnchantmentIds.withFormerOwners(ids, Map.of(core.former(), List.of(other), wanted.former(), List.of(old("Expansion", "enchantment.taken", Map.of()))));
+        assertEquals(ids.now(), all.now());
+        assertEquals("cofhcore:holding", all.current(other.former()).toString());
+        assertEquals("cofhcore:holding", all.current(ResourceLocation.parse("expansion:cofh_holding")).toString(), "the id of those starts");
+        assertEquals("expansion:taken", all.current(taken.former()).toString(), "another enchantment keeps its own id");
+        var twice = EnchantmentIds.withFormerOwners(ids, Map.of(core.former(), List.of(other), wanted.former(), List.of(other)));
+        assertEquals(other.former(), twice.current(other.former()), "two could have had it: it leads to neither");
+    }
+
     @Test
     void namedInEnglish() {
         assertEquals("chromaticraft:area_strike", id(old("ChromatiCraft", "enchantment.chroma.weaponaoe", Map.of("enchantment.chroma.weaponaoe", "Area Strike"))));

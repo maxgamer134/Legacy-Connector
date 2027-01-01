@@ -33,6 +33,8 @@ import org.objectweb.asm.tree.MethodNode;
  * <p>The added methods keep the transformer's bodies. Their reads and writes of an added field go to the run time's {@code CoremodFields} (over {@code CoremodState}) instead of a field
  * of the shim object: shim views of a game object are not all stable (a chunk view is made per lookup), the state is kept per game object.
  *
+ * <p>An annotation a transformer put on the class goes on the mixin; Mixin copies it to the shim class.
+ *
  * <p>A class that got added methods but no interface gets a mixin with just those methods, in the jar of the transformer that added them (see
  * {@code mixin}). Limits: static members and constructors are not added (no local example: tools/dev/agent-tasks/coremod-structural-additions.md); a class whose
  * additions include an interface that no jar with mods owns is left alone.
@@ -47,6 +49,13 @@ public final class CoremodAdditionMixins {
     private static final Map<String, List<CoremodHookScan.Change>> CHANGES = new ConcurrentHashMap<>();
 
     private CoremodAdditionMixins() {}
+
+    /** Changes of Forge's own classes: only code at the start and the returns of their methods is taken. */
+    private static final Map<String, List<CoremodHookScan.Change>> FORGE_CHANGES = new ConcurrentHashMap<>();
+
+    static void recordForge(String mc, List<CoremodHookScan.Change> changes) {
+        FORGE_CHANGES.put(mc, List.copyOf(changes));
+    }
 
     static void record(String mc, List<CoremodHookScan.Change> changes) {
         INTERFACE_ADDED.clear();
@@ -107,6 +116,7 @@ public final class CoremodAdditionMixins {
     public static void clear() {
         INTERFACE_ADDED.clear();
         CHANGES.clear();
+        FORGE_CHANGES.clear();
         CoremodAddedFields.clear();
     }
 
@@ -125,12 +135,12 @@ public final class CoremodAdditionMixins {
      */
     static int addTo(LegacyJar jar, Map<String, byte[]> classes, ShimIndex shim) {
         List<CoremodHookScan.Change> changes = CHANGES.get(jar.version.id());
-        if (changes == null || !jar.hasMods() && jar.containerMod == null) return 0;
+        if (changes == null && !FORGE_CHANGES.containsKey(jar.version.id()) || !jar.hasMods() && jar.containerMod == null) return 0;
         Map<String, ClassNode> mixins = new LinkedHashMap<>();
         Set<String> done = new HashSet<>();
         McpMappings mappings = McpMappings.forVersion(jar.version);
-        for (CoremodHookScan.Change c : changes) {
-            ClassNode mixin;
+        for (CoremodHookScan.Change c : changes == null ? List.<CoremodHookScan.Change>of() : changes) {
+            ClassNode mixin, ends = null;
             try {
                 String shimClass = shim != null && shim.contains(jar.version.shimPrefix() + c.before().name) ? jar.version.shimPrefix() + c.before().name
                         : jar.version.linkPrefix() + c.before().name;
@@ -147,13 +157,21 @@ public final class CoremodAdditionMixins {
                 mixin = mixin(c.before(), c.after(), packageOf(jar), classes.keySet(), done, ownTransformer, shim == null || shim.contains(shimClass), shimHas,
                         selector, c.transformer(), CoremodInPlaceSwaps.inherits(shim, jar.version, c.before().name),
                         CoremodConstructorTails.places(shim, shimClass, selector));
+                if (ownTransformer && shim != null && shim.get(shimClass) != null) ends = ends(c, jar, shim, shim.get(shimClass).methods, selector);
             } catch (RuntimeException e) {
                 continue; // an unreadable change: the class stays as the shim has it
             }
-            if (mixin == null) continue;
-            String name = mixin.name;
-            for (int n = 2; mixins.containsKey(mixin.name); n++) mixin.name = name + n;
-            mixins.put(mixin.name, mixin);
+            put(mixins, mixin);
+            put(mixins, ends);
+        }
+        for (CoremodHookScan.Change c : FORGE_CHANGES.getOrDefault(jar.version.id(), List.of())) {
+            var info = shim == null ? null : shim.get(jar.version.shimPrefix() + c.before().name);
+            if (info == null || !classes.containsKey(c.transformer().replace('.', '/'))) continue;
+            try {
+                put(mixins, ends(c, jar, shim, info.methods, CoremodInPlaceSwaps.selector(jar.version, shim)));
+            } catch (RuntimeException e) {
+                // an unreadable change: the class stays as the shim has it
+            }
         }
         for (ClassNode mixin : mixins.values()) {
             ClassWriter writer = new ClassWriter(0);
@@ -161,6 +179,30 @@ public final class CoremodAdditionMixins {
             classes.put(mixin.name, writer.toByteArray());
         }
         return mixins.size();
+    }
+
+    private static void put(Map<String, ClassNode> mixins, ClassNode mixin) {
+        if (mixin == null) return;
+        String name = mixin.name;
+        for (int n = 2; mixins.containsKey(mixin.name); n++) mixin.name = name + n;
+        mixins.put(mixin.name, mixin);
+    }
+
+    /**
+     * What the change put at the start and before the returns of methods the shim class {@code declared} itself ({@link CoremodMethodEnds}). For the two
+     * versions with a shim of their own: an older one's hooks are listed under renamed places, which the run time could not tell from its own.
+     */
+    private static ClassNode ends(CoremodHookScan.Change c, LegacyJar jar, ShimIndex shim, Map<String, Integer> declared, java.util.function.Function<String, String> selector) {
+        if (jar.version != LegacyVersion.V1_7_10 && jar.version != LegacyVersion.V1_12_2) return null;
+        String name = c.before().name;
+        Set<String> swapped = new HashSet<>();
+        for (CoremodInPlaceSwaps.Swap s : CoremodInPlaceSwaps.find(c.before(), c.after(), CoremodInPlaceSwaps.declares(shim, jar.version, name),
+                CoremodInPlaceSwaps.inherits(shim, jar.version, name), new ArrayList<>())) swapped.add(s.method());
+        return CoremodMethodEnds.mixin(c.before(), c.after(), packageOf(jar), m -> {
+            boolean isStatic = m.startsWith("static ");
+            Integer access = declared.get(isStatic ? m.substring("static ".length()) : m);
+            return access != null && (access & Opcodes.ACC_ABSTRACT) == 0 && (access & Opcodes.ACC_STATIC) != 0 == isStatic;
+        }, selector, swapped, c.transformer());
     }
 
     /** The mixin for one change, or null when it adds nothing that can be applied; {@code done} keeps members already taken from another pass over the class. */
@@ -233,6 +275,11 @@ public final class CoremodAdditionMixins {
         AnnotationNode target = new AnnotationNode(MIXIN_DESC);
         target.values = new ArrayList<>(List.of("value", new ArrayList<>(List.of(Type.getObjectType(before.name)))));
         mixin.invisibleAnnotations = new ArrayList<>(List.of(target));
+        for (AnnotationNode a : CoremodHookDiscovery.annotations(before, after)) {
+            if (!done.add(before.name + " @" + a.desc)) continue;
+            if (mixin.visibleAnnotations == null) mixin.visibleAnnotations = new ArrayList<>();
+            mixin.visibleAnnotations.add(a);
+        }
         for (MethodNode m : after.methods) {
             if (oldMethods.contains(m.name + m.desc) || m.name.startsWith("<") || (m.access & (Opcodes.ACC_STATIC | Opcodes.ACC_ABSTRACT)) != 0) continue;
             // a method the shim class declares itself is never copied, also beside an added interface: Mixin would take an added override of the
@@ -277,7 +324,7 @@ public final class CoremodAdditionMixins {
             LOG.info("Legacy Connector: coremod transformer {} replaced {} method(s) of {}: swapped in place on the shim class: {}{}", transformer.isEmpty() ? "?" : transformer,
                     swaps.size() + leftAlone.size(), before.name, swaps.stream().map(CoremodInPlaceSwaps.Swap::method).toList(), leftAlone.isEmpty() ? "" : "; left alone: " + leftAlone);
         }
-        if (methodsOnly && mixin.methods.isEmpty()) return null;
+        if (methodsOnly && mixin.methods.isEmpty() && mixin.visibleAnnotations == null) return null;
         return mixin;
     }
 

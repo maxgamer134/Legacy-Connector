@@ -262,8 +262,8 @@ public final class SynthJarBuilder {
             cw.visitField(fa, m.name(), m.desc(), null, null).visitEnd();
         }
         forgeFields(cw, name, itf, enumType, members, enumConstants, staticInits, instanceInits);
-        if (enumType) {
-            cw.visitField(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC | Opcodes.ACC_FINAL | Opcodes.ACC_SYNTHETIC, "$VALUES", "[L" + name + ";", null, null).visitEnd();
+        if (enumType) { // not final: EnumValuesField
+            cw.visitField(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC | Opcodes.ACC_SYNTHETIC, "$VALUES", "[L" + name + ";", null, null).visitEnd();
         }
 
         // Constructors.

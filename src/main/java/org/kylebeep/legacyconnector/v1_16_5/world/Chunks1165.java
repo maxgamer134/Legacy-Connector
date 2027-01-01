@@ -66,9 +66,8 @@ public final class Chunks1165 {
 
     /**
      * 1.16's {@code getOrCreateCarvingMask(step)}: the chunk's carving mask as 1.16's bit set. The bit set reads and writes the chunk's mask itself
-     * (bit {@code x | z << 4 | y << 8}, y the block's own height, as in 1.16); a bit outside the chunk's height reads false and is not kept. The mask
-     * cannot forget a carved cell (1.21.1 has no clear), so clearing a bit does nothing; bulk operations ({@code cardinality}, {@code stream}) see only
-     * what was set through this bit set.
+     * (bit {@code x | z << 4 | y << 8}, y the block's own height, as in 1.16); a bit outside the chunk's height reads false and is not kept.
+     * Bulk operations ({@code cardinality}, {@code stream}) see only what was set through this bit set.
      */
     public static BitSet getOrCreateCarvingMask(ProtoChunk chunk, GenerationStep.Carving step) {
         return new MaskView(chunk.getOrCreateCarvingMask(step), chunk.getMinBuildHeight(), chunk.getMaxBuildHeight());
@@ -107,11 +106,14 @@ public final class Chunks1165 {
         @Override
         public void set(int index, boolean value) {
             if (value) set(index);
+            else clear(index);
         }
 
         @Override
         public void clear(int index) {
-            // 1.21.1's carving mask keeps every carved cell
+            if (!inside(index)) return;
+            mask.mask.clear(index - (minY << 8)); // CarvingMask.getIndex: x | z << 4 | (y - minY) << 8; it has a set, but no clear
+            super.clear(index);
         }
     }
 

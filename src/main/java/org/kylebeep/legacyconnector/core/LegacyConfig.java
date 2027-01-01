@@ -20,6 +20,9 @@ import org.slf4j.LoggerFactory;
 public final class LegacyConfig {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/Config");
     private static final String FILE = "legacyconnector.properties";
+    /** The default of {@code dimensions.replacedNetherAdditions}, for the file and for a file without the line. */
+    static final boolean REPLACED_NETHER_ADDITIONS = true;
+
     private static final String DEFAULTS = """
             # Legacy Connector settings. Delete a line to restore its default.
 
@@ -149,10 +152,16 @@ public final class LegacyConfig {
             dimensions.replacedEnd = true
 
             # A mod that replaced the Nether's world provider and brings a chunk generator makes the Nether: chunks that exist stay as they are,
-            # new ones are the mod's (with a hard border between the two in a world that is already explored). The mod's land also gets what its version of the
-            # game did not have yet: ancient debris, bastions and what modern mods add to the Nether. The modern Nether biomes cannot stand beside the
+            # new ones are the mod's (with a hard border between the two in a world that is already explored). The modern Nether biomes cannot stand beside the
             # mod's own. false: the game's Nether, with its biomes.
             dimensions.replacedNether = true
+
+            # New land of such a Nether also gets what the mod's version of the game did not have yet: ancient debris, blackstone, nether gold ore, bastions,
+            # ruined portals, its newer mobs (piglins, striders), and the ores, structures and mobs that modern mods add to the Nether. false: only what the mod's generator and the
+            # generators of old mods make. The blocks of land that exists stay as they are; the mobs come in all land the mod's generator made, also in what
+            # it made earlier. Land of a 1.12.2 mod that has the game's own Nether biome keeps that biome's mobs of today (piglins, striders) either way.
+            dimensions.replacedNetherAdditions =\s""" + REPLACED_NETHER_ADDITIONS + """
+
 
             # The climate a mod of 1.12.2 or older writes into a vanilla biome (a mod that makes the forests snowy: temperature, rainfall, setEnableSnow) is applied to the
             # game's biome (grass colour, snow and ice follow). Only biomes a mod changed are touched. false: vanilla biomes keep the game's climate.
@@ -407,6 +416,10 @@ public final class LegacyConfig {
             perf.generationReads = true
             # "Does this legacy entity class override hook X" answers are cached per class without allocating per call.
             perf.hookOverrideCache = true
+            # Some 1.7.10 and 1.12.2 mods count how long an overlay, a title or an animation lasts in drawn frames. true (default): such a time gets at
+            # most 60 steps a second, so it lasts as long on a 144 Hz display as at 60 frames a second, and what moves by a fixed fraction in each frame
+            # moves by the time that passed. At 60 frames a second and fewer nothing changes. false: a step in each frame, as in the old game.
+            render.steadyFrameCounters = true
             # Client performance switches (see the Performance page of the wiki). Each can be turned off on its own.
             # Plain rectangles a 1.7.10 screen draws one after the other (a map painted cell by cell) go to the graphics card together.
             perf.screenRectangles = true
@@ -761,6 +774,11 @@ public final class LegacyConfig {
     /** {@code dimensions.replacedNether} (on): a mod that replaced the Nether's world provider has the Nether (ReplacedNether). */
     public static boolean replacedNether() {
         return bool("dimensions.replacedNether", true);
+    }
+
+    /** {@code dimensions.replacedNetherAdditions}: new land of a replaced Nether also gets what the modern game and modern mods have for it (NetherAdditions). */
+    public static boolean replacedNetherAdditions() {
+        return bool("dimensions.replacedNetherAdditions", REPLACED_NETHER_ADDITIONS);
     }
 
     /** {@code legacy.biomeClimate} (on): the climate a legacy mod wrote into a vanilla biome (temperature, rainfall, snow) is applied to the modern biome by a biome modifier, and its {@code BiomeEvent} colour listeners are asked. */
@@ -1149,6 +1167,11 @@ public final class LegacyConfig {
      */
     public static boolean perfBiomeJarCache() {
         return bool("perf.biomeJarCache", true);
+    }
+
+    /** {@code render.steadyFrameCounters}: times that mods count in drawn frames get at most 60 steps a second ({@link FrameSteps}). */
+    public static boolean steadyFrameCounters() {
+        return bool("render.steadyFrameCounters", true);
     }
 
     /**

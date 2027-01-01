@@ -13,7 +13,7 @@ add-on needs others:
 
 | Legacy library | Modern replacement | Status |
 |---|---|---|
-| Baubles 1.0 (`baubles.api`) | [Curios](https://www.curseforge.com/minecraft/mc-mods/curios) | Baubles is skipped; `IBauble` items become curios in the ring/necklace/belt slots; `BaublesApi.getBaubles` reads the Curios slots. |
+| Baubles 1.0 (`baubles.api`) | [Curios](https://www.curseforge.com/minecraft/mc-mods/curios) | Baubles is skipped; `IBauble` items become curios in the ring/necklace/belt slots; `BaublesApi.getBaubles` reads the Curios slots. Slots that mods add through Baubles Expanded (`BaubleExpandedSlots`) become Curios slots. The four of Baubles are there from the start (amulet, two rings, belt), those mods ask for follow in their order: `cape` is `back`, `gauntlet` is `hands`, any other kind gets a slot of its own name. When bauble mods of 1.7.10 and 1.12.2 want a different number of places in a slot, the larger one counts. A pack that switches on `manualSlotSelection` in `config/Baubles.cfg` has exactly the slots of its list; the stack limits per slot and the kinds allowed in the universal slot are read from there as well. Baubles with an enchantment of its `soulBoundEnchantments` list stay on a player who dies. An item in a slot that is no longer there comes back to the player's inventory. The file is never written, and the settings of Baubles' own screen do nothing. A bauble is called when it is put on or taken off, on the server and on the clients (1.12.2: the wearer's); a player who comes in wearing it does not put it on again, it hears Baubles Expanded's `onPlayerLoad` (1.12.2: nothing, as in Baubles). |
 | NotEnoughItems (`codechicken.nei`) | [JEI](https://www.curseforge.com/minecraft/mc-mods/jei) | NEI is skipped; mods' `NEI*Config` plugins run; the input and tooltip handlers they register run in every window with slots; each legacy recipe handler becomes a JEI category drawn by the handler itself ([details](#nei--jei-recipe-categories)); NEI-hidden items are hidden in JEI. NEI always came with CodeChickenLib, so without a 1.7.10 CodeChickenLib jar its API (`codechicken.lib`: `GuiDraw`, `Rectangle4i`, ...) is bridged too (a modern CodeChickenLib in the pack does not count); the transfer areas handlers put on machine GUIs (`getRecipeTransferRectGuis`, `API.setGuiOffset`) work on the machine's screen: left click or the recipe key opens the recipes, right click or the usage key the uses, and a lookup by recipe id opens the viewer at that category. Slot click handlers (`GuiContainerManager.addSlotClickHandler`) run around the screen's own click. NEI's search field and item list (`LayoutManager.searchField`, `ItemPanel`, `ItemInfo.hiddenItems`) are the viewer's: text is read and set there, and `hiddenItems` hides in JEI and EMI as soon as it changes. NEI's options have no screen, but `API.addOption`, `Option`, `DataDumper` and `NEIClientConfig` work on NEI's own `config/NEI/client.cfg`. NEI's panel hooks (`INEIGuiHandler`, `INEIGuiAdapter`, `API.registerNEIGuiHandler`, layout styles, search providers, item subsets) are accepted and ignored, as JEI lays out its own panel. The 1.12.2 build of NEI (mod id `nei`) is skipped beside JEI too. Subtypes an item listed when it registered but no longer lists once the world loaded (its variants were rebuilt from config or another mod's state) are hidden from the recipe viewers too, unless the item still names that subtype. |
 | CodeChickenLib (`codechicken.lib`, 1.7.10) | none (built in) | Without a legacy CodeChickenLib jar the 1.7.10 shim's own implementation answers: `lib.asm`, the render pipeline with its models and light matrix, `lib.vec`, world and chunk extensions, packets and handshakes (ForgeMultipart and the mods on it use all of them). A real jar in the pack is loaded instead. 1.6.4 mods get that version's render types (`IUVTransformation`, `IVertexModifier`), handler signatures and `LangUtil` on top of it. Pictures computed each tick (`TextureFX`) show their first state only. CodeChickenCore is not covered: mods that need it declare it and are reported. For 1.12.2 there is no such implementation: a mod built on the library is told to add its jar. |
 | JEI 4 (`mezz.jei.api`, 1.12.2 only) | [JEI](https://www.curseforge.com/minecraft/mc-mods/jei) | A JEI 1.12.2 jar is skipped; `@JEIPlugin` plugins run on the modern JEI and each legacy category becomes a modern one drawn by the category itself ([details](#jei-112--jei-recipe-categories)). |
@@ -57,7 +57,7 @@ links with 0 unresolved references and no synthesized classes.
 
 | Legacy mod | Native mod | What is bridged | Not bridged / unverified |
 |---|---|---|---|
-| MineTweaker 3 (`minetweaker.*`, mod id `MineTweaker3`) | CraftTweaker | `MineTweakerAPI.apply(IUndoableAction)` goes through CraftTweaker's action pipeline (outside a script run it applies directly, as the 1.12.2 bridge does); `IIngredient`, `IItemStack`, `IOreDictEntry`, `ILiquidStack`, `IngredientAny/Or/Stack`, `WeightedItemStack`, `MineTweakerMC` conversions in both directions; `MineTweakerAPI.server.addCommand/addMineTweakerCommand` and `MineTweakerImplementationAPI.addMineTweakerCommand` attach add-on commands as children of `/ct` (never replacing a native child); `registerClass`, `registerBracketHandler` and `registerRemover` are accepted and logged. The MineTweaker3 jar is skipped while CraftTweaker is installed. Toggle `bridges.minetweaker1710.enabled`. Code: shim `legacyconnector/v1_7_10/minetweaker`, runtime `compat/minetweaker/MineTweakerHost1710`, loader entries in `CompatLibraryBridges`. | ZenScript is not executed: MineTweaker 3 scripts (`recipes.addShaped`, `mods.*` bindings of ModTweaker2) are not translated to CraftTweaker 21's language, so those add-ons' script bindings do nothing; NBT `IData` accessors, `IBlock`, world and recipe-manager APIs are absent. Not run in a game. |
+| MineTweaker 3 (`minetweaker.*`, mod id `MineTweaker3`) | CraftTweaker | `MineTweakerAPI.apply(IUndoableAction)` goes through CraftTweaker's action pipeline (outside a script run it applies directly, as the 1.12.2 bridge does); `IIngredient`, `IItemStack`, `IOreDictEntry`, `ILiquidStack`, `IngredientAny/Or/Stack`, `WeightedItemStack`, `MineTweakerMC` conversions in both directions; `MineTweakerAPI.server.addCommand/addMineTweakerCommand` and `MineTweakerImplementationAPI.addMineTweakerCommand` attach add-on commands as children of `/ct` (never replacing a native child); `registerClass`, `registerBracketHandler` and `registerRemover` are accepted and logged. Handlers given to `onReloadEvent` and `onPostReload` run before and after each run of the scripts (CraftTweaker's with every `/reload`; without it, the translated ones on KubeJS). The MineTweaker3 jar is skipped while CraftTweaker is installed. Toggle `bridges.minetweaker1710.enabled`. Code: shim `legacyconnector/v1_7_10/minetweaker`, runtime `compat/minetweaker/MineTweakerHost1710`, loader entries in `CompatLibraryBridges`. | ZenScript is not executed: MineTweaker 3 scripts (`recipes.addShaped`, `mods.*` bindings of ModTweaker2) are not translated to CraftTweaker 21's language, so those add-ons' script bindings do nothing; NBT `IData` accessors, `IBlock`, world and recipe-manager APIs are absent. Not run in a game. |
 | Thaumcraft 4 (`thaumcraft.api`) | Thaumaturge | Provider mod `examples/thaumaturge-tc4-api` (standalone build; no Thaumcraft class is in its jar: `META-INF/legacyconnector/legacy-classes.txt` lists `thaumcraft/api/**`, `common/**`, `client/**`, `codechicken/**` and the loader takes them from your own Thaumcraft 4 jar in `mods/1.7.10/api/`, `LegacyApiDonors`; the classes load as code, Thaumcraft's own mod never runs). `getObjectAspects`/`generateTags` answer what add-ons registered with `registerObjectTag` first, then Thaumaturge's item aspect index (an add-on that reads its own registrations back, as Thaumic Energistics does for AE2 items, would otherwise search for minutes: its postInit went from 297 s to 0.15 s); warp maps to `WarpHelper`; research keys resolve through `Tc4ResearchKeys` and the six TC4 categories exist (`Tc4Research`), research an add-on registered itself counts as known; wand vis is taken from Thaumaturge wands (`WandAccess`); `hasDiscoveredAspect` is always true. `ConfigItems`/`ConfigBlocks` are filled with unregistered stand-ins (the original class of that name where it builds without arguments, so add-ons' casts such as `ItemWandCasting` or `ItemJarNode` work); `thaumcraft4-roles.tsv` lets 49 of them stand for Thaumaturge items per damage value (`LegacyItems.legacyItemOf`/`setBlockItem`), and recipes that use the ones that keep their own class (`itemResource`) are translated through the same table. Data pack content written from what add-ons registered: arcane workbench (shaped, shapeless), crucible and infusion altar recipes in Thaumaturge's recipe types (research gating is not written; arcane vis is the sum of the primal costs, no crystals), and item aspects into the `base_aspects` data map. TC4 aspects map by tag to Thaumaturge's (`compat/thaumcraft/Tc4Aspects`). Tiles implementing `IEssentiaTransport` get Thaumaturge's essentia transport capability. It stands down when a real Thaumcraft 4 is in the pack. Toggle `bridges.thaumcraft1710.enabled`. | Server-tested only (headless server, no client): Automagy, Forbidden Magic, Thaumic Exploration, Thaumic Horizons, Thaumic Tinkerer and Thaumic Energistics (with Applied Energistics 2) load and reach postInit with the bridge; add-on recipes: arcane 155/23, infusion 107/31, crucible 96/0 (written/skipped). Not bridged: infusion enchantment recipes (Thaumaturge has no infusion enchantments), `registerEntityTag`, infusion recipes with an NBT output, research gating of recipes and add-on book entries, wand caps, rods and foci of add-ons (Thaumaturge's foci are components of one focus item), golem cores and upgrades, wisp essence, crystal cluster blocks, `generateVisEffect`, the crafting-grid helper. Recipes whose inputs have no Thaumaturge item are skipped and listed by field name in the log (`Thaumcraft 4 skipped recipe input`). No client run. |
 | Tinkers' Construct 1.7.10 | [Modern Foundry](https://www.curseforge.com/minecraft/mc-mods/modern-foundry) or [Neo Tinkers'](https://www.curseforge.com/minecraft/mc-mods/neotinkers) | The old mod is not run: no blocks, items or recipes of its own. Its classes stay available to add-ons, and the materials, melting, casting, alloys, fuels and material items that add-ons register through them are written as data for the installed mod. Content holders add-ons read (`TinkerSmeltery.moltenIronFluid`, `TinkerTools.toolRod`, the smeltery controller, the crafting stations, ...) hold the installed mod's objects before the add-ons' preInit (`compat/tinkers/TinkersStatics1710`, generic filler `LibraryStatics1710`); a molten fluid the installed mod lacks (tin, ardite, aluminum brass, ...) is the 1.7.10 fluid of that name, registered as the original did, and the smeltery's named fluid types (`FluidType.getFluidType("Iron")`) are registered for them. Holders with no single counterpart (`searedBlock`, `metalPattern` part casts, the `ToolCore` tools) stay null, so add-on code that needs them still fails (Mariculture's Titanium tool parts stop its Tinkers plugin in postInit). `bridges.tconstruct1710.enabled=false` turns the data export off. |
 
@@ -389,6 +389,10 @@ translated in place) meet through that modern object. One copy of a mod serves t
   fields through their `mcc$get$` accessor). A list whose generic type names a mod's own type and no game type (`List<ICorporeaSpark>`)
   passes as it is: the hook removes entries from the caller's live list. A check for an interface that one of the add-on's hybrid classes
   implements (`instanceof ICustomWrappedInventory` on a tile its world handed out as a view) sees through views, as checks for the class do.
+- **What a client is told about a 1.12.2 tile entity** is what 1.12.2 told it: a block update sends the tile's `getUpdatePacket` and nothing when that is null
+  (the default); a chunk being sent carries its `getUpdateTag`, by default id, position and `ForgeData`. A mod whose machine sends nothing itself shows its
+  contents only in its own window, as in the original. 1.8.9 had no update tag: the `getDescriptionPacket` of a 1.8.9 mod's tiles follows the chunk
+  (`v1_8_9/bridge/TileDescriptions189`).
 - **Tiles built on another version's tile.** A 1.12.2 tile entity whose superclass is a 1.7.10 mod's tile lives in the 1.7.10 world, where
   mods find inventories by `instanceof IInventory`. If it answers 1.12.2's item handler capability, it also gets 1.7.10's `IInventory`
   over that capability (`CrossVersionCalls`, `v1_12_2/bridge/HybridInventory1122`), unless a class above it already is one. Incorporeal's red
@@ -480,8 +484,8 @@ translated in place) meet through that modern object. One copy of a mod serves t
   when the outermost step ends; a sign without a level yet gets the text on the block entity alone.
 - **Mod fences (1.7.10).** `BlockFence` has 1.7.10's fence shape for mods' fences that extend it: a post with a bar to each connected
   side, collision 1.5 blocks high, not opaque, render type 11, and connections to fence gates. Vanilla fences keep the modern shape.
-- **Baubles' slot array.** `InventoryBaubles.stackList` mirrors the Curios slots when the inventory is made (`PlayerHandler` makes one
-  per call); entries a mod replaces go to their slots on `markDirty` or `syncSlotToClients`.
+- **Baubles' slot array.** `InventoryBaubles.stackList` mirrors the Curios slots when the inventory is made (one per player: `PlayerHandler`
+  answers the same object until the player object changes); entries a mod replaces go to their slots on `markDirty` or `syncSlotToClients`.
 - **1.20.1 advancements built in code.** `new Advancement(id, parent, display, rewards, criteria, requirements, telemetry)` builds the
   1.21.1 record in its holder (`AdvancementCompat.newAdvancement`).
 - **Field of view.** `EntityRenderer.getFOVModifier` (1.7.10 and 1.12, which mods call by reflection) answers with the FOV the modern
@@ -511,8 +515,9 @@ translated in place) meet through that modern object. One copy of a mod serves t
 - **Deepslate ores of saved worlds (`core/TwinNames`; 1.7.10, 1.12.2, 1.16.5).** The deepslate forms the layer gives old ores follow the ore through every new name
   it gets, as block and as item: one of a new id rule, of a renamed subtype, or of the mod itself. They are listed in `level.dat` beside the version's names
   (`twins`); one that is not made any more reads as the plain ore, and one whose ore is gone is asked about with it.
-- **Mods' own game rules (1.7.10).** Rules a mod creates with `addGameRule` are shared by every dimension of the server, as 1.7.10's
-  were. The modern `/gamerule` cannot reach them, so a mod's rule named after a vanilla one (`<prefix>_doWeatherCycle`, ...) also
+- **Mods' own game rules (1.7.10, 1.12.2; `core/commands/OldGameRules`).** `/gamerule` shows, sets and offers the rules mods add. A 1.12.2 mod that runs the command with a
+  new name makes the rule, as 1.12.2's command did; a player who types a name nobody knows gets the game's error. 1.12.2 mods hear of a changed rule by `GameRuleChangeEvent`.
+  1.7.10: rules a mod creates with `addGameRule` are shared by every dimension of the server, as they were. A mod's rule named after a vanilla one (`<prefix>_doWeatherCycle`, ...) also
   answers false while that vanilla rule is off: `/gamerule doWeatherCycle false` stops a mod's own weather cycle (seasonal rain
   events that set the overworld's rain on their own timer).
 - **Derived world info (1.12.2).** `DerivedWorldInfo` ignores every write, as 1.12's did; a mod dimension's subclass no longer writes
@@ -546,7 +551,7 @@ is on for a pack when Jade/JEI/Curios is installed and `bridges.<waila|nei|baubl
 | 1.12.2 | `@WailaPlugin` / `IWailaPlugin.register(IWailaRegistrar)` (HWYLA 1.8 API incl. `ModuleRegistrar`, `ConfigHandler`, `ITaggedList`), block and entity providers, NBT providers | `IConfigureNEI` + `API.hideItem` (items hidden in JEI); recipe handlers do not exist on 1.12 NEI | capability API |
 | 1.13.2 to 1.16.5 | `@WailaPlugin` / `IWailaPlugin.register(IRegistrar)` (the API HWYLA 1.10 and Jade 2 share): head, body, tail and item providers of blocks and entities, entity overrides, data providers, options (in Jade's settings), tooltip renderers, `WailaTooltipEvent`, `WailaRenderEvent`. The mods link to the layer's copy of the API (`compat/hwyla`, rows in `forward/1.16.5/lib-classes.tsv`); block decorators are not drawn. 1.17 and 1.18 mods use another API under the same names (Jade 3 to 5, and WTHIT): not bridged | not bridged | native Curios |
 
-Multipart (FMP) providers, block decorators and custom tooltip renderers are accepted and ignored.
+Block decorators of 1.7.10 and 1.12.2 mods draw in the world as Waila had them do, and their tooltip renderers draw in Jade's tooltip. Lines with Waila's column marks are laid out in columns that run through head, body and tail (1.7.10). Multipart (FMP) providers are accepted and ignored.
 
 ## Bridges at a glance
 
@@ -616,14 +621,15 @@ TOP is left alone (the legacy providers reach Jade only; feeding a native TOP th
 - **Collection** (`compat/top/TopBridge1122`): the `getTheOneProbe` IMC callback (a `Function<ITheOneProbe, Void>`) is run after every legacy mod's postInit; direct
   `TheOneProbe.theOneProbeImp.registerProvider(...)` calls work at any time. Block, entity, config providers and display overrides are kept with the
   registering mod. The log prints "Ran N The One Probe callback(s): ... per mod (block+entity): ...".
-- **Running** (`TopServer1122`): Jade asks the server for data when the player looks at a legacy block with a tile entity or a hosted entity; the server wraps
+- **Running** (`TopServer1122`): Jade asks the server for data when the player looks at any block or entity; the server wraps
   player, world and state as legacy objects and runs, in TOP's order, the config providers, the display overrides, the block's own
-  `IProbeInfoAccessor`/`IProbeInfoEntityAccessor`, then the providers. Sneaking gives `ProbeMode.EXTENDED`. A provider that throws is skipped and named once in the log.
-- **Wire format** (`TopNode`): the tree (text, item, item label, progress bar, entity name, vertical/horizontal layouts) is saved into Jade's server data
-  (capped at 96 nodes). The client (`compat/jade/LegacyJadeTop1122`) flattens layouts into lines (a horizontal layout is one line), resolves `{=x=}` style
-  classes and `{*key*}` translations and draws text, small item icons and Jade progress bars.
-- **Not drawn**: icons (`icon(...)`), custom `IElement`s and entity portraits (the name is shown); blocks without a tile entity get no data (Jade only asks
-  tile entities). `DefaultProbeInfoProvider` is a no-op (Jade shows names, harvest info and tanks itself).
+  `IProbeInfoAccessor`/`IProbeInfoEntityAccessor`, then the providers. Sneaking gives `ProbeMode.EXTENDED`. A provider that throws leaves TOP's line "Error: <its id>" and is named once in the log.
+  A display override that answers true replaces the standard part only: Jade's name and mod lines go, the providers still add theirs. What a config provider
+  turns off (energy, tank, harvest level, ...) is sent along and Jade's own line for it is left out (`LegacyJadeTop1122.linesOf`).
+- **Wire format** (`TopNode`): the tree (text, item, item label, progress bar, icon, entity, custom element, vertical/horizontal layouts) is saved into Jade's server data
+  (capped at 96 nodes). The client (`compat/jade/LegacyJadeTop1122`, `TopElements1122`) puts each part of the box into Jade's tooltip with TOP's sizes, spacing, alignment and
+  borders (`compat/top/TopLayout1122`), resolves `{=x=}` style classes in TOP's colors and `{*key*}` translations.
+- `DefaultProbeInfoProvider` is a no-op (Jade shows names, harvest info and tanks itself).
 
 ## Forestry 4 → Forestry CE
 
@@ -646,6 +652,7 @@ TOP is left alone (the legacy providers reach Jade only; feeding a native TOP th
 | Tabs `tabApiculture`, ... | Forestry CE's creative tabs |
 | Forestry 4 item names (`findItem("Forestry", ...)`, `Forestry:sturdyMachine` in recipes) | the Forestry CE items; a name with subtypes (`beeCombs`, `craftingMaterial`, `pollen`, ...) is one legacy item whose metas are the CE items in Forestry 4's order; subtypes CE dropped (pulsating dust, charged/omega drops) read as the first CE item of the name |
 | Forestry 4 internals addons extend (`IApiary`, `IApiaryInventory`, `ApiaryBeeListener`, `BeeGenome.getSpecies`, `ItemInventory`, `ContainerItemInventory`, `GuiForestry`) | exact-class re-implementations in the shim (Magic Bees' magic apiary and effect ring); item inventories keep Forestry 4's NBT layout, `GuiForestry` draws only the background (no ledgers) |
+| Forestry 4 internals mods with their own bees use (`AlleleHelper`, `EnumAllele`, the fields of `AlleleEffect`, `Fluids`) | the same names over the bridge's allele registry and fluids; mods that also subclass Forestry's genetics (`Bee`, `Genome`, `BeeMutation`, `IBeeDefinition`) still need the original Forestry |
 
 Trees, butterflies, circuits and farms are not bridged (their managers stay null, as on a Forestry 4 install without those plugins).
 
@@ -796,13 +803,22 @@ with the property stay the game's. Checked by unit tests; a night in such a bed 
 ## 1.7.10 fluids in the world
 
 A 1.7.10 fluid block stays a legacy block in the world (its modern fluid exists for tanks, stacks and buckets), so the engine's fluid physics
-do not see it. `LegacyBlockCore.entityInside` gives entities in it the motion 1.7.10 gave every block of the water or lava material,
-whatever mod made it: drag 0.8 in water and 0.5 in lava, a fall of 0.02 per tick instead of the normal one, a lift of 0.04 while jumping,
-the block's own flow (`velocityToAddToEntity`, scaled 0.014 as `handleMaterialAcceleration` did), no fall damage, fire put out in water,
-fire and damage in lava. It runs once per entity per tick, skips flying players and water-material plants (those hold vanilla water already),
-and other liquid materials get no motion, as in 1.7.10. Of what is not alive, the game's arrows, thrown things and fireballs keep 0.8 of their motion in
-water, boats and fishing hooks float on it, and items and experience orbs are thrown up by lava. A mod's own entity that is not alive looks for a mod's water itself at the start of its tick
-(`ModWater1710`, 1.7.10's `handleWaterMovement`), so `isInWater`, the splash, the fire and the drag of its own update are the old ones. Swimming poses and drowning are not emulated.
+do not see it. 1.7.10 went by the material: a block of the water material was water to everything that asked, whatever mod made it. One place answers
+that now (`MaterialWater1710`, called where the game looks for fluids: `Entity.updateFluidHeightAndDoFluidPushing` and `updateFluidOnEyes`), by the old rules:
+the box without its lowest and highest 0.4 for being in water (`handleWaterMovement`), the share of the block that is filled for the eyes
+(`isInsideOfMaterial`). So `isInWater` and the eyes are true there for everyone who asks: mobs swim up, air runs out, fire goes out, a fall ends softly, the
+splash is heard, digging is slow, water hurts whom it hurts, and a path starts at the surface. Oil of the water material counts, as it did; lava and
+other liquid materials do not. Primed TNT, falling blocks and carts never looked for water and still do not. Items and orbs are in no water by their own word:
+its flow takes them along, and that is all: their fire burns on. The boat of a 1.12.2 mod floats on it by 1.12.2's own rules (`EntityBoat.getBoatStatus`).
+
+What moves an entity in it stays the old motion, once: the block's own flow (`velocityToAddToEntity`, 0.014 a tick); for a living thing
+`MaterialWater1710.travel` in place of the game's water (a push of 0.02, for mobs 0.04, 0.8 of the motion, a fall of 0.02, 0.3 up at a free edge; no lying
+down to swim, no diving by sneaking); 0.8 for arrows, thrown things and fireballs; items and orbs sink as in air; boats and fishing hooks are lifted by
+`LegacyBlockCore.thingInWater` and the game's own lift is left out (`BoatWater1710.moves`, `FishingHookModsWater1710Mixin`). Fish bite on it, in the water of
+1.12.2 mods too. In lava `LegacyBlockCore.entityInside` gives the drag of 0.5, the fall of 0.02, a lift of 0.04 while jumping, fire and damage, and throws up
+items and orbs. What a liquid does to a boat, a hook and to living things in lava comes after all blocks they are in have acted on them, as in `moveEntity`
+(`LiquidLast`), so a thick oil that pulls things down does so at the old pace. A mod's own entity that is not alive looks for a mod's water itself at the start
+of its tick (`ModWater1710`). Not water to: mobs that choose where to spawn or swim to by the block, sponges, and the modern game's fish looking for a way.
 
 With the eyes in a mod's own fluid the fog is the old game's: exponential, thick in the water material (thinner with Respiration or water breathing) and
 nearly opaque in the lava material, in the colour of `updateFogColor` (1.7.10: the material's, 1.12.2: the block's `getFogColor`), darkened by the light at
@@ -814,9 +830,28 @@ the viewer, the depth and a boss (`FluidFog1710`, `Fluids1122`, `OldFogColor`). 
 ladders, trapdoors, signs, chests, ender chests, leaves; `LegacyWaterlogging.waterloggable`) gets a waterloggable host
 (`LegacyWaterloggedBlockAdapter`, `LegacyWaterloggedEntityBlockAdapter`: the vanilla `waterlogged` property, buckets and flowing water
 through `SimpleWaterloggedBlock`). Legacy tracks waterlog through their rail host (1.7.10 and 1.12.2, `gen_block_hosts.py`). Every other
-legacy block keeps a plain host, which flowing water washes away. Legacy writes (`World.setBlock`, `setBlockMetadataWithNotify`) set the
+legacy block keeps a plain host without that property; the next section says which of them flowing water washes away. Legacy writes (`World.setBlock`, `setBlockMetadataWithNotify`) set the
 property from the water source at the position, so a metadata change keeps the water and a generator's stairs in the sea are waterlogged,
 as modern structures place them. Blockstate files key variants by `meta` only, which matches the waterlogged states too.
+
+## What flowing water and lava wash away (1.7.10, 1.12.2)
+
+The old games asked the block's material alone (`blocksMovement`, and never into a portal or the liquid's own material). 1.21.1 goes by the collision box and
+gives many blocks an answer of their own: candles, lanterns and chains stay. For a legacy block on a plain host (`FluidProof`) the first of these that
+answers counts:
+
+1. the block tags `legacyconnector:stays_in_flowing_liquid` and `legacyconnector:washed_away_by_liquid`, both empty, for packs;
+2. a material that keeps the liquid out: the block stays;
+3. a block of a kind today's game has does as that one does, which is asked of the game itself (`WaterKinds`). The kind is told by the registered name, then
+   the class name (`water-kinds.tsv`: words, today's block), then by the vanilla class the block extends if its material is that class's. A name that tells two
+   kinds (a candle in a flower pot) tells none, and a block whose mod answers `getMaterial` or `blocksMovement` itself has no name here;
+4. every other block is washed away, as in the original.
+
+A block that is washed away gives its drops while its tile entity is still there, then its `breakBlock` runs, as in the original. Nothing happens when a world
+loads; it happens when water beside the block flows or gets a block update. A mod's own fluid (`BlockFluidBase`) asks the material alone, as Forge's did.
+
+Two more questions the old games asked the material: the last one about a block on a mob's path (`getBlocksMovement`, `isPassable`; `isPathfindable` here), and
+what a teleport lands on and rain stops at (`blocksMotion`, set when the block registers).
 
 ## 1.12.2 fluids
 
@@ -888,6 +923,7 @@ once started, `1.12.2 advancements loaded by the server: X of N`.
   vanilla conditions (logged). `InventoryChangeTrigger.listeners` and `Listeners.listeners` are a read-only snapshot of the legacy listeners.
 - A coremod that replaces `PlayerAdvancements.shouldBeVisible` (BNBGamingCore) is applied to the shim class in place (`CoremodInPlaceSwaps`), so it
   is no hook site: the modern visibility check then asks the legacy view's `shouldBeVisible`, which runs the coremod's body.
+- `Item.getByNameOrId`, `Item.REGISTRY` and object holders find the blocks and items of today's mods by name too: the object a stack of the item holds.
 - The recipe registry (`CraftingManager.REGISTRY`, `ForgeRegistries.RECIPES`) finds the game's own recipes by name, as 1.12 held vanilla's
   (`GameRecipe1122`: name, result, ingredients, grid size; crafting stays the game's). A vanilla 1.12 recipe named after an item 1.21 renamed
   (`speckled_melon`) is the recipe of the modern item, here and in converted `recipe_unlocked` conditions. The recipes are those of the current
@@ -930,7 +966,11 @@ conversion of the content into `book.json` + entries, not a per-mod fix):
 
 ## NEI → JEI recipe categories
 
-Every `TemplateRecipeHandler` a mod registers through its `NEI*Config` plugin becomes one JEI category
+Every recipe handler in NEI's public lists (`GuiCraftingRecipe.craftinghandlers`, `GuiUsageRecipe.usagehandlers`; `API.registerRecipeHandler` and
+`registerUsageHandler` add to them) becomes one category of the recipe viewer, also one that implements `ICraftingHandler` or `IUsageHandler` itself. The
+lists are followed while the game runs: a handler a mod takes out is hidden in JEI, and EMI reloads its recipes. A handler added after JEI has started shows
+after JEI's next start. NEI's own handlers (crafting, furnace, brewing, fuel, fireworks) are in the lists for mods that look for them and get no category; the
+shaped and shapeless one list no recipes. `openRecipeGui` answers false when nothing has a recipe. A JEI category is
 (`<mod>:nei_<handler class>`, 166 pixels wide like NEI's recipe area; 65 high, or 130 for handlers that show one
 recipe a page). Its title is the handler's `getRecipeName()` (translated when it is a key); its icon and catalysts are the
 machines that run it: the stacks registered with NEI's `API.addRecipeCatalyst`, else the mod's block or item whose name best
@@ -1180,8 +1220,11 @@ the one a mod was seen reading):
   sandstone, flowers); arrays a mod filled are kept.
 - **Entity renderers:** `RenderManager.entityRenderMap` answers 1.7.10's renderer for every vanilla entity class (all mobs,
   projectiles, items, XP orbs, paintings, leash knots, falling blocks, TNT, lightning); a mod reading one to draw, wrap or
-  subclass never gets null. They draw only for mod entities that extend a vanilla one; vanilla entities keep their modern
-  renderers.
+  subclass never gets null. Vanilla entities keep their modern renderers until a mod registers one for their class
+  (`registerEntityRenderingHandler(EntityCow.class, ...)`): then every cow is drawn by the mod's (`VanillaOverrides1710`), with
+  the class walk of 1.7.10 (a mooshroom had an entry of its own). Registering one of 1.7.10's own renderers changes nothing. The
+  name and the lead of an entity a 1.7.10 renderer draws are that renderer's steps (`canRenderName`, `func_96449_a`,
+  `func_110827_b`), so a mod can hide or replace them.
 - **Resource packs:** a pack the player chose is a `FileResourcePack` when it came from a zip and a `FolderResourcePack` when
   it came from a folder (built-in and server packs are a plain `AbstractResourcePack`), all served from the modern pack with
   1.7.10 paths mapped; the same holds for 1.12.2's repository.
@@ -1211,6 +1254,16 @@ the one a mod was seen reading):
   keeps its drops drops that mob's modern loot table, as 1.7.10 dropped the vanilla mob's items.
 - **Spectators:** 1.7.10 had no spectator mode, so legacy code sees a spectator as creative (`capabilities.isCreativeMode`,
   `ItemInWorldManager`, `PlayerControllerMP`): mods spare creative players their hazards (cold, heat, a dimension's curse).
+
+## Stack sizes, windows and players of 1.7.10 and 1.12.2 mods
+
+- **Stacks over 64:** a mod's item may ask for more than 64 per stack, up to 99. 1.12.2 took any number in `setMaxStackSize`; the modern game
+  stores the number in the `max_stack_size` component, whose own range ends at 99, and it neither saves nor sends a larger stack. A larger number
+  is therefore cut to 99.
+- **Windows a mod's own player opens:** a mod can make a player object of its own (a machine that acts as a player) and override
+  `displayGui`, `displayGUIChest`, `openEditSign` and their kin. The game's blocks and entities ask that object, not only the modern player behind it.
+- **Locked slots:** a coremod's question at the start of `Container.slotClick` or `EntityPlayer.dropItem(boolean)` is asked for every window, the
+  player's inventory included, and for the drop key (`CoremodSitesClicks`).
 
 ## Enchantments in a stack's NBT
 
@@ -1315,9 +1368,15 @@ swapped (`RegistrySwapRebindTest`; the fixture add-on `LegacyTestSwap` swaps `Le
 `GameRegistry.addSubstitutionAlias` (with FML's checks and its two exceptions), runs in the world's vanilla block: `VanillaSwap1710` forwards the hooks the mod's
 class declares (placing, breaking, ticks, neighbours, clicks, touching, walking, falling, block events, harvest and drops) from the game's call sites;
 hardness, explosion resistance and light its constructor set are written into the vanilla block (`core/SwappedNumbers`), the hooks run from
-(`mixin/VanillaSwap*`), and a call the mod passes on to `super` runs vanilla's part of the same call. Hooks the class does not declare stay vanilla's. Two limits:
-a replacement with a tile entity of its own class does not run (the vanilla block entity could not hold its data; logged), and a mod that only
-writes the `Blocks` constant changes lookups, not the world, as in 1.7.10. A substituted item answers lookups; its code does not run in the vanilla
+(`mixin/VanillaSwap*`), and a call the mod passes on to `super` runs vanilla's part of the same call. Hooks the class does not declare stay vanilla's. One limit:
+a mod that only writes the `Blocks` constant changes lookups, not the world, as in 1.7.10.
+A replacement with a tile entity of its own class has it in the vanilla block, whether or not that block has a block entity today (`core/SwappedTiles`: the block
+makes, ticks and compares by the host of the mod's tile entity; the other blocks of the kind stay the game's). The hooks the old game's class had for its tile
+entity (open it, drop what is in it, name it) then run too, and a furnace of a world from before the mod keeps its contents (`core/GameTileData`). A 1.7.10
+replacement that draws itself (render type -1 or a block handler: a door mod's doors) also has the outline, collision boxes and look of the mod's; doors saved
+without a tile entity get one when their chunk loads. Limits: such a block blocks light as the game's does, and when the mod or the layer is
+taken out of a pack, what its tile entities held is gone, as in the old game. In 1.12.2 a mod's flower pot keeps a block of its own, since a filled pot is a block for each plant today; a plant
+the game's empty pot does not take is offered to the mod's, which then stands there (`core/HandedPot`). The comparator value such a mod gives to the game's own plants is missing. A substituted item answers lookups; its code does not run in the vanilla
 item (`VanillaSwap1710Test`). When a second mod replaces the same block, its object takes the first one's place. Placed by a player, a replacement
 hears `onBlockAdded` before `onBlockPlacedBy` (and, without a tile entity, once more after it, as Forge replayed it); in an explosion one that says its own drops is asked with the chance 1 / size, both as in 1.7.10. Two
 small differences stay: `setBlock` with the same block and another metadata does not call the breaking and adding hooks (it looks like

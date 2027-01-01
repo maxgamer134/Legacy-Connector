@@ -14,8 +14,14 @@ import net.minecraft.world.entity.TamableAnimal;
 
 /** 1.12.2 EntityTameable: owner, tamed and sitting (data the clients see). Views of modern tameable animals use the modern state. */
 public abstract class EntityTameable extends EntityAnimal implements IEntityOwnable {
-    protected static final DataParameter<Byte> TAMED = EntityDataManager.createKey(EntityTameable.class, DataSerializers.BYTE);
-    protected static final DataParameter<Optional<UUID>> OWNER_UNIQUE_ID = EntityDataManager.createKey(EntityTameable.class, DataSerializers.OPTIONAL_UNIQUE_ID);
+    protected static final DataParameter<Byte> TAMED =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.game(EntityTameable.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.BYTE, net.minecraft.world.entity.TamableAnimal.class,
+                    (v, m) -> v.mcc$tameFlags(m),
+                    (v, m, value) -> v.mcc$tameFlags(m, value));
+    protected static final DataParameter<Optional<UUID>> OWNER_UNIQUE_ID =
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.game(EntityTameable.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.OPTIONAL_UNIQUE_ID, net.minecraft.world.entity.TamableAnimal.class,
+                    (v, m) -> Optional.fromNullable(m.getOwnerUUID()),
+                    (v, m, value) -> m.setOwnerUUID(value.orNull()));
     protected legacyconnector.v1_12_2.net.minecraft.entity.ai.EntityAISit aiSit;
 
     public EntityTameable(World world) {
@@ -25,6 +31,21 @@ public abstract class EntityTameable extends EntityAnimal implements IEntityOwna
 
     protected EntityTameable(net.minecraft.world.entity.LivingEntity modern) {
         super(modern);
+    }
+
+    private static final org.kylebeep.legacyconnector.core.entity.GameData<Byte> MCC$FLAGS =
+            new org.kylebeep.legacyconnector.core.entity.GameData<>(TamableAnimal.class, "DATA_FLAGS_ID");
+
+    /** 1.12.2's flags of the game's animal: 4 tame, 1 sitting (its order, which only the server has, or the pose) and what mods put beside them. */
+    byte mcc$tameFlags(TamableAnimal animal) {
+        return (byte) (MCC$FLAGS.get(animal) & ~5 | (animal.isTame() ? 4 : 0) | (isSitting() ? 1 : 0));
+    }
+
+    /** The flags alone; what taming does beside them (a wolf's health) is {@link #setTamed}'s. */
+    void mcc$tameFlags(TamableAnimal animal, byte flags) {
+        MCC$FLAGS.set(animal, (byte) (MCC$FLAGS.get(animal) & 5 | flags & ~5));
+        if (animal.isTame() != ((flags & 4) != 0)) animal.setTame((flags & 4) != 0, false);
+        if (isSitting() != ((flags & 1) != 0)) setSitting((flags & 1) != 0);
     }
 
     private TamableAnimal mcc$tamable() {

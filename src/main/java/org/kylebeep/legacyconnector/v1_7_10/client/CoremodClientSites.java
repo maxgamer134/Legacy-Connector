@@ -16,6 +16,7 @@ import org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge;
  */
 public final class CoremodClientSites {
     private static boolean started;
+    private static boolean factoriesAsked;
 
     private CoremodClientSites() {}
 
@@ -43,6 +44,15 @@ public final class CoremodClientSites {
                 CoremodSites.Client.GAME_STARTED.fire();
             });
         }
+        if (org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.Client.GUI_FACTORY.listed()) {
+            gameBus.addListener((ClientTickEvent.Post e) -> {
+                // the first tick on which the mods' classes can be called
+                if (factoriesAsked || !org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.Client.GUI_FACTORY.active()) return;
+                factoriesAsked = true;
+                LegacyConfigScreens.registerAnswered();
+            });
+        }
+        if (org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.Client.WORLD_ENTITIES.listed()) gameBus.addListener(CoremodClientSites::onEntityPass);
         if (CoremodSites.Client.BOW_FULL_DRAW.listed() || CoremodSites.Client.BOW_HALF_DRAW.listed()) wrapBowPull();
         if (CoremodSites.Client.CONTAINER_KEY.listed()) {
             gameBus.addListener((ScreenEvent.KeyPressed.Post e) -> {
@@ -194,6 +204,40 @@ public final class CoremodClientSites {
     }
 
     /** The world-space places drawn from {@code RenderLevelStageEvent}: hooks that ran at the start of the particle pass. */
+    static void onEntityPass(net.neoforged.neoforge.client.event.RenderLevelStageEvent e) {
+        // 1.7.10 called renderEntities twice a frame: pass 0 after the opaque blocks, pass 1 after the translucent ones
+        var stage = e.getStage();
+        int pass = stage == net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_CUTOUT_BLOCKS ? 0
+                : stage == net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS ? 1 : -1;
+        if (pass < 0 || handFailures > 5) return;
+        var site = org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesEdits.Client.WORLD_ENTITIES;
+        if (!site.active()) return;
+        var game = legacyconnector.v1_7_10.net.minecraft.client.Minecraft.getMinecraft();
+        if (game == null || !(legacyconnector.v1_7_10.net.minecraft.client.Minecraft.mcc$get$renderViewEntity(game)
+                instanceof legacyconnector.v1_7_10.net.minecraft.entity.EntityLivingBase viewer)) return;
+        float partial = e.getPartialTick().getGameTimeDeltaPartialTick(false);
+        var cam = e.getCamera().getPosition();
+        var origin = RenderEvents1710.legacyOrigin(e.getCamera(), partial);
+        RenderEvents1710.renderPosition(origin);
+        var buffers = net.minecraft.client.Minecraft.getInstance().renderBuffers().bufferSource();
+        var pose = org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.stagePose(e.getModelViewMatrix());
+        RenderEvents1710.toOrigin(pose, origin, cam);
+        var frustum = new legacyconnector.v1_7_10.net.minecraft.client.renderer.culling.Frustrum();
+        frustum.setPosition(origin.x, origin.y, origin.z);
+        int previous = legacyconnector.v1_7_10.net.minecraftforge.client.ForgeHooksClient.mcc$swapRenderPass(pass);
+        RenderContext.beginWorld(pose, buffers, net.minecraft.client.renderer.LightTexture.FULL_BRIGHT, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
+        try {
+            site.fire(game.renderGlobal, viewer, frustum, partial); // the game draws its entities whatever a hook answers
+        } catch (RuntimeException | LinkageError ex) {
+            if (handFailures++ < 3) org.slf4j.LoggerFactory.getLogger("LegacyConnector/Coremods").warn("A coremod hook failed (before the entities)", ex);
+        } finally {
+            RenderContext.end();
+            legacyconnector.v1_7_10.net.minecraftforge.client.ForgeHooksClient.mcc$set$renderPass(previous);
+            buffers.endBatch();
+        }
+    }
+
+    /** {@link CoremodSites.Client#BEFORE_PARTICLES}. */
     public static void worldStage(net.neoforged.neoforge.client.event.RenderLevelStageEvent e) {
         if (!CoremodSites.Client.BEFORE_PARTICLES.active() || handFailures > 5) return;
         var buffers = net.minecraft.client.Minecraft.getInstance().renderBuffers().bufferSource();
@@ -295,7 +339,7 @@ public final class CoremodClientSites {
             if (mc == null || mc.entityRenderer == null) return;
             org.joml.Matrix4f m = drawnTurn(() -> CoremodSites.Client.CAMERA_START.fire(mc.entityRenderer, (float) e.getPartialTick()), "camera orientation (start)");
             if (m != null) {
-                float[] angles = turnView(new org.joml.Matrix3f(m), e.getRoll(), e.getPitch(), e.getYaw());
+                float[] angles = turnView(new org.joml.Matrix3f(m), e.getRoll(), e.getPitch(), e.getYaw(), seenFromTheFront());
                 e.setRoll(angles[0]);
                 e.setPitch(angles[1]);
                 e.setYaw(angles[2]);
@@ -344,6 +388,21 @@ public final class CoremodClientSites {
             RenderContext.end();
             RenderContext.restoreMatrixMode(mode);
         }
+    }
+
+    /** Whether the game turns the camera round after the camera event (yaw + 180, pitch and roll the other way): the third person view from the front. */
+    static boolean seenFromTheFront() {
+        return net.minecraft.client.Minecraft.getInstance().options.getCameraType().isMirrored();
+    }
+
+    /**
+     * {@link #turnView(org.joml.Matrix3f, float, float, float)} for angles the game still turns round ({@link #seenFromTheFront}). 1.7.10 drew the hook's turn
+     * in front of that half turn as well, so it belongs to the view that is seen: put before the angles as they come, a bank to the left was one to the right.
+     */
+    static float[] turnView(org.joml.Matrix3f turn, float roll, float pitch, float yaw, boolean front) {
+        if (!front) return turnView(turn, roll, pitch, yaw);
+        float[] seen = turnView(turn, -roll, -pitch, yaw + 180.0F);
+        return new float[] {-seen[0], -seen[1], seen[2] - 180.0F};
     }
 
     /**

@@ -99,9 +99,8 @@ public class WorldChunkManager {
             block = mcc$columnCache.get(key);
             if (block == null) {
                 if (mcc$columnCache.size() >= MCC$CACHED_BLOCKS) mcc$columnCache.clear();
-                int[] ids = mcc$ids(biomeIndexLayer, x & ~15, z & ~15, 16, 16);
-                block = new BiomeGenBase[256];
-                for (int i = 0; i < 256; i++) block[i] = BiomeGenBase.mcc$biomeOrOcean(ids[i]);
+                // through the method a mod's manager overrides, as BiomeCache asked it: a manager with layers of its own has none here
+                block = getBiomeGenAt(null, x & ~15, z & ~15, 16, 16, false);
                 mcc$columnCache.put(key, block);
             }
         }

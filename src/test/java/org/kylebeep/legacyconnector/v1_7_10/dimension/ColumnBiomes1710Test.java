@@ -37,6 +37,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.kylebeep.legacyconnector.Allocated;
 import org.kylebeep.legacyconnector.GameForTests;
+import org.kylebeep.legacyconnector.core.worldgen.OldLand;
 import org.kylebeep.legacyconnector.core.worldgen.RegionRef;
 import testmod1710.Border1710;
 
@@ -152,6 +153,38 @@ class ColumnBiomes1710Test {
         assertSame(BiomeGenBase.desert, world.getBiomeGenForCoords(3, 1));
     }
 
+    /** The land an old mod shapes must not depend on whether the chunk is loaded: then the manager's answer holds, as for a worker. */
+    @Test
+    void shapedLandDoesNotLookAtTheLoadedChunk() throws Exception {
+        var manager = new Border1710();
+        var source = source(manager);
+        source.getNoiseBiome(0, 0, 0, null);
+        var loaded = chunk(source);
+        var world = world(source, manager, loaded);
+        loaded.written.put(1, VanillaRegistries.createLookup().lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.JUNGLE));
+        assertSame(BiomeGenBase.jungle, world.getBiomeGenForCoords(6, 1));
+        var seen = new java.util.ArrayList<Object>();
+        new OldLand.Land(new OldLand.Maker() {
+            @Override
+            public OldLand.Bare bare(int cx, int cz) {
+                return new OldLand.Bare(new ChunkPos(cx, cz), net.minecraft.world.level.LevelHeightAccessor.create(0, 256),
+                        new net.minecraft.core.MappedRegistry<Biome>(Registries.BIOME, com.mojang.serialization.Lifecycle.stable()) {
+                            @Override
+                            public Holder.Reference<Biome> getHolderOrThrow(net.minecraft.resources.ResourceKey<Biome> key) {
+                                return null;
+                            }
+                        });
+            }
+
+            @Override
+            public void shape(ChunkAccess chunk) {
+                seen.add(world.getBiomeGenForCoords(6, 1));
+            }
+        }).column(6, 1);
+        assertEquals(java.util.List.of(BiomeGenBase.plains), seen);
+        assertSame(BiomeGenBase.jungle, world.getBiomeGenForCoords(6, 1));
+    }
+
     @Test
     void aChunkReadFromDiskIsAskedTheSameWay() throws Exception {
         var manager = new Border1710();
@@ -176,8 +209,8 @@ class ColumnBiomes1710Test {
         var source = source(manager);
         source.getNoiseBiome(0, 0, 0, null);
         int asked = manager.asked;
-        byte[] ids = new byte[256];
-        for (int i = 0; i < 256; i++) ids[i] = (byte) ((i & 15) < 5 ? BiomeGenBase.desert : BiomeGenBase.plains).biomeID;
+        int[] ids = new int[256];
+        for (int i = 0; i < 256; i++) ids[i] = ((i & 15) < 5 ? BiomeGenBase.desert : BiomeGenBase.plains).biomeID;
         source.rememberGenerated(0, 0, ids);
         assertSame(BiomeGenBase.desert, source.exactLegacy(4, 15));
         assertSame(BiomeGenBase.plains, source.exactLegacy(5, 15));
@@ -189,18 +222,33 @@ class ColumnBiomes1710Test {
         var manager = new Border1710();
         var source = source(manager);
         source.getNoiseBiome(0, 0, 0, null);
-        byte[] ids = new byte[256];
+        int[] ids = new int[256];
         source.rememberGenerated(0, 0, null);
         source.rememberGenerated(0, 0, ids); // oceans: a generator that never filled it in
         assertNull(source.exactLegacy(0, 0));
-        Arrays.fill(ids, (byte) -1);
+        Arrays.fill(ids, -1);
         source.rememberGenerated(0, 0, ids);
         assertNull(source.exactLegacy(0, 0));
-        Arrays.fill(ids, (byte) BiomeGenBase.plains.biomeID);
+        Arrays.fill(ids, BiomeGenBase.plains.biomeID);
         source.rememberGenerated(1, 0, ids);
         assertSame(BiomeGenBase.plains, source.exactLegacy(16, 0));
         source.rememberGenerated(400, 0, ids);
         assertNull(source.exactLegacy(6400, 0), "no cell of it is known");
+    }
+
+    /** A pack with raised limits has biomes above 255; such an id is not the biome its lower byte names. */
+    @Test
+    void anIdAbove255IsNotItsLowerByte() throws Exception {
+        var manager = new Border1710();
+        var source = source(manager);
+        source.getNoiseBiome(16 >> 2, 0, 0, null); // chunk 1,0: plains everywhere
+        int[] ids = new int[256];
+        Arrays.fill(ids, 256 + BiomeGenBase.plains.biomeID);
+        source.rememberGenerated(1, 0, ids);
+        assertNull(source.exactLegacy(16, 0));
+        Arrays.fill(ids, BiomeGenBase.plains.biomeID);
+        source.rememberGenerated(1, 0, ids);
+        assertSame(BiomeGenBase.plains, source.exactLegacy(16, 0));
     }
 
     /** As the old constructor left it. */

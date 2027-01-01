@@ -122,16 +122,14 @@ public final class VanillaChunkProvider1710 {
             }
         }
         Chunk chunk = new Chunk(world, blocks, meta, cx, cz);
-        byte[] ids = new byte[256];
         for (int x = 0; x < 16; x++) {
             for (int z = 0; z < 16; z++) {
                 int y = proto.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z);
                 var holder = proto.getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(Math.max(proto.getMinBuildHeight(), y)), QuartPos.fromBlock(z));
                 var legacy = LegacyEntitySpawns.legacyBiome(holder.unwrapKey().map(k -> k.location()).orElse(null));
-                ids[z << 4 | x] = (byte) (legacy == null ? 1 : legacy.biomeID);
+                chunk.mcc$setBiomeId(z << 4 | x, legacy == null ? 1 : legacy.biomeID);
             }
         }
-        chunk.setBiomeArray(ids);
         return chunk;
     }
 

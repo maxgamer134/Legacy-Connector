@@ -1284,19 +1284,17 @@ public final class RoundCompat {
      * {@code LegacyModConfig} (no {@code ModConfig}); its data is that of the FML config behind it.
      */
     public static com.electronwill.nightconfig.core.CommentedConfig getConfigData(Object config) {
-        var loaded = loadedConfigOf(config);
-        return loaded == null ? null : loaded.config();
+        Object own = legacyconnector.v1_20_1.net.minecraftforge.fml.config.LegacyModConfig.wrapperOf(config);
+        // the mod's own class answers first (a config that hands out its data before the file is loaded)
+        if (own instanceof legacyconnector.v1_20_1.net.minecraftforge.fml.config.LegacyModConfig l) return l.getConfigData();
+        return config instanceof net.neoforged.fml.config.ModConfig m ? ForgeConfigInternals1201.dataOf(m) : null;
     }
 
     /** {@code config.save()} (receiver: see {@link #getConfigData}). */
     public static void saveConfig(Object config) {
-        ForgeConfigInternals1201.save(loadedConfigOf(config));
-    }
-
-    private static net.neoforged.fml.config.IConfigSpec.ILoadedConfig loadedConfigOf(Object config) {
-        if (config instanceof net.neoforged.fml.config.ModConfig m) return m.getLoadedConfig();
-        if (config instanceof legacyconnector.v1_20_1.net.minecraftforge.fml.config.LegacyModConfig l) return l.getLoadedConfig();
-        return null;
+        Object own = legacyconnector.v1_20_1.net.minecraftforge.fml.config.LegacyModConfig.wrapperOf(config);
+        if (own instanceof legacyconnector.v1_20_1.net.minecraftforge.fml.config.LegacyModConfig l) l.save();
+        else if (config instanceof net.neoforged.fml.config.ModConfig m) ForgeConfigInternals1201.save(m.getLoadedConfig());
     }
 
     // ------------------------------------------------------------------ packs

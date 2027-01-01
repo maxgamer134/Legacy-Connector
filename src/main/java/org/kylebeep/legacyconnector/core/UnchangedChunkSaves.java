@@ -125,6 +125,11 @@ public final class UnchangedChunkSaves {
         LEAVING.remove(chunk);
     }
 
+    /** An unfinished chunk goes and is saved next: also an unchanged one, once a mod listens, as {@link #unloading} does for a finished one. */
+    static void leaving(ChunkAccess chunk) {
+        if (listening && chunk instanceof net.minecraft.world.level.chunk.ProtoChunk && chunk.getPersistedStatus().isOrAfter(net.minecraft.world.level.chunk.status.ChunkStatus.NOISE)) chunk.setUnsaved(true);
+    }
+
     private static boolean holdsTile(LevelChunk chunk) {
         for (var tile : chunk.getBlockEntities().values()) if (tile instanceof Tile) return true;
         return false;

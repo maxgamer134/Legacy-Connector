@@ -472,6 +472,8 @@ public final class MiddleCompat {
                 // not one of ours
             }
         }
+        java.util.UUID old = org.kylebeep.legacyconnector.core.OldModifierIds.uuid(modifier.id());
+        if (old != null) return old;
         return java.util.UUID.nameUUIDFromBytes(modifier.id().toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
     }
 

@@ -4,8 +4,6 @@ package legacyconnector.v1_7_10.net.minecraft.util;
 public class MouseHelper {
     public int deltaX;
     public int deltaY;
-    private double mcc$lastX = Double.NaN;
-    private double mcc$lastY = Double.NaN;
     private static volatile long mcc$lastConsumedFrame = -1L;
 
     /** Captures the mouse again for playing (no screen open). */
@@ -58,8 +56,7 @@ public class MouseHelper {
     void mcc$resetCursor() {
         deltaX = 0;
         deltaY = 0;
-        mcc$lastX = Double.NaN;
-        mcc$lastY = Double.NaN;
+        org.kylebeep.legacyconnector.core.client.MouseMotion.HELPER_1710.forget();
         mcc$lastConsumedFrame = -1L;
     }
 
@@ -88,21 +85,8 @@ public class MouseHelper {
 
     /** Updates {@link #deltaX}/{@link #deltaY} in LWJGL 2 convention (up is positive Y), preserving sub-pixel remainders. */
     void mcc$updateDelta(double x, double y) {
-        if (Double.isNaN(mcc$lastX) || Double.isNaN(mcc$lastY)) {
-            mcc$lastX = x;
-            mcc$lastY = y;
-            deltaX = 0;
-            deltaY = 0;
-            return;
-        }
-        int dx = (int) (x - mcc$lastX);
-        int dy = (int) (mcc$lastY - y);
-        mcc$lastX += dx;
-        mcc$lastY -= dy;
-        deltaX = dx;
-        deltaY = dy;
-        mcc$readX = dx;
-        mcc$readY = dy;
+        deltaX = mcc$readX = org.kylebeep.legacyconnector.core.client.MouseMotion.HELPER_1710.askX(x);
+        deltaY = mcc$readY = org.kylebeep.legacyconnector.core.client.MouseMotion.HELPER_1710.askY(y);
     }
 
     private int mcc$readX = Integer.MIN_VALUE;

@@ -36,12 +36,13 @@ class UnitNamespaces1122Test {
         files.put("assets/magic/models/block/m.mtl", text("map_Kd magic:blocks/altar\nnewmtl nomagic:x"));
         files.put("legacyconnector_legacy/assets/magic/recipes/r.json", text("{\"result\":{\"item\":\"magic:altar\"}}"));
         files.put("legacyconnector_raw/assets/magic/models/t.json", text("[\"magic:t\"]"));
+        files.put("legacyconnector_written/assets/magic/blockstates/altar.json", text("{\"model\":\"Magic:altar\"}"));
         files.put("assets/magic/lang/en_us.json", text("{\"magic:key\":\"magic: a word\"}"));
         files.put("assets/magic/books/b.json", text("\"magic:page\""));
         files.put("assets/minecraft/optifine/ctm/a.properties", text("matchTiles=magic:blocks/altar\n"));
         files.put("data/magic/structure/s.nbt", png);
         files.put("magic/config.json", text("\"magic:altar\""));
-        assertEquals(8, UnitNamespaces1122.apply(files, PAIRS));
+        assertEquals(9, UnitNamespaces1122.apply(files, PAIRS));
         assertSame(png, files.get("assets/magic_l1122/textures/blocks/altar.png"));
         assertSame(png, files.get("data/magic_l1122/structure/s.nbt"));
         assertEquals("{\"variants\":{\"normal\":{\"model\":\"magic_l1122:altar\"}}}", string(files.get("assets/magic_l1122/blockstates/altar.json")));
@@ -53,6 +54,7 @@ class UnitNamespaces1122Test {
         // what only the mods' code reads keeps the names the code knows
         assertEquals("{\"result\":{\"item\":\"magic:altar\"}}", string(files.get("legacyconnector_legacy/assets/magic_l1122/recipes/r.json")));
         assertEquals("[\"magic:t\"]", string(files.get("legacyconnector_raw/assets/magic_l1122/models/t.json")));
+        assertEquals("{\"model\":\"Magic:altar\"}", string(files.get("legacyconnector_written/assets/magic_l1122/blockstates/altar.json")));
         assertEquals("{\"magic:key\":\"magic: a word\"}", string(files.get("assets/magic_l1122/lang/en_us.json")));
         assertEquals("\"magic:page\"", string(files.get("assets/magic_l1122/books/b.json")));
         assertEquals("\"magic:altar\"", string(files.get("magic/config.json")));

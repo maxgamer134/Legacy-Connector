@@ -83,8 +83,7 @@ public class EntityDragon extends legacyconnector.v1_12_2.net.minecraft.entity.E
     }
 
     public static final legacyconnector.v1_12_2.net.minecraft.network.datasync.DataParameter<Integer> PHASE =
-            legacyconnector.v1_12_2.net.minecraft.network.datasync.EntityDataManager.createKey(EntityDragon.class,
-                    legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.VARINT);
+            org.kylebeep.legacyconnector.v1_12_2.entity.VanillaDataKey1122.same(EntityDragon.class, legacyconnector.v1_12_2.net.minecraft.network.datasync.DataSerializers.VARINT, net.minecraft.world.entity.boss.enderdragon.EnderDragon.class, "DATA_PHASE");
 
     @Override
     protected void entityInit() {

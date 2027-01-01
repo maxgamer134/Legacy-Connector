@@ -297,6 +297,11 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
         return in instanceof net.minecraft.world.level.Level ? null : in;
     }
 
+    /** This very object, not a saved copy, goes on in the level: that is its world from now on. */
+    public final void mcc$leavesRegion() {
+        mcc$madeIn = null;
+    }
+
     private static final java.util.concurrent.atomic.AtomicInteger MCC_INIT_FAILS = new java.util.concurrent.atomic.AtomicInteger();
 
     protected legacyconnector.v1_12_2.net.minecraft.network.datasync.EntityDataManager dataManager;
@@ -700,7 +705,12 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
         if (m == null) return e.mcc$local_isDead;
         // setDead() defers the modern discard to the end of the tick, but a mod reads isDead right after it (NTM's MIRV checks it before
         // killMissile(); the explosion hurts the MIRV again and it recursed until the stack overflowed)
-        return e.mcc$local_isDead && !(m instanceof net.minecraft.world.entity.player.Player) || m.isRemoved() || m instanceof net.minecraft.world.entity.player.Player p && p.isDeadOrDying();
+        return e.mcc$local_isDead && !mcc$inGame(m) || m.isRemoved() || m instanceof net.minecraft.world.entity.player.Player p && p.isDeadOrDying();
+    }
+
+    /** A player someone plays: only the game ends it. A mod's own (a machine's, a target of its making) is dead when the mod said so. */
+    protected static boolean mcc$inGame(net.minecraft.world.entity.Entity m) {
+        return m instanceof net.minecraft.world.entity.player.Player && !(m instanceof net.neoforged.neoforge.common.util.FakePlayer);
     }
 
     public static void mcc$set$isDead(Entity e, boolean v) {
@@ -1868,7 +1878,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
 
     public boolean isEntityAlive() {
         var m = mcc$entity;
-        return m != null ? m.isAlive() && !(mcc$local_isDead && !(m instanceof net.minecraft.world.entity.player.Player)) : !mcc$local_isDead;
+        return m != null ? m.isAlive() && !(mcc$local_isDead && !mcc$inGame(m)) : !mcc$local_isDead;
     }
 
     public boolean isServerWorld() {
@@ -2247,7 +2257,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
 
     public float getBrightness() {
         World world = mcc$get$world(this);
-        if (mcc$entity == null || world == null) return 1.0F;
+        if (world == null) return 1.0F;
         int x = net.minecraft.util.Mth.floor(mcc$get$posX(this)), z = net.minecraft.util.Mth.floor(mcc$get$posZ(this));
         if (!world.isBlockLoaded(new BlockPos(x, 0, z))) return 0.0F;
         // at the eyes, by the dimension's curve (level 12 is 0.5)
@@ -2765,7 +2775,7 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
         var m = mcc$entity;
         if (m == null) return;
         if (!m.level().isClientSide() && !m.isOnPortalCooldown() && !pos.equals(mcc$get$lastPortalPos(this))) {
-            var portal = legacyconnector.v1_12_2.net.minecraft.block.BlockPortal.createPatternHelper(mcc$get$world(this), pos);
+            var portal = legacyconnector.v1_12_2.net.minecraft.init.Blocks.PORTAL.createPatternHelper(mcc$get$world(this), pos);
             boolean alongZ = portal.getForwards().getAxis() == EnumFacing.Axis.X;
             double from = alongZ ? portal.getFrontTopLeft().getZ() : portal.getFrontTopLeft().getX();
             double at = alongZ ? mcc$get$posZ(this) : mcc$get$posX(this);
@@ -2878,6 +2888,8 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
     }
 
     public void setCustomNameTag(String name) {
+        // the text it has already, which a mod reads without its colours and its language
+        if (mcc$entity != null && mcc$entity.hasCustomName() && getCustomNameTag().equals(name)) return;
         if (mcc$entity != null) mcc$entity.setCustomName(name == null || name.isEmpty() ? null : net.minecraft.network.chat.Component.literal(name));
     }
 

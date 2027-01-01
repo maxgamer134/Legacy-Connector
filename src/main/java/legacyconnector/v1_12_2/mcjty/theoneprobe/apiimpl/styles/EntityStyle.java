@@ -3,8 +3,8 @@ package legacyconnector.v1_12_2.mcjty.theoneprobe.apiimpl.styles;
 import legacyconnector.v1_12_2.mcjty.theoneprobe.api.IEntityStyle;
 
 public class EntityStyle implements IEntityStyle {
-    private int width = 30;
-    private int height = 40;
+    private int width = 25;
+    private int height = 25;
     private float scale = 1.0f;
 
     @Override

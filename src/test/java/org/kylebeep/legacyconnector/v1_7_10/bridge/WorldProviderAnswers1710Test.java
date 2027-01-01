@@ -97,7 +97,7 @@ class WorldProviderAnswers1710Test {
         assertEquals("false true true", surface.hasNoSky + " " + hell.hasNoSky + " " + end.hasNoSky);
         for (var p : new WorldProvider[] {hell, end}) {
             p.registerWorld((legacyconnector.v1_7_10.net.minecraft.world.World) unsafe.allocateInstance(legacyconnector.v1_7_10.net.minecraft.world.World.class));
-            assertSame(null, p.worldChunkMgr);
+            assertSame(legacyconnector.v1_7_10.net.minecraft.world.biome.WorldChunkManager.WorldView.class, p.worldChunkMgr.getClass(), "not the one biome of its class");
         }
         var field = legacyconnector.v1_7_10.net.minecraftforge.common.DimensionManager.class.getDeclaredField("providers");
         field.setAccessible(true);

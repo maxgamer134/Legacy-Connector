@@ -21,12 +21,26 @@ public class SoundHandler implements legacyconnector.v1_12_2.net.minecraft.clien
             legacyconnector.v1_12_2.net.minecraft.client.settings.GameSettings gameSettingsIn) {
     }
 
+    /** The {@link SoundManager} a mod has put in place of the usual one: what mods play goes through it. An Object, as mods may look for the one field of that type. */
+    private Object mcc$replaced;
+
     /** Phantom: the sound engine (redirected to {@link #mcc$get$sndManager}). */
     @Deprecated
     public SoundManager sndManager;
 
     public static SoundManager mcc$get$sndManager(SoundHandler h) {
-        return SoundManager.mcc$INSTANCE;
+        return h == null || h.mcc$replaced == null ? SoundManager.mcc$INSTANCE : (SoundManager) h.mcc$replaced;
+    }
+
+    public static void mcc$set$sndManager(SoundHandler h, SoundManager manager) {
+        h.mcc$replaced = manager;
+    }
+
+    /** Every listener of every handler: they hear of a mod's sound before anybody looks at the volume. */
+    private static final java.util.List<ISoundEventListener> mcc$HEARING = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    public static void mcc$tell(ISound sound, SoundEventAccessor event) {
+        for (ISoundEventListener listener : mcc$HEARING) listener.soundPlay(sound, event);
     }
 
     /** The sound event of sounds.json with this name, or null when there is none. */
@@ -40,16 +54,21 @@ public class SoundHandler implements legacyconnector.v1_12_2.net.minecraft.clien
     public void addListener(ISoundEventListener listener) {
         if (listener == null) return;
         net.minecraft.client.sounds.SoundEventListener modern = (sound, accessor, range) -> {
+            if (org.kylebeep.legacyconnector.v1_12_2.client.LegacySounds1122.isLegacy(sound)) return; // told already
             var id = org.kylebeep.legacyconnector.v1_12_2.bridge.Vanilla1122.legacySoundId(sound.getLocation());
             var location = new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation(id.getNamespace(), id.getPath());
             listener.soundPlay(org.kylebeep.legacyconnector.v1_12_2.client.LegacySounds1122.legacy(sound), SoundEventAccessor.mcc$of(location, accessor));
         };
-        if (listeners.putIfAbsent(listener, modern) == null) net.minecraft.client.Minecraft.getInstance().getSoundManager().addListener(modern);
+        if (listeners.putIfAbsent(listener, modern) != null) return;
+        mcc$HEARING.add(listener);
+        net.minecraft.client.Minecraft.getInstance().getSoundManager().addListener(modern);
     }
 
     public void removeListener(ISoundEventListener listener) {
         var modern = listener == null ? null : listeners.remove(listener);
-        if (modern != null) net.minecraft.client.Minecraft.getInstance().getSoundManager().removeListener(modern);
+        if (modern == null) return;
+        mcc$HEARING.remove(listener);
+        net.minecraft.client.Minecraft.getInstance().getSoundManager().removeListener(modern);
     }
 
     /** Stops the sounds with this event name (all when empty) in the category (all when null). */
@@ -68,43 +87,40 @@ public class SoundHandler implements legacyconnector.v1_12_2.net.minecraft.clien
     }
 
     public void playSound(ISound sound) {
-        org.kylebeep.legacyconnector.v1_12_2.client.LegacySounds1122.play(sound, 0);
+        mcc$get$sndManager(this).playSound(sound);
     }
 
     public void playDelayedSound(ISound sound, int delay) {
-        org.kylebeep.legacyconnector.v1_12_2.client.LegacySounds1122.play(sound, delay);
+        mcc$get$sndManager(this).playDelayedSound(sound, delay);
     }
 
     public boolean isSoundPlaying(ISound sound) {
-        return org.kylebeep.legacyconnector.v1_12_2.client.LegacySounds1122.isPlaying(sound);
+        return mcc$get$sndManager(this).isSoundPlaying(sound);
     }
 
     public void stopSound(ISound sound) {
-        org.kylebeep.legacyconnector.v1_12_2.client.LegacySounds1122.stop(sound);
+        mcc$get$sndManager(this).stopSound(sound);
     }
 
     public void stopSounds() {
-        org.kylebeep.legacyconnector.v1_12_2.client.LegacySounds1122.paused = false;
-        net.minecraft.client.Minecraft.getInstance().getSoundManager().stop();
+        mcc$get$sndManager(this).stopAllSounds();
     }
 
     public void pauseSounds() {
-        org.kylebeep.legacyconnector.v1_12_2.client.LegacySounds1122.paused = true;
-        net.minecraft.client.Minecraft.getInstance().getSoundManager().pause();
+        mcc$get$sndManager(this).pauseAllSounds();
     }
 
     public void resumeSounds() {
-        org.kylebeep.legacyconnector.v1_12_2.client.LegacySounds1122.paused = false;
-        net.minecraft.client.Minecraft.getInstance().getSoundManager().resume();
+        mcc$get$sndManager(this).resumeAllSounds();
     }
 
     /** Stops every sound and closes the engine, which lets go of its files; it starts again with the next resource reload. */
     public void unloadSounds() {
-        SoundManager.mcc$INSTANCE.unloadSoundSystem();
+        mcc$get$sndManager(this).unloadSoundSystem();
     }
 
     public void setSoundLevel(legacyconnector.v1_12_2.net.minecraft.util.SoundCategory category, float volume) {
-        net.minecraft.client.Minecraft.getInstance().options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.valueOf(category.name())).set((double) volume);
+        mcc$get$sndManager(this).setVolume(category, volume);
     }
 
     /** The modern sound manager ticks the sounds. */

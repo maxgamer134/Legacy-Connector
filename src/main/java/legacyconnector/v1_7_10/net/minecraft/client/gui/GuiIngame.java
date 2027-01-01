@@ -119,9 +119,6 @@ public class GuiIngame extends Gui {
     private static final ResourceLocation vignetteTexPath = new ResourceLocation("textures/misc/vignette.png");
     private static final ResourceLocation pumpkinBlurTexPath = new ResourceLocation("textures/misc/pumpkinblur.png");
 
-    /** 1.7.10's eased darkness of the vignette. */
-    public float prevVignetteBrightness = 1.0F;
-
     protected void renderScoreboard(ScoreObjective objective, int height, int width, FontRenderer font) {
         Scoreboard board = objective.getScoreboard();
         java.util.Collection<?> scores = board.getSortedScores(objective);
@@ -200,11 +197,13 @@ public class GuiIngame extends Gui {
         if (brightness < 0.0F) brightness = 0.0F;
         if (brightness > 1.0F) brightness = 1.0F;
 
-        prevVignetteBrightness = (float) ((double) prevVignetteBrightness + (double) (brightness - prevVignetteBrightness) * 0.01D);
+        float eased = mcc$get$prevVignetteBrightness(this);
+        eased = (float) ((double) eased + (double) (brightness - eased) * 0.01D);
+        mcc$set$prevVignetteBrightness(this, eased);
         GL11.glDisable(2929);
         GL11.glDepthMask(false);
         OpenGlHelper.glBlendFunc(0, 769, 1, 0);
-        GL11.glColor4f(prevVignetteBrightness, prevVignetteBrightness, prevVignetteBrightness, 1.0F);
+        GL11.glColor4f(eased, eased, eased, 1.0F);
         mc.getTextureManager().bindTexture(vignetteTexPath);
         mcc$fullScreen(width, height, 0.0D, 0.0D, 1.0D, 1.0D);
         GL11.glDepthMask(true);
@@ -266,6 +265,18 @@ public class GuiIngame extends Gui {
     /** Phantom: whether that text cycles its colours. */
     @Deprecated
     protected boolean recordIsPlaying;
+
+    /** Phantom: the vignette's eased brightness (the modern HUD's). */
+    @Deprecated
+    public float prevVignetteBrightness;
+
+    public static float mcc$get$prevVignetteBrightness(GuiIngame g) {
+        return net.minecraft.client.Minecraft.getInstance().gui.vignetteBrightness;
+    }
+
+    public static void mcc$set$prevVignetteBrightness(GuiIngame g, float value) {
+        net.minecraft.client.Minecraft.getInstance().gui.vignetteBrightness = value;
+    }
 
     private static Object hudField(String name) {
         return Fields1122.get(net.minecraft.client.gui.Gui.class, net.minecraft.client.Minecraft.getInstance().gui, name);

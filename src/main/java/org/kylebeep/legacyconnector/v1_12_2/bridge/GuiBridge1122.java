@@ -155,6 +155,9 @@ public final class GuiBridge1122 {
         int x = buf.readInt(), y = buf.readInt(), z = buf.readInt();
         if (org.kylebeep.legacyconnector.v1_12_2.gui.EnchantingTable1122.ID.equals(modId)) return Client.enchantingTable(windowId, inv);
         if (org.kylebeep.legacyconnector.v1_12_2.gui.HorseWindow1122.ID.equals(modId)) return Client.horse(windowId, inv, id, x, buf.readUtf());
+        if (org.kylebeep.legacyconnector.v1_12_2.gui.OwnWindow1122.ID.equals(modId)) {
+            return Client.own(windowId, inv, id, buf.readUtf(), net.minecraft.network.chat.ComponentSerialization.STREAM_CODEC.decode(buf));
+        }
         return Client.createMenu(windowId, inv, modId, id, x, y, z);
     }
 
@@ -233,6 +236,10 @@ public final class GuiBridge1122 {
 
         static LegacyMenu1122 horse(int windowId, Inventory inv, int entity, int slots, String title) {
             return org.kylebeep.legacyconnector.v1_12_2.client.ClientGui1122.horse(menuType, windowId, inv, entity, slots, title);
+        }
+
+        static LegacyMenu1122 own(int windowId, Inventory inv, int slots, String gui, net.minecraft.network.chat.Component title) {
+            return org.kylebeep.legacyconnector.v1_12_2.client.ClientGui1122.own(menuType, windowId, inv, slots, gui, title);
         }
 
         static LegacyMenu1122 createMenu(int windowId, Inventory inv, String modId, int id, int x, int y, int z) {
