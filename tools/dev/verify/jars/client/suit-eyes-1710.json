@@ -1,0 +1,58 @@
+{
+ "suite": "suit-eyes-1710",
+ "jars": [
+  {
+   "line": [
+    ".",
+    "sodium-neoforge-0.8.15"
+   ],
+   "file": "sodium-neoforge-0.8.15+mc1.21.1.jar",
+   "project": "AANobbMI",
+   "version": "npJ9iftz",
+   "size": 1298426,
+   "sha1": "68c5a80d9b4d9a11ff585862cc2ad4b5d44f1d2e",
+   "sha512": "6908e26136de93527135ac8985e2db6908a44f4d6177caae384a435a9cc1ca5f8f9bea8caa074ccee683284c5ee3512d30129011ae990eebacdab7a5ef8715a4",
+   "url": "https://cdn.modrinth.com/data/AANobbMI/versions/npJ9iftz/sodium-neoforge-0.8.15%2Bmc1.21.1.jar"
+  },
+  {
+   "line": [
+    ".",
+    "iris-neoforge-1.8.14"
+   ],
+   "file": "iris-neoforge-1.8.14-beta.1+mc1.21.1.jar",
+   "project": "YL57xq9U",
+   "version": "KduFYu4t",
+   "size": 2540723,
+   "sha1": "1bd129cf7bce65d6b1c0543045f0620c98a0f885",
+   "sha512": "33fddb430e16222902eac75b8b3d57c381b0f3cc729f3b56c4628df12ca108f23a0b11e2feb167923d6d14d1fc7e8ee1a977ec421b19d1951bdca74c4092b9c5",
+   "url": "https://cdn.modrinth.com/data/YL57xq9U/versions/KduFYu4t/iris-neoforge-1.8.14-beta.1%2Bmc1.21.1.jar"
+  },
+  {
+   "line": [
+    ".",
+    "ferritecore-7.0.3"
+   ],
+   "file": "ferritecore-7.0.3-neoforge.jar",
+   "project": "uXXizFIs",
+   "version": "x7kQWVju",
+   "size": 121559,
+   "sha1": "9563692efb708b6b568df27a01ec52f6311928ef",
+   "sha512": "19af89a2075bb10a63884fa853ebf84b02c79dc3242430ecdad056fd764fdcde367a7303276b329df01b0736e2ef264c5d80c7dc92c6aebd244f556a230bb417",
+   "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/x7kQWVju/ferritecore-7.0.3-neoforge.jar"
+  },
+  {
+   "line": [
+    "1.7.10",
+    "FiskHeroes-1.7.10-2.4.0"
+   ],
+   "file": "FiskHeroes-1.7.10-2.4.0.jar",
+   "project": "eFDDpt8w",
+   "version": "DdwTKPte",
+   "size": 14375319,
+   "sha1": "ee80cfcd31eecaad8e27f3787ceb2e2774d2a3d0",
+   "sha512": "b21c69c690264a491226e6d2b044acb0f314f043e105854e9c1aa39d9d1c4dde724bba964c42ed372cca94c3b77fde0f98b41ae6cde5c26d8fb6d7ad293673ae",
+   "url": "https://cdn.modrinth.com/data/eFDDpt8w/versions/DdwTKPte/FiskHeroes-1.7.10-2.4.0.jar"
+  }
+ ],
+ "missing": []
+}
