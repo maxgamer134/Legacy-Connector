@@ -655,7 +655,7 @@ of `tools/dev/verify/scenarios` under Xvfb with Mesa's software OpenGL, OpenAL's
   that was not reached is a failure, and re-running a failed job plays all of its scenarios again. Original worlds and dedicated servers keep a job of their own.
 - Scenarios with `server:` or `script:` lines run there too (the server's EULA line is the one of the server smoke job); those with `data:` do not, their archives have
   no public source. A header line `prop: legacyconnector.<name>=<value>` sets a system property for the game (and the server), and such a scenario gets a client of its own.
-  A header line `web: none` or `web: <host>` closes the web to the mods from the start (Java's own connections), except that one host: for a mod that asks its author's shop at each start.
+  A header line `web: none` or `web: <host>` closes the web to the mods from the start, except that one host, for the game's own process only: for a mod that asks its author's shop at each start (`closed_web.py`; the refused requests are in the log as `web refused:` and in the scenario's `web-refused.txt`). `client.py` refuses a scenario with such a mod (`ASKS_THE_WEB`) that has no `web:` line.
   Fabric jars go in `mods: fabric-1.20.1 <fragment>` (`client.py` then builds with `-PvanillaClean`, see [Fabric 1.20.1](Fabric-1.20.1.md)), native NeoForge jars in `mods: . <fragment>`.
 - A scenario without a manifest has a mod that is not on Modrinth from its author for that Minecraft version (a re-upload or a fork does not count:
   CustomOreGen's page is not its authors', "RTG Plus" is a fork of RTG). Where only the bytes differ from a local jar, the author's Modrinth file of the

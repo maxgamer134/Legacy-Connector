@@ -5,6 +5,7 @@ mods: 1.7.10 IvToolkit-1.2.1
 mods: 1.7.10 RecurrentComplex-0.9.7.1.2
 mods: 1.7.10 NovaCraft V1.6.1
 mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
+web: raw.githubusercontent.com
 mods: 1.7.10 buildcraft-7.1.27
 mods: 1.7.10 AIImprovements-1.7.10
 mods: . lithium-neoforge-0.15.4

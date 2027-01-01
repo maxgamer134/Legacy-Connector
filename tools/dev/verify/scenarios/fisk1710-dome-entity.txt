@@ -5,6 +5,7 @@
 # the mod's list and has grown); sky light lower inside than outside (15); no meshing guard line and no hook failure; the shot after the rebuild shows
 # the ground dark under the dome and lit outside it.
 mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
+web: raw.githubusercontent.com
 cmd /time set noon
 cmd /gamerule doDaylightCycle false
 cmd /fill -24 148 -8 24 148 40 minecraft:stone

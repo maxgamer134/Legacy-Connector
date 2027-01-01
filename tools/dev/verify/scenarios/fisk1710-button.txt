@@ -3,6 +3,7 @@
 # and BUTTON_PRESSED, deciding 1.21's ButtonBlock.checkPressed (buttons arrows can press). Checks: the places hold the hooks; an oak button with a web
 # shot in its box counts as pressed, without one it does not.
 mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
+web: raw.githubusercontent.com
 cmd /fill -3 148 2 3 152 2 minecraft:stone
 cmd /setblock 0 150 1 minecraft:oak_button[face=wall,facing=north]
 cmd /tp @s 0.5 149 -3.5 0 0

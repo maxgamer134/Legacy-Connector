@@ -5,6 +5,7 @@
 # The first person arm is drawn outside the camera's transform and must not turn with it: the hand in the rolled shots, and the suit's own arm (#151) in
 # camera-roll-suit, stand as in the plain shot.
 mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
+web: raw.githubusercontent.com
 cmd /fill -6 148 -6 6 148 6 minecraft:white_concrete
 cmd /fill -6 160 -6 6 160 6 minecraft:white_concrete
 cmd /fill 0 148 0 0 148 5 minecraft:red_concrete

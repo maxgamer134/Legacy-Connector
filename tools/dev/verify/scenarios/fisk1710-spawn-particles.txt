@@ -5,6 +5,7 @@
 # particle chosen for scale 0.5 comes out of the client's particle engine at half its size; the barrier's block particles are dropped where the level makes
 # particles (addParticleInternal answers no particle for 30 of 30), stone ones are made.
 mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
+web: raw.githubusercontent.com
 cmd /fill -4 148 -4 4 148 8 minecraft:stone
 cmd /tp @s 0.5 149 0.5 0 0
 wait 40
