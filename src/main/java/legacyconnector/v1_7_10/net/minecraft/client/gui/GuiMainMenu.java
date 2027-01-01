@@ -94,7 +94,13 @@ public class GuiMainMenu extends GuiScreen {
         GL11.glScalef(size, size, size);
         drawCenteredString(fontRendererObj, splashText, 0, -8, -256);
         GL11.glPopMatrix();
-        legacyconnector.v1_7_10.net.minecraftforge.client.ForgeHooksClient.renderMainMenu(this, fontRendererObj, width, height); // with the version lines
+        java.util.List<String> brandings = new java.util.ArrayList<>(legacyconnector.v1_7_10.cpw.mods.fml.common.FMLCommonHandler.instance().getBrandings(true));
+        java.util.Collections.reverse(brandings);
+        for (int i = 0; i < brandings.size(); i++) {
+            String brand = brandings.get(i);
+            if (brand != null && !brand.isEmpty()) drawString(fontRendererObj, brand, 2, height - (10 + i * (fontRendererObj.FONT_HEIGHT + 1)), 16777215);
+        }
+        legacyconnector.v1_7_10.net.minecraftforge.client.ForgeHooksClient.renderMainMenu(this, fontRendererObj, width, height);
         String copyright = "Copyright Mojang AB. Do not distribute!";
         drawString(fontRendererObj, copyright, width - fontRendererObj.getStringWidth(copyright) - 2, height - 10, -1);
         super.drawScreen(mouseX, mouseY, partialTicks);

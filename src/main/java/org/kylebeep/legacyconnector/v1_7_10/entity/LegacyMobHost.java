@@ -451,8 +451,9 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
             return l.mcc$applyArmorCalculations(legacyconnector.v1_7_10.net.minecraft.util.DamageSource.mcc$wrap(source), amount);
         }
         if (l == null) return super.getDamageAfterArmorAbsorb(source, amount);
-        return source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_ARMOR) ? amount
-                : org.kylebeep.legacyconnector.core.LegacyMobRules.afterArmour(amount, getArmorValue());
+        if (source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_ARMOR)) return amount;
+        if (LegacyHosts.overrides(legacy.getClass(), "damageArmor", ARMOR_PARAMS)) l.mcc$damageArmor(amount); // a mob with armour of its own wears it here
+        return org.kylebeep.legacyconnector.core.LegacyMobRules.afterArmour(amount, getArmorValue());
     }
 
     /** The container of the game's hit that the mod's damageEntity is handling now. */
@@ -799,6 +800,7 @@ public class LegacyMobHost extends PathfinderMob implements LegacyLivingHost, or
 
     // ------------------------------------------------------------------ collisions, effects, kills
 
+    private static final Class<?>[] ARMOR_PARAMS = {float.class};
     private static final Class<?>[] DAMAGE_PARAMS = {legacyconnector.v1_7_10.net.minecraft.util.DamageSource.class, float.class};
     // hooks asked every tick: one parameter array each (no varargs array per call)
     private static final Class<?>[] COLLIDE_PARAMS = {Entity.class};

@@ -58,11 +58,18 @@ public class IMetadataSerializer {
         return new TextureMetadataSection(mcc$bool(body, "blur"), mcc$bool(body, "clamp"), mcc$mipmaps(body));
     }
 
+    /** The game's serializer: what a mod registers on it is read from every resource of the game. */
+    public static final IMetadataSerializer mcc$GAME = new IMetadataSerializer();
+
     /** A section of raw .mcmeta bytes (not a 1.7.10 method). */
     public static IMetadataSection mcc$parse(byte[] mcmeta, String section) {
+        return mcc$parse(mcmeta, section, mcc$GAME);
+    }
+
+    public static IMetadataSection mcc$parse(byte[] mcmeta, String section, IMetadataSerializer serializer) {
         try {
             JsonElement root = com.google.gson.JsonParser.parseString(new String(mcmeta, java.nio.charset.StandardCharsets.UTF_8));
-            return root.isJsonObject() ? new IMetadataSerializer().parseMetadataSection(section, root.getAsJsonObject()) : null;
+            return root.isJsonObject() ? (serializer == null ? mcc$GAME : serializer).parseMetadataSection(section, root.getAsJsonObject()) : null;
         } catch (RuntimeException e) {
             return null;
         }

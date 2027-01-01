@@ -149,7 +149,10 @@ public class Framebuffer {
 
     public void setFramebufferColor(float r, float g, float b, float a) {
         if (org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.on) org.kylebeep.legacyconnector.client.renderoracle.RenderTrace.op("FB7.setFramebufferColor", this, r, g, b, a);
-        framebufferColor = new float[] {r, g, b, a};
+        framebufferColor[0] = r;
+        framebufferColor[1] = g;
+        framebufferColor[2] = b;
+        framebufferColor[3] = a;
         if (mcc$target != null) mcc$target.setClearColor(r, g, b, a);
     }
 

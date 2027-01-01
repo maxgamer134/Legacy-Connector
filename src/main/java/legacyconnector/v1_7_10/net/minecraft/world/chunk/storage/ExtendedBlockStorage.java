@@ -247,27 +247,33 @@ public class ExtendedBlockStorage implements legacyconnector.v1_7_10.com.falsepa
         return ids;
     }
 
-    /** The metadata of each block (index y << 8 | z << 4 | x, one nibble each), as a copy: writes to it change nothing. */
+    /** The metadata of each block (index y << 8 | z << 4 | x, one nibble each). What a mod sets in it is set in the section. */
     public legacyconnector.v1_7_10.net.minecraft.world.chunk.NibbleArray getMetadataArray() {
-        legacyconnector.v1_7_10.net.minecraft.world.chunk.NibbleArray out = new legacyconnector.v1_7_10.net.minecraft.world.chunk.NibbleArray(4096, 4);
+        var out = new legacyconnector.v1_7_10.net.minecraft.world.chunk.NibbleArray(4096, 4);
         boolean cached = mcc$clientIds() != null;
         for (int i = 0; i < 4096; i++) {
             int x = i & 15, y = i >> 8, z = i >> 4 & 15;
             out.set(x, y, z, cached ? mcc$metaCache[i] : getExtBlockMetadata(x, y, z) & 15);
         }
-        return out;
+        return new legacyconnector.v1_7_10.net.minecraft.world.chunk.NibbleArray(out.data, 4) {
+            @Override
+            public void set(int x, int y, int z, int value) {
+                super.set(x, y, z, value);
+                setExtBlockMetadata(x, y, z, value & 15);
+            }
+        };
     }
 
     /**
      * 1.7.10's {@code createBlockMSBArray}: gives the section an array for the high bits of its block ids and returns it.
-     * The view derives the bits from the real blocks, so the array it hands out is a copy of that (zeroes when no id passes 255).
+     * The view derives the bits from the real blocks (zeroes when no id passes 255); what a mod sets in the array is set in the section.
      */
     public legacyconnector.v1_7_10.net.minecraft.world.chunk.NibbleArray createBlockMSBArray() {
         legacyconnector.v1_7_10.net.minecraft.world.chunk.NibbleArray out = getBlockMSBArray();
-        return out != null ? out : new legacyconnector.v1_7_10.net.minecraft.world.chunk.NibbleArray(4096, 4);
+        return out != null ? out : mcc$liveHighBits(new byte[2048]);
     }
 
-    /** The high four bits of the legacy ids above 255 (null when every id fits in eight bits, as 1.7.10 left it); a copy. */
+    /** The high four bits of the legacy ids above 255 (null when every id fits in eight bits, as 1.7.10 left it). What a mod sets in it is set in the section. */
     public legacyconnector.v1_7_10.net.minecraft.world.chunk.NibbleArray getBlockMSBArray() {
         legacyconnector.v1_7_10.net.minecraft.world.chunk.NibbleArray out = null;
         int[] cached = mcc$clientIds();
@@ -278,14 +284,42 @@ public class ExtendedBlockStorage implements legacyconnector.v1_7_10.com.falsepa
             if (out == null) out = new legacyconnector.v1_7_10.net.minecraft.world.chunk.NibbleArray(4096, 4);
             out.set(x, y, z, id >> 8 & 15);
         }
-        return out;
+        return out == null ? null : mcc$liveHighBits(out.data);
     }
 
+    private legacyconnector.v1_7_10.net.minecraft.world.chunk.NibbleArray mcc$liveHighBits(byte[] data) {
+        return new legacyconnector.v1_7_10.net.minecraft.world.chunk.NibbleArray(data, 4) {
+            @Override
+            public void set(int x, int y, int z, int value) {
+                super.set(x, y, z, value);
+                int i = y << 8 | z << 4 | x;
+                int[] ids = mcc$ids();
+                ids[i] = ids[i] & 255 | (value & 15) << 8;
+                mcc$applyId(i, ids[i]);
+            }
+        };
+    }
+
+    /** The ids as the mod last gave them in halves: one half may name no block until the other is there. Where another block stands by now, its id. */
     private int[] mcc$setIds;
 
-    private void mcc$applyId(int i, int id) {
+    private int[] mcc$ids() {
+        boolean fresh = mcc$setIds == null;
+        if (fresh) mcc$setIds = new int[4096];
+        for (int i = 0; i < 4096; i++) {
+            Block there = getBlockByExtId(i & 15, i >> 8, i >> 4 & 15);
+            if (fresh || there != mcc$blockOf(mcc$setIds[i])) mcc$setIds[i] = Block.getIdFromBlock(there);
+        }
+        return mcc$setIds;
+    }
+
+    private static Block mcc$blockOf(int id) {
         Block b = Block.getBlockById(id);
-        if (b == null) b = Blocks.air;
+        return b == null ? Blocks.air : b;
+    }
+
+    private void mcc$applyId(int i, int id) {
+        Block b = mcc$blockOf(id);
         int x = i & 15, y = i >> 8, z = i >> 4 & 15;
         if (ownBlocks != null || getBlockByExtId(x, y, z) != b) func_150818_a(x, y, z, b);
     }
@@ -293,20 +327,20 @@ public class ExtendedBlockStorage implements legacyconnector.v1_7_10.com.falsepa
     /** Sets the low eight bits of every block's legacy id (index y << 8 | z << 4 | x); the high bits set earlier by {@link #setBlockMSBArray} stay. */
     public void setBlockLSBArray(byte[] lsb) {
         if (lsb == null || lsb.length < 4096) return;
-        if (mcc$setIds == null) mcc$setIds = new int[4096];
+        mcc$ids();
         for (int i = 0; i < 4096; i++) {
             mcc$setIds[i] = mcc$setIds[i] & ~255 | lsb[i] & 255;
             mcc$applyId(i, mcc$setIds[i]);
         }
     }
 
-    /** Sets the high four bits of the legacy ids (null clears them). */
+    /** Sets the high four bits of the legacy ids (null clears them); the low eight bits stay. */
     public void setBlockMSBArray(legacyconnector.v1_7_10.net.minecraft.world.chunk.NibbleArray msb) {
-        if (mcc$setIds == null) mcc$setIds = new int[4096];
+        mcc$ids();
         for (int i = 0; i < 4096; i++) {
             int hi = msb == null ? 0 : msb.get(i & 15, i >> 8, i >> 4 & 15) & 15;
             mcc$setIds[i] = mcc$setIds[i] & 255 | hi << 8;
-            if (hi != 0 || msb == null) mcc$applyId(i, mcc$setIds[i]);
+            mcc$applyId(i, mcc$setIds[i]);
         }
     }
 

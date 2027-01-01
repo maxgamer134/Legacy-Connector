@@ -467,6 +467,7 @@ public class RenderManager {
         Render r = mcc$drawing(entity);
         if (r == null) return false;
         r.doRender(entity, x, y, z, yaw, partialTicks);
+        Render.mcc$shadowAndFire(r, entity, x, y, z, yaw, partialTicks);
         return true;
     }
 
@@ -475,7 +476,21 @@ public class RenderManager {
      * parts of a multipart entity this way (Twilight Forest's Naga body segments), which are no world entities of their own.
      */
     public boolean renderEntitySimple(legacyconnector.v1_7_10.net.minecraft.entity.Entity entity, float partialTicks) {
+        return renderEntityStatic(entity, partialTicks, false);
+    }
+
+    /** The same: in the light of its place, and without moving when it has not ticked yet. */
+    public boolean renderEntityStatic(legacyconnector.v1_7_10.net.minecraft.entity.Entity entity, float partialTicks, boolean hideDebugBox) {
         if (entity == null) return false;
+        if (legacyconnector.v1_7_10.net.minecraft.entity.Entity.mcc$get$ticksExisted(entity) == 0) {
+            legacyconnector.v1_7_10.net.minecraft.entity.Entity.mcc$set$lastTickPosX(entity, legacyconnector.v1_7_10.net.minecraft.entity.Entity.mcc$get$posX(entity));
+            legacyconnector.v1_7_10.net.minecraft.entity.Entity.mcc$set$lastTickPosY(entity, legacyconnector.v1_7_10.net.minecraft.entity.Entity.mcc$get$posY(entity));
+            legacyconnector.v1_7_10.net.minecraft.entity.Entity.mcc$set$lastTickPosZ(entity, legacyconnector.v1_7_10.net.minecraft.entity.Entity.mcc$get$posZ(entity));
+        }
+        int light = entity.isBurning() ? 15728880 : entity.getBrightnessForRender(partialTicks);
+        legacyconnector.v1_7_10.net.minecraft.client.renderer.OpenGlHelper.setLightmapTextureCoords(
+                legacyconnector.v1_7_10.net.minecraft.client.renderer.OpenGlHelper.lightmapTexUnit, light % 65536, light / 65536);
+        legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         double x = lerp(legacyconnector.v1_7_10.net.minecraft.entity.Entity.mcc$get$lastTickPosX(entity), legacyconnector.v1_7_10.net.minecraft.entity.Entity.mcc$get$posX(entity), partialTicks) - renderPosX;
         double y = lerp(legacyconnector.v1_7_10.net.minecraft.entity.Entity.mcc$get$lastTickPosY(entity), legacyconnector.v1_7_10.net.minecraft.entity.Entity.mcc$get$posY(entity), partialTicks) - renderPosY;
         double z = lerp(legacyconnector.v1_7_10.net.minecraft.entity.Entity.mcc$get$lastTickPosZ(entity), legacyconnector.v1_7_10.net.minecraft.entity.Entity.mcc$get$posZ(entity), partialTicks) - renderPosZ;
@@ -486,11 +501,6 @@ public class RenderManager {
     /** Draws the entity at a position ({@code hideDebugBox}: the hitbox overlay is not drawn by the layer anyway). */
     public boolean doRenderEntity(legacyconnector.v1_7_10.net.minecraft.entity.Entity entity, double x, double y, double z, float yaw, float partialTicks, boolean hideDebugBox) {
         return renderEntityWithPosYaw(entity, x, y, z, yaw, partialTicks);
-    }
-
-    /** Draws the entity where it is, as {@link #renderEntitySimple}. */
-    public boolean renderEntityStatic(legacyconnector.v1_7_10.net.minecraft.entity.Entity entity, float partialTicks, boolean hideDebugBox) {
-        return renderEntitySimple(entity, partialTicks);
     }
 
     private static double lerp(double from, double to, float t) {

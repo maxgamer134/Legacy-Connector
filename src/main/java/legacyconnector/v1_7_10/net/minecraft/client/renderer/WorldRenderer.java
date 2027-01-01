@@ -44,6 +44,9 @@ public class WorldRenderer {
     /** Moves the renderer to the section whose corner is (x, y, z) and marks it for a rebuild. */
     public void setPosition(int x, int y, int z) {
         if (x == posX && y == posY && z == posZ) return;
+        skipRenderPass[0] = skipRenderPass[1] = true; // nothing of the old place is drawn at the new one
+        isInFrustum = false;
+        isInitialized = false;
         mcc$place(x, y, z);
         markDirty();
     }

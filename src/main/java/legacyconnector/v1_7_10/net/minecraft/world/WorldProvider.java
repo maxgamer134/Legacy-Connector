@@ -43,8 +43,8 @@ public class WorldProvider {
         var c = new legacyconnector.v1_7_10.net.minecraft.util.ChunkCoordinates(getSpawnPoint());
         if (worldObj == null || terrainType == null) return c;
         int fuzz = terrainType.getSpawnFuzz();
-        if (fuzz > 1 && !hasNoSky) {
-            java.util.Random rand = new java.util.Random();
+        if (fuzz > 1 && !hasNoSky && worldObj.getWorldInfo().getGameType() != WorldSettings.GameType.ADVENTURE) {
+            java.util.Random rand = worldObj.rand;
             int x = c.posX + rand.nextInt(fuzz) - fuzz / 2;
             int z = c.posZ + rand.nextInt(fuzz) - fuzz / 2;
             c.posX = x;
@@ -444,12 +444,12 @@ public class WorldProvider {
 
     /** Forge: the message shown when entering the dimension (the Nether and the End have one). */
     public String getWelcomeMessage() {
-        return this instanceof WorldProviderEnd || dimensionId == 1 ? "Entering the End" : this instanceof WorldProviderHell || dimensionId == -1 ? "Entering the Nether" : null;
+        return this instanceof WorldProviderEnd ? "Entering the End" : this instanceof WorldProviderHell ? "Entering the Nether" : null;
     }
 
     /** Forge: the message shown when leaving the dimension. */
     public String getDepartMessage() {
-        return this instanceof WorldProviderEnd || dimensionId == 1 ? "Leaving the End" : this instanceof WorldProviderHell || dimensionId == -1 ? "Leaving the Nether" : null;
+        return this instanceof WorldProviderEnd ? "Leaving the End" : this instanceof WorldProviderHell ? "Leaving the Nether" : null;
     }
 
     /** Forge: the dimension a player who dies here respawns in (the overworld). */

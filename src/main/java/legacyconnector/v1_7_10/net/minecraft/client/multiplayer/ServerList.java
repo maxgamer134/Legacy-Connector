@@ -17,6 +17,8 @@ import net.minecraft.nbt.Tag;
 public class ServerList {
     private final Path file;
     private final List<ServerData> servers = new ArrayList<>();
+    /** The game's hidden entries (direct connect): no old list showed such a thing, a save keeps them. */
+    private final List<CompoundTag> mcc$hidden = new ArrayList<>();
 
     public ServerList(legacyconnector.v1_7_10.net.minecraft.client.Minecraft mc) {
         Path dir;
@@ -32,6 +34,7 @@ public class ServerList {
     /** Reads {@code servers.dat} (an absent or unreadable file leaves the list empty). */
     public void loadServerList() {
         servers.clear();
+        mcc$hidden.clear();
         if (!Files.isRegularFile(file)) return;
         try {
             CompoundTag root = NbtIo.read(file);
@@ -39,7 +42,15 @@ public class ServerList {
             ListTag list = root.getList("servers", Tag.TAG_COMPOUND);
             for (int i = 0; i < list.size(); i++) {
                 CompoundTag tag = list.getCompound(i);
+                if (tag.getBoolean("hidden")) {
+                    mcc$hidden.add(tag);
+                    continue;
+                }
                 ServerData data = new ServerData(tag.getString("name"), tag.getString("ip"));
+                if (tag.contains("icon", Tag.TAG_STRING)) data.setBase64EncodedIconData(tag.getString("icon"));
+                if (tag.contains("acceptTextures", Tag.TAG_BYTE)) {
+                    data.setResourceMode(tag.getBoolean("acceptTextures") ? ServerData.ServerResourceMode.ENABLED : ServerData.ServerResourceMode.DISABLED);
+                }
                 servers.add(data);
             }
         } catch (IOException | RuntimeException e) {
@@ -55,8 +66,13 @@ public class ServerList {
                 CompoundTag tag = new CompoundTag();
                 tag.putString("name", data.serverName == null ? "" : data.serverName);
                 tag.putString("ip", data.serverIP == null ? "" : data.serverIP);
+                if (data.getBase64EncodedIconData() != null) tag.putString("icon", data.getBase64EncodedIconData());
+                if (data.getResourceMode() != ServerData.ServerResourceMode.PROMPT) {
+                    tag.putBoolean("acceptTextures", data.getResourceMode() == ServerData.ServerResourceMode.ENABLED);
+                }
                 list.add(tag);
             }
+            list.addAll(mcc$hidden);
             CompoundTag root = new CompoundTag();
             root.put("servers", list);
             NbtIo.write(root, file);
@@ -85,6 +101,7 @@ public class ServerList {
         ServerData tmp = servers.get(a);
         servers.set(a, servers.get(b));
         servers.set(b, tmp);
+        saveServerList();
     }
 
     public void func_147413_a(int index, ServerData data) {

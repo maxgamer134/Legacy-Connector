@@ -46,6 +46,13 @@ public class GuiNewChat extends Gui {
         });
     }
 
+    /** The id a 1.12.2 mod printed the line with, 0 for any other line. */
+    static int idOf(net.minecraft.network.chat.MessageSignature signature) {
+        if (signature == null || signature.bytes().length < 16) return 0;
+        var bytes = java.nio.ByteBuffer.wrap(signature.bytes());
+        return bytes.getLong(0) == 0x4C4547414359L && bytes.getInt(12) == 0 ? bytes.getInt(8) : 0;
+    }
+
     public void printChatMessage(ITextComponent chatComponent) {
         printChatMessageWithOptionalDeletion(chatComponent, 0);
     }
@@ -205,8 +212,8 @@ public class GuiNewChat extends Gui {
             org.kylebeep.legacyconnector.v1_12_2.client.Chat1122.settle();
             var gui = net.minecraft.client.Minecraft.getInstance().gui;
             return gui == null ? new java.util.ArrayList<net.minecraft.client.GuiMessage>() : gui.getChat().allMessages;
-        }, m -> new ChatLine(m.addedTime(), org.kylebeep.legacyconnector.v1_12_2.client.Fields1122.legacy(m.content()), 0),
-                l -> new net.minecraft.client.GuiMessage(l.getUpdatedCounter(), mcc$text(l), null, net.minecraft.client.GuiMessageTag.system()),
+        }, m -> new ChatLine(m.addedTime(), org.kylebeep.legacyconnector.v1_12_2.client.Fields1122.legacy(m.content()), idOf(m.signature())),
+                l -> new net.minecraft.client.GuiMessage(l.getUpdatedCounter(), mcc$text(l), l.getChatLineID() == 0 ? null : signature(l.getChatLineID()), net.minecraft.client.GuiMessageTag.system()),
                 () -> net.minecraft.client.Minecraft.getInstance().gui.getChat().refreshTrimmedMessages());
 
         static final java.util.List<ChatLine> DRAWN = new org.kylebeep.legacyconnector.core.client.ChatLineList<>(() -> {

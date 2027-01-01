@@ -1019,6 +1019,7 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, org.ky
 
     // ------------------------------------------------------------------ collisions, effects, kills
 
+    private static final Class<?>[] ARMOR_PARAMS = {float.class};
     private static final Class<?>[] DAMAGE_PARAMS = {legacyconnector.v1_12_2.net.minecraft.util.DamageSource.class, float.class};
     private static final Class<?>[] FLOAT_PARAM = {float.class};
 
@@ -1077,8 +1078,17 @@ public class MobHost1122 extends PathfinderMob implements LivingHost1122, org.ky
     @Override
     public float mcc$superArmorAbsorb(DamageSource source, float amount) {
         if (living() == null || !upTo189()) return super.getDamageAfterArmorAbsorb(source, amount);
-        return source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_ARMOR) ? amount
-                : org.kylebeep.legacyconnector.core.LegacyMobRules.afterArmour(amount, getArmorValue());
+        if (source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_ARMOR)) return amount;
+        hurtArmor(source, amount);
+        return org.kylebeep.legacyconnector.core.LegacyMobRules.afterArmour(amount, getArmorValue());
+    }
+
+    /** The mod's {@code damageArmor}: a mob with armour of its own wears it here. */
+    @Override
+    protected void hurtArmor(DamageSource source, float amount) {
+        EntityLivingBase l = living();
+        if (l != null && Hosts1122.overrides(legacy.getClass(), "damageArmor", ARMOR_PARAMS)) l.mcc$damageArmor(amount);
+        else super.hurtArmor(source, amount);
     }
 
     /** 1.12.2 {@code getCollisionBorderSize}: how far beyond its box the crosshair still finds the entity (a fireball: one block). */

@@ -836,11 +836,6 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
         mcc$player().closeContainer();
     }
 
-    /** Removes an effect on the client side only (the server tells the client). */
-    public void removePotionEffectClient(int potionId) {
-        removePotionEffect(potionId);
-    }
-
     public ChunkCoordinates getBedLocation() {
         return mcc$entity == null ? null : getBedLocation(mcc$get$dimension(this));
     }

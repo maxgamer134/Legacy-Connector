@@ -81,16 +81,16 @@ public class SoundManager {
 
     /** The volume slider of a category (the master category is always 1: the master volume scales the listener). */
     public float getSoundCategoryVolume(SoundCategory category) {
-        if (category == null || category.mcc$source() == net.minecraft.sounds.SoundSource.MASTER) return 1.0F;
-        return net.minecraft.client.Minecraft.getInstance().options.getSoundSourceVolume(category.mcc$source());
+        if (category == null || category == SoundCategory.MASTER) return 1.0F;
+        return legacyconnector.v1_7_10.net.minecraft.client.Minecraft.mcc$get$gameSettings(null).getSoundLevel(category);
     }
 
     /** A URL that reads a resource of the packs ({@code mcsounddomain:} in 1.7.10), for mods that stream sounds themselves. */
     public static java.net.URL getURLForSoundResource(legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation location) {
         if (location == null) return null;
-        var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(location.getResourceDomain(), location.getResourcePath());
+        var id = location.mcc$modern();
         try {
-            return java.net.URL.of(java.net.URI.create("mcsounddomain:" + id), new java.net.URLStreamHandler() {
+            return java.net.URL.of(new java.net.URI("mcsounddomain", location.getResourceDomain() + ":" + location.getResourcePath(), null), new java.net.URLStreamHandler() {
                 @Override
                 protected java.net.URLConnection openConnection(java.net.URL u) {
                     return new java.net.URLConnection(u) {
@@ -105,7 +105,7 @@ public class SoundManager {
                     };
                 }
             });
-        } catch (java.net.MalformedURLException e) {
+        } catch (java.net.URISyntaxException | java.net.MalformedURLException e) {
             return null;
         }
     }

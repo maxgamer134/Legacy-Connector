@@ -283,8 +283,10 @@ public abstract class WorldProvider {
     public BlockPos getRandomizedSpawnPoint() {
         BlockPos spawn = world.getSpawnPoint();
         if (terrainType == null || isNether() || !(world instanceof WorldServer server)) return spawn;
+        if (world.getWorldInfo().getGameType() == GameType.ADVENTURE) return spawn;
         int fuzz = terrainType.getSpawnFuzz(server, server.getMinecraftServer());
-        if (fuzz < 1) return spawn;
+        fuzz = Math.min(fuzz, (int) Math.floor(world.getWorldBorder().getClosestDistance(spawn.getX(), spawn.getZ())));
+        if (fuzz == 0) return spawn;
         fuzz = Math.max(2, fuzz);
         return world.getTopSolidOrLiquidBlock(spawn.add(world.rand.nextInt(fuzz) - fuzz / 2, 0, world.rand.nextInt(fuzz) - fuzz / 2));
     }

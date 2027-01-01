@@ -23,8 +23,8 @@ public class GuiNewChat extends Gui {
     private static final java.util.List<ChatLine> MCC_LINES = new org.kylebeep.legacyconnector.core.client.ChatLineList<>(() -> {
         var gui = net.minecraft.client.Minecraft.getInstance().gui;
         return gui == null ? new java.util.ArrayList<net.minecraft.client.GuiMessage>() : gui.getChat().allMessages;
-    }, m -> new ChatLine(m.addedTime(), IChatComponent.mcc$fromModern(m.content()), 0),
-            l -> new net.minecraft.client.GuiMessage(l.getUpdatedCounter(), mcc$text(l), null, net.minecraft.client.GuiMessageTag.system()),
+    }, m -> new ChatLine(m.addedTime(), IChatComponent.mcc$fromModern(m.content()), mcc$idOf(m.signature())),
+            l -> new net.minecraft.client.GuiMessage(l.getUpdatedCounter(), mcc$text(l), l.getChatLineID() == 0 ? null : mcc$signature(l.getChatLineID()), net.minecraft.client.GuiMessageTag.system()),
             () -> net.minecraft.client.Minecraft.getInstance().gui.getChat().refreshTrimmedMessages());
 
     public static java.util.List<ChatLine> mcc$get$chatLines(GuiNewChat chat) {
@@ -88,7 +88,7 @@ public class GuiNewChat extends Gui {
         var gui = net.minecraft.client.Minecraft.getInstance().gui;
         java.util.List<ChatLine> out = new java.util.ArrayList<>();
         if (gui == null) return out;
-        for (var message : gui.getChat().allMessages) out.add(new ChatLine(message.addedTime(), IChatComponent.mcc$fromModern(message.content()), 0));
+        for (var message : gui.getChat().allMessages) out.add(new ChatLine(message.addedTime(), IChatComponent.mcc$fromModern(message.content()), mcc$idOf(message.signature())));
         return out;
     }
 
@@ -157,6 +157,13 @@ public class GuiNewChat extends Gui {
             java.nio.ByteBuffer.wrap(bytes).putLong(0x4C4547414359L).putInt(i).putInt(1710); // never a real signature, nor one of another legacy version
             return new net.minecraft.network.chat.MessageSignature(bytes);
         });
+    }
+
+    /** The id a 1.7.10 mod printed the line with, 0 for any other line. */
+    static int mcc$idOf(net.minecraft.network.chat.MessageSignature signature) {
+        if (signature == null || signature.bytes().length < 16) return 0;
+        var bytes = java.nio.ByteBuffer.wrap(signature.bytes());
+        return bytes.getLong(0) == 0x4C4547414359L && bytes.getInt(12) == 1710 ? bytes.getInt(8) : 0;
     }
 
     public void clearChatMessages() {
