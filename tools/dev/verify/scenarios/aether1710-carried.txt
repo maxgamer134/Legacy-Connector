@@ -4,6 +4,7 @@
 # judge: a sheepuff with the name lcmount stands or floats before the player in the overworld; the second picture is after the restart.
 mods: 1.7.10 aether-1.7.10
 world: minecraft:flat
+player: falls
 failures: all
 cmd /gamemode creative @s
 cmd /difficulty easy
@@ -44,8 +45,8 @@ shot aether1710-carried-again
 # the same fall without a mount, to tell the mount's part in it
 expect ^dropped$ :: ceDrop(false)
 wait 60
-expect ^client :: ceWhere()
+expect ^client overworld .*server overworld :: ceWhere()
 expect ^dropped$ :: ceDrop(true)
-wait 40
-expect ^client :: ceWhere()
+wait 60
+expect ^client overworld .*server overworld .*mayfly false :: ceWhere()
 
