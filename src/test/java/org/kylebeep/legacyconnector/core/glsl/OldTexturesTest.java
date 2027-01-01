@@ -297,7 +297,7 @@ class OldTexturesTest {
         assertEquals(List.of(), calls.all);
     }
 
-    /** Each of the three forms tells the record before the driver is asked. */
+    /** Each of the four forms tells the record before the driver is asked. */
     @Test
     void everyDeletionIsSeen() throws Exception {
         ClassNode node = new ClassNode();
@@ -306,13 +306,13 @@ class OldTexturesTest {
         }
         int n = 0;
         for (MethodNode m : node.methods) {
-            if (!m.name.equals("glDeleteTextures")) continue;
+            if (!m.name.endsWith("glDeleteTextures")) continue;
             List<String> order = new ArrayList<>();
-            for (AbstractInsnNode i : m.instructions) if (i instanceof MethodInsnNode c && (c.name.equals("deleted") || c.name.startsWith("gl"))) order.add(c.name);
-            assertEquals(List.of("deleted", "glDeleteTextures"), order, m.desc);
+            for (AbstractInsnNode i : m.instructions) if (i instanceof MethodInsnNode c && (c.name.equals("deleted") || c.name.startsWith("gl") || c.name.startsWith("ngl"))) order.add(c.name);
+            assertEquals(List.of("deleted", m.name), order, m.desc);
             n++;
         }
-        assertEquals(3, n);
+        assertEquals(4, n);
     }
 
     @Test

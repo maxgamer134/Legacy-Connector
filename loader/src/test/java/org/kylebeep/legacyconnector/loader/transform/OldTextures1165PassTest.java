@@ -38,6 +38,7 @@ class OldTextures1165PassTest {
         assertEquals("glDeleteTextures", sent("org/lwjgl/opengl/GL11", "glDeleteTextures", "(I)V"));
         assertEquals("glDeleteTextures", sent("org/lwjgl/opengl/GL20C", "glDeleteTextures", "(Ljava/nio/IntBuffer;)V"));
         assertEquals("glDeleteTextures", sent("org/lwjgl/opengl/GL30", "glDeleteTextures", "([I)V"));
+        assertEquals("nglDeleteTextures", sent("org/lwjgl/opengl/GL11C", "nglDeleteTextures", "(IJ)V"));
     }
 
     @Test

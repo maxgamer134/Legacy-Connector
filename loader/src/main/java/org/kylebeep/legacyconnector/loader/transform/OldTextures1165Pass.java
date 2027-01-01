@@ -18,7 +18,7 @@ final class OldTextures1165Pass {
     static final String HELPER = "org/kylebeep/legacyconnector/core/glsl/OldGlTextures", STATE_HELPER = "org/kylebeep/legacyconnector/core/glsl/OldGlState";
     private static final Set<String> SETTINGS = Set.of("glHint(II)V", "glPolygonMode(II)V", "glReadBuffer(I)V", "glDrawBuffer(I)V");
     private static final Pattern OWNER = Pattern.compile("org/lwjgl/opengl/GL[1-4][0-6]C?");
-    private static final Pattern NAME = Pattern.compile("gl((Copy)?Tex(Sub)?Image[123]D|TexParameter(i|f|iv|fv)|DeleteTextures)");
+    private static final Pattern NAME = Pattern.compile("gl((Copy)?Tex(Sub)?Image[123]D|TexParameter(i|f|iv|fv)|DeleteTextures)|nglDeleteTextures");
     private static final String STATE = "com/mojang/blaze3d/platform/GlStateManager", SYSTEM = "com/mojang/blaze3d/systems/RenderSystem";
 
     private OldTextures1165Pass() {}

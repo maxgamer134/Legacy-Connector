@@ -8,6 +8,12 @@ package org.kylebeep.legacyconnector.core.glsl;
 public final class OldGlTextures {
     private OldGlTextures() {}
 
+    /** LWJGL's own inner call, which a mod may name itself. */
+    public static void nglDeleteTextures(int count, long names) {
+        for (int i = 0; i < count; i++) OldTextures.deleted(org.lwjgl.system.MemoryUtil.memGetInt(names + 4L * i));
+        org.lwjgl.opengl.GL11C.nglDeleteTextures(count, names);
+    }
+
     public static void glDeleteTextures(java.nio.IntBuffer p0) {
         for (int i = p0.position(); i < p0.limit(); i++) OldTextures.deleted(p0.get(i));
         org.lwjgl.opengl.GL11C.glDeleteTextures(p0);

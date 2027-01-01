@@ -70,6 +70,12 @@ def textures():
     print("/**\n * The texture calls of GL 1.x with LWJGL's signatures, for a context of the core profile (see {@link OldTextures}). The shim's GL classes end here, and so do"
           "\n * the calls of 1.16.5 mods, which the loader sends here whichever class of LWJGL they name. Render thread only.\n */")
     print("public final class OldGlTextures {\n    private OldGlTextures() {}\n")
+    print("""    /** LWJGL's own inner call, which a mod may name itself. */
+    public static void nglDeleteTextures(int count, long names) {
+        for (int i = 0; i < count; i++) OldTextures.deleted(org.lwjgl.system.MemoryUtil.memGetInt(names + 4L * i));
+        org.lwjgl.opengl.GL11C.nglDeleteTextures(count, names);
+    }
+""")
     done = set()
     for c in ("GL11", "GL12"):
         text = subprocess.run([java_home + "/bin/javap", "-cp", jar, "org.lwjgl.opengl." + c], capture_output=True, text=True, check=True).stdout
