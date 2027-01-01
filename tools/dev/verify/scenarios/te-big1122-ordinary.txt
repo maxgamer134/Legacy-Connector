@@ -1,0 +1,82 @@
+# 2026-05-12 with as many 1.12.2 mods with dates as load together: what every mob, block, item and title line looks like on that day (census), compared with an ordinary day.
+failures: all
+serve: https raw.githubusercontent.com /none -
+serve: https gist.githubusercontent.com /none -
+serve: https i.imgur.com /none -
+serve: https moddinglegacy.com /none -
+serve: http mc-drama.herokuapp.com /none -
+date: 2026-05-12 12:00:00
+mods: 1.12.2 HammerCore-1.12.2-2.0.4.7
+mods: 1.12.2 ExtremeReactors-1.12.2-0.4.5.65
+mods: 1.12.2 Draconic-Evolution-1.12.2-2.3.21.342-universal
+mods: 1.12.2 DungeonTactics-1.12.2-0.16.9
+mods: 1.12.2 extrautils2-1.12-1.9.9
+mods: 1.12.2 fossilsarcheology-8.0.6
+mods: 1.12.2 industrialforegoing-1.12.2-1.12.13-237
+mods: 1.12.2 iceandfire-1.9.1-1.12.2
+mods: 1.12.2 pneumaticcraft-repressurized-1.12.2-0.11.1-361
+mods: 1.12.2 Quark-r1.5-158
+mods: 1.12.2 Sync-1.12.2-7.1.0
+mods: 1.12.2 iChunUtil-1.12.2-7.2.2
+mods: 1.12.2 Cuisine-0.5.22-build929
+mods: 1.12.2 NaturesAura-r17
+mods: 1.12.2 NoCubes-1.12.2-0.4.0-pre-2dca66a0
+mods: 1.12.2 HuntingDimension-1.12.2-1.0.42
+mods: 1.12.2 OpenModsLib-1.12.2-0.12.2
+mods: 1.12.2 Thaumcraft-1.12.2-6.1.BETA26
+mods: 1.12.2 tombstone-4.0.0-1.12.2
+mods: 1.12.2 CoFHCore-1.12.2-4.6.6.1-universal
+mods: 1.12.2 RebornCore-1.12.2-3.19.5-universal
+mods: 1.12.2 aether-1.12.2-v1.5.4.1
+mods: 1.12.2 thedalekmod-64.1.1
+mods: 1.12.2 ViesCraft-1.12.2-5.9.16
+mods: 1.12.2 ubm-1.2.3
+mods: 1.12.2 journeymap-1.12.2-5.5.4
+mods: 1.12.2 astralsorcery-1.12.2-1.10.21
+mods: 1.12.2 AsmodeusCore-1.12.2-1.0.5
+mods: 1.12.2 forestry_1.12.2-5.8.2.427
+mods: 1.12.2 HeatAndClimateMod_1.12.2-3.9.11
+mods: 1.12.2 morerefinedstorage-1.1.6
+mods: 1.12.2 OpenComputers-MC1.12.2-1.8.10
+mods: 1.12.2 Cherry_on-1.12.2-1.3.35
+mods: 1.12.2 SolarFluxReborn-1.12.2-12.4.11
+mods: 1.12.2 hbm-1.8.4a-G
+mods: 1.12.2 lost-aether-content-1.12.2-1.0.2
+mods: 1.12.2 Baubles-1.12-1.5.2
+mods: 1.12.2 RedstoneFlux-1.12-2.1.1.1-universal
+mods: 1.12.2 Kiwi-1.12.2-0.5.3.32
+mods: 1.12.2 zerocore-1.12.2-0.1.2.9
+mods: 1.12.2 BrandonsCore-1.12.2-2.4.20.162-universal
+mods: 1.12.2 llibrary-1.7.20-1.12.2
+mods: 1.12.2 tesla-core-lib-1.12.2-1.0.18
+mods: 1.12.2 AutoRegLib-1.3-32
+mods: 1.12.2 Patchouli-1.0-23.6
+mods: 1.12.2 Bookshelf-1.12.2-2.3.590
+mods: 1.12.2 HeatAndClimateLib_1.12.2-3.9.3
+mods: 1.12.2 refinedstorage-1.6.16
+mods: 1.12.2 nevoka-core-1.0.2
+mods: 1.12.2 CodeChickenLib-1.12.2-3.2.3.358-universal
+mods: 1.12.2 Forgelin-Continuous-2.5.0.0
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/te-dates.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/te-census.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/te-classes-1122.js").normalize().toAbsolutePath())); "loaded"
+expect ^TODAY .*May 12.*May 12.*2026-05-12 :: TE.today()
+expect ^false$ :: server.tickRateManager().isFrozen()
+js TE.chat(/./)
+cmd /difficulty easy
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /weather clear
+cmd /time set 6000
+cmd /fill -12 147 -12 12 148 12 minecraft:stone
+cmd /fill -12 149 -12 12 162 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 15
+wait 40
+js CE.start("1122-ordinary", CLASSES)
+expect within 1500 ^CENSUS DONE :: CE.done()
+js CE.find(/^(DAY|SPLASH)/)
+js CE.find(/-ERROR/)
+js TE.chat(/./)
+logabsent running the layer
+logabsent Legacy mod .* failed during
