@@ -8,6 +8,16 @@ package org.kylebeep.legacyconnector.core.glsl;
 public final class OldGlTextures {
     private OldGlTextures() {}
 
+    public static void glDeleteTextures(java.nio.IntBuffer p0) {
+        for (int i = p0.position(); i < p0.limit(); i++) OldTextures.deleted(p0.get(i));
+        org.lwjgl.opengl.GL11C.glDeleteTextures(p0);
+    }
+
+    public static void glDeleteTextures(int p0) {
+        OldTextures.deleted(p0);
+        org.lwjgl.opengl.GL11C.glDeleteTextures(p0);
+    }
+
     public static void glTexImage1D(int p0, int p1, int p2, int p3, int p4, int p5, int p6, java.nio.ByteBuffer p7) {
         if (OldTextures.image(1, p0, p1, p2, p3, 1, 1, p4, p5, p6, p7)) return;
         org.lwjgl.opengl.GL11C.glTexImage1D(p0, p1, OldTextures.internal(p0, p1, p2), p3, 0, p5, p6, p7);
@@ -81,21 +91,25 @@ public final class OldGlTextures {
     }
 
     public static void glCopyTexImage1D(int p0, int p1, int p2, int p3, int p4, int p5, int p6) {
+        if (OldTextures.copyImage(1, p0, p1, p2, p3 + p6, p4, p5 - 2 * p6, 1)) return;
         org.lwjgl.opengl.GL11C.glCopyTexImage1D(p0, p1, OldTextures.internal(p0, p1, p2), p3 + p6, p4, p5 - 2 * p6, 0);
         OldTextures.uploaded(p0, p1);
     }
 
     public static void glCopyTexImage2D(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7) {
+        if (OldTextures.copyImage(2, p0, p1, p2, p3 + p7, p4 + p7, p5 - 2 * p7, p6 - 2 * p7)) return;
         org.lwjgl.opengl.GL11C.glCopyTexImage2D(p0, p1, OldTextures.internal(p0, p1, p2), p3 + p7, p4 + p7, p5 - 2 * p7, p6 - 2 * p7, 0);
         OldTextures.uploaded(p0, p1);
     }
 
     public static void glCopyTexSubImage1D(int p0, int p1, int p2, int p3, int p4, int p5) {
+        if (OldTextures.copyPart(1, p0, p1, p2, 0, 0, p3, p4, p5, 1)) return;
         org.lwjgl.opengl.GL11C.glCopyTexSubImage1D(p0, p1, p2, p3, p4, p5);
         OldTextures.uploaded(p0, p1);
     }
 
     public static void glCopyTexSubImage2D(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7) {
+        if (OldTextures.copyPart(2, p0, p1, p2, p3, 0, p4, p5, p6, p7)) return;
         org.lwjgl.opengl.GL11C.glCopyTexSubImage2D(p0, p1, p2, p3, p4, p5, p6, p7);
         OldTextures.uploaded(p0, p1);
     }
@@ -195,6 +209,11 @@ public final class OldGlTextures {
         if (OldTextures.part(2, p0, p1, p2, p3, 0, p4, p5, 1, p6, p7, p8)) return;
         org.lwjgl.opengl.GL11C.glTexSubImage2D(p0, p1, p2, p3, p4, p5, p6, p7, p8);
         OldTextures.uploaded(p0, p1);
+    }
+
+    public static void glDeleteTextures(int[] p0) {
+        for (int p : p0) OldTextures.deleted(p);
+        org.lwjgl.opengl.GL11C.glDeleteTextures(p0);
     }
 
     public static void glTexImage1D(int p0, int p1, int p2, int p3, int p4, int p5, int p6, short[] p7) {
@@ -380,6 +399,7 @@ public final class OldGlTextures {
     }
 
     public static void glCopyTexSubImage3D(int p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8) {
+        if (OldTextures.copyPart(3, p0, p1, p2, p3, p4, p5, p6, p7, p8)) return;
         org.lwjgl.opengl.GL12C.glCopyTexSubImage3D(p0, p1, p2, p3, p4, p5, p6, p7, p8);
         OldTextures.uploaded(p0, p1);
     }

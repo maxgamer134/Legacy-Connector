@@ -12,8 +12,8 @@ usage: gen_gl_guard.py <lwjgl-opengl jar> <java home> [GL11 (guard base class of
 import re, subprocess, sys
 
 jar, java_home = sys.argv[1], sys.argv[2]
-# Uploads, copies and parameters of textures go through OldTextures: old formats, a border, the depth mode, GL_GENERATE_MIPMAP, GL_CLAMP.
-TEXTURES = re.compile(r"gl((Copy)?Tex(Sub)?Image[123]D|TexParameter(i|f|iv|fv))$")
+# Uploads, copies and parameters of textures go through OldTextures: old formats, a border, the depth mode, GL_GENERATE_MIPMAP, GL_CLAMP. So do deletions: the driver gives a name out again.
+TEXTURES = re.compile(r"gl((Copy)?Tex(Sub)?Image[123]D|TexParameter(i|f|iv|fv)|DeleteTextures)$")
 OLD_GL = "org.kylebeep.legacyconnector.core.glsl.OldGlTextures"
 
 
@@ -32,6 +32,10 @@ def texture_body(cls, name, types):
         other = f"{gl}(p0, p1, OldTextures.value(p1, p2));" if name.endswith("i") else (
             f"if (OldTextures.value(p1, {first}) != {first}) org.lwjgl.opengl.GL11C.glTexParameteri(p0, p1, OldTextures.value(p1, {first}));\n        else {gl}(p0, p1, p2);")
         return f"        if (OldTextures.parameter(p0, p1, {first})) return;\n        {other}"
+    if name == "glDeleteTextures":
+        each = {"int": "OldTextures.deleted(p0);", "int[]": "for (int p : p0) OldTextures.deleted(p);",
+                "java.nio.IntBuffer": "for (int i = p0.position(); i < p0.limit(); i++) OldTextures.deleted(p0.get(i));"}[types[0]]
+        return f"        {each}\n        {gl}(p0);"
     n = int(dims.group(1))
     if name.startswith("glCopy"):
         if "Sub" not in name:
@@ -39,7 +43,11 @@ def texture_body(cls, name, types):
             corner = [f"p3 + {b}", "p4" if n == 1 else f"p4 + {b}"]
             size = [f"{a} - 2 * {b}" for a in args[5:-1]]
             args = ["p0", "p1", "OldTextures.internal(p0, p1, p2)"] + corner + size + ["0"]
-        return f"        {gl}({', '.join(args)});\n        OldTextures.uploaded(p0, p1);"
+            question = f"OldTextures.copyImage({n}, p0, p1, p2, {', '.join(corner + size + ['1'] * (2 - n))})"
+        else:
+            at = args[2:2 + n] + ["0"] * (3 - n)
+            question = f"OldTextures.copyPart({n}, p0, p1, {', '.join(at + args[2 + n:] + ['1'] * (n == 1))})"
+        return f"        if ({question}) return;\n        {gl}({', '.join(args)});\n        OldTextures.uploaded(p0, p1);"
     sub = "Sub" in name
     pixels = args[-1]
     given = pixels
