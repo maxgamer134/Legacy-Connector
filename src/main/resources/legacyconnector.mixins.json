@@ -27,7 +27,7 @@
     "EffectNbtLegacy1201Mixin", "EffectFactorData1201Mixin", "WalkNodeCacheLegacy1201Mixin", "FlyNodeStartLegacy1201Mixin", "ExperienceOrbMendingInvoker1201",
     "FluidAttributesLegacy1182Mixin",
     "ForgeSerializable1201Mixin",
-    "ChunkTagGuardMixin", "BlockUpdateTagGuardMixin", "ChunkSerializerBackportsMixin", "EntityTypeBackportsMixin", "EntityBackportsMixin", "SavedDataBackportsMixin", "EndDragonFightAccessor", "EntityStorageAccessor", "EntitySectionManagerStorageAccessor", "BeeGrowCropBackportsMixin", "BeeCropsAccessor",
+    "ChunkTagGuardMixin", "BlockUpdateTagGuardMixin", "ChunkSerializerBackportsMixin", "ChunkDataTurnMixin", "EntityTypeBackportsMixin", "EntityBackportsMixin", "SavedDataBackportsMixin", "EndDragonFightAccessor", "EntityStorageAccessor", "EntityStorageSavedMixin", "EntitySectionManagerStorageAccessor", "BeeGrowCropBackportsMixin", "BeeCropsAccessor",
     "ServerPlayerGameModeStartBreak1201Mixin",
     "ContainerOpenCountLegacy1201Mixin",
     "ExplosionSourceAccess1152",

@@ -121,6 +121,25 @@ class Careers1122Test {
         assertEquals(Set.of("careers.baker", "careers.smith"), seen);
     }
 
+    /** 1.12.2 saved the career's number and nothing else: a name that is none any more is that number's career, as it was there, and not a random one. */
+    @Test
+    void aCareerThatHasAnotherNameNowIsTheOneWithItsNumber() throws Exception {
+        for (int seed = 0; seed < 8; seed++) {
+            Loose villager = villager(modern, 1, seed);
+            Professions1122.career(villager, smith);
+            villager.getPersistentData().putString("legacyconnector_career", "careers.ironworker");
+            assertSame(smith, Professions1122.career(villager), "seed " + seed);
+            assertEquals("careers.ironworker", villager.getPersistentData().getString("legacyconnector_career"), "what was saved stays");
+            villager.getPersistentData().putInt("legacyconnector_career_number", 7);
+            assertSame(baker, Professions1122.career(villager), "VillagerProfession.getCareer: the first for a number that is none");
+        }
+        // saved before there was a number
+        Loose old = villager(modern, 1, 1);
+        old.getPersistentData().putString("legacyconnector_career", "careers.smith");
+        assertSame(smith, Professions1122.career(old));
+        assertEquals(1, old.getPersistentData().getInt("legacyconnector_career_number"));
+    }
+
     /** EntityVillager.populateBuyingList went through the level's list and let every trade add what it liked. */
     @Test
     void theOffersStandInTheCareersOrderAndATradeMayMakeTwo() throws Exception {

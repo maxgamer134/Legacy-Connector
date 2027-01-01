@@ -48,6 +48,7 @@
     "ReiFabricPluginsMixin",
     "C2meOpenClBiomesMixin",
     "C2meLateWritesMixin",
+    "C2meLateWritesAsyncMixin",
     "C2meRawChunkUnitWorldsMixin",
     "DistantHorizonsIdleQueueMixin",
     "C2meUnfinishedUnloadMixin",
