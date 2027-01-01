@@ -1,0 +1,19 @@
+{
+ "suite": "view-ride-1710",
+ "jars": [
+  {
+   "line": [
+    "1.7.10",
+    "Botania r1.8-249"
+   ],
+   "file": "Botania r1.8-249.jar",
+   "project": "curseforge",
+   "version": "2283837",
+   "size": 15977344,
+   "sha1": "eee543e33c0f57c93d3d83815576cc96236f56f4",
+   "sha512": "6ef7e504051323a7099482b7584279b0d2534a110cf629c4b78d40bfc8aaa0d7037f517f787d2bb1e7c761ceb0509b3e528bddc229faa50e48362c5e1d6b0e3c",
+   "url": "https://mediafilez.forgecdn.net/files/2283/837/Botania%20r1.8-249.jar"
+  }
+ ],
+ "missing": []
+}

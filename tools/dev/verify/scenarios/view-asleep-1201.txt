@@ -1,0 +1,85 @@
+# Up to 1.20.1 Camera.setup turned the camera with setRotation(yaw, pitch) up to three times: the view, the view from the front, and the bed's angle for a player who sleeps.
+# FreeLook 1.5.3.1 redirects every one of these calls (CameraMixin): while it is switched on, its own yaw and pitch stand (CameraEvents.onCameraUpdate), so the view follows
+# the mouse in bed too and does not go to the bed's angle. Switched on with its own key, the mouse moved and moved back (the mod turns the head too, and the head aims), a bed clicked. Every drawn frame compares the camera with the mod's angles.
+failures: all
+mods: 1.20.1 FreeLook-forge-1.20.4-1.5.3.1
+world: minecraft:flat
+player: falls
+wait 80
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule playersSleepingPercentage 101
+cmd /difficulty peaceful
+cmd /time set 18000
+cmd /weather clear
+cmd /gamemode survival
+cmd /fill -6 -61 -6 8 -61 8 minecraft:stone
+cmd /setblock -1 -60 2 minecraft:red_bed[facing=west,part=head]
+cmd /setblock 0 -60 2 minecraft:red_bed[facing=west,part=foot]
+js EV=Java.type('net.ninjadev.freelook.event.CameraEvents'); KEYS=Java.type('net.ninjadev.freelook.init.ModKeybinds'); KM=Java.type('net.minecraft.client.KeyMapping'); IC=Java.type('com.mojang.blaze3d.platform.InputConstants'); priv=function(c,n){var f=c.getDeclaredField(n);f.setAccessible(true);return f;}; fYaw=priv(EV.class,'yaw'); fPitch=priv(EV.class,'pitch'); fState=priv(EV.class,'state'); fX=priv(mc.mouseHandler.getClass(),'xpos'); fY=priv(mc.mouseHandler.getClass(),'ypos'); 'fields'
+js away=function(a,b){var d=Math.abs(a-b)%360;return d>180?360-d:d;}; measuring=false; lcErr='none'; n=0; worst=0; worstP=0; fromBed=999; lastYaw=0; lastPitch=0; 'measure'
+js Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.neoforge.client.event.RenderLevelStageEvent').class,new (Java.type('java.util.function.Consumer'))({accept:function(e){try{if(!measuring||String(e.getStage()).indexOf('after_level')<0)return;var c=mc.gameRenderer.getMainCamera();n++;lastYaw=c.getYRot();lastPitch=c.getXRot();worst=Math.max(worst,away(lastYaw,fYaw.getFloat(null)));worstP=Math.max(worstP,Math.abs(lastPitch-fPitch.getFloat(null)));var b=mc.player.getBedOrientation();if(b!=null)fromBed=Math.min(fromBed,away(lastYaw,b.toYRot()-180));}catch(x){lcErr=String(x);}}})); 'frames'
+js lcStart=function(){n=0;worst=0;worstP=0;fromBed=999;measuring=true;return 'start';}; lcSay=function(w){measuring=false;return w+' frames '+(n>5)+' asleep '+mc.player.isSleeping()+' the mod holds the view '+(String(fState.get(null))=='ACTIVE'&&worst<0.01&&worstP<0.01)+' (state '+fState.get(null)+', camera '+lastYaw.toFixed(1)+' '+lastPitch.toFixed(1)+', off by '+worst.toFixed(2)+' '+worstP.toFixed(2)+', from the bed '+fromBed.toFixed(1)+', frames '+n+', error '+lcErr+')';}; lcToggle=function(){KM.click(IC.getKey(KEYS.keyToggleMode.saveString()));return 'toggle';}; lcMouse=function(x,y){fX.setDouble(mc.mouseHandler,fX.getDouble(mc.mouseHandler)+x);fY.setDouble(mc.mouseHandler,fY.getDouble(mc.mouseHandler)+y);return 'mouse';}; 'steps'
+cmd /tp @s 0.5 -60 0.5 0 30
+wait 20
+expect ^bed true key true$ :: 'bed '+(String(mc.level.getBlockState(Java.type('net.minecraft.core.BlockPos').containing(0,-60,2))).indexOf('red_bed')>=0)+' key '+(mc.options.keyMappings.indexOf?true:Java.type('java.util.Arrays').asList(mc.options.keyMappings).contains(KEYS.keyToggleMode))
+js lcToggle()
+wait 20
+js lcMouse(300,100)
+wait 10
+js lcStart()
+wait 20
+expect ^awake frames true asleep false the mod holds the view true :: lcSay('awake')
+expect ^turned to 45 and 45$ :: 'turned to '+Math.round(lastYaw)+' and '+Math.round(lastPitch)
+shot view-asleep-1201-awake
+js lcMouse(-300,-100)
+wait 10
+use
+wait 40
+js lcStart()
+wait 20
+expect ^in bed frames true asleep true the mod holds the view true :: lcSay('in bed')
+expect ^away from the bed's angle true :: "away from the bed's angle "+(fromBed>15)+' ('+fromBed.toFixed(1)+')'
+js bedYaw=lastYaw; lcMouse(-200,0)
+wait 10
+js lcStart()
+wait 20
+expect ^in bed again frames true asleep true the mod holds the view true :: lcSay('in bed again')
+expect ^the mouse turns the sleeper's view 30$ :: "the mouse turns the sleeper's view "+Math.round(away(lastYaw,bedYaw))
+shot view-asleep-1201-bed
+js lcToggle()
+wait 80
+js lcStart()
+wait 20
+expect ^off: state INACTIVE asleep true the bed's angle true :: "off: state "+fState.get(null)+' asleep '+mc.player.isSleeping()+" the bed's angle "+(fromBed<0.01&&Math.abs(lastPitch)<0.01)+' (camera '+lastYaw.toFixed(1)+' '+lastPitch.toFixed(1)+')'
+js measuring=false; if(mc.screen!=null)mc.screen.onClose(); 'up'
+wait 20
+expect ^asleep false$ :: 'asleep '+mc.player.isSleeping()
+reload
+wait 80
+cmd /time set 18000
+cmd /tp @s 0.5 -60 0.5 0 30
+wait 20
+js lcToggle()
+wait 20
+js lcMouse(300,100)
+wait 10
+js lcStart()
+wait 20
+expect ^reopened, awake frames true asleep false the mod holds the view true :: lcSay('reopened, awake')
+js lcMouse(-300,-100)
+wait 10
+use
+wait 40
+js lcStart()
+wait 20
+expect ^reopened, in bed frames true asleep true the mod holds the view true :: lcSay('reopened, in bed')
+expect ^away from the bed's angle true :: "away from the bed's angle "+(fromBed>15)+' ('+fromBed.toFixed(1)+')'
+shot view-asleep-1201-reopened
+js lcToggle()
+wait 80
+js measuring=false; if(mc.screen!=null)mc.screen.onClose(); 'up'
+wait 20
+expect ^error none$ :: 'error '+lcErr
+logabsent (NoSuchMethodError|MixinApplyError|InvalidInjectionException)

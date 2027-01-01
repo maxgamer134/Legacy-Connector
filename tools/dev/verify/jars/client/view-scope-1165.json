@@ -1,0 +1,19 @@
+{
+ "suite": "view-scope-1165",
+ "jars": [
+  {
+   "line": [
+    "1.16.5",
+    "Immersive-Vehicles-1.16.5-25.0.0"
+   ],
+   "file": "Immersive-Vehicles-1.16.5-25.0.0.jar",
+   "project": "BCzBuhJ5",
+   "version": "z0tgYQP2",
+   "size": 5905959,
+   "sha1": "213a6609b9956ab432e66aae310a027c048631e4",
+   "sha512": "1e752395936ea556b7be6450d0864fe47f9cf572b59662d40d9a086040c8d77d72c9e437cc473072fd0b0598e673a95db5034837fb03fccd6ac5813e77a4afaa",
+   "url": "https://cdn.modrinth.com/data/BCzBuhJ5/versions/z0tgYQP2/Immersive-Vehicles-1.16.5-25.0.0.jar"
+  }
+ ],
+ "missing": []
+}
