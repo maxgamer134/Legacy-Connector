@@ -37,6 +37,11 @@ public final class LegacyDimensions {
 
     private LegacyDimensions() {}
 
+    static {
+        org.kylebeep.legacyconnector.core.FormerDimensionKeys.dimensionsOf(() -> DimensionManager.mcc$modDimensions().keySet().stream()
+                .map(id -> new org.kylebeep.legacyconnector.core.FormerDimensionKeys.Dimension(id(id), formerKeys(id))).toList());
+    }
+
     /** Keys decided so far (once the dimension's mod is known); and back. */
     private static final Map<Integer, ResourceLocation> KEYS = new java.util.concurrent.ConcurrentHashMap<>();
     private static final Map<ResourceLocation, Integer> IDS = new java.util.concurrent.ConcurrentHashMap<>();
@@ -193,7 +198,8 @@ public final class LegacyDimensions {
         if (key == null) return null;
         Integer id = plainIdOf(key.location());
         if (id == null && !"minecraft".equals(key.location().getNamespace()) && !IDS.containsKey(key.location())) {
-            for (int known : DimensionManager.mcc$modDimensions().keySet()) if (formerKeys(known).contains(key.location())) id = known;
+            ResourceLocation now = org.kylebeep.legacyconnector.core.FormerDimensionKeys.now(key.location());
+            id = now == null ? null : IDS.get(now);
         }
         // a named dimension's old plain key is an alias too (a world saved before the dimension had a name); unknown ids give null
         if (id == null || !DimensionManager.mcc$registered(id)) return null;
@@ -214,7 +220,6 @@ public final class LegacyDimensions {
                 ResourceLocation.fromNamespaceAndPath(NAMESPACE, PREFIX + id), id(id)}) {
             if (!k.equals(current) && !out.contains(k)) out.add(k);
         }
-        out.addAll(formerKeys(id));
         return out;
     }
 

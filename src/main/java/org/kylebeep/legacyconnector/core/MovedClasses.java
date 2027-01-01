@@ -30,6 +30,12 @@ public final class MovedClasses {
         return JAR.get(type);
     }
 
+    /** The modules of a layer that hold classes of other jars: jars that were given some, and the shared library. */
+    public static java.util.List<Module> modules(ModuleLayer layer) {
+        if (layer == null) return java.util.List.of();
+        return layer.modules().stream().filter(m -> !LISTS.computeIfAbsent(m, MovedClasses::read).isEmpty()).sorted(java.util.Comparator.comparing(Module::getName)).toList();
+    }
+
     /** A class made while the game runs (a lambda) is where the class it belongs to is. */
     private static String listed(Class<?> type) {
         return (type.isHidden() ? type.getNestHost() : type).getName().replace('.', '/');

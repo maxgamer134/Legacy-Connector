@@ -3,8 +3,9 @@ package org.kylebeep.legacyconnector.core.degraded;
 import java.util.concurrent.ConcurrentHashMap;
 import org.kylebeep.legacyconnector.core.LegacyModRecord;
 import org.kylebeep.legacyconnector.core.LegacyMods;
+import org.kylebeep.legacyconnector.core.MovedClasses;
 
-/** The owning mod of a legacy class, by the module (jar) or class loader the class came from (cached). */
+/** The owning mod of a legacy class, by the jar (its module, {@link MovedClasses}) or class loader the class came from (cached). */
 public final class DegradedOwners {
     private static final ConcurrentHashMap<Object, LegacyModRecord> BY_LOADER = new ConcurrentHashMap<>();
 
@@ -32,6 +33,9 @@ public final class DegradedOwners {
             // FML puts every mod jar in one module layer with a shared class loader, so a jar is told apart by its module
             Object key = cls.getModule().isNamed() ? cls.getModule() : loader;
             if (key == loader && loader == DegradedOwners.class.getClassLoader()) return null; // unnamed module of the layer's own loader
+            // classes of several jars can be in one module: each jar has its own answer, whichever is asked for first
+            String moved = MovedClasses.jarOf(cls);
+            if (moved != null) key = new Moved(cls.getModule(), moved);
             LegacyModRecord cached = BY_LOADER.get(key);
             if (cached == null) {
                 for (LegacyModRecord m : LegacyMods.all()) {
@@ -47,6 +51,17 @@ public final class DegradedOwners {
         } catch (RuntimeException | LinkageError ignored) {
             return null;
         }
+    }
+
+    private record Moved(Module module, String jar) {}
+
+    /**
+     * The mod earlier builds took for the owner ({@link LegacyModRecord#formerOwner}), for names that saved worlds hold and that have no alias: the same class
+     * gets the same name as before.
+     */
+    public static LegacyModRecord formerRecordOf(Class<?> cls) {
+        if (cls == null || cls.getClassLoader() == null || cls.getModule() == DegradedOwners.class.getModule()) return null;
+        return LegacyModRecord.formerOwner(cls);
     }
 
     /** The mod of an instance (its class). */

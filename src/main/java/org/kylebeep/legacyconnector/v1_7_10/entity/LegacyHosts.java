@@ -229,10 +229,11 @@ public final class LegacyHosts {
                 && !java.lang.reflect.Modifier.isAbstract(cls.getModifiers());
     }
 
-    /** The mod at work, else the one whose jar has the class (a thread of the mod's own, or a call from outside the mod's events). */
+    /** The mod at work, else the one whose jar has the class (a thread of the mod's own, or a call from outside the mod's events); found as earlier builds found it, since
+     * saved entities hold the name. */
     private static String modOf(Class<?> cls) {
         var active = org.kylebeep.legacyconnector.v1_7_10.LegacyModContainer1710.active();
-        var record = active != null ? active.record() : ownerOf(cls);
+        var record = active != null ? active.record() : org.kylebeep.legacyconnector.core.degraded.DegradedOwners.formerRecordOf(cls);
         return record != null ? record.modernId : "legacyconnector";
     }
 

@@ -260,7 +260,8 @@ public final class Dimensions1122 {
                 && idOf(key.location()) == null) id = FormerKeys1122.idOf(key.location());
         if (id == null) id = idBeforeUnit(key.location());
         if (id == null && !"minecraft".equals(key.location().getNamespace()) && !IDS.containsKey(key.location())) {
-            for (int known : modDimensions().keySet()) if (formerKeys(known).contains(key.location())) id = known;
+            ResourceLocation now = org.kylebeep.legacyconnector.core.FormerDimensionKeys.now(key.location());
+            id = now == null ? null : IDS.get(now);
         }
         if (id == null) return null;
         try {
@@ -296,8 +297,12 @@ public final class Dimensions1122 {
             ResourceLocation before = ResourceLocation.fromNamespaceAndPath(legacy, current.getPath());
             if (free(before)) out.add(before);
         }
-        out.addAll(formerKeys(id));
         return out;
+    }
+
+    static {
+        org.kylebeep.legacyconnector.core.FormerDimensionKeys.dimensionsOf(() -> modDimensions().keySet().stream()
+                .map(id -> new org.kylebeep.legacyconnector.core.FormerDimensionKeys.Dimension(id(id), formerKeys(id))).toList());
     }
 
     private static java.util.List<ResourceLocation> formerKeys(int id) {

@@ -27,6 +27,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import org.kylebeep.legacyconnector.core.LegacyModRecord;
 import org.kylebeep.legacyconnector.core.worldgen.LegacyBiomeFeature;
 import org.kylebeep.legacyconnector.util.Declared;
 import org.slf4j.Logger;
@@ -205,41 +206,74 @@ public final class LegacyBiomes {
     private static synchronized void initializeModBiomeClasses() {
         if (biomeClassesInitialized) return;
         biomeClassesInitialized = true;
-        for (var record : org.kylebeep.legacyconnector.core.LegacyMods.all()) {
-            if (record.mainClass == null || !org.kylebeep.legacyconnector.core.LegacyMods.family(record.version).equals("1.7.10")) continue;
-            Module module = record.module();
-            if (module == null || module.getDescriptor() == null && module.getLayer() == null) continue;
+        initializeBiomeClasses(org.kylebeep.legacyconnector.core.LegacyMods.all());
+    }
+
+    /** Each class with the mod active whose jar it is of, wherever it was moved to: the modules of the mods' jars, of their main classes, and the shared library. */
+    static void initializeBiomeClasses(Iterable<LegacyModRecord> mods) {
+        java.util.Set<Module> modules = new java.util.LinkedHashSet<>();
+        for (var record : mods) if (biomeMod(record)) modules.add(record.mainClass.getModule()); // first and in this order, as ever: the biomes' numbers depend on it
+        for (var record : mods) if (biomeMod(record)) modules.add(record.module());
+        for (Module module : List.copyOf(modules)) modules.addAll(org.kylebeep.legacyconnector.core.MovedClasses.modules(module.getLayer()));
+        for (Module module : modules) {
+            if (module.getLayer() == null) continue;
             try {
-                var ref = module.getLayer() == null ? null : module.getLayer().configuration().findModule(module.getName()).map(r -> r.reference()).orElse(null);
-                if (ref == null || ref.location().isEmpty()) continue;
-                // the module reference lists nothing for a union file system: the translated jar's own path is in the location ("union:/<path>.jar%23<n>!/")
-                String loc = ref.location().get().toString();
-                int end = loc.indexOf(".jar%23");
-                if (!loc.startsWith("union:/") || end < 0) continue;
-                // "union:/C:/x.jar" on Windows, "union:/home/x.jar" elsewhere: only a drive letter loses the leading slash (it was stripped on
-                // every system, so on Linux and macOS the path was relative and no mod's biome classes were scanned)
-                String path = java.net.URLDecoder.decode(loc.substring("union:".length(), end + 4), java.nio.charset.StandardCharsets.UTF_8);
-                if (path.matches("^/[A-Za-z]:[/\\\\].*")) path = path.substring(1);
-                try (var zip = new java.util.zip.ZipFile(path)) {
-                    var entries = zip.entries();
-                    while (entries.hasMoreElements()) {
-                        String n = entries.nextElement().getName();
-                        if (!n.endsWith(".class") || !n.contains("Biome") || n.contains("$")) continue;
-                        String cn = n.substring(0, n.length() - 6).replace('/', '.');
-                        // with the mod active, as during its own init, when it would have run these initializers itself
-                        org.kylebeep.legacyconnector.v1_7_10.LegacyModContainer1710.runAs(record, () -> {
-                            try {
-                                Class<?> c = Class.forName(cn, false, record.mainClass.getClassLoader());
-                                if (BiomeGenBase.class.isAssignableFrom(c) && c != BiomeGenBase.class) Class.forName(cn, true, record.mainClass.getClassLoader());
-                            } catch (Throwable t) {
-                                LOG.debug("Biome class {} of {} did not initialize: {}", cn, record.legacyId, t.toString());
-                            }
-                        });
-                    }
-                }
+                for (String name : biomeClassNames(module)) initializeBiomeClass(module, name, mods);
             } catch (Exception | LinkageError e) {
-                LOG.warn("Could not scan {} for biome classes: {}", record.legacyId, e.toString());
+                LOG.warn("Could not scan {} for biome classes: {}", module.getName(), e.toString());
             }
+        }
+    }
+
+    private static boolean biomeMod(LegacyModRecord record) {
+        return record.mainClass != null && org.kylebeep.legacyconnector.core.LegacyMods.family(record.version).equals("1.7.10");
+    }
+
+    private static List<String> biomeClassNames(Module module) throws java.io.IOException {
+        var ref = module.getLayer().configuration().findModule(module.getName()).map(r -> r.reference()).orElse(null);
+        if (ref == null || ref.location().isEmpty()) return List.of();
+        // the module reference lists nothing for a union file system: the translated jar's own path is in the location ("union:/<path>.jar%23<n>!/")
+        String loc = ref.location().get().toString();
+        int end = loc.startsWith("file:/") && loc.endsWith(".jar") ? loc.length() - 4 : loc.startsWith("union:/") ? loc.indexOf(".jar%23") : -1;
+        if (end < 0) return List.of();
+        // a "union:" address has its drive letter after a slash on Windows, elsewhere the path itself begins with one: only a drive letter loses the leading slash (it was stripped on
+        // every system, so on Linux and macOS the path was relative and no mod's biome classes were scanned)
+        String path = java.net.URLDecoder.decode(loc.substring(loc.indexOf(':') + 1, end + 4), StandardCharsets.UTF_8);
+        if (path.matches("^/[A-Za-z]:[/\\\\].*")) path = path.substring(1);
+        List<String> out = new ArrayList<>();
+        try (var zip = new java.util.zip.ZipFile(path)) {
+            var entries = zip.entries();
+            while (entries.hasMoreElements()) {
+                String n = entries.nextElement().getName();
+                if (n.endsWith(".class") && n.contains("Biome") && !n.contains("$")) out.add(n.substring(0, n.length() - 6).replace('/', '.'));
+            }
+        }
+        return out;
+    }
+
+    private static void initializeBiomeClass(Module module, String name, Iterable<LegacyModRecord> mods) {
+        try {
+            Class<?> type = Class.forName(name, false, module.getClassLoader());
+            if (!BiomeGenBase.class.isAssignableFrom(type) || type == BiomeGenBase.class) return;
+            LegacyModRecord owner = null, former = null;
+            for (var record : mods) {
+                if (!biomeMod(record)) continue;
+                if (owner == null && record.holds(type)) owner = record;
+                if (former == null && record.mainClass.getModule() == type.getModule()) former = record;
+            }
+            if (owner == null) owner = former;
+            if (owner == null) return;
+            String before = former == null ? "legacyconnector" : former.modernId;
+            // with the mod active, as during its own init, when it would have run these initializers itself
+            org.kylebeep.legacyconnector.v1_7_10.LegacyModContainer1710.runAs(owner, () -> {
+                try {
+                    BiomeGenBase.mcc$initialize(type, before);
+                } catch (Throwable t) {
+                    LOG.debug("Biome class {} did not initialize: {}", name, t.toString());
+                }
+            });
+        } catch (ClassNotFoundException | RuntimeException | LinkageError e) {
+            LOG.debug("Biome class {} did not load: {}", name, e.toString());
         }
     }
 

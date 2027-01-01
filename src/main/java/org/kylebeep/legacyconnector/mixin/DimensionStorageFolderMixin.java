@@ -38,7 +38,7 @@ public abstract class DimensionStorageFolderMixin {
         if (Files.isDirectory(folder)) return;
         java.util.List<ResourceLocation> others = new java.util.ArrayList<>(LegacyDimensions.otherKeys(key.location()));
         others.addAll(org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.otherKeys(key.location()));
-        ResourceLocation other = org.kylebeep.legacyconnector.core.FormerDimensionKeys.saved(levelFolder, others);
+        ResourceLocation other = org.kylebeep.legacyconnector.core.FormerDimensionKeys.saved(levelFolder, key.location(), others);
         if (other == null) return;
         Path old = org.kylebeep.legacyconnector.core.FormerDimensionKeys.folder(levelFolder, other);
         if (LEGACYCONNECTOR$LOGGED.add(key.location() + " " + old)) { // the game asks for the folder several times per level

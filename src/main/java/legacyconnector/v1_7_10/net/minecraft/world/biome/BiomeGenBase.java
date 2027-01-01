@@ -233,6 +233,19 @@ public class BiomeGenBase {
     public final String mcc$owner;
     /** The namespace earlier builds gave the biome when it was another one ({@link #mcc$ownerOf}), else null. */
     private final String mcc$formerNamespace;
+    /** While the layer runs a mod's biome class: the namespace earlier builds gave the biomes it makes. */
+    private static String mcc$formerMod;
+
+    /** Initializes a biome class, whose biomes earlier builds named after {@code former}. */
+    public static void mcc$initialize(Class<?> type, String former) throws ClassNotFoundException {
+        String outer = mcc$formerMod;
+        mcc$formerMod = former;
+        try {
+            Class.forName(type.getName(), true, type.getClassLoader());
+        } finally {
+            mcc$formerMod = outer;
+        }
+    }
 
     public BiomeGenBase(int id) {
         this(id, true);
@@ -275,7 +288,7 @@ public class BiomeGenBase {
         var owner = org.kylebeep.legacyconnector.v1_7_10.LegacyModContainer1710.active();
         boolean byCaller = !mcc$vanillaInit && owner == null;
         this.mcc$owner = mcc$vanillaInit ? null : owner == null ? mcc$ownerByCaller() : owner.record().modernId;
-        String former = byCaller ? mcc$ownerOf(mcc$callingClass(), true) : mcc$owner;
+        String former = byCaller ? mcc$ownerOf(mcc$callingClass(), true) : owner != null && mcc$formerMod != null ? mcc$formerMod : mcc$owner;
         this.mcc$formerNamespace = java.util.Objects.equals(former, mcc$owner) ? null : former == null ? "legacyconnector" : former;
         if (register) id = mcc$resolveIdConflict(id, mcc$owner, getClass());
         this.biomeID = id;

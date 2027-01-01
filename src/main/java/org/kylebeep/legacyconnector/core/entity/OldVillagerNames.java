@@ -43,9 +43,10 @@ public final class OldVillagerNames {
 
     /** The id for the profession {@code number} the running mod code registers, or null when no mod is running. */
     public static ResourceLocation id(int number) {
-        StackWalker.StackFrame caller = STACK.walk(frames -> frames.filter(f -> DegradedOwners.ofMod(f.getDeclaringClass()) != null).findFirst()).orElse(null);
+        StackWalker.StackFrame caller = STACK.walk(frames -> frames.filter(f -> DegradedOwners.formerRecordOf(f.getDeclaringClass()) != null).findFirst()).orElse(null);
         if (caller == null) return null;
-        LegacyModRecord mod = DegradedOwners.recordOf(caller.getDeclaringClass());
+        // the owner as earlier builds found it: saved villagers hold the name
+        LegacyModRecord mod = DegradedOwners.formerRecordOf(caller.getDeclaringClass());
         if (mod == null || mod.modernId == null) return null;
         String name = null;
         try {

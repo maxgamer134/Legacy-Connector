@@ -132,9 +132,12 @@ public final class LegacyStructureRegistry {
         return key == null ? null : SOURCES.get(key);
     }
 
-    /** The namespace of the structures of a mod's generator class: its mod's, else the layer's. */
+    /**
+     * The namespace of the structures of a mod's generator class: its mod's, else the layer's. Of a class in another jar's module it stays the one earlier
+     * builds gave: chunks hold the structure's id, and where the next one is built is reckoned from it.
+     */
     public static String namespaceOf(Class<?> generator) {
-        var owner = org.kylebeep.legacyconnector.core.degraded.DegradedOwners.recordOf(generator);
+        var owner = org.kylebeep.legacyconnector.core.degraded.DegradedOwners.formerRecordOf(generator);
         return owner != null && owner.modernId != null ? owner.modernId : "legacyconnector";
     }
 

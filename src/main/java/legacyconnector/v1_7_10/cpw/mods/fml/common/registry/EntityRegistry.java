@@ -40,11 +40,12 @@ public class EntityRegistry {
 
     /**
      * The mod registering: the one whose lifecycle runs now, else the mod the entity class comes from (a registration from a static initializer,
-     * another thread or a late callback), so the type is named after that mod and not the layer.
+     * another thread or a late callback), so the type is named after that mod and not the layer. Found as
+     * earlier builds found it: saved entities hold the type's name.
      */
     private static org.kylebeep.legacyconnector.core.LegacyModRecord registering(Class<?> entityClass) {
         var c = org.kylebeep.legacyconnector.v1_7_10.LegacyModContainer1710.active();
-        return c != null ? c.record() : LegacyHosts.ownerOf(entityClass);
+        return c != null ? c.record() : org.kylebeep.legacyconnector.core.degraded.DegradedOwners.formerRecordOf(entityClass);
     }
 
     private static String activeModId(Class<?> entityClass) {
