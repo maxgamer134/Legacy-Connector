@@ -2,7 +2,6 @@ package org.kylebeep.legacyconnector.v1_20_1.migrate;
 
 import com.mojang.authlib.minecraft.MinecraftProfileTexture;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
-import java.io.File;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.SequencedMap;
@@ -13,8 +12,6 @@ import net.minecraft.client.renderer.PanoramaRenderer;
 import net.minecraft.client.renderer.RenderBuffers;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
-import net.minecraft.client.renderer.texture.HttpTexture;
-import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.client.resources.SkinManager;
 import net.minecraft.resources.ResourceLocation;
 
@@ -72,16 +69,7 @@ public final class Round8ClientCompat {
      * synchronous contract); 1.21.1 only offers the asynchronous, cached profile lookup.
      */
     public static ResourceLocation registerTexture(SkinManager manager, MinecraftProfileTexture texture, MinecraftProfileTexture.Type type) {
-        Minecraft mc = Minecraft.getInstance();
-        String hash = texture.getHash();
-        String folder = type.name().toLowerCase(java.util.Locale.ROOT) + "s";
-        ResourceLocation id = ResourceLocation.withDefaultNamespace(folder + "/" + hash);
-        if (mc.getTextureManager().getTexture(id, null) == null) {
-            File file = new File(new File(new File(mc.gameDirectory, "assets"), "skins"), (hash.length() > 2 ? hash.substring(0, 2) : "xx") + File.separator + hash);
-            mc.getTextureManager().register(id, new HttpTexture(file, texture.getUrl(), DefaultPlayerSkin.getDefaultTexture(),
-                    type == MinecraftProfileTexture.Type.SKIN, null));
-        }
-        return id;
+        return LegacySkins.registerTexture(manager, texture, type, null); // as in 1.20.1: the same name and file as the form that tells a callback
     }
 
     /** {@code User.getGameProfile()}: the profile is made from the id and the name (the textures are fetched through the session service anyway). */

@@ -1,0 +1,27 @@
+# Textures the game fills or chooses later than the old games did, as 1.7.10 and 1.12.2 mods get them (numbers only, no picture to judge).
+#   light map: EntityRenderer.lightmapTexture is the texture the game lights the world with (it was an empty one of its own), with its name
+#   compass:   the icon a 1.7.10 mod draws for a compass follows the needle (it was always the same position)
+#   skull:     an owner set by name gets the skin from the session server, as the old games looked it up (this needs the internet)
+#   skin:      a 1.12.2 mod that asks for a skin still on its way gets no picture, and the real one in the same object when it has come
+mods: 1.7.10 Mantle-1.7.10-0.3.2b.jar
+mods: 1.12.2 AppleSkin-mc1.12
+world: minecraft:flat
+failures: all
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /tp @s 0.5 ~ 0.5 0 0
+wait 20
+js lcOn=function(f){var r='not run';mc.executeBlocking(function(){try{r=''+f();}catch(e){r='failed: '+e;}});return r;}; 'helper'
+js lcLight=function(v){var ER=Java.type('legacyconnector.'+v+'.net.minecraft.client.renderer.EntityRenderer'),M=Java.type('legacyconnector.'+v+'.net.minecraft.client.Minecraft').getMinecraft();var e=v=='v1_7_10'?M.entityRenderer:Java.type('legacyconnector.'+v+'.net.minecraft.client.Minecraft').mcc$get$entityRenderer(M);var f=Java.type('net.minecraft.client.renderer.LightTexture').class.getDeclaredField('lightTexture');f.setAccessible(true);var t=ER.mcc$get$lightmapTexture(e),d=t.getTextureData(),g=f.get(mc.gameRenderer.lightTexture());return 'light same '+(t.getGlTextureId()==g.getId())+' dark '+(d[0]&255)+' bright '+(d[255]&255)+' name '+(mc.getTextureManager().getTexture(Java.type('net.minecraft.resources.ResourceLocation').parse(''+ER.mcc$get$locationLightMap(e)))===g);}; 'light'
+expect ^light same true dark \d{1,2} bright 2\d\d name true$ :: lcOn(function(){return lcLight('v1_7_10');})
+expect ^light same true dark \d{1,2} bright 2\d\d name true$ :: lcOn(function(){return lcLight('v1_12_2');})
+js lcCompass=function(){return ''+Java.type('legacyconnector.v1_7_10.net.minecraft.init.Items').compass.getIconFromDamage(0).getIconName();}; lcSeen=lcOn(lcCompass); lcSeen
+cmd /tp @s ~ ~ ~ 180 0
+wait 20
+expect ^turned .*compass_\d\d to .*compass_\d\d$ :: (function(){var n=lcOn(lcCompass);return (n==lcSeen?'still ':'turned ')+lcSeen+' to '+n;})()
+js lcOn(function(){lcSkull=new (Java.type('legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntitySkull'))();lcSkull.func_145905_a(3,'jeb_');lcSkull12=new (Java.type('legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntitySkull'))();lcSkull12.setPlayerProfile(Java.type('org.kylebeep.legacyconnector.compat.jdk.GameProfileCompat').named('jeb_'));return 'set';})
+expect within 60 ^skulls true true$ :: lcOn(function(){return 'skulls '+lcSkull.mcc$drawnProfile().getProperties().containsKey('textures')+' '+lcSkull12.mcc$drawnProfile().getProperties().containsKey('textures');})
+js lcSkin=function(){var f=lcLate.getClass().getSuperclass().getDeclaredField('bufferedImage');f.setAccessible(true);var i=f.get(lcLate);return i==null?'skin none':'skin '+i.getWidth()+'x'+i.getHeight()+' opaque '+((i.getRGB(8,8)>>>24)==255);}; 'skin'
+expect ^skin none$ :: lcOn(function(){var R=Java.type('net.minecraft.resources.ResourceLocation'),H=Java.type('net.minecraft.client.renderer.texture.HttpTexture');var url=mc.getMinecraftSessionService().getTextures(lcSkull.mcc$drawnProfile()).skin().getUrl();mc.getTextureManager().register(R.parse('minecraft:skins/late'),new H(null,url,R.parse('minecraft:textures/entity/player/wide/steve.png'),true,null));var L=Java.type('legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation');lcLate=Java.type('legacyconnector.v1_12_2.net.minecraft.client.Minecraft').getMinecraft().getTextureManager().getTexture(new L('minecraft','skins/late'));return lcSkin();})
+expect within 30 ^skin 64x64 opaque true$ :: lcOn(lcSkin)
+logabsent HttpTextureLoaded1122Mixin|LightmapColoursMixin.*(failed|error)

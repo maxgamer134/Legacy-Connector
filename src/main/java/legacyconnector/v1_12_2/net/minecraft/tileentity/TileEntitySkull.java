@@ -152,6 +152,19 @@ public class TileEntitySkull extends TileEntity implements ITickable, org.kylebe
         return playerProfile;
     }
 
+    /** The profile the renderer draws: completed once, also on a client that was told the owner before the skin had been looked up. */
+    public GameProfile mcc$drawnProfile() {
+        GameProfile now = playerProfile;
+        if (now != null && now != mcc$completed) {
+            playerProfile = org.kylebeep.legacyconnector.core.FilledProfiles.of(now);
+            mcc$completed = playerProfile;
+        }
+        return playerProfile;
+    }
+
+    /** The profile {@link #mcc$drawnProfile} asked for. */
+    private GameProfile mcc$completed;
+
     @Override
     public NBTTagCompound getUpdateTag() {
         return writeToNBT(new NBTTagCompound());

@@ -886,7 +886,7 @@
     "RenderSystemCurrentColourMixin",
     "BlockRenderDispatcherLiquidMixin", "BlockRenderDispatcherNoLayer1182Mixin",
     "ClientExtensionsManagerAccess",
-    "BlockModelAmbientOcclusionAccess", "HttpTextureLegacySkinAccess",
+    "BlockModelAmbientOcclusionAccess", "HttpTextureLegacySkinAccess", "HttpTextureLoaded1122Mixin",
     "GuiGraphicsHudMeasureMixin",
     "GuiGraphicsTooltipPost1165Mixin",
     "GuiGraphicsTooltipTextFirstMixin",
