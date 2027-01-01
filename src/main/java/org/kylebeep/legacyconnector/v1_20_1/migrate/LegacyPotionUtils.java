@@ -32,7 +32,7 @@ public class LegacyPotionUtils {
     }
 
     public static Potion getPotion(ItemStack stack) {
-        return stack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).potion().map(h -> h.value()).orElse(EMPTY);
+        return stack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).potion().map(h -> h.value()).orElse(net.minecraft.world.item.alchemy.Potions.WATER.value());
     }
 
     public static ItemStack setPotion(ItemStack stack, Potion potion) {

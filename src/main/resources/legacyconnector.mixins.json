@@ -698,7 +698,6 @@
     "perf.LevelChunkStaticTickerMixin",
     "LevelChunkLegacyTicker1165Mixin",
     "MenuListener1165Mixin",
-    "PlayerListener1165Mixin",
     "LevelChunkUnload1165Mixin", "OldTileStateMixin", "OldTileRemovalMixin", "OldTileChunkMixin", "OldTileRegionMixin",
     "LevelChunkUnchangedSaveMixin",
     "LevelChangedTileMixin",
