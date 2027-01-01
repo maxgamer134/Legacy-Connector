@@ -32,6 +32,8 @@ public final class SecondView1122 {
         try {
             var viewEntity = legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft().getRenderViewEntity();
             var frustum = new legacyconnector.v1_12_2.net.minecraft.client.renderer.culling.Frustum();
+            var origin = WorldFrame1122.origin(partialTicks);
+            frustum.setPosition(origin.x, origin.y, origin.z);
             if (viewEntity != null) global.setupTerrain(viewEntity, partialTicks, frustum, frame++, mc.player != null && mc.player.isSpectator());
         } catch (RuntimeException e) {
             if (!failureLogged) {

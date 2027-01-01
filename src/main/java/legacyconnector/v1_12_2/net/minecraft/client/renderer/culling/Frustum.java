@@ -2,7 +2,7 @@ package legacyconnector.v1_12_2.net.minecraft.client.renderer.culling;
 
 import legacyconnector.v1_12_2.net.minecraft.util.math.AxisAlignedBB;
 
-/** 1.12.2 frustum camera: boxes in world coordinates, tested against the clipping helper relative to the camera. */
+/** 1.12.2 frustum camera: a box is tested against the clipping helper less the position set (a mod may count both from a corner of its own). */
 public class Frustum implements ICamera {
     private final ClippingHelper clippingHelper;
     private double x;
@@ -24,10 +24,8 @@ public class Frustum implements ICamera {
         this.z = zIn;
     }
 
-    /** World box. 1.12 subtracted the position set, which callers took from the view entity; {@link ClippingHelper} adds that place again. */
     public boolean isBoxInFrustum(double minX, double minY, double minZ, double maxX, double maxY, double maxZ) {
-        var origin = org.kylebeep.legacyconnector.v1_12_2.client.WorldFrame1122.origin(net.minecraft.client.Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false));
-        return clippingHelper.isBoxInFrustum(minX - origin.x, minY - origin.y, minZ - origin.z, maxX - origin.x, maxY - origin.y, maxZ - origin.z);
+        return clippingHelper.isBoxInFrustum(minX - x, minY - y, minZ - z, maxX - x, maxY - y, maxZ - z);
     }
 
     @Override
