@@ -50,7 +50,7 @@ class DataVersions1122MixinTest {
         return found.get(0);
     }
 
-    private static MethodNode method(ClassNode node, String name) {
+    static MethodNode method(ClassNode node, String name) {
         MethodNode found = null;
         for (MethodNode m : node.methods) if (m.name.equals(name) && (m.access & Opcodes.ACC_BRIDGE) == 0) found = m;
         assertNotNull(found, name);
@@ -58,7 +58,7 @@ class DataVersions1122MixinTest {
     }
 
     /** The names of the methods it calls, in order. */
-    private static List<String> calls(MethodNode method) {
+    static List<String> calls(MethodNode method) {
         List<String> out = new ArrayList<>();
         for (AbstractInsnNode insn : method.instructions) {
             if (insn instanceof MethodInsnNode c && !c.owner.startsWith("org/spongepowered/")) out.add(c.name);
@@ -66,7 +66,7 @@ class DataVersions1122MixinTest {
         return out;
     }
 
-    private static ClassNode applied(Path dir, String mixin, String target) throws Exception {
+    static ClassNode applied(Path dir, String mixin, String target) throws Exception {
         Path root = dir.resolve("root"), out = dir.resolve("out.class"), log = dir.resolve("log.txt"), argFile = dir.resolve("args");
         Path services = root.resolve("META-INF/services/org.spongepowered.asm.service.IGlobalPropertyService");
         Files.createDirectories(services.getParent());

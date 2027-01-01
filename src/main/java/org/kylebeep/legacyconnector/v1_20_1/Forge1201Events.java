@@ -215,15 +215,17 @@ final class Forge1201Events {
         return !player.level().getEntitiesOfClass(net.minecraft.world.entity.monster.Monster.class, around, m -> m.isPreventingPlayerRest(player)).isEmpty();
     }
 
-    private static void onSleepingTime(net.neoforged.neoforge.event.entity.player.CanContinueSleepingEvent e) {
+    /** Forge asked the time event in {@code Player.tick} and the location event in {@code LivingEntity.checkBedExists}; from elsewhere both answer. */
+    static void onSleepingTime(net.neoforged.neoforge.event.entity.player.CanContinueSleepingEvent e) {
+        var place = org.kylebeep.legacyconnector.core.SleepAsk.place(e.getEntity());
         var sleepPos = e.getEntity().getSleepingPos();
-        if (sleepPos.isPresent()) {
+        if (sleepPos.isPresent() && place != org.kylebeep.legacyconnector.core.SleepAsk.Place.TIME) {
             var location = new legacyconnector.v1_20_1.net.minecraftforge.event.entity.player.SleepingLocationCheckEvent(e.getEntity(), sleepPos.get());
             NeoForge.EVENT_BUS.post(location);
             if (location.getResult() == Event$Result.ALLOW) e.setContinueSleeping(true);
             else if (location.getResult() == Event$Result.DENY) e.setContinueSleeping(false);
         }
-        if (!(e.getEntity() instanceof net.minecraft.world.entity.player.Player player)) return;
+        if (place == org.kylebeep.legacyconnector.core.SleepAsk.Place.BED || !(e.getEntity() instanceof net.minecraft.world.entity.player.Player player)) return;
         legacyconnector.v1_20_1.net.minecraftforge.event.entity.player.SleepingTimeCheckEvent old =
                 new legacyconnector.v1_20_1.net.minecraftforge.event.entity.player.SleepingTimeCheckEvent(player, player.getSleepingPos());
         NeoForge.EVENT_BUS.post(old);

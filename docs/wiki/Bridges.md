@@ -802,7 +802,8 @@ own stacks with `ISB_Spells`; add-ons' mixins into code the 1.21.1 build changed
 A mod's bed answers Forge's `isBed`, `getBedDirection`, `setBedOccupied` and `getBedSpawnPosition`; its modern block passes NeoForge's questions on. Its direction is in the metadata, not in a
 block state property, and the game does three things only for a bed with that property. `core/HostedBeds` does them for the others: the rules of lying down (night, distance, monsters; a mod's
 `PlayerSleepInBedEvent` handler runs after them and may decide otherwise), the respawn point when the sleeper gets up (a mod that wakes somebody says so itself: `setSpawn`), and the place beside the bed. 1.12.2's
-`SleepingTimeCheckEvent` is asked when lying down, in any bed, and in every tick of sleep: a hammock may allow the day or refuse the night. Vanilla's beds and beds
+`SleepingTimeCheckEvent` is asked when lying down, in any bed, and in every tick of sleep: a hammock may allow the day or refuse the night. NeoForge's one event
+asks twice a tick, for the time and for the bed; `core/SleepAsk` tells the two apart, so each old event answers its own question and a refused place wakes as a missing bed did. Vanilla's beds and beds
 with the property stay the game's. Checked by unit tests; a night in such a bed was not played.
 
 ## Curative items of 1.12.2 effects

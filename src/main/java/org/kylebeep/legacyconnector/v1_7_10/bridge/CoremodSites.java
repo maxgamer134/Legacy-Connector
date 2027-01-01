@@ -2241,7 +2241,14 @@ public final class CoremodSites {
     /** {@link #IN_BED} for a sleeper on the server: 1.7.10 did not ask the method on the client (EntityPlayer.onUpdate). */
     static void askBed(net.neoforged.neoforge.event.entity.player.CanContinueSleepingEvent e) {
         if (!(e.getEntity() instanceof net.minecraft.world.entity.player.Player player) || player.level().isClientSide() || !IN_BED.active()) return;
-        Boolean stays = staysAsleep(e.getProblem(), e.mayContinueSleeping(), EntityBridge.wrap(player));
+        var place = org.kylebeep.legacyconnector.core.SleepAsk.place(player);
+        if (place == org.kylebeep.legacyconnector.core.SleepAsk.Place.TIME) {
+            org.kylebeep.legacyconnector.core.SleepAsk.inBed(e, player, there -> staysAsleep(
+                    there ? null : net.minecraft.world.entity.player.Player.BedSleepingProblem.NOT_POSSIBLE_HERE, there, EntityBridge.wrap(player)));
+            return;
+        }
+        Boolean stays = place == org.kylebeep.legacyconnector.core.SleepAsk.Place.BED ? org.kylebeep.legacyconnector.core.SleepAsk.settled()
+                : staysAsleep(e.getProblem(), e.mayContinueSleeping(), EntityBridge.wrap(player));
         if (stays != null) e.setContinueSleeping(stays);
     }
 

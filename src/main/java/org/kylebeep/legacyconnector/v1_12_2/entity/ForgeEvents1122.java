@@ -376,6 +376,43 @@ public final class ForgeEvents1122 {
         return e == null ? null : EntityBridge1122.wrap(e);
     }
 
+    /**
+     * {@code EntityPlayer.onUpdate} for a sleeper on the server: {@code isInBed} (the location event, else the bed) first, and only for one in bed the time event,
+     * else the daylight ({@link org.kylebeep.legacyconnector.core.SleepAsk}).
+     */
+    static void goesOnSleeping(net.neoforged.neoforge.event.entity.player.CanContinueSleepingEvent e) {
+        if (!(e.getEntity() instanceof net.minecraft.world.entity.player.Player modern)) return;
+        boolean time = wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.SleepingTimeCheckEvent.class);
+        boolean location = wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.SleepingLocationCheckEvent.class);
+        if (!time && !location) return;
+        var place = org.kylebeep.legacyconnector.core.SleepAsk.place(modern);
+        if (place == org.kylebeep.legacyconnector.core.SleepAsk.Place.BED) {
+            Boolean settled = org.kylebeep.legacyconnector.core.SleepAsk.settled();
+            if (settled != null) e.setContinueSleeping(settled);
+            return;
+        }
+        EntityPlayer p = player(modern);
+        if (p == null) return;
+        var pos = modern.getSleepingPos().map(BlockPos::mcc$of).orElse(null);
+        if (place == org.kylebeep.legacyconnector.core.SleepAsk.Place.TIME) {
+            if (!org.kylebeep.legacyconnector.core.SleepAsk.inBed(e, modern, there -> location ? sleepingPlace(p, pos) : null)) return;
+        } else if (location) {
+            Boolean here = sleepingPlace(p, pos);
+            if (here != null) e.setContinueSleeping(here);
+            if (Boolean.FALSE.equals(here)) return;
+        }
+        if (!time) return;
+        Boolean now = sleepingTime(p, pos);
+        if (now != null) e.setContinueSleeping(now);
+    }
+
+    /** Forge's {@code ForgeEventFactory.fireSleepingLocationCheck}: null leaves it to the bed. */
+    private static Boolean sleepingPlace(EntityPlayer player, BlockPos pos) {
+        var event = new legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.SleepingLocationCheckEvent(player, pos);
+        post(event);
+        return event.getResult() == Event.Result.DEFAULT ? null : event.getResult() == Event.Result.ALLOW;
+    }
+
     /** Forge's {@code ForgeEventFactory.fireSleepingTimeCheck}, asked when lying down and in every tick of sleep: null leaves it to the time of day. */
     static Boolean sleepingTime(EntityPlayer player, BlockPos pos) {
         var event = new legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.SleepingTimeCheckEvent(player, pos);
@@ -594,27 +631,7 @@ public final class ForgeEvents1122 {
                 e.setChild(child instanceof net.minecraft.world.entity.AgeableMob m ? m : null);
             }
         });
-        game.addListener((net.neoforged.neoforge.event.entity.player.CanContinueSleepingEvent e) -> {
-            if (!(e.getEntity() instanceof net.minecraft.world.entity.player.Player modern)) return;
-            boolean time = wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.SleepingTimeCheckEvent.class);
-            boolean location = wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.SleepingLocationCheckEvent.class);
-            if (!time && !location) return;
-            EntityPlayer p = player(modern);
-            if (p == null) return;
-            var pos = modern.getSleepingPos().map(BlockPos::mcc$of).orElse(null);
-            if (location) {
-                var where = new legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.SleepingLocationCheckEvent(p, pos);
-                post(where);
-                if (where.getResult() == Event.Result.DENY) {
-                    e.setContinueSleeping(false);
-                    return;
-                }
-                if (where.getResult() == Event.Result.ALLOW) e.setContinueSleeping(true);
-            }
-            if (!time) return;
-            Boolean now = sleepingTime(p, pos);
-            if (now != null) e.setContinueSleeping(now);
-        });
+        game.addListener(ForgeEvents1122::goesOnSleeping);
         game.addListener((net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract e) -> {
             if (!(e.getTarget() instanceof net.minecraft.world.entity.vehicle.AbstractMinecart)
                     || !wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.minecart.MinecartInteractEvent.class)) {
