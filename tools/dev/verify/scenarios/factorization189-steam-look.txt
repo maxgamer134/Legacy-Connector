@@ -1,0 +1,39 @@
+# Factorization's steam (1.8.9) as its class and the game's particle of that age draw it: a white puff of a quarter's strength, 0.75 to 1.25 wide at the start,
+# 4% wider and 4% fainter each tick, slowed by the air to 98% a tick, without weight, gone after 4 to 40 ticks. The mod takes the puffs' places for places in the
+# world (they stay near 0 0 0, wherever the shaft stands) and turns none of the four jets: so it was in 1.8.9, and so it is looked at here.
+# judge: a white, see-through cloud before the dark wall, drifting to one side, wider and fainter in the later picture; from the end of its way too.
+mods: 1.8.9 Factorization-1.8.9-0.9.35
+world: minecraft:flat
+failures: all
+cmd /gamemode survival @s
+cmd /time set noon
+cmd /weather clear
+cmd /fill -9 -2 -3 7 -2 8 minecraft:black_concrete
+cmd /fill -9 -1 -3 7 5 -3 minecraft:black_concrete
+cmd /fill 7 -1 -3 7 5 8 minecraft:black_concrete
+cmd /tp @s -0.6 -1 4.6 180 0
+wait 60
+js fzAll=function(){var all=Java.type('legacyconnector.v1_12_2.net.minecraft.client.Minecraft').getMinecraft().effectRenderer.mcc$particles(),o=[];for(var i=0;i<all.size();i++)if(/EntityFXSteam$/.test(all.get(i).getClass().getName()))o.push(all.get(i));return o;};fzF=function(n){var f=Java.type('legacyconnector.v1_12_2.net.minecraft.client.particle.Particle').class.getDeclaredField(n);f.setAccessible(true);return f;};'ready'
+expect ^120 puffs, way (\S+) each, 0 wrong$ :: (function(){var r='not run';mc.executeBlocking(function(){try{var C=Java.type('factorization.beauty.TileEntitySteamShaft'),t=new C();t.setWorld(Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(mc.level));var f=C.class.getDeclaredField('velocity');f.setAccessible(true);f.setDouble(t,4);var m=C.class.getDeclaredMethod('emitParticles');m.setAccessible(true);for(var k=0;k<10;k++)m.invoke(t);var a=fzAll(),w=0,x=fzF('motionX'),s=0;fzFirst=new (Java.type('java.util.IdentityHashMap'))();for(var i=0;i<a.length;i++){var p=a[i],z=fzF('particleScale').getFloat(p),l=fzF('particleMaxAge').getInt(p);fzFirst.put(p,[z,x.getDouble(p),fzF('motionY').getDouble(p)]);s+=x.getDouble(p);if(z<0.75||z>1.25||Math.abs(fzF('particleAlpha').getFloat(p)-0.25)>1e-6||p.getRedColorF()!=1||p.getGreenColorF()!=1||p.getBlueColorF()!=1||l<4||l>40||fzF('particleAge').getInt(p)!=0)w++;}r=a.length+' puffs, way '+(s/a.length).toFixed(2)+' each, '+w+' wrong';}catch(e){r='threw '+e+(e.getCause&&e.getCause()?' '+e.getCause():'');}});return r;})()
+wait 5
+expect ^[1-9]\d* left, older, 0 wrong$ :: (function(){var r='not run';mc.executeBlocking(function(){try{var a=fzAll(),w=0,n=0,y='';for(var i=0;i<a.length;i++){var p=a[i],b=fzFirst.get(p);if(!b)continue;n++;var g=fzF('particleAge').getInt(p),k=Math.pow(1.04,g),d=Math.pow(0.9800000190734863,g);if(g<1||Math.abs(fzF('particleScale').getFloat(p)/(b[0]*k)-1)>1e-3||Math.abs(fzF('particleAlpha').getFloat(p)/(0.25*Math.pow(0.96,g))-1)>1e-3||Math.abs(fzF('motionX').getDouble(p)-b[1]*d)>1e-4||Math.abs(fzF('motionY').getDouble(p)-b[2]*d)>1e-4){w++;y=' age '+g+' scale '+fzF('particleScale').getFloat(p)/b[0]+' alpha '+fzF('particleAlpha').getFloat(p)+' x '+fzF('motionX').getDouble(p)/b[1];}}r=n+' left, older, '+w+' wrong'+y;}catch(e){r='threw '+e+(e.getCause&&e.getCause()?' '+e.getCause():'');}});return r;})()
+wait 45
+expect ^more$ :: (function(){var r='not run';mc.executeBlocking(function(){try{var C=Java.type('factorization.beauty.TileEntitySteamShaft'),t=new C();t.setWorld(Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(mc.level));var f=C.class.getDeclaredField('velocity');f.setAccessible(true);f.setDouble(t,4);var m=C.class.getDeclaredMethod('emitParticles');m.setAccessible(true);for(var k=0;k<25;k++)m.invoke(t);r='more';}catch(e){r='threw '+e+(e.getCause&&e.getCause()?' '+e.getCause():'');}});return r;})()
+shot steam-front-young
+wait 45
+expect ^more$ :: (function(){var r='not run';mc.executeBlocking(function(){try{var C=Java.type('factorization.beauty.TileEntitySteamShaft'),t=new C();t.setWorld(Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(mc.level));var f=C.class.getDeclaredField('velocity');f.setAccessible(true);f.setDouble(t,4);var m=C.class.getDeclaredMethod('emitParticles');m.setAccessible(true);for(var k=0;k<25;k++)m.invoke(t);r='more';}catch(e){r='threw '+e+(e.getCause&&e.getCause()?' '+e.getCause():'');}});return r;})()
+wait 8
+shot steam-front-older
+wait 45
+cmd /tp @s -5.5 -1 1.4 -90 0
+wait 20
+expect ^more$ :: (function(){var r='not run';mc.executeBlocking(function(){try{var C=Java.type('factorization.beauty.TileEntitySteamShaft'),t=new C();t.setWorld(Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(mc.level));var f=C.class.getDeclaredField('velocity');f.setAccessible(true);f.setDouble(t,4);var m=C.class.getDeclaredMethod('emitParticles');m.setAccessible(true);for(var k=0;k<25;k++)m.invoke(t);r='more';}catch(e){r='threw '+e+(e.getCause&&e.getCause()?' '+e.getCause():'');}});return r;})()
+wait 3
+shot steam-along
+wait 45
+cmd /tp @s 0.4 -1 3.2 180 5
+wait 20
+expect ^more$ :: (function(){var r='not run';mc.executeBlocking(function(){try{var C=Java.type('factorization.beauty.TileEntitySteamShaft'),t=new C();t.setWorld(Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(mc.level));var f=C.class.getDeclaredField('velocity');f.setAccessible(true);f.setDouble(t,4);var m=C.class.getDeclaredMethod('emitParticles');m.setAccessible(true);for(var k=0;k<25;k++)m.invoke(t);r='more';}catch(e){r='threw '+e+(e.getCause&&e.getCause()?' '+e.getCause():'');}});return r;})()
+wait 2
+shot steam-near
+logabsent Bad type on operand stack
