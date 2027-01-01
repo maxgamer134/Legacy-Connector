@@ -51,5 +51,16 @@ NM = (function () {
         });
         return 'LOOKED';
     }
-    return {dump: dump, left: left};
+    // the file of learned names, as short lines: numbered>name<former names
+    function learned() {
+        var lines = Java.type('java.nio.file.Files').readAllLines(mc.gameDirectory.toPath().resolve('config/legacyconnector/learned-names.txt')), by = {}, all = 0;
+        for (var n = 0; n < lines.size(); n++) {
+            var c = ('' + lines.get(n)).split('\t');
+            if (c.length < 3 || c[0].charAt(0) === '#') continue;
+            (by[c[0]] = by[c[0]] || []).push(c[1] + '>' + c[2] + (c.length > 3 && c[3] ? '<' + c[3] : ''));
+        }
+        for (var ns in by) { tell('LEARNED', ns, by[ns]); all += by[ns].length; }
+        return 'LEARNED ' + all;
+    }
+    return {dump: dump, left: left, learned: learned};
 })();
