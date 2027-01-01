@@ -14,6 +14,7 @@ import org.slf4j.LoggerFactory;
  * A 1.12.2 dimension's sun, moon and weather come from its provider, as 1.12.2's did: {@code calculateCelestialAngle} and
  * {@code getMoonPhase} for the modern level's {@code getTimeOfDay} / {@code getMoonPhase} (the sky, sky light, night mobs and beds then
  * agree with the mod, for example a dimension kept at dusk), and {@code updateWeather} each tick for a provider that runs weather of its own.
+ * A provider may also keep the world's time itself (Mystcraft's ages): it is counted, set and sent to the players then as 1.12.2 did.
  * The provider also decides which mobs may spawn ({@code setAllowedSpawnTypes}) and in which chunks lightning strikes and snow and ice form.
  * Only providers that declare the method are asked; others keep the modern answer.
  */
@@ -23,7 +24,7 @@ public final class DimensionTime1122 {
     private static final java.util.Set<Class<?>> WEATHER_FAILURES = ConcurrentHashMap.newKeySet();
     private static final java.util.Set<String> HOOK_FAILURES = ConcurrentHashMap.newKeySet();
 
-    /** Per provider class: declares calculateCelestialAngle, getMoonPhase, updateWeather, setAllowedSpawnTypes, canDoLightning, canDoRainSnowIce, getSunBrightnessFactor, canBlockFreeze, canSnowAt, calculateInitialWeather. */
+    /** Per provider class: declares calculateCelestialAngle, getMoonPhase, updateWeather, setAllowedSpawnTypes, canDoLightning, canDoRainSnowIce, getSunBrightnessFactor, canBlockFreeze, canSnowAt, calculateInitialWeather, getWorldTime, setWorldTime. */
     private static final ClassValue<boolean[]> OVERRIDES = new ClassValue<>() {
         @Override
         protected boolean[] computeValue(Class<?> type) {
@@ -34,7 +35,8 @@ public final class DimensionTime1122 {
                     declares(type, "getSunBrightnessFactor", float.class),
                     declares(type, "canBlockFreeze", legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.class, boolean.class),
                     declares(type, "canSnowAt", legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.class, boolean.class),
-                    declares(type, "calculateInitialWeather")};
+                    declares(type, "calculateInitialWeather"),
+                    declares(type, "getWorldTime"), declares(type, "setWorldTime", long.class)};
         }
     };
 
@@ -55,6 +57,68 @@ public final class DimensionTime1122 {
 
     private static WorldProvider provider(World view) {
         return view == null ? null : World.mcc$get$provider(view);
+    }
+
+    /** The provider of a mod dimension that keeps the world's time itself (Forge asked it: {@code World.getWorldTime} and {@code setWorldTime}), else null. */
+    private static WorldProvider clock(Level level, int hook) {
+        if (!legacyDimension(level)) return null;
+        WorldProvider provider = provider(WorldBridge1122.wrap(level));
+        return provider != null && OVERRIDES.get(provider.getClass())[hook] ? provider : null;
+    }
+
+    /** {@code getDayTime} of a server level, which is also what its players are sent. */
+    public static long dayTime(Level level, long nativeTime) {
+        if (level.isClientSide() || ACTIVE.get()) return nativeTime;
+        ACTIVE.set(Boolean.TRUE);
+        try {
+            WorldProvider provider = clock(level, 10);
+            return provider == null ? nativeTime : provider.getWorldTime();
+        } catch (RuntimeException | LinkageError e) {
+            return nativeTime;
+        } finally {
+            ACTIVE.set(Boolean.FALSE);
+        }
+    }
+
+    /** Sets the time of a dimension that keeps it itself; false when it does not. */
+    public static boolean setTime(Level level, long time) {
+        return change(level, provider -> provider.setWorldTime(time));
+    }
+
+    /** One tick of {@code doDaylightCycle}: 1.12.2 counted the time of every world through its provider. */
+    public static void count(Level level) {
+        change(level, DimensionTime1122::counted);
+    }
+
+    static void counted(WorldProvider provider) {
+        provider.setWorldTime(provider.getWorldTime() + 1L);
+    }
+
+    /** Everyone has slept: the next morning on the dimension's own clock ({@code WorldServer.tick}); false when it has none. */
+    public static boolean slept(Level level) {
+        return change(level, DimensionTime1122::morning);
+    }
+
+    static void morning(WorldProvider provider) {
+        long next = provider.getWorldTime() + 24000L;
+        provider.setWorldTime(next - next % 24000L);
+    }
+
+    private static boolean change(Level level, java.util.function.Consumer<WorldProvider> change) {
+        if (ACTIVE.get()) return false;
+        ACTIVE.set(Boolean.TRUE);
+        WorldProvider provider = null;
+        try {
+            provider = clock(level, 11);
+            if (provider == null) return false;
+            change.accept(provider);
+            return true;
+        } catch (RuntimeException | LinkageError e) {
+            failed(provider, "setWorldTime", e);
+            return false;
+        } finally {
+            ACTIVE.set(Boolean.FALSE);
+        }
     }
 
     /** {@code getTimeOfDay}: the provider's celestial angle for the world's time. */

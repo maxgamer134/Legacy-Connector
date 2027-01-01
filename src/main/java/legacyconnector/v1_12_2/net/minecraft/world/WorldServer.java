@@ -253,9 +253,18 @@ public class WorldServer extends World implements legacyconnector.v1_12_2.net.mi
 
     public boolean areAllPlayersAsleep() {
         ServerLevel s = server();
-        if (s == null || s.players().isEmpty()) return false;
-        for (var p : s.players()) if (!p.isSpectator() && !p.isSleepingLongEnough()) return false;
-        return true;
+        return s != null && mcc$allAsleep(s.players());
+    }
+
+    /** Spectators do not count, but someone has to sleep ({@code updateAllPlayersSleepingFlag}). */
+    static boolean mcc$allAsleep(java.util.List<? extends net.minecraft.world.entity.player.Player> players) {
+        boolean asleep = false;
+        for (var p : players) {
+            if (p.isSpectator()) continue;
+            if (!p.isSleepingLongEnough()) return false;
+            asleep = true;
+        }
+        return asleep;
     }
 
     // ------------------------------------------------------------------ area W: particles to players, chunk map
