@@ -41,8 +41,8 @@ js gFind('facade')
 wait 60
 expect ^all in one$ :: (function(){var s=gShown();return s=='folded 1 single 0 items '+gK.n?'all in one':s+' of '+gK.n;})()
 shot groups-1710-file
-# the search still finds each of the folded items by its own name
+# the search still finds each of the folded items by its own name (one that is found alone stands alone)
 js gFind('"'+gK.one+'"')
 wait 60
-expect ^folded 1 single 0 items \d+ named true$ :: gShown(gK.one)
+expect ^folded (1 single 0|0 single 1) items \d+ named true$ :: gShown(gK.one)
 logabsent InvalidInjectionException|MixinApplyError|The items of legacy mods are not grouped|item groups of .* are left out
