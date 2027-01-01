@@ -98,6 +98,7 @@ expect within 300 ^HELD 0 :: oHeld()
 expect ^NOTES ([1-9]\d*) of \1 NEARLY ALL ORE WITHOUT NOTE 0$ :: oNotes(oOnly,false)
 # E. The mod draws the same places again, so a second run would not show. The notes go once more, the mod works on the chunks while they are only read, and then
 #   the ore is taken out of those before their first save. It stays out. Only the places it was taken from count, in chunks whose eight neighbours were there too.
+#   A place where ore of a neighbour's vein still waits for the chunk is left out: that ore comes once the chunk is in the world, as it should.
 expect ^NOTES ([89]\d|1\d\d|2\d\d) of :: oNotes(oWas,true)
 expect ^NOTES 0 of :: oNotes(oWas,false)
 expect ^WENT :: oGo(-14)
@@ -105,7 +106,8 @@ expect within 600 ^FULL :: oFull(-14)
 wait 300
 js oHow={}; 'ready'
 expect ^HELD \d+ read only [1-9] :: oHeld()
-js oGone={};oOut=function(){return oS(function(l,p){var n=0,s=0;for(var k in oRead){var c=k.split(' '),all=true;for(var dx=-1;dx<=1;dx++)for(var dz=-1;dz<=1;dz++)if(!oHow[(+c[0]+dx)+' '+(+c[1]+dz)])all=false;if(!all)continue;var v=l.getChunkSource().getVisibleChunkIfPresent(CP.asLong(+c[0],+c[1]));var t=v==null?null:v.getLatestChunk();if(t==null||String(t.getClass().getSimpleName())!='ImposterProtoChunk')continue;n++;s+=oIn(t.getWrapped(),true);oGone[k]=oList.join(' ');}return 'OUT '+s+' of '+n+' chunks';});}; 'ready'
+js oWaits=function(l,c,v){try{var L=Java.type('org.kylebeep.legacyconnector.core.worldgen.LateVeins').class,f=L.getDeclaredField('OPEN'),g=L.getDeclaredField('waiting');f.setAccessible(true);g.setAccessible(true);var o=f.get(null).get(l),m=o==null?null:g.get(o).get(CP.asLong(+c[0],+c[1]));if(m==null)return false;var q=v.split('.'),at=new (Java.type('net.minecraft.core.BlockPos'))(+c[0]*16+ +q[0],+q[1],+c[1]*16+ +q[2]).asLong(),it=m.values().iterator();while(it.hasNext())if(it.next()['contains(long)'](at))return true;return false;}catch(e){if(String(e).indexOf('is not defined')<0&&String(e).indexOf('ClassNotFound')<0&&String(e).indexOf('Access to host class')<0)throw e;return false;}}; 'ready'
+js oGone={};oOut=function(){return oS(function(l,p){var n=0,s=0;for(var k in oRead){var c=k.split(' '),all=true;for(var dx=-1;dx<=1;dx++)for(var dz=-1;dz<=1;dz++)if(!oHow[(+c[0]+dx)+' '+(+c[1]+dz)])all=false;if(!all)continue;var v=l.getChunkSource().getVisibleChunkIfPresent(CP.asLong(+c[0],+c[1]));var t=v==null?null:v.getLatestChunk();if(t==null||String(t.getClass().getSimpleName())!='ImposterProtoChunk')continue;n++;s+=oIn(t.getWrapped(),true);oGone[k]=oList.filter(function(v){var w=oWaits(l,c,v);if(w)log.info('ORES WAITING '+k+' '+v);return !w;}).join(' ');}return 'OUT '+s+' of '+n+' chunks';});}; 'ready'
 js oBack=function(){return oS(function(l,p){var n=0,s=0;for(var k in oGone){var c=k.split(' '),h=l.getChunkSource().getChunkNow(+c[0],+c[1]);if(h==null)continue;n++;oIn(h,false);var q={};oGone[k].split(' ').forEach(function(v){if(v)q[v]=1;});var b=oList.filter(function(v){return q[v];});s+=b.length;if(b.length)log.info('ORES BACK '+k+' '+b.slice(0,8).join(' '));}return 'BACK '+s+' in '+n+' chunks';});}; 'ready'
 expect ^OUT [1-9]\d+ of [1-9]\d+ chunks :: oOut()
 expect ^WENT :: oGo(400)
