@@ -35,8 +35,9 @@ final class LegacyBlockNames {
 
     static {
         name("core", "analyzer", "escritoire");
-        name("apiculture", "apiary", "apiarists_chest", "bee_house");
+        // two names place this chest; a placed one reads as the first, and this was the name of the chest block
         name("apicultureChest", "apiarists_chest");
+        name("apiculture", "apiary", "apiarists_chest", "bee_house");
         name("arboriculture", "arborists_chest");
         name("lepidopterology", "lepidopterists_chest");
         name("alveary", "alveary_block", "alveary_block", "alveary_swarmer", "alveary_fan", "alveary_heater", "alveary_hygroregulator",
