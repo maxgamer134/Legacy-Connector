@@ -100,6 +100,17 @@ class InteractWithStack1102Test {
         assertEquals(2, game.getInventory().items.get(1).getCount());
     }
 
+    /** The last one is split off the hand, filled and given back, and the mod clears the hand after. */
+    @Test
+    void whatIsGivenForTheLastOneSplitOffStays() {
+        var inventory = legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer.mcc$get$inventory(player);
+        Redirects1102.splitStack(player.getHeldItem(EnumHand.MAIN_HAND), 4);
+        assertTrue(inHand().isEmpty());
+        assertTrue(inventory.addItemStackToInventory(apples(2)));
+        game.setItemInHand(InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+        assertSame(Items.APPLE, game.getInventory().items.get(1).getItem());
+    }
+
     /** Eats the last bowl of a food made for {@code version} that gives its bowl back after the game's own part, as the game does it; the bowls left. */
     private int bowlsAfterTheLastMeal(String version) throws Exception {
         Allocated.set(game, net.minecraft.world.entity.Entity.class, "level", org.kylebeep.legacyconnector.BlocksLevel.of(java.util.Map.of()));
