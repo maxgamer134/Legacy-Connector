@@ -32,7 +32,7 @@ slot 0
 wait 40
 expect ^items pattern 1 stone 16$ :: RSA()
 expect ^refinedstorage:pattern 1$ :: R.onServer(function(p){var s=p.getInventory().getItem(2);return R.id(s)+' '+s.getCount();})
-expect within 30 ^controller CREATIVE runs true has [0-9]+ crafter true manager true$ :: R.onServer(function(p){var l=p.serverLevel(),c=R.tile(l,0,-60,3);return 'controller '+c.getType()+' runs '+c.canRun()+' has '+c.getNodeGraph().all().size()+' crafter '+(R.tile(l,1,-60,3).getNode().getNetwork()!=null)+' manager '+(R.tile(l,-1,-60,3).getNode().getNetwork()!=null);})
+expect within 30 ^controller creative runs true has [0-9]+ crafter true manager true$ :: R.onServer(function(p){var l=p.serverLevel(),c=R.tile(l,0,-60,3);return 'controller '+c.getType()+' runs '+c.canRun()+' has '+c.getNodeGraph().all().size()+' crafter '+(R.tile(l,1,-60,3).getNode().getNetwork()!=null)+' manager '+(R.tile(l,-1,-60,3).getNode().getNetwork()!=null);})
 useat -1 -60 3
 wait 30
 expect ^OPEN com.raoulvdberge.refinedstorage.gui.GuiCrafterManager  :: R.open()
