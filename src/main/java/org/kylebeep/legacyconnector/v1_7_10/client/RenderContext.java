@@ -310,6 +310,8 @@ public final class RenderContext {
         float foldedDepth = Float.NaN;
         /** The legacy code loaded the identity into the model-view before starting its own projection (a HUD that draws in normalised coordinates). */
         boolean modelIdentityPending;
+        /** The identity the code loaded into the model-view under the modern projection, while the matrix it was loaded into is there; null without one. */
+        LoadedIdentity loadedIdentity;
         /** Scratch for {@link #quad}: the corners with the texture matrix applied. */
         final double[][] uvScratch = {new double[8], new double[8], new double[8], new double[8]};
         final org.joml.Vector4f uv = new org.joml.Vector4f();
@@ -1088,12 +1090,44 @@ public final class RenderContext {
         if (gui(s) != null) flushBatch(s, "a clip plane");
     }
 
+    /**
+     * Where the code loaded the identity into the model-view. What it draws there keeps the place the modern renderer gives it, but a matrix it reads
+     * holds only what it multiplied since: old animation code makes its matrices that way (push, identity, turn and move, read, pop) and multiplies them
+     * onto the one it draws with, which was in them twice when the read one still held it. {@code below}: one loaded before, into a matrix further down.
+     */
+    private record LoadedIdentity(Frame frame, int open, PoseStack.Pose pose, org.joml.Matrix4f undo, LoadedIdentity below) {
+        static LoadedIdentity of(State s) {
+            Frame f = s.frames.peek();
+            if (f == null) return null;
+            org.joml.Matrix4f undo = new org.joml.Matrix4f(f.pose.last().pose()).invert();
+            if (!undo.isFinite()) return null;
+            LoadedIdentity below = s.loadedIdentity;
+            if (below != null && below.pose == f.pose.last()) below = below.below;
+            return new LoadedIdentity(f, f.open[0], f.pose.last(), undo, below != null && below.holds(s) ? below : null);
+        }
+
+        /** The current matrix is set to a whole one (glLoadMatrix): it is read as it stands, an identity loaded into a matrix further down stays. */
+        static LoadedIdentity replaced(State s) {
+            LoadedIdentity below = s.loadedIdentity;
+            Frame f = s.frames.peek();
+            if (below != null && f != null && below.pose == f.pose.last()) below = below.below;
+            if (below == null || !below.holds(s)) return null;
+            return new LoadedIdentity(f, f.open[0], f.pose.last(), new org.joml.Matrix4f(RenderSystem.getModelViewMatrix()), below);
+        }
+
+        /** Whether the current matrix is still the one the identity was loaded into, or one pushed on top of it. */
+        boolean holds(State s) {
+            return s.projection == null && s.frames.peek() == frame && (frame.open[0] > open || frame.open[0] == open && frame.pose.last() == pose);
+        }
+    }
+
     public static void readModelView(java.nio.FloatBuffer out) {
         PoseStack p = pose();
         if (p == null) return;
         org.joml.Matrix4f m = new org.joml.Matrix4f(p.last().pose());
         State s = st();
-        if (s.projection == null && RenderSystem.isOnRenderThread()) m.mulLocal(RenderSystem.getModelViewMatrix());
+        if (s.loadedIdentity != null && s.loadedIdentity.holds(s)) m.mulLocal(s.loadedIdentity.undo);
+        else if (s.projection == null && RenderSystem.isOnRenderThread()) m.mulLocal(RenderSystem.getModelViewMatrix());
         // GL's matrices come out of float sin/cos, so a rotation by a multiple of 90 degrees leaves an element like -8.7e-8, never an exact 0. Legacy
         // code that derives a scale from the ratio of two reads of one element (m[8] before/after a pre-render callback) works on that noise; with an
         // exact 0 it divides 0/0 and gets NaN. Emulate the noise on the elements such ratios use, proportional to the column length so the ratio is the scale.
@@ -1126,6 +1160,7 @@ public final class RenderContext {
     /** glLoadMatrix of a matrix read with {@link #readModelView}: strips the camera part again. */
     public static void loadModelViewMatrix(org.joml.Matrix4f m) {
         State s = st();
+        if (s.matrixMode == GL_MODELVIEW) s.loadedIdentity = LoadedIdentity.replaced(s);
         if (s.matrixMode == GL_MODELVIEW && s.projection == null && pose(s) != null && RenderSystem.isOnRenderThread()) {
             org.joml.Matrix4f v = new org.joml.Matrix4f(RenderSystem.getModelViewMatrix());
             if (Math.abs(v.determinant()) > 1e-6f) {
@@ -4255,6 +4290,7 @@ public final class RenderContext {
                 PoseStack.Pose popped = p.last();
                 p.popPose();
                 f.open[0]--;
+                if (s.loadedIdentity != null && popped == s.loadedIdentity.pose) s.loadedIdentity = s.loadedIdentity.below;
                 if (popped == s.foldedPose && s.projection != null) foldBase(s, p.last());
             }
         } else if (s.strayPushes > 0) {
@@ -4339,6 +4375,7 @@ public final class RenderContext {
             // glPushMatrix, glLoadIdentity, then glMatrixMode(GL_PROJECTION): the identity belongs to the projection the code is about to
             // start; beginProjection puts it into the pose (the HUD pass sits at a raised depth that a projection of its own would clip)
             s.modelIdentityPending = true;
+            s.loadedIdentity = LoadedIdentity.of(s);
         } else if (s.projection != null && pose(s) != null) {
             // the model-view: only once the legacy code has its own projection (1.7.10's identity then means "no camera");
             // under the modern projection an identity would drop the screen or world transform the legacy code never set up
@@ -4403,6 +4440,7 @@ public final class RenderContext {
         s.savedSorting = RenderSystem.getVertexSorting();
         s.savedModelView = new org.joml.Matrix4f(RenderSystem.getModelViewMatrix());
         s.projection = new org.joml.Matrix4f(s.savedProjection);
+        s.loadedIdentity = null; // from here on the identity is a real one
         s.foldedPose = p.last();
         s.foldedPose.pose().mulLocal(s.savedModelView);
         if (s.modelIdentityPending) {
