@@ -209,16 +209,21 @@ final class PosHeightChecks {
         Set<String> out = new HashSet<>();
         for (AbstractInsnNode in = m.instructions.getFirst(); in != null; in = in.getNext()) {
             if (!(in instanceof MethodInsnNode c) || !c.owner.equals(node.name) || of != null && !of.contains(c.name + c.desc)) continue;
-            for (Type t : Type.getArgumentTypes(c.desc)) if (t.getSort() == Type.OBJECT && names.positions.contains(t.getInternalName())) out.add(c.name + c.desc);
+            if (takesPosition(c.desc, names)) out.add(c.name + c.desc);
         }
         return out;
+    }
+
+    private static boolean takesPosition(String desc, Names names) {
+        for (Type t : Type.getArgumentTypes(desc)) if (t.getSort() == Type.OBJECT && names.positions.contains(t.getInternalName())) return true;
+        return false;
     }
 
     /** The methods of the class that take a position and turn its height into an index or key of the old range, themselves or through one another. */
     private static Set<String> heightKeys(ClassNode node, Names names) {
         Set<String> keys = new HashSet<>();
         for (MethodNode m : node.methods) {
-            if (m.instructions == null || m.instructions.size() == 0) continue;
+            if (m.instructions == null || m.instructions.size() == 0 || !takesPosition(m.desc, names)) continue;
             try {
                 if (oldStorage(m) || new Method(node, m, names).usesHeightAsKey()) keys.add(m.name + m.desc);
             } catch (AnalyzerException | RuntimeException e) {

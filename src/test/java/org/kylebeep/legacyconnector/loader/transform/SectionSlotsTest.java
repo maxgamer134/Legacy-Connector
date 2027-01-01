@@ -3,6 +3,7 @@ package org.kylebeep.legacyconnector.loader.transform;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.objectweb.asm.Opcodes.*;
 
 import java.util.function.IntUnaryOperator;
 import org.junit.jupiter.api.Test;
@@ -151,6 +152,48 @@ class SectionSlotsTest {
         assertEquals("kept", mod.at(40));
         assertEquals("of 16", mod.saved());
         assertEquals(16, ((Object[]) mod.getClass().getMethod("parts").invoke(mod)).length);
+    }
+
+    /** A method as a big renderer has it: many locals, each written at many places, and jumps between all of them. It is read in a moment, not in hours. */
+    @Test
+    void aLongMethodWithManyBranchesIsReadQuickly() {
+        int locals = 120, rounds = 200;
+        var m = new org.objectweb.asm.tree.MethodNode(ACC_STATIC, "draw", "([I)V", null, null);
+        m.maxLocals = locals + 1;
+        m.maxStack = 4;
+        for (int l = 1; l <= locals; l++) {
+            m.visitInsn(ICONST_0);
+            m.visitVarInsn(ISTORE, l);
+        }
+        var start = new org.objectweb.asm.Label();
+        m.visitLabel(start);
+        for (int i = 0; i < rounds; i++) {
+            for (int l = 1; l <= locals; l++) {
+                m.visitVarInsn(ILOAD, l);
+                m.visitInsn(ICONST_1);
+                m.visitInsn(IADD);
+                m.visitVarInsn(ISTORE, l);
+                if (l % 20 == 0) {
+                    m.visitVarInsn(ILOAD, l);
+                    m.visitJumpInsn(IFEQ, start);
+                }
+            }
+        }
+        m.visitVarInsn(ALOAD, 0);
+        m.visitVarInsn(ILOAD, 1);
+        m.visitInsn(ICONST_4);
+        m.visitInsn(ISHR);
+        m.visitInsn(ICONST_0);
+        m.visitInsn(IASTORE);
+        m.visitInsn(RETURN);
+        m.visitMaxs(4, locals + 1);
+        var node = new ClassNode();
+        node.version = V1_8;
+        node.name = "madeup/BigRenderer";
+        node.superName = "java/lang/Object";
+        node.methods.add(m);
+        // the array is an argument, whose size nobody knows here: nothing to change
+        assertEquals(0, org.junit.jupiter.api.Assertions.assertTimeoutPreemptively(java.time.Duration.ofSeconds(20), () -> SectionSlots.apply(node)));
     }
 
     @Test

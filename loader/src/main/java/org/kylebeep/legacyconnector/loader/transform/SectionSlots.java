@@ -262,20 +262,62 @@ final class SectionSlots {
         };
     }
 
-    /** Where a value was made, through every local and copy of it. An argument has its own origin, which no instruction is. */
+    /**
+     * Where a value was made, through every local and copy of it, as far as the rules above ask: the arrays and the section numbers. Everything else has one
+     * origin, and so has each field, each array type and every shift: with an origin for each instruction, a long method with many branches (a mod's
+     * renderer) would gather thousands of them for each local and take hours.
+     */
     private static final class Origins extends SourceInterpreter {
+        private static final SourceValue ELSE = new SourceValue(1, new LabelNode()), WIDE = new SourceValue(2, new LabelNode());
+        private final Map<String, SourceValue> known = new HashMap<>();
+
         Origins() {
             super(Opcodes.ASM9);
         }
 
+        private SourceValue origin(AbstractInsnNode in, SourceValue made) {
+            if (made == null) return null;
+            if (sixteen(in)) return made;
+            String key = in.getOpcode() == Opcodes.ACONST_NULL ? "null" : shiftBy4(in) ? "section" : null;
+            if (in instanceof FieldInsnNode f && f.desc.startsWith("[")) key = f.owner + '.' + f.name + ' ' + f.desc;
+            else if (in instanceof MethodInsnNode c && c.desc.contains(")[")) key = c.desc.substring(c.desc.indexOf(')'));
+            else if (in instanceof TypeInsnNode c && c.getOpcode() == Opcodes.CHECKCAST && c.desc.startsWith("[")) key = c.desc;
+            return key != null ? known.computeIfAbsent(key, k -> made) : made.size == 2 ? WIDE : ELSE;
+        }
+
+        @Override
+        public SourceValue newOperation(AbstractInsnNode insn) {
+            return origin(insn, super.newOperation(insn));
+        }
+
+        @Override
+        public SourceValue unaryOperation(AbstractInsnNode insn, SourceValue value) {
+            return origin(insn, super.unaryOperation(insn, value));
+        }
+
+        @Override
+        public SourceValue binaryOperation(AbstractInsnNode insn, SourceValue value1, SourceValue value2) {
+            return origin(insn, super.binaryOperation(insn, value1, value2));
+        }
+
+        @Override
+        public SourceValue ternaryOperation(AbstractInsnNode insn, SourceValue value1, SourceValue value2, SourceValue value3) {
+            return origin(insn, super.ternaryOperation(insn, value1, value2, value3));
+        }
+
+        @Override
+        public SourceValue naryOperation(AbstractInsnNode insn, List<? extends SourceValue> values) {
+            return origin(insn, super.naryOperation(insn, values));
+        }
+
         @Override
         public SourceValue newParameterValue(boolean isInstanceMethod, int local, Type type) {
-            return new SourceValue(type.getSize(), new LabelNode());
+            return type.getSize() == 2 ? WIDE : ELSE;
         }
 
         @Override
         public SourceValue newExceptionValue(TryCatchBlockNode handler, Frame<SourceValue> frame, Type type) {
-            return new SourceValue(1, new LabelNode());
+            return ELSE;
         }
 
         @Override

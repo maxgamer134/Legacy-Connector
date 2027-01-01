@@ -1345,7 +1345,8 @@ public final class Vanilla1122 {
             if (legacyconnector.v1_12_2.net.minecraft.init.Blocks.YELLOW_SHULKER_BOX == null) return;
             if (legacyconnector.v1_12_2.net.minecraft.init.Items.WRITTEN_BOOK == null) return;
         } catch (LinkageError e) {
-            // the lookups simply find nothing
+            // once, with the cause: from now on every use of that class says only that it could not be started
+            com.mojang.logging.LogUtils.getLogger().error("1.12.2: the game's own blocks and items could not be made, old mods that ask for them find nothing", e);
         }
         loaded = true;
     }
