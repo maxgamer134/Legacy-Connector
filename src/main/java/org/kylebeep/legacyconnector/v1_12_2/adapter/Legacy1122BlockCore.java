@@ -159,6 +159,8 @@ public final class Legacy1122BlockCore {
     private final boolean pathNode;
     private final boolean powerSource;
     private final boolean expDrop;
+    /** The mod overrides Forge's {@code isToolEffective(type, state)}. */
+    private final boolean ownToolRule;
     private final boolean weakPower;
     private final boolean strongPower;
     private final boolean landingEffects;
@@ -263,6 +265,7 @@ public final class Legacy1122BlockCore {
         this.pickBlock = overrides(legacy, "getPickBlock", S, legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult.class, W, P, EntityPlayer.class);
         this.powerSource = overrides(legacy, "canProvidePower", S);
         this.expDrop = overrides(legacy, "getExpDrop", S, A, P, int.class);
+        this.ownToolRule = overrides(legacy, "isToolEffective", String.class, S);
         this.weakPower = overrides(legacy, "getWeakPower", S, A, P, EnumFacing.class);
         this.strongPower = overrides(legacy, "getStrongPower", S, A, P, EnumFacing.class);
         this.explosionResistance = ownResistance(legacy);
@@ -1815,6 +1818,18 @@ public final class Legacy1122BlockCore {
             LegacyCall.failed("getPistonPushReaction", legacy, e, null);
             return host.mcc$super$getPistonPushReaction(state);
         }
+    }
+
+    /** See {@link org.kylebeep.legacyconnector.core.OwnToolRule}. */
+    boolean rightTool(BlockState state, net.minecraft.world.item.ItemStack tool) {
+        if (!ownToolRule) return false;
+        try {
+            var held = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.view(tool);
+            for (String type : held.getItem().getToolClasses(held)) if (legacy.isToolEffective(type, state(state))) return true;
+        } catch (RuntimeException | LinkageError e) {
+            LegacyCall.failed("isToolEffective", legacy, e, null);
+        }
+        return false;
     }
 
     @HostOverride
