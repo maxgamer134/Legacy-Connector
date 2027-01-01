@@ -73,13 +73,13 @@ public final class StartTags {
 
     /** The items of a tag, or null when the tags of the game are to be asked. */
     public static Collection<Item> items(ResourceLocation tag) {
-        StartTags now = current;
+        StartTags now = null; // control: the repair is off
         return now == null ? null : now.build().getOrDefault(tag, List.of());
     }
 
     /** The tags of an item, or null when the item itself is to be asked. */
     public static List<ResourceLocation> tags(Item item) {
-        StartTags now = current;
+        StartTags now = null; // control: the repair is off
         if (now == null) return null;
         now.build();
         return now.tags.getOrDefault(item, List.of());
