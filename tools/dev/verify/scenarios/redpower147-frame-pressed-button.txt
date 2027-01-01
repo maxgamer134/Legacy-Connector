@@ -4,6 +4,7 @@
 # Two frames carry a stone and, on the stone's side, an oak button. It is pressed and lands pressed. With the rule randomTickSpeed at 0 it stays in, also
 # after the world was closed and opened again; with the rule raised (so that nobody waits a minute) it comes out. The same again with a second move.
 # judge: -lands-pressed: the oak button on the stone is flat; -came-out: it stands out.
+# The time of day must run: the batteries and motors count by it (1.4.7 had no rule that stops it).
 failures: all
 mods: 1.4.7 RedPowerCore-2.0pr6
 mods: 1.4.7 RedPowerMechanical-2.0pr6
@@ -21,7 +22,6 @@ js dPress=function(x,y){var o='';mc.executeBlocking(function(){var q=new dPos(x,
 js dRider=function(){return dS(function(w,p){var o=[];for(var x=-2;x<=2;x++){var s=String(w.getBlockState(new dPos(x,150,5)));if(/button/.test(s))o.push(x+(/powered=true/.test(s)?' in':' out')+' signal '+w.getSignal(new dPos(x,150,5),Java.type('net.minecraft.core.Direction').EAST));}return 'RIDER '+o.join(', ');});}; 'ready'
 cmd /gamemode creative @s
 cmd /gamerule doMobSpawning false
-cmd /gamerule doDaylightCycle false
 cmd /gamerule doWeatherCycle false
 cmd /gamerule sendCommandFeedback false
 cmd /gamerule randomTickSpeed 0

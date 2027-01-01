@@ -134,6 +134,7 @@
     "EntityPredicateLegacyMobType1201Mixin",
     "IngredientSerializerLegacy1201Mixin",
     "ServerPlayerExitPortalLegacy1201Mixin", "ServerPlayerTravelEventLegacy1201Mixin",
+    "ServerLevelChanceTicksMixin",
     "ServerLevelChunkPosLegacy1165Mixin", "EntitySectionCallbackLegacy1165Mixin",
     "ServerLevelEntityRemovedLegacy1165Mixin", "PersistentEntitySectionManagerUnsavedLegacy1165Mixin", "ServerEntityCallbacksLegacy1165Mixin", "ServerEntityFirstData1201Mixin",
     "BaseContainerCapabilitiesLegacy1201Mixin",
