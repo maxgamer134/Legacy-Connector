@@ -1,0 +1,5 @@
+{"suite": "factorization189-steam-look",
+ "jars": [
+  {"line": ["1.8.9", "Factorization-1.8.9-0.9.35"], "file": "Factorization-1.8.9-0.9.35.jar", "project": "XmseIqaa", "version": "lfdgYWrF", "size": 6225389, "sha1": "6592a798e1a4531f3b064c2ea8d2e1e454bc21de", "sha512": "61451734adc8f4cb484a73021c18a1bf516b283957f5a835b31598810687539980317cf1476f50cb01c3d257768e490c2787c93f85f5d8ae85fa81f6f763650c", "url": "https://cdn.modrinth.com/data/XmseIqaa/versions/0.9.35/Factorization-1.8.9-0.9.35.jar"}
+ ],
+ "missing": []}
