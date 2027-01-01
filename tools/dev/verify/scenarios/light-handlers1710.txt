@@ -1,0 +1,44 @@
+# The light map's mixin handlers of 1.7.10 (the GTNH builds of RandomThings and Galacticraft), places in CoremodLightmap1122.
+# RandomThings: in a night of its blood moon the finished green and blue of every light are made less (two local variables, GREEN_BYTE_1710 and BLUE_BYTE_1710),
+# so that lit ground is red; the night after it has the game's own colours. The moon is started with the mod's own force(dimension), as its command does.
+# Galacticraft: the three finished colours pass through its handlers (factor 1 in this version, nothing to see) and the sun's brightness on its moon is its own.
+# judge: blood: night, ground and torch light red, no green or white; plain: the same place, the torch light warm yellow to white, the ground grey;
+# moon: the moon's ground by day, grey, not black and not coloured.
+mods: 1.7.10 RandomThings-2.7.15
+mods: 1.7.10 Galacticraft-3.4.41
+mods: 1.7.10 +unimixins-all-1.7.10-0.3.1
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /weather clear
+cmd /time set 6000
+cmd /effect clear @s
+cmd /fill ~-6 ~-1 ~-2 ~6 ~-1 ~12 minecraft:white_wool
+cmd /setblock ~-2 ~ ~5 minecraft:torch
+cmd /setblock ~2 ~ ~5 minecraft:torch
+cmd /tp @s ~ ~ ~ 0 25
+wait 60
+expect ^places true true true true true true$ :: (function(){var L=Java.type('org.kylebeep.legacyconnector.v1_12_2.client.CoremodLightmap1122');return 'places '+[L.GREEN_BYTE_1710,L.BLUE_BYTE_1710,L.RED_1710,L.GREEN_1710,L.BLUE_1710,L.WORLD_BRIGHTNESS_1710].map(function(s){return s.active()&&s.failureCount()==0;}).join(' ');})()
+js (function(){LCPX=function(){var r='';mc.executeBlocking(function(){var p=mc.gameRenderer.lightTexture().legacyconnector$lightPixels(),t=p.getPixelRGBA(15,0);r='torch red '+(t&255)+' green '+(t>>8&255)+' blue '+(t>>16&255);});return r;};LCBM=function(){return 'blood moon '+Java.type('lumien.randomthings.Handler.Bloodmoon.ClientBloodmoonHandler').INSTANCE.isBloodmoonActive();};return 'ready';})()
+js server.executeBlocking(function(){Java.type('lumien.randomthings.Handler.Bloodmoon.ServerBloodmoonHandler').INSTANCE.force(0);})
+wait 20
+cmd /time set 18000
+wait 80
+expect ^blood moon true$ :: LCBM()
+expect ^torch red 2[0-9][0-9] green ([0-9]|[1-9][0-9]|10[0-9]) blue \d+$ :: LCPX()
+shot light-handlers1710-blood
+cmd /time set 6000
+wait 60
+cmd /time set 18000
+wait 80
+expect ^blood moon false$ :: LCBM()
+expect ^torch red 2[0-9][0-9] green (1[5-9][0-9]|2[0-9][0-9]) blue \d+$ :: LCPX()
+shot light-handlers1710-plain
+cmd /time set 6000
+expect ^moon \S*moon\S*$ :: (function(){var k='none';server.levelKeys().forEach(function(x){var s=String(x.location());if(s.indexOf('moon')>=0&&k=='none')k=s;});if(k!='none')server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0),R=Java.type('net.minecraft.resources.ResourceLocation'),K=Java.type('net.minecraft.resources.ResourceKey'),G=Java.type('net.minecraft.core.registries.Registries');p.teleportTo(server.getLevel(K.create(G.DIMENSION,R.parse(k))),0.5,120,0.5,java.util.Set.of(),0,30);p.getAbilities().flying=true;p.onUpdateAbilities();});return 'moon '+k;})()
+wait 160
+expect ^on the moon true, its own sun true, colours 1 1 1$ :: (function(){var r='';mc.executeBlocking(function(){var L=Java.type('org.kylebeep.legacyconnector.v1_12_2.client.CoremodLightmap1122'),w=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(mc.level),b=1-(Math.cos(w.getCelestialAngle(1)*Math.PI*2)*2+0.2);b=(1-Math.max(0,Math.min(1,b)))*0.8+0.2;r='on the moon '+(String(mc.level.dimension().location()).indexOf('moon')>=0)+', its own sun '+(Math.abs(L.brightness1710(mc.level,0.123)-b)<0.01)+', colours '+[L.RED_1710,L.GREEN_1710,L.BLUE_1710].map(function(s){return Number(s.modify(0,1.0,mc.gameRenderer==null?null:Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').getMinecraft().entityRenderer));}).join(' ');});return r;})()
+shot light-handlers1710-moon
+logabsent running a coremod hook on the lightmap

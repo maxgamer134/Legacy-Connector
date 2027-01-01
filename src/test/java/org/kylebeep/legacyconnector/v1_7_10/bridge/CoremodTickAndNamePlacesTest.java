@@ -465,7 +465,7 @@ class CoremodTickAndNamePlacesTest {
         }
 
         @Override
-        protected void drawGuiContainerBackgroundLayer(float partialTicks, int mouseX, int mouseY) {}
+        public void drawGuiContainerBackgroundLayer(float partialTicks, int mouseX, int mouseY) {} // (public in the widened shim)
 
         /** Whether the press came as far as the slots. */
         boolean press(int button) {
