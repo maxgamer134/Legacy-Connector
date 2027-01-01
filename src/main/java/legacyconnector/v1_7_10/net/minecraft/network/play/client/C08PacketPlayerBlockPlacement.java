@@ -57,12 +57,6 @@ public class C08PacketPlayerBlockPlacement extends Packet {
         data.writeByte((int) (facingZ * 16.0F));
     }
 
-    /** Sent by legacy client code ({@code addToSendQueue}) that handled a right click itself and has the server take it up. The server uses what it knows to be held. */
-    @Override
-    public void mcc$sendToServer() {
-        org.kylebeep.legacyconnector.v1_7_10.client.ClientNetwork1710.use(placedBlockX, placedBlockY, placedBlockZ, placedBlockDirection, facingX, facingY, facingZ);
-    }
-
     public int getPlacedBlockX() {
         return placedBlockX;
     }

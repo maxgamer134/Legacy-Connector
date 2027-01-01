@@ -823,14 +823,6 @@ public final class LegacyMixinPlugin implements IMixinConfigPlugin {
                 }
                 // a translated mod's local captures must see every local in scope (Mixin miscounts CHOP frames: LocalCaptureFrames)
                 LocalCaptureFrames.prepare(context.getClassInfo(), context.getClassNode(), capturing);
-                for (Object entry : capturing.isEmpty() ? List.of() : List.copyOf(mixins)) {
-                    if (!translatedMixins.containsKey(((IMixinInfo) entry).getClassName())) continue;
-                    try {
-                        MovedLocals.prepare((IMixinInfo) entry, context.getClassNode());
-                    } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
-                        System.err.println("[LegacyConnector] " + ((IMixinInfo) entry).getClassName() + ": moved local variables not looked for: " + e);
-                    }
-                }
                 replacedTargets.prepare(context.getClassNode(), mixins);
                 List<ClassNode> nodes = new ArrayList<>();
                 for (Object entry : mixins) nodes.add(((IMixinInfo) entry).getClassNode(0));
