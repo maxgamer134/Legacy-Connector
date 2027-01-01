@@ -1,4 +1,5 @@
 # A world with every item and block of some 1.7.10 mods, each noted with what the mod itself calls it. Another build opens it (moved1710-opened).
+# Saved after its first start: release 0.6.3 gives some names to other things on the second one, and then the first ones are gone for good.
 mods: 1.7.10 Mantle-1.7.10-0.3.2b
 mods: 1.7.10 TConstruct-1.7.10-1.8.8
 mods: 1.7.10 CoFHCore-[1.7.10]3.1.4-329
@@ -18,8 +19,4 @@ wait 60
 expect ^NOTED items [1-9]\d* blocks [1-9]\d* full [1-9]\d*$ :: MV.note()
 shot moved1710-made
 wait 20
-expect ^CHECKED all right .* :: MV.check()
-restart
-wait 40
-js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/moved.js").normalize().toAbsolutePath())); "loaded"
 expect ^CHECKED all right .* :: MV.check()

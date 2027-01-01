@@ -43,7 +43,7 @@ MV = (function () {
         for (i = 0; i < 36; i++) got.pockets.push(stack(player.getInventory().getItem(i)));
         return got;
     }
-    /** Every item in barrels, every block on its own place with seven feathers in it where it takes them, axe heads and tool rods in the pockets. */
+    /** Every item in barrels, every block on its own place with seven feathers in it where it takes them, some tool parts in the pockets. */
     o.make = function () {
         return call(function (level, player) {
             var items = ours(REG.ITEM), put = 0, pockets = 0, full = 0, blocks = 0;
@@ -51,7 +51,7 @@ MV = (function () {
                 var s = new Stack(REG.ITEM.get(k)), b = barrel(Math.floor(put / 27));
                 if (put % 27 === 0) level.setBlock(b, Blocks.BARREL.defaultBlockState(), 2);
                 level.getBlockEntity(b).setItem(put % 27, s); put++;
-                if (/^TConstruct:(hatchetHead|toolRod)@/.test(stack(s)) && pockets < 36 && /@(20|31|10\d\d) /.test(stack(s))) player.getInventory().setItem(pockets++, s.copy());
+                if (/^TConstruct:(hatchetHead|toolRod|arrowhead)@/.test(stack(s)) && pockets < 36 && /@(20|31|10\d\d) /.test(stack(s))) player.getInventory().setItem(pockets++, s.copy());
             });
             ours(REG.BLOCK).forEach(function (k) {
                 var b = REG.BLOCK.get(k), p = place(blocks);
