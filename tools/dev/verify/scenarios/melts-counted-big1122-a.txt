@@ -1,0 +1,43 @@
+# The steps of ores-known1122-big-mods, each followed by: which melting recipes of cobalt and knightslime are there twice? Only a count, for comparing starts.
+mods: 1.12.2 Mantle-1.12
+mods: 1.12.2 TConstruct-1.12.2-2.13
+mods: 1.12.2 EnderIO-1.12.2-5.3.72
+mods: 1.12.2 EnderCore-1.12.2-0.5.78
+mods: 1.12.2 Thaumcraft-1.12.2-6.1
+mods: 1.12.2 Baubles-1.12
+mods: . Mekanism-1.21.1-10.7
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /time set noon
+cmd /fill -6 148 -6 6 148 6 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /clear @s
+wait 20
+js lcJ=Java.type;lcR=lcJ("net.minecraft.core.registries.BuiltInRegistries");lcRL=function(s){return lcJ("net.minecraft.resources.ResourceLocation").parse(s);};lcOn=function(f){var o="";server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p,p.serverLevel()));}catch(x){o="failed "+x;}});return o;};lcS=lcJ("org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122");lcIS=function(id){return new (lcJ("net.minecraft.world.item.ItemStack"))(lcR.ITEM.get(lcRL(id)));};lcId=function(s){return lcR.ITEM.getKey(s.getItem())+"*"+s.getCount();};lcOld=function(s){return lcId(lcS.toModern(s));};lcEach=function(c,f){var o=[];for(var i=c.iterator();i.hasNext();)o.push(f(i.next()));return o;};lcTwice=function(keys){var seen={},two=[];keys.forEach(function(k){if(seen[k]===1)two.push(k);seen[k]=(seen[k]||0)+1;});return keys.length+" twice "+two.length+" "+two.sort().slice(0,12).join(" ; ");}; "x"
+js lcTwos=function(keys){var seen={},two={};keys.forEach(function(k){if(seen[k])two[k]=1;seen[k]=1;});return Object.keys(two).sort();}; "x"
+js lcMelts=function(){return lcEach(lcJ("slimeknights.tconstruct.library.TinkerRegistry").getAllMeltingRecipies(),function(r){return r.output.getFluid().getName()+" "+r.output.amount+" <- "+lcEach(r.input.getInputs(),lcOld).sort().join("/");});}; "x"
+js lcOf=function(m){return lcTwos(lcMelts()).filter(function(k){return k.indexOf(m+" ")==0;}).map(function(k){return k.substring(m.length+1).replace(" <- ","=");}).join(",");}; "x"
+expect ^step 0 cobalt .*$ :: lcOn(function(){return "step 0 cobalt "+lcOf("cobalt")+" knightslime "+lcOf("knightslime")+" of "+lcMelts().length;})
+expect ^.+$ :: lcOn(function(){var c=lcJ("thaumcraft.api.ThaumcraftApi").getCraftingRecipes();return "crucible "+["copper","tin","lead","silver"].map(function(m){return m+" "+c.containsKey(new (lcJ("legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation"))("thaumcraft:metal_purification_"+m));}).join(" ");})
+expect ^step 1 cobalt .*$ :: lcOn(function(){return "step 1 cobalt "+lcOf("cobalt")+" knightslime "+lcOf("knightslime")+" of "+lcMelts().length;})
+js lcAlloys=function(){return lcEach(lcJ("crazypants.enderio.base.recipe.alloysmelter.AlloyRecipeManager").getInstance().getRecipes(),function(r){return lcOld(r.getOutput())+" <- "+lcEach(r.getInputStackAlternatives(),function(l){return lcEach(l,lcOld).sort().join("/");}).sort().join(" + ");});}; "x"
+expect ^.+$ :: lcOn(function(){var a=lcAlloys();return "alloys "+["bronze","steel","electrum"].map(function(m){return m+" "+a.filter(function(k){return k.indexOf("ingot_"+m+"*")>=0&&k.indexOf("ingot_"+m+"*")<k.indexOf(" <- ");}).length;}).join(" ");})
+expect ^step 2 cobalt .*$ :: lcOn(function(){return "step 2 cobalt "+lcOf("cobalt")+" knightslime "+lcOf("knightslime")+" of "+lcMelts().length;})
+expect ^.+$ :: lcOn(function(){var a=lcAlloys();return "alloys "+a.length+" twice "+lcTwos(a).length;})
+expect ^step 3 cobalt .*$ :: lcOn(function(){return "step 3 cobalt "+lcOf("cobalt")+" knightslime "+lcOf("knightslime")+" of "+lcMelts().length;})
+expect ^.+$ :: lcOn(function(){return "melts twice: "+["copper","brass"].map(function(m){return m+" "+lcOf(m);}).join(" ");})
+expect ^step 4 cobalt .*$ :: lcOn(function(){return "step 4 cobalt "+lcOf("cobalt")+" knightslime "+lcOf("knightslime")+" of "+lcMelts().length;})
+expect ^.+$ :: lcOn(function(){return "melts twice: "+["bronze","lead","steel","tin"].map(function(m){return m+" "+lcOf(m);}).join(" ");})
+expect ^step 5 cobalt .*$ :: lcOn(function(){return "step 5 cobalt "+lcOf("cobalt")+" knightslime "+lcOf("knightslime")+" of "+lcMelts().length;})
+expect ^others twice .+$ :: lcOn(function(){var n={};lcTwos(lcMelts()).forEach(function(k){var m=k.split(" ")[0];if(!/^(bronze|lead|steel|tin)$/.test(m))n[m]=(n[m]||0)+1;});return "others twice "+Object.keys(n).sort().map(function(m){return m+" "+n[m];}).join(", ");})
+expect ^step 6 cobalt .*$ :: lcOn(function(){return "step 6 cobalt "+lcOf("cobalt")+" knightslime "+lcOf("knightslime")+" of "+lcMelts().length;})
+expect ^.+$ :: lcOn(function(p,l){var n=0;return "recipes "+lcTwice(lcEach(server.getRecipeManager().getRecipes(),function(h){var r=h.value();if(!/^(minecraft|c|legacyconnector.*|tconstruct|enderio|endercore|thaumcraft)$/.test(h.id().getNamespace()))return "other "+n++;var g=r.getIngredients();if(g.isEmpty()||r.isSpecial())return "special "+n++;var w="";try{w=r.getWidth()+"x"+r.getHeight();}catch(x){}var s=r.getResultItem(l.registryAccess());return String(lcR.RECIPE_TYPE.getKey(r.getType()))+" "+lcId(s)+" "+s.getComponentsPatch()+" "+w+" <- "+lcEach(g,function(i){return Java.from(i.getItems()).map(function(x){return lcId(x)+x.getComponentsPatch();}).sort().join("/");}).join(" + ");}));})
+expect ^step 7 cobalt .*$ :: lcOn(function(){return "step 7 cobalt "+lcOf("cobalt")+" knightslime "+lcOf("knightslime")+" of "+lcMelts().length;})
+cmd /give @s enderio:block_alloy_smelter
+cmd /give @s thaumcraft:crucible
+cmd /give @s tconstruct:pickaxe
+cmd /give @s mekanism:ingot_tin 16
+cmd /give @s mekanism:ingot_bronze 16
+wait 20
+expect ^step last cobalt .*$ :: lcOn(function(){return "step last cobalt "+lcOf("cobalt")+" knightslime "+lcOf("knightslime")+" of "+lcMelts().length;})
+expect ^sources .*$ :: lcOn(function(){var by={},out={};lcEach(lcJ("legacyconnector.v1_12_2.net.minecraftforge.fml.common.eventhandler.EventBus").TRIAL,function(t){var r=t[0].getRecipe();if(r==null||r.output==null)return 0;var f=r.output.getFluid().getName();if(f!="cobalt"&&f!="knightslime")return 0;var k=f+" "+r.output.amount+" <- "+lcEach(r.input.getInputs(),lcOld).sort().join("/");(by[k]=by[k]||[]).push(t[1]);return 0;});Object.keys(by).forEach(function(k){if(by[k].length<2)return;var w=k.split(" ")[0]+" {"+by[k].join("} AND {")+"}";(out[w]=out[w]||[]).push(k.substring(k.indexOf(" ")+1));});return "sources "+Object.keys(out).map(function(w){return out[w].length+"x "+w+" e.g. "+out[w].join(" ; ");}).join(" || ");})
