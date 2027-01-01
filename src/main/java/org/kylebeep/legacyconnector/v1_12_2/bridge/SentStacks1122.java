@@ -98,7 +98,6 @@ public final class SentStacks1122 {
         }
         if (stack.isEmpty()) stack.setTagCompound(tag);
         else stack.getItem().readNBTShareTag(stack, tag);
-        Stacks1122.settleExtra(stack);
         return stack;
     }
 }

@@ -198,11 +198,6 @@ public final class ItemTags1122 {
             set(stack, DataComponents.CONTAINER, ItemContainerContents.fromItems(held));
             return true;
         }
-
-        @Override
-        protected boolean same(Tag value, Tag now) {
-            return now != null && SavedItems1122.unmarked(value).equals(SavedItems1122.unmarked(now));
-        }
     }
 
     /** {@code BlockEntityTag.Patterns}, of banners and shields. */

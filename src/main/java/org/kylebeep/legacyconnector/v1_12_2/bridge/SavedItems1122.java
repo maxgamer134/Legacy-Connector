@@ -3,9 +3,6 @@ package org.kylebeep.legacyconnector.v1_12_2.bridge;
 import legacyconnector.v1_12_2.net.minecraft.item.Item;
 import legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 
 /**
@@ -21,31 +18,8 @@ public final class SavedItems1122 {
     /** Marks the tag of a stack whose name alone does not lead back to its item. */
     public static void write(NBTTagCompound tag, Item item) {
         if (item != null && item.getRegistryName() != null && item.mcc$vanillaModern instanceof net.minecraft.world.item.Item modern
-                && nameIsAnothers(item)) tag.setString(WAS, BuiltInRegistries.ITEM.getKey(modern).toString());
+                && Registries1122.ITEMS.mcc$has(item.getRegistryName()) != item) tag.setString(WAS, BuiltInRegistries.ITEM.getKey(modern).toString());
         else tag.removeTag(WAS); // a mod writes into a tag it read
-    }
-
-    /**
-     * An item the old game did not have joins the registry when its number is first asked for, and its name leads to it before that too ({@link #read}): a mark
-     * that was there until then made two equal boxes different, by when each was looked at. A name the old game had is another's also while nothing has it yet.
-     */
-    private static boolean nameIsAnothers(Item item) {
-        var name = item.getRegistryName();
-        Item has = Registries1122.ITEMS.mcc$has(name);
-        return has != item && (has != null || name.getNamespace().equals("minecraft") && VanillaNumbers1122.ITEMS.containsKey(name.getPath()));
-    }
-
-    /** The tag without marks, in the stacks inside it too: the same things, whichever build wrote them. */
-    static Tag unmarked(Tag tag) {
-        if (tag instanceof CompoundTag c) {
-            CompoundTag out = new CompoundTag();
-            for (String key : c.getAllKeys()) if (!key.equals(WAS)) out.put(key, unmarked(c.get(key)));
-            return out;
-        }
-        if (!(tag instanceof ListTag list)) return tag;
-        ListTag out = new ListTag();
-        for (Tag t : list) out.add(unmarked(t));
-        return out;
     }
 
     /**

@@ -101,7 +101,7 @@ public abstract class TagPart {
 
     /** Writes a value legacy code changed (null: it took it away). @return what has to stay in the custom data, or null */
     protected Tag apply(ItemStack stack, Tag value) {
-        if (value != null && write(stack, value)) return same(value, read(stack)) ? null : value.copy();
+        if (value != null && write(stack, value)) return value.equals(read(stack)) ? null : value.copy();
         clear(stack);
         return value == null ? null : value.copy();
     }
@@ -109,13 +109,8 @@ public abstract class TagPart {
     /** A value found in the custom data: written there before the layer knew the key, or kept. @return what still has to stay there, or null */
     protected Tag settle(ItemStack stack, Tag kept) {
         Tag now = read(stack);
-        if (now != null) return says(stack, kept, now) && !same(kept, now) ? kept : null;
-        return !write(stack, kept) || !same(kept, read(stack)) ? kept : null;
-    }
-
-    /** Whether the tag's value says no more than the one made from the component, so it need not be kept beside it. */
-    protected boolean same(Tag value, Tag now) {
-        return value.equals(now);
+        if (now != null) return says(stack, kept, now) && !kept.equals(now) ? kept : null;
+        return !write(stack, kept) || !kept.equals(read(stack)) ? kept : null;
     }
 
     /** Whether the component is what {@code kept} becomes. */

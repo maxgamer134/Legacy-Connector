@@ -146,7 +146,6 @@ public final class Vanilla1122 {
         i.setRegistryName(id.getNamespace(), id.getPath());
         i.mcc$modern = modern;
         i.mcc$vanillaModern = modern;
-        i.mcc$later = oldName(modern) == null;
         STAND_INS.put(modern, i);
         return i;
     }
@@ -181,7 +180,6 @@ public final class Vanilla1122 {
         ITEM_REVERSE.put(modern, i);
         // the modern layer of snow is "snow", which was 1.12.2's block of it: that name stays free for the block
         String old = oldName(modern);
-        i.mcc$later = old == null;
         boolean others = old != null && !old.equals(id.getPath()) && VanillaNumbers1122.ITEMS.containsKey(id.getPath())
                 && Registries1122.ITEMS.mcc$has(i.getRegistryName()) == null;
         if (others) {
