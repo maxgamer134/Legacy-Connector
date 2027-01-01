@@ -235,4 +235,29 @@ class OwnWorlds1122Test {
         assertFalse(world.setBlockState(world.at.up(), world.there, 3));
         assertNull(world.getTileEntity(world.at));
     }
+
+    @Test
+    void heightsAreTheChunks() {
+        var world = new OwnWorld1122.Building();
+        assertEquals(0, world.getHeight(5, 5));
+        world.setBlockState(new BlockPos(5, 40, 5), Blocks.STONE.getDefaultState(), 2);
+        world.setBlockState(new BlockPos(5, 44, 5), Blocks.LEAVES.getDefaultState(), 2);
+        assertEquals(45, world.getHeight(5, 5));
+        assertEquals(new BlockPos(5, 41, 5), world.getTopSolidOrLiquidBlock(new BlockPos(5, 0, 5)), "under the leaves");
+        assertEquals(45, world.getPrecipitationHeight(new BlockPos(5, 0, 5)).getY());
+        assertTrue(world.canSeeSky(new BlockPos(5, 45, 5)));
+        assertFalse(world.canSeeSky(new BlockPos(5, 43, 5)));
+        assertEquals(-1, world.getTopSolidOrLiquidBlock(new BlockPos(6, 0, 5)).getY());
+    }
+
+    @Test
+    void aBoxMeetsItsBlocks() {
+        var world = new OwnWorld1122.Building();
+        world.setBlockState(new BlockPos(5, 64, 5), Blocks.STONE.getDefaultState(), 2);
+        var in = new legacyconnector.v1_12_2.net.minecraft.util.math.AxisAlignedBB(5.2, 64.5, 5.2, 5.8, 66, 5.8);
+        var boxes = world.getCollisionBoxes(null, in);
+        assertEquals(1, boxes.size());
+        assertEquals(65.0D, boxes.get(0).maxY);
+        assertEquals(0, world.getCollisionBoxes(null, in.offset(0, 3, 0)).size());
+    }
 }

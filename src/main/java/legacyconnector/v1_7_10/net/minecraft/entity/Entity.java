@@ -2712,7 +2712,14 @@ public abstract class Entity implements ICommandSender {
     }
 
     public int getBrightnessForRender(float partial) {
-        if (mcc$entity == null) return 0;
+        if (mcc$entity == null) {
+            World world = mcc$world();
+            if (world == null || !world.mcc$ownWorld()) return 0;
+            int x = net.minecraft.util.Mth.floor(mcc$get$posX(this)), z = net.minecraft.util.Mth.floor(mcc$get$posZ(this));
+            if (!world.blockExists(x, 0, z)) return 0;
+            AxisAlignedBB box = mcc$get$boundingBox(this);
+            return world.getLightBrightnessForSkyBlocks(x, net.minecraft.util.Mth.floor(mcc$get$posY(this) - mcc$yShift() + (box.maxY - box.minY) * 0.66D), z, 0);
+        }
         var pos = mcc$entity.blockPosition();
         int block = mcc$entity.level().getBrightness(net.minecraft.world.level.LightLayer.BLOCK, pos);
         int sky = mcc$entity.level().getBrightness(net.minecraft.world.level.LightLayer.SKY, pos);
@@ -2732,7 +2739,7 @@ public abstract class Entity implements ICommandSender {
 
     public float getBrightness(float partial) {
         World world = mcc$world();
-        if (mcc$entity == null || world == null) return 1.0F;
+        if (world == null || mcc$entity == null && !world.mcc$ownWorld()) return 1.0F;
         int x = net.minecraft.util.Mth.floor(mcc$get$posX(this)), z = net.minecraft.util.Mth.floor(mcc$get$posZ(this));
         if (!world.blockExists(x, 0, z)) return 0.0F;
         // two thirds up its body, by the dimension's curve (level 12 is 0.5) and with the night's darkness

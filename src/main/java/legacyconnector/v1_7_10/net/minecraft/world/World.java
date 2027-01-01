@@ -2276,6 +2276,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
 
     /** {@code func_147480_a}: break a block, optionally dropping its items. */
     public boolean breakBlock(int x, int y, int z, boolean drop) {
+        if (mcc$level == null) return org.kylebeep.legacyconnector.v1_7_10.bridge.OwnWorldReads1710.breakBlock(this, x, y, z, drop);
         if (outsideRegion(pos(x, y, z)) || mcc$pastTheEdge(lvl(), x, y, z)) return false;
         mcc$replacesWaiting(lvl(), pos(x, y, z));
         TileEntityBridge.beforeBlockChange(this, pos(x, y, z));
@@ -2541,6 +2542,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     }
 
     public int getHeightValue(int x, int z) {
+        if (mcc$level == null) return org.kylebeep.legacyconnector.v1_7_10.bridge.OwnWorldReads1710.height(this, x, z);
         if (x < -30000000 || z < -30000000 || x >= 30000000 || z >= 30000000) return 64;
         if (lvl() instanceof ServerLevel sl && !mcc$isThere(sl, x >> 4, z >> 4) && org.kylebeep.legacyconnector.core.ReadyChunks.told(sl, x >> 4, z >> 4) == null && !mcc$loadedBefore(sl, x >> 4, z >> 4)) return 0;
         return mcc$lightHeight(x, z);
@@ -2571,6 +2573,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     }
 
     public int getTopSolidOrLiquidBlock(int x, int z) {
+        if (mcc$level == null) return org.kylebeep.legacyconnector.v1_7_10.bridge.OwnWorldReads1710.ground(this, x, z);
         // 1.7.10 went down to the first block that blocks movement and is no leaves or foliage: despite the name, through water and lava, so
         // under the sea the answer is one above the sea floor (sea-floor features and the vanilla sand, clay and gravel patches go there)
         return mcc$topOrNone(x, z, Heightmap.Types.OCEAN_FLOOR);
@@ -2585,6 +2588,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     }
 
     public int getPrecipitationHeight(int x, int z) {
+        if (mcc$level == null) return org.kylebeep.legacyconnector.v1_7_10.bridge.OwnWorldReads1710.rainHeight(this, x, z);
         if (org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesGen.PRECIPITATION_STOP.listed() && !inDeepPass()) {
             int hooked = mcc$precipitationHeightHooked(x, z);
             if (hooked != Integer.MIN_VALUE) return hooked;
@@ -2620,6 +2624,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     }
 
     public boolean canBlockSeeTheSky(int x, int y, int z) {
+        if (mcc$level == null) return org.kylebeep.legacyconnector.v1_7_10.bridge.OwnWorldReads1710.seesSky(this, x, y, z);
         if (inDeepPass() && !shiftedPass()) return false; // the deep layer is buried (see mcc$aboveDeepLayer)
         BlockPos p = pos(x, y, z);
         // a chunk a generator cannot reach is 1.7.10's EmptyChunk: no sky; asking its height would write a crash report first
@@ -2640,17 +2645,19 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
 
     /** Brightness 0..1 (light level scaled by the dimension's ambient light curve). */
     public float getLightBrightness(int x, int y, int z) {
+        if (mcc$level == null) return org.kylebeep.legacyconnector.v1_7_10.bridge.OwnWorldReads1710.brightness(this, x, y, z);
         return lvl().getLightLevelDependentMagicValue(pos(x, y, z));
     }
 
     public int getBlockLightValue(int x, int y, int z) {
+        if (mcc$level == null) return getBlockLightValue_do(x, y, z, true);
         if (lvl() instanceof net.minecraft.server.level.WorldGenRegion) return getFullBlockLightValue(x, y, z);
         mcc$awaitInTick(x, z);
         return lvl().getMaxLocalRawBrightness(pos(x, y, z));
     }
 
     public int getSavedLightValue(EnumSkyBlock type, int x, int y, int z) {
-        if (mcc$level == null) return type.defaultLightValue; // nothing lights a world of a mod's own: open sky, no lamp
+        if (mcc$level == null) return org.kylebeep.legacyconnector.v1_7_10.bridge.OwnWorldReads1710.saved(this, type, x, y, z);
         if (type == EnumSkyBlock.Sky && lvl() instanceof net.minecraft.server.level.WorldGenRegion) return mcc$unlitSky(x, y, z);
         return lvl().getBrightness(type == EnumSkyBlock.Sky ? net.minecraft.world.level.LightLayer.SKY : net.minecraft.world.level.LightLayer.BLOCK, pos(x, y, z));
     }
@@ -2711,6 +2718,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
      * yet, it is what the legacy sky map had ({@link org.kylebeep.legacyconnector.core.worldgen.GenerationLight}).
      */
     public int getFullBlockLightValue(int x, int y, int z) {
+        if (mcc$level == null) return org.kylebeep.legacyconnector.v1_7_10.bridge.OwnWorldReads1710.fullLight(this, x, y, z);
         var land = org.kylebeep.legacyconnector.core.worldgen.KeptLand.or(lvl(), x >> 4, z >> 4);
         if (land == null) return 0; // as 1.7.10's EmptyChunk
         mcc$awaitInTick(x, z);
@@ -2728,6 +2736,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
 
     @Override
     public int getLightBrightnessForSkyBlocks(int x, int y, int z, int min) {
+        if (mcc$level == null) return org.kylebeep.legacyconnector.v1_7_10.bridge.OwnWorldReads1710.packed(this, x, y, z, min);
         BlockPos p = pos(x, y, z);
         var level = lvl();
         int sky = mcc$skyLightAt(y, level.getMaxBuildHeight(), level.dimensionType().hasSkyLight(),
@@ -3211,6 +3220,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     }
 
     public EntityPlayer getClosestPlayer(double x, double y, double z, double distance) {
+        if (mcc$level == null) return org.kylebeep.legacyconnector.v1_7_10.bridge.OwnWorldReads1710.closestPlayer(this, x, y, z, distance);
         // from where the point shows in the world (a block of a ship's plot: see WorldPositions)
         var at = org.kylebeep.legacyconnector.core.WorldPositions.project(mcc$levelObject(), x, y, z);
         var p = lvl().getNearestPlayer(at.x, at.y, at.z, distance, false);
@@ -3673,11 +3683,12 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     }
 
     public EntityPlayer func_152378_a(java.util.UUID id) {
-        var p = id == null ? null : lvl().getPlayerByUUID(id);
+        var p = id == null || lvl() == null ? null : lvl().getPlayerByUUID(id);
         return p == null ? null : (EntityPlayer) EntityBridge.wrap(p);
     }
 
     public EntityPlayer getPlayerEntityByName(String name) {
+        if (lvl() == null) return null;
         for (var p : lvl().players()) {
             if (p.getGameProfile().getName().equals(name)) return (EntityPlayer) EntityBridge.wrap(p);
         }
@@ -3685,7 +3696,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     }
 
     public EntityPlayer getPlayerEntityByUUID(java.util.UUID uuid) {
-        var p = lvl().getPlayerByUUID(uuid);
+        var p = lvl() == null ? null : lvl().getPlayerByUUID(uuid);
         return p == null ? null : (EntityPlayer) EntityBridge.wrap(p);
     }
 
@@ -3714,6 +3725,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
      */
     public legacyconnector.v1_7_10.net.minecraft.util.MovingObjectPosition rayTraceBlocks(legacyconnector.v1_7_10.net.minecraft.util.Vec3 start,
             legacyconnector.v1_7_10.net.minecraft.util.Vec3 end, boolean liquids, boolean ignoreNoBoundingBox, boolean returnLastUncollidable) {
+        if (mcc$level == null) return org.kylebeep.legacyconnector.v1_7_10.bridge.OwnWorldReads1710.trace(this, start, end, liquids, ignoreNoBoundingBox, returnLastUncollidable);
         // per-tick traces (HEE's Compendium every player tick) must not load and wait for chunks; an explicit action may (see unloaded), within its
         // bounds, but not a click: a wand's long trace would load all the land it passes
         net.minecraft.world.level.BlockGetter view = lvl() instanceof ServerLevel sl ? new org.kylebeep.legacyconnector.v1_7_10.adapter.ReadyChunksView(sl,
@@ -3781,6 +3793,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     }
 
     private List mcc$blockCollisions(Entity entity, AxisAlignedBB box) {
+        if (mcc$level == null) return org.kylebeep.legacyconnector.v1_7_10.bridge.OwnWorldReads1710.boxes(this, entity, box);
         List<AxisAlignedBB> out = new ArrayList<>();
         var modernEntity = entity == null ? null : entity.mcc$entity();
         for (var shape : lvl().getBlockCollisions(modernEntity, box.mcc$modern())) {
@@ -3800,6 +3813,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
 
     public List selectEntitiesWithinAABB(Class type, AxisAlignedBB box, legacyconnector.v1_7_10.net.minecraft.command.IEntitySelector selector) {
         List<Object> out = new ArrayList<>();
+        if (mcc$level == null) return out; // as getEntitiesWithinAABBExcludingEntity
         // only the query below knew the parts of multi-part entities
         var wanted = box.mcc$modern();
         var search = org.kylebeep.legacyconnector.core.EntityReach.search(wanted, MAX_ENTITY_RADIUS);
@@ -3973,6 +3987,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
 
     public void playAuxSFXAtEntity(EntityPlayer player, int type, int x, int y, int z, int data) {
         mcc$tell(l -> l.playAuxSFX(player, type, x, y, z, data));
+        if (mcc$level == null) return; // a world of a mod's own: only its listeners hear it
         org.kylebeep.legacyconnector.core.LevelTells.told(org.kylebeep.legacyconnector.v1_7_10.bridge.LevelTells1710.LISTENERS, () -> mcc$effect(player, type, x, y, z, data));
     }
 
@@ -4014,7 +4029,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     public void spawnParticle(String name, double x, double y, double z, double vx, double vy, double vz) {
         // renderers that spawn particles while they draw run a second time in Iris's shadow pass (client only: the flag is global)
         if (isRemote && org.kylebeep.legacyconnector.compat.IrisState.compatShadowPass()) return;
-        SoundBridge.particle(lvl(), name, x, y, z, vx, vy, vz);
+        if (mcc$level != null) SoundBridge.particle(lvl(), name, x, y, z, vx, vy, vz);
         mcc$tell(l -> l.spawnParticle(name, x, y, z, vx, vy, vz));
     }
 
@@ -4470,12 +4485,16 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     @Deprecated
     public int skylightSubtracted;
 
+    /** In a world of a mod's own: what the mod says, day before that. */
+    private int mcc$ownDarkness;
+
     public static int mcc$get$skylightSubtracted(World w) {
-        return w.lvl().getSkyDarken();
+        return w.mcc$level == null ? w.mcc$ownDarkness : w.lvl().getSkyDarken();
     }
 
     /** Kept until the level works it out again next tick, as 1.7.10's did. */
     public static void mcc$set$skylightSubtracted(World w, int v) {
+        if (w.mcc$level == null) w.mcc$ownDarkness = v;
         org.kylebeep.legacyconnector.core.SkyDarken.set(w.mcc$liveLevel(), v);
     }
 
@@ -4595,12 +4614,14 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
 
     /** The light level of the block (sky light less the time of day, or block light), as {@link #getBlockLightValue}. */
     public int getBlockLightValue_do(int x, int y, int z, boolean useNeighbours) {
+        if (mcc$level == null) return org.kylebeep.legacyconnector.v1_7_10.bridge.OwnWorldReads1710.light(this, x, y, z, useNeighbours);
         if (y < mcc$buildBottom()) return 0;
         return getBlockLightValue(x, y, z);
     }
 
     /** The lowest value of the chunk's height map (where sky light may reach the lowest). */
     public int getChunkHeightMapMinimum(int x, int z) {
+        if (mcc$level == null) return org.kylebeep.legacyconnector.v1_7_10.bridge.OwnWorldReads1710.lowestHeight(this, x, z);
         var chunk = mcc$chunkAccess(x >> 4, z >> 4);
         if (chunk == null) return 0;
         int min = Integer.MAX_VALUE;
@@ -4658,6 +4679,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
 
     /** Entities and tile entities are ticked by the modern level. */
     public void updateEntities() {
+        if (mcc$level == null) org.kylebeep.legacyconnector.v1_7_10.bridge.OwnWorldReads1710.tickTiles(this);
         mcc$dropMarked();
     }
 
@@ -4853,6 +4875,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
      * structure locator (what eyes of ender use), within 100 chunks. Null when there is none or this is not the server thread.
      */
     public ChunkPosition findClosestStructure(String name, int x, int y, int z) {
+        if (mcc$level == null) return getChunkProvider().findClosestStructure(this, name, x, y, z);
         // 1.7.10: World.func_147440_a asked the chunk provider; a mod dimension's provider answers for the structures it generates itself
         var legacy = org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyChunkGenerator.legacyProviderOf(this);
         if (legacy != null && org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyChunkGenerator.answersLocate(legacy, name)) {
@@ -5003,6 +5026,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     public boolean updateLightByType(EnumSkyBlock type, int x, int y, int z) {
         LevelAccessor level = lvl();
         if (!doChunksNearChunkExist(x, y, z, 17)) return false;
+        if (level == null) return true; // no light spreads in a world of a mod's own
         if (level instanceof Level live) org.kylebeep.legacyconnector.core.network.LightRecheck.check(live, pos(x, y, z));
         else if (level.getLightEngine() != null) level.getLightEngine().checkBlock(pos(x, y, z));
         return true;
@@ -5078,7 +5102,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
      */
     public void markAndNotifyBlock(int x, int y, int z, legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk chunk, Block oldBlock, Block newBlock,
             int flags) {
-        if ((flags & 2) != 0 && (!isRemote || (flags & 4) == 0)) markBlockForUpdate(x, y, z);
+        if ((flags & 2) != 0 && (mcc$level != null || chunk == null || chunk.func_150802_k()) && (!isRemote || (flags & 4) == 0)) markBlockForUpdate(x, y, z);
         if (!isRemote && (flags & 1) != 0) {
             notifyBlockChange(x, y, z, oldBlock);
             if (newBlock != null && newBlock.hasComparatorInputOverride()) func_147453_f(x, y, z, newBlock);
@@ -5188,6 +5212,10 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
      * a tile entity of its own class there (a fresh copy), and so is also the one saved. A tile entity of another class there is kept.
      */
     public void addTileEntity(legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntity tile) {
+        if (tile != null && mcc$level == null) { // a world of a mod's own: into the ticking list, its chunk is not asked, as in 1.7.10
+            if (tile.canUpdate()) mcc$get$loadedTileEntityList(this).add(tile);
+            return;
+        }
         if (tile == null || tile.isInvalid()) return;
         BlockPos p = pos(tile.xCoord, tile.yCoord, tile.zCoord);
         if (outsideRegion(p) || lvl().isOutsideBuildHeight(p)) return;
@@ -5285,6 +5313,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     }
 
     public int getSkyBlockTypeBrightness(EnumSkyBlock type, int x, int y, int z) {
+        if (mcc$level == null) return org.kylebeep.legacyconnector.v1_7_10.bridge.OwnWorldReads1710.brightness(this, type, x, y, z);
         if (type == EnumSkyBlock.Sky && lvl() instanceof net.minecraft.server.level.WorldGenRegion) {
             if (y < 0 || y >= 256 || !getBlock(x, y, z).getUseNeighborBrightness()) return mcc$unlitSky(x, y, z);
             // a slab, stairs or farmland: the brightest of the places above and beside it, not its own
@@ -5384,6 +5413,10 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
 
     /** The modern light engine computes light itself; a written block light has it look at the block again ({@code LightRecheck.written}). */
     public void setLightValue(EnumSkyBlock type, int x, int y, int z, int value) {
+        if (mcc$level == null) {
+            org.kylebeep.legacyconnector.v1_7_10.bridge.OwnWorldReads1710.setLight(this, type, x, y, z, value);
+            return;
+        }
         if (type == EnumSkyBlock.Block && lvl() instanceof Level live) org.kylebeep.legacyconnector.core.network.LightRecheck.written(live, pos(x, y, z), value);
     }
 

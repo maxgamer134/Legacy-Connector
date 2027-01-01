@@ -1901,6 +1901,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
 
     public int getHeight(int x, int z) {
         if (x < -30000000 || z < -30000000 || x >= 30000000 || z >= 30000000) return seaLevel + 1;
+        if (mcc$ownChunks != null) return isChunkLoaded(x >> 4, z >> 4, true) ? getChunk(x >> 4, z >> 4).getHeightValue(x & 15, z & 15) : 0;
         if (acc() instanceof net.minecraft.server.level.WorldGenRegion region && (shifted() || !outsideRegion(new net.minecraft.core.BlockPos(x, 0, z)))
                 && org.kylebeep.legacyconnector.core.worldgen.RegionChunks.readable(region, x >> 4, z >> 4)) {
             return Chunk.mcc$lightHeight(this, region.getChunk(x >> 4, z >> 4), x, z);
@@ -1955,6 +1956,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     }
 
     public BlockPos getTopSolidOrLiquidBlock(BlockPos pos) {
+        if (mcc$ownChunks != null) return org.kylebeep.legacyconnector.v1_12_2.bridge.OwnWorldReads1122.ground(this, pos);
         // 1.12 loaded (or generated) the chunk it asked: a teleporter placing a player in another dimension reads the surface of a chunk nobody has loaded yet
         if (REGIONS.get() == 0 && acc() instanceof ServerLevel sl && sl.getServer().isSameThread()
                 && org.kylebeep.legacyconnector.core.worldgen.LegacySearches.mayLoad(sl, pos.getX() >> 4, pos.getZ() >> 4)) org.kylebeep.legacyconnector.core.LegacyChunkRead.ready(sl, pos.getX(), pos.getZ());
@@ -1966,6 +1968,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     }
 
     public BlockPos getPrecipitationHeight(BlockPos pos) {
+        if (mcc$ownChunks != null) return getChunk(pos).getPrecipitationHeight(pos);
         return new BlockPos(pos.getX(), mcc$topOrNone(surfaceModern(pos.getX(), pos.getZ(), Heightmap.Types.MOTION_BLOCKING)), pos.getZ());
     }
 
@@ -1981,6 +1984,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     }
 
     public boolean canSeeSky(BlockPos pos) {
+        if (mcc$ownChunks != null) return getChunk(pos).canSeeSky(pos);
         if (acc() == null) return false;
         var p = modern(pos);
         // a chunk being generated has no light yet and canSeeSky reads the sky light: the heightmap answers, as 1.12's did (#326)
@@ -2105,7 +2109,10 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     }
 
     private void mcc$collectCollisionBoxes(Entity entity, AxisAlignedBB bb, List<AxisAlignedBB> out) {
-        if (acc() == null) return;
+        if (acc() == null) {
+            org.kylebeep.legacyconnector.v1_12_2.bridge.OwnWorldReads1122.boxes(this, entity, bb, out);
+            return;
+        }
         var box = bb.mcc$modern();
         // a NaN or absurdly large box (a projectile with a broken velocity) would make the block iterator run effectively forever and hang the tick
         if (!(box.getXsize() < 512.0D && box.getYsize() < 512.0D && box.getZsize() < 512.0D)

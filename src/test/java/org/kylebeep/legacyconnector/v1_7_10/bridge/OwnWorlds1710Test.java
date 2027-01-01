@@ -201,4 +201,221 @@ class OwnWorlds1710Test {
         keepsBlocks(world);
         assertSame(world, provider.worldObj, "registered before the class is asked");
     }
+
+    private static final legacyconnector.v1_7_10.net.minecraft.world.EnumSkyBlock SKY = legacyconnector.v1_7_10.net.minecraft.world.EnumSkyBlock.Sky,
+            LAMP = legacyconnector.v1_7_10.net.minecraft.world.EnumSkyBlock.Block;
+
+    @Test
+    void lightIsTheSkysAndWhatTheModWrote() {
+        var world = new OwnWorld1710.Building();
+        assertEquals(0, world.getSkyBlockTypeBrightness(LAMP, 5, 64, 5), "no chunk yet");
+        world.setBlock(5, 64, 5, Blocks.stone, 0, 2);
+        assertEquals(15, world.getBlockLightValue(5, 65, 5));
+        assertEquals(15 << 20 | 7 << 4, world.getLightBrightnessForSkyBlocks(5, 65, 5, 7));
+        assertEquals(1.0F, world.getLightBrightness(5, 65, 5));
+        world.setLightValue(SKY, 5, 65, 5, 3);
+        world.setLightValue(LAMP, 5, 65, 5, 9);
+        assertEquals(9, world.getBlockLightValue(5, 65, 5));
+        assertEquals(3 << 20 | 9 << 4, world.getLightBrightnessForSkyBlocks(5, 65, 5, 7));
+        assertEquals(9, world.getSavedLightValue(LAMP, 5, 65, 5));
+        assertEquals(0, world.getSavedLightValue(LAMP, 5, 65, 6));
+        World.mcc$set$skylightSubtracted(world, 11);
+        assertEquals(4, world.getBlockLightValue(5, 66, 5));
+        assertEquals(15, world.getFullBlockLightValue(5, 66, 5));
+        assertEquals(0, world.getBlockLightValue(5, -1, 5));
+        World.mcc$get$provider(world).hasNoSky = true;
+        assertEquals(0, world.getSkyBlockTypeBrightness(SKY, 5, 66, 5));
+        assertEquals(15, new OwnWorld1710.Fake().getBlockLightValue(5, 66, 5));
+    }
+
+    /** A slab has the light of the places above and beside it. */
+    @Test
+    void aSlabIsAsLightAsBesideIt() {
+        var world = new OwnWorld1710.Building();
+        world.setBlock(5, 64, 5, Blocks.stone_slab, 0, 2);
+        world.setLightValue(LAMP, 6, 64, 5, 12);
+        world.setLightValue(SKY, 5, 64, 5, 0);
+        assertEquals(12, world.getSkyBlockTypeBrightness(LAMP, 5, 64, 5));
+        assertEquals(0, world.getSavedLightValue(LAMP, 5, 64, 5));
+        assertEquals(15, world.getBlockLightValue(5, 64, 5));
+        assertEquals(0, world.getBlockLightValue_do(5, 64, 5, false));
+    }
+
+    @Test
+    void heightsAreTheChunks() {
+        var world = new OwnWorld1710.Building();
+        assertEquals(0, world.getHeightValue(5, 5));
+        world.setBlock(5, 40, 5, Blocks.stone, 0, 2);
+        world.setBlock(5, 44, 5, Blocks.leaves, 0, 2);
+        assertEquals(45, world.getHeightValue(5, 5));
+        assertEquals(41, world.getTopSolidOrLiquidBlock(5, 5), "under the leaves");
+        assertEquals(45, world.getPrecipitationHeight(5, 5));
+        assertTrue(world.canBlockSeeTheSky(5, 45, 5));
+        assertFalse(world.canBlockSeeTheSky(5, 43, 5));
+        assertEquals(-1, world.getTopSolidOrLiquidBlock(6, 5));
+        assertEquals(64, world.getHeightValue(30000000, 5));
+    }
+
+    private static legacyconnector.v1_7_10.net.minecraft.util.Vec3 at(double x, double y, double z) {
+        return legacyconnector.v1_7_10.net.minecraft.util.Vec3.createVectorHelper(x, y, z);
+    }
+
+    @Test
+    void aLineMeetsItsBlocks() {
+        var world = new OwnWorld1710.Building();
+        world.setBlock(5, 64, 5, Blocks.stone, 0, 2);
+        var hit = world.rayTraceBlocks(at(0.5, 64.5, 5.5), at(9.5, 64.5, 5.5));
+        assertNotNull(hit);
+        assertEquals(java.util.List.of(5, 64, 5, 4), java.util.List.of(hit.blockX, hit.blockY, hit.blockZ, hit.sideHit));
+        assertEquals(5.0D, hit.hitVec.xCoord, 1.0E-6);
+        assertEquals(1, world.rayTraceBlocks(at(5.5, 70.5, 5.5), at(5.5, 60.5, 5.5)).sideHit);
+        assertNull(world.rayTraceBlocks(at(0.5, 66.5, 5.5), at(9.5, 66.5, 5.5)));
+        assertNull(new OwnWorld1710.Fake().rayTraceBlocks(at(0.5, 66.5, 5.5), at(9.5, 66.5, 5.5)));
+    }
+
+    @Test
+    void aBoxMeetsItsBlocks() {
+        var world = new OwnWorld1710.Building();
+        world.setBlock(5, 64, 5, Blocks.stone, 0, 2);
+        var in = legacyconnector.v1_7_10.net.minecraft.util.AxisAlignedBB.getBoundingBox(5.2, 64.5, 5.2, 5.8, 66, 5.8);
+        var boxes = world.func_147461_a(in);
+        assertEquals(1, boxes.size());
+        assertEquals(65.0D, ((legacyconnector.v1_7_10.net.minecraft.util.AxisAlignedBB) boxes.get(0)).maxY);
+        assertEquals(1, world.getCollidingBoundingBoxes(null, in).size());
+        assertEquals(0, world.func_147461_a(in.getOffsetBoundingBox(0, 3, 0)).size());
+        assertEquals(java.util.List.of(), world.getEntitiesWithinAABB(legacyconnector.v1_7_10.net.minecraft.entity.Entity.class, in));
+        assertNull(world.getClosestPlayer(5, 64, 5, -1));
+    }
+
+    /** Particles and sounds are for its listeners; nothing of the game hears them. */
+    @Test
+    void itsListenersAreTold() {
+        var world = new OwnWorld1710.Building();
+        var told = new java.util.ArrayList<String>();
+        world.addWorldAccess(new legacyconnector.v1_7_10.net.minecraft.world.IWorldAccess() {
+            @Override
+            public void spawnParticle(String name, double x, double y, double z, double vx, double vy, double vz) {
+                told.add(name + " " + x);
+            }
+
+            @Override
+            public void playSound(String name, double x, double y, double z, float volume, float pitch) {
+                told.add(name + " " + volume);
+            }
+        });
+        world.spawnParticle("smoke", 1.5, 2, 3, 0, 0, 0);
+        world.playSoundEffect(1, 2, 3, "random.click", 0.5F, 1);
+        assertEquals(java.util.List.of("smoke 1.5", "random.click 0.5"), told);
+    }
+
+    private static class Ticking extends legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntity {
+        int ticks;
+
+        @Override
+        public void updateEntity() {
+            ticks++;
+        }
+    }
+
+    @Test
+    void itsTileEntitiesTick() {
+        var world = new OwnWorld1710.Building();
+        world.setBlock(1, 5, 1, new OwnWorld1710.Machine(), 0, 2);
+        var tile = new Ticking();
+        world.setTileEntity(1, 5, 1, tile);
+        world.updateEntities();
+        world.updateEntities();
+        assertEquals(2, tile.ticks);
+        tile.invalidate();
+        world.updateEntities();
+        assertEquals(2, tile.ticks);
+        assertFalse(World.mcc$get$loadedTileEntityList(world).contains(tile));
+    }
+
+    /** A mod's class hears of each block put through the method 1.7.10's setBlock called. */
+    private static final class Watching extends World {
+        final java.util.List<String> told = new java.util.ArrayList<>();
+
+        Watching() {
+            super(null, "Watching", new legacyconnector.v1_7_10.net.minecraft.world.WorldSettings(), provider(), null);
+        }
+
+        @Override
+        public legacyconnector.v1_7_10.net.minecraft.world.chunk.IChunkProvider createChunkProvider() {
+            return new OwnWorld1710.Chunks(this);
+        }
+
+        @Override
+        public void markAndNotifyBlock(int x, int y, int z, legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk chunk,
+                legacyconnector.v1_7_10.net.minecraft.block.Block before, legacyconnector.v1_7_10.net.minecraft.block.Block now, int flags) {
+            told.add(x + " " + flags);
+            super.markAndNotifyBlock(x, y, z, chunk, before, now, flags);
+        }
+    }
+
+    @Test
+    void aPutBlockIsMarkedAndBreaksToAir() {
+        var world = new Watching();
+        world.setBlock(4, 5, 1, Blocks.stone, 0, 2);
+        assertEquals(java.util.List.of("4 2"), world.told);
+        assertTrue(world.breakBlock(4, 5, 1, false));
+        assertTrue(world.isAirBlock(4, 5, 1));
+        assertFalse(world.breakBlock(4, 5, 1, false));
+    }
+
+    /** An entity there is as bright as its place, at two thirds of its height. */
+    @Test
+    void anEntityHasTheLightOfItsPlace() {
+        var world = new OwnWorld1710.Building();
+        world.setBlock(5, 64, 5, Blocks.stone, 0, 2);
+        var zombie = new OwnWorld1710.Rider(world);
+        zombie.setPosition(5.5, 65, 5.5);
+        world.setLightValue(SKY, 5, 66, 5, 2);
+        world.setLightValue(LAMP, 5, 66, 5, 6);
+        assertEquals(2 << 20 | 6 << 4, zombie.getBrightnessForRender(1));
+        assertEquals(World.mcc$get$provider(world).lightBrightnessTable[6], zombie.getBrightness(1));
+        zombie.setPosition(50.5, 65, 5.5);
+        assertEquals(0.0F, zombie.getBrightness(1), "no chunk there");
+        assertNull(world.findClosestStructure("Stronghold", 0, 0, 0));
+    }
+
+    /** A provider may hand over a chunk's tile entities while it still makes the chunk: 1.7.10 put them into the ticking list and asked for nothing. */
+    @Test
+    void addedTileEntitiesOnlyTick() {
+        int[] asked = {0};
+        var world = new World(null, "Loading", new legacyconnector.v1_7_10.net.minecraft.world.WorldSettings(), provider(), null) {
+            @Override
+            public legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk getChunkFromChunkCoords(int x, int z) {
+                asked[0]++;
+                return super.getChunkFromChunkCoords(x, z);
+            }
+
+            @Override
+            public legacyconnector.v1_7_10.net.minecraft.world.chunk.IChunkProvider createChunkProvider() {
+                return new OwnWorld1710.Chunks(this);
+            }
+        };
+        world.setBlock(1, 5, 1, new OwnWorld1710.Machine(), 0, 2);
+        var there = world.getTileEntity(1, 5, 1);
+        var tile = new Ticking();
+        tile.setWorldObj(world);
+        tile.xCoord = 1;
+        tile.yCoord = 5;
+        tile.zCoord = 1;
+        var still = new Ticking() {
+            @Override
+            public boolean canUpdate() {
+                return false;
+            }
+        };
+        asked[0] = 0;
+        world.func_147448_a(java.util.List.of(tile, still));
+        assertEquals(0, asked[0]);
+        assertTrue(World.mcc$get$loadedTileEntityList(world).contains(tile));
+        assertFalse(World.mcc$get$loadedTileEntityList(world).contains(still));
+        assertSame(there, world.getTileEntity(1, 5, 1));
+        assertFalse(there.isInvalid());
+        world.updateEntities();
+        assertEquals(1, tile.ticks);
+    }
 }
