@@ -45,17 +45,6 @@ public final class SecondView1122 {
                 (position, cull, game, own) -> chosen(global, game, own));
     }
 
-    /** The zoom after a tick with a 1.12.2 mod's entity as the view: what 1.12's renderer makes of {@code before}, or the game's own when a mod's hook fails. */
-    public static float tickFov(float before, float games) {
-        try {
-            var mc = legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft();
-            return legacyconnector.v1_12_2.net.minecraft.client.Minecraft.mcc$get$entityRenderer(mc).mcc$tickFov(before);
-        } catch (RuntimeException e) {
-            RenderErrors1122.report("the zoom of a mod's view", e);
-            return games;
-        }
-    }
-
     /** The chunks the mod chose ({@code renderInfos}) as the view's sections; false when it chose none. */
     static boolean chosen(RenderGlobal global, List<SectionRenderDispatcher.RenderSection> game, List<DetachedSection> own) {
         java.util.Set<Object> placed = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());

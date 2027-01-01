@@ -5,6 +5,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import legacyconnector.v1_7_10.net.minecraft.block.Block;
 import legacyconnector.v1_7_10.net.minecraft.client.Minecraft;
 import legacyconnector.v1_7_10.net.minecraft.util.MovingObjectPosition;
+import legacyconnector.v1_7_10.net.minecraft.util.Vec3;
 import legacyconnector.v1_7_10.net.minecraft.world.World;
 import net.minecraft.client.particle.ParticleEngine;
 import net.minecraft.core.BlockPos;
@@ -54,8 +55,10 @@ final class LegacyBlockEffects implements IClientBlockExtensions {
     public boolean addHitEffects(BlockState state, Level level, HitResult target, ParticleEngine manager) {
         if (!(target instanceof BlockHitResult hit)) return false;
         try {
-            MovingObjectPosition old = LegacyHits.of(hit);
-            return old != null && block.addHitEffects(World.mcc$wrap(level), old, Minecraft.getMinecraft().effectRenderer);
+            BlockPos pos = hit.getBlockPos();
+            var at = hit.getLocation();
+            return block.addHitEffects(World.mcc$wrap(level), new MovingObjectPosition(pos.getX(), pos.getY(), pos.getZ(),
+                    hit.getDirection().get3DDataValue(), Vec3.createVectorHelper(at.x, at.y, at.z)), Minecraft.getMinecraft().effectRenderer);
         } catch (RuntimeException | LinkageError e) {
             failed(e);
             return false;

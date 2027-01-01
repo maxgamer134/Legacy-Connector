@@ -319,10 +319,6 @@ public interface LegacyBlockHostBase {
         return c != null && c.dynamicLight();
     }
 
-    default legacyconnector.v1_7_10.net.minecraft.util.MovingObjectPosition ownHit(Level level, net.minecraft.world.phys.BlockHitResult hit, net.minecraft.world.phys.Vec3 eye) {
-        return mcc$core().ownHit(level, hit, eye);
-    }
-
     default boolean hidesOutline(BlockGetter level, BlockPos pos) {
         LegacyBlockCore c = mcc$core();
         return c != null && c.hidesOutline(level, pos);

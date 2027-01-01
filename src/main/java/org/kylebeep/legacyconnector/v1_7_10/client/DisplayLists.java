@@ -189,22 +189,6 @@ public final class DisplayLists {
         release(put(r.id, made));
     }
 
-    /** The list this thread is compiling, or null: for {@link #dropOpened}. */
-    static Object open() {
-        return COMPILING.get() == 0 ? null : RECORDING.get();
-    }
-
-    /**
-     * A renderer failed: a list it began and did not end is closed and not kept, or every later draw of this thread would go into it instead of on the
-     * screen. {@code then} is what {@link #open} answered before the renderer ran: that list belongs to somebody else and goes on.
-     */
-    static void dropOpened(Object then) {
-        Object now = open();
-        if (now == null || now == then) return;
-        RECORDING.remove();
-        COMPILING.decrementAndGet();
-    }
-
     /** Compiles what {@code body} draws as list {@code id}; a list this thread is compiling at the moment is set aside and goes on afterwards. */
     public static void compile(int id, Runnable body) {
         Recording outer = RECORDING.get();

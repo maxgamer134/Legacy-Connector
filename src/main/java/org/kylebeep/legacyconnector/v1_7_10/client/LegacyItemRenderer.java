@@ -264,6 +264,7 @@ public class LegacyItemRenderer extends BlockEntityWithoutLevelRenderer {
         } catch (RuntimeException | LinkageError e) {
             RenderContext.failed();
             // a broken legacy renderer must not take the inventory down
+            RenderContext.failed();
             logOnce(renderer.getClass().getName(), e);
         } finally {
             if (unblend != null) unblend.run();

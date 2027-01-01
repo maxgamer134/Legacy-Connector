@@ -2053,29 +2053,6 @@ public final class LegacyBlockCore {
     }
 
     /**
-     * The block's own answer to a look from {@code eye} that the game says ended at {@code hit}, when it has more in it than such a result: an object of a mod's
-     * class, the part that was hit. 1.7.10 kept the object the block made ({@code Minecraft.objectMouseOver}) and gave it to the highlight event,
-     * {@code getPickBlock} and {@code addHitEffects}; mods cast it. Null otherwise.
-     */
-    public legacyconnector.v1_7_10.net.minecraft.util.MovingObjectPosition ownHit(Level level, net.minecraft.world.phys.BlockHitResult hit, net.minecraft.world.phys.Vec3 eye) {
-        BlockPos pos = hit.getBlockPos();
-        var to = bound.ownRaycast && hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK ? org.kylebeep.legacyconnector.core.TraceContext.through(eye, hit.getLocation()) : null;
-        if (to == null) return null;
-        try {
-            var from = org.kylebeep.legacyconnector.core.WorldPositions.toFrame(level, pos, eye);
-            to = org.kylebeep.legacyconnector.core.WorldPositions.toFrame(level, pos, to);
-            var own = ownTrace(world(level), pos, org.kylebeep.legacyconnector.core.TraceContext.entry(pos, from, to), to, () -> {});
-            if (own == null || own.typeOfHit != legacyconnector.v1_7_10.net.minecraft.util.MovingObjectPosition.MovingObjectType.BLOCK
-                    || own.blockX != pos.getX() || own.blockY != pos.getY() || own.blockZ != pos.getZ()) return null;
-            if (!from.equals(eye)) LegacyRayContext.toWorld(own, level);
-            return own.getClass() != legacyconnector.v1_7_10.net.minecraft.util.MovingObjectPosition.class || own.subHit != -1 || own.hitInfo != null ? own : null;
-        } catch (RuntimeException | LinkageError e) {
-            shapeFailure(e);
-            return null;
-        }
-    }
-
-    /**
      * What an arrow, a thrown thing or a fireball of the game meets on its way through a block with a trace of its own: 1.7.10 traced their step with
      * {@code World.func_147447_a}, which asked the block. Such an entity never collides by its box, so its step is the line. Null when the block cannot be asked.
      */
@@ -2903,8 +2880,6 @@ public final class LegacyBlockCore {
                 var loc = hit.getLocation();
                 var mop = new legacyconnector.v1_7_10.net.minecraft.util.MovingObjectPosition(pos.getX(), pos.getY(), pos.getZ(), hit.getDirection().get3DDataValue(),
                         legacyconnector.v1_7_10.net.minecraft.util.Vec3.createVectorHelper(loc.x, loc.y, loc.z));
-                var own = player == null || !(level instanceof Level asked) ? null : ownHit(asked, hit, player.getEyePosition());
-                if (own != null) mop = own;
                 ItemStack picked = legacy.getPickBlock(mop, w, pos.getX(), pos.getY(), pos.getZ(), (EntityPlayer) EntityBridge.wrap(player));
                 return picked == null ? net.minecraft.world.item.ItemStack.EMPTY : asDeepStack(picked.mcc$modern());
             } catch (RuntimeException | LinkageError | StackOverflowError e) { // a mod's two shapes of this method can call each other

@@ -67,7 +67,6 @@ public final class RenderContext {
         private final int open, attribs, textures, switches;
         private final ResourceLocation texture;
         private final String sheet;
-        private final Object list = DisplayLists.open();
 
         private Mark(State s) {
             frame = s.frames.peek();
@@ -107,7 +106,6 @@ public final class RenderContext {
 
     /** The factors and functions of blending, depth and alpha test, and the colour are not in the mark: they are again what the old game drew with. */
     private static void back(Mark was, Frame frame, int open) {
-        DisplayLists.dropOpened(was.list); // first: what is switched below would go into that list
         org.kylebeep.legacyconnector.core.client.SharedTessellators.back(was.tessellators);
         State s = st();
         while (s.attribs.size() > was.attribs) popAttrib();
@@ -157,16 +155,13 @@ public final class RenderContext {
         @Override
         public Object before() {
             if (net.minecraft.client.Minecraft.getInstance() != null && !RenderSystem.isOnRenderThread()) return null;
-            return active() || DisplayLists.recording() ? mark() : org.kylebeep.legacyconnector.core.client.SharedTessellators.AT_REST;
+            return active() ? mark() : org.kylebeep.legacyconnector.core.client.SharedTessellators.AT_REST;
         }
 
         @Override
         public void failed(Object before) {
             if (before instanceof Mark mark) back(mark);
-            else {
-                DisplayLists.dropOpened(null);
-                org.kylebeep.legacyconnector.core.client.SharedTessellators.back((double[][]) before);
-            }
+            else org.kylebeep.legacyconnector.core.client.SharedTessellators.back((double[][]) before);
         }
     }
 
