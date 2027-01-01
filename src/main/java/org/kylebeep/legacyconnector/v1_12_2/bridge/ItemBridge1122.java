@@ -358,6 +358,11 @@ public final class ItemBridge1122 {
             List<Runnable> moved = new ArrayList<>();
             for (int meta : metas) {
                 ResourceLocation id = v.isEmpty() ? itemId : subtypeId(item, itemId, meta);
+                if (v.isEmpty() && meta != 0) {
+                    // without a metadata 0 the lowest one has the plain id; stacks saved while it had an id of its own keep loading
+                    for (ResourceLocation numbered : org.kylebeep.legacyconnector.core.NameMappings.plainSubtype(
+                            org.kylebeep.legacyconnector.core.NameMappings.Kind.BLOCK_ITEM, itemId, meta, null)) aliasNumbered(numbered, itemId);
+                }
                 v.put(meta, registerVariant(id, new Legacy1122BlockItem(item, meta, block, properties(item)), moved, ownId(item, itemId, id)));
             }
             moved.forEach(Runnable::run);
@@ -444,16 +449,20 @@ public final class ItemBridge1122 {
         ResourceLocation id = org.kylebeep.legacyconnector.core.NameMappings.subtype(org.kylebeep.legacyconnector.core.NameMappings.Kind.BLOCK_ITEM,
                 base, meta, null, org.kylebeep.legacyconnector.core.registry.KindBases.named(base, named, () -> org.kylebeep.legacyconnector.core.NameMappings.nameOfKey(key.get())),
                 org.kylebeep.legacyconnector.core.registry.KindBases.named(base, named, () -> org.kylebeep.legacyconnector.core.NameMappings.keyWithoutName(key.get())), c -> BuiltInRegistries.ITEM.containsKey(c) || BuiltInRegistries.BLOCK.containsKey(c));
-        ResourceLocation numbered = ResourceLocation.fromNamespaceAndPath(base.getNamespace(), base.getPath() + "_" + meta);
-        if (!numbered.equals(id) && !BuiltInRegistries.ITEM.containsKey(numbered) && !BuiltInRegistries.BLOCK.containsKey(numbered)) {
-            try {
-                BuiltInRegistries.ITEM.addAlias(numbered, id);
-            } catch (IllegalArgumentException e) {
-                LOG.debug("Could not alias {} to {}: {}", numbered, id, e.getMessage());
-            }
-        }
+        aliasNumbered(ResourceLocation.fromNamespaceAndPath(base.getNamespace(), base.getPath() + "_" + meta), id);
         return id;
     }
+
+    /** The numbered id of a subtype leads to its id, unless other content has it. */
+    private static void aliasNumbered(ResourceLocation numbered, ResourceLocation id) {
+        if (numbered.equals(id) || BuiltInRegistries.ITEM.containsKey(numbered) || BuiltInRegistries.BLOCK.containsKey(numbered)) return;
+        try {
+            BuiltInRegistries.ITEM.addAlias(numbered, id);
+        } catch (IllegalArgumentException e) {
+            LOG.debug("Could not alias {} to {}: {}", numbered, id, e.getMessage());
+        }
+    }
+
     private static boolean completingSubtypes;
 
     public static synchronized void completeSubtypes() {
@@ -673,6 +682,10 @@ public final class ItemBridge1122 {
             }
         }
         if (out.isEmpty() || (!subtypes && !out.contains(0))) out.add(0, 0);
+        // the ids must not depend on the order the mod lists its stacks in: Dragon Mounts' eggs come from a hash map of enum constants, whose order
+        // differs from start to start. The first one took the block's own id, so a server and its client named different items, and metadata 0,
+        // whose id is always the plain one, lost its item when it was not first
+        java.util.Collections.sort(out);
         return out;
     }
 

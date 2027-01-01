@@ -13,7 +13,7 @@ import org.kylebeep.legacyconnector.v1_12_2.UnitIds1122;
  * modern type gets the id of the mod that registers it, so it is not taken for one of the game's, and the old name is an alias of it for saved worlds,
  * spawners and commands.
  *
- * <p>Only names 1.12.2 itself did not have: a mod that registers {@code minecraft:zombie} means the game's zombie and is left out here. When two mods use the
+ * <p>Only names 1.12.2 itself did not have: {@code minecraft:zombie} stays the game's zombie, and a mod's class registered under it has a type without an alias. When two mods use the
  * same name, each mob has a type of its own; the name belongs to the later one, as in Forge's registry.
  */
 public final class GameNamed1122 {
@@ -29,7 +29,9 @@ public final class GameNamed1122 {
     public static void aliases() {
         for (var entry : Registries1122.ENTITIES.getValues()) {
             var name = entry.getRegistryName();
-            var info = name == null || !entry.mcc$ofMod() ? null : org.kylebeep.legacyconnector.v1_12_2.entity.Hosts1122.info(entry.getEntityClass());
+            // (a mob of 1.12.2's under its own name stays the game's for saved worlds and commands, also one a mod replaced)
+            boolean games = name != null && "minecraft".equals(name.getNamespace()) && Registries1122.isVanillaEntity(name.getPath());
+            var info = name == null || games || !entry.mcc$ofMod() ? null : org.kylebeep.legacyconnector.v1_12_2.entity.Hosts1122.info(entry.getEntityClass());
             if (info != null) alias(BuiltInRegistries.ENTITY_TYPE, name.getNamespace(), Ids.normalizePath(name.getPath()).replace('/', '_'), info.id());
         }
         for (var potion : Registries1122.POTIONS.getValues()) {

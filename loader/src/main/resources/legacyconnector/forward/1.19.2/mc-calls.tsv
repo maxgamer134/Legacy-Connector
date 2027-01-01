@@ -472,15 +472,15 @@ net/minecraft/world/item/Item	getItemCategory	()Lorg/kylebeep/legacyconnector/v1
 net/minecraft/world/item/Item	$get$category	()Lorg/kylebeep/legacyconnector/v1_19_2/migrate/LegacyCreativeModeTab1192;	Tabs1192	getItemCategory
 net/minecraft/world/item/Item	$set$category	(Lorg/kylebeep/legacyconnector/v1_19_2/migrate/LegacyCreativeModeTab1192;)V	Tabs1192	setItemCategory	-
 net/minecraft/world/item/Item	fillItemCategory	(Lorg/kylebeep/legacyconnector/v1_19_2/migrate/LegacyCreativeModeTab1192;Lnet/minecraft/core/NonNullList;)V@special	Tabs1192	fillItemCategory
-net/minecraft/world/item/Item	fillItemCategory	(Lorg/kylebeep/legacyconnector/v1_19_2/migrate/LegacyCreativeModeTab1192;Lnet/minecraft/core/NonNullList;)V	Tabs1192	dispatchFill
+net/minecraft/world/item/Item	fillItemCategory	(Lorg/kylebeep/legacyconnector/v1_19_2/migrate/LegacyCreativeModeTab1192;Lnet/minecraft/core/NonNullList;)V	Tabs1192	fillAsked
 net/minecraft/world/level/block/Block	fillItemCategory	(Lorg/kylebeep/legacyconnector/v1_19_2/migrate/LegacyCreativeModeTab1192;Lnet/minecraft/core/NonNullList;)V@special	Tabs1192	fillItemCategory
 net/minecraft/world/level/block/Block	fillItemCategory	(Lorg/kylebeep/legacyconnector/v1_19_2/migrate/LegacyCreativeModeTab1192;Lnet/minecraft/core/NonNullList;)V	Tabs1192	dispatchBlockFill
 net/minecraft/world/item/Item	allowedIn	(Lorg/kylebeep/legacyconnector/v1_19_2/migrate/LegacyCreativeModeTab1192;)Z@special	Tabs1192	allowedIn
-net/minecraft/world/item/Item	allowedIn	(Lorg/kylebeep/legacyconnector/v1_19_2/migrate/LegacyCreativeModeTab1192;)Z	Tabs1192	dispatchAllowedIn
+net/minecraft/world/item/Item	allowedIn	(Lorg/kylebeep/legacyconnector/v1_19_2/migrate/LegacyCreativeModeTab1192;)Z	Tabs1192	allowedInAsked
 net/minecraft/world/item/Item	allowdedIn	(Lorg/kylebeep/legacyconnector/v1_19_2/migrate/LegacyCreativeModeTab1192;)Z@special	Tabs1192	allowedIn
-net/minecraft/world/item/Item	allowdedIn	(Lorg/kylebeep/legacyconnector/v1_19_2/migrate/LegacyCreativeModeTab1192;)Z	Tabs1192	dispatchAllowedIn
+net/minecraft/world/item/Item	allowdedIn	(Lorg/kylebeep/legacyconnector/v1_19_2/migrate/LegacyCreativeModeTab1192;)Z	Tabs1192	allowedInAsked
 net/minecraft/world/item/Item	getCreativeTabs	()Ljava/util/Collection;@special	Tabs1192	getCreativeTabs
-net/minecraft/world/item/Item	getCreativeTabs	()Ljava/util/Collection;	Tabs1192	dispatchCreativeTabs
+net/minecraft/world/item/Item	getCreativeTabs	()Ljava/util/Collection;	Tabs1192	creativeTabsAsked
 # damage sources: constants, factories and the flag builder become LegacyDamageSource1192s bound to damage types (Damage1192); EntityDamageSource and
 # IndirectEntityDamageSource -> stand-ins (mc-classes.tsv). A mod's own DamageSource subclass stands on a type made from its message id.
 net/minecraft/world/damagesource/DamageSource	<init>	(Ljava/lang/String;)V@special	=args	org/kylebeep/legacyconnector/v1_19_2/migrate/Damage1192.holderFor@0	(Lnet/minecraft/core/Holder;)V
@@ -540,6 +540,8 @@ org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyLootData	serialize	(Lnet/mine
 net/minecraft/world/level/storage/loot/LootContext	<init>	(Lnet/minecraft/util/RandomSource;FLnet/minecraft/server/level/ServerLevel;Ljava/util/function/Function;Ljava/util/function/Function;Ljava/util/Map;Ljava/util/Map;)V	Loot1192	newContext	-
 net/minecraft/world/level/storage/loot/LootContext	getLootTable	(Lnet/minecraft/resources/ResourceLocation;)Lnet/minecraft/world/level/storage/loot/LootTable;	Loot1192	lootTable
 net/minecraft/world/level/storage/loot/LootTable	fill	(Lnet/minecraft/world/Container;Lnet/minecraft/world/level/storage/loot/LootContext;)V	Loot1192	fill
+# up to 1.19.2 the consumer form did not run the global loot modifiers (Forge: "manually call ForgeHooks.modifyLoot"); a modifier that rolls a table with it would call itself
+net/minecraft/world/level/storage/loot/LootTable	getRandomItems	(Lnet/minecraft/world/level/storage/loot/LootContext;Ljava/util/function/Consumer;)V	Loot1192	unmodifiedItems
 net/minecraft/world/level/storage/loot/predicates/AnyOfCondition	alternative	([Lnet/minecraft/world/level/storage/loot/predicates/LootItemCondition$Builder;)Lnet/minecraft/world/level/storage/loot/predicates/AnyOfCondition$Builder;	=	anyOf
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyLootData	getIds	()Ljava/util/Set;	Loot1192	ids
 # 1.19.3 renamed ResourceOrTagLocationArgument to ResourceOrTagKeyArgument (mc-classes.tsv) and its two static methods
@@ -1412,6 +1414,14 @@ net/minecraft/network/chat/contents/TranslatableContents	<init>	(Ljava/lang/Stri
 net/minecraft/network/chat/contents/TranslatableContents	<init>	(Ljava/lang/String;[Ljava/lang/Object;)V	org/kylebeep/legacyconnector/v1_19_2/migrate/Common1192	translatable	-
 # 1.19.2 formatted an effect duration as a String (the 1.20.1 Component form has its own stage D row)
 net/minecraft/world/effect/MobEffectUtil	formatDuration	(Lnet/minecraft/world/effect/MobEffectInstance;F)Ljava/lang/String;	org/kylebeep/legacyconnector/v1_19_2/migrate/Common1192	formatDuration	-
+# no endless effects before 1.19.4: a mod gives Integer.MAX_VALUE for one, and reads a number that falls from there (EndlessEffects). Same rows in 1.19.3; not for 1.19.4
+net/minecraft/world/effect/MobEffectInstance	<init>	(Lnet/minecraft/world/effect/MobEffect;I)V	=args	org/kylebeep/legacyconnector/v1_20_1/migrate/HolderCompat.holder@0,org/kylebeep/legacyconnector/core/EndlessEffects.toModern@1	(Lnet/minecraft/core/Holder;I)V
+net/minecraft/world/effect/MobEffectInstance	<init>	(Lnet/minecraft/world/effect/MobEffect;II)V	=args	org/kylebeep/legacyconnector/v1_20_1/migrate/HolderCompat.holder@0,org/kylebeep/legacyconnector/core/EndlessEffects.toModern@1,2	(Lnet/minecraft/core/Holder;II)V
+net/minecraft/world/effect/MobEffectInstance	<init>	(Lnet/minecraft/world/effect/MobEffect;IIZZ)V	=args	org/kylebeep/legacyconnector/v1_20_1/migrate/HolderCompat.holder@0,org/kylebeep/legacyconnector/core/EndlessEffects.toModern@1,2,3,4	(Lnet/minecraft/core/Holder;IIZZ)V
+net/minecraft/world/effect/MobEffectInstance	<init>	(Lnet/minecraft/world/effect/MobEffect;IIZZZ)V	=args	org/kylebeep/legacyconnector/v1_20_1/migrate/HolderCompat.holder@0,org/kylebeep/legacyconnector/core/EndlessEffects.toModern@1,2,3,4,5	(Lnet/minecraft/core/Holder;IIZZZ)V
+net/minecraft/world/effect/MobEffectInstance	<init>	(Lnet/minecraft/world/effect/MobEffect;IIZZZLnet/minecraft/world/effect/MobEffectInstance;)V	=args	org/kylebeep/legacyconnector/v1_20_1/migrate/HolderCompat.holder@0,org/kylebeep/legacyconnector/core/EndlessEffects.toModern@1,2,3,4,5,6	(Lnet/minecraft/core/Holder;IIZZZLnet/minecraft/world/effect/MobEffectInstance;)V
+net/minecraft/world/effect/MobEffectInstance	getDuration	()I@virtual	org/kylebeep/legacyconnector/core/EndlessEffects	toOld	-
+net/minecraft/world/effect/MobEffectInstance	getDuration	()I@special	org/kylebeep/legacyconnector/core/EndlessEffects	toOldSuper	-
 net/minecraft/world/effect/MobEffectInstance	setNoCounter	(Z)V	org/kylebeep/legacyconnector/v1_19_2/migrate/Common1192	setNoCounter	-
 net/minecraft/world/effect/MobEffectInstance	isNoCounter	()Z	org/kylebeep/legacyconnector/v1_19_2/migrate/Common1192	isNoCounter	-
 # math and directions: removed or renamed members
@@ -1728,6 +1738,7 @@ net/minecraft/network/syncher/SynchedEntityData	getAll	()Ljava/util/List;	org/ky
 net/minecraft/network/syncher/SynchedEntityData$DataItem	copy	()Lnet/minecraft/network/syncher/SynchedEntityData$DataItem;	org/kylebeep/legacyconnector/v1_19_2/migrate/EntityData1192	copy	(Lnet/minecraft/network/syncher/SynchedEntityData$DataItem;)Lnet/minecraft/network/syncher/SynchedEntityData$DataItem;
 net/minecraft/network/syncher/SynchedEntityData	packDirty	()Ljava/util/List;	org/kylebeep/legacyconnector/v1_19_2/migrate/EntityData1192	packDirty	(Lnet/minecraft/network/syncher/SynchedEntityData;)Ljava/util/List;
 net/minecraft/network/syncher/SynchedEntityData	assignValues	(Ljava/util/List;)V	org/kylebeep/legacyconnector/v1_19_2/migrate/EntityData1192	assignValues	(Lnet/minecraft/network/syncher/SynchedEntityData;Ljava/util/List;)V
+net/minecraft/network/protocol/game/ClientboundSetEntityDataPacket	getUnpackedData	()Ljava/util/List;	org/kylebeep/legacyconnector/v1_19_2/migrate/EntityData1192	unpackedData	(Lnet/minecraft/network/protocol/game/ClientboundSetEntityDataPacket;)Ljava/util/List;
 # FriendlyByteBuf.writeWithCodec(codec, value) / readWithCodec(codec) wrote NBT up to 1.19.2; the host's same-shaped methods are JSON in one string of at most
 # 32767 characters (writeJsonWithCodec), too small for big values (BYG's biome tracker packet): they keep writing NBT (Buffers1192)
 net/minecraft/network/FriendlyByteBuf	writeWithCodec	(Lcom/mojang/serialization/Codec;Ljava/lang/Object;)V	org/kylebeep/legacyconnector/v1_19_2/migrate/Buffers1192	writeWithCodec	-
@@ -2317,3 +2328,12 @@ net/neoforged/neoforge/client/event/ScreenEvent$Init	addListener	(Lnet/minecraft
 org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyDyeableArmorItem	getSlot	()Lnet/minecraft/world/entity/EquipmentSlot;	org/kylebeep/legacyconnector/v1_20_1/migrate/ArmorCompat	slotOf	(Lnet/minecraft/world/item/ArmorItem;)Lnet/minecraft/world/entity/EquipmentSlot;
 # a mod that posts the event itself: Forge's took the loot tables too
 net/neoforged/neoforge/event/LootTableLoadEvent	<init>	(Lnet/minecraft/resources/ResourceLocation;Lnet/minecraft/world/level/storage/loot/LootTable;Lorg/kylebeep/legacyconnector/v1_20_1/migrate/LegacyLootData;)V	=args	org/kylebeep/legacyconnector/v1_20_1/migrate/MigrateContext.provider@,0,1	(Lnet/minecraft/core/HolderLookup$Provider;Lnet/minecraft/resources/ResourceLocation;Lnet/minecraft/world/level/storage/loot/LootTable;)V
+
+# Forge 43 posted the chat 48 above the bottom edge, 1.20.1 and NeoForge post it at 40
+net/neoforged/neoforge/client/event/CustomizeGuiOverlayEvent$Chat	getPosY	()I	org/kylebeep/legacyconnector/v1_19_2/migrate/Gui1192	chatPosY	(Lnet/neoforged/neoforge/client/event/CustomizeGuiOverlayEvent$Chat;)I
+net/neoforged/neoforge/client/event/CustomizeGuiOverlayEvent$Chat	setPosY	(I)V	org/kylebeep/legacyconnector/v1_19_2/migrate/Gui1192	setChatPosY	(Lnet/neoforged/neoforge/client/event/CustomizeGuiOverlayEvent$Chat;I)V
+# what a loot context is asking already: one set of entries now
+net/minecraft/world/level/storage/loot/LootContext	addVisitedCondition	(Lnet/minecraft/world/level/storage/loot/predicates/LootItemCondition;)Z	org/kylebeep/legacyconnector/v1_16_5/migrate/RareCalls1165	addVisited	(Lnet/minecraft/world/level/storage/loot/LootContext;Lnet/minecraft/world/level/storage/loot/predicates/LootItemCondition;)Z
+net/minecraft/world/level/storage/loot/LootContext	addVisitedTable	(Lnet/minecraft/world/level/storage/loot/LootTable;)Z	org/kylebeep/legacyconnector/v1_16_5/migrate/RareCalls1165	addVisited	(Lnet/minecraft/world/level/storage/loot/LootContext;Lnet/minecraft/world/level/storage/loot/LootTable;)Z
+net/minecraft/world/level/storage/loot/LootContext	removeVisitedCondition	(Lnet/minecraft/world/level/storage/loot/predicates/LootItemCondition;)V	org/kylebeep/legacyconnector/v1_16_5/migrate/RareCalls1165	removeVisited	(Lnet/minecraft/world/level/storage/loot/LootContext;Lnet/minecraft/world/level/storage/loot/predicates/LootItemCondition;)V
+net/minecraft/world/level/storage/loot/LootContext	removeVisitedTable	(Lnet/minecraft/world/level/storage/loot/LootTable;)V	org/kylebeep/legacyconnector/v1_16_5/migrate/RareCalls1165	removeVisited	(Lnet/minecraft/world/level/storage/loot/LootContext;Lnet/minecraft/world/level/storage/loot/LootTable;)V

@@ -12,7 +12,7 @@ import legacyconnector.v1_12_2.net.minecraft.entity.ai.EntityAIWander;
 import legacyconnector.v1_12_2.net.minecraft.entity.ai.EntityAIWanderAvoidWater;
 import legacyconnector.v1_12_2.net.minecraft.entity.ai.GoalTask1122;
 import legacyconnector.v1_12_2.net.minecraft.init.Items;
-import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
+import legacyconnector.v1_12_2.net.minecraft.util.math.Vec3d;
 import net.minecraft.world.entity.ai.goal.TemptGoal;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -52,21 +52,46 @@ class Tasks1122Test {
     }
 
     @Test
-    void itWandersAsOftenAsItSays() throws ReflectiveOperationException {
-        // the goal halves its number
-        var wander = new EntityAIWander(mob, 1.0D);
-        assertEquals(240, field(RandomStrollGoal.class, goal(wander), "interval"));
+    void itWandersAsOftenAsItSays() {
+        var wander = new Nowhere(mob);
+        assertFalse(wander.shouldExecute(), "it found no place");
+        assertEquals(List.of(120), mob.dice);
         wander.setExecutionChance(50);
-        assertEquals(100, field(RandomStrollGoal.class, goal(wander), "interval"));
-        assertEquals(240, field(RandomStrollGoal.class, goal(new EntityAIWanderAvoidWater(mob, 1.0D)), "interval"));
+        wander.shouldExecute();
+        assertEquals(List.of(120, 50), mob.dice);
+        new EntityAIWanderAvoidWater(mob, 1.0D) {
+            @Override
+            public Vec3d getPosition() {
+                return null;
+            }
+        }.shouldExecute();
+        assertEquals(List.of(120, 50, 120), mob.dice);
+    }
+
+    /** Asks the dice as ever and finds no place to go. */
+    private static final class Nowhere extends EntityAIWander {
+        Vec3d place;
+
+        Nowhere(Tasked1122 mob) {
+            super(mob, 1.0D);
+        }
+
+        @Override
+        public Vec3d getPosition() {
+            return place;
+        }
     }
 
     @Test
-    void anUpdateSkipsTheDice() throws ReflectiveOperationException {
-        var wander = new EntityAIWander(mob, 1.0D);
-        assertEquals(false, field(RandomStrollGoal.class, goal(wander), "forceTrigger"));
+    void anUpdateSkipsTheDiceUntilItGoes() {
+        var wander = new Nowhere(mob);
         wander.makeUpdate();
-        assertEquals(true, field(RandomStrollGoal.class, goal(wander), "forceTrigger"));
+        assertFalse(wander.shouldExecute());
+        wander.place = new Vec3d(1.0D, 64.0D, 2.0D);
+        assertTrue(wander.shouldExecute(), "still asked for");
+        assertEquals(List.of(), mob.dice);
+        assertTrue(wander.shouldExecute());
+        assertEquals(List.of(120), mob.dice);
     }
 
     @Test

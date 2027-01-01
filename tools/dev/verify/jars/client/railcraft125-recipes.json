@@ -1,0 +1,5 @@
+{"suite": "railcraft125-recipes",
+ "jars": [
+  {"line": ["1.2.5", "Railcraft_Client_5.0.0"], "file": "Railcraft_Client_5.0.0.zip", "project": "mcarchive", "version": "833471ebdcfa2693e8ad6d08aaea0af61c0c4e251057f87248beaa4b48fe9865", "size": 614052, "sha1": "896ca04cc33552b8319f3d9daaf0ebf7077b5024", "sha512": "c084f3754072624b31263b083debdab26e042af52fa852de2c51060d9d8312d850f24c3b8ae1e0ca957914a239cfa08835db6766f93ddd16c444256d382f9278", "url": "https://b2.mcarchive.net/file/mcarchive/833471ebdcfa2693e8ad6d08aaea0af61c0c4e251057f87248beaa4b48fe9865/Railcraft_Client_5.0.0.zip"}
+ ],
+ "missing": []}

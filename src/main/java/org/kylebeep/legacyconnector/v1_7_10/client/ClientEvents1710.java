@@ -312,6 +312,7 @@ public final class ClientEvents1710 {
                     handCanceled = MinecraftForge.EVENT_BUS.post(new RenderHandEvent(legacyconnector.v1_7_10.net.minecraft.client.Minecraft.getMinecraft().renderGlobal,
                             e.getPartialTick(), 2));
                 } catch (RuntimeException | LinkageError ex) {
+                    RenderContext.failed();
                     failed("hand", ex);
                 } finally {
                     handPose = null;
@@ -353,6 +354,7 @@ public final class ClientEvents1710 {
             renderHand(e.getPartialTick());
             return true;
         } catch (RuntimeException | LinkageError ex) {
+            RenderContext.failed();
             failed("item renderer", ex);
             return false;
         } finally {
@@ -407,6 +409,7 @@ public final class ClientEvents1710 {
             renderer.renderFirstPersonArm(legacy);
             e.setCanceled(true);
         } catch (RuntimeException | LinkageError ex) {
+            RenderContext.failed();
             failed("arm", ex);
         } finally {
             drawingArm = false;
@@ -432,6 +435,7 @@ public final class ClientEvents1710 {
             if (MinecraftForge.EVENT_BUS.post(new RenderItemInFrameEvent(frameEntity,
                     legacyconnector.v1_7_10.net.minecraft.client.renderer.tileentity.RenderItemFrame.INSTANCE))) e.setCanceled(true);
         } catch (RuntimeException | LinkageError ex) {
+            RenderContext.failed();
             failed("item frame", ex);
         } finally {
             RenderContext.end();

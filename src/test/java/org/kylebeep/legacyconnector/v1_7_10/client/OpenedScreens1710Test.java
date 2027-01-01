@@ -70,6 +70,21 @@ class OpenedScreens1710Test {
         assertSame(chat, ModernViews1710.modernOf(seen[0]), "what a mod shows again later");
     }
 
+    /** FMLClientHandler.showInGameModOptions and the button of the main menu opened a GuiModList. */
+    @Test
+    void theListOfModsIsAGuiModList() throws Exception {
+        var back = new Other();
+        var list = org.kylebeep.legacyconnector.Allocated.of(net.neoforged.neoforge.client.gui.ModListScreen.class);
+        org.kylebeep.legacyconnector.Allocated.set(list, net.neoforged.neoforge.client.gui.ModListScreen.class, "parentScreen", back);
+        GuiScreen[] seen = new GuiScreen[1];
+        open(list, o -> seen[0] = o.gui);
+        assertSame(legacyconnector.v1_7_10.cpw.mods.fml.client.GuiModList.class, seen[0].getClass());
+        assertSame(list, ModernViews1710.modernOf(seen[0]));
+        var shown = assertInstanceOf(legacyconnector.v1_7_10.cpw.mods.fml.client.GuiModList.class, ModernViews1710.viewOf(list));
+        assertSame(list, ModernViews1710.modernOf(shown));
+        assertSame(back, ModernViews1710.modernOf(shown.mcc$parent()));
+    }
+
     @Test
     void aHandlerCanKeepItClosed() {
         assertTrue(open(new ChatScreen(""), o -> o.setCanceled(true)).isCanceled());

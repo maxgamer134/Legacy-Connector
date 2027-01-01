@@ -213,12 +213,17 @@ public class TileEntityHopper extends TileEntityLockableLoot implements IHopper,
         return true;
     }
 
-    /** Pulls one item from the inventory above the hopper (dropped items above are left to the game's hoppers). */
+    /** Pulls one item from the inventory above the hopper; where there is none, picks up the first dropped stack above that fits as a whole. */
     public static boolean pullItems(IHopper hopper) {
         Boolean moved = legacyconnector.v1_12_2.net.minecraftforge.items.VanillaInventoryCodeHooks.extractHook(hopper);
         if (moved != null) return moved;
         IInventory source = getSourceInventory(hopper);
-        if (source == null) return false;
+        if (source == null) {
+            for (var item : getCaptureItems(hopper.getWorld(), hopper.getXPos(), hopper.getYPos(), hopper.getZPos())) {
+                if (putDropInInventoryAllSlots(null, hopper, item)) return true;
+            }
+            return false;
+        }
         EnumFacing side = EnumFacing.DOWN;
         if (isInventoryEmpty(source, side)) return false;
         if (source instanceof ISidedInventory sided) {

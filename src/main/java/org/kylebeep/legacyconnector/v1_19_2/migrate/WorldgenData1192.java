@@ -107,9 +107,14 @@ public final class WorldgenData1192 {
     private static final Map<ResourceLocation, Map<ResourceLocation, Other>> OTHER = new LinkedHashMap<>();
 
     /** An object of a data driven registry other than features ({@link BuiltinRegistries1192}): a file of that registry's folder under {@code id}. */
-    static synchronized void other(ResourceKey<? extends Registry<?>> registry, ResourceLocation id, Object value) {
+    public static synchronized void other(ResourceKey<? extends Registry<?>> registry, ResourceLocation id, Object value) {
         noteRegistrar(id);
         OTHER.computeIfAbsent(registry.location(), r -> new LinkedHashMap<>()).put(id, new Other(registry, value));
+        contribute();
+    }
+
+    /** Something may be recorded while the pack is written: this is one of its contributors from now on. */
+    public static synchronized void contributes() {
         contribute();
     }
 
@@ -170,6 +175,7 @@ public final class WorldgenData1192 {
 
     /** The data pack files of everything recorded so far. */
     static synchronized void files(Map<String, Supplier<byte[]>> out) {
+        org.kylebeep.legacyconnector.v1_17_1.world.structure.UnregisteredStructures1171.name();
         for (var e : CONFIGURED.entrySet()) {
             JsonElement json = encodeConfigured(e.getKey(), e.getValue());
             if (json != null) put(out, path(e.getKey(), "configured_feature"), json);
@@ -329,7 +335,9 @@ public final class WorldgenData1192 {
             return null;
         }
         // a painting made with a size alone has the picture of its id
-        DataResult<JsonElement> result = encode(codec, org.kylebeep.legacyconnector.v1_20_1.migrate.DataDrivenEntries1201.adapt(other.registry(), id, other.value()));
+        Object value = org.kylebeep.legacyconnector.v1_20_1.migrate.DataDrivenEntries1201.adapt(other.registry(), id, other.value());
+        if (value instanceof net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool pool) value = Pools1192.writable(pool);
+        DataResult<JsonElement> result = encode(codec, value);
         if (result.error().isPresent()) {
             if (WARNED.add(id)) LOG.warn("1.19.2 {} {} registered in code cannot be written as data and is left out of the world registries: {}{}",
                     other.registry().location(), id, result.error().get().message(), registryState(result.error().get().message()));

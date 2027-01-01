@@ -260,7 +260,7 @@ public class InventoryPlayer implements IInventory {
 
     @Override
     public ItemStack decrStackSize(int slot, int amount) {
-        return ItemStack.mcc$wrap(mcc$inv.removeItem(slot, amount));
+        return ItemStack.mcc$take(mcc$inv, slot, amount);
     }
 
     @Override

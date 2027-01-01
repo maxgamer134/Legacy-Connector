@@ -33,6 +33,10 @@ public class InteractionManager {
         player.yaw = -180.0F;
     }
 
+    /** Before a player is put into the world again: nothing in Beta's base and single-player controllers, only its unused creative one filled the hotbar. */
+    public void preparePlayerRespawn(legacyconnector.vb1_7_3.net.minecraft.entity.player.PlayerEntity player) {
+    }
+
     /**
      * Beta's single-player {@code windowClick}: the click goes to the player's open container ({@code player.currentScreenHandler.onSlotClick});
      * the window id is not checked, as Beta's controller did not (inventory sorters drive the inventory this way).

@@ -81,6 +81,18 @@ class JavaCompatRedirectsTest implements Opcodes {
         assertEquals(expected, insns(m));
     }
 
+    /** Mods look for a game field by its name or type among the declared ones: both are asked of the layer, which knows what they were in the mod's game. */
+    @Test
+    void aFieldsNameAndTypeAreThoseOfTheModsGame() {
+        ClassNode n = node("t/Fields");
+        MethodNode m = method(n, "f", "()V");
+        m.visitMethodInsn(INVOKEVIRTUAL, "java/lang/reflect/Field", "getName", "()Ljava/lang/String;", false);
+        m.visitMethodInsn(INVOKEVIRTUAL, "java/lang/reflect/Field", "getType", "()Ljava/lang/Class;", false);
+        assertEquals(2, JavaCompatRedirects.apply(n));
+        assertEquals(List.of(op(INVOKESTATIC, COMPAT + "ReflectionCompat.getName(Ljava/lang/reflect/Field;)Ljava/lang/String;"),
+                op(INVOKESTATIC, COMPAT + "ReflectionCompat.getType(Ljava/lang/reflect/Field;)Ljava/lang/Class;")), insns(m));
+    }
+
     @Test
     void framebufferBlitsGoThroughTheLayer() {
         ClassNode n = node("t/Blit");

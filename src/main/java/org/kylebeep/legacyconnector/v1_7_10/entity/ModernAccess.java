@@ -85,6 +85,52 @@ public final class ModernAccess {
         }
     }
 
+    /** Synced values the game sets in its own tick only; an entity that is only drawn never ticks. */
+    private static final class Shown {
+        static final java.lang.reflect.Field POWERED = findField(net.minecraft.world.entity.monster.Creeper.class, "DATA_IS_POWERED");
+        static final java.lang.reflect.Field CREEPY = findField(net.minecraft.world.entity.monster.EnderMan.class, "DATA_CREEPY");
+        static final java.lang.reflect.Field CONVERTING = findField(net.minecraft.world.entity.monster.ZombieVillager.class, "DATA_CONVERTING_ID");
+        static final java.lang.reflect.Field FUEL = findField(net.minecraft.world.entity.vehicle.MinecartFurnace.class, "DATA_ID_FUEL");
+        static final java.lang.reflect.Field FUSE = findField(net.minecraft.world.entity.vehicle.MinecartTNT.class, "fuse");
+        static final java.lang.reflect.Field ATTACK = findField(net.minecraft.world.entity.animal.IronGolem.class, "attackAnimationTick");
+        static final java.lang.reflect.Field FLOWER = findField(net.minecraft.world.entity.animal.IronGolem.class, "offerFlowerTick");
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void show(java.lang.reflect.Field data, net.minecraft.world.entity.Entity entity, boolean value) {
+        if (data == null) return;
+        try {
+            entity.getEntityData().set((net.minecraft.network.syncher.EntityDataAccessor<Boolean>) data.get(null), value);
+        } catch (IllegalAccessException e) {
+            // made accessible by findField
+        }
+    }
+
+    public static void showPowered(net.minecraft.world.entity.monster.Creeper creeper, boolean powered) {
+        show(Shown.POWERED, creeper, powered);
+    }
+
+    public static void showCreepy(net.minecraft.world.entity.monster.EnderMan enderman, boolean creepy) {
+        show(Shown.CREEPY, enderman, creepy);
+    }
+
+    public static void showConverting(net.minecraft.world.entity.monster.ZombieVillager zombie, boolean converting) {
+        show(Shown.CONVERTING, zombie, converting);
+    }
+
+    public static void showBurning(net.minecraft.world.entity.vehicle.MinecartFurnace cart, boolean burning) {
+        show(Shown.FUEL, cart, burning);
+    }
+
+    public static void showFuse(net.minecraft.world.entity.vehicle.MinecartTNT cart, int fuse) {
+        set(Shown.FUSE, cart, fuse);
+    }
+
+    public static void showArms(net.minecraft.world.entity.animal.IronGolem golem, int attack, int flower) {
+        set(Shown.ATTACK, golem, attack);
+        set(Shown.FLOWER, golem, flower);
+    }
+
     private static final class Horses {
         static final Method SET_TYPE_VARIANT = find(net.minecraft.world.entity.animal.horse.Horse.class, "setTypeVariant", int.class);
     }

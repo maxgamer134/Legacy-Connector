@@ -47,7 +47,7 @@ public final class CoremodSitesHeads {
 
     private static final String HEAL = "net/minecraft/entity/EntityLivingBase.func_70691_i(F)V#";
     private static final String[] HEAL_HEAD = {HEAL + "head", HEAL + "head-cancel", HEAL + "after:aload 0", HEAL + "after:fload 1",
-            HEAL + "cancel-after:aload 0", HEAL + "cancel-after:fload 1"};
+            HEAL + "cancel-after:aload 0", HEAL + "cancel-after:fload 1", HEAL + "head-variable"};
     private static final Class<?>[] HEAL_VALUES = {LIVING, LIVING_1122, float.class};
     /** EntityLivingBase.heal, first thing: the amount healed. Values: entity (1.7.10, 1.12.2), amount. */
     public static final Site HEAL_AMOUNT = CoremodSites.site("amount healed", HEAL_VALUES, HEAL_HEAD).returns(float.class).plain();

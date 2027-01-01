@@ -45,6 +45,18 @@ class IsbrhInsetLightTest {
         assertTrue(OwnLight.is(IsbrhQuads.cornerLight(5 << 4, false, true, true)), "dimmer still, inside the block");
     }
 
+    /** A lamp without power sets 0: it was as bright as day. */
+    @Test
+    void noLightAtAllIsTheRenderersOwnToo() {
+        for (boolean inside : new boolean[] {false, true}) {
+            int own = IsbrhQuads.cornerLight(0, false, inside, true);
+            assertTrue(OwnLight.is(own), "kept from the world's light");
+            assertEquals(0, own & 0xFFFF);
+            assertFalse(OwnLight.is(IsbrhQuads.cornerLight(0, true, inside, true)), "a dark place's own light");
+            assertFalse(OwnLight.is(IsbrhQuads.cornerLight(0, false, inside, false)), "smoothly lit by the game");
+        }
+    }
+
     @Test
     void otherLightsAreJoinedWithTheWorlds() {
         assertFalse(OwnLight.is(IsbrhQuads.cornerLight(TORCH, true, true, true)), "the world's own");

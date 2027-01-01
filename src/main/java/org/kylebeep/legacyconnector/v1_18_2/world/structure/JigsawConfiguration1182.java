@@ -11,9 +11,15 @@ import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
  * not a record, as in 1.18.2: mods extend it.
  */
 public class JigsawConfiguration1182 implements FeatureConfiguration {
+    /**
+     * 1.16 to 1.18 allowed 0 to 7 in a data file only. A structure a mod registered in code was never read from one and may go deeper, and the layer hands it to
+     * 1.21.1 as data: the depth is written and read as the mod gave it.
+     */
+    static final Codec<Integer> DEPTH = net.minecraft.util.ExtraCodecs.NON_NEGATIVE_INT;
+
     public static final Codec<JigsawConfiguration1182> CODEC = RecordCodecBuilder.create(i -> i.group(
             StructureTemplatePool.CODEC.fieldOf("start_pool").forGetter(JigsawConfiguration1182::startPool),
-            Codec.intRange(0, 7).fieldOf("size").forGetter(JigsawConfiguration1182::maxDepth)
+            DEPTH.fieldOf("size").forGetter(JigsawConfiguration1182::maxDepth)
     ).apply(i, JigsawConfiguration1182::new));
 
     private volatile Holder<StructureTemplatePool> startPool;

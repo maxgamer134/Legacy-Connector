@@ -124,6 +124,17 @@ public class FurnaceRecipes {
         return !removed;
     }
 
+    /** The answers found so far. A client keeps its recipe manager when the server sends new recipes: the recipes themselves are compared. */
+    private static synchronized Map<net.minecraft.world.item.Item, Modern> mcc$results(net.minecraft.world.item.crafting.RecipeManager manager, long started) {
+        if (started != mcc$generation) return null;
+        Object recipes = manager.byName;
+        if (mcc$cacheOwner != recipes) {
+            MCC$MODERN = new java.util.concurrent.ConcurrentHashMap<>();
+            mcc$cacheOwner = recipes;
+        }
+        return MCC$MODERN;
+    }
+
     /**
      * The vanilla smelting recipes 1.7.10's table held live in the modern recipe manager: once a server runs, an input no legacy
      * recipe takes is looked up there (cached per item, as smelting inputs are matched by item), so mod furnaces and machines
@@ -135,15 +146,8 @@ public class FurnaceRecipes {
         var level = mcc$recipeLevel();
         if (level == null) return null;
         var manager = level.getRecipeManager();
-        Map<net.minecraft.world.item.Item, Modern> results;
-        synchronized (FurnaceRecipes.class) {
-            if (started != mcc$generation) return null;
-            if (mcc$cacheOwner != manager) {
-                MCC$MODERN = new java.util.concurrent.ConcurrentHashMap<>();
-                mcc$cacheOwner = manager;
-            }
-            results = MCC$MODERN;
-        }
+        Map<net.minecraft.world.item.Item, Modern> results = mcc$results(manager, started);
+        if (results == null) return null;
         net.minecraft.world.item.ItemStack modern = ItemStack.mcc$toModern(input);
         if (modern.isEmpty()) return null;
         Modern known = results.get(modern.getItem());

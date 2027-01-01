@@ -16,16 +16,28 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class MovingLiquids1122 {
     private MovingLiquids1122() {}
 
-    /** A moving liquid legacy code is putting into the world: its first update is not scheduled yet while the game and the mods are told of the block. */
-    private record Placing(BlockPos pos, Placing outer) {}
+    /**
+     * A liquid legacy code is putting into the world. A moving one has no update scheduled yet while the game and the mods are told of the block; a still
+     * one gets none: {@code BlockLiquid.onBlockAdded} only lets lava harden, and {@code BlockStaticLiquid} moves when a neighbour changes.
+     */
+    private record Placing(BlockPos pos, boolean still, Placing outer) {}
 
     private static final ThreadLocal<Placing> PLACING = new ThreadLocal<>();
 
     /** Whether {@code state} is such a liquid; a call of {@link #placed} has to follow then. */
     public static boolean placing(BlockPos pos, IBlockState state) {
-        if (state == null || state.getBlock() != Blocks.FLOWING_WATER && state.getBlock() != Blocks.FLOWING_LAVA) return false;
-        PLACING.set(new Placing(pos.immutable(), PLACING.get()));
+        if (state == null) return false;
+        var block = state.getBlock();
+        boolean still = block == Blocks.WATER || block == Blocks.LAVA;
+        if (!still && block != Blocks.FLOWING_WATER && block != Blocks.FLOWING_LAVA) return false;
+        PLACING.set(new Placing(pos.immutable(), still, PLACING.get()));
         return true;
+    }
+
+    /** Whether the liquid that is being added at {@code pos} is still and stays so; asked where the game schedules a new liquid's first update. */
+    public static boolean settled(BlockPos pos) {
+        for (Placing p = PLACING.get(); p != null; p = p.outer()) if (p.pos().equals(pos)) return p.still();
+        return false;
     }
 
     public static void placed() {
@@ -42,7 +54,7 @@ public final class MovingLiquids1122 {
     }
 
     private static boolean moves(LevelAccessor level, BlockPos pos, BlockState read) {
-        for (Placing p = PLACING.get(); p != null; p = p.outer()) if (p.pos().equals(pos)) return true;
+        for (Placing p = PLACING.get(); p != null; p = p.outer()) if (p.pos().equals(pos) && !p.still()) return true;
         // the updates belong to the server's thread
         if (!(level instanceof ServerLevel server) || server.getServer() == null || !server.getServer().isSameThread()) return false;
         var updates = server.getFluidTicks();

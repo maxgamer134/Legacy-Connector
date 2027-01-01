@@ -274,6 +274,17 @@ class OwnRenderSteps1710Test {
         assertEquals(List.of("cloak 0.0625", "ear 0.0625", "ear 0.0625"), CALLS);
     }
 
+    /** A mod that asks its renderer between two frames is told the same steps. */
+    @Test
+    void theyAreAskedOutsideAFrameToo() throws Exception {
+        var renderer = Allocated.of(RenderPlayer.class);
+        renderer.modelBipedMain = Allocated.of(Model.class);
+        var npc = Allocated.of(Npc.class);
+        renderer.mcc$renderEars(npc, 0.5F);
+        renderer.mcc$renderCape(npc, 0.5F);
+        assertEquals(List.of("ear 0.0625", "ear 0.0625", "cloak 0.0625"), CALLS);
+    }
+
     @Test
     void theCloakOfSuchAPlayerHangsWhereItStandsUntilTheModSaysOtherwise() throws Exception {
         var npc = Allocated.of(Npc.class);

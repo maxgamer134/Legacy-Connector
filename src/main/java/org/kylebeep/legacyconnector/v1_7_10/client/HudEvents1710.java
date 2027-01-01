@@ -384,6 +384,7 @@ public final class HudEvents1710 {
             stack.getItem().renderHelmetOverlay(stack, legacyconnector.v1_7_10.net.minecraft.client.Minecraft.mcc$get$thePlayer(legacy),
                     new ScaledResolution(legacy, window.getWidth(), window.getHeight()), partial, mc.screen != null, mouseX, mouseY);
         } catch (RuntimeException | LinkageError ex) {
+            RenderContext.failed();
             org.kylebeep.legacyconnector.core.degraded.Ledgers.swallowed("1.7.10 helmet overlay", null, ex);
             if (HUD_FAILURES.merge("helmet " + ex, 1, Integer::sum) == 1) {
                 org.slf4j.LoggerFactory.getLogger("LegacyConnector/Hud").warn("The helmet overlay of {} failed (reported once per kind of failure): {}",
@@ -400,6 +401,7 @@ public final class HudEvents1710 {
         try {
             return fire(event);
         } catch (RuntimeException | LinkageError ex) {
+            RenderContext.failed();
             failed(ex);
             return false;
         } finally {
@@ -453,6 +455,7 @@ public final class HudEvents1710 {
             if (!canceled && type != ElementType.ALL && !start.equals(now, 1.0e-4f)) preTransform = start.invert().mul(now);
             return canceled;
         } catch (RuntimeException | LinkageError ex) {
+            RenderContext.failed();
             failed(ex);
             return false;
         } finally {

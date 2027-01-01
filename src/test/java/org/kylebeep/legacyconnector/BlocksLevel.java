@@ -80,6 +80,9 @@ public final class BlocksLevel extends ServerLevel implements org.kylebeep.legac
     /** Told of each block that {@link #writable} takes, before it stands there. */
     public java.util.function.BiConsumer<BlockPos, BlockState> whenSet;
 
+    /** Every block it was asked to set, once a test puts a list here. */
+    public java.util.List<String> asked;
+
     /** Told of each block that {@link #writable} took, once it stands there. */
     public java.util.function.BiConsumer<BlockPos, BlockState> afterSet;
 
@@ -91,12 +94,14 @@ public final class BlocksLevel extends ServerLevel implements org.kylebeep.legac
 
     @Override
     public boolean setBlock(BlockPos pos, BlockState state, int flags, int limit) {
+        if (asked != null) asked.add(pos.toShortString() + " flags " + (flags & 0xffff));
         if (writes) return writeAsAChunk(pos, state);
         if (!writable) return super.setBlock(pos, state, flags, limit);
         boolean changed = getBlockState(pos) != state;
         // as the game does while an item's use is recorded
         if (changed && captureBlockSnapshots) capturedBlockSnapshots.add(net.neoforged.neoforge.common.util.BlockSnapshot.create(dimension(), this, pos, flags));
         if (changed && whenSet != null) whenSet.accept(pos, state);
+        if (changed) org.kylebeep.legacyconnector.core.TakenAway.before(this, pos, getBlockState(pos), state); // as its chunk does
         put(pos, state);
         if (changed && afterSet != null) afterSet.accept(pos, state);
         return changed;
@@ -567,6 +572,7 @@ public final class BlocksLevel extends ServerLevel implements org.kylebeep.legac
     private boolean writeAsAChunk(BlockPos pos, BlockState state) {
         BlockState old = getBlockState(pos);
         if (old == state) return false;
+        org.kylebeep.legacyconnector.core.TakenAway.before(this, pos, old, state);
         org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyBlockCore.beforeWrite(this, pos, old, state, false);
         put(pos, state);
         old.onRemove(this, pos, state, false);
@@ -589,10 +595,24 @@ public final class BlocksLevel extends ServerLevel implements org.kylebeep.legac
         return writes ? tiles == null ? null : tiles.get(pos) : super.getBlockEntity(pos);
     }
 
+    /** One that code puts there stands where the test's level looks for it. */
+    @Override
+    public void setBlockEntity(net.minecraft.world.level.block.entity.BlockEntity be) {
+        if (madeTiles == null) {
+            super.setBlockEntity(be);
+            return;
+        }
+        be.setLevel(this); // as LevelChunk.setBlockEntity
+        be.clearRemoved();
+        var before = madeTiles.put(be.getBlockPos().immutable(), be);
+        if (before != null && before != be) before.setRemoved();
+    }
+
     /** A level that makes a new block entity for another block, or, as a chunk that is generated, keeps the old one's. */
     public static BlocksLevel withTiles(Map<BlockPos, BlockState> blocks, boolean keeps) throws ReflectiveOperationException {
         var level = of(blocks).writable().withServer();
         Allocated.set(level.getServer(), net.minecraft.server.MinecraftServer.class, "running", true); // one that stops makes no tile entities
+        Allocated.set(level, net.minecraft.server.level.ServerLevel.class, "capListenerHolder", new net.neoforged.neoforge.capabilities.CapabilityListenerHolder());
         level.madeTiles = new java.util.HashMap<>() {
             @Override
             public net.minecraft.world.level.block.entity.BlockEntity computeIfAbsent(BlockPos pos,

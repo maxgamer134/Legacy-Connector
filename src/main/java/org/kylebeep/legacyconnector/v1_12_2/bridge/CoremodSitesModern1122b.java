@@ -516,6 +516,7 @@ public final class CoremodSitesModern1122b {
                         legacyconnector.v1_12_2.net.minecraft.client.renderer.OpenGlHelper.lightmapTexUnit, light & 0xFFFF, light >>> 16);
                 return PISTON_DRAW.cancels(piston, 0.0D, 0.0D, 0.0D, partialTick);
             } catch (RuntimeException | LinkageError e) {
+                org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.failed();
                 return false;
             } finally {
                 legacyconnector.v1_12_2.net.minecraft.client.renderer.Tessellator.mcc$reset();

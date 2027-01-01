@@ -50,7 +50,7 @@ public final class Tooltips1165 {
         if (!active || components.isEmpty()) return;
         RenderTooltipEvent.Pre pre = lastPre;
         lastPre = null;
-        if (pre != null && pre.getComponents() == components) {
+        if (of(pre, components)) {
             font = pre.getFont();
             mouseX = pre.getX();
             mouseY = pre.getY();
@@ -81,6 +81,11 @@ public final class Tooltips1165 {
         } finally {
             graphics.pose().popPose();
         }
+    }
+
+    /** Whether the event was this tooltip's: NeoForge gives its listeners an unmodifiable view of the list, never the list. */
+    static boolean of(RenderTooltipEvent.Pre pre, List<ClientTooltipComponent> components) {
+        return pre != null && TooltipStyle1165.same(pre.getComponents(), components);
     }
 
     static List<FormattedText> lines(List<ClientTooltipComponent> components) {

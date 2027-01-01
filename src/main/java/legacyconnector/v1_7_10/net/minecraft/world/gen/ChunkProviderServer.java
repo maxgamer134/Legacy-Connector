@@ -238,7 +238,7 @@ public class ChunkProviderServer implements IChunkProvider {
         if (own != null) return own;
         if (!World.mcc$inLoadScope() && mcc$world.mcc$liveLevel() instanceof net.minecraft.server.level.ServerLevel level) {
             // what runs while the chunk loads is not part of a tile entity's tick
-            org.kylebeep.legacyconnector.v1_7_10.bridge.TileTickReads.without(() -> {
+            org.kylebeep.legacyconnector.core.TileTickReads.without(() -> {
                 boolean inEvent = legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityChest.MCC_CHUNK_LOADING.get();
                 if (!org.kylebeep.legacyconnector.core.ExplicitLoads.now(level, x, z, inEvent)) org.kylebeep.legacyconnector.core.ExplicitLoads.ask(level, x, z);
             });

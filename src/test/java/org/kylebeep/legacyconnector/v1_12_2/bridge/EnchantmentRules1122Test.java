@@ -53,6 +53,22 @@ class EnchantmentRules1122Test {
 
     private static final EnumEnchantmentType NONE = legacyconnector.v1_12_2.net.minecraftforge.common.util.EnumHelper.addEnchantmentType("rules_test_none", i -> false);
 
+    /** A minimum that asks for the maximum, which asks for the minimum: 1.7.10 and 1.12.2 asked in the enchanting table only, the layer asks at the start. */
+    @Test
+    void aCostThatNeverReturnsIsTheBaseClasss() {
+        Enchantment loop = new Ench(NONE) {
+            @Override
+            public int getMinEnchantability(int level) {
+                return super.getMaxEnchantability(level);
+            }
+        };
+        Enchantment plain = new Ench(NONE);
+        for (int level = 1; level < 4; level++) {
+            assertEquals(plain.getMinEnchantability(level), Enchantments1122.safeCost(loop, true, level));
+            assertEquals(plain.getMaxEnchantability(level), Enchantments1122.safeCost(loop, false, level));
+        }
+    }
+
     /** Thaumic Bases registers {@code new ResourceLocation("tb.tainted")}, which is in the game's namespace. */
     @Test
     void anEnchantmentNamedWithoutTheModsIdIsNotTheGames() {

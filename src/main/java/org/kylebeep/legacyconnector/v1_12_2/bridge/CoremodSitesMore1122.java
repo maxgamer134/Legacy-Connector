@@ -702,11 +702,11 @@ public final class CoremodSitesMore1122 {
     }
 
     /**
-     * {@link #PLAYER_EYE_HEIGHT}, {@link #PLAYER_EYE_HEIGHT_CHANGED}: the eye height of a player in a world, or {@code height}. A hook that asks for the
+     * {@link #PLAYER_EYE_HEIGHT}, {@link #PLAYER_EYE_HEIGHT_CHANGED}: the eye height of a player, or {@code height}. A hook that asks for the
      * eye height itself gets the game's.
      */
     public static float playerEyeHeight(Entity entity, float height) {
-        if (!(entity instanceof net.minecraft.world.entity.player.Player) || !entity.isAddedToLevel() || IN_EYE_HEIGHT.get() != null) return height;
+        if (!(entity instanceof net.minecraft.world.entity.player.Player player) || IN_EYE_HEIGHT.get() != null || !made(player)) return height;
         boolean given = PLAYER_EYE_HEIGHT.active();
         boolean changed = PLAYER_EYE_HEIGHT_CHANGED.active();
         if (!given && !changed) return height;
@@ -720,6 +720,11 @@ public final class CoremodSitesMore1122 {
         } finally {
             IN_EYE_HEIGHT.remove();
         }
+    }
+
+    /** Whether a player is past its constructor. It need not be in the world: 1.12.2 asked a mod's fake player and one that logs in the same way. */
+    static boolean made(net.minecraft.world.entity.player.Player player) {
+        return player.getInventory() != null && player.inventoryMenu != null && (!(player instanceof net.minecraft.server.level.ServerPlayer s) || s.gameMode != null);
     }
 
     /** Wiring of the places that are an event of the modern game (called from {@link CoremodSites1122#register}). */
@@ -749,6 +754,9 @@ public final class CoremodSitesMore1122 {
             CoremodEnds1122.Client.touch();
             // the other client site classes of 1.12.2 (initialised here so the start report sees their keys)
             org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122.touch();
+            org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesBodies1122.touch();
+            org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesClock1122.touch();
+            org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesPictures1122.touch();
             org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesRender1122b.touch();
             org.kylebeep.legacyconnector.v1_12_2.client.CoremodLightmap1122.touch();
             org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesR8B1122.touch();

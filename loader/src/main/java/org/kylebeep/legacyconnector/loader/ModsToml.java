@@ -119,10 +119,16 @@ public final class ModsToml {
 
     /** Dependency id (lower case) to mandatory: Forge {@code mandatory = true}, NeoForge {@code type = "required"}. */
     public static Map<String, Boolean> dependencies(String toml) {
+        return dependencies(toml, null);
+    }
+
+    /** As {@link #dependencies(String)}, one that is mandatory on the other side alone ({@code side = "CLIENT"} on a server) counted as optional; null: either side. */
+    public static Map<String, Boolean> dependencies(String toml, Boolean client) {
         Map<String, Boolean> out = new LinkedHashMap<>();
         for (Table t : parse(toml)) {
             if (!t.name().startsWith("dependencies") || !t.values().containsKey("modId")) continue;
             boolean mandatory = "true".equalsIgnoreCase(t.values().get("mandatory")) || "required".equalsIgnoreCase(t.values().get("type"));
+            if (client != null && (client ? "SERVER" : "CLIENT").equalsIgnoreCase(t.values().get("side"))) mandatory = false;
             out.merge(t.values().get("modId").toLowerCase(Locale.ROOT), mandatory, (a, b) -> a || b);
         }
         return out;

@@ -144,6 +144,7 @@ public final class PageButtons {
         try {
             drawing.run();
         } catch (RuntimeException | LinkageError e) {
+            RenderContext.failed();
             failed(button.getClass(), what, e);
         } finally {
             RenderContext.end();

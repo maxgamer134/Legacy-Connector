@@ -181,6 +181,7 @@ public final class NativeClasses1201 {
             case "native-declared" -> infoAnswer(declared0(internalName));
             case "native-calls" -> String.valueOf(calls0(internalName));
             case "native-callers" -> callersOf(internalName).toString();
+            case "native-holds" -> String.valueOf(holds0(internalName));
             case "native-presence" -> String.valueOf(presence0(internalName));
             case "native-libpkg" -> String.valueOf(inLibraryPackage0(internalName));
             case "native-moved" -> String.valueOf(moved0(internalName));
@@ -326,6 +327,49 @@ public final class NativeClasses1201 {
             return null;
         }
         return callers;
+    }
+
+    /**
+     * What the {@code Holder} in field {@code name} of a library class holds, as its generic type says ({@code Holder<ArmorMaterial>}); null when the class or
+     * one it extends says nothing of the kind.
+     */
+    public static String holds(String internalName, String name) {
+        String question = internalName + " " + name;
+        String answer = holds0(question);
+        if (TranslationDeps.active()) TranslationDeps.record("native-holds", question, () -> String.valueOf(answer));
+        return answer;
+    }
+
+    private static final java.util.regex.Pattern HELD = java.util.regex.Pattern.compile("^Lnet/minecraft/core/Holder(?:\\$Reference)?<\\+?L([^;<]+)[;<].*$");
+
+    private static String holds0(String question) {
+        int space = question.indexOf(' ');
+        if (space < 0) return null;
+        String name = question.substring(space + 1);
+        java.util.ArrayDeque<String> todo = new java.util.ArrayDeque<>(List.of(question.substring(0, space)));
+        Set<String> seen = new HashSet<>();
+        String[] held = {null};
+        while (!todo.isEmpty() && held[0] == null) {
+            String owner = todo.poll();
+            if (!seen.add(owner)) continue;
+            Info info = info0(owner);
+            if (info == null) continue;
+            todo.addAll(info.supers());
+            if (info.fields() == null || info.fields().stream().noneMatch(f -> f.startsWith(name + ":"))) continue;
+            try (ZipFile zip = new ZipFile(index().get(owner).toFile()); InputStream in = zip.getInputStream(zip.getEntry(owner + ".class"))) {
+                new ClassReader(named(in.readAllBytes())).accept(new ClassVisitor(Opcodes.ASM9) {
+                    @Override
+                    public org.objectweb.asm.FieldVisitor visitField(int access, String n, String descriptor, String signature, Object value) {
+                        java.util.regex.Matcher m = n.equals(name) && signature != null ? HELD.matcher(signature) : null;
+                        if (m != null && m.matches()) held[0] = m.group(1);
+                        return null;
+                    }
+                }, ClassReader.SKIP_CODE | ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
+            } catch (IOException | RuntimeException ignored) {
+                return null; // unreadable: nothing is known about the field
+            }
+        }
+        return held[0];
     }
 
     private static Info read(InputStream in) throws IOException {

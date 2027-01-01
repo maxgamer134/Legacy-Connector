@@ -4,6 +4,7 @@ import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -49,6 +50,28 @@ public final class BlockEntity1165 {
     public static BlockEntity done(BlockEntity made) {
         NEXT.remove();
         return made;
+    }
+
+    private static final ThreadLocal<BlockGetter> WORLD = new ThreadLocal<>();
+
+    /**
+     * Makes a block's block entity for that world: Forge 36 gave it to {@code createTileEntity(state, world)} and {@code newBlockEntity(world)}, whose mods
+     * ask it which of two block entities to make (one for the server, one for the client); 1.21.1's {@code newBlockEntity(pos, state)} has no world.
+     */
+    public static BlockEntity in(BlockGetter world, Supplier<BlockEntity> make) {
+        BlockGetter before = WORLD.get();
+        WORLD.set(world);
+        try {
+            return make.get();
+        } finally {
+            if (before == null) WORLD.remove();
+            else WORLD.set(before);
+        }
+    }
+
+    /** The world the block entity being made on this thread is for; null when what asked the block has none. */
+    public static BlockGetter world() {
+        return WORLD.get();
     }
 
     /** The position for the legacy constructor: the recorded one, else the origin. Asked before {@link #state}, which consumes the record. */

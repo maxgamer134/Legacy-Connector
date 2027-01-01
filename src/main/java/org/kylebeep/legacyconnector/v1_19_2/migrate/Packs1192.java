@@ -56,7 +56,8 @@ public final class Packs1192 {
 
     /** Forge 1.19.2's {@code PackRepository.addPackFinder(source)} with a source of the old shape (NeoForge keeps the method for the new shape). */
     public static void addPackFinder(net.minecraft.server.packs.repository.PackRepository repository, RepositorySource1192 source) {
-        repository.addPackFinder(consumer -> source.loadPacks(skipNull(consumer), PackConstructor1192.DEFAULT));
+        PackConstructor1192 constructor = OwnPackRepository1192.constructorOf(repository);
+        repository.addPackFinder(consumer -> source.loadPacks(skipNull(consumer), constructor));
     }
 
     /**

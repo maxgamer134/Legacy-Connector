@@ -180,10 +180,22 @@ public class BlockPistonBase extends legacyconnector.v1_7_10.net.minecraft.block
         super.addCollisionBoxesToList(world, x, y, z, mask, list, entity);
     }
 
+    /** 1.4.7: the constructor's tile is the head only; the open front, the back and the sides were tiles 110, 109 and 108 of the block's sheet. */
+    private int mcc$tile147(int side, int meta) {
+        int facing = getPistonOrientation(meta);
+        if (facing > 5) return blockIndexInTexture;
+        if (side == facing) {
+            boolean whole = !isExtended(meta) && minX <= 0.0D && minY <= 0.0D && minZ <= 0.0D && maxX >= 1.0D && maxY >= 1.0D && maxZ >= 1.0D;
+            return whole ? blockIndexInTexture : 110;
+        }
+        return side == (facing ^ 1) ? 109 : 108;
+    }
+
     /** The face (the inner one while extended or drawn as a part), the back and the sides. */
     @Override
     public IIcon getIcon(int side, int meta) {
-        if (mcc$vanilla != null || blockIndexInTexture >= 0 || topIcon == null) return super.getIcon(side, meta);
+        if (mcc$vanilla == null && blockIndexInTexture >= 0) return mcc$sheetTile(mcc$tile147(side, meta) - blockIndexInTexture);
+        if (mcc$vanilla != null || topIcon == null) return super.getIcon(side, meta);
         int facing = getPistonOrientation(meta);
         if (facing > 5) return topIcon;
         if (side == facing) {

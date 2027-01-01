@@ -13,7 +13,26 @@ public final class LevelMoves {
     /** The entities {@link #leave} took out, by identity: a mod may put the same object into the other world instead of a copy. */
     private static final java.util.Set<Entity> LEFT = java.util.Collections.newSetFromMap(new com.google.common.collect.MapMaker().weakKeys().makeMap());
 
+    /** Those {@link #visit} took out. */
+    private static final java.util.Set<Entity> VISITING = java.util.Collections.newSetFromMap(new com.google.common.collect.MapMaker().weakKeys().makeMap());
+
     private LevelMoves() {}
+
+    /** An entity of a level goes into a world a mod made itself: no level holds it there, and it lives on. Nothing happens to one that is in none. */
+    public static void visit(Entity moved) {
+        if (moved == null || moved instanceof Player) return;
+        if (moved.isAddedToLevel() && !moved.isRemoved()) {
+            VISITING.add(moved);
+            moved.remove(Entity.RemovalReason.CHANGED_DIMENSION);
+        } else if (LEFT.remove(moved)) VISITING.add(moved);
+        else return;
+        moved.revive();
+    }
+
+    /** Whether it is on its way into such a world or there: the lists a mod moved it by told nobody that it was removed. */
+    public static boolean visiting(Entity moved) {
+        return moved != null && VISITING.contains(moved);
+    }
 
     /** The server's tick, else the level's time: what a list of the layer is rebuilt by. */
     public static long tick(Level level) {
@@ -30,7 +49,12 @@ public final class LevelMoves {
 
     /** An entity taken out by hand is about to be spawned: it lives again, in that level. Nothing happens to any other. */
     public static void arrive(Level level, Entity moved) {
-        if (level == null || moved == null || !LEFT.remove(moved) || moved.getRemovalReason() != Entity.RemovalReason.CHANGED_DIMENSION) return;
+        if (level == null || moved == null) return;
+        if (VISITING.remove(moved)) {
+            moved.level = level;
+            return;
+        }
+        if (!LEFT.remove(moved) || moved.getRemovalReason() != Entity.RemovalReason.CHANGED_DIMENSION) return;
         moved.revive();
         moved.level = level;
     }

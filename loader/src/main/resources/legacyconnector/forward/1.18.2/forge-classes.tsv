@@ -65,6 +65,7 @@ net/minecraftforge/client/event/ClientPlayerNetworkEvent$LoggedOutEvent	net/mine
 net/minecraftforge/client/event/ClientPlayerNetworkEvent$RespawnEvent	net/minecraftforge/client/event/ClientPlayerNetworkEvent$Clone	hand
 net/minecraftforge/client/event/sound/SoundLoadEvent	net/minecraftforge/client/event/sound/SoundEngineLoadEvent	hand
 net/minecraftforge/client/event/ModelBakeEvent	net/minecraftforge/client/event/ModelEvent$BakingCompleted	hand
+net/minecraftforge/client/model/BakedModelWrapper	org/kylebeep/legacyconnector/v1_18_2/client/model/BakedModelWrapper1182	hand
 net/minecraftforge/client/ConfigGuiHandler	net/minecraftforge/client/ConfigScreenHandler	hand
 net/minecraftforge/client/ConfigGuiHandler$ConfigGuiFactory	net/minecraftforge/client/ConfigScreenHandler$ConfigScreenFactory	hand
 net/minecraftforge/client/gui/GuiUtils	net/minecraftforge/client/gui/ScreenUtils	hand
@@ -252,6 +253,7 @@ net/minecraftforge/client/event/ScreenEvent$PotionShiftEvent	org/kylebeep/legacy
 net/minecraftforge/client/model/ModelLoadingException	org/kylebeep/legacyconnector/v1_18_2/client/model/ModelLoadingException1182	hand
 # what Forge for 1.18.2 still had, whose rows stood in an older stage only (tools/dev/audit_forge_rows.py)
 net/minecraftforge/client/ICloudRenderHandler	org/kylebeep/legacyconnector/v1_16_5/client/ICloudRenderHandler1165	hand
+net/minecraftforge/client/model/obj/LineReader	net/neoforged/neoforge/client/model/obj/ObjTokenizer	hand
 net/minecraftforge/client/model/obj/MaterialLibrary	net/neoforged/neoforge/client/model/obj/ObjMaterialLibrary	hand
 net/minecraftforge/client/model/obj/MaterialLibrary$Material	net/neoforged/neoforge/client/model/obj/ObjMaterialLibrary$Material	hand
 net/minecraftforge/client/model/pipeline/VertexLighterFlat	org/kylebeep/legacyconnector/v1_16_5/client/pipeline/VertexLighterFlat1165	hand
@@ -262,3 +264,5 @@ net/minecraftforge/client/ItemModelMesherForge	net/minecraft/client/renderer/Ite
 net/minecraftforge/client/event/TextureStitchEvent$Pre	org/kylebeep/legacyconnector/v1_18_2/client/TextureStitchPre1182	hand
 net/minecraftforge/fluids/capability/TileFluidHandler	net/minecraftforge/fluids/capability/FluidHandlerBlockEntity	hand
 net/minecraftforge/event/RegistryEvent$NewRegistry	org/kylebeep/legacyconnector/v1_16_5/migrate/NewRegistry1165	hand
+# the colour of the fluid in a container item, layer 1 (Forge 25-40; Forge 41 moved it into the model's class, same rule)
+net/minecraftforge/client/FluidContainerColorer	net/minecraftforge/client/model/DynamicFluidContainerModel$Colors	hand

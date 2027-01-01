@@ -61,14 +61,17 @@ public abstract class PathNavigate {
         return w != null ? w : world;
     }
 
-    /** A path found by the mod's own path finder, or null (no path, or the finder failed). */
+    /** A path found by the mod's own path finder, or null (no path, or the finder failed); on the way there already it is the path of now. */
     private Path mcc$findCustom(BlockPos pos, Entity target) {
         World w = mcc$world();
         if (w == null || !canNavigate()) return null;
         try {
+            BlockPos to = target != null ? new BlockPos(target) : pos;
+            Path now = getPath();
+            if (now != null && !now.isFinished() && to.equals(targetPos)) return now;
+            targetPos = to;
             float range = getPathSearchRange();
             Path path = target != null ? pathFinder.findPath(w, entity, target, range) : pathFinder.findPath(w, entity, pos, range);
-            if (path != null) targetPos = pos != null ? pos : new BlockPos(target);
             return path;
         } catch (RuntimeException | LinkageError e) {
             org.kylebeep.legacyconnector.v1_12_2.entity.Hosts1122.failed(getClass(), "path finding", e);
@@ -106,7 +109,7 @@ public abstract class PathNavigate {
 
     /** Follows the path of the mob as a mod's own navigator does it; false: the navigator is the game's in this. */
     public final boolean mcc$follow() {
-        if (mcc$ownFails || !org.kylebeep.legacyconnector.v1_12_2.entity.Hosts1122.overrides(getClass(), "pathFollow")) return false;
+        if (mcc$ownFails || !mcc$followsItself()) return false;
         var nav = mcc$nav();
         var path = nav == null ? null : nav.getPath();
         if (path == null) return false;
@@ -167,41 +170,81 @@ public abstract class PathNavigate {
         var nav = mcc$nav();
         // accuracy 0: 1.12 pathed to the target's own block. With the modern default of 1 a mob stops a block short, outside a small
         // mob's melee reach, and stands there staring
-        return nav == null || pos == null ? null : Path.mcc$of(nav.createPath(pos.mcc$modern(), 0));
+        return nav == null || pos == null ? null : Path.mcc$of(org.kylebeep.legacyconnector.core.entity.OldPaths.orNoneThere(mcc$game(() -> nav.createPath(pos.mcc$modern(), 0))));
     }
 
     public Path getPathToEntityLiving(Entity target) {
         if (target != null && mcc$customPathing()) return mcc$findCustom(null, target);
         var nav = mcc$nav();
-        return nav == null || target == null || target.mcc$entity == null ? null : Path.mcc$of(nav.createPath(target.mcc$entity, 0));
+        return nav == null || target == null || target.mcc$entity == null ? null : Path.mcc$of(org.kylebeep.legacyconnector.core.entity.OldPaths.orNoneThere(mcc$game(() -> nav.createPath(target.mcc$entity, 0))));
     }
 
     public boolean tryMoveToXYZ(double x, double y, double z, double speed) {
-        if (mcc$customPathing()) return setPath(getPathToXYZ(x, y, z), speed);
-        var nav = mcc$nav();
-        this.speed = speed;
-        if (nav == null) return false;
-        var path = nav.createPath(x, y, z, 0);
-        return path != null && nav.moveTo(path, speed);
+        return setPath(getPathToXYZ(x, y, z), speed);
     }
 
     public boolean tryMoveToEntityLiving(Entity target, double speed) {
-        if (mcc$customPathing()) {
-            Path path = getPathToEntityLiving(target);
-            return path != null && setPath(path, speed);
-        }
-        var nav = mcc$nav();
-        this.speed = speed;
-        if (nav == null || target == null || target.mcc$entity == null) return false;
-        var path = nav.createPath(target.mcc$entity, 0);
-        return path != null && nav.moveTo(path, speed);
+        Path path = getPathToEntityLiving(target);
+        return path != null && setPath(path, speed);
     }
 
+    /** The mob takes this path. The game's navigation holds it and cuts it at the sun; a mod's {@link #removeSunnyPath} does its part here. */
     public boolean setPath(Path path, double speed) {
         var nav = mcc$nav();
-        this.speed = speed;
-        this.currentPath = path;
-        return nav != null && nav.moveTo(path == null ? null : path.mcc$modern(), speed);
+        if (nav == null) {
+            currentPath = path;
+            return false;
+        }
+        if (path == null) {
+            currentPath = null;
+            return mcc$game(() -> nav.moveTo((net.minecraft.world.level.pathfinder.Path) null, speed));
+        }
+        boolean goes = mcc$game(() -> nav.moveTo(path.mcc$modern(), speed));
+        var taken = nav.getPath(); // the one it was on when that is the same, with the way it has gone
+        currentPath = taken == path.mcc$modern() ? path : Path.mcc$of(taken);
+        if (taken != null && org.kylebeep.legacyconnector.v1_12_2.entity.Hosts1122.overrides(getClass(), "removeSunnyPath")) {
+            removeSunnyPath();
+            if (currentPath == null || currentPath.getCurrentPathLength() <= 0) return false;
+        }
+        if (goes) this.speed = speed;
+        return goes;
+    }
+
+    private boolean mcc$toGame;
+
+    /** This navigator asks the game's navigation itself right now, which then does not ask back. */
+    public final boolean mcc$toGame() {
+        return mcc$toGame;
+    }
+
+    private <T> T mcc$game(java.util.function.Supplier<T> call) {
+        boolean before = mcc$toGame;
+        mcc$toGame = true;
+        try {
+            return call.get();
+        } finally {
+            mcc$toGame = before;
+        }
+    }
+
+    private boolean mcc$overrides(String method, Class<?>... params) {
+        return org.kylebeep.legacyconnector.v1_12_2.entity.Hosts1122.overrides(getClass(), method, params);
+    }
+
+    private boolean mcc$followsItself() {
+        return mcc$overrides("pathFollow") || mcc$overrides("getEntityPosition") || mcc$overrides("checkForStuck", Vec3d.class)
+                || mcc$overrides("isDirectPathBetweenPoints", Vec3d.class, Vec3d.class, int.class, int.class, int.class);
+    }
+
+    /**
+     * Whether a mod's navigator has a say in where the mob goes or how it is sent there. The host's navigation then sends every way through it
+     * ({@code HostNavigations1122}), also those of the game's own goals.
+     */
+    public final boolean mcc$choosesWays() {
+        return mcc$customPathing() || mcc$overrides("getPathToPos", BlockPos.class) || mcc$overrides("getPathToEntityLiving", Entity.class)
+                || mcc$overrides("tryMoveToXYZ", double.class, double.class, double.class, double.class)
+                || mcc$overrides("tryMoveToEntityLiving", Entity.class, double.class)
+                || mcc$overrides("setPath", Path.class, double.class) || mcc$overrides("removeSunnyPath");
     }
 
     public Path getPath() {

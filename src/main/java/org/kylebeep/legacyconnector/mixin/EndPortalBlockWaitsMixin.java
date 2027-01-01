@@ -21,6 +21,12 @@ import org.spongepowered.asm.mixin.injection.At;
  */
 @Mixin(EndPortalBlock.class)
 public abstract class EndPortalBlockWaitsMixin {
+    /** The way out of the End through the credits: an old mod is asked first and may keep the player, who is asked again in the next tick. */
+    @WrapOperation(method = "entityInside", require = 0, at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;showEndCredits()V"))
+    private void legacyconnector$creditsAsk(ServerPlayer player, Operation<Void> original) {
+        if (EndPortalAsks.mayLeaveEnd(player)) original.call(player);
+    }
+
     @WrapOperation(method = "getPortalDestination", require = 0, at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/level/levelgen/feature/EndPlatformFeature;createEndPlatform(Lnet/minecraft/world/level/ServerLevelAccessor;Lnet/minecraft/core/BlockPos;Z)V"))
     private void legacyconnector$platformWaits(ServerLevelAccessor level, BlockPos pos, boolean dropBlocks, Operation<Void> original,

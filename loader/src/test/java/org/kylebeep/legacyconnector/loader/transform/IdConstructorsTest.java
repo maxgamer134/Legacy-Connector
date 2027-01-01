@@ -31,7 +31,7 @@ class IdConstructorsTest implements Opcodes {
     }
 
     /** The version is 1.4.7 (flat names) or 1.6.4; both facade prefixes follow {@code shimPrefix()} so the test asks the version. */
-    private static Hierarchy hierarchy(LegacyVersion version, boolean texture) {
+    private static Hierarchy hierarchy(LegacyVersion version, boolean texture, ClassInfo... more) {
         String facadePrefix = version.shimPrefix() + "facade/net/minecraft/";
         String link = version.linkPrefix() + "net/minecraft/";
         String block = link + "block/Block", item = link + "item/Item", material = link + "block/material/Material";
@@ -69,6 +69,7 @@ class IdConstructorsTest implements Opcodes {
         }
         shim.put(fBlock.name, fBlock);
         shim.put(fItem.name, fItem);
+        for (ClassInfo c : more) shim.put(c.name, c);
         return new Hierarchy(new ShimIndex(shim), null, Map.of(), version);
     }
 
@@ -251,5 +252,19 @@ class IdConstructorsTest implements Opcodes {
         if (r.result() != null) {
             assertTrue(calls(r.method()).stream().noneMatch(c -> c.contains("claimTexture")), calls(r.method()).toString());
         }
+    }
+
+    /** 1.4.7's BlockRail, BlockPumpkin, BlockPistonBase, BlockButton, BlockRedstoneOre and BlockRedstoneTorch: (id, tile, flag). The tile was dropped (#766). */
+    @Test
+    void theTileBeforeAFlagIsClaimed() {
+        Hierarchy h = hierarchy(LegacyVersion.V1_4_7, true);
+        String block = link(h, "block/Block"), facade = LegacyVersion.V1_4_7.shimPrefix() + "facade/net/minecraft/block/Block";
+        ClassInfo rail = cls(link(h, "block/BlockRail"), block);
+        rail.methods.put("<init>(Z)V", ACC_PROTECTED);
+        Hierarchy withRail = hierarchy(LegacyVersion.V1_4_7, true, rail);
+        List<String> calls = calls(run(withRail, rail.name, "(IIZ)V").method());
+        assertEquals(rail.name + ".<init>(Z)V", calls.get(0));
+        assertTrue(calls.contains(facade + ".mcc$claimTexture(L" + block + ";I)V"), calls.toString());
+        assertTrue(calls.contains(facade + ".mcc$claimId(L" + block + ";I)V"), calls.toString());
     }
 }

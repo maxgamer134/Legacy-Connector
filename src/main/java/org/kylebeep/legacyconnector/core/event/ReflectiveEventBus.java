@@ -103,14 +103,24 @@ public final class ReflectiveEventBus {
         default void phase(Object event, int priority) {
         }
 
-        /** The legacy mod the code registering a listener belongs to (FML kept that mod active while it ran its handlers), or null. */
+        /** The legacy mod active now, which registers a listener, or null. */
         default Object currentOwnerToken() {
             return null;
         }
 
-        /** Makes a listener's owner the active mod while its handler runs; returns what to restore. */
+        /** The mod a listener registered with no mod active belongs to (during play: from another listener, a tick), by its class; or null. */
+        default Object ownerOf(Class<?> listener) {
+            return null;
+        }
+
+        /** Before a listener of a mod runs; returns what {@link #exit} restores. */
         default Object enter(Object ownerToken) {
             return null;
+        }
+
+        /** The same with the event class the listener takes and the event. */
+        default Object enter(Object ownerToken, Class<?> eventType, Object event) {
+            return enter(ownerToken);
         }
 
         default void exit(Object previous) {
@@ -131,6 +141,17 @@ public final class ReflectiveEventBus {
     }
 
     public static volatile HudHook hudHook;
+
+    /** What a listener that throws while it draws left changed is put back; null on a server. */
+    public interface DrawGuard {
+        /** How drawing stands before a listener runs, or null when nothing is being drawn. */
+        Object before();
+
+        /** The listener threw. */
+        void failed(Object before);
+    }
+
+    public static volatile DrawGuard drawGuard;
 
     /** A registered handler: its name as {@link HudHook#enter} gets it, the event class it takes, and its mod (or null). */
     public record Handler(String name, Class<?> eventType, Object ownerToken) {}
@@ -322,6 +343,7 @@ public final class ReflectiveEventBus {
         if (byOwner.containsKey(target)) return;
         boolean statics = target instanceof Class<?>;
         Class<?> type = statics ? (Class<?>) target : target.getClass();
+        Object ownerToken = ownerTokenFor(type);
         List<Listener> added = new ArrayList<>();
         // superclasses are walked for static subscribers too (Forge registered inherited public handlers); a handler two subscriber classes
         // share (Techguns' ClientProxy extends its CommonProxy, both @EventBusSubscriber) is kept to one run by staticHandlers below
@@ -348,7 +370,7 @@ public final class ReflectiveEventBus {
                     MethodHandle h = MethodHandles.lookup().unreflect(m);
                     if (!statics) h = h.bindTo(target);
                     Listener listener = new Listener(target, m.getParameterTypes()[0], adapter.priority(sub), adapter.receiveCanceled(sub), h,
-                            m.getDeclaringClass().getName() + "." + m.getName(), genericOf(m), adapter.currentOwnerToken());
+                            m.getDeclaringClass().getName() + "." + m.getName(), genericOf(m), ownerToken);
                     listener.method = m;
                     added.add(listener);
                 } catch (IllegalAccessException | RuntimeException e) {
@@ -450,9 +472,14 @@ public final class ReflectiveEventBus {
         }
     }
 
+    private Object ownerTokenFor(Class<?> listener) {
+        Object active = adapter.currentOwnerToken();
+        return active != null ? active : adapter.ownerOf(listener);
+    }
+
     /** Registers a callback supplied through Forge's per-event listener lists. */
     public synchronized void registerDirect(Object owner, Class<?> eventType, int priority, MethodHandle callback) {
-        Listener listener = new Listener(owner, eventType, priority, true, callback, owner.getClass().getName(), null, adapter.currentOwnerToken());
+        Listener listener = new Listener(owner, eventType, priority, true, callback, owner.getClass().getName(), null, ownerTokenFor(owner.getClass()));
         listeners.add(listener);
         byOwner.computeIfAbsent(owner, key -> new ArrayList<>()).add(listener);
         changes++;
@@ -619,14 +646,14 @@ public final class ReflectiveEventBus {
             if (some != null && l.owner != null && !some.mcc$reaches(ownerClass(l))) continue;
             org.kylebeep.legacyconnector.core.LegacyModLocks.Turn modLock = null;
             if (tick && l.owner != null) {
-                org.kylebeep.legacyconnector.core.LegacyTickTurns.run(ownerClass(l), () -> dispatch(l, index, event, eventClass, null, canceledBefore));
+                org.kylebeep.legacyconnector.core.LegacyTickTurns.run(ownerClass(l), () -> dispatch(l, targets, index, event, eventClass, null, canceledBefore));
                 continue;
             }
             if (MOD_LOCKED.get() != null && l.owner != null) {
                 modLock = org.kylebeep.legacyconnector.core.LegacyModLocks.forHandler(org.kylebeep.legacyconnector.core.LegacyModLocks.of(ownerClass(l)));
             }
             try {
-                dispatch(l, index, event, eventClass, hudEvent ? hud : null, canceledBefore);
+                dispatch(l, targets, index, event, eventClass, hudEvent ? hud : null, canceledBefore);
             } finally {
                 if (modLock != null) modLock.unlock();
             }
@@ -638,15 +665,17 @@ public final class ReflectiveEventBus {
         return l.owner instanceof Class<?> c ? c : l.owner.getClass();
     }
 
-    /** Runs one listener, the {@code index}th of the event; {@code hud} is the hook for an event of the screen, else null. */
-    private void dispatch(Listener l, int index, Object event, Class<?> eventClass, HudHook hud, boolean canceledBefore) {
-        Object previousOwner = l.ownerToken == null ? null : adapter.enter(l.ownerToken);
-        Object hudToken = null;
+    /** Runs one listener, the {@code index}th of the event's {@code targets}; {@code hud} is the hook for an event of the screen, else null. */
+    private void dispatch(Listener l, List<Listener> targets, int index, Object event, Class<?> eventClass, HudHook hud, boolean canceledBefore) {
+        Object previousOwner = l.ownerToken == null ? null : adapter.enter(l.ownerToken, l.eventType, event);
+        Object hudToken = null, drawing = null;
+        DrawGuard guard = drawGuard;
         try {
             if (hud != null) hudToken = hud.enter(event, l.name, l.ownerToken);
             if (TRACE_HANDLERS != null && l.name.contains(TRACE_HANDLERS) && traceCount++ < 60) {
                 LOG.info("[{}] Legacy handler {} runs for {}", name, l.name, eventClass.getName());
             }
+            if (guard != null) drawing = guard.before();
             l.handle.invoke(event);
             if (!STREAKS.isEmpty()) {
                 var streak = STREAKS.get(l.name);
@@ -662,9 +691,10 @@ public final class ReflectiveEventBus {
             throw stop; // a generator posted the event and its run ends here: no failure of the handler's
         } catch (Throwable t) {
             org.kylebeep.legacyconnector.core.SafeLog.repairAfter(l.ranBefore);
+            if (drawing != null) guard.failed(drawing);
             org.kylebeep.legacyconnector.core.LegacyLifecycle.handlerFailed(l.ownerToken);
             FailureHandler own = failureHandler;
-            if (own != null) own.failed(event, listenersFor(eventClass), index, t);
+            if (own != null) own.failed(event, targets.stream().map(ReflectiveEventBus::view).toList(), index, t);
             // A handler that fails every tick would flood the log (and the disk) in seconds: say so a few times.
             org.kylebeep.legacyconnector.core.degraded.Ledgers.swallowed("legacy event handler " + l.name + " for " + eventClass.getSimpleName(), l.owner, t);
             String dead = DeadClass.of(t);

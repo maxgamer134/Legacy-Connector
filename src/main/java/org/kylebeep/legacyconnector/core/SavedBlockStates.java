@@ -27,6 +27,8 @@ public final class SavedBlockStates {
 
     /** What {@code tag} means: {@code read}, which the game made of it, or the state its upgrade gives when that keeps more of the tag. */
     public static BlockState now(BlockState read, CompoundTag tag) {
+        BlockState swapped = SwappedNames.now(tag);
+        if (swapped != null) return swapped;
         if (!tag.contains("Properties", Tag.TAG_COMPOUND) || !vanilla(tag.getString("Name"))) return read;
         int lost = lost(read.getBlock(), tag.getCompound("Properties"));
         if (lost == 0) return read;

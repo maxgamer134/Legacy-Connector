@@ -61,6 +61,7 @@ public final class ReplacedHud1710 {
                 legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glAlphaFunc(516, 0.1F); // EntityRenderer set it before the call
                 hud.renderGameOverlay(partial, mc.screen != null, mouseX, mouseY);
             } catch (RuntimeException | LinkageError e) {
+                RenderContext.failed();
                 failed = true;
                 FAILED.add(hud);
                 org.kylebeep.legacyconnector.core.degraded.Ledgers.swallowed("1.7.10 replaced HUD", null, e);

@@ -77,6 +77,7 @@ public final class GuiEvents1182 {
 
     private static void onGuiPre(RenderGuiEvent.Pre e) {
         CANCELLED.clear();
+        chatCancelled = false;
         hud = HudParts.state();
         if (!HudShown.now()) return;
         var pre = new RenderGameOverlay1182.Pre(e.getGuiGraphics().pose(), partial(e.getPartialTick()), Minecraft.getInstance().getWindow(), RenderGameOverlay1182.ElementType.ALL);
@@ -92,6 +93,8 @@ public final class GuiEvents1182 {
             var text = new RenderGameOverlay1182.Text(e.getGuiGraphics().pose(), partial, mc.getWindow(), new ArrayList<>(), new ArrayList<>());
             if (!NeoForge.EVENT_BUS.post(text).isCanceled()) HudParts.drawText(e.getGuiGraphics(), mc.font, text.getLeft(), text.getRight());
         }
+        // Forge 40 posted it also when the text was cancelled
+        NeoForge.EVENT_BUS.post(new RenderGameOverlay1182.Post(e.getGuiGraphics().pose(), partial, mc.getWindow(), RenderGameOverlay1182.ElementType.TEXT));
         NeoForge.EVENT_BUS.post(new RenderGameOverlay1182.Post(e.getGuiGraphics().pose(), partial, mc.getWindow(), RenderGameOverlay1182.ElementType.ALL));
     }
 
@@ -99,6 +102,13 @@ public final class GuiEvents1182 {
         if (layer.equals(VanillaGuiLayers.TAB_LIST)) return RenderGameOverlay1182.ElementType.PLAYER_LIST;
         if (layer.equals(VanillaGuiLayers.DEBUG_OVERLAY)) return RenderGameOverlay1182.ElementType.DEBUG;
         return null;
+    }
+
+    /** A mod cancelled the chat of this frame: it is not drawn and no event follows it. NeoForge's own chat event only moves it. */
+    private static boolean chatCancelled;
+
+    public static boolean chatCancelled() {
+        return chatCancelled;
     }
 
     /** What Forge drew in this frame: only that had events, the modern layers run always and skip their drawing themselves. */
@@ -155,6 +165,9 @@ public final class GuiEvents1182 {
         }
         RenderGameOverlay1182.ElementType type = typeOf(layer);
         if (type != null && hud.draws(type.name())) NeoForge.EVENT_BUS.post(new RenderGameOverlay1182.Post(e.getGuiGraphics().pose(), partial, mc.getWindow(), type));
+        if (layer.equals(VanillaGuiLayers.CHAT) && !chatCancelled) {
+            NeoForge.EVENT_BUS.post(new RenderGameOverlay1182.Post(e.getGuiGraphics().pose(), partial, mc.getWindow(), RenderGameOverlay1182.ElementType.CHAT));
+        }
         IIngameOverlay1182 element = ForgeIngameGui1182.elementOf(layer);
         LegacyHudIcons.bind(layer);
         if (element != null) NeoForge.EVENT_BUS.post(new RenderGameOverlay1182.PostLayer(e.getGuiGraphics().pose(), partial, mc.getWindow(), element));
@@ -173,11 +186,18 @@ public final class GuiEvents1182 {
         }
     }
 
+    /** Up to 1.18.2 the chat was posted 48 pixels above the bottom edge; now it is 40, and the chat's own lines are drawn for that. */
+    private static final int CHAT_HIGHER = 8;
+
     private static void onChat(CustomizeGuiOverlayEvent.Chat e) {
-        var chat = new RenderGameOverlay1182.Chat(e.getGuiGraphics().pose(), partial(e.getPartialTick()), e.getWindow(), e.getPosX(), e.getPosY());
-        NeoForge.EVENT_BUS.post(chat);
+        chatPlace(e, chat -> chatCancelled = NeoForge.EVENT_BUS.post(chat).isCanceled());
+    }
+
+    static void chatPlace(CustomizeGuiOverlayEvent.Chat e, java.util.function.Consumer<RenderGameOverlay1182.Chat> post) {
+        var chat = new RenderGameOverlay1182.Chat(e.getGuiGraphics().pose(), partial(e.getPartialTick()), e.getWindow(), e.getPosX(), e.getPosY() - CHAT_HIGHER);
+        post.accept(chat);
         e.setPosX(chat.getPosX());
-        e.setPosY(chat.getPosY());
+        e.setPosY(chat.getPosY() + CHAT_HIGHER);
     }
 
     private static void onBoss(CustomizeGuiOverlayEvent.BossEventProgress e) {

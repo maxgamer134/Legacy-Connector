@@ -58,6 +58,11 @@ public final class DeathLooting1201 {
         return d.base + d.delta;
     }
 
+    /** Whether a death is being handled ({@link #read} then answers Forge's level of it). */
+    static boolean active() {
+        return CURRENT.get() != null || LAZY.get() != null;
+    }
+
     /** A handler that read {@code read} answered {@code answer}. */
     public static void answer(int read, int answer) {
         death().delta += answer - read;

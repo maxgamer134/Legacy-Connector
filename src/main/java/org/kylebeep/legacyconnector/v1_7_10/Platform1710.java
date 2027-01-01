@@ -73,6 +73,22 @@ public final class Platform1710 implements LegacyPlatform {
     /** The construction event has yet to reach what listens on FML's bus for the base event. */
     private boolean constructionUnfinished;
 
+    /**
+     * The later phases tell the id tables a mod's version from its main class ({@code LegacyLifecycle.phase}), which the construction only finds. A 1.6.4 mod that
+     * makes its biomes in its constructor was taken for a 1.7.10 one then: ids 23 to 39, free in 1.6.4, replaced vanilla biomes instead of adding new ones (#847).
+     */
+    static void knowVersion(LegacyModRecord mod, ClassLoader loader) {
+        if (!mod.version.equals("1.6.4") && !mod.version.equals("1.5.2") && !mod.version.equals("1.4.7")) return;
+        Class<?> main;
+        try {
+            main = Class.forName(mod.mainClassName, false, loader);
+        } catch (ClassNotFoundException | LinkageError e) {
+            return; // the construction reports it
+        }
+        if (LegacyMods.isPre13(mod)) legacyconnector.v1_6_4.net.minecraft.util.Ids.markSource("1.2.5", main.getClassLoader(), main);
+        legacyconnector.v1_6_4.net.minecraft.util.Ids.register(mod.version, main.getClassLoader(), main);
+    }
+
     @Override
     public void construct(LegacyModRecord mod) throws Exception {
         legacyconnector.v1_7_10.cpw.mods.fml.common.Loader.mcc$setState(legacyconnector.v1_7_10.cpw.mods.fml.common.LoaderState.CONSTRUCTING);
@@ -89,6 +105,7 @@ public final class Platform1710 implements LegacyPlatform {
             coreModPhase("construct");
         }
         legacyconnector.v1_7_10.cpw.mods.fml.common.Loader.mcc$loadApiPackages(loader);
+        knowVersion(mod, loader);
         // FML's Scala adapter: an `object` mod is the singleton Foo$.MODULE$, and its handlers live on Foo$.
         Class<?> scalaModule = null;
         try {
@@ -711,6 +728,12 @@ public final class Platform1710 implements LegacyPlatform {
     @Override
     public void loaded() {
         org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyBiomeClimate.readAhead();
+        legacyconnector.v1_7_10.net.minecraft.init.Blocks.fire.mcc$takeHeldOdds();
+        // their field is filled lazily, and a mod may read it by reflection
+        for (var stem : new legacyconnector.v1_7_10.net.minecraft.block.Block[] {legacyconnector.v1_7_10.net.minecraft.init.Blocks.pumpkin_stem,
+                legacyconnector.v1_7_10.net.minecraft.init.Blocks.melon_stem}) {
+            if (stem instanceof legacyconnector.v1_7_10.net.minecraft.block.BlockStem s) s.mcc$fruit();
+        }
     }
 
     @Override

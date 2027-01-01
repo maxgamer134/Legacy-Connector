@@ -131,6 +131,16 @@ public final class EnergyCompat {
 
     // ---- units
 
+    /** {@code EnergyConversionHelper.feConversion()}. */
+    public static IEnergyConversion feConversion() {
+        return mekanism.api.energy.IEnergyConversionHelper.INSTANCE.feConversion();
+    }
+
+    /** {@code EnergyConversionHelper.jouleConversion()}. */
+    public static IEnergyConversion jouleConversion() {
+        return mekanism.api.energy.IEnergyConversionHelper.INSTANCE.jouleConversion();
+    }
+
     private static FloatingLong rate(IEnergyConversion unit) {
         return FloatingLong.createConst(unit.getConversion());
     }

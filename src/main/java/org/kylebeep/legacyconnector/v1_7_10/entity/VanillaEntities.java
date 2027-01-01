@@ -51,6 +51,10 @@ public final class VanillaEntities {
         put("projectile.EntityArrow", () -> EntityType.ARROW);
         put("projectile.EntitySnowball", () -> EntityType.SNOWBALL);
         put("projectile.EntityEgg", () -> EntityType.EGG);
+        put("projectile.EntitySmallFireball", () -> EntityType.SMALL_FIREBALL);
+        put("projectile.EntityLargeFireball", () -> EntityType.FIREBALL);
+        put("projectile.EntityWitherSkull", () -> EntityType.WITHER_SKULL);
+        put("projectile.EntityPotion", () -> EntityType.POTION);
         put("item.EntityEnderPearl", () -> EntityType.ENDER_PEARL);
         put("item.EntityExpBottle", () -> EntityType.EXPERIENCE_BOTTLE);
         put("item.EntityEnderCrystal", () -> EntityType.END_CRYSTAL);
@@ -60,6 +64,8 @@ public final class VanillaEntities {
         put("item.EntityItemFrame", () -> EntityType.ITEM_FRAME);
         put("item.EntityPainting", () -> EntityType.PAINTING);
         put("item.EntityFallingBlock", () -> EntityType.FALLING_BLOCK);
+        put("item.EntityBoat", () -> EntityType.BOAT);
+        put("item.EntityTNTPrimed", () -> EntityType.TNT);
         put("item.EntityMinecartEmpty", () -> EntityType.MINECART);
         put("item.EntityMinecartChest", () -> EntityType.CHEST_MINECART);
         put("item.EntityMinecartFurnace", () -> EntityType.FURNACE_MINECART);

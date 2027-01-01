@@ -42,10 +42,7 @@ public abstract class EntityMinecartContainer extends EntityMinecart implements 
     @Override
     public ItemStack decrStackSize(int slot, int amount) {
         var container = mcc$container();
-        if (container != null) {
-            var taken = container.removeItem(slot, amount);
-            return taken.isEmpty() ? null : ItemStack.mcc$wrap(taken);
-        }
+        if (container != null) return ItemStack.mcc$take(container, slot, amount);
         ItemStack stack = minecartContainerItems[slot];
         if (stack == null) return null;
         if (stack.mcc$count() <= amount) {

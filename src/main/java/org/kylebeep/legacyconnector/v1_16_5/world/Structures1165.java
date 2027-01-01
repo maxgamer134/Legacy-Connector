@@ -488,6 +488,12 @@ public final class Structures1165 {
         return values.length == 6 ? new BoundingBox(values[0], values[1], values[2], values[3], values[4], values[5]) : box();
     }
 
+    /** 1.16 {@code piece.createTag()}: 1.17 gave it the level's registries and templates, which 1.16 took from the running game. */
+    public static net.minecraft.nbt.CompoundTag createTag(StructurePiece piece) {
+        net.minecraft.server.MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        return piece.createTag(server == null ? null : net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext.fromLevel(server.overworld()));
+    }
+
     /** 1.16 {@code box.createTag()}: the six bounds as an int array tag. */
     public static net.minecraft.nbt.IntArrayTag createTag(BoundingBox box) {
         return new net.minecraft.nbt.IntArrayTag(new int[] {box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ()});

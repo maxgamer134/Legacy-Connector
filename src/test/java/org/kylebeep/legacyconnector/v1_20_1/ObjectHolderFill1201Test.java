@@ -9,17 +9,26 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.SharedConstants;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.syncher.EntityDataSerializer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.entity.decoration.PaintingVariant;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.kylebeep.legacyconnector.v1_15_2.migrate.LegacyStructures1152;
 import org.kylebeep.legacyconnector.v1_16_5.migrate.SurfaceBuilder1165;
 import org.kylebeep.legacyconnector.v1_16_5.world.SurfaceBuilders1165;
+import org.kylebeep.legacyconnector.v1_17_1.world.structure.StructureFeature1171;
 import org.kylebeep.legacyconnector.v1_18_2.migrate.RegistryNames1182;
+import org.kylebeep.legacyconnector.v1_18_2.world.structure.StructureFeature1182;
 import org.kylebeep.legacyconnector.v1_19_2.migrate.BuiltinRegistries1192;
+import org.kylebeep.legacyconnector.v1_20_1.migrate.MiscCompat;
 
 /** What Forge put into a mod's {@code @ObjectHolder} fields of biomes, paintings and surface builders, whose registries 1.21.1 lacks or fills from data. */
 class ObjectHolderFill1201Test {
@@ -28,6 +37,10 @@ class ObjectHolderFill1201Test {
         public static Biome marsh, unknown, mountains, plains, renamed, later, laterOwn;
         public static PaintingVariant kebab, noPainting, ownPainting, eventPainting, failing;
         public static SurfaceBuilder1165 vanillaBuilder, ownBuilder, noBuilder;
+        public static EntityDataSerializer<?> serializer, noSerializer;
+        public static StructureFeature1182<?> temple, noStructure;
+        public static StructureFeature1171<?> well;
+        public static Feature<?> plainFeature, wellAsFeature;
     }
 
     private static Biome own;
@@ -43,7 +56,7 @@ class ObjectHolderFill1201Test {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
         assertNull(ObjectHolders1201.biome(vanilla("plains"), "1.16.5"), "the game's biomes wait for the biome event");
-        own = (Biome) BuiltinRegistries1192.vanillaValue(Registries.BIOME, vanilla("swamp"));
+        own = org.kylebeep.legacyconnector.v1_19_2.migrate.Biomes1192.overworldJungle(); // a biome of its own: one object has one name in a registry
         assertTrue(BuiltinRegistries1192.registerData(Registries.BIOME, id("marsh"), own));
         ObjectHolders1201.afterBiomes();
     }
@@ -137,5 +150,46 @@ class ObjectHolderFill1201Test {
         net.minecraft.core.Registry.register(SurfaceBuilders1165.own(), id("mine"), mine);
         assertTrue(fill("ownBuilder", "", id("mine"), "1.16.5"));
         assertSame(mine, Holders.ownBuilder);
+    }
+
+    /** Forge's {@code DataSerializerEntry}: an entity class asks the field for its serializer when it is first used. */
+    @Test
+    void anEntityDataSerializerIsFilled() throws Exception {
+        EntityDataSerializer<Integer> own = EntityDataSerializer.forValueType(net.minecraft.network.codec.ByteBufCodecs.VAR_INT);
+        assertFalse(fill("serializer", "", id("owner"), "1.17.1"), "not registered yet");
+        MiscCompat.registerLate(NeoForgeRegistries.ENTITY_DATA_SERIALIZERS, id("owner"), own);
+        assertTrue(fill("serializer", "", id("owner"), "1.17.1"));
+        assertSame(own, Holders.serializer);
+        assertFalse(fill("noSerializer", "", id("nothing"), "1.17.1"));
+        assertNull(Holders.noSerializer);
+    }
+
+    /** Structures had a registry of their own from Forge 36 to 40, though their class is a feature's here. */
+    @Test
+    void aStructureIsFilledFromTheStructureTypes() throws Exception {
+        var own = new StructureFeature1182<>(NoneFeatureConfiguration.CODEC, context -> java.util.Optional.empty());
+        MiscCompat.registerLate(BuiltInRegistries.STRUCTURE_TYPE, id("temple"), own);
+        assertTrue(fill("temple", "", id("temple"), "1.18.2"));
+        assertSame(own, Holders.temple);
+        assertFalse(fill("noStructure", "", id("nothing"), "1.18.2"));
+        assertNull(Holders.noStructure);
+    }
+
+    /** Up to Forge 31 a structure was registered as a feature, and its holder was filled after the features' event. */
+    @Test
+    void aStructureFiledAsAFeatureIsFilledToo() throws Exception {
+        StructureFeature1171<NoneFeatureConfiguration> own = new StructureFeature1171<>(NoneFeatureConfiguration.CODEC) {
+            @Override
+            public org.kylebeep.legacyconnector.v1_17_1.world.structure.StructureStartFactory1171<NoneFeatureConfiguration> getStartFactory() {
+                return null;
+            }
+        };
+        MiscCompat.registerLate(BuiltInRegistries.FEATURE, id("well"), (Feature<?>) LegacyStructures1152.entry(Registries.FEATURE, own));
+        assertTrue(fill("well", "", id("well"), "1.15.2"));
+        assertSame(own, Holders.well);
+        assertTrue(fill("wellAsFeature", "", id("well"), "1.15.2"));
+        assertSame(own, Holders.wellAsFeature);
+        assertTrue(fill("plainFeature", "", vanilla("tree"), "1.15.2"));
+        assertSame(Feature.TREE, Holders.plainFeature);
     }
 }

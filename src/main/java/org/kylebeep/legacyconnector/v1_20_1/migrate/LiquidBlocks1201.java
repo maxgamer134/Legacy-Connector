@@ -5,8 +5,10 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.function.Supplier;
+import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.material.FlowingFluid;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -16,10 +18,13 @@ import org.slf4j.LoggerFactory;
  * and builds its fluid states in the constructor. A supplier that answers when the block is built gives its fluid at once (1.20.1 and 1.19.2: fluids
  * register before blocks). One that does not (Forge 40 fired the block event first, so a 1.18.2 mod's fluid does not exist yet) builds the block on a
  * placeholder fluid; the supplier is held and the real fluid and its states are written into the block once it answers (the next register event).
+ * <p>
+ * Buckets are the same: Forge 1.14.4 to 1.20.1's {@code BucketItem(Supplier, Properties)} kept the supplier and asked it when the bucket was used, so a mod
+ * may build its bucket in its own constructor, long before any fluid is registered.
  */
 public final class LiquidBlocks1201 {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/Forge1201");
-    /** The supplier whose fluid was not there, between {@link #fluidOf} and the end of the {@code LiquidBlock} constructor it feeds. */
+    /** The supplier whose fluid was not there, between {@link #fluidOf} or {@link #bucketFluid} and the end of the constructor it feeds. */
     private static final ThreadLocal<Supplier<?>> UNRESOLVED = new ThreadLocal<>();
     private static final List<Object[]> PENDING = new ArrayList<>();
 
@@ -34,6 +39,11 @@ public final class LiquidBlocks1201 {
             return net.minecraft.world.level.material.Fluids.WATER;
         }
         return resolveReadyOr(fluid, LiquidBlocks1201::ready, () -> net.minecraft.world.level.material.Fluids.WATER);
+    }
+
+    /** The argument of {@code new BucketItem(Supplier, Properties)} (stage D row, through {@code EntityCompat.bucketFluid}) and of a mob bucket. */
+    public static Fluid bucketFluid(Supplier<? extends Fluid> fluid) {
+        return LiquidBlocks1201.<Fluid>resolveOr(fluid, () -> net.minecraft.world.level.material.Fluids.WATER);
     }
 
     private static boolean fluidsPending() {
@@ -77,10 +87,10 @@ public final class LiquidBlocks1201 {
         return s;
     }
 
-    /** End of a {@code LiquidBlock} constructor (mixin): a block built on the placeholder waits for its fluid. */
-    public static void constructed(LiquidBlock block) {
+    /** End of a {@code LiquidBlock} or {@code BucketItem} constructor (mixins): one built on the placeholder waits for its fluid. */
+    public static void constructed(Object made) {
         Supplier<?> supplier = takeUnresolved();
-        if (supplier != null) hold(block, supplier);
+        if (supplier != null) await(made, supplier);
     }
 
     /**
@@ -88,10 +98,13 @@ public final class LiquidBlocks1201 {
      * A library builds its liquid blocks on water and writes the supplier afterwards.
      */
     public static void hold(LiquidBlock block, Supplier<?> supplier) {
-        if (supplier == null) return;
+        if (supplier != null) await(block, supplier);
+    }
+
+    private static void await(Object made, Supplier<?> supplier) {
         synchronized (PENDING) {
-            PENDING.removeIf(p -> p[0] == block);
-            PENDING.add(new Object[] {block, supplier});
+            PENDING.removeIf(p -> p[0] == made);
+            PENDING.add(new Object[] {made, supplier});
         }
     }
 
@@ -103,7 +116,7 @@ public final class LiquidBlocks1201 {
         return () -> block.fluid;
     }
 
-    /** Writes the fluid of every waiting block whose supplier answers now; the others wait for the next call. */
+    /** Writes the fluid of every waiting block and bucket whose supplier answers now; the others wait for the next call. */
     public static void resolvePending() {
         if (fluidsPending()) return;
         List<Object[]> todo;
@@ -119,17 +132,29 @@ public final class LiquidBlocks1201 {
             } catch (RuntimeException | LinkageError e) {
                 continue; // not registered yet
             }
-            if (!(fluid instanceof FlowingFluid flowing) || !ready(flowing)) continue;
             try {
-                setFluid((LiquidBlock) p[0], flowing);
+                if (p[0] instanceof BucketItem bucket) {
+                    if (!(fluid instanceof Fluid f)) continue;
+                    setContent(bucket, f);
+                } else {
+                    if (!(fluid instanceof FlowingFluid flowing) || !ready(flowing)) continue;
+                    setFluid((LiquidBlock) p[0], flowing);
+                }
             } catch (ReflectiveOperationException | RuntimeException e) {
-                LOG.warn("Liquid block {}: its fluid could not be set: {}", p[0], e.toString());
+                LOG.warn("{}: its fluid could not be set: {}", p[0], e.toString());
             }
             done.add(p);
         }
         synchronized (PENDING) {
             for (Iterator<Object[]> it = PENDING.iterator(); it.hasNext(); ) if (done.contains(it.next())) it.remove();
         }
+    }
+
+    /** The only thing the 1.21.1 constructor of a bucket does with its fluid. */
+    static void setContent(BucketItem bucket, Fluid fluid) throws ReflectiveOperationException {
+        Field f = BucketItem.class.getDeclaredField("content");
+        f.setAccessible(true);
+        f.set(bucket, fluid);
     }
 
     /** What the 1.21.1 constructor does with its fluid: the field and the source, flowing and falling states. */

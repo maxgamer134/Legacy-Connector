@@ -224,7 +224,7 @@ public final class CreativeTabBridge1122 {
         return stack.getItem().builtInRegistryHolder().isBound();
     }
 
-    static ResourceKey<CreativeModeTab> vanillaKey(String label) {
+    public static ResourceKey<CreativeModeTab> vanillaKey(String label) {
         return switch (label) {
             case "buildingBlocks" -> CreativeModeTabs.BUILDING_BLOCKS;
             case "decorations" -> CreativeModeTabs.FUNCTIONAL_BLOCKS;

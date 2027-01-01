@@ -20,6 +20,18 @@ public final class BakeTextures {
 
     /** Runs a legacy handler of the bake event (LoadGuard1201 calls this with the event by class name, so common code never loads client classes). */
     public static void during(Object event, Runnable handler) {
+        if (event instanceof ModelEvent.BakingCompleted completed) {
+            // the atlases are installed by now, only the bakery is missing
+            net.minecraft.client.resources.model.ModelBakery outer = BAKERY.get();
+            BAKERY.set(completed.getModelBakery());
+            try {
+                handler.run();
+            } finally {
+                if (outer == null) BAKERY.remove();
+                else BAKERY.set(outer);
+            }
+            return;
+        }
         Function<Material, TextureAtlasSprite> previous = CURRENT.get();
         net.minecraft.client.resources.model.ModelBakery outer = BAKERY.get();
         CURRENT.set(((ModelEvent.ModifyBakingResult) event).getTextureGetter());

@@ -211,6 +211,24 @@ public final class BiomeTerrain1165 {
         return surfaceOfId(Biomes1165.idOf(biome));
     }
 
+    /** Biomes of the game younger than 1.16, for which no 1.16 surface is known. */
+    private static final java.util.Set<String> YOUNGER = java.util.Set.of("meadow", "cherry_grove", "grove", "snowy_slopes", "jagged_peaks", "frozen_peaks", "stony_peaks",
+            "lush_caves", "dripstone_caves", "deep_dark", "mangrove_swamp");
+
+    /** 1.16's top block of a biome ({@code biome.getGenerationSettings().getSurfaceBuilderConfig().getTopMaterial()}), null for a biome 1.16 did not have. */
+    public static net.minecraft.world.level.block.state.BlockState topOf(Biome biome) {
+        return resolve(BUILT_SURFACE.get(biome)) instanceof ConfiguredSurfaceBuilder1165 built ? top(built) : topOfId(Biomes1165.idOf(biome));
+    }
+
+    public static net.minecraft.world.level.block.state.BlockState topOfId(String id) {
+        if (id == null || surface(id) == null && (!id.startsWith("minecraft:") || YOUNGER.contains(id.substring(10)))) return null;
+        return top(surfaceOfId(id));
+    }
+
+    private static net.minecraft.world.level.block.state.BlockState top(ConfiguredSurfaceBuilder1165 surface) {
+        return surface.config == null ? null : surface.config.getTopMaterial();
+    }
+
     /** The surface builder of the biome {@code id} (see {@link #surfaceOf(Biome)}). */
     public static ConfiguredSurfaceBuilder1165 surfaceOfId(String id) {
         if (id != null && surface(id) instanceof ConfiguredSurfaceBuilder1165 configured) return configured;

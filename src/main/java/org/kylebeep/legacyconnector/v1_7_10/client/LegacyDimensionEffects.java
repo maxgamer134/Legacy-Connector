@@ -27,6 +27,12 @@ import org.slf4j.LoggerFactory;
 public final class LegacyDimensionEffects extends DimensionSpecialEffects {
     private static final Logger LOG = LoggerFactory.getLogger("LegacyConnector/Dimensions");
     private static final Set<String> FAILED = ConcurrentHashMap.newKeySet();
+
+    /** Another world has other data for its dimensions: what failed in the last one gets a try of its own. */
+    public static void connected() {
+        FAILED.clear();
+    }
+
     private static final Set<String> REPORTED = ConcurrentHashMap.newKeySet();
 
     public LegacyDimensionEffects() {
@@ -323,6 +329,7 @@ public final class LegacyDimensionEffects extends DimensionSpecialEffects {
             handler.render(partialTick, (WorldClient) World.mcc$wrap(level), legacyconnector.v1_7_10.net.minecraft.client.Minecraft.getMinecraft());
             return true;
         } catch (RuntimeException | LinkageError e) {
+            RenderContext.failed();
             fail(p, what, e);
             return false;
         } finally {

@@ -173,11 +173,11 @@ class BoneMealFlowersTest {
         legacyconnector.v1_7_10.net.minecraft.item.ItemDye.applyBonemeal(null, world, 0, 63, 0, null);
         assertEquals(List.of(true, false), known.subList(0, 2), "1.7.10");
         known.clear();
-        var grow = legacyconnector.v1_12_2.net.minecraft.item.ItemDye.class.getDeclaredMethod("grow", legacyconnector.v1_12_2.net.minecraft.item.ItemStack.class,
-                net.minecraft.world.level.Level.class, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.class, net.minecraft.world.entity.player.Player.class);
+        var grow = legacyconnector.v1_12_2.net.minecraft.item.ItemDye.class.getDeclaredMethod("mcc$grow", legacyconnector.v1_12_2.net.minecraft.item.ItemStack.class,
+                net.minecraft.world.level.Level.class, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.class, net.minecraft.world.entity.player.Player.class, legacyconnector.v1_12_2.net.minecraft.util.EnumHand.class);
         grow.setAccessible(true);
         grow.invoke(null, new legacyconnector.v1_12_2.net.minecraft.item.ItemStack(legacyconnector.v1_12_2.net.minecraft.init.Items.DYE, 1, 15), level,
-                new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(0, 63, 0), null);
+                new legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos(0, 63, 0), null, null);
         assertEquals(List.of(true, false), known.subList(0, 2), "1.12.2");
         known.clear();
         net.minecraft.world.item.BoneMealItem.applyBonemeal(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BONE_MEAL), level, at, null);

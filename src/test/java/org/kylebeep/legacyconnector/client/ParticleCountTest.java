@@ -14,7 +14,10 @@ import org.kylebeep.legacyconnector.Allocated;
 import org.kylebeep.legacyconnector.GameForTests;
 import org.kylebeep.legacyconnector.RunningGame;
 
-/** getStatistics of the old particle managers counted every particle; the game's own are drawn by the modern one now. */
+/**
+ * getStatistics of the game's old particle manager counted every particle; the game's own are drawn by the modern one now. Each is counted once, and a manager
+ * that a mod makes for itself counts its own only.
+ */
 class ParticleCountTest {
     @Test
     void theGamesParticlesAreCounted() throws ReflectiveOperationException {
@@ -26,8 +29,17 @@ class ParticleCountTest {
         var renderer1710 = new legacyconnector.v1_7_10.net.minecraft.client.particle.EffectRenderer(null, null);
         try (var game = new RunningGame()) {
             Allocated.set(game.minecraft, Minecraft.class, "particleEngine", engine);
-            assertEquals("3", manager1122.getStatistics());
-            assertEquals("3", renderer1710.getStatistics());
+            assertEquals("0", manager1122.getStatistics(), "a mod's own manager holds none of them");
+            assertEquals("0", renderer1710.getStatistics(), "a mod's own renderer holds none of them");
+            var game1122 = legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft();
+            var before = game1122.effectRenderer;
+            Allocated.set(game1122, legacyconnector.v1_12_2.net.minecraft.client.Minecraft.class, "effectRenderer", manager1122);
+            try {
+                assertEquals("3", manager1122.getStatistics());
+            } finally {
+                Allocated.set(game1122, legacyconnector.v1_12_2.net.minecraft.client.Minecraft.class, "effectRenderer", before);
+            }
+            assertEquals("3", legacyconnector.v1_7_10.net.minecraft.client.Minecraft.getMinecraft().effectRenderer.getStatistics());
         }
     }
 }

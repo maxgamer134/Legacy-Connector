@@ -46,6 +46,15 @@ class ModsTomlTest {
     }
 
     @Test
+    void aDependencyOfTheOtherSideIsNotMandatoryHere() {
+        String toml = "[[dependencies.m]]\nmodId = \"ui\"\nmandatory = true\nside = 'CLIENT'\n[[dependencies.m]]\nmodId = \"data\"\ntype = \"required\"\nside = \"SERVER\"\n"
+                + "[[dependencies.m]]\nmodId = \"base\"\nmandatory = true\nside = \"BOTH\"\n";
+        assertEquals(Map.of("ui", true, "data", false, "base", true), ModsToml.dependencies(toml, true));
+        assertEquals(Map.of("ui", false, "data", true, "base", true), ModsToml.dependencies(toml, false));
+        assertEquals(Map.of("ui", true, "data", true, "base", true), ModsToml.dependencies(toml));
+    }
+
+    @Test
     void allIdsSkipCommentedOutKeysAndStringBodies() {
         assertEquals(List.of("citadel", "second", "neoforge", "jade", "forgeish"), ModsToml.allModIds(TOML));
     }

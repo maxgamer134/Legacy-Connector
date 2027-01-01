@@ -78,6 +78,33 @@ public class WorldGenMinable extends WorldGenerator {
         return org.kylebeep.legacyconnector.core.worldgen.OreSpread.vein(x, y, z, () -> mcc$vein(world, rand, x, y, z));
     }
 
+    /** This generator's ore for the part of a vein whose chunk is not read yet. */
+    private record Late(Block ore, int meta, Block target) implements org.kylebeep.legacyconnector.core.worldgen.LateVeins.Ore {
+        @Override
+        public void place(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos pos) {
+            World world = World.mcc$wrap(level);
+            int x = pos.getX(), y = pos.getY(), z = pos.getZ();
+            Block existing = world.getBlock(x, y, z);
+            if (existing != null && existing.isReplaceableOreGen(world, x, y, z, target)) world.setBlock(x, y, z, ore, meta, 2);
+        }
+
+        @Override
+        public net.minecraft.nbt.CompoundTag save() {
+            var tag = new net.minecraft.nbt.CompoundTag();
+            tag.putString("game", "1.7.10");
+            tag.putString("block", String.valueOf(Block.blockRegistry.getNameForObject(ore)));
+            tag.putInt("meta", meta);
+            tag.putString("into", String.valueOf(Block.blockRegistry.getNameForObject(target)));
+            return tag;
+        }
+    }
+
+    /** What {@link Late#save} wrote, or null when one of the blocks is gone with its mod. */
+    public static org.kylebeep.legacyconnector.core.worldgen.LateVeins.Ore mcc$late(net.minecraft.nbt.CompoundTag tag) {
+        Block ore = Block.getBlockFromName(tag.getString("block")), into = Block.getBlockFromName(tag.getString("into"));
+        return ore == null || into == null ? null : new Late(ore, tag.getInt("meta"), into);
+    }
+
     private boolean mcc$vein(World world, Random rand, int x, int y, int z) {
         Block ore = field_150519_a, target = field_150518_c;
         float f = rand.nextFloat() * (float) Math.PI;
@@ -106,7 +133,13 @@ public class WorldGenMinable extends WorldGenerator {
             }
             return true;
         }
+        var late = org.kylebeep.legacyconnector.core.LegacyTickTurns.running() && world.mcc$level() instanceof net.minecraft.server.level.ServerLevel live ? live : null;
+        Late waiting = late == null ? null : new Late(ore, mineableBlockMeta, target);
         mcc$places(d0, d1, d2, d3, d4, d5, l -> rand.nextDouble(), (i, j, k) -> {
+            if (late != null && org.kylebeep.legacyconnector.core.worldgen.LateVeins.waits(late, i >> 4, k >> 4)) {
+                org.kylebeep.legacyconnector.core.worldgen.LateVeins.add(late, new net.minecraft.core.BlockPos(i, j, k), waiting);
+                return;
+            }
             Block existing = world.getBlock(i, j, k);
             if (existing != null && existing.isReplaceableOreGen(world, i, j, k, target)) world.setBlock(i, j, k, ore, mineableBlockMeta, 2);
         });

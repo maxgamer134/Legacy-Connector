@@ -37,9 +37,9 @@ public class SPacketServerDifficulty implements Packet<INetHandlerPlayClient> {
         buf.writeByte(difficulty.getDifficultyId());
     }
 
-    /** Handled by the modern client as the modern packet. */
     @Override
     public void processPacket(INetHandlerPlayClient handler) {
+        handler.handleServerDifficulty(this);
     }
 
     @Override

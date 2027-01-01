@@ -37,7 +37,8 @@ public abstract class LootEntry {
         @Override
         public LootEntry deserialize(com.google.gson.JsonElement element, java.lang.reflect.Type type, com.google.gson.JsonDeserializationContext context) {
             var json = element.getAsJsonObject();
-            String kind = json.has("type") ? json.get("type").getAsString() : "item";
+            // today's game writes its types with their namespace; 1.12's functions, conditions and properties are ResourceLocations and always took both forms
+            String kind = json.has("type") ? org.apache.commons.lang3.StringUtils.removeStart(json.get("type").getAsString(), "minecraft:") : "item";
             int weight = json.has("weight") ? json.get("weight").getAsInt() : 1;
             int quality = json.has("quality") ? json.get("quality").getAsInt() : 0;
             // the entry's conditions and (for items) functions: without them every entry dropped every time as the plain item

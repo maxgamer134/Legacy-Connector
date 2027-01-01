@@ -31,4 +31,15 @@ class TooltipStyle1165Test {
         assertSame(components, TooltipStyle1165.gathered(components));
         assertSame(components, TooltipStyle1165.components(components));
     }
+
+    /** The place a listener gave the tooltip is where the later events say it is: the event is known although its list is a view. */
+    @Test
+    void theEventOfATooltipIsFoundByItsParts() {
+        org.kylebeep.legacyconnector.GameForTests.boot();
+        List<ClientTooltipComponent> parts = new java.util.ArrayList<>(List.of(line(), line()));
+        var pre = new net.neoforged.neoforge.client.event.RenderTooltipEvent.Pre(net.minecraft.world.item.ItemStack.EMPTY, null, 1, 2, 300, 200, null, parts, null);
+        assertTrue(Tooltips1165.of(pre, parts));
+        assertFalse(Tooltips1165.of(pre, List.of(line())));
+        assertFalse(Tooltips1165.of(null, parts));
+    }
 }

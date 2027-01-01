@@ -46,9 +46,9 @@ public class SPacketChat implements Packet<INetHandlerPlayClient> {
         buf.writeByte(type.getId());
     }
 
-    /** Handled by the modern client as the modern packet. */
     @Override
     public void processPacket(INetHandlerPlayClient handler) {
+        handler.handleChat(this);
     }
 
     @Override

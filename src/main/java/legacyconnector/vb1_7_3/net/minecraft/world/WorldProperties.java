@@ -19,6 +19,8 @@ public final class WorldProperties {
     private legacyconnector.vb1_7_3.net.minecraft.nbt.NbtCompound playerNbt;
 
     public WorldProperties(World world){this.world=java.util.Objects.requireNonNull(world);}
+    /** Mods read the name's field itself (a file for each world): it holds the name of the level once the world has one. */
+    void mcc$named(){name=getName();}
     /** Beta's {@code WorldInfo(seed, name)} of a world without a native level. */
     WorldProperties(World world,long seed,String name){this(world);this.seed=seed;setName(name);}
     /** Beta's copy constructor: {@code world} starts with the values {@code from} has now. */
