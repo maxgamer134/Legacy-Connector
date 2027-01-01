@@ -1,0 +1,49 @@
+package org.kylebeep.legacyconnector.mixinplugin.late;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.MethodInsnNode;
+
+/** The places in the game where 1.12.2 mods are asked, with the real Mixin: the method of the game calls the layer's. */
+class AskedInTheGame1122MixinTest {
+    @TempDir
+    Path dir;
+
+    private ClassNode applied(String mixin, String target) throws Exception {
+        Path root = FakePlayers1201MixinTest.root(dir), made = dir.resolve(mixin + ".class");
+        try (var in = FixtureMixinService.class.getResourceAsStream("/legacyconnector.mixins.json")) {
+            assertTrue(new String(in.readAllBytes(), StandardCharsets.UTF_8).contains('"' + mixin + '"'), mixin + " is not listed");
+        }
+        Files.writeString(root.resolve("asked.json"), "{\"package\":\"org.kylebeep.legacyconnector.mixin\",\"compatibilityLevel\":\"JAVA_21\",\"mixins\":[\"" + mixin + "\"]}");
+        FakePlayers1201MixinTest.run(dir, "apply-" + mixin, root, "-Dmixin.service=" + FixtureMixinService.class.getName(), GameMixinRun.class.getName(),
+                made.toString(), "asked.json", target);
+        var node = new ClassNode();
+        new ClassReader(Files.readAllBytes(made)).accept(node, 0);
+        return node;
+    }
+
+    private static long calls(ClassNode node, String method) {
+        return node.methods.stream().filter(m -> m.name.equals(method)).flatMap(m -> java.util.stream.StreamSupport.stream(m.instructions.spliterator(), false))
+                .filter(i -> i instanceof MethodInsnNode call && call.name.contains("legacyconnector$")).count();
+    }
+
+    @Test
+    void thePotionWhoseNameAModTook() throws Exception {
+        var potion = applied("PotionEffectsTaken1122Mixin", "net.minecraft.world.item.alchemy.Potion");
+        assertEquals(1, calls(potion, "getEffects"));
+        assertEquals(1, calls(potion, "hasInstantEffects"));
+    }
+
+    @Test
+    void theNeighbourOfAFluid() throws Exception {
+        assertEquals(1, calls(applied("LiquidFaceAsked1122Mixin", "net.minecraft.client.renderer.block.LiquidBlockRenderer"), "isFaceOccludedByNeighbor"));
+    }
+}

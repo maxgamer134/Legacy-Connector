@@ -141,6 +141,25 @@ class ModPotionTypes1122Test {
         assertEquals("minecraft:typetest_unowned", Stacks1122.fromModern(bottle).getTagCompound().getString("Potion"));
     }
 
+    /** Forge's registry let a later type take the name of one of the game's; the game then read that type's effects. */
+    @Test
+    void aTypeThatTakesANameOfTheGames() {
+        var potion = net.minecraft.world.item.alchemy.Potions.STRONG_LEAPING.value();
+        assertNull(org.kylebeep.legacyconnector.v1_12_2.entity.PotionTypes1122.taken(potion));
+        Potion own = effect("taken", true);
+        PotionType type = type("minecraft", "strong_leaping", new PotionType("leaping", new PotionEffect(own, 40, 3)));
+        Potion2 answers = new Potion2(org.kylebeep.legacyconnector.v1_12_2.entity.PotionTypes1122.taken(potion));
+        assertEquals(1, answers.potion.getEffects().size());
+        assertEquals(own.mcc$modern(), answers.potion.getEffects().get(0).getEffect());
+        assertEquals(40, answers.potion.getEffects().get(0).getDuration());
+        assertTrue(answers.potion.hasInstantEffects());
+        assertEquals(net.minecraft.world.item.alchemy.Potions.STRONG_LEAPING, type.mcc$modern(), "the bottle is the game's");
+        assertSame(type, PotionType.mcc$fromModern(type.mcc$modern()));
+        assertNull(org.kylebeep.legacyconnector.v1_12_2.entity.PotionTypes1122.taken(net.minecraft.world.item.alchemy.Potions.LEAPING.value()), "the others stay");
+    }
+
+    private record Potion2(net.minecraft.world.item.alchemy.Potion potion) {}
+
     /** A type registered before the effect it names has it as soon as the effect is one of the game. */
     @Test
     void theEffectMayComeLater() {

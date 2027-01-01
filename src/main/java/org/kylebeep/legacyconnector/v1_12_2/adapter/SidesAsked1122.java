@@ -46,6 +46,22 @@ public final class SidesAsked1122 {
         }
     }
 
+    /**
+     * Whether the block beside a fluid hides the fluid's face towards it, or null where the game decides: {@code BlockLiquid.shouldSideBeRendered} asked it as
+     * any block did, only the top of a fluid asked nobody.
+     */
+    public static Boolean hidesFluid(BlockGetter level, BlockPos pos, Direction face, BlockState neighbour) {
+        if (!any || face == Direction.UP) return null;
+        if (!(neighbour.getBlock() instanceof Legacy1122Block asked) || asked.mcc$core() == null || !asked.mcc$core().hidesSides()) return null;
+        try {
+            return asked.legacy().doesSideBlockRendering(StatesBridge1122.toLegacy(neighbour), WorldBridge1122.access(level),
+                    legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.mcc$of(pos.relative(face)), EnumFacing.mcc$of(face.getOpposite()));
+        } catch (RuntimeException | LinkageError e) {
+            LegacyCall.failed("doesSideBlockRendering", asked.legacy(), e, null);
+            return null;
+        }
+    }
+
     /** 1.12.2 asked the neighbour only when the block's box ends at that side of its place (the top of a lower slab is always drawn). */
     private static boolean reaches(BlockState state, BlockGetter level, BlockPos pos, Direction face) {
         var shape = state.getShape(level, pos);
