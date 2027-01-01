@@ -27,11 +27,14 @@ wait 40
 expect ^looks through the camera true true$ :: 'looks through the camera '+LCCAM()+' '+(LCSP().getCamera()!=LCSP())
 expect ^the player stays true true$ :: (function(){var s=LCSP(),c=mc.player;return 'the player stays '+(Math.abs(s.getZ()-0.5)<0.01&&Math.abs(s.getY()+60)<0.01)+' '+(Math.abs(c.getZ()-0.5)<0.01&&Math.abs(c.getY()+60)<0.01);})()
 shot camera-view1122-mounted
-js (function(){LCZ=mc.getCameraEntity().getClass();LCF=function(){var f=Java.type('net.minecraft.client.renderer.GameRenderer').class.getDeclaredField('fov');f.setAccessible(true);return f.getFloat(mc.gameRenderer);};LCF0=LCF();return LCF0;})()
-js mc.executeBlocking(function(){var v=Java.type('legacyconnector.v1_12_2.net.minecraft.client.Minecraft').getMinecraft().getRenderViewEntity();v.setZoomAmount(0.3);})
+js (function(){LCF=function(){var f=Java.type('net.minecraft.client.renderer.GameRenderer').class.getDeclaredField('fov');f.setAccessible(true);return f.getFloat(mc.gameRenderer);};LCF0=LCF();return LCF0;})()
+holdkey key.securitycraft.cameraZoomIn 20
 wait 20
 expect ^closer true$ :: 'closer '+(LCF()<LCF0-0.3)
 shot camera-view1122-zoomed
+js server.executeBlocking(function(){var P=Java.type('legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos'),I=Java.type('legacyconnector.v1_12_2.net.minecraft.item.Item'),S=Java.type('legacyconnector.v1_12_2.net.minecraft.item.ItemStack');var lens=new S(I.getByNameOrId('securitycraft:lens'));lens.getItem().setColor(lens,0xFF0000);var world=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122').wrap(LCSP()).world;world.getTileEntity(new P(0,-56,5)).getLensContainer().setInventorySlotContents(0,lens);})
+wait 30
+shot camera-view1122-tinted
 js mc.executeBlocking(function(){mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON);})
 holdkey key.togglePerspective 2
 wait 10
