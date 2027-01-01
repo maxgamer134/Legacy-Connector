@@ -1,0 +1,37 @@
+# Row 29, 1.12.2 (start O): Forge Multipart marks where the next cover goes, on a cover that is looked at.
+# Original (bytecode of ForgeMultipart 1.12.2-2.6.2.83): MicroblockEventHandler.drawBlockHighlight hands the event's target to
+# ItemMicroPartRenderer.renderHighlight when a microblock is held; on a placed cover of the same material MicroblockPlacement.apply casts the
+# target to PartRayTraceResult. MultipartEventHandler.drawBlockHighlight -> BlockMultipart.drawHighlight throws MatchError for a target that is
+# not a PartRayTraceResult. 1.12.2 handed on the object the block's collisionRayTrace made.
+# Control: 6fc5056a04 taken back (with 48951337e3, which builds on it): MARK is a plain RayTraceResult and the two handlers fail in the log.
+# judge: covers1122-marking: on the thin stone cover the preview of the thicker cover and its grid are drawn. In the control they are not.
+# The 1.12.2 cracks (920acf8dc0) are NOT asked here: no block of this mod set draws them through its tile entity's renderer.
+failures: all
+mods: 1.12.2 ForgeMultipart-1.12.2-2.6.2.83-universal
+mods: 1.12.2 CodeChickenLib-1.12.2-3.2.3.358-universal
+world: minecraft:flat
+wait 40
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /time set noon
+cmd /weather clear
+cmd /gamemode creative @s
+cmd /fill -4 148 -4 4 148 4 minecraft:stone
+cmd /fill -4 149 -4 4 153 4 minecraft:air
+cmd /clear @s
+cmd /tp @s 0.5 149 -0.5 0 58
+js mc.options.pauseOnLostFocus=false; mc.options.bobView().set(false); BP=Java.type('net.minecraft.core.BlockPos'); 'options'
+expect ^COVER minecraft:stone :: (function(){var r='';server.executeBlocking(function(){var R=Java.type('codechicken.microblock.MicroMaterialRegistry$').MODULE$,I=Java.type('codechicken.microblock.ItemMicroPart$').MODULE$,S=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122'),all=R.getIdMap(),name=null,seen='';for(var i=0;i<all.length;i++){var n=String(all[i]._1());if(/^minecraft:stone($|\[variant=stone\])/.test(n)){name=n;break;}if(i<8)seen+=' '+n;}if(name==null){r='NONE'+seen;return;}server.getPlayerList().getPlayers().get(0).getInventory().setItem(0,S.toModern(I.create(1,name)));r='COVER '+name;});return r;})()
+slot 0
+wait 20
+button 1 2
+wait 20
+expect ^TILE \S*TileMultipart\S* parts 1$ :: (function(){var r='';server.executeBlocking(function(){var t=server.overworld().getBlockEntity(new BP(0,149,0));t=t&&t.legacy?t.legacy():null;r='TILE '+(t?t.getClass().getName()+' parts '+t.partList().size():'none');});return r;})()
+cmd /tp @s 0.5 149 -0.5 0 56
+wait 20
+expect ^MARK codechicken\.multipart\.PartRayTraceResult 0, 149, 0 up$ :: (function(){var r='';mc.executeBlocking(function(){var M=Java.type('legacyconnector.v1_12_2.net.minecraft.client.Minecraft'),h=M.mcc$get$objectMouseOver(M.getMinecraft());r='MARK '+(h?h.getClass().getName():'none')+' '+mc.hitResult.getBlockPos().toShortString()+' '+mc.hitResult.getDirection();});return r;})()
+wait 20
+shot covers1122-marking
+logabsent event handler codechicken\.\S*EventHandler

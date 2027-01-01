@@ -1,0 +1,59 @@
+# Start P: 1.7.10 Forge Multipart and Project Red.
+# Row 29. Original (bytecode of ForgeMultipart 1.7.10-1.2.0.345): MicroblockEventHandler.drawBlockHighlight hands the target to
+# ItemMicroPartRenderer.renderHighlight; on a placed cover of the same material MicroblockPlacement reads ExtendedMOP.getData(target), a cast.
+# MultipartEventHandler.drawBlockHighlight -> BlockMultipart.reduceMOP casts the target to ExtendedMOP too. 1.7.10 handed on the object the
+# block's collisionRayTrace made. Control: 6fc5056a04 taken back (with 48951337e3): MARK is a plain MovingObjectPosition, the handlers fail.
+# judge: covers1710-marking: the preview of the thicker cover and its grid on the thin stone cover.
+# Row 21 (cf3f31ba31). No renderer of a mod that throws inside a display list was found, so the failure is made by hand in what the layer does
+# when one throws: its DrawGuard's before(), glNewList, then failed(). 1.7.10 itself is not the measure here: a list left open takes every later
+# draw. Control: cf3f31ba31 taken back: LIST ends "after true" and HOTBAR differs.
+# judge: covers1710-before and -after show the same nine cover icons in the hotbar.
+# Cost (row 21): FRAMES prints frames per second; not a check. Run the same scene on both builds and compare (ms per frame = 1000/fps).
+failures: all
+mods: 1.7.10 ForgeMultipart-1.7.10-1.2.0.345-universal
+mods: 1.7.10 CodeChickenCore-1.7.10-1.0.7.48-universal
+mods: 1.7.10 MrTJPCore-1.1.0.33-universal
+mods: 1.7.10 ProjectRed-1.7.10-4.7.0pre12.95-Base
+world: minecraft:flat
+wait 40
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /time set noon
+cmd /weather clear
+cmd /gamemode creative @s
+cmd /fill -4 148 -4 4 148 4 minecraft:stone
+cmd /fill -4 149 -4 4 153 4 minecraft:air
+cmd /clear @s
+cmd /tp @s 0.5 149 -0.5 0 58
+js mc.options.pauseOnLostFocus=false; mc.options.bobView().set(false); BP=Java.type('net.minecraft.core.BlockPos'); 'options'
+expect ^COVERS tile\.stone 9$ :: (function(){var r='';server.executeBlocking(function(){var R=Java.type('codechicken.microblock.MicroMaterialRegistry$').MODULE$,I=Java.type('codechicken.microblock.ItemMicroPart$').MODULE$,all=R.getIdMap(),names=[],i,n;for(i=0;i<all.length;i++){n=String(all[i]._1());if(n=='tile.stone')names.unshift(n);else names.push(n);}var inv=server.getPlayerList().getPlayers().get(0).getInventory();for(i=0;i<9&&i<names.length;i++)inv.setItem(i,I.create(1,names[i]).mcc$modern());r='COVERS '+names[0]+' '+i;});return r;})()
+slot 0
+wait 20
+button 1 2
+wait 20
+expect ^TILE \S*TileMultipart\S* parts 1$ :: (function(){var r='';server.executeBlocking(function(){var t=server.overworld().getBlockEntity(new BP(0,149,0));t=t&&t.legacy?t.legacy():null;r='TILE '+(t?t.getClass().getName()+' parts '+t.partList().size():'none');});return r;})()
+cmd /tp @s 0.5 149 -0.5 0 56
+wait 20
+expect ^MARK codechicken\.\S*ExtendedMOP 0, 149, 0 up$ :: (function(){var r='';mc.executeBlocking(function(){var M=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft'),h=M.mcc$get$objectMouseOver(M.getMinecraft());r='MARK '+(h?h.getClass().getName():'none')+' '+mc.hitResult.getBlockPos().toShortString()+' '+mc.hitResult.getDirection();});return r;})()
+wait 20
+shot covers1710-marking
+logabsent event handler codechicken\.\S*EventHandler
+# cost per frame, with the nine old item renderers of the hotbar and the hand drawn each frame
+js mc.options.framerateLimit().set(260); mc.options.enableVsync().set(false); 'uncapped'
+wait 200
+expect ^FRAMES \d+ :: 'FRAMES '+mc.getFps()
+wait 100
+expect ^FRAMES \d+ :: 'FRAMES '+mc.getFps()
+wait 100
+expect ^FRAMES \d+ :: 'FRAMES '+mc.getFps()
+# a failure inside a list: the hotbar's second to ninth slot before and after
+cmd /tp @s 0.5 149 -2.5 0 20
+wait 20
+shot covers1710-before
+js hot=function(){var out=[];mc.executeBlocking(function(){var m=Java.type('net.minecraft.client.Screenshot').takeScreenshot(mc.getMainRenderTarget()),w=mc.getWindow(),s=w.getGuiScale(),x0=Math.floor(w.getGuiScaledWidth()/2)-91,y0=w.getGuiScaledHeight()-19;for(var i=1;i<9;i++)for(var y=2;y<14;y++)for(var x=2;x<14;x++)out.push(m.getPixelRGBA(Math.floor((x0+1+i*20+x+1)*s),Math.floor((y0+y)*s)));m.close();});return out;}; BEFORE=hot(); 'read '+BEFORE.length
+expect ^LIST during true after false$ :: (function(){var r='';mc.executeBlocking(function(){var B=Java.type('org.kylebeep.legacyconnector.core.event.ReflectiveEventBus'),L=Java.type('org.kylebeep.legacyconnector.v1_7_10.client.DisplayLists'),G=Java.type('legacyconnector.v1_7_10.org.lwjgl.opengl.GL11'),g=B.drawGuard,before=g.before(),id=G.glGenLists(1);G.glNewList(id,4864);var during=L.recording();g.failed(before);r='LIST during '+during+' after '+L.recording();});return r;})()
+wait 20
+shot covers1710-after
+expect ^HOTBAR differs 0 of 1152$ :: (function(){var now=hot(),d=0;for(var i=0;i<now.length;i++){var a=now[i],b=BEFORE[i];if(Math.abs((a&255)-(b&255))>30||Math.abs(((a>>8)&255)-((b>>8)&255))>30||Math.abs(((a>>16)&255)-((b>>16)&255))>30)d++;}return 'HOTBAR differs '+d+' of '+now.length;})()

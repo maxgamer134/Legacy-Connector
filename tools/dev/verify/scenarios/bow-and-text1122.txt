@@ -1,0 +1,32 @@
+# Row 27 (start N), 5aaf2a45c4: Spartan Weaponry 1.12.2-1.6.1's longbow and 1.12.2's text splitting.
+# Original: ItemLongbow$1 ("pull") reads EntityLivingBase.getActiveItemStack, which is the field activeItemStack (m1122.jar), and answers
+# (getMaxItemUseDuration - getItemInUseCount) / getDrawTicks, clamped to 1; ItemLongbow$2 ("pulling") also asks isHandActive, the server's flag,
+# which setActiveHand sets on the server only. So an entity of the client alone that uses its bow has pull > 0 and pulling 0.
+# Original: FontRenderer.listFormattedStringToWidth is Arrays.asList(wrapFormattedStringToWidth(..).split("\n")): "a\n" is one line.
+# Control: 5aaf2a45c4 taken back: DRAWN says "pull false", TEXT fails (no such method), END is 2.
+# NOT shown to differ by this repair: a bow at rest. Its answers are 0 before and after; the pictures are looks only.
+failures: all
+mods: 1.12.2 SpartanWeaponry-1.12.2-1.6.1
+world: minecraft:flat
+wait 40
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule sendCommandFeedback false
+cmd /time set noon
+cmd /weather clear
+cmd /gamemode creative @s
+cmd /fill -4 148 -4 4 148 6 minecraft:stone
+cmd /fill -4 149 -4 4 153 6 minecraft:air
+cmd /clear @s
+cmd /tp @s 0.5 149 0.5 0 10
+expect ^BOW spartanweaponry:longbow_\S+$ :: (function(){var it=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.keySet().iterator(),bow=null;while(it.hasNext()){var k=String(it.next());if(k=='spartanweaponry:longbow_wood'){bow=k;break;}if(bow==null&&/^spartanweaponry:longbow_/.test(k))bow=k;}if(bow==null)return 'NONE';server.executeBlocking(function(){var run=function(c){server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),c);};run('item replace entity @a hotbar.0 with '+bow);run('summon minecraft:husk 1.5 149 3.5 {NoAI:1b,Invulnerable:1b,PersistenceRequired:1b,Rotation:[180f,0f],HandItems:[{id:"'+bow+'",count:1},{}]}');});return 'BOW '+bow;})()
+slot 0
+wait 30
+shot bow-rest
+js W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122'); RL=Java.type('legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation'); EH=Java.type('legacyconnector.v1_12_2.net.minecraft.util.EnumHand'); ELB=Java.type('legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase'); husk=function(){var it=mc.level.entitiesForRendering().iterator();while(it.hasNext()){var e=it.next();if(String(e.getType())=='entity.minecraft.husk')return e;}return null;}; ask=function(h,s,k){return s.getItem().getPropertyGetter(new RL(k)).apply(s,null,h);}; 'helpers'
+expect ^REST pull 0 pulling 0$ :: (function(){var r='';mc.executeBlocking(function(){var h=W.wrap(husk()),s=h.getHeldItem(EH.MAIN_HAND);r='REST pull '+ask(h,s,'pull')+' pulling '+ask(h,s,'pulling');});return r;})()
+expect ^DRAWN pull true pulling 0 using false$ :: (function(){var r='';mc.executeBlocking(function(){var e=husk(),h=W.wrap(e),s=h.getHeldItem(EH.MAIN_HAND);e.startUsingItem(Java.type('net.minecraft.world.InteractionHand').MAIN_HAND);ELB.mcc$set$activeItemStackUseCount(h,s.getMaxItemUseDuration()-15);var p=ask(h,s,'pull'),want=Math.min(1,15/s.getItem().getDrawTicks());log.info('DRAWN pull '+p+' want '+want);r='DRAWN pull '+(Math.abs(p-want)<0.0001)+' pulling '+ask(h,s,'pulling')+' using '+e.isUsingItem();e.stopUsingItem();});return r;})()
+expect ^TEXT lines [2-9] within true whole true$ :: (function(){var r='';mc.executeBlocking(function(){var f=Java.type('legacyconnector.v1_12_2.net.minecraft.client.Minecraft').getMinecraft().fontRenderer,t='The quick brown fox jumps over the lazy dog and runs back again',l=String(f.wrapFormattedStringToWidth(t,100)).split('\n'),ok=true;for(var i=0;i<l.length;i++)if(f.getStringWidth(l[i])>100)ok=false;r='TEXT lines '+l.length+' within '+ok+' whole '+(l.join(' ')==t);});return r;})()
+expect ^END 1$ :: (function(){var r='';mc.executeBlocking(function(){r='END '+Java.type('legacyconnector.v1_12_2.net.minecraft.client.Minecraft').getMinecraft().fontRenderer.listFormattedStringToWidth('a\n',100).size();});return r;})()
+logabsent (?i)(exception|failed).{0,80}spartanweaponry
