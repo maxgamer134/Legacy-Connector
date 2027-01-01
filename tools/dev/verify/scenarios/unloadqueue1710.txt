@@ -30,7 +30,7 @@ cmd /setblock 9 148 10 minecraft:gold_block
 wait 20
 expect ^CLIENT .*gold_block :: 'CLIENT '+mc.level.getBlockState(new dPos(9,148,10))
 # a player stands beside his machines while a mod puts their chunk in line in every tick: they go on (a furnace of the game, and the mod's chest, which counts its own ticks)
-cmd /setblock 6 148 10 minecraft:furnace{Items:[{Slot:0b,id:"minecraft:raw_iron",count:8},{Slot:1b,id:"minecraft:coal",count:8}]}
+cmd /setblock 6 148 10 minecraft:furnace{CookTimeTotal:200s,Items:[{Slot:0b,id:"minecraft:raw_iron",count:8},{Slot:1b,id:"minecraft:coal",count:8}]}
 js dChest=dQ(function(w){var it=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.iterator();while(it.hasNext()){var b=it.next(),k=String(Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(b));if(/^ironchest:/.test(k)&&!/_\d+$/.test(k)){server.overworld().setBlock(new dPos(4,148,10),b.defaultBlockState(),3);return k;}}return 'none';})
 wait 20
 js dTicks=function(w){var t=w.getTileEntity(4,148,10),f=Java.type('cpw.mods.ironchest.TileEntityIronChest').class.getDeclaredField('ticksSinceSync');f.setAccessible(true);return f.getInt(t);}; dWas=Number(dQ(dTicks)); dAt=server.getTickCount(); 'chest '+dChest+' at '+dWas
