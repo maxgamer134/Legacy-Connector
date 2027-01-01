@@ -61,9 +61,9 @@ public final class CoremodSitesPlayer1122 {
     public static final Site ARMOR_END = CoremodSites.site("armour layer (end, 1.12.2)", new Class<?>[] {LayerArmorBase.class, EntityLivingBase.class},
             LAYERS + "LayerArmorBase." + LAYER + "#tail").returns(void.class);
     private static final String PIECE = LAYERS + "LayerArmorBase.func_188361_a(Lnet/minecraft/entity/EntityLivingBase;FFFFFFFLnet/minecraft/inventory/EntityEquipmentSlot;)V" + DRAWN;
-    /** The two model draws of an armour piece (the dyed one, then the plain one or the overlay): a hook stands in for them. Values: model, entity, the six arguments, renderer. */
-    public static final Site ARMOR_DYED = CoremodSites.site("dyed armour draw (1.12.2)", model(RenderLivingBase.class), PIECE);
-    public static final Site ARMOR_DRAW = CoremodSites.site("armour draw (1.12.2)", model(RenderLivingBase.class), PIECE + "@2");
+    /** The two model draws of an armour piece (the dyed one, then the plain one or the overlay): a hook stands in for them, each for its own ({@code =}). Values: model, entity, the six arguments, renderer. */
+    public static final Site ARMOR_DYED = CoremodSites.site("dyed armour draw (1.12.2)", model(RenderLivingBase.class), "=" + PIECE);
+    public static final Site ARMOR_DRAW = CoremodSites.site("armour draw (1.12.2)", model(RenderLivingBase.class), "=" + PIECE + "@2");
     /** The model draw of the armour's glint. Values: model, entity, the six arguments. */
     public static final Site GLINT_DRAW = CoremodSites.site("armour glint draw (1.12.2)", model(), LAYERS + "LayerArmorBase.func_188364_a(Lnet/minecraft/client/renderer/entity/RenderLivingBase;"
             + "Lnet/minecraft/entity/EntityLivingBase;Lnet/minecraft/client/model/ModelBase;FFFFFFF)V" + DRAWN);

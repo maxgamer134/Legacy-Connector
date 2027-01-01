@@ -39,10 +39,10 @@ public final class CoremodSitesView1122 {
 
     private static final String FRAME = ER + "func_181560_a(FJ)V#";
     /** The mouse is about to turn the player, with the cinematic camera or without (1.12.2 has the call twice): true keeps the view where it is. */
-    public static final Site MOUSE_OFF_SMOOTH = mouseOff(", cinematic", FRAME + "after:fmul"), MOUSE_OFF = mouseOff("", FRAME + "after:fmul@2");
+    public static final Site MOUSE_OFF_SMOOTH = mouseOff(", cinematic", "=" + FRAME + "after:fmul"), MOUSE_OFF = mouseOff("", "=" + FRAME + "after:fmul@2");
     /** The same: the hook turns the player itself. Values: the player, the changes of yaw and pitch as 1.12.2's Entity.turn takes them. */
-    public static final Site MOUSE_TURNS_SMOOTH = mouseTurns(", cinematic", FRAME + "replace:func_70082_c(FF)V"),
-            MOUSE_TURNS = mouseTurns("", FRAME + "replace:func_70082_c(FF)V@2");
+    public static final Site MOUSE_TURNS_SMOOTH = mouseTurns(", cinematic", "=" + FRAME + "replace:func_70082_c(FF)V"),
+            MOUSE_TURNS = mouseTurns("", "=" + FRAME + "replace:func_70082_c(FF)V@2");
 
     private static Site mouseOff(String label, String key) {
         return CoremodSites.site("mouse turns the player (may it" + label + ", 1.12.2)", new Class<?>[0], key).returns(boolean.class);

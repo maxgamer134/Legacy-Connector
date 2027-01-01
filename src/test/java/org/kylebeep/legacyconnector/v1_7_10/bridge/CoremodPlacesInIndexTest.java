@@ -58,4 +58,26 @@ class CoremodPlacesInIndexTest {
         assertTrue(asked > 500, "asked " + asked);
         assertEquals(List.of(), absent);
     }
+
+    /** 1.12.2 draws an armour piece twice, and turns the player at one of two calls: each place asks for its own ({@code @2} without {@code =} finds nothing). */
+    @Test
+    void theSecondOfTwoCallsIsAPlaceOfItsOwn() throws Exception {
+        makeThemAll();
+        Set<String> keys = CoremodSites.keysOfAllPlaces();
+        for (String call : List.of("net/minecraft/client/renderer/entity/layers/LayerArmorBase.func_188361_a(Lnet/minecraft/entity/EntityLivingBase;FFFFFFF"
+                + "Lnet/minecraft/inventory/EntityEquipmentSlot;)V#replace:func_78088_a(Lnet/minecraft/entity/Entity;FFFFFF)V",
+                "net/minecraft/client/renderer/EntityRenderer.func_181560_a(FJ)V#replace:func_70082_c(FF)V",
+                "net/minecraft/client/renderer/EntityRenderer.func_181560_a(FJ)V#after:fmul")) {
+            CoremodHookIndex index = new CoremodHookIndex();
+            index.add(call + "\tmod/Hooks\tfirst\t()V");
+            index.add(call + "@2\tmod/Hooks\tsecond\t()V");
+            assertEquals(List.of("first"), taken(index, keys, call), call);
+            assertEquals(List.of("second"), taken(index, keys, call + "@2"), call);
+        }
+    }
+
+    private static List<String> taken(CoremodHookIndex index, Set<String> keys, String site) {
+        return index.take(keys.stream().filter(k -> k.equals(site) || k.equals("=" + site)).toArray(String[]::new), new java.util.HashSet<>())
+                .stream().map(CoremodSites.Listed::name).toList();
+    }
 }
