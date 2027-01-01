@@ -168,11 +168,11 @@ public class EntityItemFrame extends EntityHanging {
             return;
         }
         int eighths = org.kylebeep.legacyconnector.core.OldHangings.eighths(tag.mcc$modern());
-        boolean today = org.kylebeep.legacyconnector.core.OldHangings.today(tag.mcc$modern(), true) != null;
-        mcc$eighths = today || eighths >> 1 == tag.getByte("ItemRotation") ? eighths : -1;
+        mcc$eighths = eighths;
         if (tag.hasKey("Item")) {
             setDisplayedItem(ItemStack.loadItemStackFromNBT(tag.getCompoundTag("Item")));
-            setItemRotation(today ? eighths >> 1 : tag.getByte("ItemRotation"));
+            if (eighths >= 0 && mcc$entity instanceof net.minecraft.world.entity.decoration.ItemFrame own) own.setRotation(eighths);
+            else setItemRotation(eighths >= 0 ? eighths >> 1 : tag.getByte("ItemRotation"));
             if (tag.hasKey("ItemDropChance", 99)) itemDropChance = tag.getFloat("ItemDropChance");
         }
         super.readEntityFromNBT(tag);
@@ -185,7 +185,8 @@ public class EntityItemFrame extends EntityHanging {
             tag.setTag("Item", item.writeToNBT(new NBTTagCompound()));
             tag.setByte("ItemRotation", (byte) getRotation());
             tag.setFloat("ItemDropChance", itemDropChance);
-            if (mcc$entity == null && mcc$eighths >= 0 && mcc$eighths >> 1 == getRotation()) org.kylebeep.legacyconnector.core.OldHangings.saveEighths(tag.mcc$modern(), mcc$eighths);
+            int eighths = mcc$entity instanceof net.minecraft.world.entity.decoration.ItemFrame own ? own.getRotation() : mcc$eighths;
+            if (eighths >= 0 && eighths >> 1 == getRotation()) org.kylebeep.legacyconnector.core.OldHangings.saveEighths(tag.mcc$modern(), eighths);
         }
         super.writeEntityToNBT(tag);
     }

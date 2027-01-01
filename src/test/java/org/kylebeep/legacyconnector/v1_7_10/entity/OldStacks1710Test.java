@@ -178,6 +178,15 @@ class OldStacks1710Test {
             new EntityItemFrame(back).readFromNBT(tag);
             assertEquals(quarter * 2, back.getRotation());
             assertEquals(7, back.getItem().getDamageValue());
+            tag.setByte("ItemRotation", (byte) ((quarter + 1) % 4));
+            new EntityItemFrame(back).readFromNBT(tag);
+            assertEquals((quarter + 1) % 4 * 2, back.getRotation(), "a mod turned it in the tag");
+            frame.setRotation(quarter * 2 + 1);
+            tag = new NBTTagCompound();
+            new EntityItemFrame(frame).writeToNBT(tag);
+            assertEquals(quarter, tag.getByte("ItemRotation"));
+            new EntityItemFrame(back).readFromNBT(tag);
+            assertEquals(quarter * 2 + 1, back.getRotation(), "between two quarters");
 
             var old = new NBTTagCompound();
             old.setTag("Item", old(new ItemStack(Items.iron_sword, 1, 7), -1));

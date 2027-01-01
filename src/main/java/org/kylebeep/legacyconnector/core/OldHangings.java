@@ -16,7 +16,7 @@ import net.minecraft.world.entity.decoration.Painting;
  * six sides, and a painting says {@code facing}. A frame of today always says whether it is {@code Fixed}, which none did before.
  */
 public final class OldHangings {
-    /** Beside the old keys of one in a mod's own world: the side and the turn the old version has no word for. */
+    /** Beside the old keys: the side and the turn the old version has no word for. With the turn there, {@code ItemRotation} counts quarters in any save. */
     private static final String SIDE = "LegacyConnectorSide", TURN = "LegacyConnectorTurn";
 
     private OldHangings() {}
@@ -61,7 +61,9 @@ public final class OldHangings {
 
     /** The item's turn in eighths, or -1 when only quarters are known. */
     public static int eighths(CompoundTag tag) {
-        return frame(tag) ? tag.getInt("ItemRotation") & 7 : tag.contains(TURN, Tag.TAG_ANY_NUMERIC) ? tag.getInt(TURN) & 7 : -1;
+        if (!tag.contains(TURN, Tag.TAG_ANY_NUMERIC)) return frame(tag) ? tag.getInt("ItemRotation") & 7 : -1;
+        int quarters = tag.getInt("ItemRotation") & 3, turn = tag.getInt(TURN) & 7;
+        return turn >> 1 == quarters ? turn : quarters * 2; // a mod turned it
     }
 
     public static void saveEighths(CompoundTag tag, int eighths) {
@@ -71,7 +73,14 @@ public final class OldHangings {
     /** The data as the present game reads it: the tag itself for anything else and when it is today's. */
     public static CompoundTag present(Entity entity, CompoundTag tag) {
         boolean frame = entity instanceof ItemFrame;
-        if (!frame && !(entity instanceof Painting) || isToday(tag)) return tag;
+        if (!frame && !(entity instanceof Painting)) return tag;
+        if (isToday(tag)) {
+            if (!frame || !tag.contains(TURN, Tag.TAG_ANY_NUMERIC)) return tag;
+            CompoundTag out = tag.copy();
+            out.putByte("ItemRotation", (byte) eighths(tag));
+            out.remove(TURN);
+            return out;
+        }
         boolean behind = tag.contains("Direction", Tag.TAG_ANY_NUMERIC) || tag.contains("Dir", Tag.TAG_ANY_NUMERIC);
         if (!behind && !tag.contains("Facing", Tag.TAG_ANY_NUMERIC)) return tag;
         int number = tag.getInt("Facing");
@@ -99,8 +108,8 @@ public final class OldHangings {
             }
         }
         if (frame && behind && tag.contains("ItemRotation", Tag.TAG_ANY_NUMERIC)) {
-            int quarters = tag.getInt("ItemRotation") & 3, eighths = eighths(tag);
-            out.putByte("ItemRotation", (byte) (eighths >> 1 == quarters ? eighths : quarters * 2));
+            int eighths = eighths(tag);
+            out.putByte("ItemRotation", (byte) (eighths >= 0 ? eighths : (tag.getInt("ItemRotation") & 3) * 2));
         }
         return out;
     }
