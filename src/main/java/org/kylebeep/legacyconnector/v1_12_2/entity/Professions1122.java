@@ -90,6 +90,8 @@ public final class Professions1122 {
             Map.entry("butcher", VillagerProfession.BUTCHER), Map.entry("leather", VillagerProfession.LEATHERWORKER), Map.entry("nitwit", VillagerProfession.NITWIT));
 
     private static final String CAREER = "legacyconnector_career";
+    /** Beside it its place among the careers of the profession, which is all 1.12.2 saved: a later version of the mod may name it differently. */
+    private static final String CAREER_NUMBER = "legacyconnector_career_number";
 
     /**
      * The career of a villager: of a mod's profession the one it was given, or a random one it keeps from now on; of a vanilla profession the career
@@ -107,8 +109,17 @@ public final class Professions1122 {
         }
         var careers = legacy.mcc$careers();
         if (careers.isEmpty()) return null;
-        String saved = villager.getPersistentData().getString(CAREER);
-        for (var career : careers) if (career.getName().equals(saved)) return career;
+        var data = villager.getPersistentData();
+        String saved = data.getString(CAREER);
+        for (int i = 0; i < careers.size(); i++) {
+            if (!careers.get(i).getName().equals(saved)) continue;
+            if (!data.contains(CAREER_NUMBER, 99) || data.getInt(CAREER_NUMBER) != i) data.putInt(CAREER_NUMBER, i); // also of one saved without it
+            return careers.get(i);
+        }
+        if (!saved.isEmpty() && data.contains(CAREER_NUMBER, 99)) { // as VillagerProfession.getCareer: the first for a number that is none
+            int number = data.getInt(CAREER_NUMBER);
+            return careers.get(number >= 0 && number < careers.size() ? number : 0);
+        }
         // the client is not told; it only has something to say when there is no choice
         if (villager.level() != null && villager.level().isClientSide()) return careers.size() == 1 ? careers.get(0) : null;
         var career = legacy.getCareer(legacy.getRandomCareer(new java.util.Random(villager.getRandom().nextLong())));
@@ -118,8 +129,16 @@ public final class Professions1122 {
 
     /** Gives a villager a career of its profession; null: it takes a random one when next asked. */
     public static void career(Villager villager, VillagerRegistry.VillagerCareer career) {
-        if (career == null) villager.getPersistentData().remove(CAREER);
-        else villager.getPersistentData().putString(CAREER, career.getName());
+        var data = villager.getPersistentData();
+        data.remove(CAREER_NUMBER);
+        if (career == null) {
+            data.remove(CAREER);
+            return;
+        }
+        data.putString(CAREER, career.getName());
+        var legacy = legacy(villager.getVillagerData().getProfession());
+        int number = legacy == null ? -1 : legacy.mcc$careers().indexOf(career);
+        if (number >= 0) data.putInt(CAREER_NUMBER, number);
     }
 
     /** The name of a villager with a career of a mod's profession, or null: the profession's name is right. */

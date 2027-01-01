@@ -145,15 +145,19 @@ public final class MixedViews1122 {
         // what it could not read stays as saved: the half-read view is not written over it
         if (!forward(view, "reading the NBT of", () -> view.mcc$readEntityFromNBT(new NBTTagCompound(
                 org.kylebeep.legacyconnector.v1_12_2.bridge.DataFix1122.entity(saved, view).copy())))) UNREAD.add(view);
+        else KNOWN.add(view);
     }
 
-    private static void save(net.minecraft.world.entity.Entity modern, Entity view) {
+    static void save(net.minecraft.world.entity.Entity modern, Entity view) {
         if (modern.level().isClientSide() || UNREAD.contains(view)) return;
         NBTTagCompound tag = new NBTTagCompound();
-        forward(view, "writing the NBT of", () -> view.mcc$writeEntityToNBT(tag));
+        boolean written = forward(view, "writing the NBT of", () -> view.mcc$writeEntityToNBT(tag));
         if (!tag.mcc$modern().isEmpty()) {
             org.kylebeep.legacyconnector.v1_12_2.bridge.DataFix1122.stamp(tag.mcc$modern(), view);
             modern.getPersistentData().put(NBT_KEY, tag.mcc$modern());
+            KNOWN.add(view);
+        } else if (written && KNOWN.contains(view)) {
+            modern.getPersistentData().remove(NBT_KEY); // the mixins have nothing left to save
         }
     }
 
@@ -163,6 +167,9 @@ public final class MixedViews1122 {
 
     /** The views whose saved data could not be read. */
     private static final java.util.Set<Entity> UNREAD = java.util.Collections.synchronizedSet(java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>()));
+
+    /** The views that have read what is saved, or wrote it. */
+    private static final java.util.Set<Entity> KNOWN = java.util.Collections.synchronizedSet(java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>()));
 
     private static boolean forward(Entity view, String what, Runnable call) {
         Boolean previous = FORWARDING.get();
