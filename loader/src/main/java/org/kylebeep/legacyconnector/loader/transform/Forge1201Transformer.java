@@ -1778,6 +1778,8 @@ public final class Forge1201Transformer {
                 if (ForwardStage.chainFrom(source).contains(ForwardStage.A1_1165)) {
                     viaCalls += SuperStandIn1165Pass.apply(node, ForwardStage.chainFrom(source).contains(ForwardStage.Z0_1144));
                 }
+                // 1.16.5: whether a block is the cauldron is asked about the filled one of 1.17 too
+                if (ForwardStage.chainFrom(source).contains(ForwardStage.A1_1165)) viaCalls += Cauldron1165Pass.apply(node);
                 // 1.16.5: a raw OpenGL call the core profile does not have and no row routes is skipped (LWJGL aborted the JVM at it)
                 if (ForwardStage.chainFrom(source).contains(ForwardStage.A1_1165)) viaCalls += GlRemoved1165Pass.apply(node);
                 // 1.16.5: GameType.NOT_SET (null since 1.17) as the key of a map put: an EnumMap leaves the entry out instead of throwing

@@ -736,18 +736,20 @@ public final class Misc1165 {
 
     // ---- batch 7 ------------------------------------------------------------------------------------------------------------------------------
 
-    /** {@code CauldronBlock.LEVEL}: the water level moved to the water cauldron in 1.17 (1 to 3; an empty cauldron is its own block). */
+    /** {@code CauldronBlock.LEVEL} ({@link CauldronLevel1165}). */
     public static net.minecraft.world.level.block.state.properties.IntegerProperty cauldronLevel() {
-        return net.minecraft.world.level.block.LayeredCauldronBlock.LEVEL;
+        return CauldronLevel1165.LEVEL;
     }
 
-    /** {@code cauldron.setWaterLevel(level, pos, state, n)}: the empty cauldron for 0, else the water cauldron at that level. */
+    /** {@code cauldron.setWaterLevel(level, pos, state, n)}: a mod's own cauldron may have its own way. */
     public static void setWaterLevel(Block cauldron, Level level, BlockPos pos, BlockState state, int n) {
-        BlockState next = n <= 0 ? net.minecraft.world.level.block.Blocks.CAULDRON.defaultBlockState()
-                : net.minecraft.world.level.block.Blocks.WATER_CAULDRON.defaultBlockState()
-                        .setValue(net.minecraft.world.level.block.LayeredCauldronBlock.LEVEL, Mth.clamp(n, 1, 3));
-        level.setBlock(pos, next, 2);
-        level.updateNeighbourForOutputSignal(pos, next.getBlock());
+        if (cauldron instanceof Cauldron1165 own) own.setWaterLevel(level, pos, state, n);
+        else CauldronLevel1165.set(level, pos, state, n);
+    }
+
+    /** {@code super.setWaterLevel(level, pos, state, n)}. */
+    public static void setWaterLevelSuper(Block cauldron, Level level, BlockPos pos, BlockState state, int n) {
+        CauldronLevel1165.set(level, pos, state, n);
     }
 
     /** Forge 36 {@code item.getItemStackLimit(stack)}: the stack's size limit (a data component since 1.20.5). */
