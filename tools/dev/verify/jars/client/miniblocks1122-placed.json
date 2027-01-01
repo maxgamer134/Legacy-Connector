@@ -1,0 +1,7 @@
+{"suite": "miniblocks1122-placed",
+ "jars": [
+  {"line": ["1.12.2", "BetterWithLib-1.12-1.5"], "file": "BetterWithLib-1.12-1.5.jar", "project": "curseforge", "version": "2624990", "size": 21003, "sha1": "5bdf3c80660753158f4a92ab063a9799341813d5", "sha512": "58b090bd6a9bac43f1fd556cd4c563ac1fa0ed4b66ed4fb2e5f86bab78a8e1bcfa3cb2fb531178be48df14aea45f149de80f37cb14c081cca8b23b9adbf1f3d4", "url": "https://mediafilez.forgecdn.net/files/2624/990/BetterWithLib-1.12-1.5.jar"},
+  {"line": ["1.12.2", "BetterWithMods-1.12-2.3.20-1027"], "file": "BetterWithMods-1.12-2.3.20-1027.jar", "project": "curseforge", "version": "2650398", "size": 5074707, "sha1": "94cd312cdf670d4f88737b17cd7b0ff4ba9e84a9", "sha512": "d581076c200efe58aaa7fef5c0eb6c7b7358883a801657524c8ac090affe1ce31b9499b2960a6c395aa1d510c0d763a64f40ef1291fc939516b5437f13765787", "url": "https://mediafilez.forgecdn.net/files/2650/398/BetterWithMods-1.12-2.3.20-1027.jar"},
+  {"line": ["1.12.2", "chiselsandbits-14.33"], "file": "chiselsandbits-14.33.jar", "project": "curseforge", "version": "2720655", "size": 737407, "sha1": "0e6f159254e6899651087e5b1464bac91698d1d3", "sha512": "f8bb7c72880cb6122ae95a66e8088d6a5ea05878ffb1057d6a37388f9226f0caff99ebd28fdb732db5e43b1ccf1eabed4d654e84ed99972c77549c1ad06eb561", "url": "https://mediafilez.forgecdn.net/files/2720/655/chiselsandbits-14.33.jar"}
+ ],
+ "missing": []}

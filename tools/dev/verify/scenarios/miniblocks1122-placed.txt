@@ -1,0 +1,65 @@
+# The little blocks of Better With Mods and the chiselled ones of Chisels & Bits get their look from what the player made them of: placed and chiselled as a player does.
+# judge: -mini: from the left three of stone, three of oak planks: a slab's half, a post, a corner. -chisel: stone with a bit chipped out of its front. No gray cube, no hole in the world.
+mods: 1.12.2 BetterWithLib-1.12-1.5
+mods: 1.12.2 BetterWithMods-1.12-2.3.20-1027
+mods: 1.12.2 chiselsandbits-14.33
+world: minecraft:flat
+failures: all
+cmd /time set noon
+cmd /gamerule doDaylightCycle false
+cmd /gamemode creative @s
+cmd /clear @s
+cmd /tp @s 0.5 -60 0.5 0 15
+wait 40
+cmd /item replace entity @s hotbar.0 with betterwithmods:siding_wood[minecraft:custom_data={texture:{Name:"minecraft:planks",Properties:{variant:"oak"}}}]
+cmd /item replace entity @s hotbar.1 with betterwithmods:moulding_wood[minecraft:custom_data={texture:{Name:"minecraft:planks",Properties:{variant:"oak"}}}]
+cmd /item replace entity @s hotbar.2 with betterwithmods:corner_wood[minecraft:custom_data={texture:{Name:"minecraft:planks",Properties:{variant:"oak"}}}]
+cmd /item replace entity @s hotbar.3 with betterwithmods:siding_rock[minecraft:custom_data={texture:{Name:"minecraft:stone",Properties:{variant:"stone"}}}]
+cmd /item replace entity @s hotbar.4 with betterwithmods:moulding_rock[minecraft:custom_data={texture:{Name:"minecraft:stone",Properties:{variant:"stone"}}}]
+cmd /item replace entity @s hotbar.5 with betterwithmods:corner_rock[minecraft:custom_data={texture:{Name:"minecraft:stone",Properties:{variant:"stone"}}}]
+cmd /item replace entity @s hotbar.7 with chiselsandbits:chisel_iron
+wait 20
+cmd /tp @s -5.5 -60 1.5 0 30
+wait 10
+slot 0
+wait 5
+useat -5 -61 4
+cmd /tp @s -3.5 -60 1.5 0 30
+wait 10
+slot 1
+wait 5
+useat -3 -61 4
+cmd /tp @s -1.5 -60 1.5 0 30
+wait 10
+slot 2
+wait 5
+useat -1 -61 4
+cmd /tp @s 1.5 -60 1.5 0 30
+wait 10
+slot 3
+wait 5
+useat 1 -61 4
+cmd /tp @s 3.5 -60 1.5 0 30
+wait 10
+slot 4
+wait 5
+useat 3 -61 4
+cmd /tp @s 5.5 -60 1.5 0 30
+wait 10
+slot 5
+wait 5
+useat 5 -61 4
+cmd /tp @s 0.5 -60 0.0 0 15
+wait 40
+expect ^betterwithmods:siding_wood minecraft:block/oak_planks, betterwithmods:moulding_wood minecraft:block/oak_planks, betterwithmods:corner_wood minecraft:block/oak_planks, betterwithmods:siding_rock minecraft:block/stone, betterwithmods:moulding_rock minecraft:block/stone, betterwithmods:corner_rock minecraft:block/stone$ :: (function(){var P=Java.type('net.minecraft.core.BlockPos'),K=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,D=Java.from(Java.type('net.minecraft.core.Direction').values()),L=Java.type('net.minecraft.client.renderer.RenderType').chunkBufferLayers();return [[-5, -60, 4], [-3, -60, 4], [-1, -60, 4], [1, -60, 4], [3, -60, 4], [5, -60, 4]].map(function(c){var p=new P(c[0],c[1],c[2]),s=mc.level.getBlockState(p),m=mc.getBlockRenderer().getBlockModel(s),d=m.getModelData(mc.level,p,s,mc.level.getModelData(p)),r=Java.type('net.minecraft.util.RandomSource').create(1),o={};[null].concat(D).forEach(function(f){L.forEach(function(l){m.getQuads(s,f,r,d,l).forEach(function(q){o[String(q.getSprite().contents().name())]=1})})});return String(K.getKey(s.getBlock()))+' '+(Object.keys(o).sort().join('+')||'nothing')}).join(', ')})()
+slot 8
+wait 5
+shot miniblocks1122-placed-mini
+cmd /setblock 20 -59 3 minecraft:stone
+cmd /tp @s 20.5 -60 1.0 0 0
+slot 7
+wait 20
+attack 2
+wait 30
+expect ^chiselsandbits:chiseled_rock minecraft:block/stone$ :: (function(){var P=Java.type('net.minecraft.core.BlockPos'),K=Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK,D=Java.from(Java.type('net.minecraft.core.Direction').values()),L=Java.type('net.minecraft.client.renderer.RenderType').chunkBufferLayers();return [[20, -59, 3]].map(function(c){var p=new P(c[0],c[1],c[2]),s=mc.level.getBlockState(p),m=mc.getBlockRenderer().getBlockModel(s),d=m.getModelData(mc.level,p,s,mc.level.getModelData(p)),r=Java.type('net.minecraft.util.RandomSource').create(1),o={};[null].concat(D).forEach(function(f){L.forEach(function(l){m.getQuads(s,f,r,d,l).forEach(function(q){o[String(q.getSprite().contents().name())]=1})})});return String(K.getKey(s.getBlock()))+' '+(Object.keys(o).sort().join('+')||'nothing')}).join(', ')})()
+shot miniblocks1122-placed-chisel
