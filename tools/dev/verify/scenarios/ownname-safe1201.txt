@@ -1,0 +1,119 @@
+# The safe of Supplementaries (1.20.1) with a name of its own and a key: 1.20.1's copy_name took getDisplayName(), which adds the key ("Bob key: abc").
+# A named safe without a key and a safe without a name are the controls, in the same lines. Survival, netherite pickaxe.
+# Control: the build without the rule drops "Bob" where these lines say "Bob key: abc".
+mods: 1.20.1 moonlight-1.20-2.16.14-forge
+mods: 1.20.1 supplementaries-1.20-3.1.40
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle true
+cmd /time set 6000
+cmd /tp @s 0.5 149 0.5 0 32
+cmd /fill -8 148 -8 8 148 8 minecraft:smooth_stone
+cmd /fill -8 149 -8 8 156 8 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 32
+cmd /gamemode survival @s
+cmd /clear @s
+js oT=Java.type;oBP=oT('net.minecraft.core.BlockPos');oR=oT('net.minecraft.core.registries.BuiltInRegistries');oDC=oT('net.minecraft.core.component.DataComponents');oIS=oT('net.minecraft.world.item.ItemStack');oI=oT('net.minecraft.world.item.Items');oOn=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p,p.serverLevel()));}catch(e){o='error '+e;}});return o;};oId=function(s){return ''+oR.ITEM.getKey(s.getItem());};oName=function(s){var n=s.get(oDC.CUSTOM_NAME);return n==null?'no name':''+n.getString();};oHas=function(p){var r=[];var v=p.getInventory();for(var i=0;i<v.getContainerSize();i++){var s=v.getItem(i);if(oId(s)=='supplementaries:safe')r.push(oName(s));}return r.length?r.sort().join(' | '):'none';};oLoose=function(l){var i=l.getAllEntities().iterator();var n=0;while(i.hasNext()){if((''+oR.ENTITY_TYPE.getKey(i.next().getType()))=='minecraft:item')n++;}return n;};oTile=function(l,x){var t=l.getBlockEntity(new oBP(x,149,3));if(t==null)return 'no tile';var r=[];for(var i=0;i<t.getContainerSize();i++){var s=t.getItem(i);if(!s.isEmpty())r.push(oId(s)+' x'+s.getCount());}return (t.hasCustomName()?''+t.getCustomName().getString():'no name')+' pass '+t.getPassword()+' holds '+(r.length?r.join(', '):'nothing');};oPick=function(p,name){var v=p.getInventory();for(var i=0;i<36;i++){var s=v.getItem(i);if(oId(s)=='supplementaries:safe'&&oName(s).indexOf(name)==0){var c=s.copy();v.setItem(i,v.getItem(0).copy());v.setItem(0,c);return 'first';}}return 'missing';};oBreak=function(p,x){return p.gameMode.destroyBlock(new oBP(x,149,3));};oAim=function(){var h=mc.hitResult;if(h==null||(''+h.getType())!='BLOCK')return 'aim nothing';var b=h.getBlockPos();return 'aim '+oR.BLOCK.getKey(mc.level.getBlockState(b).getBlock())+' '+b.getX();}; 'ready'
+expect ^loaded true true$ :: var RL=Java.type('net.minecraft.resources.ResourceLocation'); 'loaded '+oR.ITEM.containsKey(RL.parse('supplementaries:safe'))+' '+oR.ITEM.containsKey(RL.parse('supplementaries:key'))
+expect ^frozen false$ :: 'frozen '+server.tickRateManager().isFrozen()
+cmd /give @s supplementaries:safe[minecraft:custom_name='"Bob"'] 1
+cmd /give @s supplementaries:key[minecraft:custom_name='"abc"'] 1
+cmd /give @s supplementaries:safe[minecraft:custom_name='"Second"'] 1
+cmd /give @s supplementaries:safe 1
+cmd /give @s minecraft:netherite_pickaxe 1
+wait 20
+expect ^Bob \| Second \| no name$ :: oOn(function(p,l){return oHas(p);})
+cmd /tp @s 0.5 149 0.5 0 32
+wait 10
+slot 0
+wait 10
+use
+wait 20
+cmd /tp @s 3.5 149 0.5 0 32
+wait 10
+slot 2
+wait 10
+use
+wait 20
+cmd /tp @s -2.5 149 0.5 0 32
+wait 10
+slot 3
+wait 10
+use
+wait 20
+expect ^Bob pass null holds nothing / Second pass null holds nothing / no name pass null holds nothing$ :: oOn(function(p,l){return oTile(l,0)+' / '+oTile(l,3)+' / '+oTile(l,-3);})
+js oOn(function(p,l){var t=l.getBlockEntity(new oBP(0,149,3));t.setItem(0,new oIS(oI.DIAMOND,7));t.setItem(13,new oIS(oI.EMERALD,3));t.setChanged();return "filled";})
+cmd /tp @s 0.5 149 0.5 0 26
+wait 10
+slot 1
+wait 10
+expect ^aim supplementaries:safe 0$ :: oAim()
+use
+wait 20
+expect ^Bob pass abc holds minecraft:diamond x7, minecraft:emerald x3$ :: oOn(function(p,l){return oTile(l,0);})
+shot safes-placed
+slot 4
+wait 10
+expect ^broken true true true$ :: oOn(function(p,l){return 'broken '+oBreak(p,0)+' '+oBreak(p,3)+' '+oBreak(p,-3);})
+wait 20
+cmd /tp @s 0.5 149 3.5 0 32
+wait 50
+cmd /tp @s 3.5 149 3.5 0 32
+wait 50
+cmd /tp @s -2.5 149 3.5 0 32
+wait 50
+# Red without the rule: "Bob | Second | no name".
+expect ^Bob key: abc \| Second \| no name loose 0$ :: oOn(function(p,l){return oHas(p)+' loose '+oLoose(l);})
+js oOn(function(p,l){return oPick(p,'Bob');})
+cmd /tp @s 0.5 149 0.5 0 32
+wait 10
+slot 0
+wait 10
+use
+wait 20
+js oOn(function(p,l){return oPick(p,'Second');})
+cmd /tp @s 3.5 149 0.5 0 32
+wait 10
+slot 0
+wait 10
+use
+wait 20
+js oOn(function(p,l){return oPick(p,'no name');})
+cmd /tp @s -2.5 149 0.5 0 32
+wait 10
+slot 0
+wait 10
+use
+wait 20
+# The drop placed again is named as it was dropped and keeps key and content (copy_nbt, set_contents). Red without the rule: the first is "Bob".
+expect ^Bob key: abc pass abc holds minecraft:diamond x7, minecraft:emerald x3 / Second pass null holds nothing / no name pass null holds nothing$ :: oOn(function(p,l){return oTile(l,0)+' / '+oTile(l,3)+' / '+oTile(l,-3);})
+cmd /tp @s 0.5 149 0.5 0 32
+wait 20
+shot safes-placed-again
+restart
+wait 100
+js oT=Java.type;oBP=oT('net.minecraft.core.BlockPos');oR=oT('net.minecraft.core.registries.BuiltInRegistries');oDC=oT('net.minecraft.core.component.DataComponents');oIS=oT('net.minecraft.world.item.ItemStack');oI=oT('net.minecraft.world.item.Items');oOn=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(p,p.serverLevel()));}catch(e){o='error '+e;}});return o;};oId=function(s){return ''+oR.ITEM.getKey(s.getItem());};oName=function(s){var n=s.get(oDC.CUSTOM_NAME);return n==null?'no name':''+n.getString();};oHas=function(p){var r=[];var v=p.getInventory();for(var i=0;i<v.getContainerSize();i++){var s=v.getItem(i);if(oId(s)=='supplementaries:safe')r.push(oName(s));}return r.length?r.sort().join(' | '):'none';};oLoose=function(l){var i=l.getAllEntities().iterator();var n=0;while(i.hasNext()){if((''+oR.ENTITY_TYPE.getKey(i.next().getType()))=='minecraft:item')n++;}return n;};oTile=function(l,x){var t=l.getBlockEntity(new oBP(x,149,3));if(t==null)return 'no tile';var r=[];for(var i=0;i<t.getContainerSize();i++){var s=t.getItem(i);if(!s.isEmpty())r.push(oId(s)+' x'+s.getCount());}return (t.hasCustomName()?''+t.getCustomName().getString():'no name')+' pass '+t.getPassword()+' holds '+(r.length?r.join(', '):'nothing');};oPick=function(p,name){var v=p.getInventory();for(var i=0;i<36;i++){var s=v.getItem(i);if(oId(s)=='supplementaries:safe'&&oName(s).indexOf(name)==0){var c=s.copy();v.setItem(i,v.getItem(0).copy());v.setItem(0,c);return 'first';}}return 'missing';};oBreak=function(p,x){return p.gameMode.destroyBlock(new oBP(x,149,3));};oAim=function(){var h=mc.hitResult;if(h==null||(''+h.getType())!='BLOCK')return 'aim nothing';var b=h.getBlockPos();return 'aim '+oR.BLOCK.getKey(mc.level.getBlockState(b).getBlock())+' '+b.getX();}; 'ready'
+expect ^Bob key: abc pass abc holds minecraft:diamond x7, minecraft:emerald x3 / Second pass null holds nothing / no name pass null holds nothing$ :: oOn(function(p,l){return oTile(l,0)+' / '+oTile(l,3)+' / '+oTile(l,-3);})
+shot safes-reopened
+slot 4
+wait 10
+expect ^broken true true true$ :: oOn(function(p,l){return 'broken '+oBreak(p,0)+' '+oBreak(p,3)+' '+oBreak(p,-3);})
+wait 20
+cmd /tp @s 0.5 149 3.5 0 32
+wait 50
+cmd /tp @s 3.5 149 3.5 0 32
+wait 50
+cmd /tp @s -2.5 149 3.5 0 32
+wait 50
+# 1.20.1 adds the key to the name again. Red without the rule: "Bob | Second | no name".
+expect ^Bob key: abc key: abc \| Second \| no name loose 0$ :: oOn(function(p,l){return oHas(p)+' loose '+oLoose(l);})
+js oOn(function(p,l){return oPick(p,'Bob');})
+cmd /tp @s 0.5 149 0.5 0 32
+wait 10
+slot 0
+wait 10
+use
+wait 20
+expect ^Bob key: abc key: abc pass abc holds minecraft:diamond x7, minecraft:emerald x3$ :: oOn(function(p,l){return oTile(l,0);})
+shot safe-third
