@@ -1,0 +1,36 @@
+# A Modular Machinery controller keeps the bonus blocks of its machine by their state. One saved by an earlier build of the layer (the property "meta") is still the same block: a bale lying on its side counts, one standing up does not.
+# judge: a machine controller standing on a machine casing, with a hay bale lying on its side on top of it; the same in both pictures.
+mods: 1.12.2 modularmachinery-1.9.5
+world: minecraft:flat
+failures: all
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/saved-readers.js").normalize().toAbsolutePath())); "loaded"
+expect ^written$ :: srMachineFile()
+restart
+wait 100
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/saved-readers.js").normalize().toAbsolutePath())); "loaded"
+cmd /difficulty peaceful
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set noon
+cmd /fill -4 149 -6 4 149 4 minecraft:smooth_stone
+cmd /fill -4 150 -6 4 156 4 minecraft:air
+cmd /gamemode creative @s
+cmd /clear @s
+slot 0
+wait 20
+expect ^built minecraft:hay_block\[axis=x\]$ :: srMachineBuild()
+wait 200
+expect ^machine modularmachinery:bale_press bonuses 1$ :: srMachine()
+expect ^now 1 earlier 1$ :: srMachineEarlier(4)
+expect ^now 1 earlier 0$ :: srMachineEarlier(0)
+cmd /tp @s 2.5 151 -3 37 5
+wait 40
+shot savedmachines1122
+restart
+wait 200
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/saved-readers.js").normalize().toAbsolutePath())); "loaded"
+expect ^machine modularmachinery:bale_press bonuses 1$ :: srMachine()
+expect ^now 1 earlier 1$ :: srMachineEarlier(4)
+cmd /tp @s 2.5 151 -3 37 5
+wait 40
+shot savedmachines1122-again

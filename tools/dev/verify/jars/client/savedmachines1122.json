@@ -1,0 +1,5 @@
+{"suite": "savedmachines1122",
+ "jars": [
+  {"line": ["1.12.2", "modularmachinery-1.9.5"], "file": "modularmachinery-1.9.5.jar", "project": "curseforge", "version": "2664066", "size": 561440, "sha1": "d355b3fd38849a2e454d304e4888c88fcc6ed126", "sha512": "1e58bc5aa7793c048b1ea413724936578e8917fb5e665cc22f95b0e0b2dcd4e4e36f22a7d85b2605aa7bc9391f24afd5b6397af70e22ac72e531431216c40146", "url": "https://mediafilez.forgecdn.net/files/2664/66/modularmachinery-1.9.5.jar"}
+ ],
+ "missing": []}
