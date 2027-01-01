@@ -24,6 +24,13 @@ class MultipartSaves1122Test {
             "SPRUCE_FENCE_GATE STANDING_SIGN STONE_BUTTON STONE_PRESSURE_PLATE STRUCTURE_BLOCK STRUCTURE_VOID TNT TRIPWIRE UNLIT_REDSTONE_TORCH WALL_SIGN " +
             "WEB WHITE_GLAZED_TERRACOTTA WOODEN_BUTTON WOODEN_PRESSURE_PLATE YELLOW_GLAZED_TERRACOTTA";
 
+    /** What Forge Multipart 2.6.1.81 lists of the game's blocks (its DefaultContent): a block by its default state, or the states of metadata 0 to the number. */
+    private static final String LISTED = "STONE:6 GRASS DIRT:1 COBBLESTONE PLANKS:5 SAND:1 GRAVEL GOLD_ORE IRON_ORE COAL_ORE SPONGE GLASS LAPIS_ORE LAPIS_BLOCK SANDSTONE:2 WOOL:15 GOLD_BLOCK " +
+            "IRON_BLOCK BRICK_BLOCK BOOKSHELF MOSSY_COBBLESTONE OBSIDIAN DIAMOND_ORE DIAMOND_BLOCK REDSTONE_ORE ICE SNOW CLAY NETHERRACK SOUL_SAND GLOWSTONE " +
+            "STAINED_GLASS:15 STONEBRICK:3 NETHER_BRICK MYCELIUM END_STONE EMERALD_ORE EMERALD_BLOCK REDSTONE_BLOCK QUARTZ_ORE QUARTZ_BLOCK:2 " +
+            "STAINED_HARDENED_CLAY:15 PRISMARINE:2 HARDENED_CLAY COAL_BLOCK PACKED_ICE RED_SANDSTONE:2 PURPUR_BLOCK PURPUR_PILLAR END_BRICKS MAGMA " +
+            "NETHER_WART_BLOCK RED_NETHER_BRICK";
+
     @BeforeAll
     static void bootstrap() throws Exception {
         var dist = net.neoforged.fml.loading.FMLLoader.class.getDeclaredField("dist");
@@ -96,6 +103,27 @@ class MultipartSaves1122Test {
         assertEquals("minecraft:carpet[color=red]", names.get("minecraft:carpet[meta=14]"));
         assertEquals("minecraft:cobblestone_wall[east=false,north=false,south=false,up=false,variant=mossy_cobblestone,west=false]", sorted(names.get("minecraft:cobblestone_wall[meta=1]")));
         assertEquals("minecraft:black_glazed_terracotta[facing=west]", names.get("minecraft:black_glazed_terracotta[meta=1]"));
+    }
+
+    /** Every material the mod lists by itself is found again under the name 0.6.3 gave it, and no old name of those blocks leads to one the mod does not have. */
+    @Test
+    void everyMaterialOfTheModsOwnListIsFoundAgain() throws ReflectiveOperationException {
+        var since = new java.util.HashSet<>(List.of(SINCE_063.split(" ")));
+        since.addAll(Vanilla1122.PLAIN);
+        var listed = new HashMap<String, String>(); // the name of 0.6.3, the name now
+        var known = new java.util.HashSet<String>();
+        for (String entry : LISTED.split(" ")) {
+            String[] part = entry.split(":");
+            Block block = field(part[0]);
+            for (int meta = 0; meta <= (part.length == 1 ? 0 : Integer.parseInt(part[1])); meta++) {
+                String now = key(part.length == 1 ? block.getDefaultState() : block.getStateFromMeta(meta));
+                known.add(now);
+                if (since.contains(part[0])) listed.put(block.getRegistryName() + "[meta=" + meta + "]", now);
+            }
+        }
+        assertTrue(listed.size() > 20, listed.toString());
+        var names = names(known::contains);
+        listed.forEach((saved, now) -> assertEquals(now, names.get(saved), saved));
     }
 
     /** Forge Multipart lists the purpur pillar without metadata: the default state, which lies on its side in 1.12.2. */
