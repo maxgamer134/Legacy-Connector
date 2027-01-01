@@ -75,6 +75,7 @@ class UnfinishedChunkUnload1122Test {
         var features = new net.minecraft.core.MappedRegistry<>(net.minecraft.core.registries.Registries.PLACED_FEATURE, com.mojang.serialization.Lifecycle.stable());
         net.minecraft.core.Registry.register(features, id, new net.minecraft.world.level.levelgen.placement.PlacedFeature(null, List.of()));
         Allocated.set(level, BlocksLevel.class, "registries", new net.minecraft.core.RegistryAccess.ImmutableRegistryAccess(List.of(features)));
+        org.kylebeep.legacyconnector.Allocated.set(level.getServer(), net.minecraft.server.MinecraftServer.class, "running", true);   // a closing world has no unload event
         var region = org.kylebeep.legacyconnector.GenRegionForTests.readable().in(level);
 
         int[] ran = {0};

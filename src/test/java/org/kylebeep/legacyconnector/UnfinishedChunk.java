@@ -33,6 +33,7 @@ public final class UnfinishedChunk extends ServerChunkCache {
         var source = Allocated.of(UnfinishedChunk.class);
         source.generator = generator;
         Allocated.set(level, BlocksLevel.class, "chunks", source);
+        Allocated.set(level.getServer(), net.minecraft.server.MinecraftServer.class, "running", true);   // a closing world has no unload event
         return level;
     }
 
