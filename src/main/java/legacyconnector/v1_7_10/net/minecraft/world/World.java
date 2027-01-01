@@ -3839,13 +3839,31 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
 
     private List mcc$blockCollisions(Entity entity, AxisAlignedBB box) {
         if (mcc$level == null) return org.kylebeep.legacyconnector.v1_7_10.bridge.OwnWorldReads1710.boxes(this, entity, box);
-        List<AxisAlignedBB> out = new ArrayList<>();
+        // a box whose class says itself what it meets: each block is asked with it
+        if (box.getClass() != AxisAlignedBB.class && mcc$OWN_MASK.get(box.getClass())) return org.kylebeep.legacyconnector.v1_7_10.bridge.OwnWorldReads1710.boxes(this, entity, box);
+        List<Object> out = new ArrayList<>();
         var modernEntity = entity == null ? null : entity.mcc$entity();
-        for (var shape : lvl().getBlockCollisions(modernEntity, box.mcc$modern())) {
-            for (AABB part : shape.toAabbs()) out.add(AxisAlignedBB.mcc$of(part));
+        // the positions func_147461_a went through: one more below
+        try (var query = org.kylebeep.legacyconnector.core.BoxQuery.open(this, box, entity, out,
+                legacyconnector.v1_7_10.net.minecraft.util.MathHelper.floor_double(box.minX), legacyconnector.v1_7_10.net.minecraft.util.MathHelper.floor_double(box.minY) - 1, legacyconnector.v1_7_10.net.minecraft.util.MathHelper.floor_double(box.minZ),
+                legacyconnector.v1_7_10.net.minecraft.util.MathHelper.floor_double(box.maxX + 1.0D) - 1, legacyconnector.v1_7_10.net.minecraft.util.MathHelper.floor_double(box.maxY + 1.0D) - 1, legacyconnector.v1_7_10.net.minecraft.util.MathHelper.floor_double(box.maxZ + 1.0D) - 1)) {
+            for (var shape : lvl().getBlockCollisions(modernEntity, box.mcc$modern())) {
+                for (AABB part : shape.toAabbs()) out.add(AxisAlignedBB.mcc$of(part));
+            }
         }
         return out;
     }
+
+    /** The box classes of mods with an {@code intersectsWith} of their own. */
+    private static final ClassValue<Boolean> mcc$OWN_MASK = new ClassValue<>() {
+        @Override
+        protected Boolean computeValue(Class<?> type) {
+            for (Class<?> c = type; c != null && c != AxisAlignedBB.class; c = c.getSuperclass()) {
+                if (org.kylebeep.legacyconnector.util.OwnMethods.declares(c, "intersectsWith", AxisAlignedBB.class)) return true;
+            }
+            return false;
+        }
+    };
 
     @Override
     public int mcc$blockTint(int x, int y, int z, int kind) {

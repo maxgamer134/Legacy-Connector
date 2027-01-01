@@ -1698,9 +1698,31 @@ public final class Legacy1122BlockCore {
             }
             return host.mcc$super$getCollisionShape(state, getter, pos, context);
         }
+        var query = org.kylebeep.legacyconnector.core.BoxQuery.at(pos, legacyconnector.v1_12_2.net.minecraft.util.math.AxisAlignedBB.class);
+        if (query != null && ownBoxes(query, state, pos)) return net.minecraft.world.phys.shapes.Shapes.empty();
         var entity = context instanceof net.minecraft.world.phys.shapes.EntityCollisionContext ec && ec.getEntity() != null ? entity(ec.getEntity()) : null;
         var shape = collisionBoxes(state, level, pos, entity);
         return shape != null ? shape : host.mcc$super$getCollisionShape(state, getter, pos, context);
+    }
+
+    /** A mod asks the world for the boxes in a box: the block puts its own into the list, as in 1.12.2. False when it failed. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private boolean ownBoxes(org.kylebeep.legacyconnector.core.BoxQuery query, BlockState state, BlockPos pos) {
+        boolean[] guard = IN_LEGACY_SHAPE.get();
+        List<Object> mine = new ArrayList<>();
+        guard[0] = true;
+        try {
+            query.answer(() -> legacy.addCollisionBoxToList(state(state), (World) query.world, pos(pos), (legacyconnector.v1_12_2.net.minecraft.util.math.AxisAlignedBB) query.mask,
+                    (List) mine, (legacyconnector.v1_12_2.net.minecraft.entity.Entity) query.entity, false));
+            query.boxes.addAll(mine);
+            return true;
+        } catch (RuntimeException | LinkageError e) {
+            LegacyCall.failed("collisionBoxes", legacy, e, null);
+            failure("addCollisionBoxToList", e);
+            return false;
+        } finally {
+            guard[0] = false;
+        }
     }
 
     /**
