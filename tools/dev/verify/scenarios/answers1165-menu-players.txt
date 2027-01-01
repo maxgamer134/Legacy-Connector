@@ -1,0 +1,38 @@
+# 1.16.5 mods in a real client: a mob opens its inventory by hand (the player added to the menu as its listener), an oven tells the player the numbers of its
+# flame through the menu's listeners, and what a tag file lists under Forge's old "optional" (another mod's raccoon eats fodder) is in the tag.
+mods: 1.16.5 guardvillagers-1.16.5.1.2.6
+mods: 1.16.5 CookingForBlockheads_1.16.5-9.3.4
+mods: 1.16.5 supplementaries-1.16.5-0.18.5
+mods: 1.16.5 selene-1.16.5-1.9.0
+mods: 1.16.5 alexsmobs-1.12.1
+mods: 1.16.5 citadel-1.8.1-1.16.5
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /fill -6 200 -6 6 200 6 minecraft:stone
+cmd /tp @s 0.5 201 -1.5 0 34
+js T=Java.type;N=function(n){return T('net.minecraft.'+n);};IT=N('world.item.Items');ST=N('world.item.ItemStack');BP=N('core.BlockPos'); SV=function(f){return server.submit(new (T('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);return ''+f(p.serverLevel(),p);}catch(e){return 'threw '+e;}}})).join();}; SCREEN=function(){return mc.screen==null?'none':mc.screen.getClass().getSimpleName();}; GUARD=function(lv){var l=lv.getAllEntities().iterator();while(l.hasNext()){var e=l.next();if((''+e.getClass().getName()).indexOf('.GuardEntity')>0)return e;}return null;}; OVEN=function(lv){return lv.getBlockEntity(new BP(0,201,0));}
+cmd /summon guardvillagers:guard 2.5 201 1.5 {NoAI:1b}
+wait 20
+expect ^opened$ :: SV(function(lv,p){var g=GUARD(lv);g.guardInventory.setItem(0,new ST(IT.DIAMOND_HELMET));g.openGui(p);return 'opened';})
+wait 20
+expect ^GuardInventoryScreen minecraft:diamond_helmet$ :: SCREEN()+' '+N('core.registries.BuiltInRegistries').ITEM.getKey(mc.player.containerMenu.getSlot(0).getItem().getItem())
+shot guard-inventory
+js mc.player.closeContainer(); 1
+wait 10
+cmd /setblock 0 201 0 cookingforblockheads:oven[facing=north]
+wait 10
+use
+wait 20
+expect ^OvenScreen$ :: SCREEN()
+expect ^set$ :: SV(function(lv,p){var o=OVEN(lv);o.currentItemBurnTime=1600;o.furnaceBurnTime=1500;return 'set';})
+wait 10
+expect ^1600 burns true$ :: OVEN(mc.level).currentItemBurnTime+' burns '+(OVEN(mc.level).furnaceBurnTime>1000)
+shot oven-flame
+js mc.player.closeContainer(); 1
+wait 10
+expect ^raccoon true cow true zombie false$ :: (function(){var R=N('core.registries.Registries'),K=N('tags.TagKey'),L=N('resources.ResourceLocation'),E=N('core.registries.BuiltInRegistries').ENTITY_TYPE,t=K.create(R.ENTITY_TYPE,L.parse('supplementaries:eats_fodder'));var q=function(n){return E.containsKey(L.parse(n))&&E.get(L.parse(n)).is(t);};return 'raccoon '+q('alexsmobs:raccoon')+' cow '+q('minecraft:cow')+' zombie '+q('minecraft:zombie');})()
+logabsent InvalidInjectionException
+logabsent MixinApplyError
+logabsent Error loading class: .*legacyconnector

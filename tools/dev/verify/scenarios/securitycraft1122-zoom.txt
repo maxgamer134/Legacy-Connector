@@ -1,0 +1,24 @@
+# SecurityCraft 1.12.2: the zoom while looking through a security camera. The mod changes a constant in 1.12's EntityRenderer.updateFovModifierHand,
+# which the layer did not have: the zoom keys did nothing.
+# judge: -near shows the chest larger than -far, from the same place.
+#   SEARCH_EXTRA=<folder with "[1.12.2] SecurityCraft v1.10.1.jar"> VERIFY_CLIENT_DIR=<scratch dir> tools/dev/verify-client.sh securitycraft1122-zoom
+mods: 1.12.2 [1.12.2] SecurityCraft
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /time set noon
+cmd /fill -6 148 -6 26 148 20 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 0
+wait 40
+cmd /fill 16 149 -4 24 152 -4 minecraft:stone
+cmd /setblock 20 149 8 minecraft:chest[facing=north]
+expect ^mounted$ :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var EB=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122'),p=server.getPlayerList().getPlayers().get(0);var LB=Java.type('legacyconnector.v1_12_2.net.minecraft.block.Block');var W=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122');var LBP=Java.type('legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos');var w=W.wrap(p.serverLevel()),cam=LB.getBlockFromName('securitycraft:security_camera'),cp=new LBP(20,151,-3);w.setBlockState(cp,cam.getStateFromMeta(3),3);w.getTileEntity(cp).setOwner(p.getUUID().toString(),p.getName().getString());cam.mountCamera(w,20,151,-3,EB.wrap(p));return 'mounted';}catch(e){return 'error '+e;}}})).get();})()
+expect within 20 ^VIEW SecurityCamera zoom 1\.00$ :: (function(){var out='not run';mc.executeBlocking(function(){try{var G=Java.type('net.minecraft.client.renderer.GameRenderer').class.getDeclaredField('fov');G.setAccessible(true);var c=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122').wrap(mc.getCameraEntity());out='VIEW '+c.getClass().getSimpleName()+' zoom '+G.getFloat(mc.gameRenderer).toFixed(2);}catch(e){out='error '+e;}});return out;})()
+wait 40
+shot securitycraft1122-zoom-far
+expect ^zoomed SecurityCamera$ :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var EB=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122'),p=server.getPlayerList().getPlayers().get(0);var c=EB.wrap(p.getCamera());c.setZoomAmount(0.4);return 'zoomed '+c.getClass().getSimpleName();}catch(e){return 'error '+e;}}})).get();})()
+expect within 10 ^VIEW SecurityCamera zoom 0\.40$ :: (function(){var out='not run';mc.executeBlocking(function(){try{var G=Java.type('net.minecraft.client.renderer.GameRenderer').class.getDeclaredField('fov');G.setAccessible(true);var c=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122').wrap(mc.getCameraEntity());out='VIEW '+c.getClass().getSimpleName()+' zoom '+G.getFloat(mc.gameRenderer).toFixed(2);}catch(e){out='error '+e;}});return out;})()
+wait 10
+shot securitycraft1122-zoom-near
+logabsent the zoom of a mod's view
+logabsent NoSuchMethodError
+logabsent NoSuchFieldError

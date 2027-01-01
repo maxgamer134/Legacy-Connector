@@ -1,0 +1,112 @@
+# 1.16.5 mods in a real client: what a mod set as the base value of an attribute is gone after a death (and a value set by a command stays), the way out of the End is asked
+# about, one cauldron with a level from 0 to 3, a mod's particle written the old way in /particle, and a block whose block entity depends on its state.
+mods: 1.16.5 inventorypets-1.16.5-2.2
+mods: 1.16.5 antiportals-mc1.16.5-1.3
+mods: 1.16.5 sophisticatedbackpacks-1.16.5-3.15.20.755
+mods: 1.16.5 relics-1.16.5-0.3.4.4
+mods: 1.16.5 curios-forge-1.16.5-4.1.0.0
+mods: 1.16.5 DynamicTrees-1.16.5-0.10.5
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doImmediateRespawn false
+cmd /time set 6000
+cmd /tp @s 0.5 201 -1.5 0 34
+cmd /fill -6 200 -6 6 200 6 minecraft:stone
+cmd /setworldspawn 0 201 -2
+cmd /gamerule spawnRadius 0
+js T=Java.type;N=function(n){return T('net.minecraft.'+n);};IT=N('world.item.Items');BL=N('world.level.block.Blocks');AT=N('world.entity.ai.attributes.Attributes');BP=N('core.BlockPos'); SV=function(f){return server.submit(new (T('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);return ''+f(p.serverLevel(),p);}catch(e){return 'threw '+e;}}})).join();}; HAS=function(c,n){var m=T(c).class.getDeclaredMethods(),k=0;for(var i=0;i<m.length;i++)if((''+m[i].getName()).indexOf('legacyconnector$'+n)>=0)k++;return n+' '+k;}; BASES=function(){return SV(function(lv,p){return 'knockback '+p.getAttributeBaseValue(AT.KNOCKBACK_RESISTANCE)+' health '+p.getAttributeBaseValue(AT.MAX_HEALTH);});}; SAVED=function(){return SV(function(lv,p){var t=p.saveWithoutId(new (N('nbt.CompoundTag'))());return 'saved '+t.get('legacyconnector:old_mod_base_values');});}; CAUL=function(){return SV(function(lv,p){var s=lv.getBlockState(new BP(0,201,0));return s.is(BL.CAULDRON)?'level 0':s.is(BL.WATER_CAULDRON)?'level '+s.getValue(N('world.level.block.LayeredCauldronBlock').LEVEL):''+s;});}; BAG=function(){return SV(function(lv,p){var d=p.getMainHandItem().get(N('core.component.DataComponents').CUSTOM_DATA);return d==null?'plain':'cloth '+d.copyTag().get('clothColor');});}; WHERE=function(){return SV(function(lv,p){return lv.dimension().location().getPath()+' won '+p.wonGame+' dead '+p.isDeadOrDying();})+' screen '+(mc.screen==null?'none':mc.screen.getClass().getSimpleName());}
+wait 20
+# the questions are in the classes of the running game
+expect ^firstValuesOnce [1-9], givenRandom [1-9]$ :: [HAS('net.minecraft.server.level.ServerEntity','firstValuesOnce'),HAS('net.minecraft.world.item.enchantment.Enchantment','givenRandom')].join(', ')
+# one cauldron: a dyed backpack is washed, which takes one level
+cmd /gamemode survival @s
+cmd /setblock 0 201 0 minecraft:water_cauldron[level=2]
+cmd /item replace entity @s hotbar.0 with sophisticatedbackpacks:backpack[minecraft:custom_data={clothColor:255,borderColor:16711680}]
+slot 0
+wait 20
+expect ^level 2$ :: CAUL()
+expect ^cloth 255$ :: BAG()
+shot cauldron-blue-backpack
+use
+wait 20
+expect ^level 1$ :: CAUL()
+expect ^cloth 13394234$ :: BAG()
+shot cauldron-washed
+cmd /item replace entity @s hotbar.0 with sophisticatedbackpacks:backpack[minecraft:custom_data={clothColor:255,borderColor:16711680}]
+wait 20
+use
+wait 20
+expect ^level 0$ :: CAUL()
+expect ^cloth 13394234$ :: BAG()
+# an empty one washes nothing and the question about its level does not fail
+cmd /item replace entity @s hotbar.0 with sophisticatedbackpacks:backpack[minecraft:custom_data={clothColor:255,borderColor:16711680}]
+wait 20
+use
+wait 20
+expect ^level 0$ :: CAUL()
+expect ^cloth 255$ :: BAG()
+js mc.player.closeContainer()
+cmd /setblock 0 201 0 minecraft:air
+cmd /clear @s
+# a mod's particle with its own text after the name
+expect ^sent 1$ :: SV(function(lv,p){return 'sent '+server.getCommands().getDispatcher().execute('particle relics:spark_tint 255 60 20 0.9 200 0.5 202 1.5 0.6 0.5 0.3 0 60 force',p.createCommandSourceStack().withPermission(4));})
+wait 5
+shot particle-old-text
+# a rooty block has a block entity only as a variant: it comes and goes with the state, on the server and on the client
+js TILE=function(l){var t=l.getBlockEntity(new BP(2,201,2));return t==null?'none':(''+t.getClass().getSimpleName())+' '+(t.getLevel()==l);}; 1
+cmd /setblock 2 201 2 dynamictrees:rooty_dirt[is_variant=true]
+wait 20
+expect ^server SpeciesTileEntity true client SpeciesTileEntity true$ :: 'server '+SV(function(lv,p){return TILE(lv);})+' client '+TILE(mc.level)
+cmd /setblock 2 201 2 dynamictrees:rooty_dirt[is_variant=false]
+wait 20
+expect ^server none client none$ :: 'server '+SV(function(lv,p){return TILE(lv);})+' client '+TILE(mc.level)
+cmd /setblock 2 201 2 minecraft:air
+# the shield of a pet gives full knockback resistance; a command gives a health of 30
+cmd /attribute @s minecraft:generic.max_health base set 30
+cmd /item replace entity @s hotbar.0 with inventorypets:pet_juggernaut
+slot 0
+wait 20
+expect ^knockback 0(\.0)? health 30(\.0)?$ :: BASES()
+# in survival the shield waits for its two minutes first
+cmd /gamemode creative @s
+wait 5
+useitem
+expect within 300 ^knockback 1(\.0)? health 30(\.0)?$ :: BASES()
+expect ^saved \{"minecraft:generic.knockback_resistance":0\.0d\}$ :: SAVED()
+cmd /gamemode survival @s
+wait 5
+js SV(function(lv,p){p.setHealth(0);p.die(p.damageSources().genericKill());return 'dead';})
+wait 5
+js SV(function(lv,p){server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),'kill @e[type=item]');return 'nothing to pick up again';})
+wait 25
+expect dead true screen DeathScreen$ :: WHERE()
+js mc.player.respawn(); 1
+wait 40
+expect ^overworld won false dead false screen none$ :: WHERE()
+expect ^knockback 0(\.0)? health 30(\.0)?$ :: BASES()
+expect ^saved null$ :: SAVED()
+# the way out of the End: a mod refuses it, the player stays and is asked again in every tick
+js CFG=T('com.lucasmellof.antiportals.config.Config').CONFIG;BLOCK=function(n){var l=new (T('java.util.ArrayList'))();if(n)l.add(n);CFG.blockedDimensions.set(l);return ''+CFG.blockedDimensions.get();}; BLOCK('minecraft:overworld')
+cmd /gamemode creative @s
+cmd /execute in minecraft:the_end run tp @s 100.5 81 0.5 0 40
+wait 60
+cmd /execute in minecraft:the_end run fill 97 80 -3 103 80 3 minecraft:end_stone
+cmd /execute in minecraft:the_end run tp @s 100.5 81 0.5 0 40
+wait 20
+cmd /execute in minecraft:the_end run fill 99 81 -1 101 81 1 minecraft:end_portal
+wait 40
+expect ^the_end won false dead false screen none$ :: WHERE()
+shot end-portal-refused
+js BLOCK(null)
+wait 20
+expect ^the_end won true dead false screen WinScreen$ :: WHERE()
+shot end-portal-credits
+js mc.screen.onClose(); 1
+wait 60
+expect ^overworld won false dead false screen none$ :: WHERE()
+logabsent InvalidInjectionException
+logabsent MixinApplyError
+logabsent Error loading class: .*legacyconnector
+logabsent NoSuchFieldError
+logabsent does not have property

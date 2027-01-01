@@ -1,0 +1,5 @@
+{"suite": "one-way-shears1710",
+ "jars": [
+  {"line": ["1.7.10", "Railcraft_1.7.10-9.12.2.0"], "file": "Railcraft_1.7.10-9.12.2.0.jar", "project": "curseforge", "version": "2299713", "size": 3724974, "sha1": "3e259298d954f9c5189914d145b7fe8fb572aab2", "sha512": "309ec9f10b1a4031e1347c3570d662c25c7139443840407f37aceb915fb51175474f58634e374f18503628a35fb272fc86b9708f9a54b2f3667d7ce2f05625aa", "url": "https://mediafilez.forgecdn.net/files/2299/713/Railcraft_1.7.10-9.12.2.0.jar"}
+ ],
+ "missing": []}
