@@ -67,6 +67,10 @@ class LegacyBlockRules1201Test {
         assertTrue(Villagers1182.jobSite(anySmith).test(armorer));
         assertFalse(Villagers1182.jobSite(anySmith).test(butcher));
         PoiType plain = Villagers1182.newPoiType("plain", Set.of(), 1, 1);
+        // before it is registered: mods register a type under new ResourceLocation(type.toString())
+        assertEquals("plain", org.kylebeep.legacyconnector.v1_18_2.migrate.Members1182.poiName(plain));
+        assertEquals("smith", org.kylebeep.legacyconnector.v1_18_2.migrate.Members1182.poiName(anySmith));
+        assertEquals("armorer", org.kylebeep.legacyconnector.v1_18_2.migrate.Members1182.poiName(armorer.value()));
         assertTrue(Villagers1182.predicate(plain).test(plain));
         assertFalse(Villagers1182.jobSite(plain).test(armorer));
         PoiType twin = Villagers1182.newPoiType("twin", Set.of(), 1, 1);

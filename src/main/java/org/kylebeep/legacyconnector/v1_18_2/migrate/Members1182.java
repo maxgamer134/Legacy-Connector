@@ -145,9 +145,11 @@ public final class Members1182 {
 
     // ------------------------------------------------------------------ points of interest (1.19: PoiType is a record, PoiTypes has the keys)
 
-    /** {@code PoiType.getName()}: the type's name was its registry path (the vanilla types and Forge 40's registered ones alike). */
+    /** {@code PoiType.getName()} and its {@code toString()} up to 1.18.2: the name a mod made the type with; of the game's types the registry path. */
     public static String poiName(PoiType type) {
         if (type == null) return "unemployed"; // PoiTypes1182.none: UNEMPLOYED (a NITWIT cannot be told from it)
+        String given = Villagers1182.givenName(type);
+        if (given != null) return given;
         var id = BuiltInRegistries.POINT_OF_INTEREST_TYPE.getKey(type);
         return id == null ? "" : id.getPath();
     }
