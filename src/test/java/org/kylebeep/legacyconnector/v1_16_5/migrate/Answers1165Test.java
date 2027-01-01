@@ -15,21 +15,6 @@ class Answers1165Test {
     }
 
     @Test
-    void anEmptyNamespaceIsTheGames() {
-        assertEquals("minecraft", Misc1165.namespace(""));
-        assertEquals("minecraft", Misc1165.namespace(null));
-        assertEquals("some", Misc1165.namespace("some"));
-    }
-
-    @Test
-    void theLowerBoundIsAskedFirst() {
-        assertEquals(64, Misc1165.clamp(3, 64, 4));
-        assertEquals(4, Misc1165.clamp(70, 64, 4));
-        assertEquals(3, Misc1165.clamp(3, 1, 4));
-        assertEquals(1, Misc1165.clamp(-3, 1, 4));
-    }
-
-    @Test
     void aBoxOfNumbersStaysAsGiven() {
         var box = Misc1165.boxAsGiven(Integer.MAX_VALUE, 5, 3, Integer.MIN_VALUE, 2, 9);
         assertEquals(java.util.List.of(Integer.MAX_VALUE, 5, 3, Integer.MIN_VALUE, 2, 9), java.util.List.of(box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ));

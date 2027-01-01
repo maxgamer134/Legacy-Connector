@@ -444,7 +444,14 @@ public final class MiddleCompat {
 
     /** {@code StringUtil.formatTickDuration(int)}: at the normal 20 ticks per second. */
     public static String formatTickDuration(int ticks) {
-        return net.minecraft.util.StringUtil.formatTickDuration(ticks, 20.0F);
+        // whole numbers all the way: 1.21.1 divides as float, so "00:00" became "00:-1" just below 0
+        int seconds = ticks / 20;
+        int minutes = seconds / 60;
+        seconds %= 60;
+        int hours = minutes / 60;
+        minutes %= 60;
+        return hours > 0 ? String.format(java.util.Locale.ROOT, "%02d:%02d:%02d", hours, minutes, seconds)
+                : String.format(java.util.Locale.ROOT, "%02d:%02d", minutes, seconds);
     }
 
     /** {@code new MobEffectInstance(MobEffect)}: a zero-length effect, as in 1.20.1. */

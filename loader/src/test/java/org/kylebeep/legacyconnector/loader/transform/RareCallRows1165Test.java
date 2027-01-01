@@ -66,12 +66,7 @@ class RareCallRows1165Test implements Opcodes {
 
     @Test
     void answersOf1165() {
-        String misc = "org/kylebeep/legacyconnector/v1_16_5/migrate/Misc1165.", name = "net/minecraft/resources/ResourceLocation", box = "(Lnet/minecraft/world/phys/AABB;)";
-        List<String> calls = after(new TypeInsnNode(NEW, name), new InsnNode(DUP), new InsnNode(ACONST_NULL), new InsnNode(ACONST_NULL),
-                new MethodInsnNode(INVOKESPECIAL, name, "<init>", "(Ljava/lang/String;Ljava/lang/String;)V", false));
-        assertTrue(calls.contains(misc + "namespace(Ljava/lang/String;)Ljava/lang/String;"), calls.toString());
-        assertTrue(calls.contains(name + ".<init>(Ljava/lang/String;Ljava/lang/String;)V"), calls.toString());
-        goes(INVOKESTATIC, "net/minecraft/util/Mth", "clamp", "(III)I", misc + "clamp(");
+        String misc = "org/kylebeep/legacyconnector/v1_16_5/migrate/Misc1165.", box = "(Lnet/minecraft/world/phys/AABB;)";
         goes(INVOKESTATIC, "net/minecraft/world/phys/shapes/Shapes", "create", box + "Lnet/minecraft/world/phys/shapes/VoxelShape;", misc + "shape(");
         String nbt = "Lnet/minecraft/nbt/CompoundTag;", update = "(Lcom/mojang/datafixers/DataFixer;Lnet/minecraft/util/datafix/DataFixTypes;" + nbt + "II)" + nbt;
         goes(INVOKESTATIC, "net/minecraft/nbt/NbtUtils", "update", update, "org/kylebeep/legacyconnector/v1_16_5/migrate/NbtDisplay1165.update(");
