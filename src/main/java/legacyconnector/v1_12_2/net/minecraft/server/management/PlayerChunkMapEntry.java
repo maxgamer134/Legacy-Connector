@@ -64,7 +64,8 @@ public class PlayerChunkMapEntry {
     private final org.kylebeep.legacyconnector.core.TakenOffWatchers mcc$takenOff = new org.kylebeep.legacyconnector.core.TakenOffWatchers();
 
     public boolean containsPlayer(EntityPlayerMP player) {
-        return playerChunkMap.isPlayerWatchingChunk(player, pos.x, pos.z) && !mcc$takenOff.isOff(player.mcc$serverPlayer(), pos.mcc$modern());
+        var sp = player == null ? null : player.mcc$serverPlayer();
+        return sp != null && playerChunkMap.mcc$watchers(pos.x, pos.z).contains(sp) && !mcc$takenOff.isOff(sp, pos.mcc$modern());
     }
 
     public boolean hasPlayerMatching(com.google.common.base.Predicate<EntityPlayerMP> predicate) {

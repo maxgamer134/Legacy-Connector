@@ -520,7 +520,7 @@ public abstract class EntityPlayer extends EntityLivingBase {
 
     @Override
     public ItemStack getItemStackFromSlot(EntityEquipmentSlot slot) {
-        return super.getItemStackFromSlot(slot);
+        return super.getItemStackFromSlot(mcc$held(slot));
     }
 
     /** A mod's armour is heard when it is put on; the modern player only does that for items that name their sound themselves. */
@@ -530,7 +530,14 @@ public abstract class EntityPlayer extends EntityLivingBase {
                 && net.minecraft.world.item.Equipable.get(org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.toModern(stack)) == null) {
             playEquipSound(stack);
         }
-        super.setItemStackToSlot(slot, stack);
+        super.setItemStackToSlot(mcc$held(slot), stack);
+    }
+
+    /** The held item of a handler of a 1.8.9 mod is the off hand's while that one is used ({@code ActingHand.oneHandedSlot}). */
+    private EntityEquipmentSlot mcc$held(EntityEquipmentSlot slot) {
+        if (slot != EntityEquipmentSlot.MAINHAND) return slot;
+        var p = mcc$player();
+        return p != null && org.kylebeep.legacyconnector.core.ActingHand.oneHandedSlot(p) == p.getInventory().selected ? EntityEquipmentSlot.OFFHAND : slot;
     }
 
     public boolean addItemStackToInventory(ItemStack stack) {

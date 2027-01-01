@@ -69,12 +69,17 @@ public final class ForgeEvents1122 {
         }
     }
 
+    /** Posts an event about the item in {@code hand}: to a mod that knew one hand that item is the held one. */
+    public static boolean mcc$post(net.minecraft.world.entity.player.Player user, net.minecraft.world.InteractionHand hand, Event event) {
+        return org.kylebeep.legacyconnector.core.ActingHand.with(user, hand, () -> post(event));
+    }
+
     static void onHoeUse(BlockToolModificationEvent e) {
         if (e.getItemAbility() != ItemAbilities.HOE_TILL || e.isSimulated()) return;
         EntityPlayer p = player(e.getPlayer());
         if (p == null || !(e.getLevel() instanceof net.minecraft.world.level.Level level)) return;
         var event = new UseHoeEvent(p, Stacks1122.view(e.getHeldItemStack()), WorldBridge1122.wrap(level), BlockPos.mcc$of(e.getPos()));
-        if (post(event)) {
+        if (mcc$post(e.getPlayer(), e.getContext().getHand(), event)) {
             e.setCanceled(true);
         } else if (event.getResult() == Event.Result.ALLOW) {
             // The legacy handler already tilled it; cancel only the default action, not the legacy hoe's success result.
@@ -218,7 +223,7 @@ public final class ForgeEvents1122 {
             var given = legacyconnector.v1_12_2.net.minecraft.item.ItemDye.mcc$given(e.getStack());
             var event = new BonemealEvent(p, WorldBridge1122.wrap(level), BlockPos.mcc$of(e.getPos()), StatesBridge1122.toLegacy(e.getState()),
                     given != null ? given.hand() : legacyconnector.v1_12_2.net.minecraft.util.EnumHand.MAIN_HAND, given != null ? given.stack() : Stacks1122.view(e.getStack()));
-            boolean canceled = post(event);
+            boolean canceled = mcc$post(p.mcc$player(), org.kylebeep.legacyconnector.core.ActingHand.holding(p.mcc$player(), e.getStack()), event);
             if (canceled) e.setCanceled(true);
             else if (event.getResult() == Event.Result.ALLOW) {
                 // the handler grew the block itself: one bone meal is used up, which the game does not do for an answered event
@@ -236,7 +241,7 @@ public final class ForgeEvents1122 {
             var hit = modern.pick(modern.blockInteractionRange(), 1.0F, e.getItemStack().is(net.minecraft.world.item.Items.BUCKET));
             var event = new FillBucketEvent(p, Stacks1122.view(e.getItemStack()), WorldBridge1122.wrap(e.getLevel()),
                     hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS ? null : legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult.mcc$of(hit));
-            if (post(event)) {
+            if (mcc$post(modern, e.getHand(), event)) {
                 e.setCanceled(true);
                 e.setCancellationResult(net.minecraft.world.InteractionResult.FAIL);
             } else if (event.getResult() == Event.Result.ALLOW && event.getFilledBucket() != null) {
@@ -254,14 +259,14 @@ public final class ForgeEvents1122 {
             EntityPlayer p = player(e.getEntity());
             if (p == null) return;
             var event = new ArrowLooseEvent(p, bow(e.getBow()), WorldBridge1122.wrap(e.getLevel()), e.getCharge(), e.hasAmmo());
-            if (post(event)) e.setCanceled(true);
+            if (mcc$post(e.getEntity(), org.kylebeep.legacyconnector.core.ActingHand.holding(e.getEntity(), e.getBow()), event)) e.setCanceled(true);
             else e.setCharge(event.getCharge());
         });
         game.addListener((net.neoforged.neoforge.event.entity.player.ArrowNockEvent e) -> {
             EntityPlayer p = player(e.getEntity());
             if (p == null) return;
             var event = new ArrowNockEvent(p, Stacks1122.view(e.getBow()), hand(e.getHand()), WorldBridge1122.wrap(e.getLevel()), e.hasAmmo());
-            boolean cancelled = post(event);
+            boolean cancelled = mcc$post(e.getEntity(), e.getHand(), event);
             var action = event.getAction();
             if (cancelled) {
                 // cancelled: no bow is drawn. 1.8 put the event's result into the hand, 1.12 left the bow there and answered a failed click

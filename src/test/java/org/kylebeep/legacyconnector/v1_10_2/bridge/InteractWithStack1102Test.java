@@ -100,6 +100,43 @@ class InteractWithStack1102Test {
         assertEquals(2, game.getInventory().items.get(1).getCount());
     }
 
+    private java.util.List<legacyconnector.v1_12_2.net.minecraftforge.items.IItemHandler> handlers() {
+        return java.util.List.of(new legacyconnector.v1_12_2.net.minecraftforge.items.wrapper.PlayerMainInvWrapper(inventory()),
+                new legacyconnector.v1_12_2.net.minecraftforge.items.wrapper.InvWrapper(inventory()), inventory().mcc$itemHandler(null));
+    }
+
+    /** Forge's other way into the inventory: the item handlers met the used-up stack in its slot and refused another item there. */
+    @Test
+    void whatGoesInThroughAnItemHandlerGoesBesideTheUsedUpOne() throws Exception {
+        for (int which = 0; which < 3; which++) {
+            aPlayerWithFourSticks();
+            var handler = handlers().get(which);
+            Redirects1102.setStackSize(player.getHeldItem(EnumHand.MAIN_HAND), 0);
+            assertEquals(2, handler.insertItem(0, apples(2), true).getCount(), "asked");
+            assertTrue(legacyconnector.v1_12_2.net.minecraftforge.items.ItemHandlerHelper.insertItem(handler, apples(2), false).isEmpty());
+            game.setItemInHand(InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+            assertSame(Items.APPLE, game.getInventory().items.get(1).getItem());
+            assertEquals(2, game.getInventory().items.get(1).getCount());
+            assertTrue(handler.insertItem(0, apples(3), false).isEmpty(), "a slot that is really empty takes it");
+            assertEquals(3, game.getInventory().items.get(0).getCount());
+        }
+    }
+
+    @Test
+    void moreOfTheUsedUpItemGoesOntoItThroughAnItemHandler() throws Exception {
+        for (int which = 0; which < 3; which++) {
+            aPlayerWithFourSticks();
+            var handler = handlers().get(which);
+            Redirects1102.setStackSize(player.getHeldItem(EnumHand.MAIN_HAND), 0);
+            ItemStack sticks = new ItemStack(Item.getByNameOrId("minecraft:stick"), 5);
+            assertTrue(handler.insertItem(0, sticks, true).isEmpty());
+            assertTrue(held.isEmpty(), "only asked");
+            assertTrue(handler.insertItem(0, sticks, false).isEmpty());
+            assertSame(held, game.getInventory().items.get(0));
+            assertEquals(5, held.getCount());
+        }
+    }
+
     /** The last one is split off the hand, filled and given back, and the mod clears the hand after. */
     @Test
     void whatIsGivenForTheLastOneSplitOffStays() {

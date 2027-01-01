@@ -131,7 +131,7 @@ public final class EntityEvents1122 {
         bus.addListener((net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent.Start e) -> {
             if (!wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.PlayerUseItemEvent.Start.class) || !(living(e.getEntity()) instanceof legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer player)) return;
             var use = new legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.PlayerUseItemEvent.Start(player, stack(e.getItem()), e.getDuration());
-            if (post(use)) e.setCanceled(true);
+            if (org.kylebeep.legacyconnector.v1_12_2.entity.ForgeEvents1122.mcc$post(player.mcc$player(), org.kylebeep.legacyconnector.core.ActingHand.using(player.mcc$player(), e.getItem()), use)) e.setCanceled(true);
             else e.setDuration(use.duration);
         });
         bus.addListener((net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent.Start e) -> {
@@ -144,7 +144,7 @@ public final class EntityEvents1122 {
         bus.addListener((net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent.Tick e) -> {
             if (!wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.PlayerUseItemEvent.Tick.class) || !(living(e.getEntity()) instanceof legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer player)) return;
             var use = new legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.PlayerUseItemEvent.Tick(player, stack(e.getItem()), e.getDuration());
-            if (post(use)) e.setCanceled(true);
+            if (org.kylebeep.legacyconnector.v1_12_2.entity.ForgeEvents1122.mcc$post(player.mcc$player(), org.kylebeep.legacyconnector.core.ActingHand.using(player.mcc$player(), e.getItem()), use)) e.setCanceled(true);
             else e.setDuration(use.duration);
         });
         bus.addListener((net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent.Tick e) -> {
@@ -157,7 +157,7 @@ public final class EntityEvents1122 {
         bus.addListener((net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent.Stop e) -> {
             if (!wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.PlayerUseItemEvent.Stop.class) || !(living(e.getEntity()) instanceof legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer player)) return;
             var use = new legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.PlayerUseItemEvent.Stop(player, stack(e.getItem()), e.getDuration());
-            if (post(use)) e.setCanceled(true);
+            if (org.kylebeep.legacyconnector.v1_12_2.entity.ForgeEvents1122.mcc$post(player.mcc$player(), org.kylebeep.legacyconnector.core.ActingHand.using(player.mcc$player(), e.getItem()), use)) e.setCanceled(true);
         });
         bus.addListener((net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent.Stop e) -> {
             var type = legacyconnector.v1_12_2.net.minecraftforge.event.entity.living.LivingEntityUseItemEvent.Stop.class;
@@ -169,7 +169,7 @@ public final class EntityEvents1122 {
             if (!wants(legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.PlayerUseItemEvent.Finish.class) || !(living(e.getEntity()) instanceof legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer player)) return;
             var result = stack(e.getResultStack());
             var use = new legacyconnector.v1_12_2.net.minecraftforge.event.entity.player.PlayerUseItemEvent.Finish(player, stack(e.getItem()), e.getDuration(), result);
-            post(use);
+            org.kylebeep.legacyconnector.v1_12_2.entity.ForgeEvents1122.mcc$post(player.mcc$player(), org.kylebeep.legacyconnector.core.ActingHand.using(player.mcc$player(), e.getItem()), use);
             if (use.result != result) e.setResultStack(Stacks1122.toModern(use.result));
         });
         bus.addListener((net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent.Finish e) -> {

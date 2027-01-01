@@ -1,0 +1,5 @@
+{"suite": "held-item189",
+ "jars": [
+  {"line": ["1.8.9", "CraftTweaker-1.8.9-3.1.0-legacy"], "file": "CraftTweaker-1.8.9-3.1.0-legacy.jar", "project": "Xg35A4rS", "version": "Dp8alpyr", "size": 910700, "sha1": "c41f21c716c4b5c2b2d9fdd06d09f58669cb7341", "sha512": "20de40998537382fbd114e4cd98f342629d60deeef73327111649a8f310a0d02b791eeda6a80e3fbc2d41255cadbe1421ccaa32cc68d1a0124d663b083ec08d3", "url": "https://cdn.modrinth.com/data/Xg35A4rS/versions/Dp8alpyr/CraftTweaker-1.8.9-3.1.0-legacy.jar"}
+ ],
+ "missing": []}

@@ -30,10 +30,13 @@ public class PlayerManager {
         return (legacyconnector.v1_7_10.net.minecraft.world.WorldServer) legacyconnector.v1_7_10.net.minecraft.world.WorldServer.mcc$wrap(level);
     }
 
-    /** The watchers of a chunk; null when nobody has it loaded and {@code create} is false. */
+    /** The chunks' watcher objects, one per chunk as in 1.7.10: what a mod did to one holds for who looks it up again. */
+    private final org.kylebeep.legacyconnector.core.ChunkWatcherTable<PlayerInstance> mcc$instances = new org.kylebeep.legacyconnector.core.ChunkWatcherTable<>();
+
+    /** The watchers of a chunk; without {@code create} null when nobody watches it, also after a mod took the last player off. */
     public PlayerInstance getOrCreateChunkWatcher(int chunkX, int chunkZ, boolean create) {
         if (!create && org.kylebeep.legacyconnector.core.ReadyChunks.holder(level, chunkX, chunkZ) == null) return null;
-        return new PlayerInstance(chunkX, chunkZ);
+        return mcc$instances.get(level, chunkX, chunkZ, create, () -> new PlayerInstance(chunkX, chunkZ), i -> PlayerInstance.mcc$get$playersWatchingChunk(i).isEmpty());
     }
 
     public boolean func_152621_a(int chunkX, int chunkZ) {
@@ -168,7 +171,11 @@ public class PlayerManager {
     }
 
     public boolean isPlayerWatchingChunk(EntityPlayerMP player, int chunkX, int chunkZ) {
-        return level.getChunkSource().chunkMap.getPlayers(new ChunkPos(chunkX, chunkZ), false).contains(player.mcc$serverPlayer());
+        var pos = new ChunkPos(chunkX, chunkZ);
+        var sp = player.mcc$serverPlayer();
+        if (!level.getChunkSource().chunkMap.getPlayers(pos, false).contains(sp)) return false;
+        var watcher = mcc$instances.known(chunkX, chunkZ);
+        return watcher == null || !watcher.mcc$takenOff.isOff(sp, pos);
     }
 
     public void removePlayer(EntityPlayerMP player) {
