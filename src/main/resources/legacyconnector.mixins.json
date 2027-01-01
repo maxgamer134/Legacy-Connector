@@ -595,7 +595,7 @@
     "PaneConnectHookMixin",
     "SkeletonSpawnedHookMixin",
     "SpiderSpawnedHookMixin",
-    "NoiseSurfaceHookMixin", "NoiseCarvers1165Mixin", "NoiseGeneratorFillAccess", "RandomStateOldLandMixin",
+    "NoiseSurfaceHookMixin", "NoiseCarvers1165Mixin", "CarvingContextSeaLevel1165Mixin", "NoiseGeneratorFillAccess", "RandomStateOldLandMixin",
     "VillagerOffersHookMixin",
     "VillagerOffersSavedMixin",
     "VillagerSoundHookMixin",
