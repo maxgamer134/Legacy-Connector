@@ -107,7 +107,19 @@ public final class PlayerListenersRun {
         say("slot", () -> OldMenuCalls.slot(opened.added, opened, 0));
         say("result slot", () -> OldMenuCalls.slot(opened.added, opened, 1));
         say("opened by hand", () -> OldMenuCalls.add(player, new Menu()));
+        AbstractContainerMenu own = OldMenuCalls.menu(), byHand = OldMenuCalls.menu();
+        say("a menu of two classes", () -> player.initMenu(own));
+        heard();
+        say("such a menu by hand", () -> OldMenuCalls.add(player, byHand));
+        heard();
+        say("no longer heard", () -> OldMenuCalls.remove(player, byHand));
+        heard();
         System.exit(0);
+    }
+
+    private static void heard() {
+        System.out.println("heard " + OldMenuCalls.HEARD);
+        OldMenuCalls.HEARD.clear();
     }
 
     private static Object player(Object listener) {

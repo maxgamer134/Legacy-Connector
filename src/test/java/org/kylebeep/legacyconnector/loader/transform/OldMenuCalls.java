@@ -59,6 +59,89 @@ public final class OldMenuCalls implements Opcodes {
         });
     }
 
+    /** What the two classes of {@link #menu} heard. */
+    public static final java.util.List<String> HEARD = new java.util.ArrayList<>();
+
+    public static void heard(String what) {
+        HEARD.add(what);
+    }
+
+    /** A mod's menu of two classes, Upper below Lower; each says what it hears in {@code addSlotListener} and {@code removeSlotListener} and calls super. */
+    public static AbstractContainerMenu menu() throws Exception {
+        ClassNode lower = menuClass("testmod/Lower", MENU), upper = menuClass("testmod/Upper", "testmod/Lower");
+        Mc1201Hierarchy h = new Mc1201Hierarchy().add(lower).add(upper);
+        var classes = new java.util.HashMap<String, byte[]>();
+        for (ClassNode node : new ClassNode[] { lower, upper }) {
+            PlayerListener1165Pass.apply(node);
+            Mc1201Migration.apply(node, h, Mc1201Tables.forSource("1.16.5"));
+            var w = new org.objectweb.asm.ClassWriter(org.objectweb.asm.ClassWriter.COMPUTE_FRAMES | org.objectweb.asm.ClassWriter.COMPUTE_MAXS) {
+                @Override
+                protected String getCommonSuperClass(String a, String b) {
+                    return "java/lang/Object";
+                }
+            };
+            node.accept(w);
+            classes.put(node.name.replace('/', '.'), w.toByteArray());
+        }
+        var loader = new ClassLoader(OldMenuCalls.class.getClassLoader()) {
+            @Override
+            protected Class<?> findClass(String name) throws ClassNotFoundException {
+                byte[] b = classes.get(name);
+                if (b == null) throw new ClassNotFoundException(name);
+                return defineClass(name, b, 0, b.length);
+            }
+        };
+        return (AbstractContainerMenu) loader.loadClass("testmod.Upper").getConstructor().newInstance();
+    }
+
+    private static ClassNode menuClass(String name, String above) {
+        ClassNode node = new ClassNode();
+        node.version = V17;
+        node.access = ACC_PUBLIC | ACC_SUPER;
+        node.name = name;
+        node.superName = above;
+        MethodNode init = new MethodNode(ACC_PUBLIC, "<init>", "()V", null, null);
+        init.visitVarInsn(ALOAD, 0);
+        if (above.equals(MENU)) {
+            init.visitInsn(ACONST_NULL);
+            init.visitIntInsn(BIPUSH, 9);
+            init.visitMethodInsn(INVOKESPECIAL, MENU, "<init>", "(Lnet/minecraft/world/inventory/MenuType;I)V", false);
+            MethodNode valid = new MethodNode(ACC_PUBLIC, "stillValid", "(Lnet/minecraft/world/entity/player/Player;)Z", null, null);
+            valid.visitInsn(ICONST_1);
+            valid.visitInsn(IRETURN);
+            node.methods.add(valid);
+            MethodNode move = new MethodNode(ACC_PUBLIC, "quickMoveStack", "(Lnet/minecraft/world/entity/player/Player;I)L" + STACK + ";", null, null);
+            move.visitFieldInsn(GETSTATIC, STACK, "EMPTY", "L" + STACK + ";");
+            move.visitInsn(ARETURN);
+            node.methods.add(move);
+        } else {
+            init.visitMethodInsn(INVOKESPECIAL, above, "<init>", "()V", false);
+        }
+        init.visitInsn(RETURN);
+        node.methods.add(init);
+        for (String method : new String[] { "addSlotListener", "removeSlotListener" }) {
+            MethodNode m = new MethodNode(ACC_PUBLIC, method, "(L" + LISTENER + ";)V", null, null);
+            m.visitLdcInsn(name.substring(name.indexOf('/') + 1) + "." + method.substring(0, method.indexOf('S')));
+            m.visitMethodInsn(INVOKESTATIC, "org/kylebeep/legacyconnector/loader/transform/OldMenuCalls", "heard", "(Ljava/lang/String;)V", false);
+            m.visitVarInsn(ALOAD, 0);
+            m.visitVarInsn(ALOAD, 1);
+            m.visitMethodInsn(INVOKESPECIAL, above, method, "(L" + LISTENER + ";)V", false);
+            m.visitInsn(RETURN);
+            m.visitMaxs(2, 2);
+            node.methods.add(m);
+        }
+        return node;
+    }
+
+    /** {@code menu.removeSlotListener(listener)}. */
+    public static void remove(Object listener, AbstractContainerMenu menu) throws Throwable {
+        run(listener, menu, m -> {
+            m.visitVarInsn(ALOAD, 1);
+            m.visitVarInsn(ALOAD, 0);
+            m.visitMethodInsn(INVOKEVIRTUAL, MENU, "removeSlotListener", "(L" + LISTENER + ";)V", false);
+        });
+    }
+
     private static Object run(Object listener, AbstractContainerMenu menu, Consumer<MethodNode> body) throws Throwable {
         ClassNode node = new ClassNode();
         node.version = V17;

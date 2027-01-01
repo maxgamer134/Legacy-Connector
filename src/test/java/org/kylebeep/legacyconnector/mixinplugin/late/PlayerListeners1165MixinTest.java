@@ -1,5 +1,6 @@
 package org.kylebeep.legacyconnector.mixinplugin.late;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
@@ -53,5 +54,15 @@ class PlayerListeners1165MixinTest {
     @Test
     void aMenuOpenedByHandIsSent() {
         says(with, "opened by hand [Content]");
+    }
+
+    /** A mod's menu that overrides the method and calls super, and a second one above it: each class's code runs once, and the contents go out once. */
+    @Test
+    void aMenusOwnListenerMethodRunsOnce() {
+        says(with, "a menu of two classes [Content]");
+        says(with, "such a menu by hand [Content]");
+        says(with, "no longer heard []");
+        assertEquals(List.of("heard [Upper.add, Lower.add]", "heard [Upper.add, Lower.add]", "heard [Upper.remove, Lower.remove]"),
+                with.stream().filter(l -> l.startsWith("heard ")).toList());
     }
 }
