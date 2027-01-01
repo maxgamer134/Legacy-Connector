@@ -19,6 +19,8 @@ public class PotionEffect {
     private boolean isAmbient;
     private boolean isSplashPotion;
     private boolean isPotionDurationMax;
+    /** The number this effect reads as while it has no end ({@link org.kylebeep.legacyconnector.core.EndlessEffects}); 0 when it has one, or was never told. */
+    private int mcc$endlessAt;
     /** The entity this effect was read from (null for a new effect). */
     private LivingEntity mcc$owner;
     /** While the game itself asks this effect to merge or tick: the game takes the change over, nothing is pushed. */
@@ -41,6 +43,7 @@ public class PotionEffect {
 
     public PotionEffect(PotionEffect other) {
         this(other.potionID, other.duration, other.amplifier); // a copy is never ambient in 1.7.10
+        mcc$endlessAt = other.mcc$endlessAt;
         if (other.curativeItems != null) this.curativeItems = new java.util.ArrayList<>(other.curativeItems);
     }
 
@@ -53,8 +56,10 @@ public class PotionEffect {
         if (other.amplifier > amplifier) {
             amplifier = other.amplifier;
             duration = other.duration;
+            mcc$endlessAt = other.mcc$endlessAt;
         } else if (other.amplifier == amplifier && duration < other.duration) {
             duration = other.duration;
+            mcc$endlessAt = other.mcc$endlessAt;
         } else if (!other.isAmbient && isAmbient) {
             isAmbient = other.isAmbient;
         }
@@ -105,6 +110,7 @@ public class PotionEffect {
     }
 
     private int deincrementDuration() {
+        if (org.kylebeep.legacyconnector.core.EndlessEffects.toModern(duration, mcc$endlessAt) < 0) mcc$endlessAt = duration - 1;
         return --duration;
     }
 
@@ -196,8 +202,9 @@ public class PotionEffect {
 
     /** An effect another version's code hands over: one no 1.7.10 mod made gets a stand-in potion id ({@code PotionBridge.standInId}). */
     public static PotionEffect mcc$wrapAny(MobEffectInstance modern) {
-        PotionEffect e = new PotionEffect(PotionBridge.standInId(modern.getEffect()), modern.getDuration(), modern.getAmplifier(), modern.isAmbient());
-        e.isPotionDurationMax = modern.isInfiniteDuration();
+        PotionEffect e = new PotionEffect(PotionBridge.standInId(modern.getEffect()), org.kylebeep.legacyconnector.core.EndlessEffects.toOld(modern), modern.getAmplifier(), modern.isAmbient());
+        e.mcc$endlessAt = org.kylebeep.legacyconnector.core.EndlessEffects.endlessAt(modern);
+        e.isPotionDurationMax = e.duration >= org.kylebeep.legacyconnector.core.EndlessEffects.OLD_LONGEST_SHOWN;
         return e;
     }
 
@@ -209,8 +216,9 @@ public class PotionEffect {
         }
         int id = PotionBridge.idOf(modern.getEffect());
         if (id < 0) return null;
-        PotionEffect e = new PotionEffect(id, modern.getDuration(), modern.getAmplifier(), modern.isAmbient());
-        e.isPotionDurationMax = modern.isInfiniteDuration();
+        PotionEffect e = new PotionEffect(id, org.kylebeep.legacyconnector.core.EndlessEffects.toOld(modern), modern.getAmplifier(), modern.isAmbient());
+        e.mcc$endlessAt = org.kylebeep.legacyconnector.core.EndlessEffects.endlessAt(modern);
+        e.isPotionDurationMax = e.duration >= org.kylebeep.legacyconnector.core.EndlessEffects.OLD_LONGEST_SHOWN;
         e.mcc$owner = owner;
         return e;
     }
@@ -218,7 +226,7 @@ public class PotionEffect {
     public MobEffectInstance mcc$modern() {
         // an object of a mod's own class stays on the entity and is asked itself
         MobEffectInstance instance = getClass() == PotionEffect.class
-                ? new MobEffectInstance(PotionBridge.effect(potionID), duration, amplifier, isAmbient, true)
+                ? new MobEffectInstance(PotionBridge.effect(potionID), org.kylebeep.legacyconnector.core.EndlessEffects.toModern(duration, mcc$endlessAt), amplifier, isAmbient, true)
                 : new org.kylebeep.legacyconnector.core.OwnEffectInstance(PotionBridge.effect(potionID), new mcc$Own(this));
         // a mod's own class of effect may answer getCurativeItems instead of setting the list
         var curativeItems = this.curativeItems == null && getClass() != PotionEffect.class ? getCurativeItems() : this.curativeItems;
@@ -268,7 +276,7 @@ public class PotionEffect {
 
         @Override
         public int duration() {
-            return effect.getDuration();
+            return org.kylebeep.legacyconnector.core.EndlessEffects.toModern(effect.getDuration(), effect.mcc$endlessAt);
         }
 
         @Override
