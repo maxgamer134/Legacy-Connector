@@ -3,6 +3,7 @@ package org.kylebeep.legacyconnector.mixin;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.chunk.ChunkGenerator;
@@ -12,6 +13,7 @@ import org.kylebeep.legacyconnector.core.worldgen.LegacyFeatureGuard;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 
 /**
  * A feature of a hosted legacy mod (its class in that mod's jar) that throws while a chunk generates places nothing there, logged (throttled) and
@@ -35,7 +37,7 @@ public abstract class LegacyFeatureGuardMixin {
                 // or the layer's own code standing in for something of a mod's feature (an ore's target of a 1.13.2 mod)
                 if (mod == null) mod = LegacyFeatureGuard.layerIn(e);
                 if (mod == null) throw e;
-                LegacyFeatureGuard.failedIn(mod, feature, origin, e);
+                LegacyFeatureGuard.failedIn(mod, feature, legacyconnector$id(level), origin, e);
                 return false;
             }
         }
@@ -43,10 +45,15 @@ public abstract class LegacyFeatureGuardMixin {
         try {
             return original.call(level, generator, random, origin);
         } catch (RuntimeException | LinkageError | StackOverflowError e) {
-            LegacyFeatureGuard.failed(feature, origin, e);
+            LegacyFeatureGuard.failed(feature, legacyconnector$id(level), origin, e);
             return false;
         } finally {
             LegacyFeatureGuard.exit();
         }
+    }
+
+    @Unique
+    private String legacyconnector$id(WorldGenLevel level) {
+        return LegacyFeatureGuard.id(level, Registries.CONFIGURED_FEATURE, (ConfiguredFeature<?, ?>) (Object) this);
     }
 }
