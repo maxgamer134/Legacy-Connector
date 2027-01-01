@@ -1,0 +1,5 @@
+{"suite": "mwcubed1122-scope",
+ "jars": [
+  {"line": ["1.12.2", "Modern-Warfare-Cubed"], "file": "Modern-Warfare-Cubed-0.1.9.jar", "project": "i7UykFeR", "version": "HVxrWgYn", "size": 26889156, "sha1": "d43407afa689311d689d21690870b2eae257dcd9", "sha512": "b0cac6cc13335e47dabb9b50c16ace1bc737c4c64ac3e15a5d2cff36725656eec491598916ff7bafa295b9778c83bca21906bcd24fa5dea03bc74adc7e762f39", "url": "https://cdn.modrinth.com/data/i7UykFeR/versions/HVxrWgYn/Modern-Warfare-Cubed-0.1.9.jar"}
+ ],
+ "missing": []}
