@@ -293,7 +293,8 @@ public class ExtendedBlockStorage implements legacyconnector.v1_7_10.com.falsepa
             public void set(int x, int y, int z, int value) {
                 super.set(x, y, z, value);
                 int i = y << 8 | z << 4 | x;
-                int[] ids = mcc$ids();
+                int[] ids = mcc$setIds == null ? mcc$ids() : mcc$setIds;
+                mcc$idAt(i, false);
                 ids[i] = ids[i] & 255 | (value & 15) << 8;
                 mcc$applyId(i, ids[i]);
             }
@@ -306,11 +307,13 @@ public class ExtendedBlockStorage implements legacyconnector.v1_7_10.com.falsepa
     private int[] mcc$ids() {
         boolean fresh = mcc$setIds == null;
         if (fresh) mcc$setIds = new int[4096];
-        for (int i = 0; i < 4096; i++) {
-            Block there = getBlockByExtId(i & 15, i >> 8, i >> 4 & 15);
-            if (fresh || there != mcc$blockOf(mcc$setIds[i])) mcc$setIds[i] = Block.getIdFromBlock(there);
-        }
+        for (int i = 0; i < 4096; i++) mcc$idAt(i, fresh);
         return mcc$setIds;
+    }
+
+    private void mcc$idAt(int i, boolean fresh) {
+        Block there = getBlockByExtId(i & 15, i >> 8, i >> 4 & 15);
+        if (fresh || there != mcc$blockOf(mcc$setIds[i])) mcc$setIds[i] = Block.getIdFromBlock(there);
     }
 
     private static Block mcc$blockOf(int id) {

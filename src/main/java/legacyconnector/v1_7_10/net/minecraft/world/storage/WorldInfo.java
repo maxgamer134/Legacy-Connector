@@ -270,7 +270,7 @@ public class WorldInfo {
             saved().setLong("DayTime", time);
             return;
         }
-        weather(l -> l.setDayTime(time));
+        weather(l -> org.kylebeep.legacyconnector.core.LevelClocks.itself(() -> l.setDayTime(time)));
     }
 
     public boolean isHardcoreModeEnabled() {

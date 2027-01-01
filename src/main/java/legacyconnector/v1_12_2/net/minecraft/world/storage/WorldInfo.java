@@ -273,7 +273,7 @@ public class WorldInfo {
     }
 
     public void setWorldTime(long time) {
-        if (level instanceof net.minecraft.server.level.ServerLevel sl) sl.setDayTime(time);
+        if (level instanceof net.minecraft.server.level.ServerLevel sl) org.kylebeep.legacyconnector.core.LevelClocks.itself(() -> sl.setDayTime(time));
         else worldTime = time;
     }
 

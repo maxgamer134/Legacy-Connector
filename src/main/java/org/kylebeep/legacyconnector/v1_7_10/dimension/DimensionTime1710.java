@@ -134,10 +134,10 @@ public final class DimensionTime1710 {
     }
 
     /**
-     * Whether a night slept through leaves this dimension's time alone: 1.7.10's {@code WorldServer.tick} counted and moved the time of the world info
-     * only, so a provider with a clock does both itself (Mystcraft in {@code updateWeather}).
+     * Whether the provider of a level keeps the time: 1.7.10's {@code WorldServer.tick} counted and moved the time of the world info only, so such a
+     * provider does both itself (Mystcraft in {@code updateWeather}).
      */
-    public static boolean slept(Level level) {
+    public static boolean hasClock(Level level) {
         if (ACTIVE.get()) return false;
         ACTIVE.set(Boolean.TRUE);
         try {

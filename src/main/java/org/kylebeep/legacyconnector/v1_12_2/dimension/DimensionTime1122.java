@@ -86,13 +86,13 @@ public final class DimensionTime1122 {
         return change(level, provider -> provider.setWorldTime(time));
     }
 
-    /** One tick of {@code doDaylightCycle}: 1.12.2 counted the time of every world through its provider. */
-    public static void count(Level level) {
-        change(level, DimensionTime1122::counted);
+    /** One tick of {@code doDaylightCycle}: 1.12.2 counted the time of every world through its provider; false when it keeps none. */
+    public static boolean count(Level level, long step) {
+        return change(level, provider -> counted(provider, step));
     }
 
-    static void counted(WorldProvider provider) {
-        provider.setWorldTime(provider.getWorldTime() + 1L);
+    static void counted(WorldProvider provider, long step) {
+        provider.setWorldTime(provider.getWorldTime() + step);
     }
 
     /** Everyone has slept: the next morning on the dimension's own clock ({@code WorldServer.tick}); false when it has none. */
