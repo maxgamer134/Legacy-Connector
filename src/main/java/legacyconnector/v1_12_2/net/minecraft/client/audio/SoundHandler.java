@@ -45,9 +45,15 @@ public class SoundHandler implements legacyconnector.v1_12_2.net.minecraft.clien
 
     /** The sound event of sounds.json with this name, or null when there is none. */
     public SoundEventAccessor getAccessor(legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation location) {
-        if (location == null) return null;
-        return SoundEventAccessor.mcc$of(location, net.minecraft.client.Minecraft.getInstance().getSoundManager().getSoundEvent(
+        var sounds = location == null ? null : mcc$sounds();
+        return sounds == null ? null : SoundEventAccessor.mcc$of(location, sounds.getSoundEvent(
                 org.kylebeep.legacyconnector.v1_12_2.bridge.Vanilla1122.soundId(location.mcc$modern())));
+    }
+
+    /** Null while the mods load: 1.12.2 had its sounds by then, today's game makes its sound manager after them. */
+    static net.minecraft.client.sounds.SoundManager mcc$sounds() {
+        var game = net.minecraft.client.Minecraft.getInstance();
+        return game == null ? null : game.getSoundManager();
     }
 
     /** Told about every sound that starts (with the legacy view of the sound and its event). */
@@ -146,6 +152,7 @@ public class SoundHandler implements legacyconnector.v1_12_2.net.minecraft.clien
         SoundEventAccessor event = soundRegistry.getObject(location);
         if (event == null || sounds.canReplaceExisting()) {
             event = new SoundEventAccessor(location, sounds.getSubtitle());
+            if (!sounds.canReplaceExisting() && mcc$sounds() == null) event.addSound(new GamesOwn(location));
             soundRegistry.add(event);
         }
         for (Sound sound : sounds.mcc$sounds(location.getNamespace())) {
@@ -159,6 +166,27 @@ public class SoundHandler implements legacyconnector.v1_12_2.net.minecraft.clien
             } else {
                 event.addSound(new Nested(sound));
             }
+        }
+    }
+
+    /** The game's own sounds of an event a mod added to before the game had them. */
+    private final class GamesOwn implements ISoundEventAccessor<Sound> {
+        private final legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation event;
+
+        GamesOwn(legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation event) {
+            this.event = event;
+        }
+
+        @Override
+        public int getWeight() {
+            SoundEventAccessor game = getAccessor(event);
+            return game == null ? 0 : game.getWeight();
+        }
+
+        @Override
+        public Sound cloneEntry() {
+            SoundEventAccessor game = getAccessor(event);
+            return game == null ? MISSING_SOUND : game.cloneEntry();
         }
     }
 

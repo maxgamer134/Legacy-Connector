@@ -33,8 +33,9 @@ public class SoundRegistry extends RegistrySimple<ResourceLocation, SoundEventAc
     @Override
     public Set<ResourceLocation> getKeys() {
         Set<ResourceLocation> keys = new LinkedHashSet<>(registryObjects.keySet());
-        if (client()) {
-            for (var rl : net.minecraft.client.Minecraft.getInstance().getSoundManager().getAvailableSounds()) {
+        var sounds = client() ? SoundHandler.mcc$sounds() : null;
+        if (sounds != null) {
+            for (var rl : sounds.getAvailableSounds()) {
                 keys.add(new ResourceLocation(rl.getNamespace(), rl.getPath()));
             }
         }
