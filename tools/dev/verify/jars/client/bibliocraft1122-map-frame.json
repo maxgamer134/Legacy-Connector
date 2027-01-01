@@ -1,0 +1,19 @@
+{
+ "suite": "bibliocraft1122-map-frame",
+ "jars": [
+  {
+   "line": [
+    "1.12.2",
+    "BiblioCraft[v2.4.5][MC1.12.2]"
+   ],
+   "file": "BiblioCraft[v2.4.5][MC1.12.2].jar",
+   "project": "curseforge",
+   "version": "2574880",
+   "size": 5122856,
+   "sha1": "74d9f70c5fead2c17054953fae26af8d9fb7fd84",
+   "sha512": "31580e74d5edfa018a67ead85b21af13a6646801d0c12a5f5bf90ee0eca7fe814e9ba6cfcbad9fa0764522a7c87eea28169eb5c62965215eff86031c75300a26",
+   "url": "https://mediafilez.forgecdn.net/files/2574/880/BiblioCraft%5Bv2.4.5%5D%5BMC1.12.2%5D.jar"
+  }
+ ],
+ "missing": []
+}
