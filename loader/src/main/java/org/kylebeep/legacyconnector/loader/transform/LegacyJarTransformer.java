@@ -1378,6 +1378,7 @@ public final class LegacyJarTransformer {
             floorReads += WorldFloorReadRewriter.apply(node, hierarchy, version);
             dropsMeta += DropsMetaParameter.apply(node, version);
             slotless += SlotlessInventories.apply(node, hierarchy, version);
+            TagComparisons.apply(node, version);
             org.kylebeep.legacyconnector.loader.transform.compat.BuildCraftChestPairing.apply(node, version);
             if (jar.sourceVersion == LegacyVersion.V1_2_5) org.kylebeep.legacyconnector.loader.transform.compat.BuildCraftWorlds125.apply(node, version);
             if (org.kylebeep.legacyconnector.loader.transform.compat.InventoryPetsFoodList1710.apply(node, version) > 0) result.notes.add("The custom pet's food list has room for every item");
