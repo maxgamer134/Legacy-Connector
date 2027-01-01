@@ -370,7 +370,7 @@ public class BlockStateContainer {
         }
 
         private boolean mcc$standIn() {
-            return getBlock() instanceof org.kylebeep.legacyconnector.v1_12_2.bridge.Vanilla1122.StandIn;
+            return getBlock() instanceof org.kylebeep.legacyconnector.v1_12_2.bridge.Vanilla1122.VanillaBlock;
         }
 
         @SuppressWarnings({"unchecked", "rawtypes"})

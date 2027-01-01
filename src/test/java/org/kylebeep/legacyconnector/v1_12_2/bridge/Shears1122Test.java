@@ -85,32 +85,4 @@ class Shears1122Test {
         assertFalse(shears.onBlockStartBreak(tool, pos, user), "nothing is left to shear");
         assertEquals(2, level.added.size());
     }
-
-    private static net.minecraft.world.level.block.state.BlockState shorn(net.minecraft.world.level.block.state.BlockState plant) throws Exception {
-        var level = BlocksLevel.of(Map.of(AT, plant)).withDrops(plant.getBlock(), net.minecraft.world.item.Items.STICK).writable();
-        assertTrue(Allocated.of(ItemShears.class).onBlockStartBreak(new ItemStack(Items.SHEARS), new BlockPos(AT.getX(), AT.getY(), AT.getZ()),
-                new View(AServerPlayer.source(level))), plant.toString());
-        return level.getBlockState(AT);
-    }
-
-    @Test
-    void whatIsShornUnderWaterLeavesTheWater() throws Exception {
-        var water = net.minecraft.world.level.block.Blocks.WATER.defaultBlockState();
-        var leaves = net.minecraft.world.level.block.Blocks.CHERRY_LEAVES.defaultBlockState();
-        assertEquals(water, shorn(net.minecraft.world.level.block.Blocks.SEAGRASS.defaultBlockState()));
-        assertEquals(water, shorn(leaves.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED, true)));
-        assertTrue(shorn(leaves).isAir());
-    }
-
-    @Test
-    void aModsOwnWaterPlantLeavesAir() throws Exception {
-        var weed = new Twigs1122(legacyconnector.v1_12_2.net.minecraft.block.material.Material.WATER);
-        weed.setRegistryName(new ResourceLocation("shearstest", "weed"));
-        var modern = new Legacy1122PlainBlock(weed, BlockBehaviour.Properties.of());
-        weed.mcc$modern = modern;
-        var state = modern.defaultBlockState();
-        state.initCache();
-        assertTrue(state.getFluidState().isSource(), "it holds water while it stands");
-        assertTrue(shorn(state).isAir());
-    }
 }

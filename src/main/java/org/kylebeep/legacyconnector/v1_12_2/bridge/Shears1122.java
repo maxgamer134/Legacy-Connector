@@ -47,14 +47,8 @@ public final class Shears1122 {
                 legacyconnector.v1_12_2.net.minecraft.enchantment.EnchantmentHelper.getEnchantmentLevel(legacyconnector.v1_12_2.net.minecraft.init.Enchantments.FORTUNE, stack)));
         stack.damageItem(1, player);
         user.awardStat(net.minecraft.stats.Stats.BLOCK_MINED.get(mined));
-        takeAway(level, pos.mcc$modern());
+        level.setBlock(pos.mcc$modern(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 11);
         return true;
-    }
-
-    /** Air where a mod's block stood, as in 1.12.2; the game's later plants and leaves can stand in water, which stays. */
-    private static void takeAway(ServerLevel level, net.minecraft.core.BlockPos at) {
-        var there = level.getBlockState(at);
-        level.setBlock(at, there.getBlock() instanceof Legacy1122Block ? net.minecraft.world.level.block.Blocks.AIR.defaultBlockState() : there.getFluidState().createLegacyBlock(), 11);
     }
 
     private static void drop(ServerLevel level, net.minecraft.core.BlockPos at, java.util.List<ItemStack> drops) {

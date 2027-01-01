@@ -12,11 +12,7 @@ import legacyconnector.v1_12_2.net.minecraftforge.common.IShearable;
 /** A mod's block that gives two sticks when shears break it. */
 public class Twigs1122 extends Block implements IShearable {
     public Twigs1122() {
-        this(Material.LEAVES);
-    }
-
-    public Twigs1122(Material material) {
-        super(material);
+        super(Material.LEAVES);
     }
 
     @Override
