@@ -58,7 +58,7 @@ class LoadedGameTiles1710Test {
     void theGamesOwnAreListedAsTheWorldHandsThemOut() {
         assertEquals(2, list.size());
         TileEntity listed = one(TileEntityChest.class);
-        assertEquals(7, ((IInventory) listed).getStackInSlot(4).stackSize);
+        assertEquals(7, legacyconnector.v1_7_10.net.minecraft.item.ItemStack.mcc$get$stackSize(((IInventory) listed).getStackInSlot(4)));
         assertEquals(1, listed.xCoord);
         assertSame(world.getTileEntity(1, 64, 2), listed);
         assertTrue(list.contains(listed));
