@@ -44,6 +44,13 @@ public final class DetachedSection {
     private static SectionCompiler compiler;
     private static boolean failureLogged;
 
+    static {
+        org.kylebeep.legacyconnector.core.WorldStateReset.onClientLogout(DetachedSection::levelLeft);
+        org.kylebeep.legacyconnector.core.LevelReleases.onLevelUnload(level -> {
+            if (level.isClientSide()) levelLeft();
+        });
+    }
+
     private final WeakReference<Object> owner;
     private final Map<RenderType, VertexBuffer> buffers = new Reference2ObjectArrayMap<>();
     private List<BlockEntity> blockEntities = List.of();
@@ -118,6 +125,15 @@ public final class DetachedSection {
     /** Frees the vertex buffers; the section compiles again when it is used. */
     public void releaseBuffers() {
         RenderSystem.assertOnRenderThread();
+        empty();
+    }
+
+    /** The player leaves the level: what was compiled from it goes. A section a mod still keeps compiles again when it is used. */
+    private static void levelLeft() {
+        for (DetachedSection s : LIVE) s.empty();
+    }
+
+    private void empty() {
         for (VertexBuffer b : buffers.values()) b.close();
         buffers.clear();
         blockEntities = List.of();

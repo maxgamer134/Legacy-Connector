@@ -39,7 +39,7 @@ public final class Blocks1165 {
 
     /** {@code state.createTileEntity(world)}: the block's own block entity, at the origin until the level places it (as Forge 36 built it). */
     public static BlockEntity createTileEntity(BlockState state, BlockGetter level) {
-        return state.getBlock() instanceof EntityBlock entity ? entity.newBlockEntity(BlockPos.ZERO, state) : null;
+        return state.getBlock() instanceof EntityBlock entity ? BlockEntity1165.in(level, () -> entity.newBlockEntity(BlockPos.ZERO, state)) : null;
     }
 
     /** {@code state.hasTileEntity()} on a block: Forge 36's question, 1.17's {@code EntityBlock}. */

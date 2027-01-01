@@ -23,6 +23,11 @@ public final class LegacyRayContext extends TraceContext<MovingObjectPosition> {
 
     @Override
     protected void moved(MovingObjectPosition hit, Level level) {
+        toWorld(hit, level);
+    }
+
+    /** Moves the point of a hit that was found in a ship's frame to where it shows in the world. */
+    static void toWorld(MovingObjectPosition hit, Level level) {
         if (hit.hitVec == null) return;
         Vec3 at = WorldPositions.project(level, hit.hitVec.mcc$modern());
         hit.hitVec = legacyconnector.v1_7_10.net.minecraft.util.Vec3.createVectorHelper(at.x, at.y, at.z);

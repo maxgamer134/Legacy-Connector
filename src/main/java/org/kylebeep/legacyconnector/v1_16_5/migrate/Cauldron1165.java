@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
  */
 public class Cauldron1165 extends CauldronBlock {
     /** 1.16's {@code BlockStateProperties.LEVEL_CAULDRON}: {@code level}, 0 to 3. */
-    public static final IntegerProperty LEVEL = IntegerProperty.create("level", 0, 3);
+    public static final IntegerProperty LEVEL = CauldronLevel1165.LEVEL;
 
     public Cauldron1165(Properties properties) {
         super(properties);
@@ -25,6 +25,11 @@ public class Cauldron1165 extends CauldronBlock {
     /** What a 1.16 jar's read of {@code BlockStateProperties.LEVEL_CAULDRON} answers (forward/1.16.5/mc-fields.tsv). */
     public static IntegerProperty level() {
         return LEVEL;
+    }
+
+    /** 1.16's method, which a mod's cauldron may override or call. */
+    public void setWaterLevel(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos, BlockState state, int water) {
+        CauldronLevel1165.set(level, pos, state, water);
     }
 
     @Override

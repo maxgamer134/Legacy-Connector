@@ -2,6 +2,7 @@ package legacyconnector.v1_12_2.net.minecraft.stats;
 
 import java.util.BitSet;
 import legacyconnector.v1_12_2.net.minecraft.item.crafting.IRecipe;
+import org.kylebeep.legacyconnector.v1_12_2.bridge.RecipeViews1122;
 
 /**
  * 1.12.2's recipe book (unlocked and new recipes, whether the book is open and filtering). A view of a player's modern recipe book
@@ -31,13 +32,16 @@ public class RecipeBook {
         return mcc$modern;
     }
 
-    /** The modern recipe of the legacy one's name, if the running game knows it. */
+    /** The modern recipe that the legacy one is, if the running game knows it. */
     private static net.minecraft.world.item.crafting.RecipeHolder<?> holder(IRecipe recipe) {
-        if (recipe == null || recipe.getRegistryName() == null) return null;
-        var id = recipe.getRegistryName().mcc$modern();
+        if (recipe == null) return null;
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
-        if (server != null) return server.getRecipeManager().byKey(id).orElse(null);
-        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return ClientAccess.holder(id);
+        if (server != null) return RecipeViews1122.holder(server.getRecipeManager(), recipe);
+        if (!net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) return null;
+        for (var id : RecipeViews1122.idsOf(recipe)) {
+            var holder = ClientAccess.holder(id);
+            if (holder != null) return holder;
+        }
         return null;
     }
 
@@ -66,7 +70,10 @@ public class RecipeBook {
     }
 
     public boolean isUnlocked(IRecipe recipe) {
-        if (mcc$modern != null) return recipe != null && recipe.getRegistryName() != null && mcc$modern.contains(recipe.getRegistryName().mcc$modern());
+        if (mcc$modern != null) {
+            if (recipe != null) for (var id : RecipeViews1122.idsOf(recipe)) if (mcc$modern.contains(id)) return true;
+            return false;
+        }
         return recipes.get(getRecipeId(recipe));
     }
 

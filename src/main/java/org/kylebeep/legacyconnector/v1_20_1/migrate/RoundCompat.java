@@ -810,6 +810,12 @@ public final class RoundCompat {
         saveSavedData(data, file, MigrateContext.provider());
     }
 
+    /** {@code DimensionDataStorage.save()}: up to 1.20.1 the files were written when it returned; a mod that reads or copies one right after found none. */
+    public static void saveStorage(net.minecraft.world.level.storage.DimensionDataStorage storage) {
+        storage.save();
+        net.neoforged.neoforge.common.IOUtilities.waitUntilIOWorkerComplete();
+    }
+
     static void saveSavedData(net.minecraft.world.level.saveddata.SavedData data, java.io.File file, net.minecraft.core.HolderLookup.Provider registries) {
         data.save(file, registries);
         net.neoforged.neoforge.common.IOUtilities.waitUntilIOWorkerComplete();

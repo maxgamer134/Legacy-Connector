@@ -1007,7 +1007,7 @@ public final class Legacy1122BlockCore {
         // what a legacy tile offers per side can depend on its neighbours: let cached capabilities (Create, pipes) re-ask
         if (!level.isClientSide && state.hasBlockEntity()) level.invalidateCapabilities(pos);
         // the changed tile entity stands behind a solid block: 1.12.2's updateComparatorOutputLevel called onNeighborChange there too, today's this
-        if (weakChanges && org.kylebeep.legacyconnector.core.NeighbourUpdates.throughABlock(pos, from)) {
+        if (weakChanges && org.kylebeep.legacyconnector.core.NeighbourUpdates.throughABlock(pos, from) && getWeakChanges(state, level, pos)) {
             onNeighborChange(state, level, pos, from);
             return;
         }
@@ -1475,6 +1475,7 @@ public final class Legacy1122BlockCore {
             var own = legacy.collisionRayTrace(state(level.getBlockState(pos)), world(level), pos(pos), new legacyconnector.v1_12_2.net.minecraft.util.math.Vec3d(start.x, start.y, start.z),
                     new legacyconnector.v1_12_2.net.minecraft.util.math.Vec3d(to.x, to.y, to.z));
             if (own == null || own.typeOfHit != legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult.Type.BLOCK || !pos(pos).equals(own.getBlockPos())) return null;
+            if (!from.equals(eye)) RayContext1122.toWorld(own, level);
             return own.getClass() != legacyconnector.v1_12_2.net.minecraft.util.math.RayTraceResult.class || own.subHit != -1 || own.hitInfo != null ? own : null;
         } catch (RuntimeException | LinkageError e) {
             failure("collisionRayTrace", e);
@@ -2006,10 +2007,9 @@ public final class Legacy1122BlockCore {
         if (!explosionDrops || !(level instanceof Level l)) return host.mcc$super$canDropFromExplosion(state, level, pos, explosion);
         try {
             World world = world(l);
-            var center = explosion.center();
             var source = explosion.getDirectSourceEntity();
-            return legacy.canDropFromExplosion(new legacyconnector.v1_12_2.net.minecraft.world.Explosion(world, source == null ? null : entity(source), center.x,
-                    center.y, center.z, explosion.radius(), false, true));
+            return legacy.canDropFromExplosion(
+                    legacyconnector.v1_12_2.net.minecraft.world.Explosion.mcc$of(world, source == null ? null : entity(source), explosion));
         } catch (RuntimeException | LinkageError e) {
             LegacyCall.failed("canDropFromExplosion", legacy, e, null);
             failure("canDropFromExplosion", e);

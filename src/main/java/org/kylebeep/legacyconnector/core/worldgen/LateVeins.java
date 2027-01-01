@@ -2,6 +2,7 @@ package org.kylebeep.legacyconnector.core.worldgen;
 
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
@@ -155,7 +156,10 @@ public final class LateVeins extends SavedData {
             int ore = part.getInt("ore");
             if (ore < 0 || ore >= ores.size()) continue;
             var places = new LongArrayList(part.getLongArray("places"));
-            veins.waiting.computeIfAbsent(part.getLong("chunk"), k -> new LinkedHashMap<>()).put(ores.get(ore), places);
+            var byOre = veins.waiting.computeIfAbsent(part.getLong("chunk"), k -> new LinkedHashMap<>());
+            Ore one = ores.get(ore);
+            if (byOre.containsKey(one)) one = new Saved(one.save()); // another vein of an equal ore keeps its own turn
+            byOre.put(one, places);
             veins.blocks += places.size();
         }
         return veins;
@@ -164,13 +168,16 @@ public final class LateVeins extends SavedData {
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         Map<Ore, Integer> numbers = new IdentityHashMap<>();
+        Map<CompoundTag, Integer> equal = new HashMap<>(); // a mod may make a generator for every vein; what such an ore replaces can be a long list
         ListTag ores = new ListTag(), chunks = new ListTag();
         waiting.forEach((chunk, byOre) -> byOre.forEach((ore, places) -> {
             Integer number = numbers.get(ore);
             if (number == null) {
                 CompoundTag written = ore.save();
-                number = written == null ? -1 : ores.size();
-                if (written != null) ores.add(written);
+                number = written == null ? -1 : equal.computeIfAbsent(written, w -> {
+                    ores.add(w);
+                    return ores.size() - 1;
+                });
                 numbers.put(ore, number);
             }
             if (number < 0) return;

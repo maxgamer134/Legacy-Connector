@@ -555,7 +555,7 @@ public abstract class Container {
         if (recipe != null) {
             // only a recipe the game knows can be unlocked, so no other is held back
             boolean unlocked = limited && player instanceof EntityPlayerMP mp && (recipe.getRegistryName() == null
-                    || server.server.getRecipeManager().byKey(recipe.getRegistryName().mcc$modern()).isEmpty() || mp.getRecipeBook().isUnlocked(recipe));
+                    || org.kylebeep.legacyconnector.v1_12_2.bridge.RecipeViews1122.holder(server.server.getRecipeManager(), recipe) == null || mp.getRecipeBook().isUnlocked(recipe));
             boolean may = mcc$mayCraft(recipe.isDynamic(), limited, unlocked);
             result.setRecipeUsed(may ? recipe : null);
             itemstack = may ? recipe.getCraftingResult(inv) : ItemStack.EMPTY;

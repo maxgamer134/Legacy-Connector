@@ -68,6 +68,9 @@ public final class OldGenerators {
             var live = org.kylebeep.legacyconnector.BlocksLevel.of(Map.of()).withServer().dark(mild);
             // a worker's thread, not the server's: on that one a region counts as over, and its view writes into the live level
             Allocated.set(live.getServer(), net.minecraft.server.MinecraftServer.class, "serverThread", new Thread("a server that is not this thread"));
+            // for the biome beside the chunk in the making
+            live.generator = new net.minecraft.world.level.levelgen.FlatLevelSource(new net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings(
+                    java.util.Optional.empty(), mild, java.util.List.of()));
             var region = GenRegionForTests.modernHeights().in(live);
             region.biome = mild;
             Allocated.set(region, net.minecraft.server.level.WorldGenRegion.class, "dimensionType", live.dimensionType());

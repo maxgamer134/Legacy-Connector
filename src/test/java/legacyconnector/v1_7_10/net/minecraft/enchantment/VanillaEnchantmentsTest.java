@@ -52,6 +52,12 @@ class VanillaEnchantmentsTest {
 
     @Test
     void allAnswerWhatTheGameDid() {
+        try (var own = new org.kylebeep.legacyconnector.EmptiedForTest().from(Enchantment.enchantmentsList, 63)) {
+            theyAnswer();
+        }
+    }
+
+    private static void theyAnswer() {
         for (String line : GAME.lines().toList()) {
             int id = Integer.parseInt(line.substring(0, line.indexOf(' ')));
             Enchantment e = Enchantment.enchantmentsList[id];

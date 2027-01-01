@@ -78,6 +78,33 @@ public final class PoiTypes1182 {
         return value -> true;
     }
 
+    /** {@code PoiType.ALL_JOBS}: the job site types of the registered professions, read when first asked and kept (1.16.5 and 1.18.2 memoized the set). */
+    public static Predicate<Object> allJobs() {
+        return ALL_JOBS;
+    }
+
+    private static final Predicate<Object> ALL_JOBS = new Predicate<>() {
+        private Set<PoiType> jobs;
+
+        @Override
+        public boolean test(Object value) {
+            if (jobs == null) {
+                Set<PoiType> read = new java.util.HashSet<>();
+                for (var profession : BuiltInRegistries.VILLAGER_PROFESSION) {
+                    PoiType site = Villagers1182.jobPoiType(profession);
+                    if (site != null) read.add(site);
+                }
+                jobs = read;
+            }
+            return jobs.contains(typeOf(value));
+        }
+    };
+
+    /** {@code poiManager.getType(pos)}: the type at the place, not its holder. */
+    public static Optional<PoiType> typeAt(PoiManager manager, BlockPos pos) {
+        return manager.getType(pos).map(Holder::value);
+    }
+
     /** {@code PoiType.ALL_STATES}: the block states of every registered type. */
     public static Set<BlockState> allStates() {
         ImmutableSet.Builder<BlockState> out = ImmutableSet.builder();

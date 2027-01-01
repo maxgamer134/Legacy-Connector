@@ -1,0 +1,13 @@
+# Railcraft 9.12.2.0 (1.7.10) gives its recipe of the steel shears Forge's flag for one way only (ShapedOreRecipe with false first): " I" over "I " makes them, turned
+# round nothing of Railcraft's. Its steel axe has the flag true and is made both ways.
+# judge: no picture to judge, the recipes are asked.
+mods: 1.7.10 Railcraft_1.7.10-9.12.2.0
+world: minecraft:flat
+failures: all
+wait 100
+js bmAsk=function(own){var out='none';server.executeBlocking(function(){try{var S=Java.type('net.minecraft.world.item.ItemStack'),C=Java.type('net.minecraft.world.item.crafting.CraftingInput'),L=Java.type('java.util.ArrayList'),P=Java.type('net.minecraft.world.item.crafting.ShapedRecipe'),n=0,right=0,turned=0,first='';server.getRecipeManager().getRecipes().forEach(function(h){var r=h.value();if(!(r instanceof P)||!own(h,r))return;var w=r.getWidth(),t=r.getHeight(),a=new L(),b=new L(),same=true,ing=r.getIngredients(),at=function(x,y){var i=ing.get(x+y*w);return i.isEmpty()?S.EMPTY:i.getItems()[0].copy();};for(var y=0;y<t;y++)for(var x=0;x<w;x++){var p=at(x,y),q=at(w-1-x,y);a.add(p);b.add(q);if(!S.isSameItemSameComponents(p,q)&&!(p.isEmpty()&&q.isEmpty()))same=false;}if(same)return;n++;if(r.matches(C.of(w,t,a),server.overworld()))right++;if(r.matches(C.of(w,t,b),server.overworld())){turned++;first=String(h.id());}});out='n '+n+' right '+right+' turned '+turned+' '+first;}catch(x){out='failed '+x;}});return out;};typeof bmAsk
+js bmS=bmAsk(function(h,r){var o=String(Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(r.getResultItem(server.registryAccess()).getItem()));return o.indexOf('railcraft')==0&&/shears/.test(o)&&/steel/.test(o);});'SHEARS '+bmS
+js bmX=bmAsk(function(h,r){var o=String(Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(r.getResultItem(server.registryAccess()).getItem()));return o.indexOf('railcraft')==0&&/steel[._]?axe|axe[._]?steel/.test(o)&&!/pick/.test(o);});'AXE '+bmX
+expect ^n 1 right 1 turned 0 *$ :: bmS
+expect ^n 1 right 1 turned 1 .*$ :: bmX
+shot one-way-shears

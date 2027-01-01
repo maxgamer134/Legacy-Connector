@@ -904,7 +904,8 @@ public final class MixinTargetCompat {
             case CREDITS -> {
                 // Forge's ServerPlayer leaves the End through the win screen (1.21.1's showEndCredits does the same steps): the player is taken out of the
                 // level and comes back by respawning, so changeDimension stops at once
-                ((net.minecraft.server.level.ServerPlayer) entity).showEndCredits();
+                var leaving = (net.minecraft.server.level.ServerPlayer) entity;
+                if (org.kylebeep.legacyconnector.core.entity.EndPortalAsks.mayLeaveEnd(leaving)) leaving.showEndCredits();
                 return stay(entity, from);
             }
             case END_PLATFORM -> {

@@ -35,6 +35,14 @@ public final class PlayerClassOverridesB173 {
 
     private PlayerClassOverridesB173() {}
 
+    static {
+        // the next server a client joins tells it anew which class drives the player, or none
+        // (a game's own server shares this map and still runs when its player leaves; it clears it as it stops)
+        org.kylebeep.legacyconnector.core.WorldStateReset.onClientLogout(() -> {
+            if (net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer() == null) DONORS.clear();
+        });
+    }
+
     private static boolean subclass(ClientPlayerEntity player) {
         return player != null && !(player instanceof PlayerViewB173) && player.getClass() != ClientPlayerEntity.class;
     }

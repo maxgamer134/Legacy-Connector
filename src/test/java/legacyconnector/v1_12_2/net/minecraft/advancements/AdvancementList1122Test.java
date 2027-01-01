@@ -52,7 +52,11 @@ class AdvancementList1122Test {
                 .getDeclaredConstructor(net.minecraft.server.packs.resources.CloseableResourceManager.class, ReloadableServerResources.class);
         packs.setAccessible(true);
         Allocated.set(server, MinecraftServer.class, "resources", packs.newInstance(null, data));
-        Allocated.set(server, MinecraftServer.class, "registries", net.minecraft.server.RegistryLayer.createRegistryAccess());
+        // not RegistryLayer.createRegistryAccess: that closes the game's registries for every test after this one
+        var layers = Allocated.of(net.minecraft.core.LayeredRegistryAccess.class);
+        Allocated.set(layers, net.minecraft.core.LayeredRegistryAccess.class, "composite",
+                net.minecraft.core.RegistryAccess.fromRegistryOfRegistries(net.minecraft.core.registries.BuiltInRegistries.REGISTRY));
+        Allocated.set(server, MinecraftServer.class, "registries", layers);
         var read = new HashMap<net.minecraft.resources.ResourceLocation, AdvancementHolder>();
         for (var holder : List.of(holder("coils:root", null), holder("coils:wire", "coils:root"), holder("coils:spool", "coils:wire"))) read.put(holder.id(), holder);
         game.advancements = Map.copyOf(read);

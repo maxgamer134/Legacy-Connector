@@ -18,14 +18,11 @@ public class ItemBow extends Item {
         this.maxStackSize = 1;
         setMaxDamage(384);
         setCreativeTab(legacyconnector.v1_12_2.net.minecraft.creativetab.CreativeTabs.COMBAT);
-        addPropertyOverride(new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation("pull"), (stack, world, entity) -> {
-            if (entity == null || !(entity.mcc$entity instanceof net.minecraft.world.entity.LivingEntity l) || !l.isUsingItem()) return 0.0F;
-            var using = org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.fromModern(l.getUseItem());
-            return using.getItem() != this ? 0.0F : (float) (stack.getMaxItemUseDuration() - l.getUseItemRemainingTicks()) / 20.0F;
-        });
+        addPropertyOverride(new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation("pull"), (stack, world, entity) ->
+                entity == null || !(entity.getActiveItemStack().getItem() instanceof ItemBow) ? 0.0F
+                        : (float) (stack.getMaxItemUseDuration() - entity.getItemInUseCount()) / 20.0F);
         addPropertyOverride(new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation("pulling"), (stack, world, entity) ->
-                entity != null && entity.mcc$entity instanceof net.minecraft.world.entity.LivingEntity l && l.isUsingItem()
-                        && org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122.fromModern(l.getUseItem()).getItem() == this ? 1.0F : 0.0F);
+                entity != null && entity.isHandActive() && entity.getActiveItemStack() == stack ? 1.0F : 0.0F);
     }
 
     /** The arrows the player would shoot (offhand, main hand, then the inventory), or EMPTY. */
