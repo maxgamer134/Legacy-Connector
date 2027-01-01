@@ -92,13 +92,13 @@ PL = (function () {
     };
     o.world1710 = function (l) { return J('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(l); };
     o.world1122 = function (l) { return J('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(l); };
-    o.pos1122 = function (at) { return new (J('legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos'))(at[0], at[1], at[2]); };
+    o.pos1122 = function (at) { return new (J('legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos')['(int,int,int)'])(at[0] | 0, at[1] | 0, at[2] | 0); };
     // the bones of fossils outside the biome where the game builds its own
     o.bones = function (r) {
         return o.on(function (p, l) {
             var n = 0, chunks = {}, m = new BP.MutableBlockPos();
             for (var x = (home[0] >> 4) * 16 - r * 16; x < ((home[0] >> 4) + r + 1) * 16; x++) for (var z = (home[1] >> 4) * 16 - r * 16; z < ((home[1] >> 4) + r + 1) * 16; z++) for (var y = 30; y < 44; y++) {
-                m.set(x, y, z);
+                m['set(int,int,int)'](x | 0, y | 0, z | 0);
                 if (l.getBlockState(m).is(Blocks.BONE_BLOCK) && !/soul_sand/.test(String(l.getBiome(m).unwrapKey().get().location()))) { n++; chunks[(x >> 4) + ' ' + (z >> 4)] = 1; if (n == 1) o.bone = [x, y, z]; }
             }
             return 'bones ' + n + ' in ' + Object.keys(chunks).length + ' chunks';
