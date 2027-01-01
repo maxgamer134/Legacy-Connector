@@ -1,0 +1,21 @@
+# The world of gone1710-2-without with the mod again: the untouched tile entity is the mod's with all it had; the other stays the game's furnace, and the diamonds taken out of it are not there a second time.
+# judge: two furnaces.
+mods: 1.7.10 IronChest-6.2.0
+mods: 1.7.10 CodeChickenCore-1.7.10-1.0.7.48
+mods: 1.7.10 ForgeMultipart-1.7.10-1.2.0.345
+world: minecraft:flat
+failures: all
+wait 100
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/gone-mod.js").normalize().toAbsolutePath())); gmOld=true; "loaded"
+expect ^minecraft:furnace TileEntityIronChest diamond=3 gold_ingot=7 iron_ingot=5\.$ :: gmHas(0)
+js gmDisk(2)
+expect ^minecraft:furnace \w+ iron_ingot=5\.$ :: gmHas(2)
+cmd /clear @s
+cmd /tp @s 1.5 151 3.5 180 30
+wait 40
+shot gone1710-back
+restart
+wait 60
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/gone-mod.js").normalize().toAbsolutePath())); gmOld=true; "loaded"
+expect ^minecraft:furnace TileEntityIronChest diamond=3 gold_ingot=7 iron_ingot=5\.$ :: gmHas(0)
+expect ^minecraft:furnace \w+ iron_ingot=5\.$ :: gmHas(2)
