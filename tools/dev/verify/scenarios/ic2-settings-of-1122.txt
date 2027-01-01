@@ -33,7 +33,10 @@ expect ^gregtech \d{3,} ic2 \d{2,} line .*IC2:scaffold :: gSay()
 js gTold=function(){return String(gT("org.kylebeep.legacyconnector.core.ExitRequests").lines());}; gTold()
 expect ^\[IndustrialCraft 2 wanted to end the game.*recyclerBlacklist.*config/IC2\.ini.*config/1\.7\.10/IC2/IC2\.ini.*Start the game again\.\]$ :: gTold()
 js (function(){var F=gT("java.nio.file.Files"),p=mc.gameDirectory.toPath().resolve("config/IC2.ini"),k=mc.gameDirectory.toPath().resolve("kept-IC2.ini");F.copy(p,k,gT("java.nio.file.StandardCopyOption").REPLACE_EXISTING);return gLine();})()
-shot ic2-told
+js mc.execute(function(){mc.setScreen(new (gT("net.minecraft.client.gui.screens.ChatScreen"))(""));}); "chat"
+wait 10
+expect ^ChatScreen$ :: mc.screen==null?"none":String(mc.screen.getClass().getSimpleName())
+shot ic2-told chat
 restart
 wait 40
 js gT=Java.type; gR=gT("net.minecraft.core.registries.BuiltInRegistries"); gLine=function(){var F=gT("java.nio.file.Files"),p=mc.gameDirectory.toPath().resolve("config/IC2.ini"),k=mc.gameDirectory.toPath().resolve("kept-IC2.ini");if(!F.exists(p))return "no file";var l="no such line";F.readAllLines(p).forEach(function(s){if(s.indexOf("recyclerBlacklist")==0)l=s;});return l;}; gCount=function(ns){var n=0,it=gR.ITEM.keySet().iterator();while(it.hasNext())if(it.next().getNamespace()==ns)n++;return n;}; gSay=function(){return "gregtech "+gCount("gregtech_addon")+" ic2 "+gCount("ic2")+" line "+gLine();}; gLine()
