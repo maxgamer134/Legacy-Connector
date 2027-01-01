@@ -1,5 +1,6 @@
 # 1.7.10: EntityRenderer.orientCamera took the player's own yaw on a vehicle as on foot, so a turn by the mouse is in the next frame. Today's view of a rider takes the head's, which
 # follows once a tick. The vehicle is an old mod's: Botania's luminizer, whose EntityPlayerMover the player rides from one light to the next (TileLightRelay).
+# The mover goes half a block a tick (EntityPlayerMover.onUpdate), 36 ticks from light to light: only the frames of the ride count, a slow machine measures beyond its end.
 failures: all
 mods: 1.7.10 Botania r1.8-249
 world: minecraft:flat
@@ -15,11 +16,11 @@ cmd /setblock 0 -59 2 botania:lightrelay
 cmd /setblock 0 -59 20 botania:lightrelay
 js mc.options.pauseOnLostFocus=false; mc.options.smoothCamera=false; mc.options.bobView().set(true); mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON); mc.player.getAbilities().flying=false; mc.player.onUpdateAbilities(); 'set'
 js lcErr=null; EB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge'); BUS=Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS; Con=Java.type('java.util.function.Consumer'); turning=false; BUS.addListener(Java.type('net.neoforged.neoforge.client.event.RenderFrameEvent$Pre').class,new Con({accept:function(e){if(turning&&mc.player!=null)mc.player.turn(60,0);}})); 'hooks'
-js n=0; yawOff=0; rode=0; turned=0; BUS.addListener(Java.type('net.neoforged.neoforge.client.event.RenderLevelStageEvent').class,new Con({accept:function(e){try{if(!turning||String(e.getStage()).indexOf('sky')<0)return;n++;yawOff=Math.max(yawOff,Math.abs(mc.gameRenderer.getMainCamera().getYRot()-mc.player.getYRot()));if(mc.player.isPassenger())rode++;}catch(x){lcErr=String(x);}}})); 'frames'
-js lcStart=function(){n=0;yawOff=0;rode=0;turned=mc.player.getYRot();turning=true;return 'turn';}; lcSay=function(){turning=false;return 'rode '+(rode>5&&rode==n)+' turned '+(Math.abs(mc.player.getYRot()-turned)>30)+' the view turns with the player '+(yawOff<0.01)+' (frames '+n+', yaw off by '+yawOff.toFixed(3)+')';}; 'say'
+js n=0; yawOff=0; rode=0; first=0; last=0; BUS.addListener(Java.type('net.neoforged.neoforge.client.event.RenderLevelStageEvent').class,new Con({accept:function(e){try{if(!turning||String(e.getStage()).indexOf('sky')<0)return;n++;if(!mc.player.isPassenger())return;last=mc.player.getYRot();if(rode==0)first=last;rode++;yawOff=Math.max(yawOff,Math.abs(mc.gameRenderer.getMainCamera().getYRot()-mc.player.getYRot()));}catch(x){lcErr=String(x);}}})); 'frames'
+js lcStart=function(){n=0;yawOff=0;rode=0;turning=true;return 'turn';}; lcSay=function(){turning=false;return 'rode '+(rode>5)+' turned '+(Math.abs(last-first)>30)+' the view turns with the player '+(yawOff<0.01)+' ('+rode+' of '+n+' frames on the ride, yaw off by '+yawOff.toFixed(3)+')';}; 'say'
 expect ^bound true$ :: (function(){var r='';server.executeBlocking(function(){try{var W=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World');var P=EB.wrap(server.getPlayerList().getPlayers().get(0));var t=Java.type('legacyconnector.v1_7_10.net.minecraft.entity.Entity').mcc$get$worldObj(P).getTileEntity(0,-59,2);r='bound '+t.bindTo(P,null,0,-59,20,0);}catch(x){r=String(x);}});return r;})()
 js lcRide=function(){var V=Java.type('net.minecraft.world.phys.Vec3'),B=Java.type('net.minecraft.core.BlockPos'),D=Java.type('net.minecraft.core.Direction'),H=Java.type('net.minecraft.world.phys.BlockHitResult');return String(mc.gameMode.useItemOn(mc.player,Java.type('net.minecraft.world.InteractionHand').MAIN_HAND,new H(new V(0.5,-58.5,2.3),D.NORTH,new B(0,-59,2),false)));}; lcRide()
-wait 6
+wait 3
 expect ^riding true \S*$ :: 'riding '+mc.player.isPassenger()+' '+(mc.player.getVehicle()==null?'nothing':mc.player.getVehicle().getType().toString())
 js lcStart()
 wait 12
@@ -33,7 +34,7 @@ wait 80
 cmd /tp @s 0.5 -60 0.5 0 0
 wait 10
 js lcRide()
-wait 6
+wait 3
 expect ^riding true \S*$ :: 'riding '+mc.player.isPassenger()+' '+(mc.player.getVehicle()==null?'nothing':mc.player.getVehicle().getType().toString())
 js lcStart()
 wait 12
