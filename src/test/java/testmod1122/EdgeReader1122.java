@@ -22,8 +22,11 @@ public class EdgeReader1122 extends TileEntity implements ITickable {
         inTick = read();
     }
 
+    public int unloads;
+
     @Override
     public void onChunkUnload() {
+        unloads++;
         atUnload = read();
     }
 

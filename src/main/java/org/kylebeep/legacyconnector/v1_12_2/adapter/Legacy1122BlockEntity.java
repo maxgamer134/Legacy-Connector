@@ -435,7 +435,8 @@ public class Legacy1122BlockEntity extends net.minecraft.world.level.block.entit
         super.onChunkUnloaded();
         if (hosted != null) hosted.chunkUnloaded();
         TileEntity te = legacy;
-        if (te != null) {
+        // not told when the world is closed: a quarry gives its chunk loading ticket back there, and it was gone in the next session
+        if (te != null && !org.kylebeep.legacyconnector.core.Servers.closing(level)) {
             try {
                 org.kylebeep.legacyconnector.core.TileTickReads.without(() -> org.kylebeep.legacyconnector.core.UnloadingChunk.leaving(te::onChunkUnload));
             } catch (RuntimeException | LinkageError e) {

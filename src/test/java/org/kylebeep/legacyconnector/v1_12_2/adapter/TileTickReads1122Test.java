@@ -219,6 +219,17 @@ class TileTickReads1122Test {
         assertEquals(1, chunks.waits);
     }
 
+    /** A server that closes its worlds unloads every chunk; the old game dropped the worlds without a word to their tile entities. */
+    @Test
+    void theCloseOfAWorldIsNoUnload() throws Exception {
+        running(level.getServer(), false);
+        host.onChunkUnloaded();
+        assertEquals(0, tile.unloads, "a quarry would give its ticket back before the tickets are saved");
+        running(level.getServer(), true);
+        host.onChunkUnloaded();
+        assertEquals(1, tile.unloads);
+    }
+
     @Test
     void unloadingNeverWaits() {
         chunks.asked.add(ChunkPos.asLong(1, 0));

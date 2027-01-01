@@ -521,7 +521,8 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
         chunkUnloading = true;
         HOSTS.remove(level, this);
         TileEntity te = legacy;
-        if (te != null) {
+        // not told when the world is closed: a quarry gives its chunk loading ticket back there, and it was gone in the next session
+        if (te != null && !org.kylebeep.legacyconnector.core.Servers.closing(level)) {
             try {
                 org.kylebeep.legacyconnector.core.TileTickReads.without(() -> org.kylebeep.legacyconnector.core.UnloadingChunk.leaving(te::onChunkUnload));
             } catch (RuntimeException | LinkageError e) {

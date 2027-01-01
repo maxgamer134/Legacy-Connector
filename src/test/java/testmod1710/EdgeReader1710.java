@@ -16,8 +16,11 @@ public class EdgeReader1710 extends TileEntity {
         inTick = worldObj.getBlock(x, y, z);
     }
 
+    public int unloads;
+
     @Override
     public void onChunkUnload() {
+        unloads++;
         atUnload = worldObj.getBlock(x, y, z);
     }
 
