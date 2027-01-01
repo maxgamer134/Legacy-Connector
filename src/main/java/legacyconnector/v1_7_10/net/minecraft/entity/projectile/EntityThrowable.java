@@ -208,7 +208,7 @@ public abstract class EntityThrowable extends Entity implements IProjectile {
         mcc$set$motionX(this, mcc$get$motionX(this) * (drag));
         mcc$set$motionY(this, mcc$get$motionY(this) * (drag));
         mcc$set$motionZ(this, mcc$get$motionZ(this) * (drag));
-        mcc$set$motionY(this, mcc$get$motionY(this) - org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites.ownGravity(this, gravity));
+        mcc$set$motionY(this, mcc$get$motionY(this) - (gravity));
         setPosition(mcc$get$posX(this), mcc$get$posY(this), mcc$get$posZ(this));
     }
 

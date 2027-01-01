@@ -7,7 +7,6 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
@@ -38,7 +37,8 @@ public abstract class FoodDataHealRateMixin {
         if (legacyconnector$player == null) return rate;
         return org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesFood.STARVATION_RATE.listed()
                 ? org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesFood.starvationRate(legacyconnector$player, rate)
-                : rate;
+                : org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites.HEAL_RATE.listed() ? rate
+                : org.kylebeep.legacyconnector.v1_7_10.compat.fiskheroes.FiskHeroesHooks.healRate(legacyconnector$player, rate);
     }
 
     @ModifyExpressionValue(method = "tick", at = @At(value = "CONSTANT", args = "intValue=10"), require = 0)
@@ -47,13 +47,6 @@ public abstract class FoodDataHealRateMixin {
         // the saturated heal runs 8 times as often as the 80-tick one
         int scaled = legacyconnector$rate(80);
         return scaled == 80 ? rate : (scaled == Integer.MAX_VALUE ? scaled : Math.max(1, scaled / 8));
-    }
-
-    /** The exhaustion of the game's two natural heals ({@code CoremodSitesFood.HEAL_COST}): a coremod that heals faster made each heal cost less. */
-    @ModifyArg(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/food/FoodData;addExhaustion(F)V"), require = 0)
-    private float legacyconnector$healCost(float exhaustion) {
-        return legacyconnector$player == null || !org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesFood.HEAL_COST.listed() ? exhaustion
-                : org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSitesFood.healCost(legacyconnector$player, exhaustion);
     }
 
     @Unique

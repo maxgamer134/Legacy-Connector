@@ -140,8 +140,6 @@ public final class LegacyMixinPlugin implements IMixinConfigPlugin {
         {"TrapDoorNeighborHook1710Mixin", "net/minecraft/block/BlockTrapDoor.func_149695_a("},
         {"SlabBoundsHook1710Mixin", "net/minecraft/block/BlockSlab.func_149719_a("},
         {"BiomeTemperatureHook1710Mixin", "net/minecraft/world/biome/BiomeGenBase.func_150564_a("},
-        {"ServerTickLengthHook1710Mixin", "net/minecraft/server/MinecraftServer.run()V#const:50"},
-        {"EndermanTargetPlayerHookMixin", "net/minecraft/world/World.func_72856_b("},
         {"EntityTrackedHook1710Mixin", "net/minecraft/entity/EntityTracker.func_72786_a("},
         {"LiquidMixHook1710Mixin", "net/minecraft/block/BlockLiquid.func_149805_n("},
         {"LocalPlayerStepHook1710Mixin", "net/minecraft/client/entity/EntityPlayerSP.func_70636_d("},

@@ -45,17 +45,8 @@ public final class CoremodSitesFood {
     public static final Site REGEN = CoremodSites.site("natural healing", new Class<?>[] {PLAYER}, TICK + "replace:func_70691_i(F)V").returns(Object.class);
     /** onUpdate, after healing: whether the player starves now (ALLOW: whatever the food level). Value: player. */
     public static final Site STARVATION_ALLOWED = CoremodSites.site("starvation allowed", new Class<?>[] {PLAYER}, TICK + "after:goto").returns(Object.class);
-    /**
-     * onUpdate: the ticks between two starvation hits (80). Values: player, ticks. By the real key only: the earlier key of a second heal rate call, the
-     * one behind the heal's 3.0 exhaustion ({@link #HEAL_COST}), is this very 80.
-     */
-    public static final Site STARVATION_RATE = CoremodSites.site("starvation rate", new Class<?>[] {PLAYER, int.class}, "^=" + TICK + "const:80@2");
-    /**
-     * onUpdate, at the exhaustion a natural heal costs (3.0): a coremod that changed the ticks between heals asked its heal rate once more here and wrote
-     * {@code 3.0F / (80.0F / rate)}, so that healing faster does not burn food faster. Values: player, 80; returns the ticks.
-     */
-    public static final Site HEAL_COST = CoremodSites.site("exhaustion of natural healing", new Class<?>[] {PLAYER, int.class}, "^" + TICK + "after:ldc 3.0")
-            .returns(int.class).plain();
+    /** onUpdate: the ticks between two starvation hits (80). Values: player, ticks. */
+    public static final Site STARVATION_RATE = CoremodSites.site("starvation rate", new Class<?>[] {PLAYER, int.class}, "=" + TICK + "const:80@2");
     /** onUpdate, in place of the starvation hit's health checks: the damage (field starveDamage; cancelled: no hit). Value: player. */
     public static final Site STARVE = CoremodSites.site("starvation damage", new Class<?>[] {PLAYER}, TICK + "replace:func_110143_aJ()F").returns(Object.class);
 
@@ -147,11 +138,6 @@ public final class CoremodSitesFood {
 
         int regenTicks();
 
-        /** What a natural heal costs, of the exhaustion the game takes for it ({@code HEAL_COST}). */
-        default float healCost(float exhaustion) {
-            return exhaustion;
-        }
-
         Regen regen();
 
         int allowStarvation();
@@ -189,7 +175,7 @@ public final class CoremodSitesFood {
             if (food.lc$timer() >= p.fastRegenTicks()) {
                 float spent = Math.min(food.lc$saturation(), 6.0F);
                 p.heal(spent / 6.0F);
-                food.lc$addExhaustion(p.healCost(spent));
+                food.lc$addExhaustion(spent);
                 food.lc$timer(0);
             }
         } else if (allowRegen == ALLOW || allowRegen == DEFAULT && natural && food.lc$food() >= 18 && p.hurt()) {
@@ -289,15 +275,10 @@ public final class CoremodSitesFood {
         }
 
         @Override
-        public float healCost(float exhaustion) {
-            return CoremodSitesFood.healCost(player, exhaustion);
-        }
-
-        @Override
         public Regen regen() {
             Object r = answer(REGEN, legacy);
             // the game's own heal: 1 health for 6 exhaustion
-            return r == null ? new Regen(1.0F, healCost(6.0F), false) : new Regen(floatOf(r, "deltaHealth", 1.0F), floatOf(r, "deltaExhaustion", 6.0F), cancelled(r));
+            return r == null ? new Regen(1.0F, 6.0F, false) : new Regen(floatOf(r, "deltaHealth", 1.0F), floatOf(r, "deltaExhaustion", 6.0F), cancelled(r));
         }
 
         @Override
@@ -340,12 +321,6 @@ public final class CoremodSitesFood {
     public static int starvationRate(net.minecraft.world.entity.player.Player player, int ticks) {
         if (player.level().isClientSide || !STARVATION_RATE.active()) return ticks;
         return ((Number) STARVATION_RATE.modify(1, EntityBridge.wrap(player), ticks)).intValue();
-    }
-
-    /** {@link #HEAL_COST}: the exhaustion a natural heal costs, as the patched {@code 3.0F / (80.0F / rate)} scaled the game's own. */
-    public static float healCost(net.minecraft.world.entity.player.Player player, float exhaustion) {
-        if (player.level().isClientSide || !HEAL_COST.active()) return exhaustion;
-        return exhaustion / (80.0F / ((Number) HEAL_COST.modify(1, EntityBridge.wrap(player), 80)).intValue());
     }
 
     // ---- eating

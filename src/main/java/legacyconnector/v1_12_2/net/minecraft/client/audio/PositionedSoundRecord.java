@@ -49,20 +49,6 @@ public class PositionedSoundRecord extends PositionedSound {
         this.attenuationType = attenuationTypeIn;
     }
 
-    /**
-     * A sound of the game's own as a mod sees it: its fields hold what was asked for, and its answers are that times the file's once a file is picked. A
-     * {@code PlaySoundEvent} comes before the file is picked.
-     */
-    public static PositionedSoundRecord mcc$view(ResourceLocation soundId, SoundCategory category, net.minecraft.client.resources.sounds.SoundInstance instance) {
-        var asked = org.kylebeep.legacyconnector.v1_7_10.client.LegacyAttenuation.inner(instance);
-        var view = new PositionedSoundRecord(soundId, category, org.kylebeep.legacyconnector.core.client.RequestedSound.volume(asked),
-                org.kylebeep.legacyconnector.core.client.RequestedSound.pitch(asked), instance.isLooping(), instance.getDelay(),
-                instance.getAttenuation() == net.minecraft.client.resources.sounds.SoundInstance.Attenuation.NONE ? ISound.AttenuationType.NONE : ISound.AttenuationType.LINEAR,
-                (float) instance.getX(), (float) instance.getY(), (float) instance.getZ());
-        if (instance.getSound() != null && org.kylebeep.legacyconnector.core.client.RequestedSound.apart(asked)) view.sound = Sound.mcc$of(instance.getSound());
-        return view;
-    }
-
     // ------------------------------------------------------------------ 1.8: sounds by the event name
 
     public PositionedSoundRecord(ResourceLocation sound, float volume, float pitch, float x, float y, float z) {

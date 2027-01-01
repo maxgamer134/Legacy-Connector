@@ -651,7 +651,7 @@ public abstract class EntityMinecart extends Entity {
         mcc$set$prevPosX(this, mcc$get$posX(this));
         mcc$set$prevPosY(this, mcc$get$posY(this));
         mcc$set$prevPosZ(this, mcc$get$posZ(this));
-        mcc$set$motionY(this, mcc$get$motionY(this) - org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites.ownGravity(this, 0.03999999910593033D));
+        mcc$set$motionY(this, mcc$get$motionY(this) - 0.03999999910593033D);
         int x = MathHelper.floor_double(mcc$get$posX(this));
         int y = MathHelper.floor_double(mcc$get$posY(this));
         int z = MathHelper.floor_double(mcc$get$posZ(this));

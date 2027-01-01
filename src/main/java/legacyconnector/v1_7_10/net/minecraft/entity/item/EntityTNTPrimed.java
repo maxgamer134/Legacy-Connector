@@ -88,7 +88,7 @@ public class EntityTNTPrimed extends Entity {
         mcc$set$prevPosX(this, mcc$get$posX(this));
         mcc$set$prevPosY(this, mcc$get$posY(this));
         mcc$set$prevPosZ(this, mcc$get$posZ(this));
-        mcc$set$motionY(this, mcc$get$motionY(this) - org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites.ownGravity(this, 0.03999999910593033D));
+        mcc$set$motionY(this, mcc$get$motionY(this) - 0.03999999910593033D);
         moveEntity(mcc$get$motionX(this), mcc$get$motionY(this), mcc$get$motionZ(this));
         mcc$slow(0.9800000190734863D, 0.9800000190734863D);
         if (mcc$get$onGround(this)) mcc$slow(0.699999988079071D, -0.5D);

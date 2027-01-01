@@ -294,19 +294,13 @@ public class SoundHandler implements legacyconnector.v1_7_10.net.minecraft.clien
 
     /** The legacy sound a modern instance plays, or a positioned record standing in for a modern sound. */
     public ISound mcc$legacy(SoundInstance instance) {
-        // a hook in the engine's own code asks by the sound inside the layer's fall-off, a source event by the one around it
-        SoundInstance itself = org.kylebeep.legacyconnector.v1_7_10.client.LegacyAttenuation.inner(instance);
         synchronized (playing) {
-            for (var e : playing.entrySet()) {
-                if (org.kylebeep.legacyconnector.v1_7_10.client.LegacyAttenuation.inner(e.getValue()) == itself) return e.getKey();
-            }
+            for (var e : playing.entrySet()) if (e.getValue() == instance) return e.getKey();
         }
         var location = instance.getLocation();
-        // as 1.7.10's own sounds: what was asked for, without the recording's own volume and pitch and without the fall-off
-        SoundInstance asked = org.kylebeep.legacyconnector.v1_7_10.client.LegacyAttenuation.inner(instance);
         return PositionedSoundRecord.mcc$view(new legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation(location.getNamespace(),
                 org.kylebeep.legacyconnector.v1_7_10.bridge.SoundNames1710.of(location)),
-                org.kylebeep.legacyconnector.core.client.RequestedSound.volume(asked), org.kylebeep.legacyconnector.core.client.RequestedSound.pitch(asked), instance.isLooping(), instance.getDelay(),
+                instance.getSound() == null ? 1.0F : instance.getVolume(), instance.getSound() == null ? 1.0F : instance.getPitch(), instance.isLooping(), instance.getDelay(),
                 instance.getAttenuation() == SoundInstance.Attenuation.NONE ? ISound.AttenuationType.NONE : ISound.AttenuationType.LINEAR,
                 (float) instance.getX(), (float) instance.getY(), (float) instance.getZ(), SoundCategory.mcc$of(instance.getSource()));
     }

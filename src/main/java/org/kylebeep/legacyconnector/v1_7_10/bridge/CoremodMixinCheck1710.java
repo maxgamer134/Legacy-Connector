@@ -41,7 +41,6 @@ public final class CoremodMixinCheck1710 {
         "net.minecraft.world.level.block.SpreadingSnowyDirtBlock=legacyconnector$coremodSpreadTick",
         "net.minecraft.world.entity.Entity=legacyconnector$coremodPushOut",
         "net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal=legacyconnector$coremodClosestVulnerable",
-        "net.minecraft.world.level.block.ButtonBlock=legacyconnector$coremodButtonPressed,legacyconnector$coremodStoneButton",
         "net.minecraft.world.entity.player.Player=legacyconnector$coremodAttack,legacyconnector$coremodHurtSound,legacyconnector$coremodUseReach",
         "net.minecraft.server.level.ServerPlayer=legacyconnector$coremodCrouching,legacyconnector$coremodDiving,legacyconnector$coremodInWater,legacyconnector$coremodSprinting,legacyconnector$coremodSwimming,legacyconnector$coremodWalking",
         "net.minecraft.world.level.block.BasePressurePlateBlock=legacyconnector$coremodPlateTick,legacyconnector$coremodPressureEntities",
