@@ -1,0 +1,30 @@
+# A mod of 1.15.2 whose recipes name tags of its own registries (gases, infusion types), which it loads itself as the server starts: Mekanism's recipes of
+# those tags are there, in a new world, after /reload and in the world opened again, and its infuser makes the infused alloy from redstone and iron.
+# judge: the infuser's front on the stone, nothing black and pink.
+mods: 1.15.2 Mekanism-1.15.2-9.10.9.422
+world: minecraft:flat
+failures: all
+cmd /gamemode creative @s
+cmd /difficulty peaceful
+cmd /gamerule doMobSpawning false
+cmd /time set 6000
+cmd /fill -4 -60 2 4 -60 6 minecraft:stone
+cmd /setblock 0 -59 4 mekanism:metallurgic_infuser
+cmd /tp @s 0.5 -59 1.0 0 20
+wait 60
+js (function(){LCREC=function(){var R=Java.type('net.minecraft.resources.ResourceLocation'),m=server.getRecipeManager(),r=[];['metallurgic_infusing/alloy/infused','metallurgic_infusing/alloy/atomic','processing/bronze/ingot/from_infusing','injecting/concrete/light_gray'].forEach(function(n){r.push(m.byKey(R.parse('mekanism:'+n)).isPresent()?'yes':'no');});return 'recipes '+r.join(' ');};LCINF=function(fill){var r='not run';server.executeBlocking(function(){try{var P=Java.type('net.minecraft.core.BlockPos'),S=Java.type('net.minecraft.world.item.ItemStack'),I=Java.type('net.minecraft.world.item.Items'),t=server.overworld().getBlockEntity(new P(0,-59,4)),s=t.getInventorySlots(null);if(fill){var e=t.getEnergyContainers(null).get(0);e.setEnergy(e.getMaxEnergy());s.get(0).setStack(new S(I.REDSTONE,4));s.get(1).setStack(new S(I.IRON_INGOT,2));}r='out '+s.get(2).getStack().getCount()+' '+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(s.get(2).getStack().getItem());}catch(x){r='error '+x;}});return r;};return 'ready';})()
+expect ^recipes yes yes yes yes$ :: LCREC()
+expect ^out 0 minecraft:air$ :: LCINF(true)
+wait 500
+expect ^out 2 mekanism:alloy_infused$ :: LCINF(false)
+shot mekanism-recipes1152-infuser
+cmd /reload
+wait 200
+expect ^recipes yes yes yes yes$ :: LCREC()
+reload
+wait 60
+expect ^recipes yes yes yes yes$ :: LCREC()
+logabsent Unknown infuse type tag
+logabsent Unknown gas tag
+logabsent VerifyError
+logabsent NoSuchMethodError
