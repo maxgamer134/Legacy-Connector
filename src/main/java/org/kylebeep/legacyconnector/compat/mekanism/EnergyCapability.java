@@ -69,13 +69,13 @@ public final class EnergyCapability implements Supplier<Capability<IStrictEnergy
     static void items(RegisterCapabilitiesEvent event, Item item) {
         event.registerItem(Capabilities.STRICT_ENERGY.item(), (stack, context) -> {
             ICapabilityProvider p = Caps1201.itemProvider(stack);
-            return p == null ? null : handler(stack, p, null);
+            return null;
         }, item);
     }
 
     static void entities(RegisterCapabilitiesEvent event, EntityType<?> type) {
         event.registerEntity(Capabilities.STRICT_ENERGY.entity(), type,
-                (entity, context) -> entity instanceof ICapabilityProvider p ? handler(entity, p, (Object) context instanceof Direction d ? d : null) : null);
+                (entity, context) -> null);
     }
 
     private static IStrictEnergyHandler handler(Object owner, ICapabilityProvider provider, Direction side) {

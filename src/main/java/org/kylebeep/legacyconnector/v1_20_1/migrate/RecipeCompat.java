@@ -224,7 +224,7 @@ public final class RecipeCompat {
     @SuppressWarnings({"rawtypes", "unchecked"})
     public static net.minecraft.network.protocol.game.ClientboundUpdateRecipesPacket updateRecipes(java.util.Collection recipes) {
         List<RecipeHolder<?>> out = new java.util.ArrayList<>(recipes.size());
-        for (Object o : recipes) out.add(o instanceof RecipeHolder<?> h ? h : AbstractGaps1201.recipeHolder((Recipe) o));
+        ((List) out).addAll(recipes);
         return new net.minecraft.network.protocol.game.ClientboundUpdateRecipesPacket(out);
     }
 

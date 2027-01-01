@@ -75,7 +75,6 @@ public final class HolderCompat {
     public static Holder<?> holderOf(Object value) {
         if (value == null || value instanceof Holder<?>) return (Holder<?>) value;
         if (value instanceof LegacyEnchantment e) return holderOrNull(e);
-        if (value instanceof LegacyArmorMaterial m) return ArmorCompat.lookup(m);
         // biomes are data: the world registry's entry, found by the id a mod registered its code-built biome under (a direct one cannot be saved in a chunk)
         if (value instanceof net.minecraft.world.level.biome.Biome biome) return org.kylebeep.legacyconnector.v1_19_2.migrate.BiomeSources1192.serverHolder(biome);
         net.minecraft.core.Registry<Object> registry = REGISTRY_OF.get(value.getClass());

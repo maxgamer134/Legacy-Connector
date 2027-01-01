@@ -1543,13 +1543,6 @@ com/mojang/blaze3d/vertex/MeshData	vertexBuffer	()Ljava/nio/ByteBuffer;	MixinTar
 # RenderedBuffer.DrawState.sequentialIndex(): the mesh carries no indices of its own (1.21.1: its quads were never sorted)
 com/mojang/blaze3d/vertex/MeshData$DrawState	sequentialIndex	()Z	MixinTargetCompat	sequentialIndex
 # ... and where the vertices and the indices lay in the one buffer of a 1.20.1 mesh, counted from the draw state
-com/mojang/blaze3d/vertex/MeshData$DrawState	vertexBufferSize	()I	DrawState1201	vertexBufferSize
-com/mojang/blaze3d/vertex/MeshData$DrawState	vertexBufferStart	()I	DrawState1201	vertexBufferStart
-com/mojang/blaze3d/vertex/MeshData$DrawState	vertexBufferEnd	()I	DrawState1201	vertexBufferEnd
-com/mojang/blaze3d/vertex/MeshData$DrawState	indexBufferStart	()I	DrawState1201	indexBufferStart
-com/mojang/blaze3d/vertex/MeshData$DrawState	indexBufferEnd	()I	DrawState1201	indexBufferEnd
-com/mojang/blaze3d/vertex/MeshData$DrawState	bufferSize	()I	DrawState1201	bufferSize
-com/mojang/blaze3d/vertex/MeshData$DrawState	indexOnly	()Z	DrawState1201	indexOnly
 # --- round 15 client: gui/blaze3d members that changed shape (helpers in Round15ClientCompat)
 net/minecraft/client/gui/Gui$HeartType	getX	(ZZ)I	Round15ClientCompat	heartTypeX	-
 net/minecraft/client/renderer/MultiBufferSource$BufferSource	$get$fixedBuffers	()Ljava/util/Map;	Round15ClientCompat	bufferSourceFixed	-
@@ -3016,8 +3009,6 @@ net/minecraft/world/level/levelgen/structure/pools/JigsawPlacement$Placer	$get$p
 net/minecraft/world/level/block/Block	getRespawnPosition	(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;FLnet/minecraft/world/entity/LivingEntity;)Ljava/util/Optional;@special	RespawnBlocks1201	defaultPosition	-
 # a recipe written inside another one: the packet's static reader and writer
 # a packet of recipes a mod builds or reads: RecipeHolders since 1.20.2 (same erased descriptors: it linked and could not be sent)
-net/minecraft/network/protocol/game/ClientboundUpdateRecipesPacket	<init>	(Ljava/util/Collection;)V	RecipeCompat	updateRecipes	-
-net/minecraft/network/protocol/game/ClientboundUpdateRecipesPacket	getRecipes	()Ljava/util/List;	RecipeCompat	updatedRecipes	-
 net/minecraft/network/protocol/game/ClientboundUpdateRecipesPacket	fromNetwork	(Lnet/minecraft/network/FriendlyByteBuf;)Lnet/minecraft/world/item/crafting/Recipe;	RecipeSerializerCompat	packetFromNetwork	(Lnet/minecraft/network/FriendlyByteBuf;)Lnet/minecraft/world/item/crafting/Recipe;
 net/minecraft/network/protocol/game/ClientboundUpdateRecipesPacket	toNetwork	(Lnet/minecraft/network/FriendlyByteBuf;Lnet/minecraft/world/item/crafting/Recipe;)V	RecipeSerializerCompat	packetToNetwork	(Lnet/minecraft/network/FriendlyByteBuf;Lnet/minecraft/world/item/crafting/Recipe;)V
 net/minecraft/advancements/Advancement$Builder	$get$criteria	()Ljava/util/Map;	AdvancementCompat	builderCriteria	-

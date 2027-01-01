@@ -262,7 +262,7 @@ final class CallAdapter1201 implements Opcodes {
      * wrapped into a Holder, never a name or a key that merely looks up one.
      */
     private static boolean registryValue(String internalName) {
-        if (internalName.equals(Mc1201Tables.HELPER_PACKAGE + "LegacyEnchantment") || internalName.equals(ARMOR)) return true;
+        if (internalName.equals(Mc1201Tables.HELPER_PACKAGE + "LegacyEnchantment")) return true;
         return internalName.startsWith("net/minecraft/") && !internalName.startsWith("net/minecraft/resources/") && !internalName.startsWith("net/minecraft/tags/")
                 && !internalName.equals(HOLDER) && !internalName.startsWith("net/minecraft/core/Holder");
     }

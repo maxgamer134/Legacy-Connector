@@ -31,7 +31,7 @@ public final class RenderBox1201 {
      * (a mod's chest under {@code ChestRenderer}) have boxes for the game's blocks.
      */
     public static AABB seen(BlockEntity be, java.util.function.Supplier<AABB> renderers) {
-        return be instanceof Own own ? own.getRenderBoundingBox() : renderers.get();
+        return renderers.get();
     }
 
     /** {@code blockEntity.getRenderBoundingBox()}. */

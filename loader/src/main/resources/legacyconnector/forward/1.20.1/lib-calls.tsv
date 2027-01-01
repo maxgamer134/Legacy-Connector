@@ -981,8 +981,6 @@ mekanism/api/energy/ISidedStrictEnergyHandler	extractEnergy	(Lorg/kylebeep/legac
 mekanism/common/content/matrix/MatrixMultiblockData	extractEnergy	(Lorg/kylebeep/legacyconnector/compat/mekanism/FloatingLong;Lnet/minecraft/core/Direction;Lmekanism/api/Action;)Lorg/kylebeep/legacyconnector/compat/mekanism/FloatingLong;	org/kylebeep/legacyconnector/compat/mekanism/EnergyCompat	extractEnergy	(Lmekanism/api/energy/ISidedStrictEnergyHandler;Lorg/kylebeep/legacyconnector/compat/mekanism/FloatingLong;Lnet/minecraft/core/Direction;Lmekanism/api/Action;)Lorg/kylebeep/legacyconnector/compat/mekanism/FloatingLong;
 mekanism/common/content/matrix/MatrixMultiblockData	getEnergy	()Lorg/kylebeep/legacyconnector/compat/mekanism/FloatingLong;	org/kylebeep/legacyconnector/compat/mekanism/EnergyCompat	matrixEnergy	-
 # the class of static getters went, the service behind it stayed (10.7 has no EU)
-mekanism/api/energy/EnergyConversionHelper	feConversion	()Lmekanism/api/energy/IEnergyConversion;	org/kylebeep/legacyconnector/compat/mekanism/EnergyCompat	feConversion	-
-mekanism/api/energy/EnergyConversionHelper	jouleConversion	()Lmekanism/api/energy/IEnergyConversion;	org/kylebeep/legacyconnector/compat/mekanism/EnergyCompat	jouleConversion	-
 mekanism/api/energy/IEnergyConversion	convertFrom	(Lorg/kylebeep/legacyconnector/compat/mekanism/FloatingLong;)Lorg/kylebeep/legacyconnector/compat/mekanism/FloatingLong;	org/kylebeep/legacyconnector/compat/mekanism/EnergyCompat	convertFrom	-
 mekanism/common/util/UnitDisplayUtils$EnergyUnit	convertFrom	(Lorg/kylebeep/legacyconnector/compat/mekanism/FloatingLong;)Lorg/kylebeep/legacyconnector/compat/mekanism/FloatingLong;	org/kylebeep/legacyconnector/compat/mekanism/EnergyCompat	convertFrom	(Lmekanism/api/energy/IEnergyConversion;Lorg/kylebeep/legacyconnector/compat/mekanism/FloatingLong;)Lorg/kylebeep/legacyconnector/compat/mekanism/FloatingLong;
 mekanism/api/energy/IEnergyConversion	convertInPlaceFrom	(Lorg/kylebeep/legacyconnector/compat/mekanism/FloatingLong;)Lorg/kylebeep/legacyconnector/compat/mekanism/FloatingLong;	org/kylebeep/legacyconnector/compat/mekanism/EnergyCompat	convertInPlaceFrom	-
@@ -1101,8 +1099,6 @@ mekanism/common/util/ChemicalUtil	getFullChemicalTank	(Lmekanism/common/tier/Che
 # ... recipes and their lists, radiation, security, side configuration
 mekanism/api/recipes/RotaryRecipe	getGasOutput	(Lnet/neoforged/neoforge/fluids/FluidStack;)Lmekanism/api/chemical/ChemicalStack;	=	getChemicalOutput
 mekanism/api/recipes/RotaryRecipe	getGasOutputDefinition	()Ljava/util/List;	=	getChemicalOutputDefinition
-mekanism/api/recipes/RotaryRecipe	hasGasToFluid	()Z	=	hasChemicalToFluid
-mekanism/api/recipes/RotaryRecipe	hasFluidToGas	()Z	=	hasFluidToChemical
 mekanism/api/recipes/RotaryRecipe	getGasInput	()Lmekanism/api/recipes/ingredients/ChemicalStackIngredient;	=	getChemicalInput
 mekanism/api/integration/jei/IMekanismJEIHelper	getGasStackHelper	()Lmezz/jei/api/ingredients/IIngredientHelper;	=	getChemicalStackHelper
 mekanism/api/integration/jei/IMekanismJEIHelper	getInfusionStackHelper	()Lmezz/jei/api/ingredients/IIngredientHelper;	=	getChemicalStackHelper

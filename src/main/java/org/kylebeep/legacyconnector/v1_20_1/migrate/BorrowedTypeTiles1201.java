@@ -52,6 +52,6 @@ public final class BorrowedTypeTiles1201 {
 
     /** The block entity as its own provider, when its class is a mod's and answers for itself; else null. */
     public static ICapabilityProvider own(BlockEntity be) {
-        return be instanceof ICapabilityProvider p && OWN.get(be.getClass()).isPresent() ? p : null;
+        return be == null && be instanceof ICapabilityProvider p && OWN.get(be.getClass()).isPresent() ? p : null;
     }
 }
