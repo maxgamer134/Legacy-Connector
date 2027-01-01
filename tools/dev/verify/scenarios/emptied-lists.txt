@@ -1,0 +1,53 @@
+# Lists the old game kept and this layer makes at each read: a mod that takes out of one until it is empty must come to an end (1.7.10 and 1.12.2: a chunk's entities;
+# 1.12.2: the loaded chunks and the set of active chunks). The game keeps its animals and chunks: the next tick shows them all again, and so does the world opened again.
+# The mod's part is done by the script, on the lists a mod gets; each loop has a limit, so that the build before answers a wrong count instead of hanging.
+# judge: after, again: three pigs on a stone floor.
+# Control: the build before: the loops reach their limit, nothing is empty.
+#   NOPERF=1 tools/dev/verify-client.sh emptied-lists
+mods: 1.7.10 enderutilities-1.7.10
+mods: 1.10.2 Cyclic-1.10.2
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /gamemode creative @s
+cmd /fill 0 100 0 15 100 15 minecraft:stone
+cmd /tp @s 8.5 101 2.5 0 15
+cmd /summon minecraft:pig 5.5 101 8.5 {NoAI:1b,PersistenceRequired:1b}
+cmd /summon minecraft:pig 8.5 101 8.5 {NoAI:1b,PersistenceRequired:1b}
+cmd /summon minecraft:pig 11.5 101 8.5 {NoAI:1b,PersistenceRequired:1b}
+wait 40
+js elW7=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World');elC7=Java.type('legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk');elW12=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122');elG12=Java.type('legacyconnector.v1_12_2.net.minecraft.world.World');elP12=Java.type('legacyconnector.v1_12_2.net.minecraft.world.gen.ChunkProviderServer'); 'ready'
+expect ^1.7.10 had 3 loops 3 left 0$ :: (function(){var r=['nothing'];server.executeBlocking(function(){try{r[0]=(function(l){var c=elW7.mcc$wrap(l).getChunkFromChunkCoords(0,0),L=function(){return elC7.mcc$get$entityLists(c)[6];},n=0,had=L().size();while(!L().isEmpty()&&n<100){c.removeEntity(L().iterator().next());n++;}return '1.7.10 had '+had+' loops '+n+' left '+L().size();})(server.overworld());}catch(e){r[0]='error '+e;}});return ''+r[0];})()
+wait 5
+expect ^1.7.10 had 3 loops 3 left 0$ :: (function(){var r=['nothing'];server.executeBlocking(function(){try{r[0]=(function(l){var c=elW7.mcc$wrap(l).getChunkFromChunkCoords(0,0),L=function(){return elC7.mcc$get$entityLists(c)[6];},n=0,had=L().size();while(!L().isEmpty()&&n<100){var i=L().iterator();i.next();i.remove();n++;}return '1.7.10 had '+had+' loops '+n+' left '+L().size();})(server.overworld());}catch(e){r[0]='error '+e;}});return ''+r[0];})()
+wait 5
+expect ^1.12.2 had 3 loops 3 left 0$ :: (function(){var r=['nothing'];server.executeBlocking(function(){try{r[0]=(function(l){var c=elW12.wrap(l).getChunk(0,0),L=function(){return c.getEntityLists()[6];},n=0,had=L().size();while(!L().isEmpty()&&n<100){c.removeEntity(L().iterator().next());n++;}return '1.12.2 had '+had+' loops '+n+' left '+L().size();})(server.overworld());}catch(e){r[0]='error '+e;}});return ''+r[0];})()
+wait 5
+expect ^chunks some loops right left 0$ :: (function(){var r=['nothing'];server.executeBlocking(function(){try{r[0]=(function(l){var p=elW12.wrap(l).getChunkProvider(),M=function(){return elP12.mcc$get$loadedChunks(p);},had=M().size(),n=0;while(!M().isEmpty()&&n<=had){var i=M().values().iterator();i.next();i.remove();n++;}return 'chunks '+(had>0?'some':'none')+' loops '+(n==had?'right':n+' of '+had)+' left '+M().size();})(server.overworld());}catch(e){r[0]='error '+e;}});return ''+r[0];})()
+wait 5
+expect ^back true$ :: (function(){var r=['nothing'];server.executeBlocking(function(){try{r[0]=(function(l){var p=elW12.wrap(l).getChunkProvider();return 'back '+(elP12.mcc$get$loadedChunks(p).size()>0);})(server.overworld());}catch(e){r[0]='error '+e;}});return ''+r[0];})()
+expect ^active kept true$ :: (function(){var r=['nothing'];server.executeBlocking(function(){try{r[0]=(function(l){var w=elW12.wrap(l),own=new (Java.type('legacyconnector.v1_12_2.net.minecraft.util.math.ChunkPos'))(7000,7000);elG12.mcc$get$activeChunkSet(w).add(own);return 'active kept '+elG12.mcc$get$activeChunkSet(w).contains(own);})(server.overworld());}catch(e){r[0]='error '+e;}});return ''+r[0];})()
+wait 5
+expect ^active kept false$ :: (function(){var r=['nothing'];server.executeBlocking(function(){try{r[0]=(function(l){return 'active kept '+elG12.mcc$get$activeChunkSet(elW12.wrap(l)).contains(new (Java.type('legacyconnector.v1_12_2.net.minecraft.util.math.ChunkPos'))(7000,7000));})(server.overworld());}catch(e){r[0]='error '+e;}});return ''+r[0];})()
+expect ^world 3 lists 3 3$ :: (function(){var r=['nothing'];server.executeBlocking(function(){try{r[0]=(function(l){var n=0,i=l.getAllEntities().iterator();while(i.hasNext()){if(i.next().getType()==Java.type('net.minecraft.world.entity.EntityType').PIG)n++;}return 'world '+n+' lists '+elC7.mcc$get$entityLists(elW7.mcc$wrap(l).getChunkFromChunkCoords(0,0))[6].size()+' '+elW12.wrap(l).getChunk(0,0).getEntityLists()[6].size();})(server.overworld());}catch(e){r[0]='error '+e;}});return ''+r[0];})()
+shot after
+# the same in the world opened again: none of the pigs was lost
+reload
+wait 60
+js elW7=Java.type('legacyconnector.v1_7_10.net.minecraft.world.World');elC7=Java.type('legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk');elW12=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122');elG12=Java.type('legacyconnector.v1_12_2.net.minecraft.world.World');elP12=Java.type('legacyconnector.v1_12_2.net.minecraft.world.gen.ChunkProviderServer'); 'ready'
+expect ^1.7.10 had 3 loops 3 left 0$ :: (function(){var r=['nothing'];server.executeBlocking(function(){try{r[0]=(function(l){var c=elW7.mcc$wrap(l).getChunkFromChunkCoords(0,0),L=function(){return elC7.mcc$get$entityLists(c)[6];},n=0,had=L().size();while(!L().isEmpty()&&n<100){c.removeEntity(L().iterator().next());n++;}return '1.7.10 had '+had+' loops '+n+' left '+L().size();})(server.overworld());}catch(e){r[0]='error '+e;}});return ''+r[0];})()
+wait 5
+expect ^1.7.10 had 3 loops 3 left 0$ :: (function(){var r=['nothing'];server.executeBlocking(function(){try{r[0]=(function(l){var c=elW7.mcc$wrap(l).getChunkFromChunkCoords(0,0),L=function(){return elC7.mcc$get$entityLists(c)[6];},n=0,had=L().size();while(!L().isEmpty()&&n<100){var i=L().iterator();i.next();i.remove();n++;}return '1.7.10 had '+had+' loops '+n+' left '+L().size();})(server.overworld());}catch(e){r[0]='error '+e;}});return ''+r[0];})()
+wait 5
+expect ^1.12.2 had 3 loops 3 left 0$ :: (function(){var r=['nothing'];server.executeBlocking(function(){try{r[0]=(function(l){var c=elW12.wrap(l).getChunk(0,0),L=function(){return c.getEntityLists()[6];},n=0,had=L().size();while(!L().isEmpty()&&n<100){c.removeEntity(L().iterator().next());n++;}return '1.12.2 had '+had+' loops '+n+' left '+L().size();})(server.overworld());}catch(e){r[0]='error '+e;}});return ''+r[0];})()
+wait 5
+expect ^chunks some loops right left 0$ :: (function(){var r=['nothing'];server.executeBlocking(function(){try{r[0]=(function(l){var p=elW12.wrap(l).getChunkProvider(),M=function(){return elP12.mcc$get$loadedChunks(p);},had=M().size(),n=0;while(!M().isEmpty()&&n<=had){var i=M().values().iterator();i.next();i.remove();n++;}return 'chunks '+(had>0?'some':'none')+' loops '+(n==had?'right':n+' of '+had)+' left '+M().size();})(server.overworld());}catch(e){r[0]='error '+e;}});return ''+r[0];})()
+wait 5
+expect ^back true$ :: (function(){var r=['nothing'];server.executeBlocking(function(){try{r[0]=(function(l){var p=elW12.wrap(l).getChunkProvider();return 'back '+(elP12.mcc$get$loadedChunks(p).size()>0);})(server.overworld());}catch(e){r[0]='error '+e;}});return ''+r[0];})()
+expect ^active kept true$ :: (function(){var r=['nothing'];server.executeBlocking(function(){try{r[0]=(function(l){var w=elW12.wrap(l),own=new (Java.type('legacyconnector.v1_12_2.net.minecraft.util.math.ChunkPos'))(7000,7000);elG12.mcc$get$activeChunkSet(w).add(own);return 'active kept '+elG12.mcc$get$activeChunkSet(w).contains(own);})(server.overworld());}catch(e){r[0]='error '+e;}});return ''+r[0];})()
+wait 5
+expect ^active kept false$ :: (function(){var r=['nothing'];server.executeBlocking(function(){try{r[0]=(function(l){return 'active kept '+elG12.mcc$get$activeChunkSet(elW12.wrap(l)).contains(new (Java.type('legacyconnector.v1_12_2.net.minecraft.util.math.ChunkPos'))(7000,7000));})(server.overworld());}catch(e){r[0]='error '+e;}});return ''+r[0];})()
+expect ^world 3 lists 3 3$ :: (function(){var r=['nothing'];server.executeBlocking(function(){try{r[0]=(function(l){var n=0,i=l.getAllEntities().iterator();while(i.hasNext()){if(i.next().getType()==Java.type('net.minecraft.world.entity.EntityType').PIG)n++;}return 'world '+n+' lists '+elC7.mcc$get$entityLists(elW7.mcc$wrap(l).getChunkFromChunkCoords(0,0))[6].size()+' '+elW12.wrap(l).getChunk(0,0).getEntityLists()[6].size();})(server.overworld());}catch(e){r[0]='error '+e;}});return ''+r[0];})()
+shot again

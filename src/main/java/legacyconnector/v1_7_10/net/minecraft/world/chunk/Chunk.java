@@ -133,11 +133,16 @@ public class Chunk implements legacyconnector.v1_7_10.com.falsepattern.endlessid
         @SuppressWarnings("unchecked")
         List<Object>[] out = new List[16];
         for (int i = 0; i < 16; i++) out[i] = new ArrayList<>();
+        var level = c.worldObj.mcc$fullLevel();
         var box = legacyconnector.v1_7_10.net.minecraft.util.AxisAlignedBB.getBoundingBox(c.xPosition << 4, -4096.0D, c.zPosition << 4, (c.xPosition << 4) + 16, 4096.0D, (c.zPosition << 4) + 16);
         for (Object o : c.worldObj.getEntitiesWithinAABB(legacyconnector.v1_7_10.net.minecraft.entity.Entity.class, box)) {
-            if (o instanceof legacyconnector.v1_7_10.net.minecraft.entity.Entity e && c.mcc$holds(e)) {
+            if (o instanceof legacyconnector.v1_7_10.net.minecraft.entity.Entity e && c.mcc$holds(e) && !org.kylebeep.legacyconnector.core.TakenThisTick.isOut(c.modern, level, e.getEntityId())) {
                 out[mcc$listOf(legacyconnector.v1_7_10.net.minecraft.entity.Entity.mcc$get$posY(e))].add(e);
             }
+        }
+        for (int i = 0; i < 16; i++) {
+            out[i] = new org.kylebeep.legacyconnector.core.TakingList<>(out[i], o -> org.kylebeep.legacyconnector.core.TakenThisTick.take(c.modern, level, ((legacyconnector.v1_7_10.net.minecraft.entity.Entity) o).getEntityId()),
+                    o -> org.kylebeep.legacyconnector.core.TakenThisTick.putBack(c.modern, ((legacyconnector.v1_7_10.net.minecraft.entity.Entity) o).getEntityId()));
         }
         return out;
     }
@@ -1266,12 +1271,17 @@ public class Chunk implements legacyconnector.v1_7_10.com.falsepattern.endlessid
 
     /** Takes the entity out of the chunk's legacy lists; the world keeps it (mods move one between chunks this way). */
     public void removeEntity(legacyconnector.v1_7_10.net.minecraft.entity.Entity entity) {
+        if (entity != null && mcc$ofWorld()) org.kylebeep.legacyconnector.core.TakenThisTick.take(modern, worldObj.mcc$fullLevel(), entity.getEntityId());
         for (List<Object> list : mcc$ownEntities) list.remove(entity);
     }
 
     /** Takes the entity out of the list of a height section; the nearest one when the chunk has no such section. */
     public void removeEntityAtIndex(legacyconnector.v1_7_10.net.minecraft.entity.Entity entity, int section) {
-        mcc$ownEntities[Math.max(0, Math.min(15, section))].remove(entity);
+        int list = Math.max(0, Math.min(15, section));
+        if (entity != null && mcc$ofWorld() && list == mcc$listOf(legacyconnector.v1_7_10.net.minecraft.entity.Entity.mcc$get$posY(entity))) {
+            org.kylebeep.legacyconnector.core.TakenThisTick.take(modern, worldObj.mcc$fullLevel(), entity.getEntityId());
+        }
+        mcc$ownEntities[list].remove(entity);
     }
 
     /** How much light the block at local coordinates absorbs ({@code func_150808_b}). */
@@ -1289,8 +1299,10 @@ public class Chunk implements legacyconnector.v1_7_10.com.falsepattern.endlessid
     public void addEntity(legacyconnector.v1_7_10.net.minecraft.entity.Entity entity) {
         if (entity == null) return;
         hasEntities = true;
-        if (mcc$ofWorld()) worldObj.mcc$addWithoutEvent(entity);
-        else mcc$ownEntities[mcc$listOf(legacyconnector.v1_7_10.net.minecraft.entity.Entity.mcc$get$posY(entity))].add(entity);
+        if (mcc$ofWorld()) {
+            org.kylebeep.legacyconnector.core.TakenThisTick.putBack(modern, entity.getEntityId());
+            worldObj.mcc$addWithoutEvent(entity);
+        } else mcc$ownEntities[mcc$listOf(legacyconnector.v1_7_10.net.minecraft.entity.Entity.mcc$get$posY(entity))].add(entity);
     }
 
     public int getSavedLightValue(legacyconnector.v1_7_10.net.minecraft.world.EnumSkyBlock type, int x, int y, int z) {
