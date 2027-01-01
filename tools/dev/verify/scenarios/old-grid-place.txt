@@ -4,6 +4,7 @@
 failures: all
 mods: 1.7.10 extrautilities-1.2.12
 mods: 1.12.2 extraalchemy-forge-1.12-build11-0.5.4
+mods: 1.12.2 minerva-library-1.0.13
 world: minecraft:flat
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/old-grid-place.js").normalize().toAbsolutePath())); "loaded"
 cmd /gamerule doMobSpawning false
