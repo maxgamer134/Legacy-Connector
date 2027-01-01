@@ -1,0 +1,22 @@
+# No Chat Reports 1.19.2 on both sides: the server says with the answer to the ping that it prevents chat reports, a mixin on ServerStatusPinger$1
+# stores that on the ServerData the listener captured. It finds the captured local by reflection, under the name Forge's game had, in a static
+# initializer that throws when there is none. Pinged twice, with the value set to true and to false ahead of the ping:
+#   true, then false   the mixin did not run: the value stays as it was set
+#   twice the same     it ran and stored what the answer said
+#   twice true         the server's word arrived too
+mods: 1.19.2 NoChatReports-FORGE-1.19.2-v1.5.1
+world: minecraft:flat
+server: 25760
+failures: all
+# the original class files, as players have them: a recompiled game calls the captured local val$serverData
+expect ^FIELDS .*val\$data :: 'FIELDS '+Java.from(Java.type('java.lang.Class').forName('net.minecraft.client.multiplayer.ServerStatusPinger$1',false,mc.getClass().getClassLoader()).getDeclaredFields()).map(function(f){return f.getName();}).join(' ')
+js var SD=null,SHOW=function(before){return mc.submit(new (Java.type('java.util.function.Supplier'))(function(){var P='net.minecraft.client.',L=new (Java.type(P+'multiplayer.ServerList'))(mc);L.load();if(L.size()==0){L.add(new (Java.type(P+'multiplayer.ServerData'))('Ping here','127.0.0.1:25760',Java.type(P+'multiplayer.ServerData.Type').OTHER),false);L.save();}var S=new (Java.type(P+'gui.screens.multiplayer.JoinMultiplayerScreen'))(new (Java.type(P+'gui.screens.TitleScreen'))());mc.setScreen(S);SD=S.getServers().get(0);before(SD);return 'SHOWN '+SD.ip;})).get();}; "defined"
+js var A='',B='',NOW=function(){return 'STATE '+SD.state()+' PREVENTS '+SD.preventsChatReports();}; "defined"
+expect ^SHOWN 127 :: SHOW(function(d){d.setPreventsChatReports(true);})
+expect within 40 ^STATE (?!INITIAL|PINGING)\S+ PREVENTS :: A=NOW()
+shot ncr1192-serverlist
+expect ^SHOWN 127 :: SHOW(function(d){d.setPreventsChatReports(false);})
+expect within 40 ^STATE (?!INITIAL|PINGING)\S+ PREVENTS :: B=NOW()
+expect ^STORED true :: 'STORED '+(A==B)+' first '+A+', second '+B
+expect ^STATE \S+ PREVENTS true$ :: NOW()
+logabsent Reflection failed in MixinServerStatusPinger
