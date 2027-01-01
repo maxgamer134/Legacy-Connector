@@ -312,14 +312,6 @@ public class EntityList {
         return viewed != null ? viewed : getKey(entity.getClass());
     }
 
-    /** The key the entity is registered by, or null, as the original answered: {@link #getKey(Class)} makes one up from the name of a class nobody registered. */
-    static ResourceLocation mcc$registeredKey(Entity entity) {
-        ResourceLocation viewed = mcc$viewedKey(entity);
-        if (viewed != null) return viewed;
-        EntityEntry entry = findClassEntry(entity.getClass(), ForgeRegistries.ENTITIES.getValues());
-        return entry == null ? null : entry.getRegistryName();
-    }
-
     private static ResourceLocation mcc$viewedKey(Entity entity) {
         var modern = entity.mcc$entity;
         return modern == null || modern instanceof org.kylebeep.legacyconnector.v1_12_2.entity.Host1122

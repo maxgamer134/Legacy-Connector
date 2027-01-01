@@ -2932,17 +2932,14 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
 
     // ------------------------------------------------------------------ names and teams
 
-    /** 1.12.2 drew this over the entity: {@link #getName}, which a mod may answer itself, in the team's prefix, suffix and colour. In chat it shows the entity, and a click with shift writes its id. */
     @Override
+    /** 1.12.2 drew this over the entity: {@link #getName}, which a mod may answer itself, in the team's prefix, suffix and colour. */
     public legacyconnector.v1_12_2.net.minecraft.util.text.ITextComponent getDisplayName() {
         var m = mcc$entity;
-        String shown = m == null ? getName()
+        String name = m == null ? getName()
                 : org.kylebeep.legacyconnector.core.LegacyText.of(m instanceof org.kylebeep.legacyconnector.v1_12_2.entity.Host1122
                         ? net.minecraft.world.scores.PlayerTeam.formatNameForTeam(m.getTeam(), net.minecraft.network.chat.Component.literal(getName())) : m.getDisplayName());
-        var name = new legacyconnector.v1_12_2.net.minecraft.util.text.TextComponentString(shown);
-        name.getStyle().setHoverEvent(getHoverEvent());
-        name.getStyle().setInsertion(getCachedUniqueIdString());
-        return name;
+        return new legacyconnector.v1_12_2.net.minecraft.util.text.TextComponentString(name);
     }
 
     public boolean hasCustomName() {
@@ -3696,12 +3693,12 @@ public abstract class Entity implements legacyconnector.v1_12_2.net.minecraft.co
 
     // ------------------------------------------------------------------ 1.12 helpers subclasses call
 
-    /** The chat hover of the entity: its id, its type by the name 1.12.2 had for it (a player and what nobody registered have none) and its name. */
+    /** The chat hover of the entity: its type, uuid and name (as 1.12's SHOW_ENTITY hover). */
     protected legacyconnector.v1_12_2.net.minecraft.util.text.event.HoverEvent getHoverEvent() {
         net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
-        var type = EntityList.mcc$registeredKey(this);
-        tag.putString("id", getCachedUniqueIdString());
-        if (type != null) tag.putString("type", type.toString());
+        var m = mcc$entity;
+        tag.putString("id", m != null ? m.getStringUUID() : getUniqueID().toString());
+        if (m != null) tag.putString("type", net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(m.getType()).toString());
         tag.putString("name", getName());
         return new legacyconnector.v1_12_2.net.minecraft.util.text.event.HoverEvent(legacyconnector.v1_12_2.net.minecraft.util.text.event.HoverEvent.Action.SHOW_ENTITY,
                 new legacyconnector.v1_12_2.net.minecraft.util.text.TextComponentString(tag.toString()));
