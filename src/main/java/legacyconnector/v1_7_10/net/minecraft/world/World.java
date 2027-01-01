@@ -3242,6 +3242,7 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
     }
 
     private boolean mcc$spawn(Entity entity, boolean event) {
+        if (entity instanceof legacyconnector.v1_7_10.net.minecraft.entity.item.EntityItem item && legacyconnector.v1_7_10.net.minecraft.block.Block.mcc$listsEntity(item)) return true;
         if (mcc$level == null) return org.kylebeep.legacyconnector.v1_7_10.bridge.OwnWorldEntities1710.spawn(this, entity, event);
         if (inDeepPass()) return false; // entity positions are not shifted; entities come from the normal pass (so no refusal to report)
         if (entity instanceof legacyconnector.v1_7_10.net.minecraft.entity.effect.EntityLightningBolt) return addWeatherEffect(entity);

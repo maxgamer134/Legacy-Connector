@@ -2823,12 +2823,40 @@ public final class LegacyBlockCore {
     }
 
     /**
+     * The classes below {@code Block} that have a {@code dropBlockAsItem(world, x, y, z, stack)} of their own, where every stack of every break ended, Silk
+     * Touch's too: mods leave it empty (a barrel that drops itself, filled, when it is removed), change the stack or put it into the world themselves.
+     */
+    private static final ClassValue<Boolean> DROPS_EACH_ITSELF = new ClassValue<>() {
+        @Override
+        protected Boolean computeValue(Class<?> type) {
+            for (Class<?> c = type; c != null && c != Block.class && c != Object.class; c = c.getSuperclass()) {
+                if (org.kylebeep.legacyconnector.util.OwnMethods.declares(c, "dropBlockAsItem", World.class, int.class, int.class, int.class, ItemStack.class)) return true;
+            }
+            return false;
+        }
+    };
+
+    /** What Silk Touch gives: the block itself, as its own {@code dropBlockAsItem} lets it through. */
+    private static List<ItemStack> silkDrops(Block legacy, World world, BlockPos pos, int meta) {
+        ItemStack s = legacy.mcc$createStackedBlock(meta);
+        if (s == null) return List.of();
+        if (legacy.mcc$vanilla != null || !DROPS_EACH_ITSELF.get(legacy.getClass())) return List.of(s);
+        try {
+            return legacy.mcc$listDrop(world, pos.getX(), pos.getY(), pos.getZ(), s);
+        } catch (RuntimeException | LinkageError e) {
+            LegacyCall.failed("dropBlockAsItem", legacy, e, null);
+            return List.of(s);
+        }
+    }
+
+    /**
      * The classes below {@code Block} that have a {@code dropBlockAsItemWithChance} of their own, the game's included: crops leave Fortune out, a bed drops
      * at its foot only, leaves do not mind an explosion, and mods drop a second kind of item there.
      */
     private static final ClassValue<Boolean> DROPS_ITS_OWN_WAY = new ClassValue<>() {
         @Override
         protected Boolean computeValue(Class<?> type) {
+            if (DROPS_EACH_ITSELF.get(type)) return true;
             for (Class<?> c = type; c != null && c != Block.class && c != Object.class; c = c.getSuperclass()) {
                 if (org.kylebeep.legacyconnector.util.OwnMethods.declares(c, "dropBlockAsItemWithChance", World.class, int.class, int.class, int.class, int.class,
                         float.class, int.class)) return true;
@@ -2875,9 +2903,7 @@ public final class LegacyBlockCore {
         Entity breaker = params.getOptionalParameter(LootContextParams.THIS_ENTITY);
         List<ItemStack> legacyDrops;
         if (silk && breaker instanceof Player p && legacy.canSilkHarvest(w, player(p), pos.getX(), pos.getY(), pos.getZ(), meta)) {
-            legacyDrops = new ArrayList<>();
-            ItemStack s = legacy.mcc$createStackedBlock(meta);
-            if (s != null) legacyDrops.add(s);
+            legacyDrops = silkDrops(legacy, w, pos, meta);
         } else {
             // 1.7.10's harvestBlock named the player to getDrops through the block's harvesters
             try {
