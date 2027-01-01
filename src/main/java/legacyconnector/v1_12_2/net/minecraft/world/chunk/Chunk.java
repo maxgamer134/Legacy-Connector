@@ -475,6 +475,7 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
             else addTileEntity(pos, te); // the world would load this very chunk for it
             return te;
         }
+        if (org.kylebeep.legacyconnector.core.ArrivingChunks.isRead(access)) return getTileEntityMap().get(pos);
         if (access == null) return null;
         var p = absolute(pos.getX(), pos.getY(), pos.getZ());
         // another thread sees what is there: the server's tile entities are made by the server's thread only
@@ -508,6 +509,11 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
             mcc$ownTiles().put(pos.toImmutable(), te);
             return;
         }
+        if (te != null && org.kylebeep.legacyconnector.core.ArrivingChunks.isRead(access)) { // no world has this chunk yet
+            if (org.kylebeep.legacyconnector.core.ArrivingChunks.tile(access, absolute(pos.getX(), pos.getY(), pos.getZ()))
+                    instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockEntity host) host.mcc$arriveWith(te);
+            return;
+        }
         if (world != null && te != null) world.setTileEntity(pos, te);
     }
 
@@ -517,7 +523,8 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
             if (te != null) te.invalidate();
             return;
         }
-        if (access != null) access.removeBlockEntity(absolute(pos.getX(), pos.getY(), pos.getZ()));
+        var at = absolute(pos.getX(), pos.getY(), pos.getZ());
+        if (access != null && !org.kylebeep.legacyconnector.core.ArrivingChunks.takeTile(access, at)) access.removeBlockEntity(at);
     }
 
     /** Phantom: the chunk's tile entities by position, read as {@link #getTileEntityMap()}. */
@@ -542,11 +549,12 @@ public class Chunk implements legacyconnector.v1_12_2.net.minecraftforge.common.
     private Map<BlockPos, TileEntity> mcc$tileSnapshot() {
         Map<BlockPos, TileEntity> out = new java.util.LinkedHashMap<>();
         if (access == null) return out;
+        org.kylebeep.legacyconnector.core.ArrivingChunks.withTiles(access);
         for (var p : access.getBlockEntitiesPos()) {
             var be = access.getBlockEntity(p);
             if (be instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockEntity l && l.legacy() != null) {
                 out.put(BlockPos.mcc$of(p), l.legacy());
-            } else if (be != null) { // the game's own: a chest, a furnace
+            } else if (be != null && org.kylebeep.legacyconnector.core.ArrivingChunks.shows(access, be)) { // the game's own: a chest, a furnace
                 var view = org.kylebeep.legacyconnector.v1_12_2.bridge.TileViews1122.view(getWorld(), be);
                 if (view != null) out.put(BlockPos.mcc$of(p), view);
             }
