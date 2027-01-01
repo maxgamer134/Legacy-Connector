@@ -1,0 +1,24 @@
+# Electroblob's Wizardry Redux (1.20.1): an attribute modifier of the mod's own class holds the spells it is meant for. It writes them into the player's save
+# (AttributeModifier.save, overridden) and reads them back (AttributeModifier.load), so the modifier still counts for its spell only after leaving and joining.
+# The mod's own command adds the modifier and answers the value for a spell: 1 without a modifier, 1.5 with this one (times 100).
+# judge: -before and -after show the same two lines in the chat: 1.5 for the fireball, 1.0 for the magic missile.
+mods: 1.20.1 electroblobs-wizardry-redux-0.8.11
+failures: all
+wait 40
+cmd /gamemode creative
+cmd /tp @a 0.5 -60 0.5
+js VALUE=function(spell){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);return 'value '+server.getCommands().getDispatcher().execute('magic_attribute @s ebwizardry:cast.potency get spell=ebwizardry:'+spell+' 100',p.createCommandSourceStack().withPermission(4));}catch(e){return 'error '+e;}}})).join();}
+expect ^value 100$ :: VALUE('fireball')
+cmd /magic_attribute @p ebwizardry:cast.potency add 6c1f4a52-3a0e-4a55-9a55-0d2f5b7c1e11 apprentice 0.5 spell=ebwizardry:fireball
+wait 5
+expect ^value 150$ :: VALUE('fireball')
+expect ^value 100$ :: VALUE('magic_missile')
+wait 2
+shot wizardcondition-before chat
+reload
+wait 20
+expect ^value 150$ :: VALUE('fireball')
+expect ^value 100$ :: VALUE('magic_missile')
+wait 2
+shot wizardcondition-after chat
+logabsent (?i)Unable to create attribute|WizardryAttributeModifier.*(NoSuchMethod|ClassCast|AbstractMethod)

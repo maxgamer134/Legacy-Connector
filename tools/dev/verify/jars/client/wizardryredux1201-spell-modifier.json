@@ -1,0 +1,5 @@
+{"suite": "wizardryredux1201-spell-modifier",
+ "jars": [
+  {"line": ["1.20.1", "electroblobs-wizardry-redux-0.8.11"], "file": "electroblobs-wizardry-redux-0.8.11-forge.jar", "project": "s5qOekOc", "version": "7QPnlLZL", "size": 9405735, "sha1": "e8343047858ffc6c466ed5cbf468d9eb4debdfa0", "sha512": "d27caa071c54fec7936d4d6d2593eeb05bfa2caf216f0d94a67568b860f89ea726323de98497133de2d3969816a465d59f968abe0dbc9c91e6d09f232304cec4", "url": "https://cdn.modrinth.com/data/s5qOekOc/versions/7QPnlLZL/electroblobs-wizardry-redux-0.8.11-forge.jar"}
+ ],
+ "missing": []}
