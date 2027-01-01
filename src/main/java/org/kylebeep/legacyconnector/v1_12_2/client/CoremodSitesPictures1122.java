@@ -38,6 +38,14 @@ public final class CoremodSitesPictures1122 {
     public static final Site MODELS = CoremodSites.site("baked models (1.12.2)", new Class<?>[] {IRegistry.class},
             "net/minecraftforge/client/model/ModelLoader.func_177570_a()Lnet/minecraft/util/registry/IRegistry;#tail").returns(IRegistry.class);
 
+    /**
+     * The same method, when the block state files are read and the textures are not stitched yet: the hooks look through the loader's table of state models
+     * ({@link StateModels1122}), to name pictures of their own in TextureStitchEvent.Pre. Values: loader.
+     */
+    public static final Site STATES_READ = CoremodSites.site("block state models read (1.12.2)",
+            new Class<?>[] {legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader.class},
+            "net/minecraftforge/client/model/ModelLoader.func_177570_a()Lnet/minecraft/util/registry/IRegistry;#after:invokeinterface java/util/Set.addAll(Ljava/util/Collection;)Z");
+
     private static final String GLINT = CLIENT + "renderer/entity/layers/LayerArmorBase.func_188364_a(Lnet/minecraft/client/renderer/entity/RenderLivingBase;"
             + "Lnet/minecraft/entity/EntityLivingBase;Lnet/minecraft/client/model/ModelBase;FFFFFFF)V#after:ldc ";
 
@@ -85,6 +93,18 @@ public final class CoremodSitesPictures1122 {
         if (at < 0 || !path.endsWith(".png")) return null;
         String name = path.substring(at + 9, path.length() - 4);
         return name.startsWith("blocks/") || name.startsWith("items/") || name.startsWith("block/") || name.startsWith("item/") ? name : null;
+    }
+
+    /** The block state files are read; before the event of the stitch. */
+    static void statesRead() {
+        if (!STATES_READ.listed() || !STATES_READ.active()) return;
+        try {
+            var loader = legacyconnector.v1_12_2.net.minecraftforge.client.model.ModelLoader.VanillaLoader.INSTANCE.getLoader();
+            StateModels1122.during(loader, legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelManager.mcc$instance().getBlockModelShapes()
+                    .getBlockStateMapper(), () -> STATES_READ.fire(loader));
+        } catch (RuntimeException | LinkageError e) {
+            failed("block state models", e);
+        }
     }
 
     /** The baked models, before ModelBakeEvent. */

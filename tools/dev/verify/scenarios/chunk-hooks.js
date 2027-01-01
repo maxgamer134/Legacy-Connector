@@ -19,7 +19,7 @@ var HOOKS = (function () {
             return "drawn " + (count(drawn, state) | 0) + " own " + (count(own, state) | 0);
         });
     }
-    /** More faces than its own model has: the mod drew something. */
+    /** More faces than its own model has: a model drew something besides. A block handed on in two layers counts twice as well. */
     function more(x, y, z) { var t = quads(x, y, z), m = /^drawn (\d+) own (\d+)$/.exec(t); return m ? (+m[1] > +m[2] ? "more: " : "no more: ") + t : t; }
     /** The mean colour of 9 by 9 pixels that far from the middle of the picture, in hundredths of its height. */
     function rgb(dx, dy) {
@@ -37,6 +37,8 @@ var HOOKS = (function () {
             return name + " " + c.join(" ");
         });
     }
+    /** Earth on a stone floor: brown has clearly more red than blue, stone as much of both. */
+    function brown(dx, dy) { return onClient(function () { var c = rgb(dx, dy), d = c[0] - c[2]; return (d > 25 ? "brown " : Math.abs(d) < 12 ? "grey " : "other ") + c.join(" "); }); }
     function loaded(ids) { var L = J("legacyconnector.v1_12_2.net.minecraftforge.fml.common.Loader"); return ids.map(function (i) { return i + " " + L.isModLoaded(i); }).join(", "); }
-    return { quads: quads, more: more, colour: colour, loaded: loaded, onClient: onClient };
+    return { quads: quads, more: more, colour: colour, brown: brown, loaded: loaded, onClient: onClient };
 })();

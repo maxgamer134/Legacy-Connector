@@ -125,6 +125,11 @@ public class ModelLoader extends legacyconnector.v1_12_2.net.minecraft.client.re
         return STATE_MAPPERS.get(block);
     }
 
+    /** Every mapper a mod registered, by block: a copy. */
+    public static synchronized Map<legacyconnector.v1_12_2.net.minecraft.block.Block, legacyconnector.v1_12_2.net.minecraft.client.renderer.block.statemap.IStateMapper> mcc$stateMappers() {
+        return new java.util.IdentityHashMap<>(STATE_MAPPERS);
+    }
+
     /**
      * The model of each state of the block as the mapper names it. A mapper keeps the states of every block it was asked about and answers with all of
      * them (StateMapperBase); 1.12 put them in one map by state, so a mapper that a mod shares between its blocks named each state once. Whoever reads the
@@ -363,11 +368,21 @@ public class ModelLoader extends legacyconnector.v1_12_2.net.minecraft.client.re
     /**
      * Forge's private map of the IModel behind each state's model location. Mods read it by reflection in ModelBakeEvent (CTM:
      * {@code ReflectionHelper.getPrivateValue(ModelLoader.class, loader, "stateModels")}) to wrap the models that carry connected-texture
-     * data; it stays empty here (the game's own bakery owns the models), so those mods find nothing to wrap and the blockstates' plain
+     * data; it is empty then (the game's own bakery owns the models; only the hooks at the end of the reading of the block states find it filled, see
+     * {@link org.kylebeep.legacyconnector.v1_12_2.client.StateModels1122}), so those mods find nothing to wrap and the blockstates' plain
      * base models draw (connected textures show their unconnected texture) instead of the handler failing on a null map.
      */
     @SuppressWarnings("unused")
     private final Map<ModelResourceLocation, IModel> stateModels = new java.util.LinkedHashMap<>();
+
+    public Map<ModelResourceLocation, IModel> mcc$stateModels() {
+        return stateModels;
+    }
+
+    /** Where a model of a block state's models comes from. */
+    public interface Mcc$Models {
+        IModel get(ResourceLocation at) throws Exception;
+    }
 
     /**
      * Forge's loader of vanilla (json) models, and the way to the model loader instance: CodeChickenLib's blockstate loader reads
@@ -437,7 +452,12 @@ public class ModelLoader extends legacyconnector.v1_12_2.net.minecraft.client.re
         }
 
         public MultipartModel(ResourceLocation location, Multipart multipart) throws Exception {
-            this(location, multipart, parts(location, multipart));
+            this(location, multipart, parts(location, multipart, null));
+        }
+
+        /** Not one of Forge's: with models the registry does not keep. */
+        public MultipartModel(ResourceLocation location, Multipart multipart, Mcc$Models models) throws Exception {
+            this(location, multipart, parts(location, multipart, models));
         }
 
         private MultipartModel(ResourceLocation location, Multipart multipart, ImmutableMap<Selector, IModel> partModels) {
@@ -446,9 +466,9 @@ public class ModelLoader extends legacyconnector.v1_12_2.net.minecraft.client.re
             this.partModels = partModels;
         }
 
-        private static ImmutableMap<Selector, IModel> parts(ResourceLocation location, Multipart multipart) throws Exception {
+        private static ImmutableMap<Selector, IModel> parts(ResourceLocation location, Multipart multipart, Mcc$Models models) throws Exception {
             ImmutableMap.Builder<Selector, IModel> parts = ImmutableMap.builder();
-            for (Selector selector : multipart.getSelectors()) parts.put(selector, new WeightedRandomModel(location, selector.getVariantList()));
+            for (Selector selector : multipart.getSelectors()) parts.put(selector, new WeightedRandomModel(location, selector.getVariantList(), models));
             return parts.build();
         }
 
@@ -480,6 +500,11 @@ public class ModelLoader extends legacyconnector.v1_12_2.net.minecraft.client.re
         private final IModelState defaultState;
 
         public WeightedRandomModel(ResourceLocation parent, VariantList variants) throws Exception {
+            this(parent, variants, null);
+        }
+
+        /** Not one of Forge's: {@code from} gives the models, which are then not asked for in the registry (null: they are). */
+        public WeightedRandomModel(ResourceLocation parent, VariantList variants, Mcc$Models from) throws Exception {
             this.variants = variants.getVariantList();
             this.locations = new ArrayList<>();
             this.textures = new java.util.HashSet<>();
@@ -488,8 +513,8 @@ public class ModelLoader extends legacyconnector.v1_12_2.net.minecraft.client.re
             for (Variant variant : this.variants) {
                 ResourceLocation at = variant.getModelLocation();
                 locations.add(at);
-                IModel model = variant.process(at.equals(MODEL_MISSING) ? ModelLoaderRegistry.getMissingModel() : ModelLoaderRegistry.getModel(at));
-                for (ResourceLocation dependency : model.getDependencies()) ModelLoaderRegistry.getModelOrMissing(dependency);
+                IModel model = variant.process(at.equals(MODEL_MISSING) ? ModelLoaderRegistry.getMissingModel() : from == null ? ModelLoaderRegistry.getModel(at) : from.get(at));
+                if (from == null) for (ResourceLocation dependency : model.getDependencies()) ModelLoaderRegistry.getModelOrMissing(dependency);
                 textures.addAll(model.getTextures());
                 models.add(model);
                 IModelState own = java.util.Objects.requireNonNull(model.getDefaultState(), () -> "Model " + at + " returned null as default state");
