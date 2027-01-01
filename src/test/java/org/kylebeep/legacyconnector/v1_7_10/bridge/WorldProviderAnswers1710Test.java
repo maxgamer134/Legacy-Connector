@@ -52,7 +52,7 @@ class WorldProviderAnswers1710Test {
         provider.worldObj = world;
         var chunk = (legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk) unsafe.allocateInstance(
                 legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk.class);
-        chunk.worldObj = world;
+        legacyconnector.v1_7_10.net.minecraft.world.chunk.Chunk.mcc$set$worldObj(chunk, world);
         provider.chunk = chunk;
         assertSame(BiomeGenBase.desert, world.getBiomeGenForCoords(3, 4)); // the array
         assertSame(BiomeGenBase.desert, world.getBiomeGenForCoords(19, 4)); // the chunk's own question

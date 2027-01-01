@@ -41,16 +41,16 @@ class ChunkTiles1122Test {
 
     /** A chunk as the game has it with the mixin that is not applied here. */
     private static final class Anchored extends LevelChunk implements ChunkViewAnchor {
-        private Object view;
+        private View view;
 
         private Anchored() {
             super(null, null);
         }
 
-        @Override public Object mcc$anchoredView() { return null; }
-        @Override public void mcc$anchorView(Object view) {}
-        @Override public Object mcc$anchoredView1122() { return view; }
-        @Override public void mcc$anchorView1122(Object view) { this.view = view; }
+        @Override public View mcc$anchoredView(int version) { return version == V1_12_2 ? view : null; }
+        @Override public void mcc$anchorView(int version, View view) { this.view = view; }
+        @Override public ChunkAccess mcc$loadedAs() { return null; }
+        @Override public void mcc$loadedAs(ChunkAccess loaded) {}
     }
 
     private final Map<net.minecraft.core.BlockPos, BlockEntity> tiles = new HashMap<>();
@@ -283,8 +283,8 @@ class ChunkTiles1122Test {
     /** The chunk of an event is the one the world answers. */
     @Test
     void aServersChunkIsOneObject() throws Exception {
-        var level = BlocksLevel.of(Map.of());
-        World here = new World(level) {}, other = new World(level) {};
+        var level = BlocksLevel.of(Map.of()).withWorldData().withServer();
+        World here = org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122.wrap(level), other = new World(level) {};
         LevelChunk chunk = loaded(level);
         Chunk first = Chunk.mcc$of(here, chunk);
         assertSame(first, Chunk.mcc$of(here, chunk));
@@ -293,5 +293,6 @@ class ChunkTiles1122Test {
         assertSame(other, Chunk.mcc$of(other, chunk).getWorld());
         assertSame(first, Chunk.mcc$of(here, chunk));
         assertNotSame(first, Chunk.mcc$of(here, loaded(level)));
+        org.junit.jupiter.api.Assertions.assertNotEquals(first, Chunk.mcc$of(here, loaded(level)), "a chunk that is loaded again is another one");
     }
 }
