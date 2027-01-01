@@ -71,6 +71,30 @@ public final class LegacyProgramShader extends ShaderInstance {
         this.lightAttribute = missing("UV2");
     }
 
+    /** The attributes a format may lack and the program still reads. */
+    private static final List<String> LACKED = List.of("Color", "Normal", "UV0", "UV2");
+
+    /**
+     * Places for the attributes {@code format} lacks, from the last one every driver has downwards. The game gives places only to the names of the format; the
+     * linker put the others on the first place no input of the program took, which could be one the format's own array feeds: a program reading position and
+     * light alone, drawn with texture and colour, read the texture coordinates as its light. An array that is on comes before the current value.
+     */
+    static Map<String, Integer> placesOfLacked(List<String> format) {
+        Map<String, Integer> places = new java.util.LinkedHashMap<>();
+        int place = 15;
+        for (String attribute : LACKED) {
+            if (!format.contains(attribute) && place >= format.size()) places.put(attribute, place--);
+        }
+        return places;
+    }
+
+    /** Called between the game's own places and the link, from the constructor of the game's class: only its fields are set. */
+    @Override
+    public void attachToProgram() {
+        super.attachToProgram();
+        placesOfLacked(getVertexFormat().getElementAttributeNames()).forEach((attribute, place) -> com.mojang.blaze3d.shaders.Uniform.glBindAttribLocation(getId(), place, attribute));
+    }
+
     /** The location of an attribute the program reads and the format does not have, or -1. */
     private int missing(String attribute) {
         return format.getElementAttributeNames().contains(attribute) ? -1 : GL20.glGetAttribLocation(getId(), attribute);
