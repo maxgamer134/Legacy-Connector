@@ -58,7 +58,7 @@ class ColumnBiome1165Test {
         Holder<Biome> high = lookup.lookupOrThrow(Registries.BIOME).getOrThrow(above);
         Holder<Biome> low = lookup.lookupOrThrow(Registries.BIOME).getOrThrow(below);
         ProtoChunk chunk = floors();
-        RandomState random = RandomState.create(lookup, NoiseGeneratorSettings.NETHER, 1711L);
+        RandomState random = RandomState.create(lookup.asGetterLookup(), NoiseGeneratorSettings.NETHER, 1711L);
         random.surfaceSystem().buildSurface(random, new BiomeManager((x, y, z) -> low, 1711L) {
             @Override
             public Holder<Biome> getBiome(BlockPos pos) {
@@ -131,7 +131,7 @@ class ColumnBiome1165Test {
         SurfaceRules.RuleSource rules = SurfaceRules.sequence(when(Biomes.BADLANDS, gold()), when(Biomes.NETHER_WASTES, iron()));
         Holder<Biome> red = lookup.lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.BADLANDS);
         Holder<Biome> nether = lookup.lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.NETHER_WASTES);
-        RandomState random = RandomState.create(lookup, NoiseGeneratorSettings.NETHER, 1711L);
+        RandomState random = RandomState.create(lookup.asGetterLookup(), NoiseGeneratorSettings.NETHER, 1711L);
         for (int chunks = 0; chunks < 2; chunks++) {
             boolean swapped = chunks == 1;
             ProtoChunk chunk = floors();
