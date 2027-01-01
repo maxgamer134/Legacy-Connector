@@ -7,6 +7,12 @@ mods: 1.7.10 inventorypets-1.7.10-1.5.2
 mods: 1.7.10 LycanitesMobsComplete 1.13.0.5 [1.7.10]
 mods: 1.7.10 EnderCore-1.7.10-0.2.0.40
 mods: 1.7.10 EnderIO-1.7.10-2.3.0.430
+mods: 1.7.10 Botania+r1.8-249
+mods: 1.7.10 Baubles-1.7.10-1.0.1.10
+mods: 1.7.10 ThermalFoundation-[1.7.10]1.2.6-118
+mods: 1.7.10 CoFHCore-[1.7.10]3.1.4-329
+mods: 1.7.10 [1.7.10] SecurityCraft v1.8.13
+mods: 1.7.10 AbyssalCraft-1.7.10-1.9.1.3-FINAL
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/te-dates.js").normalize().toAbsolutePath())); "loaded"
 expect ^TODAY .*Aug 15.*Aug 15.*2026-08-15 :: TE.today()
@@ -23,8 +29,8 @@ wait 20
 wait 200
 expect ^CHAT 0 :: TE.chat(/Christmas|New Year|Petmas|April/)
 expect ^SOUND mekanism:tile.machine.enrichment known true$ :: R.client(function(){var RL=R.type("legacyconnector.v1_7_10.net.minecraft.util.ResourceLocation"),f=String(R.type("mekanism.client.HolidayManager").filterSound(new RL("mekanism:tile.machine.enrichment")));return "SOUND "+f+" known "+(mc.getSoundManager().getSoundEvent(Java.type("net.minecraft.resources.ResourceLocation").parse(f))!=null);})
-expect ^HEADS .*(?!.*ump)(?=.*\[-\]) :: TE.heads("1.7.10","EntityZombie",400)
-expect ^HEADS .*(?!.*ump)(?=.*\[-\]) :: TE.heads("1.7.10","EntitySkeleton",400)
+expect ^HEADS (?!.*ump)(?=.*\[-\]) :: TE.heads("1.7.10","EntityZombie",400)
+expect ^HEADS (?!.*ump)(?=.*\[-\]) :: TE.heads("1.7.10","EntitySkeleton",400)
 expect ^SKELETONS (?!.*ump) :: TE.skeletons1710(400)
 expect ^None$ :: R.type("dan200.computercraft.shared.util.HolidayUtil").getCurrentHoliday()
 js TE.names(/computercraft:.*turtle/i)
@@ -34,5 +40,19 @@ wait 20
 cmd /execute as @s run tp @s 0.5 150 0.5 0 45
 wait 20
 shot ordinary-turtles
+expect ^false$ :: R.type("vazkii.botania.client.core.proxy.ClientProxy").jingleTheBells
+cmd /kill @e[type=!player]
+cmd /fill -12 149 -12 12 162 12 minecraft:air
+cmd /fill -12 148 -12 12 148 12 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 15
+cmd /time set 6000
+expect ^STAND [1-4] :: TE.stand(/botania:.*manaweave/i, -2, 3.5)
+expect ^ROW [1-3] :: TE.show(/blizz|blitz|basalz/i, 2.5, 4.5, 3)
+wait 40
+shot ordinary1710-armour-and-blizz
+js TE.pits(/securitycraft:keypad_?chest$/i, 1)
+cmd /tp @s -3.5 149 1 0 25
+wait 30
+shot ordinary1710-keypad-chest
 js TE.chat(/./)
 logabsent running the layer

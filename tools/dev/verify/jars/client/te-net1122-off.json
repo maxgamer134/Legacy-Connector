@@ -1,0 +1,6 @@
+{"suite": "te-net1122-off",
+ "jars": [
+  {"line": ["1.12.2", "LucraftCore-1.12.2-2.4.17"], "file": "LucraftCore-1.12.2-2.4.17.jar", "project": "4h2aTE5G", "version": "6XgUGXC4", "size": 1400633, "sha1": "8bc7f98bc4572da23f36bfa72f44eb389fec860d", "sha512": "35b8ceb30846d23cf864b34ccc7375d25d2ff04f404321a12959b82c9a09aabbb61c0875f7a6199df27ba632b2dca8c0e77294bcecc961f00eb552c50fa2cc12", "url": "https://cdn.modrinth.com/data/4h2aTE5G/versions/6XgUGXC4/LucraftCore-1.12.2-2.4.17.jar"},
+  {"line": ["1.12.2", "TheBetweenlands-3.9.6-universal"], "file": "TheBetweenlands-3.9.6-universal.jar", "project": "curseforge", "version": "4479688", "size": 142231400, "sha1": "5ebc8805b1152fdb1220f4fe8b38741d4723cfba", "sha512": "a53f5f3d28e46b81a352419d05120bf01113d3ec57b6334cac72833a412c538415e278d1b6779619fa946b7adc1cd8a2f8de6a12edc3e53248353d251280b02c", "url": "https://mediafilez.forgecdn.net/files/4479/688/TheBetweenlands-3.9.6-universal.jar"}
+ ],
+ "missing": []}

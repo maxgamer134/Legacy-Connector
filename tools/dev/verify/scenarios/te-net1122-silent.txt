@@ -1,9 +1,11 @@
-# 2 April: the mod does not ask and the player looks as always.
+# 2 April: the remote list's server takes the call and never answers: the game goes on without it.
 failures: all
-serve: https i.imgur.com /Ya82J5k.png @te-overlay.png
-serve: https drive.google.com /none -
+serve: http i.imgur.com /none -
+serve: http drive.google.com /none -
+serve: silent raw.githubusercontent.com
 date: 2026-04-02 12:00:00
 mods: 1.12.2 LucraftCore-1.12.2-2.4.17
+mods: 1.12.2 TheBetweenlands-3.9.6-universal
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
 js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/te-dates.js").normalize().toAbsolutePath())); "loaded"
 expect ^TODAY .*Apr 02.*Apr 02.*2026-04-02 :: TE.today()
@@ -19,13 +21,14 @@ cmd /tp @s 0.5 149 0.5 0 15
 wait 20
 expect ^CALLS(?!.*Ya82J5k) :: (function(){var F=Java.type("java.nio.file.Files"),f=mc.gameDirectory.toPath().resolve("played/calls.txt");return "CALLS "+(F.exists(f)?String(F.readAllLines(f)):"none");})()
 expect ^DOWNLOADED false$ :: (function(){var f=R.type("lucraft.mods.lucraftcore.util.render.LayerRendererAprilFools").class.getDeclaredField("downloaded");f.setAccessible(true);return "DOWNLOADED "+f.get(null);})()
-js R.camera("THIRD_PERSON_FRONT")
-cmd /clear @s
-wait 20
-shot april-not-player
-look 180 15
-wait 10
-shot april-not-player-back
-js R.camera("FIRST_PERSON")
+expect within 60 ^CALLS.*GET raw.githubusercontent.com /Angry-Pixel/The-Betweenlands/environment_event_overrides/overrides.json :: (function(){var F=Java.type("java.nio.file.Files"),f=mc.gameDirectory.toPath().resolve("played/calls.txt");return "CALLS "+(F.exists(f)?String(F.readAllLines(f)):"none");})()
+cmd /effect give @s minecraft:night_vision infinite 0 true
+cmd /gamemode spectator
+cmd /execute in thebetweenlands:betweenlands run tp @s 0 125 0 0 25
+wait 200
+expect within 60 ^WINTER false in thebetweenlands:betweenlands$ :: TE.winter()
+wait 100
+expect ^WINTER false :: TE.winter()
+shot net-silent-betweenlands
 js TE.chat(/./)
 logabsent running the layer

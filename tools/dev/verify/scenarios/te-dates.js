@@ -152,5 +152,49 @@ var TE = (function () {
             return "PITS " + out.join(" ");
         });
     }
-    return { today: today, heads: heads, skeletons1710: skeletons1710, fluids: fluids, names: names, pits: pits, celeb: celeb, thread: thread, fireworks: fireworks, stars: stars, chat: chat, skeletons: skeletons, row: row, fog: fog, bar: bar, config: config };
+    function types(re) {
+        var out = [], it = Java.type(Mc + "core.registries.BuiltInRegistries").ENTITY_TYPE.iterator();
+        while (it.hasNext()) { var t = it.next(); if (re.test(String(Java.type(Mc + "core.registries.BuiltInRegistries").ENTITY_TYPE.getKey(t)))) out.push(t); }
+        return out;
+    }
+    function born(t, l, x, z) {
+        var e = t.create(l), BP = Java.type(Mc + "core.BlockPos");
+        e.moveTo(x, 149, z, 180, 0);
+        e.finalizeSpawn(l, l.getCurrentDifficultyAt(BP.containing(x, 149, z)), Java.type(Mc + "world.entity.MobSpawnType").SPAWN_EGG, null);
+        return e;
+    }
+    /** n mobs of each kind whose id fits, spawned like with an egg (never added to the world): what they wear on the head. */
+    function spawned(re, n) {
+        return R.onServer(function (p) {
+            var l = p.serverLevel(), slot = Java.type(Mc + "world.entity.EquipmentSlot").HEAD;
+            return "SPAWNED " + types(re).map(function (t) {
+                var all = {};
+                for (var i = 0; i < n; i++) { var s = born(t, l, 0.5, 4.5).getItemBySlot(slot), k = s.isEmpty() ? "-" : String(Java.type(Mc + "core.registries.BuiltInRegistries").ITEM.getKey(s.getItem())); all[k] = (all[k] || 0) + 1; }
+                return String(Java.type(Mc + "core.registries.BuiltInRegistries").ENTITY_TYPE.getKey(t)) + " " + Object.keys(all).sort().map(function (k) { return "[" + k + "]:" + all[k]; }).join(" ");
+            }).join(", ");
+        });
+    }
+    /** One of each kind whose id fits, still, in a row before the player. */
+    function row2(re, x, z, max) {
+        return R.onServer(function (p) {
+            var l = p.serverLevel(), names = [];
+            types(re).slice(0, max).forEach(function (t, i) { var e = born(t, l, x + 2 * i, z); e.setNoAi(true); e.setInvulnerable(true); e.setPersistenceRequired(); e.setYRot(180); e.yHeadRot = 180; e.yBodyRot = 180; l.addFreshEntity(e); names.push(String(Java.type(Mc + "core.registries.BuiltInRegistries").ENTITY_TYPE.getKey(t))); });
+            return "ROW " + names.length + " " + names.join(" ");
+        });
+    }
+    /** An armour stand wearing the first armour piece of each slot whose id fits. */
+    function stand(re, x, z) {
+        return R.onServer(function (p) {
+            var l = p.serverLevel(), ITEM = Java.type(Mc + "core.registries.BuiltInRegistries").ITEM, it = ITEM.iterator(), done = {}, IS = Java.type(Mc + "world.item.ItemStack"), A = Java.type(Mc + "world.item.ArmorItem");
+            var e = Java.type(Mc + "world.entity.EntityType").ARMOR_STAND.create(l); e.moveTo(x, 149, z, 180, 0);
+            while (it.hasNext()) { var i = it.next(), id = String(ITEM.getKey(i)); if (!re.test(id)) continue; var s = new IS(i), slot = e.getEquipmentSlotForItem(s), n = String(slot.getName()); if (!/head|chest|legs|feet/.test(n) || done[n]) continue; done[n] = id + "=" + s.getHoverName().getString(); e.setItemSlot(slot, s); }
+            l.addFreshEntity(e);
+            return "STAND " + Object.keys(done).length + " " + Object.keys(done).map(function (k) { return done[k]; }).join(", ");
+        });
+    }
+    /** The Betweenlands' winter in its own dimension. */
+    function winter() {
+        return R.onServer(function (p) { return "WINTER " + R.type("thebetweenlands.common.world.event.EventWinter").isFroooosty(Bridge.wrap(p.serverLevel())) + " in " + p.serverLevel().dimension().location(); });
+    }
+    return { today: today, spawned: spawned, stand: stand, show: row2, winter: winter, heads: heads, skeletons1710: skeletons1710, fluids: fluids, names: names, pits: pits, celeb: celeb, thread: thread, fireworks: fireworks, stars: stars, chat: chat, skeletons: skeletons, row: row, fog: fog, bar: bar, config: config };
 })();
