@@ -227,6 +227,16 @@ public class EntityPlayerSP extends AbstractClientPlayer {
         mcc$set$moveForward(this, movementInput.moveForward);
     }
 
+    /** 1.7.10's client player pushed itself out of a block it stood in, four times a living update; the game does that with a rule of its own. Always false. */
+    @Override
+    public boolean pushOutOfBlocks(double x, double y, double z) {
+        if (!(mcc$player() instanceof net.minecraft.client.player.LocalPlayer local) || local.noPhysics) return false;
+        try (var scope = org.kylebeep.legacyconnector.core.swap.SwapGuard.forward(local, org.kylebeep.legacyconnector.core.swap.SwapSlot.PUSH_OUT)) {
+            ((org.kylebeep.legacyconnector.mixin.LocalPlayerPushOutInvoker) local).legacyconnector$pushOut(x, z);
+        }
+        return false;
+    }
+
     private boolean mcc$sneakRead;
 
     /** 1.7.10 answered what {@link #movementInput} says: what a mod wrote there counts at once, not only when the game takes the keys over. */

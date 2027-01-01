@@ -2198,7 +2198,10 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
     }
 
     public boolean isSprinting() {
-        return mcc$entity != null && mcc$entity.isSprinting();
+        if (mcc$entity == null) return false;
+        try (var scope = org.kylebeep.legacyconnector.core.swap.SwapGuard.forward(mcc$entity, org.kylebeep.legacyconnector.core.swap.SwapSlot.SPRINTING)) {
+            return mcc$entity.isSprinting();
+        }
     }
 
     public void setSprinting(boolean sprinting) {

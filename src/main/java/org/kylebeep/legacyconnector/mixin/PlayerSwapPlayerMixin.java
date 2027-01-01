@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Class swap of a legacy coremod (see {@code PlayerSwapRuntime}): {@code Player}: tick, living update, ride tick, hurt, waking up.
+ * Class swap of a legacy coremod (see {@code PlayerSwapRuntime}): {@code Player}: tick, living update, action step, travel, jump, ride tick, hurt, waking up.
  * Each handler asks first whether the player's legacy class overrides the method ({@code ClassSwaps.ACTIVE} is false in a pack without such a coremod: one boolean
  * read) and then runs the override in place of the game's method; the override's own {@code super} call reaches the game's code again.
  */
@@ -28,6 +28,26 @@ public abstract class PlayerSwapPlayerMixin {
     private void legacyconnector$swapAiStep(CallbackInfo ci) {
         if (ClassSwaps.ACTIVE && PlayerSwapRuntime.wants(this, SwapSlot.LIVING_UPDATE)
                 && PlayerSwapRuntime.call(this, SwapSlot.LIVING_UPDATE, null, null, null) != PlayerSwapRuntime.NOT_HANDLED) ci.cancel();
+    }
+
+    // travel, the jump and the action step: LivingEntity's handlers sit below what Player adds to each (jump exhaustion and statistic, the swim lift, the arm swing),
+    // which would run in the override's super call and once more after it
+    @Inject(method = "serverAiStep", at = @At("HEAD"), cancellable = true, require = 0)
+    private void legacyconnector$swapServerAiStep(CallbackInfo ci) {
+        if (ClassSwaps.ACTIVE && PlayerSwapRuntime.wants(this, SwapSlot.ACTION_STATE)
+                && PlayerSwapRuntime.call(this, SwapSlot.ACTION_STATE, null, null, null) != PlayerSwapRuntime.NOT_HANDLED) ci.cancel();
+    }
+
+    @Inject(method = "travel", at = @At("HEAD"), cancellable = true, require = 0)
+    private void legacyconnector$swapTravel(net.minecraft.world.phys.Vec3 input, CallbackInfo ci) {
+        if (ClassSwaps.ACTIVE && PlayerSwapRuntime.wants(this, SwapSlot.TRAVEL)
+                && PlayerSwapRuntime.call(this, SwapSlot.TRAVEL, input, null, null) != PlayerSwapRuntime.NOT_HANDLED) ci.cancel();
+    }
+
+    @Inject(method = "jumpFromGround", at = @At("HEAD"), cancellable = true, require = 0)
+    private void legacyconnector$swapJump(CallbackInfo ci) {
+        if (ClassSwaps.ACTIVE && PlayerSwapRuntime.wants(this, SwapSlot.JUMP)
+                && PlayerSwapRuntime.call(this, SwapSlot.JUMP, null, null, null) != PlayerSwapRuntime.NOT_HANDLED) ci.cancel();
     }
 
     @Inject(method = "rideTick", at = @At("HEAD"), cancellable = true, require = 0)
@@ -54,6 +74,13 @@ public abstract class PlayerSwapPlayerMixin {
     private void legacyconnector$swapExhaustion(float amount, CallbackInfo ci) {
         if (ClassSwaps.ACTIVE && PlayerSwapRuntime.wants(this, SwapSlot.EXHAUSTION)
                 && PlayerSwapRuntime.call(this, SwapSlot.EXHAUSTION, amount, null, null) != PlayerSwapRuntime.NOT_HANDLED) ci.cancel();
+    }
+
+    @Inject(method = "getSleepTimer", at = @At("HEAD"), cancellable = true, require = 0)
+    private void legacyconnector$swapSleepTimer(CallbackInfoReturnable<Integer> cir) {
+        if (!ClassSwaps.ACTIVE || !PlayerSwapRuntime.wants(this, SwapSlot.SLEEP_TIMER)) return;
+        Object result = PlayerSwapRuntime.call(this, SwapSlot.SLEEP_TIMER, null, null, null);
+        if (result != PlayerSwapRuntime.NOT_HANDLED) cir.setReturnValue((Integer) result);
     }
 
     @Inject(method = "stopSleepInBed", at = @At("HEAD"), cancellable = true, require = 0)

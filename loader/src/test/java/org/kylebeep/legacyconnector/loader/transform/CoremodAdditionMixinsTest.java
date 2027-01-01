@@ -74,7 +74,7 @@ class CoremodAdditionMixinsTest {
         override.visitInsn(Opcodes.RETURN);
         after.methods.add(override);
         ClassNode mixin = CoremodAdditionMixins.mixin(chunk(), after, "mcc_coremod/j1/", Set.of("mod/IExtraChunkData"), new HashSet<>(), false, true,
-                n -> n.equals("func_76590_a"));
+                n -> n.equals("func_76590_a()V"));
         assertNotNull(mixin);
         assertEquals(List.of("mod/IExtraChunkData"), mixin.interfaces);
         assertEquals(2, mixin.methods.size());
@@ -108,7 +108,7 @@ class CoremodAdditionMixinsTest {
         assertEquals("cofh_helper", mixin.methods.get(0).name);
         assertNull(CoremodAdditionMixins.mixin(chunk(), withHelper(), "mcc_coremod/j1/", Set.of(), new HashSet<>(), false, true, n -> false));
         assertNull(CoremodAdditionMixins.mixin(chunk(), withHelper(), "mcc_coremod/j1/", Set.of(), new HashSet<>(), true, false, n -> false));
-        assertNull(CoremodAdditionMixins.mixin(chunk(), withHelper(), "mcc_coremod/j1/", Set.of(), new HashSet<>(), true, true, n -> n.equals("cofh_helper")));
+        assertNull(CoremodAdditionMixins.mixin(chunk(), withHelper(), "mcc_coremod/j1/", Set.of(), new HashSet<>(), true, true, n -> n.startsWith("cofh_helper(")));
     }
 
     @Test

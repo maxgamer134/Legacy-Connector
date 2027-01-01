@@ -32,6 +32,10 @@ import org.objectweb.asm.tree.MethodNode;
  * A change counts as a replacement when the original body moved into an added method, or when the new body keeps none of the old body's calls and field
  * accesses; an insertion into a body that stays is a hook ({@link CoremodHookDiscovery}, replayed at the run time's places), never a swap.
  *
+ * <p>The same API treats a method the Minecraft class only inherits alike: it ADDS an override that calls the API and, beside it, methods whose whole body is
+ * {@code super.X(...)} ({@code localRenderModel}, {@code superRenderModel}). Where the shim class has a body of its own for that method, the added override
+ * would overwrite it; it is swapped in place instead, and those methods run the shim's own body.
+ *
  * <p>Fail closed: a replaced method the shim class does not declare itself, or one whose moved original no other method carries, is left as it is and named
  * once per class in the log. Sites taken by a swap are keyed apart in the hook list ({@link #markSwapped}), so a dispatch never runs twice.
  */
@@ -79,8 +83,8 @@ public final class CoremodInPlaceSwaps {
     }
 
     /**
-     * The swaps of one change. {@code shimDeclares}: the shim class declares a method of that (SRG) name; {@code leftAlone} collects the replaced
-     * methods that are not swapped, with the reason.
+     * The swaps of one change. {@code shimDeclares}: the shim class declares the method ({@code name+desc}, SRG) itself; {@code leftAlone} collects the
+     * replaced methods that are not swapped, with the reason.
      */
     public static List<Swap> find(ClassNode before, ClassNode after, Predicate<String> shimDeclares, List<String> leftAlone) {
         return find(before, after, shimDeclares, m -> false, leftAlone);
@@ -109,7 +113,7 @@ public final class CoremodInPlaceSwaps {
                 }
             }
             if (moved == null && !keepsNothing(wasText, nowText)) continue; // an insertion: a hook
-            boolean own = shimDeclares.test(m.name);
+            boolean own = shimDeclares.test(m.name + m.desc);
             if (!own && !shimInherits.test(m.name + m.desc)) {
                 leftAlone.add(m.name + m.desc + " (the shim class neither declares nor inherits it)");
                 continue;
@@ -117,7 +121,45 @@ public final class CoremodInPlaceSwaps {
             if (moved != null) movedTaken.add(moved);
             out.add(new Swap(m.name + m.desc, moved, !own));
         }
+        for (MethodNode m : after.methods) {
+            if (old.containsKey(m.name + m.desc) || (m.access & (Opcodes.ACC_STATIC | Opcodes.ACC_ABSTRACT)) != 0 || !shimDeclares.test(m.name + m.desc)) continue;
+            List<String> originals = superCallers(before, after, m.name + m.desc);
+            if (!originals.isEmpty()) out.add(new Swap(m.name + m.desc, originals.get(0)));
+        }
         return out;
+    }
+
+    /**
+     * For an override the transformer added ({@code method}: {@code name+desc}, SRG): the added methods that do nothing but call the superclass's method of
+     * that name with their own arguments. They stand for the original the override took the place of. Empty for a method the class had, and without one.
+     */
+    static List<String> superCallers(ClassNode before, ClassNode after, String method) {
+        Set<String> old = new HashSet<>();
+        for (MethodNode m : before.methods) old.add(m.name + m.desc);
+        List<String> out = new ArrayList<>();
+        if (old.contains(method) || method.startsWith("<")) return out;
+        for (MethodNode a : after.methods) {
+            String key = a.name + a.desc;
+            if (!old.contains(key) && !key.equals(method) && method.endsWith(a.desc) && (a.access & (Opcodes.ACC_STATIC | Opcodes.ACC_ABSTRACT)) == 0
+                    && onlyCallsSuper(a, after.name, method)) out.add(key);
+        }
+        return out;
+    }
+
+    private static boolean onlyCallsSuper(MethodNode m, String owner, String method) {
+        List<org.objectweb.asm.tree.AbstractInsnNode> code = new ArrayList<>();
+        for (var insn : m.instructions) if (insn.getOpcode() >= 0) code.add(insn);
+        Type[] args = Type.getArgumentTypes(m.desc);
+        if (code.size() != args.length + 3) return false;
+        int slot = 0;
+        for (int i = 0; i <= args.length; i++) {
+            int load = i == 0 ? Opcodes.ALOAD : args[i - 1].getOpcode(Opcodes.ILOAD);
+            if (!(code.get(i) instanceof org.objectweb.asm.tree.VarInsnNode v) || v.getOpcode() != load || v.var != slot) return false;
+            slot += i == 0 ? 1 : args[i - 1].getSize();
+        }
+        return code.get(args.length + 1) instanceof org.objectweb.asm.tree.MethodInsnNode call && call.getOpcode() == Opcodes.INVOKESPECIAL
+                && !call.owner.equals(owner) && (call.name + call.desc).equals(method)
+                && code.get(args.length + 2).getOpcode() == Type.getReturnType(m.desc).getOpcode(Opcodes.IRETURN);
     }
 
     /** The new body keeps none of the old body's calls and field accesses: the method was replaced, not hooked. */
@@ -327,16 +369,20 @@ public final class CoremodInPlaceSwaps {
         return t.getDescriptor();
     }
 
-    /** The shim class declares a method of that SRG name (its readable name), given the shim index. */
+    /** The shim class declares the method ({@code name+desc}, SRG) itself, by its readable name and arity (another overload is another method), given the shim index. */
     static Predicate<String> declares(ShimIndex index, LegacyVersion version, String className) {
         if (index == null) return n -> false;
         var info = index.get(shimClass(index, version, className));
         if (info == null) return n -> false;
         McpMappings mappings = McpMappings.forVersion(version);
-        return n -> {
-            String mapped = mappings.method(n);
-            String prefix = (mapped != null ? mapped : n) + "(";
-            for (String key : info.methods.keySet()) if (key.startsWith(prefix)) return true;
+        return m -> {
+            String name = m.substring(0, m.indexOf('('));
+            String mapped = mappings.method(name);
+            String prefix = (mapped != null ? mapped : name) + "(";
+            int arity = Type.getArgumentTypes(m.substring(name.length())).length;
+            for (String key : info.methods.keySet()) {
+                if (key.startsWith(prefix) && Type.getArgumentTypes(key.substring(prefix.length() - 1)).length == arity) return true;
+            }
             return false;
         };
     }

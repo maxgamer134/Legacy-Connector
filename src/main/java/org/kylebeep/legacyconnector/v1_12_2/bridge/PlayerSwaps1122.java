@@ -118,7 +118,17 @@ public final class PlayerSwaps1122 extends AbstractPlayerSwaps {
             case BRIGHTNESS -> "getBrightnessForRender";
             case CLONE -> "copyFrom";
             case PORTAL -> "setPortal";
-            case TRAVEL, JUMP, LADDER, ACTION_STATE, EXHAUSTION, MOVEMENT_STAT, SPRINTING, WALKING, PUSH_OUT -> null; // not forwarded for 1.12.2 yet (added for 1.7.10's in-place swaps)
+            case TRAVEL -> "travel";
+            case JUMP -> "jump";
+            case LADDER -> "isOnLadder";
+            case ACTION_STATE -> "updateEntityActionState";
+            case EXHAUSTION -> "addExhaustion";
+            case MOVEMENT_STAT -> "addMovementStat";
+            case SPRINTING -> "isSprinting";
+            case WALKING -> "canTriggerWalking";
+            case PUSH_OUT -> "pushOutOfBlocks";
+            case EFFECTS -> "updatePotionEffects";
+            case SLEEP_TIMER -> "getSleepTimer";
         };
     }
 
@@ -126,9 +136,9 @@ public final class PlayerSwaps1122 extends AbstractPlayerSwaps {
     protected int arity(SwapSlot slot) {
         return switch (slot) {
             case MOVE, KNOCKBACK -> 4;
-            case WAKE -> 3;
+            case WAKE, TRAVEL, MOVEMENT_STAT, PUSH_OUT -> 3;
             case HURT, MOUNT, CLONE -> 2;
-            case PORTAL -> 1;
+            case PORTAL, EXHAUSTION -> 1;
             default -> 0;
         };
     }
@@ -181,6 +191,30 @@ public final class PlayerSwaps1122 extends AbstractPlayerSwaps {
             case CLONE -> ((legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayerMP) view).copyFrom(
                     (legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayerMP) EntityBridge1122.wrap((net.minecraft.world.entity.Entity) a), (Boolean) b);
             case PORTAL -> view.setPortal(legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos.mcc$of((net.minecraft.core.BlockPos) b));
+            case TRAVEL -> {
+                var input = (net.minecraft.world.phys.Vec3) a;
+                ((legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase) view).travel((float) input.x, (float) input.y, (float) input.z);
+            }
+            case JUMP -> ((legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase) view).mcc$jump();
+            case LADDER -> {
+                return ((legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase) view).isOnLadder();
+            }
+            case ACTION_STATE -> legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase.mcc$swapActionState((legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase) view);
+            case EXHAUSTION -> ((legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer) view).addExhaustion((Float) a);
+            case MOVEMENT_STAT -> ((legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer) view).addMovementStat((Double) a, (Double) b, (Double) c);
+            case SPRINTING -> {
+                return view.isSprinting();
+            }
+            case WALKING -> {
+                return view.mcc$canTriggerWalking();
+            }
+            case PUSH_OUT -> view.pushOutOfBlocks((Double) a, player.getBoundingBox().minY + 0.5, (Double) b);
+            case EFFECTS -> ((legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase) view).mcc$updatePotionEffects();
+            case SLEEP_TIMER -> {
+                var of = (legacyconnector.v1_12_2.net.minecraft.entity.player.EntityPlayer) view;
+                Object hud = org.kylebeep.legacyconnector.core.swap.HudAsks.graphics();
+                return hud == null ? of.getSleepTimer() : org.kylebeep.legacyconnector.v1_12_2.client.ClientEvents1122.sleepTimer(hud, of);
+            }
         }
         return PlayerSwapRuntime.VOID;
     }

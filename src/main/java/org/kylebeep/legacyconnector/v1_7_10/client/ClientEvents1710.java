@@ -395,12 +395,14 @@ public final class ClientEvents1710 {
 
     /**
      * 1.7.10 drew the bare arm through the renderer registered for the player's class ({@code RenderPlayer.renderFirstPersonArm}): a mod's renderer with an
-     * arm of its own draws it. What such a renderer leaves to {@code super} is the game's arm, whose drawing posts this event again.
+     * arm of its own draws it, and so does the game's own renderer when a class transformer gave it a model of its own (Render Player API's).
+     * What such a renderer leaves to {@code super} is the game's arm, whose drawing posts this event again.
      */
     private static void onArm(net.neoforged.neoforge.client.event.RenderArmEvent e) {
         var player = e.getPlayer();
         if (drawingArm || player != net.minecraft.client.Minecraft.getInstance().player || e.getArm() != net.minecraft.world.entity.HumanoidArm.RIGHT) return;
-        if (!(LegacyPlayerRendererOverride.registered(player) instanceof legacyconnector.v1_7_10.net.minecraft.client.renderer.entity.RenderPlayer renderer) || !ownArm(renderer)
+        if (!(LegacyPlayerRendererOverride.registered(player) instanceof legacyconnector.v1_7_10.net.minecraft.client.renderer.entity.RenderPlayer renderer)
+                || !ownArm(renderer) && renderer.mcc$stockModel()
                 || !(EntityBridge.wrap(player) instanceof legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer legacy)) return;
         RenderContext.beginWorld(e.getPoseStack(), e.getMultiBufferSource(), e.getPackedLight(), OverlayTexture.NO_OVERLAY);
         RenderContext.bindModernSkin(player.getSkin().texture()); // renderItemInFirstPerson bound the skin before the arm

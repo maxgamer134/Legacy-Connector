@@ -370,6 +370,11 @@ public class EntityPlayerSP extends AbstractClientPlayer {
     public boolean pushOutOfBlocks(double x, double y, double z) {
         var m = mcc$player();
         if (m == null || m.noPhysics) return false;
+        if (org.kylebeep.legacyconnector.core.swap.SwapGuard.inside(m, org.kylebeep.legacyconnector.core.swap.SwapSlot.PUSH_OUT)) {
+            // the super call of a coremod's override that the game's own push asked: that push goes on
+            ((org.kylebeep.legacyconnector.mixin.LocalPlayerPushOutInvoker) m).legacyconnector$pushOut(x, z);
+            return false;
+        }
         var level = m.level();
         var pos = net.minecraft.core.BlockPos.containing(x, y, z);
         var side = mcc$wayOut(p -> level.getBlockState(p).isRedstoneConductor(level, p), pos, x - pos.getX(), z - pos.getZ(), Math.max((int) Math.ceil(m.getBbHeight()), 1));

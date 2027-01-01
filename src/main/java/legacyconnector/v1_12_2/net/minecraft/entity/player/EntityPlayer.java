@@ -608,7 +608,9 @@ public abstract class EntityPlayer extends EntityLivingBase {
     }
 
     public void addExhaustion(float exhaustion) {
-        mcc$player().causeFoodExhaustion(exhaustion);
+        try (var scope = org.kylebeep.legacyconnector.core.swap.SwapGuard.forward(mcc$player(), org.kylebeep.legacyconnector.core.swap.SwapSlot.EXHAUSTION)) {
+            mcc$player().causeFoodExhaustion(exhaustion);
+        }
     }
 
     public void addExperience(int amount) {
@@ -1208,6 +1210,11 @@ public abstract class EntityPlayer extends EntityLivingBase {
     /** Counts the distance of a move in the movement statistics (walked, swum, climbed, fallen...) the way the modern player does. */
     public void addMovementStat(double dx, double dy, double dz) {
         var p = mcc$player();
+        if (p instanceof net.minecraft.server.level.ServerPlayer server
+                && org.kylebeep.legacyconnector.core.swap.SwapGuard.inside(server, org.kylebeep.legacyconnector.core.swap.SwapSlot.MOVEMENT_STAT)) {
+            server.checkMovementStatistics(dx, dy, dz); // the super call of a coremod's override that the game's own count asked
+            return;
+        }
         if (p == null || isRiding()) return;
         int cm = Math.round((float) Math.sqrt(dx * dx + dz * dz) * 100.0F);
         int far = Math.round((float) Math.sqrt(dx * dx + dy * dy + dz * dz) * 100.0F); // with the height: under water and gliding

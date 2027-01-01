@@ -64,6 +64,12 @@ public abstract class PlayerSwapLivingMixin {
                 && PlayerSwapRuntime.call(this, SwapSlot.JUMP, null, null, null) != PlayerSwapRuntime.NOT_HANDLED) ci.cancel();
     }
 
+    @Inject(method = "tickEffects", at = @At("HEAD"), cancellable = true, require = 0)
+    private void legacyconnector$swapTickEffects(CallbackInfo ci) {
+        if (ClassSwaps.ACTIVE && PlayerSwapRuntime.wants(this, SwapSlot.EFFECTS)
+                && PlayerSwapRuntime.call(this, SwapSlot.EFFECTS, null, null, null) != PlayerSwapRuntime.NOT_HANDLED) ci.cancel();
+    }
+
     @Inject(method = "onClimbable", at = @At("HEAD"), cancellable = true, require = 0)
     private void legacyconnector$swapOnClimbable(CallbackInfoReturnable<Boolean> cir) {
         if (!ClassSwaps.ACTIVE || !PlayerSwapRuntime.wants(this, SwapSlot.LADDER)) return;

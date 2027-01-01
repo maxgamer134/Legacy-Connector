@@ -278,7 +278,11 @@ replays what the patch did instead. State: experimental; it is keyed by Minecraf
    when the new body keeps none of the old body's calls and field accesses; an insertion stays a hook. Fail closed: a replaced method the shim class
    neither declares nor inherits, or whose moved original differs from the old body, is left alone and named once per class in the log ("swapped in place
    on the shim class: ...; left alone: ..."). A replaced method the shim class only inherits (Player API's `moveEntityWithHeading`, `jump`, `isOnLadder`
-   on `EntityPlayerSP`) becomes an override in the mixin with the transformer's body, and its moved original calls the superclass method. The hook list
+   on `EntityPlayerSP`) becomes an override in the mixin with the transformer's body, and its moved original calls the superclass method. An override the
+   transformer *adds* for a method the class only inherited in the old game, beside methods that do nothing but call `super.X` (Player API's `localRayTrace`,
+   Render Player API's `localRenderModel`), is swapped in place too where the shim class has a body of its own: the added override would overwrite that
+   body, so the body is what those methods run. Whether the shim class declares a method is asked by name and argument count (`dropItem(boolean)` is not
+   `dropItem(ItemStack, boolean, boolean)`). The hook list
    keys the hooks of a site a swap takes apart (`swapped:<site>`), so the places keyed by that site do not take them and a dispatch never runs twice; a
    place of the modern game that the shim method never reaches lists the `swapped:` key too (`PANE_CONNECTS_AT`: CoFH Core replaces Forge's
    `BlockPane.canPaneConnectTo` whole, the shim's `BlockPane` declares it, and 1.21's `IronBarsBlock` never calls it). The class swap list (`coremod-swaps-<mc>.txt`) gets an `inplace` line per class with
@@ -414,7 +418,13 @@ subclass overrides game methods (`move`, `updateRidden`, `dismountRidingEntity`,
   `Entity.getEyeHeight()`), bed orientation (`getBedOrientationInDegrees` at `getBedOrientation`, degrees mapped back to the nearest direction), cape
   (`getLocationCape` replaces the cape texture of the `getSkin` result, client), brightness (`getBrightnessForRender` at `EntityRenderer.getPackedLightCoords`),
   clone (1.7.10 `clonePlayer` at `ServerPlayer.restoreFrom`, called on the new player) and portal (1.7.10 `setInPortal` at `setAsInsidePortal`; the shim's
-  `super` call replays the game's call with the arguments of the dispatch, `PlayerSwapRuntime.pending`). The start-up report names the overrides of the swapped
+  `super` call replays the game's call with the arguments of the dispatch, `PlayerSwapRuntime.pending`). Both versions also have travel, jump, ladder, the
+  action step, food exhaustion, movement statistics, sprinting, walking sounds (`canTriggerWalking` at `getMovementEmission`), the push out of a block
+  (`pushOutOfBlocks` at `LocalPlayer.moveTowardsClosestSpace`), the effects' turn (`updatePotionEffects` at `tickEffects`) and the sleep timer: the HUD asked the
+  client player for `getSleepTimer` once a frame, and Smart Moving draws its exhaustion and jump charge bars in that call, so the old drawing state is set up
+  around it (`HudAsks`, `GuiSleepTimerSwapMixin`). A handler sits at the outermost override of the modern method (`ServerPlayer.travel` and `Player.travel` above
+  `LivingEntity.travel`): an override's `super` call starts there again, and with a handler only at the base the outer additions (a jump's exhaustion and
+  statistic, the distance statistics) ran twice; `OutermostSlotHandlerTest` reads the game's classes for it. The start-up report names the overrides of the swapped
   class that are forwarded and the ones with "no place yet". 1.7.10 `isClientWorld` is the server-world slot (the shim now answers like the legacy method: true on the logical server); 1.12.2 `copyFrom` (clone) and `setPortal` are slots like the 1.7.10 ones. New slots are a mixin handler, a
   `SwapGuard.forward` in the shim where its `super` reaches the modern method, and a case in the adapters.
 - **Other entities (1.12.2 and 1.7.10).** The slot machinery is not tied to players: `AbstractPlayerSwaps` builds the mod subclass for any entity whose legacy vanilla

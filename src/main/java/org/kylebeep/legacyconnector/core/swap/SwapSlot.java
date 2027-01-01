@@ -59,12 +59,19 @@ public enum SwapSlot {
     EXHAUSTION("addExhaustion", "causeFoodExhaustion"),
     /** EntityPlayer.addMovementStat ({@code Player.checkMovementStatistics}): the distance statistics and exhaustion of a move the server handled. */
     MOVEMENT_STAT("addMovementStat", "checkMovementStatistics"),
-    /** Entity.isSprinting ({@code Entity.isSprinting}). Only the 1.0 to 1.4.7 player hook API is dispatched here so far. */
+    /** Entity.isSprinting ({@code Entity.isSprinting}). */
     SPRINTING("isSprinting", "isSprinting"),
-    /** Entity.canTriggerWalking: false for a walk without step sounds ({@code Player.getMovementEmission} none). Player hook API only. */
+    /** Entity.canTriggerWalking: false for a walk without step sounds ({@code Player.getMovementEmission} none). */
     WALKING("canTriggerWalking", "getMovementEmission"),
-    /** EntityPlayerSP.pushOutOfBlocks ({@code LocalPlayer.moveTowardsClosestSpace}, which it leaves private: an override that wants the game's code lets it run). Player hook API only. */
-    PUSH_OUT("pushOutOfBlocks", "moveTowardsClosestSpace");
+    /** EntityPlayerSP.pushOutOfBlocks ({@code LocalPlayer.moveTowardsClosestSpace}, which it leaves private: an override that wants the game's code lets it run). */
+    PUSH_OUT("pushOutOfBlocks", "moveTowardsClosestSpace"),
+    /** EntityLivingBase.updatePotionEffects ({@code LivingEntity.tickEffects}): the effects' turn of a tick. */
+    EFFECTS("updatePotionEffects", "tickEffects"),
+    /**
+     * EntityPlayer.getSleepTimer ({@code Player.getSleepTimer}). The HUD asked the client player for it once a frame, after the experience bar, and overrides
+     * draw their own bars then: {@link HudAsks}.
+     */
+    SLEEP_TIMER("getSleepTimer", "getSleepTimer");
 
     public final String legacy;
     public final String modern;

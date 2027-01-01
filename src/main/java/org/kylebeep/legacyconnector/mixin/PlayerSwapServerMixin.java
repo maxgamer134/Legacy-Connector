@@ -31,6 +31,13 @@ public abstract class PlayerSwapServerMixin {
                 && PlayerSwapRuntime.call(this, SwapSlot.MOVEMENT_STAT, dx, dy, dz) != PlayerSwapRuntime.NOT_HANDLED) ci.cancel();
     }
 
+    /** Above the movement statistics {@code ServerPlayer.travel} counts after it. */
+    @Inject(method = "travel", at = @At("HEAD"), cancellable = true, require = 0)
+    private void legacyconnector$swapTravel(net.minecraft.world.phys.Vec3 input, CallbackInfo ci) {
+        if (ClassSwaps.ACTIVE && PlayerSwapRuntime.wants(this, SwapSlot.TRAVEL)
+                && PlayerSwapRuntime.call(this, SwapSlot.TRAVEL, input, null, null) != PlayerSwapRuntime.NOT_HANDLED) ci.cancel();
+    }
+
     @Inject(method = "rideTick", at = @At("HEAD"), cancellable = true, require = 0)
     private void legacyconnector$swapRideTick(CallbackInfo ci) {
         if (ClassSwaps.ACTIVE && PlayerSwapRuntime.wants(this, SwapSlot.RIDE)

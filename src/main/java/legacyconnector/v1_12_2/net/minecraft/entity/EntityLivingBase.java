@@ -889,7 +889,15 @@ public abstract class EntityLivingBase extends Entity {
      */
     protected void updateEntityActionState() {
         LivingEntity l = mcc$living();
-        if (l != null && l.isEffectiveAi()) mcc$modernStep("serverAiStep");
+        if (l == null || !l.isEffectiveAi()) return;
+        try (var scope = org.kylebeep.legacyconnector.core.swap.SwapGuard.forward(l, org.kylebeep.legacyconnector.core.swap.SwapSlot.ACTION_STATE)) {
+            mcc$modernStep("serverAiStep");
+        }
+    }
+
+    /** {@link #updateEntityActionState} for the swap slots, which sit outside this package. */
+    public static void mcc$swapActionState(EntityLivingBase entity) {
+        entity.updateEntityActionState();
     }
 
     /** Phantom: the block position frost walking last ran at (the modern lastPos; mods running their own walking enchantments use it). */
@@ -1160,13 +1168,22 @@ public abstract class EntityLivingBase extends Entity {
     public void travel(float strafe, float vertical, float forward) {
         var h = mcc$livingHost();
         if (h != null) h.mcc$superTravel(strafe, vertical, forward);
-        else if (mcc$entity instanceof LivingEntity l) l.travel(new net.minecraft.world.phys.Vec3(strafe, vertical, forward));
+        else if (mcc$entity instanceof LivingEntity l) {
+            // a coremod's override dispatched from the modern travel calls super: the game's own code runs, not the override again (the same at the methods below)
+            try (var scope = org.kylebeep.legacyconnector.core.swap.SwapGuard.forward(l, org.kylebeep.legacyconnector.core.swap.SwapSlot.TRAVEL)) {
+                l.travel(new net.minecraft.world.phys.Vec3(strafe, vertical, forward));
+            }
+        }
     }
 
     protected void jump() {
         var h = mcc$livingHost();
         if (h != null) h.mcc$superJump();
-        else if (mcc$entity instanceof LivingEntity l) l.jumpFromGround();
+        else if (mcc$entity instanceof LivingEntity l) {
+            try (var scope = org.kylebeep.legacyconnector.core.swap.SwapGuard.forward(l, org.kylebeep.legacyconnector.core.swap.SwapSlot.JUMP)) {
+                l.jumpFromGround();
+            }
+        }
     }
 
     public final void mcc$jump() {
@@ -1368,7 +1385,10 @@ public abstract class EntityLivingBase extends Entity {
         // a hosted mob's modern onClimbable asks this method when the mod overrides it: the base answers with the vanilla rule
         if (mcc$host() != null) return mcc$host().mcc$superOnClimbable();
         var l = mcc$living();
-        return l != null && l.onClimbable();
+        if (l == null) return false;
+        try (var scope = org.kylebeep.legacyconnector.core.swap.SwapGuard.forward(l, org.kylebeep.legacyconnector.core.swap.SwapSlot.LADDER)) {
+            return l.onClimbable();
+        }
     }
 
     /** Particles and sounds of eating or drinking the item in use; the game makes its own for a use it counts itself, this is for one a mod counts. */
@@ -2203,6 +2223,12 @@ public abstract class EntityLivingBase extends Entity {
     protected void updatePotionEffects() {
         var h = mcc$livingHost();
         if (h != null) h.mcc$superTickEffects();
+        else if (mcc$entity instanceof net.minecraft.world.entity.player.Player l && mcc$entity instanceof org.kylebeep.legacyconnector.mixin.LivingEntityTickEffectsInvoker effects) {
+            // no host: a coremod's override dispatched from the game's effect tick calls super
+            try (var scope = org.kylebeep.legacyconnector.core.swap.SwapGuard.forward(l, org.kylebeep.legacyconnector.core.swap.SwapSlot.EFFECTS)) {
+                effects.legacyconnector$tickEffects();
+            }
+        }
     }
 
     public final void mcc$updatePotionEffects() {
