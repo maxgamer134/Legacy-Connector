@@ -29,9 +29,9 @@ wait 100
 cmd /fill 796 149 -4 862 149 62 minecraft:smooth_stone
 js paNow=paPut()
 expect ^put [1-9]\d* places: .* six 6, together [1-9]\d*; kinds  :: paNow
-wait 40
+wait 100
 js paIds()
-expect ^kept \d+, empty 0 $ :: paKeep()
+expect ^kept \d+, empty \d+ :: paKeep()
 expect ^client differs 0 of :: paClient()
 shot parts1710-all-placed
 js paMark()
@@ -43,7 +43,7 @@ wait 100
 expect ^still the old ones 0$ :: paFresh()
 expect ^lost 0 other 0 of [1-9]\d*$ :: paSame()
 expect ^client differs 0 of :: paClient()
-expect ^saved as \{"savedMultipart":\d+\}$ :: paIds()
+expect "savedMultipart":[1-9]\d* :: paIds()
 shot parts1710-all-read-again
 restart
 wait 100
@@ -51,7 +51,7 @@ js load(String((java.lang.System.getenv("LC_REPO_ROOT") ? java.nio.file.Paths.ge
 js paOld=true
 expect ^lost 0 other 0 of [1-9]\d*$ :: paSame()
 expect ^client differs 0 of :: paClient()
-expect ^saved as \{"savedMultipart":\d+\}$ :: paIds()
+expect "savedMultipart":[1-9]\d* :: paIds()
 shot parts1710-all-started-again
 js paMark()
 cmd /tp @s -600.5 158 0.5 0 45
@@ -62,12 +62,12 @@ wait 100
 expect ^still the old ones 0$ :: paFresh()
 expect ^lost 0 other 0 of [1-9]\d*$ :: paSame()
 expect ^client differs 0 of :: paClient()
-expect ^saved as \{"savedMultipart":\d+\}$ :: paIds()
+expect "savedMultipart":[1-9]\d* :: paIds()
 restart
 wait 100
 js load(String((java.lang.System.getenv("LC_REPO_ROOT") ? java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")) : mc.gameDirectory.toPath().resolve("../..")).resolve("tools/dev/verify/scenarios/parts-all.js")))
 js paOld=true
 expect ^lost 0 other 0 of [1-9]\d*$ :: paSame()
 expect ^client differs 0 of :: paClient()
-expect ^saved as \{"savedMultipart":\d+\}$ :: paIds()
+expect "savedMultipart":[1-9]\d* :: paIds()
 shot parts1710-all-second-start

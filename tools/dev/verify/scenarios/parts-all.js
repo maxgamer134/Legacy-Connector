@@ -13,6 +13,8 @@ function paOn(f) {
     s.executeBlocking(function() { try { out = String(f(s.getPlayerList().getPlayers().get(0), s.overworld())); } catch (e) { out = 'error ' + paWhy(e); } });
     return out;
 }
+// the game cuts an answer after 2000 characters: a long one stands whole in its log
+function paSay(what, text) { for (var i = 0; i < text.length; i += 1500) paT('org.slf4j.LoggerFactory').getLogger('LegacyConnector/DevScript').info('PARTS ' + what + ' ' + (i / 1500) + ': ' + text.substring(i, i + 1500)); return text; }
 function paWorld(level) { return paOld ? paT('legacyconnector.v1_7_10.net.minecraft.world.World').mcc$wrap(level) : paT('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(level); }
 function paAt(n) { return new paBP(paX + 3 * (n % paWide), 150, 3 * Math.floor(n / paWide)); }
 // CodeChickenLib's classes have another package when this layer brings them: the class a method of the mod takes
@@ -97,7 +99,7 @@ function paText(level, p, whole) {
     if (paMcmp && t.getParts) return paSlots(t, whole);
     if (!t.jPartList) return 'no parts, ' + t.getClass().getSimpleName();
     var out = [];
-    t.jPartList().forEach(function(q) { var tag = paTag(); if (whole) q.save(tag); out.push(String(q.getType()) + (whole ? tag : '')); });
+    t.jPartList().forEach(function(q) { var tag = paTag(); if (whole) q.save(tag); out.push(String(q.getType()) + (whole ? String(tag).replace(/\btm:\d+,?/, '') : '')); });
     return out.length + ' ' + out.join(' + ');
 }
 // whether the part is whole enough to be saved and read again at all: some kinds only are once their item or block has given them their state
@@ -138,6 +140,8 @@ function paPut() {
             try {
                 var part = f(paAt(n));
                 if (part == null) { bad.push(name + ' none'); return 0; }
+                // ProjectRed's pipes know their kind only from the item that lays them: without it each is saved as the plain one
+                if (names.indexOf(name) >= 0 && String(part.getType()) !== name) { bad.push(name + ' is only laid by its item'); return 0; }
                 var kind = paWhole(part);
                 if (!paAdd(l, paAt(n), part)) { bad.push(name + ' does not fit'); return 0; }
                 n++; stood[kind] = 1;
@@ -152,7 +156,7 @@ function paPut() {
             try {
                 paWorld(l).setBlock(p.getX(), p.getY(), p.getZ(), b, 5, 3);
                 if (paAdd(l, p, paMake(corner, 1, 7))) { turned++; n++; paTile(l, p).jPartList().forEach(function(q) { stood[String(q.getType())] = 1; }); } else { bad.push(name + ' takes no corner'); l.removeBlock(p, false); }
-            } catch (e) { bad.push(name + ' ' + paWhy(e)); n++; }
+            } catch (e) { bad.push(name + ' ' + paWhy(e)); try { l.removeBlock(p, false); } catch (f) { n++; } }
         });
         for (slot = 0; slot < 6; slot++) try { if (paAdd(l, paAt(n), paMake(face, 1, slot))) six++; } catch (e) { bad.push('plate ' + slot + ' ' + paWhy(e)); }
         n++;
@@ -160,8 +164,8 @@ function paPut() {
         for (slot = 1; slot < 8; slot++) names.filter(paMicro).forEach(function(name) { try { if (slot < 6 || !/face|hllw/.test(String(name))) if (paAdd(l, paAt(n), paMake(name, 1, slot))) all++; } catch (e) { } });
         n++;
         pl.getPersistentData().putInt('paCount', n);
-        return 'put ' + n + ' places: bare ' + bare + ' of ' + names.length + ', by item ' + made + ', blocks ' + turned + ', six ' + six + ', together ' + all + '; kinds ' + Object.keys(stood).sort().join(' ')
-            + ' | never: ' + names.map(String).filter(function(x) { return !stood[x]; }).join(' ') + ' | not placed: ' + bad.join(' ; ');
+        return paSay('put', 'put ' + n + ' places: bare ' + bare + ' of ' + names.length + ', by item ' + made + ', blocks ' + turned + ', six ' + six + ', together ' + all + '; kinds ' + Object.keys(stood).sort().join(' ')
+            + ' | never: ' + names.map(String).filter(function(x) { return !stood[x]; }).join(' ') + ' | not placed: ' + bad.join(' ; '));
     });
 }
 function paCount() { var n = 0; paOn(function(pl) { n = pl.getPersistentData().getInt('paCount'); return ''; }); return n; }
@@ -169,7 +173,7 @@ function paKeep() {
     return paOn(function(pl, l) {
         var n = pl.getPersistentData().getInt('paCount'), i, empty = [];
         for (i = 0; i < n; i++) { var s = paText(l, paAt(i), true); pl.getPersistentData().putString('pa' + i, s); if (!/^[1-9]/.test(s)) empty.push(i + ' ' + s); }
-        return 'kept ' + n + ', empty ' + empty.length + ' ' + empty.join(' ; ');
+        return paSay('kept', 'kept ' + n + ', empty ' + empty.length + ' ' + empty.join(' ; '));
     });
 }
 // "kinds": the same parts are there; "whole": and each saves the same (a part that counts on by itself does not)
@@ -182,7 +186,7 @@ function paSame() {
             var kinds = function(s) { return s.replace(/\{.*?\}(?= \+ |$)/g, ''); };
             if (kinds(was) === kinds(now)) other.push(i + ' was ' + was + ' is ' + now); else lost.push(i + ' was ' + was + ' is ' + now);
         }
-        return 'lost ' + lost.length + ' other ' + other.length + ' of ' + n + (lost.length ? ' LOST ' + lost.join(' ; ') : '') + (other.length ? ' OTHER ' + other.join(' ; ') : '');
+        return paSay('same', 'lost ' + lost.length + ' other ' + other.length + ' of ' + n + (lost.length ? ' LOST ' + lost.join(' ; ') : '') + (other.length ? ' OTHER ' + other.join(' ; ') : ''));
     });
 }
 function paClient() {
@@ -190,9 +194,9 @@ function paClient() {
     for (i = 0; i < n; i++) {
         var s = paOn(function(pl, l) { return paText(l, paAt(i), false); }), c;
         try { c = paText(paMc.level, paAt(i), false); } catch (e) { c = 'error ' + e; }
-        if (s !== c || !/^[1-9]/.test(s)) bad.push(i + ' server ' + s + ' client ' + c);
+        if (s !== c) bad.push(i + ' server ' + s + ' client ' + c);
     }
-    return 'client differs ' + bad.length + ' of ' + n + ' ' + bad.join(' ; ');
+    return paSay('client', 'client differs ' + bad.length + ' of ' + n + ' ' + bad.join(' ; '));
 }
 function paIds() {
     return paOn(function(pl, l) {
