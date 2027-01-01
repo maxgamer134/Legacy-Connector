@@ -1054,7 +1054,8 @@ Why: a stand-in that throws on a load or world-start path stops the server for e
 | Shape of the missing member | Treatment | Runtime call | What the caller sees |
 |---|---|---|---|
 | non-static, returns the receiver's class or a supertype (builder) | FLUENT | `note` | the receiver; one warning per symbol |
-| `void` (notification, listener registration, setter), unless the name starts with write/save/store/insert/extract/transfer/shrink/consume/split/give/take/drain/fill/commit/flush/serialize/encode/dump | NOOP | `noop(site)` | nothing happens; counted |
+| `void` (notification, listener registration, setter), unless it writes or reads data (next row) or its name starts with insert/extract/transfer/shrink/consume/split/grow/give/take/drain/fill (THROW) | NOOP | `noop(site)` | nothing happens; counted |
+| writes or reads data: name write/save/store/commit/flush/serialize/encode/dump or setDirty/markDirty, or `void` and given a tag, stream, buffer, file or path; returns nothing, boolean, a tag or JSON (1 January 2027) | LOST | `lost(site)` | an error line once per member and mod ("this data isn't kept", also in the report), then nothing, false, an empty tag or an empty object. It does not throw: the game catches a failure around a whole block entity, entity, chunk or player file and leaves all of it out, and around a level's saved data it catches none |
 | query: getter-like name (get/is/has/can/should/contains/find/count/size/test/...), at most 3 simple arguments, returns boolean or a number | DEFAULT | `defaulted(site)` | 0 / false |
 | query returning String | DEFAULT | `defaulted` | "" |
 | query returning Collection/List/Iterable, Set, Map (new mutable empty), Optional, Stream, Iterator | DEFAULT | `defaulted` | the empty one |

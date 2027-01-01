@@ -2,6 +2,7 @@ package org.kylebeep.legacyconnector.loader.transform;
 
 import java.util.List;
 import java.util.Set;
+import java.util.regex.Pattern;
 import org.objectweb.asm.Type;
 
 /**
@@ -13,15 +14,18 @@ import org.objectweb.asm.Type;
  *   <li>{@link Treatment#NOOP}: a void method (notification, listener registration, setter), unless its name says it moves or destroys data.</li>
  *   <li>{@link Treatment#DEFAULT}: a pure query (getter-like name, at most three simple arguments) returning boolean, a number, a String, a
  *       collection, map, Optional, stream, iterator or a nullable reference: the empty/zero/null answer.</li>
+ *   <li>{@link Treatment#LOST}: a method that writes or reads data (its name, or a void one given a tag, stream, buffer or file) and answers nothing, yes or
+ *       no, a tag or JSON: one error line per mod and member, and the call goes on with an empty answer. The game saves a chunk, a player or a level's data
+ *       as a whole, so a throw there would lose the rest of it too.</li>
  *   <li>{@link Treatment#THROW}: everything else (constructors, factories, state-changing calls that return a value, calls of a class that does
  *       not exist): a {@code SoftLinkException} naming the mod and the member, caught at the load boundary.</li>
  * </ul>
  */
 public final class SoftShape1201 {
-    public enum Treatment { FLUENT, NOOP, DEFAULT, THROW }
+    public enum Treatment { FLUENT, NOOP, DEFAULT, LOST, THROW }
 
     /** What a DEFAULT answer is made of (the instructions are emitted by the soft link). */
-    public enum Answer { ZERO, NULL, EMPTY_STRING, LIST, SET, MAP, OPTIONAL, STREAM, ITERATOR, VOID }
+    public enum Answer { ZERO, NULL, EMPTY_STRING, LIST, SET, MAP, OPTIONAL, STREAM, ITERATOR, TAG, JSON, VOID }
 
     public record Decision(Treatment treatment, Answer answer) {}
 
@@ -32,6 +36,9 @@ public final class SoftShape1201 {
     /** Name prefixes of a call whose omission loses or duplicates data: it is not given a quiet answer. */
     private static final List<String> DATA = List.of("write", "save", "store", "insert", "extract", "transfer", "shrink", "consume", "split",
             "grow", "give", "take", "drain", "fill", "commit", "flush", "serialize", "encode", "dump");
+    /** Those of them that write data: what they leave out is said, and the save they are part of goes on. */
+    private static final List<String> WRITES = List.of("write", "save", "store", "commit", "flush", "serialize", "encode", "dump");
+    private static final Pattern DATA_TYPES = Pattern.compile("Lnet/minecraft/nbt/|Ljava/io/(?:Data)?(?:Out|In)put|Ljava/io/File;|Ljava/nio/file/Path;|ByteBuf;");
     /** Name prefixes of a factory: its non-null result is used by the caller. */
     private static final List<String> FACTORY = List.of("create", "new", "make", "build", "of", "from", "copy", "parse", "register", "wrap",
             "instance", "builder", "with", "decode", "load", "open", "supply", "generate", "produce", "spawn");
@@ -51,7 +58,11 @@ public final class SoftShape1201 {
         name = withoutModPrefix(name);
         if (fluent) return new Decision(Treatment.FLUENT, Answer.VOID);
         if (!classExists || name.equals("<init>") || name.equals("<clinit>")) return new Decision(Treatment.THROW, Answer.VOID);
-        boolean data = startsWithAny(name, DATA);
+        boolean writes = startsWithAny(name, WRITES) || name.equals("setDirty") || name.equals("markDirty"), data = startsWithAny(name, DATA);
+        if (writes || !data && r.getSort() == Type.VOID && DATA_TYPES.matcher(desc).find()) {
+            Answer left = written(r);
+            if (left != null) return new Decision(Treatment.LOST, left);
+        }
         if (r.getSort() == Type.VOID) return data ? new Decision(Treatment.THROW, Answer.VOID) : new Decision(Treatment.NOOP, Answer.VOID);
         if (data || startsWithAny(name, FACTORY)) return new Decision(Treatment.THROW, Answer.VOID);
         boolean query = startsWithAny(name, QUERY) && simpleArgs(desc);
@@ -80,6 +91,17 @@ public final class SoftShape1201 {
         if (cut <= 0 || cut == name.length() - 1) return name;
         String rest = name.substring(cut + 1);
         return startsWithAny(rest, QUERY) || startsWithAny(rest, DATA) || startsWithAny(rest, FACTORY) ? rest : name;
+    }
+
+    /** The answer of a method that was to write data, null when the caller cannot go on without a real one. */
+    private static Answer written(Type result) {
+        return switch (result.getDescriptor()) {
+            case "V" -> Answer.VOID;
+            case "Z" -> Answer.ZERO;
+            case "Lnet/minecraft/nbt/CompoundTag;", "Lnet/minecraft/nbt/Tag;" -> Answer.TAG;
+            case "Lcom/google/gson/JsonObject;", "Lcom/google/gson/JsonElement;" -> Answer.JSON;
+            default -> null;
+        };
     }
 
     static Answer answerOf(String internalName) {

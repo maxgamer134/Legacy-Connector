@@ -36,11 +36,25 @@ class SoftShape1201Test {
     }
 
     @Test
-    void voidMembersAreNoOpsExceptDataMovers() {
+    void voidMembersAreNoOpsExceptThoseOfData() {
         assertEquals(Treatment.NOOP, d("addListener", "(Ljava/lang/Object;)V").treatment());
         assertEquals(Treatment.NOOP, d("onChanged", "()V").treatment());
-        assertEquals(Treatment.THROW, d("writeToNbt", "(Lnet/minecraft/nbt/CompoundTag;)V").treatment());
-        assertEquals(Treatment.THROW, d("saveAll", "()V").treatment());
+        assertEquals(Treatment.THROW, d("insert", "(Lnet/minecraft/world/item/ItemStack;)V").treatment());
+    }
+
+    /** A throw while a chunk or a player is saved loses all of it, so what is not kept is only said. */
+    @Test
+    void membersThatWriteOrReadDataSayThatItIsNotKept() {
+        String tag = "Lnet/minecraft/nbt/CompoundTag;";
+        assertEquals(new Decision(Treatment.LOST, Answer.VOID), d("writeToNbt", "(" + tag + ")V"));
+        assertEquals(new Decision(Treatment.LOST, Answer.VOID), d("saveAll", "()V"));
+        assertEquals(new Decision(Treatment.LOST, Answer.VOID), d("deserializeCaps", "(" + tag + ")V"));
+        assertEquals(new Decision(Treatment.LOST, Answer.VOID), d("toNetwork", "(Lnet/minecraft/network/FriendlyByteBuf;)V"));
+        assertEquals(new Decision(Treatment.LOST, Answer.TAG), d("saveOptional", "()" + tag));
+        assertEquals(new Decision(Treatment.LOST, Answer.JSON), d("serializeToJson", "()Lcom/google/gson/JsonElement;"));
+        assertEquals(new Decision(Treatment.LOST, Answer.ZERO), d("save", "(" + tag + ")Z"));
+        assertEquals(Treatment.THROW, d("serialize", "(Ljava/lang/Object;)Lnet/minecraft/world/item/Item;").treatment());
+        assertEquals(Treatment.THROW, SoftShape1201.decide("save", "()V", false, false, false).treatment());
     }
 
     @Test

@@ -30,6 +30,7 @@ public final class Synth {
     /** A synthesized method ran: logs the first call of each, so the log lists the stubs a modpack really uses. */
     public static void stub(String api) {
         org.kylebeep.legacyconnector.core.degraded.Ledgers.stub(api);
+        org.kylebeep.legacyconnector.core.degraded.LostData.stub(api);
         if (REPORTED.add(api)) {
             LOG.info("Legacy API {} is not implemented yet; using a default ({} distinct so far)", api, REPORTED.size());
         }
