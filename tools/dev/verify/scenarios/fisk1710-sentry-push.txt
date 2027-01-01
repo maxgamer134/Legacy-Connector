@@ -1,0 +1,225 @@
+# Sentry Mode (#151): how often is the pilot pushed out of the suit on leaving it? Ten times with the frames as they come, ten times with frames of 130 ms. Measures only:
+# the last two lines print the way the pilot went in each of the twenty (blocks, level) and the frames' length; a line with 0.00 is a missing push. LCF lines: every tick.
+mods: 1.7.10 FiskHeroes-1.7.10-2.4.0
+web: none
+failures: all
+wait 60
+expect gist\.githubusercontent\.com :: (function(){var F=Java.type('java.nio.file.Files'),p=Java.type('java.nio.file.Paths').get(Java.type('java.lang.System').getProperty('jdk.net.hosts.file')).resolveSibling('web-refused.txt');return 'refused '+F.readAllLines(p).stream().distinct().toArray().join(', ');})()
+cmd /time set noon
+cmd /gamerule doMobSpawning false
+cmd /fill -12 148 -12 12 148 12 minecraft:stone
+cmd /fill -12 149 -12 12 156 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 180 0
+wait 40
+cmd /gamemode survival
+wait 20
+expect ^ready$ :: (function(){try{lcCl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader();lcEB=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge');lcVars=lcCl.loadClass('com.fiskmods.heroes.common.data.var.Vars');lcV=function(n){return lcVars.getField(n).get(null);};lcSuitM=function(level){var it=(level.getAllEntities?level.getAllEntities():level.entitiesForRendering()).iterator();while(it.hasNext()){var m=it.next(),e=lcEB.wrap(m);if(e!=null&&e.getClass().getSimpleName()=='EntityIronMan')return m;}return null;};lcP=function(pl){var w=lcEB.wrap(pl);return 'o='+(lcV('SUIT_OPEN').get(w)?1:0)+' t='+lcV('SUIT_OPEN_TIMER').get(w)+' fly='+(lcV('FLYING').get(w)?1:0)+' worn='+(w.getEquipmentInSlot(3)!=null?1:0)+' at '+pl.getX().toFixed(2)+','+pl.getY().toFixed(2)+','+pl.getZ().toFixed(2)+' v '+pl.getDeltaMovement().x.toFixed(2)+','+pl.getDeltaMovement().z.toFixed(2);};lcS=function(level){var m=lcSuitM(level);if(m==null)return 'none';var e=lcEB.wrap(m);return 'o='+(lcV('SUIT_OPEN').get(e)?1:0)+' t='+lcV('SUIT_OPEN_TIMER').get(e)+' fly='+(lcV('FLYING').get(e)?1:0)+' hp='+m.getHealth().toFixed(1)+'/'+m.getMaxHealth()+' at '+m.getX().toFixed(2)+','+m.getY().toFixed(2)+','+m.getZ().toFixed(2);};lcOn=false;lcN=0;var P=Java.type('net.neoforged.bus.api.EventPriority');var C=Java.type('java.util.function.Consumer');var bus=Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS;bus.addListener(P.NORMAL,false,Java.type('net.neoforged.neoforge.client.event.sound.PlaySoundEvent').class,new C({accept:function(e){var s=e.getOriginalSound();if(s==null)return;var id=String(s.getLocation());if(id.indexOf('fisk')>=0)log.info('LCF sound tick '+mc.level.getGameTime()+' '+id+' x='+s.getX().toFixed(2));}}));bus.addListener(P.NORMAL,false,Java.type('net.neoforged.neoforge.client.event.ClientTickEvent$Post').class,new C({accept:function(e){if(!lcOn||mc.player==null)return;try{log.info('LCF tick '+mc.level.getGameTime()+' C['+lcP(mc.player)+'] S['+lcP(server.getPlayerList().getPlayers().get(0))+'] CS['+lcS(mc.level)+']');}catch(x){log.info('LCF err '+x);}}}));return 'ready';}catch(e){return 'err '+e;}})()
+js lcLag=0;lcWays=[];lcFrames=[];lcLast=0;Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.bus.api.EventPriority').NORMAL,false,Java.type('net.neoforged.neoforge.client.event.RenderFrameEvent$Pre').class,function(e){var n=Java.type('java.lang.System').nanoTime();if(lcLast)lcFrames.push((n-lcLast)/1e6);lcLast=n;if(lcLag)Java.type('java.lang.Thread').sleep(lcLag);});'listening'
+js lcClean=function(){var n=0;server.executeBlocking(function(){var m;while((m=lcSuitM(server.overworld()))!=null&&n<9){m.discard();n++;}});return 'cleaned '+n;};lcFrom=function(){lcA=mc.player.position();return 'from';};lcTo=function(k){var b=mc.player.position();lcWays.push(k+' '+Math.hypot(b.x-lcA.x,b.z-lcA.z).toFixed(2));return lcWays[lcWays.length-1];};lcMid=function(){var f=lcFrames.slice().sort(function(a,b){return a-b;});lcFrames=[];return f.length?f[f.length>>1].toFixed(1):'none';};'helpers'
+js lcLag=0;lcClean()
+cmd /tp @s 0.5 149 0.5 180 0
+wait 10
+expect ^equipped 4$ :: (function(){var r='none';server.executeBlocking(function(){try{var cl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader();var E=cl.loadClass('com.fiskmods.heroes.pack.HeroPackEngine');var eng=E.getField('INSTANCE').get(null);var H=cl.loadClass('com.fiskmods.heroes.common.hero.Hero');var Str=Java.type('java.lang.String');var IA=cl.loadClass('com.fiskmods.heroes.common.hero.ItemHeroArmor');var It=cl.loadClass('legacyconnector.v1_7_10.net.minecraft.item.Item');var h=H.getMethod('getHeroFromName',Str.class).invoke(null,'fiskheroes:iron_man');var create=IA.getMethod('create',It,H,Java.type('boolean').class);var p=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(server.getPlayerList().getPlayers().get(0));var k=0;for(var i=0;i<4;i++){var it=h.getItem(i);if(it==null)continue;p.setCurrentItemOrArmor(4-i,create.invoke(null,it,h,false));k++;}r='equipped '+k;}catch(e){r='err '+e;}});return r;})()
+wait 50
+js lcLag=0;lcFrames=[];lcOn=true;lcFrom()
+wait 20
+holdkey suitAbility3 1
+wait 40
+js lcOn=false;lcTo('free 1')
+js lcLag=0;lcClean()
+cmd /tp @s 0.5 149 0.5 180 0
+wait 10
+expect ^equipped 4$ :: (function(){var r='none';server.executeBlocking(function(){try{var cl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader();var E=cl.loadClass('com.fiskmods.heroes.pack.HeroPackEngine');var eng=E.getField('INSTANCE').get(null);var H=cl.loadClass('com.fiskmods.heroes.common.hero.Hero');var Str=Java.type('java.lang.String');var IA=cl.loadClass('com.fiskmods.heroes.common.hero.ItemHeroArmor');var It=cl.loadClass('legacyconnector.v1_7_10.net.minecraft.item.Item');var h=H.getMethod('getHeroFromName',Str.class).invoke(null,'fiskheroes:iron_man');var create=IA.getMethod('create',It,H,Java.type('boolean').class);var p=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(server.getPlayerList().getPlayers().get(0));var k=0;for(var i=0;i<4;i++){var it=h.getItem(i);if(it==null)continue;p.setCurrentItemOrArmor(4-i,create.invoke(null,it,h,false));k++;}r='equipped '+k;}catch(e){r='err '+e;}});return r;})()
+wait 50
+js lcLag=0;lcFrames=[];lcOn=true;lcFrom()
+wait 20
+holdkey suitAbility3 1
+wait 40
+js lcOn=false;lcTo('free 2')
+js lcLag=0;lcClean()
+cmd /tp @s 0.5 149 0.5 180 0
+wait 10
+expect ^equipped 4$ :: (function(){var r='none';server.executeBlocking(function(){try{var cl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader();var E=cl.loadClass('com.fiskmods.heroes.pack.HeroPackEngine');var eng=E.getField('INSTANCE').get(null);var H=cl.loadClass('com.fiskmods.heroes.common.hero.Hero');var Str=Java.type('java.lang.String');var IA=cl.loadClass('com.fiskmods.heroes.common.hero.ItemHeroArmor');var It=cl.loadClass('legacyconnector.v1_7_10.net.minecraft.item.Item');var h=H.getMethod('getHeroFromName',Str.class).invoke(null,'fiskheroes:iron_man');var create=IA.getMethod('create',It,H,Java.type('boolean').class);var p=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(server.getPlayerList().getPlayers().get(0));var k=0;for(var i=0;i<4;i++){var it=h.getItem(i);if(it==null)continue;p.setCurrentItemOrArmor(4-i,create.invoke(null,it,h,false));k++;}r='equipped '+k;}catch(e){r='err '+e;}});return r;})()
+wait 50
+js lcLag=0;lcFrames=[];lcOn=true;lcFrom()
+wait 20
+holdkey suitAbility3 1
+wait 40
+js lcOn=false;lcTo('free 3')
+js lcLag=0;lcClean()
+cmd /tp @s 0.5 149 0.5 180 0
+wait 10
+expect ^equipped 4$ :: (function(){var r='none';server.executeBlocking(function(){try{var cl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader();var E=cl.loadClass('com.fiskmods.heroes.pack.HeroPackEngine');var eng=E.getField('INSTANCE').get(null);var H=cl.loadClass('com.fiskmods.heroes.common.hero.Hero');var Str=Java.type('java.lang.String');var IA=cl.loadClass('com.fiskmods.heroes.common.hero.ItemHeroArmor');var It=cl.loadClass('legacyconnector.v1_7_10.net.minecraft.item.Item');var h=H.getMethod('getHeroFromName',Str.class).invoke(null,'fiskheroes:iron_man');var create=IA.getMethod('create',It,H,Java.type('boolean').class);var p=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(server.getPlayerList().getPlayers().get(0));var k=0;for(var i=0;i<4;i++){var it=h.getItem(i);if(it==null)continue;p.setCurrentItemOrArmor(4-i,create.invoke(null,it,h,false));k++;}r='equipped '+k;}catch(e){r='err '+e;}});return r;})()
+wait 50
+js lcLag=0;lcFrames=[];lcOn=true;lcFrom()
+wait 20
+holdkey suitAbility3 1
+wait 40
+js lcOn=false;lcTo('free 4')
+js lcLag=0;lcClean()
+cmd /tp @s 0.5 149 0.5 180 0
+wait 10
+expect ^equipped 4$ :: (function(){var r='none';server.executeBlocking(function(){try{var cl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader();var E=cl.loadClass('com.fiskmods.heroes.pack.HeroPackEngine');var eng=E.getField('INSTANCE').get(null);var H=cl.loadClass('com.fiskmods.heroes.common.hero.Hero');var Str=Java.type('java.lang.String');var IA=cl.loadClass('com.fiskmods.heroes.common.hero.ItemHeroArmor');var It=cl.loadClass('legacyconnector.v1_7_10.net.minecraft.item.Item');var h=H.getMethod('getHeroFromName',Str.class).invoke(null,'fiskheroes:iron_man');var create=IA.getMethod('create',It,H,Java.type('boolean').class);var p=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(server.getPlayerList().getPlayers().get(0));var k=0;for(var i=0;i<4;i++){var it=h.getItem(i);if(it==null)continue;p.setCurrentItemOrArmor(4-i,create.invoke(null,it,h,false));k++;}r='equipped '+k;}catch(e){r='err '+e;}});return r;})()
+wait 50
+js lcLag=0;lcFrames=[];lcOn=true;lcFrom()
+wait 20
+holdkey suitAbility3 1
+wait 40
+js lcOn=false;lcTo('free 5')
+js lcLag=0;lcClean()
+cmd /tp @s 0.5 149 0.5 180 0
+wait 10
+expect ^equipped 4$ :: (function(){var r='none';server.executeBlocking(function(){try{var cl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader();var E=cl.loadClass('com.fiskmods.heroes.pack.HeroPackEngine');var eng=E.getField('INSTANCE').get(null);var H=cl.loadClass('com.fiskmods.heroes.common.hero.Hero');var Str=Java.type('java.lang.String');var IA=cl.loadClass('com.fiskmods.heroes.common.hero.ItemHeroArmor');var It=cl.loadClass('legacyconnector.v1_7_10.net.minecraft.item.Item');var h=H.getMethod('getHeroFromName',Str.class).invoke(null,'fiskheroes:iron_man');var create=IA.getMethod('create',It,H,Java.type('boolean').class);var p=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(server.getPlayerList().getPlayers().get(0));var k=0;for(var i=0;i<4;i++){var it=h.getItem(i);if(it==null)continue;p.setCurrentItemOrArmor(4-i,create.invoke(null,it,h,false));k++;}r='equipped '+k;}catch(e){r='err '+e;}});return r;})()
+wait 50
+js lcLag=0;lcFrames=[];lcOn=true;lcFrom()
+wait 20
+holdkey suitAbility3 1
+wait 40
+js lcOn=false;lcTo('free 6')
+js lcLag=0;lcClean()
+cmd /tp @s 0.5 149 0.5 180 0
+wait 10
+expect ^equipped 4$ :: (function(){var r='none';server.executeBlocking(function(){try{var cl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader();var E=cl.loadClass('com.fiskmods.heroes.pack.HeroPackEngine');var eng=E.getField('INSTANCE').get(null);var H=cl.loadClass('com.fiskmods.heroes.common.hero.Hero');var Str=Java.type('java.lang.String');var IA=cl.loadClass('com.fiskmods.heroes.common.hero.ItemHeroArmor');var It=cl.loadClass('legacyconnector.v1_7_10.net.minecraft.item.Item');var h=H.getMethod('getHeroFromName',Str.class).invoke(null,'fiskheroes:iron_man');var create=IA.getMethod('create',It,H,Java.type('boolean').class);var p=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(server.getPlayerList().getPlayers().get(0));var k=0;for(var i=0;i<4;i++){var it=h.getItem(i);if(it==null)continue;p.setCurrentItemOrArmor(4-i,create.invoke(null,it,h,false));k++;}r='equipped '+k;}catch(e){r='err '+e;}});return r;})()
+wait 50
+js lcLag=0;lcFrames=[];lcOn=true;lcFrom()
+wait 20
+holdkey suitAbility3 1
+wait 40
+js lcOn=false;lcTo('free 7')
+js lcLag=0;lcClean()
+cmd /tp @s 0.5 149 0.5 180 0
+wait 10
+expect ^equipped 4$ :: (function(){var r='none';server.executeBlocking(function(){try{var cl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader();var E=cl.loadClass('com.fiskmods.heroes.pack.HeroPackEngine');var eng=E.getField('INSTANCE').get(null);var H=cl.loadClass('com.fiskmods.heroes.common.hero.Hero');var Str=Java.type('java.lang.String');var IA=cl.loadClass('com.fiskmods.heroes.common.hero.ItemHeroArmor');var It=cl.loadClass('legacyconnector.v1_7_10.net.minecraft.item.Item');var h=H.getMethod('getHeroFromName',Str.class).invoke(null,'fiskheroes:iron_man');var create=IA.getMethod('create',It,H,Java.type('boolean').class);var p=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(server.getPlayerList().getPlayers().get(0));var k=0;for(var i=0;i<4;i++){var it=h.getItem(i);if(it==null)continue;p.setCurrentItemOrArmor(4-i,create.invoke(null,it,h,false));k++;}r='equipped '+k;}catch(e){r='err '+e;}});return r;})()
+wait 50
+js lcLag=0;lcFrames=[];lcOn=true;lcFrom()
+wait 20
+holdkey suitAbility3 1
+wait 40
+js lcOn=false;lcTo('free 8')
+js lcLag=0;lcClean()
+cmd /tp @s 0.5 149 0.5 180 0
+wait 10
+expect ^equipped 4$ :: (function(){var r='none';server.executeBlocking(function(){try{var cl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader();var E=cl.loadClass('com.fiskmods.heroes.pack.HeroPackEngine');var eng=E.getField('INSTANCE').get(null);var H=cl.loadClass('com.fiskmods.heroes.common.hero.Hero');var Str=Java.type('java.lang.String');var IA=cl.loadClass('com.fiskmods.heroes.common.hero.ItemHeroArmor');var It=cl.loadClass('legacyconnector.v1_7_10.net.minecraft.item.Item');var h=H.getMethod('getHeroFromName',Str.class).invoke(null,'fiskheroes:iron_man');var create=IA.getMethod('create',It,H,Java.type('boolean').class);var p=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(server.getPlayerList().getPlayers().get(0));var k=0;for(var i=0;i<4;i++){var it=h.getItem(i);if(it==null)continue;p.setCurrentItemOrArmor(4-i,create.invoke(null,it,h,false));k++;}r='equipped '+k;}catch(e){r='err '+e;}});return r;})()
+wait 50
+js lcLag=0;lcFrames=[];lcOn=true;lcFrom()
+wait 20
+holdkey suitAbility3 1
+wait 40
+js lcOn=false;lcTo('free 9')
+js lcLag=0;lcClean()
+cmd /tp @s 0.5 149 0.5 180 0
+wait 10
+expect ^equipped 4$ :: (function(){var r='none';server.executeBlocking(function(){try{var cl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader();var E=cl.loadClass('com.fiskmods.heroes.pack.HeroPackEngine');var eng=E.getField('INSTANCE').get(null);var H=cl.loadClass('com.fiskmods.heroes.common.hero.Hero');var Str=Java.type('java.lang.String');var IA=cl.loadClass('com.fiskmods.heroes.common.hero.ItemHeroArmor');var It=cl.loadClass('legacyconnector.v1_7_10.net.minecraft.item.Item');var h=H.getMethod('getHeroFromName',Str.class).invoke(null,'fiskheroes:iron_man');var create=IA.getMethod('create',It,H,Java.type('boolean').class);var p=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(server.getPlayerList().getPlayers().get(0));var k=0;for(var i=0;i<4;i++){var it=h.getItem(i);if(it==null)continue;p.setCurrentItemOrArmor(4-i,create.invoke(null,it,h,false));k++;}r='equipped '+k;}catch(e){r='err '+e;}});return r;})()
+wait 50
+js lcLag=0;lcFrames=[];lcOn=true;lcFrom()
+wait 20
+holdkey suitAbility3 1
+wait 40
+js lcOn=false;lcTo('free 10')
+js 'frames free ms '+lcMid()
+js lcLag=0;'ways free '+lcWays.filter(function(w){return w.indexOf('free')==0;}).join(', ')
+shot push-free
+js lcLag=0;lcClean()
+cmd /tp @s 0.5 149 0.5 180 0
+wait 10
+expect ^equipped 4$ :: (function(){var r='none';server.executeBlocking(function(){try{var cl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader();var E=cl.loadClass('com.fiskmods.heroes.pack.HeroPackEngine');var eng=E.getField('INSTANCE').get(null);var H=cl.loadClass('com.fiskmods.heroes.common.hero.Hero');var Str=Java.type('java.lang.String');var IA=cl.loadClass('com.fiskmods.heroes.common.hero.ItemHeroArmor');var It=cl.loadClass('legacyconnector.v1_7_10.net.minecraft.item.Item');var h=H.getMethod('getHeroFromName',Str.class).invoke(null,'fiskheroes:iron_man');var create=IA.getMethod('create',It,H,Java.type('boolean').class);var p=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(server.getPlayerList().getPlayers().get(0));var k=0;for(var i=0;i<4;i++){var it=h.getItem(i);if(it==null)continue;p.setCurrentItemOrArmor(4-i,create.invoke(null,it,h,false));k++;}r='equipped '+k;}catch(e){r='err '+e;}});return r;})()
+wait 50
+js lcLag=130;lcFrames=[];lcOn=true;lcFrom()
+wait 20
+holdkey suitAbility3 1
+wait 40
+js lcOn=false;lcTo('long 1')
+js lcLag=0;lcClean()
+cmd /tp @s 0.5 149 0.5 180 0
+wait 10
+expect ^equipped 4$ :: (function(){var r='none';server.executeBlocking(function(){try{var cl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader();var E=cl.loadClass('com.fiskmods.heroes.pack.HeroPackEngine');var eng=E.getField('INSTANCE').get(null);var H=cl.loadClass('com.fiskmods.heroes.common.hero.Hero');var Str=Java.type('java.lang.String');var IA=cl.loadClass('com.fiskmods.heroes.common.hero.ItemHeroArmor');var It=cl.loadClass('legacyconnector.v1_7_10.net.minecraft.item.Item');var h=H.getMethod('getHeroFromName',Str.class).invoke(null,'fiskheroes:iron_man');var create=IA.getMethod('create',It,H,Java.type('boolean').class);var p=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(server.getPlayerList().getPlayers().get(0));var k=0;for(var i=0;i<4;i++){var it=h.getItem(i);if(it==null)continue;p.setCurrentItemOrArmor(4-i,create.invoke(null,it,h,false));k++;}r='equipped '+k;}catch(e){r='err '+e;}});return r;})()
+wait 50
+js lcLag=130;lcFrames=[];lcOn=true;lcFrom()
+wait 20
+holdkey suitAbility3 1
+wait 40
+js lcOn=false;lcTo('long 2')
+js lcLag=0;lcClean()
+cmd /tp @s 0.5 149 0.5 180 0
+wait 10
+expect ^equipped 4$ :: (function(){var r='none';server.executeBlocking(function(){try{var cl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader();var E=cl.loadClass('com.fiskmods.heroes.pack.HeroPackEngine');var eng=E.getField('INSTANCE').get(null);var H=cl.loadClass('com.fiskmods.heroes.common.hero.Hero');var Str=Java.type('java.lang.String');var IA=cl.loadClass('com.fiskmods.heroes.common.hero.ItemHeroArmor');var It=cl.loadClass('legacyconnector.v1_7_10.net.minecraft.item.Item');var h=H.getMethod('getHeroFromName',Str.class).invoke(null,'fiskheroes:iron_man');var create=IA.getMethod('create',It,H,Java.type('boolean').class);var p=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(server.getPlayerList().getPlayers().get(0));var k=0;for(var i=0;i<4;i++){var it=h.getItem(i);if(it==null)continue;p.setCurrentItemOrArmor(4-i,create.invoke(null,it,h,false));k++;}r='equipped '+k;}catch(e){r='err '+e;}});return r;})()
+wait 50
+js lcLag=130;lcFrames=[];lcOn=true;lcFrom()
+wait 20
+holdkey suitAbility3 1
+wait 40
+js lcOn=false;lcTo('long 3')
+js lcLag=0;lcClean()
+cmd /tp @s 0.5 149 0.5 180 0
+wait 10
+expect ^equipped 4$ :: (function(){var r='none';server.executeBlocking(function(){try{var cl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader();var E=cl.loadClass('com.fiskmods.heroes.pack.HeroPackEngine');var eng=E.getField('INSTANCE').get(null);var H=cl.loadClass('com.fiskmods.heroes.common.hero.Hero');var Str=Java.type('java.lang.String');var IA=cl.loadClass('com.fiskmods.heroes.common.hero.ItemHeroArmor');var It=cl.loadClass('legacyconnector.v1_7_10.net.minecraft.item.Item');var h=H.getMethod('getHeroFromName',Str.class).invoke(null,'fiskheroes:iron_man');var create=IA.getMethod('create',It,H,Java.type('boolean').class);var p=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(server.getPlayerList().getPlayers().get(0));var k=0;for(var i=0;i<4;i++){var it=h.getItem(i);if(it==null)continue;p.setCurrentItemOrArmor(4-i,create.invoke(null,it,h,false));k++;}r='equipped '+k;}catch(e){r='err '+e;}});return r;})()
+wait 50
+js lcLag=130;lcFrames=[];lcOn=true;lcFrom()
+wait 20
+holdkey suitAbility3 1
+wait 40
+js lcOn=false;lcTo('long 4')
+js lcLag=0;lcClean()
+cmd /tp @s 0.5 149 0.5 180 0
+wait 10
+expect ^equipped 4$ :: (function(){var r='none';server.executeBlocking(function(){try{var cl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader();var E=cl.loadClass('com.fiskmods.heroes.pack.HeroPackEngine');var eng=E.getField('INSTANCE').get(null);var H=cl.loadClass('com.fiskmods.heroes.common.hero.Hero');var Str=Java.type('java.lang.String');var IA=cl.loadClass('com.fiskmods.heroes.common.hero.ItemHeroArmor');var It=cl.loadClass('legacyconnector.v1_7_10.net.minecraft.item.Item');var h=H.getMethod('getHeroFromName',Str.class).invoke(null,'fiskheroes:iron_man');var create=IA.getMethod('create',It,H,Java.type('boolean').class);var p=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(server.getPlayerList().getPlayers().get(0));var k=0;for(var i=0;i<4;i++){var it=h.getItem(i);if(it==null)continue;p.setCurrentItemOrArmor(4-i,create.invoke(null,it,h,false));k++;}r='equipped '+k;}catch(e){r='err '+e;}});return r;})()
+wait 50
+js lcLag=130;lcFrames=[];lcOn=true;lcFrom()
+wait 20
+holdkey suitAbility3 1
+wait 40
+js lcOn=false;lcTo('long 5')
+js lcLag=0;lcClean()
+cmd /tp @s 0.5 149 0.5 180 0
+wait 10
+expect ^equipped 4$ :: (function(){var r='none';server.executeBlocking(function(){try{var cl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader();var E=cl.loadClass('com.fiskmods.heroes.pack.HeroPackEngine');var eng=E.getField('INSTANCE').get(null);var H=cl.loadClass('com.fiskmods.heroes.common.hero.Hero');var Str=Java.type('java.lang.String');var IA=cl.loadClass('com.fiskmods.heroes.common.hero.ItemHeroArmor');var It=cl.loadClass('legacyconnector.v1_7_10.net.minecraft.item.Item');var h=H.getMethod('getHeroFromName',Str.class).invoke(null,'fiskheroes:iron_man');var create=IA.getMethod('create',It,H,Java.type('boolean').class);var p=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(server.getPlayerList().getPlayers().get(0));var k=0;for(var i=0;i<4;i++){var it=h.getItem(i);if(it==null)continue;p.setCurrentItemOrArmor(4-i,create.invoke(null,it,h,false));k++;}r='equipped '+k;}catch(e){r='err '+e;}});return r;})()
+wait 50
+js lcLag=130;lcFrames=[];lcOn=true;lcFrom()
+wait 20
+holdkey suitAbility3 1
+wait 40
+js lcOn=false;lcTo('long 6')
+js lcLag=0;lcClean()
+cmd /tp @s 0.5 149 0.5 180 0
+wait 10
+expect ^equipped 4$ :: (function(){var r='none';server.executeBlocking(function(){try{var cl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader();var E=cl.loadClass('com.fiskmods.heroes.pack.HeroPackEngine');var eng=E.getField('INSTANCE').get(null);var H=cl.loadClass('com.fiskmods.heroes.common.hero.Hero');var Str=Java.type('java.lang.String');var IA=cl.loadClass('com.fiskmods.heroes.common.hero.ItemHeroArmor');var It=cl.loadClass('legacyconnector.v1_7_10.net.minecraft.item.Item');var h=H.getMethod('getHeroFromName',Str.class).invoke(null,'fiskheroes:iron_man');var create=IA.getMethod('create',It,H,Java.type('boolean').class);var p=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(server.getPlayerList().getPlayers().get(0));var k=0;for(var i=0;i<4;i++){var it=h.getItem(i);if(it==null)continue;p.setCurrentItemOrArmor(4-i,create.invoke(null,it,h,false));k++;}r='equipped '+k;}catch(e){r='err '+e;}});return r;})()
+wait 50
+js lcLag=130;lcFrames=[];lcOn=true;lcFrom()
+wait 20
+holdkey suitAbility3 1
+wait 40
+js lcOn=false;lcTo('long 7')
+js lcLag=0;lcClean()
+cmd /tp @s 0.5 149 0.5 180 0
+wait 10
+expect ^equipped 4$ :: (function(){var r='none';server.executeBlocking(function(){try{var cl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader();var E=cl.loadClass('com.fiskmods.heroes.pack.HeroPackEngine');var eng=E.getField('INSTANCE').get(null);var H=cl.loadClass('com.fiskmods.heroes.common.hero.Hero');var Str=Java.type('java.lang.String');var IA=cl.loadClass('com.fiskmods.heroes.common.hero.ItemHeroArmor');var It=cl.loadClass('legacyconnector.v1_7_10.net.minecraft.item.Item');var h=H.getMethod('getHeroFromName',Str.class).invoke(null,'fiskheroes:iron_man');var create=IA.getMethod('create',It,H,Java.type('boolean').class);var p=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(server.getPlayerList().getPlayers().get(0));var k=0;for(var i=0;i<4;i++){var it=h.getItem(i);if(it==null)continue;p.setCurrentItemOrArmor(4-i,create.invoke(null,it,h,false));k++;}r='equipped '+k;}catch(e){r='err '+e;}});return r;})()
+wait 50
+js lcLag=130;lcFrames=[];lcOn=true;lcFrom()
+wait 20
+holdkey suitAbility3 1
+wait 40
+js lcOn=false;lcTo('long 8')
+js lcLag=0;lcClean()
+cmd /tp @s 0.5 149 0.5 180 0
+wait 10
+expect ^equipped 4$ :: (function(){var r='none';server.executeBlocking(function(){try{var cl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader();var E=cl.loadClass('com.fiskmods.heroes.pack.HeroPackEngine');var eng=E.getField('INSTANCE').get(null);var H=cl.loadClass('com.fiskmods.heroes.common.hero.Hero');var Str=Java.type('java.lang.String');var IA=cl.loadClass('com.fiskmods.heroes.common.hero.ItemHeroArmor');var It=cl.loadClass('legacyconnector.v1_7_10.net.minecraft.item.Item');var h=H.getMethod('getHeroFromName',Str.class).invoke(null,'fiskheroes:iron_man');var create=IA.getMethod('create',It,H,Java.type('boolean').class);var p=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(server.getPlayerList().getPlayers().get(0));var k=0;for(var i=0;i<4;i++){var it=h.getItem(i);if(it==null)continue;p.setCurrentItemOrArmor(4-i,create.invoke(null,it,h,false));k++;}r='equipped '+k;}catch(e){r='err '+e;}});return r;})()
+wait 50
+js lcLag=130;lcFrames=[];lcOn=true;lcFrom()
+wait 20
+holdkey suitAbility3 1
+wait 40
+js lcOn=false;lcTo('long 9')
+js lcLag=0;lcClean()
+cmd /tp @s 0.5 149 0.5 180 0
+wait 10
+expect ^equipped 4$ :: (function(){var r='none';server.executeBlocking(function(){try{var cl=Java.type('legacyconnector.v1_7_10.net.minecraft.client.Minecraft').class.getClassLoader();var E=cl.loadClass('com.fiskmods.heroes.pack.HeroPackEngine');var eng=E.getField('INSTANCE').get(null);var H=cl.loadClass('com.fiskmods.heroes.common.hero.Hero');var Str=Java.type('java.lang.String');var IA=cl.loadClass('com.fiskmods.heroes.common.hero.ItemHeroArmor');var It=cl.loadClass('legacyconnector.v1_7_10.net.minecraft.item.Item');var h=H.getMethod('getHeroFromName',Str.class).invoke(null,'fiskheroes:iron_man');var create=IA.getMethod('create',It,H,Java.type('boolean').class);var p=Java.type('org.kylebeep.legacyconnector.v1_7_10.bridge.EntityBridge').wrap(server.getPlayerList().getPlayers().get(0));var k=0;for(var i=0;i<4;i++){var it=h.getItem(i);if(it==null)continue;p.setCurrentItemOrArmor(4-i,create.invoke(null,it,h,false));k++;}r='equipped '+k;}catch(e){r='err '+e;}});return r;})()
+wait 50
+js lcLag=130;lcFrames=[];lcOn=true;lcFrom()
+wait 20
+holdkey suitAbility3 1
+wait 40
+js lcOn=false;lcTo('long 10')
+js 'frames long ms '+lcMid()
+js lcLag=0;'ways long '+lcWays.filter(function(w){return w.indexOf('long')==0;}).join(', ')
+shot push-long
+expect ^counted 20$ :: 'counted '+lcWays.length
