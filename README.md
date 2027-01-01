@@ -234,6 +234,7 @@ They are different tools. These summaries come from their own project pages, so 
 - **This needs the original Minecraft 1.7.10 client jar**, which Legacy Connector does not ship.
   - It is found when 1.7.10 is installed in your launcher, and otherwise downloaded once from Mojang (`coremods.vanillaJar`, `coremods.downloadVanilla`).
   - Without it, the mods still load, without their hooks.
+  - The old enchantment glint picture, which mods colour for force fields and the like, is read from the same jar.
 - **Coremods of other versions** (1.12.2: AppleCore, Quark, Charm, RandomThings; 1.6.4, 1.5.2, 1.4.7) are read the same way against their own client jar. 1.12.2 has places for many hooks, the older versions for few.
 
 Details: [Coremods](docs/wiki/Coremods.md).
