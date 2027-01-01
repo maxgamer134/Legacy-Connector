@@ -1,0 +1,6 @@
+{"suite": "te-net2-1201-none",
+ "jars": [
+  {"line": ["1.20.1", "iceandfire-2.1.13-1.20.1-beta-5"], "file": "iceandfire-2.1.13-1.20.1-beta-5.jar", "project": "LVnvHVBp", "version": "EzN8KQYF", "size": 21854126, "sha1": "7e828cbb046ca3d622e92c68f956bd1c0155dc6f", "sha512": "9e3559efccfb898a1f96c16910c07d26bafa730603a335db04df5a1ef511bd2e60b6bbb788c12aa80b12c8ffd8228e7eddf840f90f356577bfd0e439e24eb4f1", "url": "https://cdn.modrinth.com/data/LVnvHVBp/versions/EzN8KQYF/iceandfire-2.1.13-1.20.1-beta-5.jar"},
+  {"line": ["1.20.1", "citadel-2.6.3-1.20.1"], "file": "citadel-2.6.3-1.20.1.jar", "project": "jJfV67b1", "version": "lTAAe4sZ", "size": 3185275, "sha1": "fb0b1fa96ce28e4be77b38ad95d83c3da7ec8316", "sha512": "42e3fa0ddefb1ebdbba4242d81caede834cd0bbd96e4e90b12b2157a5b07c68b625f64046de1f9e1ad4d6056d3536e17207be5f4b24960582052d713b13f22c0", "url": "https://cdn.modrinth.com/data/jJfV67b1/versions/lTAAe4sZ/citadel-2.6.3-1.20.1.jar"}
+ ],
+ "missing": []}

@@ -1,0 +1,19 @@
+# Mods that ask a server for a line of text, our own stand-in answering: 1.7.10
+failures: all
+serve: https raw.githubusercontent.com /JameH2/Hbm-s-Nuclear-Tech-GIT/space-travel-twopointfive/src/main/java/com/hbm/lib/RefStrings.java public static final String VERSION = "scene-9";
+serve: https gist.githubusercontent.com /HbmMods/a1cad71d00b6915945a43961d0037a43/raw/soyuz_holo Scene test capsule
+date: 2026-05-12 12:00:00
+mods: 1.7.10 RX-RNTM-[3.3_X1000]
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/te-dates.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/te-census.js").normalize().toAbsolutePath())); "loaded"
+expect ^false$ :: server.tickRateManager().isFrozen()
+js TE.chat(/./)
+expect within 30 ^CALLS.*raw\.githubusercontent\.com :: (function(){var F=Java.type("java.nio.file.Files"),f=mc.gameDirectory.toPath().resolve("played/calls.txt");return "CALLS "+(F.exists(f)?String(F.readAllLines(f)):"none");})()
+expect ^newVersion=true$ :: (function(){var c=R.type("com.hbm.handler.HTTPHandler"),f=c.class.getDeclaredField("newVersion");f.setAccessible(true);return "newVersion="+f.get(null);})()
+expect ^versionNumber=scene-9$ :: (function(){var c=R.type("com.hbm.handler.HTTPHandler"),f=c.class.getDeclaredField("versionNumber");f.setAccessible(true);return "versionNumber="+f.get(null);})()
+expect ^capsule=\[?Scene test capsule\]?$ :: (function(){var c=R.type("com.hbm.handler.HTTPHandler"),f=c.class.getDeclaredField("capsule");f.setAccessible(true);return "capsule="+f.get(null);})()
+expect scene-9 :: TE.chat(/scene-9/)
+logabsent could not be downloaded
+logabsent running the layer
+logabsent Legacy mod .* failed during

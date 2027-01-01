@@ -1,0 +1,7 @@
+{"suite": "te-net2-1122a-answers",
+ "jars": [
+  {"line": ["1.12.2", "hbm-1.8.4a-G"], "file": "hbm-1.8.4a-G.jar", "project": "hYZIcnjM", "version": "ItIY46N2", "size": 75325215, "sha1": "15cde2c9e3c567ddeb728b0287ef3339250a1698", "sha512": "e9c480c203dfa26d8088c6d86b829084d9ce25da11d95cf6d658118248428a72a0ca425a13bd0f9c2ecec3b5549b885cff5057b8df827bb11e9e88e8eaa1eed5", "url": "https://cdn.modrinth.com/data/hYZIcnjM/versions/ItIY46N2/hbm-1.8.4a-G.jar"},
+  {"line": ["1.12.2", "iceandfire-1.9.1-1.12.2"], "file": "iceandfire-1.9.1-1.12.2.jar", "project": "LVnvHVBp", "version": "737XMmok", "size": 20467820, "sha1": "4bf427fe3dcf8b7c30ce64ca1b61550037ff60ec", "sha512": "ce67f6dd5a5539a58075a9007bb88bdfa7c1e74ddeeb2dbca329c5f2df6e68b776949ab67bbeb61a0b109fea30710d4b0efd83001c9450f8488f1acd60961845", "url": "https://cdn.modrinth.com/data/LVnvHVBp/versions/737XMmok/iceandfire-1.9.1-1.12.2.jar"},
+  {"line": ["1.12.2", "llibrary-1.7.20-1.12.2"], "file": "llibrary-1.7.20-1.12.2.jar", "project": "curseforge", "version": "3116493", "size": 884550, "sha1": "fba97f9dbe750f17904c00db8ff58291595106b8", "sha512": "cb7d572f0ad4b3140ca03c65b1d1d76e55c876d11bde1ffb1d278ecfbaa22d4dda96773f2810a9a2670304b98484346b291cb92bbb451ec0ee2595a1243ee6f7", "url": "https://mediafilez.forgecdn.net/files/3116/493/llibrary-1.7.20-1.12.2.jar"}
+ ],
+ "missing": []}

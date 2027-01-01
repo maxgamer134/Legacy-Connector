@@ -1,0 +1,20 @@
+# Mods that ask a server for a line of text, our own stand-in saying 404: 1.16.5
+failures: all
+serve: https raw.githubusercontent.com /none -
+date: 2026-05-12 12:00:00
+mods: 1.16.5 iceandfire-2.1.12-1.16.5-patch-1
+mods: 1.16.5 citadel-1.8.1-1.16.5
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/te-dates.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/te-census.js").normalize().toAbsolutePath())); "loaded"
+expect ^false$ :: server.tickRateManager().isFrozen()
+js TE.chat(/./)
+expect within 30 ^CALLS.*raw\.githubusercontent\.com :: (function(){var F=Java.type("java.nio.file.Files"),f=mc.gameDirectory.toPath().resolve("played/calls.txt");return "CALLS "+(F.exists(f)?String(F.readAllLines(f)):"none");})()
+js CE.title()
+wait 20
+expect IceAndFireMainMenu(?!.*Scene test splash).*$ :: CE.splash()
+shot net2-1165-none
+js CE.close()
+logabsent could not be downloaded
+logabsent running the layer
+logabsent Legacy mod .* failed during

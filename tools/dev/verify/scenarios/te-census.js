@@ -94,6 +94,13 @@ var CE = (function () {
             return "TITLE " + g.getClass().getName() + " " + a.join(" ; ");
         });
     }
+    /** The open screen and its splash line: a read only look. */
+    function splash() {
+        var s = mc.screen, g = s && s.legacy ? s.legacy() : s, v = "";
+        if (g === null) return "NO SCREEN";
+        for (var c = g.getClass(); c !== null; c = c.getSuperclass()) { var f = c.getDeclaredFields(); for (var i = 0; i < f.length; i++) if (String(f[i].getName()) === "splashText") { f[i].setAccessible(true); if (!v) v = String(f[i].get(g)); } }
+        return "SCREEN " + g.getClass().getName() + " " + v;
+    }
     function close() { return R.client(function () { mc.setScreen(null); return "closed"; }); }
     /** What can be made: result and number of ways, per kind of recipe. */
     function recipes() {
@@ -282,5 +289,5 @@ var CE = (function () {
         return r;
     }
     function find(re) { return "FOUND " + out.filter(function (l) { return re.test(l); }).map(function (l) { return l.replace(/\t/g, " ~ ").substring(0, 300); }).slice(0, 12).join(" || "); }
-    return { start: start, changed: changed, title: title, close: close, show: show, pages: function () { return pages; }, done: function () { return "CENSUS " + state; }, find: find, dates: dates, lines: function () { return out; } };
+    return { start: start, changed: changed, title: title, close: close, splash: splash, show: show, pages: function () { return pages; }, done: function () { return "CENSUS " + state; }, find: find, dates: dates, lines: function () { return out; } };
 })();

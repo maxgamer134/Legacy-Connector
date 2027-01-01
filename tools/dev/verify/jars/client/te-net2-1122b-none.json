@@ -1,0 +1,7 @@
+{"suite": "te-net2-1122b-none",
+ "jars": [
+  {"line": ["1.12.2", "lost-aether-content-1.12.2-1.0.2"], "file": "lost-aether-content-1.12.2-1.0.2.jar", "project": "lr2r2Dpz", "version": "fRz8xo9z", "size": 1057219, "sha1": "7afd5c89092db20080f5e11a3cbae0511bdabbb9", "sha512": "0a9558e19ebca24463732aa45ea59eaf03aa891584409ffe7bf82249863bc69cf7f67a3e7c98e62389021d74f5712aa7c1aa0d1d379b376b0bf45c8a3c655578", "url": "https://cdn.modrinth.com/data/lr2r2Dpz/versions/fRz8xo9z/lost-aether-content-1.12.2-1.0.2.jar"},
+  {"line": ["1.12.2", "pneumaticcraft-repressurized-1.12.2-0.11.1-361"], "file": "pneumaticcraft-repressurized-1.12.2-0.11.1-361.jar", "project": "curseforge", "version": "2718090", "size": 9404312, "sha1": "4bb95be5484030e736f246608c1a2e8e588eb103", "sha512": "88a36c1ffa2b94d122f5647ebeb2cae48f8b4685c50cc244455823e68eeb971690f5585f46fc1ff91e7ff9ce3226da076c8aba2115543f9701aa91955c43457c", "url": "https://mediafilez.forgecdn.net/files/2718/90/pneumaticcraft-repressurized-1.12.2-0.11.1-361.jar"},
+  {"line": ["1.12.2", "aether-1.12.2-v1.5.4.1"], "file": "aether-1.12.2-v1.5.4.1.jar", "project": "YhmgMVyu", "version": "y1tzlBx9", "size": 14740706, "sha1": "22509d36e97a0d5c180fa7481609dce600068283", "sha512": "7ed32d92b0959cbfaf4d088c736591b14a1facfef78b7f553a7426a9103a4820a49776e97e67b3a13431928a97f0b6d20f842b9890726e24d5603ee73084cd19", "url": "https://cdn.modrinth.com/data/YhmgMVyu/versions/y1tzlBx9/aether-1.12.2-v1.5.4.1.jar"}
+ ],
+ "missing": []}

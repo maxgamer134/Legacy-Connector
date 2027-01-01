@@ -1,0 +1,27 @@
+# Mods that ask a server for a line of text, our own stand-in answering: 1.12.2
+failures: all
+serve: https raw.githubusercontent.com /Alex-the-666/Ice_and_Fire/1.8.4-1.12.2/src/main/resources/assets/iceandfire/splashes.txt Scene test splash
+serve: https raw.githubusercontent.com /TheOriginalGolem/Hbm-s-Nuclear-Tech-GIT/Custom-1.12.2/src/main/java/com/hbm/lib/RefStrings.java public static final String VERSION = "scene-9";
+serve: https gist.githubusercontent.com /HbmMods/a1cad71d00b6915945a43961d0037a43/raw/soyuz_holo Scene test capsule
+date: 2026-05-12 12:00:00
+mods: 1.12.2 hbm-1.8.4a-G
+mods: 1.12.2 iceandfire-1.9.1-1.12.2
+mods: 1.12.2 llibrary-1.7.20-1.12.2
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/te-dates.js").normalize().toAbsolutePath())); "loaded"
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/te-census.js").normalize().toAbsolutePath())); "loaded"
+expect ^false$ :: server.tickRateManager().isFrozen()
+js TE.chat(/./)
+expect within 30 ^CALLS.*raw\.githubusercontent\.com :: (function(){var F=Java.type("java.nio.file.Files"),f=mc.gameDirectory.toPath().resolve("played/calls.txt");return "CALLS "+(F.exists(f)?String(F.readAllLines(f)):"none");})()
+expect ^newVersion=true$ :: (function(){var c=R.type("com.hbm.handler.HTTPHandler"),f=c.class.getDeclaredField("newVersion");f.setAccessible(true);return "newVersion="+f.get(null);})()
+expect ^versionNumber=scene-9$ :: (function(){var c=R.type("com.hbm.handler.HTTPHandler"),f=c.class.getDeclaredField("versionNumber");f.setAccessible(true);return "versionNumber="+f.get(null);})()
+expect ^capsule=\[?Scene test capsule\]?$ :: (function(){var c=R.type("com.hbm.handler.HTTPHandler"),f=c.class.getDeclaredField("capsule");f.setAccessible(true);return "capsule="+f.get(null);})()
+expect scene-9 :: TE.chat(/scene-9/)
+js CE.title()
+wait 20
+expect IceAndFireMainMenu.*Scene test splash$ :: CE.splash()
+shot net2-1122a-answers
+js CE.close()
+logabsent could not be downloaded
+logabsent running the layer
+logabsent Legacy mod .* failed during
