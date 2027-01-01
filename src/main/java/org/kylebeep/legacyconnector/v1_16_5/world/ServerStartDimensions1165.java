@@ -33,7 +33,8 @@ import org.kylebeep.legacyconnector.v1_20_1.migrate.MixedIn1201;
  * Dimension types and dimensions mods of 1.16.5 to 1.18.1 register when the server starts ({@link CodeDimensions}' source for mixins of {@code
  * MinecraftServer.loadLevel}, see {@link ServerStart1165}). The mods' handlers get registries that take both: the game's dimension types, the game's
  * dimensions, and for everything else the registries the source is given. What they add is written as data, so the world has it before it is made, under
- * the mod's own name and folder.
+ * the mod's own name and folder. In 1.16.5 {@code loadLevel} ran after the packs were read and the world's settings decoded, and a registration put its
+ * entry over the one that held the name: a file of the same dimension or type lost, so these lie above all other packs.
  */
 public final class ServerStartDimensions1165 {
     /** The source's name in the dimension files and in saved worlds: never change it. */
@@ -50,7 +51,7 @@ public final class ServerStartDimensions1165 {
     private ServerStartDimensions1165() {}
 
     public static void install() {
-        CodeDimensions.addSource(LABEL, ServerStartDimensions1165::collect);
+        CodeDimensions.addLateSource(LABEL, ServerStartDimensions1165::collect);
     }
 
     /** While mods' handlers run here, the registries {@code RegistryAccess.builtin()} answers them (their dimension types can be written), else null. */
@@ -87,7 +88,7 @@ public final class ServerStartDimensions1165 {
             else COLLECTING.set(before);
         }
 
-        for (var e : allTypes.entrySet()) if (knownTypes.get(e.getKey()) != e.getValue()) CodeDimensions.register(types, e.getKey(), e.getValue());
+        for (var e : allTypes.entrySet()) if (knownTypes.get(e.getKey()) != e.getValue()) CodeDimensions.put(types, e.getKey(), e.getValue());
         for (var e : allStems.entrySet()) {
             if (knownStems.get(e.getKey()) == e.getValue()) continue;
             CodeDimensions.register(stems, e.getKey(), named(e.getValue(), allTypes));

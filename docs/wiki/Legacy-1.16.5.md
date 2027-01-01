@@ -295,10 +295,12 @@ Suite `mc1161` (server: 8 mods load, blocks placed), client scenario `mc1161-con
   dimension into the registries of the running game, Structure Gel's for Blue Skies) are known before the world is made. 1.21.1's registries are
   frozen by then, which stopped every world from opening. The loader moves such a mixin onto a stand-in (`ServerStartMixins`, `ServerStart1165`), and the layer
   runs the mod's own code when the world's data is read: what it registers becomes data files under the mod's own names
-  (`ServerStartDimensions1165`), and the generator is made again with each world's seed. The save folder is `dimensions/<mod>/<name>`, as in 1.16.5. A
-  file of the same dimension in a mod's jar or a data pack is used instead: the dimensions made in code lie in a pack below all others
-  (`legacyconnector_legacy_dimensions`), for 1.14.4, 1.15.2, 1.16.5 and 1.18.2 mods alike; only one that replaces a dimension of the game itself
-  lies above, as before. Up to 0.6.3 the dimension made in code won over every file. Counted over 2099 jars of 1.14.4 to 1.18.2 (2027-01-01): none that
+  (`ServerStartDimensions1165`), and the generator is made again with each world's seed. The save folder is `dimensions/<mod>/<name>`, as in 1.16.5.
+  1.16.5 had read all dimension files by then, and the mod's registration took the place of the one that held the name: the mod's dimension and its type
+  are used instead of a file of the same name in a mod's jar or a data pack (they lie in a pack of their own, `legacyconnector_late_dimensions`, which stays above every other one, also above a data pack added to the world later). Dimensions made before
+  the files were read (a mixin of `DimensionType.registerBuiltin` or `defaultDimensions`, and those of 1.14.4, 1.15.2 and 1.18.2 mods) are the other way
+  round: a file of the same dimension is used instead, so they lie in a pack below all others (`legacyconnector_legacy_dimensions`), except one that
+  replaces a dimension of the game itself. Up to 0.6.3 these won over every file too. Counted over 2099 jars of 1.14.4 to 1.18.2 (2027-01-01): none that
   makes a dimension in code brings a file of it, nor does any other jar, so no dimension changes with these mods; a world or modpack whose own data pack
   holds such a file gets that file's dimension from now on, in newly made land. Limits: a mixin that needs more of the server than its world data and registries stays where it was; the mod's code is asked before a
   world exists, so a question to the world's own data other than its generator settings fails there (logged, the other dimensions are still made).

@@ -32,7 +32,7 @@ import org.slf4j.LoggerFactory;
  * and code-registered translations. Always enabled and placed on top, except the translated recipes (and the item tags
  * they use): those are a second pack placed at the bottom, so world data packs and KubeJS replace or remove a legacy
  * recipe by its id like any mod's recipe. The dimensions made in code are a third one, also at the bottom: a file of the same dimension in a mod's
- * jar or in a data pack is used instead.
+ * jar or in a data pack is used instead. Those registered after the old game had read the files are a fourth one, above every other pack.
  */
 public final class GeneratedPack implements PackResources {
     /** Produces files for one pack type, keyed by full path ({@code data/ns/recipe/x.json}). */
@@ -87,8 +87,9 @@ public final class GeneratedPack implements PackResources {
             if (!recipes) ChosenBlockstates.publish(Map.of());
             GeneratedTranslations.contribute(files);
         }
-        boolean dimensions = location.id().equals(DIMENSIONS);
-        List<Contributor> all = new java.util.ArrayList<>(recipes ? RECIPE_CONTRIBUTORS : dimensions ? DIMENSION_CONTRIBUTORS : CONTRIBUTORS);
+        boolean late = location.id().equals(LATE_DIMENSIONS), dimensions = late || location.id().equals(DIMENSIONS);
+        List<Contributor> all = new java.util.ArrayList<>(recipes ? RECIPE_CONTRIBUTORS : late ? LATE_DIMENSION_CONTRIBUTORS : dimensions ? DIMENSION_CONTRIBUTORS
+                : CONTRIBUTORS);
         if (!recipes && !dimensions) all.addAll(LATE_CONTRIBUTORS);
         // a data pack holds no textures and is built on the server thread while the game draws: it must not put off what is drawn
         boolean resources = type == PackType.CLIENT_RESOURCES;
@@ -332,6 +333,19 @@ public final class GeneratedPack implements PackResources {
         DIMENSION_CONTRIBUTORS.add(c);
     }
 
+    /** The pack of dimensions registered in code after the packs' files had been read, above every other pack. */
+    public static final String LATE_DIMENSIONS = "legacyconnector_late_dimensions";
+
+    private static final List<Contributor> LATE_DIMENSION_CONTRIBUTORS = new CopyOnWriteArrayList<>();
+
+    /**
+     * A contributor of dimensions and dimension types that count whatever file there is (server data only). Their pack stays on top: it is never in a world's
+     * list of packs, where a pack added later would go above it, and the game puts a required pack that is not in the list at its fixed place.
+     */
+    public static void addLateDimensionContributor(Contributor c) {
+        LATE_DIMENSION_CONTRIBUTORS.add(c);
+    }
+
     /** A contributor that runs after all others (it reads what they generated or collected, e.g. sprites for the block atlas). */
     public static void addLateContributor(Contributor c) {
         LATE_CONTRIBUTORS.add(c);
@@ -353,10 +367,22 @@ public final class GeneratedPack implements PackResources {
         if (type == PackType.CLIENT_RESOURCES) ChosenBlockstates.onAddPackFinders(event);
         if (type == PackType.SERVER_DATA) addPack(event, "legacyconnector_legacy_recipes", "Legacy Connector: legacy mod recipes", type, true, Pack.Position.BOTTOM);
         if (type == PackType.SERVER_DATA) addPack(event, DIMENSIONS, "Legacy Connector: legacy mod dimensions", type, false, Pack.Position.BOTTOM);
+        if (type == PackType.SERVER_DATA && !LATE_DIMENSION_CONTRIBUTORS.isEmpty()) {
+            Pack late = pack(LATE_DIMENSIONS, "Legacy Connector: legacy mod dimensions", type, false, NEVER_LISTED, new PackSelectionConfig(true, Pack.Position.TOP, true));
+            if (late != null) event.addRepositorySource(consumer -> consumer.accept(late.hidden()));
+        }
     }
 
+    /** Not written into a world's list of packs by itself. */
+    private static final PackSource NEVER_LISTED = PackSource.create(java.util.function.UnaryOperator.identity(), false);
+
     private static void addPack(AddPackFindersEvent event, String id, String title, PackType type, boolean recipes, Pack.Position position) {
-        PackLocationInfo info = new PackLocationInfo(id, Component.literal(title), PackSource.BUILT_IN, Optional.empty());
+        Pack pack = pack(id, title, type, recipes, PackSource.BUILT_IN, new PackSelectionConfig(true, position, false));
+        if (pack != null) event.addRepositorySource(consumer -> consumer.accept(pack));
+    }
+
+    private static Pack pack(String id, String title, PackType type, boolean recipes, PackSource source, PackSelectionConfig place) {
+        PackLocationInfo info = new PackLocationInfo(id, Component.literal(title), source, Optional.empty());
         Pack.ResourcesSupplier supplier = new Pack.ResourcesSupplier() {
             @Override
             public PackResources openPrimary(PackLocationInfo location) {
@@ -369,8 +395,7 @@ public final class GeneratedPack implements PackResources {
                 return new GeneratedPack(location, type, recipes);
             }
         };
-        Pack pack = Pack.readMetaAndCreate(info, supplier, type, new PackSelectionConfig(true, position, false));
-        if (pack != null) event.addRepositorySource(consumer -> consumer.accept(pack));
+        return Pack.readMetaAndCreate(info, supplier, type, place);
     }
 
     private static IoSupplier<InputStream> stream(Supplier<byte[]> data) {

@@ -179,6 +179,21 @@ class ServerStartDimensions1165Test {
         assertEquals(BuiltinDimensionTypes.NETHER, stems.getOrThrow(LevelStem.NETHER).type().unwrapKey().orElseThrow());
     }
 
+    /** Another source's type and a dimension of the world under the mod's names: 1.16.5 put the mod's over them. */
+    @Test
+    void aTypeAndADimensionThatAreHeldAreReplaced() {
+        DimensionType held = type(), mods = type();
+        types.register(TYPE, held, net.minecraft.core.RegistrationInfo.BUILT_IN);
+        ServerStartDimensions1165.run(types, stems, BuiltinRegistries1192.access(), 0L, start -> {
+            assertSame(held, Generators1165.builtin().registryOrThrow(Registries.DIMENSION_TYPE).get(TYPE));
+            mod(mods, new ArrayList<>()).accept(start);
+            mod(mods, new ArrayList<>()).accept(start);   // the dimension is there now as well
+        });
+        assertSame(mods, types.get(TYPE));
+        assertEquals(1, types.size());
+        assertEquals(TYPE, stems.getOrThrow(STEM).type().unwrapKey().orElseThrow());
+    }
+
     @Test
     void theRegistriesAreTheGamesAgainAfterwards() {
         RegistryAccess before = Generators1165.builtin();

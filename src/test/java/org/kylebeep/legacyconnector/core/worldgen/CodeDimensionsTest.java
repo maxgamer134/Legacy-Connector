@@ -127,7 +127,96 @@ class CodeDimensionsTest {
                 CodeDimensions.register(stems, key, new LevelStem(types.getHolderOrThrow(ResourceKey.create(Registries.DIMENSION_TYPE, filed)), generator));
             }
         });
-        for (String file : List.of("data/packs/dimension/filed.json", "data/packs/dimension_type/filed.json", "data/minecraft/dimension/the_end.json")) {
+        try (var files = packsOver(dir, List.of("data/packs/dimension/filed.json", "data/packs/dimension_type/filed.json", "data/minecraft/dimension/the_end.json"))) {
+            assertEquals("mod_data", from(files, filed.withPath("dimension/filed.json")));
+            assertEquals("mod_data", from(files, filed.withPath("dimension_type/filed.json")));
+            assertEquals("legacyconnector_legacy_dimensions", from(files, coded.withPath("dimension/coded.json")), "no other file: the one made from code");
+            assertEquals("legacyconnector_legacy_data", from(files, ResourceLocation.withDefaultNamespace("dimension/the_end.json")), "a mod's own end stays above");
+        }
+    }
+
+    /**
+     * 1.16.5 had read every pack's dimension files when the server began to load its levels, and a registration there put its entry over the one that held the
+     * name: a late source's dimension and type are used instead of a file's, and instead of those an earlier source made.
+     */
+    @Test
+    void whatAModRegistersAfterTheFilesWereReadWins(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir) throws Exception {
+        HolderLookup.Provider lookup = VanillaRegistries.createLookup();
+        ResourceLocation filed = ResourceLocation.fromNamespaceAndPath("late", "filed"), early = ResourceLocation.fromNamespaceAndPath("late", "early"),
+                both = ResourceLocation.fromNamespaceAndPath("late", "both");
+        var generator = new NoiseBasedChunkGenerator(new FixedBiomeSource(lookup.lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.PLAINS)),
+                lookup.lookupOrThrow(Registries.NOISE_SETTINGS).getOrThrow(NoiseGeneratorSettings.OVERWORLD));
+        java.util.function.LongFunction<DimensionType> type = time -> DimensionTypes1165.create(OptionalLong.of(time), true, false, false, true, 1.0, false, true, true, true,
+                256, ResourceLocation.withDefaultNamespace("infiniburn_overworld"), ResourceLocation.withDefaultNamespace("overworld"), 0.0F);
+        List<Boolean> seen = new java.util.concurrent.CopyOnWriteArrayList<>();
+        // added first, and still the one that counts
+        CodeDimensions.addLateSource("test-late", (types, stems, registries, seed) -> {
+            seen.add(types.containsKey(both));
+            for (ResourceLocation id : List.of(filed, both)) {
+                CodeDimensions.put(types, ResourceKey.create(Registries.DIMENSION_TYPE, id), type.apply(2000));
+                stems.register(ResourceKey.create(Registries.LEVEL_STEM, id),
+                        new LevelStem(types.getHolderOrThrow(ResourceKey.create(Registries.DIMENSION_TYPE, id)), generator), RegistrationInfo.BUILT_IN);
+            }
+        });
+        CodeDimensions.addSource("test-early", (types, stems, registries, seed) -> {
+            for (ResourceLocation id : List.of(early, both)) {
+                CodeDimensions.register(types, ResourceKey.create(Registries.DIMENSION_TYPE, id), type.apply(1000));
+                CodeDimensions.register(stems, ResourceKey.create(Registries.LEVEL_STEM, id),
+                        new LevelStem(types.getHolderOrThrow(ResourceKey.create(Registries.DIMENSION_TYPE, id)), generator));
+            }
+        });
+        try (var files = packsOver(dir, List.of("data/late/dimension/filed.json", "data/late/dimension_type/filed.json", "data/late/dimension/early.json",
+                "data/late/dimension_type/early.json"))) {
+            assertTrue(!seen.isEmpty() && !seen.contains(false), "asked after the sources that come before the files, and sees their types");
+            for (String kind : List.of("dimension", "dimension_type")) {
+                assertEquals("legacyconnector_late_dimensions", from(files, filed.withPath(kind + "/filed.json")), "the mod's " + kind + " over the file's");
+                assertEquals("legacyconnector_late_dimensions", from(files, both.withPath(kind + "/both.json")), "the later " + kind + " over the earlier");
+                assertEquals("mod_data", from(files, early.withPath(kind + "/early.json")), "a " + kind + " made before the files were read is under them");
+            }
+            assertEquals("test-late", read(files, both.withPath("dimension/both.json")).getAsJsonObject("generator").get("source").getAsString());
+            assertEquals("late:both", read(files, both.withPath("dimension/both.json")).get("type").getAsString());
+            assertEquals(2000, read(files, both.withPath("dimension_type/both.json")).get("fixed_time").getAsInt());
+        }
+    }
+
+    /** A world's list of packs as the game reads and writes it: a data pack a player adds, now or later, goes on top of it, and not over this pack. */
+    @Test
+    void aDataPackAddedLaterLiesUnderWhatAModRegistered(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir) throws Exception {
+        CodeDimensions.addLateSource("test-none", (types, stems, registries, seed) -> {});
+        var repository = repository(dir, List.of());
+        for (boolean added : new boolean[] {false, true}) {
+            List<String> saved = added ? List.of("vanilla", "legacyconnector_legacy_data") : List.of("vanilla", "legacyconnector_legacy_data", "mod_data");
+            var opened = net.minecraft.server.MinecraftServer.configurePackRepository(repository, new net.minecraft.world.level.WorldDataConfiguration(
+                    new net.minecraft.world.level.DataPackConfig(saved, List.of()), net.minecraft.world.flag.FeatureFlags.DEFAULT_FLAGS), false, false);
+            List<String> order = repository.getSelectedPacks().stream().map(net.minecraft.server.packs.repository.Pack::getId).toList();
+            assertEquals("legacyconnector_late_dimensions", order.getLast(), order.toString());
+            assertTrue(order.indexOf("mod_data") > order.indexOf("legacyconnector_legacy_data"), order.toString());
+            org.junit.jupiter.api.Assertions.assertFalse(opened.dataPacks().getEnabled().contains("legacyconnector_late_dimensions"), "not in the world's list");
+        }
+        org.junit.jupiter.api.Assertions.assertFalse(repository.getAvailableIds().contains("legacyconnector_late_dimensions"), "nor in a player's");
+    }
+
+    private static JsonObject read(net.minecraft.server.packs.resources.ResourceManager files, ResourceLocation file) throws java.io.IOException {
+        try (var in = files.openAsReader(file)) {
+            return JsonParser.parseReader(in).getAsJsonObject();
+        }
+    }
+
+    /** The pack the game takes {@code file} from. */
+    private static String from(net.minecraft.server.packs.resources.ResourceManager files, ResourceLocation file) {
+        return files.getResource(file).map(net.minecraft.server.packs.resources.Resource::sourcePackId).orElse("none");
+    }
+
+    /** The server's packs as the game stacks them, with a mod's pack {@code mod_data} that holds {@code paths}. */
+    private static net.minecraft.server.packs.resources.MultiPackResourceManager packsOver(java.nio.file.Path dir, List<String> paths) throws java.io.IOException {
+        var repository = repository(dir, paths);
+        repository.reload();
+        repository.setSelected(List.of("mod_data"));
+        return new net.minecraft.server.packs.resources.MultiPackResourceManager(net.minecraft.server.packs.PackType.SERVER_DATA, repository.openAllSelected());
+    }
+
+    private static net.minecraft.server.packs.repository.PackRepository repository(java.nio.file.Path dir, List<String> paths) throws java.io.IOException {
+        for (String file : paths) {
             java.nio.file.Files.createDirectories(dir.resolve(file).getParent());
             java.nio.file.Files.writeString(dir.resolve(file), "{\"a\":\"file\"}");
         }
@@ -140,16 +229,7 @@ class CodeDimensionsTest {
                 new net.minecraft.server.packs.PackSelectionConfig(true, net.minecraft.server.packs.repository.Pack.Position.TOP, false))));
         org.kylebeep.legacyconnector.core.pack.GeneratedPack.onAddPackFinders(
                 new net.neoforged.neoforge.event.AddPackFindersEvent(net.minecraft.server.packs.PackType.SERVER_DATA, sources::add, false));
-        var repository = new net.minecraft.server.packs.repository.PackRepository(sources.toArray(net.minecraft.server.packs.repository.RepositorySource[]::new));
-        repository.reload();
-        repository.setSelected(List.of("mod_data"));
-        try (var files = new net.minecraft.server.packs.resources.MultiPackResourceManager(net.minecraft.server.packs.PackType.SERVER_DATA, repository.openAllSelected())) {
-            java.util.function.Function<ResourceLocation, String> from = id -> files.getResource(id).map(net.minecraft.server.packs.resources.Resource::sourcePackId).orElse("none");
-            assertEquals("mod_data", from.apply(filed.withPath("dimension/filed.json")));
-            assertEquals("mod_data", from.apply(filed.withPath("dimension_type/filed.json")));
-            assertEquals("legacyconnector_legacy_dimensions", from.apply(coded.withPath("dimension/coded.json")), "no other file: the one made from code");
-            assertEquals("legacyconnector_legacy_data", from.apply(ResourceLocation.withDefaultNamespace("dimension/the_end.json")), "a mod's own end stays above");
-        }
+        return new net.minecraft.server.packs.repository.PackRepository(sources.toArray(net.minecraft.server.packs.repository.RepositorySource[]::new));
     }
 
     @Test
