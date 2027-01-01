@@ -1,0 +1,23 @@
+# Supplementaries' quiver (1.20.1) over a real connection. Forge never sent a stack's capability data (FriendlyByteBuf.writeItemStack: the item, the count and its share tag);
+# the quiver's getShareTag writes its arrows under "QuiverCap", its readShareTag puts them into the client's stack. The tooltip shows them.
+mods: 1.20.1 moonlight-1.20-2.16.14-forge
+mods: 1.20.1 supplementaries-1.20-3.1.40
+world: minecraft:flat
+server:
+failures: all
+connect
+wait 60
+expect ^IN true$ :: 'IN '+(mc.getSingleplayerServer()==null&&mc.player!=null)
+serverexpect ^PUT 36 of 24$ :: (function(){var p=server.getPlayerList().getPlayers().get(0),IS=Java.type('net.minecraft.world.item.ItemStack'),Q=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.get(Java.type('net.minecraft.resources.ResourceLocation').parse('supplementaries:quiver')),n=0;for(var i=0;i<36;i++){var s=new IS(Q),h=Java.type('legacyconnector.v1_20_1.Caps1201').getCapability(s,Java.type('legacyconnector.v1_20_1.net.minecraftforge.common.capabilities.ForgeCapabilities').ITEM_HANDLER,null).resolve().get();h.insertItem(0,new IS(Java.type('net.minecraft.world.item.Items').ARROW,24),false);if(h.getStackInSlot(0).getCount()==24)n++;p.getInventory().setItem(i,s);}return 'PUT '+n+' of 24';})()
+wait 40
+expect ^CLIENT supplementaries:quiver arrows 24$ :: (function(){var s=mc.player.getInventory().getItem(9);return 'CLIENT '+Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.getKey(s.getItem())+' arrows '+Java.type('legacyconnector.v1_20_1.Caps1201').getCapability(s,Java.type('legacyconnector.v1_20_1.net.minecraftforge.common.capabilities.ForgeCapabilities').ITEM_HANDLER,null).resolve().get().getStackInSlot(0).getCount();})()
+cmd /gamemode survival @s
+wait 20
+js mc.setScreen(new (Java.type('net.minecraft.client.gui.screens.inventory.InventoryScreen'))(mc.player)); 'inv'
+wait 20
+# every slot holds a quiver, so the mouse is over one of them
+mouse 320 200
+wait 20
+shot quiver-tooltip
+logabsent getShareTag of .* failed
+logabsent readShareTag of .* failed
