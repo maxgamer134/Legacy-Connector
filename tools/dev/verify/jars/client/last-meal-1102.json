@@ -1,0 +1,5 @@
+{"suite": "last-meal-1102",
+ "jars": [
+  {"line": ["1.10.2", "ActuallyAdditions-1.10.2-r105"], "file": "ActuallyAdditions-1.10.2-r105.jar", "project": "4K7Q3nqd", "version": "xjKBFVT7", "size": 2478660, "sha1": "a4e3155cf602682ba3755b63916dbdba1944f4f0", "sha512": "ca5e5af279e22e4d685049860abb78f1b8f5c3e8afc889e5af7352a43f1a896a4a0f5719244db6778857edd91a0c17c0c4956bbb0e997d3400cc3c37a69d554c", "url": "https://cdn.modrinth.com/data/4K7Q3nqd/versions/xjKBFVT7/ActuallyAdditions-1.10.2-r105.jar"}
+ ],
+ "missing": []}
