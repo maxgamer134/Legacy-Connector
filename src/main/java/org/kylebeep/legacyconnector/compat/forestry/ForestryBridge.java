@@ -12,8 +12,6 @@ import legacyconnector.v1_7_10.net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.CreativeModeTab;
 import net.neoforged.fml.ModList;
-import org.kylebeep.legacyconnector.compat.forestry.base.IHiveGenHelperBase;
-import org.kylebeep.legacyconnector.compat.forestry.base.IHiveRegistryBase;
 import org.kylebeep.legacyconnector.compat.forestry.genetics.AlleleRegistry;
 import org.kylebeep.legacyconnector.compat.forestry.genetics.BeeRoot;
 import org.kylebeep.legacyconnector.compat.forestry.genetics.FlowerProviders;
@@ -30,7 +28,7 @@ import org.kylebeep.legacyconnector.core.LegacyConfig;
  *
  * <p>Bees: legacy species, effects, flower types and mutations become modern Forestry content (data for species, genera and mutations;
  * code registrations for effects, jubilances and flower types, {@link LegacyForestryPlugin}); legacy housings run modern Forestry's
- * beekeeping logic. Machines: legacy recipes become modern machine recipes ({@link ForestryRecipes}). Backpacks are Forestry's own.
+ * beekeeping logic, and their hives generate ({@link Hives}). Machines: legacy recipes become modern machine recipes ({@link ForestryRecipes}). Backpacks are Forestry's own.
  * Trees, butterflies, circuits and farms are not bridged: their managers stay null, as on a Forestry 4.x install without those plugins.
  */
 public final class ForestryBridge {
@@ -87,8 +85,9 @@ public final class ForestryBridge {
         BeeManager.armorApiaristHelper = new ApiaristArmor();
         BeeManager.villageBees = new java.util.ArrayList[] {new java.util.ArrayList<>(), new java.util.ArrayList<>()};
         ModernGenomes.registerAliases();
-        HiveManager.hiveRegistry = new IHiveRegistryBase() {};
-        HiveManager.genHelper = new IHiveGenHelperBase() {};
+        HiveManager.hiveRegistry = new Hives.Registry(() -> forestry.core.platform.config.ForestryConfig.SERVER.wildHiveSpawnRate.get());
+        HiveManager.genHelper = new Hives.GenHelper();
+        org.kylebeep.legacyconnector.v1_7_10.bridge.TileEntityBridge.BRIDGED.add(org.kylebeep.legacyconnector.compat.forestry.housing.HousingTile::of);
 
         // tabs: legacy items in Forestry's tabs are listed in modern Forestry's
         Tabs.tabApiculture = CreativeTabs.mcc$mirror("apiculture", () -> tabId(ItemGroups.tabApiculture));
@@ -98,10 +97,13 @@ public final class ForestryBridge {
         // machines, storage
         ForestryRecipes.install();
         BackpackManager.backpackInterface = new Backpacks();
+        Backpacks.installOwn();
         // Forestry 4's registry names (findItem("Forestry", ...), recipe entries) as the CE items
         int names = LegacyItemNames.install();
-        AlleleRegistry.LOG.info("Forestry bridge installed: legacy forestry.api runs on Forestry {}; {} Forestry 4 item names mapped",
-                ModList.get().getModContainerById("forestry").map(c -> c.getModInfo().getVersion().toString()).orElse("?"), names);
+        int blocks = LegacyBlockNames.install();
+        LegacyFluidNames.install();
+        AlleleRegistry.LOG.info("Forestry bridge installed: legacy forestry.api runs on Forestry {}; {} Forestry 4 item names and {} block names mapped",
+                ModList.get().getModContainerById("forestry").map(c -> c.getModInfo().getVersion().toString()).orElse("?"), names, blocks);
     }
 
     private static String tabId(CreativeModeTab tab) {

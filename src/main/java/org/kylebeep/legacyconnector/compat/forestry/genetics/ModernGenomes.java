@@ -297,7 +297,7 @@ public final class ModernGenomes {
     static Map<ItemStack, Float> products(List<forestry.api.core.IProduct> list) {
         Map<ItemStack, Float> out = new LinkedHashMap<>();
         for (forestry.api.core.IProduct p : list) {
-            ItemStack s = ItemStack.mcc$wrap(new net.minecraft.world.item.ItemStack(p.item()));
+            ItemStack s = ItemStack.mcc$wrap(p.createStack());
             if (s != null) out.put(s, p.chance());
         }
         return out;
@@ -471,10 +471,28 @@ public final class ModernGenomes {
         return out;
     }
 
-    // ---- research notes (not part of modern Forestry's legacy-facing data) ----
+    // ---- research notes (modern Forestry has them for mutations only) ----
 
     static ItemStack mutationNote(com.mojang.authlib.GameProfile researcher, IMutation mutation) {
-        return null;
+        return Notes.of(researcher, mutation);
+    }
+
+    /** Apart from the rest: checking this code loads Forestry's species classes, and {@link #speciesId} is used at starts without that mod. */
+    private static final class Notes {
+        static ItemStack of(com.mojang.authlib.GameProfile researcher, IMutation mutation) {
+            IBeeSpeciesType t = type();
+            if (t == null || mutation == null || mutation.getTemplate() == null || mutation.getTemplate().length == 0) return null;
+            IBeeSpecies first = species(t, mutation.getAllele0()), second = species(t, mutation.getAllele1()), result = species(t, mutation.getTemplate()[0]);
+            if (first == null || second == null || result == null) return null;
+            for (var m : t.getMutations().getCombinations(first, second)) {
+                if (m.getResult() == result) return ItemStack.mcc$wrap(m.getMutationNote(researcher));
+            }
+            return null;
+        }
+
+        private static IBeeSpecies species(IBeeSpeciesType t, IAllele a) {
+            return a instanceof IAlleleBeeSpecies ? t.getSpeciesSafe(speciesId(a)) : null;
+        }
     }
 
     static ItemStack speciesNote(com.mojang.authlib.GameProfile researcher, IAlleleSpecies species) {

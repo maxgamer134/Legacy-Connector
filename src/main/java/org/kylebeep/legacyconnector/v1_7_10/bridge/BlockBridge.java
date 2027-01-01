@@ -1724,7 +1724,8 @@ public final class BlockBridge {
         }
         if (turned == null && (axis == legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection.UP
                 || axis == legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection.DOWN)) {
-            BlockState r = state.rotate(axis == legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection.UP
+            // asked with its place: a block that turns toward what stands beside it (an engine toward a machine that takes power) answers there only
+            BlockState r = state.rotate(world.mcc$level(), new net.minecraft.core.BlockPos(x, y, z), axis == legacyconnector.v1_7_10.net.minecraftforge.common.util.ForgeDirection.UP
                     ? net.minecraft.world.level.block.Rotation.CLOCKWISE_90 : net.minecraft.world.level.block.Rotation.COUNTERCLOCKWISE_90);
             if (r != state) turned = r;
         }

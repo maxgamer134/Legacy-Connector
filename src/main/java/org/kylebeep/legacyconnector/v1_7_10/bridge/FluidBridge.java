@@ -176,30 +176,40 @@ public final class FluidBridge {
      * find the fluid after a restart, when nothing has asked for the mirror yet ({@code FluidStack.loadFluidStackFromNBT} dropped the contents).
      */
     public static legacyconnector.v1_7_10.net.minecraftforge.fluids.Fluid mirrorNamed(String name) {
-        if (name == null || name.isEmpty()) return null;
         try {
-            int size = BuiltInRegistries.FLUID.size();
-            if (size != mirrorIndexSize) {
-                Map<String, Fluid> idx = new HashMap<>();
-                for (var e : BuiltInRegistries.FLUID.entrySet()) {
-                    Fluid f = e.getValue();
-                    if (f == net.minecraft.world.level.material.Fluids.EMPTY || f instanceof LegacyModernFluid) continue;
-                    if (f instanceof net.minecraft.world.level.material.FlowingFluid flowing && flowing.getSource() != f) continue;
-                    var key = e.getKey().location();
-                    idx.putIfAbsent(key.getPath().replace('/', '_'), f);
-                    // legacy names had no separators: Forestry's "seedoil" is forestry:seed_oil
-                    idx.putIfAbsent(key.getPath().replace("/", "").replace("_", ""), f);
-                    idx.put(key.getNamespace() + "_" + key.getPath().replace('/', '_'), f);
-                    idx.put(key.toString(), f);
-                }
-                mirrorIndex = idx;
-                mirrorIndexSize = size;
-            }
-            Fluid modern = mirrorIndex.get(name);
+            Fluid modern = modernNamed(name);
             return modern == null ? null : legacyFor(modern);
         } catch (RuntimeException | LinkageError e) {
             return null;
         }
+    }
+
+    /** Names a mod gave its fluids before its modern version renamed them, to the modern registry id; they go before a guess by path. */
+    public static final Map<String, String> RENAMED = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** The modern source fluid an old fluid name stands for; null when none. */
+    static Fluid modernNamed(String name) {
+        if (name == null || name.isEmpty()) return null;
+        int size = BuiltInRegistries.FLUID.size();
+        if (size != mirrorIndexSize) {
+            Map<String, Fluid> idx = new HashMap<>();
+            for (var e : BuiltInRegistries.FLUID.entrySet()) {
+                Fluid f = e.getValue();
+                if (f == net.minecraft.world.level.material.Fluids.EMPTY || f instanceof LegacyModernFluid) continue;
+                if (f instanceof net.minecraft.world.level.material.FlowingFluid flowing && flowing.getSource() != f) continue;
+                var key = e.getKey().location();
+                idx.putIfAbsent(key.getPath().replace('/', '_'), f);
+                // legacy names had no separators: Forestry's "seedoil" is forestry:seed_oil
+                idx.putIfAbsent(key.getPath().replace("/", "").replace("_", ""), f);
+                idx.put(key.getNamespace() + "_" + key.getPath().replace('/', '_'), f);
+                idx.put(key.toString(), f);
+            }
+            mirrorIndex = idx;
+            mirrorIndexSize = size;
+        }
+        String renamed = RENAMED.get(name);
+        Fluid modern = renamed == null ? null : mirrorIndex.get(renamed);
+        return modern != null ? modern : mirrorIndex.get(name);
     }
 
     /**

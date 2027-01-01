@@ -375,6 +375,18 @@ public final class ForestryRecipes {
         return o;
     }
 
+    /** A product with a chance as Forestry CE reads it (centrifuge, bees): the item, its count, and as "tag" its kind and data. */
+    public static JsonObject productJson(ItemStack s, float chance) {
+        JsonObject whole = RecipeBridge.resultJson(s).getAsJsonObject();
+        JsonObject p = new JsonObject();
+        p.add("item", whole.get("id"));
+        if (whole.has("components")) p.add("tag", whole.get("components"));
+        int count = ItemStack.mcc$get$stackSize(s);
+        if (count > 1) p.addProperty("count", count);
+        p.addProperty("chance", chance);
+        return p;
+    }
+
     static JsonObject centrifuge(ICentrifugeRecipe r) {
         JsonObject o = new JsonObject();
         o.addProperty("type", "forestry:centrifuge");
@@ -383,12 +395,7 @@ public final class ForestryRecipes {
         for (Object e0 : r.getAllProducts().entrySet()) {
             Map.Entry e = (Map.Entry) e0;
             ItemStack s = (ItemStack) e.getKey();
-            JsonObject p = new JsonObject();
-            p.addProperty("chance", Math.min(1f, ((Number) e.getValue()).floatValue()));
-            p.addProperty("item", itemId(s));
-            int count = ItemStack.mcc$get$stackSize(s);
-            if (count > 1) p.addProperty("count", count);
-            products.add(p);
+            products.add(productJson(s, Math.min(1f, ((Number) e.getValue()).floatValue())));
         }
         o.add("products", products);
         o.addProperty("time", Math.max(1, r.getProcessingTime()));

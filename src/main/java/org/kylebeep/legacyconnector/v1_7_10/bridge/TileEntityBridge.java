@@ -494,6 +494,21 @@ public final class TileEntityBridge {
         return view;
     }
 
+    /**
+     * Views of bridges: where an old mod's API runs on its modern successor, the successor's block entity as the old API's tile (the interface add-ons
+     * cast the tile to). Each answers null for a block entity that is not its own.
+     */
+    public static final java.util.List<java.util.function.Function<net.minecraft.world.level.block.entity.BlockEntity, TileEntity>> BRIDGED =
+            new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    private static TileEntity bridged(net.minecraft.world.level.block.entity.BlockEntity be) {
+        for (var bridge : BRIDGED) {
+            TileEntity view = bridge.apply(be);
+            if (view != null) return view;
+        }
+        return null;
+    }
+
     private static TileEntity view(net.minecraft.world.level.block.entity.BlockEntity be) {
         TileEntity view = null;
         if (be instanceof net.minecraft.world.level.block.entity.SpawnerBlockEntity spawner) {
@@ -534,10 +549,10 @@ public final class TileEntityBridge {
             view = new legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityEnderChest();
         } else if (be instanceof net.minecraft.world.level.block.entity.DaylightDetectorBlockEntity) {
             view = new legacyconnector.v1_7_10.net.minecraft.tileentity.TileEntityDaylightDetector();
-        } else if (be instanceof net.minecraft.world.WorldlyContainer c) {
-            view = new VanillaSidedInventoryTile(c);
-        } else if (be instanceof net.minecraft.world.Container c) {
-            view = new VanillaInventoryTile(c);
+        } else if ((view = bridged(be)) != null) {
+            // a tile of an old API that a bridge shows through a modern mod's
+        } else if (be instanceof net.minecraft.world.Container) {
+            view = ModernContainerTile.of(be); // slots, and the energy and fluid of a modern mod's machine
         } else if (ModernCapabilityTile.offers(be)) {
             // another NeoForge mod's machine: legacy generators and pumps push into IEnergyHandler/IFluidHandler neighbours
             view = ModernCapabilityTile.of(be);

@@ -25,7 +25,6 @@ import legacyconnector.v1_7_10.forestry.api.genetics.IMutation;
 import legacyconnector.v1_7_10.forestry.api.genetics.IMutationCondition;
 import legacyconnector.v1_7_10.net.minecraft.item.ItemStack;
 import net.minecraft.core.Vec3i;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
 import net.neoforged.fml.ModList;
@@ -181,13 +180,9 @@ public final class SpeciesData {
             if (!(entry.getKey() instanceof ItemStack stack) || !(entry.getValue() instanceof Number chance)) continue;
             net.minecraft.world.item.ItemStack m = stack.mcc$modern();
             if (m == null || m.isEmpty()) continue;
-            JsonObject p = new JsonObject();
-            p.addProperty("item", BuiltInRegistries.ITEM.getKey(m.getItem()).toString());
-            if (m.getCount() > 1) p.addProperty("count", m.getCount());
             // Forestry 4.x chances were fractions already (0.3f = 30%); some mods gave percentages
             float c = chance.floatValue();
-            p.addProperty("chance", c > 1.0f ? c / 100.0f : c);
-            a.add(p);
+            a.add(org.kylebeep.legacyconnector.compat.forestry.ForestryRecipes.productJson(stack, c > 1.0f ? c / 100.0f : c));
         }
         return a;
     }

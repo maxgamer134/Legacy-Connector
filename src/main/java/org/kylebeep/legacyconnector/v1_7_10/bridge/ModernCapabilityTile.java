@@ -43,12 +43,21 @@ public class ModernCapabilityTile extends TileEntity implements IEnergyHandler, 
     public static boolean offers(BlockEntity be) {
         Level level = be.getLevel();
         if (level == null || be.isRemoved()) return false;
+        return offersPower(be) || ModernItemTile.hasItems(be);
+    }
+
+    /** Whether it offers energy or fluid. It is asked itself: a level has no block entity for a thread that is not its own (one that draws chunks). */
+    static boolean offersPower(BlockEntity be) {
+        Level level = be.getLevel();
+        if (level == null || be.isRemoved()) return false;
         var pos = be.getBlockPos();
-        if (level.getCapability(Capabilities.EnergyStorage.BLOCK, pos, null) != null || level.getCapability(Capabilities.FluidHandler.BLOCK, pos, null) != null) return true;
-        for (Direction d : Direction.values()) {
-            if (level.getCapability(Capabilities.EnergyStorage.BLOCK, pos, d) != null || level.getCapability(Capabilities.FluidHandler.BLOCK, pos, d) != null) return true;
+        var state = be.getBlockState();
+        for (int i = -1; i < 6; i++) {
+            Direction side = i < 0 ? null : Direction.from3DDataValue(i);
+            if (level.getCapability(Capabilities.EnergyStorage.BLOCK, pos, state, be, side) != null
+                    || level.getCapability(Capabilities.FluidHandler.BLOCK, pos, state, be, side) != null) return true;
         }
-        return ModernItemTile.hasItems(be);
+        return false;
     }
 
     private IEnergyStorage energy(ForgeDirection from) {
