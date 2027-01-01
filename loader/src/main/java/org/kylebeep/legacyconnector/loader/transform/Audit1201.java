@@ -442,7 +442,6 @@ public final class Audit1201 {
                             case "note" -> "ignored";
                             case "noop" -> "no-op";
                             case "defaulted" -> "default";
-                            case "lost" -> "data not kept";
                             default -> null;
                         };
                         if (treat != null) {

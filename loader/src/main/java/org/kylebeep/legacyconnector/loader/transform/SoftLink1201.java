@@ -1355,20 +1355,18 @@ public final class SoftLink1201 implements Opcodes {
         }
         boolean fluent = receiver && classExists && owner != null && r.getSort() == Type.OBJECT && !owner.startsWith("[")
                 && assignable(owner, r.getInternalName(), new HashSet<>());
-        SoftShape1201.Decision d = SoftShape1201.decide(owner, name, desc, fluent, construction, classExists);
+        SoftShape1201.Decision d = SoftShape1201.decide(name, desc, fluent, construction, classExists);
         String site = symbol + " @ " + (current == null ? "?" : current.name);
         switch (d.treatment()) {
             case FLUENT -> stat(site, "fluent");
             case NOOP -> stat(site, "noop");
             case DEFAULT -> stat(site, "default");
-            case LOST -> stat(site, "lost");
             default -> stat(site, "throw");
         }
         switch (d.treatment()) {
             case FLUENT -> runtimeCall(l, "note", symbol);
             case NOOP -> runtimeCall(l, "noop", site);
             case DEFAULT -> runtimeCall(l, "defaulted", site);
-            case LOST -> runtimeCall(l, "lost", site);
             default -> runtimeCall(l, "fail", site);
         }
         Type[] args = Type.getArgumentTypes(desc);
@@ -1376,7 +1374,7 @@ public final class SoftLink1201 implements Opcodes {
         if (d.treatment() == SoftShape1201.Treatment.FLUENT) return l; // the receiver stays on the stack as the result
         if (receiver) l.add(new InsnNode(POP));
         if (r.getSort() == Type.VOID) return l;
-        if (d.treatment() == SoftShape1201.Treatment.DEFAULT || d.treatment() == SoftShape1201.Treatment.LOST) pushAnswer(l, d.answer(), r);
+        if (d.treatment() == SoftShape1201.Treatment.DEFAULT) pushAnswer(l, d.answer(), r);
         else l.add(defaultValue(r));
         return l;
     }
@@ -1406,8 +1404,6 @@ public final class SoftLink1201 implements Opcodes {
             case STREAM -> l.add(new MethodInsnNode(INVOKESTATIC, "java/util/stream/Stream", "empty", "()Ljava/util/stream/Stream;", true));
             case ITERATOR -> l.add(new MethodInsnNode(INVOKESTATIC, "java/util/Collections", "emptyIterator", "()Ljava/util/Iterator;", false));
             case EMPTY_STRING -> l.add(new LdcInsnNode(""));
-            case TAG -> l.add(new MethodInsnNode(INVOKESTATIC, RUNTIME, "emptyTag", "()Lnet/minecraft/nbt/CompoundTag;", false));
-            case JSON -> l.add(new MethodInsnNode(INVOKESTATIC, RUNTIME, "emptyJson", "()Lcom/google/gson/JsonObject;", false));
             default -> l.add(defaultValue(r));
         }
     }

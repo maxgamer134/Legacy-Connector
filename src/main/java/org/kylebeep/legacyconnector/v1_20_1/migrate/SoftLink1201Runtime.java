@@ -22,7 +22,6 @@ import org.slf4j.LoggerFactory;
  *   <li>{@link #note}: a fluent method; the receiver is returned; one warning per symbol;</li>
  *   <li>{@link #noop}: a void member does nothing;</li>
  *   <li>{@link #defaulted}: a pure query answers its empty/zero default (the loader pushes the value; the empty collections come from here);</li>
- *   <li>{@link #lost}: a member that writes or reads data: an error once per member and mod, and the call goes on;</li>
  *   <li>{@link #fail}: throws a {@link SoftLinkException} naming mod and member.</li>
  * </ul>
  * noop and defaulted are counted per mod and member ({@link Degraded.Category#SOFT_LINK}, listed in {@code legacyconnector-degraded.txt}) and
@@ -131,25 +130,6 @@ public final class SoftLink1201Runtime {
     /** A pure query that 1.21.1 lacks: the loader leaves its empty/zero/null default (counted per mod and member). */
     public static void defaulted(String site) {
         degrade(site, "default");
-    }
-
-    /**
-     * A member that writes or reads data, which 1.21.1 lacks: what it was to write or read is not kept, and that is said. It does not throw: the game saves a
-     * chunk, a player or a level's data as a whole, and the rest of it would be lost as well.
-     */
-    public static void lost(String site) {
-        Site s = count(site, "not kept");
-        org.kylebeep.legacyconnector.core.degraded.LostData.note(s.owner, s.symbol.replace('/', '.'));
-        if (strict()) throw new SoftLinkException(s.owner, s.symbol.replace('/', '.'), message(s.owner, s.symbol) + " (strict soft-link mode)");
-    }
-
-    /** What a member answers that was to give data to be written. */
-    public static net.minecraft.nbt.CompoundTag emptyTag() {
-        return new net.minecraft.nbt.CompoundTag();
-    }
-
-    public static com.google.gson.JsonObject emptyJson() {
-        return new com.google.gson.JsonObject();
     }
 
     /** A read of a field that 1.21.1 lacks and the mod never writes: the loader leaves the type's default (counted per mod and field, never thrown). */

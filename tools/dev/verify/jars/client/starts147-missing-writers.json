@@ -1,0 +1,6 @@
+{"suite": "starts147-missing-writers",
+ "jars": [
+  {"line": ["1.4.7", "CameraCraft-Mod-1.4.6"], "file": "CameraCraft-Mod-1.4.6.zip", "project": "2Z3XByCW", "version": "ccfhj8hZ", "size": 287506, "sha1": "d4f8f1e02d6e14b5de57383805b27ba17a623a72", "sha512": "6a5cae86d1ec19dd29fe56d0ec5f28b678217b16a37855d4e8ec3f9ee7729efbfa8935e0b6babea8f78f1ffe7679c495cff261039d004a4ad59e29e66b3343a7", "url": "https://cdn.modrinth.com/data/2Z3XByCW/versions/ccfhj8hZ/CameraCraft-Mod-1.4.6.zip"},
+  {"line": ["1.4.7", "TooManyItems2013_01_09_1.4.7"], "file": "TooManyItems2013_01_09_1.4.7.zip", "project": "mcarchive", "version": "e977ae3f54815060f6deac5fb76ca62f84cf514824a4740aad0207d7473418b1", "size": 96469, "sha1": "414eb8293e067432d3e4cfc0ec02fc6fe71ca4d6", "sha512": "b20b4fa95d35627cd958ddeddaed2667533448c5cde59868580b1e735b44985519cde76bef59552e87b61fe2ea8ab9d9900d89973b76072b5278cad6f9b40501", "url": "https://b2.mcarchive.net/file/mcarchive/e977ae3f54815060f6deac5fb76ca62f84cf514824a4740aad0207d7473418b1/TooManyItems2013_01_09_1.4.7.zip"}
+ ],
+ "missing": []}

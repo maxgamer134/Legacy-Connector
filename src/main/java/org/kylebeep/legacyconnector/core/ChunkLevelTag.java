@@ -36,7 +36,12 @@ public final class ChunkLevelTag {
 
     /** Hands {@code root} to listeners of 1.12.2 and older with {@code Level} in it, and leaves only what they put into that. */
     public static void during(CompoundTag root, Consumer<CompoundTag> listeners) {
-        fill(root);
+        CompoundTag level = open(root);
+        boolean populated = !root.contains("Status", Tag.TAG_STRING) || ChunkStatus.byName(root.getString("Status")).isOrAfter(ChunkStatus.INITIALIZE_LIGHT);
+        level.putBoolean("TerrainPopulated", populated);
+        level.putBoolean("LightPopulated", root.getBoolean("isLightOn"));
+        // the list itself: what a mod changes in it before the block entities are made counts
+        if (root.get("block_entities") instanceof Tag tiles) level.put("TileEntities", tiles);
         try {
             listeners.accept(root);
         } finally {
@@ -46,29 +51,6 @@ public final class ChunkLevelTag {
                 if (left.isEmpty()) root.remove(LEVEL);
             }
         }
-    }
-
-    private static void fill(CompoundTag root) {
-        CompoundTag level = open(root);
-        boolean populated = !root.contains("Status", Tag.TAG_STRING) || ChunkStatus.byName(root.getString("Status")).isOrAfter(ChunkStatus.INITIALIZE_LIGHT);
-        level.putBoolean("TerrainPopulated", populated);
-        level.putBoolean("LightPopulated", root.getBoolean("isLightOn"));
-        // the list itself: what a mod changes in it before the block entities are made counts
-        if (root.get("block_entities") instanceof Tag tiles) level.put("TileEntities", tiles);
-    }
-
-    /**
-     * What {@code AnvilChunkLoader.loadChunk__Async} gave beside the chunk: the data it was read from. A mod that loads a chunk this way posts the loading event
-     * with it, and with an empty tag the listeners took what they had kept of the chunk for gone.
-     */
-    public static CompoundTag saved(net.minecraft.server.level.ServerLevel level, int x, int z) {
-        return saved(level.getChunkSource().chunkMap.read(new net.minecraft.world.level.ChunkPos(x, z)).join().orElseGet(CompoundTag::new));
-    }
-
-    static CompoundTag saved(CompoundTag read) {
-        CompoundTag root = own(read);
-        fill(root);
-        return root;
     }
 
     private static CompoundTag open(CompoundTag root) {

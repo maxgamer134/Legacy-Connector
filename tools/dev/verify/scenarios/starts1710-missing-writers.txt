@@ -1,0 +1,20 @@
+# 1.7.10 mods that reach a member which writes a stream or packet and was generated without content: they start, a world is made, left and entered again. What
+# the game says about such members is in the log.
+# judge: the world, and nothing in front of it that says a mod failed.
+mods: 1.7.10 jarjar-0.4.2-beta
+mods: 1.7.10 Kingdom+Keys-0.7.0
+mods: 1.7.10 Game of Thrones 24.08.29
+world: minecraft:flat
+failures: all
+wait 100
+cmd /gamemode survival @s
+expect ^in the world true, screen null$ :: 'in the world '+(mc.player!=null&&mc.level!=null)+', screen '+(mc.screen==null?null:mc.screen.getClass().getSimpleName())
+js Java.type('org.kylebeep.legacyconnector.core.synth.Synth').reported().size()
+expect ^hosted [1-9].*$ :: (function(){var l=Java.type('net.neoforged.fml.ModList').get().getMods(),o=[];for(var i=0;i<l.size();i++){var d=''+l.get(i).getModId();if(!/^(minecraft|neoforge|legacyconnector.*|jei)$/.test(d))o.push(d);}return 'hosted '+o.length+' '+o.join(',');})()
+shot starts1710-missing-writers-first
+restart
+wait 100
+expect ^in the world true, screen null$ :: 'in the world '+(mc.player!=null&&mc.level!=null)+', screen '+(mc.screen==null?null:mc.screen.getClass().getSimpleName())
+shot starts1710-missing-writers-again
+logabsent would have a hole in it
+logabsent Exception in server tick loop

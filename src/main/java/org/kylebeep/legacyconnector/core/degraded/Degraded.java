@@ -68,7 +68,6 @@ public final class Degraded {
         SOFT_LINK("member missing in 1.21.1 answered by a stand-in (default / no-op / thrown)"),
         ID_CONFLICT("numeric id taken by another legacy mod (moved to a free id)"),
         PACKET_FAILED("mod packet that could not be written, read or handled"),
-        DATA_LOST("data a mod writes or reads through a member missing here, not kept"),
         OTHER("other"),
         // ledger 1: swallowed failures (the site logs a throttled line itself; the ledger adds count, first stack and mod)
         SWALLOWED("exception swallowed by the layer (count, first stack)", Ledger.SWALLOWED, 0),
@@ -285,8 +284,7 @@ public final class Degraded {
                 String tag = category.name().toLowerCase(java.util.Locale.ROOT);
                 String more = category.ledger != null && category.logged.get() == category.logLimit ? " [further " + tag + " entries only in " + FILE + "]" : "";
                 String shown = fresh.message.isEmpty() ? key : fresh.message + " (" + key + ")";
-                if (category == Category.DATA_LOST) LOG.error("[{}] {}: {}{}", tag, owner, shown, more);
-                else if (warn) LOG.warn("[{}] {}: {}{}", tag, owner, shown, more);
+                if (warn) LOG.warn("[{}] {}: {}{}", tag, owner, shown, more);
                 else LOG.info("[{}] {}: {}{}", tag, owner, shown, more);
             }
         } catch (RuntimeException ignored) {

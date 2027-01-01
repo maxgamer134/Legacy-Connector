@@ -16,11 +16,6 @@ public class FMLServerHandler {
         return legacyconnector.v1_12_2.net.minecraftforge.fml.relauncher.Side.SERVER;
     }
 
-    /** The directory that holds the world's folder: "." on a dedicated server, so its absolute path ends in "/." (mods cut that off). */
-    public java.io.File getSavesDirectory() {
-        return new java.io.File(legacyconnector.v1_12_2.net.minecraftforge.fml.common.FMLCommonHandler.instance().getSavesDirectory(), ".");
-    }
-
     public String getCurrentLanguage() {
         return "en_US";
     }

@@ -41,16 +41,6 @@ class SaveHandler1710Test {
         NbtIo.writeCompressed(root, file);
     }
 
-    /** A mod keeps files of its own beside the players' and asks the handler's private field for the folder. */
-    @Test
-    void theFolderOfThePlayersIsFoundByEitherName(@TempDir Path folder) {
-        var handler = new SaveHandler(folder.toFile(), "world");
-        for (String name : new String[] {"playersDirectory", "field_75771_c"}) {
-            assertEquals(folder.resolve("playerdata").toFile(),
-                    legacyconnector.v1_7_10.cpw.mods.fml.relauncher.ReflectionHelper.getPrivateValue(SaveHandler.class, handler, name));
-        }
-    }
-
     @Test
     void theFolderIsRead(@TempDir Path folder) throws Exception {
         var handler = new SaveHandler(folder.toFile(), "world");

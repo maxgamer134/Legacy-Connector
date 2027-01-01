@@ -4,11 +4,10 @@ import net.minecraft.nbt.IntArrayTag;
 import net.minecraft.nbt.Tag;
 
 public class NBTTagIntArray extends NBTBase {
-    /** The original's field: editors of saved data read and set it by reflection. */
-    private int[] intArray;
+    private final int[] data;
 
     public NBTTagIntArray(int[] data) {
-        this.intArray = data;
+        this.data = data;
     }
 
     @Override
@@ -18,17 +17,17 @@ public class NBTTagIntArray extends NBTBase {
 
     @Override
     public NBTBase copy() {
-        return new NBTTagIntArray(intArray.clone());
+        return new NBTTagIntArray(data.clone());
     }
 
     @Override
     public Tag mcc$modern() {
         // the array itself, as in the game: a mod may go on writing into the array it handed over
-        return new IntArrayTag(intArray);
+        return new IntArrayTag(data);
     }
 
     public int[] getIntArray() {
-        return intArray;
+        return data;
     }
 
 
