@@ -1059,7 +1059,7 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
             String loaderSwitches = LoaderFlags.nonDefaultSummary();
             if (!loaderSwitches.isEmpty()) LOG.info("Legacy Connector: loader switches set to a non-default value: {}", loaderSwitches);
             // Read by the runtime's Loader.isModLoaded: bridged libraries count as loaded.
-            LoaderFlags.BRIDGED_MODS.set(String.join(",", java.util.stream.Stream.concat(bridges.stream().filter(b -> b.legacyModId() != null).map(LibraryBridges.Bridge::taggedId).distinct(),
+            LoaderFlags.BRIDGED_MODS.set(String.join(",", java.util.stream.Stream.concat(bridges.stream().filter(b -> b.legacyModId() != null).flatMap(org.kylebeep.legacyconnector.loader.compat.CompatLibraryBridges::taggedIds).distinct(),
                     java.util.stream.Stream.of(tinkersReplaced ? "TConstruct" : null)).filter(java.util.Objects::nonNull).toList()));
             if (!bridges.isEmpty()) LOG.info("Legacy Connector: bridging {} to their modern replacements", bridges);
             // Mods whose required dependency is not installed do not run: FML would not have started them either.

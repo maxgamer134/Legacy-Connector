@@ -204,4 +204,22 @@ class CustomPotions1710Test {
             }
         }
     }
+
+    /** An effect with its id in EndlessIDs' own number, as a pack with it saved the bottle. */
+    @Test
+    void anEffectWithAWideIdIsThatEffect() {
+        ItemStack potion = new ItemStack(Items.potionitem, 1, 8193);
+        NBTTagCompound effect = new NBTTagCompound();
+        effect.setInteger("IdExtended", legacyconnector.v1_7_10.net.minecraft.potion.Potion.poison.getId());
+        effect.setByte("Id", (byte) -1);
+        effect.setByte("Amplifier", (byte) 1);
+        effect.setInteger("Duration", 300);
+        effect.setBoolean("Ambient", false);
+        NBTTagList wide = new NBTTagList();
+        wide.appendTag(effect);
+        NBTTagCompound whole = new NBTTagCompound();
+        whole.setTag("CustomPotionEffects", wide);
+        potion.setTagCompound(whole);
+        assertTrue(drunk(potion).contains("19:1:300"), drunk(potion).toString());
+    }
 }

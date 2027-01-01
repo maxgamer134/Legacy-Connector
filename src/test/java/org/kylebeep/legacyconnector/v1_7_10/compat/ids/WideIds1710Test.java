@@ -36,6 +36,8 @@ class WideIds1710Test {
         assertEquals(256, BiomeGenBase.getBiomeGenArray().length);
         assertEquals(256, Enchantment.enchantmentsList.length);
         assertEquals(31, WideIds1710.LAST_WATCHED);
+        assertEquals(32, WideIds1710.POTIONS);
+        assertEquals(65536, WideIds1710.potions(true));
         assertEquals(65536, WideIds1710.biomes(true));
         assertEquals(32768, WideIds1710.enchantments(true));
         assertEquals(65535, WideIds1710.lastWatched(true));

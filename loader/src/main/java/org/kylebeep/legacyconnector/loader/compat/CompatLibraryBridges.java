@@ -16,6 +16,16 @@ public final class CompatLibraryBridges {
     /** The {@link Bridge#configKey} of the bridges that stand for an installed jar only: without it the library is absent for every mod, as in the original game. */
     public static final java.util.Set<String> ONLY_INSTALLED = java.util.Set.of("endlessids", "chunkapi", "hodgepodgeInstalled");
 
+    /** The further mods a library's jar registers, by the library's id: EndlessIDs has one for each limit it raises, and Et Futurum Requiem asks for them. */
+    public static final java.util.Map<String, List<String>> MODULES = java.util.Map.of("endlessids",
+            List.of("endlessids_biome", "endlessids_blockitem", "endlessids_datawatcher", "endlessids_enchantment", "endlessids_potion"));
+
+    /** The ids the bridge counts as, each as {@link Bridge#taggedId} writes them. */
+    public static java.util.stream.Stream<String> taggedIds(Bridge bridge) {
+        String own = bridge.taggedId(), version = own.substring(0, own.length() - bridge.legacyModId().length());
+        return java.util.stream.Stream.concat(java.util.stream.Stream.of(own), MODULES.getOrDefault(bridge.legacyModId(), List.of()).stream().map(version::concat));
+    }
+
     public static final List<Bridge> BRIDGES = java.util.stream.Stream.concat(java.util.stream.Stream.concat(java.util.stream.Stream.of(
             // Avaritiaddons (1.12.2) extreme crafting is mapped to the native Re:Avaritia recipes and content. Only the classes for that are in the shim.
             new Bridge("avaritia", "morph/avaritia/", "avaritia", "avaritia1122", LegacyVersion.V1_12_2, true),

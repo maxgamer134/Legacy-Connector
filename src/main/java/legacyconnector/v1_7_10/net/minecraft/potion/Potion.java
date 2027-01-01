@@ -14,7 +14,7 @@ import org.kylebeep.legacyconnector.v1_7_10.bridge.PotionBridge;
  * Mods traditionally enlarge {@link #potionTypes} by reflection before adding ids above 31; that keeps working.
  */
 public class Potion {
-    public static Potion[] potionTypes = new Potion[32];
+    public static Potion[] potionTypes = new Potion[org.kylebeep.legacyconnector.v1_7_10.compat.ids.WideIds1710.POTIONS];
     public static final Potion field_76423_b = null;
     public static final Potion moveSpeed = new Potion(1, false, 8171462).setPotionName("potion.moveSpeed").setIconIndex(0, 0)
             .registerPotionAttributeModifier(SharedMonsterAttributes.movementSpeed, "91AEAA56-376B-4498-935B-2F7F68070635", 0.20000000298023224D, 2);
@@ -121,7 +121,8 @@ public class Potion {
     }
 
     static int mcc$firstFreeId(Potion[] potionTypes) {
-        for (int i = potionTypes.length - 1; i >= 128; i--) if (potionTypes[i] == null) return i;
+        for (int i = Math.min(potionTypes.length, 256) - 1; i >= 128; i--) if (potionTypes[i] == null) return i;
+        for (int i = 256; i < potionTypes.length; i++) if (potionTypes[i] == null) return i;
         return Math.max(potionTypes.length, 128);
     }
 
