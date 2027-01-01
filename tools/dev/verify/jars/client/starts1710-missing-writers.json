@@ -1,0 +1,7 @@
+{"suite": "starts1710-missing-writers",
+ "jars": [
+  {"line": ["1.7.10", "jarjar-0.4.2-beta"], "file": "jarjar-0.4.2-beta.jar", "project": "YVnuPcQ1", "version": "iak5BM74", "size": 160164, "sha1": "d802f52327ae9fc05a8c007888cd1671c11c132f", "sha512": "1f9a0647eddd8b349606f495df0dcc4983fe6eb1e9f3bd21f28ce4ab059f40fc9bc22a2f4c2d5086d1c004e72674bd174ce72b33524a4ecbe38e7f06d1e17207", "url": "https://cdn.modrinth.com/data/YVnuPcQ1/versions/iak5BM74/jarjar-0.4.2-beta.jar"},
+  {"line": ["1.7.10", "Kingdom+Keys-0.7.0"], "file": "Kingdom+Keys-0.7.0.jar", "project": "DrsqKwVw", "version": "D56dObfs", "size": 26747965, "sha1": "7ea94ce8fbf9b3047ae580f06d5b36d7d6e9a834", "sha512": "40fbb029dac521311d603a0c790c489efbf359a9aa5cb4cd6d7f2d66422ed16fbd4271bd35f452012e016d36df90f4285670e7be9c28659f643d526555b2a3bc", "url": "https://cdn.modrinth.com/data/DrsqKwVw/versions/0.7.0/Kingdom%2BKeys-0.7.0.jar"},
+  {"line": ["1.7.10", "Game of Thrones 24.08.29"], "file": "Game of Thrones 24.08.29.jar", "project": "4FXTdS4v", "version": "dYySBZAP", "size": 27138469, "sha1": "ab4389a82a6cd5fada43da3eb19b9451ccaf4869", "sha512": "3ddc9e6b10c2d31f745ddda0a2bb2f6951ba47a6c8533130e092a1c40fabce8d34b770f7f094c7dc842e1af53d4dec0ab67c06350ebe71a93974ba7821474279", "url": "https://cdn.modrinth.com/data/4FXTdS4v/versions/dYySBZAP/Game%20of%20Thrones%2024.08.29.jar"}
+ ],
+ "missing": []}
