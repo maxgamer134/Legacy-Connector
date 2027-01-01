@@ -111,6 +111,7 @@ class OldFieldTypesTest {
         var info = new legacyconnector.v1_7_10.net.minecraft.world.storage.WorldInfo(new legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound());
         Field mode = ReflectionCompat.getDeclaredField(info.getClass(), "theGameType");
         assertEquals("theGameType", ReflectionCompat.getName(mode));
+        assertSame(info.getClass(), mode.getDeclaringClass());
         ReflectionCompat.setInt(mode, info, 1);
         assertSame(legacyconnector.v1_7_10.net.minecraft.world.WorldSettings.GameType.CREATIVE, info.getGameType());
         assertSame(info.getGameType(), ReflectionCompat.get(mode, info));

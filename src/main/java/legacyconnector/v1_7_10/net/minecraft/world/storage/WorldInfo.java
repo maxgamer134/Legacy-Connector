@@ -72,6 +72,10 @@ public class WorldInfo {
         if (current != null) current.setDefaultGameType(net.minecraft.world.level.GameType.byId(type.getID()));
     }
 
+    /** Phantom field: accesses are redirected to {@link #mcc$get$theGameType}. */
+    @SuppressWarnings("unused")
+    private legacyconnector.v1_7_10.net.minecraft.world.WorldSettings.GameType theGameType;
+
     /** The field of the game mode, which mods read and write by reflection (NEI 1.0.5 switches the mode with it). */
     public static legacyconnector.v1_7_10.net.minecraft.world.WorldSettings.GameType mcc$get$theGameType(WorldInfo self) {
         return self.getGameType();
