@@ -27,8 +27,7 @@ class DungeonMobs1201Test {
     void emptyDataMapFallsBackToForgeDefaultsWithoutThrowing() {
         // no data maps are loaded here: NeoForge's own hook would throw NoSuchElementException
         RandomSource random = RandomSource.create(42);
-        // Forge's three defaults, and the witch another test of this class may have added (the list is static)
-        Set<EntityType<?>> defaults = Set.of(EntityType.SKELETON, EntityType.ZOMBIE, EntityType.SPIDER, EntityType.WITCH);
+        Set<EntityType<?>> defaults = Set.of(EntityType.SKELETON, EntityType.ZOMBIE, EntityType.SPIDER);
         for (int i = 0; i < 200; i++) {
             EntityType<?> type = assertDoesNotThrow(() -> DungeonMobs1201.randomMob(random));
             assertTrue(defaults.contains(type), "unexpected " + type);
@@ -59,9 +58,11 @@ class DungeonMobs1201Test {
 
     @Test
     void codeRegisteredMobsJoinTheForgeList() {
-        DungeonMobs1201.add(EntityType.WITCH, 50);
-        Map<EntityType<?>, Integer> list = DungeonMobs1201.forgeList();
-        assertEquals(200, list.get(EntityType.ZOMBIE));
-        assertTrue(list.get(EntityType.WITCH) >= 50);
+        try (var own = new org.kylebeep.legacyconnector.EmptiedForTest().and(DungeonMobs1201.class, "WEIGHTS")) {
+            DungeonMobs1201.add(EntityType.WITCH, 50);
+            Map<EntityType<?>, Integer> list = DungeonMobs1201.forgeList();
+            assertEquals(200, list.get(EntityType.ZOMBIE));
+            assertEquals(50, list.get(EntityType.WITCH));
+        }
     }
 }
