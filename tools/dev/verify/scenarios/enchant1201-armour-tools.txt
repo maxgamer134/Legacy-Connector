@@ -1,9 +1,7 @@
 # 1.20.1 asked an item's class which of the game's enchantments it takes, 1.21.1 asks the item tags #minecraft:enchantable/*. Armour, swords and bows of two
 # 1.20.1 mods in a real anvil with a book, and at the enchanting table (level 30, its own list). The game's helmet and sword are the measure, a stick takes none.
 failures: all
-mods: 1.20.1 aquamirae-forge-1.20.1-7.1.14
-mods: 1.20.1 fragmentum-5.6.0+1.20.1
-mods: 1.20.1 geckolib-forge-1.20.1-4.8.6
+mods: 1.20.1 aether-1.20.1-1.5.2-neoforge
 mods: 1.20.1 Botania-1.20.1
 mods: 1.20.1 Patchouli-1.20.1
 mods: 1.20.1 curios-forge-5.14.1
@@ -19,23 +17,24 @@ js lcAsk=function(id){var out="not run";server.executeBlocking(function(){try{va
 cmd /gamemode survival @s
 cmd /xp set @s 30 levels
 wait 10
+expect ^loaded and there$ :: (function(){var L=lcT("net.neoforged.fml.ModList").get(),bad=["aether","botania"].filter(function(m){return !L.isLoaded(m);}).concat(["aether:zanite_helmet","aether:zanite_boots","aether:phoenix_bow","botania:manasteel_helmet","botania:livingwood_bow"].filter(function(i){return !lcB.ITEM.containsKey(lcL.parse(i));}));return bad.length?"missing "+bad.join(" "):"loaded and there";})()
 expect ^minecraft:iron_helmet anvil=protection\+unbreaking table=[1-9] :: lcAsk("minecraft:iron_helmet")
 expect ^minecraft:iron_sword anvil=sharpness\+unbreaking table=[1-9] :: lcAsk("minecraft:iron_sword")
 expect ^minecraft:stick anvil=none table=0$ :: lcAsk("minecraft:stick")
-expect ^aquamirae:terrible_helmet anvil=protection\+unbreaking table=[1-9] :: lcAsk("aquamirae:terrible_helmet")
-expect ^aquamirae:terrible_boots anvil=protection\+unbreaking table=[1-9] :: lcAsk("aquamirae:terrible_boots")
-expect ^aquamirae:remnant_saber anvil=sharpness\+unbreaking table=[1-9] :: lcAsk("aquamirae:remnant_saber")
+expect ^aether:zanite_helmet anvil=protection\+unbreaking table=[1-9] :: lcAsk("aether:zanite_helmet")
+expect ^aether:zanite_boots anvil=protection\+unbreaking table=[1-9] :: lcAsk("aether:zanite_boots")
+expect ^aether:phoenix_bow anvil=power\+unbreaking table=[1-9] :: lcAsk("aether:phoenix_bow")
 expect ^botania:manasteel_helmet anvil=protection\+unbreaking table=[1-9] :: lcAsk("botania:manasteel_helmet")
 expect ^botania:manasteel_sword anvil=sharpness\+unbreaking table=[1-9] :: lcAsk("botania:manasteel_sword")
 expect ^botania:manasteel_pick anvil=efficiency\+unbreaking table=[1-9] :: lcAsk("botania:manasteel_pick")
 expect ^botania:livingwood_bow anvil=power\+unbreaking table=[1-9] :: lcAsk("botania:livingwood_bow")
-js server.execute(function(){var p=server.getPlayerList().getPlayers().get(0);var at=new (lcT("net.minecraft.core.BlockPos"))(0,149,2);p.openMenu(p.level().getBlockState(at).getMenuProvider(p.level(),at));p.containerMenu.getSlot(0).set(lcItem("aquamirae:terrible_helmet"));p.containerMenu.getSlot(1).set(lcBook("minecraft:protection"));p.containerMenu.broadcastChanges();}); "open"
+js server.execute(function(){var p=server.getPlayerList().getPlayers().get(0);var at=new (lcT("net.minecraft.core.BlockPos"))(0,149,2);p.openMenu(p.level().getBlockState(at).getMenuProvider(p.level(),at));p.containerMenu.getSlot(0).set(lcItem("aether:zanite_helmet"));p.containerMenu.getSlot(1).set(lcBook("minecraft:protection"));p.containerMenu.broadcastChanges();}); "open"
 wait 20
-expect ^AnvilScreen result aquamirae:terrible_helmet$ :: mc.screen==null?"none":mc.screen.getClass().getSimpleName()+" result "+lcB.ITEM.getKey(mc.screen.getMenu().getSlot(2).getItem().getItem())
-shot enchant1201-anvil-aquamirae
+expect ^AnvilScreen result aether:zanite_helmet$ :: mc.screen==null?"none":mc.screen.getClass().getSimpleName()+" result "+lcB.ITEM.getKey(mc.screen.getMenu().getSlot(2).getItem().getItem())
+shot enchant1201-anvil-aether
 js server.execute(function(){var p=server.getPlayerList().getPlayers().get(0);p.containerMenu.getSlot(0).set(lcItem("botania:livingwood_bow"));p.containerMenu.getSlot(1).set(lcBook("minecraft:power"));p.containerMenu.broadcastChanges();}); "bow"
 wait 20
 expect ^AnvilScreen result botania:livingwood_bow$ :: mc.screen==null?"none":mc.screen.getClass().getSimpleName()+" result "+lcB.ITEM.getKey(mc.screen.getMenu().getSlot(2).getItem().getItem())
 shot enchant1201-anvil-botania
 js mc.player.closeContainer(); "closed"
-logabsent (aquamirae|botania) cannot run here
+logabsent (aether|botania) cannot run here
