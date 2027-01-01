@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
@@ -185,6 +186,66 @@ public final class CoremodHookDiscovery {
         java.util.Set<String> had = new java.util.HashSet<>();
         if (before.visibleAnnotations != null) for (var a : before.visibleAnnotations) had.add(a.desc);
         return after.visibleAnnotations.stream().filter(a -> !had.contains(a.desc)).toList();
+    }
+
+    /** The place of a hook that a transformer put in front of every return of a method with more than one: what the method does last, whichever way it goes. */
+    static final String EVERY_RETURN = "every-return";
+    private static final java.util.regex.Pattern ONE_ARGUMENT = java.util.regex.Pattern.compile("[ailfd]load \\d+");
+
+    /**
+     * Hooks that stand in front of every return of a method, each once. {@link #hooks} lists such a hook at each return, by the instruction in front of it: dozens
+     * of places for the one thing the transformer meant, and none of them tells a hook of a single return from one of all. Listed besides those, never instead.
+     */
+    public static List<Hook> everyReturn(ClassNode before, ClassNode after) {
+        List<Hook> out = new ArrayList<>();
+        Map<String, MethodNode> methods = new HashMap<>();
+        for (MethodNode m : before.methods) methods.put(m.name + m.desc, m);
+        for (MethodNode m : after.methods) {
+            MethodNode old = methods.get(m.name + m.desc);
+            if (old == null || m.name.startsWith("<") || m.instructions.size() == old.instructions.size()) continue;
+            Set<String> was = Set.copyOf(text(old));
+            List<String> now = text(m);
+            Map<String, String> all = null; // the call, and the instruction that joins its answer with the method's
+            int returns = 0;
+            for (int i = 0; i < now.size(); i++) {
+                if (!now.get(i).endsWith("return")) continue;
+                returns++;
+                Map<String, String> here = beforeReturn(now, i, was, org.objectweb.asm.Type.getReturnType(m.desc));
+                if (all == null) all = here;
+                else all.entrySet().retainAll(here.entrySet());
+                if (all.isEmpty()) break;
+            }
+            if (returns < 2 || all.isEmpty()) continue;
+            for (var found : all.entrySet()) {
+                String target = found.getKey().substring("invokestatic ".length());
+                int dot = target.indexOf('.'), paren = target.indexOf('(');
+                out.add(new Hook(before.name + "." + m.name + m.desc + "#" + EVERY_RETURN, target.substring(0, dot), target.substring(dot + 1, paren), target.substring(paren),
+                        found.getValue().isEmpty() ? List.of(found.getKey()) : List.of(found.getKey(), found.getValue()), List.of()));
+            }
+        }
+        return out;
+    }
+
+    /** The mods' static calls right in front of the return at {@code at}, the last one first, each with the instruction that joins its answer with the value below it. */
+    private static Map<String, String> beforeReturn(List<String> now, int at, Set<String> was, org.objectweb.asm.Type returned) {
+        Map<String, String> out = new java.util.LinkedHashMap<>();
+        for (int i = at - 1; i >= 0;) {
+            String joins = now.get(i).matches("[ilfd](mul|div|add|sub|and|or|xor)") ? now.get(i--) : "";
+            if (i < 0 || !now.get(i).startsWith("invokestatic ") || was.contains(now.get(i))) break;
+            String call = now.get(i--), target = call.substring("invokestatic ".length());
+            if (isPlatform(target.substring(0, target.indexOf('.')))) break;
+            org.objectweb.asm.Type[] params = org.objectweb.asm.Type.getArgumentTypes(target.substring(target.indexOf('(')));
+            int loaded = 0;
+            while (loaded < params.length && i >= 0 && ONE_ARGUMENT.matcher(now.get(i)).matches()) {
+                i--;
+                loaded++;
+            }
+            // what is not a variable of the method may only be the value it returns; a constant of the transformer's own is another kind of hook
+            if (loaded < params.length && !(loaded == params.length - 1 && params[0].equals(returned))) break;
+            out.put(call, joins);
+            if (loaded < params.length) break;
+        }
+        return out;
     }
 
     /** The hooks {@code after} has and {@code before} lacks; both in SRG names. */

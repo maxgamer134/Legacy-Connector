@@ -542,6 +542,13 @@ At the start of the game it is made once more (`CoreModPlugins.runTweakers`), fo
 Rules: the place implements a Minecraft behaviour for any hook listed there, never a mod's behaviour; a hook that needs a mod's own classes is called, not
 copied. Plugins are constructed at the first mod construct, before any vanilla `Items` exist, as FML did before Bootstrap.
 
+A hook that a transformer put in front of every return of a method stands in the list at each of them, by the instruction in front of it, and once more as
+`#every-return` (only when it is at all of them: a hook behind one render type must not run for all). 1.7.10 places of a block made of several parts
+(`CoremodSitesBreaking`, `CoremodSitesBlockRender.BLOCK_DRAWN_LAST`): the click on a block and the client's own removal (a yes keeps the block: only a part of it
+goes), the start and the end of `ItemInWorldManager.removeBlock`, both sides of the harvest in `tryHarvestBlock`, and what is drawn last in
+`RenderBlocks.renderBlockByRenderType`, for blocks a renderer of the mod draws and beside the generated model of others. Not asked there: the game's own blocks,
+and blocks of render type -1 (drawn by their tile entity alone).
+
 OpenMods Lib 0.6 to 0.7 also wraps `ItemInWorldManager.tryHarvestBlock` in a context frame (`push`, `pop`). It has no place: the library's outermost frame takes
 over, and only a block broken without asking for its drops (silk touch) can leave a drop list behind for the next one.
 
