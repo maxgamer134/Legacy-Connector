@@ -1,0 +1,295 @@
+# KyleBeep/Legacy-Connector#889: a world stands still about a minute after it was opened, the player still walks, and no block can be turned, broken or picked up.
+# Chicken Chunks 1.3.1.2 (1.4.7) tidies the chunks beyond the view distance every 1200 ticks: it takes the first player off such a chunk's watchers until nobody is left.
+# Beside it RedPower 2.0pr6, as in the report: motor, battery box and Support Frame are placed, turned, powered and broken with the player's own mouse buttons, and a chunk
+# loader keeps its chunk. Then the same in the world that was saved and opened again. A server that stands still answers with the place its thread is at.
+# judge: -placed: motor, battery box, frame and button stand on the floor; -moved: the frame stands beside its first place.
+failures: all
+mods: 1.4.7 CodeChickenCore 0.8.1.6
+mods: 1.4.7 ChickenChunks 1.3.1.2
+mods: 1.4.7 RedPowerCore-2.0pr6
+mods: 1.4.7 RedPowerMechanical-2.0pr6
+mods: 1.4.7 RedPowerDigital-2.0pr6
+mods: 1.4.7 RedPowerCompat-2.0pr6
+cmd /gamemode creative @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule sendCommandFeedback false
+cmd /clear @s
+js dPos=Java.type('net.minecraft.core.BlockPos'); dThread=Java.type('java.lang.Thread'); 'ready'
+js dStacks=function(){var all=Java.type('java.lang.management.ManagementFactory').getThreadMXBean().dumpAllThreads(true,true),o=[];for(var i=0;i<all.length;i++){var t=all[i],s=t.getStackTrace(),x=[];if(t.getThreadName()!='Server thread'&&String(t.getThreadState())!='BLOCKED')continue;for(var k=0;k<s.length&&k<60;k++)x.push(s[k].getClassName().replace(/^.*\./,'')+'.'+s[k].getMethodName()+':'+s[k].getLineNumber());o.push(t.getThreadName()+' '+t.getThreadState()+' waits for '+t.getLockName()+' of '+t.getLockOwnerName()+': '+x.join(' < '));}return o.join(' || ');}; 'ready'
+js dGoes=function(){var a=server.getTickCount(),f=new (Java.type('java.util.concurrent.atomic.AtomicBoolean'))(false),r='',n;server.execute(function(){f.set(true);});dThread.sleep(2000);if(server.getTickCount()-a>=5&&f.get())return 'GOES ON '+(server.getTickCount()-a);for(n=0;n<3;n++){r=dStacks();log.info('STANDS STILL ticks '+(server.getTickCount()-a)+' answered '+f.get()+' alive '+server.getRunningThread().isAlive()+' '+r);dThread.sleep(1000);}return 'STANDS STILL ticks '+(server.getTickCount()-a)+' answered '+f.get()+' alive '+server.getRunningThread().isAlive()+' '+r.substring(0,1500);}; 'ready'
+js dEach=function(f){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,i=R.iterator(),S=Java.type('net.minecraft.world.item.ItemStack');while(i.hasNext()){var s=new S(i.next());if(f(s,String(R.getKey(s.getItem())),String(s.getHoverName().getString())))return;}}; 'ready'
+js dList=function(){var o=[];dEach(function(s,id,n){if(/^redpower/.test(id)&&/motor|batter|frame|screw/i.test(n))o.push(id+'='+n);return false;});return o.join(', ');}; 'ready'
+js dTake=function(slot,re){var o='NONE';dEach(function(s,id,n){if(!re.test(id+'='+n))return false;s.setCount(s.getMaxStackSize());mc.player.getInventory().setItem(slot,s);mc.gameMode.handleCreativeModeItemAdd(s,36+slot);o='TOOK '+id+' '+n;return true;});return o;}; 'ready'
+js dSee=function(){var o=[];for(var y=149;y<=151;y++)for(var z=1;z<=5;z++)for(var x=-2;x<=2;x++){var q=new dPos(x,y,z),s=String(server.overworld().getBlockState(q)),c=String(mc.level.getBlockState(q));if(!/air/.test(s)||!/air/.test(c))o.push(x+' '+y+' '+z+' '+s.replace('Block','')+(s==c?'':' BUT THE CLIENT '+c));}return 'SEE '+(o.length==0?'nothing':o.join(' ; '));}; 'ready'
+js dHit=function(){var h=mc.hitResult;return 'HIT '+(h==null?'none':h.getType()+(String(h.getType())=='BLOCK'?' '+h.getBlockPos().toShortString()+' '+h.getDirection():''))+' holding '+mc.player.getMainHandItem()+' screen '+(mc.screen==null?'none':mc.screen.getClass().getSimpleName());}; 'ready'
+js dBattery=function(){var m=mc.player.containerMenu,o='NO BATTERY of '+m.slots.size();for(var i=0;i<m.slots.size();i++){var s=m.slots.get(i);if(s.container==mc.player.getInventory()&&/Battery/.test(s.getItem().getHoverName().getString())&&!/Box/.test(s.getItem().getHoverName().getString())){mc.gameMode.handleInventoryMouseClick(m.containerId,i,0,Java.type('net.minecraft.world.inventory.ClickType').QUICK_MOVE,mc.player);o='MOVED '+i+' of '+m.slots.size();break;}}return o;}; 'ready'
+js dCount=function(){var i=server.getPlayerList().getPlayers().get(0).getInventory(),o=[];for(var k=0;k<i.getContainerSize();k++)if(!i.getItem(k).isEmpty())o.push(k+'='+i.getItem(k));return 'HAS '+o.join(', ');}; 'ready'
+cmd /fill -8 148 -4 8 148 12 minecraft:stone
+cmd /fill -8 149 -4 8 156 12 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+wait 40
+js dList()
+# the first time the mod tidies
+js dAt=(Math.floor(server.overworld().getGameTime()/1200)+1)*1200; dSeen=mc.level.getChunkSource().getLoadedChunksCount(); 'the mod tidies at '+dAt+', now '+server.overworld().getGameTime()+', chunks of the client '+dSeen+' frozen '+server.tickRateManager().isFrozen()
+expect within 110 ^PAST :: (server.overworld().getGameTime()>dAt+40?'PAST ':'NOT YET ')+server.overworld().getGameTime()+' of '+dAt
+expect ^GOES ON :: dGoes()
+expect ^SAME [1-9] :: (mc.level.getChunkSource().getLoadedChunksCount()==dSeen?'SAME ':'OTHER than '+dSeen+': ')+mc.level.getChunkSource().getLoadedChunksCount()
+js dTake(0,/^redpower.*=Frame Motor$/)
+js dTake(1,/^redpower.*=Battery Box$/)
+js dTake(2,/^redpower.*=Support Frame$/)
+js dTake(3,/^redpower.*=Screwdriver$/)
+js dTake(4,/^minecraft:stone_button=/)
+js dTake(5,/^redpower.*(BT|Blu\w+) Battery$/)
+js dTake(6,/^minecraft:dirt=/)
+wait 10
+# the motor on the floor, the battery box beside it, the frame on the motor
+slot 0
+look 0 28.4
+wait 6
+js dHit()
+button 1 2
+wait 10
+expect ^GOES ON :: dGoes()
+slot 1
+look -18.4 27.1
+wait 6
+button 1 2
+wait 10
+expect ^GOES ON :: dGoes()
+slot 2
+look 0 11.7
+wait 6
+button 1 2
+wait 10
+expect ^GOES ON :: dGoes()
+js dSee()
+# the charged battery into the box, by its own screen
+slot 8
+look -18.4 20
+wait 6
+js dHit()
+button 1 2
+wait 20
+js dHit()
+js dBattery()
+wait 10
+close
+expect ^GOES ON :: dGoes()
+# the screwdriver on the motor, three times
+slot 3
+look 0 24
+wait 6
+js dHit()
+button 1 2
+wait 10
+expect ^GOES ON :: dGoes()
+button 1 2
+wait 10
+expect ^GOES ON :: dGoes()
+js dSee()
+# a button on the motor's front, and pressed
+slot 4
+button 1 2
+wait 10
+expect ^GOES ON :: dGoes()
+js dSee()
+shot chickenchunks147-tidy-placed-1
+slot 8
+wait 40
+button 1 2
+wait 30
+expect ^GOES ON :: dGoes()
+js dSee()
+shot chickenchunks147-tidy-moved-1
+wait 60
+button 1 2
+wait 60
+expect ^GOES ON :: dGoes()
+js dSee()
+# all of it broken by hand, as the player in creative does
+slot 8
+look 0 24
+wait 6
+js dHit()
+button 0 2
+wait 12
+button 0 2
+wait 12
+expect ^GOES ON :: dGoes()
+look -18.4 20
+wait 6
+button 0 2
+wait 12
+expect ^GOES ON :: dGoes()
+js dSee()
+# and in survival: a block placed, mined, and its item picked up
+cmd /gamemode survival @s
+slot 6
+look 0 28.4
+wait 6
+button 1 2
+wait 10
+js dSee()
+slot 7
+button 0 60
+wait 20
+js dSee()
+walk forward 12
+wait 20
+js dCount()
+expect ^GOES ON :: dGoes()
+cmd /gamemode creative @s
+cmd /fill -4 149 1 4 153 6 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+wait 20
+# a chunk loader, placed by hand; the player goes far away while the mod tidies, and comes back: the loader's chunk stayed, the land beside it went
+js dTake(0,/^chickenchunks.*=Chunk Loader$/)
+wait 5
+slot 0
+look 0 28.4
+wait 6
+button 1 2
+wait 20
+expect ^SEE .*chickenchunks :: dSee()
+expect ^GOES ON :: dGoes()
+slot 8
+cmd /tp @s 3000.5 149 3000.5
+wait 200
+js dAt=(Math.floor(server.overworld().getGameTime()/1200)+1)*1200; 'the mod tidies at '+dAt
+expect within 110 ^PAST :: (server.overworld().getGameTime()>dAt+40?'PAST ':'NOT YET ')+server.overworld().getGameTime()+' of '+dAt
+expect ^GOES ON :: dGoes()
+expect within 50 ^LOADER true BESIDE false$ :: 'LOADER '+(server.overworld().getChunkSource().getChunkNow(0,0)!=null)+' BESIDE '+(server.overworld().getChunkSource().getChunkNow(40,0)!=null)
+cmd /tp @s 0.5 149 0.5 0 0
+wait 100
+expect ^SEE .*chickenchunks :: dSee()
+expect ^GOES ON :: dGoes()
+cmd /setblock 0 149 3 minecraft:air
+# the same in the world that was saved and opened again
+reload
+wait 100
+js dPos=Java.type('net.minecraft.core.BlockPos'); dThread=Java.type('java.lang.Thread'); 'ready'
+js dStacks=function(){var all=Java.type('java.lang.management.ManagementFactory').getThreadMXBean().dumpAllThreads(true,true),o=[];for(var i=0;i<all.length;i++){var t=all[i],s=t.getStackTrace(),x=[];if(t.getThreadName()!='Server thread'&&String(t.getThreadState())!='BLOCKED')continue;for(var k=0;k<s.length&&k<60;k++)x.push(s[k].getClassName().replace(/^.*\./,'')+'.'+s[k].getMethodName()+':'+s[k].getLineNumber());o.push(t.getThreadName()+' '+t.getThreadState()+' waits for '+t.getLockName()+' of '+t.getLockOwnerName()+': '+x.join(' < '));}return o.join(' || ');}; 'ready'
+js dGoes=function(){var a=server.getTickCount(),f=new (Java.type('java.util.concurrent.atomic.AtomicBoolean'))(false),r='',n;server.execute(function(){f.set(true);});dThread.sleep(2000);if(server.getTickCount()-a>=5&&f.get())return 'GOES ON '+(server.getTickCount()-a);for(n=0;n<3;n++){r=dStacks();log.info('STANDS STILL ticks '+(server.getTickCount()-a)+' answered '+f.get()+' alive '+server.getRunningThread().isAlive()+' '+r);dThread.sleep(1000);}return 'STANDS STILL ticks '+(server.getTickCount()-a)+' answered '+f.get()+' alive '+server.getRunningThread().isAlive()+' '+r.substring(0,1500);}; 'ready'
+js dEach=function(f){var R=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM,i=R.iterator(),S=Java.type('net.minecraft.world.item.ItemStack');while(i.hasNext()){var s=new S(i.next());if(f(s,String(R.getKey(s.getItem())),String(s.getHoverName().getString())))return;}}; 'ready'
+js dList=function(){var o=[];dEach(function(s,id,n){if(/^redpower/.test(id)&&/motor|batter|frame|screw/i.test(n))o.push(id+'='+n);return false;});return o.join(', ');}; 'ready'
+js dTake=function(slot,re){var o='NONE';dEach(function(s,id,n){if(!re.test(id+'='+n))return false;s.setCount(s.getMaxStackSize());mc.player.getInventory().setItem(slot,s);mc.gameMode.handleCreativeModeItemAdd(s,36+slot);o='TOOK '+id+' '+n;return true;});return o;}; 'ready'
+js dSee=function(){var o=[];for(var y=149;y<=151;y++)for(var z=1;z<=5;z++)for(var x=-2;x<=2;x++){var q=new dPos(x,y,z),s=String(server.overworld().getBlockState(q)),c=String(mc.level.getBlockState(q));if(!/air/.test(s)||!/air/.test(c))o.push(x+' '+y+' '+z+' '+s.replace('Block','')+(s==c?'':' BUT THE CLIENT '+c));}return 'SEE '+(o.length==0?'nothing':o.join(' ; '));}; 'ready'
+js dHit=function(){var h=mc.hitResult;return 'HIT '+(h==null?'none':h.getType()+(String(h.getType())=='BLOCK'?' '+h.getBlockPos().toShortString()+' '+h.getDirection():''))+' holding '+mc.player.getMainHandItem()+' screen '+(mc.screen==null?'none':mc.screen.getClass().getSimpleName());}; 'ready'
+js dBattery=function(){var m=mc.player.containerMenu,o='NO BATTERY of '+m.slots.size();for(var i=0;i<m.slots.size();i++){var s=m.slots.get(i);if(s.container==mc.player.getInventory()&&/Battery/.test(s.getItem().getHoverName().getString())&&!/Box/.test(s.getItem().getHoverName().getString())){mc.gameMode.handleInventoryMouseClick(m.containerId,i,0,Java.type('net.minecraft.world.inventory.ClickType').QUICK_MOVE,mc.player);o='MOVED '+i+' of '+m.slots.size();break;}}return o;}; 'ready'
+js dCount=function(){var i=server.getPlayerList().getPlayers().get(0).getInventory(),o=[];for(var k=0;k<i.getContainerSize();k++)if(!i.getItem(k).isEmpty())o.push(k+'='+i.getItem(k));return 'HAS '+o.join(', ');}; 'ready'
+js dAt=(Math.floor(server.overworld().getGameTime()/1200)+1)*1200; dSeen=mc.level.getChunkSource().getLoadedChunksCount(); 'the mod tidies at '+dAt+', now '+server.overworld().getGameTime()+', chunks of the client '+dSeen+' frozen '+server.tickRateManager().isFrozen()
+expect within 110 ^PAST :: (server.overworld().getGameTime()>dAt+40?'PAST ':'NOT YET ')+server.overworld().getGameTime()+' of '+dAt
+expect ^GOES ON :: dGoes()
+expect ^SAME [1-9] :: (mc.level.getChunkSource().getLoadedChunksCount()==dSeen?'SAME ':'OTHER than '+dSeen+': ')+mc.level.getChunkSource().getLoadedChunksCount()
+js dTake(0,/^redpower.*=Frame Motor$/)
+js dTake(1,/^redpower.*=Battery Box$/)
+js dTake(2,/^redpower.*=Support Frame$/)
+js dTake(3,/^redpower.*=Screwdriver$/)
+js dTake(4,/^minecraft:stone_button=/)
+js dTake(5,/^redpower.*(BT|Blu\w+) Battery$/)
+js dTake(6,/^minecraft:dirt=/)
+wait 10
+# the motor on the floor, the battery box beside it, the frame on the motor
+slot 0
+look 0 28.4
+wait 6
+js dHit()
+button 1 2
+wait 10
+expect ^GOES ON :: dGoes()
+slot 1
+look -18.4 27.1
+wait 6
+button 1 2
+wait 10
+expect ^GOES ON :: dGoes()
+slot 2
+look 0 11.7
+wait 6
+button 1 2
+wait 10
+expect ^GOES ON :: dGoes()
+js dSee()
+# the charged battery into the box, by its own screen
+slot 8
+look -18.4 20
+wait 6
+js dHit()
+button 1 2
+wait 20
+js dHit()
+js dBattery()
+wait 10
+close
+expect ^GOES ON :: dGoes()
+# the screwdriver on the motor, three times
+slot 3
+look 0 24
+wait 6
+js dHit()
+button 1 2
+wait 10
+expect ^GOES ON :: dGoes()
+button 1 2
+wait 10
+expect ^GOES ON :: dGoes()
+js dSee()
+# a button on the motor's front, and pressed
+slot 4
+button 1 2
+wait 10
+expect ^GOES ON :: dGoes()
+js dSee()
+shot chickenchunks147-tidy-placed-2
+slot 8
+wait 40
+button 1 2
+wait 30
+expect ^GOES ON :: dGoes()
+js dSee()
+shot chickenchunks147-tidy-moved-2
+wait 60
+button 1 2
+wait 60
+expect ^GOES ON :: dGoes()
+js dSee()
+# all of it broken by hand, as the player in creative does
+slot 8
+look 0 24
+wait 6
+js dHit()
+button 0 2
+wait 12
+button 0 2
+wait 12
+expect ^GOES ON :: dGoes()
+look -18.4 20
+wait 6
+button 0 2
+wait 12
+expect ^GOES ON :: dGoes()
+js dSee()
+# and in survival: a block placed, mined, and its item picked up
+cmd /gamemode survival @s
+slot 6
+look 0 28.4
+wait 6
+button 1 2
+wait 10
+js dSee()
+slot 7
+button 0 60
+wait 20
+js dSee()
+walk forward 12
+wait 20
+js dCount()
+expect ^GOES ON :: dGoes()
+cmd /gamemode creative @s
+cmd /fill -4 149 1 4 153 6 minecraft:air
+cmd /tp @s 0.5 149 0.5 0 0
+wait 20
+js dAt=(Math.floor(server.overworld().getGameTime()/1200)+1)*1200; dSeen=mc.level.getChunkSource().getLoadedChunksCount(); 'the mod tidies at '+dAt+', now '+server.overworld().getGameTime()+', chunks of the client '+dSeen+' frozen '+server.tickRateManager().isFrozen()
+expect within 110 ^PAST :: (server.overworld().getGameTime()>dAt+40?'PAST ':'NOT YET ')+server.overworld().getGameTime()+' of '+dAt
+expect ^GOES ON :: dGoes()
+expect ^SAME [1-9] :: (mc.level.getChunkSource().getLoadedChunksCount()==dSeen?'SAME ':'OTHER than '+dSeen+': ')+mc.level.getChunkSource().getLoadedChunksCount()
