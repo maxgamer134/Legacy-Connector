@@ -35,6 +35,8 @@ shot armour-glint1122-close
 wait 40
 shot armour-glint1122-close2
 expect ^WORN :: GLINT.wear(0)
+# the old armour stands beside the game's own armour layer, before the held item, as in 1.12.2
+expect ^player true stand true$ :: (function(){var d=mc.getEntityRenderDispatcher(),n=function(r){return Java.from(r.layers).map(function(l){return ''+l.getClass().getSimpleName();});},near=function(a,x){var i=a.indexOf('HumanoidArmorLayer');return i>=0&&a[i+1]==x&&/ItemInHandLayer/.test(a.slice(i+2).join(' '))&&!/ItemInHandLayer/.test(a.slice(0,i).join(' '));},S=Java.type('net.minecraft.world.entity.decoration.ArmorStand'),s=new S(mc.level,0,0,0);return 'player '+near(n(d.getRenderer(mc.player)),'LegacyPlayerLayer1122')+' stand '+near(n(d.getRenderer(s)),'LegacyMobLayer1122');})()
 cmd /tp @s 0.6 149 -3.4 180 8
 js mc.options.setCameraType(Java.type("net.minecraft.client.CameraType").THIRD_PERSON_BACK); "ok"
 wait 40

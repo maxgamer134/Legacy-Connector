@@ -7,7 +7,34 @@ var HAND = (function () {
     // the arms sway with the player's age: every picture is taken at the same one
     Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.neoforge.client.event.RenderFrameEvent$Pre').class,
         function (e) { if (mc.player) mc.player.tickCount = 1000; });
+    // an old renderer that draws a light and then has the game draw an item behind it, in one call, as a pedestal or a stand does: RenderItem asks for the buffers the same way
+    var stand = {block: null, light: false, error: 'none', drawn: 0};
+    Java.type('net.neoforged.neoforge.common.NeoForge').EVENT_BUS.addListener(Java.type('net.neoforged.neoforge.client.event.RenderLivingEvent$Post').class, function (e) {
+        if (!stand.block || e.getEntity() != mc.player) return;
+        var C = Java.type('org.kylebeep.legacyconnector.v1_7_10.client.RenderContext'), pose = e.getPoseStack(), none = Java.type('net.minecraft.client.renderer.texture.OverlayTexture').NO_OVERLAY;
+        C.beginWorld(pose, e.getMultiBufferSource(), e.getPackedLight(), none);
+        try {
+            if (stand.light) {
+                var t = Java.type('legacyconnector.v1_7_10.net.minecraft.client.renderer.Tessellator').instance;
+                C.bindTexture(Java.type('net.minecraft.resources.ResourceLocation').parse('minecraft:textures/block/white_concrete.png'));
+                C.setBlend(true); C.setDepthWrite(false); C.setLighting(false);
+                t.startDrawingQuads(); t.setColorRGBA(62, 163, 255, 128);
+                t.addVertexWithUV(0.6, 1.0, 0.9, 0, 1); t.addVertexWithUV(1.3, 1.0, 0.9, 1, 1); t.addVertexWithUV(1.3, 1.4, 0.9, 1, 0); t.addVertexWithUV(0.6, 1.4, 0.9, 0, 0);
+                t.draw(); C.setDepthWrite(true); C.setBlend(false);
+            }
+            pose.pushPose(); pose.translate(1.3, 1.2, 0.0); pose.scale(1.6, 1.6, 1.6);
+            mc.getItemRenderer().renderStatic(stand.block, Java.type('net.minecraft.world.item.ItemDisplayContext').FIXED, e.getPackedLight(), none, pose, C.buffers(), mc.level, 0);
+            pose.popPose(); stand.drawn++;
+        } catch (x) { stand.error = '' + x; } finally { C.end(); }
+    });
     return {
+        stand: function (block, light) {
+            var I = Java.type('net.minecraft.world.item.Items');
+            stand.light = light; stand.drawn = 0;
+            stand.block = block == 'none' ? null : new (Java.type('net.minecraft.world.item.ItemStack'))(block == 'white' ? I.WHITE_CONCRETE : I.BLACK_CONCRETE);
+            return 'stand ' + block + ' ' + light;
+        },
+        standing: function () { return 'drawn ' + (stand.drawn > 0) + ' error ' + stand.error; },
         camera: function () {
             mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_FRONT); mc.options.hideGui = true; mc.options.fov().set(30); return 'camera';
         },
