@@ -40,11 +40,14 @@ function paNames() {
     return out;
 }
 function paMicro(name) { return /^(ccmb:)?mcr_/.test(String(name)); }
+// from 1.7.10 on a microblock is made from its data, and its material has the block's registry name; 1.6.4's factories know no data
+function paByData() { if (!paOld) return true; try { paT('codechicken.multipart.MultiPartRegistry$IPartFactory2'); return true; } catch (e) { return false; } }
 // a new part; the microblocks get a shape and a material, the others are as their mod makes them
 function paMake(name, size, slot) {
     var R = paT('codechicken.multipart.MultiPartRegistry'), tag = paTag();
-    if (paMicro(name)) { tag.setByte('shape', size << 4 | slot); tag.setString('material', paOld ? 'tile.stone' : 'minecraft:stone'); }
-    var part = paOld ? R.createPart(name, false) : R.loadPart(name, tag); // 1.12.2's only makes it, too
+    if (/mcr_post$/.test(String(name)) && size % 2) size++; // the mod has posts of even sizes only
+    if (paMicro(name)) { tag.setByte('shape', size << 4 | slot); tag.setString('material', paByData() ? 'minecraft:stone' : 'tile.stone'); }
+    var part = !paOld || paMicro(name) && paByData() ? R.loadPart(name, tag) : R.createPart(name, false); // loadPart only makes it, too
     if (part != null && paMicro(name)) part.load(tag);
     return part;
 }
@@ -99,7 +102,7 @@ function paText(level, p, whole) {
     if (paMcmp && t.getParts) return paSlots(t, whole);
     if (!t.jPartList) return 'no parts, ' + t.getClass().getSimpleName();
     var out = [];
-    t.jPartList().forEach(function(q) { var tag = paTag(); if (whole) q.save(tag); out.push(String(q.getType()) + (whole ? String(tag).replace(/\btm:\d+,?/, '') : '')); });
+    t.jPartList().forEach(function(q) { var tag = paTag(); if (whole) q.save(tag); out.push(String(q.getType()) + (whole ? String(tag).replace(/\btm:\d+,?/, '').replace(/^(\{orient:\db,connMap:)(-?\d+)/, function(all, a, n) { return a + (n & 65535); }) : '')); });
     return out.length + ' ' + out.join(' + ');
 }
 // whether the part is whole enough to be saved and read again at all: some kinds only are once their item or block has given them their state
