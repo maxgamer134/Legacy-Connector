@@ -1,0 +1,63 @@
+# Two blocks of Mekanism (1.12.2) are packed into cardboard boxes, which save the bare number of the block; then IC2 Classic is added. Mekanism names ic2
+# among what it loads after, so this start counts Mekanism's blocks from another number. The boxes give back the blocks that were packed.
+mods: 1.12.2 Mekanism-1.12.2
+mods: 1.12.2 IC2Classic-1.12.2
+later: IC2Classic-1.12.2
+world: minecraft:flat
+failures: all
+wait 40
+cmd /gamerule doMobSpawning false
+cmd /gamemode survival @s
+cmd /clear @s
+cmd /setblock 0 -60 2 mekanism:oreblock[meta=1]
+cmd /setblock 2 -60 2 mekanism:machineblock[meta=8]
+cmd /item replace entity @s hotbar.0 with mekanism:cardboardbox 4
+slot 0
+wait 20
+expect ^stands .*oreblock.*meta=1.*machineblock.*meta=8 :: (function(){var BP=Java.type('net.minecraft.core.BlockPos');return 'stands '+mc.level.getBlockState(new BP(0,-60,2))+' '+mc.level.getBlockState(new BP(2,-60,2));})()
+expect ^numbers 261 258$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var T=Java.type,L=server.overworld(),BP=T('net.minecraft.core.BlockPos'),R=T('net.minecraft.core.registries.BuiltInRegistries').BLOCK,RL=T('net.minecraft.resources.ResourceLocation'),B=T('legacyconnector.v1_12_2.net.minecraft.block.Block');var n=function(s){return B.getIdFromBlock(R.get(RL.parse(s))['mcc$core']().legacy());};return 'numbers '+n('mekanism:oreblock')+' '+n('mekanism:machineblock');}catch(e){return 'error '+e;}}})).get()
+cmd /tp @s 0.5 -60 0.5 0 30
+wait 20
+use
+wait 10
+cmd /tp @s 2.5 -60 0.5 0 30
+wait 20
+use
+wait 20
+expect ^stands .*cardboardbox.*cardboardbox :: (function(){var BP=Java.type('net.minecraft.core.BlockPos');return 'stands '+mc.level.getBlockState(new BP(0,-60,2))+' '+mc.level.getBlockState(new BP(2,-60,2));})()
+cmd /clear @s
+cmd /tp @s 1.5 -60 -0.5 0 30
+wait 20
+shot box1122-packed
+reload
+wait 60
+expect ^stands .*cardboardbox.*cardboardbox :: (function(){var BP=Java.type('net.minecraft.core.BlockPos');return 'stands '+mc.level.getBlockState(new BP(0,-60,2))+' '+mc.level.getBlockState(new BP(2,-60,2));})()
+expect ^numbers 261 258$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var T=Java.type,L=server.overworld(),BP=T('net.minecraft.core.BlockPos'),R=T('net.minecraft.core.registries.BuiltInRegistries').BLOCK,RL=T('net.minecraft.resources.ResourceLocation'),B=T('legacyconnector.v1_12_2.net.minecraft.block.Block');var n=function(s){return B.getIdFromBlock(R.get(RL.parse(s))['mcc$core']().legacy());};return 'numbers '+n('mekanism:oreblock')+' '+n('mekanism:machineblock');}catch(e){return 'error '+e;}}})).get()
+restart +IC2Classic-1.12.2
+wait 100
+expect ^loaded true$ :: 'loaded '+Java.type('net.neoforged.fml.ModList').get().isLoaded('ic2')
+expect ^stands .*cardboardbox.*cardboardbox :: (function(){var BP=Java.type('net.minecraft.core.BlockPos');return 'stands '+mc.level.getBlockState(new BP(0,-60,2))+' '+mc.level.getBlockState(new BP(2,-60,2));})()
+# what this start would have given them without the world's table: other numbers, or the scene shows nothing
+expect ^counted (?!261 )\d+ (?!258$)\d+$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var C=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.Registries1122').class,f=C.getDeclaredField('BLOCKS');f.setAccessible(true);var r=f.get(null),m=r.getClass().getDeclaredMethod('mcc$ownNumbers');m.setAccessible(true);var a='none',b='none',it=m.invoke(r).iterator();while(it.hasNext()){var e=it.next(),n=String(e.name());if(n=='mekanism:oreblock')a=e.before().toFixed(0);if(n=='mekanism:machineblock')b=e.before().toFixed(0);}return 'counted '+a+' '+b;}catch(e){return 'error '+e;}}})).get()
+expect ^numbers 261 258$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var T=Java.type,L=server.overworld(),BP=T('net.minecraft.core.BlockPos'),R=T('net.minecraft.core.registries.BuiltInRegistries').BLOCK,RL=T('net.minecraft.resources.ResourceLocation'),B=T('legacyconnector.v1_12_2.net.minecraft.block.Block');var n=function(s){return B.getIdFromBlock(R.get(RL.parse(s))['mcc$core']().legacy());};return 'numbers '+n('mekanism:oreblock')+' '+n('mekanism:machineblock');}catch(e){return 'error '+e;}}})).get()
+cmd /clear @s
+cmd /tp @s 0.5 -60 0.5 0 30
+wait 20
+js mc.options.keyShift.setDown(true); 'crouching'
+wait 10
+expect ^crouches true$ :: 'crouches '+mc.player.isShiftKeyDown()
+use
+js mc.options.keyShift.setDown(false); 'up'
+wait 30
+cmd /tp @s 2.5 -60 0.5 0 30
+wait 20
+js mc.options.keyShift.setDown(true); 'crouching'
+wait 10
+expect ^crouches true$ :: 'crouches '+mc.player.isShiftKeyDown()
+use
+js mc.options.keyShift.setDown(false); 'up'
+wait 30
+expect ^stands .*oreblock(_1)?}.*meta=1.*machineblock.*meta=8 :: (function(){var BP=Java.type('net.minecraft.core.BlockPos');return 'stands '+mc.level.getBlockState(new BP(0,-60,2))+' '+mc.level.getBlockState(new BP(2,-60,2));})()
+cmd /tp @s 1.5 -60 -0.5 0 30
+wait 20
+shot box1122-unpacked
