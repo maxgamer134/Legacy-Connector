@@ -1,0 +1,321 @@
+# TF2 Stuff Reloaded 1.12.2: every mob, block and screen, red against blue, natural spawns, food and jarate (reports 184 and 145)
+mods: 1.12.2 TF2-Stuff-Reloaded-1.12.2-1.7.3a
+failures: all
+player: mortal
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/rm-tf2-world.js").normalize().toAbsolutePath())); "loaded"
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set noon
+expect ^true$ :: Java.type("net.neoforged.fml.ModList").get().isLoaded("rafradek_tf2_weapons")
+cmd /fill -20 148 -8 20 148 40 minecraft:smooth_stone
+cmd /gamemode creative @s
+cmd /tp @s 0.5 149 0.5 0 5
+wait 40
+js TFM.ids()
+js TFM.spawns()
+js TFM.clear()
+cmd /summon rafradek_tf2_weapons:scout 0.5 149 4.5 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
+wait 40
+js TFM.describe("MOB-scout")
+cmd /tp @s 0.5 149.3 1.8 0 8
+wait 15
+shot tfm-scout
+cmd /tp @s 0.5 149 0.5 0 5
+js TFM.useMob()
+wait 20
+js TFM.screen()
+shot tfm-scout-use
+close
+js TFM.clear()
+cmd /summon rafradek_tf2_weapons:soldier 0.5 149 4.5 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
+wait 40
+js TFM.describe("MOB-soldier")
+cmd /tp @s 0.5 149.3 1.8 0 8
+wait 15
+shot tfm-soldier
+cmd /tp @s 0.5 149 0.5 0 5
+js TFM.useMob()
+wait 20
+js TFM.screen()
+shot tfm-soldier-use
+close
+js TFM.clear()
+cmd /summon rafradek_tf2_weapons:pyro 0.5 149 4.5 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
+wait 40
+js TFM.describe("MOB-pyro")
+cmd /tp @s 0.5 149.3 1.8 0 8
+wait 15
+shot tfm-pyro
+cmd /tp @s 0.5 149 0.5 0 5
+js TFM.useMob()
+wait 20
+js TFM.screen()
+shot tfm-pyro-use
+close
+js TFM.clear()
+cmd /summon rafradek_tf2_weapons:demoman 0.5 149 4.5 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
+wait 40
+js TFM.describe("MOB-demoman")
+cmd /tp @s 0.5 149.3 1.8 0 8
+wait 15
+shot tfm-demoman
+cmd /tp @s 0.5 149 0.5 0 5
+js TFM.useMob()
+wait 20
+js TFM.screen()
+shot tfm-demoman-use
+close
+js TFM.clear()
+cmd /summon rafradek_tf2_weapons:heavy 0.5 149 4.5 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
+wait 40
+js TFM.describe("MOB-heavy")
+cmd /tp @s 0.5 149.3 1.8 0 8
+wait 15
+shot tfm-heavy
+cmd /tp @s 0.5 149 0.5 0 5
+js TFM.useMob()
+wait 20
+js TFM.screen()
+shot tfm-heavy-use
+close
+js TFM.clear()
+cmd /summon rafradek_tf2_weapons:engineer 0.5 149 4.5 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
+wait 40
+js TFM.describe("MOB-engineer")
+cmd /tp @s 0.5 149.3 1.8 0 8
+wait 15
+shot tfm-engineer
+cmd /tp @s 0.5 149 0.5 0 5
+js TFM.useMob()
+wait 20
+js TFM.screen()
+shot tfm-engineer-use
+close
+js TFM.clear()
+cmd /summon rafradek_tf2_weapons:medic 0.5 149 4.5 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
+wait 40
+js TFM.describe("MOB-medic")
+cmd /tp @s 0.5 149.3 1.8 0 8
+wait 15
+shot tfm-medic
+cmd /tp @s 0.5 149 0.5 0 5
+js TFM.useMob()
+wait 20
+js TFM.screen()
+shot tfm-medic-use
+close
+js TFM.clear()
+cmd /summon rafradek_tf2_weapons:sniper 0.5 149 4.5 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
+wait 40
+js TFM.describe("MOB-sniper")
+cmd /tp @s 0.5 149.3 1.8 0 8
+wait 15
+shot tfm-sniper
+cmd /tp @s 0.5 149 0.5 0 5
+js TFM.useMob()
+wait 20
+js TFM.screen()
+shot tfm-sniper-use
+close
+js TFM.clear()
+cmd /summon rafradek_tf2_weapons:spy 0.5 149 4.5 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
+wait 40
+js TFM.describe("MOB-spy")
+cmd /tp @s 0.5 149.3 1.8 0 8
+wait 15
+shot tfm-spy
+cmd /tp @s 0.5 149 0.5 0 5
+js TFM.useMob()
+wait 20
+js TFM.screen()
+shot tfm-spy-use
+close
+js TFM.clear()
+js String(Java.type("net.minecraft.core.registries.BuiltInRegistries").ENTITY_TYPE.keySet().stream().filter(function(k){return String(k).indexOf("rafradek")==0}).count())
+cmd /summon rafradek_tf2_weapons:hhh 0.5 149 9.5 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f],TimeLeft:12000,Level:1}
+wait 60
+js TFM.describe("MOB-hhh")
+shot tfm-hhh
+js TFM.clear()
+js String(Java.type("net.minecraft.core.registries.BuiltInRegistries").ENTITY_TYPE.keySet().stream().filter(function(k){return String(k).indexOf("rafradek")==0}).count())
+cmd /summon rafradek_tf2_weapons:monoculus 0.5 152 9.5 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f],TimeLeft:12000,Level:1}
+wait 60
+js TFM.describe("MOB-monoculus")
+shot tfm-monoculus
+js TFM.clear()
+js String(Java.type("net.minecraft.core.registries.BuiltInRegistries").ENTITY_TYPE.keySet().stream().filter(function(k){return String(k).indexOf("rafradek")==0}).count())
+cmd /summon rafradek_tf2_weapons:merasmus 0.5 149 9.5 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f],TimeLeft:12000,Level:1}
+wait 60
+js TFM.describe("MOB-merasmus")
+shot tfm-merasmus
+js TFM.clear()
+js String(Java.type("net.minecraft.core.registries.BuiltInRegistries").ENTITY_TYPE.keySet().stream().filter(function(k){return String(k).indexOf("rafradek")==0}).count())
+cmd /summon rafradek_tf2_weapons:saxton 0.5 149 5.5 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f],TimeLeft:12000,Level:1}
+wait 60
+js TFM.describe("MOB-saxton")
+shot tfm-saxton
+js TFM.clear()
+js String(Java.type("net.minecraft.core.registries.BuiltInRegistries").ENTITY_TYPE.keySet().stream().filter(function(k){return String(k).indexOf("rafradek")==0}).count())
+cmd /summon rafradek_tf2_weapons:sentry 0.5 149 4.5 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f],TimeLeft:12000,Level:1}
+wait 60
+js TFM.describe("MOB-sentry")
+shot tfm-sentry
+js TFM.clear()
+js String(Java.type("net.minecraft.core.registries.BuiltInRegistries").ENTITY_TYPE.keySet().stream().filter(function(k){return String(k).indexOf("rafradek")==0}).count())
+cmd /summon rafradek_tf2_weapons:dispenser 0.5 149 4.5 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f],TimeLeft:12000,Level:1}
+wait 60
+js TFM.describe("MOB-dispenser")
+shot tfm-dispenser
+js TFM.clear()
+js String(Java.type("net.minecraft.core.registries.BuiltInRegistries").ENTITY_TYPE.keySet().stream().filter(function(k){return String(k).indexOf("rafradek")==0}).count())
+cmd /summon rafradek_tf2_weapons:teleporter 0.5 149 4.5 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f],TimeLeft:12000,Level:1}
+wait 60
+js TFM.describe("MOB-teleporter")
+shot tfm-teleporter
+js TFM.useMob()
+wait 20
+js TFM.screen()
+close
+js TFM.clear()
+cmd /gamemode spectator @s
+cmd /summon rafradek_tf2_weapons:soldier -4.5 149 10 {PersistenceRequired:1b,Team:0b}
+cmd /summon rafradek_tf2_weapons:heavy 4.5 149 10 {PersistenceRequired:1b,Team:1b}
+wait 20
+js TFM.describe("RED-BLU-start")
+cmd /tp @s 0.5 152 3 0 20
+wait 40
+shot tfm-fight-RED-BLU
+wait 200
+js TFM.describe("RED-BLU-after")
+cmd /gamemode creative @s
+js TFM.clear()
+cmd /gamemode spectator @s
+cmd /summon rafradek_tf2_weapons:soldier -4.5 149 10 {PersistenceRequired:1b,Team:0b}
+cmd /summon rafradek_tf2_weapons:heavy 4.5 149 10 {PersistenceRequired:1b,Team:0b}
+wait 20
+js TFM.describe("RED-RED-start")
+cmd /tp @s 0.5 152 3 0 20
+wait 40
+shot tfm-fight-RED-RED
+wait 200
+js TFM.describe("RED-RED-after")
+cmd /gamemode creative @s
+js TFM.clear()
+cmd /tp @s 0.5 149 0.5 0 5
+cmd /setblock -8 149 5 rafradek_tf2_weapons:ammofurnace
+cmd /setblock -6 149 5 rafradek_tf2_weapons:australiumblock
+cmd /setblock -4 149 5 rafradek_tf2_weapons:australiumore
+cmd /setblock -2 149 5 rafradek_tf2_weapons:copperore
+cmd /setblock 0 149 5 rafradek_tf2_weapons:leadore
+cmd /setblock 2 149 5 rafradek_tf2_weapons:overheaddoor
+cmd /setblock 4 149 5 rafradek_tf2_weapons:robotdeploy
+cmd /setblock 6 149 5 rafradek_tf2_weapons:tfworkbench
+cmd /setblock 8 149 5 rafradek_tf2_weapons:upgradestation
+cmd /tp @s 0.5 151 -1 0 22
+wait 40
+shot tfm-blocks
+cmd /tp @s -8.5 149 2.5 0 30
+wait 10
+js TFM.say("OPEN ammofurnace " + TFM.useBlock(-8, 149, 5))
+wait 20
+js TFM.screen()
+shot tfm-gui-ammofurnace
+close
+cmd /tp @s -6.5 149 2.5 0 30
+wait 10
+js TFM.say("OPEN australiumblock " + TFM.useBlock(-6, 149, 5))
+wait 20
+js TFM.screen()
+shot tfm-gui-australiumblock
+close
+cmd /tp @s -4.5 149 2.5 0 30
+wait 10
+js TFM.say("OPEN australiumore " + TFM.useBlock(-4, 149, 5))
+wait 20
+js TFM.screen()
+shot tfm-gui-australiumore
+close
+cmd /tp @s -2.5 149 2.5 0 30
+wait 10
+js TFM.say("OPEN copperore " + TFM.useBlock(-2, 149, 5))
+wait 20
+js TFM.screen()
+shot tfm-gui-copperore
+close
+cmd /tp @s 0.5 149 2.5 0 30
+wait 10
+js TFM.say("OPEN leadore " + TFM.useBlock(0, 149, 5))
+wait 20
+js TFM.screen()
+shot tfm-gui-leadore
+close
+cmd /tp @s 2.5 149 2.5 0 30
+wait 10
+js TFM.say("OPEN overheaddoor " + TFM.useBlock(2, 149, 5))
+wait 20
+js TFM.screen()
+shot tfm-gui-overheaddoor
+close
+cmd /tp @s 4.5 149 2.5 0 30
+wait 10
+js TFM.say("OPEN robotdeploy " + TFM.useBlock(4, 149, 5))
+wait 20
+js TFM.screen()
+shot tfm-gui-robotdeploy
+close
+cmd /tp @s 6.5 149 2.5 0 30
+wait 10
+js TFM.say("OPEN tfworkbench " + TFM.useBlock(6, 149, 5))
+wait 20
+js TFM.screen()
+shot tfm-gui-tfworkbench
+close
+cmd /tp @s 8.5 149 2.5 0 30
+wait 10
+js TFM.say("OPEN upgradestation " + TFM.useBlock(8, 149, 5))
+wait 20
+js TFM.screen()
+shot tfm-gui-upgradestation
+close
+cmd /tp @s 0.5 149 0.5 0 5
+cmd /gamemode survival @s
+cmd /effect give @s minecraft:hunger 3 200
+wait 80
+cmd /effect clear @s
+cmd /damage @s 10 minecraft:generic
+js (function(){server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0);p.getInventory().clearContent();var IF=Java.type("java.lang.Class").forName("rafradek.TF2weapons.item.ItemFromData",true,Java.type("org.kylebeep.legacyconnector.v1_12_2.Platform1122").class.getClassLoader()).static;var s=IF.getNewStack("sandvich");p.getInventory().setItem(0,Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122").toModern(s));});return "given";})()
+slot 0
+wait 30
+js TFM.me("FOOD-sandvich-before")
+holduse 60
+wait 80
+js TFM.me("FOOD-sandvich-after")
+shot tfm-food-sandvich
+js (function(){server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0);p.getInventory().clearContent();var IF=Java.type("java.lang.Class").forName("rafradek.TF2weapons.item.ItemFromData",true,Java.type("org.kylebeep.legacyconnector.v1_12_2.Platform1122").class.getClassLoader()).static;var s=IF.getNewStack("dalokohsbar");p.getInventory().setItem(0,Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122").toModern(s));});return "given";})()
+slot 0
+wait 30
+js TFM.me("FOOD-chocolate-before")
+holduse 60
+wait 80
+js TFM.me("FOOD-chocolate-after")
+shot tfm-food-chocolate
+cmd /gamemode creative @s
+js (function(){server.executeBlocking(function(){var p=server.getPlayerList().getPlayers().get(0);p.getInventory().clearContent();var IF=Java.type("java.lang.Class").forName("rafradek.TF2weapons.item.ItemFromData",true,Java.type("org.kylebeep.legacyconnector.v1_12_2.Platform1122").class.getClassLoader()).static;p.getInventory().setItem(0,Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122").toModern(IF.getNewStack("jarate")));});return "given";})()
+slot 0
+cmd /tp @s 0.5 149 0.5 0 0
+wait 30
+shot tfm-jarate-hand
+js TFM.clear()
+attack
+use
+wait 5
+shot tfm-jarate-flight
+js (function(){var it=mc.level.entitiesForRendering().iterator(),a=[];while(it.hasNext()){a.push(String(it.next().getClass().getSimpleName()));}return TFM.say("JARATE-ENTITIES "+a.join(","));})()
+close
+inv
+wait 30
+shot tfm-creative
+js TFM.screen()
+close
+logabsent keeps failing
+logabsent is disabled after
