@@ -1,0 +1,149 @@
+# A mod puts a binding of its own into a field of the options (keyBindSneak, keyBindSprint, keyBindForward) and answers "held": the player sneaks, sprints and walks
+# until the mod gives the game's binding back. 1.7.10 and 1.12.2 in one game: each version looks at its own options in every tick, and 1.12.2 let go of what a 1.7.10 mod held.
+mods: 1.7.10 IronChest-6.2.0
+mods: 1.12.2 ChanceCubes-1.12.2
+world: minecraft:flat
+failures: all
+cmd /fill -3 148 -4 3 148 60 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 0
+cmd /gamemode survival @s
+wait 40
+js kOn=false; kGame=function(v){return Java.type('legacyconnector.'+v+'.net.minecraft.client.Minecraft').mcc$get$gameSettings(null);}; kMod=function(v,name){var K=Java.type('legacyconnector.'+v+'.net.minecraft.client.settings.KeyBinding'),f=function(){return true;};return new (Java.extend(K,v=='v1_7_10'?{getIsKeyPressed:f}:{isKeyDown:f}))('key.lctest.'+v+'.'+name,0,'key.categories.misc');}; kOld={}; 'ready'
+js kPut=function(v,f){kOld[v+f]=kGame(v)[f];kGame(v)[f]=kMod(v,f);return 'PUT '+(kGame(v)[f]!=kOld[v+f]);}; kBack=function(v,f){kGame(v)[f]=kOld[v+f];return 'BACK '+(kGame(v)[f]==kOld[v+f]);}; 'ready'
+cmd /tp @s 0.5 149 0.5 0 0
+wait 20
+expect ^SNEAKS false false$ :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);return 'SNEAKS '+p.isShiftKeyDown()+' '+p.isCrouching();}catch(e){return 'error '+e;}}})).join();})()
+expect ^PUT true$ :: kPut('v1_7_10','keyBindSneak')
+wait 10
+expect ^SNEAKS true true$ :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);return 'SNEAKS '+p.isShiftKeyDown()+' '+p.isCrouching();}catch(e){return 'error '+e;}}})).join();})()
+wait 20
+expect ^SNEAKS true true$ :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);return 'SNEAKS '+p.isShiftKeyDown()+' '+p.isCrouching();}catch(e){return 'error '+e;}}})).join();})()
+expect ^BACK true$ :: kBack('v1_7_10','keyBindSneak')
+wait 10
+expect ^SNEAKS false false$ :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);return 'SNEAKS '+p.isShiftKeyDown()+' '+p.isCrouching();}catch(e){return 'error '+e;}}})).join();})()
+js (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);S=Java.type('java.lang.System');S.setProperty('lc.z',String(p.getZ()));return 'FROM '+p.getZ();}catch(e){return 'error '+e;}}})).join();})()
+expect ^PUT true$ :: kPut('v1_7_10','keyBindForward')
+wait 20
+expect ^WALKED :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);var d=p.getZ()-Number(Java.type('java.lang.System').getProperty('lc.z'));return (d>1?'WALKED ':d>-0.3?'STOOD ':'BACKWARDS ')+d.toFixed(2);}catch(e){return 'error '+e;}}})).join();})()
+expect ^PUT true$ :: kPut('v1_7_10','keyBindSprint')
+wait 10
+expect ^SPRINTS true$ :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);return 'SPRINTS '+p.isSprinting();}catch(e){return 'error '+e;}}})).join();})()
+expect ^BACK true$ :: kBack('v1_7_10','keyBindSprint')
+expect ^BACK true$ :: kBack('v1_7_10','keyBindForward')
+wait 20
+expect ^SPRINTS false$ :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);return 'SPRINTS '+p.isSprinting();}catch(e){return 'error '+e;}}})).join();})()
+js (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);S=Java.type('java.lang.System');S.setProperty('lc.z',String(p.getZ()));return 'FROM '+p.getZ();}catch(e){return 'error '+e;}}})).join();})()
+wait 20
+expect ^STOOD :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);var d=p.getZ()-Number(Java.type('java.lang.System').getProperty('lc.z'));return (d>1?'WALKED ':d>-0.3?'STOOD ':'BACKWARDS ')+d.toFixed(2);}catch(e){return 'error '+e;}}})).join();})()
+cmd /tp @s 0.5 149 0.5 0 0
+wait 20
+expect ^SNEAKS false false$ :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);return 'SNEAKS '+p.isShiftKeyDown()+' '+p.isCrouching();}catch(e){return 'error '+e;}}})).join();})()
+expect ^PUT true$ :: kPut('v1_12_2','keyBindSneak')
+wait 10
+expect ^SNEAKS true true$ :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);return 'SNEAKS '+p.isShiftKeyDown()+' '+p.isCrouching();}catch(e){return 'error '+e;}}})).join();})()
+wait 20
+expect ^SNEAKS true true$ :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);return 'SNEAKS '+p.isShiftKeyDown()+' '+p.isCrouching();}catch(e){return 'error '+e;}}})).join();})()
+expect ^BACK true$ :: kBack('v1_12_2','keyBindSneak')
+wait 10
+expect ^SNEAKS false false$ :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);return 'SNEAKS '+p.isShiftKeyDown()+' '+p.isCrouching();}catch(e){return 'error '+e;}}})).join();})()
+js (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);S=Java.type('java.lang.System');S.setProperty('lc.z',String(p.getZ()));return 'FROM '+p.getZ();}catch(e){return 'error '+e;}}})).join();})()
+expect ^PUT true$ :: kPut('v1_12_2','keyBindForward')
+wait 20
+expect ^WALKED :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);var d=p.getZ()-Number(Java.type('java.lang.System').getProperty('lc.z'));return (d>1?'WALKED ':d>-0.3?'STOOD ':'BACKWARDS ')+d.toFixed(2);}catch(e){return 'error '+e;}}})).join();})()
+expect ^PUT true$ :: kPut('v1_12_2','keyBindSprint')
+wait 10
+expect ^SPRINTS true$ :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);return 'SPRINTS '+p.isSprinting();}catch(e){return 'error '+e;}}})).join();})()
+expect ^BACK true$ :: kBack('v1_12_2','keyBindSprint')
+expect ^BACK true$ :: kBack('v1_12_2','keyBindForward')
+wait 20
+expect ^SPRINTS false$ :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);return 'SPRINTS '+p.isSprinting();}catch(e){return 'error '+e;}}})).join();})()
+js (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);S=Java.type('java.lang.System');S.setProperty('lc.z',String(p.getZ()));return 'FROM '+p.getZ();}catch(e){return 'error '+e;}}})).join();})()
+wait 20
+expect ^STOOD :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);var d=p.getZ()-Number(Java.type('java.lang.System').getProperty('lc.z'));return (d>1?'WALKED ':d>-0.3?'STOOD ':'BACKWARDS ')+d.toFixed(2);}catch(e){return 'error '+e;}}})).join();})()
+# each version's mod holds another key at the same time
+cmd /tp @s 0.5 149 0.5 0 0
+wait 20
+expect ^PUT true$ :: kPut('v1_7_10','keyBindSneak')
+expect ^PUT true$ :: kPut('v1_12_2','keyBindForward')
+js (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);S=Java.type('java.lang.System');S.setProperty('lc.z',String(p.getZ()));return 'FROM '+p.getZ();}catch(e){return 'error '+e;}}})).join();})()
+wait 40
+expect ^SNEAKS true true$ :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);return 'SNEAKS '+p.isShiftKeyDown()+' '+p.isCrouching();}catch(e){return 'error '+e;}}})).join();})()
+expect ^WALKED :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);var d=p.getZ()-Number(Java.type('java.lang.System').getProperty('lc.z'));return (d>1?'WALKED ':d>-0.3?'STOOD ':'BACKWARDS ')+d.toFixed(2);}catch(e){return 'error '+e;}}})).join();})()
+shot heldkeys1710-1122-both1
+expect ^BACK true$ :: kBack('v1_12_2','keyBindForward')
+wait 10
+expect ^SNEAKS true true$ :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);return 'SNEAKS '+p.isShiftKeyDown()+' '+p.isCrouching();}catch(e){return 'error '+e;}}})).join();})()
+expect ^BACK true$ :: kBack('v1_7_10','keyBindSneak')
+wait 10
+expect ^SNEAKS false false$ :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);return 'SNEAKS '+p.isShiftKeyDown()+' '+p.isCrouching();}catch(e){return 'error '+e;}}})).join();})()
+# the same after the world was saved, closed and opened again
+reload
+wait 100
+js kOn=false; kGame=function(v){return Java.type('legacyconnector.'+v+'.net.minecraft.client.Minecraft').mcc$get$gameSettings(null);}; kMod=function(v,name){var K=Java.type('legacyconnector.'+v+'.net.minecraft.client.settings.KeyBinding'),f=function(){return true;};return new (Java.extend(K,v=='v1_7_10'?{getIsKeyPressed:f}:{isKeyDown:f}))('key.lctest.'+v+'.'+name,0,'key.categories.misc');}; kOld={}; 'ready'
+js kPut=function(v,f){kOld[v+f]=kGame(v)[f];kGame(v)[f]=kMod(v,f);return 'PUT '+(kGame(v)[f]!=kOld[v+f]);}; kBack=function(v,f){kGame(v)[f]=kOld[v+f];return 'BACK '+(kGame(v)[f]==kOld[v+f]);}; 'ready'
+cmd /tp @s 0.5 149 0.5 0 0
+wait 20
+expect ^SNEAKS false false$ :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);return 'SNEAKS '+p.isShiftKeyDown()+' '+p.isCrouching();}catch(e){return 'error '+e;}}})).join();})()
+expect ^PUT true$ :: kPut('v1_7_10','keyBindSneak')
+wait 10
+expect ^SNEAKS true true$ :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);return 'SNEAKS '+p.isShiftKeyDown()+' '+p.isCrouching();}catch(e){return 'error '+e;}}})).join();})()
+wait 20
+expect ^SNEAKS true true$ :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);return 'SNEAKS '+p.isShiftKeyDown()+' '+p.isCrouching();}catch(e){return 'error '+e;}}})).join();})()
+expect ^BACK true$ :: kBack('v1_7_10','keyBindSneak')
+wait 10
+expect ^SNEAKS false false$ :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);return 'SNEAKS '+p.isShiftKeyDown()+' '+p.isCrouching();}catch(e){return 'error '+e;}}})).join();})()
+js (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);S=Java.type('java.lang.System');S.setProperty('lc.z',String(p.getZ()));return 'FROM '+p.getZ();}catch(e){return 'error '+e;}}})).join();})()
+expect ^PUT true$ :: kPut('v1_7_10','keyBindForward')
+wait 20
+expect ^WALKED :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);var d=p.getZ()-Number(Java.type('java.lang.System').getProperty('lc.z'));return (d>1?'WALKED ':d>-0.3?'STOOD ':'BACKWARDS ')+d.toFixed(2);}catch(e){return 'error '+e;}}})).join();})()
+expect ^PUT true$ :: kPut('v1_7_10','keyBindSprint')
+wait 10
+expect ^SPRINTS true$ :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);return 'SPRINTS '+p.isSprinting();}catch(e){return 'error '+e;}}})).join();})()
+expect ^BACK true$ :: kBack('v1_7_10','keyBindSprint')
+expect ^BACK true$ :: kBack('v1_7_10','keyBindForward')
+wait 20
+expect ^SPRINTS false$ :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);return 'SPRINTS '+p.isSprinting();}catch(e){return 'error '+e;}}})).join();})()
+js (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);S=Java.type('java.lang.System');S.setProperty('lc.z',String(p.getZ()));return 'FROM '+p.getZ();}catch(e){return 'error '+e;}}})).join();})()
+wait 20
+expect ^STOOD :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);var d=p.getZ()-Number(Java.type('java.lang.System').getProperty('lc.z'));return (d>1?'WALKED ':d>-0.3?'STOOD ':'BACKWARDS ')+d.toFixed(2);}catch(e){return 'error '+e;}}})).join();})()
+cmd /tp @s 0.5 149 0.5 0 0
+wait 20
+expect ^SNEAKS false false$ :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);return 'SNEAKS '+p.isShiftKeyDown()+' '+p.isCrouching();}catch(e){return 'error '+e;}}})).join();})()
+expect ^PUT true$ :: kPut('v1_12_2','keyBindSneak')
+wait 10
+expect ^SNEAKS true true$ :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);return 'SNEAKS '+p.isShiftKeyDown()+' '+p.isCrouching();}catch(e){return 'error '+e;}}})).join();})()
+wait 20
+expect ^SNEAKS true true$ :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);return 'SNEAKS '+p.isShiftKeyDown()+' '+p.isCrouching();}catch(e){return 'error '+e;}}})).join();})()
+expect ^BACK true$ :: kBack('v1_12_2','keyBindSneak')
+wait 10
+expect ^SNEAKS false false$ :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);return 'SNEAKS '+p.isShiftKeyDown()+' '+p.isCrouching();}catch(e){return 'error '+e;}}})).join();})()
+js (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);S=Java.type('java.lang.System');S.setProperty('lc.z',String(p.getZ()));return 'FROM '+p.getZ();}catch(e){return 'error '+e;}}})).join();})()
+expect ^PUT true$ :: kPut('v1_12_2','keyBindForward')
+wait 20
+expect ^WALKED :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);var d=p.getZ()-Number(Java.type('java.lang.System').getProperty('lc.z'));return (d>1?'WALKED ':d>-0.3?'STOOD ':'BACKWARDS ')+d.toFixed(2);}catch(e){return 'error '+e;}}})).join();})()
+expect ^PUT true$ :: kPut('v1_12_2','keyBindSprint')
+wait 10
+expect ^SPRINTS true$ :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);return 'SPRINTS '+p.isSprinting();}catch(e){return 'error '+e;}}})).join();})()
+expect ^BACK true$ :: kBack('v1_12_2','keyBindSprint')
+expect ^BACK true$ :: kBack('v1_12_2','keyBindForward')
+wait 20
+expect ^SPRINTS false$ :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);return 'SPRINTS '+p.isSprinting();}catch(e){return 'error '+e;}}})).join();})()
+js (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);S=Java.type('java.lang.System');S.setProperty('lc.z',String(p.getZ()));return 'FROM '+p.getZ();}catch(e){return 'error '+e;}}})).join();})()
+wait 20
+expect ^STOOD :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);var d=p.getZ()-Number(Java.type('java.lang.System').getProperty('lc.z'));return (d>1?'WALKED ':d>-0.3?'STOOD ':'BACKWARDS ')+d.toFixed(2);}catch(e){return 'error '+e;}}})).join();})()
+# each version's mod holds another key at the same time
+cmd /tp @s 0.5 149 0.5 0 0
+wait 20
+expect ^PUT true$ :: kPut('v1_7_10','keyBindSneak')
+expect ^PUT true$ :: kPut('v1_12_2','keyBindForward')
+js (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);S=Java.type('java.lang.System');S.setProperty('lc.z',String(p.getZ()));return 'FROM '+p.getZ();}catch(e){return 'error '+e;}}})).join();})()
+wait 40
+expect ^SNEAKS true true$ :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);return 'SNEAKS '+p.isShiftKeyDown()+' '+p.isCrouching();}catch(e){return 'error '+e;}}})).join();})()
+expect ^WALKED :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);var d=p.getZ()-Number(Java.type('java.lang.System').getProperty('lc.z'));return (d>1?'WALKED ':d>-0.3?'STOOD ':'BACKWARDS ')+d.toFixed(2);}catch(e){return 'error '+e;}}})).join();})()
+shot heldkeys1710-1122-both2
+expect ^BACK true$ :: kBack('v1_12_2','keyBindForward')
+wait 10
+expect ^SNEAKS true true$ :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);return 'SNEAKS '+p.isShiftKeyDown()+' '+p.isCrouching();}catch(e){return 'error '+e;}}})).join();})()
+expect ^BACK true$ :: kBack('v1_7_10','keyBindSneak')
+wait 10
+expect ^SNEAKS false false$ :: (function(){return server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var p=server.getPlayerList().getPlayers().get(0);return 'SNEAKS '+p.isShiftKeyDown()+' '+p.isCrouching();}catch(e){return 'error '+e;}}})).join();})()
