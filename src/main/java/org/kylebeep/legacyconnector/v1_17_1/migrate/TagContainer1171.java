@@ -53,6 +53,39 @@ public class TagContainer1171 {
         return id;
     }
 
+    /** 1.16.5's {@code ITagCollectionSupplier.of(blocks, items, fluids, entities)}: these four collections, and the registries' own for the rest. */
+    public static TagContainer1171 of(TagCollection1171<net.minecraft.world.level.block.Block> blocks, TagCollection1171<net.minecraft.world.item.Item> items,
+            TagCollection1171<net.minecraft.world.level.material.Fluid> fluids, TagCollection1171<net.minecraft.world.entity.EntityType<?>> entities) {
+        return with(HOST, java.util.Map.of(net.minecraft.core.registries.Registries.BLOCK, blocks, net.minecraft.core.registries.Registries.ITEM, items,
+                net.minecraft.core.registries.Registries.FLUID, fluids, net.minecraft.core.registries.Registries.ENTITY_TYPE, entities), null);
+    }
+
+    /** That container with some collections in place of its own; {@code custom}: what it answers for the other registries (null: its own). */
+    public static TagContainer1171 with(TagContainer1171 of, java.util.Map<? extends ResourceKey<?>, TagCollection1171<?>> some, java.util.Map<ResourceLocation, TagCollection1171<?>> custom) {
+        return new TagContainer1171() {
+            @Override
+            @SuppressWarnings("unchecked")
+            public <T> TagCollection1171<T> getOrEmpty(ResourceKey<? extends Registry<T>> registry) {
+                TagCollection1171<?> own = some.get(registry);
+                if (own == null && custom != null && !FOUR.contains(registry)) own = custom.getOrDefault(registry.location(), TagCollection1171.empty());
+                return own != null ? (TagCollection1171<T>) own : of.getOrEmpty(registry);
+            }
+
+            @Override
+            public java.util.Map<ResourceLocation, TagCollection1171<?>> getCustomTagTypes() {
+                return custom != null ? custom : of.getCustomTagTypes();
+            }
+        };
+    }
+
+    private static final java.util.Set<ResourceKey<?>> FOUR = java.util.Set.of(net.minecraft.core.registries.Registries.BLOCK, net.minecraft.core.registries.Registries.ITEM,
+            net.minecraft.core.registries.Registries.FLUID, net.minecraft.core.registries.Registries.ENTITY_TYPE);
+
+    /** Forge 36's {@code reinjectOptionalTags(container)}: an optional tag answers its defaults itself ({@code OptionalTagDefaults1165}). */
+    public static TagContainer1171 reinjectOptionalTags(TagContainer1171 container) {
+        return container;
+    }
+
     /** 1.16.5's {@code ITagCollectionSupplier} getters (the 1.16 shape of this container). */
     public TagCollection1171<net.minecraft.world.level.block.Block> getBlocks() {
         return getOrEmpty(net.minecraft.core.registries.Registries.BLOCK);

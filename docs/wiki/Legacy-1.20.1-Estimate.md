@@ -286,7 +286,8 @@ into a component is converted both ways when it is read or written (`ItemTagKeys
 `Damage`, `RepairCost`, `Unbreakable`, `CustomModelData`, `map` in `LiveItemTag`). Only a value that changed is written. What the game cannot take (an unknown enchantment or
 block, a malformed name, a book title that is too long) stays in the custom data under the old key and is read back; what the old form cannot name stays in the component. Keys with
 everyday names (`pages`, `Items`, `Effects`...) are vanilla's only on the items vanilla reads them from. Limits: a tag a mod puts in and changes afterwards without
-fetching it again is not seen, a modifier's name reads as its id, and `BlockEntityTag.SkullOwner` stays block entity data.
+fetching it again is not seen, a modifier's name reads as its id, and `BlockEntityTag.SkullOwner` stays block entity data. An item in a chat text that has a tag
+but no `Count` reads as no item; 1.20.1 showed air with the tag.
 Enchantments, trims and banner patterns need a world's registries: written while mods load (a recipe's result), they wait in the old form and move to their
 components when a mod reads the stack in a world or the game copies it (`WaitingItemData`).
 

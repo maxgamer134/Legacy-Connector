@@ -26,6 +26,7 @@ public final class FeaturesDecorators1171 {
     public static final RangeDecoratorConfiguration1171 RANGE_10_10 = new RangeDecoratorConfiguration1171(UniformHeight.of(VerticalAnchor.aboveBottom(10), VerticalAnchor.belowTop(10)));
     /** 1.16's {@code Features.Decorators} constants 1.17 dropped: nether ores' range, the ocean floor heightmap. */
     public static final ConfiguredDecorator1171 RANGE_10_20_ROOFED = FeatureDecorator1171.RANGE.configured(new RangeDecoratorConfiguration1171(10, 20, 128));
+    public static final ConfiguredDecorator1171 RANGE_4_8_ROOFED = FeatureDecorator1171.RANGE.configured(new RangeDecoratorConfiguration1171(4, 8, 128));
     public static final ConfiguredDecorator1171 TOP_SOLID_HEIGHTMAP = FeatureDecorator1171.HEIGHTMAP.configured(new HeightmapConfiguration1171(Heightmap.Types.OCEAN_FLOOR_WG));
     public static final RangeDecoratorConfiguration1171 RANGE_8_8 = new RangeDecoratorConfiguration1171(UniformHeight.of(VerticalAnchor.aboveBottom(8), VerticalAnchor.belowTop(8)));
     public static final RangeDecoratorConfiguration1171 RANGE_4_4 = new RangeDecoratorConfiguration1171(UniformHeight.of(VerticalAnchor.aboveBottom(4), VerticalAnchor.belowTop(4)));

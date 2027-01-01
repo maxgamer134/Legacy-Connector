@@ -45,13 +45,28 @@ public final class PredicateCompat {
         }
         Map<ItemSubPredicate.Type<?>, ItemSubPredicate> subs = new LinkedHashMap<>();
         if (durability != null && !durability.isAny()) subs.put(ItemSubPredicates.DAMAGE, ItemDamagePredicate.durability(durability));
-        if (enchantments != null && enchantments.length > 0) subs.put(ItemSubPredicates.ENCHANTMENTS, ItemEnchantmentsPredicate.enchantments(List.of(enchantments)));
-        if (storedEnchantments != null && storedEnchantments.length > 0) {
-            subs.put(ItemSubPredicates.STORED_ENCHANTMENTS, ItemEnchantmentsPredicate.storedEnchantments(List.of(storedEnchantments)));
-        }
-        if (potion != null) subs.put(ItemSubPredicates.POTIONS, ItemPotionsPredicate.potions(HolderSet.direct(HolderCompat.holder(potion))));
+        List<EnchantmentPredicate> on = asking(enchantments), stored = asking(storedEnchantments);
+        if (!on.isEmpty()) subs.put(ItemSubPredicates.ENCHANTMENTS, ItemEnchantmentsPredicate.enchantments(on));
+        if (!stored.isEmpty()) subs.put(ItemSubPredicates.STORED_ENCHANTMENTS, ItemEnchantmentsPredicate.storedEnchantments(stored));
+        if (potion != null) subs.put(ItemSubPredicates.POTIONS, ItemPotionsPredicate.potions(HolderSet.direct(BuiltInRegistries.POTION.wrapAsHolder(potion))));
         if (nbt != null && !nbt.tag().isEmpty()) subs.put(ItemSubPredicates.CUSTOM_DATA, ItemCustomDataPredicate.customData(nbt));
         return new ItemPredicate(set, count == null ? MinMaxBounds.Ints.ANY : count, DataComponentPredicate.EMPTY, subs);
+    }
+
+    /** The two predicates known by identity, built on first use: this class is loaded before the game's registries are ready. */
+    private static final class Any {
+        static final EnchantmentPredicate ENCHANTMENT = new EnchantmentPredicate(Optional.empty(), MinMaxBounds.Ints.ANY);
+        static final NbtPredicate NBT = new NbtPredicate(new CompoundTag());
+    }
+
+    /** {@code EnchantmentPredicate.ANY}: asks for nothing, where 1.21.1's with the same parts asks for an enchantment of any kind. */
+    public static EnchantmentPredicate enchantmentAny() {
+        return Any.ENCHANTMENT;
+    }
+
+    /** The predicates that ask for something. */
+    private static List<EnchantmentPredicate> asking(EnchantmentPredicate[] all) {
+        return all == null ? List.of() : java.util.Arrays.stream(all).filter(p -> p != null && p != Any.ENCHANTMENT).toList();
     }
 
     // ---- the old fields, read back from the record (access rows of mc-calls.tsv; Mekanism reads them by name to rebuild loot predicates) ----------
@@ -102,7 +117,12 @@ public final class PredicateCompat {
 
     /** {@code NbtPredicate.ANY}: matches every tag. */
     public static NbtPredicate nbtAny() {
-        return new NbtPredicate(new CompoundTag());
+        return Any.NBT;
+    }
+
+    /** {@code NbtPredicate.matches(Tag)}: ANY matches whatever it is, also no tag at all (a stack without one). */
+    public static boolean nbtMatches(NbtPredicate predicate, net.minecraft.nbt.Tag tag) {
+        return predicate == Any.NBT || predicate.matches(tag);
     }
 
     /** {@code StatePropertiesPredicate.ANY}: no property constraints. */

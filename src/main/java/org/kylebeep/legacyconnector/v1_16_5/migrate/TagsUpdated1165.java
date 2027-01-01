@@ -15,14 +15,37 @@ import org.kylebeep.legacyconnector.v1_17_1.migrate.TagContainer1171;
 public class TagsUpdated1165 extends Event {
     private static boolean installed;
 
+    private final TagContainer1171 tags;
+
+    public TagsUpdated1165() {
+        this(null);
+    }
+
+    /** Forge 36's shape: the container a mod gives the event it makes. */
+    public TagsUpdated1165(TagContainer1171 tags) {
+        this.tags = tags;
+    }
+
     public TagContainer1171 getTagManager() {
-        return SerializationTags1171.getInstance();
+        return tags != null ? tags : SerializationTags1171.getInstance();
     }
 
     public static class VanillaTagTypes extends TagsUpdated1165 {
+        public VanillaTagTypes() {
+        }
+
+        public VanillaTagTypes(TagContainer1171 tags) {
+            super(tags);
+        }
     }
 
     public static class CustomTagTypes extends TagsUpdated1165 {
+        public CustomTagTypes() {
+        }
+
+        public CustomTagTypes(TagContainer1171 tags) {
+            super(tags);
+        }
     }
 
     public static synchronized void install() {

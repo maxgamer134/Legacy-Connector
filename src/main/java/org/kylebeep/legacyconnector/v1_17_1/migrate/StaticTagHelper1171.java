@@ -36,6 +36,14 @@ public final class StaticTagHelper1171<T> {
         this(null, null, null);
     }
 
+    /** 1.16.2's {@code new TagRegistry<>(container -> its collection)}. */
+    public StaticTagHelper1171(java.util.function.Function<TagContainer1171, TagCollection1171<T>> from) {
+        this(null, null, null);
+        this.from = from;
+    }
+
+    private java.util.function.Function<TagContainer1171, TagCollection1171<T>> from;
+
     private Tag1171.Named<T> ownNamed(ResourceLocation id) {
         return ownNames.computeIfAbsent(id, name -> new Tag1171.Named<T>() {
             @Override
@@ -132,6 +140,7 @@ public final class StaticTagHelper1171<T> {
     }
 
     public void reset(Object container) {
+        if (from != null && container instanceof TagContainer1171 c) own = from.apply(c);
     }
 
     /** 1.16/1.17's {@code StaticTags} (SRG {@code TagRegistryManager}): its reset and check calls, which the registries' own tags do now. */

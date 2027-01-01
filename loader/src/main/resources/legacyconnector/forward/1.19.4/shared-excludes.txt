@@ -13,3 +13,6 @@ net/minecraft/network/chat/LastSeenMessages$Update
 net/minecraft/client/renderer/texture/Stitcher$SpriteLoader
 # endless effects are the game's own from 1.19.4 on; 1.19.3 has the rows in its own table
 net/minecraft/world/effect/MobEffectInstance
+# an empty namespace is taken as it is, and a time is written 01:05, from 1.19.3 on
+net/minecraft/resources/ResourceLocation
+net/minecraft/util/StringUtil

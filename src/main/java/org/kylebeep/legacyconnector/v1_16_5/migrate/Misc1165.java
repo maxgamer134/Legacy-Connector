@@ -593,6 +593,18 @@ public final class Misc1165 {
         return new net.minecraft.world.level.levelgen.structure.BoundingBox(0, 0, 0, 0, 0, 0);
     }
 
+    /** {@code new BoundingBox(...)} (1.16) with six numbers: kept as given. Later ones put them in order, which makes a box of nothing, meant to grow, one of everything. */
+    public static net.minecraft.world.level.levelgen.structure.BoundingBox boxAsGiven(int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {
+        net.minecraft.world.level.levelgen.structure.BoundingBox box = emptyBox();
+        box.minX = minX;
+        box.minY = minY;
+        box.minZ = minZ;
+        box.maxX = maxX;
+        box.maxY = maxY;
+        box.maxZ = maxZ;
+        return box;
+    }
+
     /**
      * {@code BoundingBox.getUnknownBox()} (1.16): the box around nothing, which grows with the first box it is expanded by. 1.21.1's constructor puts its
      * corners in order, which would make it the box around everything.
@@ -1022,12 +1034,36 @@ public final class Misc1165 {
 
     /** 1.16's {@code Block.box} (pixels): the corners came in any order (it went through an {@code AABB}, which sorts them), where 1.17 throws. */
     public static net.minecraft.world.phys.shapes.VoxelShape box(double x1, double y1, double z1, double x2, double y2, double z2) {
-        return net.minecraft.world.phys.shapes.Shapes.create(new net.minecraft.world.phys.AABB(x1 / 16.0, y1 / 16.0, z1 / 16.0, x2 / 16.0, y2 / 16.0, z2 / 16.0));
+        return shape(new net.minecraft.world.phys.AABB(x1 / 16.0, y1 / 16.0, z1 / 16.0, x2 / 16.0, y2 / 16.0, z2 / 16.0));
     }
 
     /** 1.16's {@code Shapes.box} (block units): the corners came in any order, where 1.17 throws. */
     public static net.minecraft.world.phys.shapes.VoxelShape shapesBox(double x1, double y1, double z1, double x2, double y2, double z2) {
-        return net.minecraft.world.phys.shapes.Shapes.create(new net.minecraft.world.phys.AABB(x1, y1, z1, x2, y2, z2));
+        return shape(new net.minecraft.world.phys.AABB(x1, y1, z1, x2, y2, z2));
+    }
+
+    /**
+     * 1.16's {@code Shapes.create}: a box without a thickness was a shape one can look at and click, unless all its sides lie on eighths of a block. Today
+     * every such box is no shape at all; a millionth of a block is enough for one.
+     */
+    public static net.minecraft.world.phys.shapes.VoxelShape shape(net.minecraft.world.phys.AABB box) {
+        boolean thin = Math.min(box.getXsize(), Math.min(box.getYsize(), box.getZsize())) < 1.0E-7;
+        if (thin && !(onEighths(box.minX, box.maxX) && onEighths(box.minY, box.maxY) && onEighths(box.minZ, box.maxZ))) {
+            box = new net.minecraft.world.phys.AABB(box.minX, box.minY, box.minZ, thick(box.minX, box.maxX), thick(box.minY, box.maxY), thick(box.minZ, box.maxZ));
+        }
+        return net.minecraft.world.phys.shapes.Shapes.create(box);
+    }
+
+    private static double thick(double min, double max) {
+        return Math.max(max, min + 1.0E-6);
+    }
+
+    private static boolean onEighths(double min, double max) {
+        if (min < -1.0E-7 || max > 1.0000001) return false;
+        for (int parts = 1; parts <= 8; parts *= 2) {
+            if (min * parts - Math.floor(min * parts) < 1.0E-7 && max * parts - Math.floor(max * parts) < 1.0E-7) return true;
+        }
+        return false;
     }
 
     /** 1.16's {@code Item.Properties.durability(n)}: 0 meant not damageable (and a stack of one, until {@code stacksTo}); 1.21 would mark it damageable. */

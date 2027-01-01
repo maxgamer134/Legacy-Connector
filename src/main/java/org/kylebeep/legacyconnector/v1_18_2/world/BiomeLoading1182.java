@@ -29,6 +29,26 @@ public class BiomeLoading1182 extends Event implements org.kylebeep.legacyconnec
         BIOME_OF.put(builder.getGenerationSettings(), name);
     }
 
+    /** Depth and scale of an event a mod made itself; null for a biome the game loads (by its id: Biomes1165). */
+    private float[] terrain;
+    private MobSpawnSettingsBuilder spawns;
+
+    /** Forge 36's constructor, for a mod that makes the event itself: it holds the parts it is given. */
+    public BiomeLoading1182(ResourceLocation name, Biome.ClimateSettings climate, BiomeCategory1182 category, float depth, float scale, BiomeSpecialEffects effects,
+            GenerationSettingsBuilder1182 generation, MobSpawnSettingsBuilder spawns) {
+        this.name = name;
+        this.category = category;
+        this.builder = ModifiableBiomeInfo.BiomeInfo.Builder.copyOf(new ModifiableBiomeInfo.BiomeInfo(climate, effects, net.minecraft.world.level.biome.BiomeGenerationSettings.EMPTY,
+                net.minecraft.world.level.biome.MobSpawnSettings.EMPTY));
+        this.terrain = new float[] {depth, scale};
+        this.generation = generation;
+        this.spawns = spawns;
+    }
+
+    public float[] madeTerrain() {
+        return terrain;
+    }
+
     /** The biome whose generation builder this is, while biomes load; null for another builder. */
     public static ResourceLocation biomeOf(Object generationBuilder) {
         return BIOME_OF.get(GenerationSettingsBuilder1182.unwrap(generationBuilder));
@@ -108,6 +128,6 @@ public class BiomeLoading1182 extends Event implements org.kylebeep.legacyconnec
     }
 
     public MobSpawnSettingsBuilder getSpawns() {
-        return builder.getMobSpawnSettings();
+        return spawns != null ? spawns : builder.getMobSpawnSettings();
     }
 }

@@ -566,14 +566,28 @@ public final class MiscCompat {
         try {
             parsed = com.google.gson.JsonParser.parseString(json);
         } catch (RuntimeException e) {
-            return Component.Serializer.fromJson(json, MigrateContext.provider());
+            return own(Component.Serializer.fromJson(json, MigrateContext.provider()));
         }
         return fromJson(parsed);
     }
 
     public static MutableComponent fromJson(JsonElement json) {
         if (json == null || json.isJsonNull()) return null;
-        return Component.Serializer.fromJson(legacyText(json), MigrateContext.provider());
+        return own(Component.Serializer.fromJson(legacyText(json), MigrateContext.provider()));
+    }
+
+    /** A text the caller may append to and style: one the codec read has lists that cannot be changed, and a stack's name is the stack's own object today. */
+    private static MutableComponent own(Component text) {
+        if (text == null) return null;
+        MutableComponent out = MutableComponent.create(text.getContents()).setStyle(text.getStyle());
+        for (Component sibling : text.getSiblings()) out.append(own(sibling));
+        return out;
+    }
+
+    /** {@code ItemStack.getHoverName()}: up to 1.20.1 a name kept on the stack was read anew for every call, and mods added to what they got. */
+    public static Component getHoverName(ItemStack stack) {
+        Component name = stack.getHoverName();
+        return name == stack.get(net.minecraft.core.component.DataComponents.CUSTOM_NAME) || name == stack.get(net.minecraft.core.component.DataComponents.ITEM_NAME) ? own(name) : name;
     }
 
     /**

@@ -12,7 +12,9 @@ public final class Chat1182 {
 
     /** 1.18.2's {@code Component.getContents()} answered the component's own text: a literal's text, "" for every other kind. */
     public static String contents(Component c) {
-        return c != null && c.getContents() instanceof PlainTextContents text ? text.text() : "";
+        if (c == null) return "";
+        if (c.getContents() instanceof net.minecraft.network.chat.contents.SelectorContents selector) return selector.getPattern();
+        return c.getContents() instanceof PlainTextContents text ? text.text() : "";
     }
 
     /** {@code ServerPlayer.sendMessage(Component, ChatType, UUID)}: GAME_INFO went to the action bar, the others to the chat. */

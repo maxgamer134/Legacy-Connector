@@ -275,6 +275,7 @@ net/minecraft/client/model/AgeableListModel	accept	(Lnet/minecraft/client/model/
 net/minecraft/client/model/AgeableListModel	accept	(Lnet/minecraft/client/model/geom/ModelPart;)V@special	org/kylebeep/legacyconnector/v1_16_5/migrate/Parts1165	accept	(Ljava/lang/Object;Ljava/lang/Object;)V
 # batch 5b: structure boxes, positions, Forge 36 leftovers
 net/minecraft/world/level/levelgen/structure/BoundingBox	<init>	()V	org/kylebeep/legacyconnector/v1_16_5/migrate/Misc1165	emptyBox	()Lnet/minecraft/world/level/levelgen/structure/BoundingBox;
+net/minecraft/world/level/levelgen/structure/BoundingBox	<init>	(IIIIII)V	org/kylebeep/legacyconnector/v1_16_5/migrate/Misc1165	boxAsGiven	(IIIIII)Lnet/minecraft/world/level/levelgen/structure/BoundingBox;
 net/minecraft/world/level/levelgen/structure/BoundingBox	<init>	(Lnet/minecraft/core/Vec3i;Lnet/minecraft/core/Vec3i;)V	org/kylebeep/legacyconnector/v1_16_5/migrate/Misc1165	box	(Lnet/minecraft/core/Vec3i;Lnet/minecraft/core/Vec3i;)Lnet/minecraft/world/level/levelgen/structure/BoundingBox;
 net/minecraft/world/level/levelgen/structure/BoundingBox	createProper	(IIIIII)Lnet/minecraft/world/level/levelgen/structure/BoundingBox;	org/kylebeep/legacyconnector/v1_16_5/migrate/Misc1165	createProper	(IIIIII)Lnet/minecraft/world/level/levelgen/structure/BoundingBox;
 net/minecraft/world/level/levelgen/structure/BoundingBox	expand	(Lnet/minecraft/world/level/levelgen/structure/BoundingBox;)V	org/kylebeep/legacyconnector/v1_16_5/migrate/Misc1165	expand	(Lnet/minecraft/world/level/levelgen/structure/BoundingBox;Lnet/minecraft/world/level/levelgen/structure/BoundingBox;)V
@@ -417,6 +418,7 @@ net/minecraft/world/level/levelgen/feature/stateproviders/SimpleStateProvider	<i
 # batch 12 (server run 9). 1.16's Block.box / Shapes.box took the corners in any order (client 1.16.5: through new AABB, which sorts); 1.17 throws
 net/minecraft/world/level/block/Block	box	(DDDDDD)Lnet/minecraft/world/phys/shapes/VoxelShape;	org/kylebeep/legacyconnector/v1_16_5/migrate/Misc1165	box
 net/minecraft/world/phys/shapes/Shapes	box	(DDDDDD)Lnet/minecraft/world/phys/shapes/VoxelShape;	org/kylebeep/legacyconnector/v1_16_5/migrate/Misc1165	shapesBox
+net/minecraft/world/phys/shapes/Shapes	create	(Lnet/minecraft/world/phys/AABB;)Lnet/minecraft/world/phys/shapes/VoxelShape;	org/kylebeep/legacyconnector/v1_16_5/migrate/Misc1165	shape	(Lnet/minecraft/world/phys/AABB;)Lnet/minecraft/world/phys/shapes/VoxelShape;
 # Forge 36's RegistryObject.updateReference(IForgeRegistry): a DeferredHolder binds itself when read
 net/neoforged/neoforge/registries/DeferredHolder	updateReference	(Llegacyconnector/v1_20_1/net/minecraftforge/registries/IForgeRegistry;)V	org/kylebeep/legacyconnector/v1_20_1/migrate/ReflectiveAdapters1201	updateReference	(Lnet/neoforged/neoforge/registries/DeferredHolder;Ljava/lang/Object;)V
 # (Forge 36's GameData.getWrapper: rows in the 1.20.1 stage, which 1.16.5 jars pass too)
@@ -2604,6 +2606,7 @@ net/minecraft/advancements/critereon/EffectsChangedTrigger	trigger	(Lnet/minecra
 net/minecraft/nbt/Tag	getPrettyDisplay	()Lnet/minecraft/network/chat/Component;	org/kylebeep/legacyconnector/v1_16_5/migrate/NbtDisplay1165	getPrettyDisplay	-
 net/minecraft/nbt/Tag	getPrettyDisplay	(Ljava/lang/String;I)Lnet/minecraft/network/chat/Component;	org/kylebeep/legacyconnector/v1_16_5/migrate/NbtDisplay1165	getPrettyDisplay	-
 net/minecraft/nbt/NbtUtils	update	(Lcom/mojang/datafixers/DataFixer;Lnet/minecraft/util/datafix/DataFixTypes;Lnet/minecraft/nbt/CompoundTag;I)Lnet/minecraft/nbt/CompoundTag;	org/kylebeep/legacyconnector/v1_16_5/migrate/NbtDisplay1165	update	-
+net/minecraft/nbt/NbtUtils	update	(Lcom/mojang/datafixers/DataFixer;Lnet/minecraft/util/datafix/DataFixTypes;Lnet/minecraft/nbt/CompoundTag;II)Lnet/minecraft/nbt/CompoundTag;	org/kylebeep/legacyconnector/v1_16_5/migrate/NbtDisplay1165	update	-
 
 # advancement predicates (round 10, fork C): 1.16's float bounds are Doubles (mc-classes), builders that took built predicates or a biome key, BlockPredicate JSON (Predicates1165)
 net/minecraft/advancements/critereon/BlockPredicate	fromJson	(Lcom/google/gson/JsonElement;)Lnet/minecraft/advancements/critereon/BlockPredicate;	org/kylebeep/legacyconnector/v1_16_5/migrate/Predicates1165	blockFromJson	-

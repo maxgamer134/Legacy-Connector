@@ -30,12 +30,32 @@ import org.kylebeep.legacyconnector.v1_17_1.migrate.Tag1171;
 public final class TagEntries1182 {
     private TagEntries1182() {}
 
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static boolean element(ResourceLocation id, Function elements, java.util.function.Consumer out) {
+        Object found = elements.apply(id);
+        if (found != null) out.accept(found);
+        return found != null;
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static boolean tag(ResourceLocation id, Function tags, java.util.function.Consumer out) {
+        Object found = tags.apply(id);
+        if (found != null) ((org.kylebeep.legacyconnector.v1_17_1.migrate.Tag1171<?>) found).getValues().forEach(out);
+        return found != null;
+    }
+
     public static class ElementEntry extends TagEntry {
         public final ResourceLocation id;
 
         public ElementEntry(ResourceLocation id) {
             super(id, false, true);
             this.id = id;
+        }
+
+        /** 1.16 and 1.17's {@code build(tags, elements, out)}: whether what it names is there or need not be. */
+        @SuppressWarnings("rawtypes")
+        public boolean build(Function tags, Function elements, java.util.function.Consumer out) {
+            return TagEntries1182.element(id, elements, out);
         }
     }
 
@@ -46,6 +66,13 @@ public final class TagEntries1182 {
             super(id, false, false);
             this.id = id;
         }
+
+        /** 1.16 and 1.17's {@code build(tags, elements, out)}: whether what it names is there or need not be. */
+        @SuppressWarnings("rawtypes")
+        public boolean build(Function tags, Function elements, java.util.function.Consumer out) {
+            TagEntries1182.element(id, elements, out);
+            return true;
+        }
     }
 
     public static class TagRefEntry extends TagEntry {
@@ -54,6 +81,12 @@ public final class TagEntries1182 {
         public TagRefEntry(ResourceLocation id) {
             super(id, true, true);
             this.id = id;
+        }
+
+        /** 1.16 and 1.17's {@code build(tags, elements, out)}: whether what it names is there or need not be. */
+        @SuppressWarnings("rawtypes")
+        public boolean build(Function tags, Function elements, java.util.function.Consumer out) {
+            return TagEntries1182.tag(id, tags, out);
         }
 
         private Object tag;
@@ -72,6 +105,13 @@ public final class TagEntries1182 {
         public OptionalTagEntry(ResourceLocation id) {
             super(id, true, false);
             this.id = id;
+        }
+
+        /** 1.16 and 1.17's {@code build(tags, elements, out)}: whether what it names is there or need not be. */
+        @SuppressWarnings("rawtypes")
+        public boolean build(Function tags, Function elements, java.util.function.Consumer out) {
+            TagEntries1182.tag(id, tags, out);
+            return true;
         }
     }
 

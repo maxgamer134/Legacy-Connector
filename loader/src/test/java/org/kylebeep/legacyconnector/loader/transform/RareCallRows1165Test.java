@@ -65,6 +65,37 @@ class RareCallRows1165Test implements Opcodes {
     }
 
     @Test
+    void answersOf1165() {
+        String misc = "org/kylebeep/legacyconnector/v1_16_5/migrate/Misc1165.", box = "(Lnet/minecraft/world/phys/AABB;)";
+        goes(INVOKESTATIC, "net/minecraft/world/phys/shapes/Shapes", "create", box + "Lnet/minecraft/world/phys/shapes/VoxelShape;", misc + "shape(");
+        String nbt = "Lnet/minecraft/nbt/CompoundTag;", update = "(Lcom/mojang/datafixers/DataFixer;Lnet/minecraft/util/datafix/DataFixTypes;" + nbt + "II)" + nbt;
+        goes(INVOKESTATIC, "net/minecraft/nbt/NbtUtils", "update", update, "org/kylebeep/legacyconnector/v1_16_5/migrate/NbtDisplay1165.update(");
+        goes(INVOKEVIRTUAL, "net/minecraft/world/item/ItemStack", "getHoverName", "()Lnet/minecraft/network/chat/Component;", "org/kylebeep/legacyconnector/v1_20_1/migrate/MiscCompat.getHoverName(");
+    }
+
+    /** Names that are only in a registry today. */
+    @Test
+    void namesAreAskedOfTheRegistry() {
+        String to = "org/kylebeep/legacyconnector/v1_20_1/migrate/GameObjectCompat.", event = "net/minecraft/world/level/gameevent/GameEvent", part = "net/minecraft/data/BlockFamily$Variant";
+        goes(INVOKEVIRTUAL, event, "getName", "()Ljava/lang/String;", to + "gameEventName(");
+        goes(INVOKEVIRTUAL, part, "getName", "()Ljava/lang/String;", part + ".getRecipeGroup(");
+        String hover = "net/minecraft/network/chat/HoverEvent$Action";
+        goes(INVOKEVIRTUAL, hover, "getName", "()Ljava/lang/String;", hover + ".getSerializedName(");
+        goes(INVOKEINTERFACE, "net/neoforged/neoforge/common/conditions/ICondition", "getID", "()Lnet/minecraft/resources/ResourceLocation;", to + "conditionId(");
+    }
+
+    /** The id a mod gave its own kind of cooking recipe is the one the recipe says later. */
+    @Test
+    void aCookingRecipeKeepsItsId() {
+        String recipe = "net/minecraft/world/item/crafting/AbstractCookingRecipe", key = "Lnet/minecraft/resources/ResourceLocation;", food = "Lnet/minecraft/world/item/crafting/CookingBookCategory;";
+        List<String> calls = after(new TypeInsnNode(NEW, recipe), new InsnNode(DUP), new InsnNode(ACONST_NULL), new InsnNode(ACONST_NULL), new InsnNode(ACONST_NULL), new InsnNode(ACONST_NULL),
+                new InsnNode(ACONST_NULL), new InsnNode(ACONST_NULL), new InsnNode(FCONST_0), new InsnNode(ICONST_0), new MethodInsnNode(INVOKESPECIAL, recipe, "<init>", "(Lnet/minecraft/world/item/crafting/RecipeType;"
+                + key + "Ljava/lang/String;" + food + "Lnet/minecraft/world/item/crafting/Ingredient;Lnet/minecraft/world/item/ItemStack;FI)V", false));
+        assertTrue(calls.contains("org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyRecipeIds.group(" + key + "Ljava/lang/String;)Ljava/lang/String;"), calls.toString());
+        goes(INVOKEVIRTUAL, "net/minecraft/advancements/critereon/NbtPredicate", "matches", "(Lnet/minecraft/nbt/Tag;)Z", "org/kylebeep/legacyconnector/v1_20_1/migrate/PredicateCompat.nbtMatches(");
+    }
+
+    @Test
     void linesOfAnObjFile() {
         made("net/neoforged/neoforge/client/model/obj/ObjTokenizer", "(Lnet/minecraft/server/packs/resources/Resource;)V",
                 "org/kylebeep/legacyconnector/v1_16_5/client/model/obj/ObjReader1165.reader(");
@@ -97,5 +128,13 @@ class RareCallRows1165Test implements Opcodes {
                 "(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Z)Z",
                 "org/kylebeep/legacyconnector/v1_20_1/migrate/ApiCompat.canCreateFluidSource(");
         goes(INVOKEVIRTUAL, entity + "player/Player", "drop", "(Z)Z", "org/kylebeep/legacyconnector/v1_15_2/migrate/Wrappers1152.dropSelected(");
+    }
+
+    /** A registry says its lifecycle whichever class it is known as (new SimpleRegistry(key, other.getLifecycle())). */
+    @Test
+    void registriesSayTheirLifecycle() {
+        for (String registry : new String[] {"net/minecraft/core/Registry", "net/minecraft/core/DefaultedRegistry"}) {
+            goes(INVOKEVIRTUAL, registry, "elementsLifecycle", "()Lcom/mojang/serialization/Lifecycle;", registry + ".registryLifecycle(");
+        }
     }
 }

@@ -60,6 +60,20 @@ public final class ServerResources1165 {
         return resources != null ? resources.getRecipeManager() : server().getRecipeManager();
     }
 
+    /** 1.16 {@code getCommands()}. */
+    public net.minecraft.commands.Commands getCommands() {
+        return resources != null ? resources.getCommands() : server().getCommands();
+    }
+
+    /** 1.16 {@code getFunctionLibrary()}: of the data load this is; the running server answers functions by its own manager only. */
+    public net.minecraft.server.ServerFunctionLibrary getFunctionLibrary() {
+        return (resources != null ? resources : server().getServerResources().managers()).getFunctionLibrary();
+    }
+
+    /** 1.16 {@code updateGlobals()}: made the load's tags the game's; the game binds them to the registries itself. */
+    public void updateGlobals() {
+    }
+
     public ServerAdvancementManager getAdvancements() {
         return resources != null ? resources.getAdvancements() : server().getAdvancements();
     }

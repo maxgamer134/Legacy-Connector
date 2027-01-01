@@ -45,6 +45,11 @@ public enum LegacyMapDecorationType {
         this.extTrack = trackCount;
     }
 
+    /** {@code Type.byIcon(byte)}: the constant of that number, the nearest one for a number outside. */
+    public static LegacyMapDecorationType byIcon(byte icon) {
+        return values()[net.minecraft.util.Mth.clamp(icon, 0, values().length - 1)];
+    }
+
     /** Whether a mod added this constant to the enum. */
     public boolean isExtension() {
         return extension;

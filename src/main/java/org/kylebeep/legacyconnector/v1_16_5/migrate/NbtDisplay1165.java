@@ -31,4 +31,8 @@ public final class NbtDisplay1165 {
     public static CompoundTag update(DataFixer fixer, DataFixTypes type, CompoundTag tag, int version) {
         return type.updateToCurrentVersion(fixer, tag, version);
     }
+
+    public static CompoundTag update(DataFixer fixer, DataFixTypes type, CompoundTag tag, int version, int newVersion) {
+        return type.update(fixer, tag, version, newVersion);
+    }
 }
