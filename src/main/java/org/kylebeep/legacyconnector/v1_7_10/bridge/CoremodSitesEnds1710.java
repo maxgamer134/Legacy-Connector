@@ -65,6 +65,17 @@ public final class CoremodSitesEnds1710 {
                 BlockBridge.legacyBlock(changed.defaultBlockState()));
     }
 
+    /** BlockPortal.onEntityCollidedWithBlock: true keeps the entity out of the portal. Values: the block, world, x, y, z, the entity that touches it. */
+    public static final Site PORTAL_MAY = CoremodSites.site("touch of a nether portal (may it)", new Class<?>[] {legacyconnector.v1_7_10.net.minecraft.block.Block.class,
+            WORLD, int.class, int.class, int.class, ENTITY},
+            "net/minecraft/block/BlockPortal.func_149670_a(Lnet/minecraft/world/World;IIILnet/minecraft/entity/Entity;)V#head-cancel").returns(boolean.class);
+
+    /** Whether a hook keeps {@code entity} out of the portal at {@code pos}. Asked on both sides, as 1.7.10 did. */
+    public static boolean keptOut(net.minecraft.world.level.block.state.BlockState portal, Level level, BlockPos pos, net.minecraft.world.entity.Entity entity) {
+        return PORTAL_MAY.active() && PORTAL_MAY.cancels(BlockBridge.legacyBlock(portal), legacyconnector.v1_7_10.net.minecraft.world.World.mcc$wrap(level),
+                pos.getX(), pos.getY(), pos.getZ(), EntityBridge.wrap(entity));
+    }
+
     /** World.getEntitiesWithinAABBExcludingEntity, its list: hooks add to it or answer another. Values: list, world, the entity left out, box, selector. */
     public static final Site ENTITIES_BUT_ONE = CoremodSites.site("entities in a box but one", new Class<?>[] {List.class, WORLD, ENTITY, BOX, SELECTOR},
             "net/minecraft/world/World.func_94576_a(Lnet/minecraft/entity/Entity;Lnet/minecraft/util/AxisAlignedBB;Lnet/minecraft/command/IEntitySelector;)Ljava/util/List;#tail")

@@ -154,6 +154,11 @@ class CoremodTickAndNamePlacesTest {
             TOLD.add("saved " + tag);
         }
 
+        public static boolean kept(legacyconnector.v1_7_10.net.minecraft.world.World world, int x, int y, int z, legacyconnector.v1_7_10.net.minecraft.entity.Entity entity) {
+            TOLD.add("portal " + x + " " + y + " " + z);
+            return x == 1;
+        }
+
         public static Object[] whole(legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, legacyconnector.v1_12_2.net.minecraft.util.EnumFacing side) {
             TOLD.add(pos.getX() + " " + pos.getY() + " " + pos.getZ() + " " + side);
             return answer ? new Object[] {false} : null;
@@ -286,6 +291,16 @@ class CoremodTickAndNamePlacesTest {
     void theEndOfAChunkPacketTakesTheConnectionToo() throws Exception {
         with(CoremodSitesModern1122.Client.CHUNK_DATA, "1.12.2", "chunk1122", () -> {});
         with(CoremodSitesNet.Client.CHUNK_DATA, "1.7.10", "chunk1710", () -> {});
+    }
+
+    @Test
+    void aNetherPortalCanKeepAnEntityOut() throws Exception {
+        TOLD.clear();
+        with(CoremodSitesEnds1710.PORTAL_MAY, "1.7.10", "kept", () -> {
+            assertTrue(CoremodSitesEnds1710.PORTAL_MAY.cancels(null, null, 1, 64, 3, null));
+            assertFalse(CoremodSitesEnds1710.PORTAL_MAY.cancels(null, null, 2, 64, 3, null));
+        });
+        assertEquals(List.of("portal 1 64 3", "portal 2 64 3"), TOLD);
     }
 
     @Test

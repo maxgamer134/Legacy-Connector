@@ -131,6 +131,7 @@ public final class LegacyMixinPlugin implements IMixinConfigPlugin {
         {"BlockDigHook1122Mixin", "net/minecraft/client/multiplayer/PlayerControllerMP.func_180511_b("},
         {"BlockDigHook1122Mixin", "net/minecraft/client/multiplayer/PlayerControllerMP.func_180512_c("},
         {"SlotClickHook1122Mixin", "net/minecraft/client/multiplayer/PlayerControllerMP.func_187098_a("},
+        {"PortalTouchHook1710Mixin", "net/minecraft/block/BlockPortal.func_149670_a("},
         {"BlockDigHook1710Mixin", "net/minecraft/client/multiplayer/PlayerControllerMP.func_78743_b("},
         {"BlockDigHook1710Mixin", "net/minecraft/client/multiplayer/PlayerControllerMP.func_78767_c("},
         {"BlockDigHook1710Mixin", "net/minecraft/client/multiplayer/PlayerControllerMP.func_78759_c("},

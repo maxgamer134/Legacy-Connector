@@ -200,7 +200,7 @@
     "VillagerSaveHook1122Mixin",
     "ClipContextFlagsAccessor1122Mixin",
     "EntityFireHook1122Mixin",
-    "NeighborUpdaterHook1122Mixin",
+    "NeighborUpdaterHook1122Mixin", "PortalTouchHook1710Mixin",
     "ServerLevelTickHook1122Mixin",
     "MinecartSpeedHook1122Mixin",
     "PistonLimitHook1122Mixin",
