@@ -29,23 +29,36 @@ public class ScreenShotHelper {
         return saveScreenshot(gameDirectory, null, width, height, buffer);
     }
 
+    /** 1.4.7 to 1.6.4: answers the line for the chat as text. */
+    public static String saveScreenshot(File gameDirectory, int width, int height) {
+        return saveScreenshot(gameDirectory, null, width, height);
+    }
+
+    /** 1.4.7 to 1.6.4, {@code name} null for the date. */
+    public static String saveScreenshot(File gameDirectory, String name, int width, int height) {
+        try {
+            return "Saved screenshot as " + mcc$save(gameDirectory, name).getName();
+        } catch (Exception e) {
+            e.printStackTrace();
+            return "Failed to save: " + e;
+        }
+    }
+
+    private static File mcc$save(File gameDirectory, String name) throws java.io.IOException {
+        File dir = new File(gameDirectory, "screenshots");
+        dir.mkdirs();
+        File file = name == null ? getTimestampedPNGFileForDirectory(dir) : new File(dir, name);
+        try (com.mojang.blaze3d.platform.NativeImage image = net.minecraft.client.Screenshot.takeScreenshot(
+                net.minecraft.client.Minecraft.getInstance().getMainRenderTarget())) {
+            image.writeToFile(file);
+        }
+        return file;
+    }
+
     public static IChatComponent saveScreenshot(File gameDirectory, String name, int width, int height,
             legacyconnector.v1_7_10.net.minecraft.client.shader.Framebuffer buffer) {
         try {
-            File dir = new File(gameDirectory, "screenshots");
-            dir.mkdirs();
-            File file;
-            if (name == null) {
-                String stamp = DATE_FORMAT.format(new Date());
-                int n = 1;
-                while ((file = new File(dir, stamp + (n == 1 ? "" : "_" + n) + ".png")).exists()) n++;
-            } else {
-                file = new File(dir, name);
-            }
-            try (com.mojang.blaze3d.platform.NativeImage image = net.minecraft.client.Screenshot.takeScreenshot(
-                    net.minecraft.client.Minecraft.getInstance().getMainRenderTarget())) {
-                image.writeToFile(file);
-            }
+            File file = mcc$save(gameDirectory, name);
             ChatComponentText link = new ChatComponentText(file.getName());
             link.getChatStyle().setChatClickEvent(new legacyconnector.v1_7_10.net.minecraft.event.ClickEvent(
                     legacyconnector.v1_7_10.net.minecraft.event.ClickEvent.Action.OPEN_FILE, file.getAbsolutePath()));

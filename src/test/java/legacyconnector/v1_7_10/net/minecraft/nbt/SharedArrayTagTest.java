@@ -28,4 +28,16 @@ class SharedArrayTagTest {
         bytes[1] = 5;
         assertArrayEquals(new byte[2], copy.getByteArray("bytes"));
     }
+
+    @Test void aListReadsWhatItWrote() throws java.io.IOException {
+        NBTTagList list = new NBTTagList(), read = new NBTTagList();
+        list.appendTag(new NBTTagString("a"));
+        list.appendTag(new NBTTagString("b"));
+        read.appendTag(new NBTTagString("before"));
+        java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
+        list.write(new java.io.DataOutputStream(bytes));
+        read.load(new java.io.DataInputStream(new java.io.ByteArrayInputStream(bytes.toByteArray())));
+        assertArrayEquals(new String[] {"a", "b"}, new String[] {read.getStringTagAt(0), read.getStringTagAt(1)});
+        org.junit.jupiter.api.Assertions.assertEquals(2, read.tagCount());
+    }
 }
