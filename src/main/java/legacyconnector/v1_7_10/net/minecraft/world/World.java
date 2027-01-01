@@ -1886,7 +1886,6 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
             org.kylebeep.legacyconnector.v1_7_10.adapter.SetAgain1710.end(again);
         }
         if (placed) org.kylebeep.legacyconnector.core.ClickAim.wrote(genLevel, p, flags);
-        if (placed) org.kylebeep.legacyconnector.v1_7_10.bridge.ChanceTicks1710.wrote(genLevel, p, state);
         if (placed && genDeep && walls != null && before != null) walls.wrote(p, before);
         if (placed && asks && !walls.ask(p, new PlacedDeep(stood, state)) && DEEP_KEPT.get() == null) DEEP_KEPT.set(Boolean.FALSE);
         if (placed && genLevel instanceof net.minecraft.server.level.WorldGenRegion region) {
@@ -2267,7 +2266,6 @@ public class World implements IBlockAccess, org.kylebeep.legacyconnector.core.St
         // still the run's own block, now of another kind (each subtype is a block of its own)
         if (changed && WALLS.get() != null) WALLS.get().change(p, what -> what instanceof PlacedDeep d && current.is(d.written().getBlock()) ? new PlacedDeep(d.before(), written) : what);
         if (changed) org.kylebeep.legacyconnector.core.ClickAim.wrote(lvl(), p, flags);
-        if (changed) org.kylebeep.legacyconnector.v1_7_10.bridge.ChanceTicks1710.wrote(lvl(), p, next);
         return changed;
     }
 
