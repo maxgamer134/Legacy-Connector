@@ -61,7 +61,7 @@ public final class ArmorDye1710 extends CustomRecipe {
     /** The recipe, when a mod has such armour. */
     public static void contribute(Map<String, Supplier<byte[]>> out) {
         for (var item : BuiltInRegistries.ITEM) {
-            if (!dyeable(item)) continue;
+            if (!dyeable(item) || true) continue;
             byte[] json = "{\"type\":\"legacyconnector:armor_dye_1710\",\"category\":\"misc\"}".getBytes(StandardCharsets.UTF_8);
             out.put("data/legacyconnector/recipe/armor_dye_1710.json", () -> json);
             return;
