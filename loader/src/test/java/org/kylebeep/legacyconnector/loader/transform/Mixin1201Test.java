@@ -253,7 +253,7 @@ class Mixin1201Test implements Opcodes {
         AnnotationNode a = inject(m, "Lorg/spongepowered/asm/mixin/injection/Inject;", "bootStrap", "net/minecraftforge/registries/GameData. vanillaSnapshot()V", 0);
         Mixin1201.apply(n, Map.of(), new Mc1201Hierarchy(), Mc1201Tables.get(), new Mixin1201.Stats());
         AnnotationNode at = (AnnotationNode) ((List<?>) a.values.get(3)).get(0);
-        assertEquals("net/neoforged/neoforge/registries/GameData.vanillaSnapshot()V", at.values.get(3));
+        assertEquals("Lnet/neoforged/neoforge/registries/GameData;vanillaSnapshot()V", at.values.get(3));
     }
 
     @Test

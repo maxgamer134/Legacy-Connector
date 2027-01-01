@@ -77,7 +77,12 @@ class EarlyAndCloneHooks1165Test implements Opcodes {
 
     @Test
     void theKeyOfATextIsTakenWhereTheGameMakesIt() {
-        String text = "Lorg/kylebeep/legacyconnector/v1_18_2/migrate/LegacyTranslatableComponent1182;<init>(Ljava/lang/String;[Ljava/lang/Object;)V";
+        keyOfAText("Lorg/kylebeep/legacyconnector/v1_18_2/migrate/LegacyTranslatableComponent1182;<init>");
+        keyOfAText("org/kylebeep/legacyconnector/v1_18_2/migrate/LegacyTranslatableComponent1182.<init>"); // Mixin's other form, the one in the mod's jar
+    }
+
+    private static void keyOfAText(String constructor) {
+        String text = constructor + "(Ljava/lang/String;[Ljava/lang/Object;)V";
         ClassNode n = hook("net/minecraft/client/multiplayer/ClientPacketListener", "(Ljava/lang/String;)Ljava/lang/String;",
                 "handleSetEntityPassengersPacket(Lnet/minecraft/network/protocol/game/ClientboundSetPassengersPacket;)V", "INVOKE", -1, -1);
         MethodNode m = n.methods.get(0);
