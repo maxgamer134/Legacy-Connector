@@ -474,9 +474,10 @@ public final class LevelChunks1165 {
         return 0;
     }
 
+    /** The biomes of the world being played: a player on a dedicated server has no server of their own, the connection's count there. */
     private static net.minecraft.core.Registry<Biome> biomeRegistry() {
-        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
-        if (server != null) return server.registryAccess().registryOrThrow(Registries.BIOME);
+        RegistryAccess world = BuiltinRegistries1192.worldAccess();
+        if (world != null) return world.registryOrThrow(Registries.BIOME);
         throw new IllegalStateException("A 1.16 chunk section made outside a running world (no biome registry yet)");
     }
 }
