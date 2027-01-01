@@ -125,6 +125,13 @@ public final class LegacyBiomeLayers {
                 // mods ask the world type before they generate or spawn something in a flat world
                 if (stem.generator() instanceof net.minecraft.world.level.levelgen.FlatLevelSource) {
                     legacyconnector.v1_7_10.net.minecraft.world.storage.WorldInfo.mcc$overworldType = WorldType.FLAT;
+                } else if (stem.generator() instanceof net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator noise) {
+                    // 1.7.10's other two types are noise settings of their own here
+                    if (noise.stable(net.minecraft.world.level.levelgen.NoiseGeneratorSettings.AMPLIFIED)) {
+                        legacyconnector.v1_7_10.net.minecraft.world.storage.WorldInfo.mcc$overworldType = WorldType.AMPLIFIED;
+                    } else if (noise.stable(net.minecraft.world.level.levelgen.NoiseGeneratorSettings.LARGE_BIOMES)) {
+                        legacyconnector.v1_7_10.net.minecraft.world.storage.WorldInfo.mcc$overworldType = WorldType.LARGE_BIOMES;
+                    }
                 }
                 if (stem.generator() instanceof org.kylebeep.legacyconnector.v1_7_10.dimension.LegacyChunkGenerator own && !own.mcc$worldType().isEmpty()) {
                     bindOwnGenerator(own);

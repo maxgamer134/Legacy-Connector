@@ -394,6 +394,9 @@ public class WorldInfo {
     }
 
     public void setTerrainType(WorldType type) {
+        if (level != null && level.isClientSide && type != null) {
+            org.kylebeep.legacyconnector.core.worldgen.ToldWorldType.set("1.12.2", level, type.getName());
+        }
         terrainType = type;
     }
 

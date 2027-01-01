@@ -85,7 +85,7 @@ public class WorldProvider {
 
     /** Whether the game or a modern mod makes the land here; a mod's own world without a manager has none on purpose, or its class assigns it later. */
     private boolean mcc$onTheGamesLand(boolean overTheGamesLand) {
-        if (terrainType != null && org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyWorldPresets.hasOwnGenerator(terrainType)) return false;
+        if (mcc$typeMakesTheLand()) return false;
         if (mcc$ofLevel || overTheGamesLand || getClass() == WorldProvider.class) return true;
         return dimensionId == 0 && !mcc$makesItsLand() && !org.kylebeep.legacyconnector.v1_7_10.entity.LegacyHosts.overrides(getClass(), "registerWorldChunkManager");
     }
@@ -120,13 +120,20 @@ public class WorldProvider {
         // ...) must have the type's manager (its generator casts it); the plain vanilla types keep the actual biomes of the world (WorldView). A mod's
         // provider that took the overworld or the Nether over with a generator of its own has the type's as well: no modern biomes lie under its land.
         if (terrainType != null && worldObj != null && worldChunkMgr == null
-                && (org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyWorldPresets.hasOwnGenerator(terrainType) || mcc$makesItsLand())) {
+                && (mcc$typeMakesTheLand() || mcc$makesItsLand())) {
             try {
                 worldChunkMgr = terrainType.getChunkManager(worldObj);
             } catch (RuntimeException | LinkageError e) {
                 // the type's manager could not be built: the world's biomes stay
             }
         }
+    }
+
+    /** Whether the land here is the world type's own: of the overworld only. Another dimension's is its provider's, the game's or a modern mod's. */
+    private boolean mcc$typeMakesTheLand() {
+        if (terrainType == null || !org.kylebeep.legacyconnector.v1_7_10.bridge.LegacyWorldPresets.hasOwnGenerator(terrainType)) return false;
+        Level level = worldObj == null ? null : worldObj.mcc$homeLevel();
+        return level == null || level.dimension() == Level.OVERWORLD;
     }
 
     private boolean mcc$makesItsLand() {

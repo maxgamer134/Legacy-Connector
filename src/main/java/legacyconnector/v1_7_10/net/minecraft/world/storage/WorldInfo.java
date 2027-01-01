@@ -6,7 +6,7 @@ import net.minecraft.world.level.Level;
 
 /** Read-mostly view of a modern level's data in the legacy shape. */
 public class WorldInfo {
-    /** World type legacy code sees for the overworld (a mod's own type, e.g. BIOMESOP, when its biomes are placed). */
+    /** World type legacy code sees on the server (a mod's own type, e.g. BIOMESOP, when its biomes are placed). */
     public static volatile WorldType mcc$overworldType = WorldType.DEFAULT;
 
     private final World world;
@@ -122,8 +122,8 @@ public class WorldInfo {
             return type.isVersioned() ? type.getWorldTypeForGeneratorVersion(saved().hasKey("generatorVersion", 99) ? saved().getInteger("generatorVersion") : 0) : type;
         }
         Level level = level();
-        if (level == null || level.dimension() == Level.OVERWORLD) return mcc$overworldType;
-        return WorldType.DEFAULT;
+        // one world has one type: the info of another dimension answered the overworld's
+        return level != null && level.isClientSide ? WorldType.mcc$onClient(level) : mcc$overworldType;
     }
 
     public void setTerrainType(WorldType type) {
@@ -131,6 +131,8 @@ public class WorldInfo {
         if (saved() != null) {
             saved().setString("generatorName", type.getWorldTypeName());
             saved().setInteger("generatorVersion", type.getGeneratorVersion());
+        } else if (level() != null && level().isClientSide) {
+            org.kylebeep.legacyconnector.core.worldgen.ToldWorldType.set("1.7.10", level(), type.getWorldTypeName());
         } else if (!derived()) mcc$overworldType = type;
     }
 

@@ -11,13 +11,15 @@ import org.spongepowered.asm.mixin.injection.At;
 
 /**
  * The height of the clouds and the glow of sunrise and sunset in the game's own dimensions, from a 1.7.10 or 1.12.2 mod's provider that took the place of the
- * game's. At the answer itself: renderers that replace the game's ask the same object.
+ * game's, or from the mod's world type. At the answer itself: renderers that replace the game's ask the same object.
  */
 @Mixin(DimensionSpecialEffects.class)
 public abstract class ProviderSkyEffectsMixin {
     @ModifyReturnValue(method = "getCloudHeight", at = @At("RETURN"), require = 0)
     private float legacyconnector$providersClouds(float current) {
-        return legacyconnector$here() ? LegacyDimensionEffects1122.replacedCloudHeight(LegacyDimensionEffects.replacedCloudHeight(current)) : current;
+        if (!legacyconnector$here()) return current;
+        float type = org.kylebeep.legacyconnector.v1_15_2.migrate.LegacyLevelType1152.look(Minecraft.getInstance().level, "getCloudHeight", current);
+        return LegacyDimensionEffects1122.replacedCloudHeight(LegacyDimensionEffects.replacedCloudHeight(type));
     }
 
     @ModifyReturnValue(method = "getSunriseColor", at = @At("RETURN"), require = 0)

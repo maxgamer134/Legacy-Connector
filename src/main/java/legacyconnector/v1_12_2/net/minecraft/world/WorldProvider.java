@@ -64,7 +64,8 @@ public abstract class WorldProvider {
         // (the base implementation answers world.getBiomeProvider(), i.e. this very provider's: only a type's own override counts)
         // A mod's provider that makes the overworld's land has the type's as well: no modern biomes lie under its land.
         boolean makesTheOverworld = dimensionId == 0 && !world.isRemote && org.kylebeep.legacyconnector.v1_12_2.dimension.SwitchGenerator1122.makesTerrain(getClass());
-        if (makesTheOverworld || org.kylebeep.legacyconnector.v1_12_2.bridge.LegacyWorldPresets1122.hasOwnGenerator(terrainType)
+        // A client has the biomes its server sent with the chunks, and not the seed to make others.
+        if (makesTheOverworld || !world.isRemote && org.kylebeep.legacyconnector.v1_12_2.bridge.LegacyWorldPresets1122.hasOwnGenerator(terrainType)
                 || org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.makesItsLand(this)) {
             try {
                 BiomeProvider own = terrainType == WorldType.FLAT || terrainType == WorldType.DEBUG_ALL_BLOCK_STATES
@@ -157,7 +158,7 @@ public abstract class WorldProvider {
     }
 
     public double getVoidFogYFactor() {
-        return terrainType == WorldType.FLAT ? 1.0D : 0.03125D;
+        return (terrainType == null ? WorldType.DEFAULT : terrainType).voidFadeMagnitude();
     }
 
     public boolean doesXZShowFog(int x, int z) {

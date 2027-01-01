@@ -116,7 +116,7 @@ public final class LegacyDimensionEffects1122 extends DimensionSpecialEffects {
     /** The height of the clouds, the same way. */
     public static float replacedCloudHeight(float current) {
         WorldProvider p = replaced("getCloudHeight");
-        if (p == null) return current;
+        if (p == null) return org.kylebeep.legacyconnector.v1_12_2.dimension.TypeLooks1122.cloudHeight(Minecraft.getInstance().level, current);
         try {
             return p.getCloudHeight();
         } catch (RuntimeException | LinkageError e) {
@@ -213,7 +213,9 @@ public final class LegacyDimensionEffects1122 extends DimensionSpecialEffects {
     /** How fast the fog darkens towards the bottom of the world, for a provider that overrides {@code getVoidFogYFactor} (1: no dark below floating land). */
     public static float voidFogFactor(float current) {
         WorldProvider p = asked();
-        if (p == null || FAILED.contains(p.getClass().getName() + ":voidFog") || !overrides(p, "getVoidFogYFactor")) return current;
+        if (p == null || FAILED.contains(p.getClass().getName() + ":voidFog") || !overrides(p, "getVoidFogYFactor")) {
+            return org.kylebeep.legacyconnector.v1_12_2.dimension.TypeLooks1122.voidFogFactor(Minecraft.getInstance().level, current);
+        }
         try {
             return (float) p.getVoidFogYFactor();
         } catch (RuntimeException | LinkageError e) {

@@ -13,6 +13,9 @@ public final class NumbersClient {
         // before any mod's own handler asks for a number
         game.addListener(EventPriority.HIGHEST, (ClientPlayerNetworkEvent.LoggingIn e) -> SavedNumbers.onJoined(e.getConnection().isMemoryConnection()));
         // also posted, without a player, when a join breaks off (Minecraft.disconnect)
-        game.addListener(EventPriority.LOWEST, (ClientPlayerNetworkEvent.LoggingOut e) -> SavedNumbers.onLeft());
+        game.addListener(EventPriority.LOWEST, (ClientPlayerNetworkEvent.LoggingOut e) -> {
+            SavedNumbers.onLeft();
+            org.kylebeep.legacyconnector.core.worldgen.ToldWorldType.onLeft();
+        });
     }
 }

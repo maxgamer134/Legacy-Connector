@@ -284,6 +284,12 @@ public final class LegacyConnector {
         org.kylebeep.legacyconnector.core.WorldNotes.lane("1.12.2", new org.kylebeep.legacyconnector.v1_12_2.bridge.WorldNotes1122());
         org.kylebeep.legacyconnector.core.WorldNotes.lane(org.kylebeep.legacyconnector.core.WorldNotes.NUMBERED,
                 new org.kylebeep.legacyconnector.v1_15_2.migrate.DimensionNumbers1152());
+        org.kylebeep.legacyconnector.core.worldgen.ToldWorldType.ask("1.7.10",
+                server -> legacyconnector.v1_7_10.net.minecraft.world.storage.WorldInfo.mcc$overworldType.getWorldTypeName());
+        org.kylebeep.legacyconnector.core.worldgen.ToldWorldType.ask("1.12.2",
+                server -> legacyconnector.v1_12_2.net.minecraft.world.WorldType.mcc$of(server.overworld()).getName());
+        org.kylebeep.legacyconnector.core.worldgen.ToldWorldType.ask("1.15.2",
+                server -> org.kylebeep.legacyconnector.v1_15_2.migrate.LegacyLevelType1152.of(server.overworld()).getName());
         LegacyMods.registerPlatform(new org.kylebeep.legacyconnector.vb1_7_3.PlatformB173());
         org.kylebeep.legacyconnector.vb1_7_3.GameHookNetworkB173.install();
         org.kylebeep.legacyconnector.v1_12_2.bridge.ChunkCapabilities1122.register(modBus);

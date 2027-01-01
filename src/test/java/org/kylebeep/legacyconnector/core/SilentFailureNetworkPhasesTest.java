@@ -27,7 +27,7 @@ class SilentFailureNetworkPhasesTest {
 
     @Test
     void aWorldsNumbersReachTheClientInTheConfigurationPhase() {
-        for (String path : new String[] {"numbers", "dimension_numbers"}) {
+        for (String path : new String[] {"numbers", "dimension_numbers", "world_type"}) {
             var id = ResourceLocation.fromNamespaceAndPath("legacyconnector", path);
             assertTrue(SilentFailureChecks.configurationPayloadExpected("CONFIGURATION", id));
             assertFalse(SilentFailureChecks.configurationPayloadExpected("LOGIN", id));

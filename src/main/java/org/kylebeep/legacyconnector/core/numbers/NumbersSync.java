@@ -25,6 +25,7 @@ import net.neoforged.neoforge.network.configuration.ICustomConfigurationTask;
 import net.neoforged.neoforge.network.event.RegisterConfigurationTasksEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import org.kylebeep.legacyconnector.core.WorldNotes;
+import org.kylebeep.legacyconnector.core.worldgen.ToldWorldType;
 import org.slf4j.LoggerFactory;
 
 /** Sends a joining client the world's numbers, before the first packet of any mod: compressed and in pieces, a big pack has tens of thousands of names. */
@@ -55,6 +56,17 @@ public final class NumbersSync {
         }
     }
 
+    /** What the mods of each old version call the type of the server's world ({@code ToldWorldType}). */
+    public record WorldTypes(CompoundTag names) implements CustomPacketPayload {
+        public static final Type<WorldTypes> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath("legacyconnector", "world_type"));
+        static final StreamCodec<io.netty.buffer.ByteBuf, WorldTypes> CODEC = ByteBufCodecs.COMPOUND_TAG.map(WorldTypes::new, WorldTypes::names);
+
+        @Override
+        public Type<WorldTypes> type() {
+            return TYPE;
+        }
+    }
+
     private record Task(ServerConfigurationPacketListener listener) implements ICustomConfigurationTask {
         static final ConfigurationTask.Type TYPE = new ConfigurationTask.Type(ResourceLocation.fromNamespaceAndPath("legacyconnector", "numbers"));
 
@@ -69,6 +81,10 @@ public final class NumbersSync {
                 CompoundTag dimensions = WorldNotes.dimensionsToSend();
                 if (!dimensions.isEmpty()) sender.accept(new Dimensions(dimensions));
             }
+            // also in the same game: the client's world has an info of its own
+            if (listener.hasChannel(WorldTypes.TYPE)) {
+                sender.accept(new WorldTypes(ToldWorldType.toSend(net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer())));
+            }
             listener.finishCurrentTask(TYPE); // no answer needed: the pieces are handled before anything that is sent after them
         }
 
@@ -82,6 +98,7 @@ public final class NumbersSync {
 
     public static void onRegisterPayloads(RegisterPayloadHandlersEvent event) {
         event.registrar("1").optional().commonToClient(Dimensions.TYPE, Dimensions.CODEC, (sent, context) -> WorldNotes.onServersDimensions(sent.numbers()));
+        event.registrar("1").optional().configurationToClient(WorldTypes.TYPE, WorldTypes.CODEC, (sent, context) -> ToldWorldType.onServers(sent.names()));
         Joiner joiner = new Joiner();
         // optional: an older layer on the other side, or none, can still connect
         event.registrar("1").optional().configurationToClient(Piece.TYPE, Piece.CODEC, (piece, context) -> {

@@ -35,11 +35,12 @@ public final class DimensionLooks1122 {
         return p.shouldMapSpin(entity, x, z, rotation);
     }
 
-    /** {@code getHorizon}: the height below which the sky's lower half is dark, when the provider has its own. */
+    /** {@code getHorizon}: the height below which the sky's lower half is dark, when the provider or else the world's type has its own. */
     public static Double horizon(Level level) {
         try {
             WorldProvider p = provider(level);
-            return p == null ? null : ownHorizon(p);
+            Double own = p == null ? null : ownHorizon(p);
+            return own != null ? own : TypeLooks1122.horizon(level);
         } catch (RuntimeException | LinkageError e) {
             return failed(level, "getHorizon", e);
         }

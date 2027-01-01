@@ -164,12 +164,27 @@ public class WorldType {
         return this != FLAT && !flag;
     }
 
+    /** Whether a mod made a type at all. */
+    public static boolean mcc$anyOfMods() {
+        for (WorldType t : WORLD_TYPES) if (t != null && t.mcc$owner != null) return true;
+        return false;
+    }
+
+    /** What the server of the client's level calls the type of its world, as 1.12.2's join packet did. */
+    private static WorldType mcc$onClient(net.minecraft.world.level.Level level) {
+        String name = org.kylebeep.legacyconnector.core.worldgen.ToldWorldType.name("1.12.2", level);
+        if (name == null) return org.kylebeep.legacyconnector.core.worldgen.ToldWorldType.flat(level) ? FLAT : DEFAULT; // a server without the layer
+        WorldType type = byName(name);
+        return type == null ? DEFAULT : type;
+    }
+
     /** The type a modern level was generated with: flat and debug worlds are recognised from their chunk generator. */
     public static WorldType mcc$of(net.minecraft.world.level.LevelAccessor level) {
         net.minecraft.world.level.Level full = level instanceof net.minecraft.world.level.Level l ? l
                 : level instanceof net.minecraft.world.level.WorldGenLevel g ? g.getLevel() : null;
         if (full == null) return DEFAULT;
         if (full.isDebug()) return DEBUG_ALL_BLOCK_STATES;
+        if (full.isClientSide) return mcc$onClient(full);
         if (full instanceof net.minecraft.server.level.ServerLevel s
                 && s.getChunkSource().getGenerator() instanceof net.minecraft.world.level.levelgen.FlatLevelSource) return FLAT;
         // a world created with a mod's world type: the overworld's noise settings are the type's preset (LegacyWorldPresetPack)

@@ -56,18 +56,24 @@ public class LegacyLevelType1152 {
         return next;
     }
 
-    /** The type of the world {@code level} belongs to. A client knows only whether the world is flat, as the server tells it no more. */
+    /** The type of the world {@code level} belongs to; on a client what its server calls it, as the join packet did. */
     public static LegacyLevelType1152 of(Level level) {
         if (level == null) return NORMAL;
-        if (level.isClientSide) return level.getLevelData().getClass().getName().endsWith("ClientLevelData") && ClientOnly.flat(level) ? FLAT : NORMAL;
+        if (level.isClientSide) {
+            String name = org.kylebeep.legacyconnector.core.worldgen.ToldWorldType.name("1.15.2", level);
+            LegacyLevelType1152 told = name == null ? null : getLevelType(name);
+            return told != null ? told : name == null && org.kylebeep.legacyconnector.core.worldgen.ToldWorldType.flat(level) ? FLAT : NORMAL;
+        }
         if (WorldTypes1152.making() != null) return WorldTypes1152.making();
-        return level.getServer() == null ? NORMAL : of(level.getServer().overworld().getChunkSource().getGenerator());
+        var overworld = level.getServer() == null ? null : level.getServer().overworld();
+        return overworld == null ? NORMAL : of(overworld.getChunkSource().getGenerator());
     }
 
     /** 1.15's {@code worldInfo.getGenerator()}: the level data no longer holds it, the running server's overworld answers. */
     public static LegacyLevelType1152 of(LevelData data) {
         if (WorldTypes1152.making() != null) return WorldTypes1152.making();
         net.minecraft.server.MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        if (server == null && data != null && data.getClass().getName().endsWith("ClientLevelData")) return ClientOnly.now();
         return server == null || server.overworld() == null ? NORMAL : of(server.overworld().getChunkSource().getGenerator());
     }
 
@@ -85,9 +91,9 @@ public class LegacyLevelType1152 {
 
     /** Client classes, loaded on a client only. */
     private static final class ClientOnly {
-        static boolean flat(Level level) {
-            // the horizon of a flat world is its floor
-            return level instanceof net.minecraft.client.multiplayer.ClientLevel c && c.getLevelData().getHorizonHeight(c) <= c.getMinBuildHeight();
+        /** The type of the level the player is in. */
+        static LegacyLevelType1152 now() {
+            return of(net.minecraft.client.Minecraft.getInstance().level);
         }
     }
 
@@ -172,6 +178,32 @@ public class LegacyLevelType1152 {
     /** Forge 31's hook for the height of the clouds. */
     public float getCloudHeight() {
         return 128.0F;
+    }
+
+    /** Forge 31's hook for how fast the fog darkens towards the bottom of the world. */
+    public double voidFadeMagnitude() {
+        return this == FLAT ? 1.0D : 0.03125D;
+    }
+
+    /** Forge 31's hook for the horizon; its dimensions did not ask it. */
+    public double getHorizon(Level level) {
+        return this == FLAT ? 0.0D : 63.0D;
+    }
+
+    /** What a mod's type of the client's world says to one of the two in the game's own dimensions; {@code current} where it has no answer of its own. */
+    public static float look(Level level, String method, float current) {
+        if (level == null || Float.isNaN(current) || level.dimension() != Level.OVERWORLD && level.dimension() != Level.NETHER && level.dimension() != Level.END) return current;
+        return of(level).look(method, current);
+    }
+
+    float look(String method, float current) {
+        if (getClass() == LegacyLevelType1152.class) return current;
+        try {
+            if (org.kylebeep.legacyconnector.util.Declared.publicOwner(getClass(), method) == LegacyLevelType1152.class) return current;
+            return method.equals("getCloudHeight") ? getCloudHeight() : (float) voidFadeMagnitude();
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            return current;
+        }
     }
 
     /** What a mod wrote into {@code DedicatedServerProperties.levelType}. */

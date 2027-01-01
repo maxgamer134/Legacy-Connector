@@ -80,6 +80,20 @@ public class WorldType {
                 org.kylebeep.legacyconnector.core.Ids.normalizePath(worldType).replace('/', '_'));
     }
 
+    /** Whether a mod made a type at all. */
+    public static boolean mcc$anyOfMods() {
+        for (WorldType t : worldTypes) if (t != null && t.mcc$owner != null) return true;
+        return false;
+    }
+
+    /** The type of the world the client's {@code level} is of: what its server calls it, as 1.7.10's join packet did. */
+    public static WorldType mcc$onClient(net.minecraft.world.level.Level level) {
+        String name = org.kylebeep.legacyconnector.core.worldgen.ToldWorldType.name("1.7.10", level);
+        if (name == null) return org.kylebeep.legacyconnector.core.worldgen.ToldWorldType.flat(level) ? FLAT : DEFAULT; // a server without the layer
+        WorldType type = parseWorldType(name);
+        return type == null ? DEFAULT : type;
+    }
+
     public String getWorldTypeName() {
         return worldType;
     }

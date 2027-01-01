@@ -88,7 +88,7 @@ public abstract class LegacyDimension1152 implements ForgeDimension1152 {
     }
 
     public float getCloudHeight() {
-        return 128.0F;
+        return LegacyLevelType1152.of(level).getCloudHeight();
     }
 
     public boolean hasGround() {
@@ -100,7 +100,7 @@ public abstract class LegacyDimension1152 implements ForgeDimension1152 {
     }
 
     public double getClearColorScale() {
-        return 0.03125D;
+        return LegacyLevelType1152.of(level).voidFadeMagnitude();
     }
 
     public boolean isUltraWarm() {
