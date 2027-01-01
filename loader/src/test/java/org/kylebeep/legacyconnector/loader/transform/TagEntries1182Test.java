@@ -83,4 +83,34 @@ class TagEntries1182Test {
             assertEquals(List.of("serializeTo", "add", "build", "getUnresolvedEntries"), names, source);
         }
     }
+
+    /** The loader's entries are plain: a mod that takes one out of its builder entry gets one of the four kinds, in a call and in a method reference. */
+    @Test
+    void theEntryOfABuilderEntryIsOneOfTheFourKinds() {
+        String from = "net/minecraft/tags/Tag$BuilderEntry", entry = "()Lnet/minecraft/tags/Tag$Entry;";
+        for (String source : List.of("1.16.5", "1.17.1", "1.18.2")) {
+            String name = source.equals("1.18.2") ? "entry" : "getEntry";
+            MethodNode m = run(source, l -> {
+                l.add(virt(from, name, entry));
+                l.add(new InsnNode(Opcodes.POP));
+                l.add(new org.objectweb.asm.tree.InvokeDynamicInsnNode("apply", "()Ljava/util/function/Function;",
+                        new org.objectweb.asm.Handle(Opcodes.H_INVOKESTATIC, "java/lang/invoke/LambdaMetafactory", "metafactory",
+                                "(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodType;"
+                                        + "Ljava/lang/invoke/MethodHandle;Ljava/lang/invoke/MethodType;)Ljava/lang/invoke/CallSite;", false),
+                        org.objectweb.asm.Type.getType("(Ljava/lang/Object;)Ljava/lang/Object;"),
+                        new org.objectweb.asm.Handle(Opcodes.H_INVOKEVIRTUAL, from, name, entry, false),
+                        org.objectweb.asm.Type.getType("(L" + from + ";)Lnet/minecraft/tags/Tag$Entry;")));
+                l.add(new InsnNode(Opcodes.POP));
+            });
+            List<String> reached = new ArrayList<>();
+            for (MethodInsnNode mi : calls(m)) reached.add(mi.owner + "." + mi.name + mi.desc);
+            for (AbstractInsnNode in : m.instructions.toArray()) {
+                if (in instanceof org.objectweb.asm.tree.InvokeDynamicInsnNode indy && indy.bsmArgs[1] instanceof org.objectweb.asm.Handle h) {
+                    reached.add(h.getOwner() + "." + h.getName() + h.getDesc());
+                }
+            }
+            String helper = E + ".entry(Lnet/minecraft/tags/TagLoader$EntryWithSource;)Lnet/minecraft/tags/TagEntry;";
+            assertEquals(List.of(helper, helper), reached, source);
+        }
+    }
 }

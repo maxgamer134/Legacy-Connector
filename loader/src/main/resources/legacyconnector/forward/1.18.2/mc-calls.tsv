@@ -467,6 +467,8 @@ net/minecraft/world/entity/ai/behavior/ValidateNearbyPoi	<init>	(Lnet/minecraft/
 
 # tag entry kinds and builder calls (round 10, fork A): Tag.Entry.serializeTo on any entry; Tag.Builder calls a list (TagBuilder1182) cannot declare (TagEntries1182)
 net/minecraft/tags/TagEntry	serializeTo	(Lcom/google/gson/JsonArray;)V	org/kylebeep/legacyconnector/v1_18_2/migrate/TagEntries1182	serializeTo
+# Tag.BuilderEntry.entry(): the loader's entries are plain TagEntry objects, mods ask with instanceof which of the four kinds one is
+net/minecraft/tags/TagLoader$EntryWithSource	entry	()Lnet/minecraft/tags/TagEntry;	org/kylebeep/legacyconnector/v1_18_2/migrate/TagEntries1182	entry
 org/kylebeep/legacyconnector/v1_18_2/migrate/TagBuilder1182	add	(Lnet/minecraft/tags/TagLoader$EntryWithSource;)Lorg/kylebeep/legacyconnector/v1_18_2/migrate/TagBuilder1182;	org/kylebeep/legacyconnector/v1_18_2/migrate/TagEntries1182	add
 org/kylebeep/legacyconnector/v1_18_2/migrate/TagBuilder1182	build	(Ljava/util/function/Function;Ljava/util/function/Function;)Ljava/util/Optional;	org/kylebeep/legacyconnector/v1_18_2/migrate/TagEntries1182	build
 org/kylebeep/legacyconnector/v1_18_2/migrate/TagBuilder1182	getUnresolvedEntries	(Ljava/util/function/Function;Ljava/util/function/Function;)Ljava/util/stream/Stream;	org/kylebeep/legacyconnector/v1_18_2/migrate/TagEntries1182	getUnresolvedEntries
