@@ -183,7 +183,7 @@ public final class SideBySidePlanner {
      * the unit, or null to keep the bridge (stateful library, or every reference links).
      *
      * <p>A copy of an OLDER generation of the library (a 1.18.2 or 1.19.2 jar, {@link LegacyJar#sourceVersion}) is judged by its dependents' references
-     * alone: the table's bridges ({@code lib-*.tsv}) describe the 1.20.1 API, and an older API that the native build no longer has (Balm 3's block entity
+     * alone (up to 1.16.5, whose names the check cannot compare, every dependent of its version keeps it): the table's bridges ({@code lib-*.tsv}) describe the 1.20.1 API, and an older API that the native build no longer has (Balm 3's block entity
      * and registry classes, Bookshelf 13's registry API) would leave its dependents without their library at all, while the old copy in the pack runs
      * as it did with them. Its own state (registries, network channels) lives under the unit's id, apart from the native build's.</p>
      */
@@ -214,14 +214,21 @@ public final class SideBySidePlanner {
             return null;
         }
         String id = lib.modId().toLowerCase(Locale.ROOT);
-        List<String> broken = new ArrayList<>();
+        List<String> broken = new ArrayList<>(), theirs = new ArrayList<>();
         for (LegacyJar dep : legacy) {
             if (dep == libJar || dep.version != LegacyVersion.V1_20_1 || dep.mods.isEmpty()) continue;
             if (older && dep.sourceVersion != libJar.sourceVersion) continue; // a 1.20.1 dependent links against the native build, as before
             if (!NativeLibraries1201.dependencies(dep).containsKey(id)) continue;
-            Set<String> un = org.kylebeep.legacyconnector.loader.transform.LibraryApiCheck1201.unresolved(dep.existing(), classes::contains);
+            // the copy the player added for the mods of its version is theirs, also where the layer could lead them to the native build; its names are MCP's,
+            // so the 1.20.1 tables cannot judge them
+            if (older && org.kylebeep.legacyconnector.loader.transform.LibraryApiCheck1201.hasOldNames(libJar.sourceVersion.id())) {
+                theirs.add(dep.fileName());
+                continue;
+            }
+            Set<String> un = org.kylebeep.legacyconnector.loader.transform.LibraryApiCheck1201.unresolved(dep.existing(), LegacyVersion.V1_20_1.id(), classes::contains);
             if (!un.isEmpty()) broken.add(dep.fileName() + " (" + un.size() + (un.size() >= 40 ? "+" : "") + ", e.g. " + un.iterator().next() + ")");
         }
+        if (!theirs.isEmpty()) return "the " + libJar.sourceVersion.id() + " copy of " + lib.name() + " serves the mods written against it: " + String.join("; ", theirs);
         if (broken.isEmpty()) return null;
         return lib.name() + " is code only (" + evidence + ") and the installed native build lacks references of " + String.join("; ", broken);
     }
@@ -253,7 +260,7 @@ public final class SideBySidePlanner {
             // the libraries the mod depends on (a package the native build dropped: net/darkhax/bookshelf/api)
             if (legacyClasses == null) legacyClasses = classesOf(legacy);
             Set<String> own = legacyClasses;
-            Set<String> un = org.kylebeep.legacyconnector.loader.transform.LibraryApiCheck1201.unresolved(dep.existing(),
+            Set<String> un = org.kylebeep.legacyconnector.loader.transform.LibraryApiCheck1201.unresolved(dep.existing(), LegacyDependencies.madeFor(dep).id(),
                     o -> !own.contains(o) && (org.kylebeep.legacyconnector.loader.transform.NativeClasses1201.inLibraryPackage(o)
                             || org.kylebeep.legacyconnector.loader.transform.NativeClasses1201.presence(o) != null && packageNames(o, libIds)));
             if (un.isEmpty()) continue;
@@ -275,7 +282,7 @@ public final class SideBySidePlanner {
                 }
             }
             notes.merge(dep, "  note: references into the installed native build of " + String.join(", ", named.isEmpty() ? libs : named) + " do not link (e.g. " + un.iterator().next()
-                    + "); installing the 1.20.1 copy of the library lets this mod load: in place of the 1.21.1 build, which is used when both are installed"
+                    + "); installing the " + LegacyDependencies.madeFor(dep).id() + " copy of the library lets this mod load: in place of the 1.21.1 build, which is used when both are installed"
                     + " (only a library that is code only runs side by side next to it)\n", (a, b) -> a + b);
         }
     }

@@ -39,7 +39,7 @@ class PlayerAnimatorRows1201Test implements Opcodes {
                 if (in instanceof MethodInsnNode c) done.add(c.owner.substring(c.owner.lastIndexOf('/') + 1) + "." + c.name);
                 if (in instanceof TypeInsnNode t) done.add("cast " + t.desc);
             }
-            assertEquals(List.of("PlayerAnimatorCompat.getAnimation", "cast " + ANIMATION), done, source);
+            assertEquals(List.of("PlayerAnimData.getAnimation", "cast " + ANIMATION), done, source);
         }
     }
 }

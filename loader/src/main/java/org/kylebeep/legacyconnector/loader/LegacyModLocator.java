@@ -123,7 +123,7 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
                     LegacyJar nested = LegacyJarInspector.inspectNested(nestedPath);
                     if (nested == null || nested.version != LegacyVersion.V1_20_1) continue;
                     // a copy the translator hosts side by side next to its native build loads under its own id (NestedCopies1201)
-                    boolean ownCopy = org.kylebeep.legacyconnector.loader.transform.NestedCopies1201.decide(parent.existing(), Files.readAllBytes(nestedPath)) != null;
+                    boolean ownCopy = org.kylebeep.legacyconnector.loader.transform.NestedCopies1201.decide(parent.existing(), LegacyDependencies.madeFor(parent).id(), Files.readAllBytes(nestedPath)) != null;
                     for (LegacyModDecl mod : nested.mods) {
                         String id = ownCopy ? SideBySide.newIdFor(mod.modernId(), LegacyVersion.V1_20_1) : mod.inPlaceId();
                         if (id != null && !id.isBlank()) {

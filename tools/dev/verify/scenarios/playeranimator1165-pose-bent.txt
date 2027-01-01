@@ -1,0 +1,53 @@
+# A 1.16.5 mod animates players with playerAnimator's 0.4 API while the library's 1.21.1 build is installed, and bendy-lib, which bends arms and legs.
+# The mod has a player sit down to meditate through its own message; the server tells everyone who sees the player, and the library plays the pose. The
+# angles are those of the mod's file as the 0.4.0 library reads it (ticks 35 to 185, the part that repeats).
+# judge: both players sit with crossed legs, knees and elbows bent, from behind, from the front and near; then both stand.
+mods: 1.16.5 JJBA-RipplesOfThePast-1.16.5-0.2.2.3b
+mods: . player-animation-lib-forge-2.0.4+1.21.1
+mods: 1.20.1 bendy-lib-forge-4.0.0
+world: minecraft:flat
+failures: all
+expect ^mods true true true$ :: (function(){var l=Java.type('net.neoforged.fml.ModList').get();return 'mods '+l.isLoaded('jojo')+' '+l.isLoaded('playeranimator')+' '+l.isLoaded('bendylib');})()
+cmd /difficulty peaceful
+cmd /time set noon
+cmd /weather clear
+cmd /gamemode survival @s
+cmd /tp @s 0.5 -60 0.5 0 0
+wait 40
+expect ^the mod sees the library true$ :: 'the mod sees the library '+Java.type('com.github.standobyte.jojo.client.playeranim.PlayerAnimationHandler').getPlayerAnimator().kosmXAnimatorInstalled()
+# the second player has the same mods: the connection knows the channels the first one's does
+expect ^joined 2$ :: (function(){var out='not run';server.executeBlocking(function(){try{var ps=server.getPlayerList(),lv=server.overworld(),CL=Java.type('net.minecraft.server.network.CommonListenerCookie');var ck=CL.createInitial(new (Java.type('com.mojang.authlib.GameProfile'))(Java.type('java.util.UUID').nameUUIDFromBytes(Java.to([1,2,3],'byte[]')),'Second'),false);var s=new (Java.type('net.minecraft.server.level.ServerPlayer'))(server,lv,ck.gameProfile(),ck.clientInformation());var c=new (Java.type('net.minecraft.network.Connection'))(Java.type('net.minecraft.network.protocol.PacketFlow').SERVERBOUND);new (Java.type('io.netty.channel.embedded.EmbeddedChannel'))(c);var CA=Java.type('net.neoforged.neoforge.network.registration.ChannelAttributes'),o=ps.getPlayers().get(0).connection.getConnection();CA.setPayloadSetup(c,CA.getPayloadSetup(o));CA.setConnectionType(c,CA.getConnectionType(o));CA.getOrCreateAdHocChannels(c).addAll(CA.getOrCreateAdHocChannels(o));ps.placeNewPlayer(c,s,ck);out='joined '+ps.getPlayerCount();}catch(e){out='error '+e;}});return out;})()
+cmd /gamemode survival Second
+cmd /tp Second 2.5 -60 0.5 0 0
+cmd /jojopower give @a jojo:hamon
+wait 60
+shot pose-standing
+expect ^asked$ :: (function(){var r='not run';mc.executeBlocking(function(){try{var P=Java.type('com.github.standobyte.jojo.network.packets.fromclient.ClHamonMeditationPacket');Java.type('com.github.standobyte.jojo.network.PacketManager').sendToServer(new P(true));r='asked';}catch(e){r='threw '+e;}});return r;})()
+expect ^second true$ :: (function(){var r='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayerByName('Second');var d=Java.type('com.github.standobyte.jojo.power.impl.nonstand.INonStandPower').getPlayerNonStandPower(p).getTypeSpecificData(Java.type('com.github.standobyte.jojo.init.power.non_stand.ModPowers').HAMON.get()).get();d.setIsMeditating(p,true);r='second '+d.isMeditating();}catch(e){r='threw '+e;}});return r;})()
+wait 60
+# the mod turns the camera to the third person when its animation plays
+expect ^camera THIRD_PERSON_BACK$ :: 'camera '+mc.options.getCameraType()
+expect ^legs of 2: -0\.91 -1\.39 -1\.07 1\.17 12\.0 bent 0\.82, -0\.91 -1\.39 -1\.07 1\.17 12\.0 bent 0\.82$ :: (function(){var r='not run';mc.executeBlocking(function(){try{var o=[],H=Java.type('com.github.standobyte.jojo.client.playeranim.PlayerAnimationHandler'),K=Java.type('com.github.standobyte.jojo.client.playeranim.PlayerAnimationHandler$BendablePart'),P=function(p,m){var b=H.getPlayerAnimator().getBend(m,K.LEFT_LEG);return b[1].toFixed(2);};mc.level.players().forEach(function(p){var m=mc.getEntityRenderDispatcher().getRenderer(p).getModel();var S=new (Java.type('com.mojang.blaze3d.vertex.PoseStack'))();mc.getEntityRenderDispatcher().getRenderer(p).render(p,0,1,S,mc.renderBuffers().bufferSource(),15728880);o.push(m.rightLeg.xRot.toFixed(2)+' '+m.rightLeg.zRot.toFixed(2)+' '+m.leftLeg.xRot.toFixed(2)+' '+m.leftLeg.zRot.toFixed(2)+' '+m.rightLeg.y.toFixed(1)+' bent '+P(p,m));});r='legs of '+o.length+': '+o.join(', ');}catch(e){r='threw '+e;}});return r;})()
+shot pose-back
+js mc.execute(function(){mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').THIRD_PERSON_FRONT);})
+wait 10
+shot pose-front
+# the library's first person is off for this animation, as in 0.4: nothing but what the game draws
+js mc.execute(function(){mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON);})
+wait 10
+shot pose-first-person
+expect ^asked$ :: (function(){var r='not run';mc.executeBlocking(function(){try{var P=Java.type('com.github.standobyte.jojo.network.packets.fromclient.ClHamonMeditationPacket');Java.type('com.github.standobyte.jojo.network.PacketManager').sendToServer(new P(false));r='asked';}catch(e){r='threw '+e;}});return r;})()
+cmd /tp @s 2.5 -60 3 180 25
+wait 30
+js mc.execute(function(){mc.options.setCameraType(Java.type('net.minecraft.client.CameraType').FIRST_PERSON);})
+wait 10
+shot pose-second-near
+cmd /tp @s 5 -60 1.5 112 25
+wait 20
+shot pose-second-side
+expect ^second false$ :: (function(){var r='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayerByName('Second');var d=Java.type('com.github.standobyte.jojo.power.impl.nonstand.INonStandPower').getPlayerNonStandPower(p).getTypeSpecificData(Java.type('com.github.standobyte.jojo.init.power.non_stand.ModPowers').HAMON.get()).get();d.setIsMeditating(p,false);r='second '+d.isMeditating();}catch(e){r='threw '+e;}});return r;})()
+wait 40
+expect ^legs of 2: (-?0\.0\d -?0\.0\d -?0\.0\d -?0\.0\d 12\.0 bent 0\.00(, )?){2}$ :: (function(){var r='not run';mc.executeBlocking(function(){try{var o=[],H=Java.type('com.github.standobyte.jojo.client.playeranim.PlayerAnimationHandler'),K=Java.type('com.github.standobyte.jojo.client.playeranim.PlayerAnimationHandler$BendablePart'),P=function(p,m){var b=H.getPlayerAnimator().getBend(m,K.LEFT_LEG);return b[1].toFixed(2);};mc.level.players().forEach(function(p){var m=mc.getEntityRenderDispatcher().getRenderer(p).getModel();var S=new (Java.type('com.mojang.blaze3d.vertex.PoseStack'))();mc.getEntityRenderDispatcher().getRenderer(p).render(p,0,1,S,mc.renderBuffers().bufferSource(),15728880);o.push(m.rightLeg.xRot.toFixed(2)+' '+m.rightLeg.zRot.toFixed(2)+' '+m.leftLeg.xRot.toFixed(2)+' '+m.leftLeg.zRot.toFixed(2)+' '+m.rightLeg.y.toFixed(1)+' bent '+P(p,m));});r='legs of '+o.length+': '+o.join(', ');}catch(e){r='threw '+e;}});return r;})()
+shot pose-stood-up
+logabsent do not link \(e\.g\. class dev/kosmx
+logabsent (NoClassDefFoundError|NoSuchMethodError|AbstractMethodError|IncompatibleClassChangeError).*(playerAnim|bendylib|jojo)

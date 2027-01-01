@@ -39,12 +39,13 @@ public final class NestedCopies1201 {
     }
 
     /**
-     * @param enclosing the 1.20.1 jar on disk that carries the nested jar
+     * @param enclosing the jar on disk that carries the nested jar
+     * @param source    the Minecraft version the enclosing jar was made for
      * @param nested    the nested jar's bytes
      * @return the decision, or null when the copy is not hosted side by side (not a 1.20.1 mod, no native build of all its mod ids, or every reference of
      *         the enclosing jar into it links against the native build)
      */
-    public static Decision decide(Path enclosing, byte[] nested) {
+    public static Decision decide(Path enclosing, String source, byte[] nested) {
         Path tmp = null;
         try {
             tmp = Files.createTempFile("lc1201-nested-copy-", ".jar");
@@ -77,17 +78,17 @@ public final class NestedCopies1201 {
             Set<String> roots = SideBySide.rootsOf(packages);
             if (classes.isEmpty() || roots.isEmpty()) return null;
             Set<String> referenced = new TreeSet<>();
-            Set<String> unresolved = new TreeSet<>(LibraryApiCheck1201.unresolved(enclosing, o -> {
+            Set<String> unresolved = new TreeSet<>(LibraryApiCheck1201.unresolved(enclosing, source, o -> {
                 if (!classes.contains(o)) return false;
                 referenced.add(o);
                 return true;
             }));
             // the link check judges a class only inside the native build's own packages; a build that moved its packages (Infiniverse 2:
             // net/commoble/infiniverse/, 1.x: commoble/infiniverse/) has none of the copy's classes, and dropping the copy leaves them unresolved
-            Mc1201Tables t = Mc1201Tables.get();
+            Mc1201Tables t = Mc1201Tables.forSource(source);
             for (String c : referenced) {
                 String cls = t.classes.getOrDefault(c, c);
-                if (!Boolean.TRUE.equals(NativeClasses1201.presence(cls))) unresolved.add("class " + c);
+                if (!cls.startsWith("org/kylebeep/legacyconnector/") && !Boolean.TRUE.equals(NativeClasses1201.presence(cls))) unresolved.add("class " + c);
             }
             if (unresolved.isEmpty()) return null;
             return new Decision(List.copyOf(ids), roots, unresolved.iterator().next());

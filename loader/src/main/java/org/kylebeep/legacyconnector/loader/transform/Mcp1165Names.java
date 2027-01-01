@@ -90,6 +90,15 @@ public final class Mcp1165Names {
         });
     }
 
+    /** The renaming a jar of {@code source} starts with: the Forge versions up to 1.16.5 have MCP names. Null for a newer jar and for a Fabric one. */
+    static Mcp1165Names of(String source) {
+        List<ForwardStage> chain = ForwardStage.chainFrom(source);
+        // a Fabric jar has Mojang's names of its version already (FabricNames)
+        if (source.startsWith("fabric-") || !chain.contains(ForwardStage.A1_1165)) return null;
+        return get(chain.contains(ForwardStage.Y0_1132) ? "1.13.2" : chain.contains(ForwardStage.Z0_1144) ? "1.14.4"
+                : chain.contains(ForwardStage.A0_1152) ? "1.15.2" : chain.contains(ForwardStage.A01_1161) ? "1.16.1" : "1.16.5");
+    }
+
     /**
      * The class table with the names of the releases before {@code version} that belong to it ({@code forward/<version>/names-early.tsv}: MCP name of the earlier
      * release, MCP name of {@code version}): a 1.14.2 jar says {@code net/minecraft/world/ServerWorld}, which 1.14.4 moved to {@code world/server}.

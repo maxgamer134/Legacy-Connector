@@ -3,14 +3,17 @@ package org.kylebeep.legacyconnector.compat.optionalapi;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class OptionalApiProbeTest {
     private static final String OLD = "dev/example/Old.class";
+    /** A class of the newer build whose API the layer bridges. */
+    private static final String NEW = "dev/example/New.class";
 
-    private static final OptionalApiProbe.Probe PROBE = new OptionalApiProbe.Probe(OLD, "dev/example/Duck");
+    private static final OptionalApiProbe.Probe PROBE = new OptionalApiProbe.Probe(OLD, NEW, "dev/example/Duck");
     private static final Set<String> LIVE = Set.of("legacyconnector_relocated/sbs_1_16_5/dev/example/Duck");
 
     private static boolean answer(Map<String, Set<String>> mods, Set<String> onPlayer) {
@@ -28,7 +31,7 @@ class OptionalApiProbeTest {
     static class Plain {}
 
     @Test
-    void aNewerBuildAloneReadsAsAbsent() {
+    void aNewerBuildWithoutABridgeReadsAsAbsentAlone() {
         assertFalse(answer(Map.of("lib", Set.of())));
         assertTrue(answer(Map.of("lib", Set.of(OLD))));
         assertTrue(answer(Map.of()));
@@ -69,5 +72,14 @@ class OptionalApiProbeTest {
         assertTrue(OptionalApiProbe.mixedIn(duck, Mixed.class));
         assertFalse(OptionalApiProbe.mixedIn(duck, Plain.class));
         assertFalse(OptionalApiProbe.mixedIn("dev/example/NotThere", Mixed.class));
+    }
+
+    @Test
+    void aNewerBuildTheLayerBridgesCountsWithoutAnOldCopyOnly() {
+        assertTrue(answer(Map.of("lib", Set.of(NEW)), Set.of()));
+        // beside an old copy the mod's calls go to that one
+        var both = Map.of("lib", Set.of(NEW), "lib_l1201", Set.of("legacyconnector_relocated/sbs_1_16_5/" + OLD));
+        assertFalse(answer(both, Set.of()));
+        assertTrue(answer(both, LIVE));
     }
 }
