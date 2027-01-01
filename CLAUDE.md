@@ -10,7 +10,7 @@ holding the hand-written shim under `src/main/java/legacyconnector/v1_7_10`, bri
 
 ## Picking up the project
 
-Read `AGENTS.md` ("Taking over"), `tools/dev/agent-tasks/BRIEF.md` and `docs/agent-notes/README.md`. "Continue working" means: check new GitHub issues and comments first, then the backlog in the newest `docs/agent-notes/unfinished-*.md`.
+Read `docs/agent-notes/HANDOFF.md` (how the lead works, decisions, open work), `AGENTS.md` ("Taking over") and `tools/dev/agent-tasks/BRIEF.md`. "Continue working" means: check new GitHub issues and comments first (`tools/dev/lead/routine-check.sh`), then the open work in `HANDOFF.md`, section 6; keep that section current.
 Say plainly in commits and replies what was not tested in a game client. Pushing, commenting, releasing and closing issues need the maintainer's authority.
 
 ## Roadmap and rules

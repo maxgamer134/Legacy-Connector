@@ -11,12 +11,14 @@ Legacy Connector runs unmodified old Forge/ModLoader mods on NeoForge 1.21.1 by 
 
 ## Taking over (new developer or new AI session)
 
+**New lead: start with [`docs/agent-notes/HANDOFF.md`](docs/agent-notes/HANDOFF.md)**: access, machine setup, the daily routine, the decisions that hold, and what is open right now. The scripts for it are in `tools/dev/lead/`.
+
 ### First hour
 
 1. Install JDK 21 or 25 and the `gh` CLI (`gh auth login`). On macOS run `export JAVA_HOME=$(/usr/libexec/java_home -v 21)`.
 2. Run `bash tools/dev/gate.sh`. Its last line must be `gate: ok`.
 3. Read `CLAUDE.md`, then `tools/dev/agent-tasks/BRIEF.md` (where everything lives; read it instead of exploring).
-4. Read `docs/agent-notes/README.md`: what earlier sessions learned and left open. Start with the newest `unfinished-*` note. These are dated snapshots; the code and the issues win.
+4. Read `docs/agent-notes/README.md`: what earlier sessions learned and left open. Start with `HANDOFF.md`. The `unfinished-*` notes are dated snapshots; the code and the issues win.
 
 ### What a fresh clone does not contain
 
@@ -30,11 +32,11 @@ Legacy Connector runs unmodified old Forge/ModLoader mods on NeoForge 1.21.1 by 
 2. Take regressions and fresh retests first, then older open items. Skip closed issues and ones that only wait for the reporter.
 3. Reproduce or find the cause, fix, verify, commit one defect at a time.
 4. Reply on the issues (rules below), if you have that role.
-5. Before ending, record what is left in a new `docs/agent-notes/unfinished-<date>.md`.
+5. Before ending, record what is left in `docs/agent-notes/HANDOFF.md`, section 6.
 
 ### Running several agents at once
 
-Optional; it costs more usage. The setup that has worked: one lead and four workers, each in its own worktree with a group of related issues (same Minecraft version or subsystem).
+Optional; it costs more usage. The setup that has worked: one lead and up to about six workers that only write code (`tools/dev/lead/worker-rules.md`) while GitHub runs the tests, each in its own worktree with a group of related issues (same Minecraft version or subsystem).
 - Workers commit each fix as soon as it is done, and gate about once per 10 fixes, so little is lost if a run is cut off.
 - Workers do not push or comment. The lead merges with `tools/dev/merge-workers.sh <branch>...` (gates the merged result before master moves; `--push` publishes it) whenever a worker reports, not only at the end.
 - One game server at a time, or give each its own ports (`VERIFY_PORT_BASE`).
