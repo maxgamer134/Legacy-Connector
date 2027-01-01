@@ -1,0 +1,13 @@
+diff --git a/src/main/java/org/kylebeep/legacyconnector/v1_7_10/client/EasedEye.java b/src/main/java/org/kylebeep/legacyconnector/v1_7_10/client/EasedEye.java
+index 4f53f57fcb..669ba43814 100644
+--- a/src/main/java/org/kylebeep/legacyconnector/v1_7_10/client/EasedEye.java
++++ b/src/main/java/org/kylebeep/legacyconnector/v1_7_10/client/EasedEye.java
+@@ -32,7 +32,7 @@ public final class EasedEye {
+      * renderer the view stood at the eye, so it stays there and does not ease from a height nobody saw. 0 for a camera no mod placed.
+      */
+     public float lag(float partialTick, float change) {
+-        return placed ? held(partialTick, change) - change : 0.0F;
++        return 0.0F;
+     }
+ 
+     /** What the camera holds in a frame; all of {@code change} in a camera that never ticked, which was put at the eye itself. */

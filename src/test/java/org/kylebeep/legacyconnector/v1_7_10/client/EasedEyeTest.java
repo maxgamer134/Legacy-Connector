@@ -32,10 +32,37 @@ class EasedEyeTest {
             if (tick >= 40 && tick < 48) change += 0.135F;
             camera.tick(1.62F + change);
             plain.tick(1.62F);
-            eased.tick(change);
+            eased.tick(change, true);
             for (float partial : new float[] {0.0F, 0.25F, 0.5F, 1.0F})
                 assertEquals(plain.shown(partial), camera.shown(partial) - eased.held(partial, change), 1.0E-5F, "tick " + tick + " + " + partial);
         }
+    }
+
+    /** A hero who grew back: the mod writes the normal eye and takes its renderer out in one tick, while the camera still holds a part of the change. */
+    @Test
+    void theViewStaysAtTheEyeWhenTheModTakesItsRendererOut() {
+        GameCamera camera = new GameCamera();
+        EasedEye eased = new EasedEye();
+        float change = 0.0F;
+        for (int tick = 0; tick < 60; tick++) {
+            if (tick >= 20 && tick < 30) change += 0.152F - (tick == 20 ? 1.52F : 0.0F);
+            if (tick == 30) change = 0.0F;
+            boolean renderer = tick >= 20 && tick < 30;
+            camera.tick(1.62F + change);
+            eased.tick(change, renderer);
+            if (tick < 30) continue;
+            for (float partial : new float[] {0.0F, 0.5F, 1.0F})
+                assertEquals(1.62F, camera.shown(partial) - eased.lag(partial, change), 1.0E-3F, "tick " + tick + " + " + partial);
+        }
+    }
+
+    /** A mod that only writes the eye height (no renderer of its own) keeps the game's soft camera. */
+    @Test
+    void withoutAModsRendererTheGamesEasingStays() {
+        EasedEye eased = new EasedEye();
+        for (int i = 0; i < 5; i++) eased.tick(-0.8F, false);
+        eased.tick(0.0F, false);
+        assertEquals(0.0F, eased.lag(0.5F, 0.0F), 0.0F);
     }
 
     @Test
@@ -65,7 +92,7 @@ class EasedEyeTest {
     @Test
     void anOrdinaryPlayerHasNone() {
         EasedEye eased = new EasedEye();
-        for (int i = 0; i < 5; i++) eased.tick(0.0F);
+        for (int i = 0; i < 5; i++) eased.tick(0.0F, false);
         assertEquals(0.0F, eased.held(0.5F, 0.0F), 0.0F);
     }
 }

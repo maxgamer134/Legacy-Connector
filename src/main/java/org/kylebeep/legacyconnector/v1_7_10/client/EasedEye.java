@@ -13,12 +13,26 @@ public final class EasedEye {
 
     private float old, now;
     private boolean ticked;
+    /** A mod's renderer placed this camera, and the game's easing has not caught up with the eye since. */
+    private boolean placed;
 
-    /** With each {@code Camera.tick}: {@code change} is what the eye height the camera read there holds of the mod's. */
-    public void tick(float change) {
+    /**
+     * With each {@code Camera.tick}: {@code change} is what the eye height the camera read there holds of the mod's, {@code renderer} whether a mod's
+     * renderer places the camera now.
+     */
+    public void tick(float change, boolean renderer) {
         ticked = true;
         old = now;
         now += (change - now) * 0.5F;
+        placed = renderer || placed && (Math.abs(now - change) > 1.0E-4F || Math.abs(old - change) > 1.0E-4F);
+    }
+
+    /**
+     * How far the camera lags behind the eye after the mod took its renderer out (when the player has the normal size again): under that
+     * renderer the view stood at the eye, so it stays there and does not ease from a height nobody saw. 0 for a camera no mod placed.
+     */
+    public float lag(float partialTick, float change) {
+        return placed ? held(partialTick, change) - change : 0.0F;
     }
 
     /** What the camera holds in a frame; all of {@code change} in a camera that never ticked, which was put at the eye itself. */

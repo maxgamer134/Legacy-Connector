@@ -34,7 +34,7 @@ public abstract class CameraLegacyOverrideMixin1710 implements EasedEye.Holder {
     /** The mod's change of the eye height goes the way the camera's own eye height goes. */
     @Inject(method = "tick", at = @At("TAIL"), require = 0)
     private void legacyconnector$easeEye(CallbackInfo ci) {
-        if (entity != null) legacyconnector$eased.tick(LegacyRendererOverrides.eyeChange(entity));
+        if (entity != null) legacyconnector$eased.tick(LegacyRendererOverrides.eyeChange(entity), LegacyRendererOverrides.placesCamera());
     }
 
     @Shadow

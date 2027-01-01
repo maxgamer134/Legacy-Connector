@@ -711,7 +711,7 @@ public final class CoremodSites {
             if (!SNEAK_EYE_DROP.active() || !(entity instanceof net.minecraft.client.player.LocalPlayer player) || !player.isCrouching()) return eyeHeight;
             double factor = sneakFactor(SNEAK_EYE_DROP, 0.2D, player);
             if (factor == 1.0D) return eyeHeight;
-            float standing = player.getEyeHeight(net.minecraft.world.entity.Pose.STANDING);
+            float standing = org.kylebeep.legacyconnector.core.LegacyEntitySizes.standingEye(player); // with the size a mod gave the player, as eyeHeight has it
             return (float) (standing - (standing - eyeHeight) * factor);
         }
 

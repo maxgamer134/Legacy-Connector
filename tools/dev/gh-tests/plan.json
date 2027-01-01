@@ -1,0 +1,41 @@
+{
+ "main": [
+  "*LegacyPlayerSizeTest",
+  "*EasedEyeTest",
+  "*LegacyEntitySizesTest",
+  "*LegacyEntitySizesSidesTest",
+  "*SizeAttributesTest",
+  "*MobSizesTest",
+  "*CoremodHookIndexTest",
+  "*CameraStartTurnTest",
+  "*ShimReadableNamesTest",
+  "*ShimClientTypesTest"
+ ],
+ "loader": [],
+ "controls": [
+  {
+   "name": "settle",
+   "patch": "tools/dev/gh-tests/control1.patch",
+   "main": [
+    "*LegacyPlayerSizeTest"
+   ],
+   "loader": []
+  },
+  {
+   "name": "sunk",
+   "patch": "tools/dev/gh-tests/control2.patch",
+   "main": [
+    "*LegacyPlayerSizeTest"
+   ],
+   "loader": []
+  },
+  {
+   "name": "lag",
+   "patch": "tools/dev/gh-tests/control3.patch",
+   "main": [
+    "*EasedEyeTest"
+   ],
+   "loader": []
+  }
+ ]
+}

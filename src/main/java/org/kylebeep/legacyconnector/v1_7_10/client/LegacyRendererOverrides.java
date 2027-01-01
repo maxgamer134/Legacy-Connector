@@ -149,10 +149,13 @@ public final class LegacyRendererOverrides {
                 ? player.mcc$appliedEyeChange() : 0.0F;
     }
 
-    /** {@link #eyeChange} as far as {@code camera} holds it in this frame ({@link EasedEye}). */
+    /** {@link #eyeChange} as far as the view of {@code camera} holds it in this frame ({@link EasedEye}). */
     public static float heldEyeChange(net.minecraft.client.Camera camera, net.minecraft.world.entity.Entity entity, float partialTick) {
         float change = eyeChange(entity);
-        return camera instanceof EasedEye.Holder holder ? holder.legacyconnector$easedEye().held(partialTick, change) : change;
+        if (!(camera instanceof EasedEye.Holder holder)) return change;
+        EasedEye eased = holder.legacyconnector$easedEye();
+        float held = eased.held(partialTick, change);
+        return placesCamera() ? held : held - eased.lag(partialTick, change); // the lag is off the view already
     }
 
     /** {@link #cameraRaise(net.minecraft.world.entity.Entity, double)} over the player's own eye, which holds all of the mod's change. */
@@ -186,8 +189,17 @@ public final class LegacyRendererOverrides {
         return cameraRaise(entity) + frameEye(entity);
     }
 
+    /** Whether a mod's own renderer places the camera now. */
+    public static boolean placesCamera() {
+        return overriddenRenderer() != null;
+    }
+
     /** {@link #eyeRaise(net.minecraft.world.entity.Entity)} above the eye {@code camera} follows softly. */
     public static double eyeRaise(net.minecraft.client.Camera camera, net.minecraft.world.entity.Entity entity, float partialTick) {
+        if (camera instanceof EasedEye.Holder holder && !placesCamera()) {
+            return entity != null && entity == net.minecraft.client.Minecraft.getInstance().player
+                    ? frameEye(entity) - holder.legacyconnector$easedEye().lag(partialTick, eyeChange(entity)) : frameEye(entity);
+        }
         return cameraRaise(entity, heldEyeChange(camera, entity, partialTick)) + frameEye(entity);
     }
 

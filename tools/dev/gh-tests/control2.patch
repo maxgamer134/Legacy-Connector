@@ -1,0 +1,13 @@
+diff --git a/src/main/java/org/kylebeep/legacyconnector/core/LegacyEntitySizes.java b/src/main/java/org/kylebeep/legacyconnector/core/LegacyEntitySizes.java
+index a9dbbb1c82..18cf75d587 100644
+--- a/src/main/java/org/kylebeep/legacyconnector/core/LegacyEntitySizes.java
++++ b/src/main/java/org/kylebeep/legacyconnector/core/LegacyEntitySizes.java
+@@ -223,7 +223,7 @@ public final class LegacyEntitySizes {
+ 
+     /** The eye height the entity has standing, with its legacy size. */
+     public static float standingEye(Entity entity) {
+-        EntityDimensions base = natural(entity), sized = sized(entity, net.minecraft.world.entity.Pose.STANDING, base);
++        EntityDimensions base = natural(entity), sized = null;
+         return (sized == null ? base : sized).eyeHeight();
+     }
+ 

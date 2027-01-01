@@ -1,0 +1,13 @@
+diff --git a/src/main/java/org/kylebeep/legacyconnector/core/LegacyEntitySizes.java b/src/main/java/org/kylebeep/legacyconnector/core/LegacyEntitySizes.java
+index a9dbbb1c82..800028d82e 100644
+--- a/src/main/java/org/kylebeep/legacyconnector/core/LegacyEntitySizes.java
++++ b/src/main/java/org/kylebeep/legacyconnector/core/LegacyEntitySizes.java
+@@ -189,7 +189,7 @@ public final class LegacyEntitySizes {
+         }
+         if (normal) {
+             if (ov.settledUntil == 0) ov.settledUntil = entity.tickCount + SETTLING;
+-            if (had && settling(entity, ov)) {
++            if (false) {
+                 ov.width = ov.height = ov.eyeHeight = 0.0f;
+             } else {
+                 synchronized (OVERRIDES) {
