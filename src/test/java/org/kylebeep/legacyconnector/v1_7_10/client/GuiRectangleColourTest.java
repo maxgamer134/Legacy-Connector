@@ -281,7 +281,7 @@ class GuiRectangleColourTest {
     void aModsFontColoursEachLetterWithGlColor() {
         new legacyconnector.v1_12_2.net.minecraft.client.gui.FontRenderer() {
             @Override
-            protected float renderChar(char ch, boolean italic) {
+            public float renderChar(char ch, boolean italic) {
                 GlStateManager.color(ch == 'a' ? 1.0F : 0.5F, 0.0F, 0.0F, 1.0F);
                 return super.renderChar(ch, italic);
             }
