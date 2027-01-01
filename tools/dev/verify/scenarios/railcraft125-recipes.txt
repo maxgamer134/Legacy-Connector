@@ -1,7 +1,7 @@
-# The recipe list an old mod reads while it loads. Railcraft 5.0.0 (Minecraft 1.2.5) goes over the whole list in its ModuleCore and reads the id of every
-# output without a test for null, takes the recipes of the carts and the rails out, and only then adds its own. In 1.2.5 no entry was without a result.
-# Checked: its own recipes are there (an exception in that loop loses all that follow), and of the game's recipes only those the mod removes are gone.
-# judge: no picture to judge, the list itself is asked.
+# Railcraft 5.0.0 (Minecraft 1.2.5) asks in its own constructor whether it is loaded. A yes means to it that two versions of it are installed, and it did not start.
+# Checked: it starts and its own recipes are there. Its ModuleCore takes the game's recipes of the carts and the rails out of the recipe list; no other is gone.
+# It says nothing about recipes without a result in that list: it passes with them too.
+# judge: no picture to judge, the recipes are asked.
 mods: 1.2.5 Railcraft_Client_5.0.0
 world: minecraft:flat
 failures: all
