@@ -34,16 +34,45 @@ public final class Villagers1182 {
      */
     private static final java.util.Map<PoiType, java.util.function.Predicate<PoiType>> PREDICATES = new com.google.common.collect.MapMaker().weakKeys().makeMap();
 
-    /** {@code new PoiType(name, states, maxTickets, validRange)}: the name comes from the registry entry since 1.19; the type takes only itself. */
+    /**
+     * A point type with the name it was made with. Until 1.18.2 the type kept that name and {@code toString()} answered it, and mods register the type under
+     * it ({@code new ResourceLocation(type.toString())}); 1.19 made the type a record, which answers its states instead. A class of its own and not only the
+     * call row ({@link #name}), so that the text is right where the type goes through {@code String.valueOf} or a string builder too.
+     */
+    private static final class Named extends PoiType {
+        private final String name;
+
+        Named(String name, Set<net.minecraft.world.level.block.state.BlockState> states, int maxTickets, int validRange) {
+            super(states, maxTickets, validRange);
+            this.name = name;
+        }
+
+        @Override
+        public String toString() {
+            return name;
+        }
+    }
+
+    /** {@code type.toString()} (1.14 to 1.18.2: its name): a mod's own answer or the name it was made with; for the game's types, the path they are registered under. */
+    public static String name(PoiType type) {
+        if (type.getClass() != PoiType.class) {
+            String own = type.toString();
+            if (type instanceof Named || !own.startsWith(PoiType.class.getSimpleName() + "[")) return own;
+        }
+        net.minecraft.resources.ResourceLocation id = BuiltInRegistries.POINT_OF_INTEREST_TYPE.getKey(type);
+        return id == null ? type.toString() : id.getPath();
+    }
+
+    /** {@code new PoiType(name, states, maxTickets, validRange)}: the record of the states, tickets and range with its name; the type takes only itself. */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static PoiType newPoiType(String name, Set states, int maxTickets, int validRange) {
-        return new PoiType(states, maxTickets, validRange);
+        return new Named(name, states, maxTickets, validRange);
     }
 
     /** {@code new PoiType(name, states, maxTickets, predicate, validRange)}: the record of the states, tickets and range, its predicate kept beside it. */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static PoiType newPoiType(String name, Set states, int maxTickets, java.util.function.Predicate predicate, int validRange) {
-        PoiType type = new PoiType(states, maxTickets, validRange);
+        PoiType type = new Named(name, states, maxTickets, validRange);
         if (predicate != null) PREDICATES.put(type, predicate);
         return type;
     }
