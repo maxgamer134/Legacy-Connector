@@ -6,7 +6,7 @@ var OB = (function () {
     var Boat = J('net.minecraft.world.entity.vehicle.Boat'), Pose = J('com.mojang.blaze3d.vertex.PoseStack');
     var Buffers = J('net.minecraft.client.renderer.MultiBufferSource'), none = J('net.minecraft.client.renderer.texture.OverlayTexture').NO_OVERLAY, bright = 15728880;
     var Blocks = J('net.minecraft.world.level.block.Blocks'), Pos = J('net.minecraft.core.BlockPos');
-    var from = null, worldless = null, original = null, drew = '', shown = false, showing = '', items = null;
+    var from = null, worldless = null, original = null, today = null, drew = '', shown = false, showing = '', items = null;
 
     function onServer(work) {
         var out = null;
@@ -160,17 +160,21 @@ var OB = (function () {
             + compare('WORLDLESS', byOld(function () { Manager.instance.renderEntityWithPosYaw(noWorld(yaw), 0.0, 0.375, 0.0, yaw, 1.0); }), want);
     }
 
-    /** With 1.7.10's own boat renderer registered by a mod, the boat in the world lies as that renderer draws it with the boat's own numbers. */
-    function registered() {
+    /** What a mod registered for the boat: 1.7.10's own renderer unchanged leaves the game's look, a class the mod derived from it draws the boat in the world, with
+     * the boat's own numbers. */
+    function registered(own) {
         var e = mine();
         if (e === null) return 'no boat';
         var old = Bridge.wrap(e), yaw = Old.mcc$get$rotationYaw(old), above = Old.mcc$get$posY(old) - e.getY();
-        return compare('MOD ' + mc.getEntityRenderDispatcher().getRenderer(e).getClass().getSimpleName(), byGame(e), byOld(function () { oldOne().doRender(old, 0.0, above, 0.0, yaw, 1.0); }));
+        var by = mc.getEntityRenderDispatcher().getRenderer(e).getClass().getSimpleName();
+        return own ? compare('MOD ' + by, byGame(e), byOld(function () { oldOne().doRender(old, 0.0, above, 0.0, yaw, 1.0); })) : compare('STOCK ' + by, byGame(e), today);
     }
 
-    function register() {
-        J(V + 'cpw.mods.fml.client.registry.RenderingRegistry').registerEntityRenderingHandler(OldBoat.class, oldOne());
-        return 'ok';
+    function register(own) {
+        if (!own) today = byGame(mine());
+        var one = own ? new (Java.extend(OldRenderer, {}))() : oldOne();
+        J(V + 'cpw.mods.fml.client.registry.RenderingRegistry').registerEntityRenderingHandler(OldBoat.class, one);
+        return 'ok ' + one.mcc$stock();
     }
 
     /** A falling block, a splash potion of poison and a charged wither skull as a mod makes them only to have them drawn. */
