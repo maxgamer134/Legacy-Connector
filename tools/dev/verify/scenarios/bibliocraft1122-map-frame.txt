@@ -15,11 +15,11 @@ expect ^frame bibliocraft:\S+ map 5$ :: server.submit(new (Java.type('java.util.
 wait 20
 slot 0
 wait 5
-useitem
+use
 wait 10
 slot 1
 wait 20
-useitem
+use
 wait 10
 slot 5
 expect ^has the map$ :: server.submit(new (Java.type('java.util.function.Supplier'))({get:function(){try{var T=Java.type,L=server.overworld(),p=server.getPlayerList().getPlayers().get(0);var t=T('org.kylebeep.legacyconnector.v1_12_2.bridge.WorldBridge1122').wrap(L).getTileEntity(new (T('legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos'))(0,101,2));return t===null?'no frame '+L.getBlockState(new (T('net.minecraft.core.BlockPos'))(0,101,2)):t.getHasMap()?'has the map':'no map';}catch(e){return 'threw '+e;}}})).join()
