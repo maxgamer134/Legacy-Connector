@@ -179,6 +179,8 @@ public final class Forge1201Runtime {
         org.kylebeep.legacyconnector.core.pack.GeneratedPack.addContributor(org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyJukeboxSongs::contribute);
         org.kylebeep.legacyconnector.core.pack.GeneratedPack.addContributor(org.kylebeep.legacyconnector.v1_20_1.migrate.DataDrivenEntries1201::contribute);
         org.kylebeep.legacyconnector.core.pack.GeneratedPack.addContributor(org.kylebeep.legacyconnector.v1_18_2.migrate.Paintings1182::contribute);
+        // the job sites of professions of mods up to 1.18.2, which villagers without a job look for in a tag since 1.19
+        org.kylebeep.legacyconnector.core.pack.GeneratedPack.addRecipeContributor(org.kylebeep.legacyconnector.v1_18_2.migrate.JobSites1182::contribute);
         // the plants that keep farmland, which Forge's farmland asked and 1.21.1's looks up in a tag
         org.kylebeep.legacyconnector.core.pack.GeneratedPack.addContributor(org.kylebeep.legacyconnector.v1_20_1.migrate.FarmlandPlants1201::contribute);
         org.kylebeep.legacyconnector.v1_20_1.migrate.CuriosSlots1201.install();

@@ -40,6 +40,8 @@ class StandInPlayers1122Test {
     @BeforeEach
     void levelWithItsStandIn() throws Exception {
         GameForTests.living(); // a player asks for its attributes
+        // types of hosts another test made have none
+        hosts = new org.kylebeep.legacyconnector.EmptiedForTest().and(org.kylebeep.legacyconnector.v1_12_2.entity.Hosts1122.class, "FALLBACK");
         level = BlocksLevel.of(Map.of()).withWorldData().withServer();
         var modern = Allocated.of(net.neoforged.neoforge.common.util.FakePlayer.class);
         Allocated.set(modern, net.minecraft.world.entity.Entity.class, "level", level);
@@ -61,9 +63,11 @@ class StandInPlayers1122Test {
     }
 
     private Object before;
+    private org.kylebeep.legacyconnector.EmptiedForTest hosts;
 
     @AfterEach
     void forget() throws Exception {
+        hosts.close();
         MinecraftForge.EVENT_BUS.unregister(listener);
         players().remove(level);
         placing(before);

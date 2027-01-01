@@ -337,6 +337,11 @@ public class WorldCarver1165 extends WorldCarver<CarverConfiguration> {
         return dx * dx + dz * dz - left * left <= reach * reach;
     }
 
+    /** The answer of {@link #canReplaceBlock(BlockState)} here, for a mod's call of it ({@code Carvers1182}), which may come from its own override. */
+    public final boolean replaces(BlockState state) {
+        return replaceableBlocks.contains(state.getBlock());
+    }
+
     /** 1.16's {@code canReplaceBlock(state)}: one of the carver's {@link #replaceableBlocks}. */
     protected boolean canReplaceBlock(BlockState state) {
         return replaceableBlocks.contains(state.getBlock());

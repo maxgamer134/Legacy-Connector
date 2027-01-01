@@ -44,6 +44,12 @@ class Forward164StubsTest {
 
     @Test
     void damageEnchantmentsScaleLikeSharpnessSmiteAndBane() {
+        try (var free = new org.kylebeep.legacyconnector.EmptiedForTest().from(Enchantment.enchantmentsList, 200)) { // the numbers are this test's
+            damageEnchantments();
+        }
+    }
+
+    private static void damageEnchantments() {
         EnchantmentDamage sharp = new EnchantmentDamage(200, 10, 0);
         EnchantmentDamage smite = new EnchantmentDamage(201, 5, 1);
         EnchantmentDamage bane = new EnchantmentDamage(202, 5, 2);
