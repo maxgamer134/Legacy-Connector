@@ -1,0 +1,68 @@
+# Quark r1.6-179 (1.12.2) registers a flower pot of its own over the game's, from which a comparator reads a number for each plant. The game's pots are a block for each
+# plant today: a comparator reads the same numbers from them, from Quark's own pot with a plant the game's does not take, and 0 from an empty one or one that was emptied.
+# judge: -row: four pots with a comparator and a redstone lamp behind each: poppy, cactus and glowshroom with a lit lamp, the empty pot's lamp dark.
+mods: 1.12.2 Quark-r1.6-179
+mods: 1.12.2 AutoRegLib-1.3-32
+world: minecraft:flat
+failures: all
+cmd /gamemode survival @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set 6000
+cmd /clear @s
+cmd /fill -5 148 -3 6 148 7 minecraft:smooth_stone
+cmd /tp @s 1.0 149 0.5 0 40
+cmd /setblock -2 149 3 minecraft:flower_pot
+cmd /setblock -2 149 4 minecraft:comparator[facing=north]
+cmd /setblock -2 149 5 minecraft:redstone_lamp
+cmd /setblock 0 149 3 minecraft:flower_pot
+cmd /setblock 0 149 4 minecraft:comparator[facing=north]
+cmd /setblock 0 149 5 minecraft:redstone_lamp
+cmd /setblock 2 149 3 minecraft:flower_pot
+cmd /setblock 2 149 4 minecraft:comparator[facing=north]
+cmd /setblock 2 149 5 minecraft:redstone_lamp
+cmd /setblock 4 149 3 minecraft:flower_pot
+cmd /setblock 4 149 4 minecraft:comparator[facing=north]
+cmd /setblock 4 149 5 minecraft:redstone_lamp
+wait 40
+expect ^MOD true$ :: 'MOD '+Java.type('legacyconnector.v1_12_2.net.minecraftforge.fml.common.Loader').isModLoaded('quark')
+js P=Java.type('net.minecraft.core.BlockPos');at=function(x,z){return server.overworld().getBlockState(new P(x,149,z))};sig=function(x){var got=['none'];server.executeBlocking(function(){var c=server.overworld().getBlockEntity(new P(x,149,4));if(c!=null)got[0]=c.getOutputSignal();});return got[0]+(String(at(x,5)).indexOf('lit=true')>=0?' lit':' dark')}; 'ready'
+js own=function(id){var s=Java.type('net.minecraft.core.registries.BuiltInRegistries').ITEM.get(Java.type('net.minecraft.resources.ResourceLocation').parse(id));return Java.type('vazkii.quark.decoration.feature.ColoredFlowerPots').getFlowerComparatorPower(Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122').fromModern(new (Java.type('net.minecraft.world.item.ItemStack'))(s)))}; 'ready'
+# the numbers of the mod's own list
+expect ^OWN poppy [1-9]\d* cactus 15 glowshroom [1-9]\d*$ :: 'OWN poppy '+own('minecraft:poppy')+' cactus '+own('minecraft:cactus')+' glowshroom '+own('quark:glowshroom')
+expect ^EMPTY 0 dark 0 dark 0 dark 0 dark$ :: 'EMPTY '+sig(-2)+' '+sig(0)+' '+sig(2)+' '+sig(4)
+cmd /item replace entity @s hotbar.0 with minecraft:poppy 4
+cmd /item replace entity @s hotbar.1 with minecraft:cactus 4
+cmd /item replace entity @s hotbar.2 with quark:glowshroom 4
+wait 10
+slot 0
+wait 5
+useat -2 149 3
+wait 20
+slot 1
+wait 5
+useat 0 149 3
+wait 20
+slot 2
+wait 5
+useat 2 149 3
+wait 20
+expect ^POPPY minecraft:potted_poppy as the mod's true lit$ :: 'POPPY '+Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(at(-2,3).getBlock())+" as the mod's "+(sig(-2).split(' ')[0]==String(own('minecraft:poppy')))+sig(-2).replace(/^\S*/,'')
+expect ^CACTUS 15 lit$ :: 'CACTUS '+sig(0)
+expect ^GLOW true lit$ :: 'GLOW '+(sig(2).split(' ')[0]==String(own('quark:glowshroom')))+' '+sig(2).split(' ')[1]
+expect ^FOURTH 0 dark$ :: 'FOURTH '+sig(4)
+cmd /tp @s 1.0 150 0.6 0 35
+wait 20
+shot quark1122-pot-signals-row
+reload
+wait 20
+js P=Java.type('net.minecraft.core.BlockPos');at=function(x,z){return server.overworld().getBlockState(new P(x,149,z))};sig=function(x){var got=['none'];server.executeBlocking(function(){var c=server.overworld().getBlockEntity(new P(x,149,4));if(c!=null)got[0]=c.getOutputSignal();});return got[0]+(String(at(x,5)).indexOf('lit=true')>=0?' lit':' dark')}; 'ready'
+expect ^AFTER 15 lit 0 dark$ :: 'AFTER '+sig(0)+' '+sig(4)
+# the plant is taken out again: no signal
+cmd /tp @s 1.0 149 0.5 0 40
+slot 7
+wait 5
+useat 0 149 3
+wait 20
+expect ^OUT minecraft:flower_pot 0 dark$ :: 'OUT '+Java.type('net.minecraft.core.registries.BuiltInRegistries').BLOCK.getKey(at(0,3).getBlock())+' '+sig(0)
+logabsent NoSuchMethodError|NoSuchFieldError|AbstractMethodError|StackOverflowError

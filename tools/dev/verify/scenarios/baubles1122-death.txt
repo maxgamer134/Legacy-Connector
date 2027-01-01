@@ -1,0 +1,71 @@
+# A player dies with worn baubles and a full bag. Botania's resolute ivy brings a thing back into the bag; everything else falls to the ground once.
+mods: 1.12.2 Botania+r1.10-364.4
+mods: . curios-neoforge-9.6.1+1.21.1
+world: minecraft:flat
+failures: all
+cmd /gamemode survival @s
+cmd /difficulty peaceful
+cmd /gamerule spawnRadius 0
+cmd /setworldspawn 0 -60 0
+cmd /clear @s
+wait 40
+# keepInventory off, the bag full
+cmd /gamerule keepInventory false
+cmd /tp @s 30.5 -60 30.5
+wait 30
+expect ^marked botania:cloudpendant ivy$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).putMarked(server,'necklace',0,'botania:cloudpendant','ivy')
+expect ^put botania:swapring$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).put(server,'ring',0,'botania:swapring')
+expect ^put botania:itemfinder$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).put(server,'head',0,'botania:itemfinder')
+expect ^put botania:holycloak$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).put(server,'body',0,'botania:holycloak')
+expect ^marked botania:goddesscharm ivy$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).putMarked(server,'charm',0,'botania:goddesscharm','ivy')
+expect ^free slot -1$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).fill(server)
+wait 20
+expect ^cloudpendant 1/0/0 swapring 1/0/0 itemfinder 1/0/0 holycloak 1/0/0 goddesscharm 1/0/0 stone 0/2304/0$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).whereAll(server,['botania:cloudpendant','botania:swapring','botania:itemfinder','botania:holycloak','botania:goddesscharm','minecraft:stone'])
+expect ^watching$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).watchDeath(['botania:cloudpendant','botania:swapring','botania:itemfinder','botania:holycloak','botania:goddesscharm'])
+cmd /kill @s
+wait 40
+expect ^first cloudpendant 1/0 swapring 1/0 itemfinder 1/0 holycloak 1/0 goddesscharm 1/0$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).death('first')
+expect ^last cloudpendant 0/0 swapring 0/1 itemfinder 0/1 holycloak 0/1 goddesscharm 0/0$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).death('last')
+js mc.player.respawn(); 1
+wait 40
+expect ^cloudpendant 0/1/0 swapring 0/0/1 itemfinder 0/0/1 holycloak 0/0/1 goddesscharm 0/1/0 stone 0/0/2304$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).whereAll(server,['botania:cloudpendant','botania:swapring','botania:itemfinder','botania:holycloak','botania:goddesscharm','minecraft:stone'])
+reload
+wait 60
+expect ^cloudpendant 0/1/0 swapring 0/0/1 itemfinder 0/0/1 holycloak 0/0/1 goddesscharm 0/1/0 stone 0/0/2304$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).whereAll(server,['botania:cloudpendant','botania:swapring','botania:itemfinder','botania:holycloak','botania:goddesscharm','minecraft:stone'])
+# keepInventory on: everything stays where it was
+cmd /gamerule keepInventory true
+cmd /clear @s
+cmd /kill @e[type=item]
+wait 20
+cmd /tp @s 30.5 -60 30.5
+wait 30
+expect ^marked botania:cloudpendant ivy$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).putMarked(server,'necklace',0,'botania:cloudpendant','ivy')
+expect ^put botania:swapring$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).put(server,'ring',0,'botania:swapring')
+expect ^put botania:itemfinder$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).put(server,'head',0,'botania:itemfinder')
+expect ^put botania:holycloak$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).put(server,'body',0,'botania:holycloak')
+expect ^marked botania:goddesscharm ivy$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).putMarked(server,'charm',0,'botania:goddesscharm','ivy')
+expect ^free slot -1$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).fill(server)
+wait 20
+expect ^cloudpendant 1/0/0 swapring 1/0/0 itemfinder 1/0/0 holycloak 1/0/0 goddesscharm 1/0/0 stone 0/2304/0$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).whereAll(server,['botania:cloudpendant','botania:swapring','botania:itemfinder','botania:holycloak','botania:goddesscharm','minecraft:stone'])
+cmd /kill @s
+wait 40
+js mc.player.respawn(); 1
+wait 40
+expect ^cloudpendant 1/0/0 swapring 1/0/0 itemfinder 1/0/0 holycloak 1/0/0 goddesscharm 1/0/0 stone 0/2304/0$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).whereAll(server,['botania:cloudpendant','botania:swapring','botania:itemfinder','botania:holycloak','botania:goddesscharm','minecraft:stone'])
+# keepInventory off, and a mod of today cancels the drops before the old mods are asked: the baubles stay worn, the bag is that mod's to keep
+cmd /gamerule keepInventory false
+expect ^cancels$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).cancelNextDrops()
+cmd /kill @s
+wait 40
+js mc.player.respawn(); 1
+wait 40
+expect ^cancelled yes$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).death('cancelled')
+expect ^cloudpendant 1/0/0 swapring 1/0/0 itemfinder 1/0/0 holycloak 1/0/0 goddesscharm 1/0/0 stone 0/0/0$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).whereAll(server,['botania:cloudpendant','botania:swapring','botania:itemfinder','botania:holycloak','botania:goddesscharm','minecraft:stone'])
+# the next death is an ordinary one: each falls or stays once
+cmd /tp @s 30.5 -60 30.5
+wait 30
+cmd /kill @s
+wait 40
+js mc.player.respawn(); 1
+wait 40
+expect ^cloudpendant 0/1/0 swapring 0/0/1 itemfinder 0/0/1 holycloak 0/0/1 goddesscharm 0/1/0 stone 0/0/0$ :: load(String(java.nio.file.Paths.get(java.lang.System.getenv("LC_REPO_ROOT")).resolve("tools/dev/verify/scenarios/worn-baubles.js").normalize().toAbsolutePath())).whereAll(server,['botania:cloudpendant','botania:swapring','botania:itemfinder','botania:holycloak','botania:goddesscharm','minecraft:stone'])

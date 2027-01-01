@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The mod jars of the regression suites from their public source (Modrinth, else MCArchive, else CurseForge), for a machine without our gitignored jar folders (GitHub's runners).
+"""The mod jars of the regression suites from their public source (Modrinth, else MCArchive, else CurseForge, else a release on GitHub), for a machine without our gitignored jar folders (GitHub's runners).
 
   suite_jars.py pin <resolved.txt>   writes jars/<suite>.json from `tools/dev/verify.sh --list` output of a machine that has the jars
   suite_jars.py pin-client <list.txt>                the same for client scenarios (jars/client/<scenario>.json, ci_client.py), from lines
@@ -10,10 +10,11 @@
                                                      and left_out=<each other word or suite, and why>: the workflow runs the first and then fails for the last
   suite_jars.py fetch <suite> <dir>                  downloads the suite's jars to <dir>/<version>/, every one checked against size and SHA-512
 
-A manifest names a file by project, version id and hashes and holds nothing of the mod itself. Three sources, no other: Modrinth; for files it
+A manifest names a file by project, version id and hashes and holds nothing of the mod itself. Four sources, no other: Modrinth; for files it
 does not have MCArchive (mods of Beta to 1.6, which probe.yml reads as well), whose address holds the file's SHA-256; then CurseForge's download server, whose
 address holds the file's number there. CurseForge cannot be asked for a file by its hash without a key, so jars/curseforge.txt names the number of each such
-file (tools/compat/fetch_curseforge.py <slug> --mc <version> --list finds it) and `pin` compares the bytes. A jar whose exact bytes are on none is listed
+file (tools/compat/fetch_curseforge.py <slug> --mc <version> --list finds it) and `pin` compares the bytes. Last, the release files of the GitHub
+accounts in RELEASE_OWNERS, for mods whose project publishes there: jars/github-releases.txt names repository, tag and file by SHA-256. A jar whose exact bytes are on none is listed
 under "missing" and never fetched from elsewhere. Look into a jar before you pin it: classes and resources only, no installer, no script. A suite with less than half of its jars there gets no manifest: such a game says nothing about the suite. Pinned files only: nothing here asks for "the newest". Standard library only.
 """
 import hashlib
@@ -38,6 +39,10 @@ CDN = "https://cdn.modrinth.com/data/"
 ARCHIVE = "https://b2.mcarchive.net/file/mcarchive/"
 CURSE = "https://mediafilez.forgecdn.net/files/"
 CURSE_FILES = os.path.join(JARS, "curseforge.txt")
+RELEASES = "https://github.com/"
+RELEASE_FILES = os.path.join(JARS, "github-releases.txt")
+# whose repositories count: the project that makes the mod's build and publishes it there, never somebody's copy
+RELEASE_OWNERS = ("GTNewHorizons",)
 AGENT = {"User-Agent": "mod-suite-fetch/1.0"}
 # the folder under mods/: "." is mods/ itself (native 1.21.1 jars), "1.12.2/api" the libraries of a version, "fabric-1.20.1", "fabric-1.19.2", "fabric-1.18.2", "fabric-1.16.5" the Fabric lane
 VERSION = re.compile(r"^(?:lib|\.|b1\.7\.3|fabric-1\.(?:16\.5|18\.2|19\.2|20\.1)|1\.\d{1,2}(?:\.\d{1,2})?(?:/api)?)$")
@@ -151,12 +156,53 @@ def cursed(path, sha1, files):
     return {"file": name, "project": "curseforge", "version": number, "size": os.path.getsize(path), "sha1": sha1, "sha512": h.hexdigest(), "url": url}
 
 
+def release_url(where, name):
+    """The address of a release's file, None when `where` is not <allowed owner>/<repository>/<tag>."""
+    owner, repo, tag = (where.split("/") + ["", "", ""])[:3]
+    if where.count("/") != 2 or owner not in RELEASE_OWNERS or not all(re.match(r"^[A-Za-z0-9_][A-Za-z0-9._+-]{0,99}$", w) for w in (repo, tag)):
+        return None
+    return "%s%s/%s/releases/download/%s/%s" % (RELEASES, owner, repo, urllib.parse.quote(tag), urllib.parse.quote(name))
+
+
+def release_files(path=None):
+    """{SHA-256: (owner/repository/tag, file name)} of jars/github-releases.txt."""
+    out = {}
+    with open(path or RELEASE_FILES, encoding="utf-8") as f:
+        for line in f:
+            words = line.split("#")[0].split(None, 3)
+            if words:
+                out[words[0]] = (words[1] + "/" + words[2], words[3].strip())
+    return out
+
+
+def released(path, files):
+    """The entry of a GitHub release for exactly these bytes, or None: the file its table names is downloaded once and compared."""
+    sha256 = digest(path, "sha256")
+    where, name = files.get(sha256, ("", ""))
+    url, h, again = release_url(where, name), hashlib.sha512(), hashlib.sha256()
+    if not url:
+        return None
+    try:
+        with request(url) as r:
+            for block in iter(lambda: r.read(1 << 20), b""):
+                h.update(block)
+                again.update(block)
+    except OSError:
+        return None
+    if again.hexdigest() != sha256:
+        return None
+    return {"file": name, "project": "github", "version": where, "size": os.path.getsize(path), "sha1": digest(path, "sha1"), "sha256": sha256, "sha512": h.hexdigest(), "url": url}
+
+
 def known_source(entry):
-    """Whether the address is a file of one of the three sources, and of the project and version the entry names."""
+    """Whether the address is a file of one of the four sources, and of the project and version the entry names."""
     if entry["project"] == "mcarchive":
         return bool(re.match(r"^[0-9a-f]{64}$", entry["version"])) and entry["url"] == ARCHIVE + entry["version"] + "/" + urllib.parse.quote(entry["file"])
     if entry["project"] == "curseforge":
         return bool(re.match(r"^[1-9][0-9]{3,9}$", entry["version"])) and entry["url"] == curse_url(entry["version"], entry["file"])
+    if entry["project"] == "github":
+        url = release_url(entry["version"], entry["file"])
+        return url is not None and entry["url"] == url and bool(re.match(r"^[0-9a-f]{64}$", entry.get("sha256", "")))
     return entry["url"].startswith(CDN + entry["project"] + "/versions/")
 
 
@@ -168,19 +214,19 @@ def pin(listing, folder=JARS):
                 hashes[path] = digest(path, "sha1")
     found = lookup(sorted(set(hashes.values())))
     os.makedirs(folder, exist_ok=True)
-    written, numbers = [], curse_files()
+    written, numbers, releases = [], curse_files(), release_files()
     for suite, lines in sorted(rows.items()):
         jars, missing = [], []
         for status, ver, frag, path in lines:
             sha1 = hashes.get(path) if status == "ok" else None
             version = found.get(sha1)
             entry = next((f for f in version["files"] if f["hashes"]["sha1"] == sha1), None) if version else None
-            other = (archived(path) or cursed(path, sha1, numbers)) if sha1 and not entry else None
+            other = (archived(path) or cursed(path, sha1, numbers) or released(path, releases)) if sha1 and not entry else None
             if other:
                 jars.append({"line": [ver, frag], **other})
                 continue
             if not entry:
-                why = "not on Modrinth or MCArchive, and jars/curseforge.txt does not name it" if sha1 else "not on the machine that wrote this"
+                why = "not on Modrinth or MCArchive, and neither jars/curseforge.txt nor jars/github-releases.txt names it" if sha1 else "not on the machine that wrote this"
                 missing.append({"line": [ver, frag], "file": os.path.basename(path) if sha1 else "", "why": why})
                 continue
             # some files are listed with two slashes in front of data/
@@ -302,7 +348,7 @@ def download(doc, dest):
                         break
                     h.update(block)
                     f.write(block)
-            if size != e["size"] or h.hexdigest() != e["sha512"]:
+            if size != e["size"] or h.hexdigest() != e["sha512"] or "sha256" in e and digest(part, "sha256") != e["sha256"]:
                 os.remove(part)
                 raise ValueError("%s: not the pinned file (size or SHA-512 differs)" % e["file"])
             os.replace(part, path)

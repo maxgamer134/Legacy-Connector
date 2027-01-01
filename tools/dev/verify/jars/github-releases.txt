@@ -1,0 +1,23 @@
+# Release files on GitHub that suites and client scenarios use and that Modrinth does not have by hash and that no number in curseforge.txt names: <SHA-256> <owner>/<repository> <tag> <file name there>.
+# suite_jars.py pin reads this and compares the bytes. Only the owners in RELEASE_OWNERS of suite_jars.py count: the project that makes the mod, not a copy.
+c1600445250b006a1c3d17f8641bc46e3e6aec65d3e468a804f0547b07bb77b3 GTNewHorizons/AE2FluidCraft-Rework 1.6.3-gtnh ae2fc-1.6.3-gtnh.jar
+b75e8eef374eb9e0139e72491ab603fd15b1507dd0f856417badef3954081303 GTNewHorizons/Applied-Energistics-2-Unofficial rv3-beta-1104-GTNH appliedenergistics2-rv3-beta-1104-GTNH.jar
+ba7ba33a71c4d9de6a7fee1320a8fa9ba9aded9484954f7b7082687ae339948c GTNewHorizons/Avaritia 1.102 Avaritia-1.102.jar
+78708c2967bd89edc4135b424dd1212d2efea88c7142aad7fb9b627499b387d3 GTNewHorizons/Baubles-Expanded 2.2.30-GTNH BaublesExpanded-2.2.30-GTNH.jar
+465c0e615385840485607e3ea57ab3562ea40a7d7cf8ab526f25130fb6080f22 GTNewHorizons/Botania 1.13.46-GTNH Botania-1.13.46-GTNH.jar
+274e1f04cee172d4d9ffebf134c80fbd73137b1fecb2a3997e030e41f8050762 GTNewHorizons/EnderCore 0.5.16 endercore-0.5.16.jar
+60593464d24e8bd947a2d243d137c9fc950f801d634f3e619246ad1560297dd2 GTNewHorizons/EnhancedLootBags 1.3.5 EnhancedLootBags-1.3.5.jar
+2a41d8fb2efa751d8e00db95ad137d459526084010dac2818d8fd295c3c48071 GTNewHorizons/GT5-Unofficial 5.09.54.279 gregtech-5.09.54.279.jar
+49ee04dbfe9e124640bbc4ddafc3a75c35dd66f72e06f59d193cbde13051375b GTNewHorizons/MalisisDoors 1.19.13-GTNH malisisdoors-1.19.13-GTNH.jar
+6e5c4b0699888b54d81ec9e2a2ac0fbd2905a08766a819b8f823ff3e1bd6b9ee GTNewHorizons/Mantle 0.5.4 Mantle-0.5.4.jar
+5f96ebc14bce67fdd63e6aef5c1dcd46e87982ebcfc2a57a966c40ff91aeb28e GTNewHorizons/ModularUI 1.3.5 modularui-1.3.5.jar
+033fbe30911500b24cb6dd2d6bbe4bed4757975c4fb8c2010ab14c22007b7f11 GTNewHorizons/NewHorizonsCoreMod 2.9.108 GTNewHorizonsCoreMod-2.9.108.jar
+e3905c46400b8e648a784eea08f563dc33c9f6a6da8b399cf1d9238474325ce6 GTNewHorizons/Postea 1.2.9 postea-1.2.9.jar
+b434f3fa8be3e3f9d27bbba028a6284654bead5d4a5eb5ada88b5116187b9d90 GTNewHorizons/StructureLib 1.4.47 structurelib-1.4.47.jar
+9f7d657d8211b217b41db0a54b4b45806e0756776dd378400e7c307878f2b4d9 GTNewHorizons/TinkersConstruct 1.14.126-GTNH TConstruct-1.14.126-GTNH.jar
+7ff29db5b66525f9b1fab6d52d25e4c9adfe12aec52f5aa425d152599edaf02b GTNewHorizons/Yamcl 0.7.5 YAMCore-0.7.5.jar
+0e19e2466632f3a3253da5c4e75394beb72c277d1f878cd157f5342ffd59190e GTNewHorizons/EnderIO 2.10.56 EnderIO-2.10.56.jar
+76d2b2a08a9fb4a09f8406db4a2cc712e2e6f939a5c2e92ab8a0ee55de8cdf5b GTNewHorizons/OpenBlocks 1.12.26-GTNH OpenBlocks-1.12.26-GTNH.jar
+b9bd3adacea71cb2c4c52143d513d2570fd33e9d5ac7a071c7e94edbfb1ed283 GTNewHorizons/OpenModsLib 0.10.15 OpenModsLibs-0.10.15.jar
+5e57550b5e81062fdf3100c0f404d010d06da1e603c60f159c4f4519f1b44c94 GTNewHorizons/ForgeMultipart 1.7.18 ForgeMultipart-1.7.18.jar
+d36097451d76729b289bb3507ea7def3d34161dfc31d0f1d4f4eef531f22b1cb GTNewHorizons/Et-Futurum-Requiem 2.6.68-GTNH etfuturum-2.6.68-GTNH.jar
