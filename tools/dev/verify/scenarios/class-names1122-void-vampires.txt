@@ -1,0 +1,19 @@
+# 1.12.2: mods are told the game's classes by their old names. Vampirism lets its vampires spawn in every biome but four, and asks of a biome whose class's
+# name does not start with "net.minecraft." whether zombies live there. With this layer's package in front of the name that was asked of the game's own
+# biomes too, and the void, which has no zombies, dropped out.
+failures: all
+world: minecraft:flat
+mods: 1.12.2 Vampirism-1.12.2-1.6.2
+wait 40
+js nuOn=function(f){var o={r:'none'};server.executeBlocking(function(){try{o.r=f(server.getPlayerList().getPlayers().get(0));}catch(e){o.r='FAILED '+e;}});return ''+o.r;}; 'nuOn'
+expect ^LOADED true$ :: 'LOADED '+Java.type('net.neoforged.fml.ModList').get().isLoaded('vampirism')
+js var NUt0=server.overworld().getGameTime(); 'noted'
+wait 20
+expect ^AWAKE true$ :: 'AWAKE '+(!server.tickRateManager().isFrozen()&&server.overworld().getGameTime()>NUt0)
+# the mod's own list, asked again: with plains and the void, without the mushroom island and the Nether
+js nuList=function(){return nuOn(function(p){var m=Java.type('de.teamlapen.vampirism.core.ModEntities').class.getDeclaredMethod('getZombieBiomes');m.setAccessible(true);var a=[];Java.from(m.invoke(null)).forEach(function(b){a.push(String(b.getRegistryName()));});return ' '+a.sort().join(' ')+' ';});}; 'nuList'
+js nuHas=function(k){return nuList().indexOf(' minecraft:'+k+' ')>=0;}; 'nuHas'
+expect ^LIST plains true desert true void true mushroom false hell false$ :: 'LIST plains '+nuHas('plains')+' desert '+nuHas('desert')+' void '+nuHas('void')+' mushroom '+nuHas('mushroom_island')+' hell '+nuHas('hell')
+# what the list was for: the spawns the world's biomes have
+js nuSpawns=function(k){return nuOn(function(p){var R=Java.type('net.minecraft.core.registries.Registries'),L=Java.type('net.minecraft.resources.ResourceLocation'),b=server.registryAccess().registryOrThrow(R.BIOME).get(L.withDefaultNamespace(k)),n=0;b.getMobSettings().getMobs(Java.type('net.minecraft.world.entity.MobCategory').MONSTER).unwrap().forEach(function(d){if(String(Java.type('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE.getKey(d.type))=='vampirism:vampire')n++;});return n;});}; 'nuSpawns'
+expect ^VAMPIRES plains 1 void 1 mushroom 0$ :: 'VAMPIRES plains '+nuSpawns('plains')+' void '+nuSpawns('the_void')+' mushroom '+nuSpawns('mushroom_fields')
