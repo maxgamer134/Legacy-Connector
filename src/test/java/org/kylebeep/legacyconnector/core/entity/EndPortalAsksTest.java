@@ -218,4 +218,47 @@ class EndPortalAsksTest {
         EndPortalAsks.oldModAsked(); // no journey under way: nothing happens
         assertEquals(WAIT, stand.getPortalCooldown());
     }
+
+    /** What happens to a player who leaves the End: {@code answer} is what the event does, true in the result when the credits are shown. */
+    private boolean credits(boolean oldModsListen, java.util.function.BooleanSupplier answer) {
+        return EndPortalAsks.mayLeaveEnd(stand, oldModsListen, answer);
+    }
+
+    @Test
+    void anOldModKeepsAPlayerInTheEnd() {
+        assertEquals(false, credits(true, () -> {
+            assertEquals(true, EndPortalAsks.leavesEnd(stand));
+            EndPortalAsks.oldModRefused(stand);
+            return false;
+        }));
+        assertEquals(false, EndPortalAsks.leavesEnd(stand));
+        // refused and taken back by a later listener
+        assertEquals(true, credits(true, () -> {
+            EndPortalAsks.oldModRefused(stand);
+            return true;
+        }));
+        assertEquals(true, credits(true, () -> true));
+    }
+
+    @Test
+    void whatAModernModRefusesDoesNotKeepThePlayer() {
+        assertEquals(true, credits(true, () -> false));
+    }
+
+    @Test
+    void withoutOldModsNobodyIsAsked() {
+        assertEquals(true, credits(false, () -> {
+            throw new AssertionError("the event was posted");
+        }));
+    }
+
+    /** The refusal comes through the event of a 1.13.2 to 1.20.1 mod. */
+    @Test
+    void theCanceledEventOfAnOldModCounts() {
+        assertEquals(false, credits(true, () -> {
+            var event = new EntityTravelToDimensionEvent(stand, Level.OVERWORLD);
+            legacyconnector.v1_20_1.ForgeApi1201.eventSetCanceled(event, true);
+            return !event.isCanceled();
+        }));
+    }
 }

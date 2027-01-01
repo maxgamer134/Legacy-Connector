@@ -2,11 +2,15 @@ package org.kylebeep.legacyconnector.core.entity;
 
 import java.util.EnumSet;
 import java.util.Set;
+import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.EndPortalBlock;
+import net.neoforged.neoforge.common.CommonHooks;
+import org.kylebeep.legacyconnector.core.LegacyMods;
 
 /**
  * An end portal asks an entity that an old mod held back again in the next tick.
@@ -144,8 +148,55 @@ public final class EndPortalAsks {
         if (journey != null) journey.oldAsked = true;
     }
 
+    /** A player in the End who is about to see the credits, while the event asks. */
+    private static final class Leaving {
+        final Entity player;
+        boolean refused;
+
+        Leaving(Entity player) {
+            this.player = player;
+        }
+    }
+
+    private static final ThreadLocal<Leaving> LEAVING = new ThreadLocal<>();
+
+    /**
+     * Whether the player may leave the End through the credits. Forge asked its event about that journey like about any other; 1.21.1 shows the credits without
+     * asking anybody. Only an old mod's refusal counts, and the event is posted only where old mods can hear it: 1.21.1 mods never decided this.
+     */
+    public static boolean mayLeaveEnd(ServerPlayer player) {
+        return mayLeaveEnd(player, oldModsListen(), () -> CommonHooks.onTravelToDimension(player, Level.OVERWORLD));
+    }
+
+    static boolean mayLeaveEnd(Entity player, boolean oldModsListen, BooleanSupplier event) {
+        if (!oldModsListen) return true;
+        Leaving outer = LEAVING.get();
+        Leaving leaving = new Leaving(player);
+        LEAVING.set(leaving);
+        try {
+            return event.getAsBoolean() || !leaving.refused;
+        } finally {
+            if (outer == null) LEAVING.remove();
+            else LEAVING.set(outer);
+        }
+    }
+
+    /** Whether the event under way is the one {@link #mayLeaveEnd(ServerPlayer)} posts for this entity. */
+    public static boolean leavesEnd(Entity entity) {
+        Leaving leaving = LEAVING.get();
+        return leaving != null && leaving.player == entity;
+    }
+
+    /** Mods of 1.13.2 to 1.20.1 listen to the game's event itself, those of 1.12.2 through the layer's; 1.7.10 had no such event. */
+    private static boolean oldModsListen() {
+        if (!org.kylebeep.legacyconnector.v1_20_1.Forge1201Runtime.modIds().isEmpty()) return true;
+        for (var mod : LegacyMods.all()) if ("1.12.2".equals(LegacyMods.family(mod.version))) return true;
+        return false;
+    }
+
     /** An old mod's listener refused this entity's journey. */
     public static void oldModRefused(Entity entity) {
+        if (leavesEnd(entity)) LEAVING.get().refused = true;
         Journey journey = of(entity);
         if (journey != null) journey.oldRefused = true;
     }

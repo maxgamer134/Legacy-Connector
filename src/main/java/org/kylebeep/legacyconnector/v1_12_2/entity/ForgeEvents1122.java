@@ -502,10 +502,12 @@ public final class ForgeEvents1122 {
             // Forge 1.12 posted it only for Entity.changeDimension (portals and mods that call it); commands, other mods' teleporters and
             // PlayerList.transferPlayerToDimension moved entities without it. The modern event fires for every dimension change: a mod that
             // gates portals (cancelling here) would otherwise block /tp, /execute in and every other teleport too.
-            if (!Boolean.TRUE.equals(LEGACY_TRAVEL.get()) && e.getEntity().portalProcess == null) return;
+            boolean endPortal = org.kylebeep.legacyconnector.core.entity.EndPortalAsks.leavesEnd(e.getEntity());
+            if (!Boolean.TRUE.equals(LEGACY_TRAVEL.get()) && e.getEntity().portalProcess == null && !endPortal) return;
             var view = entity(e.getEntity());
             if (view == null) return;
-            int id = org.kylebeep.legacyconnector.v1_12_2.bridge.EventBridge1122.dimensionId(e.getDimension());
+            // 1.12.2's end portal asked for dimension 1 on both sides; from the End that meant the way out
+            int id = endPortal ? 1 : org.kylebeep.legacyconnector.v1_12_2.bridge.EventBridge1122.dimensionId(e.getDimension());
             if (post(new legacyconnector.v1_12_2.net.minecraftforge.event.entity.EntityTravelToDimensionEvent(view, id))) {
                 e.setCanceled(true);
                 org.kylebeep.legacyconnector.core.entity.EndPortalAsks.oldModRefused(e.getEntity());
