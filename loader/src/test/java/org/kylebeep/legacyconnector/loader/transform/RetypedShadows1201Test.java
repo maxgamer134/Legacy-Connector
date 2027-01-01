@@ -63,6 +63,7 @@ class RetypedShadows1201Test {
                 "Lorg/kylebeep/legacyconnector/v1_18_2/world/structure/ConfiguredStructureFeature1182;", "1.18.2", false));
         assertEquals("ModelBakeryCompat.blockStateResources", read(NM + "client/resources/model/ModelBakery", "blockStateResources", "Ljava/util/Map;", "1.20.1", false));
         assertEquals("ShadowFields1201.syncedEntity", read(NM + "network/syncher/SynchedEntityData", "entity", "L" + NM + "world/entity/Entity;", "1.20.1", false));
+        assertEquals("ShadowFields1201.needsTerrainUpdate", read(NM + "client/renderer/LevelRenderer", "needsFullRenderChunkUpdate", "Z", "1.20.1", false));
         // an mc-fields row: a static field whose value a helper without arguments answers
         assertEquals("ClientGaps1192.selectedTabIndex", read(NM + "client/gui/screens/inventory/CreativeModeInventoryScreen", "selectedTab", "I", "1.19.2", true));
     }

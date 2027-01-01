@@ -22,6 +22,16 @@ public abstract class ItemInHandRendererHookRender1122bMixin {
         return CoremodSitesRender1122b.HAND_ATTACK_STRENGTH.listed() ? CoremodSitesRender1122b.floatValue(CoremodSitesRender1122b.HAND_ATTACK_STRENGTH, value) : value;
     }
 
+    /** Coremod hook site (generic, {@code CoremodSitesR8A1122.HAND_REEQUIP}): asked for each hand. */
+    @WrapOperation(method = "tick", at = @At(value = "INVOKE", target = "Lnet/neoforged/neoforge/client/ClientHooks;shouldCauseReequipAnimation"
+            + "(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;I)Z"), require = 0)
+    private boolean legacyconnector$coremodReequip(net.minecraft.world.item.ItemStack shown, net.minecraft.world.item.ItemStack held, int slot,
+            Operation<Boolean> original) {
+        boolean answer = original.call(shown, held, slot);
+        return org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesR8A1122.HAND_REEQUIP.listed()
+                ? org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesR8A1122.reequips(shown, held, slot, answer) : answer;
+    }
+
     @org.spongepowered.asm.mixin.Shadow
     private net.minecraft.world.item.ItemStack mainHandItem;
 

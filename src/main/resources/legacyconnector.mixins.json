@@ -353,6 +353,7 @@
     "LootCodecLegacySerializerHooks1201Mixin",
     "LootConditionCodecLegacySerializerHooks1201Mixin",
     "ReloadableServerRegistriesLegacyTables1192Mixin",
+    "ReservedEmptyLootTableMixin",
     "BlockEntityTypeExtraBlocksMixin",
     "EntityTypeDimensionsAccessor",
     "PlayerPassengersSelfSyncMixin",
@@ -784,6 +785,7 @@
   "client": [
     "ClientLevelTellsMixin", "ClientSentSoundsMixin",
     "ClientLevelOldRemove1165Mixin",
+    "TextureAtlasParticleNamesMixin", "ExtendedButtonShortLabelMixin", "MaterialUnknownAtlasMixin",
     "ClientItemMinedMixin", "BlockFaceAsked1122Mixin",
     "LegacySlotHover1122Mixin",
     "ClientPassengerTickMixin", "NativeImageOtherFormatsMixin", "ResourcePackPictureMixin",

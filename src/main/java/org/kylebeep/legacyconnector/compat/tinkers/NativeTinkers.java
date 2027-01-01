@@ -32,6 +32,19 @@ final class NativeTinkers {
         return null;
     }
 
+    /**
+     * Whether Tinkers' Classic takes the 1.12.2 add-ons' registrations ({@link ClassicTinkers1122}). The order when several could: Modern
+     * Foundry, Neo Tinkers' ({@link #id}), a Tinkers' Construct 1.7.10 or older that runs, Tinkers' Classic.
+     */
+    static boolean classic() {
+        ModList list = ModList.get();
+        if (list == null || !list.isLoaded(ClassicData1122.ID) || id() != null) return false;
+        for (var m : org.kylebeep.legacyconnector.core.LegacyMods.all()) {
+            if (!"1.12.2".equals(m.version) && "tconstruct".equalsIgnoreCase(m.modernId)) return false;
+        }
+        return true;
+    }
+
     /** The namespace of the native mod's library (Hilt for Modern Foundry, Mantle for Neo Tinkers'), which holds the fluid textures. */
     static String library(String id) {
         return id.equals("modernfoundry") ? "hilt" : "mantle";

@@ -12,7 +12,6 @@ import legacyconnector.v1_12_2.net.minecraftforge.client.event.GuiScreenEvent;
 import legacyconnector.v1_12_2.net.minecraftforge.common.MinecraftForge;
 import legacyconnector.v1_12_2.net.minecraftforge.fml.common.eventhandler.Event;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
@@ -524,13 +523,15 @@ public final class ScreenEvents1122 {
         synchronized (ADOPTED) {
             if (ADOPTED.containsKey(screen)) return; // its buttons are pressed through it (addAdoptedButtons)
         }
+        var createWorld = view instanceof ModernScreens1122.CreateWorldView create ? create : null;
         org.kylebeep.legacyconnector.client.LegacyWidgets.follow(screen, view, view.mcc$buttons(), o -> {
-            if (!(o instanceof GuiButton b)) return null;
+            if (!(o instanceof GuiButton b) || createWorld != null && createWorld.mcc$isStandIn(b)) return null;
             for (Object own : view.mcc$gameButtons) {
                 if (own instanceof Mirror m && m.button == b) return null;
             }
             return new ButtonWidget(view, b);
         });
+        if (createWorld != null) createWorld.mcc$showOnGameTab();
     }
 
     private record Placed(GuiScreen view, List<GuiButton> added) {}
@@ -553,13 +554,15 @@ public final class ScreenEvents1122 {
         List<Mirror> mirrors = new ArrayList<>();
         int index = 0;
         for (var child : new ArrayList<>(screen.children())) {
-            if (child instanceof net.minecraft.client.gui.components.AbstractButton w) {
+            if (child instanceof net.minecraft.client.gui.components.AbstractButton w && !(w instanceof org.kylebeep.legacyconnector.client.LegacyWidgets.Added)) {
                 Mirror m = new Mirror(w, mirrorId(w, index++));
                 mirrors.add(m);
                 buttons.add(m.button);
             }
         }
         nameButtons(view, mirrors);
+        GuiButton standIn = view instanceof ModernScreens1122.CreateWorldView create ? create.mcc$moreOptions(screen.width) : null;
+        if (standIn != null) buttons.add(standIn);
         org.kylebeep.legacyconnector.v1_12_2.bridge.CoremodAsked1122.Client.end(hooked, self);
         post(new GuiScreenEvent.InitGuiEvent.Post(view, buttons));
         List<int[]> taken = new ArrayList<>();
@@ -571,7 +574,7 @@ public final class ScreenEvents1122 {
         view.mcc$gameButtons = mirrors;
         List<GuiButton> added = new ArrayList<>();
         for (GuiButton b : new ArrayList<>(buttons)) {
-            if (mirrors.stream().anyMatch(m -> m.button == b)) continue;
+            if (b == standIn || mirrors.stream().anyMatch(m -> m.button == b)) continue;
             if (b.visible) {
                 // mods placed their buttons for the old layout: one on top of a vanilla button moves to the nearest free spot
                 int[] spot = org.kylebeep.legacyconnector.client.ButtonPlacement.freeSpot(new int[] {b.x, b.y, b.width, b.height}, taken, screen.width, screen.height);
@@ -804,8 +807,12 @@ public final class ScreenEvents1122 {
         }
     }
 
-    /** A legacy button added to a modern screen: drawn by the legacy code, its press announced as ActionPerformedEvent. */
-    private static final class ButtonWidget extends AbstractWidget implements org.kylebeep.legacyconnector.client.LegacyWidgets.Added {
+    /**
+     * A legacy button added to a modern screen: drawn by the legacy code, its press announced as ActionPerformedEvent.
+     * A {@link net.minecraft.client.gui.components.Button}, as a mod for this version would add: a modern screen may take whatever it draws for one
+     * (JourneyMap's map, #817).
+     */
+    private static final class ButtonWidget extends net.minecraft.client.gui.components.Button implements org.kylebeep.legacyconnector.client.LegacyWidgets.Added {
         private final GuiScreen view;
         private GuiButton button;
         /** A button of an adopted subclass: pressed through its own actionPerformed, as the screen it came from did. */
@@ -838,7 +845,7 @@ public final class ScreenEvents1122 {
         }
 
         ButtonWidget(GuiScreen view, GuiButton button, boolean own) {
-            super(button.x, button.y, button.width, button.height, Component.literal(button.displayString == null ? "" : button.displayString));
+            super(button.x, button.y, button.width, button.height, Component.literal(button.displayString == null ? "" : button.displayString), b -> {}, DEFAULT_NARRATION);
             this.view = view;
             this.button = button;
             this.own = own;
@@ -876,6 +883,18 @@ public final class ScreenEvents1122 {
         @Override
         public boolean mouseClicked(double mouseX, double mouseY, int mouseButton) {
             if (mouseButton != 0 || !button.mousePressed(legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft(), (int) mouseX, (int) mouseY)) return false;
+            onPress();
+            return true;
+        }
+
+        /** 1.12.2 had no keyboard focus on buttons. */
+        @Override
+        public boolean keyPressed(int key, int scanCode, int modifiers) {
+            return false;
+        }
+
+        @Override
+        public void onPress() {
             if (own) {
                 button.playPressSound(legacyconnector.v1_12_2.net.minecraft.client.audio.SoundHandler.mcc$INSTANCE);
                 try {
@@ -883,15 +902,14 @@ public final class ScreenEvents1122 {
                 } catch (RuntimeException | LinkageError ex) {
                     org.slf4j.LoggerFactory.getLogger("LegacyConnector/Gui").warn("{} failed to handle its button: {}", view.getClass().getName(), ex.toString());
                 }
-                return true;
+                return;
             }
             var pre = new GuiScreenEvent.ActionPerformedEvent.Pre(view, button, view.mcc$buttons());
             var screen = net.minecraft.client.Minecraft.getInstance().screen;
-            if (post(pre)) return true;
+            if (post(pre)) return;
             pre.getButton().playPressSound(legacyconnector.v1_12_2.net.minecraft.client.audio.SoundHandler.mcc$INSTANCE);
             // Forge posted Post only while the screen was still open (a handler that opened another screen in Pre would reopen it)
             if (net.minecraft.client.Minecraft.getInstance().screen == screen) post(new GuiScreenEvent.ActionPerformedEvent.Post(view, pre.getButton(), view.mcc$buttons()));
-            return true;
         }
 
         @Override
@@ -900,7 +918,7 @@ public final class ScreenEvents1122 {
         }
 
         @Override
-        protected void updateWidgetNarration(NarrationElementOutput output) {
+        public void updateWidgetNarration(NarrationElementOutput output) {
             defaultButtonNarrationText(output);
         }
     }

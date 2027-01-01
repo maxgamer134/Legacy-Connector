@@ -412,6 +412,30 @@ public final class ForgeApi1201 {
         register.register(bus);
     }
 
+    /**
+     * One attach of a main class's constructor, contained on its own (loader {@code ConstructionRegisters1201}): a register class that cannot be loaded (it
+     * needs an absent library) is the mod's construction failure as before, but the registers after it are still attached.
+     */
+    public static void registerOnceContained(Supplier<?> register, net.neoforged.bus.api.IEventBus bus) {
+        attachContained(() -> registerOnce((net.neoforged.neoforge.registries.DeferredRegister<?>) register.get(), bus));
+    }
+
+    public static void skipIsolatedRegisterContained(Supplier<?> register, net.neoforged.bus.api.IEventBus bus) {
+        attachContained(() -> skipIsolatedRegister((net.neoforged.neoforge.registries.DeferredRegister<?>) register.get(), bus));
+    }
+
+    public static void registerCallContained(net.neoforged.bus.api.IEventBus bus, Consumer<net.neoforged.bus.api.IEventBus> register) {
+        attachContained(() -> register.accept(bus));
+    }
+
+    private static void attachContained(Runnable attach) {
+        try {
+            attach.run();
+        } catch (LinkageError e) {
+            org.kylebeep.legacyconnector.v1_20_1.LoadGuard1201.containConstruction(net.neoforged.fml.ModLoadingContext.get().getActiveNamespace(), e);
+        }
+    }
+
     public static void skipIsolatedRegister(net.neoforged.neoforge.registries.DeferredRegister<?> register, net.neoforged.bus.api.IEventBus bus) {
         if (!ATTACHED_REGISTERS.add(register)) return;
         bus.addListener(net.neoforged.bus.api.EventPriority.LOWEST, net.neoforged.neoforge.registries.RegisterEvent.class, event -> {

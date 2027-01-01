@@ -16,7 +16,7 @@ public final class CompatLibraryBridges {
     /** The {@link Bridge#configKey} of the bridges that stand for an installed jar only: without it the library is absent for every mod, as in the original game. */
     public static final java.util.Set<String> ONLY_INSTALLED = java.util.Set.of("endlessids", "chunkapi", "hodgepodgeInstalled");
 
-    public static final List<Bridge> BRIDGES = java.util.stream.Stream.concat(java.util.stream.Stream.concat(java.util.stream.Stream.of(
+    public static final List<Bridge> BRIDGES = java.util.stream.Stream.concat(java.util.stream.Stream.concat(java.util.stream.Stream.concat(java.util.stream.Stream.of(
             // Avaritiaddons (1.12.2) extreme crafting is mapped to the native Re:Avaritia recipes and content. Only the classes for that are in the shim.
             new Bridge("avaritia", "morph/avaritia/", "avaritia", "avaritia1122", LegacyVersion.V1_12_2, true),
             // Baubles Expanded (1.7.10) is Baubles under its own id and a second one, which mods ask for before they add slots.
@@ -49,6 +49,12 @@ public final class CompatLibraryBridges {
             // Hodgepodge (1.7.10 engine fixes, not loaded): where the pack has it, other mods find it. Botania reads the pack's potion ids above 127 only
             // then, and otherwise writes its defaults into the config, which are other mods' ids.
             new Bridge("hodgepodge", "com/mitchej123/hodgepodge/mixins/interfaces/", null, "hodgepodgeInstalled", LegacyVersion.V1_7_10)),
+            // Player API (1.7.10, mod id PlayerAPI): a coremod that patches the player classes, which 1.21.1 does not have in that shape. Its add-on API
+            // (shim legacyconnector/v1_7_10/api/player, run by v1_6_4/bridge/PlayerHooks) stands in whether or not the jar is there. Exact classes: "api/player"
+            // alone could be another mod's own package. Toggle bridges.playerapi.enabled.
+            java.util.stream.Stream.of("server/ServerPlayerAPI", "server/ServerPlayerBase", "server/IServerPlayerAPI",
+                    "client/ClientPlayerAPI", "client/ClientPlayerBase", "client/IClientPlayerAPI")
+                    .map(c -> new Bridge("PlayerAPI", "api/player/" + c, null, "playerapi", LegacyVersion.V1_7_10))),
             // Forestry 4 internals that add-ons extend or call (Magic Bees' magic apiary and effect ring): exact classes, re-implemented in
             // the shim (legacyconnector/v1_7_10/forestry); the rest of Forestry's internals is not bridged.
             java.util.stream.Stream.of("apiculture/IApiary", "apiculture/inventory/IApiaryInventory", "apiculture/ApiaryBeeListener",

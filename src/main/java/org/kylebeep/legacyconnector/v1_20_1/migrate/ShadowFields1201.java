@@ -12,6 +12,7 @@ import net.minecraft.world.level.storage.loot.functions.ApplyBonusCount;
  * <ul>
  *   <li>{@code ApplyBonusCount.enchantment}: the enchantment, a {@code Holder} now (Curios adds its fortune bonus when the function's enchantment is
  *   Fortune).</li>
+ *   <li>{@code LevelRenderer.needsFullRenderChunkUpdate}: a mod that moved the camera sets it to have the terrain rebuilt around it.</li>
  *   <li>{@code Gui.screenWidth} / {@code screenHeight}: the scaled window size the HUD drew in; 1.21.1 asks the graphics for it each frame
  *   (Structure Gel draws its portal overlay over the whole screen).</li>
  * </ul>
@@ -67,6 +68,19 @@ public final class ShadowFields1201 {
     /** 1.20.1 {@code Gui.screenHeight}. */
     public static int guiScreenHeight(Object gui) {
         return Minecraft.getInstance().getWindow().getGuiScaledHeight();
+    }
+
+    /**
+     * 1.20.1 {@code LevelRenderer.needsFullRenderChunkUpdate}: 1.21.1 keeps that state in the occlusion graph and has no way to ask it, so a read
+     * answers that no update is waiting.
+     */
+    public static boolean needsTerrainUpdate(Object renderer) {
+        return false;
+    }
+
+    /** A write of that field: true asks for the full update ({@code needsUpdate()}); false cannot take a requested one back. */
+    public static void setNeedsTerrainUpdate(Object renderer, boolean needed) {
+        if (needed) ((net.minecraft.client.renderer.LevelRenderer) renderer).needsUpdate();
     }
 
     private static volatile java.lang.reflect.Field playingJukeboxSongs;

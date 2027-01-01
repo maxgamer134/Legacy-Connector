@@ -84,7 +84,7 @@ public final class Tinkers1122On1710 {
      * the 1.12.2 add-ons go to the native mod ({@link FoundryTinkers1122}).
      */
     static boolean active() {
-        if (ModList.get() != null && NativeTinkers.id() != null) return false;
+        if (ModList.get() != null && (NativeTinkers.id() != null || NativeTinkers.classic())) return false;
         // the original 1.12.2 Tinkers runs as a mod (beside 1.7.10): its own registry and fluids serve the add-ons
         for (var m : org.kylebeep.legacyconnector.core.LegacyMods.all()) {
             if ("1.12.2".equals(m.version) && "tconstruct".equals(m.modernId.toLowerCase(java.util.Locale.ROOT).replaceFirst("_l[0-9]+$", ""))) return false;

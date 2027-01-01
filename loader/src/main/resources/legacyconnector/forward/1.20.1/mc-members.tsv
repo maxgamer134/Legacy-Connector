@@ -161,6 +161,10 @@ net/minecraft/client/multiplayer/ServerStatusPinger$1	val$data	:Lnet/minecraft/c
 net/minecraft/client/multiplayer/ServerStatusPinger$1	val$p_105460_	:Lnet/minecraft/client/multiplayer/ServerData;	val$data
 # --- 1.20.1 probe: LevelRenderer.playingRecords (record sounds by jukebox position) is playingJukeboxSongs
 net/minecraft/client/renderer/LevelRenderer	playingRecords	:Ljava/util/Map;	playingJukeboxSongs
+# the chunk section the camera was in at the last terrain update (a remote camera view sets it by hand)
+net/minecraft/client/renderer/LevelRenderer	lastCameraChunkX	:I	lastCameraSectionX
+net/minecraft/client/renderer/LevelRenderer	lastCameraChunkY	:I	lastCameraSectionY
+net/minecraft/client/renderer/LevelRenderer	lastCameraChunkZ	:I	lastCameraSectionZ
 # Forge's CreativeModeTab background (full texture path) is NeoForge's backgroundTexture (same default: tab_items.png)
 net/minecraft/world/item/CreativeModeTab	getBackgroundLocation	()Lnet/minecraft/resources/ResourceLocation;	getBackgroundTexture
 net/minecraft/world/item/CreativeModeTab	backgroundLocation	:Lnet/minecraft/resources/ResourceLocation;	backgroundTexture

@@ -1,0 +1,18 @@
+# 1.12.2 Tinkers add-ons beside Tinkers' Classic (compat/tinkers/ClassicTinkers1122, issue 929): the 1.12.2 Tinkers and Mantle jars are API libraries
+# only, and PlusTiC's materials, metals and recipes are registered in Classic's own classes.
+# Run: SEARCH_EXTRA=<folder of these jars> tools/dev/verify-client.sh tinkers1122-classic
+mods: . tinkersclassic-1.21.1-0.5.2.jar
+mods: 1.12.2 TConstruct-1.12.2-2.13.0.183.jar
+mods: 1.12.2 Mantle-1.12-1.3.3.55.jar
+mods: 1.12.2 plustic-9.2.1-original-mc1.12.2.jar
+world: minecraft:flat
+wait 40
+cmd /gamemode creative @s
+expect ^NATIVE classic=true general=true :: (function(){var out='not run';try{server.executeBlocking(function(){try{var N=Java.type('org.kylebeep.legacyconnector.compat.tinkers.NativeTinkers').class,m=N.getDeclaredMethod('classic');m.setAccessible(true);out='NATIVE classic='+m.invoke(null)+' general='+Java.type('legacyconnector.v1_12_2.net.minecraftforge.fml.common.Loader').isModLoaded('tconstruct');}catch(e){out='ERR '+e+' '+(e.stack||'').slice(0,300);}});}catch(e){out='ERR '+e;}return out;})()
+expect ^MATS (?=.*\binvar\b)(?=.*\bnickel\b)(?=.*\biridium\b) :: (function(){var out='not run';try{server.executeBlocking(function(){try{var l=[];for(var m of Java.type('pl.kalinos.tinkersclassic.core.Materials').all())l.push(String(m.id()));out='MATS '+l.join(' ');}catch(e){out='ERR '+e+' '+(e.stack||'').slice(0,300);}});}catch(e){out='ERR '+e;}return out;})()
+expect ^METAL \w+:\S+ :: (function(){var out='not run';try{server.executeBlocking(function(){try{var M=Java.type('pl.kalinos.tinkersclassic.core.Materials'),S=Java.type('pl.kalinos.tinkersclassic.smeltery.SmelteryRegistry'),f=S.fluidForMaterial(M.byId('invar'));out='METAL '+(f==null?'none':String(Java.type('net.minecraft.core.registries.BuiltInRegistries').FLUID.getKey(f)));}catch(e){out='ERR '+e+' '+(e.stack||'').slice(0,300);}});}catch(e){out='ERR '+e;}return out;})()
+expect (?i)^NAME invar$ :: (function(){try{return 'NAME '+Java.type('net.minecraft.client.resources.language.I18n').get('material.tinkersclassic.invar');}catch(e){return 'ERR '+e;}})()
+shot tinkers1122-classic
+logabsent Could not register the 1.12.2 add-ons
+logabsent does not have the classes the 1.12.2 add-ons
+logabsent Exception in legacy event handler

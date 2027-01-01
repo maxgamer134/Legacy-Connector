@@ -73,7 +73,7 @@ public final class MeltingTable1122 {
     private static void run() {
         done = true;
         if (ModList.get() == null) return;
-        boolean onNative = NativeTinkers.id() != null;
+        boolean onNative = NativeTinkers.id() != null || NativeTinkers.classic();
         if (onNative ? !LegacyConfig.bridgeEnabled("tconstruct1122") : !Tinkers1122On1710.active()) return;
         try {
             Api api = Api.find(Thread.currentThread().getContextClassLoader());

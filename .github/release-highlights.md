@@ -160,3 +160,5 @@
 - **The GUI scale stays as you set it** with mods for 1.18.2 and older that add keys late; it went back to 2 at every start. Items of 1.15 to 1.19.2 mods that draw their own slot picture have it again, and mods that fade things out by an alpha limit no longer crash the game. Seen in a game with 1.16.5 mods, the GUI scale with a 1.7.10 mod too.
 - **Generator Accelerator 2 keeps its parallel land generation with old mods installed.** So far checked on servers, not in a game client.
 - **Server settings of 1.13.2 to 1.20.1 mods now belong to each world,** as they did on Forge: a world you already play takes over the settings from your `config` folder the first time you open it, and from then on you change them in the world's own `serverconfig` folder. Files in `config` are not changed. Not yet seen in a game.
+- **Add-ons of 1.12.2 Tinkers' Construct work with Tinkers' Classic too:** their materials, traits, modifiers and smeltery recipes are added to it, as they already were to Modern Foundry and Neo Tinkers'.
+- **1.7.10 mods that need Player API load without it:** Legacy Connector provides what such mods, for example Magic Crusade, use of it.
