@@ -1,0 +1,37 @@
+# RFTools' Builder for 1.7.10 copies, moves, swaps and brings back blocks between the place beside it and a space chamber far away that nobody has loaded. In 1.7.10
+# its reads loaded the chamber. What stands there is seen: nothing is written over, and nothing stays behind.
+mods: 1.7.10 rftools-4.23
+mods: 1.7.10 mcjtylib-1.8.1
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doTileDrops false
+cmd /tp @s 1036.5 106 14.5 180 25
+wait 60
+cmd /fill 980 100 -12 1095 100 12 minecraft:stone
+cmd /fill 980 101 -12 1095 106 12 minecraft:air
+cmd /setblock 1000 101 0 rftools:builderblock
+cmd /setblock 1024 101 0 rftools:builderblock
+cmd /setblock 1048 101 0 rftools:builderblock
+cmd /setblock 1072 101 0 rftools:builderblock
+cmd /setblock 1000 102 0 minecraft:chest{Items:[{Slot:0b,id:"minecraft:bricks",count:64}]}
+wait 20
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/builder1710.js").normalize().toAbsolutePath())); "loaded"
+expect ^PREPARED far$ :: B17.prepare()
+wait 300
+expect ^CHAMBERS away away away away$ :: B17.chambers()
+shot builder1710-before
+expect ^RUN with [1-9]\d* :: B17.run()
+wait 300
+shot builder1710-after
+expect ^COUNTS .* :: B17.counts()
+expect ^LAND copy far bbbbbbbbb near bbbbbbbbb$ :: B17.land('copy')
+expect ^LAND move far \.{9} near bbbbbbbbb$ :: B17.land('move')
+expect ^LAND swap far bbbbbbbbb near ggggggggg$ :: B17.land('swap')
+expect ^LAND back far dbdbdbdbb near b\.b\.b\.b\.\.$ :: B17.land('back')
+restart
+wait 100
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/builder1710.js").normalize().toAbsolutePath())); "loaded"
+expect ^LAND copy far bbbbbbbbb near bbbbbbbbb$ :: B17.land('copy')
+expect ^LAND move far \.{9} near bbbbbbbbb$ :: B17.land('move')
+expect ^LAND back far dbdbdbdbb near b\.b\.b\.b\.\.$ :: B17.land('back')
