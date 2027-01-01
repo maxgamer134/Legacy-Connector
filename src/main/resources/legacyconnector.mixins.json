@@ -767,6 +767,7 @@
     "MinecraftServerSpinMixin",
     "ServerSpawnSwitchesMixin",
     "AbstractVillagerClientOffers1201Mixin",
+    "AbstractVillagerOfferOrder1201Mixin",
     "PlantGrowthHookMixin",
     "PlantLightHookMixin",
     "FoodDataTickHook1710Mixin",
