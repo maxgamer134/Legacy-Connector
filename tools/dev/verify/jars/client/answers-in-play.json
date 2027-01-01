@@ -1,0 +1,7 @@
+{"suite": "answers-in-play",
+ "jars": [
+  {"line": ["1.7.10", "BiomesOPlenty-1.7.10"], "file": "BiomesOPlenty-1.7.10-2.1.0.1067-universal.jar", "project": "HXF82T3G", "version": "mrtlegZu", "size": 5708678, "sha1": "156893d536b119e8b51962722b5d9d44fbde0556", "sha512": "6f4dc3a6976c8a75cc4bfb9b562c1a3b9e162897c40f7e3b0aeecbdb90b9fc1f7ef9bc75f6b789529ceb4df938ba718d8e809748fc63f11c132fe362622f6c6a", "url": "https://cdn.modrinth.com/data/HXF82T3G/versions/mrtlegZu/BiomesOPlenty-1.7.10-2.1.0.1067-universal.jar"},
+  {"line": ["1.12.2", "EnderIO-1.12.2-5.0.46"], "file": "EnderIO-1.12.2-5.0.46.jar", "project": "curseforge", "version": "2732703", "size": 7330946, "sha1": "3344bb12534129044f6150c10a84a900baf4dcc3", "sha512": "3fad4ba045820844f941afb6e6cbb308c6eb9bd841d3819631fd1aab6f2d6f55afb24885a7d636937010bc6f712f685132d7bde444d3fafca40e346248c396d4", "url": "https://mediafilez.forgecdn.net/files/2732/703/EnderIO-1.12.2-5.0.46.jar"},
+  {"line": ["1.12.2", "EnderCore-1.12.2-0.5.76"], "file": "EnderCore-1.12.2-0.5.76.jar", "project": "curseforge", "version": "2972849", "size": 647959, "sha1": "a61fda64cfb0e3852690678fbd7375a1ea982884", "sha512": "f87b8e4faa2afa130fd51dbcbe94c98edb3b6a7b79cbd9345055f3f594ec82a8288d8102a53fd3b3e5916d92f945842d7ecef0808a087ab57835e515c5ca40ae", "url": "https://mediafilez.forgecdn.net/files/2972/849/EnderCore-1.12.2-0.5.76.jar"}
+ ],
+ "missing": []}
