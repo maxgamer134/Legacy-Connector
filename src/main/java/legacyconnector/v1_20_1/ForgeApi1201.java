@@ -412,6 +412,30 @@ public final class ForgeApi1201 {
         register.register(bus);
     }
 
+    /**
+     * One attach of a main class's constructor, contained on its own (loader {@code ConstructionRegisters1201}): a register class that cannot be loaded (it
+     * needs an absent library) is the mod's construction failure as before, but the registers after it are still attached.
+     */
+    public static void registerOnceContained(Supplier<?> register, net.neoforged.bus.api.IEventBus bus) {
+        attachContained(() -> registerOnce((net.neoforged.neoforge.registries.DeferredRegister<?>) register.get(), bus));
+    }
+
+    public static void skipIsolatedRegisterContained(Supplier<?> register, net.neoforged.bus.api.IEventBus bus) {
+        attachContained(() -> skipIsolatedRegister((net.neoforged.neoforge.registries.DeferredRegister<?>) register.get(), bus));
+    }
+
+    public static void registerCallContained(net.neoforged.bus.api.IEventBus bus, Consumer<net.neoforged.bus.api.IEventBus> register) {
+        attachContained(() -> register.accept(bus));
+    }
+
+    private static void attachContained(Runnable attach) {
+        try {
+            attach.run();
+        } catch (LinkageError e) {
+            org.kylebeep.legacyconnector.v1_20_1.LoadGuard1201.containConstruction(net.neoforged.fml.ModLoadingContext.get().getActiveNamespace(), e);
+        }
+    }
+
     public static void skipIsolatedRegister(net.neoforged.neoforge.registries.DeferredRegister<?> register, net.neoforged.bus.api.IEventBus bus) {
         if (!ATTACHED_REGISTERS.add(register)) return;
         bus.addListener(net.neoforged.bus.api.EventPriority.LOWEST, net.neoforged.neoforge.registries.RegisterEvent.class, event -> {
@@ -637,7 +661,8 @@ public final class ForgeApi1201 {
         // a handler of the HUD's events is wrapped (none comes while the HUD is hidden); the bus itself would call it always
         for (java.lang.reflect.Method m : listenerCandidates(listenerType, target instanceof Class<?>)) {
             if (m.getParameterCount() == 1 && m.getAnnotation(net.neoforged.bus.api.SubscribeEvent.class) != null
-                    && org.kylebeep.legacyconnector.core.client.HudShown.isHudEvent(m.getParameterTypes()[0])) {
+                    && (org.kylebeep.legacyconnector.core.client.HudShown.isHudEvent(m.getParameterTypes()[0])
+                    || org.kylebeep.legacyconnector.v1_13_2.migrate.UnpostedEvents1132.never(m.getDeclaringClass(), m.getParameterTypes()[0]))) {
                 registerEachMethod(bus, target);
                 onModBus(bus, target);
                 return;
@@ -776,6 +801,7 @@ public final class ForgeApi1201 {
             java.util.List<Class<? extends net.neoforged.bus.api.Event>> types = java.lang.reflect.Modifier.isAbstract(eventType.getModifiers())
                     ? concreteEvents(eventType) : java.util.List.of(eventType);
             for (Class<? extends net.neoforged.bus.api.Event> t : types) {
+                if (org.kylebeep.legacyconnector.v1_13_2.migrate.UnpostedEvents1132.never(m.getDeclaringClass(), t)) continue;
                 try {
                     java.util.function.Consumer callback = event -> {
                         try {

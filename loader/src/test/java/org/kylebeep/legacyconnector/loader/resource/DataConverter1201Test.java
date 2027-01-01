@@ -1831,4 +1831,20 @@ class DataConverter1201Test {
         same("{\"id\":\"m:sawdust\"}", sawing.get("secondary_output"));
         assertEquals(0.25, sawing.get("secondary_chance").getAsDouble());
     }
+
+    @Test
+    void copyNbtReadsWhatModsKeepWhereItIsSavedNow() {
+        same("[{\"function\":\"legacyconnector:copy_nbt\",\"source\":\"this\",\"ops\":[{\"source\":\"NeoForgeData.m.soul\",\"target\":\"Soul\",\"op\":\"replace\"},"
+                        + "{\"source\":\"ForgeDataX\",\"target\":\"X\",\"op\":\"replace\"}]}]",
+                lootFunctions("[{\"function\":\"minecraft:copy_nbt\",\"source\":\"this\",\"ops\":[{\"source\":\"ForgeData.m.soul\",\"target\":\"Soul\",\"op\":\"replace\"},"
+                        + "{\"source\":\"ForgeDataX\",\"target\":\"X\",\"op\":\"replace\"}]}]"));
+    }
+
+    @Test
+    void aConditionOnForgeIsOneOnNeoForge() {
+        String in = "{\"type\":\"minecraft:crafting_shapeless\",\"conditions\":[{\"type\":\"forge:mod_loaded\",\"modid\":\"forge\"},{\"type\":\"forge:mod_loaded\",\"modid\":\"other\"}],"
+                + "\"ingredients\":[{\"item\":\"minecraft:dirt\"}],\"result\":{\"item\":\"m:a\"}}";
+        String out = one("data/m/recipes/a.json", in, "data/m/recipe/a.json").toString();
+        assertTrue(out.contains("\"modid\":\"neoforge\"") && out.contains("\"modid\":\"other\"") && !out.contains("\"modid\":\"forge\""), out);
+    }
 }

@@ -111,12 +111,26 @@ public class SimpleReloadableResourceManager implements IReloadableResourceManag
         }
     }
 
-    /** Called after the game reloaded its resources. */
+    /** A mod asked for a refresh, which told every listener before it returned. */
+    public void mcc$asked() {
+        for (var l : reloadListeners) notify(l, false);
+    }
+
+    /**
+     * Called after the game reloaded its resources. A model loader told at the start of this reload is left out: the models have been loaded and
+     * baked since, and 1.12 told it only before that (CD4017BE_lib drops what its models took from their parent, so they drew no geometry).
+     */
     public void mcc$reloaded() {
+        Set<IResourceManagerReloadListener> told;
         synchronized (toldBeforeStitch()) {
+            told = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+            told.addAll(toldBeforeStitch());
             toldBeforeStitch().clear();
         }
-        for (var l : reloadListeners) notify(l, false);
+        for (var l : reloadListeners) {
+            if (l instanceof legacyconnector.v1_12_2.net.minecraftforge.client.model.ICustomModelLoader && told.contains(l)) continue;
+            notify(l, false);
+        }
     }
 
     private void notify(IResourceManagerReloadListener listener, boolean registration) {
@@ -365,6 +379,12 @@ public class SimpleReloadableResourceManager implements IReloadableResourceManag
                 out.add(new Resource(location, horse, null, "vanilla"));
                 return;
             }
+            // sheets put together from today's files (all paintings, the map markers), as they are for binding
+            byte[] sheet = location.getNamespace().equals("minecraft") ? org.kylebeep.legacyconnector.v1_7_10.client.LegacyEntityTextures.sheetFile(path) : null;
+            if (sheet != null) {
+                out.add(new Resource(location, sheet, null, "vanilla"));
+                return;
+            }
             var id = net.minecraft.resources.ResourceLocation.tryBuild(org.kylebeep.legacyconnector.v1_12_2.UnitIds1122.own(location.getNamespace()), path);
             if (id == null) id = location.mcc$modern();
             for (var r : manager.getResourceStack(id)) {
@@ -390,10 +410,6 @@ public class SimpleReloadableResourceManager implements IReloadableResourceManag
                     try (var in = supplier.get()) {
                         out.add(new Resource(location, org.kylebeep.legacyconnector.core.pack.GreyPng.coloured(in.readAllBytes()), null, "vanilla"));
                     }
-                } else if (location.getNamespace().equals("minecraft") && path.equals("textures/painting/paintings_kristoffer_zetterstrand.png")) {
-                    // 1.12's sheet of all paintings, split into a file per painting since: composed, as it is for binding
-                    byte[] sheet = org.kylebeep.legacyconnector.v1_7_10.client.LegacyEntityTextures.paintingsPng(manager);
-                    if (sheet != null) out.add(new Resource(location, sheet, null, "vanilla"));
                 }
             }
         }

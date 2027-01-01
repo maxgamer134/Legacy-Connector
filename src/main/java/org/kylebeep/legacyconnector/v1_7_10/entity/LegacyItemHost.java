@@ -1,7 +1,6 @@
 package org.kylebeep.legacyconnector.v1_7_10.entity;
 
 import legacyconnector.v1_7_10.net.minecraft.entity.Entity;
-import legacyconnector.v1_7_10.net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -150,6 +149,7 @@ public class LegacyItemHost extends net.minecraft.world.entity.item.ItemEntity i
             if (!level().isClientSide()) discard();
             return;
         }
+        if (stopped) return;
         // 1.7.10 removed a hook whose angler was gone (EntityFishHook.onUpdate); a mod's own onUpdate reads the angler without a check
         if (!level().isClientSide() && LegacyHookState.anglerless(legacy)) {
             discard();
@@ -161,7 +161,7 @@ public class LegacyItemHost extends net.minecraft.world.entity.item.ItemEntity i
             legacy.onUpdate();
             failedTicks = 0;
         } catch (RuntimeException | LinkageError e) {
-            if (LegacyHosts.tickFailed(this, legacy.getClass(), e, ++failedTicks)) discard();
+            if (LegacyHosts.tickFailed(this, legacy.getClass(), e, ++failedTicks)) stopped = true;
         } finally {
             ticked.mcc$endTick();
         }
@@ -169,6 +169,8 @@ public class LegacyItemHost extends net.minecraft.world.entity.item.ItemEntity i
     }
 
     private int failedTicks;
+    /** Every tick failed: no more in this session ({@link org.kylebeep.legacyconnector.core.StoppedTicks}). */
+    private boolean stopped;
 
     private static final ThreadLocal<Boolean> NAMING = ThreadLocal.withInitial(() -> false);
 
@@ -446,15 +448,9 @@ public class LegacyItemHost extends net.minecraft.world.entity.item.ItemEntity i
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
-        CompoundTag own = legacy == null ? null : LegacyHosts.ownData(tag, full -> {
-            legacy.mcc$writeEntityToNBT(new NBTTagCompound(full));
-            legacy.mcc$saveExtended(new NBTTagCompound(full));
-        });
+        CompoundTag own = legacy == null ? null : LegacyHosts.ownData(tag, legacy::mcc$saveHosted);
         if (own != null) {
-            unread.read(own, saved -> {
-                legacy.mcc$readEntityFromNBT(new NBTTagCompound(saved));
-                legacy.mcc$loadExtended(new NBTTagCompound(saved));
-            }, e -> LegacyHosts.nbtFailure(this, "reading", e));
+            unread.read(own, legacy::mcc$loadHosted, e -> LegacyHosts.nbtFailure(this, "reading", e));
         }
     }
 
@@ -462,10 +458,7 @@ public class LegacyItemHost extends net.minecraft.world.entity.item.ItemEntity i
     public void addAdditionalSaveData(CompoundTag tag) {
         if (legacy != null && !unread.write(tag)) {
             // a throwing writeEntityToNBT must not fail the chunk save: the last good legacy keys are saved instead
-            lastGoodNbt = org.kylebeep.legacyconnector.core.NbtSaveGuard.guardInPlace(tag, lastGoodNbt, () -> {
-                legacy.mcc$writeEntityToNBT(new NBTTagCompound(tag));
-                legacy.mcc$saveExtended(new NBTTagCompound(tag));
-            }, legacy, net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(getType()), blockPosition().toShortString());
+            lastGoodNbt = org.kylebeep.legacyconnector.core.NbtSaveGuard.guardInPlace(tag, lastGoodNbt, () -> legacy.mcc$saveHosted(tag), legacy, net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(getType()), blockPosition().toShortString());
         }
     }
 

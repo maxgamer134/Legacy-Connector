@@ -1135,6 +1135,11 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         return mcc$state(modern(pos));
     }
 
+    /** What a mod took away from there in this tick, where it read an older block than stood there; or null. */
+    public BlockState mcc$takenAway(BlockPos pos) {
+        return org.kylebeep.legacyconnector.core.TakenAway.at(acc(), modern(pos));
+    }
+
     public BlockState mcc$state(net.minecraft.core.BlockPos p) {
         return mcc$stateInternal(p);
     }
@@ -1651,6 +1656,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
 
     private boolean mcc$writeLevel(net.minecraft.core.BlockPos p, BlockState modernState, int flags) {
         var level = acc();
+        modernState = org.kylebeep.legacyconnector.core.NeighbourUpdates.drawn(modernState, level, p);
         legacyconnector.v1_12_2.net.minecraft.block.BlockFalling.mcc$wrote(level, p);
         boolean placed = org.kylebeep.legacyconnector.core.NeighbourUpdates.setBlock(level, p, modernState, flags, 0);
         if (placed) org.kylebeep.legacyconnector.core.ClickAim.wrote(level, p, flags);
@@ -1902,6 +1908,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
 
     public int getHeight(int x, int z) {
         if (x < -30000000 || z < -30000000 || x >= 30000000 || z >= 30000000) return seaLevel + 1;
+        if (mcc$ownChunks != null) return isChunkLoaded(x >> 4, z >> 4, true) ? getChunk(x >> 4, z >> 4).getHeightValue(x & 15, z & 15) : 0;
         if (acc() instanceof net.minecraft.server.level.WorldGenRegion region && (shifted() || !outsideRegion(new net.minecraft.core.BlockPos(x, 0, z)))
                 && org.kylebeep.legacyconnector.core.worldgen.RegionChunks.readable(region, x >> 4, z >> 4)) {
             return Chunk.mcc$lightHeight(this, region.getChunk(x >> 4, z >> 4), x, z);
@@ -1956,6 +1963,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     }
 
     public BlockPos getTopSolidOrLiquidBlock(BlockPos pos) {
+        if (mcc$ownChunks != null) return org.kylebeep.legacyconnector.v1_12_2.bridge.OwnWorldReads1122.ground(this, pos);
         // 1.12 loaded (or generated) the chunk it asked: a teleporter placing a player in another dimension reads the surface of a chunk nobody has loaded yet
         if (REGIONS.get() == 0 && acc() instanceof ServerLevel sl && sl.getServer().isSameThread()
                 && org.kylebeep.legacyconnector.core.worldgen.LegacySearches.mayLoad(sl, pos.getX() >> 4, pos.getZ() >> 4)) org.kylebeep.legacyconnector.core.LegacyChunkRead.ready(sl, pos.getX(), pos.getZ());
@@ -1967,6 +1975,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     }
 
     public BlockPos getPrecipitationHeight(BlockPos pos) {
+        if (mcc$ownChunks != null) return getChunk(pos).getPrecipitationHeight(pos);
         return new BlockPos(pos.getX(), mcc$topOrNone(surfaceModern(pos.getX(), pos.getZ(), Heightmap.Types.MOTION_BLOCKING)), pos.getZ());
     }
 
@@ -1982,6 +1991,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     }
 
     public boolean canSeeSky(BlockPos pos) {
+        if (mcc$ownChunks != null) return getChunk(pos).canSeeSky(pos);
         if (acc() == null) return false;
         var p = modern(pos);
         // a chunk being generated has no light yet and canSeeSky reads the sky light: the heightmap answers, as 1.12's did (#326)
@@ -2106,7 +2116,10 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
     }
 
     private void mcc$collectCollisionBoxes(Entity entity, AxisAlignedBB bb, List<AxisAlignedBB> out) {
-        if (acc() == null) return;
+        if (acc() == null) {
+            org.kylebeep.legacyconnector.v1_12_2.bridge.OwnWorldReads1122.boxes(this, entity, bb, out);
+            return;
+        }
         var box = bb.mcc$modern();
         // a NaN or absurdly large box (a projectile with a broken velocity) would make the block iterator run effectively forever and hang the tick
         if (!(box.getXsize() < 512.0D && box.getYsize() < 512.0D && box.getZsize() < 512.0D)
@@ -2997,6 +3010,8 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
         } else if (be != null && org.kylebeep.legacyconnector.v1_12_2.bridge.TileViews1122.fill(this, be, tileEntity, acc().registryAccess())) {
             if (org.kylebeep.legacyconnector.core.UnloadingChunk.writing()) org.kylebeep.legacyconnector.core.UnloadingChunk.tileSet(acc(), p);
             org.kylebeep.legacyconnector.core.worldgen.GenAudit.write(org.kylebeep.legacyconnector.core.worldgen.GenAudit.Outcome.TILE_ATTACHED);
+        } else if (be != null && org.kylebeep.legacyconnector.v1_12_2.bridge.GuestTiles1122.put(this, acc(), p, tileEntity)) {
+            org.kylebeep.legacyconnector.core.worldgen.GenAudit.write(org.kylebeep.legacyconnector.core.worldgen.GenAudit.Outcome.TILE_ATTACHED);
         } else {
             org.kylebeep.legacyconnector.core.worldgen.GenAudit.write(org.kylebeep.legacyconnector.core.worldgen.GenAudit.Outcome.TILE_LOST);
         }
@@ -3336,7 +3351,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
 
     @SuppressWarnings({"rawtypes", "unchecked"})
     public List getEntitiesWithinAABB(Class type, AxisAlignedBB bb) {
-        return getEntitiesWithinAABB(type, bb, null);
+        return getEntitiesWithinAABB(type, bb, legacyconnector.v1_12_2.net.minecraft.util.EntitySelectors.NOT_SPECTATING);
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})
@@ -3346,7 +3361,7 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
 
     @SuppressWarnings({"rawtypes", "unchecked"})
     public List getEntitiesWithinAABBExcludingEntity(Entity except, AxisAlignedBB bb) {
-        return getEntitiesInAABBexcluding(except, bb, null);
+        return getEntitiesInAABBexcluding(except, bb, legacyconnector.v1_12_2.net.minecraft.util.EntitySelectors.NOT_SPECTATING);
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})
@@ -4080,7 +4095,13 @@ public class World implements IBlockAccess, legacyconnector.v1_12_2.net.minecraf
 
     public legacyconnector.v1_12_2.net.minecraft.world.storage.WorldSavedData loadData(Class<? extends legacyconnector.v1_12_2.net.minecraft.world.storage.WorldSavedData> clazz,
             String dataID) {
-        return getMapStorage().getOrLoadData(clazz, dataID);
+        var found = getMapStorage().getOrLoadData(clazz, dataID);
+        if (found != null) return found;
+        // on the client: the game's map of that name, which 1.12.2 kept in the same store
+        int number = clazz.isAssignableFrom(legacyconnector.v1_12_2.net.minecraft.world.storage.MapData.class) ? org.kylebeep.legacyconnector.core.StoredMaps.number(dataID) : -1;
+        var level = number < 0 ? null : mcc$full();
+        var map = level == null || !level.isClientSide() ? null : level.getMapData(new net.minecraft.world.level.saveddata.maps.MapId(number));
+        return map == null ? null : legacyconnector.v1_12_2.net.minecraft.world.storage.MapData.mcc$of(dataID, map, true);
     }
 
     public int getUniqueDataId(String key) {

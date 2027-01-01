@@ -54,6 +54,16 @@ public final class JigsawPlacement1182 {
 
     public static <C extends FeatureConfiguration> Optional<PieceGenerator1182<C>> addPieces(PieceGeneratorSupplier1182.Context<C> context, PieceFactory factory,
             BlockPos pos, boolean expansionHack, boolean projectToHeightmap) {
+        return addPieces(context, factory, pos, expansionHack, projectToHeightmap, true);
+    }
+
+    /**
+     * As above; {@code biomeAtStart} says whether the biome where the start piece lies is asked. 1.18 to 1.18.2 asked it here. 1.16 and 1.17 asked the biome of the
+     * chunk before the start was made, and their {@code addPieces} none: a start deep in the ground, where 1.21.1 may have a cave biome, got its pieces all
+     * the same.
+     */
+    public static <C extends FeatureConfiguration> Optional<PieceGenerator1182<C>> addPieces(PieceGeneratorSupplier1182.Context<C> context, PieceFactory factory,
+            BlockPos pos, boolean expansionHack, boolean projectToHeightmap, boolean biomeAtStart) {
         Structure.GenerationContext generation = context.generation();
         if (generation == null) {
             if (!warnedNoContext) {
@@ -76,10 +86,7 @@ public final class JigsawPlacement1182 {
                 projectToHeightmap ? Optional.of(Heightmap.Types.WORLD_SURFACE_WG) : Optional.empty(), 80, PoolAliasLookup.EMPTY, DimensionPadding.ZERO,
                 LiquidSettings.APPLY_WATERLOGGING);
         if (stub.isEmpty()) return Optional.empty();
-        BlockPos start = stub.get().position();
-        Holder<Biome> biome = generation.biomeSource().getNoiseBiome(QuartPos.fromBlock(start.getX()), QuartPos.fromBlock(start.getY()),
-                QuartPos.fromBlock(start.getZ()), generation.randomState().sampler());
-        if (!context.validBiome().test(biome)) return Optional.empty();
+        if (biomeAtStart && !context.validBiome().test(biomeAt(generation, stub.get().position()))) return Optional.empty();
         Structure.GenerationStub found = stub.get();
         StructureTemplateManager templates = generation.structureTemplateManager();
         return Optional.of((builder, pieces) -> {
@@ -90,6 +97,11 @@ public final class JigsawPlacement1182 {
             }, built -> built);
             for (StructurePiece piece : made.build().pieces()) builder.addPiece(throughFactory(piece, factory, templates));
         });
+    }
+
+    private static Holder<Biome> biomeAt(Structure.GenerationContext generation, BlockPos at) {
+        return generation.biomeSource().getNoiseBiome(QuartPos.fromBlock(at.getX()), QuartPos.fromBlock(at.getY()), QuartPos.fromBlock(at.getZ()),
+                generation.randomState().sampler());
     }
 
     /**

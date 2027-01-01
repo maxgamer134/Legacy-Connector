@@ -38,6 +38,9 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
 
+      - name: Pinned downloads
+        uses: ./.github/actions/pinned-downloads
+
       - name: Work out the version
         id: ver
         run: |
@@ -55,6 +58,10 @@ jobs:
           chmod +x gradlew
           ./gradlew bundleJar -Pmod_version=${{ steps.ver.outputs.version }}
           ls -la build/dist
+
+      # before the last good nightly is taken down
+      - name: Check the name tables
+        run: python3 tools/release/check_tables.py build/dist/legacyconnector-*.jar
 
       - name: Release notes
         run: |

@@ -63,7 +63,7 @@ public final class Features1165 {
         return null;
     }
 
-    /** Forge's {@code forge:dirt} as the layer renames it ({@code DataConverter1201.mapTag}): what mods added to it. 1.21.1 puts nothing of its own there. */
+    /** Forge's {@code forge:dirt} as the layer renames it ({@code DataConverter1201.mapTag}): Forge's five blocks and what mods added to them. */
     private static final net.minecraft.tags.TagKey<Block> FORGE_DIRT = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK,
             net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("c", "dirt"));
 

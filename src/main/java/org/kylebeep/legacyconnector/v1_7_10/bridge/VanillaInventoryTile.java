@@ -45,7 +45,7 @@ public class VanillaInventoryTile extends TileEntity implements IInventory {
 
     @Override
     public ItemStack decrStackSize(int slot, int amount) {
-        return ItemStack.mcc$wrap(inv.removeItem(slot, amount));
+        return ItemStack.mcc$take(inv, slot, amount);
     }
 
     @Override

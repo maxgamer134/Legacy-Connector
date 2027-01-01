@@ -1,0 +1,5 @@
+{"suite": "atum723",
+ "jars": [
+  {"line": ["1.12.2", "Atum-1.12.2"], "file": "Atum-1.12.2-2.0.20.jar", "project": "curseforge", "version": "3116599", "size": 2683652, "sha1": "e42d06fb812f263fc4950f57b65fc558d60d4dbc", "sha512": "f4a363ac751dda2a7d71368200cd1587537b3ad22dac8b573e4f97e62bdb85bb88044e6ca97db997c068affded195fa8c283c11a1f5f48e39b08b37dee9d7ca8", "url": "https://mediafilez.forgecdn.net/files/3116/599/Atum-1.12.2-2.0.20.jar"}
+ ],
+ "missing": []}

@@ -33,8 +33,8 @@ class SetMaps1122Test {
         var stack = new ItemStack(item, 1, 4711);
         assertNull(item.getMapData(stack, world));
         var data = new MapData("map_4711");
-        data.xCenter = 64;
-        data.scale = 1;
+        MapData.mcc$set$xCenter(data, 64);
+        MapData.mcc$set$scale(data, (byte) 1);
         world.setData("map_4711", data);
         assertSame(data, item.getMapData(stack, world));
         assertSame(data, ItemMap.loadMapData(4711, world));
@@ -42,7 +42,7 @@ class SetMaps1122Test {
         Scaling.scale(stack, world);
         var larger = item.getMapData(stack, world);
         assertNotSame(data, larger);
-        assertEquals(2, larger.scale);
-        assertEquals(1, data.scale, "the old map stays as it is");
+        assertEquals(2, MapData.mcc$get$scale(larger));
+        assertEquals(1, MapData.mcc$get$scale(data), "the old map stays as it is");
     }
 }

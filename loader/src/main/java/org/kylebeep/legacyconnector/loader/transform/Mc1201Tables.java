@@ -182,7 +182,7 @@ public final class Mc1201Tables {
     }
 
     private static volatile Mc1201Tables instance;
-    /** Package roots (internal names, trailing slash) of libraries whose 1.20.1 jar is translated as the fallback: their {@code lib-*.tsv} rows are off. */
+    /** Package roots (internal names, trailing slash) and single classes (no slash at the end) of libraries whose 1.20.1 jar is translated as the fallback: their {@code lib-*.tsv} rows are off. */
     private static volatile Set<String> fallbackRoots = Set.of();
 
     /**
@@ -221,7 +221,10 @@ public final class Mc1201Tables {
     /** True when the class belongs to a library this launch translates as the fallback (its own API stands; no reshaping to the native build). */
     public static boolean ofFallbackLibrary(String name) {
         if (name.startsWith("L")) name = name.substring(1);
-        for (String r : fallbackRoots) if (name.startsWith(r)) return true;
+        for (String r : fallbackRoots) {
+            // a single class: itself and what is nested in it, as a name or a descriptor
+            if (name.startsWith(r) && (r.endsWith("/") || name.length() == r.length() || name.charAt(r.length()) == '$' || name.charAt(r.length()) == ';')) return true;
+        }
         return false;
     }
 
@@ -335,7 +338,8 @@ public final class Mc1201Tables {
 
     /** The tables of one stage (engine entry point: the stage is the only thing that differs between 1.20.1 and later stages). */
     static Mc1201Tables load(ForwardStage stage) {
-        return load(stage, true);
+        // a later 1.20 stage reads stage D's tables but its jars are not 1.20.1 ones: rows marked "first" are not theirs
+        return load(stage, !org.kylebeep.legacyconnector.loader.Mc120xJars.isRelease(stage.source()));
     }
 
     /** {@code first}: the jar is of this stage's own version (the chain starts here), so the rows only that version's jars take apply too. */
@@ -349,7 +353,7 @@ public final class Mc1201Tables {
             t.classes.put(f[0], embeddium ? EmbeddiumNames1201.target(f[0], f[1]) : f[1]);
             if (!generated) handClasses.add(f[0]);
         }
-        if (embeddium && stage == STAGE) EmbeddiumNames1201.more(t.classes);
+        if (embeddium && stage.reads(STAGE.dir())) EmbeddiumNames1201.more(t.classes);
         for (String[] f : rows(stage, "mc-members.tsv", 4)) {
             // a constructor or static initializer is never renamed (renaming one to the other writes a call the JVM rejects: "Bad method name")
             if (isInitializer(f[1]) || isInitializer(f[3])) continue;
@@ -406,7 +410,7 @@ public final class Mc1201Tables {
             java.util.Map<String, java.util.Set<String>> out = new java.util.HashMap<>();
             for (var e : calls.entrySet()) {
                 Call r = e.getValue();
-                if (e.getKey().endsWith("@special") || e.getKey().endsWith("@own") || r.helper().startsWith("=")) continue;
+                if (e.getKey().endsWith("@special") || e.getKey().endsWith("@own") || e.getKey().endsWith("@default") || r.helper().startsWith("=")) continue;
                 String key = r.name() + r.desc().replace("@virtual", "").replace("@native", "");
                 if (bridged.contains(key) && !inPlaceSuper.contains(r.owner() + "." + key)) out.computeIfAbsent(key, k -> new java.util.HashSet<>()).add(r.owner());
             }

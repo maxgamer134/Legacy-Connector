@@ -117,14 +117,23 @@ public final class Hosts1122 {
     public static synchronized Info register(EntityEntry entry) {
         if (entry == null || entry.getRegistryName() == null) return null;
         String ns = entry.getRegistryName().getNamespace();
-        // a mod's own version of one of the game's mobs under the game's name: not hosted
-        if ("minecraft".equals(ns) && org.kylebeep.legacyconnector.v1_12_2.bridge.Registries1122.isVanillaEntity(entry.getRegistryName().getPath())) return null;
         Class<?> cls = entry.getEntityClass();
         if (cls == null) return null;
+        // the game's own mobs are views; a mod's class under one of their names is hosted like any other, or its mobs would not be saved
+        if (cls.getName().startsWith("legacyconnector.") && "minecraft".equals(ns)
+                && org.kylebeep.legacyconnector.v1_12_2.bridge.Registries1122.isVanillaEntity(entry.getRegistryName().getPath())) return null;
         Info existing = BY_CLASS.get(cls);
         if (existing != null) return existing;
         if (!Entity.class.isAssignableFrom(cls) || EntityPlayer.class.isAssignableFrom(cls)) {
             LOG.warn("Not registering {} ({}): not a 1.12.2 entity class", entry.getRegistryName(), cls.getName());
+            return null;
+        }
+        if (LegacyRegistrar.refuses(BuiltInRegistries.ENTITY_TYPE)) {
+            // Forge 1.12 took entries until every mod had its FMLLoadCompleteEvent, then threw this
+            if (org.kylebeep.legacyconnector.core.LegacyLifecycle.loadingDone()) {
+                throw new IllegalStateException("The object " + entry + " (name " + entry.getRegistryName() + ") is being added too late.");
+            }
+            LegacyRegistrar.lateEntity(cls, UnitIds1122.modernModId(ns), entry.getRegistryName().toString());
             return null;
         }
         registerFallbacks();
@@ -162,7 +171,20 @@ public final class Hosts1122 {
         // indexed before the registry callbacks so the type's factory can already resolve its class
         BY_CLASS.put(cls, info);
         BY_TYPE.put(type, info);
-        LegacyRegistrar.register(BuiltInRegistries.ENTITY_TYPE, id, type);
+        boolean taken = false;
+        try {
+            LegacyRegistrar.register(BuiltInRegistries.ENTITY_TYPE, id, type);
+            taken = BuiltInRegistries.ENTITY_TYPE.getResourceKey(type).isPresent();
+        } finally {
+            if (!taken) { // a type the game does not know is saved under the registry's default name: minecraft:pig
+                BY_CLASS.remove(cls, info);
+                BY_TYPE.remove(type, info);
+            }
+        }
+        if (!taken) {
+            LegacyRegistrar.lateEntity(cls, id.getNamespace(), entry.getRegistryName().toString());
+            return null;
+        }
         // a world saved while a newer version of the mod had the first name (UnitIds1122)
         org.kylebeep.legacyconnector.core.MissingContent.alias(BuiltInRegistries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(Ids.modernModId(ns), second), id);
         String regName = entry.getRegistryName().getNamespace() + ":" + entry.getRegistryName().getPath();
@@ -188,7 +210,8 @@ public final class Hosts1122 {
     /**
      * A registry override (Forge 1.12's ForgeRegistry): {@code replacement} was registered under the name of {@code original}. The modern
      * entity type made for the original now creates the replacement's class, when both are hosted by the same kind of modern entity;
-     * otherwise the type keeps creating the original's class (the registry and legacy lookups still answer the replacement).
+     * otherwise the replacement gets a type of its own and the first one keeps creating the original's class (the registry and legacy lookups
+     * answer the replacement).
      */
     public static synchronized void adoptOverride(EntityEntry original, EntityEntry replacement) {
         Class<?> oc = original.getEntityClass(), rc = replacement.getEntityClass();
@@ -212,8 +235,9 @@ public final class Hosts1122 {
         }
         Kind kind = kindOf(rc);
         if (kind != info.kind()) {
-            LOG.warn("Registry override of entity {}: the modern type {} was made for a {} entity and {} is a {} one, so it keeps creating {}",
-                    replacement.getRegistryName(), info.id(), info.kind(), rc.getName(), kind, oc.getName());
+            Info own = register(replacement);
+            LOG.info("Registry override of entity {}: the modern type {} was made for a {} entity and keeps creating {}; {} is a {} one and has the type {}",
+                    replacement.getRegistryName(), info.id(), info.kind(), oc.getName(), rc.getName(), kind, own == null ? "no" : own.id());
             return;
         }
         Info next = new Info(rc, info.id(), info.type(), kind, info.translationKey(), info.fallbackName(), replacement.mcc$factory);
@@ -556,14 +580,11 @@ public final class Hosts1122 {
 
     private static final Set<String> LOGGED_TICK_FAILURES = ConcurrentHashMap.newKeySet();
 
-    /** Consecutive failing server ticks after which an entity is removed (it would otherwise be stuck broken). */
-    static final int MAX_FAILED_TICKS = 200;
-
     /**
-     * A legacy entity threw while ticking. Logged once per class, side and exception type; never removes anything on the client, and
-     * on the server only removes an entity that keeps failing.
+     * A legacy entity threw while ticking. Logged once per class, side and exception type; on the server one that keeps failing
+     * stands still, on a client it is tried on.
      *
-     * @return true when the entity should be removed
+     * @return true when the entity ticks no more in this session ({@link org.kylebeep.legacyconnector.core.StoppedTicks})
      */
     static boolean tickFailed(net.minecraft.world.entity.Entity host, Class<?> cls, Throwable t, int consecutive) {
         boolean client = host.level().isClientSide();
@@ -571,11 +592,7 @@ public final class Hosts1122 {
         if (LOGGED_TICK_FAILURES.add(cls.getName() + (client ? "@client:" : "@server:") + t.getClass().getName())) {
             LOG.error("1.12.2 entity {} failed while ticking on the {} (logged once)", cls.getName(), client ? "client" : "server", t);
         }
-        if (!client && consecutive >= MAX_FAILED_TICKS) {
-            LOG.warn("Removing {} at {}: it failed {} ticks in a row", cls.getName(), host.blockPosition().toShortString(), consecutive);
-            return true;
-        }
-        return false;
+        return !client && org.kylebeep.legacyconnector.core.StoppedTicks.failed(host, cls, t, consecutive);
     }
 
     // ------------------------------------------------------------------ spawn placements

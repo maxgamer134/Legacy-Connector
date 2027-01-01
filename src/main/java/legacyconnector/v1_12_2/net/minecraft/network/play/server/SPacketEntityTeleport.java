@@ -93,9 +93,9 @@ public class SPacketEntityTeleport implements Packet<INetHandlerPlayClient> {
         buf.writeBoolean(onGround);
     }
 
-    /** Handled by the modern client as the modern packet. */
     @Override
     public void processPacket(INetHandlerPlayClient handler) {
+        handler.handleEntityTeleport(this);
     }
 
     @Override

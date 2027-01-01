@@ -36,8 +36,8 @@ public final class Forward164 {
     /** Forge 1.5.2/1.6.4 {@code MinecraftForge.getBlockHarvestLevel(block, metadata, toolClass)}: the level the block asks of that tool class, -1 when it takes another tool. */
     public static int getBlockHarvestLevel(legacyconnector.v1_7_10.net.minecraft.block.Block block, int metadata, String toolClass) {
         if (block == null) return -1;
-        String tool = block.getHarvestTool(metadata);
-        return tool != null && tool.equals(toolClass) ? block.getHarvestLevel(metadata) : -1;
+        Integer level = org.kylebeep.legacyconnector.v1_6_4.bridge.OldToolTables.PACKAGED.level(block, metadata, toolClass);
+        return level == null ? -1 : level;
     }
 
     /** 1.6.4 {@code repository.setRepositoryEntries(entry...)}: the active resource packs (1.7.10 takes a list). */

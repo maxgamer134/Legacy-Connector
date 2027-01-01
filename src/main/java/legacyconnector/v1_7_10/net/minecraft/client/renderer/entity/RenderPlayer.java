@@ -93,10 +93,22 @@ public class RenderPlayer extends RendererLivingEntity {
         }
         if (net.minecraft.client.Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(modern)
                 instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer renderer) {
-            renderer.renderRightHand(pose, org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.buffers(),
-                    org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.light(), modern);
+            boolean before = mcc$drawingGameArm;
+            mcc$drawingGameArm = true;
+            try {
+                renderer.renderRightHand(pose, org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.buffers(),
+                        org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.light(), modern);
+            } finally {
+                mcc$drawingGameArm = before;
+            }
         }
     }
+
+    /**
+     * Set while a legacy renderer's own arm is the game's: the event that drawing posts must not hand the arm to the registered
+     * renderer again (1.7.10's renderFirstPersonArm drew it, once). Render thread only.
+     */
+    public static boolean mcc$drawingGameArm;
 
     /** Name tag with a scoreboard line under it: 1.7.10's overload for players (the one mods override). */
     protected void renderOffsetLivingLabel(legacyconnector.v1_7_10.net.minecraft.client.entity.AbstractClientPlayer player, double x, double y, double z,
@@ -269,7 +281,8 @@ public class RenderPlayer extends RendererLivingEntity {
 
     /** The ears of the player deadmau5, turned with the head: two copies of the model's ear. */
     void mcc$renderEars(legacyconnector.v1_7_10.net.minecraft.client.entity.AbstractClientPlayer player, float partialTicks) {
-        if (modelBipedMain == null || org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.pose() == null) return;
+        // no matrix is needed: a mod may ask its renderer between two frames, and the model's own steps are asked then too
+        if (modelBipedMain == null) return;
         bindTexture(player.getLocationSkin());
         float yaw = EntityPlayer.mcc$get$prevRotationYaw(player) + (EntityPlayer.mcc$get$rotationYaw(player) - EntityPlayer.mcc$get$prevRotationYaw(player)) * partialTicks
                 - (EntityPlayer.mcc$get$prevRenderYawOffset(player)
@@ -305,9 +318,15 @@ public class RenderPlayer extends RendererLivingEntity {
      * the modern xCloak/yCloak/zCloak), swung by walking (camera bob) and by sneaking. Not drawn for an invisible player or one who hides it.
      */
     void mcc$renderCape(legacyconnector.v1_7_10.net.minecraft.client.entity.AbstractClientPlayer player, float partialTicks) {
-        if (modelBipedMain == null || org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.pose() == null) return;
+        if (modelBipedMain == null) return;
         if (!player.hasCape() || player.isInvisible() || player.getHideCape()) return;
         bindTexture(player.getLocationCape());
+        mcc$drawCape(player, partialTicks);
+    }
+
+    /** The cape alone, with the texture that is bound. */
+    public void mcc$drawCape(EntityPlayer player, float partialTicks) {
+        if (modelBipedMain == null) return;
         org.kylebeep.legacyconnector.v1_7_10.client.RenderContext.push();
         try {
             float pt = partialTicks;

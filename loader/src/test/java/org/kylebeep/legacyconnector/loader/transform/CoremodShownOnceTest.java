@@ -206,6 +206,34 @@ class CoremodShownOnceTest {
         assertEquals(List.of("world", "added"), changes.getFirst().after().fields.stream().map(f -> f.name).toList());
     }
 
+    /** The old game's sound library is not in its jar: the stand-in the game runs is shown under the library's name. */
+    @Test
+    void aClassOfTheSoundLibraryIsShown(@TempDir(cleanup = CleanupMode.NEVER) Path dir) throws Exception {
+        String config = "paulscode/sound/SoundSystemConfig", standIn = LegacyVersion.V1_12_2.shimPrefix() + config, shown = config.replace('/', '.');
+        ClassNode c = new ClassNode();
+        new ClassReader(transformer()).accept(c, 0);
+        for (var m : c.methods) for (var i : m.instructions) if (i instanceof org.objectweb.asm.tree.LdcInsnNode l && "qa".equals(l.cst)) l.cst = shown;
+        ClassWriter patches = new ClassWriter(0);
+        c.accept(patches);
+        ClassWriter w = type(standIn, null);
+        w.visitField(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC, "self", "L" + standIn + ";", null, null).visitEnd();
+        w.visitEnd();
+        Path file = dir.resolve("runtime").resolve(standIn + ".class");
+        Files.createDirectories(file.getParent());
+        Files.write(file, w.toByteArray());
+        var transformers = load(dir, patches.toByteArray());
+        System.clearProperty(ASKED);
+        var classes = new java.util.HashMap<String, org.kylebeep.legacyconnector.loader.shim.ClassInfo>();
+        for (String name : new String[] {standIn, LegacyVersion.V1_7_10.shimPrefix() + config, LegacyVersion.V1_12_2.shimPrefix() + "org/lwjgl/Sys"}) {
+            classes.put(name, new org.kylebeep.legacyconnector.loader.shim.ClassInfo(name, "java/lang/Object", List.of(), Opcodes.ACC_PUBLIC));
+        }
+        var changes = CoremodHookScan.libraryChanges(transformers, new org.kylebeep.legacyconnector.loader.shim.ShimIndex(classes), oldClasses(), "1.12.2");
+        assertEquals(shown, System.clearProperty(ASKED).strip(), "shown once, and nothing else");
+        assertEquals(List.of(config), changes.stream().map(CoremodHookScan.Change::className).toList());
+        assertEquals("L" + config + ";", changes.getFirst().before().fields.getFirst().desc);
+        assertEquals(List.of("self", "added"), changes.getFirst().after().fields.stream().map(f -> f.name).toList());
+    }
+
     @Test
     void aTransformerReadsMinecraftsClassesUnderTheirObfuscatedNames(@TempDir(cleanup = CleanupMode.NEVER) Path dir) throws Exception {
         var transformers = load(dir, reader());

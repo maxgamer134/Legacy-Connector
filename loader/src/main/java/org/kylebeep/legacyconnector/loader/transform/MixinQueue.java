@@ -53,9 +53,16 @@ public final class MixinQueue {
             "org/spongepowered/asm/service/IMixinService", SELF + "$Service",
             "org/spongepowered/asm/service/IClassBytecodeProvider", SELF + "$Service");
 
-    /** {@code off}: configs whose conditions do not hold; {@code refused}: config to the mixins (as the config lists them) its plugin does not apply. */
-    public record Decisions(Set<String> off, Map<String, Set<String>> refused, List<String> notes) {
+    /**
+     * {@code off}: configs whose conditions do not hold; {@code refused}: config to the mixins (as the config lists them) its plugin does not apply;
+     * {@code listed}: config to the mixins the mod's code adds to it ({@link LateMixinLists1710}).
+     */
+    public record Decisions(Set<String> off, Map<String, Set<String>> refused, List<String> notes, Map<String, Set<String>> listed) {
         static final Decisions NONE = new Decisions(Set.of(), Map.of(), List.of());
+
+        Decisions(Set<String> off, Map<String, Set<String>> refused, List<String> notes) {
+            this(off, refused, notes, Map.of());
+        }
     }
 
     /** What the coremods' answers are about at the moment; one jar is asked at a time. */

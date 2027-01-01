@@ -41,6 +41,9 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
 
+      - name: Pinned downloads
+        uses: ./.github/actions/pinned-downloads
+
       - name: Run focused preflight analyzer tests
         run: |
           chmod +x ./gradlew

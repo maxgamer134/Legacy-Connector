@@ -22,6 +22,11 @@ public interface INetworkManager {
 
     java.net.SocketAddress getSocketAddress();
 
+    /** Up to 1.2.5 this was a class, and mods read its {@code remoteSocketAddress} field, found by its type (Rei's Minimap). */
+    static java.net.SocketAddress mcc$get$remoteSocketAddress(INetworkManager manager) {
+        return manager.getSocketAddress();
+    }
+
     void serverShutdown();
 
     int packetSize();

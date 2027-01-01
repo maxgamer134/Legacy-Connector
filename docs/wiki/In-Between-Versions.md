@@ -90,7 +90,9 @@ The figure for 1.2.5 is that of its larger archive corpus ([Legacy 1.2.5 corpus]
 Forge's file list has builds for 1.13.2, 1.14.2, 1.14.3 and 1.14.4, and none for 1.13, 1.13.1, 1.14 and 1.14.1. A jar that names one of these four was
 built against a neighbouring release or is not a Forge mod.
 
-Minecraft 1.20.2 and later releases before 1.21.1 are not covered.
+Mods made only for Minecraft 1.20.2 to 1.20.6 (Forge or NeoForge) are translated with a step of their own (alpha): put them into `mods/1.20.2/` to
+`mods/1.20.6/`, or into `mods/`. Many mods that use networking do not fit yet, and none of this has been run in a game
+([1.20.2 to 1.20.6](Legacy-1.20.2-to-1.20.6-Estimate.md)).
 
 ### What does not fit among the 1.18 and 1.18.1 mods
 

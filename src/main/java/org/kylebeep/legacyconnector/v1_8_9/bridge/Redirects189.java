@@ -244,12 +244,27 @@ public final class Redirects189 {
         ((World) world).playBroadcastSound(levelEvent(type), pos, data);
     }
 
-    /** {@code EntityPlayer.playSound(name, volume, pitch)} (1.8 took a string). */
+    /** {@code Entity.playSound(name, volume, pitch)} (1.8 took a string). */
     public static void playSound(Object receiver, String name, float volume, float pitch) {
         Entity entity = (Entity) receiver;
-        SoundEvent event = sound(name);
-        if (event == null || entity == null || entity.mcc$world() == null) return;
-        entity.mcc$world().playSound((EntityPlayer) null, entity.mcc$x(), entity.mcc$y(), entity.mcc$z(), event, SoundCategory.NEUTRAL, volume, pitch);
+        if (entity == null || entity.mcc$world() == null) return;
+        boolean own = entity.mcc$modern() instanceof net.minecraft.world.entity.player.Player player && player.isLocalPlayer();
+        playSound(entity.mcc$world(), entity, own, name, volume, pitch);
+    }
+
+    /**
+     * An entity's sound was for everybody near, unless it was silent; a player's for everybody near but the player, whose own client ({@code own}) played it
+     * itself: a mod that calls it on the client alone is heard there.
+     */
+    static void playSound(World world, Entity entity, boolean own, String name, float volume, float pitch) {
+        if (own) {
+            SoundEvent event = sound(name);
+            if (event != null) world.playSound(entity.mcc$x(), entity.mcc$y(), entity.mcc$z(), event, entity.getSoundCategory(), volume, pitch, false);
+        } else if (entity instanceof EntityPlayer player) {
+            world.playSoundToNearExcept(player, name, volume, pitch);
+        } else if (!entity.isSilent()) {
+            playSoundAtEntity(world, entity, name, volume, pitch);
+        }
     }
 
     // ------------------------------------------------------------------ hands and equipment

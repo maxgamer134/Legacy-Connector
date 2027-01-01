@@ -47,6 +47,7 @@ public class EventBus implements IEventExceptionHandler {
 
     private final ReflectiveEventBus delegate;
     private final int busID;
+    private IEventExceptionHandler exceptionHandler;
     /** Forge's map of the registered objects' mods, by the object (weak on both sides, as there); mods that add listeners themselves enter theirs. */
     private final java.util.Map<Object, legacyconnector.v1_7_10.cpw.mods.fml.common.ModContainer> listenerOwners =
             new com.google.common.collect.MapMaker().weakKeys().weakValues().makeMap();
@@ -57,6 +58,8 @@ public class EventBus implements IEventExceptionHandler {
 
     public EventBus(String name) {
         delegate = new ReflectiveEventBus(name, ADAPTER);
+        exceptionHandler = this;
+        delegate.onFailure(this::mcc$failed);
         busID = switch (name) {
             case "1.7.10-fml" -> 0;
             case "1.7.10-forge" -> 1;
@@ -66,6 +69,37 @@ public class EventBus implements IEventExceptionHandler {
         };
         mcc$registered = new org.kylebeep.legacyconnector.core.event.ForgeListenersMap<>(delegate, this::mcc$entry);
         BY_ID.put(busID, this);
+    }
+
+    /** A bus whose listeners' failures go to {@code handler}, then to the poster. */
+    public EventBus(IEventExceptionHandler handler) {
+        this();
+        com.google.common.base.Preconditions.checkArgument(handler != null, "EventBus exception handler can not be null");
+        exceptionHandler = handler;
+    }
+
+    /**
+     * A listener failed. A mod's own handler is told, and the failure thrown on, as in Forge. Forge did that on every bus, which ended the game;
+     * on a bus without a handler of its own the layer writes the failure to the log and goes on with the next listener (one old mod must not
+     * take the game down).
+     */
+    private void mcc$failed(Object event, java.util.List<ReflectiveEventBus.ListenerView> reached, int index, Throwable failure) {
+        IEventExceptionHandler handler = exceptionHandler;
+        if (handler == this && !mcc$handlesFailures()) return;
+        handler.handleException(this, (Event) event, ListenerList.mcc$listeners(this, reached), ListenerList.mcc$indexIn(reached, index), failure);
+        com.google.common.base.Throwables.throwIfUnchecked(failure);
+        throw new RuntimeException(failure);
+    }
+
+    /** Whether this is a mod's subclass with a {@link #handleException} of its own. */
+    private boolean mcc$handlesFailures() {
+        if (getClass() == EventBus.class) return false;
+        try {
+            return org.kylebeep.legacyconnector.util.Declared.publicOwner(getClass(), "handleException", EventBus.class, Event.class, IEventListener[].class,
+                    int.class, Throwable.class) != EventBus.class;
+        } catch (NoSuchMethodException e) {
+            return false;
+        }
     }
 
     /**
@@ -121,10 +155,13 @@ public class EventBus implements IEventExceptionHandler {
         return delegate.post(event);
     }
 
-    /** Handler failures are caught and logged by the bus itself; this is the hook Forge called for them. */
+    /** Forge's own handler: writes the failure and the listeners to the log. */
     @Override
     public void handleException(EventBus bus, Event event, IEventListener[] listeners, int index, Throwable throwable) {
-        org.slf4j.LoggerFactory.getLogger("LegacyConnector/EventBus").error("Exception caught during firing event {}", event, throwable);
+        var log = org.slf4j.LoggerFactory.getLogger("LegacyConnector/EventBus");
+        log.error("Exception caught during firing event {}:", event, throwable);
+        log.error("Index: {} Listeners:", index);
+        for (int i = 0; i < listeners.length; i++) log.error("{}: {}", i, listeners[i]);
     }
 
     /** Bridge helper: a server or world tick; a handler whose mod is generating a chunk at the moment runs a little later. */

@@ -48,4 +48,22 @@ class OwnTarget1122Test {
         assertEquals(45, host.lerpTargetYRot(), 1.0E-6);
         assertEquals(10, host.lerpTargetX(), 1.0E-6);
     }
+
+    /** A packet that only turns an entity: the old client went on to the server's last place, wherever the entity was drawn. */
+    @Test
+    void aTurnGoesOnToTheServersPlace() throws ReflectiveOperationException {
+        var host = HostedMob1122.host(HostedMob1122.of(OwnTarget1122.Noting.class));
+        org.kylebeep.legacyconnector.Allocated.set(host, net.minecraft.world.entity.Entity.class, "packetPositionCodec",
+                new net.minecraft.network.protocol.game.VecDeltaCodec());
+        host.syncPacketPositionCodec(12, 65, 7);
+        for (var axis : net.minecraft.core.Direction.Axis.values()) {
+            assertEquals(axis.choose(12, 65, 7), org.kylebeep.legacyconnector.core.ToldPlaces.told(host, axis, 3), 1.0E-6, axis.getName());
+        }
+        // steered by the player here: the packet moves nothing, but the next one counts from the place it told
+        org.kylebeep.legacyconnector.core.ToldPlaces.whileSteered(host, new net.minecraft.network.protocol.game.ClientboundMoveEntityPacket.Pos(
+                1, (short) 4096, (short) 0, (short) -2048, false));
+        assertEquals(new net.minecraft.world.phys.Vec3(13, 65, 6.5), host.getPositionCodec().getBase());
+        assertEquals(3, org.kylebeep.legacyconnector.core.ToldPlaces.told(
+                org.kylebeep.legacyconnector.Allocated.of(net.minecraft.world.entity.animal.Pig.class), net.minecraft.core.Direction.Axis.X, 3), "the game's own keep theirs");
+    }
 }

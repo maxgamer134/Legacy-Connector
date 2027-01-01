@@ -297,7 +297,7 @@ public final class Jei1122Bridge extends Jei1122Host implements mezz.jei.api.IMo
         var factory = registration.getVanillaRecipeFactory();
         Map<RecipeType<?>, List<Object>> all = new java.util.LinkedHashMap<>();
         for (String uid : VanillaPages.BEFORE_MODS) {
-            for (Object o : recipesOf(uid)) {
+            for (Object o : addedRecipes(uid)) {
                 var made = vanillaOf(factory, o, uid);
                 if (made != null) all.computeIfAbsent(made.getKey(), k -> new ArrayList<>()).add(made.getValue());
             }

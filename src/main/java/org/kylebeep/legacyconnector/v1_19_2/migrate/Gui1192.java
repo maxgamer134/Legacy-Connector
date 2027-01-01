@@ -925,6 +925,15 @@ public final class Gui1192 {
         return pose(event.getGraphics());
     }
 
+    /** {@code CustomizeGuiOverlayEvent.Chat.getPosY()}: up to 1.19.2 the chat was posted 48 above the bottom edge, 1.21.1 posts the same place as 40. */
+    public static int chatPosY(net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent.Chat event) {
+        return event.getPosY() - 8;
+    }
+
+    public static void setChatPosY(net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent.Chat event, int y) {
+        event.setPosY(y + 8);
+    }
+
     public static PoseStack overlayPose(net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent event) {
         return pose(event.getGuiGraphics());
     }

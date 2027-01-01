@@ -496,7 +496,7 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
 
     /**
      * The folder all classes of the archive sit in although their own names do not say so ("minecraft/mod_X.class" declares the class {@code mod_X}), or null: such a class can never be
-     * loaded from where it lies. A normal jar is left after its first class; classes in several folders (a client and a server build side by side) are not decided here.
+     * loaded from where it lies. A normal jar is left after its first class; classes in several folders (a client and a server build side by side) are {@link TwoBuildArchive}'s.
      */
     private static String classFolder(ZipFile zip) throws IOException {
         String root = null;
@@ -586,6 +586,7 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
             Mc1161Jars.configure(LibraryBridges.readConfig(modsDir));
             Mc1144Jars.configure(LibraryBridges.readConfig(modsDir));
             Mc1132Jars.configure(LibraryBridges.readConfig(modsDir));
+            Mc120xJars.configure(LibraryBridges.readConfig(modsDir));
             org.kylebeep.legacyconnector.loader.fabric.FabricSource.upgradeConfig(modsDir.resolveSibling("config").resolve("legacyconnector.properties"));
             org.kylebeep.legacyconnector.loader.fabric.FabricLane.configure(LibraryBridges.readConfig(modsDir));
             // addons' class patches (loader API LegacyClassPatcher): read before any jar is translated, part of each patched jar's cache key
@@ -661,6 +662,7 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
                             }
                             Map<String, String> otherBuilds = new LinkedHashMap<>();
                             List<Path> bundled = bundledMods(p, unpackRoot, currentSide, otherBuilds);
+                            if (bundled.isEmpty()) bundled = TwoBuildArchive.split(p, unpackRoot);
                             if (!bundled.isEmpty()) {
                                 // a distribution archive that only wraps mod archives: each inner mod is its own legacy jar, the outer file is named as its source
                                 String resources = resourcesNote(p);
@@ -795,7 +797,7 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
                                 continue;
                             }
                             if (jar != null && jar.version != null && dir.equals(modsDir) && autoSortMods(modsDir)) {
-                                Path moved = moveIntoVersionFolder(p, modsDir, jar.sourceVersion != null ? jar.sourceVersion : jar.version);
+                                Path moved = moveIntoVersionFolder(p, modsDir, jar.madeFor());
                                 if (moved != null) {
                                     movedHere.add(moved);
                                     if (jar.path != null && jar.path.equals(p)) jar.path = moved;
@@ -892,6 +894,8 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
                 }
                 return;
             }
+            // old mods print, and report errors with printStackTrace: into latest.log, as under FML
+            org.kylebeep.legacyconnector.loader.transform.LegacyStdout.install();
             // active() first (it records the native mods), then the relocation before duplicates are resolved: a 1.12.2 Tinkers beside
             // Tinkers 1.7.10 is an API library, not a second copy loaded side by side
             List<LibraryBridges.Bridge> bridges = LibraryBridges.withoutOutgrown(legacy, LibraryBridges.active(modsDir), (host, c) -> index.contains(host.shimPrefix() + c));
@@ -1202,7 +1206,7 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
                     // Coremods' hooks in Minecraft's own classes: listed once per translation for the run time (CoremodSites)
                     Set<String> versions = new java.util.TreeSet<>();
                     for (LegacyJar j : loading) {
-                        if (j.coreModClass != null && !j.coreModClass.isBlank() && org.kylebeep.legacyconnector.loader.transform.LegacyCoreModTransformers.supports(j.version)
+                        if (j.changesClasses() && org.kylebeep.legacyconnector.loader.transform.LegacyCoreModTransformers.supports(j.version)
                                 && org.kylebeep.legacyconnector.loader.transform.LegacyCoreModTransformers.apiFor(j.version) == api) versions.add(j.version.id());
                     }
                     for (String mc : versions) beginLists(listsOf, mc);
@@ -1234,6 +1238,11 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
             transformer.installedMods(loading.stream().flatMap(j -> j.mods.stream()).toList());
             transformer.mixinDecisions((jar, mods) -> {
                 synchronized (coremods) {
+                    if (jar.version == LegacyVersion.V1_7_10) {
+                        var lists = coremodsFor.apply(LegacyVersion.V1_7_10).lateMixins();
+                        return lists == null ? null : lists.decide(jar.existing(), jar.coreModClass,
+                                loading.stream().filter(j -> j.version == LegacyVersion.V1_7_10 && j.coreModClass != null).map(j -> j.coreModClass.trim()).toList(), mods, side);
+                    }
                     var transformers = coremodsFor.apply(LegacyVersion.V1_12_2);
                     return transformers == null || transformers.mixinQueue() == null ? null : transformers.mixinQueue().decide(jar.existing(), mods);
                 }
@@ -1384,7 +1393,7 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
             if (!"false".equalsIgnoreCase(LoaderFlags.TRANSLATION_DEPS.get())) for (LegacyVersion v : fullSet.keySet()) {
                 if (!org.kylebeep.legacyconnector.loader.transform.SetAnswersHosted.covers(v)) continue;
                 // what coremods of an older version add to a class both versions link to counts for this one too, from when they are loaded on (CoremodAdditionMixins)
-                if (loading.stream().anyMatch(j -> j.coreModClass != null && !j.coreModClass.isBlank() && j.version != null && j.version != v && j.version.linkPrefix().equals(v.linkPrefix()))) continue;
+                if (loading.stream().anyMatch(j -> j.changesClasses() && j.version != null && j.version != v && j.version.linkPrefix().equals(v.linkPrefix()))) continue;
                 PER_JAR.add(v);
                 modSet.put(v, hostedKey);
             }
@@ -1482,7 +1491,7 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
             // sets translated while an original jar for the coremod scan was missing: when it is there now, all their jars are translated again, as what the
             // scan finds is in each of them
             Set<String> withCoremods = new HashSet<>();
-            for (LegacyJar j : loading) if (j.coreModClass != null && !j.coreModClass.isBlank()) withCoremods.add(j.version.id());
+            for (LegacyJar j : loading) if (j.changesClasses()) withCoremods.add(j.version.id());
             Set<String> scanAgain = scanNotes.retry(withCoremods, org.kylebeep.legacyconnector.loader.transform.CoremodScanNotes.missingNow(gameDir, LibraryBridges.readConfig(modsDir)));
             if (!scanAgain.isEmpty()) {
                 LOG.info("Legacy Connector: the original jars legacy coremods are shown are there now; the {} mods are translated again to add their hooks", scanAgain);
@@ -1536,7 +1545,7 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
             translatedThisLaunch = uncached > 0;
             // every translation of this set is there, but the lists beside them are not its own: a start with another set wrote them and was broken off
             for (LegacyJar jar : loading) {
-                if (jar.coreModClass == null || jar.coreModClass.isBlank() || !org.kylebeep.legacyconnector.loader.transform.LegacyCoreModTransformers.supports(jar.version)
+                if (!jar.changesClasses() || !org.kylebeep.legacyconnector.loader.transform.LegacyCoreModTransformers.supports(jar.version)
                         || listsOf.current(jar.version.id())) continue;
                 LegacyVersion api = org.kylebeep.legacyconnector.loader.transform.LegacyCoreModTransformers.apiFor(jar.version);
                 if (coremodsReady.containsKey(api)) continue;
@@ -2364,7 +2373,7 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
     private static Map<LegacyVersion, byte[]> withOtherCoremodInputs(Map<LegacyVersion, byte[]> local, List<LegacyJar> loading, boolean crossCalls) {
         Set<LegacyVersion> activeApis = java.util.EnumSet.noneOf(LegacyVersion.class);
         for (LegacyJar jar : loading) {
-            if (jar.coreModClass != null && !jar.coreModClass.isBlank() && LegacyCoreModTransformers.supports(jar.version)) {
+            if (jar.changesClasses() && LegacyCoreModTransformers.supports(jar.version)) {
                 activeApis.add(LegacyCoreModTransformers.apiFor(jar.version));
             }
         }
@@ -2505,7 +2514,7 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
                     jos.closeEntry();
                 }
             }
-            Files.move(tmp, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            FileReplace.replace(tmp, target);
             LOG.info("Legacy Connector: synthesized {} legacy {} API classes the shim does not implement yet ({} helpers) in {} ms",
                     classes.size(), version.id(), demand.helperCount(), (System.nanoTime() - start) / 1_000_000);
             return target;
@@ -2535,7 +2544,7 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
     }
 
     /** "CLIENT" or "SERVER". Dist is read reflectively: its class is not on the loader's compile classpath. */
-    private static String side() {
+    static String side() {
         try {
             Object dist = net.neoforged.fml.loading.FMLLoader.class.getMethod("getDist").invoke(null);
             return String.valueOf(dist).equals("CLIENT") ? "CLIENT" : "SERVER";
@@ -2686,6 +2695,7 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
                 modsDir.resolve(Mc1165Jars.FOLDER), modsDir.resolve(Mc1171Jars.FOLDER), modsDir.resolve(Mc1182Jars.FOLDER),
                 modsDir.resolve(Mc1192Jars.FOLDER), modsDir.resolve("1.20.1"), modsDir.resolve(BetaJars.FOLDER), modsDir.resolve(Mc125Jars.FOLDER),
                 modsDir.resolve(Mc132Jars.FOLDER), modsDir.resolve(McEarlyJars.Era.V1_1.folder), modsDir.resolve(McEarlyJars.Era.V1_0.folder)));
+        for (String release : Mc120xJars.RELEASES) folders.add(modsDir.resolve(release));
         // the other releases last: a file of the same name in a line's own folder is the one used
         for (String release : RELEASES) if (!folders.contains(modsDir.resolve(release))) folders.add(modsDir.resolve(release));
         return List.copyOf(folders);
@@ -2711,21 +2721,21 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
      * mods folder that mixes versions makes bug reports hard to read). Returns the new path, or null when it stayed where it is (a file of that
      * name is already in the folder, or the move failed): it is then loaded from where it is.
      */
-    private static Path moveIntoVersionFolder(Path jar, Path modsDir, LegacyVersion version) {
-        if (!VERSION_FOLDERS.contains(version.id())) return null;
+    private static Path moveIntoVersionFolder(Path jar, Path modsDir, String version) {
+        if (!VERSION_FOLDERS.contains(version)) return null;
         try {
-            Path dir = modsDir.resolve(version.id());
+            Path dir = modsDir.resolve(version);
             Path target = dir.resolve(jar.getFileName());
             if (Files.exists(target)) {
-                LOG.warn("Legacy Connector: {} is also in mods/{}/; the copy in mods/ is left where it is (delete one of them).", jar.getFileName(), version.id());
+                LOG.warn("Legacy Connector: {} is also in mods/{}/; the copy in mods/ is left where it is (delete one of them).", jar.getFileName(), version);
                 return null;
             }
             Files.createDirectories(dir);
             Files.move(jar, target);
-            LOG.info("Legacy Connector: moved {} (a Minecraft {} mod) into mods/{}/ (legacy.autoSortMods=false turns this off)", jar.getFileName(), version.id(), version.id());
+            LOG.info("Legacy Connector: moved {} (a Minecraft {} mod) into mods/{}/ (legacy.autoSortMods=false turns this off)", jar.getFileName(), version, version);
             return target;
         } catch (IOException | RuntimeException e) {
-            LOG.warn("Legacy Connector: could not move {} into mods/{}/ ({}); it is loaded from where it is. Move it there yourself.", jar.getFileName(), version.id(), e.toString());
+            LOG.warn("Legacy Connector: could not move {} into mods/{}/ ({}); it is loaded from where it is. Move it there yourself.", jar.getFileName(), version, e.toString());
             return null;
         }
     }
@@ -2894,8 +2904,7 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
 
     /** The Minecraft version the jar was made for. */
     private static String madeFor(LegacyJar jar) {
-        LegacyVersion made = jar.sourceVersion != null ? jar.sourceVersion : jar.version;
-        return made == null ? "" : made.id();
+        return jar.version == null && jar.sourceVersion == null ? "" : jar.madeFor();
     }
 
     /** The version the jar gives the mod, the manifest's when the mod leaves it to the jar ({@code ${file.jarVersion}}). */
@@ -3102,7 +3111,7 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
     static List<Path> liveCoremodLists(Map<String, Path> coremodHooks, List<LegacyJar> loading) {
         Set<String> versions = new HashSet<>();
         for (LegacyJar j : loading) {
-            if (j.coreModClass != null && !j.coreModClass.isBlank() && org.kylebeep.legacyconnector.loader.transform.LegacyCoreModTransformers.supports(j.version)) {
+            if (j.changesClasses() && org.kylebeep.legacyconnector.loader.transform.LegacyCoreModTransformers.supports(j.version)) {
                 versions.add(j.version.id());
             }
         }
@@ -3120,7 +3129,7 @@ public final class LegacyModLocator implements IModFileCandidateLocator {
      * which the entry's key holds, so every coremod jar of the set carries the same copy.
      */
     static Map<String, Path> sharedCoremodParts(LegacyJar jar, Map<String, Path> coremodHooks, Path out) {
-        if (jar.coreModClass == null || jar.coreModClass.isBlank()
+        if (!jar.changesClasses()
                 || !org.kylebeep.legacyconnector.loader.transform.LegacyCoreModTransformers.supports(jar.version)) return new LinkedHashMap<>();
         Path hooks = coremodHooks.get(jar.version.id());
         if (hooks == null) return new LinkedHashMap<>();

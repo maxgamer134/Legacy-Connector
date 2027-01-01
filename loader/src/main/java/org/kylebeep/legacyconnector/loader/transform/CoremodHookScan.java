@@ -158,12 +158,13 @@ public final class CoremodHookScan {
 
     /**
      * Forge's own classes with a place in the run time ({@code CoremodSites1122.SPLASH_COLOUR}, {@code CoremodSitesEdits.Client.GUI_FACTORY},
-     * {@code MOD_LIST}), or whose methods the run time calls where the old game did
+     * {@code MOD_LIST}, {@code CoremodSitesR8A1122.HAND_REEQUIP}), or whose methods the run time calls where the old game did
      * ({@code TerrainGen}: {@link CoremodMethodEnds} copies code at the start and the returns into the shim's). Nothing else is taken from them: their shim
      * classes keep their methods.
      */
     private static final Map<String, List<String>> FORGE_CLASSES = Map.of("1.12.2", List.of("net/minecraftforge/fml/client/SplashProgress",
-            "net/minecraftforge/event/terraingen/TerrainGen"),
+            "net/minecraftforge/event/terraingen/TerrainGen",
+            "net/minecraftforge/client/ForgeHooksClient"),
             "1.7.10", List.of("net/minecraftforge/event/terraingen/TerrainGen", "cpw/mods/fml/client/FMLClientHandler", "cpw/mods/fml/client/GuiModList"));
 
     /**
@@ -174,6 +175,36 @@ public final class CoremodHookScan {
         Map<String, byte[]> own = new java.util.LinkedHashMap<>();
         for (String name : FORGE_CLASSES.getOrDefault(mc, List.of())) {
             byte[] bytes = forge.forgeClass(name);
+            if (bytes != null) own.put(name, bytes);
+        }
+        return own.isEmpty() ? List.of() : changes(transformers, old, own, mc, name -> {});
+    }
+
+    /** The libraries of the old game the shim has classes for: LaunchWrapper offered those to the transformers too (LWJGL's and the loggers' it did not). */
+    private static final List<String> LIBRARIES = List.of("paulscode/sound/");
+
+    /** Whether {@code name} (legacy, internal) is a class of those libraries: what the transformers were shown is then the very class the run time has. */
+    static boolean ofLibrary(String name) {
+        return LIBRARIES.stream().anyMatch(name::startsWith);
+    }
+
+    /**
+     * What the transformers change in the stand-ins of the old game's libraries. The stand-in itself is shown, not the library's class: code at the start and
+     * the returns of a method is taken as for {@link #forgeChanges}, and a method changed inside as a whole ({@link CoremodInPlaceSwaps#changedInside}).
+     */
+    static List<Change> libraryChanges(LegacyCoreModTransformers transformers, org.kylebeep.legacyconnector.loader.shim.ShimIndex shim, OldClasses old, String mc) {
+        String prefix = null;
+        for (var v : List.of(org.kylebeep.legacyconnector.loader.LegacyVersion.V1_7_10, org.kylebeep.legacyconnector.loader.LegacyVersion.V1_12_2)) if (v.id().equals(mc)) prefix = v.shimPrefix();
+        if (shim == null || prefix == null) return List.of();
+        java.util.Set<String> names = new java.util.TreeSet<>();
+        for (var c : shim.all()) {
+            if (!c.name.startsWith(prefix)) continue;
+            String name = c.name.substring(prefix.length());
+            if (ofLibrary(name)) names.add(name);
+        }
+        Map<String, byte[]> own = new java.util.LinkedHashMap<>();
+        for (String name : names) {
+            byte[] bytes = transformers.standIn(name);
             if (bytes != null) own.put(name, bytes);
         }
         return own.isEmpty() ? List.of() : changes(transformers, old, own, mc, name -> {});
@@ -205,7 +236,8 @@ public final class CoremodHookScan {
             long start = System.nanoTime();
             transformers.statics().begin();
             OldClasses old = oldClasses(vanillaJar, mc, forge);
-            List<Change> changes = changes(transformers, old, mc, name -> {}), ofForge = forgeChanges(transformers, forge, old, mc);
+            List<Change> changes = changes(transformers, old, mc, name -> {}), ofForge = new ArrayList<>(forgeChanges(transformers, forge, old, mc));
+            ofForge.addAll(libraryChanges(transformers, CoremodInPlaceSwaps.shim(), old, mc));
             transformers.statics().write(file.resolveSibling(file.getFileName().toString().replace("coremod-hooks-", "coremod-state-")));
             // a method a coremod replaced and the shim class declares is swapped in place (CoremodInPlaceSwaps): its hooks would run the dispatch twice at
             // the places keyed by that method, so they are keyed apart (only a place outside the shim method asks for them)

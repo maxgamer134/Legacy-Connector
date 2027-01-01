@@ -19,7 +19,8 @@ public final class FoundryFluids1122 {
     private FoundryFluids1122() {}
 
     public static void bind() {
-        String nativeId = NativeTinkers.id();
+        boolean classic = NativeTinkers.classic();
+        String nativeId = NativeTinkers.target();
         if (nativeId == null) return;
         try {
             Class<?> holders = Class.forName("legacyconnector_relocated.sbs_1_12_2.slimeknights.tconstruct.shared.TinkerFluids",
@@ -29,6 +30,12 @@ public final class FoundryFluids1122 {
                 if (!field.getType().getSimpleName().equals("FluidMolten")) continue;
                 String path = field.getName().equals("searedStone") ? "seared_stone" : "molten_" + CaseFormat.LOWER_CAMEL.to(CaseFormat.LOWER_UNDERSCORE, field.getName());
                 var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(nativeId, path);
+                if (classic) {
+                    id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(nativeId, "molten_" + ClassicData1122.holderFluid(field.getName()));
+                    if (!BuiltInRegistries.FLUID.containsKey(id)) {
+                        id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(nativeId, ClassicData1122.holderFluid(field.getName()));
+                    }
+                }
                 var nativeFluid = BuiltInRegistries.FLUID.getOptional(id).orElse(null);
                 if (nativeFluid == null) continue;
                 try {
@@ -36,12 +43,20 @@ public final class FoundryFluids1122 {
                     if (legacy == null) {
                         // The legacy registerBlocks event created these holders; native Foundry supplies the blocks now.
                         String name = field.getName().equals("searedStone") ? "stone" : field.getName();
-                        var file = ModList.get().getModFileById(nativeId).getFile().findResource("assets/" + nativeId + "/" + NativeTinkers.library(nativeId) + "/fluid_texture/" + path + ".json");
-                        try (var reader = Files.newBufferedReader(file)) {
-                            var textures = JsonParser.parseReader(reader).getAsJsonObject();
-                            int color = Integer.parseUnsignedInt(textures.get("color").getAsString(), 16);
+                        if (classic) {
+                            // Classic has no fluid texture documents: its molten metal sprites, in the fluid's own colour
+                            int color = ClassicApi1122.fluidColor(holders.getClassLoader(), ClassicData1122.holderFluid(field.getName()));
                             legacy = (Fluid) field.getType().getConstructor(String.class, int.class, ResourceLocation.class, ResourceLocation.class)
-                                    .newInstance(name, color, new ResourceLocation(textures.get("still").getAsString()), new ResourceLocation(textures.get("flowing").getAsString()));
+                                    .newInstance(name, 0xFF000000 | color, new ResourceLocation("tinkersclassic:block/fluids/molten_metal"),
+                                            new ResourceLocation("tinkersclassic:block/fluids/molten_metal_flow"));
+                        } else {
+                            var file = ModList.get().getModFileById(nativeId).getFile().findResource("assets/" + nativeId + "/" + NativeTinkers.library(nativeId) + "/fluid_texture/" + path + ".json");
+                            try (var reader = Files.newBufferedReader(file)) {
+                                var textures = JsonParser.parseReader(reader).getAsJsonObject();
+                                int color = Integer.parseUnsignedInt(textures.get("color").getAsString(), 16);
+                                legacy = (Fluid) field.getType().getConstructor(String.class, int.class, ResourceLocation.class, ResourceLocation.class)
+                                        .newInstance(name, color, new ResourceLocation(textures.get("still").getAsString()), new ResourceLocation(textures.get("flowing").getAsString()));
+                            }
                         }
                         var props = nativeFluid.getFluidType();
                         legacy.setTemperature(props.getTemperature()).setDensity(props.getDensity()).setLuminosity(props.getLightLevel()).setViscosity(props.getViscosity());

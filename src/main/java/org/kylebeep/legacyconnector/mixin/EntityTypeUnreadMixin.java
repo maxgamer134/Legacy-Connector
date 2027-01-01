@@ -26,6 +26,6 @@ public abstract class EntityTypeUnreadMixin {
 
     @Inject(method = "loadStaticEntity", at = @At("RETURN"), cancellable = true)
     private static void legacyconnector$keepWhatFailed(CompoundTag tag, Level level, CallbackInfoReturnable<Optional<Entity>> cir) {
-        if (UnreadHosted.isSavedInChunk(tag)) cir.setReturnValue(UnreadHosted.entity(cir.getReturnValue(), tag, level, InPlaceMods::isInPlaceNamespace));
+        if (UnreadHosted.isSavedInChunk(tag)) cir.setReturnValue(UnreadHosted.entity(cir.getReturnValue(), tag, level, InPlaceMods::isContentNamespace));
     }
 }

@@ -37,6 +37,25 @@ public final class LegacyResourceRefresh {
         mc.execute(LegacyResourceRefresh::listen);
     }
 
+    private static boolean telling;
+
+    /**
+     * {@link #request()} for a version whose reload listeners mods registered themselves: the old refresh had told them all when it returned, so {@code listeners}
+     * runs here, when the reload can start with the end of this tick. The reload tells them again when the new resources are there. A listener that asks for a
+     * refresh itself does not get a second round.
+     */
+    public static void request(Runnable listeners) {
+        request();
+        Minecraft mc = Minecraft.getInstance();
+        if (mc == null || !pending || telling || !mc.isSameThread() || busy(mc)) return;
+        telling = true;
+        try {
+            listeners.run();
+        } finally {
+            telling = false;
+        }
+    }
+
     private static void listen() {
         if (listening) return;
         listening = true;
@@ -46,11 +65,16 @@ public final class LegacyResourceRefresh {
     private static void tick() {
         if (!pending) return;
         Minecraft mc = Minecraft.getInstance();
-        if (mc.getOverlay() != null) return;
-        if (mc.screen instanceof LevelLoadingScreen || mc.screen instanceof ReceivingLevelScreen) return;
-        if (mc.getSingleplayerServer() != null && (!mc.getSingleplayerServer().isReady() || mc.level == null)) return;
-        if (mc.getConnection() != null && mc.level == null) return;
+        if (busy(mc)) return;
         pending = false;
         mc.reloadResourcePacks();
+    }
+
+    /** Something is loading: a reload has to wait. */
+    private static boolean busy(Minecraft mc) {
+        if (mc.getOverlay() != null) return true;
+        if (mc.screen instanceof LevelLoadingScreen || mc.screen instanceof ReceivingLevelScreen) return true;
+        if (mc.getSingleplayerServer() != null && (!mc.getSingleplayerServer().isReady() || mc.level == null)) return true;
+        return mc.getConnection() != null && mc.level == null;
     }
 }

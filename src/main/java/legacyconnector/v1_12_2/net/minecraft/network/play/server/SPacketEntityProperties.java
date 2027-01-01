@@ -67,6 +67,7 @@ public class SPacketEntityProperties implements Packet<INetHandlerPlayClient> {
 
     @Override
     public void processPacket(INetHandlerPlayClient handler) {
+        handler.handleEntityProperties(this);
     }
 
     @Override

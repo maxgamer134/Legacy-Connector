@@ -29,6 +29,16 @@ public final class MapIcons1122 {
         return SHEET;
     }
 
+    /** The sheet as a PNG file, for old code that reads the file (minimap mods); null when it cannot be composed. */
+    public static byte[] png(ResourceManager resources) {
+        try (NativeImage sheet = compose(resources)) {
+            return sheet.asByteArray();
+        } catch (IOException | RuntimeException e) {
+            org.slf4j.LoggerFactory.getLogger("LegacyConnector/Textures").warn("Could not compose the legacy map icons: {}", e.toString());
+            return null;
+        }
+    }
+
     private static NativeImage compose(ResourceManager resources) throws IOException {
         NativeImage[] icons = new NativeImage[ICONS.size()];
         try {

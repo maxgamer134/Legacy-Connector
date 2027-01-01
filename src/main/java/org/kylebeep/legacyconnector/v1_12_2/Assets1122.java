@@ -71,6 +71,20 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         boolean empty;
         /** Nothing names a model or a submodel for the state: {@code model} is the stand-in cube. */
         boolean modelless;
+        /** No part of a multipart file applies to the state: a model without faces, with the particles and the display of the file's first part. */
+        JsonElement nothing;
+        /** Of a metadata's look that is another state's: the one of the state itself ({@link #nothing}), which 1.12 drew there. */
+        JsonElement ofStored;
+
+        /** All that is drawn in the world. */
+        List<JsonElement> drawn() {
+            if (ofStored != null) return List.of(ofStored);
+            List<JsonElement> all = new ArrayList<>();
+            if (model != null) all.add(model);
+            all.addAll(parts);
+            if (all.isEmpty() && nothing != null) all.add(nothing);
+            return all;
+        }
     }
 
     @Override
@@ -2050,6 +2064,13 @@ public final class Assets1122 implements GeneratedPack.Contributor {
                 if (renderType.endsWith("translucent")) translucentMeta = true;
                 else cutoutMeta = true;
             }
+            if (best.nothing == null) {
+                for (IBlockState state : candidates) {
+                    if (state == bestState || !StatesBridge1122.metaHolds(state)) continue;
+                    best.ofStored = nothing(original, multipart, id, state, mapped == null ? null : mapped.get(state), out);
+                    break;
+                }
+            }
             results.put(meta, best);
             if (best.fallback != null) FALLBACK_STATES.add(id + "#meta=" + meta);
             collectModelTextures(best, out);
@@ -2065,7 +2086,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         // of a machine): nothing is missing; nor for one whose state mapper answers that no state has a model
         if (!namesModel(original) && (mapper == null ? drawnWithoutModel(block, def) : mapped != null && mapped.isEmpty() && drawnByTileEntity(block, def))) reasons.clear();
         boolean anyParts = false;
-        for (Res r : results.values()) anyParts |= !r.parts.isEmpty();
+        for (Res r : results.values()) anyParts |= !r.parts.isEmpty() || r.nothing != null || r.ofStored != null;
         JsonObject result = new JsonObject();
         Map<Integer, String> itemModels = new TreeMap<>();
         if (multipart || anyParts) {
@@ -2077,7 +2098,8 @@ public final class Assets1122 implements GeneratedPack.Contributor {
                 List<JsonElement> all = new ArrayList<>();
                 if (r.model != null) all.add(r.model);
                 all.addAll(r.parts);
-                for (JsonElement apply : all) {
+                // an item of the block shows the look that stands for the metadata
+                for (JsonElement apply : r.drawn()) {
                     JsonObject when = new JsonObject();
                     when.addProperty("meta", String.valueOf(meta));
                     JsonObject part = new JsonObject();
@@ -2274,10 +2296,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
             }
             Res metaRes = results.get(meta);
             if (metaRes != null) {
-                List<JsonElement> metaAll = new ArrayList<>();
-                if (metaRes.model != null) metaAll.add(metaRes.model);
-                metaAll.addAll(metaRes.parts);
-                if (GSON.toJson(metaAll).equals(GSON.toJson(all))) {
+                if (GSON.toJson(metaRes.drawn()).equals(GSON.toJson(all))) {
                     alike.add(name);
                     continue;
                 }
@@ -2621,6 +2640,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         List<JsonElement> all = new ArrayList<>();
         if (r.model != null) all.add(withRenderType(r.model, renderType, id, out));
         for (JsonElement part : r.parts) all.add(withRenderType(part, renderType, id, out));
+        if (all.isEmpty() && r.nothing != null) all.add(r.nothing);
         return all;
     }
 
@@ -2808,12 +2828,8 @@ public final class Assets1122 implements GeneratedPack.Contributor {
                 acc = vanilla;
             } else if (mappedFile != null) {
                 // Forge looked the variant up by the mapper's variant string ("type=plastic" for a block whose state has no such property)
-                TreeMap<String, String> viaProps = new TreeMap<>(props);
-                for (String part : mapped.getVariant().split(",")) {
-                    int eq = part.indexOf('=');
-                    if (eq > 0) viaProps.put(part.substring(0, eq), part.substring(eq + 1));
-                }
-                if (mappedFile.has("multipart") && mappedFile.get("multipart").isJsonArray() && !mappedFile.has("variants")) {
+                TreeMap<String, String> viaProps = viaMapper(props, mapped);
+                if (onlyParts(mappedFile)) {
                     // the mapper's file is multipart (Immersive Engineering's fences: wooden_decoration_fence.json): Forge evaluated its parts with the
                     // mapper's properties. Looked up as variants, nothing matched, so the connection states got no models of their own and drew
                     // the bare post while the collision boxes reached the neighbours.
@@ -2821,7 +2837,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
                     FORGE_MARKER.set(mappedFile.has("forge_marker"));
                     try {
                         Res parts = resolveMultipart(mappedFile, id, viaProps, key, out);
-                        if (!parts.empty) return parts;
+                        if (!parts.empty || parts.nothing != null) return parts;
                     } finally {
                         FORGE_MARKER.set(before);
                     }
@@ -3617,7 +3633,82 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         // no part applies to this state (a wall or fence without connections draws nothing in a connection-keyed file): another state of the
         // metadata, one that draws something, stands for the meta (the wall's post)
         r.empty = r.parts.isEmpty();
+        if (r.empty && knowsConditions(original, props)) r.nothing = nothing(original, id, out);
         return r;
+    }
+
+    private static boolean onlyParts(JsonObject file) {
+        return file != null && file.has("multipart") && file.get("multipart").isJsonArray() && !file.has("variants");
+    }
+
+    /** A state's properties with those of the variant its state mapper names. */
+    private static TreeMap<String, String> viaMapper(Map<String, String> props,
+            legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelResourceLocation mapped) {
+        TreeMap<String, String> all = new TreeMap<>(props);
+        for (String part : mapped.getVariant().split(",")) {
+            int eq = part.indexOf('=');
+            if (eq > 0) all.put(part.substring(0, eq), part.substring(eq + 1));
+        }
+        return all;
+    }
+
+    /** What 1.12 drew for a state no part of its multipart file applies to ({@link Res#nothing}); null when one does, or the state has another file. */
+    private static JsonElement nothing(JsonObject original, boolean multipart, ResourceLocation id, IBlockState state,
+            legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.ModelResourceLocation mapped, Map<String, Supplier<byte[]>> out) {
+        JsonObject file = original;
+        Map<String, String> props = propsOf(state);
+        if (!multipart) {
+            if (mapped == null) return null;
+            file = readOriginal(ResourceLocation.fromNamespaceAndPath(UnitIds1122.namespace(mapped.getNamespace()), Ids.normalizePath(mapped.getPath())));
+            if (!onlyParts(file)) return null;
+            props = viaMapper(props, mapped);
+        }
+        for (JsonElement e : file.getAsJsonArray("multipart")) {
+            if (!e.isJsonObject() || !e.getAsJsonObject().has("apply")) continue;
+            JsonObject part = e.getAsJsonObject();
+            if (!part.has("when") || !part.get("when").isJsonObject() || whenMatches(part.getAsJsonObject("when"), props)) return null;
+        }
+        return knowsConditions(file, props) ? nothing(file, id, out) : null;
+    }
+
+    /** 1.12's multipart model answered an empty list of faces then, and took all else from the model of its first part. */
+    private static JsonElement nothing(JsonObject file, ResourceLocation id, Map<String, Supplier<byte[]>> out) {
+        JsonObject first = null;
+        for (JsonElement e : file.getAsJsonArray("multipart")) {
+            JsonElement apply = e.isJsonObject() ? e.getAsJsonObject().get("apply") : null;
+            while (apply != null && apply.isJsonArray()) apply = apply.getAsJsonArray().isEmpty() ? null : apply.getAsJsonArray().get(0);
+            if (apply == null || !apply.isJsonObject()) continue;
+            first = blockModels(normalizeApply(apply.getAsJsonObject()), id, "first_part", out);
+            break;
+        }
+        JsonObject model = new JsonObject();
+        if (first != null && first.has("model")) model.add("parent", first.get("model"));
+        model.addProperty("loader", "neoforge:composite");
+        JsonObject children = new JsonObject();
+        children.add("none", new JsonObject()); // the loader wants a child
+        model.add("children", children);
+        JsonObject variant = new JsonObject();
+        variant.addProperty("model", contentModel(id, model, out));
+        return variant;
+    }
+
+    /** Whether every condition of the file is about a property that is there: 1.12 refused the whole file over one that is not. */
+    private static boolean knowsConditions(JsonObject file, Map<String, String> props) {
+        for (JsonElement e : file.getAsJsonArray("multipart")) {
+            if (e.isJsonObject() && e.getAsJsonObject().get("when") instanceof JsonObject when && !knows(when, props)) return false;
+        }
+        return true;
+    }
+
+    private static boolean knows(JsonObject when, Map<String, String> props) {
+        for (var e : when.entrySet()) {
+            if (e.getValue() instanceof JsonArray several) {
+                for (JsonElement x : several) if (x.isJsonObject() && !knows(x.getAsJsonObject(), props)) return false;
+            } else if (!props.containsKey(e.getKey())) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static JsonObject normalizeApply(JsonObject apply) {
@@ -3638,7 +3729,9 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         for (var e : when.entrySet()) {
             if (!e.getValue().isJsonPrimitive()) return false;
             String have = props.get(e.getKey());
-            if (have == null || !Arrays.asList(e.getValue().getAsString().split("\\|")).contains(have)) return false;
+            String wanted = e.getValue().getAsString();
+            boolean not = wanted.startsWith("!"); // before all of its values
+            if (have == null || Arrays.asList((not ? wanted.substring(1) : wanted).split("\\|")).contains(have) == not) return false;
         }
         return true;
     }
@@ -3716,6 +3809,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
                 chainOf(model, out, chain, 0);
                 for (String texture : chain.textures) {
                     int colon = texture.indexOf(':');
+                    if (gameFolder(texture)) MODEL_TEXTURES.add("minecraft:" + Ids.normalizePath(texture.substring(colon + 1)));
                     if (colon < 0) continue;
                     String path = texture.substring(colon + 1);
                     if (texture.startsWith("minecraft:") || path.startsWith("blocks/") || path.startsWith("items/") || path.startsWith("block/") || path.startsWith("item/")) continue;
@@ -3723,6 +3817,14 @@ public final class Assets1122 implements GeneratedPack.Contributor {
                 }
             }
         }
+    }
+
+    /** Whether a texture is one of the game's own in a folder the atlas does not scan: the picture of a bed or a shulker ("entity/bed/red"). */
+    private static boolean gameFolder(String texture) {
+        int colon = texture.indexOf(':');
+        if (texture.startsWith("#") || colon >= 0 && !UnitIds1122.namespace(texture.substring(0, colon)).equals("minecraft")) return false;
+        String path = Ids.normalizePath(texture.substring(colon + 1));
+        return !path.startsWith("block") && !path.startsWith("item") && path.indexOf('/') > 0;
     }
 
     private static List<String> modelsOf(JsonElement variant) {
@@ -4063,8 +4165,7 @@ public final class Assets1122 implements GeneratedPack.Contributor {
         int c = ref.indexOf(':');
         String tns = c < 0 ? "minecraft" : UnitIds1122.namespace(ref.substring(0, c));
         String path = Ids.normalizePath(ref.substring(c + 1));
-        if (tns.equals("minecraft") && !path.startsWith("block") && !path.startsWith("item") && path.indexOf('/') > 0) {
-            // the game's own picture of a bed or a shulker on a mod's block ("entity/bed/red")
+        if (gameFolder(ref)) {
             org.kylebeep.legacyconnector.v1_12_2.client.Sprites1122.register("minecraft:" + path);
             return 1;
         }

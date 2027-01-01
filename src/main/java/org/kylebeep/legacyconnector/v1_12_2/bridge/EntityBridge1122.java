@@ -117,6 +117,7 @@ public final class EntityBridge1122 {
         // legacy fired EntityConstructing and attached capabilities for every entity
         view.mcc$fireConstructing();
         readSaved(view, modern);
+        readAttributes(view, modern);
         // a vanilla class that mods' mixins changed: the view gets back what it saved
         org.kylebeep.legacyconnector.v1_12_2.entity.MixedViews1122.restore(view, modern);
         return view;
@@ -374,11 +375,13 @@ public final class EntityBridge1122 {
     public static void registerSaving(net.neoforged.bus.api.IEventBus bus) {
         org.kylebeep.legacyconnector.core.EntityLegacyData.keep(modern -> {
             saveCaps(modern);
+            saveAttributes(modern);
             org.kylebeep.legacyconnector.v1_12_2.entity.MixedViews1122.saveExisting(modern);
         }, modern -> {
             // the view was made before the entity's data was read
             Entity view = ENTITIES.get(modern);
             if (view != null && !view.mcc$hosted()) readSaved(view, modern);
+            readAttributes(view, modern);
         });
         // only one that a mod knows has anything to take along
         org.kylebeep.legacyconnector.core.EntityLegacyData.keepTravelling((old, copy) -> {
@@ -411,6 +414,16 @@ public final class EntityBridge1122 {
         view.mcc$writeCaps(tag);
         // kept when empty too: a loaded entity asks its extended properties even if they saved nothing
         if (view.mcc$hasExtended() || tag.hasKey("ForgeCaps")) modern.getPersistentData().put(CAPS_KEY, tag.mcc$modern());
+    }
+
+    /** Attributes only a mod knows, of the game's mobs and of mods' own: the modern entity does not write them. */
+    static void saveAttributes(net.minecraft.world.entity.Entity modern) {
+        if (ENTITIES.get(modern) instanceof legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase living) living.mcc$saveOwnAttributes(modern.getPersistentData());
+    }
+
+    /** Not on a client. A mob without a world is read as well: what is not read would be written over at the next save. */
+    static void readAttributes(Entity view, net.minecraft.world.entity.Entity modern) {
+        if (view instanceof legacyconnector.v1_12_2.net.minecraft.entity.EntityLivingBase living && (modern.level() == null || !modern.level().isClientSide())) living.mcc$loadOwnAttributes(modern.getPersistentData());
     }
 
     /** Client: the local player's view, or null (also on a dedicated server). */

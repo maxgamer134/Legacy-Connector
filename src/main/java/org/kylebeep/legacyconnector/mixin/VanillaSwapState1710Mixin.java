@@ -15,6 +15,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.phys.BlockHitResult;
+import org.kylebeep.legacyconnector.v1_12_2.bridge.SwapTarget1122;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.VanillaSwap1122;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.SwapTarget1710;
 import org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaSwap1710;
@@ -22,8 +23,8 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 /**
- * A vanilla block a 1.7.10 mod replaced in the registry ({@link VanillaSwap1710}): clicks, block events, drops and random ticking ask the mod's object; clicks
- * and block events ask a 1.12.2 mod's too ({@link VanillaSwap1122}). The other hooks of both are in {@code VanillaSwapState1122Mixin}. One field read for every other block.
+ * A vanilla block a 1.7.10 mod replaced in the registry ({@link VanillaSwap1710}): clicks, block events, drops and random ticking ask the mod's object; clicks,
+ * block events and random ticking ask a 1.12.2 mod's too ({@link VanillaSwap1122}). The other hooks of both are in {@code VanillaSwapState1122Mixin}. One field read for every other block.
  */
 @Mixin(BlockBehaviour.BlockStateBase.class)
 public abstract class VanillaSwapState1710Mixin {
@@ -31,9 +32,10 @@ public abstract class VanillaSwapState1710Mixin {
     @WrapOperation(method = "initCache", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/Block;isRandomlyTicking(Lnet/minecraft/world/level/block/state/BlockState;)Z"))
     private boolean legacyconnector$swapRandomTicks(Block block, BlockState state, Operation<Boolean> original) {
         if (original.call(block, state)) return true;
-        if (((SwapTarget1710) block).legacyconnector$swaps1710() == null) return false;
-        var s = VanillaSwap1710.swapOf(block, state);
-        return s != null && s.ticksRandomly();
+        var s = ((SwapTarget1710) block).legacyconnector$swaps1710() == null ? null : VanillaSwap1710.swapOf(block, state);
+        if (s != null && s.ticksRandomly()) return true;
+        var later = ((SwapTarget1122) block).legacyconnector$swap1122() == null ? null : VanillaSwap1122.swapOf(block, state);
+        return later != null && later.ticksRandomly();
     }
 
     @WrapOperation(method = "useItemOn", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/Block;useItemOn(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/phys/BlockHitResult;)Lnet/minecraft/world/ItemInteractionResult;"))

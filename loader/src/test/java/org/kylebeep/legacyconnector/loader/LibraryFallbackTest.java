@@ -233,6 +233,15 @@ class LibraryFallbackTest {
     }
 
     @Test
+    void anOlderModIsToldToInstallTheCopyOfItsVersionBesideTheNativeBuild(@TempDir Path dir) throws IOException {
+        NativeClasses1201.setJars(List.of(jar(dir, "kuma-native.jar", Map.of(LIB + ".class", cls(LIB, List.of("kept"), List.of())))));
+        LegacyJar old = legacy(dependentJar(dir), "dep");
+        old.sourceVersion = LegacyVersion.V1_16_5;
+        String note = String.valueOf(SideBySidePlanner.plan(List.of(old), Set.of("kuma_api"), new Properties(), List.of()).notes().get(old));
+        assertTrue(note.contains("install the 1.16.5 copy of the library too"), note);
+    }
+
+    @Test
     void tableFlagsOverrideTheDetector() {
         assertEquals("codeonly", NativeLibraries1201.flags("sideBySide, codeOnly").contains("codeonly") ? "codeonly" : "");
         assertTrue(NativeLibraries1201.flags("stateful").contains("stateful"));

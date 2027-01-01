@@ -100,7 +100,7 @@ final class LibraryMismatch {
                 if (e == null) continue;
                 String toml = new String(zip.getInputStream(e).readAllBytes(), StandardCharsets.UTF_8);
                 Set<String> requires = new TreeSet<>();
-                ModsToml.dependencies(toml).forEach((id, mandatory) -> {
+                ModsToml.dependencies(toml, "CLIENT".equals(LegacyModLocator.side())).forEach((id, mandatory) -> {
                     if (mandatory) requires.add(id);
                 });
                 for (ModsToml.Table t : ModsToml.parse(toml)) {

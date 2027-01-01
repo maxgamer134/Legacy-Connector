@@ -20,11 +20,18 @@ class ChunkSentTest {
         GameForTests.boot();
     }
 
+    private boolean loaded = true;
+
     private PlayerChunkMap map(List<ServerPlayer> watchers, boolean there) {
         return new PlayerChunkMap((net.minecraft.server.level.ServerLevel) null) {
             @Override
             public boolean contains(int x, int z) {
                 return there;
+            }
+
+            @Override
+            public boolean mcc$loaded(int x, int z) {
+                return loaded;
             }
 
             @Override
@@ -47,6 +54,13 @@ class ChunkSentTest {
         assertFalse(new PlayerChunkMapEntry(map(List.of(), true), 0, 0).isSentToPlayers());
         assertFalse(new PlayerChunkMapEntry(map(watched, false), 0, 0).isSentToPlayers());
         assertEquals(0, lists[0]);
+    }
+
+    /** A chunk in a player's view that is still being made: 1.12.2 had not sent it, so a spawner does not read it (#749). */
+    @Test
+    void aChunkStillBeingMadeWasNotSent() {
+        loaded = false;
+        assertFalse(new PlayerChunkMapEntry(map(Collections.<ServerPlayer>singletonList(null), true), 0, 0).isSentToPlayers());
     }
 
     @Test

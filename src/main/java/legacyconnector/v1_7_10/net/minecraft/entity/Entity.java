@@ -218,6 +218,19 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
      */
     protected double mcc$posYShift;
 
+    /** Added to the modern yaw in {@code rotationYaw}/{@code prevRotationYaw}: -90 for a boat of the game, whose bow 1.7.10 had at its side; 0 for all others. */
+    protected float mcc$yawShift;
+
+    /** The old yaw this entity has when the game's entity is turned by {@code games}. */
+    public float mcc$oldYaw(float games) {
+        return games + mcc$yawShift;
+    }
+
+    /** The yaw the game's entity (or the one drawn in its place) has when this one is turned by {@code old}. */
+    public float mcc$gamesYaw(float old) {
+        return old - mcc$yawShift;
+    }
+
     /** {@link #mcc$posYShift} for shim code outside the subclasses (renderers, hosts). */
     public double mcc$yShift() {
         if (mcc$posYShift != 0) return mcc$posYShift;
@@ -428,6 +441,15 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
         return mcc$ownTag(tag) && (!mcc$hosted() || !tag.hasKey(key));
     }
 
+    /**
+     * The game's entity has read a tag 1.7.10 itself wrote: its height there is {@link #mcc$posYShift} above the bottom and its yaw the old one.
+     * Not for a tag of today's save, which a key only today's game writes tells.
+     */
+    protected final void mcc$readOldPlace() {
+        var e = mcc$entity;
+        e.moveTo(e.getX(), e.getY() - mcc$posYShift, e.getZ(), e.getYRot() - mcc$yawShift, e.getXRot());
+    }
+
     private void mcc$callWrite(NBTTagCompound tag) {
         var before = mcc$ownTag;
         mcc$ownTag = tag.mcc$modern();
@@ -452,17 +474,10 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
 
     public final void mcc$readEntityFromNBT(NBTTagCompound tag) {
         if (mcc$entity != null) mcc$rememberPrev(mcc$entity.getX(), mcc$entity.getY(), mcc$entity.getZ()); // readFromNBT set prevPos too
-        // The modern tag holds CustomName as a JSON text component; 1.7.10 mods read it as the plain name (Witchery's broom).
         net.minecraft.nbt.CompoundTag modern = tag.mcc$modern();
-        if (modern.contains("CustomName", 8) && mcc$entity != null) {
+        if (modern.contains("CustomName", 8) && mcc$entity != null && !org.kylebeep.legacyconnector.core.SavedName.isOld(modern)) {
             net.minecraft.nbt.CompoundTag plain = modern.copy();
-            try {
-                var c = net.minecraft.network.chat.Component.Serializer.fromJson(modern.getString("CustomName"), mcc$entity.registryAccess());
-                plain.putString("CustomName", c == null ? "" : c.getString());
-            } catch (RuntimeException e) {
-                // already plain text
-            }
-            org.kylebeep.legacyconnector.core.SavedName.plain(plain); // "[Guard]" is no text to read once more
+            mcc$plainName(plain);
             mcc$callRead(new NBTTagCompound(plain));
             return;
         }
@@ -470,18 +485,51 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
     }
 
     public final void mcc$writeEntityToNBT(NBTTagCompound tag) {
+        String name = org.kylebeep.legacyconnector.core.SavedName.saved(tag.mcc$modern());
         mcc$callWrite(tag);
-        // A mod that writes the plain name itself (1.7.10 format) would make the modern loader fail to parse it: write the JSON text
-        // component, or nothing for an empty name.
-        net.minecraft.nbt.CompoundTag modern = tag.mcc$modern();
-        if (modern.contains("CustomName", 8)) {
-            String s = modern.getString("CustomName");
-            if (s.isEmpty()) modern.remove("CustomName");
-            else if (s.charAt(0) != '"' && s.charAt(0) != '{' && s.charAt(0) != '[') {
-                modern.putString("CustomName", net.minecraft.network.chat.Component.Serializer.toJson(
-                        net.minecraft.network.chat.Component.literal(s), mcc$entity != null ? mcc$entity.registryAccess() : net.minecraft.core.RegistryAccess.EMPTY));
-            }
+        // A mod that writes the plain name itself (1.7.10 format) would make the modern loader fail to parse it
+        org.kylebeep.legacyconnector.core.SavedName.written(tag.mcc$modern(), name, mcc$entity != null ? mcc$entity.registryAccess() : net.minecraft.core.RegistryAccess.EMPTY);
+    }
+
+    /**
+     * The end of 1.7.10's {@code readFromNBT}, for a host whose modern class has read {@code saved}: the extended properties, then the entity's own
+     * data, all from one tag, so that what a property puts into it reaches the entity. The tag has the old game's keys as well (a mob's {@code HealF},
+     * {@code Attributes}, {@code Equipment}: a property of Gadomancy's golems reads the health there).
+     */
+    public final void mcc$loadHosted(net.minecraft.nbt.CompoundTag saved) {
+        var modern = saved.copy();
+        if (mcc$entity != null && modern.contains("CustomName", 8) && !org.kylebeep.legacyconnector.core.SavedName.isOld(modern)) mcc$plainName(modern);
+        var tag = new NBTTagCompound(modern);
+        try {
+            mcc$addOldKeys(tag);
+        } catch (RuntimeException | LinkageError e) {
+            // a mod's getter that needs the data still to be read: the present keys alone, and the data is not lost
+            org.slf4j.LoggerFactory.getLogger("LegacyConnector/Entities").debug("{} could not say what 1.7.10 saved while it is loaded", getClass().getName(), e);
         }
+        mcc$loadExtended(tag);
+        if (mcc$entity != null) mcc$rememberPrev(mcc$entity.getX(), mcc$entity.getY(), mcc$entity.getZ()); // readFromNBT set prevPos too
+        mcc$callRead(tag); // this very tag: the name in it is plain already, and a copy would lose a property's own number tag
+    }
+
+    /** The end of 1.7.10's {@code writeToNBT}: the extended properties, the entity's own data, then what it rides. */
+    public final void mcc$saveHosted(net.minecraft.nbt.CompoundTag modern) {
+        var tag = new NBTTagCompound(modern);
+        mcc$saveExtended(tag);
+        mcc$writeEntityToNBT(tag);
+        if (!mcc$outside(mcc$standIn)) return;
+        var mount = new NBTTagCompound();
+        if (mcc$standIn.writeMountToNBT(mount)) tag.setTag("Riding", mount);
+    }
+
+    /** The modern tag holds CustomName as a JSON text component; 1.7.10 mods read it as the plain name (Witchery's broom). */
+    private void mcc$plainName(net.minecraft.nbt.CompoundTag tag) {
+        try {
+            var c = net.minecraft.network.chat.Component.Serializer.fromJson(tag.getString("CustomName"), mcc$entity.registryAccess());
+            tag.putString("CustomName", c == null ? "" : c.getString());
+        } catch (RuntimeException e) {
+            // already plain text
+        }
+        org.kylebeep.legacyconnector.core.SavedName.plain(tag); // "[Guard]" is no text to read once more
     }
 
     public final DataWatcher mcc$dataWatcher() {
@@ -564,7 +612,15 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
     public final void mcc$loadExtended(NBTTagCompound tag) {
         if (mcc$extended == null) return;
         mcc$extended.forEach((id, p) -> {
-            Throwable e = mcc$unread.readShared(id, tag.mcc$modern(), t -> p.loadNBTData(t == tag.mcc$modern() ? tag : new NBTTagCompound(t)), t -> p.saveNBTData(new NBTTagCompound(t)));
+            Throwable e = mcc$unread.readShared(id, tag.mcc$modern(), t -> p.loadNBTData(t == tag.mcc$modern() ? tag : new NBTTagCompound(t)), t -> {
+                // only asked which keys are its own, which 1.7.10 never did here: what it puts into ridingEntity for the end of a save is taken out again
+                Entity mount = mcc$standIn;
+                try {
+                    p.saveNBTData(new NBTTagCompound(t));
+                } finally {
+                    mcc$standIn = mount;
+                }
+            });
             if (e != null) org.slf4j.LoggerFactory.getLogger("LegacyConnector/Entities").warn("Extended properties {} failed to load: {}", id, e.toString());
         });
     }
@@ -994,13 +1050,13 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
 
     public static float mcc$get$rotationYaw(Entity e) {
         var m = e.mcc$entity;
-        return m != null ? m.getYRot() : e.mcc$local_rotationYaw;
+        return m != null ? m.getYRot() + e.mcc$yawShift : e.mcc$local_rotationYaw;
     }
 
     public static void mcc$set$rotationYaw(Entity e, float v) {
         var m = e.mcc$entity;
         if (m != null) {
-            m.setYRot(v);
+            m.setYRot(v - e.mcc$yawShift);
             if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) ClientYaw.syncHead(m, v);
         } else {
             e.mcc$local_rotationYaw = v;
@@ -1023,13 +1079,13 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
 
     public static float mcc$get$prevRotationYaw(Entity e) {
         var m = e.mcc$entity;
-        return m != null ? m.yRotO : e.mcc$local_prevRotationYaw;
+        return m != null ? m.yRotO + e.mcc$yawShift : e.mcc$local_prevRotationYaw;
     }
 
     public static void mcc$set$prevRotationYaw(Entity e, float v) {
         var m = e.mcc$entity;
         if (m != null) {
-            m.yRotO = v;
+            m.yRotO = v - e.mcc$yawShift;
             if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) ClientYaw.syncPrevHead(m, v);
         } else {
             e.mcc$local_prevRotationYaw = v;
@@ -1466,6 +1522,7 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
 
     public static void mcc$set$worldObj(Entity e, World w) {
         var m = e.mcc$entity;
+        if (m == null) e.mcc$world = w; // nothing of the game stands for it: the field is all there is
         if (w == null || m == null) {
             e.mcc$worldProxy = null;
             return;
@@ -1555,7 +1612,24 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
         return m != null ? EntityBridge.wrap(org.kylebeep.legacyconnector.core.host.PartRiding.firstOwnRider(m)) : null;
     }
 
+    /** What a mod put into {@code ridingEntity} that is in no level: an object of its own, to be asked when the game saves the field. */
+    private Entity mcc$standIn;
+
+    /**
+     * Only such an object is kept (Gadomancy's golems put one there while they are saved and end their save in its {@code writeMountToNBT}), until the field
+     * is written again. Getting on and off is {@link #mountEntity}'s: mods also empty the field for a moment and put the mount back.
+     */
+    public static void mcc$set$ridingEntity(Entity e, Entity vehicle) {
+        e.mcc$standIn = mcc$outside(vehicle) ? vehicle : null;
+    }
+
+    /** Whether it is in no level: made by a mod and never spawned, and no part of an entity that is. */
+    private static boolean mcc$outside(Entity vehicle) {
+        return vehicle != null && vehicle.mcc$partOwner == null && (vehicle.mcc$entity == null || !vehicle.mcc$entity.isAddedToLevel());
+    }
+
     public static Entity mcc$get$ridingEntity(Entity e) {
+        if (mcc$outside(e.mcc$standIn)) return e.mcc$standIn;
         var m = e.mcc$entity;
         if (m == null) return null;
         Entity vehicle = EntityBridge.wrap(m.getVehicle());
@@ -1771,7 +1845,7 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
     public void setLocationAndAngles(double x, double y, double z, float yaw, float pitch) {
         if (mcc$entity != null) {
             mcc$placeShift();
-            mcc$entity.moveTo(x, y, z, yaw, pitch);
+            mcc$entity.moveTo(x, y, z, yaw - mcc$yawShift, pitch);
             mcc$rememberPrev(x, y, z); // 1.7.10 set prevPos with the position here
         } else {
             setPosition(x, y + mcc$yShift(), z);
@@ -1784,7 +1858,7 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
     public void setPositionAndRotation(double x, double y, double z, float yaw, float pitch) {
         if (mcc$entity != null) {
             double feet = y - mcc$placeShift();
-            mcc$entity.moveTo(x, feet, z, yaw, pitch);
+            mcc$entity.moveTo(x, feet, z, yaw - mcc$yawShift, pitch);
             mcc$rememberPrev(x, feet, z);
         } else {
             setPosition(x, y, z);
@@ -1828,7 +1902,8 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
                         mcc$entity.move(net.minecraft.world.entity.MoverType.SELF, new net.minecraft.world.phys.Vec3(dx, dy, dz)));
             }
             mcc$posYOffset = 0; // 1.7.10 took posY from the moved box here
-        } else setPosition(mcc$x() + dx, mcc$y() + dy, mcc$z() + dz);
+        } else if (mcc$inOwnWorld()) mcc$ownMove(dx, dy, dz);
+        else setPosition(mcc$x() + dx, mcc$y() + dy, mcc$z() + dz);
     }
 
     public float getDistanceToEntity(Entity other) {
@@ -1888,7 +1963,10 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
      */
     public void doBlockCollisions() {
         var m = mcc$entity;
-        if (m == null) return;
+        if (m == null) {
+            if (mcc$inOwnWorld()) mcc$ownTouches();
+            return;
+        }
         var level = m.level();
         var box = m.getBoundingBox();
         var min = net.minecraft.core.BlockPos.containing(box.minX + 0.001D, box.minY + 0.001D, box.minZ + 0.001D);
@@ -2149,11 +2227,14 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
     }
 
     public boolean isBurning() {
-        return mcc$entity != null && mcc$entity.isOnFire();
+        return mcc$entity != null ? mcc$entity.isOnFire() : mcc$inOwnWorld() && !isImmuneToFire() && mcc$get$fire(this) > 0;
     }
 
     public void setFire(int seconds) {
-        if (mcc$entity == null) return;
+        if (mcc$entity == null) {
+            if (mcc$inOwnWorld()) mcc$set$fire(this, Math.max(mcc$get$fire(this), legacyconnector.v1_7_10.net.minecraft.enchantment.EnchantmentProtection.getFireTimeForEntity(this, seconds * 20)));
+            return;
+        }
         org.kylebeep.legacyconnector.v1_6_4.bridge.OneWorld125.change(this, e -> e.setFire(seconds));
         mcc$entity.igniteForSeconds(seconds);
     }
@@ -2172,7 +2253,10 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
     }
 
     public void extinguish() {
-        if (mcc$entity == null) return;
+        if (mcc$entity == null) {
+            if (mcc$inOwnWorld()) mcc$set$fire(this, 0);
+            return;
+        }
         org.kylebeep.legacyconnector.v1_6_4.bridge.OneWorld125.change(this, Entity::extinguish);
         mcc$entity.clearFire();
     }
@@ -2218,7 +2302,7 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
     public boolean isInWater() {
         // the field, as in 1.7.10: a handleWaterMovement of a mod asks this while the game asks it
         if (mcc$waterCall != null) return mcc$waterCall.inWater;
-        return mcc$entity != null && mcc$entity.isInWater();
+        return mcc$entity != null ? mcc$entity.isInWater() : mcc$inOwnWorld() && mcc$get$inWater(this);
     }
 
     /** Set while the game asks {@link #handleWaterMovement} ({@link org.kylebeep.legacyconnector.core.WaterCall}). */
@@ -2242,7 +2326,7 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
      * Legacy entities whose onUpdate does not chain to the base tick (TNT, projectiles) call this themselves. A mod's water counts for a mod's entity.
      */
     public boolean handleWaterMovement() {
-        if (mcc$entity == null) return false;
+        if (mcc$entity == null) return mcc$inOwnWorld() && mcc$ownWater();
         var call = mcc$waterCall;
         if (!mcc$inWaterBlocks()) {
             if (call != null) call.inWater = false;
@@ -2261,11 +2345,17 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
     }
 
     public boolean isWet() {
-        return mcc$entity != null && mcc$entity.isInWaterRainOrBubble();
+        if (mcc$entity != null) return mcc$entity.isInWaterRainOrBubble();
+        if (!mcc$inOwnWorld()) return false;
+        int x = (int) Math.floor(mcc$get$posX(this)), z = (int) Math.floor(mcc$get$posZ(this));
+        return mcc$get$inWater(this) || mcc$get$worldObj(this).canLightningStrikeAt(x, (int) Math.floor(mcc$get$posY(this)), z)
+                || mcc$get$worldObj(this).canLightningStrikeAt(x, (int) Math.floor(mcc$get$posY(this) + mcc$get$height(this)), z);
     }
 
     public boolean handleLavaMovement() {
-        return mcc$entity != null && mcc$entity.isInLava();
+        if (mcc$entity != null) return mcc$entity.isInLava();
+        return mcc$inOwnWorld() && mcc$get$worldObj(this).isMaterialInBB(mcc$get$boundingBox(this).expand(-0.10000000149011612D, -0.4000000059604645D, -0.10000000149011612D),
+                legacyconnector.v1_7_10.net.minecraft.block.material.Material.lava);
     }
 
     public boolean isRiding() {
@@ -2315,7 +2405,10 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
     }
 
     public void playSound(String name, float volume, float pitch) {
-        if (mcc$entity == null) return;
+        if (mcc$entity == null) {
+            if (mcc$inOwnWorld()) mcc$get$worldObj(this).playSoundAtEntity(this, name, volume, pitch);
+            return;
+        }
         if (mcc$entity instanceof net.minecraft.world.entity.player.Player p && p.isLocalPlayer()) { // EntityPlayerSP.playSound: heard on the client itself
             String heard = org.kylebeep.legacyconnector.v1_7_10.bridge.EntitySounds1710.asked(this, name, volume, pitch);
             if (heard != null) SoundBridge.play(mcc$entity.level(), null, mcc$x(), mcc$y(), mcc$z(), heard, volume, pitch, mcc$entity.getSoundSource());
@@ -2519,6 +2612,216 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
         return null;
     }
 
+    /** An entity of a world its mod made itself: nothing of the game moves it, 1.7.10's own code does. */
+    private boolean mcc$inOwnWorld() {
+        return mcc$entity == null && mcc$get$worldObj(this) != null && mcc$get$worldObj(this).mcc$ownWorld();
+    }
+
+    private int[] mcc$ownPlace;
+
+    /** The chunk and the height section whose list holds the entity of a mod's own world. */
+    public final int[] mcc$ownPlace() {
+        return mcc$ownPlace;
+    }
+
+    public final void mcc$ownPlace(int x, int section, int z) {
+        mcc$ownPlace = new int[] {x, section, z};
+    }
+
+    /** {@code onEntityUpdate} of an entity in a mod's own world. */
+    private void mcc$ownBaseTick() {
+        mcc$set$prevDistanceWalkedModified(this, mcc$get$distanceWalkedModified(this));
+        mcc$set$prevPosX(this, mcc$get$posX(this));
+        mcc$set$prevPosY(this, mcc$get$posY(this));
+        mcc$set$prevPosZ(this, mcc$get$posZ(this));
+        mcc$set$prevRotationPitch(this, mcc$get$rotationPitch(this));
+        mcc$set$prevRotationYaw(this, mcc$get$rotationYaw(this));
+        handleWaterMovement();
+        int fire = mcc$get$fire(this);
+        if (mcc$get$worldObj(this).isRemote) mcc$set$fire(this, 0);
+        else if (fire > 0) {
+            if (isImmuneToFire()) mcc$set$fire(this, Math.max(0, fire - 4));
+            else {
+                if (fire % 20 == 0) attackEntityFrom(DamageSource.onFire, 1.0F);
+                mcc$set$fire(this, mcc$get$fire(this) - 1);
+            }
+        }
+        if (handleLavaMovement()) {
+            setOnFireFromLava();
+            mcc$set$fallDistance(this, mcc$get$fallDistance(this) * 0.5F);
+        }
+        if (mcc$get$posY(this) < -64.0D) kill();
+        mcc$set$firstUpdate(this, false);
+    }
+
+    private boolean mcc$ownWater() {
+        var box = mcc$get$boundingBox(this).expand(0.0D, -0.4000000059604645D, 0.0D).contract(0.001D, 0.001D, 0.001D);
+        if (!mcc$get$worldObj(this).handleMaterialAcceleration(box, legacyconnector.v1_7_10.net.minecraft.block.material.Material.water, this)) {
+            mcc$set$inWater(this, false);
+            return false;
+        }
+        if (!mcc$get$inWater(this) && !mcc$get$firstUpdate(this)) {
+            double mx = mcc$get$motionX(this), my = mcc$get$motionY(this), mz = mcc$get$motionZ(this);
+            float loud = Math.min(1.0F, legacyconnector.v1_7_10.net.minecraft.util.MathHelper.sqrt_double(mx * mx * 0.20000000298023224D + my * my + mz * mz * 0.20000000298023224D) * 0.2F);
+            playSound(getSplashSound(), loud, 1.0F + (rand.nextFloat() - rand.nextFloat()) * 0.4F);
+            double top = legacyconnector.v1_7_10.net.minecraft.util.MathHelper.floor_double(mcc$get$boundingBox(this).minY) + 1.0F;
+            float width = mcc$get$width(this);
+            for (int drop = 0; drop < 1.0F + width * 20.0F; drop++) {
+                float ox = (rand.nextFloat() * 2.0F - 1.0F) * width, oz = (rand.nextFloat() * 2.0F - 1.0F) * width;
+                mcc$get$worldObj(this).spawnParticle("bubble", mcc$get$posX(this) + ox, top, mcc$get$posZ(this) + oz, mx, my - rand.nextFloat() * 0.2F, mz);
+            }
+            for (int drop = 0; drop < 1.0F + width * 20.0F; drop++) {
+                float ox = (rand.nextFloat() * 2.0F - 1.0F) * width, oz = (rand.nextFloat() * 2.0F - 1.0F) * width;
+                mcc$get$worldObj(this).spawnParticle("splash", mcc$get$posX(this) + ox, top, mcc$get$posZ(this) + oz, mx, my, mz);
+            }
+        }
+        mcc$set$fallDistance(this, 0.0F);
+        mcc$set$inWater(this, true);
+        mcc$set$fire(this, 0);
+        return true;
+    }
+
+    private static double mcc$pastX(java.util.List<?> boxes, AxisAlignedBB box, double d) {
+        for (Object o : boxes) d = ((AxisAlignedBB) o).calculateXOffset(box, d);
+        return d;
+    }
+
+    private static double mcc$pastY(java.util.List<?> boxes, AxisAlignedBB box, double d) {
+        for (Object o : boxes) d = ((AxisAlignedBB) o).calculateYOffset(box, d);
+        return d;
+    }
+
+    private static double mcc$pastZ(java.util.List<?> boxes, AxisAlignedBB box, double d) {
+        for (Object o : boxes) d = ((AxisAlignedBB) o).calculateZOffset(box, d);
+        return d;
+    }
+
+    /** One way from {@code box}: up or down, along x, along z. {@code field_70135_K} false ends the whole way at the first thing it meets. */
+    private double[] mcc$ownWay(AxisAlignedBB box, double x, double y, double z) {
+        java.util.List<?> boxes = mcc$get$worldObj(this).getCollidingBoundingBoxes(this, box.addCoord(x, y, z));
+        double wantX = x, wantY = y, wantZ = z;
+        y = mcc$pastY(boxes, box, y);
+        box.offset(0.0D, y, 0.0D);
+        if (!field_70135_K && wantY != y) x = y = z = 0.0D;
+        x = mcc$pastX(boxes, box, x);
+        box.offset(x, 0.0D, 0.0D);
+        if (!field_70135_K && wantX != x) x = y = z = 0.0D;
+        z = mcc$pastZ(boxes, box, z);
+        box.offset(0.0D, 0.0D, z);
+        if (!field_70135_K && wantZ != z) x = y = z = 0.0D;
+        return new double[] {x, y, z};
+    }
+
+    /** {@code moveEntity} of an entity in a mod's own world. */
+    private void mcc$ownMove(double x, double y, double z) {
+        var box = mcc$get$boundingBox(this);
+        if (mcc$get$noClip(this)) {
+            box.offset(x, y, z);
+            mcc$ownAt(box);
+            return;
+        }
+        double fromX = mcc$get$posX(this), fromY = mcc$get$posY(this), fromZ = mcc$get$posZ(this);
+        if (mcc$get$isInWeb(this)) {
+            mcc$set$isInWeb(this, false);
+            x *= 0.25D;
+            y *= 0.05000000074505806D;
+            z *= 0.25D;
+            mcc$set$motionX(this, 0.0D);
+            mcc$set$motionY(this, 0.0D);
+            mcc$set$motionZ(this, 0.0D);
+        }
+        double wantX = x, wantY = y, wantZ = z;
+        var before = box.copy();
+        double[] way = mcc$ownWay(box, x, y, z);
+        float step = mcc$get$stepHeight(this);
+        boolean stands = mcc$get$onGround(this) || wantY != way[1] && wantY < 0.0D;
+        if (step > 0.0F && stands && (wantX != way[0] || wantZ != way[2])) {
+            var flat = box.copy();
+            box.setBB(before);
+            java.util.List<?> boxes = mcc$get$worldObj(this).getCollidingBoundingBoxes(this, box.addCoord(wantX, step, wantZ));
+            double up = mcc$pastY(boxes, box, step), overX = wantX, overZ = wantZ;
+            box.offset(0.0D, up, 0.0D);
+            if (!field_70135_K && wantY != up) overX = up = overZ = 0.0D;
+            overX = mcc$pastX(boxes, box, overX);
+            box.offset(overX, 0.0D, 0.0D);
+            if (!field_70135_K && wantX != overX) overX = up = overZ = 0.0D;
+            overZ = mcc$pastZ(boxes, box, overZ);
+            box.offset(0.0D, 0.0D, overZ);
+            if (!field_70135_K && wantZ != overZ) overX = up = overZ = 0.0D;
+            if (!field_70135_K && wantY != up) overX = up = overZ = 0.0D;
+            else {
+                up = mcc$pastY(boxes, box, -step);
+                box.offset(0.0D, up, 0.0D);
+            }
+            if (way[0] * way[0] + way[2] * way[2] >= overX * overX + overZ * overZ) box.setBB(flat);
+            else way = new double[] {overX, up, overZ};
+        }
+        mcc$ownAt(box);
+        boolean side = wantX != way[0] || wantZ != way[2], tall = wantY != way[1];
+        mcc$set$isCollidedHorizontally(this, side);
+        mcc$set$isCollidedVertically(this, tall);
+        mcc$set$onGround(this, tall && wantY < 0.0D);
+        mcc$set$isCollided(this, side || tall);
+        updateFallState(way[1], mcc$get$onGround(this));
+        if (wantX != way[0]) mcc$set$motionX(this, 0.0D);
+        if (tall) mcc$set$motionY(this, 0.0D);
+        if (wantZ != way[2]) mcc$set$motionZ(this, 0.0D);
+        if (canTriggerWalking()) mcc$ownSteps(mcc$get$posX(this) - fromX, mcc$get$posY(this) - fromY, mcc$get$posZ(this) - fromZ);
+        doBlockCollisions();
+        boolean wet = isWet();
+        if (mcc$get$worldObj(this).func_147470_e(box.contract(0.001D, 0.001D, 0.001D))) {
+            dealFireDamage(1);
+            if (!wet) {
+                mcc$set$fire(this, mcc$get$fire(this) + 1);
+                if (mcc$get$fire(this) == 0) setFire(8);
+            }
+        } else if (mcc$get$fire(this) <= 0) mcc$set$fire(this, -mcc$get$fireResistance(this));
+        if (wet && mcc$get$fire(this) > 0) {
+            playSound("random.fizz", 0.7F, 1.6F + (rand.nextFloat() - rand.nextFloat()) * 0.4F);
+            mcc$set$fire(this, -mcc$get$fireResistance(this));
+        }
+    }
+
+    private void mcc$ownAt(AxisAlignedBB box) {
+        mcc$set$posX(this, (box.minX + box.maxX) / 2.0D);
+        mcc$set$posY(this, box.minY + yOffset);
+        mcc$set$posZ(this, (box.minZ + box.maxZ) / 2.0D);
+    }
+
+    /** The way walked, the sound of a step and the block under the feet hearing of it. */
+    private void mcc$ownSteps(double x, double y, double z) {
+        int bx = legacyconnector.v1_7_10.net.minecraft.util.MathHelper.floor_double(mcc$get$posX(this));
+        int by = legacyconnector.v1_7_10.net.minecraft.util.MathHelper.floor_double(mcc$get$posY(this) - 0.20000000298023224D - yOffset);
+        int bz = legacyconnector.v1_7_10.net.minecraft.util.MathHelper.floor_double(mcc$get$posZ(this));
+        var block = mcc$get$worldObj(this).getBlock(bx, by, bz);
+        int under = mcc$get$worldObj(this).getBlock(bx, by - 1, bz).getRenderType();
+        if (under == 11 || under == 32 || under == 21) block = mcc$get$worldObj(this).getBlock(bx, by - 1, bz); // fences, walls and gates are taller than a block
+        if (block != legacyconnector.v1_7_10.net.minecraft.init.Blocks.ladder) y = 0.0D;
+        mcc$set$distanceWalkedModified(this, (float) (mcc$get$distanceWalkedModified(this) + legacyconnector.v1_7_10.net.minecraft.util.MathHelper.sqrt_double(x * x + z * z) * 0.6D));
+        float walked = (float) (mcc$get$distanceWalkedOnStepModified(this) + legacyconnector.v1_7_10.net.minecraft.util.MathHelper.sqrt_double(x * x + y * y + z * z) * 0.6D);
+        mcc$set$distanceWalkedOnStepModified(this, walked);
+        if (walked <= mcc$get$nextStepDistance(this) || block.getMaterial() == legacyconnector.v1_7_10.net.minecraft.block.material.Material.air) return;
+        mcc$set$nextStepDistance(this, (int) walked + 1);
+        if (isInWater()) {
+            double mx = mcc$get$motionX(this), my = mcc$get$motionY(this), mz = mcc$get$motionZ(this);
+            float loud = Math.min(1.0F, legacyconnector.v1_7_10.net.minecraft.util.MathHelper.sqrt_double(mx * mx * 0.20000000298023224D + my * my + mz * mz * 0.20000000298023224D) * 0.35F);
+            playSound(getSwimSound(), loud, 1.0F + (rand.nextFloat() - rand.nextFloat()) * 0.4F);
+        }
+        playStepSound(bx, by, bz, block);
+        block.onEntityWalking(mcc$get$worldObj(this), bx, by, bz, this);
+    }
+
+    private void mcc$ownTouches() {
+        var box = mcc$get$boundingBox(this);
+        int x1 = legacyconnector.v1_7_10.net.minecraft.util.MathHelper.floor_double(box.minX + 0.001D), x2 = legacyconnector.v1_7_10.net.minecraft.util.MathHelper.floor_double(box.maxX - 0.001D);
+        int y1 = legacyconnector.v1_7_10.net.minecraft.util.MathHelper.floor_double(box.minY + 0.001D), y2 = legacyconnector.v1_7_10.net.minecraft.util.MathHelper.floor_double(box.maxY - 0.001D);
+        int z1 = legacyconnector.v1_7_10.net.minecraft.util.MathHelper.floor_double(box.minZ + 0.001D), z2 = legacyconnector.v1_7_10.net.minecraft.util.MathHelper.floor_double(box.maxZ - 0.001D);
+        if (!mcc$get$worldObj(this).checkChunksExist(x1, y1, z1, x2, y2, z2)) return;
+        for (int x = x1; x <= x2; x++)
+            for (int y = y1; y <= y2; y++)
+                for (int z = z1; z <= z2; z++) mcc$get$worldObj(this).getBlock(x, y, z).onEntityCollidedWithBlock(mcc$get$worldObj(this), x, y, z, this);
+    }
+
     public void onUpdate() {
         // a coremod's swapped player class runs this override from the modern tick (PlayerSwapRuntime): its super call is the modern tick itself
         // a hosted mod entity (AE2 EntityChargedQuartz...) is driven by its host: its super call is the host's own super tick, never the modern tick again (StackOverflowError)
@@ -2528,12 +2831,14 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
         }
         var host = mcc$host();
         if (host != null) host.mcc$superTick();
+        else if (mcc$inOwnWorld()) onEntityUpdate();
     }
 
     public void onEntityUpdate() {
         mcc$beforeBase = false; // here 1.7.10 set prevPos
         var host = mcc$host();
         if (host != null) host.mcc$superBaseTick();
+        else if (mcc$inOwnWorld()) mcc$ownBaseTick();
     }
 
     public void onCollideWithPlayer(legacyconnector.v1_7_10.net.minecraft.entity.player.EntityPlayer player) {
@@ -2650,17 +2955,15 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
         if (!mcc$hosted()) mcc$callRead(tag);
     }
 
+    /** While the present game asks whether to save this one: it saves a mount with its riders, 1.7.10 a rider with its mount. */
+    public boolean mcc$asksToSave;
+
     public boolean writeToNBTOptional(NBTTagCompound tag) {
-        if (mcc$get$isDead(this) || mcc$entity == null) return false;
-        if (mcc$entity.getType().canSerialize()) {
-            tag.setString("id", net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(mcc$entity.getType()).toString());
-        }
-        writeToNBT(tag);
-        return true;
+        return (mcc$asksToSave || mcc$get$riddenByEntity(this) == null) && writeMountToNBT(tag); // one that is ridden is saved with its rider
     }
 
     public String getEntityString() {
-        return EntityBridge.legacyName(this);
+        return legacyconnector.v1_7_10.net.minecraft.entity.EntityList.getEntityString(this);
     }
 
     @Override
@@ -2677,7 +2980,9 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
 
     @Override
     public String toString() {
-        return getClass().getSimpleName() + "[" + getCommandSenderName() + "]";
+        var info = mcc$get$worldObj(this) == null ? null : mcc$get$worldObj(this).getWorldInfo();
+        return String.format("%s['%s'/%d, l='%s', x=%.2f, y=%.2f, z=%.2f]", getClass().getSimpleName(), getCommandSenderName(), getEntityId(),
+                info == null ? "~NULL~" : info.getWorldName(), mcc$get$posX(this), mcc$get$posY(this), mcc$get$posZ(this));
     }
 
     public void handleHealthUpdate(byte state) {
@@ -2776,8 +3081,15 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
     }
 
     public int getBrightnessForRender(float partial) {
-        if (mcc$entity == null) return 0;
-        var pos = mcc$entity.blockPosition();
+        if (mcc$entity == null) {
+            World world = mcc$world();
+            if (world == null || !world.mcc$ownWorld()) return 0;
+            int x = net.minecraft.util.Mth.floor(mcc$get$posX(this)), z = net.minecraft.util.Mth.floor(mcc$get$posZ(this));
+            if (!world.blockExists(x, 0, z)) return 0;
+            AxisAlignedBB box = mcc$get$boundingBox(this);
+            return world.getLightBrightnessForSkyBlocks(x, net.minecraft.util.Mth.floor(mcc$get$posY(this) - mcc$yShift() + (box.maxY - box.minY) * 0.66D), z, 0);
+        }
+        var pos = net.minecraft.core.BlockPos.containing(mcc$entity.getX(), mcc$entity.getY() + mcc$entity.getBbHeight() * 0.66D, mcc$entity.getZ());
         int block = mcc$entity.level().getBrightness(net.minecraft.world.level.LightLayer.BLOCK, pos);
         int sky = mcc$entity.level().getBrightness(net.minecraft.world.level.LightLayer.SKY, pos);
         return sky << 20 | block << 4;
@@ -2796,7 +3108,7 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
 
     public float getBrightness(float partial) {
         World world = mcc$world();
-        if (mcc$entity == null || world == null) return 1.0F;
+        if (world == null || mcc$entity == null && !world.mcc$ownWorld()) return 1.0F;
         int x = net.minecraft.util.Mth.floor(mcc$get$posX(this)), z = net.minecraft.util.Mth.floor(mcc$get$posZ(this));
         if (!world.blockExists(x, 0, z)) return 0.0F;
         // two thirds up its body, by the dimension's curve (level 12 is 0.5) and with the night's darkness
@@ -2848,6 +3160,14 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
     protected void updateFallState(double y, boolean onGround) {
         var host = mcc$host();
         if (host != null) host.mcc$superFallState(y, onGround);
+        else if (mcc$inOwnWorld()) {
+            float fell = mcc$get$fallDistance(this);
+            if (!onGround) mcc$set$fallDistance(this, y < 0.0D ? (float) (fell - y) : fell);
+            else if (fell > 0.0F) {
+                fall(fell);
+                mcc$set$fallDistance(this, 0.0F);
+            }
+        }
     }
 
     public final void mcc$updateFallState(double y, boolean onGround) {
@@ -3005,7 +3325,7 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
         if (host != null) {
             host.mcc$superLerpTo(x, y - mcc$yShift(), z, yaw, pitch, increments);
         } else if (mcc$entity != null) {
-            mcc$entity.lerpTo(x, y - mcc$yShift(), z, yaw, pitch, increments);
+            mcc$entity.lerpTo(x, y - mcc$yShift(), z, yaw - mcc$yawShift, pitch, increments);
         } else {
             setPosition(x, y, z);
             setRotation(yaw, pitch);
@@ -3051,8 +3371,9 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
 
     /** Saves this entity as a mount ("id" and its data); false when it is dead or has no name to be saved under. */
     public boolean writeMountToNBT(NBTTagCompound tag) {
-        if (mcc$get$isDead(this) || mcc$entity == null || !mcc$entity.getType().canSerialize()) return false;
-        tag.setString("id", net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(mcc$entity.getType()).toString());
+        String id = getEntityString();
+        if (mcc$get$isDead(this) || mcc$entity == null || id == null) return false;
+        tag.setString("id", id);
         writeToNBT(tag);
         return true;
     }
@@ -3075,7 +3396,13 @@ public abstract class Entity implements ICommandSender, org.kylebeep.legacyconne
 
     /** Plays the step sound of the block walked on (snow on top of it wins; liquids are silent). */
     protected void playStepSound(int x, int y, int z, legacyconnector.v1_7_10.net.minecraft.block.Block block) {
-        if (mcc$entity == null) return;
+        if (mcc$entity == null) {
+            if (!mcc$inOwnWorld() || block == null) return;
+            boolean covered = mcc$get$worldObj(this).getBlock(x, y + 1, z) == legacyconnector.v1_7_10.net.minecraft.init.Blocks.snow_layer;
+            var step = covered ? legacyconnector.v1_7_10.net.minecraft.init.Blocks.snow_layer.stepSound : block.stepSound;
+            if (step != null && (covered || !block.getMaterial().isLiquid())) playSound(step.getStepResourcePath(), step.getVolume() * 0.15F, step.getPitch());
+            return;
+        }
         var level = mcc$entity.level();
         var pos = new net.minecraft.core.BlockPos(x, y, z);
         var above = level.getBlockState(pos.above());

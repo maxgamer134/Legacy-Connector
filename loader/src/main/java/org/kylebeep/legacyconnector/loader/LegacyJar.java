@@ -26,9 +26,15 @@ public final class LegacyJar {
     public LegacyVersion sourceVersion;
     /**
      * A release between two versions the layer hosts that has a stage of its own in front of 1.20.1 ("1.19.3", "1.19.4"; {@code transform.ForwardStage});
-     * {@link #sourceVersion} is {@link LegacyVersion#V1_19_2} for it, whose data and runtime handling it shares. Null otherwise.
+     * {@link #sourceVersion} is {@link LegacyVersion#V1_19_2} for it, whose data and runtime handling it shares. A release of 1.20.2 to 1.20.6
+     * ({@link Mc120xJars}) has no {@link #sourceVersion}: its data and runtime handling are 1.20.1's. Null otherwise.
      */
     public String release;
+
+    /** The Minecraft release the jar was made for, as its version folder names it. */
+    public String madeFor() {
+        return Mc120xJars.isRelease(release) ? release : (sourceVersion != null ? sourceVersion : version).id();
+    }
     /** The release next to {@link #version} whose obfuscation the jar uses ("1.4.5", "1.5.1"; {@code transform.NeighbourNames}), or null. */
     public String neighbour;
     /** Declared minimum source release for versions sharing one shim generation (e.g. 1.18.0/1.18.1/1.18.2). */
@@ -60,11 +66,15 @@ public final class LegacyJar {
      */
     public LegacyModDecl containerMod;
     public String tweakClass;
+    /** The manifest's {@code TweakOrder}, 0 without one. */
+    public int tweakOrder;
     public String mixinConfigs;
     /** Resource names of the mixin configs of the translated jar that NeoForge should register ({@code [[mixins]]}); set by the transformer. */
     public final List<String> mixinConfigResources = new ArrayList<>();
     /** Handlers of the jar's mixins on Minecraft's own classes, found before its translation ({@code VanillaMixinHooks}). */
     public List<org.kylebeep.legacyconnector.loader.transform.VanillaMixinHooks.Row> mixinHooks = List.of();
+    /** The mixin configs (file names) that apply as they are listed: registered under no condition, and without a config plugin that decides. */
+    public final java.util.Set<String> mixinConfigsAlways = new java.util.HashSet<>();
     /** Files another jar of the set gives this one (a mixin-only jar's configs, see {@code MixinOnlyJars}); read as if the jar held them. */
     public final java.util.Map<String, byte[]> adoptedResources = new java.util.TreeMap<>();
     public String accessTransformer;
@@ -94,6 +104,22 @@ public final class LegacyJar {
 
     public String fileName() {
         return path.getFileName().toString();
+    }
+
+    /**
+     * The LaunchWrapper tweaker the manifest of a 1.7.10 mod names, when it is the mod's own: FML ran it before the first class was loaded, and it registers
+     * class transformers like a coremod plugin. Null for none, and for the tweakers of Mixin, FML and LiteLoader, whose work the layer does itself.
+     */
+    public String ownTweaker() {
+        if (version != LegacyVersion.V1_7_10 || tweakClass == null || tweakClass.isBlank()) return null;
+        String name = tweakClass.trim();
+        for (String theirs : new String[] {"org.spongepowered.", "cpw.mods.fml.", "com.mumfrey.liteloader."}) if (name.startsWith(theirs)) return null;
+        return name;
+    }
+
+    /** Whether code of the jar runs before the translation and may change classes: a coremod plugin or a tweaker of its own. */
+    public boolean changesClasses() {
+        return coreModClass != null && !coreModClass.isBlank() || ownTweaker() != null;
     }
 
     /**

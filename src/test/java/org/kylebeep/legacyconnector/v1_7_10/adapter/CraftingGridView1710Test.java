@@ -43,6 +43,21 @@ class CraftingGridView1710Test {
         for (int i = 0; i < 9; i++) assertEquals(i != 0 && i != 4, slots.get(i).isEmpty(), "slot " + i);
     }
 
+    /** 1.7.10 asked a recipe with the table's own grid, and with four slots from the player's. */
+    @Test void theInputLiesWhereItLayInItsGrid() {
+        var slots = LegacyCraftingRecipe.gridItems(org.kylebeep.legacyconnector.core.recipe.PlacedInput.of(3, 3, 4, Items.STICK, 5, Items.REDSTONE));
+        assertEquals(9, slots.size());
+        for (int i = 0; i < 9; i++) assertEquals(i != 4 && i != 5, slots.get(i).isEmpty(), "slot " + i);
+        var hands = LegacyCraftingRecipe.gridItems(org.kylebeep.legacyconnector.core.recipe.PlacedInput.of(2, 2, 3, Items.STICK));
+        assertEquals(4, hands.size());
+        assertSame(Items.STICK, hands.get(3).getItem());
+    }
+
+    /** A machine of today that hands over three slots in a row: no grid of an old version, shown in a 3x3 as before. */
+    @Test void aGridNoOldVersionHadIsATable() {
+        assertEquals(9, LegacyCraftingRecipe.gridItems(org.kylebeep.legacyconnector.core.recipe.PlacedInput.of(3, 1, 0, Items.STICK)).size());
+    }
+
     @Test void aLargerGridKeepsItsSize() {
         assertEquals(20, LegacyCraftingRecipe.gridItems(grid(5, 4, 0, 19)).size());
     }

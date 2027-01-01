@@ -59,6 +59,8 @@ public class ClientPlayerEntity extends PlayerEntity {
         return false;
     }
     private boolean mcc$solidColumn(int bx,int by,int bz){return world.shouldSuffocate(bx,by,bz)||world.shouldSuffocate(bx,by+1,bz);}
+    /** Empty in Beta's own class too: the client's player is placed by the game. */
+    public void spawn(){}
     /** Beta's {@code dropCurrentItem}: throws the selected stack. */
     public void dropSelectedItem(){dropItem(inventory.removeStack(inventory.selectedSlot,1),false);}
 }

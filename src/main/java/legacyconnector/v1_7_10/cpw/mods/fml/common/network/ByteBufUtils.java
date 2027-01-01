@@ -81,7 +81,7 @@ public class ByteBufUtils {
     }
 
     public static void writeTag(ByteBuf to, NBTTagCompound tag) {
-        try {
+        try { // compressed, as FML sent it: the length is a short
             new PacketBuffer(to).writeNBTTagCompoundToBuffer(tag);
         } catch (IOException e) {
             throw new RuntimeException(e);

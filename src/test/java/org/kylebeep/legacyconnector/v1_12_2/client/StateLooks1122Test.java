@@ -467,6 +467,12 @@ class StateLooks1122Test {
                     + "'on':{'true':{'submodel':'@plug'},'false':{}}}}");
         }
 
+        // parts for connections only: alone it draws nothing, whatever its age
+        Fixture vine = Fixture.of("vine", join(LINKS, PropertyInteger.create("age", 0, 3)));
+        vine.off(Arrays.stream(LINKS).map(PropertyBool.class::cast).toArray(PropertyBool[]::new));
+        blocks.add(vine);
+        file("blockstates/vine", pump(2).replace("{'apply':{'model':'@core'}},", "").replaceAll(",\\{'when':\\{'OR'.*$", "]}"));
+
         var out = translate();
         assertFalse(Assets1122.stateLooks().keySet().stream().anyMatch(blocks::contains), "within the limits all are baked with the resources");
         var atlas = atlas();
@@ -546,6 +552,183 @@ class StateLooks1122Test {
         }
         // the pack has none of the thousands of files
         assertEquals(0, out.keySet().stream().filter(f -> f.contains("/lc1122/state/pump_state_")).count());
+    }
+
+    private static String arms(String more) {
+        return pump(2).replace("{'apply':{'model':'@core'}},", "").replaceAll(",\\{'when':\\{'OR'.*$", more + "]}");
+    }
+
+    private static PropertyBool[] links() {
+        return Arrays.stream(LINKS).map(PropertyBool.class::cast).toArray(PropertyBool[]::new);
+    }
+
+    /** What a block draws at a place where it is in the state {@code actual}. */
+    private static int drawn(Map<net.minecraft.client.resources.model.ModelResourceLocation, BakedModel> models, Fixture block, IBlockState actual) {
+        block.actual = actual;
+        BlockAndTintGetter level = (BlockAndTintGetter) Proxy.newProxyInstance(StateLooks1122Test.class.getClassLoader(), new Class<?>[] {BlockAndTintGetter.class}, (self, method, args) -> null);
+        var state = ((Legacy1122Block) block.mcc$modern).stateForMeta(block.getMetaFromState(actual));
+        BakedModel model = models.get(BlockModelShaper.stateToModelLocation(state));
+        ModelData data = model.getModelData(level, BlockPos.ZERO, state, ModelData.EMPTY);
+        int quads = 0;
+        for (int side = -1; side < 6; side++) quads += model.getQuads(state, side < 0 ? null : Direction.from3DDataValue(side), RandomSource.create(1), data, null).size();
+        return quads;
+    }
+
+    /** The models of a block as the game bakes them: those of its metadata, and those of its other states that have files. */
+    private static Map<net.minecraft.client.resources.model.ModelResourceLocation, BakedModel> bake(Game game, String name, Fixture block) throws Exception {
+        Map<net.minecraft.client.resources.model.ModelResourceLocation, BakedModel> models = new HashMap<>();
+        for (int meta = 0; meta < 3; meta++) models.put(BlockModelShaper.stateToModelLocation(((Legacy1122Block) block.mcc$modern).stateForMeta(meta)), game.ofMeta(name, meta));
+        for (var e : Models1122.stateLocations().entrySet()) if (e.getKey().getBlock() == block) models.put(e.getValue(), game.bake(e.getValue().id()));
+        return models;
+    }
+
+    /** 1.12's multipart model gives no faces where no part applies. Such a block drew the look of another state of its metadata, one with arms. */
+    @Test
+    void aStateWithoutAPartDrawsNothing() throws Exception {
+        Map<String, Fixture> blocks = new TreeMap<>();
+        blocks.put("alone", Fixture.of("alone", join(LINKS, PropertyInteger.create("age", 0, 3)))); // 768 states: models with the resources
+        blocks.put("alone_later", Fixture.of("alone_later", join(LINKS, PropertyInteger.create("age", 0, 13)))); // each age has its tip: built when they are drawn
+        for (var e : blocks.entrySet()) {
+            e.getValue().off(links());
+            StringBuilder tips = new StringBuilder();
+            for (int age = 3; age < 14 && e.getKey().equals("alone_later"); age++) {
+                file("models/block/tip_" + age, "{'parent':'@block/core','textures':{'all':'@blocks/tip_" + age + "'}}");
+                tips.append(",{'when':{'age':'").append(age).append("'},'apply':{'model':'@tip_").append(age).append("'}}");
+            }
+            file("blockstates/" + e.getKey(), arms(tips.toString()));
+        }
+        // the parts are in the file the state mapper names
+        Fixture hung = Fixture.of("hung", join(LINKS, PropertyInteger.create("age", 0, 3)));
+        hung.off(links());
+        blocks.put("hung", hung);
+        ModelLoader.setCustomStateMapper(hung, b -> {
+            Map<IBlockState, ModelResourceLocation> names = new HashMap<>();
+            for (IBlockState state : b.getBlockState().getValidStates()) {
+                var properties = new TreeMap<String, String>();
+                state.getProperties().forEach((p, v) -> properties.put(p.getName(), v.toString()));
+                names.put(state, new ModelResourceLocation(NS + ":hung_parts", properties.toString().replaceAll("[{} ]", "")));
+            }
+            return names;
+        });
+        file("blockstates/hung_parts", arms(""));
+        var out = translate();
+        assertTrue(Assets1122.stateLooks().containsKey(blocks.get("alone_later")) && !Assets1122.stateLooks().containsKey(blocks.get("alone")));
+        var atlas = atlas();
+        Game game = new Game(out, atlas);
+        StateLooks1122.begin(Assets1122.stateLooks(), atlas, f -> text(f, out));
+        for (var e : blocks.entrySet()) {
+            Fixture block = e.getValue();
+            var models = bake(game, e.getKey(), block);
+            assertEquals(NS + ":blocks/arm", models.get(BlockModelShaper.stateToModelLocation(((Legacy1122Block) block.mcc$modern).stateForMeta(0))).getParticleIcon().contents().name().toString(),
+                    "the particles are those of the first part");
+            ActualStateModels1122.wrap(models);
+            for (int meta = 0; meta < 3; meta++) {
+                IBlockState stored = block.getDefaultState().withProperty(META, meta);
+                assertEquals(0, drawn(models, block, stored), e.getKey() + ", as it is stored");
+                assertEquals(0, drawn(models, block, with(stored, "age", 2)), e.getKey() + ", older");
+                assertEquals(6, drawn(models, block, with(stored, "up", true)), e.getKey() + ", with an arm");
+                assertEquals(12, drawn(models, block, with(with(with(stored, "up", true), "east", true), "age", 1)), e.getKey() + ", with two");
+            }
+        }
+    }
+
+    /** "!a|b" is every value but these, in 1.12.2 as today. */
+    @Test
+    void aConditionMayBeTurnedAround() throws Exception {
+        Fixture block = Fixture.of("turned_around", join(LINKS, PropertyInteger.create("age", 0, 3)));
+        block.off(links());
+        file("blockstates/turned_around", arms(",{'when':{'age':'!0|2'},'apply':{'model':'@core'}}"));
+        var out = translate();
+        var models = bake(new Game(out, atlas()), "turned_around", block);
+        ActualStateModels1122.wrap(models);
+        for (int age = 0; age < 4; age++) {
+            assertEquals(6 + 6 * (age % 2), drawn(models, block, with(with(block.getDefaultState(), "north", true), "age", age)), "age " + age);
+        }
+    }
+
+    /** The game's own pictures of beds and shulkers are in no folder the atlas looks into: a model only such a state has must name them too. */
+    @Test
+    void theGamesPicturesOfAStatesOwnModelAreInTheAtlas() throws Exception {
+        Fixture.of("quilt", join(LINKS, PropertyInteger.create("age", 0, 3))).off(links());
+        file("models/block/quilt", "{'parent':'@block/arm','textures':{'side':'entity/bed/lime'}}");
+        file("models/block/lid", "{'parent':'@block/arm','textures':{'side':'minecraft:entity/shulker/shulker_lime'}}");
+        file("blockstates/quilt", arms(",{'when':{'age':'2'},'apply':{'model':'@quilt'}},{'when':{'age':'3'},'apply':{'model':'@lid'}},{'apply':{'model':'@core'}}"));
+        Assets1122.MODEL_TEXTURES.clear();
+        translate();
+        assertTrue(Assets1122.MODEL_TEXTURES.containsAll(Set.of("minecraft:entity/bed/lime", "minecraft:entity/shulker/shulker_lime")), Assets1122.MODEL_TEXTURES.toString());
+        assertFalse(Assets1122.MODEL_TEXTURES.stream().anyMatch(t -> t.startsWith("minecraft:block")), Assets1122.MODEL_TEXTURES.toString());
+    }
+
+    /** The bare block has no faint texel, its arms have: the block needs the old limit of half opacity all the same. */
+    @Test
+    void theArmsAreAskedForFaintTexels() throws Exception {
+        Fixture block = Fixture.of("faint_arms", LINKS), later = pump("faint_pump");
+        block.off(links());
+        file("blockstates/faint_arms", pump(2).replaceAll(",\\{'when':\\{'OR'.*$", "]}"));
+        var out = translate();
+        var atlas = atlas();
+        Game game = new Game(out, atlas);
+        StateLooks1122.begin(Assets1122.stateLooks(), atlas, f -> text(f, out));
+        var models = bake(game, "faint_arms", block);
+        ActualStateModels1122.wrap(models);
+        var state = ((Legacy1122Block) block.mcc$modern).stateForMeta(1); // the metadata of the cutout layer
+        BakedModel model = models.get(BlockModelShaper.stateToModelLocation(state));
+        assertTrue(org.kylebeep.legacyconnector.client.FaintCutoutForTests.shows(model, state, q -> q.getSprite().contents().name().getPath().equals("blocks/arm")));
+        assertTrue(org.kylebeep.legacyconnector.client.FaintCutoutForTests.shows(model, state, q -> q.getSprite().contents().name().getPath().equals("blocks/core")));
+        assertFalse(org.kylebeep.legacyconnector.client.FaintCutoutForTests.shows(model, state, q -> false));
+        // the looks that are built when they are drawn: each face is asked then
+        var others = bake(game, "faint_pump", later);
+        ActualStateModels1122.wrap(others);
+        var pump = ((Legacy1122Block) later.mcc$modern).stateForMeta(1);
+        assertTrue(org.kylebeep.legacyconnector.client.FaintCutoutForTests.shows(others.get(BlockModelShaper.stateToModelLocation(pump)), pump, q -> false));
+        assertEquals(0, StateLooks1122.of(later).built());
+    }
+
+    /** A state beyond the metadata whose model is baked with the resources: what a mod puts under its name is there, alone and in the map the mod walks. */
+    @Test
+    void theRegistryGivesBackWhatWasPut() throws Exception {
+        Fixture block = Fixture.of("put_parts", LINKS);
+        block.off(links());
+        file("blockstates/put_parts", pump(2).replaceAll(",\\{'when':\\{'OR'.*$", "]}"));
+        var out = translate();
+        Game game = new Game(out, atlas());
+        var models = bake(game, "put_parts", block);
+        var registry = new BakedRegistry1122(models);
+        var all = (Map<?, ?>) get(legacyconnector.v1_12_2.net.minecraft.util.registry.RegistrySimple.class, registry, "registryObjects");
+        String at = NS + ":put_parts", rest = ",kind=0,north=false,south=false,up=";
+        var linked = new ModelResourceLocation(at, "down=false,east=true" + rest + "true,west=false");
+        var other = new ModelResourceLocation(at, "down=false,east=true" + rest + "false,west=false");
+        var stored = new ModelResourceLocation(at, "down=false,east=false" + rest + "false,west=false");
+        var ofOther = registry.getObject(other);
+        var ofStored = registry.getObject(stored);
+        assertEquals(18, count(Models1122.modern(registry.getObject(linked))));
+        for (var e : all.entrySet()) assertNotNull(e.getValue());
+        for (int time = 0; time < 2; time++) {
+            var put = own();
+            registry.putObject(linked, put);
+            assertSame(put, registry.getObject(linked));
+            assertSame(put, all.get(linked));
+            assertSame(put, all.entrySet().stream().filter(e -> e.getKey().equals(linked)).findFirst().orElseThrow().getValue(), "the map as it is walked");
+            assertSame(Models1122.modern(put), registry.stateModels.get(StatesBridge1122.canonical(with(with(block.getDefaultState(), "up", true), "east", true))));
+        }
+        assertSame(ofOther, registry.getObject(other));
+        assertSame(ofStored, registry.getObject(stored));
+    }
+
+    private static Object get(Class<?> owner, Object of, String name) throws Exception {
+        var field = owner.getDeclaredField(name);
+        field.setAccessible(true);
+        return field.get(of);
+    }
+
+    private static legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.IBakedModel own() {
+        return (legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.IBakedModel) Proxy.newProxyInstance(StateLooks1122Test.class.getClassLoader(),
+                new Class<?>[] {legacyconnector.v1_12_2.net.minecraft.client.renderer.block.model.IBakedModel.class}, (self, method, args) -> switch (method.getName()) {
+                    case "hashCode" -> System.identityHashCode(self);
+                    case "equals" -> self == args[0];
+                    case "toString" -> "a mod's model";
+                    default -> method.getReturnType() == boolean.class ? (Object) false : null;
+                });
     }
 
     /** ModelBakeEvent's registry: walking it builds nothing, a look taken from it is the state's, and a model put is the one that is there. */

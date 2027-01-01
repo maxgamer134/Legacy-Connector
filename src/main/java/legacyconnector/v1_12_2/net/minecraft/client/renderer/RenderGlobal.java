@@ -460,8 +460,12 @@ public class RenderGlobal implements legacyconnector.v1_12_2.net.minecraft.clien
         notifyBlockUpdate(null, pos, null, null, 0);
     }
 
-    /** Tile entities that render outside their chunk: the modern renderer tracks block entities itself. */
+    /** The tile entities that are drawn although their chunk is not in sight ({@code GlobalTiles1122} tells); the modern renderer draws them. */
     public void updateTileEntities(Collection<?> tileEntitiesToRemove, Collection<?> tileEntitiesToAdd) {
+        synchronized (setTileEntities) {
+            setTileEntities.removeAll(tileEntitiesToRemove);
+            setTileEntities.addAll(tileEntitiesToAdd);
+        }
     }
 
     public void spawnParticle(EnumParticleTypes particleIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, int... parameters) {

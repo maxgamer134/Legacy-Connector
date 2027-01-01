@@ -7,7 +7,7 @@ import legacyconnector.v1_7_10.net.minecraft.util.AxisAlignedBB;
 import legacyconnector.v1_7_10.net.minecraft.world.IBlockAccess;
 import legacyconnector.v1_7_10.net.minecraft.world.World;
 
-/** The detector rail: powered (bit 3) while a cart is on it; comparators read the cart's inventory. */
+/** The detector rail: powered (bit 3) while a cart is on it; comparators read a command cart's last success, else the cart's inventory. */
 public class BlockRailDetector extends BlockRailBase {
     public BlockRailDetector(org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaInfo info) {
         super(info);
@@ -94,6 +94,10 @@ public class BlockRailDetector extends BlockRailBase {
     public int getComparatorInputOverride(World world, int x, int y, int z, int side) {
         if ((world.getBlockMetadata(x, y, z) & 8) == 0) return 0;
         List<?> carts = world.getEntitiesWithinAABB(EntityMinecart.class, mcc$detectionBox(x, y, z));
+        for (Object o : carts) {
+            if (((EntityMinecart) o).mcc$entity instanceof net.minecraft.world.entity.vehicle.MinecartCommandBlock game) return game.getCommandBlock().getSuccessCount();
+            if (o instanceof legacyconnector.v1_7_10.net.minecraft.entity.EntityMinecartCommandBlock own) return own.func_145822_e().getSuccessCount();
+        }
         for (Object o : carts) {
             if (o instanceof legacyconnector.v1_7_10.net.minecraft.inventory.IInventory inv) {
                 return legacyconnector.v1_7_10.net.minecraft.inventory.Container.calcRedstoneFromInventory(inv);

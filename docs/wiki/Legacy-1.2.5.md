@@ -149,8 +149,8 @@ resource layer and the 1.3 world/chunk access.
 
 **User-facing toggle:** `versions.minecraft125` in `config/legacyconnector.properties` (default `true` since 0.5.0, when 1.2.5 left the experimental state; until then the key was `experimental.minecraft125`, default `false`, and it is still read when `versions.minecraft125` is absent: an explicit `false` there keeps 1.2.5 off, the new key wins when both are set). It is read by the loader through `Mc125Jars.enabled()`, the one
 method every caller uses; the system property `-Dlegacyconnector.mc125=true|false` wins when set and is what the test tooling uses. The release and nightly jars (`bundleJar`) carry the
-generated join table (`legacyconnector/mappings/1.2.5/notch-to-147.tsv`) by default; if maven.ornithemc.net cannot be reached the build still succeeds, prints one warning and the jar has no
-table (`-PnoMappings125` leaves it out on purpose; `verifyBundle125` fails the build when the table is missing and no warning was logged). Four cases: toggle on with the table (the default): hosted, one info line in the log, the report shows each mod's version evidence ("Minecraft 1.2.5, ... hosted as 1.4.7");
+generated join table (`legacyconnector/mappings/1.2.5/notch-to-147.tsv`) by default; the build fails when it cannot make the
+table (`-PnoMappings125` leaves it out on purpose, `-PallowMissingTables` lets a local build go on with a warning; `verifyBundleTables` checks the jar). Four cases: toggle on with the table (the default): hosted, one info line in the log, the report shows each mod's version evidence ("Minecraft 1.2.5, ... hosted as 1.4.7");
 off, any build: 1.2.5 jars are reported as "support is switched off" with the key as the hint (also the ones in `mods/1.2.5/`); on without the table (a developer build without `-Pmappings125`): one info line, nothing hosted, jars reported as "not supported in this build", never an error. A pack with no 1.2.5 jar costs nothing: the name
 tables are read only when a jar without FML annotations has to be told from another version, and the rest of the layer stays inert: the loader sets the system property
 `legacyconnector.mc125.active` only when it hosts a 1.2.5 jar and the shared code that only 1.2.5 mods need asks `Mc125Host.active()`. Because detection is always active, a jar that fits Beta 1.7.3's names
@@ -247,6 +247,7 @@ Read from the real classes (`javap -p -c` of `ModLoaderMP 1.2.5 v1.zip` client a
 
 ### Run time, round 5: differences from the real ModLoader and Forge 3.x code (2026-11-16; unit-tested, not run in a game)
 
+- **Letters in strings**: a mod that looks a field up by its obfuscated name has the letters of its own release (1.2.5's `EntityRenderer.V` is 1.4.7's `X`). The loader writes the release into the mod's metadata (`letters`, `1.2.5/server` for a server build; also for 1.0 to 1.3.2 and releases next to a supported one), and `NotchNames` turns the join table round for it. `ModLoader.getPrivateValue`/`setPrivateValue` throw the lookup's own exception (`NoSuchFieldException`) for mods of 1.0 to 1.2.5, as their ModLoader did, so a mod can try its next name (Forge 1.3.2's ModLoader already wrapped it).
 - **Server tick hook**: the loader's return-kind bridge (`return-bridges.tsv`) adds `onTickInGame(MinecraftServer)Z` next to a mod's `void` override, so the shim calls it directly; the reflection helper `ModLoaderHooks125.callServerTick` is gone.
 - **`ArmorProperties.ApplyArmor`** (Forge 3.3.7 source): returns `int` and keeps the fraction in `entity.carryoverDamage` (`damage += carry; carry = (int) damage % 25; return (int) (damage / 25)`, in 1/25 heart units). The shared method returns the float left, where nothing is lost, so the layer's own damage path needs no carry;
   for a mod that calls the `...)I` method itself, `forge.ArmorProperties.mcc125$applyArmor` is that rule on top of the shared result (carry per entity). The loader's descriptor row still points `ApplyArmor(...)I` calls at the shared float method with `f2i`: pointing it at `mcc125$applyArmor` is a loader request (no corpus mod calls it, only Forge's dropped jars).
@@ -329,7 +330,7 @@ numeric widening; anything else is refused); the same rule now applies to B rows
 (`EntityMinecart.setCollisionHandler(forge/IMinecartCollisionHandler)`, `ArmorProperties.ApplyArmor` returning int with an F2I after the float call). (2) Detection: a jar whose obfuscation resembles
 1.2.5 only partly (25 to 60% of its references, nothing else fits better; NEWTON gravity is a 1.2.3 mod) is reported as "Minecraft 1.2.x release other than 1.2.5 (not supported)" instead of being hosted;
 `probe.py` and `CheckJar` strip a single class folder and split install roots (SDKs Mods: `minecraft/`), which turned SDKs and herobrine's mod class from "unresolved" into ordinary links. Repacks:
-when two jars carry the same `mod_X` the one that is a pure module of the contested mods wins over a repack that also carries mods of its own (LogisticsPipes' client jar bundles older BuildCraft modules),
+when two jars carry the same `mod_X` the one that is a pure module of the contested mods wins over a repack that also carries mods of its own (LogisticsPipes' client jar bundles the classes of BuildCraft 3.1.6.23, without its pictures: it belongs beside BuildCraft 3.1.6),
 then the one with more classes, then the file name; the loser gives up the ids AND the classes the winner carries (`LegacyJar.droppedClasses`, in the cache key, reported in its notes). The five BuildCraft 3.1.5
 modules link in the set and alone (`probe.py --only buildcraft`); LogisticsPipes links alone and in the set it fails on BuildCraft 3.1.5's API (`DefaultProps`...), a real version mismatch with the BuildCraft it
 bundles. (3) The renamer knows the class hierarchy of every 1.2.5 jar of the set (`Notch125To147.registerSet`): a mod class extending a class of another jar that extends a game class (BuildCraft's tile entities
@@ -479,6 +480,18 @@ Defect classes fixed in the loader (transformer 200):
 - `@SidedProxy` written as the default-package annotation of the ModLoader era (`LSidedProxy;`) was not collected by the inspector, so the runtime never injected the proxy (BlockHelper).
 Shim (1.7.10 classes the forward layers share): the minecart class has the 1.2.x single-class shape (the kind constructor, `minecartType`, `fuel`, `pushX/Z`, `cargoItems`, `isStorageCart`, `getDrag` that the rolling drag now asks, `setMaxSpeedRail`, `getItemsDropped`, `setInventorySlotContents`; `getMinecartType` is not abstract any more, so a mod's cart class that never heard of it can be created); `Block.blockStrength`, the int-side `getFlammability` (the ForgeDirection shape asks it), `Options.SOUND/MUSIC`, `RenderGlobal.updateClouds`, the F3 lines of `Minecraft`, `TextureManager.createTextureFromBytes`, `WorldChunkManager.getTemperatures`, `EntityLivingBase.lastDamage` over the modern `lastHurt`, and a dozen server-side members (`getPlayerEntity`, `sendPacket(name, packet)`, the FML root directory, ...). Retyped fields and results go through G/S/R rows of `forward/1.4.7/member-manual.tsv` (`lastDamage`, `MapData.dimension` byte, `MapGenStructure.structureMap` HashMap, `DimensionManager.getWorlds` as `World[]`, `EntityMinecart.getDamage` int).
 Findings that need no change: More Pistons' blocks name `/morePistons/blocks/block_textures.png`, which the zip does not contain (the 14 tile PNGs it has are all `addOverride` tiles, present), so the original draws missing textures as well; CustomRecipes calls `ModLoader.addRecipe(Laan;...)` with a class that is not 1.2.5's ItemStack, so it is built against another obfuscation and cannot link (13 junk members).
+
+## Fields found by name or type (2026-12-30)
+
+Mods of the obfuscated versions (1.0 to 1.4.7) walk `getDeclaredFields()` and compare `Field.getName()` with a letter (TooManyItems), or look for the one field of an exact type
+(IC2's `SoundSystem`). `Field.getName()` answers the letter of the mod's own release (`NotchNames.ownName`), `Field.getType()` the type of its own game (`OldFieldTypes.typeAsked`),
+and a field that was static there and is not in the shim (`SoundManager.sndSystem`) is read from the one object there is. `WorldInfo.theGameType` is the mode's number for mods up to
+1.2.5. Forge's tool tables (`ForgeHooks.toolClasses`, `toolHarvestLevels`, `toolEffectiveness`; IC2's Miner, Railcraft's Tunnel Bore) hold the game's own tools and blocks too, by
+number up to 1.2.5 and by object from 1.3.2 (`OldToolTables`). LWJGL's private `Mouse.x`, `y`, `dwheel` and `event_dwheel` can be written. `BlockFire`'s two arrays stay live after a
+mod got them; what it writes while a world runs reaches the modern fire block when the odds are next read. `removeBlockEffectiveness` leaves the harvest level.
+Unit-tested; not run in a client. Limits: TooManyItems for 1.0 to 1.6.4 finds its fields, but its panel is drawn by its own copy of `GuiContainer`, which is not hosted, so
+nothing of it shows; the tables of 1.0 and 1.1 follow Forge 1.2.5's list (no Forge of those versions at hand); `SoundManager.latestSoundID` and `ticksBeforeMusic`
+are stand-ins that only keep what is written.
 
 ## Fields read by position (2026-12-21)
 

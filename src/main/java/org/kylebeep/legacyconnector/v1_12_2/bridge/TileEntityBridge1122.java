@@ -94,6 +94,7 @@ public final class TileEntityBridge1122 {
         BlockEntityType<Legacy1122BlockEntity> built = BlockEntityType.Builder.of(Legacy1122BlockEntity::new, blocks).build(null);
         LegacyRegistrar.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("legacyconnector", "legacy_tile_1_12_2"),
                 (BlockEntityType<?>) built);
+        GuestTiles1122.letIn(built);
         type = built;
     }
 
@@ -101,10 +102,11 @@ public final class TileEntityBridge1122 {
     public static TileEntity createAndLoad(Block block, World world, IBlockState state, NBTTagCompound tag) {
         TileEntity te = null;
         if (block != null && block.hasTileEntity(state)) te = block.createTileEntity(world, state);
-        if (te == null && tag.hasKey("id")) {
+        boolean guest = te != null && block.mcc$vanilla != null; // in the game's own block the data's class counts: it is a mod's (GuestTiles1122)
+        if ((te == null || guest) && tag.hasKey("id")) {
             String id = tag.getString("id");
             Class<? extends TileEntity> cls = BY_NAME.get(BY_NAME.containsKey(id) ? id : org.kylebeep.legacyconnector.compat.jdk.LegacyClassNames.withoutRoots(id));
-            if (cls != null) {
+            if (cls != null && (te == null || cls != te.getClass())) {
                 try {
                     var ctor = cls.getDeclaredConstructor();
                     ctor.setAccessible(true);

@@ -43,5 +43,6 @@ public class SPacketUseBed implements Packet<INetHandlerPlayClient> {
 
     @Override
     public void processPacket(INetHandlerPlayClient handler) {
+        handler.handleUseBed(this);
     }
 }

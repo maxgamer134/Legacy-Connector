@@ -1,0 +1,101 @@
+# #125: Thaumcraft 6.1 BETA26 (1.12.2) in play. Vis crystals generated in the world are counted and their baked quads too (0 quads = invisible); the two key bindings
+# are listed and reach the mod; picking up a crystal essence and then sleeping in a bed gives the dream journal (the mod's wake-up event); with all research the
+# Thaumonomicon's categories and three research pages open, every title and stage text is translated and every icon and page picture exists.
+# judge: the crystal picture shows coloured shards on a cave wall; the F picture the focus wheel; the chat picture the dream message; the book pictures have their
+# frame, icons and readable text, no magenta squares and no keys such as "research.X.title".
+mods: 1.12.2 Thaumcraft-1.12.2-6.1
+mods: 1.12.2 Baubles-1.12-1.5
+world: minecraft:normal
+failures: all
+cmd /gamemode spectator @s
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /time set noon
+js mc.options.renderDistance().set(Java.type('java.lang.Integer').valueOf(6));mc.options.broadcastOptions();'view'
+js aS=function(f){var o='not run';server.executeBlocking(function(){try{var p=server.getPlayerList().getPlayers().get(0);o=String(f(server.overworld(),p));}catch(e){o='error '+e;}});log.info('[tcplay] '+o);return o;}; 'ready'
+js aFull=function(cx,cz,R){return aS(function(l,p){var n=0,a=0;for(var x=-R;x<=R;x++)for(var z=-R;z<=R;z++){a++;if(l.getChunkSource().getChunkNow(cx+x,cz+z)!=null)n++;}return (n==a?'FULL ':'missing ')+n+' of '+a;});}; 'ready'
+expect ^WENT$ :: aS(function(l,p){p.teleportTo(l,808,120,808,0,0);return 'WENT';})
+expect within 500 ^FULL :: aFull(50,50,5)
+wait 100
+expect ^crystals [1-9]\d* :: aS(function(l,p){var BR=Java.type('net.minecraft.core.registries.BuiltInRegistries'),BP=Java.type('net.minecraft.core.BlockPos'),tot={},n=0,best=null,dist=1e18;for(var x=-5;x<=5;x++)for(var z=-5;z<=5;z++){var c=l.getChunkSource().getChunkNow(50+x,50+z);if(c==null)continue;var secs=c.getSections();for(var i=0;i<secs.length;i++){var here=false;secs[i].getStates().count(function(st,k){var id=String(BR.BLOCK.getKey(st.getBlock()));if(id.indexOf('thaumcraft:crystal_')==0){tot[id]=(tot[id]||0)+Number(k);n+=Number(k);here=true;}});if(here){for(var a=0;a<16;a++)for(var b=0;b<16;b++)for(var d=0;d<16;d++){if(String(BR.BLOCK.getKey(secs[i].getBlockState(a,b,d).getBlock())).indexOf('thaumcraft:crystal_')==0){var q=[(50+x)*16+a,c.getSectionYFromSectionIndex(i)*16+b,(50+z)*16+d];var air=null;var ds=[[0,1,0],[1,0,0],[-1,0,0],[0,0,1],[0,0,-1],[0,-1,0]];for(var j=0;j<6&&air==null;j++){if(l.getBlockState(new BP(q[0]+ds[j][0],q[1]+ds[j][1],q[2]+ds[j][2])).isAir()&&l.getBlockState(new BP(q[0]+2*ds[j][0],q[1]+2*ds[j][1],q[2]+2*ds[j][2])).isAir())air=ds[j];}var m=(q[0]-808)*(q[0]-808)+(q[2]-808)*(q[2]-808);if(air!=null&&m<dist){dist=m;best=q.concat(air);}}}}}}aCrystal=best;return 'crystals '+n+' shown '+best+' | '+JSON.stringify(tot);})
+expect ^LOOKING :: aS(function(l,p){var c=aCrystal,x=c[0]+0.5+1.8*c[3],y=c[1]+0.5+1.8*c[4],z=c[2]+0.5+1.8*c[5];if(c[4]!=0){x+=0.6;z+=0.6;}var dx=c[0]+0.5-x,dy=c[1]+0.5-y,dz=c[2]+0.5-z;p.teleportTo(l,x,y-1.62,z,Math.atan2(-dx,dz)*180/Math.PI,-Math.atan2(dy,Math.sqrt(dx*dx+dz*dz))*180/Math.PI);return 'LOOKING';})
+cmd /effect give @s minecraft:night_vision 600 0 true
+wait 100
+expect ^crystal quads [1-9]\d* :: (function(){var r='not run';mc.executeBlocking(function(){try{var pos=new (Java.type('net.minecraft.core.BlockPos'))(aCrystal[0],aCrystal[1],aCrystal[2]);var st=mc.level.getBlockState(pos);var model=mc.getBlockRenderer().getBlockModel(st);var MD=Java.type('net.neoforged.neoforge.client.model.data.ModelData');var data=model.getModelData(mc.level,pos,st,MD.EMPTY);var RS=Java.type('net.minecraft.util.RandomSource'),D=Java.type('net.minecraft.core.Direction');var ds=Java.from(D.values());ds.push(null);var n=0;for(var i=0;i<ds.length;i++)n+=model.getQuads(st,ds[i],RS.create(1),data,null).size();r='crystal quads '+n+' of '+st;}catch(e){r='error '+e;}});log.info('[tcplay] '+r);return r;})()
+shot thaumcraft-crystals-world
+cmd /effect clear @s
+expect ^keys (?=.*Change Caster Focus)(?=.*Misc Caster Toggle) :: (function(){var out=[];var ks=mc.options.keyMappings;for(var i=0;i<ks.length;i++){if(String(ks[i].getCategory()).indexOf('thaumcraft')>=0)out.push(String(ks[i].getName())+' = '+String(ks[i].getTranslatedKeyMessage().getString()));}var r='keys '+out.join(', ');log.info('[tcplay] '+r);return r;})()
+# a platform high up: no mobs near the bed, and the player stands
+cmd /fill -6 198 -6 6 198 6 minecraft:stone
+cmd /tp @s 0.5 199 0.5 0 30
+cmd /gamemode survival
+cmd /item replace entity @s weapon.mainhand with thaumcraft:caster_basic
+wait 40
+js aKey=function(name,down){var ks=mc.options.keyMappings;for(var i=0;i<ks.length;i++)if(String(ks[i].getName())==name){ks[i].setDown(down);return name+' '+down;}return 'no key '+name;}; aK=function(){var K=Java.type('thaumcraft.common.lib.events.KeyHandler');var r='radial '+K.radialActive+' F '+(K.lastPressF>0)+' G '+(K.lastPressG>0);log.info('[tcplay] '+r);return r;}; 'ready'
+js aKey('Change Caster Focus',true)
+wait 20
+expect ^radial true :: aK()
+shot thaumcraft-key-f
+js aKey('Change Caster Focus',false)
+wait 10
+holdkey Misc Caster Toggle 20
+wait 30
+expect ^radial false F true G true$ :: aK()
+cmd /item replace entity @s weapon.mainhand with minecraft:air
+# sleep: the crystal first (its pickup unlocks the dream), then the bed
+cmd /summon minecraft:item 0.5 199 0.5 {Item:{id:"thaumcraft:crystal_essence",count:1},PickupDelay:0}
+wait 40
+js aKnows=function(){return aS(function(l,p){var B=Java.type('org.kylebeep.legacyconnector.v1_12_2.bridge.EntityBridge1122');var k=Java.type('thaumcraft.api.capabilities.ThaumcraftCapabilities').getKnowledge(B.wrap(p));var inv=[];for(var i=0;i<p.getInventory().getContainerSize();i++){var s=p.getInventory().getItem(i);if(!s.isEmpty())inv.push(String(s.getItem())+'x'+s.getCount());}return 'crystals '+k.isResearchKnown('!gotcrystals')+' dream '+k.isResearchKnown('!gotdream')+' sleeping '+p.isSleeping()+' known '+k.getResearchList().size()+' inv '+inv.join(',');});}; 'ready'
+expect ^crystals true dream false :: aKnows()
+cmd /setblock 0 199 2 minecraft:red_bed[facing=south,part=foot]
+cmd /setblock 0 199 3 minecraft:red_bed[facing=south,part=head]
+cmd /time set 14000
+cmd /gamerule doDaylightCycle true
+wait 20
+useat 0 199 2
+wait 30
+expect ^crystals true dream false sleeping true :: aKnows()
+wait 140
+shot thaumcraft-dream chat
+expect ^crystals true dream true sleeping false .*written_book :: aKnows()
+cmd /gamerule doDaylightCycle false
+cmd /time set noon
+# the book with everything unlocked
+js mc.player.connection.sendCommand('thaumcraft research '+mc.player.getScoreboardName()+' all');'asked'
+wait 100
+expect ^crystals true dream true sleeping false known [1-9]\d\d :: aKnows()
+expect ^book entries [1-9]\d\d raw 0 pictures [1-9]\d* missing 0$ :: (function(){var r='not run';mc.executeBlocking(function(){try{var RC=Java.type('thaumcraft.api.research.ResearchCategories');var RL=Java.type('net.minecraft.resources.ResourceLocation');var rm=mc.getResourceManager();var n=0,raw=[],pics=0,gone=[],done={};var pic=function(s,who){s=String(s);if(done[s])return;done[s]=1;pics++;if(!rm.getResource(RL.parse(s.toLowerCase())).isPresent())gone.push(who+' '+s);};var cats=RC.researchCategories.values().iterator();while(cats.hasNext()){var c=cats.next();pic(c.icon,'category '+c.key);pic(c.background,'category '+c.key);var es=c.research.values().iterator();while(es.hasNext()){var e=es.next();n++;var t=String(e.getLocalizedName());if(t.indexOf('research.')==0)raw.push(t);var ic=e.getIcons();for(var i=0;ic!=null&&i<ic.length;i++){if(ic[i]!=null&&String(ic[i].getClass().getSimpleName())=='ResourceLocation')pic(ic[i],e.getKey());}var st=e.getStages();for(var j=0;st!=null&&j<st.length;j++){var tx=String(st[j].getTextLocalized());if(tx.indexOf('research.')==0)raw.push(tx);var m=tx.match(/<IMG>[^<]*<\/IMG>/g);for(var k=0;m!=null&&k<m.length;k++){var parts=m[k].substring(5,m[k].length-6).split(':');pic(parts[0]+':'+parts[1],e.getKey());}}}}log.info('[tcplay] raw keys: '+raw.slice(0,60).join(' '));log.info('[tcplay] missing pictures: '+gone.slice(0,60).join(' '));r='book entries '+n+' raw '+raw.length+' pictures '+pics+' missing '+gone.length;}catch(x){r='error '+x;}});log.info('[tcplay] '+r);return r;})()
+js aShow=function(cat){var M=Java.type('legacyconnector.v1_12_2.net.minecraft.client.Minecraft');var B=Java.type('thaumcraft.client.gui.GuiResearchBrowser');var f=B.class.getDeclaredField('selectedCategory');f.setAccessible(true);f.set(null,cat);M.getMinecraft().displayGuiScreen(new B());return 'category '+cat;}; aPage=function(key){var M=Java.type('legacyconnector.v1_12_2.net.minecraft.client.Minecraft');var e=Java.type('thaumcraft.api.research.ResearchCategories').getResearch(key);if(e==null)return 'no entry '+key;M.getMinecraft().displayGuiScreen(new (Java.type('thaumcraft.client.gui.GuiResearchPage'))(e,null,0,0));return 'page '+key;}; 'ready'
+js aShow('BASICS')
+wait 30
+shot thaumcraft-book-basics
+js aShow('AUROMANCY')
+wait 30
+shot thaumcraft-book-auromancy
+js aShow('ALCHEMY')
+wait 30
+shot thaumcraft-book-alchemy
+js aShow('ARTIFICE')
+wait 30
+shot thaumcraft-book-artifice
+js aShow('INFUSION')
+wait 30
+shot thaumcraft-book-infusion
+js aShow('GOLEMANCY')
+wait 30
+shot thaumcraft-book-golemancy
+js aShow('ELDRITCH')
+wait 30
+shot thaumcraft-book-eldritch
+js aPage('FIRSTSTEPS')
+wait 30
+shot thaumcraft-page-firststeps
+js aPage('BASEAUROMANCY')
+wait 30
+shot thaumcraft-page-auromancy
+js aPage('BASEALCHEMY')
+wait 30
+shot thaumcraft-page-alchemy
+js mc.setScreen(null); "closed"
+logabsent Failed to load texture
+logabsent NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError

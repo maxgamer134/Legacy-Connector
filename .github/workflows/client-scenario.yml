@@ -80,6 +80,9 @@ jobs:
         with:
           cache-read-only: true
 
+      - name: Pinned downloads
+        uses: ./.github/actions/pinned-downloads
+
       # the packages of tools/docker/Dockerfile
       - name: Install the virtual screen and software OpenGL
         if: ${{ !inputs.macos }}

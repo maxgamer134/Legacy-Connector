@@ -199,8 +199,8 @@ public final class IdConstructors {
         // 1.4.7: Block(int id, int textureIndex, Material, ...) -> the shim's Block(Material) and the index handed to the facade afterwards
         String textureOwner = null;
         // (BlockLeaves(int id, int index), BlockSand(id, index), BlockFlower(id, index): a vanilla block class whose shim constructor has no index parameter;
-        // every 1.4.7 block constructor (id, int, ...) took the tile index second (before a flag too: rails, pistons, buttons),
-        // so it is claimed also when a shim constructor took the int for something
+        // every 1.4.7 block constructor (id, int, ...) took the tile index second (before a flag too: rails, pistons, buttons, pumpkins, redstone ore
+        // and torches, #766), so it is claimed also when a shim constructor took the int for something
         // else: BlockFlower(int type) of 1.7.10 swallowed the index of ExtrabiomesXL's saplings (super(id, 16)), which then drew tiles 0 to 6, #357)
         if (claimOwner != null && isBlock && h.version().flatNames() && args.length >= 2 && args[1].getSort() == Type.INT
                 && (args.length == 2 || args[2].getSort() == Type.OBJECT || args[2].getSort() == Type.BOOLEAN)) {

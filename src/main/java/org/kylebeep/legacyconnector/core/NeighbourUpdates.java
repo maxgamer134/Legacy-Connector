@@ -361,6 +361,32 @@ public final class NeighbourUpdates {
         return state;
     }
 
+    /**
+     * What the old games drew from the blocks beside it and today's keeps in the state (1.12.2 {@code getActualState}, 1.7.10 the renderer): the arms of
+     * fences, panes and walls, the corners of stairs, the low gate, the lines of redstone and tripwire, the chorus plant, snow on grass. Old code writes
+     * the plain block, so it is joined here as it stands. Only the state to write is worked out: nothing is written or told, and the flags of the write
+     * stay the mod's. For a level that lives; a chunk being made is joined when it is finished.
+     */
+    public static BlockState drawn(BlockState written, LevelAccessor level, BlockPos pos) {
+        if (!WrittenKinds.joins(written) || level instanceof net.minecraft.server.level.WorldGenRegion) return written;
+        Block block = written.getBlock();
+        boolean wire = block instanceof net.minecraft.world.level.block.RedStoneWireBlock, chorus = block instanceof net.minecraft.world.level.block.ChorusPlantBlock;
+        if (wire) {
+            BlockState stood = level.getBlockState(pos);
+            var power = net.minecraft.world.level.block.RedStoneWireBlock.POWER;
+            if (stood.is(block)) return stood.setValue(power, written.getValue(power)); // its lines are there, and a player may have made it a dot
+            // joined to nothing it gave power to all sides, as today's cross does and its dot does not
+            for (var side : net.minecraft.world.level.block.RedStoneWireBlock.PROPERTY_BY_DIRECTION.values())
+                written = written.setValue(side, net.minecraft.world.level.block.state.properties.RedstoneSide.SIDE);
+        }
+        // these look at every side whichever one they are told of: beside a chunk that isn't loaded they are joined when it arrives, never waited for
+        if ((wire || chorus || block instanceof net.minecraft.world.level.block.StairBlock || block instanceof net.minecraft.world.level.block.FenceGateBlock)
+                && level instanceof ServerLevel server && besideMissing(pos, (cx, cz) -> ReadyChunks.ready(server, cx, cz))) return written;
+        if (chorus) return net.minecraft.world.level.block.ChorusPlantBlock.getStateWithConnections(level, pos, written);
+        BlockState joined = connected(written, level, pos);
+        return joined.is(block) ? joined : written; // the old game wrote what nothing holds, too
+    }
+
     /** Whether {@code from} is two blocks away in a straight line: a comparator update that went through a solid block (every other update comes from beside). */
     public static boolean throughABlock(net.minecraft.core.BlockPos pos, net.minecraft.core.BlockPos from) {
         int x = Math.abs(pos.getX() - from.getX()), y = Math.abs(pos.getY() - from.getY()), z = Math.abs(pos.getZ() - from.getZ());

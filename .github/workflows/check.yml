@@ -52,6 +52,9 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
 
+      - name: Pinned downloads
+        uses: ./.github/actions/pinned-downloads
+
       - name: Gate (compile, shim index, check)
         run: |
           chmod +x gradlew
@@ -100,6 +103,9 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
 
+      - name: Pinned downloads
+        uses: ./.github/actions/pinned-downloads
+
       # The official old jars are fetched for this step alone and deleted afterward: never cached, uploaded, or printed.
       - name: Original against ours (fetches the official jars, keeps nothing)
         run: bash tools/dev/original-check/run.sh
@@ -127,6 +133,9 @@ jobs:
           java-version: 21
 
       - uses: gradle/actions/setup-gradle@v6
+
+      - name: Pinned downloads
+        uses: ./.github/actions/pinned-downloads
 
       - name: Start, tick, and stop the headless server
         env:
@@ -160,6 +169,9 @@ jobs:
           java-version: 21
 
       - uses: gradle/actions/setup-gradle@v6
+
+      - name: Pinned downloads
+        uses: ./.github/actions/pinned-downloads
 
       - name: Build the jar, start and stop the server three times
         env:

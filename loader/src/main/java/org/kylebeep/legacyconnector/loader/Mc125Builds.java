@@ -43,7 +43,7 @@ public final class Mc125Builds {
             List<LegacyJar> group = e.getValue();
             if (group.size() < 2) continue;
             // the build for the running side; then the jar that is a pure module of the contested mods (not a repack that carries other mods of its own: LogisticsPipes' client jar
-            // bundles older BuildCraft modules next to mod_LogisticsPipes); then the jar with more classes; then the file name, so the choice never depends on the folder order
+            // bundles the classes of BuildCraft 3.1.6.23, without its pictures, next to mod_LogisticsPipes); then the jar with more classes; then the file name, so the choice never depends on the folder order
             preferred.put(e.getKey(), group.stream().min(java.util.Comparator
                     .comparing((LegacyJar j) -> j.notchSide == running ? 0 : 1)
                     .thenComparing(j -> j.mods.stream().allMatch(m -> byId.get(m.legacyId).stream().filter(x -> x.notchSide == running).count() > 1) ? 0 : 1)
@@ -72,7 +72,7 @@ public final class Mc125Builds {
             } else if (any) {
                 // keeps its own mods, gives up the ids another jar of the set carries (the preferred build registers them)
                 List<String> gave = jar.mods.stream().filter(m -> preferred.get(m.legacyId) != null && preferred.get(m.legacyId) != jar).map(m -> m.legacyId + " (" + preferred.get(m.legacyId).fileName() + ")").toList();
-                // and gives up the classes the owners carry as well (otherwise the older copy shadows the owner's in the shared default package)
+                // and gives up the classes the owners carry as well (otherwise the other copy shadows the owner's in the shared default package)
                 java.util.Set<String> owned = new java.util.HashSet<>();
                 for (LegacyModDecl m : jar.mods) {
                     LegacyJar keep = preferred.get(m.legacyId);

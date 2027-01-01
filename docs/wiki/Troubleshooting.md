@@ -76,6 +76,8 @@ When a legacy mod needs a library or mod that is not installed, NeoForge's "Warn
 
 A mod that fails with "needs GeckoLib 3 for Minecraft 1.12.2; the 1.21.1 build does not replace it" wants the old build of that library beside the one you have: put the
 library's jar for the mod's own Minecraft version next to the mod. Known libraries are listed in `src/main/resources/legacyconnector/library-packages.tsv`.
+The same holds for a mod for 1.13.2 to 1.20.1 whose library's 1.21.1 build has other packages: a 1.16.5 to 1.19.2 mod written for GeckoLib 3
+(`software.bernie.geckolib3`) needs GeckoLib 3 for its Minecraft version; today's GeckoLib beside it does not serve it.
 
 ## A required legacy library is missing but a modern mod with the same name is installed
 

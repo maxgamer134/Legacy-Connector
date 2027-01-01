@@ -175,9 +175,14 @@ public class ParticleManager {
     public String getStatistics() {
         int count = 0;
         for (var layer : fxLayers) for (var particles : layer) count += particles.size();
-        var game = net.minecraft.client.Minecraft.getInstance();
-        if (game != null && game.particleEngine != null) count += Integer.parseInt(game.particleEngine.countParticles()); // smoke and the like are drawn there
-        return String.valueOf(count);
+        return String.valueOf(count + mcc$modernCount());
+    }
+
+    /** The particles of the game itself are in the modern engine; the game's one manager counts them as well. */
+    private int mcc$modernCount() {
+        var mc = net.minecraft.client.Minecraft.getInstance();
+        if (mc == null || mc.particleEngine == null || legacyconnector.v1_12_2.net.minecraft.client.Minecraft.getMinecraft().effectRenderer != this) return 0;
+        return org.kylebeep.legacyconnector.core.client.ParticleCount.of(mc.particleEngine.countParticles());
     }
 
     /** A vanilla particle by its 1.12 id ({@code EnumParticleTypes.getParticleID()}); null for a kind that is drawn as the modern particle. */

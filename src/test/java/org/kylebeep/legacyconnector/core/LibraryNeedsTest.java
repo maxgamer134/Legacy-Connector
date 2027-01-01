@@ -23,6 +23,16 @@ class LibraryNeedsTest {
         assertEquals("needs LLibrary for Minecraft 1.12.2, which is not installed", need(new NoClassDefFoundError("net/ilexiconn/llibrary/server/X"), Set.of(), Set.of("-")));
     }
 
+    /** A mod translated in place: the installed build serves it only when it has the missing class's package at all (#839). */
+    @Test
+    void anInstalledBuildWithoutThePackageDoesNotServe() {
+        assertEquals(". It needs GeckoLib 3 for Minecraft 1.18.2; the 1.21.1 build does not replace it",
+                LibraryNeeds.notInstalled("1.18.2", GONE, id -> false, Set.of("geckolib")::contains, (id, pkg) -> !pkg.equals("software/bernie/geckolib3/")));
+        assertEquals("", LibraryNeeds.notInstalled("1.18.2", new NoClassDefFoundError("slimeknights/mantle/Gone"), id -> false, id -> true, (id, pkg) -> true));
+        assertEquals("", LibraryNeeds.notInstalled("1.18.2", GONE, Set.of("geckolib3")::contains, id -> true, (id, pkg) -> false));
+        assertEquals("", LibraryNeeds.notInstalled("1.18.2", new IllegalStateException("x"), id -> false, id -> false, (id, pkg) -> false));
+    }
+
     @Test
     void otherFailuresAreNotJudged() {
         assertNull(need(GONE, Set.of("geckolib3"), Set.of("geckolib")));

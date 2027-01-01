@@ -106,6 +106,11 @@ public final class NetworkBridge1122 {
             ownCodec = true;
         }
 
+        /** Whether {@code registerMessage} was told of the type. */
+        public boolean knows(Class<? extends IMessage> type) {
+            return discriminators.containsKey(type);
+        }
+
         /** The message as it travels. */
         public LegacyPayload payload(IMessage message) {
             return encode(message);

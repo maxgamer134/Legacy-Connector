@@ -9,17 +9,20 @@ import legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos;
 
 /**
  * 1.12.2 map data (a map item's centre, scale, dimension, colours and icons), saved like other world data. A view of a modern map
- * ({@link #mcc$of}) starts with the modern map's values and shares its colours: what the game draws later is seen through it, what a mod paints is shown. Target icons added to a map stack ({@link #addTargetDecoration}) go into
+ * ({@link #mcc$of}) is that map: its place, scale, colours and icons are the map's, read and written. Target icons added to a map stack ({@link #addTargetDecoration}) go into
  * the stack's legacy NBT and its modern map decorations.
  */
 public class MapData extends WorldSavedData {
-    public int xCenter;
-    public int zCenter;
+    // read and written through the accessors below: those of a modern map are the map's own
+    private int mcc$xCenter;
+    private int mcc$zCenter;
     /** The map's dimension id (Forge widened 1.12's byte to an int). */
-    public int dimension;
-    public boolean trackingPosition;
-    public boolean unlimitedTracking;
-    public byte scale;
+    private int mcc$dimension;
+    private boolean mcc$trackingPosition;
+    /** Shows a player's copy of a map: 1.12.2 sent whether the map follows its players with it, the game does not and has false there. */
+    private boolean mcc$client;
+    private boolean mcc$unlimitedTracking;
+    private byte mcc$scale;
     public byte[] colors = new byte[16384];
     public Map<String, MapDecoration> mapDecorations = new LinkedHashMap<>();
     public java.util.List<Object> playersArrayList = new java.util.ArrayList<>();
@@ -32,71 +35,179 @@ public class MapData extends WorldSavedData {
         super(mapName);
     }
 
-    /** A legacy view of a modern map: its place, scale and icons as they are now, its colours shared. */
+    public static int mcc$get$xCenter(MapData d) {
+        return d.mcc$live == null ? d.mcc$xCenter : d.mcc$live.centerX;
+    }
+
+    public static void mcc$set$xCenter(MapData d, int v) {
+        d.mcc$xCenter = v;
+        if (d.mcc$live != null) d.mcc$live.centerX = v;
+    }
+
+    public static int mcc$get$zCenter(MapData d) {
+        return d.mcc$live == null ? d.mcc$zCenter : d.mcc$live.centerZ;
+    }
+
+    public static void mcc$set$zCenter(MapData d, int v) {
+        d.mcc$zCenter = v;
+        if (d.mcc$live != null) d.mcc$live.centerZ = v;
+    }
+
+    public static int mcc$get$dimension(MapData d) {
+        return d.mcc$live == null ? d.mcc$dimension : legacyconnector.v1_12_2.net.minecraftforge.common.DimensionManager.mcc$idOf(d.mcc$live.dimension);
+    }
+
+    public static void mcc$set$dimension(MapData d, int v) {
+        d.mcc$dimension = v;
+        if (d.mcc$live != null) d.mcc$live.dimension = org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.anyLevelKey(v);
+    }
+
+    public static boolean mcc$get$trackingPosition(MapData d) {
+        return d.mcc$live == null || d.mcc$client ? d.mcc$trackingPosition : d.mcc$live.trackingPosition;
+    }
+
+    public static void mcc$set$trackingPosition(MapData d, boolean v) {
+        d.mcc$trackingPosition = v;
+        if (d.mcc$live != null) d.mcc$live.trackingPosition = v;
+    }
+
+    public static boolean mcc$get$unlimitedTracking(MapData d) {
+        return d.mcc$live == null ? d.mcc$unlimitedTracking : d.mcc$live.unlimitedTracking;
+    }
+
+    public static void mcc$set$unlimitedTracking(MapData d, boolean v) {
+        d.mcc$unlimitedTracking = v;
+        if (d.mcc$live != null) d.mcc$live.unlimitedTracking = v;
+    }
+
+    public static byte mcc$get$scale(MapData d) {
+        return d.mcc$live == null ? d.mcc$scale : d.mcc$live.scale;
+    }
+
+    public static void mcc$set$scale(MapData d, byte v) {
+        d.mcc$scale = v;
+        if (d.mcc$live != null) d.mcc$live.scale = v;
+    }
+
+    /** A legacy view of a modern map: its icons as they are now, all else the map's own: what a mod writes is on the map. */
     public static MapData mcc$of(String name, net.minecraft.world.level.saveddata.maps.MapItemSavedData modern) {
         MapData d = new MapData(name);
         if (modern == null) return d;
-        d.mcc$live = modern;
-        d.xCenter = modern.centerX;
-        d.zCenter = modern.centerZ;
-        d.scale = modern.scale;
-        d.trackingPosition = true;
-        d.unlimitedTracking = false;
-        d.colors = modern.colors;
-        d.dimension = legacyconnector.v1_12_2.net.minecraftforge.common.DimensionManager.mcc$idOf(modern.dimension);
-        for (var dec : modern.getDecorations()) {
-            MapDecoration.Type type = MapDecoration.Type.PLAYER;
-            for (MapDecoration.Type t : MapDecoration.Type.values()) if (t.mcc$modern().equals(dec.type())) type = t;
-            d.mapDecorations.put(dec.name().map(c -> c.getString()).orElse(String.valueOf(d.mapDecorations.size())),
-                    new MapDecoration(type, dec.x(), dec.y(), dec.rot()));
-        }
+        d.mcc$bind(modern);
         return d;
+    }
+
+    /** The same for a map of that world's side. A player's copy is taken to follow its players, as every map of the game's item does. */
+    public static MapData mcc$of(String name, net.minecraft.world.level.saveddata.maps.MapItemSavedData modern, boolean client) {
+        MapData d = mcc$of(name, modern);
+        d.mcc$client = client;
+        if (client) d.mcc$trackingPosition = true;
+        return d;
+    }
+
+    /** The markers of a modern map. */
+    private static final class Markers extends org.kylebeep.legacyconnector.core.LiveMapMarkers<MapDecoration> {
+        Markers(net.minecraft.world.level.saveddata.maps.MapItemSavedData map) {
+            super(map);
+        }
+
+        @Override
+        protected MapDecoration old(net.minecraft.world.level.saveddata.maps.MapDecoration marker) {
+            MapDecoration.Type type = MapDecoration.Type.PLAYER;
+            for (MapDecoration.Type t : MapDecoration.Type.values()) if (t.mcc$modern().equals(marker.type())) type = t;
+            return new MapDecoration(type, marker.x(), marker.y(), marker.rot());
+        }
+
+        @Override
+        protected net.minecraft.world.level.saveddata.maps.MapDecoration today(MapDecoration marker, java.util.Optional<net.minecraft.network.chat.Component> name) {
+            return new net.minecraft.world.level.saveddata.maps.MapDecoration(marker.getType().mcc$modern(), marker.getX(), marker.getY(), marker.getRotation(), name);
+        }
+    }
+
+    /** Makes this show {@code modern}: the place, scale, colours and markers are that map's, read and written. What a mod's class adds stays as it is. */
+    public void mcc$bind(net.minecraft.world.level.saveddata.maps.MapItemSavedData modern) {
+        mcc$live = modern;
+        colors = modern.colors;
+        mapDecorations = new Markers(modern);
+        mcc$told = null;
+    }
+
+    /** A map of the game's with what this has, which this shows from then on. */
+    public net.minecraft.world.level.saveddata.maps.MapItemSavedData mcc$join() {
+        var made = new net.minecraft.world.level.saveddata.maps.MapItemSavedData(mcc$get$xCenter(this), mcc$get$zCenter(this), (byte) Math.max(0, Math.min(4, mcc$get$scale(this))),
+                mcc$get$trackingPosition(this), mcc$get$unlimitedTracking(this), false, org.kylebeep.legacyconnector.v1_12_2.dimension.Dimensions1122.anyLevelKey(mcc$get$dimension(this)));
+        if (colors != null && colors.length == made.colors.length) made.colors = mcc$live == null ? colors : colors.clone();
+        Map<String, MapDecoration> marked = mapDecorations;
+        mcc$bind(made);
+        if (marked != null) marked.forEach(mapDecorations::put);
+        return made;
+    }
+
+    /** A map of the game's from saved data. */
+    public static net.minecraft.world.level.saveddata.maps.MapItemSavedData mcc$made(String name, net.minecraft.nbt.CompoundTag saved) {
+        MapData data = new MapData(name);
+        data.readFromNBT(new NBTTagCompound(saved.copy()));
+        return data.mcc$join();
+    }
+
+    /** What the players who hold the map have been told of its colours; null before the first time. */
+    private byte[] mcc$told;
+
+    private void mcc$paint(int x, int y) {
+        if (colors == null || colors.length != mcc$live.colors.length) return;
+        mcc$live.colors = colors;
+        mcc$live.setColor(x, y, colors[x + y * 128]);
+        if (mcc$told != null) mcc$told[x + y * 128] = colors[x + y * 128];
+    }
+
+    @Override
+    public void markDirty() {
+        super.markDirty();
+        if (mcc$live != null) mcc$told = org.kylebeep.legacyconnector.core.StoredMaps.tell(mcc$live, colors, mcc$told);
     }
 
     public void calculateMapCenter(double x, double z, int mapScale) {
         int i = 128 * (1 << mapScale);
         int j = (int) Math.floor((x + 64.0D) / (double) i);
         int k = (int) Math.floor((z + 64.0D) / (double) i);
-        this.xCenter = j * i + i / 2 - 64;
-        this.zCenter = k * i + i / 2 - 64;
+        mcc$set$xCenter(this, j * i + i / 2 - 64);
+        mcc$set$zCenter(this, k * i + i / 2 - 64);
     }
 
     @Override
     public void readFromNBT(NBTTagCompound nbt) {
-        this.dimension = nbt.getInteger("dimension");
-        this.xCenter = nbt.getInteger("xCenter");
-        this.zCenter = nbt.getInteger("zCenter");
-        this.scale = (byte) Math.max(0, Math.min(4, nbt.getByte("scale")));
-        this.trackingPosition = !nbt.hasKey("trackingPosition", 1) || nbt.getBoolean("trackingPosition");
-        this.unlimitedTracking = nbt.getBoolean("unlimitedTracking");
+        mcc$set$dimension(this, nbt.getInteger("dimension"));
+        mcc$set$xCenter(this, nbt.getInteger("xCenter"));
+        mcc$set$zCenter(this, nbt.getInteger("zCenter"));
+        mcc$set$scale(this, (byte) Math.max(0, Math.min(4, nbt.getByte("scale"))));
+        mcc$set$trackingPosition(this, !nbt.hasKey("trackingPosition", 1) || nbt.getBoolean("trackingPosition"));
+        mcc$set$unlimitedTracking(this, nbt.getBoolean("unlimitedTracking"));
         byte[] c = nbt.getByteArray("colors");
         if (c.length == 16384) this.colors = c;
     }
 
     @Override
     public NBTTagCompound writeToNBT(NBTTagCompound compound) {
-        compound.setInteger("dimension", this.dimension);
-        compound.setInteger("xCenter", this.xCenter);
-        compound.setInteger("zCenter", this.zCenter);
-        compound.setByte("scale", this.scale);
+        compound.setInteger("dimension", mcc$get$dimension(this));
+        compound.setInteger("xCenter", mcc$get$xCenter(this));
+        compound.setInteger("zCenter", mcc$get$zCenter(this));
+        compound.setByte("scale", mcc$get$scale(this));
         compound.setShort("width", (short) 128);
         compound.setShort("height", (short) 128);
         compound.setByteArray("colors", this.colors);
-        compound.setBoolean("trackingPosition", this.trackingPosition);
-        compound.setBoolean("unlimitedTracking", this.unlimitedTracking);
+        compound.setBoolean("trackingPosition", mcc$get$trackingPosition(this));
+        compound.setBoolean("unlimitedTracking", mcc$get$unlimitedTracking(this));
         return compound;
     }
 
-    @Override
-    public void markDirty() {
-        super.markDirty();
-        if (mcc$live != null) mcc$live.setDirty();
-    }
-
     public void updateMapData(int x, int y) {
-        markDirty();
         // the players that hold the game's map are told by the game
-        if (mcc$live != null && x >= 0 && x < 128 && y >= 0 && y < 128) mcc$live.setColor(x, y, colors[x + y * 128]);
+        if (mcc$live != null && x >= 0 && x < 128 && y >= 0 && y < 128) {
+            super.markDirty();
+            mcc$paint(x, y);
+        } else {
+            markDirty();
+        }
         for (Object o : playersArrayList) if (o instanceof MapInfo info) info.update(x, y);
     }
 
@@ -158,13 +269,13 @@ public class MapData extends WorldSavedData {
                 playersHashMap.remove(p);
                 it.remove();
                 mapDecorations.remove(name);
-            } else if (trackingPosition && (mapStack == null || !mapStack.isOnItemFrame()) && p.mcc$player().level() != null
-                    && legacyconnector.v1_12_2.net.minecraftforge.common.DimensionManager.mcc$idOf(p.mcc$player().level().dimension()) == dimension) {
+            } else if (mcc$get$trackingPosition(this) && (mapStack == null || !mapStack.isOnItemFrame()) && p.mcc$player().level() != null
+                    && legacyconnector.v1_12_2.net.minecraftforge.common.DimensionManager.mcc$idOf(p.mcc$player().level().dimension()) == mcc$get$dimension(this)) {
                 updateDecorations(MapDecoration.Type.PLAYER, name, p.mcc$player().getX(), p.mcc$player().getZ(), p.mcc$player().getYRot());
             }
         }
         if (mapStack == null) return;
-        if (mapStack.isOnItemFrame() && trackingPosition) {
+        if (mapStack.isOnItemFrame() && mcc$get$trackingPosition(this)) {
             var frame = mapStack.getItemFrame();
             BlockPos pos = frame.getHangingPosition();
             var facing = legacyconnector.v1_12_2.net.minecraft.entity.EntityHanging.mcc$get$facingDirection(frame);
@@ -185,7 +296,7 @@ public class MapData extends WorldSavedData {
 
     /** Takes off the markers of item frames that are gone or empty (1.12's frame did it itself when its map was taken out). */
     private void mcc$dropFrames(net.minecraft.world.level.Level level) {
-        if (level == null || mapDecorations.isEmpty() || legacyconnector.v1_12_2.net.minecraftforge.common.DimensionManager.mcc$idOf(level.dimension()) != dimension) return;
+        if (level == null || mapDecorations.isEmpty() || legacyconnector.v1_12_2.net.minecraftforge.common.DimensionManager.mcc$idOf(level.dimension()) != mcc$get$dimension(this)) return;
         mapDecorations.entrySet().removeIf(e -> {
             if (e.getValue() == null || e.getValue().getType() != MapDecoration.Type.FRAME || !e.getKey().startsWith("frame-")) return false;
             try {
@@ -197,9 +308,9 @@ public class MapData extends WorldSavedData {
     }
 
     private void updateDecorations(MapDecoration.Type type, String name, double worldX, double worldZ, double rotation) {
-        int i = 1 << scale;
-        float f = (float) (worldX - xCenter) / i;
-        float f1 = (float) (worldZ - zCenter) / i;
+        int i = 1 << mcc$get$scale(this);
+        float f = (float) (worldX - mcc$get$xCenter(this)) / i;
+        float f1 = (float) (worldZ - mcc$get$zCenter(this)) / i;
         byte b0 = (byte) ((int) (f * 2.0F + 0.5D));
         byte b1 = (byte) ((int) (f1 * 2.0F + 0.5D));
         byte b2;
@@ -207,7 +318,7 @@ public class MapData extends WorldSavedData {
             rotation = rotation + (rotation < 0.0D ? -8.0D : 8.0D);
             b2 = (byte) ((int) (rotation * 16.0D / 360.0D));
         } else {
-            if (type != MapDecoration.Type.PLAYER || !unlimitedTracking && (Math.abs(f) >= 320.0F || Math.abs(f1) >= 320.0F)) {
+            if (type != MapDecoration.Type.PLAYER || !mcc$get$unlimitedTracking(this) && (Math.abs(f) >= 320.0F || Math.abs(f1) >= 320.0F)) {
                 mapDecorations.remove(name);
                 return;
             }
@@ -247,10 +358,10 @@ public class MapData extends WorldSavedData {
             int id = stack == null || stack.isEmpty() ? mcc$mapId() : stack.mcc$rawDamage();
             if (isDirty) {
                 isDirty = false;
-                return new legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketMaps(id, scale, trackingPosition, mapDecorations.values(),
+                return new legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketMaps(id, mcc$get$scale(MapData.this), mcc$get$trackingPosition(MapData.this), mapDecorations.values(),
                         colors, minX, minY, maxX + 1 - minX, maxY + 1 - minY);
             }
-            return tick++ % 5 == 0 ? new legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketMaps(id, scale, trackingPosition,
+            return tick++ % 5 == 0 ? new legacyconnector.v1_12_2.net.minecraft.network.play.server.SPacketMaps(id, mcc$get$scale(MapData.this), mcc$get$trackingPosition(MapData.this),
                     mapDecorations.values(), colors, 0, 0, 0, 0) : null;
         }
 

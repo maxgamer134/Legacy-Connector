@@ -66,4 +66,31 @@ class OptionalTagDefaults1165Test {
         OptionalTagDefaults1165.addMissing(Registries.tagsDirPath(Registries.BLOCK), loaded, ArrayList::new);
         assertTrue(loaded.isEmpty());
     }
+
+    /** {@code isDefaulted()}: no data pack defined the tag, although it holds its mod's values now; a later load with a file ends that. */
+    @Test
+    void aTagOfDefaultsSaysSo() {
+        var tag = org.kylebeep.legacyconnector.v1_17_1.migrate.NamedTag1171.of(Registries.ITEM, TAG);
+        OptionalTagDefaults1165.add(Registries.ITEM, TAG, Set.of((Supplier<Object>) () -> Items.STICK));
+        Map<ResourceLocation, List<TagLoader.EntryWithSource>> loaded = new HashMap<>();
+        OptionalTagDefaults1165.addMissing(Registries.tagsDirPath(Registries.ITEM), loaded, ArrayList::new);
+        try (var bound = new org.kylebeep.legacyconnector.BoundItemTags(Map.of(tag.key().location(), List.of(Items.STICK)))) {
+            assertTrue(tag.isDefaulted(), "bound, with the defaults");
+            OptionalTagDefaults1165.addMissing(Registries.tagsDirPath(Registries.ITEM), loaded, ArrayList::new);
+            org.junit.jupiter.api.Assertions.assertFalse(tag.isDefaulted(), "a data pack's file now");
+        }
+    }
+
+    /** Forge's dirt is the tag the mods' own dirt files fill, with Forge's five blocks in it. */
+    @Test
+    void forgesDirtIsWhereTheModsDirtIs() throws Exception {
+        var dirt = (org.kylebeep.legacyconnector.v1_17_1.migrate.NamedTag1171<?>) org.kylebeep.legacyconnector.v1_17_1.migrate.Tags1171.forgeBlockField("DIRT");
+        ResourceLocation id = dirt.key().location();
+        assertEquals(org.kylebeep.legacyconnector.v1_20_1.migrate.ConventionTags1201.map(ResourceLocation.parse("forge:dirt")), id);
+        try (var in = getClass().getClassLoader().getResourceAsStream("data/" + id.getNamespace() + "/tags/block/" + id.getPath() + ".json")) {
+            var names = new java.util.TreeSet<String>();
+            com.google.gson.JsonParser.parseReader(new java.io.InputStreamReader(in)).getAsJsonObject().getAsJsonArray("values").forEach(v -> names.add(v.getAsString()));
+            assertEquals(Set.of("minecraft:dirt", "minecraft:grass_block", "minecraft:coarse_dirt", "minecraft:podzol", "minecraft:mycelium"), names);
+        }
+    }
 }

@@ -1,0 +1,10 @@
+# The mods by Reika (1.7.10), release V34a of December 2026: DragonAPI, a coremod, and the machine mods on it.
+# expect: mods_failed == 0
+# reject-log: failed during (preInit|init|postInit|construction)
+# reject-log: APIMismatchException
+# reject-log: (VerifyError|NoClassDefFoundError): \S*Reika
+1.7.10 DragonAPI-1.7.10-V34a.jar
+1.7.10 RotaryCraft-1.7.10-V34a.jar
+1.7.10 ReactorCraft-1.7.10-V34a.jar
+1.7.10 ElectriCraft-1.7.10-V34a.jar
+1.7.10 GeoStrata-1.7.10-V34a.jar

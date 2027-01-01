@@ -220,6 +220,21 @@ public abstract class GuiContainer extends GuiScreen {
         drawGradientRect(x, y, x + 16, y + 16, -2130706433, -2130706433);
     }
 
+    /** The picture in an empty slot, for the hosting screen: a GUI with its own {@code drawTexturedModelRectFromIcon} draws it. */
+    public final void mcc$emptySlot(Slot slot) {
+        var icon = slot.getBackgroundIconIndex();
+        if (icon == null) return;
+        zLevel = 100.0F;
+        try {
+            legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glDisable(2896);
+            legacyconnector.v1_7_10.org.lwjgl.opengl.GL11.glEnable(3042);
+            if (mc != null) mc.getTextureManager().bindTexture(slot.getBackgroundIconTexture());
+            drawTexturedModelRectFromIcon(slot.xDisplayPosition, slot.yDisplayPosition, icon, 16, 16);
+        } finally {
+            zLevel = 0.0F;
+        }
+    }
+
     /** True once after a click a transfer area took: the hosting screen does not click a slot with it. */
     public final boolean mcc$takeAreaClick() {
         boolean taken = mcc$areaClicked;

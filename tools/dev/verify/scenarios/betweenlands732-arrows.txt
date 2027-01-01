@@ -1,0 +1,41 @@
+# #732 The Betweenlands 3.9.6 (1.12.2): "arrows and barbs do not land or perish, they vibrate on blocks". The mod's arrows are dropped onto stone, grass,
+# water, ice, snow, snow layers and the mod's black ice, swamp water, mud, peat and snow. ARROW lines in the log hold every tick (server S, client C).
+# The summary line gives, per surface and arrow (D ordinary, C barb): s (stuck) or -, then server resets, client resets, g<tick> when it was removed.
+# Expected if all is well: no reset; barbs (CHIROMAW_BARB, nobody may pick them up) that stuck are gone about 100 ticks later; ordinary ones lie still.
+#   SEARCH_EXTRA=<folder with the jar> tools/dev/verify-client.sh betweenlands732-arrows
+mods: 1.12.2 TheBetweenlands-3.9.6
+failures: all
+cmd /gamerule doMobSpawning false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule randomTickSpeed 0
+cmd /time set day
+cmd /gamemode creative @s
+cmd /fill -3 147 -3 65 147 5 minecraft:stone
+cmd /fill -3 148 -3 65 148 5 minecraft:stone
+cmd /fill -3 149 -3 65 156 5 minecraft:air
+cmd /setblock 30 159 -14 minecraft:barrier
+cmd /tp @s 30.5 160 -14 0 30
+wait 40
+cmd /fill 0 148 0 2 148 2 minecraft:stone
+cmd /fill 5 148 0 7 148 2 minecraft:grass_block
+cmd /fill 10 148 0 12 148 2 minecraft:water
+cmd /fill 15 148 0 17 148 2 minecraft:ice
+cmd /fill 20 148 0 22 148 2 minecraft:snow_block
+cmd /fill 25 149 0 27 149 2 minecraft:snow[layers=1]
+cmd /fill 30 149 0 32 149 2 minecraft:snow[layers=4]
+cmd /fill 35 148 0 37 148 2 thebetweenlands:black_ice
+cmd /fill 40 148 0 42 148 2 thebetweenlands:swamp_water
+cmd /fill 45 148 0 47 148 2 thebetweenlands:mud
+cmd /fill 50 148 0 52 148 2 thebetweenlands:peat
+cmd /fill 55 149 0 57 149 2 thebetweenlands:snow[meta=0]
+cmd /fill 60 149 0 62 149 2 thebetweenlands:snow[meta=4]
+wait 40
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/betweenlands732-arrows.js").normalize().toAbsolutePath())); "loaded"
+expect ^shot 26$ :: BL732.shoot()
+wait 30
+shot betweenlands732-arrows-landed
+wait 270
+shot betweenlands732-arrows-later
+expect ^ARROWS resets 0 stuck [1-9] :: BL732.report()
+logabsent ARROW error

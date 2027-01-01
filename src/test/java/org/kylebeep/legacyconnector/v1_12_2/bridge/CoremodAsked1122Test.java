@@ -89,6 +89,33 @@ class CoremodAsked1122Test {
         assertFalse(CoremodAsked1122.Client.anyScreen());
     }
 
+    /** PacketThreadUtil.checkThreadAndEnqueue ended the first call, on the network thread: its start ran, its end did not. */
+    @Test
+    void theStartOfAChatMessageRunsOnBothThreads() {
+        var queue = new java.util.ArrayList<Runnable>();
+        var seen = new java.util.ArrayList<String>();
+        CoremodAsked1122.inTurn(false, false, queue::add, () -> seen.add("start"));
+        assertEquals(List.of("start"), seen);
+        CoremodAsked1122.inTurn(false, true, queue::add, () -> seen.add("end"));
+        assertEquals(List.of("start"), seen);
+        queue.forEach(Runnable::run);
+        assertEquals(List.of("start", "start", "end"), seen);
+        seen.clear();
+        CoremodAsked1122.inTurn(true, false, Runnable::run, () -> seen.add("start"));
+        assertEquals(List.of("start"), seen, "already on the server's thread");
+    }
+
+    /** A hook names its texture as 1.12.2 did; the texture a mod registered under that name stands under today's. */
+    @Test
+    void aHooksTextureIsTheOneTheOldNameBinds() {
+        var own = net.minecraft.resources.ResourceLocation.parse("minecraft:textures/entity/cow/cow.png");
+        var answer = new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation("textures/blocks/stone.png");
+        assertEquals("minecraft:textures/block/stone.png", CoremodAsked1122.Client.modern(answer, own).toString());
+        assertEquals(own, CoremodAsked1122.Client.modern(new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation("textures/entity/cow/cow.png"), own));
+        assertEquals("othermod:textures/entity/own_cow.png",
+                CoremodAsked1122.Client.modern(new legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation("othermod", "textures/entity/own_cow.png"), own).toString());
+    }
+
     private static void check(CoremodAsked1122.Method m, String place, String key, String offered, String answer) throws Exception {
         Object site = read(CoremodAsked1122.Method.class, m, place);
         String[] keys = (String[]) read(CoremodSites.Site.class, site, "keys");

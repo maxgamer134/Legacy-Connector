@@ -1,0 +1,5 @@
+{"suite": "coralreef1122-bubbles",
+ "jars": [
+  {"line": ["1.12.2", "CoralReef-2.5-1.12.2"], "file": "CoralReef-2.5-1.12.2.jar", "project": "bkT340xR", "version": "Umx9KNau", "size": 73465, "sha1": "d3e1bf331eb3d875544062a48ed6ec39a701974a", "sha512": "ad16cacb96b101db5d23d8eca2edf12d9031d39dbe44e8937bf86dd3e83ceb85c9cf522c59141004e0e1d7a156bf587f6190d93f5feff1d3035f604b4a063bb0", "url": "https://cdn.modrinth.com/data/bkT340xR/versions/Umx9KNau/CoralReef-2.5-1.12.2.jar"}
+ ],
+ "missing": []}

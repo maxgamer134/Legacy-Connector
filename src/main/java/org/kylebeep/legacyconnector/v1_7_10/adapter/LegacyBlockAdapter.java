@@ -115,11 +115,6 @@ public interface LegacyBlockAdapter extends LegacyBlockHostBase, net.minecraft.w
         return LegacyBlockCore.drawnByNobody(type);
     }
 
-    /** See {@link LegacyBlockCore#mcc$addedNow}. */
-    static void mcc$addedNow(Level level, BlockPos pos) {
-        LegacyBlockCore.mcc$addedNow(level, pos);
-    }
-
     /**
      * Whether the block's collision may reach outside its cell (a post 1.5 high). The state cache that answers {@code hasLargeCollisionShape}
      * is built without a world, where such a block reports a plain cube; the mixin asks here so entities still collide with the part that sticks out.
@@ -156,6 +151,13 @@ public interface LegacyBlockAdapter extends LegacyBlockHostBase, net.minecraft.w
     default boolean mcc$holdsVine() {
         LegacyBlockCore core = mcc$core();
         return core != null && core.holdsVine();
+    }
+
+    @Override
+    default Boolean mcc$holds(Asker asker, net.minecraft.world.level.block.Block who, net.minecraft.world.level.block.state.BlockState state,
+            net.minecraft.world.level.BlockGetter getter, BlockPos pos, net.minecraft.core.Direction face) {
+        LegacyBlockCore core = mcc$core();
+        return core == null ? null : core.mcc$holds(asker, getter, pos, face);
     }
 
     @Override

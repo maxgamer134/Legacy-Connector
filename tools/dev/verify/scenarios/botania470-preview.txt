@@ -7,6 +7,6 @@ cmd /fill -4 149 3 4 155 3 minecraft:red_wool
 cmd /setblock 1 149 0 minecraft:stone
 cmd /tp @s 0.5 150 -5.5 0 10
 wait 40
-expect SET :: (function(){var r="SET";try{var H=Java.type("vazkii.botania.client.core.handler.MultiblockRenderHandler");H.setMultiblock(Java.type("vazkii.botania.common.block.tile.TileAlfPortal").makeMultiblockSet());H.anchor=new (Java.type("legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos"))(0,149,0);H.angle=Java.type("legacyconnector.v1_12_2.net.minecraft.util.EnumFacing").NORTH;r+=" "+(H.currentMultiblock!=null)+" "+H.anchor;}catch(e){r+=" err "+e;}log.info(r);return r;})()
+expect ^SET true :: (function(){var r="SET";try{var H=Java.type("vazkii.botania.client.core.handler.MultiblockRenderHandler");H.setMultiblock(Java.type("vazkii.botania.common.block.tile.TileAlfPortal").makeMultiblockSet());H.anchor=new (Java.type("legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos"))(0,149,0);H.angle=Java.type("legacyconnector.v1_12_2.net.minecraft.util.EnumFacing").NORTH;r+=" "+(H.currentMultiblock!=null)+" "+H.anchor;}catch(e){r+=" err "+e;}log.info(r);return r;})()
 wait 20
 shot botania470-preview

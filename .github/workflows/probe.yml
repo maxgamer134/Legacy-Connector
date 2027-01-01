@@ -48,6 +48,9 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
 
+      - name: Pinned downloads
+        uses: ./.github/actions/pinned-downloads
+
       # 1.20.1: which jars have a native NeoForge 1.21.1 version (Modrinth lookups, tools/compat/native-modrinth.tsv). The file is committed; this cache keeps the answers
       # of earlier runs on top of it so the weekly run only asks about jars it has not seen.
       - name: Cache native-version lookups
@@ -103,7 +106,7 @@ jobs:
           echo "REGRESSED=$REGRESSED" >> "$GITHUB_ENV"
 
       # Minecraft 1.2.5 is beta (on by default since 0.5.0): its jars come from MCArchive (Modrinth has none) and the probe needs the 1.2.5 to 1.4.7 table, which
-      # :loader:genMappings125 downloads at build time (Ornithe Calamus + Feather, SHA-256 pinned in loader/build.gradle). This step can never fail the
+      # :loader:genMappings125 downloads at build time (Ornithe Calamus + Feather, SHA-256 pinned in gradle/pinned-downloads.tsv). This step can never fail the
       # workflow: if the mappings or the archive are unavailable it warns and the other versions' results are still published.
       - name: Probe 1.2.5 (beta)
         continue-on-error: true
@@ -174,6 +177,9 @@ jobs:
           java-version: 21
 
       - uses: gradle/actions/setup-gradle@v6
+
+      - name: Pinned downloads
+        uses: ./.github/actions/pinned-downloads
 
       - name: Cache native-version lookups
         uses: actions/cache@v4

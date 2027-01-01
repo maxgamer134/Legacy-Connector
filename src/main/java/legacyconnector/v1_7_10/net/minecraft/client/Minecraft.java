@@ -144,6 +144,12 @@ public class Minecraft {
         mcc$invokeInput("startUseItem");
     }
 
+    /** 1.6.4 and older had one method for both buttons (0 left, 1 right); mods call it by reflection to click as long as a button is held. */
+    public void clickMouse(int button) {
+        if (button == 0) clickMouse();
+        else if (button == 1) rightClickMouse();
+    }
+
     /** 1.7.10 {@code func_147112_ai}: middle click picks the block. */
     public void middleClickMouse() {
         mcc$invokeInput("pickBlock");
@@ -743,6 +749,14 @@ public class Minecraft {
     }
 
     /** Phantom: the ticks a click into the air blocks the next one. */
+    /** Phantom field of 1.2.5 and older: the client's ticks since the game started. */
+    @Deprecated
+    public int ticksRan;
+
+    public static int mcc$get$ticksRan(Minecraft m) {
+        return mc() == null ? 0 : mc().gui.getGuiTicks();
+    }
+
     @Deprecated
     public int leftClickCounter;
 

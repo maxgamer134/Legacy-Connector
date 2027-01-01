@@ -409,7 +409,21 @@ public class Block {
         if (metadata < 0 || metadata > 15) return;
         mcc$harvestTool[metadata] = toolClass;
         mcc$harvestLevel[metadata] = level;
+        mcc$dull.remove(toolClass + metadata);
         legacyconnector.v1_7_10.net.minecraftforge.common.ForgeHooks.mcc$blockHarvest(this, metadata, toolClass, level);
+    }
+
+    /** The tool classes (with the metadata) that dig this block no faster than the hand, though its harvest level names them ({@link #mcc$notEffective}). */
+    private final java.util.Set<String> mcc$dull = java.util.concurrent.ConcurrentHashMap.newKeySet(0);
+
+    /** Forge up to 1.6.4's {@code MinecraftForge.removeBlockEffectiveness(block, metadata, toolClass)}. */
+    public void mcc$notEffective(String toolClass, int metadata) {
+        mcc$dull.add(toolClass + metadata);
+        org.kylebeep.legacyconnector.v1_6_4.bridge.OldToolTables.notEffective(this, metadata, toolClass);
+    }
+
+    public boolean mcc$isDull(String toolClass, int metadata) {
+        return !mcc$dull.isEmpty() && mcc$dull.contains(toolClass + metadata);
     }
 
     public String getHarvestTool(int metadata) {
@@ -464,7 +478,7 @@ public class Block {
         // Forge left these three to the pickaxe itself, which asks for their level
         if ("pickaxe".equals(type) && (this == legacyconnector.v1_7_10.net.minecraft.init.Blocks.redstone_ore
                 || this == legacyconnector.v1_7_10.net.minecraft.init.Blocks.lit_redstone_ore || this == legacyconnector.v1_7_10.net.minecraft.init.Blocks.obsidian)) return false;
-        return type != null && type.equals(getHarvestTool(metadata));
+        return type != null && !mcc$isDull(type, metadata) && type.equals(getHarvestTool(metadata));
     }
 
     // ------------------------------------------------------------------ getters
@@ -918,6 +932,9 @@ public class Block {
     /** Forge 1.7.10: the wither and the dragon may not break the blocks the game protects from them (the modern immunity tags). */
     public boolean canEntityDestroy(IBlockAccess world, int x, int y, int z, legacyconnector.v1_7_10.net.minecraft.entity.Entity entity) {
         var modern = entity == null ? null : entity.mcc$entity;
+        if (entity != null && entity.mcc$hosted()) {
+            return org.kylebeep.legacyconnector.v1_7_10.entity.BossBlocks1710.takes(entity, this, world, x, y, z);
+        }
         boolean wither = modern instanceof net.minecraft.world.entity.boss.wither.WitherBoss;
         boolean dragon = modern instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon;
         if ((!wither && !dragon) || world == null) return true;
@@ -1966,7 +1983,9 @@ public class Block {
                 var pos = new net.minecraft.core.BlockPos(x, y, z);
                 var state = org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge.toModern(this, metadata);
                 var current = serverLevel.getBlockState(pos);
+                var gone = org.kylebeep.legacyconnector.core.TakenAway.at(serverLevel, pos);
                 if (current.getBlock() == state.getBlock() || mcc$showsAs(current, metadata)) state = current;
+                else if (gone != null && mcc$showsAs(gone, metadata)) state = gone; // taken away first, asked afterwards
                 for (var drop : net.minecraft.world.level.block.Block.getDrops(state, serverLevel, pos, serverLevel.getBlockEntity(pos), null, tool)) {
                     var before = asBefore ? org.kylebeep.legacyconnector.core.OldOreDrops.asBefore(state, drop) : null;
                     ItemStack legacy = ItemStack.mcc$wrap(before != null ? before : drop);
@@ -1998,7 +2017,7 @@ public class Block {
         if (world.isRemote || World.mcc$get$restoringBlockSnapshots(world)) return;
         // the drops event sees iron and gold ore as the ore, as it does when a player breaks it; what is still that is spawned as raw metal
         ArrayList<ItemStack> drops = mcc$modernDrops(world, x, y, z, meta, fortune, true);
-        if (drops == null) drops = getDrops(world, x, y, z, meta, fortune);
+        if (drops == null) drops = mcc$dropsAt(this, world, x, y, z, meta, fortune);
         if (drops == null) return;
         // listed for the game, whose own drops event the listeners hear afterwards
         if (!mcc$isListed(this)) chance = legacyconnector.v1_7_10.net.minecraftforge.event.ForgeEventFactory.fireBlockHarvesting(drops, world, this, x, y, z, meta,
@@ -2006,6 +2025,15 @@ public class Block {
         for (ItemStack stack : drops) {
             if (world.rand.nextFloat() <= chance) dropBlockAsItem(world, x, y, z, stack);
         }
+    }
+
+    /**
+     * {@code block.getDrops} as a mod's machine asks it (the loader puts this in place of the call, {@code StackCopies}): where the deepslate variant of a
+     * mod's ore stands, the ore among the drops is the variant's item. The block's own getDrops builds it from the block it knows, which is the stone ore
+     * (#328: a mining machine filled its chest with stone ores).
+     */
+    public static ArrayList<ItemStack> mcc$dropsAt(Block block, World world, int x, int y, int z, int meta, int fortune) {
+        return org.kylebeep.legacyconnector.v1_7_10.bridge.TwinOreItems1710.dropsAt(block.getDrops(world, x, y, z, meta, fortune), world, x, y, z);
     }
 
     /** The block whose drops the game is asking for a list of, and the list. */

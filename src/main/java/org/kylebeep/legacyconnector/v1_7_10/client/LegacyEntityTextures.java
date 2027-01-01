@@ -66,6 +66,19 @@ public final class LegacyEntityTextures {
         return PAINTINGS_LEGACY;
     }
 
+    /**
+     * A sheet of the old game that is put together from today's files, for old code that reads the file {@code minecraft:<path>} itself instead of binding it;
+     * null for every other path. Asked before today's files: 1.20.1's map icons have the same name and another layout.
+     */
+    public static byte[] sheetFile(String path) {
+        var resources = Minecraft.getInstance().getResourceManager();
+        return switch (path) {
+            case "textures/painting/paintings_kristoffer_zetterstrand.png" -> paintingsPng(resources);
+            case "textures/map/map_icons.png" -> org.kylebeep.legacyconnector.v1_12_2.client.MapIcons1122.png(resources);
+            default -> null;
+        };
+    }
+
     /** The painting sheet as a PNG file, for legacy code that reads the file; null when it cannot be composed. */
     public static byte[] paintingsPng(net.minecraft.server.packs.resources.ResourceManager rm) {
         return paintingsPng(rm, broughtSheet(rm, null));

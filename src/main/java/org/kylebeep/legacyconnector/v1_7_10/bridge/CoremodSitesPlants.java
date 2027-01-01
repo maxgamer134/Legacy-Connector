@@ -23,22 +23,23 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class CoremodSitesPlants {
     private CoremodSitesPlants() {}
 
+    private static final String BLOCKS = "net/minecraft/block/";
     private static final String TICK = ".func_149674_a(Lnet/minecraft/world/World;IIILjava/util/Random;)V#";
     private static final String AFTER_BUSH = "after:invokespecial net/minecraft/block/BlockBush.func_149674_a(Lnet/minecraft/world/World;IIILjava/util/Random;)V";
 
     /** Answers of the asking hook. */
     public static final int DENY = -1, DEFAULT = 0, ALLOW = 1;
 
-    /** The vanilla plants and the keys of their two places (where the 1.7.10 transformers put the calls). */
+    /** The vanilla plants and the keys of their two places (where the 1.7.10 transformers put the calls); each key a whole constant, as the shim index reads them. */
     public enum Plant {
-        CROPS("BlockCrops", AFTER_BUSH, "tail", true),
-        STEM("BlockStem", AFTER_BUSH, "tail", true),
-        COCOA("BlockCocoa", "after:iload 4", "tail", true),
-        NETHER_WART("BlockNetherWart", "after:iload 4", "after:aload 0", true),
-        REED("BlockReed", "after:if_icmpge", "tail", true),
-        CACTUS("BlockCactus", "after:if_icmpge", "tail", true),
-        SAPLING("BlockSapling", AFTER_BUSH, "tail", true),
-        MUSHROOM("BlockMushroom", "after:aload 5", "tail", false);
+        CROPS(BLOCKS + "BlockCrops" + TICK + AFTER_BUSH, BLOCKS + "BlockCrops" + TICK + "tail", true),
+        STEM(BLOCKS + "BlockStem" + TICK + AFTER_BUSH, BLOCKS + "BlockStem" + TICK + "tail", true),
+        COCOA(BLOCKS + "BlockCocoa" + TICK + "after:iload 4", BLOCKS + "BlockCocoa" + TICK + "tail", true),
+        NETHER_WART(BLOCKS + "BlockNetherWart" + TICK + "after:iload 4", BLOCKS + "BlockNetherWart" + TICK + "after:aload 0", true),
+        REED(BLOCKS + "BlockReed" + TICK + "after:if_icmpge", BLOCKS + "BlockReed" + TICK + "tail", true),
+        CACTUS(BLOCKS + "BlockCactus" + TICK + "after:if_icmpge", BLOCKS + "BlockCactus" + TICK + "tail", true),
+        SAPLING(BLOCKS + "BlockSapling" + TICK + AFTER_BUSH, BLOCKS + "BlockSapling" + TICK + "tail", true),
+        MUSHROOM(BLOCKS + "BlockMushroom" + TICK + "after:aload 5", BLOCKS + "BlockMushroom" + TICK + "tail", false);
 
         /** Values: block, world, x, y, z, random. Answers an {@code Event.Result}. */
         final CoremodSites.Site allow;
@@ -48,18 +49,17 @@ public final class CoremodSitesPlants {
         /** The keys of the two places. */
         final String askKey, grewKey;
 
-        Plant(String legacyClass, String askKey, String grewKey, boolean withMeta) {
-            String method = "net/minecraft/block/" + legacyClass + TICK;
-            this.askKey = method + askKey;
-            this.grewKey = method + grewKey;
-            String name = legacyClass.substring("Block".length()).toLowerCase(java.util.Locale.ROOT);
+        Plant(String askKey, String grewKey, boolean withMeta) {
+            this.askKey = askKey;
+            this.grewKey = grewKey;
+            String name = name().replace("_", "").toLowerCase(java.util.Locale.ROOT);
             // class literals, not outer-class statics: reading an outer static here ran the outer initializer, which calls Plant.values() while $VALUES is still null
             Class<?> BLOCK = legacyconnector.v1_7_10.net.minecraft.block.Block.class;
             Class<?> WORLD = legacyconnector.v1_7_10.net.minecraft.world.World.class;
             this.allow = CoremodSites.site(name + " growth (may it grow)", new Class<?>[] {BLOCK, WORLD, int.class, int.class, int.class, java.util.Random.class},
-                    method + askKey).returns(Object.class);
+                    askKey).returns(Object.class);
             this.grew = CoremodSites.site(name + " growth (it grew)", withMeta ? new Class<?>[] {BLOCK, WORLD, int.class, int.class, int.class, int.class}
-                    : new Class<?>[] {BLOCK, WORLD, int.class, int.class, int.class}, method + grewKey);
+                    : new Class<?>[] {BLOCK, WORLD, int.class, int.class, int.class}, grewKey);
             this.withMeta = withMeta;
         }
     }

@@ -26,8 +26,6 @@ public abstract class ModelBakeryBlockStateFiles1201Mixin implements ModelBakery
     @Unique
     private Map<ResourceLocation, List<BlockStateModelLoader.LoadedJson>> legacyconnector$blockStateFiles;
     @Unique
-    private boolean legacyconnector$blockStateFilesGone;
-    @Unique
     private SoftReference<Map<ResourceLocation, List<BlockStateModelLoader.LoadedJson>>> legacyconnector$readAgain;
 
     @WrapOperation(method = "<init>", require = 0, at = @At(value = "INVOKE",
@@ -42,7 +40,6 @@ public abstract class ModelBakeryBlockStateFiles1201Mixin implements ModelBakery
     public Map<ResourceLocation, List<BlockStateModelLoader.LoadedJson>> legacyconnector$blockStateResources() {
         var files = this.legacyconnector$blockStateFiles;
         if (files != null) return files;
-        if (!this.legacyconnector$blockStateFilesGone) return Map.of();
         files = this.legacyconnector$readAgain == null ? null : this.legacyconnector$readAgain.get();
         if (files == null) this.legacyconnector$readAgain = new SoftReference<>(files = ModelBakeryCompat.readBlockStateFiles());
         return files;
@@ -50,7 +47,6 @@ public abstract class ModelBakeryBlockStateFiles1201Mixin implements ModelBakery
 
     @Override
     public void legacyconnector$letGoOfBlockStateFiles() {
-        this.legacyconnector$blockStateFilesGone = this.legacyconnector$blockStateFiles != null;
         this.legacyconnector$blockStateFiles = null;
     }
 }

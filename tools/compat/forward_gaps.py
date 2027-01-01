@@ -81,7 +81,7 @@ def main():
     ap.add_argument("version", choices=list(CHAINS))
     ap.add_argument("jar_dirs", nargs="+")
     ap.add_argument("--index", required=True)
-    ap.add_argument("--mcp-dir", default=str(pathlib.Path.home() / ".gradle/caches/modules-2/files-2.1/de.oceanlabs.mcp/mcp_stable"))
+    ap.add_argument("--mcp-dir", default=str(pathlib.Path.home() / ".gradle/legacyconnector-downloads"))
     ap.add_argument("--top", type=int, default=60)
     ap.add_argument("--min", type=int, default=2, help="only findings of at least this many jars")
     ap.add_argument("--tsv")

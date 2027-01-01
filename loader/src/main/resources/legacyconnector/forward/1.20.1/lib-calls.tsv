@@ -999,6 +999,9 @@ mekanism/common/content/matrix/MatrixMultiblockData	insertEnergy	(Lorg/kylebeep/
 mekanism/api/energy/ISidedStrictEnergyHandler	extractEnergy	(Lorg/kylebeep/legacyconnector/compat/mekanism/FloatingLong;Lnet/minecraft/core/Direction;Lmekanism/api/Action;)Lorg/kylebeep/legacyconnector/compat/mekanism/FloatingLong;	org/kylebeep/legacyconnector/compat/mekanism/EnergyCompat	extractEnergy	-
 mekanism/common/content/matrix/MatrixMultiblockData	extractEnergy	(Lorg/kylebeep/legacyconnector/compat/mekanism/FloatingLong;Lnet/minecraft/core/Direction;Lmekanism/api/Action;)Lorg/kylebeep/legacyconnector/compat/mekanism/FloatingLong;	org/kylebeep/legacyconnector/compat/mekanism/EnergyCompat	extractEnergy	(Lmekanism/api/energy/ISidedStrictEnergyHandler;Lorg/kylebeep/legacyconnector/compat/mekanism/FloatingLong;Lnet/minecraft/core/Direction;Lmekanism/api/Action;)Lorg/kylebeep/legacyconnector/compat/mekanism/FloatingLong;
 mekanism/common/content/matrix/MatrixMultiblockData	getEnergy	()Lorg/kylebeep/legacyconnector/compat/mekanism/FloatingLong;	org/kylebeep/legacyconnector/compat/mekanism/EnergyCompat	matrixEnergy	-
+# the class of static getters went, the service behind it stayed (10.7 has no EU)
+mekanism/api/energy/EnergyConversionHelper	feConversion	()Lmekanism/api/energy/IEnergyConversion;	org/kylebeep/legacyconnector/compat/mekanism/EnergyCompat	feConversion	-
+mekanism/api/energy/EnergyConversionHelper	jouleConversion	()Lmekanism/api/energy/IEnergyConversion;	org/kylebeep/legacyconnector/compat/mekanism/EnergyCompat	jouleConversion	-
 mekanism/api/energy/IEnergyConversion	convertFrom	(Lorg/kylebeep/legacyconnector/compat/mekanism/FloatingLong;)Lorg/kylebeep/legacyconnector/compat/mekanism/FloatingLong;	org/kylebeep/legacyconnector/compat/mekanism/EnergyCompat	convertFrom	-
 mekanism/common/util/UnitDisplayUtils$EnergyUnit	convertFrom	(Lorg/kylebeep/legacyconnector/compat/mekanism/FloatingLong;)Lorg/kylebeep/legacyconnector/compat/mekanism/FloatingLong;	org/kylebeep/legacyconnector/compat/mekanism/EnergyCompat	convertFrom	(Lmekanism/api/energy/IEnergyConversion;Lorg/kylebeep/legacyconnector/compat/mekanism/FloatingLong;)Lorg/kylebeep/legacyconnector/compat/mekanism/FloatingLong;
 mekanism/api/energy/IEnergyConversion	convertInPlaceFrom	(Lorg/kylebeep/legacyconnector/compat/mekanism/FloatingLong;)Lorg/kylebeep/legacyconnector/compat/mekanism/FloatingLong;	org/kylebeep/legacyconnector/compat/mekanism/EnergyCompat	convertInPlaceFrom	-
@@ -1117,6 +1120,8 @@ mekanism/common/util/ChemicalUtil	getFullChemicalTank	(Lmekanism/common/tier/Che
 # ... recipes and their lists, radiation, security, side configuration
 mekanism/api/recipes/RotaryRecipe	getGasOutput	(Lnet/neoforged/neoforge/fluids/FluidStack;)Lmekanism/api/chemical/ChemicalStack;	=	getChemicalOutput
 mekanism/api/recipes/RotaryRecipe	getGasOutputDefinition	()Ljava/util/List;	=	getChemicalOutputDefinition
+mekanism/api/recipes/RotaryRecipe	hasGasToFluid	()Z	=	hasChemicalToFluid
+mekanism/api/recipes/RotaryRecipe	hasFluidToGas	()Z	=	hasFluidToChemical
 mekanism/api/recipes/RotaryRecipe	getGasInput	()Lmekanism/api/recipes/ingredients/ChemicalStackIngredient;	=	getChemicalInput
 mekanism/api/integration/jei/IMekanismJEIHelper	getGasStackHelper	()Lmezz/jei/api/ingredients/IIngredientHelper;	=	getChemicalStackHelper
 mekanism/api/integration/jei/IMekanismJEIHelper	getInfusionStackHelper	()Lmezz/jei/api/ingredients/IIngredientHelper;	=	getChemicalStackHelper
@@ -1144,3 +1149,5 @@ org/embeddedt/embeddium/impl/gui/EmbeddiumOptions	writeChanges	()V	org/embeddedt
 # an option or a group without an id is refused now: the builder starts with the id 0.3 fell back to
 org/embeddedt/embeddium/api/options/structure/OptionImpl	createBuilder	(Ljava/lang/Class;Lorg/embeddedt/embeddium/api/options/structure/OptionStorage;)Lorg/embeddedt/embeddium/api/options/structure/OptionImpl$Builder;	EmbeddiumCompat	optionBuilder	(Ljava/lang/Class;Ljava/lang/Object;)Ljava/lang/Object;
 org/embeddedt/embeddium/api/options/structure/OptionGroup	createBuilder	()Lorg/embeddedt/embeddium/api/options/structure/OptionGroup$Builder;	EmbeddiumCompat	groupBuilder	()Ljava/lang/Object;
+# Player Animation Lib 1.x (0.4 to 1.0) to 2.x: an animation of the registry is an IPlayable now (a KeyframeAnimation for every file of the library's own formats)
+dev/kosmx/playerAnim/minecraftApi/PlayerAnimationRegistry	getAnimation	(Lnet/minecraft/resources/ResourceLocation;)Ldev/kosmx/playerAnim/core/data/KeyframeAnimation;	PlayerAnimatorCompat	getAnimation	(Lnet/minecraft/resources/ResourceLocation;)Ljava/lang/Object;

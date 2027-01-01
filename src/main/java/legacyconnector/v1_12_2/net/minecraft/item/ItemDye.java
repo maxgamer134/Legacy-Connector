@@ -34,7 +34,7 @@ public class ItemDye extends Item {
     public static boolean applyBonemeal(ItemStack stack, World worldIn, BlockPos target) {
         if (worldIn != null && worldIn.mcc$liveLevel() == null) return mcc$generated(stack, worldIn, target, null, null);
         if (worldIn == null || !(worldIn.mcc$level() instanceof net.minecraft.server.level.ServerLevel level)) return false;
-        return grow(stack, level, target, net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(level));
+        return mcc$grow(stack, level, target, net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(level), null);
     }
 
     /**
@@ -60,12 +60,31 @@ public class ItemDye extends Item {
         return true;
     }
 
+    /** What {@link #applyBonemeal} was given and the stack the game gets for it: the event is told of the former (ForgeEventFactory.onApplyBonemeal). */
+    public record mcc$Given(net.minecraft.world.item.ItemStack modern, ItemStack stack, legacyconnector.v1_12_2.net.minecraft.util.EnumHand hand) {}
+
+    private static final ThreadLocal<mcc$Given> GIVEN = new ThreadLocal<>();
+
+    /** What a mod gave to {@link #applyBonemeal} when {@code stack} is the game's stack for it, else null. */
+    public static mcc$Given mcc$given(net.minecraft.world.item.ItemStack stack) {
+        var given = GIVEN.get();
+        return given != null && given.modern == stack ? given : null;
+    }
+
     /** Without particles or a sound: 1.12.2's caller sent those (level event 2005). The bone meal event comes from the modern bone meal. */
-    private static boolean grow(ItemStack stack, net.minecraft.world.level.Level level, BlockPos target, net.minecraft.world.entity.player.Player player) {
+    private static boolean mcc$grow(ItemStack stack, net.minecraft.world.level.Level level, BlockPos target, net.minecraft.world.entity.player.Player player,
+            legacyconnector.v1_12_2.net.minecraft.util.EnumHand hand) {
         if (stack.isEmpty()) return false;
         var modern = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BONE_MEAL, stack.getCount());
         int before = modern.getCount();
-        if (!org.kylebeep.legacyconnector.core.worldgen.OldBoneMeal.apply(modern, level, target.mcc$modern(), player)) return false;
+        var outer = GIVEN.get();
+        GIVEN.set(new mcc$Given(modern, stack, hand));
+        try {
+            if (!org.kylebeep.legacyconnector.core.worldgen.OldBoneMeal.apply(modern, level, target.mcc$modern(), player)) return false;
+        } finally {
+            if (outer == null) GIVEN.remove();
+            else GIVEN.set(outer);
+        }
         stack.shrink(before - modern.getCount());
         return true;
     }
@@ -74,7 +93,7 @@ public class ItemDye extends Item {
         if (worldIn != null && worldIn.mcc$liveLevel() == null) return mcc$generated(stack, worldIn, target, player, hand);
         var level = worldIn == null ? null : worldIn.mcc$level();
         if (level == null || player == null || worldIn.mcc$liveLevel() == null) return applyBonemeal(stack, worldIn, target);
-        return grow(stack, level, target, player.mcc$player());
+        return mcc$grow(stack, level, target, player.mcc$player(), hand);
     }
 
     /** 1.11's form (1.12 added the hand). */

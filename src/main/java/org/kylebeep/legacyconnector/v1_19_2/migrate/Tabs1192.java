@@ -144,9 +144,17 @@ public final class Tabs1192 {
 
     /**
      * {@code super.fillItemCategory(tab, items)} from a mod's {@code Item} (the 1.19.2 bodies of {@code Item}, {@code BlockItem}, {@code PotionItem},
-     * {@code TippedArrowItem} and {@code InstrumentItem}; an enchanted book's list of books is not rebuilt: it gives the plain stack).
+     * {@code TippedArrowItem}, {@code InstrumentItem} and {@code EnchantedBookItem}).
      */
     public static void fillItemCategory(Item item, LegacyCreativeModeTab1192 tab, NonNullList<ItemStack> items) {
+        if (item instanceof net.minecraft.world.item.EnchantedBookItem) {
+            // the game's own tabs have 1.21.1's books already
+            if (!(tab instanceof LegacyCreativeModeTab1192.Vanilla) && tab.getEnchantmentCategories().length > 0) {
+                org.kylebeep.legacyconnector.v1_20_1.migrate.MigrateContext.registries().lookup(net.minecraft.core.registries.Registries.ENCHANTMENT)
+                        .ifPresent(all -> books(tab, all.listElements().toList(), items));
+            }
+            return;
+        }
         if (!dispatchAllowedIn(item, tab)) return;
         if (item instanceof BlockItem blockItem) {
             // a block item whose block never came (its registration was dropped: a left-out mod, an entry replaced by a stand-in) lists nothing;
@@ -165,6 +173,17 @@ public final class Tabs1192 {
                     .forEach(instrument -> items.add(net.minecraft.world.item.InstrumentItem.create(net.minecraft.world.item.Items.GOAT_HORN, instrument)));
         } else {
             items.add(new ItemStack(item));
+        }
+    }
+
+    /** The enchanted books of a mod's tab: one of the highest level for every enchantment of a kind the tab named, whatever its items are. */
+    static void books(LegacyCreativeModeTab1192 tab, Iterable<? extends net.minecraft.core.Holder<net.minecraft.world.item.enchantment.Enchantment>> enchantments,
+            NonNullList<ItemStack> items) {
+        for (var enchantment : enchantments) {
+            var old = org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyEnchantment.of(enchantment);
+            if (old == null || !tab.hasEnchantmentCategory(old.category)) continue;
+            items.add(net.minecraft.world.item.EnchantedBookItem.createForEnchantment(
+                    new net.minecraft.world.item.enchantment.EnchantmentInstance(enchantment, enchantment.value().getMaxLevel())));
         }
     }
 

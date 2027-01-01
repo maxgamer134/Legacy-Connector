@@ -1,3 +1,4 @@
+- [Handoff to the next lead](HANDOFF.md) — START HERE: routine, decisions, open work
 - [Per-mod code policy](no-per-mod-code.md) — generic fixes first; mod-specific allowed (minimal, popular mods only) when no umbrella fix works
 - [Project roadmap](project-roadmap.md) — order is in CLAUDE.md; Baubles→Curios style bridges; keep README/.gitignore updated
 - [Dev testing](dev-testing.md) — testing traps CLAUDE.md does not cover
@@ -5,7 +6,7 @@
 - [Shim completeness goal](shim-completeness-goal.md) — make as many legacy shims fully work as possible (no missing classes, no empty stubs); the probe measures it
 - [Shim gaps from the probe](shim-gaps-from-probe.md) — ranked missing/stubbed shim classes for 1.7.10 and 1.12.2 (2026-11-03 snapshot) = the worklist
 - [1.12.2 side-stripping gap](1122-side-stripping-gap.md) — solved: SideOnlyStripper handles the 1.12.2 annotation (kept for its history)
-- [Unfinished 2026-12-13](unfinished-2026-12-13.md) — START HERE when resuming: handoff to a new computer, merge state, each worker's stop point, Extras, what a fresh clone lacks
+- [Unfinished 2026-12-13](unfinished-2026-12-13.md) — older: handoff to a new computer, merge state, each worker's stop point, Extras, what a fresh clone lacks
 - [Unfinished 2026-12-12](unfinished-2026-12-12.md) — superseded by 2026-12-13 (night pause state)
 - [Unfinished 2026-12-10](unfinished-2026-12-10.md) — older leftovers
 - [Unfinished 2026-12-08](unfinished-2026-12-08.md) — older leftovers

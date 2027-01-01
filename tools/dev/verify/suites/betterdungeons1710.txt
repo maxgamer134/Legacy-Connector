@@ -1,0 +1,4 @@
+# Better Dungeons (1.7.10) unpacks its dungeons from its jar (#891).
+# expect: mods_failed == 0
+# reject-log: dungeonList
+1.7.10 chocolateQuest-1.7.10-1.1d.jar

@@ -1473,6 +1473,8 @@ public final class Forge1201Transformer {
         int scalaPickles = 0;
         java.util.concurrent.atomic.AtomicInteger collapsedTypeTests = new java.util.concurrent.atomic.AtomicInteger();
         int interfaceFlagsFixed = 0;
+        // a NeoForge 1.20.2 to 1.20.6 jar: its net.neoforged annotations are its own (@Mod among them), not a sibling project's leftovers
+        boolean neoForgeJar = org.kylebeep.legacyconnector.loader.Mc120xJars.isRelease(source) && !ForeignLoaderAnnotations1201.declaresForgeMod(classes.values());
         for (var e : classes.entrySet()) {
             if (PalladiumAddonPackCheckbox1201.dropLegacyClass(e.getKey())) {
                 palladiumLegacyCheckboxClassesDropped++;
@@ -1497,7 +1499,8 @@ public final class Forge1201Transformer {
                     String arg = RegistryEntry1182Pass.entryTypeArgument(sig[0]);
                     if (arg != null) entryType = mapper.map(arg);
                 }
-                ClassVisitor renamed = new ForeignLoaderAnnotations1201(new CollapsedTypeTests1201(new ClassRemapper(node, mapper), collapsedTypeTests, reader));
+                ClassVisitor renamed = new CollapsedTypeTests1201(new ClassRemapper(node, mapper), collapsedTypeTests, reader);
+                if (!neoForgeJar) renamed = new ForeignLoaderAnnotations1201(renamed);
                 // an event whose class stands for more than it did (up to 1.19.2), judged by the name the mod wrote
                 if (ForwardStage.reads1192(ForwardStage.chainFrom(source))) renamed = new NarrowedEvents(renamed);
                 reader.accept(SerialUids.head(serializable, e.getValue(), renamed), 0);
@@ -1736,8 +1739,12 @@ public final class Forge1201Transformer {
                     node.interfaces = new ArrayList<>(new java.util.LinkedHashSet<>(node.interfaces));
                     viaCalls++;
                 }
+                // up to 1.16.5: a class that knows Forge's modjar: addresses of files in mod jars
+                if (ForwardStage.chainFrom(source).contains(ForwardStage.A1_1165)) viaCalls += ModJarUrls1165Pass.apply(node);
                 // 1.13.2: instanceof IAnimal, a marker 1.14 dropped
                 if (ForwardStage.chainFrom(source).contains(ForwardStage.Y0_1132)) viaCalls += Animal1132Pass.apply(node);
+                // up to 1.16.5: a mod's own file asked for through the system class loader
+                if (ForwardStage.chainFrom(source).contains(ForwardStage.A1_1165)) viaCalls += SystemResources1165Pass.apply(node);
                 // 1.13.2: a mod's own loot entry
                 if (ForwardStage.chainFrom(source).contains(ForwardStage.Y0_1132)) viaCalls += LootEntry1132Pass.apply(node);
                 // 1.13.2 to 1.15.2: a mod's own phantom, patrol, cat or siege spawner put into the overworld's generator
@@ -1778,10 +1785,14 @@ public final class Forge1201Transformer {
                 if (ForwardStage.chainFrom(source).contains(ForwardStage.A0_1152)) viaCalls += BlockOverrides1152Pass.apply(node, hierarchy);
                 // 1.16.5: renderer constructors take a provider context instead of the dispatcher
                 if (ForwardStage.chainFrom(source).contains(ForwardStage.A1_1165)) viaCalls += RendererContext1165Pass.apply(node, hierarchy);
+                // 1.13.2: a mod's own subclass of the abstract carver, whose methods took the world (before 1.16.5's rule for the same class)
+                if (ForwardStage.chainFrom(source).contains(ForwardStage.Y0_1132)) viaCalls += Carver1132Pass.apply(node);
                 // 1.16.5: a mod's carver keeps its 1.16 hooks, on a stand-in super class; configured(config) takes 1.16's configuration
                 if (ForwardStage.chainFrom(source).contains(ForwardStage.A1_1165)) viaCalls += Carver1165Pass.apply(node, hierarchy);
                 // 1.13.2: a mod's own particle keeps 1.13's members (layer number, sprite, drawing itself), on a stand-in super class
                 if (ForwardStage.chainFrom(source).contains(ForwardStage.Y0_1132)) viaCalls += Particle1132Pass.apply(node);
+                // 1.13.2: the game's render layers took the renderer class each was written for, the armor layer made its models itself
+                if (ForwardStage.chainFrom(source).contains(ForwardStage.Y0_1132)) viaCalls += RenderLayers1132Pass.apply(node, hierarchy);
                 // 1.16.5: a mod's subclass of a game class whose 1.16 constructor 1.17 removed extends the class below that still has it
                 if (ForwardStage.chainFrom(source).contains(ForwardStage.A1_1165)) {
                     viaCalls += SuperStandIn1165Pass.apply(node, ForwardStage.chainFrom(source).contains(ForwardStage.Z0_1144));
@@ -1809,6 +1820,8 @@ public final class Forge1201Transformer {
             viaCalls += ForcerTeleporter1201Pass.apply(node);
             // command lines the code runs are in the version's dialect, as its functions are
             viaCalls += CommandLines1201Pass.apply(node);
+            // 1.20.2 to 1.20.4: payloads with an id and a write method
+            if (org.kylebeep.legacyconnector.loader.Mc120xJars.isRelease(source) && source.compareTo("1.20.5") < 0) viaCalls += Payload120Pass.apply(node);
             // 1.13.2: a recipe class that names no type is a crafting recipe
             if (olderSource() && ForwardStage.chainFrom(source).contains(ForwardStage.Y0_1132)) viaCalls += CraftingRecipe1132Pass.apply(node, hierarchy);
             Mc1201Migration.Counts changed = Mc1201Migration.apply(node, hierarchy, tables());
@@ -1955,7 +1968,7 @@ public final class Forge1201Transformer {
                 mixinResigned += ModTargetCalls1201.apply(node, hierarchy, peerNames::contains, tables(), ForgeApiRewrites1201.table(source), shim, result.notes);
             }
             // a shadow field whose value is spelt differently in 1.21.1 (TagLoader.directory "tags/item"): the mixin reads the 1.20.1 value
-            mixinResigned += ShadowFieldValues1201.apply(node);
+            mixinResigned += ShadowFieldValues1201.apply(node, source);
             // --- ATM8 client gaps: a captured target parameter that holds other values since the source version (mixin-handler-args.tsv)
             mixinResigned += HandlerArgs.apply(node, source);
             mixinResigned += LevelEventHooks1201.apply(node, LevelEvents1201Pass.era(source), result.notes);
@@ -2165,6 +2178,8 @@ public final class Forge1201Transformer {
                 }
             }
         }
+        Set<String> translated = nodes.stream().map(n -> n.name).collect(java.util.stream.Collectors.toSet());
+        for (ClassNode node : nodes) ConstructionRegisters1201.apply(node, translated);
         int attachedAtConstruction = attachCapabilitiesAtConstruction(nodes, hierarchy);
         if (attachedAtConstruction > 0) result.notes.add("Block entities: " + attachedAtConstruction + " constructor(s) attach Forge capabilities right after the superclass constructor, as Forge's BlockEntity constructor did");
         int legacySerializable = addLegacySerializable(nodes, hierarchy);
@@ -2256,13 +2271,20 @@ public final class Forge1201Transformer {
                 result.notes.add("Mixin " + node.name.replace('/', '.') + " calls a mixin class of another mod that is not installed (Mixin 0.8.7 of NeoForge fails on that, Forge's 0.8.5 did not): " + foreign + " call(s) throw NoClassDefFoundError when run");
             }
         }
-        if (!plan.isEmpty()) for (ClassNode node : nodes) isolate(node);
+        if (!plan.isEmpty()) for (ClassNode node : nodes) {
+            isolate(node);
+            askAboutOlderCopy(node, sbsVersion());
+        }
         int crafttweakerNativeMethods = 0;
         if (ownUnit) for (ClassNode node : nodes) renameInjectorHandlers(node, VER.id().replaceAll("[^a-z0-9]", ""));
         // last: every pass that finds the main class by its @Mod annotation has run (the annotation moves to the entry class, with its final id)
         for (ClassNode entry : ModConstructors1201.entryClasses(nodes)) {
             nodes.add(entry);
             migrated.put(entry, 1);
+        }
+        // NeoForge constructs a jar without a @Mod class without a word and the mod registers nothing: say it when translation took the last one away
+        if (unnamed.isEmpty() && ForeignLoaderAnnotations1201.declaresMod(classes.values()) && !ForeignLoaderAnnotations1201.hasMod(nodes)) {
+            result.notes.add("Loss: no @Mod class is left after translation: the mod is not constructed and registers nothing");
         }
         org.kylebeep.legacyconnector.loader.transform.compat.BalmConfigAnnotation1201.annotateListFields(nodes);
         // the soft link runs when every class of the jar has been migrated: references to the mod's own members are judged by their final declarations
@@ -2317,7 +2339,7 @@ public final class Forge1201Transformer {
             // other kind, the call is corrected (the opcode only: the stack, and so the frames, stay the same)
             // (a native class of the other kind that the soft link stands in for, kindChanged, is left to it)
             // a method reference rewritten to a helper captures the helper's parameter type, not the mod's subclass (the stack is the same)
-            boolean captured = CapturedArguments.apply(node) > 0;
+            CapturedArguments.apply(node);
             interfaceFlagsFixed += InterfaceFlags.apply(node, n -> kindChanged.contains(n) ? null : hierarchy.exactInterface(n));
             byte[] bytes;
             if (migrated.get(node) > 0 || softened == 2 || datagen.reframed.contains(node.name)) {
@@ -2338,7 +2360,9 @@ public final class Forge1201Transformer {
             } else {
                 ClassWriter writer = MethodMaximums.writer(node);
                 node.accept(soft == null ? writer : soft.writeView(node, writer));
-                bytes = captured ? ClientClassLinks1201.free(writer.toByteArray(), clientLinks, result.notes::add) : writer.toByteArray();
+                // an untouched class too: a check the mod's own code asks for ({@code Minecraft.level} passed as a Level in a tooltip) fails the whole class
+                // on a dedicated server, and with it the item or entity it is
+                bytes = ClientClassLinks1201.free(writer.toByteArray(), clientLinks, result.notes::add);
             }
             // a class of the jar that a table renames onto a class of the layer (Architectury's EventBuses): the layer's own copy is used, and a second one in this
             // jar would put the same package in two modules
@@ -2902,6 +2926,34 @@ public final class Forge1201Transformer {
         annotations(node.invisibleAnnotations);
     }
 
+    private static final String OPTIONAL_API = "org/kylebeep/legacyconnector/compat/optionalapi/OptionalApiProbe";
+
+    /**
+     * A mod of an older version ({@code version}: 1.17.1 to 1.19.2) is linked to its version's library copy when one runs side by side, but its
+     * {@code ModList.isLoaded} (rewritten to Early1201 by then) is answered by the installed native build: the question goes to OptionalApiProbe with the
+     * version, which says no when the copy lost the mixins its API needs (#659). 1.16.5 has its own helper (EarlyMods1165), 1.20.1 links to the native build.
+     * Returns the number of calls changed.
+     */
+    static int askAboutOlderCopy(ClassNode node, LegacyVersion version) {
+        if (version == LegacyVersion.V1_20_1 || version == LegacyVersion.V1_16_5) return 0;
+        int changed = 0;
+        for (MethodNode m : node.methods) {
+            if (m.instructions == null) continue;
+            for (AbstractInsnNode in : m.instructions.toArray()) {
+                if (in instanceof org.objectweb.asm.tree.MethodInsnNode mi && mi.getOpcode() == org.objectweb.asm.Opcodes.INVOKESTATIC
+                        && mi.owner.equals("legacyconnector/v1_20_1/Early1201") && mi.name.equals("modListIsLoaded")) {
+                    m.instructions.insertBefore(mi, new LdcInsnNode(version.id()));
+                    mi.owner = OPTIONAL_API;
+                    mi.name = "olderModListIsLoaded";
+                    mi.desc = "(Lnet/neoforged/fml/ModList;Ljava/lang/String;Ljava/lang/String;)Z";
+                    m.maxStack++;
+                    changed++;
+                }
+            }
+        }
+        return changed;
+    }
+
     private void annotations(List<org.objectweb.asm.tree.AnnotationNode> list) {
         if (list == null) return;
         for (var a : list) {
@@ -3349,6 +3401,10 @@ public final class Forge1201Transformer {
             }
             if (nested == null || nested.version != LegacyVersion.V1_20_1) return gameLibrary(data, path, result);
             // a library nested in a 1.19.2 or 1.18.2 jar that names no version of its own was built with the mod around it
+            // a library nested in a jar of 1.20.2 to 1.20.6 without a version of its own was built against that release
+            if (nested.release == null && org.kylebeep.legacyconnector.loader.Mc120xJars.isRelease(source) && !nested.versionEvidence.startsWith("mods.toml depends on minecraft")) {
+                nested.release = source;
+            }
             if (nested.sourceVersion == null && olderSource() && !nested.versionEvidence.startsWith("mods.toml depends on minecraft")) {
                 for (LegacyVersion v : LegacyVersion.values()) if (v.forward() == LegacyVersion.V1_20_1 && v.id().equals(source)) nested.sourceVersion = v;
                 if (source.equals(ForwardStage.B0_1181.source())) { // a stage with no version of its own

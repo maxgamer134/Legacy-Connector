@@ -33,6 +33,7 @@ import net.minecraft.world.level.levelgen.carver.CarvingContext;
 import net.minecraft.world.level.levelgen.carver.CaveCarverConfiguration;
 import net.minecraft.world.level.levelgen.carver.ConfiguredWorldCarver;
 import net.minecraft.world.level.levelgen.carver.WorldCarver;
+import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.ProbabilityFeatureConfiguration;
 import net.minecraft.world.level.levelgen.heightproviders.BiasedToBottomHeight;
 import net.minecraft.world.level.levelgen.heightproviders.HeightProvider;
@@ -212,12 +213,26 @@ public class WorldCarver1165 extends WorldCarver<CarverConfiguration> {
     public boolean carve(CarvingContext context, CarverConfiguration config, ChunkAccess chunk, Function<BlockPos, Holder<Biome>> biomes,
             RandomSource random, Aquifer aquifer, ChunkPos source, CarvingMask mask) {
         if (chunk.isUpgrading()) return false; // land of an older game: only its new depths are made, and these carvers dig from 0 up
-        BitSet bits = new BitSet(65536);
+        // 1.16 kept one set of visited blocks for all carvers of the chunk's step: a block one carver passed, opened or not, stays shut for the next
+        BitSet before = bits(mask, chunk.getMinBuildHeight());
+        BitSet bits = (BitSet) before.clone();
         ChunkPos target = chunk.getPos();
         boolean carved = carveStep(chunk, pos -> biomes.apply(pos).value(), Random1182.random(random), SEA_LEVEL, source.x, source.z, target.x, target.z,
                 bits, config);
+        bits.andNot(before);
         copy(bits, mask, chunk.getMinBuildHeight(), chunk.getMaxBuildHeight());
         return carved;
+    }
+
+    /** 1.21's carving mask (the same order of bits, from the chunk's floor) as 1.16's, which begins at y 0: a layer of 256 blocks is four longs. */
+    static BitSet bits(CarvingMask mask, int minY) {
+        long[] words = mask.toArray();
+        int below = -minY * 4;
+        if (below >= words.length) return new BitSet(65536);
+        if (below >= 0) return BitSet.valueOf(java.util.Arrays.copyOfRange(words, below, words.length));
+        long[] moved = new long[words.length - below];
+        System.arraycopy(words, 0, moved, -below, words.length);
+        return BitSet.valueOf(moved);
     }
 
     /** 1.16's carving mask (index {@code x | z << 4 | y << 8}, y from 0) into 1.21's. */
@@ -358,6 +373,10 @@ public class WorldCarver1165 extends WorldCarver<CarverConfiguration> {
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static ConfiguredWorldCarver<?> configured(WorldCarver<?> carver, Object config) {
+        if (carver instanceof org.kylebeep.legacyconnector.v1_13_2.world.Carver1132<?> older) {
+            // 1.13.2's carvers take any feature configuration and get the very one back
+            return new ConfiguredWorldCarver(older, new org.kylebeep.legacyconnector.v1_13_2.world.CarverConfig1132((FeatureConfiguration) config));
+        }
         float p = config instanceof ProbabilityFeatureConfiguration probability ? probability.probability : 0.1F;
         if (carver == WorldCarver.CAVE) return WorldCarver.CAVE.configured(cave(p, false));
         if (carver == WorldCarver.NETHER_CAVE) return WorldCarver.NETHER_CAVE.configured(cave(p, true));

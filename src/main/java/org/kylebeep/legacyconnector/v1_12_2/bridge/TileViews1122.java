@@ -268,6 +268,11 @@ public final class TileViews1122 {
         return view;
     }
 
+    /** The tile entity class 1.12.2's block of the game made, or null. */
+    static Class<? extends TileEntity> kindOf(net.minecraft.world.level.block.Block block) {
+        return BLOCK_TILES.computeIfAbsent(block, TileViews1122::vanillaTile).orElse(null);
+    }
+
     private static java.util.Optional<Class<? extends TileEntity>> vanillaTile(net.minecraft.world.level.block.Block modern) {
         try {
             // only the game's own blocks: 1.12.2's vanilla blocks are among them

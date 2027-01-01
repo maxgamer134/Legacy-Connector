@@ -51,6 +51,22 @@ public final class RawGlB173 {
         return location != null && "legacyconnector".equals(location.getNamespace()) && location.getPath().startsWith(RAW_PATH);
     }
 
+    /** Whether the mod still has the texture of that location. */
+    public static boolean exists(net.minecraft.resources.ResourceLocation location) {
+        return isRaw(location) && TEXTURES.containsKey(FIRST_NAME + Integer.parseInt(location.getPath().substring(RAW_PATH.length())));
+    }
+
+    /** {@code allocateAndSetupTexture} while a HUD or a model is recorded: the picture under a name of its own. */
+    public static int load(BufferedImage image) {
+        int name = genTexture();
+        Raw raw = TEXTURES.get(name);
+        raw.width = image.getWidth();
+        raw.height = image.getHeight();
+        raw.argb = image.getRGB(0, 0, raw.width, raw.height, null, 0, raw.width);
+        raw.version++;
+        return name;
+    }
+
     public static int genTexture() {
         int name = NEXT.getAndIncrement();
         TEXTURES.put(name, new Raw());

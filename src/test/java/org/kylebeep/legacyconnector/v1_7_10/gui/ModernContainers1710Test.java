@@ -72,6 +72,22 @@ class ModernContainers1710Test {
         assertEquals(true, chest.getItem(5).isEmpty());
     }
 
+    /** 1.7.10's decrStackSize put nothing where it took the last one; a stack of 0 left there counts as a stack for the old code. */
+    @Test
+    void nothingStaysWhereAllWasTaken() {
+        SimpleContainer chest = new SimpleContainer(3);
+        for (legacyconnector.v1_7_10.net.minecraft.inventory.IInventory old : List.of(ModernInventory1710.of(chest), new org.kylebeep.legacyconnector.v1_7_10.bridge.VanillaInventoryTile(chest),
+                new legacyconnector.v1_7_10.net.minecraft.entity.player.InventoryPlayer(null))) {
+            old.setInventorySlotContents(1, legacyconnector.v1_7_10.net.minecraft.item.ItemStack.mcc$wrap(new ItemStack(Items.STICK, 3)));
+            assertEquals(3, old.getStackInSlot(1).mcc$count());
+            assertEquals(2, old.decrStackSize(1, 2).mcc$count());
+            assertEquals(1, old.getStackInSlot(1).mcc$count());
+            assertEquals(1, old.decrStackSize(1, 5).mcc$count());
+            assertNull(old.getStackInSlot(1), old.getClass().getName());
+            assertNull(old.decrStackSize(1, 1));
+        }
+    }
+
     /** A player object without a world: the furnace's menu asks its player for one. */
     private static net.minecraft.world.entity.player.Player someone() throws ReflectiveOperationException {
         var f = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");

@@ -197,13 +197,20 @@ public final class BridgeHelpers {
         if (input instanceof ContainerInput ci) return ci.container();
         Container origin = input == null ? null : CRAFT_ORIGINS.get(input);
         if (origin != null) return origin;
-        if (input instanceof CraftingInput grid) return new GridContainer(grid);
-        return new GridContainer(input);
+        if (!(input instanceof CutGrid1201 grid) || input == CraftingInput.EMPTY) return new GridContainer(input);
+        // one for all recipes asked with this input: a lookup asks each recipe of a hosted mod. Another thread gets its own
+        GridContainer shown = grid.legacyconnector$shown();
+        if (shown == null) grid.legacyconnector$shown(shown = new GridContainer(input));
+        else if (shown.owner != Thread.currentThread().threadId()) return new GridContainer(input);
+        else shown.showInput();
+        return shown;
     }
 
     /** A {@link Container} as the {@link RecipeInput} 1.21.1 recipes are matched against. */
     public static RecipeInput input(Container container) {
-        if (container instanceof GridContainer g) return g.input;
+        // a recipe that asks for other recipes with its container: up to 1.20.1 there was one container, the table's, so they see what it wrote and it sees
+        // what they write. Containers of their own would hide both from a mod that counts on it, so a nested question stays on the same one
+        if (container instanceof GridContainer g) return g.input instanceof CraftingInput && !g.holdsInput() ? craftInput(g) : g.input;
         if (container instanceof CraftingContainer cc) return craftInput(cc);
         return new ContainerInput(container);
     }
@@ -276,6 +283,10 @@ public final class BridgeHelpers {
         if (type == net.minecraft.world.item.crafting.RecipeType.SMITHING && container.getContainerSize() >= 3) {
             return new net.minecraft.world.item.crafting.SmithingRecipeInput(container.getItem(0), container.getItem(1), container.getItem(2));
         }
+        // up to 1.19.3 the smithing table had no template: the item, then what is added to it
+        if (type == net.minecraft.world.item.crafting.RecipeType.SMITHING && container.getContainerSize() == 2) {
+            return new net.minecraft.world.item.crafting.SmithingRecipeInput(ItemStack.EMPTY, container.getItem(0), container.getItem(1));
+        }
         // a crafting container used for another recipe type (a mod's machine inventory built on the vanilla grid) stays itself: the mod's recipe gets it back
         if (container instanceof CraftingContainer) return type == net.minecraft.world.item.crafting.RecipeType.CRAFTING ? input(container) : new ContainerInput(container);
         return input(container);
@@ -315,18 +326,57 @@ public final class BridgeHelpers {
         }
     }
 
-    /** Container view of an input (copies the stacks: recipes only read them). */
+    /**
+     * Container view of an input (copies the stacks: recipes only read them). An input that was cut out of a grid is shown as that whole grid, the items where they
+     * lie in it: a mod's shaped recipe that keeps its empty rows and columns (a tool in one corner, a plate in another) compared them with a smaller grid
+     * and never matched.
+     */
     public static final class GridContainer extends net.minecraft.world.SimpleContainer implements CraftingContainer {
         final RecipeInput input;
         private final int width;
         private final int height;
+        /** Columns of the input, and the slot of the grid its first item lies in. */
+        private final int columns;
+        private final int first;
+        /** The thread it was made in; no other one is shown it ({@link #container}). */
+        final long owner = Thread.currentThread().threadId();
 
         GridContainer(RecipeInput input) {
-            super(input.size());
+            this(input, input instanceof CutGrid1201 cut && cut.legacyconnector$gridWidth() > 0 ? cut : null);
+        }
+
+        private GridContainer(RecipeInput input, CutGrid1201 cut) {
+            super(cut == null ? input.size() : cut.legacyconnector$gridWidth() * cut.legacyconnector$gridHeight());
             this.input = input;
-            this.width = input instanceof CraftingInput g ? g.width() : input.size();
-            this.height = input instanceof CraftingInput g ? g.height() : 1;
-            for (int i = 0; i < input.size(); i++) setItem(i, input.getItem(i));
+            this.columns = input instanceof CraftingInput g ? g.width() : input.size();
+            this.width = cut == null ? columns : cut.legacyconnector$gridWidth();
+            this.height = cut != null ? cut.legacyconnector$gridHeight() : input instanceof CraftingInput g ? g.height() : 1;
+            this.first = cut == null ? 0 : cut.legacyconnector$top() * width + cut.legacyconnector$left();
+            showInput();
+        }
+
+        /** The items of the input again, for the next recipe asked: the last one may have put something else into the container. */
+        void showInput() {
+            for (int i = 0; i < getContainerSize(); i++) {
+                ItemStack item = given(i);
+                if (getItem(i) != item) setItem(i, item);
+            }
+        }
+
+        boolean holdsInput() {
+            for (int i = 0; i < getContainerSize(); i++) {
+                ItemStack given = given(i), now = getItem(i);
+                if (now != given && !(now.isEmpty() && given.isEmpty())) return false;
+            }
+            return true;
+        }
+
+        /** What the input has in this slot of the grid. */
+        private ItemStack given(int slot) {
+            int column = slot % width - first % width;
+            int row = slot / width - first / width;
+            int at = column < 0 || column >= columns || row < 0 ? -1 : row * columns + column;
+            return at < 0 || at >= input.size() ? ItemStack.EMPTY : input.getItem(at);
         }
 
         @Override

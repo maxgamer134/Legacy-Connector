@@ -145,7 +145,7 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
         mcc$fireConstructing();
     }
 
-    /** The client player made for the object under construction, from {@link #mcc$fakeFor} to {@link #mcc$madeByMod}. */
+    /** The player without a world made for the object under construction, from {@link #mcc$fakeFor} to {@link #mcc$madeByMod}. */
     private static final ThreadLocal<Player> MCC_STAND_IN = new ThreadLocal<>();
 
     private static Player mcc$fakeFor(World world, GameProfile profile) {
@@ -157,12 +157,13 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
         // A client level has no fake players: use the integrated server's overworld when there is one.
         net.minecraft.server.MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server != null) return org.kylebeep.legacyconnector.core.LegacyFakePlayers.get(server.overworld(), profile);
-        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
-            Player standIn = legacyconnector.v1_7_10.net.minecraft.client.entity.AbstractClientPlayer.mcc$standIn(profile);
-            MCC_STAND_IN.set(standIn);
-            return standIn;
-        }
-        throw new IllegalStateException("Cannot create a stand-in player without a server");
+        // a dedicated server that is still loading its mods has no world either: a mod that goes on until its player could be made (GregTech 4 tries bone meal
+        // in a world of its own) went on for ever
+        Player standIn = net.neoforged.fml.loading.FMLEnvironment.dist.isClient()
+                ? legacyconnector.v1_7_10.net.minecraft.client.entity.AbstractClientPlayer.mcc$standIn(profile)
+                : org.kylebeep.legacyconnector.core.PlacelessPlayer.of(profile);
+        MCC_STAND_IN.set(standIn);
+        return standIn;
     }
 
     /** A player's active items are the four armour pieces (boots first), without the held item a mob's have. */
@@ -504,6 +505,7 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
         return mcc$player().mayUseItemAt(new BlockPos(x, y, z), d, ItemStack.mcc$toModern(stack));
     }
 
+    /** What the held stack says, then the mods' harvest check. */
     public boolean canHarvestBlock(Block block) {
         return legacyconnector.v1_7_10.net.minecraftforge.event.ForgeEventFactory.doPlayerHarvestCheck(this, block, mcc$player().hasCorrectToolForDrops(BlockBridge.toModern(block, 0)));
     }
@@ -524,7 +526,8 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
     }
 
     public float getBreakSpeed(Block block, boolean useTool, int meta, int x, int y, int z) {
-        return mcc$player().getDigSpeed(BlockBridge.toModern(block, meta), y == -1 ? null : new net.minecraft.core.BlockPos(x, y, z));
+        // a refused BreakSpeed event is -1, which the old method answered as 0
+        return Math.max(0.0F, mcc$player().getDigSpeed(BlockBridge.toModern(block, meta), y == -1 ? null : new net.minecraft.core.BlockPos(x, y, z)));
     }
 
     /** The icon a held stack is drawn with now: the cast rod, the bow as far as it is drawn, else what the item answers for this player's use of it. */
@@ -607,31 +610,22 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
         mcc$player().stopUsingItem();
     }
 
+    /** The sound and the crumbs of eating or drinking; the game makes its own for a use it counts itself, this is for one a mod counts. */
+    protected void updateItemUse(legacyconnector.v1_7_10.net.minecraft.item.ItemStack stack, int particles) {
+        if (stack != null) org.kylebeep.legacyconnector.core.entity.ItemUse.effects(mcc$player(), stack.mcc$modern(), particles);
+    }
+
     /**
      * Finishes using the held item now (eats the food, drinks the potion): the item's result replaces it in the hand,
      * after the use-finish event (which the bridge also posts as the legacy {@code PlayerUseItemEvent.Finish}).
      */
-    protected void updateItemUse(legacyconnector.v1_7_10.net.minecraft.item.ItemStack stack, int particles) {
-        // 1.6: the eating and drinking sound and item particles of a held use; the modern game plays them on its own while the item is in use
-    }
-
     protected void onItemUseFinish() {
-        var p = mcc$player();
-        if (!p.isUsingItem()) return;
-        var hand = p.getUsedItemHand();
-        var using = p.getUseItem();
-        if (!net.minecraft.world.item.ItemStack.isSameItemSameComponents(using, p.getItemInHand(hand))) {
-            p.releaseUsingItem();
-            return;
-        }
-        var copy = using.copy();
-        var result = net.neoforged.neoforge.event.EventHooks.onItemUseFinish(p, copy, p.getUseItemRemainingTicks(), using.finishUsingItem(p.level(), p));
-        if (result != using) p.setItemInHand(hand, result);
-        p.stopUsingItem();
+        org.kylebeep.legacyconnector.core.entity.ItemUse.complete(mcc$player());
     }
 
     public boolean isBlocking() {
-        return mcc$player().isBlocking();
+        var p = mcc$player();
+        return p.isBlocking() || org.kylebeep.legacyconnector.v1_7_10.bridge.EventBridge1710.legacyBlocking(p); // a mod's sword held up, no shield to the game
     }
 
     /** Whether this player may hurt {@code other}: the server's player-versus-player setting, then the teams (friendly fire); never for a fake player. */
@@ -929,6 +923,16 @@ public abstract class EntityPlayer extends EntityLivingBase implements legacycon
     @Override
     protected String func_146067_o(int damage) {
         return damage > 4 ? "game.player.hurt.fall.big" : "game.player.hurt.fall.small";
+    }
+
+    @Override
+    protected String getHurtSound() {
+        return "game.player.hurt";
+    }
+
+    @Override
+    protected String getDeathSound() {
+        return "game.player.die";
     }
 
     /** Whether the player turned their cape off in the skin customisation options. */

@@ -12,7 +12,8 @@ import net.minecraft.world.BossEvent;
 /**
  * The single client side boss bar of 1.8.9 and older ({@code BossStatus}, static fields a boss's renderer sets on every frame) and the modern boss
  * bars, both ways. What a mod sets is shown as a modern boss bar until its time runs out, unless the game already shows a bar of that name
- * (a hosted boss has one from the server). While no mod sets anything the fields hold the game's first boss bar, for the HUD mods that read them.
+ * (a modern boss has one from the server). A hosted boss has no other bar: the old game showed one only while its renderer asked for it, which a
+ * mob that can be a boss but is not one (IBossDisplayData alone) does not. While no mod sets anything the fields hold the game's first boss bar, for the HUD mods that read them.
  */
 public final class BossStatusBar {
     /** The legacy fields of one version. */

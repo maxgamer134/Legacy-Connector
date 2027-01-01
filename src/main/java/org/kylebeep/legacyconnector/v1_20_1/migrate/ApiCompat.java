@@ -186,6 +186,19 @@ public final class ApiCompat {
         return ClientboundBlockEntityDataPacket.create(be, (b, access) -> writer.apply(b));
     }
 
+    /**
+     * {@code ClientboundBlockEntityDataPacket.getTag()}: null for a packet without data, as in 1.18 to 1.20.1. 1.21.1 answers an empty tag, which an
+     * {@code onDataPacket} that hands it to its {@code load} read as "every field is gone": a block entity with the default update tag lost on the client
+     * what it had worked out itself when it was placed.
+     */
+    public static CompoundTag blockEntityTag(ClientboundBlockEntityDataPacket packet) {
+        return nullIfEmpty(packet.getTag());
+    }
+
+    static CompoundTag nullIfEmpty(CompoundTag tag) {
+        return tag == null || tag.isEmpty() ? null : tag;
+    }
+
     /** {@code BlockEntity.invalidateCaps()}: capabilities are queried live now; the cache of NeoForge is told to forget the position. */
     public static void invalidateCaps(BlockEntity be) {
         legacyconnector.v1_20_1.Caps1201.invalidate(be);

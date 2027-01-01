@@ -1,6 +1,7 @@
 package legacyconnector.v1_12_2.net.minecraft.client.gui;
 
 import legacyconnector.v1_12_2.net.minecraft.client.Minecraft;
+import legacyconnector.v1_12_2.net.minecraft.client.renderer.GlStateManager;
 import legacyconnector.v1_12_2.net.minecraft.util.ResourceLocation;
 import net.minecraft.client.gui.components.WidgetSprites;
 import org.kylebeep.legacyconnector.v1_7_10.client.RenderContext;
@@ -42,6 +43,30 @@ public class GuiButton extends Gui {
         if (gui != null) gui.blitSprite(SPRITES.get(hoverState != 0, hoverState == 2), x, y, width, height);
     }
 
+    private static final ClassValue<Boolean> OWN_RECT = legacyconnector.v1_7_10.net.minecraft.client.gui.Gui.mcc$overrides(Gui.class,
+            "drawTexturedModalRect", int.class, int.class, int.class, int.class, int.class, int.class);
+
+    /**
+     * The button's face. 1.12.2 drew it from widgets.png and left that bound, white and blending: a slider draws its handle from it in
+     * {@link #mouseDragged}. {@code halves}: the face was two rectangles of the sheet, drawn through the button's own method.
+     */
+    protected final void mcc$drawFace(Minecraft mc, int hoverState, boolean halves) {
+        (mc == null ? Minecraft.getMinecraft() : mc).getTextureManager().bindTexture(BUTTON_TEXTURES);
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.enableBlend();
+        GlStateManager.tryBlendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+                GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
+        GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
+        if (halves && (height == 20 && width <= 200 && width % 2 == 0 || OWN_RECT.get(getClass()))) {
+            drawTexturedModalRect(x, y, 0, 46 + hoverState * 20, width / 2, height);
+            drawTexturedModalRect(x + width / 2, y, 200 - width / 2, 46 + hoverState * 20, width / 2, height);
+        } else {
+            // the two halves of the sheet's 200x20 button do not make one of another size: today's does
+            mcc$drawBackground(hoverState, x, y, width, height);
+            (mc == null ? Minecraft.getMinecraft() : mc).getTextureManager().bindTexture(BUTTON_TEXTURES);
+        }
+    }
+
     protected int getHoverState(boolean mouseOver) {
         return !enabled ? 0 : mouseOver ? 2 : 1;
     }
@@ -49,7 +74,7 @@ public class GuiButton extends Gui {
     public void drawButton(Minecraft mc, int mouseX, int mouseY, float partialTicks) {
         if (!visible) return;
         hovered = mouseX >= x && mouseY >= y && mouseX < x + width && mouseY < y + height;
-        mcc$drawBackground(getHoverState(hovered), x, y, width, height);
+        mcc$drawFace(mc, getHoverState(hovered), true);
         mouseDragged(mc, mouseX, mouseY);
         int color = packedFGColour != 0 ? packedFGColour : !enabled ? 10526880 : hovered ? 16777120 : 14737632;
         drawCenteredString(mc == null || mc.fontRenderer == null ? FontRenderer.mcc$INSTANCE : mc.fontRenderer, displayString, x + width / 2, y + (height - 8) / 2, color);

@@ -74,6 +74,7 @@ public final class WorldCapabilities1122 {
             storage.set(FILE, record = new Record(new CompoundTag()));
         }
         record.attach(capabilities);
+        legacyconnector.v1_12_2.net.minecraft.world.storage.MapStorage.mcc$capabilities(storage, capabilities);
     }
 
     private static SavedData read(DimensionDataStorage storage) {

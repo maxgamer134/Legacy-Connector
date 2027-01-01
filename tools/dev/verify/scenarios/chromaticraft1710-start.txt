@@ -1,0 +1,10 @@
+# ChromatiCraft V34a (1.7.10) in a client: a world opens and the mod did not fail.
+mods: 1.7.10 DragonAPI-1.7.10-V34a.jar
+mods: 1.7.10 ChromatiCraft-1.7.10-V34a.jar
+world: minecraft:flat
+wait 60
+expect ^alive$ :: mc.level != null && mc.player != null ? 'alive' : 'gone'
+shot chromaticraft1710-start
+logabsent VerifyError
+logabsent APIMismatchException
+logabsent failed during (preInit|init|postInit|construction)

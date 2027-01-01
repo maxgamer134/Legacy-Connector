@@ -93,16 +93,18 @@ public class TextureManager {
 
     /** MCP {@code allocateAndSetupTexture}. */
     public int load(BufferedImage image) {
+        if(org.kylebeep.legacyconnector.vb1_7_3.RendererContextB173.active())return org.kylebeep.legacyconnector.vb1_7_3.RawGlB173.load(image);
         return GuiDrawB173.load(image);
     }
 
     public void bindTexture(int id) {
+        if(org.kylebeep.legacyconnector.vb1_7_3.RawGlB173.bind(id))return;
         if(org.kylebeep.legacyconnector.vb1_7_3.RendererContextB173.active()){org.kylebeep.legacyconnector.vb1_7_3.RendererContextB173.bind(id);return;}
         if(org.kylebeep.legacyconnector.vb1_7_3.AnimationsB173.bindId(id))return;
         GuiDrawB173.bind(id);
     }
 
-    public void delete(int id) {}
+    public void delete(int id) {org.kylebeep.legacyconnector.vb1_7_3.RawGlB173.deleteTexture(id);}
 
     public void tick() {}
 

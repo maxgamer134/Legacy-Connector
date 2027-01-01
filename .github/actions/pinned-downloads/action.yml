@@ -1,0 +1,53 @@
+name: Pinned downloads
+description: >-
+  The files of gradle/pinned-downloads.tsv (old Forge and MCP archives, name tables) from a cache of their own, whose key is that list. An outage of
+  one of their servers does not touch a job whose cache has them. Run it after setup-gradle.
+
+# A file that cannot be had is a warning here: the build asks once more and fails by itself, naming the file, if it needs it.
+runs:
+  using: composite
+  steps:
+    - name: Name the folder
+      shell: bash
+      run: echo "LEGACYCONNECTOR_DOWNLOADS=$HOME/legacyconnector-downloads" >> "$GITHUB_ENV"
+
+    - name: Restore the pinned downloads
+      id: restore
+      uses: actions/cache/restore@v4
+      with:
+        path: ~/legacyconnector-downloads
+        key: pinned-downloads-${{ hashFiles('gradle/pinned-downloads.tsv') }}
+        restore-keys: |
+          pinned-downloads-${{ hashFiles('gradle/pinned-downloads.tsv') }}-
+          pinned-downloads-
+
+    - name: Fetch what is missing
+      id: fetch
+      if: steps.restore.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        chmod +x gradlew
+        rm -f loader/build/pinned-downloads.txt
+        if ! ./gradlew :loader:fetchPinnedDownloads --console=plain > "$RUNNER_TEMP/pinned-downloads.log" 2>&1; then
+          cat "$RUNNER_TEMP/pinned-downloads.log"
+          echo "::warning::not all pinned downloads could be fetched; a build that needs one of them will fail and name it"
+        fi
+        grep '^pinned downloads:' "$RUNNER_TEMP/pinned-downloads.log" || true
+        if [ -f loader/build/pinned-downloads.txt ]; then cat loader/build/pinned-downloads.txt >> "$GITHUB_OUTPUT"; fi
+
+    - name: Keep the pinned downloads
+      if: steps.fetch.outputs.complete == 'true'
+      continue-on-error: true
+      uses: actions/cache/save@v4
+      with:
+        path: ~/legacyconnector-downloads
+        key: pinned-downloads-${{ hashFiles('gradle/pinned-downloads.tsv') }}
+
+    # what did arrive, under a key of this run: the next job starts from it and asks only for the rest
+    - name: Keep an incomplete set
+      if: steps.fetch.outputs.complete == 'false' && steps.fetch.outputs.fetched != '0'
+      continue-on-error: true
+      uses: actions/cache/save@v4
+      with:
+        path: ~/legacyconnector-downloads
+        key: pinned-downloads-${{ hashFiles('gradle/pinned-downloads.tsv') }}-${{ github.run_id }}-${{ github.job }}-${{ github.run_attempt }}

@@ -27,7 +27,7 @@ class OwnMaps1122Test {
     void theMapsOwnDataReachesTheClient() throws Exception {
         var item = new OwnMaps1122();
         var stack = new ItemStack(item, 1, 7);
-        item.data.scale = 4;
+        legacyconnector.v1_12_2.net.minecraft.world.storage.MapData.mcc$set$scale(item.data, (byte) 4);
         item.data.colors[5 + 9 * 128] = 42;
         item.data.mapDecorations.put("x", new MapDecoration(MapDecoration.Type.TARGET_X, (byte) 10, (byte) -20, (byte) 8));
         assertNull(item.createMapDataPacket(stack, null, null), "nobody holds it yet");
@@ -35,7 +35,7 @@ class OwnMaps1122Test {
 
         MapData client = roundTrip(assertInstanceOf(SPacketMaps.class, item.createMapDataPacket(stack, null, null)), 7);
         assertArrayEquals(item.data.colors, client.colors);
-        assertEquals(4, client.scale);
+        assertEquals(4, legacyconnector.v1_12_2.net.minecraft.world.storage.MapData.mcc$get$scale(client));
         assertEquals(item.data.mapDecorations.get("x"), client.mapDecorations.get("icon-0"));
 
         item.data.colors[100 + 50 * 128] = 13;

@@ -15,6 +15,23 @@ public class NBTTagCompound extends NBTBase {
     /** Child views handed out, so repeated getCompoundTag(key) calls return the same object like in 1.7.10. */
     private final Map<String, NBTBase> mcc$children = new HashMap<>();
 
+    /** Number tags of a mod's own class, which answers itself (Gadomancy puts one in a golem's save); the tag that stands for each in {@link #mcc$tag}. */
+    private Map<String, Own> mcc$own;
+
+    private record Own(NBTPrimitive value, Tag tag) {}
+
+    /** The mod's tag under {@code key}, null when there is none or something else took its place. */
+    private NBTPrimitive mcc$own(String key) {
+        if (mcc$own == null) return null;
+        Own own = mcc$own.get(key);
+        return own != null && own.tag() == mcc$tag.get(key) ? own.value() : null;
+    }
+
+    /** Something else is written under {@code key}: an equal number can be the very same modern tag. */
+    private void mcc$drop(String key) {
+        if (mcc$own != null) mcc$own.remove(key);
+    }
+
     public NBTTagCompound() {
         this(new CompoundTag());
     }
@@ -138,7 +155,13 @@ public class NBTTagCompound extends NBTBase {
     public void setTag(String key, NBTBase value) {
         if (value == null) return; // legacy stored null and failed later when writing the tag
         mcc$children.remove(key);
-        mcc$tag.put(key, value.mcc$modern());
+        mcc$drop(key);
+        Tag plain = value.mcc$modern();
+        mcc$tag.put(key, plain);
+        if (value instanceof NBTPrimitive number && !value.getClass().getPackageName().equals(NBTTagCompound.class.getPackageName())) {
+            if (mcc$own == null) mcc$own = new HashMap<>();
+            mcc$own.put(key, new Own(number, plain));
+        }
         if (value instanceof NBTTagCompound || value instanceof NBTTagList) {
             // Keep the caller's object live: legacy code often mutates a tag after inserting it.
             Tag inserted = mcc$tag.get(key);
@@ -158,36 +181,42 @@ public class NBTTagCompound extends NBTBase {
     }
 
     public void setByte(String key, byte value) {
+        mcc$drop(key);
         mcc$tag.putByte(key, value);
         mcc$replaced(key);
         mcc$markDirty();
     }
 
     public void setShort(String key, short value) {
+        mcc$drop(key);
         mcc$tag.putShort(key, value);
         mcc$replaced(key);
         mcc$markDirty();
     }
 
     public void setInteger(String key, int value) {
+        mcc$drop(key);
         mcc$tag.putInt(key, value);
         mcc$replaced(key);
         mcc$markDirty();
     }
 
     public void setLong(String key, long value) {
+        mcc$drop(key);
         mcc$tag.putLong(key, value);
         mcc$replaced(key);
         mcc$markDirty();
     }
 
     public void setFloat(String key, float value) {
+        mcc$drop(key);
         mcc$tag.putFloat(key, value);
         mcc$replaced(key);
         mcc$markDirty();
     }
 
     public void setDouble(String key, double value) {
+        mcc$drop(key);
         mcc$tag.putDouble(key, value);
         mcc$replaced(key);
         mcc$markDirty();
@@ -219,6 +248,8 @@ public class NBTTagCompound extends NBTBase {
 
     public NBTBase getTag(String name) {
         String key = mcc$key(name);
+        NBTPrimitive own = mcc$own(key);
+        if (own != null) return own;
         NBTBase child = mcc$children.get(key);
         if (child != null && mcc$tag.get(key) == child.mcc$modern()) return child;
         Tag tag = mcc$tag.get(key);
@@ -242,27 +273,33 @@ public class NBTTagCompound extends NBTBase {
     }
 
     public byte getByte(String key) {
-        return mcc$tag.getByte(mcc$key(key));
+        NBTPrimitive own = mcc$own(mcc$key(key));
+        return own != null ? own.getByte() : mcc$tag.getByte(mcc$key(key));
     }
 
     public short getShort(String key) {
-        return mcc$tag.getShort(mcc$key(key));
+        NBTPrimitive own = mcc$own(mcc$key(key));
+        return own != null ? own.getShort() : mcc$tag.getShort(mcc$key(key));
     }
 
     public int getInteger(String key) {
-        return mcc$tag.getInt(mcc$key(key));
+        NBTPrimitive own = mcc$own(mcc$key(key));
+        return own != null ? own.getInt() : mcc$tag.getInt(mcc$key(key));
     }
 
     public long getLong(String key) {
-        return mcc$tag.getLong(mcc$key(key));
+        NBTPrimitive own = mcc$own(mcc$key(key));
+        return own != null ? own.getLong() : mcc$tag.getLong(mcc$key(key));
     }
 
     public float getFloat(String key) {
-        return mcc$tag.getFloat(mcc$key(key));
+        NBTPrimitive own = mcc$own(mcc$key(key));
+        return own != null ? own.getFloat() : mcc$tag.getFloat(mcc$key(key));
     }
 
     public double getDouble(String key) {
-        return mcc$tag.getDouble(mcc$key(key));
+        NBTPrimitive own = mcc$own(mcc$key(key));
+        return own != null ? own.getDouble() : mcc$tag.getDouble(mcc$key(key));
     }
 
     public String getString(String key) {
@@ -296,6 +333,7 @@ public class NBTTagCompound extends NBTBase {
     }
 
     public void removeTag(String key) {
+        mcc$drop(key);
         mcc$children.remove(key);
         mcc$tag.remove(key);
         mcc$replaced(key);

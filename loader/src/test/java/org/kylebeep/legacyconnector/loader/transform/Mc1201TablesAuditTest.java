@@ -516,7 +516,7 @@ class Mc1201TablesAuditTest {
                 continue;
             }
             String owner = cm.getOrDefault(r[0], r[0]);
-            String desc = mapDesc(r[2].replace("@special", "").replace("@virtual", "").replace("@own", "").replace("@static", ""), cm);
+            String desc = mapDesc(r[2].replace("@special", "").replace("@default", "").replace("@virtual", "").replace("@own", "").replace("@static", ""), cm);
             if (!declared.contains(method + "(L" + owner + ";" + desc.substring(1)) && !declared.contains(method + desc)) {
                 bad.add(key + " -> " + helper + "." + method + " (neither (L" + owner + ";" + desc.substring(1) + " nor " + desc + ")");
             }
@@ -608,7 +608,10 @@ class Mc1201TablesAuditTest {
         List<ForwardStage> stages = ForwardStage.ALL;
         for (int si = 0; si < stages.size(); si++) {
         List<Map<String, String>> maps = new ArrayList<>();
-        for (ForwardStage later : stages.subList(si, stages.size())) maps.add(stageClassMap(later));
+        // the stages of 1.20.2 and later go straight to the host: no jar passes from one stage into one of them
+        for (ForwardStage later : stages.subList(si, stages.size())) {
+            if (later == stages.get(si) || !org.kylebeep.legacyconnector.loader.Mc120xJars.isRelease(later.source())) maps.add(stageClassMap(later));
+        }
         List<String[]> stageRows = new ArrayList<>();
         try (InputStream in = stages.get(si).open("mc-calls.tsv")) {
             if (in == null) continue;
@@ -616,7 +619,7 @@ class Mc1201TablesAuditTest {
         }
         for (String[] r : stageRows) {
             if (r.length < 6 || !r[3].equals("=args") || !r[5].startsWith("(")) continue;
-            org.objectweb.asm.Type[] old = org.objectweb.asm.Type.getArgumentTypes(mapThrough(r[2].replace("@special", "").replace("@virtual", "").replace("@own", "").replace("@static", ""), maps));
+            org.objectweb.asm.Type[] old = org.objectweb.asm.Type.getArgumentTypes(mapThrough(r[2].replace("@special", "").replace("@default", "").replace("@virtual", "").replace("@own", "").replace("@static", ""), maps));
             org.objectweb.asm.Type[] now = org.objectweb.asm.Type.getArgumentTypes(mapThrough(r[5], maps.subList(1, maps.size())));   // the new descriptor is already in this stage's target names
             String[] toks = r[4].split(";", 2)[0].split(",");
             for (int j = 0; j < toks.length && j < now.length; j++) {

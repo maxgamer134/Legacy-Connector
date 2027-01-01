@@ -297,11 +297,11 @@ public final class Redirects147 {
 
     /** {@code MapData.dimension} was a byte (Forge widened it to an int for dimension ids above 127). */
     public static byte mapDimension(legacyconnector.v1_7_10.net.minecraft.world.storage.MapData map) {
-        return (byte) map.dimension;
+        return (byte) legacyconnector.v1_7_10.net.minecraft.world.storage.MapData.mcc$get$dimension(map);
     }
 
     public static void setMapDimension(legacyconnector.v1_7_10.net.minecraft.world.storage.MapData map, byte dimension) {
-        map.dimension = dimension;
+        legacyconnector.v1_7_10.net.minecraft.world.storage.MapData.mcc$set$dimension(map, dimension);
     }
 
     /** {@code EntityLiving.lastDamage} was an int (1.7.10: float): the damage of the last hit, as the modern entity keeps it. */

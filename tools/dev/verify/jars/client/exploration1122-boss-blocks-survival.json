@@ -1,0 +1,5 @@
+{"suite": "exploration1122-boss-blocks-survival",
+ "jars": [
+  {"line": ["1.12.2", "Exploration Expansion"], "file": "Exploration Expansion Small Update.jar", "project": "curseforge", "version": "2761359", "size": 27261589, "sha1": "b9e06934c1a34d4537c49304fa5b32bbb370dd0c", "sha512": "bdbc24beedb9d92a70f78ec9a3188b777e71f7f0deb24fbf013c1453fabb56774697eec14a3c047e1300d7f90524d22ae0eeb6cbb622d6931881e2dd6eb76502", "url": "https://mediafilez.forgecdn.net/files/2761/359/Exploration%20Expansion%20Small%20Update.jar"}
+ ],
+ "missing": []}

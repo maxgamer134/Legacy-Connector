@@ -105,4 +105,14 @@ class OldRuleMixinTargets1201Test {
         assertEquals(1, count("pathfinder/WalkNodeEvaluator", "getMobJumpHeight", step));
         assertEquals(1, count("pathfinder/AmphibiousNodeEvaluator", "getNeighbors", step));
     }
+
+    @Test
+    void aDamagePredicateTestsItsTagsInOnePlace() throws IOException {
+        int found = 0;
+        for (var m : game("net/minecraft/advancements/critereon/DamageSourcePredicate").methods) {
+            if (!m.name.equals("matches") || !m.desc.startsWith("(Lnet/minecraft/server/level/ServerLevel;")) continue;
+            for (AbstractInsnNode i : m.instructions) if (i instanceof MethodInsnNode c && (c.name + c.desc).equals("matches(Lnet/minecraft/core/Holder;)Z")) found++;
+        }
+        assertEquals(1, found);
+    }
 }

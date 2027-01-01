@@ -33,6 +33,7 @@ public final class ModernScreens1122 {
             if (screen instanceof net.minecraft.client.gui.screens.PauseScreen) return new PauseView(screen);
             if (screen instanceof net.minecraft.client.gui.screens.ShareToLanScreen) return new ShareToLanView(screen);
             if (screen instanceof net.minecraft.client.gui.screens.DisconnectedScreen ds) return new DisconnectedView(ds);
+            if (screen instanceof net.neoforged.neoforge.client.gui.ModListScreen list) return new ModListView(list);
             if (screen instanceof net.minecraft.client.gui.screens.options.controls.ControlsScreen cs) return new ControlsView(cs);
             if (screen instanceof net.minecraft.client.gui.screens.worldselection.SelectWorldScreen ws) return new WorldSelectionView(ws);
             if (screen instanceof net.minecraft.client.gui.screens.worldselection.CreateWorldScreen create) return createWorld(create);
@@ -106,6 +107,42 @@ public final class ModernScreens1122 {
         }
 
         private final Screen modern;
+
+        /**
+         * 1.12.2's "More World Options..." button (id 3, at its old place), for mods that put a button of their own beside it; the modern screen has
+         * tabs in its place, so it is only in the list, never drawn or pressed.
+         */
+        private legacyconnector.v1_12_2.net.minecraft.client.gui.GuiButton moreOptions;
+
+        /** The stand-in for "More World Options..." at this size of the screen. */
+        legacyconnector.v1_12_2.net.minecraft.client.gui.GuiButton mcc$moreOptions(int screenWidth) {
+            moreOptions = new legacyconnector.v1_12_2.net.minecraft.client.gui.GuiButton(3, screenWidth / 2 - 75, 187, 150, 20,
+                    legacyconnector.v1_12_2.net.minecraft.client.resources.I18n.format("selectWorld.moreWorldOptions"));
+            return moreOptions;
+        }
+
+        boolean mcc$isStandIn(Object button) {
+            return button != null && button == moreOptions;
+        }
+
+        /**
+         * Buttons mods added were placed on the first tab, the counterpart of 1.12.2's first page (where such mods hid them on the second): they are
+         * shown there only.
+         */
+        void mcc$showOnGameTab() {
+            if (!(modern instanceof net.minecraft.client.gui.screens.worldselection.CreateWorldScreen create)) return;
+            var tabs = Fields1122.get(net.minecraft.client.gui.screens.worldselection.CreateWorldScreen.class, create, "tabManager");
+            if (!(tabs instanceof net.minecraft.client.gui.components.tabs.TabManager manager) || manager.getCurrentTab() == null) return;
+            boolean game = onGameTab(manager.getCurrentTab().getTabTitle());
+            for (var child : create.children()) {
+                if (child instanceof org.kylebeep.legacyconnector.client.LegacyWidgets.Added added && added.mcc$view() == this
+                        && child instanceof net.minecraft.client.gui.components.AbstractWidget widget) widget.visible = game;
+            }
+        }
+
+        static boolean onGameTab(net.minecraft.network.chat.Component title) {
+            return "createWorld.tab.game.title".equals(ScreenEvents1122.textKey(title));
+        }
 
         /** The world type index the modern screen shows; a handler that sets {@link #selectedIndex} to another one picks that type. */
         private int shownIndex;
@@ -231,6 +268,27 @@ public final class ModernScreens1122 {
     }
 
     /** The modern "Open to LAN" screen as GuiShareToLan, which mods replace with their own (they take the parent from it). */
+    /** FML's list of mods, which is NeoForge's. */
+    public static final class ModListView extends legacyconnector.v1_12_2.net.minecraftforge.fml.client.GuiModList implements ScreenEvents1122.Modern {
+        private final Screen modern;
+
+        ModListView(net.neoforged.neoforge.client.gui.ModListScreen modern) {
+            super(Fields1122.get(net.neoforged.neoforge.client.gui.ModListScreen.class, modern, "parentScreen") instanceof Screen last ? ScreenEvents1122.legacyOf(last) : null);
+            this.modern = modern;
+            init(this, modern);
+        }
+
+        @Override
+        public Screen mcc$modern() {
+            return modern;
+        }
+
+        @Override
+        public void mcc$sync() {
+            setGuiSize(modern.width, modern.height);
+        }
+    }
+
     public static final class ShareToLanView extends legacyconnector.v1_12_2.net.minecraft.client.gui.GuiShareToLan implements ScreenEvents1122.Modern {
         private final Screen modern;
 

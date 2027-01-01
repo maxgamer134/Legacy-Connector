@@ -99,11 +99,96 @@ public final class Misc1165 {
 
     /** {@code Inventory.getCarried()}: since 1.17 the stack on the cursor belongs to the open menu. */
     public static ItemStack getCarried(Inventory inventory) {
-        return inventory.player.containerMenu.getCarried();
+        return cursorMenu(inventory.player).getCarried();
     }
 
     public static void setCarried(Inventory inventory, ItemStack stack) {
-        inventory.player.containerMenu.setCarried(stack);
+        cursorMenu(inventory.player).setCarried(stack);
+    }
+
+    /**
+     * {@code player.containerMenu = menu} in a mod's code: the stack on the cursor goes along, as it did when it was the player's. The game's own opening and
+     * closing of menus does not come here.
+     */
+    public static void putMenu(Player player, net.minecraft.world.inventory.AbstractContainerMenu menu) {
+        net.minecraft.world.inventory.AbstractContainerMenu before = player.containerMenu;
+        player.containerMenu = menu;
+        if (before == null || menu == null || before == menu) return;
+        ItemStack carried = before.getCarried();
+        if (carried.isEmpty()) return;
+        before.setCarried(ItemStack.EMPTY);
+        hold(player, menu, carried);
+    }
+
+    /**
+     * The player's one cursor is this menu's now. A stack the menu still held (1.21.1 leaves one on the inventory's while another menu is open) goes to the
+     * inventory, or to the ground when that is full, as from a menu that closes; on the client the server's answer shows it.
+     */
+    private static void hold(Player player, net.minecraft.world.inventory.AbstractContainerMenu menu, ItemStack carried) {
+        if (carried.isEmpty()) return;
+        ItemStack held = menu.getCarried();
+        menu.setCarried(carried);
+        if (!held.isEmpty() && player instanceof net.minecraft.server.level.ServerPlayer) player.getInventory().placeItemBackInInventory(held);
+    }
+
+    /** {@code level.getEntity(id)}: on the server also a part of an entity ({@code PartEntity}), which 1.21.1 only answers through {@code getEntityOrPart}. */
+    public static Entity entityOrPart(Level level, int id) {
+        Entity entity = level.getEntity(id);
+        return entity == null && level instanceof net.minecraft.server.level.ServerLevel server ? server.getEntityOrPart(id) : entity;
+    }
+
+    /** The menu an old mod clicks although another is open, and the player who does. */
+    private record Clicked(net.minecraft.world.inventory.AbstractContainerMenu menu, Player player) {}
+
+    private static final ThreadLocal<Clicked> CLICKED = new ThreadLocal<>();
+
+    /** The menu that holds the player's cursor: the open one, or the one being clicked in its place. */
+    private static net.minecraft.world.inventory.AbstractContainerMenu cursorMenu(Player player) {
+        Clicked clicked = CLICKED.get();
+        return clicked != null && clicked.player == player ? clicked.menu : player.containerMenu;
+    }
+
+    /**
+     * {@code menu.clicked(...)} on a menu that is not the open one (a mod clicks a menu inside its own, or fills one by clicks). The cursor was the player's up to
+     * 1.16.5, so such a click took from and left on the same one; now each menu has its own. The open menu's stack is lent to the clicked menu and given back.
+     * A click on the open menu, the only kind the game makes, passes through.
+     */
+    public static void clicked(net.minecraft.world.inventory.AbstractContainerMenu menu, Player player, Runnable click) {
+        net.minecraft.world.inventory.AbstractContainerMenu open = player == null ? null : cursorMenu(player);
+        if (open == null || open == menu || !oldClick(menu)) click.run();
+        else lend(menu, open, player, click);
+    }
+
+    static void lend(net.minecraft.world.inventory.AbstractContainerMenu menu, net.minecraft.world.inventory.AbstractContainerMenu open, Player player, Runnable click) {
+        Clicked outer = CLICKED.get();
+        ItemStack carried = open.getCarried();
+        // emptied first: a menu may pass its cursor on to another (the creative screen's to the inventory's), and then the two are one
+        open.setCarried(ItemStack.EMPTY);
+        ItemStack own = menu.getCarried();
+        menu.setCarried(carried);
+        CLICKED.set(new Clicked(menu, player));
+        try {
+            click.run();
+        } finally {
+            if (outer == null) CLICKED.remove();
+            else CLICKED.set(outer);
+            ItemStack left = menu.getCarried();
+            menu.setCarried(own);
+            // the click may have closed the open menu or opened another
+            net.minecraft.world.inventory.AbstractContainerMenu now = cursorMenu(player);
+            hold(player, now == null ? open : now, left);
+        }
+    }
+
+    /** Whether a mod of 1.16.5 or older wrote the menu or makes the click. */
+    private static boolean oldClick(net.minecraft.world.inventory.AbstractContainerMenu menu) {
+        return cursorOfThePlayer(menu.getClass()) || StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE)
+                .walk(s -> s.map(StackWalker.StackFrame::getDeclaringClass).anyMatch(Misc1165::cursorOfThePlayer));
+    }
+
+    private static boolean cursorOfThePlayer(Class<?> c) {
+        String version = org.kylebeep.legacyconnector.util.LegacyCallers.sourceVersion(c);
+        return version.startsWith("1.16") || version.startsWith("1.15") || version.startsWith("1.14") || version.startsWith("1.13");
     }
 
     private static final Map<Class<?>, Optional<OwnMethods1201.Own>> OWN_AIR = new ConcurrentHashMap<>();
@@ -135,6 +220,12 @@ public final class Misc1165 {
     /** {@code LevelReader.isEmptyBlock(pos)}, which Forge 28 to 36 patched to ask {@code isAir(world, pos)}. The game's own calls ask 1.21.1's. */
     public static boolean isEmptyBlock(net.minecraft.world.level.LevelReader level, BlockPos pos) {
         return level.isEmptyBlock(pos) || isAir(level.getBlockState(pos), level, pos);
+    }
+
+    /** {@code LevelReader.super.isEmptyBlock(pos)} of a mod's own level: what stands there, without asking the level's own answer again. */
+    public static boolean isEmptyBlockByDefault(net.minecraft.world.level.LevelReader level, BlockPos pos) {
+        var state = level.getBlockState(pos);
+        return state.isAir() || isAir(state, level, pos);
     }
 
     /** 1.16 {@code Slot.onTake} answered the stack it was given; 1.17's returns nothing. */

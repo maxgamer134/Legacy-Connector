@@ -40,9 +40,9 @@ public class SPacketAnimation implements Packet<INetHandlerPlayClient> {
         buf.writeByte(type);
     }
 
-    /** Handled by the modern client as the modern packet. */
     @Override
     public void processPacket(INetHandlerPlayClient handler) {
+        handler.handleAnimation(this);
     }
 
     @Override

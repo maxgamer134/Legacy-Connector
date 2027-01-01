@@ -1,0 +1,17 @@
+# Rows of the tables of this folder that describe a change Minecraft 1.20.5 had already made (the first columns of the row); the
+# stages of 1.20.5 and later leave them out. There the four-argument finalizeSpawn is the override a mod writes, and no older overload.
+net/minecraft/world/entity/Mob	finalizeSpawn
+net/minecraft/world/entity/monster/Monster	finalizeSpawn
+# 1.20.5 made the book screen's access the record 1.21.1 has
+net/minecraft/client/gui/screens/inventory/BookViewScreen$BookAccess
+net/minecraft/client/gui/screens/inventory/BookViewScreen	<init>
+net/minecraft/client/gui/screens/inventory/BookViewScreen	setBookAccess
+net/minecraft/client/gui/screens/inventory/BookViewScreen	$get$bookAccess
+net/minecraft/client/gui/screens/inventory/BookViewScreen	EMPTY_ACCESS
+# 1.20.5: armour materials are a record and a holder, as in 1.21.1
+net/minecraft/world/item/ArmorMaterial	org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyArmorMaterial
+net/minecraft/world/item/ArmorMaterials	org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyArmorMaterials
+net/minecraft/world/item/alchemy/PotionBrewing$Mix	org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyBrewing$Mix
+net/minecraft/server/packs/repository/Pack$ResourcesSupplier	org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyResourcesSupplier
+net/minecraft/client/gui/screens/multiplayer/WarningScreen	org/kylebeep/legacyconnector/v1_20_1/migrate/LegacyWarningScreen
+net/minecraft/resources/RegistryDataLoader$Loader	org/kylebeep/legacyconnector/v1_20_1/migrate/RegistryLoader1201

@@ -749,7 +749,8 @@ public final class EventBridge1710 {
         });
         gameBus.addListener((net.neoforged.neoforge.event.level.ExplosionEvent.Detonate e) -> explosionDetonate(e));
         gameBus.addListener((net.neoforged.neoforge.event.entity.living.MobSpawnEvent.PositionCheck e) -> {
-            if (!org.kylebeep.legacyconnector.core.SpawnAsk.due(e.getSpawnType()) || !wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.entity.living.LivingSpawnEvent.CheckSpawn.class)) return;
+            // SpawnerAnimals' natural spawning alone; a mob spawner's block and a new chunk's animals were not asked for before 1.8
+            if (e.getSpawnType() != net.minecraft.world.entity.MobSpawnType.NATURAL || !wants(forge(), legacyconnector.v1_7_10.net.minecraftforge.event.entity.living.LivingSpawnEvent.CheckSpawn.class)) return;
             var legacy = new legacyconnector.v1_7_10.net.minecraftforge.event.entity.living.LivingSpawnEvent.CheckSpawn(
                     (EntityLivingBase) EntityBridge.wrap(e.getEntity()), World.mcc$wrap(e.getLevel()), (float) e.getX(), (float) e.getY(), (float) e.getZ());
             forge().post(legacy);
@@ -1053,6 +1054,7 @@ public final class EventBridge1710 {
         PlayerSwaps1710.register(gameBus); // a coremod's subclass of the player class: its overrides are forwarded from the modern player
         CoremodSites.register(gameBus); // hooks of legacy coremods in Minecraft's own classes, replayed generically
         org.kylebeep.legacyconnector.v1_7_10.compat.fiskheroes.FiskHeroesHooks.register(gameBus);
+        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) org.kylebeep.legacyconnector.v1_6_4.compat.craftingdead.CraftingDeadPlayers.register(gameBus);
     }
 
     /**
@@ -1480,44 +1482,20 @@ public final class EventBridge1710 {
         }
     }
 
-    /** Client-only events. Registered from the client entrypoint so servers never load client classes. */
-    /** The connection ClientConnectedToServerEvent was last posted for (once per connection, before its first world or login, whichever comes first). */
-    private static volatile Object connectedPostedFor;
-
-    private static volatile java.lang.reflect.Field pendingConnectionField;
-
-    private static net.minecraft.network.Connection pendingConnection() {
-        try {
-            java.lang.reflect.Field f = pendingConnectionField;
-            if (f == null) pendingConnectionField = f = net.neoforged.fml.util.ObfuscationReflectionHelper.findField(net.minecraft.client.Minecraft.class, "pendingConnection");
-            return (net.minecraft.network.Connection) f.get(net.minecraft.client.Minecraft.getInstance());
-        } catch (RuntimeException | ReflectiveOperationException e) {
-            return null;
-        }
-    }
-
     private static void postClientConnected(net.minecraft.network.Connection connection) {
-        if (connection == null || connectedPostedFor == connection) return;
-        connectedPostedFor = connection;
+        org.kylebeep.legacyconnector.v1_7_10.client.LegacyDimensionEffects.connected();
         if (wants(fml(), legacyconnector.v1_7_10.cpw.mods.fml.common.network.FMLNetworkEvent.ClientConnectedToServerEvent.class)) {
             fml().post(new legacyconnector.v1_7_10.cpw.mods.fml.common.network.FMLNetworkEvent.ClientConnectedToServerEvent(
                     legacyconnector.v1_7_10.net.minecraft.network.NetworkManager.mcc$of(connection), "MODDED"));
         }
     }
 
+    /** Client-only events. Registered from the client entrypoint so servers never load client classes. */
     public static void registerClient(IEventBus gameBus) {
-        // 1.7.10 posted ClientConnectedToServerEvent when the connection opened, before the first world: a client level that loads
-        // first (joining a world inside a Mystcraft age) must see it too (Mystcraft creates its client-side storage there).
-        gameBus.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, (LevelEvent.Load e) -> {
-            if (!e.getLevel().isClientSide()) return;
-            var listener = net.minecraft.client.Minecraft.getInstance().getConnection();
-            // Joining directly into a world: the client level is built while handling the login packet, before the player (and so
-            // getConnection()) exists; the connection being set up is Minecraft's pending one.
-            postClientConnected(listener != null ? listener.getConnection() : pendingConnection());
-        });
+        // before the first world of the connection and before the listener below, which the old handshake and clientLoggedIn followed
+        org.kylebeep.legacyconnector.core.client.ServerConnected.listen(gameBus, EventBridge1710::postClientConnected);
         gameBus.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingIn e) -> {
             var manager = legacyconnector.v1_7_10.net.minecraft.network.NetworkManager.mcc$of(e.getConnection());
-            postClientConnected(e.getConnection());
             org.kylebeep.legacyconnector.v1_6_4.bridge.Players164.clientLoggedIn(manager);
             FmlChannelBridge.fireHandshake(legacyconnector.v1_7_10.cpw.mods.fml.relauncher.Side.CLIENT,
                     legacyconnector.v1_7_10.cpw.mods.fml.common.network.handshake.NetworkDispatcher.get(manager),
@@ -1526,7 +1504,6 @@ public final class EventBridge1710 {
         gameBus.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut e) -> {
             specialsOpen = null;
             replacedHatPlayer = null;
-            connectedPostedFor = null;
             legacyconnector.v1_7_10.net.minecraft.client.network.NetHandlerPlayClient.mcc$connectionClosed();
             if (!wants(fml(), legacyconnector.v1_7_10.cpw.mods.fml.common.network.FMLNetworkEvent.ClientDisconnectionFromServerEvent.class)) return;
             fml().post(new legacyconnector.v1_7_10.cpw.mods.fml.common.network.FMLNetworkEvent.ClientDisconnectionFromServerEvent(
@@ -2055,7 +2032,7 @@ public final class EventBridge1710 {
 
     /** Applies the {@code ISpecialArmor} pieces a living entity wears to incoming damage (1.7.10 slots: 0 boots .. 3 helmet). */
     /** A player using a legacy item whose use action is {@code block} (a 1.7.10 sword held up). */
-    private static boolean legacyBlocking(net.minecraft.world.entity.LivingEntity living) {
+    public static boolean legacyBlocking(net.minecraft.world.entity.LivingEntity living) {
         if (!(living instanceof net.minecraft.world.entity.player.Player player) || !player.isUsingItem()) return false;
         var stack = player.getUseItem();
         return !stack.isEmpty() && (stack.getItem() instanceof org.kylebeep.legacyconnector.v1_7_10.adapter.LegacyItemAdapter

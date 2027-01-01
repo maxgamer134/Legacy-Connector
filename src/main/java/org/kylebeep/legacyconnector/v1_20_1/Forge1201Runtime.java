@@ -76,6 +76,7 @@ public final class Forge1201Runtime {
         if (!FABRIC.isEmpty()) LOG.info("1.20.1 helpers active for {} Fabric mod(s): {}", FABRIC.size(), FABRIC);
         modBus.addListener(Forge1201Runtime::onRegisterCapabilities);
         // before NeoForge's own providers for the same containers: the first one with an answer counts
+        modBus.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, org.kylebeep.legacyconnector.v1_20_1.migrate.BorrowedTypeTiles1201::register);
         modBus.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, org.kylebeep.legacyconnector.v1_20_1.migrate.ContainerHandlers1201::register);
         // what hosted Fabric mods registered through Architectury before the containers existed goes on their buses now, before the registry events
         if (!FABRIC.isEmpty()) org.kylebeep.legacyconnector.compat.architectury.EarlyArchitectury.bind(modBus);
@@ -92,7 +93,7 @@ public final class Forge1201Runtime {
         modBus.addListener(org.kylebeep.legacyconnector.v1_19_2.migrate.Bundle1192::onTabContents);
         // Forge 1.19.3/1.19.4 mods make their tabs in an event of their own
         modBus.addListener(org.kylebeep.legacyconnector.v1_19_2.migrate.TabRegisterEvent1194::onRegister);
-        // Forge 1.20.1 registry ids 1.21.1 renamed or dropped (attributes, a loot condition, the NBT ingredients): aliases and stand-in types
+        // Forge 1.20.1 registry ids 1.21.1 renamed or dropped (attributes, a loot condition): aliases; the stand-in types are there without a hosted mod too
         modBus.addListener(ForgeIds1201::onRegister);
         // Forge 1.20.1's missing-mappings step: the world's aliases from remaps come off when it closes (MissingMappings1201)
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(org.kylebeep.legacyconnector.v1_20_1.migrate.MissingMappings1201::onServerStopped);
@@ -163,6 +164,8 @@ public final class Forge1201Runtime {
         modBus.addListener((net.neoforged.neoforge.common.world.chunk.RegisterTicketControllersEvent e) ->
                 legacyconnector.v1_20_1.net.minecraftforge.common.world.ForgeChunkManager.registerControllers(e, modIds));
         org.kylebeep.legacyconnector.core.pack.GeneratedPack.addContributor(org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyEnchantments::contribute);
+        // the items the game's own enchantments took by class, in the tags 1.21.1 reads; in the bottom pack, so that any other pack can take one out
+        org.kylebeep.legacyconnector.core.pack.GeneratedPack.addRecipeContributor(org.kylebeep.legacyconnector.v1_20_1.migrate.EnchantableItems1201::contribute);
         // music discs: a jukebox_song data pack entry per legacy RecordItem plus the item's default jukebox_playable component
         modBus.addListener(org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyJukeboxSongs::onModifyDefaultComponents);
         // the main-hand modifiers 1.20.1 swords and tools set in their constructors: the item's default attribute_modifiers component
@@ -213,6 +216,9 @@ public final class Forge1201Runtime {
         }
         // raw custom payloads on channels no 1.20.1 channel object owns; the login payloads of legacy channels (configuration phase)
         modBus.addListener(org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyRawPayload::register);
+        // NeoForge 20.2 to 20.4 mods register their payloads on an event of their own
+        modBus.addListener((net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent e) ->
+                net.neoforged.fml.ModLoader.postEvent(new legacyconnector.v1_20_4.net.neoforged.neoforge.network.event.RegisterPayloadHandlerEvent(e)));
         modBus.addListener(legacyconnector.v1_20_1.net.minecraftforge.network.LoginExchange::registerTask);
         // Forge's "a player is logging in" event, which NeoForge kept and never posts
         modBus.addListener(org.kylebeep.legacyconnector.v1_20_1.migrate.Negotiation1201::register);

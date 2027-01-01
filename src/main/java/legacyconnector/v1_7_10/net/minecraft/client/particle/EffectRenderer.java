@@ -392,8 +392,11 @@ public class EffectRenderer {
         for (List<EntityFX> list : fxLayers) n += list.size();
         var count = org.kylebeep.legacyconnector.v1_7_10.bridge.CoremodSites.Client.PARTICLE_COUNT;
         if (count.active() && count.replace(n, (Object) fxLayers) instanceof Number hooked) n = hooked.intValue();
-        var game = net.minecraft.client.Minecraft.getInstance();
-        if (game != null && game.particleEngine != null) n += Integer.parseInt(game.particleEngine.countParticles()); // smoke and the like are drawn there
+        // after the core mod's count, which knows these layers only: the game's own particles (smoke and the like) are in the modern engine, and the
+        // game's one renderer counted them; a renderer a mod makes for itself counts its own
+        var mc = net.minecraft.client.Minecraft.getInstance();
+        if (mc != null && mc.particleEngine != null && legacyconnector.v1_7_10.net.minecraft.client.Minecraft.getMinecraft().effectRenderer == this)
+            n += org.kylebeep.legacyconnector.core.client.ParticleCount.of(mc.particleEngine.countParticles());
         return String.valueOf(n);
     }
 }

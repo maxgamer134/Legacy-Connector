@@ -236,7 +236,7 @@ public final class Enchantments1122 {
                 }
                 if (safe(enchantment::isCurse, false)) tags.computeIfAbsent("curse", k -> new LinkedHashSet<>()).add(key);
                 n++;
-            } catch (RuntimeException | LinkageError e) {
+            } catch (RuntimeException | LinkageError | StackOverflowError e) {
                 LOG.warn("Could not generate the enchantment {}: {}", name, e.toString());
             }
         }
@@ -304,11 +304,16 @@ public final class Enchantments1122 {
         return o;
     }
 
-    private static int safeCost(Enchantment enchantment, boolean min, int level) {
+    /**
+     * What an item needs at least, or at most, for the level. The old game asked when an enchanting table chose, the layer when it writes the data: a method
+     * that never returns (a script's enchantment whose minimum asks for the maximum, which asks for the minimum) may not end the start. Without an answer
+     * it is what the original's base class says: 1 + 10 * level, and 5 more at most.
+     */
+    static int safeCost(Enchantment enchantment, boolean min, int level) {
         try {
             return min ? enchantment.getMinEnchantability(level) : enchantment.getMaxEnchantability(level);
-        } catch (RuntimeException | LinkageError e) {
-            return min ? 1 + 10 * (level - 1) : 21 + 10 * (level - 1);
+        } catch (RuntimeException | LinkageError | StackOverflowError e) {
+            return 1 + 10 * level + (min ? 0 : 5);
         }
     }
 
@@ -328,7 +333,7 @@ public final class Enchantments1122 {
             boolean applies;
             try {
                 applies = rule.test(new legacyconnector.v1_12_2.net.minecraft.item.ItemStack(item));
-            } catch (RuntimeException | LinkageError e) {
+            } catch (RuntimeException | LinkageError | StackOverflowError e) {
                 applies = false;
             }
             if (!applies) continue;
@@ -352,7 +357,7 @@ public final class Enchantments1122 {
         try {
             T v = s.get();
             return v != null ? v : fallback;
-        } catch (RuntimeException | LinkageError e) {
+        } catch (RuntimeException | LinkageError | StackOverflowError e) {
             return fallback;
         }
     }

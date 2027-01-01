@@ -124,4 +124,14 @@ class CraftingContainerRoundTripTest {
         assertSame(Items.STONE, ((CraftingInput) replaced).getItem(0).getItem());
         assertSame(inv, BridgeHelpers.container(replaced));
     }
+
+    /** 1.16.5's smithing recipes read two slots, the item and the addition; 1.21.1's read the template before them. */
+    @Test
+    void aSmithingContainerOfTwoSlotsIsItemAndAddition() {
+        var inv = new net.minecraft.world.SimpleContainer(new ItemStack(Items.DIAMOND_SWORD), new ItemStack(Items.NETHERITE_INGOT));
+        var input = assertInstanceOf(net.minecraft.world.item.crafting.SmithingRecipeInput.class, BridgeHelpers.input(RecipeType.SMITHING, inv));
+        org.junit.jupiter.api.Assertions.assertTrue(input.template().isEmpty());
+        org.junit.jupiter.api.Assertions.assertTrue(input.base().is(Items.DIAMOND_SWORD));
+        org.junit.jupiter.api.Assertions.assertTrue(input.addition().is(Items.NETHERITE_INGOT));
+    }
 }

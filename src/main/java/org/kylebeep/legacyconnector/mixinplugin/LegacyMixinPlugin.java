@@ -78,6 +78,7 @@ public final class LegacyMixinPlugin implements IMixinConfigPlugin {
                 return false;
             }
         }
+        if (addsWhatTargetHas(mixinClassName, targetClassName)) return false; // an original build of the mod, whose class has the method itself
         for (String[] r : REQUIRES_FIELD) {
             if (r[0].equals(simple) && !targetHasField(targetClassName, r[1])) {
                 System.err.println("[LegacyConnector] mixin " + simple + " not applied: " + targetClassName + " has no field " + r[1] + " (another version of the target)");
@@ -289,6 +290,40 @@ public final class LegacyMixinPlugin implements IMixinConfigPlugin {
         {"KubeJSItemBuilderLegacyGlowMixin", "glow", "(Z)"},
     };
 
+    private static boolean addsWhatTargetHas(String mixinClassName, String targetClassName) {
+        if (!mixinClassName.contains(".mixin.compat.")) return false;
+        try {
+            var classes = org.spongepowered.asm.service.MixinService.getService().getBytecodeProvider();
+            return addsWhatTargetHas(classes.getClassNode(mixinClassName.replace('.', '/')), classes.getClassNode(targetClassName.replace('.', '/')));
+        } catch (Throwable t) {
+            return false; // unreadable: keep the mixin's own behaviour
+        }
+    }
+
+    /**
+     * Whether a mixin on another mod's class, named by string, adds a whole method the class declares itself. Such a mixin gives a mod of today a method of
+     * its older build back. The older build, hosted, has a class of the same name with the method in it: Mixin would put the new body, which casts to what
+     * the class is today, in place of the mod's own.
+     */
+    static boolean addsWhatTargetHas(org.objectweb.asm.tree.ClassNode mixin, org.objectweb.asm.tree.ClassNode target) {
+        if (!namesTargetByString(mixin)) return false;
+        int skipped = org.objectweb.asm.Opcodes.ACC_PRIVATE | org.objectweb.asm.Opcodes.ACC_STATIC | org.objectweb.asm.Opcodes.ACC_ABSTRACT | org.objectweb.asm.Opcodes.ACC_SYNTHETIC;
+        for (org.objectweb.asm.tree.MethodNode added : mixin.methods) {
+            // a handler, shadow or overwrite says by its annotation what it does
+            if ((added.access & skipped) != 0 || added.name.startsWith("<") || added.visibleAnnotations != null || added.invisibleAnnotations != null) continue;
+            for (org.objectweb.asm.tree.MethodNode own : target.methods) if (own.name.equals(added.name) && own.desc.equals(added.desc)) return true;
+        }
+        return false;
+    }
+
+    private static boolean namesTargetByString(org.objectweb.asm.tree.ClassNode mixin) {
+        if (mixin.invisibleAnnotations == null) return false;
+        for (org.objectweb.asm.tree.AnnotationNode a : mixin.invisibleAnnotations) {
+            if (a.desc.equals("Lorg/spongepowered/asm/mixin/Mixin;") && a.values != null && a.values.contains("targets")) return true;
+        }
+        return false;
+    }
+
     /** Mixins whose {@code @Shadow} field must exist on the target (a native build of the target mod lacks it: the mixin would fail to apply with a warning). */
     static final String[][] REQUIRES_FIELD = {
         {"KubeJSLegacyScriptTagsMixin", "lines"},
@@ -352,6 +387,7 @@ public final class LegacyMixinPlugin implements IMixinConfigPlugin {
 
     /** {mixin class (relative to the mixin package), target class}. */
     static final String[][] GUARDED = {
+        {"ConfigAbsentValueCommentMixin", "net.neoforged.neoforge.common.ModConfigSpec"},
         {"ConfigValueUnloadedMixin", "net.neoforged.neoforge.common.ModConfigSpec$ConfigValue"},
         {"CreativeTabDuplicateMixin", "net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent"},
         {"ItemSupportsEnchantmentHookMixin", "net.neoforged.neoforge.common.extensions.IItemExtension"},
@@ -362,6 +398,7 @@ public final class LegacyMixinPlugin implements IMixinConfigPlugin {
         {"FakePlayers1201Mixin", "net.neoforged.neoforge.common.util.FakePlayer"},
         {"BonemealEventAsksLater1201Mixin", "net.neoforged.neoforge.event.entity.player.BonemealEvent"},
         {"FluidHandlerItemTag1201Mixin", "net.neoforged.neoforge.fluids.capability.templates.FluidHandlerItemStack"},
+        {"FluidTypeEarlyExtensions1201Mixin", "net.neoforged.neoforge.fluids.FluidType"},
         {"FluidHandlerItemTagSimple1201Mixin", "net.neoforged.neoforge.fluids.capability.templates.FluidHandlerItemStackSimple"},
     };
 

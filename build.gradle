@@ -54,8 +54,13 @@ repositories {
     // groups that are only on a server of their own below: Maven Central is asked first and answers 429 to such requests at times, which failed the build
     mavenCentral {
         content {
-            ['dev.latvian.mods', 'dev.emi', 'maven.modrinth', 'com.github.glitchfiend', 'org.sinytra.forgified-fabric-api', 'com.simibubi.create'].each { excludeGroup it }
+            ['dev.latvian.mods', 'dev.emi', 'maven.modrinth', 'org.sinytra.forgified-fabric-api', 'com.simibubi.create', 'net.sourceforge.argo'].each { excludeGroup it }
         }
+    }
+    maven { // argo 2.25 (Minecraft 1.6.4's JSON library): its pom has a DOCTYPE, which Gradle refuses to read, so only the jar is asked for
+        url = 'https://repo.maven.apache.org/maven2/'
+        metadataSources { artifact() }
+        content { includeGroup 'net.sourceforge.argo' }
     }
     maven { // Rhino is an optional KubeJS integration; compile-only for its Context-injection method signature
         url = 'https://maven.latvian.dev/releases'
@@ -70,10 +75,6 @@ repositories {
     maven { // Jade (Waila bridge)
         url = 'https://api.modrinth.com/maven'
         content { includeGroup 'maven.modrinth' }
-    }
-    maven { // TerraBlender (optional; when installed, legacy biomes are placed as its regions)
-        url = 'https://maven.minecraftforge.net/'
-        content { includeGroup 'com.github.glitchfiend' }
     }
     maven { // Forge 1.7.10's lzma library (LZMA.LzmaInputStream), served by Mojang's library host
         url = 'https://libraries.minecraft.net/'
@@ -385,8 +386,8 @@ dependencies {
 
     // TerraBlender (LGPL-3.0), optional: when installed, legacy mod biomes are placed as its regions, next to those of other world mods. Never
     // bundled. Development runs have it; -PnoTerraBlender runs without it (Legacy Connector's own regions).
-    compileOnly("com.github.glitchfiend:TerraBlender-neoforge:${terrablender_version}") { transitive = false }
-    if (!project.hasProperty('noTerraBlender')) runtimeOnly("com.github.glitchfiend:TerraBlender-neoforge:${terrablender_version}") { transitive = false }
+    compileOnly files({ pinned.file('terrablender', terrablender_version) }) // gradle/pinned-downloads.tsv
+    if (!project.hasProperty('noTerraBlender')) runtimeOnly files({ pinned.file('terrablender', terrablender_version) })
 
     // Forgified Fabric API 0.116.15+2.3.6+1.21.1 (Apache-2.0), the modules the packages fabric/v1_20_1, fabric/v1_19_2 and fabric/v1_18_2 name: only translated Fabric mods reach them,
     // and those need the API installed. Never bundled; the versions are those of the release's POM.
@@ -422,8 +423,9 @@ dependencies {
                  // The last 2.x line keeps the javax package; its implementation needs txw2 and istack.
                  'jakarta.xml.bind:jakarta.xml.bind-api:2.3.3', 'org.glassfish.jaxb:jaxb-runtime:2.3.9', 'org.glassfish.jaxb:txw2:2.3.9',
                  'com.sun.istack:istack-commons-runtime:3.0.12',
-                 // Minecraft 1.6.4's launcher libraries included argo (JSON; 3.x keeps the 2.x argo.jdom API, whose 2.25 pom Gradle cannot parse); CodeChickenCore's DepLoader reads its dependency list with it.
-                 'net.sourceforge.argo:argo:3.5',
+                 // Minecraft 1.6.4's launcher libraries included argo 2.25 (JSON), and the older games carried a 2.x copy in their own jar; CodeChickenCore's DepLoader reads
+                 // its dependency list with it. That release exactly: 3.x dropped methods of the 2.x API (JsonNodeFactories.aJsonString, aJsonObject, ...).
+                 'net.sourceforge.argo:argo:2.25',
                  // Forge 1.7.10 / 1.6.4 shipped lzma:lzma:0.0.1 (LZMA.LzmaInputStream); mods use it to read compressed model data.
                  'lzma:lzma:0.0.1',
                  // Minecraft 1.7.10 / 1.12.2 servers shipped commons-codec; the 1.21.1 client has it, its dedicated server does not (the
@@ -1381,7 +1383,7 @@ configurations {
     optionalMods { transitive = false; canBeConsumed = false; canBeResolved = true }
 }
 dependencies {
-    optionalMods "com.github.glitchfiend:TerraBlender-neoforge:${terrablender_version}"
+    optionalMods files({ pinned.file('terrablender', terrablender_version) })
 }
 tasks.register('syncOptionalMods', Sync) {
     from configurations.optionalMods
@@ -1461,34 +1463,27 @@ tasks.register('bundleJar', Jar) {
 }
 tasks.named('assemble') { dependsOn 'bundleJar' }
 
-// The bundle carries the 1.2.5 name table (the experimental toggle experimental.minecraft125 needs it) or the build logged the warning that it does not
-// (offline / maven.ornithemc.net down); -PnoMappings125 opts out on purpose. A silent bundle without the table fails here.
-tasks.register('verifyBundle125') {
+// The distributable jar carries every name table of tools/release/name-tables.txt: a bundle that lost one would read the jars of that version with the
+// wrong names. -PnoMappings125 leaves the older versions' tables out on purpose, -PallowMissingTables lets a local build go on without them.
+tasks.register('verifyBundleTables') {
     group = 'verification'
-    description = 'Asserts that bundleJar contains legacyconnector/mappings/1.2.5/notch-to-147.tsv or logged the missing-table warning.'
+    description = 'Fails when bundleJar lacks a name table of tools/release/name-tables.txt.'
     mustRunAfter 'bundleJar'
-    // read at configuration time: Task.project at execution time is deprecated (fails in Gradle 10)
-    def mappingsRequested = project.hasProperty('mappings125')
-    def mappingsOptedOut = project.hasProperty('noMappings125')
+    def tableList = file('tools/release/name-tables.txt')
+    def excused = project.hasProperty('noMappings125') ? '-PnoMappings125' : project.hasProperty('allowMissingTables') ? '-PallowMissingTables'
+            : !(project.hasProperty('mappings125') || gradle.startParameter.taskNames.any { it.endsWith('bundleJar') || it.endsWith('installBundle') }) ? 'built for another task, not by bundleJar itself' : null
+    def bundle = tasks.named('bundleJar').flatMap { it.archiveFile }
     doLast {
-        def jarFile = tasks.named('bundleJar').get().archiveFile.get().asFile
-        boolean has = false
-        new java.util.zip.ZipFile(jarFile).withCloseable { z -> has = z.getEntry('legacyconnector/mappings/1.2.5/notch-to-147.tsv') != null }
-        boolean requested = mappingsRequested || gradle.startParameter.taskNames.any { it.endsWith('bundleJar') || it.endsWith('installBundle') }
-        if (has) {
-            println "bundleJar carries the 1.2.5 name table (${jarFile.name}: ${jarFile.length()} bytes)"
-        } else if (mappingsOptedOut) {
-            println 'bundleJar has no 1.2.5 name table (opted out with -PnoMappings125)'
-        } else if (!requested) {
-            println 'bundleJar built as a dependency of another task: no 1.2.5 name table requested'
-        } else if (rootProject.ext.has('mc125Warned') && rootProject.ext.mc125Warned) {
-            println 'bundleJar has no 1.2.5 name table (warning logged above)'
-        } else {
-            throw new GradleException('bundleJar has no 1.2.5 name table and no warning was logged')
-        }
+        def jarFile = bundle.get().asFile
+        def wanted = tableList.readLines('UTF-8').findAll { !it.isBlank() && !it.startsWith('#') }*.trim()
+        def lost = new java.util.zip.ZipFile(jarFile).withCloseable { z -> wanted.findAll { z.getEntry(it) == null || z.getEntry(it).size == 0 } }
+        def optional = lost.every { it.endsWith('/notch-to-147.tsv') || it.endsWith('/neighbour.tsv') }
+        if (!lost) println "bundleJar carries all ${wanted.size()} name tables (${jarFile.name}: ${jarFile.length()} bytes)"
+        else if (excused && optional) logger.warn("WARNING: ${jarFile.name} lacks ${lost.size()} of ${wanted.size()} name tables (${excused}), do not publish it: ${lost.collect { it.split('/')[2] }.join(', ')}")
+        else throw new GradleException("${jarFile.name} lacks ${lost.size()} of ${wanted.size()} name tables:\n  ${lost.join('\n  ')}")
     }
 }
-tasks.named('bundleJar') { finalizedBy 'verifyBundle125' }
+tasks.named('bundleJar') { finalizedBy 'verifyBundleTables' }
 
 // ./gradlew installBundle -PmodsDir=<instance>/mods : builds the distributable jar and replaces any older Legacy Connector jar in that folder.
 tasks.register('installBundle', Copy) {

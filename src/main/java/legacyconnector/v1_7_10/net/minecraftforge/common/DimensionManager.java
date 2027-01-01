@@ -48,15 +48,22 @@ public class DimensionManager {
         if (owner != null) OWNERS.putIfAbsent(id, owner);
     }
 
-    /** The mod registering now: the active mod container, else the nearest legacy mod on the stack (registrations when the server starts). */
+    /**
+     * The mod registering now: the active mod of this version, else the nearest legacy mod on the stack (registrations when the server starts or
+     * during play), which is also the one {@link #isDimensionRegistered} takes for the asking mod; a mod of another version that is active
+     * only when no mod's code is on the stack.
+     */
     private static String mcc$registeringMod() {
         try {
-            var active = legacyconnector.v1_7_10.cpw.mods.fml.common.Loader.instance().activeModContainer();
-            if (active != null && active.getModId() != null) return active.getModId();
+            var own = org.kylebeep.legacyconnector.v1_7_10.LegacyModContainer1710.active();
+            if (own != null && own.getModId() != null) return own.getModId();
+            String caller = org.kylebeep.legacyconnector.v1_7_10.dimension.DimensionIds.callerMod();
+            if (caller != null) return caller;
+            var other = legacyconnector.v1_7_10.cpw.mods.fml.common.Loader.instance().activeModContainer();
+            return other == null ? null : other.getModId();
         } catch (RuntimeException | LinkageError e) {
-            // none active
+            return null; // none known
         }
-        return org.kylebeep.legacyconnector.v1_7_10.dimension.DimensionIds.callerMod();
     }
 
     /** The internal id of a dimension id a mod passed (see DimensionIds: only an id two mods registered depends on the caller). */
@@ -202,6 +209,15 @@ public class DimensionManager {
             }
         }
         return out;
+    }
+
+    /**
+     * The mod's provider class of a type whose own id is no dimension's, else null. The level such a type got under its id ({@link #mcc$modDimensions})
+     * stays what it is when a dimension of the type is registered under another id later (Mystcraft: with the first age that is made).
+     */
+    public static Class<?> mcc$typeWithoutDimension(int id) {
+        if (id == 0 || id == -1 || id == 1 || mcc$registered(id)) return null;
+        return providers.get(id);
     }
 
     /**
@@ -498,7 +514,7 @@ public class DimensionManager {
 
     public static File getCurrentSaveRootDirectory() {
         MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
-        return server == null ? null : server.getWorldPath(LevelResource.ROOT).toFile();
+        return server == null ? null : server.getWorldPath(LevelResource.ROOT).normalize().toFile();
     }
 
     public static boolean shouldLoadSpawn(int dim) {

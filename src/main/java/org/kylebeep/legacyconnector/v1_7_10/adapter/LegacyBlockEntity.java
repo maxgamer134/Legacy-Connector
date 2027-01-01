@@ -117,9 +117,9 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
      */
     public void refreshForMeta(int oldMeta, int newMeta) {
         if (legacy == null || oldMeta == newMeta || metadataWrites > 0) return;
-        // Minecraft 1.2.5 and older kept the tile entity of a block whose metadata alone changed. Forge for 1.4.7 asked shouldRefresh already (Chunk.java.patch):
-        // two tables that become a research table by metadata get its tile entity on the client this way (#721)
-        if (org.kylebeep.legacyconnector.core.LegacyMods.isPre13(org.kylebeep.legacyconnector.util.LegacyCallers.writtenFor(legacy.getClass()))) return;
+        // Forge for 1.4.7 asked shouldRefresh already (Chunk.java.patch): two tables that become a research table by metadata get its tile entity on the client
+        // this way (#721). Forge for 1.2.5 asked nobody: the tile entity went with every change, and the block made the one of the new metadata (a frame that
+        // starts or stops moving, #312). The game itself kept it there, but then a block has one kind only, which sameKind keeps below.
         boolean refresh;
         try {
             Block block = blockOf(getBlockState());
@@ -538,13 +538,13 @@ public class LegacyBlockEntity extends BlockEntity implements org.kylebeep.legac
         // the game's own block entity stood here (a furnace of a world from before the mod): 1.7.10 saved both in one shape
         CompoundTag game = tag.contains("legacy") ? null : org.kylebeep.legacyconnector.core.GameTileData.read(this, tag, registries,
                 stack -> legacyconnector.v1_7_10.net.minecraft.item.ItemStack.mcc$wrap(stack).writeToNBT(new NBTTagCompound()).mcc$modern());
-        if (game != null || tag.contains("legacy")) {
-            CompoundTag saved = game != null ? game : tag.getCompound("legacy");
-            if (unknown != null && TileEntityBridge.knows(unknown.getString("id")) && TileEntityBridge.untouched(saved)) {
-                saved = unknown;
+        CompoundTag own = game != null ? game : org.kylebeep.legacyconnector.core.data.TileFields.of(tag, legacy != null);
+        if (own != null) {
+            if (unknown != null && TileEntityBridge.knows(unknown.getString("id")) && TileEntityBridge.untouched(own)) {
+                own = unknown;
                 unknown = null;
             }
-            CompoundTag data = atThisPosition(saved);
+            CompoundTag data = atThisPosition(own);
             lastGood = data;
             if (legacy != null) {
                 try {

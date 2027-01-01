@@ -252,6 +252,8 @@ public final class CreativeTabBridge {
                     else if (!listedWithoutListing(item.getClass(), pre13)) continue;
                     else if (!pre13) byName.computeIfAbsent(ns, k -> new ArrayList<>()).add(BuiltInRegistries.ITEM.getKey(variant).getPath());
                 }
+                // the block says what is listed; what a player can make of it counts when it lists nothing (blockListing)
+                if (item instanceof legacyconnector.v1_7_10.net.minecraft.item.ItemBlock && crafted.containsKey(item) && declaresAddCreativeItems(listing)) CRAFTED.put(item, crafted.get(item));
                 groups.computeIfAbsent(ns, k -> new ArrayList<>()).add(item);
             } catch (RuntimeException | LinkageError e) {
                 // an item whose tab or listing throws stays hidden
@@ -305,6 +307,18 @@ public final class CreativeTabBridge {
         return own.isEmpty();
     }
 
+    /**
+     * What the block itself lists; when that is nothing, the kinds of it that recipes make. RedPower's 1.2.5 blocks ask their item for the list, and one
+     * registered without an item class of its own has none that answers: its frame was in no list although it can be crafted (NEI showed it, #312).
+     * A block nobody can make stays hidden.
+     */
+    static List<Object> blockListing(legacyconnector.v1_7_10.net.minecraft.block.Block block, List<ItemStack> made) {
+        java.util.ArrayList<Object> own = new java.util.ArrayList<>();
+        block.addCreativeItems(own);
+        if (own.isEmpty() && made != null) own.addAll(made);
+        return own;
+    }
+
     private static boolean declaresAddCreativeItems(Class<?> c) {
         return declares(c, "addCreativeItems");
     }
@@ -324,9 +338,7 @@ public final class CreativeTabBridge {
             try {
                 if (item instanceof legacyconnector.v1_7_10.net.minecraft.item.ItemBlock ib && ib.mcc$block() != null && declaresAddCreativeItems(ib.mcc$block().getClass())) {
                     // the mod's own 1.4.7 listing is authoritative (shim base classes such as BlockFlower list vanilla subtypes of their own)
-                    java.util.ArrayList<Object> own = new java.util.ArrayList<>();
-                    ib.mcc$block().addCreativeItems(own);
-                    raw.addAll(own);
+                    raw.addAll(blockListing(ib.mcc$block(), CRAFTED.get(item)));
                 } else if (listsNothing(item)) {
                     continue;
                 } else if (CRAFTED.containsKey(item)) {

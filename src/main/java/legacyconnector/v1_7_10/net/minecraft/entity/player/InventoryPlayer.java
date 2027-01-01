@@ -32,9 +32,16 @@ public class InventoryPlayer implements IInventory {
     /** The player's world was left: the slots stay as they are, without the game's player. */
     void mcc$left() {
         Inventory own = new Inventory(null);
-        for (int i = 0; i < own.getContainerSize(); i++) own.setItem(i, mcc$inv.getItem(i));
+        // into the lists themselves: a mod's hook on Inventory.setItem reads the inventory's player, which this one has none
+        copy(mcc$inv.items, own.items);
+        copy(mcc$inv.armor, own.armor);
+        copy(mcc$inv.offhand, own.offhand);
         own.selected = mcc$inv.selected;
         mcc$inv = own;
+    }
+
+    private static <T> void copy(java.util.List<T> from, java.util.List<T> to) {
+        for (int i = 0; i < Math.min(from.size(), to.size()); i++) to.set(i, from.get(i));
     }
 
     public InventoryPlayer(EntityPlayer player) {
@@ -260,7 +267,7 @@ public class InventoryPlayer implements IInventory {
 
     @Override
     public ItemStack decrStackSize(int slot, int amount) {
-        return ItemStack.mcc$wrap(mcc$inv.removeItem(slot, amount));
+        return ItemStack.mcc$take(mcc$inv, slot, amount);
     }
 
     @Override

@@ -1,10 +1,11 @@
 package legacyconnector.v1_12_2.net.minecraftforge.event;
 
 import legacyconnector.v1_12_2.net.minecraftforge.fml.common.eventhandler.GenericEvent;
+import legacyconnector.v1_12_2.net.minecraftforge.fml.common.eventhandler.IContextSetter;
 import legacyconnector.v1_12_2.net.minecraftforge.registries.IForgeRegistry;
 import legacyconnector.v1_12_2.net.minecraftforge.registries.IForgeRegistryEntry;
 
-public class RegistryEvent<T extends IForgeRegistryEntry<T>> extends GenericEvent<T> {
+public class RegistryEvent<T extends IForgeRegistryEntry<T>> extends GenericEvent<T> implements IContextSetter {
     protected RegistryEvent(Class<T> type) {
         super(type);
     }
@@ -38,13 +39,14 @@ public class RegistryEvent<T extends IForgeRegistryEntry<T>> extends GenericEven
             return registry;
         }
 
+        @Override
         public void setModContainer(legacyconnector.v1_12_2.net.minecraftforge.fml.common.ModContainer mod) {
             this.activeMod = mod;
         }
 
         /** The mappings of the mod handling the event. */
         public com.google.common.collect.ImmutableList<Mapping<T>> getMappings() {
-            // FML set the listener's mod before each call; here the event bus makes it the active one
+            // the event bus names the listener's mod before each call; read outside of one, the active mod's
             var mod = activeMod != null ? activeMod : org.kylebeep.legacyconnector.v1_12_2.LegacyModContainer1122.active();
             String id = mod == null ? null : mod.getModId();
             if (id == null) return mappings;

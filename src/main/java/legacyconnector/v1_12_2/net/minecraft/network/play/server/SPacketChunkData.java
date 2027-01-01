@@ -52,9 +52,9 @@ public class SPacketChunkData implements Packet<INetHandlerPlayClient> {
         // written as the modern packet
     }
 
-    /** Handled by the modern client as the modern packet. */
     @Override
     public void processPacket(INetHandlerPlayClient handler) {
+        handler.handleChunkData(this);
     }
 
     @Override

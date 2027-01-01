@@ -224,13 +224,41 @@ public final class DataContainment1201 {
         return ids;
     }
 
-    /** The first missing id the JSON text names as a string value ({@code "ns:path"}; ids of the minecraft namespace also unprefixed or as {@code #tag}), else null. */
-    private static String names(String json, Set<String> missing) {
+    /** Fields that name a kind (a feature type, a rule's or a pool element's type) or a block state's block: never an entry of a data pack registry. */
+    private static final Set<String> KINDS = Set.of("type", "predicate_type", "element_type", "processor_type", "Name");
+
+    /**
+     * The first missing id the JSON names as an entry ({@code "ns:path"}; ids of the minecraft namespace also unprefixed), else null. A mod often gives a feature
+     * type and a configured feature the same id: an entry of that type does not name the missing entry ({@link #KINDS}).
+     */
+    static String names(String json, Set<String> missing) {
+        Set<String> named = new HashSet<>();
+        try {
+            strings(com.google.gson.JsonParser.parseString(json), named);
+        } catch (RuntimeException e) {
+            return null;   // no JSON: nothing it names was read either, the loader reports the file itself
+        }
         for (String id : missing) {
-            if (json.contains("\"" + id + "\"")) return id;
-            if (id.startsWith("minecraft:") && json.contains("\"" + id.substring(10) + "\"")) return id;
+            if (named.contains(id)) return id;
+            if (id.startsWith("minecraft:") && named.contains(id.substring(10))) return id;
         }
         return null;
+    }
+
+    private static void strings(com.google.gson.JsonElement json, Set<String> out) {
+        if (json.isJsonArray()) {
+            for (var e : json.getAsJsonArray()) strings(e, out);
+        } else if (json.isJsonObject()) {
+            var o = json.getAsJsonObject();
+            for (var e : o.entrySet()) {
+                // a dimension (beside its generator) names its dimension type so
+                if (KINDS.contains(e.getKey()) && e.getValue().isJsonPrimitive() && !(e.getKey().equals("type") && o.has("generator"))) continue;
+                out.add(e.getKey());
+                strings(e.getValue(), out);
+            }
+        } else if (json.isJsonPrimitive() && json.getAsJsonPrimitive().isString()) {
+            out.add(json.getAsString());
+        }
     }
 
     private static final Set<String> COUNTED_OPTIONAL = ConcurrentHashMap.newKeySet();

@@ -83,6 +83,11 @@ mod listens, the refused place is asked about, and without an `ALLOW` nothing sp
 
 A mod's entity is told that it fell out of the world (`outOfWorld`, `kill`) below y -64, as in 1.7.10 and 1.12.2, or below the floor of a dimension that goes deeper (`core/OldVoid`). Checked by unit tests, not in a game client.
 
+## Effects of other mobs on the client
+
+A player who starts to see a mob is told its active effects while a mod for 1.19.4 or older is loaded (`core/SeenEffects`): those versions sent them with the
+mob, 1.21.1 does not. Effects a watched mob gets or loses later are not told, as in the originals.
+
 ## Mod enchantments in a fight
 
 A legacy mod's enchantment is a generated data-driven entry without combat effects; the layer asks the mod's class where 1.21.1 reads an enchantment's data
@@ -207,6 +212,12 @@ property is there again; the old loaders dropped it. A mod is missing when it is
 loading. A capability entry counts as a missing mod's when nothing is attached under its name and its namespace is such a mod. Extended properties have
 no namespaced names: the layer notes which keys each id wrote, so data saved before the layer noted them is not put aside. A copy put aside is dropped
 as soon as the property is there and saves (a property registered late, on join or first use, is never read back, as in Forge).
+
+An entity of a 1.7.10 or 1.12.2 mod whose tick fails 200 times in a row on the server is not removed: it stands still for the rest of the session and is tried
+again at the next start (`core/StoppedTicks`; one line in the log and in the report with mod, kind and place). Meanwhile no code of the mod runs in its tick: it
+does not move, go through portals or update its boss bar. It is saved as ever, can be hit, dies, and despawns by its usual rules. A shot that stands still goes
+after 1200 ticks. A block entity that fails stops ticking too and keeps its data. An entity of 1.12.2 whose `entityInit` failed is saved as it was loaded until
+it has ticked once without a failure (`UnreadEntityNbt`).
 
 Block entities, chunks and item stacks live on as one object: what they read for a missing mod is written again with the rest. Levels keep every entry.
 Not covered: the player hook data of 1.6.4 and older, and whole blocks, items and entities of a missing mod (NeoForge drops unknown registry entries;

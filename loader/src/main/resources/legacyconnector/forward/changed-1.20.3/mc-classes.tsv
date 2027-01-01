@@ -1,0 +1,27 @@
+# NeoForge 20.2 is Forge 1.20.1 under new package names: its classes that 1.21.1 does not have get the stand-ins of their Forge twins (read for 1.20.2 jars)
+net/neoforged/neoforge/network/NetworkEvent	legacyconnector/v1_20_1/net/minecraftforge/network/NetworkEvent
+net/neoforged/neoforge/network/NetworkEvent$Context	legacyconnector/v1_20_1/net/minecraftforge/network/NetworkEvent$Context
+net/neoforged/neoforge/network/NetworkEvent$ClientCustomPayloadEvent	legacyconnector/v1_20_1/net/minecraftforge/network/NetworkEvent$ClientCustomPayloadEvent
+net/neoforged/neoforge/network/NetworkEvent$ServerCustomPayloadEvent	legacyconnector/v1_20_1/net/minecraftforge/network/NetworkEvent$ServerCustomPayloadEvent
+net/neoforged/neoforge/network/NetworkHooks	legacyconnector/v1_20_1/net/minecraftforge/network/NetworkHooks
+net/neoforged/neoforge/network/NetworkRegistry	legacyconnector/v1_20_1/net/minecraftforge/network/NetworkRegistry
+net/neoforged/neoforge/network/PacketDistributor	legacyconnector/v1_20_1/net/minecraftforge/network/PacketDistributor
+net/neoforged/neoforge/network/PacketDistributor$PacketTarget	legacyconnector/v1_20_1/net/minecraftforge/network/PacketDistributor$PacketTarget
+net/neoforged/neoforge/network/PacketDistributor$TargetPoint	legacyconnector/v1_20_1/net/minecraftforge/network/PacketDistributor$TargetPoint
+net/neoforged/neoforge/network/INetworkDirection	legacyconnector/v1_20_1/net/minecraftforge/network/INetworkDirection
+net/neoforged/neoforge/network/simple/SimpleChannel	legacyconnector/v1_20_1/net/minecraftforge/network/simple/SimpleChannel
+net/neoforged/neoforge/network/simple/SimpleChannel$MessageBuilder	legacyconnector/v1_20_1/net/minecraftforge/network/simple/SimpleChannel$MessageBuilder
+net/neoforged/neoforge/network/simple/IndexedMessageCodec	legacyconnector/v1_20_1/net/minecraftforge/network/simple/IndexedMessageCodec
+net/neoforged/neoforge/network/simple/IndexedMessageCodec$MessageHandler	legacyconnector/v1_20_1/net/minecraftforge/network/simple/IndexedMessageCodec$MessageHandler
+net/neoforged/neoforge/network/simple/MessageFunctions	legacyconnector/v1_20_1/net/minecraftforge/network/simple/MessageFunctions
+net/neoforged/neoforge/network/simple/MessageFunctions$MessageEncoder	legacyconnector/v1_20_1/net/minecraftforge/network/simple/MessageFunctions$MessageEncoder
+net/neoforged/neoforge/network/simple/MessageFunctions$MessageDecoder	legacyconnector/v1_20_1/net/minecraftforge/network/simple/MessageFunctions$MessageDecoder
+net/neoforged/neoforge/network/simple/MessageFunctions$MessageConsumer	legacyconnector/v1_20_1/net/minecraftforge/network/simple/MessageFunctions$MessageConsumer
+net/neoforged/neoforge/network/PlayMessages$SpawnEntity	legacyconnector/v1_20_1/net/minecraftforge/network/PlayMessages$SpawnEntity
+net/neoforged/neoforge/entity/IEntityAdditionalSpawnData	legacyconnector/v1_20_1/net/minecraftforge/entity/IEntityAdditionalSpawnData
+net/neoforged/neoforge/registries/ForgeRegistries	legacyconnector/v1_20_1/net/minecraftforge/registries/ForgeRegistries
+net/neoforged/neoforge/common/util/LazyOptional	legacyconnector/v1_20_1/net/minecraftforge/common/util/LazyOptional
+net/neoforged/neoforge/server/command/TextComponentHelper	legacyconnector/v1_20_1/net/minecraftforge/server/command/TextComponentHelper
+net/neoforged/neoforge/network/PlayNetworkDirection	legacyconnector/v1_20_1/net/minecraftforge/network/NetworkDirection
+net/neoforged/neoforge/registries/RegistryObject	net/neoforged/neoforge/registries/DeferredHolder
+net/neoforged/neoforge/common/capabilities/Capabilities	legacyconnector/v1_20_1/net/minecraftforge/common/capabilities/ForgeCapabilities
