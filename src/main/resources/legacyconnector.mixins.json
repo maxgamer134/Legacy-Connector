@@ -805,7 +805,7 @@
     "ExtraFaceDataNormals1201Mixin",
     "LayerDefinitionsLaterNamesMixin",
     "PageButtonDrawLegacy1201Mixin",
-    "SignRendererMaterialLegacy1192Mixin",
+    "SignRendererMaterialLegacy1192Mixin", "SignRendererUnlistedWoodMixin", "HangingSignRendererUnlistedWoodMixin", "SheetsUnlistedWoodMixin",
     "InventoryPreviewLegacy1201Mixin",
     "ItemColorsPotionLegacy1201Mixin",
     "GuiExperienceLevelLegacyMixin", "GuiSpecialArmor1122Mixin", "ServerListSelectionLegacy1192Mixin", "CreateWorldPacksInvoker1192", "WorldCreationStateInvoker1192",
