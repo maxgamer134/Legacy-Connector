@@ -1,0 +1,5 @@
+{"suite": "primal1122-torch-burns-out",
+ "jars": [
+  {"line": ["1.12.2", "PrimalCore-1.12.2-0.6.104"], "file": "PrimalCore-1.12.2-0.6.104.jar", "project": "curseforge", "version": "2638197", "size": 5683907, "sha1": "3733c17e167cc8ea00d5a5a7d5def561d80f2f7a", "sha512": "1d5051479c556d395f752b2ae06555951bfd77597e6af1cec6173ad658cea0520823de72c8fbea7e0b241108fb6367b75e80e9a34b533867fccc5f43b58c715d", "url": "https://mediafilez.forgecdn.net/files/2638/197/PrimalCore-1.12.2-0.6.104.jar"}
+ ],
+ "missing": []}
