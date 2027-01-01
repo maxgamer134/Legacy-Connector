@@ -73,4 +73,66 @@ class ReplacedKeysTest {
         ReplacedKeys.own(A, own, true, k -> false);
         assertFalse(own.isDown());
     }
+
+    /** One tick of two versions: what each binding says, and whether the player's hand is on the key. */
+    private static boolean tick(KeyMapping own, boolean first, boolean second, boolean hand) {
+        ReplacedKeys.ask(A, () -> first, () -> false, own, Presses.NONE, true, k -> hand);
+        ReplacedKeys.ask(B, () -> second, () -> false, own, Presses.NONE, true, k -> hand);
+        return own.isDown();
+    }
+
+    @Test
+    void aBindingThatRepeatsTheHandUndoesNoOther() {
+        var own = new KeyMapping("key.test.both_replaced", 0, "key.categories.misc");
+        for (int i = 0; i < 2; i++) { // every tick anew
+            assertTrue(tick(own, true, false, false), "the first holds it");
+            assertTrue(tick(own, false, true, false), "the second holds it");
+            assertFalse(tick(own, false, true, true), "the first takes the player's press away");
+            assertFalse(tick(own, true, false, true), "the second does");
+            assertTrue(tick(own, true, true, true), "both repeat the hand");
+            assertFalse(tick(own, false, false, false));
+        }
+    }
+
+    @Test
+    void whatTheOtherSaysCountsWhenOneIsGivenBack() {
+        var own = new KeyMapping("key.test.one_of_two_back", 0, "key.categories.misc");
+        tick(own, true, true, false);
+        ReplacedKeys.own(A, own, true, k -> false);
+        assertTrue(own.isDown(), "the second still holds it");
+        ReplacedKeys.own(B, own, true, k -> false);
+        assertFalse(own.isDown(), "the hand again");
+        tick(own, true, false, false);
+        ReplacedKeys.own(A, own, true, k -> false);
+        assertFalse(own.isDown(), "the second repeats the hand");
+    }
+
+    /** A binding of a mod that asks the one it took the place of: that is what the player does, not what the other mod holds. */
+    @Test
+    void theGamesBindingBehindAModsSaysWhatTheHandDoes() {
+        var own = new KeyMapping("key.test.asks_the_games", 0, "key.categories.misc");
+        for (boolean first : new boolean[] {true, false}) {
+            ReplacedKeys.ask(A, () -> first, () -> false, own, Presses.NONE, true, k -> false);
+            ReplacedKeys.ask(B, own::isDown, () -> false, own, Presses.NONE, true, k -> false);
+            org.junit.jupiter.api.Assertions.assertEquals(first, own.isDown());
+        }
+    }
+
+    /** The presses of one tick: what the player made, what each binding says, what the game gets. */
+    private static int presses(KeyMapping own, int made, int first, int second) {
+        KeyRepeats.set(own, made);
+        int[] left = {first, second};
+        ReplacedKeys.ask(A, () -> false, () -> left[0]-- > 0, own, Presses.ALL, true, k -> false);
+        ReplacedKeys.ask(B, () -> false, () -> left[1]-- > 0, own, Presses.ALL, true, k -> false);
+        int got = 0;
+        while (own.consumeClick()) got++;
+        return got;
+    }
+
+    @Test
+    void pressesFollowTheSameRule() {
+        var own = new KeyMapping("key.test.both_press", 0, "key.categories.misc");
+        org.junit.jupiter.api.Assertions.assertArrayEquals(new int[] {1, 1, 0, 0, 2, 0}, new int[] {presses(own, 0, 1, 0), presses(own, 0, 0, 1),
+                presses(own, 1, 0, 1), presses(own, 1, 1, 0), presses(own, 2, 2, 2), presses(own, 0, 0, 0)});
+    }
 }
