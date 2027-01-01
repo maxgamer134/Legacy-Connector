@@ -188,4 +188,32 @@ class MeshReplaced1122Test {
         assertFalse(seen[1]);
         assertTrue(seen[2]);
     }
+
+    /** The chunk compiler hands over the model it looked up, and the game's block renderer looks it up once more: it has to find the same one. */
+    @Test
+    void theModelLookedUpAgainIsTheModsToo() {
+        BakedModel games = model(), mods = model(), inner = model();
+        assertSame(games, MeshReplaced1122.drawn(games));
+        MeshReplaced1122.drawing(mods, () -> {
+            assertSame(mods, MeshReplaced1122.drawn(games));
+            MeshReplaced1122.drawing(inner, () -> assertSame(inner, MeshReplaced1122.drawn(games)));
+            MeshReplaced1122.drawing(null, () -> assertSame(games, MeshReplaced1122.drawn(games), "a block no mod changed"));
+            assertSame(mods, MeshReplaced1122.drawn(games));
+        });
+        assertSame(games, MeshReplaced1122.drawn(games));
+    }
+
+    @Test
+    void theGamesRendererLooksTheModelUpItself() throws Exception {
+        var type = new org.objectweb.asm.tree.ClassNode();
+        try (var in = net.minecraft.client.renderer.block.BlockRenderDispatcher.class.getResourceAsStream("BlockRenderDispatcher.class")) {
+            new org.objectweb.asm.ClassReader(in).accept(type, 0);
+        }
+        int asked = 0;
+        for (var method : type.methods) {
+            if (!method.name.equals("renderBatched")) continue;
+            for (var insn : method.instructions) if (insn instanceof org.objectweb.asm.tree.MethodInsnNode call && call.name.equals("getBlockModel")) asked++;
+        }
+        assertEquals(1, asked);
+    }
 }

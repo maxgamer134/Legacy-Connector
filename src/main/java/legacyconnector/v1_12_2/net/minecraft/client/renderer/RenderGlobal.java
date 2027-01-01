@@ -430,6 +430,7 @@ public class RenderGlobal implements legacyconnector.v1_12_2.net.minecraft.clien
     public void loadRenderers() {
         var mc = net.minecraft.client.Minecraft.getInstance();
         if (mc.level == null) return;
+        org.kylebeep.legacyconnector.v1_12_2.client.MeshReplaced1122.look();
         if (mcc$madeBy != null || !ViewFrustum.mcc$gamesOwn(renderChunkFactory)) {
             World world = Minecraft.mcc$get$world(this.mc);
             if (world != null) mcc$gridOfFactory(world, mc.options.getEffectiveRenderDistance());

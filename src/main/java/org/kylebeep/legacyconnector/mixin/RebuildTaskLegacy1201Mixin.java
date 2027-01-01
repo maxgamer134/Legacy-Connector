@@ -39,6 +39,7 @@ import org.kylebeep.legacyconnector.mixinplugin.LegacyMixinPlugin;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.LegacyChunkBlockEntities;
 import org.kylebeep.legacyconnector.v1_12_2.bridge.HeldFluids1122;
 import org.kylebeep.legacyconnector.v1_12_2.client.CoremodSitesR8B1122;
+import org.kylebeep.legacyconnector.v1_12_2.client.MeshReplaced1122;
 import org.kylebeep.legacyconnector.v1_16_5.migrate.Render1165;
 import org.kylebeep.legacyconnector.v1_20_1.migrate.SectionCompileScope1201;
 import org.spongepowered.asm.mixin.Final;
@@ -122,7 +123,8 @@ public abstract class RebuildTaskLegacy1201Mixin implements LegacyChunkBlockEnti
                         lc$renderLiquid(blockrenderdispatcher, blockpos2, renderchunkregion, bufferbuilder, blockstate, fluidstate, rendertype);
                     }
                     if (blockstate.getRenderShape() == RenderShape.MODEL) {
-                        var model = blockrenderdispatcher.getBlockModel(blockstate);
+                        var own = blockrenderdispatcher.getBlockModel(blockstate);
+                        var model = MeshReplaced1122.of(own, renderchunkregion, blockpos2, blockstate);
                         ModelData modelData = model.getModelData(renderchunkregion, blockpos2, blockstate, renderchunkregion.getModelData(blockpos2));
                         randomsource.setSeed(blockstate.getSeed(blockpos2));
                         for (RenderType rendertype2 : model.getRenderTypes(blockstate, randomsource, modelData)) {
@@ -130,8 +132,13 @@ public abstract class RebuildTaskLegacy1201Mixin implements LegacyChunkBlockEnti
                             posestack.pushPose();
                             posestack.translate((float) SectionPos.sectionRelative(blockpos2.getX()), (float) SectionPos.sectionRelative(blockpos2.getY()),
                                     (float) SectionPos.sectionRelative(blockpos2.getZ()));
-                            lc$renderBatched(blockrenderdispatcher, blockstate, blockpos2, renderchunkregion, posestack, bufferbuilder2, randomsource, modelData,
-                                    rendertype2);
+                            if (model == own) {
+                                lc$renderBatched(blockrenderdispatcher, blockstate, blockpos2, renderchunkregion, posestack, bufferbuilder2, randomsource, modelData,
+                                        rendertype2);
+                            } else {
+                                MeshReplaced1122.drawing(model, () -> lc$renderBatched(blockrenderdispatcher, blockstate, blockpos2, renderchunkregion, posestack,
+                                        bufferbuilder2, randomsource, modelData, rendertype2));
+                            }
                             posestack.popPose();
                         }
                     }
