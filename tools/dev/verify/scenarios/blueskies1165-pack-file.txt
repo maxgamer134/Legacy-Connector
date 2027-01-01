@@ -1,0 +1,33 @@
+# A 1.16.5 mod registers its dimensions while the server starts, and a data pack added to the world later names one of them: 1.16.5 had read the file by then
+# and the mod's registration took its place, dimension and type. The pack's own dimension shows that the pack is read. The saved world opens again with both.
+mods: 1.16.5 blue_skies-1.16.5-1.1.3
+mods: 1.16.5 structure_gel-1.16.5-1.7.8
+world: minecraft:flat
+failures: all
+cmd /gamerule doMobSpawning false
+js T=Java.type;N=function(n){return T('net.minecraft.'+n);};L=N('resources.ResourceLocation');RG=N('core.registries.Registries');RK=N('resources.ResourceKey'); SV=function(f){return server.submit(new (T('java.util.function.Supplier'))({get:function(){try{return ''+f();}catch(e){return 'threw '+e;}}})).get();}; DIM=function(n){return SV(function(){var l=server.getLevel(RK.create(RG.DIMENSION,L.parse(n)));if(l===null)return 'no level';return l.getChunkSource().getGenerator().getClass().getSimpleName()+' type '+l.dimensionTypeRegistration().unwrapKey().get().location()+' time '+l.dimensionType().fixedTime().orElse(-1);});}; 1
+expect ^CodeDimensionGenerator type blue_skies:everbright time 6000$ :: DIM('blue_skies:everbright')
+expect ^no level$ :: DIM('late_pack:there')
+js SV(function(){var d=server.getWorldPath(N('world.level.storage.LevelResource').DATAPACK_DIR).resolve('late'),F=T('java.nio.file.Files'),W=function(p,o){var f=d.resolve(p);F.createDirectories(f.getParent());F.writeString(f,JSON.stringify(o));};var type={ultrawarm:false,natural:true,coordinate_scale:1.0,has_skylight:true,has_ceiling:false,ambient_light:0.0,fixed_time:18000,piglin_safe:false,bed_works:true,respawn_anchor_works:false,has_raids:true,logical_height:256,min_y:0,height:256,infiniburn:'#minecraft:infiniburn_overworld',effects:'minecraft:overworld',monster_spawn_light_level:0,monster_spawn_block_light_limit:0};var flat={type:'minecraft:flat',settings:{biome:'minecraft:plains',lakes:false,features:false,layers:[{height:64,block:'minecraft:glass'}]}};W('pack.mcmeta',{pack:{pack_format:48,description:'late'}});W('data/blue_skies/dimension_type/everbright.json',type);W('data/blue_skies/dimension/everbright.json',{type:'blue_skies:everbright',generator:flat});W('data/late_pack/dimension_type/there.json',type);W('data/late_pack/dimension/there.json',{type:'late_pack:there',generator:flat});return 'pack written';})
+reload
+wait 60
+expect within 90 ^FlatLevelSource type late_pack:there time 18000$ :: DIM('late_pack:there')
+expect ^CodeDimensionGenerator type blue_skies:everbright time 6000$ :: DIM('blue_skies:everbright')
+# the pack that holds the mod's dimensions is the last one, and no world names it
+js PACKS=SV(function(){var a=[];server.getPackRepository().getSelectedPacks().forEach(function(p){a.push(''+p.getId());});return a.join(' ');}); PACKS
+expect ^file/late .*legacyconnector_late_dimensions$ :: PACKS.substring(PACKS.indexOf('file/late'))
+expect ^listed false$ :: 'listed '+SV(function(){return server.getWorldData().getDataConfiguration().dataPacks().getEnabled().contains('legacyconnector_late_dimensions');})
+cmd /gamemode spectator @s
+cmd /execute in blue_skies:everbright run tp @s 40 150 56 0 35
+wait 200
+cmd /execute in blue_skies:everbright positioned 40 0 56 positioned over world_surface run tp @s ~ ~9 ~ 0 20
+wait 100
+expect within 60 ^glass false$ :: SV(function(){var l=server.getLevel(RK.create(RG.DIMENSION,L.parse('blue_skies:everbright'))),n=false;for(var y=0;y<64;y++)n=n||(''+l.getBlockState(new (N('core.BlockPos'))(40,y,56))).indexOf('minecraft:glass')>=0;return 'glass '+n;})
+shot everbright-over-the-file
+reload
+wait 60
+expect within 90 ^CodeDimensionGenerator type blue_skies:everbright time 6000$ :: DIM('blue_skies:everbright')
+expect ^FlatLevelSource type late_pack:there time 18000$ :: DIM('late_pack:there')
+logabsent (blue_skies|structure_gel) threw
+logabsent Registry is already frozen
+logabsent (NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|MixinApplyError|InvalidInjectionException)
