@@ -1,0 +1,6 @@
+{"suite": "schematica1710-ghost-drawn",
+ "jars": [
+  {"line": ["1.7.10", "LunatriusCore-1.7.10-1.1.2.21-universal"], "file": "LunatriusCore-1.7.10-1.1.2.21-universal.jar", "project": "curseforge", "version": "2225146", "size": 57644, "sha1": "e07d277bbb736654bd14047ad8ea0644228a0518", "sha512": "74c6f6954f46b72864f2db8969b40035d1a4ee83847f5b07d97a98dce20ad1f1c042e76a2d543609da8d65cb210621cbca19043ce815b7771ce2451546a5a93c", "url": "https://mediafilez.forgecdn.net/files/2225/146/LunatriusCore-1.7.10-1.1.2.21-universal.jar"},
+  {"line": ["1.7.10", "Schematica-1.7.10-1.7.6.131-universal"], "file": "Schematica-1.7.10-1.7.6.131-universal.jar", "project": "curseforge", "version": "2274295", "size": 255231, "sha1": "8e53b583f427b1801b47f87ab6135b645030bdad", "sha512": "bf3a8e2462d1d4ecc68f37975e4625ff5a96143ab5ed101d4eb526294c959df3d0d32da1df07209f8fb7b30b3bae29f3910846d98c815f7ce1fbd2ea566b1ebc", "url": "https://mediafilez.forgecdn.net/files/2274/295/Schematica-1.7.10-1.7.6.131-universal.jar"}
+ ],
+ "missing": []}
