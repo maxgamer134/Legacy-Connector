@@ -35,7 +35,7 @@ import org.kylebeep.legacyconnector.core.LegacyConfig;
 public final class ForestryBridge {
     private ForestryBridge() {}
 
-    private static volatile boolean installed;
+    private static volatile boolean installed, machinesComing;
 
     /** Whether the bridge runs: the "forestry" bridge is enabled and modern Forestry is installed. */
     public static boolean active() {
@@ -102,6 +102,7 @@ public final class ForestryBridge {
         // Forestry 4's registry names (findItem("Forestry", ...), recipe entries) as the CE items
         int names = LegacyItemNames.install();
         LegacyFluidNames.install();
+        if (!machinesComing) LegacyBlockNames.install(); // no 1.7.10 mod runs: a saved world may still have the names
         AlleleRegistry.LOG.info("Forestry bridge installed: legacy forestry.api runs on Forestry {}; {} Forestry 4 item names mapped",
                 ModList.get().getModContainerById("forestry").map(c -> c.getModInfo().getVersion().toString()).orElse("?"), names);
     }
@@ -112,6 +113,7 @@ public final class ForestryBridge {
      */
     public static void installBlocks() {
         if (!active() || !org.kylebeep.legacyconnector.core.LegacyMods.hasFamily("1.7.10")) return;
+        machinesComing = true;
         install();
         ForestryMachines.register();
         AlleleRegistry.LOG.info("{} Forestry 4 block names mapped", LegacyBlockNames.install());

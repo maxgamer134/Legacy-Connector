@@ -1,7 +1,7 @@
 # Forestry 4's rain tank, which Forestry CE dropped: its old name places it, rain fills it, and it fills a bucket. Without IndustrialCraft 2 there is no electrical
 # engine and no bio generator, as in the original.
 # Control: a build before it places nothing for the name.
-mods: 1.7.10 mcjtylib-1.8.1
+mods: 1.7.10 AIImprovements-1.7.10-0.0.1b8
 mods: . forestry-1.21.1-3.0.0-alpha9
 mods: . Patchouli-1.21.1-93-NEOFORGE.jar
 world: minecraft:flat
