@@ -83,7 +83,10 @@ class TilesOfAReadChunk1710Test {
                 var at = (ChunkPosition) entry.getKey();
                 seen.add(at.chunkPosX + " " + entry.getValue().getClass().getSimpleName() + " " + (entry.getValue().getWorldObj() == e.world));
                 if (entry.getValue() instanceof TileEntityChest chest) seen.add("items " + legacyconnector.v1_7_10.net.minecraft.item.ItemStack.mcc$get$stackSize(chest.getStackInSlot(4)));
-                if (entry.getValue() instanceof Machine machine) validated = machine.validated;
+                if (entry.getValue() instanceof Machine machine) {
+                    validated = machine.validated;
+                    entry.setValue(machine); // the same again: nothing changes
+                }
                 if (!(entry.getValue() instanceof Holder holder)) continue;
                 if (holder.data.getInteger("stored") == 0) {
                     it.remove();

@@ -10,6 +10,7 @@ import legacyconnector.v1_12_2.net.minecraft.nbt.NBTTagCompound;
 import legacyconnector.v1_12_2.net.minecraft.tileentity.TileEntity;
 import legacyconnector.v1_12_2.net.minecraft.world.World;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import org.kylebeep.legacyconnector.core.registry.LegacyRegistrar;
@@ -62,8 +63,23 @@ public final class TileEntityBridge1122 {
     }
 
     /** Whether saved data with this id finds a class. */
-    static boolean known(String id) {
+    public static boolean known(String id) {
         return classOf(id) != null;
+    }
+
+    /** Whether these are data of a mod that is not here: no class has their id, and it is not one the layer gave. */
+    public static boolean nobodys(CompoundTag saved) {
+        String id = saved.getString("id");
+        return !id.isEmpty() && !id.startsWith(VIEW) && !known(id);
+    }
+
+    /** What the tile entity would save now; empty, which is like no other, when it cannot. */
+    public static CompoundTag saved(TileEntity tile) {
+        try {
+            return tile.writeToNBT(new NBTTagCompound()).mcc$modern().copy();
+        } catch (RuntimeException | LinkageError e) {
+            return new CompoundTag();
+        }
     }
 
     /** The game's tile entity ids until 1.10.2 (saved data that mods of 1.8 to 1.10.2 carry or write), as 1.11's data fixer renamed them. */

@@ -75,7 +75,10 @@ public class TileEntitySkull extends TileEntity implements ITickable, org.kylebe
 
     /** What this head is goes into the game's one it is the view of: its kind is a block of its own today. */
     private void mcc$write() {
-        if (mcc$skull == null) return;
+        if (mcc$skull == null) {
+            org.kylebeep.legacyconnector.v1_12_2.bridge.GuestTiles1122.told(this); // a mod's own head in the game's block
+            return;
+        }
         var now = org.kylebeep.legacyconnector.core.flatten.ToldByTile.head(world == null ? null : world.mcc$access(), mcc$skull, mcc$kind(), skullRotation, playerProfile);
         if (now == mcc$skull) return;
         mcc$skull = now;
