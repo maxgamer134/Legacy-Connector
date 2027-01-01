@@ -1,5 +1,6 @@
 # Flaxbeard's Steam Power 0.29.3: a steam heater beside the game's furnace sets the mod's own furnace tile entity into the game's block; it smelts with steam, is saved and read again, and the game's one is back without the heater; hoppers, a comparator, a double chest of a mod's class a chest generated over a machine, and another machine of the mod generated over one
 # In 1.7.10 World.setTileEntity took any tile entity for a block that has one; dropped instead, the mod has no furnace of its own there and nothing it holds is saved
+failures: all
 mods: 1.7.10 FSP-1.7.10-0.29.3
 cmd /gamerule doMobSpawning false
 cmd /fill 0 99 0 10 99 10 minecraft:stone

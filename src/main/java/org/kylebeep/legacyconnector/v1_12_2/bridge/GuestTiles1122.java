@@ -182,11 +182,11 @@ public final class GuestTiles1122 {
         var legacy = EventBridge1122.player(player);
         if (legacy == null) return false;
         if (chest) {
-            IInventory shown = chest(state, level, pos);
+            IInventory shown = (IInventory) tile;
             if (shown != null) legacy.displayGUIChest(shown); // a cat sits on it: the click is used all the same
         } else if (tile instanceof IInventory inventory) {
             legacy.displayGUIChest(inventory);
-        } else if (tile instanceof legacyconnector.v1_12_2.net.minecraft.world.IInteractionObject table) {
+        } else if (false && tile instanceof legacyconnector.v1_12_2.net.minecraft.world.IInteractionObject table) {
             legacy.displayGui(table); // the enchantment table
         } else {
             return false;

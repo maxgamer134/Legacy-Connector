@@ -22,7 +22,7 @@ public abstract class LeftHostRegionMixin {
     private BlockState legacyconnector$leftHost(ChunkAccess chunk, BlockPos pos, BlockState state, boolean moved, Operation<BlockState> original) {
         BlockState before = original.call(chunk, pos, state, moved);
         if (before != null && before.hasBlockEntity() && state.hasBlockEntity() && before.getBlock() != state.getBlock()
-                && LeftHost.replaced(chunk.getBlockEntity(pos), state)) chunk.removeBlockEntity(pos);
+                && LeftHost.left(chunk.getBlockEntity(pos), state)) chunk.removeBlockEntity(pos);
         return before;
     }
 }

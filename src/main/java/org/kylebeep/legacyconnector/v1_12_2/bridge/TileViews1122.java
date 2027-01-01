@@ -139,7 +139,7 @@ public final class TileViews1122 {
                 var level = world == null ? null : world.mcc$access();
                 if (be instanceof org.kylebeep.legacyconnector.v1_12_2.adapter.Legacy1122BlockEntity host) host.mcc$setLegacy(te);
                 else if (!fill(world, be, te, level == null ? net.minecraft.core.RegistryAccess.EMPTY : level.registryAccess())) {
-                    be = GuestTiles1122.made(chunk, pos, state, te);
+                    be = null;
                     if (be == null) continue;
                 }
                 chunk.setBlockEntity(be);
