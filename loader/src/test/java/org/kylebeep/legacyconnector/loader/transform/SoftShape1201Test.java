@@ -65,6 +65,7 @@ class SoftShape1201Test {
         assertEquals(new Decision(Treatment.LOST, Answer.VOID), d("writeToNbt", "(" + tag + ")V"));
         assertEquals(new Decision(Treatment.LOST, Answer.VOID), d("addSaveData", "(" + tag + ")V"));
         assertEquals(new Decision(Treatment.LOST, Answer.VOID), d("setDirty", "()V"));
+        assertEquals(Treatment.NOOP, d("render", "(F" + tag + ")V").treatment(), "draws what is in the tag");
         assertEquals(new Decision(Treatment.LOST, Answer.VOID), d("deserializeCaps", "(" + tag + ")V"));
         assertEquals(new Decision(Treatment.LOST, Answer.TAG), d("saveOptional", "()" + tag));
         assertEquals(new Decision(Treatment.LOST, Answer.JSON), d("serializeToJson", "()Lcom/google/gson/JsonElement;"));

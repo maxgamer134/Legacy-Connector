@@ -70,7 +70,7 @@ public final class SoftShape1201 {
         if (name.equals("setDirty") || name.equals("markDirty")) return nothing ? new Decision(Treatment.LOST, Answer.VOID) : new Decision(Treatment.THROW, Answer.VOID);
         if (writes || nothing && !data) {
             if (whole(owner, desc, writes || startsWithAny(name, READS))) return new Decision(Treatment.THROW, Answer.VOID);
-            Answer left = PIECE.matcher(desc).find() ? written(r) : null;
+            Answer left = PIECE.matcher(desc).find() && !name.startsWith("render") ? written(r) : null;
             if (left != null) return new Decision(Treatment.LOST, left);
         }
         if (r.getSort() == Type.VOID) return data ? new Decision(Treatment.THROW, Answer.VOID) : new Decision(Treatment.NOOP, Answer.VOID);
