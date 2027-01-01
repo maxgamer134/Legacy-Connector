@@ -552,13 +552,14 @@ public final class CallRows1201 {
     static Map<String, List<Row>> rows() {
         Map<String, List<Row>> r = rows;
         if (r != null) return r;
+        int unread = FieldAccessRows1201.unread();
         Map<String, List<Row>> map = new HashMap<>();
         for (int i = 0; i < FieldAccessRows1201.STAGES.size(); i++) {
             String[] stage = FieldAccessRows1201.STAGES.get(i);
             for (String[] p : FieldAccessRows1201.table(stage[0], "mc-calls.tsv")) game(map, i, stage[1], p);
             for (String[] p : FieldAccessRows1201.table(stage[0], "forge-call-rewrites.tsv")) forge(map, i, p);
         }
-        rows = map;
+        if (unread == FieldAccessRows1201.unread()) rows = map;
         return map;
     }
 

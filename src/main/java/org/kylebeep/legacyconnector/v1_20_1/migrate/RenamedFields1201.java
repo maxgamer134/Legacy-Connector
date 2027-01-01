@@ -53,6 +53,7 @@ public final class RenamedFields1201 {
     private static Map<String, List<Row>[]> rows() {
         Map<String, List<Row>[]> r = rows;
         if (r != null) return r;
+        int unread = FieldAccessRows1201.unread();
         Map<String, List<Row>[]> map = new HashMap<>();
         Map<String, String> classes = new HashMap<>();   // a class of the stage at hand to its host name
         int stages = FieldAccessRows1201.STAGES.size();
@@ -71,7 +72,7 @@ public final class RenamedFields1201 {
                 staged[i].add(new Row(hostType(p[2].substring(1), classes), p[3].trim()));
             }
         }
-        rows = map;
+        if (unread == FieldAccessRows1201.unread()) rows = map;
         return map;
     }
 

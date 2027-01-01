@@ -193,7 +193,7 @@ public final class EnergyCompat {
     public static CachedFloatingLongValue config(Object config, String field) {
         Object value;
         try {
-            Field f = config.getClass().getField(field);
+            Field f = org.kylebeep.legacyconnector.util.Declared.publicField(config.getClass(), field);
             value = f.get(config);
         } catch (NoSuchFieldException e) {
             throw new NoSuchFieldError(config.getClass().getName() + "." + field);

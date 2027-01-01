@@ -465,7 +465,7 @@ public final class TileEntityBridge {
         TileEntity view = detached(BlockBridge.toModern(block, meta), pos);
         if (view == null) return null;
         try {
-            return view.getClass().getConstructor().newInstance();
+            return org.kylebeep.legacyconnector.util.Declared.publicConstructor(view.getClass()).newInstance();
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
             return view; // a class that is nothing but a view
         }

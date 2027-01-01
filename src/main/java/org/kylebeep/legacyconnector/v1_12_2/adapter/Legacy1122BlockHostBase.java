@@ -243,4 +243,9 @@ public interface Legacy1122BlockHostBase {
     default List<legacyconnector.v1_12_2.net.minecraft.item.ItemStack> legacyDrops(World world, legacyconnector.v1_12_2.net.minecraft.util.math.BlockPos pos, IBlockState state, int fortune) {
         return mcc$core().legacyDrops(world, pos, state, fortune);
     }
+
+    default boolean opacityByPlace(BlockState state) {
+        Legacy1122BlockCore c = mcc$core();
+        return c != null && c.opacityByPlace(state);
+    }
 }

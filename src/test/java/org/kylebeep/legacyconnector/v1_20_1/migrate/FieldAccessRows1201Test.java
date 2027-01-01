@@ -343,4 +343,36 @@ class FieldAccessRows1201Test {
             org.junit.jupiter.api.Assertions.assertInstanceOf(Integer.class, accessor.get(null));
         }
     }
+
+    /** A table that is there and cannot be read counts, so that no map without its rows is kept; one a stage does not have is no fault. */
+    @Test
+    void aTableThatCannotBeReadIsNotTakenForAnEmptyOne() {
+        int before = FieldAccessRows1201.unread();
+        ClassLoader own = FieldAccessRows1201.class.getClassLoader();
+        assertEquals(List.of(), FieldAccessRows1201.table(own, "no-such-stage", "mc-members.tsv"));
+        assertEquals(before, FieldAccessRows1201.unread());
+        assertFalse(FieldAccessRows1201.table(own, "1.20.1", "mc-members.tsv").isEmpty());
+        assertEquals(before, FieldAccessRows1201.unread());
+        ClassLoader shut = new ClassLoader(own) {
+            @Override
+            public java.io.InputStream getResourceAsStream(String name) {
+                return null;   // what a class loader answers when opening the file fails
+            }
+        };
+        assertEquals(List.of(), FieldAccessRows1201.table(shut, "1.20.1", "mc-members.tsv"));
+        assertEquals(before + 1, FieldAccessRows1201.unread());
+        ClassLoader breaking = new ClassLoader(own) {
+            @Override
+            public java.io.InputStream getResourceAsStream(String name) {
+                return new java.io.InputStream() {
+                    @Override
+                    public int read() throws java.io.IOException {
+                        throw new java.io.IOException("for the test");
+                    }
+                };
+            }
+        };
+        assertEquals(List.of(), FieldAccessRows1201.table(breaking, "1.20.1", "mc-members.tsv"));
+        assertEquals(before + 2, FieldAccessRows1201.unread());
+    }
 }
