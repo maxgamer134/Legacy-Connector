@@ -95,6 +95,27 @@ class ItemGlowPackTypesTest {
         assertFalse(RenderContext.eyesProgram(false, true), "at once among block entities the eyes shader is the lit block program");
     }
 
+    /** 15728880 is what a mod hands the lightmap for a glowing part: 240 for the block light, 240 for the sky's. */
+    @Test
+    void aBlendedPartHeldAtFullLightShines() {
+        org.junit.jupiter.api.Assertions.assertTrue(RenderContext.shines(true, false, true, 15728880));
+        org.junit.jupiter.api.Assertions.assertTrue(RenderContext.shines(true, false, false, -1), "the lightmap switched off");
+        assertFalse(RenderContext.shines(true, true, true, 15728880), "shaded by GL lighting: a surface");
+        assertFalse(RenderContext.shines(true, false, true, 15728640), "full sky light alone is the day's");
+        assertFalse(RenderContext.shines(true, false, true, -1), "the light of its place");
+        assertFalse(RenderContext.shines(false, false, true, 15728880), "nothing blended");
+    }
+
+    @Test
+    void itIsBlendedByItsAlphaAndKeepsItsPlaceBeforeTheBody() {
+        RenderType worn = LegacyRenderTypes.shining(TEXTURE, true), part = LegacyRenderTypes.shining(TEXTURE, false);
+        org.junit.jupiter.api.Assertions.assertTrue(worn.toString().contains("translucent_transparency"), worn.toString());
+        org.junit.jupiter.api.Assertions.assertTrue(worn.toString().contains("view_offset_z_layering"), worn.toString());
+        assertFalse(part.toString().contains("view_offset_z_layering"), part.toString());
+        assertSame(worn, LegacyRenderTypes.shining(TEXTURE, true));
+        assertFalse(worn.sortOnUpload(), "drawn in the model's order");
+    }
+
     @Test
     void onlyLightOfTheLevelItselfWaits() {
         org.joml.Matrix4f world = new org.joml.Matrix4f().perspective(1.2F, 1.7F, 0.05F, 1000), picture = new org.joml.Matrix4f().ortho(0, 64, 64, 0, -1, 1);

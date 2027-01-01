@@ -1,0 +1,338 @@
+# Glows of old mods beside the game's own, in the dark: no pack, Complementary Reimagined r5.10.1, BSL 10.1.9. 1.16.5
+failures: all
+mods: 1.16.5 twilightforest-1.16.5-4.0.870-universal
+mods: 1.16.5 Mekanism-1.16.5-10.1.2.457
+mods: 1.16.5 MekanismAdditions-1.16.5-10.1.2.457
+mods: 1.16.5 TConstruct-1.16.5-3.3.4.335
+mods: 1.16.5 Mantle-1.16.5-1.6.157
+mods: . ferritecore-7.0.3-neoforge
+mods: . iris-neoforge-1.8.14-beta.1
+mods: . modernfix-neoforge-5.28.0
+mods: . sodium-neoforge-0.8.15
+world: minecraft:flat
+wait 60
+cmd /difficulty normal
+cmd /gamerule doMobSpawning false
+cmd /gamerule doDaylightCycle false
+cmd /gamerule doWeatherCycle false
+cmd /gamerule mobGriefing false
+cmd /gamerule doFireTick false
+cmd /gamerule sendCommandFeedback false
+cmd /time set 18000
+cmd /gamemode creative
+cmd /clear @s
+js mc.options.renderDistance().set(4); mc.options.pauseOnLostFocus=false; mc.options.fov().set(50); mc.options.bobView().set(false); mc.options.hideGui=true; mc.options.gamma().set(0.5); 'options'
+js mc.execute(new (Java.type('java.lang.Runnable'))({run:function(){var w=mc.getWindow(),t=mc.getMainRenderTarget();if(w.getWidth()!=t.width||w.getHeight()!=t.height){w.setWidth(t.width);w.setHeight(t.height);mc.resizeDisplay();}}})); 'size'
+js glR=Java.type('net.minecraft.core.registries.BuiltInRegistries'); glFind=function(kind,re){if(!re)return '';var a=[],it=glR[kind].keySet().iterator();while(it.hasNext()){var k=String(it.next());if(re.test(k))a.push(k);}a.sort(function(x,y){return x.length-y.length||(x<y?-1:1);});return a.length?a[0]:'NONE';}; 'find'
+js glRun=function(c){server.executeBlocking(function(){server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),c);});return c;}; 'run'
+js glOld=function(name,kind,re,cmds){var id=glFind(kind,re),r='OLD '+name+' '+id;if(id!='NONE')for(var i=0;i<cmds.length;i++)glRun(cmds[i].split('@id').join(id).replace(/@\{(\w+)>(\w+)\}/g,function(m,a,b){return id.replace(a,b);}));log.info(r);return r;}; 'old'
+js glThere=function(name,kind,re,x){var id=glFind(kind,re),r='GONE '+name+' '+id,BP=Java.type('net.minecraft.core.BlockPos');server.executeBlocking(function(){var l=server.overworld(),n=0;if(kind=='BLOCK'){for(var dx=-3;dx<2;dx++)for(var y=98;y<103;y++)for(var z=-1;z<4;z++)if(String(glR.BLOCK.getKey(l.getBlockState(new BP(x+dx,y,z)).getBlock()))==id)n++;}else{var it=l.getAllEntities().iterator();while(it.hasNext()){var e=it.next();if(Math.abs(e.getX()-x)<5&&String(glR.ENTITY_TYPE.getKey(e.getType()))==(kind=='ITEM'?'minecraft:armor_stand':id))n++;}}if(n)r='THERE '+name+' '+id+' '+n;});log.info(r);return r;}; 'there'
+js lcFetch=function(name,url,sha){var F=Java.type('java.nio.file.Files'),p=mc.gameDirectory.toPath().resolve('shaderpacks/'+name);F.createDirectories(p.getParent());var s=new (Java.type('java.net.URI'))(url).toURL().openStream(),b=s.readAllBytes();s.close();var h=Java.type('java.util.HexFormat').of().formatHex(Java.type('java.security.MessageDigest').getInstance('SHA-1').digest(b));if(h!=sha)return 'WRONG '+name+' '+h;F.write(p,b);return 'PACKFILE '+name;}; 'fetch'
+expect ^PACKFILE :: lcFetch('ComplementaryReimagined_r5.10.1.zip','https://cdn.modrinth.com/data/HVnmMxH1/versions/fokAwHpM/ComplementaryReimagined_r5.10.1.zip','7fc947d1e7032616e39d6adf8a7c5e6fc171b807')
+expect ^PACKFILE :: lcFetch('BSL_v10.1.9.zip','https://cdn.modrinth.com/data/Q1vvjJYV/versions/UOovZBcu/BSL_v10.1.9.zip','ca1e7c1ca62e131dec5fc2955f103066be92e92d')
+js lcPack=function(name){var r='NOPACK';mc.executeBlocking(function(){try{var I=Java.type('net.irisshaders.iris.Iris'),c=I.getIrisConfig();if(name)c.setShaderPackName(name);c.setShadersEnabled(!!name);c.save();I.reload();r='PACK '+(name?name:'none')+' on '+I.isPackInUseQuick();}catch(e){r='NOPACK '+e;}});log.info(r);return r;}; 'packs'
+cmd /tp @s 0.5 110 0.5
+wait 20
+# block
+cmd /tp @s 0.5 110 0.5
+wait 4
+cmd /fill -6 98 -3 6 106 8 minecraft:black_concrete
+cmd /fill -5 100 -1 5 105 7 minecraft:air
+cmd /fill -5 106 -1 5 106 7 minecraft:bedrock
+cmd /fill -5 99 -1 5 99 7 minecraft:smooth_stone
+cmd /setblock 0 100 1 minecraft:stone
+cmd /setblock 2 100 1 minecraft:magma_block
+expect ^OLD block [a-z0-9_]+: :: glOld('block','BLOCK',/^twilightforest:fiery_block$/,['setblock -2 100 1 @id'])
+# tile
+cmd /tp @s 12.5 110 0.5
+wait 4
+cmd /fill 6 98 -3 18 106 8 minecraft:black_concrete
+cmd /fill 7 100 -1 17 105 7 minecraft:air
+cmd /fill 7 106 -1 17 106 7 minecraft:bedrock
+cmd /fill 7 99 -1 17 99 7 minecraft:smooth_stone
+cmd /setblock 12 100 1 minecraft:stone
+cmd /setblock 14 100 1 minecraft:oak_sign[rotation=0]{front_text:{has_glowing_text:1b,color:"white",messages:['"GLOW"','"GLOW"','"GLOW"','"GLOW"']}}
+expect ^OLD tile [a-z0-9_]+: :: glOld('tile','BLOCK',/^twilightforest:firefly$/,['setblock 10 100 1 @id'])
+# halo
+cmd /tp @s 24.5 110 0.5
+wait 4
+cmd /fill 18 98 -3 30 106 8 minecraft:black_concrete
+cmd /fill 19 100 -1 29 105 7 minecraft:air
+cmd /fill 19 106 -1 29 106 7 minecraft:bedrock
+cmd /fill 19 99 -1 29 99 7 minecraft:smooth_stone
+cmd /setblock 24 100 1 minecraft:stone
+cmd /fill 25 99 0 27 99 2 minecraft:iron_block
+cmd /setblock 26 100 1 minecraft:beacon
+expect ^OLD halo [a-z0-9_]+: :: glOld('halo','BLOCK',/^twilightforest:firefly$/,['setblock 22 100 1 @id'])
+# eyes
+cmd /tp @s 36.5 110 0.5
+wait 4
+cmd /fill 30 98 -3 42 106 8 minecraft:black_concrete
+cmd /fill 31 100 -1 41 105 7 minecraft:air
+cmd /fill 31 106 -1 41 106 7 minecraft:bedrock
+cmd /fill 31 99 -1 41 99 7 minecraft:smooth_stone
+cmd /setblock 36 100 1 minecraft:stone
+cmd /summon minecraft:spider 38.5 100 1.5 {NoAI:1b,Invulnerable:1b,PersistenceRequired:1b,Silent:1b,Rotation:[0f,0f]}
+expect ^OLD eyes [a-z0-9_]+: :: glOld('eyes','ENTITY_TYPE',/^mekanismadditions:baby_enderman/,['summon @id 34.5 100 1.5 {NoAI:1b,Invulnerable:1b,PersistenceRequired:1b,Silent:1b,Rotation:[0f,0f]}'])
+# armour
+cmd /tp @s 48.5 110 0.5
+wait 4
+cmd /fill 42 98 -3 54 106 8 minecraft:black_concrete
+cmd /fill 43 100 -1 53 105 7 minecraft:air
+cmd /fill 43 106 -1 53 106 7 minecraft:bedrock
+cmd /fill 43 99 -1 53 99 7 minecraft:smooth_stone
+cmd /setblock 48 100 1 minecraft:stone
+cmd /summon minecraft:glow_squid 50.5 100.6 1.5 {NoAI:1b,Invulnerable:1b,PersistenceRequired:1b,Silent:1b,Rotation:[0f,0f]}
+expect ^OLD armour [a-z0-9_]+: :: glOld('armour','ITEM',/^mekanism:mekasuit_helmet/,['summon minecraft:armor_stand 46.5 100 1.5 {ShowArms:1b,NoGravity:1b,Invulnerable:1b,Rotation:[0f,0f],ArmorItems:[{id:"mekanism:mekasuit_boots",count:1},{id:"mekanism:mekasuit_pants",count:1},{id:"mekanism:mekasuit_bodyarmor",count:1},{id:"@id",count:1}]}'])
+# item
+cmd /tp @s 60.5 110 0.5
+wait 4
+cmd /fill 54 98 -3 66 106 8 minecraft:black_concrete
+cmd /fill 55 100 -1 65 105 7 minecraft:air
+cmd /fill 55 106 -1 65 106 7 minecraft:bedrock
+cmd /fill 55 99 -1 65 99 7 minecraft:smooth_stone
+cmd /setblock 60 100 1 minecraft:stone
+cmd /summon minecraft:glow_item_frame 61 101 0 {Facing:3b,Fixed:1b,Invulnerable:1b,Item:{id:"minecraft:iron_sword",count:1}}
+cmd /summon minecraft:armor_stand 63.5 100 1.5 {ShowArms:1b,NoGravity:1b,Invulnerable:1b,Rotation:[0f,0f],HandItems:[{id:"minecraft:iron_sword",count:1},{}]}
+expect ^OLD item [a-z0-9_]+: :: glOld('item','ITEM',/^twilightforest:fiery_sword/,['summon minecraft:armor_stand 57.5 100 1.5 {ShowArms:1b,NoGravity:1b,Invulnerable:1b,Rotation:[0f,0f],HandItems:[{id:"@id",count:1},{}]}','summon minecraft:item_frame 59 101 0 {Facing:3b,Fixed:1b,Invulnerable:1b,Item:{id:"@id",count:1}}','summon minecraft:item 59.5 100.2 2.5 {Age:-32768,PickupDelay:32767,NoGravity:1b,Item:{id:"@id",count:1}}'])
+# shine
+cmd /tp @s 72.5 110 0.5
+wait 4
+cmd /fill 66 98 -3 78 106 8 minecraft:black_concrete
+cmd /fill 67 100 -1 77 105 7 minecraft:air
+cmd /fill 67 106 -1 77 106 7 minecraft:bedrock
+cmd /fill 67 99 -1 77 99 7 minecraft:smooth_stone
+cmd /setblock 72 100 1 minecraft:stone
+cmd /summon minecraft:glow_item_frame 73 101 0 {Facing:3b,Fixed:1b,Invulnerable:1b,Item:{id:"minecraft:iron_sword",count:1,components:{"minecraft:enchantments":{levels:{"minecraft:unbreaking":1}}}}}
+cmd /summon minecraft:armor_stand 75.5 100 1.5 {ShowArms:1b,NoGravity:1b,Invulnerable:1b,Rotation:[0f,0f],HandItems:[{id:"minecraft:iron_sword",count:1,components:{"minecraft:enchantments":{levels:{"minecraft:unbreaking":1}}}},{}]}
+expect ^OLD shine [a-z0-9_]+: :: glOld('shine','ITEM',/^twilightforest:knightmetal_sword/,['summon minecraft:armor_stand 69.5 100 1.5 {ShowArms:1b,NoGravity:1b,Invulnerable:1b,Rotation:[0f,0f],HandItems:[{id:"@id",count:1,components:{"minecraft:enchantments":{levels:{"minecraft:unbreaking":1}}}},{}]}','summon minecraft:item_frame 71 101 0 {Facing:3b,Fixed:1b,Invulnerable:1b,Item:{id:"@id",count:1,components:{"minecraft:enchantments":{levels:{"minecraft:unbreaking":1}}}}}','summon minecraft:item 71.5 100.2 2.5 {Age:-32768,PickupDelay:32767,NoGravity:1b,Item:{id:"@id",count:1,components:{"minecraft:enchantments":{levels:{"minecraft:unbreaking":1}}}}}'])
+# particles
+cmd /tp @s 84.5 110 0.5
+wait 4
+cmd /fill 78 98 -3 90 106 8 minecraft:black_concrete
+cmd /fill 79 100 -1 89 105 7 minecraft:air
+cmd /fill 79 106 -1 89 106 7 minecraft:bedrock
+cmd /fill 79 99 -1 89 99 7 minecraft:smooth_stone
+cmd /setblock 84 100 1 minecraft:stone
+cmd /setblock 86 100 1 minecraft:end_rod
+expect ^OLD particles [a-z0-9_]+: :: glOld('particles','BLOCK',/^twilightforest:firefly_jar/,['setblock 82 100 1 @id'])
+# light
+cmd /tp @s 96.5 110 0.5
+wait 4
+cmd /fill 90 98 -3 102 106 8 minecraft:black_concrete
+cmd /fill 91 100 -1 101 105 7 minecraft:air
+cmd /fill 91 106 -1 101 106 7 minecraft:bedrock
+cmd /fill 91 99 -1 101 99 7 minecraft:smooth_stone
+cmd /setblock 96 100 1 minecraft:stone
+expect ^OLD light [a-z0-9_]+: :: glOld('light','BLOCK',/^twilightforest:firefly_jar/,['setblock 94 100 1 @id'])
+# fluid
+cmd /tp @s 108.5 110 0.5
+wait 4
+cmd /fill 102 98 -3 114 106 8 minecraft:black_concrete
+cmd /fill 103 100 -1 113 105 7 minecraft:air
+cmd /fill 103 106 -1 113 106 7 minecraft:bedrock
+cmd /fill 103 99 -1 113 99 7 minecraft:smooth_stone
+cmd /setblock 108 100 1 minecraft:stone
+cmd /fill 103 98 0 113 98 3 minecraft:smooth_stone
+cmd /fill 110 99 1 111 99 2 minecraft:lava
+expect ^OLD fluid [a-z0-9_]+: :: glOld('fluid','BLOCK',/^tconstruct:molten_iron_fluid/,['fill 105 99 1 106 99 2 @id'])
+# portal
+cmd /tp @s 120.5 110 0.5
+wait 4
+cmd /fill 114 98 -3 126 106 8 minecraft:black_concrete
+cmd /fill 115 100 -1 125 105 7 minecraft:air
+cmd /fill 115 106 -1 125 106 7 minecraft:bedrock
+cmd /fill 115 99 -1 125 99 7 minecraft:smooth_stone
+cmd /setblock 120 100 1 minecraft:stone
+cmd /fill 121 99 1 124 102 1 minecraft:obsidian
+cmd /fill 122 100 1 123 101 1 minecraft:nether_portal
+expect ^OLD portal [a-z0-9_]+: :: glOld('portal','BLOCK',/^twilightforest:twilight_portal/,['setblock 118 100 1 @id'])
+# shell
+cmd /tp @s 132.5 110 0.5
+wait 4
+cmd /fill 126 98 -3 138 106 8 minecraft:black_concrete
+cmd /fill 127 100 -1 137 105 7 minecraft:air
+cmd /fill 127 106 -1 137 106 7 minecraft:bedrock
+cmd /fill 127 99 -1 137 99 7 minecraft:smooth_stone
+cmd /setblock 132 100 1 minecraft:stone
+cmd /summon minecraft:creeper 134.5 100 1.5 {NoAI:1b,Invulnerable:1b,PersistenceRequired:1b,Silent:1b,powered:1b,Rotation:[0f,0f]}
+expect ^OLD shell [a-z0-9_]+: :: glOld('shell','ENTITY_TYPE',/^mekanismadditions:baby_creeper/,['summon @id 130.5 100 1.5 {NoAI:1b,Invulnerable:1b,PersistenceRequired:1b,Silent:1b,powered:1b,Rotation:[0f,0f]}'])
+# outline
+cmd /tp @s 144.5 110 0.5
+wait 4
+cmd /fill 138 98 -3 150 106 8 minecraft:black_concrete
+cmd /fill 139 100 -1 149 105 7 minecraft:air
+cmd /fill 139 106 -1 149 106 7 minecraft:bedrock
+cmd /fill 139 99 -1 149 99 7 minecraft:smooth_stone
+cmd /setblock 144 100 1 minecraft:stone
+cmd /summon minecraft:pig 146.5 100 1.5 {NoAI:1b,Invulnerable:1b,PersistenceRequired:1b,Silent:1b,Glowing:1b,Rotation:[0f,0f]}
+expect ^OLD outline [a-z0-9_]+: :: glOld('outline','ENTITY_TYPE',/^mekanismadditions:baby_enderman/,['summon @id 142.5 100 1.5 {NoAI:1b,Invulnerable:1b,PersistenceRequired:1b,Silent:1b,Glowing:1b,Rotation:[0f,0f]}'])
+wait 60
+cmd /tp @s 0.5 110 0.5
+wait 6
+expect ^THERE block :: glThere('block','BLOCK',/^twilightforest:fiery_block$/,0)
+cmd /tp @s 12.5 110 0.5
+wait 6
+expect ^THERE tile :: glThere('tile','BLOCK',/^twilightforest:firefly$/,12)
+cmd /tp @s 24.5 110 0.5
+wait 6
+expect ^THERE halo :: glThere('halo','BLOCK',/^twilightforest:firefly$/,24)
+cmd /tp @s 36.5 110 0.5
+wait 6
+expect ^THERE eyes :: glThere('eyes','ENTITY_TYPE',/^mekanismadditions:baby_enderman/,36)
+cmd /tp @s 48.5 110 0.5
+wait 6
+expect ^THERE armour :: glThere('armour','ITEM',/^mekanism:mekasuit_helmet/,48)
+cmd /tp @s 60.5 110 0.5
+wait 6
+expect ^THERE item :: glThere('item','ITEM',/^twilightforest:fiery_sword/,60)
+cmd /tp @s 72.5 110 0.5
+wait 6
+expect ^THERE shine :: glThere('shine','ITEM',/^twilightforest:knightmetal_sword/,72)
+cmd /tp @s 84.5 110 0.5
+wait 6
+expect ^THERE particles :: glThere('particles','BLOCK',/^twilightforest:firefly_jar/,84)
+cmd /tp @s 96.5 110 0.5
+wait 6
+expect ^THERE light :: glThere('light','BLOCK',/^twilightforest:firefly_jar/,96)
+cmd /tp @s 108.5 110 0.5
+wait 6
+expect ^THERE fluid :: glThere('fluid','BLOCK',/^tconstruct:molten_iron_fluid/,108)
+cmd /tp @s 120.5 110 0.5
+wait 6
+expect ^THERE portal :: glThere('portal','BLOCK',/^twilightforest:twilight_portal/,120)
+cmd /tp @s 132.5 110 0.5
+wait 6
+expect ^THERE shell :: glThere('shell','ENTITY_TYPE',/^mekanismadditions:baby_creeper/,132)
+cmd /tp @s 144.5 110 0.5
+wait 6
+expect ^THERE outline :: glThere('outline','ENTITY_TYPE',/^mekanismadditions:baby_enderman/,144)
+expect ^PACK .* on false$ :: lcPack('')
+wait 200
+cmd /tp @s 0.5 100 6.5 180 6
+wait 34
+shot block-none
+cmd /tp @s 12.5 100 6.5 180 6
+wait 34
+shot tile-none
+cmd /tp @s 24.5 100 6.5 180 6
+wait 34
+shot halo-none
+cmd /tp @s 36.5 100 6.5 180 6
+wait 34
+shot eyes-none
+cmd /tp @s 48.5 100 6.5 180 6
+wait 34
+shot armour-none
+cmd /tp @s 60.5 100 6.5 180 6
+wait 34
+shot item-none
+cmd /tp @s 72.5 100 6.5 180 6
+wait 34
+shot shine-none
+cmd /tp @s 84.5 100 6.5 180 6
+wait 34
+cmd /particle twilightforest:firefly 82.5 101 1.5 0.5 0.5 0.3 0 12
+wait 8
+shot particles-none
+cmd /tp @s 96.5 100 6.5 180 6
+wait 34
+shot light-none
+cmd /tp @s 108.5 100 6.5 180 6
+wait 34
+shot fluid-none
+cmd /tp @s 120.5 100 6.5 180 6
+wait 34
+shot portal-none
+cmd /tp @s 132.5 100 6.5 180 6
+wait 34
+shot shell-none
+cmd /tp @s 144.5 100 6.5 180 6
+wait 34
+shot outline-none
+expect ^PACK .* on true$ :: lcPack('ComplementaryReimagined_r5.10.1.zip')
+wait 200
+cmd /tp @s 0.5 100 6.5 180 6
+wait 34
+shot block-comp
+cmd /tp @s 12.5 100 6.5 180 6
+wait 34
+shot tile-comp
+cmd /tp @s 24.5 100 6.5 180 6
+wait 34
+shot halo-comp
+cmd /tp @s 36.5 100 6.5 180 6
+wait 34
+shot eyes-comp
+cmd /tp @s 48.5 100 6.5 180 6
+wait 34
+shot armour-comp
+cmd /tp @s 60.5 100 6.5 180 6
+wait 34
+shot item-comp
+cmd /tp @s 72.5 100 6.5 180 6
+wait 34
+shot shine-comp
+cmd /tp @s 84.5 100 6.5 180 6
+wait 34
+cmd /particle twilightforest:firefly 82.5 101 1.5 0.5 0.5 0.3 0 12
+wait 8
+shot particles-comp
+cmd /tp @s 96.5 100 6.5 180 6
+wait 34
+shot light-comp
+cmd /tp @s 108.5 100 6.5 180 6
+wait 34
+shot fluid-comp
+cmd /tp @s 120.5 100 6.5 180 6
+wait 34
+shot portal-comp
+cmd /tp @s 132.5 100 6.5 180 6
+wait 34
+shot shell-comp
+cmd /tp @s 144.5 100 6.5 180 6
+wait 34
+shot outline-comp
+expect ^PACK .* on true$ :: lcPack('BSL_v10.1.9.zip')
+wait 200
+cmd /tp @s 0.5 100 6.5 180 6
+wait 34
+shot block-bsl
+cmd /tp @s 12.5 100 6.5 180 6
+wait 34
+shot tile-bsl
+cmd /tp @s 24.5 100 6.5 180 6
+wait 34
+shot halo-bsl
+cmd /tp @s 36.5 100 6.5 180 6
+wait 34
+shot eyes-bsl
+cmd /tp @s 48.5 100 6.5 180 6
+wait 34
+shot armour-bsl
+cmd /tp @s 60.5 100 6.5 180 6
+wait 34
+shot item-bsl
+cmd /tp @s 72.5 100 6.5 180 6
+wait 34
+shot shine-bsl
+cmd /tp @s 84.5 100 6.5 180 6
+wait 34
+cmd /particle twilightforest:firefly 82.5 101 1.5 0.5 0.5 0.3 0 12
+wait 8
+shot particles-bsl
+cmd /tp @s 96.5 100 6.5 180 6
+wait 34
+shot light-bsl
+cmd /tp @s 108.5 100 6.5 180 6
+wait 34
+shot fluid-bsl
+cmd /tp @s 120.5 100 6.5 180 6
+wait 34
+shot portal-bsl
+cmd /tp @s 132.5 100 6.5 180 6
+wait 34
+shot shell-bsl
+cmd /tp @s 144.5 100 6.5 180 6
+wait 34
+shot outline-bsl
