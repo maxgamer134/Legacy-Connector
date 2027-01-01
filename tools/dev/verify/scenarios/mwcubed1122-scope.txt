@@ -3,6 +3,7 @@
 mods: 1.12.2 Modern-Warfare-Cubed
 mods: 1.12.2 Red-Core-MC-1.7-1.12-0.5.1
 failures: all
+prop: legacyconnector.memoryLog=true
 world: minecraft:flat
 cmd /gamemode creative @s
 cmd /gamerule doMobSpawning false
@@ -12,6 +13,7 @@ cmd /fill -6 149 20 -3 156 20 minecraft:red_concrete
 cmd /fill -2 149 20 1 156 20 minecraft:lime_concrete
 cmd /fill 2 149 20 6 156 20 minecraft:blue_concrete
 cmd /tp @s 0.5 149 0.5 0 0
+js (function () { var S = Java.type('java.lang.System'); if (S.getProperty('lc.glCount')) return 'counting already'; S.setProperty('lc.glCount', '1'); var R = Java.type('org.lwjgl.opengl.GL11'), F = Java.type('org.lwjgl.opengl.GL30'), B = Java.type('org.lwjgl.opengl.GL15'), N = Java.type('net.neoforged.neoforge.common.NeoForge'), P = Java.type('net.neoforged.bus.api.EventPriority'), due = 0; N.EVENT_BUS.addListener(P.LOWEST, false, Java.type('net.neoforged.neoforge.client.event.RenderFrameEvent$Post').class, function (e) { var now = S.currentTimeMillis(); if (now < due) return; due = now + 60000; var t = 0, f = 0, b = 0; for (var i = 1; i < 65536; i++) { if (R.glIsTexture(i)) t++; if (F.glIsFramebuffer(i)) f++; if (B.glIsBuffer(i)) b++; } log.info('GL objects: textures ' + t + ', framebuffers ' + f + ', buffers ' + b); }); return 'counting'; })()
 cmd /clear @s
 slot 0
 wait 40

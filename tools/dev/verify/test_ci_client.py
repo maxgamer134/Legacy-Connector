@@ -6,6 +6,7 @@ import os
 import re
 import sys
 import tempfile
+import threading
 import unittest
 from unittest import mock
 import zipfile
@@ -156,6 +157,41 @@ class Heap(unittest.TestCase):
     def test_a_heap_header_takes_class_names_only(self):
         with self.assertRaises(client.ScenarioError):
             client.parse_scenario("a", "heap: x.Server; rm\ncmd /x")
+
+
+class Watch(unittest.TestCase):
+    LOG = ("a Memory: heap 1 / 9 MB\nb Memory: heap 2 / 9 MB\nGL objects: textures 5\n")
+
+    def test_line_has_the_newest_numbers_of_the_game(self):
+        self.assertEqual("machine 4000 MB available, 7000 MB disk, load 1.5 | Memory: heap 2 / 9 MB | GL objects: textures 5",
+                         ci_client.watch_line(4000, 7000, 1.5, [self.LOG]))
+        self.assertEqual("machine ? MB available, 7000 MB disk, load 0.0", ci_client.watch_line(None, 7000, 0, [""]))
+
+    def test_low_memory_or_disk_stops_and_an_unknown_number_does_not(self):
+        self.assertIsNone(ci_client.too_low(ci_client.LOW_MEMORY, ci_client.LOW_DISK))
+        self.assertIsNone(ci_client.too_low(None, ci_client.LOW_DISK))
+        self.assertIn("memory", ci_client.too_low(ci_client.LOW_MEMORY - 1, ci_client.LOW_DISK))
+        self.assertIn("disk", ci_client.too_low(None, ci_client.LOW_DISK - 1))
+
+    def run_watch(self, looks):
+        ended, lines, stops, killed, left = threading.Event(), [], [], [], list(looks)
+
+        def look():
+            now = left.pop(0)
+            if not left:
+                ended.set()
+            return now
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            ci_client.watch(["game"], ended, lines, stops, every=0.001, look=look, kill=killed.append)
+        return out.getvalue(), lines, stops, killed
+
+    def test_game_is_stopped_only_when_the_machine_runs_out(self):
+        out, lines, stops, killed = self.run_watch([(5000, 9000, 1.0), (100, 9000, 2.0)])
+        self.assertEqual(2, len(lines))
+        self.assertIn("machine 100 MB available", out)
+        self.assertEqual(["game"], killed)
+        self.assertEqual(1, len(stops))
+        self.assertEqual([], self.run_watch([(5000, 9000, 1.0)])[3])
 
 
 class Pins(unittest.TestCase):

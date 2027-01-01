@@ -43,6 +43,8 @@ HEAP_TIMEOUT = 600
 STALL_DUMPS = (900, 1200)  # seconds after which a run still going has its threads written out (the upload takes heap-*.txt)
 PER_CLIENT, MAX_JOBS = 6, 200  # GitHub takes at most 256 jobs in one matrix
 PER_JOB = 3  # clients one job plays one after the other: a job's setup and build (about 2.7 minutes) took longer than a client (about 2)
+WATCH_EVERY = 60  # seconds between two lines about the machine and the game while it runs
+LOW_MEMORY, LOW_DISK = 900, 1000  # MB: below, the games are stopped, because a runner that dies leaves no log at all
 RUN_TIMEOUT = 3600  # seconds for the scenarios of one client, its start included
 JOB_TIMEOUT = 4200  # seconds for all clients of the call; the workflow's own limit lies above it
 SEEN = re.compile(r"^  (?:server)?expect line (\d+) -> (.*)$", re.M)
@@ -175,6 +177,46 @@ def sections(output):
     """{scenario: what client.py printed during its steps}; the last run of a scenario counts (after a failure the others start again alone)."""
     parts = SECTION.split(output)
     return dict(zip(parts[1::2], parts[2::2]))
+
+
+def machine():
+    """(MB of memory still available, or None where it cannot be read; MB free on the disk; load)."""
+    found = re.search(r"^MemAvailable:\s+(\d+) kB", ci_suite.read("/proc/meminfo"), re.M)
+    return int(found.group(1)) >> 10 if found else None, shutil.disk_usage(ROOT).free >> 20, os.getloadavg()[0] if hasattr(os, "getloadavg") else 0.0
+
+
+def watch_line(memory, disk, load, logs):
+    """One line: the machine, then each running game's newest "Memory:" and "GL objects:" log lines."""
+    parts = ["machine %s MB available, %d MB disk, load %.1f" % ("?" if memory is None else memory, disk, load)]
+    for log in logs:
+        for mark in ("Memory: ", "GL objects: "):
+            found = re.findall(re.escape(mark) + r"[^\n]*", log)
+            parts += found[-1:]
+    return " | ".join(parts)
+
+
+def too_low(memory, disk):
+    """Why the games have to stop now, or None."""
+    if memory is not None and memory < LOW_MEMORY:
+        return "stopped: the machine had %d MB of memory left" % memory
+    return "stopped: the machine had %d MB of disk left" % disk if disk < LOW_DISK else None
+
+
+def watch(games, ended, lines, stops, every=WATCH_EVERY, look=machine, kill=client.kill_client):
+    """Until ended is set: a line a minute into the job's output and into lines; stops the games before the machine dies."""
+    while not ended.wait(every):
+        try:
+            memory, disk, load = look()
+            line = time.strftime("%H:%M:%S ") + watch_line(memory, disk, load, [ci_suite.read(os.path.join(g, "logs", "latest.log")) for g in games])
+            lines.append(line)
+            print(line.replace("::", ": :"), flush=True)
+            low = too_low(memory, disk)
+            if low:
+                stops.append(low)
+                for g in games:
+                    kill(g)
+        except (OSError, ValueError, subprocess.SubprocessError) as e:
+            lines.append("no look at the machine: %s" % e)
 
 
 def dump_threads(path, after):
@@ -440,6 +482,9 @@ def run(names, scs, limit=RUN_TIMEOUT):
     for t in dumps:
         t.daemon = True
         t.start()
+    ended, lines, stops = threading.Event(), [], []
+    watcher = threading.Thread(target=watch, args=(games, ended, lines, stops), daemon=True)
+    watcher.start()
     with open(printed, "w", encoding="utf-8") as f:
         try:
             code = subprocess.run([sys.executable, os.path.join(HERE, "client.py"), "run"] + names, cwd=ROOT, env=env, stdout=f, stderr=subprocess.STDOUT,
@@ -448,6 +493,8 @@ def run(names, scs, limit=RUN_TIMEOUT):
             code = None
             for g in games:
                 client.kill_client(g)
+    ended.set()
+    watcher.join(30)
     for t in dumps:
         t.cancel()
     read = ci_suite.read
@@ -472,9 +519,11 @@ def run(names, scs, limit=RUN_TIMEOUT):
         summary += report(n, bad, rows, notes) + "\n"
         rows_out.append({"scenario": n, "status": "FAIL" if bad else "PASS", "problems": bad, "expects": [[no, a] for no, _, a in rows]})
     general = client_problems(code, [r["problems"] for r in rows_out], [client.crash_summary(c) or os.path.basename(c) for c in crashes])
+    general = stops[:1] + general
     summary += "".join("- FAILED: the client: %s\n" % ci_suite.cell(p) for p in general)
     start = "" if any(logs) else read(os.path.join(work, "launch", "gradle.log"))[-10000:] + read(os.path.join(work, names[0], "gradle.log"))[-10000:]
     with open(os.path.join(OUT, "log.txt"), "a", encoding="utf-8") as f:
+        f.write("machine and game, once a minute:\n" + "\n".join(lines) + "\n")
         f.write("client.py:\n" + "\n".join(l[:ci_suite.LINE_CHARS] for l in output.splitlines()[-600:]) + "\n")
         f.write("".join("\ngame (%s):\n%s" % (", ".join(of), ci_suite.trim(log)) for log, of in logs.items()))
         f.write("".join(ci_suite.script_logs(g) for g in games + servers))
