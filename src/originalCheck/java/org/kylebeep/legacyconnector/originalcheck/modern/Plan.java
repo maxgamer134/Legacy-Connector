@@ -46,7 +46,7 @@ public final class Plan {
     private final Set<String> lacking = new java.util.HashSet<>();
     private static final Pattern GAME = Pattern.compile("net\\.minecraft(forge)?\\..*");
     /** What a getter is not called that does something, or that answers another thing each time. */
-    private static final Pattern DOES = Pattern.compile("(generateHash|create|make|build|copy|split|remove|add|set|open|save|load|write|read|clear|reset|spawn|kill|drop|tick|close|stop|start|update|refresh|"
+    private static final Pattern DOES = Pattern.compile("(normali[sz]e|generateHash|create|make|build|copy|split|remove|add|set|open|save|load|write|read|clear|reset|spawn|kill|drop|tick|close|stop|start|update|refresh|"
             + "serialize|poll|pop|push|clone|hashCode|next|iterator|spliterator|random|finish|run|apply|init|register|freeze|send|join|notify|wait|get(Random|Class$|Next|Codec))\\w*|\\w*OrCreate\\w*|\\w*(Codec|CODEC|Random|Lazy)");
     private static final Pattern TEXT = Pattern.compile("net\\.minecraft\\.(nbt\\..*(Tag|NBT)|(resources|util)\\.(ResourceLocation|ResourceKey|RegistryKey)|tags\\.TagKey|.*\\.BlockState)");
 

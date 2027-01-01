@@ -6,3 +6,18 @@
 *	=both	=throws [\w.]+	=throws	a getter inside an answer that throws on both sides: what it throws is compared where the getter itself is called
 1.20.1	=original	getPhase=null	getPhase=NORMAL	an event that is not being sent has no phase in Forge; NeoForge says NORMAL
 1.20.1	=both	getType=INTRUSIVE	getType=STAND_ALONE	which holders are made by the thing itself and which by the registry is the game's own business
+*	=both	getBurnTime=-?\d+	getBurnTime=~	Forge's stack answers -1 for "ask the game", NeoForge's the burn time itself; furnaces of both take the same
+1.16.5	=both	\b(length|distanceTo|horizontalDistance)=-?[\d.E-]+	$1=~	1.16.5 took the root in float, 1.17 in double
+1.20.1	=original	getShareTag=CompoundTag\{toString="\{Damage:0\}"\}	getShareTag=null	1.20.1 wrote Damage:0 into the tag of every tool; an undamaged one has no tag today
+1.20.1	=original	TagKey\[minecraft:root / forge:	TagKey[minecraft:root / neoforge:	Forge's registries have NeoForge's names
+*	=original	ResourceKey\[minecraft:root / forge:	ResourceKey[minecraft:root / neoforge:	Forge's registries have NeoForge's names
+1.20.1	=original	directory="(loot_table|item_modifier|predicate)s"	directory="$1"	1.21 renamed the folders; the layer reads both
+*	net\.minecraft(forge)?\.(fml|event|eventbus|client).*	throws java\.lang\.InstantiationError	the event is abstract in NeoForge and no mod makes one of its own accord	23
+*	net\.minecraft\.data\..*|net\.minecraftforge\.(common|client\.model)\.(data|generators).*	ours (null|throws|\{\}|§)	data generation: the layer runs mods' providers in their own start, not single helpers	223
+*	.*	: original .*\| ours .*(getId|getIndex)=	a number of today's registry or data	133
+*	.*	((PotionUtils\.set|dyeArmor|setLightOn|getColoredItemStack|createForEnchantment|createFromShulker|InstrumentItem\.create|enchantItem|removeTagKey|getOrCreate)\w*\(.*ItemStack\.EMPTY|ItemStack\.EMPTY\.(set|add|enchant|hide|getOrCreate|shrink|grow|hurt|resetHover|remove|save|pop)\w*\().*: original	the game's one empty stack keeps no name, tag or damage a mod puts on it: 1.16.5 and 1.20.1 wrote into the stack all of the game shares	166
+*	.*EnergyStorage.*	ours (0|true|false)	NeoForge takes no negative amounts	2
+*	.*(MobEffectInstance|EffectInstance|MobEffects|PotionUtils).*	getAmplifier=	the game keeps the strength between 0 and 255 today	6
+1.20.1	.*PaintingVariant.*	original	today a picture is measured in blocks: the size is rounded up to whole ones	11
+*	net\.minecraft\.(SharedConstants|DetectedVersion|WorldVersion|util\.SharedConstants|util\.MinecraftVersion).*	original	the game's own version and the numbers of its formats	17
+*	.*Enchantment(Category|Helper)?\.(getMaxLevel|getMinLevel|getMinCost|getMaxCost|isTreasureOnly|isCurse|isTradeable|isDiscoverable|getRarity|canEnchant|canApplyAtEnchantingTable|byId|isAllowedOnBooks|checkCompatibility)	original	an enchantment lives in a world's registries today; without a world the layer answers with its own table	13

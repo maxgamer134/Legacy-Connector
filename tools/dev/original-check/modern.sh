@@ -36,7 +36,7 @@ open="--add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.lan
 flags="-Xmx3g -XX:-UsePerfData -Djava.awt.headless=true -Djava.io.tmpdir=$dir/run -Duser.home=$dir/run -Dmax.bg.threads=2 -Dlog4j2.level=OFF -Dlog4j.configurationFile=$dir/quiet.xml $open"
 echo '<Configuration status="OFF"><Loggers><Root level="OFF"/></Loggers></Configuration>' > "$dir/quiet.xml"
 P=org.kylebeep.legacyconnector.originalcheck.modern
-original() { (cd "$dir/run" && timeout 1500 $ORIGINAL_CHECK_FENCE "$JAVA" $flags -cp "$(tr '\n' "$sep" < "$here/$files/program.txt")" $P.Launch "$@" < /dev/null); }
+original() { (cd "$dir/run" && timeout "${ORIGINAL_CHECK_LIMIT:-1500}" $ORIGINAL_CHECK_FENCE "$JAVA" $flags -cp "$(tr '\n' "$sep" < "$here/$files/program.txt")" $P.Launch "$@" < /dev/null); }
 sep=':'; case "$(uname)" in MINGW*|MSYS*) sep=';';; esac
 original "$dir/original.txt" $P.Plan "$v" "$dir/names.tsv" "$here/tools/dev/original-check/left-out-modern.tsv" "$dir/game.txt" "$dir/calls.jar" "$dir/index.tsv" "$dir/members.tsv" ${only:+"$only"} > "$out/plan-$v.txt" 2>&1 \
   || { none=$(grep -ho "no member can be called.*" "$out/plan-$v.txt" | head -1); tail -30 "$out/plan-$v.txt" | cut -c1-300
@@ -49,7 +49,7 @@ mkdir -p "$dir/mods" && cp "$dir/calls.jar" "$dir/mods/calls.jar"
 ours=$(find "$dir/translated" -name '*.jar' | head -1); [ -n "$ours" ] || not "no translated calls"
 # with the layer's mixins in the game's classes, as a game has them
 { echo "$ours"; cat "$files/ours.txt"; } > "$dir/ours.txt"
-(cd "$dir/run" && timeout 1500 $ORIGINAL_CHECK_FENCE "$JAVA" $flags -Dlegacyconnector.forge1201.sources="originalcalls=$v" -cp "$(tr '\n' "$sep" < "$here/$files/program.txt")" $P.Mixed "$dir/ours.txt" legacyconnector.mixins.json,legacyconnector.mixinextras.mixins.json $P.Answers ours "$v" "$dir/index.tsv" "$dir/ours.tsv" - "$dir/lacking.txt" < /dev/null) > "$out/ours-$v.txt" 2>&1 \
+(cd "$dir/run" && timeout "${ORIGINAL_CHECK_LIMIT:-1500}" $ORIGINAL_CHECK_FENCE "$JAVA" $flags -Dlegacyconnector.forge1201.sources="originalcalls=$v" -cp "$(tr '\n' "$sep" < "$here/$files/program.txt")" $P.Mixed "$dir/ours.txt" legacyconnector.mixins.json,legacyconnector.mixinextras.mixins.json $P.Answers ours "$v" "$dir/index.tsv" "$dir/ours.tsv" - "$dir/lacking.txt" < /dev/null) > "$out/ours-$v.txt" 2>&1 \
   || { tail -30 "$out/ours-$v.txt" | cut -c1-300; not "our side gave no answers"; }
 echo "$dir/calls.jar" >> "$dir/original.txt"
 for way in forward backwards; do
