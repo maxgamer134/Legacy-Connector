@@ -1,0 +1,6 @@
+{"suite": "thaumcraft1122-back-opened",
+ "jars": [
+  {"line": ["1.12.2", "Thaumcraft-1.12.2-6.1"], "file": "Thaumcraft-1.12.2-6.1.BETA26.jar", "project": "curseforge", "version": "2629023", "size": 11360786, "sha1": "fe0899048f1796df04e9727bbf1898df30492a00", "sha512": "768fd777438dff351ece96a7a24646d3cb66bd5fea3a9588299d2b9c62cbaba6b0df2872843b383e1853cc336d095bed6e1af644719cdd55f9352cb9faf2f2b8", "url": "https://mediafilez.forgecdn.net/files/2629/23/Thaumcraft-1.12.2-6.1.BETA26.jar"},
+  {"line": ["1.12.2", "Baubles-1.12"], "file": "Baubles-1.12-1.5.2.jar", "project": "curseforge", "version": "2518667", "size": 108450, "sha1": "cb13fcfb18a9cb0cbd825fd5fe8d813c77368549", "sha512": "cbabe9cdfa7e818b279713b7bcef4cb4b185d0e837ee66e445f52fa0200cfe116977c6cec794d18b87657f282f8089bbb6d350f66b7a33c06f0a2d3d4d4e54d1", "url": "https://mediafilez.forgecdn.net/files/2518/667/Baubles-1.12-1.5.2.jar"}
+ ],
+ "missing": []}

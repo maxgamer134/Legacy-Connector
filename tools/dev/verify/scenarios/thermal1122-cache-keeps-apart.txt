@@ -1,0 +1,185 @@
+# Thermal Expansion's cache holds one kind of item and counts it. Whether an item is that kind it asks itself: CoFH Core's ItemHelper.itemsIdentical compares item, damage and
+# the two stacks' tags. Minecraft 1.12.2 had no lodestone, no armor trim and no goat horn, so these parts are in no old tag; a compass for another place must not be counted as
+# one for the first. Used as a player does: right click puts the held item in, left click takes one out.
+# First a compass, a horn, a trimmed chestplate and a named stick, each into a cache of its own. Then another compass, another horn, a plain chestplate and a plain stick: each stays
+# with the player. A second compass for the first place still goes in.
+# A fifth cache takes from a hopper: two compasses for the first place go in, the one between them for another place stays in the hopper. An AE2 storage cell takes the same
+# three, a plain and a trimmed chestplate, two horns and a stack of stone through its own inventory and gives all of it back after the world was opened again.
+# JEI tells Thermal's energy cells apart by their tag. A cell that also has a trim, or a lodestone's place, is the same cell to it: as many recipes and uses as without, before and
+# after the reopening.
+# judge: five caches stand in a row; the hotbar shows the items the caches refused. jei-trimmed-cell and -after-reload: JEI's page with the recipe of an energy cell.
+mods: 1.12.2 ThermalExpansion-1.12.2
+mods: 1.12.2 ThermalFoundation-1.12.2
+mods: 1.12.2 CoFHCore-1.12.2
+mods: 1.12.2 CoFHWorld-1.12.2
+mods: 1.12.2 RedstoneFlux-1.12
+mods: 1.12.2 CodeChickenLib-1.12.2
+mods: 1.12.2 appliedenergistics2-rv6
+mods: . jei-1.21.1-neoforge-19.76.1.484
+mods: . mezz_config-1.21.1-neoforge
+failures: all
+js load(String(mc.gameDirectory.toPath().resolve("../../tools/dev/verify/scenarios/real1122.js").normalize().toAbsolutePath())); "loaded"
+js NewStacks=Java.type("org.kylebeep.legacyconnector.v1_12_2.bridge.Stacks1122"); DC=Java.type("net.minecraft.core.component.DataComponents"); "ready"
+js SAY=function(t){var l=t.get(DC.LODESTONE_TRACKER),r=t.get(DC.TRIM),h=t.get(DC.INSTRUMENT),n=t.get(DC.CUSTOM_NAME);return R.id(t).replace("minecraft:","")+(l!=null&&l.target().isPresent()?" to "+l.target().get().pos().getX():"")+(r!=null?" trimmed "+r.pattern().getRegisteredName().replace("minecraft:",""):"")+(h!=null?" "+h.getRegisteredName().replace("minecraft:",""):"")+(n!=null?" named "+n.getString():"");}; "ready"
+js JRT=function(){return Java.type("mezz.jei.common.Internal").getJeiRuntime();}; FOCUS=function(s,role){return JRT().getJeiHelpers().getFocusFactory().createFocus(Java.type("mezz.jei.api.recipe.RecipeIngredientRole").valueOf(role),Java.type("mezz.jei.api.constants.VanillaTypes").ITEM_STACK,s);}; "ready"
+js FOUND=function(s,role){var m=JRT().getRecipeManager(),f=java.util.List.of(FOCUS(s,role)),n=0,it=m.createRecipeCategoryLookup().get().toList().iterator();while(it.hasNext())n+=Number(m.createRecipeLookup(it.next().getRecipeType()).limitFocus(f).get().count());return n;}; BOTH=function(s){return FOUND(s,"OUTPUT")+" recipes "+FOUND(s,"INPUT")+" uses";}; "ready"
+js ENERGYCELL=function(){var it=JRT().getIngredientManager().getAllItemStacks().iterator(),c=null;while(it.hasNext()){var s=it.next();if(R.id(s)=="thermalexpansion:cell"&&FOUND(s,"OUTPUT")>0){if(FOUND(s,"INPUT")>0)return s.copy();if(c==null)c=s.copy();}}return c;}; WITHPART=function(s,cache,type){var t=s.copy();t.set(type,NewStacks.toModern(R.tile(mc.level,cache,149,2).getStoredInstance()).get(type));return t;}; "ready"
+js JEIASKED=function(){return R.client(function(){var s=ENERGYCELL();if(s==null)return "jei: no cell with a recipe";var a=WITHPART(s,1,DC.TRIM),b=WITHPART(s,-3,DC.LODESTONE_TRACKER);return "jei: plain "+BOTH(s)+", trimmed "+BOTH(a)+", with a place "+BOTH(b)+", parts "+a.has(DC.TRIM)+" "+b.has(DC.LODESTONE_TRACKER);});}; JEIPAGE=function(){return R.client(function(){JRT().getRecipesGui().show(FOCUS(WITHPART(ENERGYCELL(),1,DC.TRIM),"OUTPUT"));return "shown";});}; "ready"
+js CACHES=function(){return R.onServer(function(p){var o=[];for(var i=0;i<5;i++){var t=R.tile(p.serverLevel(),i*2-3,149,2);o.push(t.getStoredCount()+" "+SAY(NewStacks.toModern(t.getStoredInstance())));}return "caches: "+o.join(", ");});}; "ready"
+js MINE=function(){return R.onServer(function(p){var v=p.getInventory(),o=[];for(var i=0;i<v.getContainerSize();i++){var t=v.getItem(i);if(!t.isEmpty())o.push(t.getCount()+" "+SAY(t));}o.sort();return "player: "+o.join(", ");});}; "ready"
+js SEEN=function(){return R.client(function(){var v=mc.player.getInventory(),o=[],c=[];for(var i=0;i<v.getContainerSize();i++){var t=v.getItem(i);if(!t.isEmpty())o.push(t.getCount()+" "+SAY(t));}o.sort();for(var i=0;i<5;i++){var e=R.tile(mc.level,i*2-3,149,2);c.push(SAY(NewStacks.toModern(e.getStoredInstance())));}return "client: "+o.join(", ")+"; caches "+c.join(", ");});}; "ready"
+js HOPPER=function(){return R.onServer(function(p){var h=p.serverLevel().getBlockEntity(new R.BP(5,150,2)),o=[];for(var i=0;i<h.getContainerSize();i++)if(!h.getItem(i).isEmpty())o.push(h.getItem(i).getCount()+" "+SAY(h.getItem(i)));return "hopper: "+o.join(", ");});}; "ready"
+js CHEST=function(p){return p.serverLevel().getBlockEntity(new R.BP(-5,149,4));}; CELLOF=function(stack){var A=R.type("appeng.api.AEApi").instance(),c=A.storage().getStorageChannel(R.type("appeng.api.storage.channels.IItemStorageChannel").class);return {channel:c,act:R.type("appeng.api.config.Actionable").MODULATE,inv:A.registries().cell().getCellInventory(stack,null,c)};}; NONE=Java.type("net.minecraft.world.item.ItemStack").EMPTY; "ready"
+js FILLCELL=function(){return R.onServer(function(p){var h=CHEST(p),cell=NewStacks.fromModern(h.getItem(0)),c=CELLOF(cell),left=0;for(var i=1;i<9;i++){var r=c.inv.injectItems(c.channel.createStack(NewStacks.fromModern(h.getItem(i))),c.act,null);if(r!=null)left+=r.getStackSize();h.setItem(i,NONE);}h.setItem(0,NewStacks.toModern(cell));return "left over "+left;});}; "ready"
+js CELL=function(){return R.onServer(function(p){var c=CELLOF(NewStacks.fromModern(CHEST(p).getItem(0))),o=[];for(var it=c.inv.getAvailableItems(c.channel.createList()).iterator();it.hasNext();){var s=it.next();o.push(s.getStackSize()+" "+SAY(NewStacks.toModern(s.createItemStack())));}o.sort();return "cell: "+o.join(", ");});}; "ready"
+js EMPTYCELL=function(){return R.onServer(function(p){var h=CHEST(p),cell=NewStacks.fromModern(h.getItem(0)),c=CELLOF(cell),all=[],o=[];for(var it=c.inv.getAvailableItems(c.channel.createList()).iterator();it.hasNext();)all.push(it.next().copy());for(var i=0;i<all.length;i++){var got=c.inv.extractItems(all[i],c.act,null);h.setItem(i+1,NewStacks.toModern(got.createItemStack()));o.push(h.getItem(i+1).getCount()+" "+SAY(h.getItem(i+1)));}h.setItem(0,NewStacks.toModern(cell));o.sort();return "from the cell: "+o.join(", ");});}; "ready"
+js TAKE=function(i){return R.client(function(){var at=new R.BP(i*2-3,149,2),F=Java.type("net.minecraft.core.Direction");mc.gameMode.startDestroyBlock(at,F.NORTH);mc.gameMode.stopDestroyBlock();return "taken from "+i;});}; "ready"
+cmd /gamemode survival @s
+cmd /gamerule doMobSpawning false
+cmd /fill -6 148 -4 6 148 6 minecraft:smooth_stone
+cmd /fill -6 149 -4 6 153 6 minecraft:air
+cmd /tp @s 0.5 149 0.0 0 20
+wait 20
+cmd /clear @s
+cmd /setblock -3 149 2 thermalexpansion:cache
+cmd /setblock -1 149 2 thermalexpansion:cache
+cmd /setblock 1 149 2 thermalexpansion:cache
+cmd /setblock 3 149 2 thermalexpansion:cache
+cmd /setblock 5 149 2 thermalexpansion:cache
+cmd /setblock 5 150 2 minecraft:hopper[facing=down]
+cmd /setblock -5 149 4 minecraft:chest
+wait 20
+cmd /item replace block 5 150 2 container.0 with minecraft:compass[minecraft:lodestone_tracker={target:{dimension:"minecraft:overworld",pos:[I;111,64,5]},tracked:0b}]
+wait 40
+cmd /item replace block 5 150 2 container.1 with minecraft:compass[minecraft:lodestone_tracker={target:{dimension:"minecraft:overworld",pos:[I;222,64,5]},tracked:0b}]
+wait 40
+cmd /item replace block 5 150 2 container.2 with minecraft:compass[minecraft:lodestone_tracker={target:{dimension:"minecraft:overworld",pos:[I;111,64,5]},tracked:0b}]
+wait 40
+cmd /item replace block -5 149 4 container.0 with appliedenergistics2:storage_cell_1k
+cmd /item replace block -5 149 4 container.1 with minecraft:compass[minecraft:lodestone_tracker={target:{dimension:"minecraft:overworld",pos:[I;111,64,5]},tracked:0b}]
+cmd /item replace block -5 149 4 container.2 with minecraft:compass[minecraft:lodestone_tracker={target:{dimension:"minecraft:overworld",pos:[I;222,64,5]},tracked:0b}]
+cmd /item replace block -5 149 4 container.3 with minecraft:compass[minecraft:lodestone_tracker={target:{dimension:"minecraft:overworld",pos:[I;111,64,5]},tracked:0b}]
+cmd /item replace block -5 149 4 container.4 with minecraft:iron_chestplate
+cmd /item replace block -5 149 4 container.5 with minecraft:iron_chestplate[minecraft:trim={material:"minecraft:redstone",pattern:"minecraft:sentry"}]
+cmd /item replace block -5 149 4 container.6 with minecraft:goat_horn[minecraft:instrument="minecraft:ponder_goat_horn"]
+cmd /item replace block -5 149 4 container.7 with minecraft:goat_horn[minecraft:instrument="minecraft:sing_goat_horn"]
+cmd /item replace block -5 149 4 container.8 with minecraft:stone 64
+wait 20
+expect ^hopper: 1 compass to 222$ :: HOPPER()
+js CELLLEFT=FILLCELL(); CELLLEFT
+expect ^left over 0$ :: CELLLEFT
+expect ^cell: 1 compass to 222, 1 goat_horn ponder_goat_horn, 1 goat_horn sing_goat_horn, 1 iron_chestplate, 1 iron_chestplate trimmed sentry, 2 compass to 111, 64 stone$ :: CELL()
+# Thermal Expansion's induction smelter melts an iron chestplate with sand, but none with a tag: its recipe key (CoFH Core's ComparableItemStackValidatedNBT) holds the whole
+# tag, so it always refused a named or an enchanted one. One with a trim is refused like those, not melted with its trim
+js SMELT=function(){return R.onServer(function(p){var M=R.type("cofh.thermalexpansion.util.managers.machine.SmelterManager"),S=Java.type("net.minecraft.world.item.ItemStack"),I=Java.type("net.minecraft.world.item.Items"),sand=NewStacks.fromModern(new S(I.SAND)),worn=p.getInventory().getItem(7),ask=function(s){var r=M.getRecipe(NewStacks.fromModern(s),sand);return r==null?"nothing":r.getPrimaryOutput().getCount()+" "+SAY(NewStacks.toModern(r.getPrimaryOutput()));};var named=new S(I.IRON_CHESTPLATE);named.set(DC.CUSTOM_NAME,Java.type("net.minecraft.network.chat.Component").literal("Edge"));return "smelter: "+SAY(new S(I.IRON_CHESTPLATE))+" gives "+ask(new S(I.IRON_CHESTPLATE))+", "+SAY(named)+" gives "+ask(named)+", "+SAY(worn)+" gives "+ask(worn);});}; "ready"
+cmd /item replace entity @s hotbar.7 with minecraft:iron_chestplate[minecraft:trim={material:"minecraft:redstone",pattern:"minecraft:sentry"}]
+wait 20
+expect ^smelter: iron_chestplate gives 4 iron_ingot, iron_chestplate named Edge gives nothing, iron_chestplate trimmed sentry gives nothing$ :: SMELT()
+cmd /clear @s
+wait 10
+slot 0
+cmd /item replace entity @s hotbar.0 with minecraft:compass[minecraft:lodestone_tracker={target:{dimension:"minecraft:overworld",pos:[I;111,64,5]},tracked:0b}]
+wait 20
+useat -3 149 2
+wait 30
+slot 1
+cmd /item replace entity @s hotbar.1 with minecraft:goat_horn[minecraft:instrument="minecraft:ponder_goat_horn"]
+wait 20
+useat -1 149 2
+wait 30
+slot 2
+cmd /item replace entity @s hotbar.2 with minecraft:iron_chestplate[minecraft:trim={material:"minecraft:redstone",pattern:"minecraft:sentry"}]
+wait 20
+useat 1 149 2
+wait 30
+slot 3
+cmd /item replace entity @s hotbar.3 with minecraft:stick[minecraft:custom_name='"Edge"']
+wait 20
+useat 3 149 2
+wait 30
+expect ^caches: 1 compass to 111, 1 goat_horn ponder_goat_horn, 1 iron_chestplate trimmed sentry, 1 stick named Edge, 2 compass to 111$ :: CACHES()
+expect ^player: ?$ :: MINE()
+# another of each kind
+slot 0
+cmd /item replace entity @s hotbar.0 with minecraft:compass[minecraft:lodestone_tracker={target:{dimension:"minecraft:overworld",pos:[I;222,64,5]},tracked:0b}]
+wait 20
+useat -3 149 2
+wait 30
+slot 1
+cmd /item replace entity @s hotbar.1 with minecraft:goat_horn[minecraft:instrument="minecraft:sing_goat_horn"]
+wait 20
+useat -1 149 2
+wait 30
+slot 2
+cmd /item replace entity @s hotbar.2 with minecraft:iron_chestplate
+wait 20
+useat 1 149 2
+wait 30
+slot 3
+cmd /item replace entity @s hotbar.3 with minecraft:stick
+wait 20
+useat 3 149 2
+wait 30
+expect ^caches: 1 compass to 111, 1 goat_horn ponder_goat_horn, 1 iron_chestplate trimmed sentry, 1 stick named Edge, 2 compass to 111$ :: CACHES()
+expect ^player: 1 compass to 222, 1 goat_horn sing_goat_horn, 1 iron_chestplate, 1 stick$ :: MINE()
+# the mod sends a cache's item as number, count, damage and tag: the player's own game must know the trim too, or it lets a refused chestplate vanish from the hand
+expect ^client: 1 compass to 222, 1 goat_horn sing_goat_horn, 1 iron_chestplate, 1 stick; caches compass to 111, goat_horn ponder_goat_horn, iron_chestplate trimmed sentry, stick named Edge, compass to 111$ :: SEEN()
+shot thermal-caches
+expect ^jei: plain ([1-9]\d*) recipes (\d+) uses, trimmed \1 recipes \2 uses, with a place \1 recipes \2 uses, parts true true$ :: JEIASKED()
+inv
+wait 10
+js JEIPAGE()
+wait 20
+shot jei-trimmed-cell
+js mc.setScreen(null); "closed"
+wait 5
+# the same kind goes in
+slot 4
+cmd /item replace entity @s hotbar.4 with minecraft:compass[minecraft:lodestone_tracker={target:{dimension:"minecraft:overworld",pos:[I;111,64,5]},tracked:0b}]
+wait 20
+useat -3 149 2
+wait 30
+expect ^caches: 2 compass to 111, 1 goat_horn ponder_goat_horn, 1 iron_chestplate trimmed sentry, 1 stick named Edge, 2 compass to 111$ :: CACHES()
+reload
+wait 100
+expect ^jei: plain ([1-9]\d*) recipes (\d+) uses, trimmed \1 recipes \2 uses, with a place \1 recipes \2 uses, parts true true$ :: JEIASKED()
+inv
+wait 10
+js JEIPAGE()
+wait 20
+shot jei-trimmed-cell-after-reload
+js mc.setScreen(null); "closed"
+wait 5
+expect ^hopper: 1 compass to 222$ :: HOPPER()
+expect ^cell: 1 compass to 222, 1 goat_horn ponder_goat_horn, 1 goat_horn sing_goat_horn, 1 iron_chestplate, 1 iron_chestplate trimmed sentry, 2 compass to 111, 64 stone$ :: CELL()
+js CELLOUT=EMPTYCELL(); CELLOUT
+expect ^from the cell: 1 compass to 222, 1 goat_horn ponder_goat_horn, 1 goat_horn sing_goat_horn, 1 iron_chestplate, 1 iron_chestplate trimmed sentry, 2 compass to 111, 64 stone$ :: CELLOUT
+expect ^cell: ?$ :: CELL()
+expect ^caches: 2 compass to 111, 1 goat_horn ponder_goat_horn, 1 iron_chestplate trimmed sentry, 1 stick named Edge, 2 compass to 111$ :: CACHES()
+expect ^player: 1 compass to 222, 1 goat_horn sing_goat_horn, 1 iron_chestplate, 1 stick$ :: MINE()
+# the other compass and the other horn are refused in the reopened world too: an item new to the old game is then known by a number, as the old ones are
+slot 0
+wait 10
+useat -3 149 2
+wait 30
+slot 1
+wait 10
+useat -1 149 2
+wait 30
+expect ^caches: 2 compass to 111, 1 goat_horn ponder_goat_horn, 1 iron_chestplate trimmed sentry, 1 stick named Edge, 2 compass to 111$ :: CACHES()
+expect ^player: 1 compass to 222, 1 goat_horn sing_goat_horn, 1 iron_chestplate, 1 stick$ :: MINE()
+# out again, one with each click, beside the others in the inventory
+slot 8
+js TAKE(0)
+wait 20
+js TAKE(0)
+wait 20
+js TAKE(1)
+wait 20
+js TAKE(2)
+wait 20
+js TAKE(3)
+wait 20
+expect ^player: 1 compass to 222, 1 goat_horn ponder_goat_horn, 1 goat_horn sing_goat_horn, 1 iron_chestplate, 1 iron_chestplate trimmed sentry, 1 stick, 1 stick named Edge, 2 compass to 111$ :: MINE()
+shot thermal-caches-taken
+logabsent NoSuchMethodError
