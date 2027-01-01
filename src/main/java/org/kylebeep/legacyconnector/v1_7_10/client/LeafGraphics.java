@@ -19,16 +19,22 @@ public final class LeafGraphics {
 
     private LeafGraphics() {}
 
-    /** Whether a mod block's leaf icons differ between the two levels. The flag is left as it was. */
+    /**
+     * Whether a mod block's leaf icons differ between the two levels. The flags are left as they were. The game's own leaves are told the level as well
+     * while it is asked: a mod's leaves may keep no flag and ask {@code Blocks.leaves.isOpaqueCube()} instead. Called only while block models are made.
+     */
     static boolean dependsOnGraphics(Block block) {
         if (!(block instanceof BlockLeavesBase leaves) || block.mcc$vanilla != null) return false;
-        Runnable back = flags(leaves);
+        List<BlockLeavesBase> all = gameLeaves();
+        all.add(leaves);
+        List<Runnable> back = new ArrayList<>();
+        for (BlockLeavesBase one : all) back.add(flags(one));
         try {
             for (int meta = 0; meta < 16; meta++) {
                 try {
-                    leaves.mcc$tellGraphics(true);
+                    for (BlockLeavesBase one : all) one.mcc$tellGraphics(true);
                     IIcon fancy = block.getIcon(0, meta);
-                    leaves.mcc$tellGraphics(false);
+                    for (BlockLeavesBase one : all) one.mcc$tellGraphics(false);
                     if (block.getIcon(0, meta) != fancy) return true;
                 } catch (RuntimeException | LinkageError e) {
                     // a metadata the block has no icon for
@@ -36,7 +42,7 @@ public final class LeafGraphics {
             }
             return false;
         } finally {
-            back.run();
+            back.reversed().forEach(Runnable::run); // two blocks may share a static flag: the first note of it is the right one
         }
     }
 
@@ -77,9 +83,16 @@ public final class LeafGraphics {
         boolean now = fancy();
         if (!always && told != null && told == now) return;
         told = now;
+        for (BlockLeavesBase leaves : gameLeaves()) leaves.mcc$tellGraphics(now);
+    }
+
+    /** What stands in the places of the game's own leaves. */
+    private static List<BlockLeavesBase> gameLeaves() {
+        List<BlockLeavesBase> out = new ArrayList<>();
         for (Block slot : org.kylebeep.legacyconnector.v1_7_10.bridge.BlockBridge.vanillaSlots()) {
-            if (slot instanceof BlockLeavesBase leaves) leaves.mcc$tellGraphics(now);
+            if (slot instanceof BlockLeavesBase leaves) out.add(leaves);
         }
+        return out;
     }
 
     /** Gives the leaves that follow the level the player's while their models are made; run the result to put the flags back. */
