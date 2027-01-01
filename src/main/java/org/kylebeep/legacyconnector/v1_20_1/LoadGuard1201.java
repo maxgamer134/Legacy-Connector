@@ -367,6 +367,9 @@ public final class LoadGuard1201 {
                 } else if (event.getClass().getName().equals(BAKE_EVENT) || event.getClass().getName().equals(BAKED_EVENT)) {
                     // the bake's bakery while a legacy handler runs, and its own sprites before the atlases are installed (see BakeTextures)
                     org.kylebeep.legacyconnector.v1_20_1.migrate.BakeTextures.during(event, () -> listener.accept(event));
+                } else if (event instanceof org.kylebeep.legacyconnector.v1_16_5.migrate.NewRegistry1165
+                        || event instanceof net.neoforged.neoforge.registries.NewRegistryEvent) {
+                    MakingRegistries1201.during(() -> listener.accept(event));
                 } else if (event instanceof net.neoforged.fml.event.lifecycle.ParallelDispatchEvent parallel) {
                     net.neoforged.fml.event.lifecycle.ParallelDispatchEvent outer = PARALLEL.get();
                     PARALLEL.set(parallel);

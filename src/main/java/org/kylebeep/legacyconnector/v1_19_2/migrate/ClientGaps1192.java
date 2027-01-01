@@ -435,14 +435,7 @@ public final class ClientGaps1192 {
     public static net.minecraft.client.renderer.texture.TextureAtlasSprite getSprite(net.minecraft.client.renderer.texture.TextureAtlas atlas,
             net.minecraft.resources.ResourceLocation name) {
         // while models bake, the bake's own sprite: the atlas's is installed after the bake (null on the first load, the last pack's on a reload)
-        if (org.kylebeep.legacyconnector.v1_20_1.migrate.BakeTextures.current() != null) {
-            return org.kylebeep.legacyconnector.v1_20_1.migrate.BakeTextures.atlasSprite(atlas, name);
-        }
-        try {
-            return atlas.getSprite(name);
-        } catch (IllegalStateException notStitched) {
-            return null;
-        }
+        return org.kylebeep.legacyconnector.v1_20_1.migrate.BakeTextures.atlasSprite(atlas, name);
     }
 
     /**

@@ -57,6 +57,16 @@ class BakeTexturesDefaultGetter1201Test {
         assertSame(name, installedAsked.get(), "outside a bake the atlas answers");
     }
 
+    /** Blood Magic (1.16.5) looks sprites up in {@code TextureStitchEvent.Pre}. */
+    @Test
+    void anAtlasThatIsNotStitchedYetAnswersNull() {
+        var atlasId = net.minecraft.resources.ResourceLocation.withDefaultNamespace("textures/atlas/blocks.png");
+        var name = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("mymod", "block/rune");
+        assertNull(BakeTextures.atlasSprite(atlasId, name, n -> {
+            throw new IllegalStateException("Tried to lookup sprite, but atlas is not initialized");
+        }));
+    }
+
     /** 1.16's {@code AtlasTexture.getSprite(null)} was the missing sprite (xaerolib compares a quad's sprite with it); 1.21.1's map throws on null. */
     @Test
     void aNullSpriteNameIsTheMissingSprite() {

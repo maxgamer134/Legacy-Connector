@@ -13,6 +13,8 @@ import net.neoforged.neoforge.registries.DeferredHolder;
  * A registry that is data-driven in 1.21.1 (banner patterns...) had built-in entries in 1.20.1, so a mod could read its holder while it loaded; now
  * there is no registry to bind to then (NeoForge: "Registry not present").
  * <p>
+ * The same goes for an entry read while a hosted mod makes its registries ({@link org.kylebeep.legacyconnector.v1_20_1.MakingRegistries1201}).
+ * <p>
  * While the layer posts Forge 36 to 40's {@code RegistryEvent.Register} of a registry, an entry of that registry is made when read: Forge's deferred
  * register had registered it before the mods' subscribers got the event (a mod registering its screens in the menu event reads its menu types). Such a holder answers with the entry of the running game's registries once a
  * world exists, and before that with the mod's own value (see {@link org.kylebeep.legacyconnector.v1_20_1.migrate.DataEntryKeys1201}).
@@ -38,6 +40,8 @@ final class EarlyHolder1201<R, T extends R> extends DeferredHolder<R, T> {
             T early = entry.early();
             // Forge 36 to 40's deferred registers had registered their entries before the mods' subscribers got the legacy event of the registry
             if (early == null && org.kylebeep.legacyconnector.v1_18_2.Registry1182.inLegacyEvent(getKey().registry())) early = entry.get();
+            // another mod's handler, before anything is registered, runs code this entry's mod hooked into
+            if (early == null && org.kylebeep.legacyconnector.v1_20_1.MakingRegistries1201.now()) early = entry.ahead();
             return early != null ? early : super.value();
         }
         return dataDriven();
@@ -83,7 +87,13 @@ final class EarlyHolder1201<R, T extends R> extends DeferredHolder<R, T> {
         /** The value for a reader before the registration, or null when none is being made or this entry needs itself. */
         synchronized T early() {
             if (value != null) return value;
-            return making || MAKING.get()[0] == 0 ? null : get();
+            return MAKING.get()[0] == 0 ? null : ahead();
+        }
+
+        /** The value, made now if need be; null when this entry needs itself. */
+        synchronized T ahead() {
+            if (value != null) return value;
+            return making ? null : get();
         }
     }
 }

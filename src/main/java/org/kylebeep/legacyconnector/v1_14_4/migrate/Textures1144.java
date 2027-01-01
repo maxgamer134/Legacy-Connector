@@ -44,11 +44,8 @@ public final class Textures1144 {
         TextureAtlas atlas = net.minecraft.client.Minecraft.getInstance().getModelManager() == null ? null
                 : net.minecraft.client.Minecraft.getInstance().getModelManager().getAtlas(TextureAtlas.LOCATION_BLOCKS);
         if (atlas != null) {
-            try {
-                return BakeTextures.atlasSprite(atlas, MissingTextureAtlasSprite.getLocation());
-            } catch (IllegalStateException e) {
-                // the atlas is not stitched yet
-            }
+            TextureAtlasSprite missing = BakeTextures.atlasSprite(atlas, MissingTextureAtlasSprite.getLocation());
+            if (missing != null) return missing; // null: the atlas is not stitched yet
         }
         return new TextureAtlasSprite(TextureAtlas.LOCATION_BLOCKS, MissingTextureAtlasSprite.create(), 16, 16, 0, 0) {};
     }

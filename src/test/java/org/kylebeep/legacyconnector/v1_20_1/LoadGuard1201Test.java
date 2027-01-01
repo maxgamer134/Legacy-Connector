@@ -235,6 +235,19 @@ class LoadGuard1201Test {
         assertTrue(!LoadGuard1201.oneShot(net.neoforged.neoforge.client.event.ModelEvent.ModifyBakingResult.class));
     }
 
+    /** Another mod's entry may be read in there ({@link MakingRegistries1201}). */
+    @Test
+    void aHandlerThatMakesRegistriesIsKnownAsOne() {
+        java.util.List<Boolean> now = new java.util.ArrayList<>();
+        Consumer<Event> handler = LoadGuard1201.legacyListener("registrymod", event -> now.add(MakingRegistries1201.now()), true, () -> false, c -> false);
+        handler.accept(new org.kylebeep.legacyconnector.v1_16_5.migrate.NewRegistry1165());
+        handler.accept(new OtherModEvent());
+        assertEquals(java.util.List.of(true, false), now);
+        Consumer<Event> failing = LoadGuard1201.legacyListener("registrymod2", event -> { throw new IllegalStateException("registry"); }, true, () -> false, c -> false);
+        failing.accept(new org.kylebeep.legacyconnector.v1_16_5.migrate.NewRegistry1165());
+        assertTrue(!MakingRegistries1201.now(), "also after a failure");
+    }
+
     @Test
     void aModBusHandlerContainedWhileLoadingIsContainedOnTheNextReloadToo() {
         boolean[] loaded = {false}, fails = {true};
