@@ -1,0 +1,16 @@
+{
+ "main": [
+  "*TileOnGameBlock1710Test*"
+ ],
+ "loader": [],
+ "controls": [
+  {
+   "name": "over",
+   "patch": "tools/dev/gh-tests/control1.patch",
+   "main": [
+    "*TileOnGameBlock1710Test*"
+   ],
+   "loader": []
+  }
+ ]
+}
