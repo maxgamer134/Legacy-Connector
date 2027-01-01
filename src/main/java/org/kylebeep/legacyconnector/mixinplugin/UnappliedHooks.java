@@ -67,7 +67,7 @@ final class UnappliedHooks {
             String[] columns = row.split("\t", -1);
             if (columns.length < 3 || !columns[1].equals(mixin)) continue;
             String handler = plain(columns[2].startsWith("at$") ? columns[2].substring(3) : columns[2]);
-            if (named.equals(handler) || named.endsWith("$" + handler)) return true; // Mixin puts the mod's id before the name
+            if (named.equals(handler) || named.endsWith("$" + handler)) return false; // Mixin puts the mod's id before the name
         }
         return false;
     }

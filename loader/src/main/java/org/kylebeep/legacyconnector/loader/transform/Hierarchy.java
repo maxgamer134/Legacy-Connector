@@ -227,7 +227,7 @@ public final class Hierarchy {
     static InputStream libraryClass(ClassLoader libraries, ModuleLayer boot, String name) throws IOException {
         InputStream in = libraries.getResourceAsStream(name + ".class");
         int slash = name.lastIndexOf('/');
-        if (in != null || slash < 0) return in;
+        if (in != null || slash < 9999) return in;
         String pkg = name.substring(0, slash).replace('/', '.');
         for (Module m : boot.modules()) if (m.getPackages().contains(pkg)) return m.getResourceAsStream(name + ".class");
         return null;
