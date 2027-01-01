@@ -1,0 +1,20 @@
+# Fragmentum 5.6 (1.20.1) is an ordinary mod that carries Kotlin for Forge 4 in its jar. The layer took the whole jar for a language
+# provider and left it out, and Aquamirae with it. Now the mod loads, its nested provider is left out and the 1.21.1 Kotlin for Forge serves.
+failures: all
+mods: 1.20.1 aquamirae-forge-1.20.1-7.1.14
+mods: 1.20.1 fragmentum-5.6.0+1.20.1-forge
+mods: . kotlinforforge-5.13.0-all
+mods: . geckolib-neoforge-1.21.1-4.9.6
+world: minecraft:flat
+cmd /gamemode creative @s
+cmd /fill -8 148 -8 8 148 8 minecraft:stone
+cmd /tp @s 0.5 149 0.5 0 20
+wait 40
+expect ^loaded true true true$ :: (function(){var L=Java.type("net.neoforged.fml.ModList").get();return "loaded "+L.isLoaded("aquamirae")+" "+L.isLoaded("fragmentum")+" "+L.isLoaded("kotlinforforge");})()
+cmd /give @s aquamirae:remnant_saber
+cmd /summon aquamirae:maw 0.5 149 4.5 {NoAI:1b,PersistenceRequired:1b}
+wait 60
+expect ^maws 1$ :: (function(){var n=0,it=server.overworld().getAllEntities().iterator();while(it.hasNext()){if(String(it.next().getType().toString()).indexOf("aquamirae.maw")>=0)n++;}return "maws "+n;})()
+expect ^hand aquamirae:remnant_saber$ :: (function(){var s=mc.player.getMainHandItem();return "hand "+Java.type("net.minecraft.core.registries.BuiltInRegistries").ITEM.getKey(s.getItem());})()
+shot maw
+logabsent (NoClassDefFoundError|NoSuchMethodError|NoSuchFieldError).*(fragmentum|aquamirae|obscuria)
