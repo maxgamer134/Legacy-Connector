@@ -238,6 +238,11 @@ class OldFormMobs1710Test {
     private static NBTTagCompound caughtBefore(Entity mob) {
         var tag = caught(mob);
         org.kylebeep.legacyconnector.core.entity.SavedKind.forget(tag.mcc$modern());
+        var written = tag.mcc$modern().getCompound("LegacyConnectorOld");
+        for (String key : new String[] {"Type", "OwnerUUID", "IsVillager"}) { // nor these keys of 1.7.10's
+            tag.removeTag(key);
+            written.remove(key);
+        }
         return tag;
     }
 
